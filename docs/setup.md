@@ -1,0 +1,92 @@
+# 작업 저장소에 Claude 자동화 켜기
+
+> **이 문서는 사람이 읽습니다.**
+
+이 문서를 따라 하면 작업 저장소의 GitHub 이슈(Issues 탭)에 `claude` 라벨을 붙였을 때 Claude 가 PR 을 올린다.
+자동화가 어떻게 도는지는 [동작 흐름](flow.md)에 그림으로 있다.
+
+작업 저장소는 어떤 구조여도 된다. 엔진이 요구하는 것은 아래에서 복사하는 파일뿐이다.
+
+## 1단계: 엔진 저장소 올리기
+
+1. 이 폴더(`engine/`)를 GitHub 공개 저장소 하나로 올린다. 워크플로가 토큰 없이 엔진을 clone 한다.
+2. `OWNER/engine` 을 올린 주소로 바꾼다. 바꿀 곳은 두 군데다.
+   - `.github/workflows/*.yml` 의 `ENGINE_REPOSITORY`
+   - `template/.github/workflows/*.yml` 의 `uses:`
+
+한 번만 하면 된다. 작업 저장소가 늘어도 엔진 저장소는 하나다.
+
+## 2단계: 작업 저장소에 파일 복사하기
+
+`template/.github/` 와 `template/.claude/` 를 작업 저장소 맨 위에 복사하고 기본 브랜치에 올린다.
+
+| 파일                                    | 하는 일                                                             |
+|-----------------------------------------|---------------------------------------------------------------------|
+| `.github/workflows/claude-dispatch.yml` | 10분마다 이슈를 확인해 착수하고 정리한다                            |
+| `.github/workflows/claude-work.yml`     | 착수, 테스터, 리뷰어가 띄울 때 코드를 고친다                     |
+| `.github/workflows/claude-test.yml`     | 일꾼이 PR 을 올리면 테스트를 쓰고 돌린다. 선택                      |
+| `.github/workflows/claude-review.yml`   | PR 이 테스트를 통과하거나 사람이 PR 을 올리면 리뷰한다              |
+| `.github/claude.yml`                    | 역할, 스킬, 리뷰 기준 설정. 전부 선택이다                           |
+| `.claude/skills/claude-issue/SKILL.md`  | 요구사항을 GitHub 이슈로 올리는 로컬 스킬. 선택                     |
+| `.claude/skills/minimal-tests/SKILL.md` | 테스터가 테스트를 쓰는 기준. `claude.yml` 의 `CLAUDE_TEST_SKILLS` 가 싣는다 |
+| `.claude/skills/code-reviewer/SKILL.md` | 리뷰어가 PR 을 읽는 기준. `claude.yml` 의 `CLAUDE_REVIEW_SKILLS` 가 싣는다 |
+
+`claude-issue` 는 로컬 Claude Code 가 쓰는 스킬이다. Claude Code 에 "이 요구사항을 GitHub 이슈로 올려줘" 라고 하면:
+
+1. 요구사항을 `## 배경`, `## 할 일`, `## 완료 기준` 절이 있는 GitHub 이슈 본문으로 쓴다. 정하지 못한 완료 기준은 사용자에게 묻는다.
+2. 제목과 본문을 보여 주고 승인을 받는다.
+3. `gh issue create --label claude` 로 작업 저장소의 Issues 탭에 GitHub 이슈를 만든다. `claude` 라벨이 붙었으므로 10분 안에 착수된다.
+
+이미 있는 이슈 번호를 주면 새로 만들지 않고 그 이슈의 본문을 같은 형식으로 고친다(`gh issue edit`).
+`gh` CLI 로그인(`gh auth login`)과 작업 저장소 쓰기 권한이 필요하다.
+
+워크플로 파일 이름은 바꾸지 않는다. 엔진이 이 이름으로 워크플로를 띄운다.
+
+테스터를 쓰지 않으려면 `claude-test.yml` 을 복사하지 않는다. 그러면 일꾼이 올린 PR 은 바로 리뷰된다.
+테스터를 쓰면 `.github/claude.yml` 의 `CLAUDE_TEST_COMMAND` 에 그 저장소의 타입 검사와 테스트 명령을 꼭 적는다.
+`CLAUDE_TEST_PATHS` 에는 테스트 파일의 경로 패턴을 적는다. 둘 중 하나라도 없으면 테스터가 테스트하지 않고 멈춘다.
+
+## 3단계: GitHub 웹에서 설정하기
+
+| 위치                                       | 설정                                                                      |
+|--------------------------------------------|---------------------------------------------------------------------------|
+| Settings > Secrets and variables > Actions | Secret `CLAUDE_CODE_OAUTH_TOKEN`. 로컬에서 `claude setup-token` 으로 발급 |
+| Settings > Actions > General               | "Allow GitHub Actions to create and approve pull requests" 켜기           |
+| Settings > General > Pull Requests         | "Automatically delete head branches" 켜기                                 |
+| Issues > Labels                            | `claude`, `claude-sent`, `claude-working` 만들기                          |
+| Settings > Branches                        | 기본 브랜치에 PR 없이 push 하지 못하게 보호 규칙 추가                     |
+
+개인 접근 토큰(PAT)은 만들지 않는다. 워크플로가 실행마다 받는 `GITHUB_TOKEN` 만 쓴다.
+
+## 4단계: 저장소에 맞게 설정하기
+
+`.github/claude.yml` 의 항목은 모두 주석으로 꺼져 있다. 그대로 두면 엔진 기본값으로 돈다.
+작업 저장소에 역할이나 스킬이 있으면 필요한 줄의 주석을 풀고 값을 적는다.
+
+항목과 기본값은 [설정](settings.md)에 있다.
+
+## 5단계: 확인하기
+
+1. 작업 저장소의 Issues 탭에서 GitHub 이슈를 두 개 만든다. 본문에 `## 완료 기준` 과 항목을 하나 이상 적고 `claude` 라벨을 붙인다.
+2. Actions 탭에서 `claude-dispatch` 를 "Run workflow" 로 띄운다. 10분을 기다려도 된다.
+3. 번호가 작은 이슈에만 "🤖 착수했어요" 코멘트와 `claude-working` 라벨이 붙는지 본다.
+4. 그 이슈의 PR 이 올라온 뒤, 다음 `claude-dispatch` 에서 둘째 이슈가 착수되는지 본다.
+5. PR 에 "🧪 Claude 테스트" 코멘트가 달리고, 통과한 뒤 "🔍 Claude 코드 리뷰" 코멘트가 달리는지 본다.
+
+안 될 때는 다음 순서로 본다.
+
+1. Actions 탭에 `claude-dispatch` 실행이 있는가. 없으면 워크플로 파일이 기본 브랜치에 없다.
+2. 이슈에 `claude-sent` 라벨이 붙었는가. 붙지 않았으면 착수가 그 이슈를 읽지 않은 것이다.
+   쓰기 권한자가 라벨을 붙였는지, 제목과 본문을 마지막으로 고친 사람이 쓰기 권한자인지 본다.
+3. `claude-work` 실행 로그에 인증 오류가 있는가. 있으면 `CLAUDE_CODE_OAUTH_TOKEN` 을 다시 발급한다.
+
+## 켠 다음 자주 하는 일
+
+| 하고 싶은 일       | 하는 곳                                                              |
+|--------------------|----------------------------------------------------------------------|
+| 자동 착수 끄기     | Actions 탭 > `claude-dispatch` > "Disable workflow"                  |
+| 확인 주기 바꾸기   | `claude-dispatch.yml` 의 `cron`                                      |
+| 이슈를 다시 시키기 | 그 이슈에 코멘트를 단다. 라벨은 건드리지 않는다                      |
+| 멈춘 작업 풀기     | 이슈에서 `claude-working` 라벨을 뗀다. 그대로 둬도 2시간 뒤에 풀린다 |
+| 멈춘 PR 찾기       | PR 목록에서 `label:claude-halted` 로 거른다                          |
+| 손으로 일 시키기   | Actions 탭 > `claude-work` > "Run workflow" 에 지시를 적는다         |

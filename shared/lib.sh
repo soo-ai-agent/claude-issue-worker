@@ -1,0 +1,349 @@
+stop_with_message() {
+  local message="$1"
+  echo "$message" >&2
+  exit 2
+}
+
+check_env() {
+  local name
+  for name in "$@"; do
+    if ! printenv "$name" >/dev/null; then
+      stop_with_message "환경변수 없음: $name"
+    fi
+  done
+}
+
+read_settings() {
+  local settings_script=/tmp/agent-settings.sh
+  # shellcheck disable=SC2086
+  python3 - "$settings_script" $(settings_file_paths) <<'PY'
+import sys
+
+import yaml
+
+
+def read_file(path):
+    try:
+        with open(path) as file:
+            settings = yaml.safe_load(file)
+            if not settings:
+                return {}
+            return settings
+    except OSError:
+        print(f"설정 파일 없음({path}) — 엔진 기본값으로 돌아요", file=sys.stderr)
+        return {}
+
+
+def shell_lines(name, value):
+    safe_value = str(value).replace("'", "'\\''")
+    return f'if [ -z "${{{name}:-}}" ]; then\n  export {name}=\'{safe_value}\'\nfi\n'
+
+
+def main():
+    shell_script_path = sys.argv[1]
+    settings_paths = sys.argv[2:]
+    with open(shell_script_path, "w") as shell_script:
+        for path in settings_paths:
+            settings = read_file(path)
+            variables = settings.get("variables") or settings
+            for name, value in variables.items():
+                if not name.isidentifier():
+                    continue
+                if isinstance(value, (dict, list)):
+                    continue
+                shell_script.write(shell_lines(name, value))
+
+
+main()
+PY
+  if [ $? != 0 ]; then
+    stop_with_message "설정 파일을 읽지 못했어요 — YAML 문법과 PyYAML 설치를 확인하세요"
+  fi
+  . "$settings_script"
+}
+
+github_api() {
+  local method="$1" path="$2"
+  shift 2
+  curl -s --fail-with-body --request "$method" \
+    --header "Authorization: Bearer $GITHUB_TOKEN" --header "Accept: application/vnd.github+json" \
+    "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/${path}" "$@"
+}
+
+write_comment() {
+  local issue_or_pr_number="$1" text_file="$2"
+  node -e '
+const fs = require("fs");
+
+const textFile = process.argv[1];
+const text = fs.readFileSync(textFile, "utf8");
+process.stdout.write(JSON.stringify({ body: text }));
+' "$text_file" \
+    | github_api POST "issues/${issue_or_pr_number}/comments" --data-binary @- >/dev/null
+}
+
+start_workflow() {
+  local workflow_file="$1"
+  shift
+  node -e '
+const branch = process.argv[1];
+const namesAndValues = process.argv.slice(2);
+
+const inputs = {};
+for (const nameAndValue of namesAndValues) {
+  const equalSign = nameAndValue.indexOf("=");
+  const name = nameAndValue.slice(0, equalSign);
+  const value = nameAndValue.slice(equalSign + 1);
+  inputs[name] = value;
+}
+process.stdout.write(JSON.stringify({ ref: branch, inputs: inputs }));
+' "$CLAUDE_DEFAULT_BRANCH" "$@" \
+    | github_api POST "actions/workflows/${workflow_file}/dispatches" --data-binary @- >/dev/null
+}
+
+download_contract() {
+  if [ -z "$CLAUDE_CONTRACT_PROJECT" ]; then
+    return 0
+  fi
+  if ! git check-ignore -q CONTRACT.md; then
+    stop_with_message "CONTRACT.md 가 .gitignore 에 없어요 — 계약 사본이 커밋될 수 있어 멈춥니다"
+  fi
+  if ! curl -sf --header "Authorization: Bearer $GITHUB_TOKEN" --header "Accept: application/vnd.github.raw+json" \
+    --output CONTRACT.md "${GITHUB_API_URL}/repos/${CLAUDE_CONTRACT_PROJECT}/contents/CONTRACT.md"; then
+    stop_with_message "계약 문서를 받지 못했어요 — ${CLAUDE_CONTRACT_PROJECT} 의 CONTRACT.md"
+  fi
+  echo "계약 문서를 받았어요 — ${CLAUDE_CONTRACT_PROJECT} 의 CONTRACT.md"
+}
+
+join_skill_files() {
+  local skill_names="$1" joined_file=/tmp/agent-skills.md
+  local skill_name skill_folder skill_folders=".claude/skills" extra_folder found
+  for extra_folder in $CLAUDE_ADD_DIRS; do
+    skill_folders="$skill_folders $extra_folder/.claude/skills"
+  done
+  : > "$joined_file"
+  local skill_names_with_spaces
+  skill_names_with_spaces=$(printf '%s' "$skill_names" | tr ',' ' ')
+  for skill_name in $skill_names_with_spaces; do
+    found=""
+    for skill_folder in $skill_folders; do
+      if [ -f "$skill_folder/$skill_name/SKILL.md" ]; then
+        cat "$skill_folder/$skill_name/SKILL.md" >> "$joined_file"
+        printf '\n\n' >> "$joined_file"
+        found=yes
+        break
+      fi
+    done
+    if [ -z "$found" ]; then
+      echo "경고: 스킬을 찾지 못했어요 — $skill_name" >&2
+    fi
+  done
+  echo "$joined_file"
+}
+
+claude_options() {
+  local options="" extra_folder
+  for extra_folder in $CLAUDE_ADD_DIRS; do
+    if [ -d "$extra_folder" ]; then
+      options="$options --add-dir $extra_folder"
+    fi
+  done
+  if [ -n "$AGENT_ROLE" ]; then
+    options="$options --agent $AGENT_ROLE"
+  fi
+  if [ -n "$AGENT_SKILLS" ]; then
+    options="$options --append-system-prompt-file $(join_skill_files "$AGENT_SKILLS")"
+  fi
+  if [ -n "$CLAUDE_MAX_TURNS" ]; then
+    options="$options --max-turns $CLAUDE_MAX_TURNS"
+  fi
+  echo "$options"
+}
+
+STEP_LABELS="claude-testing claude-reviewing claude-fixing claude-passed claude-halted"
+
+set_step_label() {
+  local pr_number="$1" new_label="$2" old_label
+  for old_label in $STEP_LABELS; do
+    if [ "$old_label" != "$new_label" ]; then
+      github_api DELETE "issues/${pr_number}/labels/${old_label}" >/dev/null 2>&1
+    fi
+  done
+  if ! github_api POST "issues/${pr_number}/labels" --data "{\"labels\":[\"${new_label}\"]}" >/dev/null; then
+    echo "⚠ 단계 라벨을 붙이지 못했어요 — ${new_label}" >&2
+  fi
+}
+
+write_summary() {
+  local line="$1"
+  if [ -z "$GITHUB_STEP_SUMMARY" ]; then
+    return 0
+  fi
+  printf '%s\n' "$line" >> "$GITHUB_STEP_SUMMARY"
+}
+
+is_test_file() {
+  local file="$1" test_path
+  local -a test_paths
+  read -ra test_paths <<< "$CLAUDE_TEST_PATHS"
+  for test_path in "${test_paths[@]}"; do
+    # shellcheck disable=SC2254
+    case "$file" in
+      $test_path) return 0 ;;
+    esac
+  done
+  return 1
+}
+
+changed_test_files() {
+  local start_commit="$1" file
+  git diff --name-only "$start_commit" HEAD | while IFS= read -r file; do
+    if is_test_file "$file"; then
+      printf '%s\n' "$file"
+    fi
+  done
+}
+
+changed_other_files() {
+  local start_commit="$1" file
+  git diff --name-only "$start_commit" HEAD | while IFS= read -r file; do
+    if ! is_test_file "$file"; then
+      printf '%s\n' "$file"
+    fi
+  done
+}
+
+in_one_line() {
+  local lines="$1"
+  printf '%s' "$lines" | tr '\n' ' '
+}
+
+tell_pr_and_stop() {
+  local message="$1"
+  echo "$message" >&2
+  local log_place="$CLAUDE_JOB_URL"
+  if [ -z "$log_place" ]; then
+    log_place="잡 로그"
+  fi
+  printf '⚠️ %s\n로그: %s\n' "$message" "$log_place" > /tmp/stop-comment.md
+  write_comment "$PR_NUMBER" /tmp/stop-comment.md
+  set_step_label "$PR_NUMBER" claude-halted
+  write_summary "⚠️ $message"
+  touch /tmp/pr-was-told
+  exit 1
+}
+
+save_diff() {
+  local target_branch="$1"
+  if ! git fetch origin "$target_branch"; then
+    tell_pr_and_stop "대상 브랜치(${target_branch})를 받지 못해 변경을 비교하지 못했어요. 다시 실행해 주세요."
+  fi
+  if ! git diff -W "origin/${target_branch}...HEAD" > /tmp/diff.full; then
+    tell_pr_and_stop "대상 브랜치(${target_branch})와 변경을 비교하지 못했어요. 다시 실행해 주세요."
+  fi
+  head -c "$DIFF_MAX_BYTES" /tmp/diff.full > /tmp/diff.patch
+}
+
+changed_settings_files() {
+  local start_commit="$1"
+  # shellcheck disable=SC2086
+  git diff --name-only "$start_commit" HEAD -- $(settings_file_paths)
+}
+
+settings_file_paths() {
+  if [ -n "$CLAUDE_SETTINGS" ]; then
+    echo "$CLAUDE_SETTINGS"
+  else
+    echo .github/claude.yml
+  fi
+}
+
+read_verdict() {
+  local report_file="$1"
+  sed -n 's/^[[:space:]#>*-]*VERDICT:[[:space:]]*\([A-Z_]*\).*/\1/p' "$report_file" | head -n 1
+}
+
+print_without_verdict_line() {
+  local report_file="$1"
+  sed '/^[[:space:]#>*-]*VERDICT:[[:space:]]*[A-Z_]*[[:space:]]*$/d' "$report_file"
+}
+
+stop_if_uncommitted_changes() {
+  if [ -z "$(git status --porcelain)" ]; then
+    return 0
+  fi
+  echo "작업 트리에 커밋되지 않은 변경이 있어요 — 정리한 뒤 다시 실행해 주세요:" >&2
+  git status --short >&2
+  exit 2
+}
+
+read_pr() {
+  local skipped_work="$1" head_repository
+  if ! github_api GET "pulls/${PR_NUMBER}" > /tmp/pr.json; then
+    cat /tmp/pr.json >&2
+    stop_with_message "PR #${PR_NUMBER} 을 읽지 못했어요"
+  fi
+  head_repository=$(pr_field head_repository)
+  if [ "$head_repository" != "$GITHUB_REPOSITORY" ]; then
+    if [ -z "$head_repository" ]; then
+      head_repository="지워진 저장소"
+    fi
+    echo "포크에서 온 PR 이에요 (${head_repository}) — ${skipped_work}하지 않아요"
+    exit 0
+  fi
+  TARGET_BRANCH=$(pr_field target_branch)
+  SOURCE_BRANCH=$(pr_field source_branch)
+  pr_field title_and_body > /tmp/request.md
+}
+
+pr_field() {
+  local field_name="$1"
+  node -e '
+const fs = require("fs");
+
+const fieldName = process.argv[1];
+const pr = JSON.parse(fs.readFileSync("/tmp/pr.json", "utf8"));
+
+let headRepository = "";
+if (pr.head.repo) {
+  headRepository = pr.head.repo.full_name;
+}
+
+let body = "";
+if (pr.body) {
+  body = pr.body;
+}
+
+const fields = {
+  head_repository: headRepository,
+  target_branch: pr.base.ref,
+  source_branch: pr.head.ref,
+  title_and_body: pr.title + "\n\n" + body,
+};
+console.log(fields[fieldName]);
+' "$field_name"
+}
+
+role_file_is_missing() {
+  if [ -z "$AGENT_ROLE" ]; then
+    return 1
+  fi
+  if [ -f ".claude/agents/${AGENT_ROLE}.md" ]; then
+    return 1
+  fi
+  return 0
+}
+
+stop_if_role_file_is_missing() {
+  if role_file_is_missing; then
+    stop_with_message "역할 파일 없음: .claude/agents/${AGENT_ROLE}.md"
+  fi
+}
+
+print_diff_and_request() {
+  echo "## DIFF"
+  cat /tmp/diff.patch
+  echo
+  echo "## PR 요청"
+  cat /tmp/request.md
+}

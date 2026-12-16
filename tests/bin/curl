@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""가짜 GitHub API. 호출을 $SIM/calls 에 적고, $SIM/comments.json 의 코멘트를 쪽 단위로 돌려줍니다."""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+sim = Path(os.environ["SIM"])
+method, url, data = "GET", "", ""
+args = sys.argv[1:]
+while args:
+    arg = args.pop(0)
+    if arg == "--request":
+        method = args.pop(0)
+    elif arg in ("--data", "--data-binary"):
+        data = args.pop(0)
+    elif arg in ("--header", "--output"):
+        args.pop(0)
+    elif arg.startswith("http"):
+        url = arg
+if data == "@-":
+    data = sys.stdin.read()
+path = url.split("/repos/o/r/", 1)[-1]
+with open(sim / "calls", "a") as calls:
+    calls.write(f"{method} {path} {data}\n")
+
+if method == "POST" and path.startswith("actions/workflows/") and os.environ.get("FAIL_DISPATCH") == "1":
+    sys.exit(22)
+if method == "GET" and path == "pulls/17":
+    print(json.dumps({"title": "t", "body": "## 명세\n- [ ] a", "base": {"ref": "main"},
+                      "head": {"ref": "feat", "repo": {"full_name": "o/r"}}}))
+elif method == "GET" and path.startswith("pulls?"):
+    print("[]")
+elif method == "POST" and path == "pulls":
+    print('{"number": 17}')
+elif method == "GET" and path.startswith("issues/17/comments"):
+    comments = json.loads((sim / "comments.json").read_text())
+    page = int(re.search(r"[?&]page=(\d+)", path).group(1))
+    print(json.dumps(comments[(page - 1) * 100:page * 100], ensure_ascii=False))

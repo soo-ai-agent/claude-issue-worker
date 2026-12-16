@@ -1,0 +1,324 @@
+# 동작 흐름
+
+이슈에 `claude` 라벨을 붙인 뒤 머지되기까지 엔진이 하는 일이다. 켜는 방법은 [켜기](setup.md)에 있다.
+
+## 한눈에 보기
+
+```mermaid
+flowchart TD
+    start([사람이 이슈에 claude 라벨을 붙인다])
+    dispatch[착수 dispatch<br>이슈 하나를 골라 맡긴다]
+    work[일꾼 work<br>코드를 고쳐 PR 을 올린다]
+    test[테스터 test<br>테스트를 쓰고 돌린다]
+    testPassed{테스트 통과?}
+    review[리뷰어 review<br>명세와 구현을 대조한다]
+    reviewPassed{리뷰 통과?}
+    limit{재작업이<br>3번을 넘었나?}
+    merge([사람이 머지한다<br>이슈가 닫힌다])
+    halted([멈춘다<br>사람이 PR 을 확인한다])
+
+    start --> dispatch --> work --> test --> testPassed
+    testPassed -->|예| review --> reviewPassed
+    reviewPassed -->|예| merge
+    testPassed -->|아니오| limit
+    reviewPassed -->|아니오| limit
+    limit -->|아니오: 다시 고친다| work
+    limit -->|예| halted
+```
+
+git 과 Claude 를 언제 부르는지는 아래 「누가 누구를 부르나」부터 차례로 그렸다. 설정과 파일 목록은 역할의 문서에 있다:
+[dispatch](../dispatch/README.md), [work](../work/README.md), [test](../test/README.md), [review](../review/README.md),
+[cleanup](../cleanup/README.md).
+
+- 네모는 역할, 마름모는 판정, 둥근 칸은 사람이 하는 일이다.
+- 재작업 횟수는 테스트 실패와 리뷰 지적을 따로 센다.
+- 정리(cleanup)는 이 흐름 밖에서 돈다. 닫히지 않은 이슈와 버려진 PR 을 닫는다.
+- 일꾼이 코드를 고칠 때마다 테스터부터 다시 거친다. 리뷰어는 테스트를 통과한 코드만 본다.
+- 세 역할은 같은 명세를 본다. 일꾼이 이슈의 완료 기준을 PR 본문에 옮기고, 테스터는 그 기준으로 테스트를 쓰고,
+  리뷰어는 그 기준과 구현을 대조한다.
+- 테스터가 있으면 테스트 코드는 테스터만 쓴다.
+- 테스터는 선택이다. 작업 저장소에 `claude-test.yml` 이 없으면 일꾼이 올린 PR 은 바로 리뷰어에게 간다.
+- 테스터가 있으면 사람이 올린 PR 과 push 도 테스터를 먼저 거친다. 이때는 테스트를 쓰지 않고 테스트 명령만 돌린다.
+- `claude-test.yml` 이 있는데 테스터를 띄우지 못하면 리뷰어로 넘기지 않는다. PR 에 알리고 `claude-halted` 로 멈춘다.
+
+## 누가 누구를 부르나
+
+역할은 서로를 직접 부르지 않는다. GitHub 에 "이 워크플로를 돌려 달라"고 요청하고, GitHub Actions 가 새 실행을 띄운다.
+
+```mermaid
+sequenceDiagram
+    actor H as 사람
+    participant G as GitHub
+    participant D as 착수 dispatch
+    participant W as 일꾼 work
+    participant T as 테스터 test
+    participant R as 리뷰어 review
+
+    H->>G: 이슈에 claude 라벨을 붙인다
+    G->>D: 10분마다 띄운다
+    D->>G: 일꾼 워크플로를 돌려 달라고 요청한다
+    G->>W: 띄운다
+    W->>G: 브랜치를 push 하고 PR 을 만든다
+    W->>G: 테스터 워크플로를 돌려 달라고 요청한다
+    G->>T: 띄운다
+    alt 테스트 통과
+        T->>G: 리뷰어 워크플로를 돌려 달라고 요청한다
+        G->>R: 띄운다
+        alt 리뷰 통과
+            R->>G: PR 에 claude-passed 라벨을 붙인다
+            H->>G: PR 을 머지한다
+        else 리뷰 지적
+            R->>G: 일꾼 워크플로를 돌려 달라고 요청한다 (node=fix)
+            G->>W: 띄운다
+        end
+    else 테스트 실패
+        T->>G: 일꾼 워크플로를 돌려 달라고 요청한다 (node=fix)
+        G->>W: 띄운다
+    end
+```
+
+- "돌려 달라고 요청한다"는 GitHub API `POST actions/workflows/<파일>/dispatches` 호출이다.
+  어느 역할 다음에 어느 역할을 띄우는지는 `shared/next-role.sh` 한 곳에 있다.
+- 사람이 PR 을 올리거나 push 하면 GitHub 이 `pull_request` 이벤트로 테스터와 리뷰어를 함께 띄운다.
+  테스터가 있으면 리뷰어는 바로 끝나고, 테스터가 통과한 뒤 리뷰어를 다시 띄운다.
+- 재작업으로 띄워진 일꾼은 같은 브랜치에 push 하고, 다시 테스터부터 거친다.
+
+## 실행 하나가 시작될 때
+
+일꾼, 테스터, 리뷰어의 실행은 모두 같은 준비를 거친 뒤 자기 프로그램을 돌린다.
+
+```mermaid
+sequenceDiagram
+    participant A as GitHub Actions 실행기
+    participant Git as git
+    participant P as 역할 프로그램
+
+    A->>Git: 작업 저장소를 내려받는다 (actions/checkout)
+    A->>Git: 엔진 저장소를 /tmp/engine 에 내려받는다 (git clone)
+    A->>A: Claude CLI 를 설치한다 (npm install -g)
+    A->>P: /tmp/engine/<역할>/<역할> 을 실행한다
+    P->>P: shared/lib.sh, shared/next-role.sh 를 읽는다
+    P->>P: 작업 저장소의 .github/claude.yml 설정을 읽는다
+```
+
+- 내려받는 브랜치는 역할마다 다르다. 일꾼은 기본 브랜치, 테스터와 리뷰어는 그 PR 의 브랜치다.
+- 프로그램 단계의 시간 제한은 일꾼 27분, 테스터 27분, 리뷰어 13분이다. 넘으면 실패 알림(`notify-failure`)이 PR 에 남는다.
+
+## 일꾼이 하는 일
+
+Claude 를 두 번 부른다. 첫 번째는 읽기만 해서 계획을 세우고, 두 번째에 코드를 고친다.
+GitHub API 는 프로그램만 부른다. Claude 에게는 토큰 권한을 주지 않는다.
+
+```mermaid
+sequenceDiagram
+    participant P as work 프로그램
+    participant Git as git
+    participant C as Claude
+    participant G as GitHub API
+
+    Note over P,G: 1. 준비
+    P->>Git: 작업 브랜치를 가져오거나 새로 만든다 (fetch, checkout)
+    P->>Git: 기본 브랜치의 최신 변경을 합친다 (merge)
+    P->>G: 재작업이면 PR 의 앞선 지적 코멘트를 읽는다
+
+    Note over P,G: 2. 계획 (이슈에서 시작한 작업만)
+    P->>C: 지시문 + "계획만 세워라" (읽기 도구만 허용)
+    C-->>P: 할 일, 고칠 파일, 검증 방법
+    P->>G: 계획을 이슈 코멘트로 남긴다
+
+    Note over P,G: 3. 구현
+    P->>C: 지시문 + 계획 (파일 수정과 git add, commit 허용)
+    C->>Git: 고친 파일을 커밋한다 (add, commit)
+    C-->>P: 결과 보고
+
+    Note over P,G: 4. 올리기
+    P->>G: Claude 가 쓴 명세를 이슈 코멘트로 남긴다
+    P->>Git: 커밋되지 않은 변경이 남았으면 커밋한다 (add -A, commit)
+    P->>Git: 바뀐 파일 목록을 본다 (diff --name-only)
+    alt 설정 파일이나 테스트 파일을 고쳤다
+        P->>G: PR 에 알리고 claude-halted 라벨을 붙인다
+    else 문제없다
+        P->>Git: 브랜치를 올린다 (push)
+        P->>G: 열린 PR 이 없으면 PR 을 만든다
+        P->>G: 테스터(없으면 리뷰어) 워크플로를 돌려 달라고 요청한다
+    end
+    P->>G: 결과 보고를 이슈나 PR 코멘트로 남긴다
+    P->>G: 이슈의 claude-working 라벨을 뗀다
+```
+
+- Claude 호출은 `claude -p "<지시문>"` 한 줄이다. 설정에 `CLAUDE_MAX_TURNS` 가 있으면 `--max-turns` 가 붙는다.
+- Claude 가 실패로 끝나도 4번은 거친다. 그때까지 한 커밋을 올린 뒤 실패로 끝난다.
+- 새 커밋이 하나도 없으면 push 도 PR 도 하지 않고 결과 보고만 남긴다.
+- push 가 거절되면 `git pull --rebase` 뒤에 다시 시도한다.
+
+## 테스터가 하는 일
+
+Claude 를 한 번 부른다. 통과 여부는 Claude 의 말이 아니라 엔진이 직접 돌린 테스트 명령의 종료 코드로 정한다.
+
+```mermaid
+sequenceDiagram
+    participant P as test 프로그램
+    participant Git as git
+    participant C as Claude
+    participant G as GitHub API
+
+    Note over P,G: 1. 준비
+    P->>G: PR 의 제목, 본문, 브랜치 이름을 읽는다
+    P->>Git: 대상 브랜치와 비교해 변경(diff)을 뽑는다 (fetch, diff)
+    P->>G: PR 에 claude-testing 라벨을 붙인다
+    P->>P: 설정에 테스트 명령과 테스트 경로가 있는지 본다
+
+    Note over P,G: 2. 테스트 쓰기 (사람이 push 한 변경이면 건너뛴다)
+    P->>C: 테스터 지시문 + diff + PR 본문
+    C->>Git: 쓴 테스트를 커밋한다 (add, commit)
+    C-->>P: 판정(VERDICT)과 보고
+    P->>Git: 커밋되지 않은 변경이 남았으면 커밋한다 (add -A, commit)
+    P->>Git: 바뀐 파일 목록을 본다 (diff --name-only)
+
+    Note over P,G: 3. 판정
+    alt 테스트 경로 밖의 파일이나 설정 파일을 고쳤다
+        P->>G: PR 에 알리고 claude-halted 라벨을 붙인다
+    else 문제없다
+        P->>P: 테스트 명령을 돌린다 (토큰 없이)
+        P->>Git: 쓴 테스트를 올린다 (push)
+        P->>G: 결과를 PR 코멘트로 남긴다
+        alt 통과
+            P->>G: 리뷰어 워크플로를 돌려 달라고 요청한다
+        else 실패, 재작업 한도 안
+            P->>G: 일꾼 워크플로를 돌려 달라고 요청한다 (node=fix)
+            P->>G: PR 에 claude-fixing 라벨을 붙인다
+        else 실패, 재작업 한도에 닿음
+            P->>G: PR 에 알리고 claude-halted 라벨을 붙인다
+        end
+    end
+```
+
+- 최종 판정은 둘을 합친다. Claude 가 통과라고 해도 테스트 명령의 종료 코드가 0 이 아니면 실패다.
+- 테스트 명령은 `CLAUDE_TEST_COMMAND` 를 `bash -c` 로 돌린다. PR 브랜치의 설정이라 토큰을 빼고 돌린다.
+- 재작업 횟수는 PR 에 달린 테스트 실패 코멘트 수로 센다.
+- 사람이 push 한 변경이 실패하면 일꾼을 띄우지 않고 `claude-halted` 로 멈춘다.
+
+## 리뷰어가 하는 일
+
+Claude 를 한 번 부른다. 읽기 도구만 주므로 파일을 고치지 못하고, git 에 쓰는 일도 없다.
+
+```mermaid
+sequenceDiagram
+    participant P as review 프로그램
+    participant Git as git
+    participant C as Claude
+    participant G as GitHub API
+
+    Note over P,G: 1. 준비
+    P->>G: PR 의 제목, 본문, 브랜치 이름을 읽는다
+    P->>Git: 대상 브랜치와 비교해 변경(diff)을 뽑는다 (fetch, diff)
+    P->>G: PR 에 claude-reviewing 라벨을 붙인다
+    P->>P: 리뷰 규칙 문서와 판정 계약을 모은다
+
+    Note over P,G: 2. 리뷰
+    P->>C: 리뷰 지시문 + diff + PR 본문 + 리뷰 규칙 (읽기 도구만 허용)
+    C-->>P: 판정(VERDICT)과 지적
+
+    Note over P,G: 3. 판정
+    P->>G: 리뷰를 PR 코멘트로 남긴다
+    alt APPROVED
+        P->>G: PR 에 claude-passed 라벨을 붙인다
+    else CHANGES_REQUESTED, 재작업 한도 안
+        P->>G: 일꾼 워크플로를 돌려 달라고 요청한다 (node=fix)
+        P->>G: PR 에 claude-fixing 라벨을 붙인다
+    else 한도에 닿음, BLOCKED, 판정 없음
+        P->>G: PR 에 claude-halted 라벨을 붙인다
+    end
+```
+
+- 재작업 횟수는 PR 에 달린 리뷰 코멘트 수로 센다.
+- 대상 브랜치를 받지 못하면 Claude 를 부르지 않고 `claude-halted` 로 멈춘다. 테스터도 같다.
+- 머지는 하지 않는다. `claude-passed` 가 붙은 PR 을 사람이 머지한다.
+
+## 착수와 정리
+
+착수(dispatch)와 정리(cleanup)는 git 도 Claude 도 부르지 않는다. GitHub API 만 쓴다.
+
+```mermaid
+sequenceDiagram
+    participant D as dispatch 프로그램
+    participant G as GitHub API
+
+    D->>G: claude 라벨이 붙은 열린 이슈를 읽는다
+    alt 완료 기준이 없다
+        D->>G: 완료 기준을 묻는 코멘트를 남긴다
+    else 다른 이슈를 작업 중이다
+        Note over D: 다음 실행까지 기다린다
+    else 착수한다
+        D->>G: 일꾼 워크플로를 돌려 달라고 요청한다
+        D->>G: 이슈에 claude-sent, claude-working 라벨을 붙인다
+        D->>G: 착수했다는 코멘트를 남긴다
+    end
+```
+
+## 한 번에 한 이슈만 작업한다
+
+이슈가 여러 개여도 번호가 작은 것부터 하나씩 한다. 일꾼이 PR 을 올리면 다음 이슈를 시작한다.
+
+```mermaid
+sequenceDiagram
+    participant D as dispatch
+    participant W as work
+    participant T as test
+    participant R as review
+
+    D->>W: 이슈 1 을 맡긴다
+    Note over D: 이슈 2 는 기다린다
+    W->>T: 이슈 1 의 PR 을 올린다
+    D->>W: 이슈 2 를 맡긴다
+    T->>R: 이슈 1 의 PR 이 테스트를 통과했다
+    R-->>W: 이슈 1 의 PR 을 고쳐 달라고 한다
+```
+
+- 다음 이슈는 앞 이슈의 PR 이 **올라오면** 시작한다. 머지를 기다리지 않는다.
+- 그래서 두 이슈가 같은 파일을 고치면 PR 이 충돌할 수 있다. 그런 이슈는 앞 PR 을 머지한 뒤에 라벨을 붙인다.
+- 테스트 실패와 리뷰 지적을 고치는 일은 다음 이슈 작업과 동시에 돌 수 있다.
+
+## 이슈 라벨 세 개
+
+| 라벨             | 누가 붙이나 | 뜻                                             |
+|------------------|-------------|------------------------------------------------|
+| `claude`         | 사람        | 이 이슈를 Claude 에게 맡긴다                   |
+| `claude-sent`    | 착수        | 이미 본 이슈다. 사람이 코멘트를 달면 다시 본다 |
+| `claude-working` | 착수        | 지금 작업 중이다. 일꾼이 끝나면 뗀다           |
+
+일꾼이 죽어 `claude-working` 이 남으면 2시간 뒤에 작업 중으로 보지 않는다.
+
+## PR 단계 라벨 다섯 개
+
+PR 이 지금 어느 단계에 있는지 라벨 하나로 보인다. 각 역할이 시작하거나 끝낼 때 바꾸고, PR 에는 늘 하나만 남는다.
+저장소에 없는 라벨은 처음 붙일 때 GitHub 이 만든다.
+
+| 라벨               | 누가 붙이나          | 뜻                                                        |
+|--------------------|----------------------|-----------------------------------------------------------|
+| `claude-testing`   | 테스터               | 테스터가 돌고 있다                                        |
+| `claude-reviewing` | 리뷰어               | 리뷰어가 돌고 있다                                        |
+| `claude-fixing`    | 테스터, 리뷰어       | 일꾼에게 재작업을 맡겼다                                  |
+| `claude-passed`    | 리뷰어               | 리뷰를 통과했다. 머지는 사람이 한다                       |
+| `claude-halted`    | 일꾼, 테스터, 리뷰어 | 자동 진행이 멈췄다. 사람이 PR 의 마지막 코멘트를 확인한다 |
+
+`claude-halted` 가 붙는 경우는 아래와 같다. 이유는 같은 때에 PR 코멘트로 남는다.
+
+- 재작업이 한도(`CLAUDE_MAX_ROUNDS`)에 닿았다.
+- 다음 역할을 띄우지 못했다.
+- 판정을 읽지 못했거나, 리뷰어가 근거 부족(`BLOCKED`)으로 판정했다.
+- 테스트 명령(`CLAUDE_TEST_COMMAND`)이 설정에 없다.
+- 사람이 push 한 변경이 테스트 명령을 통과하지 못했다.
+- 테스트 경로(`CLAUDE_TEST_PATHS`)가 설정에 없다.
+- 일꾼이 테스트 파일을 고쳤거나 테스터가 테스트 경로 밖의 파일을 고쳤다.
+- 역할이 시간 제한에 걸리는 등 끝까지 가지 못했다.
+
+멈춘 PR 만 보려면 PR 목록에서 `label:claude-halted` 로 거른다.
+
+## 그 밖에 진행을 보는 곳
+
+| 보고 싶은 것               | 보는 곳                                                                   |
+|----------------------------|---------------------------------------------------------------------------|
+| 어느 실행이 어느 PR 것인가 | Actions 목록의 실행 이름 (`claude-test PR #17`, `claude-work fix pr #17`) |
+| 몇 번째 시도인가           | 테스트 실패 코멘트와 리뷰 코멘트 제목의 `(2/3)`                           |
+| 한 실행의 판정             | 그 실행 페이지의 요약(Summary)                                            |

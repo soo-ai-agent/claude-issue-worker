@@ -1,0 +1,53 @@
+# 일꾼 — 착수(claude-dispatch), 테스터(claude-test), 리뷰(claude-review)가 이 워크플로를 띄워요. 손으로 띄워도 돼요.
+#   파일 이름을 바꾸면 엔진이 찾지 못해요 (착수, 테스터, 리뷰가 claude-work.yml 을 부릅니다).
+#   엔진 저장소 주소(soo-ai-agent/claude-issue-worker)는 실제 GitHub 주소로 바꿔요.
+
+name: claude-work
+# Actions 목록에서 어느 PR 의 실행인지 보이게 해요
+run-name: claude-work ${{ inputs.node || 'code' }} ${{ inputs.context_type }} #${{ inputs.context_number }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: 작업 지시
+        required: true
+        type: string
+      branch:
+        description: 작업 브랜치 (비우면 새로 만들어요)
+        type: string
+        default: ""
+      context_type:
+        description: issue 또는 pr
+        type: string
+        default: ""
+      context_number:
+        description: 이슈나 PR 번호
+        type: string
+        default: ""
+      node:
+        description: 노드 이름 (비우면 code)
+        type: string
+        default: ""
+      task_code:
+        description: 작업 코드 (T-00x)
+        type: string
+        default: ""
+
+jobs:
+  work:
+    permissions:
+      contents: write # 작업 브랜치를 push 해요
+      issues: write
+      pull-requests: write
+      actions: write # 테스터(없으면 리뷰) 워크플로를 띄워요
+    uses: soo-ai-agent/claude-issue-worker/.github/workflows/work.yml@main
+    with:
+      prompt: ${{ inputs.prompt }}
+      branch: ${{ inputs.branch }}
+      context_type: ${{ inputs.context_type }}
+      context_number: ${{ inputs.context_number }}
+      node: ${{ inputs.node }}
+      task_code: ${{ inputs.task_code }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

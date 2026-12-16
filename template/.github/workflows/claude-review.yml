@@ -1,0 +1,33 @@
+# 리뷰 — 일꾼이나 테스터가 이 워크플로를 띄워요. 사람이 올린 PR 과 push 도 리뷰해요.
+#   테스터(claude-test.yml)가 있는 저장소에서는 사람의 PR 과 push 도 테스터를 먼저 거쳐요.
+#   파일 이름을 바꾸면 엔진이 찾지 못해요 (일꾼이 claude-review.yml 을 부릅니다).
+#   엔진 저장소 주소(soo-ai-agent/claude-issue-worker)는 실제 GitHub 주소로 바꿔요.
+
+name: claude-review
+# Actions 목록에서 어느 PR 의 실행인지 보이게 해요
+run-name: claude-review PR #${{ inputs.pr_number || github.event.pull_request.number }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 리뷰할 PR 번호
+        required: true
+        type: string
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  review:
+    # 포크에서 온 PR 은 리뷰하지 않아요
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+      actions: write # 지적이 있으면 일꾼 워크플로를 띄워요
+    uses: soo-ai-agent/claude-issue-worker/.github/workflows/review.yml@main
+    with:
+      pr_number: ${{ format('{0}', inputs.pr_number || github.event.pull_request.number) }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

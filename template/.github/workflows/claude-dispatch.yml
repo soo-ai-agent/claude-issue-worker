@@ -1,0 +1,32 @@
+# 착수와 정리 — 10분마다 claude 라벨 이슈를 확인해 하나씩 일꾼에게 넘기고, 끝난 작업을 정리해요.
+#   엔진 저장소 주소(soo-ai-agent/claude-issue-worker)는 실제 GitHub 주소로 바꿔요.
+
+name: claude-dispatch
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+# 두 실행이 겹치면 같은 순간에 서로 다른 이슈를 착수할 수 있어요 — 하나씩 돌려요
+concurrency:
+  group: claude-dispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    permissions:
+      contents: read
+      issues: write
+      actions: write # 일꾼 워크플로를 띄워요
+    uses: soo-ai-agent/claude-issue-worker/.github/workflows/dispatch.yml@main
+
+  cleanup:
+    # 착수가 먼저예요 — 머지된 이슈에 사람이 추가 요청을 남겼으면 착수가 작업 중으로 표시한 뒤에 정리가 봐야 닫지 않아요
+    needs: dispatch
+    if: always()
+    permissions:
+      contents: write # 닫은 PR 의 브랜치를 지워요
+      issues: write
+      pull-requests: write
+    uses: soo-ai-agent/claude-issue-worker/.github/workflows/cleanup.yml@main

@@ -1,0 +1,19 @@
+name: cleanup
+
+on:
+  workflow_call:
+
+env:
+  ENGINE_REPOSITORY: soo-ai-agent/claude-issue-worker # 이 저장소의 GitHub 주소로 바꿔요
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: 정리
+        run: |
+          rm -rf /tmp/engine && git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
+          /tmp/engine/cleanup/cleanup

@@ -1,0 +1,32 @@
+#!/bin/bash
+. "$(dirname "$0")/../shared/lib.sh"
+check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN
+
+if [ -z "$CLAUDE_CONTEXT_NUMBER" ]; then
+  exit 0
+fi
+if [ -f /tmp/pr-was-told ]; then
+  exit 0
+fi
+
+if [ "$CLAUDE_CONTEXT_TYPE" = "pr" ]; then
+  retry_hint="PR 코멘트에는 에이전트가 답하지 않아요. 직접 고쳐 push 하거나 이슈에 코멘트로 다시 시켜 주세요."
+  set_step_label "$CLAUDE_CONTEXT_NUMBER" claude-halted
+else
+  retry_hint="이 이슈에 코멘트를 달면 다음 확인 때 다시 착수해요."
+  github_api DELETE "issues/${CLAUDE_CONTEXT_NUMBER}/labels/claude-working" >/dev/null
+fi
+
+job_status="$CLAUDE_JOB_STATUS"
+if [ -z "$job_status" ]; then
+  job_status=failure
+fi
+log_place="$CLAUDE_JOB_URL"
+if [ -z "$log_place" ]; then
+  log_place="Actions 탭"
+fi
+
+printf '⚠️ 작업이 끝까지 가지 못했어요 (잡 상태: %s).\n로그: %s\n\n%s\n' \
+  "$job_status" "$log_place" "$retry_hint" > /tmp/fail-note.md
+write_comment "$CLAUDE_CONTEXT_NUMBER" /tmp/fail-note.md
+echo "실패 알림 남김: #${CLAUDE_CONTEXT_NUMBER}" >&2

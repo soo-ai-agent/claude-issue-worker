@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""착수. claude 라벨이 붙은 열린 이슈를 번호가 작은 것부터 하나씩 일꾼에게 넘깁니다.
+
+한 번에 한 이슈만 작업합니다. 작업 중인 이슈가 있으면 새로 착수하지 않고,
+일꾼이 PR 을 만들고 작업 중 라벨을 떼면 다음 확인 때 다음 이슈를 착수합니다.
+
+라벨:
+    claude          사람이 붙입니다. 이 이슈를 Claude 에게 맡긴다는 뜻입니다.
+    claude-sent     이 프로그램이 붙입니다. 같은 이슈를 두 번 착수하지 않게 합니다.
+    claude-working  착수할 때 이 프로그램이 붙이고 일꾼이 끝날 때 뗍니다.
+
+main() 이 이슈 하나를 보는 순서 전부입니다: 건너뛸지, 질문할지, 착수할지.
+"""
+import os
+import sys
+from datetime import datetime, timezone
+
+from github import (CLAUDE_LABEL, QUESTION_MARK, SENT_LABEL, START_MARK, WORKING_LABEL, Issue, can_write,
+                    download_issue, has_done_checklist, human_replied, is_working, issue_prompt, read_issue, github_api)
+
+WORK_WORKFLOW: str = os.environ.get("CLAUDE_WORK_WORKFLOW", "claude-work.yml")
+
+QUESTION_COMMENT: str = f"""{QUESTION_MARK}. 무엇을 만들면 끝인지(완료 기준)가 없어 착수하지 않았어요.
+아래를 채워 이 이슈에 **코멘트로** 답해 주세요. 답이 달리면 다음 확인 때 착수해요.
+
+```markdown
+## 할 일
+- 
+
+## 완료 기준
+- [ ] 
+```"""
+
+START_COMMENT: str = f"""{START_MARK}. 구현 전에 작업 계획을, 끝나면 결과를 이 이슈에 코멘트로 남겨요.
+작업 중에 단 코멘트도 이번 작업이 끝난 뒤 이어서 반영해요."""
+
+
+def main() -> int:
+    issues: list[Issue] = read_claude_issues()
+    now: datetime = datetime.now(timezone.utc)
+    worker_is_free: bool = True
+    for issue in issues:
+        if is_working(issue, now):
+            worker_is_free = False
+    started: int = 0
+    asked: int = 0
+
+    for issue in issues:
+        already_sent: bool = SENT_LABEL in issue.labels
+        if already_sent and not human_replied(issue.comments):
+            continue
+
+        if not has_done_checklist(issue):
+            ask_done_checklist(issue)
+            asked += 1
+            print(f"issue #{issue.number} 완료 기준 없음: 질문 남김", file=sys.stderr)
+            continue
+
+        if not worker_is_free:
+            print(f"issue #{issue.number} 대기: 앞 이슈 작업 중", file=sys.stderr)
+            continue
+
+        start_work(issue)
+        worker_is_free = False
+        started += 1
+        print(f"issue #{issue.number} 착수", file=sys.stderr)
+
+    print(f"검사 {len(issues)}건, 착수 {started}건, 질문 {asked}건", file=sys.stderr)
+    return 0
+
+
+def read_claude_issues() -> list[Issue]:
+    """쓰기 권한자가 claude 라벨을 붙인 열린 이슈를 모두 읽습니다.
+
+    Returns:
+        읽기 규칙을 통과한 이슈 목록. 번호가 작은 순.
+    """
+    issues: list[Issue] = []
+    for number in open_claude_issue_numbers():
+        issue: Issue | None = read_issue(download_issue(number), can_write)
+        if issue is not None:
+            issues.append(issue)
+    return issues
+
+
+def open_claude_issue_numbers() -> list[int]:
+    """claude 라벨이 붙은 열린 이슈 번호를 모두 모읍니다.
+
+    이슈 목록 API 는 PR 도 함께 돌려주므로 PR 은 뺍니다.
+
+    Returns:
+        이슈 번호 목록. 만든 순서가 곧 번호 순서라 작은 번호부터.
+    """
+    numbers: list[int] = []
+    page: int = 1
+    while True:
+        items: list[dict] = github_api(
+            f"issues?labels={CLAUDE_LABEL}&state=open&sort=created&direction=asc&per_page=100&page={page}")
+        for item in items:
+            if "pull_request" not in item:
+                numbers.append(item["number"])
+        if len(items) < 100:
+            return numbers
+        page += 1
+
+
+def ask_done_checklist(issue: Issue) -> None:
+    """완료 기준을 묻는 코멘트를 남기고 착수 표시 라벨을 붙입니다.
+
+    Args:
+        issue: 완료 기준이 없는 이슈.
+    """
+    github_api(f"issues/{issue.number}/labels", method="POST", data={"labels": [SENT_LABEL]})
+    github_api(f"issues/{issue.number}/comments", method="POST", data={"body": QUESTION_COMMENT})
+
+
+def start_work(issue: Issue) -> None:
+    """일꾼 워크플로를 띄우고 이슈에 착수 표시를 남깁니다.
+
+    Args:
+        issue: 착수할 이슈.
+    """
+    inputs: dict[str, str] = {
+        "prompt": issue_prompt(issue),
+        "context_type": "issue",
+        "context_number": str(issue.number),
+        "branch": f"claude/issue-{issue.number}",
+    }
+    default_branch: str = github_api("")["default_branch"]
+    github_api(f"actions/workflows/{WORK_WORKFLOW}/dispatches", method="POST",
+         data={"ref": default_branch, "inputs": inputs})
+    github_api(f"issues/{issue.number}/labels", method="POST", data={"labels": [SENT_LABEL, WORKING_LABEL]})
+    github_api(f"issues/{issue.number}/comments", method="POST", data={"body": START_COMMENT})
+
+
+if __name__ == "__main__":
+    sys.exit(main())

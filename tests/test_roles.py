@@ -1,0 +1,204 @@
+"""일꾼, 테스터, 리뷰어를 가짜 GitHub API 와 가짜 Claude 로 끝까지 돌려 보는 검사.
+
+네트워크 없이 돕니다: python3 -m unittest discover -s tests
+역할 프로그램이 /tmp 의 고정 경로를 쓰므로 한 번에 하나씩만 돌립니다.
+"""
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ENGINE = Path(__file__).resolve().parent.parent
+FAKES = Path(__file__).resolve().parent / "bin"
+TESTER_SETTINGS = 'CLAUDE_TEST_COMMAND: "true"\nCLAUDE_TEST_PATHS: "tests/*"\n'
+REVIEW_COMMENT = {"body": "## 🔍 Claude 코드 리뷰 — 수정\n\n지적"}
+TEST_FAILED_COMMENT = {"body": "## 🧪 Claude 테스트 — ❌ 실패\n\n실패"}
+
+
+class Run:
+    def __init__(self, status, sim):
+        self.status = status
+        self.calls = (sim / "calls").read_text().splitlines()
+        self.claude_calls = (sim / "claude-calls").read_text().splitlines()
+        refs = subprocess.run(["git", "-C", str(sim / "origin.git"), "for-each-ref", "--format=%(refname:short)"],
+                              capture_output=True, text=True, check=True).stdout.split()
+        self.remote_files = {ref: subprocess.run(
+            ["git", "-C", str(sim / "origin.git"), "ls-tree", "-r", "--name-only", ref],
+            capture_output=True, text=True, check=True).stdout.split() for ref in refs}
+
+    def started(self, workflow):
+        return [call for call in self.calls if call.startswith(f"POST actions/workflows/{workflow}/dispatches")]
+
+    def labeled(self, label):
+        return any(call.startswith("POST issues/17/labels") and label in call for call in self.calls)
+
+
+class RolesTest(unittest.TestCase):
+    def setUp(self):
+        self.sim = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.sim)
+        self.repo = self.sim / "repo"
+
+    def run_role(self, role, *args, settings="X: 1\n", has_tester=True, comments=(), **env):
+        """main 과 feat 브랜치가 있는 작업 저장소를 만들고 feat 에서 역할 프로그램을 돌립니다."""
+        git = ["git", "-C", str(self.repo)]
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(self.sim / "origin.git")], check=True)
+        subprocess.run(["git", "init", "-q", "-b", "main", str(self.repo)], check=True)
+        for config in (["user.name", "t"], ["user.email", "t@t"]):
+            subprocess.run(git + ["config"] + config, check=True)
+        subprocess.run(git + ["remote", "add", "origin", str(self.sim / "origin.git")], check=True)
+        (self.repo / ".github/workflows").mkdir(parents=True)
+        (self.repo / ".github/claude.yml").write_text(settings)
+        if has_tester:
+            (self.repo / ".github/workflows/claude-test.yml").touch()
+        (self.repo / "README.md").touch()
+        for commands in (["add", "-A"], ["commit", "-qm", "base"], ["push", "-q", "origin", "main"],
+                         ["checkout", "-q", "-b", "feat"]):
+            subprocess.run(git + commands, check=True)
+        (self.repo / "app.txt").write_text("x\n")
+        for commands in (["add", "-A"], ["commit", "-qm", "feat"], ["push", "-q", "origin", "feat"]):
+            subprocess.run(git + commands, check=True)
+
+        (self.sim / "calls").touch()
+        (self.sim / "claude-calls").touch()
+        (self.sim / "comments.json").write_text(json.dumps(list(comments), ensure_ascii=False))
+        Path("/tmp/pr-was-told").unlink(missing_ok=True)
+        full_env = {**os.environ, "SIM": str(self.sim), "REAL_GIT": shutil.which("git"),
+                    "PATH": f"{FAKES}:{os.environ['PATH']}", "GITHUB_API_URL": "http://x", "GITHUB_REPOSITORY": "o/r",
+                    "GITHUB_TOKEN": "t", "CLAUDE_DEFAULT_BRANCH": "main", **env}
+        done = subprocess.run([str(ENGINE / role / role), *args], cwd=self.repo, env=full_env,
+                              capture_output=True, text=True)
+        return Run(done.returncode, self.sim)
+
+    def work_on_issue(self, **options):
+        return self.run_role("work", "--issue", "5", "--branch", "claude/issue-5", "--prompt", "고쳐", **options)
+
+    def test_일꾼은_브랜치를_올리고_테스터를_띄운다(self):
+        run = self.work_on_issue(settings=TESTER_SETTINGS, CLAUDE_WRITES="src/a.ts")
+
+        self.assertEqual(run.status, 0)
+        self.assertIn("src/a.ts", run.remote_files["claude/issue-5"])
+        self.assertEqual(len(run.started("claude-test.yml")), 1)
+        self.assertEqual(run.started("claude-review.yml"), [])
+
+    def test_테스터가_없으면_일꾼이_리뷰어를_띄운다(self):
+        run = self.work_on_issue(has_tester=False, CLAUDE_WRITES="src/a.ts")
+
+        self.assertEqual(len(run.started("claude-review.yml")), 1)
+
+    def test_일꾼이_설정_파일을_고치면_올리지_않는다(self):
+        run = self.work_on_issue(settings=TESTER_SETTINGS, CLAUDE_WRITES="src/a.ts .github/claude.yml")
+
+        self.assertEqual(run.status, 1)
+        self.assertNotIn("claude/issue-5", run.remote_files)
+        self.assertEqual(run.started("claude-test.yml"), [])
+
+    def test_일꾼이_테스트_파일을_고치면_올리지_않는다(self):
+        run = self.work_on_issue(settings=TESTER_SETTINGS, CLAUDE_WRITES="src/a.ts tests/a.py")
+
+        self.assertEqual(run.status, 1)
+        self.assertNotIn("claude/issue-5", run.remote_files)
+
+    def test_테스트가_통과하면_쓴_테스트를_올리고_리뷰어를_띄운다(self):
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS,
+                            CLAUDE_WRITES="tests/a.py", CLAUDE_SAYS="VERDICT: PASSED")
+
+        self.assertEqual(run.status, 0)
+        self.assertIn("tests/a.py", run.remote_files["feat"])
+        self.assertEqual(len(run.started("claude-review.yml")), 1)
+
+    def test_테스트_명령이_실패하면_일꾼에게_재작업을_시킨다(self):
+        settings = 'CLAUDE_TEST_COMMAND: "false"\nCLAUDE_TEST_PATHS: "tests/*"\n'
+        run = self.run_role("test", "--pr", "17", settings=settings, CLAUDE_SAYS="VERDICT: PASSED")
+
+        self.assertEqual(len(run.started("claude-work.yml")), 1)
+        self.assertIn('"node":"fix"', run.started("claude-work.yml")[0])
+        self.assertEqual(run.started("claude-review.yml"), [])
+
+    def test_테스트_명령이나_테스트_경로가_설정에_없으면_멈춘다(self):
+        for settings in ('CLAUDE_TEST_PATHS: "tests/*"\n', 'CLAUDE_TEST_COMMAND: "true"\n'):
+            with self.subTest(settings=settings):
+                self.setUp()
+                run = self.run_role("test", "--pr", "17", settings=settings, CLAUDE_SAYS="VERDICT: PASSED")
+
+                self.assertEqual(run.status, 1)
+                self.assertEqual(run.claude_calls, [])
+                self.assertTrue(run.labeled("claude-halted"))
+                self.assertEqual(run.started("claude-review.yml"), [])
+
+    def test_일꾼은_Claude_의_결과_보고를_이슈에_남긴다(self):
+        run = self.work_on_issue(has_tester=False, CLAUDE_WRITES="src/a.ts", CLAUDE_SAYS="한 일을 적은 보고")
+
+        result_comments = [call for call in run.calls if call.startswith("POST issues/5/comments") and "실행 결과" in call]
+        self.assertEqual(len(result_comments), 1)
+        self.assertIn("한 일을 적은 보고", result_comments[0])
+
+    def test_테스터가_제품_코드를_고치면_올리지_않고_멈춘다(self):
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS,
+                            CLAUDE_WRITES="tests/a.py src/a.ts", CLAUDE_SAYS="VERDICT: PASSED")
+
+        self.assertEqual(run.status, 1)
+        self.assertNotIn("tests/a.py", run.remote_files["feat"])
+        self.assertTrue(run.labeled("claude-halted"))
+
+    def test_테스터가_설정_파일을_고치면_올리지_않고_멈춘다(self):
+        settings = 'CLAUDE_TEST_COMMAND: "true"\nCLAUDE_TEST_PATHS: "*"\n'
+        run = self.run_role("test", "--pr", "17", settings=settings,
+                            CLAUDE_WRITES=".github/claude.yml", CLAUDE_SAYS="VERDICT: PASSED")
+
+        self.assertEqual(run.status, 1)
+        self.assertEqual(run.started("claude-review.yml"), [])
+
+    def test_대상_브랜치를_받지_못하면_Claude_를_부르지_않고_멈춘다(self):
+        for role in ("test", "review"):
+            with self.subTest(role=role):
+                self.setUp()
+                run = self.run_role(role, "--pr", "17", settings=TESTER_SETTINGS, has_tester=False,
+                                    BREAK_FETCH="1", CLAUDE_SAYS="VERDICT: APPROVED")
+
+                self.assertEqual(run.status, 1)
+                self.assertEqual(run.claude_calls, [])
+                self.assertTrue(run.labeled("claude-halted"))
+                self.assertFalse(run.labeled("claude-passed"))
+
+    def test_리뷰가_통과하면_통과_라벨만_붙인다(self):
+        run = self.run_role("review", "--pr", "17", CLAUDE_SAYS="VERDICT: APPROVED")
+
+        self.assertEqual(run.status, 0)
+        self.assertTrue(run.labeled("claude-passed"))
+        self.assertEqual(run.started("claude-work.yml"), [])
+
+    def test_리뷰_지적이_있으면_일꾼에게_재작업을_시킨다(self):
+        run = self.run_role("review", "--pr", "17", CLAUDE_SAYS="VERDICT: CHANGES_REQUESTED")
+
+        self.assertEqual(len(run.started("claude-work.yml")), 1)
+        self.assertTrue(run.labeled("claude-fixing"))
+
+    def test_재작업_회차는_코멘트가_100개를_넘어도_끝까지_센다(self):
+        chatter = [{"body": "잡담"}] * 100
+        run = self.run_role("review", "--pr", "17", comments=chatter + [REVIEW_COMMENT] * 3,
+                            CLAUDE_SAYS="VERDICT: CHANGES_REQUESTED")
+
+        self.assertEqual(run.started("claude-work.yml"), [])
+        self.assertTrue(run.labeled("claude-halted"))
+
+    def test_제목을_인용한_코멘트는_회차로_세지_않는다(self):
+        quoting = {"body": "앞선 지적: ## 🔍 Claude 코드 리뷰 — 수정"}
+        run = self.run_role("review", "--pr", "17", comments=[quoting] * 3,
+                            CLAUDE_SAYS="VERDICT: CHANGES_REQUESTED")
+
+        self.assertEqual(len(run.started("claude-work.yml")), 1)
+
+    def test_테스트_실패_회차는_리뷰_코멘트를_세지_않는다(self):
+        settings = 'CLAUDE_TEST_COMMAND: "false"\nCLAUDE_TEST_PATHS: "tests/*"\n'
+        run = self.run_role("test", "--pr", "17", settings=settings,
+                            comments=[REVIEW_COMMENT] * 3 + [TEST_FAILED_COMMENT], CLAUDE_SAYS="VERDICT: PASSED")
+
+        self.assertEqual(len(run.started("claude-work.yml")), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

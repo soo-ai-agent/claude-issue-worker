@@ -1,0 +1,6 @@
+#!/bin/bash
+if [ "${BREAK_FETCH:-}" = "1" ] && [ "$1" = "fetch" ]; then
+  echo "fatal: unable to access" >&2
+  exit 128
+fi
+exec "$REAL_GIT" "$@"

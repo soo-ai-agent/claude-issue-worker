@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""정리. 끝난 작업의 잔여물을 치웁니다. 착수와 무관하게 단독으로 돌아갑니다.
+
+정리는 보수적으로 합니다. "머지된 적 없음"은 사람이 판단할 몫이라 건드리지 않습니다.
+작업 중인 이슈(claude-working)는 건너뜁니다. 작업 중에는 원격에 열린 PR 이 없어
+끝난 작업과 구별되지 않기 때문입니다.
+
+머지된 브랜치는 지우지 않습니다. 저장소 설정 "Automatically delete head branches" 가 맡습니다.
+
+main() 이 하는 일 전부입니다.
+"""
+import urllib.error
+from datetime import datetime, timezone
+
+from github import OWNER, REPOSITORY, is_working, label_history, quote, github_api
+
+ISSUE_BRANCH_START: str = "claude/issue-"
+
+
+def main() -> None:
+    close_merged_issues()
+    close_prs_of_closed_issues()
+
+
+def issue_is_working(issue: dict) -> bool:
+    """REST 로 받은 이슈를 일꾼이 작업 중인지 돌려줍니다.
+
+    Args:
+        issue: REST 이슈 객체.
+
+    Returns:
+        작업 중이면 True.
+    """
+    label_names: list[str] = []
+    for label in issue["labels"]:
+        label_names.append(label["name"])
+    return is_working(label_names, label_history(issue["number"]), datetime.now(timezone.utc))
+
+
+def branch_prs(branch: str, state: str) -> list[dict]:
+    """이 저장소의 브랜치에서 올린 PR 을 돌려줍니다.
+
+    Args:
+        branch: 브랜치 이름.
+        state: PR 상태(open, closed).
+
+    Returns:
+        PR 목록.
+    """
+    return github_api(f"pulls?head={quote(f'{OWNER}:{branch}')}&state={state}&per_page=100")
+
+
+def has_merged_pr(prs: list[dict]) -> bool:
+    """PR 목록에 머지된 PR 이 있는지 돌려줍니다.
+
+    Args:
+        prs: REST PR 객체 목록.
+
+    Returns:
+        머지된 PR 이 하나라도 있으면 True.
+    """
+    for pr in prs:
+        if pr["merged_at"] is not None:
+            return True
+    return False
+
+
+def close_merged_issues() -> None:
+    """머지된 PR 이 있는데 열려 있는 이슈를 닫습니다. PR 설명에 Closes 가 없던 경우를 보완합니다."""
+    for issue in github_api("issues?labels=claude,claude-sent&state=open&per_page=50"):
+        if "pull_request" in issue:
+            continue
+        number: int = issue["number"]
+        if issue_is_working(issue):
+            continue
+        branch: str = f"{ISSUE_BRANCH_START}{number}"
+        if branch_prs(branch, "open"):
+            continue
+        closed_prs: list[dict] = branch_prs(branch, "closed")
+        if not has_merged_pr(closed_prs):
+            continue
+        github_api(f"issues/{number}/comments", method="POST",
+             data={"body": "✅ 연결된 PR 이 머지되어 있어 이슈를 닫아요."})
+        github_api(f"issues/{number}", method="PATCH", data={"state": "closed"})
+        print(f"issue #{number} 머지 확인: 마감")
+
+
+def close_prs_of_closed_issues() -> None:
+    """이슈가 닫힌 claude/issue-N 의 열린 PR 은 폐기된 작업이라 닫습니다.
+
+    변경 내용은 닫힌 PR 화면에 그대로 남으므로 브랜치도 함께 지웁니다.
+    포크에서 온 PR 과 사람 브랜치의 PR 은 건드리지 않습니다.
+    """
+    for pr in github_api("pulls?state=open&per_page=100"):
+        branch: str = pr["head"]["ref"]
+        head_repository: dict | None = pr["head"]["repo"]
+        if head_repository is None:
+            continue
+        if head_repository["full_name"] != REPOSITORY:
+            continue
+        if not branch.startswith(ISSUE_BRANCH_START):
+            continue
+        issue_number: str = branch.removeprefix(ISSUE_BRANCH_START)
+        if not issue_number.isdigit():
+            continue
+        try:
+            issue: dict = github_api(f"issues/{issue_number}")
+        except urllib.error.HTTPError:
+            continue
+        if issue["state"] != "closed":
+            continue
+        if issue_is_working(issue):
+            continue
+        github_api(f"issues/{pr['number']}/comments", method="POST",
+             data={"body": f"🧹 연결된 이슈 #{issue_number} 가 닫혀 있어 PR 도 닫아요. 변경 내용은 이 PR 에 남아요."})
+        github_api(f"pulls/{pr['number']}", method="PATCH", data={"state": "closed"})
+        github_api(f"git/refs/heads/{branch}", method="DELETE")
+        print(f"PR #{pr['number']} 닫음 (이슈 #{issue_number} 닫힘), 브랜치 {branch} 삭제")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,173 @@
+#!/bin/bash
+set -o pipefail
+. "$(dirname "$0")/../shared/lib.sh"
+. "$(dirname "$0")/../shared/next-role.sh"
+check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN CLAUDE_DEFAULT_BRANCH
+read_settings
+
+if [ -z "$DIFF_MAX_BYTES" ]; then
+  DIFF_MAX_BYTES="100000"
+fi
+REVIEW_CONTRACT="$CLAUDE_REVIEW_CONTRACT"
+if [ -z "$REVIEW_CONTRACT" ]; then
+  review_dir=$(dirname "$0")
+  REVIEW_CONTRACT="$(cd "$review_dir" && pwd)/review-contract.md"
+fi
+PASS_RULE="$CLAUDE_REVIEW_BAR"
+if [ -z "$PASS_RULE" ]; then
+  PASS_RULE="버그, 요청과 다른 동작, 저장소 규칙 위반처럼 머지 전에 고쳐야 할 지적이 한 건이라도 있으면 CHANGES_REQUESTED 이고, 없으면 APPROVED 입니다."
+fi
+
+main() {
+  read_options "$@"
+  read_pr 리뷰
+  if tester_runs_first; then
+    echo "테스터가 먼저 돌아요 — 통과하면 테스터가 리뷰어를 띄워요"
+    exit 0
+  fi
+  save_diff "$TARGET_BRANCH"
+  if [ ! -s /tmp/diff.patch ]; then
+    echo "diff 없음 — 리뷰 생략"
+    exit 0
+  fi
+  set_step_label "$PR_NUMBER" claude-reviewing
+  join_rule_files
+  download_contract
+  run_claude
+  VERDICT=$(read_verdict /tmp/review.md)
+  write_review_comment
+  act_on_verdict
+}
+
+act_on_verdict() {
+  case "$VERDICT" in
+    APPROVED)
+      set_step_label "$PR_NUMBER" claude-passed
+      echo "통과 — 머지는 사람이 해요"
+      ;;
+    CHANGES_REQUESTED)
+      ask_fix_after_review
+      ;;
+    "")
+      tell_pr_and_stop "리뷰어가 판정을 내지 못했어요. 엔진 실패이거나 계약 형식 이탈입니다. 사람이 확인해 주세요."
+      ;;
+    *)
+      set_step_label "$PR_NUMBER" claude-halted
+      echo "판정 ${VERDICT} — 재작업하지 않고 사람에게 넘김"
+      ;;
+  esac
+}
+
+read_options() {
+  PR_NUMBER="$CLAUDE_PR_NUMBER"
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --pr)     PR_NUMBER="$2" ;;
+      --agent)  AGENT_ROLE="$2" ;;
+      --skills) AGENT_SKILLS="$2" ;;
+      *)        stop_with_message "모르는 인자: $1" ;;
+    esac
+    shift 2
+  done
+  if [ -z "$PR_NUMBER" ]; then
+    stop_with_message "PR 번호가 없어요 — --pr"
+  fi
+  if [ -z "$AGENT_ROLE" ]; then
+    AGENT_ROLE="$CLAUDE_REVIEW_AGENT"
+  fi
+  if [ -z "$AGENT_SKILLS" ]; then
+    AGENT_SKILLS="$CLAUDE_REVIEW_SKILLS"
+  fi
+  stop_if_role_file_is_missing
+  if [ ! -f "$REVIEW_CONTRACT" ]; then
+    stop_with_message "리뷰 계약 파일 없음: $REVIEW_CONTRACT"
+  fi
+}
+
+join_rule_files() {
+  local already_imported rule_files="" rule_file
+  already_imported=$(grep -oE '^@[^[:space:]]+' CLAUDE.md 2>/dev/null | sed 's|^@||')
+  if [ -n "$CLAUDE_REVIEW_RULES_DIR" ]; then
+    rule_files=$(find "$CLAUDE_REVIEW_RULES_DIR" -name '*.md' -type f 2>/dev/null | sort)
+    if [ -z "$rule_files" ]; then
+      echo "경고: ${CLAUDE_REVIEW_RULES_DIR}/*.md 를 찾지 못했어요"
+    fi
+  fi
+  : > /tmp/rules.md
+  for rule_file in $rule_files; do
+    if printf '%s\n' "$already_imported" | grep -qxF "$rule_file"; then
+      continue
+    fi
+    cat "$rule_file" >> /tmp/rules.md
+  done
+  if [ ! -s /tmp/rules.md ]; then
+    echo "(추가 규칙 없음 — CLAUDE.md 가 실은 리뷰 규칙과 통과 기준만 적용)" > /tmp/rules.md
+  fi
+}
+
+run_claude() {
+  local spec_note=""
+  if [ -d specs ]; then
+    spec_note="
+저장소에 specs/ 스펙 문서가 있다. diff 가 어느 기능인지 판단되면 그 specs/<번호>-<이름>/spec.md 와
+tasks.md 를 열어 **구현이 스펙대로인지** 대조해라. 스펙의 요구사항(FR-…)·성공 기준(SC-…)을 어기거나
+빠뜨린 것은 지적한다. 반대로 스펙에 없는 기능을 덧붙인 것도 지적한다.
+스펙을 찾을 수 없으면 이 항목은 건너뛰고 규칙 리뷰만 한다."
+  fi
+  local test_note=""
+  if has_tester; then
+    test_note="
+테스트가 없거나 부족하다는 지적은 하지 않는다. 이 저장소는 테스터가 명세의 완료 기준으로 테스트를 쓰고 돌린다."
+  fi
+  local prompt="stdin 의 'DIFF' 절을 아래 '리뷰 판정 계약' 대로 리뷰해줘. 'PR 요청' 절이 이 변경을 만든 요청이다.
+'PR 요청' 에 「명세」 절이 있으면 그 완료 기준이 요청이다. 완료 기준을 어기거나 빠뜨린 것, 명세에 없는 기능을 덧붙인 것을 지적한다.
+${spec_note}${test_note}
+
+통과 기준: ${PASS_RULE}
+
+$(cat "$REVIEW_CONTRACT")"
+
+  # shellcheck disable=SC2046
+  print_diff_and_request_and_rules \
+    | claude -p "$prompt" $(claude_options) \
+      --disallowedTools "Agent,Bash,Edit,Write,MultiEdit,NotebookEdit" \
+      --output-format text | tee /tmp/review.md
+}
+
+write_review_comment() {
+  local result_text
+  case "$VERDICT" in
+    APPROVED)          result_text="✅ 통과" ;;
+    BLOCKED)           result_text="⚠️ 판정 불가" ;;
+    CHANGES_REQUESTED) result_text="❌ 수정 필요" ;;
+    *)                 result_text="⚠️ 판정 없음" ;;
+  esac
+  local rounds_so_far this_round
+  rounds_so_far=$(count_reviews)
+  this_round=$((rounds_so_far + 1))
+  result_text="${result_text} (${this_round}/$(max_rounds))"
+  write_summary "### ${REVIEW_TITLE} — ${result_text} · PR #${PR_NUMBER}"
+  printf '## %s — %s\n\n%s\n' "$REVIEW_TITLE" "$result_text" "$(print_without_verdict_line /tmp/review.md)" > /tmp/note.md
+  write_comment "$PR_NUMBER" /tmp/note.md
+}
+
+count_reviews() {
+  count_comments_with_title "$PR_NUMBER" "$REVIEW_TITLE"
+}
+
+ask_fix_after_review() {
+  local rounds
+  rounds=$(count_reviews)
+  ask_worker_to_fix "$rounds" /tmp/review.md \
+    "리뷰 ${rounds}회 후에도 지적이 남아 자동 재작업을 멈춰요. 사람이 확인해 주세요." \
+    "지적이 있지만 일꾼을 띄우지 못했어요. 사람이 확인해 주세요."
+}
+
+print_diff_and_request_and_rules() {
+  print_diff_and_request
+  echo
+  echo "## 리뷰 규칙"
+  cat /tmp/rules.md
+}
+
+main "$@"

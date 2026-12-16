@@ -1,0 +1,66 @@
+# cleanup - 정리
+
+끝난 작업이 남긴 이슈와 PR 을 닫는다. Claude 를 쓰지 않는다.
+
+전체 흐름에서의 자리는 [동작 흐름](../docs/flow.md)에 그림으로 있다.
+
+## 하는 일
+
+착수 다음에 실행되어 두 가지를 찾아 닫는다.
+
+| 찾는 것                           | 하는 일                       |
+|-----------------------------------|-------------------------------|
+| PR 은 머지됐는데 이슈가 열려 있다 | 이슈에 코멘트를 남기고 닫는다 |
+| 이슈는 닫혔는데 PR 이 열려 있다   | PR 을 닫고 브랜치를 지운다    |
+
+이슈 N 의 PR 은 브랜치 이름 `claude/issue-N` 으로 찾는다.
+
+아래는 건드리지 않는다.
+
+- 작업 중인 이슈(`claude-working` 라벨이 붙은 지 2시간 안)
+- 머지된 적 없는 PR 의 이슈. 사람이 판단한다
+- 포크에서 온 PR 과 `claude/issue-` 로 시작하지 않는 브랜치의 PR
+- 머지된 PR 의 브랜치. 저장소 설정 "Automatically delete head branches" 가 지운다
+
+## 파일
+
+| 파일                               | 하는 일                                   |
+|------------------------------------|-------------------------------------------|
+| `cleanup`                          | 정리 프로그램. `main()` 이 하는 일 전부다 |
+| `github.py`                        | GitHub API 와 작업 중 판정                |
+| `tests/test_github.py`             | 작업 중 판정 검사                         |
+| `../.github/workflows/cleanup.yml` | 프로그램을 GitHub Actions 에서 돌린다     |
+
+## 작업 저장소에서 부르기
+
+`template/.github/workflows/claude-dispatch.yml` 을 복사하면 착수 다음 잡으로 들어 있다.
+
+```yaml
+jobs:
+  cleanup:
+    needs: dispatch
+    if: always()
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    uses: soo-ai-agent/claude-issue-worker/.github/workflows/cleanup.yml@main
+```
+
+착수 뒤에 두는 이유가 있다. 머지된 이슈에 사람이 추가 요청을 남겼으면, 착수가 먼저 작업 중으로 표시해야
+정리가 그 이슈를 닫지 않는다.
+
+## 직접 실행하기
+
+```bash
+export GITHUB_REPOSITORY=<소유자>/<저장소> GITHUB_TOKEN=<토큰>
+<받은 폴더>/cleanup
+```
+
+미리 보기 옵션은 없다. 실행하면 실제로 이슈와 PR 을 닫는다.
+
+## 검사
+
+```bash
+python3 -m unittest discover -s tests
+```

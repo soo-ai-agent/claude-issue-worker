@@ -1,0 +1,266 @@
+#!/bin/bash
+set -o pipefail
+. "$(dirname "$0")/../shared/lib.sh"
+. "$(dirname "$0")/../shared/next-role.sh"
+. "$(dirname "$0")/lib.sh"
+check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN CLAUDE_DEFAULT_BRANCH
+read_settings
+
+if [ -z "$DIFF_MAX_BYTES" ]; then
+  DIFF_MAX_BYTES="100000"
+fi
+ALLOWED_TOOLS="$CLAUDE_ALLOWED_TOOLS"
+if [ -z "$ALLOWED_TOOLS" ]; then
+  ALLOWED_TOOLS="Bash(python3 -m venv:*),Bash(.venv/bin/pip:*),Bash(.venv/bin/python:*),Bash(python3 -m unittest:*),Bash(python3 -m pytest:*),Bash(npm ci:*),Bash(npm install:*),Bash(npm run build:*),Bash(npm test:*),Bash(npm run test:*),Bash(npx tsc:*)"
+fi
+COMMIT_RULE="$CLAUDE_COMMIT_RULE"
+if [ -z "$COMMIT_RULE" ]; then
+  COMMIT_RULE="메시지는 <type>:<제목> 형식으로 쓴다 (테스트만 담은 커밋의 type 은 test)."
+fi
+
+main() {
+  read_options "$@"
+  read_pr 테스트
+  stop_if_uncommitted_changes
+  if ! git checkout -B "$SOURCE_BRANCH"; then
+    stop_with_message "작업 브랜치를 준비하지 못했어요: $SOURCE_BRANCH"
+  fi
+  START_COMMIT=$(git rev-parse HEAD)
+  save_diff "$TARGET_BRANCH"
+  if [ ! -s /tmp/diff.patch ]; then
+    echo "diff 없음 — 테스트 생략"
+    exit 0
+  fi
+  set_step_label "$PR_NUMBER" claude-testing
+  stop_if_no_test_command
+
+  if [ "$COMMAND_ONLY" = "true" ]; then
+    printf 'VERDICT: PASSED\n\n사람이 push 한 변경이라 테스트를 쓰지 않고 테스트 명령만 돌렸어요.\n' > /tmp/test-report.md
+  else
+    stop_if_no_test_paths
+    run_claude
+    commit_remaining_changes
+    stop_if_tester_changed_other_files
+  fi
+  run_test_command
+  VERDICT=$(final_verdict /tmp/test-report.md "$TEST_EXIT_CODE")
+  push_tests
+  write_test_comment
+  act_on_verdict
+}
+
+act_on_verdict() {
+  case "$VERDICT" in
+    PASSED) start_reviewer ;;
+    FAILED)
+      if [ "$COMMAND_ONLY" = "true" ]; then
+        leave_to_author
+      else
+        ask_fix_after_failed_test
+      fi
+      ;;
+    "")
+      tell_pr_and_stop "테스터가 통과/실패를 판정하지 못했어요 (판정: 없음). 사람이 확인해 주세요."
+      ;;
+    *)
+      tell_pr_and_stop "테스터가 통과/실패를 판정하지 못했어요 (판정: ${VERDICT}). 사람이 확인해 주세요."
+      ;;
+  esac
+}
+
+read_options() {
+  PR_NUMBER="$CLAUDE_PR_NUMBER"
+  COMMAND_ONLY="$CLAUDE_TEST_COMMAND_ONLY"
+  if [ -z "$COMMAND_ONLY" ]; then
+    COMMAND_ONLY="false"
+  fi
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --pr)
+        PR_NUMBER="$2"
+        shift 2
+        ;;
+      --command-only)
+        COMMAND_ONLY=true
+        shift
+        ;;
+      --agent)
+        AGENT_ROLE="$2"
+        shift 2
+        ;;
+      --skills)
+        AGENT_SKILLS="$2"
+        shift 2
+        ;;
+      *) stop_with_message "모르는 인자: $1" ;;
+    esac
+  done
+  if [ -z "$PR_NUMBER" ]; then
+    stop_with_message "PR 번호가 없어요 — --pr"
+  fi
+  if [ -z "$AGENT_ROLE" ]; then
+    AGENT_ROLE="$CLAUDE_TEST_AGENT"
+  fi
+  if [ -z "$AGENT_SKILLS" ]; then
+    AGENT_SKILLS="$CLAUDE_TEST_SKILLS"
+  fi
+  stop_if_role_file_is_missing
+}
+
+stop_if_no_test_command() {
+  if [ -n "$CLAUDE_TEST_COMMAND" ]; then
+    return 0
+  fi
+  tell_pr_and_stop "설정(.github/claude.yml)에 CLAUDE_TEST_COMMAND 가 없어 테스트하지 못했어요. 타입 검사와 테스트 명령을 적어 주세요."
+}
+
+stop_if_no_test_paths() {
+  if [ -n "$CLAUDE_TEST_PATHS" ]; then
+    return 0
+  fi
+  tell_pr_and_stop "설정(.github/claude.yml)에 CLAUDE_TEST_PATHS 가 없어 테스트하지 못했어요. 테스트 파일 경로 패턴을 적어 주세요."
+}
+
+stop_if_tester_changed_other_files() {
+  local settings_files other_files
+  settings_files=$(changed_settings_files "$START_COMMIT")
+  if [ -n "$settings_files" ]; then
+    tell_pr_and_stop "테스터가 설정 파일을 고쳐 push 하지 않았어요: $(in_one_line "$settings_files")"
+  fi
+  other_files=$(changed_other_files "$START_COMMIT")
+  if [ -z "$other_files" ]; then
+    return 0
+  fi
+  tell_pr_and_stop "테스터가 테스트 경로(${CLAUDE_TEST_PATHS}) 밖의 파일을 고쳐 push 하지 않았어요: $(in_one_line "$other_files")"
+}
+
+run_claude() {
+  local command_note="
+네 작업이 끝나면 엔진이 아래 명령을 돌리고, 그 종료 코드가 0 이 아니면 네 판정과 관계없이 실패로 처리한다.
+끝내기 전에 직접 돌려 확인해라.
+
+    ${CLAUDE_TEST_COMMAND}
+"
+  local spec_note=""
+  if [ -d specs ]; then
+    spec_note="
+저장소에 specs/ 스펙 문서가 있다. 이 변경에 해당하는 specs/<번호>-<이름>/spec.md 를 찾으면 그 요구사항(FR-…)과
+성공 기준(SC-…)이 완료 기준이다. 'PR 요청' 과 어긋나면 스펙이 이긴다.
+"
+  fi
+  local prompt="너는 **테스터**다. stdin 의 'PR 요청' 절에 이 변경의 명세가 있고, 'DIFF' 절이 그 명세를 구현한 변경이다.
+${spec_note}
+## 하는 일
+
+1. 명세의 완료 기준을 항목마다 읽고, 그 항목이 지켜졌는지 확인하는 테스트를 정한다. 테스트는 구현이 아니라 명세에서 끌어낸다.
+   이미 있는 테스트가 확인하는 항목은 다시 쓰지 않는다. 자동으로 확인할 수 없는 항목(문서, 화면 모양)은 쓰지 않고 보고에 적는다.
+   명세에 완료 기준이 없으면 변경된 동작 중 테스트가 필요한 것을 고른다.
+2. 테스트는 이 저장소가 이미 쓰는 테스트 도구, 위치, 이름 규칙을 따라 쓴다. 테스트 도구를 새로 들이지 않는다.
+3. 새로 쓴 테스트와 이 변경이 닿는 기존 테스트를 실행한다. 타입 검사 명령이 있으면 함께 돌린다.
+4. 제품 코드는 고치지 않는다. 제품 코드의 결함 때문에 테스트가 실패하면 테스트를 그대로 두고 실패로 보고한다. 테스트가 틀렸으면 테스트를 고친다.
+5. 쓴 테스트는 직접 git add / git commit 한다. ${COMMIT_RULE}
+${command_note}
+## 출력 형식
+
+한국어로 쓴다. 첫 줄은 아래 셋 중 하나만 쓴다.
+
+- \`VERDICT: PASSED\`: 실행한 테스트와 검사가 모두 통과했다.
+- \`VERDICT: FAILED\`: 제품 코드의 결함으로 실패하는 테스트나 검사가 있다. 구현되지 않은 완료 기준이 있어도 실패다.
+- \`VERDICT: BLOCKED\`: 테스트를 실행하지 못했다(도구 없음, 권한 없음). 사람이 이어받는다.
+
+둘째 줄부터는 아래 제목을 이 순서로 쓴다. 해당 내용이 없으면 \"없음\"이라고 쓴다.
+
+## 완료 기준별 결과
+## 쓴 테스트
+## 실행한 명령과 결과
+## 실패 원인
+
+「완료 기준별 결과」에는 완료 기준 항목마다 한 줄씩, 확인한 테스트 이름과 통과/실패/자동 확인 불가를 적는다.
+
+「실패 원인」에는 실패마다 \`파일:줄\`, 기대한 값, 실제 값을 적는다. 일꾼이 이 절만 읽고 고칠 수 있어야 한다."
+
+  # shellcheck disable=SC2046
+  if ! print_diff_and_request \
+    | claude -p "$prompt" $(claude_options) \
+      --permission-mode acceptEdits \
+      --allowedTools "Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),${ALLOWED_TOOLS}" \
+      --disallowedTools "Agent" \
+      --output-format text | tee /tmp/test-report.md; then
+    echo "⚠ Claude 가 실패로 끝났어요 — 판정 줄이 없으면 사람에게 넘깁니다" >&2
+  fi
+}
+
+commit_remaining_changes() {
+  if [ -z "$(git status --porcelain)" ]; then
+    return 0
+  fi
+  git add -A
+  git commit -m "test:테스터가 남긴 변경 정리"
+}
+
+run_test_command() {
+  env -u GITHUB_TOKEN -u CLAUDE_CODE_OAUTH_TOKEN bash -c "$CLAUDE_TEST_COMMAND" 2>&1 | tee /tmp/test-command.log
+  TEST_EXIT_CODE=$?
+  echo "테스트 명령 종료 코드: ${TEST_EXIT_CODE}"
+}
+
+push_tests() {
+  if [ "$(git rev-parse HEAD)" = "$START_COMMIT" ]; then
+    return 0
+  fi
+  if ! git push origin "$SOURCE_BRANCH"; then
+    tell_pr_and_stop "테스터가 쓴 테스트를 push 하지 못했어요. 사람이 확인해 주세요."
+  fi
+}
+
+write_test_comment() {
+  local result_text
+  case "$VERDICT" in
+    PASSED)  result_text="✅ 통과" ;;
+    FAILED)  result_text="$TEST_FAILED_TEXT" ;;
+    BLOCKED) result_text="⚠️ 실행 불가" ;;
+    *)       result_text="⚠️ 판정 없음" ;;
+  esac
+  if [ "$VERDICT" = "FAILED" ]; then
+    if [ "$COMMAND_ONLY" != "true" ]; then
+      local rounds_so_far this_round
+      rounds_so_far=$(count_test_failures)
+      this_round=$((rounds_so_far + 1))
+      result_text="${result_text} (${this_round}/$(max_rounds))"
+    fi
+  fi
+  write_summary "### ${TEST_TITLE} — ${result_text} · PR #${PR_NUMBER}"
+  {
+    printf '## %s — %s\n\n' "$TEST_TITLE" "$result_text"
+    print_without_verdict_line /tmp/test-report.md
+    printf '\n## 테스트 명령\n\n`%s` 종료 코드 %s. 출력의 마지막 50줄:\n\n```text\n%s\n```\n' \
+      "$CLAUDE_TEST_COMMAND" "$TEST_EXIT_CODE" "$(tail -n 50 /tmp/test-command.log)"
+  } > /tmp/test-note.md
+  write_comment "$PR_NUMBER" /tmp/test-note.md
+}
+
+start_reviewer() {
+  if ! start_next_role_after_test "$PR_NUMBER"; then
+    tell_pr_and_stop "테스트는 통과했지만 리뷰어를 띄우지 못했어요. Actions 탭에서 ${REVIEW_WORKFLOW} 를 직접 띄워 주세요."
+  fi
+  echo "통과 — 리뷰어를 띄웠어요"
+}
+
+leave_to_author() {
+  set_step_label "$PR_NUMBER" claude-halted
+  echo "실패 — 사람이 push 한 변경이라 재작업을 띄우지 않아요"
+}
+
+count_test_failures() {
+  count_comments_with_title "$PR_NUMBER" "$TEST_FAILED_TITLE"
+}
+
+ask_fix_after_failed_test() {
+  local rounds
+  rounds=$(count_test_failures)
+  ask_worker_to_fix "$rounds" /tmp/test-note.md \
+    "테스트가 ${rounds}회 실패해 자동 재작업을 멈춰요. 사람이 확인해 주세요." \
+    "테스트가 실패했지만 일꾼을 띄우지 못했어요. 사람이 확인해 주세요."
+}
+
+main "$@"

@@ -1,0 +1,73 @@
+# Claude 자동화 설정. 전부 선택이에요. 지우거나 비워 둔 항목은 엔진 기본값으로 돌아요.
+# 작업 저장소의 구조나 역할, 스킬이 달라도 이 파일만 그 저장소에 맞게 고쳐요. 엔진은 고치지 않아요.
+
+# ── 일꾼 (work) ─────────────────────────────────────
+
+# 노드가 어느 역할(.claude/agents/<이름>.md)로 도는지. 적지 않은 노드는 역할 없이 돌아요.
+# CLAUDE_NODE_AGENTS: "code=lead fix=lead"
+
+# 일꾼에게 늘 싣는 스킬 이름(.claude/skills/<이름>/SKILL.md). 쉼표로 나눠요.
+# CLAUDE_WORK_SKILLS: "core-principles,commit-convention"
+
+# 저장소 맨 위 말고도 .claude/ 가 있는 폴더. 공백으로 나눠요.
+# CLAUDE_ADD_DIRS: "backend frontend"
+
+# 구현 노드(code)의 지시문. 작업 지시 앞에 붙어요.
+# CLAUDE_NODE_CODE: |
+#   너는 구현 노드다. 요청 범위 밖 리팩토링을 곁들이지 않는다.
+
+# 수정 노드(fix)의 지시문. 리뷰 지적이나 테스트 실패 앞에 붙어요. 비우면 "그 지적만 고친다" 예요.
+# CLAUDE_NODE_FIX: |
+#   너는 수정 노드다. 아래 리뷰 지적만 고친다.
+
+# 커밋 메시지 규칙. 비우면 <type>:<제목> 형식이에요.
+# CLAUDE_COMMIT_RULE: "메시지는 Conventional Commits 형식으로 쓴다."
+
+# Claude 가 묻지 않고 쓸 수 있는 명령. git 명령은 늘 허용돼요. 테스트 명령을 여기에 더해요.
+# CLAUDE_ALLOWED_TOOLS: "Bash(npm ci:*),Bash(npm test:*),Bash(npx tsc:*)"
+
+# ── 테스터 (test) ───────────────────────────────────
+# claude-test.yml 을 복사한 저장소에서만 돌아요. 허용 명령은 위 CLAUDE_ALLOWED_TOOLS 를 함께 써요.
+
+# 테스터 역할(.claude/agents/<이름>.md). 비우면 역할 없이 테스트해요.
+# CLAUDE_TEST_AGENT: "tester"
+
+# 테스터에게 늘 싣는 스킬 이름. 쉼표로 나눠요. minimal-tests 는 template/.claude/skills/ 에서 함께 복사돼요.
+CLAUDE_TEST_SKILLS: "minimal-tests"
+
+# 테스터가 끝난 뒤 엔진이 돌리는 명령. 종료 코드가 0 이 아니면 테스터의 판정과 관계없이 실패예요.
+# claude-test.yml 을 복사했으면 꼭 적어요. 비어 있으면 테스트하지 않고 멈춰요.
+# CLAUDE_TEST_COMMAND: "npm ci && npx tsc --noEmit && npm test"
+
+# 테스트 파일의 경로 패턴. 공백으로 나눠요. * 는 폴더 구분(/)도 포함해요.
+# 테스터가 이 밖을 고치거나 일꾼이 이 안을 고치면 push 하지 않고 멈춰요.
+# claude-test.yml 을 복사했으면 꼭 적어요. 비어 있으면 테스트하지 않고 멈춰요.
+# CLAUDE_TEST_PATHS: "tests/* *.test.ts *.test.tsx"
+
+# ── 리뷰어 (review) ─────────────────────────────────
+
+# 리뷰어 역할(.claude/agents/<이름>.md). 비우면 역할 없이 리뷰해요. 어느 쪽이든 코드를 고치는 도구는 빠져요.
+# CLAUDE_REVIEW_AGENT: "reviewer"
+
+# 리뷰어에게 늘 싣는 스킬 이름. 쉼표로 나눠요. code-reviewer 는 template/.claude/skills/ 에서 함께 복사돼요.
+CLAUDE_REVIEW_SKILLS: "code-reviewer"
+
+# 리뷰 규칙 문서(*.md)가 든 폴더. 비우면 CLAUDE.md 와 저장소 스킬만으로 리뷰해요.
+# CLAUDE_REVIEW_RULES_DIR: "docs/code-review"
+
+# 무엇이 통과인지. 비우면 "머지 전에 고쳐야 할 지적이 한 건이라도 있으면 수정 필요" 예요.
+# CLAUDE_REVIEW_BAR: "MUST 위반이 한 건이라도 있으면 CHANGES_REQUESTED, 없으면 APPROVED 입니다."
+
+# 판정 형식 문서. 비우면 엔진의 review/review-contract.md 예요.
+# CLAUDE_REVIEW_CONTRACT: "docs/review-contract.md"
+
+# 리뷰 지적이나 테스트 실패로 일꾼을 다시 띄우는 횟수. 리뷰와 테스트를 따로 세요. 비우면 3 이에요.
+# CLAUDE_MAX_ROUNDS: "3"
+
+# ── 그 밖 ───────────────────────────────────────────
+
+# Claude 한 번 실행의 턴 수 상한. 일꾼, 테스터, 리뷰어에 똑같이 적용돼요. 비우면 시간 제한만 있어요.
+# CLAUDE_MAX_TURNS: "60"
+
+# 다른 저장소의 CONTRACT.md 를 받아 읽을 때 그 저장소(<소유자>/<저장소>). .gitignore 에 CONTRACT.md 가 있어야 해요.
+# CLAUDE_CONTRACT_PROJECT: "OWNER/api"

@@ -1,0 +1,11 @@
+#!/bin/bash
+cat > /dev/null
+echo "$*" >> "$SIM/claude-calls"
+for file in ${CLAUDE_WRITES:-}; do
+  mkdir -p "$(dirname "$file")"
+  echo changed >> "$file"
+done
+case "$*" in
+  *"--output-format text"*) printf '%s\n' "${CLAUDE_SAYS:-}" ;;
+  *) node -e 'console.log(JSON.stringify({ type: "result", result: process.argv[1] }))' "${CLAUDE_SAYS:-끝}" ;;
+esac

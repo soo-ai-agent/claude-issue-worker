@@ -1,0 +1,86 @@
+name: work
+
+on:
+  workflow_call:
+    inputs:
+      prompt:
+        description: 작업 지시. @specs/search.md 처럼 @경로를 주면 그 파일이 명세가 돼요
+        required: true
+        type: string
+      branch:
+        description: 작업 브랜치. 비우면 새로 만들어요
+        type: string
+        default: ""
+      context_type:
+        description: issue 또는 pr. 결과 코멘트를 남길 자리
+        type: string
+        default: ""
+      context_number:
+        description: 이슈나 PR 번호
+        type: string
+        default: ""
+      node:
+        description: 노드 이름. 비우면 code 이고, 리뷰어의 재작업은 fix 를 줘요
+        type: string
+        default: ""
+      task_code:
+        description: PR 제목 앞에 붙는 작업 코드 (T-00x)
+        type: string
+        default: ""
+      settings:
+        description: 작업 저장소의 설정 파일 경로. 여럿이면 공백으로 나눠요. 파일이 없으면 엔진 기본값으로 돌아요
+        type: string
+        default: .github/claude.yml
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: true
+
+env:
+  ENGINE_REPOSITORY: soo-ai-agent/claude-issue-worker # 이 저장소의 GitHub 주소로 바꿔요
+
+jobs:
+  work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: claude-${{ inputs.branch || github.run_id }}
+      cancel-in-progress: false
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      CLAUDE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      CLAUDE_PROMPT: ${{ inputs.prompt }}
+      CLAUDE_BRANCH: ${{ inputs.branch }}
+      CLAUDE_CONTEXT_TYPE: ${{ inputs.context_type }}
+      CLAUDE_CONTEXT_NUMBER: ${{ inputs.context_number }}
+      CLAUDE_NODE: ${{ inputs.node }}
+      CLAUDE_TASK_CODE: ${{ inputs.task_code }}
+      CLAUDE_SETTINGS: ${{ inputs.settings }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 준비
+        run: |
+          git config user.name "Claude"
+          git config user.email "claude@anthropic.com"
+          python3 -c 'import yaml' || pip install pyyaml
+          rm -rf /tmp/engine && git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
+          npm install -g @anthropic-ai/claude-code
+      - name: 일꾼
+        timeout-minutes: 27
+        run: /tmp/engine/work/work
+      - name: 실패 알림
+        if: failure()
+        env:
+          CLAUDE_JOB_STATUS: ${{ job.status }}
+          CLAUDE_JOB_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: /tmp/engine/work/notify-failure || echo "실패 알림을 남기지 못했어요"
+      - name: 결과 보고 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: claude-out
+          path: /tmp/claude-out.txt
+          if-no-files-found: ignore
+          retention-days: 7

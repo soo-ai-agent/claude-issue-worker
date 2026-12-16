@@ -1,0 +1,166 @@
+WORK_WORKFLOW="$CLAUDE_WORK_WORKFLOW"
+if [ -z "$WORK_WORKFLOW" ]; then
+  WORK_WORKFLOW="claude-work.yml"
+fi
+TEST_WORKFLOW="$CLAUDE_TEST_WORKFLOW"
+if [ -z "$TEST_WORKFLOW" ]; then
+  TEST_WORKFLOW="claude-test.yml"
+fi
+REVIEW_WORKFLOW="$CLAUDE_REVIEW_WORKFLOW"
+if [ -z "$REVIEW_WORKFLOW" ]; then
+  REVIEW_WORKFLOW="claude-review.yml"
+fi
+
+if [ -z "$REVIEW_TITLE" ]; then
+  REVIEW_TITLE="🔍 Claude 코드 리뷰"
+fi
+if [ -z "$TEST_TITLE" ]; then
+  TEST_TITLE="🧪 Claude 테스트"
+fi
+TEST_FAILED_TEXT="❌ 실패"
+TEST_FAILED_TITLE="${TEST_TITLE} — ${TEST_FAILED_TEXT}"
+
+has_tester() {
+  [ -f ".github/workflows/${TEST_WORKFLOW}" ]
+}
+
+start_next_role_after_work() {
+  local pr_number="$1"
+  if has_tester; then
+    NEXT_ROLE_ERROR="테스터(${TEST_WORKFLOW})를 띄우지 못했어요. 테스트 없이 리뷰로 넘기지 않아요. Actions 탭에서 직접 띄워 주세요."
+    if ! start_workflow "$TEST_WORKFLOW" "pr_number=${pr_number}"; then
+      return 1
+    fi
+    echo "테스터를 띄웠어요 — 통과하면 테스터가 리뷰어를 띄워요"
+    return 0
+  fi
+  NEXT_ROLE_ERROR="리뷰어(${REVIEW_WORKFLOW})를 띄우지 못했어요. Actions 탭에서 직접 띄워 주세요."
+  start_workflow "$REVIEW_WORKFLOW" "pr_number=${pr_number}"
+}
+
+start_next_role_after_test() {
+  local pr_number="$1"
+  start_workflow "$REVIEW_WORKFLOW" "pr_number=${pr_number}"
+}
+
+tester_runs_first() {
+  if [ "$CLAUDE_EVENT_NAME" != "pull_request" ]; then
+    return 1
+  fi
+  has_tester
+}
+
+read_pr_comments() {
+  local pr_number="$1" page=1 comments_in_page
+  echo '[]' > /tmp/pr-comments.json
+  while true; do
+    if ! github_api GET "issues/${pr_number}/comments?per_page=100&page=${page}" > /tmp/pr-comments-page.json; then
+      return 1
+    fi
+    if ! comments_in_page=$(node -e '
+const fs = require("fs");
+
+const ALL_COMMENTS_FILE = "/tmp/pr-comments.json";
+const PAGE_FILE = "/tmp/pr-comments-page.json";
+
+const allComments = JSON.parse(fs.readFileSync(ALL_COMMENTS_FILE, "utf8"));
+const pageComments = JSON.parse(fs.readFileSync(PAGE_FILE, "utf8"));
+fs.writeFileSync(ALL_COMMENTS_FILE, JSON.stringify(allComments.concat(pageComments)));
+console.log(pageComments.length);
+'); then
+      return 1
+    fi
+    if [ "$comments_in_page" -lt 100 ]; then
+      return 0
+    fi
+    page=$((page + 1))
+  done
+}
+
+count_comments_with_title() {
+  local pr_number="$1" title="$2"
+  read_pr_comments "$pr_number"
+  node -e '
+const fs = require("fs");
+
+const title = process.argv[1];
+const comments = JSON.parse(fs.readFileSync("/tmp/pr-comments.json", "utf8"));
+
+let count = 0;
+for (const comment of comments) {
+  if (comment.body.startsWith("## " + title)) {
+    count = count + 1;
+  }
+}
+console.log(count);
+' "$title"
+}
+
+ask_worker_to_fix() {
+  local rounds_so_far="$1" fix_request_file="$2" message_at_max_rounds="$3" message_if_start_fails="$4"
+  if [ "$rounds_so_far" -ge "$(max_rounds)" ]; then
+    printf '⚠️ %s\n' "$message_at_max_rounds" > /tmp/rework-stop.md
+    write_comment "$PR_NUMBER" /tmp/rework-stop.md
+    set_step_label "$PR_NUMBER" claude-halted
+    return 0
+  fi
+
+  if ! start_workflow "$WORK_WORKFLOW" "node=fix" "prompt=$(cat "$fix_request_file")" "branch=${SOURCE_BRANCH}" \
+    "context_type=pr" "context_number=${PR_NUMBER}"; then
+    tell_pr_and_stop "$message_if_start_fails"
+  fi
+  set_step_label "$PR_NUMBER" claude-fixing
+  echo "재작업 트리거됨 (앞선 ${rounds_so_far}회)"
+}
+
+print_earlier_fix_requests() {
+  local pr_number="$1"
+  if ! read_pr_comments "$pr_number"; then
+    return 0
+  fi
+  node -e '
+const fs = require("fs");
+
+const titles = process.argv.slice(1);
+const comments = JSON.parse(fs.readFileSync("/tmp/pr-comments.json", "utf8"));
+
+function startsWithOneOfTitles(text) {
+  for (const title of titles) {
+    if (text.startsWith("## " + title)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+const fixRequests = [];
+for (const comment of comments) {
+  if (startsWithOneOfTitles(comment.body)) {
+    fixRequests.push(comment.body);
+  }
+}
+
+const lastOneIsThisTask = 1;
+const earlierRequests = fixRequests.slice(0, fixRequests.length - lastOneIsThisTask);
+
+if (earlierRequests.length > 0) {
+  console.log("## 앞선 회차의 지적\n");
+  console.log("아래는 이미 한 번씩 고치려 했던 지적이다. 같은 지적이 이번에도 있으면 지난번과 다른 방법으로 고쳐라.\n");
+  let round = 1;
+  for (const text of earlierRequests) {
+    const textWithSmallerTitles = text.replace(/^## /gm, "#### ");
+    console.log("### " + round + "회차\n");
+    console.log(textWithSmallerTitles + "\n");
+    round = round + 1;
+  }
+}
+' "$REVIEW_TITLE" "$TEST_FAILED_TITLE"
+}
+
+max_rounds() {
+  if [ -n "$CLAUDE_MAX_ROUNDS" ]; then
+    echo "$CLAUDE_MAX_ROUNDS"
+  else
+    echo 3
+  fi
+}
