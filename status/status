@@ -13,7 +13,7 @@ import os
 import sys
 import urllib.request
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 API: str = os.environ.get("GITHUB_API_URL", "https://api.github.com")
@@ -22,8 +22,8 @@ TOKEN: str = os.environ.get("GITHUB_TOKEN", "")
 
 CLAUDE_LABEL: str = "claude"
 WORKING_LABEL: str = "claude-working"
-SCHEDULE_SILENT_MAX_TIME: timedelta = timedelta(hours=1)
 RECENT_RUN_COUNT: int = 50
+RELOAD_SECONDS: int = 15
 
 STEP_TEXT_BY_LABEL: dict[str, str] = {
     "claude-testing": "테스트 중",
@@ -76,6 +76,7 @@ class Status:
         last_schedule_run_at: 착수 워크플로가 예약으로 마지막에 돈 시각. 돈 적이 없으면 워크플로를 만든 시각.
         issues: claude 라벨이 붙은 열린 이슈.
         prs: 열린 PR.
+        running_runs: 지금 돌거나 기다리는 실행.
         failed_runs: 최근 실패한 실행.
     """
 
@@ -84,6 +85,7 @@ class Status:
     last_schedule_run_at: datetime
     issues: tuple[Row, ...]
     prs: tuple[Row, ...]
+    running_runs: tuple[Row, ...]
     failed_runs: tuple[Row, ...]
 
 
@@ -91,13 +93,15 @@ def main() -> int:
     folder: Path = Path(sys.argv[1])
     workflow_path: str = os.environ["GITHUB_WORKFLOW_REF"].split("@")[0]
     workflow_file: str = workflow_path.rsplit("/", 1)[1]
+    recent_runs: list[dict] = github_api(f"actions/runs?per_page={RECENT_RUN_COUNT}")["workflow_runs"]
     status: Status = Status(
         repository=REPOSITORY,
         now=datetime.now(timezone.utc),
         last_schedule_run_at=last_schedule_run_at(workflow_file),
         issues=read_issues(),
         prs=read_prs(),
-        failed_runs=read_failed_runs(),
+        running_runs=running_runs(recent_runs),
+        failed_runs=failed_runs(recent_runs),
     )
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "index.html").write_text(page(status))
@@ -191,34 +195,61 @@ def read_prs() -> tuple[Row, ...]:
     return tuple(rows)
 
 
-def read_failed_runs() -> tuple[Row, ...]:
-    """최근 실행 RECENT_RUN_COUNT 개 가운데 실패한 것을 읽습니다."""
+def run_title(run: dict) -> str:
+    """실행을 알아볼 제목을 만듭니다. 역할이 붙인 실행 이름(display_title)에 PR 이나 이슈 번호가 있습니다."""
+    return f"{run['display_title']} ({run['name']}, {run['event']})"
+
+
+def running_runs(recent_runs: list[dict]) -> tuple[Row, ...]:
+    """최근 실행 가운데 아직 끝나지 않은 것을 고릅니다. 이 페이지를 만드는 실행 자신도 들어갑니다.
+
+    Args:
+        recent_runs: actions/runs 가 준 실행 목록.
+
+    Returns:
+        돌고 있거나 기다리는 실행.
+    """
     rows: list[Row] = []
-    for run in github_api(f"actions/runs?per_page={RECENT_RUN_COUNT}")["workflow_runs"]:
+    for run in recent_runs:
+        if run["status"] == "completed":
+            continue
+        rows.append(Row(number=0, title=run_title(run), url=run["html_url"],
+                        state_text="도는 중", state="busy", detail=run["created_at"]))
+    return tuple(rows)
+
+
+def failed_runs(recent_runs: list[dict]) -> tuple[Row, ...]:
+    """최근 실행 가운데 실패한 것을 고릅니다.
+
+    Args:
+        recent_runs: actions/runs 가 준 실행 목록.
+
+    Returns:
+        실패한 실행.
+    """
+    rows: list[Row] = []
+    for run in recent_runs:
         if run["conclusion"] != "failure":
             continue
-        rows.append(Row(number=0, title=f"{run['name']} ({run['event']})", url=run["html_url"],
+        rows.append(Row(number=0, title=run_title(run), url=run["html_url"],
                         state_text="실패", state="bad", detail=run["created_at"]))
     return tuple(rows)
 
 
 def schedule_row(status: Status) -> Row:
-    """예약 실행이 살아 있는지를 표 한 줄로 만듭니다.
+    """마지막 예약 실행이 언제였는지를 표 한 줄로 만듭니다.
+
+    예약은 보조라서 오래 없어도 고장으로 표시하지 않습니다. 착수는 이슈 이벤트와 역할이 끝난 이벤트로 돕니다.
 
     Args:
         status: 페이지에 그릴 값.
 
     Returns:
-        마지막 예약 실행이 SCHEDULE_SILENT_MAX_TIME 안이면 정상, 아니면 끊김.
+        예약 실행 줄.
     """
-    silent_time: timedelta = status.now - status.last_schedule_run_at
-    silent_minutes: int = int(silent_time.total_seconds() // 60)
-    detail: str = f"마지막 예약 실행 {silent_minutes}분 전"
-    if silent_time > SCHEDULE_SILENT_MAX_TIME:
-        return Row(number=0, title="예약 실행", url=f"https://github.com/{status.repository}/actions",
-                   state_text="끊김", state="bad", detail=detail)
+    silent_minutes: int = int((status.now - status.last_schedule_run_at).total_seconds() // 60)
     return Row(number=0, title="예약 실행", url=f"https://github.com/{status.repository}/actions",
-               state_text="정상", state="good", detail=detail)
+               state_text="보조", state="", detail=f"마지막 예약 실행 {silent_minutes}분 전")
 
 
 def table(heading: str, rows: tuple[Row, ...]) -> str:
@@ -260,11 +291,14 @@ def page(status: Status) -> str:
     made_at: str = status.now.strftime("%Y-%m-%d %H:%M UTC")
     parts: list[str] = [
         '<!doctype html><html lang="ko"><head><meta charset="utf-8">',
-        '<meta http-equiv="refresh" content="60">',
+        # GitHub Pages 는 같은 주소를 10분 동안 캐시합니다 — 주소에 시각을 붙여 새 페이지를 받습니다
+        f"<script>setTimeout(() => location.replace(location.pathname + '?t=' + Date.now()), {RELOAD_SECONDS * 1000})"
+        "</script>",
         f"<title>Claude 상태 - {html.escape(status.repository)}</title><style>{PAGE_STYLE}</style></head><body>",
         f"<header><h1>Claude 상태 - {html.escape(status.repository)}</h1>",
-        f"<p>이 페이지를 만든 시각: {made_at}. claude-dispatch 가 돌 때마다 다시 만들어요.</p></header><main>",
+        f"<p>이 페이지를 만든 시각: {made_at}. 이슈가 바뀌거나 역할 하나가 끝날 때마다 다시 만들어요.</p></header><main>",
         table("자동화", (schedule_row(status),)),
+        table("지금 도는 실행", status.running_runs),
         table("이슈", status.issues),
         table("PR", status.prs),
         table(f"최근 실행 {RECENT_RUN_COUNT}개 중 실패", status.failed_runs),

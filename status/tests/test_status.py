@@ -13,23 +13,31 @@ loader.exec_module(status)
 NOW = datetime(2026, 12, 16, 3, 0, tzinfo=timezone.utc)
 
 
-def status_with(last_schedule_run_at, prs=()):
-    return status.Status(repository="owner/repo", now=NOW, last_schedule_run_at=last_schedule_run_at,
-                         issues=(), prs=prs, failed_runs=())
+def run(status_text, conclusion):
+    return {"display_title": "claude-test PR #7", "name": "claude-test", "event": "workflow_dispatch",
+            "html_url": "https://x", "created_at": "2026-12-16T02:59:00Z", "status": status_text,
+            "conclusion": conclusion}
+
+
+RUNS = [run("in_progress", None), run("queued", None), run("completed", "failure"), run("completed", "success")]
+
+
+class RunsTest(unittest.TestCase):
+    def test_running_runs_are_the_ones_not_completed(self):
+        self.assertEqual(len(status.running_runs(RUNS)), 2)
+
+    def test_failed_runs_are_the_ones_concluded_failure(self):
+        self.assertEqual(len(status.failed_runs(RUNS)), 1)
 
 
 class PageTest(unittest.TestCase):
-    def test_silent_schedule_is_shown_as_broken(self):
-        page = status.page(status_with(datetime(2026, 12, 16, 1, 30, tzinfo=timezone.utc)))
-        self.assertIn('data-state="bad">끊김', page)
-        self.assertIn("90분 전", page)
-
-    def test_recent_schedule_is_shown_as_alive(self):
-        page = status.page(status_with(datetime(2026, 12, 16, 2, 55, tzinfo=timezone.utc)))
-        self.assertIn('data-state="good">정상', page)
-
-    def test_title_is_escaped(self):
+    def test_page_shows_running_run_and_escapes_title(self):
         pr = status.Row(number=7, title="<script>", url="https://x", state_text="멈춤", state="bad", detail="→ main")
-        page = status.page(status_with(NOW, prs=(pr,)))
-        self.assertNotIn("<script>", page)
+        page = status.page(status.Status(
+            repository="owner/repo", now=NOW, last_schedule_run_at=datetime(2026, 12, 16, 1, 30, tzinfo=timezone.utc),
+            issues=(), prs=(pr,), running_runs=status.running_runs(RUNS), failed_runs=()))
+        self.assertIn("지금 도는 실행 (2)", page)
+        self.assertIn("claude-test PR #7 (claude-test, workflow_dispatch)", page)
+        self.assertIn("마지막 예약 실행 90분 전", page)
+        self.assertNotIn("<script>", page.replace("<script>setTimeout", ""))
         self.assertIn("#7 &lt;script&gt;", page)
