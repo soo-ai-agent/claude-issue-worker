@@ -1,0 +1,27 @@
+name: status
+
+on:
+  workflow_call:
+
+env:
+  ENGINE_REPOSITORY: soo-ai-agent/claude-issue-worker # 이 저장소의 GitHub 주소로 바꿔요
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: 상태 페이지 만들기
+        run: |
+          rm -rf /tmp/engine && git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
+          /tmp/engine/status/status /tmp/status-page
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/status-page
+      - id: deploy
+        uses: actions/deploy-pages@v4
