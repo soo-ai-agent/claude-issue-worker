@@ -10,13 +10,10 @@ on:
     types: [labeled, edited, reopened]
   issue_comment:
     types: [created]
-  # 일꾼, 테스터, 리뷰어가 끝나면 다음 이슈를 보려고 돌아요
-  workflow_run:
-    workflows: [claude-work, claude-test, claude-review]
-    types: [completed]
   # 보조예요 — GitHub 은 예약을 제때 띄운다고 보장하지 않아요. 몇 시간씩 건너뛰기도 해요
   schedule:
     - cron: "*/10 * * * *"
+  # 일꾼, 테스터, 리뷰어가 끝날 때 이 워크플로를 직접 띄워요
   workflow_dispatch:
 
 # 두 실행이 겹치면 같은 순간에 서로 다른 이슈를 착수할 수 있어요 — 하나씩 돌려요

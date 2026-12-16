@@ -75,3 +75,7 @@ jobs:
           path: /tmp/test-captures
           if-no-files-found: ignore
           retention-days: 90
+      # GITHUB_TOKEN 으로 띄운 실행이 끝나도 GitHub 은 workflow_run 이벤트를 만들지 않아요 — 착수를 직접 띄워요
+      - name: 착수 다시 띄우기
+        if: always()
+        run: gh workflow run claude-dispatch.yml -R "$GITHUB_REPOSITORY" --ref "$CLAUDE_DEFAULT_BRANCH" || echo "착수를 띄우지 못했어요"
