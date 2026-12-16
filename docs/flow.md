@@ -56,7 +56,7 @@ sequenceDiagram
     participant R as 리뷰어 review
 
     H->>G: 이슈에 claude 라벨을 붙인다
-    G->>D: 10분마다 띄운다
+    G->>D: 이슈가 바뀌면 바로 띄운다
     D->>G: 일꾼 워크플로를 돌려 달라고 요청한다
     G->>W: 띄운다
     W->>G: 브랜치를 push 하고 PR 을 만든다

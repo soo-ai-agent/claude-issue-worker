@@ -45,7 +45,7 @@ flowchart LR
         et[test/]
         er[review/]
     end
-    cron([10분마다]) --> d
+    cron([이슈 이벤트, 역할이 끝난 이벤트]) --> d
     d -->|"uses:"| ed
     w -->|"uses:"| ew
     t -->|"uses:"| et

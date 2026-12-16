@@ -53,7 +53,7 @@ description: >-
    gh issue edit <번호> --body-file <본문 파일> --add-label claude
    ```
 
-6. 이슈 주소를 알려 준다. 착수는 10분 안에 되고, 바로 보려면 `gh workflow run claude-dispatch.yml` 을 실행한다.
+6. 이슈 주소를 알려 준다. `claude` 라벨이 붙는 순간 착수가 돈다. 돌지 않으면 `gh workflow run claude-dispatch.yml` 을 실행한다.
 
 ## 알아 둘 것
 

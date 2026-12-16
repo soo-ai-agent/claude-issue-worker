@@ -16,8 +16,7 @@ import sys
 from datetime import datetime, timezone
 
 from github import (CLAUDE_LABEL, QUESTION_MARK, SENT_LABEL, START_MARK, WORKING_LABEL, Issue, can_write,
-                    download_issue, has_done_checklist, human_replied, is_working, issue_prompt, last_schedule_run_at,
-                    read_issue, schedule_warning, github_api)
+                    download_issue, has_done_checklist, human_replied, is_working, issue_prompt, read_issue, github_api)
 
 WORK_WORKFLOW: str = os.environ.get("CLAUDE_WORK_WORKFLOW", "claude-work.yml")
 
@@ -39,9 +38,6 @@ START_COMMENT: str = f"""{START_MARK}. 구현 전에 작업 계획을, 끝나면
 def main() -> int:
     issues: list[Issue] = read_claude_issues()
     now: datetime = datetime.now(timezone.utc)
-    warning: str = read_schedule_warning(now)
-    if warning:
-        print(f"::warning::{warning}")
     worker_is_free: bool = True
     for issue in issues:
         if is_working(issue, now):
@@ -64,7 +60,7 @@ def main() -> int:
             print(f"issue #{issue.number} 대기: 앞 이슈 작업 중", file=sys.stderr)
             continue
 
-        start_work(issue, warning)
+        start_work(issue)
         worker_is_free = False
         started += 1
         print(f"issue #{issue.number} 착수", file=sys.stderr)
@@ -118,30 +114,12 @@ def ask_done_checklist(issue: Issue) -> None:
     github_api(f"issues/{issue.number}/comments", method="POST", data={"body": QUESTION_COMMENT})
 
 
-def read_schedule_warning(now: datetime) -> str:
-    """이 워크플로의 예약 실행이 끊겼는지 확인합니다.
-
-    Args:
-        now: 지금 시각.
-
-    Returns:
-        경고 문장. 예약이 살아 있으면 빈 문자열.
-    """
-    workflow_path: str = os.environ["GITHUB_WORKFLOW_REF"].split("@")[0]
-    workflow_file: str = workflow_path.rsplit("/", 1)[1]
-    return schedule_warning(os.environ["GITHUB_EVENT_NAME"], last_schedule_run_at(workflow_file), now)
-
-
-def start_work(issue: Issue, warning: str) -> None:
+def start_work(issue: Issue) -> None:
     """일꾼 워크플로를 띄우고 이슈에 착수 표시를 남깁니다.
 
     Args:
         issue: 착수할 이슈.
-        warning: 착수 코멘트 끝에 붙일 예약 실행 경고. 없으면 빈 문자열.
     """
-    comment: str = START_COMMENT
-    if warning:
-        comment = f"{START_COMMENT}\n\n{warning}"
     inputs: dict[str, str] = {
         "prompt": issue_prompt(issue),
         "context_type": "issue",
@@ -152,7 +130,7 @@ def start_work(issue: Issue, warning: str) -> None:
     github_api(f"actions/workflows/{WORK_WORKFLOW}/dispatches", method="POST",
          data={"ref": default_branch, "inputs": inputs})
     github_api(f"issues/{issue.number}/labels", method="POST", data={"labels": [SENT_LABEL, WORKING_LABEL]})
-    github_api(f"issues/{issue.number}/comments", method="POST", data={"body": comment})
+    github_api(f"issues/{issue.number}/comments", method="POST", data={"body": START_COMMENT})
 
 
 if __name__ == "__main__":

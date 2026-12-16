@@ -1,9 +1,20 @@
-# 착수와 정리 — 10분마다 claude 라벨 이슈를 확인해 하나씩 일꾼에게 넘기고, 끝난 작업을 정리해요.
+# 착수와 정리 — 이슈가 바뀌거나 역할 하나가 끝날 때마다 claude 라벨 이슈를 확인해 하나씩 일꾼에게 넘기고,
+#   끝난 작업을 정리해요.
 #   엔진 저장소 주소(soo-ai-agent/claude-issue-worker)는 실제 GitHub 주소로 바꿔요.
 
 name: claude-dispatch
 
 on:
+  # 사람이 이슈에 라벨을 붙이거나 본문을 고치거나 코멘트를 달면 바로 돌아요
+  issues:
+    types: [labeled, edited, reopened]
+  issue_comment:
+    types: [created]
+  # 일꾼, 테스터, 리뷰어가 끝나면 다음 이슈를 보려고 돌아요
+  workflow_run:
+    workflows: [claude-work, claude-test, claude-review]
+    types: [completed]
+  # 보조예요 — GitHub 은 예약을 제때 띄운다고 보장하지 않아요. 몇 시간씩 건너뛰기도 해요
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:

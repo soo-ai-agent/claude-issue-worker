@@ -34,7 +34,6 @@ CLAUDE_LABEL: str = "claude"
 SENT_LABEL: str = "claude-sent"
 WORKING_LABEL: str = "claude-working"
 WORKING_MAX_TIME: timedelta = timedelta(hours=2)
-SCHEDULE_SILENT_MAX_TIME: timedelta = timedelta(hours=1)
 
 WRITE_PERMISSIONS: tuple[str, ...] = ("admin", "write")
 
@@ -352,57 +351,6 @@ def is_working(issue: Issue, now: datetime) -> bool:
     if issue.working_since is None:
         return False
     return now - issue.working_since < WORKING_MAX_TIME
-
-
-def read_time(text: str) -> datetime:
-    """GitHub 이 준 시각 글자를 시각으로 바꿉니다.
-
-    Args:
-        text: ISO 8601 시각. 끝이 Z 이거나 +09:00 같은 시간대.
-
-    Returns:
-        시간대가 있는 시각.
-    """
-    return datetime.fromisoformat(text.replace("Z", "+00:00"))
-
-
-def last_schedule_run_at(workflow_file: str) -> datetime:
-    """이 워크플로가 예약으로 마지막에 돈 시각을 돌려줍니다.
-
-    Args:
-        workflow_file: 워크플로 파일 이름. 예: claude-dispatch.yml
-
-    Returns:
-        마지막 예약 실행 시각. 예약으로 돈 적이 없으면 워크플로를 만든 시각.
-    """
-    runs: list[dict] = github_api(f"actions/workflows/{workflow_file}/runs?event=schedule&per_page=1")["workflow_runs"]
-    if runs:
-        return read_time(runs[0]["created_at"])
-    return read_time(github_api(f"actions/workflows/{workflow_file}")["created_at"])
-
-
-def schedule_warning(event_name: str, last_run_at: datetime, now: datetime) -> str:
-    """예약 실행이 끊겼으면 사람에게 보일 경고 문장을 돌려줍니다.
-
-    예약으로 돈 실행은 예약이 살아 있다는 뜻이라 보지 않습니다.
-    사람이 손으로 띄운 실행에서만 마지막 예약 실행이 언제였는지 봅니다.
-
-    Args:
-        event_name: 이 실행을 띄운 이벤트. schedule 이나 workflow_dispatch.
-        last_run_at: last_schedule_run_at 이 돌려준 시각.
-        now: 지금 시각.
-
-    Returns:
-        경고 문장. 예약이 살아 있으면 빈 문자열.
-    """
-    if event_name == "schedule":
-        return ""
-    silent_time: timedelta = now - last_run_at
-    if silent_time <= SCHEDULE_SILENT_MAX_TIME:
-        return ""
-    silent_minutes: int = int(silent_time.total_seconds() // 60)
-    return (f"⚠ 예약 실행이 {silent_minutes}분째 없어요. 지금은 사람이 claude-dispatch 를 띄울 때만 이슈를 확인해요. "
-            "Actions 탭의 claude-dispatch 에서 예약이 꺼져 있는지 확인해 주세요.")
 
 
 def human_replied(comments: tuple[Comment, ...]) -> bool:
