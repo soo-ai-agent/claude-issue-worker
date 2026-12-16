@@ -20,16 +20,20 @@
 
 `template/.github/` 와 `template/.claude/` 를 작업 저장소 맨 위에 복사하고 기본 브랜치에 올린다.
 
-| 파일                                    | 하는 일                                                             |
-|-----------------------------------------|---------------------------------------------------------------------|
-| `.github/workflows/claude-dispatch.yml` | 10분마다 이슈를 확인해 착수하고 정리한다                            |
-| `.github/workflows/claude-work.yml`     | 착수, 테스터, 리뷰어가 띄울 때 코드를 고친다                     |
-| `.github/workflows/claude-test.yml`     | 일꾼이 PR 을 올리면 테스트를 쓰고 돌린다. 선택                      |
-| `.github/workflows/claude-review.yml`   | PR 이 테스트를 통과하거나 사람이 PR 을 올리면 리뷰한다              |
-| `.github/claude.yml`                    | 역할, 스킬, 리뷰 기준 설정. 전부 선택이다                           |
-| `.claude/skills/claude-issue/SKILL.md`  | 요구사항을 GitHub 이슈로 올리는 로컬 스킬. 선택                     |
-| `.claude/skills/minimal-tests/SKILL.md` | 테스터가 테스트를 쓰는 기준. `claude.yml` 의 `CLAUDE_TEST_SKILLS` 가 싣는다 |
-| `.claude/skills/code-reviewer/SKILL.md` | 리뷰어가 PR 을 읽는 기준. `claude.yml` 의 `CLAUDE_REVIEW_SKILLS` 가 싣는다 |
+| 파일                                        | 하는 일                                                                     |
+|---------------------------------------------|-----------------------------------------------------------------------------|
+| `.github/workflows/claude-dispatch.yml`     | 10분마다 이슈를 확인해 착수하고 정리한다                                    |
+| `.github/workflows/claude-work.yml`         | 착수, 테스터, 리뷰어가 띄울 때 코드를 고친다                                |
+| `.github/workflows/claude-test.yml`         | 일꾼이 PR 을 올리면 테스트를 쓰고 돌린다. 선택                              |
+| `.github/workflows/claude-review.yml`       | PR 이 테스트를 통과하거나 사람이 PR 을 올리면 리뷰한다                      |
+| `.github/claude.yml`                        | 역할, 스킬, 리뷰 기준 설정. 전부 선택이다                                   |
+| `.claude/skills/claude-issue/SKILL.md`      | 요구사항을 GitHub 이슈로 올리는 로컬 스킬. 선택                             |
+| `.claude/skills/minimal-tests/SKILL.md`     | 테스터가 테스트를 쓰는 기준. `claude.yml` 의 `CLAUDE_TEST_SKILLS` 가 싣는다 |
+| `.claude/skills/code-reviewer/SKILL.md`     | 리뷰어가 PR 을 읽는 기준. `claude.yml` 의 `CLAUDE_REVIEW_SKILLS` 가 싣는다  |
+| `.claude/skills/agentic-coding/SKILL.md`    | 코딩 일을 맡았을 때의 순서, 확인, 보고 방식. 선택                           |
+| `.claude/skills/commit-convention/SKILL.md` | 커밋 메시지 형식과 커밋 단위. 선택                                          |
+| `.claude/skills/commit-splitting/`          | 섞인 변경을 역할별 커밋으로 나누는 절차. 선택                               |
+| `.claude/skills/markdown-style/SKILL.md`    | Markdown 파일의 줄 길이, 표, 목록 형식. 선택                                |
 
 `claude-issue` 는 로컬 Claude Code 가 쓰는 스킬이다. Claude Code 에 "이 요구사항을 GitHub 이슈로 올려줘" 라고 하면:
 
