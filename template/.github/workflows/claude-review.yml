@@ -22,7 +22,7 @@ jobs:
     # 포크에서 온 PR 은 리뷰하지 않아요
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
-      contents: read
+      contents: read # 자동 머지(CLAUDE_AUTO_MERGE)를 켜면 write 로 바꿔요
       issues: write
       pull-requests: write
       actions: write # 지적이 있으면 일꾼 워크플로를 띄워요

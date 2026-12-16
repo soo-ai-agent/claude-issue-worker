@@ -14,6 +14,10 @@ set -o pipefail
 check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN CLAUDE_DEFAULT_BRANCH
 read_settings
 
+BASE_BRANCH="$CLAUDE_BASE_BRANCH"
+if [ -z "$BASE_BRANCH" ]; then
+  BASE_BRANCH="$CLAUDE_DEFAULT_BRANCH"
+fi
 if [ -z "$REPORT_MAX_LENGTH" ]; then
   REPORT_MAX_LENGTH="20000"
 fi
@@ -150,6 +154,7 @@ switch_to_work_branch() {
   fi
 
   if ! git fetch origin "$BRANCH" 2>/dev/null; then
+    start_from_base_branch
     if ! git checkout -B "$BRANCH"; then
       stop_with_message "작업 브랜치를 준비하지 못했어요: $BRANCH"
     fi
@@ -160,13 +165,25 @@ switch_to_work_branch() {
     stop_with_message "작업 브랜치를 준비하지 못했어요: $BRANCH"
   fi
 
-  if ! git fetch origin "$CLAUDE_DEFAULT_BRANCH" 2>/dev/null; then
+  if ! git fetch origin "$BASE_BRANCH" 2>/dev/null; then
     echo "기준 브랜치를 받지 못했어요 — 병합을 건너뜁니다"
-  elif git merge --no-edit "origin/${CLAUDE_DEFAULT_BRANCH}"; then
-    echo "기준 브랜치(${CLAUDE_DEFAULT_BRANCH})를 작업 브랜치에 들였어요"
+  elif git merge --no-edit "origin/${BASE_BRANCH}"; then
+    echo "기준 브랜치(${BASE_BRANCH})를 작업 브랜치에 들였어요"
   else
     git merge --abort 2>/dev/null
     echo "⚠ 기준 브랜치 병합이 충돌했어요 — 병합 없이 진행합니다. 이 브랜치의 충돌은 사람이 풀어야 해요" >&2
+  fi
+}
+
+start_from_base_branch() {
+  if [ -z "$CLAUDE_BASE_BRANCH" ]; then
+    return 0
+  fi
+  if ! git fetch origin "$CLAUDE_BASE_BRANCH"; then
+    stop_with_message "설정의 CLAUDE_BASE_BRANCH(${CLAUDE_BASE_BRANCH}) 브랜치가 없어요 — 먼저 만들어 주세요"
+  fi
+  if ! git checkout --detach "origin/${CLAUDE_BASE_BRANCH}"; then
+    stop_with_message "기준 브랜치로 옮기지 못했어요: ${CLAUDE_BASE_BRANCH}"
   fi
 }
 
@@ -391,7 +408,7 @@ push_and_open_pr() {
   if [ -z "$pr_number" ]; then
     pr_number=$(create_pr)
     if [ -n "$pr_number" ]; then
-      echo "PR #${pr_number} 생성됨 (${BRANCH} → ${CLAUDE_DEFAULT_BRANCH})"
+      echo "PR #${pr_number} 생성됨 (${BRANCH} → ${BASE_BRANCH})"
     fi
   fi
   if [ -z "$pr_number" ]; then
@@ -525,7 +542,7 @@ const bodyFile = process.argv[4];
 
 const body = fs.readFileSync(bodyFile, "utf8");
 process.stdout.write(JSON.stringify({ title: title, head: sourceBranch, base: targetBranch, body: body }));
-' "$(pr_title)" "$BRANCH" "$CLAUDE_DEFAULT_BRANCH" /tmp/pr-body.md \
+' "$(pr_title)" "$BRANCH" "$BASE_BRANCH" /tmp/pr-body.md \
     | github_api POST pulls --data-binary @- \
     | node -e '
 const fs = require("fs");

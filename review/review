@@ -43,7 +43,7 @@ act_on_verdict() {
   case "$VERDICT" in
     APPROVED)
       set_step_label "$PR_NUMBER" claude-passed
-      echo "통과 — 머지는 사람이 해요"
+      merge_if_auto_merge_is_on
       ;;
     CHANGES_REQUESTED)
       ask_fix_after_review
@@ -56,6 +56,22 @@ act_on_verdict() {
       echo "판정 ${VERDICT} — 재작업하지 않고 사람에게 넘김"
       ;;
   esac
+}
+
+merge_if_auto_merge_is_on() {
+  if [ "$CLAUDE_AUTO_MERGE" != "true" ]; then
+    echo "통과 — 머지는 사람이 해요"
+    return 0
+  fi
+  if [ "$TARGET_BRANCH" = "$CLAUDE_DEFAULT_BRANCH" ]; then
+    echo "통과 — 기본 브랜치(${TARGET_BRANCH})로 가는 PR 은 자동으로 머지하지 않아요. 머지는 사람이 해요"
+    return 0
+  fi
+  if ! github_api PUT "pulls/${PR_NUMBER}/merge" --data '{"merge_method":"merge"}' > /tmp/merge.json; then
+    cat /tmp/merge.json >&2
+    tell_pr_and_stop "리뷰는 통과했지만 ${TARGET_BRANCH} 에 자동으로 머지하지 못했어요. 충돌과 워크플로 권한(contents: write)을 확인해 주세요."
+  fi
+  echo "통과 — ${TARGET_BRANCH} 에 머지했어요"
 }
 
 read_options() {

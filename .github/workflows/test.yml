@@ -67,3 +67,11 @@ jobs:
             /tmp/test-command.log
           if-no-files-found: ignore
           retention-days: 7
+      - name: 캡처 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-captures
+          path: /tmp/test-captures
+          if-no-files-found: ignore
+          retention-days: 90

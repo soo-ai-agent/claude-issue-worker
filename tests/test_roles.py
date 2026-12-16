@@ -84,6 +84,21 @@ class RolesTest(unittest.TestCase):
         self.assertEqual(len(run.started("claude-test.yml")), 1)
         self.assertEqual(run.started("claude-review.yml"), [])
 
+    def test_기준_브랜치를_적으면_그_브랜치에서_시작해_그_브랜치로_PR_을_연다(self):
+        run = self.work_on_issue(settings='CLAUDE_BASE_BRANCH: "main"\n', CLAUDE_DEFAULT_BRANCH="feat",
+                                 CLAUDE_WRITES="src/a.ts")
+
+        self.assertNotIn("app.txt", run.remote_files["claude/issue-5"])
+        self.assertEqual(len([call for call in run.calls if call.startswith("POST pulls ") and '"base":"main"' in call]), 1)
+
+    def test_테스트_명령이_남긴_캡처를_보관_폴더로_옮긴다(self):
+        settings = ('CLAUDE_TEST_COMMAND: "mkdir -p shots && touch shots/home.png"\nCLAUDE_TEST_PATHS: "tests/*"\n'
+                    'CLAUDE_TEST_CAPTURE_DIR: "shots"\n')
+        run = self.run_role("test", "--pr", "17", settings=settings, CLAUDE_SAYS="VERDICT: PASSED")
+
+        self.assertEqual(run.status, 0)
+        self.assertTrue(Path("/tmp/test-captures/home.png").exists())
+
     def test_테스터가_없으면_일꾼이_리뷰어를_띄운다(self):
         run = self.work_on_issue(has_tester=False, CLAUDE_WRITES="src/a.ts")
 
@@ -170,6 +185,26 @@ class RolesTest(unittest.TestCase):
         self.assertEqual(run.status, 0)
         self.assertTrue(run.labeled("claude-passed"))
         self.assertEqual(run.started("claude-work.yml"), [])
+
+    def test_자동_머지를_켜면_통과한_PR_을_머지한다(self):
+        run = self.run_role("review", "--pr", "17", settings='CLAUDE_AUTO_MERGE: "true"\n',
+                            CLAUDE_DEFAULT_BRANCH="release", CLAUDE_SAYS="VERDICT: APPROVED")
+
+        self.assertEqual(run.status, 0)
+        self.assertEqual(len([call for call in run.calls if call.startswith("PUT pulls/17/merge")]), 1)
+
+    def test_자동_머지를_켜지_않으면_머지하지_않는다(self):
+        run = self.run_role("review", "--pr", "17", CLAUDE_DEFAULT_BRANCH="release", CLAUDE_SAYS="VERDICT: APPROVED")
+
+        self.assertTrue(run.labeled("claude-passed"))
+        self.assertEqual([call for call in run.calls if call.startswith("PUT")], [])
+
+    def test_기본_브랜치로_가는_PR_은_자동_머지하지_않는다(self):
+        run = self.run_role("review", "--pr", "17", settings='CLAUDE_AUTO_MERGE: "true"\n',
+                            CLAUDE_SAYS="VERDICT: APPROVED")
+
+        self.assertTrue(run.labeled("claude-passed"))
+        self.assertEqual([call for call in run.calls if call.startswith("PUT")], [])
 
     def test_리뷰_지적이_있으면_일꾼에게_재작업을_시킨다(self):
         run = self.run_role("review", "--pr", "17", CLAUDE_SAYS="VERDICT: CHANGES_REQUESTED")

@@ -43,6 +43,7 @@ main() {
     stop_if_tester_changed_other_files
   fi
   run_test_command
+  keep_captures
   VERDICT=$(final_verdict /tmp/test-report.md "$TEST_EXIT_CODE")
   push_tests
   write_test_comment
@@ -204,6 +205,19 @@ run_test_command() {
   echo "테스트 명령 종료 코드: ${TEST_EXIT_CODE}"
 }
 
+keep_captures() {
+  rm -rf /tmp/test-captures
+  if [ -z "$CLAUDE_TEST_CAPTURE_DIR" ]; then
+    return 0
+  fi
+  if [ ! -d "$CLAUDE_TEST_CAPTURE_DIR" ]; then
+    echo "캡처 폴더가 없어요 — 보관하지 않아요: ${CLAUDE_TEST_CAPTURE_DIR}"
+    return 0
+  fi
+  cp -r "$CLAUDE_TEST_CAPTURE_DIR" /tmp/test-captures
+  echo "캡처를 보관해요: $(find /tmp/test-captures -type f | wc -l)개"
+}
+
 push_tests() {
   if [ "$(git rev-parse HEAD)" = "$START_COMMIT" ]; then
     return 0
@@ -235,6 +249,9 @@ write_test_comment() {
     print_without_verdict_line /tmp/test-report.md
     printf '\n## 테스트 명령\n\n`%s` 종료 코드 %s. 출력의 마지막 50줄:\n\n```text\n%s\n```\n' \
       "$CLAUDE_TEST_COMMAND" "$TEST_EXIT_CODE" "$(tail -n 50 /tmp/test-command.log)"
+    if [ -d /tmp/test-captures ]; then
+      printf '\n## 캡처\n\n이 실행의 아티팩트 `test-captures` 에 있어요: %s\n' "$CLAUDE_JOB_URL"
+    fi
   } > /tmp/test-note.md
   write_comment "$PR_NUMBER" /tmp/test-note.md
 }

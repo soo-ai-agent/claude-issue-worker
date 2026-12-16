@@ -234,6 +234,7 @@ sequenceDiagram
 - 재작업 횟수는 PR 에 달린 리뷰 코멘트 수로 센다.
 - 대상 브랜치를 받지 못하면 Claude 를 부르지 않고 `claude-halted` 로 멈춘다. 테스터도 같다.
 - 머지는 하지 않는다. `claude-passed` 가 붙은 PR 을 사람이 머지한다.
+  설정에 `CLAUDE_AUTO_MERGE` 를 켜면 기본 브랜치가 아닌 브랜치로 가는 PR 만 리뷰어가 머지한다.
 
 ## 착수와 정리
 

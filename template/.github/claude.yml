@@ -12,6 +12,9 @@
 # 저장소 맨 위 말고도 .claude/ 가 있는 폴더. 공백으로 나눠요.
 # CLAUDE_ADD_DIRS: "backend frontend"
 
+# 일꾼이 PR 을 올릴 브랜치. 비우면 저장소의 기본 브랜치예요. 그 브랜치는 미리 만들어 둬요.
+# CLAUDE_BASE_BRANCH: "develop"
+
 # 구현 노드(code)의 지시문. 작업 지시 앞에 붙어요.
 # CLAUDE_NODE_CODE: |
 #   너는 구현 노드다. 요청 범위 밖 리팩토링을 곁들이지 않는다.
@@ -44,6 +47,10 @@ CLAUDE_TEST_SKILLS: "minimal-tests"
 # claude-test.yml 을 복사했으면 꼭 적어요. 비어 있으면 테스트하지 않고 멈춰요.
 # CLAUDE_TEST_PATHS: "tests/* *.test.ts *.test.tsx"
 
+# 테스트 명령이 캡처(스크린샷)를 남기는 폴더. 적으면 Actions 아티팩트 test-captures 로 90일 보관해요.
+# 이 폴더는 .gitignore 에 넣어요. 넣지 않으면 테스터가 테스트 경로 밖을 고친 것으로 보고 멈춰요.
+# CLAUDE_TEST_CAPTURE_DIR: "e2e/screenshots"
+
 # ── 리뷰어 (review) ─────────────────────────────────
 
 # 리뷰어 역할(.claude/agents/<이름>.md). 비우면 역할 없이 리뷰해요. 어느 쪽이든 코드를 고치는 도구는 빠져요.
@@ -60,6 +67,10 @@ CLAUDE_REVIEW_SKILLS: "code-reviewer"
 
 # 판정 형식 문서. 비우면 엔진의 review/review-contract.md 예요.
 # CLAUDE_REVIEW_CONTRACT: "docs/review-contract.md"
+
+# true 면 리뷰가 통과한 PR 을 자동으로 머지해요. 기본 브랜치로 가는 PR 은 머지하지 않아요.
+# CLAUDE_BASE_BRANCH 와 함께 쓰고, claude-review.yml 의 contents 권한을 write 로 바꿔요.
+# CLAUDE_AUTO_MERGE: "true"
 
 # 리뷰 지적이나 테스트 실패로 일꾼을 다시 띄우는 횟수. 리뷰와 테스트를 따로 세요. 비우면 3 이에요.
 # CLAUDE_MAX_ROUNDS: "3"
