@@ -159,6 +159,22 @@ class WorkingTest(unittest.TestCase):
         self.assertEqual(timedelta(hours=2), github.WORKING_MAX_TIME)
 
 
+class ScheduleWarningTest(unittest.TestCase):
+    now = datetime(2026, 12, 16, 3, 0, tzinfo=timezone.utc)
+
+    def test_manual_run_warns_when_schedule_has_been_silent(self):
+        last_run_at = github.read_time("2026-12-16T10:30:00.000+09:00")
+        self.assertIn("90분째", github.schedule_warning("workflow_dispatch", last_run_at, self.now))
+
+    def test_manual_run_stays_quiet_when_schedule_ran_recently(self):
+        last_run_at = github.read_time("2026-12-16T02:30:00Z")
+        self.assertEqual(github.schedule_warning("workflow_dispatch", last_run_at, self.now), "")
+
+    def test_scheduled_run_never_warns(self):
+        last_run_at = github.read_time("2026-12-15T00:00:00Z")
+        self.assertEqual(github.schedule_warning("schedule", last_run_at, self.now), "")
+
+
 class PermissionLookupTest(unittest.TestCase):
     def setUp(self):
         github.can_write.cache_clear()
