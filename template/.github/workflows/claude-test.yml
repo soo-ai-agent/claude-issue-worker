@@ -1,5 +1,4 @@
 # 테스터 — 일꾼이 PR 을 올린 뒤 이 워크플로를 띄워요. 통과하면 테스터가 리뷰(claude-review)를 띄워요.
-#   사람이 올린 PR 과 push 는 테스트를 쓰지 않고 테스트 명령만 돌려요.
 #   선택이에요. 이 파일이 없으면 일꾼이 리뷰를 바로 띄워요.
 #   이 파일을 쓰면 .github/claude.yml 에 CLAUDE_TEST_COMMAND 를 꼭 적어요.
 #   파일 이름을 바꾸면 엔진이 찾지 못해요 (일꾼이 claude-test.yml 을 부릅니다).
@@ -7,7 +6,7 @@
 
 name: claude-test
 # Actions 목록에서 어느 PR 의 실행인지 보이게 해요
-run-name: claude-test PR #${{ inputs.pr_number || github.event.pull_request.number }}
+run-name: claude-test PR #${{ inputs.pr_number }}
 
 on:
   workflow_dispatch:
@@ -16,13 +15,9 @@ on:
         description: 테스트할 PR 번호
         required: true
         type: string
-  pull_request:
-    types: [opened, synchronize, reopened]
 
 jobs:
   test:
-    # 포크에서 온 PR 은 테스트하지 않아요
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: write # 쓴 테스트를 PR 브랜치에 push 해요
       issues: write
@@ -30,7 +25,6 @@ jobs:
       actions: write # 통과하면 리뷰를, 실패하면 일꾼을 띄워요
     uses: soo-ai-agent/claude-issue-worker/.github/workflows/test.yml@main
     with:
-      pr_number: ${{ format('{0}', inputs.pr_number || github.event.pull_request.number) }}
-      command_only: ${{ github.event_name == 'pull_request' }}
+      pr_number: ${{ inputs.pr_number }}
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
