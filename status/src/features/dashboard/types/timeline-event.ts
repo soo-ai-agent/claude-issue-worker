@@ -1,3 +1,5 @@
+import type { IssueCard } from "@/features/dashboard/types/stage";
+
 export enum Actor {
   Person = "사람",
   Dispatch = "착수",
@@ -18,4 +20,15 @@ export interface TimelineEvent {
 export interface TimelineDay {
   readonly day: string;
   readonly events: readonly TimelineEvent[];
+}
+
+export enum TimeUnit {
+  Hour = "시간",
+  Day = "일",
+}
+
+export interface TimelineLane {
+  readonly key: string;
+  readonly card: IssueCard | null;
+  readonly events: TimelineEvent[];
 }

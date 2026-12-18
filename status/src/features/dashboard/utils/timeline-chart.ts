@@ -1,0 +1,97 @@
+import type { IssueCard } from "@/features/dashboard/types/stage";
+import { Actor, type TimelineEvent, type TimelineLane, TimeUnit } from "@/features/dashboard/types/timeline-event";
+import { clockText } from "@/utils/time";
+
+const HOUR_MS: number = 3600000;
+const DAY_MS: number = 24 * HOUR_MS;
+const HOUR_UNIT_MAX_SPAN_MS: number = 2 * DAY_MS;
+
+export function unitLength(unit: TimeUnit): number {
+  if (unit === TimeUnit.Day) {
+    return DAY_MS;
+  }
+  return HOUR_MS;
+}
+
+/**
+ * 처음 보여 줄 단위를 고릅니다.
+ *
+ * @param first - 가장 오래된 기록의 시각(ms).
+ * @param now - 지금 시각(ms).
+ * @returns 기록이 이틀 안이면 시간, 아니면 일.
+ */
+export function defaultUnit(first: number, now: number): TimeUnit {
+  if (now - first <= HOUR_UNIT_MAX_SPAN_MS) {
+    return TimeUnit.Hour;
+  }
+  return TimeUnit.Day;
+}
+
+/**
+ * 시각이 든 칸의 시작 시각을 돌려줍니다. 일 단위는 이 브라우저 시간대의 자정입니다.
+ *
+ * @param time - 시각(ms).
+ * @param unit - 칸 하나의 길이.
+ * @returns 칸의 시작 시각(ms).
+ */
+export function columnStart(time: number, unit: TimeUnit): number {
+  const date: Date = new Date(time);
+  if (unit === TimeUnit.Day) {
+    date.setHours(0, 0, 0, 0);
+  } else {
+    date.setMinutes(0, 0, 0);
+  }
+  return date.getTime();
+}
+
+/**
+ * 칸 머리에 적을 글을 돌려줍니다.
+ *
+ * @param time - 칸의 시작 시각(ms).
+ * @param unit - 칸 하나의 길이.
+ * @returns 일 단위와 자정은 "12/18", 그 밖의 시간 단위는 "09:00".
+ */
+export function columnText(time: number, unit: TimeUnit): string {
+  const date: Date = new Date(time);
+  if (unit === TimeUnit.Day || date.getHours() === 0) {
+    return `${date.getMonth() + 1}/${date.getDate()}`;
+  }
+  return clockText(date.toISOString());
+}
+
+function cardOfNumber(cards: readonly IssueCard[], numberText: string): IssueCard | null {
+  for (const card of cards) {
+    if (`#${card.issue.number}` === numberText) {
+      return card;
+    }
+    if (card.pullRequest !== null && `#${card.pullRequest.number}` === numberText) {
+      return card;
+    }
+  }
+  return null;
+}
+
+/**
+ * 기록을 이슈마다 한 줄로 모읍니다. PR 의 기록은 그 이슈의 줄에 들어갑니다.
+ *
+ * @param events - 기록.
+ * @param cards - 이슈와 그 PR, 단계.
+ * @returns 먼저 시작한 줄부터. 카드가 없는 번호는 번호로, 번호 없는 기록은 "엔진" 으로 줄을 만듭니다.
+ */
+export function timelineLanes(events: readonly TimelineEvent[], cards: readonly IssueCard[]): TimelineLane[] {
+  const oldestFirst: TimelineEvent[] = events.toSorted((left: TimelineEvent, right: TimelineEvent) =>
+    left.at.localeCompare(right.at));
+  const lanes: Map<string, TimelineLane> = new Map();
+  for (const event of oldestFirst) {
+    const numberText: string = event.numberText === "" ? Actor.Engine : event.numberText;
+    const card: IssueCard | null = cardOfNumber(cards, numberText);
+    const key: string = card === null ? numberText : `#${card.issue.number}`;
+    const lane: TimelineLane | undefined = lanes.get(key);
+    if (lane === undefined) {
+      lanes.set(key, { key: key, card: card, events: [event] });
+    } else {
+      lane.events.push(event);
+    }
+  }
+  return [...lanes.values()];
+}
