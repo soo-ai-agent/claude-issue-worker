@@ -11,10 +11,12 @@ import { issuePath } from "@/config/dashboard";
 import { type ChangeIssue, useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import type { IssueCard } from "@/features/dashboard/types/stage";
+import { Stage } from "@/features/dashboard/types/stage";
 import { STAGE_TEXT, createCards, stageSentence } from "@/features/dashboard/utils/stage";
 import { toneOfStage } from "@/features/dashboard/utils/status-tone";
 import type { Board } from "@/types/dashboard";
 import type { Issue } from "@/types/github";
+import { clockText, dayText } from "@/utils/time";
 import styles from "@styles/components/ui/data-table.module.css";
 
 function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) => void }): JSX.Element {
@@ -25,10 +27,14 @@ function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) 
       <td className={styles.wrap}><Link to={issuePath(issue.number, "overview")}>{issue.title}</Link></td>
       <td><StatusBadge tone={toneOfStage(card.state)} label={STAGE_TEXT[card.state.stage]} /></td>
       <td>{stageSentence(card.state)}</td>
+      <td>{card.pullRequest === null ? null : <a href={card.pullRequest.html_url}>#{card.pullRequest.number}</a>}</td>
+      <td>{dayText(issue.updated_at)} {clockText(issue.updated_at)}</td>
       <td>
         <div className={styles.actions}>
           <Link className="button" to={issuePath(issue.number, "edit")}>고치기</Link>
-          <button type="button" data-variant="danger" onClick={(): void => onClose(issue)}>닫기</button>
+          {card.state.stage === Stage.Closed
+            ? null
+            : <button type="button" data-variant="danger" onClick={(): void => onClose(issue)}>닫기</button>}
         </div>
       </td>
     </tr>
@@ -66,6 +72,8 @@ export function IssueListRoute(): JSX.Element {
               <th scope="col">제목</th>
               <th scope="col">단계</th>
               <th scope="col">지금</th>
+              <th scope="col">PR</th>
+              <th scope="col">바뀐 때</th>
               <th scope="col"><span className="sr-only">동작</span></th>
             </tr>
           </thead>
@@ -73,7 +81,7 @@ export function IssueListRoute(): JSX.Element {
             {cards.map((card: IssueCard) => <IssueRow key={card.issue.number} card={card} onClose={setClosingIssue} />)}
           </tbody>
         </table>
-        {cards.length === 0 ? <p className={styles.empty}>열려 있는 이슈가 없어요. 새 이슈를 만들어 보세요.</p> : null}
+        {cards.length === 0 ? <p className={styles.empty}>claude 라벨이 붙은 이슈가 없어요. 새 이슈를 만들어 보세요.</p> : null}
       </div>
       {closingIssue === null ? null : (
         <ConfirmDialog
