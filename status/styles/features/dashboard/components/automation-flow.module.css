@@ -1,0 +1,68 @@
+.flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-4);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.step[data-busy="true"] {
+  border-top-color: var(--accent);
+  background: var(--background);
+}
+
+.step:not(:last-child)::after {
+  position: absolute;
+  top: var(--space-3);
+  right: calc(var(--space-4) * -1 + 4px);
+  color: var(--muted);
+  content: "→";
+}
+
+.module {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stage {
+  margin: 0 0 var(--space-2);
+  font-size: 16px;
+}
+
+.count {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.description {
+  margin: 0 0 var(--space-2);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.issues {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issues a {
+  display: block;
+  padding: var(--space-1) 0;
+  overflow-wrap: anywhere;
+}
+
+.issues a[data-progress="running"]::before {
+  color: var(--running);
+  content: "● ";
+}
