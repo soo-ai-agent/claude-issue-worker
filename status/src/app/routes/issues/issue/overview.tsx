@@ -4,7 +4,7 @@ import { useOutletContext } from "react-router-dom";
 import { StageFlow } from "@/features/dashboard/components/stage-flow";
 import type { StageState } from "@/features/dashboard/types/stage";
 import { doneChecklist } from "@/features/dashboard/utils/checklist";
-import { stageOfDetail, stageSentence } from "@/features/dashboard/utils/stage";
+import { stageOfDetail } from "@/features/dashboard/utils/stage";
 import type { IssueDetail } from "@/types/dashboard";
 
 function checklistOfBody(body: string | null): string[] {
@@ -21,8 +21,6 @@ export function IssueOverviewRoute(): JSX.Element {
   return (
     <section>
       <StageFlow state={state} />
-      <p>{stageSentence(state)}</p>
-      {detail.pullRequest === null ? null : <p><a href={detail.pullRequest.html_url}>PR #{detail.pullRequest.number}</a></p>}
       <h3>완료 기준</h3>
       {checklist.length === 0 ? <p>이슈 본문에 완료 기준이 없어요.</p> : null}
       <ul>

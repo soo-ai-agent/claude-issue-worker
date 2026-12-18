@@ -8,7 +8,14 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { issuePath } from "@/config/dashboard";
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
+import { StatusBadge } from "@/components/ui/status-badge";
+import type { StageState } from "@/features/dashboard/types/stage";
+import { STAGE_TEXT, stageOfDetail, stageSentence } from "@/features/dashboard/utils/stage";
+import { toneOfStage } from "@/features/dashboard/utils/status-tone";
 import type { IssueDetail } from "@/types/dashboard";
+import type { Label } from "@/types/github";
+import { clockText, dayText } from "@/utils/time";
+import styles from "@styles/app/routes/issues/issue/issue-layout.module.css";
 
 const ISSUE_TABS: readonly (readonly [string, string])[] = [
   ["overview", "개요"],
@@ -35,6 +42,7 @@ export function IssueLayout(): JSX.Element {
   }
 
   const detail: IssueDetail = detailQuery.data;
+  const state: StageState = stageOfDetail(detail);
   const items: SubMenuItem[] = ISSUE_TABS.map(([tab, label]: readonly [string, string]): SubMenuItem => {
     return { to: issuePath(issueNumber, tab), label: label };
   });
@@ -43,7 +51,33 @@ export function IssueLayout(): JSX.Element {
       <SubMenu items={items} />
       <RefetchFailure isRefetchError={detailQuery.isRefetchError} />
       <h2><a href={detail.issue.html_url}>#{detail.issue.number}</a> {detail.issue.title}</h2>
-      <Outlet context={detail} />
+      <div className={styles.columns}>
+        <div className={styles.main}>
+          <Outlet context={detail} />
+        </div>
+        <aside className={styles.side}>
+          <dl className={styles.facts}>
+            <dt>단계</dt>
+            <dd><StatusBadge tone={toneOfStage(state)} label={STAGE_TEXT[state.stage]} /></dd>
+            <dt>지금</dt>
+            <dd>{stageSentence(state)}</dd>
+            <dt>PR</dt>
+            <dd>
+              {detail.pullRequest === null
+                ? "아직 없어요"
+                : <a href={detail.pullRequest.html_url}>#{detail.pullRequest.number} {detail.pullRequest.title}</a>}
+            </dd>
+            <dt>라벨</dt>
+            <dd>{detail.issue.labels.map((label: Label) => label.name).join(", ")}</dd>
+            <dt>커밋</dt>
+            <dd>{detail.commits.length}개</dd>
+            <dt>만든 때</dt>
+            <dd>{dayText(detail.issue.created_at)} {clockText(detail.issue.created_at)}</dd>
+            <dt>바뀐 때</dt>
+            <dd>{dayText(detail.issue.updated_at)} {clockText(detail.issue.updated_at)}</dd>
+          </dl>
+        </aside>
+      </div>
     </>
   );
 }
