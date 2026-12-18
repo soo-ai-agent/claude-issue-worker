@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import { type CSSProperties, type JSX, useEffect, useRef, useState } from "react";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { type IssueCard, Progress } from "@/features/dashboard/types/stage";
@@ -8,8 +8,15 @@ import { toneOfStage } from "@/features/dashboard/utils/status-tone";
 import { clockText } from "@/utils/time";
 import styles from "@styles/features/dashboard/components/timeline-list.module.css";
 
-// 눈금 5개 = 25% 간격. CSS 의 세로 눈금선도 25% 간격이다
-const TICK_COUNT: number = 5;
+const HOUR_MS: number = 3600000;
+const DAY_MS: number = 24 * HOUR_MS;
+// 칸 하나의 너비. CSS 의 세로 눈금선 간격(--column-width)도 이 값을 쓴다
+const COLUMN_WIDTH_PX: number = 96;
+
+enum TimeUnit {
+  Hour = "시간",
+  Day = "일",
+}
 
 interface TimelineLane {
   readonly key: string;
@@ -21,13 +28,24 @@ function timeOf(event: TimelineEvent): number {
   return new Date(event.at).getTime();
 }
 
-function tickText(time: number, crossesDays: boolean): string {
+/** 칸의 시작으로 내립니다. 일 단위는 이 브라우저 시간대의 자정입니다 */
+function floorTo(time: number, unit: TimeUnit): number {
   const date: Date = new Date(time);
-  const clock: string = clockText(date.toISOString());
-  if (!crossesDays) {
-    return clock;
+  if (unit === TimeUnit.Day) {
+    date.setHours(0, 0, 0, 0);
+  } else {
+    date.setMinutes(0, 0, 0);
   }
-  return `${date.getMonth() + 1}/${date.getDate()} ${clock}`;
+  return date.getTime();
+}
+
+function columnText(time: number, unit: TimeUnit): string {
+  const date: Date = new Date(time);
+  const day: string = `${date.getMonth() + 1}/${date.getDate()}`;
+  if (unit === TimeUnit.Day || date.getHours() === 0) {
+    return day;
+  }
+  return clockText(date.toISOString());
 }
 
 /**
@@ -80,33 +98,66 @@ export function TimelineList(
     return <p>아직 기록이 없어요.</p>;
   }
   const now: number = Date.now();
-  const times: number[] = events.map(timeOf);
-  const start: number = Math.min(...times);
-  // 오른쪽 끝은 "지금" 이다. 기록이 하나뿐이어도 0 으로 나누지 않도록 1분은 잡는다
-  const span: number = Math.max(Math.max(now, ...times) - start, 60000);
+  const first: number = Math.min(...events.map(timeOf));
+  return <TimelineChart events={events} cards={cards} first={first} now={now} />;
+}
+
+function TimelineChart(
+  { events, cards, first, now }: { events: TimelineEvent[]; cards: readonly IssueCard[]; first: number; now: number },
+): JSX.Element {
+  // 기록이 이틀 안이면 시간 단위로 연다
+  const [unit, setUnit] = useState<TimeUnit>(now - first <= 2 * DAY_MS ? TimeUnit.Hour : TimeUnit.Day);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const unitMs: number = unit === TimeUnit.Day ? DAY_MS : HOUR_MS;
+  const start: number = floorTo(first, unit);
+  // 오른쪽 끝은 "지금" 이 들어 있는 칸의 끝이다
+  // ponytail: 칸 수에 상한 없음. 몇 달 치 기록을 시간 단위로 보면 아주 길어진다. 문제되면 기간을 잘라 읽는다
+  const columnCount: number = Math.floor((now - start) / unitMs) + 1;
+  const span: number = columnCount * unitMs;
   const percent = (time: number): number => ((time - start) / span) * 100;
-  const crossesDays: boolean = new Date(start).toDateString() !== new Date(now).toDateString();
-  const ticks: number[] = Array.from({ length: TICK_COUNT }, (_: unknown, index: number) =>
-    start + (span * index) / (TICK_COUNT - 1));
+  const columns: number[] = Array.from({ length: columnCount }, (_: unknown, index: number) => start + index * unitMs);
+
+  // 처음 열 때와 단위를 바꿀 때 "지금" 이 보이도록 오른쪽 끝으로 민다
+  useEffect(() => {
+    if (scrollRef.current !== null) {
+      scrollRef.current.scrollLeft = scrollRef.current.scrollWidth;
+    }
+  }, [unit]);
 
   return (
     <div className={styles.chart}>
-      <div className={styles.scroll}>
-        <div className={styles.grid}>
+      <div className={styles.toolbar} role="group" aria-label="시간 단위">
+        {Object.values(TimeUnit).map((option: TimeUnit) => (
+          <button
+            key={option}
+            type="button"
+            className={styles.unitButton}
+            aria-pressed={unit === option}
+            onClick={() => setUnit(option)}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
+      <div className={styles.scroll} ref={scrollRef}>
+        <div
+          className={styles.grid}
+          style={{ "--column-count": columnCount, "--column-width": `${COLUMN_WIDTH_PX}px` } as CSSProperties}
+        >
           <div className={styles.header}>
             <span className={styles.headerLabel}>이슈</span>
             <div className={styles.axis}>
-              {ticks.map((tick: number) => (
-                <span key={tick} className={styles.tick} style={{ left: `${percent(tick)}%` }}>
-                  {tickText(tick, crossesDays)}
+              {columns.map((column: number) => (
+                <span key={column} className={styles.tick} style={{ left: `${percent(column)}%` }}>
+                  {columnText(column, unit)}
                 </span>
               ))}
             </div>
           </div>
           {lanesOf(events, cards).map((lane: TimelineLane) => {
-            const first: number = timeOf(lane.events[0]);
+            const laneFirst: number = timeOf(lane.events[0]);
             // 도는 중인 이슈는 막대가 지금까지 이어진다
-            const last: number = lane.card?.state.progress === Progress.Running
+            const laneLast: number = lane.card?.state.progress === Progress.Running
               ? now
               : timeOf(lane.events[lane.events.length - 1]);
             return (
@@ -117,7 +168,7 @@ export function TimelineList(
                   <span
                     className={styles.bar}
                     data-tone={lane.card === null ? null : toneOfStage(lane.card.state)}
-                    style={{ left: `${percent(first)}%`, width: `${percent(last) - percent(first)}%` }}
+                    style={{ left: `${percent(laneFirst)}%`, width: `${percent(laneLast) - percent(laneFirst)}%` }}
                   >
                     <span className={styles.barText}>{lane.card?.issue.title ?? lane.key}</span>
                   </span>

@@ -11,8 +11,11 @@
   overflow-x: auto;
 }
 
+/* 칸 수 x 칸 너비만큼 넓어지고, 칸이 적으면 화면 너비까지 늘어난다 */
 .grid {
-  min-width: 860px;
+  box-sizing: border-box;
+  width: calc(var(--label-width) + var(--space-3) + var(--track-gap) + var(--column-count) * var(--column-width));
+  min-width: 100%;
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
@@ -32,10 +35,20 @@
   background: var(--surface);
 }
 
+/* 옆으로 밀어도 이슈 칸은 왼쪽에 붙어 있다 */
 .headerLabel,
 .label {
+  position: sticky;
+  left: 0;
+  z-index: 2;
   padding: 0 var(--space-3);
   border-right: 1px solid var(--border);
+  background: var(--background);
+}
+
+.headerLabel,
+.lane:hover .label {
+  background: var(--surface);
 }
 
 .headerLabel {
@@ -58,16 +71,8 @@
   top: 8px;
   color: var(--muted);
   font-size: var(--text-caption);
+  padding-left: var(--space-1);
   white-space: nowrap;
-  transform: translateX(-50%);
-}
-
-.tick:first-child {
-  transform: none;
-}
-
-.tick:last-child {
-  transform: translateX(-100%);
 }
 
 .label {
@@ -95,14 +100,14 @@
   background: var(--surface);
 }
 
-/* 세로 눈금선은 축 눈금과 같은 25% 간격. 마지막 100% 선은 오른쪽 끝 */
+/* 세로 눈금선은 칸마다 하나. 마지막 선은 오른쪽 끝 */
 .track {
   position: relative;
   height: 44px;
   margin-right: var(--track-gap);
   margin-left: var(--space-3);
   background:
-    linear-gradient(to right, var(--border) 1px, transparent 1px) 0 0 / 25% 100%,
+    linear-gradient(to right, var(--border) 1px, transparent 1px) 0 0 / calc(100% / var(--column-count)) 100%,
     linear-gradient(to left, var(--border) 1px, transparent 1px);
 }
 
@@ -191,4 +196,32 @@
 
 .marker[data-actor="엔진"] {
   background: var(--danger);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-2);
+}
+
+.unitButton {
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  border-radius: 0;
+}
+
+.unitButton:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.unitButton:last-child {
+  margin-left: -1px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.unitButton[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--background));
+  color: var(--accent);
+  font-weight: 600;
 }
