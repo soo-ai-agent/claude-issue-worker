@@ -1,0 +1,39 @@
+import type { JSX } from "react";
+
+import type { TreeNode } from "@/features/workspace/utils/file-tree";
+import styles from "@styles/features/workspace/components/file-tree-view.module.css";
+
+interface FileTreeViewProps {
+  readonly nodes: readonly TreeNode[];
+  readonly selectedPath: string | null;
+  readonly onSelect: (path: string) => void;
+}
+
+/** 폴더는 브라우저의 details 로 접고 펼칩니다. 고른 파일이 든 폴더는 펼친 채로 엽니다. */
+export function FileTreeView({ nodes, selectedPath, onSelect }: FileTreeViewProps): JSX.Element {
+  return (
+    <ul className={styles.tree}>
+      {nodes.map((node: TreeNode) => (
+        <li key={node.path}>
+          {node.children === undefined
+            ? (
+              <button
+                type="button"
+                className={styles.file}
+                aria-current={node.path === selectedPath ? "true" : undefined}
+                onClick={(): void => onSelect(node.path)}
+              >
+                {node.name}
+              </button>
+            )
+            : (
+              <details open={selectedPath?.startsWith(`${node.path}/`)}>
+                <summary className={styles.folder}>{node.name}</summary>
+                <FileTreeView nodes={node.children} selectedPath={selectedPath} onSelect={onSelect} />
+              </details>
+            )}
+        </li>
+      ))}
+    </ul>
+  );
+}

@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<!-- 예전 주소(agent.html#…) 즐겨찾기와 알림 링크를 같은 화면으로 넘겨요. #12 처럼 번호만 있으면 그 이슈로 가요 -->
+<meta charset="utf-8">
+<title>Claude 대시보드로 옮기는 중</title>
+<script>
+  const hash = location.hash.replace(/^#\/?/, "");
+  location.replace("./#/" + (/^\d+$/.test(hash) ? "issues/" + hash + "/overview" : hash));
+</script>

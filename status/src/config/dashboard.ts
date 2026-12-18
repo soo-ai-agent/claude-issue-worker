@@ -7,6 +7,8 @@ export const HOME_PATH: string = "/";
 export const ISSUES_PATH: string = "/issues";
 export const NEW_ISSUE_PATH: string = "/issues/new";
 export const TOKEN_PATH: string = "/token";
+export const WORKSPACE_PATH: string = "/workspace";
+export const SETTINGS_PATH: string = "/settings";
 
 /**
  * 이슈의 작업 브랜치 이름을 돌려줍니다.
@@ -27,4 +29,15 @@ export function branchOfIssue(issueNumber: number): string {
  */
 export function issuePath(issueNumber: number, tab: string): string {
   return `${ISSUES_PATH}/${issueNumber}/${tab}`;
+}
+
+/**
+ * 작업 공간 화면의 주소를 돌려줍니다.
+ *
+ * @param name - 작업 공간 이름.
+ * @param tab - 세부 메뉴 이름.
+ * @returns 라우터 경로.
+ */
+export function workspacePath(name: string, tab: string): string {
+  return `${WORKSPACE_PATH}/${name}/${tab}`;
 }

@@ -10,6 +10,8 @@ export enum IconName {
   TIMELINE = "timeline",
   AUTOMATION = "automation",
   TOKEN = "token",
+  WORKSPACE = "workspace",
+  SETTINGS = "settings",
   ARROW_LEFT = "arrow-left",
 }
 
@@ -22,6 +24,8 @@ const PATHS: Record<IconName, string> = {
   [IconName.TIMELINE]: "M3 5h8M7 12h10M10 19h11M3 3v18",
   [IconName.AUTOMATION]: "M13 2 4 14h7l-1 8 9-12h-7Z",
   [IconName.TOKEN]: "M15 7a4 4 0 1 1-3.5 6L4 20.5 3.5 17l2-2-1.5-1.5 2-2 1.5 1.5 2.5-2.5A4 4 0 0 1 15 7ZM16 8h.01",
+  [IconName.WORKSPACE]: "M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM8 13h4M8 16h7",
+  [IconName.SETTINGS]: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4",
   [IconName.ARROW_LEFT]: "M19 12H5M12 19l-7-7 7-7",
 };
 

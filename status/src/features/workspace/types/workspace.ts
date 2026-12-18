@@ -1,0 +1,57 @@
+/** 등록한 작업 공간입니다. Claude 는 branch 에 커밋을 올리고, folder 가 있으면 그 폴더를 맡습니다. */
+export interface Workspace {
+  readonly name: string;
+  readonly branch: string;
+  readonly folder: string;
+}
+
+export enum TurnState {
+  RUNNING = "running",
+  DONE = "done",
+  FAILED = "failed",
+  LIMITED = "limited",
+}
+
+export interface TurnCommit {
+  readonly sha: string;
+  readonly message: string;
+}
+
+/** 사람이 한 번 보내고 Claude 가 한 번 답한 차례입니다. 작업 공간 역할이 기록 브랜치에 씁니다. */
+export interface Turn {
+  readonly run: number;
+  readonly at: string;
+  readonly prompt: string;
+  readonly state: TurnState;
+  readonly reply: string;
+  readonly activity: string;
+  readonly commits: readonly TurnCommit[];
+}
+
+export interface Thread {
+  readonly id: string;
+  readonly title: string;
+  readonly turns: readonly Turn[];
+}
+
+export interface Message {
+  readonly workspace: Workspace;
+  readonly threadId: string;
+  readonly prompt: string;
+}
+
+export interface TreeEntry {
+  readonly path: string;
+  readonly type: string;
+  // 폴더에는 크기가 없다
+  readonly size?: number;
+}
+
+export interface ChangedFile {
+  readonly filename: string;
+  readonly status: string;
+  readonly additions: number;
+  readonly deletions: number;
+  // 바이너리이거나 너무 큰 변경은 GitHub 이 patch 를 보내지 않는다
+  readonly patch?: string;
+}

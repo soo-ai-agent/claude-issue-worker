@@ -1,0 +1,59 @@
+import type { UseQueryResult } from "@tanstack/react-query";
+import type { JSX } from "react";
+
+import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { QueryLoading } from "@/components/query/query-loading";
+import { SettingsForm } from "@/features/settings/components/settings-form";
+import { useGetRepository } from "@/features/settings/hooks/use-get-repository";
+import { FieldKind, type SettingField } from "@/features/settings/types/setting-field";
+import type { Repository } from "@/types/github";
+
+function projectFields(defaultBranch: string): SettingField[] {
+  return [
+    {
+      name: "CLAUDE_BASE_BRANCH",
+      label: "개발 브랜치",
+      kind: FieldKind.TEXT,
+      placeholder: "develop",
+      help: `일꾼이 여기서 시작해 여기로 PR 을 열어요. 비우면 배포 브랜치(${defaultBranch})를 써요.`,
+    },
+    {
+      name: "CLAUDE_TEST_COMMAND",
+      label: "검사 명령",
+      kind: FieldKind.TEXT,
+      placeholder: "npm ci && npx tsc --noEmit && npm test",
+      help: "테스터가 끝난 뒤 저장소 맨 위에서 돌려요. 종료 코드가 0 이어야 통과예요.",
+    },
+    { name: "CLAUDE_TEST_PATHS", label: "테스트 경로", kind: FieldKind.TEXT, placeholder: "tests/* *.test.ts" },
+    {
+      name: "CLAUDE_MERGE_METHOD",
+      label: "병합 방식",
+      kind: FieldKind.SELECT,
+      options: [["", "merge (기본)"], ["squash", "squash"], ["rebase", "rebase"]],
+    },
+    {
+      name: "CLAUDE_MERGE_TO_DEFAULT",
+      label: "배포 브랜치로도 자동 병합",
+      kind: FieldKind.CHECKBOX,
+      checkedValue: "true",
+      uncheckedValue: "",
+      help: `켜면 ${defaultBranch} 로 가는 PR 도 병합 관문을 모두 지나면 봇이 병합해요.`,
+    },
+  ];
+}
+
+export function SettingsProjectRoute(): JSX.Element {
+  const repositoryQuery: UseQueryResult<Repository, Error> = useGetRepository();
+  if (repositoryQuery.isPending) {
+    return <QueryLoading />;
+  }
+  if (repositoryQuery.isLoadingError) {
+    return <QueryErrorNotice error={repositoryQuery.error} />;
+  }
+  return (
+    <SettingsForm
+      title={`${repositoryQuery.data.full_name} · 배포 브랜치 ${repositoryQuery.data.default_branch}`}
+      fields={projectFields(repositoryQuery.data.default_branch)}
+    />
+  );
+}

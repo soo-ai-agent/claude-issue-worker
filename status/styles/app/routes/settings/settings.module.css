@@ -1,0 +1,84 @@
+.card {
+  max-width: 760px;
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.card h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 15px;
+}
+
+.card p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.card > * + * {
+  margin-top: var(--space-2);
+}
+
+.checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checks li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.checks li:first-child {
+  border-top: 0;
+}
+
+.checkName {
+  flex: 1;
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-2);
+  align-items: end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.warn {
+  color: var(--warn);
+}
+
+.description {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.row:not(.card .row) {
+  margin-top: var(--space-3);
+}

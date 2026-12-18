@@ -27,6 +27,7 @@ const ISSUE_TABS: readonly (readonly [string, string])[] = [
   ["activity", "활동"],
   ["test", "테스트"],
   ["review", "리뷰"],
+  ["pr", "PR"],
   ["timeline", "타임라인"],
 ];
 

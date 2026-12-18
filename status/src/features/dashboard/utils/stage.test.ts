@@ -42,7 +42,7 @@ test("사용량 한도 라벨이 있으면 쉬는 중이고, PR 이 없으면 �
     labels: labels("claude", "claude-sent", "claude-limit"),
   };
   const pullRequest: PullRequest = {
-    number: 10, title: "", state: "open", html_url: "", head: { ref: "" }, base: { ref: "" },
+    number: 10, title: "", state: "open", html_url: "", merged_at: null, head: { ref: "", sha: "" }, base: { ref: "" },
     labels: labels("claude-reviewing", "claude-limit"),
   };
 
@@ -55,7 +55,7 @@ test("리뷰를 통과한 PR 은 CI 단계다", () => {
     number: 5, title: "", state: "open", created_at: "", updated_at: "", html_url: "", body: "", labels: [],
   };
   const pullRequest: PullRequest = {
-    number: 10, title: "", state: "open", html_url: "", head: { ref: "" }, base: { ref: "" }, labels: labels("claude-ci"),
+    number: 10, title: "", state: "open", html_url: "", merged_at: null, head: { ref: "", sha: "" }, base: { ref: "" }, labels: labels("claude-ci"),
   };
 
   expect(stageOfIssue(issue, pullRequest, [])).toEqual({ progress: Progress.WAITING, stage: Stage.CI });

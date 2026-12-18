@@ -9,3 +9,14 @@ export function decodeBase64Text(base64: string): string {
   const bytes: Uint8Array = Uint8Array.from(atob(base64), (character: string) => character.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }
+
+/**
+ * 문자열을 GitHub 에 올릴 base64 로 바꿉니다.
+ *
+ * @param text - 올릴 글.
+ * @returns UTF-8 바이트를 base64 로 쓴 문자열.
+ */
+export function encodeBase64Text(text: string): string {
+  const bytes: Uint8Array = new TextEncoder().encode(text);
+  return btoa(Array.from(bytes, (byte: number) => String.fromCharCode(byte)).join(""));
+}

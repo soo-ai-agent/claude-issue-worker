@@ -1,4 +1,4 @@
-import { createHashRouter, redirect } from "react-router-dom";
+import { createHashRouter, type LoaderFunctionArgs, redirect } from "react-router-dom";
 
 import { AutomationRoute } from "@/app/routes/automation";
 import { HomeRoute } from "@/app/routes/home";
@@ -9,6 +9,7 @@ import { IssueLayout } from "@/app/routes/issues/issue/issue-layout";
 import { IssueOverviewRoute } from "@/app/routes/issues/issue/overview";
 import { IssuePlanRoute } from "@/app/routes/issues/issue/plan";
 import { IssuePromptRoute } from "@/app/routes/issues/issue/prompt";
+import { IssuePullRequestRoute } from "@/app/routes/issues/issue/pull-request";
 import { IssueReviewRoute } from "@/app/routes/issues/issue/review";
 import { IssueTestRoute } from "@/app/routes/issues/issue/test";
 import { IssueTimelineRoute } from "@/app/routes/issues/issue/timeline";
@@ -19,11 +20,23 @@ import { NewIssueRoute } from "@/app/routes/issues/new";
 import { PersonRoute } from "@/app/routes/issues/person";
 import { PullRequestListRoute } from "@/app/routes/pulls";
 import { RunListRoute } from "@/app/routes/runs";
+import { SettingsAgentRoute } from "@/app/routes/settings/agent";
+import { SettingsAutomationRoute } from "@/app/routes/settings/automation";
+import { SettingsMcpRoute } from "@/app/routes/settings/mcp";
+import { SettingsProjectRoute } from "@/app/routes/settings/project";
+import { SettingsLayout } from "@/app/routes/settings/settings-layout";
+import { SettingsSkillsRoute } from "@/app/routes/settings/skills";
+import { SettingsSystemRoute } from "@/app/routes/settings/system";
 import { TimelineRoute } from "@/app/routes/timeline";
+import { WorkspaceChangesRoute } from "@/app/routes/workspace/changes";
+import { WorkspaceChatRoute } from "@/app/routes/workspace/chat";
+import { WorkspaceFilesRoute } from "@/app/routes/workspace/files";
+import { WorkspaceListRoute } from "@/app/routes/workspace/list";
+import { WorkspaceLayout } from "@/app/routes/workspace/workspace-layout";
 import { TokenRoute } from "@/app/routes/token";
 import { RouteError } from "@/components/errors/route-error";
 import { AppLayout } from "@/components/layouts/app-layout";
-import { TOKEN_PATH } from "@/config/dashboard";
+import { TOKEN_PATH, issuePath, workspacePath } from "@/config/dashboard";
 import { loadToken } from "@/lib/token";
 
 function requireToken(): null {
@@ -31,6 +44,11 @@ function requireToken(): null {
     throw redirect(TOKEN_PATH);
   }
   return null;
+}
+
+/** 옮긴 주소입니다. 즐겨찾기와 예전 링크가 같은 화면으로 열리게 새 주소로 넘깁니다. */
+function moved(to: (params: LoaderFunctionArgs["params"]) => string): (args: LoaderFunctionArgs) => Response {
+  return ({ params }: LoaderFunctionArgs): Response => redirect(to(params));
 }
 
 // GitHub Pages 는 하위 주소를 index.html 로 돌려주지 않으므로 # 뒤에 경로를 둔다
@@ -61,6 +79,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                 path: ":issueNumber",
                 Component: IssueLayout,
                 children: [
+                  { index: true, loader: moved((params) => issuePath(Number(params.issueNumber), "overview")) },
                   { path: "overview", Component: IssueOverviewRoute },
                   { path: "edit", Component: IssueEditRoute },
                   { path: "plan", Component: IssuePlanRoute },
@@ -69,6 +88,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                   { path: "work", Component: IssueWorkRoute },
                   { path: "test", Component: IssueTestRoute },
                   { path: "review", Component: IssueReviewRoute },
+                  { path: "pr", Component: IssuePullRequestRoute },
                   { path: "timeline", Component: IssueTimelineRoute },
                 ],
               },
@@ -78,9 +98,49 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
           { path: "pulls", Component: PullRequestListRoute },
           { path: "timeline", Component: TimelineRoute },
           { path: "automation", Component: AutomationRoute },
+          {
+            path: "workspace",
+            children: [
+              { index: true, Component: WorkspaceListRoute },
+              {
+                path: ":workspaceName",
+                Component: WorkspaceLayout,
+                children: [
+                  { index: true, loader: moved((params) => workspacePath(params.workspaceName ?? "", "chat")) },
+                  { path: "chat", Component: WorkspaceChatRoute },
+                  { path: "files", Component: WorkspaceFilesRoute },
+                  { path: "changes", Component: WorkspaceChangesRoute },
+                ],
+              },
+            ],
+          },
+          {
+            path: "settings",
+            Component: SettingsLayout,
+            children: [
+              { index: true, loader: moved(() => "/settings/system") },
+              { path: "system", Component: SettingsSystemRoute },
+              { path: "agent", Component: SettingsAgentRoute },
+              { path: "project", Component: SettingsProjectRoute },
+              { path: "automation", Component: SettingsAutomationRoute },
+              { path: "skills", Component: SettingsSkillsRoute },
+              { path: "mcp", Component: SettingsMcpRoute },
+            ],
+          },
         ],
       },
       { path: "token", Component: TokenRoute },
+      // 예전 주소 — 메뉴를 도메인별로 나누기 전의 board/control 과 작업 공간 이전 이름
+      { path: "board", loader: moved(() => "/issues") },
+      { path: "board/flow", loader: moved(() => "/issues/flow") },
+      { path: "board/person", loader: moved(() => "/issues/person") },
+      { path: "board/issue/:issueNumber/:tab?", loader: moved((params) => issuePath(Number(params.issueNumber), params.tab ?? "overview")) },
+      { path: "board/timeline", loader: moved(() => "/timeline") },
+      { path: "control", loader: moved(() => "/automation") },
+      { path: "control/automation", loader: moved(() => "/automation") },
+      { path: "control/new-issue", loader: moved(() => "/issues/new") },
+      { path: "control/token", loader: moved(() => "/token") },
+      { path: "platform", loader: moved(() => "/settings/system") },
     ],
   },
 ]);

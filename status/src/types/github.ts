@@ -24,12 +24,18 @@ export interface BranchRef {
   readonly ref: string;
 }
 
+export interface HeadRef extends BranchRef {
+  readonly sha: string;
+}
+
 export interface PullRequest {
   readonly number: number;
   readonly title: string;
   readonly state: string;
   readonly html_url: string;
-  readonly head: BranchRef;
+  // 머지되지 않은 PR 은 GitHub 이 null 로 보낸다
+  readonly merged_at: string | null;
+  readonly head: HeadRef;
   readonly base: BranchRef;
   readonly labels: readonly Label[];
 }
@@ -100,8 +106,49 @@ export type RepositoryIssueEvent = IssueEvent & { readonly issue: { readonly num
 
 export interface Workflow {
   readonly state: string;
+  readonly path: string;
+}
+
+export interface WorkflowList {
+  readonly workflows: readonly Workflow[];
+}
+
+export interface SecretList {
+  readonly secrets: readonly { readonly name: string }[];
+}
+
+export interface RateLimit {
+  readonly rate: { readonly remaining: number; readonly limit: number };
 }
 
 export interface Repository {
   readonly default_branch: string;
+  readonly full_name: string;
+  // 토큰으로 읽으면 그 토큰이 이 저장소에 무엇을 할 수 있는지가 함께 온다
+  readonly permissions?: { readonly admin: boolean; readonly push: boolean };
+}
+
+export interface FileContent {
+  readonly sha: string;
+  readonly content: string;
+}
+
+export interface ContentEntry {
+  readonly name: string;
+  readonly path: string;
+  readonly type: string;
+  readonly sha: string;
+}
+
+export interface CheckRun {
+  readonly id: number;
+  readonly name: string;
+  readonly status: string;
+  // 끝나지 않은 검사는 GitHub 이 null 로 보낸다
+  readonly conclusion: string | null;
+  readonly html_url: string;
+}
+
+export interface CheckRunList {
+  readonly check_runs: readonly CheckRun[];
 }

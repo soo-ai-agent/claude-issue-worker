@@ -1,0 +1,36 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  font-weight: 500;
+}
+
+.branch {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.action {
+  margin-left: auto;
+}
+
+.section {
+  margin-top: var(--space-4);
+}
+
+.section h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 15px;
+}
+
+.section > * + * {
+  margin-top: var(--space-2);
+}
+
+.empty {
+  color: var(--ink-2);
+}

@@ -1,0 +1,129 @@
+import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
+import { type FormEvent, type JSX, useState } from "react";
+import { useOutletContext, useSearchParams } from "react-router-dom";
+
+import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { QueryLoading } from "@/components/query/query-loading";
+import { RefetchFailure } from "@/components/query/refetch-failure";
+import { TurnItem } from "@/features/workspace/components/turn-item";
+import { useGetThreads } from "@/features/workspace/hooks/use-get-threads";
+import { useGetWorkspaceRuns } from "@/features/workspace/hooks/use-get-workspace-runs";
+import { useSendMessage } from "@/features/workspace/hooks/use-send-message";
+import type { Message, Thread, Turn, Workspace } from "@/features/workspace/types/workspace";
+import { busyRun, newThreadId } from "@/features/workspace/utils/workspace";
+import type { WorkflowRun } from "@/types/github";
+import { clockText, dayText } from "@/utils/time";
+import styles from "@styles/app/routes/workspace/chat.module.css";
+
+function lastTime(thread: Thread): string {
+  return thread.turns.length === 0 ? "" : thread.turns[thread.turns.length - 1].at;
+}
+
+interface ComposerProps {
+  readonly workspace: Workspace;
+  readonly threadId: string;
+  readonly busy: WorkflowRun | null;
+  readonly onSent: () => void;
+}
+
+function Composer({ workspace, threadId, busy, onSent }: ComposerProps): JSX.Element {
+  const [prompt, setPrompt] = useState<string>("");
+  const send: UseMutationResult<void, Error, Message> = useSendMessage();
+
+  function submit(event: FormEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    send.mutate({ workspace: workspace, threadId: threadId, prompt: prompt.trim() }, {
+      onSuccess: (): void => {
+        setPrompt("");
+        onSent();
+      },
+    });
+  }
+
+  return (
+    <form className={styles.composer} onSubmit={submit}>
+      <label className="sr-only" htmlFor="workspace-prompt">요청</label>
+      <textarea
+        id="workspace-prompt"
+        required
+        rows={3}
+        placeholder="무엇을 할까요? 예: README 에 설치 방법을 적어 줘"
+        value={prompt}
+        onChange={(event): void => setPrompt(event.target.value)}
+      />
+      <div className={styles.composerFoot}>
+        <span className={styles.hint}>
+          {busy === null
+            ? "보내면 Actions 에서 Claude 가 돌아요. 한 번에 몇 분 걸려요."
+            : <>이 작업 공간의 실행이 끝나야 보낼 수 있어요. <a href={busy.html_url}>실행 보기</a></>}
+        </span>
+        <button type="submit" data-variant="primary" disabled={busy !== null || send.isPending}>보내기</button>
+      </div>
+      {send.isError ? <QueryErrorNotice error={send.error} /> : null}
+    </form>
+  );
+}
+
+export function WorkspaceChatRoute(): JSX.Element {
+  const workspace: Workspace = useOutletContext<Workspace>();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // 주소에 대화가 없을 때 새 대화 id 가 그릴 때마다 바뀌지 않게 한 번만 만든다
+  const [freshThreadId] = useState<string>(() => newThreadId(Date.now()));
+  const threadsQuery: UseQueryResult<readonly Thread[], Error> = useGetThreads(workspace.name);
+  const runsQuery: UseQueryResult<readonly WorkflowRun[], Error> = useGetWorkspaceRuns();
+  if (threadsQuery.isPending || runsQuery.isPending) {
+    return <QueryLoading />;
+  }
+  if (threadsQuery.isLoadingError) {
+    return <QueryErrorNotice error={threadsQuery.error} />;
+  }
+  if (runsQuery.isLoadingError) {
+    return <QueryErrorNotice error={runsQuery.error} />;
+  }
+
+  const threads: Thread[] = [...threadsQuery.data].sort((left: Thread, right: Thread) => lastTime(right).localeCompare(lastTime(left)));
+  const threadId: string = searchParams.get("thread") ?? threads[0]?.id ?? freshThreadId;
+  const thread: Thread | undefined = threads.find((found: Thread) => found.id === threadId);
+  const busy: WorkflowRun | null = busyRun(runsQuery.data, workspace.name);
+  const isQueuedHere: boolean = busy !== null && busy.display_title.endsWith(`/${threadId}`)
+    && !(thread?.turns.some((turn: Turn) => turn.run === busy.id) ?? false);
+
+  return (
+    <div className={styles.columns}>
+      <aside className={styles.threads}>
+        <button type="button" onClick={(): void => setSearchParams({ thread: newThreadId(Date.now()) })}>새 대화</button>
+        <ul className={styles.threadList}>
+          {threads.map((item: Thread) => (
+            <li key={item.id}>
+              <button
+                type="button"
+                className={styles.threadButton}
+                aria-current={item.id === threadId ? "true" : undefined}
+                onClick={(): void => setSearchParams({ thread: item.id })}
+              >
+                <span className={styles.threadTitle}>{item.title}</span>
+                <span className={styles.threadTime}>{dayText(lastTime(item))} {clockText(lastTime(item))}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </aside>
+      <section className={styles.conversation} aria-label="대화">
+        <RefetchFailure isRefetchError={threadsQuery.isRefetchError} />
+        {thread === undefined && !isQueuedHere
+          ? <p className={styles.empty}>새 대화예요. 아래에 요청을 적어 보내 주세요.</p>
+          : null}
+        <ol className={styles.turns}>
+          {(thread?.turns ?? []).map((turn: Turn) => <TurnItem key={turn.run} turn={turn} />)}
+        </ol>
+        {isQueuedHere ? <p className={styles.empty}>보냈어요. 실행이 시작되면 요청이 여기에 보여요.</p> : null}
+        <Composer
+          workspace={workspace}
+          threadId={threadId}
+          busy={busy}
+          onSent={(): void => setSearchParams({ thread: threadId })}
+        />
+      </section>
+    </div>
+  );
+}

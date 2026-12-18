@@ -4,10 +4,15 @@ import { loadToken } from "@/lib/token";
 
 const REPOSITORY_URL: string = `https://api.github.com/repos/${REPOSITORY}`;
 
-async function send(method: string, path: string, body: string | null): Promise<Response> {
+async function send(
+  method: string,
+  path: string,
+  body: string | null,
+  accept: string = "application/vnd.github+json",
+): Promise<Response> {
   const options: RequestInit = {
     method: method,
-    headers: { Authorization: `Bearer ${loadToken()}`, Accept: "application/vnd.github+json" },
+    headers: { Authorization: `Bearer ${loadToken()}`, Accept: accept },
     cache: "no-store",
     body: body,
   };
@@ -30,6 +35,12 @@ export const api = {
     return response.json();
   },
 
+  /** JSON 이 아닌 응답(파일 원문, GitHub 이 그린 HTML)을 글로 받습니다. */
+  async getText(path: string, accept: string): Promise<string> {
+    const response: Response = await send("GET", path, null, accept);
+    return response.text();
+  },
+
   async post<T, D>(path: string, data: D): Promise<T> {
     const response: Response = await send("POST", path, JSON.stringify(data));
     return response.json();
@@ -45,7 +56,8 @@ export const api = {
     await send("POST", path, JSON.stringify(data));
   },
 
-  async put(path: string): Promise<void> {
-    await send("PUT", path, null);
+  /** data 를 주지 않으면 본문 없이 보냅니다. */
+  async put<D>(path: string, data?: D): Promise<void> {
+    await send("PUT", path, data === undefined ? null : JSON.stringify(data));
   },
 };

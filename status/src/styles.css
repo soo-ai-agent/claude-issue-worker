@@ -162,6 +162,7 @@ a:hover {
 
 button,
 input,
+select,
 textarea {
   font: inherit;
 }
@@ -213,7 +214,8 @@ button:disabled {
   opacity: 0.45;
 }
 
-input,
+input:not([type="checkbox"]),
+select,
 textarea {
   box-sizing: border-box;
   width: 100%;
@@ -231,6 +233,7 @@ textarea::placeholder {
 }
 
 input:focus-visible,
+select:focus-visible,
 textarea:focus-visible {
   border-color: var(--brand);
 }
@@ -238,7 +241,8 @@ textarea:focus-visible {
 @media (max-width: 600px) {
   button,
   .button,
-  input {
+  input:not([type="checkbox"]),
+  select {
     min-height: var(--control-lg);
   }
 }

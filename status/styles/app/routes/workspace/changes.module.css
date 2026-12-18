@@ -1,0 +1,70 @@
+.summary {
+  color: var(--ink-2);
+}
+
+.file {
+  margin-top: var(--space-3);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.fileHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 10px 16px;
+  background: var(--surface-sunken);
+  cursor: pointer;
+}
+
+.name {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.add {
+  color: var(--ok);
+  font-variant-numeric: tabular-nums;
+}
+
+.remove {
+  color: var(--danger);
+  font-variant-numeric: tabular-nums;
+}
+
+.noPatch {
+  margin: 0;
+  padding: var(--space-3) 16px;
+  color: var(--ink-2);
+}
+
+.patch {
+  margin: 0;
+  overflow-x: auto;
+  font-size: 12.5px;
+  line-height: 20px;
+}
+
+.line {
+  display: block;
+  padding: 0 16px;
+  white-space: pre;
+}
+
+.line[data-kind="add"] {
+  background: var(--ok-soft);
+}
+
+.line[data-kind="remove"] {
+  background: var(--danger-soft);
+}
+
+.line[data-kind="hunk"] {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
