@@ -1,0 +1,74 @@
+import { fetchBranchCommits } from "@/api/branch";
+import { api } from "@/api/common/client";
+import { REPOSITORY, branchOfIssue } from "@/config/dashboard";
+import type { IssueDetail, NewIssue } from "@/types/dashboard";
+import type {
+  Comment, CommitDetail, CommitFile, Issue, IssueEvent, PullRequest, Repository, WorkflowRunList,
+} from "@/types/github";
+
+const ISSUES_PATH: string = "/issues";
+
+export const issueQueryKeys = {
+  detail: (issueNumber: number) => ["issue", issueNumber] as const,
+  commitFiles: (sha: string) => ["commit-files", sha] as const,
+};
+
+function fetchComments(number: number): Promise<Comment[]> {
+  return api.get<Comment[]>(`${ISSUES_PATH}/${number}/comments?per_page=100`);
+}
+
+function fetchEvents(number: number): Promise<IssueEvent[]> {
+  return api.get<IssueEvent[]>(`${ISSUES_PATH}/${number}/events?per_page=100`);
+}
+
+export async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail> {
+  const owner: string = REPOSITORY.split("/")[0];
+  const branch: string = branchOfIssue(issueNumber);
+  const issueRequest: Promise<Issue> = api.get<Issue>(`${ISSUES_PATH}/${issueNumber}`);
+  const commentsRequest: Promise<Comment[]> = fetchComments(issueNumber);
+  const eventsRequest: Promise<IssueEvent[]> = fetchEvents(issueNumber);
+  const pullRequestsRequest: Promise<PullRequest[]> = api.get<PullRequest[]>(
+    `/pulls?head=${owner}:${encodeURIComponent(branch)}&state=all&per_page=1`,
+  );
+  const runListRequest: Promise<WorkflowRunList> = api.get<WorkflowRunList>("/actions/runs?per_page=50");
+  const repositoryRequest: Promise<Repository> = api.get<Repository>("");
+
+  const pullRequests: PullRequest[] = await pullRequestsRequest;
+  const runList: WorkflowRunList = await runListRequest;
+  const repository: Repository = await repositoryRequest;
+  const issueParts = {
+    issue: await issueRequest,
+    comments: await commentsRequest,
+    issueEvents: await eventsRequest,
+    runs: runList.workflow_runs,
+  };
+
+  if (pullRequests.length === 0) {
+    return {
+      ...issueParts,
+      pullRequest: null,
+      pullRequestComments: [],
+      pullRequestEvents: [],
+      commits: await fetchBranchCommits(repository.default_branch, branch),
+    };
+  }
+  const pullRequest: PullRequest = pullRequests[0];
+  const pullRequestCommentsRequest: Promise<Comment[]> = fetchComments(pullRequest.number);
+  const pullRequestEventsRequest: Promise<IssueEvent[]> = fetchEvents(pullRequest.number);
+  return {
+    ...issueParts,
+    pullRequest: pullRequest,
+    pullRequestComments: await pullRequestCommentsRequest,
+    pullRequestEvents: await pullRequestEventsRequest,
+    commits: await fetchBranchCommits(pullRequest.base.ref, branch),
+  };
+}
+
+export async function fetchCommitFiles(sha: string): Promise<readonly CommitFile[]> {
+  const detail: CommitDetail = await api.get<CommitDetail>(`/commits/${encodeURIComponent(sha)}`);
+  return detail.files;
+}
+
+export function createIssue(newIssue: NewIssue): Promise<Issue> {
+  return api.post<Issue, NewIssue & { labels: string[] }>(ISSUES_PATH, { ...newIssue, labels: ["claude"] });
+}

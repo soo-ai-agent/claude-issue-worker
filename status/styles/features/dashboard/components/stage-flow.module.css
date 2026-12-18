@@ -1,0 +1,57 @@
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 96px;
+  padding: 8px 12px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+}
+
+.step:not(:last-child)::after {
+  position: absolute;
+  top: 50%;
+  right: -24px;
+  color: var(--muted);
+  content: "→";
+  transform: translateY(-50%);
+}
+
+.step[data-state="done"] {
+  border-color: var(--running);
+  color: var(--text);
+}
+
+.step[data-state="current"] {
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.step[data-state="current"][data-progress="running"] {
+  border-color: var(--running);
+  border-style: dashed;
+}
+
+.module {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.note {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 12px;
+}

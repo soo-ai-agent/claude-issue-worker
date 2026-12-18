@@ -1,0 +1,17 @@
+.comment {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.when {
+  font-size: 12px;
+}
+
+.body {
+  margin: 4px 0 0;
+  font-family: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

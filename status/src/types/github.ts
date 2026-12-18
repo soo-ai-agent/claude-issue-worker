@@ -1,0 +1,95 @@
+/** GitHub REST API 응답 가운데 대시보드가 읽는 필드입니다. */
+
+export interface Label {
+  readonly name: string;
+}
+
+export interface Issue {
+  readonly number: number;
+  readonly title: string;
+  readonly html_url: string;
+  // 본문을 비워 만든 이슈는 GitHub 이 null 로 보낸다
+  readonly body: string | null;
+  readonly labels: readonly Label[];
+}
+
+export interface BranchRef {
+  readonly ref: string;
+}
+
+export interface PullRequest {
+  readonly number: number;
+  readonly state: string;
+  readonly html_url: string;
+  readonly head: BranchRef;
+  readonly base: BranchRef;
+  readonly labels: readonly Label[];
+}
+
+export interface WorkflowRun {
+  readonly path: string;
+  readonly display_title: string;
+  readonly status: string;
+  // 끝나지 않은 실행은 GitHub 이 null 로 보낸다
+  readonly conclusion: string | null;
+  readonly run_started_at: string;
+  readonly updated_at: string;
+  readonly html_url: string;
+}
+
+export interface WorkflowRunList {
+  readonly workflow_runs: readonly WorkflowRun[];
+}
+
+export interface Commit {
+  readonly sha: string;
+  readonly html_url: string;
+  readonly commit: {
+    readonly message: string;
+    readonly committer: { readonly date: string };
+  };
+}
+
+export interface Comparison {
+  readonly commits: readonly Commit[];
+}
+
+export interface CommitFile {
+  readonly filename: string;
+  readonly additions: number;
+  readonly deletions: number;
+}
+
+export interface CommitDetail {
+  readonly files: readonly CommitFile[];
+}
+
+export interface Comment {
+  readonly body: string;
+  readonly created_at: string;
+  readonly html_url: string;
+  readonly issue_url: string;
+}
+
+export interface PlainIssueEvent {
+  readonly event: string;
+  readonly created_at: string;
+}
+
+/** 라벨을 붙이거나 뗀 기록에만 label 이 있습니다. */
+export interface LabelIssueEvent extends PlainIssueEvent {
+  readonly label: Label;
+}
+
+export type IssueEvent = PlainIssueEvent | LabelIssueEvent;
+
+/** 저장소 전체 기록에는 어느 이슈의 것인지가 함께 옵니다. */
+export type RepositoryIssueEvent = IssueEvent & { readonly issue: { readonly number: number } };
+
+export interface Workflow {
+  readonly state: string;
+}
+
+export interface Repository {
+  readonly default_branch: string;
+}

@@ -1,0 +1,208 @@
+import { findPullRequest } from "@/api/branch";
+import { branchOfIssue } from "@/config/dashboard";
+import { type IssueCard, type PersonItem, Progress, Stage, type StageState } from "@/features/dashboard/types/stage";
+import type { Board, IssueDetail } from "@/types/dashboard";
+import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
+import { minutesSince } from "@/utils/time";
+
+export const STAGE_TEXT: Record<Stage, string> = {
+  [Stage.Queue]: "대기",
+  [Stage.Work]: "작업",
+  [Stage.Test]: "테스트",
+  [Stage.Review]: "리뷰",
+  [Stage.Merge]: "머지 대기",
+  [Stage.Person]: "사람 확인 필요",
+};
+
+export const MODULE_TEXT: Record<Stage, string> = {
+  [Stage.Queue]: "착수",
+  [Stage.Work]: "일꾼",
+  [Stage.Test]: "테스터",
+  [Stage.Review]: "리뷰어",
+  [Stage.Merge]: "사람",
+  [Stage.Person]: "사람",
+};
+
+export const FLOW_STAGES: readonly Stage[] = [Stage.Queue, Stage.Work, Stage.Test, Stage.Review, Stage.Merge];
+
+export const ACTIVE_STAGES: readonly Stage[] = [Stage.Work, Stage.Test, Stage.Review];
+
+const TEST_WORKFLOW_FILE: string = "claude-test.yml";
+
+const STAGE_BY_WORKFLOW_FILE: Record<string, Stage> = {
+  "claude-work.yml": Stage.Work,
+  [TEST_WORKFLOW_FILE]: Stage.Test,
+  "claude-review.yml": Stage.Review,
+};
+
+const STAGE_BY_PULL_REQUEST_LABEL: readonly (readonly [string, Stage])[] = [
+  ["claude-passed", Stage.Merge],
+  ["claude-testing", Stage.Test],
+  ["claude-reviewing", Stage.Review],
+  ["claude-fixing", Stage.Work],
+];
+
+function labelNames(labels: readonly Label[]): string[] {
+  return labels.map((label: Label) => label.name);
+}
+
+function workflowFile(run: WorkflowRun): string {
+  return run.path.slice(run.path.lastIndexOf("/") + 1);
+}
+
+/**
+ * PR 번호를 목록으로 돌려줍니다.
+ *
+ * @param pullRequest - 이슈의 PR. 없으면 null.
+ * @returns PR 이 있으면 번호 하나, 없으면 빈 목록.
+ */
+export function pullRequestNumbers(pullRequest: PullRequest | null): number[] {
+  if (pullRequest === null) {
+    return [];
+  }
+  return [pullRequest.number];
+}
+
+/**
+ * 실행이 이 이슈의 것인지 돌려줍니다. 실행 이름 끝의 번호와 issue/PR 낱말로 가립니다.
+ *
+ * @param run - 실행.
+ * @param issueNumber - 이슈 번호.
+ * @param prNumbers - 이 이슈의 PR 번호 목록.
+ * @returns 이 이슈나 그 PR 을 다루는 역할 실행이면 true.
+ */
+export function runBelongsToIssue(run: WorkflowRun, issueNumber: number, prNumbers: readonly number[]): boolean {
+  if (!(workflowFile(run) in STAGE_BY_WORKFLOW_FILE)) {
+    return false;
+  }
+  const match: RegExpExecArray | null = /(issue|pr) #(\d+)\s*$/i.exec(run.display_title);
+  if (match === null) {
+    return false;
+  }
+  const number: number = Number(match[2]);
+  if (match[1].toLowerCase() === "issue") {
+    return number === issueNumber;
+  }
+  return prNumbers.includes(number);
+}
+
+/**
+ * 이 이슈의 PR 을 다룬 테스터 실행만 고릅니다.
+ *
+ * @param runs - 최근 실행 목록.
+ * @param issueNumber - 이슈 번호.
+ * @param prNumbers - 이 이슈의 PR 번호 목록.
+ * @returns 테스터 실행.
+ */
+export function testRunsOfIssue(
+  runs: readonly WorkflowRun[], issueNumber: number, prNumbers: readonly number[],
+): WorkflowRun[] {
+  return runs.filter((run: WorkflowRun) =>
+    workflowFile(run) === TEST_WORKFLOW_FILE && runBelongsToIssue(run, issueNumber, prNumbers));
+}
+
+/**
+ * 이슈가 지금 어느 단계에 있는지 정합니다. 돌고 있는 실행을 먼저 보고, 없으면 라벨을 봅니다.
+ *
+ * @param issue - 이슈.
+ * @param pullRequest - 이 이슈의 열린 PR. 없으면 null.
+ * @param runs - 최근 실행 목록.
+ * @returns 단계와 진행 상태.
+ */
+export function stageOfIssue(issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[]): StageState {
+  const prNumbers: number[] = pullRequestNumbers(pullRequest);
+  for (const run of runs) {
+    if (run.status !== "completed" && runBelongsToIssue(run, issue.number, prNumbers)) {
+      return { progress: Progress.Running, stage: STAGE_BY_WORKFLOW_FILE[workflowFile(run)], since: run.run_started_at };
+    }
+  }
+
+  const issueLabels: string[] = labelNames(issue.labels);
+  const isWorking: boolean = issueLabels.includes("claude-working");
+  if (pullRequest !== null) {
+    const pullRequestLabels: string[] = labelNames(pullRequest.labels);
+    if (pullRequestLabels.includes("claude-halted")) {
+      return { progress: Progress.NeedsPerson, stage: Stage.Person, reason: "멈춤" };
+    }
+    for (const [label, stage] of STAGE_BY_PULL_REQUEST_LABEL) {
+      if (pullRequestLabels.includes(label)) {
+        return { progress: Progress.Waiting, stage: stage };
+      }
+    }
+    if (isWorking) {
+      return { progress: Progress.Waiting, stage: Stage.Work };
+    }
+    return { progress: Progress.Waiting, stage: Stage.Test };
+  }
+  if (isWorking) {
+    return { progress: Progress.Waiting, stage: Stage.Work };
+  }
+  if (issueLabels.includes("claude-sent")) {
+    return { progress: Progress.NeedsPerson, stage: Stage.Person, reason: "착수했지만 진행 중이 아님 (질문이거나 실패)" };
+  }
+  return { progress: Progress.Waiting, stage: Stage.Queue };
+}
+
+/**
+ * 이슈 화면이 읽은 것으로 단계를 정합니다. 닫힌 PR 은 없는 것으로 봅니다.
+ *
+ * @param detail - 이슈 화면이 읽은 것.
+ * @returns 단계와 진행 상태.
+ */
+export function stageOfDetail(detail: IssueDetail): StageState {
+  if (detail.pullRequest !== null && detail.pullRequest.state === "open") {
+    return stageOfIssue(detail.issue, detail.pullRequest, detail.runs);
+  }
+  return stageOfIssue(detail.issue, null, detail.runs);
+}
+
+/**
+ * 보드의 이슈마다 PR 과 단계를 짝지은 카드를 만듭니다.
+ *
+ * @param board - 열린 이슈, 열린 PR, 최근 실행.
+ * @returns 이슈 순서대로의 카드.
+ */
+export function createCards(board: Board): IssueCard[] {
+  return board.issues.map((issue: Issue): IssueCard => {
+    const pullRequest: PullRequest | null = findPullRequest(board.pullRequests, branchOfIssue(issue.number));
+    return { issue: issue, pullRequest: pullRequest, state: stageOfIssue(issue, pullRequest, board.runs) };
+  });
+}
+
+/**
+ * 사람이 확인해야 하는 이슈와 그 이유를 고릅니다.
+ *
+ * @param cards - 보드의 카드.
+ * @returns 사람 확인이 필요한 이슈.
+ */
+export function personItems(cards: readonly IssueCard[]): PersonItem[] {
+  const items: PersonItem[] = [];
+  for (const card of cards) {
+    if (card.state.progress === Progress.NeedsPerson) {
+      items.push({ issue: card.issue, reason: card.state.reason });
+    }
+  }
+  return items;
+}
+
+/**
+ * 단계를 사람이 읽을 한 문장으로 바꿉니다.
+ *
+ * @param state - 이슈의 단계와 진행 상태.
+ * @returns 지금 무슨 일이 일어나는지 적은 문장.
+ */
+export function stageSentence(state: StageState): string {
+  if (state.progress === Progress.Running) {
+    return `${MODULE_TEXT[state.stage]} 실행이 도는 중이에요 (${minutesSince(state.since)}분째)`;
+  }
+  if (state.progress === Progress.NeedsPerson) {
+    return `사람이 확인해야 해요: ${state.reason}`;
+  }
+  if (state.stage === Stage.Merge) {
+    return "통과했어요. 사람이 머지하면 끝나요";
+  }
+  if (state.stage === Stage.Queue) {
+    return "착수를 기다려요";
+  }
+  return `${STAGE_TEXT[state.stage]} 단계에서 다음 실행을 기다려요`;
+}

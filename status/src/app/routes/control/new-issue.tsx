@@ -1,0 +1,54 @@
+import type { UseMutationResult } from "@tanstack/react-query";
+import { type FormEvent, type JSX, useState } from "react";
+
+import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { useCreateIssue } from "@/features/dashboard/hooks/use-create-issue";
+import { issueBody } from "@/features/dashboard/utils/checklist";
+import type { NewIssue } from "@/types/dashboard";
+import type { Issue } from "@/types/github";
+import styles from "@styles/app/routes/control/form.module.css";
+
+export function NewIssueRoute(): JSX.Element {
+  const [title, setTitle] = useState<string>("");
+  const [description, setDescription] = useState<string>("");
+  const [checklistText, setChecklistText] = useState<string>("");
+  const [hasNoChecklist, setHasNoChecklist] = useState<boolean>(false);
+
+  const create: UseMutationResult<Issue, Error, NewIssue> = useCreateIssue();
+
+  function submit(event: FormEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    const body: string = issueBody(description, checklistText);
+    setHasNoChecklist(body === "");
+    if (body === "") {
+      return;
+    }
+    create.mutate({ title: title.trim(), body: body });
+  }
+
+  return (
+    <section>
+      <h2>새 이슈</h2>
+      <form className={styles.form} onSubmit={submit}>
+        <label className={styles.field}>
+          제목
+          <input required value={title} onChange={(event): void => setTitle(event.target.value)} />
+        </label>
+        <label className={styles.field}>
+          설명
+          <textarea rows={4} value={description} onChange={(event): void => setDescription(event.target.value)} />
+        </label>
+        <label className={styles.field}>
+          완료 기준 (한 줄에 하나)
+          <textarea rows={4} value={checklistText} onChange={(event): void => setChecklistText(event.target.value)} />
+        </label>
+        <button type="submit" disabled={create.isPending}>이슈 맡기기</button>
+      </form>
+      {hasNoChecklist ? <p role="alert">완료 기준이 없습니다. 한 줄 이상 적어 주세요.</p> : null}
+      {create.isError ? <QueryErrorNotice error={create.error} /> : null}
+      {create.isSuccess
+        ? <p role="status">이슈를 만들었어요: <a href={create.data.html_url}>#{create.data.number}</a></p>
+        : null}
+    </section>
+  );
+}

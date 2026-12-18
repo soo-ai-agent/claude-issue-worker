@@ -1,0 +1,38 @@
+.round {
+  margin-bottom: 24px;
+}
+
+.tasks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: 6px;
+}
+
+.task[data-state="done"] {
+  border-left-color: var(--running);
+}
+
+.task[data-state="doing"] {
+  border-left-color: var(--accent);
+}
+
+.taskTitle {
+  margin: 0;
+}
+
+.taskState {
+  margin-right: 4px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+}

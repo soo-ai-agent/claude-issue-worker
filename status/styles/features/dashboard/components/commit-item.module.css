@@ -1,0 +1,16 @@
+.commit {
+  margin: 2px 0;
+}
+
+.files {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.added {
+  color: var(--running);
+}
+
+.deleted {
+  color: var(--danger);
+}

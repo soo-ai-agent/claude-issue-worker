@@ -1,0 +1,19 @@
+.subMenu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.link {
+  padding: 4px 2px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.link[aria-current="page"] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}

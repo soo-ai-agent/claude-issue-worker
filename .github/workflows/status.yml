@@ -13,15 +13,20 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
-    env:
-      GITHUB_TOKEN: ${{ github.token }}
     steps:
-      - name: 상태 페이지 만들기
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 대시보드 빌드
+        env:
+          VITE_GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           rm -rf /tmp/engine && git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
-          /tmp/engine/status/status /tmp/status-page
+          cd /tmp/engine/status
+          npm ci
+          npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: /tmp/status-page
+          path: /tmp/engine/status/dist
       - id: deploy
         uses: actions/deploy-pages@v4

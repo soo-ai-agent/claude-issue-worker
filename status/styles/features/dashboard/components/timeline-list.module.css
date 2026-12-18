@@ -1,0 +1,21 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 48px 48px 56px 1fr;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.time,
+.number {
+  color: var(--muted);
+}
+
+.actor {
+  font-weight: 600;
+}

@@ -39,17 +39,13 @@ jobs:
       pull-requests: write
     uses: soo-ai-agent/claude-issue-worker/.github/workflows/cleanup.yml@main
 
-  # 상태 페이지 — 주석을 풀면 claude-dispatch 가 돌 때마다 GitHub Pages 에 상태 페이지를 올려요.
+  # 대시보드 — 주석을 풀면 claude-dispatch 가 돌 때마다 GitHub Pages 에 대시보드 파일을 올려요.
   #   먼저 저장소 Settings > Pages 의 Source 를 "GitHub Actions" 로 바꿔요.
-  #   Pages 페이지는 누구나 볼 수 있어요. 이슈와 PR 제목이 실려요.
+  #   올리는 파일에는 저장소 내용이 없어요. 페이지를 연 사람이 넣은 토큰으로 GitHub 에서 읽어요.
   # status:
   #   needs: cleanup
   #   if: always()
   #   permissions:
-  #     contents: read
-  #     issues: read
-  #     pull-requests: read
-  #     actions: read
   #     pages: write
   #     id-token: write
   #   uses: soo-ai-agent/claude-issue-worker/.github/workflows/status.yml@main
