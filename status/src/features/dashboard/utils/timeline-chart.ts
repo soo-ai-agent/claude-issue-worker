@@ -7,7 +7,7 @@ const DAY_MS: number = 24 * HOUR_MS;
 const HOUR_UNIT_MAX_SPAN_MS: number = 2 * DAY_MS;
 
 export function unitLength(unit: TimeUnit): number {
-  if (unit === TimeUnit.Day) {
+  if (unit === TimeUnit.DAY) {
     return DAY_MS;
   }
   return HOUR_MS;
@@ -22,9 +22,9 @@ export function unitLength(unit: TimeUnit): number {
  */
 export function defaultUnit(first: number, now: number): TimeUnit {
   if (now - first <= HOUR_UNIT_MAX_SPAN_MS) {
-    return TimeUnit.Hour;
+    return TimeUnit.HOUR;
   }
-  return TimeUnit.Day;
+  return TimeUnit.DAY;
 }
 
 /**
@@ -36,7 +36,7 @@ export function defaultUnit(first: number, now: number): TimeUnit {
  */
 export function columnStart(time: number, unit: TimeUnit): number {
   const date: Date = new Date(time);
-  if (unit === TimeUnit.Day) {
+  if (unit === TimeUnit.DAY) {
     date.setHours(0, 0, 0, 0);
   } else {
     date.setMinutes(0, 0, 0);
@@ -53,7 +53,7 @@ export function columnStart(time: number, unit: TimeUnit): number {
  */
 export function columnText(time: number, unit: TimeUnit): string {
   const date: Date = new Date(time);
-  if (unit === TimeUnit.Day || date.getHours() === 0) {
+  if (unit === TimeUnit.DAY || date.getHours() === 0) {
     return `${date.getMonth() + 1}/${date.getDate()}`;
   }
   return clockText(date.toISOString());
@@ -83,7 +83,7 @@ export function timelineLanes(events: readonly TimelineEvent[], cards: readonly 
     left.at.localeCompare(right.at));
   const lanes: Map<string, TimelineLane> = new Map();
   for (const event of oldestFirst) {
-    const numberText: string = event.numberText === "" ? Actor.Engine : event.numberText;
+    const numberText: string = event.numberText === "" ? Actor.ENGINE : event.numberText;
     const card: IssueCard | null = cardOfNumber(cards, numberText);
     const key: string = card === null ? numberText : `#${card.issue.number}`;
     const lane: TimelineLane | undefined = lanes.get(key);

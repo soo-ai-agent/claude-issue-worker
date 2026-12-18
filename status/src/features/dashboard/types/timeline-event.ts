@@ -1,12 +1,12 @@
 import type { IssueCard } from "@/features/dashboard/types/stage";
 
 export enum Actor {
-  Person = "사람",
-  Dispatch = "착수",
-  Worker = "일꾼",
-  Tester = "테스터",
-  Reviewer = "리뷰어",
-  Engine = "엔진",
+  PERSON = "사람",
+  DISPATCH = "착수",
+  WORKER = "일꾼",
+  TESTER = "테스터",
+  REVIEWER = "리뷰어",
+  ENGINE = "엔진",
 }
 
 export interface TimelineEvent {
@@ -23,8 +23,8 @@ export interface TimelineDay {
 }
 
 export enum TimeUnit {
-  Hour = "시간",
-  Day = "일",
+  HOUR = "시간",
+  DAY = "일",
 }
 
 export interface TimelineLane {

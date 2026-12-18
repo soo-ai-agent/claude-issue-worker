@@ -6,44 +6,44 @@ import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
 import { minutesSince } from "@/utils/time";
 
 export const STAGE_TEXT: Record<Stage, string> = {
-  [Stage.Queue]: "대기",
-  [Stage.Work]: "작업",
-  [Stage.Test]: "테스트",
-  [Stage.Review]: "리뷰",
-  [Stage.Merge]: "머지 대기",
-  [Stage.Closed]: "닫힘",
-  [Stage.Person]: "사람 확인 필요",
+  [Stage.QUEUE]: "대기",
+  [Stage.WORK]: "작업",
+  [Stage.TEST]: "테스트",
+  [Stage.REVIEW]: "리뷰",
+  [Stage.MERGE]: "머지 대기",
+  [Stage.CLOSED]: "닫힘",
+  [Stage.PERSON]: "사람 확인 필요",
 };
 
 export const MODULE_TEXT: Record<Stage, string> = {
-  [Stage.Queue]: "착수",
-  [Stage.Work]: "일꾼",
-  [Stage.Test]: "테스터",
-  [Stage.Review]: "리뷰어",
-  [Stage.Merge]: "사람",
-  [Stage.Closed]: "사람",
-  [Stage.Person]: "사람",
+  [Stage.QUEUE]: "착수",
+  [Stage.WORK]: "일꾼",
+  [Stage.TEST]: "테스터",
+  [Stage.REVIEW]: "리뷰어",
+  [Stage.MERGE]: "사람",
+  [Stage.CLOSED]: "사람",
+  [Stage.PERSON]: "사람",
 };
 
 export const FLOW_STAGES: readonly Stage[] = [
-  Stage.Queue, Stage.Work, Stage.Test, Stage.Review, Stage.Merge, Stage.Closed,
+  Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.MERGE, Stage.CLOSED,
 ];
 
-export const ACTIVE_STAGES: readonly Stage[] = [Stage.Work, Stage.Test, Stage.Review];
+export const ACTIVE_STAGES: readonly Stage[] = [Stage.WORK, Stage.TEST, Stage.REVIEW];
 
 const TEST_WORKFLOW_FILE: string = "claude-test.yml";
 
 const STAGE_BY_WORKFLOW_FILE: Record<string, Stage> = {
-  "claude-work.yml": Stage.Work,
-  [TEST_WORKFLOW_FILE]: Stage.Test,
-  "claude-review.yml": Stage.Review,
+  "claude-work.yml": Stage.WORK,
+  [TEST_WORKFLOW_FILE]: Stage.TEST,
+  "claude-review.yml": Stage.REVIEW,
 };
 
 const STAGE_BY_PULL_REQUEST_LABEL: readonly (readonly [string, Stage])[] = [
-  ["claude-passed", Stage.Merge],
-  ["claude-testing", Stage.Test],
-  ["claude-reviewing", Stage.Review],
-  ["claude-fixing", Stage.Work],
+  ["claude-passed", Stage.MERGE],
+  ["claude-testing", Stage.TEST],
+  ["claude-reviewing", Stage.REVIEW],
+  ["claude-fixing", Stage.WORK],
 ];
 
 function labelNames(labels: readonly Label[]): string[] {
@@ -115,12 +115,12 @@ export function testRunsOfIssue(
  */
 export function stageOfIssue(issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[]): StageState {
   if (issue.state === "closed") {
-    return { progress: Progress.Waiting, stage: Stage.Closed };
+    return { progress: Progress.WAITING, stage: Stage.CLOSED };
   }
   const prNumbers: number[] = pullRequestNumbers(pullRequest);
   for (const run of runs) {
     if (run.status !== "completed" && runBelongsToIssue(run, issue.number, prNumbers)) {
-      return { progress: Progress.Running, stage: STAGE_BY_WORKFLOW_FILE[workflowFile(run)], since: run.run_started_at };
+      return { progress: Progress.RUNNING, stage: STAGE_BY_WORKFLOW_FILE[workflowFile(run)], since: run.run_started_at };
     }
   }
 
@@ -129,25 +129,25 @@ export function stageOfIssue(issue: Issue, pullRequest: PullRequest | null, runs
   if (pullRequest !== null) {
     const pullRequestLabels: string[] = labelNames(pullRequest.labels);
     if (pullRequestLabels.includes("claude-halted")) {
-      return { progress: Progress.NeedsPerson, stage: Stage.Person, reason: "멈춤" };
+      return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, reason: "멈춤" };
     }
     for (const [label, stage] of STAGE_BY_PULL_REQUEST_LABEL) {
       if (pullRequestLabels.includes(label)) {
-        return { progress: Progress.Waiting, stage: stage };
+        return { progress: Progress.WAITING, stage: stage };
       }
     }
     if (isWorking) {
-      return { progress: Progress.Waiting, stage: Stage.Work };
+      return { progress: Progress.WAITING, stage: Stage.WORK };
     }
-    return { progress: Progress.Waiting, stage: Stage.Test };
+    return { progress: Progress.WAITING, stage: Stage.TEST };
   }
   if (isWorking) {
-    return { progress: Progress.Waiting, stage: Stage.Work };
+    return { progress: Progress.WAITING, stage: Stage.WORK };
   }
   if (issueLabels.includes("claude-sent")) {
-    return { progress: Progress.NeedsPerson, stage: Stage.Person, reason: "착수했지만 진행 중이 아님 (질문이거나 실패)" };
+    return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, reason: "착수했지만 진행 중이 아님 (질문이거나 실패)" };
   }
-  return { progress: Progress.Waiting, stage: Stage.Queue };
+  return { progress: Progress.WAITING, stage: Stage.QUEUE };
 }
 
 /**
@@ -185,7 +185,7 @@ export function createCards(board: Board): IssueCard[] {
 export function personItems(cards: readonly IssueCard[]): PersonItem[] {
   const items: PersonItem[] = [];
   for (const card of cards) {
-    if (card.state.progress === Progress.NeedsPerson) {
+    if (card.state.progress === Progress.NEEDS_PERSON) {
       items.push({ issue: card.issue, reason: card.state.reason });
     }
   }
@@ -199,19 +199,19 @@ export function personItems(cards: readonly IssueCard[]): PersonItem[] {
  * @returns 지금 무슨 일이 일어나는지 적은 문장.
  */
 export function stageSentence(state: StageState): string {
-  if (state.progress === Progress.Running) {
+  if (state.progress === Progress.RUNNING) {
     return `${MODULE_TEXT[state.stage]} 실행이 도는 중이에요 (${minutesSince(state.since)}분째)`;
   }
-  if (state.progress === Progress.NeedsPerson) {
+  if (state.progress === Progress.NEEDS_PERSON) {
     return `사람이 확인해야 해요: ${state.reason}`;
   }
-  if (state.stage === Stage.Merge) {
+  if (state.stage === Stage.MERGE) {
     return "통과했어요. 사람이 머지하면 끝나요";
   }
-  if (state.stage === Stage.Closed) {
+  if (state.stage === Stage.CLOSED) {
     return "닫혔어요";
   }
-  if (state.stage === Stage.Queue) {
+  if (state.stage === Stage.QUEUE) {
     return "착수를 기다려요";
   }
   return `${STAGE_TEXT[state.stage]} 단계에서 다음 실행을 기다려요`;

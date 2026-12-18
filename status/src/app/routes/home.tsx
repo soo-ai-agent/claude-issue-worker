@@ -27,7 +27,7 @@ export function HomeRoute(): JSX.Element {
 
   const cards: IssueCardData[] = createCards(boardQuery.data);
   const activeCards: IssueCardData[] = cards.filter((card: IssueCardData) => ACTIVE_STAGES.includes(card.state.stage));
-  const queueCards: IssueCardData[] = cards.filter((card: IssueCardData) => card.state.stage === Stage.Queue);
+  const queueCards: IssueCardData[] = cards.filter((card: IssueCardData) => card.state.stage === Stage.QUEUE);
   return (
     <section>
       <PageHeader title="홈">

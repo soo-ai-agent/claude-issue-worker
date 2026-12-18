@@ -7,13 +7,13 @@ import { FLOW_STAGES, MODULE_TEXT, STAGE_TEXT } from "@/features/dashboard/utils
 import styles from "@styles/features/dashboard/components/automation-flow.module.css";
 
 const STAGE_DESCRIPTION: Record<Stage, string> = {
-  [Stage.Queue]: "claude 라벨이 붙은 이슈를 하나 골라 일꾼에게 넘겨요. 한 번에 한 이슈만 맡겨요.",
-  [Stage.Work]: "코드를 고쳐 브랜치에 올리고 PR 을 만들어요.",
-  [Stage.Test]: "완료 기준으로 테스트를 쓰고 돌려요. 실패하면 일꾼을 다시 불러요.",
-  [Stage.Review]: "완료 기준과 구현을 대조해요. 고칠 곳이 있으면 일꾼을 다시 불러요.",
-  [Stage.Merge]: "통과한 PR 을 사람이 머지하면 이슈가 닫혀요.",
-  [Stage.Closed]: "머지되거나 사람이 닫은 이슈예요. 최근 30개까지 보여요.",
-  [Stage.Person]: "재작업이 3번을 넘거나 실행이 실패하면 멈추고 사람을 기다려요.",
+  [Stage.QUEUE]: "claude 라벨이 붙은 이슈를 하나 골라 일꾼에게 넘겨요. 한 번에 한 이슈만 맡겨요.",
+  [Stage.WORK]: "코드를 고쳐 브랜치에 올리고 PR 을 만들어요.",
+  [Stage.TEST]: "완료 기준으로 테스트를 쓰고 돌려요. 실패하면 일꾼을 다시 불러요.",
+  [Stage.REVIEW]: "완료 기준과 구현을 대조해요. 고칠 곳이 있으면 일꾼을 다시 불러요.",
+  [Stage.MERGE]: "통과한 PR 을 사람이 머지하면 이슈가 닫혀요.",
+  [Stage.CLOSED]: "머지되거나 사람이 닫은 이슈예요. 최근 30개까지 보여요.",
+  [Stage.PERSON]: "재작업이 3번을 넘거나 실행이 실패하면 멈추고 사람을 기다려요.",
 };
 
 function FlowStep({ stage, cards }: { stage: Stage; cards: readonly IssueCard[] }): JSX.Element {

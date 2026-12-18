@@ -106,7 +106,7 @@ function TimelineLaneRow(
   { lane, now, leftOf }: { lane: TimelineLane; now: number; leftOf: (time: number) => string },
 ): JSX.Element {
   const laneStart: number = timeOf(lane.events[0]);
-  const isRunning: boolean = lane.card !== null && lane.card.state.progress === Progress.Running;
+  const isRunning: boolean = lane.card !== null && lane.card.state.progress === Progress.RUNNING;
   const laneEnd: number = isRunning ? now : timeOf(lane.events[lane.events.length - 1]);
   const barStyle: CSSProperties = {
     left: leftOf(laneStart),

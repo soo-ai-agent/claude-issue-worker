@@ -12,24 +12,24 @@ interface LabelMeaning {
 }
 
 const MEANING_BY_LABEL: Record<string, LabelMeaning> = {
-  "claude": { actor: Actor.Person, text: "이슈를 맡김" },
-  "claude-working": { actor: Actor.Dispatch, text: "착수" },
-  "claude-testing": { actor: Actor.Tester, text: "테스트 시작" },
-  "claude-reviewing": { actor: Actor.Reviewer, text: "리뷰 시작" },
-  "claude-fixing": { actor: Actor.Worker, text: "재작업 시작" },
-  "claude-passed": { actor: Actor.Reviewer, text: "통과" },
-  "claude-halted": { actor: Actor.Engine, text: "멈춤" },
+  "claude": { actor: Actor.PERSON, text: "이슈를 맡김" },
+  "claude-working": { actor: Actor.DISPATCH, text: "착수" },
+  "claude-testing": { actor: Actor.TESTER, text: "테스트 시작" },
+  "claude-reviewing": { actor: Actor.REVIEWER, text: "리뷰 시작" },
+  "claude-fixing": { actor: Actor.WORKER, text: "재작업 시작" },
+  "claude-passed": { actor: Actor.REVIEWER, text: "통과" },
+  "claude-halted": { actor: Actor.ENGINE, text: "멈춤" },
 };
 
 const ACTOR_BY_COMMENT_START: readonly (readonly [string, Actor])[] = [
-  ["📝", Actor.Worker],
-  ["📋", Actor.Worker],
-  ["🤖 착수", Actor.Dispatch],
-  ["❓", Actor.Dispatch],
-  ["🤖", Actor.Worker],
-  ["## 🧪", Actor.Tester],
-  ["## 🔍", Actor.Reviewer],
-  ["⚠️", Actor.Engine],
+  ["📝", Actor.WORKER],
+  ["📋", Actor.WORKER],
+  ["🤖 착수", Actor.DISPATCH],
+  ["❓", Actor.DISPATCH],
+  ["🤖", Actor.WORKER],
+  ["## 🧪", Actor.TESTER],
+  ["## 🔍", Actor.REVIEWER],
+  ["⚠️", Actor.ENGINE],
 ];
 
 function firstLine(text: string): string {
@@ -60,7 +60,7 @@ function actorOfComment(body: string): Actor {
       return actor;
     }
   }
-  return Actor.Person;
+  return Actor.PERSON;
 }
 
 function commentEvent(comment: Comment): TimelineEvent {
@@ -75,9 +75,9 @@ function commentEvent(comment: Comment): TimelineEvent {
 }
 
 function commitEvent(commit: Commit, issueNumber: number, testRuns: readonly WorkflowRun[]): TimelineEvent {
-  let actor: Actor = Actor.Worker;
+  let actor: Actor = Actor.WORKER;
   if (isTesterCommit(commit, testRuns)) {
-    actor = Actor.Tester;
+    actor = Actor.TESTER;
   }
   return {
     at: commit.commit.committer.date,
@@ -130,7 +130,7 @@ export function repositoryTimelineEvents(source: TimelineSource): TimelineEvent[
       events.push({
         at: run.updated_at,
         numberText: "",
-        actor: Actor.Engine,
+        actor: Actor.ENGINE,
         text: `실행 실패: ${run.display_title}`,
         url: run.html_url,
       });

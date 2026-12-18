@@ -61,8 +61,8 @@ export function AutomationRoute(): JSX.Element {
           : <button type="button" data-variant="primary" disabled={isChanging} onClick={(): void => enable.mutate()}>켜기</button>}
       </PageHeader>
       {isActive
-        ? <StatusBadge tone={StatusTone.Running} label="도는 중" />
-        : <StatusBadge tone={StatusTone.Waiting} label="쉬는 중" />}
+        ? <StatusBadge tone={StatusTone.RUNNING} label="도는 중" />
+        : <StatusBadge tone={StatusTone.WAITING} label="쉬는 중" />}
       <p>끄면 새 이슈를 받지 않아요. 이미 도는 실행은 끝까지 가요.</p>
       {enable.isError ? <QueryErrorNotice error={enable.error} /> : null}
       {disable.isError ? <QueryErrorNotice error={disable.error} /> : null}

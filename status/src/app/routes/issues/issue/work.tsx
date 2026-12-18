@@ -21,7 +21,7 @@ function tasksOfLastPlan(comments: readonly Comment[]): string[] {
 export function IssueWorkRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
   const state: StageState = stageOfDetail(detail);
-  const workerIsRunning: boolean = state.progress === Progress.Running && state.stage === Stage.Work;
+  const workerIsRunning: boolean = state.progress === Progress.RUNNING && state.stage === Stage.WORK;
   const testRuns: WorkflowRun[] = testRunsOfIssue(
     detail.runs, detail.issue.number, pullRequestNumbers(detail.pullRequest),
   );

@@ -1,26 +1,26 @@
 import type { Issue, PullRequest } from "@/types/github";
 
 export enum Stage {
-  Queue = "queue",
-  Work = "work",
-  Test = "test",
-  Review = "review",
-  Merge = "merge",
-  Closed = "closed",
-  Person = "person",
+  QUEUE = "queue",
+  WORK = "work",
+  TEST = "test",
+  REVIEW = "review",
+  MERGE = "merge",
+  CLOSED = "closed",
+  PERSON = "person",
 }
 
 export enum Progress {
-  Running = "running",
-  Waiting = "waiting",
-  NeedsPerson = "needs-person",
+  RUNNING = "running",
+  WAITING = "waiting",
+  NEEDS_PERSON = "needs-person",
 }
 
 /** 이슈가 지금 어디에 있는지입니다. 도는 실행이 있으면 Running, 사람이 봐야 하면 NeedsPerson 입니다. */
 export type StageState =
-  | { readonly progress: Progress.Running; readonly stage: Stage; readonly since: string }
-  | { readonly progress: Progress.Waiting; readonly stage: Stage }
-  | { readonly progress: Progress.NeedsPerson; readonly stage: Stage.Person; readonly reason: string };
+  | { readonly progress: Progress.RUNNING; readonly stage: Stage; readonly since: string }
+  | { readonly progress: Progress.WAITING; readonly stage: Stage }
+  | { readonly progress: Progress.NEEDS_PERSON; readonly stage: Stage.PERSON; readonly reason: string };
 
 export interface IssueCard {
   readonly issue: Issue;

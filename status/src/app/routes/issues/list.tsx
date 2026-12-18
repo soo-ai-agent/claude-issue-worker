@@ -32,7 +32,7 @@ function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) 
       <td>
         <div className={styles.actions}>
           <Link className="button" to={issuePath(issue.number, "edit")}>고치기</Link>
-          {card.state.stage === Stage.Closed
+          {card.state.stage === Stage.CLOSED
             ? null
             : <button type="button" data-variant="danger" onClick={(): void => onClose(issue)}>닫기</button>}
         </div>

@@ -65,12 +65,12 @@ export function isTesterCommit(commit: Commit, testRuns: readonly WorkflowRun[])
 
 function taskState(commits: readonly Commit[], isNextTask: boolean): TaskState {
   if (commits.length > 0) {
-    return TaskState.Done;
+    return TaskState.DONE;
   }
   if (isNextTask) {
-    return TaskState.Doing;
+    return TaskState.DOING;
   }
-  return TaskState.Todo;
+  return TaskState.TODO;
 }
 
 /**

@@ -6,9 +6,9 @@ import type { Commit } from "@/types/github";
 import styles from "@styles/features/dashboard/components/work-round-section.module.css";
 
 const TASK_STATE_TEXT: Record<TaskState, string> = {
-  [TaskState.Done]: "끝남",
-  [TaskState.Doing]: "하는 중",
-  [TaskState.Todo]: "아직",
+  [TaskState.DONE]: "끝남",
+  [TaskState.DOING]: "하는 중",
+  [TaskState.TODO]: "아직",
 };
 
 function CommitList({ commits }: { commits: readonly Commit[] }): JSX.Element {
@@ -34,7 +34,7 @@ function roundTitle(round: WorkRound): string {
   if (round.tasks.length === 0) {
     return `${round.round}회차`;
   }
-  const doneTasks: WorkTask[] = round.tasks.filter((task: WorkTask) => task.state === TaskState.Done);
+  const doneTasks: WorkTask[] = round.tasks.filter((task: WorkTask) => task.state === TaskState.DONE);
   return `${round.round}회차 - 할 일 ${doneTasks.length}/${round.tasks.length}`;
 }
 

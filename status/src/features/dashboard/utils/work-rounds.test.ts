@@ -48,7 +48,7 @@ test("커밋을 회차로 나누고 할 일과 짝지으며 테스터 커밋은 
   const rounds: WorkRound[] = workRounds(commits, ["첫째", "둘째", "셋째"], comments, [testRun], true);
 
   expect(rounds.map((round: WorkRound) => round.round)).toEqual([1, 2]);
-  expect(rounds[0].tasks.map((task) => task.state)).toEqual([TaskState.Done, TaskState.Done, TaskState.Todo]);
+  expect(rounds[0].tasks.map((task) => task.state)).toEqual([TaskState.DONE, TaskState.DONE, TaskState.TODO]);
   expect(rounds[0].tasks[1].commits.map((commit: Commit) => commit.sha)).toEqual(["b"]);
   expect(rounds[0].otherCommits).toEqual([]);
   expect(rounds[1].otherCommits.map((commit: Commit) => commit.sha)).toEqual(["c"]);
@@ -59,5 +59,5 @@ test("일꾼이 도는 동안 마지막 회차의 다음 할 일을 하는 중�
 
   const rounds: WorkRound[] = workRounds(commits, ["첫째", "둘째", "셋째"], [], [], true);
 
-  expect(rounds[0].tasks.map((task) => task.state)).toEqual([TaskState.Done, TaskState.Doing, TaskState.Todo]);
+  expect(rounds[0].tasks.map((task) => task.state)).toEqual([TaskState.DONE, TaskState.DOING, TaskState.TODO]);
 });

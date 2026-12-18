@@ -1,9 +1,9 @@
 import type { Commit } from "@/types/github";
 
 export enum TaskState {
-  Done = "done",
-  Doing = "doing",
-  Todo = "todo",
+  DONE = "done",
+  DOING = "doing",
+  TODO = "todo",
 }
 
 export interface WorkTask {

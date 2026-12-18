@@ -3,9 +3,9 @@ import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
 
 const TONE_BY_PROGRESS: Record<Progress, StatusTone> = {
-  [Progress.Running]: StatusTone.Running,
-  [Progress.Waiting]: StatusTone.Done,
-  [Progress.NeedsPerson]: StatusTone.Waiting,
+  [Progress.RUNNING]: StatusTone.RUNNING,
+  [Progress.WAITING]: StatusTone.DONE,
+  [Progress.NEEDS_PERSON]: StatusTone.WAITING,
 };
 
 export function toneOfStage(state: StageState): StatusTone {
@@ -27,18 +27,18 @@ export interface RunStatus {
 export function statusOfRun(run: WorkflowRun): RunStatus {
   if (run.status !== "completed") {
     if (run.status === "in_progress") {
-      return { tone: StatusTone.Running, label: "도는 중", isFinished: false };
+      return { tone: StatusTone.RUNNING, label: "도는 중", isFinished: false };
     }
-    return { tone: StatusTone.Waiting, label: "기다리는 중", isFinished: false };
+    return { tone: StatusTone.WAITING, label: "기다리는 중", isFinished: false };
   }
   if (run.conclusion === "success") {
-    return { tone: StatusTone.Done, label: "성공", isFinished: true };
+    return { tone: StatusTone.DONE, label: "성공", isFinished: true };
   }
   if (run.conclusion === "failure") {
-    return { tone: StatusTone.Failed, label: "실패", isFinished: true };
+    return { tone: StatusTone.FAILED, label: "실패", isFinished: true };
   }
   if (run.conclusion === "cancelled") {
-    return { tone: StatusTone.Done, label: "취소됨", isFinished: true };
+    return { tone: StatusTone.DONE, label: "취소됨", isFinished: true };
   }
-  return { tone: StatusTone.Done, label: "끝남", isFinished: true };
+  return { tone: StatusTone.DONE, label: "끝남", isFinished: true };
 }
