@@ -6,7 +6,7 @@ import styles from "@styles/components/layouts/app-layout.module.css";
 
 export function AppLayout(): JSX.Element {
   return (
-    <>
+    <div className={styles.shell}>
       <header className={styles.header}>
         <h1 className={styles.title}>{REPOSITORY}</h1>
         <nav className={styles.menu}>
@@ -22,6 +22,6 @@ export function AppLayout(): JSX.Element {
       <main className={styles.main}>
         <Outlet />
       </main>
-    </>
+    </div>
   );
 }
