@@ -22,6 +22,7 @@ if [ -z "$REPORT_MAX_LENGTH" ]; then
   REPORT_MAX_LENGTH="20000"
 fi
 WORK_DIR=/tmp/agent-run/work
+PUSH_INTERVAL_SECONDS=10
 
 ALLOWED_TOOLS="$CLAUDE_ALLOWED_TOOLS"
 if [ -z "$ALLOWED_TOOLS" ]; then
@@ -242,7 +243,12 @@ TEXT
 
 TEXT
     fi
-    printf '작업이 끝나면 변경을 논리 단위로 나눠 직접 git add / git commit 해줘.\n%s\n' "$COMMIT_RULE"
+    cat <<'TEXT'
+작업 계획의 「할 일」을 순서대로 하나씩 한다. 하나를 끝낼 때마다 그 변경만 직접 git add / git commit 한다. 할 일 하나에 커밋 하나다.
+커밋 메시지 본문의 마지막 줄에 `할 일: 2/3` 처럼 몇 번째 할 일인지 적는다. 작업 계획이 없으면 변경을 논리 단위로 나눠 커밋한다.
+엔진이 커밋을 바로 push 한다. 이미 한 커밋은 고치지 마라(git commit --amend, rebase, reset 금지). 고칠 것이 있으면 새 커밋으로 한다.
+TEXT
+    printf '%s\n' "$COMMIT_RULE"
     cat <<'TEXT'
 커밋 메시지와 최종 결과 보고는 한국어로 쓴다. 코드·식별자·경로는 원문 그대로 둔다.
 최종 결과 보고는 아래 네 제목을 이 순서로 쓴다. 해당 내용이 없으면 "없음"이라고 쓴다.
@@ -279,6 +285,9 @@ write_plan_prompt() {
 ## 할 일
 ## 고칠 파일
 ## 검증 방법
+
+「할 일」은 `1.` 로 시작하는 번호 목록으로 쓴다. 한 항목은 커밋 하나로 끝나는 크기로 잘게 나눈다.
+한 항목은 한 줄로, 무엇을 고치는지 처음 보는 사람이 알 수 있게 쓴다.
 TEXT
   } > /tmp/plan-prompt.txt
 }
@@ -320,6 +329,10 @@ TEXT
 }
 
 run_claude() {
+  rm -f /tmp/claude-finished
+  push_commits_until_claude_finishes &
+  local push_process=$!
+
   # shellcheck disable=SC2046
   claude -p "$(cat /tmp/prompt.txt)" \
     $(claude_options) \
@@ -330,6 +343,8 @@ run_claude() {
     | tee /tmp/claude-log.jsonl \
     | node "$WORK_DIR/claude-log.js"
   CLAUDE_EXIT_CODE=$?
+  touch /tmp/claude-finished
+  wait "$push_process"
   node "$WORK_DIR/claude-result.js" > /tmp/claude-out.txt
 
   if [ "$CLAUDE_EXIT_CODE" != "0" ]; then
@@ -352,6 +367,41 @@ if (report.length > maxLength) {
   process.stdout.write(report);
 }
 ' "$REPORT_MAX_LENGTH")
+}
+
+push_commits_until_claude_finishes() {
+  local pushed_commit="$START_COMMIT" new_commit waited_seconds=0
+  until [ -f /tmp/claude-finished ]; do
+    sleep 1
+    waited_seconds=$((waited_seconds + 1))
+    if [ "$waited_seconds" -lt "$PUSH_INTERVAL_SECONDS" ]; then
+      continue
+    fi
+    waited_seconds=0
+    new_commit=$(git rev-parse HEAD)
+    if [ "$new_commit" = "$pushed_commit" ]; then
+      continue
+    fi
+    if has_files_work_must_not_push; then
+      return 0
+    fi
+    # Claude 가 올린 커밋을 고쳤으면 push 가 거절된다. 끝난 뒤 push_branch 가 다시 올린다
+    if ! git push -q origin "${new_commit}:refs/heads/${BRANCH}"; then
+      return 0
+    fi
+    pushed_commit="$new_commit"
+    echo "커밋을 올렸어요: $(git log -1 --format=%s "$new_commit")"
+  done
+}
+
+has_files_work_must_not_push() {
+  if [ -n "$(changed_settings_files "$START_COMMIT")" ]; then
+    return 0
+  fi
+  if ! has_tester; then
+    return 1
+  fi
+  [ -n "$(changed_test_files "$START_COMMIT")" ]
 }
 
 claude_said_login_is_needed() {
