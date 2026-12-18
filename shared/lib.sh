@@ -62,6 +62,8 @@ PY
   . "$settings_script"
 }
 
+SHARED_DIR=$(dirname "${BASH_SOURCE[0]}")
+
 github_api() {
   local method="$1" path="$2"
   shift 2

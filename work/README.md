@@ -44,8 +44,8 @@ flowchart TD
 |---------------------------------|---------------------------------------------------------|
 | `work`                          | 일꾼 프로그램. `main()` 의 한 줄이 한 단계다            |
 | `notify-failure`                | 일꾼이 실패하면 이슈나 PR 에 알리고 작업 중 라벨을 뗀다 |
-| `claude-log.js`                 | Claude 의 출력을 잡 로그용으로 줄인다                   |
-| `claude-result.js`              | Claude 의 출력에서 마지막 결과 보고를 꺼낸다            |
+| `../shared/claude-log.js`       | Claude 의 출력을 잡 로그용으로 줄인다                   |
+| `../shared/claude-result.js`    | Claude 의 출력에서 마지막 결과 보고를 꺼낸다            |
 | `../.github/workflows/work.yml` | 프로그램을 GitHub Actions 에서 돌린다                   |
 
 ## 작업 저장소에서 부르기
