@@ -28,6 +28,7 @@ main() {
   run_claude
   commit_remaining_changes
   push_or_refuse
+  save_full_log
   save_turn "$TURN_STATE" "$(cat /tmp/claude-out.txt)" "$(tail -n "$ACTIVITY_LINES" /tmp/claude-activity.txt)"
   exit "$CLAUDE_EXIT_CODE"
 }
@@ -53,6 +54,13 @@ save_turn() {
     sleep "$attempt"
   done
   echo "⚠ 대화 기록을 남기지 못했어요 — ${THREAD_PATH}" >&2
+}
+
+# CLI 화면과 같은 내용(Claude 의 말, 도구 입력과 결과 전체)을 대시보드가 펼쳐 보게 남긴다. 마지막 save_turn 보다 먼저 올려 끝난 차례엔 늘 기록이 있게 한다
+save_full_log() {
+  node "$WORKSPACE_DIR/thread.js" log /tmp/claude-log.jsonl \
+    | github_api PUT "contents/logs/${CLAUDE_WORKSPACE}/${CLAUDE_THREAD}/${RUN_ID}.jsonl" --data-binary @- >/dev/null \
+    || echo "⚠ 전체 기록을 남기지 못했어요" >&2
 }
 
 commit_list() {

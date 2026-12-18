@@ -273,6 +273,7 @@ class RolesTest(unittest.TestCase):
         saves = [call for call in run.calls if call.startswith("PUT contents/threads/web/t1.json")]
         self.assertEqual(len(saves), 2)
         self.assertIn('"branch":"claude-workspace"', saves[-1])
+        self.assertEqual(len([call for call in run.calls if call.startswith("PUT contents/logs/web/t1/77.jsonl")]), 1)
         self.assertEqual(run.started("claude-review.yml") + run.started("claude-test.yml"), [])
 
     def test_작업_공간은_도는_동안_활동을_대화에_남긴다(self):

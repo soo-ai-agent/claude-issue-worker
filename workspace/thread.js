@@ -1,9 +1,12 @@
 // 작업 공간의 대화 파일(기록 브랜치의 threads/<작업 공간>/<대화>.json)을 읽고 고친다.
 //   history <GitHub contents 응답 파일>  → 앞선 대화를 프롬프트에 넣을 글로
 //   put <응답 파일> <상태> <답> <활동> <커밋 목록>  → 이번 차례를 넣은 PUT 본문
+//   log <stream-json 파일>  → 이번 차례의 전체 기록(logs/<작업 공간>/<대화>/<실행>.jsonl)을 올리는 PUT 본문
 const fs = require("fs");
 
 const HISTORY_TURNS = 10;
+// 도구 결과 하나가 기록을 몇 MB 로 키우지 않게 자른다
+const TOOL_RESULT_MAX_LENGTH = 20000;
 const REPLY_MAX_LENGTH = 4000;
 
 function readThreadFile(path) {
@@ -71,10 +74,48 @@ function printPutBody(sha, thread, state, reply, activity, commitText) {
   process.stdout.write(JSON.stringify(body));
 }
 
+function cut(text) {
+  if (typeof text !== "string" || text.length <= TOOL_RESULT_MAX_LENGTH) {
+    return text;
+  }
+  return text.slice(0, TOOL_RESULT_MAX_LENGTH) + `\n… (${text.length - TOOL_RESULT_MAX_LENGTH}자 줄임)`;
+}
+
+function shortenToolResults(line) {
+  try {
+    const event = JSON.parse(line);
+    for (const part of (event.message && event.message.content) || []) {
+      if (part.type !== "tool_result") {
+        continue;
+      }
+      part.content = Array.isArray(part.content)
+        ? part.content.map((item) => ({ ...item, text: cut(item.text) }))
+        : cut(part.content);
+    }
+    delete event.tool_use_result;
+    return JSON.stringify(event);
+  } catch (error) {
+    return "";
+  }
+}
+
+function printLogPutBody(logPath) {
+  const env = process.env;
+  const text = fs.readFileSync(logPath, "utf8").split("\n").map(shortenToolResults).filter(Boolean).join("\n");
+  const body = {
+    message: `chore:작업 공간 ${env.CLAUDE_WORKSPACE} 전체 기록`,
+    content: Buffer.from(text + "\n").toString("base64"),
+    branch: "claude-workspace",
+  };
+  process.stdout.write(JSON.stringify(body));
+}
+
 const [command, path, ...rest] = process.argv.slice(2);
 const { sha, thread } = readThreadFile(path);
 if (command === "history") {
   printHistory(thread);
 } else if (command === "put") {
   printPutBody(sha, thread, rest[0], rest[1], rest[2], rest[3]);
+} else if (command === "log") {
+  printLogPutBody(path);
 }

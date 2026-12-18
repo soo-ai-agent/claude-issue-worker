@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 
+import { FullLogView } from "@/features/workspace/components/full-log-view";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY } from "@/config/dashboard";
 import { type Turn, type TurnCommit, TurnState } from "@/features/workspace/types/workspace";
@@ -14,7 +15,13 @@ const STATE_VIEW: Record<TurnState, { tone: StatusTone; label: string }> = {
   [TurnState.LIMITED]: { tone: StatusTone.WAITING, label: "사용량 한도" },
 };
 
-export function TurnItem({ turn }: { turn: Turn }): JSX.Element {
+interface TurnItemProps {
+  readonly turn: Turn;
+  readonly workspaceName: string;
+  readonly threadId: string;
+}
+
+export function TurnItem({ turn, workspaceName, threadId }: TurnItemProps): JSX.Element {
   const view: { tone: StatusTone; label: string } = STATE_VIEW[turn.state];
   return (
     <li className={styles.turn}>
@@ -51,6 +58,9 @@ export function TurnItem({ turn }: { turn: Turn }): JSX.Element {
               <pre>{turn.activity}</pre>
             </details>
           )}
+        {turn.state === TurnState.RUNNING
+          ? null
+          : <FullLogView workspaceName={workspaceName} threadId={threadId} run={turn.run} />}
       </div>
     </li>
   );

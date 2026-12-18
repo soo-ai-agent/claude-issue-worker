@@ -18,6 +18,7 @@ export const workspaceQueryKeys = {
   tree: (branch: string) => ["workspace-tree", branch] as const,
   file: (branch: string, path: string) => ["workspace-file", branch, path] as const,
   changes: (branch: string) => ["workspace-changes", branch] as const,
+  fullLog: (name: string, threadId: string, run: number) => ["workspace-full-log", name, threadId, run] as const,
 };
 
 export async function fetchWorkspaces(): Promise<readonly Workspace[]> {
@@ -161,3 +162,22 @@ export async function fetchChanges(base: string, branch: string): Promise<readon
   }
 }
 
+
+/**
+ * 한 차례의 전체 기록(Claude 의 stream-json)입니다. 기록이 생기기 전에 끝난 차례면 null 입니다.
+ *
+ * 1MB 가 넘을 수 있어 원문으로 받습니다.
+ */
+export async function fetchFullLog(name: string, threadId: string, run: number): Promise<string | null> {
+  try {
+    return await api.getText(
+      `/contents/logs/${encodeURIComponent(name)}/${encodeURIComponent(threadId)}/${run}.jsonl?ref=${LOG_BRANCH}`,
+      "application/vnd.github.raw",
+    );
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return null;
+    }
+    throw error;
+  }
+}

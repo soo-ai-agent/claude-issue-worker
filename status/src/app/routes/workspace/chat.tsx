@@ -114,7 +114,7 @@ export function WorkspaceChatRoute(): JSX.Element {
           ? <p className={styles.empty}>새 대화예요. 아래에 요청을 적어 보내 주세요.</p>
           : null}
         <ol className={styles.turns}>
-          {(thread?.turns ?? []).map((turn: Turn) => <TurnItem key={turn.run} turn={turn} />)}
+          {(thread?.turns ?? []).map((turn: Turn) => <TurnItem key={turn.run} turn={turn} workspaceName={workspace.name} threadId={threadId} />)}
         </ol>
         {isQueuedHere ? <p className={styles.empty}>보냈어요. 실행이 시작되면 요청이 여기에 보여요.</p> : null}
         <Composer
