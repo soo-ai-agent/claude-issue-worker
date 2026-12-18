@@ -9,6 +9,7 @@ import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ISSUES_PATH, NEW_ISSUE_PATH } from "@/config/dashboard";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
+import { useGetReadme } from "@/features/dashboard/hooks/use-get-readme";
 import { type IssueCard as IssueCardData, Stage } from "@/features/dashboard/types/stage";
 import { ACTIVE_STAGES, createCards } from "@/features/dashboard/utils/stage";
 import type { Board } from "@/types/dashboard";
@@ -16,6 +17,7 @@ import styles from "@styles/app/routes/home.module.css";
 
 export function HomeRoute(): JSX.Element {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
+  const readmeQuery: UseQueryResult<string, Error> = useGetReadme();
   if (boardQuery.isPending) {
     return <QueryLoading />;
   }
@@ -32,6 +34,7 @@ export function HomeRoute(): JSX.Element {
         <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>새 이슈</Link>
       </PageHeader>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
+      {readmeQuery.isSuccess ? <pre className={styles.readme}>{readmeQuery.data}</pre> : null}
       <h3>지금 처리 중인 이슈</h3>
       {activeCards.length === 0 ? <p>지금 처리 중인 이슈가 없어요.</p> : null}
       <div className={styles.cards}>

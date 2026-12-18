@@ -4,6 +4,10 @@ export interface Label {
   readonly name: string;
 }
 
+export interface Readme {
+  readonly content: string;
+}
+
 export interface Issue {
   readonly number: number;
   readonly title: string;
