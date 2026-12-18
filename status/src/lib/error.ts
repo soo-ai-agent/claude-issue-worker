@@ -14,7 +14,7 @@ export function getErrorMessage(error: Error): string {
     return "GitHub 에 닿지 못했어요. 네트워크를 확인해 주세요.";
   }
   if (error.status === 401) {
-    return "토큰이 맞지 않아요. 조작 > 토큰에서 다시 넣어 주세요.";
+    return "토큰이 맞지 않아요.";
   }
   if (error.status === 403 || error.status === 404) {
     return `토큰에 권한이 없거나 대상이 없어요 (${error.status}).`;

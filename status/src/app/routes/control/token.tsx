@@ -1,9 +1,11 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, type JSX, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { saveTokenIfValid } from "@/api/token";
+import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { HOME_PATH } from "@/config/dashboard";
-import { loadToken, removeToken, saveToken } from "@/lib/token";
+import { loadToken, removeToken } from "@/lib/token";
 import styles from "@styles/app/routes/control/form.module.css";
 
 export function TokenRoute(): JSX.Element {
@@ -12,12 +14,18 @@ export function TokenRoute(): JSX.Element {
   const [token, setToken] = useState<string>("");
   const [hasToken, setHasToken] = useState<boolean>(() => loadToken() !== "");
 
+  const saveMutation: UseMutationResult<void, Error, string> = useMutation({
+    mutationFn: saveTokenIfValid,
+    onSuccess: (): void => {
+      // 앞선 토큰으로 읽은 내용과 오류를 버린다
+      queryClient.clear();
+      void navigate(HOME_PATH);
+    },
+  });
+
   function save(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    saveToken(token.trim());
-    // 앞선 토큰으로 읽은 내용과 오류를 버린다
-    queryClient.clear();
-    void navigate(HOME_PATH);
+    saveMutation.mutate(token.trim());
   }
 
   function remove(): void {
@@ -42,8 +50,9 @@ export function TokenRoute(): JSX.Element {
             onChange={(event): void => setToken(event.target.value)}
           />
         </label>
-        <button type="submit">저장</button>
+        <button type="submit" disabled={saveMutation.isPending}>저장</button>
       </form>
+      {saveMutation.isError ? <QueryErrorNotice error={saveMutation.error} /> : null}
       {hasToken ? <button type="button" onClick={remove}>토큰 지우기</button> : null}
     </section>
   );
