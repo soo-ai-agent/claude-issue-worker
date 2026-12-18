@@ -1,21 +1,70 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+/* 토큰. BlueShift 디자인 시스템의 값과 이름을 따른다. 테마는 OS 설정을 따른다 */
 :root {
   color-scheme: light dark;
-  --background: #ffffff;
-  --surface: #f6f8fa;
-  --border: #d0d7de;
-  --text: #1f2328;
-  --muted: #59636e;
-  --accent: #0969da;
-  --running: #1a7f37;
-  --warning: #9a6700;
-  --danger: #cf222e;
-  --on-accent: #ffffff;
-  --radius: 6px;
+  --canvas: #f5f7fa;
+  --surface: #ffffff;
+  --surface-sunken: #eef2f6;
+  --line: #e2e7ee;
+  --line-strong: #8591a6;
+  --ink: #0f1b2d;
+  --ink-2: #46546a;
+  --ink-3: #5d6a80;
+  --brand: #2457e6;
+  --brand-hover: #1f4fd6;
+  --brand-press: #1a47c4;
+  --brand-soft: #ebf1ff;
+  --brand-line: #c7d7fb;
+  --brand-ink: #1a47c4;
+  --on-brand: #ffffff;
+  --ok: #13703b;
+  --ok-soft: #e7f6ed;
+  --ok-dot: #1f9d55;
+  --warn: #8a5100;
+  --warn-soft: #fff3dc;
+  --warn-dot: #e8940c;
+  --idle: #4e5a6e;
+  --idle-soft: #eef1f5;
+  --idle-dot: #98a2b3;
+  --danger: #b4232a;
+  --danger-soft: #fdebec;
+  --danger-dot: #e5484d;
+  --code-bg: #0e1626;
+  --code-surface: #162133;
+  --code-line: #26324a;
+  --code-ink: #d6e0f0;
+  --code-muted: #8492ab;
+  --shadow-xs: 0 1px 2px rgba(15, 27, 45, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 27, 45, 0.08), 0 1px 3px rgba(15, 27, 45, 0.06);
+  --shadow-lg: 0 24px 48px rgba(15, 27, 45, 0.16), 0 4px 12px rgba(15, 27, 45, 0.08);
+  --shadow-focus: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand);
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --control-sm: 30px;
+  --control-md: 36px;
+  --control-lg: 44px;
+  --sidebar-w: 232px;
+  --font-sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* 화면 모듈이 쓰는 이름. 위 토큰을 가리킨다 */
+  --background: var(--surface);
+  --border: var(--line);
+  --text: var(--ink);
+  --muted: var(--ink-2);
+  --accent: var(--brand);
+  --running: var(--ok-dot);
+  --warning: var(--warn-dot);
+  --on-accent: var(--on-brand);
+  --radius: var(--radius-md);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 16px;
   --space-4: 24px;
-  --control-height: 32px;
+  --control-height: var(--control-md);
   --text-body: 14px;
   --text-page-title: 24px;
   --text-section-title: 16px;
@@ -24,55 +73,91 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0d1117;
-    --surface: #161b22;
-    --border: #30363d;
-    --text: #e6edf3;
-    --muted: #9198a1;
-    --accent: #4493f8;
-    --running: #3fb950;
-    --warning: #d29922;
-    --danger: #f85149;
-    --on-accent: #0d1117;
+    --canvas: #0b1220;
+    --surface: #131c2c;
+    --surface-sunken: #0f1727;
+    --line: #253147;
+    --line-strong: #6b7a93;
+    --ink: #e8eef7;
+    --ink-2: #b4c0d2;
+    --ink-3: #93a0b6;
+    --brand: #7099ff;
+    --brand-hover: #86a9ff;
+    --brand-press: #5c88f5;
+    --brand-soft: #1a2a4a;
+    --brand-line: #2f4a85;
+    --brand-ink: #adc4ff;
+    --on-brand: #0b1220;
+    --ok: #7ee2a5;
+    --ok-soft: #11301f;
+    --ok-dot: #3ccb76;
+    --warn: #f6c875;
+    --warn-soft: #33260e;
+    --warn-dot: #f2a531;
+    --idle: #b4c0d2;
+    --idle-soft: #1f2839;
+    --idle-dot: #7f8ca3;
+    --danger: #ffa3a3;
+    --danger-soft: #3b1719;
+    --danger-dot: #ff6b70;
+    --code-bg: #070b14;
+    --code-surface: #0e1524;
+    --code-line: #1f2a40;
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 0 1px #253147;
+    --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px #253147;
   }
 }
 
 body {
   margin: 0;
-  background: var(--background);
-  color: var(--text);
-  font-family: system-ui, sans-serif;
-  font-size: var(--text-body);
-  line-height: 1.5;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 22px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
 }
 
 h2 {
   margin: 0;
-  font-size: var(--text-page-title);
+  font-size: 24px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 32px;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 h3 {
   margin: var(--space-4) 0 var(--space-2);
-  font-size: var(--text-section-title);
+  font-size: 16px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 24px;
 }
 
 p {
   margin: var(--space-2) 0;
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+code,
+pre {
+  font-family: var(--font-mono);
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
 }
 
 a {
-  color: var(--accent);
+  color: var(--brand);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
 }
 
 button,
@@ -81,77 +166,81 @@ textarea {
   font: inherit;
 }
 
+/* 버튼. 보조가 기본이고 data-variant 로 주, 위험을 고른다 */
 button,
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-2);
   box-sizing: border-box;
-  min-height: var(--control-height);
+  height: var(--control-md);
   padding: 0 var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
   background: var(--surface);
-  color: var(--text);
+  color: var(--ink);
   font-weight: 500;
-  text-decoration: none;
+  text-decoration: none !important;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+  transition: background-color 120ms, border-color 120ms;
 }
 
 button:hover:not(:disabled),
 .button:hover {
-  border-color: var(--muted);
+  background: var(--canvas);
 }
 
 button[data-variant="primary"],
 .button[data-variant="primary"] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
+  border-color: transparent;
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 button[data-variant="primary"]:hover:not(:disabled),
 .button[data-variant="primary"]:hover {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 85%, var(--text));
+  background: var(--brand-hover);
 }
 
 button[data-variant="danger"] {
   color: var(--danger);
 }
 
-button[data-variant="danger"]:hover:not(:disabled) {
-  border-color: var(--danger);
-}
-
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: 0.45;
 }
 
 input,
 textarea {
   box-sizing: border-box;
   width: 100%;
-  min-height: var(--control-height);
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--background);
-  color: var(--text);
+  min-height: var(--control-md);
+  padding: var(--space-1) 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
 }
 
-input:hover,
-textarea:hover {
-  border-color: var(--muted);
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-3);
 }
 
 input:focus-visible,
 textarea:focus-visible {
-  border-color: var(--accent);
-  outline-offset: 0;
+  border-color: var(--brand);
+}
+
+@media (max-width: 600px) {
+  button,
+  .button,
+  input {
+    min-height: var(--control-lg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

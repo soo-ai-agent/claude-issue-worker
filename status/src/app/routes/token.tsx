@@ -40,7 +40,7 @@ export function TokenRoute(): JSX.Element {
 
   return (
     <section>
-      <PageHeader title="토큰">
+      <PageHeader title="토큰" description="GitHub 에서 읽고 쓸 때 쓰는 토큰이에요. 토큰은 이 브라우저에만 저장돼요.">
         {hasToken
           ? <button type="button" data-variant="danger" onClick={(): void => setIsRemoving(true)}>토큰 지우기</button>
           : null}

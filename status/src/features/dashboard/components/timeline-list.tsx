@@ -68,18 +68,20 @@ function TimelineChart({ events, cards }: { events: TimelineEvent[]; cards: read
 
   return (
     <div className={styles.chart}>
-      <div className={styles.toolbar} role="group" aria-label="시간 단위">
-        {Object.values(TimeUnit).map((option: TimeUnit) => (
-          <button
-            key={option}
-            type="button"
-            className={styles.unitButton}
-            aria-pressed={unit === option}
-            onClick={() => setUnit(option)}
-          >
-            {option}
-          </button>
-        ))}
+      <div className={styles.toolbar}>
+        <div className={styles.units} role="group" aria-label="시간 단위">
+          {Object.values(TimeUnit).map((option: TimeUnit) => (
+            <button
+              key={option}
+              type="button"
+              className={styles.unitButton}
+              aria-pressed={unit === option}
+              onClick={() => setUnit(option)}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
       </div>
       <div className={styles.scroll} ref={scrollRef}>
         <div className={styles.grid} style={gridStyle}>

@@ -34,7 +34,7 @@ export function PullRequestListRoute(): JSX.Element {
   const pullRequests: readonly PullRequest[] = boardQuery.data.pullRequests;
   return (
     <section>
-      <PageHeader title="PR">{null}</PageHeader>
+      <PageHeader title="PR" description="일꾼이 연 PR 목록이에요. 각 PR 이 어느 단계에 있는지 볼 수 있어요.">{null}</PageHeader>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
       <div className={styles.scroll}>
         <table className={styles.table}>

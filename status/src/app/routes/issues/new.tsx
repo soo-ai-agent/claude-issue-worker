@@ -31,7 +31,7 @@ export function NewIssueRoute(): JSX.Element {
 
   return (
     <section>
-      <PageHeader title="새 이슈">{null}</PageHeader>
+      <PageHeader title="새 이슈" description="Claude 에게 맡길 일을 적는 곳이에요. 완료 기준을 적으면 바로 착수해요.">{null}</PageHeader>
       <form className={styles.form} onSubmit={submit}>
         <label className={styles.field}>
           제목

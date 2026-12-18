@@ -21,7 +21,7 @@ export function TimelineRoute(): JSX.Element {
   }
   return (
     <section>
-      <PageHeader title="타임라인">{null}</PageHeader>
+      <PageHeader title="타임라인" description="이슈마다 누가 언제 무엇을 했는지 시간 순서로 보여 줘요. 시간과 일 단위로 바꿔 볼 수 있어요.">{null}</PageHeader>
       <RefetchFailure isRefetchError={timelineQuery.isRefetchError} />
       <TimelineList
         days={timelineDays(repositoryTimelineEvents(timelineQuery.data))}

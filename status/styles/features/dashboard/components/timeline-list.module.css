@@ -9,6 +9,10 @@
 /* 좁은 화면에서는 줄이 짓눌리지 않게 옆으로 민다 */
 .scroll {
   overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
 }
 
 /* 칸 수 x 칸 너비만큼 넓어지고, 칸이 적으면 화면 너비까지 늘어난다 */
@@ -16,12 +20,12 @@
   box-sizing: border-box;
   width: calc(var(--label-width) + var(--space-3) + var(--track-gap) + var(--column-count) * var(--column-width));
   min-width: 100%;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
 }
 
 .header,
 .lane {
+  /* 막대 글자가 마지막 칸 밖으로 나가 표가 넓어지지 않게 자른다. clip 은 sticky 를 깨지 않는다 */
+  overflow-x: clip;
   display: grid;
   grid-template-columns: var(--label-width) minmax(0, 1fr);
   border-bottom: 1px solid var(--border);
@@ -32,7 +36,7 @@
 }
 
 .header {
-  background: var(--surface);
+  background: var(--surface-sunken);
 }
 
 /* 옆으로 밀어도 이슈 칸은 왼쪽에 붙어 있다 */
@@ -46,9 +50,12 @@
   background: var(--background);
 }
 
-.headerLabel,
+.headerLabel {
+  background: var(--surface-sunken);
+}
+
 .lane:hover .label {
-  background: var(--surface);
+  background: var(--canvas);
 }
 
 .headerLabel {
@@ -201,27 +208,37 @@
 .toolbar {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+/* 세그먼트. 바탕 위의 알약 안에서 고른 단위가 흰 면으로 떠오른다 */
+.units {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
 }
 
 .unitButton {
+  height: 28px;
   min-height: 28px;
-  padding: 0 var(--space-3);
-  border-radius: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
 }
 
-.unitButton:first-child {
-  border-radius: var(--radius) 0 0 var(--radius);
+.unitButton:hover:not(:disabled) {
+  background: transparent;
+  color: var(--ink);
 }
 
-.unitButton:last-child {
-  margin-left: -1px;
-  border-radius: 0 var(--radius) var(--radius) 0;
-}
-
-.unitButton[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--background));
-  color: var(--accent);
-  font-weight: 600;
+.unitButton[aria-pressed="true"],
+.unitButton[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  color: var(--ink);
 }

@@ -24,7 +24,7 @@ export function StageFlow(
   return (
     <>
       <ol className={styles.flow}>
-        {FLOW_STAGES.map((stage: Stage) => (
+        {FLOW_STAGES.map((stage: Stage, index: number) => (
           <li
             key={stage}
             className={styles.step}
@@ -32,9 +32,14 @@ export function StageFlow(
             data-progress={state.progress}
             aria-current={stage === state.stage ? "step" : "false"}
           >
-            <span className={styles.stage}>{STAGE_TEXT[stage]}</span>
-            <span className={styles.module}>{MODULE_TEXT[stage]}</span>
-            {(rounds[stage] ?? 0) > 0 ? <span className={styles.rounds}>{rounds[stage]}회</span> : null}
+            <span className={styles.number} aria-hidden="true">{index + 1}</span>
+            <span className={styles.text}>
+              <span className={styles.stage}>{STAGE_TEXT[stage]}</span>
+              <span className={styles.module}>
+                {MODULE_TEXT[stage]}
+                {(rounds[stage] ?? 0) > 0 ? ` · ${rounds[stage]}회` : null}
+              </span>
+            </span>
           </li>
         ))}
       </ol>

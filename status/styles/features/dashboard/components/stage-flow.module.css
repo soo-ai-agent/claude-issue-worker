@@ -1,68 +1,111 @@
 .flow {
   display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
-  margin: 0 0 4px;
-  padding: 0;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: 20px var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
   list-style: none;
+  overflow-x: auto;
 }
 
 .step {
-  position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 96px;
-  padding: 8px 12px;
-  border: 2px solid var(--border);
-  border-radius: 6px;
-  color: var(--muted);
+  flex: 1;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: max-content;
+  color: var(--ink-3);
 }
 
+/* 단계 사이의 막대. 지난 단계 뒤의 막대는 파랗다 */
 .step:not(:last-child)::after {
-  position: absolute;
-  top: 50%;
-  right: -24px;
-  color: var(--muted);
-  content: "→";
-  transform: translateY(-50%);
+  flex: 1;
+  min-width: 16px;
+  height: 2px;
+  margin-top: 12px;
+  border-radius: 2px;
+  background: var(--line);
+  content: "";
 }
 
-.step[data-state="done"] {
-  border-color: var(--running);
-  color: var(--text);
+.step[data-state="done"]::after {
+  background: var(--brand);
 }
 
-.step[data-state="current"] {
-  border-color: var(--accent);
-  background: var(--surface);
-  color: var(--text);
+.number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-size: 12px;
   font-weight: 600;
 }
 
-.step[data-state="current"][data-progress="running"] {
-  border-color: var(--running);
-  border-style: dashed;
+.text {
+  display: flex;
+  flex-direction: column;
+}
+
+.stage {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 26px;
+  white-space: nowrap;
 }
 
 .module {
   font-size: 12px;
-  font-weight: 400;
+  line-height: 18px;
+  white-space: nowrap;
 }
 
-.step[data-state="current"][data-progress="limited"] {
-  border-color: var(--warning);
-  border-style: dashed;
+.step[data-state="done"] {
+  color: var(--ink-2);
 }
 
-.rounds {
-  color: var(--muted);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
+.step[data-state="done"] .number {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+.step[data-state="current"] {
+  color: var(--ink);
+}
+
+.step[data-state="current"] .number {
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: 0 0 0 4px var(--brand-soft);
+}
+
+.step[data-state="current"][data-progress="running"] .number {
+  background: var(--ok-dot);
+  box-shadow: 0 0 0 4px var(--ok-soft);
+}
+
+.step[data-state="current"][data-progress="limited"] .number,
+.step[data-state="current"][data-progress="needs-person"] .number {
+  background: var(--warn-dot);
+  color: var(--ink);
+  box-shadow: 0 0 0 4px var(--warn-soft);
 }
 
 .note {
-  margin: 0 0 16px;
-  color: var(--muted);
+  margin: 0 0 var(--space-4);
+  color: var(--ink-3);
   font-size: 12px;
+}
+
+/* 휴대폰에서는 지금 단계 이름만 남긴다 */
+@media (max-width: 600px) {
+  .step:not([data-state="current"]) .text {
+    display: none;
+  }
 }

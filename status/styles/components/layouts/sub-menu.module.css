@@ -1,26 +1,38 @@
 .subMenu {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border);
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
 }
 
 .link {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: var(--control-height);
-  border-bottom: 2px solid transparent;
-  color: var(--muted);
-  text-decoration: none;
+  height: 42px;
+  padding: 0 12px;
+  color: var(--ink-2);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none !important;
 }
 
 .link:hover {
-  color: var(--text);
+  color: var(--ink);
 }
 
 .link[aria-current="page"] {
-  border-bottom-color: var(--accent);
-  color: var(--text);
-  font-weight: 600;
+  color: var(--brand-ink);
+}
+
+.link[aria-current="page"]::after {
+  position: absolute;
+  right: var(--space-2);
+  bottom: -1px;
+  left: var(--space-2);
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--brand);
+  content: "";
 }

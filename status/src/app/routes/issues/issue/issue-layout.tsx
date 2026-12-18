@@ -1,12 +1,13 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { JSX } from "react";
-import { Outlet, useParams } from "react-router-dom";
+import { Link, Outlet, useParams } from "react-router-dom";
 
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
-import { issuePath } from "@/config/dashboard";
+import { Icon, IconName } from "@/components/ui/icon";
+import { ISSUES_PATH, issuePath } from "@/config/dashboard";
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { StageState } from "@/features/dashboard/types/stage";
@@ -48,9 +49,14 @@ export function IssueLayout(): JSX.Element {
   });
   return (
     <>
+      <div className={styles.titleRow}>
+        <Link className={styles.back} to={ISSUES_PATH} aria-label="이슈 목록으로">
+          <Icon name={IconName.ARROW_LEFT} />
+        </Link>
+        <h2><a href={detail.issue.html_url}>#{detail.issue.number}</a> {detail.issue.title}</h2>
+      </div>
       <SubMenu items={items} />
       <RefetchFailure isRefetchError={detailQuery.isRefetchError} />
-      <h2><a href={detail.issue.html_url}>#{detail.issue.number}</a> {detail.issue.title}</h2>
       <div className={styles.columns}>
         <div className={styles.main}>
           <Outlet context={detail} />

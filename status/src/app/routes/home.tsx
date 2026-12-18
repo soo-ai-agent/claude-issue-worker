@@ -30,7 +30,7 @@ export function HomeRoute(): JSX.Element {
   const queueCards: IssueCardData[] = cards.filter((card: IssueCardData) => card.state.stage === Stage.QUEUE);
   return (
     <section>
-      <PageHeader title="홈">
+      <PageHeader title="홈" description="Claude 에게 맡긴 이슈가 지금 어디까지 왔는지 보는 곳이에요. 새 이슈를 바로 맡길 수 있어요.">
         <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>새 이슈</Link>
       </PageHeader>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />

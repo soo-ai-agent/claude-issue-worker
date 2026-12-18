@@ -55,7 +55,7 @@ export function AutomationRoute(): JSX.Element {
     .slice(0, DISPATCH_RUN_COUNT);
   return (
     <section>
-      <PageHeader title="자동화">
+      <PageHeader title="자동화" description="착수부터 머지까지 역할이 이어지는 흐름이에요. 여기서 자동화를 켜고 끌 수 있어요.">
         {isActive
           ? <button type="button" data-variant="danger" disabled={isChanging} onClick={(): void => disable.mutate()}>끄기</button>
           : <button type="button" data-variant="primary" disabled={isChanging} onClick={(): void => enable.mutate()}>켜기</button>}

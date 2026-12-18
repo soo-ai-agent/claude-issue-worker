@@ -14,7 +14,7 @@ const ISSUES_MENU: readonly SubMenuItem[] = [
 export function IssuesLayout(): JSX.Element {
   return (
     <>
-      <PageHeader title="이슈">
+      <PageHeader title="이슈" description="claude 라벨이 붙은 이슈 목록이에요. 단계별로 나눠 보고 새 이슈를 맡길 수 있어요.">
         <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>새 이슈</Link>
       </PageHeader>
       <SubMenu items={ISSUES_MENU} />

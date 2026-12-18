@@ -10,15 +10,15 @@
 .step {
   position: relative;
   padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-top: 4px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   background: var(--surface);
+  box-shadow: var(--shadow-xs);
 }
 
 .step[data-busy="true"] {
-  border-top-color: var(--accent);
-  background: var(--background);
+  border-color: var(--brand-line);
+  box-shadow: 0 0 0 1px var(--brand-line), var(--shadow-xs);
 }
 
 .step:not(:last-child)::after {

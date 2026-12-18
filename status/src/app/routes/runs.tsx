@@ -57,7 +57,7 @@ export function RunListRoute(): JSX.Element {
   const isChanging: boolean = rerun.isPending || cancel.isPending;
   return (
     <section>
-      <PageHeader title="실행">{null}</PageHeader>
+      <PageHeader title="실행" description="역할 워크플로가 돈 기록이에요. 실패한 실행을 다시 돌리거나 도는 실행을 멈출 수 있어요.">{null}</PageHeader>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
       {rerun.isError ? <QueryErrorNotice error={rerun.error} /> : null}
       {cancel.isError ? <QueryErrorNotice error={cancel.error} /> : null}

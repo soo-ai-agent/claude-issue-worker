@@ -1,34 +1,62 @@
+/* 상태마다 연한 바탕, 글자색, 점을 하나씩 가진다. 색은 늘 단어와 짝짓는다 */
 .badge {
-  --tone: var(--muted);
-
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  padding: 2px var(--space-2);
-  border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--tone) 12%, transparent);
-  color: var(--text);
-  font-size: var(--text-caption);
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-xs);
+  background: var(--idle-soft);
+  color: var(--idle);
+  font-size: 12px;
   font-weight: 500;
+  line-height: 1;
   white-space: nowrap;
 }
 
 .dot {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--tone);
+  background: var(--idle-dot);
 }
 
 .badge[data-tone="running"] {
-  --tone: var(--running);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.badge[data-tone="running"] .dot {
+  background: var(--ok-dot);
+  animation: pulse 1.4s ease-in-out infinite;
 }
 
 .badge[data-tone="waiting"] {
-  --tone: var(--warning);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.badge[data-tone="waiting"] .dot {
+  background: var(--warn-dot);
 }
 
 .badge[data-tone="failed"] {
-  --tone: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.badge[data-tone="failed"] .dot {
+  background: var(--danger-dot);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge[data-tone="running"] .dot {
+    animation: none;
+  }
 }

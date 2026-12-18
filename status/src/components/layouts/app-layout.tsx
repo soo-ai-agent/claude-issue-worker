@@ -1,8 +1,18 @@
 import type { JSX } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 
+import { Icon, IconName } from "@/components/ui/icon";
 import { HOME_PATH, ISSUES_PATH, REPOSITORY, TOKEN_PATH } from "@/config/dashboard";
 import styles from "@styles/components/layouts/app-layout.module.css";
+
+const MENU: readonly { readonly to: string; readonly label: string; readonly icon: IconName }[] = [
+  { to: HOME_PATH, label: "홈", icon: IconName.HOME },
+  { to: ISSUES_PATH, label: "이슈", icon: IconName.ISSUES },
+  { to: "/runs", label: "실행", icon: IconName.RUNS },
+  { to: "/pulls", label: "PR", icon: IconName.PULLS },
+  { to: "/timeline", label: "타임라인", icon: IconName.TIMELINE },
+  { to: "/automation", label: "자동화", icon: IconName.AUTOMATION },
+];
 
 export function AppLayout(): JSX.Element {
   return (
@@ -10,13 +20,18 @@ export function AppLayout(): JSX.Element {
       <header className={styles.header}>
         <h1 className={styles.title}>{REPOSITORY}</h1>
         <nav className={styles.menu}>
-          <NavLink className={styles.menuLink} to={HOME_PATH} end>홈</NavLink>
-          <NavLink className={styles.menuLink} to={ISSUES_PATH}>이슈</NavLink>
-          <NavLink className={styles.menuLink} to="/runs">실행</NavLink>
-          <NavLink className={styles.menuLink} to="/pulls">PR</NavLink>
-          <NavLink className={styles.menuLink} to="/timeline">타임라인</NavLink>
-          <NavLink className={styles.menuLink} to="/automation">자동화</NavLink>
-          <NavLink className={styles.menuLink} to={TOKEN_PATH}>토큰</NavLink>
+          {MENU.map((item) => (
+            <NavLink key={item.to} className={styles.menuLink} to={item.to} end={item.to === HOME_PATH}>
+              <Icon name={item.icon} />
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+        <nav className={styles.bottom}>
+          <NavLink className={styles.menuLink} to={TOKEN_PATH}>
+            <Icon name={IconName.TOKEN} />
+            토큰
+          </NavLink>
         </nav>
       </header>
       <main className={styles.main}>
