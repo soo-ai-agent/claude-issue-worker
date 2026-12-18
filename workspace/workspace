@@ -28,7 +28,7 @@ main() {
   run_claude
   commit_remaining_changes
   push_or_refuse
-  save_turn "$TURN_STATE" "$(cat /tmp/claude-out.txt)" "$(tail -n 40 /tmp/claude-activity.txt)"
+  save_turn "$TURN_STATE" "$(cat /tmp/claude-out.txt)" "$(tail -n "$ACTIVITY_LINES" /tmp/claude-activity.txt)"
   exit "$CLAUDE_EXIT_CODE"
 }
 
@@ -83,8 +83,24 @@ TEXT
   } > /tmp/prompt.txt
 }
 
+# 도는 동안 활동 마지막 40줄을 대화 파일에 10초마다 남긴다. 대시보드가 터미널처럼 보여 준다
+save_activity_until_finished() {
+  local saved="" now
+  until [ -f /tmp/workspace-finished ]; do
+    sleep "$ACTIVITY_INTERVAL_SECONDS"
+    now=$(tail -n "$ACTIVITY_LINES" /tmp/claude-activity.txt)
+    if [ -n "$now" ] && [ "$now" != "$saved" ] && [ ! -f /tmp/workspace-finished ]; then
+      save_turn running "" "$now"
+      saved="$now"
+    fi
+  done
+}
+
 run_claude() {
   : > /tmp/claude-activity.txt
+  rm -f /tmp/workspace-finished
+  save_activity_until_finished &
+  local activity_process=$!
   # shellcheck disable=SC2046
   claude -p "$(cat /tmp/prompt.txt)" \
     $(claude_options) \
@@ -94,6 +110,9 @@ run_claude() {
     --output-format stream-json --verbose \
     | show_claude_activity
   CLAUDE_EXIT_CODE=$?
+  # 마지막 기록이 중간 기록에 덮이지 않게 중간 기록이 끝난 뒤에 넘어간다
+  touch /tmp/workspace-finished
+  wait "$activity_process"
   node "$SHARED_DIR/claude-result.js" > /tmp/claude-out.txt
   TURN_STATE=done
   if [ "$CLAUDE_EXIT_CODE" != "0" ]; then

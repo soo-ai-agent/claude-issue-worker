@@ -29,7 +29,7 @@ export function TurnItem({ turn }: { turn: Turn }): JSX.Element {
           <a className={styles.run} href={`https://github.com/${REPOSITORY}/actions/runs/${turn.run}`}>실행 보기</a>
         </div>
         {turn.state === TurnState.RUNNING
-          ? <p className={styles.waiting}>Claude 가 일하는 중이에요. 끝나면 답이 여기에 와요.</p>
+          ? <p className={styles.waiting}>Claude 가 일하는 중이에요. 아래 터미널은 10초쯤마다 바뀌고, 끝나면 답이 여기에 와요.</p>
           : <p className={styles.text}>{turn.reply}</p>}
         {turn.commits.length === 0
           ? null
@@ -45,8 +45,9 @@ export function TurnItem({ turn }: { turn: Turn }): JSX.Element {
         {turn.activity === ""
           ? null
           : (
-            <details className={styles.activity}>
-              <summary>활동 보기</summary>
+            // 도는 동안은 펼쳐 두어 지금 하는 일을 바로 보게 한다
+            <details className={styles.activity} open={turn.state === TurnState.RUNNING}>
+              <summary>{turn.state === TurnState.RUNNING ? "터미널 — 지금 하는 일" : "활동 보기"}</summary>
               <pre>{turn.activity}</pre>
             </details>
           )}

@@ -70,7 +70,7 @@ class RolesTest(unittest.TestCase):
                     "PATH": f"{FAKES}:{os.environ['PATH']}", "GITHUB_API_URL": "http://x", "GITHUB_REPOSITORY": "o/r",
                     "GITHUB_TOKEN": "t", "CLAUDE_DEFAULT_BRANCH": "main", **env}
         done = subprocess.run([str(ENGINE / role / role), *args], cwd=self.repo, env=full_env,
-                              capture_output=True, text=True)
+                              stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
         return Run(done.returncode, self.sim)
 
     def work_on_issue(self, **options):
@@ -262,7 +262,7 @@ class RolesTest(unittest.TestCase):
 
     def workspace(self, settings="X: 1\n", **options):
         env = {"CLAUDE_WORKSPACE": "web", "CLAUDE_BRANCH": "ws/web", "CLAUDE_THREAD": "t1",
-               "CLAUDE_PROMPT": "버튼 색 바꿔", "GITHUB_RUN_ID": "77", **options}
+               "CLAUDE_PROMPT": "버튼 색 바꿔", "GITHUB_RUN_ID": "77", "ACTIVITY_INTERVAL_SECONDS": "1", **options}
         return self.run_role("workspace", settings=settings, **env)
 
     def test_작업_공간은_브랜치에_커밋을_올리고_대화를_두_번_남긴다(self):
@@ -274,6 +274,12 @@ class RolesTest(unittest.TestCase):
         self.assertEqual(len(saves), 2)
         self.assertIn('"branch":"claude-workspace"', saves[-1])
         self.assertEqual(run.started("claude-review.yml") + run.started("claude-test.yml"), [])
+
+    def test_작업_공간은_도는_동안_활동을_대화에_남긴다(self):
+        run = self.workspace(CLAUDE_SLEEP="3")
+
+        saves = [call for call in run.calls if call.startswith("PUT contents/threads/web/t1.json")]
+        self.assertGreaterEqual(len(saves), 3)
 
     def test_작업_공간이_설정_파일을_고치면_올리지_않는다(self):
         run = self.workspace(CLAUDE_WRITES=".github/claude.yml")

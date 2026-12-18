@@ -5,6 +5,10 @@ for file in ${CLAUDE_WRITES:-}; do
   mkdir -p "$(dirname "$file")"
   echo changed >> "$file"
 done
+if [ -n "${CLAUDE_SLEEP:-}" ]; then
+  printf '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"npm test"}}]}}\n'
+  sleep "$CLAUDE_SLEEP"
+fi
 if [ -n "${CLAUDE_LIMIT_AT:-}" ]; then
   printf '{"type":"rate_limit_event","rate_limit_info":{"status":"rejected","resetsAt":%s}}\n' "$CLAUDE_LIMIT_AT"
   printf '{"type":"result","is_error":true,"result":"limit"}\n'
