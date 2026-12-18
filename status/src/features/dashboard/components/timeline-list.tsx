@@ -6,11 +6,11 @@ import styles from "@styles/features/dashboard/components/timeline-list.module.c
 
 function TimelineRow({ event }: { event: TimelineEvent }): JSX.Element {
   return (
-    <li className={styles.row}>
+    <li className={styles.row} data-actor={event.actor}>
       <time className={styles.time} dateTime={event.at}>{clockText(event.at)}</time>
-      <span className={styles.number}>{event.numberText}</span>
       <span className={styles.actor}>{event.actor}</span>
-      <a href={event.url}>{event.text}</a>
+      <a className={styles.text} href={event.url}>{event.text}</a>
+      <span className={styles.number}>{event.numberText}</span>
     </li>
   );
 }
@@ -20,10 +20,10 @@ export function TimelineList({ days }: { days: readonly TimelineDay[] }): JSX.El
     return <p>아직 기록이 없어요.</p>;
   }
   return (
-    <>
+    <div className={styles.graph}>
       {days.map((day: TimelineDay) => (
-        <section key={day.day}>
-          <h3>{day.day}</h3>
+        <section className={styles.day} key={day.day}>
+          <h3 className={styles.dayTitle}>{day.day}</h3>
           <ol className={styles.list}>
             {day.events.map((event: TimelineEvent) => (
               <TimelineRow key={`${event.at} ${event.url} ${event.text}`} event={event} />
@@ -31,6 +31,6 @@ export function TimelineList({ days }: { days: readonly TimelineDay[] }): JSX.El
           </ol>
         </section>
       ))}
-    </>
+    </div>
   );
 }

@@ -1,24 +1,66 @@
+/* 세로 그래프 - 날짜와 기록이 줄기 하나에 매달린 모양. 줄기는 .graph 가 그려 날짜가 바뀌어도 끊기지 않는다 */
+.graph {
+  position: relative;
+  padding-left: var(--space-4);
+}
+
+.graph::before {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 7px;
+  width: 2px;
+  background: var(--border);
+  content: "";
+}
+
+.day {
+  margin-bottom: var(--space-3);
+}
+
+.dayTitle {
+  position: relative;
+  margin: 0 0 var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+/* 날짜는 네모 마디로 - 둥근 기록 점과 구분된다 */
+.dayTitle::before {
+  position: absolute;
+  top: 4px;
+  left: calc(-1 * var(--space-4) + 3px);
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--background);
+  background: var(--muted);
+  content: "";
+}
+
 .list {
-  margin: 0 0 var(--space-4) var(--space-2);
+  margin: 0;
   padding: 0;
-  border-left: 2px solid var(--border);
   list-style: none;
 }
 
 .row {
   position: relative;
   display: grid;
-  grid-template-columns: 48px 48px 56px 1fr;
+  grid-template-columns: 44px 52px minmax(0, max-content) minmax(0, 1fr);
+  align-items: baseline;
   gap: var(--space-2);
-  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  padding: 3px var(--space-1) 3px 0;
+  border-radius: var(--radius);
 }
 
 .row::before {
   position: absolute;
-  top: 10px;
-  left: -6px;
-  width: 6px;
-  height: 6px;
+  top: 7px;
+  left: calc(-1 * var(--space-4) + 4px);
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
   border: 2px solid var(--background);
   border-radius: 50%;
   background: var(--muted);
@@ -32,8 +74,84 @@
 .time,
 .number {
   color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+.number {
+  justify-self: start;
 }
 
 .actor {
+  color: var(--muted);
+  font-size: var(--text-caption);
   font-weight: 600;
+}
+
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 주체마다 점과 이름 색을 달리한다. 이름 글자가 늘 함께 있어 색만으로 뜻을 나르지 않는다 */
+.row[data-actor="착수"]::before {
+  background: var(--accent);
+}
+
+.row[data-actor="착수"] .actor {
+  color: var(--accent);
+}
+
+.row[data-actor="일꾼"]::before {
+  background: var(--running);
+}
+
+.row[data-actor="일꾼"] .actor {
+  color: var(--running);
+}
+
+.row[data-actor="테스터"]::before {
+  background: var(--warning);
+}
+
+.row[data-actor="테스터"] .actor {
+  color: var(--warning);
+}
+
+/* 리뷰어는 속이 빈 점 - 같은 색을 쓰는 착수와 구분된다 */
+.row[data-actor="리뷰어"]::before {
+  border-color: var(--accent);
+  background: var(--background);
+}
+
+.row[data-actor="리뷰어"] .actor {
+  color: var(--accent);
+}
+
+.row[data-actor="엔진"]::before {
+  background: var(--danger);
+}
+
+.row[data-actor="엔진"] .actor {
+  color: var(--danger);
+}
+
+.row[data-actor="사람"] .actor {
+  color: var(--text);
+}
+
+@media (max-width: 700px) {
+  .row {
+    grid-template-columns: 44px minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .text,
+  .number {
+    grid-column: 1 / -1;
+  }
+
+  .text {
+    white-space: normal;
+  }
 }
