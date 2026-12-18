@@ -28,5 +28,6 @@ fi
 
 printf '⚠️ 작업이 끝까지 가지 못했어요 (잡 상태: %s).\n로그: %s\n\n%s\n' \
   "$job_status" "$log_place" "$retry_hint" > /tmp/fail-note.md
+print_failure_reason >> /tmp/fail-note.md
 write_comment "$CLAUDE_CONTEXT_NUMBER" /tmp/fail-note.md
 echo "실패 알림 남김: #${CLAUDE_CONTEXT_NUMBER}" >&2

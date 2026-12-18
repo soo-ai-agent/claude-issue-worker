@@ -20,5 +20,6 @@ fi
 
 printf '⚠️ 테스트가 끝까지 가지 못했어요 (잡 상태: %s). 사람이 확인해 주세요.\n로그: %s\n' \
   "$job_status" "$log_place" > /tmp/fail-note.md
+print_failure_reason >> /tmp/fail-note.md
 write_comment "$CLAUDE_PR_NUMBER" /tmp/fail-note.md
 set_step_label "$CLAUDE_PR_NUMBER" claude-halted

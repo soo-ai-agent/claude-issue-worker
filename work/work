@@ -55,8 +55,11 @@ main() {
 
   START_COMMIT=$(git rev-parse HEAD)
   write_prompt
+  start_activity_comment "$CLAUDE_CONTEXT_NUMBER" 일꾼
   write_plan_to_issue
+  write_prompt_comment "$CLAUDE_CONTEXT_NUMBER" 일꾼 /tmp/prompt.txt
   run_claude
+  finish_activity_comment
 
   move_spec_to_issue
   commit_remaining_changes
@@ -264,6 +267,7 @@ write_plan_to_issue() {
     return 0
   fi
   write_plan_prompt
+  echo "── 계획을 세워요" | tee -a /tmp/claude-activity.txt
   if ! ask_claude_for_plan; then
     echo "⚠ 계획을 세우지 못했어요 — 계획 없이 구현합니다"
     return 0
@@ -297,8 +301,7 @@ ask_claude_for_plan() {
     $(claude_options) \
     --disallowedTools "Agent,Bash,Edit,Write,MultiEdit,NotebookEdit" \
     --output-format stream-json --verbose \
-    | tee /tmp/claude-log.jsonl \
-    | node "$SHARED_DIR/claude-log.js"
+    | show_claude_activity
   if [ $? != 0 ]; then
     return 1
   fi
@@ -339,8 +342,7 @@ run_claude() {
     --allowedTools "Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git -C:*),${ALLOWED_TOOLS}" \
     --disallowedTools "Agent" \
     --output-format stream-json --verbose \
-    | tee /tmp/claude-log.jsonl \
-    | node "$SHARED_DIR/claude-log.js"
+    | show_claude_activity
   CLAUDE_EXIT_CODE=$?
   touch /tmp/claude-finished
   wait "$push_process"
@@ -389,7 +391,7 @@ push_commits_until_claude_finishes() {
       return 0
     fi
     pushed_commit="$new_commit"
-    echo "커밋을 올렸어요: $(git log -1 --format=%s "$new_commit")"
+    echo "커밋을 올렸어요: $(git log -1 --format=%s "$new_commit")" | tee -a /tmp/claude-activity.txt
   done
 }
 

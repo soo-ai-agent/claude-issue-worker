@@ -63,6 +63,8 @@ PY
 }
 
 SHARED_DIR=$(dirname "${BASH_SOURCE[0]}")
+ACTIVITY_INTERVAL_SECONDS=10
+ACTIVITY_LINES=40
 
 github_api() {
   local method="$1" path="$2"
@@ -72,16 +74,137 @@ github_api() {
     "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/${path}" "$@"
 }
 
-write_comment() {
-  local issue_or_pr_number="$1" text_file="$2"
+print_comment_json() {
+  local text_file="$1"
   node -e '
 const fs = require("fs");
 
 const textFile = process.argv[1];
 const text = fs.readFileSync(textFile, "utf8");
 process.stdout.write(JSON.stringify({ body: text }));
-' "$text_file" \
+' "$text_file"
+}
+
+write_comment() {
+  local issue_or_pr_number="$1" text_file="$2"
+  print_comment_json "$text_file" \
     | github_api POST "issues/${issue_or_pr_number}/comments" --data-binary @- >/dev/null
+}
+
+write_prompt_comment() {
+  local issue_or_pr_number="$1" role_name="$2" prompt_file="$3"
+  if [ -z "$issue_or_pr_number" ]; then
+    return 0
+  fi
+  {
+    printf '🧭 %s 프롬프트예요.\n\n<details><summary>프롬프트 보기</summary>\n\n````text\n' "$role_name"
+    cat "$prompt_file"
+    printf '\n````\n\n</details>\n'
+  } > /tmp/prompt-note.md
+  if ! write_comment "$issue_or_pr_number" /tmp/prompt-note.md; then
+    echo "⚠ 프롬프트 코멘트를 남기지 못했어요 — 작업은 계속"
+  fi
+}
+
+# Claude 의 stream-json 출력을 받아, 한 일을 한 줄씩 잡 로그와 /tmp/claude-activity.txt 에 남긴다
+show_claude_activity() {
+  tee /tmp/claude-log.jsonl \
+    | node "$SHARED_DIR/claude-log.js" \
+    | tee -a /tmp/claude-activity.txt
+}
+
+write_activity_note() {
+  {
+    printf '📡 %s 활동이에요. 도는 동안 %s초마다 바뀌어요. 마지막 %s줄:\n\n````text\n' \
+      "$ACTIVITY_ROLE_NAME" "$ACTIVITY_INTERVAL_SECONDS" "$ACTIVITY_LINES"
+    tail -n "$ACTIVITY_LINES" /tmp/claude-activity.txt
+    printf '````\n'
+  } > /tmp/activity-note.md
+}
+
+start_activity_comment() {
+  local issue_or_pr_number="$1"
+  ACTIVITY_ROLE_NAME="$2"
+  ACTIVITY_COMMENT_ID=""
+  rm -f /tmp/activity-finished
+  : > /tmp/claude-activity.txt
+  if [ -z "$issue_or_pr_number" ]; then
+    return 0
+  fi
+  write_activity_note
+  ACTIVITY_COMMENT_ID=$(print_comment_json /tmp/activity-note.md \
+    | github_api POST "issues/${issue_or_pr_number}/comments" --data-binary @- \
+    | node -e '
+const comment = JSON.parse(require("fs").readFileSync(0, "utf8"));
+process.stdout.write(String(comment.id));
+' 2>/dev/null)
+  if [ -z "$ACTIVITY_COMMENT_ID" ]; then
+    echo "⚠ 활동 코멘트를 남기지 못했어요 — 작업은 계속"
+    return 0
+  fi
+  update_activity_comment_until_finished &
+  ACTIVITY_PROCESS=$!
+}
+
+update_activity_comment_until_finished() {
+  local shown_line_count=0 line_count waited_seconds=0
+  until [ -f /tmp/activity-finished ]; do
+    # 프로그램이 중간에 멈추면 finish_activity_comment 가 불리지 않는다
+    if ! kill -0 $$ 2>/dev/null; then
+      break
+    fi
+    sleep 1
+    waited_seconds=$((waited_seconds + 1))
+    if [ "$waited_seconds" -lt "$ACTIVITY_INTERVAL_SECONDS" ]; then
+      continue
+    fi
+    waited_seconds=0
+    line_count=$(wc -l < /tmp/claude-activity.txt)
+    if [ "$line_count" = "$shown_line_count" ]; then
+      continue
+    fi
+    shown_line_count="$line_count"
+    update_activity_comment
+  done
+  update_activity_comment
+}
+
+update_activity_comment() {
+  write_activity_note
+  print_comment_json /tmp/activity-note.md \
+    | github_api PATCH "issues/comments/${ACTIVITY_COMMENT_ID}" --data-binary @- >/dev/null
+}
+
+finish_activity_comment() {
+  touch /tmp/activity-finished
+  if [ -n "$ACTIVITY_COMMENT_ID" ]; then
+    wait "$ACTIVITY_PROCESS"
+  fi
+}
+
+# 실패 알림에 붙일 이유: 실패한 단계 이름과 Claude 가 마지막으로 한 일
+print_failure_reason() {
+  local failed_steps=""
+  if [ -n "$GITHUB_RUN_ID" ]; then
+    failed_steps=$(github_api GET "actions/runs/${GITHUB_RUN_ID}/jobs" | node -e '
+const jobs = JSON.parse(require("fs").readFileSync(0, "utf8")).jobs;
+const names = [];
+for (const job of jobs) {
+  for (const step of job.steps) {
+    if (["failure", "cancelled", "timed_out"].includes(step.conclusion)) {
+      names.push(step.name);
+    }
+  }
+}
+process.stdout.write(names.join(", "));
+' 2>/dev/null)
+  fi
+  if [ -n "$failed_steps" ]; then
+    printf '\n실패한 단계: %s\n' "$failed_steps"
+  fi
+  if [ -s /tmp/claude-activity.txt ]; then
+    printf '\n마지막으로 한 일:\n\n````text\n%s\n````\n' "$(tail -n 15 /tmp/claude-activity.txt)"
+  fi
 }
 
 start_workflow() {

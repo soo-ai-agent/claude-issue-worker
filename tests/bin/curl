@@ -34,6 +34,8 @@ elif method == "GET" and path.startswith("pulls?"):
     print("[]")
 elif method == "POST" and path == "pulls":
     print('{"number": 17}')
+elif method == "POST" and path.endswith("/comments"):
+    print('{"id": 900}')
 elif method == "GET" and path.startswith("issues/17/comments"):
     comments = json.loads((sim / "comments.json").read_text())
     page = int(re.search(r"[?&]page=(\d+)", path).group(1))

@@ -84,6 +84,32 @@ class RolesTest(unittest.TestCase):
         self.assertEqual(len(run.started("claude-test.yml")), 1)
         self.assertEqual(run.started("claude-review.yml"), [])
 
+    def test_일꾼은_받은_프롬프트를_이슈에_올린다(self):
+        run = self.work_on_issue(CLAUDE_WRITES="src/a.ts")
+
+        prompt_comments = [call for call in run.calls if call.startswith("POST issues/5/comments") and "🧭" in call]
+        self.assertEqual(len(prompt_comments), 1)
+        self.assertIn("## 작업\\n\\n고쳐", prompt_comments[0])
+
+    def test_일꾼은_한_일을_활동_코멘트에_올린다(self):
+        run = self.work_on_issue(CLAUDE_WRITES="src/a.ts")
+
+        updates = [call for call in run.calls if call.startswith("PATCH issues/comments/900 ")]
+        self.assertIn("✅ 완료", updates[-1])
+
+    def test_테스터는_프롬프트와_활동을_PR_에_올린다(self):
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS,
+                            CLAUDE_WRITES="tests/a.py", CLAUDE_SAYS="VERDICT: PASSED")
+
+        self.assertEqual(len([call for call in run.calls if call.startswith("POST issues/17/comments") and "🧭" in call]), 1)
+        self.assertIn("✅ 완료", [call for call in run.calls if call.startswith("PATCH issues/comments/900 ")][-1])
+
+    def test_리뷰어는_프롬프트와_활동을_PR_에_올린다(self):
+        run = self.run_role("review", "--pr", "17", has_tester=False, CLAUDE_SAYS="VERDICT: APPROVED")
+
+        self.assertEqual(len([call for call in run.calls if call.startswith("POST issues/17/comments") and "🧭" in call]), 1)
+        self.assertIn("✅ 완료", [call for call in run.calls if call.startswith("PATCH issues/comments/900 ")][-1])
+
     def test_기준_브랜치를_적으면_그_브랜치에서_시작해_그_브랜치로_PR_을_연다(self):
         run = self.work_on_issue(settings='CLAUDE_BASE_BRANCH: "main"\n', CLAUDE_DEFAULT_BRANCH="feat",
                                  CLAUDE_WRITES="src/a.ts")

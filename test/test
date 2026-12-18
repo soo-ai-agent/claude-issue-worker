@@ -180,15 +180,22 @@ ${command_note}
 
 「실패 원인」에는 실패마다 \`파일:줄\`, 기대한 값, 실제 값을 적는다. 일꾼이 이 절만 읽고 고칠 수 있어야 한다."
 
+  printf '%s\n' "$prompt" > /tmp/prompt.txt
+  write_prompt_comment "$PR_NUMBER" 테스터 /tmp/prompt.txt
+  start_activity_comment "$PR_NUMBER" 테스터
   # shellcheck disable=SC2046
   if ! print_diff_and_request \
     | claude -p "$prompt" $(claude_options) \
       --permission-mode acceptEdits \
       --allowedTools "Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),${ALLOWED_TOOLS}" \
       --disallowedTools "Agent" \
-      --output-format text | tee /tmp/test-report.md; then
+      --output-format stream-json --verbose \
+    | show_claude_activity; then
     echo "⚠ Claude 가 실패로 끝났어요 — 판정 줄이 없으면 사람에게 넘깁니다" >&2
   fi
+  finish_activity_comment
+  node "$SHARED_DIR/claude-result.js" > /tmp/test-report.md
+  cat /tmp/test-report.md
 }
 
 commit_remaining_changes() {
