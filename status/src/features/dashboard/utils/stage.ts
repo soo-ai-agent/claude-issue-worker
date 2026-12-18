@@ -11,6 +11,7 @@ export const STAGE_TEXT: Record<Stage, string> = {
   [Stage.Test]: "테스트",
   [Stage.Review]: "리뷰",
   [Stage.Merge]: "머지 대기",
+  [Stage.Closed]: "닫힘",
   [Stage.Person]: "사람 확인 필요",
 };
 
@@ -20,10 +21,13 @@ export const MODULE_TEXT: Record<Stage, string> = {
   [Stage.Test]: "테스터",
   [Stage.Review]: "리뷰어",
   [Stage.Merge]: "사람",
+  [Stage.Closed]: "사람",
   [Stage.Person]: "사람",
 };
 
-export const FLOW_STAGES: readonly Stage[] = [Stage.Queue, Stage.Work, Stage.Test, Stage.Review, Stage.Merge];
+export const FLOW_STAGES: readonly Stage[] = [
+  Stage.Queue, Stage.Work, Stage.Test, Stage.Review, Stage.Merge, Stage.Closed,
+];
 
 export const ACTIVE_STAGES: readonly Stage[] = [Stage.Work, Stage.Test, Stage.Review];
 
@@ -110,6 +114,9 @@ export function testRunsOfIssue(
  * @returns 단계와 진행 상태.
  */
 export function stageOfIssue(issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[]): StageState {
+  if (issue.state === "closed") {
+    return { progress: Progress.Waiting, stage: Stage.Closed };
+  }
   const prNumbers: number[] = pullRequestNumbers(pullRequest);
   for (const run of runs) {
     if (run.status !== "completed" && runBelongsToIssue(run, issue.number, prNumbers)) {
@@ -200,6 +207,9 @@ export function stageSentence(state: StageState): string {
   }
   if (state.stage === Stage.Merge) {
     return "통과했어요. 사람이 머지하면 끝나요";
+  }
+  if (state.stage === Stage.Closed) {
+    return "닫혔어요";
   }
   if (state.stage === Stage.Queue) {
     return "착수를 기다려요";

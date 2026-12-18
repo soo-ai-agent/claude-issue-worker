@@ -6,6 +6,7 @@ export enum Stage {
   Test = "test",
   Review = "review",
   Merge = "merge",
+  Closed = "closed",
   Person = "person",
 }
 

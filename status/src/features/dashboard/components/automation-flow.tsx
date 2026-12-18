@@ -12,6 +12,7 @@ const STAGE_DESCRIPTION: Record<Stage, string> = {
   [Stage.Test]: "완료 기준으로 테스트를 쓰고 돌려요. 실패하면 일꾼을 다시 불러요.",
   [Stage.Review]: "완료 기준과 구현을 대조해요. 고칠 곳이 있으면 일꾼을 다시 불러요.",
   [Stage.Merge]: "통과한 PR 을 사람이 머지하면 이슈가 닫혀요.",
+  [Stage.Closed]: "머지되거나 사람이 닫은 이슈예요. 최근 30개까지 보여요.",
   [Stage.Person]: "재작업이 3번을 넘거나 실행이 실패하면 멈추고 사람을 기다려요.",
 };
 
