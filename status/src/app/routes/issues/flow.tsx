@@ -9,7 +9,7 @@ import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import type { IssueCard as IssueCardData, Stage } from "@/features/dashboard/types/stage";
 import { FLOW_STAGES, STAGE_TEXT, createCards } from "@/features/dashboard/utils/stage";
 import type { Board } from "@/types/dashboard";
-import styles from "@styles/app/routes/board/flow.module.css";
+import styles from "@styles/app/routes/issues/flow.module.css";
 
 function FlowColumn({ stage, cards }: { stage: Stage; cards: readonly IssueCardData[] }): JSX.Element {
   const stageCards: IssueCardData[] = cards.filter((card: IssueCardData) => card.state.stage === stage);

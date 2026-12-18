@@ -1,9 +1,12 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { JSX } from "react";
+import { Link } from "react-router-dom";
 
+import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
+import { ISSUES_PATH, NEW_ISSUE_PATH } from "@/config/dashboard";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { type IssueCard as IssueCardData, Stage } from "@/features/dashboard/types/stage";
@@ -25,13 +28,16 @@ export function HomeRoute(): JSX.Element {
   const queueCards: IssueCardData[] = cards.filter((card: IssueCardData) => card.state.stage === Stage.Queue);
   return (
     <section>
+      <PageHeader title="홈">
+        <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>새 이슈</Link>
+      </PageHeader>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
-      <h2>지금 처리 중인 이슈</h2>
+      <h3>지금 처리 중인 이슈</h3>
       {activeCards.length === 0 ? <p>지금 처리 중인 이슈가 없어요.</p> : null}
       <div className={styles.cards}>
         {activeCards.map((card: IssueCardData) => <IssueCard key={card.issue.number} card={card} />)}
       </div>
-      <p>대기 중인 이슈는 {queueCards.length}개예요.</p>
+      <p>대기 중인 이슈는 {queueCards.length}개예요. <Link to={ISSUES_PATH}>이슈 모두 보기</Link></p>
     </section>
   );
 }

@@ -4,7 +4,9 @@ export const REPOSITORY: string = import.meta.env.VITE_GITHUB_REPOSITORY;
 export const RELOAD_INTERVAL_MS: number = 15000;
 
 export const HOME_PATH: string = "/";
-export const TOKEN_PATH: string = "/control/token";
+export const ISSUES_PATH: string = "/issues";
+export const NEW_ISSUE_PATH: string = "/issues/new";
+export const TOKEN_PATH: string = "/token";
 
 /**
  * 이슈의 작업 브랜치 이름을 돌려줍니다.
@@ -24,5 +26,5 @@ export function branchOfIssue(issueNumber: number): string {
  * @returns 라우터 경로.
  */
 export function issuePath(issueNumber: number, tab: string): string {
-  return `/board/issue/${issueNumber}/${tab}`;
+  return `${ISSUES_PATH}/${issueNumber}/${tab}`;
 }

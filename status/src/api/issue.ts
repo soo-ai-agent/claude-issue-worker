@@ -1,7 +1,7 @@
 import { fetchBranchCommits } from "@/api/branch";
 import { api } from "@/api/common/client";
 import { REPOSITORY, branchOfIssue } from "@/config/dashboard";
-import type { IssueDetail, NewIssue } from "@/types/dashboard";
+import type { IssueChange, IssueDetail, NewIssue } from "@/types/dashboard";
 import type {
   Comment, CommitDetail, CommitFile, Issue, IssueEvent, PullRequest, Repository, WorkflowRunList,
 } from "@/types/github";
@@ -71,4 +71,13 @@ export async function fetchCommitFiles(sha: string): Promise<readonly CommitFile
 
 export function createIssue(newIssue: NewIssue): Promise<Issue> {
   return api.post<Issue, NewIssue & { labels: string[] }>(ISSUES_PATH, { ...newIssue, labels: ["claude"] });
+}
+
+export function updateIssue(change: IssueChange): Promise<Issue> {
+  return api.patch<Issue, NewIssue>(`${ISSUES_PATH}/${change.issueNumber}`, { title: change.title, body: change.body });
+}
+
+/** 이슈를 닫습니다. GitHub 은 이슈를 지우지 못하게 하므로 닫는 것이 지우기입니다. */
+export function closeIssue(issueNumber: number): Promise<Issue> {
+  return api.patch<Issue, { state: string }>(`${ISSUES_PATH}/${issueNumber}`, { state: "closed" });
 }

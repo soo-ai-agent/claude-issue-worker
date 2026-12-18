@@ -6,6 +6,8 @@ import type { WorkflowRun } from "@/types/github";
 
 function createRun(path: string, displayTitle: string): WorkflowRun {
   return {
+    id: 1,
+    name: "claude-work",
     path: path,
     display_title: displayTitle,
     status: "completed",

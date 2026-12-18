@@ -35,6 +35,11 @@ export const api = {
     return response.json();
   },
 
+  async patch<T, D>(path: string, data: D): Promise<T> {
+    const response: Response = await send("PATCH", path, JSON.stringify(data));
+    return response.json();
+  },
+
   /** 응답 본문이 없는 POST 입니다. */
   async trigger<D>(path: string, data: D): Promise<void> {
     await send("POST", path, JSON.stringify(data));

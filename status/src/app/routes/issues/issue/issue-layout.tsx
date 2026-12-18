@@ -12,6 +12,7 @@ import type { IssueDetail } from "@/types/dashboard";
 
 const ISSUE_TABS: readonly (readonly [string, string])[] = [
   ["overview", "개요"],
+  ["edit", "고치기"],
   ["plan", "계획"],
   ["prompt", "프롬프트"],
   ["work", "작업"],

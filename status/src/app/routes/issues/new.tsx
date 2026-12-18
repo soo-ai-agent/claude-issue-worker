@@ -1,12 +1,15 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { type FormEvent, type JSX, useState } from "react";
+import { Link } from "react-router-dom";
 
+import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { ISSUES_PATH, issuePath } from "@/config/dashboard";
 import { useCreateIssue } from "@/features/dashboard/hooks/use-create-issue";
 import { issueBody } from "@/features/dashboard/utils/checklist";
 import type { NewIssue } from "@/types/dashboard";
 import type { Issue } from "@/types/github";
-import styles from "@styles/app/routes/control/form.module.css";
+import styles from "@styles/app/routes/form.module.css";
 
 export function NewIssueRoute(): JSX.Element {
   const [title, setTitle] = useState<string>("");
@@ -28,7 +31,7 @@ export function NewIssueRoute(): JSX.Element {
 
   return (
     <section>
-      <h2>새 이슈</h2>
+      <PageHeader title="새 이슈">{null}</PageHeader>
       <form className={styles.form} onSubmit={submit}>
         <label className={styles.field}>
           제목
@@ -42,12 +45,15 @@ export function NewIssueRoute(): JSX.Element {
           완료 기준 (한 줄에 하나)
           <textarea rows={4} value={checklistText} onChange={(event): void => setChecklistText(event.target.value)} />
         </label>
-        <button type="submit" disabled={create.isPending}>이슈 맡기기</button>
+        <div className={styles.actions}>
+          <button type="submit" data-variant="primary" disabled={create.isPending}>이슈 맡기기</button>
+          <Link className="button" to={ISSUES_PATH}>취소</Link>
+        </div>
       </form>
       {hasNoChecklist ? <p role="alert">완료 기준이 없습니다. 한 줄 이상 적어 주세요.</p> : null}
       {create.isError ? <QueryErrorNotice error={create.error} /> : null}
       {create.isSuccess
-        ? <p role="status">이슈를 만들었어요: <a href={create.data.html_url}>#{create.data.number}</a></p>
+        ? <p role="status">이슈를 만들었어요: <Link to={issuePath(create.data.number, "overview")}>#{create.data.number}</Link></p>
         : null}
     </section>
   );

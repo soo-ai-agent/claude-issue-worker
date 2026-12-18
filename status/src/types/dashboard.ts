@@ -39,3 +39,9 @@ export interface NewIssue {
   readonly title: string;
   readonly body: string;
 }
+
+export interface IssueChange {
+  readonly issueNumber: number;
+  readonly title: string;
+  readonly body: string;
+}

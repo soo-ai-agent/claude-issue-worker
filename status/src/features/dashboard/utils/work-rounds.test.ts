@@ -34,6 +34,8 @@ test("커밋을 회차로 나누고 할 일과 짝지으며 테스터 커밋은 
     createComment("## 🔍 Claude 코드 리뷰 ✅\n통과", "2026-01-01T06:00:00Z"),
   ];
   const testRun: WorkflowRun = {
+    id: 1,
+    name: "claude-test",
     path: ".github/workflows/claude-test.yml",
     display_title: "claude-test PR #10",
     status: "completed",

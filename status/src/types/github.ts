@@ -19,6 +19,7 @@ export interface BranchRef {
 
 export interface PullRequest {
   readonly number: number;
+  readonly title: string;
   readonly state: string;
   readonly html_url: string;
   readonly head: BranchRef;
@@ -27,6 +28,8 @@ export interface PullRequest {
 }
 
 export interface WorkflowRun {
+  readonly id: number;
+  readonly name: string;
   readonly path: string;
   readonly display_title: string;
   readonly status: string;

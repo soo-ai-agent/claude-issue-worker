@@ -3,16 +3,19 @@ import { type FormEvent, type JSX, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { saveTokenIfValid } from "@/api/token";
+import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { HOME_PATH } from "@/config/dashboard";
 import { loadToken, removeToken } from "@/lib/token";
-import styles from "@styles/app/routes/control/form.module.css";
+import styles from "@styles/app/routes/form.module.css";
 
 export function TokenRoute(): JSX.Element {
   const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
   const navigate: ReturnType<typeof useNavigate> = useNavigate();
   const [token, setToken] = useState<string>("");
   const [hasToken, setHasToken] = useState<boolean>(() => loadToken() !== "");
+  const [isRemoving, setIsRemoving] = useState<boolean>(false);
 
   const saveMutation: UseMutationResult<void, Error, string> = useMutation({
     mutationFn: saveTokenIfValid,
@@ -32,12 +35,19 @@ export function TokenRoute(): JSX.Element {
     removeToken();
     queryClient.clear();
     setHasToken(false);
+    setIsRemoving(false);
   }
 
   return (
     <section>
-      <h2>토큰</h2>
-      {hasToken ? <p>이 브라우저에 토큰이 저장되어 있어요.</p> : <p>GitHub 에서 읽으려면 토큰을 넣어 주세요.</p>}
+      <PageHeader title="토큰">
+        {hasToken
+          ? <button type="button" data-variant="danger" onClick={(): void => setIsRemoving(true)}>토큰 지우기</button>
+          : null}
+      </PageHeader>
+      {hasToken
+        ? <p>이 브라우저에 토큰이 저장되어 있어요. 새 토큰을 넣으면 바뀌어요.</p>
+        : <p>GitHub 에서 읽으려면 토큰을 넣어 주세요.</p>}
       <p>
         이 저장소에 Actions 쓰기, Issues 쓰기, Pull requests 읽기, Contents 읽기 권한을 준 fine-grained 토큰이에요.
         토큰은 이 브라우저에만 저장해요.
@@ -50,10 +60,20 @@ export function TokenRoute(): JSX.Element {
             onChange={(event): void => setToken(event.target.value)}
           />
         </label>
-        <button type="submit" disabled={saveMutation.isPending}>저장</button>
+        <button type="submit" data-variant="primary" disabled={saveMutation.isPending}>저장</button>
       </form>
       {saveMutation.isError ? <QueryErrorNotice error={saveMutation.error} /> : null}
-      {hasToken ? <button type="button" onClick={remove}>토큰 지우기</button> : null}
+      {isRemoving ? (
+        <ConfirmDialog
+          title="토큰을 지울까요?"
+          confirmLabel="토큰 지우기"
+          isPending={false}
+          onClose={(): void => setIsRemoving(false)}
+          onConfirm={remove}
+        >
+          <p>지우면 이 브라우저에서 대시보드를 볼 수 없어요. 다시 넣으면 볼 수 있어요.</p>
+        </ConfirmDialog>
+      ) : null}
     </section>
   );
 }

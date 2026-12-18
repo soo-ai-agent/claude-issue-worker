@@ -1,0 +1,92 @@
+import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
+import { type JSX, useState } from "react";
+import { Link } from "react-router-dom";
+
+import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { QueryLoading } from "@/components/query/query-loading";
+import { RefetchFailure } from "@/components/query/refetch-failure";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { issuePath } from "@/config/dashboard";
+import { type ChangeIssue, useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
+import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
+import type { IssueCard } from "@/features/dashboard/types/stage";
+import { STAGE_TEXT, createCards, stageSentence } from "@/features/dashboard/utils/stage";
+import { toneOfStage } from "@/features/dashboard/utils/status-tone";
+import type { Board } from "@/types/dashboard";
+import type { Issue } from "@/types/github";
+import styles from "@styles/components/ui/data-table.module.css";
+
+function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) => void }): JSX.Element {
+  const issue: Issue = card.issue;
+  return (
+    <tr>
+      <td>#{issue.number}</td>
+      <td className={styles.wrap}><Link to={issuePath(issue.number, "overview")}>{issue.title}</Link></td>
+      <td><StatusBadge tone={toneOfStage(card.state)} label={STAGE_TEXT[card.state.stage]} /></td>
+      <td>{stageSentence(card.state)}</td>
+      <td>
+        <div className={styles.actions}>
+          <Link className="button" to={issuePath(issue.number, "edit")}>고치기</Link>
+          <button type="button" data-variant="danger" onClick={(): void => onClose(issue)}>닫기</button>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+export function IssueListRoute(): JSX.Element {
+  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
+  const changeIssue: ChangeIssue = useChangeIssue();
+  const close: UseMutationResult<Issue, Error, number> = changeIssue.close;
+  // 닫기를 누른 이슈. 확인 창이 열려 있는 동안만 값이 있다
+  const [closingIssue, setClosingIssue] = useState<Issue | null>(null);
+
+  if (boardQuery.isPending) {
+    return <QueryLoading />;
+  }
+  if (boardQuery.isLoadingError) {
+    return <QueryErrorNotice error={boardQuery.error} />;
+  }
+
+  function closeDialog(): void {
+    setClosingIssue(null);
+  }
+
+  const cards: IssueCard[] = createCards(boardQuery.data);
+  return (
+    <>
+      <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
+      {close.isError ? <QueryErrorNotice error={close.error} /> : null}
+      <div className={styles.scroll}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th scope="col">번호</th>
+              <th scope="col">제목</th>
+              <th scope="col">단계</th>
+              <th scope="col">지금</th>
+              <th scope="col"><span className="sr-only">동작</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {cards.map((card: IssueCard) => <IssueRow key={card.issue.number} card={card} onClose={setClosingIssue} />)}
+          </tbody>
+        </table>
+        {cards.length === 0 ? <p className={styles.empty}>열려 있는 이슈가 없어요. 새 이슈를 만들어 보세요.</p> : null}
+      </div>
+      {closingIssue === null ? null : (
+        <ConfirmDialog
+          title="이슈를 닫을까요?"
+          confirmLabel="이슈 닫기"
+          isPending={close.isPending}
+          onClose={closeDialog}
+          onConfirm={(): void => close.mutate(closingIssue.number, { onSettled: closeDialog })}
+        >
+          <p>#{closingIssue.number} {closingIssue.title}</p>
+          <p>닫으면 자동화가 이 이슈를 더 처리하지 않아요. GitHub 에서 다시 열 수 있어요.</p>
+        </ConfirmDialog>
+      )}
+    </>
+  );
+}

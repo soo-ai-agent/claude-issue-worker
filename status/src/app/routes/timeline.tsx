@@ -1,6 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { JSX } from "react";
 
+import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
@@ -19,8 +20,8 @@ export function TimelineRoute(): JSX.Element {
   }
   return (
     <section>
+      <PageHeader title="타임라인">{null}</PageHeader>
       <RefetchFailure isRefetchError={timelineQuery.isRefetchError} />
-      <h2>타임라인</h2>
       <TimelineList days={timelineDays(repositoryTimelineEvents(timelineQuery.data))} />
     </section>
   );

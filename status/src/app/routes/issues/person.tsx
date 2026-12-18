@@ -24,7 +24,6 @@ export function PersonRoute(): JSX.Element {
   return (
     <section>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
-      <h2>사람 확인 필요</h2>
       {items.length === 0 ? <p>사람이 확인할 이슈가 없어요.</p> : null}
       <ul>
         {items.map((item: PersonItem) => (

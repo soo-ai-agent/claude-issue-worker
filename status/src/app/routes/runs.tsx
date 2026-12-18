@@ -1,0 +1,85 @@
+import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
+import type { JSX } from "react";
+
+import { PageHeader } from "@/components/layouts/page-header";
+import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { QueryLoading } from "@/components/query/query-loading";
+import { RefetchFailure } from "@/components/query/refetch-failure";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { type ChangeRun, useChangeRun } from "@/features/dashboard/hooks/use-change-run";
+import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
+import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
+import type { Board } from "@/types/dashboard";
+import type { WorkflowRun } from "@/types/github";
+import { clockText, dayText } from "@/utils/time";
+import styles from "@styles/components/ui/data-table.module.css";
+
+interface RunRowProps {
+  readonly run: WorkflowRun;
+  readonly isChanging: boolean;
+  readonly onRerun: (runId: number) => void;
+  readonly onCancel: (runId: number) => void;
+}
+
+function RunRow({ run, isChanging, onRerun, onCancel }: RunRowProps): JSX.Element {
+  const status: RunStatus = statusOfRun(run);
+  return (
+    <tr>
+      <td><a href={run.html_url}>{run.name}</a></td>
+      <td>{run.display_title}</td>
+      <td><StatusBadge tone={status.tone} label={status.label} /></td>
+      <td>{dayText(run.run_started_at)} {clockText(run.run_started_at)}</td>
+      <td>
+        <div className={styles.actions}>
+          {status.isFinished
+            ? <button type="button" disabled={isChanging} onClick={(): void => onRerun(run.id)}>다시 돌리기</button>
+            : <button type="button" data-variant="danger" disabled={isChanging} onClick={(): void => onCancel(run.id)}>취소</button>}
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+export function RunListRoute(): JSX.Element {
+  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
+  const changeRun: ChangeRun = useChangeRun();
+  const rerun: UseMutationResult<void, Error, number> = changeRun.rerun;
+  const cancel: UseMutationResult<void, Error, number> = changeRun.cancel;
+
+  if (boardQuery.isPending) {
+    return <QueryLoading />;
+  }
+  if (boardQuery.isLoadingError) {
+    return <QueryErrorNotice error={boardQuery.error} />;
+  }
+
+  const runs: readonly WorkflowRun[] = boardQuery.data.runs;
+  const isChanging: boolean = rerun.isPending || cancel.isPending;
+  return (
+    <section>
+      <PageHeader title="실행">{null}</PageHeader>
+      <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
+      {rerun.isError ? <QueryErrorNotice error={rerun.error} /> : null}
+      {cancel.isError ? <QueryErrorNotice error={cancel.error} /> : null}
+      <div className={styles.scroll}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th scope="col">역할</th>
+              <th scope="col">대상</th>
+              <th scope="col">상태</th>
+              <th scope="col">시작</th>
+              <th scope="col"><span className="sr-only">동작</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {runs.map((run: WorkflowRun) => (
+              <RunRow key={run.id} run={run} isChanging={isChanging} onRerun={rerun.mutate} onCancel={cancel.mutate} />
+            ))}
+          </tbody>
+        </table>
+        {runs.length === 0 ? <p className={styles.empty}>아직 실행이 없어요.</p> : null}
+      </div>
+    </section>
+  );
+}
