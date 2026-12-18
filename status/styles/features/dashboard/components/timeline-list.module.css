@@ -1,39 +1,9 @@
-/* 가로 타임라인 - Jira 처럼 왼쪽에 이슈 번호, 오른쪽에 시간 축과 막대 */
+/* 가로 타임라인 - Jira 처럼 왼쪽에 이슈, 오른쪽에 시간 축과 이슈마다 막대 하나 */
 .chart {
-  --label-width: 72px;
+  --label-width: 320px;
+  --track-gap: var(--space-4);
+
   margin-top: var(--space-2);
-}
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin: 0 0 var(--space-2);
-  padding: 0;
-  list-style: none;
-}
-
-.legendItem {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: var(--text-caption);
-  font-weight: 600;
-}
-
-.legendItem::before,
-.marker {
-  box-sizing: border-box;
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--background);
-  border-radius: 50%;
-  background: var(--muted);
-}
-
-.legendItem::before {
-  content: "";
 }
 
 /* 좁은 화면에서는 줄이 짓눌리지 않게 옆으로 민다 */
@@ -42,22 +12,50 @@
 }
 
 .grid {
-  min-width: 640px;
+  min-width: 860px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
 
+.header,
+.lane {
+  display: grid;
+  grid-template-columns: var(--label-width) minmax(0, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.lane:last-child {
+  border-bottom: 0;
+}
+
+.header {
+  background: var(--surface);
+}
+
+.headerLabel,
+.label {
+  padding: 0 var(--space-3);
+  border-right: 1px solid var(--border);
+}
+
+.headerLabel {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
 .axis {
   position: relative;
-  height: 28px;
-  margin-left: var(--label-width);
-  margin-right: var(--space-4);
-  border-bottom: 1px solid var(--border);
+  height: 32px;
+  margin-right: var(--track-gap);
+  margin-left: var(--space-3);
 }
 
 .tick {
   position: absolute;
-  top: 6px;
+  top: 8px;
   color: var(--muted);
   font-size: var(--text-caption);
   white-space: nowrap;
@@ -72,47 +70,99 @@
   transform: translateX(-100%);
 }
 
-.lane {
-  display: grid;
-  grid-template-columns: var(--label-width) minmax(0, 1fr);
+.label {
+  display: flex;
   align-items: center;
-  border-bottom: 1px solid var(--border);
+  gap: var(--space-2);
+  min-width: 0;
 }
 
-.lane:last-child {
-  border-bottom: 0;
+.key {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .lane:hover {
   background: var(--surface);
 }
 
-.label {
-  padding: 0 var(--space-2);
-  font-size: var(--text-caption);
-  font-weight: 600;
-}
-
+/* 세로 눈금선은 축 눈금과 같은 25% 간격. 마지막 100% 선은 오른쪽 끝 */
 .track {
   position: relative;
-  height: 36px;
-  margin-right: var(--space-4);
+  height: 44px;
+  margin-right: var(--track-gap);
+  margin-left: var(--space-3);
+  background:
+    linear-gradient(to right, var(--border) 1px, transparent 1px) 0 0 / 25% 100%,
+    linear-gradient(to left, var(--border) 1px, transparent 1px);
 }
 
-.bar {
+.now {
   position: absolute;
-  top: 50%;
-  min-width: 2px;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--border);
-  transform: translateY(-50%);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--danger);
+  transform: translateX(-1px);
 }
 
+/* 막대 색은 단계 배지와 같은 뜻: 도는 중 초록, 사람 확인 노랑, 그 밖 회색 */
+.bar {
+  --tone: var(--muted);
+
+  position: absolute;
+  top: 8px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-width: 6px;
+  height: 22px;
+  padding: 0 var(--space-2);
+  border-left: 3px solid var(--tone);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tone) 22%, var(--background));
+}
+
+.bar[data-tone="running"] {
+  --tone: var(--running);
+}
+
+.bar[data-tone="waiting"] {
+  --tone: var(--warning);
+}
+
+.bar[data-tone="failed"] {
+  --tone: var(--danger);
+}
+
+/* 막대가 짧으면 제목이 막대 밖으로 이어진다 (Jira 와 같다) */
+.barText {
+  overflow: visible;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 기록 하나하나는 막대 아래 작은 점. 마우스를 올리면 시각, 주체, 글이 나온다 */
 .marker {
   position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  top: 31px;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--background);
+  border-radius: 50%;
+  background: var(--muted);
+  transform: translateX(-50%);
 }
 
 .marker:hover,
@@ -122,30 +172,23 @@
   outline-offset: 1px;
 }
 
-/* 주체마다 점 색을 달리한다. 범례에 이름이 있고 점에 마우스를 올리면 주체와 글이 나와 색만으로 뜻을 나르지 않는다 */
-[data-actor="착수"]::before,
 .marker[data-actor="착수"] {
   background: var(--accent);
 }
 
-[data-actor="일꾼"]::before,
 .marker[data-actor="일꾼"] {
   background: var(--running);
 }
 
-[data-actor="테스터"]::before,
 .marker[data-actor="테스터"] {
   background: var(--warning);
 }
 
-/* 리뷰어는 속이 빈 점 - 같은 색을 쓰는 착수와 구분된다 */
-[data-actor="리뷰어"]::before,
 .marker[data-actor="리뷰어"] {
-  border-color: var(--accent);
+  border: 2px solid var(--accent);
   background: var(--background);
 }
 
-[data-actor="엔진"]::before,
 .marker[data-actor="엔진"] {
   background: var(--danger);
 }
