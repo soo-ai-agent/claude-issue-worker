@@ -1,0 +1,26 @@
+name: watch
+
+on:
+  workflow_call:
+    inputs:
+      settings:
+        description: 작업 저장소의 설정 파일 경로. 여럿이면 공백으로 나눠요. 파일이 없으면 엔진 기본값으로 돌아요
+        type: string
+        default: .github/claude.yml
+
+env:
+  ENGINE_REPOSITORY: soo-ai-agent/claude-issue-worker # 이 저장소의 GitHub 주소로 바꿔요
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      CLAUDE_SETTINGS: ${{ inputs.settings }}
+    steps:
+      - name: 지켜보기
+        run: |
+          python3 -c 'import yaml' || pip install pyyaml
+          rm -rf /tmp/engine && git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
+          /tmp/engine/watch/watch

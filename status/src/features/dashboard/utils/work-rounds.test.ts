@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
 
-import { workRounds } from "./work-rounds";
+import { roundsByStage, workRounds } from "./work-rounds";
 
+import { Stage } from "@/features/dashboard/types/stage";
 import { TaskState, type WorkRound } from "@/features/dashboard/types/work-round";
 import type { Comment, Commit, WorkflowRun } from "@/types/github";
 
@@ -17,6 +18,7 @@ function createComment(body: string, createdAt: string): Comment {
   return {
     body: body,
     created_at: createdAt,
+    updated_at: createdAt,
     html_url: `https://example.invalid/${createdAt}`,
     issue_url: "https://example.invalid/issues/10",
   };
@@ -60,4 +62,15 @@ test("일꾼이 도는 동안 마지막 회차의 다음 할 일을 하는 중�
   const rounds: WorkRound[] = workRounds(commits, ["첫째", "둘째", "셋째"], [], [], true);
 
   expect(rounds[0].tasks.map((task) => task.state)).toEqual([TaskState.DONE, TaskState.DOING, TaskState.TODO]);
+});
+
+test("roundsByStage 는 테스트, 리뷰, CI 고치기 코멘트를 단계마다 센다", () => {
+  const comments: Comment[] = [
+    createComment("## 🧪 Claude 테스트 — ❌ 실패", "2026-12-18T01:00:00Z"),
+    createComment("## 🔍 Claude 코드 리뷰 — ✅ 통과", "2026-12-18T02:00:00Z"),
+    createComment("## 🛠 CI 실패 (1/2)", "2026-12-18T03:00:00Z"),
+    createComment("## 🛠 CI 실패 (2/2)", "2026-12-18T04:00:00Z"),
+  ];
+
+  expect(roundsByStage(comments)).toEqual({ [Stage.TEST]: 1, [Stage.REVIEW]: 1, [Stage.CI]: 2 });
 });

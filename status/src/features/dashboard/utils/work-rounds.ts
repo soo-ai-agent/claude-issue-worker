@@ -1,3 +1,4 @@
+import { Stage } from "@/features/dashboard/types/stage";
 import { TaskState, type WorkRound, type WorkTask } from "@/features/dashboard/types/work-round";
 import { taskNumberOfCommit } from "@/features/dashboard/utils/checklist";
 import type { IssueDetail } from "@/types/dashboard";
@@ -9,7 +10,9 @@ const ACTIVITY_START: string = "📡";
 const STOP_START: string = "⚠️";
 const TEST_START: string = "## 🧪";
 const REVIEW_START: string = "## 🔍";
+const CI_FIX_START: string = "## 🛠";
 const FAILED_MARK: string = "❌";
+const ACTIVITY_TAIL_LINES: number = 8;
 
 export function isPlanComment(comment: Comment): boolean {
   return comment.body.startsWith(PLAN_START);
@@ -39,6 +42,31 @@ export function isTestComment(comment: Comment): boolean {
 
 export function isReviewComment(comment: Comment): boolean {
   return comment.body.startsWith(REVIEW_START);
+}
+
+/**
+ * 단계마다 몇 번 돌았는지 셉니다. 테스트와 리뷰는 결과 코멘트, CI 는 고치기 요청 코멘트로 셉니다.
+ *
+ * @param comments - 이슈와 PR 의 코멘트.
+ * @returns 한 번 이상 돈 단계의 횟수.
+ */
+export function roundsByStage(comments: readonly Comment[]): Partial<Record<Stage, number>> {
+  return {
+    [Stage.TEST]: comments.filter(isTestComment).length,
+    [Stage.REVIEW]: comments.filter(isReviewComment).length,
+    [Stage.CI]: comments.filter((comment: Comment) => comment.body.startsWith(CI_FIX_START)).length,
+  };
+}
+
+/**
+ * 활동 코멘트의 기록 끝 몇 줄을 돌려줍니다.
+ *
+ * @param comment - 📡 활동 코멘트.
+ * @returns 코드 블록 안의 마지막 줄들.
+ */
+export function activityTail(comment: Comment): string[] {
+  const lines: string[] = comment.body.split("\n").filter((line: string) => line !== "" && !line.startsWith("````"));
+  return lines.slice(1).slice(-ACTIVITY_TAIL_LINES);
 }
 
 function isFailedVerdict(comment: Comment): boolean {

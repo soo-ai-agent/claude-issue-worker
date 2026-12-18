@@ -205,32 +205,32 @@ class RolesTest(unittest.TestCase):
                 self.assertTrue(run.labeled("claude-halted"))
                 self.assertFalse(run.labeled("claude-passed"))
 
-    def test_리뷰가_통과하면_통과_라벨만_붙인다(self):
-        run = self.run_role("review", "--pr", "17", CLAUDE_SAYS="VERDICT: APPROVED")
-
-        self.assertEqual(run.status, 0)
-        self.assertTrue(run.labeled("claude-passed"))
-        self.assertEqual(run.started("claude-work.yml"), [])
-
-    def test_자동_머지를_켜면_통과한_PR_을_머지한다(self):
-        run = self.run_role("review", "--pr", "17", settings='CLAUDE_AUTO_MERGE: "true"\n',
+    def test_리뷰가_통과하면_CI_확인으로_넘기고_머지하지_않는다(self):
+        run = self.run_role("review", "--pr", "17", settings='CLAUDE_AUTO_MERGE: "on"\n',
                             CLAUDE_DEFAULT_BRANCH="release", CLAUDE_SAYS="VERDICT: APPROVED")
 
         self.assertEqual(run.status, 0)
-        self.assertEqual(len([call for call in run.calls if call.startswith("PUT pulls/17/merge")]), 1)
-
-    def test_자동_머지를_켜지_않으면_머지하지_않는다(self):
-        run = self.run_role("review", "--pr", "17", CLAUDE_DEFAULT_BRANCH="release", CLAUDE_SAYS="VERDICT: APPROVED")
-
-        self.assertTrue(run.labeled("claude-passed"))
+        self.assertTrue(run.labeled("claude-ci"))
+        self.assertEqual(run.started("claude-work.yml"), [])
         self.assertEqual([call for call in run.calls if call.startswith("PUT")], [])
+        review = [call for call in run.calls if call.startswith("POST issues/17/comments") and "## 🔍" in call]
+        self.assertIn("claude-review sha=", review[0])
 
-    def test_기본_브랜치로_가는_PR_은_자동_머지하지_않는다(self):
-        run = self.run_role("review", "--pr", "17", settings='CLAUDE_AUTO_MERGE: "true"\n',
-                            CLAUDE_SAYS="VERDICT: APPROVED")
+    def test_사용량_한도에_걸리면_재개_표시를_남기고_조용히_끝낸다(self):
+        for role in ("work", "test", "review"):
+            with self.subTest(role=role):
+                self.setUp()
+                args = ("--pr", "17") if role != "work" else ("--issue", "5", "--branch", "b", "--prompt", "고쳐")
+                run = self.run_role(role, *args, settings=TESTER_SETTINGS, has_tester=False,
+                                    CLAUDE_LIMIT_AT="1900000000", GITHUB_RUN_ID="42")
 
-        self.assertTrue(run.labeled("claude-passed"))
-        self.assertEqual([call for call in run.calls if call.startswith("PUT")], [])
+                number = "17" if role != "work" else "5"
+                self.assertEqual(run.status, 0)
+                self.assertTrue(any(call.startswith(f"POST issues/{number}/labels") and "claude-limit" in call
+                                    for call in run.calls))
+                self.assertTrue(any("claude-resume at=1900000000 run=42" in call for call in run.calls))
+                self.assertEqual([call for call in run.calls if "dispatches" in call], [])
+                self.assertFalse(run.labeled("claude-halted"))
 
     def test_리뷰_지적이_있으면_일꾼에게_재작업을_시킨다(self):
         run = self.run_role("review", "--pr", "17", CLAUDE_SAYS="VERDICT: CHANGES_REQUESTED")

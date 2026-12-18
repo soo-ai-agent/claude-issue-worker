@@ -90,14 +90,33 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 | `CLAUDE_REVIEW_CONTRACT`  | 판정 형식 문서                   | 엔진의 `review/review-contract.md`       |
 | `CLAUDE_MAX_ROUNDS`       | 일꾼을 다시 띄우는 횟수          | 3                                        |
 
-- `CLAUDE_AUTO_MERGE` 를 `"true"` 로 적으면 리뷰가 통과한 PR 을 자동으로 머지한다.
-  기본 브랜치로 가는 PR 은 머지하지 않으므로 `CLAUDE_BASE_BRANCH` 와 함께 쓴다.
-  작업 저장소 `claude-review.yml` 의 `contents` 권한을 `write` 로 바꿔야 한다.
-  기본 브랜치로 올리는 일(예: `develop` -> `main` PR)은 사람이 한다.
 - 설정에 적은 역할 파일이 없으면 리뷰하지 않고 실패로 끝난다.
 - 어떤 역할을 써도 리뷰어는 파일을 고치는 도구와 Bash 없이 실행된다.
 - 판정 형식 문서를 직접 쓸 때도 첫 줄은 `VERDICT: APPROVED`, `VERDICT: CHANGES_REQUESTED`, `VERDICT: BLOCKED`
   중 하나여야 한다. 엔진이 이 줄로 다음 일을 정한다.
+
+## 지켜보기(watch) 항목
+
+리뷰를 통과한 PR 의 CI 와 병합 관문을 정한다. watch 는 작업 저장소 `claude-dispatch.yml` 의 `watch` 잡으로 돈다.
+
+| 항목                      | 뜻                                                        | 적지 않으면 |
+|---------------------------|-----------------------------------------------------------|-------------|
+| `CLAUDE_AUTO_MERGE`       | 병합 관문 모드. `off`, `observe`, `on`. `"true"` 는 `on`  | `observe`   |
+| `CLAUDE_CI_FIX_MAX`       | CI 실패로 일꾼을 다시 띄우는 횟수                         | 2           |
+| `CLAUDE_MERGE_MAX_LINES`  | 자동 병합할 PR 의 바뀐 줄 수(더하기 + 빼기) 상한          | 500         |
+| `CLAUDE_MERGE_MAX_FILES`  | 자동 병합할 PR 의 바뀐 파일 수 상한                       | 30          |
+| `CLAUDE_MERGE_RISK_PATHS` | 위험 경로에 더할 패턴. 공백으로 나눈다. `*` 는 `/` 도 넘는다 | 고정 목록만 |
+| `CLAUDE_MERGE_DAILY_CAP`  | 하루에 자동 병합할 PR 수                                  | 10          |
+| `CLAUDE_MERGE_METHOD`     | 머지 방식. `merge`, `squash`, `rebase`                    | `merge`     |
+| `CLAUDE_TIME_ZONE`        | 「하루」와 한도 리셋 시각을 셀 시간대                     | `Asia/Seoul`|
+
+- `off` 는 관문을 보지 않고 `claude-passed` 만 붙인다. `observe` 는 관문 결과를 코멘트로 남기지만 머지하지 않는다.
+  `on` 은 관문을 모두 지난 PR 을 리뷰한 커밋 그대로 머지한다. 먼저 `observe` 로 지켜본 뒤 올린다.
+- 관문 항목: 기본 브랜치로 가지 않음, 리뷰한 커밋이 지금 커밋과 같음, CI 통과, 바뀐 줄과 파일 수, 위험 경로 없음,
+  충돌과 보호 규칙 없음(`mergeable_state` 가 `clean`), 오늘 자동 병합 수가 상한 아래.
+- 위험 경로 고정 목록은 CI·`.claude/`·`CLAUDE.md`, 마이그레이션과 SQL, `.env` 와 키 파일, 배포 설정, 의존성 파일과 lock 이다.
+  전체는 [watch/watch](../watch/watch) 의 `RISK_PATHS` 에 있다.
+- 기본 브랜치로 가는 PR 은 자동 병합하지 않으므로 `on` 은 `CLAUDE_BASE_BRANCH` 와 함께 쓴다.
 
 ## 일꾼, 테스터, 리뷰어가 함께 쓰는 항목
 

@@ -50,6 +50,17 @@
   font-weight: 400;
 }
 
+.step[data-state="current"][data-progress="limited"] {
+  border-color: var(--warning);
+  border-style: dashed;
+}
+
+.rounds {
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
 .note {
   margin: 0 0 16px;
   color: var(--muted);

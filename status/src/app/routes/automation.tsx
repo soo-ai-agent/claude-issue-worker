@@ -69,7 +69,7 @@ export function AutomationRoute(): JSX.Element {
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
       <h3>어떻게 도나요</h3>
       <AutomationFlow cards={createCards(boardQuery.data)} />
-      <p>테스트나 리뷰가 실패하면 작업으로 돌아가요. 재작업이 3번을 넘으면 멈추고 사람을 기다려요.</p>
+      <p>테스트, 리뷰, CI 가 실패하면 작업으로 돌아가요. 재작업이 상한을 넘으면 멈추고 사람을 기다려요. 사용량 한도에 걸리면 리셋 뒤 이어서 돌아요.</p>
       <h3>최근 착수 실행</h3>
       <div className={tableStyles.scroll}>
         <table className={tableStyles.table}>

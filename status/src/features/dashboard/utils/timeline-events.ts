@@ -17,7 +17,9 @@ const MEANING_BY_LABEL: Record<string, LabelMeaning> = {
   "claude-testing": { actor: Actor.TESTER, text: "테스트 시작" },
   "claude-reviewing": { actor: Actor.REVIEWER, text: "리뷰 시작" },
   "claude-fixing": { actor: Actor.WORKER, text: "재작업 시작" },
-  "claude-passed": { actor: Actor.REVIEWER, text: "통과" },
+  "claude-ci": { actor: Actor.REVIEWER, text: "리뷰 통과 — CI 확인" },
+  "claude-passed": { actor: Actor.ENGINE, text: "통과" },
+  "claude-limit": { actor: Actor.ENGINE, text: "사용량 한도로 쉼" },
   "claude-halted": { actor: Actor.ENGINE, text: "멈춤" },
 };
 
@@ -30,6 +32,10 @@ const ACTOR_BY_COMMENT_START: readonly (readonly [string, Actor])[] = [
   ["## 🧪", Actor.TESTER],
   ["## 🔍", Actor.REVIEWER],
   ["⚠️", Actor.ENGINE],
+  ["⏸", Actor.ENGINE],
+  ["▶️", Actor.ENGINE],
+  ["## 🛠", Actor.ENGINE],
+  ["## 🚦", Actor.ENGINE],
 ];
 
 function firstLine(text: string): string {

@@ -66,8 +66,9 @@ sequenceDiagram
         T->>G: 리뷰어 워크플로를 돌려 달라고 요청한다
         G->>R: 띄운다
         alt 리뷰 통과
-            R->>G: PR 에 claude-passed 라벨을 붙인다
-            H->>G: PR 을 머지한다
+            R->>G: PR 에 claude-ci 라벨을 붙인다
+            D->>G: (watch) CI 를 보고 병합 관문을 본다
+            H->>G: 관문 결과를 보고 PR 을 머지한다 (자동 병합을 켜면 watch 가 머지한다)
         else 리뷰 지적
             R->>G: 일꾼 워크플로를 돌려 달라고 요청한다 (node=fix)
             G->>W: 띄운다
@@ -223,7 +224,7 @@ sequenceDiagram
     Note over P,G: 3. 판정
     P->>G: 리뷰를 PR 코멘트로 남긴다
     alt APPROVED
-        P->>G: PR 에 claude-passed 라벨을 붙인다
+        P->>G: PR 에 claude-ci 라벨을 붙인다 (CI 와 병합 관문은 watch 가 본다)
     else CHANGES_REQUESTED, 재작업 한도 안
         P->>G: 일꾼 워크플로를 돌려 달라고 요청한다 (node=fix)
         P->>G: PR 에 claude-fixing 라벨을 붙인다
@@ -234,8 +235,22 @@ sequenceDiagram
 
 - 재작업 횟수는 PR 에 달린 리뷰 코멘트 수로 센다.
 - 대상 브랜치를 받지 못하면 Claude 를 부르지 않고 `claude-halted` 로 멈춘다. 테스터도 같다.
-- 머지는 하지 않는다. `claude-passed` 가 붙은 PR 을 사람이 머지한다.
-  설정에 `CLAUDE_AUTO_MERGE` 를 켜면 기본 브랜치가 아닌 브랜치로 가는 PR 만 리뷰어가 머지한다.
+- 리뷰어는 머지하지 않는다. 통과한 PR 은 `claude-ci` 를 달고 watch 에게 넘어간다.
+- 리뷰 코멘트 끝에 리뷰한 커밋을 숨겨 남긴다(`<!-- claude-review sha=… -->`). 병합 관문이 이 커밋과 PR 의 지금 커밋을 비교한다.
+
+## 지켜보기 (watch)
+
+watch 는 착수 워크플로가 돌 때마다 함께 돈다. Claude 를 부르지 않고 GitHub API 만 쓴다.
+설명은 [watch/README.md](../watch/README.md) 에 있다.
+
+- **사용량 한도**: 일꾼, 테스터, 리뷰어가 Claude 사용량 한도에 걸리면 멈춘 곳에 `⏸` 코멘트(리셋 시각과 실행 번호)와
+  `claude-limit` 라벨을 남기고 조용히 끝난다. watch 가 리셋 시각이 지나면 그 실행을 그대로 다시 돌린다.
+  `claude-limit` 이 붙은 것이 있는 동안 착수는 새 이슈를 넘기지 않는다.
+- **CI**: `claude-ci` 가 붙은 PR 의 지금 커밋에서 CI 검사(엔진 워크플로 제외)를 본다.
+  실패하면 실패 로그 끝을 붙여 `## 🛠 CI 실패` 코멘트를 남기고 일꾼 수정 노드를 띄운다(`CLAUDE_CI_FIX_MAX`, 기본 2번).
+  돌고 있으면 다음 확인까지 기다리고, 통과하거나 CI 가 없으면 병합 관문을 본다.
+- **병합 관문**: 항목을 모두 지났는지 `## 🚦 병합 관문` 코멘트로 남기고 `claude-passed` 를 붙인다.
+  `CLAUDE_AUTO_MERGE: "on"` 이면 관문을 모두 지난 PR 을 리뷰한 커밋 그대로 머지한다.
 
 ## 착수와 정리
 
@@ -291,7 +306,7 @@ sequenceDiagram
 
 일꾼이 죽어 `claude-working` 이 남으면 2시간 뒤에 작업 중으로 보지 않는다.
 
-## PR 단계 라벨 다섯 개
+## PR 단계 라벨 여섯 개
 
 PR 이 지금 어느 단계에 있는지 라벨 하나로 보인다. 각 역할이 시작하거나 끝낼 때 바꾸고, PR 에는 늘 하나만 남는다.
 저장소에 없는 라벨은 처음 붙일 때 GitHub 이 만든다.
@@ -301,12 +316,14 @@ PR 이 지금 어느 단계에 있는지 라벨 하나로 보인다. 각 역할�
 | `claude-testing`   | 테스터               | 테스터가 돌고 있다                                        |
 | `claude-reviewing` | 리뷰어               | 리뷰어가 돌고 있다                                        |
 | `claude-fixing`    | 테스터, 리뷰어       | 일꾼에게 재작업을 맡겼다                                  |
-| `claude-passed`    | 리뷰어               | 리뷰를 통과했다. 머지는 사람이 한다                       |
-| `claude-halted`    | 일꾼, 테스터, 리뷰어 | 자동 진행이 멈췄다. 사람이 PR 의 마지막 코멘트를 확인한다 |
+| `claude-ci`        | 리뷰어               | 리뷰를 통과했다. watch 가 CI 와 병합 관문을 본다          |
+| `claude-passed`    | watch                | CI 와 관문까지 봤다. 머지는 관문 결과를 보고 사람이 한다  |
+| `claude-halted`    | 일꾼, 테스터, 리뷰어, watch | 자동 진행이 멈췄다. 사람이 PR 의 마지막 코멘트를 확인한다 |
 
 `claude-halted` 가 붙는 경우는 아래와 같다. 이유는 같은 때에 PR 코멘트로 남는다.
 
-- 재작업이 한도(`CLAUDE_MAX_ROUNDS`)에 닿았다.
+- 재작업이 한도(`CLAUDE_MAX_ROUNDS`)에 닿았다. CI 고치기가 한도(`CLAUDE_CI_FIX_MAX`)에 닿았다.
+- 병합 관문을 지났지만 GitHub 이 머지를 거절했다.
 - 다음 역할을 띄우지 못했다.
 - 판정을 읽지 못했거나, 리뷰어가 근거 부족(`BLOCKED`)으로 판정했다.
 - 테스트 명령(`CLAUDE_TEST_COMMAND`)이 설정에 없다.

@@ -1,0 +1,91 @@
+"""지켜보기의 판정 검사. 네트워크 없이 돕니다: python3 -m unittest discover -s watch/tests"""
+import importlib.machinery
+import importlib.util
+import unittest
+from pathlib import Path
+
+WATCH = Path(__file__).resolve().parent.parent / "watch"
+loader = importlib.machinery.SourceFileLoader("watch", str(WATCH))
+watch = importlib.util.module_from_spec(importlib.util.spec_from_loader("watch", loader))
+loader.exec_module(watch)
+
+BOT = {"login": "github-actions[bot]"}
+PERSON = {"login": "someone"}
+SHA = "a" * 40
+
+
+def pr(**changes):
+    base = {"number": 17, "base": {"ref": "develop"}, "head": {"sha": SHA, "ref": "claude/issue-5"},
+            "additions": 10, "deletions": 5, "changed_files": 2, "mergeable_state": "clean"}
+    return {**base, **changes}
+
+
+def failed_items(**changes):
+    checks = watch.gate_checks(pr(**changes), ["src/a.ts"], SHA, 0, "main", {})
+    return [text for text, ok in checks if not ok]
+
+
+class ResumeMarkTest(unittest.TestCase):
+    def test_엔진이_남긴_마지막_표시를_쓴다(self):
+        comments = [{"user": BOT, "body": "<!-- claude-resume at=1 run=2 -->"},
+                    {"user": BOT, "body": "<!-- claude-resume at=3 run=4 -->"}]
+        self.assertEqual(watch.resume_mark(comments), (3, 4))
+
+    def test_사람이_쓴_표시는_믿지_않는다(self):
+        comments = [{"user": PERSON, "body": "<!-- claude-resume at=1 run=999 -->"}]
+        self.assertIsNone(watch.resume_mark(comments))
+
+
+class CiResultTest(unittest.TestCase):
+    def test_실패가_하나라도_있으면_실패(self):
+        checks = [{"name": "a", "status": "completed", "conclusion": "success"},
+                  {"name": "b", "status": "in_progress", "conclusion": None},
+                  {"name": "c", "status": "completed", "conclusion": "failure"}]
+        result, failed = watch.ci_result(checks, [])
+        self.assertEqual((result, [check["name"] for check in failed]), ("failure", ["c"]))
+
+    def test_도는_검사가_있으면_기다린다(self):
+        checks = [{"name": "a", "status": "queued", "conclusion": None}]
+        self.assertEqual(watch.ci_result(checks, [])[0], "pending")
+        self.assertEqual(watch.ci_result([], [{"context": "x", "state": "pending"}])[0], "pending")
+
+    def test_검사가_없으면_통과(self):
+        self.assertEqual(watch.ci_result([], []), ("success", []))
+
+    def test_커밋_상태의_실패도_실패(self):
+        self.assertEqual(watch.ci_result([], [{"context": "ci/x", "state": "error"}])[0], "failure")
+
+
+class GateTest(unittest.TestCase):
+    def test_모드(self):
+        self.assertEqual(watch.merge_mode("true"), watch.Mode.ON)
+        self.assertEqual(watch.merge_mode("ON"), watch.Mode.ON)
+        self.assertEqual(watch.merge_mode("false"), watch.Mode.OFF)
+        self.assertEqual(watch.merge_mode(""), watch.Mode.OBSERVE)
+
+    def test_조건을_모두_지나면_걸린_항목이_없다(self):
+        self.assertEqual(failed_items(), [])
+
+    def test_기본_브랜치로_가는_PR_은_걸린다(self):
+        self.assertEqual(len(failed_items(base={"ref": "main"})), 1)
+
+    def test_리뷰_뒤에_커밋이_들어오면_걸린다(self):
+        self.assertEqual(len(failed_items(head={"sha": "b" * 40, "ref": "x"})), 1)
+
+    def test_크기와_충돌로_걸린다(self):
+        self.assertEqual(len(failed_items(additions=600)), 1)
+        self.assertEqual(len(failed_items(changed_files=31)), 1)
+        self.assertEqual(len(failed_items(mergeable_state="dirty")), 1)
+
+    def test_위험_경로(self):
+        names = ["src/a.ts", ".github/workflows/ci.yml", "db/migrations/1.sql", "web/package-lock.json", "app/.env.local"]
+        self.assertEqual(watch.risky_files(names, ""), names[1:])
+        self.assertEqual(watch.risky_files(["scripts/deploy.sh"], "scripts/*"), ["scripts/deploy.sh"])
+
+    def test_하루_상한(self):
+        checks = watch.gate_checks(pr(), [], SHA, 10, "main", {"CLAUDE_MERGE_DAILY_CAP": "10"})
+        self.assertEqual(len([text for text, ok in checks if not ok]), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

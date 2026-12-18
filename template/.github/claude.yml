@@ -68,12 +68,27 @@ CLAUDE_REVIEW_SKILLS: "code-reviewer"
 # 판정 형식 문서. 비우면 엔진의 review/review-contract.md 예요.
 # CLAUDE_REVIEW_CONTRACT: "docs/review-contract.md"
 
-# true 면 리뷰가 통과한 PR 을 자동으로 머지해요. 기본 브랜치로 가는 PR 은 머지하지 않아요.
-# CLAUDE_BASE_BRANCH 와 함께 쓰고, claude-review.yml 의 contents 권한을 write 로 바꿔요.
-# CLAUDE_AUTO_MERGE: "true"
 
 # 리뷰 지적이나 테스트 실패로 일꾼을 다시 띄우는 횟수. 리뷰와 테스트를 따로 세요. 비우면 3 이에요.
 # CLAUDE_MAX_ROUNDS: "3"
+
+# ── 지켜보기 (watch) ────────────────────────────────
+# 리뷰를 통과한 PR 의 CI 를 보고 병합 관문을 봐요. claude-dispatch.yml 의 watch 잡으로 돌아요.
+
+# 병합 관문. off 는 관문 없이 통과 라벨만, observe 는 관문 결과만 코멘트로, on 은 관문을 모두 지나면 머지해요.
+# 기본 브랜치로 가는 PR 은 머지하지 않아요 — CLAUDE_BASE_BRANCH 와 함께 써요. 비우면 observe 예요.
+# CLAUDE_AUTO_MERGE: "observe"
+
+# CI 가 실패하면 일꾼을 다시 띄우는 횟수. 비우면 2 예요.
+# CLAUDE_CI_FIX_MAX: "2"
+
+# 자동 병합할 PR 의 상한. 비우면 바뀐 줄 500, 파일 30, 하루 10건이에요.
+# CLAUDE_MERGE_MAX_LINES: "500"
+# CLAUDE_MERGE_MAX_FILES: "30"
+# CLAUDE_MERGE_DAILY_CAP: "10"
+
+# 자동 병합하지 않을 경로를 더해요. 공백으로 나눠요. CI 설정, 마이그레이션, lock, .env 같은 고정 목록은 늘 들어가요.
+# CLAUDE_MERGE_RISK_PATHS: "scripts/* infra/*"
 
 # ── 그 밖 ───────────────────────────────────────────
 

@@ -1,8 +1,9 @@
 import { expect, test } from "vitest";
 
-import { runBelongsToIssue } from "./stage";
+import { runBelongsToIssue, stageOfIssue } from "./stage";
 
-import type { WorkflowRun } from "@/types/github";
+import { Progress, Stage } from "@/features/dashboard/types/stage";
+import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
 
 function createRun(path: string, displayTitle: string): WorkflowRun {
   return {
@@ -29,4 +30,33 @@ test("실행 이름 끝의 issue/PR 번호로 이슈의 실행을 가린다", ()
   // PR 번호 10 은 이슈 번호 10 이 아니다
   expect(runBelongsToIssue(testRun, 10, [])).toBe(false);
   expect(runBelongsToIssue(dispatchRun, 5, [])).toBe(false);
+});
+
+function labels(...names: string[]): Label[] {
+  return names.map((name: string) => ({ name: name }));
+}
+
+test("사용량 한도 라벨이 있으면 쉬는 중이고, PR 이 없으면 작업 단계로 본다", () => {
+  const issue: Issue = {
+    number: 7, title: "", state: "open", created_at: "", updated_at: "", html_url: "", body: "",
+    labels: labels("claude", "claude-sent", "claude-limit"),
+  };
+  const pullRequest: PullRequest = {
+    number: 10, title: "", state: "open", html_url: "", head: { ref: "" }, base: { ref: "" },
+    labels: labels("claude-reviewing", "claude-limit"),
+  };
+
+  expect(stageOfIssue(issue, null, [])).toEqual({ progress: Progress.LIMITED, stage: Stage.WORK });
+  expect(stageOfIssue({ ...issue, labels: [] }, pullRequest, [])).toEqual({ progress: Progress.LIMITED, stage: Stage.REVIEW });
+});
+
+test("리뷰를 통과한 PR 은 CI 단계다", () => {
+  const issue: Issue = {
+    number: 5, title: "", state: "open", created_at: "", updated_at: "", html_url: "", body: "", labels: [],
+  };
+  const pullRequest: PullRequest = {
+    number: 10, title: "", state: "open", html_url: "", head: { ref: "" }, base: { ref: "" }, labels: labels("claude-ci"),
+  };
+
+  expect(stageOfIssue(issue, pullRequest, [])).toEqual({ progress: Progress.WAITING, stage: Stage.CI });
 });

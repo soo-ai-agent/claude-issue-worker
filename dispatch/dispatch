@@ -19,6 +19,7 @@ from github import (CLAUDE_LABEL, QUESTION_MARK, SENT_LABEL, START_MARK, WORKING
                     download_issue, has_done_checklist, human_replied, is_working, issue_prompt, read_issue, github_api)
 
 WORK_WORKFLOW: str = os.environ.get("CLAUDE_WORK_WORKFLOW", "claude-work.yml")
+LIMIT_LABEL: str = "claude-limit"
 
 QUESTION_COMMENT: str = f"""{QUESTION_MARK}. 무엇을 만들면 끝인지(완료 기준)가 없어 착수하지 않았어요.
 아래를 채워 이 이슈에 **코멘트로** 답해 주세요. 답이 달리면 다음 확인 때 착수해요.
@@ -42,6 +43,9 @@ def main() -> int:
     for issue in issues:
         if is_working(issue, now):
             worker_is_free = False
+    # 사용량 한도로 멈춘 실행이 있으면 새 이슈도 한도에 걸려요 — watch 가 다시 돌릴 때까지 기다려요
+    if github_api(f"issues?labels={LIMIT_LABEL}&state=open&per_page=1"):
+        worker_is_free = False
     started: int = 0
     asked: int = 0
 
@@ -57,7 +61,7 @@ def main() -> int:
             continue
 
         if not worker_is_free:
-            print(f"issue #{issue.number} 대기: 앞 이슈 작업 중", file=sys.stderr)
+            print(f"issue #{issue.number} 대기: 앞 이슈 작업 중이거나 사용량 한도", file=sys.stderr)
             continue
 
         start_work(issue)

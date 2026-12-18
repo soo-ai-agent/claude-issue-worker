@@ -4,15 +4,15 @@
 
 ## 폴더
 
-| 폴더                                                 | 내용                                               |
-|------------------------------------------------------|----------------------------------------------------|
-| `dispatch/`, `work/`, `test/`, `review/`, `cleanup/` | 역할 하나의 프로그램과 README                      |
-| `status/`                                            | 대시보드 화면(React, Vite 로 빌드한다)              |
-| `shared/`                                            | 일꾼, 테스터, 리뷰어가 함께 쓰는 셸 함수           |
-| `tests/`                                             | 세 역할을 끝까지 돌려 보는 검사                    |
-| `.github/workflows/`                                 | 역할을 GitHub Actions 에서 돌리는 워크플로 여섯 개 |
-| `template/`                                          | 작업 저장소에 복사할 파일                          |
-| `docs/`                                              | 문서                                               |
+| 폴더                                                           | 내용                                                |
+|----------------------------------------------------------------|-----------------------------------------------------|
+| `dispatch/`, `work/`, `test/`, `review/`, `cleanup/`, `watch/` | 역할 하나의 프로그램과 README                       |
+| `status/`                                                      | 대시보드 화면(React, Vite 로 빌드한다)               |
+| `shared/`                                                      | 일꾼, 테스터, 리뷰어가 함께 쓰는 셸 함수            |
+| `tests/`                                                       | 세 역할을 끝까지 돌려 보는 검사                     |
+| `.github/workflows/`                                           | 역할을 GitHub Actions 에서 돌리는 워크플로 일곱 개  |
+| `template/`                                                    | 작업 저장소에 복사할 파일                           |
+| `docs/`                                                        | 문서                                                |
 
 역할 폴더끼리는 서로의 파일을 읽지 않는다. 함께 쓰는 것은 `shared/` 에만 둔다.
 
@@ -20,11 +20,12 @@
 |----------------------------------|----------------------------------------------------------------------------|
 | `shared/lib.sh`                  | 설정 읽기, GitHub API 호출, Claude 인자 조립, 단계 라벨, 멈춤 알림         |
 | `shared/next-role.sh`            | 다음 역할을 띄우는 순서, 워크플로 파일 이름, 코멘트 제목, 재작업 한도 처리 |
+| `shared/claude-limit.js`         | Claude 실행 기록에서 사용량 한도와 리셋 시각을 읽는다                      |
 
 역할의 순서를 바꾸거나 코멘트 제목을 바꿀 때는 `shared/next-role.sh` 만 고친다.
 
 GitHub 은 다른 저장소가 부르는 워크플로를 저장소 맨 위 `.github/workflows/` 에서만 찾는다.
-그래서 워크플로 다섯 개는 역할 폴더가 아니라 맨 위에 모여 있다.
+그래서 워크플로는 역할 폴더가 아니라 맨 위에 모여 있다.
 
 ## 역할끼리 이어지는 방법
 
@@ -79,6 +80,7 @@ flowchart LR
 ```bash
 cd dispatch && python3 -m unittest discover -s tests
 cd cleanup && python3 -m unittest discover -s tests
+cd watch && python3 -m unittest discover -s tests
 cd test && python3 -m unittest discover -s tests
 python3 -m unittest discover -s tests # 일꾼, 테스터, 리뷰어를 가짜 GitHub API 와 가짜 Claude 로 돌린다
 ```

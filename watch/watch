@@ -1,0 +1,400 @@
+#!/usr/bin/env python3
+"""지켜보기. 착수 워크플로가 돌 때마다 함께 돕니다. Claude 를 부르지 않습니다.
+
+하는 일:
+    1. 사용량 한도로 멈춘 실행(claude-limit 라벨)을 리셋 시각이 지나면 다시 돌립니다.
+    2. 리뷰를 통과한 PR(claude-ci 라벨)의 CI 를 봅니다.
+       실패하면 실패 로그 끝을 붙여 일꾼의 수정 노드를 띄우고,
+       통과하면(CI 가 없어도) 병합 관문을 봅니다.
+
+병합 관문(CLAUDE_AUTO_MERGE):
+    off      관문을 보지 않고 통과 라벨만 붙입니다. 머지는 사람이 합니다.
+    observe  기본. 관문을 보고 결과를 코멘트로 남기지만 머지하지 않습니다.
+    on       관문을 모두 지나면 리뷰한 커밋 그대로 머지합니다. 예전 값 "true" 도 on 입니다.
+"""
+import fnmatch
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+API: str = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+REPOSITORY: str = os.environ.get("GITHUB_REPOSITORY", "")
+TOKEN: str = os.environ.get("GITHUB_TOKEN", "")
+BOT_LOGIN: str = os.environ.get("CLAUDE_BOT_LOGIN", "github-actions")
+
+LIMIT_LABEL: str = "claude-limit"
+CI_LABEL: str = "claude-ci"
+STEP_LABELS: tuple[str, ...] = ("claude-testing", "claude-reviewing", "claude-fixing", CI_LABEL,
+                                "claude-passed", "claude-halted")
+RESUME_MARK = re.compile(r"<!-- claude-resume at=(\d+) run=(\d+) -->")
+REVIEW_MARK = re.compile(r"<!-- claude-review sha=([0-9a-f]{40}) -->")
+CI_FIX_TITLE: str = "## 🛠 CI 실패"
+GATE_TITLE: str = "## 🚦 병합 관문"
+FAILED_CONCLUSIONS: tuple[str, ...] = ("failure", "timed_out", "cancelled", "action_required", "startup_failure")
+LOG_LINES: int = 60
+LOG_LINE_MAX_LENGTH: int = 300
+MAX_LOGS: int = 3
+
+# 사람이 봐야 하는 경로. fnmatch 의 * 는 / 도 넘어요. CLAUDE_MERGE_RISK_PATHS 로 더해요
+RISK_PATHS: tuple[str, ...] = (
+    ".github/*", ".claude/*", "CLAUDE.md", "*/CLAUDE.md", "AGENTS.md",
+    "*migration*", "*.sql", ".env*", "*/.env*", "*.pem", "*.key", "*secret*", "*credential*",
+    "Dockerfile*", "*/Dockerfile*", "*docker-compose*", "*.tf", "*k8s/*", "*helm/*",
+    "package.json", "*/package.json", "*lock.json", "*.lock", "*lock.yaml", "requirements*.txt", "pyproject.toml",
+    "go.mod", "go.sum", "Cargo.toml", "build.gradle*", "pom.xml",
+)
+
+
+class Mode:
+    OFF = "off"
+    OBSERVE = "observe"
+    ON = "on"
+
+
+def main() -> int:
+    settings: dict[str, str] = read_settings()
+    now: datetime = datetime.now(timezone.utc)
+    for item in open_items(LIMIT_LABEL):
+        resume_if_reset(item["number"], now)
+    for item in open_items(CI_LABEL):
+        if "pull_request" in item:
+            watch_ci(item["number"], settings, now)
+    return 0
+
+
+# ── GitHub ────────────────────────────────────────────
+
+
+class DropAuthOnRedirect(urllib.request.HTTPRedirectHandler):
+    """잡 로그는 서명된 저장소 주소로 넘겨집니다. 그곳에 토큰을 보내면 거절당하고 토큰도 샙니다."""
+
+    def redirect_request(self, request, fp, code, msg, headers, new_url):
+        new_request = super().redirect_request(request, fp, code, msg, headers, new_url)
+        if new_request is not None:
+            new_request.remove_header("Authorization")
+        return new_request
+
+
+OPENER = urllib.request.build_opener(DropAuthOnRedirect)
+
+
+def github_api(path: str, data: dict | None = None, method: str = "GET", raw: bool = False):
+    """저장소 아래 REST 경로를 부릅니다.
+
+    Args:
+        path: 저장소 아래 경로.
+        data: JSON 으로 보낼 요청 본문.
+        method: HTTP 메서드.
+        raw: True 면 응답을 글로 돌려줍니다.
+
+    Returns:
+        JSON 응답(raw 면 글). 응답이 비면 None.
+    """
+    request_body: bytes | None = None
+    if data is not None:
+        request_body = json.dumps(data).encode()
+    request = urllib.request.Request(
+        f"{API}/repos/{REPOSITORY}/{path}", method=method, data=request_body,
+        headers={"Authorization": f"Bearer {TOKEN}", "Accept": "application/vnd.github+json"})
+    response_body: bytes = OPENER.open(request).read()
+    if raw:
+        return response_body.decode(errors="replace")
+    if not response_body:
+        return None
+    return json.loads(response_body)
+
+
+def all_pages(path: str) -> list[dict]:
+    items: list[dict] = []
+    page: int = 1
+    separator: str = "&" if "?" in path else "?"
+    while True:
+        page_items: list[dict] = github_api(f"{path}{separator}per_page=100&page={page}")
+        items.extend(page_items)
+        if len(page_items) < 100:
+            return items
+        page += 1
+
+
+def open_items(label: str) -> list[dict]:
+    return all_pages(f"issues?labels={label}&state=open")
+
+
+def write_comment(number: int, body: str) -> None:
+    github_api(f"issues/{number}/comments", method="POST", data={"body": body})
+
+
+def set_step_label(number: int, new_label: str) -> None:
+    for label in STEP_LABELS:
+        if label != new_label:
+            try:
+                github_api(f"issues/{number}/labels/{label}", method="DELETE")
+            except urllib.error.HTTPError:
+                pass
+    github_api(f"issues/{number}/labels", method="POST", data={"labels": [new_label]})
+
+
+def is_bot(comment: dict) -> bool:
+    login: str = (comment.get("user") or {}).get("login", "")
+    return login.removesuffix("[bot]") == BOT_LOGIN.removesuffix("[bot]")
+
+
+def read_settings() -> dict[str, str]:
+    """작업 저장소의 설정 파일을 읽습니다. 환경변수가 이기고, 앞 파일이 뒤 파일을 이깁니다(셸 역할과 같음).
+
+    Returns:
+        이름과 값. 파일이 없거나 PyYAML 이 없으면 환경변수만.
+    """
+    settings: dict[str, str] = {}
+    paths: list[str] = os.environ.get("CLAUDE_SETTINGS", ".github/claude.yml").split()
+    for path in reversed(paths):
+        try:
+            import yaml
+            values = yaml.safe_load(read_file_text(path)) or {}
+            values = values.get("variables") or values
+        except Exception as error:  # 설정을 못 읽어도 지켜보기는 기본값으로 돌아요
+            print(f"설정 파일을 읽지 못했어요({path}) — 엔진 기본값으로 돌아요: {error}", file=sys.stderr)
+            continue
+        for name, value in values.items():
+            if isinstance(value, (dict, list)):
+                continue
+            settings[str(name)] = str(value)
+    for name, value in os.environ.items():
+        if name.startswith("CLAUDE_"):
+            settings[name] = value
+    return settings
+
+
+def read_file_text(path: str) -> str:
+    request = urllib.request.Request(
+        f"{API}/repos/{REPOSITORY}/contents/{path}",
+        headers={"Authorization": f"Bearer {TOKEN}", "Accept": "application/vnd.github.raw+json"})
+    return OPENER.open(request).read().decode()
+
+
+def setting_number(settings: dict[str, str], name: str, default: int) -> int:
+    try:
+        return int(settings.get(name, default))
+    except ValueError:
+        return default
+
+
+# ── 사용량 한도 ───────────────────────────────────────
+
+
+def resume_mark(comments: list[dict]) -> tuple[int, int] | None:
+    """엔진이 남긴 마지막 재개 표시(리셋 시각, 실행 번호)를 찾습니다. 사람이 쓴 표시는 믿지 않습니다."""
+    for comment in reversed(comments):
+        if not is_bot(comment):
+            continue
+        found = RESUME_MARK.search(comment.get("body") or "")
+        if found:
+            return int(found.group(1)), int(found.group(2))
+    return None
+
+
+def resume_if_reset(number: int, now: datetime) -> None:
+    mark: tuple[int, int] | None = resume_mark(all_pages(f"issues/{number}/comments"))
+    if mark is None:
+        print(f"#{number} 한도 라벨이 있지만 재개 표시가 없어요 — 라벨만 떼요", file=sys.stderr)
+        github_api(f"issues/{number}/labels/{LIMIT_LABEL}", method="DELETE")
+        return
+    reset_epoch, run_id = mark
+    if now.timestamp() < reset_epoch:
+        print(f"#{number} 한도 리셋 대기", file=sys.stderr)
+        return
+    github_api(f"actions/runs/{run_id}/rerun", method="POST")
+    github_api(f"issues/{number}/labels/{LIMIT_LABEL}", method="DELETE")
+    write_comment(number, f"▶️ 사용량 한도가 풀려 멈췄던 실행을 다시 돌려요 — 실행 {run_id}")
+    print(f"#{number} 실행 {run_id} 다시 돌림", file=sys.stderr)
+
+
+# ── CI ───────────────────────────────────────────────
+
+
+def engine_run_ids(sha: str) -> set[int]:
+    """이 커밋에서 돈 엔진 워크플로(claude-*) 실행 번호. 엔진의 검사는 CI 로 치지 않습니다."""
+    runs: list[dict] = github_api(f"actions/runs?head_sha={sha}&per_page=100")["workflow_runs"]
+    return {run["id"] for run in runs if run["name"].startswith("claude")}
+
+
+def is_engine_check(check: dict, engine_runs: set[int]) -> bool:
+    url: str = check.get("details_url") or ""
+    return any(f"/actions/runs/{run_id}/" in url for run_id in engine_runs)
+
+
+def ci_result(checks: list[dict], statuses: list[dict]) -> tuple[str, list[dict]]:
+    """검사와 커밋 상태를 하나로 판정합니다.
+
+    Returns:
+        ("failure", 실패한 검사) / ("pending", []) / ("success", []). 검사가 없으면 success.
+    """
+    failed: list[dict] = [check for check in checks if check["conclusion"] in FAILED_CONCLUSIONS]
+    failed += [{"name": status["context"], "html_url": status.get("target_url") or "", "id": None}
+               for status in statuses if status["state"] in ("failure", "error")]
+    if failed:
+        return "failure", failed
+    if any(check["status"] != "completed" for check in checks):
+        return "pending", []
+    if any(status["state"] == "pending" for status in statuses):
+        return "pending", []
+    return "success", []
+
+
+def watch_ci(number: int, settings: dict[str, str], now: datetime) -> None:
+    pr: dict = github_api(f"pulls/{number}")
+    sha: str = pr["head"]["sha"]
+    engine_runs: set[int] = engine_run_ids(sha)
+    checks: list[dict] = [check for check in github_api(f"commits/{sha}/check-runs?per_page=100")["check_runs"]
+                          if not is_engine_check(check, engine_runs)]
+    statuses: list[dict] = github_api(f"commits/{sha}/status")["statuses"]
+    result, failed = ci_result(checks, statuses)
+    print(f"PR #{number} CI {result}", file=sys.stderr)
+    if result == "failure":
+        ask_fix_after_ci(pr, failed, settings)
+    elif result == "success":
+        run_gate(pr, settings, now)
+
+
+def log_tail(check: dict) -> str:
+    if check.get("id") is None or "/actions/runs/" not in (check.get("details_url") or ""):
+        return ""
+    try:
+        text: str = github_api(f"actions/jobs/{check['id']}/logs", raw=True)
+    except urllib.error.HTTPError:
+        return ""
+    lines: list[str] = [line[:LOG_LINE_MAX_LENGTH] for line in text.splitlines()[-LOG_LINES:]]
+    return "\n".join(lines)
+
+
+def ci_fix_request(failed: list[dict], round_text: str) -> str:
+    parts: list[str] = [f"{CI_FIX_TITLE} ({round_text})", "", "PR 의 CI 가 실패했어요. 아래 실패만 고쳐 주세요.", ""]
+    for check in failed:
+        parts.append(f"- {check['name']}: {check.get('html_url') or ''}")
+    for check in failed[:MAX_LOGS]:
+        tail: str = log_tail(check)
+        if tail:
+            parts += ["", f"### {check['name']} 로그 끝", "", "````text", tail, "````"]
+    return "\n".join(parts)
+
+
+def ask_fix_after_ci(pr: dict, failed: list[dict], settings: dict[str, str]) -> None:
+    number: int = pr["number"]
+    max_rounds: int = setting_number(settings, "CLAUDE_CI_FIX_MAX", 2)
+    rounds: int = sum(1 for comment in all_pages(f"issues/{number}/comments")
+                      if is_bot(comment) and (comment.get("body") or "").startswith(CI_FIX_TITLE))
+    names: str = ", ".join(check["name"] for check in failed)
+    if rounds >= max_rounds:
+        write_comment(number, f"⚠️ CI 가 실패했어요({names}). 고치기를 {rounds}번 했으니 사람이 이어받아 주세요.")
+        set_step_label(number, "claude-halted")
+        return
+    request: str = ci_fix_request(failed, f"{rounds + 1}/{max_rounds}")
+    write_comment(number, request)
+    inputs: dict[str, str] = {"node": "fix", "prompt": request, "branch": pr["head"]["ref"],
+                              "context_type": "pr", "context_number": str(number)}
+    workflow: str = settings.get("CLAUDE_WORK_WORKFLOW", "claude-work.yml")
+    github_api(f"actions/workflows/{workflow}/dispatches", method="POST",
+               data={"ref": github_api("")["default_branch"], "inputs": inputs})
+    set_step_label(number, "claude-fixing")
+
+
+# ── 병합 관문 ─────────────────────────────────────────
+
+
+def merge_mode(value: str) -> str:
+    value = value.strip().lower()
+    if value in ("true", "on"):
+        return Mode.ON
+    if value in ("false", "off"):
+        return Mode.OFF
+    return Mode.OBSERVE
+
+
+def risky_files(file_names: list[str], extra_patterns: str) -> list[str]:
+    patterns: list[str] = [*RISK_PATHS, *extra_patterns.split()]
+    return [name for name in file_names
+            if any(fnmatch.fnmatch(name.lower(), pattern.lower()) for pattern in patterns)]
+
+
+def reviewed_sha(comments: list[dict]) -> str:
+    for comment in reversed(comments):
+        found = REVIEW_MARK.search(comment.get("body") or "") if is_bot(comment) else None
+        if found:
+            return found.group(1)
+    return ""
+
+
+def merged_today(now: datetime, time_zone: ZoneInfo) -> int:
+    today = now.astimezone(time_zone).date()
+    count: int = 0
+    for pr in github_api("pulls?state=closed&sort=updated&direction=desc&per_page=100"):
+        merged_at: str | None = pr.get("merged_at")
+        if not merged_at:
+            continue
+        merged: datetime = datetime.fromisoformat(merged_at.replace("Z", "+00:00"))
+        if merged.astimezone(time_zone).date() == today and is_bot({"user": pr.get("merged_by")}):
+            count += 1
+    return count
+
+
+def gate_checks(pr: dict, file_names: list[str], reviewed: str, merged_count: int, default_branch: str,
+                settings: dict[str, str]) -> list[tuple[str, bool]]:
+    """관문 항목과 통과 여부. 하나라도 False 면 사람이 머지합니다."""
+    max_lines: int = setting_number(settings, "CLAUDE_MERGE_MAX_LINES", 500)
+    max_files: int = setting_number(settings, "CLAUDE_MERGE_MAX_FILES", 30)
+    daily_cap: int = setting_number(settings, "CLAUDE_MERGE_DAILY_CAP", 10)
+    lines: int = pr["additions"] + pr["deletions"]
+    risky: list[str] = risky_files(file_names, settings.get("CLAUDE_MERGE_RISK_PATHS", ""))
+    risky_text: str = "없음" if not risky else ", ".join(risky[:5])
+    return [
+        (f"기본 브랜치({default_branch})로 가지 않음 — 대상 {pr['base']['ref']}", pr["base"]["ref"] != default_branch),
+        ("리뷰한 커밋이 지금 커밋과 같음", reviewed == pr["head"]["sha"]),
+        ("CI 통과(CI 가 없으면 통과로 봄)", True),
+        (f"바뀐 줄 {lines} ≤ {max_lines}", lines <= max_lines),
+        (f"바뀐 파일 {pr['changed_files']} ≤ {max_files}", pr["changed_files"] <= max_files),
+        (f"위험 경로 {risky_text}", not risky),
+        (f"충돌·보호 규칙 없음 — {pr['mergeable_state']}", pr["mergeable_state"] == "clean"),
+        (f"오늘 자동 병합 {merged_count} < {daily_cap}", merged_count < daily_cap),
+    ]
+
+
+def run_gate(pr: dict, settings: dict[str, str], now: datetime) -> None:
+    number: int = pr["number"]
+    mode: str = merge_mode(settings.get("CLAUDE_AUTO_MERGE", Mode.OBSERVE))
+    if mode == Mode.OFF:
+        set_step_label(number, "claude-passed")
+        return
+    if pr.get("mergeable") is None:
+        print(f"PR #{number} GitHub 이 아직 병합 가능 여부를 계산 중 — 다음에 봐요", file=sys.stderr)
+        return
+    time_zone = ZoneInfo(settings.get("CLAUDE_TIME_ZONE", "Asia/Seoul"))
+    file_names: list[str] = [file["filename"] for file in all_pages(f"pulls/{number}/files")]
+    checks = gate_checks(pr, file_names, reviewed_sha(all_pages(f"issues/{number}/comments")),
+                         merged_today(now, time_zone), github_api("")["default_branch"], settings)
+    passed: bool = all(ok for _, ok in checks)
+    lines: list[str] = [f"- {'✅' if ok else '❌'} {text}" for text, ok in checks]
+    if not passed:
+        outcome = "걸린 항목이 있어 머지는 사람이 해요."
+    elif mode == Mode.OBSERVE:
+        outcome = "관찰 모드예요 — 켜져 있었다면 자동으로 머지했을 거예요. 머지는 사람이 해요."
+    else:
+        outcome = f"모두 지났어요 — {pr['head']['sha'][:7]} 를 머지해요."
+    write_comment(number, "\n".join([f"{GATE_TITLE} ({mode})", "", *lines, "", outcome]))
+    set_step_label(number, "claude-passed")
+    if not passed or mode != Mode.ON:
+        return
+    try:
+        github_api(f"pulls/{number}/merge", method="PUT",
+                   data={"merge_method": settings.get("CLAUDE_MERGE_METHOD", "merge"), "sha": pr["head"]["sha"]})
+    except urllib.error.HTTPError as error:
+        write_comment(number, f"⚠️ 관문은 지났지만 머지하지 못했어요({error.code}). 다시 시도하지 않아요 — 사람이 확인해 주세요.")
+        set_step_label(number, "claude-halted")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

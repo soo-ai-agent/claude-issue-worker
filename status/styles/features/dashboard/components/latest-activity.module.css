@@ -1,0 +1,24 @@
+.activity {
+  margin: 0 0 16px;
+}
+
+.title {
+  margin: 0 0 6px;
+}
+
+.when {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.log {
+  margin: 0;
+  padding: 8px 12px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 12px;
+  white-space: pre;
+}

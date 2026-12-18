@@ -18,7 +18,9 @@ function stepState(stage: Stage, state: StageState): string {
 }
 
 /** 이슈가 지나는 단계를 순서대로 그리고, 지금 있는 단계를 표시합니다. */
-export function StageFlow({ state }: { state: StageState }): JSX.Element {
+export function StageFlow(
+  { state, rounds }: { state: StageState; rounds: Partial<Record<Stage, number>> },
+): JSX.Element {
   return (
     <>
       <ol className={styles.flow}>
@@ -32,10 +34,11 @@ export function StageFlow({ state }: { state: StageState }): JSX.Element {
           >
             <span className={styles.stage}>{STAGE_TEXT[stage]}</span>
             <span className={styles.module}>{MODULE_TEXT[stage]}</span>
+            {(rounds[stage] ?? 0) > 0 ? <span className={styles.rounds}>{rounds[stage]}회</span> : null}
           </li>
         ))}
       </ol>
-      <p className={styles.note}>테스트나 리뷰가 실패하면 작업으로 돌아가요.</p>
+      <p className={styles.note}>테스트, 리뷰, CI 가 실패하면 작업으로 돌아가요. 사용량 한도에 걸리면 리셋 뒤 이어서 돌아요.</p>
     </>
   );
 }

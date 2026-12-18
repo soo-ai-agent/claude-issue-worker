@@ -194,6 +194,7 @@ ${command_note}
     echo "⚠ Claude 가 실패로 끝났어요 — 판정 줄이 없으면 사람에게 넘깁니다" >&2
   fi
   finish_activity_comment
+  stop_if_usage_limit "$PR_NUMBER"
   node "$SHARED_DIR/claude-result.js" > /tmp/test-report.md
   cat /tmp/test-report.md
 }

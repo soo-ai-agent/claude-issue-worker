@@ -6,6 +6,7 @@ const TONE_BY_PROGRESS: Record<Progress, StatusTone> = {
   [Progress.RUNNING]: StatusTone.RUNNING,
   [Progress.WAITING]: StatusTone.DONE,
   [Progress.NEEDS_PERSON]: StatusTone.WAITING,
+  [Progress.LIMITED]: StatusTone.WAITING,
 };
 
 export function toneOfStage(state: StageState): StatusTone {

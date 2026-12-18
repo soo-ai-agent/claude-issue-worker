@@ -11,7 +11,7 @@ flowchart TD
     a[PR 의 변경과 리뷰 규칙을 모은다] --> b[Claude 가 판정한다]
     b --> c[리뷰를 PR 에 코멘트로 남긴다]
     c --> v{판정}
-    v -->|APPROVED| ok[끝. 머지는 사람이 한다]
+    v -->|APPROVED| ok[claude-ci 를 붙인다. CI 와 병합 관문은 watch 가 본다]
     v -->|CHANGES_REQUESTED| n{"리뷰 횟수가 한도(3번)에 닿았다"}
     n -->|아니오| fix[일꾼을 다시 띄운다]
     n -->|예| human[멈추고 사람에게 알린다]

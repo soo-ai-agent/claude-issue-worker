@@ -285,7 +285,7 @@ claude_options() {
   echo "$options"
 }
 
-STEP_LABELS="claude-testing claude-reviewing claude-fixing claude-passed claude-halted"
+STEP_LABELS="claude-testing claude-reviewing claude-fixing claude-ci claude-passed claude-halted"
 
 set_step_label() {
   local pr_number="$1" new_label="$2" old_label
@@ -471,4 +471,27 @@ print_diff_and_request() {
   echo
   echo "## PR 요청"
   cat /tmp/request.md
+}
+
+LIMIT_LABEL=claude-limit
+
+# Claude 가 사용량 한도로 멈췄으면 이 실행을 다시 돌릴 시각을 남기고 조용히 끝낸다.
+# 착수의 watch 가 그 시각이 지나면 이 실행을 다시 돌린다(actions/runs/<id>/rerun)
+stop_if_usage_limit() {
+  local issue_or_pr_number="$1" reset_epoch reset_text
+  reset_epoch=$(node "$SHARED_DIR/claude-limit.js")
+  if [ -z "$reset_epoch" ]; then
+    return 0
+  fi
+  reset_text=$(TZ="${CLAUDE_TIME_ZONE:-Asia/Seoul}" date -d "@${reset_epoch}" '+%m/%d %H:%M')
+  echo "사용량 한도 — ${reset_text} 뒤 다시 돌아요" >&2
+  write_summary "⏸ 사용량 한도 — ${reset_text} 뒤 다시 돌아요"
+  if [ -z "$issue_or_pr_number" ] || [ -z "$GITHUB_RUN_ID" ]; then
+    exit 1
+  fi
+  printf '⏸ 사용량 한도에 걸려 멈췄어요. %s 뒤 이 실행을 다시 돌려요.\n<!-- claude-resume at=%s run=%s -->\n' \
+    "$reset_text" "$reset_epoch" "$GITHUB_RUN_ID" > /tmp/limit-comment.md
+  write_comment "$issue_or_pr_number" /tmp/limit-comment.md
+  github_api POST "issues/${issue_or_pr_number}/labels" --data "{\"labels\":[\"${LIMIT_LABEL}\"]}" >/dev/null
+  exit 0
 }

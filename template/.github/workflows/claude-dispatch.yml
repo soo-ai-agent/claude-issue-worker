@@ -39,6 +39,20 @@ jobs:
       pull-requests: write
     uses: soo-ai-agent/claude-issue-worker/.github/workflows/cleanup.yml@main
 
+  # 지켜보기 — 사용량 한도로 멈춘 실행을 리셋 뒤 다시 돌리고, 리뷰를 통과한 PR 의 CI 를 봐요.
+  #   CI 가 실패하면 일꾼에게 고치게 하고, 통과하면 병합 관문(CLAUDE_AUTO_MERGE)을 봐요
+  watch:
+    needs: dispatch
+    if: always()
+    permissions:
+      contents: write # 병합 관문이 머지해요(CLAUDE_AUTO_MERGE: "on" 일 때만)
+      issues: write
+      pull-requests: write
+      checks: read
+      statuses: read
+      actions: write # 멈춘 실행을 다시 돌리고, CI 실패를 고칠 일꾼을 띄워요
+    uses: soo-ai-agent/claude-issue-worker/.github/workflows/watch.yml@main
+
   # 대시보드 — 주석을 풀면 claude-dispatch 가 돌 때마다 GitHub Pages 에 대시보드 파일을 올려요.
   #   먼저 저장소 Settings > Pages 의 Source 를 "GitHub Actions" 로 바꿔요.
   #   올리는 파일에는 저장소 내용이 없어요. 페이지를 연 사람이 넣은 토큰으로 GitHub 에서 읽어요.

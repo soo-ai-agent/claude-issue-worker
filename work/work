@@ -60,6 +60,7 @@ main() {
   write_prompt_comment "$CLAUDE_CONTEXT_NUMBER" 일꾼 /tmp/prompt.txt
   run_claude
   finish_activity_comment
+  stop_if_usage_limit "$CLAUDE_CONTEXT_NUMBER"
 
   move_spec_to_issue
   commit_remaining_changes

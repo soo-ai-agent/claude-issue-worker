@@ -10,6 +10,7 @@ export const STAGE_TEXT: Record<Stage, string> = {
   [Stage.WORK]: "작업",
   [Stage.TEST]: "테스트",
   [Stage.REVIEW]: "리뷰",
+  [Stage.CI]: "CI·관문",
   [Stage.MERGE]: "머지 대기",
   [Stage.CLOSED]: "닫힘",
   [Stage.PERSON]: "사람 확인 필요",
@@ -20,18 +21,20 @@ export const MODULE_TEXT: Record<Stage, string> = {
   [Stage.WORK]: "일꾼",
   [Stage.TEST]: "테스터",
   [Stage.REVIEW]: "리뷰어",
+  [Stage.CI]: "지켜보기",
   [Stage.MERGE]: "사람",
   [Stage.CLOSED]: "사람",
   [Stage.PERSON]: "사람",
 };
 
 export const FLOW_STAGES: readonly Stage[] = [
-  Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.MERGE, Stage.CLOSED,
+  Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI, Stage.MERGE, Stage.CLOSED,
 ];
 
 export const ACTIVE_STAGES: readonly Stage[] = [Stage.WORK, Stage.TEST, Stage.REVIEW];
 
 const TEST_WORKFLOW_FILE: string = "claude-test.yml";
+const LIMIT_LABEL: string = "claude-limit";
 
 const STAGE_BY_WORKFLOW_FILE: Record<string, Stage> = {
   "claude-work.yml": Stage.WORK,
@@ -41,6 +44,7 @@ const STAGE_BY_WORKFLOW_FILE: Record<string, Stage> = {
 
 const STAGE_BY_PULL_REQUEST_LABEL: readonly (readonly [string, Stage])[] = [
   ["claude-passed", Stage.MERGE],
+  ["claude-ci", Stage.CI],
   ["claude-testing", Stage.TEST],
   ["claude-reviewing", Stage.REVIEW],
   ["claude-fixing", Stage.WORK],
@@ -114,6 +118,17 @@ export function testRunsOfIssue(
  * @returns 단계와 진행 상태.
  */
 export function stageOfIssue(issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[]): StageState {
+  const state: StageState = stageWithoutLimit(issue, pullRequest, runs);
+  const labels: Label[] = [...issue.labels, ...(pullRequest === null ? [] : pullRequest.labels)];
+  if (state.progress !== Progress.RUNNING && labelNames(labels).includes(LIMIT_LABEL)) {
+    // PR 이 없으면 라벨만으로는 사람 확인으로 보이지만, 한도로 멈춘 것은 일꾼이다
+    const stage: Stage = state.progress === Progress.NEEDS_PERSON ? Stage.WORK : state.stage;
+    return { progress: Progress.LIMITED, stage: stage };
+  }
+  return state;
+}
+
+function stageWithoutLimit(issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[]): StageState {
   if (issue.state === "closed") {
     return { progress: Progress.WAITING, stage: Stage.CLOSED };
   }
@@ -204,6 +219,12 @@ export function stageSentence(state: StageState): string {
   }
   if (state.progress === Progress.NEEDS_PERSON) {
     return `사람이 확인해야 해요: ${state.reason}`;
+  }
+  if (state.progress === Progress.LIMITED) {
+    return "사용량 한도에 걸려 쉬어요. 리셋 뒤 멈춘 실행을 다시 돌려요";
+  }
+  if (state.stage === Stage.CI) {
+    return "리뷰를 통과했어요. CI 와 병합 관문을 기다려요";
   }
   if (state.stage === Stage.MERGE) {
     return "통과했어요. 사람이 머지하면 끝나요";
