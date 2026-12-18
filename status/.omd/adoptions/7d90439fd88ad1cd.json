@@ -1,0 +1,48 @@
+{
+  "adoption_target": "project-system",
+  "approved": true,
+  "authority": {
+    "identifier": "soo",
+    "role": "project-owner"
+  },
+  "checkpoint_receipt_sha256": "957a64ccfebb6164d3b8ced3565ffd6379650820f88c2cacd52992d2283fae9d",
+  "conformance_level": "proven-system",
+  "destination": {
+    "design_md_sha256": "7e603818a7300e3a31971ac6ec58bd80cfec56f052d63e6f5dd2fc13dd93b889",
+    "system_tree_sha256": "3a3024a232ac1ffba1904fb6be4853b8856a2151d1e80d1969d54696714531c5"
+  },
+  "kind": "design-md-core-project-adoption-report",
+  "previous": {
+    "design_md": {
+      "present": false,
+      "sha256": null
+    },
+    "system": {
+      "present": false,
+      "tree_sha256": null
+    }
+  },
+  "project_proof": {
+    "authority_mode": "core-v2-project-system",
+    "conformance_level": "proven-system",
+    "pass": true,
+    "profile": "portable-core",
+    "sha256": "22db6020e058b129cbe9ffee740374691ab89f747718a71fbea55acffc119573"
+  },
+  "recovery": {
+    "action": null,
+    "recovered": false
+  },
+  "report_path": ".omd/adoptions/7d90439fd88ad1cd.json",
+  "schema_version": "2.0.0",
+  "source_package": {
+    "adoption_receipt_sha256": "52f82ae30eb798a7c1536ebf5fe57930a6d271a8a24d45890007ec3a40e8f239",
+    "coverage_sha256": "e34a5712f4f02c8f0e833130ec12fd11fb12f21868d65c9f36503dca0624f88d",
+    "design_md_sha256": "7e603818a7300e3a31971ac6ec58bd80cfec56f052d63e6f5dd2fc13dd93b889",
+    "graph_sha256": "8214c5093d7357b52dd5387f1c06886c16ccc16a222fe2c9dc3b99658479acb1",
+    "manifest_sha256": "1fab0139f94a1a7279ef32f1367dc50b980b6728b0734ec12fa417535afe9cce",
+    "provenance_sha256": "e5369ec67d01e9bc3b0c03af8188b4d35c804fd124663c31b92a93b73fd810d1"
+  },
+  "status": "adopted",
+  "transaction_id": "7d90439fd88ad1cd"
+}

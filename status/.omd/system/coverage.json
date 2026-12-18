@@ -1,0 +1,102 @@
+{
+  "checks": {
+    "assets_fonts_licenses": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "bound_system_authority": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "component_state_coverage": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "contrast": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "implementation_contract_complete": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "opaque_extension_preservation": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "portable_core_structure": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "reduced_motion": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "responsive_320_200": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "token_reference_closure": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    },
+    "unknown_absence": {
+      "method": "controller-computed-system-graph-v2",
+      "pass": true
+    }
+  },
+  "design_md_sha256": "7e603818a7300e3a31971ac6ec58bd80cfec56f052d63e6f5dd2fc13dd93b889",
+  "graph_sha256": "8214c5093d7357b52dd5387f1c06886c16ccc16a222fe2c9dc3b99658479acb1",
+  "groups": {
+    "components-states": {
+      "evidence": [
+        ".omd/decisions.md",
+        "src/styles.css"
+      ],
+      "status": "covered"
+    },
+    "content-locales": {
+      "evidence": [
+        ".omd/decisions.md",
+        "src/styles.css"
+      ],
+      "status": "covered"
+    },
+    "experience": {
+      "evidence": [
+        ".omd/decisions.md",
+        "src/styles.css"
+      ],
+      "status": "covered"
+    },
+    "foundations": {
+      "evidence": [
+        ".omd/decisions.md",
+        "src/styles.css"
+      ],
+      "status": "covered"
+    },
+    "governance": {
+      "evidence": [
+        ".omd/decisions.md",
+        "src/styles.css"
+      ],
+      "status": "covered"
+    },
+    "layout-platforms": {
+      "evidence": [
+        ".omd/decisions.md",
+        "src/styles.css"
+      ],
+      "status": "covered"
+    },
+    "typography-assets": {
+      "evidence": [
+        ".omd/decisions.md",
+        "src/styles.css"
+      ],
+      "status": "covered"
+    }
+  },
+  "schema_version": "2.0.0"
+}

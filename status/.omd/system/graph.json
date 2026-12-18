@@ -1,0 +1,653 @@
+{
+  "$schema": "https://oh-my-design.kr/schema/design-system-graph-v2.schema.json",
+  "components_states": {
+    "components": [
+      {
+        "anatomy": [
+          "label",
+          "icon"
+        ],
+        "id": "button",
+        "interaction": {
+          "kind": "interactive",
+          "state_applicability": {
+            "default": {
+              "applicability": "applicable"
+            },
+            "disabled": {
+              "applicability": "applicable"
+            },
+            "error": {
+              "applicability": "applicable"
+            },
+            "focus-visible": {
+              "applicability": "applicable"
+            },
+            "hover": {
+              "applicability": "applicable"
+            },
+            "loading": {
+              "applicability": "applicable"
+            },
+            "success": {
+              "applicability": "applicable"
+            }
+          }
+        },
+        "semantics": "누르면 한 가지 동작을 하는 버튼. 화면마다 primary 는 하나만 둔다.",
+        "states": [
+          "default",
+          "hover",
+          "focus-visible",
+          "disabled",
+          "loading",
+          "error",
+          "success"
+        ],
+        "token_refs": [
+          "color.accent",
+          "color.surface",
+          "color.border",
+          "color.danger",
+          "radius.control",
+          "size.control"
+        ],
+        "variants": [
+          "primary",
+          "default",
+          "danger"
+        ]
+      },
+      {
+        "anatomy": [
+          "label",
+          "input",
+          "hint",
+          "error-message"
+        ],
+        "id": "text-field",
+        "interaction": {
+          "kind": "interactive",
+          "state_applicability": {
+            "default": {
+              "applicability": "applicable"
+            },
+            "disabled": {
+              "applicability": "applicable"
+            },
+            "error": {
+              "applicability": "applicable"
+            },
+            "focus-visible": {
+              "applicability": "applicable"
+            },
+            "hover": {
+              "applicability": "applicable"
+            },
+            "loading": {
+              "applicability": "not-applicable",
+              "reason": "이 부품에는 이 상태가 없다"
+            },
+            "success": {
+              "applicability": "not-applicable",
+              "reason": "이 부품에는 이 상태가 없다"
+            }
+          }
+        },
+        "semantics": "이름이 붙은 입력 칸. 오류는 칸 아래 문장으로 알린다.",
+        "states": [
+          "default",
+          "hover",
+          "focus-visible",
+          "disabled",
+          "error"
+        ],
+        "token_refs": [
+          "color.background",
+          "color.border",
+          "color.accent",
+          "color.danger",
+          "radius.control",
+          "size.control"
+        ],
+        "variants": [
+          "single-line",
+          "multi-line"
+        ]
+      },
+      {
+        "anatomy": [
+          "dot",
+          "label"
+        ],
+        "id": "status-badge",
+        "interaction": {
+          "kind": "non-interactive",
+          "reason": "읽기만 하는 표시라 누를 수 없다"
+        },
+        "semantics": "이슈나 실행의 상태를 색과 글자로 함께 알리는 표시. 색만으로 뜻을 전하지 않는다.",
+        "states": [
+          "default"
+        ],
+        "token_refs": [
+          "color.running",
+          "color.warning",
+          "color.danger",
+          "color.muted"
+        ],
+        "variants": [
+          "running",
+          "waiting",
+          "failed",
+          "done"
+        ]
+      },
+      {
+        "anatomy": [
+          "header-row",
+          "row",
+          "row-actions",
+          "empty-message"
+        ],
+        "id": "data-table",
+        "interaction": {
+          "kind": "interactive",
+          "state_applicability": {
+            "default": {
+              "applicability": "applicable"
+            },
+            "disabled": {
+              "applicability": "not-applicable",
+              "reason": "이 부품에는 이 상태가 없다"
+            },
+            "error": {
+              "applicability": "applicable"
+            },
+            "focus-visible": {
+              "applicability": "applicable"
+            },
+            "hover": {
+              "applicability": "applicable"
+            },
+            "loading": {
+              "applicability": "applicable"
+            },
+            "success": {
+              "applicability": "not-applicable",
+              "reason": "이 부품에는 이 상태가 없다"
+            }
+          }
+        },
+        "semantics": "한 도메인의 목록. 행마다 보기, 고치기, 지우기 동작을 같은 자리에 둔다.",
+        "states": [
+          "default",
+          "hover",
+          "focus-visible",
+          "loading",
+          "error"
+        ],
+        "token_refs": [
+          "color.surface",
+          "color.border",
+          "color.text",
+          "space.2"
+        ],
+        "variants": [
+          "default"
+        ]
+      },
+      {
+        "anatomy": [
+          "title",
+          "body",
+          "cancel-button",
+          "confirm-button"
+        ],
+        "id": "confirm-dialog",
+        "interaction": {
+          "kind": "interactive",
+          "state_applicability": {
+            "default": {
+              "applicability": "applicable"
+            },
+            "disabled": {
+              "applicability": "not-applicable",
+              "reason": "이 부품에는 이 상태가 없다"
+            },
+            "error": {
+              "applicability": "applicable"
+            },
+            "focus-visible": {
+              "applicability": "applicable"
+            },
+            "hover": {
+              "applicability": "not-applicable",
+              "reason": "이 부품에는 이 상태가 없다"
+            },
+            "loading": {
+              "applicability": "applicable"
+            },
+            "success": {
+              "applicability": "not-applicable",
+              "reason": "이 부품에는 이 상태가 없다"
+            }
+          }
+        },
+        "semantics": "지우기처럼 되돌릴 수 없는 동작 앞에서 대상의 이름을 보여 주고 확인받는 창.",
+        "states": [
+          "default",
+          "focus-visible",
+          "loading",
+          "error"
+        ],
+        "token_refs": [
+          "color.background",
+          "color.border",
+          "color.danger",
+          "radius.control",
+          "space.3"
+        ],
+        "variants": [
+          "default",
+          "danger"
+        ]
+      }
+    ],
+    "rules": [
+      "요청을 보내는 동안 버튼을 끄고 폭을 그대로 둔다.",
+      "지우기는 confirm-dialog 를 거친다.",
+      "키보드 포커스는 accent 색 테두리로 보인다."
+    ]
+  },
+  "content_locales": {
+    "locales": [
+      {
+        "locale": "ko",
+        "rules": [
+          "오류 문장은 무엇이 안 됐는지와 다음에 할 일을 함께 적는다."
+        ],
+        "status": "supported"
+      }
+    ],
+    "terminology": {
+      "automation": "자동화",
+      "issue": "이슈",
+      "reviewer": "리뷰어",
+      "tester": "테스터",
+      "token": "토큰",
+      "worker": "일꾼"
+    },
+    "voice": [
+      "짧게",
+      "쉬운 말로",
+      "해요체로",
+      "할 일을 먼저"
+    ]
+  },
+  "experience": {
+    "avoid": [
+      "장식용 그림과 그라데이션",
+      "색만으로 전하는 상태",
+      "뜻 없는 이모지 장식",
+      "화면마다 다른 버튼 자리"
+    ],
+    "design_direction": [
+      "분명함",
+      "일관됨",
+      "차분함",
+      "밀도 있음"
+    ],
+    "primary_tasks": [
+      "이슈가 어느 단계에 있고 왜 멈췄는지 본다",
+      "이슈, 자동화, 토큰을 만들고 고치고 지운다",
+      "실패한 실행의 이유를 찾아 다시 돌린다"
+    ],
+    "principles": [
+      "도메인 하나에 페이지 하나를 둔다",
+      "목록, 보기, 만들기, 고치기, 지우기를 모든 도메인에서 같은 자리에 둔다",
+      "상태는 색과 글자로 함께 알린다",
+      "실패한 화면에는 다음에 할 일을 함께 보여 준다"
+    ],
+    "summary": "자동화가 지금 무엇을 하는지 한눈에 보고, 필요한 조작을 바로 하는 차분한 운영 화면."
+  },
+  "foundations": {
+    "contrast_pairs": [
+      {
+        "background": "color.background",
+        "foreground": "color.text",
+        "minimum_ratio": 4.5
+      },
+      {
+        "background": "color.background",
+        "foreground": "color.muted",
+        "minimum_ratio": 4.5
+      },
+      {
+        "background": "color.surface",
+        "foreground": "color.text",
+        "minimum_ratio": 4.5
+      },
+      {
+        "background": "color.background",
+        "foreground": "color.accent",
+        "minimum_ratio": 4.5
+      },
+      {
+        "background": "color.background",
+        "foreground": "color.danger",
+        "minimum_ratio": 4.5
+      }
+    ],
+    "reduced_motion": true,
+    "rules": [
+      "accent 색은 링크와 주 동작에만 쓴다.",
+      "danger 색은 실패와 되돌릴 수 없는 동작에만 쓴다.",
+      "간격은 space 토큰 네 단계만 쓴다.",
+      "어두운 화면은 같은 토큰 이름에 다른 값을 준다."
+    ],
+    "tokens": {
+      "color.accent": {
+        "$description": "링크와 주 동작",
+        "$type": "color",
+        "$value": "#0969da"
+      },
+      "color.background": {
+        "$description": "화면 바탕",
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "color.border": {
+        "$description": "구분선과 테두리",
+        "$type": "color",
+        "$value": "#d0d7de"
+      },
+      "color.danger": {
+        "$description": "실패, 되돌릴 수 없는 동작",
+        "$type": "color",
+        "$value": "#cf222e"
+      },
+      "color.muted": {
+        "$description": "보조 글자",
+        "$type": "color",
+        "$value": "#59636e"
+      },
+      "color.running": {
+        "$description": "도는 중, 통과",
+        "$type": "color",
+        "$value": "#1a7f37"
+      },
+      "color.surface": {
+        "$description": "카드, 표 머리, 입력 칸 바탕",
+        "$type": "color",
+        "$value": "#f6f8fa"
+      },
+      "color.text": {
+        "$description": "본문 글자",
+        "$type": "color",
+        "$value": "#1f2328"
+      },
+      "color.warning": {
+        "$description": "기다림, 주의",
+        "$type": "color",
+        "$value": "#9a6700"
+      },
+      "radius.control": {
+        "$description": "버튼, 입력 칸, 카드 모서리",
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "size.control": {
+        "$description": "버튼과 입력 칸 높이",
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "space.1": {
+        "$description": "아이콘과 글자 사이",
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "space.2": {
+        "$description": "한 묶음 안의 간격",
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "space.3": {
+        "$description": "묶음 사이 간격",
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "space.4": {
+        "$description": "구역 사이 간격",
+        "$type": "dimension",
+        "$value": "24px"
+      }
+    }
+  },
+  "governance": {
+    "change_policy": [
+      "그래프와 DESIGN.md 를 함께 고친다.",
+      "모르는 확장 값은 그대로 둔다."
+    ],
+    "decisions": [
+      {
+        "evidence": [
+          "src/styles.css"
+        ],
+        "path": "foundations.tokens.color.background",
+        "source_class": "repository-fact"
+      },
+      {
+        "evidence": [
+          "src/styles.css"
+        ],
+        "path": "foundations.tokens.color.surface",
+        "source_class": "repository-fact"
+      },
+      {
+        "evidence": [
+          "src/styles.css"
+        ],
+        "path": "foundations.tokens.color.border",
+        "source_class": "repository-fact"
+      },
+      {
+        "evidence": [
+          "src/styles.css"
+        ],
+        "path": "foundations.tokens.color.text",
+        "source_class": "repository-fact"
+      },
+      {
+        "evidence": [
+          "src/styles.css"
+        ],
+        "path": "foundations.tokens.color.muted",
+        "source_class": "repository-fact"
+      },
+      {
+        "evidence": [
+          "src/styles.css"
+        ],
+        "path": "foundations.tokens.color.accent",
+        "source_class": "repository-fact"
+      },
+      {
+        "evidence": [
+          "src/styles.css"
+        ],
+        "path": "foundations.tokens.color.running",
+        "source_class": "repository-fact"
+      },
+      {
+        "evidence": [
+          "src/styles.css"
+        ],
+        "path": "foundations.tokens.color.warning",
+        "source_class": "repository-fact"
+      },
+      {
+        "evidence": [
+          "src/styles.css"
+        ],
+        "path": "foundations.tokens.color.danger",
+        "source_class": "repository-fact"
+      },
+      {
+        "evidence": [
+          "src/styles.css"
+        ],
+        "path": "foundations.tokens.radius.control",
+        "source_class": "repository-fact"
+      },
+      {
+        "evidence": [
+          ".omd/decisions.md"
+        ],
+        "path": "foundations.tokens.space.1",
+        "source_class": "agent-proposed-greenfield-decision"
+      },
+      {
+        "evidence": [
+          ".omd/decisions.md"
+        ],
+        "path": "foundations.tokens.space.2",
+        "source_class": "agent-proposed-greenfield-decision"
+      },
+      {
+        "evidence": [
+          ".omd/decisions.md"
+        ],
+        "path": "foundations.tokens.space.3",
+        "source_class": "agent-proposed-greenfield-decision"
+      },
+      {
+        "evidence": [
+          ".omd/decisions.md"
+        ],
+        "path": "foundations.tokens.space.4",
+        "source_class": "agent-proposed-greenfield-decision"
+      },
+      {
+        "evidence": [
+          ".omd/decisions.md"
+        ],
+        "path": "foundations.tokens.size.control",
+        "source_class": "agent-proposed-greenfield-decision"
+      },
+      {
+        "evidence": [
+          ".omd/decisions.md"
+        ],
+        "path": "experience.principles",
+        "source_class": "prompt-fact"
+      },
+      {
+        "evidence": [
+          ".omd/decisions.md"
+        ],
+        "path": "experience.design_direction",
+        "source_class": "prompt-fact"
+      },
+      {
+        "evidence": [
+          ".omd/decisions.md"
+        ],
+        "path": "typography_assets.roles",
+        "source_class": "agent-proposed-greenfield-decision"
+      },
+      {
+        "evidence": [
+          "src/styles.css"
+        ],
+        "path": "typography_assets.rules",
+        "source_class": "repository-fact"
+      },
+      {
+        "evidence": [
+          ".omd/decisions.md"
+        ],
+        "path": "components_states.components",
+        "source_class": "agent-proposed-greenfield-decision"
+      },
+      {
+        "evidence": [
+          "src/lib/error.ts"
+        ],
+        "path": "content_locales.voice",
+        "source_class": "repository-fact"
+      }
+    ],
+    "priority": [
+      "사용자의 직접 지시",
+      "저장소에 있는 값",
+      "이 문서",
+      "참고한 레퍼런스의 분위기"
+    ],
+    "unknown_policy": "absent-at-smallest-unresolved-boundary"
+  },
+  "identity": {
+    "kind": "project-system",
+    "name": "Claude 대시보드",
+    "scope": "이슈 자동화 엔진의 상태를 보고 조작하는 웹 화면 (status/)"
+  },
+  "layout_platforms": {
+    "minimum_width_px": 320,
+    "platforms": [
+      {
+        "id": "web",
+        "rules": [
+          "폭이 좁으면 옆 메뉴를 위로 올리고 표는 가로로 넘긴다."
+        ]
+      }
+    ],
+    "reflow_zoom_percent": 200,
+    "rules": [
+      "읽는 순서와 작업 순서를 지킨다.",
+      "페이지는 제목 줄(제목, 주 동작), 목록이나 양식, 보조 정보 순으로 쌓는다.",
+      "누르는 곳은 높이 32px 이상으로 둔다."
+    ]
+  },
+  "projection": {
+    "locale": "en",
+    "path": "DESIGN.md",
+    "sha256": "7e603818a7300e3a31971ac6ec58bd80cfec56f052d63e6f5dd2fc13dd93b889"
+  },
+  "schema_version": "2.0.0",
+  "typography_assets": {
+    "assets": [],
+    "roles": [
+      {
+        "id": "body",
+        "line_height": 1.5,
+        "size": "14px",
+        "usage": "본문과 표",
+        "weight": 400
+      },
+      {
+        "id": "page-title",
+        "line_height": 1.25,
+        "size": "24px",
+        "usage": "페이지 제목",
+        "weight": 600
+      },
+      {
+        "id": "section-title",
+        "line_height": 1.4,
+        "size": "16px",
+        "usage": "구역 제목",
+        "weight": 600
+      },
+      {
+        "id": "caption",
+        "line_height": 1.4,
+        "size": "12px",
+        "usage": "보조 설명과 시각",
+        "weight": 400
+      }
+    ],
+    "rules": [
+      "글꼴은 기기의 기본 글꼴(system-ui)을 쓴다. 웹 글꼴을 내려받지 않는다.",
+      "숫자가 세로로 줄지어 나오는 곳은 폭이 같은 숫자(tabular-nums)로 쓴다."
+    ]
+  }
+}
