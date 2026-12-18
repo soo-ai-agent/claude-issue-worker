@@ -112,6 +112,12 @@ button[data-variant="primary"],
   color: var(--on-accent);
 }
 
+button[data-variant="primary"]:hover:not(:disabled),
+.button[data-variant="primary"]:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 85%, var(--text));
+}
+
 button[data-variant="danger"] {
   color: var(--danger);
 }
@@ -140,6 +146,12 @@ textarea {
 input:hover,
 textarea:hover {
   border-color: var(--muted);
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent);
+  outline-offset: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
