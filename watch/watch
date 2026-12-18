@@ -62,8 +62,13 @@ def main() -> int:
     for item in open_items(LIMIT_LABEL):
         resume_if_reset(item["number"], now)
     for item in open_items(CI_LABEL):
-        if "pull_request" in item:
-            watch_ci(item["number"], settings, now)
+        if "pull_request" not in item:
+            continue
+        # PR 뒤 자동화를 끄면 CI 도 관문도 보지 않고 사람에게 넘겨요
+        if settings.get("CLAUDE_AFTER_PR", "on") == "off":
+            set_step_label(item["number"], "claude-passed")
+            continue
+        watch_ci(item["number"], settings, now)
     return 0
 
 
@@ -351,8 +356,11 @@ def gate_checks(pr: dict, file_names: list[str], reviewed: str, merged_count: in
     lines: int = pr["additions"] + pr["deletions"]
     risky: list[str] = risky_files(file_names, settings.get("CLAUDE_MERGE_RISK_PATHS", ""))
     risky_text: str = "없음" if not risky else ", ".join(risky[:5])
+    # 배포 브랜치(기본 브랜치)로도 자동 병합하겠다고 적으면 이 항목은 늘 지나요
+    to_default: bool = settings.get("CLAUDE_MERGE_TO_DEFAULT", "false") == "true"
     return [
-        (f"기본 브랜치({default_branch})로 가지 않음 — 대상 {pr['base']['ref']}", pr["base"]["ref"] != default_branch),
+        (f"기본 브랜치({default_branch})로 가지 않음 — 대상 {pr['base']['ref']}",
+         to_default or pr["base"]["ref"] != default_branch),
         ("리뷰한 커밋이 지금 커밋과 같음", reviewed == pr["head"]["sha"]),
         ("CI 통과(CI 가 없으면 통과로 봄)", True),
         (f"바뀐 줄 {lines} ≤ {max_lines}", lines <= max_lines),

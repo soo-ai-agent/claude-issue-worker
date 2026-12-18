@@ -4,6 +4,7 @@ set -o pipefail
 . "$(dirname "$0")/../shared/next-role.sh"
 check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN CLAUDE_DEFAULT_BRANCH
 read_settings
+AGENT_MODEL="${CLAUDE_REVIEW_MODEL:-$CLAUDE_MODEL}"
 
 if [ -z "$DIFF_MAX_BYTES" ]; then
   DIFF_MAX_BYTES="100000"

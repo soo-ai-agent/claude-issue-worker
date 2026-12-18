@@ -260,6 +260,34 @@ class RolesTest(unittest.TestCase):
 
         self.assertEqual(len(run.started("claude-work.yml")), 1)
 
+    def workspace(self, settings="X: 1\n", **options):
+        env = {"CLAUDE_WORKSPACE": "web", "CLAUDE_BRANCH": "ws/web", "CLAUDE_THREAD": "t1",
+               "CLAUDE_PROMPT": "버튼 색 바꿔", "GITHUB_RUN_ID": "77", **options}
+        return self.run_role("workspace", settings=settings, **env)
+
+    def test_작업_공간은_브랜치에_커밋을_올리고_대화를_두_번_남긴다(self):
+        run = self.workspace(CLAUDE_WRITES="src/a.ts", CLAUDE_SAYS="색을 바꿨어요")
+
+        self.assertEqual(run.status, 0)
+        self.assertIn("src/a.ts", run.remote_files["ws/web"])
+        saves = [call for call in run.calls if call.startswith("PUT contents/threads/web/t1.json")]
+        self.assertEqual(len(saves), 2)
+        self.assertIn('"branch":"claude-workspace"', saves[-1])
+        self.assertEqual(run.started("claude-review.yml") + run.started("claude-test.yml"), [])
+
+    def test_작업_공간이_설정_파일을_고치면_올리지_않는다(self):
+        run = self.workspace(CLAUDE_WRITES=".github/claude.yml")
+
+        self.assertEqual(run.status, 1)
+        self.assertNotIn("ws/web", run.remote_files)
+
+    def test_서브_에이전트와_모델_설정을_Claude_에_넘긴다(self):
+        run = self.workspace(settings='CLAUDE_SUBAGENTS: "on"\nCLAUDE_MODEL: "opus"\n')
+
+        calls = "\n".join(run.claude_calls)
+        self.assertIn("--model opus", calls)
+        self.assertNotIn("--disallowedTools Agent", calls)
+
 
 if __name__ == "__main__":
     unittest.main()

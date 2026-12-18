@@ -13,6 +13,7 @@ set -o pipefail
 . /tmp/agent-run/shared/next-role.sh
 check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN CLAUDE_DEFAULT_BRANCH
 read_settings
+AGENT_MODEL="${CLAUDE_WORK_MODEL:-$CLAUDE_MODEL}"
 
 BASE_BRANCH="$CLAUDE_BASE_BRANCH"
 if [ -z "$BASE_BRANCH" ]; then
@@ -340,8 +341,8 @@ run_claude() {
   claude -p "$(cat /tmp/prompt.txt)" \
     $(claude_options) \
     --permission-mode acceptEdits \
-    --allowedTools "Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git -C:*),${ALLOWED_TOOLS}" \
-    --disallowedTools "Agent" \
+    --allowedTools "Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git -C:*),${ALLOWED_TOOLS}$(mcp_allowed_tools)" \
+    --disallowedTools "$(blocked_tools)" \
     --output-format stream-json --verbose \
     | show_claude_activity
   CLAUDE_EXIT_CODE=$?

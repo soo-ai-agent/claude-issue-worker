@@ -69,6 +69,10 @@ class GateTest(unittest.TestCase):
     def test_기본_브랜치로_가는_PR_은_걸린다(self):
         self.assertEqual(len(failed_items(base={"ref": "main"})), 1)
 
+    def test_배포_브랜치로도_병합하겠다고_적으면_기본_브랜치도_지난다(self):
+        checks = watch.gate_checks(pr(base={"ref": "main"}), [], SHA, 0, "main", {"CLAUDE_MERGE_TO_DEFAULT": "true"})
+        self.assertTrue(all(ok for _, ok in checks))
+
     def test_리뷰_뒤에_커밋이_들어오면_걸린다(self):
         self.assertEqual(len(failed_items(head={"sha": "b" * 40, "ref": "x"})), 1)
 

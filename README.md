@@ -31,6 +31,8 @@
 | [test](test/README.md)         | 테스터 | 테스트를 쓰고 돌려, 실패하면 일꾼을 다시 부른다     |
 | [review](review/README.md)     | 리뷰어 | PR 을 판정하고, 고칠 곳이 있으면 일꾼을 다시 부른다 |
 | [cleanup](cleanup/README.md)   | 정리   | 끝난 작업이 남긴 이슈와 PR 을 닫는다                |
+| [watch](watch/README.md)       | 지켜보기 | 멈춘 실행을 다시 돌리고, PR 의 CI 와 병합 관문을 본다 |
+| [workspace](workspace/README.md) | 작업 공간 | 이슈 없이 받은 요청을 작업 공간 브랜치에서 처리한다 |
 
 ### 엔진을 고친다
 

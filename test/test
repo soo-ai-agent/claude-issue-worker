@@ -5,6 +5,7 @@ set -o pipefail
 . "$(dirname "$0")/lib.sh"
 check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN CLAUDE_DEFAULT_BRANCH
 read_settings
+AGENT_MODEL="${CLAUDE_TEST_MODEL:-$CLAUDE_MODEL}"
 
 if [ -z "$DIFF_MAX_BYTES" ]; then
   DIFF_MAX_BYTES="100000"
@@ -187,8 +188,8 @@ ${command_note}
   if ! print_diff_and_request \
     | claude -p "$prompt" $(claude_options) \
       --permission-mode acceptEdits \
-      --allowedTools "Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),${ALLOWED_TOOLS}" \
-      --disallowedTools "Agent" \
+      --allowedTools "Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),${ALLOWED_TOOLS}$(mcp_allowed_tools)" \
+      --disallowedTools "$(blocked_tools)" \
       --output-format stream-json --verbose \
     | show_claude_activity; then
     echo "⚠ Claude 가 실패로 끝났어요 — 판정 줄이 없으면 사람에게 넘깁니다" >&2

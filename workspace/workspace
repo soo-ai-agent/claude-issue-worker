@@ -1,0 +1,145 @@
+#!/bin/bash
+# 작업 공간 — 이슈 없이 사람이 보낸 요청 하나를 작업 공간 브랜치에서 처리하고, 대화를 기록 브랜치에 남긴다.
+set -o pipefail
+. "$(dirname "$0")/../shared/lib.sh"
+check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN CLAUDE_DEFAULT_BRANCH \
+  CLAUDE_WORKSPACE CLAUDE_BRANCH CLAUDE_THREAD CLAUDE_PROMPT
+read_settings
+AGENT_MODEL="${CLAUDE_WORKSPACE_MODEL:-$CLAUDE_MODEL}"
+WORKSPACE_DIR=$(cd "$(dirname "$0")" && pwd)
+
+LOG_BRANCH=claude-workspace
+THREAD_PATH="threads/${CLAUDE_WORKSPACE}/${CLAUDE_THREAD}.json"
+RUN_ID="${GITHUB_RUN_ID:-$$}"
+BASE_BRANCH="${CLAUDE_BASE_BRANCH:-$CLAUDE_DEFAULT_BRANCH}"
+
+ALLOWED_TOOLS="${CLAUDE_WORKSPACE_TOOLS:-$CLAUDE_ALLOWED_TOOLS}"
+if [ -z "$ALLOWED_TOOLS" ]; then
+  ALLOWED_TOOLS="Bash(python3 -m venv:*),Bash(.venv/bin/pip:*),Bash(.venv/bin/python:*),Bash(npm ci:*),Bash(npm install:*),Bash(npm run build:*),Bash(npm test:*),Bash(npx tsc:*),Bash(ls:*),Bash(cat:*),Bash(grep:*)"
+fi
+COMMIT_RULE="${CLAUDE_COMMIT_RULE:-메시지는 <type>:<제목> 형식으로 쓴다 (type 소문자, 콜론 뒤 공백 없음).}"
+
+main() {
+  stop_if_uncommitted_changes
+  switch_to_workspace_branch
+  START_COMMIT=$(git rev-parse HEAD)
+  save_turn running "" ""
+  write_prompt
+  run_claude
+  commit_remaining_changes
+  push_or_refuse
+  save_turn "$TURN_STATE" "$(cat /tmp/claude-out.txt)" "$(tail -n 40 /tmp/claude-activity.txt)"
+  exit "$CLAUDE_EXIT_CODE"
+}
+
+switch_to_workspace_branch() {
+  if git fetch -q origin "$CLAUDE_BRANCH" 2>/dev/null; then
+    git checkout -q -B "$CLAUDE_BRANCH" "origin/$CLAUDE_BRANCH" || stop_with_message "브랜치를 준비하지 못했어요: $CLAUDE_BRANCH"
+    return 0
+  fi
+  git fetch -q origin "$BASE_BRANCH" || stop_with_message "기준 브랜치가 없어요: $BASE_BRANCH"
+  git checkout -q -B "$CLAUDE_BRANCH" "origin/$BASE_BRANCH" || stop_with_message "브랜치를 만들지 못했어요: $CLAUDE_BRANCH"
+}
+
+# 기록 브랜치의 대화 파일에 이번 차례를 넣거나 고친다. 동시에 고치면 409 가 나므로 다시 읽어 세 번까지 해 본다
+save_turn() {
+  local state="$1" reply="$2" activity="$3" attempt
+  for attempt in 1 2 3; do
+    github_api GET "contents/${THREAD_PATH}?ref=${LOG_BRANCH}" > /tmp/thread-file.json 2>/dev/null || : > /tmp/thread-file.json
+    if node "$WORKSPACE_DIR/thread.js" put /tmp/thread-file.json "$state" "$reply" "$activity" "$(commit_list)" \
+      | github_api PUT "contents/${THREAD_PATH}" --data-binary @- >/dev/null; then
+      return 0
+    fi
+    sleep "$attempt"
+  done
+  echo "⚠ 대화 기록을 남기지 못했어요 — ${THREAD_PATH}" >&2
+}
+
+commit_list() {
+  if [ -z "$START_COMMIT" ] || [ "$(git rev-parse HEAD)" = "$START_COMMIT" ]; then
+    return 0
+  fi
+  git log --format='%H %s' "${START_COMMIT}..HEAD"
+}
+
+write_prompt() {
+  {
+    cat <<'TEXT'
+너는 사람과 대화하며 이 저장소에서 일하는 개발자다. 이슈나 PR 없이 요청을 바로 받는다.
+질문이면 답만 하고, 고칠 일이면 고친다. 시키지 않은 리팩터링은 하지 않는다.
+
+TEXT
+    node "$WORKSPACE_DIR/thread.js" history /tmp/thread-file.json
+    if [ -n "$CLAUDE_FOLDER" ]; then
+      printf '## 작업 폴더\n\n이 작업 공간은 `%s` 폴더다. 그 밖의 파일은 꼭 필요할 때만 고친다.\n\n' "$CLAUDE_FOLDER"
+    fi
+    printf '## 이번 요청\n\n%s\n\n' "$CLAUDE_PROMPT"
+    cat <<'TEXT'
+파일을 고쳤으면 변경 단위마다 직접 git add / git commit 한다. 끝나면 엔진이 브랜치에 push 한다. PR 은 만들지 않는다.
+이미 한 커밋은 고치지 마라(git commit --amend, rebase, reset 금지).
+TEXT
+    printf '%s\n' "$COMMIT_RULE"
+    printf '답은 한국어로, 한 일과 확인한 것을 짧게 쓴다. 코드·식별자·경로는 원문 그대로 둔다.\n'
+  } > /tmp/prompt.txt
+}
+
+run_claude() {
+  : > /tmp/claude-activity.txt
+  # shellcheck disable=SC2046
+  claude -p "$(cat /tmp/prompt.txt)" \
+    $(claude_options) \
+    --permission-mode acceptEdits \
+    --allowedTools "Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),${ALLOWED_TOOLS}$(mcp_allowed_tools)" \
+    --disallowedTools "$(blocked_tools)" \
+    --output-format stream-json --verbose \
+    | show_claude_activity
+  CLAUDE_EXIT_CODE=$?
+  node "$SHARED_DIR/claude-result.js" > /tmp/claude-out.txt
+  TURN_STATE=done
+  if [ "$CLAUDE_EXIT_CODE" != "0" ]; then
+    TURN_STATE=failed
+  fi
+  local reset_epoch
+  reset_epoch=$(node "$SHARED_DIR/claude-limit.js")
+  if [ -n "$reset_epoch" ]; then
+    TURN_STATE=limited
+    printf '⏸ 사용량 한도에 걸렸어요. %s 뒤에 다시 보내 주세요.\n' \
+      "$(TZ="${CLAUDE_TIME_ZONE:-Asia/Seoul}" date -d "@${reset_epoch}" '+%m/%d %H:%M')" > /tmp/claude-out.txt
+  fi
+}
+
+commit_remaining_changes() {
+  if [ -z "$(git status --porcelain)" ]; then
+    return 0
+  fi
+  git add -A
+  git commit -q -m "chore:남은 변경 정리"
+}
+
+push_or_refuse() {
+  if [ "$(git rev-parse HEAD)" = "$START_COMMIT" ]; then
+    return 0
+  fi
+  local settings_files
+  settings_files=$(changed_settings_files "$START_COMMIT")
+  if [ -n "$settings_files" ]; then
+    printf '\n\n⚠️ 설정 파일(%s)을 고쳐 push 하지 않았어요. 설정 파일은 사람이 고쳐요.\n' "$(in_one_line "$settings_files")" >> /tmp/claude-out.txt
+    git reset -q --hard "$START_COMMIT"
+    TURN_STATE=failed
+    CLAUDE_EXIT_CODE=1
+    return 0
+  fi
+  local push_count=0
+  until git push -q origin "HEAD:refs/heads/${CLAUDE_BRANCH}"; do
+    push_count=$((push_count + 1))
+    if [ "$push_count" -ge 3 ]; then
+      printf '\n\n⚠️ 브랜치에 push 하지 못했어요.\n' >> /tmp/claude-out.txt
+      TURN_STATE=failed
+      CLAUDE_EXIT_CODE=1
+      return 0
+    fi
+    git pull -q --rebase origin "$CLAUDE_BRANCH"
+  done
+}
+
+main

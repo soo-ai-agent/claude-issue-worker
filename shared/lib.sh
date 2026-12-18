@@ -282,7 +282,39 @@ claude_options() {
   if [ -n "$CLAUDE_MAX_TURNS" ]; then
     options="$options --max-turns $CLAUDE_MAX_TURNS"
   fi
+  if [ -n "$AGENT_MODEL" ]; then
+    options="$options --model $AGENT_MODEL"
+  fi
+  if [ -f .mcp.json ]; then
+    options="$options --mcp-config .mcp.json"
+  fi
   echo "$options"
+}
+
+# 고치는 역할(일꾼, 테스터, 작업 공간)이 막을 도구. CLAUDE_SUBAGENTS: "on" 이면 서브 에이전트(Agent)를 열어 둔다
+blocked_tools() {
+  if [ "$CLAUDE_SUBAGENTS" = "on" ]; then
+    echo "NotebookEdit"
+  else
+    echo "Agent"
+  fi
+}
+
+# .mcp.json 에 적은 서버의 도구를 묻지 않고 쓰게 한다. 앞에 쉼표를 붙여 allowedTools 끝에 잇는다
+mcp_allowed_tools() {
+  if [ ! -f .mcp.json ]; then
+    return 0
+  fi
+  node -e '
+const fs = require("fs");
+
+try {
+  const servers = JSON.parse(fs.readFileSync(".mcp.json", "utf8")).mcpServers || {};
+  for (const name of Object.keys(servers)) {
+    process.stdout.write(`,mcp__${name}`);
+  }
+} catch (error) {}
+'
 }
 
 STEP_LABELS="claude-testing claude-reviewing claude-fixing claude-ci claude-passed claude-halted"

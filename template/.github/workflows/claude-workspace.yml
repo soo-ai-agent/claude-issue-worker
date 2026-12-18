@@ -1,0 +1,45 @@
+# 작업 공간 — 대시보드의 「작업 공간」 화면이 이 워크플로를 띄워요. 이슈 없이 요청 하나를 처리해요.
+#   Claude 는 작업 공간 브랜치에 커밋을 올리고, 대화는 claude-workspace 브랜치에 남겨요. PR 은 만들지 않아요.
+#   파일 이름을 바꾸면 대시보드가 찾지 못해요. 엔진 저장소 주소(soo-ai-agent/claude-issue-worker)는 실제 GitHub 주소로 바꿔요.
+
+name: claude-workspace
+# 대시보드가 어느 대화의 실행인지 이 이름으로 찾아요
+run-name: claude-workspace ${{ inputs.workspace }}/${{ inputs.thread }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      workspace:
+        description: 작업 공간 이름
+        required: true
+        type: string
+      branch:
+        description: 작업 공간 브랜치
+        required: true
+        type: string
+      folder:
+        description: 작업 공간 폴더 (비우면 저장소 전체)
+        type: string
+        default: ""
+      thread:
+        description: 대화 id
+        required: true
+        type: string
+      prompt:
+        description: 요청
+        required: true
+        type: string
+
+jobs:
+  workspace:
+    permissions:
+      contents: write # 작업 공간 브랜치와 대화 기록 브랜치에 push 해요
+    uses: soo-ai-agent/claude-issue-worker/.github/workflows/workspace.yml@main
+    with:
+      workspace: ${{ inputs.workspace }}
+      branch: ${{ inputs.branch }}
+      folder: ${{ inputs.folder }}
+      thread: ${{ inputs.thread }}
+      prompt: ${{ inputs.prompt }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
