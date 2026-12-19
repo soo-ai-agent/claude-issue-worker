@@ -30,9 +30,13 @@ function FieldInput(props: {
     );
   }
   if (field.kind === FieldKind.SELECT) {
+    const options: readonly (readonly [string, string])[] = field.options ?? [];
+    // 목록에 없는 값이 적혀 있으면 첫 항목으로 보이지 않게 그 값을 그대로 보여 준다
+    const isKnown: boolean = options.some(([optionValue]: readonly [string, string]) => optionValue === value);
     return (
       <select value={value} onChange={(event): void => onChange(event.target.value)}>
-        {(field.options ?? []).map(([optionValue, text]: readonly [string, string]) => (
+        {isKnown ? null : <option value={value}>{value} (파일에 적힌 값)</option>}
+        {options.map(([optionValue, text]: readonly [string, string]) => (
           <option key={optionValue} value={optionValue}>{text}</option>
         ))}
       </select>

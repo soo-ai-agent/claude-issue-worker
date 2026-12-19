@@ -25,7 +25,8 @@ const MERGE_FIELDS: readonly SettingField[] = [
     name: "CLAUDE_AUTO_MERGE",
     label: "자동 병합",
     kind: FieldKind.SELECT,
-    options: [["", "관찰만 (기본)"], ["off", "끄기"], ["observe", "관찰만"], ["on", "켜기"]],
+    // "true" 는 예전에 쓰던 켜기 값이에요(엔진은 on 과 같게 읽어요)
+    options: [["", "관찰만 (기본)"], ["off", "끄기"], ["observe", "관찰만"], ["on", "켜기"], ["true", "켜기 (예전 값 true)"]],
     help: "관찰은 관문 결과만 남기고 머지는 사람이 해요. 켜면 관문을 모두 지난 PR 을 봇이 병합해요.",
   },
   { name: "CLAUDE_MERGE_MAX_LINES", label: "바뀐 줄 상한", kind: FieldKind.TEXT, placeholder: "500" },
