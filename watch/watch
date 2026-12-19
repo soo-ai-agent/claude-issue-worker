@@ -183,7 +183,7 @@ def read_file_text(path: str) -> str:
 
 
 def setting_time_zone(settings: dict[str, str]) -> ZoneInfo:
-    name: str = settings.get("CLAUDE_TIME_ZONE", "Asia/Seoul")
+    name: str = settings.get("CLAUDE_TIME_ZONE") or "Asia/Seoul"
     try:
         return ZoneInfo(name)
     except (ZoneInfoNotFoundError, ValueError):
