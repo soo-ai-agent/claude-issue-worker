@@ -15,9 +15,8 @@ function branchFields(defaultBranch: string): SettingField[] {
       name: "CLAUDE_BASE_BRANCH",
       label: "개발 브랜치",
       kind: FieldKind.TEXT,
-      placeholder: "예: develop",
       help: "일꾼이 이 브랜치에서 일을 시작하고, 끝나면 이 브랜치로 PR 을 열어요.",
-      defaultValue: `배포 브랜치(${defaultBranch})`,
+      defaultValue: defaultBranch,
     },
     {
       name: "CLAUDE_MERGE_METHOD",

@@ -4,7 +4,7 @@ import { type IssueCard, Progress, Stage } from "@/features/dashboard/types/stag
 import { Actor, type TimelineEvent, type TimelineLane, TimeUnit } from "@/features/dashboard/types/timeline-event";
 import type { Issue, PullRequest } from "@/types/github";
 
-import { columnStart, defaultUnit, timelineLanes } from "./timeline-chart";
+import { columnStart, defaultUnit, laneKeyText, timelineLanes } from "./timeline-chart";
 
 function event(at: string, numberText: string): TimelineEvent {
   return { at: at, numberText: numberText, actor: Actor.WORKER, text: "", url: "" };
@@ -41,4 +41,13 @@ test("기록이 이틀 안이면 시간 단위, 넘으면 일 단위로 연다",
   const now: number = new Date(2026, 11, 18).getTime();
   expect(defaultUnit(now - 3600000, now)).toBe(TimeUnit.HOUR);
   expect(defaultUnit(now - 3 * 24 * 3600000, now)).toBe(TimeUnit.DAY);
+});
+
+test("카드가 없는 번호의 기록이 PR 주소면 줄 이름을 'PR #N' 으로 적는다", () => {
+  const pullComment: TimelineEvent = { ...event("2026-12-18T00:00:00Z", "#7"), url: "https://github.com/o/r/pull/7#issuecomment-1" };
+  const issueComment: TimelineEvent = { ...event("2026-12-18T00:00:00Z", "#8"), url: "https://github.com/o/r/issues/8#issuecomment-2" };
+
+  expect(laneKeyText({ key: "#7", card: null, events: [pullComment] })).toBe("PR #7");
+  expect(laneKeyText({ key: "#8", card: null, events: [issueComment] })).toBe("#8");
+  expect(laneKeyText({ key: "엔진", card: null, events: [issueComment] })).toBe("엔진");
 });

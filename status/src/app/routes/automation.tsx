@@ -93,7 +93,7 @@ export function AutomationRoute(): JSX.Element {
               <li>새 이슈 착수</li>
               <li>사용량 한도가 풀린 뒤 이어 돌기</li>
               <li>CI 실패 고치기와 병합 관문 확인</li>
-              <li>머지된 PR 정리</li>
+              <li>병합된 PR 정리</li>
             </ul>
           </div>
           <div>

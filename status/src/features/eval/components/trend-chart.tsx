@@ -5,6 +5,7 @@ import { type EvalPoint, MetricUnit } from "@/features/eval/types/eval";
 import { RATIO_DOMAIN, linePoints, pathOf, type Point, spreadLabels } from "@/features/eval/utils/chart";
 import { CRITERIA, criterionScoreOf } from "@/features/eval/utils/compare";
 import { criterionLabelOf, valueText } from "@/features/eval/utils/eval";
+import { fullTimeText } from "@/utils/time";
 import styles from "@styles/features/eval/components/trend-chart.module.css";
 
 const WIDTH: number = 520;
@@ -75,7 +76,7 @@ export function TrendChart({ points }: { points: readonly EvalPoint[] }): JSX.El
             <rect className={styles.hit} x={xs[index] - step / 2} y={0} width={step} height={HEIGHT} />
             <line className={styles.crosshair} x1={xs[index]} x2={xs[index]} y1={INSET} y2={HEIGHT - INSET} />
             <title>
-              {[`${point.sha.slice(0, 7)} · ${point.at.slice(0, 10)}`, ...series.map((line: Series) => `${line.label} ${valueText(line.values[index], MetricUnit.PERCENT)}`)].join("\n")}
+              {[`${point.sha.slice(0, 7)} · ${fullTimeText(point.at)}`, ...series.map((line: Series) => `${line.label} ${valueText(line.values[index], MetricUnit.PERCENT)}`)].join("\n")}
             </title>
           </g>
         ))}

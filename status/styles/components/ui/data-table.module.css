@@ -50,10 +50,6 @@
   font-size: 13px;
 }
 
-.table .primary {
-  font-weight: 500;
-}
-
 .table tbody tr:last-child td {
   border-bottom: 0;
 }
@@ -108,30 +104,36 @@
   text-decoration-color: currentColor;
 }
 
-/* 셀 도움 class. 주 글(제목 링크), 코드(브랜치, 워크플로 이름), 보조 글, 번호 */
-.title {
+/* 셀 도움 class. 주 글(제목 링크), 코드(브랜치, 워크플로 이름), 보조 글, 번호.
+   td 에 바로 붙여도 .table td 의 글자색을 이기도록 .table 아래에서도 한 번 더 고른다 */
+.title,
+.table .title {
   color: var(--ink);
   font-weight: 500;
   text-decoration: none;
 }
 
-a.title:hover {
+a.title:hover,
+.table a.title:hover {
   color: var(--brand-ink);
   text-decoration: underline;
 }
 
-.code {
+.code,
+.table .code {
   color: var(--ink-2);
   font-family: var(--font-mono);
   font-size: 12px;
 }
 
-.muted {
+.muted,
+.table .muted {
   color: var(--ink-3);
   font-size: 13px;
 }
 
-.number {
+.number,
+.table .number {
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }

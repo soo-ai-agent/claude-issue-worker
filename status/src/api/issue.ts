@@ -84,7 +84,7 @@ export async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail
   const pullRequestRequest: Promise<PullRequest> = api.get<PullRequest>(`/pulls/${number}`);
   const pullRequestCommentsRequest: Promise<Comment[]> = fetchComments(number);
   const pullRequestEventsRequest: Promise<IssueEvent[]> = fetchEvents(number);
-  // 머지되면 커밋이 기준 브랜치에 들어가 비교가 비고, 정리가 브랜치를 지우면 404 가 난다. PR 의 커밋은 남는다
+  // 병합되면 커밋이 기준 브랜치에 들어가 비교가 비고, 정리가 브랜치를 지우면 404 가 난다. PR 의 커밋은 남는다
   const commitsRequest: Promise<Commit[]> = api.get<Commit[]>(`/pulls/${number}/commits?per_page=100`);
   const pullRequest: PullRequest = await pullRequestRequest;
   return {

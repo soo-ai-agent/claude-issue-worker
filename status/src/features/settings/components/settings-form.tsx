@@ -19,6 +19,11 @@ interface SettingsFormProps {
   readonly fields: readonly SettingField[];
 }
 
+// 기본값이 있는 칸은 「기본 값」을 흐리게 보여 줘 적힌 값처럼 보이지 않게 한다. 「예: …」는 기본값이 없는 칸에만 쓴다
+function placeholderOf(field: SettingField): string | undefined {
+  return field.placeholder ?? (field.defaultValue === undefined ? undefined : `기본 ${field.defaultValue}`);
+}
+
 function FieldInput(props: {
   field: SettingField;
   id: string;
@@ -64,7 +69,7 @@ function FieldInput(props: {
         rows={3}
         id={id}
         aria-describedby={describedBy}
-        placeholder={field.placeholder}
+        placeholder={placeholderOf(field)}
         value={value}
         onChange={(event): void => onChange(event.target.value)}
       />
@@ -79,8 +84,7 @@ function FieldInput(props: {
           inputMode="decimal"
           id={id}
           aria-describedby={describedBy}
-          // 기본값이 적힌 값처럼 보이지 않게 「기본」을 붙인다
-          placeholder={field.placeholder ?? (field.defaultValue === undefined ? undefined : `기본 ${field.defaultValue}`)}
+          placeholder={placeholderOf(field)}
           value={value}
           onChange={(event): void => onChange(event.target.value)}
         />
@@ -92,7 +96,7 @@ function FieldInput(props: {
     <input
       id={id}
       aria-describedby={describedBy}
-      placeholder={field.placeholder ?? field.defaultValue}
+      placeholder={placeholderOf(field)}
       value={value}
       onChange={(event): void => onChange(event.target.value)}
     />

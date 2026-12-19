@@ -31,7 +31,7 @@ export function SharedSkillDeleteButton(props: { repo: string; skill: SharedSkil
               { onSettled: (): void => setIsDeleting(false) },
             )}
           >
-            <p>{props.skill.path} 폴더의 파일을 지우는 PR 을 올려요. 머지하고 버전을 올리기 전까지는 그대로 써요.</p>
+            <p>{props.skill.path} 폴더의 파일을 지우는 PR 을 올려요. 병합하고 버전을 올리기 전까지는 그대로 써요.</p>
             {roles.length === 0
               ? null
               : <p className={styles.warn}>{roles.join(", ")}에게 늘 싣는 스킬이에요. 역할별 스킬에서도 빼 주세요.</p>}

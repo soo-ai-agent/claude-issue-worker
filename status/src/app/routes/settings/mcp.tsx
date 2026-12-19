@@ -105,16 +105,20 @@ export function SettingsMcpRoute(): JSX.Element {
   }
 
   return (
-    <div className={styles.section}>
-      <p>
-        MCP 서버는 Claude 에게 도구를 더해 주는 프로그램이에요. 예를 들어 GitHub, 파일, 브라우저를 다루는 도구를 쓸 수 있게 해요.
-        여기 넣은 서버는 저장소 맨 위 <code className={styles.code}>.mcp.json</code> 에 저장되고, 일꾼, 테스터, 작업 공간이 묻지 않고 써요.
-      </p>
-      <p className={styles.callout}>
-        <strong>토큰은 직접 적지 마세요.</strong> 이 파일은 커밋돼 누구나 볼 수 있어요. 토큰 자리에는 <code>${"{이름}"}</code> 처럼 적고,
-        실제 값은 Actions Secret <code>CLAUDE_MCP_ENV</code> 에 한 줄에 하나씩 <code>이름=값</code> 으로 적어 두세요.
-      </p>
-      <Section title="등록된 서버" card={false}>
+    <>
+      <Section
+        title="등록된 서버"
+        description={(
+          <>
+            MCP 서버는 Claude 에게 도구를 더해 주는 프로그램이에요. 예를 들어 GitHub, 파일, 브라우저를 다루는 도구를 쓸 수 있게 해요.
+            여기 넣은 서버는 저장소 맨 위 <code className={styles.code}>.mcp.json</code> 에 저장되고, 일꾼, 테스터, 작업 공간이 묻지 않고 써요.
+          </>
+        )}
+      >
+        <p className={styles.warning} role="note">
+          <strong>토큰은 직접 적지 마세요.</strong> 이 파일은 커밋돼 누구나 볼 수 있어요. 토큰 자리에는 <code>${"{이름}"}</code> 처럼 적고,
+          실제 값은 Actions Secret <code>CLAUDE_MCP_ENV</code> 에 한 줄에 하나씩 <code>이름=값</code> 으로 적어 두세요.
+        </p>
         {names.length === 0
           ? (
             <EmptyState
@@ -175,6 +179,6 @@ export function SettingsMcpRoute(): JSX.Element {
       <Section title="서버 추가" description="이름과 실행 명령(또는 주소)을 넣으면 .mcp.json 에 커밋해요.">
         <AddForm servers={servers} save={save} />
       </Section>
-    </div>
+    </>
   );
 }

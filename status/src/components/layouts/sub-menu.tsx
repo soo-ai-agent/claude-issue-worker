@@ -1,11 +1,13 @@
 import type { JSX } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 import styles from "@styles/components/layouts/sub-menu.module.css";
 
 export interface SubMenuItem {
   readonly to: string;
   readonly label: string;
+  // 주소가 to 와 달라도 이 탭을 고른 것으로 볼 때. 예: 목록 탭 아래의 상세, 새로 만들기 화면
+  readonly isActive?: (pathname: string) => boolean;
 }
 
 interface SubMenuProps {
@@ -16,11 +18,16 @@ interface SubMenuProps {
 
 /** 화면 안의 탭 메뉴입니다. 지금 보는 탭에 밑줄을 긋습니다. */
 export function SubMenu({ items, label = "하위 메뉴" }: SubMenuProps): JSX.Element {
+  const { pathname } = useLocation();
   return (
     <nav className={styles.subMenu} aria-label={label}>
-      {items.map((item: SubMenuItem) => (
-        <NavLink key={item.to} className={styles.link} to={item.to} end>{item.label}</NavLink>
-      ))}
+      {items.map((item: SubMenuItem) => item.isActive === undefined
+        ? <NavLink key={item.to} className={styles.link} to={item.to} end>{item.label}</NavLink>
+        : (
+          <Link key={item.to} className={styles.link} to={item.to} aria-current={item.isActive(pathname) ? "page" : undefined}>
+            {item.label}
+          </Link>
+        ))}
     </nav>
   );
 }

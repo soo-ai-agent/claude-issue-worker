@@ -55,7 +55,7 @@ import { CRITERION_LABELS, changeText, criterionLabelOf, percentText, scoreOf } 
 import { resultPathOf, sourceLabelOf, sourceOf, sourceParamOf } from "@/features/eval/utils/source";
 import type { Issue } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
-import { fullTimeText, shortTimeText } from "@/utils/time";
+import { dayText, fullTimeText, shortTimeText } from "@/utils/time";
 import tableStyles from "@styles/components/ui/data-table.module.css";
 import styles from "@styles/app/routes/eval.module.css";
 
@@ -394,7 +394,7 @@ function SkillEval({ skill }: { skill: string }): JSX.Element {
   const candidate: EvalSummary | null = candidateQuery.data ?? null;
   const commits: { value: string; label: string }[] = [...history].reverse().map((point: EvalPoint) => ({
     value: point.sha,
-    label: `${point.sha.slice(0, 7)} · ${shortTimeText(point.at)}`,
+    label: `${point.sha.slice(0, 7)} · ${dayText(point.at)}`,
   }));
   return (
     <>

@@ -3,54 +3,12 @@
   max-width: var(--content-max);
 }
 
-/* 설정과 스킬 하위 화면이 함께 쓰는 내용 폭 */
-.section {
-  max-width: var(--content-max);
-}
-
-.section > p,
+/* 카드 밖 소개 글. 읽기 폭으로 묶는다 */
 .intro {
   max-width: var(--prose-max);
   line-height: 1.6;
   word-break: keep-all;
   text-wrap: pretty;
-}
-
-/* 하위 화면 안의 구획 제목. 카드 밖에서 카드 묶음을 이끈다 */
-.section > h3 {
-  margin: var(--space-4) 0 var(--space-2);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.section > h3:first-child {
-  margin-top: 0;
-}
-
-/* 목록이 비었을 때 무엇을 하면 되는지 알려 주는 상자 */
-.empty {
-  max-width: var(--content-max);
-  margin: 0 0 var(--space-4);
-  padding: var(--space-4);
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-md);
-  color: var(--ink-2);
-  text-align: center;
-}
-
-.empty strong {
-  display: block;
-  margin-bottom: var(--space-1);
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.empty p {
-  max-width: 56ch;
-  margin: 0 auto;
-  line-height: 1.6;
-  word-break: keep-all;
 }
 
 .card {
@@ -229,25 +187,6 @@
   margin-top: var(--space-3);
 }
 
-/* 꼭 읽어야 할 안내. 왼쪽 선 색으로 무게를 나눈다 */
-.callout {
-  max-width: var(--content-max);
-  margin: 0 0 var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--warn);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.callout code {
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-}
-
 /* 고칠 칸이 없는 설명 묶음. 카드와 달리 바탕에 얹는다 */
 .note {
   max-width: var(--content-max);
@@ -340,11 +279,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.serverName {
-  color: var(--ink);
-  font-weight: 500;
-}
-
 .serverWhere {
   color: var(--ink-2);
   font-family: var(--font-mono);
@@ -380,12 +314,50 @@
   word-break: keep-all;
 }
 
-.callout strong {
-  font-weight: 600;
-}
-
 /* Section 카드 안에서 버튼 줄 아래 설명을 버튼과 떨어뜨린다 */
 .row + .description,
 .row + p {
   margin: var(--space-3) 0 0;
+}
+
+/* 꼭 읽어야 할 주의 안내. 이슈 고치기 화면의 안내 띠와 같은 꼴이에요 */
+.warning {
+  max-width: var(--prose-max);
+  margin: 0 0 var(--space-3);
+  padding: 12px var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.warning:last-child {
+  margin-bottom: 0;
+}
+
+.warning strong {
+  font-weight: 600;
+}
+
+.warning code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+/* 스킬 출처 설명과 저장소 연결 링크. 아래 역할 구획과 띄운다 */
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.sources > p {
+  margin: 0;
+}
+
+.sources > .warning {
+  margin: 0;
 }

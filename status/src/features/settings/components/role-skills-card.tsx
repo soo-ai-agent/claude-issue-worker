@@ -69,7 +69,7 @@ function RolePicker(props: {
   );
 }
 
-/** 역할마다 늘 싣는 스킬을 고르고 .github/claude.yml 에 저장합니다. */
+/** 역할마다 늘 싣는 스킬을 고르고 .github/claude.yml 에 저장합니다. 바깥 Section 카드 안에 역할 구획을 줄로 갈라 둡니다. */
 export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]; values: Readonly<Record<string, string>> }): JSX.Element {
   const [edited, setEdited] = useState<Record<string, string[]>>({});
   const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
@@ -99,6 +99,8 @@ export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]
           title={role}
           description={ROLE_DESCRIPTIONS[setting]}
           headingLevel={4}
+          card={false}
+          divided
           actions={<span className={roleStyles.count}>{current[setting].length === 0 ? "고른 스킬 없음" : `고른 스킬 ${current[setting].length}개`}</span>}
         >
           <div className={roleStyles.body}>

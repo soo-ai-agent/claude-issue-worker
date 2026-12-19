@@ -19,7 +19,7 @@ export function MarkdownFile({ text }: { text: string }): JSX.Element {
             {parts.properties.map(([key, value]: readonly [string, string]) => (
               <div key={key} className={styles.property}>
                 <dt>{key}</dt>
-                <dd>{value === "" ? <NoValue /> : value}</dd>
+                <dd>{value === "" ? <NoValue /> : <MarkdownView inline text={value} />}</dd>
               </div>
             ))}
           </dl>

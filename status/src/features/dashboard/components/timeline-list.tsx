@@ -9,7 +9,7 @@ import {
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { toneOfStage } from "@/features/dashboard/utils/status-tone";
 import {
-  columnStart, columnText, defaultUnit, timelineLanes, unitLength,
+  columnStart, columnText, defaultUnit, laneKeyText, timelineLanes, unitLength,
 } from "@/features/dashboard/utils/timeline-chart";
 import { clockText } from "@/utils/time";
 import styles from "@styles/features/dashboard/components/timeline-list.module.css";
@@ -35,12 +35,13 @@ function ActorLegend(): JSX.Element {
 }
 
 function LaneLabel({ lane }: { lane: TimelineLane }): JSX.Element {
-  // 보드에 카드가 없는 번호(오래된 PR 등)와 엔진 줄은 제목이 없어, 마지막 기록을 흐린 글로 붙여 무슨 줄인지 알린다
+  // 보드에 카드가 없는 번호(오래된 PR 등)와 엔진 줄은 제목이 없어, 마지막 기록을 흐린 글로 붙여 무슨 줄인지 알린다.
+  // PR 이면 번호 앞에 "PR" 을 붙여 이슈 번호와 헷갈리지 않게 한다
   if (lane.card === null) {
     const last: TimelineEvent = lane.events[lane.events.length - 1];
     return (
       <span className={styles.label}>
-        <span className={styles.key}>{lane.key}</span>
+        <span className={styles.key}>{laneKeyText(lane)}</span>
         <span className={styles.lastText} title={last.text}>{last.text}</span>
       </span>
     );
@@ -109,7 +110,7 @@ function TimelineChart({ events, cards }: { events: TimelineEvent[]; cards: read
       <div className={styles.scroll} ref={scrollRef}>
         <div className={styles.grid} style={gridStyle}>
           <div className={styles.header}>
-            <span className={styles.headerLabel}>이슈</span>
+            <span className={styles.headerLabel}>이슈·PR</span>
             <div className={styles.axis}>
               {columns.map((column: number) => (
                 <span key={column} className={styles.tick} style={{ left: leftOf(column) }}>

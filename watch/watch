@@ -8,9 +8,9 @@
        통과하면(CI 가 없어도) 병합 관문을 봅니다.
 
 병합 관문(CLAUDE_AUTO_MERGE):
-    off      관문을 보지 않고 통과 라벨만 붙입니다. 머지는 사람이 합니다.
-    observe  기본. 관문을 보고 결과를 코멘트로 남기지만 머지하지 않습니다.
-    on       관문을 모두 지나면 리뷰한 커밋 그대로 머지합니다. 예전 값 "true" 도 on 입니다.
+    off      관문을 보지 않고 통과 라벨만 붙입니다. 병합는 사람이 합니다.
+    observe  기본. 관문을 보고 결과를 코멘트로 남기지만 병합하지 않습니다.
+    on       관문을 모두 지나면 리뷰한 커밋 그대로 병합합니다. 예전 값 "true" 도 on 입니다.
 """
 import fnmatch
 import json
@@ -359,7 +359,7 @@ def merged_today(now: datetime, time_zone: ZoneInfo) -> int:
 
 def gate_checks(pr: dict, file_names: list[str], reviewed: str, merged_count: int, default_branch: str,
                 settings: dict[str, str]) -> list[tuple[str, bool]]:
-    """관문 항목과 통과 여부. 하나라도 False 면 사람이 머지합니다."""
+    """관문 항목과 통과 여부. 하나라도 False 면 사람이 병합합니다."""
     max_lines: int = setting_number(settings, "CLAUDE_MERGE_MAX_LINES", 500)
     max_files: int = setting_number(settings, "CLAUDE_MERGE_MAX_FILES", 30)
     daily_cap: int = setting_number(settings, "CLAUDE_MERGE_DAILY_CAP", 10)
@@ -398,11 +398,11 @@ def run_gate(pr: dict, settings: dict[str, str], now: datetime) -> None:
     passed: bool = all(ok for _, ok in checks)
     lines: list[str] = [f"- {'✅' if ok else '❌'} {text}" for text, ok in checks]
     if not passed:
-        outcome = "걸린 항목이 있어 머지는 사람이 해요."
+        outcome = "걸린 항목이 있어 병합는 사람이 해요."
     elif mode == Mode.OBSERVE:
-        outcome = "관찰 모드예요 — 켜져 있었다면 자동으로 머지했을 거예요. 머지는 사람이 해요."
+        outcome = "관찰 모드예요 — 켜져 있었다면 자동으로 병합했을 거예요. 병합는 사람이 해요."
     else:
-        outcome = f"모두 지났어요 — {pr['head']['sha'][:7]} 를 머지해요."
+        outcome = f"모두 지났어요 — {pr['head']['sha'][:7]} 를 병합해요."
     write_comment(number, "\n".join([f"{GATE_TITLE} ({mode})", "", *lines, "", outcome]))
     set_step_label(number, "claude-passed")
     if not passed or mode != Mode.ON:
@@ -411,7 +411,7 @@ def run_gate(pr: dict, settings: dict[str, str], now: datetime) -> None:
         github_api(f"pulls/{number}/merge", method="PUT",
                    data={"merge_method": settings.get("CLAUDE_MERGE_METHOD", "merge"), "sha": pr["head"]["sha"]})
     except urllib.error.HTTPError as error:
-        write_comment(number, f"⚠️ 관문은 지났지만 머지하지 못했어요({error.code}). 다시 시도하지 않아요 — 사람이 확인해 주세요.")
+        write_comment(number, f"⚠️ 관문은 지났지만 병합하지 못했어요({error.code}). 다시 시도하지 않아요 — 사람이 확인해 주세요.")
         set_step_label(number, "claude-halted")
         return
     # github.token 으로 머지한 push 는 claude-eval 을 띄우지 않아요. 스킬이 바뀐 채 기본 브랜치에 들어갔으면 직접 띄워 결과를 쌓아요.

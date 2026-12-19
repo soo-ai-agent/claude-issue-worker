@@ -4,6 +4,7 @@ import { type JSX, type UIEvent, useEffect, useLayoutEffect, useRef, useState } 
 import { fetchComment, issueQueryKeys } from "@/api/issue";
 import { LIVE_INTERVAL_MS } from "@/config/dashboard";
 import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
+import { plainActivityLine } from "@/features/dashboard/utils/activity-line";
 import { activityLines, activityMark } from "@/features/dashboard/utils/work-rounds";
 import type { Comment, WorkflowRun } from "@/types/github";
 import { fullTimeText, shortTimeText } from "@/utils/time";
@@ -28,19 +29,6 @@ const LINE_KINDS: readonly (readonly [string, string])[] = [
   ["❌", "fail"],
   ["💬", "say"],
 ];
-
-// Claude 의 말(💬) 머리에 붙은 마크다운 표시: "## ", "- ", "* ", "> ", "1. "
-const SAY_MARK: string = "💬";
-const LEADING_MARKDOWN: RegExp = /^(?:#{1,6}\s+|[-*+]\s+|>\s*|\d+\.\s+)+/;
-
-/** 💬 줄의 말 앞에 붙은 마크다운 표시를 뺍니다. 로그는 마크다운으로 그리지 않아 표시가 그대로 보이기 때문이에요. */
-function plainActivityLine(line: string): string {
-  if (!line.startsWith(SAY_MARK)) {
-    return line;
-  }
-  const said: string = line.slice(SAY_MARK.length).trimStart();
-  return `${SAY_MARK} ${said.replace(LEADING_MARKDOWN, "")}`;
-}
 
 function kindOfLine(line: string): string | undefined {
   return LINE_KINDS.find(([mark]: readonly [string, string]) => line.startsWith(mark))?.[1];

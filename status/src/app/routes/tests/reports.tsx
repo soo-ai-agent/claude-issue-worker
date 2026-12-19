@@ -6,14 +6,13 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownView } from "@/components/ui/markdown";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { TESTS_PATH } from "@/config/dashboard";
+import { REPOSITORY, TESTS_PATH } from "@/config/dashboard";
 import { NoTester } from "@/features/tests/components/no-tester";
+import { commentTitle } from "@/features/dashboard/utils/comment-title";
 import { PrPicker, usePickedPr } from "@/features/tests/components/pr-picker";
 import { useGetTestFile, useGetTestResult } from "@/features/tests/hooks/use-get-test-result";
 import { type TestRows, useGetTestRows } from "@/features/tests/hooks/use-get-test-rows";
-import type { TestResult, TestVerdict } from "@/features/tests/types/tests";
-import { VERDICT_TEXT, VERDICT_TONE, verdictOfComment } from "@/features/tests/utils/tests";
+import type { TestResult } from "@/features/tests/types/tests";
 import type { Comment } from "@/types/github";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/tests/tests.module.css";
@@ -65,18 +64,26 @@ export function TestReportsRoute(): JSX.Element {
       <CommandLog pr={picked} />
       <ul className={styles.list}>
         {comments.map((comment: Comment) => {
-          const verdict: TestVerdict = verdictOfComment(comment);
+          const [headline = "", ...lines] = comment.body.trim().split("\n");
+          const rest: string = lines.join("\n").trim();
           return (
-            <li key={comment.id} className={styles.report}>
-              <div className={styles.reportHead}>
-                <StatusBadge tone={VERDICT_TONE[verdict]} label={VERDICT_TEXT[verdict]} />
-                <span className={styles.muted}>
-                  PR #{picked} · <time dateTime={comment.created_at} title={fullTimeText(comment.created_at)}>{shortTimeText(comment.created_at)}</time>
-                </span>
-                <a href={comment.html_url} target="_blank" rel="noopener noreferrer">GitHub 에서 보기(새 탭)</a>
-              </div>
-              {/* 제목 줄은 배지로 보였다 */}
-              <MarkdownView text={comment.body.split("\n").slice(1).join("\n")} />
+            <li key={comment.id}>
+              {/* 이슈 테스트 탭의 코멘트 카드와 같은 틀: 판정이 든 제목 줄이 먼저 읽히고, PR·시각은 오른쪽에 조용히 둔다 */}
+              <article className={styles.reportCard}>
+                <header className={styles.reportCardHead}>
+                  <div className={styles.reportTitle}>
+                    <MarkdownView text={commentTitle(headline)} inline />
+                  </div>
+                  <span className={styles.reportMeta}>
+                    <a href={`https://github.com/${REPOSITORY}/pull/${picked}`} target="_blank" rel="noopener noreferrer" title="GitHub 에서 PR 보기(새 탭)">PR #{picked}</a>
+                    {" · "}
+                    <a href={comment.html_url} target="_blank" rel="noopener noreferrer" title={`${fullTimeText(comment.created_at)} · GitHub 에서 보기(새 탭)`}>
+                      <time dateTime={comment.created_at}>{shortTimeText(comment.created_at)}</time>
+                    </a>
+                  </span>
+                </header>
+                {rest === "" ? null : <div className={styles.reportBody}><MarkdownView text={rest} /></div>}
+              </article>
             </li>
           );
         })}

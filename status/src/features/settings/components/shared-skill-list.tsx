@@ -32,7 +32,7 @@ export function SharedSkillList({ skills, localNames }: { skills: readonly Share
       {groups.length === 0
         ? (
           skills.length === 0
-            ? <EmptyState title="이 버전에 공유 스킬이 없어요." description="새 스킬을 만들어 PR 로 올리고 머지하면 여기에 보여요." />
+            ? <EmptyState title="이 버전에 공유 스킬이 없어요." description="새 스킬을 만들어 PR 로 올리고 병합하면 여기에 보여요." />
             : <EmptyState title="찾는 스킬이 없어요." description="다른 이름이나 그룹으로 찾아 보세요." />
         )
         : null}

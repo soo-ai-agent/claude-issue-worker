@@ -70,7 +70,7 @@ function phaseOfPullRequest(pullRequest: PullRequest): PullRequestPhase {
 
 function stateOfPullRequest(pullRequest: PullRequest): { tone: StatusTone; label: string } {
   if (pullRequest.merged_at !== null) {
-    return { tone: StatusTone.DONE, label: "머지됨" };
+    return { tone: StatusTone.DONE, label: "병합됨" };
   }
   if (pullRequest.state === "closed") {
     return { tone: StatusTone.DONE, label: "닫힘" };

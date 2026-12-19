@@ -71,13 +71,15 @@ export async function fetchBoard(): Promise<Board> {
   const runsRequest: Promise<WorkflowRun[]> = fetchRoleRuns();
 
   // GitHub 의 이슈 목록에는 PR 도 섞여 온다. PR 에는 pull_request 필드가 있다
-  const issues: Issue[] = [...await issuesRequest, ...await closedIssuesRequest]
-    .filter((issue: Issue) => !("pull_request" in issue));
-  const pullRequests: PullRequest[] = await pullRequestsRequest;
+  // 하나씩 기다리면 앞의 것을 기다리는 동안 뒤의 실패가 처리되지 않은 거부로 남는다
+  const [open, closed, pullRequests, runs]: [Issue[], Issue[], PullRequest[], WorkflowRun[]] = await Promise.all(
+    [issuesRequest, closedIssuesRequest, pullRequestsRequest, runsRequest],
+  );
+  const issues: Issue[] = [...open, ...closed].filter((issue: Issue) => !("pull_request" in issue));
   return {
     issues: issues,
     pullRequests: pullRequests,
-    runs: await runsRequest,
+    runs: runs,
     repliedIssueNumbers: await fetchRepliedIssueNumbers(issues, pullRequests),
   };
 }

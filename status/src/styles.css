@@ -28,6 +28,8 @@
   --danger: #b4232a;
   --danger-soft: #fdebec;
   --danger-dot: #e5484d;
+  --danger-solid-hover: #9c1d23;
+  --on-danger: #ffffff;
   --code-bg: #0e1626;
   --code-surface: #162133;
   --code-line: #26324a;
@@ -104,6 +106,9 @@
   --danger: #ffa3a3;
   --danger-soft: #3b1719;
   --danger-dot: #ff6b70;
+  /* 어두운 화면의 위험 버튼은 밝은 빨강 바탕이라 글자를 어둡게 둔다 */
+  --danger-solid-hover: #ffbdbd;
+  --on-danger: #0b1220;
   --code-bg: #070b14;
   --code-surface: #0e1524;
   --code-line: #1f2a40;
@@ -258,11 +263,11 @@ button[data-variant="danger"]:hover:not(:disabled) {
 button[data-variant="danger-solid"] {
   border-color: transparent;
   background: var(--danger);
-  color: #ffffff;
+  color: var(--on-danger);
 }
 
 button[data-variant="danger-solid"]:hover:not(:disabled) {
-  background: #9c1d23;
+  background: var(--danger-solid-hover);
 }
 
 /* 흐린 색 대신 회색 바탕으로 못 누르는 것을 알린다. 주 버튼도 같다 */

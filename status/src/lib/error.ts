@@ -3,6 +3,11 @@ import { ApiError, InputError } from "@/api/common/api-error";
 // 토큰은 맞지만 GitHub 이 요청을 거절한 상태. 405 병합 불가, 409 머리 커밋 바뀜, 422 값 오류
 const REFUSAL_STATUSES: readonly number[] = [405, 409, 422];
 
+/** GitHub 요청 한도에 닿은 오류인지 봅니다. 토큰은 맞으므로 다시 넣으라고 하지 않아요. */
+export function isRateLimit(error: Error): boolean {
+  return error instanceof ApiError && (error.status === 429 || error.status === 403 && /rate limit/i.test(error.reason));
+}
+
 /** 토큰 문제가 아니라 GitHub 이 요청 내용을 거절한 오류인지 봅니다. */
 export function isRefusal(error: Error): boolean {
   return error instanceof InputError || error instanceof ApiError && REFUSAL_STATUSES.includes(error.status);
@@ -27,6 +32,9 @@ export function getErrorMessage(error: Error): string {
   }
   if (error.status === 401) {
     return "토큰이 맞지 않아요.";
+  }
+  if (isRateLimit(error)) {
+    return "GitHub 요청 한도에 닿았어요. 몇 분 뒤 다시 열어 주세요.";
   }
   if (error.status === 403 || error.status === 404) {
     return `토큰에 권한이 없거나 대상이 없어요 (${error.status}).`;

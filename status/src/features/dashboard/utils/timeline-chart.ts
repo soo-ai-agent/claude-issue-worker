@@ -95,3 +95,20 @@ export function timelineLanes(events: readonly TimelineEvent[], cards: readonly 
   }
   return [...lanes.values()];
 }
+
+// PR 의 코멘트·리뷰 주소. 이슈와 PR 은 번호를 함께 쓰므로 주소로 가린다
+const PULL_URL: RegExp = /\/pull\/\d+/;
+
+/**
+ * 줄 머리에 적을 이름을 돌려줍니다. 카드가 없는 번호의 기록이 PR 주소를 가리키면 "PR #N" 으로 적어요.
+ *
+ * @param lane - 타임라인의 줄.
+ * @returns "#N", "PR #N", 또는 "엔진".
+ */
+export function laneKeyText(lane: TimelineLane): string {
+  if (lane.card !== null || !lane.key.startsWith("#")) {
+    return lane.key;
+  }
+  const isPullRequest: boolean = lane.events.some((event: TimelineEvent) => PULL_URL.test(event.url));
+  return isPullRequest ? `PR ${lane.key}` : lane.key;
+}

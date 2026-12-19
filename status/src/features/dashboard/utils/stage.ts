@@ -12,7 +12,7 @@ export const STAGE_TEXT: Record<Stage, string> = {
   [Stage.TEST]: "테스트",
   [Stage.REVIEW]: "리뷰",
   [Stage.CI]: "CI·관문",
-  [Stage.MERGE]: "머지 대기",
+  [Stage.MERGE]: "병합 대기",
   [Stage.CLOSED]: "닫힘",
   [Stage.PERSON]: "사람 확인 필요",
 };
@@ -67,11 +67,11 @@ export function roleOfRun(run: WorkflowRun): Stage | null {
   return STAGE_BY_WORKFLOW_FILE[workflowFile(run)] ?? null;
 }
 
-/** 실행 제목 끝의 "issue #N"·"PR #N" 을 "이슈 #N"·"PR #N" 으로 돌려줍니다. 없으면 "-". */
-export function targetOfRun(run: WorkflowRun): string {
+/** 실행 제목 끝의 "issue #N"·"PR #N" 을 "이슈 #N"·"PR #N" 으로 돌려줍니다. 없으면 null. */
+export function targetOfRun(run: WorkflowRun): string | null {
   const match: RegExpExecArray | null = /(issue|pr) #(\d+)\s*$/i.exec(run.display_title);
   if (match === null) {
-    return "-";
+    return null;
   }
   return match[1].toLowerCase() === "issue" ? `이슈 #${match[2]}` : `PR #${match[2]}`;
 }
@@ -282,7 +282,7 @@ export function stageSentence(state: StageState): string {
     return "리뷰를 통과했어요. CI 와 병합 관문을 기다려요";
   }
   if (state.stage === Stage.MERGE) {
-    return "통과했어요. 사람이 머지하면 끝나요";
+    return "통과했어요. 사람이 병합하면 끝나요";
   }
   if (state.stage === Stage.CLOSED) {
     return "닫혔어요";

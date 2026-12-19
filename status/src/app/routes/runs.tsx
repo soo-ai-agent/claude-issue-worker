@@ -32,19 +32,16 @@ function roleText(run: WorkflowRun): string {
   return role === null ? run.name : MODULE_TEXT[role];
 }
 
-// targetOfRun 이 대상을 못 찾았을 때 돌려주는 글
-const NO_TARGET: string = "-";
-
 function RunRow({ run, isChanging, onRerun, onCancel }: RunRowProps): JSX.Element {
   const status: RunStatus = statusOfRun(run);
-  const target: string = targetOfRun(run);
+  const target: string | null = targetOfRun(run);
   return (
     <tr>
       <td>
         <span className={styles.title}>{roleText(run)}</span>
         <span className={`${styles.code} ${own.workflow}`}>{run.name}</span>
       </td>
-      <td>{target === NO_TARGET ? <NoValue /> : target}</td>
+      <td>{target ?? <NoValue />}</td>
       <td><StatusBadge tone={status.tone} label={status.label} /></td>
       <td>
         <time dateTime={run.run_started_at} title={fullTimeText(run.run_started_at)}>

@@ -12,8 +12,8 @@ const STAGE_DESCRIPTION: Record<Stage, string> = {
   [Stage.TEST]: "완료 기준으로 테스트를 쓰고 돌려요. 실패하면 일꾼을 다시 불러요.",
   [Stage.REVIEW]: "완료 기준과 구현을 대조해요. 고칠 곳이 있으면 일꾼을 다시 불러요.",
   [Stage.CI]: "PR 의 CI 를 봐요. 실패하면 일꾼에게 고치게 하고, 통과하면 병합 관문을 봐요.",
-  [Stage.MERGE]: "관문 결과를 보고 사람이 머지하면 이슈가 닫혀요. 자동 병합을 켜면 관문을 지난 PR 은 엔진이 머지해요.",
-  [Stage.CLOSED]: "머지되거나 사람이 닫은 이슈예요. 최근 30개까지 보여요.",
+  [Stage.MERGE]: "관문 결과를 보고 사람이 병합하면 이슈가 닫혀요. 자동 병합을 켜면 관문을 지난 PR 은 엔진이 병합해요.",
+  [Stage.CLOSED]: "병합되거나 사람이 닫은 이슈예요. 최근 30개까지 보여요.",
   [Stage.PERSON]: "재작업이 상한(.github/claude.yml 의 CLAUDE_MAX_ROUNDS, 기본 3번)을 넘거나 실행이 실패하면 멈추고 사람을 기다려요.",
 };
 

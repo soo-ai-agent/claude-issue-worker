@@ -91,7 +91,7 @@ export function PullRequestListRoute(): JSX.Element {
           ? (
             <div className={styles.empty}>
               <p>지금 열려 있는 PR 이 없어요.</p>
-              <p>머지된 PR 은 <Link to={ISSUES_PATH}>이슈</Link>를 열고 PR 탭에서 볼 수 있어요.</p>
+              <p>병합된 PR 은 <Link to={ISSUES_PATH}>이슈</Link>를 열고 PR 탭에서 볼 수 있어요.</p>
             </div>
           )
           : null}

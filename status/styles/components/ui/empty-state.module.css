@@ -45,6 +45,17 @@
   text-wrap: pretty;
 }
 
+.description code {
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-sunken);
+  font-size: 12px;
+}
+
+.empty[data-compact] .description code {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
 .empty[data-compact] .description {
   color: var(--ink-3);
 }

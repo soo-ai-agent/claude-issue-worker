@@ -13,6 +13,7 @@ import { SkillDocument } from "@/features/skills/components/skill-document";
 import styles from "@styles/app/routes/skills/detail.module.css";
 
 function SkillDetail({ connected, skill }: { connected: ConnectedSkills; skill: SharedSkill }): JSX.Element {
+  const editPath: string | undefined = connected.canWrite ? skillPath(skill.group, skill.name, "edit") : undefined;
   return (
     <>
       <div className={styles.titleRow}>
@@ -40,6 +41,7 @@ function SkillDetail({ connected, skill }: { connected: ConnectedSkills; skill: 
           repo={connected.repo}
           readRef={connected.readRef}
           path={`${skill.path}/SKILL.md`}
+          editPath={editPath}
           title="SKILL.md"
           description="Claude 가 읽고 따르는 규칙이에요. 맨 위 name 과 description 으로 언제 쓸지 정해요."
         />
@@ -47,6 +49,7 @@ function SkillDetail({ connected, skill }: { connected: ConnectedSkills; skill: 
           repo={connected.repo}
           readRef={connected.readRef}
           path={`${skill.path}/PURPOSE.md`}
+          editPath={editPath}
           title="PURPOSE.md"
           description="사람이 읽는 근거예요. 출처와 맡는 일, 맡지 않는 일을 적어요."
         />

@@ -1,5 +1,6 @@
-/* 구획끼리는 24px 띄운다. 카드면 흰 바탕과 옅은 그림자로 캔버스와 가른다 */
-.section + .section {
+/* 구획끼리는 24px 띄운다. 카드면 흰 바탕과 옅은 그림자로 캔버스와 가른다.
+   :where() 로 세기를 0 으로 두어, gap 으로 띄우는 flex·grid 칸은 `.칸 > * { margin: 0 }` 한 줄로 이 여백을 지우고 gap 만 쓴다 */
+:where(.section + .section) {
   margin-top: var(--space-4);
 }
 
@@ -23,7 +24,7 @@
 }
 
 /* 카드 안의 작은 구획은 덜 띄운다 */
-.section[data-level="4"] + .section[data-level="4"] {
+:where(.section[data-level="4"] + .section[data-level="4"]) {
   margin-top: var(--space-3);
 }
 

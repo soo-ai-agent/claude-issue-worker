@@ -112,6 +112,28 @@
   padding-left: 1.6em;
 }
 
+/* 담는 칸이 li 안이거나 list-style: none 을 물려줘도 점과 번호가 보이게 표식을 박아 둔다. 할 일 목록은 아래에서 다시 지운다 */
+:is(.view, .editor) :global(.wmde-markdown) ul {
+  list-style: disc outside;
+}
+
+:is(.view, .editor) :global(.wmde-markdown) :is(ul, ol) ul {
+  list-style-type: circle;
+}
+
+:is(.view, .editor) :global(.wmde-markdown) :is(ul, ol) :is(ul, ol) ul {
+  list-style-type: square;
+}
+
+:is(.view, .editor) :global(.wmde-markdown) ol {
+  list-style: decimal outside;
+}
+
+:is(.view, .editor) :global(.wmde-markdown) li {
+  display: list-item;
+  list-style: inherit;
+}
+
 :is(.view, .editor) :global(.wmde-markdown) li + li,
 :is(.view, .editor) :global(.wmde-markdown) li > :is(ul, ol) {
   margin-top: 4px;
@@ -128,6 +150,10 @@
 /* 할 일 목록. 거르는 단계가 체크 칸의 class 를 지우므로 요소로 고른다. 체크 칸을 글자 높이에 맞추고 브랜드 색으로 칠한다. 읽기 전용이라 눌러도 바뀌지 않는다 */
 :is(.view, .editor) :global(.wmde-markdown) :global(.contains-task-list) {
   padding-left: 0;
+}
+
+:is(.view.view, .editor.editor) :global(.wmde-markdown) :global(.task-list-item) {
+  list-style: none;
 }
 
 :is(.view.view, .editor.editor) :global(.wmde-markdown) :global(.task-list-item) > input[type="checkbox"] {
@@ -152,8 +178,8 @@
   background: color-mix(in srgb, var(--ink) 8%, transparent);
   color: var(--ink);
   font-size: 0.86em;
-  /* 경로처럼 긴 낱말은 칸이 모자랄 때만 끊는다 */
-  word-break: normal;
+  /* 한글 낱말은 통째로 두고, 경로처럼 긴 낱말은 칸이 모자랄 때만 끊는다 */
+  word-break: keep-all;
   overflow-wrap: anywhere;
 }
 

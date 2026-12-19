@@ -91,7 +91,7 @@ export function WorkspaceChangesRoute(): JSX.Element {
   return (
     <>
       <p className={styles.summary}>
-        기준 브랜치 <code>{base}</code> 와 비교해 <code>{workspace.branch}</code> 에서 바뀐 내용이에요.
+        기준 브랜치(<code>{base}</code>)와 비교해 <code>{workspace.branch}</code> 에서 바뀐 내용이에요.
       </p>
       {files.length === 0
         ? (
