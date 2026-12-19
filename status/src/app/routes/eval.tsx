@@ -8,44 +8,52 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY, issuePath } from "@/config/dashboard";
+import { EVAL_BRANCH } from "@/api/eval";
+import { CaseDrawer } from "@/features/eval/components/case-drawer";
+import { CaseMatrix, RegressionHotspots } from "@/features/eval/components/case-matrix";
+import { KpiCards } from "@/features/eval/components/kpi-cards";
+import { RateBars } from "@/features/eval/components/rate-bars";
+import { RubricRadar } from "@/features/eval/components/rubric-radar";
+import { TrendChart } from "@/features/eval/components/trend-chart";
 import { useCreateFixIssue } from "@/features/eval/hooks/use-create-fix-issue";
 import { useGetEvalHistory } from "@/features/eval/hooks/use-get-eval-history";
-import { useGetEvalLatest } from "@/features/eval/hooks/use-get-eval-latest";
+import { useGetEvalPulls } from "@/features/eval/hooks/use-get-eval-pulls";
+import { useGetEvalResult } from "@/features/eval/hooks/use-get-eval-result";
 import { useGetEvalSkills } from "@/features/eval/hooks/use-get-eval-skills";
-import { Criterion, type EvalCase, type EvalFailure, type EvalPoint, type EvalSummary } from "@/features/eval/types/eval";
-import { CRITERION_LABELS, changeText, percentText, scoreOf } from "@/features/eval/utils/eval";
+import {
+  type CaseDiff,
+  Criterion,
+  type EvalPoint,
+  type EvalSource,
+  EvalSourceKind,
+  type EvalSummary,
+  type MatrixColumn,
+  MetricUnit,
+  type RateRow,
+} from "@/features/eval/types/eval";
+import {
+  CRITERIA,
+  columnsOf,
+  criterionScoreOf,
+  diffCases,
+  gateRates,
+  isSameCondition,
+  judgeRates,
+  kpisOf,
+  regressionCount,
+  trendPoints,
+} from "@/features/eval/utils/compare";
+import { CRITERION_LABELS, changeText, criterionLabelOf, percentText, scoreOf } from "@/features/eval/utils/eval";
+import { resultPathOf, sourceLabelOf, sourceOf, sourceParamOf } from "@/features/eval/utils/source";
 import type { Issue } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
 import { clockText, dayText } from "@/utils/time";
 import tableStyles from "@styles/components/ui/data-table.module.css";
 import styles from "@styles/app/routes/eval.module.css";
 
-const CRITERIA: readonly Criterion[] = [Criterion.DETECT, Criterion.FALSE_POSITIVE, Criterion.EVIDENCE];
+const LATEST: EvalSource = { kind: EvalSourceKind.LATEST };
 
-function ScoreCards({ latest, previous }: { latest: EvalPoint; previous: EvalPoint | undefined }): JSX.Element {
-  const cards: { label: string; now: number | null; before: number | null | undefined }[] = [
-    ...CRITERIA.map((criterion: Criterion) => ({
-      label: CRITERION_LABELS[criterion],
-      now: scoreOf(latest.criteria, criterion),
-      before: previous === undefined ? undefined : scoreOf(previous.criteria, criterion),
-    })),
-    { label: "전체", now: latest.overall, before: previous?.overall },
-  ];
-  return (
-    <ul className={styles.cards}>
-      {cards.map((card) => (
-        <li key={card.label} className={styles.card}>
-          <span className={styles.cardLabel}>{card.label}</span>
-          <span className={styles.cardValue}>{percentText(card.now)}</span>
-          <span className={styles.cardChange} data-sign={Math.sign((card.now ?? 0) - (card.before ?? card.now ?? 0))}>
-            {changeText(card.now, card.before) || "첫 결과"}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
+/** 점수 추이 표입니다. 추이 차트의 값을 글로도 읽게 합니다. */
 function HistoryTable({ history }: { history: readonly EvalPoint[] }): JSX.Element {
   const newestFirst: EvalPoint[] = [...history].reverse();
   return (
@@ -86,38 +94,6 @@ function HistoryTable({ history }: { history: readonly EvalPoint[] }): JSX.Eleme
   );
 }
 
-function CaseItem({ evalCase }: { evalCase: EvalCase }): JSX.Element {
-  const isPassed: boolean = evalCase.failures.length === 0;
-  return (
-    <li className={styles.case}>
-      <div className={styles.caseHead}>
-        <code>{evalCase.name}</code>
-        <StatusBadge tone={isPassed ? StatusTone.DONE : StatusTone.FAILED} label={percentText(evalCase.score)} />
-      </div>
-      {isPassed
-        ? null
-        : (
-          <ul className={styles.failures}>
-            {evalCase.failures.map((failure: EvalFailure, index: number) => (
-              <li key={index}>
-                <p><strong>{failure.run}회차 · {failure.grader}</strong> — {failure.explanation}</p>
-                {failure.rubric === "" ? null : <p className={styles.rubric}>채점 기준: {failure.rubric}</p>}
-                {failure.output === ""
-                  ? null
-                  : (
-                    <details>
-                      <summary>스킬의 답 보기</summary>
-                      <pre>{failure.output}</pre>
-                    </details>
-                  )}
-              </li>
-            ))}
-          </ul>
-        )}
-    </li>
-  );
-}
-
 function FixButton({ skill }: { skill: string }): JSX.Element {
   const [isAsking, setIsAsking] = useState<boolean>(false);
   const createFix: UseMutationResult<Issue, Error, string> = useCreateFixIssue();
@@ -138,7 +114,7 @@ function FixButton({ skill }: { skill: string }): JSX.Element {
             onClose={(): void => setIsAsking(false)}
           >
             <p>
-              마지막 결과의 실패 로그를 붙여 claude 라벨 이슈를 만들어요. Claude 는 스킬 파일만 고치고 사례는 건드리지 않아요.
+              기본 브랜치 마지막 결과의 실패 로그를 붙여 claude 라벨 이슈를 만들어요. Claude 는 스킬 파일만 고치고 사례는 건드리지 않아요.
               PR 이 열리면 claude-eval 이 같은 조건으로 다시 채점해 전후를 견줘요.
             </p>
             {createFix.isError ? <p role="alert">이슈를 만들지 못했어요. 토큰 권한을 확인해 주세요.</p> : null}
@@ -149,44 +125,204 @@ function FixButton({ skill }: { skill: string }): JSX.Element {
   );
 }
 
-function SkillEval({ skill }: { skill: string }): JSX.Element {
-  const historyQuery: UseQueryResult<readonly EvalPoint[], Error> = useGetEvalHistory(skill);
-  const latestQuery: UseQueryResult<EvalSummary | null, Error> = useGetEvalLatest(skill);
-  if (historyQuery.isPending || latestQuery.isPending) {
-    return <QueryLoading />;
-  }
-  if (historyQuery.isError) {
-    return <QueryErrorNotice error={historyQuery.error} />;
-  }
-  if (latestQuery.isError) {
-    return <QueryErrorNotice error={latestQuery.error} />;
-  }
-  const history: readonly EvalPoint[] = historyQuery.data;
-  const latest: EvalSummary | null = latestQuery.data;
-  if (latest === null) {
-    return <p className={styles.empty}>아직 결과가 없어요.</p>;
-  }
-  const hasFailures: boolean = latest.cases.some((evalCase: EvalCase) => evalCase.failures.length > 0);
+interface CompareProps {
+  readonly skill: string;
+  readonly candidate: EvalSummary;
+  readonly candidateSource: EvalSource;
+  readonly baseline: EvalSummary | null;
+  readonly baselineSource: EvalSource | null;
+  readonly history: readonly EvalPoint[];
+}
+
+function Compare({ skill, candidate, candidateSource, baseline, baselineSource, history }: CompareProps): JSX.Element {
+  const [openCase, setOpenCase] = useState<string | null>(null);
+  // 조건이 다르면 차이가 스킬 탓인지 알 수 없어, 칸의 회귀를 세지 않는다
+  const comparable: EvalSummary | null = baseline !== null && isSameCondition(candidate, baseline) ? baseline : null;
+  const columns: MatrixColumn[] = columnsOf(candidate, comparable);
+  const diffs: CaseDiff[] = diffCases(candidate, comparable, columns);
+  const regressions: number = regressionCount(diffs);
+  const needsReview: boolean = regressions > 0 || candidate.partial;
+  const candidateLabel: string = sourceLabelOf(candidateSource, candidate.sha);
+  const baselineLabel: string = baseline === null || baselineSource === null ? "-" : sourceLabelOf(baselineSource, baseline.sha);
+  const axes: RateRow[] = CRITERIA
+    .map((criterion: Criterion) => ({
+      name: criterion,
+      now: criterionScoreOf(candidate, criterion),
+      before: comparable === null ? null : criterionScoreOf(comparable, criterion),
+    }))
+    .filter((row: RateRow) => row.now !== null || row.before !== null);
+  const opened: CaseDiff | undefined = diffs.find((diff: CaseDiff) => diff.evalCase.name === openCase);
+  const sources: string[] = [
+    resultPathOf(skill, candidateSource),
+    ...(baselineSource === null ? [] : [resultPathOf(skill, baselineSource)]),
+    `results/${skill}/history.json`,
+    `results/${skill}/pr/`,
+  ];
   return (
     <>
-      <section className={styles.section}>
-        <div className={styles.sectionHead}>
-          <h3>마지막 결과 <span className={styles.meta}><code>{latest.sha.slice(0, 7)}</code> · {latest.model} · 채점 {latest.judgeModel} · {latest.runs}회</span></h3>
-          {hasFailures ? <FixButton skill={skill} /> : null}
+      <section className={styles.summary}>
+        <div className={styles.summaryLine}>
+          <h3>
+            <code>{skill}</code>
+            <span className={styles.route}>
+              기준 <code>{baselineLabel}</code> → 후보 <code>{candidateLabel}</code>
+            </span>
+          </h3>
+          <span className={styles.condition}>{candidate.model} · 채점 {candidate.judgeModel} · 사례당 {candidate.runs}회</span>
+          <StatusBadge tone={needsReview ? StatusTone.FAILED : StatusTone.DONE} label={needsReview ? `검토 필요 · 회귀 ${regressions}` : "통과"} />
+          {candidate.cases.some((evalCase) => evalCase.failures.length > 0) ? <span className={styles.fix}><FixButton skill={skill} /></span> : null}
         </div>
-        {latest.partial ? <p className={styles.warn}>비용 한도나 인증 문제로 일부만 돈 결과예요.</p> : null}
-        <ScoreCards latest={latest} previous={history.length > 1 ? history[history.length - 2] : undefined} />
+        {candidate.partial ? <p className={styles.warn}>비용 한도나 인증 문제로 일부만 돈 결과예요.</p> : null}
+        {baseline === null ? <p className={styles.note}>견줄 기준 결과가 없어 후보만 보여 줘요.</p> : null}
+        {baseline !== null && comparable === null
+          ? (
+            <p className={styles.warn}>
+              조건이 달라 견주지 않았어요. 기준은 {baseline.model} · 채점 {baseline.judgeModel} · {baseline.runs}회예요.
+            </p>
+          )
+          : null}
       </section>
-      <section className={styles.section}>
-        <h3>사례</h3>
-        <ul className={styles.cases}>
-          {latest.cases.map((evalCase: EvalCase) => <CaseItem key={evalCase.name} evalCase={evalCase} />)}
-        </ul>
+
+      <KpiCards kpis={kpisOf(candidate, comparable, history)} margin={candidate.margin} />
+
+      <div className={styles.pair}>
+        <section className={styles.panel}>
+          <h3>기준별 점수</h3>
+          <RubricRadar axes={axes} hasBaseline={comparable !== null} />
+        </section>
+        <section className={styles.panel}>
+          <h3>채점기별 통과율</h3>
+          <RateBars rows={gateRates(candidate, comparable, columns)} labelOf={(name: string): string => name} unit={MetricUnit.PERCENT} />
+        </section>
+      </div>
+
+      <section className={styles.panel}>
+        <h3>사례 × 기준</h3>
+        <CaseMatrix diffs={diffs} columns={columns} onOpen={setOpenCase} />
+        <RegressionHotspots diffs={diffs} />
       </section>
+
+      <div className={styles.pair}>
+        <section className={styles.panel}>
+          <h3>채점 일관성</h3>
+          <p className={styles.note}>채점 모델이 같은 답을 세 번 판정해 셋이 같았던 비율이에요. 낮으면 채점 기준 글이 모호한 거예요.</p>
+          <RateBars rows={judgeRates(candidate, comparable)} labelOf={criterionLabelOf} unit={MetricUnit.PERCENT} />
+        </section>
+        <section className={styles.panel}>
+          <h3>회차별 추이</h3>
+          <TrendChart points={trendPoints(history, candidate)} />
+        </section>
+      </div>
+
       <section className={styles.section}>
         <h3>점수 추이</h3>
         <HistoryTable history={history} />
       </section>
+
+      <footer className={styles.sources}>
+        <h3>출처</h3>
+        <p>
+          <code>{EVAL_BRANCH}</code> 브랜치: {sources.map((path: string) => <code key={path}>{path}</code>)}
+        </p>
+      </footer>
+
+      {opened === undefined
+        ? null
+        : <CaseDrawer diff={opened} baselineLabel={baselineLabel} candidateLabel={candidateLabel} onClose={(): void => setOpenCase(null)} />}
+    </>
+  );
+}
+
+// 후보가 기본 브랜치 최신이면 그 앞 기록과, PR 이면 기본 브랜치 최신과 견준다
+function defaultBaselineOf(candidate: EvalSource, history: readonly EvalPoint[]): EvalSource | null {
+  if (candidate.kind !== EvalSourceKind.LATEST) {
+    return LATEST;
+  }
+  const previous: EvalPoint | undefined = history[history.length - 2];
+  return previous === undefined ? null : { kind: EvalSourceKind.COMMIT, sha: previous.sha };
+}
+
+function SourcePicker(
+  { label, value, options, onChange }: { label: string; value: string; options: readonly { value: string; label: string }[]; onChange: (value: string) => void },
+): JSX.Element {
+  return (
+    <label className={styles.picker}>
+      <span>{label}</span>
+      <select value={value} onChange={(event): void => onChange(event.target.value)}>
+        {options.map((option: { value: string; label: string }) => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function SkillEval({ skill }: { skill: string }): JSX.Element {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const historyQuery: UseQueryResult<readonly EvalPoint[], Error> = useGetEvalHistory(skill);
+  const pullsQuery: UseQueryResult<readonly number[], Error> = useGetEvalPulls(skill);
+  const history: readonly EvalPoint[] = historyQuery.data ?? [];
+  const candidateSource: EvalSource = sourceOf(searchParams.get("candidate")) ?? LATEST;
+  const baselineParam: string | null = searchParams.get("baseline");
+  const baselineSource: EvalSource | null = baselineParam === "none" ? null : sourceOf(baselineParam) ?? defaultBaselineOf(candidateSource, history);
+  const candidateQuery: UseQueryResult<EvalSummary | null, Error> = useGetEvalResult(skill, candidateSource);
+  const baselineQuery: UseQueryResult<EvalSummary | null, Error> = useGetEvalResult(skill, baselineSource);
+
+  function choose(key: "candidate" | "baseline", value: string): void {
+    const next: URLSearchParams = new URLSearchParams(searchParams);
+    next.set(key, value);
+    if (key === "candidate") {
+      next.delete("baseline");
+    }
+    setSearchParams(next);
+  }
+
+  if (historyQuery.isPending || pullsQuery.isPending || candidateQuery.isPending || (baselineSource !== null && baselineQuery.isPending)) {
+    return <QueryLoading />;
+  }
+  const error: Error | null = historyQuery.error ?? pullsQuery.error ?? candidateQuery.error ?? baselineQuery.error;
+  if (error !== null) {
+    return <QueryErrorNotice error={error} />;
+  }
+  const candidate: EvalSummary | null = candidateQuery.data ?? null;
+  const commits: { value: string; label: string }[] = [...history].reverse().map((point: EvalPoint) => ({
+    value: point.sha,
+    label: `${point.sha.slice(0, 7)} · ${dayText(point.at)}`,
+  }));
+  return (
+    <>
+      <div className={styles.pickers}>
+        <SourcePicker
+          label="후보"
+          value={sourceParamOf(candidateSource)}
+          options={[
+            { value: sourceParamOf(LATEST), label: "기본 브랜치 최신" },
+            ...(pullsQuery.data ?? []).map((number: number) => ({ value: `pr-${number}`, label: `PR #${number}` })),
+          ]}
+          onChange={(value: string): void => choose("candidate", value)}
+        />
+        <SourcePicker
+          label="기준"
+          value={baselineSource === null ? "none" : sourceParamOf(baselineSource)}
+          options={[
+            { value: "none", label: "견주지 않음" },
+            { value: sourceParamOf(LATEST), label: "기본 브랜치 최신" },
+            ...commits,
+          ]}
+          onChange={(value: string): void => choose("baseline", value)}
+        />
+      </div>
+      {candidate === null
+        ? <p className={styles.empty}>이 후보의 결과가 없어요.</p>
+        : (
+          <Compare
+            key={`${sourceParamOf(candidateSource)}:${baselineSource === null ? "none" : sourceParamOf(baselineSource)}`}
+            skill={skill}
+            candidate={candidate}
+            candidateSource={candidateSource}
+            baseline={baselineQuery.data ?? null}
+            baselineSource={baselineSource}
+            history={history}
+          />
+        )}
     </>
   );
 }
@@ -201,12 +337,14 @@ export function EvalRoute(): JSX.Element {
     return <QueryErrorNotice error={skillsQuery.error} />;
   }
   const skills: readonly string[] = skillsQuery.data;
-  const skill: string | undefined = searchParams.get("skill") ?? skills[0];
+  const asked: string | null = searchParams.get("skill");
+  // 주소창의 값으로 경로를 만들므로 기록 브랜치에 있는 스킬만 받는다
+  const skill: string | undefined = asked !== null && skills.includes(asked) ? asked : skills[0];
   return (
-    <section>
+    <section className={styles.page}>
       <PageHeader
         title="Eval"
-        description="스킬을 평가 사례로 채점한 기록이에요. 기본 브랜치에 들어간 변경마다 쌓이고, PR 에서 점수가 떨어지면 claude-eval 체크가 병합을 막아요."
+        description="스킬을 평가 사례로 채점한 결과를 기준과 후보로 나란히 견줘요. PR 에서 점수가 떨어지면 claude-eval 체크가 병합을 막아요."
       >
         {skills.length > 1
           ? (

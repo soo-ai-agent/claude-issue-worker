@@ -14,5 +14,9 @@ history.push({
   costUsd: summary.costUsd,
   overall: summary.overall,
   criteria: summary.criteria,
+  gatePassRate: summary.gatePassRate,
+  allGatesPass: summary.allGatesPass,
+  judgeRepro: summary.judgeRepro,
+  latencyP50: summary.latencyP50,
 });
 fs.writeFileSync(historyPath, JSON.stringify(history, null, 2) + "\n");

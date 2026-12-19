@@ -1,0 +1,103 @@
+.legend {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.keyNow {
+  width: 12px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--candidate);
+}
+
+.keyBefore {
+  width: 2px;
+  height: 12px;
+  background: var(--baseline);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(96px, 30%) 1fr 48px 64px;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px 6px;
+  border-radius: var(--radius-xs);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.row:hover,
+.row:focus-visible {
+  background: var(--surface-sunken);
+}
+
+.name {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-sunken);
+}
+
+.bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: var(--candidate);
+}
+
+.tick {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 16px;
+  margin-left: -1px;
+  background: var(--baseline);
+  box-shadow: 0 0 0 1px var(--surface);
+}
+
+.value {
+  color: var(--ink);
+  text-align: right;
+}
+
+.delta {
+  color: var(--ink-3);
+}
+
+.delta[data-sign="1"] {
+  color: var(--ok);
+}
+
+.delta[data-sign="-1"] {
+  color: var(--danger);
+}
