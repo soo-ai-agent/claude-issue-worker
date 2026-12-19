@@ -1,0 +1,58 @@
+import { expect, test } from "vitest";
+
+import {
+  checkNewSkillName, checkSkillsRef, checkSkillsRepository, frontmatterOf, mergeSkills, rolesUsing,
+  SkillAction, skillBranchName, skillEntriesOf, SkillSource, skillTemplate,
+} from "./shared-skills";
+
+test("스킬 저장소는 빈 값이나 owner/name 만 받고, 버전은 경로를 벗어나는 글자를 받지 않는다", () => {
+  expect(["", "soo-ai-agent/agent-skills", "a/b.c_d"].map(checkSkillsRepository)).toEqual([null, null, null]);
+  expect(["agent-skills", "a/b/c", "-a/b", "a/..", "a/b?x", "../a"].every((value: string) => checkSkillsRepository(value) !== null)).toBe(true);
+  expect(["", "main", "v1.2", "release/2026", "0123abcd"].map(checkSkillsRef)).toEqual([null, null, null, null, null]);
+  expect(["a..b", "/main", "main/", "a b", "-x"].every((value: string) => checkSkillsRef(value) !== null)).toBe(true);
+});
+
+test("새 스킬 이름은 모양이 맞고 모든 그룹에서 겹치지 않아야 한다", () => {
+  expect(checkNewSkillName("my-skill", ["other"])).toBeNull();
+  expect(checkNewSkillName("other", ["other"])).not.toBeNull();
+  expect(["My", "-a", "a_b", "../x", ""].every((name: string) => checkNewSkillName(name, []) !== null)).toBe(true);
+});
+
+test("스킬 PR 브랜치는 skills/<일>-<이름>-<초> 이다", () => {
+  expect(skillBranchName(SkillAction.DELETE, "ts-types", new Date(1700000000500))).toBe("skills/delete-ts-types-1700000000");
+});
+
+test("머리말에서 name 과 description 을 읽고, 만든 틀은 다시 읽힌다", () => {
+  expect(frontmatterOf("---\nname: a\ndescription: 설명\n---\n본문")).toEqual({ name: "a", description: "설명" });
+  expect(frontmatterOf(skillTemplate("b", "한 줄 설명"))).toEqual({ name: "b", description: "한 줄 설명" });
+  expect(frontmatterOf("머리말 없음")).toEqual({ name: "", description: "" });
+});
+
+test("파일 목록에서 skills/<그룹>/<이름>/SKILL.md 만 스킬로 고른다", () => {
+  expect(skillEntriesOf([
+    "README.md",
+    "skills/react/ts-react/SKILL.md",
+    "skills/common/agentic-coding/SKILL.md",
+    "skills/common/agentic-coding/PURPOSE.md",
+    "skills/common/Bad_Name/SKILL.md",
+    "skills/common/a/b/SKILL.md",
+  ])).toEqual([
+    { group: "common", name: "agentic-coding", path: "skills/common/agentic-coding" },
+    { group: "react", name: "ts-react", path: "skills/react/ts-react" },
+  ]);
+});
+
+test("로컬과 공유 스킬을 합치면 같은 이름은 로컬이 이긴다", () => {
+  const rows = mergeSkills(
+    [{ name: "a", description: "로컬 a" }],
+    [{ name: "a", description: "공유 a" }, { name: "b", description: "공유 b" }],
+  );
+  expect(rows).toEqual([
+    { name: "a", description: "로컬 a", source: SkillSource.LOCAL, overridesShared: true },
+    { name: "b", description: "공유 b", source: SkillSource.SHARED, overridesShared: false },
+  ]);
+});
+
+test("지울 스킬을 늘 싣는 역할을 찾는다", () => {
+  expect(rolesUsing({ CLAUDE_WORK_SKILLS: "a, b", CLAUDE_REVIEW_SKILLS: "b" }, "b")).toEqual(["일꾼", "리뷰어"]);
+});

@@ -1,0 +1,169 @@
+// 공유 스킬 저장소(skills/<그룹>/<이름>/SKILL.md)를 다루는 판단과 변환입니다.
+// 저장소 이름, 버전, 그룹, 스킬 이름은 GitHub 주소와 엔진의 경로, 셸로 흘러가므로 여기 모양만 받습니다.
+import { descriptionOf } from "@/api/setup";
+
+const REPOSITORY_PATTERN: RegExp = /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\/[A-Za-z0-9_.-]+$/;
+const REF_PATTERN: RegExp = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
+const GROUP_PATTERN: RegExp = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+const SKILL_NAME_PATTERN: RegExp = /^[a-z0-9][a-z0-9-]*$/;
+const SKILL_PATH_PATTERN: RegExp = /^skills\/([^/]+)\/([^/]+)\/SKILL\.md$/;
+
+/** 스킬 PR 의 브랜치가 하는 일입니다. 브랜치 이름에 그대로 들어갑니다. */
+export enum SkillAction {
+  CREATE = "create",
+  UPDATE = "update",
+  DELETE = "delete",
+}
+
+/** 공유 스킬 하나입니다. path 는 SKILL.md 가 든 폴더입니다. */
+export interface SharedSkillEntry {
+  readonly group: string;
+  readonly name: string;
+  readonly path: string;
+}
+
+export enum SkillSource {
+  LOCAL = "local",
+  SHARED = "shared",
+}
+
+/** 역할별 스킬 표의 한 줄입니다. overridesShared 는 같은 이름의 공유 스킬을 로컬이 덮었다는 뜻입니다. */
+export interface SkillRow {
+  readonly name: string;
+  readonly description: string;
+  readonly source: SkillSource;
+  readonly overridesShared: boolean;
+}
+
+/** 저장소 이름이 owner/name 모양이면 true 입니다. */
+export function isRepositoryName(value: string): boolean {
+  return REPOSITORY_PATTERN.test(value) && !/\/\.\.?$/.test(value);
+}
+
+/**
+ * 스킬 저장소 칸을 검사합니다. 빈 값은 「끔」이라 받습니다.
+ *
+ * @returns 잘못됐으면 고칠 말, 맞으면 null.
+ */
+export function checkSkillsRepository(value: string): string | null {
+  return value === "" || isRepositoryName(value) ? null : "소유자/저장소 모양으로 적어 주세요.";
+}
+
+/**
+ * 버전(브랜치, 태그, 커밋) 칸을 검사합니다. 빈 값은 기본 브랜치라 받습니다.
+ *
+ * @returns 잘못됐으면 고칠 말, 맞으면 null.
+ */
+export function checkSkillsRef(value: string): string | null {
+  return value === "" || (REF_PATTERN.test(value) && !value.includes("..") && !value.endsWith("/"))
+    ? null
+    : "브랜치, 태그, 커밋 sha 를 영문, 숫자, . _ / - 로 적어 주세요.";
+}
+
+export function isGroupName(value: string): boolean {
+  return GROUP_PATTERN.test(value);
+}
+
+export function isSkillName(value: string): boolean {
+  return SKILL_NAME_PATTERN.test(value);
+}
+
+/**
+ * 새 스킬 이름을 검사합니다. 엔진이 여러 그룹을 한 폴더에 이으므로 그룹이 달라도 겹치면 안 됩니다.
+ *
+ * @param name - 새 이름.
+ * @param names - 이미 있는 모든 그룹의 스킬 이름.
+ * @returns 잘못됐으면 고칠 말, 맞으면 null.
+ */
+export function checkNewSkillName(name: string, names: readonly string[]): string | null {
+  if (!isSkillName(name)) {
+    return "이름은 영문 소문자, 숫자, - 로 짓고 영문 소문자나 숫자로 시작해 주세요.";
+  }
+  return names.includes(name) ? "이미 있는 이름이에요. 그룹이 달라도 이름은 겹치면 안 돼요." : null;
+}
+
+/**
+ * 스킬을 바꾸는 PR 의 브랜치 이름입니다.
+ *
+ * @param action - 만들기, 고치기, 지우기.
+ * @param name - 스킬 이름.
+ * @param now - 지금 시각. 이름이 겹치지 않게 초를 붙입니다.
+ */
+export function skillBranchName(action: SkillAction, name: string, now: Date): string {
+  return `skills/${action}-${name}-${Math.floor(now.getTime() / 1000)}`;
+}
+
+/** 쉼표로 나눈 이름 목록입니다. 빈 칸은 뺍니다. */
+export function namesOf(value: string | undefined): string[] {
+  return (value ?? "").split(",").map((name: string) => name.trim()).filter(Boolean);
+}
+
+/** SKILL.md 머리말의 name 과 description 입니다. name 이 없으면 빈 글자입니다. */
+export function frontmatterOf(text: string): { name: string; description: string } {
+  const head: string = text.startsWith("---") ? text.split("\n---")[0] : "";
+  const name: string = /^name:[ \t]*(.*)$/m.exec(head)?.[1].trim().replace(/^["']|["']$/g, "") ?? "";
+  return { name: name, description: descriptionOf(text) };
+}
+
+/**
+ * 저장소 파일 목록에서 스킬을 골라 냅니다. 모양이 맞지 않는 그룹과 이름은 뺍니다.
+ *
+ * @param paths - 저장소 맨 위에서 본 파일 경로.
+ * @returns 그룹, 이름 순으로 늘어놓은 스킬.
+ */
+export function skillEntriesOf(paths: readonly string[]): SharedSkillEntry[] {
+  return paths.flatMap((path: string): SharedSkillEntry[] => {
+    const match: RegExpExecArray | null = SKILL_PATH_PATTERN.exec(path);
+    if (match === null || !isGroupName(match[1]) || !isSkillName(match[2])) {
+      return [];
+    }
+    return [{ group: match[1], name: match[2], path: `skills/${match[1]}/${match[2]}` }];
+  }).sort((a: SharedSkillEntry, b: SharedSkillEntry) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name));
+}
+
+/**
+ * 로컬 스킬과 공유 스킬을 한 목록으로 합칩니다. 이름이 같으면 엔진처럼 로컬이 이깁니다.
+ *
+ * @param local - 작업 저장소 .claude/skills 의 스킬.
+ * @param shared - 고른 그룹의 공유 스킬.
+ */
+export function mergeSkills(
+  local: readonly { name: string; description: string }[],
+  shared: readonly { name: string; description: string }[],
+): SkillRow[] {
+  const sharedNames: Set<string> = new Set(shared.map((skill: { name: string }) => skill.name));
+  const localNames: Set<string> = new Set(local.map((skill: { name: string }) => skill.name));
+  return [
+    ...local.map((skill: { name: string; description: string }): SkillRow => ({
+      ...skill, source: SkillSource.LOCAL, overridesShared: sharedNames.has(skill.name),
+    })),
+    ...shared.filter((skill: { name: string }) => !localNames.has(skill.name))
+      .map((skill: { name: string; description: string }): SkillRow => ({
+        ...skill, source: SkillSource.SHARED, overridesShared: false,
+      })),
+  ];
+}
+
+/** 새 스킬의 SKILL.md 입니다. 설명은 따옴표로 감싸 YAML 로 읽히게 씁니다. */
+export function skillTemplate(name: string, description: string): string {
+  return `---\nname: ${name}\ndescription: ${JSON.stringify(description)}\n---\n\n# ${name}\n\n이 스킬을 쓸 때 지킬 규칙을 적어 주세요.\n`;
+}
+
+/** 새 스킬의 PURPOSE.md 입니다. */
+export function purposeTemplate(name: string): string {
+  return `# ${name} 의 근거\n\n- 출처: \n- 맡는 일: \n- 맡지 않는 일: \n- 모델 한정 주의: 없음\n`;
+}
+
+/** 역할마다 늘 싣는 스킬을 적는 설정 [이름, 역할] 입니다. */
+export const ROLE_SKILL_SETTINGS: readonly (readonly [string, string])[] = [
+  ["CLAUDE_WORK_SKILLS", "일꾼"],
+  ["CLAUDE_TEST_SKILLS", "테스터"],
+  ["CLAUDE_REVIEW_SKILLS", "리뷰어"],
+];
+
+/** 이 스킬을 늘 싣는 역할입니다. 지우기 전에 알려 줍니다. */
+export function rolesUsing(values: Readonly<Record<string, string>>, name: string): string[] {
+  return ROLE_SKILL_SETTINGS
+    .filter(([setting]: readonly [string, string]) => namesOf(values[setting]).includes(name))
+    .map(([, role]: readonly [string, string]) => role);
+}
