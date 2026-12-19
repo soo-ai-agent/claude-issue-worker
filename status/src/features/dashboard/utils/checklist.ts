@@ -17,7 +17,8 @@ function capturedItems(lines: readonly string[], pattern: RegExp): string[] {
   const items: string[] = [];
   for (const line of lines) {
     const match: RegExpExecArray | null = pattern.exec(line);
-    if (match !== null) {
+    // 엔진의 질문 코멘트처럼 "- [ ] " 만 있는 빈 항목은 뺀다
+    if (match !== null && match[1].trim() !== "") {
       items.push(match[1].trim());
     }
   }

@@ -1,7 +1,7 @@
 import { REPOSITORY } from "@/config/dashboard";
 import { Actor, type TimelineDay, type TimelineEvent } from "@/features/dashboard/types/timeline-event";
 import { pullRequestNumbers, testRunsOfIssue } from "@/features/dashboard/utils/stage";
-import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
+import { TEST_START, isTesterCommit } from "@/features/dashboard/utils/work-rounds";
 import type { IssueDetail, TimelineSource } from "@/types/dashboard";
 import type { Comment, Commit, IssueEvent, WorkflowRun } from "@/types/github";
 import { dayText } from "@/utils/time";
@@ -26,10 +26,14 @@ const MEANING_BY_LABEL: Record<string, LabelMeaning> = {
 const ACTOR_BY_COMMENT_START: readonly (readonly [string, Actor])[] = [
   ["📝", Actor.WORKER],
   ["📋", Actor.WORKER],
+  ["🧭", Actor.WORKER],
+  ["📡", Actor.WORKER],
   ["🤖 착수", Actor.DISPATCH],
   ["❓", Actor.DISPATCH],
   ["🤖", Actor.WORKER],
-  ["## 🧪", Actor.TESTER],
+  [TEST_START, Actor.TESTER],
+  // Eval 보고
+  ["## 🧪", Actor.ENGINE],
   ["## 🔍", Actor.REVIEWER],
   ["⚠️", Actor.ENGINE],
   ["⏸", Actor.ENGINE],

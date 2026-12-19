@@ -1,9 +1,10 @@
+import { fetchRoleRuns } from "@/api/board";
 import { fetchBranchCommits } from "@/api/branch";
 import { api } from "@/api/common/client";
 import { REPOSITORY, branchOfIssue } from "@/config/dashboard";
 import type { IssueChange, IssueDetail, NewIssue } from "@/types/dashboard";
 import type {
-  Comment, CommitDetail, CommitFile, Issue, IssueEvent, Label, PullRequest, Repository, WorkflowRunList,
+  Comment, Commit, CommitDetail, CommitFile, Issue, IssueEvent, Label, PullRequest, Repository, WorkflowRun,
 } from "@/types/github";
 
 const ISSUES_PATH: string = "/issues";
@@ -30,17 +31,16 @@ export async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail
   const pullRequestsRequest: Promise<PullRequest[]> = api.get<PullRequest[]>(
     `/pulls?head=${owner}:${encodeURIComponent(branch)}&state=all&per_page=1`,
   );
-  const runListRequest: Promise<WorkflowRunList> = api.get<WorkflowRunList>("/actions/runs?per_page=50");
+  const runsRequest: Promise<WorkflowRun[]> = fetchRoleRuns();
   const repositoryRequest: Promise<Repository> = api.get<Repository>("");
 
   const pullRequests: PullRequest[] = await pullRequestsRequest;
-  const runList: WorkflowRunList = await runListRequest;
   const repository: Repository = await repositoryRequest;
   const issueParts = {
     issue: await issueRequest,
     comments: await commentsRequest,
     issueEvents: await eventsRequest,
-    runs: runList.workflow_runs,
+    runs: await runsRequest,
   };
 
   if (pullRequests.length === 0) {
@@ -57,13 +57,15 @@ export async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail
   const pullRequestRequest: Promise<PullRequest> = api.get<PullRequest>(`/pulls/${number}`);
   const pullRequestCommentsRequest: Promise<Comment[]> = fetchComments(number);
   const pullRequestEventsRequest: Promise<IssueEvent[]> = fetchEvents(number);
+  // 머지되면 커밋이 기준 브랜치에 들어가 비교가 비고, 정리가 브랜치를 지우면 404 가 난다. PR 의 커밋은 남는다
+  const commitsRequest: Promise<Commit[]> = api.get<Commit[]>(`/pulls/${number}/commits?per_page=100`);
   const pullRequest: PullRequest = await pullRequestRequest;
   return {
     ...issueParts,
     pullRequest: pullRequest,
     pullRequestComments: await pullRequestCommentsRequest,
     pullRequestEvents: await pullRequestEventsRequest,
-    commits: await fetchBranchCommits(pullRequest.base.ref, branch),
+    commits: await commitsRequest,
   };
 }
 

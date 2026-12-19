@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { roundsByStage, workRounds } from "./work-rounds";
+import { humanReplied, roundsByStage, withoutFenceLines, workRounds } from "./work-rounds";
 
 import { Stage } from "@/features/dashboard/types/stage";
 import { TaskState, type WorkRound } from "@/features/dashboard/types/work-round";
@@ -73,4 +73,36 @@ test("roundsByStage 는 테스트, 리뷰, CI 고치기 코멘트를 단계마�
   ];
 
   expect(roundsByStage(comments)).toEqual({ [Stage.TEST]: 1, [Stage.REVIEW]: 1, [Stage.CI]: 2 });
+});
+
+test("다시 착수해 새 계획이 올라오면 그 앞의 커밋은 새 할 일과 짝짓지 않는다", () => {
+  const commits: Commit[] = [
+    createCommit("old", "feat: 옛 계획\n\n할 일: 1/3", "2026-01-01T01:00:00Z"),
+    createCommit("new", "feat: 새 계획\n\n할 일: 2/2", "2026-01-02T01:00:00Z"),
+  ];
+  const rounds: WorkRound[] = workRounds(commits, ["첫째", "둘째"], [], [], false, "2026-01-02T00:00:00Z");
+
+  expect(rounds[0].tasks.map((task) => task.state)).toEqual([TaskState.TODO, TaskState.DONE]);
+  expect(rounds[0].otherCommits.map((commit: Commit) => commit.sha)).toEqual(["old"]);
+});
+
+test("Eval 보고는 테스트 회차로 세지 않는다", () => {
+  const comments: Comment[] = [
+    createComment("## 🧪 Claude 테스트 — ✅ 통과", "2026-01-01T01:00:00Z"),
+    createComment("## 🧪 Eval — my-skill", "2026-01-01T02:00:00Z"),
+  ];
+  expect(roundsByStage(comments)[Stage.TEST]).toBe(1);
+});
+
+test("엔진의 질문 뒤에 사람 코멘트가 있어야 답한 것으로 본다", () => {
+  const ask: Comment = createComment("❓ 착수 전에 확인할게요. ...", "2026-01-01T01:00:00Z");
+  const answer: Comment = createComment("## 완료 기준\n- 된다", "2026-01-01T02:00:00Z");
+  const result: Comment = createComment("🤖 Claude 실행 결과 ...", "2026-01-01T03:00:00Z");
+  expect(humanReplied([ask])).toBe(false);
+  expect(humanReplied([ask, answer])).toBe(true);
+  expect(humanReplied([answer, ask, result])).toBe(false);
+});
+
+test("활동 코멘트의 펜스 줄을 걷어 낸다", () => {
+  expect(withoutFenceLines("📡 활동\n````text\n── 계획\n````\n")).toBe("📡 활동\n── 계획\n");
 });

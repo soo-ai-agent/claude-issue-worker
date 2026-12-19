@@ -1,14 +1,57 @@
+import { ApiError } from "@/api/common/api-error";
 import { api } from "@/api/common/client";
+import { humanReplied } from "@/features/dashboard/utils/work-rounds";
 import type { Board } from "@/types/dashboard";
-import type { Issue, PullRequest, WorkflowRunList } from "@/types/github";
+import type { Comment, Issue, Label, PullRequest, WorkflowRun, WorkflowRunList } from "@/types/github";
 
 export const boardQueryKeys = {
   board: ["board"] as const,
 };
 
 const CLOSED_ISSUE_COUNT: number = 30;
+const ROLE_RUN_COUNT: number = 50;
+// 착수는 10분마다 돌아 저장소 전체 실행 목록을 덮는다. 역할마다 따로 읽어 역할 실행이 밀려나지 않게 한다
+const ROLE_WORKFLOW_FILES: readonly string[] = ["claude-work.yml", "claude-test.yml", "claude-review.yml"];
+const DISPATCH_WORKFLOW_FILE: string = "claude-dispatch.yml";
+const DISPATCH_RUN_COUNT: number = 10;
 
-/** 열린 이슈 전부와 최근에 닫힌 이슈, 열린 PR, 최근 실행을 읽습니다. */
+async function fetchWorkflowRuns(file: string, count: number): Promise<readonly WorkflowRun[]> {
+  try {
+    const list: WorkflowRunList = await api.get<WorkflowRunList>(`/actions/workflows/${file}/runs?per_page=${count}`);
+    return list.workflow_runs;
+  } catch (error) {
+    // 그 역할 워크플로를 설치하지 않은 저장소
+    if (error instanceof ApiError && error.status === 404) {
+      return [];
+    }
+    throw error;
+  }
+}
+
+/** 역할(일꾼·테스터·리뷰어)과 착수 워크플로의 최근 실행을 최신 것부터 읽습니다. */
+export async function fetchRoleRuns(): Promise<WorkflowRun[]> {
+  const requests: Promise<readonly WorkflowRun[]>[] = [
+    ...ROLE_WORKFLOW_FILES.map((file: string) => fetchWorkflowRuns(file, ROLE_RUN_COUNT)),
+    fetchWorkflowRuns(DISPATCH_WORKFLOW_FILE, DISPATCH_RUN_COUNT),
+  ];
+  const runs: WorkflowRun[] = (await Promise.all(requests)).flat();
+  return runs.toSorted((a: WorkflowRun, b: WorkflowRun) => b.run_started_at.localeCompare(a.run_started_at));
+}
+
+function hasLabel(issue: Issue, name: string): boolean {
+  return issue.labels.some((label: Label) => label.name === name);
+}
+
+/** 착수했지만 작업 중이 아닌 열린 이슈 중, 엔진의 질문 뒤에 사람이 답한 이슈의 번호를 읽습니다. */
+async function fetchRepliedIssueNumbers(issues: readonly Issue[]): Promise<number[]> {
+  const candidates: Issue[] = issues.filter((issue: Issue) =>
+    issue.state === "open" && hasLabel(issue, "claude-sent") && !hasLabel(issue, "claude-working"));
+  const replied: boolean[] = await Promise.all(candidates.map(async (issue: Issue): Promise<boolean> =>
+    humanReplied(await api.get<Comment[]>(`/issues/${issue.number}/comments?per_page=100`))));
+  return candidates.filter((_issue: Issue, index: number) => replied[index]).map((issue: Issue) => issue.number);
+}
+
+/** 열린 이슈 전부와 최근에 닫힌 이슈, 열린 PR, 역할의 최근 실행을 읽습니다. */
 export async function fetchBoard(): Promise<Board> {
   const issuesRequest: Promise<Issue[]> = api.get<Issue[]>(
     "/issues?labels=claude&state=open&sort=created&direction=asc&per_page=100",
@@ -17,14 +60,15 @@ export async function fetchBoard(): Promise<Board> {
     `/issues?labels=claude&state=closed&sort=updated&direction=desc&per_page=${CLOSED_ISSUE_COUNT}`,
   );
   const pullRequestsRequest: Promise<PullRequest[]> = api.get<PullRequest[]>("/pulls?state=open&per_page=100");
-  const runListRequest: Promise<WorkflowRunList> = api.get<WorkflowRunList>("/actions/runs?per_page=50");
+  const runsRequest: Promise<WorkflowRun[]> = fetchRoleRuns();
 
-  const issues: Issue[] = [...await issuesRequest, ...await closedIssuesRequest];
-  const runList: WorkflowRunList = await runListRequest;
+  // GitHub 의 이슈 목록에는 PR 도 섞여 온다. PR 에는 pull_request 필드가 있다
+  const issues: Issue[] = [...await issuesRequest, ...await closedIssuesRequest]
+    .filter((issue: Issue) => !("pull_request" in issue));
   return {
-    // GitHub 의 이슈 목록에는 PR 도 섞여 온다. PR 에는 pull_request 필드가 있다
-    issues: issues.filter((issue: Issue) => !("pull_request" in issue)),
+    issues: issues,
     pullRequests: await pullRequestsRequest,
-    runs: runList.workflow_runs,
+    runs: await runsRequest,
+    repliedIssueNumbers: await fetchRepliedIssueNumbers(issues),
   };
 }

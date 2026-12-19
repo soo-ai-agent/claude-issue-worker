@@ -5,6 +5,8 @@ import { doneChecklist, issueBody, taskNumberOfCommit, tasksOfPlan } from "./che
 test("완료 기준 절의 항목만 꺼낸다", () => {
   const body: string = "설명\n\n## 완료 기준\n\n- [ ] 첫째\n- 둘째\n\n## 참고\n\n- 셋째\n";
   expect(doneChecklist(body)).toEqual(["첫째", "둘째"]);
+  // 엔진의 질문 코멘트에 든 빈 틀은 항목이 아니다
+  expect(doneChecklist("## 완료 기준\n- [ ] \n")).toEqual([]);
 });
 
 test("계획의 할 일 절에서 번호 목록을 꺼낸다", () => {
