@@ -4,7 +4,7 @@
 
 name: claude-review
 # Actions 목록에서 어느 PR 의 실행인지 보이게 해요
-run-name: claude-review PR #${{ inputs.pr_number }}
+run-name: "claude-review PR #${{ inputs.pr_number }}"
 
 on:
   workflow_dispatch:

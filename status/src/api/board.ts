@@ -1,5 +1,7 @@
+import { findPullRequest } from "@/api/branch";
 import { ApiError } from "@/api/common/api-error";
 import { api } from "@/api/common/client";
+import { branchOfIssue } from "@/config/dashboard";
 import { humanReplied } from "@/features/dashboard/utils/work-rounds";
 import type { Board } from "@/types/dashboard";
 import type { Comment, Issue, Label, PullRequest, WorkflowRun, WorkflowRunList } from "@/types/github";
@@ -42,10 +44,16 @@ function hasLabel(issue: Issue, name: string): boolean {
   return issue.labels.some((label: Label) => label.name === name);
 }
 
-/** 착수했지만 작업 중이 아닌 열린 이슈 중, 엔진의 질문 뒤에 사람이 답한 이슈의 번호를 읽습니다. */
-async function fetchRepliedIssueNumbers(issues: readonly Issue[]): Promise<number[]> {
+/**
+ * 착수했지만 작업 중이 아니고 열린 PR 도 없는 이슈 중, 엔진의 질문 뒤에 사람이 답한 이슈의 번호를 읽습니다.
+ * PR 이 있는 이슈는 단계를 PR 로 정해 답 여부를 쓰지 않으므로, 새로 고칠 때마다 코멘트를 읽지 않게 뺍니다.
+ */
+async function fetchRepliedIssueNumbers(
+  issues: readonly Issue[], pullRequests: readonly PullRequest[],
+): Promise<number[]> {
   const candidates: Issue[] = issues.filter((issue: Issue) =>
-    issue.state === "open" && hasLabel(issue, "claude-sent") && !hasLabel(issue, "claude-working"));
+    issue.state === "open" && hasLabel(issue, "claude-sent") && !hasLabel(issue, "claude-working")
+    && findPullRequest(pullRequests, branchOfIssue(issue.number)) === null);
   const replied: boolean[] = await Promise.all(candidates.map(async (issue: Issue): Promise<boolean> =>
     humanReplied(await api.get<Comment[]>(`/issues/${issue.number}/comments?per_page=100`))));
   return candidates.filter((_issue: Issue, index: number) => replied[index]).map((issue: Issue) => issue.number);
@@ -65,10 +73,11 @@ export async function fetchBoard(): Promise<Board> {
   // GitHub 의 이슈 목록에는 PR 도 섞여 온다. PR 에는 pull_request 필드가 있다
   const issues: Issue[] = [...await issuesRequest, ...await closedIssuesRequest]
     .filter((issue: Issue) => !("pull_request" in issue));
+  const pullRequests: PullRequest[] = await pullRequestsRequest;
   return {
     issues: issues,
-    pullRequests: await pullRequestsRequest,
+    pullRequests: pullRequests,
     runs: await runsRequest,
-    repliedIssueNumbers: await fetchRepliedIssueNumbers(issues),
+    repliedIssueNumbers: await fetchRepliedIssueNumbers(issues, pullRequests),
   };
 }

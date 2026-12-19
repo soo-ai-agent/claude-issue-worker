@@ -4,7 +4,7 @@
 
 name: claude-work
 # Actions 목록에서 어느 PR 의 실행인지 보이게 해요
-run-name: claude-work ${{ inputs.node || 'code' }} ${{ inputs.context_type }} #${{ inputs.context_number }}
+run-name: "claude-work ${{ inputs.node || 'code' }} ${{ inputs.context_type }} #${{ inputs.context_number }}"
 
 on:
   workflow_dispatch:
