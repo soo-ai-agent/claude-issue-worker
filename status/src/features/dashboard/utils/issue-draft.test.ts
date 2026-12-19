@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chatTextOfReply, draftOfReply } from "./issue-draft";
+import { chatTextOfReply, draftOfReply, spokenPart, withCurrentDraft } from "./issue-draft";
 
 describe("draftOfReply", () => {
   it("블록이 없으면 null", () => {
@@ -14,5 +14,17 @@ describe("draftOfReply", () => {
 
   it("대화창에는 블록 대신 안내를 남긴다", () => {
     expect(chatTextOfReply("정리했어요.\n<issue>\n# 제목\n본문\n</issue>")).toBe("정리했어요.\n(초안을 오른쪽에 적었어요)");
+  });
+});
+
+describe("withCurrentDraft", () => {
+  it("초안이 있으면 끝에 붙이고, 대화창에는 사람 말만 보인다", () => {
+    const sent: string = withCurrentDraft("완료 기준 하나 더", { title: "제목", body: "## 완료 기준\n- [ ] 된다" });
+    expect(sent).toContain("<current-issue>\n# 제목\n## 완료 기준");
+    expect(spokenPart(sent)).toBe("완료 기준 하나 더");
+  });
+
+  it("초안이 비었으면 그대로 보낸다", () => {
+    expect(withCurrentDraft("배송비", { title: "", body: " " })).toBe("배송비");
   });
 });

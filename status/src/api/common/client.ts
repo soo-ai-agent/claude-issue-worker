@@ -20,7 +20,12 @@ async function send(
 ): Promise<Response> {
   const options: RequestInit = {
     method: method,
-    headers: { Authorization: `Bearer ${loadToken()}`, Accept: accept },
+    headers: {
+      Authorization: `Bearer ${loadToken()}`,
+      Accept: accept,
+      // 밝히지 않으면 브라우저가 text/plain 으로 보내 GitHub 이 415 로 거절할 수 있다
+      ...(body === null ? {} : { "Content-Type": "application/json" }),
+    },
     cache: "no-store",
     body: body,
   };

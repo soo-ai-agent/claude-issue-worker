@@ -23,3 +23,21 @@ export function draftOfReply(reply: string): IssueDraft | null {
 export function chatTextOfReply(reply: string): string {
   return reply.replace(DRAFT, "(초안을 오른쪽에 적었어요)").trim();
 }
+
+const CURRENT_MARK: string = "\n\n<current-issue>";
+
+/**
+ * 보낼 말 끝에 지금 보이는 초안을 붙입니다. 앞선 답은 잘려 넘어가고 사람이 초안을 직접 고쳤을 수 있어,
+ * Claude 가 고칠 때 이 초안을 바탕으로 하게 합니다.
+ */
+export function withCurrentDraft(message: string, draft: IssueDraft): string {
+  if (draft.title.trim() === "" && draft.body.trim() === "") {
+    return message;
+  }
+  return `${message}${CURRENT_MARK}\n# ${draft.title.trim()}\n${draft.body.trim()}\n</current-issue>`;
+}
+
+/** 대화창에는 사람이 쓴 말만 보입니다. */
+export function spokenPart(prompt: string): string {
+  return prompt.split(CURRENT_MARK)[0];
+}

@@ -2,6 +2,7 @@ import { type UseMutationResult, type UseQueryResult, useQuery } from "@tanstack
 import { type FormEvent, type JSX, useState } from "react";
 import { Link } from "react-router-dom";
 
+import { ApiError } from "@/api/common/api-error";
 import { hasClaudeLabel } from "@/api/issue";
 import { fetchThreadById, workspaceQueryKeys } from "@/api/workspace";
 import { PageHeader } from "@/components/layouts/page-header";
@@ -9,7 +10,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { ISSUES_PATH, issuePath, RELOAD_INTERVAL_MS } from "@/config/dashboard";
 import { useCreateIssue } from "@/features/dashboard/hooks/use-create-issue";
 import { doneChecklist } from "@/features/dashboard/utils/checklist";
-import { chatTextOfReply, draftOfReply, type IssueDraft } from "@/features/dashboard/utils/issue-draft";
+import { chatTextOfReply, draftOfReply, type IssueDraft, spokenPart, withCurrentDraft } from "@/features/dashboard/utils/issue-draft";
 import { useGetWorkspaceRuns } from "@/features/workspace/hooks/use-get-workspace-runs";
 import { useSendMessage } from "@/features/workspace/hooks/use-send-message";
 import { type Message, type Thread, type Turn, TurnState, type Workspace } from "@/features/workspace/types/workspace";
@@ -26,7 +27,8 @@ export function NewIssueRoute(): JSX.Element {
   const [threadId] = useState<string>(() => newThreadId(Date.now()));
   const [message, setMessage] = useState<string>("");
   // 보낸 뒤 역할이 첫 기록을 남길 때까지(30초쯤) 보낸 말을 대화창에 먼저 보인다
-  const [waiting, setWaiting] = useState<{ prompt: string; turns: number } | null>(null);
+  // 보낼 때의 차례 수와 잃은 실행 수를 기억해, 어느 쪽이든 늘면 기다림을 끝낸다
+  const [waiting, setWaiting] = useState<{ prompt: string; turns: number; lost: number } | null>(null);
   // 사람이 직접 고칠 수 있게 초안은 입력 칸의 값으로 둔다. 새 초안이 오면 덮어쓴다
   const [title, setTitle] = useState<string>("");
   const [body, setBody] = useState<string>("");
@@ -45,13 +47,15 @@ export function NewIssueRoute(): JSX.Element {
 
   const turns: readonly Turn[] = threadQuery.data?.turns ?? [];
   const runs: readonly WorkflowRun[] = runsQuery.data ?? [];
-  if (waiting !== null && turns.length > waiting.turns) {
+  const now: number = Date.now();
+  // 대화와 실행 목록은 따로 읽어, 막 끝난 실행은 대화를 한 번 더 읽을 때까지 잃은 것으로 보지 않는다
+  const lost: WorkflowRun[] = lostRuns(runs, DRAFT_WORKSPACE, threadId, turns)
+    .filter((run: WorkflowRun) => now - Date.parse(run.updated_at) > 2 * RELOAD_INTERVAL_MS);
+  if (waiting !== null && (turns.length > waiting.turns || lost.length > waiting.lost)) {
     setWaiting(null);
   }
-  const lost: WorkflowRun[] = lostRuns(runs, DRAFT_WORKSPACE, threadId, turns);
-  const now: number = Date.now();
   const last: Turn | undefined = turns.at(-1);
-  const isBusy: boolean = waiting !== null && lost.length === 0
+  const isBusy: boolean = waiting !== null
     || last !== undefined && last.state === TurnState.RUNNING && !isStoppedTurn(last, runs, now);
 
   // 새 초안이 담긴 차례가 오면 오른쪽 칸을 그 초안으로 바꾼다
@@ -70,9 +74,9 @@ export function NewIssueRoute(): JSX.Element {
     if (prompt === "" || isBusy || send.isPending) {
       return;
     }
-    setWaiting({ prompt: prompt, turns: turns.length });
+    setWaiting({ prompt: prompt, turns: turns.length, lost: lost.length });
     setMessage("");
-    send.mutate({ workspace: workspace, threadId: threadId, prompt: prompt, mode: "issue-draft" }, {
+    send.mutate({ workspace: workspace, threadId: threadId, prompt: withCurrentDraft(prompt, { title: title, body: body }), mode: "issue-draft" }, {
       onError: (): void => {
         setWaiting(null);
         setMessage(prompt);
@@ -111,7 +115,11 @@ export function NewIssueRoute(): JSX.Element {
               </li>
             ))}
           </ol>
-          {send.isError ? <QueryErrorNotice error={send.error} /> : null}
+          {send.isError
+            ? (isOldWorkflow(send.error)
+              ? <p role="alert">저장소의 .github/workflows/claude-workspace.yml 이 예전 것이라 mode 입력이 없어요. 엔진 template 폴더의 새 파일로 바꿔 주세요.</p>
+              : <QueryErrorNotice error={send.error} />)
+            : null}
           {threadQuery.isError ? <QueryErrorNotice error={threadQuery.error} /> : null}
           <form className={own.composer} onSubmit={submit}>
             <textarea
@@ -171,8 +179,13 @@ function TurnBubbles({ turn, isStopped }: { readonly turn: Turn; readonly isStop
   }
   return (
     <>
-      <li className={own.user}>{turn.prompt}</li>
+      <li className={own.user}>{spokenPart(turn.prompt)}</li>
       <li className={own.agent}>{reply}</li>
     </>
   );
+}
+
+// 예전 템플릿을 복사한 저장소는 mode 입력이 없어 GitHub 이 422 로 거절한다
+function isOldWorkflow(error: Error): boolean {
+  return error instanceof ApiError && error.status === 422 && error.reason.includes("Unexpected inputs");
 }
