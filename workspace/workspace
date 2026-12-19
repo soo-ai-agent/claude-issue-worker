@@ -57,10 +57,18 @@ save_turn() {
 }
 
 # CLI 화면과 같은 내용(Claude 의 말, 도구 입력과 결과 전체)을 대시보드가 펼쳐 보게 남긴다. 마지막 save_turn 보다 먼저 올려 끝난 차례엔 늘 기록이 있게 한다
+# 다시 돌린 실행은 같은 파일이 이미 있어 sha 를 함께 보낸다. 다른 작업 공간과 동시에 쓰면 409 가 나므로 세 번까지 해 본다
 save_full_log() {
-  node "$WORKSPACE_DIR/thread.js" log /tmp/claude-log.jsonl \
-    | github_api PUT "contents/logs/${CLAUDE_WORKSPACE}/${CLAUDE_THREAD}/${RUN_ID}.jsonl" --data-binary @- >/dev/null \
-    || echo "⚠ 전체 기록을 남기지 못했어요" >&2
+  local log_path="contents/logs/${CLAUDE_WORKSPACE}/${CLAUDE_THREAD}/${RUN_ID}.jsonl" attempt
+  for attempt in 1 2 3; do
+    github_api GET "${log_path}?ref=${LOG_BRANCH}" > /tmp/log-file.json 2>/dev/null || : > /tmp/log-file.json
+    if node "$WORKSPACE_DIR/thread.js" log /tmp/claude-log.jsonl /tmp/log-file.json \
+      | github_api PUT "$log_path" --data-binary @- >/dev/null; then
+      return 0
+    fi
+    sleep "$attempt"
+  done
+  echo "⚠ 전체 기록을 남기지 못했어요" >&2
 }
 
 commit_list() {

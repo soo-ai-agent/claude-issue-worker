@@ -305,6 +305,13 @@ class RolesTest(unittest.TestCase):
         saves = [call for call in run.calls if call.startswith("PUT contents/threads/web/t1.json")]
         self.assertGreaterEqual(len(saves), 3)
 
+    def test_작업_공간은_다시_돌릴_때_있던_전체_기록을_sha_로_고친다(self):
+        run = self.workspace(LOG_EXISTS="1")
+
+        logs = [call for call in run.calls if call.startswith("PUT contents/logs/web/t1/77.jsonl")]
+        self.assertEqual(len(logs), 1)
+        self.assertIn('"sha":"old"', logs[0])
+
     def test_작업_공간이_설정_파일을_고치면_올리지_않는다(self):
         run = self.workspace(CLAUDE_WRITES=".github/claude.yml")
 
