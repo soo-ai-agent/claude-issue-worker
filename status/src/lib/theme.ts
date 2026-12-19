@@ -28,5 +28,8 @@ export function applyThemeMode(mode: ThemeMode): void {
   } else {
     localStorage.setItem(THEME_KEY, mode);
   }
-  document.documentElement.dataset.theme = resolveTheme(mode, window.matchMedia(DARK_QUERY).matches);
+  const theme: ThemeMode = resolveTheme(mode, window.matchMedia(DARK_QUERY).matches);
+  document.documentElement.dataset.theme = theme;
+  // 마크다운 편집기(@uiw/react-md-editor)는 data-color-mode 로 밝기를 고른다
+  document.documentElement.dataset.colorMode = theme;
 }

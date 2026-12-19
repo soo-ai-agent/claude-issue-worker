@@ -372,13 +372,10 @@
   min-height: 0;
 }
 
-.bodyField textarea {
+/* 편집기가 남은 높이를 다 쓰게 한다 */
+.bodyField > :last-child {
   flex: 1;
-  min-height: 200px;
-  resize: none;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.6;
+  min-height: 240px;
 }
 
 .created {
@@ -399,7 +396,7 @@
     height: 75vh;
   }
 
-  .bodyField textarea {
-    min-height: 320px;
+  .bodyField > :last-child {
+    min-height: 360px;
   }
 }

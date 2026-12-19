@@ -3,6 +3,7 @@ import { type FormEvent, type JSX, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { MarkdownEditor } from "@/components/ui/markdown";
 import { issuePath } from "@/config/dashboard";
 import { type ChangeIssue, useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import type { IssueChange, IssueDetail } from "@/types/dashboard";
@@ -51,10 +52,10 @@ export function IssueEditRoute(): JSX.Element {
           제목
           <input required value={title} onChange={(event): void => setTitle(event.target.value)} />
         </label>
-        <label className={styles.field}>
-          본문
-          <textarea rows={12} value={body} onChange={(event): void => setBody(event.target.value)} />
-        </label>
+        <div className={styles.field}>
+          <span>본문</span>
+          <MarkdownEditor label="본문" value={body} onChange={setBody} preview="live" height={420} />
+        </div>
         <div className={styles.actions}>
           <button type="submit" data-variant="primary" disabled={update.isPending}>저장</button>
           <Link className="button" to={overviewPath}>취소</Link>

@@ -32,14 +32,9 @@
 }
 
 .body {
-  max-width: 72ch;
+  max-width: 80ch;
   margin: var(--space-2) 0 0;
   color: var(--ink-2);
-  font-family: inherit;
-  font-size: 14px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 .empty {

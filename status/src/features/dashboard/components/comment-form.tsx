@@ -3,6 +3,7 @@ import { type FormEvent, type JSX, useId, useState } from "react";
 
 import { hasClaudeLabel } from "@/api/issue";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { MarkdownEditor } from "@/components/ui/markdown";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
 import type { Comment, Issue } from "@/types/github";
 import styles from "@styles/features/dashboard/components/comment-form.module.css";
@@ -33,14 +34,15 @@ export function CommentForm({ issue }: { issue: Issue }): JSX.Element {
         <span id={`${fieldId}-hint`} className={styles.hint}>
           질문에 답하거나 계획을 고쳐 달라고 적어 주세요. 코멘트를 남기면 Claude 가 읽고 이어서 일해요.
         </span>
-        <textarea
+        <MarkdownEditor
           id={fieldId}
-          aria-describedby={`${fieldId}-hint`}
+          label="코멘트"
+          describedBy={`${fieldId}-hint`}
           required
-          rows={4}
+          height={180}
           value={body}
           placeholder="예: 2번 할 일은 빼 주세요"
-          onChange={(event): void => setBody(event.target.value)}
+          onChange={setBody}
         />
       </div>
       <button type="submit" data-variant="primary" disabled={create.isPending || body.trim() === ""}>코멘트 남기기</button>

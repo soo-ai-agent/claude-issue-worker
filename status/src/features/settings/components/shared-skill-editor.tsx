@@ -6,6 +6,7 @@ import type { TextFile } from "@/api/contents";
 import type { SharedSkill, SkillChange } from "@/api/shared-skills";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { MarkdownEditor } from "@/components/ui/markdown";
 import { SkillPullLink } from "@/features/settings/components/skill-pull-link";
 import { useChangeSharedSkill } from "@/features/settings/hooks/use-change-shared-skill";
 import { useGetSkillText } from "@/features/settings/hooks/use-get-skill-text";
@@ -43,12 +44,7 @@ export function SharedSkillEditor(props: { repo: string; defaultBranch: string; 
     <form className={styles.card} onSubmit={submit}>
       <h3>{props.skill.name} 고치기</h3>
       <p className={styles.description}>{props.defaultBranch} 의 SKILL.md 를 고쳐 PR 로 올려요.</p>
-      <textarea
-        className={skillStyles.editor}
-        aria-label="SKILL.md"
-        value={current}
-        onChange={(event): void => setText(event.target.value)}
-      />
+      <MarkdownEditor label="SKILL.md" value={current} onChange={setText} preview="live" height={560} />
       <div className={`${styles.row} ${skillStyles.formActions}`}>
         <Link className="button" to={props.backTo}>{save.isSuccess ? "상세로 돌아가기" : "그만두기"}</Link>
         <button type="submit" data-variant="primary" disabled={current === original || save.isPending || save.isSuccess}>

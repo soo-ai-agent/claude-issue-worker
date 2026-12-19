@@ -1,0 +1,108 @@
+/* 외부 편집기와 미리보기의 색을 대시보드 토큰에 잇는다. 테마는 html 의 data-color-mode 를 따른다.
+   라이브러리가 [data-color-mode] .wmde-markdown 처럼 같은 변수를 요소에 직접 두므로 class 를 겹쳐 그보다 세게 건다 */
+.editor.editor :global(.w-md-editor),
+.editor.editor :global(.wmde-markdown),
+.view.view :global(.wmde-markdown) {
+  --color-canvas-default: var(--surface);
+  --color-canvas-subtle: var(--surface-sunken);
+  --color-fg-default: var(--ink);
+  --color-fg-muted: var(--ink-2);
+  --color-fg-subtle: var(--ink-3);
+  --color-border-default: var(--line);
+  --color-border-muted: var(--line);
+  --color-neutral-muted: var(--surface-sunken);
+  --color-accent-fg: var(--brand-ink);
+  --color-accent-emphasis: var(--brand);
+  --color-danger-fg: var(--danger);
+  --md-editor-background-color: var(--surface);
+  --md-editor-font-family: var(--font-mono);
+}
+
+/* 폼 label 안에 놓여도 굵은 글씨를 물려받지 않게 한다 */
+.editor,
+.view {
+  font-weight: 400;
+}
+
+/* 대시보드 글 크기에 맞춰 제목을 줄인다. 미리보기와 읽기 화면이 같은 크기를 쓴다 */
+.editor :global(.wmde-markdown) :is(h1, h2),
+.view :global(.wmde-markdown) :is(h1, h2) {
+  font-size: 18px;
+}
+
+.editor :global(.wmde-markdown) :is(h3, h4),
+.view :global(.wmde-markdown) :is(h3, h4) {
+  font-size: 15px;
+}
+
+.editor :global(.wmde-markdown) {
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+.editor :global(.w-md-editor) {
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--ink);
+}
+
+.editor :global(.w-md-editor:focus-within) {
+  box-shadow: 0 0 0 2px var(--brand);
+}
+
+.editor :global(.w-md-editor-toolbar) {
+  border-bottom-color: var(--line);
+  background: var(--surface-sunken);
+}
+
+.editor :global(.w-md-editor-text-pre > code),
+.editor :global(.w-md-editor-text-input) {
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+}
+
+.view :global(.wmde-markdown) {
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.view[data-compact] :global(.wmde-markdown) :is(h1, h2, h3, h4) {
+  margin: 12px 0 6px;
+  padding-bottom: 0;
+  border-bottom: 0;
+  font-size: 15px;
+}
+
+.view :global(.wmde-markdown) > :first-child {
+  margin-top: 0;
+}
+
+.view :global(.wmde-markdown) > :last-child {
+  margin-bottom: 0;
+}
+
+.fallback {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.plain {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1px var(--line);
+  background: var(--surface-sunken);
+  color: var(--ink-3);
+  font-size: 13px;
+}

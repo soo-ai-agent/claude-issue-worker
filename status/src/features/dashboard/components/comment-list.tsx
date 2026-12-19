@@ -1,22 +1,17 @@
 import type { JSX } from "react";
 
+import { MarkdownView } from "@/components/ui/markdown";
 import type { Comment } from "@/types/github";
 import { clockText, dayText } from "@/utils/time";
 import styles from "@styles/features/dashboard/components/comment-list.module.css";
 
 const HEADING_MARK: RegExp = /^#+\s+/;
-const FENCE_LINE: RegExp = /^```[\w-]*\s*$/;
 
-/** 코멘트 첫 줄을 제목으로, 나머지를 본문으로 나눕니다. 제목의 # 과 코드 울타리 줄은 뺍니다. */
+/** 코멘트 첫 줄을 제목으로, 나머지를 마크다운 본문으로 나눕니다. 제목의 # 은 뺍니다. */
 function splitBody(body: string): { headline: string; rest: string } {
   const lines: string[] = body.trim().split("\n");
   const headline: string = (lines[0] ?? "").replace(HEADING_MARK, "");
-  const rest: string = lines
-    .slice(1)
-    .filter((line: string) => !FENCE_LINE.test(line.trim()))
-    .join("\n")
-    .trim();
-  return { headline, rest };
+  return { headline, rest: lines.slice(1).join("\n").trim() };
 }
 
 function CommentItem({ comment }: { comment: Comment }): JSX.Element {
@@ -27,7 +22,7 @@ function CommentItem({ comment }: { comment: Comment }): JSX.Element {
         {dayText(comment.created_at)} {clockText(comment.created_at)}
       </a>
       <p className={styles.headline}>{headline}</p>
-      {rest === "" ? null : <pre className={styles.body}>{rest}</pre>}
+      {rest === "" ? null : <div className={styles.body}><MarkdownView text={rest} /></div>}
     </article>
   );
 }

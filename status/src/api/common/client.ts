@@ -71,12 +71,6 @@ export const api = {
     return response.json();
   },
 
-  /** POST 해서 JSON 이 아닌 응답(GitHub 이 그린 HTML)을 글로 받습니다. */
-  async postText<D>(path: string, data: D, accept: string): Promise<string> {
-    const response: Response = await send("POST", path, JSON.stringify(data), accept);
-    return response.text();
-  },
-
   /** 응답 본문이 없는 POST 입니다. */
   async trigger<D>(path: string, data: D): Promise<void> {
     await send("POST", path, JSON.stringify(data));

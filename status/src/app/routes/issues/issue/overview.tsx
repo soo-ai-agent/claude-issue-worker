@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import { useOutletContext } from "react-router-dom";
 
+import { MarkdownView } from "@/components/ui/markdown";
 import { CommentForm } from "@/features/dashboard/components/comment-form";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import { LatestActivity } from "@/features/dashboard/components/latest-activity";
@@ -42,6 +43,10 @@ export function IssueOverviewRoute(): JSX.Element {
     <section>
       <StageFlow state={state} rounds={roundsByStage(comments)} />
       <LatestActivity comment={comments.findLast(isActivityComment)} />
+      <h3 className={styles.heading}>이슈 본문</h3>
+      {(detail.issue.body ?? "").trim() === ""
+        ? <p className={styles.empty}>본문이 없어요.</p>
+        : <div className={styles.body}><MarkdownView text={detail.issue.body ?? ""} /></div>}
       <h3 className={styles.heading}>완료 기준</h3>
       {checklist.length === 0 ? <p className={styles.empty}>이슈 본문이나 코멘트에 완료 기준이 없어요.</p> : null}
       <ul className={styles.checklist}>

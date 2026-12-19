@@ -5,6 +5,10 @@
 React 와 TypeScript 로 쓰고 Vite 로 빌드한다. 빌드한 파일에는 저장소 내용이 들어 있지 않다. 브라우저가 열 때마다, 그리고 15초마다 사람이 넣은 토큰으로
 GitHub 에서 읽어 화면을 채운다. 그래서 `claude-dispatch` 가 꺼져 있어도 화면은 지금 상태를 보여 준다.
 
+마크다운 편집과 읽기는 `@uiw/react-md-editor` 로 한다. 이슈 초안, 이슈 본문, 댓글, SKILL.md 를 편집하고
+대화 답, 이슈 본문, 댓글을 읽는다. 미리 보기는 `rehype-sanitize` 로 걸러 HTML 안의 스크립트를 막는다.
+편집기는 처음 쓸 때만 불러온다. 의존성은 Dependabot 이 매주 월요일 PR 로 올린다(`.github/dependabot.yml`).
+
 ## 메뉴
 
 | 메뉴     | 세부 메뉴                  | 보여 주는 것과 할 수 있는 일                         |

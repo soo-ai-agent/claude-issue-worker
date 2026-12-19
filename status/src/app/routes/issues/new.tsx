@@ -6,9 +6,9 @@ import { ApiError } from "@/api/common/api-error";
 import { hasClaudeLabel } from "@/api/issue";
 import { fetchThreadById, markThreadIssue, workspaceQueryKeys } from "@/api/workspace";
 import { PageHeader } from "@/components/layouts/page-header";
+import { MarkdownEditor, MarkdownView } from "@/components/ui/markdown";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { DRAFTS_PATH, ISSUE_DRAFT_WORKSPACE, ISSUES_PATH, issuePath, RELOAD_INTERVAL_MS } from "@/config/dashboard";
-import { ChatText } from "@/features/dashboard/components/chat-text";
 import { useCreateIssue } from "@/features/dashboard/hooks/use-create-issue";
 import { doneChecklist } from "@/features/dashboard/utils/checklist";
 import {
@@ -291,10 +291,10 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
               <span>제목</span>
               <input value={title} placeholder="Claude 가 초안을 쓰면 채워져요" onChange={(event): void => setTitle(event.target.value)} />
             </label>
-            <label className={`${styles.field} ${own.bodyField}`}>
-              <span>본문 <small>직접 고쳐도 돼요. 다음에 보낼 때 고친 초안이 함께 가요.</small></span>
-              <textarea value={body} onChange={(event): void => setBody(event.target.value)} />
-            </label>
+            <div className={`${styles.field} ${own.bodyField}`}>
+              <span>본문 <small>직접 고쳐도 돼요. 다음에 보낼 때 고친 초안이 함께 가요. 도구 막대에서 미리 볼 수 있어요.</small></span>
+              <MarkdownEditor label="이슈 본문" value={body} onChange={setBody} height="100%" />
+            </div>
           </div>
           <footer className={own.panelFoot}>
             <span className={own.hint}>{isBusy ? "Claude 가 초안을 고치는 중이에요. 답을 받은 뒤 맡길 수 있어요." : ready ? "일꾼, 테스터, 리뷰어가 이어받아요." : "완료 기준이 있어야 맡길 수 있어요."}</span>
@@ -407,7 +407,7 @@ function TurnMessages({ turn, isStopped }: { readonly turn: Turn; readonly isSto
           )
           : (
             <ClaudeMessage at={turn.at} tone={turn.state === TurnState.DONE ? undefined : "danger"}>
-              {text === "" ? "" : <ChatText text={text} />}
+              {text === "" ? "" : <MarkdownView text={text} compact />}
               {hasDraft ? <span className={own.draftChip}>오른쪽 초안을 고쳤어요</span> : ""}
             </ClaudeMessage>
           )}

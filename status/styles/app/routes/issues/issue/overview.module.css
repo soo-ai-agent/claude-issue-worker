@@ -32,3 +32,12 @@
 .checklist:empty {
   display: none;
 }
+
+/* 이슈 본문은 마크다운으로 그려 카드 안에 둔다 */
+.body {
+  max-width: 80ch;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}

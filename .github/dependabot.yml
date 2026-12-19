@@ -1,0 +1,24 @@
+# 대시보드(status/)가 쓰는 외부 라이브러리를 매주 새 버전으로 올리는 PR 을 연다.
+# 마크다운 편집기와 그 미리보기는 한 묶음으로 올려 서로 맞는 버전을 쓰게 한다
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /status
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Seoul
+    open-pull-requests-limit: 5
+    groups:
+      markdown-editor:
+        patterns:
+          - "@uiw/*"
+          - "rehype-*"
+          - "remark-*"
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react*"
+      build-tools:
+        dependency-type: development
