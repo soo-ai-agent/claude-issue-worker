@@ -4,6 +4,7 @@ import { type FormEvent, type JSX, useState } from "react";
 import type { McpServer, McpServers } from "@/api/setup";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useChangeMcpServers } from "@/features/settings/hooks/use-change-mcp-servers";
 import { useGetMcpServers } from "@/features/settings/hooks/use-get-mcp-servers";
 import tableStyles from "@styles/components/ui/data-table.module.css";
@@ -29,6 +30,10 @@ function AddForm({ servers, save }: { servers: McpServers; save: UseMutationResu
     const trimmed: string = where.trim();
     if (!NAME_PATTERN.test(name)) {
       setProblem("이름은 영문, 숫자, -, _ 로 지어 주세요.");
+      return;
+    }
+    if (servers[name] !== undefined) {
+      setProblem("이미 있는 이름이에요. 바꾸려면 먼저 빼 주세요.");
       return;
     }
     setProblem(null);
@@ -57,6 +62,9 @@ function AddForm({ servers, save }: { servers: McpServers; save: UseMutationResu
           value={where}
           onChange={(event): void => setWhere(event.target.value)}
         />
+        <span className={styles.description}>
+          명령은 띄어쓰기로 나눠 인자로 넘겨요. 따옴표는 풀지 않으니, 띄어쓰기가 든 인자는 .mcp.json 을 직접 고쳐요.
+        </span>
       </label>
       <button type="submit" data-variant="primary" disabled={save.isPending}>추가</button>
       {problem === null ? null : <p role="alert">{problem}</p>}
@@ -67,6 +75,7 @@ function AddForm({ servers, save }: { servers: McpServers; save: UseMutationResu
 export function SettingsMcpRoute(): JSX.Element {
   const serversQuery: UseQueryResult<McpServers, Error> = useGetMcpServers();
   const save: UseMutationResult<void, Error, McpServers> = useChangeMcpServers();
+  const [removing, setRemoving] = useState<string | null>(null);
   if (serversQuery.isPending) {
     return <QueryLoading />;
   }
@@ -77,7 +86,9 @@ export function SettingsMcpRoute(): JSX.Element {
   const names: string[] = Object.keys(servers);
 
   function remove(name: string): void {
-    save.mutate(Object.fromEntries(Object.entries(servers).filter(([found]: [string, McpServer]) => found !== name)));
+    save.mutate(Object.fromEntries(Object.entries(servers).filter(([found]: [string, McpServer]) => found !== name)), {
+      onSettled: (): void => setRemoving(null),
+    });
   }
 
   return (
@@ -105,7 +116,7 @@ export function SettingsMcpRoute(): JSX.Element {
                     <td className={styles.code}>{whereOf(servers[name])}</td>
                     <td>
                       <div className={tableStyles.actions}>
-                        <button type="button" data-variant="danger" disabled={save.isPending} onClick={(): void => remove(name)}>빼기</button>
+                        <button type="button" data-variant="danger" disabled={save.isPending} onClick={(): void => setRemoving(name)}>빼기</button>
                       </div>
                     </td>
                   </tr>
@@ -115,6 +126,19 @@ export function SettingsMcpRoute(): JSX.Element {
           </div>
         )}
       {save.isError ? <QueryErrorNotice error={save.error} /> : null}
+      {removing === null
+        ? null
+        : (
+          <ConfirmDialog
+            title={`${removing} 서버를 뺄까요?`}
+            confirmLabel="빼기"
+            isPending={save.isPending}
+            onConfirm={(): void => remove(removing)}
+            onClose={(): void => setRemoving(null)}
+          >
+            <p>.mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 일꾼, 테스터, 작업 공간이 더는 이 서버를 쓰지 못해요.</p>
+          </ConfirmDialog>
+        )}
       <h3>서버 추가</h3>
       <AddForm servers={servers} save={save} />
     </>
