@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { type ChangeRun, useChangeRun } from "@/features/dashboard/hooks/use-change-run";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
+import { targetOfRun } from "@/features/dashboard/utils/stage";
 import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
 import type { Board } from "@/types/dashboard";
 import type { WorkflowRun } from "@/types/github";
@@ -20,16 +21,6 @@ interface RunRowProps {
   readonly isChanging: boolean;
   readonly onRerun: (runId: number) => void;
   readonly onCancel: (run: WorkflowRun) => void;
-}
-
-// 역할 실행은 run-name 끝에 "issue #N" 이나 "PR #N" 을 단다. run-name 이 있으면 name 도 같은 값이라
-// name 과 견주지 않고 끝의 번호를 읽는다. 번호가 없으면(예전 템플릿의 run-name) 대상을 알 수 없다
-function targetOfRun(run: WorkflowRun): string {
-  const match: RegExpExecArray | null = /(issue|pr) #(\d+)\s*$/i.exec(run.display_title);
-  if (match === null) {
-    return "-";
-  }
-  return match[1].toLowerCase() === "issue" ? `이슈 #${match[2]}` : `PR #${match[2]}`;
 }
 
 function RunRow({ run, isChanging, onRerun, onCancel }: RunRowProps): JSX.Element {

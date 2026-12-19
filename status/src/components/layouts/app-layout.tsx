@@ -5,6 +5,7 @@ import { Icon, IconName } from "@/components/ui/icon";
 import {
   BRAIN_PATH, EVAL_PATH, HOME_PATH, ISSUES_PATH, REPOSITORY, SETTINGS_PATH, SKILLS_PATH, TOKEN_PATH, WORKSPACE_PATH,
 } from "@/config/dashboard";
+import { NowBar } from "@/features/dashboard/components/now-bar";
 import styles from "@styles/components/layouts/app-layout.module.css";
 
 const MENU: readonly { readonly to: string; readonly label: string; readonly icon: IconName }[] = [
@@ -42,6 +43,7 @@ export function AppLayout(): JSX.Element {
         </nav>
       </header>
       <main className={styles.main}>
+        <NowBar />
         <Outlet />
       </main>
     </div>

@@ -62,6 +62,20 @@ function workflowFile(run: WorkflowRun): string {
   return run.path.slice(run.path.lastIndexOf("/") + 1);
 }
 
+/** 역할(일꾼·테스터·리뷰어) 실행이면 그 단계, 아니면 null 을 돌려줍니다. */
+export function roleOfRun(run: WorkflowRun): Stage | null {
+  return STAGE_BY_WORKFLOW_FILE[workflowFile(run)] ?? null;
+}
+
+/** 실행 제목 끝의 "issue #N"·"PR #N" 을 "이슈 #N"·"PR #N" 으로 돌려줍니다. 없으면 "-". */
+export function targetOfRun(run: WorkflowRun): string {
+  const match: RegExpExecArray | null = /(issue|pr) #(\d+)\s*$/i.exec(run.display_title);
+  if (match === null) {
+    return "-";
+  }
+  return match[1].toLowerCase() === "issue" ? `이슈 #${match[2]}` : `PR #${match[2]}`;
+}
+
 /**
  * PR 번호를 목록으로 돌려줍니다.
  *

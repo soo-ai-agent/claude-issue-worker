@@ -34,13 +34,14 @@ export function HomeRoute(): JSX.Element {
         <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>새 이슈</Link>
       </PageHeader>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
-      {readmeQuery.isSuccess ? <pre className={styles.readme}>{readmeQuery.data}</pre> : null}
       <h3>지금 처리 중인 이슈</h3>
       {activeCards.length === 0 ? <p>지금 처리 중인 이슈가 없어요.</p> : null}
       <div className={styles.cards}>
         {activeCards.map((card: IssueCardData) => <IssueCard key={card.issue.number} card={card} />)}
       </div>
       <p>대기 중인 이슈는 {queueCards.length}개예요. <Link to={ISSUES_PATH}>이슈 모두 보기</Link></p>
+      {readmeQuery.isSuccess ? <h3>저장소 README</h3> : null}
+      {readmeQuery.isSuccess ? <pre className={styles.readme}>{readmeQuery.data}</pre> : null}
     </section>
   );
 }
