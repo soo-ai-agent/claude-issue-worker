@@ -95,7 +95,8 @@ export function descriptionOf(text: string): string {
     return "";
   }
   const first: string = lines[start].slice("description:".length).trim();
-  if (first !== "" && first !== ">" && first !== "|") {
+  // ponytail: YAML 블록 표시(>, |, >-, |+ 등)만 알아보고, 나머지는 한 줄 값으로 읽는다
+  if (!/^[>|][+-]?$/.test(first) && first !== "") {
     return first.replace(/^["']|["']$/g, "");
   }
   const rest: string[] = [];
