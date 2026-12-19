@@ -66,7 +66,7 @@ function Entry({ entry }: { entry: LogEntry }): JSX.Element {
 
 function LogBody({ text }: { text: string | null }): JSX.Element {
   if (text === null) {
-    return <p className={styles.note}>이 차례는 전체 기록이 없어요. 기록을 남기기 전에 돈 실행이에요.</p>;
+    return <p className={styles.note}>이 차례는 전체 기록이 없어요. 중간에 멈췄거나 기록 기능이 생기기 전에 돈 실행이에요.</p>;
   }
   return (
     <div className={styles.terminal}>

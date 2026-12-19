@@ -6,7 +6,9 @@ import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { workspacePath } from "@/config/dashboard";
+import type { SettingsFile } from "@/api/settings";
 import { useGetRepository } from "@/features/settings/hooks/use-get-repository";
+import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import { type ChangeWorkspaces, useChangeWorkspaces } from "@/features/workspace/hooks/use-change-workspaces";
 import { useGetWorkspaces } from "@/features/workspace/hooks/use-get-workspaces";
 import type { Workspace } from "@/features/workspace/types/workspace";
@@ -15,7 +17,13 @@ import type { Repository } from "@/types/github";
 import formStyles from "@styles/app/routes/form.module.css";
 import tableStyles from "@styles/components/ui/data-table.module.css";
 
-function RegisterForm({ defaultBranch, change }: { defaultBranch: string; change: ChangeWorkspaces }): JSX.Element {
+interface RegisterFormProps {
+  readonly defaultBranch: string;
+  readonly baseBranch: string;
+  readonly change: ChangeWorkspaces;
+}
+
+function RegisterForm({ defaultBranch, baseBranch, change }: RegisterFormProps): JSX.Element {
   const [name, setName] = useState<string>("");
   const [branch, setBranch] = useState<string>("");
   const [folder, setFolder] = useState<string>("");
@@ -24,7 +32,7 @@ function RegisterForm({ defaultBranch, change }: { defaultBranch: string; change
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     const workspace: Workspace = { name: name.trim(), branch: branch.trim() || `workspace/${name.trim()}`, folder: folder.trim() };
-    const found: string | null = workspaceProblem(workspace, defaultBranch);
+    const found: string | null = workspaceProblem(workspace, defaultBranch, baseBranch);
     setProblem(found);
     if (found === null) {
       change.register.mutate(workspace, { onSuccess: (): void => setName("") });
@@ -42,7 +50,7 @@ function RegisterForm({ defaultBranch, change }: { defaultBranch: string; change
         <input value={branch} onChange={(event): void => setBranch(event.target.value)} />
       </label>
       <label className={formStyles.field}>
-        폴더 (비우면 저장소 전체)
+        폴더 (비우면 저장소 전체 — 파일 탭에 보일 범위이고, Claude 에게는 이 폴더 위주로 고치라고만 알려요)
         <input placeholder="apps/web" value={folder} onChange={(event): void => setFolder(event.target.value)} />
       </label>
       <div className={formStyles.actions}>
@@ -57,8 +65,9 @@ function RegisterForm({ defaultBranch, change }: { defaultBranch: string; change
 export function WorkspaceListRoute(): JSX.Element {
   const workspacesQuery: UseQueryResult<readonly Workspace[], Error> = useGetWorkspaces();
   const repositoryQuery: UseQueryResult<Repository, Error> = useGetRepository();
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
   const change: ChangeWorkspaces = useChangeWorkspaces();
-  if (workspacesQuery.isPending || repositoryQuery.isPending) {
+  if (workspacesQuery.isPending || repositoryQuery.isPending || settingsQuery.isPending) {
     return <QueryLoading />;
   }
   if (workspacesQuery.isLoadingError) {
@@ -110,7 +119,11 @@ export function WorkspaceListRoute(): JSX.Element {
         )}
       {change.remove.isError ? <QueryErrorNotice error={change.remove.error} /> : null}
       <h3>작업 공간 등록</h3>
-      <RegisterForm defaultBranch={repositoryQuery.data.default_branch} change={change} />
+      <RegisterForm
+        defaultBranch={repositoryQuery.data.default_branch}
+        baseBranch={settingsQuery.data?.values.CLAUDE_BASE_BRANCH || repositoryQuery.data.default_branch}
+        change={change}
+      />
     </section>
   );
 }

@@ -54,7 +54,7 @@ function StopButton({ run }: { run: WorkflowRun }): JSX.Element {
             onConfirm={(): void => stop.mutate(run.id, { onSettled: (): void => setIsAsking(false) })}
             onClose={(): void => setIsAsking(false)}
           >
-            <p>Actions 실행을 취소해요. 이미 올린 커밋은 브랜치에 남고, 이번 답은 받지 못해요.</p>
+            <p>Actions 실행을 취소해요. 이번 차례에 Claude 가 만든 커밋은 끝에 한꺼번에 올리므로 지금 멈추면 브랜치에 남지 않고, 이번 답도 받지 못해요.</p>
           </ConfirmDialog>
         )
         : null}

@@ -12,10 +12,12 @@ function run(displayTitle: string, status: string, id: number = 1, updatedAt: st
   };
 }
 
-test("이름 규칙과 기본 브랜치를 막는다", () => {
-  expect(workspaceProblem({ name: "web", branch: "workspace/web", folder: "" }, "main")).toBeNull();
-  expect(workspaceProblem({ name: "Web App", branch: "x", folder: "" }, "main")).not.toBeNull();
-  expect(workspaceProblem({ name: "web", branch: "main", folder: "" }, "main")).not.toBeNull();
+test("이름 규칙과 기본, 기준, 기록 브랜치를 막는다", () => {
+  expect(workspaceProblem({ name: "web", branch: "workspace/web", folder: "" }, "main", "develop")).toBeNull();
+  expect(workspaceProblem({ name: "Web App", branch: "x", folder: "" }, "main", "main")).not.toBeNull();
+  expect(workspaceProblem({ name: "web", branch: "main", folder: "" }, "main", "develop")).not.toBeNull();
+  expect(workspaceProblem({ name: "web", branch: "develop", folder: "" }, "main", "develop")).not.toBeNull();
+  expect(workspaceProblem({ name: "web", branch: "claude-workspace", folder: "" }, "main", "main")).not.toBeNull();
 });
 
 test("같은 작업 공간의 끝나지 않은 실행만 바쁨으로 본다", () => {

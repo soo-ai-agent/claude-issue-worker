@@ -53,7 +53,7 @@ export function WorkspaceChangesRoute(): JSX.Element {
   const base: string | null = repositoryQuery.data === undefined || settingsQuery.isPending
     ? null
     : settingsQuery.data?.values.CLAUDE_BASE_BRANCH || repositoryQuery.data.default_branch;
-  const changesQuery: UseQueryResult<readonly ChangedFile[], Error> = useGetChanges(base, workspace.branch);
+  const changesQuery: UseQueryResult<readonly ChangedFile[] | null, Error> = useGetChanges(base, workspace.branch);
   if (repositoryQuery.isLoadingError) {
     return <QueryErrorNotice error={repositoryQuery.error} />;
   }
@@ -62,6 +62,9 @@ export function WorkspaceChangesRoute(): JSX.Element {
   }
   if (base === null || changesQuery.isPending) {
     return <QueryLoading />;
+  }
+  if (changesQuery.data === null) {
+    return <p>아직 {workspace.branch} 브랜치가 없어요. 대화에서 첫 요청을 보내면 만들어져요.</p>;
   }
   return (
     <>

@@ -1,3 +1,4 @@
+import { LOG_BRANCH } from "@/api/workspace";
 import { RELOAD_INTERVAL_MS } from "@/config/dashboard";
 import { type Turn, TurnState, type Workspace } from "@/features/workspace/types/workspace";
 import type { WorkflowRun } from "@/types/github";
@@ -14,8 +15,9 @@ const NAME_PATTERN: RegExp = /^[a-z0-9][a-z0-9-]{0,39}$/;
  *
  * @param workspace - 등록하려는 작업 공간.
  * @param defaultBranch - 저장소 기본 브랜치. Claude 가 바로 커밋하면 안 되는 브랜치입니다.
+ * @param baseBranch - 엔진이 새 브랜치를 떼어 오는 기준 브랜치(CLAUDE_BASE_BRANCH). 여기도 바로 커밋하면 안 됩니다.
  */
-export function workspaceProblem(workspace: Workspace, defaultBranch: string): string | null {
+export function workspaceProblem(workspace: Workspace, defaultBranch: string, baseBranch: string): string | null {
   if (!NAME_PATTERN.test(workspace.name)) {
     return "이름은 영문 소문자, 숫자, - 로 40자 안에서 지어 주세요.";
   }
@@ -24,6 +26,12 @@ export function workspaceProblem(workspace: Workspace, defaultBranch: string): s
   }
   if (workspace.branch === defaultBranch) {
     return `기본 브랜치(${defaultBranch})에는 Claude 가 바로 커밋하지 않아요. 다른 브랜치를 적어 주세요.`;
+  }
+  if (workspace.branch === baseBranch) {
+    return `기준 브랜치(${baseBranch})에는 Claude 가 바로 커밋하지 않아요. 다른 브랜치를 적어 주세요.`;
+  }
+  if (workspace.branch === LOG_BRANCH) {
+    return `${LOG_BRANCH} 는 대화 기록 브랜치라 쓸 수 없어요. 다른 브랜치를 적어 주세요.`;
   }
   return null;
 }
