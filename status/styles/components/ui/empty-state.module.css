@@ -11,24 +11,42 @@
   text-align: center;
 }
 
+/* 좁은 곳. 옅은 바탕으로 카드 안에서도 안내 칸임이 보이고, 둘레 글과 같은 왼쪽 줄에 맞춘다 */
 .empty[data-compact] {
   align-items: flex-start;
   padding: 12px var(--space-3);
+  background: var(--surface-sunken);
   text-align: left;
 }
 
+/* 아래에 다른 내용이 이어지면 띄운다 */
+.empty:not(:last-child) {
+  margin-bottom: var(--space-3);
+}
+
 .title {
+  max-width: 60ch;
   margin: 0;
   color: var(--ink);
   font-weight: 600;
 }
 
+.empty[data-compact] .title {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
 .description {
-  max-width: 56ch;
+  max-width: 60ch;
   margin: 0;
   color: var(--ink-2);
   font-size: 13px;
   line-height: 20px;
+  text-wrap: pretty;
+}
+
+.empty[data-compact] .description {
+  color: var(--ink-3);
 }
 
 .action {
@@ -37,4 +55,8 @@
   justify-content: center;
   gap: var(--space-2);
   margin-top: var(--space-2);
+}
+
+.empty[data-compact] .action {
+  justify-content: flex-start;
 }

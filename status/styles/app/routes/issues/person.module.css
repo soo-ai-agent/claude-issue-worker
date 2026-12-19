@@ -1,0 +1,11 @@
+/* 탭 바로 아래 한 줄 설명 */
+.guide {
+  max-width: var(--prose-max);
+  margin: 0 0 var(--space-2);
+}
+
+/* 왜 멈췄는지가 이 표에서 가장 쓸모 있는 글이라 본문 색으로 두고 줄을 바꾼다 */
+.reason {
+  min-width: 220px;
+  color: var(--ink);
+}

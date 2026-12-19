@@ -2,6 +2,8 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import { type JSX, useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Section } from "@/components/ui/section";
 import { useChangeSettings } from "@/features/settings/hooks/use-change-settings";
 import {
   filterSkills, namesOf, ROLE_SKILL_SETTINGS, type SkillRow, SkillSource,
@@ -92,42 +94,45 @@ export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]
   return (
     <>
       {ROLE_SKILL_SETTINGS.map(([setting, role]: readonly [string, string]) => (
-        <section key={setting} className={styles.card} aria-labelledby={`role-skills-${setting}`}>
-          <div className={roleStyles.head}>
-            <h3 id={`role-skills-${setting}`}>{role}</h3>
-            <span className={roleStyles.count}>{current[setting].length === 0 ? "고른 스킬 없음" : `고른 스킬 ${current[setting].length}개`}</span>
+        <Section
+          key={setting}
+          title={role}
+          description={ROLE_DESCRIPTIONS[setting]}
+          headingLevel={4}
+          actions={<span className={roleStyles.count}>{current[setting].length === 0 ? "고른 스킬 없음" : `고른 스킬 ${current[setting].length}개`}</span>}
+        >
+          <div className={roleStyles.body}>
+            {current[setting].length === 0
+              ? <EmptyState compact title="아직 고른 스킬이 없어요." description="고르지 않아도 Claude 가 필요할 때 스스로 찾아 써요." />
+              : (
+                <ul className={roleStyles.chips} aria-label={`${role}에게 싣는 스킬`}>
+                  {current[setting].map((name: string) => {
+                    const row: SkillRow | undefined = skills.find((skill: SkillRow) => skill.name === name);
+                    return (
+                      <li key={name} className={roleStyles.chip}>
+                        <span className={roleStyles.chipName}>{name}</span>
+                        <span className={row === undefined ? `${roleStyles.mark} ${styles.warn}` : roleStyles.mark}>{markOf(row)}</span>
+                        <button
+                          type="button"
+                          className={roleStyles.remove}
+                          aria-label={`${name} 을 ${role}에게서 빼기`}
+                          onClick={(): void => toggle(setting, name, false)}
+                        >
+                          ×
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            <RolePicker
+              role={role}
+              skills={skills}
+              selected={current[setting]}
+              onToggle={(skill: string, isOn: boolean): void => toggle(setting, skill, isOn)}
+            />
           </div>
-          <p className={styles.description}>{ROLE_DESCRIPTIONS[setting]}</p>
-          {current[setting].length === 0
-            ? <p className={styles.description}>아직 고른 스킬이 없어요. 고르지 않아도 Claude 가 필요할 때 스스로 찾아 써요.</p>
-            : (
-              <ul className={roleStyles.chips} aria-label={`${role}에게 싣는 스킬`}>
-                {current[setting].map((name: string) => {
-                  const row: SkillRow | undefined = skills.find((skill: SkillRow) => skill.name === name);
-                  return (
-                    <li key={name} className={roleStyles.chip}>
-                      <span className={roleStyles.chipName}>{name}</span>
-                      <span className={row === undefined ? `${roleStyles.mark} ${styles.warn}` : roleStyles.mark}>{markOf(row)}</span>
-                      <button
-                        type="button"
-                        className={roleStyles.remove}
-                        aria-label={`${name} 을 ${role}에게서 빼기`}
-                        onClick={(): void => toggle(setting, name, false)}
-                      >
-                        ×
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          <RolePicker
-            role={role}
-            skills={skills}
-            selected={current[setting]}
-            onToggle={(skill: string, isOn: boolean): void => toggle(setting, skill, isOn)}
-          />
-        </section>
+        </Section>
       ))}
       <div className={roleStyles.saveBar}>
         <span className={save.isSuccess && editedCount === 0 ? `${roleStyles.saveStatus} ${roleStyles.saveOk}` : roleStyles.saveStatus} role="status">

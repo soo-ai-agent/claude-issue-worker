@@ -1,4 +1,5 @@
 .guide {
+  max-width: var(--prose-max);
   margin: 0 0 var(--space-2);
 }
 
@@ -45,12 +46,11 @@
   text-align: center;
 }
 
-.empty {
-  margin: 0;
-  padding: var(--space-3) var(--space-1);
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-sm);
-  color: var(--ink-3);
+/* 열 바탕이 이미 옅은 색이라 빈 칸(EmptyState compact)은 바탕 없이 점선으로 둔다 */
+.column [data-compact] {
+  padding: 12px var(--space-2);
+  border: 1px dashed var(--line-strong);
+  background: transparent;
   font-size: 12px;
-  text-align: center;
+  line-height: 18px;
 }

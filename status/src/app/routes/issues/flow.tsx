@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
+import { EmptyState } from "@/components/ui/empty-state";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import type { IssueCard as IssueCardData, Stage } from "@/features/dashboard/types/stage";
@@ -16,7 +17,7 @@ function FlowColumn({ stage, cards }: { stage: Stage; cards: readonly IssueCardD
   return (
     <section className={styles.column} aria-label={`${STAGE_TEXT[stage]} ${stageCards.length}개`}>
       <h3>{STAGE_TEXT[stage]} <span className={styles.count}>{stageCards.length}</span></h3>
-      {stageCards.length === 0 ? <p className={styles.empty}>이 단계의 이슈가 없어요</p> : null}
+      {stageCards.length === 0 ? <EmptyState compact title="이슈가 없어요." /> : null}
       {stageCards.map((card: IssueCardData) => <IssueCard key={card.issue.number} card={card} />)}
     </section>
   );

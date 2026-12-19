@@ -1,8 +1,8 @@
 import type { JSX } from "react";
 import { useOutletContext } from "react-router-dom";
 
-import { DetailSection } from "@/features/dashboard/components/detail-section";
-import { EmptyState } from "@/features/dashboard/components/empty-state";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Section } from "@/components/ui/section";
 import { WorkRoundSection } from "@/features/dashboard/components/work-round-section";
 import { Progress, Stage, type StageState } from "@/features/dashboard/types/stage";
 import type { WorkRound } from "@/features/dashboard/types/work-round";
@@ -29,14 +29,21 @@ export function IssueWorkRoute(): JSX.Element {
     lastPlan?.created_at ?? null,
   );
   return (
-    <DetailSection
+    <Section
+      card={false}
+      divided
       title="할 일과 커밋"
       description="계획의 할 일마다 일꾼이 올린 커밋을 묶어 보여 줘요. 커밋을 펼치면 바뀐 파일이 나와요."
     >
       {rounds.length === 0
-        ? <EmptyState text="아직 작업 기록이 없어요." next="계획이 서고 일꾼이 첫 커밋을 올리면 회차별로 쌓여요." />
+        ? (
+          <EmptyState
+            title={detail.issue.state === "closed" ? "작업 기록 없이 닫힌 이슈예요." : "아직 작업 기록이 없어요."}
+            description={detail.issue.state === "closed" ? undefined : "계획이 서고 일꾼이 첫 커밋을 올리면 회차별로 쌓여요."}
+          />
+        )
         : null}
       {rounds.map((round: WorkRound) => <WorkRoundSection key={round.round} round={round} />)}
-    </DetailSection>
+    </Section>
   );
 }

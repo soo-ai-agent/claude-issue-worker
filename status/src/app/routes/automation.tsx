@@ -5,19 +5,19 @@ import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
+import { Section } from "@/components/ui/section";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { AutomationFlow } from "@/features/dashboard/components/automation-flow";
+import { type ChangeAutomation, useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
+import { useGetDispatchWorkflow } from "@/features/dashboard/hooks/use-get-dispatch-workflow";
 import { createCards } from "@/features/dashboard/utils/stage";
 import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
 import type { Board } from "@/types/dashboard";
-import { clockText, dayText } from "@/utils/time";
-import { type ChangeAutomation, useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
-import { useGetDispatchWorkflow } from "@/features/dashboard/hooks/use-get-dispatch-workflow";
-import { StatusBadge } from "@/components/ui/status-badge";
 import type { Workflow, WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
+import { fullTimeText, shortTimeText } from "@/utils/time";
 import tableStyles from "@styles/components/ui/data-table.module.css";
-import listStyles from "@styles/app/routes/issues/list.module.css";
 import own from "@styles/app/routes/automation.module.css";
 
 const DISPATCH_RUN_COUNT: number = 5;
@@ -26,9 +26,16 @@ function DispatchRunRow({ run }: { run: WorkflowRun }): JSX.Element {
   const status: RunStatus = statusOfRun(run);
   return (
     <tr>
-      <td><time dateTime={run.run_started_at}>{dayText(run.run_started_at)} {clockText(run.run_started_at)}</time></td>
+      <td>
+        <time dateTime={run.run_started_at} title={fullTimeText(run.run_started_at)}>{shortTimeText(run.run_started_at)}</time>
+      </td>
       <td><StatusBadge tone={status.tone} label={status.label} /></td>
-      <td className={tableStyles.wrap}><a href={run.html_url} target="_blank" rel="noopener noreferrer">{run.display_title}</a></td>
+      <td className={tableStyles.wrap}>{run.display_title}</td>
+      <td>
+        <div className={tableStyles.actions}>
+          <a href={run.html_url} target="_blank" rel="noopener noreferrer">로그 보기</a>
+        </div>
+      </td>
     </tr>
   );
 }
@@ -68,17 +75,16 @@ export function AutomationRoute(): JSX.Element {
       {enable.isError ? <QueryErrorNotice error={enable.error} /> : null}
       {disable.isError ? <QueryErrorNotice error={disable.error} /> : null}
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
-      <section className={own.status} aria-labelledby="automation-status">
-        <div className={own.statusHead}>
-          <h3 id="automation-status">지금 상태</h3>
-          {isActive
-            ? <StatusBadge tone={StatusTone.RUNNING} label="켜져 있어요" />
-            : <StatusBadge tone={StatusTone.WAITING} label="꺼져 있어요" />}
-        </div>
+      <Section title="지금 상태">
         <p className={own.statusText}>
           {isActive
-            ? "착수(claude-dispatch)가 10분마다 돌며 맡길 이슈를 찾고, 멈춘 일을 이어 가요."
-            : "착수(claude-dispatch)가 멈춰 있어요. 새 이슈를 맡기려면 오른쪽 위에서 자동화를 켜 주세요."}
+            ? <StatusBadge tone={StatusTone.OK} label="켜져 있어요" />
+            : <StatusBadge tone={StatusTone.IDLE} label="꺼져 있어요" />}
+          <span>
+            {isActive
+              ? "착수(claude-dispatch)가 10분마다 돌며 맡길 이슈를 찾고, 멈춘 일을 이어 가요."
+              : "착수(claude-dispatch)가 멈춰 있어요. 새 이슈를 맡기려면 오른쪽 위에서 자동화를 켜 주세요."}
+          </span>
         </p>
         <div className={own.effects}>
           <div>
@@ -97,38 +103,44 @@ export function AutomationRoute(): JSX.Element {
             </ul>
           </div>
         </div>
-      </section>
-      <h3>어떻게 도나요</h3>
-      <AutomationFlow cards={createCards(boardQuery.data)} />
-      <ul className={own.notes}>
-        <li>테스트, 리뷰, CI 가 실패하면 작업 단계로 돌아가요.</li>
-        <li>재작업이 상한을 넘으면 멈추고 사람을 기다려요.</li>
-        <li>사용량 한도에 걸리면 한도가 풀린 뒤 이어서 돌아요.</li>
-      </ul>
-      <h3>최근 착수 실행</h3>
-      <p className="caption">착수가 돈 최근 {DISPATCH_RUN_COUNT}번이에요. 실행을 누르면 GitHub 에서 로그를 볼 수 있어요.</p>
-      <div className={tableStyles.scroll}>
-        <table className={tableStyles.table} aria-label="최근 착수 실행">
-          <thead>
-            <tr>
-              <th scope="col">시작한 때</th>
-              <th scope="col">상태</th>
-              <th scope="col">실행</th>
-            </tr>
-          </thead>
-          <tbody>
-            {dispatchRuns.map((run: WorkflowRun) => <DispatchRunRow key={run.id} run={run} />)}
-          </tbody>
-        </table>
-        {dispatchRuns.length === 0
-          ? (
-            <div className={`${tableStyles.empty} ${listStyles.empty}`}>
-              <p>최근 실행 가운데 착수 실행이 없어요.</p>
-              <p className="caption">자동화가 켜져 있으면 10분 안에 첫 실행이 보여요.</p>
-            </div>
-          )
-          : null}
-      </div>
+      </Section>
+      <Section title="어떻게 도나요" description="이슈는 왼쪽에서 오른쪽으로 나아가요. 칸마다 지금 그 단계에 있는 이슈 수를 보여 줘요." card={false}>
+        <AutomationFlow cards={createCards(boardQuery.data)} />
+        <ul className={own.notes}>
+          <li>테스트, 리뷰, CI 가 실패하면 작업 단계로 돌아가요.</li>
+          <li>재작업이 상한을 넘으면 멈추고 사람을 기다려요.</li>
+          <li>사용량 한도에 걸리면 한도가 풀린 뒤 이어서 돌아요.</li>
+        </ul>
+      </Section>
+      <Section
+        title="최근 착수 실행"
+        description={`착수가 돈 최근 ${DISPATCH_RUN_COUNT}번이에요. 로그 보기를 누르면 GitHub 에서 열려요.`}
+        card={false}
+      >
+        <div className={tableStyles.scroll}>
+          <table className={tableStyles.table} aria-label="최근 착수 실행">
+            <thead>
+              <tr>
+                <th scope="col">시작한 때</th>
+                <th scope="col">상태</th>
+                <th scope="col">무엇을</th>
+                <th scope="col"><span className="sr-only">동작</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {dispatchRuns.map((run: WorkflowRun) => <DispatchRunRow key={run.id} run={run} />)}
+            </tbody>
+          </table>
+          {dispatchRuns.length === 0
+            ? (
+              <div className={tableStyles.empty}>
+                <p>최근 실행 가운데 착수 실행이 없어요.</p>
+                <p>{isActive ? "자동화가 켜져 있으니 10분 안에 첫 실행이 보여요." : "자동화를 켜면 10분 안에 첫 실행이 보여요."}</p>
+              </div>
+            )
+            : null}
+        </div>
+      </Section>
     </section>
   );
 }

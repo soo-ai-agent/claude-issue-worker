@@ -25,7 +25,7 @@ function TaskItem({ task }: { task: WorkTask }): JSX.Element {
     <li className={styles.task} data-state={task.state}>
       <div className={styles.taskTitle}>
         <span className={styles.taskNumber}>{task.number}</span>
-        <div className={styles.taskText}><MarkdownView text={task.text} /></div>
+        <div className={styles.taskText}><MarkdownView text={task.text} inline /></div>
         <span className={styles.taskState}>{TASK_STATE_TEXT[task.state]}</span>
       </div>
       <CommitList commits={task.commits} />

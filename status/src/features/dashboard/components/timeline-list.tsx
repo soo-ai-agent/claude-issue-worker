@@ -1,5 +1,6 @@
 import { type CSSProperties, type JSX, type RefObject, useEffect, useRef, useState } from "react";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { type IssueCard, Progress } from "@/features/dashboard/types/stage";
 import {
@@ -34,8 +35,15 @@ function ActorLegend(): JSX.Element {
 }
 
 function LaneLabel({ lane }: { lane: TimelineLane }): JSX.Element {
+  // 보드에 카드가 없는 번호(오래된 PR 등)와 엔진 줄은 제목이 없어, 마지막 기록을 흐린 글로 붙여 무슨 줄인지 알린다
   if (lane.card === null) {
-    return <span className={styles.label}><span className={styles.key}>{lane.key}</span></span>;
+    const last: TimelineEvent = lane.events[lane.events.length - 1];
+    return (
+      <span className={styles.label}>
+        <span className={styles.key}>{lane.key}</span>
+        <span className={styles.lastText} title={last.text}>{last.text}</span>
+      </span>
+    );
   }
   return (
     <span className={styles.label}>
@@ -49,7 +57,7 @@ function LaneLabel({ lane }: { lane: TimelineLane }): JSX.Element {
 export function TimelineList({ days, cards }: { days: readonly TimelineDay[]; cards: readonly IssueCard[] }): JSX.Element {
   const events: TimelineEvent[] = days.flatMap((day: TimelineDay) => day.events);
   if (events.length === 0) {
-    return <p>아직 기록이 없어요.</p>;
+    return <EmptyState title="아직 기록이 없어요." description="사람이나 Claude 가 이슈에서 무언가 하면 시간 순서로 여기에 쌓여요." />;
   }
   return <TimelineChart events={events} cards={cards} />;
 }
@@ -135,7 +143,8 @@ function TimelineLaneRow(
       <div className={styles.track}>
         <span className={styles.now} style={{ left: leftOf(now) }} aria-hidden="true" />
         <span className={styles.bar} data-tone={lane.card === null ? null : toneOfStage(lane.card.state)} style={barStyle}>
-          <span className={styles.barText}>{lane.card === null ? lane.key : lane.card.issue.title}</span>
+          {/* 제목이 없는 줄은 왼쪽 칸이 이미 번호를 말하므로 막대에 글을 겹쳐 쓰지 않는다 */}
+          {lane.card === null ? null : <span className={styles.barText}>{lane.card.issue.title}</span>}
         </span>
         {lane.events.map((event: TimelineEvent) => {
           const description: string = `${clockText(event.at)} ${event.actor} - ${event.text}`;

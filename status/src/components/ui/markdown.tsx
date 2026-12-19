@@ -26,6 +26,8 @@ export interface MarkdownViewProps {
   readonly text: string;
   // 말풍선처럼 좁은 곳에서 제목과 여백을 줄인다
   readonly compact?: boolean;
+  // 할 일 항목이나 제목처럼 한 줄 마크다운. 문단 여백 없이 둘레 글과 같은 크기로 이어 쓴다
+  readonly inline?: boolean;
 }
 
 function PlainEditor(props: MarkdownEditorProps): JSX.Element {
@@ -44,8 +46,8 @@ function PlainEditor(props: MarkdownEditorProps): JSX.Element {
   );
 }
 
-function PlainView({ text }: MarkdownViewProps): JSX.Element {
-  return <div className={styles.plain}>{text}</div>;
+function PlainView({ text, inline }: MarkdownViewProps): JSX.Element {
+  return inline ? <span>{text}</span> : <div className={styles.plain}>{text}</div>;
 }
 
 // 받는 동안 입력 칸을 보이면 쓰던 중에 편집기로 바뀌며 커서를 잃는다. 그래서 받는 동안은 쓸 수 없는 자리만 잡는다
@@ -58,7 +60,13 @@ export function MarkdownEditor(props: MarkdownEditorProps): JSX.Element {
   return <Suspense fallback={<EditorLoading {...props} />}><EditorImpl {...props} /></Suspense>;
 }
 
-/** 마크다운을 읽기 좋게 그립니다. 그리기 전에는 줄바꿈을 살린 글로 보입니다. */
+/**
+ * 마크다운을 읽기 좋게 그립니다. 그리기 전에는 줄바꿈을 살린 글로 보입니다.
+ *
+ * - 본문, README, 답글: `<MarkdownView text={body} />`
+ * - 말풍선, 옆 칸처럼 좁은 곳: `<MarkdownView text={body} compact />`
+ * - 할 일 항목, 제목처럼 한 줄: `<MarkdownView text={title} inline />`
+ */
 export function MarkdownView(props: MarkdownViewProps): JSX.Element {
   return <Suspense fallback={<PlainView {...props} />}><ViewImpl {...props} /></Suspense>;
 }

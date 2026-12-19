@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { type IssueCard, Progress, Stage } from "@/features/dashboard/types/stage";
 import type { Issue, WorkflowRun } from "@/types/github";
 
-import { nowLines } from "./now";
+import { agoText, nowLines } from "./now";
 
 function card(number: number, state: IssueCard["state"]): IssueCard {
   return { issue: { number: number, title: `이슈${number}` } as Issue, pullRequest: null, state: state };
@@ -32,4 +32,10 @@ test("맡은 이슈가 없으면 쉬는 중과 가장 최근에 끝난 역할 �
   expect(lines).toHaveLength(1);
   expect(lines[0].label).toBe("쉬는 중");
   expect(lines[0].text).toContain("리뷰어 · PR #4 · 성공");
+});
+
+test("지난 시간은 한 시간이 넘으면 시간, 하루가 넘으면 날로 쓴다", () => {
+  expect(agoText(5)).toBe("5분 전");
+  expect(agoText(73)).toBe("1시간 전");
+  expect(agoText(60 * 50)).toBe("2일 전");
 });

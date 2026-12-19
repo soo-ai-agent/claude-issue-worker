@@ -1,26 +1,26 @@
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownView } from "@/components/ui/markdown";
-import { EmptyState } from "@/features/dashboard/components/empty-state";
+import { commentTitle } from "@/features/dashboard/utils/comment-title";
 import type { Comment } from "@/types/github";
-import { clockText, dayText } from "@/utils/time";
+import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/features/dashboard/components/comment-list.module.css";
-
-const HEADING_MARK: RegExp = /^#+\s+/;
 
 interface CommentListProps {
   readonly comments: readonly Comment[];
   // 코멘트가 없을 때 보일 한 문장
-  readonly emptyText: string;
-  // 코멘트가 언제 생기는지나 다음에 할 일
-  readonly emptyNext?: string;
+  readonly emptyTitle: string;
+  // 왜 없는지, 언제 생기는지. 이슈가 닫혔으면 앞일을 약속하지 않는다
+  readonly emptyDescription?: ReactNode;
+  // 구획 안의 작은 빈 자리면 왼쪽 맞춤으로 줄인다
+  readonly compactEmpty?: boolean;
 }
 
-/** 코멘트 첫 줄을 제목으로, 나머지를 마크다운 본문으로 나눕니다. 제목의 # 은 뺍니다. */
+/** 코멘트 첫 줄을 제목으로, 나머지를 마크다운 본문으로 나눕니다. */
 function splitBody(body: string): { headline: string; rest: string } {
   const lines: string[] = body.trim().split("\n");
-  const headline: string = (lines[0] ?? "").replace(HEADING_MARK, "");
-  return { headline, rest: lines.slice(1).join("\n").trim() };
+  return { headline: commentTitle(lines[0] ?? ""), rest: lines.slice(1).join("\n").trim() };
 }
 
 /** 코멘트 하나를 카드로 그립니다. 첫 줄은 굵은 제목, 나머지는 마크다운 본문이에요. */
@@ -29,9 +29,9 @@ export function CommentCard({ comment }: { comment: Comment }): JSX.Element {
   return (
     <article className={styles.comment}>
       <header className={styles.header}>
-        <div className={styles.headline}><MarkdownView text={headline} /></div>
-        <a className={styles.when} href={comment.html_url} title="GitHub 에서 보기">
-          <time dateTime={comment.created_at}>{dayText(comment.created_at)} {clockText(comment.created_at)}</time>
+        <div className={styles.headline}><MarkdownView text={headline} inline /></div>
+        <a className={styles.when} href={comment.html_url} title={`${fullTimeText(comment.created_at)} · GitHub 에서 보기`}>
+          <time dateTime={comment.created_at}>{shortTimeText(comment.created_at)}</time>
         </a>
       </header>
       {rest === "" ? null : <div className={styles.body}><MarkdownView text={rest} /></div>}
@@ -39,9 +39,9 @@ export function CommentCard({ comment }: { comment: Comment }): JSX.Element {
   );
 }
 
-export function CommentList({ comments, emptyText, emptyNext }: CommentListProps): JSX.Element {
+export function CommentList({ comments, emptyTitle, emptyDescription, compactEmpty }: CommentListProps): JSX.Element {
   if (comments.length === 0) {
-    return <EmptyState text={emptyText} next={emptyNext} />;
+    return <EmptyState compact={compactEmpty} title={emptyTitle} description={emptyDescription} />;
   }
   return (
     <div className={styles.list}>

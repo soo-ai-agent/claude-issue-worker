@@ -178,8 +178,3 @@
   margin-right: var(--space-1);
   color: var(--ink);
 }
-
-.empty {
-  color: var(--ink-3);
-  font-size: 13px;
-}

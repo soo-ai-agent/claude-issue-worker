@@ -45,7 +45,7 @@ export function SkillsVersionCard(props: { repo: string; pinnedRef: string; skil
         <h3>버전</h3>
         {headSha === ""
           ? null
-          : <StatusBadge tone={isLatest ? StatusTone.RUNNING : StatusTone.WAITING} label={isLatest ? "최신" : "새 버전 있음"} />}
+          : <StatusBadge tone={isLatest ? StatusTone.OK : StatusTone.WAITING} label={isLatest ? "최신" : "새 버전 있음"} />}
       </div>
       <dl className={styles.facts}>
         <dt>지금 버전</dt>

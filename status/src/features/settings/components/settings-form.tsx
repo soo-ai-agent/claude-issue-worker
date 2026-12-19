@@ -1,9 +1,10 @@
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
-import { type FormEvent, type JSX, useId, useState } from "react";
+import { type FormEvent, type JSX, type ReactNode, useId, useState } from "react";
 
 import type { SettingsFile } from "@/api/settings";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { Section } from "@/components/ui/section";
 import { useChangeSettings } from "@/features/settings/hooks/use-change-settings";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import { FieldKind, type SettingField } from "@/features/settings/types/setting-field";
@@ -13,6 +14,8 @@ interface SettingsFormProps {
   readonly title: string;
   // 카드 제목 아래 한두 문장. 이 묶음이 무엇을 정하는지 적는다
   readonly description?: string;
+  // 칸들 위에 둘 안내. 고를 것이 없을 때 까닭을 알리는 데 쓴다
+  readonly notice?: ReactNode;
   readonly fields: readonly SettingField[];
 }
 
@@ -44,6 +47,7 @@ function FieldInput(props: {
         className={styles.select}
         id={id}
         aria-describedby={describedBy}
+        disabled={field.disabled}
         value={value}
         onChange={(event): void => onChange(event.target.value)}
       >
@@ -117,20 +121,22 @@ function FieldNotes({ field, id, problem }: { field: SettingField; id: string; p
   );
 }
 
-/** 설정 파일의 몇 항목을 고치는 카드입니다. 바뀐 항목만 한 커밋으로 올립니다. */
-export function SettingsForm({ title, description, fields }: SettingsFormProps): JSX.Element {
+/** 설정 파일의 몇 항목을 고치는 구획(Section 카드)입니다. 바뀐 항목만 한 커밋으로 올립니다. */
+export function SettingsForm({ title, description, notice, fields }: SettingsFormProps): JSX.Element {
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
-  if (settingsQuery.isPending) {
-    return <QueryLoading />;
-  }
-  if (settingsQuery.isLoadingError) {
-    return <QueryErrorNotice error={settingsQuery.error} />;
-  }
-  return <LoadedSettingsForm title={title} description={description} fields={fields} values={settingsQuery.data.values} />;
+  return (
+    <Section title={title} description={description}>
+      {settingsQuery.isPending ? <QueryLoading /> : null}
+      {settingsQuery.isLoadingError ? <QueryErrorNotice error={settingsQuery.error} /> : null}
+      {settingsQuery.isSuccess
+        ? <LoadedSettingsForm title={title} notice={notice} fields={fields} values={settingsQuery.data.values} />
+        : null}
+    </Section>
+  );
 }
 
 function LoadedSettingsForm(
-  { title, description, fields, values }: SettingsFormProps & { values: Readonly<Record<string, string>> },
+  { title, notice, fields, values }: Omit<SettingsFormProps, "description"> & { values: Readonly<Record<string, string>> },
 ): JSX.Element {
   const formId: string = useId();
   const [edited, setEdited] = useState<Record<string, string>>({});
@@ -154,11 +160,8 @@ function LoadedSettingsForm(
   }
 
   return (
-    <form className={styles.card} onSubmit={submit} aria-label={title}>
-      <header className={styles.head}>
-        <h3 className={styles.title}>{title}</h3>
-        {description === undefined ? null : <p className={styles.description}>{description}</p>}
-      </header>
+    <form className={styles.form} onSubmit={submit} aria-label={title}>
+      {notice}
       {fields.map((field: SettingField) => {
         const inputId: string = `${formId}-${field.name}`;
         const notesId: string = `${inputId}-notes`;

@@ -6,6 +6,9 @@ import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { EmptyState } from "@/components/ui/empty-state";
+import { EMPTY_VALUE, NoValue } from "@/components/ui/no-value";
+import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY, issuePath } from "@/config/dashboard";
 import { ApiError } from "@/api/common/api-error";
@@ -52,15 +55,21 @@ import { CRITERION_LABELS, changeText, criterionLabelOf, percentText, scoreOf } 
 import { resultPathOf, sourceLabelOf, sourceOf, sourceParamOf } from "@/features/eval/utils/source";
 import type { Issue } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
-import { clockText, dayText } from "@/utils/time";
+import { fullTimeText, shortTimeText } from "@/utils/time";
 import tableStyles from "@styles/components/ui/data-table.module.css";
 import styles from "@styles/app/routes/eval.module.css";
 
 const LATEST: EvalSource = { kind: EvalSourceKind.LATEST };
 
-/** 점수 추이 표입니다. 추이 차트의 값을 글로도 읽게 합니다. */
+/** 회차의 실행 조건(모델, 채점 모델, 반복 횟수)입니다. */
 function conditionOf(point: EvalPoint): string {
   return `${point.model} · 채점 ${point.judgeModel} · ${point.runs}회`;
+}
+
+/** 모든 회차의 조건이 같으면 그 조건, 다르면 null 입니다. 같으면 줄마다 되풀이하지 않고 표 위에 한 번만 적어요. */
+function sameConditionOf(history: readonly EvalPoint[]): string | null {
+  const conditions: Set<string> = new Set(history.map(conditionOf));
+  return conditions.size === 1 ? [...conditions][0] : null;
 }
 
 // 바뀐 만큼의 부호. 색과 +/- 글자로 함께 알린다
@@ -71,16 +80,14 @@ function signOf(now: number | null, before: number | null): number {
   return Math.sign(Math.round((now - before) * 100));
 }
 
+/** 점수 추이 표입니다. 추이 차트의 값을 글로도 읽게 합니다. */
 function HistoryTable({ history }: { history: readonly EvalPoint[] }): JSX.Element {
   const newestFirst: EvalPoint[] = [...history].reverse();
-  // 모든 회차의 조건이 같으면 같은 글자가 줄마다 되풀이되어 표 위에 한 번만 적는다
-  const conditions: Set<string> = new Set(newestFirst.map(conditionOf));
-  const sameCondition: string | null = conditions.size === 1 ? [...conditions][0] : null;
+  const sameCondition: string | null = sameConditionOf(history);
   return (
     <>
-      {sameCondition === null ? null : <p className={styles.note}>모든 회차의 조건: {sameCondition}</p>}
       <div className={tableStyles.scroll}>
-        <table className={tableStyles.table}>
+        <table className={tableStyles.table} aria-label="회차별 점수">
           <thead>
             <tr>
               <th>커밋</th>
@@ -97,18 +104,20 @@ function HistoryTable({ history }: { history: readonly EvalPoint[] }): JSX.Eleme
               return (
                 <tr key={point.sha}>
                   <td><a href={`https://github.com/${REPOSITORY}/commit/${point.sha}`}><code>{point.sha.slice(0, 7)}</code></a></td>
-                  <td>{dayText(point.at)} {clockText(point.at)}</td>
+                  <td className={tableStyles.meta}>
+                    <time dateTime={point.at} title={fullTimeText(point.at)}>{shortTimeText(point.at)}</time>
+                  </td>
                   {CRITERIA.map((criterion: Criterion) => {
                     const now: number | null = scoreOf(point.criteria, criterion);
                     const was: number | null = before ? scoreOf(before.criteria, criterion) : null;
                     return (
                       <td key={criterion} className={styles.num}>
-                        {percentText(now)}
+                        {now === null ? <NoValue /> : percentText(now)}
                         <span className={styles.change} data-sign={signOf(now, was)}>{before ? changeText(now, was) : ""}</span>
                       </td>
                     );
                   })}
-                  <td className={styles.num}><strong>{percentText(point.overall)}</strong></td>
+                  <td className={styles.num}><strong>{point.overall === null ? <NoValue /> : percentText(point.overall)}</strong></td>
                   {sameCondition === null ? <td>{conditionOf(point)}</td> : null}
                   <td className={styles.num}>${point.costUsd.toFixed(2)}</td>
                 </tr>
@@ -230,7 +239,7 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
   const regressions: number = regressionCount(diffs);
   const needsReview: boolean = regressions > 0 || candidate.partial;
   const candidateLabel: string = sourceLabelOf(candidateSource, candidate.sha);
-  const baselineLabel: string = baseline === null || baselineSource === null ? "-" : sourceLabelOf(baselineSource, baseline.sha);
+  const baselineLabel: string = baseline === null || baselineSource === null ? EMPTY_VALUE : sourceLabelOf(baselineSource, baseline.sha);
   const axes: RateRow[] = CRITERIA
     .map((criterion: Criterion) => ({
       name: criterion,
@@ -246,7 +255,7 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
     `results/${skill}/pr/`,
   ];
   return (
-    <>
+    <div className={styles.stack}>
       <section className={styles.summary}>
         <div className={styles.summaryLine}>
           <div className={styles.summaryMain}>
@@ -257,14 +266,14 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
               </span>
             </h3>
             <div className={styles.summaryMeta}>
-              <StatusBadge tone={needsReview ? StatusTone.FAILED : StatusTone.DONE} label={needsReview ? `검토 필요 · 회귀 ${regressions}` : "통과"} />
+              <StatusBadge tone={needsReview ? StatusTone.FAILED : StatusTone.OK} label={needsReview ? `검토 필요 · 회귀 ${regressions}` : "통과"} />
               <span className={styles.condition}>{candidate.model} · 채점 {candidate.judgeModel} · 사례당 {candidate.runs}회</span>
             </div>
           </div>
           {candidateSource.kind === EvalSourceKind.LATEST && candidate.cases.some((evalCase) => evalCase.failures.length > 0) ? <span className={styles.fix}><FixButton skill={skill} /></span> : null}
         </div>
         {candidate.partial ? <p className={styles.warn}><strong>주의</strong>비용 한도나 인증 문제로 일부만 돈 결과예요.</p> : null}
-        {baseline === null ? <p className={styles.note}>견줄 기준 결과가 없어 후보만 보여 줘요.</p> : null}
+        {baseline === null ? <p className={styles.note}>견줄 기준 결과가 없어 후보만 보여 줘요. 위의 「기준」에서 견줄 결과를 고를 수 있어요.</p> : null}
         {baseline !== null && isBlocked
           ? <p className={styles.warn}><strong>주의</strong>견줄 수 없어요. {baseline.partial ? "기준" : "후보"} 결과가 막음이라 일부 사례만 돌았어요.</p>
           : null}
@@ -280,55 +289,56 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
       <KpiCards kpis={kpisOf(candidate, comparable, history)} margin={candidate.margin} />
 
       <div className={styles.pair}>
-        <section className={styles.panel}>
-          <h3>기준별 점수</h3>
-          <p className={styles.note}>결함 탐지, 오탐 없음, 근거 정확성을 100점 만점으로 매겼어요. 높을수록 좋아요.</p>
-          <RubricRadar axes={axes} hasBaseline={comparable !== null} />
-        </section>
-        <section className={styles.panel}>
-          <h3>채점기별 통과율</h3>
-          <p className={styles.note}>채점기는 답이 꼭 지켜야 할 것 하나를 통과·실패로 가려요.</p>
-          <RateBars rows={gateRates(candidate, comparable, columns)} labelOf={(name: string): string => name} unit={MetricUnit.PERCENT} isCodeName />
-        </section>
+        <div>
+          <Section title="항목별 점수" description="결함 탐지, 오탐 없음, 근거 정확성 세 평가 항목을 100점 만점으로 매겼어요. 높을수록 좋아요.">
+            <RubricRadar axes={axes} hasBaseline={comparable !== null} />
+          </Section>
+        </div>
+        <div>
+          <Section title="채점기별 통과율" description="채점기는 답이 꼭 지켜야 할 것 하나를 통과·실패로 가려요. 막대는 후보, 세로 눈금은 기준 결과예요.">
+            <RateBars rows={gateRates(candidate, comparable, columns)} labelOf={(name: string): string => name} unit={MetricUnit.PERCENT} isCodeName />
+          </Section>
+        </div>
       </div>
 
-      <section className={styles.panel}>
-        <h3>사례 × 기준</h3>
-        <p className={styles.note}>줄마다 평가 사례 하나예요. 사례를 누르면 기준 결과와 후보의 답, 채점 근거를 나란히 볼 수 있어요.</p>
+      <Section
+        title="사례 × 채점기"
+        description="줄마다 평가 사례 하나예요. 칸은 채점기의 통과·실패와 평가 항목 등급이에요. 사례를 누르면 기준 결과와 후보의 답, 채점 근거를 나란히 봐요."
+      >
         <CaseMatrix diffs={diffs} columns={columns} onOpen={setOpenCase} />
         <RegressionHotspots diffs={diffs} />
-      </section>
+      </Section>
 
       <div className={styles.pair}>
-        <section className={styles.panel}>
-          <h3>채점 일관성</h3>
-          <p className={styles.note}>채점 모델이 같은 답을 세 번 판정해 셋이 같았던 비율이에요. 낮으면 채점 기준 글이 모호한 거예요.</p>
-          <RateBars rows={judgeRates(candidate, comparable)} labelOf={criterionLabelOf} unit={MetricUnit.PERCENT} />
-        </section>
-        <section className={styles.panel}>
-          <h3>회차별 추이</h3>
-          <p className={styles.note}>기본 브랜치에 들어간 커밋마다 매긴 점수예요.</p>
-          <TrendChart points={trendPoints(history, candidate)} />
-        </section>
+        <div>
+          <Section title="채점 일관성" description="채점 모델이 같은 답을 세 번 판정해 셋이 같았던 비율이에요. 낮으면 채점 기준 글이 모호한 거예요.">
+            <RateBars rows={judgeRates(candidate, comparable)} labelOf={criterionLabelOf} unit={MetricUnit.PERCENT} />
+          </Section>
+        </div>
+        <div>
+          <Section title="회차별 추이" description="기본 브랜치에 들어간 커밋마다 매긴 점수예요.">
+            <TrendChart points={trendPoints(history, candidate)} />
+          </Section>
+        </div>
       </div>
 
-      <section className={styles.panel}>
-        <h3>회차별 점수 표</h3>
+      <Section
+        title="회차별 점수 표"
+        description={sameConditionOf(history) === null ? "회차마다 조건이 달라 조건 열을 함께 보여 줘요." : `모든 회차를 같은 조건(${sameConditionOf(history)})으로 돌렸어요.`}
+      >
         <HistoryTable history={history} />
-      </section>
+      </Section>
 
-      <footer className={styles.sources}>
-        <h3>출처</h3>
-        <p><code>{EVAL_BRANCH}</code> 브랜치의 파일</p>
-        <ul>
+      <Section title="출처" description={<><code>{EVAL_BRANCH}</code> 브랜치에서 읽은 파일이에요.</>} card={false} divided>
+        <ul className={styles.sources}>
           {sources.map((path: string) => <li key={path}><code>{path}</code></li>)}
         </ul>
-      </footer>
+      </Section>
 
       {opened === undefined
         ? null
         : <CaseDrawer diff={opened} baselineLabel={baselineLabel} candidateLabel={candidateLabel} onClose={(): void => setOpenCase(null)} />}
-    </>
+    </div>
   );
 }
 
@@ -384,7 +394,7 @@ function SkillEval({ skill }: { skill: string }): JSX.Element {
   const candidate: EvalSummary | null = candidateQuery.data ?? null;
   const commits: { value: string; label: string }[] = [...history].reverse().map((point: EvalPoint) => ({
     value: point.sha,
-    label: `${point.sha.slice(0, 7)} · ${dayText(point.at)}`,
+    label: `${point.sha.slice(0, 7)} · ${shortTimeText(point.at)}`,
   }));
   return (
     <>
@@ -409,8 +419,12 @@ function SkillEval({ skill }: { skill: string }): JSX.Element {
           onChange={(value: string): void => choose("baseline", value)}
         />
       </div>
+      <p className={styles.pickerHint}>
+        <strong>후보</strong>는 지금 살펴볼 결과, <strong>기준</strong>은 견줄 앞 결과예요. 이 화면의 「기준」은 늘 견주는 쪽을 뜻하고,
+        점수를 매기는 잣대는 「평가 항목」이라고 불러요.
+      </p>
       {candidate === null
-        ? <p className={styles.empty}>이 후보의 결과가 없어요. 위에서 다른 후보를 고르거나, 「Eval 돌리기」로 기본 브랜치 결과를 새로 쌓아 보세요.</p>
+        ? <EmptyState title="이 후보의 결과가 없어요." description="위에서 다른 후보를 고르거나, 「Eval 돌리기」로 기본 브랜치 결과를 새로 쌓아 보세요." />
         : (
           <Compare
             key={`${sourceParamOf(candidateSource)}:${baselineSource === null ? "none" : sourceParamOf(baselineSource)}`}
@@ -456,10 +470,15 @@ export function EvalRoute(): JSX.Element {
       </PageHeader>
       {skill === undefined
         ? (
-          <p className={styles.empty}>
-            아직 결과가 없어요. 작업 저장소에 <code>.claude/evals/&lt;스킬&gt;</code> 사례와 <code>.github/workflows/claude-eval.yml</code> 을 두면
-            기본 브랜치에 스킬 변경이 들어갈 때마다 결과가 쌓여요. 「Eval 돌리기」로 지금 바로 채워도 돼요.
-          </p>
+          <EmptyState
+            title="아직 Eval 결과가 없어요."
+            description={(
+              <>
+                작업 저장소에 <code>.claude/evals/&lt;스킬&gt;</code> 사례와 <code>.github/workflows/claude-eval.yml</code> 을 두면
+                기본 브랜치에 스킬 변경이 들어갈 때마다 결과가 쌓여요. 「Eval 돌리기」로 지금 바로 채워도 돼요.
+              </>
+            )}
+          />
         )
         : <SkillEval key={skill} skill={skill} />}
     </section>

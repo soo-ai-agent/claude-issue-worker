@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 
 import { MarkdownView } from "@/components/ui/markdown";
+import { NoValue } from "@/components/ui/no-value";
 import { type MarkdownParts, splitFrontmatter } from "@/features/workspace/utils/workspace";
 import styles from "@styles/features/workspace/components/markdown-file.module.css";
 
@@ -18,7 +19,7 @@ export function MarkdownFile({ text }: { text: string }): JSX.Element {
             {parts.properties.map(([key, value]: readonly [string, string]) => (
               <div key={key} className={styles.property}>
                 <dt>{key}</dt>
-                <dd>{value === "" ? "—" : value}</dd>
+                <dd>{value === "" ? <NoValue /> : value}</dd>
               </div>
             ))}
           </dl>

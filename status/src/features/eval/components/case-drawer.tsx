@@ -87,7 +87,7 @@ function ChangedCriteria({ diff }: { diff: CaseDiff }): JSX.Element {
                     </span>
                   </div>
                   {grader === undefined
-                    ? <p className={styles.muted}>이 기준의 채점기 결과가 모여 나온 점수예요. 위 채점기의 근거를 보세요.</p>
+                    ? <p className={styles.muted}>이 평가 항목의 채점기 결과가 모여 나온 점수예요. 위 채점기의 근거를 보세요.</p>
                     : <GraderReason grader={grader} />}
                 </li>
               );
@@ -187,7 +187,7 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
         {diff.before === null ? <p className={styles.banner} data-change={CellChange.NEW}>기준 결과에 없던 사례예요</p> : null}
         <dl className={styles.counters}>
           <div><dt>채점 통과</dt><dd>{diff.gatesPassed}/{diff.gatesTotal}</dd></div>
-          <div><dt>기준 평균</dt><dd>{valueText(diff.axisMean, MetricUnit.SCORE)}</dd></div>
+          <div><dt>항목 평균</dt><dd>{valueText(diff.axisMean, MetricUnit.SCORE)}</dd></div>
           <div><dt>회귀</dt><dd data-change={diff.regressed > 0 ? CellChange.REGRESSED : undefined}>▼{diff.regressed}</dd></div>
           <div><dt>개선</dt><dd data-change={diff.improved > 0 ? CellChange.IMPROVED : undefined}>▲{diff.improved}</dd></div>
         </dl>
@@ -197,7 +197,7 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
         </div>
         <div className={styles.lists}>
           <CellList title={`채점기 결과 · ${baselineLabel} → ${candidateLabel}`} cells={gates} runsOf={runsBefore} />
-          <CellList title={`기준별 등급 · ${baselineLabel} → ${candidateLabel}`} cells={axes} runsOf={runsBefore} />
+          <CellList title={`항목별 등급 · ${baselineLabel} → ${candidateLabel}`} cells={axes} runsOf={runsBefore} />
         </div>
         <ChangedCriteria diff={diff} />
         <FailedGraders diff={diff} />

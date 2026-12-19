@@ -182,7 +182,8 @@
 }
 
 /* 건너뛰기로 포커스를 받아도 본문 전체에 테두리를 그리지 않는다 */
-.main:focus {
+.main:focus,
+.main:focus-visible {
   outline: none;
   box-shadow: none;
 }

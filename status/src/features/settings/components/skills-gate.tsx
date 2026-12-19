@@ -3,17 +3,17 @@ import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { EmptyState } from "@/components/ui/empty-state";
 import { SKILLS_REPO_PATH } from "@/config/dashboard";
 import type { ConnectedSkills, SkillsOutlet } from "@/features/settings/types/skills-outlet";
-import styles from "@styles/app/routes/settings/settings.module.css";
 
 function NotConnected({ message }: { message: string }): JSX.Element {
   return (
-    <section className={styles.card}>
-      <h3>공유 스킬 저장소가 필요해요</h3>
-      <p>{message}</p>
-      <Link to={SKILLS_REPO_PATH}>저장소 연결하러 가기</Link>
-    </section>
+    <EmptyState
+      title="공유 스킬 저장소가 필요해요."
+      description={message}
+      action={<Link className="button" data-variant="primary" to={SKILLS_REPO_PATH}>저장소 연결하러 가기</Link>}
+    />
   );
 }
 

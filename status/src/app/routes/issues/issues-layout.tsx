@@ -3,7 +3,9 @@ import { Link, Outlet } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
-import { DRAFTS_PATH, ISSUE_DRAFT_WORKSPACE, ISSUES_PATH, NEW_ISSUE_PATH } from "@/config/dashboard";
+import {
+  DRAFTS_PATH, ISSUE_DRAFT_WORKSPACE, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, NEW_ISSUE_PATH,
+} from "@/config/dashboard";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { createCards, personItems } from "@/features/dashboard/utils/stage";
 import { useGetThreads } from "@/features/workspace/hooks/use-get-threads";
@@ -24,8 +26,8 @@ export function IssuesLayout(): JSX.Element {
   const people: number = board === undefined ? 0 : personItems(createCards(board)).length;
   const menu: readonly SubMenuItem[] = [
     { to: ISSUES_PATH, label: "목록" },
-    { to: "/issues/flow", label: "단계별 흐름" },
-    { to: "/issues/person", label: withCount("사람 확인 필요", people) },
+    { to: ISSUES_FLOW_PATH, label: "단계별 흐름" },
+    { to: ISSUES_PERSON_PATH, label: withCount("사람 확인 필요", people) },
     { to: DRAFTS_PATH, label: withCount("초안 대화", openDrafts) },
   ];
   return (

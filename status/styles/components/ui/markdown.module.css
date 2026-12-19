@@ -1,8 +1,7 @@
 /* 외부 편집기와 미리보기의 색을 대시보드 토큰에 잇는다. 테마는 html 의 data-color-mode 를 따른다.
    라이브러리가 [data-color-mode] .wmde-markdown 처럼 같은 변수를 요소에 직접 두므로 class 를 겹쳐 그보다 세게 건다 */
 .editor.editor :global(.w-md-editor),
-.editor.editor :global(.wmde-markdown),
-.view.view :global(.wmde-markdown) {
+:is(.view.view, .editor.editor) :global(.wmde-markdown) {
   --color-canvas-default: var(--surface);
   --color-canvas-subtle: var(--surface-sunken);
   --color-fg-default: var(--ink);
@@ -29,10 +28,16 @@
   font-weight: 400;
 }
 
+/* 아래 본문 규칙은 읽기 화면(.view)과 편집기의 미리보기 칸(.editor)이 함께 쓴다. 쓰는 동안 본 모습과 저장 뒤 보이는 모습이 같다 */
+
+/* 제목 옆 고리 그림(GitHub 의 # 링크)은 대시보드에서 쓸 일이 없고 눈에 거슬려 숨긴다 */
+:is(.view, .editor) :global(.wmde-markdown) :global(.anchor) {
+  display: none;
+}
+
 /* 대시보드 글 크기에 맞춰 제목을 줄인다. 미리보기와 읽기 화면이 같은 크기를 쓴다.
    h1 > h2 > h3 > h4 가 크기와 굵기로 갈려 보이게 하고, 큰 제목 둘만 밑줄로 구획을 나눈다 */
-.editor :global(.wmde-markdown) :is(h1, h2, h3, h4, h5, h6),
-.view :global(.wmde-markdown) :is(h1, h2, h3, h4, h5, h6) {
+:is(.view, .editor) :global(.wmde-markdown) :is(h1, h2, h3, h4, h5, h6) {
   margin: 1.5em 0 0.6em;
   color: var(--ink);
   font-weight: 650;
@@ -40,33 +45,24 @@
   letter-spacing: -0.005em;
 }
 
-.editor :global(.wmde-markdown) h1,
-.view :global(.wmde-markdown) h1 {
+:is(.view, .editor) :global(.wmde-markdown) h1 {
   padding-bottom: 0.3em;
   border-bottom: 1px solid var(--line);
   font-size: 20px;
 }
 
-.editor :global(.wmde-markdown) h2,
-.view :global(.wmde-markdown) h2 {
+:is(.view, .editor) :global(.wmde-markdown) h2 {
   padding-bottom: 0.3em;
   border-bottom: 1px solid var(--line);
   font-size: 17px;
 }
 
-.editor :global(.wmde-markdown) h3,
-.view :global(.wmde-markdown) h3 {
+:is(.view, .editor) :global(.wmde-markdown) h3 {
   font-size: 15px;
 }
 
-.editor :global(.wmde-markdown) :is(h4, h5, h6),
-.view :global(.wmde-markdown) :is(h4, h5, h6) {
+:is(.view, .editor) :global(.wmde-markdown) :is(h4, h5, h6) {
   color: var(--ink-2);
-  font-size: 14px;
-}
-
-.editor :global(.wmde-markdown) {
-  font-family: var(--font-sans);
   font-size: 14px;
 }
 
@@ -91,7 +87,7 @@
   line-height: 1.6 !important;
 }
 
-.view :global(.wmde-markdown) {
+:is(.view, .editor) :global(.wmde-markdown) {
   background: transparent;
   color: inherit;
   font-family: var(--font-sans);
@@ -102,40 +98,39 @@
 }
 
 /* 문단, 목록, 표, 코드가 같은 폭에서 끝나도록 전역 문단 폭 제한(72ch)을 풀고, 읽기 폭은 담는 칸이 정한다 */
-.editor :global(.wmde-markdown) p,
-.view :global(.wmde-markdown) p {
+:is(.view, .editor) :global(.wmde-markdown) p {
   max-width: none;
 }
 
-.view :global(.wmde-markdown) :is(p, ul, ol, blockquote, table, pre, details),
-.view :global(.wmde-markdown) :global(.markdown-alert) {
+:is(.view, .editor) :global(.wmde-markdown) :is(p, ul, ol, blockquote, table, pre, details),
+:is(.view, .editor) :global(.wmde-markdown) :global(.markdown-alert) {
   margin: 0 0 12px;
 }
 
 /* 목록. 항목 사이를 조금 띄우고 중첩 목록은 붙인다 */
-.view :global(.wmde-markdown) :is(ul, ol) {
+:is(.view, .editor) :global(.wmde-markdown) :is(ul, ol) {
   padding-left: 1.6em;
 }
 
-.view :global(.wmde-markdown) li + li,
-.view :global(.wmde-markdown) li > :is(ul, ol) {
+:is(.view, .editor) :global(.wmde-markdown) li + li,
+:is(.view, .editor) :global(.wmde-markdown) li > :is(ul, ol) {
   margin-top: 4px;
 }
 
-.view :global(.wmde-markdown) li > :is(ul, ol) {
+:is(.view, .editor) :global(.wmde-markdown) li > :is(ul, ol) {
   margin-bottom: 0;
 }
 
-.view :global(.wmde-markdown) li::marker {
+:is(.view, .editor) :global(.wmde-markdown) li::marker {
   color: var(--ink-3);
 }
 
 /* 할 일 목록. 거르는 단계가 체크 칸의 class 를 지우므로 요소로 고른다. 체크 칸을 글자 높이에 맞추고 브랜드 색으로 칠한다. 읽기 전용이라 눌러도 바뀌지 않는다 */
-.view :global(.wmde-markdown) :global(.contains-task-list) {
+:is(.view, .editor) :global(.wmde-markdown) :global(.contains-task-list) {
   padding-left: 0;
 }
 
-.view.view :global(.wmde-markdown) :global(.task-list-item) > input[type="checkbox"] {
+:is(.view.view, .editor.editor) :global(.wmde-markdown) :global(.task-list-item) > input[type="checkbox"] {
   width: 14px;
   height: 14px;
   margin: 0 0.5em 0 0;
@@ -145,12 +140,12 @@
 }
 
 /* 할 일 안에 다시 목록이 있으면 체크 칸 폭만큼 들인다 */
-.view :global(.wmde-markdown) :global(.task-list-item) > :is(ul, ol) {
+:is(.view, .editor) :global(.wmde-markdown) :global(.task-list-item) > :is(ul, ol) {
   padding-left: 2.2em;
 }
 
 /* 글 속 코드. 본문보다 조금 작게, 옅은 바탕으로 낱말 단위를 보여 준다 */
-.view :global(.wmde-markdown) :not(pre) > code {
+:is(.view, .editor) :global(.wmde-markdown) :not(pre) > code {
   padding: 0.15em 0.4em;
   border-radius: var(--radius-xs);
   /* 어두운 화면에서 sunken 은 카드 바탕과 거의 같아 글자색을 옅게 섞어 두 테마 모두 바탕이 보이게 한다 */
@@ -163,7 +158,7 @@
 }
 
 /* 코드 묶음. 테두리를 둘러 본문과 가르고, 긴 줄은 옆으로 넘긴다 */
-.view :global(.wmde-markdown) pre {
+:is(.view, .editor) :global(.wmde-markdown) pre {
   padding: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -172,20 +167,20 @@
   line-height: 1.6;
 }
 
-.view.view :global(.wmde-markdown) pre > code {
+:is(.view.view, .editor.editor) :global(.wmde-markdown) pre > code {
   padding: 12px var(--space-3);
   font-size: inherit;
 }
 
 /* 인용. 왼쪽 굵은 줄과 흐린 글자로 남의 말임을 알린다 */
-.view :global(.wmde-markdown) blockquote {
+:is(.view, .editor) :global(.wmde-markdown) blockquote {
   padding: 2px 0 2px 14px;
   border-left: 3px solid var(--line-strong);
   color: var(--ink-2);
 }
 
 /* 표. 머리 줄은 옅은 바탕, 숫자는 자리를 맞추고, 좁으면 표만 옆으로 넘긴다 */
-.view :global(.wmde-markdown) table {
+:is(.view, .editor) :global(.wmde-markdown) table {
   display: block;
   width: max-content;
   max-width: 100%;
@@ -196,108 +191,108 @@
   font-variant-numeric: tabular-nums;
 }
 
-.view :global(.wmde-markdown) table :is(th, td) {
+:is(.view, .editor) :global(.wmde-markdown) table :is(th, td) {
   padding: 8px 12px;
   border: 1px solid var(--line);
 }
 
-.view :global(.wmde-markdown) table th {
+:is(.view, .editor) :global(.wmde-markdown) table th {
   background: var(--surface-sunken);
   color: var(--ink-2);
   font-weight: 600;
   text-align: left;
 }
 
-.view :global(.wmde-markdown) table tr {
+:is(.view, .editor) :global(.wmde-markdown) table tr {
   border-top: 0;
   background: transparent;
 }
 
-.view :global(.wmde-markdown) table tr:nth-child(2n) {
+:is(.view, .editor) :global(.wmde-markdown) table tr:nth-child(2n) {
   background: color-mix(in srgb, var(--surface-sunken) 50%, transparent);
 }
 
-.view :global(.wmde-markdown) hr {
+:is(.view, .editor) :global(.wmde-markdown) hr {
   height: 1px;
   margin: 20px 0;
   border: 0;
   background: var(--line);
 }
 
-.view :global(.wmde-markdown) img {
+:is(.view, .editor) :global(.wmde-markdown) img {
   max-width: 100%;
   border-radius: var(--radius-sm);
 }
 
 /* 링크는 색만으로 알리지 않게 옅은 밑줄을 함께 둔다 */
-.view :global(.wmde-markdown) a:not(:global(.anchor)) {
+:is(.view, .editor) :global(.wmde-markdown) a:not(:global(.anchor)) {
   color: var(--brand-ink);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--brand) 40%, transparent);
   text-underline-offset: 2px;
 }
 
-.view :global(.wmde-markdown) a:not(:global(.anchor)):hover {
+:is(.view, .editor) :global(.wmde-markdown) a:not(:global(.anchor)):hover {
   text-decoration-color: currentColor;
 }
 
 /* GitHub 알림(> [!NOTE]). 옅은 바탕과 색 줄로 갈라 보이고, 영어 이름 대신 우리말 이름을 붙인다 */
-.view :global(.wmde-markdown) :global(.markdown-alert) {
+:is(.view, .editor) :global(.wmde-markdown) :global(.markdown-alert) {
   padding: 10px 14px;
   border-left-width: 3px;
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: var(--surface-sunken);
 }
 
-.view :global(.wmde-markdown) :global(.markdown-alert-note) {
+:is(.view, .editor) :global(.wmde-markdown) :global(.markdown-alert-note) {
   background: var(--brand-soft);
 }
 
-.view :global(.wmde-markdown) :global(.markdown-alert-tip) {
+:is(.view, .editor) :global(.wmde-markdown) :global(.markdown-alert-tip) {
   background: var(--ok-soft);
 }
 
-.view :global(.wmde-markdown) :global(.markdown-alert-warning) {
+:is(.view, .editor) :global(.wmde-markdown) :global(.markdown-alert-warning) {
   background: var(--warn-soft);
 }
 
-.view :global(.wmde-markdown) :global(.markdown-alert-caution) {
+:is(.view, .editor) :global(.wmde-markdown) :global(.markdown-alert-caution) {
   background: var(--danger-soft);
 }
 
-.view.view :global(.wmde-markdown) :global(.markdown-alert-title) {
+:is(.view.view, .editor.editor) :global(.wmde-markdown) :global(.markdown-alert-title) {
   margin: 0 0 4px;
   font-size: 0;
   font-weight: 600;
   line-height: 20px;
 }
 
-.view :global(.wmde-markdown) :global(.markdown-alert-title)::after {
+:is(.view, .editor) :global(.wmde-markdown) :global(.markdown-alert-title)::after {
   font-size: 13px;
 }
 
-.view :global(.wmde-markdown) :global(.markdown-alert-note) :global(.markdown-alert-title)::after {
+:is(.view, .editor) :global(.wmde-markdown) :global(.markdown-alert-note) :global(.markdown-alert-title)::after {
   content: "참고";
 }
 
-.view :global(.wmde-markdown) :global(.markdown-alert-tip) :global(.markdown-alert-title)::after {
+:is(.view, .editor) :global(.wmde-markdown) :global(.markdown-alert-tip) :global(.markdown-alert-title)::after {
   content: "도움말";
 }
 
-.view :global(.wmde-markdown) :global(.markdown-alert-important) :global(.markdown-alert-title)::after {
+:is(.view, .editor) :global(.wmde-markdown) :global(.markdown-alert-important) :global(.markdown-alert-title)::after {
   content: "중요";
 }
 
-.view :global(.wmde-markdown) :global(.markdown-alert-warning) :global(.markdown-alert-title)::after {
+:is(.view, .editor) :global(.wmde-markdown) :global(.markdown-alert-warning) :global(.markdown-alert-title)::after {
   content: "주의";
 }
 
-.view :global(.wmde-markdown) :global(.markdown-alert-caution) :global(.markdown-alert-title)::after {
+:is(.view, .editor) :global(.wmde-markdown) :global(.markdown-alert-caution) :global(.markdown-alert-title)::after {
   content: "위험";
 }
 
 /* 영어 이름을 지운 뒤 남은 그림과 우리말 이름 사이를 띄운다 */
-.view :global(.wmde-markdown) :global(.markdown-alert-title) svg {
+:is(.view, .editor) :global(.wmde-markdown) :global(.markdown-alert-title) svg {
   margin-right: 6px !important;
 }
 
@@ -319,12 +314,30 @@
   margin-bottom: 8px;
 }
 
-.view :global(.wmde-markdown) > :first-child {
+:is(.view, .editor) :global(.wmde-markdown) > :first-child {
   margin-top: 0;
 }
 
-.view :global(.wmde-markdown) > :last-child {
+:is(.view, .editor) :global(.wmde-markdown) > :last-child {
   margin-bottom: 0;
+}
+
+/* 한 줄 마크다운(할 일 항목, 제목). 둘레 글과 같은 크기와 줄 높이로 이어 쓰고, 문단 여백과 float 정리용 가상 요소를 없앤다 */
+.view[data-inline],
+.view[data-inline] :global(.wmde-markdown),
+.view[data-inline] :global(.wmde-markdown) > :is(p, h1, h2, h3, h4, h5, h6) {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.view[data-inline] :global(.wmde-markdown)::before,
+.view[data-inline] :global(.wmde-markdown)::after {
+  display: none;
 }
 
 .fallback {

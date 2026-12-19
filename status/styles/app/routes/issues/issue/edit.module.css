@@ -1,6 +1,6 @@
 /* 이미 넘긴 이슈라는 안내는 주의 색 띠로 폼 위에 둔다 */
 .note {
-  max-width: 640px;
+  max-width: var(--prose-max);
   margin: 0 0 var(--space-3);
   padding: 12px var(--space-3);
   border-radius: var(--radius-sm);

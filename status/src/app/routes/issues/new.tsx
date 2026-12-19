@@ -6,8 +6,9 @@ import { ApiError } from "@/api/common/api-error";
 import { hasClaudeLabel } from "@/api/issue";
 import { fetchThreadById, markThreadIssue, workspaceQueryKeys } from "@/api/workspace";
 import { PageHeader } from "@/components/layouts/page-header";
-import { MarkdownEditor, MarkdownView } from "@/components/ui/markdown";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { MarkdownEditor, MarkdownView } from "@/components/ui/markdown";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   DRAFTS_PATH, ISSUE_DRAFT_WORKSPACE, ISSUES_PATH, issuePath, LIVE_INTERVAL_MS, RELOAD_INTERVAL_MS,
 } from "@/config/dashboard";
@@ -27,7 +28,8 @@ import { type Message, type Thread, type Turn, TurnState, type Workspace } from 
 import { busyRun, isStoppedTurn, lostRuns, newThreadId } from "@/features/workspace/utils/workspace";
 import type { NewIssue } from "@/types/dashboard";
 import type { Issue, WorkflowRun } from "@/types/github";
-import { clockText } from "@/utils/time";
+import { StatusTone } from "@/types/status-tone";
+import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/form.module.css";
 import own from "@styles/app/routes/issues/new.module.css";
 
@@ -154,7 +156,7 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
     // 새 초안은 그려서 먼저 보여 준다. 고칠 곳이 있으면 직접 고치기로 바꾼다
     setBodyMode(BodyMode.PREVIEW);
   }
-  // 본문이 비면 그려 볼 것이 없으니 바로 쓸 수 있게 한다
+  // 본문이 비면 그려 볼 것이 없으니 바로 쓸 수 있게 한다. 사람이 쓰기 시작하면 EDIT 로 바꿔, 첫 글자에 편집기가 사라지지 않게 한다
   const shownMode: BodyMode = body.trim() === "" ? BodyMode.EDIT : bodyMode;
   const checklistCount: number = doneChecklist(body).length;
   const ready: boolean = title.trim() !== "" && checklistCount > 0;
@@ -213,6 +215,12 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
     });
   }
 
+  // 사람이 본문을 고치면 그 자리에서 이어 쓰도록 직접 고치기로 둔다. Claude 의 새 초안은 위에서 다시 미리 보기로 바꾼다
+  function editBody(value: string): void {
+    setBody(value);
+    setBodyMode(BodyMode.EDIT);
+  }
+
   function pickExample(example: string): void {
     setMessage(example);
     textareaRef.current?.focus();
@@ -233,7 +241,7 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
       <div className={own.layout}>
         <section className={own.panel} aria-label="Claude 와 대화">
           <header className={own.panelHead}>
-            <h2>대화</h2>
+            <h3>대화</h3>
             {/* 빈 화면에 새로 시작하기와 이어 할 대화 목록이 함께 있다 */}
             <button type="button" disabled={isEmpty} onClick={(): void => onOpen(null)}>새 대화 · 대화 목록</button>
           </header>
@@ -304,12 +312,13 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
         </section>
         <section className={own.panel} aria-label="이슈 초안">
           <header className={own.panelHead}>
-            <h2>이슈 초안</h2>
-            <span className={own.badge} data-tone={ready ? "ok" : "idle"}>
-              {draftTurn === undefined && title === "" && body === ""
+            <h3>이슈 초안</h3>
+            <StatusBadge
+              tone={ready ? StatusTone.OK : StatusTone.IDLE}
+              label={draftTurn === undefined && title === "" && body === ""
                 ? "아직 없어요"
-                : `완료 기준 ${checklistCount}개${draftTurn === undefined ? "" : ` · ${clockText(draftTurn.at)} 받음`}`}
-            </span>
+                : `완료 기준 ${checklistCount}개${draftTurn === undefined ? "" : ` · ${shortTimeText(draftTurn.at)} 받음`}`}
+            />
           </header>
           <div className={own.draft}>
             <label className={styles.field}>
@@ -340,7 +349,7 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
                     <MarkdownView text={body} />
                   </div>
                 )
-                : <MarkdownEditor label="이슈 본문" value={body} onChange={setBody} height="100%" placeholder="Claude 가 초안을 쓰면 채워져요. 직접 써도 돼요." />}
+                : <MarkdownEditor label="이슈 본문" value={body} onChange={editBody} height="100%" placeholder="Claude 가 초안을 쓰면 채워져요. 직접 써도 돼요." />}
             </div>
           </div>
           <footer className={own.panelFoot}>
@@ -385,7 +394,7 @@ function PastThreads({ current, runs, onOpen }: PastThreadsProps): JSX.Element |
   return (
     <section className={own.past} aria-label="이어 할 대화">
       <header className={own.pastHead}>
-        <h3>이어 할 대화</h3>
+        <h4>이어 할 대화</h4>
         <Link to={DRAFTS_PATH}>모두 보기 · 정리 ({open.length})</Link>
       </header>
       <ul>
@@ -393,7 +402,9 @@ function PastThreads({ current, runs, onOpen }: PastThreadsProps): JSX.Element |
           <li key={summary.id}>
             <button type="button" className={own.pastOpen} onClick={(): void => onOpen(summary.id)}>
               <strong>{summary.label}</strong>
-              <span>{DRAFT_STATE_TEXT[summary.state]} · {summary.turns}번 주고받음 · {clockText(summary.lastAt)}</span>
+              <span>
+                {DRAFT_STATE_TEXT[summary.state]} · {summary.turns}번 주고받음 · <time dateTime={summary.lastAt} title={fullTimeText(summary.lastAt)}>{shortTimeText(summary.lastAt)}</time>
+              </span>
             </button>
           </li>
         ))}
@@ -405,7 +416,7 @@ function PastThreads({ current, runs, onOpen }: PastThreadsProps): JSX.Element |
 function UserMessage({ text, at }: { readonly text: string; readonly at: string | null }): JSX.Element {
   return (
     <li className={own.message} data-from="user">
-      <span className={own.meta}>나{at === null ? "" : ` · ${clockText(at)}`}</span>
+      <span className={own.meta}>나{at === null ? null : <> · <MessageTime at={at} /></>}</span>
       <div className={own.bubble}>{text}</div>
     </li>
   );
@@ -420,10 +431,14 @@ interface ClaudeMessageProps {
 function ClaudeMessage({ at, tone, children }: ClaudeMessageProps): JSX.Element {
   return (
     <li className={own.message} data-from="claude" data-tone={tone}>
-      <span className={own.meta}>Claude{at === null ? "" : ` · ${clockText(at)}`}</span>
+      <span className={own.meta}>Claude{at === null ? null : <> · <MessageTime at={at} /></>}</span>
       <div className={own.bubble}>{children}</div>
     </li>
   );
+}
+
+function MessageTime({ at }: { readonly at: string }): JSX.Element {
+  return <time dateTime={at} title={fullTimeText(at)}>{shortTimeText(at)}</time>;
 }
 
 function Typing({ text }: { readonly text: string }): JSX.Element {

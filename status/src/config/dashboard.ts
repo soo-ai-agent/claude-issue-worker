@@ -9,6 +9,8 @@ export const HOME_PATH: string = "/";
 export const ISSUES_PATH: string = "/issues";
 export const NEW_ISSUE_PATH: string = "/issues/new";
 export const DRAFTS_PATH: string = "/issues/drafts";
+export const ISSUES_FLOW_PATH: string = "/issues/flow";
+export const ISSUES_PERSON_PATH: string = "/issues/person";
 // 이슈 초안 대화를 기록하는 작업 공간 이름. 작업 공간 이름 규칙(영문 소문자로 시작)에 맞지 않아 사람이 만든 것과 겹치지 않는다
 export const ISSUE_DRAFT_WORKSPACE: string = "_issue-draft";
 export const TOKEN_PATH: string = "/token";

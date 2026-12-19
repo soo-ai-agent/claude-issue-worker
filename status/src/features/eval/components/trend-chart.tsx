@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { type EvalPoint, MetricUnit } from "@/features/eval/types/eval";
 import { RATIO_DOMAIN, linePoints, pathOf, type Point, spreadLabels } from "@/features/eval/utils/chart";
 import { CRITERIA, criterionScoreOf } from "@/features/eval/utils/compare";
@@ -23,10 +24,10 @@ interface Series {
   readonly values: readonly (number | null)[];
 }
 
-/** 기록마다 전체 점수와 기준 점수의 추이입니다. 선 끝에 이름을 붙이고, 세로 칸에 마우스를 올리면 그 회차의 값을 모두 봅니다. */
+/** 기록마다 전체 점수와 평가 항목 점수의 추이입니다. 선 끝에 이름을 붙이고, 세로 칸에 마우스를 올리면 그 회차의 값을 모두 봅니다. */
 export function TrendChart({ points }: { points: readonly EvalPoint[] }): JSX.Element {
   if (points.length < 2) {
-    return <p className={styles.empty}>기록이 둘 이상 쌓이면 추이를 그려요.</p>;
+    return <EmptyState compact title="아직 기록이 하나뿐이에요." description="기본 브랜치 결과가 둘 이상 쌓이면 추이를 선으로 그려요." />;
   }
   const series: Series[] = [
     { key: "overall", label: "전체", values: points.map((point: EvalPoint) => point.overall) },

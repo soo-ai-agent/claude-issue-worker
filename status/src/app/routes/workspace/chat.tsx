@@ -7,6 +7,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { EmptyState } from "@/components/ui/empty-state";
 import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
 import { TurnItem } from "@/features/workspace/components/turn-item";
 import { useGetThreads } from "@/features/workspace/hooks/use-get-threads";
@@ -18,9 +19,9 @@ import {
   busyRun, isStoppedTurn, lostRuns, newThreadId,
 } from "@/features/workspace/utils/workspace";
 import type { WorkflowRun } from "@/types/github";
-import { clockText, dayText } from "@/utils/time";
-import noticeStyles from "@styles/components/query/query-notice.module.css";
+import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/workspace/chat.module.css";
+import noticeStyles from "@styles/components/query/query-notice.module.css";
 
 // 보낸 뒤 실행이 목록에 뜰 때까지 보내기를 막는다. 실행이 뜨지 않고 끝나도 이만큼 지나면 다시 보낼 수 있다
 const SEND_WAIT_MS: number = 60 * 1000;
@@ -161,7 +162,9 @@ export function WorkspaceChatRoute(): JSX.Element {
       <aside className={styles.threads}>
         <button type="button" onClick={(): void => setSearchParams({ thread: newThreadId(Date.now()) })}>새 대화 시작</button>
         <h3 className={styles.threadsTitle}>지난 대화 <span className={styles.threadCount}>{threads.length}개</span></h3>
-        {threads.length === 0 ? <p className={styles.threadsEmpty}>아직 나눈 대화가 없어요. 오른쪽 아래에 첫 요청을 적어 보세요.</p> : null}
+        {threads.length === 0
+          ? <EmptyState compact title="아직 나눈 대화가 없어요." description="오른쪽 아래 칸에 첫 요청을 적어 보세요." />
+          : null}
         <ul className={styles.threadList}>
           {threads.map((item: Thread) => (
             <li key={item.id}>
@@ -172,7 +175,9 @@ export function WorkspaceChatRoute(): JSX.Element {
                 onClick={(): void => setSearchParams({ thread: item.id })}
               >
                 <span className={styles.threadTitle} title={item.title}>{item.title}</span>
-                <span className={styles.threadTime}>{dayText(lastTime(item))} {clockText(lastTime(item))}</span>
+                {lastTime(item) === ""
+                  ? null
+                  : <time className={styles.threadTime} dateTime={lastTime(item)} title={fullTimeText(lastTime(item))}>{shortTimeText(lastTime(item))}</time>}
               </button>
             </li>
           ))}
@@ -182,22 +187,27 @@ export function WorkspaceChatRoute(): JSX.Element {
         <RefetchFailure isRefetchError={threadsQuery.isRefetchError} />
         {thread === undefined && !isQueuedHere && lost.length === 0
           ? (
-            <p className={styles.empty}>
-              새 대화예요. 아래 칸에 할 일을 적어 보내 주세요. Claude 가 <code>{workspace.branch}</code> 브랜치에서 일하고, 끝나면 답과 커밋이 여기에 보여요.
-            </p>
+            <EmptyState
+              title="새 대화예요."
+              description={<>아래 칸에 할 일을 적어 보내 주세요. Claude 가 <code>{workspace.branch}</code> 브랜치에서 일하고, 끝나면 답과 커밋이 여기에 보여요.</>}
+            />
           )
           : null}
-        <ol className={styles.turns}>
-          {turns.map((turn: Turn) => (
-            <TurnItem
-              key={turn.run}
-              turn={turn}
-              workspaceName={workspace.name}
-              threadId={threadId}
-              isStopped={isStoppedTurn(turn, runsQuery.data, now)}
-            />
-          ))}
-        </ol>
+        {turns.length === 0
+          ? null
+          : (
+            <ol className={styles.turns}>
+              {turns.map((turn: Turn) => (
+                <TurnItem
+                  key={turn.run}
+                  turn={turn}
+                  workspaceName={workspace.name}
+                  threadId={threadId}
+                  isStopped={isStoppedTurn(turn, runsQuery.data, now)}
+                />
+              ))}
+            </ol>
+          )}
         {/* 역할이 첫 기록을 남기기 전에 멈추면 대화 파일에 흔적이 없어 실행으로 보여 준다 */}
         {lost.map((run: WorkflowRun) => {
           const status: RunStatus = statusOfRun(run);

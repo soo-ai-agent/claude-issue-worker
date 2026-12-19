@@ -66,19 +66,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 할 일 글은 한 줄 마크다운(inline)이라 글자 크기를 이 칸에서 물려받는다 */
 .taskText {
   flex: 1;
   min-width: 0;
-}
-
-.taskText.taskText :global(.wmde-markdown) {
   color: var(--ink);
   font-size: 14px;
   line-height: 1.6;
-}
-
-.taskText.taskText :global(.wmde-markdown) > * {
-  margin: 0;
 }
 
 /* 할 일 상태는 색 있는 칩과 글자로 함께 알린다 */
@@ -101,10 +95,4 @@
 .task[data-state="doing"] .taskState {
   background: var(--brand-soft);
   color: var(--brand-ink);
-}
-
-/* 마크다운 상자의 clearfix 가상 요소가 번호와 글의 줄을 어긋나게 하지 않게 뺀다 */
-.taskText.taskText :global(.wmde-markdown)::before,
-.taskText.taskText :global(.wmde-markdown)::after {
-  display: none;
 }

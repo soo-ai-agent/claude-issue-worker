@@ -7,15 +7,16 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { Icon, IconName } from "@/components/ui/icon";
+import { NoValue } from "@/components/ui/no-value";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { ISSUES_PATH, issuePath } from "@/config/dashboard";
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import { StatusBadge } from "@/components/ui/status-badge";
 import type { StageState } from "@/features/dashboard/types/stage";
 import { STAGE_TEXT, stageOfDetail, stageSentence } from "@/features/dashboard/utils/stage";
 import { toneOfStage } from "@/features/dashboard/utils/status-tone";
 import type { IssueDetail } from "@/types/dashboard";
 import type { Label } from "@/types/github";
-import { clockText, dayText } from "@/utils/time";
+import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/issues/issue/issue-layout.module.css";
 
 const ISSUE_TABS: readonly (readonly [string, string])[] = [
@@ -30,6 +31,10 @@ const ISSUE_TABS: readonly (readonly [string, string])[] = [
   ["pr", "PR"],
   ["timeline", "타임라인"],
 ];
+
+function IssueTime({ time }: { time: string }): JSX.Element {
+  return <time dateTime={time} title={fullTimeText(time)}>{shortTimeText(time)}</time>;
+}
 
 export function IssueLayout(): JSX.Element {
   const params = useParams();
@@ -73,21 +78,23 @@ export function IssueLayout(): JSX.Element {
             <dt>PR</dt>
             <dd>
               {detail.pullRequest === null
-                ? "아직 없어요"
+                ? <NoValue />
                 : <a href={detail.pullRequest.html_url}>#{detail.pullRequest.number} {detail.pullRequest.title}</a>}
             </dd>
             <dt>라벨</dt>
             <dd>
-              {detail.issue.labels.map((label: Label) => (
-                <span key={label.name} className={styles.label}>{label.name}</span>
-              ))}
+              {detail.issue.labels.length === 0
+                ? <NoValue />
+                : detail.issue.labels.map((label: Label) => (
+                  <span key={label.name} className={styles.label}>{label.name}</span>
+                ))}
             </dd>
             <dt>커밋</dt>
             <dd>{detail.commits.length}개</dd>
             <dt>만든 때</dt>
-            <dd>{dayText(detail.issue.created_at)} {clockText(detail.issue.created_at)}</dd>
+            <dd><IssueTime time={detail.issue.created_at} /></dd>
             <dt>바뀐 때</dt>
-            <dd>{dayText(detail.issue.updated_at)} {clockText(detail.issue.updated_at)}</dd>
+            <dd><IssueTime time={detail.issue.updated_at} /></dd>
           </dl>
         </aside>
       </div>

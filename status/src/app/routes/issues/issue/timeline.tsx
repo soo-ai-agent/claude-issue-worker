@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { useOutletContext } from "react-router-dom";
 
-import { DetailSection } from "@/features/dashboard/components/detail-section";
+import { Section } from "@/components/ui/section";
 import { TimelineList } from "@/features/dashboard/components/timeline-list";
 import type { IssueCard } from "@/features/dashboard/types/stage";
 import { stageOfDetail } from "@/features/dashboard/utils/stage";
@@ -12,11 +12,13 @@ export function IssueTimelineRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
   const card: IssueCard = { issue: detail.issue, pullRequest: detail.pullRequest, state: stageOfDetail(detail) };
   return (
-    <DetailSection
+    <Section
+      card={false}
+      divided
       title="타임라인"
       description="이 이슈에서 사람과 Claude 가 한 일을 시간 순서로 보여 줘요. 점에 마우스를 올리면 자세히 나와요."
     >
       <TimelineList days={timelineDays(issueTimelineEvents(detail))} cards={[card]} />
-    </DetailSection>
+    </Section>
   );
 }

@@ -25,14 +25,6 @@
   width: 100%;
 }
 
-/* 폴더 나무의 파일 단추가 공용 단추처럼 가운데 맞춤, 한 줄로 그려져 긴 이름이 옆으로 넘친다. 왼쪽 맞춤으로 접어 보인다 */
-.side button {
-  justify-content: flex-start;
-  height: auto;
-  white-space: normal;
-  text-align: left;
-}
-
 .main {
   min-width: 0;
 }
@@ -95,18 +87,6 @@
   font-weight: 400;
   line-height: 1.4;
   color: var(--ink-3);
-}
-
-.none {
-  padding: 6px 8px;
-  font-size: 13px;
-  color: var(--ink-2);
-}
-
-.empty {
-  max-width: 72ch;
-  line-height: 1.6;
-  color: var(--ink-2);
 }
 
 /* 색만으로 알리지 않게 왼쪽 띠와 "주의" 글자를 함께 둔다 */

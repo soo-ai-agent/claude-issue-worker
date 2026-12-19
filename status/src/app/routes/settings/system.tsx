@@ -6,6 +6,7 @@ import type { Bundle, GitHubTest, InstallCheck } from "@/api/setup";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TOKEN_PATH } from "@/config/dashboard";
 import { type ChangeAutomation, useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
@@ -67,12 +68,12 @@ function workflowRow(workflows: readonly Workflow[], check: WorkflowCheck): JSX.
     isOptional: !check.isRequired,
   };
   if (found === undefined) {
-    return <CheckRow key={check.file} {...common} tone={check.isRequired ? StatusTone.FAILED : StatusTone.DONE} label="없음" />;
+    return <CheckRow key={check.file} {...common} tone={check.isRequired ? StatusTone.FAILED : StatusTone.IDLE} label="없음" />;
   }
   if (found.state !== "active") {
     return <CheckRow key={check.file} {...common} tone={StatusTone.WAITING} label="꺼짐" />;
   }
-  return <CheckRow key={check.file} {...common} tone={StatusTone.RUNNING} label="있음" />;
+  return <CheckRow key={check.file} {...common} tone={StatusTone.OK} label="있음" />;
 }
 
 // 꼭 있어야 하는 워크플로 가운데 없거나 꺼진 수
@@ -94,27 +95,26 @@ function InstallCard(): JSX.Element {
   const check: InstallCheck = installQuery.data;
   const missing: number = countMissing(check.workflows);
   return (
-    <section className={styles.card} aria-labelledby="settings-install">
-      <div className={styles.cardHead}>
-        <h3 id="settings-install">설치 점검</h3>
-        {missing === 0
-          ? <StatusBadge tone={StatusTone.RUNNING} label="엔진이 돌 준비가 됐어요" />
-          : <StatusBadge tone={StatusTone.FAILED} label={`꼭 필요한 워크플로 ${missing}개가 없거나 꺼졌어요`} />}
-      </div>
-      <p className={styles.intro}>엔진이 돌려면 저장소에 아래 파일과 설정이 있어야 해요. 「선택」은 그 기능을 쓸 때만 있으면 돼요.</p>
+    <Section
+      title="설치 점검"
+      description="엔진이 돌려면 저장소에 아래 파일과 설정이 있어야 해요. 「선택」은 그 기능을 쓸 때만 있으면 돼요."
+      actions={missing === 0
+        ? <StatusBadge tone={StatusTone.OK} label="엔진이 돌 준비가 됐어요" />
+        : <StatusBadge tone={StatusTone.FAILED} label={`꼭 필요한 워크플로 ${missing}개가 없거나 꺼졌어요`} />}
+    >
       <ul className={styles.checks}>
         {WORKFLOWS.map((workflow: WorkflowCheck) => workflowRow(check.workflows, workflow))}
         <CheckRow
           name="설정 파일"
           path=".github/claude.yml"
           detail="이 설정 화면에서 고친 값이 여기에 저장돼요."
-          tone={check.hasSettings ? StatusTone.RUNNING : StatusTone.DONE}
+          tone={check.hasSettings ? StatusTone.OK : StatusTone.IDLE}
           label={check.hasSettings ? "있음" : "없음 · 기본값으로 돌아요"}
         />
         <CheckRow
           name="claude 라벨"
           detail="이 라벨이 붙은 이슈만 엔진이 집어요."
-          tone={check.hasLabel ? StatusTone.RUNNING : StatusTone.WAITING}
+          tone={check.hasLabel ? StatusTone.OK : StatusTone.WAITING}
           label={check.hasLabel ? "있음" : "없음"}
         />
         <CheckRow
@@ -123,7 +123,7 @@ function InstallCard(): JSX.Element {
           detail={check.hasSecret === null
             ? "지금 토큰에 Secrets 읽기 권한이 없어 확인하지 못했어요. 토큰 화면에서 권한을 더하면 확인할 수 있어요."
             : check.hasSecret ? "Actions Secret 에 저장돼 있어요." : "저장소 Secret 에 없어요. 조직 Secret 으로 넣었다면 괜찮아요."}
-          tone={check.hasSecret === null ? StatusTone.DONE : check.hasSecret ? StatusTone.RUNNING : StatusTone.WAITING}
+          tone={check.hasSecret === null ? StatusTone.IDLE : check.hasSecret ? StatusTone.OK : StatusTone.WAITING}
           label={check.hasSecret === null ? "확인 못 함" : check.hasSecret ? "있음" : "저장소에 없음"}
         />
       </ul>
@@ -136,7 +136,7 @@ function InstallCard(): JSX.Element {
       </div>
       <p className={styles.description}>엔진 재시작은 착수 워크플로를 켜고 바로 한 번 띄워요. 멈춘 실행과 기다리는 이슈를 다시 살펴요.</p>
       {automation.enable.isError ? <QueryErrorNotice error={automation.enable.error} /> : null}
-    </section>
+    </Section>
   );
 }
 
@@ -172,12 +172,15 @@ function BundleCard(): JSX.Element {
   }
 
   return (
-    <section className={styles.card} aria-labelledby="settings-bundle">
-      <h3 id="settings-bundle">설정 옮기기</h3>
-      <p className={styles.intro}>
-        설정 파일 <code className={styles.code}>.github/claude.yml</code> 과 MCP 서버 목록 <code className={styles.code}>.mcp.json</code> 을
-        파일 하나로 내려받아요. 다른 저장소에서 내려받은 파일을 가져오면 같은 설정을 그대로 쓸 수 있어요.
-      </p>
+    <Section
+      title="설정 옮기기"
+      description={(
+        <>
+          설정 파일 <code className={styles.code}>.github/claude.yml</code> 과 MCP 서버 목록 <code className={styles.code}>.mcp.json</code> 을
+          파일 하나로 내려받아요. 다른 저장소에서 내려받은 파일을 가져오면 같은 설정을 그대로 쓸 수 있어요.
+        </>
+      )}
+    >
       <div className={styles.row}>
         <button
           type="button"
@@ -208,26 +211,24 @@ function BundleCard(): JSX.Element {
             <p>{pending.repository} 에서 내려받은 설정이에요. 가져오면 지금 저장소의 설정 파일과 MCP 서버 목록을 덮어써요.</p>
           </ConfirmDialog>
         )}
-    </section>
+    </Section>
   );
 }
 
 function ConnectionCard(): JSX.Element {
   const test: UseMutationResult<GitHubTest, Error, void> = useTestGitHub();
   return (
-    <section className={styles.card} aria-labelledby="settings-connection">
-      <h3 id="settings-connection">연결 확인</h3>
-      <p className={styles.intro}>대시보드가 GitHub 과 Claude 에 닿는지 봐요.</p>
+    <Section title="연결 확인" description="대시보드가 GitHub 과 Claude 에 닿는지 봐요.">
       <ul className={styles.checks}>
         <li>
           <span className={styles.checkName}>
             <strong>GitHub</strong>
             <span className={styles.checkDetail}>이 브라우저에 넣은 토큰으로 저장소를 읽어 봐요.</span>
           </span>
-          {test.isIdle ? <StatusBadge tone={StatusTone.DONE} label="확인 전" /> : null}
+          {test.isIdle ? <StatusBadge tone={StatusTone.IDLE} label="확인 전" /> : null}
           {test.isPending ? <StatusBadge tone={StatusTone.WAITING} label="확인 중" /> : null}
           {test.isSuccess
-            ? <StatusBadge tone={StatusTone.RUNNING} label={test.data.repository.permissions?.push ? "연결됨 · 쓰기 가능" : "연결됨 · 읽기만"} />
+            ? <StatusBadge tone={StatusTone.OK} label={test.data.repository.permissions?.push ? "연결됨 · 쓰기 가능" : "연결됨 · 읽기만"} />
             : null}
           {test.isError ? <StatusBadge tone={StatusTone.FAILED} label="연결 안 됨" /> : null}
         </li>
@@ -251,7 +252,7 @@ function ConnectionCard(): JSX.Element {
         「쓰기 가능」은 토큰 주인 계정의 저장소 권한이에요. 토큰 자체에 준 권한은 <Link to={TOKEN_PATH}>토큰 화면</Link>에서 확인해 주세요.
       </p>
       {test.isError ? <QueryErrorNotice error={test.error} /> : null}
-    </section>
+    </Section>
   );
 }
 

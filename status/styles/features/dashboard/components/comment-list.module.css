@@ -35,15 +35,11 @@
   color: var(--ink);
 }
 
-/* 제목 줄의 마크다운은 한 문단이라 굵게, 여백 없이 둔다 */
-.headline.headline :global(.wmde-markdown) {
+/* 제목 줄은 한 줄 마크다운(inline)이라 글자 크기와 굵기를 이 칸에서 물려받는다 */
+.headline {
   font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
-}
-
-.headline.headline :global(.wmde-markdown) > * {
-  margin: 0;
 }
 
 .when {
@@ -64,11 +60,7 @@
   color: var(--ink-2);
 }
 
-/* 본문 제목이 카드 제목보다 커 보이지 않게 한 단계씩 줄인다 */
-.body.body :global(.wmde-markdown) {
-  max-width: 80ch;
-}
-
+/* 본문 제목이 카드 제목보다 커 보이지 않게 한 단계씩 줄인다. 글은 카드 폭을 다 쓴다 */
 .body.body :global(.wmde-markdown) :is(h1, h2) {
   padding-bottom: 0.25em;
   font-size: 15px;
@@ -76,10 +68,4 @@
 
 .body.body :global(.wmde-markdown) :is(h3, h4, h5, h6) {
   font-size: 14px;
-}
-
-/* 마크다운 상자의 clearfix 가상 요소가 첫 줄 기준선을 끌어올리지 않게 뺀다 */
-.headline.headline :global(.wmde-markdown)::before,
-.headline.headline :global(.wmde-markdown)::after {
-  display: none;
 }

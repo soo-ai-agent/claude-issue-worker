@@ -114,3 +114,17 @@
   stroke: var(--surface);
   stroke-width: 2;
 }
+
+/* 카드 아래 한 줄 풀이. ▲▼, 흔들림, 신호가 무엇인지 알린다 */
+.legend {
+  max-width: var(--prose-max);
+  margin: var(--space-2) 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-2);
+}
+
+.legend strong {
+  font-weight: 600;
+  color: var(--ink);
+}

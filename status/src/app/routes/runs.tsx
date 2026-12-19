@@ -6,6 +6,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { type ChangeRun, useChangeRun } from "@/features/dashboard/hooks/use-change-run";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
@@ -14,16 +15,9 @@ import { MODULE_TEXT, roleOfRun, targetOfRun } from "@/features/dashboard/utils/
 import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
 import type { Board } from "@/types/dashboard";
 import type { WorkflowRun } from "@/types/github";
-import { clockText, dayText } from "@/utils/time";
+import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/components/ui/data-table.module.css";
-import listStyles from "@styles/app/routes/issues/list.module.css";
 import own from "@styles/app/routes/runs.module.css";
-
-/** 오늘 시작한 것은 시각만, 그 전은 날짜만 보여 줍니다. 전체 시각은 title 에 둡니다. */
-function shortTimeText(time: string): string {
-  const isToday: boolean = new Date(time).toDateString() === new Date().toDateString();
-  return isToday ? clockText(time) : dayText(time);
-}
 
 interface RunRowProps {
   readonly run: WorkflowRun;
@@ -38,24 +32,28 @@ function roleText(run: WorkflowRun): string {
   return role === null ? run.name : MODULE_TEXT[role];
 }
 
+// targetOfRun 이 대상을 못 찾았을 때 돌려주는 글
+const NO_TARGET: string = "-";
+
 function RunRow({ run, isChanging, onRerun, onCancel }: RunRowProps): JSX.Element {
   const status: RunStatus = statusOfRun(run);
+  const target: string = targetOfRun(run);
   return (
-    <tr className={listStyles.row}>
+    <tr>
       <td>
-        <span className={listStyles.title}>{roleText(run)}</span>
-        <span className={`${listStyles.code} ${own.workflow}`}>{run.name}</span>
+        <span className={styles.title}>{roleText(run)}</span>
+        <span className={`${styles.code} ${own.workflow}`}>{run.name}</span>
       </td>
-      <td>{targetOfRun(run)}</td>
+      <td>{target === NO_TARGET ? <NoValue /> : target}</td>
       <td><StatusBadge tone={status.tone} label={status.label} /></td>
       <td>
-        <time dateTime={run.run_started_at} title={`${dayText(run.run_started_at)} ${clockText(run.run_started_at)}`}>
+        <time dateTime={run.run_started_at} title={fullTimeText(run.run_started_at)}>
           {shortTimeText(run.run_started_at)}
         </time>
       </td>
       <td>
-        <div className={`${styles.actions} ${listStyles.actions}`}>
-          <a className="button" href={run.html_url} target="_blank" rel="noopener noreferrer">로그 보기</a>
+        <div className={styles.actions}>
+          <a href={run.html_url} target="_blank" rel="noopener noreferrer">로그 보기</a>
           {status.isFinished
             ? <button type="button" disabled={isChanging} onClick={(): void => onRerun(run.id)}>다시 돌리기</button>
             : <button type="button" data-variant="danger" disabled={isChanging} onClick={(): void => onCancel(run)}>취소</button>}
@@ -118,9 +116,9 @@ export function RunListRoute(): JSX.Element {
         </table>
         {runs.length === 0
           ? (
-            <div className={`${styles.empty} ${listStyles.empty}`}>
+            <div className={styles.empty}>
               <p>아직 실행이 없어요.</p>
-              <p className="caption">이슈를 맡기면 일꾼이 먼저 돌고, 그 기록이 여기에 쌓여요.</p>
+              <p>이슈를 맡기면 일꾼이 먼저 돌고, 그 기록이 여기에 쌓여요.</p>
             </div>
           )
           : null}

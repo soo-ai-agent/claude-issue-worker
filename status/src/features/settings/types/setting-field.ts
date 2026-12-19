@@ -20,6 +20,8 @@ export interface SettingField {
   readonly unit?: string;
   // SELECT 의 [값, 보일 글자]
   readonly options?: readonly (readonly [string, string])[];
+  // 고를 것이 없어 지금은 바꿀 수 없는 칸. 까닭은 help 나 구획 안내에 적는다
+  readonly disabled?: boolean;
   // CHECKBOX 가 켜졌을 때와 꺼졌을 때 적을 값
   readonly checkedValue?: string;
   readonly uncheckedValue?: string;

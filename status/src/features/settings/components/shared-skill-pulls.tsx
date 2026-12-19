@@ -1,9 +1,12 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { JSX } from "react";
+import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { SKILLS_PATH } from "@/config/dashboard";
 import { useGetSkillPulls } from "@/features/settings/hooks/use-get-skill-pulls";
 import type { PullRequest } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
@@ -19,7 +22,13 @@ export function SharedSkillPulls({ repo }: { repo: string }): JSX.Element {
     return <QueryErrorNotice error={pullsQuery.error} />;
   }
   if (pullsQuery.data.length === 0) {
-    return <p>검토 중인 스킬 PR 이 없어요.</p>;
+    return (
+      <EmptyState
+        title="검토 중인 스킬 PR 이 없어요."
+        description="목록에서 스킬을 새로 만들거나 고치면, 머지를 기다리는 PR 이 여기에 모여요."
+        action={<Link className="button" to={`${SKILLS_PATH}/list`}>스킬 목록 보기</Link>}
+      />
+    );
   }
   return (
     <div className={skillStyles.groupBox}>

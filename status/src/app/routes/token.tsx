@@ -51,7 +51,7 @@ export function TokenRoute(): JSX.Element {
       <div className={styles.state}>
         <span className={styles.stateLabel}>지금 상태</span>
         {hasToken
-          ? <StatusBadge tone={StatusTone.RUNNING} label="이 브라우저에 저장됨" />
+          ? <StatusBadge tone={StatusTone.OK} label="이 브라우저에 저장됨" />
           : <StatusBadge tone={StatusTone.WAITING} label="토큰 없음" />}
         <span className={styles.hint}>
           {hasToken ? "새 토큰을 넣으면 지금 토큰을 바꿔요." : "대시보드가 GitHub 을 읽으려면 토큰이 있어야 해요."}

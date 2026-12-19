@@ -6,7 +6,7 @@ import { LIVE_INTERVAL_MS } from "@/config/dashboard";
 import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
 import { activityLines, activityMark } from "@/features/dashboard/utils/work-rounds";
 import type { Comment, WorkflowRun } from "@/types/github";
-import { clockText, dayText } from "@/utils/time";
+import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/features/dashboard/components/live-activity.module.css";
 
 // 맨 아래에서 이만큼 안이면 새 줄을 따라 내려간다
@@ -29,6 +29,19 @@ const LINE_KINDS: readonly (readonly [string, string])[] = [
   ["💬", "say"],
 ];
 
+// Claude 의 말(💬) 머리에 붙은 마크다운 표시: "## ", "- ", "* ", "> ", "1. "
+const SAY_MARK: string = "💬";
+const LEADING_MARKDOWN: RegExp = /^(?:#{1,6}\s+|[-*+]\s+|>\s*|\d+\.\s+)+/;
+
+/** 💬 줄의 말 앞에 붙은 마크다운 표시를 뺍니다. 로그는 마크다운으로 그리지 않아 표시가 그대로 보이기 때문이에요. */
+function plainActivityLine(line: string): string {
+  if (!line.startsWith(SAY_MARK)) {
+    return line;
+  }
+  const said: string = line.slice(SAY_MARK.length).trimStart();
+  return `${SAY_MARK} ${said.replace(LEADING_MARKDOWN, "")}`;
+}
+
 function kindOfLine(line: string): string | undefined {
   return LINE_KINDS.find(([mark]: readonly [string, string]) => line.startsWith(mark))?.[1];
 }
@@ -42,7 +55,7 @@ function secondsAgo(time: string, now: number): number {
 function keyedLines(comment: Comment): [number, string][] {
   const lines: string[] = activityLines(comment);
   const first: number = (activityMark(comment)?.total ?? lines.length) - lines.length;
-  return lines.map((line: string, index: number): [number, string] => [first + index, line]);
+  return lines.map((line: string, index: number): [number, string] => [first + index, plainActivityLine(line)]);
 }
 
 /**
@@ -95,7 +108,8 @@ export function LiveActivity({ comment, run, label = "활동" }: LiveActivityPro
 
   return (
     <section className={styles.activity} aria-label={isRunning ? `실시간 ${label}` : label}>
-      <h3 className={styles.title}>
+      {/* 늘 "진행 상황", "활동 기록" 같은 구획(h3) 안에 놓여 한 단계 낮춘다 */}
+      <h4 className={styles.title}>
         {isRunning
           ? <span className={styles.live}><span className={styles.dot} aria-hidden="true" />실시간</span>
           : <span className={styles.ended}>끝남</span>}
@@ -103,15 +117,17 @@ export function LiveActivity({ comment, run, label = "활동" }: LiveActivityPro
         {live === undefined
           ? <span className={styles.when}>첫 기록을 기다리는 중</span>
           : (
-            <a className={styles.when} href={live.html_url} title={`${dayText(live.updated_at)} ${clockText(live.updated_at)}`}>
-              {isRunning ? `${secondsAgo(live.updated_at, now)}초 전 바뀜` : `${dayText(live.updated_at)} ${clockText(live.updated_at)}`}
+            <a className={styles.when} href={live.html_url} title={`${fullTimeText(live.updated_at)} · GitHub 에서 보기`}>
+              {isRunning ? `${secondsAgo(live.updated_at, now)}초 전 바뀜` : shortTimeText(live.updated_at)}
             </a>
           )}
-      </h3>
-      <div ref={logRef} className={styles.log} role="log" aria-label="활동 기록" tabIndex={0} onScroll={followScroll}>
+      </h4>
+      <div ref={logRef} className={styles.log} role="log" aria-label={`${label} 기록`} tabIndex={0} onScroll={followScroll}>
         {lines.length === 0
           ? <div className={styles.muted}>{isRunning ? "역할이 막 시작했어요. 곧 한 일이 여기에 나와요." : "남은 기록이 없어요."}</div>
-          : lines.map(([key, line]: [number, string]) => <div key={key} data-kind={kindOfLine(line)}>{line}</div>)}
+          : lines.map(([key, line]: [number, string]) => (
+            <div key={key} className={styles.line} data-kind={kindOfLine(line)} title={line}>{line}</div>
+          ))}
       </div>
       {isRunning && logUrl !== undefined
         ? (

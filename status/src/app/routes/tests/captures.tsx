@@ -1,18 +1,21 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { type JSX, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { fetchCapture, testQueryKeys } from "@/api/tests";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { REPOSITORY } from "@/config/dashboard";
+import { REPOSITORY, TESTS_PATH } from "@/config/dashboard";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker, usePickedPr } from "@/features/tests/components/pr-picker";
 import { useGetTestResult } from "@/features/tests/hooks/use-get-test-result";
 import { type TestRows, useGetTestRows } from "@/features/tests/hooks/use-get-test-rows";
-import type { TestResult } from "@/features/tests/types/tests";
+import type { TestResult, TestVerdict } from "@/features/tests/types/tests";
 import { VERDICT_TEXT, VERDICT_TONE, verdictOfWord } from "@/features/tests/utils/tests";
-import { clockText, dayText } from "@/utils/time";
+import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/tests/tests.module.css";
 
 // 저장소가 비공개일 수 있어 그림도 토큰으로 받아 그린다
@@ -43,15 +46,20 @@ function CaptureImage({ pr, at, name }: { readonly pr: number; readonly at: stri
 
 function CaptureGuide({ hasPr }: { readonly hasPr: boolean }): JSX.Element {
   return (
-    <div className={styles.notice}>
-      <p className={styles.noticeTitle}>{hasPr ? "이 PR 에는 아직 볼 캡처가 없어요." : "아직 테스트한 PR 이 없어 볼 캡처가 없어요."}</p>
-      <p>테스터는 테스트가 끝날 때마다 캡처 폴더의 그림을 기록 브랜치에 올려요. 이렇게 하면 여기서 볼 수 있어요.</p>
-      <ol>
-        <li>E2E 테스트 → 설정에서 <strong>캡처 폴더</strong>를 적어요. 예: <code>test-results</code></li>
-        <li>검사 명령이 그 폴더에 그림을 남기게 해요. 예: Playwright 의 <code>screenshot: "on"</code> 이나 <code>page.screenshot({"{ path: \"test-results/home.png\" }"})</code></li>
-        <li>PR 을 다시 테스트하면 여기에 나와요. png, jpg, gif, webp 만, 한 장 2MB, 40장까지예요.</li>
-      </ol>
-    </div>
+    <>
+      <EmptyState
+        title={hasPr ? "이 PR 에는 볼 캡처가 없어요." : "아직 테스트한 PR 이 없어 볼 캡처가 없어요."}
+        description="테스터는 테스트가 끝날 때마다 캡처 폴더의 그림을 기록 브랜치에 올려요. 캡처 폴더를 정하지 않았거나 검사 명령이 그림을 남기지 않으면 비어 있어요."
+        action={<Link className="button" to={`${TESTS_PATH}/settings`}>캡처 폴더 정하기</Link>}
+      />
+      <Section title="캡처를 남기려면">
+        <ol className={styles.steps}>
+          <li>설정 탭에서 <strong>캡처 폴더</strong>를 적어요. 예: <code>test-results</code></li>
+          <li>검사 명령이 그 폴더에 그림을 남기게 해요. 예: Playwright 의 <code>screenshot: "on"</code> 이나 <code>page.screenshot({"{ path: \"test-results/home.png\" }"})</code></li>
+          <li>그다음 테스트부터 여기에 나와요. png, jpg, gif, webp 만, 한 장 2MB, 40장까지예요.</li>
+        </ol>
+      </Section>
+    </>
   );
 }
 
@@ -71,10 +79,10 @@ export function TestCapturesRoute(): JSX.Element {
     return <NoTester />;
   }
   if (picked === null) {
-    return <CaptureGuide hasPr={false} />;
+    return <div className={styles.page}><CaptureGuide hasPr={false} /></div>;
   }
   const result: TestResult | null | undefined = resultQuery.data;
-  const verdict = result ? verdictOfWord(result.verdict) : null;
+  const verdict: TestVerdict | null = result ? verdictOfWord(result.verdict) : null;
   return (
     <div className={styles.page}>
       <PrPicker prs={prs} picked={picked} onPick={pick} />
@@ -84,7 +92,9 @@ export function TestCapturesRoute(): JSX.Element {
         ? (
           <div className={styles.reportHead}>
             <StatusBadge tone={VERDICT_TONE[verdict]} label={VERDICT_TEXT[verdict]} />
-            <span className={styles.muted}>마지막 테스트 {dayText(result.at)} {clockText(result.at)}</span>
+            <span className={styles.muted}>
+              마지막 테스트 <time dateTime={result.at} title={fullTimeText(result.at)}>{shortTimeText(result.at)}</time>
+            </span>
             {result.captures.length > 0 ? <span className={styles.muted}>캡처 {result.captures.length}장 · 그림을 누르면 새 탭에서 크게 봐요</span> : null}
             {result.run === null
               ? null

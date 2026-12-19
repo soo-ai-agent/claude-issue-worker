@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Section } from "@/components/ui/section";
 import { workspacePath } from "@/config/dashboard";
 import type { SettingsFile } from "@/api/settings";
 import { useGetRepository } from "@/features/settings/hooks/use-get-repository";
@@ -42,7 +44,7 @@ function RegisterForm({ defaultBranch, baseBranch, change }: RegisterFormProps):
   }
 
   return (
-    <form className={formStyles.form} onSubmit={submit} aria-labelledby="workspace-register-title">
+    <form className={formStyles.form} onSubmit={submit} aria-label="작업 공간 등록">
       <label className={formStyles.field}>
         이름
         <input
@@ -135,50 +137,64 @@ export function WorkspaceListRoute(): JSX.Element {
       >
         {null}
       </PageHeader>
-      <h3>등록한 작업 공간</h3>
-      {workspacesQuery.data.length === 0
-        ? (
-          <div className={styles.emptyCard}>
-            <strong>아직 등록한 작업 공간이 없어요.</strong>
-            <p>아래 「작업 공간 등록」에서 이름만 적고 등록해 보세요. 등록하면 대화, 파일, 변경분을 한곳에서 볼 수 있어요.</p>
-          </div>
-        )
-        : (
-          <div className={tableStyles.scroll}>
-            <table className={tableStyles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">이름</th>
-                  <th scope="col">브랜치</th>
-                  <th scope="col">폴더</th>
-                  <th scope="col"><span className="sr-only">동작</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {workspacesQuery.data.map((workspace: Workspace) => (
-                  <tr key={workspace.name}>
-                    <td className={tableStyles.primary}><Link to={workspacePath(workspace.name, "chat")}>{workspace.name}</Link></td>
-                    <td className={tableStyles.meta}><code>{workspace.branch}</code></td>
-                    <td className={tableStyles.meta}>{workspace.folder === "" ? "저장소 전체" : <code>{workspace.folder}</code>}</td>
-                    <td>
-                      <div className={tableStyles.actions}>
-                        <Link className="button" to={workspacePath(workspace.name, "chat")}>대화 열기</Link>
-                        <RemoveButton workspace={workspace} change={change} />
-                      </div>
-                    </td>
+      <Section
+        title="등록한 작업 공간"
+        description="이름을 누르면 그 작업 공간의 대화가 열려요."
+        card={false}
+      >
+        {workspacesQuery.data.length === 0
+          ? (
+            <EmptyState
+              title="아직 등록한 작업 공간이 없어요."
+              description="아래 「작업 공간 등록」에서 이름만 적고 등록해 보세요. 등록하면 대화, 파일, 변경분을 한곳에서 볼 수 있어요."
+            />
+          )
+          : (
+            <div className={tableStyles.scroll}>
+              <table className={tableStyles.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">이름</th>
+                    <th scope="col">브랜치</th>
+                    <th scope="col">폴더</th>
+                    <th scope="col"><span className="sr-only">동작</span></th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      {change.remove.isError ? <QueryErrorNotice error={change.remove.error} /> : null}
-      <h3 id="workspace-register-title">작업 공간 등록</h3>
-      <RegisterForm
-        defaultBranch={repositoryQuery.data.default_branch}
-        baseBranch={settingsQuery.data?.values.CLAUDE_BASE_BRANCH || repositoryQuery.data.default_branch}
-        change={change}
-      />
+                </thead>
+                <tbody>
+                  {workspacesQuery.data.map((workspace: Workspace) => (
+                    <tr key={workspace.name}>
+                      <td><Link className={tableStyles.title} to={workspacePath(workspace.name, "chat")}>{workspace.name}</Link></td>
+                      <td><span className={tableStyles.code}>{workspace.branch}</span></td>
+                      <td>
+                        {workspace.folder === ""
+                          ? <span className={tableStyles.muted}>저장소 전체</span>
+                          : <span className={tableStyles.code}>{workspace.folder}</span>}
+                      </td>
+                      <td>
+                        <div className={tableStyles.actions}>
+                          <RemoveButton workspace={workspace} change={change} />
+                          <Link to={workspacePath(workspace.name, "chat")}>대화 열기</Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        {change.remove.isError ? <QueryErrorNotice error={change.remove.error} /> : null}
+      </Section>
+      <Section
+        title="작업 공간 등록"
+        description="Claude 가 일할 브랜치와 폴더를 정해요. 이름만 적어도 돼요."
+        card={false}
+      >
+        <RegisterForm
+          defaultBranch={repositoryQuery.data.default_branch}
+          baseBranch={settingsQuery.data?.values.CLAUDE_BASE_BRANCH || repositoryQuery.data.default_branch}
+          change={change}
+        />
+      </Section>
     </section>
   );
 }

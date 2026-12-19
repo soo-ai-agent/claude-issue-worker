@@ -35,6 +35,17 @@ const BADGE: Record<Progress, { tone: StatusTone; label: string }> = {
  * @param runs - 보드의 실행 목록.
  * @returns 화면 위 "지금" 막대에 그릴 줄.
  */
+/** 지난 시간을 분, 시간, 날로 짧게 씁니다. 예: "5분 전", "2시간 전", "3일 전". */
+export function agoText(minutes: number): string {
+  if (minutes < 60) {
+    return `${minutes}분 전`;
+  }
+  if (minutes < 24 * 60) {
+    return `${Math.floor(minutes / 60)}시간 전`;
+  }
+  return `${Math.floor(minutes / (24 * 60))}일 전`;
+}
+
 export function nowLines(cards: readonly IssueCard[], runs: readonly WorkflowRun[]): NowLine[] {
   const open: IssueCard[] = cards
     .filter((card: IssueCard) => card.state.stage !== Stage.CLOSED)
@@ -51,6 +62,6 @@ export function nowLines(cards: readonly IssueCard[], runs: readonly WorkflowRun
     .toSorted((a: WorkflowRun, b: WorkflowRun) => b.updated_at.localeCompare(a.updated_at))[0];
   const lastText: string = last === undefined
     ? ""
-    : ` 마지막 실행: ${MODULE_TEXT[roleOfRun(last) as Stage]} · ${targetOfRun(last)} · ${statusOfRun(last).label} · ${minutesSince(last.updated_at)}분 전`;
-  return [{ tone: StatusTone.DONE, label: "쉬는 중", text: `맡은 이슈가 없어요.${lastText}`, issueNumber: null }];
+    : ` 마지막 실행: ${MODULE_TEXT[roleOfRun(last) as Stage]} · ${targetOfRun(last)} · ${statusOfRun(last).label} · ${agoText(minutesSince(last.updated_at))}`;
+  return [{ tone: StatusTone.IDLE, label: "쉬는 중", text: `맡은 이슈가 없어요.${lastText}`, issueNumber: null }];
 }

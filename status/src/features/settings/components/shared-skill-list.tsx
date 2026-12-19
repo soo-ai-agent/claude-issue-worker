@@ -2,6 +2,7 @@ import { type JSX, useState } from "react";
 import { Link } from "react-router-dom";
 
 import type { SharedSkill } from "@/api/shared-skills";
+import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { skillPath } from "@/config/dashboard";
 import { filterSkills, groupSkills, type SkillGroup } from "@/features/settings/utils/shared-skills";
@@ -28,7 +29,13 @@ export function SharedSkillList({ skills, localNames }: { skills: readonly Share
         value={filter}
         onChange={(event): void => setFilter(event.target.value)}
       />
-      {groups.length === 0 ? <p>{skills.length === 0 ? "이 버전에 공유 스킬이 없어요." : "찾는 스킬이 없어요."}</p> : null}
+      {groups.length === 0
+        ? (
+          skills.length === 0
+            ? <EmptyState title="이 버전에 공유 스킬이 없어요." description="새 스킬을 만들어 PR 로 올리고 머지하면 여기에 보여요." />
+            : <EmptyState title="찾는 스킬이 없어요." description="다른 이름이나 그룹으로 찾아 보세요." />
+        )
+        : null}
       {groups.map(({ group, skills: found }: SkillGroup<SharedSkill>) => (
         // 찾기를 켜고 끌 때 다시 그려 펼침을 맞춘다
         <details key={`${group}:${isSearching}`} className={skillStyles.groupBox} open={isSearching}>

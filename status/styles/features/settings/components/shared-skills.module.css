@@ -16,7 +16,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  max-width: 960px;
+  max-width: var(--content-max);
   margin-bottom: var(--space-3);
 }
 
@@ -48,7 +48,7 @@
 
 /* 그룹 하나. 접은 채로 이름과 개수만 보인다 */
 .groupBox {
-  max-width: 960px;
+  max-width: var(--content-max);
   margin-bottom: var(--space-2);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -196,31 +196,6 @@
   font-size: 13px;
 }
 
-/* SKILL.md, PURPOSE.md 한 장. 카드 안에 그려 문서끼리 나뉘게 한다 */
-.document {
-  max-width: 960px;
-  margin-top: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-xs);
-}
-
-.document + .document {
-  margin-top: var(--space-3);
-}
-
-.document > h3 {
-  margin: 0 0 var(--space-3);
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--line);
-  color: var(--ink-3);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-}
-
 @media (max-width: 600px) {
   .row {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -240,125 +215,9 @@
     display: none;
   }
 
-  .document {
-    padding: var(--space-3);
-  }
-
   .search {
     max-width: none;
   }
-}
-
-.editor {
-  width: 100%;
-  min-height: 60vh;
-  padding: var(--space-3);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1.6;
-  tab-size: 2;
-}
-
-/* GitHub 이 그린 마크다운. 제목, 문단, 목록, 코드, 표의 위계를 준다 */
-.markdown {
-  overflow-wrap: anywhere;
-  color: var(--ink);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.markdown > :first-child {
-  margin-top: 0;
-}
-
-.markdown > :last-child {
-  margin-bottom: 0;
-}
-
-.markdown h1 {
-  margin: var(--space-4) 0 var(--space-2);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.markdown h2 {
-  margin: var(--space-4) 0 var(--space-2);
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--line);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.markdown h3,
-.markdown h4 {
-  margin: var(--space-3) 0 var(--space-1);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.markdown p,
-.markdown ul,
-.markdown ol {
-  margin: 0 0 var(--space-2);
-}
-
-.markdown ul,
-.markdown ol {
-  padding-left: 20px;
-}
-
-.markdown li + li {
-  margin-top: 4px;
-}
-
-.markdown :not(pre) > code {
-  padding: 1px 4px;
-  border-radius: var(--radius-xs);
-  background: var(--surface-sunken);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-}
-
-.markdown blockquote {
-  margin: 0 0 var(--space-2);
-  padding-left: var(--space-2);
-  border-left: 3px solid var(--line);
-  color: var(--ink-2);
-}
-
-.markdown pre {
-  margin: 0 0 var(--space-3);
-  padding: var(--space-3);
-  overflow-x: auto;
-  border-radius: var(--radius-sm);
-  background: var(--surface-sunken);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.markdown table {
-  display: block;
-  max-width: 100%;
-  margin: 0 0 var(--space-3);
-  overflow-x: auto;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.markdown th,
-.markdown td {
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  vertical-align: top;
-}
-
-.markdown th {
-  background: var(--canvas);
-  font-weight: 600;
-  text-align: left;
 }
 
 /* 고치기·새 스킬 아래 동작 줄. 설정 폼처럼 오른쪽에 두고 위에 선을 긋는다 */

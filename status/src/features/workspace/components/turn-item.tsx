@@ -1,15 +1,15 @@
 import type { JSX } from "react";
 
 import { runUrl } from "@/api/issue";
-import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
-import { FullLogView } from "@/features/workspace/components/full-log-view";
 import { MarkdownView } from "@/components/ui/markdown";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY } from "@/config/dashboard";
+import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
+import { FullLogView } from "@/features/workspace/components/full-log-view";
 import { type Turn, type TurnCommit, TurnState } from "@/features/workspace/types/workspace";
 import { turnMarkdown } from "@/features/workspace/utils/workspace";
 import { StatusTone } from "@/types/status-tone";
-import { clockText, dayText } from "@/utils/time";
+import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/features/workspace/components/turn-item.module.css";
 
 const STATE_VIEW: Record<TurnState, { tone: StatusTone; label: string }> = {
@@ -38,7 +38,7 @@ export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemP
       <div className={styles.prompt}>
         {/* 요청과 답은 마크다운으로 쓰인다. 제목, 목록, 코드가 글자로 보이지 않게 그린다 */}
         <div className={styles.text}><MarkdownView text={turnMarkdown(turn.prompt)} compact /></div>
-        <span className={styles.when}>{dayText(turn.at)} {clockText(turn.at)}</span>
+        <time className={styles.when} dateTime={turn.at} title={fullTimeText(turn.at)}>{shortTimeText(turn.at)}</time>
       </div>
       <div className={styles.reply}>
         <div className={styles.replyHead}>

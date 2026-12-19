@@ -104,6 +104,17 @@
   white-space: nowrap;
 }
 
+/* 제목 없는 줄에 붙는 마지막 기록. 제목보다 흐리고 작게 둔다 */
+.lastText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .lane:hover {
   background: var(--surface);
 }

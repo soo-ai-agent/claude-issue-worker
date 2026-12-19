@@ -12,11 +12,9 @@
   --series-3: #00a888;
 }
 
-.page h3 {
-  margin: 0 0 var(--space-2);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
+/* 비교 화면의 덩어리를 위에서 아래로 16px 씩 띄운다. 구획(Section)끼리는 Section 이 더 띄운다 */
+.stack > * + * {
+  margin-top: var(--space-3);
 }
 
 .pickers {
@@ -24,7 +22,21 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+/* 후보와 기준이 무엇인지 고르는 칸 바로 아래에서 풀어 준다 */
+.pickerHint {
+  max-width: var(--prose-max);
+  margin: 0 0 var(--space-3);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-2);
+}
+
+.pickerHint strong {
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .picker {
@@ -38,7 +50,6 @@
 }
 
 .summary {
-  margin-bottom: var(--space-3);
   padding: var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -107,21 +118,17 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
   gap: var(--space-3);
-  margin-top: var(--space-3);
 }
 
-.panel {
+/* 칸마다 감싼 div 안의 카드가 높이를 채워 나란한 두 카드의 아래 줄이 맞는다 */
+.pair > div {
+  display: flex;
   min-width: 0;
-  margin-top: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-xs);
+  flex-direction: column;
 }
 
-.pair .panel {
-  margin-top: 0;
+.pair > div > section {
+  flex: 1;
 }
 
 .num {
@@ -179,43 +186,18 @@
   font-weight: 600;
 }
 
-/* 빈 화면 안내. 다음에 할 일을 함께 적는다 */
-.empty {
-  max-width: 72ch;
-  margin: 0;
-  padding: var(--space-3);
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  line-height: 1.6;
-  color: var(--ink-2);
-}
-
+/* 결과를 읽은 기록 브랜치의 파일 경로 */
 .sources {
-  margin-top: var(--space-4);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  color: var(--ink-3);
-}
-
-.sources h3 {
-  font-size: 14px;
-}
-
-.sources p {
-  margin: 0 0 var(--space-1);
-}
-
-.sources ul {
   display: grid;
   gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
+  font-size: 13px;
 }
 
 .sources code {
+  font-family: var(--font-mono);
   font-size: 12px;
   color: var(--ink-2);
   overflow-wrap: anywhere;

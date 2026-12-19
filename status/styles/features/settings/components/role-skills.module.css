@@ -171,18 +171,31 @@
   white-space: nowrap;
 }
 
-/* 역할 카드 아래에 붙어 따라오는 저장 줄 */
-.saveBar {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
+/* 역할 카드 안. 고른 스킬, 고르기 단추를 위아래로 둔다 */
+.body {
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.body > ul {
+  align-self: stretch;
+}
+
+/* 역할 카드 아래의 저장 줄. 카드 위로 겹치지 않게 흐름대로 두고, 마지막 카드와 띄워 흰 바탕 줄로 따로 읽히게 한다 */
+.saveBar {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  max-width: 960px;
-  padding: var(--space-2) 0;
-  border-top: 1px solid var(--line);
-  background: var(--canvas);
+  max-width: var(--content-max);
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
 }
 
 .saveStatus {
@@ -196,18 +209,6 @@
   color: var(--ok);
 }
 
-/* 역할 카드 머리. 역할 이름 옆에 고른 수를 둔다 */
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-2);
-}
-
-.head h3 {
-  margin: 0;
-}
-
 .count {
   color: var(--ink-3);
   font-size: 13px;
@@ -218,4 +219,9 @@
   margin: 0 0 var(--space-2);
   color: var(--ink-2);
   font-size: 13px;
+}
+
+/* 빈 자리 안내의 아래 여백은 .body 의 간격이 대신한다 */
+.body > div:not(:last-child) {
+  margin-bottom: 0;
 }

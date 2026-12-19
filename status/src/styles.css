@@ -45,6 +45,10 @@
   --control-md: 36px;
   --control-lg: 44px;
   --sidebar-w: 232px;
+  /* 폼과 설정처럼 한 줄로 읽어 내려가는 칸의 최대 폭 */
+  --content-max: 960px;
+  /* 안내, 설명 글의 읽기 폭. 한글은 ch(숫자 0 폭)보다 넓어 em 으로 잡는다 */
+  --prose-max: 60em;
   /* 기기의 기본 글꼴을 쓴다. 웹 글꼴을 내려받지 않는다 */
   --font-sans: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -80,9 +84,10 @@
   --ink: #e8eef7;
   --ink-2: #b4c0d2;
   --ink-3: #93a0b6;
-  --brand: #7099ff;
-  --brand-hover: #86a9ff;
-  --brand-press: #5c88f5;
+  /* 어두운 화면의 주 버튼이 못 누르는 것처럼 흐려 보이지 않게 한 단계 진하게 둔다 */
+  --brand: #8aacff;
+  --brand-hover: #a0bcff;
+  --brand-press: #7099ff;
   --brand-soft: #1a2a4a;
   --brand-line: #2f4a85;
   --brand-ink: #adc4ff;

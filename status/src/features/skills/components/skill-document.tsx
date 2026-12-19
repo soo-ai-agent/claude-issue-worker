@@ -4,6 +4,8 @@ import type { JSX } from "react";
 import type { TextFile } from "@/api/contents";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Section } from "@/components/ui/section";
 import { useGetSkillText } from "@/features/settings/hooks/use-get-skill-text";
 import { MarkdownFile } from "@/features/workspace/components/markdown-file";
 import styles from "@styles/features/skills/components/skill-document.module.css";
@@ -12,7 +14,7 @@ interface SkillDocumentProps {
   readonly repo: string;
   readonly readRef: string;
   readonly path: string;
-  // 파일 이름. 제목으로 보인다
+  // 파일 이름. 구획 제목으로 보인다
   readonly title: string;
   // 이 파일이 무엇인지 한 줄로 알려 준다
   readonly description: string;
@@ -27,17 +29,19 @@ export function SkillDocument({ repo, readRef, path, title, description }: Skill
   } else if (textQuery.isLoadingError) {
     body = <QueryErrorNotice error={textQuery.error} />;
   } else if (textQuery.data === null || textQuery.data.text.trim() === "") {
-    body = <p className={styles.empty}>{title} 파일이 없거나 비어 있어요. 고치기에서 내용을 채울 수 있어요.</p>;
+    body = (
+      <EmptyState
+        compact
+        title={textQuery.data === null ? `${title} 파일이 없어요.` : `${title} 파일이 비어 있어요.`}
+        description="스킬 저장소에서 이 파일을 채우면 여기에 보여요."
+      />
+    );
   } else {
     body = <MarkdownFile text={textQuery.data.text} />;
   }
   return (
-    <section className={styles.document} aria-label={title}>
-      <header className={styles.head}>
-        <h3>{title}</h3>
-        <p>{description}</p>
-      </header>
+    <Section title={title} description={description}>
       <div className={styles.body}>{body}</div>
-    </section>
+    </Section>
   );
 }

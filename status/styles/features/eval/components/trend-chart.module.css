@@ -92,12 +92,6 @@
   opacity: 1;
 }
 
-.empty {
-  margin: 0;
-  color: var(--ink-3);
-  font-size: 13px;
-}
-
 /* 좁은 화면에서는 선 끝 이름이 읽을 수 없을 만큼 작아져 범례에 맡긴다 */
 @media (max-width: 720px) {
   .endLabel {

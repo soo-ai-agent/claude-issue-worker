@@ -66,6 +66,22 @@
   background: var(--ok-dot);
 }
 
+/* 멈춰 있는 좋은 상태(성공, 통과, 켜짐). 지금 도는 일과 갈리게 점이 깜빡이지 않는다 */
+.badge[data-tone="ok"] {
+  border-color: color-mix(in srgb, var(--ok-dot) 30%, transparent);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.badge[data-tone="ok"] .dot {
+  background: var(--ok-dot);
+}
+
+/* 모름, 아직 안 봄, 판정 없음. 기본 회색 그대로 둔다 */
+.badge[data-tone="idle"] .dot {
+  background: var(--idle-dot);
+}
+
 @keyframes pulse {
   50% {
     opacity: 0.4;

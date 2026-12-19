@@ -2,9 +2,11 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import type { JSX } from "react";
 import { Link, Outlet, useParams } from "react-router-dom";
 
+import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
 import { WORKSPACE_PATH, workspacePath } from "@/config/dashboard";
 import { useGetWorkspaces } from "@/features/workspace/hooks/use-get-workspaces";
@@ -29,10 +31,14 @@ export function WorkspaceLayout(): JSX.Element {
   const workspace: Workspace | undefined = workspacesQuery.data.find((found: Workspace) => found.name === params.workspaceName);
   if (workspace === undefined) {
     return (
-      <div className={styles.emptyCard}>
-        <strong><code>{params.workspaceName}</code> 작업 공간은 목록에 없어요.</strong>
-        <p>목록에서 빠졌거나 주소가 틀렸을 수 있어요. <Link to={WORKSPACE_PATH}>작업 공간 목록</Link>에서 다시 고르거나 등록해 주세요.</p>
-      </div>
+      <section>
+        <PageHeader title="작업 공간" description="이슈를 만들지 않고 Claude 에게 바로 일을 시키는 곳이에요." />
+        <EmptyState
+          title="목록에 없는 작업 공간이에요."
+          description={<><code>{params.workspaceName}</code> 작업 공간이 목록에서 빠졌거나 주소가 틀렸을 수 있어요. 목록에서 다시 고르거나 등록해 주세요.</>}
+          action={<Link className="button" data-variant="primary" to={WORKSPACE_PATH}>작업 공간 목록으로</Link>}
+        />
+      </section>
     );
   }
   const items: SubMenuItem[] = WORKSPACE_TABS.map(([tab, label]: readonly [string, string]): SubMenuItem => {

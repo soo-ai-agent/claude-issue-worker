@@ -4,8 +4,8 @@ import { Link, useNavigate, useOutletContext } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { MarkdownEditor } from "@/components/ui/markdown";
+import { Section } from "@/components/ui/section";
 import { issuePath } from "@/config/dashboard";
-import { DetailSection } from "@/features/dashboard/components/detail-section";
 import { type ChangeIssue, useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import type { IssueChange, IssueDetail } from "@/types/dashboard";
 import type { Issue } from "@/types/github";
@@ -39,7 +39,7 @@ export function IssueEditRoute(): JSX.Element {
   }
 
   return (
-    <DetailSection title="이슈 고치기" description="제목과 본문을 고쳐 GitHub 이슈에 바로 저장해요. 본문은 마크다운으로 쓰고 오른쪽에서 미리 볼 수 있어요.">
+    <Section card={false} divided title="이슈 고치기" description="제목과 본문을 고쳐 GitHub 이슈에 바로 저장해요. 본문은 마크다운으로 쓰고 오른쪽에서 미리 볼 수 있어요.">
       {issue.labels.some((label) => label.name === "claude-sent")
         ? (
           <p className={noteStyles.note} role="note">
@@ -58,11 +58,11 @@ export function IssueEditRoute(): JSX.Element {
           <MarkdownEditor label="본문" value={body} onChange={setBody} preview="live" height={420} />
         </div>
         <div className={styles.actions}>
-          <button type="submit" data-variant="primary" disabled={update.isPending}>저장</button>
           <Link className="button" to={overviewPath}>취소</Link>
+          <button type="submit" data-variant="primary" disabled={update.isPending}>저장</button>
         </div>
       </form>
       {update.isError ? <QueryErrorNotice error={update.error} /> : null}
-    </DetailSection>
+    </Section>
   );
 }

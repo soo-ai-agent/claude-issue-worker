@@ -5,6 +5,8 @@ import type { McpServer, McpServers } from "@/api/setup";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Section } from "@/components/ui/section";
 import { useChangeMcpServers } from "@/features/settings/hooks/use-change-mcp-servers";
 import { useGetMcpServers } from "@/features/settings/hooks/use-get-mcp-servers";
 import tableStyles from "@styles/components/ui/data-table.module.css";
@@ -49,7 +51,7 @@ function AddForm({ servers, save }: { servers: McpServers; save: UseMutationResu
   }
 
   return (
-    <form className={`${styles.card} ${styles.form} ${styles.mcpForm}`} onSubmit={submit} aria-label="MCP 서버 추가">
+    <form className={`${styles.form} ${styles.mcpForm}`} onSubmit={submit} aria-label="MCP 서버 추가">
       <label className={styles.field}>
         이름
         <input
@@ -112,50 +114,51 @@ export function SettingsMcpRoute(): JSX.Element {
         <strong>토큰은 직접 적지 마세요.</strong> 이 파일은 커밋돼 누구나 볼 수 있어요. 토큰 자리에는 <code>${"{이름}"}</code> 처럼 적고,
         실제 값은 Actions Secret <code>CLAUDE_MCP_ENV</code> 에 한 줄에 하나씩 <code>이름=값</code> 으로 적어 두세요.
       </p>
-      <h3>등록된 서버</h3>
-      {names.length === 0
-        ? (
-          <div className={styles.empty}>
-            <strong>아직 등록된 MCP 서버가 없어요</strong>
-            <p>없어도 엔진은 잘 돌아요. 도구가 더 필요하면 아래 「서버 추가」에서 이름과 실행 명령을 넣어 주세요.</p>
-          </div>
-        )
-        : (
-          <div className={tableStyles.scroll}>
-            <table className={tableStyles.table}>
-              <caption className="sr-only">.mcp.json 에 등록된 MCP 서버 {names.length}개</caption>
-              <thead>
-                <tr>
-                  <th scope="col">이름</th>
-                  <th scope="col">실행 명령이나 주소</th>
-                  <th scope="col"><span className="sr-only">동작</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {names.map((name: string) => (
-                  <tr key={name}>
-                    <td className={styles.serverName}>{name}</td>
-                    <td className={styles.serverWhere}>{whereOf(servers[name])}</td>
-                    <td>
-                      <div className={tableStyles.actions}>
-                        <button
-                          type="button"
-                          data-variant="danger"
-                          aria-label={`${name} 서버 빼기`}
-                          disabled={save.isPending}
-                          onClick={(): void => setRemoving(name)}
-                        >
-                          빼기
-                        </button>
-                      </div>
-                    </td>
+      <Section title="등록된 서버" card={false}>
+        {names.length === 0
+          ? (
+            <EmptyState
+              title="아직 등록된 MCP 서버가 없어요."
+              description="없어도 엔진은 잘 돌아요. 도구가 더 필요하면 아래 「서버 추가」에서 이름과 실행 명령을 넣어 주세요."
+            />
+          )
+          : (
+            <div className={tableStyles.scroll}>
+              <table className={tableStyles.table}>
+                <caption className="sr-only">.mcp.json 에 등록된 MCP 서버 {names.length}개</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">이름</th>
+                    <th scope="col">실행 명령이나 주소</th>
+                    <th scope="col"><span className="sr-only">동작</span></th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      {save.isError ? <QueryErrorNotice error={save.error} /> : null}
+                </thead>
+                <tbody>
+                  {names.map((name: string) => (
+                    <tr key={name}>
+                      <td className={tableStyles.title}>{name}</td>
+                      <td className={`${tableStyles.code} ${styles.serverWhere}`}>{whereOf(servers[name])}</td>
+                      <td>
+                        <div className={tableStyles.actions}>
+                          <button
+                            type="button"
+                            data-variant="danger"
+                            aria-label={`${name} 서버 빼기`}
+                            disabled={save.isPending}
+                            onClick={(): void => setRemoving(name)}
+                          >
+                            빼기
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        {save.isError ? <QueryErrorNotice error={save.error} /> : null}
+      </Section>
       {removing === null
         ? null
         : (
@@ -169,8 +172,9 @@ export function SettingsMcpRoute(): JSX.Element {
             <p>.mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 그다음부터 일꾼, 테스터, 작업 공간이 이 서버의 도구를 쓰지 못해요.</p>
           </ConfirmDialog>
         )}
-      <h3>서버 추가</h3>
-      <AddForm servers={servers} save={save} />
+      <Section title="서버 추가" description="이름과 실행 명령(또는 주소)을 넣으면 .mcp.json 에 커밋해요.">
+        <AddForm servers={servers} save={save} />
+      </Section>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { Progress, Stage, type StageState } from "@/features/dashboard/types/sta
 import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
 
-// 초록은 도는 중이나 통과, 노랑은 기다림이나 사람 확인, 회색은 끝남이나 닫힘
+// 초록 깜빡임은 도는 중, 노랑은 기다림이나 사람 확인, 회색은 끝남이나 닫힘
 const TONE_BY_PROGRESS: Record<Progress, StatusTone> = {
   [Progress.RUNNING]: StatusTone.RUNNING,
   [Progress.WAITING]: StatusTone.WAITING,
@@ -37,7 +37,7 @@ export function statusOfRun(run: Pick<WorkflowRun, "status" | "conclusion">): Ru
     return { tone: StatusTone.WAITING, label: "기다리는 중", isFinished: false };
   }
   if (run.conclusion === "success") {
-    return { tone: StatusTone.RUNNING, label: "성공", isFinished: true };
+    return { tone: StatusTone.OK, label: "성공", isFinished: true };
   }
   if (run.conclusion === "failure") {
     return { tone: StatusTone.FAILED, label: "실패", isFinished: true };

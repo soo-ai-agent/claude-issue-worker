@@ -6,6 +6,7 @@ import { BRAIN_FOLDER, MAX_NOTES } from "@/api/brain";
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { EmptyState } from "@/components/ui/empty-state";
 import { BrainGraphView } from "@/features/brain/components/brain-graph";
 import { NoteView } from "@/features/brain/components/note-view";
 import { useGetVault } from "@/features/brain/hooks/use-get-vault";
@@ -37,10 +38,15 @@ export function BrainRoute(): JSX.Element {
     return (
       <section>
         <PageHeader title="브레인" description={DESCRIPTION}>{null}</PageHeader>
-        <p className={styles.empty}>
-          아직 {vault.branch} 브랜치에 <code>{BRAIN_FOLDER}/</code> 노트가 없어요. 엔진의 <code>template/brain</code> 폴더를 작업 저장소 맨 위에
-          복사하면 허브 노트 <code>Main.md</code> 와 ADR, 개발일지 틀이 생겨요. 같은 폴더를 Obsidian 보관함으로 열어도 돼요.
-        </p>
+        <EmptyState
+          title={`아직 ${vault.branch} 브랜치에 ${BRAIN_FOLDER}/ 노트가 없어요.`}
+          description={(
+            <>
+              엔진의 <code>template/brain</code> 폴더를 작업 저장소 맨 위에 복사하면 허브 노트 <code>Main.md</code> 와 ADR, 개발일지 틀이 생겨요.
+              같은 폴더를 Obsidian 보관함으로 열어도 돼요.
+            </>
+          )}
+        />
       </section>
     );
   }
@@ -62,7 +68,13 @@ export function BrainRoute(): JSX.Element {
     }
     // 주소에 아무 경로나 넣어 brain/ 밖의 파일을 읽지 않게 목록에 있는 노트만 연다
     if (!notePaths.includes(selectedPath)) {
-      return <p className={styles.empty}>노트를 찾지 못했어요. 지워졌거나 이름이 바뀌었을 수 있어요.</p>;
+      return (
+        <EmptyState
+          title="노트를 찾지 못했어요."
+          description="지워졌거나 이름이 바뀌었을 수 있어요. 왼쪽 목록이나 그래프에서 다시 골라 주세요."
+          action={<button type="button" onClick={(): void => setSearchParams({})}>그래프 보기</button>}
+        />
+      );
     }
     const note: BrainNote | undefined = notes.find((item: BrainNote) => item.path === selectedPath);
     const backlinks: BrainNote[] = (graph.backlinks.get(selectedPath) ?? []).flatMap(
@@ -100,7 +112,9 @@ export function BrainRoute(): JSX.Element {
             ? <FileTreeView nodes={buildTree(vault.entries, BRAIN_FOLDER)} selectedPath={selectedPath} onSelect={open} />
             : (
               <ul className={styles.found}>
-                {found.length === 0 ? <li className={styles.none}>맞는 노트가 없어요.</li> : null}
+                {found.length === 0
+                  ? <li><EmptyState compact title="맞는 노트가 없어요." description="다른 낱말로 찾아보세요." /></li>
+                  : null}
                 {found.map((path: string) => (
                   <li key={path}>
                     <button

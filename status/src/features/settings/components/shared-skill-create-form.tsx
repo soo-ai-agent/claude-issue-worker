@@ -52,7 +52,7 @@ export function SharedSkillCreateForm(props: { repo: string; skills: readonly Sh
         </label>
         <label className={styles.field}>
           이름
-          <input required placeholder="commit-convention" value={name} onChange={(event): void => setName(event.target.value)} />
+          <input required placeholder="예: my-skill" value={name} onChange={(event): void => setName(event.target.value)} />
         </label>
       </div>
       <label className={styles.field}>
@@ -67,7 +67,7 @@ export function SharedSkillCreateForm(props: { repo: string; skills: readonly Sh
       <span className={styles.description}>SKILL.md 와 PURPOSE.md 틀을 만들어 PR 로 올려요. 본문은 PR 을 머지하기 전에 채워요.</span>
       {problem === null ? null : <p role="alert">{problem}</p>}
       <div className={`${styles.row} ${skillStyles.formActions}`}>
-        <Link className="button" to={props.backTo}>{save.isSuccess ? "목록으로 돌아가기" : "그만두기"}</Link>
+        <Link className="button" to={props.backTo}>{save.isSuccess ? "목록으로 돌아가기" : "취소"}</Link>
         <button type="submit" data-variant="primary" disabled={save.isPending || save.isSuccess}>PR 올리기</button>
       </div>
       <SkillPullLink save={save} />

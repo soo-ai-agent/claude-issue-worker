@@ -119,7 +119,7 @@ function PropertyValueView({ name, value }: { name: string; value: PropertyValue
 export function NoteView({ branch, path, note, backlinks, resolve, onOpen }: NoteViewProps): JSX.Element {
   const viewQuery: UseQueryResult<string, Error> = useGetNoteView(branch, path);
   const bodyRef: RefObject<HTMLElement | null> = useRef<HTMLElement | null>(null);
-  // 다듬기는 같은 HTML 에 한 번만 한다. 두 번 하면 앞머리 표를 뺀 뒤 맨 앞에 온 다른 표까지 뺄 수 있다
+  // 다듬기는 같은 HTML 과 같은 속성 여부에 한 번만 한다. 두 번 하면 앞머리 표를 뺀 뒤 맨 앞에 온 다른 표까지 뺄 수 있다
   const tidiedRef: RefObject<string | null> = useRef<string | null>(null);
   const hasProperties: boolean = Object.keys(note?.properties ?? {}).length > 0;
 
@@ -127,9 +127,10 @@ export function NoteView({ branch, path, note, backlinks, resolve, onOpen }: Not
     if (bodyRef.current === null || viewQuery.data === undefined) {
       return;
     }
-    if (tidiedRef.current !== viewQuery.data) {
+    const tidyKey: string = `${hasProperties}:${viewQuery.data}`;
+    if (tidiedRef.current !== tidyKey) {
       tidyNoteHtml(bodyRef.current, noteNameOf(path), hasProperties);
-      tidiedRef.current = viewQuery.data;
+      tidiedRef.current = tidyKey;
     }
     linkWikilinks(bodyRef.current, resolve);
   }, [viewQuery.data, resolve, path, hasProperties]);

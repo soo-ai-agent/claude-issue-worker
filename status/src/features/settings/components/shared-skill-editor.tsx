@@ -46,7 +46,7 @@ export function SharedSkillEditor(props: { repo: string; defaultBranch: string; 
       <p className={styles.description}>{props.defaultBranch} 의 SKILL.md 를 고쳐 PR 로 올려요.</p>
       <MarkdownEditor label="SKILL.md" value={current} onChange={setText} preview="live" height={560} />
       <div className={`${styles.row} ${skillStyles.formActions}`}>
-        <Link className="button" to={props.backTo}>{save.isSuccess ? "상세로 돌아가기" : "그만두기"}</Link>
+        <Link className="button" to={props.backTo}>{save.isSuccess ? "상세로 돌아가기" : "취소"}</Link>
         <button type="submit" data-variant="primary" disabled={current === original || save.isPending || save.isSuccess}>
           PR 올리기
         </button>

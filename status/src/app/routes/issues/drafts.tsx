@@ -7,6 +7,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ISSUE_DRAFT_WORKSPACE, NEW_ISSUE_PATH, issuePath } from "@/config/dashboard";
 import {
@@ -16,9 +17,8 @@ import { useGetThreads } from "@/features/workspace/hooks/use-get-threads";
 import { useGetWorkspaceRuns } from "@/features/workspace/hooks/use-get-workspace-runs";
 import type { Thread } from "@/features/workspace/types/workspace";
 import type { WorkflowRun } from "@/types/github";
-import { clockText, dayText } from "@/utils/time";
+import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/components/ui/data-table.module.css";
-import listStyles from "@styles/app/routes/issues/list.module.css";
 import own from "@styles/app/routes/issues/drafts.module.css";
 
 enum DraftFilter {
@@ -40,9 +40,12 @@ function matches(summary: DraftSummary, filter: DraftFilter): boolean {
   return (summary.state === DraftState.FILED) === (filter === DraftFilter.FILED);
 }
 
-function timeText(time: string): string {
-  return new Date(time).toDateString() === new Date().toDateString() ? clockText(time) : dayText(time);
-}
+// 보기마다 비었을 때의 안내. 전체가 빈 경우는 따로 다룬다
+const EMPTY_FILTER_TEXT: Record<DraftFilter, string> = {
+  [DraftFilter.OPEN]: "지금 다듬는 대화가 없어요.",
+  [DraftFilter.FILED]: "아직 이슈로 만든 대화가 없어요.",
+  [DraftFilter.ALL]: "대화가 없어요.",
+};
 
 /** 이슈 초안 대화를 모아 보고, 이어 하거나 골라서 지웁니다. */
 export function DraftsRoute(): JSX.Element {
@@ -97,7 +100,7 @@ export function DraftsRoute(): JSX.Element {
   return (
     <>
       <RefetchFailure isRefetchError={threadsQuery.isRefetchError} />
-      <p className={`caption ${listStyles.guide}`}>
+      <p className={`caption ${own.guide}`}>
         새 이슈 화면에서 Claude 와 나눈 대화예요. 이어서 다듬거나, 다 쓴 대화를 골라 지울 수 있어요.
       </p>
       <div className={own.toolbar}>
@@ -144,7 +147,7 @@ export function DraftsRoute(): JSX.Element {
           </thead>
           <tbody>
             {shown.map((summary: DraftSummary) => (
-              <tr key={summary.id} className={listStyles.row}>
+              <tr key={summary.id}>
                 <td className={own.check}>
                   <input
                     type="checkbox"
@@ -156,16 +159,16 @@ export function DraftsRoute(): JSX.Element {
                   />
                 </td>
                 <td className={styles.wrap}>
-                  <Link className={listStyles.title} to={draftThreadPath(summary.id)}>{summary.label}</Link>
+                  <Link className={styles.title} to={draftThreadPath(summary.id)}>{summary.label}</Link>
                 </td>
                 <td><StatusBadge tone={DRAFT_STATE_TONE[summary.state]} label={DRAFT_STATE_TEXT[summary.state]} /></td>
-                <td>{summary.checklist === 0 ? <span aria-label="아직 없음">—</span> : `${summary.checklist}개`}</td>
+                <td>{summary.checklist === 0 ? <NoValue /> : `${summary.checklist}개`}</td>
                 <td>{summary.turns}번</td>
-                <td><time dateTime={summary.lastAt} title={`${dayText(summary.lastAt)} ${clockText(summary.lastAt)}`}>{timeText(summary.lastAt)}</time></td>
+                <td><time dateTime={summary.lastAt} title={fullTimeText(summary.lastAt)}>{shortTimeText(summary.lastAt)}</time></td>
                 <td>
-                  <div className={`${styles.actions} ${listStyles.actions}`}>
-                    {summary.issue === null ? null : <Link className="button" to={issuePath(summary.issue, "overview")}>#{summary.issue} 보기</Link>}
-                    <Link className="button" to={draftThreadPath(summary.id)}>이어 하기</Link>
+                  <div className={styles.actions}>
+                    {summary.issue === null ? null : <Link to={issuePath(summary.issue, "overview")}>#{summary.issue} 보기</Link>}
+                    <Link to={draftThreadPath(summary.id)}>{summary.state === DraftState.FILED ? "대화 보기" : "이어 하기"}</Link>
                   </div>
                 </td>
               </tr>
@@ -174,10 +177,10 @@ export function DraftsRoute(): JSX.Element {
         </table>
         {shown.length === 0
           ? (
-            <div className={`${styles.empty} ${listStyles.empty}`}>
+            <div className={styles.empty}>
               {all.length === 0
                 ? <><p>아직 초안 대화가 없어요.</p><p><Link to={NEW_ISSUE_PATH}>새 대화</Link>를 열어 하고 싶은 일을 적으면 Claude 가 이슈 초안을 같이 써 줘요.</p></>
-                : <><p>이 보기에 맞는 대화가 없어요.</p><p className="caption">위에서 다른 보기를 골라 보세요.</p></>}
+                : <><p>{EMPTY_FILTER_TEXT[filter]}</p><p>위에서 다른 보기를 골라 보세요.</p></>}
             </div>
           )
           : null}

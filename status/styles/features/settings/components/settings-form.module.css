@@ -1,40 +1,10 @@
-/* 설정 카드 하나. 제목과 설명, 칸들, 저장 줄을 위에서 아래로 쌓는다 */
-.card {
+/* 설정 구획 안의 폼. 칸들과 저장 줄을 위에서 아래로 쌓는다. 카드와 제목은 Section 이 그린다 */
+.form {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  max-width: 960px;
-  margin-bottom: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-xs);
-}
-
-.head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--line);
-}
-
-.title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.description {
-  max-width: 68ch;
-  margin: 0;
-  color: var(--ink-2);
-  font-size: 14px;
-  line-height: 1.6;
-  word-break: keep-all;
-  text-wrap: pretty;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
 }
 
 /* 칸 하나. 이름, 입력, 도움말을 붙여 두고 칸끼리는 카드 간격으로 뗀다 */
@@ -123,7 +93,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-width: 68ch;
+  max-width: var(--prose-max);
 }
 
 .help {
@@ -173,12 +143,13 @@
 }
 
 @media (max-width: 600px) {
-  .card {
-    padding: var(--space-3);
-  }
-
   .labelRow {
     flex-direction: column;
     gap: 0;
   }
+}
+
+/* 칸 위 안내(빈 자리)의 아래 여백은 폼 간격이 대신한다 */
+.form > div:not(:last-child) {
+  margin-bottom: 0;
 }

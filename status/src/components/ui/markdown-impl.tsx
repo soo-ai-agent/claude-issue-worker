@@ -48,9 +48,14 @@ function openLink(event: MouseEvent<HTMLElement>): void {
   }
 }
 
-export function MarkdownViewImpl({ text, compact }: MarkdownViewProps): JSX.Element {
+export function MarkdownViewImpl({ text, compact, inline }: MarkdownViewProps): JSX.Element {
   return (
-    <div className={styles.view} data-compact={compact ? "" : undefined} onClick={openLink}>
+    <div
+      className={styles.view}
+      data-compact={compact ? "" : undefined}
+      data-inline={inline ? "" : undefined}
+      onClick={openLink}
+    >
       <MDEditor.Markdown source={text} {...SAFE_PREVIEW} />
     </div>
   );

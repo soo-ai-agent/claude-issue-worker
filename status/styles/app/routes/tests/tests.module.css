@@ -1,52 +1,35 @@
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+/* 탭 안의 구획을 위에서 아래로 쌓는다. 구획(Section)끼리는 Section 이 띄우고, 나머지는 16px 띄운다 */
+.page > * + * {
+  margin-top: var(--space-3);
 }
 
-.page h3 {
-  margin: var(--space-2) 0 0;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
+/* 설정처럼 폼을 읽는 화면은 폼과 같은 폭으로 맞춘다 */
+.narrow {
+  max-width: var(--content-max);
 }
 
 .muted {
+  max-width: var(--prose-max);
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
   color: var(--ink-2);
 }
 
-/* 한 묶음의 내용을 담는 카드. 제목(h3) 아래에 설명, 목록, 표를 둔다 */
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-xs);
-}
-
-.page .panel h3 {
-  margin: 0;
-}
-
-.panelHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-}
-
+/* 두 구획을 나란히 둔다. 칸마다 감싼 div 안의 카드가 높이를 채운다 */
 .pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
   gap: var(--space-3);
+}
+
+.pair > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.pair > div > section {
+  flex: 1;
 }
 
 .warn {
@@ -54,34 +37,34 @@
   color: var(--danger);
 }
 
-.notice {
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--brand);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+/* 판정 배지 옆에 보고로 가는 링크를 붙인다 */
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* 구획 안의 안내 글과 단계 목록 */
+.body,
+.steps {
+  max-width: var(--prose-max);
+  margin: 0;
   font-size: 14px;
   line-height: 1.6;
+  color: var(--ink);
 }
 
-.notice p,
-.notice ol {
-  margin: 0 0 var(--space-2);
-}
-
-.notice > :last-child {
-  margin-bottom: 0;
-}
-
-.notice ol {
+.steps {
   padding-left: 20px;
 }
 
-.notice li + li {
+.steps li + li {
   margin-top: var(--space-1);
 }
 
-.notice :not(pre) > code {
+.body code,
+.steps code,
+.settings code {
   padding: 1px 5px;
   border-radius: var(--radius-xs);
   background: var(--surface-sunken);
@@ -90,12 +73,7 @@
   overflow-wrap: anywhere;
 }
 
-.noticeTitle {
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.notice pre,
+.command,
 .log pre {
   overflow-x: auto;
   margin: 0 0 var(--space-2);
@@ -174,7 +152,7 @@
   color: var(--ink);
 }
 
-.stat[data-tone="running"] strong {
+.stat[data-tone="ok"] strong {
   color: var(--ok);
 }
 
@@ -245,10 +223,6 @@
   margin: 0;
 }
 
-.more {
-  font-size: 13px;
-}
-
 .startForm {
   display: flex;
   flex-wrap: wrap;
@@ -306,10 +280,4 @@
   overflow-wrap: anywhere;
   font-size: 12px;
   color: var(--ink-2);
-}
-
-.statsBlock {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
 }

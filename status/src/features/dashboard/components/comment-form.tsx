@@ -18,8 +18,11 @@ export function CommentForm({ issue }: { issue: Issue }): JSX.Element {
   const create: UseMutationResult<Comment, Error, string> = useCreateComment(issue.number);
   const fieldId: string = useId();
 
-  if (issue.state !== "open" || !hasClaudeLabel(issue)) {
-    return <p className={styles.notice}>닫혔거나 claude 라벨이 없는 이슈라 코멘트를 남겨도 Claude 가 이어서 일하지 않아요.</p>;
+  if (issue.state !== "open") {
+    return <p className={styles.notice}>닫힌 이슈라 여기서는 코멘트를 받지 않아요. 더 할 일이 있으면 새 이슈로 맡겨 주세요.</p>;
+  }
+  if (!hasClaudeLabel(issue)) {
+    return <p className={styles.notice}>claude 라벨이 없는 이슈라 코멘트를 남겨도 Claude 가 읽지 않아요.</p>;
   }
 
   function submit(event: FormEvent<HTMLFormElement>): void {

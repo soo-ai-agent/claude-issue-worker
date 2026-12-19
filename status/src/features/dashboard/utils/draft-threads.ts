@@ -32,7 +32,7 @@ export const DRAFT_STATE_TONE: Record<DraftState, StatusTone> = {
   [DraftState.ANSWERING]: StatusTone.RUNNING,
   [DraftState.STOPPED]: StatusTone.FAILED,
   [DraftState.ASKING]: StatusTone.WAITING,
-  [DraftState.READY]: StatusTone.RUNNING,
+  [DraftState.READY]: StatusTone.OK,
   [DraftState.FILED]: StatusTone.DONE,
 };
 

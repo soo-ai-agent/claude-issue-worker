@@ -45,30 +45,36 @@ function toneOf(kpi: Kpi): "good" | "bad" | "same" {
 export function KpiCards({ kpis, margin }: { kpis: readonly Kpi[]; margin: number }): JSX.Element {
   const marginText: string = `±${Math.round(margin * 100)}`;
   return (
-    <ul className={styles.cards}>
-      {kpis.map((kpi: Kpi) => {
-        const delta: string = deltaText(kpi.now, kpi.before, kpi.unit);
-        return (
-          <li key={kpi.key} className={styles.card} title={KPI_LABELS[kpi.key].hint}>
-            <span className={styles.label}>{KPI_LABELS[kpi.key].label}</span>
-            <span className={styles.value}>
-              {valueText(kpi.now, kpi.unit)}
-              {kpi.unit === MetricUnit.SCORE ? <span className={styles.unit}>/100</span> : null}
-            </span>
-            <span className={styles.chips}>
-              {delta === "" ? <span className={styles.first}>견줄 결과 없음</span> : <span className={styles.delta} data-tone={toneOf(kpi)}>{delta}</span>}
-              {kpi.signal === null
-                ? null
-                : (
-                  <span className={styles.signal} data-signal={kpi.signal} title={`차이가 여유 ${marginText}%p 안이면 흔들림, 넘으면 신호예요`}>
-                    {SIGNAL_LABELS[kpi.signal]} {marginText}
-                  </span>
-                )}
-            </span>
-            <Sparkline kpi={kpi} />
-          </li>
-        );
-      })}
-    </ul>
+    <div>
+      <ul className={styles.cards}>
+        {kpis.map((kpi: Kpi) => {
+          const delta: string = deltaText(kpi.now, kpi.before, kpi.unit);
+          return (
+            <li key={kpi.key} className={styles.card} title={KPI_LABELS[kpi.key].hint}>
+              <span className={styles.label}>{KPI_LABELS[kpi.key].label}</span>
+              <span className={styles.value}>
+                {valueText(kpi.now, kpi.unit)}
+                {kpi.unit === MetricUnit.SCORE ? <span className={styles.unit}>/100</span> : null}
+              </span>
+              <span className={styles.chips}>
+                {delta === "" ? <span className={styles.first}>견줄 결과 없음</span> : <span className={styles.delta} data-tone={toneOf(kpi)}>{delta}</span>}
+                {kpi.signal === null
+                  ? null
+                  : (
+                    <span className={styles.signal} data-signal={kpi.signal} title={`차이가 ${marginText}%p 안이면 흔들림, 넘으면 신호예요`}>
+                      {SIGNAL_LABELS[kpi.signal]}
+                    </span>
+                  )}
+              </span>
+              <Sparkline kpi={kpi} />
+            </li>
+          );
+        })}
+      </ul>
+      <p className={styles.legend}>
+        <strong>▲▼</strong> 는 기준 결과와의 차이예요. 차이가 {marginText}%p 안이면 다시 돌려도 날 만한 <strong>흔들림</strong>,
+        넘으면 스킬이 정말 바뀐 <strong>신호</strong>로 봐요. 마우스를 올리면 지표 풀이가 보여요.
+      </p>
+    </div>
   );
 }

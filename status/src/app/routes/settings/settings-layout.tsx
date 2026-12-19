@@ -4,6 +4,7 @@ import { Outlet } from "react-router-dom";
 import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { SETTINGS_PATH } from "@/config/dashboard";
+import styles from "@styles/app/routes/settings/settings.module.css";
 
 const SECTIONS: readonly (readonly [string, string])[] = [
   ["system", "시스템"],
@@ -22,7 +23,10 @@ export function SettingsLayout(): JSX.Element {
     <section>
       <PageHeader title="설정" description="엔진이 읽는 설정을 구획별로 고치는 곳이에요. 저장하면 작업 저장소에 커밋돼요.">{null}</PageHeader>
       <SubMenu items={items} />
-      <Outlet />
+      {/* 설정 칸은 읽기 좋은 폭(--content-max)까지만 넓힌다 */}
+      <div className={styles.content}>
+        <Outlet />
+      </div>
     </section>
   );
 }

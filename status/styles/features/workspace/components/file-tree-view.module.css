@@ -16,6 +16,8 @@
   justify-content: flex-start;
   gap: var(--space-1);
   width: 100%;
+  /* 공용 버튼의 고정 높이와 한 줄 글을 풀어 긴 이름이 줄을 바꿔 다 보이게 한다 */
+  height: auto;
   min-height: 32px;
   padding: 4px 8px;
   border: 0;
@@ -25,6 +27,7 @@
   font: inherit;
   font-size: 14px;
   text-align: left;
+  white-space: normal;
   overflow-wrap: anywhere;
   cursor: pointer;
 }

@@ -49,7 +49,7 @@ export function RubricRadar({ axes, hasBaseline }: { axes: readonly RateRow[]; h
   const height: number = Math.min(MAX_HEIGHT, Math.max(...labels.map((label: Point) => label.y)) + LINE_HEIGHT + BOTTOM_PAD);
   return (
     <figure className={styles.figure}>
-      <svg className={styles.radar} viewBox={`0 0 ${WIDTH} ${height}`} role="img" aria-label="기준별 점수 방사형 차트">
+      <svg className={styles.radar} viewBox={`0 0 ${WIDTH} ${height}`} role="img" aria-label="항목별 점수 방사형 차트">
         {RINGS.map((ring: number) => (
           <polygon key={ring} className={styles.ring} points={radarPolygon(axes.map(() => ring), CENTER, RADIUS)} />
         ))}

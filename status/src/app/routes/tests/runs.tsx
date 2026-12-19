@@ -7,16 +7,17 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TESTS_PATH } from "@/config/dashboard";
 import { type ChangeRun, useChangeRun } from "@/features/dashboard/hooks/use-change-run";
-import { statusOfRun } from "@/features/dashboard/utils/status-tone";
+import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { type TestRows, useGetTestRows } from "@/features/tests/hooks/use-get-test-rows";
 import { type TestRow, TestVerdict } from "@/features/tests/types/tests";
 import { durationText, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import type { WorkflowRun } from "@/types/github";
-import { clockText, dayText } from "@/utils/time";
+import { fullTimeText, shortTimeText } from "@/utils/time";
 import table from "@styles/components/ui/data-table.module.css";
 import styles from "@styles/app/routes/tests/tests.module.css";
 
@@ -48,7 +49,7 @@ export function TestRunsRoute(): JSX.Element {
       {changeRun.rerun.isError ? <QueryErrorNotice error={changeRun.rerun.error} /> : null}
       {changeRun.cancel.isError ? <QueryErrorNotice error={changeRun.cancel.error} /> : null}
       <div className={table.scroll}>
-        <table className={table.table}>
+        <table className={table.table} aria-label="테스트 실행 기록">
           <thead>
             <tr>
               <th scope="col">PR</th>
@@ -61,24 +62,30 @@ export function TestRunsRoute(): JSX.Element {
           </thead>
           <tbody>
             {tests.rows.map((row: TestRow) => {
-              const status = statusOfRun(row.run);
+              const status: RunStatus = statusOfRun(row.run);
               return (
                 <tr key={row.run.id}>
-                  <td className={table.primary}>{row.pr === null ? row.run.display_title : `PR #${row.pr}`}</td>
+                  <td>{row.pr === null ? <NoValue /> : <span className={table.title}>PR #{row.pr}</span>}</td>
                   <td>
                     {status.isFinished
-                      ? <StatusBadge tone={VERDICT_TONE[row.verdict]} label={VERDICT_TEXT[row.verdict]} />
-                      : <span>-</span>}
+                      ? (
+                        <div className={styles.verdict}>
+                          <StatusBadge tone={VERDICT_TONE[row.verdict]} label={VERDICT_TEXT[row.verdict]} />
+                          {row.pr !== null && row.verdict !== TestVerdict.NONE
+                            ? <Link className={table.rowLink} to={`${TESTS_PATH}/reports?pr=${row.pr}`}>보고 보기</Link>
+                            : null}
+                        </div>
+                      )
+                      : <NoValue />}
                   </td>
                   <td><StatusBadge tone={status.tone} label={status.label} /></td>
-                  <td className={table.meta}>{dayText(row.run.run_started_at)} {clockText(row.run.run_started_at)}</td>
+                  <td className={table.meta}>
+                    <time dateTime={row.run.run_started_at} title={fullTimeText(row.run.run_started_at)}>{shortTimeText(row.run.run_started_at)}</time>
+                  </td>
                   <td className={table.meta}>{durationText(row.run, now)}</td>
                   <td>
                     <div className={table.actions}>
-                      {row.pr !== null && row.verdict !== TestVerdict.NONE
-                        ? <Link to={`${TESTS_PATH}/reports?pr=${row.pr}`}>보고</Link>
-                        : null}
-                      <a href={row.run.html_url} target="_blank" rel="noopener noreferrer">로그(새 탭)</a>
+                      <a href={row.run.html_url} target="_blank" rel="noopener noreferrer">로그 보기</a>
                       {status.isFinished
                         ? (
                           <button type="button" disabled={isChanging} onClick={(): void => changeRun.rerun.mutate(row.run.id, { onSettled: reload })}>
@@ -93,7 +100,14 @@ export function TestRunsRoute(): JSX.Element {
             })}
           </tbody>
         </table>
-        {tests.rows.length === 0 ? <p className={table.empty}>아직 테스트 실행이 없어요. 개요 탭의 「PR 테스트하기」에서 첫 테스트를 띄워 보세요.</p> : null}
+        {tests.rows.length === 0
+          ? (
+            <div className={table.empty}>
+              <p>아직 테스트 실행이 없어요.</p>
+              <p>개요 탭의 「PR 테스트하기」에 PR 번호를 넣으면 첫 테스트가 돌아요.</p>
+            </div>
+          )
+          : null}
       </div>
       {cancelling !== null
         ? (

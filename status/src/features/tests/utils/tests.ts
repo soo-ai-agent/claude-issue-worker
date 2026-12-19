@@ -18,10 +18,10 @@ export const VERDICT_HINT: Record<TestVerdict, string> = {
 };
 
 export const VERDICT_TONE: Record<TestVerdict, StatusTone> = {
-  [TestVerdict.PASSED]: StatusTone.RUNNING,
+  [TestVerdict.PASSED]: StatusTone.OK,
   [TestVerdict.FAILED]: StatusTone.FAILED,
   [TestVerdict.BLOCKED]: StatusTone.WAITING,
-  [TestVerdict.NONE]: StatusTone.DONE,
+  [TestVerdict.NONE]: StatusTone.IDLE,
 };
 
 // 엔진(test/test)이 결과 코멘트 제목 줄에 쓰는 글

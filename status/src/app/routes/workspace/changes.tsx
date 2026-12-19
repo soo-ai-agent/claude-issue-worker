@@ -5,6 +5,7 @@ import { Link, useOutletContext } from "react-router-dom";
 import type { SettingsFile } from "@/api/settings";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { EmptyState } from "@/components/ui/empty-state";
 import { workspacePath } from "@/config/dashboard";
 import { useGetRepository } from "@/features/settings/hooks/use-get-repository";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
@@ -77,10 +78,11 @@ export function WorkspaceChangesRoute(): JSX.Element {
   }
   if (changesQuery.data === null) {
     return (
-      <div className={styles.emptyCard}>
-        <strong>아직 <code>{workspace.branch}</code> 브랜치가 없어요.</strong>
-        <p><Link to={workspacePath(workspace.name, "chat")}>대화</Link> 탭에서 첫 요청을 보내면 브랜치가 생기고, Claude 가 고친 내용이 여기에 모여요.</p>
-      </div>
+      <EmptyState
+        title="아직 브랜치가 없어요."
+        description={<><code>{workspace.branch}</code> 브랜치는 Claude 가 첫 요청을 받을 때 만들어요. 그 뒤로 고친 내용이 여기에 모여요.</>}
+        action={<Link className="button" data-variant="primary" to={workspacePath(workspace.name, "chat")}>대화 열기</Link>}
+      />
     );
   }
   const files: readonly ChangedFile[] = changesQuery.data;
@@ -93,10 +95,11 @@ export function WorkspaceChangesRoute(): JSX.Element {
       </p>
       {files.length === 0
         ? (
-          <div className={styles.emptyCard}>
-            <strong>기준 브랜치와 달라진 파일이 없어요.</strong>
-            <p>Claude 가 아직 커밋하지 않았거나, 바꾼 내용이 이미 기준 브랜치에 합쳐졌어요. <Link to={workspacePath(workspace.name, "chat")}>대화</Link>에서 일을 시키면 여기에 쌓여요.</p>
-          </div>
+          <EmptyState
+            title="기준 브랜치와 달라진 파일이 없어요."
+            description="Claude 가 아직 커밋하지 않았거나, 바꾼 내용이 이미 기준 브랜치에 합쳐졌어요. 대화에서 일을 시키면 여기에 쌓여요."
+            action={<Link className="button" to={workspacePath(workspace.name, "chat")}>대화 열기</Link>}
+          />
         )
         : (
           <>

@@ -6,6 +6,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ISSUE_DRAFT_WORKSPACE, NEW_ISSUE_PATH, issuePath } from "@/config/dashboard";
 import { type ChangeIssue, useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
@@ -22,39 +23,33 @@ import { useGetWorkspaceRuns } from "@/features/workspace/hooks/use-get-workspac
 import type { Board } from "@/types/dashboard";
 import type { Thread } from "@/features/workspace/types/workspace";
 import type { Issue, WorkflowRun } from "@/types/github";
-import { clockText, dayText } from "@/utils/time";
+import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/components/ui/data-table.module.css";
-import listStyles from "@styles/app/routes/issues/list.module.css";
-
-/** 오늘 바뀐 것은 시각만, 그 전은 날짜만 보여 줍니다. 전체 시각은 title 에 둡니다. */
-function shortTimeText(time: string): string {
-  const isToday: boolean = new Date(time).toDateString() === new Date().toDateString();
-  return isToday ? clockText(time) : dayText(time);
-}
+import own from "@styles/app/routes/issues/list.module.css";
 
 function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) => void }): JSX.Element {
   const issue: Issue = card.issue;
   return (
-    <tr className={listStyles.row}>
-      <td className={listStyles.number}>#{issue.number}</td>
+    <tr>
+      <td className={styles.number}>#{issue.number}</td>
       <td className={styles.wrap}>
-        <Link className={listStyles.title} to={issuePath(issue.number, "overview")}>{issue.title}</Link>
+        <Link className={styles.title} to={issuePath(issue.number, "overview")}>{issue.title}</Link>
       </td>
       <td><StatusBadge tone={toneOfStage(card.state)} label={STAGE_TEXT[card.state.stage]} /></td>
-      <td className={`${styles.wrap} ${listStyles.sentence}`}>{stageSentence(card.state)}</td>
-      <td className={listStyles.number}>
+      <td className={`${styles.wrap} ${own.sentence}`}>{stageSentence(card.state)}</td>
+      <td className={styles.number}>
         {card.pullRequest === null
-          ? <span aria-label="PR 없음">—</span>
+          ? <NoValue />
           : <a href={card.pullRequest.html_url} aria-label={`PR #${card.pullRequest.number} GitHub 에서 보기`}>#{card.pullRequest.number}</a>}
       </td>
       <td>
-        <time dateTime={issue.updated_at} title={`${dayText(issue.updated_at)} ${clockText(issue.updated_at)}`}>
+        <time dateTime={issue.updated_at} title={fullTimeText(issue.updated_at)}>
           {shortTimeText(issue.updated_at)}
         </time>
       </td>
       <td>
-        <div className={`${styles.actions} ${listStyles.actions}`}>
-          <Link className="button" to={issuePath(issue.number, "edit")}>고치기</Link>
+        <div className={styles.actions}>
+          <Link to={issuePath(issue.number, "edit")}>고치기</Link>
           {card.state.stage === Stage.CLOSED
             ? null
             : <button type="button" data-variant="danger" onClick={(): void => onClose(issue)}>닫기</button>}
@@ -67,22 +62,22 @@ function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) 
 /** 아직 이슈로 만들지 않은 초안 대화입니다. 번호 대신 「초안」이라 적고, 누르면 그 대화를 이어 갑니다. */
 function DraftRow({ draft }: { draft: DraftSummary }): JSX.Element {
   return (
-    <tr className={listStyles.row}>
-      <td className={listStyles.number}>초안</td>
+    <tr>
+      <td className={styles.number}>초안</td>
       <td className={styles.wrap}>
-        <Link className={listStyles.title} to={draftThreadPath(draft.id)}>{draft.label}</Link>
+        <Link className={styles.title} to={draftThreadPath(draft.id)}>{draft.label}</Link>
       </td>
       <td><StatusBadge tone={DRAFT_STATE_TONE[draft.state]} label={DRAFT_STATE_TEXT[draft.state]} /></td>
-      <td className={`${styles.wrap} ${listStyles.sentence}`}>
+      <td className={`${styles.wrap} ${own.sentence}`}>
         Claude 와 다듬는 중이에요 · {draft.checklist === 0 ? "완료 기준 아직 없음" : `완료 기준 ${draft.checklist}개`}
       </td>
-      <td className={listStyles.number}><span aria-label="PR 없음">—</span></td>
+      <td className={styles.number}><NoValue /></td>
       <td>
-        <time dateTime={draft.lastAt} title={`${dayText(draft.lastAt)} ${clockText(draft.lastAt)}`}>{shortTimeText(draft.lastAt)}</time>
+        <time dateTime={draft.lastAt} title={fullTimeText(draft.lastAt)}>{shortTimeText(draft.lastAt)}</time>
       </td>
       <td>
-        <div className={`${styles.actions} ${listStyles.actions}`}>
-          <Link className="button" to={draftThreadPath(draft.id)}>이어 하기</Link>
+        <div className={styles.actions}>
+          <Link to={draftThreadPath(draft.id)}>이어 하기</Link>
         </div>
       </td>
     </tr>
@@ -117,6 +112,9 @@ export function IssueListRoute(): JSX.Element {
     <>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
       {close.isError ? <QueryErrorNotice error={close.error} /> : null}
+      <p className={`caption ${own.guide}`}>
+        Claude 와 다듬는 초안 대화가 먼저, 맡긴 이슈가 그 아래에 보여요. 제목을 누르면 자세히 볼 수 있어요.
+      </p>
       <div className={styles.scroll}>
         <table className={styles.table} aria-label="이슈와 초안 대화 목록">
           <thead>
@@ -137,7 +135,7 @@ export function IssueListRoute(): JSX.Element {
         </table>
         {cards.length === 0 && drafts.length === 0
           ? (
-            <div className={`${styles.empty} ${listStyles.empty}`}>
+            <div className={styles.empty}>
               <p>아직 claude 라벨이 붙은 이슈가 없어요.</p>
               <p><Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>에서 하고 싶은 일을 적으면 Claude 가 이슈 초안을 써 줘요.</p>
             </div>

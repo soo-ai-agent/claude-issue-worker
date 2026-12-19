@@ -13,6 +13,7 @@
   position: relative;
   padding: 10px 0 10px 26px;
   color: var(--ink);
+  line-height: 24px;
 }
 
 .checklist li + li {
@@ -29,25 +30,11 @@
   content: "☐" / "";
 }
 
-.checklist.checklist li :global(.wmde-markdown) > * {
-  margin: 0;
-}
-
-/* 이슈 본문은 마크다운으로 그려 카드 안에 둔다. 읽기 폭은 글이 정한다 */
+/* 이슈 본문은 마크다운으로 그려 카드 안에 둔다. 글은 카드 폭을 다 쓴다 */
 .body {
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
   box-shadow: var(--shadow-xs);
-}
-
-.body :global(.wmde-markdown) {
-  max-width: 80ch;
-}
-
-/* 마크다운 상자의 clearfix 가상 요소가 네모와 글의 줄을 어긋나게 하지 않게 뺀다 */
-.checklist.checklist li :global(.wmde-markdown)::before,
-.checklist.checklist li :global(.wmde-markdown)::after {
-  display: none;
 }
