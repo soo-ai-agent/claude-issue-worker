@@ -38,6 +38,14 @@ export function IssueEditRoute(): JSX.Element {
   return (
     <section>
       <h3>이슈 고치기</h3>
+      {issue.labels.some((label) => label.name === "claude-sent")
+        ? (
+          <p role="note">
+            이미 Claude 에게 넘긴 이슈라 본문을 고쳐도 다시 착수하지 않아요.
+            답이나 바뀐 점은 <Link to={overviewPath}>개요</Link>의 코멘트 칸에 남겨 주세요.
+          </p>
+        )
+        : null}
       <form className={styles.form} onSubmit={submit}>
         <label className={styles.field}>
           제목
