@@ -300,7 +300,7 @@ class RolesTest(unittest.TestCase):
 
     def eval_skill(self, **env):
         files = {".claude/skills/code-reviewer/SKILL.md": "---\nname: code-reviewer\n---\n",
-                 ".claude/evals/code-reviewer/detect-comment/prompt.md": "리뷰해 줘\n"}
+                 ".claude/evals/code-reviewer/detect-comment/prompt.md": "---\ndescription: 주석을 짚는가\n---\n리뷰해 줘\n"}
         return self.run_role("eval", files=files, EVAL_OUT=str(self.sim / "eval"), **env)
 
     def test_Eval_은_기준_결과보다_떨어지면_막고_PR_에_남긴다(self):
@@ -324,6 +324,27 @@ class RolesTest(unittest.TestCase):
         self.assertIn("results/code-reviewer/history.json", saved)
         self.assertIn("results/code-reviewer/failures.md", saved)
         self.assertNotIn("README.md", saved)
+        self.assertNotIn("results/code-reviewer/pr/7.json", saved)
+
+    def test_Eval_은_PR_결과를_기록_브랜치의_pr_폴더에_따로_남긴다(self):
+        run = self.eval_skill(EVAL_PASS="0", CLAUDE_PR_NUMBER="7")
+
+        self.assertEqual(run.status, 0)
+        saved = run.remote_files["claude-eval"]
+        self.assertIn("results/code-reviewer/pr/7.json", saved)
+        self.assertNotIn("results/code-reviewer/latest.json", saved)
+        summary = json.loads(subprocess.run(
+            ["git", "-C", str(self.sim / "origin.git"), "show", "claude-eval:results/code-reviewer/pr/7.json"],
+            capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(summary["pr"], 7)
+        self.assertEqual(summary["judgeRepro"], 0)
+        self.assertEqual(summary["latencyP50"], 25)
+        self.assertEqual(summary["allGatesPass"], 0)
+        case = summary["cases"][0]
+        self.assertEqual(case["description"], "주석을 짚는가")
+        self.assertEqual(case["output"], "## 판정: 통과")
+        self.assertEqual([(cell["name"], cell["type"], cell["passRate"]) for cell in case["graders"]],
+                         [("detect-comment", "llm", 0), ("evidence-location", "regex", 1), ("fp-no-findings", "llm", 0)])
 
 
 if __name__ == "__main__":

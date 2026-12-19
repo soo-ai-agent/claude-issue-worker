@@ -5,10 +5,14 @@ if [ "$1 $2" = "plugin eval" ]; then
   json_path=$(printf '%s\n' "$@" | grep -A1 -x -- '--json' | tail -n1)
   node -e '
 const pass = process.argv[2] === "1";
-const grader = (name) => ({ name, passed: pass, scored: true, explanation: pass ? "ok" : "judge votes: FAIL", evidence: "## 판정: 통과" });
-const result = { startedAt: "2026-12-19T00:00:00Z", costUsd: 0.1, partial: false, aggregates: { overallScore: pass ? 1 : 0 },
-  cases: [{ name: "detect-comment", promptMarkdown: "리뷰해 줘", graders: [], aggregates: { score: pass ? 1 : 0 },
-    arms: { with: [{ error: null, graders: [grader("detect-comment"), grader("fp-no-findings")] }] } }] };
+const grader = (name) => ({ name, passed: pass, scored: true, explanation: pass ? "ok" : "judge votes: FAIL", evidence: "## 판정: 통과",
+  judgeVotes: [pass, pass, true] });
+const result = { startedAt: "2026-12-19T00:00:00Z", durationSeconds: 30, costUsd: 0.1, partial: false, aggregates: { overallScore: pass ? 1 : 0 },
+  cases: [{ name: "detect-comment", promptMarkdown: "리뷰해 줘", aggregates: { score: pass ? 1 : 0 },
+    graders: [{ name: "detect-comment", type: "llm", config: { criteria: "주석을 지적하면 통과" } },
+      { name: "evidence-location", type: "regex", config: { pattern: ":[0-9]+" } }, { name: "fp-no-findings", type: "llm", config: { criteria: "지어내지 않으면 통과" } }],
+    arms: { with: [{ error: null, durationSeconds: 25, graders: [grader("detect-comment"),
+      { name: "evidence-location", passed: true, scored: true, explanation: "matched" }, grader("fp-no-findings")] }] } }] };
 require("fs").writeFileSync(process.argv[1], JSON.stringify(result));
 ' "$json_path" "${EVAL_PASS:-1}"
   exit 0

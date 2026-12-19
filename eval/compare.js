@@ -1,5 +1,5 @@
 // Eval 결과(claude plugin eval 의 aggregate-result.json)를 기준별 점수로 줄이고, 앞선 결과와 견준다.
-//   summary <결과 파일>             → 요약 JSON (기준별·사례별 점수, 실패한 채점 사유)
+//   summary <결과 파일>             → 요약 JSON (기준별·사례별 점수, 채점기별 통과율, 스킬의 답, 실패한 채점 사유)
 //   report <요약> [<앞선 요약>]     → 마크다운 보고. 떨어졌으면 종료 코드 1
 //   failures <요약>                 → 실패 로그 마크다운. Claude 에게 스킬을 고치게 할 때 준다
 // 기준은 채점기 이름의 앞부분이다: detect-*, fp-*, evidence-*
@@ -8,6 +8,7 @@ const fs = require("fs");
 const CRITERIA = { detect: "결함 탐지", fp: "오탐 없음", evidence: "근거 정확성" };
 // 실패 로그에 넣는 스킬의 답. 기록 브랜치에 쌓이므로 길이를 자른다
 const OUTPUT_MAX_LENGTH = 4000;
+const EXPLANATION_MAX_LENGTH = 1000;
 
 function criterionOf(graderName) {
   return graderName.split("-")[0];
@@ -15,6 +16,59 @@ function criterionOf(graderName) {
 
 function mean(numbers) {
   return numbers.length === 0 ? null : numbers.reduce((sum, n) => sum + n, 0) / numbers.length;
+}
+
+function median(numbers) {
+  if (numbers.length === 0) {
+    return null;
+  }
+  const sorted = [...numbers].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+// 채점 모델은 같은 답을 세 번 판정한다. 셋이 다 같으면 그 판정은 흔들리지 않은 것이다. regex 채점기는 투표가 없어 뺀다
+function isUnanimous(grader) {
+  const votes = grader.judgeVotes;
+  return Array.isArray(votes) && votes.length > 1 ? votes.every((vote) => vote === votes[0]) : null;
+}
+
+// 사례 설명과 태그는 prompt.md 머리말에 있다. 결과 파일에는 남지 않아 사례 폴더에서 읽는다
+function frontmatterOf(casesDir, name) {
+  const path = casesDir ? `${casesDir}/${name}/prompt.md` : "";
+  const text = path && fs.existsSync(path) ? fs.readFileSync(path, "utf8") : "";
+  const head = text.startsWith("---") ? text.split(/^---\s*$/m)[1] ?? "" : "";
+  const field = (key) => (head.match(new RegExp(`^${key}:\\s*(.*)$`, "m"))?.[1] ?? "").trim();
+  const tags = field("tags").replace(/^\[|\]$/g, "").split(",").map((tag) => tag.trim()).filter(Boolean);
+  return { description: field("description"), tags: tags };
+}
+
+function graderCells(testCase, runs, rubrics) {
+  const types = Object.fromEntries((testCase.graders ?? []).map((grader) => [grader.name, grader.type ?? ""]));
+  const byName = new Map();
+  for (const run of runs) {
+    for (const grader of (run.graders ?? []).filter((found) => found.scored !== false)) {
+      if (!byName.has(grader.name)) {
+        byName.set(grader.name, []);
+      }
+      byName.get(grader.name).push(grader);
+    }
+  }
+  return [...byName].map(([name, results]) => {
+    const judged = results.map(isUnanimous).filter((unanimous) => unanimous !== null);
+    const shown = results.find((grader) => !grader.passed) ?? results[0];
+    return {
+      name: name,
+      type: types[name] ?? "",
+      criterion: criterionOf(name),
+      passRate: mean(results.map((grader) => (grader.passed ? 1 : 0))),
+      runs: results.length,
+      judged: judged.length,
+      unanimous: judged.filter(Boolean).length,
+      explanation: String(shown.explanation ?? "").slice(0, EXPLANATION_MAX_LENGTH),
+      rubric: rubrics[name] ?? "",
+    };
+  });
 }
 
 function scoresByCriterion(graderResults) {
@@ -27,10 +81,12 @@ function scoresByCriterion(graderResults) {
 
 function summarize(result, env) {
   const all = [];
+  const durations = [];
   const cases = result.cases.map((testCase) => {
     const runs = testCase.arms.with ?? [];
     const graders = runs.flatMap((run) => (run.graders ?? []).filter((grader) => grader.scored !== false));
     all.push(...graders);
+    durations.push(...runs.map((run) => run.durationSeconds).filter((seconds) => typeof seconds === "number"));
     const failures = runs.flatMap((run, index) => [
       ...(run.error ? [{ run: index + 1, grader: "실행", explanation: String(run.error) }] : []),
       ...(run.graders ?? [])
@@ -46,25 +102,39 @@ function summarize(result, env) {
     for (const failure of failures) {
       failure.rubric = rubrics[failure.grader] ?? "";
     }
+    const cells = graderCells(testCase, runs, rubrics);
+    const firstOutput = (runs[0]?.graders ?? []).map((grader) => grader.evidence).find((evidence) => evidence);
     return {
       name: testCase.name,
+      ...frontmatterOf(env.CASES_DIR, testCase.name),
       prompt: testCase.promptMarkdown ?? "",
       score: testCase.aggregates?.score ?? 0,
       criteria: scoresByCriterion(graders),
+      // 회차가 실패하면 채점기가 돌지 않으므로 모든 채점과 함께 실행 오류도 없어야 다 통과다
+      allPassed: cells.length > 0 && cells.every((cell) => cell.passRate === 1) && runs.every((run) => !run.error),
+      graders: cells,
+      output: String(firstOutput ?? "").slice(0, OUTPUT_MAX_LENGTH),
       failures: failures,
     };
   });
+  const judged = all.map(isUnanimous).filter((unanimous) => unanimous !== null);
   return {
     skill: env.SKILL ?? "",
     sha: env.SHA ?? "",
+    pr: /^\d+$/.test(env.CLAUDE_PR_NUMBER ?? "") ? Number(env.CLAUDE_PR_NUMBER) : null,
     at: result.startedAt,
     model: env.MODEL ?? result.suite?.modelOverride ?? "",
     judgeModel: env.JUDGE_MODEL ?? "",
     runs: Number(env.RUNS ?? 0),
+    margin: Number(env.MARGIN ?? 0.1),
     costUsd: result.costUsd ?? 0,
     partial: result.partial === true,
     overall: result.aggregates?.overallScore ?? 0,
     criteria: scoresByCriterion(all),
+    gatePassRate: mean(all.map((grader) => (grader.passed ? 1 : 0))),
+    allGatesPass: mean(cases.map((testCase) => (testCase.allPassed ? 1 : 0))),
+    judgeRepro: mean(judged.map((unanimous) => (unanimous ? 1 : 0))),
+    latencyP50: median(durations),
     cases: cases,
   };
 }
