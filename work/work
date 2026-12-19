@@ -296,7 +296,7 @@ print_brain_instruction() {
   cat <<'TEXT'
 저장소에 코드베이스 두 번째 뇌 brain/Main.md 가 있다. 작업 전에 brain/Main.md 를 먼저 읽고, 거기서 [[...]] 로 이어진 노트 중 작업과 관계있는 것을 읽어라.
 작업을 마칠 때 아래 노트를 써서 작업과 함께 커밋한다.
-- 개발일지 brain/개발일지/<YYYY-MM-DD>-<짧은-이름>.md: frontmatter 에 tags 를 두고, 본문에 [[Main]] 링크와 무엇을, 왜, 어떻게 검증했는지 적는다.
+- 개발일지 brain/개발일지/<YYYY-MM-DD> <짧은 이름>.md: frontmatter 에 tags 를 두고, 본문에 [[Main]] 링크와 무엇을, 왜, 어떻게 검증했는지 적는다.
 - brain/Main.md 의 「프로젝트 작업 내역」 표에 그 개발일지를 [[...]] 로 잇는 한 줄을 더한다.
 - 오래 남을 설계 결정을 했으면 brain/ADR/ 에 ADR 노트 하나를 더한다: 맥락, 결정, 결과와 [[Main]] 링크.
 

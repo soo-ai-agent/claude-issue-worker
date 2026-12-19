@@ -45,5 +45,5 @@ brain/      설계 결정과 개발일지 (Obsidian 노트)
 ## 결정은 어디에
 
 - 오래 남을 설계 결정은 `brain/ADR/` 에 ADR 노트로 남기고 [brain/Main.md](brain/Main.md) 에서 이어요.
-- 작업을 마치면 `brain/개발일지/<YYYY-MM-DD>-<짧은-이름>.md` 를 쓰고 Main.md 의 「프로젝트 작업 내역」 표에 한 줄 더해요.
+- 작업을 마치면 `brain/개발일지/<YYYY-MM-DD> <짧은 이름>.md` 를 쓰고 Main.md 의 「프로젝트 작업 내역」 표에 한 줄 더해요.
 - 하네스(훅, /compact, TDD·SDD) 설명은 엔진 저장소의 docs/harness.md 에 있어요.

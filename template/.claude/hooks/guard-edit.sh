@@ -35,7 +35,7 @@ if [ -z "$checkpoint" ]; then
 fi
 epoch=$(date +%s)
 count=$(git for-each-ref --format='%(refname)' "refs/claude/checkpoints/${epoch}-*" 2>/dev/null | wc -l | tr -d ' ')
-git update-ref "refs/claude/checkpoints/${epoch}-$((count + 1))" "$checkpoint" 2>/dev/null
+git update-ref "refs/claude/checkpoints/${epoch}-$(printf %03d $((count + 1)))" "$checkpoint" 2>/dev/null
 git for-each-ref --sort=-refname --format='%(refname)' refs/claude/checkpoints 2>/dev/null \
   | tail -n +51 \
   | while IFS= read -r old_ref; do

@@ -109,7 +109,7 @@ bash .claude/hooks/restore.sh restore 1766100000-1     # 그 시점의 변경을
 작업 저장소에 `brain/Main.md` 가 있으면 일꾼 프롬프트에 아래 지시가 붙는다.
 
 - 작업 전에 `brain/Main.md` 와 이어진 노트를 읽는다.
-- 작업을 마치면 `brain/개발일지/<YYYY-MM-DD>-<짧은-이름>.md` 를 쓰고, `Main.md` 의 「프로젝트 작업 내역」 표에 한 줄 더한다.
+- 작업을 마치면 `brain/개발일지/<YYYY-MM-DD> <짧은 이름>.md` 를 쓰고, `Main.md` 의 「프로젝트 작업 내역」 표에 한 줄 더한다.
 - 오래 남을 설계 결정을 했으면 `brain/ADR/` 에 ADR 노트를 더한다. 모두 작업과 함께 커밋한다.
 
 `brain/Main.md` 가 없으면 이 지시는 붙지 않는다.
