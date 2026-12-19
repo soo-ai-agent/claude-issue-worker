@@ -68,9 +68,14 @@ export function isSkillName(value: string): boolean {
   return SKILL_NAME_PATTERN.test(value);
 }
 
-/** 엔진이 이어 싣는 그룹, 스킬 폴더 이름이면 true 입니다. 새 스킬 이름 검사(isSkillName)보다 넓습니다. */
+/** 엔진이 받는 그룹 이름이면 true 입니다(shared/lib.sh 와 같은 규칙). 새 그룹 검사(isGroupName)보다 넓습니다. */
 export function isSkillPathPart(value: string): boolean {
-  return /^[A-Za-z0-9_.-]+$/.test(value) && !value.includes("..") && value !== ".";
+  return /^[A-Za-z0-9_.-]+$/.test(value) && value !== "." && value !== "..";
+}
+
+/** 엔진이 이어 싣는 스킬 폴더 이름이면 true 입니다. 엔진은 셸 glob 으로 skills/<그룹> 아래 폴더를 찾아 . 으로 시작하는 폴더는 싣지 않습니다. */
+export function isLoadedSkillName(value: string): boolean {
+  return isSkillPathPart(value) && !value.startsWith(".");
 }
 
 /**
@@ -119,7 +124,7 @@ export function frontmatterOf(text: string): { name: string; description: string
 export function skillEntriesOf(paths: readonly string[]): SharedSkillEntry[] {
   return paths.flatMap((path: string): SharedSkillEntry[] => {
     const match: RegExpExecArray | null = SKILL_PATH_PATTERN.exec(path);
-    if (match === null || !isSkillPathPart(match[1]) || !isSkillPathPart(match[2])) {
+    if (match === null || !isSkillPathPart(match[1]) || !isLoadedSkillName(match[2])) {
       return [];
     }
     return [{ group: match[1], name: match[2], path: `skills/${match[1]}/${match[2]}` }];
@@ -216,7 +221,7 @@ export function findSkill<T extends { readonly group: string; readonly name: str
   group: string | undefined,
   name: string | undefined,
 ): T | undefined {
-  if (group === undefined || name === undefined || !isSkillPathPart(group) || !isSkillPathPart(name)) {
+  if (group === undefined || name === undefined || !isSkillPathPart(group) || !isLoadedSkillName(name)) {
     return undefined;
   }
   return skills.find((skill: T) => skill.group === group && skill.name === name);

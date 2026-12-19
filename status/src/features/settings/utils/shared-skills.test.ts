@@ -38,7 +38,10 @@ test("파일 목록에서 엔진이 싣는 skills/<그룹>/<이름>/SKILL.md 를
     "skills/team.v2/lint/SKILL.md",
     "skills/common/a/b/SKILL.md",
     "skills/../x/SKILL.md",
+    "skills/common/.hidden/SKILL.md",
+    "skills/a..b/c/SKILL.md",
   ])).toEqual([
+    { group: "a..b", name: "c", path: "skills/a..b/c" },
     { group: "common", name: "agentic-coding", path: "skills/common/agentic-coding" },
     { group: "common", name: "Commit_Convention", path: "skills/common/Commit_Convention" },
     { group: "react", name: "ts-react", path: "skills/react/ts-react" },

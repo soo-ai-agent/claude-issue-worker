@@ -34,7 +34,7 @@ export function SkillsVersionCard(props: { repo: string; pinnedRef: string; skil
   const { repository, headSha } = props.skillsRepository;
   const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
   const [isUpgrading, setIsUpgrading] = useState<boolean>(false);
-  // 버전을 비웠거나 기본 브랜치 이름을 적었으면 엔진이 실행마다 최신을 받는다. 커밋으로 바꾸면 오히려 고정된다
+  // 버전을 비웠거나 기본 브랜치 이름을 적었으면 엔진이 실행마다 최신을 받는다. 이때 버튼은 올리기가 아니라 고정하기다
   const followsBranch: boolean = props.pinnedRef === "" || props.pinnedRef === repository.default_branch;
   const isLatest: boolean = followsBranch || props.pinnedRef === headSha;
   return (
@@ -50,10 +50,10 @@ export function SkillsVersionCard(props: { repo: string; pinnedRef: string; skil
         <button
           type="button"
           data-variant="primary"
-          disabled={isLatest || headSha === "" || save.isPending}
+          disabled={(isLatest && !followsBranch) || headSha === "" || save.isPending}
           onClick={(): void => setIsUpgrading(true)}
         >
-          최신으로 올리기
+          {followsBranch ? "최신 커밋으로 고정하기" : "최신으로 올리기"}
         </button>
         <span role="status">
           {followsBranch ? "기본 브랜치를 따라가 늘 최신을 써요." : isLatest ? "최신 버전을 쓰고 있어요." : null}
@@ -64,13 +64,13 @@ export function SkillsVersionCard(props: { repo: string; pinnedRef: string; skil
       {isUpgrading
         ? (
           <ConfirmDialog
-            title="스킬을 최신으로 올릴까요?"
-            confirmLabel="올리기"
+            title={followsBranch ? "스킬을 최신 커밋으로 고정할까요?" : "스킬을 최신으로 올릴까요?"}
+            confirmLabel={followsBranch ? "고정하기" : "올리기"}
             isPending={save.isPending}
             onClose={(): void => setIsUpgrading(false)}
             onConfirm={(): void => save.mutate({ CLAUDE_SKILLS_REF: headSha }, { onSettled: (): void => setIsUpgrading(false) })}
           >
-            <ChangeList repo={props.repo} base={props.pinnedRef} head={headSha} />
+            <ChangeList repo={props.repo} base={followsBranch ? "" : props.pinnedRef} head={headSha} />
             <p>CLAUDE_SKILLS_REF 를 {headSha.slice(0, 7)} 로 바꿔 커밋해요. 다음 실행부터 이 버전의 스킬을 써요.</p>
           </ConfirmDialog>
         )

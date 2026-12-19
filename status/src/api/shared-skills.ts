@@ -2,7 +2,7 @@ import { ApiError, InputError } from "@/api/common/api-error";
 import { api, GITHUB_API } from "@/api/common/client";
 import { contentsPath, fetchTextFile, saveTextFile, type TextFile } from "@/api/contents";
 import {
-  frontmatterOf, isGroupName, isRepositoryName, isSkillName, isSkillPathPart, purposeTemplate, type SharedSkillEntry,
+  frontmatterOf, isGroupName, isRepositoryName, isLoadedSkillName, isSkillName, isSkillPathPart, purposeTemplate, type SharedSkillEntry,
   SkillAction, skillBranchName, skillEntriesOf, skillTemplate,
 } from "@/features/settings/utils/shared-skills";
 import type { PullRequest, Repository } from "@/types/github";
@@ -226,7 +226,7 @@ export async function saveSkillChange(change: SkillChange): Promise<string> {
   // 새 스킬은 엄격한 이름만 받고, 이미 있는 스킬은 엔진이 싣는 이름이면 고치고 지울 수 있다
   const isNameOk: boolean = change.action === SkillAction.CREATE
     ? isGroupName(change.group) && isSkillName(change.name)
-    : isSkillPathPart(change.group) && isSkillPathPart(change.name);
+    : isSkillPathPart(change.group) && isLoadedSkillName(change.name);
   if (!isNameOk) {
     throw new InputError(`스킬 그룹이나 이름이 잘못됐어요: ${change.group}/${change.name}`);
   }
