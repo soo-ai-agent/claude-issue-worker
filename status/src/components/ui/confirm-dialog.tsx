@@ -42,7 +42,7 @@ export function ConfirmDialog(props: ConfirmDialogProps): JSX.Element {
       {props.children}
       <footer className={styles.footer}>
         <button type="button" autoFocus onClick={props.onClose}>취소</button>
-        <button type="button" data-variant="danger" disabled={props.isPending} onClick={props.onConfirm}>
+        <button type="button" data-variant="danger-solid" disabled={props.isPending} onClick={props.onConfirm}>
           {props.confirmLabel}
         </button>
       </footer>

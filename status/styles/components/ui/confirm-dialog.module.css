@@ -2,24 +2,31 @@
   box-sizing: border-box;
   width: min(440px, calc(100vw - 32px));
   padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--background);
-  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
 }
 
 .dialog::backdrop {
-  background: rgb(0 0 0 / 32%);
+  background: rgb(15 27 45 / 40%);
 }
 
 .title {
   margin: 0 0 var(--space-2);
   font-size: var(--text-section-title);
+  line-height: 24px;
+}
+
+.dialog p {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-2);
 }
 
 .footer {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin-top: var(--space-4);
 }

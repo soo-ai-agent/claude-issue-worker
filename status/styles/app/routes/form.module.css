@@ -2,25 +2,54 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: 20px;
   box-sizing: border-box;
   max-width: 640px;
   margin: var(--space-3) 0;
   padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   background: var(--surface);
+  box-shadow: var(--shadow-xs);
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 6px;
   width: 100%;
-  font-weight: 500;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 이름 옆의 환경 변수 이름과 도움말은 가볍게 */
+.field code {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.field small,
+.hint {
+  display: block;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.field :is(input, select, textarea) {
+  font-weight: 400;
 }
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
 }

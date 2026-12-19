@@ -1,10 +1,35 @@
 .error {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--danger);
-  border-radius: var(--radius);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  max-width: none;
+  margin: 0 0 var(--space-3);
+  padding: 12px var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
   color: var(--danger);
+  font-weight: 500;
+}
+
+.error a {
+  color: var(--danger);
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .refetchFailure {
-  color: var(--warning);
+  max-width: none;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) 12px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.loading {
+  margin: 0;
+  padding: var(--space-4) 0;
+  color: var(--ink-2);
 }
