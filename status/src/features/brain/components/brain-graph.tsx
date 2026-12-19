@@ -33,7 +33,13 @@ function radiusOf(node: GraphNode): number {
 }
 
 function folderLabel(folder: string): string {
-  return folder === "" ? "맨 위" : folder;
+  // 노드 이름과 헷갈리지 않게 폴더는 끝에 / 를 붙인다
+  return folder === "" ? "맨 위" : `${folder}/`;
+}
+
+// 휠은 마우스가 있을 때만 쓸 수 있으므로 터치 화면에서는 휠 안내를 뺀다
+function hasWheel(): boolean {
+  return typeof window.matchMedia !== "function" || window.matchMedia("(pointer: fine)").matches;
 }
 
 /** 노트를 색 점으로, [[링크]] 를 선으로 그립니다. 노드에 올리면 그 노드와 이웃만 밝게 남깁니다. */
@@ -66,6 +72,16 @@ export function BrainGraphView({ graph, onOpen }: BrainGraphViewProps): JSX.Elem
       .slice(0, LABEL_COUNT)
       .map((node: GraphNode) => node.id),
   ), [graph]);
+  // 링크가 가장 많은 노트를 허브로 본다
+  const hubId: string | null = useMemo(() => {
+    let hub: GraphNode | null = null;
+    for (const node of graph.nodes) {
+      if (!node.isGhost && node.degree > 0 && (hub === null || node.degree > hub.degree)) {
+        hub = node;
+      }
+    }
+    return hub?.id ?? null;
+  }, [graph]);
   const hasGhosts: boolean = graph.nodes.some((node: GraphNode) => node.isGhost);
 
   // React 의 onWheel 은 passive 라 화면이 함께 스크롤되므로 직접 단다
@@ -178,6 +194,7 @@ export function BrainGraphView({ graph, onOpen }: BrainGraphViewProps): JSX.Elem
                 key={node.id}
                 className={styles.node}
                 data-dimmed={isDimmed(node.id) ? "true" : undefined}
+                data-hub={node.id === hubId ? "true" : undefined}
                 tabIndex={node.isGhost ? undefined : 0}
                 role={node.isGhost ? undefined : "link"}
                 aria-label={node.isGhost ? undefined : `${node.name} 노트 열기, 링크 ${node.degree}개`}
@@ -194,7 +211,8 @@ export function BrainGraphView({ graph, onOpen }: BrainGraphViewProps): JSX.Elem
                     }
                   }}
               >
-                <title>{node.isGhost ? `${node.name} (아직 없는 노트)` : node.name}</title>
+                <title>{node.isGhost ? `${node.name} (아직 없는 노트)` : `${node.name} · ${node.id}`}</title>
+                <circle className={styles.hit} cx={point.x} cy={point.y} r={Math.max(radius, 18)} />
                 <circle
                   className={styles.dot}
                   data-color={node.isGhost ? undefined : colorOf(node)}
@@ -229,7 +247,7 @@ export function BrainGraphView({ graph, onOpen }: BrainGraphViewProps): JSX.Elem
             : null}
         </ul>
         {view === START_VIEW
-          ? <span className={styles.hint}>휠로 확대, 빈 곳을 끌어 옮겨요</span>
+          ? <span className={styles.hint}>{hasWheel() ? "휠로 확대, 빈 곳을 끌어 옮겨요" : "빈 곳을 끌어 옮겨요"}</span>
           : <button type="button" onClick={(): void => setView(START_VIEW)}>처음 크기로</button>}
       </div>
     </div>

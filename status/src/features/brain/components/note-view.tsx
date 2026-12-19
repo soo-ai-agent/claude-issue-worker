@@ -122,7 +122,10 @@ export function NoteView({ branch, path, note, backlinks, resolve, onOpen }: Not
         ? null
         : (
           <footer className={styles.footer}>
-            <p className={styles.counts}>백링크 {backlinks.length}개 · {note.words.toLocaleString("ko-KR")} 단어</p>
+            <div className={styles.footerHead}>
+              <h4 className={styles.footerTitle}>백링크 {backlinks.length}개</h4>
+              <p className={styles.counts}>{note.words.toLocaleString("ko-KR")} 단어</p>
+            </div>
             {backlinks.length === 0
               ? null
               : (
