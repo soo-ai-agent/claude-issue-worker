@@ -1,6 +1,7 @@
 import { createHashRouter, type LoaderFunctionArgs, redirect } from "react-router-dom";
 
 import { AutomationRoute } from "@/app/routes/automation";
+import { EvalRoute } from "@/app/routes/eval";
 import { HomeRoute } from "@/app/routes/home";
 import { FlowRoute } from "@/app/routes/issues/flow";
 import { IssueActivityRoute } from "@/app/routes/issues/issue/activity";
@@ -98,6 +99,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
           { path: "pulls", Component: PullRequestListRoute },
           { path: "timeline", Component: TimelineRoute },
           { path: "automation", Component: AutomationRoute },
+          { path: "eval", Component: EvalRoute },
           {
             path: "workspace",
             children: [

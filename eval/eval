@@ -1,0 +1,115 @@
+#!/bin/bash
+# Eval — 스킬 하나를 평가 사례로 돌려 기준별 점수를 내고, 기본 브랜치의 마지막 결과와 견준다.
+#   스킬: .claude/skills/<스킬>, 사례: .claude/evals/<스킬>. 떨어졌으면 종료 코드 1 로 PR 을 막는다.
+set -o pipefail
+. "$(dirname "$0")/../shared/lib.sh"
+read_settings
+EVAL_DIR=$(cd "$(dirname "$0")" && pwd)
+
+SKILL="${CLAUDE_EVAL_SKILL:-code-reviewer}"
+SKILL_DIR=".claude/skills/${SKILL}"
+CASES_DIR=".claude/evals/${SKILL}"
+# 전후를 견주려면 이 셋이 같아야 한다. 설정 파일에서 고정한다
+export MODEL="${CLAUDE_EVAL_MODEL:-sonnet}"
+export JUDGE_MODEL="${CLAUDE_EVAL_JUDGE_MODEL:-haiku}"
+export RUNS="${CLAUDE_EVAL_RUNS:-3}"
+export MARGIN="${CLAUDE_EVAL_MARGIN:-0.1}"
+export MIN_SCORE="${CLAUDE_EVAL_MIN_SCORE:-0}"
+export SKILL
+export SHA="${GITHUB_SHA:-$(git rev-parse HEAD 2>/dev/null)}"
+OUT="${EVAL_OUT:-/tmp/skill-eval}"
+LOG_BRANCH=claude-eval
+
+main() {
+  [ -f "${SKILL_DIR}/SKILL.md" ] || stop_with_message "스킬이 없어요: ${SKILL_DIR}/SKILL.md"
+  [ -d "$CASES_DIR" ] || stop_with_message "평가 사례가 없어요: ${CASES_DIR}"
+  build_plugin
+  run_eval
+  node "$EVAL_DIR/compare.js" summary "$OUT/result.json" > "$OUT/summary.json"
+  load_baseline
+  node "$EVAL_DIR/compare.js" report "$OUT/summary.json" "$OUT/baseline.json" > "$OUT/report.md"
+  local status=$?
+  node "$EVAL_DIR/compare.js" failures "$OUT/summary.json" > "$OUT/failures.md"
+  note_changed_cases
+  cat "$OUT/report.md"
+  publish_report
+  if [ "$CLAUDE_EVAL_SAVE" = "true" ]; then
+    save_result
+  fi
+  exit "$status"
+}
+
+# claude plugin eval 은 플러그인 단위로 돈다. 스킬과 사례를 임시 플러그인으로 감싼다
+build_plugin() {
+  rm -rf "$OUT" && mkdir -p "$OUT/plugin/.claude-plugin" "$OUT/plugin/skills"
+  printf '{"name":"%s-eval","version":"0.0.0"}\n' "$SKILL" > "$OUT/plugin/.claude-plugin/plugin.json"
+  cp -r "$SKILL_DIR" "$OUT/plugin/skills/${SKILL}"
+  cp -r "$CASES_DIR" "$OUT/plugin/evals"
+}
+
+run_eval() {
+  # 점수로 막는 일은 compare.js 가 하므로 threshold 는 0 으로 둔다. 플러그인 없이 도는 비교는 비용만 들어 끈다
+  claude plugin eval "$OUT/plugin" --trust-plugin --no-publish --ablation none \
+    --model "$MODEL" --judge-model "$JUDGE_MODEL" --runs "$RUNS" --threshold 0 \
+    --concurrency "${CLAUDE_EVAL_CONCURRENCY:-3}" ${CLAUDE_EVAL_MAX_COST:+--max-cost-usd "$CLAUDE_EVAL_MAX_COST"} \
+    --json "$OUT/result.json" --report "$OUT/report.html"
+  local code=$?
+  # 2 는 일부만 돈 경우다. 결과 파일은 있으므로 compare.js 가 막는다
+  if [ "$code" != "0" ] && [ "$code" != "2" ]; then
+    stop_with_message "Eval 을 돌리지 못했어요 (종료 코드 $code)"
+  fi
+}
+
+# 견줄 결과: EVAL_BASELINE 파일(직접 돌린 전후 비교), 아니면 기록 브랜치의 마지막 기본 브랜치 결과
+load_baseline() {
+  : > "$OUT/baseline.json"
+  if [ -n "$EVAL_BASELINE" ]; then
+    cp "$EVAL_BASELINE" "$OUT/baseline.json"
+  elif git fetch -q origin "$LOG_BRANCH" 2>/dev/null; then
+    git show "FETCH_HEAD:results/${SKILL}/latest.json" > "$OUT/baseline.json" 2>/dev/null || : > "$OUT/baseline.json"
+  fi
+}
+
+# 사례까지 고친 PR 은 같은 시험으로 견준 것이 아니다. 스킬이 사례에 맞춰 점수를 올린 것인지 사람이 보게 알린다
+note_changed_cases() {
+  if [ -z "$GITHUB_BASE_REF" ] || ! git fetch -q --depth 1 origin "$GITHUB_BASE_REF" 2>/dev/null; then
+    return 0
+  fi
+  if [ -n "$(git diff --name-only FETCH_HEAD HEAD -- "$CASES_DIR")" ]; then
+    printf '\n⚠️ 이 PR 은 평가 사례(%s)도 바꿔서, 이전 점수와 같은 시험으로 견준 것이 아니에요.\n' "$CASES_DIR" >> "$OUT/report.md"
+  fi
+}
+
+publish_report() {
+  if [ -n "$GITHUB_STEP_SUMMARY" ]; then
+    cat "$OUT/report.md" >> "$GITHUB_STEP_SUMMARY"
+  fi
+  if [ -n "$CLAUDE_PR_NUMBER" ] && [ -n "$GITHUB_TOKEN" ]; then
+    write_comment "$CLAUDE_PR_NUMBER" "$OUT/report.md" || echo "PR 에 결과를 남기지 못했어요" >&2
+  fi
+}
+
+# 기본 브랜치의 결과를 기록 브랜치에 쌓는다. 대시보드가 점수 추이를 그리고, 다음 PR 이 이 결과와 견준다
+save_result() {
+  local worktree=/tmp/eval-log attempt
+  for attempt in 1 2 3; do
+    rm -rf "$worktree"
+    if git fetch -q origin "$LOG_BRANCH" 2>/dev/null; then
+      git worktree add -q -f "$worktree" FETCH_HEAD
+    else
+      git worktree add -q -f --detach "$worktree" && (cd "$worktree" && git checkout -q --orphan "$LOG_BRANCH" && git rm -rqf .)
+    fi
+    mkdir -p "$worktree/results/${SKILL}"
+    cp "$OUT/summary.json" "$worktree/results/${SKILL}/latest.json"
+    cp "$OUT/summary.json" "$worktree/results/${SKILL}/${SHA}.json"
+    cp "$OUT/failures.md" "$worktree/results/${SKILL}/failures.md"
+    node "$EVAL_DIR/history.js" "$worktree/results/${SKILL}/history.json" "$OUT/summary.json"
+    (cd "$worktree" && git add -A && git commit -qm "chore:${SKILL} Eval 결과 ${SHA:0:7}" \
+      && git push -q origin "HEAD:refs/heads/${LOG_BRANCH}") && { git worktree remove -f "$worktree"; return 0; }
+    git worktree remove -f "$worktree"
+    sleep "$attempt"
+  done
+  echo "⚠ Eval 결과를 기록 브랜치에 남기지 못했어요" >&2
+}
+
+main

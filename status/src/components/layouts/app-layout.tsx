@@ -3,7 +3,7 @@ import { NavLink, Outlet } from "react-router-dom";
 
 import { Icon, IconName } from "@/components/ui/icon";
 import {
-  HOME_PATH, ISSUES_PATH, REPOSITORY, SETTINGS_PATH, TOKEN_PATH, WORKSPACE_PATH,
+  EVAL_PATH, HOME_PATH, ISSUES_PATH, REPOSITORY, SETTINGS_PATH, TOKEN_PATH, WORKSPACE_PATH,
 } from "@/config/dashboard";
 import styles from "@styles/components/layouts/app-layout.module.css";
 
@@ -14,6 +14,7 @@ const MENU: readonly { readonly to: string; readonly label: string; readonly ico
   { to: "/pulls", label: "PR", icon: IconName.PULLS },
   { to: "/timeline", label: "타임라인", icon: IconName.TIMELINE },
   { to: WORKSPACE_PATH, label: "작업 공간", icon: IconName.WORKSPACE },
+  { to: EVAL_PATH, label: "Eval", icon: IconName.EVAL },
   { to: "/automation", label: "자동화", icon: IconName.AUTOMATION },
   { to: SETTINGS_PATH, label: "설정", icon: IconName.SETTINGS },
 ];

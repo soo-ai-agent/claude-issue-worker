@@ -42,7 +42,7 @@ class RolesTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.sim)
         self.repo = self.sim / "repo"
 
-    def run_role(self, role, *args, settings="X: 1\n", has_tester=True, comments=(), **env):
+    def run_role(self, role, *args, settings="X: 1\n", has_tester=True, comments=(), files=None, **env):
         """main 과 feat 브랜치가 있는 작업 저장소를 만들고 feat 에서 역할 프로그램을 돌립니다."""
         git = ["git", "-C", str(self.repo)]
         subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(self.sim / "origin.git")], check=True)
@@ -55,6 +55,9 @@ class RolesTest(unittest.TestCase):
         if has_tester:
             (self.repo / ".github/workflows/claude-test.yml").touch()
         (self.repo / "README.md").touch()
+        for path, text in (files or {}).items():
+            (self.repo / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.repo / path).write_text(text)
         for commands in (["add", "-A"], ["commit", "-qm", "base"], ["push", "-q", "origin", "main"],
                          ["checkout", "-q", "-b", "feat"]):
             subprocess.run(git + commands, check=True)
@@ -294,6 +297,33 @@ class RolesTest(unittest.TestCase):
         calls = "\n".join(run.claude_calls)
         self.assertIn("--model opus", calls)
         self.assertNotIn("--disallowedTools Agent", calls)
+
+    def eval_skill(self, **env):
+        files = {".claude/skills/code-reviewer/SKILL.md": "---\nname: code-reviewer\n---\n",
+                 ".claude/evals/code-reviewer/detect-comment/prompt.md": "리뷰해 줘\n"}
+        return self.run_role("eval", files=files, EVAL_OUT=str(self.sim / "eval"), **env)
+
+    def test_Eval_은_기준_결과보다_떨어지면_막고_PR_에_남긴다(self):
+        baseline = self.sim / "baseline.json"
+        baseline.write_text(json.dumps({"skill": "code-reviewer", "model": "sonnet", "judgeModel": "haiku", "runs": 3,
+                                        "overall": 1, "criteria": {"detect": 1, "fp": 1}, "cases": []}))
+        run = self.eval_skill(EVAL_PASS="0", EVAL_BASELINE=str(baseline), CLAUDE_PR_NUMBER="7")
+
+        self.assertEqual(run.status, 1)
+        comments = [call for call in run.calls if call.startswith("POST issues/7/comments")]
+        self.assertEqual(len(comments), 1)
+        self.assertIn("막음", comments[0])
+        self.assertIn("--model sonnet --judge-model haiku --runs 3", run.claude_calls[0])
+
+    def test_Eval_은_기본_브랜치_결과를_기록_브랜치에_쌓는다(self):
+        run = self.eval_skill(CLAUDE_EVAL_SAVE="true")
+
+        self.assertEqual(run.status, 0)
+        saved = run.remote_files["claude-eval"]
+        self.assertIn("results/code-reviewer/latest.json", saved)
+        self.assertIn("results/code-reviewer/history.json", saved)
+        self.assertIn("results/code-reviewer/failures.md", saved)
+        self.assertNotIn("README.md", saved)
 
 
 if __name__ == "__main__":

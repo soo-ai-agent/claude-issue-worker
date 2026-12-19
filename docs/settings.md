@@ -138,6 +138,21 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 | `CLAUDE_AFTER_PR`         | `"off"` 면 리뷰를 통과한 PR 의 CI 와 관문을 보지 않고 바로 사람에게 넘긴다 | `on`        |
 | `CLAUDE_MERGE_TO_DEFAULT` | `"true"` 면 기본(배포) 브랜치로 가는 PR 도 관문을 지나면 자동 병합한다  | `false`     |
 
+## 스킬 Eval
+
+`.claude/evals/<스킬>` 의 사례로 `.claude/skills/<스킬>` 을 채점한다. 자세한 흐름은 [eval/README.md](../eval/README.md).  
+전후를 견주려면 아래 셋(모델, 채점 모델, 반복)을 고정한다. 바꾸면 그다음 한 번은 견주지 않고 알리기만 한다.
+
+| 항목                       | 뜻                                                          | 적지 않으면 |
+|----------------------------|-------------------------------------------------------------|-------------|
+| `CLAUDE_EVAL_MODEL`        | 스킬을 돌릴 모델                                            | `sonnet`    |
+| `CLAUDE_EVAL_JUDGE_MODEL`  | LLM 채점기의 모델                                           | `haiku`     |
+| `CLAUDE_EVAL_RUNS`         | 사례당 반복 횟수                                            | `3`         |
+| `CLAUDE_EVAL_MARGIN`       | 기준 점수가 이전보다 이만큼(0~1)을 넘게 떨어지면 PR 을 막는다 | `0.1`       |
+| `CLAUDE_EVAL_MIN_SCORE`    | 전체 점수가 이보다 낮으면 막는다                            | `0`         |
+| `CLAUDE_EVAL_MAX_COST`     | 한 번 실행의 비용 상한(USD). 넘으면 일부만 돌고 막는다      | 없음        |
+| `CLAUDE_EVAL_CONCURRENCY`  | 동시에 돌릴 실행 수(1~8)                                    | `3`         |
+
 ## 설정 파일을 다른 경로에 두기
 
 작업 저장소의 `claude-work.yml`, `claude-test.yml`, `claude-review.yml` 의 `with:` 에 한 줄을 더한다.

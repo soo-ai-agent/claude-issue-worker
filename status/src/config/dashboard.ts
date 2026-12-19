@@ -9,6 +9,7 @@ export const NEW_ISSUE_PATH: string = "/issues/new";
 export const TOKEN_PATH: string = "/token";
 export const WORKSPACE_PATH: string = "/workspace";
 export const SETTINGS_PATH: string = "/settings";
+export const EVAL_PATH: string = "/eval";
 
 /**
  * 이슈의 작업 브랜치 이름을 돌려줍니다.

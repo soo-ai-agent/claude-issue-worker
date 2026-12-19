@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, useEffect, useRef } from "react";
+import { type JSX, type ReactNode, type SyntheticEvent, useEffect, useRef } from "react";
 
 import styles from "@styles/components/ui/confirm-dialog.module.css";
 
@@ -29,7 +29,15 @@ export function ConfirmDialog(props: ConfirmDialogProps): JSX.Element {
   }, []);
 
   return (
-    <dialog ref={dialogRef} className={styles.dialog} onClose={props.onClose}>
+    <dialog
+      ref={dialogRef}
+      className={styles.dialog}
+      // close 이벤트는 정리 함수의 dialog.close() 에도 불려, StrictMode 에서 열자마자 닫힌다. Esc 는 cancel 로 받는다
+      onCancel={(event: SyntheticEvent<HTMLDialogElement>): void => {
+        event.preventDefault();
+        props.onClose();
+      }}
+    >
       <h3 className={styles.title}>{props.title}</h3>
       {props.children}
       <footer className={styles.footer}>

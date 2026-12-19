@@ -41,6 +41,32 @@ const MERGE_FIELDS: readonly SettingField[] = [
   { name: "CLAUDE_TIME_ZONE", label: "하루를 셀 시간대", kind: FieldKind.TEXT, placeholder: "Asia/Seoul" },
 ];
 
+const EVAL_FIELDS: readonly SettingField[] = [
+  {
+    name: "CLAUDE_EVAL_MODEL",
+    label: "Eval 실행 모델",
+    kind: FieldKind.SELECT,
+    options: [["", "sonnet (기본)"], ["opus", "opus"], ["sonnet", "sonnet"], ["haiku", "haiku"]],
+    help: "스킬을 돌릴 모델이에요. 바꾸면 이전 결과와 조건이 달라져 한 번은 견주지 않아요.",
+  },
+  {
+    name: "CLAUDE_EVAL_JUDGE_MODEL",
+    label: "채점 모델",
+    kind: FieldKind.SELECT,
+    options: [["", "haiku (기본)"], ["opus", "opus"], ["sonnet", "sonnet"], ["haiku", "haiku"]],
+  },
+  { name: "CLAUDE_EVAL_RUNS", label: "사례당 반복", kind: FieldKind.TEXT, placeholder: "3" },
+  {
+    name: "CLAUDE_EVAL_MARGIN",
+    label: "떨어져도 봐주는 폭",
+    kind: FieldKind.TEXT,
+    placeholder: "0.1",
+    help: "기준 점수가 이전보다 이만큼(0~1)을 넘게 떨어지면 PR 을 막아요. LLM 채점은 매번 조금씩 흔들려요.",
+  },
+  { name: "CLAUDE_EVAL_MIN_SCORE", label: "전체 점수 최소", kind: FieldKind.TEXT, placeholder: "0" },
+  { name: "CLAUDE_EVAL_MAX_COST", label: "한 번 실행 비용 상한(USD)", kind: FieldKind.TEXT, placeholder: "비우면 없음" },
+];
+
 export function SettingsAutomationRoute(): JSX.Element {
   return (
     <>
@@ -54,6 +80,7 @@ export function SettingsAutomationRoute(): JSX.Element {
       <SettingsForm title="PR 전" fields={BEFORE_PR_FIELDS} />
       <SettingsForm title="PR 뒤 자동화" fields={AFTER_PR_FIELDS} />
       <SettingsForm title="자동 병합" fields={MERGE_FIELDS} />
+      <SettingsForm title="스킬 Eval" fields={EVAL_FIELDS} />
     </>
   );
 }
