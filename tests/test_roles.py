@@ -283,6 +283,13 @@ class RolesTest(unittest.TestCase):
         self.assertEqual(run.started("claude-work.yml"), [])
         self.assertTrue(run.labeled("claude-halted"))
 
+    def test_재작업_상한이_숫자가_아니면_기본값_3_에서_멈춘다(self):
+        run = self.run_role("review", "--pr", "17", settings='CLAUDE_MAX_ROUNDS: "3회"\n',
+                            comments=[REVIEW_COMMENT] * 3, CLAUDE_SAYS="VERDICT: CHANGES_REQUESTED")
+
+        self.assertEqual(run.started("claude-work.yml"), [])
+        self.assertTrue(run.labeled("claude-halted"))
+
     def test_제목을_인용한_코멘트는_회차로_세지_않는다(self):
         quoting = {"body": "앞선 지적: ## 🔍 Claude 코드 리뷰 — 수정"}
         run = self.run_role("review", "--pr", "17", comments=[quoting] * 3,
