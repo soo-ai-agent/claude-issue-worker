@@ -9,7 +9,7 @@ import { Icon, IconName } from "@/components/ui/icon";
 import { WORKSPACE_PATH, workspacePath } from "@/config/dashboard";
 import { useGetWorkspaces } from "@/features/workspace/hooks/use-get-workspaces";
 import type { Workspace } from "@/features/workspace/types/workspace";
-import styles from "@styles/app/routes/issues/issue/issue-layout.module.css";
+import styles from "@styles/app/routes/workspace/workspace-layout.module.css";
 
 const WORKSPACE_TABS: readonly (readonly [string, string])[] = [
   ["chat", "대화"],
@@ -40,7 +40,10 @@ export function WorkspaceLayout(): JSX.Element {
           <Icon name={IconName.ARROW_LEFT} />
         </Link>
         <h2>{workspace.name}</h2>
-        <span>{workspace.branch}{workspace.folder === "" ? "" : ` · ${workspace.folder}`}</span>
+        <span className={styles.meta}>
+          <span>브랜치 <code>{workspace.branch}</code></span>
+          {workspace.folder === "" ? null : <span>폴더 <code>{workspace.folder}</code></span>}
+        </span>
       </div>
       <SubMenu items={items} />
       <Outlet context={workspace} />

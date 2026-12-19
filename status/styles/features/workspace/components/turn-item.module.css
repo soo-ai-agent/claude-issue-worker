@@ -8,7 +8,8 @@
 .prompt {
   align-self: flex-end;
   max-width: min(560px, 85%);
-  padding: 10px 14px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--brand-line);
   border-radius: var(--radius-md);
   background: var(--brand-soft);
   color: var(--ink);
@@ -16,14 +17,16 @@
 
 .when {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-size: 12px;
+  line-height: 1.4;
   color: var(--ink-3);
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .reply {
-  padding: 12px 16px;
+  padding: var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -42,52 +45,133 @@
 }
 
 .run {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
   margin-left: auto;
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .text {
   margin: 0;
+  line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .waiting {
-  margin: 0;
+  margin: 0 0 var(--space-2);
   color: var(--ink-2);
 }
 
-.commits {
-  margin: var(--space-2) 0 0;
-  padding: var(--space-2) 0 0;
+.commitBlock {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
   border-top: 1px solid var(--line);
+}
+
+.caption {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.commits {
+  margin: 0;
+  padding: 0;
   list-style: none;
   font-size: 13px;
 }
 
-.commits a {
-  font-family: var(--font-mono);
+.commits li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
 }
 
+.commits a {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.commitMessage {
+  min-width: 0;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* 닫혀 있을 때는 가벼운 보조 줄, 펼치면 터미널 */
 .activity {
   margin-top: var(--space-2);
   overflow: hidden;
+  border: 1px solid var(--line);
   border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+
+.activity[open] {
+  border-color: transparent;
   background: var(--code-bg);
   color: var(--code-ink);
 }
 
 .activity summary {
-  padding: 8px 12px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  list-style: none;
   cursor: pointer;
+}
+
+.activity summary::-webkit-details-marker {
+  display: none;
+}
+
+.activity summary::before {
+  content: "▸";
+  width: 12px;
+  color: var(--ink-3);
+}
+
+.activity[open] summary::before {
+  content: "▾";
+  color: var(--code-muted);
+}
+
+.activity summary:hover {
+  background: var(--canvas);
+}
+
+.activity[open] summary:hover {
+  background: var(--code-surface);
+}
+
+.activity summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
+.activity[open] summary:focus-visible {
+  outline-color: #79b8ff;
 }
 
 .activity pre {
   margin: 0;
-  padding: 0 12px 12px;
+  padding: var(--space-1) 12px 12px;
   overflow-x: auto;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 20px;
 }

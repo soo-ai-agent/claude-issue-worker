@@ -50,13 +50,17 @@ export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemP
         {turn.commits.length === 0
           ? null
           : (
-            <ul className={styles.commits}>
-              {turn.commits.map((commit: TurnCommit) => (
-                <li key={commit.sha}>
-                  <a href={`https://github.com/${REPOSITORY}/commit/${commit.sha}`}>{commit.sha.slice(0, 7)}</a> {commit.message}
-                </li>
-              ))}
-            </ul>
+            <div className={styles.commitBlock}>
+              <span className={styles.caption}>커밋</span>
+              <ul className={styles.commits}>
+                {turn.commits.map((commit: TurnCommit) => (
+                  <li key={commit.sha}>
+                    <a href={`https://github.com/${REPOSITORY}/commit/${commit.sha}`}>{commit.sha.slice(0, 7)}</a>
+                    <span className={styles.commitMessage}>{commit.message}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         {turn.activity === ""
           ? null

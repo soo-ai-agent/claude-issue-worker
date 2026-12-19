@@ -10,22 +10,48 @@
 
 .folder,
 .file {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
   width: 100%;
-  min-height: 28px;
+  min-height: 32px;
   padding: 4px 8px;
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
 .folder {
-  font-weight: 500;
+  font-weight: 600;
+  list-style: none;
+}
+
+.folder::-webkit-details-marker {
+  display: none;
+}
+
+/* 펼침 표시: 닫히면 ▸, 열리면 아래로 돌린다 */
+.folder::before {
+  content: "▸";
+  flex: none;
+  width: 12px;
+  color: var(--ink-3);
+  transition: transform 0.15s;
+}
+
+details[open] > .folder::before {
+  transform: rotate(90deg);
+}
+
+/* 파일 이름이 폴더 이름과 같은 자리에서 시작하게 한다 */
+.file {
+  padding-left: 24px;
 }
 
 .file:hover,
@@ -36,6 +62,24 @@
 .file[aria-current] {
   background: var(--brand-soft);
   color: var(--brand-ink);
+  font-weight: 500;
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+
+.file[aria-current]:focus-visible {
+  box-shadow: inset 3px 0 0 var(--brand), var(--shadow-focus);
+}
+
+.folder:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder::before {
+    transition: none;
+  }
 }
 
 @media (max-width: 600px) {

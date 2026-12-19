@@ -6,12 +6,22 @@
 }
 
 .threads {
+  position: sticky;
+  top: var(--space-3);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  max-height: calc(100vh - 160px);
+  /* 포커스 링이 스크롤 칸에 잘리지 않게 안쪽 여백을 둔다 */
+  margin: -4px;
+  padding: 4px;
+  overflow: auto;
 }
 
 .threadList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -21,9 +31,11 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: 2px;
   width: 100%;
   height: auto;
-  padding: 8px 10px;
+  min-height: 48px;
+  padding: var(--space-2) 12px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -35,14 +47,19 @@
 }
 
 .threadButton[aria-current] {
-  background: var(--brand-soft);
-  color: var(--brand-ink);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--brand), var(--shadow-xs);
+}
+
+.threadButton[aria-current]:focus-visible {
+  box-shadow: inset 3px 0 0 var(--brand), var(--shadow-focus);
 }
 
 .threadTitle {
   overflow: hidden;
   max-width: 100%;
-  font-weight: 500;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -50,6 +67,7 @@
 .threadTime {
   font-size: 12px;
   color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
 }
 
 .conversation {
@@ -92,18 +110,65 @@
 
 .composerFoot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-2);
 }
 
 .hint {
   flex: 1;
+  min-width: 0;
   font-size: 13px;
+  line-height: 1.5;
   color: var(--ink-2);
 }
 
 @media (max-width: 800px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 좁은 화면에서는 대화 목록을 가로로 넘기는 한 줄로 둔다 */
+  .threads {
+    position: static;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .threadList {
+    flex-direction: row;
+    gap: var(--space-2);
+    margin: -4px;
+    padding: 4px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .threadList li {
+    flex: 0 0 min(240px, 80%);
+    scroll-snap-align: start;
+  }
+
+  .threadButton {
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+  }
+
+  .threadButton[aria-current] {
+    border-color: var(--brand-line);
+  }
+}
+
+@media (max-width: 600px) {
+  .hint {
+    flex: 1 1 100%;
+  }
+
+  .composerFoot > button {
+    flex: 1;
+    min-height: 44px;
   }
 }
