@@ -61,6 +61,19 @@ PY
     stop_with_message "설정 파일을 읽지 못했어요 — YAML 문법과 PyYAML 설치를 확인하세요"
   fi
   . "$settings_script"
+  export_mcp_env
+}
+
+# 워크플로가 넘긴 비밀 CLAUDE_MCP_ENV(한 줄에 이름=값)를 내보내 .mcp.json 의 ${이름} 이 풀리게 한다
+export_mcp_env() {
+  local line
+  while IFS= read -r line; do
+    line="${line%$'\r'}"
+    if [[ "${line%%=*}" =~ ^[A-Za-z_][A-Za-z0-9_]*$ && "$line" == *=* ]]; then
+      export "$line"
+    fi
+  done <<< "${CLAUDE_MCP_ENV:-}"
+  unset CLAUDE_MCP_ENV
 }
 
 # 테스터와 리뷰어는 PR 브랜치를 꺼내 둔다. 설정 파일과 .mcp.json 은 기본 브랜치의 것을 읽게 해서

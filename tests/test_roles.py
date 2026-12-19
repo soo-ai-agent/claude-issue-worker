@@ -188,6 +188,13 @@ class RolesTest(unittest.TestCase):
         self.assertIn("tests/a.py", run.remote_files["feat"])
         self.assertEqual(len(run.started("claude-review.yml")), 1)
 
+    def test_CLAUDE_MCP_ENV_의_이름과_값을_내보낸다(self):
+        settings = 'CLAUDE_TEST_COMMAND: "test \\"$MCP_TOKEN\\" = abc"\nCLAUDE_TEST_PATHS: "tests/*"\n'
+        run = self.run_role("test", "--pr", "17", settings=settings, CLAUDE_SAYS="VERDICT: PASSED",
+                            CLAUDE_MCP_ENV="MCP_TOKEN=abc\nbad line\n")
+
+        self.assertEqual(len(run.started("claude-review.yml")), 1)
+
     def test_테스트_명령이_실패하면_일꾼에게_재작업을_시킨다(self):
         settings = 'CLAUDE_TEST_COMMAND: "false"\nCLAUDE_TEST_PATHS: "tests/*"\n'
         run = self.run_role("test", "--pr", "17", settings=settings, CLAUDE_SAYS="VERDICT: PASSED")
