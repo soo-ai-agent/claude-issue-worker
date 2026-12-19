@@ -57,43 +57,65 @@ import styles from "@styles/app/routes/eval.module.css";
 const LATEST: EvalSource = { kind: EvalSourceKind.LATEST };
 
 /** 점수 추이 표입니다. 추이 차트의 값을 글로도 읽게 합니다. */
+function conditionOf(point: EvalPoint): string {
+  return `${point.model} · 채점 ${point.judgeModel} · ${point.runs}회`;
+}
+
+// 바뀐 만큼의 부호. 색과 +/- 글자로 함께 알린다
+function signOf(now: number | null, before: number | null): number {
+  if (now === null || before === null) {
+    return 0;
+  }
+  return Math.sign(Math.round((now - before) * 100));
+}
+
 function HistoryTable({ history }: { history: readonly EvalPoint[] }): JSX.Element {
   const newestFirst: EvalPoint[] = [...history].reverse();
+  // 모든 회차의 조건이 같으면 같은 글자가 줄마다 되풀이되어 표 위에 한 번만 적는다
+  const conditions: Set<string> = new Set(newestFirst.map(conditionOf));
+  const sameCondition: string | null = conditions.size === 1 ? [...conditions][0] : null;
   return (
-    <div className={tableStyles.scroll}>
-      <table className={tableStyles.table}>
-        <thead>
-          <tr>
-            <th>커밋</th>
-            <th>때</th>
-            {CRITERIA.map((criterion: Criterion) => <th key={criterion}>{CRITERION_LABELS[criterion]}</th>)}
-            <th>전체</th>
-            <th>조건</th>
-            <th>비용</th>
-          </tr>
-        </thead>
-        <tbody>
-          {newestFirst.map((point: EvalPoint, index: number) => {
-            const before: EvalPoint | undefined = newestFirst[index + 1];
-            return (
-              <tr key={point.sha}>
-                <td><a href={`https://github.com/${REPOSITORY}/commit/${point.sha}`}><code>{point.sha.slice(0, 7)}</code></a></td>
-                <td>{dayText(point.at)} {clockText(point.at)}</td>
-                {CRITERIA.map((criterion: Criterion) => (
-                  <td key={criterion}>
-                    {percentText(scoreOf(point.criteria, criterion))}
-                    <span className={styles.change}>{before ? changeText(scoreOf(point.criteria, criterion), scoreOf(before.criteria, criterion)) : ""}</span>
-                  </td>
-                ))}
-                <td><strong>{percentText(point.overall)}</strong></td>
-                <td>{point.model} · 채점 {point.judgeModel} · {point.runs}회</td>
-                <td>${point.costUsd.toFixed(2)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+    <>
+      {sameCondition === null ? null : <p className={styles.note}>모든 회차의 조건: {sameCondition}</p>}
+      <div className={tableStyles.scroll}>
+        <table className={tableStyles.table}>
+          <thead>
+            <tr>
+              <th>커밋</th>
+              <th>때</th>
+              {CRITERIA.map((criterion: Criterion) => <th key={criterion} className={styles.num}>{CRITERION_LABELS[criterion]}</th>)}
+              <th className={styles.num}>전체</th>
+              {sameCondition === null ? <th>조건</th> : null}
+              <th className={styles.num}>비용</th>
+            </tr>
+          </thead>
+          <tbody>
+            {newestFirst.map((point: EvalPoint, index: number) => {
+              const before: EvalPoint | undefined = newestFirst[index + 1];
+              return (
+                <tr key={point.sha}>
+                  <td><a href={`https://github.com/${REPOSITORY}/commit/${point.sha}`}><code>{point.sha.slice(0, 7)}</code></a></td>
+                  <td>{dayText(point.at)} {clockText(point.at)}</td>
+                  {CRITERIA.map((criterion: Criterion) => {
+                    const now: number | null = scoreOf(point.criteria, criterion);
+                    const was: number | null = before ? scoreOf(before.criteria, criterion) : null;
+                    return (
+                      <td key={criterion} className={styles.num}>
+                        {percentText(now)}
+                        <span className={styles.change} data-sign={signOf(now, was)}>{before ? changeText(now, was) : ""}</span>
+                      </td>
+                    );
+                  })}
+                  <td className={styles.num}><strong>{percentText(point.overall)}</strong></td>
+                  {sameCondition === null ? <td>{conditionOf(point)}</td> : null}
+                  <td className={styles.num}>${point.costUsd.toFixed(2)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 
@@ -222,14 +244,18 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
     <>
       <section className={styles.summary}>
         <div className={styles.summaryLine}>
-          <h3>
-            <code>{skill}</code>
-            <span className={styles.route}>
-              기준 <code>{baselineLabel}</code> → 후보 <code>{candidateLabel}</code>
-            </span>
-          </h3>
-          <span className={styles.condition}>{candidate.model} · 채점 {candidate.judgeModel} · 사례당 {candidate.runs}회</span>
-          <StatusBadge tone={needsReview ? StatusTone.FAILED : StatusTone.DONE} label={needsReview ? `검토 필요 · 회귀 ${regressions}` : "통과"} />
+          <div className={styles.summaryMain}>
+            <h3>
+              <code>{skill}</code>
+              <span className={styles.route}>
+                기준 <code>{baselineLabel}</code> → 후보 <code>{candidateLabel}</code>
+              </span>
+            </h3>
+            <div className={styles.summaryMeta}>
+              <StatusBadge tone={needsReview ? StatusTone.FAILED : StatusTone.DONE} label={needsReview ? `검토 필요 · 회귀 ${regressions}` : "통과"} />
+              <span className={styles.condition}>{candidate.model} · 채점 {candidate.judgeModel} · 사례당 {candidate.runs}회</span>
+            </div>
+          </div>
           {candidateSource.kind === EvalSourceKind.LATEST && candidate.cases.some((evalCase) => evalCase.failures.length > 0) ? <span className={styles.fix}><FixButton skill={skill} /></span> : null}
         </div>
         {candidate.partial ? <p className={styles.warn}>비용 한도나 인증 문제로 일부만 돈 결과예요.</p> : null}
@@ -252,7 +278,7 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
         </section>
         <section className={styles.panel}>
           <h3>채점기별 통과율</h3>
-          <RateBars rows={gateRates(candidate, comparable, columns)} labelOf={(name: string): string => name} unit={MetricUnit.PERCENT} />
+          <RateBars rows={gateRates(candidate, comparable, columns)} labelOf={(name: string): string => name} unit={MetricUnit.PERCENT} isCodeName />
         </section>
       </div>
 
@@ -281,9 +307,10 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
 
       <footer className={styles.sources}>
         <h3>출처</h3>
-        <p>
-          <code>{EVAL_BRANCH}</code> 브랜치: {sources.map((path: string) => <code key={path}>{path}</code>)}
-        </p>
+        <p><code>{EVAL_BRANCH}</code> 브랜치의 파일</p>
+        <ul>
+          {sources.map((path: string) => <li key={path}><code>{path}</code></li>)}
+        </ul>
       </footer>
 
       {opened === undefined

@@ -69,7 +69,7 @@ export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps): JSX.Ele
             <tr>
               <th rowSpan={2}>사례</th>
               {gateCount === 0 ? null : <th colSpan={gateCount} className={styles.group}>채점기 · 통과/실패</th>}
-              <th colSpan={columns.length - gateCount} className={styles.group}>기준 · 강함 S / 보통 A / 약함 W</th>
+              <th colSpan={columns.length - gateCount} className={styles.group}>기준 · S 강함 · A 보통 · W 약함</th>
             </tr>
             <tr>
               {columns.map((column: MatrixColumn) => (

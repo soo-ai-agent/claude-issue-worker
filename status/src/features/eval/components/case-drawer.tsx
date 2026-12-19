@@ -138,8 +138,8 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
         <dl className={styles.counters}>
           <div><dt>채점 통과</dt><dd>{diff.gatesPassed}/{diff.gatesTotal}</dd></div>
           <div><dt>기준 평균</dt><dd>{valueText(diff.axisMean, MetricUnit.SCORE)}</dd></div>
-          <div><dt>회귀</dt><dd data-change={CellChange.REGRESSED}>▼{diff.regressed}</dd></div>
-          <div><dt>개선</dt><dd data-change={CellChange.IMPROVED}>▲{diff.improved}</dd></div>
+          <div><dt>회귀</dt><dd data-change={diff.regressed > 0 ? CellChange.REGRESSED : undefined}>▼{diff.regressed}</dd></div>
+          <div><dt>개선</dt><dd data-change={diff.improved > 0 ? CellChange.IMPROVED : undefined}>▲{diff.improved}</dd></div>
         </dl>
         <div className={styles.outputs}>
           <Output label={`기준 ${baselineLabel}의 답`} text={diff.before?.output ?? ""} />

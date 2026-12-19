@@ -8,6 +8,8 @@ interface RateBarsProps {
   readonly rows: readonly RateRow[];
   readonly labelOf: (name: string) => string;
   readonly unit: MetricUnit;
+  /** 이름이 채점기 이름(코드)이면 고정폭 글꼴로 씁니다. */
+  readonly isCodeName?: boolean;
 }
 
 function widthOf(value: number | null): string {
@@ -15,7 +17,7 @@ function widthOf(value: number | null): string {
 }
 
 /** 0~1 지표를 줄마다 막대로 봅니다. 막대는 후보, 세로 눈금은 기준 결과입니다. */
-export function RateBars({ rows, labelOf, unit }: RateBarsProps): JSX.Element {
+export function RateBars({ rows, labelOf, unit, isCodeName = false }: RateBarsProps): JSX.Element {
   return (
     <div>
       <ul className={styles.legend} aria-hidden="true">
@@ -33,7 +35,7 @@ export function RateBars({ rows, labelOf, unit }: RateBarsProps): JSX.Element {
               tabIndex={0}
               title={`${label} · 후보 ${valueText(row.now, unit)} · 기준 ${valueText(row.before, unit)}`}
             >
-              <span className={styles.name}>{label}</span>
+              <span className={styles.name} data-kind={isCodeName ? "gate" : "axis"}>{label}</span>
               <span className={styles.track}>
                 {row.now === null ? null : <span className={styles.bar} style={{ width: widthOf(row.now) }} />}
                 {row.before === null ? null : <span className={styles.tick} style={{ left: widthOf(row.before) }} />}

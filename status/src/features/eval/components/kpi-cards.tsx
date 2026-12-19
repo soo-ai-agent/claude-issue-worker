@@ -16,6 +16,10 @@ function Sparkline({ kpi }: { kpi: Kpi }): JSX.Element | null {
   const isRatio: boolean = kpi.unit === MetricUnit.PERCENT || kpi.unit === MetricUnit.SCORE;
   const domain: Domain = isRatio ? RATIO_DOMAIN : domainOf(kpi.trend);
   const points: (Point | null)[] = linePoints(kpi.trend, SPARK_WIDTH, SPARK_HEIGHT, domain, SPARK_INSET);
+  // 값이 있는 점이 둘보다 적으면 선 없이 점 하나만 남아 읽을 수 없다
+  if (points.filter((point: Point | null) => point !== null).length < 2) {
+    return null;
+  }
   const last: Point | null = points[points.length - 1];
   return (
     <svg className={styles.spark} viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`} aria-hidden="true">
