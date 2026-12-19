@@ -84,6 +84,11 @@ export function updateIssue(change: IssueChange): Promise<Issue> {
   return api.patch<Issue, NewIssue>(`${ISSUES_PATH}/${change.issueNumber}`, { title: change.title, body: change.body });
 }
 
+/** 이슈에 코멘트를 남깁니다. 쓰기 권한자의 코멘트는 엔진이 답이나 다시 착수하라는 요청으로 읽습니다. */
+export function createComment(issueNumber: number, body: string): Promise<Comment> {
+  return api.post<Comment, { body: string }>(`${ISSUES_PATH}/${issueNumber}/comments`, { body: body });
+}
+
 /** 이슈를 닫습니다. GitHub 은 이슈를 지우지 못하게 하므로 닫는 것이 지우기입니다. */
 export function closeIssue(issueNumber: number): Promise<Issue> {
   return api.patch<Issue, { state: string }>(`${ISSUES_PATH}/${issueNumber}`, { state: "closed" });

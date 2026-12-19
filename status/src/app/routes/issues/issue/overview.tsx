@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 import { useOutletContext } from "react-router-dom";
 
+import { CommentForm } from "@/features/dashboard/components/comment-form";
 import { LatestActivity } from "@/features/dashboard/components/latest-activity";
 import { StageFlow } from "@/features/dashboard/components/stage-flow";
 import type { StageState } from "@/features/dashboard/types/stage";
@@ -31,6 +32,7 @@ export function IssueOverviewRoute(): JSX.Element {
       <ul>
         {checklist.map((item: string) => <li key={item}>{item}</li>)}
       </ul>
+      <CommentForm issueNumber={detail.issue.number} />
     </section>
   );
 }
