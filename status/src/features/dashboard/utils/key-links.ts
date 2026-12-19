@@ -24,13 +24,7 @@ export function githubTokenUrl(repository: string = REPOSITORY): string {
   return `https://github.com/settings/personal-access-tokens/new?${query.toString()}`;
 }
 
-export const ANTHROPIC_KEY_URL: string = "https://platform.claude.com/settings/keys";
-
 /** 붙여 넣은 글이 GitHub 토큰처럼 생겼는지 봅니다. 틀려도 저장은 GitHub 이 최종 판단합니다. */
 export function looksLikeGithubToken(text: string): boolean {
   return /^(github_pat_|ghp_)\S+$/.test(text.trim());
-}
-
-export function looksLikeAnthropicKey(text: string): boolean {
-  return /^sk-ant-\S+$/.test(text.trim());
 }

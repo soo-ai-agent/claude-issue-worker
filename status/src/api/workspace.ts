@@ -14,6 +14,7 @@ const WORKFLOW_PATH: string = "/actions/workflows/claude-workspace.yml";
 export const workspaceQueryKeys = {
   list: ["workspaces"] as const,
   threads: (name: string) => ["workspace-threads", name] as const,
+  thread: (name: string, id: string) => ["workspace-thread", name, id] as const,
   runs: ["workspace-runs"] as const,
   tree: (branch: string) => ["workspace-tree", branch] as const,
   file: (branch: string, path: string) => ["workspace-file", branch, path] as const,
@@ -96,6 +97,16 @@ async function fetchThread(entry: ContentEntry): Promise<Thread | null> {
   return thread;
 }
 
+/** 대화 하나를 읽습니다. 역할이 아직 기록을 남기지 않았으면 null 입니다. */
+export async function fetchThreadById(name: string, id: string): Promise<Thread | null> {
+  const file: TextFile | null = await fetchTextFile(`threads/${name}/${id}.json`, LOG_BRANCH);
+  if (file === null) {
+    return null;
+  }
+  const saved: Omit<Thread, "id"> = JSON.parse(file.text);
+  return { id: id, title: saved.title, turns: saved.turns };
+}
+
 export async function fetchThreads(name: string): Promise<readonly Thread[]> {
   const entries: readonly ContentEntry[] = await fetchFolder(`threads/${name}`, LOG_BRANCH);
   const threads: (Thread | null)[] = await Promise.all(entries.map(fetchThread));
@@ -116,6 +127,10 @@ export async function fetchWorkspaceRuns(): Promise<readonly WorkflowRun[]> {
 }
 
 export async function sendMessage(message: Message): Promise<void> {
+  // 역할은 대화를 기록 브랜치에 쓰므로 처음 쓰는 저장소면 먼저 만든다
+  if (!(await hasLogBranch())) {
+    await createLogBranch("[]");
+  }
   const repository: Repository = await api.get<Repository>("");
   await api.trigger(`${WORKFLOW_PATH}/dispatches`, {
     ref: repository.default_branch,
@@ -125,6 +140,8 @@ export async function sendMessage(message: Message): Promise<void> {
       folder: message.workspace.folder,
       thread: message.threadId,
       prompt: message.prompt,
+      // 예전 호출 워크플로에는 mode 입력이 없어 쓸 때만 보낸다
+      ...(message.mode === undefined ? {} : { mode: message.mode }),
     },
   });
 }

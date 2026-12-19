@@ -70,6 +70,12 @@
 
 .composerActions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   gap: var(--space-2, 8px);
+}
+
+.composerActions .hint {
+  margin-right: auto;
+  font-size: 13px;
 }

@@ -7,9 +7,7 @@ import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { HOME_PATH, REPOSITORY } from "@/config/dashboard";
-import { AnthropicKeyForm } from "@/features/dashboard/components/anthropic-key-form";
 import { githubTokenUrl, looksLikeGithubToken } from "@/features/dashboard/utils/key-links";
-import { loadAnthropicKey, removeAnthropicKey } from "@/lib/anthropic-key";
 import { loadToken, removeToken } from "@/lib/token";
 import styles from "@styles/app/routes/form.module.css";
 
@@ -19,7 +17,6 @@ export function TokenRoute(): JSX.Element {
   const [token, setToken] = useState<string>("");
   const [hasToken, setHasToken] = useState<boolean>(() => loadToken() !== "");
   const [isRemoving, setIsRemoving] = useState<boolean>(false);
-  const [anthropicKey, setAnthropicKey] = useState<string>(loadAnthropicKey);
 
   const saveMutation: UseMutationResult<void, Error, string> = useMutation({
     mutationFn: saveTokenIfValid,
@@ -44,12 +41,11 @@ export function TokenRoute(): JSX.Element {
 
   return (
     <section>
-      <PageHeader title="토큰과 키" description="대시보드가 쓰는 토큰과 키예요. 둘 다 이 브라우저에만 저장돼요.">
+      <PageHeader title="토큰" description="GitHub 에서 읽고 쓸 때 쓰는 토큰이에요. 토큰은 이 브라우저에만 저장돼요.">
         {hasToken
           ? <button type="button" data-variant="danger" onClick={(): void => setIsRemoving(true)}>토큰 지우기</button>
           : null}
       </PageHeader>
-      <h3>GitHub 토큰</h3>
       {hasToken
         ? <p>이 브라우저에 토큰이 저장되어 있어요. 새 토큰을 넣으면 바뀌어요.</p>
         : <p>GitHub 에서 읽으려면 토큰을 넣어 주세요.</p>}
@@ -88,15 +84,6 @@ export function TokenRoute(): JSX.Element {
         </div>
       </form>
       {saveMutation.isError ? <QueryErrorNotice error={saveMutation.error} /> : null}
-      <h3>Anthropic API 키 <small>새 이슈를 대화로 다듬을 때만 써요 (선택)</small></h3>
-      {anthropicKey === ""
-        ? <AnthropicKeyForm onSaved={setAnthropicKey} />
-        : (
-          <p>
-            이 브라우저에 키가 저장되어 있어요.{" "}
-            <button type="button" onClick={(): void => { removeAnthropicKey(); setAnthropicKey(""); }}>키 지우기</button>
-          </p>
-        )}
       {isRemoving ? (
         <ConfirmDialog
           title="토큰을 지울까요?"

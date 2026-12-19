@@ -383,6 +383,19 @@ class RolesTest(unittest.TestCase):
         self.assertEqual(len(logs), 1)
         self.assertIn('"sha":"old"', logs[0])
 
+    def test_이슈_초안_대화는_읽기만_하고_기록만_남긴다(self):
+        run = self.workspace(CLAUDE_MODE="issue-draft", CLAUDE_WORKSPACE="_issue-draft", CLAUDE_BRANCH="claude-draft/t1",
+                             CLAUDE_WRITES="src/a.ts", CLAUDE_SAYS="<issue>\n# 제목\n## 완료 기준\n- [ ] 된다\n</issue>")
+
+        self.assertEqual(run.status, 0)
+        self.assertNotIn("claude-draft/t1", run.remote_files)
+        calls = "\n".join(run.claude_calls)
+        self.assertIn("--allowedTools Read,Glob,Grep", calls)
+        self.assertIn("Edit,Write", calls)
+        self.assertNotIn("git commit", calls)
+        saves = [call for call in run.calls if call.startswith("PUT contents/threads/_issue-draft/t1.json")]
+        self.assertEqual(len(saves), 2)
+
     def test_작업_공간이_설정_파일을_고치면_올리지_않는다(self):
         run = self.workspace(CLAUDE_WRITES=".github/claude.yml")
 
