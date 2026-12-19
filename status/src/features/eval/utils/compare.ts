@@ -243,6 +243,17 @@ export function regressionCount(diffs: readonly CaseDiff[]): number {
   return diffs.reduce((sum: number, diff: CaseDiff) => sum + diff.regressed, 0);
 }
 
+/** 한 커밋에 한 줄만 남깁니다. 예전 엔진은 같은 커밋을 다시 돌리면 줄을 더 붙였고, 그 커밋의 파일은 뒤 줄의 결과입니다. */
+export function uniqueHistory(history: readonly EvalPoint[]): EvalPoint[] {
+  return history.filter((point: EvalPoint, index: number) => history.findLastIndex((found: EvalPoint) => found.sha === point.sha) === index);
+}
+
+/** 기본 브랜치 최신과 견줄 기본 기준입니다. 최신과 다른 커밋 가운데 막음 결과가 아닌 가장 최근 것입니다. */
+export function previousPointOf(history: readonly EvalPoint[]): EvalPoint | undefined {
+  const latest: EvalPoint | undefined = history.at(-1);
+  return history.findLast((point: EvalPoint) => point.sha !== latest?.sha && !point.partial);
+}
+
 /** 모델, 채점 모델, 반복 횟수가 같아야 차이를 스킬 탓으로 볼 수 있습니다. 엔진의 compare.js 와 같은 규칙입니다. */
 export function isSameCondition(now: EvalPoint, before: EvalPoint): boolean {
   return now.model === before.model && now.judgeModel === before.judgeModel && now.runs === before.runs;

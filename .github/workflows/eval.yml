@@ -55,7 +55,13 @@ jobs:
         # 사례가 있는 스킬마다 돌리고, 하나라도 떨어졌으면 실패해요
         run: |
           failed=0
-          for dir in .claude/evals/*/; do
+          shopt -s nullglob
+          dirs=(.claude/evals/*/)
+          if [ ${#dirs[@]} -eq 0 ]; then
+            echo "::notice::평가 사례가 없어요(.claude/evals/<스킬>). 채점할 스킬이 없어 끝내요."
+            exit 0
+          fi
+          for dir in "${dirs[@]}"; do
             skill=$(basename "$dir")
             CLAUDE_EVAL_SKILL="$skill" EVAL_OUT="/tmp/skill-eval/$skill" /tmp/engine/eval/eval || failed=1
           done

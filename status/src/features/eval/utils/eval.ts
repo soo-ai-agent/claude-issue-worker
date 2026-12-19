@@ -103,6 +103,7 @@ export function scoreOf(scores: CriterionScores, criterion: Criterion): number |
 export function fixIssueOf(skill: string, failureLog: string): NewIssue {
   const body: string = [
     `\`.claude/evals/${skill}\` 의 Eval 에서 떨어진 사례를 아래 실패 로그로 보고 \`.claude/skills/${skill}/SKILL.md\` 를 고쳐 주세요.`,
+    "이 저장소에 그 파일이 없으면 Eval 은 공유 스킬 저장소의 스킬로 채점했어요. 그때는 공유 스킬 저장소의 같은 경로를 고치고, 이 저장소에 복사본을 만들지 않아요.",
     "",
     "- `.claude/evals/` 의 사례와 채점 기준은 고치지 않아요. 시험을 바꾸면 전후를 견줄 수 없어요.",
     "- 실패한 사례에만 맞는 문장(사례의 파일 이름, 함수 이름)을 넣지 않아요. 같은 종류의 다른 코드에도 통하는 규칙으로 고쳐요.",
@@ -111,7 +112,7 @@ export function fixIssueOf(skill: string, failureLog: string): NewIssue {
     "",
     "## 완료 기준",
     "",
-    `- [ ] \`.claude/skills/${skill}/SKILL.md\` 만 고친다`,
+    `- [ ] \`.claude/skills/${skill}/SKILL.md\` 만 고친다(이 저장소에 없으면 공유 스킬 저장소의 같은 파일)`,
     "- [ ] 실패 로그의 사례가 통과하도록 원인이 된 규칙을 고친다",
     "",
     failureLog,

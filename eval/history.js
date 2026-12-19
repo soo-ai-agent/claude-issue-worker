@@ -3,8 +3,10 @@
 const fs = require("fs");
 
 const [historyPath, summaryPath] = process.argv.slice(2);
-const history = fs.existsSync(historyPath) ? JSON.parse(fs.readFileSync(historyPath, "utf8")) : [];
 const summary = JSON.parse(fs.readFileSync(summaryPath, "utf8"));
+// 새 커밋 없이 다시 돌리면 같은 sha 다. 앞 줄을 지워 한 커밋에 한 줄만 둔다
+const history = (fs.existsSync(historyPath) ? JSON.parse(fs.readFileSync(historyPath, "utf8")) : [])
+  .filter((point) => point.sha !== summary.sha);
 history.push({
   sha: summary.sha,
   at: summary.at,
@@ -12,6 +14,7 @@ history.push({
   judgeModel: summary.judgeModel,
   runs: summary.runs,
   costUsd: summary.costUsd,
+  partial: summary.partial,
   overall: summary.overall,
   criteria: summary.criteria,
   gatePassRate: summary.gatePassRate,

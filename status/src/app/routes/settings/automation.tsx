@@ -79,6 +79,7 @@ const EVAL_FIELDS: readonly SettingField[] = [
   },
   { name: "CLAUDE_EVAL_MIN_SCORE", label: "전체 점수 최소", kind: FieldKind.TEXT, placeholder: "0" },
   { name: "CLAUDE_EVAL_MAX_COST", label: "한 번 실행 비용 상한(USD)", kind: FieldKind.TEXT, placeholder: "비우면 없음" },
+  { name: "CLAUDE_EVAL_WORKFLOW", label: "Eval 워크플로 파일", kind: FieldKind.TEXT, placeholder: "claude-eval.yml" },
 ];
 
 export function SettingsAutomationRoute(): JSX.Element {
