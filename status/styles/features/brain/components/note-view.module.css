@@ -1,0 +1,185 @@
+.note {
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.path {
+  margin: 2px 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+
+.properties {
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.properties h4 {
+  margin: 0 0 var(--space-1);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.properties dl {
+  margin: 0;
+}
+
+.property {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: 4px 0;
+  font-size: 13px;
+}
+
+.property dt {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.property dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 12.5px;
+  line-height: 22px;
+}
+
+.chip[data-tag] {
+  border-color: transparent;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+.markdown {
+  overflow-wrap: anywhere;
+}
+
+.markdown pre {
+  padding: var(--space-3);
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.markdown img {
+  max-width: 100%;
+}
+
+.markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.markdown th,
+.markdown td {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+}
+
+.markdown blockquote,
+.markdown :global(.markdown-alert) {
+  margin: var(--space-3) 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--brand);
+  border-radius: var(--radius-xs);
+  background: var(--brand-soft);
+}
+
+.markdown :global(.markdown-alert-title) {
+  margin: 0 0 4px;
+  font-weight: 600;
+  color: var(--brand-ink);
+}
+
+.markdown :global(.markdown-alert-title) svg {
+  display: none;
+}
+
+/* GitHub 이 제목 옆에 다는 고리 아이콘은 이 화면에서 쓸 데가 없다 */
+.markdown :global(.anchor) {
+  display: none;
+}
+
+.wikilink {
+  color: var(--brand-ink);
+  font-weight: 500;
+}
+
+.ghost {
+  color: var(--ink-3);
+  text-decoration: underline dashed;
+  cursor: help;
+}
+
+.footer {
+  margin-top: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.counts {
+  margin: 0 0 var(--space-2);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+.backlinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.backlinks button {
+  height: var(--control-sm);
+  padding: 0 10px;
+  font-size: 13px;
+  white-space: normal;
+}
+
+@media (max-width: 600px) {
+  .note {
+    padding: var(--space-3);
+  }
+
+  .property {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

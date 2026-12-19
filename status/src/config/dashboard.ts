@@ -10,6 +10,7 @@ export const TOKEN_PATH: string = "/token";
 export const WORKSPACE_PATH: string = "/workspace";
 export const SETTINGS_PATH: string = "/settings";
 export const EVAL_PATH: string = "/eval";
+export const BRAIN_PATH: string = "/brain";
 
 /**
  * 이슈의 작업 브랜치 이름을 돌려줍니다.
@@ -41,4 +42,14 @@ export function issuePath(issueNumber: number, tab: string): string {
  */
 export function workspacePath(name: string, tab: string): string {
   return `${WORKSPACE_PATH}/${name}/${tab}`;
+}
+
+/**
+ * 브레인 화면에서 노트 하나를 여는 주소를 돌려줍니다.
+ *
+ * @param path - 저장소 맨 위에서 본 노트 경로.
+ * @returns 라우터 경로.
+ */
+export function brainNotePath(path: string): string {
+  return `${BRAIN_PATH}?note=${encodeURIComponent(path)}`;
 }

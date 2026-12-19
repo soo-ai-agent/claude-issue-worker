@@ -13,6 +13,7 @@ export enum IconName {
   WORKSPACE = "workspace",
   SETTINGS = "settings",
   EVAL = "eval",
+  BRAIN = "brain",
   ARROW_LEFT = "arrow-left",
 }
 
@@ -27,6 +28,7 @@ const PATHS: Record<IconName, string> = {
   [IconName.TOKEN]: "M15 7a4 4 0 1 1-3.5 6L4 20.5 3.5 17l2-2-1.5-1.5 2-2 1.5 1.5 2.5-2.5A4 4 0 0 1 15 7ZM16 8h.01",
   [IconName.WORKSPACE]: "M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM8 13h4M8 16h7",
   [IconName.EVAL]: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 14h9",
+  [IconName.BRAIN]: "M9.5 5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M2.5 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M16.5 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M10.8 7.2l-4.6 8.6M13.2 7.2l4.6 8.6M7.5 18h9",
   [IconName.SETTINGS]: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4",
   [IconName.ARROW_LEFT]: "M19 12H5M12 19l-7-7 7-7",
 };
