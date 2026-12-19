@@ -91,7 +91,7 @@ async function fetchThread(entry: ContentEntry): Promise<Thread | null> {
     return null;
   }
   const saved: Omit<Thread, "id"> = JSON.parse(file.text);
-  const thread: Thread = { id: entry.name.replace(/\.json$/, ""), title: saved.title, turns: saved.turns };
+  const thread: Thread = { ...saved, id: entry.name.replace(/\.json$/, "") };
   // 목록을 읽은 뒤 파일이 또 바뀌었을 수 있어 읽은 파일의 sha 로 기억한다
   threadCache.set(entry.path, { sha: file.sha, thread: thread });
   return thread;
@@ -104,7 +104,26 @@ export async function fetchThreadById(name: string, id: string): Promise<Thread 
     return null;
   }
   const saved: Omit<Thread, "id"> = JSON.parse(file.text);
-  return { id: id, title: saved.title, turns: saved.turns };
+  return { ...saved, id: id };
+}
+
+/**
+ * 이슈 초안 대화에 만든 이슈 번호를 적습니다. 역할은 기록을 쓸 때 다른 필드를 그대로 두므로 지워지지 않습니다.
+ * 그사이 역할이 기록을 고쳤으면 GitHub 이 409 로 거절합니다.
+ */
+export async function markThreadIssue(name: string, id: string, issue: number): Promise<void> {
+  const path: string = `threads/${name}/${id}.json`;
+  const file: TextFile | null = await fetchTextFile(path, LOG_BRANCH);
+  if (file === null) {
+    return;
+  }
+  await saveTextFile({
+    path: path,
+    text: JSON.stringify({ ...JSON.parse(file.text), issue: issue }, null, 2),
+    sha: file.sha,
+    message: `chore:이슈 초안 대화를 #${issue} 로 만듦`,
+    branch: LOG_BRANCH,
+  });
 }
 
 /** 대화 기록 파일을 지웁니다. 이미 없으면 그대로 둡니다. */

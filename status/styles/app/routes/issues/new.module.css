@@ -269,8 +269,19 @@
   text-align: left;
 }
 
+.pastHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.pastHead a {
+  font-size: 12px;
+}
+
 .past h3 {
-  margin: 0 0 8px;
+  margin: 0;
   color: var(--ink-3);
   font-size: 12px;
   font-weight: 600;
@@ -321,21 +332,6 @@
   color: var(--ink-3);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-}
-
-.pastRemove {
-  height: auto;
-  padding: 0 12px;
-  border: 0;
-  border-left: 1px solid var(--line);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
-  background: none;
-  color: var(--ink-3);
-  font-size: 12px;
-}
-
-.pastRemove:hover {
-  color: var(--danger);
 }
 
 /* 입력 */

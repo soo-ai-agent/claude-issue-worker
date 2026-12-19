@@ -4,6 +4,7 @@ import { AutomationRoute } from "@/app/routes/automation";
 import { BrainRoute } from "@/app/routes/brain";
 import { EvalRoute } from "@/app/routes/eval";
 import { HomeRoute } from "@/app/routes/home";
+import { DraftsRoute } from "@/app/routes/issues/drafts";
 import { FlowRoute } from "@/app/routes/issues/flow";
 import { IssueActivityRoute } from "@/app/routes/issues/issue/activity";
 import { IssueEditRoute } from "@/app/routes/issues/issue/edit";
@@ -81,6 +82,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                   { index: true, Component: IssueListRoute },
                   { path: "flow", Component: FlowRoute },
                   { path: "person", Component: PersonRoute },
+                  { path: "drafts", Component: DraftsRoute },
                 ],
               },
               { path: "new", Component: NewIssueRoute },

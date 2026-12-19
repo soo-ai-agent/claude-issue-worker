@@ -1,19 +1,19 @@
-import {
-  type UseMutationResult, type UseQueryResult, useMutation, useQuery, useQueryClient,
-} from "@tanstack/react-query";
+import { type UseMutationResult, type UseQueryResult, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, type JSX, useLayoutEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { ApiError } from "@/api/common/api-error";
 import { hasClaudeLabel } from "@/api/issue";
-import { deleteThread, fetchThreadById, workspaceQueryKeys } from "@/api/workspace";
+import { fetchThreadById, markThreadIssue, workspaceQueryKeys } from "@/api/workspace";
 import { PageHeader } from "@/components/layouts/page-header";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
-import { ISSUE_DRAFT_WORKSPACE, ISSUES_PATH, issuePath, RELOAD_INTERVAL_MS } from "@/config/dashboard";
+import { DRAFTS_PATH, ISSUE_DRAFT_WORKSPACE, ISSUES_PATH, issuePath, RELOAD_INTERVAL_MS } from "@/config/dashboard";
 import { ChatText } from "@/features/dashboard/components/chat-text";
 import { useCreateIssue } from "@/features/dashboard/hooks/use-create-issue";
 import { doneChecklist } from "@/features/dashboard/utils/checklist";
+import {
+  DRAFT_STATE_TEXT, DraftState, type DraftSummary, summarizeDrafts,
+} from "@/features/dashboard/utils/draft-threads";
 import {
   chatTextOfReply, draftOfReply, type IssueDraft, spokenPart, withCurrentDraft,
 } from "@/features/dashboard/utils/issue-draft";
@@ -106,6 +106,7 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
     enabled: isSaved || send.isSuccess || waiting !== null,
   });
   const create: UseMutationResult<Issue, Error, NewIssue> = useCreateIssue();
+  const queryClient = useQueryClient();
 
   const turns: readonly Turn[] = threadQuery.data?.turns ?? [];
   const runs: readonly WorkflowRun[] = runsQuery.data ?? [];
@@ -172,6 +173,17 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
       onError: (): void => {
         setWaiting(null);
         setMessage(prompt);
+      },
+    });
+  }
+
+  function createIssue(): void {
+    create.mutate({ title: title.trim(), body: body }, {
+      onSuccess: (issue: Issue): void => {
+        // ponytail: 초안 대화 탭에 「이슈로 만듦」을 보이려는 기록이라 실패해도 이슈 만들기는 그대로 성공으로 둔다.
+        // 역할이 기록을 쓰는 동안(isBusy)에는 맡기기를 막아 409 로 어긋날 틈을 줄였다
+        void markThreadIssue(DRAFT_WORKSPACE, threadId, issue.number)
+          .then(() => queryClient.invalidateQueries({ queryKey: workspaceQueryKeys.threads(DRAFT_WORKSPACE) }), () => undefined);
       },
     });
   }
@@ -285,9 +297,9 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
             </label>
           </div>
           <footer className={own.panelFoot}>
-            <span className={own.hint}>{ready ? "일꾼, 테스터, 리뷰어가 이어받아요." : "완료 기준이 있어야 맡길 수 있어요."}</span>
+            <span className={own.hint}>{isBusy ? "Claude 가 초안을 고치는 중이에요. 답을 받은 뒤 맡길 수 있어요." : ready ? "일꾼, 테스터, 리뷰어가 이어받아요." : "완료 기준이 있어야 맡길 수 있어요."}</span>
             <Link className="button" to={ISSUES_PATH}>취소</Link>
-            <button type="button" data-variant="primary" disabled={!ready || create.isPending} onClick={(): void => create.mutate({ title: title.trim(), body: body })}>
+            <button type="button" data-variant="primary" disabled={!ready || isBusy || create.isPending} onClick={createIssue}>
               이슈로 맡기기
             </button>
           </footer>
@@ -304,95 +316,43 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
   );
 }
 
-/** 예전 초안 대화 목록입니다. 이어 하거나 지워서 정리합니다. */
+const RECENT_DRAFTS: number = 5;
+
 interface PastThreadsProps {
   readonly current: string;
   readonly runs: readonly WorkflowRun[];
   readonly onOpen: (id: string | null) => void;
 }
 
+/** 다듬던 초안 대화 가운데 최근 것입니다. 지우기와 전체 목록은 초안 대화 탭에 있습니다. */
 function PastThreads({ current, runs, onOpen }: PastThreadsProps): JSX.Element | null {
   const threadsQuery: UseQueryResult<readonly Thread[], Error> = useGetThreads(DRAFT_WORKSPACE);
-  const queryClient = useQueryClient();
-  const [removing, setRemoving] = useState<Thread | null>(null);
-  const remove: UseMutationResult<void, Error, string> = useMutation({
-    mutationFn: (id: string): Promise<void> => deleteThread(DRAFT_WORKSPACE, id),
-    onSuccess: (): void => {
-      setRemoving(null);
-      void queryClient.invalidateQueries({ queryKey: workspaceQueryKeys.threads(DRAFT_WORKSPACE) });
-    },
-  });
-  const threads: readonly Thread[] = [...threadsQuery.data ?? []]
-    .filter((thread: Thread) => thread.id !== current && thread.turns.length > 0)
-    .sort((a: Thread, b: Thread) => lastAt(b).localeCompare(lastAt(a)));
   if (threadsQuery.isError) {
     return <QueryErrorNotice error={threadsQuery.error} />;
   }
-  if (threads.length === 0) {
+  const open: DraftSummary[] = summarizeDrafts(threadsQuery.data ?? [], runs, Date.now())
+    .filter((summary: DraftSummary) => summary.id !== current && summary.state !== DraftState.FILED);
+  if (open.length === 0) {
     return null;
   }
   return (
     <section className={own.past} aria-label="이어 할 대화">
-      <h3>이어 할 대화</h3>
+      <header className={own.pastHead}>
+        <h3>이어 할 대화</h3>
+        <Link to={DRAFTS_PATH}>모두 보기 · 정리 ({open.length})</Link>
+      </header>
       <ul>
-        {threads.map((thread: Thread) => (
-          <li key={thread.id}>
-            <button type="button" className={own.pastOpen} onClick={(): void => onOpen(thread.id)}>
-              <strong>{threadLabel(thread)}</strong>
-              <span>{thread.turns.length}번 주고받음 · {clockText(lastAt(thread))}</span>
-            </button>
-            {/* 도는 실행은 끝날 때 기록 파일을 다시 써서, 지운 대화가 마지막 차례만 남은 채 되살아난다 */}
-            <button
-              type="button"
-              className={own.pastRemove}
-              aria-label={`${threadLabel(thread)} 대화 지우기`}
-              disabled={isAnswering(thread, runs)}
-              title={isAnswering(thread, runs) ? "Claude 가 답하는 중이라 지금은 지울 수 없어요" : undefined}
-              onClick={(): void => setRemoving(thread)}
-            >
-              지우기
+        {open.slice(0, RECENT_DRAFTS).map((summary: DraftSummary) => (
+          <li key={summary.id}>
+            <button type="button" className={own.pastOpen} onClick={(): void => onOpen(summary.id)}>
+              <strong>{summary.label}</strong>
+              <span>{DRAFT_STATE_TEXT[summary.state]} · {summary.turns}번 주고받음 · {clockText(summary.lastAt)}</span>
             </button>
           </li>
         ))}
       </ul>
-      {removing === null
-        ? null
-        : (
-          <ConfirmDialog
-            title="대화를 지울까요?"
-            confirmLabel="지우기"
-            isPending={remove.isPending}
-            onConfirm={(): void => remove.mutate(removing.id)}
-            onClose={(): void => {
-              setRemoving(null);
-              remove.reset();
-            }}
-          >
-            <p>「{threadLabel(removing)}」 대화 기록을 지워요. 이 대화로 만든 이슈는 그대로 남아요.</p>
-            {remove.isError ? <QueryErrorNotice error={remove.error} /> : null}
-          </ConfirmDialog>
-        )}
     </section>
   );
-}
-
-function isAnswering(thread: Thread, runs: readonly WorkflowRun[]): boolean {
-  const last: Turn | undefined = thread.turns.at(-1);
-  return busyRun(runs, DRAFT_WORKSPACE, thread.id) !== null
-    || last !== undefined && last.state === TurnState.RUNNING && !isStoppedTurn(last, runs, Date.now());
-}
-
-function lastAt(thread: Thread): string {
-  return thread.turns.at(-1)?.at ?? "";
-}
-
-// 초안을 받았으면 초안 제목, 아니면 처음 한 말로 부른다
-function threadLabel(thread: Thread): string {
-  const draft: IssueDraft | undefined = thread.turns
-    .map((turn: Turn) => draftOfReply(turn.reply))
-    .filter((found: IssueDraft | null): found is IssueDraft => found !== null)
-    .at(-1);
-  return draft?.title ?? (thread.title || spokenPart(thread.turns[0]?.prompt ?? ""));
 }
 
 function UserMessage({ text, at }: { readonly text: string; readonly at: string | null }): JSX.Element {
