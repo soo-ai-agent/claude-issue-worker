@@ -4,10 +4,11 @@ import json
 import os
 import re
 import sys
+import tarfile
 from pathlib import Path
 
 sim = Path(os.environ["SIM"])
-method, url, data = "GET", "", ""
+method, url, data, output = "GET", "", "", ""
 args = sys.argv[1:]
 while args:
     arg = args.pop(0)
@@ -15,8 +16,10 @@ while args:
         method = args.pop(0)
     elif arg in ("--data", "--data-binary"):
         data = args.pop(0)
-    elif arg in ("--header", "--output"):
+    elif arg == "--header":
         args.pop(0)
+    elif arg == "--output":
+        output = args.pop(0)
     elif arg.startswith("http"):
         url = arg
 if data == "@-":
@@ -25,6 +28,13 @@ path = url.split("/repos/o/r/", 1)[-1]
 with open(sim / "calls", "a") as calls:
     calls.write(f"{method} {path} {data}\n")
 
+if "/tarball" in path:
+    # 공유 스킬 저장소: $SIM/skills-repo 를 GitHub 처럼 맨 위 폴더 하나로 감싼 tarball 로 준다
+    if not (sim / "skills-repo").is_dir():
+        sys.exit(22)
+    with tarfile.open(output, "w:gz") as tarball:
+        tarball.add(sim / "skills-repo", arcname="team-skills-abc123")
+    sys.exit(0)
 if method == "POST" and path.startswith("actions/workflows/") and os.environ.get("FAIL_DISPATCH") == "1":
     sys.exit(22)
 if method == "GET" and path == "pulls/17":

@@ -62,6 +62,62 @@ PY
   fi
   . "$settings_script"
   export_mcp_env
+  fetch_shared_skills
+}
+
+SHARED_SKILLS_DIR=/tmp/claude-skills
+
+# 설정의 CLAUDE_SKILLS_REPO(공유 스킬 저장소)를 CLAUDE_SKILLS_REF 로 받아 작업 트리 밖에 풀고,
+# CLAUDE_SKILLS_GROUPS 의 스킬만 /tmp/claude-skills/.claude/skills/<이름> 으로 이어 CLAUDE_ADD_DIRS 에 더한다.
+# 같은 이름의 로컬 스킬(.claude/skills/<이름>)이 있으면 로컬이 이긴다
+fetch_shared_skills() {
+  local repo="${CLAUDE_SKILLS_REPO:-}" ref="${CLAUDE_SKILLS_REF:-}" source_dir=/tmp/claude-skills-repo
+  local group groups skill_dir name linked="" skipped=""
+  if [ -z "$repo" ]; then
+    return 0
+  fi
+  if [[ ! "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ || "/$repo/" == */./* || "/$repo/" == */../* ]]; then
+    stop_with_message "CLAUDE_SKILLS_REPO 는 owner/name 형식이어야 해요: $repo"
+  fi
+  if [[ ! "$ref" =~ ^[A-Za-z0-9_./-]*$ || "$ref" == *..* ]]; then
+    stop_with_message "CLAUDE_SKILLS_REF 에 쓸 수 없는 글자가 있어요: $ref"
+  fi
+  rm -rf "$SHARED_SKILLS_DIR" "$source_dir" && mkdir -p "$SHARED_SKILLS_DIR/.claude/skills" "$source_dir"
+  if ! curl -sfL --header "Authorization: Bearer ${CLAUDE_SKILLS_TOKEN:-$GITHUB_TOKEN}" \
+    --header "Accept: application/vnd.github+json" --output /tmp/claude-skills.tar.gz \
+    "${GITHUB_API_URL:-https://api.github.com}/repos/${repo}/tarball${ref:+/$ref}" \
+    || ! tar -xzf /tmp/claude-skills.tar.gz -C "$source_dir" --strip-components=1; then
+    stop_with_message "공유 스킬 저장소를 받지 못했어요 — ${repo}@${ref:-기본 브랜치}. 비공개 저장소면 Actions Secret CLAUDE_SKILLS_TOKEN 을 넣어 주세요"
+  fi
+  unset CLAUDE_SKILLS_TOKEN
+  groups=$(printf '%s' "${CLAUDE_SKILLS_GROUPS:-}" | tr ',' ' ')
+  if [ -z "${groups// /}" ]; then
+    groups=$(ls "$source_dir/skills" 2>/dev/null)
+  fi
+  for group in $groups; do
+    if [[ ! "$group" =~ ^[A-Za-z0-9_.-]+$ || "$group" == . || "$group" == .. || ! -d "$source_dir/skills/$group" ]]; then
+      stop_with_message "공유 스킬 저장소(${repo})에 없는 그룹이에요: $group — CLAUDE_SKILLS_GROUPS 를 확인해 주세요"
+    fi
+    for skill_dir in "$source_dir/skills/$group"/*/; do
+      skill_dir="${skill_dir%/}"
+      name=$(basename "$skill_dir")
+      # 저장소 밖을 가리키는 링크는 잇지 않는다
+      if [[ "$(realpath "$skill_dir")" != "$source_dir"/* || ! -f "$skill_dir/SKILL.md" ]]; then
+        continue
+      fi
+      if [ -e ".claude/skills/$name" ] || [ -e "$SHARED_SKILLS_DIR/.claude/skills/$name" ]; then
+        skipped="$skipped $name"
+        continue
+      fi
+      ln -s "$skill_dir" "$SHARED_SKILLS_DIR/.claude/skills/$name"
+      linked="$linked $name"
+    done
+  done
+  echo "공유 스킬을 이었어요(${repo}@${ref:-기본 브랜치}):${linked:- 없음}"
+  if [ -n "$skipped" ]; then
+    echo "같은 이름의 스킬(로컬이 먼저)이 있어 건너뛰었어요:$skipped"
+  fi
+  export CLAUDE_ADD_DIRS="${CLAUDE_ADD_DIRS:+$CLAUDE_ADD_DIRS }$SHARED_SKILLS_DIR"
 }
 
 # 워크플로가 넘긴 비밀 CLAUDE_MCP_ENV(한 줄에 이름=값)를 내보내 .mcp.json 의 ${이름} 이 풀리게 한다

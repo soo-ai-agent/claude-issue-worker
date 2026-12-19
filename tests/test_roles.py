@@ -206,6 +206,37 @@ class RolesTest(unittest.TestCase):
 
         self.assertEqual(len(run.started("claude-review.yml")), 1)
 
+    def skills_repo(self, files):
+        for path, text in files.items():
+            (self.sim / "skills-repo" / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.sim / "skills-repo" / path).write_text(text)
+
+    def test_공유_스킬_저장소의_고른_그룹을_잇고_같은_이름의_로컬_스킬이_이긴다(self):
+        self.skills_repo({"skills/web/shared-a/SKILL.md": "공유 A", "skills/web/local-b/SKILL.md": "공유 B",
+                          "skills/mobile/other/SKILL.md": "다른 그룹"})
+        settings = ('CLAUDE_SKILLS_REPO: "team/skills"\nCLAUDE_SKILLS_REF: "v1"\nCLAUDE_SKILLS_GROUPS: "web"\n'
+                    'CLAUDE_WORK_SKILLS: "shared-a,local-b,other"\n')
+        run = self.work_on_issue(settings=settings, files={".claude/skills/local-b/SKILL.md": "로컬 B"},
+                                 CLAUDE_WRITES="src/a.ts")
+
+        self.assertEqual(run.status, 0)
+        self.assertTrue(any("/repos/team/skills/tarball/v1" in call for call in run.calls))
+        self.assertIn("--add-dir /tmp/claude-skills", "\n".join(run.claude_calls))
+        skills = Path("/tmp/agent-skills.md").read_text()
+        self.assertIn("공유 A", skills)
+        self.assertIn("로컬 B", skills)
+        self.assertNotIn("공유 B", skills)
+        self.assertNotIn("다른 그룹", skills)
+        self.assertFalse([path for path in run.remote_files["claude/issue-5"] if "shared-a" in path])
+
+    def test_공유_스킬_저장소에_없는_그룹이면_Claude_를_부르지_않고_멈춘다(self):
+        self.skills_repo({"skills/web/shared-a/SKILL.md": "공유 A"})
+        run = self.work_on_issue(settings='CLAUDE_SKILLS_REPO: "team/skills"\nCLAUDE_SKILLS_GROUPS: "web,nope"\n',
+                                 CLAUDE_WRITES="src/a.ts")
+
+        self.assertEqual(run.status, 2)
+        self.assertEqual(run.claude_calls, [])
+
     def test_테스트_명령이_실패하면_일꾼에게_재작업을_시킨다(self):
         settings = 'CLAUDE_TEST_COMMAND: "false"\nCLAUDE_TEST_PATHS: "tests/*"\n'
         run = self.run_role("test", "--pr", "17", settings=settings, CLAUDE_SAYS="VERDICT: PASSED")
@@ -385,6 +416,15 @@ class RolesTest(unittest.TestCase):
         self.assertEqual(len(comments), 1)
         self.assertIn("막음", comments[0])
         self.assertIn("--model sonnet --judge-model haiku --runs 3", run.claude_calls[0])
+
+    def test_Eval_은_공유_스킬_저장소에만_있는_스킬도_평가한다(self):
+        self.skills_repo({"skills/review/code-reviewer/SKILL.md": "---\nname: code-reviewer\n---\n공유"})
+        files = {".claude/evals/code-reviewer/detect-comment/prompt.md": "리뷰해 줘\n"}
+        run = self.run_role("eval", files=files, settings='CLAUDE_SKILLS_REPO: "team/skills"\n',
+                            EVAL_OUT=str(self.sim / "eval"))
+
+        self.assertEqual(run.status, 0)
+        self.assertIn("공유", (self.sim / "eval/plugin/skills/code-reviewer/SKILL.md").read_text())
 
     def test_Eval_은_기본_브랜치_결과를_기록_브랜치에_쌓는다(self):
         run = self.eval_skill(CLAUDE_EVAL_SAVE="true")

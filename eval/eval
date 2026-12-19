@@ -8,6 +8,10 @@ EVAL_DIR=$(cd "$(dirname "$0")" && pwd)
 
 SKILL="${CLAUDE_EVAL_SKILL:-code-reviewer}"
 SKILL_DIR=".claude/skills/${SKILL}"
+# 로컬에 없으면 공유 스킬 저장소에서 받은 스킬을 쓴다(read_settings 의 fetch_shared_skills)
+if [ ! -d "$SKILL_DIR" ] && [ -d "${SHARED_SKILLS_DIR}/.claude/skills/${SKILL}" ]; then
+  SKILL_DIR="${SHARED_SKILLS_DIR}/.claude/skills/${SKILL}"
+fi
 CASES_DIR=".claude/evals/${SKILL}"
 # 전후를 견주려면 이 셋이 같아야 한다. 설정 파일에서 고정한다
 export MODEL="${CLAUDE_EVAL_MODEL:-sonnet}"
@@ -45,7 +49,7 @@ main() {
 build_plugin() {
   rm -rf "$OUT" && mkdir -p "$OUT/plugin/.claude-plugin" "$OUT/plugin/skills"
   printf '{"name":"%s-eval","version":"0.0.0"}\n' "$SKILL" > "$OUT/plugin/.claude-plugin/plugin.json"
-  cp -r "$SKILL_DIR" "$OUT/plugin/skills/${SKILL}"
+  cp -rL "$SKILL_DIR" "$OUT/plugin/skills/${SKILL}"
   cp -r "$CASES_DIR" "$OUT/plugin/evals"
 }
 
