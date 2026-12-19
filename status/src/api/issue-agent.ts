@@ -60,6 +60,10 @@ export function anthropicErrorMessage(error: unknown): string {
     return `에이전트를 부르지 못했어요: ${String(error)}`;
   }
   const detail: string = error.message;
+  // 조직 설정이 브라우저 호출을 막으면 키가 맞아도 401 이 온다
+  if (detail.includes("CORS")) {
+    return `이 키의 조직이 브라우저에서 부르는 것을 막아 두었어요. 브라우저 호출을 허용한 조직의 키를 쓰거나, 조직 관리자에게 물어봐 주세요. (${detail})`;
+  }
   if (error.status === 401) {
     return `API 키가 맞지 않아요. 토큰과 키 화면에서 키를 다시 넣어 주세요. (${detail})`;
   }
