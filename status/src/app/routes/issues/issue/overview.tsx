@@ -10,6 +10,7 @@ import { stageOfDetail } from "@/features/dashboard/utils/stage";
 import { commentsOfIssueAndPullRequest, isActivityComment, roundsByStage } from "@/features/dashboard/utils/work-rounds";
 import type { IssueDetail } from "@/types/dashboard";
 import type { Comment } from "@/types/github";
+import styles from "@styles/app/routes/issues/issue/overview.module.css";
 
 function checklistOfBody(body: string | null): string[] {
   if (body === null) {
@@ -27,9 +28,9 @@ export function IssueOverviewRoute(): JSX.Element {
     <section>
       <StageFlow state={state} rounds={roundsByStage(comments)} />
       <LatestActivity comment={comments.findLast(isActivityComment)} />
-      <h3>완료 기준</h3>
-      {checklist.length === 0 ? <p>이슈 본문에 완료 기준이 없어요.</p> : null}
-      <ul>
+      <h3 className={styles.heading}>완료 기준</h3>
+      {checklist.length === 0 ? <p className={styles.empty}>이슈 본문에 완료 기준이 없어요.</p> : null}
+      <ul className={styles.checklist}>
         {checklist.map((item: string) => <li key={item}>{item}</li>)}
       </ul>
       <CommentForm issue={detail.issue} />

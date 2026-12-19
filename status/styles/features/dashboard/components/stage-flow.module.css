@@ -13,7 +13,7 @@
 
 .step {
   display: flex;
-  flex: 1;
+  flex: 1 1 0;
   align-items: flex-start;
   gap: var(--space-2);
   min-width: max-content;
@@ -54,7 +54,7 @@
 }
 
 .stage {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 26px;
   white-space: nowrap;
@@ -62,6 +62,7 @@
 
 .module {
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   line-height: 18px;
   white-space: nowrap;
 }
@@ -77,6 +78,15 @@
 
 .step[data-state="current"] {
   color: var(--ink);
+}
+
+.step[data-state="current"] .stage {
+  font-weight: 600;
+}
+
+.step[data-state="current"] .module {
+  color: var(--ink-2);
+  font-weight: 500;
 }
 
 .step[data-state="current"] .number {
@@ -98,7 +108,7 @@
 }
 
 .note {
-  margin: 0 0 var(--space-4);
+  margin: var(--space-1) 0 var(--space-4);
   color: var(--ink-3);
   font-size: 12px;
 }

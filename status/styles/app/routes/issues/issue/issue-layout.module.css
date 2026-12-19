@@ -5,6 +5,23 @@
   margin: 0 0 var(--space-3) -7px;
 }
 
+.titleRow h2 {
+  margin: 0;
+}
+
+/* 번호는 제목보다 조용하게 둔다 */
+.titleRow h2 a {
+  color: var(--ink-3);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.titleRow h2 a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
 .back {
   display: inline-grid;
   flex: none;
@@ -21,9 +38,22 @@
 }
 
 @media (max-width: 600px) {
+  .titleRow {
+    margin-left: 0;
+  }
+
   .back {
     width: var(--control-lg);
     height: var(--control-lg);
+  }
+
+  /* 탭이 잘리면 끝이 흐려져 옆으로 밀 수 있다는 것이 보인다 */
+  .tabs {
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+  }
+
+  .tabs > nav {
+    scrollbar-width: none;
   }
 }
 
@@ -48,15 +78,15 @@
 
 .facts {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
+  grid-template-columns: 64px minmax(0, 1fr);
+  column-gap: var(--space-3);
   margin: 0;
 }
 
 .facts dt,
 .facts dd {
-  padding: 11px 0;
-  font-size: 13.5px;
-  border-top: 1px solid var(--border);
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
 }
 
 .facts dt:first-of-type,
@@ -65,12 +95,36 @@
 }
 
 .facts dt {
+  padding-top: 12px;
   color: var(--ink-3);
+  font-size: 12px;
 }
 
 .facts dd {
   margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+
+.label {
+  display: inline-block;
+  margin: 0 4px 4px 0;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* 넓은 화면에서는 긴 탭을 내려도 요약이 곁에 남는다 */
+@media (min-width: 901px) {
+  .side {
+    position: sticky;
+    top: var(--space-4);
+  }
 }
 
 @media (max-width: 900px) {

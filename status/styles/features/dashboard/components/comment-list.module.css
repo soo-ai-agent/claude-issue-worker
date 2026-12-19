@@ -1,17 +1,48 @@
 .comment {
-  margin-bottom: 12px;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
 }
 
+/* 시각은 조용히 두고, 결과를 말하는 첫 줄이 먼저 읽히게 한다 */
 .when {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--ink-3);
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.when:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.headline {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .body {
-  margin: 4px 0 0;
+  max-width: 72ch;
+  margin: var(--space-2) 0 0;
+  color: var(--ink-2);
   font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.empty {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-3);
 }

@@ -23,7 +23,8 @@ function TaskItem({ task }: { task: WorkTask }): JSX.Element {
   return (
     <li className={styles.task} data-state={task.state}>
       <p className={styles.taskTitle}>
-        <span className={styles.taskState}>{TASK_STATE_TEXT[task.state]}</span> {task.number}. {task.text}
+        <span className={styles.taskState}>{TASK_STATE_TEXT[task.state]}</span>
+        <span>{task.number}. {task.text}</span>
       </p>
       <CommitList commits={task.commits} />
     </li>
@@ -35,7 +36,7 @@ function roundTitle(round: WorkRound): string {
     return `${round.round}회차`;
   }
   const doneTasks: WorkTask[] = round.tasks.filter((task: WorkTask) => task.state === TaskState.DONE);
-  return `${round.round}회차 - 할 일 ${doneTasks.length}/${round.tasks.length}`;
+  return `${round.round}회차 · 할 일 ${doneTasks.length}/${round.tasks.length}`;
 }
 
 export function WorkRoundSection({ round }: { round: WorkRound }): JSX.Element {

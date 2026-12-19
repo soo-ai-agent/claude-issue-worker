@@ -16,6 +16,7 @@ function FlowColumn({ stage, cards }: { stage: Stage; cards: readonly IssueCardD
   return (
     <section className={styles.column}>
       <h3>{STAGE_TEXT[stage]} <span className={styles.count}>{stageCards.length}</span></h3>
+      {stageCards.length === 0 ? <p className={styles.empty}>없어요</p> : null}
       {stageCards.map((card: IssueCardData) => <IssueCard key={card.issue.number} card={card} />)}
     </section>
   );

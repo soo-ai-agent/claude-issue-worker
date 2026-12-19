@@ -1,6 +1,6 @@
 /* 가로 타임라인 - Jira 처럼 왼쪽에 이슈, 오른쪽에 시간 축과 이슈마다 막대 하나 */
 .chart {
-  --label-width: 320px;
+  --label-width: clamp(200px, 24%, 300px);
   --track-gap: var(--space-4);
 
   margin-top: var(--space-2);
@@ -78,6 +78,7 @@
   top: 8px;
   color: var(--muted);
   font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
   padding-left: var(--space-1);
   white-space: nowrap;
 }
@@ -110,7 +111,7 @@
 /* 세로 눈금선은 칸마다 하나. 마지막 선은 오른쪽 끝 */
 .track {
   position: relative;
-  height: 44px;
+  height: 48px;
   margin-right: var(--track-gap);
   margin-left: var(--space-3);
   background:
@@ -123,7 +124,8 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  background: var(--danger);
+  background: var(--accent);
+  opacity: 0.6;
   transform: translateX(-1px);
 }
 
@@ -132,12 +134,12 @@
   --tone: var(--muted);
 
   position: absolute;
-  top: 8px;
+  top: 7px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   min-width: 6px;
-  height: 22px;
+  height: 24px;
   padding: 0 var(--space-2);
   border-left: 3px solid var(--tone);
   border-radius: 4px;
@@ -159,22 +161,30 @@
 /* 막대가 짧으면 제목이 막대 밖으로 이어진다 (Jira 와 같다) */
 .barText {
   overflow: visible;
+  color: var(--ink);
   font-size: var(--text-caption);
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 /* 기록 하나하나는 막대 아래 작은 점. 마우스를 올리면 시각, 주체, 글이 나온다 */
 .marker {
   position: absolute;
-  top: 31px;
+  top: 33px;
   box-sizing: border-box;
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border: 1px solid var(--background);
   border-radius: 50%;
   background: var(--muted);
   transform: translateX(-50%);
+}
+
+/* 점은 작아도 누르는 자리는 넓힌다 */
+.marker::after {
+  position: absolute;
+  inset: -6px;
+  content: "";
 }
 
 .marker:hover,
@@ -184,31 +194,65 @@
   outline-offset: 1px;
 }
 
-.marker[data-actor="착수"] {
+/* 빨강은 실패에만 쓰므로 엔진은 회색으로 둔다 */
+.marker[data-actor="착수"],
+.legendDot[data-actor="착수"] {
   background: var(--accent);
 }
 
-.marker[data-actor="일꾼"] {
+.marker[data-actor="일꾼"],
+.legendDot[data-actor="일꾼"] {
   background: var(--running);
 }
 
-.marker[data-actor="테스터"] {
+.marker[data-actor="테스터"],
+.legendDot[data-actor="테스터"] {
   background: var(--warning);
 }
 
-.marker[data-actor="리뷰어"] {
+.marker[data-actor="리뷰어"],
+.legendDot[data-actor="리뷰어"] {
   border: 2px solid var(--accent);
   background: var(--background);
 }
 
-.marker[data-actor="엔진"] {
-  background: var(--danger);
+.marker[data-actor="엔진"],
+.legendDot[data-actor="엔진"] {
+  background: var(--idle-dot);
 }
 
 .toolbar {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
   margin-bottom: var(--space-3);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  list-style: none;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendDot {
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--muted);
 }
 
 /* 세그먼트. 바탕 위의 알약 안에서 고른 단위가 흰 면으로 떠오른다 */

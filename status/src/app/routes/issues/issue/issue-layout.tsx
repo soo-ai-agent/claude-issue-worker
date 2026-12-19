@@ -56,7 +56,9 @@ export function IssueLayout(): JSX.Element {
         </Link>
         <h2><a href={detail.issue.html_url}>#{detail.issue.number}</a> {detail.issue.title}</h2>
       </div>
-      <SubMenu items={items} />
+      <div className={styles.tabs}>
+        <SubMenu items={items} />
+      </div>
       <RefetchFailure isRefetchError={detailQuery.isRefetchError} />
       <div className={styles.columns}>
         <div className={styles.main}>
@@ -75,7 +77,11 @@ export function IssueLayout(): JSX.Element {
                 : <a href={detail.pullRequest.html_url}>#{detail.pullRequest.number} {detail.pullRequest.title}</a>}
             </dd>
             <dt>라벨</dt>
-            <dd>{detail.issue.labels.map((label: Label) => label.name).join(", ")}</dd>
+            <dd>
+              {detail.issue.labels.map((label: Label) => (
+                <span key={label.name} className={styles.label}>{label.name}</span>
+              ))}
+            </dd>
             <dt>커밋</dt>
             <dd>{detail.commits.length}개</dd>
             <dt>만든 때</dt>

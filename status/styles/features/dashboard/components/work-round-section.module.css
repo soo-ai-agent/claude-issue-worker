@@ -1,5 +1,18 @@
 .round {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-4);
+}
+
+.round h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.round h4 {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .tasks {
@@ -9,30 +22,48 @@
 }
 
 .task {
-  margin-bottom: 8px;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-left-width: 4px;
-  border-radius: 6px;
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
 }
 
 .task[data-state="done"] {
-  border-left-color: var(--running);
+  border-left-color: var(--ok-dot);
 }
 
 .task[data-state="doing"] {
-  border-left-color: var(--accent);
+  border-left-color: var(--brand);
 }
 
 .taskTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
   margin: 0;
+  color: var(--ink);
+  font-weight: 500;
 }
 
+/* 할 일 상태는 색 있는 칩과 글자로 함께 알린다 */
 .taskState {
-  margin-right: 4px;
-  padding: 0 6px;
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--muted);
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--idle-soft);
+  color: var(--idle);
   font-size: 12px;
+  font-weight: 500;
+}
+
+.task[data-state="done"] .taskState {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.task[data-state="doing"] .taskState {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
 }

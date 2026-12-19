@@ -18,19 +18,32 @@ import type { Board } from "@/types/dashboard";
 import type { Issue } from "@/types/github";
 import { clockText, dayText } from "@/utils/time";
 import styles from "@styles/components/ui/data-table.module.css";
+import listStyles from "@styles/app/routes/issues/list.module.css";
+
+/** 오늘 바뀐 것은 시각만, 그 전은 날짜만 보여 줍니다. 전체 시각은 title 에 둡니다. */
+function shortTimeText(time: string): string {
+  const isToday: boolean = new Date(time).toDateString() === new Date().toDateString();
+  return isToday ? clockText(time) : dayText(time);
+}
 
 function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) => void }): JSX.Element {
   const issue: Issue = card.issue;
   return (
-    <tr>
-      <td>#{issue.number}</td>
-      <td className={styles.wrap}><Link to={issuePath(issue.number, "overview")}>{issue.title}</Link></td>
+    <tr className={listStyles.row}>
+      <td className={listStyles.number}>#{issue.number}</td>
+      <td className={styles.wrap}>
+        <Link className={listStyles.title} to={issuePath(issue.number, "overview")}>{issue.title}</Link>
+      </td>
       <td><StatusBadge tone={toneOfStage(card.state)} label={STAGE_TEXT[card.state.stage]} /></td>
-      <td>{stageSentence(card.state)}</td>
+      <td className={`${styles.wrap} ${listStyles.sentence}`}>{stageSentence(card.state)}</td>
       <td>{card.pullRequest === null ? null : <a href={card.pullRequest.html_url}>#{card.pullRequest.number}</a>}</td>
-      <td>{dayText(issue.updated_at)} {clockText(issue.updated_at)}</td>
       <td>
-        <div className={styles.actions}>
+        <time dateTime={issue.updated_at} title={`${dayText(issue.updated_at)} ${clockText(issue.updated_at)}`}>
+          {shortTimeText(issue.updated_at)}
+        </time>
+      </td>
+      <td>
+        <div className={`${styles.actions} ${listStyles.actions}`}>
           <Link className="button" to={issuePath(issue.number, "edit")}>고치기</Link>
           {card.state.stage === Stage.CLOSED
             ? null
