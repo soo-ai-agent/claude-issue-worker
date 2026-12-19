@@ -30,6 +30,8 @@ if method == "POST" and path.startswith("actions/workflows/") and os.environ.get
 if method == "GET" and path == "pulls/17":
     print(json.dumps({"title": "t", "body": "## 명세\n- [ ] a", "base": {"ref": "main"},
                       "head": {"ref": "feat", "repo": {"full_name": "o/r"}}}))
+elif method == "GET" and path.startswith("contents/logs/") and os.environ.get("LOG_EXISTS") == "1":
+    print('{"sha": "old"}')
 elif method == "GET" and path.startswith("pulls?"):
     print("[]")
 elif method == "POST" and path == "pulls":

@@ -1,7 +1,7 @@
 // 작업 공간의 대화 파일(기록 브랜치의 threads/<작업 공간>/<대화>.json)을 읽고 고친다.
 //   history <GitHub contents 응답 파일>  → 앞선 대화를 프롬프트에 넣을 글로
 //   put <응답 파일> <상태> <답> <활동> <커밋 목록>  → 이번 차례를 넣은 PUT 본문
-//   log <stream-json 파일>  → 이번 차례의 전체 기록(logs/<작업 공간>/<대화>/<실행>.jsonl)을 올리는 PUT 본문
+//   log <stream-json 파일> <GitHub contents 응답 파일>  → 이번 차례의 전체 기록(logs/<작업 공간>/<대화>/<실행>.jsonl)을 올리는 PUT 본문
 const fs = require("fs");
 
 const HISTORY_TURNS = 10;
@@ -99,13 +99,23 @@ function shortenToolResults(line) {
   }
 }
 
-function printLogPutBody(logPath) {
+// 기록 파일은 1MB 를 넘으면 content 없이 오므로 sha 만 읽는다
+function readSha(path) {
+  try {
+    return JSON.parse(fs.readFileSync(path, "utf8")).sha;
+  } catch (error) {
+    return undefined;
+  }
+}
+
+function printLogPutBody(logPath, existingPath) {
   const env = process.env;
   const text = fs.readFileSync(logPath, "utf8").split("\n").map(shortenToolResults).filter(Boolean).join("\n");
   const body = {
     message: `chore:작업 공간 ${env.CLAUDE_WORKSPACE} 전체 기록`,
     content: Buffer.from(text + "\n").toString("base64"),
     branch: "claude-workspace",
+    sha: readSha(existingPath),
   };
   process.stdout.write(JSON.stringify(body));
 }
@@ -117,5 +127,5 @@ if (command === "history") {
 } else if (command === "put") {
   printPutBody(sha, thread, rest[0], rest[1], rest[2], rest[3]);
 } else if (command === "log") {
-  printLogPutBody(path);
+  printLogPutBody(path, rest[0]);
 }
