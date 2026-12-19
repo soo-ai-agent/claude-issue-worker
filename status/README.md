@@ -56,7 +56,8 @@ GitHub 에서 읽어 화면을 채운다. 그래서 `claude-dispatch` 가 꺼져
 3. `claude-dispatch` 를 한 번 띄운다. 주소는 `https://<소유자>.github.io/<저장소>/` 다.
 4. 페이지의 토큰 메뉴에 토큰을 넣는다.
 
-토큰은 그 저장소에 Actions 쓰기, Issues 쓰기, Pull requests 읽기, Contents 읽기 권한을 준 fine-grained 토큰이다.
+토큰은 그 저장소에 Actions 쓰기, Issues 쓰기, Pull requests 읽기, Contents 쓰기 권한을 준 fine-grained 토큰이다.
+Contents 쓰기는 PR 병합과 설정 저장에 필요하다.
 토큰은 그 브라우저의 localStorage 에만 저장한다.
 저장할 때 그 토큰으로 저장소를 읽어 보고, 읽히지 않으면 저장하지 않고 이유를 보여 준다.
 읽기에 실패한 화면에는 「토큰 다시 넣기」 링크가 나온다.
