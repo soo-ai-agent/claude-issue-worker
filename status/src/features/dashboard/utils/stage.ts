@@ -205,6 +205,20 @@ function stageWithoutLimit(
 }
 
 /**
+ * 이 이슈나 그 PR 을 다루며 아직 끝나지 않은 역할 실행입니다. 없으면 null.
+ * 같은 브랜치의 다음 실행이 앞 실행 뒤에서 기다릴 수 있으므로 도는 실행을 먼저 고릅니다.
+ *
+ * @param detail - 이슈 화면이 읽은 것. runs 는 최근 것부터입니다.
+ * @returns 도는 실행, 없으면 기다리는 실행.
+ */
+export function unfinishedRunOfDetail(detail: IssueDetail): WorkflowRun | null {
+  const prNumbers: number[] = pullRequestNumbers(detail.pullRequest);
+  const unfinished: WorkflowRun[] = detail.runs.filter((run: WorkflowRun) =>
+    run.status !== "completed" && runBelongsToIssue(run, detail.issue.number, prNumbers));
+  return unfinished.find((run: WorkflowRun) => run.status === "in_progress") ?? unfinished[0] ?? null;
+}
+
+/**
  * 이슈 화면이 읽은 것으로 단계를 정합니다. 닫힌 PR 은 없는 것으로 봅니다.
  *
  * @param detail - 이슈 화면이 읽은 것.

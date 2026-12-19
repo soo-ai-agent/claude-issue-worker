@@ -8,8 +8,11 @@ import { fetchThreadById, markThreadIssue, workspaceQueryKeys } from "@/api/work
 import { PageHeader } from "@/components/layouts/page-header";
 import { MarkdownEditor, MarkdownView } from "@/components/ui/markdown";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
-import { DRAFTS_PATH, ISSUE_DRAFT_WORKSPACE, ISSUES_PATH, issuePath, RELOAD_INTERVAL_MS } from "@/config/dashboard";
+import {
+  DRAFTS_PATH, ISSUE_DRAFT_WORKSPACE, ISSUES_PATH, issuePath, LIVE_INTERVAL_MS, RELOAD_INTERVAL_MS,
+} from "@/config/dashboard";
 import { useCreateIssue } from "@/features/dashboard/hooks/use-create-issue";
+import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
 import { doneChecklist } from "@/features/dashboard/utils/checklist";
 import {
   DRAFT_STATE_TEXT, DraftState, type DraftSummary, summarizeDrafts,
@@ -102,7 +105,13 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
   const threadQuery: UseQueryResult<Thread | null, Error> = useQuery({
     queryKey: workspaceQueryKeys.thread(DRAFT_WORKSPACE, threadId),
     queryFn: (): Promise<Thread | null> => fetchThreadById(DRAFT_WORKSPACE, threadId),
-    refetchInterval: RELOAD_INTERVAL_MS,
+    // 답하는 동안에는 활동을 2초마다 읽는다. 바뀌지 않은 응답은 304 라 사용량이 들지 않는다. 멈춘 차례는 기다리지 않는다
+    refetchInterval: (query): number => {
+      const lastTurn: Turn | undefined = query.state.data?.turns.at(-1);
+      const isAnswering: boolean = lastTurn !== undefined && lastTurn.state === TurnState.RUNNING
+        && !isStoppedTurn(lastTurn, runsQuery.data ?? [], Date.now());
+      return waiting !== null || isAnswering ? LIVE_INTERVAL_MS : RELOAD_INTERVAL_MS;
+    },
     enabled: isSaved || send.isSuccess || waiting !== null,
   });
   const create: UseMutationResult<Issue, Error, NewIssue> = useCreateIssue();
@@ -393,6 +402,7 @@ function TurnMessages({ turn, isStopped }: { readonly turn: Turn; readonly isSto
   const text: string = chatTextOfReply(turn.reply);
   // 도는 중이면 마지막 활동 한 줄로 무엇을 읽는지 보인다
   const lastActivity: string = turn.activity.trim().split("\n").at(-1) ?? "";
+  const liveLogUrl: string | undefined = useGetJobUrl(turn.state === TurnState.RUNNING && !isStopped ? turn.run : null);
   return (
     <>
       <UserMessage text={spokenPart(turn.prompt)} at={turn.at} />
@@ -403,6 +413,10 @@ function TurnMessages({ turn, isStopped }: { readonly turn: Turn; readonly isSto
             <ClaudeMessage at={null}>
               <Typing text="코드를 읽는 중이에요" />
               {lastActivity === "" ? "" : <code className={own.activity}>{lastActivity}</code>}
+              {/* 도는 동안 GitHub 의 잡 화면은 로그를 한 줄씩 바로 보여 준다 */}
+              <a className={own.liveLog} href={liveLogUrl} target="_blank" rel="noopener noreferrer">
+                실시간 로그 보기(새 탭)
+              </a>
             </ClaudeMessage>
           )
           : (

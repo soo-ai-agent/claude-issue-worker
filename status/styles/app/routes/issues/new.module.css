@@ -400,3 +400,9 @@
     min-height: 360px;
   }
 }
+
+.liveLog {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 12px;
+}

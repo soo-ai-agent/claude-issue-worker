@@ -33,10 +33,13 @@ export function contentsPath(path: string, ref: string | null, repositoryUrl: st
  * @param path - 저장소 맨 위에서 본 경로.
  * @param ref - 브랜치. null 이면 기본 브랜치입니다.
  * @param repositoryUrl - 다른 저장소의 API 주소. 비우면 이 저장소입니다.
+ * @param live - 몇 초마다 다시 읽는 파일이면 true. api.get 을 보세요.
  */
-export async function fetchTextFile(path: string, ref: string | null, repositoryUrl: string = ""): Promise<TextFile | null> {
+export async function fetchTextFile(
+  path: string, ref: string | null, repositoryUrl: string = "", live: boolean = false,
+): Promise<TextFile | null> {
   try {
-    const file: FileContent = await api.get<FileContent>(contentsPath(path, ref, repositoryUrl));
+    const file: FileContent = await api.get<FileContent>(contentsPath(path, ref, repositoryUrl), live);
     return { text: decodeBase64Text(file.content), sha: file.sha };
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
@@ -47,9 +50,9 @@ export async function fetchTextFile(path: string, ref: string | null, repository
 }
 
 /** 폴더 안의 파일과 폴더입니다. 폴더가 없으면 빈 목록입니다. */
-export async function fetchFolder(path: string, ref: string | null): Promise<readonly ContentEntry[]> {
+export async function fetchFolder(path: string, ref: string | null, live: boolean = false): Promise<readonly ContentEntry[]> {
   try {
-    const entries: ContentEntry[] = await api.get<ContentEntry[]>(contentsPath(path, ref));
+    const entries: ContentEntry[] = await api.get<ContentEntry[]>(contentsPath(path, ref), live);
     return Array.isArray(entries) ? entries : [];
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {

@@ -2,6 +2,8 @@
 export const REPOSITORY: string = import.meta.env.VITE_GITHUB_REPOSITORY;
 
 export const RELOAD_INTERVAL_MS: number = 15000;
+// 역할이 도는 동안 그 활동만 읽는 간격. 바뀌지 않은 응답은 304 라 사용량이 들지 않는다
+export const LIVE_INTERVAL_MS: number = 2000;
 
 export const HOME_PATH: string = "/";
 export const ISSUES_PATH: string = "/issues";

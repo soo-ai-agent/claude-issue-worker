@@ -227,6 +227,10 @@ write_activity_note() {
       "$ACTIVITY_ROLE_NAME" "$ACTIVITY_INTERVAL_SECONDS" "$ACTIVITY_LINES"
     tail -n "$ACTIVITY_LINES" /tmp/claude-activity.txt
     printf '````\n'
+    # 대시보드가 이 코멘트를 실행과 짝짓고, 창이 밀려도 새 줄만 더하게 하는 숨은 표시
+    if [ -n "$GITHUB_RUN_ID" ]; then
+      printf '<!-- claude-run:%s lines:%s -->\n' "$GITHUB_RUN_ID" "$(wc -l < /tmp/claude-activity.txt | tr -d ' ')"
+    fi
   } > /tmp/activity-note.md
 }
 

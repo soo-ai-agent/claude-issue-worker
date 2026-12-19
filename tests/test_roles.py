@@ -125,6 +125,12 @@ class RolesTest(unittest.TestCase):
         updates = [call for call in run.calls if call.startswith("PATCH issues/comments/900 ")]
         self.assertIn("✅ 완료", updates[-1])
 
+    def test_활동_코멘트에_대시보드가_실행과_짝지을_숨은_표시를_남긴다(self):
+        run = self.work_on_issue(CLAUDE_WRITES="src/a.ts", GITHUB_RUN_ID="77")
+
+        updates = [call for call in run.calls if call.startswith("PATCH issues/comments/900 ")]
+        self.assertRegex(updates[-1], r"<!-- claude-run:77 lines:[1-9][0-9]* -->")
+
     def test_테스터는_프롬프트와_활동을_PR_에_올린다(self):
         run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS,
                             CLAUDE_WRITES="tests/a.py", CLAUDE_SAYS="VERDICT: PASSED")

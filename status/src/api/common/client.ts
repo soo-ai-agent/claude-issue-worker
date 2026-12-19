@@ -17,6 +17,7 @@ async function send(
   path: string,
   body: string | null,
   accept: string = "application/vnd.github+json",
+  cache: RequestCache = "no-store",
 ): Promise<Response> {
   const options: RequestInit = {
     method: method,
@@ -26,7 +27,7 @@ async function send(
       // 밝히지 않으면 브라우저가 text/plain 으로 보내 GitHub 이 415 로 거절할 수 있다
       ...(body === null ? {} : { "Content-Type": "application/json" }),
     },
-    cache: "no-store",
+    cache: cache,
     body: body,
   };
   let response: Response;
@@ -50,8 +51,12 @@ async function send(
  * 다른 저장소나 /user 는 GITHUB_API 로 시작하는 주소를 path 로 줍니다.
  */
 export const api = {
-  async get<T>(path: string): Promise<T> {
-    const response: Response = await send("GET", path, null);
+  /**
+   * live 를 켜면 브라우저가 ETag 로 되묻습니다. 바뀌지 않았으면 GitHub 이 304 를 주고 그건 시간당 사용량에 세지 않아요.
+   * 대신 응답이 브라우저 캐시에 남으므로, 역할이 도는 동안 몇 초마다 읽는 것에만 씁니다.
+   */
+  async get<T>(path: string, live: boolean = false): Promise<T> {
+    const response: Response = await send("GET", path, null, undefined, live ? "no-cache" : "no-store");
     return response.json();
   },
 

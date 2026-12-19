@@ -4,16 +4,16 @@ import { useOutletContext } from "react-router-dom";
 import { MarkdownView } from "@/components/ui/markdown";
 import { CommentForm } from "@/features/dashboard/components/comment-form";
 import { CommentList } from "@/features/dashboard/components/comment-list";
-import { LatestActivity } from "@/features/dashboard/components/latest-activity";
+import { LiveActivity } from "@/features/dashboard/components/live-activity";
 import { StageFlow } from "@/features/dashboard/components/stage-flow";
 import type { StageState } from "@/features/dashboard/types/stage";
 import { doneChecklist } from "@/features/dashboard/utils/checklist";
-import { stageOfDetail } from "@/features/dashboard/utils/stage";
+import { stageOfDetail, unfinishedRunOfDetail } from "@/features/dashboard/utils/stage";
 import {
-  commentsOfIssueAndPullRequest, isActivityComment, isPersonComment, roundsByStage,
+  activityOfRun, commentsOfIssueAndPullRequest, isPersonComment, roundsByStage,
 } from "@/features/dashboard/utils/work-rounds";
 import type { IssueDetail } from "@/types/dashboard";
-import type { Comment } from "@/types/github";
+import type { Comment, WorkflowRun } from "@/types/github";
 import styles from "@styles/app/routes/issues/issue/overview.module.css";
 
 const RESULT_START: string = "🤖 Claude 실행 결과";
@@ -36,13 +36,14 @@ function checklistOfIssue(detail: IssueDetail): string[] {
 export function IssueOverviewRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
   const state: StageState = stageOfDetail(detail);
+  const run: WorkflowRun | null = unfinishedRunOfDetail(detail);
   const checklist: string[] = checklistOfIssue(detail);
   const comments: Comment[] = commentsOfIssueAndPullRequest(detail);
   const result: Comment | undefined = comments.findLast((comment: Comment) => comment.body.startsWith(RESULT_START));
   return (
     <section>
       <StageFlow state={state} rounds={roundsByStage(comments)} />
-      <LatestActivity comment={comments.findLast(isActivityComment)} />
+      <LiveActivity comment={activityOfRun(comments, run)} run={run} />
       <h3 className={styles.heading}>이슈 본문</h3>
       {(detail.issue.body ?? "").trim() === ""
         ? <p className={styles.empty}>본문이 없어요.</p>

@@ -99,7 +99,7 @@ async function fetchThread(entry: ContentEntry): Promise<Thread | null> {
 
 /** 대화 하나를 읽습니다. 역할이 아직 기록을 남기지 않았으면 null 입니다. */
 export async function fetchThreadById(name: string, id: string): Promise<Thread | null> {
-  const file: TextFile | null = await fetchTextFile(`threads/${name}/${id}.json`, LOG_BRANCH);
+  const file: TextFile | null = await fetchTextFile(`threads/${name}/${id}.json`, LOG_BRANCH, "", true);
   if (file === null) {
     return null;
   }
@@ -137,7 +137,7 @@ export async function deleteThread(name: string, id: string): Promise<void> {
 }
 
 export async function fetchThreads(name: string): Promise<readonly Thread[]> {
-  const entries: readonly ContentEntry[] = await fetchFolder(`threads/${name}`, LOG_BRANCH);
+  const entries: readonly ContentEntry[] = await fetchFolder(`threads/${name}`, LOG_BRANCH, true);
   const threads: (Thread | null)[] = await Promise.all(entries.map(fetchThread));
   return threads.filter((thread: Thread | null): thread is Thread => thread !== null);
 }

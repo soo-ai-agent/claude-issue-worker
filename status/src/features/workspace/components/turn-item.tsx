@@ -1,5 +1,7 @@
 import type { JSX } from "react";
 
+import { runUrl } from "@/api/issue";
+import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
 import { FullLogView } from "@/features/workspace/components/full-log-view";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY } from "@/config/dashboard";
@@ -28,6 +30,7 @@ const STOPPED_VIEW: { tone: StatusTone; label: string } = { tone: StatusTone.FAI
 export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemProps): JSX.Element {
   const view: { tone: StatusTone; label: string } = isStopped ? STOPPED_VIEW : STATE_VIEW[turn.state];
   const isRunning: boolean = turn.state === TurnState.RUNNING && !isStopped;
+  const liveLogUrl: string | undefined = useGetJobUrl(isRunning ? turn.run : null);
   return (
     <li className={styles.turn}>
       <div className={styles.prompt}>
@@ -38,10 +41,13 @@ export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemP
         <div className={styles.replyHead}>
           <span className={styles.who}>Claude</span>
           <StatusBadge tone={view.tone} label={view.label} />
-          <a className={styles.run} href={`https://github.com/${REPOSITORY}/actions/runs/${turn.run}`}>실행 보기</a>
+          {/* 도는 동안 GitHub 의 잡 화면은 로그를 한 줄씩 바로 보여 준다 */}
+          <a className={styles.run} href={liveLogUrl ?? runUrl(turn.run)} target="_blank" rel="noopener noreferrer">
+            {isRunning ? "실시간 로그 보기(새 탭)" : "실행 보기(새 탭)"}
+          </a>
         </div>
         {isRunning
-          ? <p className={styles.waiting}>Claude 가 일하는 중이에요. 아래 터미널은 10초쯤마다 바뀌고, 끝나면 답이 여기에 와요.</p>
+          ? <p className={styles.waiting}>Claude 가 일하는 중이에요. 아래 터미널은 10초쯤 늦게 바뀌고, 끝나면 답이 여기에 와요.</p>
           : null}
         {isStopped
           ? <p className={styles.waiting}>실행이 답을 남기지 못하고 끝났어요. 취소됐거나 시간이 다 됐을 수 있어요. 실행 보기에서 확인해 주세요.</p>

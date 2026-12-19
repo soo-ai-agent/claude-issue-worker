@@ -12,10 +12,36 @@ const ISSUES_PATH: string = "/issues";
 export const issueQueryKeys = {
   detail: (issueNumber: number) => ["issue", issueNumber] as const,
   commitFiles: (sha: string) => ["commit-files", sha] as const,
+  comment: (id: number) => ["comment", id] as const,
+  jobUrl: (runId: number) => ["job-url", runId] as const,
 };
 
-function fetchComments(number: number): Promise<Comment[]> {
-  return api.get<Comment[]>(`${ISSUES_PATH}/${number}/comments?per_page=100`);
+/** 코멘트 하나를 읽습니다. 이슈와 PR 의 코멘트를 같은 경로로 읽어요. */
+export function fetchComment(id: number): Promise<Comment> {
+  return api.get<Comment>(`${ISSUES_PATH}/comments/${id}`, true);
+}
+
+/** 실행 화면 주소입니다. */
+export function runUrl(runId: number): string {
+  return `https://github.com/${REPOSITORY}/actions/runs/${runId}`;
+}
+
+/** 실행의 첫 잡 주소입니다. GitHub 이 그 화면에서 로그를 실시간으로 흘려 보여 줘요. 잡이 아직 없으면 실행 주소를 돌려줘요. */
+export async function fetchJobUrl(runId: number): Promise<string> {
+  const list: { jobs: { html_url: string }[] } = await api.get(`/actions/runs/${runId}/jobs`);
+  return list.jobs[0]?.html_url ?? runUrl(runId);
+}
+
+// 오래된 것부터 온다. 역할마다 코멘트가 늘어 100개를 넘으면 지금 실행의 활동 코멘트가 다음 쪽에 있다
+async function fetchComments(number: number): Promise<Comment[]> {
+  const comments: Comment[] = [];
+  for (let page: number = 1; ; page++) {
+    const part: Comment[] = await api.get<Comment[]>(`${ISSUES_PATH}/${number}/comments?per_page=100&page=${page}`);
+    comments.push(...part);
+    if (part.length < 100) {
+      return comments;
+    }
+  }
 }
 
 function fetchEvents(number: number): Promise<IssueEvent[]> {

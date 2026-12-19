@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
 
-import { humanReplied, roundsByStage, withoutFenceLines, workRounds } from "./work-rounds";
+import {
+  activityLines, activityMark, activityOfRun, humanReplied, roundsByStage, withoutFenceLines, workRounds,
+} from "./work-rounds";
 
 import { Stage } from "@/features/dashboard/types/stage";
 import { TaskState, type WorkRound } from "@/features/dashboard/types/work-round";
@@ -16,6 +18,7 @@ function createCommit(sha: string, message: string, date: string): Commit {
 
 function createComment(body: string, createdAt: string): Comment {
   return {
+    id: 1,
     body: body,
     created_at: createdAt,
     updated_at: createdAt,
@@ -105,4 +108,30 @@ test("엔진의 질문 뒤에 사람 코멘트가 있어야 답한 것으로 본
 
 test("활동 코멘트의 펜스 줄을 걷어 낸다", () => {
   expect(withoutFenceLines("📡 활동\n````text\n── 계획\n````\n")).toBe("📡 활동\n── 계획\n");
+});
+
+test("활동 코멘트에서 첫 줄과 펜스를 빼고 기록 줄만 읽는다", () => {
+  const body: string = "📡 일꾼 활동이에요. 마지막 40줄:\n\n````text\n→ Read  src/a.ts\n💬 고칠게요\n````\n";
+  expect(activityLines(createComment(body, "2026-01-01T00:00:00Z"))).toEqual(["→ Read  src/a.ts", "💬 고칠게요"]);
+});
+
+test("활동 코멘트는 숨은 표시로 실행과 짝짓고, 표시가 없으면 실행이 시작한 뒤의 것만 본다", () => {
+  const note = (run: number | null, at: string): Comment => ({
+    ...createComment(`📡 활동이에요.\n\n\u0060\u0060\u0060\u0060text\n→ Read  a.ts\n\u0060\u0060\u0060\u0060\n${run === null ? "" : `<!-- claude-run:${run} lines:41 -->\n`}`, at),
+  });
+  const run = (id: number, startedAt: string): WorkflowRun => ({
+    id: id, name: "", path: ".github/workflows/claude-work.yml", display_title: "", status: "in_progress",
+    conclusion: null, run_started_at: startedAt, updated_at: startedAt, html_url: "",
+  });
+  const work: Comment = note(1, "2026-01-01T00:00:20Z");
+  const review: Comment = note(2, "2026-01-01T00:02:20Z");
+  expect(activityLines(work)).toEqual(["→ Read  a.ts"]);
+  expect(activityMark(work)).toEqual({ run: 1, total: 41 });
+  // 리뷰가 나중에 남긴 코멘트가 있어도 도는 일꾼의 것을 고른다
+  expect(activityOfRun([work, review], run(1, "2026-01-01T00:00:00Z"))).toBe(work);
+  expect(activityOfRun([work, review], null)).toBe(review);
+  // 예전 엔진의 표시 없는 코멘트: 실행 전 것은 지난 실행의 기록이다
+  const old: Comment = note(null, "2026-01-01T00:00:20Z");
+  expect(activityOfRun([old], run(3, "2026-01-01T00:01:00Z"))).toBeUndefined();
+  expect(activityOfRun([old], run(3, "2026-01-01T00:00:00Z"))).toBe(old);
 });

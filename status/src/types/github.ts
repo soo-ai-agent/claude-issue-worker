@@ -84,6 +84,7 @@ export interface CommitDetail {
 }
 
 export interface Comment {
+  readonly id: number;
   readonly body: string;
   readonly created_at: string;
   // 활동 코멘트는 도는 동안 고쳐 쓰므로 만든 시각보다 늦다

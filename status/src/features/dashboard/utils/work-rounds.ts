@@ -13,7 +13,6 @@ export const TEST_START: string = "## 🧪 Claude 테스트";
 const REVIEW_START: string = "## 🔍";
 const CI_FIX_START: string = "## 🛠";
 const FAILED_MARK: string = "❌";
-const ACTIVITY_TAIL_LINES: number = 8;
 
 // 엔진이 남기는 코멘트의 첫머리. 이것으로 시작하지 않으면 사람이 쓴 코멘트로 본다
 const AGENT_COMMENT_STARTS: readonly string[] = [
@@ -83,14 +82,46 @@ export function roundsByStage(comments: readonly Comment[]): Partial<Record<Stag
 }
 
 /**
- * 활동 코멘트의 기록 끝 몇 줄을 돌려줍니다.
+ * 활동 코멘트의 기록 줄을 돌려줍니다. 엔진이 마지막 40줄을 남겨요.
  *
  * @param comment - 📡 활동 코멘트.
- * @returns 코드 블록 안의 마지막 줄들.
+ * @returns 코드 블록 안의 줄들.
  */
-export function activityTail(comment: Comment): string[] {
-  const lines: string[] = comment.body.split("\n").filter((line: string) => line !== "" && !line.startsWith("````"));
-  return lines.slice(1).slice(-ACTIVITY_TAIL_LINES);
+export function activityLines(comment: Comment): string[] {
+  const lines: string[] = comment.body.split("\n")
+    .filter((line: string) => line !== "" && !line.startsWith("````") && !line.startsWith("<!--"));
+  return lines.slice(1);
+}
+
+// 엔진이 활동 코멘트 끝에 숨겨 두는 표시: <!-- claude-run:실행번호 lines:지금까지의줄수 -->
+const ACTIVITY_MARK: RegExp = /<!-- claude-run:(\d+) lines:(\d+) -->/;
+
+/**
+ * 활동 코멘트를 남긴 실행 번호와 그 실행이 지금까지 남긴 줄 수입니다. 예전 엔진의 코멘트에는 없어요.
+ *
+ * @param comment - 📡 활동 코멘트.
+ * @returns 표시가 없으면 null.
+ */
+export function activityMark(comment: Comment): { run: number; total: number } | null {
+  const match: RegExpExecArray | null = ACTIVITY_MARK.exec(comment.body);
+  return match === null ? null : { run: Number(match[1]), total: Number(match[2]) };
+}
+
+/**
+ * 실행의 활동 코멘트를 고릅니다. 실행이 없으면 마지막 활동 코멘트입니다.
+ * 표시가 없는 예전 코멘트는 실행이 시작한 뒤에 생긴 마지막 것으로 봅니다.
+ *
+ * @param comments - 이슈와 PR 의 코멘트. 오래된 것부터입니다.
+ * @param run - 끝나지 않은 실행.
+ * @returns 없으면 undefined.
+ */
+export function activityOfRun(comments: readonly Comment[], run: WorkflowRun | null): Comment | undefined {
+  const activities: Comment[] = comments.filter(isActivityComment);
+  if (run === null) {
+    return activities.at(-1);
+  }
+  return activities.findLast((comment: Comment) => activityMark(comment)?.run === run.id)
+    ?? activities.findLast((comment: Comment) => activityMark(comment) === null && comment.created_at >= run.run_started_at);
 }
 
 /**

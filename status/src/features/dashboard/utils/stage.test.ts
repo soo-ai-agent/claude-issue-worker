@@ -1,8 +1,9 @@
 import { expect, test } from "vitest";
 
-import { runBelongsToIssue, stageOfIssue } from "./stage";
+import { runBelongsToIssue, stageOfIssue, unfinishedRunOfDetail } from "./stage";
 
 import { Progress, Stage } from "@/features/dashboard/types/stage";
+import type { IssueDetail } from "@/types/dashboard";
 import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
 
 function createRun(path: string, displayTitle: string): WorkflowRun {
@@ -72,4 +73,20 @@ test("작업 라벨이 2시간 넘게 남았으면 사람 확인, 질문에 사�
   expect(stageOfIssue({ ...issue, updated_at: new Date().toISOString() }, null, [])).toEqual({ progress: Progress.WAITING, stage: Stage.WORK });
   expect(stageOfIssue(sent, null, []).progress).toBe(Progress.NEEDS_PERSON);
   expect(stageOfIssue(sent, null, [], true)).toEqual({ progress: Progress.WAITING, stage: Stage.QUEUE });
+});
+
+test("도는 실행은 이 이슈와 그 PR 의 끝나지 않은 역할 실행만 고른다", () => {
+  const done: WorkflowRun = createRun(".github/workflows/claude-work.yml", "claude-work issue #5");
+  const other: WorkflowRun = { ...createRun(".github/workflows/claude-work.yml", "claude-work issue #6"), status: "in_progress" };
+  const review: WorkflowRun = { ...createRun(".github/workflows/claude-review.yml", "claude-review PR #9"), status: "queued" };
+  const detail = (runs: WorkflowRun[], pr: boolean): IssueDetail => ({
+    issue: { number: 5 } as Issue, comments: [], issueEvents: [], pullRequestComments: [], pullRequestEvents: [], commits: [],
+    pullRequest: pr ? { number: 9 } as PullRequest : null, runs: runs,
+  });
+  expect(unfinishedRunOfDetail(detail([done, other, review], true))).toBe(review);
+  expect(unfinishedRunOfDetail(detail([done, other, review], false))).toBeNull();
+  // 같은 브랜치의 다음 실행이 뒤에서 기다리면 도는 실행을 고른다
+  const working: WorkflowRun = { ...done, id: 2, status: "in_progress" };
+  const waiting: WorkflowRun = { ...done, id: 3, status: "queued" };
+  expect(unfinishedRunOfDetail(detail([waiting, working], false))).toBe(working);
 });
