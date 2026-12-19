@@ -396,6 +396,11 @@ class RolesTest(unittest.TestCase):
         self.assertIn("--model opus", calls)
         self.assertNotIn("--disallowedTools Agent", calls)
 
+    def test_설정한_테스트_명령은_일꾼이_묻지_않고_돌린다(self):
+        run = self.work_on_issue(settings='CLAUDE_TEST_COMMAND: "npm test"\n', CLAUDE_WRITES="src/a.ts")
+
+        self.assertIn("Bash(npm test:*)", "\n".join(run.claude_calls))
+
     def test_따옴표_없는_on_도_적힌_그대로_읽는다(self):
         run = self.workspace(settings="CLAUDE_SUBAGENTS: on\n")
 
