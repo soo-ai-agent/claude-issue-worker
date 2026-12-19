@@ -109,6 +109,11 @@ export function fixIssueOf(skill: string, failureLog: string): NewIssue {
     "- 지금 통과하는 사례가 떨어지지 않게, 고친 규칙이 다른 규칙과 부딪히지 않는지 확인해요.",
     "- PR 이 열리면 claude-eval 이 같은 모델, 채점 모델, 반복 횟수로 다시 돌려 전후를 견줘요.",
     "",
+    "## 완료 기준",
+    "",
+    `- [ ] \`.claude/skills/${skill}/SKILL.md\` 만 고친다`,
+    "- [ ] 실패 로그의 사례가 통과하도록 원인이 된 규칙을 고친다",
+    "",
     failureLog,
   ].join("\n");
   return { title: `${skill} 스킬을 Eval 실패 로그로 고치기`, body: body.slice(0, ISSUE_BODY_MAX_LENGTH) };

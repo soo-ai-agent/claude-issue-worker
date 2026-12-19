@@ -8,6 +8,7 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY, issuePath } from "@/config/dashboard";
+import { ApiError } from "@/api/common/api-error";
 import { EVAL_BRANCH } from "@/api/eval";
 import { CaseDrawer } from "@/features/eval/components/case-drawer";
 import { CaseMatrix, RegressionHotspots } from "@/features/eval/components/case-matrix";
@@ -117,7 +118,15 @@ function FixButton({ skill }: { skill: string }): JSX.Element {
               기본 브랜치 마지막 결과의 실패 로그를 붙여 claude 라벨 이슈를 만들어요. Claude 는 스킬 파일만 고치고 사례는 건드리지 않아요.
               PR 이 열리면 claude-eval 이 같은 조건으로 다시 채점해 전후를 견줘요.
             </p>
-            {createFix.isError ? <p role="alert">이슈를 만들지 못했어요. 토큰 권한을 확인해 주세요.</p> : null}
+            {createFix.isError
+              ? (
+                <p role="alert">
+                  {createFix.error instanceof ApiError
+                    ? "이슈를 만들지 못했어요. 토큰 권한을 확인해 주세요."
+                    : "기록 브랜치에 실패 로그가 없어 이슈를 만들지 않았어요."}
+                </p>
+              )
+              : null}
           </ConfirmDialog>
         )
         : null}
@@ -170,7 +179,7 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
           </h3>
           <span className={styles.condition}>{candidate.model} · 채점 {candidate.judgeModel} · 사례당 {candidate.runs}회</span>
           <StatusBadge tone={needsReview ? StatusTone.FAILED : StatusTone.DONE} label={needsReview ? `검토 필요 · 회귀 ${regressions}` : "통과"} />
-          {candidate.cases.some((evalCase) => evalCase.failures.length > 0) ? <span className={styles.fix}><FixButton skill={skill} /></span> : null}
+          {candidateSource.kind === EvalSourceKind.LATEST && candidate.cases.some((evalCase) => evalCase.failures.length > 0) ? <span className={styles.fix}><FixButton skill={skill} /></span> : null}
         </div>
         {candidate.partial ? <p className={styles.warn}>비용 한도나 인증 문제로 일부만 돈 결과예요.</p> : null}
         {baseline === null ? <p className={styles.note}>견줄 기준 결과가 없어 후보만 보여 줘요.</p> : null}

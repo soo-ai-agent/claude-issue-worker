@@ -29,6 +29,7 @@ test("고치기 이슈는 스킬만 고치게 하고 실패 로그를 붙인다"
   const issue: { title: string; body: string } = fixIssueOf("code-reviewer", "## detect-name (67%)");
   expect(issue.body).toContain(".claude/skills/code-reviewer/SKILL.md");
   expect(issue.body).toContain("사례와 채점 기준은 고치지 않아요");
+  expect(issue.body).toContain("## 완료 기준\n\n- [ ] ");
   expect(issue.body.endsWith("## detect-name (67%)")).toBe(true);
   expect(fixIssueOf("x", "a".repeat(70000)).body.length).toBe(60000);
 });
