@@ -160,7 +160,7 @@ def read_settings() -> dict[str, str]:
     for path in reversed(paths):
         try:
             import yaml
-            values = yaml.safe_load(read_file_text(path)) or {}
+            values = yaml.load(read_file_text(path), Loader=yaml.BaseLoader) or {}
             values = values.get("variables") or values
         except Exception as error:  # 설정을 못 읽어도 지켜보기는 기본값으로 돌아요
             print(f"설정 파일을 읽지 못했어요({path}) — 엔진 기본값으로 돌아요: {error}", file=sys.stderr)

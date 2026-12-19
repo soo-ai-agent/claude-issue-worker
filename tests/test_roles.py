@@ -332,6 +332,11 @@ class RolesTest(unittest.TestCase):
         self.assertIn("--model opus", calls)
         self.assertNotIn("--disallowedTools Agent", calls)
 
+    def test_따옴표_없는_on_도_적힌_그대로_읽는다(self):
+        run = self.workspace(settings="CLAUDE_SUBAGENTS: on\n")
+
+        self.assertNotIn("--disallowedTools Agent", "\n".join(run.claude_calls))
+
     def eval_skill(self, **env):
         files = {".claude/skills/code-reviewer/SKILL.md": "---\nname: code-reviewer\n---\n",
                  ".claude/evals/code-reviewer/detect-comment/prompt.md": "---\ndescription: 주석을 짚는가\n---\n리뷰해 줘\n"}

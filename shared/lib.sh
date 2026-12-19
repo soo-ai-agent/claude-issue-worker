@@ -22,10 +22,11 @@ import sys
 import yaml
 
 
+# BaseLoader 는 on, true, 3 같은 맨 값도 적힌 글 그대로 읽는다(safe_load 는 True 로 바꿔 "on" 비교가 어긋난다)
 def read_file(path):
     try:
         with open(path) as file:
-            settings = yaml.safe_load(file)
+            settings = yaml.load(file, Loader=yaml.BaseLoader)
             if not settings:
                 return {}
             return settings
