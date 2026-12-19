@@ -57,8 +57,8 @@ function CheckTable({ sha }: { sha: string }): JSX.Element {
           {checksQuery.data.map((check: CheckRun) => {
             const status: RunStatus = statusOfRun(check);
             return (
-              <tr key={check.id}>
-                <td><a href={check.html_url}>{check.name}</a></td>
+              <tr key={`${check.id}-${check.name}`}>
+                <td><a href={check.html_url || undefined}>{check.name}</a></td>
                 <td><StatusBadge tone={status.tone} label={status.label} /></td>
               </tr>
             );

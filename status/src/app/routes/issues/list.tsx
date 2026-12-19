@@ -105,7 +105,7 @@ export function IssueListRoute(): JSX.Element {
           onConfirm={(): void => close.mutate(closingIssue.number, { onSettled: closeDialog })}
         >
           <p>#{closingIssue.number} {closingIssue.title}</p>
-          <p>닫으면 자동화가 이 이슈에 새 작업을 시작하지 않고, 열린 PR 은 지금 도는 작업이 끝나면 닫아요. GitHub 에서 다시 열 수 있어요.</p>
+          <p>닫으면 자동화가 이 이슈에 새 작업을 시작하지 않고, 열린 PR 은 바로 닫고 브랜치를 지워요. 일꾼이 작업 중이면 끝난 뒤에 닫아요. GitHub 에서 다시 열 수 있어요.</p>
         </ConfirmDialog>
       )}
     </>

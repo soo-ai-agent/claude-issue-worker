@@ -3,6 +3,7 @@ import { branchOfIssue } from "@/config/dashboard";
 import { type IssueCard, type PersonItem, Progress, Stage, type StageState } from "@/features/dashboard/types/stage";
 import type { Board, IssueDetail } from "@/types/dashboard";
 import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
+import { humanReplied } from "@/features/dashboard/utils/work-rounds";
 import { minutesSince } from "@/utils/time";
 
 export const STAGE_TEXT: Record<Stage, string> = {
@@ -35,6 +36,9 @@ export const ACTIVE_STAGES: readonly Stage[] = [Stage.WORK, Stage.TEST, Stage.RE
 
 const TEST_WORKFLOW_FILE: string = "claude-test.yml";
 const LIMIT_LABEL: string = "claude-limit";
+const WORKING_LABEL: string = "claude-working";
+// 엔진(dispatch, cleanup)은 작업 중 라벨이 붙은 지 이만큼 지나면 작업 중이 아닌 것으로 본다
+const WORKING_MAX_MINUTES: number = 120;
 
 const STAGE_BY_WORKFLOW_FILE: Record<string, Stage> = {
   "claude-work.yml": Stage.WORK,
@@ -115,10 +119,13 @@ export function testRunsOfIssue(
  * @param issue - 이슈.
  * @param pullRequest - 이 이슈의 열린 PR. 없으면 null.
  * @param runs - 최근 실행 목록.
+ * @param hasHumanReply - 엔진의 마지막 "착수했어요"·"확인할게요" 뒤에 사람이 답했는지.
  * @returns 단계와 진행 상태.
  */
-export function stageOfIssue(issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[]): StageState {
-  const state: StageState = stageWithoutLimit(issue, pullRequest, runs);
+export function stageOfIssue(
+  issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[], hasHumanReply: boolean = false,
+): StageState {
+  const state: StageState = stageWithoutLimit(issue, pullRequest, runs, hasHumanReply);
   const labels: Label[] = [...issue.labels, ...(pullRequest === null ? [] : pullRequest.labels)];
   if (state.progress !== Progress.RUNNING && labelNames(labels).includes(LIMIT_LABEL)) {
     // PR 이 없으면 라벨만으로는 사람 확인으로 보이지만, 한도로 멈춘 것은 일꾼이다
@@ -128,7 +135,9 @@ export function stageOfIssue(issue: Issue, pullRequest: PullRequest | null, runs
   return state;
 }
 
-function stageWithoutLimit(issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[]): StageState {
+function stageWithoutLimit(
+  issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[], hasHumanReply: boolean,
+): StageState {
   if (issue.state === "closed") {
     return { progress: Progress.WAITING, stage: Stage.CLOSED };
   }
@@ -140,7 +149,13 @@ function stageWithoutLimit(issue: Issue, pullRequest: PullRequest | null, runs: 
   }
 
   const issueLabels: string[] = labelNames(issue.labels);
-  const isWorking: boolean = issueLabels.includes("claude-working");
+  // 라벨을 붙이면 updated_at 도 바뀐다. updated_at 이 2시간보다 오래면 라벨도 그만큼 오래됐다
+  const hasWorkingLabel: boolean = issueLabels.includes(WORKING_LABEL);
+  const workingIsStale: boolean = hasWorkingLabel && minutesSince(issue.updated_at) > WORKING_MAX_MINUTES;
+  const isWorking: boolean = hasWorkingLabel && !workingIsStale;
+  const staleState: StageState = {
+    progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, reason: "작업 라벨이 2시간 넘게 남아 있음 (일꾼이 시작하지 못했거나 죽음)",
+  };
   if (pullRequest !== null) {
     const pullRequestLabels: string[] = labelNames(pullRequest.labels);
     if (pullRequestLabels.includes("claude-halted")) {
@@ -154,10 +169,20 @@ function stageWithoutLimit(issue: Issue, pullRequest: PullRequest | null, runs: 
     if (isWorking) {
       return { progress: Progress.WAITING, stage: Stage.WORK };
     }
+    if (workingIsStale) {
+      return staleState;
+    }
     return { progress: Progress.WAITING, stage: Stage.TEST };
   }
   if (isWorking) {
     return { progress: Progress.WAITING, stage: Stage.WORK };
+  }
+  if (workingIsStale) {
+    return staleState;
+  }
+  if (issueLabels.includes("claude-sent") && hasHumanReply) {
+    // 엔진은 답을 받으면 다음 확인 때 다시 착수한다. 앞 이슈가 작업 중이면 기다린다
+    return { progress: Progress.WAITING, stage: Stage.QUEUE };
   }
   if (issueLabels.includes("claude-sent")) {
     return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, reason: "착수했지만 진행 중이 아님 (질문이거나 실패)" };
@@ -172,10 +197,11 @@ function stageWithoutLimit(issue: Issue, pullRequest: PullRequest | null, runs: 
  * @returns 단계와 진행 상태.
  */
 export function stageOfDetail(detail: IssueDetail): StageState {
+  const hasHumanReply: boolean = humanReplied(detail.comments);
   if (detail.pullRequest !== null && detail.pullRequest.state === "open") {
-    return stageOfIssue(detail.issue, detail.pullRequest, detail.runs);
+    return stageOfIssue(detail.issue, detail.pullRequest, detail.runs, hasHumanReply);
   }
-  return stageOfIssue(detail.issue, null, detail.runs);
+  return stageOfIssue(detail.issue, null, detail.runs, hasHumanReply);
 }
 
 /**
@@ -187,7 +213,8 @@ export function stageOfDetail(detail: IssueDetail): StageState {
 export function createCards(board: Board): IssueCard[] {
   return board.issues.map((issue: Issue): IssueCard => {
     const pullRequest: PullRequest | null = findPullRequest(board.pullRequests, branchOfIssue(issue.number));
-    return { issue: issue, pullRequest: pullRequest, state: stageOfIssue(issue, pullRequest, board.runs) };
+    const hasHumanReply: boolean = board.repliedIssueNumbers.includes(issue.number);
+    return { issue: issue, pullRequest: pullRequest, state: stageOfIssue(issue, pullRequest, board.runs, hasHumanReply) };
   });
 }
 

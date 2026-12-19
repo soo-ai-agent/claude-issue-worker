@@ -60,3 +60,16 @@ test("리뷰를 통과한 PR 은 CI 단계다", () => {
 
   expect(stageOfIssue(issue, pullRequest, [])).toEqual({ progress: Progress.WAITING, stage: Stage.CI });
 });
+
+test("작업 라벨이 2시간 넘게 남았으면 사람 확인, 질문에 사람이 답했으면 착수 대기다", () => {
+  const issue: Issue = {
+    number: 5, title: "", state: "open", created_at: "", updated_at: "2026-01-01T00:00:00Z", html_url: "", body: "",
+    labels: labels("claude", "claude-sent", "claude-working"),
+  };
+  const sent: Issue = { ...issue, labels: labels("claude", "claude-sent") };
+
+  expect(stageOfIssue(issue, null, []).progress).toBe(Progress.NEEDS_PERSON);
+  expect(stageOfIssue({ ...issue, updated_at: new Date().toISOString() }, null, [])).toEqual({ progress: Progress.WAITING, stage: Stage.WORK });
+  expect(stageOfIssue(sent, null, []).progress).toBe(Progress.NEEDS_PERSON);
+  expect(stageOfIssue(sent, null, [], true)).toEqual({ progress: Progress.WAITING, stage: Stage.QUEUE });
+});

@@ -10,13 +10,6 @@ import { isPlanComment, workRounds } from "@/features/dashboard/utils/work-round
 import type { IssueDetail } from "@/types/dashboard";
 import type { Comment, WorkflowRun } from "@/types/github";
 
-function tasksOfLastPlan(comments: readonly Comment[]): string[] {
-  const planComments: Comment[] = comments.filter(isPlanComment);
-  if (planComments.length === 0) {
-    return [];
-  }
-  return tasksOfPlan(planComments[planComments.length - 1].body);
-}
 
 export function IssueWorkRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
@@ -25,8 +18,14 @@ export function IssueWorkRoute(): JSX.Element {
   const testRuns: WorkflowRun[] = testRunsOfIssue(
     detail.runs, detail.issue.number, pullRequestNumbers(detail.pullRequest),
   );
+  const lastPlan: Comment | undefined = detail.comments.findLast(isPlanComment);
   const rounds: WorkRound[] = workRounds(
-    detail.commits, tasksOfLastPlan(detail.comments), detail.pullRequestComments, testRuns, workerIsRunning,
+    detail.commits,
+    lastPlan === undefined ? [] : tasksOfPlan(lastPlan.body),
+    detail.pullRequestComments,
+    testRuns,
+    workerIsRunning,
+    lastPlan?.created_at ?? null,
   );
   return (
     <>

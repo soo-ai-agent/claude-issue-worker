@@ -22,12 +22,22 @@ interface RunRowProps {
   readonly onCancel: (run: WorkflowRun) => void;
 }
 
+// 역할 실행은 run-name 끝에 "issue #N" 이나 "PR #N" 을 단다. run-name 이 있으면 name 도 같은 값이라
+// name 과 견주지 않고 끝의 번호를 읽는다. 번호가 없으면(예전 템플릿의 run-name) 대상을 알 수 없다
+function targetOfRun(run: WorkflowRun): string {
+  const match: RegExpExecArray | null = /(issue|pr) #(\d+)\s*$/i.exec(run.display_title);
+  if (match === null) {
+    return "-";
+  }
+  return match[1].toLowerCase() === "issue" ? `이슈 #${match[2]}` : `PR #${match[2]}`;
+}
+
 function RunRow({ run, isChanging, onRerun, onCancel }: RunRowProps): JSX.Element {
   const status: RunStatus = statusOfRun(run);
   return (
     <tr>
       <td><a href={run.html_url}>{run.name}</a></td>
-      <td>{run.display_title}</td>
+      <td>{targetOfRun(run)}</td>
       <td><StatusBadge tone={status.tone} label={status.label} /></td>
       <td>{dayText(run.run_started_at)} {clockText(run.run_started_at)}</td>
       <td>
@@ -55,7 +65,9 @@ export function RunListRoute(): JSX.Element {
     return <QueryErrorNotice error={boardQuery.error} />;
   }
 
-  const runs: readonly WorkflowRun[] = boardQuery.data.runs;
+  // 착수(claude-dispatch)는 10분마다 돌아 목록을 덮으므로 자동화 화면에서만 보인다
+  const runs: readonly WorkflowRun[] = boardQuery.data.runs
+    .filter((run: WorkflowRun) => !run.path.endsWith("/claude-dispatch.yml"));
   const isChanging: boolean = rerun.isPending || cancel.isPending;
 
   function confirmCancel(runId: number): void {
@@ -64,7 +76,7 @@ export function RunListRoute(): JSX.Element {
 
   return (
     <section>
-      <PageHeader title="실행" description="역할 워크플로가 돈 기록이에요. 실패한 실행을 다시 돌리거나 도는 실행을 멈출 수 있어요.">{null}</PageHeader>
+      <PageHeader title="실행" description="일꾼·테스터·리뷰어 워크플로의 최근 실행이에요. 끝난 실행을 다시 돌리거나 도는 실행을 멈출 수 있어요.">{null}</PageHeader>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
       {rerun.isError ? <QueryErrorNotice error={rerun.error} /> : null}
       {cancel.isError ? <QueryErrorNotice error={cancel.error} /> : null}

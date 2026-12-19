@@ -5,12 +5,20 @@ import { CommentForm } from "@/features/dashboard/components/comment-form";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import { isPlanComment } from "@/features/dashboard/utils/work-rounds";
 import type { IssueDetail } from "@/types/dashboard";
+import type { Comment } from "@/types/github";
+
+const SPEC_START: string = "📋";
+
+// 계획과 함께, 의도와 다르면 알려 달라는 에이전트의 명세도 보인다
+function isPlanOrSpecComment(comment: Comment): boolean {
+  return isPlanComment(comment) || comment.body.startsWith(SPEC_START);
+}
 
 export function IssuePlanRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
   return (
     <>
-      <CommentList comments={detail.comments.filter(isPlanComment)} emptyText="아직 계획이 없어요." />
+      <CommentList comments={detail.comments.filter(isPlanOrSpecComment)} emptyText="아직 계획이 없어요." />
       <CommentForm issue={detail.issue} />
     </>
   );
