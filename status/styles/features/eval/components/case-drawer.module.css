@@ -25,9 +25,12 @@
 }
 
 .body {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  /* 내용이 짧아도 창을 다 채워, 창 안 빈 곳을 누른 것이 배경을 누른 것으로 잡혀 닫히지 않게 한다 */
+  min-height: 100%;
   padding: var(--space-4);
 }
 
