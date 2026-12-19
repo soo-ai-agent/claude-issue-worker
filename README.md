@@ -1,5 +1,11 @@
 # engine - Claude 자동화 엔진 (GitHub)
 
+**GitHub Actions 기반 Claude Code 에이전트의 원격 실행 모니터링·제어 대시보드**
+
+사람이 이슈에 일을 적으면 에이전트가 GitHub Actions 에서 계획, 구현, 테스트, 리뷰를 거쳐 PR 까지 올린다.
+대시보드([status/](status/))는 그 과정을 실시간으로 보여 주고, 사람은 계획 확인, 멈춤, 병합처럼 결정이 필요한 순간에만 끼어든다.
+서버는 없다. 정적 사이트가 사용자 본인의 GitHub 토큰으로 GitHub API 만 부르고, 코드와 기록은 모두 작업 저장소에 남는다.
+
 작업 저장소의 GitHub 이슈(Issues 탭)에 `claude` 라벨을 붙이면 Claude 가 코드를 고쳐 PR 을 올리고, 다른 Claude 가 그 PR 을 테스트하고 리뷰한다. 머지는 사람이 한다.
 
 이 저장소 하나를 GitHub 에 올리고, 일을 시킬 저장소(작업 저장소)에 `template/` 의 파일을 복사하면 켜진다.
