@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import { useGetChecks } from "@/features/dashboard/hooks/use-get-checks";
 import { useMergePullRequest } from "@/features/dashboard/hooks/use-merge-pull-request";
+import { findMergeBlock } from "@/features/dashboard/utils/merge-block";
 import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
 import { isReviewComment } from "@/features/dashboard/utils/work-rounds";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
@@ -72,7 +73,10 @@ function MergeButton({ pullRequest }: { pullRequest: PullRequest }): JSX.Element
   const [isAsking, setIsAsking] = useState<boolean>(false);
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
   const merge: UseMutationResult<void, Error, Merge> = useMergePullRequest();
+  // CheckTable 과 같은 쿼리라 요청은 한 번만 간다
+  const checksQuery: UseQueryResult<readonly CheckRun[], Error> = useGetChecks(pullRequest.head.sha);
   const method: string = settingsQuery.data?.values.CLAUDE_MERGE_METHOD ?? "merge";
+  const block: string | null = findMergeBlock(pullRequest, checksQuery.data);
 
   function confirm(): void {
     merge.mutate(
@@ -83,7 +87,10 @@ function MergeButton({ pullRequest }: { pullRequest: PullRequest }): JSX.Element
 
   return (
     <>
-      <button type="button" data-variant="primary" onClick={(): void => setIsAsking(true)}>병합</button>
+      {block !== null ? <span className={styles.block}>{block}</span> : null}
+      <button type="button" data-variant="primary" disabled={block !== null} onClick={(): void => setIsAsking(true)}>
+        병합
+      </button>
       {merge.isError ? <QueryErrorNotice error={merge.error} /> : null}
       {isAsking
         ? (

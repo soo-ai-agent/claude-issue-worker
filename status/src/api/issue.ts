@@ -52,9 +52,12 @@ export async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail
       commits: await fetchBranchCommits(repository.default_branch, branch),
     };
   }
-  const pullRequest: PullRequest = pullRequests[0];
-  const pullRequestCommentsRequest: Promise<Comment[]> = fetchComments(pullRequest.number);
-  const pullRequestEventsRequest: Promise<IssueEvent[]> = fetchEvents(pullRequest.number);
+  const number: number = pullRequests[0].number;
+  // 목록에는 mergeable 이 없어 PR 하나를 다시 읽는다
+  const pullRequestRequest: Promise<PullRequest> = api.get<PullRequest>(`/pulls/${number}`);
+  const pullRequestCommentsRequest: Promise<Comment[]> = fetchComments(number);
+  const pullRequestEventsRequest: Promise<IssueEvent[]> = fetchEvents(number);
+  const pullRequest: PullRequest = await pullRequestRequest;
   return {
     ...issueParts,
     pullRequest: pullRequest,
