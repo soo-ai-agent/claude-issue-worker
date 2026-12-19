@@ -10,6 +10,8 @@ import type { Board } from "@/types/dashboard";
 import type { Label, PullRequest } from "@/types/github";
 import styles from "@styles/components/ui/data-table.module.css";
 
+const WORK_BRANCH_PREFIX: string = "claude/issue-";
+
 function PullRequestRow({ pullRequest }: { pullRequest: PullRequest }): JSX.Element {
   const labelNames: string[] = pullRequest.labels.map((label: Label) => label.name);
   return (
@@ -31,10 +33,11 @@ export function PullRequestListRoute(): JSX.Element {
     return <QueryErrorNotice error={boardQuery.error} />;
   }
 
-  const pullRequests: readonly PullRequest[] = boardQuery.data.pullRequests;
+  const pullRequests: readonly PullRequest[] = boardQuery.data.pullRequests.filter((pullRequest: PullRequest) =>
+    pullRequest.head.ref.startsWith(WORK_BRANCH_PREFIX));
   return (
     <section>
-      <PageHeader title="PR" description="일꾼이 연 PR 목록이에요. 각 PR 이 어느 단계에 있는지 볼 수 있어요.">{null}</PageHeader>
+      <PageHeader title="PR" description="일꾼이 연 열린 PR 목록이에요. 브랜치와 라벨을 볼 수 있어요.">{null}</PageHeader>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
       <div className={styles.scroll}>
         <table className={styles.table}>
@@ -52,7 +55,7 @@ export function PullRequestListRoute(): JSX.Element {
             ))}
           </tbody>
         </table>
-        {pullRequests.length === 0 ? <p className={styles.empty}>열려 있는 PR 이 없어요.</p> : null}
+        {pullRequests.length === 0 ? <p className={styles.empty}>일꾼이 연 열린 PR 이 없어요.</p> : null}
       </div>
     </section>
   );

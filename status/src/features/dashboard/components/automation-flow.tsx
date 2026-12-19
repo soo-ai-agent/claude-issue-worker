@@ -14,7 +14,7 @@ const STAGE_DESCRIPTION: Record<Stage, string> = {
   [Stage.CI]: "PR 의 CI 를 봐요. 실패하면 일꾼에게 고치게 하고, 통과하면 병합 관문을 봐요.",
   [Stage.MERGE]: "관문 결과를 보고 사람이 머지하면 이슈가 닫혀요. 자동 병합을 켜면 관문을 지난 PR 은 엔진이 머지해요.",
   [Stage.CLOSED]: "머지되거나 사람이 닫은 이슈예요. 최근 30개까지 보여요.",
-  [Stage.PERSON]: "재작업이 3번을 넘거나 실행이 실패하면 멈추고 사람을 기다려요.",
+  [Stage.PERSON]: "재작업이 상한(.github/claude.yml 의 CLAUDE_MAX_ROUNDS, 기본 3번)을 넘거나 실행이 실패하면 멈추고 사람을 기다려요.",
 };
 
 function FlowStep({ stage, cards }: { stage: Stage; cards: readonly IssueCard[] }): JSX.Element {
