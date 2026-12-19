@@ -6,11 +6,13 @@ import { ApiError } from "@/api/common/api-error";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
 import { TurnItem } from "@/features/workspace/components/turn-item";
 import { useGetThreads } from "@/features/workspace/hooks/use-get-threads";
 import { useGetWorkspaceRuns } from "@/features/workspace/hooks/use-get-workspace-runs";
 import { useSendMessage } from "@/features/workspace/hooks/use-send-message";
+import { useStopRun } from "@/features/workspace/hooks/use-stop-run";
 import type { Message, Thread, Turn, Workspace } from "@/features/workspace/types/workspace";
 import {
   busyRun, isStoppedTurn, lostRuns, newThreadId,
@@ -29,6 +31,30 @@ interface ComposerProps {
   readonly threadId: string;
   readonly busy: WorkflowRun | null;
   readonly onSent: () => void;
+}
+
+function StopButton({ run }: { run: WorkflowRun }): JSX.Element {
+  const [isAsking, setIsAsking] = useState<boolean>(false);
+  const stop: UseMutationResult<void, Error, number> = useStopRun();
+  return (
+    <>
+      <button type="button" onClick={(): void => setIsAsking(true)}>멈추기</button>
+      {stop.isError ? <QueryErrorNotice error={stop.error} /> : null}
+      {isAsking
+        ? (
+          <ConfirmDialog
+            title="실행을 멈출까요?"
+            confirmLabel="멈추기"
+            isPending={stop.isPending}
+            onConfirm={(): void => stop.mutate(run.id, { onSettled: (): void => setIsAsking(false) })}
+            onClose={(): void => setIsAsking(false)}
+          >
+            <p>Actions 실행을 취소해요. 이미 올린 커밋은 브랜치에 남고, 이번 답은 받지 못해요.</p>
+          </ConfirmDialog>
+        )
+        : null}
+    </>
+  );
 }
 
 function SendError({ error }: { error: Error }): JSX.Element {
@@ -75,6 +101,7 @@ function Composer({ workspace, threadId, busy, onSent }: ComposerProps): JSX.Ele
             ? "보내면 Actions 에서 Claude 가 돌아요. 한 번에 몇 분 걸려요."
             : <>이 작업 공간의 실행이 끝나야 보낼 수 있어요. <a href={busy.html_url}>실행 보기</a></>}
         </span>
+        {busy === null ? null : <StopButton run={busy} />}
         <button type="submit" data-variant="primary" disabled={busy !== null || send.isPending}>보내기</button>
       </div>
       {send.isError ? <SendError error={send.error} /> : null}
