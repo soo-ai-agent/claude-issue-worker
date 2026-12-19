@@ -1,7 +1,7 @@
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { type ChangeEvent, type JSX, useState } from "react";
 
-import { type Bundle, exportBundle, type GitHubTest, type InstallCheck } from "@/api/setup";
+import type { Bundle, GitHubTest, InstallCheck } from "@/api/setup";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -9,7 +9,9 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { type ChangeAutomation, useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
 import { useGetInstallCheck } from "@/features/settings/hooks/use-get-install-check";
 import { useImportBundle } from "@/features/settings/hooks/use-import-bundle";
+import { useExportBundle } from "@/features/settings/hooks/use-export-bundle";
 import { useTestGitHub } from "@/features/settings/hooks/use-test-github";
+import { checkBundle } from "@/features/settings/utils/bundle-check";
 import type { Workflow } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
 import styles from "@styles/app/routes/settings/settings.module.css";
@@ -101,6 +103,7 @@ function BundleCard(): JSX.Element {
   const [pending, setPending] = useState<Bundle | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
   const importing: UseMutationResult<void, Error, Bundle> = useImportBundle();
+  const exporting: UseMutationResult<Bundle, Error, void> = useExportBundle();
 
   async function readFile(event: ChangeEvent<HTMLInputElement>): Promise<void> {
     const file: File | undefined = event.target.files?.[0];
@@ -110,8 +113,9 @@ function BundleCard(): JSX.Element {
     }
     try {
       const bundle: Bundle = JSON.parse(await file.text());
-      setReadError(typeof bundle.files === "object" && bundle.files !== null ? null : "구성 묶음 파일이 아니에요.");
-      setPending(typeof bundle.files === "object" && bundle.files !== null ? bundle : null);
+      const problem: string | null = checkBundle(bundle);
+      setReadError(problem);
+      setPending(problem === null ? bundle : null);
     } catch {
       setReadError("JSON 으로 읽지 못했어요.");
     }
@@ -122,7 +126,13 @@ function BundleCard(): JSX.Element {
       <h3>구성 묶음</h3>
       <p>.github/claude.yml 과 .mcp.json 을 파일 하나로 내려받거나, 다른 저장소의 묶음을 가져와요.</p>
       <div className={styles.row}>
-        <button type="button" onClick={(): void => void exportBundle().then(download)}>내려받기</button>
+        <button
+          type="button"
+          disabled={exporting.isPending}
+          onClick={(): void => exporting.mutate(undefined, { onSuccess: download })}
+        >
+          내려받기
+        </button>
         <label className="button">
           가져오기
           <input className="sr-only" type="file" accept="application/json" onChange={(event): void => void readFile(event)} />
@@ -130,6 +140,7 @@ function BundleCard(): JSX.Element {
         <span role="status">{importing.isSuccess ? "가져온 파일을 커밋했어요." : null}</span>
       </div>
       {readError === null ? null : <p role="alert">{readError}</p>}
+      {exporting.isError ? <QueryErrorNotice error={exporting.error} /> : null}
       {importing.isError ? <QueryErrorNotice error={importing.error} /> : null}
       {pending === null
         ? null
