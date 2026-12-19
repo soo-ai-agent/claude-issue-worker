@@ -9,14 +9,14 @@
   margin: 0 0 var(--space-2);
   padding: 0;
   list-style: none;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--ink-2);
 }
 
 .legend li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
 }
 
 .key {
@@ -27,6 +27,7 @@
 .chart {
   display: block;
   width: 100%;
+  max-height: 260px;
   overflow: visible;
 }
 
@@ -72,8 +73,8 @@
 }
 
 .endLabel {
-  fill: var(--ink-2);
-  font-size: 13px;
+  fill: var(--ink);
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -95,4 +96,11 @@
   margin: 0;
   color: var(--ink-3);
   font-size: 13px;
+}
+
+/* 좁은 화면에서는 선 끝 이름이 읽을 수 없을 만큼 작아져 범례에 맡긴다 */
+@media (max-width: 720px) {
+  .endLabel {
+    display: none;
+  }
 }

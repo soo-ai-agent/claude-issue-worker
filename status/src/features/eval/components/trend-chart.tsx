@@ -6,13 +6,15 @@ import { CRITERIA, criterionScoreOf } from "@/features/eval/utils/compare";
 import { criterionLabelOf, valueText } from "@/features/eval/utils/eval";
 import styles from "@styles/features/eval/components/trend-chart.module.css";
 
-const WIDTH: number = 640;
+const WIDTH: number = 520;
 const HEIGHT: number = 200;
-const PLOT_WIDTH: number = 520;
+const PLOT_WIDTH: number = 400;
 const INSET: number = 10;
 // 왼쪽 눈금 글자 자리
 const GUTTER: number = 36;
-const LABEL_GAP: number = 16;
+const LABEL_GAP: number = 18;
+// 점이 이만큼 이하면 가운데 회차의 커밋도 x 축에 적는다
+const MAX_LABELED_POINTS: number = 5;
 const GRID: readonly number[] = [0, 0.5, 1];
 
 interface Series {
@@ -44,7 +46,7 @@ export function TrendChart({ points }: { points: readonly EvalPoint[] }): JSX.El
       <ul className={styles.legend} aria-hidden="true">
         {series.map((line: Series) => <li key={line.key} data-series={line.key}><span className={styles.key} />{line.label}</li>)}
       </ul>
-      <svg className={styles.chart} viewBox={`${-GUTTER} 0 ${WIDTH + GUTTER} ${HEIGHT + 20}`} role="img" aria-label="회차별 점수 추이. 아래 점수 추이 표에 같은 값이 있어요">
+      <svg className={styles.chart} viewBox={`${-GUTTER} 0 ${WIDTH + GUTTER} ${HEIGHT + 24}`} role="img" aria-label="회차별 점수 추이. 아래 점수 추이 표에 같은 값이 있어요">
         {GRID.map((value: number) => {
           const y: number = INSET + (1 - value) * (HEIGHT - INSET * 2);
           return (
@@ -76,8 +78,14 @@ export function TrendChart({ points }: { points: readonly EvalPoint[] }): JSX.El
             </title>
           </g>
         ))}
-        <text className={styles.tick} x={xs[0]} y={HEIGHT + 14} textAnchor="start">{points[0].sha.slice(0, 7)}</text>
-        <text className={styles.tick} x={xs[xs.length - 1]} y={HEIGHT + 14} textAnchor="end">{points[points.length - 1].sha.slice(0, 7)}</text>
+        {points.map((point: EvalPoint, index: number) => {
+          const isEdge: boolean = index === 0 || index === points.length - 1;
+          if (!isEdge && points.length > MAX_LABELED_POINTS) {
+            return null;
+          }
+          const anchor: "start" | "middle" | "end" = index === 0 ? "start" : index === points.length - 1 ? "end" : "middle";
+          return <text key={`${point.sha}-${index}-x`} className={styles.tick} x={xs[index]} y={HEIGHT + 16} textAnchor={anchor}>{point.sha.slice(0, 7)}</text>;
+        })}
       </svg>
     </figure>
   );
