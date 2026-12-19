@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { doneChecklist, issueBody, taskNumberOfCommit, tasksOfPlan } from "./checklist";
+import { doneChecklist, taskNumberOfCommit, tasksOfPlan } from "./checklist";
 
 test("완료 기준 절의 항목만 꺼낸다", () => {
   const body: string = "설명\n\n## 완료 기준\n\n- [ ] 첫째\n- 둘째\n\n## 참고\n\n- 셋째\n";
@@ -18,9 +18,4 @@ test("커밋 본문의 할 일 줄에서 번호를 읽는다", () => {
   expect(taskNumberOfCommit("fix: 모델 고치기\n\n할 일: 2/3")).toBe(2);
   expect(taskNumberOfCommit("fix: 모델 고치기")).toBe(0);
   expect(taskNumberOfCommit("fix: 할 일: 2/3 을 제목에 쓴 커밋")).toBe(0);
-});
-
-test("새 이슈 본문은 완료 기준이 없으면 비운다", () => {
-  expect(issueBody("설명", " \n\n")).toBe("");
-  expect(issueBody("설명", "첫째\n\n 둘째 ")).toBe("설명\n\n## 완료 기준\n\n- 첫째\n- 둘째\n");
 });

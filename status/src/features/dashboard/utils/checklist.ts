@@ -58,20 +58,3 @@ export function taskNumberOfCommit(message: string): number {
   }
   return Number(match[1]);
 }
-
-/**
- * 새 이슈의 본문을 착수가 읽는 형식으로 만듭니다.
- *
- * @param description - 설명.
- * @param checklistText - 완료 기준. 한 줄에 하나.
- * @returns "## 완료 기준" 절이 있는 본문. 완료 기준이 한 줄도 없으면 빈 문자열.
- */
-export function issueBody(description: string, checklistText: string): string {
-  const lines: string[] = checklistText.split("\n").map((line: string) => line.trim());
-  const items: string[] = lines.filter((line: string) => line !== "");
-  if (items.length === 0) {
-    return "";
-  }
-  const list: string = items.map((item: string) => `- ${item}`).join("\n");
-  return `${description.trim()}\n\n## 완료 기준\n\n${list}\n`;
-}
