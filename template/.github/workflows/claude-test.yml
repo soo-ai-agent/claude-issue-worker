@@ -29,3 +29,4 @@ jobs:
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       CLAUDE_MCP_ENV: ${{ secrets.CLAUDE_MCP_ENV }} # 선택. .mcp.json 의 ${이름} 값
+      CLAUDE_SKILLS_TOKEN: ${{ secrets.CLAUDE_SKILLS_TOKEN }} # 선택. 비공개 공유 스킬 저장소를 읽을 토큰

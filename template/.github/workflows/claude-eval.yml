@@ -32,3 +32,4 @@ jobs:
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      CLAUDE_SKILLS_TOKEN: ${{ secrets.CLAUDE_SKILLS_TOKEN }} # 선택. 비공개 공유 스킬 저장소를 읽을 토큰

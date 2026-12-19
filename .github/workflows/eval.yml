@@ -20,6 +20,9 @@ on:
         required: false
       ANTHROPIC_API_KEY:
         required: false
+      CLAUDE_SKILLS_TOKEN:
+        description: 비공개 공유 스킬 저장소(CLAUDE_SKILLS_REPO)를 읽을 토큰. 없으면 GITHUB_TOKEN 으로 받아요
+        required: false
 
 env:
   ENGINE_REPOSITORY: soo-ai-agent/claude-issue-worker # 이 저장소의 GitHub 주소로 바꿔요
@@ -35,6 +38,7 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      CLAUDE_SKILLS_TOKEN: ${{ secrets.CLAUDE_SKILLS_TOKEN }}
       CLAUDE_PR_NUMBER: ${{ inputs.pr_number }}
       CLAUDE_EVAL_SAVE: ${{ inputs.save }}
       CLAUDE_SETTINGS: ${{ inputs.settings }}
