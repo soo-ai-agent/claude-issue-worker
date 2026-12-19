@@ -44,7 +44,8 @@ class RolesTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.sim)
         self.repo = self.sim / "repo"
 
-    def run_role(self, role, *args, settings="X: 1\n", has_tester=True, comments=(), files=None, **env):
+    def run_role(self, role, *args, settings="X: 1\n", has_tester=True, comments=(), files=None, feat_files=None,
+                 **env):
         """main 과 feat 브랜치가 있는 작업 저장소를 만들고 feat 에서 역할 프로그램을 돌립니다."""
         git = ["git", "-C", str(self.repo)]
         subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(self.sim / "origin.git")], check=True)
@@ -64,6 +65,8 @@ class RolesTest(unittest.TestCase):
                          ["checkout", "-q", "-b", "feat"]):
             subprocess.run(git + commands, check=True)
         (self.repo / "app.txt").write_text("x\n")
+        for path, text in (feat_files or {}).items():
+            (self.repo / path).write_text(text)
         for commands in (["add", "-A"], ["commit", "-qm", "feat"], ["push", "-q", "origin", "feat"]):
             subprocess.run(git + commands, check=True)
 
@@ -135,6 +138,17 @@ class RolesTest(unittest.TestCase):
         self.assertEqual(len([call for call in run.calls if call.startswith("POST issues/17/comments") and "🧭" in call]), 1)
         self.assertIn("✅ 완료", [call for call in run.calls if call.startswith("PATCH issues/comments/900 ")][-1])
 
+    def test_리뷰어는_PR_브랜치가_아니라_기본_브랜치의_설정과_MCP_를_읽는다(self):
+        run = self.run_role("review", "--pr", "17", has_tester=False, CLAUDE_SAYS="VERDICT: APPROVED",
+                            settings='CLAUDE_REVIEW_MODEL: "base-model"\n',
+                            files={".mcp.json": '{"mcpServers": {"base": {"command": "x"}}}'},
+                            feat_files={".github/claude.yml": 'CLAUDE_REVIEW_MODEL: "pr-model"\n',
+                                        ".mcp.json": '{"mcpServers": {"pr": {"command": "x"}}}'})
+
+        calls = "\n".join(run.claude_calls)
+        self.assertIn("--model base-model", calls)
+        self.assertIn("--mcp-config /tmp/default-mcp.json", calls)
+
     def test_기준_브랜치를_적으면_그_브랜치에서_시작해_그_브랜치로_PR_을_연다(self):
         run = self.work_on_issue(settings='CLAUDE_BASE_BRANCH: "main"\n', CLAUDE_DEFAULT_BRANCH="feat",
                                  CLAUDE_WRITES="src/a.ts")
@@ -183,6 +197,13 @@ class RolesTest(unittest.TestCase):
 
         self.assertEqual(run.status, 0)
         self.assertIn("tests/a.py", run.remote_files["feat"])
+        self.assertEqual(len(run.started("claude-review.yml")), 1)
+
+    def test_CLAUDE_MCP_ENV_의_이름과_값을_내보낸다(self):
+        settings = 'CLAUDE_TEST_COMMAND: "test \\"$MCP_TOKEN\\" = abc"\nCLAUDE_TEST_PATHS: "tests/*"\n'
+        run = self.run_role("test", "--pr", "17", settings=settings, CLAUDE_SAYS="VERDICT: PASSED",
+                            CLAUDE_MCP_ENV="MCP_TOKEN=abc\nbad line\n")
+
         self.assertEqual(len(run.started("claude-review.yml")), 1)
 
     def test_테스트_명령이_실패하면_일꾼에게_재작업을_시킨다(self):
@@ -280,6 +301,13 @@ class RolesTest(unittest.TestCase):
         self.assertEqual(run.started("claude-work.yml"), [])
         self.assertTrue(run.labeled("claude-halted"))
 
+    def test_재작업_상한이_숫자가_아니면_기본값_3_에서_멈춘다(self):
+        run = self.run_role("review", "--pr", "17", settings='CLAUDE_MAX_ROUNDS: "3회"\n',
+                            comments=[REVIEW_COMMENT] * 3, CLAUDE_SAYS="VERDICT: CHANGES_REQUESTED")
+
+        self.assertEqual(run.started("claude-work.yml"), [])
+        self.assertTrue(run.labeled("claude-halted"))
+
     def test_제목을_인용한_코멘트는_회차로_세지_않는다(self):
         quoting = {"body": "앞선 지적: ## 🔍 Claude 코드 리뷰 — 수정"}
         run = self.run_role("review", "--pr", "17", comments=[quoting] * 3,
@@ -335,6 +363,11 @@ class RolesTest(unittest.TestCase):
         calls = "\n".join(run.claude_calls)
         self.assertIn("--model opus", calls)
         self.assertNotIn("--disallowedTools Agent", calls)
+
+    def test_따옴표_없는_on_도_적힌_그대로_읽는다(self):
+        run = self.workspace(settings="CLAUDE_SUBAGENTS: on\n")
+
+        self.assertNotIn("--disallowedTools Agent", "\n".join(run.claude_calls))
 
     def eval_skill(self, **env):
         files = {".claude/skills/code-reviewer/SKILL.md": "---\nname: code-reviewer\n---\n",

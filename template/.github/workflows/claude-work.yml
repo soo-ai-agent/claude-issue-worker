@@ -51,3 +51,4 @@ jobs:
       task_code: ${{ inputs.task_code }}
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      CLAUDE_MCP_ENV: ${{ secrets.CLAUDE_MCP_ENV }} # 선택. .mcp.json 의 ${이름} 값

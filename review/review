@@ -3,6 +3,7 @@ set -o pipefail
 . "$(dirname "$0")/../shared/lib.sh"
 . "$(dirname "$0")/../shared/next-role.sh"
 check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN CLAUDE_DEFAULT_BRANCH
+use_default_branch_settings
 read_settings
 AGENT_MODEL="${CLAUDE_REVIEW_MODEL:-$CLAUDE_MODEL}"
 

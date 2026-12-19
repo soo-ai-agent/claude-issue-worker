@@ -63,6 +63,9 @@ class GateTest(unittest.TestCase):
         self.assertEqual(watch.merge_mode("false"), watch.Mode.OFF)
         self.assertEqual(watch.merge_mode(""), watch.Mode.OBSERVE)
 
+    def test_시간대_이름이_틀리면_기본_시간대로_돈다(self):
+        self.assertEqual(str(watch.setting_time_zone({"CLAUDE_TIME_ZONE": "Seoul"})), "Asia/Seoul")
+
     def test_조건을_모두_지나면_걸린_항목이_없다(self):
         self.assertEqual(failed_items(), [])
 

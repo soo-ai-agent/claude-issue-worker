@@ -18,6 +18,8 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 - 작업 저장소를 다른 구조로 바꾸면 그 저장소의 `.github/claude.yml` 만 고친다.
 - 역할은 작업 저장소의 `.claude/agents/<이름>.md`, 스킬은 `.claude/skills/<이름>/SKILL.md` 에서 찾는다.
 - 작업 저장소의 `CLAUDE.md` 와 `.claude/` 는 설정에 적지 않아도 Claude 가 읽는다.
+- 테스터와 리뷰어는 PR 브랜치가 아니라 기본 브랜치의 설정 파일과 `.mcp.json` 을 읽는다. 그래서 바꾼 설정이
+  열린 PR 에도 다음 실행부터 들고, PR 이 제 테스트 명령이나 리뷰 설정을 고쳐 쓸 수 없다.
 
 복사해 쓸 설정 파일은 [template/.github/claude.yml](../template/.github/claude.yml)이다.
 모든 항목이 예시 값과 함께 주석으로 꺼져 있다.
@@ -131,6 +133,8 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 
 - 작업 저장소 맨 위에 `.mcp.json` 이 있으면 Claude 에 `--mcp-config .mcp.json` 으로 넘기고, 그 서버의 도구를
   일꾼, 테스터, 작업 공간이 묻지 않고 쓰게 한다. `.mcp.json` 은 커밋되므로 비밀 값은 `${이름}` 으로 적는다.
+- `${이름}` 의 값은 작업 저장소의 Actions Secret `CLAUDE_MCP_ENV` 에 한 줄에 `이름=값` 하나씩 적는다.
+  템플릿 워크플로(work, test, review, workspace)가 이 Secret 을 엔진에 넘기고, 엔진이 Claude 를 부르기 전에 내보낸다.
 
 ## PR 뒤 자동화와 배포 브랜치
 
@@ -162,6 +166,8 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
     with:
       settings: config/claude.yml
 ```
+
+상태 페이지(대시보드)는 `.github/claude.yml` 만 읽고 고친다. 다른 경로를 쓰면 설정은 그 파일에서 직접 고친다.
 
 ## 한 번만 다른 값으로 실행하기
 

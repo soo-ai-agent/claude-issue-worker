@@ -179,10 +179,11 @@ if (earlierRequests.length > 0) {
 ' "$REVIEW_TITLE" "$TEST_FAILED_TITLE"
 }
 
+# 양의 정수(0 으로 시작하지 않는 숫자, 대시보드 검사와 같다)가 아니면 기본값 3 을 쓴다.
+# 숫자가 아닌 값으로 [ -ge ] 가 실패하면 재작업이 끝없이 돈다
 max_rounds() {
-  if [ -n "$CLAUDE_MAX_ROUNDS" ]; then
-    echo "$CLAUDE_MAX_ROUNDS"
-  else
-    echo 3
-  fi
+  case "$CLAUDE_MAX_ROUNDS" in
+    '' | *[!0-9]* | 0*) echo 3 ;;
+    *) echo "$CLAUDE_MAX_ROUNDS" ;;
+  esac
 }

@@ -36,3 +36,10 @@ test("줄바꿈과 따옴표가 든 값도 되읽힌다", () => {
   const value: string = "첫 줄\n\"둘째\" 줄";
   expect(parseSettings(writeSettings("", { CLAUDE_NODE_CODE: value })).CLAUDE_NODE_CODE).toBe(value);
 });
+
+test("블록 값은 여러 줄을 한 값으로 읽고, 고치면 들여 쓴 줄까지 함께 바꾼다", () => {
+  const text: string = "CLAUDE_TEST_COMMAND: |\n  npm ci\n  npm test\nCLAUDE_MODEL: \"opus\"\n";
+  expect(parseSettings(text)).toEqual({ CLAUDE_TEST_COMMAND: "npm ci\nnpm test\n", CLAUDE_MODEL: "opus" });
+  expect(writeSettings(text, { CLAUDE_TEST_COMMAND: "npm test" }))
+    .toBe("CLAUDE_TEST_COMMAND: \"npm test\"\nCLAUDE_MODEL: \"opus\"\n");
+});

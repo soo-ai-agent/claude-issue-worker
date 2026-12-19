@@ -34,6 +34,9 @@ on:
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN:
         required: true
+      CLAUDE_MCP_ENV:
+        description: .mcp.json 의 ${이름} 에 넣을 값. 한 줄에 이름=값 하나씩 적어요
+        required: false
 
 env:
   ENGINE_REPOSITORY: soo-ai-agent/claude-issue-worker # 이 저장소의 GitHub 주소로 바꿔요
@@ -48,6 +51,7 @@ jobs:
     env:
       GITHUB_TOKEN: ${{ github.token }}
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      CLAUDE_MCP_ENV: ${{ secrets.CLAUDE_MCP_ENV }}
       CLAUDE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       CLAUDE_PROMPT: ${{ inputs.prompt }}
       CLAUDE_BRANCH: ${{ inputs.branch }}

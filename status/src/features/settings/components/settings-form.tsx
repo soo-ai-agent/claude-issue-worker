@@ -30,9 +30,13 @@ function FieldInput(props: {
     );
   }
   if (field.kind === FieldKind.SELECT) {
+    const options: readonly (readonly [string, string])[] = field.options ?? [];
+    // 목록에 없는 값이 적혀 있으면 첫 항목으로 보이지 않게 그 값을 그대로 보여 준다
+    const isKnown: boolean = options.some(([optionValue]: readonly [string, string]) => optionValue === value);
     return (
       <select value={value} onChange={(event): void => onChange(event.target.value)}>
-        {(field.options ?? []).map(([optionValue, text]: readonly [string, string]) => (
+        {isKnown ? null : <option value={value}>{value} (파일에 적힌 값)</option>}
+        {options.map(([optionValue, text]: readonly [string, string]) => (
           <option key={optionValue} value={optionValue}>{text}</option>
         ))}
       </select>
@@ -65,9 +69,17 @@ function LoadedSettingsForm(
     Object.entries(edited).filter(([name, value]: [string, string]) => value !== (values[name] ?? "")),
   );
   const hasChanges: boolean = Object.keys(changes).length > 0;
+  const problems: Record<string, string> = Object.fromEntries(fields.flatMap((field: SettingField) => {
+    const problem: string | null | undefined = field.name in changes ? field.check?.(changes[field.name]) : null;
+    return problem === null || problem === undefined ? [] : [[field.name, problem]];
+  }));
+  const hasProblems: boolean = Object.keys(problems).length > 0;
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    if (hasProblems) {
+      return;
+    }
     save.mutate(changes, { onSuccess: (): void => setEdited({}) });
   }
 
@@ -86,6 +98,7 @@ function LoadedSettingsForm(
             onChange={(value: string): void => setEdited({ ...edited, [field.name]: value })}
           />
           {field.help === undefined ? null : <span className={styles.help}>{field.help}</span>}
+          {problems[field.name] === undefined ? null : <span className={styles.help} role="alert">{problems[field.name]}</span>}
         </label>
       ))}
       <div className={styles.actions}>
@@ -93,7 +106,7 @@ function LoadedSettingsForm(
           {save.isSuccess && !hasChanges ? ".github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요." : null}
         </span>
         <button type="button" disabled={!hasChanges} onClick={(): void => setEdited({})}>되돌리기</button>
-        <button type="submit" data-variant="primary" disabled={!hasChanges || save.isPending}>저장</button>
+        <button type="submit" data-variant="primary" disabled={!hasChanges || hasProblems || save.isPending}>저장</button>
       </div>
       {save.isError ? <QueryErrorNotice error={save.error} /> : null}
     </form>
