@@ -49,7 +49,8 @@ export function TokenRoute(): JSX.Element {
         ? <p>이 브라우저에 토큰이 저장되어 있어요. 새 토큰을 넣으면 바뀌어요.</p>
         : <p>GitHub 에서 읽으려면 토큰을 넣어 주세요.</p>}
       <p>
-        이 저장소에 Actions 쓰기, Issues 쓰기, Pull requests 읽기, Contents 읽기 권한을 준 fine-grained 토큰이에요.
+        이 저장소에 Actions 쓰기, Issues 쓰기, Pull requests 읽기, Contents 쓰기 권한을 준 fine-grained 토큰이에요.
+        Contents 쓰기는 PR 병합과 설정 저장에 필요해요.
         토큰은 이 브라우저에만 저장해요.
       </p>
       <form className={styles.form} onSubmit={save}>

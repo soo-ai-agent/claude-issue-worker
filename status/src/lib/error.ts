@@ -1,5 +1,13 @@
 import { ApiError } from "@/api/common/api-error";
 
+// 토큰은 맞지만 GitHub 이 요청을 거절한 상태. 405 병합 불가, 409 머리 커밋 바뀜, 422 값 오류
+const REFUSAL_STATUSES: readonly number[] = [405, 409, 422];
+
+/** 토큰 문제가 아니라 GitHub 이 요청 내용을 거절한 오류인지 봅니다. */
+export function isRefusal(error: Error): boolean {
+  return error instanceof ApiError && REFUSAL_STATUSES.includes(error.status);
+}
+
 /**
  * 오류를 화면에 보일 문장으로 바꿉니다.
  *
@@ -18,6 +26,9 @@ export function getErrorMessage(error: Error): string {
   }
   if (error.status === 403 || error.status === 404) {
     return `토큰에 권한이 없거나 대상이 없어요 (${error.status}).`;
+  }
+  if (isRefusal(error)) {
+    return `GitHub 이 거절했어요 (${error.status}): ${error.reason || "이유를 받지 못했어요"}`;
   }
   return `GitHub 에서 읽지 못했어요 (${error.status}).`;
 }

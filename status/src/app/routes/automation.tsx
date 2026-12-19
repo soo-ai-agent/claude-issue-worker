@@ -63,7 +63,10 @@ export function AutomationRoute(): JSX.Element {
       {isActive
         ? <StatusBadge tone={StatusTone.RUNNING} label="도는 중" />
         : <StatusBadge tone={StatusTone.WAITING} label="쉬는 중" />}
-      <p>끄면 새 이슈를 받지 않아요. 이미 도는 실행은 끝까지 가요.</p>
+      <p>
+        끄면 claude-dispatch 워크플로 전체가 멈춰요. 새 이슈를 받지 않고, 사용량 한도로 멈춘 실행도 다시 잇지 않아요.
+        리뷰를 통과한 PR 의 CI 고치기와 병합 관문, 머지된 PR 의 정리도 멈춰요. 이미 도는 실행은 끝까지 가요.
+      </p>
       {enable.isError ? <QueryErrorNotice error={enable.error} /> : null}
       {disable.isError ? <QueryErrorNotice error={disable.error} /> : null}
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />

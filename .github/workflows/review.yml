@@ -47,7 +47,7 @@ jobs:
         timeout-minutes: 13
         run: /tmp/engine/review/review
       - name: 실패 알림
-        if: failure()
+        if: failure() || cancelled()
         env:
           CLAUDE_JOB_STATUS: ${{ job.status }}
         run: /tmp/engine/review/notify-failure || echo "실패 알림을 남기지 못했어요"

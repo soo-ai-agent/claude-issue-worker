@@ -11,6 +11,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 ENGINE = Path(__file__).resolve().parent.parent
 FAKES = Path(__file__).resolve().parent / "bin"
 TESTER_SETTINGS = 'CLAUDE_TEST_COMMAND: "true"\nCLAUDE_TEST_PATHS: "tests/*"\n'
@@ -365,6 +367,13 @@ class RolesTest(unittest.TestCase):
         self.assertEqual(case["output"], "## 판정: 통과")
         self.assertEqual([(cell["name"], cell["type"], cell["passRate"]) for cell in case["graders"]],
                          [("detect-comment", "llm", 0), ("evidence-location", "regex", 1), ("fp-no-findings", "llm", 0)])
+
+    def test_failure_notice_also_runs_on_cancel(self):
+        """대시보드에서 취소해도 claude-working 라벨을 떼도록 실패 알림이 취소에도 돌아요."""
+        for workflow in ("work", "test", "review"):
+            steps = yaml.safe_load((ENGINE / f".github/workflows/{workflow}.yml").read_text())["jobs"][workflow]["steps"]
+            notice = next(step for step in steps if step.get("name") == "실패 알림")
+            self.assertEqual(notice["if"], "failure() || cancelled()", workflow)
 
 
 if __name__ == "__main__":
