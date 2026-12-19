@@ -136,6 +136,24 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 - `${이름}` 의 값은 작업 저장소의 Actions Secret `CLAUDE_MCP_ENV` 에 한 줄에 `이름=값` 하나씩 적는다.
   템플릿 워크플로(work, test, review, workspace)가 이 Secret 을 엔진에 넘기고, 엔진이 Claude 를 부르기 전에 내보낸다.
 
+## 공유 스킬 저장소
+
+여러 작업 저장소가 함께 쓰는 스킬을 별도 GitHub 저장소(`skills/<그룹>/<이름>/SKILL.md`)에 두고, 실행마다 받아 쓴다.
+설정법은 [작업 저장소에 Claude 자동화 켜기](setup.md#공유-스킬-저장소-쓰기).
+
+| 항목                   | 뜻                                                              | 적지 않으면                 |
+|------------------------|-----------------------------------------------------------------|-----------------------------|
+| `CLAUDE_SKILLS_REPO`   | 공유 스킬 저장소. `owner/name`                                  | 받지 않는다(기능 꺼짐)      |
+| `CLAUDE_SKILLS_REF`    | 받을 브랜치, 태그나 커밋 sha 전체                               | 그 저장소의 기본 브랜치     |
+| `CLAUDE_SKILLS_GROUPS` | 쓸 그룹 이름. 쉼표로 나눈다                                     | 모든 그룹                   |
+| Secret `CLAUDE_SKILLS_TOKEN` | 비공개 공유 스킬 저장소를 읽을 토큰(Contents 읽기 권한)   | `GITHUB_TOKEN` 으로 받는다  |
+
+- 일꾼, 테스터, 리뷰어, 작업 공간, Eval 이 시작할 때 저장소를 작업 트리 밖(`/tmp/claude-skills`)에 받아
+  고른 그룹의 스킬만 잇고 `CLAUDE_ADD_DIRS` 에 더한다. 받은 스킬은 작업 저장소에 커밋되지 않는다.
+- `CLAUDE_*_SKILLS` 에 공유 스킬 이름을 그대로 적는다. 같은 이름의 로컬 스킬(`.claude/skills/<이름>`)이 있으면 로컬이 이긴다.
+  잡 로그에 이은 스킬과 건너뛴 스킬이 찍힌다.
+- 없는 그룹을 적거나 저장소를 받지 못하면 Claude 를 부르기 전에 멈춘다.
+
 ## PR 뒤 자동화와 배포 브랜치
 
 | 항목                      | 뜻                                                                     | 적지 않으면 |

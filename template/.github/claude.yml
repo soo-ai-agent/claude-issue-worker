@@ -12,6 +12,12 @@
 # 저장소 맨 위 말고도 .claude/ 가 있는 폴더. 공백으로 나눠요.
 # CLAUDE_ADD_DIRS: "backend frontend"
 
+# 여러 저장소가 함께 쓰는 공유 스킬 저장소(skills/<그룹>/<이름>/SKILL.md). 실행마다 받아 싣고 커밋하지 않아요.
+# 같은 이름의 로컬 스킬이 있으면 로컬이 이겨요. 비공개 저장소면 Actions Secret CLAUDE_SKILLS_TOKEN 을 넣어요.
+# CLAUDE_SKILLS_REPO: "my-org/agent-skills"
+# CLAUDE_SKILLS_REF: "main"            # 브랜치, 태그나 커밋 sha. 비우면 기본 브랜치
+# CLAUDE_SKILLS_GROUPS: "common,react" # 쉼표로 나눠요. 비우면 모든 그룹
+
 # 일꾼이 PR 을 올릴 브랜치. 비우면 저장소의 기본 브랜치예요. 그 브랜치는 미리 만들어 둬요.
 # CLAUDE_BASE_BRANCH: "develop"
 

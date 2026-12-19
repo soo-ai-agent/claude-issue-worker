@@ -58,6 +58,7 @@
 |--------------------------------------------|-------------------------------------------------------------------------------------|
 | Settings > Secrets and variables > Actions | Secret `CLAUDE_CODE_OAUTH_TOKEN`. 로컬에서 `claude setup-token` 으로 발급           |
 | Settings > Secrets and variables > Actions | 선택: Secret `CLAUDE_MCP_ENV`. `.mcp.json` 의 `${이름}` 값을 한 줄에 `이름=값` 으로 |
+| Settings > Secrets and variables > Actions | 선택: Secret `CLAUDE_SKILLS_TOKEN`. 비공개 공유 스킬 저장소를 읽을 토큰          |
 | Settings > Actions > General               | "Allow GitHub Actions to create and approve pull requests" 켜기                     |
 | Settings > General > Pull Requests         | "Automatically delete head branches" 켜기                                           |
 | Issues > Labels                            | `claude`, `claude-sent`, `claude-working` 만들기                                    |
@@ -71,6 +72,31 @@
 작업 저장소에 역할이나 스킬이 있으면 필요한 줄의 주석을 풀고 값을 적는다.
 
 항목과 기본값은 [설정](settings.md)에 있다.
+
+### 공유 스킬 저장소 쓰기
+
+여러 작업 저장소가 같은 스킬을 쓰면 스킬을 별도 GitHub 저장소 하나에 모은다.
+
+1. 스킬 저장소를 `skills/<그룹>/<이름>/SKILL.md` 구조로 만든다. `SKILL.md` 맨 위에 `name`, `description` 을 적고,
+   출처를 남기려면 옆에 `PURPOSE.md` 를 둔다. 스킬 이름은 그룹이 달라도 저장소 전체에서 겹치지 않게 짓는다.
+2. 작업 저장소의 `.github/claude.yml` 에 적는다.
+
+   ```yaml
+   CLAUDE_SKILLS_REPO: "my-org/agent-skills"
+   CLAUDE_SKILLS_REF: "main"           # 비우면 기본 브랜치. 태그나 커밋 sha 로 고정해도 된다
+   CLAUDE_SKILLS_GROUPS: "common,react" # 비우면 모든 그룹
+   CLAUDE_WORK_SKILLS: "agentic-coding,commit-convention"
+   ```
+
+3. 스킬 저장소가 비공개면 그 저장소의 Contents 읽기 권한만 있는 fine-grained 토큰을 만들어
+   작업 저장소의 Actions Secret `CLAUDE_SKILLS_TOKEN` 에 넣는다. 공개 저장소면 넣지 않아도 된다.
+
+엔진이 실행마다 그 저장소를 받아 고른 그룹의 스킬을 Claude 에 싣는다. 받은 스킬은 작업 저장소에 커밋되지 않는다.
+같은 이름의 로컬 스킬이 있으면 로컬이 이긴다. 대시보드에서 공유 스킬을 고치면 기본 브랜치에 바로 쓰지 않고
+`skills/<create|update|delete>-<이름>-<시각>` 브랜치와 PR 로 올린다.
+
+스킬 저장소를 git submodule 로 넣고 그 저장소의 `apply.sh` 로 `.claude/skills` 에 링크하던 방식도 그대로 돈다.
+대시보드는 실행 때 받는 이 방식만 관리한다.
 
 ## 5단계: 확인하기
 
