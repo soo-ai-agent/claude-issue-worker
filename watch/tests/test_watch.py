@@ -96,3 +96,20 @@ class GateTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GithubApiUrlTest(unittest.TestCase):
+    def test_빈_경로는_끝에_빗금_없이_저장소_주소를_부른다(self):
+        seen = []
+
+        class Opener:
+            def open(self, request):
+                seen.append(request.full_url)
+                return type("R", (), {"read": lambda self: b'{"default_branch": "main"}'})()
+
+        original, watch.OPENER = watch.OPENER, Opener()
+        try:
+            self.assertEqual(watch.github_api("")["default_branch"], "main")
+        finally:
+            watch.OPENER = original
+        self.assertFalse(seen[0].endswith("/"), seen[0])

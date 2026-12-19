@@ -43,7 +43,7 @@ def github_api(path: str, data: dict | None = None, method: str = "GET"):
     if data is not None:
         request_body = json.dumps(data).encode()
     request = urllib.request.Request(
-        f"{API}/repos/{REPOSITORY}/{path}", method=method,
+        f"{API}/repos/{REPOSITORY}/{path}".rstrip("/"), method=method,
         headers={"Authorization": f"Bearer {TOKEN}", "Accept": "application/vnd.github+json"},
         data=request_body)
     response_body: bytes = urllib.request.urlopen(request).read()
