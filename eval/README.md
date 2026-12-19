@@ -90,7 +90,7 @@ PR 결과는 추이와 다음 PR 의 기준을 바꾸지 않는다. 포크에서
 
 엔진은 `github.token` 으로 PR 을 열고 머지한다. 이 토큰이 일으킨 이벤트는 다른 워크플로를 띄우지 않으므로,
 일꾼이 `.claude/skills` 나 `.claude/evals` 를 고친 PR 을 열거나 고치면 `claude-eval.yml` 을 PR 브랜치에서
-`pr_number` 와 함께 `workflow_dispatch` 로 직접 띄운다. 자동 병합 관문이 그런 PR 을 머지하면 기본 브랜치에서 한 번 더 띄워
+`pr_number` 와 함께 `workflow_dispatch` 로 직접 띄운다. 자동 병합 관문이 그런 PR 을 기본 브랜치로 머지하면 기본 브랜치에서 한 번 더 띄워
 결과를 쌓는다. 워크플로 파일 이름이 다르면 `CLAUDE_EVAL_WORKFLOW` 로 알려 준다.
 
 로컬에서 전후를 견줄 때는 앞선 요약을 `EVAL_BASELINE` 으로 준다.
