@@ -1,5 +1,5 @@
 import type { UseMutationResult } from "@tanstack/react-query";
-import { type FormEvent, type JSX, useState } from "react";
+import { type FormEvent, type JSX, useId, useState } from "react";
 
 import { hasClaudeLabel } from "@/api/issue";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -15,9 +15,10 @@ import styles from "@styles/features/dashboard/components/comment-form.module.cs
 export function CommentForm({ issue }: { issue: Issue }): JSX.Element {
   const [body, setBody] = useState<string>("");
   const create: UseMutationResult<Comment, Error, string> = useCreateComment(issue.number);
+  const fieldId: string = useId();
 
   if (issue.state !== "open" || !hasClaudeLabel(issue)) {
-    return <p className={styles.form}>닫혔거나 claude 라벨이 없는 이슈라 코멘트를 남겨도 Claude 가 이어서 일하지 않아요.</p>;
+    return <p className={styles.notice}>닫혔거나 claude 라벨이 없는 이슈라 코멘트를 남겨도 Claude 가 이어서 일하지 않아요.</p>;
   }
 
   function submit(event: FormEvent<HTMLFormElement>): void {
@@ -27,16 +28,21 @@ export function CommentForm({ issue }: { issue: Issue }): JSX.Element {
 
   return (
     <form className={styles.form} onSubmit={submit}>
-      <label className={styles.field}>
-        코멘트
+      <div className={styles.field}>
+        <label htmlFor={fieldId}>코멘트</label>
+        <span id={`${fieldId}-hint`} className={styles.hint}>
+          질문에 답하거나 계획을 고쳐 달라고 적어 주세요. 코멘트를 남기면 Claude 가 읽고 이어서 일해요.
+        </span>
         <textarea
+          id={fieldId}
+          aria-describedby={`${fieldId}-hint`}
           required
           rows={4}
           value={body}
-          placeholder="질문에 답하거나 계획을 고쳐 달라고 적어 주세요. 코멘트를 남기면 Claude 가 읽고 이어서 일해요."
+          placeholder="예: 2번 할 일은 빼 주세요"
           onChange={(event): void => setBody(event.target.value)}
         />
-      </label>
+      </div>
       <button type="submit" data-variant="primary" disabled={create.isPending || body.trim() === ""}>코멘트 남기기</button>
       {create.isError ? <QueryErrorNotice error={create.error} /> : null}
     </form>

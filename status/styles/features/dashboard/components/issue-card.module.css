@@ -1,9 +1,9 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   margin-bottom: var(--space-2);
-  padding: 12px 16px;
+  padding: var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -15,6 +15,12 @@
 
 .card:hover {
   border-color: var(--line-strong);
+}
+
+.card:focus-visible {
+  border-color: var(--brand);
+  outline: none;
+  box-shadow: var(--shadow-focus);
 }
 
 .number {
@@ -44,13 +50,28 @@
   background: var(--warn-dot);
 }
 
-.title {
+.flag {
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 11px;
   font-weight: 600;
+  line-height: 18px;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .sentence {
   color: var(--ink-2);
   font-size: 13px;
+  line-height: 1.5;
 }
 
 @media (prefers-reduced-motion: reduce) {

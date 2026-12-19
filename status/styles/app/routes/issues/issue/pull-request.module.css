@@ -1,13 +1,21 @@
+/* PR 머리는 카드 하나. 첫 줄에 제목과 상태, 둘째 줄에 브랜치, 오른쪽에 병합 */
 .head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
   font-weight: 500;
 }
 
 .branch {
+  flex-basis: 100%;
+  order: 3;
   font-family: var(--font-mono);
   font-size: 12.5px;
   font-weight: 400;
@@ -17,23 +25,33 @@
 .action {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   margin-left: auto;
 }
 
+/* 병합할 수 없는 까닭은 주의 색 한 줄로 보인다 */
 .block {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--warn);
   font-size: 13px;
-  font-weight: 400;
-  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.block::before {
+  content: "ⓘ";
 }
 
 .section {
   margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
 }
 
 .section h3 {
   margin: 0 0 var(--space-2);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .section > * + * {
@@ -42,4 +60,13 @@
 
 .empty {
   color: var(--ink-2);
+}
+
+@media (max-width: 600px) {
+  .action {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    margin-left: 0;
+  }
 }

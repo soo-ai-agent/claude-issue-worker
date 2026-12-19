@@ -3,7 +3,7 @@ import { type CSSProperties, type JSX, type RefObject, useEffect, useRef, useSta
 import { StatusBadge } from "@/components/ui/status-badge";
 import { type IssueCard, Progress } from "@/features/dashboard/types/stage";
 import {
-  type TimelineDay, type TimelineEvent, type TimelineLane, TimeUnit,
+  Actor, type TimelineDay, type TimelineEvent, type TimelineLane, TimeUnit,
 } from "@/features/dashboard/types/timeline-event";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { toneOfStage } from "@/features/dashboard/utils/status-tone";
@@ -17,6 +17,20 @@ const COLUMN_WIDTH_PX: number = 96;
 
 function timeOf(event: TimelineEvent): number {
   return new Date(event.at).getTime();
+}
+
+/** 점 색이 누구의 기록인지 뜻하므로, 색과 이름을 나란히 적어 둡니다. */
+function ActorLegend(): JSX.Element {
+  return (
+    <ul className={styles.legend} aria-label="점 색의 뜻">
+      {Object.values(Actor).map((actor: Actor) => (
+        <li key={actor} className={styles.legendItem}>
+          <span className={styles.legendDot} data-actor={actor} aria-hidden="true" />
+          {actor}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function LaneLabel({ lane }: { lane: TimelineLane }): JSX.Element {
@@ -69,6 +83,7 @@ function TimelineChart({ events, cards }: { events: TimelineEvent[]; cards: read
   return (
     <div className={styles.chart}>
       <div className={styles.toolbar}>
+        <ActorLegend />
         <div className={styles.units} role="group" aria-label="시간 단위">
           {Object.values(TimeUnit).map((option: TimeUnit) => (
             <button

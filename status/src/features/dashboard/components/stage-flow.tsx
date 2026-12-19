@@ -1,8 +1,23 @@
 import type { JSX } from "react";
 
-import { type Stage, type StageState } from "@/features/dashboard/types/stage";
+import { Progress, Stage, type StageState } from "@/features/dashboard/types/stage";
 import { FLOW_STAGES, MODULE_TEXT, STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import styles from "@styles/features/dashboard/components/stage-flow.module.css";
+
+// 지금 단계의 진행 상태를 색뿐 아니라 글자로도 알린다
+const PROGRESS_TEXT: Record<Progress, string> = {
+  [Progress.RUNNING]: "도는 중",
+  [Progress.WAITING]: "기다리는 중",
+  [Progress.NEEDS_PERSON]: "사람 확인",
+  [Progress.LIMITED]: "한도로 쉼",
+};
+
+function progressText(stage: Stage, state: StageState): string | null {
+  if (stage !== state.stage || stage === Stage.CLOSED) {
+    return null;
+  }
+  return ` · ${PROGRESS_TEXT[state.progress]}`;
+}
 
 function stepState(stage: Stage, state: StageState): string {
   const stageIndex: number = FLOW_STAGES.indexOf(stage);
@@ -38,6 +53,7 @@ export function StageFlow(
               <span className={styles.module}>
                 {MODULE_TEXT[stage]}
                 {(rounds[stage] ?? 0) > 0 ? ` · ${rounds[stage]}회` : null}
+                {progressText(stage, state)}
               </span>
             </span>
           </li>
