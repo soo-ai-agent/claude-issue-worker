@@ -118,12 +118,12 @@
   border-radius: var(--radius-lg, 14px);
   font-size: 14px;
   line-height: 1.65;
-  white-space: pre-wrap;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
 
 .message[data-from="user"] .bubble {
+  white-space: pre-wrap;
   border-top-right-radius: var(--radius-xs, 4px);
   background: var(--brand);
   color: var(--on-brand);
@@ -229,7 +229,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* 이어 할 대화가 길어 넘치면 위가 잘리지 않게 한다 */
+  justify-content: safe center;
   gap: 6px;
   height: 100%;
   color: var(--ink-2);
@@ -259,6 +260,82 @@
 .example {
   border-radius: 999px;
   font-size: 13px;
+}
+
+/* 이어 할 대화. 빈 화면 아래에 목록으로 둔다 */
+.past {
+  width: min(100%, 460px);
+  margin-top: 24px;
+  text-align: left;
+}
+
+.past h3 {
+  margin: 0 0 8px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.past ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.past li {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.pastOpen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  height: auto;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.pastOpen strong {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pastOpen span {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pastRemove {
+  height: auto;
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: none;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.pastRemove:hover {
+  color: var(--danger);
 }
 
 /* 입력 */

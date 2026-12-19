@@ -4,6 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Claude 대시보드</title>
+  <!-- 그리기 전에 테마를 정해 깜빡임을 막는다. 키와 규칙은 src/lib/theme.ts 와 같다 -->
+  <script>
+    try {
+      var mode = localStorage.getItem("claude-dashboard-theme");
+      document.documentElement.dataset.theme = mode === "light" || mode === "dark"
+        ? mode : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    } catch (error) {}
+  </script>
 </head>
 <body>
   <div id="root"></div>

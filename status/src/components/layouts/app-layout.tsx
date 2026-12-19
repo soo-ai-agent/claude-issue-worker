@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import { useEffect, useState, type JSX } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 
 import { Icon, IconName } from "@/components/ui/icon";
@@ -6,6 +6,7 @@ import {
   BRAIN_PATH, EVAL_PATH, HOME_PATH, ISSUES_PATH, REPOSITORY, SETTINGS_PATH, SKILLS_PATH, TOKEN_PATH, WORKSPACE_PATH,
 } from "@/config/dashboard";
 import { NowBar } from "@/features/dashboard/components/now-bar";
+import { DARK_QUERY, ThemeMode, applyThemeMode, loadThemeMode } from "@/lib/theme";
 import styles from "@styles/components/layouts/app-layout.module.css";
 
 const MENU: readonly { readonly to: string; readonly label: string; readonly icon: IconName }[] = [
@@ -35,17 +36,60 @@ export function AppLayout(): JSX.Element {
             </NavLink>
           ))}
         </nav>
-        <nav className={styles.bottom}>
+        <div className={styles.bottom}>
+          <ThemeSwitch />
           <NavLink className={styles.menuLink} to={TOKEN_PATH}>
             <Icon name={IconName.TOKEN} />
             토큰
           </NavLink>
-        </nav>
+        </div>
       </header>
       <main className={styles.main}>
         <NowBar />
         <Outlet />
       </main>
     </div>
+  );
+}
+
+const THEME_OPTIONS: readonly { readonly mode: ThemeMode; readonly label: string }[] = [
+  { mode: ThemeMode.SYSTEM, label: "시스템" },
+  { mode: ThemeMode.LIGHT, label: "밝게" },
+  { mode: ThemeMode.DARK, label: "어둡게" },
+];
+
+/** 밝은 화면과 어두운 화면을 고릅니다. 시스템이면 OS 설정이 바뀔 때 따라 바뀝니다. */
+function ThemeSwitch(): JSX.Element {
+  const [mode, setMode] = useState<ThemeMode>(loadThemeMode);
+
+  useEffect(() => {
+    applyThemeMode(mode);
+    if (mode !== ThemeMode.SYSTEM) {
+      return undefined;
+    }
+    const query: MediaQueryList = window.matchMedia(DARK_QUERY);
+    const follow = (): void => applyThemeMode(ThemeMode.SYSTEM);
+    query.addEventListener("change", follow);
+    return () => query.removeEventListener("change", follow);
+  }, [mode]);
+
+  return (
+    <fieldset className={styles.theme}>
+      <legend className={styles.themeLabel}>화면 테마</legend>
+      <div className={styles.themeOptions}>
+        {THEME_OPTIONS.map((option) => (
+          <label key={option.mode} className={styles.themeOption}>
+            <input
+              type="radio"
+              name="theme"
+              value={option.mode}
+              checked={mode === option.mode}
+              onChange={() => setMode(option.mode)}
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

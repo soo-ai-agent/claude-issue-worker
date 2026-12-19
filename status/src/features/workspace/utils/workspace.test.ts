@@ -27,6 +27,8 @@ test("같은 작업 공간의 끝나지 않은 실행만 바쁨으로 본다", (
   ];
   expect(busyRun(runs, "web")).toBeNull();
   expect(busyRun([...runs, run("claude-workspace web/c", "queued")], "web")?.display_title).toBe("claude-workspace web/c");
+  expect(busyRun([...runs, run("claude-workspace web/c", "queued")], "web", "a")).toBeNull();
+  expect(busyRun([...runs, run("claude-workspace web/c", "queued")], "web", "c")?.display_title).toBe("claude-workspace web/c");
 });
 
 function turn(run: number, state: TurnState, at: string = "2026-01-01T00:00:00Z"): Turn {

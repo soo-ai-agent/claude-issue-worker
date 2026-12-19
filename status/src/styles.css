@@ -1,6 +1,6 @@
-/* 토큰. BlueShift 디자인 시스템의 값과 이름을 따른다. 테마는 OS 설정을 따른다 */
+/* 토큰. BlueShift 디자인 시스템의 값과 이름을 따른다. 테마는 html 의 data-theme 이 정한다. 처음 값은 index.html 이 OS 설정이나 저장한 선택으로 넣는다 */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --canvas: #f5f7fa;
   --surface: #ffffff;
   --surface-sunken: #eef2f6;
@@ -70,42 +70,41 @@
   --text-caption: 12px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --canvas: #0b1220;
-    --surface: #131c2c;
-    --surface-sunken: #0f1727;
-    --line: #253147;
-    --line-strong: #6b7a93;
-    --ink: #e8eef7;
-    --ink-2: #b4c0d2;
-    --ink-3: #93a0b6;
-    --brand: #7099ff;
-    --brand-hover: #86a9ff;
-    --brand-press: #5c88f5;
-    --brand-soft: #1a2a4a;
-    --brand-line: #2f4a85;
-    --brand-ink: #adc4ff;
-    --on-brand: #0b1220;
-    --ok: #7ee2a5;
-    --ok-soft: #11301f;
-    --ok-dot: #3ccb76;
-    --warn: #f6c875;
-    --warn-soft: #33260e;
-    --warn-dot: #f2a531;
-    --idle: #b4c0d2;
-    --idle-soft: #1f2839;
-    --idle-dot: #7f8ca3;
-    --danger: #ffa3a3;
-    --danger-soft: #3b1719;
-    --danger-dot: #ff6b70;
-    --code-bg: #070b14;
-    --code-surface: #0e1524;
-    --code-line: #1f2a40;
-    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 0 1px #253147;
-    --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px #253147;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0b1220;
+  --surface: #131c2c;
+  --surface-sunken: #0f1727;
+  --line: #253147;
+  --line-strong: #6b7a93;
+  --ink: #e8eef7;
+  --ink-2: #b4c0d2;
+  --ink-3: #93a0b6;
+  --brand: #7099ff;
+  --brand-hover: #86a9ff;
+  --brand-press: #5c88f5;
+  --brand-soft: #1a2a4a;
+  --brand-line: #2f4a85;
+  --brand-ink: #adc4ff;
+  --on-brand: #0b1220;
+  --ok: #7ee2a5;
+  --ok-soft: #11301f;
+  --ok-dot: #3ccb76;
+  --warn: #f6c875;
+  --warn-soft: #33260e;
+  --warn-dot: #f2a531;
+  --idle: #b4c0d2;
+  --idle-soft: #1f2839;
+  --idle-dot: #7f8ca3;
+  --danger: #ffa3a3;
+  --danger-soft: #3b1719;
+  --danger-dot: #ff6b70;
+  --code-bg: #070b14;
+  --code-surface: #0e1524;
+  --code-line: #1f2a40;
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 0 1px #253147;
+  --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px #253147;
 }
 
 body {

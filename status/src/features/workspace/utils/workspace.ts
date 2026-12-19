@@ -40,9 +40,14 @@ function isRunOf(run: WorkflowRun, workspaceName: string): boolean {
   return run.display_title.startsWith(`claude-workspace ${workspaceName}/`);
 }
 
-/** 작업 공간의 실행이 도는 중이거나 줄 서 있으면 그 실행입니다. 한 브랜치에 하나만 돌므로 그동안 보내기를 막습니다. */
-export function busyRun(runs: readonly WorkflowRun[], workspaceName: string): WorkflowRun | null {
-  return runs.find((run: WorkflowRun) => isRunOf(run, workspaceName) && run.status !== "completed") ?? null;
+/**
+ * 작업 공간의 실행이 도는 중이거나 줄 서 있으면 그 실행입니다. 한 브랜치에 하나만 돌므로 그동안 보내기를 막습니다.
+ * threadId 를 주면 그 대화의 실행만 봅니다. 실행이 첫 차례를 남기기 전에도 바쁨을 알 수 있습니다.
+ */
+export function busyRun(runs: readonly WorkflowRun[], workspaceName: string, threadId?: string): WorkflowRun | null {
+  return runs.find((run: WorkflowRun) => run.status !== "completed" && (threadId === undefined
+    ? isRunOf(run, workspaceName)
+    : run.display_title === `claude-workspace ${workspaceName}/${threadId}`)) ?? null;
 }
 
 /**

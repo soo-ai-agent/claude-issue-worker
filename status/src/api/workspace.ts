@@ -1,6 +1,6 @@
 import { ApiError } from "@/api/common/api-error";
 import { api } from "@/api/common/client";
-import { fetchFolder, fetchTextFile, saveTextFile, type TextFile } from "@/api/contents";
+import { contentsPath, fetchFolder, fetchTextFile, saveTextFile, type TextFile } from "@/api/contents";
 import type {
   ChangedFile, Message, Thread, TreeEntry, Workspace,
 } from "@/features/workspace/types/workspace";
@@ -105,6 +105,16 @@ export async function fetchThreadById(name: string, id: string): Promise<Thread 
   }
   const saved: Omit<Thread, "id"> = JSON.parse(file.text);
   return { id: id, title: saved.title, turns: saved.turns };
+}
+
+/** 대화 기록 파일을 지웁니다. 이미 없으면 그대로 둡니다. */
+export async function deleteThread(name: string, id: string): Promise<void> {
+  const path: string = `threads/${name}/${id}.json`;
+  const file: TextFile | null = await fetchTextFile(path, LOG_BRANCH);
+  if (file === null) {
+    return;
+  }
+  await api.delete(contentsPath(path, null), { message: "chore:대화 기록 지우기", sha: file.sha, branch: LOG_BRANCH });
 }
 
 export async function fetchThreads(name: string): Promise<readonly Thread[]> {

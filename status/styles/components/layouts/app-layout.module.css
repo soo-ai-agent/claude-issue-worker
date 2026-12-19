@@ -94,6 +94,60 @@
   color: var(--brand);
 }
 
+/* 화면 테마. 세 칸짜리 고르기로, 고른 칸만 바탕을 칠한다 */
+.theme {
+  margin: 0 0 8px;
+  padding: 0 10px;
+  border: 0;
+}
+
+.themeLabel {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.themeOptions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.themeOption {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  border-radius: var(--radius-xs);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* 단추 모양만 바꾸고 라디오는 화면 낭독기와 키보드가 그대로 쓴다 */
+.themeOption input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.themeOption:has(input:checked) {
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.themeOption:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+
 .main {
   grid-row: 1;
   grid-column: 2;
@@ -143,8 +197,22 @@
     mask-image: linear-gradient(to right, #000 85%, transparent);
   }
 
+  .theme {
+    margin: 0;
+    padding: 0;
+  }
+
+  .themeLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   .bottom {
     flex-direction: row;
+    align-items: center;
     margin-top: 0;
     padding-top: 0;
     border-top: 0;

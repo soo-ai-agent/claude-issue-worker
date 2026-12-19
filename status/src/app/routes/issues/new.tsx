@@ -1,11 +1,14 @@
-import { type UseMutationResult, type UseQueryResult, useQuery } from "@tanstack/react-query";
+import {
+  type UseMutationResult, type UseQueryResult, useMutation, useQuery, useQueryClient,
+} from "@tanstack/react-query";
 import { type FormEvent, type JSX, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { ApiError } from "@/api/common/api-error";
 import { hasClaudeLabel } from "@/api/issue";
-import { fetchThreadById, workspaceQueryKeys } from "@/api/workspace";
+import { deleteThread, fetchThreadById, workspaceQueryKeys } from "@/api/workspace";
 import { PageHeader } from "@/components/layouts/page-header";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { ISSUES_PATH, issuePath, RELOAD_INTERVAL_MS } from "@/config/dashboard";
 import { ChatText } from "@/features/dashboard/components/chat-text";
@@ -14,10 +17,11 @@ import { doneChecklist } from "@/features/dashboard/utils/checklist";
 import {
   chatTextOfReply, draftOfReply, type IssueDraft, spokenPart, withCurrentDraft,
 } from "@/features/dashboard/utils/issue-draft";
+import { useGetThreads } from "@/features/workspace/hooks/use-get-threads";
 import { useGetWorkspaceRuns } from "@/features/workspace/hooks/use-get-workspace-runs";
 import { useSendMessage } from "@/features/workspace/hooks/use-send-message";
 import { type Message, type Thread, type Turn, TurnState, type Workspace } from "@/features/workspace/types/workspace";
-import { isStoppedTurn, lostRuns, newThreadId } from "@/features/workspace/utils/workspace";
+import { busyRun, isStoppedTurn, lostRuns, newThreadId } from "@/features/workspace/utils/workspace";
 import type { NewIssue } from "@/types/dashboard";
 import type { Issue, WorkflowRun } from "@/types/github";
 import { clockText } from "@/utils/time";
@@ -40,8 +44,47 @@ interface Waiting {
   readonly lost: number;
 }
 
+// 주소의 thread 는 기록 파일 경로와 실행 입력에 들어가므로 newThreadId 모양만 받는다
+const THREAD_ID: RegExp = /^[a-z0-9]{1,16}$/;
+
+/**
+ * 대화는 주소의 ?thread= 로 기억합니다. 다른 화면에 갔다 와도, 새로 고쳐도 같은 대화를 이어 갑니다.
+ * 대화가 바뀌면 key 로 화면 상태를 통째로 새로 만듭니다.
+ */
 export function NewIssueRoute(): JSX.Element {
-  const [threadId, setThreadId] = useState<string>(() => newThreadId(Date.now()));
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [freshId, setFreshId] = useState<string>(() => newThreadId(Date.now()));
+  const param: string | null = searchParams.get("thread");
+  const savedId: string | null = param !== null && THREAD_ID.test(param) ? param : null;
+  const threadId: string = savedId ?? freshId;
+
+  function open(id: string | null): void {
+    if (id === null) {
+      setFreshId(newThreadId(Date.now()));
+    }
+    setSearchParams(id === null ? {} : { thread: id });
+  }
+
+  return (
+    <IssueDraftChat
+      key={threadId}
+      threadId={threadId}
+      isSaved={savedId !== null}
+      onStarted={(): void => setSearchParams({ thread: threadId }, { replace: true })}
+      onOpen={open}
+    />
+  );
+}
+
+interface IssueDraftChatProps {
+  readonly threadId: string;
+  // 주소에 있던 대화면 처음부터 기록을 읽는다
+  readonly isSaved: boolean;
+  readonly onStarted: () => void;
+  readonly onOpen: (id: string | null) => void;
+}
+
+function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChatProps): JSX.Element {
   const [message, setMessage] = useState<string>("");
   // 보낼 때의 차례 수와 잃은 실행 수를 기억해, 어느 쪽이든 늘면 기다림을 끝낸다
   const [waiting, setWaiting] = useState<Waiting | null>(null);
@@ -61,7 +104,7 @@ export function NewIssueRoute(): JSX.Element {
     queryKey: workspaceQueryKeys.thread(DRAFT_WORKSPACE, threadId),
     queryFn: (): Promise<Thread | null> => fetchThreadById(DRAFT_WORKSPACE, threadId),
     refetchInterval: RELOAD_INTERVAL_MS,
-    enabled: send.isSuccess || waiting !== null,
+    enabled: isSaved || send.isSuccess || waiting !== null,
   });
   const create: UseMutationResult<Issue, Error, NewIssue> = useCreateIssue();
 
@@ -75,7 +118,9 @@ export function NewIssueRoute(): JSX.Element {
     setWaiting(null);
   }
   const last: Turn | undefined = turns.at(-1);
-  const isBusy: boolean = waiting !== null
+  // 화면을 떠났다 오면 waiting 은 사라진다. 실행이 아직 첫 차례를 남기지 않았어도 실행 목록으로 바쁨을 안다
+  const queued: WorkflowRun | null = waiting === null ? busyRun(runs, DRAFT_WORKSPACE, threadId) : null;
+  const isBusy: boolean = waiting !== null || queued !== null
     || last !== undefined && last.state === TurnState.RUNNING && !isStoppedTurn(last, runs, now);
 
   // 새 초안이 담긴 차례가 오면 오른쪽 칸을 그 초안으로 바꾼다
@@ -121,6 +166,9 @@ export function NewIssueRoute(): JSX.Element {
     stickRef.current = true;
     setWaiting({ prompt: prompt, turns: turns.length, lost: lost.length });
     setMessage("");
+    if (!isSaved) {
+      onStarted();
+    }
     send.mutate({ workspace: workspace, threadId: threadId, prompt: withCurrentDraft(prompt, { title: title, body: body }), mode: "issue-draft" }, {
       onError: (): void => {
         setWaiting(null);
@@ -129,23 +177,14 @@ export function NewIssueRoute(): JSX.Element {
     });
   }
 
-  function startOver(): void {
-    setThreadId(newThreadId(Date.now()));
-    setWaiting(null);
-    setMessage("");
-    setTitle("");
-    setBody("");
-    setAppliedRun(0);
-    send.reset();
-    create.reset();
-  }
-
   function pickExample(example: string): void {
     setMessage(example);
     textareaRef.current?.focus();
   }
 
-  const isEmpty: boolean = turns.length === 0 && waiting === null && lost.length === 0;
+  // 주소로 연 대화는 기록을 읽는 동안 빈 화면을 보이지 않는다
+  const isEmpty: boolean = turns.length === 0 && waiting === null && queued === null && lost.length === 0
+    && !(isSaved && threadQuery.isPending);
 
   return (
     <section>
@@ -159,7 +198,7 @@ export function NewIssueRoute(): JSX.Element {
         <section className={own.panel} aria-label="Claude 와 대화">
           <header className={own.panelHead}>
             <h2>대화</h2>
-            <button type="button" disabled={isEmpty || isBusy} onClick={startOver}>새 대화</button>
+            <button type="button" disabled={isEmpty} onClick={(): void => onOpen(null)}>새 대화</button>
           </header>
           <div ref={scrollRef} className={own.scroll} onScroll={followScroll}>
             {isEmpty
@@ -172,6 +211,7 @@ export function NewIssueRoute(): JSX.Element {
                       <button key={example} type="button" className={own.example} onClick={(): void => pickExample(example)}>{example}</button>
                     ))}
                   </div>
+                  <PastThreads current={threadId} runs={runs} onOpen={onOpen} />
                 </div>
               )
               : (
@@ -186,6 +226,9 @@ export function NewIssueRoute(): JSX.Element {
                         <ClaudeMessage at={null}><Typing text="Actions 에서 Claude 를 깨우는 중이에요. 30초쯤 걸려요." /></ClaudeMessage>
                       </>
                     )
+                    : null}
+                  {queued !== null && last?.state !== TurnState.RUNNING
+                    ? <ClaudeMessage at={null}><Typing text="보낸 말을 받았어요. Claude 가 일어나는 중이에요." /></ClaudeMessage>
                     : null}
                   {lost.map((run: WorkflowRun) => (
                     <ClaudeMessage key={run.id} at={null} tone="danger">
@@ -259,6 +302,97 @@ export function NewIssueRoute(): JSX.Element {
       </div>
     </section>
   );
+}
+
+/** 예전 초안 대화 목록입니다. 이어 하거나 지워서 정리합니다. */
+interface PastThreadsProps {
+  readonly current: string;
+  readonly runs: readonly WorkflowRun[];
+  readonly onOpen: (id: string | null) => void;
+}
+
+function PastThreads({ current, runs, onOpen }: PastThreadsProps): JSX.Element | null {
+  const threadsQuery: UseQueryResult<readonly Thread[], Error> = useGetThreads(DRAFT_WORKSPACE);
+  const queryClient = useQueryClient();
+  const [removing, setRemoving] = useState<Thread | null>(null);
+  const remove: UseMutationResult<void, Error, string> = useMutation({
+    mutationFn: (id: string): Promise<void> => deleteThread(DRAFT_WORKSPACE, id),
+    onSuccess: (): void => {
+      setRemoving(null);
+      void queryClient.invalidateQueries({ queryKey: workspaceQueryKeys.threads(DRAFT_WORKSPACE) });
+    },
+  });
+  const threads: readonly Thread[] = [...threadsQuery.data ?? []]
+    .filter((thread: Thread) => thread.id !== current && thread.turns.length > 0)
+    .sort((a: Thread, b: Thread) => lastAt(b).localeCompare(lastAt(a)));
+  if (threadsQuery.isError) {
+    return <QueryErrorNotice error={threadsQuery.error} />;
+  }
+  if (threads.length === 0) {
+    return null;
+  }
+  return (
+    <section className={own.past} aria-label="이어 할 대화">
+      <h3>이어 할 대화</h3>
+      <ul>
+        {threads.map((thread: Thread) => (
+          <li key={thread.id}>
+            <button type="button" className={own.pastOpen} onClick={(): void => onOpen(thread.id)}>
+              <strong>{threadLabel(thread)}</strong>
+              <span>{thread.turns.length}번 주고받음 · {clockText(lastAt(thread))}</span>
+            </button>
+            {/* 도는 실행은 끝날 때 기록 파일을 다시 써서, 지운 대화가 마지막 차례만 남은 채 되살아난다 */}
+            <button
+              type="button"
+              className={own.pastRemove}
+              aria-label={`${threadLabel(thread)} 대화 지우기`}
+              disabled={isAnswering(thread, runs)}
+              title={isAnswering(thread, runs) ? "Claude 가 답하는 중이라 지금은 지울 수 없어요" : undefined}
+              onClick={(): void => setRemoving(thread)}
+            >
+              지우기
+            </button>
+          </li>
+        ))}
+      </ul>
+      {removing === null
+        ? null
+        : (
+          <ConfirmDialog
+            title="대화를 지울까요?"
+            confirmLabel="지우기"
+            isPending={remove.isPending}
+            onConfirm={(): void => remove.mutate(removing.id)}
+            onClose={(): void => {
+              setRemoving(null);
+              remove.reset();
+            }}
+          >
+            <p>「{threadLabel(removing)}」 대화 기록을 지워요. 이 대화로 만든 이슈는 그대로 남아요.</p>
+            {remove.isError ? <QueryErrorNotice error={remove.error} /> : null}
+          </ConfirmDialog>
+        )}
+    </section>
+  );
+}
+
+function isAnswering(thread: Thread, runs: readonly WorkflowRun[]): boolean {
+  const last: Turn | undefined = thread.turns.at(-1);
+  return busyRun(runs, DRAFT_WORKSPACE, thread.id) !== null
+    || last !== undefined && last.state === TurnState.RUNNING && !isStoppedTurn(last, runs, Date.now());
+}
+
+function lastAt(thread: Thread): string {
+  return thread.turns.at(-1)?.at ?? "";
+}
+
+// 초안을 받았으면 초안 제목, 아니면 처음 한 말로 부른다
+function threadLabel(thread: Thread): string {
+  const draft: IssueDraft | undefined = thread.turns
+    .map((turn: Turn) => draftOfReply(turn.reply))
+    .filter((found: IssueDraft | null): found is IssueDraft => found !== null)
+    .at(-1);
+  return draft?.title ?? (thread.title || spokenPart(thread.turns[0]?.prompt ?? ""));
 }
 
 function UserMessage({ text, at }: { readonly text: string; readonly at: string | null }): JSX.Element {

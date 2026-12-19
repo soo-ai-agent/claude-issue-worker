@@ -7,11 +7,9 @@
   --series-3: #00b894;
 }
 
-@media (prefers-color-scheme: dark) {
-  .page {
-    --series-2: #e76624;
-    --series-3: #00a888;
-  }
+:global(:root[data-theme="dark"]) .page {
+  --series-2: #e76624;
+  --series-3: #00a888;
 }
 
 .page h3 {
