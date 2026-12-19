@@ -46,7 +46,8 @@ class HooksTest(unittest.TestCase):
         for command in ("rm -rf /", "rm -rf ~", "rm -fr .", "sudo rm -r --force /*", "cd x && rm -rf ..",
                         "rm -rf $HOME", "git push --force origin main", "git push -f", "git reset --hard HEAD~1",
                         "git clean -fd", "git checkout -- .", "psql -c 'drop table users'",
-                        "mysql -e 'DROP DATABASE app'", "chmod -R 777 ."):
+                        "mysql -e 'DROP DATABASE app'", "chmod -R 777 .", "git push -uf origin x",
+                        "git push origin +main", "git -C sub reset --hard", "rm -rf .git"):
             with self.subTest(command=command):
                 done = self.bash(command)
 

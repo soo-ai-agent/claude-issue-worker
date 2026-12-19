@@ -15,7 +15,9 @@ try {
 
 // 저장소 전체나 홈, 루트를 날리는 대상만 막아요. 그 아래 폴더 하나는 지워도 돼요
 const wipeTargets = new Set(["/", "/*", "~", "~/", "~/*", ".", "./", "./*", "..", "../", "../*", "*",
-  "$HOME", "$HOME/", "$HOME/*", "${HOME}", "${HOME}/", "\"$HOME\""]);
+  "$HOME", "$HOME/", "$HOME/*", "${HOME}", "${HOME}/", "\"$HOME\"",
+  // 체크포인트도 .git 안에 있어서 .git 을 지우면 되돌릴 길이 사라져요
+  ".git", "./.git", ".git/"]);
 
 function wipesEverything(segment) {
   const words = segment.trim().split(/\s+/).filter(Boolean);
@@ -30,11 +32,13 @@ function wipesEverything(segment) {
   return recursive && words.slice(1).some((word) => wipeTargets.has(word));
 }
 
+// git -C <폴더> reset --hard 처럼 git 과 하위 명령 사이에 낀 전역 옵션도 건너뛰어 봐요
+const git = String.raw`\bgit(\s+-[cC]\s+\S+|\s+--\S+)*\s+`;
 const dangerousPatterns = [
-  [/\bgit\s+push\b.*\s(--force|-f)(\s|$)/, "git push --force 는 원격 기록을 지워요. 새 커밋으로 고쳐 주세요."],
-  [/\bgit\s+reset\s+(.*\s)?--hard\b/, "git reset --hard 는 커밋하지 않은 변경을 지워요."],
-  [/\bgit\s+clean\s+(.*\s)?-[a-zA-Z]*f/, "git clean -f 는 추적하지 않는 파일을 되살릴 수 없게 지워요."],
-  [/\bgit\s+checkout\s+(.*\s)?--\s+\.(\s|$)/, "git checkout -- . 은 커밋하지 않은 변경을 모두 지워요."],
+  [new RegExp(git + String.raw`push\b.*\s(--force|-[a-zA-Z]*f[a-zA-Z]*|\+\S+)(\s|$)`), "git push --force 는 원격 기록을 지워요. 새 커밋으로 고쳐 주세요."],
+  [new RegExp(git + String.raw`reset\s+(.*\s)?--hard\b`), "git reset --hard 는 커밋하지 않은 변경을 지워요."],
+  [new RegExp(git + String.raw`clean\s+(.*\s)?-[a-zA-Z]*f`), "git clean -f 는 추적하지 않는 파일을 되살릴 수 없게 지워요."],
+  [new RegExp(git + String.raw`checkout\s+(.*\s)?--\s+\.(\s|$)`), "git checkout -- . 은 커밋하지 않은 변경을 모두 지워요."],
   [/\bdrop\s+(table|database)\b/i, "DROP TABLE/DATABASE 는 데이터를 되살릴 수 없게 지워요."],
   [/\bchmod\s+(.*\s)?-[a-zA-Z]*R[a-zA-Z]*\s+(.*\s)?0?777\b/, "chmod -R 777 은 모든 파일을 누구나 쓰게 열어요."],
 ];
