@@ -1,7 +1,7 @@
 # eval — 스킬 Eval
 
 > 하는 일: `.claude/evals/<스킬>` 의 사례로 `.claude/skills/<스킬>` 을 채점하고, 기본 브랜치의 마지막 결과보다 떨어진 PR 을 막는다<br>
-> 띄우는 곳: 작업 저장소의 `claude-eval.yml` (스킬이나 사례를 고친 PR, 기본 브랜치 push, 손으로 실행)
+> 띄우는 곳: 작업 저장소의 `claude-eval.yml` (스킬이나 사례를 고친 PR, 기본 브랜치 push, 손으로 실행, 대시보드 「Eval」 화면의 「Eval 돌리기」)
 
 ## 흐름
 

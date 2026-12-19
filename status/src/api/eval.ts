@@ -1,10 +1,20 @@
+import { api } from "@/api/common/client";
 import { fetchFolder, fetchTextFile, type TextFile } from "@/api/contents";
 import type { EvalCase, EvalGrader, EvalPoint, EvalSource, EvalSummary } from "@/features/eval/types/eval";
 import { resultPathOf, sourceParamOf } from "@/features/eval/utils/source";
-import type { ContentEntry } from "@/types/github";
+import type { ContentEntry, Repository } from "@/types/github";
 
 /** 엔진의 eval 역할이 기본 브랜치의 결과를 쌓는 브랜치입니다. */
 export const EVAL_BRANCH: string = "claude-eval";
+
+/** 작업 저장소에 복사해 두는 Eval 워크플로입니다. */
+export const EVAL_WORKFLOW: string = "claude-eval.yml";
+
+/** 기본 브랜치에서 claude-eval 을 한 번 띄웁니다. 결과는 몇 분 뒤 기록 브랜치에 쌓입니다. */
+export async function runEval(): Promise<void> {
+  const repository: Repository = await api.get<Repository>("");
+  await api.trigger<{ ref: string }>(`/actions/workflows/${EVAL_WORKFLOW}/dispatches`, { ref: repository.default_branch });
+}
 
 // 엔진의 margin 기본값. 예전 결과에는 margin 이 없다
 const DEFAULT_MARGIN: number = 0.1;
