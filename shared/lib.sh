@@ -16,7 +16,7 @@ check_env() {
 read_settings() {
   local settings_script=/tmp/agent-settings.sh
   # shellcheck disable=SC2086
-  python3 - "$settings_script" $(settings_file_paths) <<'PY'
+  python3 - "$settings_script" ${SETTINGS_FILES:-$(settings_file_paths)} <<'PY'
 import sys
 
 import yaml
@@ -60,6 +60,29 @@ PY
     stop_with_message "설정 파일을 읽지 못했어요 — YAML 문법과 PyYAML 설치를 확인하세요"
   fi
   . "$settings_script"
+}
+
+# 테스터와 리뷰어는 PR 브랜치를 꺼내 둔다. 설정 파일과 .mcp.json 은 기본 브랜치의 것을 읽게 해서
+# 대시보드에서 바꾼 설정이 열린 PR 에도 바로 들고, PR 이 제 테스트 명령이나 리뷰 설정을 고쳐 쓰지 못하게 한다
+use_default_branch_settings() {
+  local ref="origin/$CLAUDE_DEFAULT_BRANCH" path index=0
+  git fetch -q origin "$CLAUDE_DEFAULT_BRANCH" 2>/dev/null
+  if ! git rev-parse -q --verify "$ref" >/dev/null; then
+    echo "경고: $ref 를 찾지 못해 꺼낸 브랜치의 설정을 읽어요" >&2
+    return 0
+  fi
+  SETTINGS_FILES=""
+  for path in $(settings_file_paths); do
+    index=$((index + 1))
+    if ! git show "$ref:$path" > "/tmp/default-settings-$index.yml" 2>/dev/null; then
+      rm -f "/tmp/default-settings-$index.yml"
+    fi
+    SETTINGS_FILES="$SETTINGS_FILES /tmp/default-settings-$index.yml"
+  done
+  MCP_CONFIG=/tmp/default-mcp.json
+  if ! git show "$ref:.mcp.json" > "$MCP_CONFIG" 2>/dev/null; then
+    rm -f "$MCP_CONFIG"
+  fi
 }
 
 SHARED_DIR=$(dirname "${BASH_SOURCE[0]}")
@@ -285,8 +308,8 @@ claude_options() {
   if [ -n "$AGENT_MODEL" ]; then
     options="$options --model $AGENT_MODEL"
   fi
-  if [ -f .mcp.json ]; then
-    options="$options --mcp-config .mcp.json"
+  if [ -f "${MCP_CONFIG:-.mcp.json}" ]; then
+    options="$options --mcp-config ${MCP_CONFIG:-.mcp.json}"
   fi
   echo "$options"
 }
@@ -302,19 +325,19 @@ blocked_tools() {
 
 # .mcp.json 에 적은 서버의 도구를 묻지 않고 쓰게 한다. 앞에 쉼표를 붙여 allowedTools 끝에 잇는다
 mcp_allowed_tools() {
-  if [ ! -f .mcp.json ]; then
+  if [ ! -f "${MCP_CONFIG:-.mcp.json}" ]; then
     return 0
   fi
   node -e '
 const fs = require("fs");
 
 try {
-  const servers = JSON.parse(fs.readFileSync(".mcp.json", "utf8")).mcpServers || {};
+  const servers = JSON.parse(fs.readFileSync(process.argv[1], "utf8")).mcpServers || {};
   for (const name of Object.keys(servers)) {
     process.stdout.write(`,mcp__${name}`);
   }
 } catch (error) {}
-'
+' "${MCP_CONFIG:-.mcp.json}"
 }
 
 STEP_LABELS="claude-testing claude-reviewing claude-fixing claude-ci claude-passed claude-halted"
