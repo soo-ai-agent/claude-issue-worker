@@ -98,7 +98,7 @@ export function RunListRoute(): JSX.Element {
           >
             <p>
               {cancelling.display_title} 에서 하던 일이 멈추고, 아직 올리지 않은 변경은 사라져요.
-              claude 역할의 실행이면 이슈나 PR 에 실패 알림이 남고, 다시 시키는 법은 그 알림에 적혀 있어요.
+              claude 역할의 실행이면 이슈나 PR 에 실패 알림이 남아요. PR 에서 돌던 실행이면 claude-halted 라벨이 붙어 그 PR 의 자동화가 멈춰요.
             </p>
           </ConfirmDialog>
         )
