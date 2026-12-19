@@ -124,10 +124,6 @@
   margin-top: 0;
 }
 
-.section {
-  margin-top: var(--space-4);
-}
-
 .num {
   text-align: right !important;
   font-variant-numeric: tabular-nums;
@@ -163,12 +159,35 @@
   margin: var(--space-2) 0 0;
 }
 
+/* 색만으로 알리지 않게 왼쪽 띠와 "주의" 글자를 함께 둔다 */
 .warn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--warn-dot);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   font-size: 13px;
-  color: var(--warn);
+  line-height: 1.5;
+  color: var(--ink);
 }
 
+.warn strong {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* 빈 화면 안내. 다음에 할 일을 함께 적는다 */
 .empty {
+  max-width: 72ch;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  line-height: 1.6;
   color: var(--ink-2);
 }
 

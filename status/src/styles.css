@@ -140,6 +140,20 @@ section > h3:first-child {
   margin-top: 0;
 }
 
+/* 구획 안의 작은 제목. 본문과 같은 크기에 굵기로만 가른다 */
+h4 {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 22px;
+}
+
+/* 접었다 펴는 줄. 누를 수 있음을 손가락 모양으로 알린다 */
+summary {
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+
 p {
   max-width: 72ch;
   margin: var(--space-2) 0;
@@ -166,7 +180,7 @@ pre {
   font-family: var(--font-mono);
 }
 
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: none;
   box-shadow: var(--shadow-focus);
 }

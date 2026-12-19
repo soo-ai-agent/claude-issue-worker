@@ -25,6 +25,14 @@
   width: 100%;
 }
 
+/* 폴더 나무의 파일 단추가 공용 단추처럼 가운데 맞춤, 한 줄로 그려져 긴 이름이 옆으로 넘친다. 왼쪽 맞춤으로 접어 보인다 */
+.side button {
+  justify-content: flex-start;
+  height: auto;
+  white-space: normal;
+  text-align: left;
+}
+
 .main {
   min-width: 0;
 }

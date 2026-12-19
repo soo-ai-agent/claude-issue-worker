@@ -1,16 +1,53 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
 .comment {
-  margin: 0 0 var(--space-2);
-  padding: var(--space-3);
+  margin: 0;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
   box-shadow: var(--shadow-xs);
 }
 
-/* 시각은 조용히 두고, 결과를 말하는 첫 줄이 먼저 읽히게 한다 */
+/* 머리 줄: 결과를 말하는 첫 줄이 먼저 읽히고, 시각은 오른쪽에 조용히 둔다 */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding: 12px var(--space-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-sunken);
+}
+
+.comment > .header:last-child {
+  border-bottom: 0;
+}
+
+.headline {
+  flex: 1 1 24ch;
+  min-width: 0;
+  color: var(--ink);
+}
+
+/* 제목 줄의 마크다운은 한 문단이라 굵게, 여백 없이 둔다 */
+.headline.headline :global(.wmde-markdown) {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.headline.headline :global(.wmde-markdown) > * {
+  margin: 0;
+}
+
 .when {
-  display: block;
-  margin-bottom: var(--space-1);
+  flex: none;
   color: var(--ink-3);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -22,22 +59,27 @@
   text-decoration: underline;
 }
 
-.headline {
-  margin: 0;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
 .body {
-  max-width: 80ch;
-  margin: var(--space-2) 0 0;
+  padding: var(--space-3);
   color: var(--ink-2);
 }
 
-.empty {
-  margin: 0 0 var(--space-2);
-  color: var(--ink-3);
+/* 본문 제목이 카드 제목보다 커 보이지 않게 한 단계씩 줄인다 */
+.body.body :global(.wmde-markdown) {
+  max-width: 80ch;
+}
+
+.body.body :global(.wmde-markdown) :is(h1, h2) {
+  padding-bottom: 0.25em;
+  font-size: 15px;
+}
+
+.body.body :global(.wmde-markdown) :is(h3, h4, h5, h6) {
+  font-size: 14px;
+}
+
+/* 마크다운 상자의 clearfix 가상 요소가 첫 줄 기준선을 끌어올리지 않게 뺀다 */
+.headline.headline :global(.wmde-markdown)::before,
+.headline.headline :global(.wmde-markdown)::after {
+  display: none;
 }

@@ -9,6 +9,14 @@ export const VERDICT_TEXT: Record<TestVerdict, string> = {
   [TestVerdict.NONE]: "판정 없음",
 };
 
+// 판정 이름만으로는 뜻을 알기 어려워 한 줄 풀이를 붙인다
+export const VERDICT_HINT: Record<TestVerdict, string> = {
+  [TestVerdict.PASSED]: "검사 명령이 성공했어요",
+  [TestVerdict.FAILED]: "테스트가 깨져 일꾼이 고쳐요",
+  [TestVerdict.BLOCKED]: "환경 문제로 끝까지 못 돌았어요",
+  [TestVerdict.NONE]: "테스터가 결과를 남기지 않았어요",
+};
+
 export const VERDICT_TONE: Record<TestVerdict, StatusTone> = {
   [TestVerdict.PASSED]: StatusTone.RUNNING,
   [TestVerdict.FAILED]: StatusTone.FAILED,

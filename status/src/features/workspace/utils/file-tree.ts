@@ -54,3 +54,17 @@ export function buildTree(entries: readonly TreeEntry[], folder: string): TreeNo
   }
   return sortNodes(root);
 }
+
+// 글이 아닌 파일은 받아도 깨진 글자만 보이므로 GitHub 에서 열게 한다
+const BINARY_PATTERN: RegExp = /\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|gz|tar|woff2?|ttf|otf|eot|mp3|mp4|mov|webm|wasm|jar)$/i;
+const MARKDOWN_PATTERN: RegExp = /\.(md|markdown)$/i;
+
+/** 미리보기 칸에 글로 보여 줄 수 없는 파일이면 true 입니다. */
+export function isBinaryPath(path: string): boolean {
+  return BINARY_PATTERN.test(path);
+}
+
+/** 마크다운으로 그려 보여 줄 파일이면 true 입니다. */
+export function isMarkdownPath(path: string): boolean {
+  return MARKDOWN_PATTERN.test(path);
+}

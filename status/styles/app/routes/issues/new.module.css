@@ -372,6 +372,50 @@
   min-height: 0;
 }
 
+.bodyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2, 8px);
+}
+
+/* 미리 보기와 직접 고치기를 고르는 두 칸 단추. 초안 대화 탭의 보기 고르기와 같은 모양 */
+.modes {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.modes button {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.modes button[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 그려 본 본문. 편집기와 같은 자리를 차지하고 안에서만 스크롤한다 */
+.preview {
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 /* 편집기가 남은 높이를 다 쓰게 한다 */
 .bodyField > :last-child {
   flex: 1;

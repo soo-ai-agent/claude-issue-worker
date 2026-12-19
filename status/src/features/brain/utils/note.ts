@@ -1,5 +1,5 @@
 import {
-  type BrainFile, type BrainNote, type LinkPart, LinkPartKind, type PropertyValue,
+  type BrainFile, type BrainNote, type Callout, CalloutTone, type LinkPart, LinkPartKind, type PropertyValue,
 } from "@/features/brain/types/brain";
 
 const WIKILINK: RegExp = /!?\[\[([^[\]\n]+?)\]\]/g;
@@ -116,5 +116,54 @@ export function parseNote(file: BrainFile): BrainNote {
     tags: tags,
     links: [...new Set(links)],
     words: body.split(/\s+/).filter((word: string) => word !== "").length,
+  };
+}
+
+const CALLOUT: RegExp = /^\[!([A-Za-z-]+)\][+-]?[ \t]*([^\n]*)/;
+
+// Obsidian 콜아웃 종류와 그 별칭. 모르는 종류는 메모로 본다
+const CALLOUT_KINDS: Readonly<Record<string, { label: string; tone: CalloutTone }>> = {
+  note: { label: "메모", tone: CalloutTone.INFO },
+  info: { label: "정보", tone: CalloutTone.INFO },
+  abstract: { label: "요약", tone: CalloutTone.INFO },
+  summary: { label: "요약", tone: CalloutTone.INFO },
+  tldr: { label: "요약", tone: CalloutTone.INFO },
+  todo: { label: "할 일", tone: CalloutTone.INFO },
+  question: { label: "질문", tone: CalloutTone.INFO },
+  faq: { label: "질문", tone: CalloutTone.INFO },
+  example: { label: "예시", tone: CalloutTone.INFO },
+  quote: { label: "인용", tone: CalloutTone.INFO },
+  tip: { label: "팁", tone: CalloutTone.OK },
+  hint: { label: "팁", tone: CalloutTone.OK },
+  important: { label: "중요", tone: CalloutTone.OK },
+  success: { label: "완료", tone: CalloutTone.OK },
+  check: { label: "완료", tone: CalloutTone.OK },
+  done: { label: "완료", tone: CalloutTone.OK },
+  warning: { label: "주의", tone: CalloutTone.WARN },
+  caution: { label: "주의", tone: CalloutTone.WARN },
+  attention: { label: "주의", tone: CalloutTone.WARN },
+  danger: { label: "위험", tone: CalloutTone.DANGER },
+  error: { label: "오류", tone: CalloutTone.DANGER },
+  failure: { label: "실패", tone: CalloutTone.DANGER },
+  fail: { label: "실패", tone: CalloutTone.DANGER },
+  bug: { label: "버그", tone: CalloutTone.DANGER },
+};
+
+/**
+ * 인용 첫 줄의 Obsidian 콜아웃 표시([!note] 제목)를 읽습니다. GitHub 은 이 표시를 글자로 그대로 두어 화면에서 콜아웃으로 바꿉니다.
+ *
+ * @param text - 인용 안 첫 문단의 글.
+ * @returns 콜아웃과 표시를 뗀 나머지 글. 콜아웃이 아니면 null.
+ */
+export function parseCallout(text: string): { callout: Callout; rest: string } | null {
+  const match: RegExpMatchArray | null = text.match(CALLOUT);
+  if (match === null) {
+    return null;
+  }
+  const type: string = match[1].toLowerCase();
+  const kind: { label: string; tone: CalloutTone } = CALLOUT_KINDS[type] ?? CALLOUT_KINDS.note;
+  return {
+    callout: { type: type, label: kind.label, tone: kind.tone, title: match[2].trim() },
+    rest: text.slice(match[0].length).replace(/^\r?\n/, ""),
   };
 }

@@ -5,10 +5,12 @@ import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { MarkdownEditor } from "@/components/ui/markdown";
 import { issuePath } from "@/config/dashboard";
+import { DetailSection } from "@/features/dashboard/components/detail-section";
 import { type ChangeIssue, useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import type { IssueChange, IssueDetail } from "@/types/dashboard";
 import type { Issue } from "@/types/github";
 import styles from "@styles/app/routes/form.module.css";
+import noteStyles from "@styles/app/routes/issues/issue/edit.module.css";
 
 function bodyOfIssue(issue: Issue): string {
   if (issue.body === null) {
@@ -37,11 +39,10 @@ export function IssueEditRoute(): JSX.Element {
   }
 
   return (
-    <section>
-      <h3>이슈 고치기</h3>
+    <DetailSection title="이슈 고치기" description="제목과 본문을 고쳐 GitHub 이슈에 바로 저장해요. 본문은 마크다운으로 쓰고 오른쪽에서 미리 볼 수 있어요.">
       {issue.labels.some((label) => label.name === "claude-sent")
         ? (
-          <p role="note">
+          <p className={noteStyles.note} role="note">
             이미 Claude 에게 넘긴 이슈라 본문을 고쳐도 다시 착수하지 않아요.
             답이나 바뀐 점은 <Link to={overviewPath}>개요</Link>의 코멘트 칸에 남겨 주세요.
           </p>
@@ -62,6 +63,6 @@ export function IssueEditRoute(): JSX.Element {
         </div>
       </form>
       {update.isError ? <QueryErrorNotice error={update.error} /> : null}
-    </section>
+    </DetailSection>
   );
 }

@@ -1,0 +1,5 @@
+/* 역할 이름 아래에 GitHub 의 워크플로 이름을 작게 둔다 */
+.workflow {
+  display: block;
+  margin-top: 2px;
+}

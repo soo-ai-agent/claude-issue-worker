@@ -159,7 +159,9 @@ export function WorkspaceChatRoute(): JSX.Element {
   return (
     <div className={styles.columns}>
       <aside className={styles.threads}>
-        <button type="button" onClick={(): void => setSearchParams({ thread: newThreadId(Date.now()) })}>새 대화</button>
+        <button type="button" onClick={(): void => setSearchParams({ thread: newThreadId(Date.now()) })}>새 대화 시작</button>
+        <h3 className={styles.threadsTitle}>지난 대화 <span className={styles.threadCount}>{threads.length}개</span></h3>
+        {threads.length === 0 ? <p className={styles.threadsEmpty}>아직 나눈 대화가 없어요. 오른쪽 아래에 첫 요청을 적어 보세요.</p> : null}
         <ul className={styles.threadList}>
           {threads.map((item: Thread) => (
             <li key={item.id}>
@@ -169,7 +171,7 @@ export function WorkspaceChatRoute(): JSX.Element {
                 aria-current={item.id === threadId ? "true" : undefined}
                 onClick={(): void => setSearchParams({ thread: item.id })}
               >
-                <span className={styles.threadTitle}>{item.title}</span>
+                <span className={styles.threadTitle} title={item.title}>{item.title}</span>
                 <span className={styles.threadTime}>{dayText(lastTime(item))} {clockText(lastTime(item))}</span>
               </button>
             </li>
@@ -179,7 +181,11 @@ export function WorkspaceChatRoute(): JSX.Element {
       <section className={styles.conversation} aria-label="대화">
         <RefetchFailure isRefetchError={threadsQuery.isRefetchError} />
         {thread === undefined && !isQueuedHere && lost.length === 0
-          ? <p className={styles.empty}>새 대화예요. 아래에 요청을 적어 보내 주세요.</p>
+          ? (
+            <p className={styles.empty}>
+              새 대화예요. 아래 칸에 할 일을 적어 보내 주세요. Claude 가 <code>{workspace.branch}</code> 브랜치에서 일하고, 끝나면 답과 커밋이 여기에 보여요.
+            </p>
+          )
           : null}
         <ol className={styles.turns}>
           {turns.map((turn: Turn) => (

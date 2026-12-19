@@ -263,15 +263,15 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
           </div>
           {candidateSource.kind === EvalSourceKind.LATEST && candidate.cases.some((evalCase) => evalCase.failures.length > 0) ? <span className={styles.fix}><FixButton skill={skill} /></span> : null}
         </div>
-        {candidate.partial ? <p className={styles.warn}>비용 한도나 인증 문제로 일부만 돈 결과예요.</p> : null}
+        {candidate.partial ? <p className={styles.warn}><strong>주의</strong>비용 한도나 인증 문제로 일부만 돈 결과예요.</p> : null}
         {baseline === null ? <p className={styles.note}>견줄 기준 결과가 없어 후보만 보여 줘요.</p> : null}
         {baseline !== null && isBlocked
-          ? <p className={styles.warn}>견줄 수 없어요. {baseline.partial ? "기준" : "후보"} 결과가 막음이라 일부 사례만 돌았어요.</p>
+          ? <p className={styles.warn}><strong>주의</strong>견줄 수 없어요. {baseline.partial ? "기준" : "후보"} 결과가 막음이라 일부 사례만 돌았어요.</p>
           : null}
         {baseline !== null && !isBlocked && comparable === null
           ? (
             <p className={styles.warn}>
-              조건이 달라 견주지 않았어요. 기준은 {baseline.model} · 채점 {baseline.judgeModel} · {baseline.runs}회예요.
+              <strong>주의</strong>조건이 달라 견주지 않았어요. 기준은 {baseline.model} · 채점 {baseline.judgeModel} · {baseline.runs}회예요.
             </p>
           )
           : null}
@@ -282,16 +282,19 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
       <div className={styles.pair}>
         <section className={styles.panel}>
           <h3>기준별 점수</h3>
+          <p className={styles.note}>결함 탐지, 오탐 없음, 근거 정확성을 100점 만점으로 매겼어요. 높을수록 좋아요.</p>
           <RubricRadar axes={axes} hasBaseline={comparable !== null} />
         </section>
         <section className={styles.panel}>
           <h3>채점기별 통과율</h3>
+          <p className={styles.note}>채점기는 답이 꼭 지켜야 할 것 하나를 통과·실패로 가려요.</p>
           <RateBars rows={gateRates(candidate, comparable, columns)} labelOf={(name: string): string => name} unit={MetricUnit.PERCENT} isCodeName />
         </section>
       </div>
 
       <section className={styles.panel}>
         <h3>사례 × 기준</h3>
+        <p className={styles.note}>줄마다 평가 사례 하나예요. 사례를 누르면 기준 결과와 후보의 답, 채점 근거를 나란히 볼 수 있어요.</p>
         <CaseMatrix diffs={diffs} columns={columns} onOpen={setOpenCase} />
         <RegressionHotspots diffs={diffs} />
       </section>
@@ -304,12 +307,13 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
         </section>
         <section className={styles.panel}>
           <h3>회차별 추이</h3>
+          <p className={styles.note}>기본 브랜치에 들어간 커밋마다 매긴 점수예요.</p>
           <TrendChart points={trendPoints(history, candidate)} />
         </section>
       </div>
 
-      <section className={styles.section}>
-        <h3>점수 추이</h3>
+      <section className={styles.panel}>
+        <h3>회차별 점수 표</h3>
         <HistoryTable history={history} />
       </section>
 
@@ -406,7 +410,7 @@ function SkillEval({ skill }: { skill: string }): JSX.Element {
         />
       </div>
       {candidate === null
-        ? <p className={styles.empty}>이 후보의 결과가 없어요.</p>
+        ? <p className={styles.empty}>이 후보의 결과가 없어요. 위에서 다른 후보를 고르거나, 「Eval 돌리기」로 기본 브랜치 결과를 새로 쌓아 보세요.</p>
         : (
           <Compare
             key={`${sourceParamOf(candidateSource)}:${baselineSource === null ? "none" : sourceParamOf(baselineSource)}`}

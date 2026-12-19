@@ -97,8 +97,11 @@ export function DraftsRoute(): JSX.Element {
   return (
     <>
       <RefetchFailure isRefetchError={threadsQuery.isRefetchError} />
+      <p className={`caption ${listStyles.guide}`}>
+        새 이슈 화면에서 Claude 와 나눈 대화예요. 이어서 다듬거나, 다 쓴 대화를 골라 지울 수 있어요.
+      </p>
       <div className={own.toolbar}>
-        <div className={own.filters} role="group" aria-label="보기">
+        <div className={own.filters} role="group" aria-label="대화 상태로 거르기">
           {FILTERS.map((option) => (
             <button
               key={option.value}
@@ -125,7 +128,7 @@ export function DraftsRoute(): JSX.Element {
       </div>
       {remove.isError && !isConfirming ? <QueryErrorNotice error={remove.error} /> : null}
       <div className={styles.scroll}>
-        <table className={styles.table}>
+        <table className={styles.table} aria-label="초안 대화 목록">
           <thead>
             <tr>
               <th scope="col" className={own.check}>
@@ -134,8 +137,8 @@ export function DraftsRoute(): JSX.Element {
               <th scope="col">제목</th>
               <th scope="col">상태</th>
               <th scope="col">완료 기준</th>
-              <th scope="col">주고받음</th>
-              <th scope="col">마지막</th>
+              <th scope="col">주고받은 횟수</th>
+              <th scope="col">마지막 대화</th>
               <th scope="col"><span className="sr-only">동작</span></th>
             </tr>
           </thead>
@@ -156,9 +159,9 @@ export function DraftsRoute(): JSX.Element {
                   <Link className={listStyles.title} to={draftThreadPath(summary.id)}>{summary.label}</Link>
                 </td>
                 <td><StatusBadge tone={DRAFT_STATE_TONE[summary.state]} label={DRAFT_STATE_TEXT[summary.state]} /></td>
-                <td>{summary.checklist === 0 ? "—" : `${summary.checklist}개`}</td>
+                <td>{summary.checklist === 0 ? <span aria-label="아직 없음">—</span> : `${summary.checklist}개`}</td>
                 <td>{summary.turns}번</td>
-                <td><time dateTime={summary.lastAt}>{timeText(summary.lastAt)}</time></td>
+                <td><time dateTime={summary.lastAt} title={`${dayText(summary.lastAt)} ${clockText(summary.lastAt)}`}>{timeText(summary.lastAt)}</time></td>
                 <td>
                   <div className={`${styles.actions} ${listStyles.actions}`}>
                     {summary.issue === null ? null : <Link className="button" to={issuePath(summary.issue, "overview")}>#{summary.issue} 보기</Link>}
@@ -170,7 +173,13 @@ export function DraftsRoute(): JSX.Element {
           </tbody>
         </table>
         {shown.length === 0
-          ? <p className={styles.empty}>{all.length === 0 ? "아직 초안 대화가 없어요. 새 이슈에서 Claude 와 대화를 시작해 보세요." : "이 보기에 맞는 대화가 없어요."}</p>
+          ? (
+            <div className={`${styles.empty} ${listStyles.empty}`}>
+              {all.length === 0
+                ? <><p>아직 초안 대화가 없어요.</p><p><Link to={NEW_ISSUE_PATH}>새 대화</Link>를 열어 하고 싶은 일을 적으면 Claude 가 이슈 초안을 같이 써 줘요.</p></>
+                : <><p>이 보기에 맞는 대화가 없어요.</p><p className="caption">위에서 다른 보기를 골라 보세요.</p></>}
+            </div>
+          )
           : null}
       </div>
       {isConfirming

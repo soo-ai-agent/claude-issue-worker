@@ -78,3 +78,52 @@ export function lostRuns(
 export function newThreadId(now: number): string {
   return now.toString(36);
 }
+
+// 이슈 초안 대화의 답과 요청은 초안을 <issue>, <current-issue> 로 감싼다. 감싼 줄이 붙어 있으면 마크다운이 안쪽 제목과 목록을 글자로 둔다
+const DRAFT_TAG_PATTERN: RegExp = /^[ \t]*<(\/?)(issue|current-issue)>[ \t]*$/gm;
+const DRAFT_LABELS: Record<string, string> = {
+  issue: "이슈 초안",
+  "current-issue": "지금 이슈 내용",
+};
+
+/**
+ * 대화의 요청과 답을 마크다운으로 그릴 수 있게 다듬습니다. 초안 꼬리표는 구분선과 이름표로 바꿉니다.
+ *
+ * @param text - 역할이 남긴 요청이나 답 원문.
+ * @returns MarkdownView 에 넘길 글.
+ */
+export function turnMarkdown(text: string): string {
+  return text.replace(DRAFT_TAG_PATTERN, (_whole: string, closing: string, tag: string): string => (
+    closing === "/" ? "\n\n---\n\n" : `\n\n---\n\n**${DRAFT_LABELS[tag]}**\n\n`
+  ));
+}
+
+/** 마크다운 파일 맨 앞의 머리말(--- 사이 key: value)과 본문입니다. */
+export interface MarkdownParts {
+  readonly properties: readonly (readonly [string, string])[];
+  readonly body: string;
+}
+
+/**
+ * 마크다운 파일에서 머리말을 떼어 냅니다. 머리말이 없으면 properties 가 비어 있습니다.
+ * 한 줄 key: value 만 읽고, 여러 줄 값은 이어 붙입니다.
+ */
+export function splitFrontmatter(text: string): MarkdownParts {
+  const match: RegExpMatchArray | null = text.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
+  if (match === null) {
+    return { properties: [], body: text };
+  }
+  const properties: [string, string][] = [];
+  for (const line of match[1].split(/\r?\n/)) {
+    const pair: RegExpMatchArray | null = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+    if (pair !== null) {
+      // > 나 | 는 다음 줄부터 값이 이어진다는 YAML 표시라 값에서 뺀다
+      const value: string = /^[>|][-+]?$/.test(pair[2].trim()) ? "" : pair[2].trim().replace(/^["']|["']$/g, "");
+      properties.push([pair[1], value]);
+    } else if (properties.length > 0 && line.trim() !== "") {
+      const last: [string, string] = properties[properties.length - 1];
+      last[1] = `${last[1]} ${line.trim().replace(/^-\s+/, "")}`.trim();
+    }
+  }
+  return { properties: properties, body: text.slice(match[0].length) };
+}

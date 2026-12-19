@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 
-import { LinkPartKind } from "@/features/brain/types/brain";
+import { CalloutTone, LinkPartKind } from "@/features/brain/types/brain";
 
-import { parseNote, splitWikilinks } from "./note";
+import { parseCallout, parseNote, splitWikilinks } from "./note";
 
 const TEXT: string = [
   "---",
@@ -39,4 +39,14 @@ test("글을 링크 조각으로 나누고 별칭을 보일 글로 쓴다", () =
     { kind: LinkPartKind.LINK, target: "결제", label: "결제 흐름" },
     { kind: LinkPartKind.TEXT, text: " 뒤" },
   ]);
+});
+
+test("인용 첫 줄의 [!종류] 제목을 콜아웃으로 읽고, 모르는 종류는 메모로 본다", () => {
+  expect(parseCallout("[!note] 허브 노트\n작업 전에 본다.")).toEqual({
+    callout: { type: "note", label: "메모", tone: CalloutTone.INFO, title: "허브 노트" },
+    rest: "작업 전에 본다.",
+  });
+  expect(parseCallout("[!WARNING]- 조심\n본문")?.callout.tone).toBe(CalloutTone.WARN);
+  expect(parseCallout("[!custom]")?.callout.label).toBe("메모");
+  expect(parseCallout("그냥 인용")).toBeNull();
 });

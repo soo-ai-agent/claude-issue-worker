@@ -53,11 +53,23 @@
   font-weight: 500;
 }
 
+/* 요청과 답의 마크다운. 첫 문단 위와 끝 문단 아래 여백은 말풍선 여백과 겹치므로 뺀다 */
 .text {
-  margin: 0;
-  line-height: 1.6;
-  white-space: pre-wrap;
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.text :global(.wmde-markdown) > :first-child {
+  margin-top: 0;
+}
+
+.text :global(.wmde-markdown) > :last-child {
+  margin-bottom: 0;
+}
+
+/* 사람이 보낸 요청은 말풍선 바탕 위에 놓이므로 코드 칸과 구분선이 바탕과 섞이지 않게 한다 */
+.prompt :global(.wmde-markdown) :is(pre, code) {
+  background: var(--surface);
 }
 
 .waiting {

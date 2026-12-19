@@ -1,0 +1,32 @@
+/* 구역은 위 구역과 넉넉히 띄우고, 제목과 설명은 붙여 한 덩어리로 읽힌다 */
+.section + .section {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.header {
+  margin-bottom: var(--space-3);
+}
+
+.header h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.description {
+  max-width: 72ch;
+  margin: 4px 0 0;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+/* 구역 앞에 다른 내용(예: PR 머리 카드)이 있으면 선 없이 띄우기만 한다 */
+:not(.section) + .section {
+  margin-top: var(--space-4);
+}

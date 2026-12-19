@@ -7,7 +7,7 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { SkillsConnectCard } from "@/features/settings/components/skills-connect-card";
 import { SkillsVersionCard } from "@/features/settings/components/skills-version-card";
 import type { SkillsOutlet } from "@/features/settings/types/skills-outlet";
-import styles from "@styles/app/routes/settings/settings.module.css";
+import { SkillsNotice } from "@/features/skills/components/skills-notice";
 
 export function SkillsRepoRoute(): JSX.Element {
   const { values, source }: SkillsOutlet = useOutletContext<SkillsOutlet>();
@@ -21,7 +21,11 @@ export function SkillsRepoRoute(): JSX.Element {
           {repositoryQuery.isPending ? <QueryLoading /> : null}
           {repositoryQuery.isLoadingError ? <QueryErrorNotice error={repositoryQuery.error} /> : null}
           {repositoryQuery.isSuccess && skillsRepository === null
-            ? <p className={styles.warn}>{repo} 저장소를 읽지 못했어요. 연결을 다시 확인해 주세요.</p>
+            ? (
+              <SkillsNotice title={`${repo} 저장소를 읽지 못했어요.`}>
+                저장소 이름이 맞는지, 지금 토큰이 그 저장소를 읽을 수 있는지 위의 「연결 확인」으로 다시 확인해 주세요.
+              </SkillsNotice>
+            )
             : null}
           {skillsRepository === null ? null : <SkillsVersionCard repo={repo} pinnedRef={pinnedRef} skillsRepository={skillsRepository} />}
         </>

@@ -41,10 +41,11 @@ function CaptureImage({ pr, at, name }: { readonly pr: number; readonly at: stri
   );
 }
 
-function CaptureGuide(): JSX.Element {
+function CaptureGuide({ hasPr }: { readonly hasPr: boolean }): JSX.Element {
   return (
     <div className={styles.notice}>
-      <p>이 PR 에는 대시보드에서 볼 캡처가 아직 없어요. 테스터는 테스트가 끝날 때마다 캡처 폴더의 그림을 기록 브랜치에 올려요.</p>
+      <p className={styles.noticeTitle}>{hasPr ? "이 PR 에는 아직 볼 캡처가 없어요." : "아직 테스트한 PR 이 없어 볼 캡처가 없어요."}</p>
+      <p>테스터는 테스트가 끝날 때마다 캡처 폴더의 그림을 기록 브랜치에 올려요. 이렇게 하면 여기서 볼 수 있어요.</p>
       <ol>
         <li>E2E 테스트 → 설정에서 <strong>캡처 폴더</strong>를 적어요. 예: <code>test-results</code></li>
         <li>검사 명령이 그 폴더에 그림을 남기게 해요. 예: Playwright 의 <code>screenshot: "on"</code> 이나 <code>page.screenshot({"{ path: \"test-results/home.png\" }"})</code></li>
@@ -70,7 +71,7 @@ export function TestCapturesRoute(): JSX.Element {
     return <NoTester />;
   }
   if (picked === null) {
-    return <CaptureGuide />;
+    return <CaptureGuide hasPr={false} />;
   }
   const result: TestResult | null | undefined = resultQuery.data;
   const verdict = result ? verdictOfWord(result.verdict) : null;
@@ -81,9 +82,10 @@ export function TestCapturesRoute(): JSX.Element {
       {resultQuery.isError ? <QueryErrorNotice error={resultQuery.error} /> : null}
       {result && verdict !== null
         ? (
-          <div className={styles.runningLine}>
+          <div className={styles.reportHead}>
             <StatusBadge tone={VERDICT_TONE[verdict]} label={VERDICT_TEXT[verdict]} />
-            <span className={styles.muted}>{dayText(result.at)} {clockText(result.at)}</span>
+            <span className={styles.muted}>마지막 테스트 {dayText(result.at)} {clockText(result.at)}</span>
+            {result.captures.length > 0 ? <span className={styles.muted}>캡처 {result.captures.length}장 · 그림을 누르면 새 탭에서 크게 봐요</span> : null}
             {result.run === null
               ? null
               : <a href={`https://github.com/${REPOSITORY}/actions/runs/${result.run}`} target="_blank" rel="noopener noreferrer">실행 보기(새 탭)</a>}
@@ -91,7 +93,7 @@ export function TestCapturesRoute(): JSX.Element {
         )
         : null}
       {resultQuery.isSuccess && (!result || result.captures.length === 0)
-        ? <CaptureGuide />
+        ? <CaptureGuide hasPr />
         : null}
       {result && result.captures.length > 0
         ? (

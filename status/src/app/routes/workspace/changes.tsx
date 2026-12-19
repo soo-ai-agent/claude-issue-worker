@@ -1,10 +1,11 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { JSX } from "react";
-import { useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 
 import type { SettingsFile } from "@/api/settings";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { workspacePath } from "@/config/dashboard";
 import { useGetRepository } from "@/features/settings/hooks/use-get-repository";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import { useGetChanges } from "@/features/workspace/hooks/use-get-changes";
@@ -25,16 +26,27 @@ function lineKind(line: string): string {
   return "same";
 }
 
+// GitHub compare 의 파일 상태를 누구나 알아볼 말로 바꾼다. 모르는 상태는 그대로 보인다
+const FILE_STATUS_LABELS: Readonly<Record<string, string>> = {
+  added: "새 파일",
+  removed: "지움",
+  modified: "고침",
+  renamed: "이름 바꿈",
+  copied: "복사",
+  changed: "고침",
+};
+
 function PatchView({ file }: { file: ChangedFile }): JSX.Element {
   return (
     <details className={styles.file} open>
       <summary className={styles.fileHead}>
+        <span className={styles.kind} data-status={file.status}>{FILE_STATUS_LABELS[file.status] ?? file.status}</span>
         <span className={styles.name}>{file.filename}</span>
-        <span className={styles.add}>+{file.additions}</span>
-        <span className={styles.remove}>−{file.deletions}</span>
+        <span className={styles.add} aria-label={`${file.additions}줄 더함`}>+{file.additions}</span>
+        <span className={styles.remove} aria-label={`${file.deletions}줄 뺌`}>−{file.deletions}</span>
       </summary>
       {file.patch === undefined
-        ? <p className={styles.noPatch}>바이너리이거나 변경이 커서 GitHub 이 내용을 보내지 않았어요.</p>
+        ? <p className={styles.noPatch}>그림 같은 글이 아닌 파일이거나 바뀐 양이 너무 커서 GitHub 이 내용을 보여 주지 않아요.</p>
         : (
           <pre className={styles.patch}>
             {file.patch.split("\n").map((line: string, index: number) => (
@@ -64,12 +76,38 @@ export function WorkspaceChangesRoute(): JSX.Element {
     return <QueryLoading />;
   }
   if (changesQuery.data === null) {
-    return <p>아직 {workspace.branch} 브랜치가 없어요. 대화에서 첫 요청을 보내면 만들어져요.</p>;
+    return (
+      <div className={styles.emptyCard}>
+        <strong>아직 <code>{workspace.branch}</code> 브랜치가 없어요.</strong>
+        <p><Link to={workspacePath(workspace.name, "chat")}>대화</Link> 탭에서 첫 요청을 보내면 브랜치가 생기고, Claude 가 고친 내용이 여기에 모여요.</p>
+      </div>
+    );
   }
+  const files: readonly ChangedFile[] = changesQuery.data;
+  const additions: number = files.reduce((sum: number, file: ChangedFile) => sum + file.additions, 0);
+  const deletions: number = files.reduce((sum: number, file: ChangedFile) => sum + file.deletions, 0);
   return (
     <>
-      <p className={styles.summary}><code>{base}</code> 에서 <code>{workspace.branch}</code> 까지 바뀐 파일 <span className={styles.count}>{changesQuery.data.length}개</span>예요.</p>
-      {changesQuery.data.map((file: ChangedFile) => <PatchView key={file.filename} file={file} />)}
+      <p className={styles.summary}>
+        기준 브랜치 <code>{base}</code> 와 비교해 <code>{workspace.branch}</code> 에서 바뀐 내용이에요.
+      </p>
+      {files.length === 0
+        ? (
+          <div className={styles.emptyCard}>
+            <strong>기준 브랜치와 달라진 파일이 없어요.</strong>
+            <p>Claude 가 아직 커밋하지 않았거나, 바꾼 내용이 이미 기준 브랜치에 합쳐졌어요. <Link to={workspacePath(workspace.name, "chat")}>대화</Link>에서 일을 시키면 여기에 쌓여요.</p>
+          </div>
+        )
+        : (
+          <>
+            <dl className={styles.totals}>
+              <div><dt>바뀐 파일</dt><dd>{files.length}개</dd></div>
+              <div><dt>더한 줄</dt><dd className={styles.add}>+{additions}</dd></div>
+              <div><dt>뺀 줄</dt><dd className={styles.remove}>−{deletions}</dd></div>
+            </dl>
+            {files.map((file: ChangedFile) => <PatchView key={file.filename} file={file} />)}
+          </>
+        )}
     </>
   );
 }

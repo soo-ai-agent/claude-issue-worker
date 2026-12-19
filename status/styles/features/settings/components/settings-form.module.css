@@ -1,3 +1,4 @@
+/* 설정 카드 하나. 제목과 설명, 칸들, 저장 줄을 위에서 아래로 쌓는다 */
 .card {
   display: flex;
   flex-direction: column;
@@ -11,6 +12,14 @@
   box-shadow: var(--shadow-xs);
 }
 
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
 .title {
   margin: 0;
   font-size: 16px;
@@ -18,24 +27,73 @@
   line-height: 1.4;
 }
 
+.description {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+
 /* 칸 하나. 이름, 입력, 도움말을 붙여 두고 칸끼리는 카드 간격으로 뗀다 */
-.row {
+.row,
+.checkRow {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-1);
+  gap: 6px;
 }
 
-.row > input,
-.row > textarea {
+.labelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 켜고 끄는 칸은 상자를 이름 앞에 둔다 */
+.checkRow .label {
+  cursor: pointer;
+}
+
+.checkRow input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+/* 켜고 끄는 칸의 설명은 상자 너비만큼 들여 이름과 줄을 맞춘다 */
+.checkRow .notes {
+  padding-left: calc(18px + var(--space-2));
+}
+
+/* 설정 파일에 적히는 이름. 개발자가 찾을 때만 보면 되니 흐리게 둔다 */
+.name {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.control {
   width: 100%;
   max-width: 640px;
 }
 
-/* 숫자만 적는 칸 */
-.row > input.short {
-  max-width: 160px;
-  font-variant-numeric: tabular-nums;
+.control > input,
+.control > textarea {
+  width: 100%;
 }
 
 .select {
@@ -43,46 +101,59 @@
   max-width: 360px;
 }
 
-.checkRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+/* 숫자 칸과 단위 */
+.numberRow {
+  display: inline-flex;
   align-items: center;
-  column-gap: var(--space-3);
-  row-gap: var(--space-1);
-}
-
-.checkRow .help {
-  grid-column: 1 / -1;
-}
-
-.checkRow input {
-  width: 18px;
-  height: 18px;
-}
-
-.label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
   gap: var(--space-2);
-  font-weight: 500;
 }
 
-.name {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--ink-3);
+.short {
+  width: 120px;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 68ch;
 }
 
 .help {
-  max-width: 68ch;
-  font-size: 13px;
   color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+
+.default {
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.default strong {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.problem {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   padding-top: var(--space-3);
@@ -91,6 +162,7 @@
 
 .status {
   flex: 1;
+  min-width: 12em;
   font-size: 13px;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
@@ -105,7 +177,7 @@
     padding: var(--space-3);
   }
 
-  .label {
+  .labelRow {
     flex-direction: column;
     gap: 0;
   }

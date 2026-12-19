@@ -6,6 +6,46 @@
 .section > p,
 .intro {
   max-width: 68ch;
+  line-height: 1.6;
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+
+/* 하위 화면 안의 구획 제목. 카드 밖에서 카드 묶음을 이끈다 */
+.section > h3 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.section > h3:first-child {
+  margin-top: 0;
+}
+
+/* 목록이 비었을 때 무엇을 하면 되는지 알려 주는 상자 */
+.empty {
+  max-width: 960px;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.empty strong {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.empty p {
+  max-width: 56ch;
+  margin: 0 auto;
+  line-height: 1.6;
+  word-break: keep-all;
 }
 
 .card {
@@ -65,20 +105,55 @@
   border-top: 0;
 }
 
+/* 점검 줄의 이름. 이름, 선택 표시, 파일 경로를 한 줄에, 설명은 그 아래 줄에 둔다 */
 .checkName {
+  display: flex;
   flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--space-2);
   min-width: 0;
 }
 
 .checkName strong {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .checkName .code {
-  margin-left: var(--space-2);
   color: var(--ink-3);
   font-size: 12px;
   overflow-wrap: anywhere;
+}
+
+.checkDetail {
+  flex-basis: 100%;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+/* 없어도 엔진이 도는 항목 표시 */
+.optional {
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 18px;
+}
+
+/* 버튼 옆에 잠깐 뜨는 끝난 알림 */
+.done {
+  color: var(--ok);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.problem {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .code {
@@ -189,6 +264,55 @@
   max-width: 68ch;
   margin: 0;
   color: var(--ink-2);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+/* 단계 흐름. 번호를 매겨 차례대로 읽힌다 */
+.flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: flow;
+}
+
+.flow li {
+  position: relative;
+  padding: var(--space-2) var(--space-2) var(--space-2) 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: keep-all;
+  counter-increment: flow;
+}
+
+.flow li::before {
+  content: counter(flow);
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.flow strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
 }
 
 /* 이름과 값을 나란히 놓는 짧은 표 */
@@ -233,8 +357,24 @@
     padding: var(--space-3);
   }
 
-  .checkName .code {
-    display: block;
-    margin-left: 0;
+  .checks li {
+    flex-wrap: wrap;
   }
+}
+
+/* 폼 아래 칸마다의 도움말 */
+.formHelp {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.callout strong {
+  font-weight: 600;
 }

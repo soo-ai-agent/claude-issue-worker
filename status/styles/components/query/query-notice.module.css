@@ -29,7 +29,34 @@
 }
 
 .loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: none;
   margin: 0;
   padding: var(--space-4) 0;
   color: var(--ink-2);
+}
+
+/* 도는 고리. 움직임을 줄인 기기에서는 멈춘 고리만 둔다 */
+.spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
 }

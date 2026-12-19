@@ -3,6 +3,7 @@ import { useOutletContext } from "react-router-dom";
 
 import { CommentForm } from "@/features/dashboard/components/comment-form";
 import { CommentList } from "@/features/dashboard/components/comment-list";
+import { DetailSection } from "@/features/dashboard/components/detail-section";
 import { isPlanComment } from "@/features/dashboard/utils/work-rounds";
 import type { IssueDetail } from "@/types/dashboard";
 import type { Comment } from "@/types/github";
@@ -18,7 +19,16 @@ export function IssuePlanRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
   return (
     <>
-      <CommentList comments={detail.comments.filter(isPlanOrSpecComment)} emptyText="아직 계획이 없어요." />
+      <DetailSection
+        title="작업 계획"
+        description="Claude 가 일을 시작하기 전에 세운 계획이에요. 의도와 다르면 아래 코멘트로 알려 주세요."
+      >
+        <CommentList
+          comments={detail.comments.filter(isPlanOrSpecComment)}
+          emptyText="아직 계획이 없어요."
+          emptyNext="Claude 가 이슈를 맡으면 할 일, 고칠 파일, 검증 방법을 먼저 적어요."
+        />
+      </DetailSection>
       <CommentForm issue={detail.issue} />
     </>
   );

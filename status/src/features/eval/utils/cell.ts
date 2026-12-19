@@ -20,7 +20,8 @@ export function columnLabelOf(column: MatrixColumn): string {
   return column.kind === ColumnKind.AXIS ? criterionLabelOf(column.name) : column.name;
 }
 
-function longText(column: MatrixColumn, value: number | null, runs: number): string {
+/** 칸 값을 풀어 쓴 글입니다. 기준은 등급 이름과 점수(약함 25점), 채점기는 칸과 같은 글입니다. 칸이 없으면 "없음"입니다. */
+export function cellDetailText(column: MatrixColumn, value: number | null, runs: number): string {
   if (value === null) {
     return "없음";
   }
@@ -31,12 +32,12 @@ function longText(column: MatrixColumn, value: number | null, runs: number): str
 
 /** 칸에 마우스를 올리면 보이는 글입니다. 바뀐 칸은 기준 결과의 값도 적습니다. */
 export function cellTitle(cell: MatrixCell): string {
-  const now: string = longText(cell.column, cell.now, cell.runs);
+  const now: string = cellDetailText(cell.column, cell.now, cell.runs);
   const label: string = columnLabelOf(cell.column);
   if (cell.change === CellChange.NEW) {
     return `${label} · ${now} (기준 결과에 없던 칸)`;
   }
   return cell.change === CellChange.SAME
     ? `${label} · ${now}`
-    : `${label} · 기준 ${longText(cell.column, cell.before, cell.runs)} → 후보 ${now}`;
+    : `${label} · 기준 ${cellDetailText(cell.column, cell.before, cell.runs)} → 후보 ${now}`;
 }

@@ -67,3 +67,20 @@ export enum LinkPartKind {
 export type LinkPart =
   | { readonly kind: LinkPartKind.TEXT; readonly text: string }
   | { readonly kind: LinkPartKind.LINK; readonly target: string; readonly label: string };
+
+/** Obsidian 콜아웃(> [!note] 제목)의 색입니다. 색만으로 알리지 않게 제목 앞에 종류 이름을 함께 적습니다. */
+export enum CalloutTone {
+  INFO = "info",
+  OK = "ok",
+  WARN = "warn",
+  DANGER = "danger",
+}
+
+export interface Callout {
+  // note, tip, warning 처럼 [! ] 안의 낱말을 소문자로 바꾼 것
+  readonly type: string;
+  readonly label: string;
+  readonly tone: CalloutTone;
+  // [!type] 뒤의 같은 줄 글. 없으면 빈 문자열
+  readonly title: string;
+}

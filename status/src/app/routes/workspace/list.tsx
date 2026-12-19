@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { workspacePath } from "@/config/dashboard";
 import type { SettingsFile } from "@/api/settings";
 import { useGetRepository } from "@/features/settings/hooks/use-get-repository";
@@ -16,6 +17,7 @@ import { workspaceProblem } from "@/features/workspace/utils/workspace";
 import type { Repository } from "@/types/github";
 import formStyles from "@styles/app/routes/form.module.css";
 import tableStyles from "@styles/components/ui/data-table.module.css";
+import styles from "@styles/app/routes/workspace/list.module.css";
 
 interface RegisterFormProps {
   readonly defaultBranch: string;
@@ -40,25 +42,73 @@ function RegisterForm({ defaultBranch, baseBranch, change }: RegisterFormProps):
   }
 
   return (
-    <form className={formStyles.form} onSubmit={submit}>
+    <form className={formStyles.form} onSubmit={submit} aria-labelledby="workspace-register-title">
       <label className={formStyles.field}>
         이름
-        <input required placeholder="web" value={name} onChange={(event): void => setName(event.target.value)} />
+        <input
+          required
+          placeholder="web"
+          autoComplete="off"
+          aria-describedby="workspace-name-hint"
+          value={name}
+          onChange={(event): void => setName(event.target.value)}
+        />
+        <small id="workspace-name-hint">영문 소문자, 숫자, - 로 40자까지 지어요. 대화 기록 폴더 이름으로도 써요.</small>
       </label>
       <label className={formStyles.field}>
-        브랜치 (비우면 workspace/이름)
-        <input value={branch} onChange={(event): void => setBranch(event.target.value)} />
+        브랜치 (선택)
+        <input
+          placeholder={name.trim() === "" ? "workspace/이름" : `workspace/${name.trim()}`}
+          autoComplete="off"
+          aria-describedby="workspace-branch-hint"
+          value={branch}
+          onChange={(event): void => setBranch(event.target.value)}
+        />
+        <small id="workspace-branch-hint">Claude 가 커밋을 올릴 브랜치예요. 비우면 workspace/이름 으로 만들어요. 기본 브랜치는 쓸 수 없어요.</small>
       </label>
       <label className={formStyles.field}>
-        폴더 (비우면 저장소 전체 — 파일 탭에 보일 범위이고, Claude 에게는 이 폴더 위주로 고치라고만 알려요)
-        <input placeholder="apps/web" value={folder} onChange={(event): void => setFolder(event.target.value)} />
+        폴더 (선택)
+        <input
+          placeholder="apps/web"
+          autoComplete="off"
+          aria-describedby="workspace-folder-hint"
+          value={folder}
+          onChange={(event): void => setFolder(event.target.value)}
+        />
+        <small id="workspace-folder-hint">파일 탭에 보일 범위예요. Claude 에게는 이 폴더 위주로 고치라고 알려 줘요. 비우면 저장소 전체예요.</small>
       </label>
-      <div className={formStyles.actions}>
-        <button type="submit" data-variant="primary" disabled={change.register.isPending}>등록</button>
-      </div>
-      {problem === null ? null : <p role="alert">{problem}</p>}
+      {problem === null ? null : <p className={styles.problem} role="alert">{problem}</p>}
       {change.register.isError ? <QueryErrorNotice error={change.register.error} /> : null}
+      <div className={formStyles.actions}>
+        <button type="submit" data-variant="primary" disabled={change.register.isPending}>
+          {change.register.isPending ? "등록하는 중…" : "등록"}
+        </button>
+      </div>
     </form>
+  );
+}
+
+function RemoveButton({ workspace, change }: { workspace: Workspace; change: ChangeWorkspaces }): JSX.Element {
+  const [isAsking, setIsAsking] = useState<boolean>(false);
+  return (
+    <>
+      <button type="button" data-variant="danger" disabled={change.remove.isPending} onClick={(): void => setIsAsking(true)}>
+        목록에서 빼기
+      </button>
+      {isAsking
+        ? (
+          <ConfirmDialog
+            title={`${workspace.name} 작업 공간을 목록에서 뺄까요?`}
+            confirmLabel="빼기"
+            isPending={change.remove.isPending}
+            onConfirm={(): void => change.remove.mutate(workspace.name, { onSettled: (): void => setIsAsking(false) })}
+            onClose={(): void => setIsAsking(false)}
+          >
+            <p>목록에서만 빠져요. {workspace.branch} 브랜치와 지난 대화 기록은 지우지 않아서, 같은 이름으로 다시 등록하면 이어서 볼 수 있어요.</p>
+          </ConfirmDialog>
+        )
+        : null}
+    </>
   );
 }
 
@@ -79,9 +129,20 @@ export function WorkspaceListRoute(): JSX.Element {
 
   return (
     <section>
-      <PageHeader title="작업 공간" description="이슈 없이 Claude 에게 바로 일을 시키는 곳이에요. 브랜치와 폴더를 등록해 대화를 나눠요.">{null}</PageHeader>
+      <PageHeader
+        title="작업 공간"
+        description="이슈를 만들지 않고 Claude 에게 바로 일을 시키는 곳이에요. 브랜치와 폴더를 하나 등록하고, 그 안에서 대화로 요청해요."
+      >
+        {null}
+      </PageHeader>
+      <h3>등록한 작업 공간</h3>
       {workspacesQuery.data.length === 0
-        ? <p>아직 등록한 작업 공간이 없어요. 아래에서 등록해 주세요.</p>
+        ? (
+          <div className={styles.emptyCard}>
+            <strong>아직 등록한 작업 공간이 없어요.</strong>
+            <p>아래 「작업 공간 등록」에서 이름만 적고 등록해 보세요. 등록하면 대화, 파일, 변경분을 한곳에서 볼 수 있어요.</p>
+          </div>
+        )
         : (
           <div className={tableStyles.scroll}>
             <table className={tableStyles.table}>
@@ -96,19 +157,13 @@ export function WorkspaceListRoute(): JSX.Element {
               <tbody>
                 {workspacesQuery.data.map((workspace: Workspace) => (
                   <tr key={workspace.name}>
-                    <td><Link to={workspacePath(workspace.name, "chat")}>{workspace.name}</Link></td>
-                    <td>{workspace.branch}</td>
-                    <td>{workspace.folder || "저장소 전체"}</td>
+                    <td className={tableStyles.primary}><Link to={workspacePath(workspace.name, "chat")}>{workspace.name}</Link></td>
+                    <td className={tableStyles.meta}><code>{workspace.branch}</code></td>
+                    <td className={tableStyles.meta}>{workspace.folder === "" ? "저장소 전체" : <code>{workspace.folder}</code>}</td>
                     <td>
                       <div className={tableStyles.actions}>
-                        <button
-                          type="button"
-                          data-variant="danger"
-                          disabled={change.remove.isPending}
-                          onClick={(): void => change.remove.mutate(workspace.name)}
-                        >
-                          목록에서 빼기
-                        </button>
+                        <Link className="button" to={workspacePath(workspace.name, "chat")}>대화 열기</Link>
+                        <RemoveButton workspace={workspace} change={change} />
                       </div>
                     </td>
                   </tr>
@@ -118,7 +173,7 @@ export function WorkspaceListRoute(): JSX.Element {
           </div>
         )}
       {change.remove.isError ? <QueryErrorNotice error={change.remove.error} /> : null}
-      <h3>작업 공간 등록</h3>
+      <h3 id="workspace-register-title">작업 공간 등록</h3>
       <RegisterForm
         defaultBranch={repositoryQuery.data.default_branch}
         baseBranch={settingsQuery.data?.values.CLAUDE_BASE_BRANCH || repositoryQuery.data.default_branch}

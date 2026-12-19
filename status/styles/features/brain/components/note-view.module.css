@@ -264,3 +264,45 @@
     gap: 0;
   }
 }
+
+/* Obsidian 콜아웃. 색만으로 알리지 않게 제목 앞에 종류 이름(메모, 주의 등)을 굵게 적는다 */
+.markdown blockquote.callout {
+  --callout-line: var(--brand);
+  --callout-bg: var(--brand-soft);
+  --callout-ink: var(--brand-ink);
+  border-left-color: var(--callout-line);
+  background: var(--callout-bg);
+}
+
+.markdown blockquote.callout[data-tone="ok"] {
+  --callout-line: var(--ok);
+  --callout-bg: var(--ok-soft);
+  --callout-ink: var(--ok);
+}
+
+.markdown blockquote.callout[data-tone="warn"] {
+  --callout-line: var(--warn-dot);
+  --callout-bg: var(--warn-soft);
+  --callout-ink: var(--warn);
+}
+
+.markdown blockquote.callout[data-tone="danger"] {
+  --callout-line: var(--danger);
+  --callout-bg: var(--danger-soft);
+  --callout-ink: var(--danger);
+}
+
+.markdown .calloutTitle {
+  margin: 0 0 4px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.markdown .calloutTitle strong {
+  margin-right: 6px;
+  color: var(--callout-ink);
+}
+
+.markdown blockquote > :last-child {
+  margin-bottom: 0;
+}

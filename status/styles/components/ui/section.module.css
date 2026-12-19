@@ -1,0 +1,48 @@
+/* 구획끼리는 24px 띄운다. 카드면 흰 바탕과 옅은 그림자로 캔버스와 가른다 */
+.section + .section {
+  margin-top: var(--space-4);
+}
+
+.section[data-card] {
+  padding: 20px var(--space-4) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: 12px;
+}
+
+.heading {
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+}
+
+.description {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 600px) {
+  .section[data-card] {
+    padding: var(--space-3);
+  }
+}

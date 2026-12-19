@@ -12,6 +12,8 @@
 .file {
   display: flex;
   align-items: center;
+  /* 공용 버튼은 글을 가운데 두므로 나무에서는 왼쪽으로 붙인다 */
+  justify-content: flex-start;
   gap: var(--space-1);
   width: 100%;
   min-height: 32px;
@@ -52,6 +54,7 @@ details[open] > .folder::before {
 /* 파일 이름이 폴더 이름과 같은 자리에서 시작하게 한다 */
 .file {
   padding-left: 24px;
+  font-weight: 400;
 }
 
 .file:hover,

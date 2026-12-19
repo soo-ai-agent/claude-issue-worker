@@ -3,9 +3,11 @@ import type { JSX } from "react";
 import { runUrl } from "@/api/issue";
 import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
 import { FullLogView } from "@/features/workspace/components/full-log-view";
+import { MarkdownView } from "@/components/ui/markdown";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY } from "@/config/dashboard";
 import { type Turn, type TurnCommit, TurnState } from "@/features/workspace/types/workspace";
+import { turnMarkdown } from "@/features/workspace/utils/workspace";
 import { StatusTone } from "@/types/status-tone";
 import { clockText, dayText } from "@/utils/time";
 import styles from "@styles/features/workspace/components/turn-item.module.css";
@@ -34,7 +36,8 @@ export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemP
   return (
     <li className={styles.turn}>
       <div className={styles.prompt}>
-        <p className={styles.text}>{turn.prompt}</p>
+        {/* 요청과 답은 마크다운으로 쓰인다. 제목, 목록, 코드가 글자로 보이지 않게 그린다 */}
+        <div className={styles.text}><MarkdownView text={turnMarkdown(turn.prompt)} compact /></div>
         <span className={styles.when}>{dayText(turn.at)} {clockText(turn.at)}</span>
       </div>
       <div className={styles.reply}>
@@ -52,12 +55,14 @@ export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemP
         {isStopped
           ? <p className={styles.waiting}>실행이 답을 남기지 못하고 끝났어요. 취소됐거나 시간이 다 됐을 수 있어요. 실행 보기에서 확인해 주세요.</p>
           : null}
-        {turn.state === TurnState.RUNNING ? null : <p className={styles.text}>{turn.reply}</p>}
+        {turn.state === TurnState.RUNNING || turn.reply.trim() === ""
+          ? null
+          : <div className={styles.text}><MarkdownView text={turnMarkdown(turn.reply)} compact /></div>}
         {turn.commits.length === 0
           ? null
           : (
             <div className={styles.commitBlock}>
-              <span className={styles.caption}>커밋</span>
+              <span className={styles.caption}>이번 차례에 올린 커밋 {turn.commits.length}개</span>
               <ul className={styles.commits}>
                 {turn.commits.map((commit: TurnCommit) => (
                   <li key={commit.sha}>
@@ -73,7 +78,7 @@ export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemP
           : (
             // 도는 동안은 펼쳐 두어 지금 하는 일을 바로 보게 한다
             <details className={styles.activity} open={isRunning}>
-              <summary>{isRunning ? "터미널 — 지금 하는 일" : "활동 보기"}</summary>
+              <summary>{isRunning ? "지금 하는 일(터미널)" : "Claude 가 한 일 요약 보기"}</summary>
               <pre>{turn.activity}</pre>
             </details>
           )}

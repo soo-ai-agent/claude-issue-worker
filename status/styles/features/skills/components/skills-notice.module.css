@@ -1,0 +1,22 @@
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 960px;
+  padding: var(--space-4);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.notice strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.notice p {
+  max-width: 64ch;
+  margin: 0;
+}

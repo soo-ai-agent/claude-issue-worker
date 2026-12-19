@@ -5,9 +5,12 @@ import { useOutletContext } from "react-router-dom";
 import type { Merge } from "@/api/pull-request";
 import type { SettingsFile } from "@/api/settings";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { QueryLoading } from "@/components/query/query-loading";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { CommentList } from "@/features/dashboard/components/comment-list";
+import { DetailSection } from "@/features/dashboard/components/detail-section";
+import { EmptyState } from "@/features/dashboard/components/empty-state";
 import { useGetChecks } from "@/features/dashboard/hooks/use-get-checks";
 import { useMergePullRequest } from "@/features/dashboard/hooks/use-merge-pull-request";
 import { findMergeBlock } from "@/features/dashboard/utils/merge-block";
@@ -17,6 +20,7 @@ import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import type { IssueDetail } from "@/types/dashboard";
 import type { CheckRun, Comment, PullRequest } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
+import { clockText, dayText } from "@/utils/time";
 import tableStyles from "@styles/components/ui/data-table.module.css";
 import styles from "@styles/app/routes/issues/issue/pull-request.module.css";
 
@@ -36,13 +40,13 @@ function stateOfPullRequest(pullRequest: PullRequest): { tone: StatusTone; label
 function CheckTable({ sha }: { sha: string }): JSX.Element {
   const checksQuery: UseQueryResult<readonly CheckRun[], Error> = useGetChecks(sha);
   if (checksQuery.isPending) {
-    return <p className={styles.empty}>검사를 읽는 중이에요.</p>;
+    return <QueryLoading />;
   }
   if (checksQuery.isLoadingError) {
     return <QueryErrorNotice error={checksQuery.error} />;
   }
   if (checksQuery.data.length === 0) {
-    return <p className={styles.empty}>이 커밋에 돈 검사가 없어요.</p>;
+    return <EmptyState text="이 커밋에서 돌린 검사가 없어요." next="저장소에 CI 워크플로가 있으면 커밋이 올라올 때 검사가 돌아요." />;
   }
   return (
     <div className={tableStyles.scroll}>
@@ -116,7 +120,11 @@ export function IssuePullRequestRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
   const pullRequest: PullRequest | null = detail.pullRequest;
   if (pullRequest === null) {
-    return <p className={styles.empty}>아직 PR 이 없어요. 일꾼이 첫 커밋을 올리면 PR 이 열려요.</p>;
+    return (
+      <DetailSection title="PR" description="Claude 가 만든 변경을 main 에 넣기 전에 검토하는 곳이에요.">
+        <EmptyState text="아직 PR 이 없어요." next="일꾼이 첫 커밋을 올리면 PR 이 열려요." />
+      </DetailSection>
+    );
   }
   const comments: readonly Comment[] = detail.pullRequestComments;
   const state: { tone: StatusTone; label: string } = stateOfPullRequest(pullRequest);
@@ -124,30 +132,39 @@ export function IssuePullRequestRoute(): JSX.Element {
   return (
     <>
       <div className={styles.head}>
-        <a href={pullRequest.html_url}>#{pullRequest.number} {pullRequest.title}</a>
+        <a className={styles.title} href={pullRequest.html_url}>#{pullRequest.number} {pullRequest.title}</a>
         <StatusBadge tone={state.tone} label={state.label} />
-        <span className={styles.branch}>{pullRequest.head.ref} → {pullRequest.base.ref}</span>
+        <span className={styles.branch}>
+          <code>{pullRequest.head.ref}</code> → <code>{pullRequest.base.ref}</code>
+          {pullRequest.merged_at === null
+            ? null
+            : <span className={styles.merged}> · {dayText(pullRequest.merged_at)} {clockText(pullRequest.merged_at)} 병합</span>}
+        </span>
         {isOpen ? <div className={styles.action}><MergeButton pullRequest={pullRequest} /></div> : null}
       </div>
-      <section className={styles.section}>
-        <h3>CI</h3>
-        {isOpen ? <CheckTable sha={pullRequest.head.sha} /> : null}
-        <CommentList
-          comments={comments.filter((comment: Comment) => comment.body.startsWith(CI_FIX_START))}
-          emptyText="CI 실패로 고친 기록이 없어요."
-        />
-      </section>
-      <section className={styles.section}>
-        <h3>병합 관문</h3>
+      <DetailSection title="CI" description="PR 에서 돌린 자동 검사와, 검사가 실패해서 일꾼이 고친 기록이에요.">
+        <div className={styles.stack}>
+          {isOpen ? <CheckTable sha={pullRequest.head.sha} /> : null}
+          <CommentList
+            comments={comments.filter((comment: Comment) => comment.body.startsWith(CI_FIX_START))}
+            emptyText="CI 실패로 고친 기록이 없어요."
+          />
+        </div>
+      </DetailSection>
+      <DetailSection title="병합 관문" description="병합해도 되는지 마지막으로 살핀 결과예요.">
         <CommentList
           comments={comments.filter((comment: Comment) => comment.body.startsWith(GATE_START))}
-          emptyText="아직 관문을 보지 않았어요. 리뷰를 통과하고 CI 가 끝나면 봐요."
+          emptyText="아직 관문을 보지 않았어요."
+          emptyNext="리뷰를 통과하고 CI 가 끝나면 살펴봐요."
         />
-      </section>
-      <section className={styles.section}>
-        <h3>리뷰 기록</h3>
-        <CommentList comments={comments.filter(isReviewComment)} emptyText="아직 리뷰 결과가 없어요." />
-      </section>
+      </DetailSection>
+      <DetailSection title="리뷰 기록" description="리뷰어가 PR 을 읽고 남긴 지적이에요.">
+        <CommentList
+          comments={comments.filter(isReviewComment)}
+          emptyText="아직 리뷰 결과가 없어요."
+          emptyNext="테스트를 통과하면 리뷰어가 PR 을 읽고 결과를 남겨요."
+        />
+      </DetailSection>
     </>
   );
 }

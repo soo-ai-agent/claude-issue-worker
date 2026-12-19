@@ -43,19 +43,28 @@ export function SettingsSkillsRoute(): JSX.Element {
 
   return (
     <div className={styles.section}>
-      <h3>역할별 스킬</h3>
       <p>
-        저장소의 .claude/skills(CLAUDE_ADD_DIRS 폴더의 .claude/skills 포함)에 든 로컬 스킬과 고른 그룹의 공유 스킬이에요. Claude 는 스킬을 스스로 찾아 쓰고, 여기서 고른 스킬은 늘 프롬프트에 실어요.
-        이름이 같으면 로컬 스킬을 써요.
+        스킬은 Claude 가 일할 때 읽는 작업 요령이에요. Claude 는 필요한 스킬을 스스로 찾아 쓰지만,
+        여기서 고른 스킬은 그 역할이 일할 때마다 늘 함께 읽어요.
       </p>
-      <p><Link to={SKILLS_REPO_PATH}>공유 스킬 저장소 관리</Link></p>
+      <ul className={styles.formHelp}>
+        <li><strong>로컬</strong> 이 저장소의 .claude/skills 폴더에 든 스킬이에요. CLAUDE_ADD_DIRS 에 적은 폴더도 함께 봐요.</li>
+        <li><strong>공유</strong> 연결한 공유 스킬 저장소에서 고른 그룹의 스킬이에요. 이름이 같으면 로컬 스킬을 써요.</li>
+      </ul>
+      <p><Link to={SKILLS_REPO_PATH}>공유 스킬 저장소 연결·관리 →</Link></p>
       {source.repositoryQuery.isLoadingError ? <QueryErrorNotice error={source.repositoryQuery.error} /> : null}
       {source.repositoryQuery.isSuccess && source.repositoryQuery.data === null
-        ? <p className={styles.warn}>{source.repo} 저장소를 읽지 못해 공유 스킬을 보여 주지 못해요. 저장소 연결을 다시 확인해 주세요.</p>
+        ? <p className={styles.callout}>{source.repo} 저장소를 읽지 못해 공유 스킬을 보여 주지 못해요. 저장소 연결을 다시 확인해 주세요.</p>
         : null}
       {source.sharedQuery.isLoadingError ? <QueryErrorNotice error={source.sharedQuery.error} /> : null}
+      <h3>역할별로 늘 읽을 스킬</h3>
       {rows.length === 0
-        ? <p>아직 스킬이 없어요. 스킬은 저장소의 .claude/skills 에 폴더로 넣거나 공유 스킬 저장소를 연결해요.</p>
+        ? (
+          <div className={styles.empty}>
+            <strong>아직 고를 스킬이 없어요</strong>
+            <p>저장소의 .claude/skills 에 스킬 폴더를 넣거나, 위 링크에서 공유 스킬 저장소를 연결하면 여기서 고를 수 있어요.</p>
+          </div>
+        )
         : <RoleSkillsCard skills={rows} values={values} />}
     </div>
   );

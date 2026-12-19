@@ -7,7 +7,7 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { ISSUE_DRAFT_WORKSPACE, issuePath } from "@/config/dashboard";
+import { ISSUE_DRAFT_WORKSPACE, NEW_ISSUE_PATH, issuePath } from "@/config/dashboard";
 import { type ChangeIssue, useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import type { IssueCard } from "@/features/dashboard/types/stage";
@@ -20,7 +20,8 @@ import { toneOfStage } from "@/features/dashboard/utils/status-tone";
 import { useGetThreads } from "@/features/workspace/hooks/use-get-threads";
 import { useGetWorkspaceRuns } from "@/features/workspace/hooks/use-get-workspace-runs";
 import type { Board } from "@/types/dashboard";
-import type { Issue } from "@/types/github";
+import type { Thread } from "@/features/workspace/types/workspace";
+import type { Issue, WorkflowRun } from "@/types/github";
 import { clockText, dayText } from "@/utils/time";
 import styles from "@styles/components/ui/data-table.module.css";
 import listStyles from "@styles/app/routes/issues/list.module.css";
@@ -41,7 +42,11 @@ function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) 
       </td>
       <td><StatusBadge tone={toneOfStage(card.state)} label={STAGE_TEXT[card.state.stage]} /></td>
       <td className={`${styles.wrap} ${listStyles.sentence}`}>{stageSentence(card.state)}</td>
-      <td>{card.pullRequest === null ? null : <a href={card.pullRequest.html_url}>#{card.pullRequest.number}</a>}</td>
+      <td className={listStyles.number}>
+        {card.pullRequest === null
+          ? <span aria-label="PR 없음">—</span>
+          : <a href={card.pullRequest.html_url} aria-label={`PR #${card.pullRequest.number} GitHub 에서 보기`}>#{card.pullRequest.number}</a>}
+      </td>
       <td>
         <time dateTime={issue.updated_at} title={`${dayText(issue.updated_at)} ${clockText(issue.updated_at)}`}>
           {shortTimeText(issue.updated_at)}
@@ -71,7 +76,7 @@ function DraftRow({ draft }: { draft: DraftSummary }): JSX.Element {
       <td className={`${styles.wrap} ${listStyles.sentence}`}>
         Claude 와 다듬는 중이에요 · {draft.checklist === 0 ? "완료 기준 아직 없음" : `완료 기준 ${draft.checklist}개`}
       </td>
-      <td />
+      <td className={listStyles.number}><span aria-label="PR 없음">—</span></td>
       <td>
         <time dateTime={draft.lastAt} title={`${dayText(draft.lastAt)} ${clockText(draft.lastAt)}`}>{shortTimeText(draft.lastAt)}</time>
       </td>
@@ -91,8 +96,8 @@ export function IssueListRoute(): JSX.Element {
   // 닫기를 누른 이슈. 확인 창이 열려 있는 동안만 값이 있다
   const [closingIssue, setClosingIssue] = useState<Issue | null>(null);
   // 초안 대화를 못 읽어도 이슈 목록은 그대로 보인다
-  const threads = useGetThreads(ISSUE_DRAFT_WORKSPACE).data ?? [];
-  const runs = useGetWorkspaceRuns().data ?? [];
+  const threads: readonly Thread[] = useGetThreads(ISSUE_DRAFT_WORKSPACE).data ?? [];
+  const runs: readonly WorkflowRun[] = useGetWorkspaceRuns().data ?? [];
   const drafts: DraftSummary[] = summarizeDrafts(threads, runs, Date.now())
     .filter((draft: DraftSummary) => draft.state !== DraftState.FILED);
 
@@ -113,15 +118,15 @@ export function IssueListRoute(): JSX.Element {
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
       {close.isError ? <QueryErrorNotice error={close.error} /> : null}
       <div className={styles.scroll}>
-        <table className={styles.table}>
+        <table className={styles.table} aria-label="이슈와 초안 대화 목록">
           <thead>
             <tr>
               <th scope="col">번호</th>
               <th scope="col">제목</th>
               <th scope="col">단계</th>
-              <th scope="col">지금</th>
+              <th scope="col">지금 하는 일</th>
               <th scope="col">PR</th>
-              <th scope="col">바뀐 때</th>
+              <th scope="col">마지막 변경</th>
               <th scope="col"><span className="sr-only">동작</span></th>
             </tr>
           </thead>
@@ -130,7 +135,14 @@ export function IssueListRoute(): JSX.Element {
             {cards.map((card: IssueCard) => <IssueRow key={card.issue.number} card={card} onClose={setClosingIssue} />)}
           </tbody>
         </table>
-        {cards.length === 0 && drafts.length === 0 ? <p className={styles.empty}>claude 라벨이 붙은 이슈가 없어요. 새 이슈를 만들어 보세요.</p> : null}
+        {cards.length === 0 && drafts.length === 0
+          ? (
+            <div className={`${styles.empty} ${listStyles.empty}`}>
+              <p>아직 claude 라벨이 붙은 이슈가 없어요.</p>
+              <p><Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>에서 하고 싶은 일을 적으면 Claude 가 이슈 초안을 써 줘요.</p>
+            </div>
+          )
+          : null}
       </div>
       {closingIssue === null ? null : (
         <ConfirmDialog

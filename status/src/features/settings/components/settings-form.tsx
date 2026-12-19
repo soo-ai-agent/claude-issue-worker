@@ -1,5 +1,5 @@
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
-import { type FormEvent, type JSX, useState } from "react";
+import { type FormEvent, type JSX, useId, useState } from "react";
 
 import type { SettingsFile } from "@/api/settings";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -11,19 +11,25 @@ import styles from "@styles/features/settings/components/settings-form.module.cs
 
 interface SettingsFormProps {
   readonly title: string;
+  // 카드 제목 아래 한두 문장. 이 묶음이 무엇을 정하는지 적는다
+  readonly description?: string;
   readonly fields: readonly SettingField[];
 }
 
 function FieldInput(props: {
   field: SettingField;
+  id: string;
   value: string;
+  describedBy: string | undefined;
   onChange: (value: string) => void;
 }): JSX.Element {
-  const { field, value, onChange } = props;
+  const { field, id, value, describedBy, onChange } = props;
   if (field.kind === FieldKind.CHECKBOX) {
     return (
       <input
         type="checkbox"
+        id={id}
+        aria-describedby={describedBy}
         checked={value === (field.checkedValue ?? "")}
         onChange={(event): void => onChange(event.target.checked ? field.checkedValue ?? "" : field.uncheckedValue ?? "")}
       />
@@ -34,7 +40,13 @@ function FieldInput(props: {
     // 목록에 없는 값이 적혀 있으면 첫 항목으로 보이지 않게 그 값을 그대로 보여 준다
     const isKnown: boolean = options.some(([optionValue]: readonly [string, string]) => optionValue === value);
     return (
-      <select className={styles.select} value={value} onChange={(event): void => onChange(event.target.value)}>
+      <select
+        className={styles.select}
+        id={id}
+        aria-describedby={describedBy}
+        value={value}
+        onChange={(event): void => onChange(event.target.value)}
+      >
         {isKnown ? null : <option value={value}>{value} (파일에 적힌 값)</option>}
         {options.map(([optionValue, text]: readonly [string, string]) => (
           <option key={optionValue} value={optionValue}>{text}</option>
@@ -43,22 +55,70 @@ function FieldInput(props: {
     );
   }
   if (field.kind === FieldKind.MULTILINE) {
-    return <textarea rows={3} placeholder={field.placeholder} value={value} onChange={(event): void => onChange(event.target.value)} />;
+    return (
+      <textarea
+        rows={3}
+        id={id}
+        aria-describedby={describedBy}
+        placeholder={field.placeholder}
+        value={value}
+        onChange={(event): void => onChange(event.target.value)}
+      />
+    );
   }
-  // 예시가 숫자인 칸은 숫자만 적으니 칸을 짧게 둔다
-  const isShort: boolean = /^\d+(\.\d+)?$/.test(field.placeholder ?? "");
+  if (field.kind === FieldKind.NUMBER) {
+    // 숫자만 적으니 칸을 짧게 두고 단위를 뒤에 붙인다. 빈 칸에는 기본값을 흐리게 보여 준다
+    return (
+      <span className={styles.numberRow}>
+        <input
+          className={styles.short}
+          inputMode="decimal"
+          id={id}
+          aria-describedby={describedBy}
+          // 기본값이 적힌 값처럼 보이지 않게 「기본」을 붙인다
+          placeholder={field.placeholder ?? (field.defaultValue === undefined ? undefined : `기본 ${field.defaultValue}`)}
+          value={value}
+          onChange={(event): void => onChange(event.target.value)}
+        />
+        {field.unit === undefined ? null : <span className={styles.unit}>{field.unit}</span>}
+      </span>
+    );
+  }
   return (
     <input
-      className={isShort ? styles.short : undefined}
-      placeholder={field.placeholder}
+      id={id}
+      aria-describedby={describedBy}
+      placeholder={field.placeholder ?? field.defaultValue}
       value={value}
       onChange={(event): void => onChange(event.target.value)}
     />
   );
 }
 
+/** 칸 아래 도움말, 기본값, 고칠 말입니다. 입력 칸이 aria-describedby 로 이어 읽어요. */
+function FieldNotes({ field, id, problem }: { field: SettingField; id: string; problem: string | undefined }): JSX.Element | null {
+  const hasDefault: boolean = field.defaultValue !== undefined;
+  if (field.help === undefined && !hasDefault && problem === undefined) {
+    return null;
+  }
+  return (
+    <span id={id} className={styles.notes}>
+      {field.help === undefined ? null : <span className={styles.help}>{field.help}</span>}
+      {hasDefault
+        ? (
+          <span className={styles.default}>
+            기본값 <strong>{field.defaultValue}{field.unit ?? ""}</strong>
+            {field.kind === FieldKind.CHECKBOX ? null : " · 비워 두면 이 값으로 돌아요"}
+          </span>
+        )
+        : null}
+      {problem === undefined ? null : <span className={styles.problem} role="alert">{problem}</span>}
+    </span>
+  );
+}
+
 /** 설정 파일의 몇 항목을 고치는 카드입니다. 바뀐 항목만 한 커밋으로 올립니다. */
-export function SettingsForm({ title, fields }: SettingsFormProps): JSX.Element {
+export function SettingsForm({ title, description, fields }: SettingsFormProps): JSX.Element {
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
   if (settingsQuery.isPending) {
     return <QueryLoading />;
@@ -66,12 +126,13 @@ export function SettingsForm({ title, fields }: SettingsFormProps): JSX.Element 
   if (settingsQuery.isLoadingError) {
     return <QueryErrorNotice error={settingsQuery.error} />;
   }
-  return <LoadedSettingsForm title={title} fields={fields} values={settingsQuery.data.values} />;
+  return <LoadedSettingsForm title={title} description={description} fields={fields} values={settingsQuery.data.values} />;
 }
 
 function LoadedSettingsForm(
-  { title, fields, values }: SettingsFormProps & { values: Readonly<Record<string, string>> },
+  { title, description, fields, values }: SettingsFormProps & { values: Readonly<Record<string, string>> },
 ): JSX.Element {
+  const formId: string = useId();
   const [edited, setEdited] = useState<Record<string, string>>({});
   const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
   const changes: Record<string, string> = Object.fromEntries(
@@ -93,28 +154,45 @@ function LoadedSettingsForm(
   }
 
   return (
-    <form className={styles.card} onSubmit={submit}>
-      <h3 className={styles.title}>{title}</h3>
-      {fields.map((field: SettingField) => (
-        <label key={field.name} className={field.kind === FieldKind.CHECKBOX ? styles.checkRow : styles.row}>
-          <span className={styles.label}>
-            {field.label}
-            <code className={styles.name}>{field.name}</code>
-          </span>
+    <form className={styles.card} onSubmit={submit} aria-label={title}>
+      <header className={styles.head}>
+        <h3 className={styles.title}>{title}</h3>
+        {description === undefined ? null : <p className={styles.description}>{description}</p>}
+      </header>
+      {fields.map((field: SettingField) => {
+        const inputId: string = `${formId}-${field.name}`;
+        const notesId: string = `${inputId}-notes`;
+        const hasNotes: boolean = field.help !== undefined || field.defaultValue !== undefined || problems[field.name] !== undefined;
+        const isCheckbox: boolean = field.kind === FieldKind.CHECKBOX;
+        const input: JSX.Element = (
           <FieldInput
             field={field}
+            id={inputId}
             value={edited[field.name] ?? values[field.name] ?? ""}
+            describedBy={hasNotes ? notesId : undefined}
             onChange={(value: string): void => setEdited({ ...edited, [field.name]: value })}
           />
-          {field.help === undefined ? null : <span className={styles.help}>{field.help}</span>}
-          {problems[field.name] === undefined ? null : <span className={styles.help} role="alert">{problems[field.name]}</span>}
-        </label>
-      ))}
+        );
+        return (
+          <div key={field.name} className={isCheckbox ? styles.checkRow : styles.row}>
+            <div className={styles.labelRow}>
+              <label className={styles.label} htmlFor={isCheckbox ? undefined : inputId}>
+                {/* 켜고 끄는 칸은 상자를 글 앞에 둬 이름과 바로 이어 읽히게 한다 */}
+                {isCheckbox ? input : null}
+                {field.label}
+              </label>
+              <code className={styles.name} title="설정 파일 .github/claude.yml 에 적히는 이름이에요">{field.name}</code>
+            </div>
+            {isCheckbox ? null : <div className={styles.control}>{input}</div>}
+            <FieldNotes field={field} id={notesId} problem={problems[field.name]} />
+          </div>
+        );
+      })}
       <div className={styles.actions}>
         <span className={save.isSuccess && !hasChanges ? `${styles.status} ${styles.statusOk}` : styles.status} role="status">
           {save.isSuccess && !hasChanges ? ".github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요." : null}
           {!save.isSuccess && !hasChanges ? "바뀐 것이 없어요." : null}
-          {hasChanges ? `바뀐 항목 ${Object.keys(changes).length}개` : null}
+          {hasChanges ? `바뀐 항목 ${Object.keys(changes).length}개 · 저장해야 적용돼요` : null}
         </span>
         <button type="button" disabled={!hasChanges} onClick={(): void => setEdited({})}>되돌리기</button>
         <button type="submit" data-variant="primary" disabled={!hasChanges || hasProblems || save.isPending}>저장</button>

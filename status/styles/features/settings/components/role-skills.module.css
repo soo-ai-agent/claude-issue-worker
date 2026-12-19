@@ -195,3 +195,27 @@
 .saveOk {
   color: var(--ok);
 }
+
+/* 역할 카드 머리. 역할 이름 옆에 고른 수를 둔다 */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.head h3 {
+  margin: 0;
+}
+
+.count {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pickerHint {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-2);
+  font-size: 13px;
+}

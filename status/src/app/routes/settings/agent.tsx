@@ -7,26 +7,31 @@ import { SettingsForm } from "@/features/settings/components/settings-form";
 import { useGetAgents } from "@/features/settings/hooks/use-get-agents";
 import { FieldKind, type SettingField } from "@/features/settings/types/setting-field";
 
+// 모델마다 무엇이 다른지 이름 옆에 짧게 적는다
 const MODELS: readonly (readonly [string, string])[] = [
-  ["opus", "Opus"],
-  ["sonnet", "Sonnet"],
-  ["haiku", "Haiku"],
+  ["opus", "Opus — 가장 꼼꼼해요 (느리고 비싸요)"],
+  ["sonnet", "Sonnet — 품질과 속도가 고르게 좋아요"],
+  ["haiku", "Haiku — 빠르고 싸요 (쉬운 일에 맞아요)"],
 ];
 
-function modelField(name: string, label: string, emptyText: string): SettingField {
-  return { name: name, label: label, kind: FieldKind.SELECT, options: [["", emptyText], ...MODELS] };
+function modelField(name: string, label: string, emptyText: string, help: string): SettingField {
+  return { name: name, label: label, kind: FieldKind.SELECT, options: [["", emptyText], ...MODELS], help: help };
 }
 
+const MODEL_DESCRIPTION: string = "역할마다 어떤 Claude 모델로 일할지 골라요. 공통 모델 하나만 정하면 나머지 역할도 그 모델을 따라가요.";
+
 const MODEL_FIELDS: readonly SettingField[] = [
-  modelField("CLAUDE_MODEL", "공통 모델", "Claude Code 기본"),
-  modelField("CLAUDE_WORK_MODEL", "일꾼", "공통 모델을 따름"),
-  modelField("CLAUDE_TEST_MODEL", "테스터", "공통 모델을 따름"),
-  modelField("CLAUDE_REVIEW_MODEL", "리뷰어", "공통 모델을 따름"),
-  modelField("CLAUDE_WORKSPACE_MODEL", "작업 공간", "공통 모델을 따름"),
+  modelField("CLAUDE_MODEL", "공통 모델", "Claude Code 기본 (기본)", "따로 정하지 않은 역할이 모두 이 모델을 써요."),
+  modelField("CLAUDE_WORK_MODEL", "일꾼", "공통 모델을 따름 (기본)", "이슈를 받아 코드를 고치고 PR 을 여는 역할이에요."),
+  modelField("CLAUDE_TEST_MODEL", "테스터", "공통 모델을 따름 (기본)", "일꾼이 고친 코드에 테스트를 더하고 돌려 보는 역할이에요."),
+  modelField("CLAUDE_REVIEW_MODEL", "리뷰어", "공통 모델을 따름 (기본)", "PR 을 읽고 고칠 점을 짚는 역할이에요."),
+  modelField("CLAUDE_WORKSPACE_MODEL", "작업 공간", "공통 모델을 따름 (기본)", "작업 공간 화면에서 사람과 대화하며 일하는 역할이에요."),
 ];
 
+const AGENT_DESCRIPTION: string = "큰 일을 저장소의 .claude/agents 폴더에 정의한 역할(서브 에이전트)에게 나눠 맡길지 정해요. 역할 파일이 없으면 그대로 두면 돼요.";
+
 function agentFields(agents: readonly string[]): SettingField[] {
-  const options: (readonly [string, string])[] = [["", "역할 없이"], ...agents.map((agent: string) => [agent, agent] as const)];
+  const options: (readonly [string, string])[] = [["", "역할 없이 (기본)"], ...agents.map((agent: string) => [agent, agent] as const)];
   return [
     {
       name: "CLAUDE_SUBAGENTS",
@@ -34,17 +39,31 @@ function agentFields(agents: readonly string[]): SettingField[] {
       kind: FieldKind.CHECKBOX,
       checkedValue: "on",
       uncheckedValue: "",
-      help: "켜면 일꾼, 테스터, 작업 공간이 .claude/agents 의 에이전트에게 일을 나눠 맡겨요.",
+      help: "켜면 일꾼, 테스터, 작업 공간이 .claude/agents 의 에이전트에게 일을 나눠 맡겨요. 끄면 혼자 다 해요.",
+      defaultValue: "꺼짐",
     },
     {
       name: "CLAUDE_NODE_AGENTS",
-      label: "일꾼 역할 (노드=역할)",
+      label: "일꾼 단계별 역할",
       kind: FieldKind.TEXT,
-      placeholder: "code=lead fix=lead",
-      help: agents.length === 0 ? ".claude/agents 에 역할 파일이 없어요." : `쓸 수 있는 역할: ${agents.join(", ")}`,
+      placeholder: "예: code=lead fix=lead",
+      help: `「단계=역할」을 띄어쓰기로 이어 적어요. code 는 처음 고칠 때, fix 는 리뷰·테스트 뒤 다시 고칠 때예요. ${
+        agents.length === 0 ? ".claude/agents 에 아직 역할 파일이 없어요." : `쓸 수 있는 역할: ${agents.join(", ")}`}`,
     },
-    { name: "CLAUDE_TEST_AGENT", label: "테스터 역할", kind: FieldKind.SELECT, options: options },
-    { name: "CLAUDE_REVIEW_AGENT", label: "리뷰어 역할", kind: FieldKind.SELECT, options: options },
+    {
+      name: "CLAUDE_TEST_AGENT",
+      label: "테스터 역할",
+      kind: FieldKind.SELECT,
+      options: options,
+      help: "테스터가 이 역할의 지시를 따라 일해요.",
+    },
+    {
+      name: "CLAUDE_REVIEW_AGENT",
+      label: "리뷰어 역할",
+      kind: FieldKind.SELECT,
+      options: options,
+      help: "리뷰어가 이 역할의 지시를 따라 PR 을 봐요.",
+    },
   ];
 }
 
@@ -52,10 +71,10 @@ export function SettingsAgentRoute(): JSX.Element {
   const agentsQuery: UseQueryResult<readonly string[], Error> = useGetAgents();
   return (
     <>
-      <SettingsForm title="모델" fields={MODEL_FIELDS} />
+      <SettingsForm title="모델" description={MODEL_DESCRIPTION} fields={MODEL_FIELDS} />
       {agentsQuery.isPending ? <QueryLoading /> : null}
       {agentsQuery.isLoadingError ? <QueryErrorNotice error={agentsQuery.error} /> : null}
-      {agentsQuery.isSuccess ? <SettingsForm title="서브·팀 에이전트" fields={agentFields(agentsQuery.data)} /> : null}
+      {agentsQuery.isSuccess ? <SettingsForm title="서브 에이전트" description={AGENT_DESCRIPTION} fields={agentFields(agentsQuery.data)} /> : null}
     </>
   );
 }

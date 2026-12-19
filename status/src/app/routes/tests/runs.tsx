@@ -18,6 +18,7 @@ import { durationText, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils
 import type { WorkflowRun } from "@/types/github";
 import { clockText, dayText } from "@/utils/time";
 import table from "@styles/components/ui/data-table.module.css";
+import styles from "@styles/app/routes/tests/tests.module.css";
 
 export function TestRunsRoute(): JSX.Element {
   const tests: TestRows = useGetTestRows();
@@ -39,7 +40,10 @@ export function TestRunsRoute(): JSX.Element {
   const reload = (): Promise<void> => queryClient.invalidateQueries({ queryKey: testQueryKeys.runs });
 
   return (
-    <>
+    <div className={styles.page}>
+      <p className={styles.muted}>
+        <strong>판정</strong>은 테스터가 내린 결론이고, <strong>실행</strong>은 GitHub Actions 작업이 끝까지 돌았는지예요. 최신 실행이 맨 위에 와요.
+      </p>
       <RefetchFailure isRefetchError={tests.isRefetchError} />
       {changeRun.rerun.isError ? <QueryErrorNotice error={changeRun.rerun.error} /> : null}
       {changeRun.cancel.isError ? <QueryErrorNotice error={changeRun.cancel.error} /> : null}
@@ -60,15 +64,15 @@ export function TestRunsRoute(): JSX.Element {
               const status = statusOfRun(row.run);
               return (
                 <tr key={row.run.id}>
-                  <td>{row.pr === null ? row.run.display_title : `#${row.pr}`}</td>
+                  <td className={table.primary}>{row.pr === null ? row.run.display_title : `PR #${row.pr}`}</td>
                   <td>
                     {status.isFinished
                       ? <StatusBadge tone={VERDICT_TONE[row.verdict]} label={VERDICT_TEXT[row.verdict]} />
                       : <span>-</span>}
                   </td>
                   <td><StatusBadge tone={status.tone} label={status.label} /></td>
-                  <td>{dayText(row.run.run_started_at)} {clockText(row.run.run_started_at)}</td>
-                  <td>{durationText(row.run, now)}</td>
+                  <td className={table.meta}>{dayText(row.run.run_started_at)} {clockText(row.run.run_started_at)}</td>
+                  <td className={table.meta}>{durationText(row.run, now)}</td>
                   <td>
                     <div className={table.actions}>
                       {row.pr !== null && row.verdict !== TestVerdict.NONE
@@ -89,7 +93,7 @@ export function TestRunsRoute(): JSX.Element {
             })}
           </tbody>
         </table>
-        {tests.rows.length === 0 ? <p className={table.empty}>아직 테스트 실행이 없어요.</p> : null}
+        {tests.rows.length === 0 ? <p className={table.empty}>아직 테스트 실행이 없어요. 개요 탭의 「PR 테스트하기」에서 첫 테스트를 띄워 보세요.</p> : null}
       </div>
       {cancelling !== null
         ? (
@@ -109,6 +113,6 @@ export function TestRunsRoute(): JSX.Element {
           </ConfirmDialog>
         )
         : null}
-    </>
+    </div>
   );
 }

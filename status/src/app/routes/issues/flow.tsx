@@ -14,9 +14,9 @@ import styles from "@styles/app/routes/issues/flow.module.css";
 function FlowColumn({ stage, cards }: { stage: Stage; cards: readonly IssueCardData[] }): JSX.Element {
   const stageCards: IssueCardData[] = cards.filter((card: IssueCardData) => card.state.stage === stage);
   return (
-    <section className={styles.column}>
+    <section className={styles.column} aria-label={`${STAGE_TEXT[stage]} ${stageCards.length}개`}>
       <h3>{STAGE_TEXT[stage]} <span className={styles.count}>{stageCards.length}</span></h3>
-      {stageCards.length === 0 ? <p className={styles.empty}>없어요</p> : null}
+      {stageCards.length === 0 ? <p className={styles.empty}>이 단계의 이슈가 없어요</p> : null}
       {stageCards.map((card: IssueCardData) => <IssueCard key={card.issue.number} card={card} />)}
     </section>
   );
@@ -35,6 +35,7 @@ export function FlowRoute(): JSX.Element {
   return (
     <>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
+      <p className={`caption ${styles.guide}`}>이슈는 왼쪽에서 오른쪽으로 나아가요. 카드를 누르면 그 이슈의 자세한 내용을 볼 수 있어요.</p>
       <div className={styles.columns}>
         {FLOW_STAGES.map((stage: Stage) => <FlowColumn key={stage} stage={stage} cards={cards} />)}
       </div>

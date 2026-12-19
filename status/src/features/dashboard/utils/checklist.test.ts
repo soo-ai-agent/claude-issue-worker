@@ -7,6 +7,8 @@ test("완료 기준 절의 항목만 꺼낸다", () => {
   expect(doneChecklist(body)).toEqual(["첫째", "둘째"]);
   // 엔진의 질문 코멘트에 든 빈 틀은 항목이 아니다
   expect(doneChecklist("## 완료 기준\n- [ ] \n")).toEqual([]);
+  // 절 끝의 가로줄(---)과 굵은 글씨(**)는 목록 항목이 아니다
+  expect(doneChecklist("## 완료 기준\n- [x] `npm test` 통과\n\n---\n**참고**\n")).toEqual(["`npm test` 통과"]);
 });
 
 test("계획의 할 일 절에서 번호 목록을 꺼낸다", () => {

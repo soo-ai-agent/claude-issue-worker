@@ -1,0 +1,63 @@
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) 12px;
+  margin: 0 0 var(--space-2) -7px;
+}
+
+.titleRow h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.back {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+}
+
+.back:hover {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+
+/* 제목 옆의 그룹은 이름표와 고정폭 글자로 제목과 나눈다 */
+.group {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.group code {
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.note {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .back {
+    width: var(--control-lg);
+    height: var(--control-lg);
+  }
+}

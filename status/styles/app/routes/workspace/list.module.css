@@ -1,0 +1,29 @@
+/* 등록한 작업 공간이 없을 때. 무엇을 하면 되는지 한 줄 더 적는다 */
+.emptyCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.emptyCard strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.emptyCard p {
+  max-width: 64ch;
+  margin: 0;
+}
+
+.problem {
+  margin: 0;
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 1.5;
+}

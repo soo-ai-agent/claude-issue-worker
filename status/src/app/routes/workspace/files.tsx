@@ -1,32 +1,30 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { JSX } from "react";
-import { useOutletContext, useSearchParams } from "react-router-dom";
+import { Link, useOutletContext, useSearchParams } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
-import { REPOSITORY } from "@/config/dashboard";
+import { REPOSITORY, workspacePath } from "@/config/dashboard";
 import { FileTreeView } from "@/features/workspace/components/file-tree-view";
+import { MarkdownFile } from "@/features/workspace/components/markdown-file";
 import { useGetFileView } from "@/features/workspace/hooks/use-get-file-view";
 import { useGetTree } from "@/features/workspace/hooks/use-get-tree";
 import type { TreeEntry, Workspace } from "@/features/workspace/types/workspace";
-import { buildTree, type TreeNode } from "@/features/workspace/utils/file-tree";
+import { buildTree, isBinaryPath, isMarkdownPath, type TreeNode } from "@/features/workspace/utils/file-tree";
 import styles from "@styles/app/routes/workspace/files.module.css";
-
-// 글이 아닌 파일은 받아도 깨진 글자만 보이므로 GitHub 에서 열게 한다
-const BINARY_PATTERN: RegExp = /\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|gz|tar|woff2?|ttf|otf|eot|mp3|mp4|mov|webm|wasm|jar)$/i;
 
 // 경로의 #, ?, 공백이 주소를 끊지 않게 마디마다 감싼다
 function encodePath(path: string): string {
   return path.split("/").map(encodeURIComponent).join("/");
 }
 
+function githubUrl(branch: string, path: string): string {
+  return `https://github.com/${REPOSITORY}/blob/${encodePath(branch)}/${encodePath(path)}`;
+}
+
 function FilePreview({ branch, path }: { branch: string; path: string }): JSX.Element {
-  if (BINARY_PATTERN.test(path)) {
-    return (
-      <p className={styles.empty}>
-        미리보기할 수 없는 파일이에요. <a href={`https://github.com/${REPOSITORY}/blob/${encodePath(branch)}/${encodePath(path)}`} target="_blank" rel="noreferrer">GitHub 에서 보기</a>
-      </p>
-    );
+  if (isBinaryPath(path)) {
+    return <p className={styles.empty}>그림이나 압축 파일처럼 글이 아닌 파일은 여기서 볼 수 없어요. 위의 「GitHub 에서 보기」로 열어 주세요.</p>;
   }
   return <TextPreview branch={branch} path={path} />;
 }
@@ -39,9 +37,11 @@ function TextPreview({ branch, path }: { branch: string; path: string }): JSX.El
   if (viewQuery.isLoadingError) {
     return <QueryErrorNotice error={viewQuery.error} />;
   }
-  if (/\.(md|markdown)$/i.test(path)) {
-    // GitHub 이 마크다운을 그리며 스크립트와 이벤트 속성을 걸러 낸 HTML 이다
-    return <article className={styles.markdown} dangerouslySetInnerHTML={{ __html: viewQuery.data }} />;
+  if (viewQuery.data === "") {
+    return <p className={styles.empty}>빈 파일이에요.</p>;
+  }
+  if (isMarkdownPath(path)) {
+    return <MarkdownFile text={viewQuery.data} />;
   }
   return <pre className={styles.code}>{viewQuery.data}</pre>;
 }
@@ -57,31 +57,57 @@ export function WorkspaceFilesRoute(): JSX.Element {
     return <QueryErrorNotice error={treeQuery.error} />;
   }
   if (treeQuery.data.length === 0) {
-    return <p>아직 {workspace.branch} 브랜치가 없어요. 대화에서 첫 요청을 보내면 만들어져요.</p>;
+    return (
+      <div className={styles.emptyCard}>
+        <strong>아직 <code>{workspace.branch}</code> 브랜치가 없어요.</strong>
+        <p>
+          <Link to={workspacePath(workspace.name, "chat")}>대화</Link> 탭에서 첫 요청을 보내면 Claude 가 브랜치를 만들고, 그때부터 파일이 여기에 보여요.
+        </p>
+      </div>
+    );
   }
 
   const nodes: readonly TreeNode[] = buildTree(treeQuery.data, workspace.folder);
   if (nodes.length === 0) {
-    return <p>{workspace.branch} 브랜치에 {workspace.folder} 폴더가 없어요. 폴더 이름을 확인해 주세요.</p>;
+    return (
+      <div className={styles.emptyCard}>
+        <strong><code>{workspace.branch}</code> 브랜치에 <code>{workspace.folder}</code> 폴더가 없어요.</strong>
+        <p>폴더 이름에 오타가 없는지 확인해 주세요. 작업 공간 목록에서 빼고 올바른 폴더로 다시 등록하면 돼요.</p>
+      </div>
+    );
   }
 
   const selectedPath: string | null = searchParams.get("path");
   return (
     <div className={styles.columns}>
-      <nav className={styles.tree} aria-label="파일">
+      <nav className={styles.tree} aria-label="파일 목록">
         <FileTreeView
           nodes={nodes}
           selectedPath={selectedPath}
           onSelect={(path: string): void => setSearchParams({ path: path })}
         />
       </nav>
-      <section className={styles.preview} aria-label="미리보기">
+      <section className={styles.preview} aria-label="파일 미리보기">
         {selectedPath === null
-          ? <p className={styles.empty}>왼쪽에서 파일을 고르면 여기에 보여요. 마크다운은 그려서 보여요.</p>
+          ? (
+            <div className={styles.placeholder}>
+              <strong>왼쪽에서 파일을 골라 주세요.</strong>
+              <p>
+                <code>{workspace.branch}</code> 브랜치에 있는 지금 내용을 보여 줘요. 마크다운(.md) 파일은 제목과 목록을 그려서 보여 줘요.
+              </p>
+            </div>
+          )
           : (
             <>
-              <h3 className={styles.path}>{selectedPath}</h3>
-              <FilePreview branch={workspace.branch} path={selectedPath} />
+              <div className={styles.previewHead}>
+                <h3 className={styles.path}>{selectedPath}</h3>
+                <a className={styles.external} href={githubUrl(workspace.branch, selectedPath)} target="_blank" rel="noopener noreferrer">
+                  GitHub 에서 보기(새 탭)
+                </a>
+              </div>
+              <div className={styles.previewBody}>
+                <FilePreview branch={workspace.branch} path={selectedPath} />
+              </div>
             </>
           )}
       </section>

@@ -32,7 +32,7 @@ function capturedItems(lines: readonly string[], pattern: RegExp): string[] {
  * @returns 완료 기준 항목의 글.
  */
 export function doneChecklist(body: string): string[] {
-  return capturedItems(sectionLines(body, "완료 기준"), /^\s*[-*]\s*(?:\[.\])?\s*(.+)$/);
+  return capturedItems(sectionLines(body, "완료 기준"), /^\s*[-*]\s+(?:\[.\])?\s*(.*)$/);
 }
 
 /**

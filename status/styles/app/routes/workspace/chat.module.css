@@ -18,6 +18,30 @@
   overflow: auto;
 }
 
+.threadsTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0 12px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.threadCount {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.threadsEmpty {
+  margin: 0;
+  padding: 0 12px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .threadList {
   display: flex;
   flex-direction: column;
@@ -86,9 +110,24 @@
   list-style: none;
 }
 
+/* 새 대화이거나 실행을 기다릴 때의 안내 */
 .empty {
   margin: 0;
+  padding: var(--space-3);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
   color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.empty code {
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
 }
 
 .composer {

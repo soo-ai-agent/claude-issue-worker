@@ -27,9 +27,18 @@ const MENU: readonly { readonly to: string; readonly label: string; readonly ico
 export function AppLayout(): JSX.Element {
   return (
     <div className={styles.shell}>
+      {/* 키보드로 들어온 사람이 메뉴 열두 칸을 건너 바로 본문으로 갈 수 있게 한다. 누르기 전에는 숨어 있다 */}
+      <a className={styles.skipLink} href="#main" onClick={(event): void => {
+        // 해시 주소를 쓰는 라우터라 #main 으로 주소를 바꾸지 않고 본문에 포커스만 옮긴다
+        event.preventDefault();
+        document.getElementById("main")?.focus();
+      }}>본문으로 건너뛰기</a>
       <header className={styles.header}>
-        <h1 className={styles.title}>{REPOSITORY}</h1>
-        <nav className={styles.menu}>
+        <h1 className={styles.title}>
+          <span className={styles.product}>Claude 대시보드</span>
+          <span className={styles.repository}>{REPOSITORY}</span>
+        </h1>
+        <nav className={styles.menu} aria-label="주 메뉴">
           {MENU.map((item) => (
             <NavLink key={item.to} className={styles.menuLink} to={item.to} end={item.to === HOME_PATH}>
               <Icon name={item.icon} />
@@ -45,7 +54,7 @@ export function AppLayout(): JSX.Element {
           </NavLink>
         </div>
       </header>
-      <main className={styles.main}>
+      <main id="main" className={styles.main} tabIndex={-1}>
         <NowBar />
         <Outlet />
       </main>

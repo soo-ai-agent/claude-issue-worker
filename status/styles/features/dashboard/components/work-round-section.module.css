@@ -1,14 +1,16 @@
-.round {
-  margin-bottom: var(--space-4);
-}
-
-.round h3 {
-  margin: 0 0 var(--space-2);
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
+.round + .round {
+  margin-top: var(--space-4);
 }
 
 .round h4 {
+  margin: 0 0 var(--space-2);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.round h5 {
   margin: var(--space-3) 0 var(--space-1);
   color: var(--ink-2);
   font-size: 13px;
@@ -16,18 +18,21 @@
 }
 
 .tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .task {
-  margin-bottom: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  padding: 12px var(--space-3);
   border: 1px solid var(--line);
   border-left: 3px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
+  box-shadow: var(--shadow-xs);
 }
 
 .task[data-state="done"] {
@@ -38,13 +43,42 @@
   border-left-color: var(--brand);
 }
 
+/* 번호, 할 일 글, 상태 칩 순서. 칩은 오른쪽 끝에 맞춰 눈으로 훑기 쉽게 한다 */
 .taskTitle {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: var(--space-2);
-  margin: 0;
   color: var(--ink);
-  font-weight: 500;
+}
+
+.taskNumber {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.taskText {
+  flex: 1;
+  min-width: 0;
+}
+
+.taskText.taskText :global(.wmde-markdown) {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.taskText.taskText :global(.wmde-markdown) > * {
+  margin: 0;
 }
 
 /* 할 일 상태는 색 있는 칩과 글자로 함께 알린다 */
@@ -56,6 +90,7 @@
   color: var(--idle);
   font-size: 12px;
   font-weight: 500;
+  line-height: 20px;
 }
 
 .task[data-state="done"] .taskState {
@@ -66,4 +101,10 @@
 .task[data-state="doing"] .taskState {
   background: var(--brand-soft);
   color: var(--brand-ink);
+}
+
+/* 마크다운 상자의 clearfix 가상 요소가 번호와 글의 줄을 어긋나게 하지 않게 뺀다 */
+.taskText.taskText :global(.wmde-markdown)::before,
+.taskText.taskText :global(.wmde-markdown)::after {
+  display: none;
 }

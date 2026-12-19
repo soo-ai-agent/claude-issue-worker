@@ -63,3 +63,96 @@ ol.hint {
   padding-left: 20px;
   line-height: 22px;
 }
+
+/* 폼 카드 맨 위 제목 */
+.formTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* 폼 위 현재 상태 줄. 이름, 배지, 짧은 설명을 한 줄에 둔다 */
+.state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 640px;
+  margin: 0 0 var(--space-3);
+}
+
+.stateLabel {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+/* 번호를 동그라미로 매긴 단계 안내 */
+ol.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-left: 32px;
+  position: relative;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.6;
+  counter-increment: step;
+}
+
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepText {
+  word-break: keep-all;
+}
+
+.stepText strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.stepText code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.permissions {
+  display: block;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.problem {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+}

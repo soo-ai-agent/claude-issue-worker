@@ -40,6 +40,17 @@ const EXAMPLES: readonly string[] = [
   "formatPrice 가 소수점 금액을 이상하게 보여 줘요",
 ];
 
+// 초안 본문을 그려 볼지, 마크다운 글로 고칠지
+enum BodyMode {
+  PREVIEW = "preview",
+  EDIT = "edit",
+}
+
+const BODY_MODES: readonly { readonly value: BodyMode; readonly label: string }[] = [
+  { value: BodyMode.PREVIEW, label: "미리 보기" },
+  { value: BodyMode.EDIT, label: "직접 고치기" },
+];
+
 interface Waiting {
   readonly prompt: string;
   readonly turns: number;
@@ -94,6 +105,7 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
   const [title, setTitle] = useState<string>("");
   const [body, setBody] = useState<string>("");
   const [appliedRun, setAppliedRun] = useState<number>(0);
+  const [bodyMode, setBodyMode] = useState<BodyMode>(BodyMode.PREVIEW);
   const [isAtBottom, setIsAtBottom] = useState<boolean>(true);
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef<boolean>(true);
@@ -139,7 +151,11 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
     setAppliedRun(draftTurn.run);
     setTitle(draft.title);
     setBody(draft.body);
+    // 새 초안은 그려서 먼저 보여 준다. 고칠 곳이 있으면 직접 고치기로 바꾼다
+    setBodyMode(BodyMode.PREVIEW);
   }
+  // 본문이 비면 그려 볼 것이 없으니 바로 쓸 수 있게 한다
+  const shownMode: BodyMode = body.trim() === "" ? BodyMode.EDIT : bodyMode;
   const checklistCount: number = doneChecklist(body).length;
   const ready: boolean = title.trim() !== "" && checklistCount > 0;
 
@@ -301,8 +317,30 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
               <input value={title} placeholder="Claude 가 초안을 쓰면 채워져요" onChange={(event): void => setTitle(event.target.value)} />
             </label>
             <div className={`${styles.field} ${own.bodyField}`}>
-              <span>본문 <small>직접 고쳐도 돼요. 다음에 보낼 때 고친 초안이 함께 가요. 도구 막대에서 미리 볼 수 있어요.</small></span>
-              <MarkdownEditor label="이슈 본문" value={body} onChange={setBody} height="100%" />
+              <div className={own.bodyHead}>
+                <span id="draft-body-label">본문</span>
+                <div className={own.modes} role="group" aria-label="본문 보기 방식">
+                  {BODY_MODES.map((mode) => (
+                    <button
+                      key={mode.value}
+                      type="button"
+                      aria-pressed={shownMode === mode.value}
+                      disabled={mode.value === BodyMode.PREVIEW && body.trim() === ""}
+                      onClick={(): void => setBodyMode(mode.value)}
+                    >
+                      {mode.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <small>직접 고쳐도 돼요. 다음에 보낼 때 고친 초안이 함께 가요.</small>
+              {shownMode === BodyMode.PREVIEW
+                ? (
+                  <div className={own.preview} tabIndex={0} role="region" aria-labelledby="draft-body-label">
+                    <MarkdownView text={body} />
+                  </div>
+                )
+                : <MarkdownEditor label="이슈 본문" value={body} onChange={setBody} height="100%" placeholder="Claude 가 초안을 쓰면 채워져요. 직접 써도 돼요." />}
             </div>
           </div>
           <footer className={own.panelFoot}>

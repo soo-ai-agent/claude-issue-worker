@@ -84,7 +84,7 @@ export function FullLogView({ workspaceName, threadId, run }: FullLogViewProps):
       className={styles.log}
       onToggle={(event: SyntheticEvent<HTMLDetailsElement>): void => setIsOpen(event.currentTarget.open)}
     >
-      <summary>전체 기록 — 터미널 화면</summary>
+      <summary>전체 기록 보기(도구 호출과 결과까지)</summary>
       {logQuery.isPending && isOpen ? <p className={styles.note}>불러오는 중…</p> : null}
       {logQuery.isError ? <p className={styles.note} data-error="true">기록을 불러오지 못했어요.</p> : null}
       {logQuery.data === undefined ? null : <LogBody text={logQuery.data} />}

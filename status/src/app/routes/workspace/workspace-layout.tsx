@@ -28,7 +28,12 @@ export function WorkspaceLayout(): JSX.Element {
   }
   const workspace: Workspace | undefined = workspacesQuery.data.find((found: Workspace) => found.name === params.workspaceName);
   if (workspace === undefined) {
-    return <p>등록하지 않은 작업 공간이에요. <Link to={WORKSPACE_PATH}>작업 공간 목록</Link>에서 등록해 주세요.</p>;
+    return (
+      <div className={styles.emptyCard}>
+        <strong><code>{params.workspaceName}</code> 작업 공간은 목록에 없어요.</strong>
+        <p>목록에서 빠졌거나 주소가 틀렸을 수 있어요. <Link to={WORKSPACE_PATH}>작업 공간 목록</Link>에서 다시 고르거나 등록해 주세요.</p>
+      </div>
+    );
   }
   const items: SubMenuItem[] = WORKSPACE_TABS.map(([tab, label]: readonly [string, string]): SubMenuItem => {
     return { to: workspacePath(workspace.name, tab), label: label };
@@ -42,9 +47,10 @@ export function WorkspaceLayout(): JSX.Element {
         <h2>{workspace.name}</h2>
         <span className={styles.meta}>
           <span>브랜치 <code>{workspace.branch}</code></span>
-          {workspace.folder === "" ? null : <span>폴더 <code>{workspace.folder}</code></span>}
+          <span>폴더 {workspace.folder === "" ? "저장소 전체" : <code>{workspace.folder}</code>}</span>
         </span>
       </div>
+      <p className={styles.description}>대화로 Claude 에게 일을 시키고, 파일 탭에서 지금 내용을, 변경분 탭에서 바뀐 줄을 확인해요.</p>
       <SubMenu items={items} />
       <Outlet context={workspace} />
     </>

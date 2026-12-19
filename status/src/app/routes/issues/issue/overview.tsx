@@ -4,6 +4,8 @@ import { useOutletContext } from "react-router-dom";
 import { MarkdownView } from "@/components/ui/markdown";
 import { CommentForm } from "@/features/dashboard/components/comment-form";
 import { CommentList } from "@/features/dashboard/components/comment-list";
+import { DetailSection } from "@/features/dashboard/components/detail-section";
+import { EmptyState } from "@/features/dashboard/components/empty-state";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
 import { StageFlow } from "@/features/dashboard/components/stage-flow";
 import type { StageState } from "@/features/dashboard/types/stage";
@@ -41,21 +43,33 @@ export function IssueOverviewRoute(): JSX.Element {
   const comments: Comment[] = commentsOfIssueAndPullRequest(detail);
   const result: Comment | undefined = comments.findLast((comment: Comment) => comment.body.startsWith(RESULT_START));
   return (
-    <section>
-      <StageFlow state={state} rounds={roundsByStage(comments)} />
-      <LiveActivity comment={activityOfRun(comments, run)} run={run} />
-      <h3 className={styles.heading}>이슈 본문</h3>
-      {(detail.issue.body ?? "").trim() === ""
-        ? <p className={styles.empty}>본문이 없어요.</p>
-        : <div className={styles.body}><MarkdownView text={detail.issue.body ?? ""} /></div>}
-      <h3 className={styles.heading}>완료 기준</h3>
-      {checklist.length === 0 ? <p className={styles.empty}>이슈 본문이나 코멘트에 완료 기준이 없어요.</p> : null}
-      <ul className={styles.checklist}>
-        {checklist.map((item: string) => <li key={item}>{item}</li>)}
-      </ul>
-      <h3 className={styles.heading}>마지막 실행 결과</h3>
-      <CommentList comments={result === undefined ? [] : [result]} emptyText="아직 실행 결과 보고가 없어요." />
+    <>
+      <DetailSection title="진행 상황" description="이슈가 지나는 단계 중 지금 어디에 있는지 보여 줘요.">
+        <StageFlow state={state} rounds={roundsByStage(comments)} />
+        <LiveActivity comment={activityOfRun(comments, run)} run={run} label={run === null ? "마지막 활동" : "활동"} />
+      </DetailSection>
+      <DetailSection title="이슈 본문" description="사람이 Claude 에게 맡긴 일이에요. 고치려면 고치기 탭을 쓰세요.">
+        {(detail.issue.body ?? "").trim() === ""
+          ? <EmptyState text="본문이 없어요." next="고치기 탭에서 목표와 완료 기준을 적어 주면 Claude 가 더 정확히 일해요." />
+          : <div className={styles.body}><MarkdownView text={detail.issue.body ?? ""} /></div>}
+      </DetailSection>
+      <DetailSection title="완료 기준" description="이 조건을 모두 채우면 일이 끝난 거예요. 테스터가 하나씩 확인해요.">
+        {checklist.length === 0
+          ? <EmptyState text="완료 기준이 없어요." next="본문에 '## 완료 기준' 절을 두고 '- ' 목록으로 적어 주세요." />
+          : (
+            <ul className={styles.checklist}>
+              {checklist.map((item: string) => <li key={item}><MarkdownView text={item} /></li>)}
+            </ul>
+          )}
+      </DetailSection>
+      <DetailSection title="마지막 실행 결과" description="Claude 가 마지막으로 일을 마치고 남긴 보고예요.">
+        <CommentList
+          comments={result === undefined ? [] : [result]}
+          emptyText="아직 실행 결과 보고가 없어요."
+          emptyNext="일꾼이 한 차례 일을 마치면 한 일, 바뀐 파일, 못 한 것을 정리해 남겨요."
+        />
+      </DetailSection>
       <CommentForm issue={detail.issue} />
-    </section>
+    </>
   );
 }

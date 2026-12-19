@@ -5,8 +5,8 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { brainNotePath } from "@/config/dashboard";
 import { useGetNoteView } from "@/features/brain/hooks/use-get-note-view";
-import { type BrainNote, type LinkPart, LinkPartKind, type PropertyValue } from "@/features/brain/types/brain";
-import { noteNameOf, splitWikilinks } from "@/features/brain/utils/note";
+import { type BrainNote, type Callout, type LinkPart, LinkPartKind, type PropertyValue } from "@/features/brain/types/brain";
+import { noteNameOf, parseCallout, splitWikilinks } from "@/features/brain/utils/note";
 import styles from "@styles/features/brain/components/note-view.module.css";
 
 interface NoteViewProps {
@@ -24,8 +24,6 @@ interface NoteViewProps {
  * 노트 글을 HTML 로 끼워 넣지 않고 글자 노드를 나눠 a 요소를 만들어 넣으므로, 노트에 쓴 태그가 실행되지 않습니다.
  */
 function linkWikilinks(root: HTMLElement, resolve: (name: string) => string | null): void {
-  // 앞머리는 위의 속성 칸이 보여 주므로 GitHub 이 그린 앞머리 표는 뺀다
-  root.querySelectorAll("table[data-table-type='yaml-metadata']").forEach((table: Element): void => table.remove());
   const walker: TreeWalker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const texts: Text[] = [];
   while (walker.nextNode()) {
@@ -59,6 +57,50 @@ function linkWikilinks(root: HTMLElement, resolve: (name: string) => string | nu
   }
 }
 
+/**
+ * GitHub 이 그린 HTML 을 노트 화면에 맞게 다듬습니다.
+ * 위의 속성 칸과 제목이 이미 보여 주는 앞머리 표와 첫 제목을 빼고, GitHub 이 글자로 남긴 Obsidian 콜아웃을 콜아웃 상자로 바꿉니다.
+ */
+function tidyNoteHtml(root: HTMLElement, title: string, hasProperties: boolean): void {
+  const body: Element = root.querySelector("article") ?? root;
+  root.querySelectorAll("table[data-table-type='yaml-metadata']").forEach((table: Element): void => table.remove());
+  // GitHub 은 앞머리를 머리줄(thead) 없는 표로 맨 앞에 그린다
+  const first: Element | null = body.firstElementChild;
+  if (hasProperties && first !== null && first.matches("markdown-accessiblity-table, table") && first.querySelector("thead") === null) {
+    first.remove();
+  }
+  const heading: Element | null = body.firstElementChild;
+  if (heading !== null && heading.matches(".markdown-heading, h1") && heading.textContent?.trim() === title) {
+    heading.remove();
+  }
+  root.querySelectorAll("blockquote").forEach((quote: Element): void => {
+    const paragraph: Element | null = quote.firstElementChild;
+    const text: ChildNode | null | undefined = paragraph?.tagName === "P" ? paragraph.firstChild : null;
+    if (paragraph === null || !(text instanceof Text)) {
+      return;
+    }
+    const parsed: { callout: Callout; rest: string } | null = parseCallout(text.data);
+    if (parsed === null) {
+      return;
+    }
+    text.data = parsed.rest;
+    if (paragraph.textContent?.trim() === "") {
+      paragraph.remove();
+    }
+    const head: HTMLParagraphElement = document.createElement("p");
+    head.className = styles.calloutTitle;
+    const label: HTMLElement = document.createElement("strong");
+    label.textContent = parsed.callout.label;
+    head.append(label);
+    if (parsed.callout.title !== "") {
+      head.append(` ${parsed.callout.title}`);
+    }
+    quote.prepend(head);
+    quote.classList.add(styles.callout);
+    quote.setAttribute("data-tone", parsed.callout.tone);
+  });
+}
+
 function PropertyValueView({ name, value }: { name: string; value: PropertyValue }): JSX.Element {
   if (typeof value === "string") {
     return <>{value}</>;
@@ -77,12 +119,20 @@ function PropertyValueView({ name, value }: { name: string; value: PropertyValue
 export function NoteView({ branch, path, note, backlinks, resolve, onOpen }: NoteViewProps): JSX.Element {
   const viewQuery: UseQueryResult<string, Error> = useGetNoteView(branch, path);
   const bodyRef: RefObject<HTMLElement | null> = useRef<HTMLElement | null>(null);
+  // 다듬기는 같은 HTML 에 한 번만 한다. 두 번 하면 앞머리 표를 뺀 뒤 맨 앞에 온 다른 표까지 뺄 수 있다
+  const tidiedRef: RefObject<string | null> = useRef<string | null>(null);
+  const hasProperties: boolean = Object.keys(note?.properties ?? {}).length > 0;
 
   useEffect(() => {
-    if (bodyRef.current !== null) {
-      linkWikilinks(bodyRef.current, resolve);
+    if (bodyRef.current === null || viewQuery.data === undefined) {
+      return;
     }
-  }, [viewQuery.data, resolve]);
+    if (tidiedRef.current !== viewQuery.data) {
+      tidyNoteHtml(bodyRef.current, noteNameOf(path), hasProperties);
+      tidiedRef.current = viewQuery.data;
+    }
+    linkWikilinks(bodyRef.current, resolve);
+  }, [viewQuery.data, resolve, path, hasProperties]);
 
   function openLink(event: MouseEvent<HTMLElement>): void {
     const link: HTMLElement | null = (event.target as HTMLElement).closest("a[data-note]");

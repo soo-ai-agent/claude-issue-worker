@@ -12,8 +12,9 @@
   grid-column: 1;
 }
 
+/* 한글은 ch(숫자 0 폭)보다 넓어 72ch 면 한 줄이 마흔 자 안팎에서 끊긴다. 설명 한두 문장이 한 줄에 들어가게 em 으로 잡는다 */
 .description {
-  max-width: 72ch;
+  max-width: 60em;
   margin: 4px 0 0;
   color: var(--ink-2);
   text-wrap: pretty;
