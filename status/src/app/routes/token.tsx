@@ -51,6 +51,8 @@ export function TokenRoute(): JSX.Element {
       <p>
         이 저장소에 Actions 쓰기, Issues 쓰기, Pull requests 읽기, Contents 쓰기 권한을 준 fine-grained 토큰이에요.
         Contents 쓰기는 PR 병합과 설정 저장에 필요해요.
+        공유 스킬 저장소를 쓰면 그 저장소도 넣고 Contents 쓰기, Pull requests 쓰기를 줘요. 스킬 저장소를 대시보드에서
+        만들려면 Administration 쓰기도 필요해요.
         토큰은 이 브라우저에만 저장해요.
       </p>
       <form className={styles.form} onSubmit={save}>

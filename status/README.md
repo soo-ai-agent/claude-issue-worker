@@ -58,6 +58,14 @@ GitHub 에서 읽어 화면을 채운다. 그래서 `claude-dispatch` 가 꺼져
 
 토큰은 그 저장소에 Actions 쓰기, Issues 쓰기, Pull requests 읽기, Contents 쓰기 권한을 준 fine-grained 토큰이다.
 Contents 쓰기는 PR 병합과 설정 저장에 필요하다.
+설정 > 스킬에서 공유 스킬 저장소를 쓰면 토큰의 저장소 범위에 그 저장소도 넣는다.
+
+- 스킬 목록과 버전 보기: 스킬 저장소에 Contents 읽기
+- 스킬 만들기, 고치기, 지우기(PR 로 올린다): 스킬 저장소에 Contents 쓰기, Pull requests 쓰기
+- 스킬 저장소 만들기: 내 계정이면 Administration 쓰기, 조직이면 그 조직을 소유자로 고른 토큰에 Administration 쓰기
+
+대시보드는 스킬을 바꿀 때 기본 브랜치에 바로 커밋하지 않고 `skills/<create|update|delete>-<이름>-<초>`
+브랜치와 PR 을 연다. 새로 만든 스킬 저장소의 첫 README 와 예시 스킬만 기본 브랜치에 바로 올린다.
 토큰은 그 브라우저의 localStorage 에만 저장한다.
 저장할 때 그 토큰으로 저장소를 읽어 보고, 읽히지 않으면 저장하지 않고 이유를 보여 준다.
 읽기에 실패한 화면에는 「토큰 다시 넣기」 링크가 나온다.
