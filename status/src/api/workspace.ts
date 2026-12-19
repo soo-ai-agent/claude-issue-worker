@@ -77,19 +77,29 @@ export function removeWorkspace(name: string): Promise<void> {
   return saveWorkspaces((list: readonly Workspace[]) => list.filter((old: Workspace) => old.name !== name));
 }
 
+// 목록이 주는 sha 가 그대로인 대화 파일은 다시 읽지 않는다. 15초마다 파일을 다 읽으면 대화가 늘수록 요청 한도에 닿는다
+const threadCache: Map<string, { sha: string; thread: Thread }> = new Map();
+
+async function fetchThread(entry: ContentEntry): Promise<Thread | null> {
+  const cached: { sha: string; thread: Thread } | undefined = threadCache.get(entry.path);
+  if (cached !== undefined && cached.sha === entry.sha) {
+    return cached.thread;
+  }
+  const file: TextFile | null = await fetchTextFile(entry.path, LOG_BRANCH);
+  if (file === null) {
+    return null;
+  }
+  const saved: Omit<Thread, "id"> = JSON.parse(file.text);
+  const thread: Thread = { id: entry.name.replace(/\.json$/, ""), title: saved.title, turns: saved.turns };
+  // 목록을 읽은 뒤 파일이 또 바뀌었을 수 있어 읽은 파일의 sha 로 기억한다
+  threadCache.set(entry.path, { sha: file.sha, thread: thread });
+  return thread;
+}
+
 export async function fetchThreads(name: string): Promise<readonly Thread[]> {
   const entries: readonly ContentEntry[] = await fetchFolder(`threads/${name}`, LOG_BRANCH);
-  const files: (TextFile | null)[] = await Promise.all(
-    entries.map((entry: ContentEntry) => fetchTextFile(entry.path, LOG_BRANCH)),
-  );
-  return entries.flatMap((entry: ContentEntry, index: number): Thread[] => {
-    const file: TextFile | null = files[index];
-    if (file === null) {
-      return [];
-    }
-    const saved: Omit<Thread, "id"> = JSON.parse(file.text);
-    return [{ id: entry.name.replace(/\.json$/, ""), title: saved.title, turns: saved.turns }];
-  });
+  const threads: (Thread | null)[] = await Promise.all(entries.map(fetchThread));
+  return threads.filter((thread: Thread | null): thread is Thread => thread !== null);
 }
 
 export async function fetchWorkspaceRuns(): Promise<readonly WorkflowRun[]> {
