@@ -83,11 +83,9 @@ export function BrainRoute(): JSX.Element {
 
   return (
     <section>
-      <PageHeader title="브레인" description={DESCRIPTION}>
-        {selectedPath === null ? null : <button type="button" onClick={(): void => setSearchParams({})}>그래프 보기</button>}
-      </PageHeader>
+      <PageHeader title="브레인" description={DESCRIPTION}>{null}</PageHeader>
       {vault.noteCount > vault.files.length
-        ? <p className={styles.warn}>노트가 {vault.noteCount}개라 앞의 {MAX_NOTES}개만 읽어 그래프와 백링크에 넣었어요.</p>
+        ? <p className={styles.warn}><strong>주의</strong>노트가 {vault.noteCount}개라 앞의 {MAX_NOTES}개만 읽어 그래프와 백링크에 넣었어요.</p>
         : null}
       <div className={styles.columns}>
         <nav className={styles.side} aria-label="노트">
@@ -119,7 +117,18 @@ export function BrainRoute(): JSX.Element {
               </ul>
             )}
         </nav>
-        <div className={styles.main}>{renderMain()}</div>
+        <div className={styles.main}>
+          {selectedPath === null
+            ? null
+            : (
+              <div className={styles.toolbar}>
+                <button type="button" onClick={(): void => setSearchParams({})}>
+                  <span aria-hidden="true">← </span>그래프 보기
+                </button>
+              </div>
+            )}
+          {renderMain()}
+        </div>
       </div>
     </section>
   );
