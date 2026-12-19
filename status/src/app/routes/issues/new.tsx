@@ -1,5 +1,5 @@
 import { type UseMutationResult, type UseQueryResult, useQuery } from "@tanstack/react-query";
-import { type FormEvent, type JSX, useState } from "react";
+import { type FormEvent, type JSX, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { ApiError } from "@/api/common/api-error";
@@ -8,31 +8,51 @@ import { fetchThreadById, workspaceQueryKeys } from "@/api/workspace";
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { ISSUES_PATH, issuePath, RELOAD_INTERVAL_MS } from "@/config/dashboard";
+import { ChatText } from "@/features/dashboard/components/chat-text";
 import { useCreateIssue } from "@/features/dashboard/hooks/use-create-issue";
 import { doneChecklist } from "@/features/dashboard/utils/checklist";
-import { chatTextOfReply, draftOfReply, type IssueDraft, spokenPart, withCurrentDraft } from "@/features/dashboard/utils/issue-draft";
+import {
+  chatTextOfReply, draftOfReply, type IssueDraft, spokenPart, withCurrentDraft,
+} from "@/features/dashboard/utils/issue-draft";
 import { useGetWorkspaceRuns } from "@/features/workspace/hooks/use-get-workspace-runs";
 import { useSendMessage } from "@/features/workspace/hooks/use-send-message";
 import { type Message, type Thread, type Turn, TurnState, type Workspace } from "@/features/workspace/types/workspace";
 import { isStoppedTurn, lostRuns, newThreadId } from "@/features/workspace/utils/workspace";
 import type { NewIssue } from "@/types/dashboard";
 import type { Issue, WorkflowRun } from "@/types/github";
+import { clockText } from "@/utils/time";
 import styles from "@styles/app/routes/form.module.css";
 import own from "@styles/app/routes/issues/new.module.css";
 
 // 작업 공간 이름 규칙(영문 소문자로 시작)에 맞지 않아 사람이 만든 작업 공간과 겹치지 않는다
 const DRAFT_WORKSPACE: string = "_issue-draft";
+// 맨 아래에서 이만큼 안이면 새 말이 올 때 따라 내려간다. 위를 읽고 있으면 그대로 둔다
+const STICK_DISTANCE_PX: number = 80;
+const EXAMPLES: readonly string[] = [
+  "장바구니에 배송비 넣어 주세요",
+  "할인율이 0~100 밖이면 에러 나게 해 주세요",
+  "formatPrice 가 소수점 금액을 이상하게 보여 줘요",
+];
+
+interface Waiting {
+  readonly prompt: string;
+  readonly turns: number;
+  readonly lost: number;
+}
 
 export function NewIssueRoute(): JSX.Element {
-  const [threadId] = useState<string>(() => newThreadId(Date.now()));
+  const [threadId, setThreadId] = useState<string>(() => newThreadId(Date.now()));
   const [message, setMessage] = useState<string>("");
-  // 보낸 뒤 역할이 첫 기록을 남길 때까지(30초쯤) 보낸 말을 대화창에 먼저 보인다
   // 보낼 때의 차례 수와 잃은 실행 수를 기억해, 어느 쪽이든 늘면 기다림을 끝낸다
-  const [waiting, setWaiting] = useState<{ prompt: string; turns: number; lost: number } | null>(null);
+  const [waiting, setWaiting] = useState<Waiting | null>(null);
   // 사람이 직접 고칠 수 있게 초안은 입력 칸의 값으로 둔다. 새 초안이 오면 덮어쓴다
   const [title, setTitle] = useState<string>("");
   const [body, setBody] = useState<string>("");
   const [appliedRun, setAppliedRun] = useState<number>(0);
+  const [isAtBottom, setIsAtBottom] = useState<boolean>(true);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const stickRef = useRef<boolean>(true);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const workspace: Workspace = { name: DRAFT_WORKSPACE, branch: `claude-draft/${threadId}`, folder: "" };
   const send: UseMutationResult<void, Error, Message> = useSendMessage();
@@ -66,7 +86,31 @@ export function NewIssueRoute(): JSX.Element {
     setTitle(draft.title);
     setBody(draft.body);
   }
-  const ready: boolean = title.trim() !== "" && doneChecklist(body).length > 0;
+  const checklistCount: number = doneChecklist(body).length;
+  const ready: boolean = title.trim() !== "" && checklistCount > 0;
+
+  // 말이 늘거나 진행 상황이 바뀌면, 맨 아래를 보고 있던 경우에만 따라 내려간다
+  useLayoutEffect(() => {
+    const scroller: HTMLDivElement | null = scrollRef.current;
+    if (scroller !== null && stickRef.current) {
+      scroller.scrollTop = scroller.scrollHeight;
+    }
+  }, [turns.length, last?.state, last?.activity, waiting, lost.length]);
+
+  function followScroll(): void {
+    const scroller: HTMLDivElement | null = scrollRef.current;
+    if (scroller === null) {
+      return;
+    }
+    stickRef.current = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < STICK_DISTANCE_PX;
+    setIsAtBottom(stickRef.current);
+  }
+
+  function scrollToBottom(): void {
+    stickRef.current = true;
+    setIsAtBottom(true);
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -74,6 +118,7 @@ export function NewIssueRoute(): JSX.Element {
     if (prompt === "" || isBusy || send.isPending) {
       return;
     }
+    stickRef.current = true;
     setWaiting({ prompt: prompt, turns: turns.length, lost: lost.length });
     setMessage("");
     send.mutate({ workspace: workspace, threadId: threadId, prompt: withCurrentDraft(prompt, { title: title, body: body }), mode: "issue-draft" }, {
@@ -84,6 +129,24 @@ export function NewIssueRoute(): JSX.Element {
     });
   }
 
+  function startOver(): void {
+    setThreadId(newThreadId(Date.now()));
+    setWaiting(null);
+    setMessage("");
+    setTitle("");
+    setBody("");
+    setAppliedRun(0);
+    send.reset();
+    create.reset();
+  }
+
+  function pickExample(example: string): void {
+    setMessage(example);
+    textareaRef.current?.focus();
+  }
+
+  const isEmpty: boolean = turns.length === 0 && waiting === null && lost.length === 0;
+
   return (
     <section>
       <PageHeader
@@ -93,40 +156,59 @@ export function NewIssueRoute(): JSX.Element {
         {null}
       </PageHeader>
       <div className={own.layout}>
-        <div className={own.chat}>
-          <ol className={own.turns} aria-live="polite">
-            {turns.length === 0 && waiting === null
-              ? <li className={own.hint}>예: "장바구니에 배송비 넣어 주세요"</li>
-              : null}
-            {turns.map((turn: Turn) => (
-              <TurnBubbles key={turn.run} turn={turn} isStopped={isStoppedTurn(turn, runs, now)} />
-            ))}
-            {waiting !== null
+        <section className={own.panel} aria-label="Claude 와 대화">
+          <header className={own.panelHead}>
+            <h2>대화</h2>
+            <button type="button" disabled={isEmpty || isBusy} onClick={startOver}>새 대화</button>
+          </header>
+          <div ref={scrollRef} className={own.scroll} onScroll={followScroll}>
+            {isEmpty
               ? (
-                <>
-                  <li className={own.user}>{waiting.prompt}</li>
-                  <li className={own.agent}>Actions 에서 Claude 를 깨우는 중이에요. 30초쯤 걸려요.</li>
-                </>
+                <div className={own.empty}>
+                  <p className={own.emptyTitle}>무엇을 맡길까요?</p>
+                  <p>한 줄로 적어도 돼요. Claude 가 코드를 읽고 부족한 것만 되물어요.</p>
+                  <div className={own.examples}>
+                    {EXAMPLES.map((example: string) => (
+                      <button key={example} type="button" className={own.example} onClick={(): void => pickExample(example)}>{example}</button>
+                    ))}
+                  </div>
+                </div>
               )
-              : null}
-            {lost.map((run: WorkflowRun) => (
-              <li key={run.id} className={own.agent} role="alert">
-                실행이 대화를 남기지 못하고 끝났어요. <a href={run.html_url}>실행 보기</a>
-              </li>
-            ))}
-          </ol>
-          {send.isError
-            ? (isOldWorkflow(send.error)
-              ? <p role="alert">저장소의 .github/workflows/claude-workspace.yml 이 예전 것이라 mode 입력이 없어요. 엔진 template 폴더의 새 파일로 바꿔 주세요.</p>
-              : <QueryErrorNotice error={send.error} />)
-            : null}
-          {threadQuery.isError ? <QueryErrorNotice error={threadQuery.error} /> : null}
+              : (
+                <ol className={own.messages} aria-live="polite">
+                  {turns.map((turn: Turn) => (
+                    <TurnMessages key={turn.run} turn={turn} isStopped={isStoppedTurn(turn, runs, now)} />
+                  ))}
+                  {waiting !== null
+                    ? (
+                      <>
+                        <UserMessage text={waiting.prompt} at={null} />
+                        <ClaudeMessage at={null}><Typing text="Actions 에서 Claude 를 깨우는 중이에요. 30초쯤 걸려요." /></ClaudeMessage>
+                      </>
+                    )
+                    : null}
+                  {lost.map((run: WorkflowRun) => (
+                    <ClaudeMessage key={run.id} at={null} tone="danger">
+                      실행이 답을 남기지 못하고 끝났어요. 다시 보내 주세요. <a href={run.html_url}>실행 보기</a>
+                    </ClaudeMessage>
+                  ))}
+                </ol>
+              )}
+          </div>
+          {isAtBottom ? null : <button type="button" className={own.toBottom} onClick={scrollToBottom}>최신 메시지로 ↓</button>}
           <form className={own.composer} onSubmit={submit}>
+            {send.isError
+              ? (isOldWorkflow(send.error)
+                ? <p role="alert">저장소의 .github/workflows/claude-workspace.yml 이 예전 것이라 mode 입력이 없어요. 엔진 template 폴더의 새 파일로 바꿔 주세요.</p>
+                : <QueryErrorNotice error={send.error} />)
+              : null}
+            {threadQuery.isError ? <QueryErrorNotice error={threadQuery.error} /> : null}
             <textarea
-              rows={3}
+              ref={textareaRef}
+              rows={2}
               aria-label="Claude 에게 보낼 말"
               value={message}
-              placeholder="하고 싶은 일, 질문의 답, 또는 초안에서 고칠 점"
+              placeholder={turns.length === 0 ? "하고 싶은 일을 적어 주세요" : "질문에 답하거나, 초안에서 고칠 점을 적어 주세요"}
               onChange={(event): void => setMessage(event.target.value)}
               onKeyDown={(event): void => {
                 if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
@@ -134,53 +216,107 @@ export function NewIssueRoute(): JSX.Element {
                 }
               }}
             />
-            <div className={own.composerActions}>
-              <span className={own.hint}>{isBusy ? "Claude 가 답하는 중이에요." : "보내면 Actions 에서 Claude 가 돌아요. 한 번에 1분쯤 걸려요."}</span>
-              <button type="submit" data-variant="primary" disabled={isBusy || send.isPending}>보내기</button>
+            <div className={own.composerFoot}>
+              <span className={own.hint}>{isBusy ? "Claude 가 답하는 중이에요. 한 번에 1분쯤 걸려요." : "Ctrl+Enter 로 보내기"}</span>
+              <button type="submit" data-variant="primary" disabled={isBusy || send.isPending || message.trim() === ""}>보내기</button>
             </div>
           </form>
-        </div>
-        <div className={styles.form}>
-          <label className={styles.field}>
-            <span>제목</span>
-            <input value={title} placeholder="Claude 가 초안을 쓰면 채워져요" onChange={(event): void => setTitle(event.target.value)} />
-          </label>
-          <label className={styles.field}>
-            <span>본문 <small>## 완료 기준 아래 체크리스트가 있어야 맡길 수 있어요.</small></span>
-            <textarea rows={18} value={body} onChange={(event): void => setBody(event.target.value)} />
-          </label>
-          <div className={styles.actions}>
+        </section>
+        <section className={own.panel} aria-label="이슈 초안">
+          <header className={own.panelHead}>
+            <h2>이슈 초안</h2>
+            <span className={own.badge} data-tone={ready ? "ok" : "idle"}>
+              {draftTurn === undefined && title === "" && body === ""
+                ? "아직 없어요"
+                : `완료 기준 ${checklistCount}개${draftTurn === undefined ? "" : ` · ${clockText(draftTurn.at)} 받음`}`}
+            </span>
+          </header>
+          <div className={own.draft}>
+            <label className={styles.field}>
+              <span>제목</span>
+              <input value={title} placeholder="Claude 가 초안을 쓰면 채워져요" onChange={(event): void => setTitle(event.target.value)} />
+            </label>
+            <label className={`${styles.field} ${own.bodyField}`}>
+              <span>본문 <small>직접 고쳐도 돼요. 다음에 보낼 때 고친 초안이 함께 가요.</small></span>
+              <textarea value={body} onChange={(event): void => setBody(event.target.value)} />
+            </label>
+          </div>
+          <footer className={own.panelFoot}>
+            <span className={own.hint}>{ready ? "일꾼, 테스터, 리뷰어가 이어받아요." : "완료 기준이 있어야 맡길 수 있어요."}</span>
             <Link className="button" to={ISSUES_PATH}>취소</Link>
             <button type="button" data-variant="primary" disabled={!ready || create.isPending} onClick={(): void => create.mutate({ title: title.trim(), body: body })}>
               이슈로 맡기기
             </button>
-          </div>
-        </div>
+          </footer>
+          {create.isError ? <QueryErrorNotice error={create.error} /> : null}
+          {create.isSuccess
+            ? <p role="status" className={own.created}>이슈를 만들었어요: <Link to={issuePath(create.data.number, "overview")}>#{create.data.number}</Link></p>
+            : null}
+          {create.isSuccess && !hasClaudeLabel(create.data)
+            ? <p role="alert">토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. Claude 가 이 이슈를 맡지 않아요.</p>
+            : null}
+        </section>
       </div>
-      {create.isError ? <QueryErrorNotice error={create.error} /> : null}
-      {create.isSuccess
-        ? <p role="status">이슈를 만들었어요: <Link to={issuePath(create.data.number, "overview")}>#{create.data.number}</Link></p>
-        : null}
-      {create.isSuccess && !hasClaudeLabel(create.data)
-        ? <p role="alert">토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. Claude 가 이 이슈를 맡지 않아요.</p>
-        : null}
     </section>
   );
 }
 
-function TurnBubbles({ turn, isStopped }: { readonly turn: Turn; readonly isStopped: boolean }): JSX.Element {
+function UserMessage({ text, at }: { readonly text: string; readonly at: string | null }): JSX.Element {
+  return (
+    <li className={own.message} data-from="user">
+      <span className={own.meta}>나{at === null ? "" : ` · ${clockText(at)}`}</span>
+      <div className={own.bubble}>{text}</div>
+    </li>
+  );
+}
+
+interface ClaudeMessageProps {
+  readonly at: string | null;
+  readonly tone?: "danger";
+  readonly children: JSX.Element | (JSX.Element | string)[] | string;
+}
+
+function ClaudeMessage({ at, tone, children }: ClaudeMessageProps): JSX.Element {
+  return (
+    <li className={own.message} data-from="claude" data-tone={tone}>
+      <span className={own.meta}>Claude{at === null ? "" : ` · ${clockText(at)}`}</span>
+      <div className={own.bubble}>{children}</div>
+    </li>
+  );
+}
+
+function Typing({ text }: { readonly text: string }): JSX.Element {
+  return (
+    <span className={own.typing}>
+      <span className={own.dots} aria-hidden="true"><i /><i /><i /></span>
+      {text}
+    </span>
+  );
+}
+
+function TurnMessages({ turn, isStopped }: { readonly turn: Turn; readonly isStopped: boolean }): JSX.Element {
+  const hasDraft: boolean = draftOfReply(turn.reply) !== null;
+  const text: string = chatTextOfReply(turn.reply);
   // 도는 중이면 마지막 활동 한 줄로 무엇을 읽는지 보인다
   const lastActivity: string = turn.activity.trim().split("\n").at(-1) ?? "";
-  let reply: string = chatTextOfReply(turn.reply);
-  if (isStopped) {
-    reply = "실행이 중간에 멈췄어요. 다시 보내 주세요.";
-  } else if (turn.state === TurnState.RUNNING) {
-    reply = lastActivity === "" ? "코드를 읽는 중이에요…" : `코드를 읽는 중이에요… ${lastActivity}`;
-  }
   return (
     <>
-      <li className={own.user}>{spokenPart(turn.prompt)}</li>
-      <li className={own.agent}>{reply}</li>
+      <UserMessage text={spokenPart(turn.prompt)} at={turn.at} />
+      {isStopped
+        ? <ClaudeMessage at={null} tone="danger">실행이 중간에 멈췄어요. 다시 보내 주세요.</ClaudeMessage>
+        : turn.state === TurnState.RUNNING
+          ? (
+            <ClaudeMessage at={null}>
+              <Typing text="코드를 읽는 중이에요" />
+              {lastActivity === "" ? "" : <code className={own.activity}>{lastActivity}</code>}
+            </ClaudeMessage>
+          )
+          : (
+            <ClaudeMessage at={turn.at} tone={turn.state === TurnState.DONE ? undefined : "danger"}>
+              {text === "" ? "" : <ChatText text={text} />}
+              {hasDraft ? <span className={own.draftChip}>오른쪽 초안을 고쳤어요</span> : ""}
+            </ClaudeMessage>
+          )}
     </>
   );
 }

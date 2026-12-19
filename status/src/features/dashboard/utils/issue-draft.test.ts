@@ -12,8 +12,8 @@ describe("draftOfReply", () => {
     expect(draftOfReply(reply)).toEqual({ title: "새 제목", body: "## 목표\n새\n\n## 완료 기준\n- [ ] 된다" });
   });
 
-  it("대화창에는 블록 대신 안내를 남긴다", () => {
-    expect(chatTextOfReply("정리했어요.\n<issue>\n# 제목\n본문\n</issue>")).toBe("정리했어요.\n(초안을 오른쪽에 적었어요)");
+  it("대화창에는 블록을 빼고 말만 남긴다", () => {
+    expect(chatTextOfReply("정리했어요.\n\n<issue>\n# 제목\n본문\n</issue>\n\n확인해 주세요.")).toBe("정리했어요.\n\n확인해 주세요.");
   });
 });
 

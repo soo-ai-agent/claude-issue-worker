@@ -19,9 +19,9 @@ export function draftOfReply(reply: string): IssueDraft | null {
   return { title: last[1].trim(), body: last[2].trim() };
 }
 
-/** 대화창에 보일 말입니다. 초안 블록은 오른쪽에 따로 보이므로 짧은 안내로 바꿉니다. */
+/** 대화창에 보일 말입니다. 초안 블록은 오른쪽에 따로 보이므로 뺍니다. 빈 줄이 겹치지 않게 줄입니다. */
 export function chatTextOfReply(reply: string): string {
-  return reply.replace(DRAFT, "(초안을 오른쪽에 적었어요)").trim();
+  return reply.replace(DRAFT, "").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 const CURRENT_MARK: string = "\n\n<current-issue>";
