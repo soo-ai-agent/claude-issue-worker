@@ -207,6 +207,7 @@ process.stdout.write(names.join(", "));
   fi
 }
 
+# WORKFLOW_REF 를 주면 기본 브랜치 대신 그 브랜치의 워크플로를 띄워요
 start_workflow() {
   local workflow_file="$1"
   shift
@@ -222,7 +223,7 @@ for (const nameAndValue of namesAndValues) {
   inputs[name] = value;
 }
 process.stdout.write(JSON.stringify({ ref: branch, inputs: inputs }));
-' "$CLAUDE_DEFAULT_BRANCH" "$@" \
+' "${WORKFLOW_REF:-$CLAUDE_DEFAULT_BRANCH}" "$@" \
     | github_api POST "actions/workflows/${workflow_file}/dispatches" --data-binary @- >/dev/null
 }
 

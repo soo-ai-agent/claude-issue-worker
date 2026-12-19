@@ -509,6 +509,7 @@ push_and_open_pr() {
   fi
 
   write_summary "### 일꾼 (${NODE}) · PR #${pr_number}"
+  start_eval_if_skills_changed "$pr_number" "$BRANCH" "$START_COMMIT"
   if ! start_next_role_after_work "$pr_number"; then
     stop_pr "$pr_number" "$NEXT_ROLE_ERROR"
   fi

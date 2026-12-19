@@ -402,6 +402,15 @@ def run_gate(pr: dict, settings: dict[str, str], now: datetime) -> None:
     except urllib.error.HTTPError as error:
         write_comment(number, f"⚠️ 관문은 지났지만 머지하지 못했어요({error.code}). 다시 시도하지 않아요 — 사람이 확인해 주세요.")
         set_step_label(number, "claude-halted")
+        return
+    # github.token 으로 머지한 push 는 claude-eval 을 띄우지 않아요. 스킬이 바뀌었으면 기본 브랜치에서 직접 띄워 결과를 쌓아요
+    if any(name.startswith((".claude/skills/", ".claude/evals/")) for name in file_names):
+        workflow: str = settings.get("CLAUDE_EVAL_WORKFLOW", "claude-eval.yml")
+        try:
+            github_api(f"actions/workflows/{workflow}/dispatches", method="POST",
+                       data={"ref": github_api("")["default_branch"]})
+        except urllib.error.HTTPError as error:
+            print(f"Eval({workflow})을 띄우지 못했어요({error.code})", file=sys.stderr)
 
 
 if __name__ == "__main__":
