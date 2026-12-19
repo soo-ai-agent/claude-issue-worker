@@ -33,7 +33,8 @@ export async function fetchJobUrl(runId: number): Promise<string> {
 }
 
 // 오래된 것부터 온다. 역할마다 코멘트가 늘어 100개를 넘으면 지금 실행의 활동 코멘트가 다음 쪽에 있다
-async function fetchComments(number: number): Promise<Comment[]> {
+/** 이슈나 PR 의 코멘트를 모두 읽습니다. */
+export async function fetchComments(number: number): Promise<Comment[]> {
   const comments: Comment[] = [];
   for (let page: number = 1; ; page++) {
     const part: Comment[] = await api.get<Comment[]>(`${ISSUES_PATH}/${number}/comments?per_page=100&page=${page}`);

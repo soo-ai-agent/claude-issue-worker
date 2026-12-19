@@ -1,0 +1,216 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.page h3 {
+  margin: var(--space-2) 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.muted {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.warn {
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.notice {
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brand);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.notice p,
+.notice ol {
+  margin: 0 0 var(--space-2);
+}
+
+.notice pre,
+.log pre {
+  overflow-x: auto;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.log pre {
+  max-height: 480px;
+  margin: var(--space-2) 0 0;
+}
+
+.picker {
+  display: inline-flex;
+  align-self: flex-start;
+  white-space: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-2);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.stat strong {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.stat[data-tone="running"] strong {
+  color: var(--ok);
+}
+
+.stat[data-tone="failed"] strong {
+  color: var(--danger);
+}
+
+.stat[data-tone="waiting"] strong {
+  color: var(--warn);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.runningLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: 14px;
+}
+
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.settings {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 14px;
+}
+
+.settings div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.settings dt {
+  min-width: 96px;
+  color: var(--ink-2);
+}
+
+.settings dd {
+  margin: 0;
+}
+
+.more {
+  font-size: 13px;
+}
+
+.startForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+}
+
+.startForm label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.startForm p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+
+.captures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-3);
+}
+
+.capture {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.capture img,
+.captureEmpty {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  background: var(--surface-sunken);
+}
+
+.captureEmpty {
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.capture figcaption {
+  padding: var(--space-2);
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: var(--ink-2);
+}

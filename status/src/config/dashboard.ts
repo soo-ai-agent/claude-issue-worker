@@ -15,6 +15,7 @@ export const TOKEN_PATH: string = "/token";
 export const WORKSPACE_PATH: string = "/workspace";
 export const SETTINGS_PATH: string = "/settings";
 export const EVAL_PATH: string = "/eval";
+export const TESTS_PATH: string = "/tests";
 export const BRAIN_PATH: string = "/brain";
 export const SKILLS_PATH: string = "/skills";
 export const NEW_SKILL_PATH: string = "/skills/new";

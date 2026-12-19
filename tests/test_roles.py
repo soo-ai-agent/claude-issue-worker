@@ -170,6 +170,61 @@ class RolesTest(unittest.TestCase):
         self.assertEqual(run.status, 0)
         self.assertTrue(Path("/tmp/test-captures/home.png").exists())
 
+    def test_테스트_결과와_캡처를_대시보드가_읽을_기록_브랜치에_올린다(self):
+        settings = ('CLAUDE_TEST_COMMAND: "mkdir -p shots/m && echo png > shots/m/home.png && echo x > shots/a.txt'
+                    ' && echo \\"[$MCP_KEY]\\""\n'
+                    'CLAUDE_TEST_PATHS: "tests/*"\nCLAUDE_TEST_CAPTURE_DIR: "shots"\n')
+        run = self.run_role("test", "--pr", "17", settings=settings, CLAUDE_SAYS="VERDICT: PASSED", GITHUB_RUN_ID="88",
+                            CLAUDE_MCP_ENV="MCP_KEY=s3cr3t")
+
+        self.assertEqual(run.status, 0)
+        files = run.remote_files["claude-tests"]
+        for name in ("result.json", "report.md", "command.log", "captures/m/home.png"):
+            self.assertIn(f"tests/pr-17/{name}", files)
+        # 그림이 아닌 파일은 대시보드에 올리지 않는다. PR 의 파일도 따라 올라가지 않는다
+        self.assertNotIn("tests/pr-17/captures/a.txt", files)
+        self.assertNotIn("app.txt", files)
+        result = json.loads(subprocess.run(
+            ["git", "-C", str(self.sim / "origin.git"), "show", "claude-tests:tests/pr-17/result.json"],
+            capture_output=True, text=True, check=True).stdout)
+        self.assertEqual((result["run"], result["pr"], result["verdict"], result["captures"]),
+                         (88, 17, "PASSED", ["m/home.png"]))
+        test_comment = [call for call in run.calls if call.startswith("POST issues/17/comments") and "🧪" in call][-1]
+        self.assertIn("<!-- claude-run:88 -->", test_comment)
+        # 출력이 브랜치에 올라가므로 검사 명령은 MCP 비밀을 받지 못한다
+        log = subprocess.run(["git", "-C", str(self.sim / "origin.git"), "show", "claude-tests:tests/pr-17/command.log"],
+                             capture_output=True, text=True, check=True).stdout
+        self.assertIn("[]", log)
+        self.assertNotIn("s3cr3t", log)
+
+    def test_기록_브랜치가_있으면_다른_기록을_두고_커밋_하나로_갈아_올린다(self):
+        git = ["git", "-C", str(self.sim / "seed")]
+        subprocess.run(["git", "init", "-q", "-b", "claude-tests", str(self.sim / "seed")], check=True)
+        (self.sim / "seed/tests/pr-3").mkdir(parents=True)
+        (self.sim / "seed/tests/pr-3/result.json").write_text("{}")
+        (self.sim / "seed/tests/pr-17").mkdir(parents=True)
+        (self.sim / "seed/tests/pr-17/old.png").write_text("old")
+        for commands in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "seed"]):
+            subprocess.run(git + commands, check=True)
+        original = self.run_role
+
+        def run_with_log_branch(*args, **kwargs):
+            # 역할을 돌리기 전에 원격에 기록 브랜치를 넣는다
+            subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(self.sim / "origin.git")], check=True)
+            subprocess.run(git + ["push", "-q", str(self.sim / "origin.git"), "claude-tests"], check=True)
+            return original(*args, **kwargs)
+
+        run = run_with_log_branch("test", "--pr", "17", settings=TESTER_SETTINGS, CLAUDE_SAYS="VERDICT: PASSED")
+
+        files = run.remote_files["claude-tests"]
+        self.assertIn("tests/pr-3/result.json", files)
+        self.assertIn("tests/pr-17/result.json", files)
+        self.assertNotIn("tests/pr-17/old.png", files)
+        # 지난 캡처가 기록에 쌓이지 않게 부모 없는 커밋 하나다
+        count = subprocess.run(["git", "-C", str(self.sim / "origin.git"), "rev-list", "--count", "claude-tests"],
+                               capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(count, "1")
+
     def test_테스터가_없으면_일꾼이_리뷰어를_띄운다(self):
         run = self.work_on_issue(has_tester=False, CLAUDE_WRITES="src/a.ts")
 
@@ -205,11 +260,13 @@ class RolesTest(unittest.TestCase):
         self.assertIn("tests/a.py", run.remote_files["feat"])
         self.assertEqual(len(run.started("claude-review.yml")), 1)
 
-    def test_CLAUDE_MCP_ENV_의_이름과_값을_내보낸다(self):
-        settings = 'CLAUDE_TEST_COMMAND: "test \\"$MCP_TOKEN\\" = abc"\nCLAUDE_TEST_PATHS: "tests/*"\n'
+    def test_CLAUDE_MCP_ENV_의_이름과_값을_Claude_에만_내보낸다(self):
+        settings = 'CLAUDE_TEST_COMMAND: "test -z \\"$MCP_TOKEN\\""\nCLAUDE_TEST_PATHS: "tests/*"\n'
         run = self.run_role("test", "--pr", "17", settings=settings, CLAUDE_SAYS="VERDICT: PASSED",
                             CLAUDE_MCP_ENV="MCP_TOKEN=abc\nbad line\n")
 
+        self.assertIn("MCP_TOKEN=abc", (self.sim / "claude-env").read_text())
+        # 검사 명령의 출력은 브랜치에 올라가므로 비밀을 받지 못한다
         self.assertEqual(len(run.started("claude-review.yml")), 1)
 
     def skills_repo(self, files):

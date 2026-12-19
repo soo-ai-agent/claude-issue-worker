@@ -6,6 +6,7 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { SettingsForm } from "@/features/settings/components/settings-form";
 import { useGetRepository } from "@/features/settings/hooks/use-get-repository";
 import { FieldKind, type SettingField } from "@/features/settings/types/setting-field";
+import { TEST_COMMAND_FIELDS } from "@/features/settings/utils/test-fields";
 import type { Repository } from "@/types/github";
 
 function projectFields(defaultBranch: string): SettingField[] {
@@ -17,20 +18,7 @@ function projectFields(defaultBranch: string): SettingField[] {
       placeholder: "develop",
       help: `일꾼이 여기서 시작해 여기로 PR 을 열어요. 비우면 배포 브랜치(${defaultBranch})를 써요.`,
     },
-    {
-      name: "CLAUDE_TEST_COMMAND",
-      label: "검사 명령",
-      kind: FieldKind.TEXT,
-      placeholder: "npm ci && npx tsc --noEmit && npm test",
-      help: "테스터가 끝난 뒤 저장소 맨 위에서 돌려요. 종료 코드가 0 이어야 통과예요. 테스터를 쓰면 꼭 적어야 해요. 비우면 테스터가 PR 에 알리고 멈춰요.",
-    },
-    {
-      name: "CLAUDE_TEST_PATHS",
-      label: "테스트 경로",
-      kind: FieldKind.TEXT,
-      placeholder: "tests/* *.test.ts",
-      help: "테스터가 고칠 수 있는 파일 경로예요. 테스터를 쓰면 꼭 적어야 해요. 비우면 테스터가 PR 에 알리고 멈춰요.",
-    },
+    ...TEST_COMMAND_FIELDS,
     {
       name: "CLAUDE_DEV_MODE",
       label: "개발 방식",

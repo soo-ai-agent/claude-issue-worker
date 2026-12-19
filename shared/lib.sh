@@ -142,6 +142,7 @@ export_mcp_env() {
     line="${line%$'\r'}"
     if [[ "${line%%=*}" =~ ^[A-Za-z_][A-Za-z0-9_]*$ && "$line" == *=* ]]; then
       export "$line"
+      MCP_ENV_NAMES="${MCP_ENV_NAMES:-} ${line%%=*}"
     fi
   done <<< "${CLAUDE_MCP_ENV:-}"
   unset CLAUDE_MCP_ENV

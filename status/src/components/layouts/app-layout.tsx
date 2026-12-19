@@ -3,7 +3,7 @@ import { NavLink, Outlet } from "react-router-dom";
 
 import { Icon, IconName } from "@/components/ui/icon";
 import {
-  BRAIN_PATH, EVAL_PATH, HOME_PATH, ISSUES_PATH, REPOSITORY, SETTINGS_PATH, SKILLS_PATH, TOKEN_PATH, WORKSPACE_PATH,
+  BRAIN_PATH, EVAL_PATH, TESTS_PATH, HOME_PATH, ISSUES_PATH, REPOSITORY, SETTINGS_PATH, SKILLS_PATH, TOKEN_PATH, WORKSPACE_PATH,
 } from "@/config/dashboard";
 import { NowBar } from "@/features/dashboard/components/now-bar";
 import { DARK_QUERY, ThemeMode, applyThemeMode, loadThemeMode } from "@/lib/theme";
@@ -18,6 +18,7 @@ const MENU: readonly { readonly to: string; readonly label: string; readonly ico
   { to: WORKSPACE_PATH, label: "작업 공간", icon: IconName.WORKSPACE },
   { to: BRAIN_PATH, label: "브레인", icon: IconName.BRAIN },
   { to: EVAL_PATH, label: "Eval", icon: IconName.EVAL },
+  { to: TESTS_PATH, label: "E2E 테스트", icon: IconName.TESTS },
   { to: SKILLS_PATH, label: "스킬", icon: IconName.SKILLS },
   { to: "/automation", label: "자동화", icon: IconName.AUTOMATION },
   { to: SETTINGS_PATH, label: "설정", icon: IconName.SETTINGS },

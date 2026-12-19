@@ -51,6 +51,7 @@ main() {
   VERDICT=$(final_verdict /tmp/test-report.md "$TEST_EXIT_CODE")
   push_tests
   write_test_comment
+  publish_for_dashboard
   act_on_verdict
 }
 
@@ -212,7 +213,12 @@ commit_remaining_changes() {
 }
 
 run_test_command() {
-  env -u GITHUB_TOKEN -u CLAUDE_CODE_OAUTH_TOKEN bash -c "$CLAUDE_TEST_COMMAND" 2>&1 | tee /tmp/test-command.log
+  local secrets=(-u GITHUB_TOKEN -u CLAUDE_CODE_OAUTH_TOKEN -u CLAUDE_SKILLS_TOKEN -u CLAUDE_MCP_ENV) name
+  # 출력이 브랜치에 올라가므로 MCP 비밀도 검사 명령에 넘기지 않는다
+  for name in ${MCP_ENV_NAMES:-}; do
+    secrets+=(-u "$name")
+  done
+  env "${secrets[@]}" bash -c "$CLAUDE_TEST_COMMAND" 2>&1 | tee /tmp/test-command.log
   TEST_EXIT_CODE=$?
   echo "테스트 명령 종료 코드: ${TEST_EXIT_CODE}"
 }
@@ -263,9 +269,95 @@ write_test_comment() {
       "$CLAUDE_TEST_COMMAND" "$TEST_EXIT_CODE" "$(tail -n 50 /tmp/test-command.log)"
     if [ -d /tmp/test-captures ]; then
       printf '\n## 캡처\n\n이 실행의 아티팩트 `test-captures` 에 있어요: %s\n' "$CLAUDE_JOB_URL"
+      printf '대시보드의 E2E 테스트 → 캡처에서도 볼 수 있어요.\n'
+    fi
+    # 대시보드가 이 코멘트를 실행과 짝짓는 숨은 표시
+    if [ -n "$GITHUB_RUN_ID" ]; then
+      printf '\n<!-- claude-run:%s -->\n' "$GITHUB_RUN_ID"
     fi
   } > /tmp/test-note.md
   write_comment "$PR_NUMBER" /tmp/test-note.md
+}
+
+# 대시보드는 브라우저에서 Actions 아티팩트(zip)를 열 수 없다. 그래서 PR 마다 마지막 테스트 결과를
+# 전용 브랜치 claude-tests 의 tests/pr-번호/ 에 덮어 올린다. 캡처가 기록에 쌓여 저장소가 커지지 않게
+# 브랜치는 늘 부모 없는 커밋 하나로 갈아 끼운다. 실패해도 테스트는 계속한다
+DASHBOARD_BRANCH=claude-tests
+CAPTURE_MAX_FILES=40
+CAPTURE_MAX_BYTES=2000000
+# ponytail: 닫힌 PR 의 폴더는 지우지 않는다. 브랜치가 커지면 열린 PR 만 남기게
+DASHBOARD_LEASE=""
+
+publish_for_dashboard() {
+  local dir=/tmp/dashboard-log folder="tests/pr-${PR_NUMBER}" try commit
+  for try in 1 2 3; do
+    if write_dashboard_folder "$dir" "$folder" \
+      && commit="$(git -C "$dir" commit-tree "$(git -C "$dir" write-tree)" -m "test:PR #${PR_NUMBER} 테스트 결과")" \
+      && git -C "$dir" push -q "--force-with-lease=refs/heads/${DASHBOARD_BRANCH}:${DASHBOARD_LEASE}" origin "${commit}:refs/heads/${DASHBOARD_BRANCH}"; then
+      echo "대시보드에 테스트 결과를 올렸어요: ${DASHBOARD_BRANCH}/${folder}"
+      git worktree remove --force "$dir"
+      return 0
+    fi
+    # 다른 테스터가 그사이 같은 브랜치에 썼을 수 있다. 다시 받아 처음부터 쓴다
+    sleep "$try"
+  done
+  git worktree remove --force "$dir" 2>/dev/null
+  echo "⚠ 대시보드에 테스트 결과를 올리지 못했어요 — 테스트는 계속"
+}
+
+write_dashboard_folder() {
+  local dir="$1" folder="$2"
+  git worktree remove --force "$dir" 2>/dev/null
+  rm -rf "$dir"
+  git worktree prune
+  if git fetch -q origin "+refs/heads/${DASHBOARD_BRANCH}:refs/remotes/origin/${DASHBOARD_BRANCH}" 2>/dev/null; then
+    DASHBOARD_LEASE="$(git rev-parse "origin/${DASHBOARD_BRANCH}")"
+    git worktree add -q --detach "$dir" "origin/${DASHBOARD_BRANCH}" || return 1
+  else
+    # 브랜치가 아직 없다. PR 의 파일 없이 새로 시작하고, 그사이 누가 만들었으면 push 가 거절된다
+    DASHBOARD_LEASE=""
+    git worktree add -q --detach "$dir" HEAD || return 1
+    git -C "$dir" rm -rqf . || return 1
+  fi
+  rm -rf "${dir:?}/${folder}"
+  mkdir -p "${dir}/${folder}"
+  print_without_verdict_line /tmp/test-report.md > "${dir}/${folder}/report.md"
+  tail -n 400 /tmp/test-command.log > "${dir}/${folder}/command.log" 2>/dev/null
+  copy_dashboard_captures "${dir}/${folder}/captures"
+  node -e '
+const fs = require("fs");
+const [file, run, pr, verdict, exitCode, command, captureDir] = process.argv.slice(1);
+const captures = fs.existsSync(captureDir)
+  ? fs.readdirSync(captureDir, { recursive: true }).filter((name) => fs.statSync(`${captureDir}/${name}`).isFile()).sort()
+  : [];
+fs.writeFileSync(file, JSON.stringify({
+  run: Number(run) || null, pr: Number(pr), verdict: verdict, exitCode: Number(exitCode),
+  command: command, at: new Date().toISOString(), captures: captures,
+}, null, 2) + "\n");
+' "${dir}/${folder}/result.json" "$GITHUB_RUN_ID" "$PR_NUMBER" "$VERDICT" "$TEST_EXIT_CODE" "$CLAUDE_TEST_COMMAND" \
+    "${dir}/${folder}/captures" || return 1
+  git -C "$dir" add -A . || return 1
+}
+
+# 대시보드가 그릴 수 있는 그림만, 너무 크거나 많지 않게 옮긴다. 모두는 Actions 아티팩트에 있다
+copy_dashboard_captures() {
+  local target="$1" file relative count=0
+  if [ ! -d /tmp/test-captures ]; then
+    return 0
+  fi
+  while IFS= read -r file; do
+    if [ "$count" -ge "$CAPTURE_MAX_FILES" ]; then
+      echo "캡처가 ${CAPTURE_MAX_FILES}개를 넘어 나머지는 대시보드에 올리지 않아요"
+      break
+    fi
+    if [ "$(wc -c < "$file")" -gt "$CAPTURE_MAX_BYTES" ]; then
+      continue
+    fi
+    relative="${file#/tmp/test-captures/}"
+    mkdir -p "${target}/$(dirname "$relative")"
+    cp "$file" "${target}/${relative}"
+    count=$((count + 1))
+  done < <(find /tmp/test-captures -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.webp' \) | sort)
 }
 
 start_reviewer() {

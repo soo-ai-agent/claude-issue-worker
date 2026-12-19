@@ -1,0 +1,69 @@
+import { ApiError } from "@/api/common/api-error";
+import { api } from "@/api/common/client";
+import { contentsPath, fetchTextFile, type TextFile } from "@/api/contents";
+import { fetchComments } from "@/api/issue";
+import { isTestComment } from "@/features/dashboard/utils/work-rounds";
+import type { TestResult } from "@/features/tests/types/tests";
+import type { Comment, Repository, WorkflowRun, WorkflowRunList } from "@/types/github";
+
+// 엔진이 부르는 테스터 워크플로 파일 이름. 이름을 바꾸면 엔진도 찾지 못한다
+const TEST_WORKFLOW_PATH: string = "/actions/workflows/claude-test.yml";
+// 테스터가 PR 마다 마지막 결과를 두는 브랜치와 폴더. 엔진(test/test)의 DASHBOARD_BRANCH 와 같다
+const RESULT_BRANCH: string = "claude-tests";
+const RESULT_FOLDER: string = "tests";
+const RUN_COUNT: number = 50;
+
+export const testQueryKeys = {
+  runs: ["test-runs"] as const,
+  comments: (prs: readonly number[]) => ["test-comments", ...prs] as const,
+  result: (pr: number) => ["test-result", pr] as const,
+  // at 은 결과를 올린 때. 다시 돌린 실행은 번호가 같아 이것으로 새 파일을 읽는다
+  file: (pr: number, at: string, name: string) => ["test-file", pr, at, name] as const,
+  capture: (pr: number, at: string, name: string) => ["test-capture", pr, at, name] as const,
+};
+
+/** 테스트 실행입니다. 작업 저장소에 claude-test.yml 이 없으면(테스터를 쓰지 않으면) null 이에요. */
+export async function fetchTestRuns(): Promise<readonly WorkflowRun[] | null> {
+  try {
+    const list: WorkflowRunList = await api.get<WorkflowRunList>(`${TEST_WORKFLOW_PATH}/runs?per_page=${RUN_COUNT}`);
+    return list.workflow_runs;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/** PR 마다 테스터 결과 코멘트입니다. 오래된 것부터예요. */
+export async function fetchTestComments(prs: readonly number[]): Promise<ReadonlyMap<number, readonly Comment[]>> {
+  const lists: Comment[][] = await Promise.all(prs.map((pr: number) => fetchComments(pr)));
+  return new Map(prs.map((pr: number, index: number) => [pr, lists[index].filter(isTestComment)]));
+}
+
+function resultPath(pr: number, name: string): string {
+  return `${RESULT_FOLDER}/pr-${pr}/${name}`;
+}
+
+/** PR 의 마지막 테스트 결과입니다. 테스터가 아직 올리지 않았으면(예전 엔진 포함) null 이에요. */
+export async function fetchTestResult(pr: number): Promise<TestResult | null> {
+  const file: TextFile | null = await fetchTextFile(resultPath(pr, "result.json"), RESULT_BRANCH);
+  return file === null ? null : JSON.parse(file.text);
+}
+
+/** 마지막 결과와 함께 올린 글 파일(report.md, command.log)입니다. 없으면 null 이에요. */
+export async function fetchTestFile(pr: number, name: string): Promise<string | null> {
+  const file: TextFile | null = await fetchTextFile(resultPath(pr, name), RESULT_BRANCH);
+  return file === null ? null : file.text;
+}
+
+/** 캡처 그림입니다. 1MB 가 넘으면 JSON 응답이 비므로 원문으로 받아요. */
+export function fetchCapture(pr: number, name: string): Promise<Blob> {
+  return api.getBlob(contentsPath(resultPath(pr, `captures/${name}`), RESULT_BRANCH), "application/vnd.github.raw");
+}
+
+/** 기본 브랜치의 claude-test.yml 로 PR 을 한 번 테스트해요. 테스터가 쓰고, 판정하고, 다음 역할을 띄워요. */
+export async function startTest(pr: number): Promise<void> {
+  const repository: Repository = await api.get<Repository>("");
+  await api.trigger(`${TEST_WORKFLOW_PATH}/dispatches`, { ref: repository.default_branch, inputs: { pr_number: String(pr) } });
+}

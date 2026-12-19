@@ -76,6 +76,11 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 - `CLAUDE_TEST_CAPTURE_DIR` 에 폴더(예: `e2e/screenshots`)를 적으면 테스트 명령이 그 폴더에 남긴 캡처를
   Actions 아티팩트 `test-captures` 로 90일 보관하고, PR 의 테스트 코멘트에 실행 주소를 적는다.
   그 폴더는 `.gitignore` 에 넣는다. 캡처를 만드는 일은 테스트 명령이 한다. 엔진은 보관만 한다.
+- 테스터는 끝날 때마다 결과를 브랜치 `claude-tests` 의 `tests/pr-번호/` 에 덮어 올린다.
+  `result.json`, `report.md`, `command.log`(마지막 400줄), `captures/`(그림만, 한 장 2MB, 40장까지)다.
+  대시보드의 E2E 테스트 화면이 이것을 읽는다. 올리지 못해도 테스터는 멈추지 않는다.
+  캡처가 기록에 쌓이지 않게 이 브랜치는 늘 커밋 하나로 갈아 끼운다(force push).
+- 검사 명령의 출력이 브랜치에 올라가므로, 검사 명령은 토큰과 `CLAUDE_MCP_ENV` 의 값을 받지 않는다.
 - 설정 파일은 사람만 고친다. 일꾼이나 테스터가 설정 파일을 고치면 push 하지 않고 멈춘다.
   설정 파일이 테스트 명령과 테스트 경로를 정하기 때문이다.
 - 테스터가 묻지 않고 쓸 명령은 일꾼 항목의 `CLAUDE_ALLOWED_TOOLS` 를 함께 쓴다.

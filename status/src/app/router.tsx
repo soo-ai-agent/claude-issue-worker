@@ -37,6 +37,12 @@ import { NewSkillRoute } from "@/app/routes/skills/new";
 import { SkillPullsRoute } from "@/app/routes/skills/pulls";
 import { SkillsRepoRoute } from "@/app/routes/skills/repo";
 import { SkillsLayout } from "@/app/routes/skills/skills-layout";
+import { TestCapturesRoute } from "@/app/routes/tests/captures";
+import { TestsOverviewRoute } from "@/app/routes/tests/overview";
+import { TestReportsRoute } from "@/app/routes/tests/reports";
+import { TestRunsRoute } from "@/app/routes/tests/runs";
+import { TestSettingsRoute } from "@/app/routes/tests/settings";
+import { TestsLayout } from "@/app/routes/tests/tests-layout";
 import { TimelineRoute } from "@/app/routes/timeline";
 import { WorkspaceChangesRoute } from "@/app/routes/workspace/changes";
 import { WorkspaceChatRoute } from "@/app/routes/workspace/chat";
@@ -111,6 +117,17 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
           { path: "automation", Component: AutomationRoute },
           { path: "brain", Component: BrainRoute },
           { path: "eval", Component: EvalRoute },
+          {
+            path: "tests",
+            Component: TestsLayout,
+            children: [
+              { index: true, Component: TestsOverviewRoute },
+              { path: "runs", Component: TestRunsRoute },
+              { path: "reports", Component: TestReportsRoute },
+              { path: "captures", Component: TestCapturesRoute },
+              { path: "settings", Component: TestSettingsRoute },
+            ],
+          },
           {
             path: "skills",
             Component: SkillsLayout,

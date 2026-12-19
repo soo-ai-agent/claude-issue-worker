@@ -1,0 +1,100 @@
+import { type TestRow, TestVerdict } from "@/features/tests/types/tests";
+import type { Comment, WorkflowRun } from "@/types/github";
+import { StatusTone } from "@/types/status-tone";
+
+export const VERDICT_TEXT: Record<TestVerdict, string> = {
+  [TestVerdict.PASSED]: "통과",
+  [TestVerdict.FAILED]: "실패",
+  [TestVerdict.BLOCKED]: "실행 불가",
+  [TestVerdict.NONE]: "판정 없음",
+};
+
+export const VERDICT_TONE: Record<TestVerdict, StatusTone> = {
+  [TestVerdict.PASSED]: StatusTone.RUNNING,
+  [TestVerdict.FAILED]: StatusTone.FAILED,
+  [TestVerdict.BLOCKED]: StatusTone.WAITING,
+  [TestVerdict.NONE]: StatusTone.DONE,
+};
+
+// 엔진(test/test)이 결과 코멘트 제목 줄에 쓰는 글
+const VERDICT_BY_TITLE: readonly (readonly [string, TestVerdict])[] = [
+  ["✅ 통과", TestVerdict.PASSED],
+  ["❌ 실패", TestVerdict.FAILED],
+  ["⚠️ 실행 불가", TestVerdict.BLOCKED],
+];
+
+// 결과가 늦게 남아도 짝짓게, 실행이 끝난 뒤 이만큼까지 생긴 코멘트를 본다
+const COMMENT_GRACE_MS: number = 2 * 60 * 1000;
+
+/** "claude-test PR #12" 실행의 PR 번호입니다. */
+export function prOfTestRun(run: WorkflowRun): number | null {
+  const match: RegExpExecArray | null = /PR #(\d+)\s*$/i.exec(run.display_title);
+  return match === null ? null : Number(match[1]);
+}
+
+/** 테스터 결과 코멘트 제목 줄의 판정입니다. */
+export function verdictOfComment(comment: Comment): TestVerdict {
+  const title: string = comment.body.split("\n")[0];
+  return VERDICT_BY_TITLE.find(([text]: readonly [string, TestVerdict]) => title.includes(text))?.[1] ?? TestVerdict.NONE;
+}
+
+/** 엔진의 판정 낱말(result.json)을 판정으로 바꿉니다. */
+export function verdictOfWord(word: string): TestVerdict {
+  return Object.values(TestVerdict).find((verdict: TestVerdict) => verdict === word) ?? TestVerdict.NONE;
+}
+
+/**
+ * 실행이 남긴 결과 코멘트입니다. 숨은 표시(<!-- claude-run:번호 -->)로 짝짓고,
+ * 표시가 없는 예전 코멘트는 실행이 시작한 뒤부터 끝나고 조금 뒤까지 생긴 첫 코멘트로 봅니다.
+ *
+ * @param run - 테스트 실행.
+ * @param comments - 그 PR 의 테스터 결과 코멘트. 오래된 것부터입니다.
+ */
+export function commentOfRun(run: WorkflowRun, comments: readonly Comment[]): Comment | undefined {
+  // 다시 돌린 실행은 번호가 같으므로 마지막 시도의 코멘트를 본다
+  const marked: Comment | undefined = comments.findLast((comment: Comment) => comment.body.includes(`<!-- claude-run:${run.id} -->`));
+  if (marked !== undefined) {
+    return marked;
+  }
+  const start: number = Date.parse(run.run_started_at);
+  const end: number = run.status === "completed" ? Date.parse(run.updated_at) + COMMENT_GRACE_MS : Infinity;
+  return comments.find((comment: Comment) => {
+    const at: number = Date.parse(comment.created_at);
+    return !comment.body.includes("<!-- claude-run:") && at >= start && at <= end;
+  });
+}
+
+/**
+ * 테스트 실행마다 PR, 결과 코멘트, 판정을 붙입니다.
+ *
+ * @param runs - claude-test 실행. 최근 것부터입니다.
+ * @param commentsByPr - PR 번호마다 테스터 결과 코멘트.
+ */
+export function testRows(runs: readonly WorkflowRun[], commentsByPr: ReadonlyMap<number, readonly Comment[]>): TestRow[] {
+  return runs.map((run: WorkflowRun): TestRow => {
+    const pr: number | null = prOfTestRun(run);
+    const comment: Comment | undefined = pr === null ? undefined : commentOfRun(run, commentsByPr.get(pr) ?? []);
+    return { run: run, pr: pr, comment: comment, verdict: comment === undefined ? TestVerdict.NONE : verdictOfComment(comment) };
+  });
+}
+
+/** 끝난 실행의 판정 수입니다. 도는 실행은 세지 않아요. */
+export function verdictCounts(rows: readonly TestRow[]): Record<TestVerdict, number> {
+  const counts: Record<TestVerdict, number> = {
+    [TestVerdict.PASSED]: 0, [TestVerdict.FAILED]: 0, [TestVerdict.BLOCKED]: 0, [TestVerdict.NONE]: 0,
+  };
+  for (const row of rows) {
+    if (row.run.status === "completed") {
+      counts[row.verdict] += 1;
+    }
+  }
+  return counts;
+}
+
+/** 걸린 시간을 "3분 20초" 처럼 씁니다. 도는 중이면 지금까지입니다. */
+export function durationText(run: WorkflowRun, now: number): string {
+  const end: number = run.status === "completed" ? Date.parse(run.updated_at) : now;
+  const seconds: number = Math.max(0, Math.round((end - Date.parse(run.run_started_at)) / 1000));
+  const minutes: number = Math.floor(seconds / 60);
+  return minutes === 0 ? `${seconds}초` : `${minutes}분 ${seconds % 60}초`;
+}

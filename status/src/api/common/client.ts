@@ -66,6 +66,12 @@ export const api = {
     return response.text();
   },
 
+  /** 그림처럼 글이 아닌 파일을 받습니다. accept 로 원문(raw)을 달라고 해요. */
+  async getBlob(path: string, accept: string): Promise<Blob> {
+    const response: Response = await send("GET", path, null, accept);
+    return response.blob();
+  },
+
   async post<T, D>(path: string, data: D): Promise<T> {
     const response: Response = await send("POST", path, JSON.stringify(data));
     return response.json();
