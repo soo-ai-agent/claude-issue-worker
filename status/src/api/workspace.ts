@@ -157,8 +157,8 @@ export function fetchFileView(branch: string, path: string): Promise<string> {
   );
 }
 
-/** 기준 브랜치에서 작업 공간 브랜치까지 바뀐 파일입니다. */
-export async function fetchChanges(base: string, branch: string): Promise<readonly ChangedFile[]> {
+/** 기준 브랜치에서 작업 공간 브랜치까지 바뀐 파일입니다. 브랜치가 아직 없으면 null 입니다. */
+export async function fetchChanges(base: string, branch: string): Promise<readonly ChangedFile[] | null> {
   try {
     const comparison: { files?: ChangedFile[] } = await api.get(
       `/compare/${encodeURIComponent(base)}...${encodeURIComponent(branch)}`,
@@ -166,7 +166,7 @@ export async function fetchChanges(base: string, branch: string): Promise<readon
     return comparison.files ?? [];
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
-      return [];
+      return null;
     }
     throw error;
   }
