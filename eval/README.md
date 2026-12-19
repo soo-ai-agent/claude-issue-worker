@@ -1,7 +1,7 @@
 # eval — 스킬 Eval
 
 > 하는 일: `.claude/evals/<스킬>` 의 사례로 `.claude/skills/<스킬>` 을 채점하고, 기본 브랜치의 마지막 결과보다 떨어진 PR 을 막는다<br>
-> 띄우는 곳: 작업 저장소의 `claude-eval.yml` (스킬이나 사례를 고친 PR, 기본 브랜치 push, 손으로 실행)
+> 띄우는 곳: 작업 저장소의 `claude-eval.yml` (스킬이나 사례를 고친 PR, 기본 브랜치 push, 손으로 실행, 대시보드 「Eval」 화면의 「Eval 돌리기」)
 
 ## 흐름
 
@@ -87,6 +87,11 @@ PR 결과는 추이와 다음 PR 의 기준을 바꾸지 않는다. 포크에서
 3. PR 에서 `claude-eval` 이 같은 모델, 채점 모델, 반복으로 다시 돌려 기본 브랜치 결과와 견준다.  
    결과는 `pr/<번호>.json` 에 남아 대시보드에서 후보로 고를 수 있다.  
    기준 하나라도 `CLAUDE_EVAL_MARGIN` 을 넘게 떨어지면 체크가 실패한다. PR 이 사례까지 고쳤으면 그 사실을 보고에 적는다.
+
+엔진은 `github.token` 으로 PR 을 열고 머지한다. 이 토큰이 일으킨 이벤트는 다른 워크플로를 띄우지 않으므로,
+일꾼이 `.claude/skills` 나 `.claude/evals` 를 고친 PR 을 열거나 고치면 `claude-eval.yml` 을 PR 브랜치에서
+`pr_number` 와 함께 `workflow_dispatch` 로 직접 띄운다. 자동 병합 관문이 그런 PR 을 기본 브랜치로 머지하면 기본 브랜치에서 한 번 더 띄워
+결과를 쌓는다. 워크플로 파일 이름이 다르면 `CLAUDE_EVAL_WORKFLOW` 로 알려 준다.
 
 로컬에서 전후를 견줄 때는 앞선 요약을 `EVAL_BASELINE` 으로 준다.
 

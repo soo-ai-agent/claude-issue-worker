@@ -11,7 +11,13 @@ on:
   push:
     branches: [main] # 기본 브랜치 이름으로 바꿔요
     paths: [".claude/skills/**", ".claude/evals/**"]
+  # 엔진의 일꾼은 github.token 으로 PR 을 열어 pull_request 가 뜨지 않아요. 그래서 PR 브랜치에서 pr_number 를 주고 이걸 띄워요
   workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 결과를 남길 PR 번호. 비우면 기본 브랜치 결과로 채점해요
+        type: string
+        default: ""
 
 jobs:
   eval:
@@ -21,7 +27,7 @@ jobs:
       issues: write
     uses: soo-ai-agent/claude-issue-worker/.github/workflows/eval.yml@main
     with:
-      pr_number: ${{ github.event.pull_request.number || '' }}
+      pr_number: ${{ github.event.pull_request.number || inputs.pr_number || '' }}
       save: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

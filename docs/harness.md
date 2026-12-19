@@ -37,7 +37,10 @@ Claude Code 는 저장소 맨 위의 `CLAUDE.md` 를 실행할 때마다 읽는�
 - 루트, 홈, 현재 폴더, 상위 폴더 전체를 지우는 `rm -r` (`rm -rf /`, `rm -rf ~`, `rm -rf .`, `rm -rf *` 등)과 체크포인트가 든 `.git` 을 지우는 `rm -r`
 - `git push --force`, `git push -f`, `git push origin +main` (`--force-with-lease` 는 막지 않는다)
 - `git -C <폴더> reset --hard` 처럼 전역 옵션이 낀 경우도 똑같이 막는다
-- `git reset --hard`, `git clean -f`, `git checkout -- .`
+- `git reset --hard`, `git clean -f`/`--force`, `git checkout -- .`, `git checkout .`, `git checkout -f`,
+  `git restore .` (`--worktree` 없이 `--staged` 만 쓰면 막지 않는다)
+- `git push --delete`, `git push -d`, `git push origin :main` 같은 원격 브랜치 지우기, `git branch -D`, `git branch -d --force`
+- 체크포인트를 지울 수 있는 `git update-ref -d`, 넣어 둔 변경을 지우는 `git stash drop`, `git stash clear`
 - `DROP TABLE`, `DROP DATABASE`, `chmod -R 777`
 
 `rm -rf node_modules` 처럼 폴더 하나를 지우는 명령과 엔진이 쓰는 `git add`, `git commit`, `git status`,
@@ -50,15 +53,16 @@ Claude Code 는 저장소 맨 위의 `CLAUDE.md` 를 실행할 때마다 읽는�
 ### 체크포인트 되돌리기
 
 `guard-edit.sh` 는 편집 직전마다 `git stash create` 로 작업 트리를 커밋 하나로 만들어
-`refs/claude/checkpoints/<epoch>-<n>` ref 에 남긴다. 작업 트리와 stash 목록은 바뀌지 않는다.
+`refs/claude/checkpoints/<epoch>-<n>` ref(`<n>` 은 `001` 처럼 세 자리)에 남긴다. 작업 트리와 stash 목록은 바뀌지 않는다.
 바뀐 것이 없으면 `HEAD` 를 남긴다. 최근 50개만 두고, 체크포인트를 만들지 못해도 편집은 막지 않는다.
 
 ```bash
 bash .claude/hooks/restore.sh                          # 최근 것부터 시각과 바뀐 파일 수
-bash .claude/hooks/restore.sh restore 1766100000-1     # 그 시점의 변경을 작업 트리에 다시 얹는다
+bash .claude/hooks/restore.sh restore 1766100000-001   # 그 시점의 변경을 작업 트리에 다시 얹는다
 ```
 
 - `restore` 는 `git stash apply` 다. 지금 작업 트리와 겹치면 git 이 충돌을 알리고 멈춘다.
+- 번호는 `1766100000-1` 처럼 0 을 빼고 적어도 된다.
 - `HEAD` 를 남긴 체크포인트는 되돌릴 변경이 없다고 알리고 끝난다.
 - ref 는 `refs/claude/` 아래라 브랜치를 push 해도 올라가지 않는다.
 

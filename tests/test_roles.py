@@ -155,6 +155,15 @@ class RolesTest(unittest.TestCase):
 
         self.assertEqual(len(run.started("claude-review.yml")), 1)
 
+    def test_일꾼이_스킬을_고치면_PR_브랜치에서_Eval_을_띄운다(self):
+        run = self.work_on_issue(files={".github/workflows/claude-eval.yml": ""},
+                                 CLAUDE_WRITES=".claude/skills/a/SKILL.md")
+
+        started = run.started("claude-eval.yml")
+        self.assertEqual(len(started), 1)
+        self.assertEqual(json.loads(started[0].split(" ", 2)[2]),
+                         {"ref": "claude/issue-5", "inputs": {"pr_number": "17"}})
+
     def test_일꾼이_설정_파일을_고치면_올리지_않는다(self):
         run = self.work_on_issue(settings=TESTER_SETTINGS, CLAUDE_WRITES="src/a.ts .github/claude.yml")
 

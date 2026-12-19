@@ -9,7 +9,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY, issuePath } from "@/config/dashboard";
 import { ApiError } from "@/api/common/api-error";
-import { EVAL_BRANCH } from "@/api/eval";
+import { EVAL_BRANCH, EVAL_WORKFLOW } from "@/api/eval";
 import { hasClaudeLabel } from "@/api/issue";
 import { CaseDrawer } from "@/features/eval/components/case-drawer";
 import { CaseMatrix, RegressionHotspots } from "@/features/eval/components/case-matrix";
@@ -22,6 +22,7 @@ import { useGetEvalHistory } from "@/features/eval/hooks/use-get-eval-history";
 import { useGetEvalPulls } from "@/features/eval/hooks/use-get-eval-pulls";
 import { useGetEvalResult } from "@/features/eval/hooks/use-get-eval-result";
 import { useGetEvalSkills } from "@/features/eval/hooks/use-get-eval-skills";
+import { useRunEval } from "@/features/eval/hooks/use-run-eval";
 import {
   type CaseDiff,
   Criterion,
@@ -136,6 +137,46 @@ function FixButton({ skill }: { skill: string }): JSX.Element {
               : null}
             {createFix.isSuccess && !hasClaudeLabel(createFix.data)
               ? <p role="alert">#{createFix.data.number} 를 만들었지만 토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. Claude 가 맡지 않아요.</p>
+              : null}
+          </ConfirmDialog>
+        )
+        : null}
+    </>
+  );
+}
+
+function RunEvalButton(): JSX.Element {
+  const [isAsking, setIsAsking] = useState<boolean>(false);
+  const runEval: UseMutationResult<void, Error, void> = useRunEval();
+  function confirm(): void {
+    runEval.mutate(undefined, { onSuccess: (): void => setIsAsking(false) });
+  }
+  return (
+    <>
+      {runEval.isSuccess
+        ? (
+          <span className={styles.note}>
+            Eval 을 띄웠어요. 몇 분 뒤 결과가 쌓이면 새로 고쳐 주세요.{" "}
+            <a href={`https://github.com/${REPOSITORY}/actions/workflows/${EVAL_WORKFLOW}`}>실행 보기</a>
+          </span>
+        )
+        : null}
+      <button type="button" onClick={(): void => setIsAsking(true)}>Eval 돌리기</button>
+      {isAsking
+        ? (
+          <ConfirmDialog
+            title="기본 브랜치에서 Eval 을 돌릴까요?"
+            confirmLabel="Eval 돌리기"
+            isPending={runEval.isPending}
+            onConfirm={confirm}
+            onClose={(): void => setIsAsking(false)}
+          >
+            <p>
+              기본 브랜치의 모든 스킬을 설정 › 이슈 자동화의 「스킬 Eval」 값으로 채점하고 결과를 기록 브랜치에 쌓아요.
+              사례 수 × 반복 횟수만큼 Claude 를 불러 비용이 들어요. 코드 리뷰 사례 5개를 1번씩 돌리면 약 $0.6 이었어요.
+            </p>
+            {runEval.isError
+              ? <p role="alert">Eval 을 띄우지 못했어요. 작업 저장소에 {EVAL_WORKFLOW} 가 있는지, 토큰에 Actions 쓰기 권한이 있는지 확인해 주세요.</p>
               : null}
           </ConfirmDialog>
         )
@@ -372,12 +413,13 @@ export function EvalRoute(): JSX.Element {
             </select>
           )
           : null}
+        <RunEvalButton />
       </PageHeader>
       {skill === undefined
         ? (
           <p className={styles.empty}>
             아직 결과가 없어요. 작업 저장소에 <code>.claude/evals/&lt;스킬&gt;</code> 사례와 <code>.github/workflows/claude-eval.yml</code> 을 두면
-            기본 브랜치에 스킬 변경이 들어갈 때마다 결과가 쌓여요.
+            기본 브랜치에 스킬 변경이 들어갈 때마다 결과가 쌓여요. 「Eval 돌리기」로 지금 바로 채워도 돼요.
           </p>
         )
         : <SkillEval key={skill} skill={skill} />}

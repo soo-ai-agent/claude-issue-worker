@@ -11,6 +11,11 @@ if [ -z "$REVIEW_WORKFLOW" ]; then
   REVIEW_WORKFLOW="claude-review.yml"
 fi
 
+EVAL_WORKFLOW="$CLAUDE_EVAL_WORKFLOW"
+if [ -z "$EVAL_WORKFLOW" ]; then
+  EVAL_WORKFLOW="claude-eval.yml"
+fi
+
 if [ -z "$REVIEW_TITLE" ]; then
   REVIEW_TITLE="🔍 Claude 코드 리뷰"
 fi
@@ -36,6 +41,23 @@ start_next_role_after_work() {
   fi
   NEXT_ROLE_ERROR="리뷰어(${REVIEW_WORKFLOW})를 띄우지 못했어요. Actions 탭에서 직접 띄워 주세요."
   start_workflow "$REVIEW_WORKFLOW" "pr_number=${pr_number}"
+}
+
+# github.token 으로 올린 push 와 연 PR 은 claude-eval 의 pull_request 를 띄우지 않아요.
+# 스킬이나 평가 사례를 고쳤으면 PR 브랜치에서 직접 띄우고, 결과를 이 PR 의 결과로 남기게 해요
+start_eval_if_skills_changed() {
+  local pr_number="$1" branch="$2" since_commit="$3"
+  if [ ! -f ".github/workflows/${EVAL_WORKFLOW}" ]; then
+    return 0
+  fi
+  if [ -z "$(git diff --name-only "$since_commit" HEAD -- .claude/skills .claude/evals)" ]; then
+    return 0
+  fi
+  if WORKFLOW_REF="$branch" start_workflow "$EVAL_WORKFLOW" "pr_number=${pr_number}"; then
+    echo "스킬이 바뀌어 Eval(${EVAL_WORKFLOW})을 띄웠어요"
+  else
+    echo "⚠ Eval(${EVAL_WORKFLOW})을 띄우지 못했어요. Actions 탭에서 ${branch} 로 직접 띄워 주세요." >&2
+  fi
 }
 
 start_next_role_after_test() {

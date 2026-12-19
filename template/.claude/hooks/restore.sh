@@ -6,6 +6,8 @@
 checkpoint_ref() {
   case "$1" in
     refs/claude/checkpoints/*) printf '%s' "$1" ;;
+    # guard-edit.sh 는 번호를 세 자리로 채워요(001). 1766100000-1 처럼 적어도 찾아요
+    *-[0-9] | *-[0-9][0-9]) printf 'refs/claude/checkpoints/%s-%03d' "${1%-*}" "$((10#${1##*-}))" ;;
     *) printf 'refs/claude/checkpoints/%s' "$1" ;;
   esac
 }
