@@ -1,15 +1,24 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { type FormEvent, type JSX, useState } from "react";
 
+import { hasClaudeLabel } from "@/api/issue";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
-import type { Comment } from "@/types/github";
+import type { Comment, Issue } from "@/types/github";
 import styles from "@styles/features/dashboard/components/comment-form.module.css";
 
-/** 이슈에 코멘트를 남기는 칸입니다. 엔진의 질문에 답하거나 계획을 고쳐 달라고 할 때 씁니다. */
-export function CommentForm({ issueNumber }: { issueNumber: number }): JSX.Element {
+/**
+ * 이슈에 코멘트를 남기는 칸입니다. 엔진의 질문에 답하거나 계획을 고쳐 달라고 할 때 씁니다.
+ *
+ * 엔진은 claude 라벨이 붙은 열린 이슈의 코멘트만 읽으므로, 그 밖의 이슈에는 칸 대신 안내를 보여 줍니다.
+ */
+export function CommentForm({ issue }: { issue: Issue }): JSX.Element {
   const [body, setBody] = useState<string>("");
-  const create: UseMutationResult<Comment, Error, string> = useCreateComment(issueNumber);
+  const create: UseMutationResult<Comment, Error, string> = useCreateComment(issue.number);
+
+  if (issue.state !== "open" || !hasClaudeLabel(issue)) {
+    return <p className={styles.form}>닫혔거나 claude 라벨이 없는 이슈라 코멘트를 남겨도 Claude 가 이어서 일하지 않아요.</p>;
+  }
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();

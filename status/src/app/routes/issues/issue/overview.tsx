@@ -32,7 +32,7 @@ export function IssueOverviewRoute(): JSX.Element {
       <ul>
         {checklist.map((item: string) => <li key={item}>{item}</li>)}
       </ul>
-      <CommentForm issueNumber={detail.issue.number} />
+      <CommentForm issue={detail.issue} />
     </section>
   );
 }

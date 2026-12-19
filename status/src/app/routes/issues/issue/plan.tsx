@@ -11,7 +11,7 @@ export function IssuePlanRoute(): JSX.Element {
   return (
     <>
       <CommentList comments={detail.comments.filter(isPlanComment)} emptyText="아직 계획이 없어요." />
-      <CommentForm issueNumber={detail.issue.number} />
+      <CommentForm issue={detail.issue} />
     </>
   );
 }
