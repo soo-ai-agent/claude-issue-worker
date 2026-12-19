@@ -1,0 +1,78 @@
+import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
+import { type JSX, useState } from "react";
+
+import type { SkillFileChange, SkillsRepository } from "@/api/shared-skills";
+import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useChangeSettings } from "@/features/settings/hooks/use-change-settings";
+import { useGetSkillChanges } from "@/features/settings/hooks/use-get-skill-changes";
+import styles from "@styles/app/routes/settings/settings.module.css";
+
+function ChangeList({ repo, base, head }: { repo: string; base: string; head: string }): JSX.Element {
+  const changesQuery: UseQueryResult<readonly SkillFileChange[], Error> = useGetSkillChanges(repo, base, head);
+  if (base === "") {
+    return <p>지금은 기본 브랜치를 따라가요. 최신 커밋으로 고정하면 스킬 저장소가 바뀌어도 이 버전을 계속 써요.</p>;
+  }
+  if (changesQuery.isPending) {
+    return <p role="status">바뀐 파일을 읽는 중이에요.</p>;
+  }
+  if (changesQuery.isLoadingError) {
+    return <QueryErrorNotice error={changesQuery.error} />;
+  }
+  if (changesQuery.data.length === 0) {
+    return <p>skills/ 아래에서 바뀐 파일이 없어요.</p>;
+  }
+  return (
+    <ul className={styles.code}>
+      {changesQuery.data.map((file: SkillFileChange) => <li key={file.filename}>{file.status} {file.filename}</li>)}
+    </ul>
+  );
+}
+
+/** 고정한 버전과 기본 브랜치의 최신 커밋을 보여 주고, 최신으로 올립니다. */
+export function SkillsVersionCard(props: { repo: string; pinnedRef: string; skillsRepository: SkillsRepository }): JSX.Element {
+  const { repository, headSha } = props.skillsRepository;
+  const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
+  const [isUpgrading, setIsUpgrading] = useState<boolean>(false);
+  const isLatest: boolean = props.pinnedRef === headSha;
+  return (
+    <section className={styles.card}>
+      <h3>버전</h3>
+      <p>
+        지금 버전: <span className={styles.code}>{props.pinnedRef === "" ? `기본 브랜치(${repository.default_branch})` : props.pinnedRef}</span>
+      </p>
+      <p>
+        {repository.default_branch} 최신: <span className={styles.code}>{headSha === "" ? "커밋 없음" : headSha.slice(0, 7)}</span>
+      </p>
+      <div className={styles.row}>
+        <button
+          type="button"
+          data-variant="primary"
+          disabled={isLatest || headSha === "" || save.isPending}
+          onClick={(): void => setIsUpgrading(true)}
+        >
+          최신으로 올리기
+        </button>
+        <span role="status">
+          {isLatest ? "최신 버전을 쓰고 있어요." : null}
+          {save.isSuccess ? " .github/claude.yml 에 커밋했어요." : null}
+        </span>
+      </div>
+      {save.isError ? <QueryErrorNotice error={save.error} /> : null}
+      {isUpgrading
+        ? (
+          <ConfirmDialog
+            title="스킬을 최신으로 올릴까요?"
+            confirmLabel="올리기"
+            isPending={save.isPending}
+            onClose={(): void => setIsUpgrading(false)}
+            onConfirm={(): void => save.mutate({ CLAUDE_SKILLS_REF: headSha }, { onSettled: (): void => setIsUpgrading(false) })}
+          >
+            <ChangeList repo={props.repo} base={props.pinnedRef} head={headSha} />
+            <p>CLAUDE_SKILLS_REF 를 {headSha.slice(0, 7)} 로 바꿔 커밋해요. 다음 실행부터 이 버전의 스킬을 써요.</p>
+          </ConfirmDialog>
+        )
+        : null}
+    </section>
+  );
+}
