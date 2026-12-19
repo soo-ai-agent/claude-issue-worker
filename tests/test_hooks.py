@@ -50,7 +50,8 @@ class HooksTest(unittest.TestCase):
                         "git push origin +main", "git -C sub reset --hard", "rm -rf .git", "git -C . checkout .",
                         "git -C . restore .", "git -C . clean --force", "git -C . checkout -f",
                         "git -C . push origin --delete main", "git -C . push origin :main", "git -C . branch -D x",
-                        "git -C . update-ref -d refs/claude/checkpoints/1-001", "git -C . stash drop"):
+                        "git -C . update-ref -d refs/claude/checkpoints/1-001", "git -C . stash drop",
+                        "git restore --staged --worktree .", "git branch -d --force x"):
             with self.subTest(command=command):
                 done = self.bash(command)
 

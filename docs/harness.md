@@ -38,8 +38,8 @@ Claude Code 는 저장소 맨 위의 `CLAUDE.md` 를 실행할 때마다 읽는�
 - `git push --force`, `git push -f`, `git push origin +main` (`--force-with-lease` 는 막지 않는다)
 - `git -C <폴더> reset --hard` 처럼 전역 옵션이 낀 경우도 똑같이 막는다
 - `git reset --hard`, `git clean -f`/`--force`, `git checkout -- .`, `git checkout .`, `git checkout -f`,
-  `git restore .` (`--staged` 만 쓰면 막지 않는다)
-- `git push --delete`, `git push -d`, `git push origin :main` 같은 원격 브랜치 지우기, `git branch -D`
+  `git restore .` (`--worktree` 없이 `--staged` 만 쓰면 막지 않는다)
+- `git push --delete`, `git push -d`, `git push origin :main` 같은 원격 브랜치 지우기, `git branch -D`, `git branch -d --force`
 - 체크포인트를 지울 수 있는 `git update-ref -d`, 넣어 둔 변경을 지우는 `git stash drop`, `git stash clear`
 - `DROP TABLE`, `DROP DATABASE`, `chmod -R 777`
 
