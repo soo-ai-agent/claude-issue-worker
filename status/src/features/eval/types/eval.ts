@@ -21,6 +21,8 @@ export interface EvalPoint {
   readonly allGatesPass: number | null;
   readonly judgeRepro: number | null;
   readonly latencyP50: number | null;
+  // 비용 한도나 인증 문제로 일부만 돈 막음 결과. 예전 줄에는 없어 false 로 읽습니다
+  readonly partial: boolean;
 }
 
 export interface EvalFailure {
@@ -64,7 +66,6 @@ export interface EvalSummary extends EvalPoint {
   readonly skill: string;
   readonly pr: number | null;
   readonly margin: number;
-  readonly partial: boolean;
   readonly cases: readonly EvalCase[];
 }
 

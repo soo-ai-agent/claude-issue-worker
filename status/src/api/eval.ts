@@ -1,19 +1,38 @@
+import { ApiError } from "@/api/common/api-error";
 import { api } from "@/api/common/client";
-import { fetchFolder, fetchTextFile, type TextFile } from "@/api/contents";
+import { contentsPath, fetchFolder } from "@/api/contents";
 import type { EvalCase, EvalGrader, EvalPoint, EvalSource, EvalSummary } from "@/features/eval/types/eval";
+import { uniqueHistory } from "@/features/eval/utils/compare";
 import { resultPathOf, sourceParamOf } from "@/features/eval/utils/source";
 import type { ContentEntry, Repository } from "@/types/github";
 
 /** 엔진의 eval 역할이 기본 브랜치의 결과를 쌓는 브랜치입니다. */
 export const EVAL_BRANCH: string = "claude-eval";
 
-/** 작업 저장소에 복사해 두는 Eval 워크플로입니다. */
+/** 작업 저장소에 복사해 두는 Eval 워크플로입니다. 설정의 CLAUDE_EVAL_WORKFLOW 로 바꿀 수 있습니다. */
 export const EVAL_WORKFLOW: string = "claude-eval.yml";
 
-/** 기본 브랜치에서 claude-eval 을 한 번 띄웁니다. 결과는 몇 분 뒤 기록 브랜치에 쌓입니다. */
-export async function runEval(): Promise<void> {
+/** 설정에 적은 Eval 워크플로 파일 이름입니다. 엔진의 next-role.sh, watch 와 같은 값을 씁니다. */
+export function evalWorkflowOf(values: Readonly<Record<string, string>>): string {
+  return values.CLAUDE_EVAL_WORKFLOW || EVAL_WORKFLOW;
+}
+
+/** 기본 브랜치에서 Eval 워크플로를 한 번 띄웁니다. 결과는 몇 분 뒤 기록 브랜치에 쌓입니다. */
+export async function runEval(workflow: string): Promise<void> {
   const repository: Repository = await api.get<Repository>("");
-  await api.trigger<{ ref: string }>(`/actions/workflows/${EVAL_WORKFLOW}/dispatches`, { ref: repository.default_branch });
+  await api.trigger<{ ref: string }>(`/actions/workflows/${encodeURIComponent(workflow)}/dispatches`, { ref: repository.default_branch });
+}
+
+// 결과 파일은 1MB 를 넘을 수 있다. JSON 응답은 그때 content 가 비어, 원문(raw)으로 받는다. 없으면 null
+async function fetchEvalFile(path: string): Promise<string | null> {
+  try {
+    return await api.getText(contentsPath(path, EVAL_BRANCH), "application/vnd.github.raw");
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 // 엔진의 margin 기본값. 예전 결과에는 margin 이 없다
@@ -41,6 +60,7 @@ function pointOf(raw: RawPoint): EvalPoint {
     allGatesPass: raw.allGatesPass ?? null,
     judgeRepro: raw.judgeRepro ?? null,
     latencyP50: raw.latencyP50 ?? null,
+    partial: raw.partial ?? false,
   };
 }
 
@@ -62,7 +82,6 @@ function summaryOf(raw: RawSummary): EvalSummary {
     skill: raw.skill,
     pr: raw.pr ?? null,
     margin: raw.margin ?? DEFAULT_MARGIN,
-    partial: raw.partial ?? false,
     cases: raw.cases.map(caseOf),
   };
 }
@@ -74,14 +93,14 @@ export async function fetchEvalSkills(): Promise<readonly string[]> {
 }
 
 export async function fetchEvalHistory(skill: string): Promise<readonly EvalPoint[]> {
-  const file: TextFile | null = await fetchTextFile(`results/${skill}/history.json`, EVAL_BRANCH);
-  return file === null ? [] : (JSON.parse(file.text) as RawPoint[]).map(pointOf);
+  const text: string | null = await fetchEvalFile(`results/${skill}/history.json`);
+  return text === null ? [] : uniqueHistory((JSON.parse(text) as RawPoint[]).map(pointOf));
 }
 
 /** 결과 하나입니다. 기본 브랜치 최신, 커밋, PR 의 결과를 읽습니다. 없으면 null 입니다. */
 export async function fetchEvalResult(skill: string, source: EvalSource): Promise<EvalSummary | null> {
-  const file: TextFile | null = await fetchTextFile(resultPathOf(skill, source), EVAL_BRANCH);
-  return file === null ? null : summaryOf(JSON.parse(file.text));
+  const text: string | null = await fetchEvalFile(resultPathOf(skill, source));
+  return text === null ? null : summaryOf(JSON.parse(text));
 }
 
 /** 결과가 남은 PR 번호입니다. 최근 PR 이 먼저입니다. */
@@ -95,6 +114,5 @@ export async function fetchEvalPulls(skill: string): Promise<readonly number[]> 
 }
 
 export async function fetchEvalFailures(skill: string): Promise<string> {
-  const file: TextFile | null = await fetchTextFile(`results/${skill}/failures.md`, EVAL_BRANCH);
-  return file === null ? "" : file.text;
+  return (await fetchEvalFile(`results/${skill}/failures.md`)) ?? "";
 }

@@ -9,7 +9,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY, issuePath } from "@/config/dashboard";
 import { ApiError } from "@/api/common/api-error";
-import { EVAL_BRANCH, EVAL_WORKFLOW } from "@/api/eval";
+import { EVAL_BRANCH, evalWorkflowOf } from "@/api/eval";
 import { hasClaudeLabel } from "@/api/issue";
 import { CaseDrawer } from "@/features/eval/components/case-drawer";
 import { CaseMatrix, RegressionHotspots } from "@/features/eval/components/case-matrix";
@@ -23,6 +23,7 @@ import { useGetEvalPulls } from "@/features/eval/hooks/use-get-eval-pulls";
 import { useGetEvalResult } from "@/features/eval/hooks/use-get-eval-result";
 import { useGetEvalSkills } from "@/features/eval/hooks/use-get-eval-skills";
 import { useRunEval } from "@/features/eval/hooks/use-run-eval";
+import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import {
   type CaseDiff,
   Criterion,
@@ -43,6 +44,7 @@ import {
   isSameCondition,
   judgeRates,
   kpisOf,
+  previousPointOf,
   regressionCount,
   trendPoints,
 } from "@/features/eval/utils/compare";
@@ -147,9 +149,10 @@ function FixButton({ skill }: { skill: string }): JSX.Element {
 
 function RunEvalButton(): JSX.Element {
   const [isAsking, setIsAsking] = useState<boolean>(false);
-  const runEval: UseMutationResult<void, Error, void> = useRunEval();
+  const runEval: UseMutationResult<void, Error, string> = useRunEval();
+  const workflow: string = evalWorkflowOf(useGetSettings().data?.values ?? {});
   function confirm(): void {
-    runEval.mutate(undefined, { onSuccess: (): void => setIsAsking(false) });
+    runEval.mutate(workflow, { onSuccess: (): void => setIsAsking(false) });
   }
   return (
     <>
@@ -157,7 +160,7 @@ function RunEvalButton(): JSX.Element {
         ? (
           <span className={styles.note}>
             Eval 을 띄웠어요. 몇 분 뒤 결과가 쌓이면 새로 고쳐 주세요.{" "}
-            <a href={`https://github.com/${REPOSITORY}/actions/workflows/${EVAL_WORKFLOW}`}>실행 보기</a>
+            <a href={`https://github.com/${REPOSITORY}/actions/workflows/${workflow}`}>실행 보기</a>
           </span>
         )
         : null}
@@ -172,11 +175,12 @@ function RunEvalButton(): JSX.Element {
             onClose={(): void => setIsAsking(false)}
           >
             <p>
-              기본 브랜치의 모든 스킬을 설정 › 이슈 자동화의 「스킬 Eval」 값으로 채점하고 결과를 기록 브랜치에 쌓아요.
+              기본 브랜치에서 평가 사례(<code>.claude/evals/&lt;스킬&gt;</code>)가 있는 스킬만 설정 › 이슈 자동화의 「스킬 Eval」 값으로 채점하고 결과를 기록 브랜치에 쌓아요.
+              사례가 하나도 없으면 실행은 아무것도 채점하지 않고 끝나요.
               사례 수 × 반복 횟수만큼 Claude 를 불러 비용이 들어요. 코드 리뷰 사례 5개를 1번씩 돌리면 약 $0.6 이었어요.
             </p>
             {runEval.isError
-              ? <p role="alert">Eval 을 띄우지 못했어요. 작업 저장소에 {EVAL_WORKFLOW} 가 있는지, 토큰에 Actions 쓰기 권한이 있는지 확인해 주세요.</p>
+              ? <p role="alert">Eval 을 띄우지 못했어요. 작업 저장소에 {workflow} 가 있는지, 토큰에 Actions 쓰기 권한이 있는지 확인해 주세요.</p>
               : null}
           </ConfirmDialog>
         )
@@ -196,8 +200,9 @@ interface CompareProps {
 
 function Compare({ skill, candidate, candidateSource, baseline, baselineSource, history }: CompareProps): JSX.Element {
   const [openCase, setOpenCase] = useState<string | null>(null);
-  // 조건이 다르면 차이가 스킬 탓인지 알 수 없어, 칸의 회귀를 세지 않는다
-  const comparable: EvalSummary | null = baseline !== null && isSameCondition(candidate, baseline) ? baseline : null;
+  // 조건이 다르거나 한쪽이 막음(일부만 돎)이면 차이가 스킬 탓인지 알 수 없어, 칸의 회귀를 세지 않는다
+  const isBlocked: boolean = candidate.partial || baseline?.partial === true;
+  const comparable: EvalSummary | null = baseline !== null && !isBlocked && isSameCondition(candidate, baseline) ? baseline : null;
   const columns: MatrixColumn[] = columnsOf(candidate, comparable);
   const diffs: CaseDiff[] = diffCases(candidate, comparable, columns);
   const regressions: number = regressionCount(diffs);
@@ -234,7 +239,10 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
         </div>
         {candidate.partial ? <p className={styles.warn}>비용 한도나 인증 문제로 일부만 돈 결과예요.</p> : null}
         {baseline === null ? <p className={styles.note}>견줄 기준 결과가 없어 후보만 보여 줘요.</p> : null}
-        {baseline !== null && comparable === null
+        {baseline !== null && isBlocked
+          ? <p className={styles.warn}>견줄 수 없어요. {baseline.partial ? "기준" : "후보"} 결과가 막음이라 일부 사례만 돌았어요.</p>
+          : null}
+        {baseline !== null && !isBlocked && comparable === null
           ? (
             <p className={styles.warn}>
               조건이 달라 견주지 않았어요. 기준은 {baseline.model} · 채점 {baseline.judgeModel} · {baseline.runs}회예요.
@@ -293,12 +301,12 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
   );
 }
 
-// 후보가 기본 브랜치 최신이면 그 앞 기록과, PR 이면 기본 브랜치 최신과 견준다
+// 후보가 기본 브랜치 최신이면 그 앞의 막음이 아닌 기록과, PR 이면 기본 브랜치 최신과 견준다
 function defaultBaselineOf(candidate: EvalSource, history: readonly EvalPoint[]): EvalSource | null {
   if (candidate.kind !== EvalSourceKind.LATEST) {
     return LATEST;
   }
-  const previous: EvalPoint | undefined = history[history.length - 2];
+  const previous: EvalPoint | undefined = previousPointOf(history);
   return previous === undefined ? null : { kind: EvalSourceKind.COMMIT, sha: previous.sha };
 }
 

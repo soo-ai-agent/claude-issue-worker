@@ -12,7 +12,18 @@ import {
   Signal,
 } from "@/features/eval/types/eval";
 
-import { columnsOf, diffCases, filterCases, gateRates, judgeRates, kpisOf, regressionHotspots, signalOf } from "./compare";
+import {
+  columnsOf,
+  diffCases,
+  filterCases,
+  gateRates,
+  judgeRates,
+  kpisOf,
+  previousPointOf,
+  regressionHotspots,
+  signalOf,
+  uniqueHistory,
+} from "./compare";
 
 function grader(name: string, passRate: number, unanimous: number = 1): EvalGrader {
   return {
@@ -103,4 +114,16 @@ test("지표는 기준 결과와 견주고, 기록에 없는 후보는 추이 �
   const axis = kpis.find((kpi) => kpi.key === KpiKey.AXIS_SCORE)!;
   expect(axis.now).toBe(1);
   expect(kpis.find((kpi) => kpi.key === KpiKey.COST)!.signal).toBeNull();
+});
+
+test("같은 커밋을 다시 돌린 기록은 뒤 줄만 남기고, 기본 기준은 최신과 다른 막음이 아닌 커밋이다", () => {
+  const history: EvalPoint[] = uniqueHistory([
+    summary([], { sha: "a" }),
+    summary([], { sha: "b", partial: true }),
+    summary([], { sha: "c", overall: 0.5 }),
+    summary([], { sha: "c", overall: 0.9 }),
+  ]);
+  expect(history.map((point: EvalPoint) => [point.sha, point.overall])).toEqual([["a", 1], ["b", 1], ["c", 0.9]]);
+  expect(previousPointOf(history)?.sha).toBe("a");
+  expect(previousPointOf([summary([], { sha: "a" })])).toBeUndefined();
 });
