@@ -25,10 +25,13 @@ const WORKFLOWS: readonly (readonly [string, string, boolean])[] = [
   ["claude-workspace.yml", "작업 공간 (선택)", false],
 ];
 
-function CheckRow({ name, tone, label }: { name: string; tone: StatusTone; label: string }): JSX.Element {
+function CheckRow({ name, path, tone, label }: { name: string; path?: string; tone: StatusTone; label: string }): JSX.Element {
   return (
     <li>
-      <span className={styles.checkName}>{name}</span>
+      <span className={styles.checkName}>
+        <strong>{name}</strong>
+        {path === undefined ? null : <span className={styles.code}>{path}</span>}
+      </span>
       <StatusBadge tone={tone} label={label} />
     </li>
   );
@@ -36,14 +39,14 @@ function CheckRow({ name, tone, label }: { name: string; tone: StatusTone; label
 
 function workflowRow(workflows: readonly Workflow[], [file, role, isRequired]: readonly [string, string, boolean]): JSX.Element {
   const found: Workflow | undefined = workflows.find((workflow: Workflow) => workflow.path.endsWith(`/${file}`));
-  const name: string = `${role} — .github/workflows/${file}`;
+  const path: string = `.github/workflows/${file}`;
   if (found === undefined) {
-    return <CheckRow key={file} name={name} tone={isRequired ? StatusTone.FAILED : StatusTone.DONE} label="없음" />;
+    return <CheckRow key={file} name={role} path={path} tone={isRequired ? StatusTone.FAILED : StatusTone.DONE} label="없음" />;
   }
   if (found.state !== "active") {
-    return <CheckRow key={file} name={name} tone={StatusTone.WAITING} label="꺼짐" />;
+    return <CheckRow key={file} name={role} path={path} tone={StatusTone.WAITING} label="꺼짐" />;
   }
-  return <CheckRow key={file} name={name} tone={StatusTone.RUNNING} label="있음" />;
+  return <CheckRow key={file} name={role} path={path} tone={StatusTone.RUNNING} label="있음" />;
 }
 
 function InstallCard(): JSX.Element {
@@ -62,7 +65,8 @@ function InstallCard(): JSX.Element {
       <ul className={styles.checks}>
         {WORKFLOWS.map((workflow: readonly [string, string, boolean]) => workflowRow(check.workflows, workflow))}
         <CheckRow
-          name="설정 파일 — .github/claude.yml"
+          name="설정 파일"
+          path=".github/claude.yml"
           tone={check.hasSettings ? StatusTone.RUNNING : StatusTone.DONE}
           label={check.hasSettings ? "있음" : "없음 (기본값으로 돌아요)"}
         />
@@ -72,7 +76,8 @@ function InstallCard(): JSX.Element {
           label={check.hasLabel ? "있음" : "없음"}
         />
         <CheckRow
-          name="Secret — CLAUDE_CODE_OAUTH_TOKEN"
+          name="Secret"
+          path="CLAUDE_CODE_OAUTH_TOKEN"
           tone={check.hasSecret === null ? StatusTone.DONE : check.hasSecret ? StatusTone.RUNNING : StatusTone.FAILED}
           label={check.hasSecret === null ? "확인 못 함 (관리자 권한 필요)" : check.hasSecret ? "있음" : "없음"}
         />
@@ -84,7 +89,7 @@ function InstallCard(): JSX.Element {
         </button>
         <span role="status">{automation.enable.isSuccess ? "착수를 켜고 한 번 띄웠어요." : null}</span>
       </div>
-      <p>재시작은 착수 워크플로를 켜고 바로 한 번 띄워요. 멈춘 실행과 기다리는 이슈를 다시 살펴요.</p>
+      <p className={styles.description}>재시작은 착수 워크플로를 켜고 바로 한 번 띄워요. 멈춘 실행과 기다리는 이슈를 다시 살펴요.</p>
       {automation.enable.isError ? <QueryErrorNotice error={automation.enable.error} /> : null}
     </section>
   );
@@ -124,7 +129,7 @@ function BundleCard(): JSX.Element {
   return (
     <section className={styles.card}>
       <h3>구성 묶음</h3>
-      <p>.github/claude.yml 과 .mcp.json 을 파일 하나로 내려받거나, 다른 저장소의 묶음을 가져와요.</p>
+      <p className={styles.intro}>.github/claude.yml 과 .mcp.json 을 파일 하나로 내려받거나, 다른 저장소의 묶음을 가져와요.</p>
       <div className={styles.row}>
         <button
           type="button"
@@ -166,15 +171,20 @@ function ConnectionCard(): JSX.Element {
       <h3>연동 상태</h3>
       <ul className={styles.checks}>
         <li>
-          <span className={styles.checkName}>GitHub — 이 브라우저의 토큰</span>
+          <span className={styles.checkName}><strong>GitHub</strong> <span className={styles.description}>이 브라우저의 토큰</span></span>
+          {test.isIdle ? <StatusBadge tone={StatusTone.DONE} label="테스트 전" /> : null}
+          {test.isPending ? <StatusBadge tone={StatusTone.WAITING} label="확인 중" /> : null}
           {test.isSuccess
             ? <StatusBadge tone={StatusTone.RUNNING} label={test.data.repository.permissions?.push ? "읽기·쓰기" : "읽기만"} />
             : null}
           {test.isError ? <StatusBadge tone={StatusTone.FAILED} label="실패" /> : null}
         </li>
         <li>
-          <span className={styles.checkName}>Claude Code — Actions 의 CLAUDE_CODE_OAUTH_TOKEN</span>
-          <span className={styles.code}>설치 점검의 Secret 줄</span>
+          <span className={styles.checkName}>
+            <strong>Claude Code</strong>
+            <span className={styles.code}>CLAUDE_CODE_OAUTH_TOKEN</span>
+          </span>
+          <span className={styles.description}>위 설치 점검의 Secret 줄을 봐요</span>
         </li>
       </ul>
       <div className={styles.row}>

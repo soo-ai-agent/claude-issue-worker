@@ -84,7 +84,7 @@ const EVAL_FIELDS: readonly SettingField[] = [
 export function SettingsAutomationRoute(): JSX.Element {
   return (
     <>
-      <section className={styles.card}>
+      <section className={styles.note}>
         <h3>PR 전 두 확인</h3>
         <p>
           이 엔진은 계획을 세운 뒤(설계 확인)와 리뷰를 통과한 뒤(리뷰 확인)에 사람을 기다리지 않고 늘 자동으로 넘어가요.

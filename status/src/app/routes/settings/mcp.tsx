@@ -49,7 +49,7 @@ function AddForm({ servers, save }: { servers: McpServers; save: UseMutationResu
   }
 
   return (
-    <form className={`${styles.card} ${styles.form}`} onSubmit={submit}>
+    <form className={`${styles.card} ${styles.form} ${styles.mcpForm}`} onSubmit={submit}>
       <label className={styles.field}>
         이름
         <input required placeholder="github" value={name} onChange={(event): void => setName(event.target.value)} />
@@ -62,12 +62,12 @@ function AddForm({ servers, save }: { servers: McpServers; save: UseMutationResu
           value={where}
           onChange={(event): void => setWhere(event.target.value)}
         />
-        <span className={styles.description}>
-          명령은 띄어쓰기로 나눠 인자로 넘겨요. 따옴표는 풀지 않으니, 띄어쓰기가 든 인자는 .mcp.json 을 직접 고쳐요.
-        </span>
       </label>
       <button type="submit" data-variant="primary" disabled={save.isPending}>추가</button>
-      {problem === null ? null : <p role="alert">{problem}</p>}
+      <span className={`${styles.description} ${styles.fullRow}`}>
+        명령은 띄어쓰기로 나눠 인자로 넘겨요. 따옴표는 풀지 않으니, 띄어쓰기가 든 인자는 .mcp.json 을 직접 고쳐요.
+      </span>
+      {problem === null ? null : <p className={styles.fullRow} role="alert">{problem}</p>}
     </form>
   );
 }
@@ -92,10 +92,13 @@ export function SettingsMcpRoute(): JSX.Element {
   }
 
   return (
-    <>
+    <div className={styles.section}>
       <p>
-        저장소 맨 위 .mcp.json 의 서버예요. 일꾼, 테스터, 작업 공간이 이 서버의 도구를 묻지 않고 써요.
-        <span className={styles.warn}> 이 파일은 커밋되니 토큰은 ${"{이름}"} 으로 적고, 값은 Actions Secret CLAUDE_MCP_ENV 에 한 줄에 이름=값 으로 적어 두세요.</span>
+        저장소 맨 위 <code className={styles.code}>.mcp.json</code> 의 서버예요. 일꾼, 테스터, 작업 공간이 이 서버의 도구를 묻지 않고 써요.
+      </p>
+      <p className={styles.callout}>
+        이 파일은 커밋되니 토큰은 <code>${"{이름}"}</code> 으로 적고, 값은 Actions Secret <code>CLAUDE_MCP_ENV</code> 에 한 줄에
+        {" "}<code>이름=값</code> 으로 적어 두세요.
       </p>
       {names.length === 0
         ? <p>아직 MCP 서버가 없어요.</p>
@@ -112,8 +115,8 @@ export function SettingsMcpRoute(): JSX.Element {
               <tbody>
                 {names.map((name: string) => (
                   <tr key={name}>
-                    <td>{name}</td>
-                    <td className={styles.code}>{whereOf(servers[name])}</td>
+                    <td className={styles.serverName}>{name}</td>
+                    <td className={styles.serverWhere}>{whereOf(servers[name])}</td>
                     <td>
                       <div className={tableStyles.actions}>
                         <button type="button" data-variant="danger" disabled={save.isPending} onClick={(): void => setRemoving(name)}>빼기</button>
@@ -141,6 +144,6 @@ export function SettingsMcpRoute(): JSX.Element {
         )}
       <h3>서버 추가</h3>
       <AddForm servers={servers} save={save} />
-    </>
+    </div>
   );
 }

@@ -1,8 +1,8 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  max-width: 760px;
+  gap: var(--space-4);
+  max-width: 960px;
   margin-bottom: var(--space-4);
   padding: var(--space-4);
   border: 1px solid var(--line);
@@ -13,13 +13,34 @@
 
 .title {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
+/* 칸 하나. 이름, 입력, 도움말을 붙여 두고 칸끼리는 카드 간격으로 뗀다 */
 .row {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.row > input,
+.row > textarea {
+  width: 100%;
+  max-width: 640px;
+}
+
+/* 숫자만 적는 칸 */
+.row > input.short {
+  max-width: 160px;
+  font-variant-numeric: tabular-nums;
+}
+
+.select {
+  width: 100%;
+  max-width: 360px;
 }
 
 .checkRow {
@@ -27,6 +48,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--space-3);
+  row-gap: var(--space-1);
 }
 
 .checkRow .help {
@@ -54,6 +76,7 @@
 }
 
 .help {
+  max-width: 68ch;
   font-size: 13px;
   color: var(--ink-2);
 }
@@ -69,5 +92,21 @@
 .status {
   flex: 1;
   font-size: 13px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.statusOk {
   color: var(--ok);
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: var(--space-3);
+  }
+
+  .label {
+    flex-direction: column;
+    gap: 0;
+  }
 }

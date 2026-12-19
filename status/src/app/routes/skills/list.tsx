@@ -9,6 +9,7 @@ import { SkillsGate } from "@/features/settings/components/skills-gate";
 import { useGetSkills } from "@/features/settings/hooks/use-get-skills";
 import type { ConnectedSkills, SkillsOutlet } from "@/features/settings/types/skills-outlet";
 import styles from "@styles/app/routes/settings/settings.module.css";
+import skillStyles from "@styles/features/settings/components/shared-skills.module.css";
 
 export function SkillListRoute(): JSX.Element {
   const outlet: SkillsOutlet = useOutletContext<SkillsOutlet>();
@@ -19,13 +20,15 @@ export function SkillListRoute(): JSX.Element {
     <SkillsGate outlet={outlet}>
       {(connected: ConnectedSkills) => (
         <>
-          <div className={styles.row}>
-            <span className={styles.description}>
-              {connected.repo} · <span className={styles.code}>{connected.readRef}</span> · {connected.skills.length}개
+          <div className={skillStyles.toolbar}>
+            <span className={skillStyles.meta}>
+              {connected.repo} · <code>{connected.readRef}</code> · {connected.skills.length}개
             </span>
-            {connected.canWrite
-              ? <Link className="button" data-variant="primary" to={NEW_SKILL_PATH}>새 스킬</Link>
-              : <span className={styles.description}>이 토큰은 읽기만 할 수 있어 새 스킬을 올릴 수 없어요.</span>}
+            <div className={skillStyles.toolbarActions}>
+              {connected.canWrite
+                ? <Link className="button" data-variant="primary" to={NEW_SKILL_PATH}>새 스킬</Link>
+                : <span className={styles.description}>이 토큰은 읽기만 할 수 있어 새 스킬을 올릴 수 없어요.</span>}
+            </div>
           </div>
           <SharedSkillList skills={connected.skills} localNames={localNames} />
         </>

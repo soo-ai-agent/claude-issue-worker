@@ -9,6 +9,7 @@ import {
   checkNewSkillName, purposeTemplate, SkillAction, skillTemplate,
 } from "@/features/settings/utils/shared-skills";
 import styles from "@styles/app/routes/settings/settings.module.css";
+import skillStyles from "@styles/features/settings/components/shared-skills.module.css";
 
 /** SKILL.md 와 PURPOSE.md 틀로 새 스킬을 만드는 PR 을 올립니다. backTo 는 돌아갈 목록 화면입니다. */
 export function SharedSkillCreateForm(props: { repo: string; skills: readonly SharedSkill[]; backTo: string }): JSX.Element {
@@ -65,8 +66,8 @@ export function SharedSkillCreateForm(props: { repo: string; skills: readonly Sh
       </label>
       <span className={styles.description}>SKILL.md 와 PURPOSE.md 틀을 만들어 PR 로 올려요. 본문은 PR 을 머지하기 전에 채워요.</span>
       {problem === null ? null : <p role="alert">{problem}</p>}
-      <div className={styles.row}>
-        <Link to={props.backTo}>{save.isSuccess ? "목록으로 돌아가기" : "그만두기"}</Link>
+      <div className={`${styles.row} ${skillStyles.formActions}`}>
+        <Link className="button" to={props.backTo}>{save.isSuccess ? "목록으로 돌아가기" : "그만두기"}</Link>
         <button type="submit" data-variant="primary" disabled={save.isPending || save.isSuccess}>PR 올리기</button>
       </div>
       <SkillPullLink save={save} />

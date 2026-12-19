@@ -42,7 +42,7 @@ export function SharedSkillList({ skills, localNames }: { skills: readonly Share
                 <Link className={skillStyles.row} to={skillPath(skill.group, skill.name)}>
                   <span className={skillStyles.name}>{skill.name}</span>
                   <span className={skillStyles.summary}>{skill.description === "" ? "설명이 없어요." : skill.description}</span>
-                  {localNames.has(skill.name) ? <StatusBadge tone={StatusTone.WAITING} label="로컬이 덮음" /> : null}
+                  <span>{localNames.has(skill.name) ? <StatusBadge tone={StatusTone.WAITING} label="로컬이 덮음" /> : null}</span>
                 </Link>
               </li>
             ))}
