@@ -5,9 +5,10 @@
 name: claude-dispatch
 
 on:
-  # 사람이 이슈에 라벨을 붙이거나 본문을 고치거나 코멘트를 달면 바로 돌아요
+  # 사람이 이슈에 라벨을 붙이거나 본문을 고치거나 코멘트를 달면 바로 돌아요.
+  #   이슈를 닫아도 돌아 정리가 그 이슈의 열린 PR 을 바로 닫아요(작업 중이면 끝난 뒤에)
   issues:
-    types: [labeled, edited, reopened]
+    types: [labeled, edited, reopened, closed]
   issue_comment:
     types: [created]
   # 보조예요 — GitHub 은 예약을 제때 띄운다고 보장하지 않아요. 몇 시간씩 건너뛰기도 해요
