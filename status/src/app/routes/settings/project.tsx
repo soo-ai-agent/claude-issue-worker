@@ -26,6 +26,13 @@ function projectFields(defaultBranch: string): SettingField[] {
     },
     { name: "CLAUDE_TEST_PATHS", label: "테스트 경로", kind: FieldKind.TEXT, placeholder: "tests/* *.test.ts" },
     {
+      name: "CLAUDE_DEV_MODE",
+      label: "개발 방식",
+      kind: FieldKind.SELECT,
+      options: [["", "SDD — 명세 먼저 (기본)"], ["tdd", "TDD — 테스트 먼저"]],
+      help: "요구가 자주 바뀌고 화면 위주면 SDD, 입력과 결과가 분명한 로직이 많으면 TDD 를 골라요. TDD 에서 테스터가 없으면 일꾼이 실패하는 테스트부터 써요.",
+    },
+    {
       name: "CLAUDE_MERGE_METHOD",
       label: "병합 방식",
       kind: FieldKind.SELECT,

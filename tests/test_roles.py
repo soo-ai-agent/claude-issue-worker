@@ -94,6 +94,26 @@ class RolesTest(unittest.TestCase):
         self.assertEqual(len(prompt_comments), 1)
         self.assertIn("## 작업\\n\\n고쳐", prompt_comments[0])
 
+    def test_TDD_로_정하면_테스터가_없을_때만_일꾼이_테스트를_먼저_쓴다(self):
+        cases = (('CLAUDE_DEV_MODE: "tdd"\n', False, "빨강:", True),
+                 ('CLAUDE_DEV_MODE: "tdd"\n', True, "빨강:", False),
+                 ('CLAUDE_DEV_MODE: "tdd"\n', True, "테스트 사례를", True),
+                 ("X: 1\n", False, "TDD", False))
+        for settings, has_tester, instruction, expected in cases:
+            with self.subTest(settings=settings, has_tester=has_tester, instruction=instruction):
+                self.setUp()
+                run = self.work_on_issue(settings=settings, has_tester=has_tester, CLAUDE_WRITES="src/a.ts")
+
+                self.assertEqual(instruction in "\n".join(run.claude_calls), expected)
+
+    def test_brain_Main_md_가_있을_때만_개발일지를_남기게_한다(self):
+        for files, expected in (({"brain/Main.md": "# Main\n"}, True), (None, False)):
+            with self.subTest(files=files):
+                self.setUp()
+                run = self.work_on_issue(files=files, CLAUDE_WRITES="src/a.ts")
+
+                self.assertEqual("brain/개발일지/" in "\n".join(run.claude_calls), expected)
+
     def test_일꾼은_한_일을_활동_코멘트에_올린다(self):
         run = self.work_on_issue(CLAUDE_WRITES="src/a.ts")
 

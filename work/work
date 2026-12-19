@@ -247,6 +247,8 @@ TEXT
 
 TEXT
     fi
+    print_dev_mode_instruction
+    print_brain_instruction
     cat <<'TEXT'
 작업 계획의 「할 일」을 순서대로 하나씩 한다. 하나를 끝낼 때마다 그 변경만 직접 git add / git commit 한다. 할 일 하나에 커밋 하나다.
 커밋 메시지 본문의 마지막 줄에 `할 일: 2/3` 처럼 몇 번째 할 일인지 적는다. 작업 계획이 없으면 변경을 논리 단위로 나눠 커밋한다.
@@ -262,6 +264,43 @@ TEXT
 ## 못 한 것
 TEXT
   } > /tmp/prompt.txt
+}
+
+print_dev_mode_instruction() {
+  if [ "$CLAUDE_DEV_MODE" != "tdd" ]; then
+    return 0
+  fi
+  if has_tester; then
+    cat <<'TEXT'
+이 저장소는 TDD 로 개발하지만 테스트 코드는 테스터가 쓴다. 구현 전에 완료 기준마다 확인할 테스트 사례를
+`완료 기준 → 상황 → 기대 결과` 목록으로 정해 작업 계획의 「검증 방법」에 적고, 그 사례가 모두 통과하도록 구현한다.
+계획이 없으면 그 목록을 결과 보고의 「실행한 검증과 결과」에 적는다.
+
+TEXT
+    return 0
+  fi
+  cat <<'TEXT'
+이 저장소는 TDD 로 개발한다. 완료 기준 하나마다 아래 단계를 차례로 밟고, 단계 하나에 커밋 하나를 한다.
+작업 계획의 「할 일」도 이 단계 단위로 나눈다.
+1. 빨강: 그 완료 기준을 확인하는 테스트를 먼저 쓰고, 돌려서 실패하는 것을 확인한 뒤 커밋한다(type 은 test).
+2. 초록: 그 테스트를 통과시키는 가장 작은 구현을 하고, 테스트를 돌려 통과를 확인한 뒤 커밋한다.
+3. 정리: 테스트가 계속 통과하는 채로 중복과 이름을 다듬고 커밋한다(type 은 refactor). 다듬을 것이 없으면 건너뛴다.
+
+TEXT
+}
+
+print_brain_instruction() {
+  if [ ! -f brain/Main.md ]; then
+    return 0
+  fi
+  cat <<'TEXT'
+저장소에 코드베이스 두 번째 뇌 brain/Main.md 가 있다. 작업 전에 brain/Main.md 를 먼저 읽고, 거기서 [[...]] 로 이어진 노트 중 작업과 관계있는 것을 읽어라.
+작업을 마칠 때 아래 노트를 써서 작업과 함께 커밋한다.
+- 개발일지 brain/개발일지/<YYYY-MM-DD>-<짧은-이름>.md: frontmatter 에 tags 를 두고, 본문에 [[Main]] 링크와 무엇을, 왜, 어떻게 검증했는지 적는다.
+- brain/Main.md 의 「프로젝트 작업 내역」 표에 그 개발일지를 [[...]] 로 잇는 한 줄을 더한다.
+- 오래 남을 설계 결정을 했으면 brain/ADR/ 에 ADR 노트 하나를 더한다: 맥락, 결정, 결과와 [[Main]] 링크.
+
+TEXT
 }
 
 write_plan_to_issue() {
