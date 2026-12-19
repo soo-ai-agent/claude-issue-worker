@@ -7,10 +7,11 @@ import { askIssueAgent, type ChatTurn, fetchIssueAgentContext, issueAgentQueryKe
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { ISSUES_PATH, issuePath } from "@/config/dashboard";
+import { AnthropicKeyForm } from "@/features/dashboard/components/anthropic-key-form";
 import { useCreateIssue } from "@/features/dashboard/hooks/use-create-issue";
 import { doneChecklist } from "@/features/dashboard/utils/checklist";
 import { chatTextOfReply, draftOfReply, type IssueDraft } from "@/features/dashboard/utils/issue-draft";
-import { loadAnthropicKey, removeAnthropicKey, saveAnthropicKey } from "@/lib/anthropic-key";
+import { loadAnthropicKey, removeAnthropicKey } from "@/lib/anthropic-key";
 import type { NewIssue } from "@/types/dashboard";
 import type { Issue } from "@/types/github";
 import styles from "@styles/app/routes/form.module.css";
@@ -18,7 +19,6 @@ import own from "@styles/app/routes/issues/new.module.css";
 
 export function NewIssueRoute(): JSX.Element {
   const [key, setKey] = useState<string>(loadAnthropicKey);
-  const [keyInput, setKeyInput] = useState<string>("");
   const [turns, setTurns] = useState<readonly ChatTurn[]>([]);
   const [message, setMessage] = useState<string>("");
   // 사람이 직접 고칠 수 있게 초안은 입력 칸의 값으로 둔다. 새 초안이 오면 덮어쓴다
@@ -39,13 +39,6 @@ export function NewIssueRoute(): JSX.Element {
   });
   const create: UseMutationResult<Issue, Error, NewIssue> = useCreateIssue();
   const ready: boolean = title.trim() !== "" && doneChecklist(body).length > 0;
-
-  function storeKey(event: FormEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    saveAnthropicKey(keyInput.trim());
-    setKey(keyInput.trim());
-    setKeyInput("");
-  }
 
   function forgetKey(): void {
     removeAnthropicKey();
@@ -72,17 +65,7 @@ export function NewIssueRoute(): JSX.Element {
         {null}
       </PageHeader>
       {key === ""
-        ? (
-          <form className={styles.form} onSubmit={storeKey}>
-            <label className={styles.field}>
-              <span>Anthropic API 키 <small>이 브라우저에만 저장되고 api.anthropic.com 으로만 가요. 저장소나 GitHub 에는 올라가지 않아요. 공용 PC 에서는 쓰지 말고, 사용 한도를 건 키를 쓰세요.</small></span>
-              <input type="password" required autoComplete="off" value={keyInput} placeholder="sk-ant-..." onChange={(event): void => setKeyInput(event.target.value)} />
-            </label>
-            <div className={styles.actions}>
-              <button type="submit" data-variant="primary">저장</button>
-            </div>
-          </form>
-        )
+        ? <AnthropicKeyForm onSaved={setKey} />
         : (
           <div className={own.layout}>
             <div className={own.chat}>

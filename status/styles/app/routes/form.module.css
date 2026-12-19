@@ -53,3 +53,13 @@
   padding-top: var(--space-3);
   border-top: 1px solid var(--line);
 }
+
+/* 폼 맨 위의 단계 안내 */
+ol.hint {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  line-height: 22px;
+}
