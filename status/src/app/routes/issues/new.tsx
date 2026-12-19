@@ -2,6 +2,7 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import { type FormEvent, type JSX, useState } from "react";
 import { Link } from "react-router-dom";
 
+import { hasClaudeLabel } from "@/api/issue";
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { ISSUES_PATH, issuePath } from "@/config/dashboard";
@@ -54,6 +55,9 @@ export function NewIssueRoute(): JSX.Element {
       {create.isError ? <QueryErrorNotice error={create.error} /> : null}
       {create.isSuccess
         ? <p role="status">이슈를 만들었어요: <Link to={issuePath(create.data.number, "overview")}>#{create.data.number}</Link></p>
+        : null}
+      {create.isSuccess && !hasClaudeLabel(create.data)
+        ? <p role="alert">토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. Claude 가 이 이슈를 맡지 않아요.</p>
         : null}
     </section>
   );

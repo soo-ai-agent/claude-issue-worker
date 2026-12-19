@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY, issuePath } from "@/config/dashboard";
 import { ApiError } from "@/api/common/api-error";
 import { EVAL_BRANCH } from "@/api/eval";
+import { hasClaudeLabel } from "@/api/issue";
 import { CaseDrawer } from "@/features/eval/components/case-drawer";
 import { CaseMatrix, RegressionHotspots } from "@/features/eval/components/case-matrix";
 import { KpiCards } from "@/features/eval/components/kpi-cards";
@@ -100,7 +101,13 @@ function FixButton({ skill }: { skill: string }): JSX.Element {
   const createFix: UseMutationResult<Issue, Error, string> = useCreateFixIssue();
   const navigate: ReturnType<typeof useNavigate> = useNavigate();
   function confirm(): void {
-    createFix.mutate(skill, { onSuccess: (issue: Issue): void => void navigate(issuePath(issue.number, "overview")) });
+    createFix.mutate(skill, {
+      onSuccess: (issue: Issue): void => {
+        if (hasClaudeLabel(issue)) {
+          void navigate(issuePath(issue.number, "overview"));
+        }
+      },
+    });
   }
   return (
     <>
@@ -110,7 +117,7 @@ function FixButton({ skill }: { skill: string }): JSX.Element {
           <ConfirmDialog
             title={`${skill} 스킬을 고치는 이슈를 만들까요?`}
             confirmLabel="이슈 만들기"
-            isPending={createFix.isPending}
+            isPending={createFix.isPending || createFix.isSuccess}
             onConfirm={confirm}
             onClose={(): void => setIsAsking(false)}
           >
@@ -126,6 +133,9 @@ function FixButton({ skill }: { skill: string }): JSX.Element {
                     : "기록 브랜치에 실패 로그가 없어 이슈를 만들지 않았어요."}
                 </p>
               )
+              : null}
+            {createFix.isSuccess && !hasClaudeLabel(createFix.data)
+              ? <p role="alert">#{createFix.data.number} 를 만들었지만 토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. Claude 가 맡지 않아요.</p>
               : null}
           </ConfirmDialog>
         )
