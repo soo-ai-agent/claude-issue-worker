@@ -10,13 +10,12 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ISSUE_DRAFT_WORKSPACE, NEW_ISSUE_PATH, issuePath } from "@/config/dashboard";
 import {
-  DRAFT_STATE_TEXT, DraftState, type DraftSummary, summarizeDrafts,
+  DRAFT_STATE_TEXT, DRAFT_STATE_TONE, DraftState, type DraftSummary, draftThreadPath, summarizeDrafts,
 } from "@/features/dashboard/utils/draft-threads";
 import { useGetThreads } from "@/features/workspace/hooks/use-get-threads";
 import { useGetWorkspaceRuns } from "@/features/workspace/hooks/use-get-workspace-runs";
 import type { Thread } from "@/features/workspace/types/workspace";
 import type { WorkflowRun } from "@/types/github";
-import { StatusTone } from "@/types/status-tone";
 import { clockText, dayText } from "@/utils/time";
 import styles from "@styles/components/ui/data-table.module.css";
 import listStyles from "@styles/app/routes/issues/list.module.css";
@@ -34,23 +33,11 @@ const FILTERS: readonly { readonly value: DraftFilter; readonly label: string }[
   { value: DraftFilter.ALL, label: "전체" },
 ];
 
-const TONE: Record<DraftState, StatusTone> = {
-  [DraftState.ANSWERING]: StatusTone.RUNNING,
-  [DraftState.STOPPED]: StatusTone.FAILED,
-  [DraftState.ASKING]: StatusTone.WAITING,
-  [DraftState.READY]: StatusTone.RUNNING,
-  [DraftState.FILED]: StatusTone.DONE,
-};
-
 function matches(summary: DraftSummary, filter: DraftFilter): boolean {
   if (filter === DraftFilter.ALL) {
     return true;
   }
   return (summary.state === DraftState.FILED) === (filter === DraftFilter.FILED);
-}
-
-function threadPath(id: string): string {
-  return `${NEW_ISSUE_PATH}?thread=${id}`;
 }
 
 function timeText(time: string): string {
@@ -166,16 +153,16 @@ export function DraftsRoute(): JSX.Element {
                   />
                 </td>
                 <td className={styles.wrap}>
-                  <Link className={listStyles.title} to={threadPath(summary.id)}>{summary.label}</Link>
+                  <Link className={listStyles.title} to={draftThreadPath(summary.id)}>{summary.label}</Link>
                 </td>
-                <td><StatusBadge tone={TONE[summary.state]} label={DRAFT_STATE_TEXT[summary.state]} /></td>
+                <td><StatusBadge tone={DRAFT_STATE_TONE[summary.state]} label={DRAFT_STATE_TEXT[summary.state]} /></td>
                 <td>{summary.checklist === 0 ? "—" : `${summary.checklist}개`}</td>
                 <td>{summary.turns}번</td>
                 <td><time dateTime={summary.lastAt}>{timeText(summary.lastAt)}</time></td>
                 <td>
                   <div className={`${styles.actions} ${listStyles.actions}`}>
                     {summary.issue === null ? null : <Link className="button" to={issuePath(summary.issue, "overview")}>#{summary.issue} 보기</Link>}
-                    <Link className="button" to={threadPath(summary.id)}>이어 하기</Link>
+                    <Link className="button" to={draftThreadPath(summary.id)}>이어 하기</Link>
                   </div>
                 </td>
               </tr>

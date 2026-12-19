@@ -2,8 +2,9 @@ import { doneChecklist } from "@/features/dashboard/utils/checklist";
 import { draftOfReply, type IssueDraft, spokenPart } from "@/features/dashboard/utils/issue-draft";
 import { type Thread, type Turn, TurnState } from "@/features/workspace/types/workspace";
 import { busyRun, isStoppedTurn } from "@/features/workspace/utils/workspace";
-import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
+import { ISSUE_DRAFT_WORKSPACE, NEW_ISSUE_PATH } from "@/config/dashboard";
 import type { WorkflowRun } from "@/types/github";
+import { StatusTone } from "@/types/status-tone";
 
 /** 이슈 초안 대화가 어디까지 왔는지입니다. */
 export enum DraftState {
@@ -26,6 +27,19 @@ export const DRAFT_STATE_TEXT: Record<DraftState, string> = {
   [DraftState.READY]: "맡길 수 있음",
   [DraftState.FILED]: "이슈로 만듦",
 };
+
+export const DRAFT_STATE_TONE: Record<DraftState, StatusTone> = {
+  [DraftState.ANSWERING]: StatusTone.RUNNING,
+  [DraftState.STOPPED]: StatusTone.FAILED,
+  [DraftState.ASKING]: StatusTone.WAITING,
+  [DraftState.READY]: StatusTone.RUNNING,
+  [DraftState.FILED]: StatusTone.DONE,
+};
+
+/** 초안 대화를 여는 주소입니다. 새 이슈 화면이 ?thread= 로 그 대화를 이어 갑니다. */
+export function draftThreadPath(id: string): string {
+  return `${NEW_ISSUE_PATH}?thread=${id}`;
+}
 
 export interface DraftSummary {
   readonly id: string;

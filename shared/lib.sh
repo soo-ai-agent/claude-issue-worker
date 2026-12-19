@@ -349,16 +349,27 @@ download_contract() {
   echo "계약 문서를 받았어요 — ${CLAUDE_CONTRACT_PROJECT} 의 CONTRACT.md"
 }
 
+# 이슈 초안, 답, PR 과 댓글, 마크다운 파일의 형식을 맞추려고 모든 역할에 늘 붙이는 스킬이다.
+# 저장소나 공유 스킬 저장소에 같은 이름이 있으면 그것을, 없으면 엔진에 든 것(shared/skills)을 쓴다
+REQUIRED_SKILLS="markdown-style"
+ENGINE_SKILLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/skills"
+
 join_skill_files() {
   local skill_names="$1" joined_file=/tmp/agent-skills.md
-  local skill_name skill_folder skill_folders=".claude/skills" extra_folder found
+  local skill_name skill_folder skill_folders=".claude/skills" extra_folder found seen=" "
   for extra_folder in $CLAUDE_ADD_DIRS; do
     skill_folders="$skill_folders $extra_folder/.claude/skills"
   done
+  skill_folders="$skill_folders $ENGINE_SKILLS_DIR"
   : > "$joined_file"
   local skill_names_with_spaces
   skill_names_with_spaces=$(printf '%s' "$skill_names" | tr ',' ' ')
   for skill_name in $skill_names_with_spaces; do
+    # 설정에 이미 적은 필수 스킬을 두 번 붙이지 않는다
+    if [[ "$seen" == *" $skill_name "* ]]; then
+      continue
+    fi
+    seen="$seen$skill_name "
     found=""
     for skill_folder in $skill_folders; do
       if [ -f "$skill_folder/$skill_name/SKILL.md" ]; then
@@ -385,9 +396,7 @@ claude_options() {
   if [ -n "$AGENT_ROLE" ]; then
     options="$options --agent $AGENT_ROLE"
   fi
-  if [ -n "$AGENT_SKILLS" ]; then
-    options="$options --append-system-prompt-file $(join_skill_files "$AGENT_SKILLS")"
-  fi
+  options="$options --append-system-prompt-file $(join_skill_files "${AGENT_SKILLS:+$AGENT_SKILLS,}$REQUIRED_SKILLS")"
   if [ -n "$CLAUDE_MAX_TURNS" ]; then
     options="$options --max-turns $CLAUDE_MAX_TURNS"
   fi

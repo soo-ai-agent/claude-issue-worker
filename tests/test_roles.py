@@ -227,6 +227,7 @@ class RolesTest(unittest.TestCase):
         self.assertIn("로컬 B", skills)
         self.assertNotIn("공유 B", skills)
         self.assertNotIn("다른 그룹", skills)
+        self.assertIn("name: markdown-style", skills)
         self.assertFalse(Path("/tmp/claude-skills/.claude/skills/local-b").exists())
         self.assertFalse([path for path in run.remote_files["claude/issue-5"] if "shared-a" in path])
 
@@ -395,6 +396,25 @@ class RolesTest(unittest.TestCase):
         self.assertNotIn("git commit", calls)
         saves = [call for call in run.calls if call.startswith("PUT contents/threads/_issue-draft/t1.json")]
         self.assertEqual(len(saves), 2)
+
+    def test_스킬_설정이_없어도_마크다운_스타일은_늘_붙는다(self):
+        run = self.workspace(CLAUDE_MODE="issue-draft", CLAUDE_WORKSPACE="_issue-draft", CLAUDE_BRANCH="claude-draft/t1")
+
+        self.assertIn("--append-system-prompt-file /tmp/agent-skills.md", "\n".join(run.claude_calls))
+        self.assertIn("name: markdown-style", Path("/tmp/agent-skills.md").read_text())
+
+    def test_설정한_마크다운_스타일은_로컬이_이기고_두_번_붙지_않는다(self):
+        run = self.work_on_issue(settings='CLAUDE_WORK_SKILLS: "markdown-style"\n',
+                                 files={".claude/skills/markdown-style/SKILL.md": "로컬 마크다운 규칙"}, CLAUDE_WRITES="src/a.ts")
+
+        self.assertEqual(run.status, 0)
+        self.assertEqual(Path("/tmp/agent-skills.md").read_text().count("로컬 마크다운 규칙"), 1)
+        self.assertNotIn("name: markdown-style", Path("/tmp/agent-skills.md").read_text())
+
+    def test_엔진의_마크다운_스타일은_템플릿_사본과_같다(self):
+        engine = Path(__file__).resolve().parents[1]
+        self.assertEqual((engine / "shared/skills/markdown-style/SKILL.md").read_text(),
+                         (engine / "template/.claude/skills/markdown-style/SKILL.md").read_text())
 
     def test_작업_공간이_설정_파일을_고치면_올리지_않는다(self):
         run = self.workspace(CLAUDE_WRITES=".github/claude.yml")

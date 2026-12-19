@@ -8,6 +8,7 @@
 
 # 일꾼에게 늘 싣는 스킬 이름(.claude/skills/<이름>/SKILL.md). 쉼표로 나눠요.
 # CLAUDE_WORK_SKILLS: "core-principles,commit-convention"
+# markdown-style 은 적지 않아도 모든 역할에 늘 붙어요(이슈 초안, 답, PR, 마크다운 파일). 저장소에 같은 이름이 있으면 그것을 써요
 
 # 저장소 맨 위 말고도 .claude/ 가 있는 폴더. 공백으로 나눠요.
 # CLAUDE_ADD_DIRS: "backend frontend"
