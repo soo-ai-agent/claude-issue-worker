@@ -28,7 +28,7 @@ function GroupPicker(props: {
     return <QueryErrorNotice error={entriesQuery.error} />;
   }
   const found: string[] = [...new Set(entriesQuery.data.map((entry: SharedSkillEntry) => entry.group))];
-  // 파일에 적혔지만 이 버전에 없는 그룹도 보여 줘, 모르고 빠지지 않게 한다
+  // 파일에 적혔지만 이 버전에 없는 그룹도 보여 줘, 모르고 빠지지 않게 한다. 엔진은 없는 그룹이 적히면 실행을 멈춘다
   const groups: string[] = [...new Set([...found, ...props.selected])];
   if (groups.length === 0) {
     return <p className={styles.warn}>이 버전의 skills/ 폴더에 스킬이 없어요. 저장소와 버전을 확인해 주세요.</p>;
@@ -46,7 +46,7 @@ function GroupPicker(props: {
               : props.selected.filter((name: string) => name !== group))}
           />
           {group}
-          {found.includes(group) ? null : <span className={styles.warn}> (이 버전에 없음)</span>}
+          {found.includes(group) ? null : <span className={styles.warn}> (이 버전에 없어요. 고른 채 저장하면 엔진이 실행을 멈춰요)</span>}
         </label>
       ))}
     </fieldset>
