@@ -13,6 +13,7 @@ import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import { useGetSkills } from "@/features/settings/hooks/use-get-skills";
 import { type SkillsSource, useSkillsSource } from "@/features/settings/hooks/use-skills-source";
 import { mergeSkills, type SkillRow } from "@/features/settings/utils/shared-skills";
+import styles from "@styles/app/routes/settings/settings.module.css";
 
 export function SettingsSkillsRoute(): JSX.Element {
   const skillsQuery: UseQueryResult<readonly Skill[], Error> = useGetSkills();
@@ -47,6 +48,9 @@ export function SettingsSkillsRoute(): JSX.Element {
       </p>
       <p><Link to={SKILLS_REPO_PATH}>공유 스킬 저장소 관리</Link></p>
       {source.repositoryQuery.isLoadingError ? <QueryErrorNotice error={source.repositoryQuery.error} /> : null}
+      {source.repositoryQuery.isSuccess && source.repositoryQuery.data === null
+        ? <p className={styles.warn}>{source.repo} 저장소를 읽지 못해 공유 스킬을 보여 주지 못해요. 저장소 연결을 다시 확인해 주세요.</p>
+        : null}
       {source.sharedQuery.isLoadingError ? <QueryErrorNotice error={source.sharedQuery.error} /> : null}
       {rows.length === 0
         ? <p>아직 스킬이 없어요. 스킬은 저장소의 .claude/skills 에 폴더로 넣거나 공유 스킬 저장소를 연결해요.</p>
