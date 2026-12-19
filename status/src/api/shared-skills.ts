@@ -1,4 +1,4 @@
-import { ApiError } from "@/api/common/api-error";
+import { ApiError, InputError } from "@/api/common/api-error";
 import { api, GITHUB_API } from "@/api/common/client";
 import { contentsPath, fetchTextFile, saveTextFile, type TextFile } from "@/api/contents";
 import {
@@ -73,7 +73,7 @@ skills/
 // 저장소 이름은 주소에 그대로 들어가므로 모양이 맞을 때만 주소를 만든다
 function repositoryUrlOf(repo: string): string {
   if (!isRepositoryName(repo)) {
-    throw new Error(`스킬 저장소 이름이 잘못됐어요: ${repo}`);
+    throw new InputError(`스킬 저장소 이름이 잘못됐어요: ${repo}. 소유자/저장소 모양으로 적어 주세요.`);
   }
   return `${GITHUB_API}/repos/${repo}`;
 }
@@ -205,7 +205,7 @@ export async function createSkillsRepository(repo: string): Promise<void> {
  */
 export async function saveSkillChange(change: SkillChange): Promise<string> {
   if (!isGroupName(change.group) || !isSkillName(change.name)) {
-    throw new Error(`스킬 그룹이나 이름이 잘못됐어요: ${change.group}/${change.name}`);
+    throw new InputError(`스킬 그룹이나 이름이 잘못됐어요: ${change.group}/${change.name}`);
   }
   const url: string = repositoryUrlOf(change.repo);
   const repository: Repository = await api.get<Repository>(url);
@@ -214,23 +214,36 @@ export async function saveSkillChange(change: SkillChange): Promise<string> {
   // 파일 이름은 주소의 경로가 되므로 스킬 폴더 바로 아래 이름만 받는다
   for (const file of change.files) {
     if (!file.path.startsWith(folder) || !/^[A-Za-z0-9_-][A-Za-z0-9._-]*$/.test(file.path.slice(folder.length))) {
-      throw new Error(`스킬 폴더 밖의 파일이에요: ${file.path}`);
+      throw new InputError(`스킬 폴더 밖의 파일이에요: ${file.path}`);
     }
   }
-  if (change.action === SkillAction.CREATE && (await fetchTextFile(`${folder}SKILL.md`, base, url)) !== null) {
-    throw new ApiError(409, "PUT", folder, "기본 브랜치에 이미 있는 스킬이에요");
+  const baseSha: string = await headShaOf(url, base);
+  if (baseSha === "") {
+    throw new InputError(`스킬 저장소의 기본 브랜치 ${base} 에 커밋이 없어 PR 을 열 수 없어요.`);
+  }
+  // 브랜치를 딴 커밋의 파일 목록. 이름 겹침 검사와 지우기에 쓴다
+  const baseTree: readonly TreeEntry[] = await treeOf(url, baseSha);
+  if (change.action === SkillAction.CREATE) {
+    const same: SharedSkillEntry | undefined = skillEntriesOf(baseTree.map((entry: TreeEntry) => entry.path))
+      .find((entry: SharedSkillEntry) => entry.name === change.name);
+    if (same !== undefined) {
+      throw new InputError(`기본 브랜치의 ${same.path} 에 같은 이름의 스킬이 있어요. 그룹이 달라도 이름은 겹치면 안 돼요.`);
+    }
+  }
+  const deleted: TreeEntry[] = baseTree.filter((entry: TreeEntry) => entry.path.startsWith(folder));
+  if (change.action === SkillAction.DELETE && deleted.length === 0) {
+    throw new InputError(`기본 브랜치에 ${folder} 가 없어 지울 파일이 없어요.`);
   }
   const branch: string = skillBranchName(change.action, change.name, new Date());
-  await api.post(`${url}/git/refs`, { ref: `refs/heads/${branch}`, sha: await headShaOf(url, base) });
+  await api.post(`${url}/git/refs`, { ref: `refs/heads/${branch}`, sha: baseSha });
   const label: string = ACTION_LABELS[change.action];
   const message: string = `docs:${change.name} 스킬 ${label}`;
   let paths: string[];
   if (change.action === SkillAction.DELETE) {
-    const files: TreeEntry[] = (await treeOf(url, branch)).filter((entry: TreeEntry) => entry.path.startsWith(folder));
-    for (const file of files) {
+    for (const file of deleted) {
       await api.delete(contentsPath(file.path, null, url), { message: message, sha: file.sha, branch: branch });
     }
-    paths = files.map((file: TreeEntry) => file.path);
+    paths = deleted.map((file: TreeEntry) => file.path);
   } else {
     for (const file of change.files) {
       const found: TextFile | null = await fetchTextFile(file.path, branch, url);
