@@ -1,0 +1,56 @@
+# GitHub 에서 새 이슈를 만들 때 쓰는 양식이에요. 대시보드의 「새 이슈」와 같은 절로 나눠 적어요.
+name: Claude 에게 맡기기
+description: 목표, 범위, 완료 기준을 나눠 적으면 Claude 가 바로 착수해요.
+labels: [claude]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 종류
+      options: [기능 추가, 버그 수정, 구조 개선]
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 목표
+      description: 무엇을, 왜 바꾸는지 한두 문장으로 적어요.
+      placeholder: 장바구니 합계에 할인율을 적용해 결제 금액을 맞춘다.
+    validations:
+      required: true
+  - type: textarea
+    id: background
+    attributes:
+      label: 배경
+      description: 지금 동작과 문제. 버그라면 재현 방법, 기대 동작, 실제 동작(오류 메시지 그대로)을 적어요.
+  - type: textarea
+    id: scope
+    attributes:
+      label: 고칠 범위
+      description: 건드려도 되는 파일·함수·화면.
+      placeholder: src/cart.js 의 getTotal, test/cart.test.js
+  - type: textarea
+    id: keep
+    attributes:
+      label: 건드리지 말 것
+      description: 바꾸면 안 되는 파일·공개 API·동작.
+  - type: textarea
+    id: constraints
+    attributes:
+      label: 제약
+      description: 지킬 규칙.
+      placeholder: 외부 의존성 추가 금지, 금액은 원 단위 정수
+  - type: textarea
+    id: done
+    attributes:
+      label: 완료 기준
+      description: 한 줄에 하나씩 "- " 로 시작해요. 테스터가 이 항목으로 테스트를 쓰고, 리뷰어가 이것과 구현을 대조해요.
+      value: |
+        - 
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: 참고
+      description: 관련 이슈·PR·문서 링크, 입력과 출력 예시.
