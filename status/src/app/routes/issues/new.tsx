@@ -10,7 +10,7 @@ import { deleteThread, fetchThreadById, workspaceQueryKeys } from "@/api/workspa
 import { PageHeader } from "@/components/layouts/page-header";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
-import { ISSUES_PATH, issuePath, RELOAD_INTERVAL_MS } from "@/config/dashboard";
+import { ISSUE_DRAFT_WORKSPACE, ISSUES_PATH, issuePath, RELOAD_INTERVAL_MS } from "@/config/dashboard";
 import { ChatText } from "@/features/dashboard/components/chat-text";
 import { useCreateIssue } from "@/features/dashboard/hooks/use-create-issue";
 import { doneChecklist } from "@/features/dashboard/utils/checklist";
@@ -28,8 +28,7 @@ import { clockText } from "@/utils/time";
 import styles from "@styles/app/routes/form.module.css";
 import own from "@styles/app/routes/issues/new.module.css";
 
-// 작업 공간 이름 규칙(영문 소문자로 시작)에 맞지 않아 사람이 만든 작업 공간과 겹치지 않는다
-const DRAFT_WORKSPACE: string = "_issue-draft";
+const DRAFT_WORKSPACE: string = ISSUE_DRAFT_WORKSPACE;
 // 맨 아래에서 이만큼 안이면 새 말이 올 때 따라 내려간다. 위를 읽고 있으면 그대로 둔다
 const STICK_DISTANCE_PX: number = 80;
 const EXAMPLES: readonly string[] = [
@@ -198,7 +197,8 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
         <section className={own.panel} aria-label="Claude 와 대화">
           <header className={own.panelHead}>
             <h2>대화</h2>
-            <button type="button" disabled={isEmpty} onClick={(): void => onOpen(null)}>새 대화</button>
+            {/* 빈 화면에 새로 시작하기와 이어 할 대화 목록이 함께 있다 */}
+            <button type="button" disabled={isEmpty} onClick={(): void => onOpen(null)}>새 대화 · 대화 목록</button>
           </header>
           <div ref={scrollRef} className={own.scroll} onScroll={followScroll}>
             {isEmpty
