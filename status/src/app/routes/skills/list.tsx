@@ -14,7 +14,7 @@ import skillStyles from "@styles/features/settings/components/shared-skills.modu
 export function SkillListRoute(): JSX.Element {
   const outlet: SkillsOutlet = useOutletContext<SkillsOutlet>();
   // 로컬 스킬을 못 읽어도 목록은 보여 준다. 「로컬이 덮음」 표시만 빠진다
-  const localQuery: UseQueryResult<readonly Skill[], Error> = useGetSkills();
+  const localQuery: UseQueryResult<readonly Skill[], Error> = useGetSkills(outlet.values.CLAUDE_ADD_DIRS ?? "");
   const localNames: ReadonlySet<string> = new Set((localQuery.data ?? []).map((skill: Skill) => skill.name));
   return (
     <SkillsGate outlet={outlet}>

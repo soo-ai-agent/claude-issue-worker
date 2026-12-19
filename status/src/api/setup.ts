@@ -109,9 +109,23 @@ export function descriptionOf(text: string): string {
   return rest.join(" ");
 }
 
-export async function fetchSkills(): Promise<readonly Skill[]> {
-  const entries: readonly ContentEntry[] = await fetchFolder(".claude/skills", null);
-  const folders: ContentEntry[] = entries.filter((entry: ContentEntry) => entry.type === "dir");
+/**
+ * 로컬 스킬입니다. 엔진처럼 맨 위 .claude/skills 와 CLAUDE_ADD_DIRS 폴더마다의 .claude/skills 를 읽고,
+ * 이름이 겹치면 먼저 찾은 것을 씁니다.
+ *
+ * @param addDirs - 설정의 CLAUDE_ADD_DIRS(빈칸으로 나눈 폴더).
+ */
+export async function fetchSkills(addDirs: string): Promise<readonly Skill[]> {
+  const roots: string[] = ["", ...addDirs.split(/\s+/).filter(Boolean).map((dir: string) => `${dir.replace(/^\.\/|\/+$/g, "")}/`)];
+  const lists: (readonly ContentEntry[])[] = await Promise.all(
+    roots.map((root: string) => fetchFolder(`${root}.claude/skills`, null)),
+  );
+  const folders: ContentEntry[] = [];
+  for (const entry of lists.flat()) {
+    if (entry.type === "dir" && !folders.some((found: ContentEntry) => found.name === entry.name)) {
+      folders.push(entry);
+    }
+  }
   const files: (TextFile | null)[] = await Promise.all(
     folders.map((entry: ContentEntry) => fetchTextFile(`${entry.path}/SKILL.md`, null)),
   );

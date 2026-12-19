@@ -14,6 +14,10 @@ import {
 import styles from "@styles/app/routes/settings/settings.module.css";
 import skillStyles from "@styles/features/settings/components/shared-skills.module.css";
 
+// 브라우저 토큰으로 읽혀도 엔진은 작업 저장소의 GITHUB_TOKEN 으로 받아, 비공개 저장소는 따로 토큰이 있어야 한다
+const PRIVATE_NOTICE: string = "비공개 저장소예요. 작업 저장소의 Actions Secret 에 이 저장소를 읽을 수 있는 토큰을 "
+  + "CLAUDE_SKILLS_TOKEN 으로 넣어야 엔진이 스킬을 받아요. 없으면 다음 실행부터 일꾼, 테스터, 리뷰어가 멈춰요.";
+
 function GroupPicker(props: {
   repo: string;
   gitRef: string;
@@ -94,6 +98,7 @@ function CheckResult(props: {
                 skills/common/example 을 올려요. 만든 뒤 이 저장소를 설정에 저장해요.
                 토큰에 Administration 쓰기 권한이 있어야 해요.
               </p>
+              <p className={styles.warn}>{PRIVATE_NOTICE}</p>
             </ConfirmDialog>
           )
           : null}
@@ -109,6 +114,7 @@ function CheckResult(props: {
           ? "이 토큰으로 스킬 PR 을 열 수 있어요."
           : <span className={styles.warn}>이 토큰은 읽기만 할 수 있어 스킬 PR 은 열 수 없어요.</span>}
       </p>
+      {repository.private ? <p className={styles.warn}>{PRIVATE_NOTICE}</p> : null}
       {headSha === ""
         ? <p className={styles.warn}>아직 커밋이 없는 저장소예요.</p>
         : (

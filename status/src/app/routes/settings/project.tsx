@@ -22,9 +22,15 @@ function projectFields(defaultBranch: string): SettingField[] {
       label: "검사 명령",
       kind: FieldKind.TEXT,
       placeholder: "npm ci && npx tsc --noEmit && npm test",
-      help: "테스터가 끝난 뒤 저장소 맨 위에서 돌려요. 종료 코드가 0 이어야 통과예요.",
+      help: "테스터가 끝난 뒤 저장소 맨 위에서 돌려요. 종료 코드가 0 이어야 통과예요. 테스터를 쓰면 꼭 적어야 해요. 비우면 테스터가 PR 에 알리고 멈춰요.",
     },
-    { name: "CLAUDE_TEST_PATHS", label: "테스트 경로", kind: FieldKind.TEXT, placeholder: "tests/* *.test.ts" },
+    {
+      name: "CLAUDE_TEST_PATHS",
+      label: "테스트 경로",
+      kind: FieldKind.TEXT,
+      placeholder: "tests/* *.test.ts",
+      help: "테스터가 고칠 수 있는 파일 경로예요. 테스터를 쓰면 꼭 적어야 해요. 비우면 테스터가 PR 에 알리고 멈춰요.",
+    },
     {
       name: "CLAUDE_DEV_MODE",
       label: "개발 방식",

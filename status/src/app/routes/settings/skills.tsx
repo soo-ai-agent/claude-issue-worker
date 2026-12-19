@@ -16,18 +16,20 @@ import { mergeSkills, type SkillRow } from "@/features/settings/utils/shared-ski
 import styles from "@styles/app/routes/settings/settings.module.css";
 
 export function SettingsSkillsRoute(): JSX.Element {
-  const skillsQuery: UseQueryResult<readonly Skill[], Error> = useGetSkills();
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
   const values: Readonly<Record<string, string>> = settingsQuery.data?.values ?? {};
+  const skillsQuery: UseQueryResult<readonly Skill[], Error> = useGetSkills(
+    settingsQuery.data === undefined ? undefined : values.CLAUDE_ADD_DIRS ?? "",
+  );
   const source: SkillsSource = useSkillsSource(values);
+  if (settingsQuery.isLoadingError) {
+    return <QueryErrorNotice error={settingsQuery.error} />;
+  }
   if (skillsQuery.isPending || settingsQuery.isPending) {
     return <QueryLoading />;
   }
   if (skillsQuery.isLoadingError) {
     return <QueryErrorNotice error={skillsQuery.error} />;
-  }
-  if (settingsQuery.isLoadingError) {
-    return <QueryErrorNotice error={settingsQuery.error} />;
   }
   // 공유 스킬을 읽는 동안 고른 공유 스킬이 「찾지 못함」으로 보이지 않게 기다린다
   const isSharedLoading: boolean = source.repo !== ""
@@ -43,7 +45,7 @@ export function SettingsSkillsRoute(): JSX.Element {
     <div className={styles.section}>
       <h3>역할별 스킬</h3>
       <p>
-        저장소의 .claude/skills 에 든 로컬 스킬과 고른 그룹의 공유 스킬이에요. Claude 는 스킬을 스스로 찾아 쓰고, 여기서 고른 스킬은 늘 프롬프트에 실어요.
+        저장소의 .claude/skills(CLAUDE_ADD_DIRS 폴더의 .claude/skills 포함)에 든 로컬 스킬과 고른 그룹의 공유 스킬이에요. Claude 는 스킬을 스스로 찾아 쓰고, 여기서 고른 스킬은 늘 프롬프트에 실어요.
         이름이 같으면 로컬 스킬을 써요.
       </p>
       <p><Link to={SKILLS_REPO_PATH}>공유 스킬 저장소 관리</Link></p>
