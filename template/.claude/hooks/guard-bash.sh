@@ -39,6 +39,15 @@ const dangerousPatterns = [
   [new RegExp(git + String.raw`reset\s+(.*\s)?--hard\b`), "git reset --hard 는 커밋하지 않은 변경을 지워요."],
   [new RegExp(git + String.raw`clean\s+(.*\s)?-[a-zA-Z]*f`), "git clean -f 는 추적하지 않는 파일을 되살릴 수 없게 지워요."],
   [new RegExp(git + String.raw`checkout\s+(.*\s)?--\s+\.(\s|$)`), "git checkout -- . 은 커밋하지 않은 변경을 모두 지워요."],
+  [new RegExp(git + String.raw`clean\s+(.*\s)?--force\b`), "git clean --force 는 추적하지 않는 파일을 되살릴 수 없게 지워요."],
+  [new RegExp(git + String.raw`checkout\s+(.*\s)?\.\/?(\s|$)`), "git checkout . 은 커밋하지 않은 변경을 모두 지워요."],
+  [new RegExp(git + String.raw`(checkout|switch)\s+(.*\s)?(-[a-zA-Z]*f[a-zA-Z]*|--force|--discard-changes)(\s|$)`), "git checkout -f 는 커밋하지 않은 변경을 지워요."],
+  [new RegExp(git + String.raw`restore(?!.*\s(-S|--staged)(\s|$))\s+(.*\s)?\.\/?(\s|$)`), "git restore . 은 커밋하지 않은 변경을 모두 지워요. 되돌릴 파일을 콕 집어 주세요."],
+  [new RegExp(git + String.raw`push\b.*\s(--delete|-[a-zA-Z]*d[a-zA-Z]*|:\S+)(\s|$)`), "git push --delete 와 git push origin :브랜치 는 원격 브랜치를 지워요."],
+  [new RegExp(git + String.raw`branch\s+(.*\s)?-[a-zA-Z]*D[a-zA-Z]*(\s|$)`), "git branch -D 는 합치지 않은 커밋째 브랜치를 지워요."],
+  // 체크포인트(refs/claude/checkpoints)를 지우면 guard-edit.sh 가 남긴 되돌릴 길이 사라져요
+  [new RegExp(git + String.raw`update-ref\s+(.*\s)?(-d|--stdin)(\s|$)`), "git update-ref -d 는 ref 를 지워요. 체크포인트도 이렇게 사라져요."],
+  [new RegExp(git + String.raw`stash\s+(drop|clear)\b`), "git stash drop/clear 는 넣어 둔 변경을 지워요."],
   [/\bdrop\s+(table|database)\b/i, "DROP TABLE/DATABASE 는 데이터를 되살릴 수 없게 지워요."],
   [/\bchmod\s+(.*\s)?-[a-zA-Z]*R[a-zA-Z]*\s+(.*\s)?0?777\b/, "chmod -R 777 은 모든 파일을 누구나 쓰게 열어요."],
 ];

@@ -85,6 +85,15 @@ class HooksTest(unittest.TestCase):
         self.assertEqual(restored.returncode, 0)
         self.assertEqual((self.repo / "app.txt").read_text(), "Claude 가 고치기 전\n")
 
+    def test_체크포인트_번호는_0_을_빼고_적어도_찾는다(self):
+        (self.repo / "app.txt").write_text("고치기 전\n")
+        self.edit(str(self.repo / "app.txt"))
+        self.git("checkout", "--", "app.txt")
+        short = self.checkpoints()[0].rsplit("/", 1)[1].replace("-001", "-1")
+
+        self.assertEqual(self.hook("restore.sh", None, "restore", short).returncode, 0)
+        self.assertEqual((self.repo / "app.txt").read_text(), "고치기 전\n")
+
     def test_깨끗한_작업_트리에서는_HEAD_를_체크포인트로_남긴다(self):
         self.edit("app.txt")
 

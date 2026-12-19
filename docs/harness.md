@@ -37,7 +37,10 @@ Claude Code 는 저장소 맨 위의 `CLAUDE.md` 를 실행할 때마다 읽는�
 - 루트, 홈, 현재 폴더, 상위 폴더 전체를 지우는 `rm -r` (`rm -rf /`, `rm -rf ~`, `rm -rf .`, `rm -rf *` 등)과 체크포인트가 든 `.git` 을 지우는 `rm -r`
 - `git push --force`, `git push -f`, `git push origin +main` (`--force-with-lease` 는 막지 않는다)
 - `git -C <폴더> reset --hard` 처럼 전역 옵션이 낀 경우도 똑같이 막는다
-- `git reset --hard`, `git clean -f`, `git checkout -- .`
+- `git reset --hard`, `git clean -f`/`--force`, `git checkout -- .`, `git checkout .`, `git checkout -f`,
+  `git restore .` (`--staged` 만 쓰면 막지 않는다)
+- `git push --delete`, `git push -d`, `git push origin :main` 같은 원격 브랜치 지우기, `git branch -D`
+- 체크포인트를 지울 수 있는 `git update-ref -d`, 넣어 둔 변경을 지우는 `git stash drop`, `git stash clear`
 - `DROP TABLE`, `DROP DATABASE`, `chmod -R 777`
 
 `rm -rf node_modules` 처럼 폴더 하나를 지우는 명령과 엔진이 쓰는 `git add`, `git commit`, `git status`,
