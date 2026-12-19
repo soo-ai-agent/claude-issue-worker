@@ -23,7 +23,11 @@ async function send(
     throw new ApiError(0, method, path);
   }
   if (!response.ok) {
-    throw new ApiError(response.status, method, path);
+    const reason: string = await response.json().then(
+      (body: { message?: string }) => body.message ?? "",
+      () => "",
+    );
+    throw new ApiError(response.status, method, path, reason);
   }
   return response;
 }
