@@ -4,8 +4,10 @@ import { type JSX, useState } from "react";
 import type { SkillFileChange, SkillsRepository } from "@/api/shared-skills";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { useChangeSettings } from "@/features/settings/hooks/use-change-settings";
 import { useGetSkillChanges } from "@/features/settings/hooks/use-get-skill-changes";
+import { StatusTone } from "@/types/status-tone";
 import styles from "@styles/app/routes/settings/settings.module.css";
 
 function ChangeList({ repo, base, head }: { repo: string; base: string; head: string }): JSX.Element {
@@ -37,13 +39,18 @@ export function SkillsVersionCard(props: { repo: string; pinnedRef: string; skil
   const isLatest: boolean = props.pinnedRef === headSha;
   return (
     <section className={styles.card}>
-      <h3>버전</h3>
-      <p>
-        지금 버전: <span className={styles.code}>{props.pinnedRef === "" ? `기본 브랜치(${repository.default_branch})` : props.pinnedRef}</span>
-      </p>
-      <p>
-        {repository.default_branch} 최신: <span className={styles.code}>{headSha === "" ? "커밋 없음" : headSha.slice(0, 7)}</span>
-      </p>
+      <div className={styles.cardHead}>
+        <h3>버전</h3>
+        {headSha === ""
+          ? null
+          : <StatusBadge tone={isLatest ? StatusTone.RUNNING : StatusTone.WAITING} label={isLatest ? "최신" : "새 버전 있음"} />}
+      </div>
+      <dl className={styles.facts}>
+        <dt>지금 버전</dt>
+        <dd>{props.pinnedRef === "" ? `기본 브랜치(${repository.default_branch})` : props.pinnedRef}</dd>
+        <dt>{repository.default_branch} 최신</dt>
+        <dd>{headSha === "" ? "커밋 없음" : headSha.slice(0, 7)}</dd>
+      </dl>
       <div className={styles.row}>
         <button
           type="button"
@@ -53,7 +60,7 @@ export function SkillsVersionCard(props: { repo: string; pinnedRef: string; skil
         >
           최신으로 올리기
         </button>
-        <span role="status">
+        <span className={styles.description} role="status">
           {isLatest ? "최신 버전을 쓰고 있어요." : null}
           {save.isSuccess ? " .github/claude.yml 에 커밋했어요." : null}
         </span>

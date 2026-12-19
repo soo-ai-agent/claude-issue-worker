@@ -67,6 +67,8 @@ export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]
     ROLE_SKILL_SETTINGS.map(([name]: readonly [string, string]) => [name, edited[name] ?? namesOf(values[name])]),
   );
 
+  const editedCount: number = Object.keys(edited).length;
+
   function toggle(setting: string, skill: string, isOn: boolean): void {
     const names: string[] = current[setting].filter((name: string) => name !== skill);
     setEdited({ ...edited, [setting]: isOn ? [...names, skill] : names });
@@ -115,11 +117,15 @@ export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]
           />
         </section>
       ))}
-      <div className={styles.row}>
-        <button type="button" data-variant="primary" disabled={Object.keys(edited).length === 0 || save.isPending} onClick={submit}>
+      <div className={roleStyles.saveBar}>
+        <span className={save.isSuccess && editedCount === 0 ? `${roleStyles.saveStatus} ${roleStyles.saveOk}` : roleStyles.saveStatus} role="status">
+          {editedCount > 0 ? `바뀐 역할 ${editedCount}개` : null}
+          {editedCount === 0 && save.isSuccess ? ".github/claude.yml 에 커밋했어요." : null}
+          {editedCount === 0 && !save.isSuccess ? "바뀐 것이 없어요." : null}
+        </span>
+        <button type="button" data-variant="primary" disabled={editedCount === 0 || save.isPending} onClick={submit}>
           저장
         </button>
-        <span role="status">{save.isSuccess ? ".github/claude.yml 에 커밋했어요." : null}</span>
       </div>
       {save.isError ? <QueryErrorNotice error={save.error} /> : null}
     </>

@@ -34,7 +34,7 @@ function FieldInput(props: {
     // 목록에 없는 값이 적혀 있으면 첫 항목으로 보이지 않게 그 값을 그대로 보여 준다
     const isKnown: boolean = options.some(([optionValue]: readonly [string, string]) => optionValue === value);
     return (
-      <select value={value} onChange={(event): void => onChange(event.target.value)}>
+      <select className={styles.select} value={value} onChange={(event): void => onChange(event.target.value)}>
         {isKnown ? null : <option value={value}>{value} (파일에 적힌 값)</option>}
         {options.map(([optionValue, text]: readonly [string, string]) => (
           <option key={optionValue} value={optionValue}>{text}</option>
@@ -45,7 +45,16 @@ function FieldInput(props: {
   if (field.kind === FieldKind.MULTILINE) {
     return <textarea rows={3} placeholder={field.placeholder} value={value} onChange={(event): void => onChange(event.target.value)} />;
   }
-  return <input placeholder={field.placeholder} value={value} onChange={(event): void => onChange(event.target.value)} />;
+  // 예시가 숫자인 칸은 숫자만 적으니 칸을 짧게 둔다
+  const isShort: boolean = /^\d+(\.\d+)?$/.test(field.placeholder ?? "");
+  return (
+    <input
+      className={isShort ? styles.short : undefined}
+      placeholder={field.placeholder}
+      value={value}
+      onChange={(event): void => onChange(event.target.value)}
+    />
+  );
 }
 
 /** 설정 파일의 몇 항목을 고치는 카드입니다. 바뀐 항목만 한 커밋으로 올립니다. */
@@ -102,8 +111,10 @@ function LoadedSettingsForm(
         </label>
       ))}
       <div className={styles.actions}>
-        <span className={styles.status} role="status">
+        <span className={save.isSuccess && !hasChanges ? `${styles.status} ${styles.statusOk}` : styles.status} role="status">
           {save.isSuccess && !hasChanges ? ".github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요." : null}
+          {!save.isSuccess && !hasChanges ? "바뀐 것이 없어요." : null}
+          {hasChanges ? `바뀐 항목 ${Object.keys(changes).length}개` : null}
         </span>
         <button type="button" disabled={!hasChanges} onClick={(): void => setEdited({})}>되돌리기</button>
         <button type="submit" data-variant="primary" disabled={!hasChanges || hasProblems || save.isPending}>저장</button>

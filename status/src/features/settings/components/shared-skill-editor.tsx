@@ -49,8 +49,8 @@ export function SharedSkillEditor(props: { repo: string; defaultBranch: string; 
         value={current}
         onChange={(event): void => setText(event.target.value)}
       />
-      <div className={styles.row}>
-        <Link to={props.backTo}>{save.isSuccess ? "상세로 돌아가기" : "그만두기"}</Link>
+      <div className={`${styles.row} ${skillStyles.formActions}`}>
+        <Link className="button" to={props.backTo}>{save.isSuccess ? "상세로 돌아가기" : "그만두기"}</Link>
         <button type="submit" data-variant="primary" disabled={current === original || save.isPending || save.isSuccess}>
           PR 올리기
         </button>

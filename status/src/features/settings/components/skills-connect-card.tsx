@@ -156,11 +156,11 @@ export function SkillsConnectCard({ values }: { values: Readonly<Record<string, 
   return (
     <form className={styles.card} onSubmit={check}>
       <h3>연결</h3>
-      <p>
+      <p className={styles.intro}>
         여러 작업 저장소가 함께 쓰는 스킬 저장소(skills/&lt;그룹&gt;/&lt;이름&gt;/SKILL.md)예요. 엔진이 실행마다 내려받아
         .claude/skills 와 함께 읽어요. 내려받은 스킬은 작업 저장소에 커밋하지 않아요.
       </p>
-      <div className={styles.form}>
+      <div className={`${styles.form} ${styles.formWithButton}`}>
         <label className={styles.field}>
           스킬 저장소
           <input placeholder="소유자/agent-skills" value={repo} onChange={(event): void => setRepo(event.target.value)} />
@@ -171,7 +171,7 @@ export function SkillsConnectCard({ values }: { values: Readonly<Record<string, 
         </label>
         <button type="submit">연결 확인</button>
       </div>
-      <span className={styles.description}>버전은 브랜치, 태그, 커밋 sha 를 적어요. 저장소를 비우고 저장하면 공유 스킬을 꺼요.</span>
+      <p className={styles.description}>버전은 브랜치, 태그, 커밋 sha 를 적어요. 저장소를 비우고 저장하면 공유 스킬을 꺼요.</p>
       {problem === null ? null : <p role="alert">{problem}</p>}
       {isChecked && checked !== null
         ? (
@@ -184,7 +184,11 @@ export function SkillsConnectCard({ values }: { values: Readonly<Record<string, 
           />
         )
         : null}
-      <div className={styles.row}>
+      <div className={`${styles.row} ${skillStyles.formActions}`}>
+        <span className={styles.description} role="status">
+          {save.isSuccess ? ".github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요." : null}
+          {canSave ? null : "연결을 확인하면 저장할 수 있어요."}
+        </span>
         <button
           type="button"
           data-variant="primary"
@@ -193,10 +197,6 @@ export function SkillsConnectCard({ values }: { values: Readonly<Record<string, 
         >
           저장
         </button>
-        <span role="status">
-          {save.isSuccess ? ".github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요." : null}
-          {canSave ? null : "연결을 확인하면 저장할 수 있어요."}
-        </span>
       </div>
       {save.isError ? <QueryErrorNotice error={save.error} /> : null}
     </form>

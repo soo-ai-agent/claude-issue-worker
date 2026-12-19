@@ -40,7 +40,7 @@ export function SettingsSkillsRoute(): JSX.Element {
   const rows: SkillRow[] = mergeSkills(skillsQuery.data, selectedShared);
 
   return (
-    <>
+    <div className={styles.section}>
       <h3>역할별 스킬</h3>
       <p>
         저장소의 .claude/skills 에 든 로컬 스킬과 고른 그룹의 공유 스킬이에요. Claude 는 스킬을 스스로 찾아 쓰고, 여기서 고른 스킬은 늘 프롬프트에 실어요.
@@ -55,6 +55,6 @@ export function SettingsSkillsRoute(): JSX.Element {
       {rows.length === 0
         ? <p>아직 스킬이 없어요. 스킬은 저장소의 .claude/skills 에 폴더로 넣거나 공유 스킬 저장소를 연결해요.</p>
         : <RoleSkillsCard skills={rows} values={values} />}
-    </>
+    </div>
   );
 }
