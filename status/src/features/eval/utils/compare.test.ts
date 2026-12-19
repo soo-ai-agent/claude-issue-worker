@@ -1,0 +1,106 @@
+import { expect, test } from "vitest";
+
+import {
+  CaseFilter,
+  CellChange,
+  ColumnKind,
+  type EvalCase,
+  type EvalGrader,
+  type EvalPoint,
+  type EvalSummary,
+  KpiKey,
+  Signal,
+} from "@/features/eval/types/eval";
+
+import { columnsOf, diffCases, filterCases, gateRates, judgeRates, kpisOf, regressionHotspots, signalOf } from "./compare";
+
+function grader(name: string, passRate: number, unanimous: number = 1): EvalGrader {
+  return {
+    name: name, type: "llm", criterion: name.split("-")[0], passRate: passRate, runs: 1, judged: 1, unanimous: unanimous,
+    explanation: "", rubric: "",
+  };
+}
+
+function evalCase(name: string, graders: readonly EvalGrader[], criteria: EvalCase["criteria"]): EvalCase {
+  return {
+    name: name, description: "", tags: [], score: 1, criteria: criteria, allPassed: graders.every((found) => found.passRate === 1),
+    graders: graders, output: "", failures: [],
+  };
+}
+
+function summary(cases: readonly EvalCase[], point: Partial<EvalPoint> = {}): EvalSummary {
+  return {
+    sha: "a", at: "2026-12-19T00:00:00Z", model: "sonnet", judgeModel: "haiku", runs: 1, costUsd: 0.6, overall: 1,
+    criteria: { detect: 1, fp: 1, evidence: 1 }, gatePassRate: 1, allGatesPass: 1, judgeRepro: 1, latencyP50: 30,
+    skill: "code-reviewer", pr: null, margin: 0.1, partial: false, cases: cases, ...point,
+  };
+}
+
+const BEFORE: EvalSummary = summary([
+  evalCase("detect-bug", [grader("detect-bug", 1), grader("evidence-grounded", 1)], { detect: 1, evidence: 1 }),
+  evalCase("fp-clean", [grader("fp-verdict", 0)], { fp: 0 }),
+]);
+const NOW: EvalSummary = summary([
+  evalCase("detect-bug", [grader("detect-bug", 0, 0), grader("evidence-grounded", 1)], { detect: 0, evidence: 1 }),
+  evalCase("fp-clean", [grader("fp-verdict", 1)], { fp: 1 }),
+  evalCase("detect-name", [grader("detect-name", 1)], { detect: 1 }),
+], { sha: "b", allGatesPass: 2 / 3, gatePassRate: 0.75, costUsd: 0.7 });
+
+test("채점기 열을 기준 순서로 두고 사례마다 칸의 회귀와 개선을 센다", () => {
+  const columns = columnsOf(NOW, BEFORE);
+  expect(columns.map((column) => `${column.kind}:${column.name}`)).toEqual([
+    "gate:detect-bug", "gate:detect-name", "gate:fp-verdict", "gate:evidence-grounded", "axis:detect", "axis:fp", "axis:evidence",
+  ]);
+  const [bug, clean, name] = diffCases(NOW, BEFORE, columns);
+  expect(bug.regressed).toBe(2);
+  expect(bug.cells[0].change).toBe(CellChange.REGRESSED);
+  expect(bug.gatesPassed).toBe(1);
+  expect(bug.gatesTotal).toBe(2);
+  expect(bug.axisMean).toBe(0.5);
+  expect(clean.improved).toBe(2);
+  expect(name.before).toBeNull();
+  expect(name.cells[1].change).toBe(CellChange.NEW);
+  expect(name.cells[0].now).toBeNull();
+  expect(name.cells[0].change).toBe(CellChange.SAME);
+
+  const diffs = [bug, clean, name];
+  expect(filterCases(diffs, CaseFilter.REGRESSED)).toEqual([bug]);
+  expect(filterCases(diffs, CaseFilter.IMPROVED)).toEqual([clean]);
+  expect(filterCases(diffs, CaseFilter.FAILED)).toEqual([bug]);
+  expect(regressionHotspots(diffs).map((spot) => [spot.column.kind, spot.column.name, spot.count])).toEqual([
+    [ColumnKind.GATE, "detect-bug", 1], [ColumnKind.AXIS, "detect", 1],
+  ]);
+});
+
+test("기준 점수 칸은 등급이 바뀔 때만 회귀다", () => {
+  const before = summary([evalCase("a", [], { detect: 1 })]);
+  const now = summary([evalCase("a", [], { detect: 0.85 })]);
+  const [diff] = diffCases(now, before, columnsOf(now, before));
+  expect(diff.cells[0].change).toBe(CellChange.SAME);
+});
+
+test("채점기별 통과율과 기준별 채점 일관성을 두 결과에서 나란히 낸다", () => {
+  expect(gateRates(NOW, BEFORE, columnsOf(NOW, BEFORE))[0]).toEqual({ name: "detect-bug", now: 0, before: 1 });
+  expect(judgeRates(NOW, BEFORE)).toEqual([
+    { name: "detect", now: 0.5, before: 1 }, { name: "fp", now: 1, before: 1 }, { name: "evidence", now: 1, before: 1 },
+  ]);
+});
+
+test("여유 안의 차이는 흔들림, 넘으면 신호이고 반복이나 추이가 없으면 말하지 않는다", () => {
+  expect(signalOf(0.95, 1, 0.1, true)).toBe(Signal.NOISE);
+  expect(signalOf(0.9, 1, 0.1, true)).toBe(Signal.NOISE);
+  expect(signalOf(0.8, 1, 0.1, true)).toBe(Signal.SIGNAL);
+  expect(signalOf(0.8, 1, 0.1, false)).toBeNull();
+  expect(signalOf(0.8, null, 0.1, true)).toBeNull();
+});
+
+test("지표는 기준 결과와 견주고, 기록에 없는 후보는 추이 끝에 붙인다", () => {
+  const kpis = kpisOf(NOW, BEFORE, [BEFORE, summary([], { sha: "c", allGatesPass: 0.5 })]);
+  const allPass = kpis.find((kpi) => kpi.key === KpiKey.ALL_GATES_PASS)!;
+  expect(allPass.before).toBe(1);
+  expect(allPass.trend).toEqual([1, 0.5, 2 / 3]);
+  expect(allPass.signal).toBe(Signal.SIGNAL);
+  const axis = kpis.find((kpi) => kpi.key === KpiKey.AXIS_SCORE)!;
+  expect(axis.now).toBe(1);
+  expect(kpis.find((kpi) => kpi.key === KpiKey.COST)!.signal).toBeNull();
+});

@@ -1,0 +1,69 @@
+import type { JSX } from "react";
+
+import { RateBars } from "@/features/eval/components/rate-bars";
+import { MetricUnit, type RateRow } from "@/features/eval/types/eval";
+import { type Point, radarPoint, radarPolygon } from "@/features/eval/utils/chart";
+import { criterionLabelOf, valueText } from "@/features/eval/utils/eval";
+import styles from "@styles/features/eval/components/rubric-radar.module.css";
+
+const WIDTH: number = 320;
+const HEIGHT: number = 250;
+const CENTER: Point = { x: WIDTH / 2, y: 128 };
+const RADIUS: number = 84;
+const LABEL_GAP: number = 18;
+const RINGS: readonly number[] = [0.25, 0.5, 0.75, 1];
+// 축이 셋보다 적으면 다각형이 선이나 점이 되어 읽을 수 없다
+const MIN_RADAR_AXES: number = 3;
+
+function anchorOf(point: Point): "start" | "middle" | "end" {
+  if (Math.abs(point.x - CENTER.x) < 1) {
+    return "middle";
+  }
+  return point.x > CENTER.x ? "start" : "end";
+}
+
+/** 기준(점선)과 후보(채움)의 기준 점수를 겹쳐 봅니다. 축이 둘 이하면 막대로 봅니다. */
+export function RubricRadar({ axes, hasBaseline }: { axes: readonly RateRow[]; hasBaseline: boolean }): JSX.Element {
+  if (axes.length < MIN_RADAR_AXES) {
+    return <RateBars rows={axes} labelOf={criterionLabelOf} unit={MetricUnit.SCORE} />;
+  }
+  const count: number = axes.length;
+  return (
+    <figure className={styles.figure}>
+      <svg className={styles.radar} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="기준별 점수 방사형 차트">
+        {RINGS.map((ring: number) => (
+          <polygon key={ring} className={styles.ring} points={radarPolygon(axes.map(() => ring), CENTER, RADIUS)} />
+        ))}
+        {axes.map((axis: RateRow, index: number) => {
+          const end: Point = radarPoint(index, count, 1, CENTER, RADIUS);
+          return <line key={axis.name} className={styles.axis} x1={CENTER.x} y1={CENTER.y} x2={end.x} y2={end.y} />;
+        })}
+        {hasBaseline ? <polygon className={styles.before} points={radarPolygon(axes.map((axis: RateRow) => axis.before), CENTER, RADIUS)} /> : null}
+        <polygon className={styles.now} points={radarPolygon(axes.map((axis: RateRow) => axis.now), CENTER, RADIUS)} />
+        {axes.map((axis: RateRow, index: number) => {
+          const point: Point = radarPoint(index, count, axis.now ?? 0, CENTER, RADIUS);
+          const end: Point = radarPoint(index, count, 1, CENTER, RADIUS + LABEL_GAP);
+          // 위쪽 축의 이름은 두 줄이 꼭짓점에 겹치지 않게 한 줄만큼 올린다
+          const label: Point = end.y < CENTER.y - RADIUS ? { x: end.x, y: end.y - 15 } : end;
+          const title: string = `${criterionLabelOf(axis.name)} · 후보 ${valueText(axis.now, MetricUnit.SCORE)} · 기준 ${valueText(axis.before, MetricUnit.SCORE)}`;
+          return (
+            <g key={axis.name}>
+              <circle className={styles.dot} cx={point.x} cy={point.y} r={4}><title>{title}</title></circle>
+              <circle className={styles.hit} cx={point.x} cy={point.y} r={12}><title>{title}</title></circle>
+              <text className={styles.label} x={label.x} y={label.y} textAnchor={anchorOf(label)} dominantBaseline="middle">
+                <tspan>{criterionLabelOf(axis.name)}</tspan>
+                <tspan className={styles.score} x={label.x} dy={15}>
+                  {valueText(axis.now, MetricUnit.SCORE)}{hasBaseline ? ` · 기준 ${valueText(axis.before, MetricUnit.SCORE)}` : ""}
+                </tspan>
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption className={styles.legend}>
+        <span><span className={styles.keyNow} />후보</span>
+        {hasBaseline ? <span><span className={styles.keyBefore} />기준</span> : null}
+      </figcaption>
+    </figure>
+  );
+}

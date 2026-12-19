@@ -1,4 +1,4 @@
-import { Criterion, type CriterionScores } from "@/features/eval/types/eval";
+import { Criterion, type CriterionScores, Grade, KpiKey, MetricUnit, Signal } from "@/features/eval/types/eval";
 import type { NewIssue } from "@/types/dashboard";
 
 export const CRITERION_LABELS: Record<Criterion, string> = {
@@ -6,6 +6,70 @@ export const CRITERION_LABELS: Record<Criterion, string> = {
   [Criterion.FALSE_POSITIVE]: "오탐 없음",
   [Criterion.EVIDENCE]: "근거 정확성",
 };
+
+export const KPI_LABELS: Record<KpiKey, { label: string; hint: string }> = {
+  [KpiKey.ALL_GATES_PASS]: { label: "전체 통과", hint: "모든 채점을 모든 회차에서 통과한 사례의 비율이에요" },
+  [KpiKey.GATE_PASS_RATE]: { label: "채점 통과율", hint: "사례 × 채점기 × 회차 칸 가운데 통과한 비율이에요" },
+  [KpiKey.AXIS_SCORE]: { label: "기준 점수", hint: "결함 탐지, 오탐 없음, 근거 정확성 점수의 평균이에요 (100점 만점)" },
+  [KpiKey.JUDGE_REPRO]: { label: "채점 일관성", hint: "채점 모델이 세 번 투표해 셋이 같았던 판정의 비율이에요. regex 채점은 빼요" },
+  [KpiKey.LATENCY]: { label: "실행 시간 p50", hint: "사례 한 번을 도는 데 걸린 시간의 중앙값이에요" },
+  [KpiKey.COST]: { label: "비용", hint: "스킬 실행과 채점을 합친 비용이에요" },
+};
+
+export const GRADE_LABELS: Record<Grade, string> = {
+  [Grade.STRONG]: "강함",
+  [Grade.ADEQUATE]: "보통",
+  [Grade.WEAK]: "약함",
+};
+
+export const SIGNAL_LABELS: Record<Signal, string> = {
+  [Signal.SIGNAL]: "신호",
+  [Signal.NOISE]: "흔들림",
+};
+
+/** 기준 이름입니다. 모르는 기준은 이름 그대로 둡니다. */
+export function criterionLabelOf(criterion: string): string {
+  return CRITERION_LABELS[criterion as Criterion] ?? criterion;
+}
+
+// 단위마다 화면에 적는 자릿수로 반올림한 크기와 붙이는 글자
+function amountOf(value: number, unit: MetricUnit): { amount: number; text: string } {
+  switch (unit) {
+    case MetricUnit.PERCENT: {
+      const amount: number = Math.round(value * 1000) / 10;
+      return { amount: amount, text: `${amount}%` };
+    }
+    case MetricUnit.SCORE: {
+      const amount: number = Math.round(value * 100);
+      return { amount: amount, text: `${amount}` };
+    }
+    case MetricUnit.SECONDS: {
+      const amount: number = Math.round(value);
+      return { amount: amount, text: `${amount}초` };
+    }
+    case MetricUnit.USD: {
+      const amount: number = Math.round(value * 100) / 100;
+      return { amount: amount, text: `$${amount.toFixed(2)}` };
+    }
+  }
+}
+
+export function valueText(value: number | null, unit: MetricUnit): string {
+  return value === null ? "-" : amountOf(value, unit).text;
+}
+
+/** 기준 결과와의 차이를 ▲ ▼ 로 적습니다. 비율은 %p, 점수는 점입니다. 견줄 값이 없으면 빈 글입니다. */
+export function deltaText(now: number | null, before: number | null, unit: MetricUnit): string {
+  if (now === null || before === null) {
+    return "";
+  }
+  const { amount, text }: { amount: number; text: string } = amountOf(Math.abs(now - before), unit);
+  if (amount === 0) {
+    return "±0";
+  }
+  const suffix: string = unit === MetricUnit.PERCENT ? "p" : unit === MetricUnit.SCORE ? "점" : "";
+  return `${now > before ? "▲" : "▼"}${text}${suffix}`;
+}
 
 // GitHub 이슈 본문은 65536자까지 받는다
 const ISSUE_BODY_MAX_LENGTH: number = 60000;

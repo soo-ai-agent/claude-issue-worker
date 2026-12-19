@@ -1,0 +1,84 @@
+import type { JSX } from "react";
+
+import { type EvalPoint, MetricUnit } from "@/features/eval/types/eval";
+import { RATIO_DOMAIN, linePoints, pathOf, type Point, spreadLabels } from "@/features/eval/utils/chart";
+import { CRITERIA, criterionScoreOf } from "@/features/eval/utils/compare";
+import { criterionLabelOf, valueText } from "@/features/eval/utils/eval";
+import styles from "@styles/features/eval/components/trend-chart.module.css";
+
+const WIDTH: number = 640;
+const HEIGHT: number = 200;
+const PLOT_WIDTH: number = 520;
+const INSET: number = 10;
+// 왼쪽 눈금 글자 자리
+const GUTTER: number = 36;
+const LABEL_GAP: number = 16;
+const GRID: readonly number[] = [0, 0.5, 1];
+
+interface Series {
+  readonly key: string;
+  readonly label: string;
+  readonly values: readonly (number | null)[];
+}
+
+/** 기록마다 전체 점수와 기준 점수의 추이입니다. 선 끝에 이름을 붙이고, 세로 칸에 마우스를 올리면 그 회차의 값을 모두 봅니다. */
+export function TrendChart({ points }: { points: readonly EvalPoint[] }): JSX.Element {
+  if (points.length < 2) {
+    return <p className={styles.empty}>기록이 둘 이상 쌓이면 추이를 그려요.</p>;
+  }
+  const series: Series[] = [
+    { key: "overall", label: "전체", values: points.map((point: EvalPoint) => point.overall) },
+    ...CRITERIA.map((criterion: string) => ({
+      key: criterion,
+      label: criterionLabelOf(criterion),
+      values: points.map((point: EvalPoint) => criterionScoreOf(point, criterion)),
+    })).filter((line: Series) => line.values.some((value: number | null) => value !== null)),
+  ];
+  const lines: (Point | null)[][] = series.map((line: Series) => linePoints(line.values, PLOT_WIDTH, HEIGHT, RATIO_DOMAIN, INSET));
+  const ends: (Point | null)[] = lines.map((line: (Point | null)[]) => line[line.length - 1]);
+  const labelYs: number[] = spreadLabels(ends.map((end: Point | null) => end?.y ?? HEIGHT), LABEL_GAP);
+  const xs: number[] = linePoints(points.map(() => 0), PLOT_WIDTH, HEIGHT, RATIO_DOMAIN, INSET).map((point: Point | null) => point?.x ?? 0);
+  const step: number = xs.length > 1 ? xs[1] - xs[0] : PLOT_WIDTH;
+  return (
+    <figure className={styles.figure}>
+      <ul className={styles.legend} aria-hidden="true">
+        {series.map((line: Series) => <li key={line.key} data-series={line.key}><span className={styles.key} />{line.label}</li>)}
+      </ul>
+      <svg className={styles.chart} viewBox={`${-GUTTER} 0 ${WIDTH + GUTTER} ${HEIGHT + 20}`} role="img" aria-label="회차별 점수 추이. 아래 점수 추이 표에 같은 값이 있어요">
+        {GRID.map((value: number) => {
+          const y: number = INSET + (1 - value) * (HEIGHT - INSET * 2);
+          return (
+            <g key={value}>
+              <line className={styles.grid} x1={INSET} x2={PLOT_WIDTH - INSET} y1={y} y2={y} />
+              <text className={styles.tick} x={-6} y={y} textAnchor="end" dominantBaseline="middle">{`${value * 100}%`}</text>
+            </g>
+          );
+        })}
+        {lines.map((line: (Point | null)[], index: number) => (
+          <path key={series[index].key} className={styles.line} data-series={series[index].key} d={pathOf(line)} />
+        ))}
+        {ends.map((end: Point | null, index: number) => end === null
+          ? null
+          : (
+            <g key={series[index].key} data-series={series[index].key}>
+              <circle className={styles.dot} cx={end.x} cy={end.y} r={4} />
+              <text className={styles.endLabel} x={PLOT_WIDTH + 4} y={labelYs[index]} dominantBaseline="middle">
+                {series[index].label} {valueText(series[index].values[points.length - 1], MetricUnit.PERCENT)}
+              </text>
+            </g>
+          ))}
+        {points.map((point: EvalPoint, index: number) => (
+          <g key={`${point.sha}-${index}`} className={styles.column}>
+            <rect className={styles.hit} x={xs[index] - step / 2} y={0} width={step} height={HEIGHT} />
+            <line className={styles.crosshair} x1={xs[index]} x2={xs[index]} y1={INSET} y2={HEIGHT - INSET} />
+            <title>
+              {[`${point.sha.slice(0, 7)} · ${point.at.slice(0, 10)}`, ...series.map((line: Series) => `${line.label} ${valueText(line.values[index], MetricUnit.PERCENT)}`)].join("\n")}
+            </title>
+          </g>
+        ))}
+        <text className={styles.tick} x={xs[0]} y={HEIGHT + 14} textAnchor="start">{points[0].sha.slice(0, 7)}</text>
+        <text className={styles.tick} x={xs[xs.length - 1]} y={HEIGHT + 14} textAnchor="end">{points[points.length - 1].sha.slice(0, 7)}</text>
+      </svg>
+    </figure>
+  );
+}

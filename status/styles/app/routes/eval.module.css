@@ -1,45 +1,42 @@
-.section {
-  margin-top: var(--space-4);
+/* 차트의 색. 기준은 맥락이라 회색 점선, 후보는 브랜드색. 기준별 선은 검사기를 통과한 세 색을 차례로 쓴다 */
+.page {
+  --baseline: var(--line-strong);
+  --candidate: var(--brand);
+  --series-1: var(--brand);
+  --series-2: #f47230;
+  --series-3: #00b894;
 }
 
-.section h3 {
+@media (prefers-color-scheme: dark) {
+  .page {
+    --series-2: #e76624;
+    --series-3: #00a888;
+  }
+}
+
+.page h3 {
   margin: 0 0 var(--space-2);
   font-size: 15px;
 }
 
-.sectionHead {
+.pickers {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.picker {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+  white-space: nowrap;
 }
 
-.sectionHead h3 {
-  margin: 0;
-}
-
-.meta {
-  margin-left: 8px;
-  font-weight: 400;
-  font-size: 12.5px;
-  color: var(--ink-3);
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.summary {
+  margin-bottom: var(--space-3);
   padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -47,86 +44,81 @@
   box-shadow: var(--shadow-xs);
 }
 
-.cardLabel {
-  font-size: 12.5px;
-  color: var(--ink-3);
-}
-
-.cardValue {
-  font-size: 24px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-
-.cardChange,
-.change {
-  font-size: 12.5px;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
-}
-
-.cardChange[data-sign="1"] {
-  color: var(--ok);
-}
-
-.cardChange[data-sign="-1"] {
-  color: var(--danger);
-}
-
-.change {
-  margin-left: 6px;
-}
-
-.cases {
+.summaryLine {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.case {
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-
-.caseHead {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
 
-.failures {
-  margin: var(--space-2) 0 0;
-  padding: var(--space-2) 0 0;
-  border-top: 1px solid var(--line);
-  list-style: none;
+.summaryLine h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+
+.route {
+  font-weight: 400;
   font-size: 13.5px;
+  color: var(--ink-2);
 }
 
-.failures p {
-  margin: 0 0 4px;
-  overflow-wrap: anywhere;
+.condition {
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  font-size: 12px;
+  line-height: 22px;
+  color: var(--ink-2);
 }
 
-.rubric {
+.fix {
+  margin-left: auto;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.panel {
+  min-width: 0;
+  margin-top: var(--space-3);
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.pair .panel {
+  margin-top: 0;
+}
+
+.section {
+  margin-top: var(--space-4);
+}
+
+.change {
+  margin-left: 6px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-3);
 }
 
-.failures pre {
-  max-height: 320px;
-  margin: 6px 0 0;
-  padding: 10px 12px;
-  overflow: auto;
-  border-radius: var(--radius-sm);
-  background: var(--code-bg);
-  color: var(--code-ink);
+.note {
+  margin: 0 0 var(--space-2);
   font-size: 12.5px;
-  white-space: pre-wrap;
+  color: var(--ink-3);
+}
+
+.summary .note,
+.warn {
+  margin: var(--space-2) 0 0;
 }
 
 .warn {
@@ -135,4 +127,23 @@
 
 .empty {
   color: var(--ink-2);
+}
+
+.sources {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.sources h3 {
+  font-size: 13px;
+}
+
+.sources p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
 }
