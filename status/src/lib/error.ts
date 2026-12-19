@@ -19,7 +19,8 @@ export function getErrorMessage(error: Error): string {
     return error.message;
   }
   if (!(error instanceof ApiError)) {
-    return "화면을 그리지 못했어요. 브라우저 콘솔을 확인해 주세요.";
+    // 원인을 화면에서 바로 알 수 있게 메시지를 붙인다
+    return `화면을 그리지 못했어요: ${error.message}`;
   }
   if (error.status === 0) {
     return "GitHub 에 닿지 못했어요. 네트워크를 확인해 주세요.";

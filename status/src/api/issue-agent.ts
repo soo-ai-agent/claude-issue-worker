@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 
+import { InputError } from "@/api/common/api-error";
 import { fetchTextFile } from "@/api/contents";
 import { fetchReadmeText } from "@/api/readme";
 import { REPOSITORY } from "@/config/dashboard";
@@ -41,9 +42,32 @@ export async function askIssueAgent(key: string, context: string, turns: readonl
     fallbacks: "default",
     system: [{ type: "text", text: `${ISSUE_AGENT_SYSTEM}\n\n${context}`, cache_control: { type: "ephemeral" } }],
     messages: turns.map((turn: ChatTurn) => ({ role: turn.role, content: turn.text })),
+  }).catch((error: unknown): never => {
+    throw new InputError(anthropicErrorMessage(error));
   });
   if (message.stop_reason === "refusal") {
     throw new Error("에이전트가 이 요청에 답하지 않았어요. 표현을 바꿔 다시 보내 주세요.");
   }
   return message.content.map((block) => (block.type === "text" ? block.text : "")).join("");
+}
+
+/** Anthropic 오류를 사람이 할 일이 보이는 문장으로 바꿉니다. 원래 메시지도 붙여 둡니다. */
+export function anthropicErrorMessage(error: unknown): string {
+  if (error instanceof Anthropic.APIConnectionError) {
+    return "api.anthropic.com 에 닿지 못했어요. 네트워크나 광고 차단 확장을 확인해 주세요.";
+  }
+  if (!(error instanceof Anthropic.APIError)) {
+    return `에이전트를 부르지 못했어요: ${String(error)}`;
+  }
+  const detail: string = error.message;
+  if (error.status === 401) {
+    return `API 키가 맞지 않아요. 토큰과 키 화면에서 키를 다시 넣어 주세요. (${detail})`;
+  }
+  if (error.status === 403) {
+    return `이 키로는 이 모델을 쓸 수 없어요. (${detail})`;
+  }
+  if (error.status === 429) {
+    return `요청 한도에 걸렸어요. 잠시 뒤 다시 보내 주세요. (${detail})`;
+  }
+  return `Anthropic 이 요청을 거절했어요 (${error.status}). ${detail}`;
 }
