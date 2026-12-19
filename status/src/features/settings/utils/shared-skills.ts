@@ -167,3 +167,52 @@ export function rolesUsing(values: Readonly<Record<string, string>>, name: strin
     .filter(([setting]: readonly [string, string]) => namesOf(values[setting]).includes(name))
     .map(([, role]: readonly [string, string]) => role);
 }
+
+/** 그룹 하나와 그 그룹의 스킬입니다. */
+export interface SkillGroup<T> {
+  readonly group: string;
+  readonly skills: readonly T[];
+}
+
+/**
+ * 이름, 그룹, 설명에 찾는 말이 든 스킬만 남깁니다. 대소문자는 가리지 않고, 빈 말이면 모두 남깁니다.
+ *
+ * @param skills - 찾을 스킬.
+ * @param keyword - 사람이 적은 찾는 말.
+ */
+export function filterSkills<T extends { readonly name: string; readonly description: string; readonly group?: string }>(
+  skills: readonly T[],
+  keyword: string,
+): T[] {
+  const word: string = keyword.trim().toLowerCase();
+  return skills.filter((skill: T) => word === "" || `${skill.group ?? ""} ${skill.name} ${skill.description}`.toLowerCase().includes(word));
+}
+
+/**
+ * 스킬을 처음 나온 그룹 순서대로 묶습니다.
+ *
+ * @param skills - 그룹, 이름 순으로 늘어놓은 스킬.
+ */
+export function groupSkills<T extends { readonly group: string }>(skills: readonly T[]): SkillGroup<T>[] {
+  const groups: Map<string, T[]> = new Map();
+  for (const skill of skills) {
+    groups.set(skill.group, [...groups.get(skill.group) ?? [], skill]);
+  }
+  return [...groups].map(([group, found]: [string, T[]]): SkillGroup<T> => ({ group: group, skills: found }));
+}
+
+/**
+ * 주소의 그룹과 이름으로 스킬을 찾습니다. 모양이 맞지 않으면 API 주소에 넣지 않도록 찾지 않습니다.
+ *
+ * @returns 찾은 스킬. 모양이 틀리거나 없으면 undefined.
+ */
+export function findSkill<T extends { readonly group: string; readonly name: string }>(
+  skills: readonly T[],
+  group: string | undefined,
+  name: string | undefined,
+): T | undefined {
+  if (group === undefined || name === undefined || !isGroupName(group) || !isSkillName(name)) {
+    return undefined;
+  }
+  return skills.find((skill: T) => skill.group === group && skill.name === name);
+}

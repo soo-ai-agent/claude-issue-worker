@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
 import {
-  checkNewSkillName, checkSkillsRef, checkSkillsRepository, frontmatterOf, mergeSkills, rolesUsing,
+  checkNewSkillName, checkSkillsRef, checkSkillsRepository, filterSkills, findSkill, frontmatterOf, groupSkills, mergeSkills, rolesUsing,
   SkillAction, skillBranchName, skillEntriesOf, SkillSource, skillTemplate,
 } from "./shared-skills";
 
@@ -55,4 +55,31 @@ test("로컬과 공유 스킬을 합치면 같은 이름은 로컬이 이긴다"
 
 test("지울 스킬을 늘 싣는 역할을 찾는다", () => {
   expect(rolesUsing({ CLAUDE_WORK_SKILLS: "a, b", CLAUDE_REVIEW_SKILLS: "b" }, "b")).toEqual(["일꾼", "리뷰어"]);
+});
+
+test("찾는 말은 그룹, 이름, 설명에서 대소문자 없이 찾고, 빈 말이면 모두 남긴다", () => {
+  const skills = [
+    { group: "common", name: "commit-convention", description: "커밋 메시지 규칙" },
+    { group: "react", name: "hooks", description: "useEffect 규칙" },
+  ];
+  expect(filterSkills(skills, "  ")).toEqual(skills);
+  expect(filterSkills(skills, "REACT").map((skill) => skill.name)).toEqual(["hooks"]);
+  expect(filterSkills(skills, "커밋").map((skill) => skill.name)).toEqual(["commit-convention"]);
+  expect(filterSkills([{ name: "local", description: "" }], "loc")).toHaveLength(1);
+});
+
+test("스킬은 처음 나온 그룹 순서대로 묶는다", () => {
+  const groups = groupSkills([
+    { group: "b", name: "x" }, { group: "a", name: "y" }, { group: "b", name: "z" },
+  ]);
+  expect(groups.map((found) => [found.group, found.skills.map((skill) => skill.name)])).toEqual([["b", ["x", "z"]], ["a", ["y"]]]);
+});
+
+test("주소의 그룹과 이름은 모양이 맞을 때만 찾는다", () => {
+  const skills = [{ group: "common", name: "a" }];
+  expect(findSkill(skills, "common", "a")).toEqual(skills[0]);
+  expect(findSkill(skills, "common", "b")).toBeUndefined();
+  expect(findSkill(skills, "..", "a")).toBeUndefined();
+  expect(findSkill([{ group: "c/d", name: "a" }], "c/d", "a")).toBeUndefined();
+  expect(findSkill(skills, undefined, "a")).toBeUndefined();
 });
