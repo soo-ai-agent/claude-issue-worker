@@ -2,7 +2,15 @@ import { ApiError } from "@/api/common/api-error";
 import { REPOSITORY } from "@/config/dashboard";
 import { loadToken } from "@/lib/token";
 
-const REPOSITORY_URL: string = `https://api.github.com/repos/${REPOSITORY}`;
+/** GitHub REST API 의 맨 위 주소입니다. 이 주소로 시작하는 path 는 이 저장소 밖(다른 저장소, /user)을 부릅니다. */
+export const GITHUB_API: string = "https://api.github.com";
+
+const REPOSITORY_URL: string = `${GITHUB_API}/repos/${REPOSITORY}`;
+
+// 토큰을 실어 보내므로 GitHub API 밖의 주소는 받지 않는다
+function urlOf(path: string): string {
+  return path.startsWith(`${GITHUB_API}/`) ? path : `${REPOSITORY_URL}${path}`;
+}
 
 async function send(
   method: string,
@@ -18,7 +26,7 @@ async function send(
   };
   let response: Response;
   try {
-    response = await fetch(`${REPOSITORY_URL}${path}`, options);
+    response = await fetch(urlOf(path), options);
   } catch {
     throw new ApiError(0, method, path);
   }
@@ -32,7 +40,10 @@ async function send(
   return response;
 }
 
-/** 이 저장소의 GitHub REST API 를 사람이 넣은 토큰으로 부릅니다. path 는 "/issues" 처럼 저장소 아래 경로입니다. */
+/**
+ * 이 저장소의 GitHub REST API 를 사람이 넣은 토큰으로 부릅니다. path 는 "/issues" 처럼 저장소 아래 경로입니다.
+ * 다른 저장소나 /user 는 GITHUB_API 로 시작하는 주소를 path 로 줍니다.
+ */
 export const api = {
   async get<T>(path: string): Promise<T> {
     const response: Response = await send("GET", path, null);
@@ -63,5 +74,10 @@ export const api = {
   /** data 를 주지 않으면 본문 없이 보냅니다. */
   async put<D>(path: string, data?: D): Promise<void> {
     await send("PUT", path, data === undefined ? null : JSON.stringify(data));
+  },
+
+  /** 파일 지우기처럼 본문을 싣는 DELETE 입니다. */
+  async delete<D>(path: string, data: D): Promise<void> {
+    await send("DELETE", path, JSON.stringify(data));
   },
 };

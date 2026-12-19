@@ -10,3 +10,6 @@ export class ApiError extends Error {
     this.reason = reason;
   }
 }
+
+/** GitHub 에 보내기 전에 값이 잘못돼 멈춘 오류입니다. message 를 그대로 화면에 보입니다. */
+export class InputError extends Error {}

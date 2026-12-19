@@ -17,11 +17,14 @@ export interface SavedText {
   readonly message: string;
   // 비우면 기본 브랜치에 올린다
   readonly branch: string | null;
+  // 다른 저장소에 올릴 때 그 저장소의 API 주소(GITHUB_API/repos/소유자/이름). 없으면 이 저장소
+  readonly repositoryUrl?: string;
 }
 
-function contentsPath(path: string, ref: string | null): string {
+// repositoryUrl 이 빈 글자면 이 저장소 아래 경로, 아니면 그 저장소의 주소다
+export function contentsPath(path: string, ref: string | null, repositoryUrl: string = ""): string {
   const query: string = ref === null ? "" : `?ref=${encodeURIComponent(ref)}`;
-  return `/contents/${path.split("/").map(encodeURIComponent).join("/")}${query}`;
+  return `${repositoryUrl}/contents/${path.split("/").map(encodeURIComponent).join("/")}${query}`;
 }
 
 /**
@@ -29,10 +32,11 @@ function contentsPath(path: string, ref: string | null): string {
  *
  * @param path - 저장소 맨 위에서 본 경로.
  * @param ref - 브랜치. null 이면 기본 브랜치입니다.
+ * @param repositoryUrl - 다른 저장소의 API 주소. 비우면 이 저장소입니다.
  */
-export async function fetchTextFile(path: string, ref: string | null): Promise<TextFile | null> {
+export async function fetchTextFile(path: string, ref: string | null, repositoryUrl: string = ""): Promise<TextFile | null> {
   try {
-    const file: FileContent = await api.get<FileContent>(contentsPath(path, ref));
+    const file: FileContent = await api.get<FileContent>(contentsPath(path, ref, repositoryUrl));
     return { text: decodeBase64Text(file.content), sha: file.sha };
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
@@ -57,7 +61,7 @@ export async function fetchFolder(path: string, ref: string | null): Promise<rea
 
 /** 글 파일을 커밋으로 올립니다. 그사이 누가 고쳤으면 GitHub 이 409 로 거절합니다. */
 export function saveTextFile(saved: SavedText): Promise<void> {
-  return api.put(contentsPath(saved.path, null), {
+  return api.put(contentsPath(saved.path, null, saved.repositoryUrl), {
     message: saved.message,
     content: encodeBase64Text(saved.text),
     ...(saved.sha === null ? {} : { sha: saved.sha }),
