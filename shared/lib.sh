@@ -72,7 +72,7 @@ SHARED_SKILLS_DIR=/tmp/claude-skills
 # 같은 이름의 로컬 스킬(.claude/skills/<이름>)이 있으면 로컬이 이긴다
 fetch_shared_skills() {
   local repo="${CLAUDE_SKILLS_REPO:-}" ref="${CLAUDE_SKILLS_REF:-}" source_dir=/tmp/claude-skills-repo
-  local group groups skill_dir name linked="" skipped=""
+  local group groups skill_dir name local_folder local_found linked="" skipped=""
   if [ -z "$repo" ]; then
     return 0
   fi
@@ -90,9 +90,17 @@ fetch_shared_skills() {
     stop_with_message "공유 스킬 저장소를 받지 못했어요 — ${repo}@${ref:-기본 브랜치}. 비공개 저장소면 Actions Secret CLAUDE_SKILLS_TOKEN 을 넣어 주세요"
   fi
   unset CLAUDE_SKILLS_TOKEN
+  # 저장소 밖(러너의 비밀 파일 등)을 가리키는 링크는 지운다. 스킬 파일은 Claude 에 그대로 실린다
+  local link
+  while IFS= read -r -d '' link; do
+    if [[ "$(realpath -m "$link")" != "$source_dir"/* ]]; then
+      rm -f "$link"
+    fi
+  done < <(find "$source_dir" -type l -print0)
   groups=$(printf '%s' "${CLAUDE_SKILLS_GROUPS:-}" | tr ',' ' ')
   if [ -z "${groups// /}" ]; then
-    groups=$(ls "$source_dir/skills" 2>/dev/null)
+    # 그룹은 skills/ 아래 폴더만 센다(README.md 같은 파일은 그룹이 아니다)
+    groups=$(find "$source_dir/skills" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort)
   fi
   for group in $groups; do
     if [[ ! "$group" =~ ^[A-Za-z0-9_.-]+$ || "$group" == . || "$group" == .. || ! -d "$source_dir/skills/$group" ]]; then
@@ -105,7 +113,14 @@ fetch_shared_skills() {
       if [[ "$(realpath "$skill_dir")" != "$source_dir"/* || ! -f "$skill_dir/SKILL.md" ]]; then
         continue
       fi
-      if [ -e ".claude/skills/$name" ] || [ -e "$SHARED_SKILLS_DIR/.claude/skills/$name" ]; then
+      # 로컬 스킬은 맨 위 .claude/skills 와 CLAUDE_ADD_DIRS 폴더의 .claude/skills 둘 다다
+      local_found=""
+      for local_folder in . ${CLAUDE_ADD_DIRS:-}; do
+        if [ -e "$local_folder/.claude/skills/$name" ]; then
+          local_found=yes
+        fi
+      done
+      if [ -n "$local_found" ] || [ -e "$SHARED_SKILLS_DIR/.claude/skills/$name" ]; then
         skipped="$skipped $name"
         continue
       fi

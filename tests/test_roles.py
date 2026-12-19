@@ -227,6 +227,7 @@ class RolesTest(unittest.TestCase):
         self.assertIn("로컬 B", skills)
         self.assertNotIn("공유 B", skills)
         self.assertNotIn("다른 그룹", skills)
+        self.assertFalse(Path("/tmp/claude-skills/.claude/skills/local-b").exists())
         self.assertFalse([path for path in run.remote_files["claude/issue-5"] if "shared-a" in path])
 
     def test_공유_스킬_저장소에_없는_그룹이면_Claude_를_부르지_않고_멈춘다(self):
