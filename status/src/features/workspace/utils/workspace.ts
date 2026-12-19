@@ -1,8 +1,11 @@
+import { RELOAD_INTERVAL_MS } from "@/config/dashboard";
 import { type Turn, TurnState, type Workspace } from "@/features/workspace/types/workspace";
 import type { WorkflowRun } from "@/types/github";
 
 // 잡 시간 제한(30분)이 지나도 「하는 중」인 차례는 실행이 멈춘 것이다
 const STALE_TURN_MS: number = 35 * 60 * 1000;
+// 대화와 실행 목록은 따로 다시 읽는다. 실행이 끝난 직후엔 마지막 기록이 아직 안 읽혔을 수 있어 한 번 더 읽을 만큼 기다린다
+const FINISHED_GRACE_MS: number = 2 * RELOAD_INTERVAL_MS;
 // 실행 이름(run-name)과 기록 폴더에 들어가므로 영문 소문자, 숫자, - 만 쓴다
 const NAME_PATTERN: RegExp = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
@@ -44,7 +47,10 @@ export function isStoppedTurn(turn: Turn, runs: readonly WorkflowRun[], now: num
     return false;
   }
   const run: WorkflowRun | undefined = runs.find((found: WorkflowRun) => found.id === turn.run);
-  return run === undefined ? now - Date.parse(turn.at) > STALE_TURN_MS : run.status === "completed";
+  if (run === undefined) {
+    return now - Date.parse(turn.at) > STALE_TURN_MS;
+  }
+  return run.status === "completed" && now - Date.parse(run.updated_at) > FINISHED_GRACE_MS;
 }
 
 /** 이 대화의 끝난 실행 가운데 차례를 하나도 남기지 못한 것입니다. 역할이 첫 기록 전에 멈췄습니다. */
