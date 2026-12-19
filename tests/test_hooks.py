@@ -47,7 +47,10 @@ class HooksTest(unittest.TestCase):
                         "rm -rf $HOME", "git push --force origin main", "git push -f", "git reset --hard HEAD~1",
                         "git clean -fd", "git checkout -- .", "psql -c 'drop table users'",
                         "mysql -e 'DROP DATABASE app'", "chmod -R 777 .", "git push -uf origin x",
-                        "git push origin +main", "git -C sub reset --hard", "rm -rf .git"):
+                        "git push origin +main", "git -C sub reset --hard", "rm -rf .git", "git -C . checkout .",
+                        "git -C . restore .", "git -C . clean --force", "git -C . checkout -f",
+                        "git -C . push origin --delete main", "git -C . push origin :main", "git -C . branch -D x",
+                        "git -C . update-ref -d refs/claude/checkpoints/1-001", "git -C . stash drop"):
             with self.subTest(command=command):
                 done = self.bash(command)
 
@@ -59,7 +62,8 @@ class HooksTest(unittest.TestCase):
                         "git log --oneline -5", "git -C sub status", "git push -u origin claude/issue-5",
                         "git push --force-with-lease", "npm ci && npx tsc --noEmit && npm test",
                         "rm -rf node_modules", "rm -rf ./dist /tmp/agent-run", "rm -f .", "git clean -n",
-                        "git checkout -- src/a.ts", "chmod +x run.sh"):
+                        "git checkout -- src/a.ts", "chmod +x run.sh", "git restore --staged .", "git restore src/a.ts",
+                        "git checkout -b fix-foo", "git branch -d done", "git push origin HEAD:refs/heads/x"):
             with self.subTest(command=command):
                 self.assertEqual(self.bash(command).returncode, 0)
 
