@@ -20,7 +20,7 @@ import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 API: str = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 REPOSITORY: str = os.environ.get("GITHUB_REPOSITORY", "")
@@ -180,6 +180,16 @@ def read_file_text(path: str) -> str:
         f"{API}/repos/{REPOSITORY}/contents/{path}",
         headers={"Authorization": f"Bearer {TOKEN}", "Accept": "application/vnd.github.raw+json"})
     return OPENER.open(request).read().decode()
+
+
+def setting_time_zone(settings: dict[str, str]) -> ZoneInfo:
+    name: str = settings.get("CLAUDE_TIME_ZONE", "Asia/Seoul")
+    try:
+        return ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError):
+        print(f"CLAUDE_TIME_ZONE 값 {name!r} 은 시간대 이름이 아니에요 — Asia/Seoul 로 돌아요 (예: Asia/Seoul, UTC)",
+              file=sys.stderr)
+        return ZoneInfo("Asia/Seoul")
 
 
 def setting_number(settings: dict[str, str], name: str, default: int) -> int:
@@ -380,7 +390,7 @@ def run_gate(pr: dict, settings: dict[str, str], now: datetime) -> None:
     if pr.get("mergeable") is None:
         print(f"PR #{number} GitHub 이 아직 병합 가능 여부를 계산 중 — 다음에 봐요", file=sys.stderr)
         return
-    time_zone = ZoneInfo(settings.get("CLAUDE_TIME_ZONE", "Asia/Seoul"))
+    time_zone = setting_time_zone(settings)
     file_names: list[str] = [file["filename"] for file in all_pages(f"pulls/{number}/files")]
     checks = gate_checks(pr, file_names, reviewed_sha(all_pages(f"issues/{number}/comments")),
                          merged_today(now, time_zone), github_api("")["default_branch"], settings)
