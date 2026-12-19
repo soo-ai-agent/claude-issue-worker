@@ -2,6 +2,7 @@ import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { type FormEvent, type JSX, useState } from "react";
 import { useOutletContext, useSearchParams } from "react-router-dom";
 
+import { ApiError } from "@/api/common/api-error";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
@@ -16,6 +17,7 @@ import {
 } from "@/features/workspace/utils/workspace";
 import type { WorkflowRun } from "@/types/github";
 import { clockText, dayText } from "@/utils/time";
+import noticeStyles from "@styles/components/query/query-notice.module.css";
 import styles from "@styles/app/routes/workspace/chat.module.css";
 
 function lastTime(thread: Thread): string {
@@ -27,6 +29,19 @@ interface ComposerProps {
   readonly threadId: string;
   readonly busy: WorkflowRun | null;
   readonly onSent: () => void;
+}
+
+function SendError({ error }: { error: Error }): JSX.Element {
+  // 띄울 워크플로가 없으면 토큰이 아니라 설치를 안내한다
+  if (error instanceof ApiError && error.status === 404) {
+    return (
+      <p className={noticeStyles.error} role="alert">
+        작업 저장소 기본 브랜치에 .github/workflows/claude-workspace.yml 이 없어요.
+        엔진의 template/.github/workflows/claude-workspace.yml 을 복사해 주세요.
+      </p>
+    );
+  }
+  return <QueryErrorNotice error={error} />;
 }
 
 function Composer({ workspace, threadId, busy, onSent }: ComposerProps): JSX.Element {
@@ -62,7 +77,7 @@ function Composer({ workspace, threadId, busy, onSent }: ComposerProps): JSX.Ele
         </span>
         <button type="submit" data-variant="primary" disabled={busy !== null || send.isPending}>보내기</button>
       </div>
-      {send.isError ? <QueryErrorNotice error={send.error} /> : null}
+      {send.isError ? <SendError error={send.error} /> : null}
     </form>
   );
 }
