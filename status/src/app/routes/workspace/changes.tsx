@@ -65,7 +65,7 @@ export function WorkspaceChangesRoute(): JSX.Element {
   }
   return (
     <>
-      <p className={styles.summary}>{base} 에서 {workspace.branch} 까지 바뀐 파일 {changesQuery.data.length}개예요.</p>
+      <p className={styles.summary}><code>{base}</code> 에서 <code>{workspace.branch}</code> 까지 바뀐 파일 <span className={styles.count}>{changesQuery.data.length}개</span>예요.</p>
       {changesQuery.data.map((file: ChangedFile) => <PatchView key={file.filename} file={file} />)}
     </>
   );
