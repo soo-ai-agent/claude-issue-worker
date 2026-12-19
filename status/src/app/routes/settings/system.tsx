@@ -23,6 +23,7 @@ const WORKFLOWS: readonly (readonly [string, string, boolean])[] = [
   ["claude-review.yml", "리뷰어", true],
   ["claude-test.yml", "테스터 (선택)", false],
   ["claude-workspace.yml", "작업 공간 (선택)", false],
+  ["claude-eval.yml", "스킬 채점 (선택)", false],
 ];
 
 function CheckRow({ name, path, tone, label }: { name: string; path?: string; tone: StatusTone; label: string }): JSX.Element {
@@ -78,8 +79,10 @@ function InstallCard(): JSX.Element {
         <CheckRow
           name="Secret"
           path="CLAUDE_CODE_OAUTH_TOKEN"
-          tone={check.hasSecret === null ? StatusTone.DONE : check.hasSecret ? StatusTone.RUNNING : StatusTone.FAILED}
-          label={check.hasSecret === null ? "확인 못 함 (관리자 권한 필요)" : check.hasSecret ? "있음" : "없음"}
+          tone={check.hasSecret === null ? StatusTone.DONE : check.hasSecret ? StatusTone.RUNNING : StatusTone.WAITING}
+          label={check.hasSecret === null
+            ? "확인 못 함 (토큰에 Secrets 읽기 권한 필요)"
+            : check.hasSecret ? "있음" : "저장소 secret 에 없음 (조직 secret 이면 정상일 수 있어요)"}
         />
       </ul>
       <div className={styles.row}>
@@ -175,7 +178,7 @@ function ConnectionCard(): JSX.Element {
           {test.isIdle ? <StatusBadge tone={StatusTone.DONE} label="테스트 전" /> : null}
           {test.isPending ? <StatusBadge tone={StatusTone.WAITING} label="확인 중" /> : null}
           {test.isSuccess
-            ? <StatusBadge tone={StatusTone.RUNNING} label={test.data.repository.permissions?.push ? "읽기·쓰기" : "읽기만"} />
+            ? <StatusBadge tone={StatusTone.RUNNING} label={test.data.repository.permissions?.push ? "계정 권한: 쓰기 가능" : "계정 권한: 읽기만"} />
             : null}
           {test.isError ? <StatusBadge tone={StatusTone.FAILED} label="실패" /> : null}
         </li>
@@ -193,6 +196,7 @@ function ConnectionCard(): JSX.Element {
           {test.isSuccess ? `${test.data.repository.full_name} 에 닿았어요. 남은 요청 ${test.data.remaining}/${test.data.limit}` : null}
         </span>
       </div>
+      <p>배지는 토큰 주인 계정의 저장소 권한이에요. 토큰에 준 권한은 따로 확인해 주세요.</p>
       {test.isError ? <QueryErrorNotice error={test.error} /> : null}
     </section>
   );
