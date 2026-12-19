@@ -256,7 +256,7 @@ button[data-variant]:disabled {
   cursor: not-allowed;
 }
 
-input:not([type="checkbox"]),
+input:not([type="checkbox"], [type="radio"]),
 select,
 textarea {
   box-sizing: border-box;
@@ -274,7 +274,7 @@ textarea::placeholder {
   color: var(--ink-3);
 }
 
-input:not([type="checkbox"]):hover:not(:focus-visible, :disabled),
+input:not([type="checkbox"], [type="radio"]):hover:not(:focus-visible, :disabled),
 select:hover:not(:focus-visible, :disabled),
 textarea:hover:not(:focus-visible, :disabled) {
   border-color: var(--ink-3);
@@ -301,7 +301,7 @@ textarea:disabled {
 @media (max-width: 600px) {
   button,
   .button,
-  input:not([type="checkbox"]),
+  input:not([type="checkbox"], [type="radio"]),
   select {
     min-height: var(--control-lg);
   }

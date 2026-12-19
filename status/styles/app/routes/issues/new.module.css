@@ -20,7 +20,13 @@
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md, 8px);
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.kind input {
+  margin: 0;
+  accent-color: var(--brand);
 }
 
 .kind:has(input:checked) {

@@ -149,11 +149,10 @@ export async function fetchSharedSkills(repo: string, ref: string): Promise<read
   entries.forEach((entry: SharedSkillEntry, index: number) => {
     variables[`e${index}`] = `${ref}:${entry.path}/SKILL.md`;
   });
-  const result: GraphQLBlobs = await api.post(`${GITHUB_API}/graphql`, { query: query, variables: variables });
-  if (result.data?.repository == null) {
-    throw new Error(`스킬 설명을 읽지 못했어요: ${(result.errors ?? []).map((error: { message: string }) => error.message).join(", ")}`);
-  }
-  const blobs: Readonly<Record<string, { text?: string } | null>> = result.data.repository;
+  // ponytail: 설명은 덧붙이는 정보라, GraphQL 이 막히면(토큰 권한, 네트워크) 설명 없이 목록만 보여 준다
+  const result: GraphQLBlobs | null = await api.post<GraphQLBlobs, unknown>(`${GITHUB_API}/graphql`, { query: query, variables: variables })
+    .catch((): null => null);
+  const blobs: Readonly<Record<string, { text?: string } | null>> = result?.data?.repository ?? {};
   return entries.map((entry: SharedSkillEntry, index: number): SharedSkill => ({
     ...entry,
     description: frontmatterOf(blobs[`e${index}`]?.text ?? "").description,

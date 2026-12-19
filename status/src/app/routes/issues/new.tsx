@@ -67,7 +67,7 @@ export function NewIssueRoute(): JSX.Element {
           ))}
         </fieldset>
         <label className={styles.field}>
-          제목 <span className={own.required}>필수</span>
+          <span>제목 <span className={own.required}>필수</span></span>
           <input required value={title} placeholder="한 줄 요약. 예: 장바구니 할인 계산 추가" onChange={(event): void => setTitle(event.target.value)} />
         </label>
         {sections.map((section: PromptSection) => (
