@@ -29,6 +29,13 @@ import { SettingsProjectRoute } from "@/app/routes/settings/project";
 import { SettingsLayout } from "@/app/routes/settings/settings-layout";
 import { SettingsSkillsRoute } from "@/app/routes/settings/skills";
 import { SettingsSystemRoute } from "@/app/routes/settings/system";
+import { SkillDetailRoute } from "@/app/routes/skills/detail";
+import { SkillEditRoute } from "@/app/routes/skills/edit";
+import { SkillListRoute } from "@/app/routes/skills/list";
+import { NewSkillRoute } from "@/app/routes/skills/new";
+import { SkillPullsRoute } from "@/app/routes/skills/pulls";
+import { SkillsRepoRoute } from "@/app/routes/skills/repo";
+import { SkillsLayout } from "@/app/routes/skills/skills-layout";
 import { TimelineRoute } from "@/app/routes/timeline";
 import { WorkspaceChangesRoute } from "@/app/routes/workspace/changes";
 import { WorkspaceChatRoute } from "@/app/routes/workspace/chat";
@@ -102,6 +109,19 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
           { path: "automation", Component: AutomationRoute },
           { path: "brain", Component: BrainRoute },
           { path: "eval", Component: EvalRoute },
+          {
+            path: "skills",
+            Component: SkillsLayout,
+            children: [
+              { index: true, loader: moved(() => "/skills/list") },
+              { path: "list", Component: SkillListRoute },
+              { path: "pulls", Component: SkillPullsRoute },
+              { path: "repo", Component: SkillsRepoRoute },
+              { path: "new", Component: NewSkillRoute },
+              { path: ":group/:name", Component: SkillDetailRoute },
+              { path: ":group/:name/edit", Component: SkillEditRoute },
+            ],
+          },
           {
             path: "workspace",
             children: [

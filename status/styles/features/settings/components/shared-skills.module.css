@@ -10,14 +10,132 @@
   gap: 6px;
 }
 
-.group {
-  margin: var(--space-3) 0 var(--space-1);
-  font-size: 13px;
-  color: var(--ink-3);
+.search {
+  width: 100%;
+  max-width: 420px;
+  margin: var(--space-3) 0;
 }
 
-.selected {
-  background: var(--surface-sunken);
+/* 그룹 하나. 접은 채로 이름과 개수만 보인다 */
+.groupBox {
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-lg);
+  padding: 0 var(--space-3);
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.groupTitle::-webkit-details-marker {
+  display: none;
+}
+
+/* 접힘 표시. 펼치면 아래를 본다 */
+.groupTitle::before {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--ink-3);
+  border-bottom: 1.5px solid var(--ink-3);
+  transform: rotate(-45deg);
+  content: "";
+}
+
+.groupBox[open] > .groupTitle::before {
+  transform: rotate(45deg);
+}
+
+.count {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groupBox .rows {
+  border-top: 1px solid var(--line);
+}
+
+.rows li + li {
+  border-top: 1px solid var(--line);
+}
+
+/* 스킬 한 줄. 설명은 한 줄로 자르고 끝을 말줄임표로 둔다 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--control-lg);
+  padding: 8px var(--space-3);
+  color: var(--ink);
+  text-decoration: none !important;
+}
+
+.row:hover {
+  background: var(--canvas);
+}
+
+.name {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.document {
+  max-width: 760px;
+  margin-top: var(--space-4);
+}
+
+.document h3 {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .row {
+    flex-wrap: wrap;
+    gap: 2px var(--space-2);
+  }
+
+  .name {
+    max-width: 100%;
+  }
+
+  .summary {
+    flex-basis: 100%;
+    order: 1;
+  }
 }
 
 .editor {

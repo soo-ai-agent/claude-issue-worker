@@ -11,6 +11,9 @@ export const WORKSPACE_PATH: string = "/workspace";
 export const SETTINGS_PATH: string = "/settings";
 export const EVAL_PATH: string = "/eval";
 export const BRAIN_PATH: string = "/brain";
+export const SKILLS_PATH: string = "/skills";
+export const NEW_SKILL_PATH: string = "/skills/new";
+export const SKILLS_REPO_PATH: string = "/skills/repo";
 
 /**
  * 이슈의 작업 브랜치 이름을 돌려줍니다.
@@ -52,4 +55,17 @@ export function workspacePath(name: string, tab: string): string {
  */
 export function brainNotePath(path: string): string {
   return `${BRAIN_PATH}?note=${encodeURIComponent(path)}`;
+}
+
+/**
+ * 공유 스킬 화면의 주소를 돌려줍니다.
+ *
+ * @param group - 스킬 그룹.
+ * @param name - 스킬 이름.
+ * @param tab - 상세 아래 화면. 비우면 상세입니다.
+ * @returns 라우터 경로.
+ */
+export function skillPath(group: string, name: string, tab: string = ""): string {
+  const path: string = `${SKILLS_PATH}/${encodeURIComponent(group)}/${encodeURIComponent(name)}`;
+  return tab === "" ? path : `${path}/${tab}`;
 }

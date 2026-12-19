@@ -1,0 +1,131 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 고른 스킬 하나. 이름, 출처, 빼기 단추 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: var(--control-sm);
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--brand-line);
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-size: 13px;
+}
+
+.chipName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mark {
+  flex: none;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.remove {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  line-height: 1;
+}
+
+.remove:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.picker > summary {
+  color: var(--brand-ink);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.picker[open] > summary {
+  margin-bottom: var(--space-2);
+}
+
+.picker input[type="search"] {
+  width: 100%;
+}
+
+/* 고를 수 있는 스킬. 길어도 카드가 늘지 않게 높이를 묶고 안에서 스크롤한다 */
+.options {
+  max-height: 280px;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  list-style: none;
+}
+
+.options li + li {
+  border-top: 1px solid var(--line);
+}
+
+.empty {
+  padding: 8px 12px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.option {
+  display: grid;
+  grid-template-columns: auto minmax(0, auto) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-lg);
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: var(--canvas);
+}
+
+.optionName {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionDescription {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .option {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .optionDescription {
+    grid-column: 2 / -1;
+  }
+}
