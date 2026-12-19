@@ -5,12 +5,15 @@ import { useOutletContext, useSearchParams } from "react-router-dom";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
+import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
 import { TurnItem } from "@/features/workspace/components/turn-item";
 import { useGetThreads } from "@/features/workspace/hooks/use-get-threads";
 import { useGetWorkspaceRuns } from "@/features/workspace/hooks/use-get-workspace-runs";
 import { useSendMessage } from "@/features/workspace/hooks/use-send-message";
 import type { Message, Thread, Turn, Workspace } from "@/features/workspace/types/workspace";
-import { busyRun, newThreadId } from "@/features/workspace/utils/workspace";
+import {
+  busyRun, isStoppedTurn, lostRuns, newThreadId,
+} from "@/features/workspace/utils/workspace";
 import type { WorkflowRun } from "@/types/github";
 import { clockText, dayText } from "@/utils/time";
 import styles from "@styles/app/routes/workspace/chat.module.css";
@@ -85,6 +88,9 @@ export function WorkspaceChatRoute(): JSX.Element {
   const threadId: string = searchParams.get("thread") ?? threads[0]?.id ?? freshThreadId;
   const thread: Thread | undefined = threads.find((found: Thread) => found.id === threadId);
   const busy: WorkflowRun | null = busyRun(runsQuery.data, workspace.name);
+  const turns: readonly Turn[] = thread?.turns ?? [];
+  const now: number = Date.now();
+  const lost: WorkflowRun[] = lostRuns(runsQuery.data, workspace.name, threadId, turns);
   const isQueuedHere: boolean = busy !== null && busy.display_title.endsWith(`/${threadId}`)
     && !(thread?.turns.some((turn: Turn) => turn.run === busy.id) ?? false);
 
@@ -110,12 +116,29 @@ export function WorkspaceChatRoute(): JSX.Element {
       </aside>
       <section className={styles.conversation} aria-label="대화">
         <RefetchFailure isRefetchError={threadsQuery.isRefetchError} />
-        {thread === undefined && !isQueuedHere
+        {thread === undefined && !isQueuedHere && lost.length === 0
           ? <p className={styles.empty}>새 대화예요. 아래에 요청을 적어 보내 주세요.</p>
           : null}
         <ol className={styles.turns}>
-          {(thread?.turns ?? []).map((turn: Turn) => <TurnItem key={turn.run} turn={turn} workspaceName={workspace.name} threadId={threadId} />)}
+          {turns.map((turn: Turn) => (
+            <TurnItem
+              key={turn.run}
+              turn={turn}
+              workspaceName={workspace.name}
+              threadId={threadId}
+              isStopped={isStoppedTurn(turn, runsQuery.data, now)}
+            />
+          ))}
         </ol>
+        {/* 역할이 첫 기록을 남기기 전에 멈추면 대화 파일에 흔적이 없어 실행으로 보여 준다 */}
+        {lost.map((run: WorkflowRun) => {
+          const status: RunStatus = statusOfRun(run);
+          return (
+            <p key={run.id} className={styles.empty}>
+              보낸 요청 하나가 대화를 남기지 못하고 끝났어요 ({status.label}). <a href={run.html_url}>실행 보기</a>
+            </p>
+          );
+        })}
         {isQueuedHere ? <p className={styles.empty}>보냈어요. 실행이 시작되면 요청이 여기에 보여요.</p> : null}
         <Composer
           workspace={workspace}

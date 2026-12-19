@@ -19,10 +19,15 @@ interface TurnItemProps {
   readonly turn: Turn;
   readonly workspaceName: string;
   readonly threadId: string;
+  // 「하는 중」으로 남았지만 실행은 끝났다. 취소나 시간 초과로 마지막 기록을 못 남겼다
+  readonly isStopped: boolean;
 }
 
-export function TurnItem({ turn, workspaceName, threadId }: TurnItemProps): JSX.Element {
-  const view: { tone: StatusTone; label: string } = STATE_VIEW[turn.state];
+const STOPPED_VIEW: { tone: StatusTone; label: string } = { tone: StatusTone.FAILED, label: "멈춤" };
+
+export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemProps): JSX.Element {
+  const view: { tone: StatusTone; label: string } = isStopped ? STOPPED_VIEW : STATE_VIEW[turn.state];
+  const isRunning: boolean = turn.state === TurnState.RUNNING && !isStopped;
   return (
     <li className={styles.turn}>
       <div className={styles.prompt}>
@@ -35,9 +40,13 @@ export function TurnItem({ turn, workspaceName, threadId }: TurnItemProps): JSX.
           <StatusBadge tone={view.tone} label={view.label} />
           <a className={styles.run} href={`https://github.com/${REPOSITORY}/actions/runs/${turn.run}`}>실행 보기</a>
         </div>
-        {turn.state === TurnState.RUNNING
+        {isRunning
           ? <p className={styles.waiting}>Claude 가 일하는 중이에요. 아래 터미널은 10초쯤마다 바뀌고, 끝나면 답이 여기에 와요.</p>
-          : <p className={styles.text}>{turn.reply}</p>}
+          : null}
+        {isStopped
+          ? <p className={styles.waiting}>실행이 답을 남기지 못하고 끝났어요. 취소됐거나 시간이 다 됐을 수 있어요. 실행 보기에서 확인해 주세요.</p>
+          : null}
+        {turn.state === TurnState.RUNNING ? null : <p className={styles.text}>{turn.reply}</p>}
         {turn.commits.length === 0
           ? null
           : (
@@ -53,12 +62,12 @@ export function TurnItem({ turn, workspaceName, threadId }: TurnItemProps): JSX.
           ? null
           : (
             // 도는 동안은 펼쳐 두어 지금 하는 일을 바로 보게 한다
-            <details className={styles.activity} open={turn.state === TurnState.RUNNING}>
-              <summary>{turn.state === TurnState.RUNNING ? "터미널 — 지금 하는 일" : "활동 보기"}</summary>
+            <details className={styles.activity} open={isRunning}>
+              <summary>{isRunning ? "터미널 — 지금 하는 일" : "활동 보기"}</summary>
               <pre>{turn.activity}</pre>
             </details>
           )}
-        {turn.state === TurnState.RUNNING
+        {isRunning
           ? null
           : <FullLogView workspaceName={workspaceName} threadId={threadId} run={turn.run} />}
       </div>
