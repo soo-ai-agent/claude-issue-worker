@@ -1,10 +1,11 @@
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
-import type { JSX } from "react";
+import { type JSX, useState } from "react";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { type ChangeRun, useChangeRun } from "@/features/dashboard/hooks/use-change-run";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
@@ -18,7 +19,7 @@ interface RunRowProps {
   readonly run: WorkflowRun;
   readonly isChanging: boolean;
   readonly onRerun: (runId: number) => void;
-  readonly onCancel: (runId: number) => void;
+  readonly onCancel: (run: WorkflowRun) => void;
 }
 
 function RunRow({ run, isChanging, onRerun, onCancel }: RunRowProps): JSX.Element {
@@ -33,7 +34,7 @@ function RunRow({ run, isChanging, onRerun, onCancel }: RunRowProps): JSX.Elemen
         <div className={styles.actions}>
           {status.isFinished
             ? <button type="button" disabled={isChanging} onClick={(): void => onRerun(run.id)}>다시 돌리기</button>
-            : <button type="button" data-variant="danger" disabled={isChanging} onClick={(): void => onCancel(run.id)}>취소</button>}
+            : <button type="button" data-variant="danger" disabled={isChanging} onClick={(): void => onCancel(run)}>취소</button>}
         </div>
       </td>
     </tr>
@@ -45,6 +46,7 @@ export function RunListRoute(): JSX.Element {
   const changeRun: ChangeRun = useChangeRun();
   const rerun: UseMutationResult<void, Error, number> = changeRun.rerun;
   const cancel: UseMutationResult<void, Error, number> = changeRun.cancel;
+  const [cancelling, setCancelling] = useState<WorkflowRun | null>(null);
 
   if (boardQuery.isPending) {
     return <QueryLoading />;
@@ -55,6 +57,11 @@ export function RunListRoute(): JSX.Element {
 
   const runs: readonly WorkflowRun[] = boardQuery.data.runs;
   const isChanging: boolean = rerun.isPending || cancel.isPending;
+
+  function confirmCancel(runId: number): void {
+    cancel.mutate(runId, { onSettled: (): void => setCancelling(null) });
+  }
+
   return (
     <section>
       <PageHeader title="실행" description="역할 워크플로가 돈 기록이에요. 실패한 실행을 다시 돌리거나 도는 실행을 멈출 수 있어요.">{null}</PageHeader>
@@ -74,12 +81,28 @@ export function RunListRoute(): JSX.Element {
           </thead>
           <tbody>
             {runs.map((run: WorkflowRun) => (
-              <RunRow key={run.id} run={run} isChanging={isChanging} onRerun={rerun.mutate} onCancel={cancel.mutate} />
+              <RunRow key={run.id} run={run} isChanging={isChanging} onRerun={rerun.mutate} onCancel={setCancelling} />
             ))}
           </tbody>
         </table>
         {runs.length === 0 ? <p className={styles.empty}>아직 실행이 없어요.</p> : null}
       </div>
+      {cancelling !== null
+        ? (
+          <ConfirmDialog
+            title={`${cancelling.name} 실행을 취소할까요?`}
+            confirmLabel="실행 취소"
+            isPending={cancel.isPending}
+            onConfirm={(): void => confirmCancel(cancelling.id)}
+            onClose={(): void => setCancelling(null)}
+          >
+            <p>
+              {cancelling.display_title} 에서 하던 일이 멈추고, 아직 올리지 않은 변경은 사라져요.
+              claude 역할의 실행이면 이슈나 PR 에 실패 알림이 남고, 다시 시키는 법은 그 알림에 적혀 있어요.
+            </p>
+          </ConfirmDialog>
+        )
+        : null}
     </section>
   );
 }
