@@ -2,10 +2,17 @@ import type { JSX } from "react";
 
 import { SettingsForm } from "@/features/settings/components/settings-form";
 import { FieldKind, type SettingField } from "@/features/settings/types/setting-field";
+import { checkPositiveInteger, checkTimeZone } from "@/features/settings/utils/setting-checks";
 import styles from "@styles/app/routes/settings/settings.module.css";
 
 const BEFORE_PR_FIELDS: readonly SettingField[] = [
-  { name: "CLAUDE_MAX_ROUNDS", label: "테스트·리뷰 재작업 횟수", kind: FieldKind.TEXT, placeholder: "3" },
+  {
+    name: "CLAUDE_MAX_ROUNDS",
+    label: "테스트·리뷰 재작업 횟수",
+    kind: FieldKind.TEXT,
+    placeholder: "3",
+    check: checkPositiveInteger,
+  },
 ];
 
 const AFTER_PR_FIELDS: readonly SettingField[] = [
@@ -39,7 +46,13 @@ const MERGE_FIELDS: readonly SettingField[] = [
     placeholder: "src/payments/*",
     help: "이 경로를 고친 PR 은 사람이 병합해요. CI, .claude, 마이그레이션, 의존성 파일은 늘 위험 경로예요.",
   },
-  { name: "CLAUDE_TIME_ZONE", label: "하루를 셀 시간대", kind: FieldKind.TEXT, placeholder: "Asia/Seoul" },
+  {
+    name: "CLAUDE_TIME_ZONE",
+    label: "하루를 셀 시간대",
+    kind: FieldKind.TEXT,
+    placeholder: "Asia/Seoul",
+    check: checkTimeZone,
+  },
 ];
 
 const EVAL_FIELDS: readonly SettingField[] = [

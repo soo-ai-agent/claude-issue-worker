@@ -69,9 +69,17 @@ function LoadedSettingsForm(
     Object.entries(edited).filter(([name, value]: [string, string]) => value !== (values[name] ?? "")),
   );
   const hasChanges: boolean = Object.keys(changes).length > 0;
+  const problems: Record<string, string> = Object.fromEntries(fields.flatMap((field: SettingField) => {
+    const problem: string | null | undefined = field.name in changes ? field.check?.(changes[field.name]) : null;
+    return problem === null || problem === undefined ? [] : [[field.name, problem]];
+  }));
+  const hasProblems: boolean = Object.keys(problems).length > 0;
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
+    if (hasProblems) {
+      return;
+    }
     save.mutate(changes, { onSuccess: (): void => setEdited({}) });
   }
 
@@ -90,6 +98,7 @@ function LoadedSettingsForm(
             onChange={(value: string): void => setEdited({ ...edited, [field.name]: value })}
           />
           {field.help === undefined ? null : <span className={styles.help}>{field.help}</span>}
+          {problems[field.name] === undefined ? null : <span className={styles.help} role="alert">{problems[field.name]}</span>}
         </label>
       ))}
       <div className={styles.actions}>
@@ -97,7 +106,7 @@ function LoadedSettingsForm(
           {save.isSuccess && !hasChanges ? ".github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요." : null}
         </span>
         <button type="button" disabled={!hasChanges} onClick={(): void => setEdited({})}>되돌리기</button>
-        <button type="submit" data-variant="primary" disabled={!hasChanges || save.isPending}>저장</button>
+        <button type="submit" data-variant="primary" disabled={!hasChanges || hasProblems || save.isPending}>저장</button>
       </div>
       {save.isError ? <QueryErrorNotice error={save.error} /> : null}
     </form>
