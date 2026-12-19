@@ -133,6 +133,8 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 
 - 작업 저장소 맨 위에 `.mcp.json` 이 있으면 Claude 에 `--mcp-config .mcp.json` 으로 넘기고, 그 서버의 도구를
   일꾼, 테스터, 작업 공간이 묻지 않고 쓰게 한다. `.mcp.json` 은 커밋되므로 비밀 값은 `${이름}` 으로 적는다.
+- `${이름}` 의 값은 작업 저장소의 Actions Secret `CLAUDE_MCP_ENV` 에 한 줄에 `이름=값` 하나씩 적는다.
+  템플릿 워크플로(work, test, review, workspace)가 이 Secret 을 엔진에 넘기고, 엔진이 Claude 를 부르기 전에 내보낸다.
 
 ## PR 뒤 자동화와 배포 브랜치
 

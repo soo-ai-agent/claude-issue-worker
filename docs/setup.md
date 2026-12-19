@@ -54,13 +54,14 @@
 
 ## 3단계: GitHub 웹에서 설정하기
 
-| 위치                                       | 설정                                                                      |
-|--------------------------------------------|---------------------------------------------------------------------------|
-| Settings > Secrets and variables > Actions | Secret `CLAUDE_CODE_OAUTH_TOKEN`. 로컬에서 `claude setup-token` 으로 발급 |
-| Settings > Actions > General               | "Allow GitHub Actions to create and approve pull requests" 켜기           |
-| Settings > General > Pull Requests         | "Automatically delete head branches" 켜기                                 |
-| Issues > Labels                            | `claude`, `claude-sent`, `claude-working` 만들기                          |
-| Settings > Branches                        | 기본 브랜치에 PR 없이 push 하지 못하게 보호 규칙 추가                     |
+| 위치                                       | 설정                                                                                |
+|--------------------------------------------|-------------------------------------------------------------------------------------|
+| Settings > Secrets and variables > Actions | Secret `CLAUDE_CODE_OAUTH_TOKEN`. 로컬에서 `claude setup-token` 으로 발급           |
+| Settings > Secrets and variables > Actions | 선택: Secret `CLAUDE_MCP_ENV`. `.mcp.json` 의 `${이름}` 값을 한 줄에 `이름=값` 으로 |
+| Settings > Actions > General               | "Allow GitHub Actions to create and approve pull requests" 켜기                     |
+| Settings > General > Pull Requests         | "Automatically delete head branches" 켜기                                           |
+| Issues > Labels                            | `claude`, `claude-sent`, `claude-working` 만들기                                    |
+| Settings > Branches                        | 기본 브랜치에 PR 없이 push 하지 못하게 보호 규칙 추가                               |
 
 개인 접근 토큰(PAT)은 만들지 않는다. 워크플로가 실행마다 받는 `GITHUB_TOKEN` 만 쓴다.
 

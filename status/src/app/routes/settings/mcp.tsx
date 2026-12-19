@@ -84,7 +84,7 @@ export function SettingsMcpRoute(): JSX.Element {
     <>
       <p>
         저장소 맨 위 .mcp.json 의 서버예요. 일꾼, 테스터, 작업 공간이 이 서버의 도구를 묻지 않고 써요.
-        <span className={styles.warn}> 이 파일은 커밋되니 토큰은 ${"{이름}"} 으로 적고 값은 Actions 환경에 두세요.</span>
+        <span className={styles.warn}> 이 파일은 커밋되니 토큰은 ${"{이름}"} 으로 적고, 값은 Actions Secret CLAUDE_MCP_ENV 에 한 줄에 이름=값 으로 적어 두세요.</span>
       </p>
       {names.length === 0
         ? <p>아직 MCP 서버가 없어요.</p>
