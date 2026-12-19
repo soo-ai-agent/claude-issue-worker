@@ -16,7 +16,7 @@ on:
 jobs:
   eval:
     permissions:
-      contents: write # 결과를 claude-eval 브랜치에 쌓아요
+      contents: write # 결과를 claude-eval 브랜치에 쌓아요. PR 결과는 pr 폴더에 따로 둬요(포크에서 온 PR 은 못 써서 건너뛰어요)
       pull-requests: write
       issues: write
     uses: soo-ai-agent/claude-issue-worker/.github/workflows/eval.yml@main
