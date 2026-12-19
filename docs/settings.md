@@ -46,6 +46,7 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 | `CLAUDE_COMMIT_RULE`      | 커밋 메시지 규칙                                          | `<type>:<제목>` 형식       |
 | `CLAUDE_ALLOWED_TOOLS`    | Claude 가 묻지 않고 쓸 명령. git 명령은 늘 허용된다       | venv, pip, npm 설치와 빌드 |
 | `CLAUDE_CONTRACT_PROJECT` | `CONTRACT.md` 를 받아 올 다른 저장소(`<소유자>/<저장소>`) | 받지 않는다                |
+| `CLAUDE_DEV_MODE`         | 개발 방식. `sdd` 나 `tdd`. 고르는 법은 [하네스](harness.md) | `sdd`                      |
 
 - `CLAUDE_BASE_BRANCH` 에 브랜치 이름(예: `develop`)을 적으면 일꾼이 그 브랜치에서 시작해 그 브랜치로 PR 을 연다.
   적지 않으면 저장소의 기본 브랜치를 쓴다. 그 브랜치는 미리 만들어 둔다.

@@ -18,7 +18,7 @@
 
 ## 2단계: 작업 저장소에 파일 복사하기
 
-`template/.github/` 와 `template/.claude/` 를 작업 저장소 맨 위에 복사하고 기본 브랜치에 올린다.
+`template/.github/`, `template/.claude/`, `template/CLAUDE.md` 를 작업 저장소 맨 위에 복사하고 기본 브랜치에 올린다.
 
 | 파일                                        | 하는 일                                                                     |
 |---------------------------------------------|-----------------------------------------------------------------------------|
@@ -34,6 +34,8 @@
 | `.claude/skills/commit-convention/SKILL.md` | 커밋 메시지 형식과 커밋 단위. 선택                                          |
 | `.claude/skills/commit-splitting/`          | 섞인 변경을 역할별 커밋으로 나누는 절차. 선택                               |
 | `.claude/skills/markdown-style/SKILL.md`    | Markdown 파일의 줄 길이, 표, 목록 형식. 선택                                |
+| `.claude/settings.json`, `.claude/hooks/`   | 위험한 명령과 설정 파일 편집을 막고 편집마다 체크포인트를 남기는 훅. 선택   |
+| `CLAUDE.md`                                 | 프로젝트 기억. `<채우기>` 를 저장소에 맞게 고친다. 선택                     |
 
 `claude-issue` 는 로컬 Claude Code 가 쓰는 스킬이다. Claude Code 에 "이 요구사항을 GitHub 이슈로 올려줘" 라고 하면:
 

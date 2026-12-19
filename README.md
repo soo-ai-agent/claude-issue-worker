@@ -19,6 +19,7 @@
 | 문서                                                            | 내용                                                                    |
 |---------------------------------------------------------------|-----------------------------------------------------------------------|
 | [설정](docs/settings.md)                                        | 역할, 스킬, 테스트 명령, 리뷰 기준을 작업 저장소마다 바꾸는 법과 설정 항목 전체                               |
+| [하네스](docs/harness.md)                                       | CLAUDE.md, 안전망 훅과 체크포인트, /compact, TDD·SDD 고르기, AI 코드 리뷰                                     |
 | [template/](template/)                                        | 작업 저장소에 복사할 파일: 워크플로 다섯 개(작업 공간·Eval 은 선택), 설정 파일, `claude-issue`·`minimal-tests`·`code-reviewer` 스킬과 그 Eval 사례                    |
 | [claude-issue](template/.claude/skills/claude-issue/SKILL.md) | 로컬 Claude Code 가 요구사항을 완료 기준이 있는 GitHub 이슈로 써서 `claude` 라벨과 함께 올리는 스킬 |
 
