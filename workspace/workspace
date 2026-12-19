@@ -23,6 +23,7 @@ main() {
   stop_if_uncommitted_changes
   switch_to_workspace_branch
   START_COMMIT=$(git rev-parse HEAD)
+  PUSHED=
   save_turn running "" ""
   trap save_stopped_turn INT TERM
   write_prompt
@@ -37,8 +38,10 @@ main() {
 # 취소되거나 시간이 다 되면 차례가 「하는 중」으로 남지 않게 멈춤으로 남긴다. 러너가 곧 강제로 끄므로 할 수 있는 만큼만 한다
 save_stopped_turn() {
   touch /tmp/workspace-finished
-  # 커밋은 끝에 한꺼번에 push 하므로 멈춘 차례의 커밋은 원격에 없다. 없는 커밋을 기록에 싣지 않는다
-  START_COMMIT=
+  # 커밋은 끝에 한꺼번에 push 하므로 push 전에 멈춘 차례의 커밋은 원격에 없다. 없는 커밋을 기록에 싣지 않는다
+  if [ -z "$PUSHED" ]; then
+    START_COMMIT=
+  fi
   save_turn failed "⏹ 실행이 중간에 멈췄어요." "$(tail -n "$ACTIVITY_LINES" /tmp/claude-activity.txt 2>/dev/null)"
   exit 1
 }
@@ -186,6 +189,7 @@ push_or_refuse() {
     fi
     git pull -q --rebase origin "$CLAUDE_BRANCH"
   done
+  PUSHED=1
 }
 
 main

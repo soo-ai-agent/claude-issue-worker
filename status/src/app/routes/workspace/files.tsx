@@ -15,11 +15,16 @@ import styles from "@styles/app/routes/workspace/files.module.css";
 // 글이 아닌 파일은 받아도 깨진 글자만 보이므로 GitHub 에서 열게 한다
 const BINARY_PATTERN: RegExp = /\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|gz|tar|woff2?|ttf|otf|eot|mp3|mp4|mov|webm|wasm|jar)$/i;
 
+// 경로의 #, ?, 공백이 주소를 끊지 않게 마디마다 감싼다
+function encodePath(path: string): string {
+  return path.split("/").map(encodeURIComponent).join("/");
+}
+
 function FilePreview({ branch, path }: { branch: string; path: string }): JSX.Element {
   if (BINARY_PATTERN.test(path)) {
     return (
       <p className={styles.empty}>
-        미리보기할 수 없는 파일이에요. <a href={`https://github.com/${REPOSITORY}/blob/${branch}/${path}`}>GitHub 에서 보기</a>
+        미리보기할 수 없는 파일이에요. <a href={`https://github.com/${REPOSITORY}/blob/${encodePath(branch)}/${encodePath(path)}`} target="_blank" rel="noreferrer">GitHub 에서 보기</a>
       </p>
     );
   }

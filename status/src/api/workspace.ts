@@ -157,7 +157,23 @@ export function fetchFileView(branch: string, path: string): Promise<string> {
   );
 }
 
-/** 기준 브랜치에서 작업 공간 브랜치까지 바뀐 파일입니다. 브랜치가 아직 없으면 null 입니다. */
+async function hasBranch(branch: string): Promise<boolean> {
+  try {
+    await api.get<unknown>(`/branches/${encodeURIComponent(branch)}`);
+    return true;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return false;
+    }
+    throw error;
+  }
+}
+
+/**
+ * 기준 브랜치에서 작업 공간 브랜치까지 바뀐 파일입니다. 작업 공간 브랜치가 아직 없으면 null 입니다.
+ *
+ * compare 는 기준 브랜치가 없거나 공통 조상이 없어도 404 를 내므로, 작업 공간 브랜치가 있을 때는 오류를 그대로 보여 줍니다.
+ */
 export async function fetchChanges(base: string, branch: string): Promise<readonly ChangedFile[] | null> {
   try {
     const comparison: { files?: ChangedFile[] } = await api.get(
@@ -165,7 +181,7 @@ export async function fetchChanges(base: string, branch: string): Promise<readon
     );
     return comparison.files ?? [];
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
+    if (error instanceof ApiError && error.status === 404 && !(await hasBranch(branch))) {
       return null;
     }
     throw error;
