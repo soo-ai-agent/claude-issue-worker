@@ -28,17 +28,21 @@ test("머리말에서 name 과 description 을 읽고, 만든 틀은 다시 읽�
   expect(frontmatterOf("머리말 없음")).toEqual({ name: "", description: "" });
 });
 
-test("파일 목록에서 skills/<그룹>/<이름>/SKILL.md 만 스킬로 고른다", () => {
+test("파일 목록에서 엔진이 싣는 skills/<그룹>/<이름>/SKILL.md 를 모두 스킬로 고른다", () => {
   expect(skillEntriesOf([
     "README.md",
     "skills/react/ts-react/SKILL.md",
     "skills/common/agentic-coding/SKILL.md",
     "skills/common/agentic-coding/PURPOSE.md",
-    "skills/common/Bad_Name/SKILL.md",
+    "skills/common/Commit_Convention/SKILL.md",
+    "skills/team.v2/lint/SKILL.md",
     "skills/common/a/b/SKILL.md",
+    "skills/../x/SKILL.md",
   ])).toEqual([
     { group: "common", name: "agentic-coding", path: "skills/common/agentic-coding" },
+    { group: "common", name: "Commit_Convention", path: "skills/common/Commit_Convention" },
     { group: "react", name: "ts-react", path: "skills/react/ts-react" },
+    { group: "team.v2", name: "lint", path: "skills/team.v2/lint" },
   ]);
 });
 

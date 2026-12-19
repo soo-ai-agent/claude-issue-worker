@@ -68,6 +68,11 @@ export function isSkillName(value: string): boolean {
   return SKILL_NAME_PATTERN.test(value);
 }
 
+/** 엔진이 이어 싣는 그룹, 스킬 폴더 이름이면 true 입니다. 새 스킬 이름 검사(isSkillName)보다 넓습니다. */
+export function isSkillPathPart(value: string): boolean {
+  return /^[A-Za-z0-9_.-]+$/.test(value) && !value.includes("..") && value !== ".";
+}
+
 /**
  * 새 스킬 이름을 검사합니다. 엔진이 여러 그룹을 한 폴더에 이으므로 그룹이 달라도 겹치면 안 됩니다.
  *
@@ -106,7 +111,7 @@ export function frontmatterOf(text: string): { name: string; description: string
 }
 
 /**
- * 저장소 파일 목록에서 스킬을 골라 냅니다. 모양이 맞지 않는 그룹과 이름은 뺍니다.
+ * 저장소 파일 목록에서 스킬을 골라 냅니다. 엔진이 싣지 않는 모양의 그룹과 이름만 뺍니다.
  *
  * @param paths - 저장소 맨 위에서 본 파일 경로.
  * @returns 그룹, 이름 순으로 늘어놓은 스킬.
@@ -114,7 +119,7 @@ export function frontmatterOf(text: string): { name: string; description: string
 export function skillEntriesOf(paths: readonly string[]): SharedSkillEntry[] {
   return paths.flatMap((path: string): SharedSkillEntry[] => {
     const match: RegExpExecArray | null = SKILL_PATH_PATTERN.exec(path);
-    if (match === null || !isGroupName(match[1]) || !isSkillName(match[2])) {
+    if (match === null || !isSkillPathPart(match[1]) || !isSkillPathPart(match[2])) {
       return [];
     }
     return [{ group: match[1], name: match[2], path: `skills/${match[1]}/${match[2]}` }];
@@ -211,7 +216,7 @@ export function findSkill<T extends { readonly group: string; readonly name: str
   group: string | undefined,
   name: string | undefined,
 ): T | undefined {
-  if (group === undefined || name === undefined || !isGroupName(group) || !isSkillName(name)) {
+  if (group === undefined || name === undefined || !isSkillPathPart(group) || !isSkillPathPart(name)) {
     return undefined;
   }
   return skills.find((skill: T) => skill.group === group && skill.name === name);

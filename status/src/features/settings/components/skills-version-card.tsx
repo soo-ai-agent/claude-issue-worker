@@ -34,7 +34,9 @@ export function SkillsVersionCard(props: { repo: string; pinnedRef: string; skil
   const { repository, headSha } = props.skillsRepository;
   const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
   const [isUpgrading, setIsUpgrading] = useState<boolean>(false);
-  const isLatest: boolean = props.pinnedRef === headSha;
+  // 버전을 비웠거나 기본 브랜치 이름을 적었으면 엔진이 실행마다 최신을 받는다. 커밋으로 바꾸면 오히려 고정된다
+  const followsBranch: boolean = props.pinnedRef === "" || props.pinnedRef === repository.default_branch;
+  const isLatest: boolean = followsBranch || props.pinnedRef === headSha;
   return (
     <section className={styles.card}>
       <h3>버전</h3>
@@ -54,7 +56,7 @@ export function SkillsVersionCard(props: { repo: string; pinnedRef: string; skil
           최신으로 올리기
         </button>
         <span role="status">
-          {isLatest ? "최신 버전을 쓰고 있어요." : null}
+          {followsBranch ? "기본 브랜치를 따라가 늘 최신을 써요." : isLatest ? "최신 버전을 쓰고 있어요." : null}
           {save.isSuccess ? " .github/claude.yml 에 커밋했어요." : null}
         </span>
       </div>

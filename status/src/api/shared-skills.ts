@@ -2,7 +2,7 @@ import { ApiError, InputError } from "@/api/common/api-error";
 import { api, GITHUB_API } from "@/api/common/client";
 import { contentsPath, fetchTextFile, saveTextFile, type TextFile } from "@/api/contents";
 import {
-  frontmatterOf, isGroupName, isRepositoryName, isSkillName, purposeTemplate, type SharedSkillEntry,
+  frontmatterOf, isGroupName, isRepositoryName, isSkillName, isSkillPathPart, purposeTemplate, type SharedSkillEntry,
   SkillAction, skillBranchName, skillEntriesOf, skillTemplate,
 } from "@/features/settings/utils/shared-skills";
 import type { PullRequest, Repository } from "@/types/github";
@@ -41,6 +41,11 @@ export interface SkillChange {
   readonly group: string;
   readonly name: string;
   readonly files: readonly { readonly path: string; readonly text: string }[];
+}
+
+interface GraphQLBlobs {
+  readonly data?: { readonly repository: Readonly<Record<string, { text?: string } | null>> | null };
+  readonly errors?: readonly { readonly message: string }[];
 }
 
 interface TreeEntry {
@@ -130,14 +135,28 @@ export async function fetchSkillEntries(repo: string, ref: string): Promise<read
 
 /** ref 의 모든 스킬과 SKILL.md 의 설명입니다. */
 export async function fetchSharedSkills(repo: string, ref: string): Promise<readonly SharedSkill[]> {
-  const url: string = repositoryUrlOf(repo);
   const entries: readonly SharedSkillEntry[] = await fetchSkillEntries(repo, ref);
-  const files: (TextFile | null)[] = await Promise.all(
-    entries.map((entry: SharedSkillEntry) => fetchTextFile(`${entry.path}/SKILL.md`, ref, url)),
-  );
+  if (entries.length === 0) {
+    return [];
+  }
+  // SKILL.md 를 하나씩 받으면 스킬 수만큼 요청이 가므로 GraphQL 한 번으로 모두 읽는다
+  const [owner, name] = repo.split("/");
+  const aliases: string[] = entries.map((_: SharedSkillEntry, index: number) => `e${index}`);
+  const query: string = `query($owner: String!, $name: String!, ${aliases.map((alias: string) => `$${alias}: String!`).join(", ")}) {
+    repository(owner: $owner, name: $name) { ${aliases.map((alias: string) => `${alias}: object(expression: $${alias}) { ... on Blob { text } }`).join(" ")} }
+  }`;
+  const variables: Record<string, string> = { owner: owner, name: name };
+  entries.forEach((entry: SharedSkillEntry, index: number) => {
+    variables[`e${index}`] = `${ref}:${entry.path}/SKILL.md`;
+  });
+  const result: GraphQLBlobs = await api.post(`${GITHUB_API}/graphql`, { query: query, variables: variables });
+  if (result.data?.repository == null) {
+    throw new Error(`스킬 설명을 읽지 못했어요: ${(result.errors ?? []).map((error: { message: string }) => error.message).join(", ")}`);
+  }
+  const blobs: Readonly<Record<string, { text?: string } | null>> = result.data.repository;
   return entries.map((entry: SharedSkillEntry, index: number): SharedSkill => ({
     ...entry,
-    description: frontmatterOf(files[index]?.text ?? "").description,
+    description: frontmatterOf(blobs[`e${index}`]?.text ?? "").description,
   }));
 }
 
@@ -204,7 +223,11 @@ export async function createSkillsRepository(repo: string): Promise<void> {
  * @returns 연 PR 의 주소.
  */
 export async function saveSkillChange(change: SkillChange): Promise<string> {
-  if (!isGroupName(change.group) || !isSkillName(change.name)) {
+  // 새 스킬은 엄격한 이름만 받고, 이미 있는 스킬은 엔진이 싣는 이름이면 고치고 지울 수 있다
+  const isNameOk: boolean = change.action === SkillAction.CREATE
+    ? isGroupName(change.group) && isSkillName(change.name)
+    : isSkillPathPart(change.group) && isSkillPathPart(change.name);
+  if (!isNameOk) {
     throw new InputError(`스킬 그룹이나 이름이 잘못됐어요: ${change.group}/${change.name}`);
   }
   const url: string = repositoryUrlOf(change.repo);
