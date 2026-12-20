@@ -12,7 +12,7 @@ const TONE_BY_PROGRESS: Record<Progress, StatusTone> = {
 
 export function toneOfStage(state: StageState): StatusTone {
   if (state.stage === Stage.CLOSED) {
-    return StatusTone.DONE;
+    return StatusTone.IDLE;
   }
   return TONE_BY_PROGRESS[state.progress];
 }

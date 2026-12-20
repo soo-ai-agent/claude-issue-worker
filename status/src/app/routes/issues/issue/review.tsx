@@ -17,6 +17,7 @@ export function IssueReviewRoute(): JSX.Element {
       description="리뷰어가 PR 을 읽고 남긴 지적이에요. 고칠 곳이 있으면 일꾼이 고친 뒤 다시 리뷰해요."
     >
       <CommentList
+        compactEmpty
         comments={detail.pullRequestComments.filter(isReviewComment)}
         emptyTitle={isClosed ? "리뷰 기록 없이 닫힌 이슈예요." : "아직 리뷰 결과가 없어요."}
         emptyDescription={isClosed

@@ -78,6 +78,8 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  /* 못 누르는 버튼이 카드 바탕(--surface)과 갈리게 */
+  --disabled-bg: #1e2839;
   --canvas: #0b1220;
   --surface: #131c2c;
   --surface-sunken: #0f1727;
@@ -274,7 +276,8 @@ button[data-variant="danger-solid"]:hover:not(:disabled) {
 button:disabled,
 button[data-variant]:disabled {
   border-color: var(--line);
-  background: var(--surface-sunken);
+  border-style: dashed;
+  background: var(--disabled-bg, var(--surface-sunken));
   color: var(--ink-3);
   cursor: not-allowed;
 }

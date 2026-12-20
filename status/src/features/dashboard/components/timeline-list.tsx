@@ -69,15 +69,19 @@ function TimelineChart({ events, cards }: { events: TimelineEvent[]; cards: read
   const [unit, setUnit]: [TimeUnit, (unit: TimeUnit) => void] = useState<TimeUnit>(defaultUnit(first, now));
   const scrollRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    if (scrollRef.current !== null) {
-      scrollRef.current.scrollLeft = scrollRef.current.scrollWidth;
-    }
-  }, [unit]);
-
+  const last: number = Math.max(...events.map(timeOf));
   const start: number = columnStart(first, unit);
   // TODO: 칸 수에 상한이 없다. 몇 달 치 기록을 시간 단위로 보면 아주 길어지니, 문제되면 읽는 기간을 자른다
   const columnCount: number = Math.floor((now - start) / unitLength(unit)) + 1;
+
+  // 지금이 아니라 마지막 기록이 보이게 연다. 끝난 이슈는 기록이 오래전이라 오른쪽 끝에는 빈 칸만 있다
+  useEffect(() => {
+    const scroller: HTMLDivElement | null = scrollRef.current;
+    if (scroller !== null) {
+      const lastX: number = ((last - start) / (columnCount * unitLength(unit))) * scroller.scrollWidth;
+      scroller.scrollLeft = Math.max(0, lastX - scroller.clientWidth * 0.75);
+    }
+  }, [unit, last, start, columnCount]);
   const columns: number[] = Array.from({ length: columnCount }, (_: unknown, index: number) =>
     start + index * unitLength(unit));
   const gridStyle: CSSProperties = {

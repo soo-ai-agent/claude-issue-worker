@@ -98,9 +98,13 @@ function InstallCard(): JSX.Element {
     <Section
       title="설치 점검"
       description="엔진이 돌려면 저장소에 아래 파일과 설정이 있어야 해요. 「선택」은 그 기능을 쓸 때만 있으면 돼요."
-      actions={missing === 0
-        ? <StatusBadge tone={StatusTone.OK} label="엔진이 돌 준비가 됐어요" />
-        : <StatusBadge tone={StatusTone.FAILED} label={`꼭 필요한 워크플로 ${missing}개가 없거나 꺼졌어요`} />}
+      actions={missing > 0
+        ? <StatusBadge tone={StatusTone.FAILED} label={`꼭 필요한 워크플로 ${missing}개가 없거나 꺼졌어요`} />
+        : check.hasSecret === false
+          ? <StatusBadge tone={StatusTone.WAITING} label="워크플로는 다 있어요 · 로그인 키를 확인해 주세요" />
+          : check.hasSecret === null
+            ? <StatusBadge tone={StatusTone.IDLE} label="워크플로는 다 있어요 · 로그인 키는 확인 못 함" />
+            : <StatusBadge tone={StatusTone.OK} label="엔진이 돌 준비가 됐어요" />}
     >
       <ul className={styles.checks}>
         {WORKFLOWS.map((workflow: WorkflowCheck) => workflowRow(check.workflows, workflow))}
@@ -249,7 +253,7 @@ function ConnectionCard(): JSX.Element {
         </span>
       </div>
       <p className={styles.description}>
-        「쓰기 가능」은 토큰 주인 계정의 저장소 권한이에요. 토큰 자체에 준 권한은 <Link to={TOKEN_PATH}>토큰 화면</Link>에서 확인해 주세요.
+        연결되면 보이는 「쓰기 가능」은 토큰 주인 계정의 저장소 권한이에요. 토큰 자체에 준 권한은 <Link to={TOKEN_PATH}>토큰 화면</Link>에서 확인해 주세요.
       </p>
       {test.isError ? <QueryErrorNotice error={test.error} /> : null}
     </Section>
