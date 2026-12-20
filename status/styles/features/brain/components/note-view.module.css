@@ -9,6 +9,7 @@
 
 .title {
   margin: 0 0 4px;
+  color: var(--data);
   font-size: 24px;
   font-weight: 600;
   line-height: 1.25;
@@ -20,7 +21,7 @@
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.4;
-  color: var(--ink-3);
+  color: var(--data-2);
   overflow-wrap: anywhere;
 }
 
@@ -65,7 +66,7 @@
 
 .property dd {
   margin: 0;
-  color: var(--ink);
+  color: var(--data);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -225,7 +226,7 @@
   margin: 0;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
+  color: var(--data-2);
 }
 
 .backlinks {

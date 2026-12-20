@@ -20,7 +20,7 @@
   margin-top: var(--space-1);
   font-size: 12px;
   line-height: 1.4;
-  color: var(--ink-3);
+  color: var(--data-2);
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -114,7 +114,7 @@
 
 .commitMessage {
   min-width: 0;
-  color: var(--ink-2);
+  color: var(--data);
   overflow-wrap: anywhere;
 }
 

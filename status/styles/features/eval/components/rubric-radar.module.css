@@ -55,14 +55,14 @@
 
 .score,
 .baseline {
-  fill: var(--ink-2);
+  fill: var(--data-2);
   font-size: 12px;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
 .score {
-  fill: var(--ink);
+  fill: var(--data);
   font-weight: 600;
 }
 

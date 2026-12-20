@@ -14,6 +14,7 @@ export function IssuePromptRoute(): JSX.Element {
       card={false}
       divided
       title="프롬프트"
+      hideTitle
       description="일꾼, 테스터, 리뷰어에게 실제로 건넨 지시문이에요. 펼쳐서 전체를 볼 수 있어요."
     >
       <CommentList

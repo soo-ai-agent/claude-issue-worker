@@ -93,7 +93,7 @@ export function WorkspaceFilesRoute(): JSX.Element {
     return (
       <EmptyState
         title="아직 브랜치가 없어요."
-        description={<><code>{workspace.branch}</code> 브랜치는 Claude 가 첫 요청을 받을 때 만들어요. 그때부터 파일이 여기에 보여요.</>}
+        description="브랜치는 Claude 가 첫 요청을 받을 때 만들어요. 그때부터 파일이 여기에 보여요."
         action={<Link className="button" data-variant="primary" to={workspacePath(workspace.name, "chat")}>대화 열기</Link>}
       />
     );
@@ -104,7 +104,7 @@ export function WorkspaceFilesRoute(): JSX.Element {
     return (
       <EmptyState
         title="등록한 폴더가 브랜치에 없어요."
-        description={<><code>{workspace.branch}</code> 브랜치에 <code>{workspace.folder}</code> 폴더가 없어요. 이름에 오타가 없는지 보고, 목록에서 뺀 뒤 올바른 폴더로 다시 등록해 주세요.</>}
+        description="폴더 이름에 오타가 없는지 보고, 목록에서 뺀 뒤 올바른 폴더로 다시 등록해 주세요."
         action={<Link className="button" to={WORKSPACE_PATH}>작업 공간 목록</Link>}
       />
     );
@@ -128,7 +128,7 @@ export function WorkspaceFilesRoute(): JSX.Element {
               <EmptyState
                 compact
                 title="왼쪽에서 파일을 골라 주세요."
-                description={<><code>{workspace.branch}</code> 브랜치의 지금 내용을 보여 줘요. 마크다운(.md) 파일은 제목과 목록을 그려서 보여 줘요.</>}
+                description="마크다운(.md) 파일은 제목과 목록을 그려서 보여 줘요."
               />
             </div>
           )

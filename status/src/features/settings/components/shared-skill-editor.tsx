@@ -43,7 +43,7 @@ export function SharedSkillEditor(props: { repo: string; defaultBranch: string; 
   return (
     <form className={styles.card} onSubmit={submit}>
       <h3>{props.skill.name} 고치기</h3>
-      <p className={styles.description}>{props.defaultBranch} 의 SKILL.md 를 고쳐 PR 로 올려요.</p>
+      <p className={styles.description}><span className="data">{props.defaultBranch}</span> 의 SKILL.md 를 고쳐 PR 로 올려요.</p>
       <MarkdownEditor label="SKILL.md" value={current} onChange={setText} preview="live" height={560} />
       <div className={`${styles.row} ${skillStyles.formActions}`}>
         <Link className="button" to={props.backTo}>{save.isSuccess ? "상세로 돌아가기" : "취소"}</Link>

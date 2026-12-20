@@ -43,7 +43,7 @@
 }
 
 .title {
-  color: var(--ink);
+  color: var(--data);
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
@@ -55,13 +55,17 @@
 }
 
 .branch code {
-  color: var(--ink-2);
+  color: var(--data);
   font-size: 12px;
 }
 
 .merged {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
+}
+
+.merged time {
+  color: var(--data);
 }
 
 /* 검사 표와 고친 기록 사이를 띄운다 */

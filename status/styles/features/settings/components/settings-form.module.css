@@ -110,8 +110,9 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 기본값은 데이터라 데이터 색으로 둔다 */
 .default strong {
-  color: var(--ink-2);
+  color: var(--data-2);
   font-weight: 600;
 }
 

@@ -77,7 +77,7 @@
 }
 
 .label {
-  fill: var(--ink);
+  fill: var(--data);
   font-size: 12px;
   text-anchor: middle;
   pointer-events: none;

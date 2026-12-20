@@ -61,6 +61,7 @@
 }
 
 .name[data-kind="gate"] {
+  color: var(--data);
   font-family: var(--font-mono);
   font-size: 12px;
 }
@@ -96,13 +97,13 @@
 }
 
 .value {
-  color: var(--ink);
+  color: var(--data);
   font-weight: 500;
   text-align: right;
 }
 
 .delta {
-  color: var(--ink-3);
+  color: var(--data-2);
   white-space: nowrap;
 }
 

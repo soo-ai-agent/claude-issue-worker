@@ -64,7 +64,7 @@ export function SettingsSkillsRoute(): JSX.Element {
         ? (
           <EmptyState
             title="아직 고를 스킬이 없어요."
-            description="저장소의 .claude/skills 에 스킬 폴더를 넣거나, 위 링크에서 공유 스킬 저장소를 연결하면 여기서 고를 수 있어요."
+            description="위 로컬이나 공유 스킬이 생기면 여기서 고를 수 있어요."
           />
         )
         : <RoleSkillsCard skills={rows} values={values} />}

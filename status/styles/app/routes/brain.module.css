@@ -60,6 +60,7 @@
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
+  color: var(--data);
   font-size: 14px;
   font-weight: 500;
   text-align: left;
@@ -86,7 +87,7 @@
   font-size: 12px;
   font-weight: 400;
   line-height: 1.4;
-  color: var(--ink-3);
+  color: var(--data-2);
 }
 
 /* 색만으로 알리지 않게 왼쪽 띠와 "주의" 글자를 함께 둔다 */

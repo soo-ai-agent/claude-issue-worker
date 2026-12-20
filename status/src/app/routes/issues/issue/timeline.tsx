@@ -15,6 +15,7 @@ export function IssueTimelineRoute(): JSX.Element {
     <Section
       card={false}
       divided
+      hideTitle
       title="타임라인"
       description="이 이슈에서 사람과 Claude 가 한 일을 시간 순서로 보여 줘요. 점에 마우스를 올리면 자세히 나와요."
     >

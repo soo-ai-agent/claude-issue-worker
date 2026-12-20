@@ -29,7 +29,7 @@
 }
 
 .summary strong {
-  color: var(--ink);
+  color: var(--data);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }

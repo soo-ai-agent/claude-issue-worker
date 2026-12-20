@@ -36,15 +36,16 @@ function Cell({ cell }: { cell: MatrixCell }): JSX.Element {
   );
 }
 
-/** 회귀가 많은 채점기와 평가 항목입니다. */
-export function RegressionHotspots({ diffs }: { diffs: readonly CaseDiff[] }): JSX.Element {
+/** 회귀가 많은 채점기와 평가 항목입니다. 회귀가 없으면 거르기 단추의 「회귀 0」이 이미 알리므로 그리지 않아요. */
+export function RegressionHotspots({ diffs }: { diffs: readonly CaseDiff[] }): JSX.Element | null {
   const spots: { column: MatrixColumn; count: number }[] = regressionHotspots(diffs).slice(0, 3);
+  if (spots.length === 0) {
+    return null;
+  }
   return (
     <p className={styles.hotspots}>
       <strong>회귀가 몰린 곳</strong>{" "}
-      {spots.length === 0
-        ? "회귀한 칸이 없어요."
-        : spots.map((spot: { column: MatrixColumn; count: number }) => `${columnLabelOf(spot.column)} ${spot.count}칸`).join(" · ")}
+      {spots.map((spot: { column: MatrixColumn; count: number }) => `${columnLabelOf(spot.column)} ${spot.count}칸`).join(" · ")}
     </p>
   );
 }

@@ -92,13 +92,14 @@
 
 .key {
   flex: none;
-  color: var(--muted);
+  color: var(--data-2);
   font-size: var(--text-caption);
   font-weight: 600;
 }
 
 .title {
   flex: 1;
+  color: var(--data);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -109,7 +110,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: var(--ink-3);
+  color: var(--data-2);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -167,15 +168,6 @@
 
 .bar[data-tone="failed"] {
   --tone: var(--danger);
-}
-
-/* 막대가 짧으면 제목이 막대 밖으로 이어진다 (Jira 와 같다) */
-.barText {
-  overflow: visible;
-  color: var(--ink);
-  font-size: var(--text-caption);
-  font-weight: 500;
-  white-space: nowrap;
 }
 
 /* 기록 하나하나는 막대 아래 작은 점. 마우스를 올리면 시각, 주체, 글이 나온다 */

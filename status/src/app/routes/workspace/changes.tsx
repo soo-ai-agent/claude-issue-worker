@@ -80,7 +80,7 @@ export function WorkspaceChangesRoute(): JSX.Element {
     return (
       <EmptyState
         title="아직 브랜치가 없어요."
-        description={<><code>{workspace.branch}</code> 브랜치는 Claude 가 첫 요청을 받을 때 만들어요. 그 뒤로 고친 내용이 여기에 모여요.</>}
+        description="브랜치는 Claude 가 첫 요청을 받을 때 만들어요. 그 뒤로 고친 내용이 여기에 모여요."
         action={<Link className="button" data-variant="primary" to={workspacePath(workspace.name, "chat")}>대화 열기</Link>}
       />
     );
@@ -91,7 +91,7 @@ export function WorkspaceChangesRoute(): JSX.Element {
   return (
     <>
       <p className={styles.summary}>
-        기준 브랜치(<code>{base}</code>)와 비교해 <code>{workspace.branch}</code> 에서 바뀐 내용이에요.
+        기준 브랜치 <code>{base}</code> 와 비교해 바뀐 내용이에요.
       </p>
       {files.length === 0
         ? (

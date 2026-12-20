@@ -10,6 +10,9 @@ export interface NowLine {
   readonly tone: StatusTone;
   readonly label: string;
   readonly text: string;
+  // 쉬는 중일 때 마지막 역할 실행. 예: "리뷰어 · PR #4 · 성공 · 5분 전". 데이터 색으로 따로 그리려고 문구와 나눠 둔다
+  // 마지막 실행의 값들(역할, 대상, 결과, 시각). 화면이 값마다 데이터 색을 입히고 · 로 잇는다
+  readonly lastRun: readonly string[] | null;
   readonly issueNumber: number | null;
 }
 
@@ -54,6 +57,7 @@ export function nowLines(cards: readonly IssueCard[], runs: readonly WorkflowRun
     return open.map((card: IssueCard): NowLine => ({
       ...BADGE[card.state.progress],
       text: `#${card.issue.number} ${card.issue.title} — ${stageSentence(card.state)}`,
+      lastRun: null,
       issueNumber: card.issue.number,
     }));
   }
@@ -61,13 +65,13 @@ export function nowLines(cards: readonly IssueCard[], runs: readonly WorkflowRun
     .filter((run: WorkflowRun) => roleOfRun(run) !== null && run.status === "completed")
     .toSorted((a: WorkflowRun, b: WorkflowRun) => b.updated_at.localeCompare(a.updated_at))[0];
   // 대상을 못 찾은 실행은 대상 칸을 빼고 적는다
-  const lastText: string = last === undefined
-    ? ""
-    : ` 마지막 실행: ${[
+  const lastRun: string[] | null = last === undefined
+    ? null
+    : [
       MODULE_TEXT[roleOfRun(last) as Stage],
       targetOfRun(last),
       statusOfRun(last).label,
       agoText(minutesSince(last.updated_at)),
-    ].filter((part: string | null): part is string => part !== null).join(" · ")}`;
-  return [{ tone: StatusTone.IDLE, label: "쉬는 중", text: `맡은 이슈가 없어요.${lastText}`, issueNumber: null }];
+    ].filter((part: string | null): part is string => part !== null);
+  return [{ tone: StatusTone.IDLE, label: "쉬는 중", text: "맡은 이슈가 없어요.", lastRun: lastRun, issueNumber: null }];
 }

@@ -13,7 +13,7 @@ import styles from "@styles/features/settings/components/settings-form.module.cs
 interface SettingsFormProps {
   readonly title: string;
   // 카드 제목 아래 한두 문장. 이 묶음이 무엇을 정하는지 적는다
-  readonly description?: string;
+  readonly description?: ReactNode;
   // 칸들 위에 둘 안내. 고를 것이 없을 때 까닭을 알리는 데 쓴다
   readonly notice?: ReactNode;
   readonly fields: readonly SettingField[];

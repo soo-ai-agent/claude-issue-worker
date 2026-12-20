@@ -19,7 +19,7 @@ function modelField(name: string, label: string, emptyText: string, help: string
   return { name: name, label: label, kind: FieldKind.SELECT, options: [["", emptyText], ...MODELS], help: help };
 }
 
-const MODEL_DESCRIPTION: string = "역할마다 어떤 Claude 모델로 일할지 골라요. 공통 모델 하나만 정하면 나머지 역할도 그 모델을 따라가요.";
+const MODEL_DESCRIPTION: string = "역할마다 어떤 Claude 모델로 일할지 골라요.";
 
 const MODEL_FIELDS: readonly SettingField[] = [
   modelField("CLAUDE_MODEL", "공통 모델", "Claude Code 기본 (기본)", "따로 정하지 않은 역할이 모두 이 모델을 써요."),
@@ -59,8 +59,12 @@ function agentFields(agents: readonly string[]): SettingField[] {
       label: "일꾼 단계별 역할",
       kind: FieldKind.TEXT,
       placeholder: "예: code=lead fix=lead",
-      help: `「단계=역할」을 띄어쓰기로 이어 적어요. code 는 처음 고칠 때, fix 는 리뷰·테스트 뒤 다시 고칠 때예요.${
-        hasAgents ? ` 쓸 수 있는 역할: ${agents.join(", ")}` : ""}`,
+      help: (
+        <>
+          「단계=역할」을 띄어쓰기로 이어 적어요. code 는 처음 고칠 때, fix 는 리뷰·테스트 뒤 다시 고칠 때예요.
+          {hasAgents ? <> 쓸 수 있는 역할: <span className="data">{agents.join(", ")}</span></> : null}
+        </>
+      ),
     },
     {
       name: "CLAUDE_TEST_AGENT",
@@ -68,7 +72,8 @@ function agentFields(agents: readonly string[]): SettingField[] {
       kind: FieldKind.SELECT,
       options: options,
       disabled: !hasAgents,
-      help: hasAgents ? "테스터가 이 역할의 지시를 따라 일해요." : "역할 파일이 생기면 고를 수 있어요.",
+      // 역할 파일이 없을 때의 까닭은 칸 위 안내(NO_AGENTS)가 한 번만 말한다
+      help: hasAgents ? "테스터가 이 역할의 지시를 따라 일해요." : undefined,
     },
     {
       name: "CLAUDE_REVIEW_AGENT",
@@ -76,7 +81,7 @@ function agentFields(agents: readonly string[]): SettingField[] {
       kind: FieldKind.SELECT,
       options: options,
       disabled: !hasAgents,
-      help: hasAgents ? "리뷰어가 이 역할의 지시를 따라 PR 을 봐요." : "역할 파일이 생기면 고를 수 있어요.",
+      help: hasAgents ? "리뷰어가 이 역할의 지시를 따라 PR 을 봐요." : undefined,
     },
   ];
 }

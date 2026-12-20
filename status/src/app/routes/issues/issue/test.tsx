@@ -22,6 +22,7 @@ export function IssueTestRoute(): JSX.Element {
         card={false}
         divided
         title="테스트 결과"
+        hideTitle
         description="테스터가 완료 기준마다 확인한 결과예요. 실패하면 일꾼이 고친 뒤 다시 테스트해요."
       >
         <CommentList

@@ -40,7 +40,7 @@ export function SharedSkillList({ skills, localNames }: { skills: readonly Share
         // 찾기를 켜고 끌 때 다시 그려 펼침을 맞춘다
         <details key={`${group}:${isSearching}`} className={skillStyles.groupBox} open={isSearching}>
           <summary className={skillStyles.groupTitle}>
-            <span>{group}</span>
+            <span className="data">{group}</span>
             <span className={skillStyles.count}>{found.length}개</span>
           </summary>
           <ul className={skillStyles.rows}>
@@ -48,7 +48,9 @@ export function SharedSkillList({ skills, localNames }: { skills: readonly Share
               <li key={skill.path}>
                 <Link className={skillStyles.row} to={skillPath(skill.group, skill.name)}>
                   <span className={skillStyles.name}>{skill.name}</span>
-                  <span className={skillStyles.summary}>{skill.description === "" ? "설명이 없어요." : skill.description}</span>
+                  {skill.description === ""
+                    ? <span className={`${skillStyles.summary} ${skillStyles.summaryEmpty}`}>설명이 없어요.</span>
+                    : <span className={skillStyles.summary}>{skill.description}</span>}
                   <span>{localNames.has(skill.name) ? <StatusBadge tone={StatusTone.WAITING} label="로컬이 덮음" /> : null}</span>
                 </Link>
               </li>

@@ -175,7 +175,7 @@ const GROUPS: readonly SettingGroup[] = [
   },
   {
     title: "자동 병합",
-    description: "CI 를 통과한 PR 을 봇이 병합해도 될지 정해요. 아래 상한을 하나라도 넘거나 위험 경로를 고친 PR 은 늘 사람이 병합해요.",
+    description: "CI 를 통과한 PR 을 봇이 병합해도 될지 정해요.",
     fields: MERGE_FIELDS,
   },
   {

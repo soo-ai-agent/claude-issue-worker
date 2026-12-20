@@ -34,7 +34,7 @@ export function IssuesLayout(): JSX.Element {
     <>
       <PageHeader
         title="이슈"
-        description="claude 라벨이 붙은 이슈를 모아 봐요. 탭에서 목록, 단계별 흐름, 사람 확인이 필요한 이슈, 아직 맡기지 않은 초안 대화를 골라 보세요."
+        description="claude 라벨이 붙은 이슈를 모아 봐요."
       >
         <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>새 이슈</Link>
       </PageHeader>

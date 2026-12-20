@@ -58,7 +58,8 @@ function LaneLabel({ lane }: { lane: TimelineLane }): JSX.Element {
 export function TimelineList({ days, cards }: { days: readonly TimelineDay[]; cards: readonly IssueCard[] }): JSX.Element {
   const events: TimelineEvent[] = days.flatMap((day: TimelineDay) => day.events);
   if (events.length === 0) {
-    return <EmptyState title="아직 기록이 없어요." description="사람이나 Claude 가 이슈에서 무언가 하면 시간 순서로 여기에 쌓여요." />;
+    // 무엇이 쌓이는지는 화면이나 구획 설명이 이미 말하므로 빈 상태는 한 줄만 둔다
+    return <EmptyState title="아직 기록이 없어요." />;
   }
   return <TimelineChart events={events} cards={cards} />;
 }
@@ -147,10 +148,8 @@ function TimelineLaneRow(
       <LaneLabel lane={lane} />
       <div className={styles.track}>
         <span className={styles.now} style={{ left: leftOf(now) }} aria-hidden="true" />
-        <span className={styles.bar} data-tone={lane.card === null ? null : toneOfStage(lane.card.state)} style={barStyle}>
-          {/* 제목이 없는 줄은 왼쪽 칸이 이미 번호를 말하므로 막대에 글을 겹쳐 쓰지 않는다 */}
-          {lane.card === null ? null : <span className={styles.barText}>{lane.card.issue.title}</span>}
-        </span>
+        {/* 제목은 왼쪽 칸이 늘 붙어 보여 주므로 막대에 같은 글을 겹쳐 쓰지 않는다 */}
+        <span className={styles.bar} data-tone={lane.card === null ? null : toneOfStage(lane.card.state)} style={barStyle} />
         {lane.events.map((event: TimelineEvent) => {
           const description: string = `${clockText(event.at)} ${event.actor} - ${event.text}`;
           return (

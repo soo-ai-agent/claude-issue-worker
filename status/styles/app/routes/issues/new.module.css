@@ -89,7 +89,7 @@
 
 .meta {
   padding: 0 4px;
-  color: var(--ink-3);
+  color: var(--data-2);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -302,7 +302,7 @@
 .pastOpen strong {
   max-width: 100%;
   overflow: hidden;
-  color: var(--ink);
+  color: var(--data);
   font-size: 14px;
   font-weight: 600;
   text-overflow: ellipsis;

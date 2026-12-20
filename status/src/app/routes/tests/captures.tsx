@@ -49,7 +49,7 @@ function CaptureGuide({ hasPr }: { readonly hasPr: boolean }): JSX.Element {
     <>
       <EmptyState
         title={hasPr ? "이 PR 에는 볼 캡처가 없어요." : "아직 테스트한 PR 이 없어 볼 캡처가 없어요."}
-        description="테스터는 테스트가 끝날 때마다 캡처 폴더의 그림을 기록 브랜치에 올려요. 캡처 폴더를 정하지 않았거나 검사 명령이 그림을 남기지 않으면 비어 있어요."
+        description="테스터는 테스트가 끝날 때마다 캡처 폴더의 그림을 기록 브랜치에 올려요."
         action={<Link className="button" to={`${TESTS_PATH}/settings`}>캡처 폴더 정하기</Link>}
       />
       <Section title="캡처를 남기려면">
@@ -93,9 +93,9 @@ export function TestCapturesRoute(): JSX.Element {
           <div className={styles.reportHead}>
             <StatusBadge tone={VERDICT_TONE[verdict]} label={VERDICT_TEXT[verdict]} />
             <span className={styles.muted}>
-              마지막 테스트 <time dateTime={result.at} title={fullTimeText(result.at)}>{shortTimeText(result.at)}</time>
+              마지막 테스트 <time className="data-muted" dateTime={result.at} title={fullTimeText(result.at)}>{shortTimeText(result.at)}</time>
             </span>
-            {result.captures.length > 0 ? <span className={styles.muted}>캡처 {result.captures.length}장 · 그림을 누르면 새 탭에서 크게 봐요</span> : null}
+            {result.captures.length > 0 ? <span className={styles.muted}>캡처 <span className="data-muted">{result.captures.length}장</span> · 그림을 누르면 새 탭에서 크게 봐요</span> : null}
             {result.run === null
               ? null
               : <a href={`https://github.com/${REPOSITORY}/actions/runs/${result.run}`} target="_blank" rel="noopener noreferrer">실행 보기(새 탭)</a>}

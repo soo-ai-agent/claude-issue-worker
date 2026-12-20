@@ -30,14 +30,14 @@
   font-weight: 700;
   line-height: 32px;
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
+  color: var(--data);
 }
 
 .unit {
   margin-left: 2px;
   font-size: 13px;
   font-weight: 500;
-  color: var(--ink-3);
+  color: var(--data-2);
 }
 
 .chips {

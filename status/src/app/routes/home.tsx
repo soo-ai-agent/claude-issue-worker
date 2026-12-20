@@ -34,7 +34,7 @@ export function HomeRoute(): JSX.Element {
   const people: PersonItem[] = personItems(cards);
   return (
     <section>
-      <PageHeader title="홈" description="Claude 에게 맡긴 이슈가 지금 어디까지 왔는지 보는 곳이에요. 새 이슈를 바로 맡길 수 있어요.">
+      <PageHeader title="홈" description="Claude 에게 맡긴 이슈가 지금 어디까지 왔는지 보는 곳이에요.">
         <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>새 이슈</Link>
       </PageHeader>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
@@ -46,7 +46,7 @@ export function HomeRoute(): JSX.Element {
         {activeCards.length === 0
           ? (
             <EmptyState
-              title="지금 처리 중인 이슈가 없어요."
+              title="지금은 없어요."
               description="이슈를 맡기면 일꾼, 테스터, 리뷰어가 차례로 일하는 모습을 여기에서 볼 수 있어요."
             />
           )

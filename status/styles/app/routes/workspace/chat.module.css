@@ -30,6 +30,7 @@
 }
 
 .threadCount {
+  color: var(--data-2);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -76,6 +77,7 @@
 .threadTitle {
   overflow: hidden;
   max-width: 100%;
+  color: var(--data);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -83,7 +85,7 @@
 
 .threadTime {
   font-size: 12px;
-  color: var(--ink-3);
+  color: var(--data-2);
   font-variant-numeric: tabular-nums;
 }
 

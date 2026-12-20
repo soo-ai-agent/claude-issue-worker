@@ -25,7 +25,7 @@ export function SkillListRoute(): JSX.Element {
         <>
           <div className={skillStyles.toolbar}>
             <span className={skillStyles.meta}>
-              <code>{connected.repo}</code> 의 커밋 <code title={connected.readRef}>{shortRef(connected.readRef)}</code> 기준 · 스킬 {connected.skills.length}개
+              <code className="data">{connected.repo}</code> 의 커밋 <code className="data" title={connected.readRef}>{shortRef(connected.readRef)}</code> 기준 · 스킬 <span className="data">{connected.skills.length}개</span>
             </span>
             {connected.canWrite
               ? null

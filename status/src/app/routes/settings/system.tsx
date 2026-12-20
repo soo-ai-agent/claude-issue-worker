@@ -212,7 +212,7 @@ function BundleCard(): JSX.Element {
             onConfirm={(): void => importing.mutate(pending, { onSettled: (): void => setPending(null) })}
             onClose={(): void => setPending(null)}
           >
-            <p>{pending.repository} 에서 내려받은 설정이에요. 가져오면 지금 저장소의 설정 파일과 MCP 서버 목록을 덮어써요.</p>
+            <p><span className="data">{pending.repository}</span> 에서 내려받은 설정이에요. 가져오면 지금 저장소의 설정 파일과 MCP 서버 목록을 덮어써요.</p>
           </ConfirmDialog>
         )}
     </Section>
@@ -222,7 +222,8 @@ function BundleCard(): JSX.Element {
 function ConnectionCard(): JSX.Element {
   const test: UseMutationResult<GitHubTest, Error, void> = useTestGitHub();
   return (
-    <Section title="연결 확인" description="대시보드가 GitHub 과 Claude 에 닿는지 봐요.">
+    // Claude 로그인 키는 설치 점검의 「Claude 로그인 키」 줄이 한 번만 보여 준다
+    <Section title="연결 확인" description="대시보드가 GitHub 에 닿는지 봐요.">
       <ul className={styles.checks}>
         <li>
           <span className={styles.checkName}>
@@ -236,19 +237,17 @@ function ConnectionCard(): JSX.Element {
             : null}
           {test.isError ? <StatusBadge tone={StatusTone.FAILED} label="연결 안 됨" /> : null}
         </li>
-        <li>
-          <span className={styles.checkName}>
-            <strong>Claude Code</strong>
-            <span className={styles.code}>CLAUDE_CODE_OAUTH_TOKEN</span>
-            <span className={styles.checkDetail}>위 설치 점검의 「Claude 로그인 키」 줄에서 확인해요.</span>
-          </span>
-        </li>
       </ul>
       <div className={styles.row}>
         <button type="button" disabled={test.isPending} onClick={(): void => test.mutate()}>연결 확인하기</button>
         <span role="status" className={styles.done}>
           {test.isSuccess
-            ? `${test.data.repository.full_name} 에 닿았어요. 이번 시간에 남은 요청 ${test.data.remaining.toLocaleString()}/${test.data.limit.toLocaleString()}회`
+            ? (
+              <>
+                <span className="data">{test.data.repository.full_name}</span> 에 닿았어요. 이번 시간에 남은 요청{" "}
+                <span className="data">{test.data.remaining.toLocaleString()}/{test.data.limit.toLocaleString()}</span>회
+              </>
+            )
             : null}
         </span>
       </div>

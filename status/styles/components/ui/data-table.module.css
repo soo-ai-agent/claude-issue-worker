@@ -19,7 +19,8 @@
 .table td {
   padding: 10px var(--space-3);
   border-bottom: 1px solid var(--line);
-  color: var(--ink);
+  /* 표의 칸은 실제 데이터라 데이터 색. 머리(th)는 아래에서 문구 색으로 되돌린다 */
+  color: var(--data);
   text-align: left;
   vertical-align: middle;
   white-space: nowrap;
@@ -46,7 +47,7 @@
 
 /* 보조 열(시각, 번호, 브랜치)과 주 열(제목) */
 .table .meta {
-  color: var(--ink-2);
+  color: var(--data-2);
   font-size: 13px;
 }
 
@@ -108,7 +109,7 @@
    td 에 바로 붙여도 .table td 의 글자색을 이기도록 .table 아래에서도 한 번 더 고른다 */
 .title,
 .table .title {
-  color: var(--ink);
+  color: var(--data);
   font-weight: 500;
   text-decoration: none;
 }
@@ -121,20 +122,20 @@ a.title:hover,
 
 .code,
 .table .code {
-  color: var(--ink-2);
+  color: var(--data-2);
   font-family: var(--font-mono);
   font-size: 12px;
 }
 
 .muted,
 .table .muted {
-  color: var(--ink-3);
+  color: var(--data-2);
   font-size: 13px;
 }
 
 .number,
 .table .number {
-  color: var(--ink-3);
+  color: var(--data-2);
   font-variant-numeric: tabular-nums;
 }
 

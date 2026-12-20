@@ -279,8 +279,9 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 등록된 서버의 실행 명령이나 주소. .mcp.json 에서 읽은 데이터다 */
 .serverWhere {
-  color: var(--ink-2);
+  color: var(--data-2);
   font-family: var(--font-mono);
   font-size: 12.5px;
   word-break: break-all;

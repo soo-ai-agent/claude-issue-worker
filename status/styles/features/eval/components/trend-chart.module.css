@@ -78,6 +78,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.endValue {
+  fill: var(--data);
+}
+
 .hit {
   fill: transparent;
 }

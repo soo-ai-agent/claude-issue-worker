@@ -67,7 +67,7 @@ export function TrendChart({ points }: { points: readonly EvalPoint[] }): JSX.El
             <g key={series[index].key} data-series={series[index].key}>
               <circle className={styles.dot} cx={end.x} cy={end.y} r={4} />
               <text className={styles.endLabel} x={PLOT_WIDTH + 4} y={labelYs[index]} dominantBaseline="middle">
-                {series[index].label} {valueText(series[index].values[points.length - 1], MetricUnit.PERCENT)}
+                {series[index].label} <tspan className={styles.endValue}>{valueText(series[index].values[points.length - 1], MetricUnit.PERCENT)}</tspan>
               </text>
             </g>
           ))}

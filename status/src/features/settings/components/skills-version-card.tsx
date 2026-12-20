@@ -25,7 +25,7 @@ function ChangeList({ repo, base, head }: { repo: string; base: string; head: st
     return <p>skills/ 아래에서 바뀐 파일이 없어요.</p>;
   }
   return (
-    <ul className={styles.code}>
+    <ul className={`${styles.code} data`}>
       {changesQuery.data.map((file: SkillFileChange) => <li key={file.filename}>{file.status} {file.filename}</li>)}
     </ul>
   );
@@ -50,7 +50,7 @@ export function SkillsVersionCard(props: { repo: string; pinnedRef: string; skil
       <dl className={styles.facts}>
         <dt>지금 버전</dt>
         <dd>{props.pinnedRef === "" ? `기본 브랜치(${repository.default_branch})` : props.pinnedRef}</dd>
-        <dt>{repository.default_branch} 최신</dt>
+        <dt><span className="data">{repository.default_branch}</span> 최신</dt>
         <dd>{headSha === "" ? "커밋 없음" : headSha.slice(0, 7)}</dd>
       </dl>
       <div className={styles.row}>
@@ -63,8 +63,8 @@ export function SkillsVersionCard(props: { repo: string; pinnedRef: string; skil
           {followsBranch ? "최신 커밋으로 고정하기" : "최신으로 올리기"}
         </button>
         <span className={styles.description} role="status">
-          {followsBranch ? "기본 브랜치를 따라가 늘 최신을 써요." : isLatest ? "최신 버전을 쓰고 있어요." : null}
-          {save.isSuccess ? " .github/claude.yml 에 커밋했어요." : null}
+          {/* 지금 버전과 최신 여부는 위 값과 배지가 보여 주니 저장 결과만 알린다 */}
+          {save.isSuccess ? ".github/claude.yml 에 커밋했어요." : null}
         </span>
       </div>
       {save.isError ? <QueryErrorNotice error={save.error} /> : null}
@@ -78,7 +78,7 @@ export function SkillsVersionCard(props: { repo: string; pinnedRef: string; skil
             onConfirm={(): void => save.mutate({ CLAUDE_SKILLS_REF: headSha }, { onSettled: (): void => setIsUpgrading(false) })}
           >
             <ChangeList repo={props.repo} base={followsBranch ? "" : props.pinnedRef} head={headSha} />
-            <p>CLAUDE_SKILLS_REF 를 {headSha.slice(0, 7)} 로 바꿔 커밋해요. 다음 실행부터 이 버전의 스킬을 써요.</p>
+            <p>CLAUDE_SKILLS_REF 를 <span className="data">{headSha.slice(0, 7)}</span> 로 바꿔 커밋해요. 다음 실행부터 이 버전의 스킬을 써요.</p>
           </ConfirmDialog>
         )
         : null}

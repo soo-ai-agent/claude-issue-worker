@@ -146,7 +146,7 @@ export function WorkspaceListRoute(): JSX.Element {
           ? (
             <EmptyState
               title="아직 등록한 작업 공간이 없어요."
-              description="아래 「작업 공간 등록」에서 이름만 적고 등록해 보세요. 등록하면 대화, 파일, 변경분을 한곳에서 볼 수 있어요."
+              description="아래에서 등록하면 대화, 파일, 변경분을 한곳에서 볼 수 있어요."
             />
           )
           : (

@@ -155,8 +155,10 @@
   outline-offset: -2px;
 }
 
+/* 고를 스킬의 이름과 설명은 스킬 파일에서 읽은 데이터다 */
 .optionName {
   overflow: hidden;
+  color: var(--data);
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -165,7 +167,7 @@
 .optionDescription {
   grid-column: 2 / -1;
   overflow: hidden;
-  color: var(--ink-3);
+  color: var(--data-2);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -205,8 +207,9 @@
   color: var(--ok);
 }
 
+/* 역할마다 고른 스킬 수 */
 .count {
-  color: var(--ink-3);
+  color: var(--data-2);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }

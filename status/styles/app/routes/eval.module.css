@@ -80,6 +80,10 @@
   font-size: 16px;
 }
 
+.summaryLine h3 > code {
+  color: var(--data);
+}
+
 .route {
   font-weight: 400;
   font-size: 13px;
@@ -89,7 +93,7 @@
 .route code {
   font-family: var(--font-mono);
   font-size: 12.5px;
-  color: var(--ink-2);
+  color: var(--data);
 }
 
 .summaryMeta {
@@ -142,7 +146,7 @@
   margin-left: var(--space-1);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
+  color: var(--data-2);
 }
 
 .change[data-sign="1"] {
@@ -199,6 +203,6 @@
 .sources code {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--ink-2);
+  color: var(--data);
   overflow-wrap: anywhere;
 }

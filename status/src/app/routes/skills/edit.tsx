@@ -24,7 +24,7 @@ export function SkillEditRoute(): JSX.Element {
           return (
             <EmptyState
               title="지금 토큰으로는 스킬을 고칠 수 없어요."
-              description="읽기만 할 수 있는 토큰이에요. 스킬 저장소에 쓰기 권한이 있는 토큰으로 바꾸면 고칠 수 있어요."
+              description="스킬 저장소에 쓰기 권한이 있는 토큰으로 바꾸면 고칠 수 있어요."
               action={<Link className="button" to={TOKEN_PATH}>토큰 바꾸기</Link>}
             />
           );

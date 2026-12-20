@@ -123,7 +123,7 @@ export function SettingsMcpRoute(): JSX.Element {
           ? (
             <EmptyState
               title="아직 등록된 MCP 서버가 없어요."
-              description="없어도 엔진은 잘 돌아요. 도구가 더 필요하면 아래 「서버 추가」에서 이름과 실행 명령을 넣어 주세요."
+              description="없어도 엔진은 잘 돌아요."
             />
           )
           : (
@@ -176,7 +176,7 @@ export function SettingsMcpRoute(): JSX.Element {
             <p>.mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 그다음부터 일꾼, 테스터, 작업 공간이 이 서버의 도구를 쓰지 못해요.</p>
           </ConfirmDialog>
         )}
-      <Section title="서버 추가" description="이름과 실행 명령(또는 주소)을 넣으면 .mcp.json 에 커밋해요.">
+      <Section title="서버 추가">
         <AddForm servers={servers} save={save} />
       </Section>
     </>

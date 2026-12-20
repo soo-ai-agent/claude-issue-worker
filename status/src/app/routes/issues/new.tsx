@@ -250,7 +250,7 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
               ? (
                 <div className={own.empty}>
                   <p className={own.emptyTitle}>무엇을 맡길까요?</p>
-                  <p>한 줄로 적어도 돼요. Claude 가 코드를 읽고 부족한 것만 되물어요.</p>
+                  <p>한 줄로 적어도 돼요.</p>
                   <div className={own.examples}>
                     {EXAMPLES.map((example: string) => (
                       <button key={example} type="button" className={own.example} onClick={(): void => pickExample(example)}>{example}</button>
@@ -403,7 +403,7 @@ function PastThreads({ current, runs, onOpen }: PastThreadsProps): JSX.Element |
             <button type="button" className={own.pastOpen} onClick={(): void => onOpen(summary.id)}>
               <strong>{summary.label}</strong>
               <span>
-                {DRAFT_STATE_TEXT[summary.state]} · {summary.turns}번 주고받음 · <time dateTime={summary.lastAt} title={fullTimeText(summary.lastAt)}>{shortTimeText(summary.lastAt)}</time>
+                {DRAFT_STATE_TEXT[summary.state]} · <span className="data-muted">{summary.turns}</span>번 주고받음 · <time className="data-muted" dateTime={summary.lastAt} title={fullTimeText(summary.lastAt)}>{shortTimeText(summary.lastAt)}</time>
               </span>
             </button>
           </li>

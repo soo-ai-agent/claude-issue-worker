@@ -1,6 +1,6 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { JSX } from "react";
-import { Link, Outlet, useParams } from "react-router-dom";
+import { Link, Outlet, useLocation, useParams } from "react-router-dom";
 
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -11,8 +11,8 @@ import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ISSUES_PATH, issuePath } from "@/config/dashboard";
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import type { StageState } from "@/features/dashboard/types/stage";
-import { STAGE_TEXT, stageOfDetail, stageSentence } from "@/features/dashboard/utils/stage";
+import { Stage, type StageState } from "@/features/dashboard/types/stage";
+import { FLOW_STAGES, STAGE_TEXT, stageOfDetail, stageSentence } from "@/features/dashboard/utils/stage";
 import { toneOfStage } from "@/features/dashboard/utils/status-tone";
 import type { IssueDetail } from "@/types/dashboard";
 import type { Label } from "@/types/github";
@@ -41,6 +41,8 @@ export function IssueLayout(): JSX.Element {
   // 주소의 조각은 늘 문자열로 들어온다
   const issueNumber: number = Number(params.issueNumber);
   const detailQuery: UseQueryResult<IssueDetail, Error> = useGetIssueDetail(issueNumber);
+  // 열린 탭이 본문에 더 자세히 그리는 값은 옆 패널에서 뺀다. 같은 값이 한 화면에 두 번 보이지 않게
+  const tab: string | undefined = useLocation().pathname.split("/").at(-1);
   if (detailQuery.isPending) {
     return <QueryLoading />;
   }
@@ -59,7 +61,7 @@ export function IssueLayout(): JSX.Element {
         <Link className={styles.back} to={ISSUES_PATH} aria-label="이슈 목록으로">
           <Icon name={IconName.ARROW_LEFT} />
         </Link>
-        <h2><a href={detail.issue.html_url}>#{detail.issue.number}</a> {detail.issue.title}</h2>
+        <h2><a href={detail.issue.html_url}>#{detail.issue.number}</a> <span className="data">{detail.issue.title}</span></h2>
       </div>
       <div className={styles.tabs}>
         <SubMenu items={items} />
@@ -71,16 +73,37 @@ export function IssueLayout(): JSX.Element {
         </div>
         <aside className={styles.side}>
           <dl className={styles.facts}>
-            <dt>단계</dt>
-            <dd><StatusBadge tone={toneOfStage(state)} label={STAGE_TEXT[state.stage]} /></dd>
-            <dt>지금</dt>
-            <dd>{stageSentence(state)}</dd>
-            <dt>PR</dt>
-            <dd>
-              {detail.pullRequest === null
-                ? <NoValue />
-                : <a href={detail.pullRequest.html_url}>#{detail.pullRequest.number} {detail.pullRequest.title}</a>}
-            </dd>
+            {/* 개요 탭의 진행 단계 그림이 지금 단계를 보여 준다. 그림에 없는 '사람 확인' 단계는 배지로 남긴다 */}
+            {tab === "overview" && FLOW_STAGES.includes(state.stage)
+              ? null
+              : (
+                <>
+                  <dt>단계</dt>
+                  <dd><StatusBadge tone={toneOfStage(state)} label={STAGE_TEXT[state.stage]} /></dd>
+                </>
+              )}
+            {/* 닫힌 이슈의 문장은 '닫힘' 배지와 같은 말이다 */}
+            {state.stage === Stage.CLOSED
+              ? null
+              : (
+                <>
+                  <dt>지금</dt>
+                  <dd>{stageSentence(state)}</dd>
+                </>
+              )}
+            {/* PR 탭은 연결된 PR 을 브랜치와 상태까지 더 자세히 보여 준다 */}
+            {tab === "pr" && detail.pullRequest !== null
+              ? null
+              : (
+                <>
+                  <dt>PR</dt>
+                  <dd>
+                    {detail.pullRequest === null
+                      ? <NoValue />
+                      : <a href={detail.pullRequest.html_url}>#{detail.pullRequest.number} {detail.pullRequest.title}</a>}
+                  </dd>
+                </>
+              )}
             <dt>라벨</dt>
             <dd>
               {detail.issue.labels.length === 0

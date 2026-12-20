@@ -6,9 +6,11 @@
   margin: 0 0 var(--space-2) -7px;
 }
 
+/* 스킬 이름은 저장소에서 읽은 값이라 데이터 색 */
 .titleRow h2 {
   margin: 0;
   overflow-wrap: anywhere;
+  color: var(--data);
 }
 
 .back {
@@ -36,7 +38,7 @@
   padding: 1px 6px;
   border-radius: var(--radius-xs);
   background: var(--surface-sunken);
-  color: var(--ink-2);
+  color: var(--data-2);
   font-size: 13px;
 }
 

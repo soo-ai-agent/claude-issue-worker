@@ -135,7 +135,6 @@ export function AutomationRoute(): JSX.Element {
             ? (
               <div className={tableStyles.empty}>
                 <p>최근 실행 가운데 착수 실행이 없어요.</p>
-                <p>{isActive ? "자동화가 켜져 있으니 10분 안에 첫 실행이 보여요." : "자동화를 켜면 10분 안에 첫 실행이 보여요."}</p>
               </div>
             )
             : null}

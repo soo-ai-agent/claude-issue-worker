@@ -182,8 +182,7 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
           </div>
           <button type="button" autoFocus onClick={onClose}>닫기</button>
         </header>
-        {diff.regressed > 0 ? <p className={styles.banner} data-change={CellChange.REGRESSED}>회귀 · 기준 결과보다 떨어진 칸이 {diff.regressed}개예요</p> : null}
-        {diff.regressed === 0 && diff.improved > 0 ? <p className={styles.banner} data-change={CellChange.IMPROVED}>개선 · 기준 결과보다 오른 칸이 {diff.improved}개예요</p> : null}
+        {/* 회귀와 개선 칸 수는 아래 숫자 칸이 알려요 */}
         {diff.before === null ? <p className={styles.banner} data-change={CellChange.NEW}>기준 결과에 없던 사례예요</p> : null}
         <dl className={styles.counters}>
           <div><dt>채점 통과</dt><dd>{diff.gatesPassed}/{diff.gatesTotal}</dd></div>

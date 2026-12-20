@@ -17,7 +17,6 @@ import type { Board } from "@/types/dashboard";
 import type { WorkflowRun } from "@/types/github";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/components/ui/data-table.module.css";
-import own from "@styles/app/routes/runs.module.css";
 
 interface RunRowProps {
   readonly run: WorkflowRun;
@@ -39,7 +38,6 @@ function RunRow({ run, isChanging, onRerun, onCancel }: RunRowProps): JSX.Elemen
     <tr>
       <td>
         <span className={styles.title}>{roleText(run)}</span>
-        <span className={`${styles.code} ${own.workflow}`}>{run.name}</span>
       </td>
       <td>{target ?? <NoValue />}</td>
       <td><StatusBadge tone={status.tone} label={status.label} /></td>
@@ -129,7 +127,7 @@ export function RunListRoute(): JSX.Element {
             onConfirm={(): void => confirmCancel(cancelling.id)}
             onClose={(): void => setCancelling(null)}
           >
-            <p>{cancelling.display_title} 에서 하던 일이 멈춰요.</p>
+            <p><span className="data">{cancelling.display_title}</span> 에서 하던 일이 멈춰요.</p>
             <ul>
               <li>아직 올리지 않은 변경은 사라져요.</li>
               <li>일꾼, 테스터, 리뷰어의 실행이면 이슈나 PR 에 실패 알림 댓글이 남아요.</li>

@@ -234,7 +234,7 @@ export function BrainGraphView({ graph, onOpen }: BrainGraphViewProps): JSX.Elem
           {folders.map((folder: string) => (
             <li key={folder}>
               <span className={styles.swatch} data-color={folder === "" ? "root" : String(folders.indexOf(folder) % COLOR_COUNT)} />
-              {folderLabel(folder)}
+              <span className="data">{folderLabel(folder)}</span>
             </li>
           ))}
           {hasGhosts

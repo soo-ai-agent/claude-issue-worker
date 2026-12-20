@@ -62,7 +62,7 @@ import styles from "@styles/app/routes/eval.module.css";
 const LATEST: EvalSource = { kind: EvalSourceKind.LATEST };
 
 /** 회차의 실행 조건(모델, 채점 모델, 반복 횟수)입니다. */
-function conditionOf(point: EvalPoint): string {
+function conditionOf(point: Pick<EvalPoint, "model" | "judgeModel" | "runs">): string {
   return `${point.model} · 채점 ${point.judgeModel} · ${point.runs}회`;
 }
 
@@ -248,6 +248,7 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
     }))
     .filter((row: RateRow) => row.now !== null || row.before !== null);
   const opened: CaseDiff | undefined = diffs.find((diff: CaseDiff) => diff.evalCase.name === openCase);
+  const historyCondition: string | null = sameConditionOf(history);
   const sources: string[] = [
     resultPathOf(skill, candidateSource),
     ...(baselineSource === null ? [] : [resultPathOf(skill, baselineSource)]),
@@ -261,9 +262,13 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
           <div className={styles.summaryMain}>
             <h3>
               <code>{skill}</code>
-              <span className={styles.route}>
-                기준 <code>{baselineLabel}</code> → 후보 <code>{candidateLabel}</code>
-              </span>
+              {/* 고르기 칸에 커밋이 보이지 않는 「기본 브랜치 최신」만 커밋을 적어 같은 값을 두 번 보이지 않게 해요 */}
+              {baselineSource?.kind === EvalSourceKind.LATEST && baseline !== null
+                ? <span className={styles.route}>기준 <code>{baselineLabel}</code></span>
+                : null}
+              {candidateSource.kind === EvalSourceKind.LATEST
+                ? <span className={styles.route}>후보 <code>{candidateLabel}</code></span>
+                : null}
             </h3>
             <div className={styles.summaryMeta}>
               <StatusBadge tone={needsReview ? StatusTone.FAILED : StatusTone.OK} label={needsReview ? `검토 필요 · 회귀 ${regressions}` : "통과"} />
@@ -324,7 +329,11 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
 
       <Section
         title="회차별 점수 표"
-        description={sameConditionOf(history) === null ? "회차마다 조건이 달라 조건 열을 함께 보여 줘요." : `모든 회차를 같은 조건(${sameConditionOf(history)})으로 돌렸어요.`}
+        description={historyCondition === null
+          ? "회차마다 조건이 달라 조건 열을 함께 보여 줘요."
+          : historyCondition === conditionOf(candidate)
+            ? "모든 회차를 위 후보와 같은 조건으로 돌렸어요."
+            : `모든 회차를 같은 조건(${historyCondition})으로 돌렸어요.`}
       >
         <HistoryTable history={history} />
       </Section>

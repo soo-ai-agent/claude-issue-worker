@@ -8,7 +8,7 @@
   padding: 1px 6px;
   border-radius: var(--radius-xs);
   background: var(--surface-sunken);
-  color: var(--ink);
+  color: var(--data);
   font-family: var(--font-mono);
   font-size: 13px;
 }
@@ -39,7 +39,7 @@
 
 .totals dd {
   margin: 0;
-  color: var(--ink);
+  color: var(--data);
   font-size: 15px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -123,6 +123,7 @@
 
 .name {
   flex: 1;
+  color: var(--data);
   font-family: var(--font-mono);
   font-size: 13px;
   overflow-wrap: anywhere;

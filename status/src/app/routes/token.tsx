@@ -43,7 +43,7 @@ export function TokenRoute(): JSX.Element {
 
   return (
     <section>
-      <PageHeader title="토큰" description="대시보드가 GitHub 저장소를 읽고 쓸 때 쓰는 열쇠예요. 이 브라우저에만 저장돼요.">
+      <PageHeader title="토큰" description="대시보드가 GitHub 저장소를 읽고 쓸 때 쓰는 열쇠예요.">
         {hasToken
           ? <button type="button" data-variant="danger" onClick={(): void => setIsRemoving(true)}>토큰 지우기</button>
           : null}
@@ -72,7 +72,7 @@ export function TokenRoute(): JSX.Element {
           <li>
             <span className={styles.stepText}>
               <strong>Repository access</strong> 에서 <strong>Only select repositories</strong> 를 고르고{" "}
-              <code>{REPOSITORY}</code> 를 넣어요. 공유 스킬 저장소를 쓰면 그것도 함께 넣어요.
+              <code className="data">{REPOSITORY}</code> 를 넣어요. 공유 스킬 저장소를 쓰면 그것도 함께 넣어요.
             </span>
           </li>
           <li>

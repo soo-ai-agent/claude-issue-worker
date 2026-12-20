@@ -35,7 +35,7 @@ function branchFields(defaultBranch: string): SettingField[] {
       kind: FieldKind.CHECKBOX,
       checkedValue: "true",
       uncheckedValue: "",
-      help: `켜면 ${defaultBranch} 로 가는 PR 도 병합 관문을 모두 지나면 봇이 병합해요. 끄면 사람이 병합해요.`,
+      help: <>켜면 <span className="data">{defaultBranch}</span> 로 가는 PR 도 병합 관문을 모두 지나면 봇이 병합해요. 끄면 사람이 병합해요.</>,
       defaultValue: "꺼짐",
     },
   ];
@@ -65,7 +65,7 @@ export function SettingsProjectRoute(): JSX.Element {
     <>
       <SettingsForm
         title="브랜치와 병합"
-        description={`${repository.full_name} 저장소에서 일꾼이 어느 브랜치로 일하고 어떻게 합칠지 정해요. 지금 배포 브랜치는 ${repository.default_branch} 예요.`}
+        description={<><span className="data">{repository.full_name}</span> 저장소에서 일꾼이 어느 브랜치로 일하고 어떻게 합칠지 정해요.</>}
         fields={branchFields(repository.default_branch)}
       />
       <SettingsForm

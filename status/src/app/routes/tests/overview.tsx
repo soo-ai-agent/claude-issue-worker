@@ -9,7 +9,6 @@ import { RefetchFailure } from "@/components/query/refetch-failure";
 import { EmptyState } from "@/components/ui/empty-state";
 import { NoValue } from "@/components/ui/no-value";
 import { Section } from "@/components/ui/section";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { TESTS_PATH } from "@/config/dashboard";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import { NoTester } from "@/features/tests/components/no-tester";
@@ -18,11 +17,7 @@ import { type TestRows, useGetTestRows } from "@/features/tests/hooks/use-get-te
 import { useStartTest } from "@/features/tests/hooks/use-start-test";
 import { type TestRow, TestVerdict } from "@/features/tests/types/tests";
 import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE, verdictCounts } from "@/features/tests/utils/tests";
-import { fullTimeText, shortTimeText } from "@/utils/time";
-import table from "@styles/components/ui/data-table.module.css";
 import styles from "@styles/app/routes/tests/tests.module.css";
-
-const RECENT_COUNT: number = 5;
 
 // 테스터가 돌려면 꼭 있어야 하는 설정과, E2E 캡처에 쓰는 설정
 const SETTING_ROWS: readonly (readonly [string, string, boolean])[] = [
@@ -85,14 +80,14 @@ export function TestsOverviewRoute(): JSX.Element {
   const counts: Record<TestVerdict, number> = verdictCounts(rows);
   const finished: number = Object.values(counts).reduce((sum: number, count: number) => sum + count, 0);
   const running: TestRow[] = rows.filter((row: TestRow) => row.run.status !== "completed");
-  const recent: TestRow[] = rows.filter((row: TestRow) => row.run.status === "completed").slice(0, RECENT_COUNT);
   return (
     <div className={styles.page}>
       <RefetchFailure isRefetchError={tests.isRefetchError} />
       <Section
         title="판정 모음"
-        description={`최근 ${rows.length}번의 테스트 실행 가운데 끝난 ${finished}번을 셌어요.`}
+        description={<>최근 <span className="data">{rows.length}</span>번의 테스트 실행 가운데 끝난 <span className="data">{finished}</span>번을 셌어요.</>}
         card={false}
+        actions={<Link to={`${TESTS_PATH}/runs`}>실행 기록 전체 보기</Link>}
       >
         <div className={styles.stats}>
           {Object.values(TestVerdict).map((verdict: TestVerdict) => (
@@ -116,53 +111,10 @@ export function TestsOverviewRoute(): JSX.Element {
           : <ul className={styles.list}>{running.map((row: TestRow) => <RunningTest key={row.run.id} row={row} now={now} />)}</ul>}
       </Section>
 
-      <Section
-        title="최근 결과"
-        description="끝난 테스트를 최근 것부터 보여 줘요."
-        card={false}
-        actions={<Link to={`${TESTS_PATH}/runs`}>실행 기록 전체 보기</Link>}
-      >
-        {recent.length === 0
-          ? <EmptyState title="아직 끝난 테스트가 없어요." description="테스트가 끝나면 판정이 여기에 쌓여요." />
-          : (
-            <div className={table.scroll}>
-              <table className={table.table} aria-label="최근 결과">
-                <thead>
-                  <tr>
-                    <th scope="col">판정</th>
-                    <th scope="col">PR</th>
-                    <th scope="col">시작</th>
-                    <th scope="col"><span className="sr-only">동작</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recent.map((row: TestRow) => (
-                    <tr key={row.run.id}>
-                      <td><StatusBadge tone={VERDICT_TONE[row.verdict]} label={VERDICT_TEXT[row.verdict]} /></td>
-                      <td>{row.pr === null ? <NoValue /> : <span className={table.title}>PR #{row.pr}</span>}</td>
-                      <td className={table.meta}>
-                        <time dateTime={row.run.run_started_at} title={fullTimeText(row.run.run_started_at)}>{shortTimeText(row.run.run_started_at)}</time>
-                      </td>
-                      <td>
-                        <div className={table.actions}>
-                          {row.pr === null || row.verdict === TestVerdict.NONE
-                            ? null
-                            : <Link to={`${TESTS_PATH}/reports?pr=${row.pr}`}>보고 보기</Link>}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-      </Section>
-
       <div className={styles.pair}>
         <div>
           <Section
             title="설정"
-            description="테스터가 쓰는 검사 명령과 경로예요."
             actions={<Link to={`${TESTS_PATH}/settings`}>설정 바꾸기</Link>}
           >
             {settingsQuery.isPending ? <QueryLoading /> : null}
@@ -173,7 +125,7 @@ export function TestsOverviewRoute(): JSX.Element {
         <div>
           <Section
             title="PR 테스트하기"
-            description="테스터가 완료 기준으로 테스트를 쓰고 돌려요. 통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요."
+            description="통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요."
           >
             <StartTestForm />
           </Section>

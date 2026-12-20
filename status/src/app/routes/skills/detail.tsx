@@ -21,7 +21,7 @@ function SkillDetail({ connected, skill }: { connected: ConnectedSkills; skill: 
           <Icon name={IconName.ARROW_LEFT} />
         </Link>
         <h2>{skill.name}</h2>
-        <span className={styles.group}>그룹 <code>{skill.group}</code></span>
+        <span className={styles.group}>그룹 <code className="data">{skill.group}</code></span>
       </div>
       {connected.canWrite
         ? (

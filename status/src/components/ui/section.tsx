@@ -17,6 +17,8 @@ interface SectionProps {
   readonly headingLevel?: 3 | 4;
   // 주소의 #이름 으로 바로 오거나 다른 곳에서 가리킬 때 쓰는 id
   readonly id?: string;
+  // 바로 위 탭이나 화면 제목과 같은 이름이면 제목을 눈에서만 숨긴다(낭독기는 읽음). 같은 글이 두 번 보이지 않게
+  readonly hideTitle?: boolean;
   readonly children: ReactNode;
 }
 
@@ -38,6 +40,7 @@ export function Section({
   divided = false,
   headingLevel = 3,
   id,
+  hideTitle = false,
   children,
 }: SectionProps): JSX.Element {
   const titleId: string = useId();
@@ -53,7 +56,7 @@ export function Section({
     >
       <header className={styles.header}>
         <div className={styles.heading}>
-          <Heading id={titleId} className={styles.title}>{title}</Heading>
+          <Heading id={titleId} className={hideTitle ? "sr-only" : styles.title}>{title}</Heading>
           {description === undefined ? null : <p className={styles.description}>{description}</p>}
         </div>
         {actions === undefined ? null : <div className={styles.actions}>{actions}</div>}

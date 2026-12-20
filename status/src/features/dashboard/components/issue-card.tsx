@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { issuePath } from "@/config/dashboard";
-import { type IssueCard as IssueCardData, Progress } from "@/features/dashboard/types/stage";
+import { type IssueCard as IssueCardData, Progress, Stage } from "@/features/dashboard/types/stage";
 import { stageSentence } from "@/features/dashboard/utils/stage";
 import styles from "@styles/features/dashboard/components/issue-card.module.css";
 
@@ -21,7 +21,8 @@ export function IssueCard({ card }: { card: IssueCardData }): JSX.Element {
         {flag === undefined ? null : <span className={styles.flag}>{flag}</span>}
       </span>
       <span className={styles.title}>{card.issue.title}</span>
-      <span className={styles.sentence}>{stageSentence(card.state)}</span>
+      {/* 닫힌 이슈의 '닫혔어요' 는 닫힘 배지·칸 이름과 같은 말이라 뺀다 */}
+      {card.state.stage === Stage.CLOSED ? null : <span className={styles.sentence}>{stageSentence(card.state)}</span>}
     </Link>
   );
 }

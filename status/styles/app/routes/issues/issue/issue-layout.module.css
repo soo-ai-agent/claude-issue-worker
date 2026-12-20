@@ -102,7 +102,7 @@
 
 .facts dd {
   margin: 0;
-  color: var(--ink);
+  color: var(--data);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;

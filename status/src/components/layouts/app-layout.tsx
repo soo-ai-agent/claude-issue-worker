@@ -1,5 +1,5 @@
 import { useEffect, useState, type JSX } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { Icon, IconName } from "@/components/ui/icon";
 import {
@@ -25,6 +25,9 @@ const MENU: readonly { readonly to: string; readonly label: string; readonly ico
 ];
 
 export function AppLayout(): JSX.Element {
+  // 홈은 「지금 처리 중인 이슈」 구획이 처리 중 이슈를 더 자세히 보여 주므로 위의 「지금」 줄에서 그 이슈만 빼요.
+  // 사람 확인, 대기 이슈와 쉬는 중의 마지막 실행은 홈에 없으므로 남겨요
+  const isHome: boolean = useLocation().pathname === HOME_PATH;
   return (
     <div className={styles.shell}>
       {/* 키보드로 들어온 사람이 메뉴 열두 칸을 건너 바로 본문으로 갈 수 있게 한다. 누르기 전에는 숨어 있다 */}
@@ -55,7 +58,7 @@ export function AppLayout(): JSX.Element {
         </div>
       </header>
       <main id="main" className={styles.main} tabIndex={-1}>
-        <NowBar />
+        <NowBar skipActive={isHome} />
         <Outlet />
       </main>
     </div>

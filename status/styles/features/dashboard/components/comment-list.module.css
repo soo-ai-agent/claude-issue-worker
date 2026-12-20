@@ -44,7 +44,7 @@
 
 .when {
   flex: none;
-  color: var(--ink-3);
+  color: var(--data-2);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   text-decoration: none;

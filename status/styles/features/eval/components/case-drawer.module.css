@@ -52,6 +52,7 @@
 
 .head h3 {
   margin: 0;
+  color: var(--data);
   font-size: 18px;
   font-weight: 600;
   line-height: 32px;
@@ -63,7 +64,7 @@
 
 .description {
   margin: var(--space-1) 0 0;
-  color: var(--ink-2);
+  color: var(--data-2);
 }
 
 .tags {
@@ -92,16 +93,6 @@
   font-size: 14px;
 }
 
-.banner[data-change="regressed"] {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
-.banner[data-change="improved"] {
-  background: var(--ok-soft);
-  color: var(--ok);
-}
-
 .counters {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -124,7 +115,7 @@
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: var(--ink-2);
+  color: var(--data);
   font-variant-numeric: tabular-nums;
 }
 
@@ -243,10 +234,12 @@
 }
 
 .cells li[data-kind="gate"] .cellName {
+  color: var(--data);
   font-family: var(--font-mono);
 }
 
 .cellValues {
+  color: var(--data);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -265,6 +258,10 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+}
+
+.reasonHead code {
+  color: var(--data);
 }
 
 .chip {

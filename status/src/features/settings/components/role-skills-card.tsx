@@ -2,7 +2,6 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import { type JSX, useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
-import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { useChangeSettings } from "@/features/settings/hooks/use-change-settings";
 import {
@@ -104,8 +103,9 @@ export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]
           actions={<span className={roleStyles.count}>{current[setting].length === 0 ? "고른 스킬 없음" : `고른 스킬 ${current[setting].length}개`}</span>}
         >
           <div className={roleStyles.body}>
+            {/* 고른 스킬이 없으면 제목 옆 「고른 스킬 없음」이 한 번만 알린다 */}
             {current[setting].length === 0
-              ? <EmptyState compact title="아직 고른 스킬이 없어요." description="고르지 않아도 Claude 가 필요할 때 스스로 찾아 써요." />
+              ? null
               : (
                 <ul className={roleStyles.chips} aria-label={`${role}에게 싣는 스킬`}>
                   {current[setting].map((name: string) => {

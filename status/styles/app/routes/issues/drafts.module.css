@@ -33,7 +33,7 @@
 }
 
 .count {
-  color: var(--ink-3);
+  color: var(--data-2);
   font-variant-numeric: tabular-nums;
 }
 

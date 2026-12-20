@@ -52,7 +52,7 @@ export function StageFlow(
               <span className={styles.stage}>{STAGE_TEXT[stage]}</span>
               <span className={styles.module}>
                 {MODULE_TEXT[stage]}
-                {(rounds[stage] ?? 0) > 0 ? ` · ${rounds[stage]}회` : null}
+                {(rounds[stage] ?? 0) > 0 ? <> · <span className="data-muted">{rounds[stage]}회</span></> : null}
                 {progressText(stage, state)}
               </span>
             </span>

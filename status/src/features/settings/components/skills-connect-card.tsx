@@ -49,7 +49,7 @@ function GroupPicker(props: {
               ? [...props.selected, group]
               : props.selected.filter((name: string) => name !== group))}
           />
-          {group}
+          <span className="data">{group}</span>
           {found.includes(group) ? null : <span className={styles.warn}> (이 버전에 없어요. 고른 채 저장하면 엔진이 실행을 멈춰요)</span>}
         </label>
       ))}
@@ -109,7 +109,7 @@ function CheckResult(props: {
   return (
     <>
       <p role="status">
-        연결돼요. 기본 브랜치는 {repository.default_branch} 이고,{" "}
+        연결돼요. 기본 브랜치는 <span className="data">{repository.default_branch}</span> 이고,{" "}
         {repository.permissions?.push === true
           ? "이 토큰으로 스킬 PR 을 열 수 있어요."
           : <span className={styles.warn}>이 토큰은 읽기만 할 수 있어 스킬 PR 은 열 수 없어요.</span>}
@@ -163,7 +163,7 @@ export function SkillsConnectCard({ values }: { values: Readonly<Record<string, 
     <form className={styles.card} onSubmit={check}>
       <h3>연결</h3>
       <p className={styles.intro}>
-        여러 작업 저장소가 함께 쓰는 스킬 저장소(skills/&lt;그룹&gt;/&lt;이름&gt;/SKILL.md)예요. 엔진이 실행마다 내려받아
+        스킬 저장소는 skills/&lt;그룹&gt;/&lt;이름&gt;/SKILL.md 꼴로 스킬을 담아요. 엔진이 실행마다 내려받아
         .claude/skills 와 함께 읽어요. 내려받은 스킬은 작업 저장소에 커밋하지 않아요.
       </p>
       <div className={`${styles.form} ${styles.formWithButton}`}>

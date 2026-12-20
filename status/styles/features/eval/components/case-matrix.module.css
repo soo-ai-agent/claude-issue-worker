@@ -19,7 +19,7 @@
 .count {
   margin-left: 2px;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
+  color: var(--data-2);
 }
 
 .tabs button[aria-pressed="true"] .count {
@@ -129,7 +129,7 @@
   text-align: center !important;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
-  color: var(--ink) !important;
+  color: var(--data) !important;
 }
 
 /* 통과는 초록 글자, 실패는 빨간 바탕. 글자도 함께 바뀐다 */

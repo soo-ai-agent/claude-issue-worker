@@ -41,7 +41,7 @@
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  color: var(--ink);
+  color: var(--data);
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 600;

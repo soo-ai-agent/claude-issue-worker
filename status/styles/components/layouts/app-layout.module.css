@@ -50,7 +50,7 @@
 }
 
 .repository {
-  color: var(--ink);
+  color: var(--data);
   font-size: 15px;
   font-weight: 700;
   line-height: 22px;

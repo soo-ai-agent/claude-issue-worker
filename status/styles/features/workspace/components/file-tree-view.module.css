@@ -23,7 +23,7 @@
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
-  color: var(--ink);
+  color: var(--data);
   font: inherit;
   font-size: 14px;
   text-align: left;

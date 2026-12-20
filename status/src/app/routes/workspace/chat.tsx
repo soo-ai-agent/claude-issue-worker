@@ -163,7 +163,7 @@ export function WorkspaceChatRoute(): JSX.Element {
         <button type="button" onClick={(): void => setSearchParams({ thread: newThreadId(Date.now()) })}>새 대화 시작</button>
         <h3 className={styles.threadsTitle}>지난 대화 <span className={styles.threadCount}>{threads.length}개</span></h3>
         {threads.length === 0
-          ? <EmptyState compact title="아직 나눈 대화가 없어요." description="오른쪽 아래 칸에 첫 요청을 적어 보세요." />
+          ? <EmptyState compact title="아직 나눈 대화가 없어요." />
           : null}
         <ul className={styles.threadList}>
           {threads.map((item: Thread) => (
@@ -189,7 +189,7 @@ export function WorkspaceChatRoute(): JSX.Element {
           ? (
             <EmptyState
               title="새 대화예요."
-              description={<>아래 칸에 할 일을 적어 보내 주세요. Claude 가 <code>{workspace.branch}</code> 브랜치에서 일하고, 끝나면 답과 커밋이 여기에 보여요.</>}
+              description="아래 칸에 할 일을 적어 보내 주세요. 끝나면 답과 커밋이 여기에 보여요."
             />
           )
           : null}

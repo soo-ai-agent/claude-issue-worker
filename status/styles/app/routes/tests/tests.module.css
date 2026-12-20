@@ -154,7 +154,7 @@
   font-size: 24px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
+  color: var(--data);
 }
 
 .stat[data-tone="ok"] strong {
@@ -231,14 +231,14 @@
   font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
-  color: var(--ink);
+  color: var(--data);
 }
 
 .reportMeta {
   flex: none;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: var(--ink-3);
+  color: var(--data-2);
 }
 
 .reportMeta a {
@@ -343,5 +343,5 @@
   padding: var(--space-2);
   overflow-wrap: anywhere;
   font-size: 12px;
-  color: var(--ink-2);
+  color: var(--data-2);
 }

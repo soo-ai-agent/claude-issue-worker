@@ -9,6 +9,9 @@
   --ink: #0f1b2d;
   --ink-2: #46546a;
   --ink-3: #5d6a80;
+  /* 실제 데이터(GitHub 에서 읽은 값: 제목, 숫자, 시각, 이름, 브랜치)의 글자색. 화면 문구(--ink 계열)와 색으로 가른다 */
+  --data: #0b5c66;
+  --data-2: #3b7680;
   --brand: #2457e6;
   --brand-hover: #1f4fd6;
   --brand-press: #1a47c4;
@@ -88,6 +91,8 @@
   --ink: #e8eef7;
   --ink-2: #b4c0d2;
   --ink-3: #93a0b6;
+  --data: #7fd4dc;
+  --data-2: #66b0b8;
   /* 어두운 화면의 주 버튼이 못 누르는 것처럼 흐려 보이지 않게 한 단계 진하게 둔다 */
   --brand: #8aacff;
   --brand-hover: #a0bcff;
@@ -117,6 +122,16 @@
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 0 1px #253147;
   --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px #253147;
+}
+
+/* 실제 데이터는 .data(주), .data-muted(보조) 로 감싼다. 값 칸(dd)은 늘 데이터다 */
+.data,
+dd {
+  color: var(--data);
+}
+
+.data-muted {
+  color: var(--data-2);
 }
 
 body {

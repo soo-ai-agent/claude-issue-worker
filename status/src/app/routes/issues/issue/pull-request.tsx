@@ -15,7 +15,6 @@ import { useGetChecks } from "@/features/dashboard/hooks/use-get-checks";
 import { useMergePullRequest } from "@/features/dashboard/hooks/use-merge-pull-request";
 import { findMergeBlock } from "@/features/dashboard/utils/merge-block";
 import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
-import { isReviewComment } from "@/features/dashboard/utils/work-rounds";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import type { IssueDetail } from "@/types/dashboard";
 import type { CheckRun, Comment, PullRequest } from "@/types/github";
@@ -41,7 +40,8 @@ interface EmptyCopy {
 
 // 기록이 없을 때의 안내. 병합되거나 닫힌 PR 에는 앞일을 약속하지 않는다
 const CI_FIX_EMPTY: Record<PullRequestPhase, EmptyCopy> = {
-  [PullRequestPhase.OPEN]: { title: "CI 실패로 고친 기록이 없어요.", description: "CI 가 실패하면 일꾼이 고치고 여기에 기록을 남겨요." },
+  // 구획 설명이 이미 '실패해서 일꾼이 고친 기록' 이라 말하므로 열린 PR 에는 제목만 둔다
+  [PullRequestPhase.OPEN]: { title: "CI 실패로 고친 기록이 없어요." },
   [PullRequestPhase.MERGED]: { title: "CI 실패로 고친 기록이 없어요.", description: "CI 를 한 번에 통과했거나 CI 없이 병합됐어요." },
   [PullRequestPhase.CLOSED]: { title: "CI 실패로 고친 기록 없이 닫힌 PR 이에요." },
 };
@@ -50,12 +50,6 @@ const GATE_EMPTY: Record<PullRequestPhase, EmptyCopy> = {
   [PullRequestPhase.OPEN]: { title: "아직 관문을 보지 않았어요.", description: "리뷰를 통과하고 CI 가 끝나면 살펴봐요." },
   [PullRequestPhase.MERGED]: { title: "관문 기록 없이 병합된 PR 이에요.", description: "관문이 꺼져 있었거나 관문을 보기 전에 병합됐어요." },
   [PullRequestPhase.CLOSED]: { title: "관문 기록 없이 닫힌 PR 이에요." },
-};
-
-const REVIEW_EMPTY: Record<PullRequestPhase, EmptyCopy> = {
-  [PullRequestPhase.OPEN]: { title: "아직 리뷰 결과가 없어요.", description: "테스트를 통과하면 리뷰어가 PR 을 읽고 결과를 남겨요." },
-  [PullRequestPhase.MERGED]: { title: "리뷰 기록 없이 병합된 PR 이에요.", description: "리뷰 단계에 오기 전에 병합됐어요." },
-  [PullRequestPhase.CLOSED]: { title: "리뷰 기록 없이 닫힌 PR 이에요." },
 };
 
 function phaseOfPullRequest(pullRequest: PullRequest): PullRequestPhase {
@@ -224,14 +218,6 @@ export function IssuePullRequestRoute(): JSX.Element {
           compactEmpty
           emptyTitle={GATE_EMPTY[phase].title}
           emptyDescription={GATE_EMPTY[phase].description}
-        />
-      </Section>
-      <Section card={false} divided title="리뷰 기록" description="리뷰어가 PR 을 읽고 남긴 지적이에요.">
-        <CommentList
-          comments={comments.filter(isReviewComment)}
-          compactEmpty
-          emptyTitle={REVIEW_EMPTY[phase].title}
-          emptyDescription={REVIEW_EMPTY[phase].description}
         />
       </Section>
     </>

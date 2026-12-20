@@ -55,7 +55,7 @@
 }
 
 .count {
-  color: var(--ink-2);
+  color: var(--data);
   font-size: 14px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;

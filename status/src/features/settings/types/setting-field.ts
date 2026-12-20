@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 export enum FieldKind {
   TEXT = "text",
   // 숫자만 적는 짧은 칸. 값은 설정 파일에 글자로 적는다
@@ -12,7 +14,8 @@ export interface SettingField {
   readonly name: string;
   readonly label: string;
   readonly kind: FieldKind;
-  readonly help?: string;
+  // 실제 데이터(브랜치 이름 같은)는 data 색으로 감쌀 수 있게 글 대신 ReactNode 로 받는다
+  readonly help?: ReactNode;
   readonly placeholder?: string;
   // 비워 두면 엔진이 쓰는 값. 입력 칸 아래에 「비워 두면 …」으로 보여 준다
   readonly defaultValue?: string;

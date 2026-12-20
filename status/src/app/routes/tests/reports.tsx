@@ -60,7 +60,10 @@ export function TestReportsRoute(): JSX.Element {
   return (
     <div className={styles.page}>
       <PrPicker prs={prs} picked={picked} onPick={pick} />
-      <p className={styles.muted}>테스터가 이 PR 에 남긴 결과 보고예요. 최신 보고가 맨 위에 와요.</p>
+      <p className={styles.muted}>
+        최신 보고가 맨 위에 와요.{" "}
+        <a href={`https://github.com/${REPOSITORY}/pull/${picked}`} target="_blank" rel="noopener noreferrer">GitHub 에서 이 PR 보기(새 탭)</a>
+      </p>
       <CommandLog pr={picked} />
       <ul className={styles.list}>
         {comments.map((comment: Comment) => {
@@ -68,15 +71,13 @@ export function TestReportsRoute(): JSX.Element {
           const rest: string = lines.join("\n").trim();
           return (
             <li key={comment.id}>
-              {/* 이슈 테스트 탭의 코멘트 카드와 같은 틀: 판정이 든 제목 줄이 먼저 읽히고, PR·시각은 오른쪽에 조용히 둔다 */}
+              {/* 이슈 테스트 탭의 코멘트 카드와 같은 틀: 판정이 든 제목 줄이 먼저 읽히고, 시각은 오른쪽에 조용히 둔다. PR 은 위 고르기 칸에 이미 있어 카드마다 되풀이하지 않는다 */}
               <article className={styles.reportCard}>
                 <header className={styles.reportCardHead}>
                   <div className={styles.reportTitle}>
                     <MarkdownView text={commentTitle(headline)} inline />
                   </div>
                   <span className={styles.reportMeta}>
-                    <a href={`https://github.com/${REPOSITORY}/pull/${picked}`} target="_blank" rel="noopener noreferrer" title="GitHub 에서 PR 보기(새 탭)">PR #{picked}</a>
-                    {" · "}
                     <a href={comment.html_url} target="_blank" rel="noopener noreferrer" title={`${fullTimeText(comment.created_at)} · GitHub 에서 보기(새 탭)`}>
                       <time dateTime={comment.created_at}>{shortTimeText(comment.created_at)}</time>
                     </a>
