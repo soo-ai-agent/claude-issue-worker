@@ -416,6 +416,19 @@ claude_options() {
   echo "$options"
 }
 
+# claude -p 를 도는 꼴 하나. 역할마다 다른 권한 인자(--permission-mode, --allowedTools, --disallowedTools)는
+# 부르는 쪽이 그대로 넘긴다. stdin 은 claude 로 이어진다(테스터와 리뷰어는 diff 를 stdin 으로 준다)
+run_claude_cli() {
+  local prompt="$1"
+  shift
+  # shellcheck disable=SC2046
+  claude -p "$prompt" $(claude_options) "$@" --output-format stream-json --verbose \
+    | show_claude_activity
+}
+
+# 읽기만 하는 실행(일꾼의 계획, 리뷰어)이 막을 도구
+READ_ONLY_BLOCKED_TOOLS="Agent,Bash,Edit,Write,MultiEdit,NotebookEdit"
+
 # 고치는 역할(일꾼, 테스터, 작업 공간)이 막을 도구. CLAUDE_SUBAGENTS: "on" 이면 서브 에이전트(Agent)를 열어 둔다
 blocked_tools() {
   if [ "$CLAUDE_SUBAGENTS" = "on" ]; then
@@ -500,18 +513,28 @@ in_one_line() {
   printf '%s' "$lines" | tr '\n' ' '
 }
 
-tell_pr_and_stop() {
-  local message="$1"
+# PR(일꾼이 이슈에서 멈출 때는 이슈)에 ⚠️ 코멘트를 남기고 멈춤 라벨을 붙인다. exit 은 부르는 쪽이 정한다.
+# 쓰기: halt_pr <번호> <메시지> [코멘트 둘째 줄] [라벨, 빈 값이면 안 붙임]
+halt_pr() {
+  local number="$1" message="$2" more="$3" label="${4-claude-halted}"
   echo "$message" >&2
-  local log_place="$CLAUDE_JOB_URL"
-  if [ -z "$log_place" ]; then
-    log_place="잡 로그"
+  {
+    printf '⚠️ %s\n' "$message"
+    if [ -n "$more" ]; then
+      printf '%s\n' "$more"
+    fi
+  } > /tmp/stop-comment.md
+  write_comment "$number" /tmp/stop-comment.md
+  if [ -n "$label" ]; then
+    set_step_label "$number" "$label"
   fi
-  printf '⚠️ %s\n로그: %s\n' "$message" "$log_place" > /tmp/stop-comment.md
-  write_comment "$PR_NUMBER" /tmp/stop-comment.md
-  set_step_label "$PR_NUMBER" claude-halted
   write_summary "⚠️ $message"
+  # 실패 알림(notify-failure)이 같은 일을 두 번 알리지 않게 한다
   touch /tmp/pr-was-told
+}
+
+tell_pr_and_stop() {
+  halt_pr "$PR_NUMBER" "$1" "로그: ${CLAUDE_JOB_URL:-잡 로그}"
   exit 1
 }
 

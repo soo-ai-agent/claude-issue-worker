@@ -39,7 +39,7 @@ flowchart TD
 |-----------------------------------|----------------------------------------------|
 | `review`                          | 리뷰 프로그램. `main()` 의 한 줄이 한 단계다 |
 | `review-contract.md`              | 판정 형식 기본값. 리뷰어에게 그대로 넘어간다 |
-| `notify-failure`                  | 리뷰가 끝까지 가지 못하면 PR 에 알린다       |
+| `../shared/notify-failure review` | 리뷰가 끝까지 가지 못하면 PR 에 알린다       |
 | `../.github/workflows/review.yml` | 프로그램을 GitHub Actions 에서 돌린다        |
 
 ## 작업 저장소에서 부르기

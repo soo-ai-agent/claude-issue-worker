@@ -42,6 +42,26 @@ git 과 Claude 를 언제 부르는지는 아래 「누가 누구를 부르나�
   더한다(`review/README.md` 「사람이 올린 PR 도 받게 하기」).
 - `claude-test.yml` 이 있는데 테스터를 띄우지 못하면 리뷰어로 넘기지 않는다. PR 에 알리고 `claude-halted` 로 멈춘다.
 
+## 역할별로 한눈에
+
+역할마다 언제 돌고, 무엇을 하고, 어떤 라벨을 남기는지 모았다.
+
+| 역할 | 언제 도나 | 하는 일 (실제 명령) | 남기는 라벨 → 넘겨줌 |
+|---|---|---|---|
+| 착수(dispatch) | `claude` 라벨, 코멘트, 10분마다, 역할이 끝날 때 | ① `claude` 이슈를 읽는다 ② 작업 중이거나 한도면 멈춘다 ③ 완료 기준이 없으면 `❓` 질문을 남긴다 ④ 있으면 `claude-work.yml` 실행을 띄우고 `🤖 착수했어요`를 남긴다 | `claude-sent`, `claude-working` → 일꾼 |
+| 일꾼(work) | 착수, 테스터, 리뷰어, watch가 띄운다 | ① `git checkout`과 기준 브랜치 merge ② `claude -p`로 계획(읽기 전용) ③ `claude -p`로 고침(git add/commit만 허용), 10초마다 push ④ `git push`와 `POST pulls`로 PR ⑤ 다음 역할을 띄운다 | 끝나면 `claude-working`을 뗀다. 설정이나 테스트 파일을 건드리면 push 하지 않고 알린다(PR이면 `claude-halted`) → 테스터(없으면 리뷰어) |
+| 테스터(test) | 일꾼이 띄운다 | ① PR diff를 읽는다 ② `claude -p`가 테스트를 쓴다 ③ `CLAUDE_TEST_COMMAND`를 돌린다 ④ `## 🧪` 코멘트와 `claude-tests` 브랜치에 결과를 남긴다 | `claude-testing` → 통과면 리뷰어, 실패면 `claude-fixing`으로 일꾼, 횟수가 다 차면 `claude-halted` |
+| 리뷰어(review) | 일꾼이나 테스터가 띄운다 | ① diff와 규칙을 읽는다 ② `claude -p`(읽기 전용) ③ `## 🔍` 코멘트에 VERDICT를 남긴다 | `claude-reviewing` → 승인이면 `claude-ci`로 watch, 수정 요청이면 `claude-fixing`으로 일꾼, 이상하면 `claude-halted` |
+| 지켜보기(watch) | 착수 job 뒤에 | ① `claude-limit`의 리셋 시각이 지나면 `rerun` ② `claude-ci` PR의 check-runs를 본다 ③ 실패면 `## 🛠 CI 실패`를 남기고 일꾼 fix를 띄운다 ④ 성공이면 `## 🚦 병합 관문`, mode=on이면 merge | `claude-passed`(사람이 병합), `claude-fixing`, `claude-halted` |
+| 정리(cleanup) | 착수 job 뒤에 | ① PR이 머지된 열린 이슈를 닫는다 ② 이슈가 닫힌 `claude/issue-N` PR을 닫고 브랜치를 지운다. 목록은 끝 페이지까지 다 본다 | 없음 |
+| 실패 알림(공통) | 일꾼, 테스터, 리뷰어 잡이 실패하거나 취소될 때 | `shared/notify-failure <work\|test\|review>`가 로그 주소와 실패한 단계를 코멘트로 남긴다. 역할이 이미 알렸으면 건너뛴다 | 이슈면 `claude-working`을 뗀다. PR이면 `claude-halted` |
+| 한도(공통) | Claude가 사용량 한도에 걸릴 때 | `claude-limit.js`로 리셋 시각을 읽고 `⏸` 코멘트를 남긴다 | `claude-limit` → watch가 다시 돌린다 |
+| eval / workspace | 스킬 변경 / 대시보드 대화 | `claude plugin eval` / `claude -p`와 `claude-workspace` 브랜치에 기록 | 라벨 없음 |
+
+- `claude -p`는 모두 `shared/lib.sh`의 `run_claude_cli` 하나로 부른다. 권한(허용, 금지 도구)은 역할마다 다르다.
+- 셸 역할이 PR에 알리고 멈출 때는 `halt_pr`로 `⚠️` 코멘트와 `claude-halted`를 남긴다. 사람에게 넘기기만 할 때(리뷰 판정 이상, 사람이 push 한 테스트 실패)와 watch는 라벨만 바꾸거나 따로 코멘트한다.
+- 재작업 횟수가 다 차서 멈출 때도 `halt_pr`를 쓴다. 이미 PR에 알렸으므로 같은 잡이 뒤에 실패해도 실패 알림은 남기지 않는다.
+
 ## 누가 누구를 부르나
 
 역할은 서로를 직접 부르지 않는다. GitHub 에 "이 워크플로를 돌려 달라"고 요청하고, GitHub Actions 가 새 실행을 띄운다.
@@ -104,7 +124,7 @@ sequenceDiagram
 ```
 
 - 내려받는 브랜치는 역할마다 다르다. 일꾼은 기본 브랜치, 테스터와 리뷰어는 그 PR 의 브랜치다.
-- 프로그램 단계의 시간 제한은 일꾼 27분, 테스터 27분, 리뷰어 13분이다. 넘으면 실패 알림(`notify-failure`)이 PR 에 남는다.
+- 프로그램 단계의 시간 제한은 일꾼 27분, 테스터 27분, 리뷰어 13분이다. 넘으면 실패 알림(`shared/notify-failure`)이 PR 에 남는다.
 
 ## 일꾼이 하는 일
 

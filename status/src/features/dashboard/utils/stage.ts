@@ -1,5 +1,6 @@
 import { findPullRequest } from "@/api/branch";
 import { branchOfIssue } from "@/config/dashboard";
+import { EngineLabel, EngineWorkflow } from "@/config/engine";
 import { type IssueCard, type PersonItem, Progress, Stage, type StageState } from "@/features/dashboard/types/stage";
 import type { Board, IssueDetail } from "@/types/dashboard";
 import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
@@ -34,24 +35,24 @@ export const FLOW_STAGES: readonly Stage[] = [
 
 export const ACTIVE_STAGES: readonly Stage[] = [Stage.WORK, Stage.TEST, Stage.REVIEW];
 
-const TEST_WORKFLOW_FILE: string = "claude-test.yml";
-const LIMIT_LABEL: string = "claude-limit";
-const WORKING_LABEL: string = "claude-working";
+const TEST_WORKFLOW_FILE: string = EngineWorkflow.TEST;
+const LIMIT_LABEL: string = EngineLabel.LIMIT;
+const WORKING_LABEL: string = EngineLabel.WORKING;
 // 엔진(dispatch, cleanup)은 작업 중 라벨이 붙은 지 이만큼 지나면 작업 중이 아닌 것으로 본다
 const WORKING_MAX_MINUTES: number = 120;
 
 const STAGE_BY_WORKFLOW_FILE: Record<string, Stage> = {
-  "claude-work.yml": Stage.WORK,
+  [EngineWorkflow.WORK]: Stage.WORK,
   [TEST_WORKFLOW_FILE]: Stage.TEST,
-  "claude-review.yml": Stage.REVIEW,
+  [EngineWorkflow.REVIEW]: Stage.REVIEW,
 };
 
 const STAGE_BY_PULL_REQUEST_LABEL: readonly (readonly [string, Stage])[] = [
-  ["claude-passed", Stage.MERGE],
-  ["claude-ci", Stage.CI],
-  ["claude-testing", Stage.TEST],
-  ["claude-reviewing", Stage.REVIEW],
-  ["claude-fixing", Stage.WORK],
+  [EngineLabel.PASSED, Stage.MERGE],
+  [EngineLabel.CI, Stage.CI],
+  [EngineLabel.TESTING, Stage.TEST],
+  [EngineLabel.REVIEWING, Stage.REVIEW],
+  [EngineLabel.FIXING, Stage.WORK],
 ];
 
 function labelNames(labels: readonly Label[]): string[] {
@@ -172,7 +173,7 @@ function stageWithoutLimit(
   };
   if (pullRequest !== null) {
     const pullRequestLabels: string[] = labelNames(pullRequest.labels);
-    if (pullRequestLabels.includes("claude-halted")) {
+    if (pullRequestLabels.includes(EngineLabel.HALTED)) {
       return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, reason: "자동화가 멈춤 (멈춘 이유는 PR 의 마지막 댓글에 있음)" };
     }
     for (const [label, stage] of STAGE_BY_PULL_REQUEST_LABEL) {
@@ -194,11 +195,11 @@ function stageWithoutLimit(
   if (workingIsStale) {
     return staleState;
   }
-  if (issueLabels.includes("claude-sent") && hasHumanReply) {
+  if (issueLabels.includes(EngineLabel.SENT) && hasHumanReply) {
     // 엔진은 답을 받으면 다음 확인 때 다시 착수한다. 앞 이슈가 작업 중이면 기다린다
     return { progress: Progress.WAITING, stage: Stage.QUEUE };
   }
-  if (issueLabels.includes("claude-sent")) {
+  if (issueLabels.includes(EngineLabel.SENT)) {
     return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, reason: "착수했지만 진행 중이 아님 (질문이거나 실패)" };
   }
   return { progress: Progress.WAITING, stage: Stage.QUEUE };

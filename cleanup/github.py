@@ -52,6 +52,20 @@ def github_api(path: str, data: dict | None = None, method: str = "GET"):
     return json.loads(response_body)
 
 
+def all_pages(path: str) -> list[dict]:
+    """목록 API 를 100개씩 끝 페이지까지 다 받습니다. 도는 중에 닫아도 건너뛰지 않게 먼저 다 받습니다."""
+    # ponytail: watch 의 all_pages 와 같은 코드예요. 클라이언트를 하나로 합칠 때(B-7) 같이 정리해요
+    items: list[dict] = []
+    page: int = 1
+    separator: str = "&" if "?" in path else "?"
+    while True:
+        page_items: list[dict] = github_api(f"{path}{separator}per_page=100&page={page}")
+        items.extend(page_items)
+        if len(page_items) < 100:
+            return items
+        page += 1
+
+
 def quote(value: str) -> str:
     return urllib.parse.quote(value, safe="")
 

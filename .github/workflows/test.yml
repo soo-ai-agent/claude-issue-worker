@@ -64,7 +64,7 @@ jobs:
         if: failure() || cancelled()
         env:
           CLAUDE_JOB_STATUS: ${{ job.status }}
-        run: /tmp/engine/test/notify-failure || echo "실패 알림을 남기지 못했어요"
+        run: /tmp/engine/shared/notify-failure test || echo "실패 알림을 남기지 못했어요"
       - name: 테스트 보고 보관
         if: always()
         uses: actions/upload-artifact@v4

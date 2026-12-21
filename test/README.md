@@ -54,7 +54,7 @@ flowchart TD
 |---------------------------------|------------------------------------------------|
 | `test`                          | 테스터 프로그램. `main()` 의 한 줄이 한 단계다 |
 | `lib.sh`                        | 최종 판정 함수(`final_verdict`)                |
-| `notify-failure`                | 테스트가 끝까지 가지 못하면 PR 에 알린다       |
+| `../shared/notify-failure test` | 테스트가 끝까지 가지 못하면 PR 에 알린다       |
 | `tests/test_verdict.py`         | 최종 판정(`final_verdict`) 검사                |
 | `../.github/workflows/test.yml` | 프로그램을 GitHub Actions 에서 돌린다          |
 

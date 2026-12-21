@@ -6,6 +6,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { MarkdownEditor } from "@/components/ui/markdown";
 import { Section } from "@/components/ui/section";
 import { issuePath, NEW_ISSUE_PATH } from "@/config/dashboard";
+import { EngineLabel } from "@/config/engine";
 import { type ChangeIssue, useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import type { IssueChange, IssueDetail } from "@/types/dashboard";
 import type { Issue } from "@/types/github";
@@ -49,7 +50,7 @@ export function IssueEditRoute(): JSX.Element {
             더 할 일이 있으면 <Link to={NEW_ISSUE_PATH}>새 이슈</Link>로 맡겨 주세요.
           </p>
         )
-        : (issue.labels.some((label) => label.name === "claude-sent")
+        : (issue.labels.some((label) => label.name === EngineLabel.SENT)
           ? (
             <p className={noteStyles.note} role="note">
               이미 Claude 에게 넘긴 이슈라 본문을 고쳐도 다시 착수하지 않아요.

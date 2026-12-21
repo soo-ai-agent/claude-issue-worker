@@ -2,10 +2,11 @@ import { fetchBoard } from "@/api/board";
 import { fetchBranchCommits, findPullRequest } from "@/api/branch";
 import { api } from "@/api/common/client";
 import { branchOfIssue } from "@/config/dashboard";
+import { EngineLabel } from "@/config/engine";
 import type { Board, BranchCommits, TimelineSource } from "@/types/dashboard";
 import type { Comment, Issue, Label, PullRequest, Repository, RepositoryIssueEvent } from "@/types/github";
 
-const SENT_LABEL: string = "claude-sent";
+const SENT_LABEL: string = EngineLabel.SENT;
 
 export const timelineQueryKeys = {
   timeline: ["timeline"] as const,

@@ -372,6 +372,7 @@ def gate_checks(pr: dict, file_names: list[str], reviewed: str, merged_count: in
         (f"기본 브랜치({default_branch})로 가지 않음 — 대상 {pr['base']['ref']}",
          to_default or pr["base"]["ref"] != default_branch),
         ("리뷰한 커밋이 지금 커밋과 같음", reviewed == pr["head"]["sha"]),
+        # ponytail: 늘 True 예요. run_gate 는 watch_ci 가 CI 성공을 본 뒤에만 불러요. 사람이 읽는 관문 목록과 문서(settings.md)에 맞춰 남겨요
         ("CI 통과(CI 가 없으면 통과로 봄)", True),
         (f"바뀐 줄 {lines} ≤ {max_lines}", lines <= max_lines),
         (f"바뀐 파일 {pr['changed_files']} ≤ {max_files}", pr["changed_files"] <= max_files),

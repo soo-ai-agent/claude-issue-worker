@@ -2,6 +2,7 @@ import { findPullRequest } from "@/api/branch";
 import { ApiError } from "@/api/common/api-error";
 import { api } from "@/api/common/client";
 import { branchOfIssue } from "@/config/dashboard";
+import { EngineLabel, EngineWorkflow } from "@/config/engine";
 import { humanReplied } from "@/features/dashboard/utils/work-rounds";
 import type { Board } from "@/types/dashboard";
 import type { Comment, Issue, Label, PullRequest, WorkflowRun, WorkflowRunList } from "@/types/github";
@@ -13,8 +14,8 @@ export const boardQueryKeys = {
 const CLOSED_ISSUE_COUNT: number = 30;
 const ROLE_RUN_COUNT: number = 50;
 // 착수는 10분마다 돌아 저장소 전체 실행 목록을 덮는다. 역할마다 따로 읽어 역할 실행이 밀려나지 않게 한다
-const ROLE_WORKFLOW_FILES: readonly string[] = ["claude-work.yml", "claude-test.yml", "claude-review.yml"];
-const DISPATCH_WORKFLOW_FILE: string = "claude-dispatch.yml";
+const ROLE_WORKFLOW_FILES: readonly string[] = [EngineWorkflow.WORK, EngineWorkflow.TEST, EngineWorkflow.REVIEW];
+const DISPATCH_WORKFLOW_FILE: string = EngineWorkflow.DISPATCH;
 const DISPATCH_RUN_COUNT: number = 10;
 
 async function fetchWorkflowRuns(file: string, count: number): Promise<readonly WorkflowRun[]> {
@@ -52,7 +53,7 @@ async function fetchRepliedIssueNumbers(
   issues: readonly Issue[], pullRequests: readonly PullRequest[],
 ): Promise<number[]> {
   const candidates: Issue[] = issues.filter((issue: Issue) =>
-    issue.state === "open" && hasLabel(issue, "claude-sent") && !hasLabel(issue, "claude-working")
+    issue.state === "open" && hasLabel(issue, EngineLabel.SENT) && !hasLabel(issue, EngineLabel.WORKING)
     && findPullRequest(pullRequests, branchOfIssue(issue.number)) === null);
   const replied: boolean[] = await Promise.all(candidates.map(async (issue: Issue): Promise<boolean> =>
     humanReplied(await api.get<Comment[]>(`/issues/${issue.number}/comments?per_page=100`))));

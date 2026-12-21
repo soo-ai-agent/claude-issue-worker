@@ -132,12 +132,7 @@ $(cat "$REVIEW_CONTRACT")"
   printf '%s\n' "$prompt" > /tmp/prompt.txt
   write_prompt_comment "$PR_NUMBER" 리뷰어 /tmp/prompt.txt
   start_activity_comment "$PR_NUMBER" 리뷰어
-  # shellcheck disable=SC2046
-  print_diff_and_request_and_rules \
-    | claude -p "$prompt" $(claude_options) \
-      --disallowedTools "Agent,Bash,Edit,Write,MultiEdit,NotebookEdit" \
-      --output-format stream-json --verbose \
-    | show_claude_activity
+  print_diff_and_request_and_rules | run_claude_cli "$prompt" --disallowedTools "$READ_ONLY_BLOCKED_TOOLS"
   finish_activity_comment
   stop_if_usage_limit "$PR_NUMBER"
   node "$SHARED_DIR/claude-result.js" > /tmp/review.md

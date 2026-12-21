@@ -1,4 +1,5 @@
 import { REPOSITORY } from "@/config/dashboard";
+import { EngineLabel } from "@/config/engine";
 import { Actor, type TimelineDay, type TimelineEvent } from "@/features/dashboard/types/timeline-event";
 import { pullRequestNumbers, testRunsOfIssue } from "@/features/dashboard/utils/stage";
 import { TEST_START, isTesterCommit } from "@/features/dashboard/utils/work-rounds";
@@ -12,15 +13,15 @@ interface LabelMeaning {
 }
 
 const MEANING_BY_LABEL: Record<string, LabelMeaning> = {
-  "claude": { actor: Actor.PERSON, text: "이슈를 맡김" },
-  "claude-working": { actor: Actor.DISPATCH, text: "착수" },
-  "claude-testing": { actor: Actor.TESTER, text: "테스트 시작" },
-  "claude-reviewing": { actor: Actor.REVIEWER, text: "리뷰 시작" },
-  "claude-fixing": { actor: Actor.WORKER, text: "재작업 시작" },
-  "claude-ci": { actor: Actor.REVIEWER, text: "리뷰 통과 — CI 확인" },
-  "claude-passed": { actor: Actor.ENGINE, text: "통과" },
-  "claude-limit": { actor: Actor.ENGINE, text: "사용량 한도로 쉼" },
-  "claude-halted": { actor: Actor.ENGINE, text: "멈춤" },
+  [EngineLabel.CLAUDE]: { actor: Actor.PERSON, text: "이슈를 맡김" },
+  [EngineLabel.WORKING]: { actor: Actor.DISPATCH, text: "착수" },
+  [EngineLabel.TESTING]: { actor: Actor.TESTER, text: "테스트 시작" },
+  [EngineLabel.REVIEWING]: { actor: Actor.REVIEWER, text: "리뷰 시작" },
+  [EngineLabel.FIXING]: { actor: Actor.WORKER, text: "재작업 시작" },
+  [EngineLabel.CI]: { actor: Actor.REVIEWER, text: "리뷰 통과 — CI 확인" },
+  [EngineLabel.PASSED]: { actor: Actor.ENGINE, text: "통과" },
+  [EngineLabel.LIMIT]: { actor: Actor.ENGINE, text: "사용량 한도로 쉼" },
+  [EngineLabel.HALTED]: { actor: Actor.ENGINE, text: "멈춤" },
 };
 
 const ACTOR_BY_COMMENT_START: readonly (readonly [string, Actor])[] = [

@@ -21,6 +21,7 @@ const MENU: readonly { readonly to: string; readonly label: string; readonly ico
   { to: TESTS_PATH, label: "E2E 테스트", icon: IconName.TESTS },
   { to: SKILLS_PATH, label: "스킬", icon: IconName.SKILLS },
   { to: "/automation", label: "자동화", icon: IconName.AUTOMATION },
+  { to: "/how", label: "동작 방식", icon: IconName.HOW },
   { to: SETTINGS_PATH, label: "설정", icon: IconName.SETTINGS },
 ];
 
@@ -30,7 +31,7 @@ export function AppLayout(): JSX.Element {
   const isHome: boolean = useLocation().pathname === HOME_PATH;
   return (
     <div className={styles.shell}>
-      {/* 키보드로 들어온 사람이 메뉴 열두 칸을 건너 바로 본문으로 갈 수 있게 한다. 누르기 전에는 숨어 있다 */}
+      {/* 키보드로 들어온 사람이 메뉴 열세 칸을 건너 바로 본문으로 갈 수 있게 한다. 누르기 전에는 숨어 있다 */}
       <a className={styles.skipLink} href="#main" onClick={(event): void => {
         // 해시 주소를 쓰는 라우터라 #main 으로 주소를 바꾸지 않고 본문에 포커스만 옮긴다
         event.preventDefault();

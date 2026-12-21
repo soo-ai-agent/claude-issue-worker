@@ -188,14 +188,11 @@ ${command_note}
   printf '%s\n' "$prompt" > /tmp/prompt.txt
   write_prompt_comment "$PR_NUMBER" 테스터 /tmp/prompt.txt
   start_activity_comment "$PR_NUMBER" 테스터
-  # shellcheck disable=SC2046
   if ! print_diff_and_request \
-    | claude -p "$prompt" $(claude_options) \
+    | run_claude_cli "$prompt" \
       --permission-mode acceptEdits \
       --allowedTools "Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),${ALLOWED_TOOLS}$(mcp_allowed_tools)" \
-      --disallowedTools "$(blocked_tools)" \
-      --output-format stream-json --verbose \
-    | show_claude_activity; then
+      --disallowedTools "$(blocked_tools)"; then
     echo "⚠ Claude 가 실패로 끝났어요 — 판정 줄이 없으면 사람에게 넘깁니다" >&2
   fi
   finish_activity_comment

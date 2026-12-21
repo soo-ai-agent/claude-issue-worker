@@ -12,7 +12,7 @@ main() 이 하는 일 전부입니다.
 import urllib.error
 from datetime import datetime, timezone
 
-from github import OWNER, REPOSITORY, is_working, label_history, quote, github_api
+from github import OWNER, REPOSITORY, all_pages, is_working, label_history, quote, github_api
 
 ISSUE_BRANCH_START: str = "claude/issue-"
 
@@ -67,7 +67,7 @@ def has_merged_pr(prs: list[dict]) -> bool:
 
 def close_merged_issues() -> None:
     """머지된 PR 이 있는데 열려 있는 이슈를 닫습니다. PR 설명에 Closes 가 없던 경우를 보완합니다."""
-    for issue in github_api("issues?labels=claude,claude-sent&state=open&per_page=50"):
+    for issue in all_pages("issues?labels=claude,claude-sent&state=open"):
         if "pull_request" in issue:
             continue
         number: int = issue["number"]
@@ -91,7 +91,7 @@ def close_prs_of_closed_issues() -> None:
     변경 내용은 닫힌 PR 화면에 그대로 남으므로 브랜치도 함께 지웁니다.
     포크에서 온 PR 과 사람 브랜치의 PR 은 건드리지 않습니다.
     """
-    for pr in github_api("pulls?state=open&per_page=100"):
+    for pr in all_pages("pulls?state=open"):
         branch: str = pr["head"]["ref"]
         head_repository: dict | None = pr["head"]["repo"]
         if head_repository is None:

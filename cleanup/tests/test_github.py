@@ -2,6 +2,7 @@
 import os
 import sys
 import unittest
+from unittest import mock
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -38,6 +39,15 @@ class IsWorkingTest(unittest.TestCase):
 
     def test_label_without_record_is_not_working(self):
         self.assertFalse(github.is_working(["claude-working"], [labeled("claude", "2026-12-16T02:59:00Z")], NOW))
+
+
+class AllPagesTest(unittest.TestCase):
+    def test_reads_until_short_page(self):
+        pages = {1: [{}] * 100, 2: [{}] * 3}
+        with mock.patch.object(github, "github_api", side_effect=lambda path: pages[int(path.rsplit("=", 1)[1])]) as api:
+            items = github.all_pages("issues?state=open")
+        self.assertEqual(len(items), 103)
+        self.assertEqual(api.call_args_list[0].args[0], "issues?state=open&per_page=100&page=1")
 
 
 if __name__ == "__main__":

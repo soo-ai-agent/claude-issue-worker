@@ -2,6 +2,7 @@ import { fetchRoleRuns } from "@/api/board";
 import { fetchBranchCommits } from "@/api/branch";
 import { api } from "@/api/common/client";
 import { REPOSITORY, branchOfIssue } from "@/config/dashboard";
+import { EngineLabel } from "@/config/engine";
 import type { IssueChange, IssueDetail, NewIssue } from "@/types/dashboard";
 import type {
   Comment, Commit, CommitDetail, CommitFile, Issue, IssueEvent, Label, PullRequest, Repository, WorkflowRun,
@@ -101,7 +102,7 @@ export async function fetchCommitFiles(sha: string): Promise<readonly CommitFile
   return detail.files;
 }
 
-const CLAUDE_LABEL: string = "claude";
+const CLAUDE_LABEL: string = EngineLabel.CLAUDE;
 
 export function createIssue(newIssue: NewIssue): Promise<Issue> {
   return api.post<Issue, NewIssue & { labels: string[] }>(ISSUES_PATH, { ...newIssue, labels: [CLAUDE_LABEL] });

@@ -121,9 +121,7 @@ console.log(count);
 ask_worker_to_fix() {
   local rounds_so_far="$1" fix_request_file="$2" message_at_max_rounds="$3" message_if_start_fails="$4"
   if [ "$rounds_so_far" -ge "$(max_rounds)" ]; then
-    printf '⚠️ %s\n' "$message_at_max_rounds" > /tmp/rework-stop.md
-    write_comment "$PR_NUMBER" /tmp/rework-stop.md
-    set_step_label "$PR_NUMBER" claude-halted
+    halt_pr "$PR_NUMBER" "$message_at_max_rounds"
     return 0
   fi
 

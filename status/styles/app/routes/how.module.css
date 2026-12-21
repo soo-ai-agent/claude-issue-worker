@@ -1,0 +1,87 @@
+/* 이 화면은 GitHub 데이터가 없는 고정 안내라 글자는 모두 문구 색(--ink 계열)이다 */
+
+/* 흐름 한 줄. 칸 사이에 → 를 그린다 */
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.flow li + li::before {
+  content: "→";
+  margin-right: var(--space-2);
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.flowNote {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-2);
+}
+
+/* 역할 카드: 왼쪽에 항목 이름, 오른쪽에 내용. 모든 카드가 같은 꼴이다 */
+.rows {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: baseline;
+}
+
+.rowTitle {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rowBody {
+  margin: 0;
+  color: var(--ink);
+}
+
+ol.rowBody {
+  padding-left: 20px;
+}
+
+.handoffs {
+  padding: 0;
+  list-style: none;
+}
+
+.handoff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.handoff + .handoff {
+  margin-top: var(--space-1);
+}
+
+.handoff > span[aria-hidden] {
+  color: var(--ink-3);
+}
+
+.none {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+/* 표 칸은 기본이 데이터 색이지만 여기는 고정 문구다. 뜻은 길어 줄을 바꾼다 */
+.labelTable td {
+  color: var(--ink);
+  white-space: normal;
+}
+
+@media (max-width: 640px) {
+  .rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -44,15 +44,13 @@ if [ -z "$FIX_INSTRUCTION" ]; then
 fi
 
 main() {
+  command -v claude >/dev/null || stop_with_message "claude CLI 가 필요해요"
   read_options "$@"
   remember_task_tag_and_issue_number
   trap remove_working_label EXIT
 
   choose_role
   stop_if_uncommitted_changes
-  if ! command -v claude >/dev/null; then
-    npm install -g @anthropic-ai/claude-code
-  fi
   switch_to_work_branch
   download_contract
 
@@ -339,13 +337,7 @@ TEXT
 }
 
 ask_claude_for_plan() {
-  # shellcheck disable=SC2046
-  claude -p "$(cat /tmp/plan-prompt.txt)" \
-    $(claude_options) \
-    --disallowedTools "Agent,Bash,Edit,Write,MultiEdit,NotebookEdit" \
-    --output-format stream-json --verbose \
-    | show_claude_activity
-  if [ $? != 0 ]; then
+  if ! run_claude_cli "$(cat /tmp/plan-prompt.txt)" --disallowedTools "$READ_ONLY_BLOCKED_TOOLS"; then
     return 1
   fi
   node "$SHARED_DIR/claude-result.js" > /tmp/claude-plan.txt
@@ -378,14 +370,10 @@ run_claude() {
   push_commits_until_claude_finishes &
   local push_process=$!
 
-  # shellcheck disable=SC2046
-  claude -p "$(cat /tmp/prompt.txt)" \
-    $(claude_options) \
+  run_claude_cli "$(cat /tmp/prompt.txt)" \
     --permission-mode acceptEdits \
     --allowedTools "Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git -C:*),${ALLOWED_TOOLS}$(mcp_allowed_tools)" \
-    --disallowedTools "$(blocked_tools)" \
-    --output-format stream-json --verbose \
-    | show_claude_activity
+    --disallowedTools "$(blocked_tools)"
   CLAUDE_EXIT_CODE=$?
   touch /tmp/claude-finished
   wait "$push_process"
@@ -513,7 +501,8 @@ push_and_open_pr() {
   write_summary "### 일꾼 (${NODE}) · PR #${pr_number}"
   start_eval_if_skills_changed "$pr_number" "$BRANCH" "$START_COMMIT"
   if ! start_next_role_after_work "$pr_number"; then
-    stop_pr "$pr_number" "$NEXT_ROLE_ERROR"
+    halt_pr "$pr_number" "$NEXT_ROLE_ERROR"
+    CLAUDE_EXIT_CODE=1
   fi
 }
 
@@ -570,28 +559,13 @@ stop_if_tests_changed() {
 }
 
 cancel_push() {
-  local message="$1" what_person_should_do="$2"
-  echo "$message" >&2
-  printf '⚠️ %s\n%s\n' "$message" "$what_person_should_do" > /tmp/stop-comment.md
-  write_comment "$CLAUDE_CONTEXT_NUMBER" /tmp/stop-comment.md
+  local message="$1" what_person_should_do="$2" label=""
   if [ "$CLAUDE_CONTEXT_TYPE" = "pr" ]; then
-    set_step_label "$CLAUDE_CONTEXT_NUMBER" claude-halted
+    label=claude-halted
   fi
-  write_summary "⚠️ $message"
-  touch /tmp/pr-was-told
+  halt_pr "$CLAUDE_CONTEXT_NUMBER" "$message" "$what_person_should_do" "$label"
   CLAUDE_EXIT_CODE=1
   return 1
-}
-
-stop_pr() {
-  local pr_number="$1" message="$2"
-  echo "$message" >&2
-  printf '⚠️ %s\n' "$message" > /tmp/stop-comment.md
-  write_comment "$pr_number" /tmp/stop-comment.md
-  set_step_label "$pr_number" claude-halted
-  write_summary "⚠️ $message"
-  touch /tmp/pr-was-told
-  CLAUDE_EXIT_CODE=1
 }
 
 pr_title() {

@@ -83,7 +83,7 @@ jobs:
         env:
           CLAUDE_JOB_STATUS: ${{ job.status }}
           CLAUDE_JOB_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: /tmp/engine/work/notify-failure || echo "실패 알림을 남기지 못했어요"
+        run: /tmp/engine/shared/notify-failure work || echo "실패 알림을 남기지 못했어요"
       - name: 결과 보고 보관
         if: always()
         uses: actions/upload-artifact@v4

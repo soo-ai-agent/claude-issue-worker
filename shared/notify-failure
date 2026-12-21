@@ -1,0 +1,48 @@
+#!/bin/bash
+# 역할이 실패하거나 취소되면 이슈나 PR 에 알린다. 쓰기: notify-failure <work|test|review>
+. "$(dirname "$0")/lib.sh"
+check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN
+
+role="$1"
+case "$role" in
+  work | test | review) ;;
+  *) stop_with_message "쓰기: notify-failure <work|test|review>" ;;
+esac
+number="$CLAUDE_PR_NUMBER"
+if [ "$role" = work ]; then
+  number="$CLAUDE_CONTEXT_NUMBER"
+fi
+if [ -z "$number" ] || [ -f /tmp/pr-was-told ]; then
+  exit 0
+fi
+job_status="${CLAUDE_JOB_STATUS:-failure}"
+log_place="${CLAUDE_JOB_URL:-Actions 탭}"
+
+case "$role" in
+  work)
+    if [ "$CLAUDE_CONTEXT_TYPE" = "pr" ]; then
+      retry_hint="PR 코멘트에는 에이전트가 답하지 않아요. 직접 고쳐 push 하거나 이슈에 코멘트로 다시 시켜 주세요."
+      set_step_label "$number" claude-halted
+    else
+      retry_hint="이 이슈에 코멘트를 달면 다음 확인 때 다시 착수해요."
+      github_api DELETE "issues/${number}/labels/claude-working" >/dev/null
+    fi
+    printf '⚠️ 작업이 끝까지 가지 못했어요 (잡 상태: %s).\n로그: %s\n\n%s\n' \
+      "$job_status" "$log_place" "$retry_hint" > /tmp/fail-note.md
+    ;;
+  test | review)
+    what=테스트
+    if [ "$role" = review ]; then
+      what=리뷰
+    fi
+    printf '⚠️ %s가 끝까지 가지 못했어요 (잡 상태: %s). 사람이 확인해 주세요.\n로그: %s\n' \
+      "$what" "$job_status" "$log_place" > /tmp/fail-note.md
+    ;;
+esac
+print_failure_reason >> /tmp/fail-note.md
+write_comment "$number" /tmp/fail-note.md
+if [ "$role" = work ]; then
+  echo "실패 알림 남김: #${number}" >&2
+else
+  set_step_label "$number" claude-halted
+fi

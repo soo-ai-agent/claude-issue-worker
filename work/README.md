@@ -49,7 +49,7 @@ flowchart TD
 | 파일                            | 하는 일                                                 |
 |---------------------------------|---------------------------------------------------------|
 | `work`                          | 일꾼 프로그램. `main()` 의 한 줄이 한 단계다            |
-| `notify-failure`                | 일꾼이 실패하면 이슈나 PR 에 알리고 작업 중 라벨을 뗀다 |
+| `../shared/notify-failure work` | 일꾼이 실패하면 이슈나 PR 에 알리고 작업 중 라벨을 뗀다 |
 | `../shared/claude-log.js`       | Claude 의 출력을 한 일 한 줄씩으로 줄인다               |
 | `../shared/claude-result.js`    | Claude 의 출력에서 마지막 결과 보고를 꺼낸다            |
 | `../.github/workflows/work.yml` | 프로그램을 GitHub Actions 에서 돌린다                   |
@@ -94,8 +94,8 @@ export CLAUDE_DEFAULT_BRANCH=main CLAUDE_CODE_OAUTH_TOKEN=<토큰>
 
 ## 실패했을 때
 
-워크플로는 `work` 가 실패하거나 실행이 취소되면 `notify-failure` 를 돌린다.
-`notify-failure` 는 이슈나 PR 에 실행 로그 주소를 코멘트로 남기고, 이슈면 `claude-working` 라벨을 뗀다.
+워크플로는 `work` 가 실패하거나 실행이 취소되면 `shared/notify-failure work` 를 돌린다.
+이 프로그램은 이슈나 PR 에 실행 로그 주소를 코멘트로 남기고, 이슈면 `claude-working` 라벨을 뗀다.
 그래서 대시보드에서 실행을 취소해도 다음 이슈 착수가 막히지 않는다.
 
 잡 전체 시간 제한(30분)에 걸려 강제로 끝나면 `notify-failure` 가 돌지 않을 수 있다.

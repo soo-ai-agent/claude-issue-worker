@@ -4,6 +4,7 @@ import { AutomationRoute } from "@/app/routes/automation";
 import { BrainRoute } from "@/app/routes/brain";
 import { EvalRoute } from "@/app/routes/eval";
 import { HomeRoute } from "@/app/routes/home";
+import { HowRoute } from "@/app/routes/how";
 import { DraftsRoute } from "@/app/routes/issues/drafts";
 import { FlowRoute } from "@/app/routes/issues/flow";
 import { IssueActivityRoute } from "@/app/routes/issues/issue/activity";
@@ -14,6 +15,7 @@ import { IssueOverviewRoute } from "@/app/routes/issues/issue/overview";
 import { IssuePlanRoute } from "@/app/routes/issues/issue/plan";
 import { IssuePromptRoute } from "@/app/routes/issues/issue/prompt";
 import { IssuePullRequestRoute } from "@/app/routes/issues/issue/pull-request";
+import { IssueRelayRoute } from "@/app/routes/issues/issue/relay";
 import { IssueReviewRoute } from "@/app/routes/issues/issue/review";
 import { IssueTestRoute } from "@/app/routes/issues/issue/test";
 import { IssueTimelineRoute } from "@/app/routes/issues/issue/timeline";
@@ -105,6 +107,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                   { path: "plan", Component: IssuePlanRoute },
                   { path: "activity", Component: IssueActivityRoute },
                   { path: "prompt", Component: IssuePromptRoute },
+                  { path: "relay", Component: IssueRelayRoute },
                   { path: "work", Component: IssueWorkRoute },
                   { path: "test", Component: IssueTestRoute },
                   { path: "review", Component: IssueReviewRoute },
@@ -118,6 +121,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
           { path: "pulls", Component: PullRequestListRoute },
           { path: "timeline", Component: TimelineRoute },
           { path: "automation", Component: AutomationRoute },
+          { path: "how", Component: HowRoute },
           { path: "brain", Component: BrainRoute },
           { path: "eval", Component: EvalRoute },
           {

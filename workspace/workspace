@@ -174,14 +174,7 @@ run_claude() {
     tools="Read,Glob,Grep,Bash(ls:*),Bash(git log:*)"
     blocked="${blocked},Edit,Write,NotebookEdit"
   fi
-  # shellcheck disable=SC2046
-  claude -p "$(cat /tmp/prompt.txt)" \
-    $(claude_options) \
-    --permission-mode "$permission" \
-    --allowedTools "$tools" \
-    --disallowedTools "$blocked" \
-    --output-format stream-json --verbose \
-    | show_claude_activity
+  run_claude_cli "$(cat /tmp/prompt.txt)" --permission-mode "$permission" --allowedTools "$tools" --disallowedTools "$blocked"
   CLAUDE_EXIT_CODE=$?
   # 마지막 기록이 중간 기록에 덮이지 않게 중간 기록이 끝난 뒤에 넘어간다
   touch /tmp/workspace-finished
