@@ -21,6 +21,7 @@
 | `shared/lib.sh`                  | 설정 읽기, GitHub API 호출, Claude 인자 조립, 단계 라벨, 멈춤 알림         |
 | `shared/next-role.sh`            | 다음 역할을 띄우는 순서, 워크플로 파일 이름, 코멘트 제목, 재작업 한도 처리 |
 | `shared/claude-limit.js`         | Claude 실행 기록에서 사용량 한도와 리셋 시각을 읽는다                      |
+| `shared/impact.js`               | 바뀐 파일을 import 하는 파일을 센다(JS/TS). 대상 저장소의 코드는 실행하지 않는다 |
 
 역할의 순서를 바꾸거나 코멘트 제목을 바꿀 때는 `shared/next-role.sh` 만 고친다.
 
@@ -83,6 +84,8 @@ cd cleanup && python3 -m unittest discover -s tests
 cd watch && python3 -m unittest discover -s tests
 cd test && python3 -m unittest discover -s tests
 python3 -m unittest discover -s tests # 일꾼, 테스터, 리뷰어를 가짜 GitHub API 와 가짜 Claude 로 돌린다
+npm install --prefix /tmp --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.9.3
+node --test shared/*.test.js          # 영향 범위 계산은 위에서 받은 typescript 가 있어야 돈다
 ```
 
 세 검사는 네트워크 없이 돈다. `test` 는 최종 판정만 검사한다. `work` 와 `review` 는 자동 검사가 없다.

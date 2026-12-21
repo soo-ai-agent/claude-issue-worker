@@ -13,6 +13,7 @@ Claude 가 작업 저장소에서 안전하고 싸게 일하도록 둘러싸는 
 | 프로젝트마다 고르는 TDD, SDD | 일꾼 프롬프트                                                            | `.github/claude.yml` 의 `CLAUDE_DEV_MODE`       |
 | AI 코드 리뷰                 | 리뷰어 역할, `code-reviewer` 스킬, Eval                                  | `claude-review.yml`, `claude-eval.yml` 을 복사  |
 | 코드베이스 두 번째 뇌        | `brain/Main.md` 와 개발일지, ADR                                         | `brain/Main.md` 가 있으면 일꾼이 읽고 쓴다      |
+| 코드 영향 범위               | `shared/impact.js` 가 바뀐 파일을 import 하는 파일을 센다                | JS/TS 저장소면 켜진다. 설정은 없다              |
 
 ## CLAUDE.md
 
@@ -117,3 +118,20 @@ bash .claude/hooks/restore.sh restore 1766100000-001   # 그 시점의 변경을
 - 오래 남을 설계 결정을 했으면 `brain/ADR/` 에 ADR 노트를 더한다. 모두 작업과 함께 커밋한다.
 
 `brain/Main.md` 가 없으면 이 지시는 붙지 않는다.
+
+## 코드 영향 범위
+
+작업 저장소에 JS/TS 파일이 있으면 엔진이 import 를 거꾸로 따라가 바뀐 파일을 가져다 쓰는 파일을 센다.
+엔진이 따로 받은 typescript 로 import 문만 읽고, 작업 저장소의 코드는 실행하지 않는다.
+tsconfig 의 `extends`, `references`, `include` 를 따라갈 때도 저장소 안의 일반 파일만 읽는다(심볼릭 링크와 저장소 밖은 읽지 않는다).
+
+- 리뷰어와 테스터는 stdin 의 `## 영향 범위` 절로 받는다. 리뷰 코멘트 끝에 요약 한 줄이 남는다.
+- 일꾼은 고치기 전에 `node /tmp/agent-run/shared/impact.js -- <경로>...` 로 직접 확인한다.
+- 상태는 셋이다. `complete` 는 정적 import 로는 빠진 것이 없다는 뜻이고, `truncated` 는 목록이 잘렸다는 뜻이다.
+  `partial` 은 풀지 못한 import 나 추적하지 못한 파일이 있어 빠진 파일이 있을 수 있다는 뜻이다.
+- 테스트가 아닌 파일은 200개씩, 테스트는 가까운 것부터 200개까지만 싣는다. 넘으면 `truncated` 다.
+- 지워진 파일, 전역 선언이 든 파일(`.d.ts`, `declare global`, import/export 없는 `.ts`)이 바뀌면 `partial` 이다.
+- 테스트 표시는 파일 이름으로 고른다: `.test.` `.spec.` `.cy.` `.e2e.` `_test.` 가 든 이름, `__tests__/` 아래,
+  경로에 `src/` 가 없는 `test/` `tests/` `spec/` 아래. `fixtures`, `helpers`, `mocks`, `utils`, `support` 폴더는 뺀다.
+- 문자열 경로, 설정 파일, 다른 언어로 이어진 연결은 보지 못한다.
+- JS/TS 저장소가 아니거나 계산이 60초를 넘기거나 실패하면 절과 지시가 빠지고 작업은 그대로 간다.

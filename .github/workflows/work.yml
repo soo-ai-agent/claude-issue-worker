@@ -75,6 +75,7 @@ jobs:
           python3 -c 'import yaml' || pip install pyyaml
           rm -rf /tmp/engine && git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
           npm install -g @anthropic-ai/claude-code
+          npm install --prefix /tmp --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.9.3 || echo "⚠ typescript 를 받지 못했어요 — 영향 범위 없이 계속"
       - name: 일꾼
         timeout-minutes: 27
         run: |

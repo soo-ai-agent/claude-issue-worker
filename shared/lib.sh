@@ -551,6 +551,44 @@ save_diff() {
   head -c "$DIFF_MAX_BYTES" /tmp/diff.full > /tmp/diff.patch
 }
 
+# 대상 저장소의 글을 다루는 명령을 엔진의 비밀 없이 돌린다(테스트 명령, 영향 범위 계산)
+without_secrets() {
+  local secrets=(-u GITHUB_TOKEN -u CLAUDE_CODE_OAUTH_TOKEN -u CLAUDE_SKILLS_TOKEN -u CLAUDE_MCP_ENV) name
+  for name in ${MCP_ENV_NAMES:-}; do
+    secrets+=(-u "$name")
+  done
+  env "${secrets[@]}" "$@"
+}
+
+# 바뀐 파일을 import 하는 파일을 /tmp/impact.md 에 적는다. 리뷰어와 테스터가 stdin 의 절로 받는다.
+# 계산하지 못해도 작업은 막지 않는다: 파일을 지우고 이유 한 줄만 남긴다.
+# 지워진 파일도 넘긴다: 계산기가 「지워졌거나 목록에 없음」으로 세어 partial 로 답한다
+save_impact() {
+  local target_branch="$1" codes reason
+  rm -f /tmp/impact.md
+  : > /tmp/impact.err
+  git diff --name-only -z "origin/${target_branch}...HEAD" 2>> /tmp/impact.err \
+    | without_secrets timeout 60 node "$SHARED_DIR/impact.js" --stdin0 > /tmp/impact.md 2>> /tmp/impact.err
+  codes="${PIPESTATUS[*]}"
+  case "$codes" in
+    "0 0")
+      # 문서만 바꾼 PR 처럼 추적할 것이 없으면 「빠졌을 수 있음」 잡음만 되니 싣지 않는다.
+      # 지워진 파일이 있으면 그 파일을 쓰던 곳이 깨질 수 있어 그대로 싣는다
+      if head -n 1 /tmp/impact.md | grep -q "추적한 것 0개 → 영향 0개" && grep -q "지워졌거나 목록에 없음 0" /tmp/impact.md; then
+        rm -f /tmp/impact.md
+        echo "영향 범위: 바뀐 파일 중 import 를 추적할 파일이 없어요 — 싣지 않음"
+        return 0
+      fi
+      echo "영향 범위: $(head -n 1 /tmp/impact.md)"; return 0 ;;
+    "0 2") reason="JS/TS 저장소가 아니거나 typescript 가 없어요" ;;
+    "0 124") reason="60초 안에 끝나지 않았어요" ;;
+    *) reason="실패(종료 코드 ${codes}): $(grep -m 1 . /tmp/impact.err | cut -c 1-300 || true)" ;;
+  esac
+  rm -f /tmp/impact.md
+  echo "영향 범위는 계산하지 않았어요 — ${reason} — 작업은 계속"
+  return 0
+}
+
 changed_settings_files() {
   local start_commit="$1"
   # shellcheck disable=SC2086
@@ -653,6 +691,11 @@ print_diff_and_request() {
   echo
   echo "## PR 요청"
   cat /tmp/request.md
+  if [ -s /tmp/impact.md ]; then
+    echo
+    echo "## 영향 범위"
+    cat /tmp/impact.md
+  fi
 }
 
 LIMIT_LABEL=claude-limit

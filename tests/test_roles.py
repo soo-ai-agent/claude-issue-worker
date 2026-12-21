@@ -17,6 +17,11 @@ import yaml
 ENGINE = Path(__file__).resolve().parent.parent
 FAKES = Path(__file__).resolve().parent / "bin"
 TESTER_SETTINGS = 'CLAUDE_TEST_COMMAND: "true"\nCLAUDE_TEST_PATHS: "tests/*"\n'
+TS_FILES = {"src/a.ts": "export const a = 1\n", "src/b.ts": 'import { a } from "./a"\n'}
+TS_CHANGE = {"src/a.ts": "export const a = 2\n"}
+# 일꾼은 /tmp/agent-run/shared 에서, 나머지는 엔진 폴더에서 typescript 를 찾는다
+HAS_TYPESCRIPT = all(subprocess.run(["node", "-e", "require('typescript')"], cwd=folder, capture_output=True).returncode == 0
+                     for folder in (ENGINE / "shared", "/tmp"))
 REVIEW_COMMENT = {"body": "## 🔍 Claude 코드 리뷰 — 수정\n\n지적"}
 TEST_FAILED_COMMENT = {"body": "## 🧪 Claude 테스트 — ❌ 실패\n\n실패"}
 
@@ -26,6 +31,7 @@ class Run:
         self.status = status
         self.calls = (sim / "calls").read_text().splitlines()
         self.claude_calls = (sim / "claude-calls").read_text().splitlines()
+        self.claude_stdin = (sim / "claude-stdin").read_text() if (sim / "claude-stdin").exists() else ""
         refs = subprocess.run(["git", "-C", str(sim / "origin.git"), "for-each-ref", "--format=%(refname:short)"],
                               capture_output=True, text=True, check=True).stdout.split()
         self.remote_files = {ref: subprocess.run(
@@ -67,7 +73,10 @@ class RolesTest(unittest.TestCase):
             subprocess.run(git + commands, check=True)
         (self.repo / "app.txt").write_text("x\n")
         for path, text in (feat_files or {}).items():
-            (self.repo / path).write_text(text)
+            if text is None:
+                (self.repo / path).unlink()
+            else:
+                (self.repo / path).write_text(text)
         for commands in (["add", "-A"], ["commit", "-qm", "feat"], ["push", "-q", "origin", "feat"]):
             subprocess.run(git + commands, check=True)
 
@@ -121,6 +130,95 @@ class RolesTest(unittest.TestCase):
                 run = self.work_on_issue(files=files, CLAUDE_WRITES="src/a.ts")
 
                 self.assertEqual("brain/개발일지/" in "\n".join(run.claude_calls), expected)
+
+    @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
+    def test_JS_TS_저장소일_때만_일꾼에게_영향_범위_명령을_알린다(self):
+        for files, has_tester, expected in ((TS_FILES, False, True), (TS_FILES, True, True), (None, False, False)):
+            with self.subTest(files=files, has_tester=has_tester):
+                self.setUp()
+                run = self.work_on_issue(files=files, has_tester=has_tester, CLAUDE_WRITES="src/c.py")
+
+                calls = "\n".join(run.claude_calls)
+                self.assertEqual("## 영향 범위 확인" in calls, expected)
+                # 지시문의 명령은 허용 무늬와 같은 글자로 시작해야 승인 없이 돈다
+                self.assertEqual("`node /tmp/agent-run/shared/impact.js -- " in calls, expected)
+                self.assertEqual("그 테스트를 실행해라" in calls, expected and not has_tester)
+                self.assertIn("Bash(node /tmp/agent-run/shared/impact.js:*)", calls)
+
+    @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
+    def test_JS_TS_저장소일_때만_리뷰어에게_영향_범위를_싣고_코멘트에_요약을_남긴다(self):
+        for files, feat_files, expected in ((TS_FILES, TS_CHANGE, True), (None, None, False)):
+            with self.subTest(files=files):
+                self.setUp()
+                run = self.run_role("review", "--pr", "17", has_tester=False, files=files, feat_files=feat_files,
+                                    CLAUDE_SAYS="VERDICT: APPROVED")
+
+                review = [call for call in run.calls if call.startswith("POST issues/17/comments") and "## 🔍" in call]
+                self.assertEqual("## 영향 범위\n" in run.claude_stdin, expected)
+                self.assertEqual("- 1홉 src/b.ts" in run.claude_stdin, expected)
+                self.assertEqual("'영향 범위' 절" in "\n".join(run.claude_calls), expected)
+                self.assertEqual("\\n\\n---\\n\\n영향 범위: 바뀐 파일 2개 중 추적한 것 1개 → 영향 1개" in review[0], expected)
+                self.assertEqual("영향 범위: 바뀐 파일 2개" in run.stdout, expected)
+
+    @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
+    def test_JS_TS_저장소일_때만_테스터에게_영향_범위를_싣는다(self):
+        for files, feat_files, expected in ((TS_FILES, TS_CHANGE, True), (None, None, False)):
+            with self.subTest(files=files):
+                self.setUp()
+                run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, files=files, feat_files=feat_files,
+                                    CLAUDE_SAYS="VERDICT: PASSED")
+
+                self.assertEqual("## 영향 범위\n" in run.claude_stdin, expected)
+                self.assertEqual("- 1홉 src/b.ts" in run.claude_stdin, expected)
+                self.assertEqual("'영향 범위' 절" in "\n".join(run.claude_calls), expected)
+
+    @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
+    def test_테스터가_Claude_를_부르지_않으면_영향_범위를_계산하지_않는다(self):
+        run = self.run_role("test", "--pr", "17", "--command-only", settings=TESTER_SETTINGS, files=TS_FILES,
+                            feat_files=TS_CHANGE)
+
+        self.assertEqual(run.status, 0)
+        self.assertNotIn("영향 범위", run.stdout)
+
+    @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
+    def test_지워진_파일도_영향_범위_계산에_넘긴다(self):
+        files = {**TS_FILES, "src/gone.ts": "export const gone = 1\n"}
+        run = self.run_role("review", "--pr", "17", has_tester=False, files=files, feat_files={"src/gone.ts": None},
+                            CLAUDE_SAYS="VERDICT: APPROVED")
+
+        self.assertIn("지워졌거나 목록에 없음 1", run.claude_stdin)
+        self.assertIn("상태: partial", run.claude_stdin)
+
+    def test_문서만_바꾼_PR_에는_영향_범위를_싣지_않는다(self):
+        run = self.run_role("review", "--pr", "17", has_tester=False, files=TS_FILES, feat_files={"NOTES.md": "메모\n"},
+                            CLAUDE_SAYS="VERDICT: APPROVED")
+
+        self.assertNotIn("## 영향 범위", run.claude_stdin)
+        self.assertIn("싣지 않음", run.stdout)
+
+    def test_영향_범위_계산이_오류로_끝나면_이유를_로그에_남긴다(self):
+        broken = self.sim / "broken"
+        broken.mkdir()
+        (broken / "timeout").write_text("#!/bin/bash\ncat > /dev/null\necho '영향 범위 계산 오류: 부서짐' >&2\necho 'Node.js v22' >&2\nexit 1\n")
+        (broken / "timeout").chmod(0o755)
+        run = self.run_role("review", "--pr", "17", has_tester=False, files=TS_FILES, feat_files=TS_CHANGE,
+                            CLAUDE_SAYS="VERDICT: APPROVED", PATH=f"{broken}:{FAKES}:{os.environ['PATH']}")
+
+        self.assertIn("실패(종료 코드 0 1): 영향 범위 계산 오류: 부서짐 — 작업은 계속", run.stdout)
+        self.assertTrue(run.labeled("claude-ci"))
+
+    def test_영향_범위_계산이_실패해도_리뷰어가_판정_코멘트를_올린다(self):
+        slow = self.sim / "slow"
+        slow.mkdir()
+        (slow / "timeout").write_text("#!/bin/bash\ncat > /dev/null\nexit 124\n")
+        (slow / "timeout").chmod(0o755)
+        run = self.run_role("review", "--pr", "17", has_tester=False, files=TS_FILES, feat_files=TS_CHANGE,
+                            CLAUDE_SAYS="VERDICT: APPROVED", PATH=f"{slow}:{FAKES}:{os.environ['PATH']}")
+
+        self.assertEqual(run.status, 0)
+        self.assertIn("60초 안에 끝나지 않았어요", run.stdout)
+        self.assertNotIn("영향 범위", run.claude_stdin + "\n".join(run.claude_calls))
+        self.assertTrue(run.labeled("claude-ci"))
 
     def test_일꾼은_한_일을_활동_코멘트에_올린다(self):
         run = self.work_on_issue(CLAUDE_WRITES="src/a.ts")

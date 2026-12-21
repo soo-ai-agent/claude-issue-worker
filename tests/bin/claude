@@ -17,7 +17,7 @@ require("fs").writeFileSync(process.argv[1], JSON.stringify(result));
 ' "$json_path" "${EVAL_PASS:-1}"
   exit 0
 fi
-cat > /dev/null
+cat > "$SIM/claude-stdin"
 echo "$*" >> "$SIM/claude-calls"
 env | grep "^MCP_" >> "$SIM/claude-env"
 for file in ${CLAUDE_WRITES:-}; do

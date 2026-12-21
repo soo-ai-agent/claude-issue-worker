@@ -42,6 +42,7 @@ flowchart TD
 
 저장소에 `specs/` 폴더가 있으면 그 안의 스펙을 완료 기준으로 삼으라고 Claude 에게 알린다.
 `CLAUDE_DEV_MODE: "tdd"` 면 TDD 순서를, `brain/Main.md` 가 있으면 개발일지와 ADR 을 남기라고 알린다.
+JS/TS 저장소면 고칠 파일을 import 하는 파일을 `shared/impact.js` 로 먼저 확인하라고 알린다.
 자세한 내용은 [하네스](../docs/harness.md)에 있다.
 
 ## 파일
