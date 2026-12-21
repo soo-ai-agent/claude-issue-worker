@@ -184,5 +184,23 @@ class PermissionLookupTest(unittest.TestCase):
                 github.can_write("maintainer")
 
 
+class DecisionLogTest(unittest.TestCase):
+    def test_건너뛴_이유를_한_줄씩_남긴다(self):
+        import importlib.machinery
+        import importlib.util
+        loader = importlib.machinery.SourceFileLoader("dispatch", str(Path(__file__).resolve().parent.parent / "dispatch"))
+        dispatch = importlib.util.module_from_spec(importlib.util.spec_from_loader("dispatch", loader))
+        loader.exec_module(dispatch)
+        working = github.Issue(5, "t", "b", ("claude", "claude-sent", "claude-working"), (),
+                               datetime.now(timezone.utc))
+        waiting = github.Issue(7, "t", DONE_CRITERIA, ("claude",), (), None)
+        with mock.patch.object(dispatch, "read_claude_issues", return_value=[working, waiting]), \
+                mock.patch.object(dispatch, "github_api", return_value=[]), \
+                mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            dispatch.main()
+        self.assertIn("issue #5: 건너뜀 — 이미 착수했고 사람 답이 없어요", err.getvalue())
+        self.assertIn("issue #7: 건너뜀 — 작업 중인 이슈 #5 가 있어요", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

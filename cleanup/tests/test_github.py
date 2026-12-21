@@ -50,5 +50,24 @@ class AllPagesTest(unittest.TestCase):
         self.assertEqual(api.call_args_list[0].args[0], "issues?state=open&per_page=100&page=1")
 
 
+class DecisionLogTest(unittest.TestCase):
+    def test_정리할_것이_없으면_확인한_수를_남긴다(self):
+        import contextlib
+        import importlib.machinery
+        import importlib.util
+        import io
+        loader = importlib.machinery.SourceFileLoader("cleanup", str(Path(__file__).resolve().parent.parent / "cleanup"))
+        cleanup = importlib.util.module_from_spec(importlib.util.spec_from_loader("cleanup", loader))
+        loader.exec_module(cleanup)
+        issue = {"number": 4, "labels": [{"name": "claude-working"}]}
+        pages = {"issues?labels=claude,claude-sent&state=open": [issue], "pulls?state=open": []}
+        out = io.StringIO()
+        with mock.patch.object(cleanup, "all_pages", side_effect=pages.get), \
+                mock.patch.object(cleanup, "issue_is_working", return_value=True), contextlib.redirect_stdout(out):
+            cleanup.main()
+        self.assertIn("issue #4: 작업 중이라 건너뜀", out.getvalue())
+        self.assertIn("정리할 것이 없어요 (이슈 1개, PR 0개 확인)", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

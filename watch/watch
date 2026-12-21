@@ -8,7 +8,7 @@
        통과하면(CI 가 없어도) 병합 관문을 봅니다.
 
 병합 관문(CLAUDE_AUTO_MERGE):
-    off      관문을 보지 않고 통과 라벨만 붙입니다. 병합는 사람이 합니다.
+    off      관문을 보지 않고 통과 라벨만 붙입니다. 병합은 사람이 합니다.
     observe  기본. 관문을 보고 결과를 코멘트로 남기지만 병합하지 않습니다.
     on       관문을 모두 지나면 리뷰한 커밋 그대로 병합합니다. 예전 값 "true" 도 on 입니다.
 """
@@ -59,13 +59,21 @@ class Mode:
 def main() -> int:
     settings: dict[str, str] = read_settings()
     now: datetime = datetime.now(timezone.utc)
-    for item in open_items(LIMIT_LABEL):
-        resume_if_reset(item["number"], now)
-    for item in open_items(CI_LABEL):
+    limited: list[dict] = open_items(LIMIT_LABEL)
+    ci_items: list[dict] = open_items(CI_LABEL)
+    print(f"한도 라벨 {len(limited)}건, CI 대기({CI_LABEL}) {len(ci_items)}건을 봐요 — "
+          f"PR 뒤 자동화 {settings.get('CLAUDE_AFTER_PR', 'on')}, "
+          f"자동 병합 {merge_mode(settings.get('CLAUDE_AUTO_MERGE', Mode.OBSERVE))}", file=sys.stderr)
+    time_zone = setting_time_zone(settings) if limited else timezone.utc
+    for item in limited:
+        resume_if_reset(item["number"], now, time_zone)
+    for item in ci_items:
         if "pull_request" not in item:
             continue
         # PR 뒤 자동화를 끄면 CI 도 관문도 보지 않고 사람에게 넘겨요
         if settings.get("CLAUDE_AFTER_PR", "on") == "off":
+            print(f"PR #{item['number']}: PR 뒤 자동화(CLAUDE_AFTER_PR) 가 꺼져 CI 를 보지 않고 claude-passed 를 붙여요",
+                  file=sys.stderr)
             set_step_label(item["number"], "claude-passed")
             continue
         watch_ci(item["number"], settings, now)
@@ -213,20 +221,21 @@ def resume_mark(comments: list[dict]) -> tuple[int, int] | None:
     return None
 
 
-def resume_if_reset(number: int, now: datetime) -> None:
+def resume_if_reset(number: int, now: datetime, time_zone: ZoneInfo | timezone = timezone.utc) -> None:
     mark: tuple[int, int] | None = resume_mark(all_pages(f"issues/{number}/comments"))
     if mark is None:
-        print(f"#{number} 한도 라벨이 있지만 재개 표시가 없어요 — 라벨만 떼요", file=sys.stderr)
+        print(f"#{number}: 한도 라벨이 있지만 재개 표시가 없어요 — 라벨만 떼요", file=sys.stderr)
         github_api(f"issues/{number}/labels/{LIMIT_LABEL}", method="DELETE")
         return
     reset_epoch, run_id = mark
     if now.timestamp() < reset_epoch:
-        print(f"#{number} 한도 리셋 대기", file=sys.stderr)
+        reset_at: str = datetime.fromtimestamp(reset_epoch, time_zone).strftime("%m-%d %H:%M")
+        print(f"#{number}: 한도 리셋 시각 {reset_at} 전이라 기다려요", file=sys.stderr)
         return
     github_api(f"actions/runs/{run_id}/rerun", method="POST")
     github_api(f"issues/{number}/labels/{LIMIT_LABEL}", method="DELETE")
     write_comment(number, f"▶️ 사용량 한도가 풀려 멈췄던 실행을 다시 돌려요 — 실행 {run_id}")
-    print(f"#{number} 실행 {run_id} 다시 돌림", file=sys.stderr)
+    print(f"#{number}: 한도 리셋 시각이 지나 다시 돌렸어요 — run {run_id}", file=sys.stderr)
 
 
 # ── CI ───────────────────────────────────────────────
@@ -269,7 +278,12 @@ def watch_ci(number: int, settings: dict[str, str], now: datetime) -> None:
                           if not is_engine_check(check, engine_runs)]
     statuses: list[dict] = github_api(f"commits/{sha}/status")["statuses"]
     result, failed = ci_result(checks, statuses)
-    print(f"PR #{number} CI {result}", file=sys.stderr)
+    passed: int = (sum(1 for check in checks if check["conclusion"] == "success")
+                   + sum(1 for status in statuses if status["state"] == "success"))
+    waiting: int = (sum(1 for check in checks if check["status"] != "completed")
+                    + sum(1 for status in statuses if status["state"] == "pending"))
+    counts: str = f"성공 {passed} · 대기 {waiting}" + (f" · 실패 {len(failed)}" if failed else "")
+    print(f"PR #{number}: CI {result} — 검사 {counts}", file=sys.stderr)
     if result == "failure":
         ask_fix_after_ci(pr, failed, settings)
     elif result == "success":
@@ -305,10 +319,12 @@ def ask_fix_after_ci(pr: dict, failed: list[dict], settings: dict[str, str]) -> 
                       if is_bot(comment) and (comment.get("body") or "").startswith(CI_FIX_TITLE))
     names: str = ", ".join(check["name"] for check in failed)
     if rounds >= max_rounds:
+        print(f"PR #{number}: 멈춤 — 고치기를 이미 {rounds}/{max_rounds}번 해서 사람에게 넘겨요", file=sys.stderr)
         write_comment(number, f"⚠️ CI 가 실패했어요({names}). 고치기를 {rounds}번 했으니 사람이 이어받아 주세요.")
         set_step_label(number, "claude-halted")
         return
     request: str = ci_fix_request(failed, f"{rounds + 1}/{max_rounds}")
+    print(f"PR #{number}: 고치기 요청 {rounds + 1}/{max_rounds} 을 보내요 ({names})", file=sys.stderr)
     write_comment(number, request)
     inputs: dict[str, str] = {"node": "fix", "prompt": request, "branch": pr["head"]["ref"],
                               "context_type": "pr", "context_number": str(number)}
@@ -386,10 +402,11 @@ def run_gate(pr: dict, settings: dict[str, str], now: datetime) -> None:
     number: int = pr["number"]
     mode: str = merge_mode(settings.get("CLAUDE_AUTO_MERGE", Mode.OBSERVE))
     if mode == Mode.OFF:
+        print(f"PR #{number}: 자동 병합이 꺼져(off) 관문 없이 claude-passed 를 붙여요", file=sys.stderr)
         set_step_label(number, "claude-passed")
         return
     if pr.get("mergeable") is None:
-        print(f"PR #{number} GitHub 이 아직 병합 가능 여부를 계산 중 — 다음에 봐요", file=sys.stderr)
+        print(f"PR #{number}: GitHub 이 아직 병합 가능 여부를 계산 중 — 다음에 봐요", file=sys.stderr)
         return
     time_zone = setting_time_zone(settings)
     file_names: list[str] = [file["filename"] for file in all_pages(f"pulls/{number}/files")]
@@ -398,13 +415,17 @@ def run_gate(pr: dict, settings: dict[str, str], now: datetime) -> None:
                          merged_today(now, time_zone), default_branch, settings)
     passed: bool = all(ok for _, ok in checks)
     lines: list[str] = [f"- {'✅' if ok else '❌'} {text}" for text, ok in checks]
+    for text, ok in checks:
+        print(f"PR #{number}: 관문 {'✓' if ok else '✗'} {text}", file=sys.stderr)
     if not passed:
-        outcome = "걸린 항목이 있어 병합는 사람이 해요."
+        outcome = "걸린 항목이 있어 병합은 사람이 해요."
     elif mode == Mode.OBSERVE:
-        outcome = "관찰 모드예요 — 켜져 있었다면 자동으로 병합했을 거예요. 병합는 사람이 해요."
+        outcome = "관찰 모드예요 — 켜져 있었다면 자동으로 병합했을 거예요. 병합은 사람이 해요."
     else:
         outcome = f"모두 지났어요 — {pr['head']['sha'][:7]} 를 병합해요."
     write_comment(number, "\n".join([f"{GATE_TITLE} ({mode})", "", *lines, "", outcome]))
+    if not passed or mode != Mode.ON:
+        print(f"PR #{number}: claude-passed 를 붙여요 — {outcome}", file=sys.stderr)
     set_step_label(number, "claude-passed")
     if not passed or mode != Mode.ON:
         return
@@ -412,9 +433,11 @@ def run_gate(pr: dict, settings: dict[str, str], now: datetime) -> None:
         github_api(f"pulls/{number}/merge", method="PUT",
                    data={"merge_method": settings.get("CLAUDE_MERGE_METHOD", "merge"), "sha": pr["head"]["sha"]})
     except urllib.error.HTTPError as error:
+        print(f"⚠ PR #{number}: 병합하지 못했어요({error.code}) — 멈춤(claude-halted)", file=sys.stderr)
         write_comment(number, f"⚠️ 관문은 지났지만 병합하지 못했어요({error.code}). 다시 시도하지 않아요 — 사람이 확인해 주세요.")
         set_step_label(number, "claude-halted")
         return
+    print(f"PR #{number}: 관문을 모두 지나 {pr['head']['sha'][:7]} 를 병합했어요", file=sys.stderr)
     # github.token 으로 머지한 push 는 claude-eval 을 띄우지 않아요. 스킬이 바뀐 채 기본 브랜치에 들어갔으면 직접 띄워 결과를 쌓아요.
     # 다른 브랜치로 머지했으면 기본 브랜치에는 아직 변경이 없어, 띄우면 예전 스킬로 latest 를 덮어요
     skills_changed: bool = any(name.startswith((".claude/skills/", ".claude/evals/")) for name in file_names)
@@ -423,7 +446,7 @@ def run_gate(pr: dict, settings: dict[str, str], now: datetime) -> None:
         try:
             github_api(f"actions/workflows/{workflow}/dispatches", method="POST", data={"ref": default_branch})
         except urllib.error.HTTPError as error:
-            print(f"Eval({workflow})을 띄우지 못했어요({error.code})", file=sys.stderr)
+            print(f"⚠ Eval({workflow})을 띄우지 못했어요({error.code})", file=sys.stderr)
 
 
 if __name__ == "__main__":

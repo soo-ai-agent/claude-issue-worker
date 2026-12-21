@@ -113,3 +113,21 @@ class GithubApiUrlTest(unittest.TestCase):
         finally:
             watch.OPENER = original
         self.assertFalse(seen[0].endswith("/"), seen[0])
+
+
+class DecisionLogTest(unittest.TestCase):
+    def test_관문_항목마다_통과_여부와_이유를_남긴다(self):
+        import contextlib
+        import io
+        from datetime import datetime, timezone
+        from unittest import mock
+        err = io.StringIO()
+        with mock.patch.object(watch, "all_pages", return_value=[]), \
+                mock.patch.object(watch, "github_api", return_value={"default_branch": "main"}), \
+                mock.patch.object(watch, "merged_today", return_value=0), \
+                mock.patch.object(watch, "write_comment"), mock.patch.object(watch, "set_step_label"), \
+                contextlib.redirect_stderr(err):
+            watch.run_gate(pr(mergeable=True), {}, datetime.now(timezone.utc))
+        self.assertIn("PR #17: 관문 ✗ 리뷰한 커밋이 지금 커밋과 같음", err.getvalue())
+        self.assertIn("PR #17: 관문 ✓ 바뀐 줄 15 ≤ 500", err.getvalue())
+        self.assertIn("PR #17: claude-passed 를 붙여요 — 걸린 항목이 있어", err.getvalue())

@@ -18,8 +18,19 @@ ISSUE_BRANCH_START: str = "claude/issue-"
 
 
 def main() -> None:
-    close_merged_issues()
-    close_prs_of_closed_issues()
+    issues: int = close_merged_issues()
+    prs: int = close_prs_of_closed_issues()
+    if not DONE:
+        print(f"정리할 것이 없어요 (이슈 {issues}개, PR {prs}개 확인)")
+
+
+DONE: list[str] = []  # 이번에 정리한 것
+
+
+def report(line: str, done: bool = False) -> None:
+    print(line)
+    if done:
+        DONE.append(line)
 
 
 def issue_is_working(issue: dict) -> bool:
@@ -65,33 +76,48 @@ def has_merged_pr(prs: list[dict]) -> bool:
     return False
 
 
-def close_merged_issues() -> None:
-    """머지된 PR 이 있는데 열려 있는 이슈를 닫습니다. PR 설명에 Closes 가 없던 경우를 보완합니다."""
-    for issue in all_pages("issues?labels=claude,claude-sent&state=open"):
-        if "pull_request" in issue:
-            continue
+def close_merged_issues() -> int:
+    """머지된 PR 이 있는데 열려 있는 이슈를 닫습니다. PR 설명에 Closes 가 없던 경우를 보완합니다.
+
+    Returns:
+        확인한 이슈 수.
+    """
+    issues: list[dict] = [issue for issue in all_pages("issues?labels=claude,claude-sent&state=open")
+                          if "pull_request" not in issue]
+    print(f"착수한 열린 이슈 {len(issues)}개를 봐요")
+    for issue in issues:
         number: int = issue["number"]
         if issue_is_working(issue):
+            report(f"issue #{number}: 작업 중이라 건너뜀")
             continue
         branch: str = f"{ISSUE_BRANCH_START}{number}"
         if branch_prs(branch, "open"):
+            report(f"issue #{number}: 열린 PR 이 있어 그대로 둬요")
             continue
         closed_prs: list[dict] = branch_prs(branch, "closed")
         if not has_merged_pr(closed_prs):
+            report(f"issue #{number}: 병합된 PR 이 없어 그대로 둬요")
             continue
         github_api(f"issues/{number}/comments", method="POST",
              data={"body": "✅ 연결된 PR 이 머지되어 있어 이슈를 닫아요."})
         github_api(f"issues/{number}", method="PATCH", data={"state": "closed"})
-        print(f"issue #{number} 머지 확인: 마감")
+        merged: int = next(pr["number"] for pr in closed_prs if pr["merged_at"] is not None)
+        report(f"issue #{number}: PR #{merged} 이 병합돼 닫았어요", done=True)
+    return len(issues)
 
 
-def close_prs_of_closed_issues() -> None:
+def close_prs_of_closed_issues() -> int:
     """이슈가 닫힌 claude/issue-N 의 열린 PR 은 폐기된 작업이라 닫습니다.
 
     변경 내용은 닫힌 PR 화면에 그대로 남으므로 브랜치도 함께 지웁니다.
     포크에서 온 PR 과 사람 브랜치의 PR 은 건드리지 않습니다.
+
+    Returns:
+        확인한 PR 수.
     """
-    for pr in all_pages("pulls?state=open"):
+    prs: list[dict] = all_pages("pulls?state=open")
+    print(f"열린 PR {len(prs)}개를 봐요")
+    for pr in prs:
         branch: str = pr["head"]["ref"]
         head_repository: dict | None = pr["head"]["repo"]
         if head_repository is None:
@@ -106,16 +132,20 @@ def close_prs_of_closed_issues() -> None:
         try:
             issue: dict = github_api(f"issues/{issue_number}")
         except urllib.error.HTTPError:
+            report(f"PR #{pr['number']}: 이슈 #{issue_number} 를 읽지 못해 건너뜀")
             continue
         if issue["state"] != "closed":
+            report(f"PR #{pr['number']}: 이슈 #{issue_number} 가 열려 있어 그대로 둬요")
             continue
         if issue_is_working(issue):
+            report(f"PR #{pr['number']}: 이슈 #{issue_number} 가 작업 중이라 건너뜀")
             continue
         github_api(f"issues/{pr['number']}/comments", method="POST",
              data={"body": f"🧹 연결된 이슈 #{issue_number} 가 닫혀 있어 PR 도 닫아요. 변경 내용은 이 PR 에 남아요."})
         github_api(f"pulls/{pr['number']}", method="PATCH", data={"state": "closed"})
         github_api(f"git/refs/heads/{branch}", method="DELETE")
-        print(f"PR #{pr['number']} 닫음 (이슈 #{issue_number} 닫힘), 브랜치 {branch} 삭제")
+        report(f"PR #{pr['number']}: 이슈 #{issue_number} 가 닫혀 닫고 브랜치 {branch} 를 지웠어요", done=True)
+    return len(prs)
 
 
 if __name__ == "__main__":
