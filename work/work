@@ -49,6 +49,7 @@ main() {
   remember_task_tag_and_issue_number
   trap remove_working_label EXIT
 
+  stage "1/4 준비 — 작업 브랜치와 지시문"
   choose_role
   stop_if_uncommitted_changes
   switch_to_work_branch
@@ -59,10 +60,12 @@ main() {
   start_activity_comment "$CLAUDE_CONTEXT_NUMBER" 일꾼
   write_plan_to_issue
   write_prompt_comment "$CLAUDE_CONTEXT_NUMBER" 일꾼 /tmp/prompt.txt
+  stage "3/4 구현 — Claude 가 코드를 고쳐요" | tee -a /tmp/claude-activity.txt
   run_claude
   finish_activity_comment
   stop_if_usage_limit "$CLAUDE_CONTEXT_NUMBER"
 
+  stage "4/4 올리기 — 남은 변경, push, PR"
   move_spec_to_issue
   commit_remaining_changes
 
@@ -70,6 +73,11 @@ main() {
   write_result_comment
 
   exit "$CLAUDE_EXIT_CODE"
+}
+
+# 로그와 활동 코멘트에 단계 머리줄을 찍는다. 대시보드가 「── n/m」 줄마다 구획을 나눈다
+stage() {
+  echo "── $*"
 }
 
 read_options() {
@@ -308,7 +316,7 @@ write_plan_to_issue() {
     return 0
   fi
   write_plan_prompt
-  echo "── 계획을 세워요" | tee -a /tmp/claude-activity.txt
+  stage "2/4 계획 — 무엇을 어떻게 고칠지 정해요" | tee -a /tmp/claude-activity.txt
   if ! ask_claude_for_plan; then
     echo "⚠ 계획을 세우지 못했어요 — 계획 없이 구현합니다"
     return 0

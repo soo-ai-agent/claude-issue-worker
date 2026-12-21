@@ -21,3 +21,39 @@ describe("tidyRemoteLines", () => {
     expect(splitSections(lines).map((section) => section.title)).toEqual(["git 출력"]);
   });
 });
+
+describe("splitSections 단계", () => {
+  it("── n/m 단계 줄은 다음 단계 줄까지 Claude 호출과 git 출력을 모두 담아요", () => {
+    const sections = splitSections(logLines([
+      "── 1/4 준비 — 작업 브랜치와 지시문",
+      "노드: code (역할 없음)",
+      "Switched to a new branch 'claude/issue-9'",
+      "── 2/4 계획 — 무엇을 어떻게 고칠지 정해요",
+      "→ Read  src/cart.js",
+      "✅ 완료  (턴 4)",
+      "── 3/4 구현 — Claude 가 코드를 고쳐요",
+      "→ Edit  src/cart.js",
+      "To https://github.com/o/r",
+      "✅ 완료  (턴 9)",
+      "── 4/4 올리기 — 남은 변경, push, PR",
+      "PR #10 생성됨 (claude/issue-9 → main)",
+    ]));
+    expect(sections.map((section) => [section.title, section.lines.length])).toEqual([
+      ["1/4 준비 — 작업 브랜치와 지시문", 3],
+      ["2/4 계획 — 무엇을 어떻게 고칠지 정해요", 3],
+      ["3/4 구현 — Claude 가 코드를 고쳐요", 4],
+      ["4/4 올리기 — 남은 변경, push, PR", 2],
+    ]);
+  });
+
+  it("단계 줄이 없는 예전 일꾼 로그는 계획 다음 호출을 구현으로 불러요", () => {
+    const sections = splitSections(logLines([
+      "── 계획을 세워요",
+      "→ Read  src/cart.js",
+      "✅ 완료  (턴 4)",
+      "→ Edit  src/cart.js",
+      "✅ 완료  (턴 9)",
+    ]));
+    expect(sections.map((section) => section.title)).toEqual(["계획을 세워요 · Claude 호출 1", "구현 · Claude 호출 2"]);
+  });
+});

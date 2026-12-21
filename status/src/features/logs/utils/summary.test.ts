@@ -171,7 +171,7 @@ test("줄 종류를 가리고 구획으로 나눈다", () => {
   expect(lineKind(logLines(["✔ RangeError 를 던진다"])[0])).toBe(LineKind.TEST);
   expect(lineKind(logLines(["PR #8: 관문 ✓ 리뷰 승인"])[0])).toBe(LineKind.DECISION);
   expect(splitSections(lines).map((section) => [section.title, section.lines.length])).toEqual([
-    ["진행", 1], ["git 출력", 1], ["계획을 세워요 · Claude 호출 1", 4], ["Claude 호출 2", 7], ["git 출력", 3], ["진행", 2],
+    ["진행", 1], ["git 출력", 1], ["계획을 세워요 · Claude 호출 1", 4], ["구현 · Claude 호출 2", 7], ["git 출력", 3], ["진행", 2],
   ]);
   expect(splitSections(logLines(TEST)).map((section) => section.title)).toEqual(["Claude 호출 1", "보고서", "테스트 출력", "git 출력", "진행"]);
 });

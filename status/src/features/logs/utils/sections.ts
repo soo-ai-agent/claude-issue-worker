@@ -21,6 +21,9 @@ export interface LogSection {
 const GIT_PATTERN: RegExp = /^(To |From |remote:|https?:\/\/\S+$|Switched to |Already up to date|branch '| \* (branch|\[new)|\s+[0-9a-f]{7,}\.\.[0-9a-f]{7,}\s)/;
 const TEST_PATTERN: RegExp = /^(✔|ℹ|> |테스트 명령 종료 코드)/;
 
+// 엔진이 찍는 단계 머리줄 "── 1/4 준비 — …" 의 제목 부분
+export const STAGE_PATTERN: RegExp = /^(\d+)\/(\d+)\s/;
+
 const REMOTE_PATTERN: RegExp = /^remote:\s*(.*)$/;
 
 /**
@@ -84,7 +87,13 @@ export function splitSections(lines: readonly LogLine[]): LogSection[] {
     const current = sections.at(-1);
     const isClaude: boolean = kind === LineKind.TOOL || kind === LineKind.SAID || kind === LineKind.DONE;
     if (kind === LineKind.SECTION) {
-      sections.push({ title: line.text.slice(3).trim(), lines: [line], block: "named" });
+      const title: string = line.text.slice(3).trim();
+      // "── 2/4 계획" 같은 단계 줄은 다음 단계 줄까지 모든 줄을 담아요
+      sections.push({ title: title, lines: [line], block: STAGE_PATTERN.test(title) ? "stage" : "named" });
+      continue;
+    }
+    if (current?.block === "stage") {
+      current.lines.push(line);
       continue;
     }
     // 테스터·리뷰어가 ✅ 완료 뒤에 남기는 보고서. 「진행」보다 이름이 또렷해요
@@ -108,7 +117,9 @@ export function splitSections(lines: readonly LogLine[]): LogSection[] {
         current.block = kind === LineKind.DONE ? "closed" : "claude";
         current.lines.push(line);
       } else {
-        sections.push({ title: `Claude 호출 ${calls}`, lines: [line], block: kind === LineKind.DONE ? "closed" : "claude" });
+        // 단계 줄이 없던 예전 일꾼 로그: 계획 바로 다음 호출이 구현이에요
+        const afterPlan: boolean = calls === 2 && sections.some((section) => section.title.startsWith("계획"));
+        sections.push({ title: `${afterPlan ? "구현 · " : ""}Claude 호출 ${calls}`, lines: [line], block: kind === LineKind.DONE ? "closed" : "claude" });
       }
       continue;
     }

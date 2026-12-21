@@ -21,7 +21,7 @@ import type { LogFile, LogHeader, LogLine, LogList, LogRowTarget } from "@/featu
 import {
   filterLines, logLines, parseLog, parseRunKey, parseTarget, sizeText,
 } from "@/features/logs/utils/logs";
-import { type LogSection, lastSections, lineKind, splitSections, tidyRemoteLines } from "@/features/logs/utils/sections";
+import { type LogSection, STAGE_PATTERN, lastSections, lineKind, splitSections, tidyRemoteLines } from "@/features/logs/utils/sections";
 import { type LogFact, type LogSummary, summarizeLog } from "@/features/logs/utils/summary";
 import { shortenRunnerPath } from "@/features/logs/utils/paths";
 import { parseRunTarget } from "@/features/logs/utils/rows";
@@ -247,15 +247,12 @@ function RunLog({ file }: { file: LogFile }): JSX.Element {
         {shown.length === 0
           ? <EmptyState compact title="맞는 줄이 없어요." description="찾을 말을 바꾸거나 「오류만 보기」를 꺼 보세요." />
           : (
-            <div className={styles.lines} data-wrap={wrap ? "true" : undefined}>
+            <div className={styles.lines} data-wrap={wrap ? "true" : undefined} data-split={isFiltering ? undefined : "true"}>
               {isFiltering
                 ? shown.slice(-MAX_SHOWN_LINES).map((line: LogLine) => <Line key={line.number} line={line} />)
                 : sections.map((section: LogSection) => (
                   <details key={`${section.lines[0].number}-${allOpen}`} className={styles.section} open={allOpen}>
-                    <summary>
-                      {section.title}
-                      <span className={styles.sectionCount}> · {section.lines.length}줄</span>
-                    </summary>
+                    <SectionTitle section={section} />
                     {section.lines.map((line: LogLine) => <Line key={line.number} line={line} />)}
                   </details>
                 ))}
@@ -295,6 +292,21 @@ function ClaudeLog({ file }: { file: LogFile }): JSX.Element {
       </div>
       <LogBody text={textQuery.data} limit={MAX_SHOWN_ENTRIES} compact={compact} wrap={wrap} />
     </Section>
+  );
+}
+
+/** 구획 머리입니다. 엔진의 단계 줄("1/4 준비 — …")이면 단계 번호를 따로 보여 줘요. */
+function SectionTitle({ section }: { section: LogSection }): JSX.Element {
+  const stage: RegExpExecArray | null = STAGE_PATTERN.exec(section.title);
+  const title: string = stage === null ? section.title : section.title.slice(stage[0].length);
+  const errors: number = section.lines.filter((line: LogLine) => line.isError).length;
+  return (
+    <summary>
+      {stage === null ? null : <span className={styles.stage}>{stage[1]}/{stage[2]} 단계</span>}
+      <span className={styles.sectionTitle}>{title}</span>
+      <span className={styles.sectionCount}>{section.lines.length}줄</span>
+      {errors === 0 ? null : <span className={styles.sectionErrors}>오류 {errors}</span>}
+    </summary>
   );
 }
 

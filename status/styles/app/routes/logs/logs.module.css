@@ -137,12 +137,50 @@
   border-top: 1px solid var(--code-line);
 }
 
+/* 구획마다 떨어진 상자로 보여요. 찾기·오류만 보기로 줄만 늘어놓을 때는 한 상자예요 */
+.lines[data-split="true"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+.lines[data-split="true"] .section {
+  flex-shrink: 0;
+  overflow-x: auto;
+  border: 1px solid var(--code-line);
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+}
+
+.lines[data-split="true"] .section + .section {
+  border-top: 1px solid var(--code-line);
+}
+
 .section summary {
-  padding: 4px var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px var(--space-3);
   color: var(--code-ink);
   font-family: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+.lines[data-split="true"] .section summary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--code-line);
+  background: var(--code-surface);
+}
+
+.lines[data-split="true"] .section:not([open]) summary {
+  border-bottom: 0;
 }
 
 .section summary:hover {
@@ -154,8 +192,25 @@
   outline-offset: -2px;
 }
 
+.stage {
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--code-tool);
+  color: var(--code-bg);
+  font-size: 0.85em;
+}
+
+.sectionTitle {
+  min-width: 0;
+}
+
 .sectionCount {
   color: var(--code-muted);
+  font-weight: 400;
+}
+
+.sectionErrors {
+  color: var(--code-danger);
   font-weight: 400;
 }
 

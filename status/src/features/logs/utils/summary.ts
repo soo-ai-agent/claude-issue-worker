@@ -73,7 +73,7 @@ function summarizeWork(lines: readonly string[]): Omit<LogSummary, "fromLog"> {
   const commits: string[] = commitsOf(lines);
   const pr: string | undefined = lastMatch(lines, /^PR #(\d+) 생성됨/)?.[1];
   const pushed: boolean = lines.some((line: string) => /^To https?:\/\//.test(line));
-  const planned: boolean = lines.some((line: string) => line.startsWith("── 계획을 세워요"));
+  const planned: boolean = lines.some((line: string) => /^── (\d+\/\d+ )?계획/.test(line));
   const planFailed: boolean = lines.some((line: string) => line.startsWith("⚠ 계획을 세우지 못했어요"));
   const facts: LogFact[] = [
     fact("계획", planFailed ? "못 세움" : planned ? "세움" : "없음", planFailed ? StatusTone.FAILED : planned ? StatusTone.OK : StatusTone.IDLE),
