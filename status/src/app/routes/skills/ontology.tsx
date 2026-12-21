@@ -21,14 +21,15 @@ import type { Repository } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
 import styles from "@styles/app/routes/skills/ontology.module.css";
 
-function reasonOf(match: TermMatch, labelOf: ReadonlyMap<string, string>): string {
+// 근거 파일·의존성과 거쳐 온 용어는 데이터라 데이터 색으로 감싼다
+function reasonOf(match: TermMatch, labelOf: ReadonlyMap<string, string>): JSX.Element | string {
   switch (match.reason) {
     case MatchReason.ALWAYS:
       return "늘 붙어요";
     case MatchReason.DETECTED:
-      return match.evidence.length === 0 ? "찾았어요" : `근거: ${match.evidence.join(", ")}`;
+      return match.evidence.length === 0 ? "찾았어요" : <>근거: <span className="data">{match.evidence.join(", ")}</span></>;
     case MatchReason.INHERITED:
-      return match.via === null ? "상위 용어예요" : `${labelOf.get(match.via) ?? match.via} 의 상위 용어`;
+      return match.via === null ? "상위 용어예요" : <><span className="data">{labelOf.get(match.via) ?? match.via}</span> 의 상위 용어</>;
   }
 }
 

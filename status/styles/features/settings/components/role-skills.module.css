@@ -209,7 +209,7 @@
 
 /* 역할마다 고른 스킬 수 */
 .count {
-  color: var(--data-2);
+  color: var(--ink-3);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }

@@ -33,12 +33,13 @@ function TaskItem({ task }: { task: WorkTask }): JSX.Element {
   );
 }
 
-function roundTitle(round: WorkRound): string {
+// 회차와 할 일 수는 데이터라 데이터 색, 「회차」「할 일」은 문구 색
+function roundTitle(round: WorkRound): JSX.Element {
   if (round.tasks.length === 0) {
-    return `${round.round}회차`;
+    return <><span className="data">{round.round}</span>회차</>;
   }
   const doneTasks: WorkTask[] = round.tasks.filter((task: WorkTask) => task.state === TaskState.DONE);
-  return `${round.round}회차 · 할 일 ${doneTasks.length}/${round.tasks.length}`;
+  return <><span className="data">{round.round}</span>회차 · 할 일 <span className="data">{doneTasks.length}/{round.tasks.length}</span></>;
 }
 
 export function WorkRoundSection({ round }: { round: WorkRound }): JSX.Element {

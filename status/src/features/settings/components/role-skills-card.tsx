@@ -100,7 +100,7 @@ export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]
           headingLevel={4}
           card={false}
           divided
-          actions={<span className={roleStyles.count}>{current[setting].length === 0 ? "고른 스킬 없음" : `고른 스킬 ${current[setting].length}개`}</span>}
+          actions={<span className={roleStyles.count}>{current[setting].length === 0 ? "고른 스킬 없음" : <>고른 스킬 <span className="data">{current[setting].length}</span>개</>}</span>}
         >
           <div className={roleStyles.body}>
             {/* 고른 스킬이 없으면 제목 옆 「고른 스킬 없음」이 한 번만 알린다 */}
