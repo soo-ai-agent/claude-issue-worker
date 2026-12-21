@@ -1,5 +1,6 @@
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { type JSX, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -7,11 +8,15 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { logPath } from "@/config/dashboard";
 import { type ChangeRun, useChangeRun } from "@/features/dashboard/hooks/use-change-run";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { Stage } from "@/features/dashboard/types/stage";
 import { MODULE_TEXT, roleOfRun, targetOfRun } from "@/features/dashboard/utils/stage";
 import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
+import { useGetLogs } from "@/features/logs/hooks/use-get-logs";
+import type { LogFile } from "@/features/logs/types/logs";
+import { latestLogByRun, runKeyOf } from "@/features/logs/utils/logs";
 import type { Board } from "@/types/dashboard";
 import type { WorkflowRun } from "@/types/github";
 import { fullTimeText, shortTimeText } from "@/utils/time";
@@ -21,6 +26,8 @@ import own from "@styles/app/routes/runs.module.css";
 
 interface RunRowProps {
   readonly run: WorkflowRun;
+  // 엔진이 올린 로그. 없으면 링크를 걸지 않는다
+  readonly log: LogFile | undefined;
   readonly isChanging: boolean;
   readonly isRerunning: boolean;
   readonly onRerun: (run: WorkflowRun) => void;
@@ -33,7 +40,7 @@ function roleText(run: WorkflowRun): string {
   return role === null ? run.name : MODULE_TEXT[role];
 }
 
-function RunRow({ run, isChanging, isRerunning, onRerun, onCancel }: RunRowProps): JSX.Element {
+function RunRow({ run, log, isChanging, isRerunning, onRerun, onCancel }: RunRowProps): JSX.Element {
   const status: RunStatus = statusOfRun(run);
   const target: string | null = targetOfRun(run);
   return (
@@ -51,7 +58,8 @@ function RunRow({ run, isChanging, isRerunning, onRerun, onCancel }: RunRowProps
       </td>
       <td>
         <div className={styles.actions}>
-          <a href={run.html_url} target="_blank" rel="noopener noreferrer">로그 보기</a>
+          {log === undefined ? null : <Link to={logPath(log.role, runKeyOf(log))} aria-label={`${roleText(run)} ${run.id} 로그`}>로그</Link>}
+          <a href={run.html_url} target="_blank" rel="noopener noreferrer">Actions 보기</a>
           {status.isFinished
             ? <button type="button" disabled={isChanging} onClick={(): void => onRerun(run)}>{isRerunning ? "요청 중…" : "다시 돌리기"}</button>
             : <button type="button" data-variant="danger" disabled={isChanging} onClick={(): void => onCancel(run)}>취소</button>}
@@ -63,6 +71,8 @@ function RunRow({ run, isChanging, isRerunning, onRerun, onCancel }: RunRowProps
 
 export function RunListRoute(): JSX.Element {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
+  // 로그 목록은 한 번에 읽는 트리 하나라 행마다 요청하지 않는다. 못 읽으면 링크만 빠진다
+  const logs: Map<number, LogFile> = latestLogByRun(useGetLogs().data?.files ?? []);
   const changeRun: ChangeRun = useChangeRun();
   const rerun: UseMutationResult<void, Error, number> = changeRun.rerun;
   const cancel: UseMutationResult<void, Error, number> = changeRun.cancel;
@@ -128,6 +138,7 @@ export function RunListRoute(): JSX.Element {
               <RunRow
                 key={run.id}
                 run={run}
+                log={logs.get(run.id)}
                 isChanging={isChanging}
                 isRerunning={rerun.isPending && rerun.variables === run.id}
                 onRerun={setRerunning}

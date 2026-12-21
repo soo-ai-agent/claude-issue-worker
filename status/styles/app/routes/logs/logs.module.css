@@ -1,0 +1,133 @@
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) 12px;
+  margin: 0 0 var(--space-3) -7px;
+}
+
+.titleRow h2 {
+  margin: 0;
+}
+
+.back {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+}
+
+.back:hover {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+
+/* 머리말 요약. 이름표는 문구 색, 값은 데이터 색 */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.summary dt {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.summary dd {
+  margin: 2px 0 0;
+  color: var(--data);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-2);
+}
+
+.tools input[type="search"] {
+  width: min(320px, 100%);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.count {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 터미널처럼 어두운 바탕에 고정폭 글자. 줄 번호는 흐리게 */
+.lines {
+  max-height: 70vh;
+  margin: 0;
+  overflow: auto;
+  padding: var(--space-2) 0;
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.line {
+  display: flex;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+}
+
+.line[data-error="true"] {
+  background: color-mix(in srgb, var(--code-danger) 14%, transparent);
+  color: var(--code-danger);
+}
+
+/* 오류 줄 표시. 색과 함께 글자로도 알린다 */
+.mark {
+  flex: none;
+  width: 1ch;
+  font-weight: 700;
+}
+
+.number {
+  flex: none;
+  min-width: 4ch;
+  color: var(--code-muted);
+  text-align: right;
+  user-select: none;
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.truncated {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-3);
+  font-size: 13px;
+}

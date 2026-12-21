@@ -68,7 +68,7 @@
 }
 
 .note[data-error="true"] {
-  color: #f87171;
+  color: var(--code-danger);
 }
 
 .terminal {
@@ -103,7 +103,7 @@
 
 .entry[data-error="true"] .dot,
 .entry[data-error="true"] .title {
-  color: #f87171;
+  color: var(--code-danger);
 }
 
 .title,
@@ -129,7 +129,7 @@
 }
 
 .output[data-error="true"] {
-  color: #f87171;
+  color: var(--code-danger);
 }
 
 .elbow {
@@ -156,7 +156,7 @@
 .line[data-diff="removed"] {
   padding-left: 6px;
   background: rgb(239 68 68 / 22%);
-  box-shadow: inset 3px 0 0 #f87171;
+  box-shadow: inset 3px 0 0 var(--code-danger);
   color: #fee2e2;
 }
 

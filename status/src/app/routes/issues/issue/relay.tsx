@@ -1,14 +1,19 @@
 import type { JSX } from "react";
-import { useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { logPath } from "@/config/dashboard";
+import { useGetLogs } from "@/features/logs/hooks/use-get-logs";
+import type { LogFile } from "@/features/logs/types/logs";
+import { latestLogByRun, runIdOf, runKeyOf } from "@/features/logs/utils/logs";
 import {
   RELAY_STATUS_TEXT, type RelayCard, type RelayLine, type RelayRound, RelayStatus, relayRounds, relaySourceOfDetail,
 } from "@/features/dashboard/utils/relay";
 import { MODULE_TEXT } from "@/features/dashboard/utils/stage";
 import type { IssueDetail } from "@/types/dashboard";
+import type { Comment } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/issues/issue/relay.module.css";
@@ -24,7 +29,7 @@ const TONE_BY_STATUS: Record<RelayStatus, StatusTone> = {
   [RelayStatus.WAITING]: StatusTone.WAITING,
 };
 
-function RelayCardItem({ card, round }: { card: RelayCard; round: number }): JSX.Element {
+function RelayCardItem({ card, round, log }: { card: RelayCard; round: number; log: LogFile | undefined }): JSX.Element {
   return (
     <li className={styles.card} data-status={card.status}>
       <div className={styles.head}>
@@ -35,12 +40,15 @@ function RelayCardItem({ card, round }: { card: RelayCard; round: number }): JSX
       {card.did.map((line: RelayLine) => <p key={line.text} className={line.isData ? `data ${styles.line}` : styles.line}>{line.text}</p>)}
       <p className={styles.caption}>어떻게 넘겼나</p>
       <p className={styles.line}>{card.handoff}</p>
-      {card.at === null && card.url === null
+      {card.at === null && card.url === null && log === undefined
         ? null
         : (
           <p className={styles.foot}>
             {card.at === null ? null : <time className="data-muted" dateTime={card.at} title={fullTimeText(card.at)}>{shortTimeText(card.at)}</time>}
-            {card.url === null ? null : <a href={card.url} aria-label={`${round}회차 ${MODULE_TEXT[card.role]} 원본 보기`}>원본 보기</a>}
+            <span className={styles.links}>
+              {log === undefined ? null : <Link to={logPath(log.role, runKeyOf(log))} aria-label={`${round}회차 ${MODULE_TEXT[card.role]} 로그`}>로그</Link>}
+              {card.url === null ? null : <a href={card.url} aria-label={`${round}회차 ${MODULE_TEXT[card.role]} 원본 보기`}>원본 보기</a>}
+            </span>
           </p>
         )}
     </li>
@@ -49,7 +57,15 @@ function RelayCardItem({ card, round }: { card: RelayCard; round: number }): JSX
 
 export function IssueRelayRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
-  const rounds: RelayRound[] = relayRounds(relaySourceOfDetail(detail));
+  const source = relaySourceOfDetail(detail);
+  const rounds: RelayRound[] = relayRounds(source);
+  const logs: Map<number, LogFile> = latestLogByRun(useGetLogs().data?.files ?? []);
+  // 카드의 실행 id 는 원본 코멘트의 <!-- claude-run:ID --> 나 실행 주소에서 읽는다. 둘 다 없으면 로그 링크도 없다
+  const logOf = (card: RelayCard): LogFile | undefined => {
+    const body: string | null = source.comments.find((comment: Comment) => comment.html_url === card.url)?.body ?? null;
+    const runId: number | null = runIdOf(body) ?? runIdOf(card.url);
+    return runId === null ? undefined : logs.get(runId);
+  };
   return (
     <Section
       card={false}
@@ -69,7 +85,7 @@ export function IssueRelayRoute(): JSX.Element {
         <div key={round.round} className={styles.round}>
           <h4>{round.round}회차</h4>
           <ol className={styles.relay}>
-            {round.cards.map((card: RelayCard) => <RelayCardItem key={card.role} card={card} round={round.round} />)}
+            {round.cards.map((card: RelayCard) => <RelayCardItem key={card.role} card={card} round={round.round} log={logOf(card)} />)}
           </ol>
         </div>
       ))}

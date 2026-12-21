@@ -1,0 +1,119 @@
+#!/bin/bash
+# 역할 하나의 실행 로그를 작업 저장소의 claude-logs 브랜치에 남긴다. 쓰기: save-run-log <역할>
+# logs/<역할>/<실행>-<시도>.log 는 늘, .jsonl(Claude stream-json)은 Claude 를 돌렸을 때만 올린다.
+# 올리는 모든 내용은 scrub-secrets.js 로 비밀 값을 가린 뒤다. 잡을 실패시키지 않는다: 못 남겨도 ⚠ 를 알리고 0 으로 끝난다
+set -o pipefail
+. "$(dirname "$0")/lib.sh"
+
+ROLE="$1"
+ROLE_LOG="${ROLE_LOG:-/tmp/role.log}"
+CLAUDE_LOG="${CLAUDE_LOG_JSONL:-/tmp/claude-log-all.jsonl}"
+STARTED_FILE="${ROLE_STARTED_FILE:-/tmp/role-started}"
+RUN_LOG_BRANCH=claude-logs
+MAX_BYTES=$((5 * 1024 * 1024))
+RUN_NAME="${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}"
+OUT_DIR=$(mktemp -d)
+# 같은 러너에서 다음 잡의 로그와 섞이지 않게 끝나면 지운다
+trap 'rm -rf "$OUT_DIR" "$ROLE_LOG" "$CLAUDE_LOG"' EXIT
+
+warn() {
+  echo "⚠ 실행 로그를 남기지 못했어요: $1" >&2
+  exit 0
+}
+
+target() {
+  if [ -n "${CLAUDE_CONTEXT_NUMBER:-}" ]; then
+    echo "${CLAUDE_CONTEXT_TYPE:-issue}#${CLAUDE_CONTEXT_NUMBER}"
+  elif [ -n "${CLAUDE_PR_NUMBER:-}" ]; then
+    echo "pr#${CLAUDE_PR_NUMBER}"
+  else
+    echo "-"
+  fi
+}
+
+# API 가 응답하지 않아도 저장 단계가 멈춰 있지 않게 요청마다 30초로 끊는다
+api() {
+  github_api "$@" --max-time 30
+}
+
+# 5MB 를 넘으면 뒤의 5MB 만 남긴다. 잘린 첫 줄은 버린다: 비밀 값의 뒷부분만 남으면 가리지 못하고, jsonl 은 줄마다 JSON 이어야 한다
+cap_tail() {
+  local file="$1"
+  if [ "$(wc -c < "$file")" -le "$MAX_BYTES" ]; then
+    cat "$file"
+  else
+    tail -c "$MAX_BYTES" "$file" | tail -n +2
+  fi
+}
+
+# 잘랐다는 메모는 .log 헤더 바로 뒤에만 적는다(jsonl 에는 JSON 이 아닌 줄을 넣지 않는다)
+cut_note() {
+  local file="$1" name="$2" size
+  [ -f "$file" ] || return 0
+  size=$(wc -c < "$file")
+  if [ "$size" -gt "$MAX_BYTES" ]; then
+    echo "# ${name} 앞부분 $((size - MAX_BYTES))바이트 남짓은 5MB 제한으로 잘랐어요"
+  fi
+}
+
+json_sha() {
+  node -e 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => process.stdout.write(JSON.parse(s).sha));'
+}
+
+# 브랜치가 없으면 작업 코드와 섞이지 않게 부모 없는 커밋 하나로 만든다. 동시에 만들다 진 쪽은 422 를 받고 그냥 넘어간다
+create_log_branch() {
+  local tree commit
+  if api GET "git/ref/heads/${RUN_LOG_BRANCH}" >/dev/null 2>&1; then
+    return 0
+  fi
+  tree=$(api POST git/trees \
+    --data '{"tree":[{"path":"README.md","mode":"100644","type":"blob","content":"에이전트 역할의 실행 로그예요. logs/<역할>/<실행>-<시도>.log\n"}]}' \
+    | json_sha) || return 1
+  commit=$(api POST git/commits \
+    --data "{\"message\":\"chore:실행 로그 브랜치\",\"tree\":\"${tree}\",\"parents\":[]}" | json_sha) || return 1
+  api POST git/refs --data "{\"ref\":\"refs/heads/${RUN_LOG_BRANCH}\",\"sha\":\"${commit}\"}" >/dev/null 2>&1
+}
+
+# 다른 역할과 동시에 쓰면 409, 브랜치가 없으면 404/422 가 나므로 브랜치를 확인하고 다섯 번까지 해 본다
+# 동시에 끝난 잡끼리 같은 때에 다시 부딪치지 않게 기다리는 시간을 흩뜨린다
+upload() {
+  local extension="$1" file="$2" attempt
+  for attempt in 1 2 3 4 5; do
+    if printf '{"message":"chore:%s 실행 로그 %s","branch":"%s","content":"%s"}' \
+      "$ROLE" "$RUN_NAME" "$RUN_LOG_BRANCH" "$(base64 -w0 < "$file")" \
+      | api PUT "contents/logs/${ROLE}/${RUN_NAME}.${extension}" --data-binary @- >/dev/null 2>&1; then
+      return 0
+    fi
+    [ "$attempt" -lt 5 ] || break
+    create_log_branch
+    sleep $((attempt + RANDOM % 3))
+  done
+  return 1
+}
+
+case "$ROLE" in
+  dispatch | watch | cleanup | work | test | review | eval | workspace) ;;
+  *) warn "모르는 역할이에요(${ROLE})" ;;
+esac
+for name in GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN; do
+  [ -n "${!name:-}" ] || warn "환경변수 없음: ${name}"
+done
+[ -f "$ROLE_LOG" ] || echo "(역할 프로그램의 출력이 없어요)" > "$ROLE_LOG"
+
+finished=$(date -u +%FT%TZ)
+started=$(cat "$STARTED_FILE" 2>/dev/null || echo "$finished")
+# 가리기에 실패하면 가리지 않은 내용을 올리지 않도록 pipefail 로 멈춘다
+{
+  echo "# claude-log role=${ROLE} run=${GITHUB_RUN_ID:-local} attempt=${GITHUB_RUN_ATTEMPT:-1} target=$(target)" \
+    "status=${CLAUDE_JOB_STATUS:-failure} started=${started} finished=${finished}"
+  cut_note "$ROLE_LOG" "출력"
+  cut_note "$CLAUDE_LOG" "Claude 기록(.jsonl)"
+  cap_tail "$ROLE_LOG"
+} | node "$SHARED_DIR/scrub-secrets.js" > "$OUT_DIR/log" || warn "비밀 값을 가리지 못했어요"
+upload log "$OUT_DIR/log" || warn "logs/${ROLE}/${RUN_NAME}.log"
+
+if [ -s "$CLAUDE_LOG" ]; then
+  cap_tail "$CLAUDE_LOG" | node "$SHARED_DIR/scrub-secrets.js" > "$OUT_DIR/jsonl" || warn "비밀 값을 가리지 못했어요"
+  upload jsonl "$OUT_DIR/jsonl" || warn "logs/${ROLE}/${RUN_NAME}.jsonl"
+fi
+echo "실행 로그 남김: ${RUN_LOG_BRANCH} 브랜치 logs/${ROLE}/${RUN_NAME}.log" >&2

@@ -13,7 +13,18 @@ jobs:
     env:
       GITHUB_TOKEN: ${{ github.token }}
     steps:
+      - name: 준비
+        run: rm -rf /tmp/engine && git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
       - name: 착수
         run: |
-          rm -rf /tmp/engine && git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
-          /tmp/engine/dispatch/dispatch
+          set -o pipefail
+          date -u +%FT%TZ > /tmp/role-started
+          /tmp/engine/dispatch/dispatch 2>&1 | tee -a /tmp/role.log
+      - name: 로그 남기기
+        if: always()
+        # 저장이 멈추거나 실패해도 잡의 결과를 바꾸지 않아요
+        timeout-minutes: 2
+        continue-on-error: true
+        env:
+          CLAUDE_JOB_STATUS: ${{ job.status }}
+        run: /tmp/engine/shared/save-run-log dispatch || echo "로그를 남기지 못했어요"

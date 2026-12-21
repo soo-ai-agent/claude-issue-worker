@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { Icon, IconName } from "@/components/ui/icon";
 import {
-  BRAIN_PATH, EVAL_PATH, TESTS_PATH, HOME_PATH, ISSUES_PATH, REPOSITORY, SETTINGS_PATH, SKILLS_PATH, TOKEN_PATH, WORKSPACE_PATH,
+  BRAIN_PATH, EVAL_PATH, LOGS_PATH, TESTS_PATH, HOME_PATH, ISSUES_PATH, REPOSITORY, SETTINGS_PATH, SKILLS_PATH, TOKEN_PATH, WORKSPACE_PATH,
 } from "@/config/dashboard";
 import { NowBar } from "@/features/dashboard/components/now-bar";
 import { DARK_QUERY, ThemeMode, applyThemeMode, loadThemeMode } from "@/lib/theme";
@@ -13,6 +13,7 @@ const MENU: readonly { readonly to: string; readonly label: string; readonly ico
   { to: HOME_PATH, label: "홈", icon: IconName.HOME },
   { to: ISSUES_PATH, label: "이슈", icon: IconName.ISSUES },
   { to: "/runs", label: "실행", icon: IconName.RUNS },
+  { to: LOGS_PATH, label: "로그", icon: IconName.LOGS },
   { to: "/pulls", label: "PR", icon: IconName.PULLS },
   { to: "/timeline", label: "타임라인", icon: IconName.TIMELINE },
   { to: WORKSPACE_PATH, label: "작업 공간", icon: IconName.WORKSPACE },
@@ -31,7 +32,7 @@ export function AppLayout(): JSX.Element {
   const isHome: boolean = useLocation().pathname === HOME_PATH;
   return (
     <div className={styles.shell}>
-      {/* 키보드로 들어온 사람이 메뉴 열세 칸을 건너 바로 본문으로 갈 수 있게 한다. 누르기 전에는 숨어 있다 */}
+      {/* 키보드로 들어온 사람이 메뉴 열네 칸을 건너 바로 본문으로 갈 수 있게 한다. 누르기 전에는 숨어 있다 */}
       <a className={styles.skipLink} href="#main" onClick={(event): void => {
         // 해시 주소를 쓰는 라우터라 #main 으로 주소를 바꾸지 않고 본문에 포커스만 옮긴다
         event.preventDefault();

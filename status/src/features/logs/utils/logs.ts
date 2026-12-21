@@ -1,0 +1,133 @@
+import { RoleKey } from "@/config/engine";
+import type { LogFile, LogHeader, LogLine, LogTarget } from "@/features/logs/types/logs";
+
+const PATH_PATTERN: RegExp = /^logs\/([a-z]+)\/(\d+)-(\d+)\.(log|jsonl)$/;
+const HEADER_START: string = "# claude-log ";
+// ponytail: "0 errors" 같은 줄도 오류로 칠해요. 걸러 보기용이라 넉넉하게 잡는 쪽이 낫다
+const ANSI_PATTERN: RegExp = /\x1b\[[0-9;?]*[A-Za-z]/g;
+const ERROR_PATTERN: RegExp = /⚠|❌|실패|error|fatal/i;
+
+export function isRoleKey(value: string): value is RoleKey {
+  return (Object.values(RoleKey) as string[]).includes(value);
+}
+
+/** 실행 주소 조각 "<runId>-<attempt>" 입니다. */
+export function runKeyOf(file: Pick<LogFile, "runId" | "attempt">): string {
+  return `${file.runId}-${file.attempt}`;
+}
+
+export function parseRunKey(value: string): { runId: number; attempt: number } | null {
+  const match: RegExpExecArray | null = /^(\d+)-(\d+)$/.exec(value);
+  return match === null ? null : { runId: Number(match[1]), attempt: Number(match[2]) };
+}
+
+/**
+ * git 트리 항목을 실행 목록으로 바꿉니다. .log 가 없는 실행은 뺍니다.
+ *
+ * @param entries - GET /git/trees/claude-logs?recursive=1 의 tree.
+ * @returns 실행 번호가 큰 것(최근)부터.
+ */
+export function logFilesOfTree(entries: readonly { path: string; type: string; size?: number }[]): LogFile[] {
+  const byKey: Map<string, { role: RoleKey; runId: number; attempt: number; size: number | null; hasJsonl: boolean }> = new Map();
+  for (const entry of entries) {
+    const match: RegExpExecArray | null = entry.type === "blob" ? PATH_PATTERN.exec(entry.path) : null;
+    if (match === null || !isRoleKey(match[1])) {
+      continue;
+    }
+    const key: string = `${match[1]}/${match[2]}-${match[3]}`;
+    const file = byKey.get(key) ?? { role: match[1], runId: Number(match[2]), attempt: Number(match[3]), size: null, hasJsonl: false };
+    if (match[4] === "log") {
+      file.size = entry.size ?? 0;
+    } else {
+      file.hasJsonl = true;
+    }
+    byKey.set(key, file);
+  }
+  return [...byKey.values()]
+    .filter((file) => file.size !== null)
+    .map((file): LogFile => ({ role: file.role, runId: file.runId, attempt: file.attempt, hasJsonl: file.hasJsonl, size: file.size ?? 0 }))
+    .sort((left: LogFile, right: LogFile) => right.runId - left.runId || right.attempt - left.attempt);
+}
+
+/** 실행 id 마다 가장 나중 시도의 로그입니다. 실행 화면과 역할별 기록이 링크를 걸 때 씁니다. */
+export function latestLogByRun(files: readonly LogFile[]): Map<number, LogFile> {
+  const map: Map<number, LogFile> = new Map();
+  for (const file of files) {
+    const old: LogFile | undefined = map.get(file.runId);
+    if (old === undefined || old.attempt < file.attempt) {
+      map.set(file.runId, file);
+    }
+  }
+  return map;
+}
+
+/** 머리말이 있으면 떼어 읽고, 나머지 줄을 돌려줍니다. 머리말이 없거나 깨졌으면 header 는 null 입니다. */
+export function parseLog(text: string): { header: LogHeader | null; lines: string[] } {
+  // git·npm 의 색 코드를 지우고, 진행 표시(\r 로 같은 줄을 덮어쓰기)는 터미널처럼 마지막 것만 남긴다
+  const lines: string[] = text.replace(ANSI_PATTERN, "").replace(/\n$/, "").split("\n")
+    .map((line: string) => {
+      const trimmed: string = line.replace(/\r+$/, "");
+      return trimmed.slice(trimmed.lastIndexOf("\r") + 1);
+    });
+  if (!lines[0]?.startsWith(HEADER_START)) {
+    return { header: null, lines: lines };
+  }
+  const fields: Record<string, string> = Object.fromEntries(
+    lines[0].slice(HEADER_START.length).split(" ")
+      .map((part: string) => [part.slice(0, part.indexOf("=")), part.slice(part.indexOf("=") + 1)])
+      .filter(([key]: string[]) => key !== ""),
+  );
+  const header: LogHeader = {
+    role: fields.role ?? "",
+    runId: Number(fields.run ?? 0),
+    attempt: Number(fields.attempt ?? 1),
+    target: fields.target === undefined || fields.target === "-" ? null : fields.target,
+    status: fields.status ?? "",
+    started: fields.started ?? "",
+    finished: fields.finished ?? "",
+  };
+  return { header: header, lines: lines.slice(1) };
+}
+
+export function isErrorLine(line: string): boolean {
+  return ERROR_PATTERN.test(line);
+}
+
+export function logLines(lines: readonly string[]): LogLine[] {
+  return lines.map((text: string, index: number): LogLine => ({ number: index + 1, text: text, isError: isErrorLine(text) }));
+}
+
+/** 찾는 말(대소문자 무시)과 「오류만 보기」로 줄을 거릅니다. 줄 번호는 그대로 둡니다. */
+export function filterLines(lines: readonly LogLine[], query: string, errorsOnly: boolean): LogLine[] {
+  const needle: string = query.trim().toLowerCase();
+  return lines.filter((line: LogLine) =>
+    (!errorsOnly || line.isError) && (needle === "" || line.text.toLowerCase().includes(needle)));
+}
+
+/** 머리말의 "issue#5", 실행 제목 끝의 "issue #5"·"PR #10" 을 읽습니다. */
+export function parseTarget(value: string | null): LogTarget | null {
+  const match: RegExpExecArray | null = value === null ? null : /(issue|pr) ?#(\d+)\s*$/i.exec(value);
+  if (match === null) {
+    return null;
+  }
+  return { kind: match[1].toLowerCase() === "issue" ? "issue" : "pr", number: Number(match[2]) };
+}
+
+/**
+ * 코멘트 본문의 `<!-- claude-run:ID -->` 나 실행 주소에서 실행 id 를 읽습니다.
+ * 본문에 붙은 명령 출력에 다른 실행 주소가 섞일 수 있어 마커를 먼저 봅니다.
+ */
+export function runIdOf(text: string | null): number | null {
+  if (text === null) {
+    return null;
+  }
+  const match: RegExpExecArray | null = /claude-run:(\d+)/.exec(text) ?? /\/actions\/runs\/(\d+)/.exec(text);
+  return match === null ? null : Number(match[1]);
+}
+
+export function sizeText(bytes: number): string {
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  }
+  return bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}

@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { type JSX, type SyntheticEvent, useState } from "react";
+import { type JSX, type SyntheticEvent, useMemo, useState } from "react";
 
 import { useGetFullLog } from "@/features/workspace/hooks/use-get-full-log";
 import { type LogEntry, LogKind, logEntries } from "@/features/workspace/utils/full-log";
@@ -64,14 +64,24 @@ function Entry({ entry }: { entry: LogEntry }): JSX.Element {
   );
 }
 
-function LogBody({ text }: { text: string | null }): JSX.Element {
+/**
+ * stream-json 원문을 터미널 모양으로 그립니다. 로그 화면의 「Claude 대화」도 이걸 씁니다.
+ *
+ * @param limit - 주면 마지막 limit 개 항목만 그립니다. 긴 실행의 대화를 한 번에 그리면 탭이 멈춰요.
+ */
+export function LogBody({ text, limit }: { text: string | null; limit?: number }): JSX.Element {
+  const entries: LogEntry[] = useMemo(() => (text === null ? [] : logEntries(text)), [text]);
   if (text === null) {
     return <p className={styles.note}>이 차례는 전체 기록이 없어요. 중간에 멈췄거나 기록 기능이 생기기 전에 돈 실행이에요.</p>;
   }
+  const hidden: number = limit === undefined ? 0 : Math.max(0, entries.length - limit);
   return (
-    <div className={styles.terminal}>
-      {logEntries(text).map((entry: LogEntry, index: number) => <Entry key={index} entry={entry} />)}
-    </div>
+    <>
+      {hidden === 0 ? null : <p className={styles.note}>앞의 {hidden}개 항목은 줄이고 마지막 {limit}개만 보여요. 전체는 다운로드해서 보세요.</p>}
+      <div className={styles.terminal}>
+        {entries.slice(hidden).map((entry: LogEntry, index: number) => <Entry key={hidden + index} entry={entry} />)}
+      </div>
+    </>
   );
 }
 

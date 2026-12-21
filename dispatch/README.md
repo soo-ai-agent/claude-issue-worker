@@ -58,7 +58,7 @@ flowchart TD
 jobs:
   dispatch:
     permissions:
-      contents: read
+      contents: write # 실행 로그를 claude-logs 브랜치에 남겨요
       issues: write
       actions: write
     uses: soo-ai-agent/claude-issue-worker/.github/workflows/dispatch.yml@main

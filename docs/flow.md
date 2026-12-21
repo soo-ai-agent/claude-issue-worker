@@ -361,3 +361,22 @@ PR 이 지금 어느 단계에 있는지 라벨 하나로 보인다. 각 역할�
 | 어느 실행이 어느 PR 것인가 | Actions 목록의 실행 이름 (`claude-test PR #17`, `claude-work fix pr #17`) |
 | 몇 번째 시도인가           | 테스트 실패 코멘트와 리뷰 코멘트 제목의 `(2/3)`                           |
 | 한 실행의 판정             | 그 실행 페이지의 요약(Summary)                                            |
+| 역할마다 한 일의 전체 로그 | 대시보드, 또는 작업 저장소의 `claude-logs` 브랜치 (아래 「실행 로그」)    |
+
+## 실행 로그
+
+여덟 역할(dispatch, watch, cleanup, work, test, review, eval, workspace)은 실행이 끝날 때마다
+로그를 작업 저장소의 `claude-logs` 브랜치에 남긴다. 성공, 실패, 취소 모두 남긴다.
+
+- `logs/<역할>/<실행 번호>-<시도>.log`: 역할 프로그램의 출력 전체. 첫 줄은 역할, 대상 이슈나 PR, 결과, 시작과 끝 시각이다.
+- `logs/<역할>/<실행 번호>-<시도>.jsonl`: Claude 를 돌린 역할만. Claude 의 stream-json 출력이다.
+  일꾼처럼 한 잡에서 Claude 를 여러 번 돌리면(계획, 구현) 모든 실행을 차례로 이어 담는다.
+- 브랜치가 없으면 첫 로그를 남길 때 작업 코드와 섞이지 않는 빈 브랜치로 만든다.
+- 5MB 를 넘는 로그는 뒤의 5MB 만 남기고 잘린 첫 줄은 버린다. 잘랐다는 메모는 `.log` 헤더 바로 뒤에만 적는다.
+- 올리기 전에 토큰, API 키, 비밀번호 같은 비밀 값을 `***` 로 가린다(`shared/scrub-secrets.js`).
+  이름에 TOKEN, KEY, SECRET, PASSWORD, PAT, CREDENTIAL 이 든 환경변수의 값(JSON 안에 이스케이프된 모양 포함), `CLAUDE_MCP_ENV` 의 값,
+  GitHub 토큰과 Anthropic 키 모양, `Authorization` 의 Bearer, token, basic 값이 대상이다.
+- 공개 저장소면 Actions 로그처럼 이 로그도 누구나 볼 수 있다.
+- 아직 지우는 기능은 없다. 쌓인 로그는 브랜치를 지우거나 파일을 지워 정리한다.
+- 로그를 남기려면 역할 잡에 `contents: write` 권한이 있어야 한다. 템플릿은 모든 역할에 이 권한을 준다.
+  남기지 못해도 잡은 실패하지 않는다. 저장 단계는 2분이 지나면 끊고, 실패해도 잡의 결과를 바꾸지 않는다.

@@ -23,6 +23,8 @@ import { IssueWorkRoute } from "@/app/routes/issues/issue/work";
 import { IssuesLayout } from "@/app/routes/issues/issues-layout";
 import { IssueListRoute } from "@/app/routes/issues/list";
 import { NewIssueRoute } from "@/app/routes/issues/new";
+import { LogListRoute } from "@/app/routes/logs/list";
+import { LogViewerRoute } from "@/app/routes/logs/viewer";
 import { PersonRoute } from "@/app/routes/issues/person";
 import { PullRequestListRoute } from "@/app/routes/pulls";
 import { RunListRoute } from "@/app/routes/runs";
@@ -118,6 +120,8 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
             ],
           },
           { path: "runs", Component: RunListRoute },
+          { path: "logs", Component: LogListRoute },
+          { path: "logs/:role/:run", Component: LogViewerRoute },
           { path: "pulls", Component: PullRequestListRoute },
           { path: "timeline", Component: TimelineRoute },
           { path: "automation", Component: AutomationRoute },

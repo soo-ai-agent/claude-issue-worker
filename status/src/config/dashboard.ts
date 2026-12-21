@@ -22,6 +22,7 @@ export const BRAIN_PATH: string = "/brain";
 export const SKILLS_PATH: string = "/skills";
 export const NEW_SKILL_PATH: string = "/skills/new";
 export const SKILLS_REPO_PATH: string = "/skills/repo";
+export const LOGS_PATH: string = "/logs";
 
 /**
  * 이슈의 작업 브랜치 이름을 돌려줍니다.
@@ -76,4 +77,15 @@ export function brainNotePath(path: string): string {
 export function skillPath(group: string, name: string, tab: string = ""): string {
   const path: string = `${SKILLS_PATH}/${encodeURIComponent(group)}/${encodeURIComponent(name)}`;
   return tab === "" ? path : `${path}/${tab}`;
+}
+
+/**
+ * 실행 로그 화면의 주소를 돌려줍니다.
+ *
+ * @param role - 역할 이름(RoleKey).
+ * @param runKey - "<실행 id>-<시도 번호>".
+ * @returns 라우터 경로.
+ */
+export function logPath(role: string, runKey: string): string {
+  return `${LOGS_PATH}/${role}/${runKey}`;
 }

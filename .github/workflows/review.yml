@@ -53,7 +53,10 @@ jobs:
           npm install -g @anthropic-ai/claude-code
       - name: 리뷰
         timeout-minutes: 13
-        run: /tmp/engine/review/review
+        run: |
+          set -o pipefail
+          date -u +%FT%TZ > /tmp/role-started
+          /tmp/engine/review/review 2>&1 | tee -a /tmp/role.log
       - name: 실패 알림
         if: failure() || cancelled()
         env:
@@ -71,3 +74,11 @@ jobs:
       - name: 착수 다시 띄우기
         if: always()
         run: gh workflow run claude-dispatch.yml -R "$GITHUB_REPOSITORY" --ref "$CLAUDE_DEFAULT_BRANCH" || echo "착수를 띄우지 못했어요"
+      - name: 로그 남기기
+        if: always()
+        # 저장이 멈추거나 실패해도 잡의 결과를 바꾸지 않아요
+        timeout-minutes: 2
+        continue-on-error: true
+        env:
+          CLAUDE_JOB_STATUS: ${{ job.status }}
+        run: /tmp/engine/shared/save-run-log review || echo "로그를 남기지 못했어요"

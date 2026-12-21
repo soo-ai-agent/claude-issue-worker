@@ -3,6 +3,7 @@
 네트워크 없이 돕니다: python3 -m unittest discover -s tests
 역할 프로그램이 /tmp 의 고정 경로를 쓰므로 한 번에 하나씩만 돌립니다.
 """
+import base64
 import json
 import os
 import shutil
@@ -620,6 +621,81 @@ class RolesTest(unittest.TestCase):
             notice = next(step for step in steps if step.get("name") == "실패 알림")
             self.assertEqual(notice["if"], "failure() || cancelled()", workflow)
             self.assertTrue(notice["run"].startswith(f"/tmp/engine/shared/notify-failure {workflow} "), workflow)
+
+    def test_역할_실행_로그를_비밀_값을_가려_claude_logs_브랜치에_남긴다(self):
+        secret = "oauth-secret-value-1234"
+        github_token = "ghp_" + "a" * 36
+        run = self.work_on_issue(CLAUDE_WRITES="src/a.ts")
+        role_log = self.sim / "role.log"
+        role_log.write_text(run.stdout + f"토큰 {secret} 과 {github_token}\n")
+        jsonl = self.sim / "claude-log.jsonl"
+        jsonl.write_text(json.dumps({"type": "assistant", "text": secret}) + "\n")
+        (self.sim / "calls").write_text("")
+        full_env = {**os.environ, "SIM": str(self.sim), "PATH": f"{FAKES}:{os.environ['PATH']}",
+                    "GITHUB_API_URL": "http://x", "GITHUB_REPOSITORY": "o/r", "GITHUB_TOKEN": "t",
+                    "GITHUB_RUN_ID": "123", "GITHUB_RUN_ATTEMPT": "2", "CLAUDE_JOB_STATUS": "success",
+                    "CLAUDE_CONTEXT_TYPE": "issue", "CLAUDE_CONTEXT_NUMBER": "5", "CLAUDE_CODE_OAUTH_TOKEN": secret,
+                    "ROLE_LOG": str(role_log), "CLAUDE_LOG_JSONL": str(jsonl),
+                    "ROLE_STARTED_FILE": str(self.sim / "none")}
+        done = subprocess.run([str(ENGINE / "shared/save-run-log"), "work"], env=full_env,
+                              capture_output=True, text=True, timeout=60)
+
+        self.assertEqual(done.returncode, 0, done.stderr)
+        puts = {}
+        for call in (self.sim / "calls").read_text().splitlines():
+            method, path, body = call.split(" ", 2)
+            if method == "PUT":
+                body = json.loads(body)
+                self.assertEqual(body["branch"], "claude-logs")
+                puts[path] = base64.b64decode(body["content"]).decode()
+        self.assertEqual(sorted(puts), ["contents/logs/work/123-2.jsonl", "contents/logs/work/123-2.log"])
+        log = puts["contents/logs/work/123-2.log"]
+        self.assertRegex(log.splitlines()[0], r"^# claude-log role=work run=123 attempt=2 target=issue#5 status=success "
+                                              r"started=\S+Z finished=\S+Z$")
+        self.assertIn("토큰 *** 과 ***", log)
+        self.assertNotIn(secret, log + puts["contents/logs/work/123-2.jsonl"])
+        self.assertNotIn(github_token, log)
+
+    def test_5MB_를_넘는_로그는_잘린_첫_줄을_버리고_메모는_log_에만_적는다(self):
+        secret = "cut-secret-value-1234"
+        role_log = self.sim / "role.log"
+        # 뒤 5MB 가 비밀 값 가운데(뒤 10자 "value-1234")에서 시작하게 맞춘다
+        role_log.write_bytes(f"x{secret}\n".encode() + b"y\n" * ((5 * 1024 * 1024 - 16) // 2) + "끝!\n".encode())
+        jsonl = self.sim / "claude-log.jsonl"
+        line = json.dumps({"type": "assistant", "text": "z" * 1000}) + "\n"
+        jsonl.write_text(line * (5 * 1024 * 1024 // len(line) + 10))
+        (self.sim / "calls").write_text("")
+        env = {**os.environ, "SIM": str(self.sim), "PATH": f"{FAKES}:{os.environ['PATH']}",
+               "GITHUB_API_URL": "http://x", "GITHUB_REPOSITORY": "o/r", "GITHUB_TOKEN": "t",
+               "GITHUB_RUN_ID": "9", "ROLE_LOG": str(role_log), "CLAUDE_LOG_JSONL": str(jsonl),
+               "ROLE_STARTED_FILE": str(self.sim / "none")}
+        done = subprocess.run([str(ENGINE / "shared/save-run-log"), "test"], env=env,
+                              capture_output=True, text=True, timeout=60)
+
+        self.assertEqual(done.returncode, 0, done.stderr)
+        puts = {}
+        for call in (self.sim / "calls").read_text().splitlines():
+            method, path, body = call.split(" ", 2)
+            if method == "PUT":
+                puts[path] = base64.b64decode(json.loads(body)["content"]).decode()
+        log, claude = puts["contents/logs/test/9-1.log"], puts["contents/logs/test/9-1.jsonl"]
+        self.assertIn("5MB 제한으로 잘랐어요", log.splitlines()[1])
+        self.assertIn("Claude 기록(.jsonl)", log.splitlines()[2])
+        self.assertTrue(log.splitlines()[3].startswith("y"))
+        self.assertTrue(log.endswith("끝!\n"))
+        self.assertNotIn("value-1234", log)
+        for row in claude.splitlines():
+            json.loads(row)
+
+    def test_모든_역할_워크플로는_출력을_모으고_끝에_로그를_남긴다(self):
+        for role in ("dispatch", "watch", "cleanup", "work", "test", "review", "eval", "workspace"):
+            steps = yaml.safe_load((ENGINE / f".github/workflows/{role}.yml").read_text())["jobs"][role]["steps"]
+            self.assertTrue(any("| tee -a /tmp/role.log" in step.get("run", "") and "set -o pipefail" in step["run"]
+                                for step in steps), role)
+            last = steps[-1]
+            self.assertEqual((last["name"], last["if"]), ("로그 남기기", "always()"), role)
+            self.assertTrue(last["run"].startswith(f"/tmp/engine/shared/save-run-log {role} "), role)
+            self.assertEqual((last["timeout-minutes"], last["continue-on-error"]), (2, True), role)
 
 
 if __name__ == "__main__":

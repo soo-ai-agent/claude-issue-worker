@@ -38,6 +38,7 @@
   --code-line: #26324a;
   --code-ink: #d6e0f0;
   --code-muted: #8492ab;
+  --code-danger: #f87171;
   --shadow-xs: 0 1px 2px rgba(15, 27, 45, 0.06);
   --shadow-md: 0 4px 12px rgba(15, 27, 45, 0.08), 0 1px 3px rgba(15, 27, 45, 0.06);
   --shadow-lg: 0 24px 48px rgba(15, 27, 45, 0.16), 0 4px 12px rgba(15, 27, 45, 0.08);
@@ -119,6 +120,7 @@
   --code-bg: #070b14;
   --code-surface: #0e1524;
   --code-line: #1f2a40;
+  --code-danger: #f87171;
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 0 1px #253147;
   --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px #253147;

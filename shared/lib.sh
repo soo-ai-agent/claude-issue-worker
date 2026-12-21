@@ -218,8 +218,10 @@ write_prompt_comment() {
 }
 
 # Claude 의 stream-json 출력을 받아, 한 일을 한 줄씩 잡 로그와 /tmp/claude-activity.txt 에 남긴다
+# /tmp/claude-log.jsonl 은 이번 실행만(한도, 결과 판정용), /tmp/claude-log-all.jsonl 은 잡의 모든 실행을 이어 쌓는다(save-run-log 용)
 show_claude_activity() {
   tee /tmp/claude-log.jsonl \
+    | tee -a /tmp/claude-log-all.jsonl \
     | node "$SHARED_DIR/claude-log.js" \
     | tee -a /tmp/claude-activity.txt
 }
