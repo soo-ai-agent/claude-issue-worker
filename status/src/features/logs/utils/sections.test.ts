@@ -56,4 +56,21 @@ describe("splitSections 단계", () => {
     ]));
     expect(sections.map((section) => section.title)).toEqual(["계획을 세워요 · Claude 호출 1", "구현 · Claude 호출 2"]);
   });
+
+  it("단계 안의 VERDICT 보고서는 다음 단계 줄까지 따로 상자로 떼요", () => {
+    const sections = splitSections(logLines([
+      "── 2/3 검토 — Claude 가 바뀐 부분을 읽어요",
+      "→ Read  src/cart.js",
+      "✅ 완료  (턴 3)",
+      "VERDICT: PASSED",
+      "## 완료 기준별 결과",
+      "── 3/3 판정 올리기 — 리뷰 코멘트, 다음 역할",
+      "통과 — 지켜보기에게 넘겨요",
+    ]));
+    expect(sections.map((section) => [section.title, section.lines.length])).toEqual([
+      ["2/3 검토 — Claude 가 바뀐 부분을 읽어요", 3],
+      ["보고서", 2],
+      ["3/3 판정 올리기 — 리뷰 코멘트, 다음 역할", 2],
+    ]);
+  });
 });

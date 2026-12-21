@@ -21,6 +21,7 @@ fi
 COMMIT_RULE="${CLAUDE_COMMIT_RULE:-메시지는 <type>:<제목> 형식으로 쓴다 (type 소문자, 콜론 뒤 공백 없음).}"
 
 main() {
+  stage "1/3 준비 — 작업 브랜치와 지시문"
   stop_if_uncommitted_changes
   if [ "$CLAUDE_MODE" != "issue-draft" ]; then
     switch_to_workspace_branch
@@ -34,7 +35,13 @@ main() {
   else
     write_prompt
   fi
+  stage "2/3 처리 — Claude 가 요청을 처리해요"
   run_claude
+  if [ "$CLAUDE_MODE" = "issue-draft" ]; then
+    stage "3/3 정리 — 변경 버리기, 대화 기록"
+  else
+    stage "3/3 올리기 — 커밋 push, 대화 기록"
+  fi
   if [ "$CLAUDE_MODE" = "issue-draft" ]; then
     # 초안 대화는 기록만 남긴다. 혹시 생긴 변경은 버린다
     git reset -q --hard "$START_COMMIT"

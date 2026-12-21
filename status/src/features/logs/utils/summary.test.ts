@@ -156,6 +156,8 @@ test("작업공간: 커밋 수와 Claude 가 마지막에 한 말, git 출력은
   expect(summary.handoff.length).toBeLessThanOrEqual(40);
   expect(factsOf("workspace", WORKSPACE)).toMatchObject({ 커밋: "1개 · feat:장바구니가 …", "도구 오류": "1번" });
   expect(summarizeLog("workspace", ["→ Bash  ls", "✅ 완료  (턴 5)", "remote: "]).handoff).toBe("→ Bash  ls");
+  // 초안 대화처럼 끝에 단계 머리줄만 남아도 그 줄을 결과로 쓰지 않아요
+  expect(summarizeLog("workspace", ["── 2/3 처리 — Claude 가 요청을 처리해요", "→ Bash  ls", "── 3/3 정리 — 변경 버리기, 대화 기록"]).handoff).toBe("→ Bash  ls");
 });
 
 test("모르는 형식은 깨지지 않고 마지막 줄로 물러난다", () => {

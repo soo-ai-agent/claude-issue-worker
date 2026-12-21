@@ -92,13 +92,13 @@ export function splitSections(lines: readonly LogLine[]): LogSection[] {
       sections.push({ title: title, lines: [line], block: STAGE_PATTERN.test(title) ? "stage" : "named" });
       continue;
     }
-    if (current?.block === "stage") {
-      current.lines.push(line);
+    // 테스터·리뷰어가 ✅ 완료 뒤에 남기는 보고서. 단계 안에서도 따로 상자로 떼고, 다음 단계 줄까지 담아요
+    if (current?.block !== "claude" && line.text.startsWith("VERDICT:")) {
+      sections.push({ title: "보고서", lines: [line], block: current?.block === "stage" ? "stage" : "named" });
       continue;
     }
-    // 테스터·리뷰어가 ✅ 완료 뒤에 남기는 보고서. 「진행」보다 이름이 또렷해요
-    if (current?.block !== "claude" && line.text.startsWith("VERDICT:")) {
-      sections.push({ title: "보고서", lines: [line], block: "named" });
+    if (current?.block === "stage") {
+      current.lines.push(line);
       continue;
     }
     if (current?.block === "claude") {

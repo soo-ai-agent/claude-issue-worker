@@ -24,6 +24,7 @@ fi
 
 main() {
   read_options "$@"
+  stage "1/4 준비 — PR 브랜치와 바뀐 부분"
   read_pr 테스트
   stop_if_uncommitted_changes
   if ! git checkout -B "$SOURCE_BRANCH"; then
@@ -39,16 +40,20 @@ main() {
   stop_if_no_test_command
 
   if [ "$COMMAND_ONLY" = "true" ]; then
+    stage "2/4 테스트 쓰기 — 사람이 push 한 변경이라 건너뛰어요"
     printf 'VERDICT: PASSED\n\n사람이 push 한 변경이라 테스트를 쓰지 않고 테스트 명령만 돌렸어요.\n' > /tmp/test-report.md
   else
+    stage "2/4 테스트 쓰기 — Claude 가 완료 기준을 테스트로 옮겨요"
     stop_if_no_test_paths
     run_claude
     commit_remaining_changes
     stop_if_tester_changed_other_files
   fi
+  stage "3/4 테스트 돌리기 — 테스트 명령을 실행해요"
   run_test_command
   keep_captures
   VERDICT=$(final_verdict /tmp/test-report.md "$TEST_EXIT_CODE")
+  stage "4/4 결과 올리기 — 테스트 push, 코멘트, 다음 역할"
   push_tests
   write_test_comment
   publish_for_dashboard

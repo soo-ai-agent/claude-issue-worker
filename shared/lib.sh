@@ -677,3 +677,8 @@ stop_if_usage_limit() {
   github_api POST "issues/${issue_or_pr_number}/labels" --data "{\"labels\":[\"${LIMIT_LABEL}\"]}" >/dev/null
   exit 0
 }
+
+# 실행 로그에 단계 머리줄을 찍는다. 대시보드 로그 화면이 「── n/m 제목」 줄마다 상자를 나눈다
+stage() {
+  echo "── $*"
+}

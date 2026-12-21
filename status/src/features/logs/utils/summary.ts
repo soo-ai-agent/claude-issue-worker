@@ -247,7 +247,7 @@ function summarizeCleanup(lines: readonly string[]): Omit<LogSummary, "fromLog">
 }
 
 // git push 가 뒤에 남기는 줄과 Claude 호출 끝 줄은 한 줄 요약으로 쓸 게 없어요
-const NOISE: RegExp = /^(remote:|To https?:\/\/|\s|branch '|✅ 완료)/;
+const NOISE: RegExp = /^(remote:|To https?:\/\/|\s|branch '|✅ 완료|── )/;
 
 function summarizeClaude(lines: readonly string[]): Omit<LogSummary, "fromLog"> {
   const commits: string[] = commitsOf(lines);
