@@ -1,5 +1,7 @@
 import type { JSX } from "react";
+import { useSearchParams } from "react-router-dom";
 
+import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { SettingsForm } from "@/features/settings/components/settings-form";
 import { FieldKind, type SettingField, type SettingGroup } from "@/features/settings/types/setting-field";
 import {
@@ -162,45 +164,70 @@ const EVAL_FIELDS: readonly SettingField[] = [
   },
 ];
 
-const GROUPS: readonly SettingGroup[] = [
+// 하위 탭 이름은 제목보다 짧게 쓴다
+interface AutomationGroup extends SettingGroup {
+  readonly tab: string;
+}
+
+const GROUPS: readonly AutomationGroup[] = [
   {
     title: "PR 전 — 다시 고치기",
+    tab: "다시 고치기",
     description: "PR 을 열기 전에 리뷰어와 테스터가 문제를 찾으면 일꾼이 몇 번까지 다시 고칠지 정해요.",
     fields: BEFORE_PR_FIELDS,
   },
   {
     title: "PR 뒤 — CI 지켜보기",
+    tab: "CI 지켜보기",
     description: "PR 을 연 뒤 CI(자동 검사)가 실패하면 엔진이 어떻게 할지 정해요.",
     fields: AFTER_PR_FIELDS,
   },
   {
     title: "자동 병합",
+    tab: "자동 병합",
     description: "CI 를 통과한 PR 을 봇이 병합해도 될지 정해요.",
     fields: MERGE_FIELDS,
   },
   {
     title: "스킬 채점(Eval)",
+    tab: "스킬 채점",
     description: "스킬을 바꾼 PR 마다 정해 둔 사례로 스킬을 돌려 점수를 매겨요. 점수가 떨어지면 PR 을 막아요.",
     fields: EVAL_FIELDS,
   },
 ];
 
+// 설정이 길어 하위 탭으로 하나씩 보인다. 고른 탭은 주소(?part=)에 둔다. 첫 탭은 흐름 안내
+const FLOW_PART: string = "flow";
+const PART_NAMES: readonly string[] = ["rework", "ci", "merge", "eval"];
+
 export function SettingsAutomationRoute(): JSX.Element {
+  const [searchParams] = useSearchParams();
+  const asked: string | null = searchParams.get("part");
+  const part: string = asked !== null && PART_NAMES.includes(asked) ? asked : FLOW_PART;
+  const items: SubMenuItem[] = [[FLOW_PART, "흐름"] as const, ...GROUPS.map((group: AutomationGroup, index: number) => [PART_NAMES[index], group.tab] as const)]
+    .map(([name, label]: readonly [string, string]): SubMenuItem => ({
+      to: `?part=${name}`,
+      label: label,
+      isActive: (): boolean => part === name,
+    }));
+  const group: AutomationGroup | undefined = GROUPS[PART_NAMES.indexOf(part)];
   return (
     <>
-      <section className={styles.note} aria-labelledby="settings-automation-flow">
-        <h3 id="settings-automation-flow">이슈가 PR 이 되기까지</h3>
-        <ol className={styles.flow}>
-          <li><strong>계획</strong> 일꾼이 계획을 세워 이슈에 코멘트로 남겨요.</li>
-          <li><strong>구현</strong> 사람을 기다리지 않고 바로 코드를 고쳐요.</li>
-          <li><strong>리뷰·테스트</strong> 문제가 있으면 정한 횟수까지 다시 고쳐요.</li>
-          <li><strong>PR 뒤</strong> CI 를 지켜보고, 관문을 지나면 병합해요.</li>
-        </ol>
-        <p>계획이 생각과 다르면 이슈에 코멘트로 알려 주세요. 다음 차례에 반영해요.</p>
-      </section>
-      {GROUPS.map((group: SettingGroup) => (
-        <SettingsForm key={group.title} title={group.title} description={group.description} fields={group.fields} />
-      ))}
+      <SubMenu items={items} label="자동화 설정 하위 탭" level={2} />
+      {group === undefined
+        ? (
+          <section className={styles.note} aria-labelledby="settings-automation-flow">
+            <h3 id="settings-automation-flow">이슈가 PR 이 되기까지</h3>
+            <ol className={styles.flow}>
+              <li><strong>계획</strong> 일꾼이 계획을 세워 이슈에 코멘트로 남겨요.</li>
+              <li><strong>구현</strong> 사람을 기다리지 않고 바로 코드를 고쳐요.</li>
+              <li><strong>리뷰·테스트</strong> 문제가 있으면 정한 횟수까지 다시 고쳐요. 「다시 고치기」 탭에서 정해요.</li>
+              <li><strong>PR 뒤</strong> CI 를 지켜보고(「CI 지켜보기」), 관문을 지나면 병합해요(「자동 병합」).</li>
+            </ol>
+            <p>계획이 생각과 다르면 이슈에 코멘트로 알려 주세요. 다음 차례에 반영해요.</p>
+          </section>
+        )
+        : <SettingsForm key={group.title} title={group.title} description={group.description} fields={group.fields} />}
     </>
   );
 }

@@ -53,3 +53,29 @@
     transition: none;
   }
 }
+
+/* 둘째 줄 하위 탭. 밑줄 대신 옅은 바탕의 알약으로 첫째 줄과 구분한다 */
+.subMenu[data-level="2"] {
+  gap: var(--space-1);
+  border-bottom: 0;
+}
+
+/* 큰 메뉴 바로 아래에 붙을 때만 위로 당겨 한 묶음으로 보이게 한다 */
+.subMenu + .subMenu[data-level="2"] {
+  margin-top: calc(var(--space-2) * -1);
+}
+
+.subMenu[data-level="2"] .link {
+  height: 32px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.subMenu[data-level="2"] .link[aria-current="page"] {
+  background: var(--brand-soft, var(--surface-sunken));
+  color: var(--brand);
+}
+
+.subMenu[data-level="2"] .link[aria-current="page"]::after {
+  content: none;
+}

@@ -24,6 +24,8 @@ export function IssueEditRoute(): JSX.Element {
   const issue: Issue = detail.issue;
   const navigate: ReturnType<typeof useNavigate> = useNavigate();
   const overviewPath: string = issuePath(issue.number, "overview");
+  // 저장하거나 취소하면 고친 글을 바로 볼 수 있게 본문 탭으로 돌아간다
+  const bodyPath: string = issuePath(issue.number, "body");
   const [title, setTitle] = useState<string>(issue.title);
   const [body, setBody] = useState<string>(() => bodyOfIssue(issue));
 
@@ -34,7 +36,7 @@ export function IssueEditRoute(): JSX.Element {
     event.preventDefault();
     update.mutate(
       { issueNumber: issue.number, title: title.trim(), body: body },
-      { onSuccess: (): void => void navigate(overviewPath) },
+      { onSuccess: (): void => void navigate(bodyPath) },
     );
   }
 
@@ -66,7 +68,7 @@ export function IssueEditRoute(): JSX.Element {
         </div>
         {update.isError ? <QueryErrorNotice error={update.error} /> : null}
         <div className={styles.actions}>
-          <Link className="button" to={overviewPath}>취소</Link>
+          <Link className="button" to={bodyPath}>취소</Link>
           <button type="submit" data-variant="primary" disabled={update.isPending}>
             {update.isPending ? "저장 중…" : "저장"}
           </button>

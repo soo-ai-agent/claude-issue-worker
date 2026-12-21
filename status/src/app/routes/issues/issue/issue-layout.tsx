@@ -20,17 +20,19 @@ import type { Label, PullRequest } from "@/types/github";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/issues/issue/issue-layout.module.css";
 
-const ISSUE_TABS: readonly (readonly [string, string])[] = [
-  ["overview", "개요"],
-  ["edit", "고치기"],
-  ["plan", "계획"],
-  ["prompt", "지시문"],
-  ["work", "작업"],
-  ["activity", "활동"],
-  ["test", "테스트"],
-  ["review", "리뷰"],
-  ["pr", "PR"],
-  ["timeline", "타임라인"],
+interface TabGroup {
+  readonly label: string;
+  // [주소 조각, 이름]. 첫 탭이 큰 메뉴를 눌렀을 때 열린다
+  readonly tabs: readonly (readonly [string, string])[];
+}
+
+// 탭이 열 개라 한 줄에 다 두면 고르기 어렵다. 하는 일로 묶어 큰 메뉴 아래 하위 탭으로 둔다
+const ISSUE_GROUPS: readonly TabGroup[] = [
+  { label: "개요", tabs: [["overview", "개요"]] },
+  { label: "내용", tabs: [["body", "본문"], ["edit", "고치기"], ["plan", "계획"], ["prompt", "지시문"]] },
+  { label: "작업", tabs: [["work", "작업"], ["activity", "활동"]] },
+  { label: "검증", tabs: [["test", "테스트"], ["review", "리뷰"], ["pr", "PR"]] },
+  { label: "타임라인", tabs: [["timeline", "타임라인"]] },
 ];
 
 /** 제목 아래 한 줄 판정입니다. 닫힌 이슈는 PR 이 병합됐는지까지 붙여 끝이 어땠는지 알려 줘요. */
@@ -63,9 +65,17 @@ export function IssueLayout(): JSX.Element {
 
   const detail: IssueDetail = detailQuery.data;
   const state: StageState = stageOfDetail(detail);
-  const items: SubMenuItem[] = ISSUE_TABS.map(([tab, label]: readonly [string, string]): SubMenuItem => {
-    return { to: issuePath(issueNumber, tab), label: label };
-  });
+  const hasTab = (group: TabGroup): boolean => group.tabs.some(([name]: readonly [string, string]) => name === tab);
+  const activeGroup: TabGroup | undefined = ISSUE_GROUPS.find(hasTab);
+  const groupItems: SubMenuItem[] = ISSUE_GROUPS.map((group: TabGroup): SubMenuItem => ({
+    to: issuePath(issueNumber, group.tabs[0][0]),
+    label: group.label,
+    isActive: (): boolean => group === activeGroup,
+  }));
+  const tabItems: SubMenuItem[] = (activeGroup?.tabs ?? []).map(([name, label]: readonly [string, string]): SubMenuItem => ({
+    to: issuePath(issueNumber, name),
+    label: label,
+  }));
   return (
     <>
       <div className={styles.titleRow}>
@@ -79,7 +89,8 @@ export function IssueLayout(): JSX.Element {
         <span>{verdictOfIssue(state, detail.pullRequest)}</span>
       </p>
       <div className={styles.tabs}>
-        <SubMenu items={items} label="이슈 탭" />
+        <SubMenu items={groupItems} label="이슈 메뉴" />
+        {tabItems.length > 1 ? <SubMenu items={tabItems} label={`${activeGroup?.label} 하위 탭`} level={2} /> : null}
       </div>
       <RefetchFailure isRefetchError={detailQuery.isRefetchError} />
       <div className={styles.columns}>

@@ -9,6 +9,7 @@ import { FlowRoute } from "@/app/routes/issues/flow";
 import { IssueActivityRoute } from "@/app/routes/issues/issue/activity";
 import { IssueEditRoute } from "@/app/routes/issues/issue/edit";
 import { IssueLayout } from "@/app/routes/issues/issue/issue-layout";
+import { IssueBodyRoute } from "@/app/routes/issues/issue/body";
 import { IssueOverviewRoute } from "@/app/routes/issues/issue/overview";
 import { IssuePlanRoute } from "@/app/routes/issues/issue/plan";
 import { IssuePromptRoute } from "@/app/routes/issues/issue/prompt";
@@ -99,6 +100,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                 children: [
                   { index: true, loader: moved((params) => issuePath(Number(params.issueNumber), "overview")) },
                   { path: "overview", Component: IssueOverviewRoute },
+                  { path: "body", Component: IssueBodyRoute },
                   { path: "edit", Component: IssueEditRoute },
                   { path: "plan", Component: IssuePlanRoute },
                   { path: "activity", Component: IssueActivityRoute },

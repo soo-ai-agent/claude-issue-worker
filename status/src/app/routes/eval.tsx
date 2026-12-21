@@ -3,6 +3,7 @@ import { type JSX, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
+import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -229,8 +230,20 @@ interface CompareProps {
   readonly history: readonly EvalPoint[];
 }
 
+// 한 화면에 그림이 여덟 개라 하위 탭으로 나눈다. 고른 탭은 후보·기준처럼 주소(?view=)에 둔다
+const VIEWS: readonly (readonly [string, string])[] = [["summary", "요약"], ["cases", "사례"], ["trend", "추이"]];
+
 function Compare({ skill, candidate, candidateSource, baseline, baselineSource, history }: CompareProps): JSX.Element {
   const [openCase, setOpenCase] = useState<string | null>(null);
+  const [searchParams] = useSearchParams();
+  const view: string = VIEWS.some(([name]: readonly [string, string]) => name === searchParams.get("view"))
+    ? searchParams.get("view") as string
+    : "summary";
+  const viewItems: SubMenuItem[] = VIEWS.map(([name, label]: readonly [string, string]): SubMenuItem => {
+    const next: URLSearchParams = new URLSearchParams(searchParams);
+    next.set("view", name);
+    return { to: `?${next.toString()}`, label: label, isActive: (): boolean => view === name };
+  });
   // 조건이 다르거나 한쪽이 막음(일부만 돎)이면 차이가 스킬 탓인지 알 수 없어, 칸의 회귀를 세지 않는다
   const isBlocked: boolean = candidate.partial || baseline?.partial === true;
   const comparable: EvalSummary | null = baseline !== null && !isBlocked && isSameCondition(candidate, baseline) ? baseline : null;
@@ -289,7 +302,7 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
                   <>
                     기준 <code>{baselineLabel}</code> 결과보다 <span className="data">{regressions}</span>칸 떨어졌어요
                     (사례 <span className="data">{regressedNames.join(", ")}</span>).
-                    아래 「사례 × 채점기」에서 빨간 테두리 칸이 있는 사례를 눌러 근거를 보세요.
+                    「사례」 탭에서 빨간 테두리 칸이 있는 사례를 눌러 근거를 보세요.
                     {canFix ? " 위 「실패 로그로 Skill 고치기」로 고치는 이슈를 만들 수도 있어요." : ""}
                   </>
                 )}
@@ -309,66 +322,76 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
           : null}
       </section>
 
-      <KpiCards kpis={kpisOf(candidate, comparable, history)} margin={candidate.margin} />
+      <SubMenu items={viewItems} label="Eval 하위 탭" level={2} />
 
-      <div className={styles.pair}>
-        <div>
-          <Section title="항목별 점수" description="결함 탐지, 오탐 없음, 근거 정확성 세 평가 항목을 100점 만점으로 매겼어요. 높을수록 좋아요.">
-            <RubricRadar axes={axes} hasBaseline={comparable !== null} />
-          </Section>
-        </div>
-        <div>
+      {view !== "summary" ? null : (
+        <>
+          <KpiCards kpis={kpisOf(candidate, comparable, history)} margin={candidate.margin} />
+
+          <div className={styles.pair}>
+            <div>
+              <Section title="항목별 점수" description="결함 탐지, 오탐 없음, 근거 정확성 세 평가 항목을 100점 만점으로 매겼어요. 높을수록 좋아요.">
+                <RubricRadar axes={axes} hasBaseline={comparable !== null} />
+              </Section>
+            </div>
+            <div>
+              <Section
+                title="채점기별 통과율"
+                description={(
+                  <>
+                    채점기는 답이 꼭 지켜야 할 것 하나를 통과·실패로 가려요. 막대는 후보, 세로 눈금은 기준 결과예요.
+                    이름 앞부분이 평가 항목이에요: {CRITERIA.map((criterion: Criterion) => `${criterion} = ${CRITERION_LABELS[criterion]}`).join(", ")}.
+                  </>
+                )}
+              >
+                <RateBars rows={gateRates(candidate, comparable, columns)} labelOf={(name: string): string => name} unit={MetricUnit.PERCENT} isCodeName />
+              </Section>
+            </div>
+          </div>
+
+        </>
+      )}
+
+      {view !== "cases" ? null : (
+        <>
           <Section
-            title="채점기별 통과율"
-            description={(
-              <>
-                채점기는 답이 꼭 지켜야 할 것 하나를 통과·실패로 가려요. 막대는 후보, 세로 눈금은 기준 결과예요.
-                이름 앞부분이 평가 항목이에요: {CRITERIA.map((criterion: Criterion) => `${criterion} = ${CRITERION_LABELS[criterion]}`).join(", ")}.
-              </>
-            )}
+            title="사례 × 채점기"
+            description="줄마다 평가 사례 하나예요. 칸은 채점기의 통과·실패와 평가 항목 등급이에요. 사례를 누르면 기준 결과와 후보의 답, 채점 근거를 나란히 봐요."
           >
-            <RateBars rows={gateRates(candidate, comparable, columns)} labelOf={(name: string): string => name} unit={MetricUnit.PERCENT} isCodeName />
+            <CaseMatrix diffs={diffs} columns={columns} onOpen={setOpenCase} />
+            <RegressionHotspots diffs={diffs} />
           </Section>
-        </div>
-      </div>
 
-      <Section
-        title="사례 × 채점기"
-        description="줄마다 평가 사례 하나예요. 칸은 채점기의 통과·실패와 평가 항목 등급이에요. 사례를 누르면 기준 결과와 후보의 답, 채점 근거를 나란히 봐요."
-      >
-        <CaseMatrix diffs={diffs} columns={columns} onOpen={setOpenCase} />
-        <RegressionHotspots diffs={diffs} />
-      </Section>
-
-      <div className={styles.pair}>
-        <div>
           <Section title="채점 일관성" description="채점 모델이 같은 답을 세 번 판정해 셋이 같았던 비율이에요. 낮으면 채점 기준 글이 모호한 거예요.">
             <RateBars rows={judgeRates(candidate, comparable)} labelOf={criterionLabelOf} unit={MetricUnit.PERCENT} />
           </Section>
-        </div>
-        <div>
-          <Section title="회차별 추이" description="기본 브랜치에 들어간 커밋마다 매긴 점수예요. 「종합 점수」는 세 평가 항목을 묶은 점수로, 위 「전체 통과」와는 다른 값이에요.">
+        </>
+      )}
+
+      {view !== "trend" ? null : (
+        <>
+          <Section title="회차별 추이" description="기본 브랜치에 들어간 커밋마다 매긴 점수예요. 「종합 점수」는 세 평가 항목을 묶은 점수로, 「요약」 탭의 「전체 통과」와는 다른 값이에요.">
             <TrendChart points={trendPoints(history, candidate)} />
           </Section>
-        </div>
-      </div>
 
-      <Section
-        title="회차별 점수 표"
-        description={historyCondition === null
-          ? "회차마다 조건이 달라 조건 열을 함께 보여 줘요."
-          : historyCondition === conditionOf(candidate)
-            ? "모든 회차를 위 후보와 같은 조건으로 돌렸어요."
-            : `모든 회차를 같은 조건(${historyCondition})으로 돌렸어요.`}
-      >
-        <HistoryTable history={history} />
-      </Section>
+          <Section
+            title="회차별 점수 표"
+            description={historyCondition === null
+              ? "회차마다 조건이 달라 조건 열을 함께 보여 줘요."
+              : historyCondition === conditionOf(candidate)
+                ? "모든 회차를 위 후보와 같은 조건으로 돌렸어요."
+                : `모든 회차를 같은 조건(${historyCondition})으로 돌렸어요.`}
+          >
+            <HistoryTable history={history} />
+          </Section>
 
-      <Section title="출처" description={<><code>{EVAL_BRANCH}</code> 브랜치에서 읽은 파일이에요.</>} card={false} divided>
-        <ul className={styles.sources}>
-          {sources.map((path: string) => <li key={path}><code>{path}</code></li>)}
-        </ul>
-      </Section>
+          <Section title="출처" description={<><code>{EVAL_BRANCH}</code> 브랜치에서 읽은 파일이에요.</>} card={false} divided>
+            <ul className={styles.sources}>
+              {sources.map((path: string) => <li key={path}><code>{path}</code></li>)}
+            </ul>
+          </Section>
+        </>
+      )}
 
       {opened === undefined
         ? null
