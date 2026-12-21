@@ -1,0 +1,124 @@
+import type { LogLine } from "@/features/logs/types/logs";
+
+/** 줄 종류입니다. 화면이 줄 앞 표시와 색을 고를 때 써요. */
+export enum LineKind {
+  TOOL = "tool",
+  SAID = "said",
+  DONE = "done",
+  ERROR = "error",
+  SECTION = "section",
+  GIT = "git",
+  TEST = "test",
+  DECISION = "decision",
+  PLAIN = "plain",
+}
+
+export interface LogSection {
+  readonly title: string;
+  readonly lines: LogLine[];
+}
+
+const GIT_PATTERN: RegExp = /^(To |From |remote:|Switched to |Already up to date|branch '| \* (branch|\[new)|\s+[0-9a-f]{7,}\.\.[0-9a-f]{7,}\s)/;
+const TEST_PATTERN: RegExp = /^(✔|ℹ|> |테스트 명령 종료 코드)/;
+
+/** 엔진이 찍는 줄 머리(→, 💬, ✅, ──)와 git·테스트 출력 모양으로 종류를 가려요. 오류가 먼저예요. */
+export function lineKind(line: LogLine): LineKind {
+  const text: string = line.text;
+  if (line.isError || text.startsWith("✖")) {
+    return LineKind.ERROR;
+  }
+  if (text.startsWith("→ ")) {
+    return LineKind.TOOL;
+  }
+  if (text.startsWith("💬")) {
+    return LineKind.SAID;
+  }
+  if (text.startsWith("✅")) {
+    return LineKind.DONE;
+  }
+  if (text.startsWith("── ")) {
+    return LineKind.SECTION;
+  }
+  if (GIT_PATTERN.test(text)) {
+    return LineKind.GIT;
+  }
+  if (TEST_PATTERN.test(text)) {
+    return LineKind.TEST;
+  }
+  return /[✓✗]/.test(text) ? LineKind.DECISION : LineKind.PLAIN;
+}
+
+function blockTitle(kind: LineKind): string {
+  if (kind === LineKind.GIT) {
+    return "git 출력";
+  }
+  return kind === LineKind.TEST ? "테스트 출력" : "진행";
+}
+
+/**
+ * 줄을 접을 수 있는 구획으로 나눠요.
+ * "── 제목" 줄, Claude 호출(→·💬 부터 ✅ 완료 까지), git·테스트 출력 덩어리마다 새 구획이에요.
+ * 빈 줄은 앞 구획에 붙여요.
+ */
+export function splitSections(lines: readonly LogLine[]): LogSection[] {
+  const sections: { title: string; lines: LogLine[]; block: string }[] = [];
+  let calls: number = 0;
+  for (const line of lines) {
+    const kind: LineKind = lineKind(line);
+    const current = sections.at(-1);
+    const isClaude: boolean = kind === LineKind.TOOL || kind === LineKind.SAID || kind === LineKind.DONE;
+    if (kind === LineKind.SECTION) {
+      sections.push({ title: line.text.slice(3).trim(), lines: [line], block: "named" });
+      continue;
+    }
+    // 테스터·리뷰어가 ✅ 완료 뒤에 남기는 보고서. 「진행」보다 이름이 또렷해요
+    if (current?.block !== "claude" && line.text.startsWith("VERDICT:")) {
+      sections.push({ title: "보고서", lines: [line], block: "named" });
+      continue;
+    }
+    if (current?.block === "claude") {
+      // Claude 가 도는 동안 섞여 나온 git 출력·오류도 그 호출에 둬요
+      current.lines.push(line);
+      if (kind === LineKind.DONE) {
+        current.block = "closed";
+      }
+      continue;
+    }
+    if (isClaude) {
+      calls += 1;
+      // 바로 앞이 "── 계획을 세워요" 한 줄뿐이면 그 제목에 이어 붙여요
+      if (current?.block === "named" && current.lines.length === 1) {
+        current.title = `${current.title} · Claude 호출 ${calls}`;
+        current.block = kind === LineKind.DONE ? "closed" : "claude";
+        current.lines.push(line);
+      } else {
+        sections.push({ title: `Claude 호출 ${calls}`, lines: [line], block: kind === LineKind.DONE ? "closed" : "claude" });
+      }
+      continue;
+    }
+    const block: string = kind === LineKind.GIT || kind === LineKind.TEST ? kind : "plain";
+    if (current !== undefined && (line.text.trim() === "" || current.block === block || (current.block === "named" && block === "plain"))) {
+      current.lines.push(line);
+      continue;
+    }
+    sections.push({ title: blockTitle(kind === LineKind.GIT || kind === LineKind.TEST ? kind : LineKind.PLAIN), lines: [line], block: block });
+  }
+  return sections.map((section) => ({ title: section.title, lines: section.lines }));
+}
+
+/**
+ * 뒤에서부터 max 줄이 차도록 구획을 골라요. 걸친 구획은 뒷부분만 남기고 제목에 「(앞부분 잘림)」을 붙여요.
+ * 전체 줄로 나눈 뒤 자르니 호출 번호와 구획 제목이 그대로예요.
+ */
+export function lastSections(sections: readonly LogSection[], max: number): LogSection[] {
+  const picked: LogSection[] = [];
+  let left: number = max;
+  for (let index = sections.length - 1; index >= 0 && left > 0; index -= 1) {
+    const section: LogSection = sections[index];
+    picked.unshift(section.lines.length <= left
+      ? section
+      : { title: `${section.title} (앞부분 잘림)`, lines: section.lines.slice(-left) });
+    left -= section.lines.length;
+  }
+  return picked;
+}

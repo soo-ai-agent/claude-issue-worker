@@ -3,9 +3,10 @@ import type { LogFile, LogHeader, LogLine, LogTarget } from "@/features/logs/typ
 
 const PATH_PATTERN: RegExp = /^logs\/([a-z]+)\/(\d+)-(\d+)\.(log|jsonl)$/;
 const HEADER_START: string = "# claude-log ";
-// ponytail: "0 errors" 같은 줄도 오류로 칠해요. 걸러 보기용이라 넉넉하게 잡는 쪽이 낫다
 const ANSI_PATTERN: RegExp = /\x1b\[[0-9;?]*[A-Za-z]/g;
-const ERROR_PATTERN: RegExp = /⚠|❌|실패|error|fatal/i;
+// "실패 0", "## 실패 원인", "0 errors" 처럼 실패가 없다는 줄은 빼요.
+// ponytail: 낱말로 고르는 어림 규칙이에요. 오탐이 남으면 엔진이 줄 앞에 표시를 붙이게 바꿔요
+const ERROR_PATTERN: RegExp = /⚠|❌|실패(?!\s*:?\s*0\b|\s*원인)|(?<!\b0 )error|\bfatal\b/i;
 
 export function isRoleKey(value: string): value is RoleKey {
   return (Object.values(RoleKey) as string[]).includes(value);
@@ -90,7 +91,8 @@ export function parseLog(text: string): { header: LogHeader | null; lines: strin
 }
 
 export function isErrorLine(line: string): boolean {
-  return ERROR_PATTERN.test(line);
+  // node --test 의 통과 줄(✔ … RangeError 를 던진다)은 오류가 아니에요
+  return !line.startsWith("✔") && ERROR_PATTERN.test(line);
 }
 
 export function logLines(lines: readonly string[]): LogLine[] {

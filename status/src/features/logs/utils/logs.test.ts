@@ -49,12 +49,13 @@ test("머리말을 떼어 읽는다", () => {
 });
 
 test("오류 줄을 가리고 찾는 말과 오류만 보기로 거른다", () => {
-  const lines = logLines(["ok", "⚠️ 멈춤", "TypeError: x", "fatal: no repo", "테스트 실패", "done error-free?"]);
+  const lines = logLines(["ok", "⚠️ 멈춤", "TypeError: x", "fatal: no repo", "테스트 실패", "done error-free?", "- `npm test`: 11개 중 11개 통과, 실패 0.", "## 실패 원인", "0 errors"]);
   expect(lines.filter((line) => line.isError).map((line) => line.number)).toEqual([2, 3, 4, 5, 6]);
   expect(filterLines(lines, "", true).length).toBe(5);
   expect(filterLines(lines, "FATAL", false).map((line) => line.number)).toEqual([4]);
   expect(filterLines(lines, "ok", true)).toEqual([]);
-  expect(filterLines(lines, "  ", false).length).toBe(6);
+  expect(filterLines(lines, "  ", false).length).toBe(9);
+  expect(logLines(["✔ 음수는 RangeError 를 던진다 (0.1ms)"])[0].isError).toBe(false);
 });
 
 test("대상과 실행 id 를 읽는다", () => {

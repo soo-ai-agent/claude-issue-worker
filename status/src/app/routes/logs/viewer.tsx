@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { type JSX, useDeferredValue, useMemo, useState } from "react";
+import { type JSX, memo, useDeferredValue, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import { runUrl } from "@/api/issue";
@@ -21,6 +21,8 @@ import type { LogFile, LogHeader, LogLine, LogList } from "@/features/logs/types
 import {
   filterLines, logLines, parseLog, parseRunKey, parseTarget, sizeText,
 } from "@/features/logs/utils/logs";
+import { type LogSection, lastSections, lineKind, splitSections } from "@/features/logs/utils/sections";
+import { type LogFact, type LogSummary, summarizeLog } from "@/features/logs/utils/summary";
 import { LogBody } from "@/features/workspace/components/full-log-view";
 import { fullTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/logs/logs.module.css";
@@ -55,11 +57,49 @@ function HeaderCard({ file, header }: { file: LogFile; header: LogHeader | null 
   );
 }
 
+/** 이 역할이 무엇을 했고 누구에게 넘겼는지. 넘겨줌은 마지막 줄을 그대로 쓸 때만 데이터 색이에요. */
+function SummaryCard({ summary }: { summary: LogSummary }): JSX.Element {
+  return (
+    <section className={styles.result} aria-label="결과 요약">
+      <p className={styles.handoff}>
+        <span className={styles.handoffLabel}>넘겨줌</span>
+        <span className={summary.fromLog ? "data" : undefined}>{summary.handoff === "" ? "남긴 줄이 없어요" : summary.handoff}</span>
+      </p>
+      {summary.facts.length === 0
+        ? null
+        : (
+          <dl className={styles.facts}>
+            {summary.facts.map((found: LogFact) => (
+              <div key={found.label}>
+                <dt>{found.label}</dt>
+                <dd><span className={styles.tone} data-tone={found.tone} aria-hidden="true" />{found.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+    </section>
+  );
+}
+
+// 찾기를 칠 때마다 RunLog 가 다시 그려져도 줄 수천 개는 그대로 둬요
+const Line = memo(function Line({ line }: { line: LogLine }): JSX.Element {
+  return (
+    <div className={styles.line} data-kind={lineKind(line)}>
+      <span className={styles.number} aria-hidden="true">{line.number}</span>
+      {/* 색만으로 알리지 않는다. 오류 줄은 ! 표시와 낭독용 글자를 함께 둔다 */}
+      <span className={styles.mark} aria-hidden="true">{line.isError ? "!" : ""}</span>
+      <span className={styles.text}>{line.isError ? <span className="sr-only">오류: </span> : null}{line.text}</span>
+    </div>
+  );
+});
+
 function RunLog({ file }: { file: LogFile }): JSX.Element {
   const path: string = logPathOf(file, "log");
   const textQuery: UseQueryResult<string, Error> = useGetLogText(path);
   const [query, setQuery] = useState<string>("");
   const [errorsOnly, setErrorsOnly] = useState<boolean>(false);
+  // 모두 접기·펼치기는 구획을 새로 그려 open 을 한꺼번에 맞춘다. 낱낱이 여닫은 건 그때 풀린다
+  const [allOpen, setAllOpen] = useState<boolean>(true);
   // 5MB 로그는 10만 줄쯤 된다. 나누고 분류하는 건 텍스트마다 한 번, 거르기는 입력보다 늦게 한다
   const deferredQuery: string = useDeferredValue(query);
   const parsed = useMemo(() => {
@@ -68,12 +108,22 @@ function RunLog({ file }: { file: LogFile }): JSX.Element {
     }
     const { header, lines } = parseLog(textQuery.data);
     const all: LogLine[] = logLines(lines);
-    return { header: header, all: all, errorCount: all.filter((line: LogLine) => line.isError).length };
-  }, [textQuery.data]);
+    return {
+      header: header,
+      all: all,
+      errorCount: all.filter((line: LogLine) => line.isError).length,
+      // 전체로 나눈 뒤 뒤에서 자르니 호출 번호가 이어지고, 잘린 구획엔 표시가 붙어요
+      sections: lastSections(splitSections(all), MAX_SHOWN_LINES),
+      summary: summarizeLog(header?.role ?? file.role, lines),
+    };
+  }, [textQuery.data, file.role]);
   const shown: LogLine[] = useMemo(
     () => (parsed === null ? [] : filterLines(parsed.all, deferredQuery, errorsOnly)),
     [parsed, deferredQuery, errorsOnly],
   );
+  const isFiltering: boolean = deferredQuery.trim() !== "" || errorsOnly;
+  // 거를 때는 맞는 줄만 평평하게, 아니면 구획으로 나눠 접을 수 있게
+  const sections: LogSection[] = isFiltering || parsed === null ? [] : parsed.sections;
   if (textQuery.isPending) {
     return <QueryLoading />;
   }
@@ -83,10 +133,11 @@ function RunLog({ file }: { file: LogFile }): JSX.Element {
   if (parsed === null) {
     return <QueryLoading />;
   }
-  const { header, all, errorCount } = parsed;
+  const { header, all, errorCount, summary } = parsed;
   return (
     <>
       <HeaderCard file={file} header={header} />
+      <SummaryCard summary={summary} />
       <Section
         title="실행 로그"
         hideTitle
@@ -108,19 +159,29 @@ function RunLog({ file }: { file: LogFile }): JSX.Element {
           <span className={styles.count} aria-live="polite">
             <span className="data">{shown.length}</span>/<span className="data">{all.length}</span>줄 · 오류 <span className="data">{errorCount}</span>줄
           </span>
+          {isFiltering || sections.length < 2
+            ? null
+            : (
+              <button type="button" className={styles.foldAll} onClick={(): void => setAllOpen(!allOpen)}>
+                {allOpen ? "모두 접기" : "모두 펼치기"}
+              </button>
+            )}
         </div>
         {shown.length === 0
           ? <EmptyState compact title="맞는 줄이 없어요." description="찾을 말을 바꾸거나 「오류만 보기」를 꺼 보세요." />
           : (
             <div className={styles.lines}>
-              {shown.slice(-MAX_SHOWN_LINES).map((line: LogLine) => (
-                <div key={line.number} className={styles.line} data-error={line.isError ? "true" : undefined}>
-                  <span className={styles.number} aria-hidden="true">{line.number}</span>
-                  {/* 색만으로 알리지 않는다. 오류 줄은 ! 표시와 낭독용 글자를 함께 둔다 */}
-                  <span className={styles.mark} aria-hidden="true">{line.isError ? "!" : ""}</span>
-                  <span className={styles.text}>{line.isError ? <span className="sr-only">오류: </span> : null}{line.text}</span>
-                </div>
-              ))}
+              {isFiltering
+                ? shown.slice(-MAX_SHOWN_LINES).map((line: LogLine) => <Line key={line.number} line={line} />)
+                : sections.map((section: LogSection) => (
+                  <details key={`${section.lines[0].number}-${allOpen}`} className={styles.section} open={allOpen}>
+                    <summary>
+                      {section.title}
+                      <span className={styles.sectionCount}> · {section.lines.length}줄</span>
+                    </summary>
+                    {section.lines.map((line: LogLine) => <Line key={line.number} line={line} />)}
+                  </details>
+                ))}
             </div>
           )}
         {shown.length > MAX_SHOWN_LINES
@@ -133,6 +194,8 @@ function RunLog({ file }: { file: LogFile }): JSX.Element {
 
 function ClaudeLog({ file }: { file: LogFile }): JSX.Element {
   const textQuery: UseQueryResult<string, Error> = useGetLogText(logPathOf(file, "jsonl"));
+  // 로그 화면은 대화 흐름을 훑는 곳이라 도구 결과를 첫 줄만 보여요. 작업 공간 화면은 그대로 둬요
+  const [compact, setCompact] = useState<boolean>(true);
   if (textQuery.isPending) {
     return <QueryLoading />;
   }
@@ -147,7 +210,13 @@ function ClaudeLog({ file }: { file: LogFile }): JSX.Element {
       card={false}
       actions={<button type="button" onClick={(): void => download(`${file.role}-${file.runId}-${file.attempt}.jsonl`, textQuery.data)}>다운로드</button>}
     >
-      <LogBody text={textQuery.data} limit={MAX_SHOWN_ENTRIES} />
+      <div className={styles.tools}>
+        <label className={styles.toggle}>
+          <input type="checkbox" checked={compact} onChange={(event): void => setCompact(event.target.checked)} />
+          도구 결과 접기
+        </label>
+      </div>
+      <LogBody text={textQuery.data} limit={MAX_SHOWN_ENTRIES} compact={compact} />
     </Section>
   );
 }

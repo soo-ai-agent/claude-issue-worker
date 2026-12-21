@@ -95,9 +95,158 @@
   padding: 0 var(--space-3);
 }
 
-.line[data-error="true"] {
+/* 줄 종류마다 왼쪽 띠와 옅은 글자색. 뜻은 줄 머리 글자(→ 💬 ✅ ──)가 이미 말해요 */
+.line {
+  box-shadow: inset 3px 0 0 var(--kind, transparent);
+}
+
+.line[data-kind="tool"] {
+  --kind: var(--code-tool);
+  color: var(--code-tool);
+}
+
+.line[data-kind="said"] {
+  --kind: var(--code-said);
+  color: var(--code-said);
+}
+
+.line[data-kind="done"] {
+  --kind: var(--code-ok);
+  color: var(--code-ok);
+  font-weight: 700;
+}
+
+.line[data-kind="section"] {
+  --kind: var(--code-ink);
+  font-weight: 700;
+}
+
+.line[data-kind="git"] {
+  --kind: var(--code-git);
+  color: var(--code-git);
+}
+
+.line[data-kind="test"] {
+  --kind: var(--code-test);
+}
+
+.line[data-kind="decision"] {
+  --kind: var(--code-ok);
+}
+
+.line[data-kind="error"] {
+  --kind: var(--code-danger);
   background: color-mix(in srgb, var(--code-danger) 14%, transparent);
   color: var(--code-danger);
+}
+
+/* 접을 수 있는 구획. 제목 줄은 터미널 위에서 살짝 밝게 */
+.section + .section {
+  border-top: 1px solid var(--code-line);
+}
+
+.section summary {
+  padding: 4px var(--space-3);
+  color: var(--code-ink);
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.section summary:hover {
+  background: var(--code-surface);
+}
+
+.section summary:focus-visible {
+  outline: 2px solid var(--code-tool);
+  outline-offset: -2px;
+}
+
+.sectionCount {
+  color: var(--code-muted);
+  font-weight: 400;
+}
+
+.foldAll {
+  margin-left: auto;
+}
+
+/* 결과 요약. 넘겨준 곳을 맨 위에 크게 */
+.result {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.handoff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.handoffLabel {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-3) 0 0;
+}
+
+.facts dt {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.facts dd {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: var(--data);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.tone {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--idle-dot);
+  transform: translateY(-1px);
+}
+
+.tone[data-tone="ok"] {
+  background: var(--ok-dot);
+}
+
+.tone[data-tone="waiting"] {
+  background: var(--warn-dot);
+}
+
+.tone[data-tone="failed"] {
+  background: var(--danger-dot);
+}
+
+/* 목록의 「결과」 칸. 길면 한 줄로 자른다 */
+.resultCell {
+  display: block;
+  max-width: 28ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* 오류 줄 표시. 색과 함께 글자로도 알린다 */
@@ -130,4 +279,9 @@
   margin: 0 0 var(--space-2);
   color: var(--ink-3);
   font-size: 13px;
+}
+
+/* 요약을 아직 못 보여 줄 때의 안내. 앱 문구라 ink 색이에요 */
+.hint {
+  color: var(--ink-3);
 }

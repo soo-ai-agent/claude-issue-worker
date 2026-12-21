@@ -2,6 +2,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import type { JSX } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
+import { logPathOf } from "@/api/logs";
 import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -14,9 +15,11 @@ import { ROLES, type Role } from "@/config/engine";
 import { NoLogs, TargetLink, roleName } from "@/features/logs/components/log-parts";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { statusOfRun } from "@/features/dashboard/utils/status-tone";
+import { useGetLogSummaries } from "@/features/logs/hooks/use-get-log-summaries";
 import { useGetLogs } from "@/features/logs/hooks/use-get-logs";
 import type { LogFile, LogList } from "@/features/logs/types/logs";
 import { parseTarget, runKeyOf, sizeText } from "@/features/logs/utils/logs";
+import type { LogSummary } from "@/features/logs/utils/summary";
 import type { Board } from "@/types/dashboard";
 import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
@@ -25,7 +28,21 @@ import styles from "@styles/components/ui/data-table.module.css";
 import own from "@styles/app/routes/logs/logs.module.css";
 
 const ALL: string = "all";
-function LogRow({ file, run }: { file: LogFile; run: WorkflowRun | undefined }): JSX.Element {
+/** 「결과」 칸. 요약 대상이 아니면 안내, 읽는 중이면 「읽는 중」, 남긴 줄이 없으면 줄표예요. */
+function ResultCell({ isTarget, summary }: { isTarget: boolean; summary: LogSummary | null | undefined }): JSX.Element {
+  if (!isTarget) {
+    return <span className={own.hint}>열면 보여요</span>;
+  }
+  if (summary === undefined) {
+    return <span className={own.hint}>읽는 중</span>;
+  }
+  if (summary === null || summary.handoff === "") {
+    return <NoValue />;
+  }
+  return <span className={`${summary.fromLog ? "data " : ""}${own.resultCell}`} title={summary.handoff}>{summary.handoff}</span>;
+}
+
+function LogRow({ file, run, children }: { file: LogFile; run: WorkflowRun | undefined; children: JSX.Element }): JSX.Element {
   // ponytail: 상태는 최근 실행 목록에서만 찾는다. 오래된 실행은 머리말을 열어 봐야 알아서 「기록됨」으로 둔다
   const status = run === undefined ? { tone: StatusTone.IDLE, label: "기록됨" } : statusOfRun(run);
   return (
@@ -38,6 +55,7 @@ function LogRow({ file, run }: { file: LogFile; run: WorkflowRun | undefined }):
       <td>{roleName(file.role)}{file.attempt > 1 ? <span className="data-muted"> · {file.attempt}번째 시도</span> : null}</td>
       <td><TargetLink target={run === undefined ? null : parseTarget(run.display_title)} /></td>
       <td><StatusBadge tone={status.tone} label={status.label} /></td>
+      <td>{children}</td>
       <td>{sizeText(file.size)}</td>
       <td><Link to={logPath(file.role, runKeyOf(file))} aria-label={`${roleName(file.role)} ${file.runId} 로그 보기`}>보기</Link></td>
     </tr>
@@ -55,6 +73,7 @@ export function LogListRoute(): JSX.Element {
 
   const runs: Map<number, WorkflowRun> = new Map((boardQuery.data?.runs ?? []).map((run: WorkflowRun) => [run.id, run]));
   const files: LogFile[] = (logsQuery.data?.files ?? []).filter((file: LogFile) => role === ALL || file.role === role);
+  const summaries: Map<string, LogSummary | null | undefined> = useGetLogSummaries(files);
 
   return (
     <section>
@@ -82,12 +101,17 @@ export function LogListRoute(): JSX.Element {
                     <th scope="col">역할</th>
                     <th scope="col">대상</th>
                     <th scope="col">상태</th>
+                    <th scope="col">결과</th>
                     <th scope="col">크기</th>
                     <th scope="col"><span className="sr-only">동작</span></th>
                   </tr>
                 </thead>
                 <tbody>
-                  {files.map((file: LogFile) => <LogRow key={`${file.role}/${runKeyOf(file)}`} file={file} run={runs.get(file.runId)} />)}
+                  {files.map((file: LogFile) => (
+                    <LogRow key={`${file.role}/${runKeyOf(file)}`} file={file} run={runs.get(file.runId)}>
+                      <ResultCell isTarget={summaries.has(logPathOf(file, "log"))} summary={summaries.get(logPathOf(file, "log"))} />
+                    </LogRow>
+                  ))}
                 </tbody>
               </table>
               {files.length === 0

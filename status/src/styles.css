@@ -39,6 +39,12 @@
   --code-ink: #d6e0f0;
   --code-muted: #8492ab;
   --code-danger: #f87171;
+  /* 실행 로그 줄 종류. 코드 바탕은 두 테마 모두 어두워서 한 벌로 써요 */
+  --code-tool: #7cc4ff;
+  --code-said: #e9d5ff;
+  --code-ok: #4ade80;
+  --code-git: #a5b4fc;
+  --code-test: #fbbf24;
   --shadow-xs: 0 1px 2px rgba(15, 27, 45, 0.06);
   --shadow-md: 0 4px 12px rgba(15, 27, 45, 0.08), 0 1px 3px rgba(15, 27, 45, 0.06);
   --shadow-lg: 0 24px 48px rgba(15, 27, 45, 0.16), 0 4px 12px rgba(15, 27, 45, 0.08);
