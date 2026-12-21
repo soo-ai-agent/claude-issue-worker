@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { type RelayCard, RelayStatus, type RelayRound, type RelaySource, relayRounds, reviewFindingCount } from "./relay";
+import { type RelayCard, RelayStatus, type RelayRound, type RelaySource, relayRounds, reviewFindingCount, runOfCard } from "./relay";
 
 import { Stage } from "@/features/dashboard/types/stage";
 import type { Comment, Commit, WorkflowRun } from "@/types/github";
@@ -174,4 +174,18 @@ test("사용량 한도에 걸리면 마지막 카드가 기다림이 되고 병�
   expect(summary(rounds)).toEqual([["queue:done", "work:waiting"]]);
   expect(texts(rounds[0].cards[1])).toEqual(["커밋 1개", "feat: 첫째", "사용량 한도에 걸렸어요"]);
   expect(rounds[0].cards[1].handoff).toBe("한도가 풀리면 다시 돌아요");
+});
+
+test("코멘트에 실행 표시가 없으면 카드 시각 바로 앞에 시작한 같은 역할의 실행과 짝지어요", () => {
+  const run = (id: number, file: string, startedAt: string): WorkflowRun =>
+    ({ id: id, path: `.github/workflows/${file}`, run_started_at: startedAt }) as WorkflowRun;
+  const runs: WorkflowRun[] = [
+    run(1, "claude-work.yml", "2026-01-01T00:00:00Z"),
+    run(2, "claude-review.yml", "2026-01-01T00:02:00Z"),
+    run(3, "claude-work.yml", "2026-01-01T00:05:00Z"),
+  ];
+  expect(runOfCard(runs, Stage.WORK, "2026-01-01T00:04:00Z")?.id).toBe(1);
+  expect(runOfCard(runs, Stage.WORK, "2026-01-01T00:09:00Z")?.id).toBe(3);
+  expect(runOfCard(runs, Stage.REVIEW, "2026-01-01T00:01:00Z")).toBeNull();
+  expect(runOfCard(runs, Stage.WORK, null)).toBeNull();
 });

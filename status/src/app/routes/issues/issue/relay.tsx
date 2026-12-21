@@ -9,7 +9,7 @@ import { useGetLogs } from "@/features/logs/hooks/use-get-logs";
 import type { LogFile } from "@/features/logs/types/logs";
 import { latestLogByRun, runIdOf, runKeyOf } from "@/features/logs/utils/logs";
 import {
-  RELAY_STATUS_TEXT, type RelayCard, type RelayLine, type RelayRound, RelayStatus, relayRounds, relaySourceOfDetail,
+  RELAY_STATUS_TEXT, type RelayCard, type RelayLine, type RelayRound, RelayStatus, relayRounds, relaySourceOfDetail, runOfCard,
 } from "@/features/dashboard/utils/relay";
 import { MODULE_TEXT } from "@/features/dashboard/utils/stage";
 import type { IssueDetail } from "@/types/dashboard";
@@ -63,7 +63,7 @@ export function IssueRelayRoute(): JSX.Element {
   // 카드의 실행 id 는 원본 코멘트의 <!-- claude-run:ID --> 나 실행 주소에서 읽는다. 둘 다 없으면 로그 링크도 없다
   const logOf = (card: RelayCard): LogFile | undefined => {
     const body: string | null = source.comments.find((comment: Comment) => comment.html_url === card.url)?.body ?? null;
-    const runId: number | null = runIdOf(body) ?? runIdOf(card.url);
+    const runId: number | null = runIdOf(body) ?? runIdOf(card.url) ?? runOfCard(detail.runs, card.role, card.at)?.id ?? null;
     return runId === null ? undefined : logs.get(runId);
   };
   return (

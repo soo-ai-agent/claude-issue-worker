@@ -423,3 +423,17 @@ export function relaySourceOfDetail(detail: IssueDetail): RelaySource {
     closed: detail.issue.state === "closed",
   };
 }
+
+/**
+ * 카드 시각 바로 앞에 시작한 같은 역할의 실행을 돌려줍니다. 코멘트에 실행 표시가 없을 때 로그를 짝짓는 데 써요.
+ *
+ * ponytail: 시각으로 짝지어요. 같은 역할이 겹쳐 돌면 어긋날 수 있어요. 엔진이 모든 코멘트에 claude-run 표시를 남기면 그걸로 바꿔요.
+ */
+export function runOfCard(runs: readonly WorkflowRun[], role: Stage, at: string | null): WorkflowRun | null {
+  if (at === null) {
+    return null;
+  }
+  const before: WorkflowRun[] = runs.filter((run: WorkflowRun) => roleOfRun(run) === role && run.run_started_at <= at);
+  before.sort((a: WorkflowRun, b: WorkflowRun) => b.run_started_at.localeCompare(a.run_started_at));
+  return before[0] ?? null;
+}
