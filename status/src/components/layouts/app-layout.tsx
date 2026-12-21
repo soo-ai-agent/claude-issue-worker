@@ -58,7 +58,8 @@ export function AppLayout(): JSX.Element {
         </div>
       </header>
       <main id="main" className={styles.main} tabIndex={-1}>
-        <NowBar skipActive={isHome} />
+        {/* 홈은 맨 위 한 문장 판정이 같은 내용을 더 크게 보여 준다 */}
+        {isHome ? null : <NowBar />}
         <Outlet />
       </main>
     </div>

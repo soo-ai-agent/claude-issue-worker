@@ -1,62 +1,123 @@
-.cards {
+/* 맨 위 한 문장 판정. 상태 색을 왼쪽 띠로만 쓰고 글은 크게 */
+.headline {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: auto 1fr auto;
+  gap: 4px var(--space-3);
+  align-items: center;
   margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
 }
 
-/* 대기 수와 사람 확인 수를 한 줄씩 둔다 */
-.summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: var(--space-2);
+.headline[data-tone="failed"] { border-left-color: var(--danger); }
+.headline[data-tone="waiting"] { border-left-color: var(--warn); }
+.headline[data-tone="running"],
+.headline[data-tone="ok"] { border-left-color: var(--ok-dot); }
+
+.headlineText {
   margin: 0;
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.lastRun {
+  grid-column: 2;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 0.875rem;
+}
+
+.automation {
+  grid-column: 3;
+  grid-row: 1;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 숫자 네 칸. 누르면 그 목록으로 간다 */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
   padding: 0;
   list-style: none;
 }
 
-.summary li {
+.tile {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  flex-direction: column;
+  gap: 2px;
   padding: 12px var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
   box-shadow: var(--shadow-xs);
   color: var(--ink-2);
+  text-decoration: none;
 }
 
-.summary strong {
-  color: var(--data);
-  font-weight: 600;
+.tile:hover { border-color: var(--accent); }
+
+.tile strong {
+  font-size: 1.75rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
 
-.summary li[data-attention] {
+.tile[data-attention] {
   border-color: var(--warn);
   background: var(--warn-soft);
 }
 
-.summary li[data-attention] strong {
-  color: var(--warn);
+.tile[data-attention] strong { color: var(--warn); }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-3);
 }
 
-.summary a {
-  margin-left: auto;
-  font-weight: 500;
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* 저장소 README. 길면 칸 안에서만 스크롤한다 */
-.readme {
-  box-sizing: border-box;
-  max-height: 420px;
-  padding: var(--space-3);
+.todo,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  padding: 12px var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: var(--shadow-xs);
-  overflow: auto;
-  overscroll-behavior: contain;
 }
+
+.todoText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+}
+
+/* 다음 차례 순번. 숫자는 순서일 뿐이라 글자 색 */
+.order {
+  min-width: 1.5em;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.row > :last-child { margin-left: auto; }
