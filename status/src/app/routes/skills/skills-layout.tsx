@@ -14,6 +14,7 @@ import type { SkillsOutlet } from "@/features/settings/types/skills-outlet";
 
 const SKILLS_TABS: readonly (readonly [string, string])[] = [
   ["list", "목록"],
+  ["ontology", "분류"],
   ["pulls", "검토 중인 PR"],
   ["repo", "저장소"],
 ];

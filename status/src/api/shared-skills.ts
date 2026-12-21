@@ -27,6 +27,8 @@ export interface SkillsRepository {
 
 export interface SharedSkill extends SharedSkillEntry {
   readonly description: string;
+  // SKILL.md 본문. 용어집 분류(applies-to)에 쓴다. 읽지 못했으면 빈 글자
+  readonly text: string;
 }
 
 export interface SkillFileChange {
@@ -153,10 +155,10 @@ export async function fetchSharedSkills(repo: string, ref: string): Promise<read
   const result: GraphQLBlobs | null = await api.post<GraphQLBlobs, unknown>(`${GITHUB_API}/graphql`, { query: query, variables: variables })
     .catch((): null => null);
   const blobs: Readonly<Record<string, { text?: string } | null>> = result?.data?.repository ?? {};
-  return entries.map((entry: SharedSkillEntry, index: number): SharedSkill => ({
-    ...entry,
-    description: frontmatterOf(blobs[`e${index}`]?.text ?? "").description,
-  }));
+  return entries.map((entry: SharedSkillEntry, index: number): SharedSkill => {
+    const text: string = blobs[`e${index}`]?.text ?? "";
+    return { ...entry, description: frontmatterOf(text).description, text: text };
+  });
 }
 
 /** 마크다운 파일을 GitHub 이 그린 HTML 로 읽습니다. 파일이 없으면 빈 글자입니다. */

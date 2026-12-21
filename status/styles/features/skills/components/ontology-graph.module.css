@@ -1,0 +1,202 @@
+.wrap {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.tooLarge {
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.graph {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 이 저장소와 상관없는 선과 점은 흐리게 두고, 맞는 것만 brand 색으로 밝힌다 */
+.edge {
+  stroke: var(--line-strong);
+  stroke-opacity: 0.35;
+}
+
+.edge[data-kind="is-a"] {
+  stroke-width: 1.6;
+}
+
+.edge[data-kind="applies-to"],
+.edge[data-kind="group"] {
+  stroke-width: 0.8;
+}
+
+.edge[data-kind="group"] {
+  stroke-dasharray: 3 3;
+}
+
+.edge[data-matched] {
+  stroke: var(--brand);
+  stroke-opacity: 0.9;
+}
+
+.arrow {
+  fill: var(--line-strong);
+  fill-opacity: 0.5;
+}
+
+.arrow[data-matched] {
+  fill: var(--brand);
+  fill-opacity: 1;
+}
+
+.node {
+  opacity: 0.4;
+}
+
+.node[data-matched] {
+  opacity: 1;
+}
+
+.node[data-kind="skill"] {
+  cursor: pointer;
+}
+
+.node[data-kind="skill"]:hover {
+  opacity: 1;
+}
+
+.node[data-kind="skill"]:hover .dot {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+/* 작은 점도 누르기 쉽게 점 둘레에 보이지 않는 넓은 원을 둔다 */
+.hit {
+  fill: transparent;
+}
+
+.dot {
+  fill: var(--idle-dot);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.node[data-matched] .dot {
+  fill: var(--brand);
+}
+
+/* 용어 이름은 용어집에서 읽은 값이라 데이터 색 */
+.label {
+  fill: var(--data);
+  font-size: 12px;
+  text-anchor: middle;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+
+.node[data-matched] .label {
+  font-weight: 600;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: 12px var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  flex: none;
+  border-radius: 50%;
+  background: var(--idle-dot);
+  opacity: 0.4;
+}
+
+.swatch[data-matched] {
+  background: var(--brand);
+  opacity: 1;
+}
+
+.swatch[data-kind="term"] {
+  width: 12px;
+  height: 12px;
+}
+
+.swatch[data-kind="skill"] {
+  width: 7px;
+  height: 7px;
+}
+
+.line {
+  flex: none;
+  width: 22px;
+  border-top: 1.6px solid var(--line-strong);
+}
+
+.line[data-kind="applies-to"] {
+  border-top-width: 1px;
+}
+
+.line[data-kind="group"] {
+  border-top: 1px dashed var(--line-strong);
+}
+
+/* 실선 끝에 화살촉을 달아 상위 용어 쪽을 알린다 */
+.line[data-kind="is-a"] {
+  position: relative;
+}
+
+.line[data-kind="is-a"]::after {
+  position: absolute;
+  top: -4.5px;
+  right: -1px;
+  border-top: 3.5px solid transparent;
+  border-bottom: 3.5px solid transparent;
+  border-left: 6px solid var(--line-strong);
+  content: "";
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.details {
+  padding: 0 var(--space-3) 12px;
+}
+
+.details summary {
+  padding: 4px 0 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+  cursor: pointer;
+}

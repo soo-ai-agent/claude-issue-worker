@@ -159,6 +159,9 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
   잡 로그에 이은 스킬과 건너뛴 스킬이 찍힌다.
 - 없는 그룹을 적거나 저장소를 받지 못하면 Claude 를 부르기 전에 멈춘다.
 
+대시보드의 스킬 > 분류는 스킬 저장소의 `vocabulary.yml`(용어집)과 스킬의 `applies-to` 로 이 저장소에 맞는 그룹을 추천하고,
+버튼 하나로 `CLAUDE_SKILLS_GROUPS` 에 저장한다. 용어집 형식은 스킬 저장소 README 의 「용어집」 절을 따른다.
+
 ## PR 뒤 자동화와 배포 브랜치
 
 | 항목                      | 뜻                                                                     | 적지 않으면 |

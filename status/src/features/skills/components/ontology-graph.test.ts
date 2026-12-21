@@ -1,0 +1,56 @@
+import { expect, test } from "vitest";
+
+import { buildOntologyGraph, EdgeKind, layoutOntology } from "./ontology-graph";
+import type { SkillNode, Term, Vocabulary } from "../types/ontology";
+
+function term(id: string, isA: string[] = []): Term {
+  return { id: id, label: id, description: "", isA: isA, aliases: [], always: false, detect: null };
+}
+
+function skill(group: string, name: string, appliesTo: string[], declared: boolean): SkillNode {
+  return { group: group, name: name, path: `skills/${group}/${name}`, description: "", appliesTo: appliesTo, declared: declared };
+}
+
+const VOCABULARY: Vocabulary = { terms: [term("backend"), term("spring", ["backend", "missing"]), term("react")] };
+const SPRING: SkillNode = skill("backend", "spring-api", ["spring"], true);
+const REACT: SkillNode = skill("react", "hooks", ["react"], false);
+const LOOSE: SkillNode = skill("misc", "notes", [], false);
+
+test("is-a 와 applies-to 를 선으로 잇고, 그룹 대체와 없는 용어를 가른다", () => {
+  const graph = buildOntologyGraph(VOCABULARY, [SPRING, REACT, LOOSE], new Set(["backend", "spring"]), [{ skill: SPRING, terms: ["spring"] }], false);
+  expect(graph.nodes).toHaveLength(6);
+  expect(graph.edges.map((edge) => [edge.source, edge.target, edge.kind, edge.isMatched])).toEqual([
+    // 용어집에 없는 missing 은 버린다
+    ["term:spring", "term:backend", EdgeKind.IS_A, true],
+    ["skill:backend/spring-api", "term:spring", EdgeKind.APPLIES_TO, true],
+    ["skill:react/hooks", "term:react", EdgeKind.GROUP, false],
+  ]);
+  expect(graph.nodes.find((node) => node.id === "skill:misc/notes")?.isMatched).toBe(false);
+});
+
+test("용어만 보기면 스킬 노드와 그 선을 뺀다", () => {
+  const graph = buildOntologyGraph(VOCABULARY, [SPRING], new Set(), [], true);
+  expect(graph.nodes.map((node) => node.id)).toEqual(["term:backend", "term:spring", "term:react"]);
+  expect(graph.edges.every((edge) => edge.kind === EdgeKind.IS_A)).toBe(true);
+});
+
+test("같은 is-a 나 applies-to 가 두 번 적혀도 선은 하나만 긋는다", () => {
+  const vocabulary: Vocabulary = { terms: [term("backend"), term("spring", ["backend", "backend"])] };
+  const twice: SkillNode = skill("backend", "api", ["spring", "spring"], true);
+  const graph = buildOntologyGraph(vocabulary, [twice], new Set(), [], false);
+  expect(graph.edges.map((edge) => `${edge.source}>${edge.target}`)).toEqual([
+    "term:spring>term:backend",
+    "skill:backend/api>term:spring",
+  ]);
+});
+
+test("층 배치는 하위 용어를 상위보다 아래에 두고, 같은 층 용어를 겹치지 않게 띄운다", () => {
+  const vocabulary: Vocabulary = { terms: [term("backend"), term("frontend"), term("spring", ["backend"]), term("kotlin-spring", ["spring"])] };
+  const skills: SkillNode[] = Array.from({ length: 12 }, (_, index) => skill("kotlin", `s${index}`, ["kotlin-spring"], true));
+  const { points } = layoutOntology(buildOntologyGraph(vocabulary, skills, new Set(), [], false));
+  const at = (id: string) => points.get(`term:${id}`)!;
+  expect(at("spring").y).toBeGreaterThan(at("backend").y);
+  expect(at("kotlin-spring").y).toBeGreaterThan(at("spring").y);
+  expect(Math.abs(at("frontend").x - at("backend").x)).toBeGreaterThan(40);
+  expect(points.size).toBe(4 + 12);
+});

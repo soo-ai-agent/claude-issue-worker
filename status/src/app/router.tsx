@@ -34,6 +34,7 @@ import { SkillDetailRoute } from "@/app/routes/skills/detail";
 import { SkillEditRoute } from "@/app/routes/skills/edit";
 import { SkillListRoute } from "@/app/routes/skills/list";
 import { NewSkillRoute } from "@/app/routes/skills/new";
+import { SkillOntologyRoute } from "@/app/routes/skills/ontology";
 import { SkillPullsRoute } from "@/app/routes/skills/pulls";
 import { SkillsRepoRoute } from "@/app/routes/skills/repo";
 import { SkillsLayout } from "@/app/routes/skills/skills-layout";
@@ -134,6 +135,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
             children: [
               { index: true, loader: moved(() => "/skills/list") },
               { path: "list", Component: SkillListRoute },
+              { path: "ontology", Component: SkillOntologyRoute },
               { path: "pulls", Component: SkillPullsRoute },
               { path: "repo", Component: SkillsRepoRoute },
               { path: "new", Component: NewSkillRoute },
