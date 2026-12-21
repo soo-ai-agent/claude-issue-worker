@@ -1,7 +1,10 @@
 const readline = require("readline");
 
+// 러너의 저장소 경로(/home/runner/work/<저장소>/<저장소>/)는 자르기 전에 떼어 파일 이름이 남게 한다
+const RUNNER_PATH = /\/home\/runner\/work\/[^/\s"'`\\]+\/[^/\s"'`\\]+\//g;
+
 function shorten(text, maxLength) {
-  const oneLine = String(text).replace(/\s+/g, " ").trim();
+  const oneLine = String(text).replace(RUNNER_PATH, "").replace(/\s+/g, " ").trim();
   if (oneLine.length > maxLength) {
     return oneLine.slice(0, maxLength) + "…";
   }

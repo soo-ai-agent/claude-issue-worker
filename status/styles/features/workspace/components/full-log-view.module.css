@@ -119,6 +119,15 @@
   color: #a1a1aa;
 }
 
+/* 로그 화면의 「긴 줄 펼치기」를 끄면 한 줄씩 … 로 자른다 */
+.terminal[data-wrap="false"] .title,
+.terminal[data-wrap="false"] .line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
 /* 결과만 있는 줄은 바로 위 호출에 붙인다 */
 .terminal > .output {
   margin-top: -8px;

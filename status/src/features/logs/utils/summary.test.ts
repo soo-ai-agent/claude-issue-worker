@@ -94,13 +94,22 @@ test("리뷰어: 판정, 지적 수, 넘겨준 곳", () => {
 test("착수: 새 줄(이유 포함)과 예전 줄을 다 읽는다", () => {
   const now = ["issue #7: 착수해요", "issue #9: 건너뜀 — 완료 기준이 없어 질문했어요", "issue #10: 건너뜀 — 이미 PR 이 있어요", "검사 3건, 착수 1건, 질문 1건"];
   expect(factsOf("dispatch", now)).toEqual({ 검사: "3건", 착수: "1건", 건너뜀: "1건", 질문: "1건" });
-  expect(summarizeLog("dispatch", now).handoff).toBe("이슈 #7 을 일꾼에게 넘겼어요");
-  expect(summarizeLog("dispatch", ["issue #7 착수", "검사 1건, 착수 1건, 질문 0건"]).handoff).toBe("이슈 #7 을 일꾼에게 넘겼어요");
+  expect(summarizeLog("dispatch", now).handoff).toBe("이슈 #7 착수 · 건너뜀 1건 · 질문 1건");
+  expect(summarizeLog("dispatch", ["issue #7 착수", "검사 1건, 착수 1건, 질문 0건"]).handoff).toBe("이슈 #7 착수");
+  expect(summarizeLog("dispatch", ["claude 라벨이 붙은 열린 이슈 0개를 봐요", "검사 0건, 착수 0건, 질문 0건"]))
+    .toMatchObject({ handoff: "맡을 이슈 없음", fromLog: false });
+  const many = ["issue #1: 착수해요", "issue #2: 착수해요", "issue #3: 착수해요", "검사 3건, 착수 3건, 질문 0건"];
+  expect(summarizeLog("dispatch", many).handoff).toBe("착수 3건");
 });
 
 test("지켜보기: CI, 관문, 마지막 조치", () => {
   expect(factsOf("watch", ["PR #8 CI success"])).toEqual({ CI: "#8 success" });
-  expect(summarizeLog("watch", ["PR #8 CI success"])).toMatchObject({ handoff: "CI 결과를 확인했어요", fromLog: false });
+  expect(summarizeLog("watch", ["PR #8 CI success"])).toMatchObject({ handoff: "CI 확인 · #8 success", fromLog: false });
+  expect(summarizeLog("watch", ["한도 라벨 0건, CI 대기(claude-ci) 0건을 봐요 — PR 뒤 자동화 on, 자동 병합 observe"]))
+    .toEqual({ facts: [], handoff: "CI 대기 없음", fromLog: false });
+  expect(summarizeLog("watch", ["한도 라벨 1건, CI 대기(claude-ci) 2건을 봐요 — PR 뒤 자동화 on"]).handoff).toBe("한도 라벨 1건 · CI 대기 2건");
+  expect(summarizeLog("watch", ["PR #9: CI failure — 실패 1", "PR #9: 고치기 요청을 남겼어요"]).handoff).toBe("PR #9 → 일꾼에게(CI 고치기)");
+  expect(summarizeLog("watch", ["PR #9: 병합했어요"]).handoff).toBe("PR #9 병합함");
   const gated = [
     "PR #8: CI success — 검사 성공 3 · 대기 0",
     "PR #8: 관문 ✓ 리뷰 승인",
@@ -110,12 +119,46 @@ test("지켜보기: CI, 관문, 마지막 조치", () => {
   expect(factsOf("watch", gated)).toEqual({
     CI: "#8 success", 관문: "✓ 1 · ✗ 1", "마지막 조치": "claude-passed 를 붙여요 — 걸린 항목이 있어 병합는 사람이 해요.",
   });
-  expect(summarizeLog("watch", gated).handoff).toBe("사람에게 넘겼어요(병합 결정)");
+  expect(summarizeLog("watch", gated).handoff).toBe("PR #8 → 사람에게(병합 결정)");
 });
 
-test("정리와 모르는 형식은 깨지지 않고 마지막 줄로 물러난다", () => {
-  expect(summarizeLog("cleanup", [])).toEqual({ facts: [], handoff: "정리할 것이 없었어요", fromLog: false });
-  expect(summarizeLog("cleanup", ["issue #7: PR #8 이 병합돼 닫았어요", "PR #9: 이슈 #3 가 열려 있어 그대로 둬요"]).handoff).toBe("1개를 정리했어요");
+test("정리: 닫은 이슈를 번호로, 없으면 「정리할 것 없음」", () => {
+  expect(summarizeLog("cleanup", [])).toEqual({ facts: [], handoff: "정리할 것 없음", fromLog: false });
+  expect(summarizeLog("cleanup", ["issue #7: PR #8 이 병합돼 닫았어요", "PR #9: 이슈 #3 가 열려 있어 그대로 둬요"]).handoff).toBe("이슈 #7 닫음");
+  const nothing = [
+    "착수한 열린 이슈 1개를 봐요",
+    "issue #9: 열린 PR 이 있어 그대로 둬요",
+    "열린 PR 1개를 봐요",
+    "PR #10: 이슈 #9 가 열려 있어 그대로 둬요",
+    "정리할 것이 없어요 (이슈 1개, PR 1개 확인)",
+  ];
+  expect(factsOf("cleanup", nothing)).toEqual({ 닫음: "0개", "그대로 둠": "2개" });
+  expect(summarizeLog("cleanup", nothing).handoff).toBe("정리할 것 없음");
+});
+
+// 작업공간 실제 로그(50767371782)에서 필요한 줄만 남겼어요
+const WORKSPACE: string[] = [
+  "→ Bash  cat src/cart.js; ls test tests 2>/dev/null; cat package.json",
+  "⚠ 도구 오류  This Bash command contains multiple operations. The following part req…",
+  "💬 Python 대신 Edit 도구로 고칠게요.",
+  "→ Edit  /home/runner/work/claude-worker-sandbox/claude-worker-sandbox/src/cart…",
+  "→ Bash  git add src/cart.js test/cart.test.js && git commit -q -m \"feat:장바구니가 …",
+  "💬 `src/cart.js`에 `isEmpty(items)`를 추가하고 JSDoc도 달았습니다. `npm test`는 14개 모두 통과했고, 커밋은 `9ae20da …",
+  "✅ 완료  (턴 8)",
+  "remote: ",
+  "remote: Create a pull request for 'workspace/demo' on GitHub by visiting:        ",
+  "remote: ",
+];
+
+test("작업공간: 커밋 수와 Claude 가 마지막에 한 말, git 출력은 안 써요", () => {
+  const summary = summarizeLog("workspace", WORKSPACE);
+  expect(summary.handoff).toBe("커밋 1개 · src/cart.js에 isEmpty(items)를…");
+  expect(summary.handoff.length).toBeLessThanOrEqual(40);
+  expect(factsOf("workspace", WORKSPACE)).toMatchObject({ 커밋: "1개 · feat:장바구니가 …", "도구 오류": "1번" });
+  expect(summarizeLog("workspace", ["→ Bash  ls", "✅ 완료  (턴 5)", "remote: "]).handoff).toBe("→ Bash  ls");
+});
+
+test("모르는 형식은 깨지지 않고 마지막 줄로 물러난다", () => {
   expect(summarizeLog("nope", ["→ Bash  ls", "✅ 완료  (턴 1)", "끝", ""]).handoff).toBe("끝");
   expect(summarizeLog("watch", ["알 수 없는 줄"])).toEqual({ facts: [], handoff: "알 수 없는 줄", fromLog: true });
 });
@@ -141,9 +184,9 @@ test("긴 로그는 전체로 나눈 뒤 뒤에서 자르고, 걸친 구획에 �
   expect(lastSections(sections, 1000)).toEqual(sections);
 });
 
-test("목록 요약은 착수·정리를 뒤로 미루고 max 개만 고른다", () => {
+test("목록 요약은 자주 도는 역할을 뒤로 미루고 따로 센다", () => {
   const files = [{ role: "dispatch" }, { role: "cleanup" }, { role: "work" }, { role: "watch" }, { role: "dispatch" }];
-  expect(summaryTargets(files, 3).map((file) => file.role)).toEqual(["work", "watch", "dispatch"]);
+  expect(summaryTargets(files, 1, 2).map((file) => file.role)).toEqual(["work", "dispatch", "cleanup"]);
 });
 
 test("일꾼: 끝에 한꺼번에 올린 커밋도 Claude 가 부른 git commit 으로 센다", () => {

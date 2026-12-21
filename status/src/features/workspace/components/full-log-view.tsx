@@ -1,6 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { type JSX, type SyntheticEvent, useMemo, useState } from "react";
 
+import { shortenRunnerPath } from "@/features/logs/utils/paths";
 import { useGetFullLog } from "@/features/workspace/hooks/use-get-full-log";
 import { type LogEntry, LogKind, logEntries } from "@/features/workspace/utils/full-log";
 import styles from "@styles/features/workspace/components/full-log-view.module.css";
@@ -46,7 +47,7 @@ function Output({ entry, compact }: { entry: LogEntry; compact: boolean }): JSX.
           ? null
           : (
             <button type="button" className={styles.more} onClick={(): void => setIsExpanded(true)}>
-              … +{hidden} lines (펼치기)
+              … {hidden}줄 더 보기
             </button>
           )}
       </div>
@@ -82,9 +83,11 @@ function Entry({ entry, compact }: { entry: LogEntry; compact: boolean }): JSX.E
  *
  * @param limit - 주면 마지막 limit 개 항목만 그립니다. 긴 실행의 대화를 한 번에 그리면 탭이 멈춰요.
  * @param compact - 도구 결과와 diff 를 첫 줄만 보여 줍니다. 로그 화면이 켜요.
+ * @param wrap - 끄면 긴 줄을 … 로 잘라 한 줄씩 보여 줍니다. 대화로 작업 화면은 지금처럼 켠 채로 둬요.
  */
-export function LogBody({ text, limit, compact = false }: { text: string | null; limit?: number; compact?: boolean }): JSX.Element {
-  const entries: LogEntry[] = useMemo(() => (text === null ? [] : logEntries(text)), [text]);
+export function LogBody({ text, limit, compact = false, wrap = true }: { text: string | null; limit?: number; compact?: boolean; wrap?: boolean }): JSX.Element {
+  // ponytail: 러너 경로는 JSON 을 읽기 전에 원문에서 뗀다. 앞부분만 지우니 따옴표·이스케이프는 그대로예요
+  const entries: LogEntry[] = useMemo(() => (text === null ? [] : logEntries(shortenRunnerPath(text))), [text]);
   if (text === null) {
     return <p className={styles.note}>이 차례는 전체 기록이 없어요. 중간에 멈췄거나 기록 기능이 생기기 전에 돈 실행이에요.</p>;
   }
@@ -92,7 +95,7 @@ export function LogBody({ text, limit, compact = false }: { text: string | null;
   return (
     <>
       {hidden === 0 ? null : <p className={styles.note}>앞의 {hidden}개 항목은 줄이고 마지막 {limit}개만 보여요. 전체는 다운로드해서 보세요.</p>}
-      <div className={styles.terminal}>
+      <div className={styles.terminal} data-wrap={wrap ? undefined : "false"}>
         {entries.slice(hidden).map((entry: LogEntry, index: number) => <Entry key={hidden + index} entry={entry} compact={compact} />)}
       </div>
     </>

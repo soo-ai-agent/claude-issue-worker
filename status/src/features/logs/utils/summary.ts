@@ -52,12 +52,25 @@ function verdictFact(lines: readonly string[], good: string): LogFact | null {
   return fact("판정", verdict, verdict === good ? StatusTone.OK : StatusTone.FAILED);
 }
 
-function summarizeWork(lines: readonly string[]): Omit<LogSummary, "fromLog"> {
-  // 커밋을 올렸다는 줄과 Claude 가 부른 git commit 을 함께 봐요. 끝에 한꺼번에 올린 커밋은 앞의 줄을 남기지 않아요
+/** 커밋 제목들입니다. 커밋을 올렸다는 줄과 Claude 가 부른 git commit 중 많은 쪽이에요. */
+function commitsOf(lines: readonly string[]): string[] {
+  // 끝에 한꺼번에 올린 커밋은 앞의 줄을 남기지 않아요
   // ponytail: 실패한 git commit 도 세요. 정확한 수가 필요하면 엔진이 push 때 커밋 목록을 찍게 바꿔요
   const announced: string[] = lines.flatMap((line: string) => /^커밋을 올렸어요: (.+)$/.exec(line)?.[1] ?? []);
   const called: string[] = lines.flatMap((line: string) => /^→ Bash .*git commit .*-m "([^"]+)/.exec(line)?.[1] ?? []);
-  const commits: string[] = called.length > announced.length ? called : announced;
+  return called.length > announced.length ? called : announced;
+}
+
+const SHORT_LENGTH: number = 28;
+
+/** 한 줄 요약에 넣을 짧은 글이에요. 마크다운 기호를 떼고 SHORT_LENGTH 자에서 잘라요. */
+function shortText(text: string): string {
+  const plain: string = text.replace(/[`*#]/g, "").replace(/\s+/g, " ").replace(/…$/, "").trim();
+  return plain.length > SHORT_LENGTH ? `${plain.slice(0, SHORT_LENGTH).trimEnd()}…` : plain;
+}
+
+function summarizeWork(lines: readonly string[]): Omit<LogSummary, "fromLog"> {
+  const commits: string[] = commitsOf(lines);
   const pr: string | undefined = lastMatch(lines, /^PR #(\d+) 생성됨/)?.[1];
   const pushed: boolean = lines.some((line: string) => /^To https?:\/\//.test(line));
   const planned: boolean = lines.some((line: string) => line.startsWith("── 계획을 세워요"));
@@ -153,15 +166,22 @@ function summarizeDispatch(lines: readonly string[]): Omit<LogSummary, "fromLog"
   // 「건너뜀 — 완료 기준이 없어 질문했어요」는 질문으로만 세요
   const skipped: number = countOf(lines, /건너뜀(?! — 완료 기준이 없어 질문)/);
   const startedCount: number = total === null ? started.length : Number(total[2]);
+  const asked: number = total === null ? countOf(lines, /질문했어요/) : Number(total[3]);
   const facts: LogFact[] = [
     ...(total === null ? [] : [fact("검사", `${total[1]}건`, StatusTone.IDLE)]),
     fact("착수", `${startedCount}건`, startedCount > 0 ? StatusTone.OK : StatusTone.IDLE),
     fact("건너뜀", `${skipped}건`, StatusTone.IDLE),
-    fact("질문", `${total === null ? countOf(lines, /질문했어요/) : total[3]}건`, StatusTone.IDLE),
+    fact("질문", `${asked}건`, StatusTone.IDLE),
   ];
-  const handoff: string = started.length > 0
-    ? `${started.map((number: string) => `이슈 #${number}`).join(", ")} 을 일꾼에게 넘겼어요`
-    : startedCount === 0 && (total !== null || skipped > 0) ? "착수한 이슈가 없어요" : lastLine(lines);
+  // 예: 「이슈 #7 착수 · 건너뜀 2건」. 번호를 모르거나 셋 이상이면 「착수 3건」
+  const parts: string[] = [
+    started.length > 0 && started.length <= 2 ? `이슈 ${started.map((number: string) => `#${number}`).join(", ")} 착수` : startedCount > 0 ? `착수 ${startedCount}건` : "",
+    skipped > 0 ? `건너뜀 ${skipped}건` : "",
+    asked > 0 ? `질문 ${asked}건` : "",
+  ].filter((part: string) => part !== "");
+  const handoff: string = parts.length > 0
+    ? parts.join(" · ")
+    : total !== null || lines.some((line: string) => /이슈 \d+개를 봐요/.test(line)) ? "맡을 이슈 없음" : lastLine(lines);
   return { facts: facts, handoff: handoff };
 }
 
@@ -180,17 +200,26 @@ function summarizeWatch(lines: readonly string[]): Omit<LogSummary, "fromLog"> {
   if (action !== undefined) {
     facts.push(fact("마지막 조치", action.replace(/^⚠?\s*(PR )?#\d+: /, ""), /멈춤|못했어요/.test(action) ? StatusTone.FAILED : StatusTone.OK));
   }
+  // 시작 줄: 「한도 라벨 0건, CI 대기(claude-ci) 0건을 봐요 — …」
+  const watching: RegExpExecArray | null = lastMatch(lines, /^한도 라벨 (\d+)건, CI 대기\S* (\d+)건을 봐요/);
+  const pr: string = action === undefined ? "" : `PR #${/#(\d+)/.exec(action)?.[1] ?? "?"}`;
   let handoff: string = lastLine(lines);
   if (action === undefined) {
     if (ci.length > 0) {
-      handoff = "CI 결과를 확인했어요";
+      handoff = `CI 확인 · ${ci.join(", ")}`;
+    } else if (watching !== null) {
+      handoff = watching[1] === "0" && watching[2] === "0" ? "CI 대기 없음" : `한도 라벨 ${watching[1]}건 · CI 대기 ${watching[2]}건`;
     }
   } else if (action.includes("병합했어요")) {
-    handoff = "병합했어요";
+    handoff = `${pr} 병합함`;
   } else if (action.includes("고치기 요청")) {
-    handoff = "일꾼에게 CI 고치기를 맡겼어요";
+    handoff = `${pr} → 일꾼에게(CI 고치기)`;
   } else if (action.includes("claude-passed") || action.includes("멈춤")) {
-    handoff = "사람에게 넘겼어요(병합 결정)";
+    handoff = `${pr} → 사람에게(병합 결정)`;
+  } else if (action.includes("다시 돌렸어요")) {
+    handoff = `${pr} CI 다시 돌림`;
+  } else {
+    handoff = `${pr} CI 기다림`;
   }
   return { facts: facts, handoff: handoff };
 }
@@ -201,17 +230,39 @@ function summarizeCleanup(lines: readonly string[]): Omit<LogSummary, "fromLog">
   const facts: LogFact[] = lines.length === 0
     ? []
     : [fact("닫음", `${closed}개`, closed > 0 ? StatusTone.OK : StatusTone.IDLE), fact("그대로 둠", `${kept}개`, StatusTone.IDLE)];
-  return { facts: facts, handoff: closed > 0 ? `${closed}개를 정리했어요` : lines.length === 0 ? "정리할 것이 없었어요" : lastLine(lines) };
+  // 예: 「issue #7: PR #8 이 병합돼 닫았어요」 → 「이슈 #7 닫음」
+  const done: string[] = lines.flatMap((line: string) => {
+    const match: RegExpExecArray | null = /^(issue|PR) #(\d+).*(닫았어요|지웠어요)/.exec(line);
+    return match === null ? [] : [`${match[1] === "issue" ? "이슈" : "PR"} #${match[2]} ${match[3] === "닫았어요" ? "닫음" : "지움"}`];
+  });
+  let handoff: string = "정리할 것 없음";
+  if (done.length > 0) {
+    handoff = done.length <= 2 ? done.join(" · ") : `${done.length}개 정리함`;
+  } else if (closed > 0) {
+    handoff = `${closed}개 정리함`;
+  } else if (lines.some((line: string) => line.startsWith("⚠"))) {
+    handoff = lastLine(lines);
+  }
+  return { facts: facts, handoff: handoff };
 }
 
+// git push 가 뒤에 남기는 줄과 Claude 호출 끝 줄은 한 줄 요약으로 쓸 게 없어요
+const NOISE: RegExp = /^(remote:|To https?:\/\/|\s|branch '|✅ 완료)/;
+
 function summarizeClaude(lines: readonly string[]): Omit<LogSummary, "fromLog"> {
+  const commits: string[] = commitsOf(lines);
+  // Claude 가 마지막에 한 말이 보통 한 일의 정리예요
+  const said: string | undefined = lastMatch(lines, /^💬 (.+)$/)?.[1];
+  const parts: string[] = [commits.length > 0 ? `커밋 ${commits.length}개` : "", said === undefined ? "" : shortText(said)]
+    .filter((part: string) => part !== "");
   return {
     facts: [
       fact("Claude 호출", `${countOf(lines, /^✅ 완료/)}번`, StatusTone.IDLE),
       fact("도구 호출", `${countOf(lines, /^→ /)}번`, StatusTone.IDLE),
+      ...(commits.length === 0 ? [] : [fact("커밋", `${commits.length}개 · ${commits[commits.length - 1]}`, StatusTone.OK)]),
       toolErrorFact(lines),
     ],
-    handoff: lastLine(lines),
+    handoff: parts.length > 0 ? parts.join(" · ") : lastLine(lines.filter((line: string) => !NOISE.test(line))),
   };
 }
 
@@ -241,13 +292,16 @@ export function summarizeLog(role: string, lines: readonly string[]): LogSummary
   return { ...summary, fromLog: summary.handoff !== "" && summary.handoff === lastLine(lines) };
 }
 
-// 몇 분마다 도는 착수·정리 행이 앞을 채워도 일꾼·테스터·리뷰어·지켜보기 행을 먼저 읽어요
-const BUSY_ROLES: readonly string[] = [RoleKey.DISPATCH, RoleKey.CLEANUP];
+// 몇 분마다 도는 착수·지켜보기·정리예요. 로그가 몇 줄뿐이라 따로 더 많이 읽어도 싸요
+const BUSY_ROLES: readonly string[] = [RoleKey.DISPATCH, RoleKey.WATCH, RoleKey.CLEANUP];
 
-/** 목록에서 요약할 로그 max 개를 골라요. 자주 도는 착수·정리는 뒤로 미뤄요(같은 묶음 안 순서는 그대로). */
-export function summaryTargets<T extends { readonly role: string }>(files: readonly T[], max: number): T[] {
+/**
+ * 목록에서 요약할 로그를 골라요. 다른 역할은 max 개, 자주 도는 역할은 busyMax 개까지예요(묶음 안 순서는 그대로).
+ * 자주 도는 행이 앞을 채워도 일꾼·테스터·리뷰어 행을 먼저 읽어요.
+ */
+export function summaryTargets<T extends { readonly role: string }>(files: readonly T[], max: number, busyMax: number): T[] {
   return [
-    ...files.filter((file: T) => !BUSY_ROLES.includes(file.role)),
-    ...files.filter((file: T) => BUSY_ROLES.includes(file.role)),
-  ].slice(0, max);
+    ...files.filter((file: T) => !BUSY_ROLES.includes(file.role)).slice(0, max),
+    ...files.filter((file: T) => BUSY_ROLES.includes(file.role)).slice(0, busyMax),
+  ];
 }

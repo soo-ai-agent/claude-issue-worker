@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { type JSX, memo, useDeferredValue, useMemo, useState } from "react";
+import { Fragment, type JSX, type ReactNode, memo, useDeferredValue, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import { runUrl } from "@/api/issue";
@@ -9,22 +9,25 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
-import { NoValue } from "@/components/ui/no-value";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { LOGS_PATH } from "@/config/dashboard";
 import { statusOfRun } from "@/features/dashboard/utils/status-tone";
 import { TargetLink, roleName } from "@/features/logs/components/log-parts";
+import { useGetLogRuns } from "@/features/logs/hooks/use-get-log-runs";
 import { useGetLogText } from "@/features/logs/hooks/use-get-log-text";
 import { useGetLogs } from "@/features/logs/hooks/use-get-logs";
-import type { LogFile, LogHeader, LogLine, LogList } from "@/features/logs/types/logs";
+import type { LogFile, LogHeader, LogLine, LogList, LogRowTarget } from "@/features/logs/types/logs";
 import {
   filterLines, logLines, parseLog, parseRunKey, parseTarget, sizeText,
 } from "@/features/logs/utils/logs";
-import { type LogSection, lastSections, lineKind, splitSections } from "@/features/logs/utils/sections";
+import { type LogSection, lastSections, lineKind, splitSections, tidyRemoteLines } from "@/features/logs/utils/sections";
 import { type LogFact, type LogSummary, summarizeLog } from "@/features/logs/utils/summary";
+import { shortenRunnerPath } from "@/features/logs/utils/paths";
+import { parseRunTarget } from "@/features/logs/utils/rows";
 import { LogBody } from "@/features/workspace/components/full-log-view";
-import { fullTimeText } from "@/utils/time";
+import type { WorkflowRun } from "@/types/github";
+import { clockText, fullTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/logs/logs.module.css";
 
 // ponytail: 5MB 로그를 줄마다 그리면 화면이 멈춘다. 그 넘는 줄은 찾기로 좁히거나 내려받아 본다
@@ -42,27 +45,66 @@ function download(name: string, text: string): void {
   setTimeout((): void => URL.revokeObjectURL(url), 0);
 }
 
-function HeaderCard({ file, header }: { file: LogFile; header: LogHeader | null }): JSX.Element {
-  const status = header === null ? null : statusOfRun({ status: "completed", conclusion: header.status });
+/** 시작과 끝 사이를 "1분 12초" 처럼 써요. */
+function spanText(started: string, finished: string): string {
+  const seconds: number = Math.max(0, Math.round((Date.parse(finished) - Date.parse(started)) / 1000));
+  const minutes: number = Math.floor(seconds / 60);
+  return minutes === 0 ? `${seconds}초` : `${minutes}분 ${seconds % 60}초`;
+}
+
+/** 제목 아래 한 줄: 대상 · 결과 · 시각(걸린 시간) · n번째 시도 · 크기. 역할은 제목에 있어 빼고, 없는 값은 건너뛰어요. */
+function MetaLine({ file, header }: { file: LogFile; header: LogHeader | null }): JSX.Element {
+  const runsQuery: UseQueryResult<Map<number, WorkflowRun>, Error> = useGetLogRuns();
+  const run: WorkflowRun | undefined = runsQuery.data?.get(file.runId);
+  // 목록과 같이 머리말이 먼저, 없으면 실행 이름에서 읽어요. 대화로 작업은 실행 이름에만 있어요
+  const target: LogRowTarget | null = parseTarget(header?.target ?? null) ?? (run === undefined ? null : parseRunTarget(run.display_title));
+  const status = header === null || header.status === "" ? null : statusOfRun({ status: "completed", conclusion: header.status });
+  const started: string = header?.started ?? "";
+  const finished: string = header?.finished ?? "";
+  const parts: { key: string; node: ReactNode }[] = [
+    ...(target === null ? [] : [{ key: "target", node: <TargetLink target={target} /> }]),
+    ...(status === null ? [] : [{ key: "status", node: <StatusBadge tone={status.tone} label={status.label} /> }]),
+    ...(started === ""
+      ? []
+      : [{
+        key: "time",
+        node: (
+          <span className="data" title={fullTimeText(started)}>
+            {clockText(started)}
+            {finished === "" ? null : ` → ${clockText(finished)} (${spanText(started, finished)})`}
+          </span>
+        ),
+      }]),
+    ...(file.attempt > 1 ? [{ key: "attempt", node: <span><span className="data">{file.attempt}</span>번째 시도</span> }] : []),
+    { key: "size", node: <span className="data">{sizeText(file.size)}</span> },
+  ];
   return (
-    <dl className={styles.summary}>
-      <div><dt>역할</dt><dd>{roleName(file.role)}</dd></div>
-      <div><dt>대상</dt><dd><TargetLink target={parseTarget(header?.target ?? null)} /></dd></div>
-      <div><dt>결과</dt><dd>{status === null ? <NoValue /> : <StatusBadge tone={status.tone} label={status.label} />}</dd></div>
-      <div><dt>시작</dt><dd>{header === null || header.started === "" ? <NoValue /> : fullTimeText(header.started)}</dd></div>
-      <div><dt>끝</dt><dd>{header === null || header.finished === "" ? <NoValue /> : fullTimeText(header.finished)}</dd></div>
-      <div><dt>시도</dt><dd>{file.attempt}번째</dd></div>
-      <div><dt>크기</dt><dd>{sizeText(file.size)}</dd></div>
-    </dl>
+    <p className={styles.meta}>
+      {parts.map((part, index: number) => (
+        <Fragment key={part.key}>
+          {index === 0 ? null : <span className={styles.dot} aria-hidden="true">·</span>}
+          {part.node}
+        </Fragment>
+      ))}
+    </p>
   );
 }
 
-/** 이 역할이 무엇을 했고 누구에게 넘겼는지. 넘겨줌은 마지막 줄을 그대로 쓸 때만 데이터 색이에요. */
+/** 「마지막 조치 — 까닭」처럼 줄표로 이은 값은 앞을 값으로, 뒤를 흐린 까닭으로 나눠요. */
+function FactValue({ value }: { value: string }): JSX.Element {
+  const index: number = value.indexOf(" — ");
+  if (index === -1) {
+    return <>{value}</>;
+  }
+  return <>{value.slice(0, index)} <span className="data-muted">{value.slice(index + 3)}</span></>;
+}
+
+/** 이 역할이 무엇을 했고 누구에게 넘겼는지. 목록의 「결과」 칸과 같은 이름이에요. 마지막 줄을 그대로 쓸 때만 데이터 색이에요. */
 function SummaryCard({ summary }: { summary: LogSummary }): JSX.Element {
   return (
     <section className={styles.result} aria-label="결과 요약">
       <p className={styles.handoff}>
-        <span className={styles.handoffLabel}>넘겨줌</span>
+        <span className={styles.handoffLabel}>결과</span>
         <span className={summary.fromLog ? "data" : undefined}>{summary.handoff === "" ? "남긴 줄이 없어요" : summary.handoff}</span>
       </p>
       {summary.facts.length === 0
@@ -72,7 +114,7 @@ function SummaryCard({ summary }: { summary: LogSummary }): JSX.Element {
             {summary.facts.map((found: LogFact) => (
               <div key={found.label}>
                 <dt>{found.label}</dt>
-                <dd><span className={styles.tone} data-tone={found.tone} aria-hidden="true" />{found.value}</dd>
+                <dd><span className={styles.tone} data-tone={found.tone} aria-hidden="true" /><span><FactValue value={found.value} /></span></dd>
               </div>
             ))}
           </dl>
@@ -88,16 +130,53 @@ const Line = memo(function Line({ line }: { line: LogLine }): JSX.Element {
       <span className={styles.number} aria-hidden="true">{line.number}</span>
       {/* 색만으로 알리지 않는다. 오류 줄은 ! 표시와 낭독용 글자를 함께 둔다 */}
       <span className={styles.mark} aria-hidden="true">{line.isError ? "!" : ""}</span>
-      <span className={styles.text}>{line.isError ? <span className="sr-only">오류: </span> : null}{line.text}</span>
+      <span className={styles.text} title={line.text}>
+        {line.isError ? <span className="sr-only">오류: </span> : null}
+        {/* git push 가 남긴 PR 주소 같은 맨 주소 줄은 링크로 */}
+        {/^https?:\/\/\S+$/.test(line.text) ? <a href={line.text} target="_blank" rel="noopener noreferrer">{line.text}</a> : line.text}
+      </span>
     </div>
   );
 });
+
+/** 끄면 긴 줄을 … 로 잘라 한 줄씩, 켜면 줄을 바꿔 다 보여 줘요. */
+function WrapToggle({ wrap, onChange }: { wrap: boolean; onChange: (wrap: boolean) => void }): JSX.Element {
+  return (
+    <label className={styles.toggle}>
+      <input type="checkbox" checked={wrap} onChange={(event): void => onChange(event.target.checked)} />
+      긴 줄 펼치기
+    </label>
+  );
+}
+
+/**
+ * 두 탭 위에 함께 두는 머리: 대상·상태·시각·크기 한 줄과 결과 요약이에요. 탭을 바꿔도 자리가 그대로예요.
+ * .log 를 못 읽으면 크기만 보여요. 읽는 중·오류는 실행 로그 탭이 알려요.
+ */
+function LogHead({ file }: { file: LogFile }): JSX.Element {
+  const textQuery: UseQueryResult<string, Error> = useGetLogText(logPathOf(file, "log"));
+  // ponytail: 실행 로그 탭도 같은 원문을 따로 나눠요. 캐시는 같아 요청은 한 번이에요
+  const parsed = useMemo(() => {
+    if (textQuery.data === undefined) {
+      return null;
+    }
+    const { header, lines } = parseLog(textQuery.data);
+    return { header: header, summary: summarizeLog(header?.role ?? file.role, lines) };
+  }, [textQuery.data, file.role]);
+  return (
+    <>
+      <MetaLine file={file} header={parsed?.header ?? null} />
+      {parsed === null ? null : <SummaryCard summary={parsed.summary} />}
+    </>
+  );
+}
 
 function RunLog({ file }: { file: LogFile }): JSX.Element {
   const path: string = logPathOf(file, "log");
   const textQuery: UseQueryResult<string, Error> = useGetLogText(path);
   const [query, setQuery] = useState<string>("");
   const [errorsOnly, setErrorsOnly] = useState<boolean>(false);
+  const [wrap, setWrap] = useState<boolean>(false);
   // 모두 접기·펼치기는 구획을 새로 그려 open 을 한꺼번에 맞춘다. 낱낱이 여닫은 건 그때 풀린다
   const [allOpen, setAllOpen] = useState<boolean>(true);
   // 5MB 로그는 10만 줄쯤 된다. 나누고 분류하는 건 텍스트마다 한 번, 거르기는 입력보다 늦게 한다
@@ -106,17 +185,16 @@ function RunLog({ file }: { file: LogFile }): JSX.Element {
     if (textQuery.data === undefined) {
       return null;
     }
-    const { header, lines } = parseLog(textQuery.data);
-    const all: LogLine[] = logLines(lines);
+    const { lines } = parseLog(textQuery.data);
+    // 러너 경로를 줄 텍스트에서 바로 떼요. 그래야 찾기("src/cart.js")와 보이는 글자가 같아요. 다운로드는 원문 그대로예요
+    const all: LogLine[] = tidyRemoteLines(logLines(lines.map(shortenRunnerPath)));
     return {
-      header: header,
       all: all,
       errorCount: all.filter((line: LogLine) => line.isError).length,
       // 전체로 나눈 뒤 뒤에서 자르니 호출 번호가 이어지고, 잘린 구획엔 표시가 붙어요
       sections: lastSections(splitSections(all), MAX_SHOWN_LINES),
-      summary: summarizeLog(header?.role ?? file.role, lines),
     };
-  }, [textQuery.data, file.role]);
+  }, [textQuery.data]);
   const shown: LogLine[] = useMemo(
     () => (parsed === null ? [] : filterLines(parsed.all, deferredQuery, errorsOnly)),
     [parsed, deferredQuery, errorsOnly],
@@ -133,11 +211,9 @@ function RunLog({ file }: { file: LogFile }): JSX.Element {
   if (parsed === null) {
     return <QueryLoading />;
   }
-  const { header, all, errorCount, summary } = parsed;
+  const { all, errorCount } = parsed;
   return (
     <>
-      <HeaderCard file={file} header={header} />
-      <SummaryCard summary={summary} />
       <Section
         title="실행 로그"
         hideTitle
@@ -156,6 +232,7 @@ function RunLog({ file }: { file: LogFile }): JSX.Element {
             <input type="checkbox" checked={errorsOnly} onChange={(event): void => setErrorsOnly(event.target.checked)} />
             오류만 보기
           </label>
+          <WrapToggle wrap={wrap} onChange={setWrap} />
           <span className={styles.count} aria-live="polite">
             <span className="data">{shown.length}</span>/<span className="data">{all.length}</span>줄 · 오류 <span className="data">{errorCount}</span>줄
           </span>
@@ -170,7 +247,7 @@ function RunLog({ file }: { file: LogFile }): JSX.Element {
         {shown.length === 0
           ? <EmptyState compact title="맞는 줄이 없어요." description="찾을 말을 바꾸거나 「오류만 보기」를 꺼 보세요." />
           : (
-            <div className={styles.lines}>
+            <div className={styles.lines} data-wrap={wrap ? "true" : undefined}>
               {isFiltering
                 ? shown.slice(-MAX_SHOWN_LINES).map((line: LogLine) => <Line key={line.number} line={line} />)
                 : sections.map((section: LogSection) => (
@@ -196,6 +273,7 @@ function ClaudeLog({ file }: { file: LogFile }): JSX.Element {
   const textQuery: UseQueryResult<string, Error> = useGetLogText(logPathOf(file, "jsonl"));
   // 로그 화면은 대화 흐름을 훑는 곳이라 도구 결과를 첫 줄만 보여요. 작업 공간 화면은 그대로 둬요
   const [compact, setCompact] = useState<boolean>(true);
+  const [wrap, setWrap] = useState<boolean>(false);
   if (textQuery.isPending) {
     return <QueryLoading />;
   }
@@ -204,19 +282,18 @@ function ClaudeLog({ file }: { file: LogFile }): JSX.Element {
   }
   // 5MB 를 넘어 앞을 잘랐다는 안내는 엔진이 .log 머리말 다음 줄에 적는다(jsonl 에는 JSON 만 둔다)
   return (
-    <Section
-      title="Claude 대화"
-      hideTitle
-      card={false}
-      actions={<button type="button" onClick={(): void => download(`${file.role}-${file.runId}-${file.attempt}.jsonl`, textQuery.data)}>다운로드</button>}
-    >
+    <Section title="Claude 대화" hideTitle card={false}>
       <div className={styles.tools}>
         <label className={styles.toggle}>
           <input type="checkbox" checked={compact} onChange={(event): void => setCompact(event.target.checked)} />
           도구 결과 접기
         </label>
+        <WrapToggle wrap={wrap} onChange={setWrap} />
+        <button type="button" className={styles.foldAll} onClick={(): void => download(`${file.role}-${file.runId}-${file.attempt}.jsonl`, textQuery.data)}>
+          다운로드
+        </button>
       </div>
-      <LogBody text={textQuery.data} limit={MAX_SHOWN_ENTRIES} compact={compact} />
+      <LogBody text={textQuery.data} limit={MAX_SHOWN_ENTRIES} compact={compact} wrap={wrap} />
     </Section>
   );
 }
@@ -258,6 +335,7 @@ export function LogViewerRoute(): JSX.Element {
         )
         : (
           <>
+            <LogHead file={file} />
             <SubMenu items={items} label="로그 종류" level={2} />
             {view === "claude" ? <ClaudeLog file={file} /> : <RunLog file={file} />}
           </>

@@ -40,3 +40,42 @@ export interface LogTarget {
   readonly kind: "issue" | "pr";
   readonly number: number;
 }
+
+/** 「대화로 작업」 실행의 대상이에요. 실행 이름 "claude-workspace <이름>/<스레드>" 에서 읽어요. */
+export interface WorkspaceTarget {
+  readonly kind: "workspace";
+  readonly name: string;
+  // 스레드가 없으면 null
+  readonly thread: string | null;
+}
+
+/** 로그 목록 한 줄의 대상입니다. */
+export type LogRowTarget = LogTarget | WorkspaceTarget;
+
+/** 실행의 진행 상태와 결론이에요. GitHub 실행이나 로그 머리말에서 읽어요. */
+export interface LogRunState {
+  readonly status: string;
+  readonly conclusion: string | null;
+}
+
+/**
+ * 로그 목록의 한 줄입니다. 보통 로그 하나지만, 주기 점검(착수·지켜보기·정리)은 같은 실행의 로그를 한 줄로 묶어요.
+ */
+export interface LogRow {
+  readonly key: string;
+  // 주기 점검이면 착수·지켜보기·정리 순서
+  readonly files: readonly LogFile[];
+  readonly isPeriodic: boolean;
+  // 시작 시각(ISO). 모르면 null
+  readonly started: string | null;
+  // 모르면 null
+  readonly state: LogRunState | null;
+  readonly target: LogRowTarget | null;
+}
+
+/** 날짜 제목 아래 묶인 줄들입니다. */
+export interface LogDay {
+  // "오늘", "어제", "12월 19일". 시각을 모르면 "날짜 모름"
+  readonly label: string;
+  readonly rows: readonly LogRow[];
+}

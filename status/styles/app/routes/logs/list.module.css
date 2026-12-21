@@ -1,0 +1,81 @@
+/* 날짜 제목 줄. 표 머리와 같은 바탕에 글자는 조금 더 진하게 */
+.day th {
+  padding-top: 14px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* 고정 문구라 ink 색이에요 */
+.ink {
+  color: var(--ink);
+}
+
+.target {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+/* 대상 화면으로 가는 작은 화살표 */
+.open {
+  color: var(--ink-3);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.open:hover {
+  color: var(--ink);
+}
+
+/* 주기 점검의 세 결과. 역할 이름은 문구, 결과는 데이터 */
+.periodicResults {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.periodicResults li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.periodicRole {
+  flex: none;
+  min-width: 5em;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.views {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+/* 대상으로 거른 상태를 알리는 칩 */
+.chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0 0 var(--space-2);
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* 머리말을 읽지 못한 로그를 접어 둔 한 줄 */
+.unread summary {
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.unread .views {
+  flex-wrap: wrap;
+  margin-top: var(--space-2);
+}

@@ -18,7 +18,8 @@ const ROLE_WORKFLOW_FILES: readonly string[] = [EngineWorkflow.WORK, EngineWorkf
 const DISPATCH_WORKFLOW_FILE: string = EngineWorkflow.DISPATCH;
 const DISPATCH_RUN_COUNT: number = 10;
 
-async function fetchWorkflowRuns(file: string, count: number): Promise<readonly WorkflowRun[]> {
+/** 워크플로 하나의 최근 실행입니다. 설치하지 않은 워크플로면 빈 목록입니다. */
+export async function fetchWorkflowRuns(file: string, count: number): Promise<readonly WorkflowRun[]> {
   try {
     const list: WorkflowRunList = await api.get<WorkflowRunList>(`/actions/workflows/${file}/runs?per_page=${count}`);
     return list.workflow_runs;

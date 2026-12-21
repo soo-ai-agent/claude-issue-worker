@@ -18,8 +18,24 @@ export interface LogSection {
   readonly lines: LogLine[];
 }
 
-const GIT_PATTERN: RegExp = /^(To |From |remote:|Switched to |Already up to date|branch '| \* (branch|\[new)|\s+[0-9a-f]{7,}\.\.[0-9a-f]{7,}\s)/;
+const GIT_PATTERN: RegExp = /^(To |From |remote:|https?:\/\/\S+$|Switched to |Already up to date|branch '| \* (branch|\[new)|\s+[0-9a-f]{7,}\.\.[0-9a-f]{7,}\s)/;
 const TEST_PATTERN: RegExp = /^(✔|ℹ|> |테스트 명령 종료 코드)/;
+
+const REMOTE_PATTERN: RegExp = /^remote:\s*(.*)$/;
+
+/**
+ * git push 가 남기는 「remote:」 줄을 정리해요. 주소가 있는 줄은 주소만 남기고, 빈 줄과 안내 문구는 빼요.
+ * 줄 번호는 그대로라 다운로드한 원문과 맞춰 볼 수 있어요.
+ */
+export function tidyRemoteLines(lines: readonly LogLine[]): LogLine[] {
+  return lines.flatMap((line: LogLine): LogLine[] => {
+    const rest: string | undefined = REMOTE_PATTERN.exec(line.text)?.[1];
+    if (rest === undefined) {
+      return [line];
+    }
+    return /^https?:\/\/\S+$/.test(rest.trim()) ? [{ ...line, text: rest.trim() }] : [];
+  });
+}
 
 /** 엔진이 찍는 줄 머리(→, 💬, ✅, ──)와 git·테스트 출력 모양으로 종류를 가려요. 오류가 먼저예요. */
 export function lineKind(line: LogLine): LineKind {
