@@ -6,6 +6,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DueDate } from "@/components/ui/due-date";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { NEW_ISSUE_PATH, issuePath } from "@/config/dashboard";
@@ -37,6 +38,7 @@ function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) 
           ? <NoValue />
           : <a href={card.pullRequest.html_url} aria-label={`PR #${card.pullRequest.number} GitHub 에서 보기`}>#{card.pullRequest.number}</a>}
       </td>
+      <td><DueDate milestone={issue.milestone} isOpen={issue.state === "open"} /></td>
       <td>
         <time dateTime={issue.updated_at} title={fullTimeText(issue.updated_at)}>
           {shortTimeText(issue.updated_at)}
@@ -86,6 +88,7 @@ export function IssueListRoute(): JSX.Element {
               <th scope="col">단계</th>
               <th scope="col">지금 하는 일</th>
               <th scope="col">PR</th>
+              <th scope="col">마감</th>
               <th scope="col">마지막 변경</th>
               <th scope="col"><span className="sr-only">동작</span></th>
             </tr>

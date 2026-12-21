@@ -45,3 +45,31 @@ export function fullTimeText(time: string): string {
   const date: Date = new Date(time);
   return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${twoDigits(date.getHours())}:${twoDigits(date.getMinutes())}`;
 }
+
+/**
+ * 마감일까지 남은 날 수입니다. 지났으면 음수입니다.
+ * GitHub 은 고른 날짜를 그 날의 UTC 시각으로 보내므로 날짜 부분만 씁니다. 시간대에 따라 하루 밀리지 않게.
+ *
+ * @param dueOn - 마일스톤의 due_on (ISO 시각).
+ * @param now - 기준 시각. 시험에서만 넘깁니다.
+ */
+export function daysUntil(dueOn: string, now: Date = new Date()): number {
+  const [year, month, day]: number[] = dueOn.slice(0, 10).split("-").map(Number);
+  const due: number = Date.UTC(year, month - 1, day);
+  const today: number = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((due - today) / 86_400_000);
+}
+
+/** 마감일을 "12월 31일" 꼴로 씁니다. 날짜 부분만 씁니다. */
+export function dueDayText(dueOn: string): string {
+  const [, month, day]: number[] = dueOn.slice(0, 10).split("-").map(Number);
+  return `${month}월 ${day}일`;
+}
+
+/** 남은 날 수를 "D-3", "오늘 마감", "2일 지남" 꼴로 씁니다. */
+export function dDayText(days: number): string {
+  if (days === 0) {
+    return "오늘 마감";
+  }
+  return days > 0 ? `D-${days}` : `${-days}일 지남`;
+}

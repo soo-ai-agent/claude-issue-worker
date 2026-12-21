@@ -6,6 +6,7 @@ import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
+import { DueDate } from "@/components/ui/due-date";
 import { Icon, IconName } from "@/components/ui/icon";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -104,6 +105,8 @@ export function IssueLayout(): JSX.Element {
                   </dd>
                 </>
               )}
+            <dt>마감</dt>
+            <dd><DueDate milestone={detail.issue.milestone} isOpen={detail.issue.state === "open"} /></dd>
             <dt>라벨</dt>
             <dd>
               {detail.issue.labels.length === 0

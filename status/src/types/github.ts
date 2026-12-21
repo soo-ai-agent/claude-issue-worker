@@ -18,6 +18,15 @@ export interface Issue {
   // 본문을 비워 만든 이슈는 GitHub 이 null 로 보낸다
   readonly body: string | null;
   readonly labels: readonly Label[];
+  // 마일스톤이 없으면 null. 시험용 가짜 이슈는 비워 둘 수 있게 선택으로 둔다
+  readonly milestone?: Milestone | null;
+}
+
+export interface Milestone {
+  readonly title: string;
+  readonly html_url: string;
+  // 마감일을 정하지 않은 마일스톤은 null
+  readonly due_on: string | null;
 }
 
 export interface BranchRef {
