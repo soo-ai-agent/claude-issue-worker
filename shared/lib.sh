@@ -574,7 +574,7 @@ save_impact() {
     "0 0")
       # 문서만 바꾼 PR 처럼 추적할 것이 없으면 「빠졌을 수 있음」 잡음만 되니 싣지 않는다.
       # 지워진 파일이 있으면 그 파일을 쓰던 곳이 깨질 수 있어 그대로 싣는다
-      if head -n 1 /tmp/impact.md | grep -q "추적한 것 0개 → 영향 0개" && grep -q "지워졌거나 목록에 없음 0" /tmp/impact.md; then
+      if head -n 1 /tmp/impact.md | grep -q "추적한 것 0개 → 영향 0개" && ! grep -q "지워졌거나 목록에 없음 [1-9]" /tmp/impact.md; then
         rm -f /tmp/impact.md
         echo "영향 범위: 바뀐 파일 중 import 를 추적할 파일이 없어요 — 싣지 않음"
         return 0

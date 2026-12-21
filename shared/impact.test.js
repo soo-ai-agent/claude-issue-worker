@@ -66,14 +66,19 @@ test("결정 2: /// <reference path> 도 간선이고, 바뀐 파일에 .d.ts �
     "types.d.ts": "declare const VERSION: string;",
     "main.ts": '/// <reference path="./types.d.ts" />\nVERSION;\nexport {};',
     "README.md": "# 안내",
+    "schema.sql": "select 1;",
   });
   const declaration = impact(root, ["types.d.ts"]);
   assert.deepStrictEqual(names(declaration), ["main.ts"]);
   assert.strictEqual(declaration.coverage, "partial");
   assert.match(declaration.reasons.join(), /\.d\.ts/);
-  const foreign = impact(root, ["main.ts", "README.md"]);
+  const foreign = impact(root, ["main.ts", "schema.sql"]);
   assert.strictEqual(foreign.coverage, "partial");
-  assert.deepStrictEqual(foreign.skipped, [{ path: "README.md", reason: "unsupported" }]);
+  assert.deepStrictEqual(foreign.skipped, [{ path: "schema.sql", reason: "unsupported" }]);
+  // 아무도 import 하지 않는 문서는 세기만 하고 partial 로 올리지 않는다
+  const doc = impact(root, ["main.ts", "README.md"]);
+  assert.strictEqual(doc.coverage, "complete");
+  assert.deepStrictEqual(doc.skipped, [{ path: "README.md", reason: "doc" }]);
   assert.strictEqual(impact(root, ["main.ts"]).coverage, "complete");
 });
 

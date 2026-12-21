@@ -304,7 +304,8 @@ function impact(root, paths, { cursor = 0, maxFiles = 200, maxTests = 200, maxUn
     } else if (!all.has(rel)) {
       skipped.push({ path: input, reason: "untracked" });
     } else if (!CODE.test(rel) && !importers.has(rel)) {
-      skipped.push({ path: input, reason: "unsupported" });
+      // 아무도 import 하지 않는 문서(개발일지, README)는 코드 연결이 없다: 세기만 하고 partial 로 올리지 않는다
+      skipped.push({ path: input, reason: /\.(md|txt)$/i.test(rel) ? "doc" : "unsupported" });
     } else {
       starts.add(rel);
     }
@@ -361,8 +362,8 @@ function impact(root, paths, { cursor = 0, maxFiles = 200, maxTests = 200, maxUn
 
   const reasons = [];
   const count = (reason) => skipped.filter((item) => item.reason === reason).length;
-  if (skipped.length > 0) {
-    reasons.push(`바뀐 파일 ${skipped.length}개는 추적하지 못했다(저장소 밖 ${count("outside")}, 지워졌거나 목록에 없음 ${count("untracked")}, JS/TS 가 아니고 import 하는 파일도 없음 ${count("unsupported")})`);
+  if (skipped.length > count("doc")) {
+    reasons.push(`바뀐 파일 ${skipped.length - count("doc")}개는 추적하지 못했다(저장소 밖 ${count("outside")}, 지워졌거나 목록에 없음 ${count("untracked")}, JS/TS 가 아니고 import 하는 파일도 없음 ${count("unsupported")})`);
   }
   const foreign = [...starts].filter((file) => !CODE.test(file)).length;
   if (foreign > 0) {
