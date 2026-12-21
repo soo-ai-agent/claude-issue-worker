@@ -31,7 +31,7 @@ export function TrendChart({ points }: { points: readonly EvalPoint[] }): JSX.El
     return <EmptyState compact title="아직 기록이 하나뿐이에요." description="기본 브랜치 결과가 둘 이상 쌓이면 추이를 선으로 그려요." />;
   }
   const series: Series[] = [
-    { key: "overall", label: "전체", values: points.map((point: EvalPoint) => point.overall) },
+    { key: "overall", label: "종합 점수", values: points.map((point: EvalPoint) => point.overall) },
     ...CRITERIA.map((criterion: string) => ({
       key: criterion,
       label: criterionLabelOf(criterion),

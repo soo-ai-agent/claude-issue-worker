@@ -28,7 +28,7 @@ enum DraftFilter {
 }
 
 const FILTERS: readonly { readonly value: DraftFilter; readonly label: string }[] = [
-  { value: DraftFilter.OPEN, label: "다듬는 중" },
+  { value: DraftFilter.OPEN, label: "아직 안 맡김" },
   { value: DraftFilter.FILED, label: "이슈로 만듦" },
   { value: DraftFilter.ALL, label: "전체" },
 ];
@@ -42,7 +42,7 @@ function matches(summary: DraftSummary, filter: DraftFilter): boolean {
 
 // 보기마다 비었을 때의 안내. 전체가 빈 경우는 따로 다룬다
 const EMPTY_FILTER_TEXT: Record<DraftFilter, string> = {
-  [DraftFilter.OPEN]: "지금 다듬는 대화가 없어요.",
+  [DraftFilter.OPEN]: "아직 안 맡긴 대화가 없어요.",
   [DraftFilter.FILED]: "아직 이슈로 만든 대화가 없어요.",
   [DraftFilter.ALL]: "대화가 없어요.",
 };
@@ -168,7 +168,7 @@ export function DraftsRoute(): JSX.Element {
                 <td>
                   <div className={styles.actions}>
                     {summary.issue === null ? null : <Link to={issuePath(summary.issue, "overview")}>#{summary.issue} 보기</Link>}
-                    <Link to={draftThreadPath(summary.id)}>{summary.state === DraftState.FILED ? "대화 보기" : "이어 하기"}</Link>
+                    <Link to={draftThreadPath(summary.id)}>{summary.state === DraftState.FILED ? "대화 보기" : summary.state === DraftState.READY ? "이어서 맡기기" : "이어 하기"}</Link>
                   </div>
                 </td>
               </tr>

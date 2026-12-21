@@ -1,7 +1,8 @@
-import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
+import { type UseMutationResult, type UseQueryResult, useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, type JSX, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import type { InstallCheck } from "@/api/setup";
 import { saveTokenIfValid } from "@/api/token";
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -9,9 +10,24 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { HOME_PATH, REPOSITORY } from "@/config/dashboard";
 import { githubTokenUrl, looksLikeGithubToken } from "@/features/dashboard/utils/key-links";
+import { useGetInstallCheck } from "@/features/settings/hooks/use-get-install-check";
 import { loadToken, removeToken } from "@/lib/token";
 import { StatusTone } from "@/types/status-tone";
 import styles from "@styles/app/routes/form.module.css";
+
+// 시스템 화면의 「Claude 로그인 키」 줄과 같은 판단으로, 저장한 토큰에 빠진 권한이 있는지 알려 준다
+function PermissionBadge(): JSX.Element | null {
+  const installQuery: UseQueryResult<InstallCheck, Error> = useGetInstallCheck();
+  if (installQuery.isPending) {
+    return <StatusBadge tone={StatusTone.IDLE} label="권한 확인 중" />;
+  }
+  if (installQuery.isError) {
+    return <StatusBadge tone={StatusTone.FAILED} label="이 토큰으로 저장소를 읽지 못했어요 · 아래에서 새 토큰을 넣어요" />;
+  }
+  return installQuery.data.hasSecret === null
+    ? <StatusBadge tone={StatusTone.WAITING} label="Secrets 읽기 권한 없음 · 아래 1번으로 새 토큰을 만들어요" />
+    : <StatusBadge tone={StatusTone.OK} label="Secrets 읽기 권한 있음" />;
+}
 
 export function TokenRoute(): JSX.Element {
   const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
@@ -51,7 +67,7 @@ export function TokenRoute(): JSX.Element {
       <div className={styles.state}>
         <span className={styles.stateLabel}>지금 상태</span>
         {hasToken
-          ? <StatusBadge tone={StatusTone.OK} label="이 브라우저에 저장됨" />
+          ? <><StatusBadge tone={StatusTone.OK} label="이 브라우저에 저장됨" /><PermissionBadge /></>
           : <StatusBadge tone={StatusTone.WAITING} label="토큰 없음" />}
         <span className={styles.hint}>
           {hasToken ? "새 토큰을 넣으면 지금 토큰을 바꿔요." : "대시보드가 GitHub 을 읽으려면 토큰이 있어야 해요."}

@@ -340,8 +340,8 @@ export function OntologyGraph({ vocabulary, skills, projectTermIds, recommended,
           <li><span className={styles.swatch} data-kind="term" />다른 용어</li>
           <li><span className={styles.swatch} data-kind="skill" data-matched="true" />추천 스킬</li>
           <li><span className={styles.swatch} data-kind="skill" />다른 스킬</li>
-          <li><span className={styles.line} data-kind={EdgeKind.IS_A} />상위 용어(is-a)</li>
-          <li><span className={styles.line} data-kind={EdgeKind.APPLIES_TO} />applies-to</li>
+          <li><span className={styles.line} data-kind={EdgeKind.IS_A} />상위 용어</li>
+          <li><span className={styles.line} data-kind={EdgeKind.APPLIES_TO} />스킬이 적은 용어</li>
           <li><span className={styles.line} data-kind={EdgeKind.GROUP} />그룹 이름으로 대신함</li>
         </ul>
         {skills.length === 0

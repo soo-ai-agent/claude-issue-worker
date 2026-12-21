@@ -13,10 +13,10 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { ISSUES_PATH, issuePath } from "@/config/dashboard";
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import { Stage, type StageState } from "@/features/dashboard/types/stage";
-import { FLOW_STAGES, STAGE_TEXT, stageOfDetail, stageSentence } from "@/features/dashboard/utils/stage";
+import { STAGE_TEXT, stageOfDetail, stageSentence } from "@/features/dashboard/utils/stage";
 import { toneOfStage } from "@/features/dashboard/utils/status-tone";
 import type { IssueDetail } from "@/types/dashboard";
-import type { Label } from "@/types/github";
+import type { Label, PullRequest } from "@/types/github";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/issues/issue/issue-layout.module.css";
 
@@ -24,7 +24,7 @@ const ISSUE_TABS: readonly (readonly [string, string])[] = [
   ["overview", "개요"],
   ["edit", "고치기"],
   ["plan", "계획"],
-  ["prompt", "프롬프트"],
+  ["prompt", "지시문"],
   ["work", "작업"],
   ["activity", "활동"],
   ["test", "테스트"],
@@ -32,6 +32,16 @@ const ISSUE_TABS: readonly (readonly [string, string])[] = [
   ["pr", "PR"],
   ["timeline", "타임라인"],
 ];
+
+/** 제목 아래 한 줄 판정입니다. 닫힌 이슈는 PR 이 병합됐는지까지 붙여 끝이 어땠는지 알려 줘요. */
+function verdictOfIssue(state: StageState, pullRequest: PullRequest | null): string {
+  if (state.stage !== Stage.CLOSED || pullRequest === null) {
+    return stageSentence(state);
+  }
+  return pullRequest.merged_at === null
+    ? `닫혔어요 · PR #${pullRequest.number} 은 병합되지 않았어요`
+    : `닫혔어요 · PR #${pullRequest.number} 병합됨`;
+}
 
 function IssueTime({ time }: { time: string }): JSX.Element {
   return <time dateTime={time} title={fullTimeText(time)}>{shortTimeText(time)}</time>;
@@ -64,8 +74,12 @@ export function IssueLayout(): JSX.Element {
         </Link>
         <h2><a href={detail.issue.html_url}>#{detail.issue.number}</a> <span className="data">{detail.issue.title}</span></h2>
       </div>
+      <p className={styles.verdict}>
+        <StatusBadge tone={toneOfStage(state)} label={STAGE_TEXT[state.stage]} />
+        <span>{verdictOfIssue(state, detail.pullRequest)}</span>
+      </p>
       <div className={styles.tabs}>
-        <SubMenu items={items} />
+        <SubMenu items={items} label="이슈 탭" />
       </div>
       <RefetchFailure isRefetchError={detailQuery.isRefetchError} />
       <div className={styles.columns}>
@@ -74,24 +88,6 @@ export function IssueLayout(): JSX.Element {
         </div>
         <aside className={styles.side}>
           <dl className={styles.facts}>
-            {/* 개요 탭의 진행 단계 그림이 지금 단계를 보여 준다. 그림에 없는 '사람 확인' 단계는 배지로 남긴다 */}
-            {tab === "overview" && FLOW_STAGES.includes(state.stage)
-              ? null
-              : (
-                <>
-                  <dt>단계</dt>
-                  <dd><StatusBadge tone={toneOfStage(state)} label={STAGE_TEXT[state.stage]} /></dd>
-                </>
-              )}
-            {/* 닫힌 이슈의 문장은 '닫힘' 배지와 같은 말이다 */}
-            {state.stage === Stage.CLOSED
-              ? null
-              : (
-                <>
-                  <dt>지금</dt>
-                  <dd>{stageSentence(state)}</dd>
-                </>
-              )}
             {/* PR 탭은 연결된 PR 을 브랜치와 상태까지 더 자세히 보여 준다 */}
             {tab === "pr" && detail.pullRequest !== null
               ? null

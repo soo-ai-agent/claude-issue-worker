@@ -15,7 +15,7 @@ import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-t
 import { NoTester } from "@/features/tests/components/no-tester";
 import { type TestRows, useGetTestRows } from "@/features/tests/hooks/use-get-test-rows";
 import { type TestRow, TestVerdict } from "@/features/tests/types/tests";
-import { durationText, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
+import { durationText, VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import type { WorkflowRun } from "@/types/github";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import table from "@styles/components/ui/data-table.module.css";
@@ -26,6 +26,9 @@ export function TestRunsRoute(): JSX.Element {
   const changeRun: ChangeRun = useChangeRun();
   const queryClient = useQueryClient();
   const [cancelling, setCancelling] = useState<WorkflowRun | null>(null);
+  const [rerunning, setRerunning] = useState<TestRow | null>(null);
+  // 다시 띄운 실행의 이름. 성공을 알리는 데만 쓴다
+  const [rerunDone, setRerunDone] = useState<string | null>(null);
   if (tests.isPending) {
     return <QueryLoading />;
   }
@@ -39,6 +42,7 @@ export function TestRunsRoute(): JSX.Element {
   const isChanging: boolean = changeRun.rerun.isPending || changeRun.cancel.isPending;
   // 실행 목록은 테스트 화면의 키로도 읽으므로 함께 다시 읽는다
   const reload = (): Promise<void> => queryClient.invalidateQueries({ queryKey: testQueryKeys.runs });
+  const nameOf = (row: TestRow): string => (row.pr === null ? row.run.display_title : `PR #${row.pr}`);
 
   return (
     <div className={styles.page}>
@@ -46,6 +50,7 @@ export function TestRunsRoute(): JSX.Element {
         <strong>판정</strong>은 테스터가 내린 결론이고, <strong>실행</strong>은 GitHub Actions 작업이 끝까지 돌았는지예요. 최신 실행이 맨 위에 와요.
       </p>
       <RefetchFailure isRefetchError={tests.isRefetchError} />
+      {rerunDone !== null && changeRun.rerun.isSuccess ? <p role="status"><span className="data">{rerunDone}</span> 테스트를 다시 띄웠어요. 몇 초 뒤 표 맨 위에 나와요.</p> : null}
       {changeRun.rerun.isError ? <QueryErrorNotice error={changeRun.rerun.error} /> : null}
       {changeRun.cancel.isError ? <QueryErrorNotice error={changeRun.cancel.error} /> : null}
       <div className={table.scroll}>
@@ -69,12 +74,15 @@ export function TestRunsRoute(): JSX.Element {
                   <td>
                     {status.isFinished
                       ? (
-                        <div className={styles.verdict}>
-                          <StatusBadge tone={VERDICT_TONE[row.verdict]} label={VERDICT_TEXT[row.verdict]} />
-                          {row.pr !== null && row.verdict !== TestVerdict.NONE
-                            ? <Link className={table.rowLink} to={`${TESTS_PATH}/reports?pr=${row.pr}`}>보고 보기</Link>
-                            : null}
-                        </div>
+                        <>
+                          <div className={styles.verdict}>
+                            <StatusBadge tone={VERDICT_TONE[row.verdict]} label={VERDICT_TEXT[row.verdict]} />
+                            {row.pr !== null && row.verdict !== TestVerdict.NONE
+                              ? <Link className={table.rowLink} to={`${TESTS_PATH}/reports?pr=${row.pr}`}>보고 보기</Link>
+                              : null}
+                          </div>
+                          {row.verdict === TestVerdict.PASSED ? null : <small className={styles.verdictHint}>{VERDICT_HINT[row.verdict]}</small>}
+                        </>
                       )
                       : <NoValue />}
                   </td>
@@ -88,7 +96,7 @@ export function TestRunsRoute(): JSX.Element {
                       <a href={row.run.html_url} target="_blank" rel="noopener noreferrer">로그 보기</a>
                       {status.isFinished
                         ? (
-                          <button type="button" disabled={isChanging} onClick={(): void => changeRun.rerun.mutate(row.run.id, { onSettled: reload })}>
+                          <button type="button" disabled={isChanging} onClick={(): void => setRerunning(row)}>
                             다시 돌리기
                           </button>
                         )
@@ -109,6 +117,25 @@ export function TestRunsRoute(): JSX.Element {
           )
           : null}
       </div>
+      {rerunning !== null
+        ? (
+          <ConfirmDialog
+            title={`${nameOf(rerunning)} 테스트를 다시 돌릴까요?`}
+            confirmLabel="다시 돌리기"
+            isPending={changeRun.rerun.isPending}
+            onConfirm={(): void => changeRun.rerun.mutate(rerunning.run.id, {
+              onSuccess: (): void => setRerunDone(nameOf(rerunning)),
+              onSettled: (): void => {
+                setRerunning(null);
+                void reload();
+              },
+            })}
+            onClose={(): void => setRerunning(null)}
+          >
+            <p>같은 PR 을 처음부터 다시 테스트해요. 통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요.</p>
+          </ConfirmDialog>
+        )
+        : null}
       {cancelling !== null
         ? (
           <ConfirmDialog
@@ -123,7 +150,7 @@ export function TestRunsRoute(): JSX.Element {
             })}
             onClose={(): void => setCancelling(null)}
           >
-            <p>테스터가 하던 일이 멈추고, PR 에 실패 알림이 남으며 claude-halted 라벨이 붙어 그 PR 의 자동화가 멈춰요.</p>
+            <p>테스터가 하던 일이 멈추고, PR 에 실패 알림이 남고, 사람이 다시 맡기기 전까지 그 PR 의 자동화가 멈춰요.</p>
           </ConfirmDialog>
         )
         : null}

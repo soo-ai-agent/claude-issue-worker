@@ -242,8 +242,8 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
         <section className={own.panel} aria-label="Claude 와 대화">
           <header className={own.panelHead}>
             <h3>대화</h3>
-            {/* 빈 화면에 새로 시작하기와 이어 할 대화 목록이 함께 있다 */}
-            <button type="button" disabled={isEmpty} onClick={(): void => onOpen(null)}>새 대화 · 대화 목록</button>
+            {/* 빈 화면에는 새로 시작하기와 이어 할 대화 목록이 이미 있어 대화 중일 때만 보인다 */}
+            {isEmpty ? null : <button type="button" onClick={(): void => onOpen(null)}>새 대화 시작</button>}
           </header>
           <div ref={scrollRef} className={own.scroll} onScroll={followScroll}>
             {isEmpty
@@ -353,16 +353,26 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
             </div>
           </div>
           <footer className={own.panelFoot}>
-            <span className={own.hint}>{isBusy ? "Claude 가 초안을 고치는 중이에요. 답을 받은 뒤 맡길 수 있어요." : ready ? "일꾼, 테스터, 리뷰어가 이어받아요." : "완료 기준이 있어야 맡길 수 있어요."}</span>
+            {create.isSuccess
+              ? (
+                <span className={own.hint} role="status">
+                  <Link to={issuePath(create.data.number, "overview")}>#<span className="data">{create.data.number}</span> 이슈</Link>를 만들었어요.
+                </span>
+              )
+              : (
+                <span className={own.hint}>
+                  {isBusy
+                    ? "Claude 가 초안을 고치는 중이에요. 답을 받은 뒤 맡길 수 있어요."
+                    : ready ? "맡기면 Claude 가 작업, 테스트, 리뷰까지 이어서 해요." : "본문에 '## 완료 기준' 아래 '- 항목' 이 1개 이상 있어야 맡길 수 있어요."}
+                </span>
+              )}
             <Link className="button" to={ISSUES_PATH}>취소</Link>
-            <button type="button" data-variant="primary" disabled={!ready || isBusy || create.isPending} onClick={createIssue}>
-              이슈로 맡기기
+            {/* 만든 뒤에도 켜 두면 한 번 더 눌러 같은 이슈가 또 생긴다 */}
+            <button type="button" data-variant="primary" disabled={!ready || isBusy || create.isPending || create.isSuccess} onClick={createIssue}>
+              {create.isSuccess ? "맡겼어요" : "이슈로 맡기기"}
             </button>
           </footer>
           {create.isError ? <QueryErrorNotice error={create.error} /> : null}
-          {create.isSuccess
-            ? <p role="status" className={own.created}>이슈를 만들었어요: <Link to={issuePath(create.data.number, "overview")}>#{create.data.number}</Link></p>
-            : null}
           {create.isSuccess && !hasClaudeLabel(create.data)
             ? <p role="alert">토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. Claude 가 이 이슈를 맡지 않아요.</p>
             : null}

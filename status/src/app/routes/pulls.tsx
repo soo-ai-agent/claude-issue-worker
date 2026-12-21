@@ -7,12 +7,15 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { NoValue } from "@/components/ui/no-value";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { ISSUES_PATH, issuePath } from "@/config/dashboard";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
+import type { IssueCard } from "@/features/dashboard/types/stage";
+import { STAGE_TEXT, createCards } from "@/features/dashboard/utils/stage";
+import { toneOfStage } from "@/features/dashboard/utils/status-tone";
 import type { Board } from "@/types/dashboard";
-import type { Label, PullRequest } from "@/types/github";
+import type { PullRequest } from "@/types/github";
 import styles from "@styles/components/ui/data-table.module.css";
-import own from "@styles/app/routes/pulls.module.css";
 
 const WORK_BRANCH_PREFIX: string = "claude/issue-";
 
@@ -22,9 +25,9 @@ function issueNumberOfBranch(branch: string): number | null {
   return Number.isInteger(issueNumber) && issueNumber > 0 ? issueNumber : null;
 }
 
-function PullRequestRow({ pullRequest }: { pullRequest: PullRequest }): JSX.Element {
-  const labels: readonly Label[] = pullRequest.labels;
+function PullRequestRow({ pullRequest, cards }: { pullRequest: PullRequest; cards: readonly IssueCard[] }): JSX.Element {
   const issueNumber: number | null = issueNumberOfBranch(pullRequest.head.ref);
+  const card: IssueCard | undefined = cards.find((candidate: IssueCard) => candidate.issue.number === issueNumber);
   return (
     <tr>
       <td className={styles.number}>#{pullRequest.number}</td>
@@ -37,14 +40,10 @@ function PullRequestRow({ pullRequest }: { pullRequest: PullRequest }): JSX.Elem
           : <Link to={issuePath(issueNumber, "overview")}>이슈 #{issueNumber}</Link>}
       </td>
       <td className={styles.code}>{pullRequest.head.ref} → {pullRequest.base.ref}</td>
-      <td className={styles.wrap}>
-        {labels.length === 0
+      <td>
+        {card === undefined
           ? <NoValue />
-          : (
-            <ul className={own.labels}>
-              {labels.map((label: Label) => <li key={label.name}>{label.name}</li>)}
-            </ul>
-          )}
+          : <StatusBadge tone={toneOfStage(card.state)} label={STAGE_TEXT[card.state.stage]} />}
       </td>
     </tr>
   );
@@ -59,6 +58,7 @@ export function PullRequestListRoute(): JSX.Element {
     return <QueryErrorNotice error={boardQuery.error} />;
   }
 
+  const cards: readonly IssueCard[] = createCards(boardQuery.data);
   const pullRequests: readonly PullRequest[] = boardQuery.data.pullRequests.filter((pullRequest: PullRequest) =>
     pullRequest.head.ref.startsWith(WORK_BRANCH_PREFIX));
   return (
@@ -78,12 +78,12 @@ export function PullRequestListRoute(): JSX.Element {
               <th scope="col">제목</th>
               <th scope="col">이슈</th>
               <th scope="col">브랜치</th>
-              <th scope="col">라벨</th>
+              <th scope="col">상태</th>
             </tr>
           </thead>
           <tbody>
             {pullRequests.map((pullRequest: PullRequest) => (
-              <PullRequestRow key={pullRequest.number} pullRequest={pullRequest} />
+              <PullRequestRow key={pullRequest.number} pullRequest={pullRequest} cards={cards} />
             ))}
           </tbody>
         </table>

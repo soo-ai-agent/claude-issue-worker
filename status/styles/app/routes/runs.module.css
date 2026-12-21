@@ -1,0 +1,7 @@
+/* 표 위 한 문장 요약. 표를 훑지 않아도 실패와 도는 실행이 있는지 보인다 */
+.summary {
+  max-width: none;
+  margin: 0 0 var(--space-3);
+  color: var(--ink);
+  font-weight: 600;
+}

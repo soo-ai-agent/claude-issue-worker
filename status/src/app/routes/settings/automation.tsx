@@ -179,7 +179,7 @@ const GROUPS: readonly SettingGroup[] = [
     fields: MERGE_FIELDS,
   },
   {
-    title: "스킬 Eval",
+    title: "스킬 채점(Eval)",
     description: "스킬을 바꾼 PR 마다 정해 둔 사례로 스킬을 돌려 점수를 매겨요. 점수가 떨어지면 PR 을 막아요.",
     fields: EVAL_FIELDS,
   },

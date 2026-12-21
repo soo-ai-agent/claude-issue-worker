@@ -91,6 +91,14 @@
 }
 
 /* 색만으로 알리지 않게 왼쪽 띠와 "주의" 글자를 함께 둔다 */
+/* 머리글 아래 한 줄 현황. 읽은 브랜치와 노트·링크 수 */
+.summary {
+  margin: 0 0 var(--space-3);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
 .warn {
   display: flex;
   flex-wrap: wrap;

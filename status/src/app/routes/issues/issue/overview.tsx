@@ -1,9 +1,10 @@
 import type { JSX } from "react";
-import { useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownView } from "@/components/ui/markdown";
 import { Section } from "@/components/ui/section";
+import { issuePath } from "@/config/dashboard";
 import { CommentForm } from "@/features/dashboard/components/comment-form";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
@@ -12,7 +13,7 @@ import type { StageState } from "@/features/dashboard/types/stage";
 import { doneChecklist } from "@/features/dashboard/utils/checklist";
 import { stageOfDetail, unfinishedRunOfDetail } from "@/features/dashboard/utils/stage";
 import {
-  activityOfRun, commentsOfIssueAndPullRequest, isPersonComment, roundsByStage,
+  activityOfRun, commentsOfIssueAndPullRequest, isPersonComment, isStopComment, roundsByStage,
 } from "@/features/dashboard/utils/work-rounds";
 import type { IssueDetail } from "@/types/dashboard";
 import type { Comment, WorkflowRun } from "@/types/github";
@@ -47,6 +48,11 @@ function checklistOfIssue(detail: IssueDetail): Checklist {
   return { source: ChecklistSource.NONE, items: [] };
 }
 
+/** 멈춤 알림의 첫 줄에서 머리 표시(⚠️, #)를 떼어 한 줄로 돌려줍니다. */
+function firstLineOfStop(comment: Comment): string {
+  return (comment.body.split("\n")[0] ?? "").replace(/^(?:⚠️|#|\s)+/u, "");
+}
+
 export function IssueOverviewRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
   const state: StageState = stageOfDetail(detail);
@@ -56,11 +62,32 @@ export function IssueOverviewRoute(): JSX.Element {
   const result: Comment | undefined = comments.findLast((comment: Comment) => comment.body.startsWith(RESULT_START));
   const isClosed: boolean = detail.issue.state === "closed";
   const body: string = (detail.issue.body ?? "").trim();
+  const activity: Comment | undefined = activityOfRun(comments, run);
+  // 마지막 실행 결과보다 나중에 남은 멈춤 알림만 아직 사람이 볼 일로 친다
+  const stop: Comment | undefined = comments.findLast(isStopComment);
+  const openStop: Comment | undefined = stop !== undefined && (result === undefined || stop.created_at > result.created_at)
+    ? stop
+    : undefined;
+  const activityPath: string = issuePath(detail.issue.number, "activity");
   return (
     <>
       <Section card={false} divided title="진행 상황" description="이슈가 지나는 단계 중 지금 어디에 있는지 보여 줘요.">
         <StageFlow state={state} rounds={roundsByStage(comments)} />
-        <LiveActivity comment={activityOfRun(comments, run)} run={run} label={run === null ? "마지막 활동" : "활동"} />
+        {openStop === undefined
+          ? null
+          : (
+            <p className={styles.stop} role="note">
+              <strong>{isClosed ? "닫히기 전 남은 확인 요청이 있어요." : "사람이 확인해야 할 일이 있어요."}</strong>{" "}
+              <span className="data">{firstLineOfStop(openStop)}</span>{" "}
+              <Link to={activityPath}>활동 탭에서 보기</Link>
+            </p>
+          )}
+        {/* 도는 동안만 실시간 로그를 둔다. 끝난 로그는 활동 탭에 그대로 남아 있다 */}
+        {run !== null
+          ? <LiveActivity comment={activity} run={run} />
+          : activity === undefined
+            ? null
+            : <p className={styles.more}>마지막 활동은 <Link to={activityPath}>활동 탭</Link>에서 볼 수 있어요.</p>}
       </Section>
       <Section
         card={false}

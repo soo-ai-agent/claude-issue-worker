@@ -75,7 +75,7 @@ export function HomeRoute(): JSX.Element {
   const idle: NowLine | undefined = nowLines(cards, boardQuery.data.runs).find((line: NowLine) => line.issueNumber === null);
   const tiles: Tile[] = [
     { label: "처리 중", count: active.length, to: ISSUES_FLOW_PATH, attention: false },
-    { label: "대기", count: queue.length, to: ISSUES_PATH, attention: false },
+    { label: "시작 전", count: queue.length, to: ISSUES_PATH, attention: false },
     { label: "사람 확인", count: byStage([Stage.PERSON]).length, to: ISSUES_PERSON_PATH, attention: true },
     { label: "병합 대기", count: byStage([Stage.CI, Stage.MERGE]).length, to: ISSUES_FLOW_PATH, attention: true },
   ];
@@ -91,7 +91,7 @@ export function HomeRoute(): JSX.Element {
         <p className={styles.headlineText}>{headline.text}</p>
         {idle?.lastRun == null
           ? null
-          : <p className={styles.lastRun}>마지막 실행 {idle.lastRun.map((part: string, index: number) => <span key={part}>{index === 0 ? null : " · "}<span className="data">{part}</span></span>)}</p>}
+          : <p className={styles.lastRun}>마지막 Claude 실행 {idle.lastRun.map((part: string, index: number) => <span key={part}>{index === 0 ? null : " · "}<span className="data">{part}</span></span>)}</p>}
         <Link className={styles.automation} to="/automation">
           자동화 {isAutomationOn === null ? "상태 보기" : isAutomationOn ? "켜짐" : "꺼짐 · 켜러 가기"}
         </Link>

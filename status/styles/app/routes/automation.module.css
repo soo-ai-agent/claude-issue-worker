@@ -1,42 +1,27 @@
-/* 켜짐·꺼짐 표시와 그 뜻을 한 줄에 둔다 */
+/* 켜짐·꺼짐 표시와 그 뜻, 마지막 착수를 한 줄에 둔다 */
 .statusText {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   max-width: none;
-  margin: 0 0 var(--space-3);
-  color: var(--ink-2);
-}
-
-.effects {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--line);
-}
-
-.effects h4 {
-  margin: 0 0 var(--space-1);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.effects ul,
-.notes {
   margin: 0;
-  padding-left: 20px;
   color: var(--ink-2);
 }
 
-.effects li + li,
-.notes li + li {
-  margin-top: 2px;
+.lastRun {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
 /* 흐름 그림 아래 덧붙이는 규칙 */
 .notes {
-  margin-top: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding-left: 20px;
+  color: var(--ink-2);
+}
+
+.notes li + li {
+  margin-top: 2px;
 }

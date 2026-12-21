@@ -36,7 +36,7 @@ export function NowBar(): JSX.Element | null {
               ? (
                 <span>
                   {line.text}
-                  {line.lastRun === null ? null : <> 마지막 실행: {line.lastRun.map((part: string, index: number) => <span key={part}>{index === 0 ? null : " · "}<span className="data">{part}</span></span>)}</>}
+                  {line.lastRun === null ? null : <> 마지막 Claude 실행: {line.lastRun.map((part: string, index: number) => <span key={part}>{index === 0 ? null : " · "}<span className="data">{part}</span></span>)}</>}
                 </span>
               )
               : <Link to={issuePath(line.issueNumber, "overview")}>{line.text}</Link>}

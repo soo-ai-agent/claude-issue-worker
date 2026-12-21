@@ -9,6 +9,7 @@ import { RefetchFailure } from "@/components/query/refetch-failure";
 import { EmptyState } from "@/components/ui/empty-state";
 import { NoValue } from "@/components/ui/no-value";
 import { Section } from "@/components/ui/section";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { TESTS_PATH } from "@/config/dashboard";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import { NoTester } from "@/features/tests/components/no-tester";
@@ -17,6 +18,7 @@ import { type TestRows, useGetTestRows } from "@/features/tests/hooks/use-get-te
 import { useStartTest } from "@/features/tests/hooks/use-start-test";
 import { type TestRow, TestVerdict } from "@/features/tests/types/tests";
 import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE, verdictCounts } from "@/features/tests/utils/tests";
+import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/tests/tests.module.css";
 
 // 테스터가 돌려면 꼭 있어야 하는 설정과, E2E 캡처에 쓰는 설정
@@ -40,6 +42,30 @@ function SettingsSummary({ values }: { readonly values: Readonly<Record<string, 
         </div>
       ))}
     </dl>
+  );
+}
+
+/** 화면 맨 위의 한 줄 판정. 도는 테스트가 있으면 그것을, 없으면 마지막으로 끝난 테스트를 알려 줘요 */
+function Headline({ rows }: { readonly rows: readonly TestRow[] }): JSX.Element {
+  const running: TestRow | undefined = rows.find((row: TestRow) => row.run.status !== "completed");
+  const last: TestRow | undefined = rows.find((row: TestRow) => row.run.status === "completed");
+  const nameOf = (row: TestRow): JSX.Element => <span className="data">{row.pr === null ? row.run.display_title : `PR #${row.pr}`}</span>;
+  if (running !== undefined) {
+    return <p className={styles.headline}>지금 {nameOf(running)} 을 테스트하는 중이에요. 아래 「지금 도는 테스트」에서 로그를 볼 수 있어요.</p>;
+  }
+  if (last === undefined) {
+    return <p className={styles.headline}>아직 끝난 테스트가 없어요. 아래 「PR 테스트하기」에 PR 번호를 넣어 첫 테스트를 돌려 보세요.</p>;
+  }
+  return (
+    <p className={styles.headline}>
+      마지막 테스트 {nameOf(last)}
+      <StatusBadge tone={VERDICT_TONE[last.verdict]} label={VERDICT_TEXT[last.verdict]} />
+      <time className="data-muted" dateTime={last.run.run_started_at} title={fullTimeText(last.run.run_started_at)}>{shortTimeText(last.run.run_started_at)}</time>
+      <span>— {VERDICT_HINT[last.verdict]}.</span>
+      {last.pr !== null && last.verdict !== TestVerdict.NONE
+        ? <Link to={`${TESTS_PATH}/reports?pr=${last.pr}`}>보고 보기</Link>
+        : <a href={last.run.html_url} target="_blank" rel="noopener noreferrer">로그 보기(새 탭)</a>}
+    </p>
   );
 }
 
@@ -79,10 +105,13 @@ export function TestsOverviewRoute(): JSX.Element {
   const now: number = Date.now();
   const counts: Record<TestVerdict, number> = verdictCounts(rows);
   const finished: number = Object.values(counts).reduce((sum: number, count: number) => sum + count, 0);
+  // 판정 없음은 결과를 모르는 실행이라 통과율에서 뺀다
+  const judged: number = finished - counts[TestVerdict.NONE];
   const running: TestRow[] = rows.filter((row: TestRow) => row.run.status !== "completed");
   return (
     <div className={styles.page}>
       <RefetchFailure isRefetchError={tests.isRefetchError} />
+      <Headline rows={rows} />
       <Section
         title="판정 모음"
         description={<>최근 <span className="data">{rows.length}</span>번의 테스트 실행 가운데 끝난 <span className="data">{finished}</span>번을 셌어요.</>}
@@ -99,8 +128,8 @@ export function TestsOverviewRoute(): JSX.Element {
           ))}
           <div className={styles.stat}>
             <span>통과율</span>
-            <strong>{finished === 0 ? <NoValue /> : `${Math.round((counts[TestVerdict.PASSED] / finished) * 100)}%`}</strong>
-            <small>끝난 실행 가운데 통과한 비율</small>
+            <strong>{judged === 0 ? <NoValue /> : `${Math.round((counts[TestVerdict.PASSED] / judged) * 100)}%`}</strong>
+            <small>판정이 난 실행 가운데 통과한 비율</small>
           </div>
         </div>
       </Section>

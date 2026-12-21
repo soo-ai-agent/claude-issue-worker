@@ -10,14 +10,14 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { BrainGraphView } from "@/features/brain/components/brain-graph";
 import { NoteView } from "@/features/brain/components/note-view";
 import { useGetVault } from "@/features/brain/hooks/use-get-vault";
-import type { BrainEntry, BrainGraph, BrainNote, BrainVault } from "@/features/brain/types/brain";
+import type { BrainEntry, BrainGraph, BrainNote, BrainVault, GraphNode } from "@/features/brain/types/brain";
 import { noteNameOf, parseNote } from "@/features/brain/utils/note";
 import { buildGraph, createResolver } from "@/features/brain/utils/vault";
 import { FileTreeView } from "@/features/workspace/components/file-tree-view";
 import { buildTree } from "@/features/workspace/utils/file-tree";
 import styles from "@styles/app/routes/brain.module.css";
 
-const DESCRIPTION: string = "작업 저장소 brain/ 폴더의 노트를 [[링크]] 로 이어 그래프로 봐요. 노트를 누르면 속성과 본문, 백링크가 보여요.";
+const DESCRIPTION: string = "작업 저장소 brain/ 폴더의 노트와, 노트끼리 서로 가리키는 링크를 그래프로 봐요. 노트를 누르면 본문과 이 노트를 가리키는 노트(백링크)가 보여요.";
 
 export function BrainRoute(): JSX.Element {
   const vaultQuery: UseQueryResult<BrainVault, Error> = useGetVault();
@@ -51,6 +51,7 @@ export function BrainRoute(): JSX.Element {
     );
   }
 
+  const ghostCount: number = graph.nodes.filter((node: GraphNode) => node.isGhost).length;
   const selectedPath: string | null = searchParams.get("note");
   const notePaths: string[] = vault.entries
     .filter((entry: BrainEntry) => entry.type === "blob")
@@ -96,6 +97,10 @@ export function BrainRoute(): JSX.Element {
   return (
     <section>
       <PageHeader title="브레인" description={DESCRIPTION}>{null}</PageHeader>
+      <p className={styles.summary}>
+        <span className="data">{vault.branch}</span> 브랜치 · 노트 <span className="data">{vault.noteCount}</span>개 · 링크 <span className="data">{graph.edges.length}</span>개
+        {ghostCount > 0 ? <> · 아직 없는 노트 <span className="data">{ghostCount}</span>개를 가리키는 링크가 있어요</> : null}
+      </p>
       {vault.noteCount > vault.files.length
         ? <p className={styles.warn}><strong>주의</strong>노트가 {vault.noteCount}개라 앞의 {MAX_NOTES}개만 읽어 그래프와 백링크에 넣었어요.</p>
         : null}

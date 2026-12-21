@@ -1,9 +1,10 @@
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
-import { type JSX, useMemo } from "react";
+import { type JSX, useMemo, useState } from "react";
 import { type NavigateFunction, useNavigate, useOutletContext } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -56,6 +57,7 @@ function RecommendationSection(
   const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
   const isSame: boolean = [...currentGroups].sort().join(",") === recommendation.groups.join(",");
   const canWrite: boolean = repositoryQuery.data?.permissions?.push === true;
+  const [isConfirming, setIsConfirming] = useState<boolean>(false);
   let action: JSX.Element | null = null;
   if (!isSame && recommendation.groups.length > 0) {
     action = canWrite || repositoryQuery.isPending
@@ -64,9 +66,9 @@ function RecommendationSection(
           type="button"
           data-variant="primary"
           disabled={save.isPending || !canWrite}
-          onClick={(): void => save.mutate({ CLAUDE_SKILLS_GROUPS: recommendation.groups.join(",") })}
+          onClick={(): void => setIsConfirming(true)}
         >
-          추천 그룹으로 맞추기
+          {save.isPending ? "커밋하는 중…" : "추천 그룹으로 맞추기"}
         </button>
       )
       : <span className={styles.muted}>지금 토큰은 이 작업 저장소에 쓸 수 없어 설정을 바꿀 수 없어요.</span>;
@@ -105,6 +107,27 @@ function RecommendationSection(
         {save.isSuccess ? <span>.github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요.</span> : null}
       </p>
       {save.isError ? <QueryErrorNotice error={save.error} /> : null}
+      {isConfirming
+        ? (
+          <ConfirmDialog
+            title="추천 그룹으로 바꿀까요?"
+            confirmLabel="추천 그룹으로 바꾸기"
+            isPending={save.isPending}
+            onConfirm={(): void => save.mutate(
+              { CLAUDE_SKILLS_GROUPS: recommendation.groups.join(",") },
+              { onSettled: (): void => setIsConfirming(false) },
+            )}
+            onClose={(): void => setIsConfirming(false)}
+          >
+            <p>
+              엔진이 싣는 스킬 그룹을{" "}
+              <span className="data">{currentGroups.length === 0 ? "모든 그룹" : currentGroups.join(", ")}</span> 에서{" "}
+              <span className="data">{recommendation.groups.join(", ")}</span> 로 바꿔요.
+              .github/claude.yml 에 커밋하고, 다음 실행부터 적용돼요.
+            </p>
+          </ConfirmDialog>
+        )
+        : null}
     </Section>
   );
 }
@@ -130,6 +153,16 @@ function OntologyBody({ connected, outlet }: { connected: ConnectedSkills; outle
   const { vocabulary, skills, problems, recommendation } = ontologyQuery.data;
   return (
     <>
+      {problems.length === 0
+        ? null
+        : (
+          <Section title="먼저 확인할 것" description="용어집과 스킬이 어긋난 곳이에요. 스킬 저장소의 PR 검사도 같은 규칙으로 막아요.">
+            <ul className={styles.problems}>
+              {/* 같은 문제가 여러 번 나와도 한 번만 보여 준다 */}
+              {[...new Set(problems)].map((problem: string) => <li key={problem}>{problem}</li>)}
+            </ul>
+          </Section>
+        )}
       {vocabulary === null
         ? (
           <EmptyState
@@ -162,16 +195,6 @@ function OntologyBody({ connected, outlet }: { connected: ConnectedSkills; outle
               />
             </Section>
           </>
-        )}
-      {problems.length === 0
-        ? null
-        : (
-          <Section title="문제" description="용어집과 스킬이 어긋난 곳이에요. 스킬 저장소의 PR 검사도 같은 규칙으로 막아요.">
-            <ul className={styles.problems}>
-              {/* 같은 문제가 여러 번 나와도 한 번만 보여 준다 */}
-              {[...new Set(problems)].map((problem: string) => <li key={problem}>{problem}</li>)}
-            </ul>
-          </Section>
         )}
     </>
   );

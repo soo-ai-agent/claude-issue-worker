@@ -1,5 +1,5 @@
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
-import { type ChangeEvent, type JSX, useState } from "react";
+import { type ChangeEvent, type JSX, type ReactNode, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import type { Bundle, GitHubTest, InstallCheck } from "@/api/setup";
@@ -39,7 +39,7 @@ const WORKFLOWS: readonly WorkflowCheck[] = [
 interface CheckRowProps {
   readonly name: string;
   readonly path?: string;
-  readonly detail?: string;
+  readonly detail?: ReactNode;
   readonly isOptional?: boolean;
   readonly tone: StatusTone;
   readonly label: string;
@@ -86,6 +86,7 @@ function countMissing(workflows: readonly Workflow[]): number {
 function InstallCard(): JSX.Element {
   const installQuery: UseQueryResult<InstallCheck, Error> = useGetInstallCheck();
   const automation: ChangeAutomation = useChangeAutomation();
+  const [isRestarting, setIsRestarting] = useState<boolean>(false);
   if (installQuery.isPending) {
     return <QueryLoading />;
   }
@@ -125,7 +126,7 @@ function InstallCard(): JSX.Element {
           name="Claude 로그인 키"
           path="CLAUDE_CODE_OAUTH_TOKEN"
           detail={check.hasSecret === null
-            ? "지금 토큰에 Secrets 읽기 권한이 없어 확인하지 못했어요. 토큰 화면에서 권한을 더하면 확인할 수 있어요."
+            ? <>지금 토큰에 Secrets 읽기 권한이 없어 확인하지 못했어요. <Link to={TOKEN_PATH}>토큰 화면</Link>에서 권한을 더하면 확인할 수 있어요.</>
             : check.hasSecret ? "Actions Secret 에 저장돼 있어요." : "저장소 Secret 에 없어요. 조직 Secret 으로 넣었다면 괜찮아요."}
           tone={check.hasSecret === null ? StatusTone.IDLE : check.hasSecret ? StatusTone.OK : StatusTone.WAITING}
           label={check.hasSecret === null ? "확인 못 함" : check.hasSecret ? "있음" : "저장소에 없음"}
@@ -133,13 +134,32 @@ function InstallCard(): JSX.Element {
       </ul>
       <div className={styles.row}>
         <button type="button" onClick={(): void => void installQuery.refetch()}>다시 점검</button>
-        <button type="button" data-variant="primary" disabled={automation.enable.isPending} onClick={(): void => automation.enable.mutate()}>
-          엔진 재시작
+        {/* 고칠 게 있을 때만 재시작을 눈에 띄게 한다 */}
+        <button
+          type="button"
+          data-variant={missing > 0 ? "primary" : undefined}
+          disabled={automation.enable.isPending}
+          onClick={(): void => setIsRestarting(true)}
+        >
+          {automation.enable.isPending ? "띄우는 중…" : "엔진 재시작"}
         </button>
         <span role="status" className={styles.done}>{automation.enable.isSuccess ? "착수를 켜고 한 번 띄웠어요." : null}</span>
       </div>
       <p className={styles.description}>엔진 재시작은 착수 워크플로를 켜고 바로 한 번 띄워요. 멈춘 실행과 기다리는 이슈를 다시 살펴요.</p>
       {automation.enable.isError ? <QueryErrorNotice error={automation.enable.error} /> : null}
+      {isRestarting
+        ? (
+          <ConfirmDialog
+            title="착수 워크플로를 켜고 한 번 띄울까요?"
+            confirmLabel="재시작"
+            isPending={automation.enable.isPending}
+            onConfirm={(): void => automation.enable.mutate(undefined, { onSettled: (): void => setIsRestarting(false) })}
+            onClose={(): void => setIsRestarting(false)}
+          >
+            <p>착수 워크플로가 꺼져 있으면 켜고, 바로 한 번 실행해요. 멈춘 실행과 기다리는 이슈를 다시 살펴요.</p>
+          </ConfirmDialog>
+        )
+        : null}
     </Section>
   );
 }
@@ -221,6 +241,9 @@ function BundleCard(): JSX.Element {
 
 function ConnectionCard(): JSX.Element {
   const test: UseMutationResult<GitHubTest, Error, void> = useTestGitHub();
+  // 화면을 열면 한 번 확인해 바로 연결 상태를 보여 준다
+  const { mutate } = test;
+  useEffect(() => mutate(), [mutate]);
   return (
     // Claude 로그인 키는 설치 점검의 「Claude 로그인 키」 줄이 한 번만 보여 준다
     <Section title="연결 확인" description="대시보드가 GitHub 에 닿는지 봐요.">
@@ -230,8 +253,7 @@ function ConnectionCard(): JSX.Element {
             <strong>GitHub</strong>
             <span className={styles.checkDetail}>이 브라우저에 넣은 토큰으로 저장소를 읽어 봐요.</span>
           </span>
-          {test.isIdle ? <StatusBadge tone={StatusTone.IDLE} label="확인 전" /> : null}
-          {test.isPending ? <StatusBadge tone={StatusTone.WAITING} label="확인 중" /> : null}
+          {test.isIdle || test.isPending ? <StatusBadge tone={StatusTone.WAITING} label="확인 중" /> : null}
           {test.isSuccess
             ? <StatusBadge tone={StatusTone.OK} label={test.data.repository.permissions?.push ? "연결됨 · 쓰기 가능" : "연결됨 · 읽기만"} />
             : null}
@@ -239,7 +261,7 @@ function ConnectionCard(): JSX.Element {
         </li>
       </ul>
       <div className={styles.row}>
-        <button type="button" disabled={test.isPending} onClick={(): void => test.mutate()}>연결 확인하기</button>
+        <button type="button" disabled={test.isPending} onClick={(): void => test.mutate()}>다시 확인</button>
         <span role="status" className={styles.done}>
           {test.isSuccess
             ? (

@@ -46,6 +46,9 @@ function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) 
       </td>
       <td>
         <div className={styles.actions}>
+          {/* 홈의 할 일과 같이, 사람이 할 일이 있는 줄은 그 일로 가는 길을 맨 앞에 둔다 */}
+          {card.state.stage === Stage.PERSON ? <Link to={issuePath(issue.number, "overview")}>확인하러 가기</Link> : null}
+          {card.state.stage === Stage.MERGE ? <Link to={issuePath(issue.number, "pr")}>PR 보고 병합</Link> : null}
           <Link to={issuePath(issue.number, "edit")}>내용 수정</Link>
           {card.state.stage === Stage.CLOSED
             ? null

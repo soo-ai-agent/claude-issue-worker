@@ -2,6 +2,7 @@ import {
   type JSX, type KeyboardEvent, type PointerEvent, type RefObject, useEffect, useMemo, useRef, useState,
 } from "react";
 
+import { BRAIN_FOLDER } from "@/api/brain";
 import type { BrainGraph, GraphEdge, GraphNode, Point } from "@/features/brain/types/brain";
 import { fitToBox, layoutGraph } from "@/features/brain/utils/graph-layout";
 import styles from "@styles/features/brain/components/brain-graph.module.css";
@@ -34,7 +35,7 @@ function radiusOf(node: GraphNode): number {
 
 function folderLabel(folder: string): string {
   // 노드 이름과 헷갈리지 않게 폴더는 끝에 / 를 붙인다
-  return folder === "" ? "맨 위" : `${folder}/`;
+  return folder === "" ? `${BRAIN_FOLDER}/ 바로 아래` : `${folder}/`;
 }
 
 // 휠은 마우스가 있을 때만 쓸 수 있으므로 터치 화면에서는 휠 안내를 뺀다
@@ -234,7 +235,7 @@ export function BrainGraphView({ graph, onOpen }: BrainGraphViewProps): JSX.Elem
           {folders.map((folder: string) => (
             <li key={folder}>
               <span className={styles.swatch} data-color={folder === "" ? "root" : String(folders.indexOf(folder) % COLOR_COUNT)} />
-              {/* 맨 위 폴더는 이름이 없어 「맨 위」 문구로 적으니 데이터 색을 입히지 않는다 */}
+              {/* 맨 위 폴더는 이름이 없어 「brain/ 바로 아래」 문구로 적으니 데이터 색을 입히지 않는다 */}
               <span className={folder === "" ? undefined : "data"}>{folderLabel(folder)}</span>
             </li>
           ))}

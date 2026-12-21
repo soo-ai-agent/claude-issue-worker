@@ -90,7 +90,8 @@
   color: var(--ink-3);
 }
 
-.route code {
+.route code,
+.verdictLine code {
   font-family: var(--font-mono);
   font-size: 12.5px;
   color: var(--data);
@@ -205,4 +206,13 @@
   font-size: 12px;
   color: var(--data);
   overflow-wrap: anywhere;
+}
+
+/* 판정 배지 아래 한 문장. 무엇이 떨어졌고 무엇을 하면 되는지 */
+.verdictLine {
+  max-width: var(--prose-max);
+  margin: var(--space-2) 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
 }

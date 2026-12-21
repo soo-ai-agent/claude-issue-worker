@@ -6,7 +6,6 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { type ChangeRun, useChangeRun } from "@/features/dashboard/hooks/use-change-run";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
@@ -16,12 +15,15 @@ import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-t
 import type { Board } from "@/types/dashboard";
 import type { WorkflowRun } from "@/types/github";
 import { fullTimeText, shortTimeText } from "@/utils/time";
+import { StatusTone } from "@/types/status-tone";
 import styles from "@styles/components/ui/data-table.module.css";
+import own from "@styles/app/routes/runs.module.css";
 
 interface RunRowProps {
   readonly run: WorkflowRun;
   readonly isChanging: boolean;
-  readonly onRerun: (runId: number) => void;
+  readonly isRerunning: boolean;
+  readonly onRerun: (run: WorkflowRun) => void;
   readonly onCancel: (run: WorkflowRun) => void;
 }
 
@@ -31,15 +33,16 @@ function roleText(run: WorkflowRun): string {
   return role === null ? run.name : MODULE_TEXT[role];
 }
 
-function RunRow({ run, isChanging, onRerun, onCancel }: RunRowProps): JSX.Element {
+function RunRow({ run, isChanging, isRerunning, onRerun, onCancel }: RunRowProps): JSX.Element {
   const status: RunStatus = statusOfRun(run);
   const target: string | null = targetOfRun(run);
   return (
     <tr>
       <td>
-        <span className={styles.title}>{roleText(run)}</span>
+        <span className="data">{roleText(run)}</span>
       </td>
-      <td>{target ?? <NoValue />}</td>
+      {/* 번호를 못 찾은 실행은 실행 제목으로 무엇을 했는지 보여 준다 */}
+      <td>{target ?? <span className="data-muted">{run.display_title}</span>}</td>
       <td><StatusBadge tone={status.tone} label={status.label} /></td>
       <td>
         <time dateTime={run.run_started_at} title={fullTimeText(run.run_started_at)}>
@@ -50,7 +53,7 @@ function RunRow({ run, isChanging, onRerun, onCancel }: RunRowProps): JSX.Elemen
         <div className={styles.actions}>
           <a href={run.html_url} target="_blank" rel="noopener noreferrer">로그 보기</a>
           {status.isFinished
-            ? <button type="button" disabled={isChanging} onClick={(): void => onRerun(run.id)}>다시 돌리기</button>
+            ? <button type="button" disabled={isChanging} onClick={(): void => onRerun(run)}>{isRerunning ? "요청 중…" : "다시 돌리기"}</button>
             : <button type="button" data-variant="danger" disabled={isChanging} onClick={(): void => onCancel(run)}>취소</button>}
         </div>
       </td>
@@ -64,6 +67,7 @@ export function RunListRoute(): JSX.Element {
   const rerun: UseMutationResult<void, Error, number> = changeRun.rerun;
   const cancel: UseMutationResult<void, Error, number> = changeRun.cancel;
   const [cancelling, setCancelling] = useState<WorkflowRun | null>(null);
+  const [rerunning, setRerunning] = useState<WorkflowRun | null>(null);
 
   if (boardQuery.isPending) {
     return <QueryLoading />;
@@ -76,9 +80,16 @@ export function RunListRoute(): JSX.Element {
   const runs: readonly WorkflowRun[] = boardQuery.data.runs
     .filter((run: WorkflowRun) => !run.path.endsWith("/claude-dispatch.yml"));
   const isChanging: boolean = rerun.isPending || cancel.isPending;
+  const statuses: readonly RunStatus[] = runs.map(statusOfRun);
+  const runningCount: number = statuses.filter((status: RunStatus) => !status.isFinished).length;
+  const failedCount: number = statuses.filter((status: RunStatus) => status.tone === StatusTone.FAILED).length;
 
   function confirmCancel(runId: number): void {
     cancel.mutate(runId, { onSettled: (): void => setCancelling(null) });
+  }
+
+  function confirmRerun(runId: number): void {
+    rerun.mutate(runId, { onSettled: (): void => setRerunning(null) });
   }
 
   return (
@@ -90,6 +101,15 @@ export function RunListRoute(): JSX.Element {
         {null}
       </PageHeader>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
+      {runs.length === 0
+        ? null
+        : (
+          <p className={own.summary} aria-live="polite">
+            {failedCount === 0 && runningCount === 0
+              ? <>최근 <span className="data">{runs.length}</span>번 실행이 모두 잘 끝났어요.</>
+              : <>최근 <span className="data">{runs.length}</span>번 가운데 도는 중 <span className="data">{runningCount}</span>, 실패 <span className="data">{failedCount}</span>번이에요.</>}
+          </p>
+        )}
       {rerun.isError ? <QueryErrorNotice error={rerun.error} /> : null}
       {cancel.isError ? <QueryErrorNotice error={cancel.error} /> : null}
       <div className={styles.scroll}>
@@ -105,7 +125,14 @@ export function RunListRoute(): JSX.Element {
           </thead>
           <tbody>
             {runs.map((run: WorkflowRun) => (
-              <RunRow key={run.id} run={run} isChanging={isChanging} onRerun={rerun.mutate} onCancel={setCancelling} />
+              <RunRow
+                key={run.id}
+                run={run}
+                isChanging={isChanging}
+                isRerunning={rerun.isPending && rerun.variables === run.id}
+                onRerun={setRerunning}
+                onCancel={setCancelling}
+              />
             ))}
           </tbody>
         </table>
@@ -121,7 +148,7 @@ export function RunListRoute(): JSX.Element {
       {cancelling !== null
         ? (
           <ConfirmDialog
-            title={`${cancelling.name} 실행을 취소할까요?`}
+            title={`${roleText(cancelling)} 실행을 취소할까요?`}
             confirmLabel="실행 취소"
             isPending={cancel.isPending}
             onConfirm={(): void => confirmCancel(cancelling.id)}
@@ -131,8 +158,21 @@ export function RunListRoute(): JSX.Element {
             <ul>
               <li>아직 올리지 않은 변경은 사라져요.</li>
               <li>일꾼, 테스터, 리뷰어의 실행이면 이슈나 PR 에 실패 알림 댓글이 남아요.</li>
-              <li>PR 에서 돌던 실행이면 claude-halted 라벨이 붙어 그 PR 의 자동화가 멈춰요.</li>
+              <li>PR 에서 돌던 실행이면 그 PR 은 멈춤 상태가 되어 자동화가 더 손대지 않아요.</li>
             </ul>
+          </ConfirmDialog>
+        )
+        : null}
+      {rerunning !== null
+        ? (
+          <ConfirmDialog
+            title={`${roleText(rerunning)} 실행을 다시 돌릴까요?`}
+            confirmLabel="다시 돌리기"
+            isPending={rerun.isPending}
+            onConfirm={(): void => confirmRerun(rerunning.id)}
+            onClose={(): void => setRerunning(null)}
+          >
+            <p><span className="data">{rerunning.display_title}</span> 을 처음부터 다시 해요.</p>
           </ConfirmDialog>
         )
         : null}

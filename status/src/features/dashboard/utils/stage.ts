@@ -7,11 +7,11 @@ import { humanReplied } from "@/features/dashboard/utils/work-rounds";
 import { minutesSince } from "@/utils/time";
 
 export const STAGE_TEXT: Record<Stage, string> = {
-  [Stage.QUEUE]: "대기",
+  [Stage.QUEUE]: "시작 전",
   [Stage.WORK]: "작업",
   [Stage.TEST]: "테스트",
   [Stage.REVIEW]: "리뷰",
-  [Stage.CI]: "CI·관문",
+  [Stage.CI]: "CI 확인",
   [Stage.MERGE]: "병합 대기",
   [Stage.CLOSED]: "닫힘",
   [Stage.PERSON]: "사람 확인 필요",
@@ -22,7 +22,7 @@ export const MODULE_TEXT: Record<Stage, string> = {
   [Stage.WORK]: "일꾼",
   [Stage.TEST]: "테스터",
   [Stage.REVIEW]: "리뷰어",
-  [Stage.CI]: "지켜보기",
+  [Stage.CI]: "자동 확인",
   [Stage.MERGE]: "사람",
   [Stage.CLOSED]: "사람",
   [Stage.PERSON]: "사람",
@@ -173,7 +173,7 @@ function stageWithoutLimit(
   if (pullRequest !== null) {
     const pullRequestLabels: string[] = labelNames(pullRequest.labels);
     if (pullRequestLabels.includes("claude-halted")) {
-      return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, reason: "멈춤" };
+      return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, reason: "자동화가 멈춤 (멈춘 이유는 PR 의 마지막 댓글에 있음)" };
     }
     for (const [label, stage] of STAGE_BY_PULL_REQUEST_LABEL) {
       if (pullRequestLabels.includes(label)) {

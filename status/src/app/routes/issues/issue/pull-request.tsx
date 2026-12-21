@@ -42,7 +42,7 @@ interface EmptyCopy {
 const CI_FIX_EMPTY: Record<PullRequestPhase, EmptyCopy> = {
   // 구획 설명이 이미 '실패해서 일꾼이 고친 기록' 이라 말하므로 열린 PR 에는 제목만 둔다
   [PullRequestPhase.OPEN]: { title: "CI 실패로 고친 기록이 없어요." },
-  [PullRequestPhase.MERGED]: { title: "CI 실패로 고친 기록이 없어요.", description: "CI 를 한 번에 통과했거나 CI 없이 병합됐어요." },
+  [PullRequestPhase.MERGED]: { title: "CI 실패로 고친 기록이 없어요." },
   [PullRequestPhase.CLOSED]: { title: "CI 실패로 고친 기록 없이 닫힌 PR 이에요." },
 };
 
@@ -203,7 +203,7 @@ export function IssuePullRequestRoute(): JSX.Element {
       </Section>
       <Section card={false} divided title="CI" description="PR 에서 돌린 자동 검사와, 검사가 실패해서 일꾼이 고친 기록이에요.">
         <div className={styles.stack}>
-          {isOpen ? <CheckTable sha={pullRequest.head.sha} /> : null}
+          <CheckTable sha={pullRequest.head.sha} />
           <CommentList
             comments={comments.filter((comment: Comment) => comment.body.startsWith(CI_FIX_START))}
             compactEmpty

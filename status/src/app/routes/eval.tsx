@@ -93,7 +93,7 @@ function HistoryTable({ history }: { history: readonly EvalPoint[] }): JSX.Eleme
               <th>커밋</th>
               <th>때</th>
               {CRITERIA.map((criterion: Criterion) => <th key={criterion} className={styles.num}>{CRITERION_LABELS[criterion]}</th>)}
-              <th className={styles.num}>전체</th>
+              <th className={styles.num}>종합 점수</th>
               {sameCondition === null ? <th>조건</th> : null}
               <th className={styles.num}>비용</th>
             </tr>
@@ -206,7 +206,7 @@ function RunEvalButton(): JSX.Element {
             onClose={(): void => setIsAsking(false)}
           >
             <p>
-              기본 브랜치에서 평가 사례(<code>.claude/evals/&lt;스킬&gt;</code>)가 있는 스킬만 설정 › 이슈 자동화의 「스킬 Eval」 값으로 채점하고 결과를 기록 브랜치에 쌓아요.
+              기본 브랜치에서 평가 사례(<code>.claude/evals/&lt;스킬&gt;</code>, 없으면 공유 스킬 저장소의 <code>evals/&lt;스킬&gt;</code>)가 있는 스킬만 설정 › 이슈 자동화의 「스킬 채점(Eval)」 값으로 채점하고 결과를 기록 브랜치에 쌓아요.
               사례가 하나도 없으면 실행은 아무것도 채점하지 않고 끝나요.
               사례 수 × 반복 횟수만큼 Claude 를 불러 비용이 들어요. 코드 리뷰 사례 5개를 1번씩 돌리면 약 $0.6 이었어요.
             </p>
@@ -238,6 +238,8 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
   const diffs: CaseDiff[] = diffCases(candidate, comparable, columns);
   const regressions: number = regressionCount(diffs);
   const needsReview: boolean = regressions > 0 || candidate.partial;
+  const regressedNames: string[] = diffs.filter((diff: CaseDiff) => diff.regressed > 0).map((diff: CaseDiff) => diff.evalCase.name);
+  const canFix: boolean = candidateSource.kind === EvalSourceKind.LATEST && candidate.cases.some((evalCase) => evalCase.failures.length > 0);
   const candidateLabel: string = sourceLabelOf(candidateSource, candidate.sha);
   const baselineLabel: string = baseline === null || baselineSource === null ? EMPTY_VALUE : sourceLabelOf(baselineSource, baseline.sha);
   const axes: RateRow[] = CRITERIA
@@ -275,8 +277,24 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
               <span className={styles.condition}>{candidate.model} · 채점 {candidate.judgeModel} · 사례당 {candidate.runs}회</span>
             </div>
           </div>
-          {candidateSource.kind === EvalSourceKind.LATEST && candidate.cases.some((evalCase) => evalCase.failures.length > 0) ? <span className={styles.fix}><FixButton skill={skill} /></span> : null}
+          {canFix ? <span className={styles.fix}><FixButton skill={skill} /></span> : null}
         </div>
+        {comparable === null
+          ? null
+          : (
+            <p className={styles.verdictLine}>
+              {regressions === 0
+                ? <>기준 <code>{baselineLabel}</code> 결과와 견줘 떨어진 칸이 없어요.</>
+                : (
+                  <>
+                    기준 <code>{baselineLabel}</code> 결과보다 <span className="data">{regressions}</span>칸 떨어졌어요
+                    (사례 <span className="data">{regressedNames.join(", ")}</span>).
+                    아래 「사례 × 채점기」에서 빨간 테두리 칸이 있는 사례를 눌러 근거를 보세요.
+                    {canFix ? " 위 「실패 로그로 Skill 고치기」로 고치는 이슈를 만들 수도 있어요." : ""}
+                  </>
+                )}
+            </p>
+          )}
         {candidate.partial ? <p className={styles.warn}><strong>주의</strong>비용 한도나 인증 문제로 일부만 돈 결과예요.</p> : null}
         {baseline === null ? <p className={styles.note}>견줄 기준 결과가 없어 후보만 보여 줘요. 위의 「기준」에서 견줄 결과를 고를 수 있어요.</p> : null}
         {baseline !== null && isBlocked
@@ -300,7 +318,15 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
           </Section>
         </div>
         <div>
-          <Section title="채점기별 통과율" description="채점기는 답이 꼭 지켜야 할 것 하나를 통과·실패로 가려요. 막대는 후보, 세로 눈금은 기준 결과예요.">
+          <Section
+            title="채점기별 통과율"
+            description={(
+              <>
+                채점기는 답이 꼭 지켜야 할 것 하나를 통과·실패로 가려요. 막대는 후보, 세로 눈금은 기준 결과예요.
+                이름 앞부분이 평가 항목이에요: {CRITERIA.map((criterion: Criterion) => `${criterion} = ${CRITERION_LABELS[criterion]}`).join(", ")}.
+              </>
+            )}
+          >
             <RateBars rows={gateRates(candidate, comparable, columns)} labelOf={(name: string): string => name} unit={MetricUnit.PERCENT} isCodeName />
           </Section>
         </div>
@@ -321,7 +347,7 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
           </Section>
         </div>
         <div>
-          <Section title="회차별 추이" description="기본 브랜치에 들어간 커밋마다 매긴 점수예요.">
+          <Section title="회차별 추이" description="기본 브랜치에 들어간 커밋마다 매긴 점수예요. 「종합 점수」는 세 평가 항목을 묶은 점수로, 위 「전체 통과」와는 다른 값이에요.">
             <TrendChart points={trendPoints(history, candidate)} />
           </Section>
         </div>
@@ -429,8 +455,7 @@ function SkillEval({ skill }: { skill: string }): JSX.Element {
         />
       </div>
       <p className={styles.pickerHint}>
-        <strong>후보</strong>는 지금 살펴볼 결과, <strong>기준</strong>은 견줄 앞 결과예요. 이 화면의 「기준」은 늘 견주는 쪽을 뜻하고,
-        점수를 매기는 잣대는 「평가 항목」이라고 불러요.
+        <strong>후보</strong>는 지금 볼 결과, <strong>기준</strong>은 견줄 앞 결과예요.
       </p>
       {candidate === null
         ? <EmptyState title="이 후보의 결과가 없어요." description="위에서 다른 후보를 고르거나, 「Eval 돌리기」로 기본 브랜치 결과를 새로 쌓아 보세요." />
