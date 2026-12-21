@@ -26,7 +26,7 @@ const MODEL_FIELDS: readonly SettingField[] = [
   modelField("CLAUDE_WORK_MODEL", "일꾼", "공통 모델을 따름 (기본)", "이슈를 받아 코드를 고치고 PR 을 여는 역할이에요."),
   modelField("CLAUDE_TEST_MODEL", "테스터", "공통 모델을 따름 (기본)", "일꾼이 고친 코드에 테스트를 더하고 돌려 보는 역할이에요."),
   modelField("CLAUDE_REVIEW_MODEL", "리뷰어", "공통 모델을 따름 (기본)", "PR 을 읽고 고칠 점을 짚는 역할이에요."),
-  modelField("CLAUDE_WORKSPACE_MODEL", "작업 공간", "공통 모델을 따름 (기본)", "작업 공간 화면에서 사람과 대화하며 일하는 역할이에요."),
+  modelField("CLAUDE_WORKSPACE_MODEL", "대화로 작업", "공통 모델을 따름 (기본)", "「대화로 작업」 화면에서 사람과 대화하며 일하는 역할이에요."),
 ];
 
 const AGENT_DESCRIPTION: string = "큰 일을 저장소의 .claude/agents 폴더에 정의한 역할(서브 에이전트)에게 나눠 맡길지 정해요.";
@@ -51,7 +51,7 @@ function agentFields(agents: readonly string[]): SettingField[] {
       kind: FieldKind.CHECKBOX,
       checkedValue: "on",
       uncheckedValue: "",
-      help: "켜면 일꾼, 테스터, 작업 공간이 .claude/agents 의 에이전트에게 일을 나눠 맡겨요. 끄면 혼자 다 해요.",
+      help: "켜면 일꾼, 테스터, 「대화로 작업」이 .claude/agents 의 에이전트에게 일을 나눠 맡겨요. 끄면 혼자 다 해요.",
       defaultValue: "꺼짐",
     },
     {

@@ -32,7 +32,7 @@ const WORKFLOWS: readonly WorkflowCheck[] = [
   { file: "claude-work.yml", role: "일꾼", detail: "이슈를 받아 코드를 고치고 PR 을 열어요.", isRequired: true },
   { file: "claude-review.yml", role: "리뷰어", detail: "PR 을 읽고 고칠 점을 짚어요.", isRequired: true },
   { file: "claude-test.yml", role: "테스터", detail: "고친 코드에 테스트를 더하고 돌려 봐요.", isRequired: false },
-  { file: "claude-workspace.yml", role: "작업 공간", detail: "작업 공간 화면에서 사람과 대화하며 일해요.", isRequired: false },
+  { file: "claude-workspace.yml", role: "대화로 작업", detail: "「대화로 작업」 화면에서 사람과 대화하며 일해요.", isRequired: false },
   { file: "claude-eval.yml", role: "스킬 채점", detail: "스킬을 바꾼 PR 의 점수를 매겨요.", isRequired: false },
 ];
 

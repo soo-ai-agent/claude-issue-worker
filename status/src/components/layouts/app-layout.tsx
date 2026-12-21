@@ -16,7 +16,7 @@ const MENU: readonly { readonly to: string; readonly label: string; readonly ico
   { to: LOGS_PATH, label: "로그", icon: IconName.LOGS },
   { to: "/pulls", label: "PR", icon: IconName.PULLS },
   { to: "/timeline", label: "타임라인", icon: IconName.TIMELINE },
-  { to: WORKSPACE_PATH, label: "작업 공간", icon: IconName.WORKSPACE },
+  { to: WORKSPACE_PATH, label: "대화로 작업", icon: IconName.WORKSPACE },
   { to: BRAIN_PATH, label: "브레인", icon: IconName.BRAIN },
   { to: EVAL_PATH, label: "Eval", icon: IconName.EVAL },
   { to: TESTS_PATH, label: "E2E 테스트", icon: IconName.TESTS },

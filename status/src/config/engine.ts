@@ -173,13 +173,13 @@ export const ROLES: readonly Role[] = [
   },
   {
     key: RoleKey.WORKSPACE,
-    name: "작업 공간",
+    name: "대화로 작업",
     workflow: EngineWorkflow.WORKSPACE,
-    trigger: "대시보드의 작업 공간이나 새 이슈 화면에서 말을 걸 때 돌아요.",
+    trigger: "대시보드의 「대화로 작업」이나 새 이슈 화면에서 말을 걸 때 돌아요.",
     steps: [
-      "작업 공간 브랜치를 `git checkout` 해요. 이슈 초안을 다듬을 때는 읽기만 해요.",
+      "등록한 작업의 브랜치를 `git checkout` 해요. 이슈 초안을 다듬을 때는 읽기만 해요.",
       "`claude -p` 가 요청을 처리하고 고친 곳은 `git commit` 해요.",
-      "작업 공간 브랜치에 `git push` 하고 대화를 `claude-workspace` 브랜치에 남겨요.",
+      "그 브랜치에 `git push` 하고 대화를 `claude-workspace` 브랜치에 남겨요.",
     ],
     handoffs: [],
   },

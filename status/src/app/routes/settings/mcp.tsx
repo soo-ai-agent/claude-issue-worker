@@ -111,7 +111,7 @@ export function SettingsMcpRoute(): JSX.Element {
         description={(
           <>
             MCP 서버는 Claude 에게 도구를 더해 주는 프로그램이에요. 예를 들어 GitHub, 파일, 브라우저를 다루는 도구를 쓸 수 있게 해요.
-            여기 넣은 서버는 저장소 맨 위 <code className={styles.code}>.mcp.json</code> 에 저장되고, 일꾼, 테스터, 작업 공간이 묻지 않고 써요.
+            여기 넣은 서버는 저장소 맨 위 <code className={styles.code}>.mcp.json</code> 에 저장되고, 일꾼, 테스터, 「대화로 작업」이 묻지 않고 써요.
           </>
         )}
       >
@@ -173,7 +173,7 @@ export function SettingsMcpRoute(): JSX.Element {
             onConfirm={(): void => remove(removing)}
             onClose={(): void => setRemoving(null)}
           >
-            <p>.mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 그다음부터 일꾼, 테스터, 작업 공간이 이 서버의 도구를 쓰지 못해요.</p>
+            <p>.mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 그다음부터 일꾼, 테스터, 「대화로 작업」이 이 서버의 도구를 쓰지 못해요.</p>
           </ConfirmDialog>
         )}
       <Section title="서버 추가">

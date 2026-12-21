@@ -104,7 +104,7 @@ function Composer({ workspace, threadId, busy, isWaitingForRun, onSent }: Compos
       <div className={styles.composerFoot}>
         <span className={styles.hint}>
           {busy !== null
-            ? <>이 작업 공간의 실행이 끝나야 보낼 수 있어요. <a href={busy.html_url}>실행 보기</a></>
+            ? <>이 작업의 실행이 끝나야 보낼 수 있어요. <a href={busy.html_url}>실행 보기</a></>
             : isWaitingForRun
               ? "보냈어요. 실행이 시작되기를 기다려요."
               : "보내면 Actions 에서 Claude 가 돌아요. 한 번에 몇 분 걸려요."}

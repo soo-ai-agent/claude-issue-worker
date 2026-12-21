@@ -134,10 +134,10 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 | `CLAUDE_MAX_TURNS`    | Claude 한 번 실행의 턴 수 상한                                | 시간 제한만 적용된다   |
 | `CLAUDE_MODEL`        | 모든 역할의 모델(`opus`, `sonnet` 이나 모델 ID)               | Claude Code 기본 모델  |
 | `CLAUDE_WORK_MODEL`, `CLAUDE_TEST_MODEL`, `CLAUDE_REVIEW_MODEL`, `CLAUDE_WORKSPACE_MODEL` | 역할마다 다른 모델 | `CLAUDE_MODEL` |
-| `CLAUDE_SUBAGENTS`    | `"on"` 이면 일꾼, 테스터, 작업 공간이 서브 에이전트(`.claude/agents/`)를 부른다 | 부르지 않는다 |
+| `CLAUDE_SUBAGENTS`    | `"on"` 이면 일꾼, 테스터, 「대화로 작업」이 서브 에이전트(`.claude/agents/`)를 부른다 | 부르지 않는다 |
 
 - 작업 저장소 맨 위에 `.mcp.json` 이 있으면 Claude 에 `--mcp-config .mcp.json` 으로 넘기고, 그 서버의 도구를
-  일꾼, 테스터, 작업 공간이 묻지 않고 쓰게 한다. `.mcp.json` 은 커밋되므로 비밀 값은 `${이름}` 으로 적는다.
+  일꾼, 테스터, 「대화로 작업」이 묻지 않고 쓰게 한다. `.mcp.json` 은 커밋되므로 비밀 값은 `${이름}` 으로 적는다.
 - `${이름}` 의 값은 작업 저장소의 Actions Secret `CLAUDE_MCP_ENV` 에 한 줄에 `이름=값` 하나씩 적는다.
   템플릿 워크플로(work, test, review, workspace)가 이 Secret 을 엔진에 넘기고, 엔진이 Claude 를 부르기 전에 내보낸다.
 
@@ -153,7 +153,7 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 | `CLAUDE_SKILLS_GROUPS` | 쓸 그룹 이름. 쉼표로 나눈다                                     | 모든 그룹                   |
 | Secret `CLAUDE_SKILLS_TOKEN` | 비공개 공유 스킬 저장소를 읽을 토큰(Contents 읽기 권한)   | `GITHUB_TOKEN` 으로 받는다  |
 
-- 일꾼, 테스터, 리뷰어, 작업 공간, Eval 이 시작할 때 저장소를 작업 트리 밖(`/tmp/claude-skills`)에 받아
+- 일꾼, 테스터, 리뷰어, 「대화로 작업」, Eval 이 시작할 때 저장소를 작업 트리 밖(`/tmp/claude-skills`)에 받아
   고른 그룹의 스킬만 잇고 `CLAUDE_ADD_DIRS` 에 더한다. 받은 스킬은 작업 저장소에 커밋되지 않는다.
 - `CLAUDE_*_SKILLS` 에 공유 스킬 이름을 그대로 적는다. 같은 이름의 로컬 스킬(`.claude/skills/<이름>`)이 있으면 로컬이 이긴다.
   잡 로그에 이은 스킬과 건너뛴 스킬이 찍힌다.

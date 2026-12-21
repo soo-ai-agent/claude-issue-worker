@@ -105,7 +105,7 @@ export function WorkspaceFilesRoute(): JSX.Element {
       <EmptyState
         title="등록한 폴더가 브랜치에 없어요."
         description="폴더 이름에 오타가 없는지 보고, 목록에서 뺀 뒤 올바른 폴더로 다시 등록해 주세요."
-        action={<Link className="button" to={WORKSPACE_PATH}>작업 공간 목록</Link>}
+        action={<Link className="button" to={WORKSPACE_PATH}>작업 목록</Link>}
       />
     );
   }

@@ -431,7 +431,7 @@ run_claude_cli() {
 # 읽기만 하는 실행(일꾼의 계획, 리뷰어)이 막을 도구
 READ_ONLY_BLOCKED_TOOLS="Agent,Bash,Edit,Write,MultiEdit,NotebookEdit"
 
-# 고치는 역할(일꾼, 테스터, 작업 공간)이 막을 도구. CLAUDE_SUBAGENTS: "on" 이면 서브 에이전트(Agent)를 열어 둔다
+# 고치는 역할(일꾼, 테스터, 대화로 작업)이 막을 도구. CLAUDE_SUBAGENTS: "on" 이면 서브 에이전트(Agent)를 열어 둔다
 blocked_tools() {
   if [ "$CLAUDE_SUBAGENTS" = "on" ]; then
     echo "NotebookEdit"

@@ -66,7 +66,7 @@ function printPutBody(sha, thread, state, reply, activity, commitText) {
     next.turns[index] = { ...turn, at: next.turns[index].at };
   }
   const body = {
-    message: `chore:작업 공간 ${env.CLAUDE_WORKSPACE} 대화 기록`,
+    message: `chore:작업 ${env.CLAUDE_WORKSPACE} 대화 기록`,
     content: Buffer.from(JSON.stringify(next, null, 2)).toString("base64"),
     branch: "claude-workspace",
     sha: sha,
@@ -112,7 +112,7 @@ function printLogPutBody(logPath, existingPath) {
   const env = process.env;
   const text = fs.readFileSync(logPath, "utf8").split("\n").map(shortenToolResults).filter(Boolean).join("\n");
   const body = {
-    message: `chore:작업 공간 ${env.CLAUDE_WORKSPACE} 전체 기록`,
+    message: `chore:작업 ${env.CLAUDE_WORKSPACE} 전체 기록`,
     content: Buffer.from(text + "\n").toString("base64"),
     branch: "claude-workspace",
     sha: readSha(existingPath),

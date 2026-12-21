@@ -45,7 +45,7 @@ async function createLogBranch(text: string): Promise<void> {
     tree: [{ path: WORKSPACES_PATH, mode: "100644", type: "blob", content: text }],
   });
   const commit: { sha: string } = await api.post<{ sha: string }, unknown>("/git/commits", {
-    message: "chore:작업 공간 기록 브랜치 만들기", tree: tree.sha, parents: [],
+    message: "chore:대화로 작업 기록 브랜치 만들기", tree: tree.sha, parents: [],
   });
   await api.post<unknown, unknown>("/git/refs", { ref: `refs/heads/${LOG_BRANCH}`, sha: commit.sha });
 }
@@ -61,7 +61,7 @@ async function saveWorkspaces(change: (list: readonly Workspace[]) => readonly W
     path: WORKSPACES_PATH,
     text: JSON.stringify(change(list), null, 2),
     sha: file === null ? null : file.sha,
-    message: "chore:작업 공간 목록 변경",
+    message: "chore:등록한 작업 목록 변경",
     branch: LOG_BRANCH,
   });
 }

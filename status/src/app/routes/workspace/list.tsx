@@ -44,7 +44,7 @@ function RegisterForm({ defaultBranch, baseBranch, change }: RegisterFormProps):
   }
 
   return (
-    <form className={formStyles.form} onSubmit={submit} aria-label="작업 공간 등록">
+    <form className={formStyles.form} onSubmit={submit} aria-label="작업 등록">
       <label className={formStyles.field}>
         이름
         <input
@@ -100,7 +100,7 @@ function RemoveButton({ workspace, change }: { workspace: Workspace; change: Cha
       {isAsking
         ? (
           <ConfirmDialog
-            title={`${workspace.name} 작업 공간을 목록에서 뺄까요?`}
+            title={`${workspace.name} 작업을 목록에서 뺄까요?`}
             confirmLabel="빼기"
             isPending={change.remove.isPending}
             onConfirm={(): void => change.remove.mutate(workspace.name, { onSettled: (): void => setIsAsking(false) })}
@@ -132,20 +132,20 @@ export function WorkspaceListRoute(): JSX.Element {
   return (
     <section>
       <PageHeader
-        title="작업 공간"
-        description="이슈를 만들지 않고 Claude 에게 바로 일을 시키는 곳이에요. 브랜치와 폴더를 하나 등록하고, 그 안에서 대화로 요청해요."
+        title="대화로 작업"
+        description="이슈 없이 Claude 와 대화하며 브랜치 하나에서 바로 고쳐요. PR 은 만들지 않고 테스터와 리뷰어도 돌지 않아요. 이름, 브랜치, 폴더를 묶어 작업으로 등록하고, 그 작업의 대화에서 요청해요."
       >
         {null}
       </PageHeader>
       <Section
-        title="등록한 작업 공간"
-        description="이름을 누르면 그 작업 공간의 대화가 열려요."
+        title="등록한 작업"
+        description="이름을 누르면 그 작업의 대화가 열려요."
         card={false}
       >
         {workspacesQuery.data.length === 0
           ? (
             <EmptyState
-              title="아직 등록한 작업 공간이 없어요."
+              title="아직 등록한 작업이 없어요."
               description="아래에서 등록하면 대화, 파일, 변경분을 한곳에서 볼 수 있어요."
             />
           )
@@ -185,7 +185,7 @@ export function WorkspaceListRoute(): JSX.Element {
         {change.remove.isError ? <QueryErrorNotice error={change.remove.error} /> : null}
       </Section>
       <Section
-        title="작업 공간 등록"
+        title="작업 등록"
         description="Claude 가 일할 브랜치와 폴더를 정해요. 이름만 적어도 돼요."
         card={false}
       >

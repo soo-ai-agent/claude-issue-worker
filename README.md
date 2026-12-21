@@ -27,7 +27,7 @@
 | [설정](docs/settings.md)                                        | 역할, 스킬, 테스트 명령, 리뷰 기준을 작업 저장소마다 바꾸는 법과 설정 항목 전체                               |
 | [공유 스킬 저장소](docs/setup.md#공유-스킬-저장소-쓰기)          | 여러 작업 저장소가 함께 쓰는 스킬 저장소를 `CLAUDE_SKILLS_REPO` 로 실행마다 받아 싣는 법(비공개면 `CLAUDE_SKILLS_TOKEN`) |
 | [하네스](docs/harness.md)                                       | CLAUDE.md, 안전망 훅과 체크포인트, /compact, TDD·SDD 고르기, AI 코드 리뷰                                     |
-| [template/](template/)                                        | 작업 저장소에 복사할 파일: 워크플로 다섯 개(작업 공간·Eval 은 선택), 설정 파일, `claude-issue`·`minimal-tests`·`code-reviewer` 스킬과 그 Eval 사례                    |
+| [template/](template/)                                        | 작업 저장소에 복사할 파일: 워크플로 다섯 개(대화로 작업·Eval 은 선택), 설정 파일, `claude-issue`·`minimal-tests`·`code-reviewer` 스킬과 그 Eval 사례                    |
 | [claude-issue](template/.claude/skills/claude-issue/SKILL.md) | 로컬 Claude Code 가 요구사항을 완료 기준이 있는 GitHub 이슈로 써서 `claude` 라벨과 함께 올리는 스킬 |
 
 ### 역할을 하나씩 본다
@@ -40,7 +40,7 @@
 | [review](review/README.md)     | 리뷰어 | PR 을 판정하고, 고칠 곳이 있으면 일꾼을 다시 부른다 |
 | [cleanup](cleanup/README.md)   | 정리   | 끝난 작업이 남긴 이슈와 PR 을 닫는다                |
 | [watch](watch/README.md)       | 지켜보기 | 멈춘 실행을 다시 돌리고, PR 의 CI 와 병합 관문을 본다 |
-| [workspace](workspace/README.md) | 작업 공간 | 이슈 없이 받은 요청을 작업 공간 브랜치에서 처리한다 |
+| [workspace](workspace/README.md) | 대화로 작업 | 이슈 없이 대화로 받은 요청을 등록한 브랜치에서 바로 처리한다 |
 | [eval](eval/README.md) | Eval | 스킬을 평가 사례로 채점하고, 점수가 떨어진 PR 을 막는다 |
 
 ### 엔진을 고친다
