@@ -53,14 +53,17 @@ function verdictFact(lines: readonly string[], good: string): LogFact | null {
 }
 
 function summarizeWork(lines: readonly string[]): Omit<LogSummary, "fromLog"> {
-  const commits: string[] = lines.flatMap((line: string) => /^커밋을 올렸어요: (.+)$/.exec(line)?.[1] ?? []);
+  // 커밋을 올렸다는 줄과 Claude 가 부른 git commit 을 함께 봐요. 끝에 한꺼번에 올린 커밋은 앞의 줄을 남기지 않아요
+  // ponytail: 실패한 git commit 도 세요. 정확한 수가 필요하면 엔진이 push 때 커밋 목록을 찍게 바꿔요
+  const announced: string[] = lines.flatMap((line: string) => /^커밋을 올렸어요: (.+)$/.exec(line)?.[1] ?? []);
+  const called: string[] = lines.flatMap((line: string) => /^→ Bash .*git commit .*-m "([^"]+)/.exec(line)?.[1] ?? []);
+  const commits: string[] = called.length > announced.length ? called : announced;
   const pr: string | undefined = lastMatch(lines, /^PR #(\d+) 생성됨/)?.[1];
   const pushed: boolean = lines.some((line: string) => /^To https?:\/\//.test(line));
   const planned: boolean = lines.some((line: string) => line.startsWith("── 계획을 세워요"));
   const planFailed: boolean = lines.some((line: string) => line.startsWith("⚠ 계획을 세우지 못했어요"));
   const facts: LogFact[] = [
     fact("계획", planFailed ? "못 세움" : planned ? "세움" : "없음", planFailed ? StatusTone.FAILED : planned ? StatusTone.OK : StatusTone.IDLE),
-    // ponytail: 끝에 한꺼번에 올린 커밋은 이 줄을 안 남겨요. 「올렸다고 알린 커밋」 수예요
     fact("커밋", commits.length === 0 ? "없음" : `${commits.length}개 · ${commits[commits.length - 1]}`, commits.length === 0 ? StatusTone.IDLE : StatusTone.OK),
     fact("PR", pr !== undefined ? `#${pr} 생성` : pushed ? "기존 PR 갱신" : "없음", pr !== undefined || pushed ? StatusTone.OK : StatusTone.IDLE),
     fact("push", pushed ? "올림" : "안 함", pushed ? StatusTone.OK : StatusTone.IDLE),

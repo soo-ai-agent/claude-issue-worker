@@ -28,6 +28,8 @@ import styles from "@styles/components/ui/data-table.module.css";
 import own from "@styles/app/routes/logs/logs.module.css";
 
 const ALL: string = "all";
+// 몇 분마다 도는 역할이에요. 「전체」에서는 기본으로 숨겨 일꾼·테스터·리뷰어 실행이 묻히지 않게 해요
+const PERIODIC_ROLES: readonly string[] = ["dispatch", "watch", "cleanup"];
 /** 「결과」 칸. 요약 대상이 아니면 안내, 읽는 중이면 「읽는 중」, 남긴 줄이 없으면 줄표예요. */
 function ResultCell({ isTarget, summary }: { isTarget: boolean; summary: LogSummary | null | undefined }): JSX.Element {
   if (!isTarget) {
@@ -72,7 +74,9 @@ export function LogListRoute(): JSX.Element {
     .map(([key, label]): SubMenuItem => ({ to: key === ALL ? "?" : `?role=${key}`, label: label, isActive: (): boolean => role === key }));
 
   const runs: Map<number, WorkflowRun> = new Map((boardQuery.data?.runs ?? []).map((run: WorkflowRun) => [run.id, run]));
-  const files: LogFile[] = (logsQuery.data?.files ?? []).filter((file: LogFile) => role === ALL || file.role === role);
+  const showPeriodic: boolean = searchParams.get("periodic") === "1";
+  const files: LogFile[] = (logsQuery.data?.files ?? []).filter((file: LogFile) =>
+    role === ALL ? showPeriodic || !PERIODIC_ROLES.includes(file.role) : file.role === role);
   const summaries: Map<string, LogSummary | null | undefined> = useGetLogSummaries(files);
 
   return (
@@ -82,6 +86,14 @@ export function LogListRoute(): JSX.Element {
         description="역할마다 GitHub Actions 에서 남긴 실행 로그예요. 무엇을 했고 어디서 막혔는지 줄 단위로 보고, Claude 와 나눈 대화도 볼 수 있어요."
       />
       <SubMenu items={items} label="역할" />
+      {role === ALL
+        ? (
+          <p className={own.hint}>
+            {showPeriodic ? "몇 분마다 도는 착수·지켜보기·정리도 함께 보여요. " : "몇 분마다 도는 착수·지켜보기·정리는 숨겼어요. 각 탭에서 볼 수 있어요. "}
+            <Link to={showPeriodic ? "?" : "?periodic=1"}>{showPeriodic ? "숨기기" : "함께 보기"}</Link>
+          </p>
+        )
+        : null}
       {logsQuery.isPending ? <QueryLoading /> : null}
       {logsQuery.isLoadingError ? <QueryErrorNotice error={logsQuery.error} /> : null}
       <RefetchFailure isRefetchError={logsQuery.isRefetchError} />

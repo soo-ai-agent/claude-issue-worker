@@ -145,3 +145,9 @@ test("목록 요약은 착수·정리를 뒤로 미루고 max 개만 고른다",
   const files = [{ role: "dispatch" }, { role: "cleanup" }, { role: "work" }, { role: "watch" }, { role: "dispatch" }];
   expect(summaryTargets(files, 3).map((file) => file.role)).toEqual(["work", "watch", "dispatch"]);
 });
+
+test("일꾼: 끝에 한꺼번에 올린 커밋도 Claude 가 부른 git commit 으로 센다", () => {
+  const lines: string[] = [...WORK.slice(0, 13), "→ Bash  git commit -q -m \"docs: getItemCount 개발일지 추가", ...WORK.slice(13)];
+  const commit = summarizeLog("work", lines).facts.find((found) => found.label === "커밋");
+  expect(commit?.value).toBe("2개 · docs: getItemCount 개발일지 추가");
+});
