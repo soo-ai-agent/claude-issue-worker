@@ -1,10 +1,40 @@
 #!/bin/bash
 # Eval — 스킬 하나를 평가 사례로 돌려 기준별 점수를 내고, 기본 브랜치의 마지막 결과와 견준다.
 #   스킬: .claude/skills/<스킬>, 사례: .claude/evals/<스킬>. 떨어졌으면 종료 코드 1 로 PR 을 막는다.
+#   로컬에 없으면 공유 스킬 저장소의 스킬과 그 저장소의 evals/<스킬> 사례를 쓴다. 로컬이 먼저다.
+#   --list: 사례가 있는 스킬 이름을 한 줄에 하나씩 쓰고 끝낸다(워크플로가 돌릴 스킬을 고를 때)
 set -o pipefail
 . "$(dirname "$0")/../shared/lib.sh"
-read_settings
 EVAL_DIR=$(cd "$(dirname "$0")" && pwd)
+
+# 스킬의 사례 폴더. 공유 사례는 이 프로젝트가 이은 공유 스킬(CLAUDE_SKILLS_GROUPS)의 것만 쓴다
+cases_dir_of() {
+  local skill="$1"
+  if [ -d ".claude/evals/${skill}" ]; then
+    echo ".claude/evals/${skill}"
+  elif [ -e "${SHARED_SKILLS_DIR}/.claude/skills/${skill}" ] && [ -d "${SHARED_SKILLS_SOURCE_DIR}/evals/${skill}" ]; then
+    echo "${SHARED_SKILLS_SOURCE_DIR}/evals/${skill}"
+  fi
+}
+
+list_skills() {
+  local dir skill
+  shopt -s nullglob
+  for dir in .claude/evals/*/ "${SHARED_SKILLS_SOURCE_DIR}"/evals/*/; do
+    skill=$(basename "$dir")
+    if [ -n "$(cases_dir_of "$skill")" ]; then
+      echo "$skill"
+    fi
+  done | sort -u
+}
+
+if [ "${1:-}" = "--list" ]; then
+  # 설정을 읽으며 쓰는 안내는 목록과 섞이지 않게 stderr 로 보낸다
+  read_settings >&2
+  list_skills
+  exit 0
+fi
+read_settings
 
 SKILL="${CLAUDE_EVAL_SKILL:-code-reviewer}"
 SKILL_DIR=".claude/skills/${SKILL}"
@@ -12,7 +42,7 @@ SKILL_DIR=".claude/skills/${SKILL}"
 if [ ! -d "$SKILL_DIR" ] && [ -d "${SHARED_SKILLS_DIR}/.claude/skills/${SKILL}" ]; then
   SKILL_DIR="${SHARED_SKILLS_DIR}/.claude/skills/${SKILL}"
 fi
-CASES_DIR=".claude/evals/${SKILL}"
+CASES_DIR=$(cases_dir_of "$SKILL")
 # 전후를 견주려면 이 셋이 같아야 한다. 설정 파일에서 고정한다
 export MODEL="${CLAUDE_EVAL_MODEL:-sonnet}"
 export JUDGE_MODEL="${CLAUDE_EVAL_JUDGE_MODEL:-haiku}"
@@ -26,7 +56,7 @@ LOG_BRANCH=claude-eval
 
 main() {
   [ -f "${SKILL_DIR}/SKILL.md" ] || stop_with_message "스킬이 없어요: ${SKILL_DIR}/SKILL.md"
-  [ -d "$CASES_DIR" ] || stop_with_message "평가 사례가 없어요: ${CASES_DIR}"
+  [ -n "$CASES_DIR" ] || stop_with_message "평가 사례가 없어요: .claude/evals/${SKILL} 나 공유 스킬 저장소의 evals/${SKILL}"
   build_plugin
   run_eval
   node "$EVAL_DIR/compare.js" summary "$OUT/result.json" > "$OUT/summary.json"
@@ -78,7 +108,8 @@ load_baseline() {
 
 # 사례까지 고친 PR 은 같은 시험으로 견준 것이 아니다. 스킬이 사례에 맞춰 점수를 올린 것인지 사람이 보게 알린다
 note_changed_cases() {
-  if [ -z "$GITHUB_BASE_REF" ] || ! git fetch -q --depth 1 origin "$GITHUB_BASE_REF" 2>/dev/null; then
+  # 공유 사례는 작업 저장소 밖이라 PR 의 변경분으로 볼 수 없다. CLAUDE_SKILLS_REF 를 올릴 때 바뀐다
+  if [[ "$CASES_DIR" != .claude/* ]] || [ -z "$GITHUB_BASE_REF" ] || ! git fetch -q --depth 1 origin "$GITHUB_BASE_REF" 2>/dev/null; then
     return 0
   fi
   if [ -n "$(git diff --name-only FETCH_HEAD HEAD -- "$CASES_DIR")" ]; then

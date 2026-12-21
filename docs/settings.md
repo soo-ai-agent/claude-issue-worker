@@ -171,7 +171,8 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 
 ## 스킬 Eval
 
-`.claude/evals/<스킬>` 의 사례로 `.claude/skills/<스킬>` 을 채점한다. 자세한 흐름은 [eval/README.md](../eval/README.md).  
+`.claude/evals/<스킬>` 의 사례로 `.claude/skills/<스킬>` 을 채점한다. 로컬 사례가 없는 공유 스킬은 공유 스킬 저장소의
+`evals/<스킬>` 사례로 채점한다. 자세한 흐름은 [eval/README.md](../eval/README.md).  
 전후를 견주려면 아래 셋(모델, 채점 모델, 반복)을 고정한다. 바꾸면 그다음 한 번은 견주지 않고 알리기만 한다.
 
 | 항목                       | 뜻                                                          | 적지 않으면 |

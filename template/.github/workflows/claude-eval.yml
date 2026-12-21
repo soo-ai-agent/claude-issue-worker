@@ -1,4 +1,5 @@
 # Eval — 스킬이나 평가 사례를 고치면 .claude/evals/<스킬> 의 사례로 스킬을 채점해요.
+#   로컬 사례가 없는 공유 스킬은 공유 스킬 저장소의 evals/<스킬> 사례로 채점해요. claude.yml 의 CLAUDE_SKILLS_REF 를 올리면 다시 돌아요.
 #   PR: 기본 브랜치의 마지막 결과보다 점수가 떨어지면 체크가 실패해요. 브랜치 보호에서 이 체크를 필수로 두면 병합을 막아요.
 #   기본 브랜치: 결과를 claude-eval 브랜치에 쌓아요. 대시보드의 「Eval」 화면이 읽어요.
 #   엔진 저장소 주소(soo-ai-agent/claude-issue-worker)는 실제 GitHub 주소로 바꿔요.
@@ -7,10 +8,10 @@ name: claude-eval
 
 on:
   pull_request:
-    paths: [".claude/skills/**", ".claude/evals/**"]
+    paths: [".claude/skills/**", ".claude/evals/**", ".github/claude.yml"]
   push:
     branches: [main] # 기본 브랜치 이름으로 바꿔요
-    paths: [".claude/skills/**", ".claude/evals/**"]
+    paths: [".claude/skills/**", ".claude/evals/**", ".github/claude.yml"]
   # 엔진의 일꾼은 github.token 으로 PR 을 열어 pull_request 가 뜨지 않아요. 그래서 PR 브랜치에서 pr_number 를 주고 이걸 띄워요
   workflow_dispatch:
     inputs:

@@ -79,7 +79,9 @@ class RolesTest(unittest.TestCase):
                     "GITHUB_TOKEN": "t", "CLAUDE_DEFAULT_BRANCH": "main", **env}
         done = subprocess.run([str(ENGINE / role / role), *args], cwd=self.repo, env=full_env,
                               stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
-        return Run(done.returncode, self.sim)
+        run = Run(done.returncode, self.sim)
+        run.stdout = done.stdout
+        return run
 
     def work_on_issue(self, **options):
         return self.run_role("work", "--issue", "5", "--branch", "claude/issue-5", "--prompt", "고쳐", **options)
@@ -527,6 +529,34 @@ class RolesTest(unittest.TestCase):
 
         self.assertEqual(run.status, 0)
         self.assertIn("공유", (self.sim / "eval/plugin/skills/code-reviewer/SKILL.md").read_text())
+
+    def test_Eval_은_공유_스킬_저장소의_사례를_쓰고_로컬_사례가_먼저다(self):
+        shared = {"skills/review/code-reviewer/SKILL.md": "---\nname: code-reviewer\n---\n",
+                  "skills/review/minimal-tests/SKILL.md": "---\nname: minimal-tests\n---\n",
+                  "skills/other/unused/SKILL.md": "---\nname: unused\n---\n",
+                  "evals/code-reviewer/shared-case/prompt.md": "공유 사례\n",
+                  "evals/minimal-tests/shared-case/prompt.md": "공유 사례\n",
+                  "evals/unused/shared-case/prompt.md": "잇지 않은 스킬\n"}
+        self.skills_repo(shared)
+        files = {".claude/evals/minimal-tests/local-case/prompt.md": "로컬 사례\n"}
+        settings = 'CLAUDE_SKILLS_REPO: "team/skills"\nCLAUDE_SKILLS_GROUPS: "review"\n'
+
+        listed = self.run_role("eval", "--list", files=files, settings=settings)
+        self.assertEqual(listed.stdout.split(), ["code-reviewer", "minimal-tests"])
+
+        self.setUp()
+        self.skills_repo(shared)
+        run = self.run_role("eval", files=files, settings=settings, EVAL_OUT=str(self.sim / "eval"),
+                            CLAUDE_EVAL_SKILL="code-reviewer")
+        self.assertEqual(run.status, 0)
+        self.assertTrue((self.sim / "eval/plugin/evals/shared-case/prompt.md").exists())
+
+        self.setUp()
+        self.skills_repo(shared)
+        run = self.run_role("eval", files=files, settings=settings, EVAL_OUT=str(self.sim / "eval"),
+                            CLAUDE_EVAL_SKILL="minimal-tests")
+        self.assertEqual(run.status, 0)
+        self.assertEqual(sorted(p.name for p in (self.sim / "eval/plugin/evals").iterdir()), ["local-case"])
 
     def test_Eval_은_기본_브랜치_결과를_기록_브랜치에_쌓는다(self):
         run = self.eval_skill(CLAUDE_EVAL_SAVE="true")

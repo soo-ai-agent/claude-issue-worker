@@ -55,16 +55,16 @@ jobs:
         # 사례가 있는 스킬마다 돌리고, 하나라도 떨어졌으면 실패해요
         run: |
           failed=0
-          shopt -s nullglob
-          dirs=(.claude/evals/*/)
-          if [ ${#dirs[@]} -eq 0 ]; then
-            echo "::notice::평가 사례가 없어요(.claude/evals/<스킬>). 채점할 스킬이 없어 끝내요."
+          # 로컬 .claude/evals/<스킬> 과 공유 스킬 저장소의 evals/<스킬> (이 프로젝트가 이은 스킬만)
+          # 목록을 못 만들면(공유 스킬 저장소를 못 받음 등) 조용히 넘어가지 않고 실패해요
+          skills=$(/tmp/engine/eval/eval --list) || exit 1
+          if [ -z "$skills" ]; then
+            echo "::notice::평가 사례가 없어요(.claude/evals/<스킬> 이나 공유 스킬 저장소의 evals/<스킬>). 채점할 스킬이 없어 끝내요."
             exit 0
           fi
-          for dir in "${dirs[@]}"; do
-            skill=$(basename "$dir")
-            CLAUDE_EVAL_SKILL="$skill" EVAL_OUT="/tmp/skill-eval/$skill" /tmp/engine/eval/eval || failed=1
-          done
+          while read -r skill; do
+            CLAUDE_EVAL_SKILL="$skill" EVAL_OUT="/tmp/skill-eval/$skill" /tmp/engine/eval/eval < /dev/null || failed=1
+          done <<< "$skills"
           exit "$failed"
       - name: 결과 보관
         if: always()

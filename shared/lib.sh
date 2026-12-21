@@ -66,12 +66,14 @@ PY
 }
 
 SHARED_SKILLS_DIR=/tmp/claude-skills
+# 받은 공유 스킬 저장소 전체. Eval 이 evals/<스킬> 사례를 여기서 찾는다
+SHARED_SKILLS_SOURCE_DIR=/tmp/claude-skills-repo
 
 # 설정의 CLAUDE_SKILLS_REPO(공유 스킬 저장소)를 CLAUDE_SKILLS_REF 로 받아 작업 트리 밖에 풀고,
 # CLAUDE_SKILLS_GROUPS 의 스킬만 /tmp/claude-skills/.claude/skills/<이름> 으로 이어 CLAUDE_ADD_DIRS 에 더한다.
 # 같은 이름의 로컬 스킬(.claude/skills/<이름>)이 있으면 로컬이 이긴다
 fetch_shared_skills() {
-  local repo="${CLAUDE_SKILLS_REPO:-}" ref="${CLAUDE_SKILLS_REF:-}" source_dir=/tmp/claude-skills-repo
+  local repo="${CLAUDE_SKILLS_REPO:-}" ref="${CLAUDE_SKILLS_REF:-}" source_dir="$SHARED_SKILLS_SOURCE_DIR"
   local group groups skill_dir name local_folder local_found linked="" skipped=""
   if [ -z "$repo" ]; then
     return 0
