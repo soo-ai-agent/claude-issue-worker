@@ -205,3 +205,14 @@ export const LABEL_INFOS: readonly LabelInfo[] = [
   { label: EngineLabel.PASSED, where: "PR", by: "지켜보기", meaning: "모두 통과했어요.", personTodo: "관문 결과를 보고 병합해요." },
   { label: EngineLabel.HALTED, where: "PR", by: "일꾼·테스터·리뷰어·지켜보기", meaning: "자동으로 더 하지 않고 멈췄어요.", personTodo: "코멘트를 보고 직접 고치거나 닫아요." },
 ];
+
+// 커밋 하나의 코드 변경(더한 줄 + 뺀 줄, 문서 제외)이 이 수를 넘으면 「더 잘게 나눠야 해요」로 알려요.
+// 출처: 엔진 work/work 의 COMMIT_MAX_LINES (shared/diff-report.js 의 MAX_COMMIT_LINES 와 같은 값)
+export const COMMIT_MAX_LINES: number = 200;
+
+// 커밋 제목의 type 과 그 이름. 이 순서로 묶어 보여 줘요. 출처: 엔진 shared/diff-report.js 의 TYPES
+export const COMMIT_TYPES: readonly (readonly [string, string])[] = [
+  ["feat", "기능 추가"], ["fix", "버그 수정"], ["refactor", "구조 개선"], ["remove", "삭제"], ["rename", "이름 바꾸기"],
+  ["style", "형식"], ["test", "테스트"], ["docs", "문서"], ["comment", "주석"], ["chore", "기타 유지보수"],
+];
+export const NO_COMMIT_TYPE: string = "type 없음";
