@@ -564,6 +564,20 @@ esac
         self.assertIn("VERDICT: CHANGES_REQUESTED", again[0])
         self.assertTrue(run.labeled("claude-ci"))
 
+    def test_이어_붙인_검사_명령은_토막마다_묻지_않고_돌리게_한다(self):
+        settings = 'CLAUDE_TEST_COMMAND: "true && mkdir -p out; echo a, b"\nCLAUDE_TEST_PATHS: "tests/*"\n'
+        for role, run in (("test", self.run_role("test", "--pr", "17", settings=settings, CLAUDE_SAYS="VERDICT: PASSED")),):
+            with self.subTest(role=role):
+                calls = "\n".join(run.claude_calls)
+                # 전체와 토막 둘 다 허용한다. Claude Code 는 토막마다 따로 허락받는다
+                self.assertIn(",Bash(true:*)", calls)
+                self.assertIn(",Bash(mkdir -p out:*)", calls)
+                # 쉼표가 든 토막은 allowedTools 의 항목을 깨뜨리므로 뺀다
+                self.assertNotIn("Bash(echo a", calls)
+        self.setUp()
+        work = self.work_on_issue(settings=settings, CLAUDE_WRITES="src/a.ts")
+        self.assertIn(",Bash(mkdir -p out:*)", "\n".join(work.claude_calls))
+
     def test_일꾼은_Claude_의_결과_보고를_이슈에_남긴다(self):
         run = self.work_on_issue(has_tester=False, CLAUDE_WRITES="src/a.ts", CLAUDE_SAYS="한 일을 적은 보고")
 

@@ -440,6 +440,22 @@ blocked_tools() {
   fi
 }
 
+# 설정한 검사 명령을 묻지 않고 돌리게 한다. 앞에 쉼표를 붙여 allowedTools 끝에 잇는다.
+# Claude Code 는 && 나 ; 로 이은 명령을 토막마다 따로 허락받는다. 전체만 허용하면 토막에서 막혀 「실행 못 함」이 된다.
+# 쉼표가 든 토막은 뺀다: allowedTools 가 쉼표로 항목을 가른다
+test_command_tools() {
+  [ -n "$CLAUDE_TEST_COMMAND" ] || return 0
+  node -e '
+const whole = process.argv[1].trim();
+const parts = whole.split(/&&|\|\||;/).map((part) => part.trim()).filter(Boolean);
+for (const part of new Set([whole, ...parts])) {
+  if (!part.includes(",")) {
+    process.stdout.write(`,Bash(${part}:*)`);
+  }
+}
+' "$CLAUDE_TEST_COMMAND"
+}
+
 # .mcp.json 에 적은 서버의 도구를 묻지 않고 쓰게 한다. 앞에 쉼표를 붙여 allowedTools 끝에 잇는다
 mcp_allowed_tools() {
   if [ ! -f "${MCP_CONFIG:-.mcp.json}" ]; then

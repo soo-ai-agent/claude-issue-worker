@@ -31,7 +31,7 @@ if [ -z "$ALLOWED_TOOLS" ]; then
   ALLOWED_TOOLS="Bash(python3 -m venv:*),Bash(.venv/bin/pip:*),Bash(.venv/bin/python:*),Bash(npm ci:*),Bash(npm install:*),Bash(npm run build:*),Bash(npx tsc:*),Bash(python3 -m py_compile:*),Bash(python3 -m compileall:*)"
 fi
 # 설정한 테스트 명령은 묻지 않고 돌린다. 없으면 실행마다 승인 대기로 막혀 턴을 버린다
-[ -n "$CLAUDE_TEST_COMMAND" ] && ALLOWED_TOOLS="${ALLOWED_TOOLS},Bash(${CLAUDE_TEST_COMMAND}:*)"
+ALLOWED_TOOLS="${ALLOWED_TOOLS}$(test_command_tools)"
 COMMIT_RULE="$CLAUDE_COMMIT_RULE"
 if [ -z "$COMMIT_RULE" ]; then
   COMMIT_RULE="리팩터링과 기능 변경은 같은 커밋에 섞지 말고, 메시지는 <type>:<제목> 형식으로
