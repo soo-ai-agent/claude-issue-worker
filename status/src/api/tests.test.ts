@@ -1,0 +1,36 @@
+import { beforeEach, expect, test, vi } from "vitest";
+
+import { ApiError } from "@/api/common/api-error";
+import { api } from "@/api/common/client";
+import { fetchTextFile } from "@/api/contents";
+
+import { fetchRepoSurvey } from "./tests";
+
+vi.mock("@/api/common/client", () => ({ api: { get: vi.fn() } }));
+vi.mock("@/api/contents", () => ({ contentsPath: vi.fn(), fetchTextFile: vi.fn() }));
+
+beforeEach(() => {
+  vi.mocked(fetchTextFile).mockReset();
+});
+
+test("파일 목록에서 파일만 고르고 package.json 하나를 더 읽는다", async () => {
+  vi.mocked(api.get).mockResolvedValue({ truncated: false, tree: [{ path: "src", type: "tree" }, { path: "package.json", type: "blob" }] });
+  vi.mocked(fetchTextFile).mockResolvedValue({ text: "{}", sha: "a" });
+  expect(await fetchRepoSurvey()).toEqual({ paths: ["package.json"], manifest: "{}" });
+  expect(fetchTextFile).toHaveBeenCalledTimes(1);
+});
+
+test("목록이 잘린 큰 저장소와 커밋이 없는 저장소(404, 409)는 null 이고 더 읽지 않는다", async () => {
+  vi.mocked(api.get).mockResolvedValue({ truncated: true, tree: [{ path: "package.json", type: "blob" }] });
+  expect(await fetchRepoSurvey()).toBeNull();
+  for (const status of [404, 409]) {
+    vi.mocked(api.get).mockRejectedValue(new ApiError(status, "GET", "/git/trees/HEAD"));
+    expect(await fetchRepoSurvey()).toBeNull();
+  }
+  expect(fetchTextFile).not.toHaveBeenCalled();
+});
+
+test("다른 오류는 그대로 던져 화면이 읽기 실패로 알린다", async () => {
+  vi.mocked(api.get).mockRejectedValue(new ApiError(500, "GET", "/git/trees/HEAD"));
+  await expect(fetchRepoSurvey()).rejects.toThrow();
+});

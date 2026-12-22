@@ -4,6 +4,7 @@ import { contentsPath, fetchTextFile, type TextFile } from "@/api/contents";
 import { fetchComments } from "@/api/issue";
 import { isTestComment } from "@/features/dashboard/utils/work-rounds";
 import type { TestResult } from "@/features/tests/types/tests";
+import { manifestPathOf, type RepoSurvey } from "@/features/tests/utils/tester-setup";
 import type { Comment, Repository, WorkflowRun, WorkflowRunList } from "@/types/github";
 
 // 엔진이 부르는 테스터 워크플로 파일 이름. 이름을 바꾸면 엔진도 찾지 못한다
@@ -21,7 +22,32 @@ export const testQueryKeys = {
   file: (pr: number, at: string, name: string) => ["test-file", pr, at, name] as const,
   capture: (pr: number, at: string, name: string) => ["test-capture", pr, at, name] as const,
   impact: (pr: number) => ["test-impact", pr] as const,
+  survey: ["test-survey"] as const,
 };
+
+/**
+ * 테스터 설정을 추천하려고 기본 브랜치의 파일 목록과 package.json(없으면 pyproject.toml) 하나를 읽습니다.
+ * 커밋이 없거나 저장소가 너무 커서 목록이 잘리면 null 이에요.
+ */
+export async function fetchRepoSurvey(): Promise<RepoSurvey | null> {
+  let tree: { truncated: boolean; tree: { path: string; type: string }[] };
+  try {
+    tree = await api.get(`/git/trees/HEAD?recursive=1`);
+  } catch (error) {
+    // 커밋이 없는 저장소는 404 나 409 로 답한다
+    if (error instanceof ApiError && (error.status === 404 || error.status === 409)) {
+      return null;
+    }
+    throw error;
+  }
+  if (tree.truncated) {
+    return null;
+  }
+  const paths: string[] = tree.tree.filter((entry: { type: string }) => entry.type === "blob").map((entry: { path: string }) => entry.path);
+  const manifestPath: string | null = manifestPathOf(paths);
+  const manifest: TextFile | null = manifestPath === null ? null : await fetchTextFile(manifestPath, null);
+  return { paths: paths, manifest: manifest === null ? null : manifest.text };
+}
 
 /** 테스트 실행입니다. 작업 저장소에 claude-test.yml 이 없으면(테스터를 쓰지 않으면) null 이에요. */
 export async function fetchTestRuns(): Promise<readonly WorkflowRun[] | null> {
