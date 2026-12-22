@@ -53,6 +53,7 @@ JS/TS 저장소면 고칠 파일을 import 하는 파일을 `shared/impact.js` �
 | `../shared/notify-failure work` | 일꾼이 실패하면 이슈나 PR 에 알리고 작업 중 라벨을 뗀다 |
 | `../shared/claude-log.js`       | Claude 의 출력을 한 일 한 줄씩으로 줄인다               |
 | `../shared/claude-result.js`    | Claude 의 출력에서 마지막 결과 보고를 꺼낸다            |
+| `../shared/diff-report.js`      | 보고 뒤에 붙일 「바뀐 코드」 절을 커밋 하나씩 뽑는다    |
 | `../.github/workflows/work.yml` | 프로그램을 GitHub Actions 에서 돌린다                   |
 
 ## 작업 저장소에서 부르기

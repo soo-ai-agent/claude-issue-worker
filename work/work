@@ -658,7 +658,17 @@ write_result_comment() {
     return 0
   fi
   printf '🤖 Claude 실행 결과 %s(노드: %s):\n\n%s\n' "$TASK_TAG" "$NODE" "$REPORT" > /tmp/note.md
-  write_comment "$CLAUDE_CONTEXT_NUMBER" /tmp/note.md
+  # 보고 뒤에 실제로 바뀐 코드를 붙인다. PR 본문에는 넣지 않는다: PR 에는 Files 탭이 있다.
+  # 브랜치에 올린 변경만 싣는다: push 를 취소한 변경(설정, 테스트 파일)은 코멘트로도 내보내지 않는다.
+  # 저장소 글이라 비밀 값을 가린다. 뽑지 못하거나 길어서 코멘트가 거절되면 보고만 올린다
+  local code_diff
+  cp /tmp/note.md /tmp/note-report.md
+  if [ "$(git rev-parse HEAD)" = "$(git rev-parse -q --verify "refs/remotes/origin/$BRANCH")" ] \
+    && code_diff=$(node "$SHARED_DIR/diff-report.js" "$START_COMMIT" 2>/dev/null | node "$SHARED_DIR/scrub-secrets.js") \
+    && [ -n "$code_diff" ]; then
+    printf '\n%s\n' "$code_diff" >> /tmp/note.md
+  fi
+  write_comment "$CLAUDE_CONTEXT_NUMBER" /tmp/note.md || write_comment "$CLAUDE_CONTEXT_NUMBER" /tmp/note-report.md
 }
 
 main "$@"

@@ -47,6 +47,9 @@ elif method == "GET" and path.startswith("pulls?"):
 elif method == "POST" and path == "pulls":
     print('{"number": 17}')
 elif method == "POST" and path.endswith("/comments"):
+    # GitHub 는 65536자를 넘는 코멘트를 받지 않는다
+    if len(json.loads(data)["body"]) > 65536:
+        sys.exit(22)
     print('{"id": 900}')
 elif method == "GET" and path.startswith("issues/17/comments"):
     comments = json.loads((sim / "comments.json").read_text())

@@ -506,6 +506,51 @@ esac
         result_comments = [call for call in run.calls if call.startswith("POST issues/5/comments") and "실행 결과" in call]
         self.assertEqual(len(result_comments), 1)
         self.assertIn("한 일을 적은 보고", result_comments[0])
+        # 보고 뒤에 엔진이 뽑은 실제 변경이 붙는다
+        self.assertIn("## 바뀐 코드", result_comments[0])
+        self.assertIn("<code>src/a.ts</code> +2 −0", result_comments[0])
+        # 커밋 하나씩 싣는다
+        self.assertIn("커밋 1개, 파일 1개, +2 −0.", result_comments[0])
+        self.assertIn("### 1. 남은 변경 정리", result_comments[0])
+        self.assertIn("+changed", result_comments[0])
+        # PR 본문에는 넣지 않는다
+        self.assertFalse(any("바뀐 코드" in call for call in run.calls if call.startswith("POST pulls")))
+
+    def result_comment_bodies(self, run):
+        return [json.loads(call.split(" ", 2)[2])["body"] for call in run.calls
+                if call.startswith("POST issues/5/comments") and "실행 결과" in call]
+
+    def test_바뀐_코드에_든_비밀_값은_가려서_올린다(self):
+        secret = "ghp_abcdefghijklmnopqrstuvwxyz0123456789"
+        run = self.work_on_issue(has_tester=False, files={"src/a.ts": f"token {secret}\n"}, CLAUDE_WRITES="src/a.ts")
+
+        [body] = self.result_comment_bodies(run)
+        self.assertIn("+changed", body)
+        self.assertIn(" token ***", body)
+        self.assertNotIn(secret, body)
+
+    def test_push_를_취소한_변경은_코멘트에_싣지_않는다(self):
+        run = self.work_on_issue(settings=TESTER_SETTINGS, CLAUDE_WRITES="src/a.ts .github/claude.yml", CLAUDE_SAYS="보고")
+
+        self.assertNotIn("claude/issue-5", run.remote_files)
+        [body] = self.result_comment_bodies(run)
+        self.assertIn("보고", body)
+        self.assertNotIn("바뀐 코드", body)
+
+    def test_바뀐_코드를_뽑지_못해도_보고는_올린다(self):
+        run = self.work_on_issue(has_tester=False, CLAUDE_WRITES="src/a.ts", CLAUDE_SAYS="보고", BREAK_DIFF_REPORT="1")
+
+        [body] = self.result_comment_bodies(run)
+        self.assertIn("보고", body)
+        self.assertNotIn("바뀐 코드", body)
+
+    def test_바뀐_코드까지_실어_코멘트가_거절되면_보고만_다시_올린다(self):
+        run = self.work_on_issue(has_tester=False, CLAUDE_WRITES="src/a.ts", CLAUDE_SAYS="a" * 65400, REPORT_MAX_LENGTH="65450")
+
+        rejected, posted = self.result_comment_bodies(run)
+        self.assertIn("바뀐 코드", rejected)
+        self.assertNotIn("바뀐 코드", posted)
+        self.assertLessEqual(len(posted), 65536)
 
     def test_테스터가_제품_코드를_고치면_올리지_않고_멈춘다(self):
         run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS,
