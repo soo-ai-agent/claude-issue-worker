@@ -3,6 +3,7 @@ import type { ComponentProps, JSX, MouseEvent } from "react";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from "rehype-sanitize";
 
+import { rehypeDiffLines } from "@/utils/diff-lines";
 import { imageSource, linkTarget } from "@/utils/link-target";
 import styles from "@styles/components/ui/markdown.module.css";
 
@@ -27,7 +28,7 @@ const SCHEMA: SanitizeSchema = {
 // HTML 을 읽은 바로 뒤, 라이브러리가 복사 단추와 제목 고리를 붙이기 전에 GitHub 규칙으로 걸러 낸다.
 // 링크는 새 탭에서도 저장소로 가게 미리 바꾸고, 그림은 GitHub 에 올린 것만 받는다
 const SAFE_PREVIEW: PreviewOptions = {
-  pluginsFilter: (type, plugins) => type === "rehype" ? [rehypeRaw, [rehypeSanitize, SCHEMA], ...plugins] : plugins,
+  pluginsFilter: (type, plugins) => type === "rehype" ? [rehypeRaw, [rehypeSanitize, SCHEMA], rehypeDiffLines, ...plugins] : plugins,
   urlTransform: (url: string, key: string): string | undefined => {
     if (key === "src") {
       return imageSource(url) ?? undefined;

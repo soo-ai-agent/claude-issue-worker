@@ -198,6 +198,30 @@
   font-size: inherit;
 }
 
+/* diff 묶음: 줄마다 한 칸으로 쌓고, 더한 줄과 뺀 줄에 바탕색을 깐다. +, - 글자가 남아 색 없이도 읽힌다.
+   grid 한 열은 가장 긴 줄만큼 넓어져서, 옆으로 밀어도 바탕색이 끝까지 간다.
+   긴 묶음은 높이를 막아 그 아래 글과 입력 칸이 멀리 밀리지 않게 한다 */
+:is(.view.view, .editor.editor) :global(.wmde-markdown) pre > code:global(.language-diff) {
+  display: grid;
+  max-height: 28rem;
+  overflow: auto;
+}
+
+:is(.view, .editor) :global(.wmde-markdown) pre > code > span[data-diff="add"] {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+:is(.view, .editor) :global(.wmde-markdown) pre > code > span[data-diff="del"] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+:is(.view, .editor) :global(.wmde-markdown) pre > code > span[data-diff="hunk"] {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
 /* 인용. 왼쪽 굵은 줄과 흐린 글자로 남의 말임을 알린다 */
 :is(.view, .editor) :global(.wmde-markdown) blockquote {
   padding: 2px 0 2px 14px;

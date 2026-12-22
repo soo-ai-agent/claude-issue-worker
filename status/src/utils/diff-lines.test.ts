@@ -1,0 +1,24 @@
+import { expect, test } from "vitest";
+
+import { diffLineKind, rehypeDiffLines } from "./diff-lines";
+
+test("줄 머리로 더한 줄, 뺀 줄, 위치 줄을 가른다", () => {
+  expect(["@@ -1 +1 @@", "+a", "-b", " c", ""].map(diffLineKind)).toEqual(["hunk", "add", "del", undefined, undefined]);
+});
+
+test("diff 묶음만 줄마다 나누고 글은 그대로 둔다", () => {
+  const code = (name: string) => ({
+    type: "element", tagName: "code", properties: { className: [name] }, children: [{ type: "text", value: "+a\n-b\n c\n" }],
+  });
+  const tree = { type: "root", children: [
+    { type: "element", tagName: "pre", children: [code("language-diff")] }, code("language-js"),
+    { type: "element", tagName: "p", children: [code("language-diff")] },
+  ] };
+  rehypeDiffLines()(tree);
+  const [diff, plain, inline] = [tree.children[0].children![0], tree.children[1], tree.children[2].children![0]] as ReturnType<typeof code>[];
+  expect(diff.children.map((line: any) => [line.properties["data-diff"], line.children[0].value])).toEqual([
+    ["add", "+a\n"], ["del", "-b\n"], ["ctx", " c\n"],
+  ]);
+  expect(plain.children).toEqual([{ type: "text", value: "+a\n-b\n c\n" }]);
+  expect(inline.children).toEqual([{ type: "text", value: "+a\n-b\n c\n" }]);
+});
