@@ -10,6 +10,7 @@ import { FlowRoute } from "@/app/routes/issues/flow";
 import { IssueActivityRoute } from "@/app/routes/issues/issue/activity";
 import { IssueEditRoute } from "@/app/routes/issues/issue/edit";
 import { IssueLayout } from "@/app/routes/issues/issue/issue-layout";
+import { IssueCodeRoute } from "@/app/routes/issues/issue/code";
 import { IssueCommitsRoute } from "@/app/routes/issues/issue/commits";
 import { IssueBodyRoute } from "@/app/routes/issues/issue/body";
 import { IssueOverviewRoute } from "@/app/routes/issues/issue/overview";
@@ -114,6 +115,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                   { path: "relay", Component: IssueRelayRoute },
                   { path: "work", Component: IssueWorkRoute },
                   { path: "commits/:sha?", Component: IssueCommitsRoute },
+                  { path: "code", Component: IssueCodeRoute },
                   { path: "test", Component: IssueTestRoute },
                   { path: "review", Component: IssueReviewRoute },
                   { path: "pr", Component: IssuePullRequestRoute },

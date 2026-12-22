@@ -1,0 +1,215 @@
+.intro {
+  max-width: none;
+  margin: 0 0 var(--space-3);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* 보낸 수정 요청. 코드보다 위에 두어 이 탭을 열면 먼저 보인다 */
+.requests {
+  margin: 0 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.requests h3 {
+  margin: 0;
+  padding: 10px var(--space-3);
+  font-size: 14px;
+}
+
+.requests ul {
+  max-height: 232px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.request {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 2px var(--space-3);
+  align-items: center;
+  padding: 10px var(--space-3);
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.request:hover {
+  background: var(--surface-sunken);
+  text-decoration: none;
+}
+
+.where {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+/* 요청 글. 길면 두 줄까지만 */
+.what {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.state {
+  justify-self: start;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--idle-soft);
+  color: var(--idle);
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.state[data-started] {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.request time {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.tree {
+  position: sticky;
+  top: var(--space-3);
+  max-height: calc(100vh - 160px);
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  margin: 0 0 var(--space-1) 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.preview {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.previewHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.path {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--data);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.changed {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.external {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.howTo {
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-2);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* 코드의 바뀐 줄 표시와 같은 모양: 왼쪽 굵은 초록 줄과 옅은 초록 바탕 */
+.legend {
+  padding: 0 6px;
+  border-left: 4px solid var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.blank {
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+@media (max-width: 800px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .tree {
+    position: static;
+    max-height: 240px;
+  }
+
+  /* 바뀐 파일만 볼 때는 몇 개뿐이라 칸 안에서 밀지 않고 다 보여 준다 */
+  .tree[data-short] {
+    max-height: none;
+  }
+
+  .request {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .what {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .filter {
+    min-height: 44px;
+  }
+}
