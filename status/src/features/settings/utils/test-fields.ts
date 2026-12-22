@@ -7,14 +7,14 @@ export const TEST_COMMAND_FIELDS: readonly SettingField[] = [
     label: "검사 명령",
     kind: FieldKind.TEXT,
     placeholder: "예: npm ci && npx tsc --noEmit && npm test",
-    help: "테스터가 일을 마친 뒤 저장소 맨 위에서 이 명령을 돌려요. 명령이 성공(종료 코드 0)해야 통과예요.",
+    help: "코드가 잘 도는지 확인할 때 실행할 명령이에요. 프로젝트에서 평소 쓰는 테스트 명령을 그대로 적으면 돼요. 명령이 오류 없이 끝나면 통과, 오류가 나면 실패예요. 꼭 적어야 해요.",
   },
   {
     name: "CLAUDE_TEST_PATHS",
     label: "테스트 경로",
     kind: FieldKind.TEXT,
     placeholder: "예: tests/* *.test.ts",
-    help: "테스터가 고칠 수 있는 파일 경로예요. 여러 개면 띄어쓰기로 나눠요. 테스터를 쓰면 검사 명령과 이 칸을 꼭 적어 주세요. 비우면 테스터가 PR 에 알리고 멈춰요.",
+    help: "테스트 파일이 있는 곳이에요. 테스터는 여기 적힌 파일만 쓰고 고칠 수 있고, 그 밖의 코드는 건드리지 못해요. 여러 곳이면 띄어쓰기로 나눠요. 꼭 적어야 해요. 비워 두면 테스터가 일하지 않고 멈춰요.",
   },
 ];
 
@@ -23,5 +23,5 @@ export const TEST_CAPTURE_FIELD: SettingField = {
   label: "캡처 폴더",
   kind: FieldKind.TEXT,
   placeholder: "예: test-results",
-  help: "검사 명령이 화면 캡처를 남기는 폴더예요. 적으면 Actions 아티팩트로 90일 보관하고, 그림은 E2E 테스트 → 캡처에서 봐요. 이 폴더는 .gitignore 에 넣어요.",
+  help: "화면을 찍어 확인하는 테스트를 쓸 때만 적어요. 안 쓰면 비워 두세요. 테스트가 화면 사진을 저장하는 폴더 이름이에요. 적어 두면 사진을 「E2E 테스트 → 캡처」에서 볼 수 있고 90일 동안 보관돼요. 이 폴더는 코드에 섞이지 않게 .gitignore 에 넣어 주세요.",
 };
