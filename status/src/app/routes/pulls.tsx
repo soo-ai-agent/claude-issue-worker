@@ -8,7 +8,7 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { ISSUES_PATH, issuePath } from "@/config/dashboard";
+import { ISSUES_PATH, issueNumberOfBranch, issuePath } from "@/config/dashboard";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import type { IssueCard } from "@/features/dashboard/types/stage";
 import { STAGE_TEXT, createCards } from "@/features/dashboard/utils/stage";
@@ -18,12 +18,6 @@ import type { PullRequest } from "@/types/github";
 import styles from "@styles/components/ui/data-table.module.css";
 
 const WORK_BRANCH_PREFIX: string = "claude/issue-";
-
-/** 일꾼 브랜치(claude/issue-N)에서 이슈 번호를 꺼냅니다. 모양이 다르면 null. */
-function issueNumberOfBranch(branch: string): number | null {
-  const issueNumber: number = Number(branch.slice(WORK_BRANCH_PREFIX.length));
-  return Number.isInteger(issueNumber) && issueNumber > 0 ? issueNumber : null;
-}
 
 function PullRequestRow({ pullRequest, cards }: { pullRequest: PullRequest; cards: readonly IssueCard[] }): JSX.Element {
   const issueNumber: number | null = issueNumberOfBranch(pullRequest.head.ref);
