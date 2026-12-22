@@ -1,36 +1,26 @@
+import type { UseMutationResult } from "@tanstack/react-query";
 import type { JSX } from "react";
 import { useOutletContext } from "react-router-dom";
 
 import type { SkillsRepository } from "@/api/shared-skills";
-import { QueryErrorNotice } from "@/components/query/query-error-notice";
-import { QueryLoading } from "@/components/query/query-loading";
-import { EmptyState } from "@/components/ui/empty-state";
 import { SkillsConnectCard } from "@/features/settings/components/skills-connect-card";
 import { SkillsVersionCard } from "@/features/settings/components/skills-version-card";
+import { useChangeSettings } from "@/features/settings/hooks/use-change-settings";
 import type { SkillsOutlet } from "@/features/settings/types/skills-outlet";
 
 export function SkillsRepoRoute(): JSX.Element {
   const { values, source }: SkillsOutlet = useOutletContext<SkillsOutlet>();
   const { repo, pinnedRef, groups, repositoryQuery } = source;
   const skillsRepository: SkillsRepository | null = repositoryQuery.data ?? null;
+  // 저장하면 아래 key 가 바뀌어 연결 카드가 새로 그려진다. 「저장했어요」가 그 뒤에도 남게 저장 상태를 여기서 든다
+  const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
   return (
     <>
-      <SkillsConnectCard key={`${repo}@${pinnedRef}#${groups.join(",")}`} values={values} />
-      {repo === "" ? null : (
-        <>
-          {repositoryQuery.isPending ? <QueryLoading /> : null}
-          {repositoryQuery.isLoadingError ? <QueryErrorNotice error={repositoryQuery.error} /> : null}
-          {repositoryQuery.isSuccess && skillsRepository === null
-            ? (
-              <EmptyState
-                title={`${repo} 저장소를 읽지 못했어요.`}
-                description="저장소 이름이 맞는지, 지금 토큰이 그 저장소를 읽을 수 있는지 위의 「연결 확인」으로 다시 확인해 주세요."
-              />
-            )
-            : null}
-          {skillsRepository === null ? null : <SkillsVersionCard repo={repo} pinnedRef={pinnedRef} skillsRepository={skillsRepository} />}
-        </>
-      )}
+      <SkillsConnectCard key={`${repo}@${pinnedRef}#${groups.join(",")}`} values={values} save={save} />
+      {/* 저장된 저장소를 읽는 중이거나 못 읽을 때의 안내는 연결 카드가 한 번만 한다 */}
+      {repo === "" || skillsRepository === null
+        ? null
+        : <SkillsVersionCard repo={repo} pinnedRef={pinnedRef} skillsRepository={skillsRepository} />}
     </>
   );
 }
