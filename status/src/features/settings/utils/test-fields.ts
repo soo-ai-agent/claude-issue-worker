@@ -23,5 +23,6 @@ export const TEST_CAPTURE_FIELD: SettingField = {
   label: "캡처 폴더",
   kind: FieldKind.TEXT,
   placeholder: "예: test-results",
+  fold: "화면 테스트를 쓸 때만 — 캡처 폴더",
   help: "화면을 찍어 확인하는 테스트를 쓸 때만 적어요. 안 쓰면 비워 두세요. 테스트가 화면 사진을 저장하는 폴더 이름이에요. 적어 두면 사진을 「E2E 테스트 → 캡처」에서 볼 수 있고 90일 동안 보관돼요. 이 폴더는 코드에 섞이지 않게 .gitignore 에 넣어 주세요.",
 };

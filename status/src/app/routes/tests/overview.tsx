@@ -17,21 +17,15 @@ import { RunningTest } from "@/features/tests/components/running-test";
 import { type TestRows, useGetTestRows } from "@/features/tests/hooks/use-get-test-rows";
 import { useStartTest } from "@/features/tests/hooks/use-start-test";
 import { type TestRow, TestVerdict } from "@/features/tests/types/tests";
+import { TESTER_SETTING_ROWS } from "@/features/tests/utils/tester-setup";
 import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE, verdictCounts } from "@/features/tests/utils/tests";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/tests/tests.module.css";
 
-// 테스터가 돌려면 꼭 있어야 하는 설정과, E2E 캡처에 쓰는 설정
-const SETTING_ROWS: readonly (readonly [string, string, boolean])[] = [
-  ["CLAUDE_TEST_COMMAND", "검사 명령", true],
-  ["CLAUDE_TEST_PATHS", "테스트 경로", true],
-  ["CLAUDE_TEST_CAPTURE_DIR", "캡처 폴더", false],
-];
-
 function SettingsSummary({ values }: { readonly values: Readonly<Record<string, string>> }): JSX.Element {
   return (
     <dl className={styles.settings}>
-      {SETTING_ROWS.map(([name, label, isRequired]: readonly [string, string, boolean]) => (
+      {TESTER_SETTING_ROWS.map(([name, label, isRequired]: readonly [string, string, boolean]) => (
         <div key={name}>
           <dt>{label}</dt>
           <dd>

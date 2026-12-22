@@ -365,3 +365,18 @@
   font-size: 12px;
   color: var(--ink-2);
 }
+
+/* 설정 화면 맨 아래, 직접 설정하는 사람만 펼쳐 보는 풀이 */
+.devNote {
+  margin-top: var(--space-4);
+}
+
+.devNote > summary {
+  width: fit-content;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.devNote[open] > summary {
+  margin-bottom: var(--space-2);
+}
