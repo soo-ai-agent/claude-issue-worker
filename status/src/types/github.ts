@@ -104,6 +104,8 @@ export interface Comment {
   readonly updated_at: string;
   readonly html_url: string;
   readonly issue_url: string;
+  // 쓴 사람과 이 저장소의 관계. OWNER, MEMBER, COLLABORATOR, CONTRIBUTOR, NONE 따위
+  readonly author_association: string;
 }
 
 export interface PlainIssueEvent {
