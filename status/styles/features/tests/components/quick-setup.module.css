@@ -1,0 +1,160 @@
+/* 폼 맨 위의 추천 상자. 아래의 직접 고치는 칸들과 구별되게 옅은 바탕을 깐다 */
+.quick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius-md);
+  background: var(--brand-soft);
+}
+
+/* 읽는 동안에도 자리를 잡아 둬, 읽고 나서 아래 칸들이 덜 밀려 내려가게 한다 */
+.loading {
+  min-height: 250px;
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.lead,
+.note,
+.caution,
+.actions p {
+  max-width: var(--prose-max);
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.evidence,
+.note {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.caution,
+.actions .unsaved {
+  color: var(--warn);
+}
+
+.actions .same {
+  font-weight: 600;
+  color: var(--ok);
+}
+
+.actions p:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+
+.choices legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+  font-weight: 600;
+}
+
+.choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.choices input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.values {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.values > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+}
+
+.values dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.values dd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 0;
+  color: var(--ink);
+}
+
+.values code {
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-sunken);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.hint,
+.change {
+  font-size: 13px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.change {
+  color: var(--warn);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.actions p {
+  flex: 1 1 240px;
+  color: var(--ink-2);
+}
+
+.choices p {
+  flex-basis: 100%;
+}
+
+@media (max-width: 600px) {
+  .values > div {
+    grid-template-columns: 1fr;
+  }
+}
