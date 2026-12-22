@@ -5,7 +5,8 @@ import { fetchComments } from "@/api/issue";
 import { isTestComment } from "@/features/dashboard/utils/work-rounds";
 import type { TestResult } from "@/features/tests/types/tests";
 import { manifestPathOf, type RepoSurvey } from "@/features/tests/utils/tester-setup";
-import type { Comment, Repository, WorkflowRun, WorkflowRunList } from "@/types/github";
+import type { Comment, FileContent, Repository, WorkflowRun, WorkflowRunList } from "@/types/github";
+import { decodeBase64Text } from "@/utils/base64";
 
 // 엔진이 부르는 테스터 워크플로 파일 이름. 이름을 바꾸면 엔진도 찾지 못한다
 const TEST_WORKFLOW_PATH: string = "/actions/workflows/claude-test.yml";
@@ -13,6 +14,8 @@ const TEST_WORKFLOW_PATH: string = "/actions/workflows/claude-test.yml";
 const RESULT_BRANCH: string = "claude-tests";
 const RESULT_FOLDER: string = "tests";
 const RUN_COUNT: number = 50;
+// 테스트 파일을 한 번에 몇 개씩 읽는지
+const SOURCE_BATCH: number = 5;
 
 export const testQueryKeys = {
   runs: ["test-runs"] as const,
@@ -23,6 +26,8 @@ export const testQueryKeys = {
   capture: (pr: number, at: string, name: string) => ["test-capture", pr, at, name] as const,
   impact: (pr: number) => ["test-impact", pr] as const,
   survey: ["test-survey"] as const,
+  catalogFiles: (paths: readonly string[]) => ["test-catalog-files", ...paths] as const,
+  catalogSteps: (pr: number) => ["test-catalog-steps", pr] as const,
 };
 
 /**
@@ -82,6 +87,30 @@ export async function fetchTestResult(pr: number): Promise<TestResult | null> {
 export async function fetchTestFile(pr: number, name: string): Promise<string | null> {
   const file: TextFile | null = await fetchTextFile(resultPath(pr, name), RESULT_BRANCH);
   return file === null ? null : file.text;
+}
+
+/**
+ * 기본 브랜치의 테스트 파일들의 글입니다. 파일마다 요청이 하나라, GitHub 이 한꺼번에 많은 요청을 막지 않게 몇 개씩 나눠 보내요.
+ * 읽지 못한 파일(없어짐, 1MB 를 넘어 글이 비어 옴, 잠깐의 실패)은 null 이에요. 하나도 읽지 못하면 그 오류를 던집니다.
+ */
+export async function fetchTestSources(paths: readonly string[]): Promise<(readonly [string, string | null])[]> {
+  const sources: (readonly [string, string | null])[] = [];
+  let failure: unknown = null;
+  for (let start: number = 0; start < paths.length; start += SOURCE_BATCH) {
+    const batch: readonly string[] = paths.slice(start, start + SOURCE_BATCH);
+    const files: PromiseSettledResult<FileContent>[] = await Promise.allSettled(
+      batch.map((path: string) => api.get<FileContent>(contentsPath(path, null))),
+    );
+    for (const [index, file] of files.entries()) {
+      const isRead: boolean = file.status === "fulfilled" && (file.value.content !== "" || file.value.size === 0);
+      failure = file.status === "rejected" ? file.reason : failure;
+      sources.push([batch[index], file.status === "fulfilled" && isRead ? decodeBase64Text(file.value.content) : null]);
+    }
+  }
+  if (failure !== null && sources.every(([, text]) => text === null)) {
+    throw failure;
+  }
+  return sources;
 }
 
 /** 캡처 그림입니다. 1MB 가 넘으면 JSON 응답이 비므로 원문으로 받아요. */
