@@ -123,7 +123,9 @@ export function runIdOf(text: string | null): number | null {
   if (text === null) {
     return null;
   }
-  const match: RegExpExecArray | null = /claude-run:(\d+)/.exec(text) ?? /\/actions\/runs\/(\d+)/.exec(text);
+  // 일꾼 보고 끝의 「바뀐 코드」 절은 저장소 글이라 읽지 않는다
+  const own: string = text.split("\n## 바뀐 코드\n")[0];
+  const match: RegExpExecArray | null = /claude-run:(\d+)/.exec(own) ?? /\/actions\/runs\/(\d+)/.exec(own);
   return match === null ? null : Number(match[1]);
 }
 

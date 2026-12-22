@@ -65,6 +65,7 @@ test("대상과 실행 id 를 읽는다", () => {
   expect(runIdOf("## 🧪 통과\n<!-- claude-run:77 -->")).toBe(77);
   expect(runIdOf("https://github.com/o/r/actions/runs/88")).toBe(88);
   expect(runIdOf(null)).toBeNull();
+  expect(runIdOf("보고\n\n## 바뀐 코드\n\n+<!-- claude-run:5 -->\n+/actions/runs/6")).toBeNull();
   // 출력에 섞인 다른 실행 주소보다 마커가 먼저
   expect(runIdOf("출력 https://github.com/o/r/actions/runs/1\n<!-- claude-run:2 -->")).toBe(2);
   expect(sizeText(2048)).toBe("2.0 KB");
