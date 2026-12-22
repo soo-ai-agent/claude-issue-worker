@@ -1,8 +1,10 @@
 import { fetchRoleRuns } from "@/api/board";
 import { fetchBranchCommits } from "@/api/branch";
 import { api } from "@/api/common/client";
+import { fetchChanges } from "@/api/workspace";
 import { REPOSITORY, branchOfIssue } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
+import type { ChangedFile } from "@/features/workspace/types/workspace";
 import type { IssueChange, IssueDetail, NewIssue } from "@/types/dashboard";
 import type {
   Comment, Commit, CommitDetail, CommitFile, Issue, IssueEvent, Label, PullRequest, Repository, WorkflowRun,
@@ -15,6 +17,8 @@ export const issueQueryKeys = {
   commitFiles: (sha: string) => ["commit-files", sha] as const,
   comment: (id: number) => ["comment", id] as const,
   jobUrl: (runId: number) => ["job-url", runId] as const,
+  codeTree: (ref: string) => ["code-tree", ref] as const,
+  changedFiles: (issueNumber: number, ref: string) => ["issue-changed-files", issueNumber, ref] as const,
 };
 
 /** 코멘트 하나를 읽습니다. 이슈와 PR 의 코멘트를 같은 경로로 읽어요. */
@@ -100,6 +104,23 @@ export async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail
 export async function fetchCommitFiles(sha: string): Promise<readonly CommitFile[]> {
   const detail: CommitDetail = await api.get<CommitDetail>(`/commits/${encodeURIComponent(sha)}`);
   return detail.files;
+}
+
+// GitHub 이 한 번에 주는 가장 많은 수. 넘는 파일은 「바뀜」 표시 없이 보인다
+export const CHANGED_FILES_MAX: number = 100;
+
+/**
+ * 이 이슈의 작업으로 바뀐 파일입니다. PR 이 있으면 PR 의 파일, 없으면 기본 브랜치와 작업 브랜치를 견줍니다.
+ * 커밋이 아직 없으면 요청 없이 빈 목록이에요.
+ */
+export async function fetchIssueChangedFiles(detail: IssueDetail): Promise<readonly ChangedFile[]> {
+  if (detail.pullRequest !== null) {
+    return api.get<ChangedFile[]>(`/pulls/${detail.pullRequest.number}/files?per_page=${CHANGED_FILES_MAX}`);
+  }
+  if (detail.commits.length === 0) {
+    return [];
+  }
+  return await fetchChanges("HEAD", branchOfIssue(detail.issue.number)) ?? [];
 }
 
 const CLAUDE_LABEL: string = EngineLabel.CLAUDE;
