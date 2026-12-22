@@ -23,6 +23,8 @@ export interface LogHeader {
   readonly attempt: number;
   // "issue#5", "pr#10". 대상이 없으면 null
   readonly target: string | null;
+  // 이 실행이 다룬 이슈 번호. 옛 로그나 이슈를 모르는 실행은 null
+  readonly issue: number | null;
   // success, failure, cancelled
   readonly status: string;
   readonly started: string;
@@ -71,6 +73,8 @@ export interface LogRow {
   // 모르면 null
   readonly state: LogRunState | null;
   readonly target: LogRowTarget | null;
+  // 기반 이슈 번호. PR 로 돈 테스터·리뷰어도 어느 이슈의 일인지 알아요. 모르면 null
+  readonly issue: number | null;
 }
 
 /** 날짜 제목 아래 묶인 줄들입니다. */

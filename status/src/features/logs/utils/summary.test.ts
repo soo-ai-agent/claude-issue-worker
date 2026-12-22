@@ -4,7 +4,7 @@ import { StatusTone } from "@/types/status-tone";
 
 import { logLines } from "./logs";
 import { LineKind, lastSections, lineKind, splitSections } from "./sections";
-import { countFindings, summarizeLog, summaryTargets } from "./summary";
+import { countFindings, issueNumbersOf, summarizeLog, summaryTargets } from "./summary";
 
 // 실제 로그(claude-worker-sandbox 의 claude-logs 브랜치)에서 필요한 줄만 남겼어요
 const WORK: string[] = [
@@ -195,4 +195,17 @@ test("일꾼: 끝에 한꺼번에 올린 커밋도 Claude 가 부른 git commit 
   const lines: string[] = [...WORK.slice(0, 13), "→ Bash  git commit -q -m \"docs: getItemCount 개발일지 추가", ...WORK.slice(13)];
   const commit = summarizeLog("work", lines).facts.find((found) => found.label === "커밋");
   expect(commit?.value).toBe("2개 · docs: getItemCount 개발일지 추가");
+});
+
+test("주기 점검 로그가 다룬 이슈 번호를 겹치지 않게 작은 번호부터 읽고, 넘어가기만 한 이슈는 뺀다", () => {
+  expect(issueNumbersOf([
+    "claude 라벨이 붙은 열린 이슈 2개를 봐요",
+    "issue #17: 착수해요",
+    "issue #15: 건너뜀 — 이미 착수했고 사람 답이 없어요",
+    "PR #16: 이슈 #15 가 열려 있어 그대로 둬요",
+    "issue #7: PR #8 이 병합돼 닫았어요",
+    "issue #17: 착수해요",
+    "PR #16: CI success — 검사 성공 0 · 대기 0",
+  ])).toEqual([7, 17]);
+  expect(issueNumbersOf(["한도 라벨 0건, CI 대기(claude-ci) 0건을 봐요"])).toEqual([]);
 });

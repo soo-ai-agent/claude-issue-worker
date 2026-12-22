@@ -83,6 +83,7 @@ export function parseLog(text: string): { header: LogHeader | null; lines: strin
     runId: Number(fields.run ?? 0),
     attempt: Number(fields.attempt ?? 1),
     target: fields.target === undefined || fields.target === "-" ? null : fields.target,
+    issue: /^[1-9]\d{0,8}$/.test(fields.issue ?? "") ? Number(fields.issue) : null,
     status: fields.status ?? "",
     started: fields.started ?? "",
     finished: fields.finished ?? "",

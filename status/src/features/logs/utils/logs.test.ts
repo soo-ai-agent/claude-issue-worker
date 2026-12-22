@@ -40,11 +40,19 @@ test("머리말을 떼어 읽는다", () => {
   ].join("\n");
   const { header, lines } = parseLog(text);
   expect(header).toEqual({
-    role: "work", runId: 42, attempt: 1, target: "issue#5", status: "failure",
+    role: "work", runId: 42, attempt: 1, target: "issue#5", issue: null, status: "failure",
     started: "2026-01-01T00:00:00Z", finished: "2026-01-01T00:05:00Z",
   });
   expect(lines).toEqual(["첫 줄", "❌ 실패"]);
   expect(parseLog("# claude-log role=dispatch run=1 attempt=1 target=- status=success started=a finished=b").header?.target).toBeNull();
+  expect(parseLog("# claude-log role=dispatch run=1 attempt=1 target=- status=success started=a finished=b").header?.issue).toBeNull();
+  const issueOf = (field: string): number | null | undefined =>
+    parseLog(`# claude-log role=test run=1 attempt=1 target=pr#18${field} status=success started=a finished=b`).header?.issue;
+  expect(issueOf(" issue=17")).toBe(17);
+  expect(issueOf("")).toBeNull();
+  for (const bad of ["x7", "0", "007", "-3", "1.5", "1e3", "99999999999999999999999"]) {
+    expect(issueOf(` issue=${bad}`)).toBeNull();
+  }
   expect(parseLog("그냥 줄").header).toBeNull();
 });
 

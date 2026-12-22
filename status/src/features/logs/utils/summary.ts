@@ -292,6 +292,18 @@ export function summarizeLog(role: string, lines: readonly string[]): LogSummary
   return { ...summary, fromLog: summary.handoff !== "" && summary.handoff === lastLine(lines) };
 }
 
+/**
+ * 주기 점검(착수·지켜보기·정리) 로그가 다룬 이슈 번호예요. 작은 번호부터, 겹치지 않게.
+ * 엔진이 찍는 「issue #15: …」, 「PR #16: 이슈 #15 가 …」 줄에서 읽어요. 살펴보기만 하고 넘어간 줄(건너뜀, 그대로 둬요)은 빼요.
+ */
+export function issueNumbersOf(lines: readonly string[]): number[] {
+  const numbers: number[] = lines.flatMap((line: string) => {
+    const found: string | undefined = /건너뜀|그대로 둬요/.test(line) ? undefined : /(?:^issue|이슈) #(\d+)/.exec(line)?.[1];
+    return found === undefined ? [] : [Number(found)];
+  });
+  return [...new Set(numbers)].sort((left: number, right: number) => left - right);
+}
+
 // 몇 분마다 도는 착수·지켜보기·정리예요. 로그가 몇 줄뿐이라 따로 더 많이 읽어도 싸요
 const BUSY_ROLES: readonly string[] = [RoleKey.DISPATCH, RoleKey.WATCH, RoleKey.CLEANUP];
 
