@@ -528,6 +528,8 @@ push_and_open_pr() {
     if [ -n "$pr_number" ]; then
       echo "PR #${pr_number} 생성됨 (${BRANCH} → ${BASE_BRANCH})"
     fi
+  elif [ "$CLAUDE_CONTEXT_TYPE" = "issue" ]; then
+    update_pr_body "$pr_number"
   fi
   if [ -z "$pr_number" ]; then
     echo "⚠ PR 을 만들지 못했어요 — 리뷰를 띄우지 않아요" >&2
@@ -633,6 +635,17 @@ write_pr_body() {
     fi
     printf '## 결과 보고\n\n%s\n' "$REPORT"
   } > /tmp/pr-body.md
+}
+
+# 이슈에서 다시 착수하면 사람이 그 뒤에 단 요청(코드 수정 요청 따위)이 명세에 들어 있다.
+# 이미 열린 PR 의 본문을 새로 써야 테스터와 리뷰어가 그 요청을 보고, 요청대로 고친 것을 「명세에 없는 변경」으로 지적하지 않는다.
+# 재작업(PR 에서 온 실행)은 명세가 그대로라 고치지 않는다. 못 고쳐도 작업은 계속한다
+update_pr_body() {
+  local pr_number="$1"
+  write_pr_body
+  node -e 'process.stdout.write(JSON.stringify({ body: require("fs").readFileSync(process.argv[1], "utf8") }))' /tmp/pr-body.md \
+    | github_api PATCH "pulls/${pr_number}" --data-binary @- > /dev/null \
+    || echo "⚠ PR #${pr_number} 본문을 새 명세로 고치지 못했어요 — 작업은 계속" >&2
 }
 
 create_pr() {

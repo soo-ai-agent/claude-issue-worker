@@ -46,7 +46,8 @@ elif method == "GET" and path == "pulls/18":
 elif method == "GET" and path.startswith("contents/logs/") and os.environ.get("LOG_EXISTS") == "1":
     print('{"sha": "old"}')
 elif method == "GET" and path.startswith("pulls?"):
-    print("[]")
+    # OPEN_PR 를 주면 그 브랜치에 열린 PR 이 이미 있는 것으로 답한다
+    print(json.dumps([{"number": int(os.environ["OPEN_PR"])}]) if os.environ.get("OPEN_PR") else "[]")
 elif method == "POST" and path == "pulls":
     print('{"number": 17}')
 elif method == "POST" and path.endswith("/comments"):

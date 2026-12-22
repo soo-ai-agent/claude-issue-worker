@@ -589,6 +589,22 @@ esac
         work = self.work_on_issue(settings=settings, CLAUDE_WRITES="src/a.ts")
         self.assertIn(",Bash(mkdir -p out:*)", "\n".join(work.claude_calls))
 
+    def test_이슈에서_다시_착수하면_열린_PR_의_본문을_새_명세로_고친다(self):
+        run = self.run_role("work", "--issue", "5", "--branch", "claude/issue-5", "--prompt", "✏️ 코드 수정 요청\n구분선을 넣어 주세요",
+                            has_tester=False, CLAUDE_WRITES="src/a.ts", CLAUDE_SAYS="고쳤어요", OPEN_PR="17")
+
+        patches = [call for call in run.calls if call.startswith("PATCH pulls/17 ")]
+        self.assertEqual(len(patches), 1)
+        # 리뷰어와 테스터는 PR 본문에서 요청을 읽는다. 사람이 뒤에 단 요청이 거기 있어야 한다
+        self.assertIn("구분선을 넣어 주세요", patches[0])
+        self.assertIn("고쳤어요", patches[0])
+        self.assertEqual([call for call in run.calls if call.startswith("POST pulls ")], [])
+
+    def test_새_PR_을_만들_때는_본문을_따로_고치지_않는다(self):
+        run = self.work_on_issue(has_tester=False, CLAUDE_WRITES="src/a.ts")
+
+        self.assertEqual([call for call in run.calls if call.startswith("PATCH pulls/")], [])
+
     def test_일꾼은_Claude_의_결과_보고를_이슈에_남긴다(self):
         run = self.work_on_issue(has_tester=False, CLAUDE_WRITES="src/a.ts", CLAUDE_SAYS="한 일을 적은 보고")
 
