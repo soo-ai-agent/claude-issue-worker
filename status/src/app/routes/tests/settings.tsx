@@ -3,11 +3,13 @@ import type { JSX, ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import type { SettingsFile } from "@/api/settings";
+import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import { type QuickSetupForm, SettingsForm } from "@/features/settings/components/settings-form";
 import { TEST_CAPTURE_FIELD, TEST_COMMAND_FIELDS } from "@/features/settings/utils/test-fields";
 import { QuickSetup } from "@/features/tests/components/quick-setup";
+import { TesterSettingsMeaning } from "@/features/tests/components/tester-settings-meaning";
 import { useGetRepoSurvey } from "@/features/tests/hooks/use-get-repo-survey";
 import { type RepoSurvey, TESTER_SETTING_ROWS, type TesterValues } from "@/features/tests/utils/tester-setup";
 import { StatusTone } from "@/types/status-tone";
@@ -55,6 +57,19 @@ function TesterStatus(): JSX.Element | null {
   );
 }
 
+/** 저장된 설정이 무엇을 하는지 쉬운 말로 풀어 보여 줘요. 위 칸을 고치는 중인 값이 아니라 저장된 값이에요 */
+function SavedMeaning(): JSX.Element | null {
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
+  if (!settingsQuery.isSuccess) {
+    return null;
+  }
+  return (
+    <Section title="지금 설정이 하는 일" description="저장된 설정을 쉬운 말로 풀어 쓴 거예요. 위 칸을 고쳐 저장하면 여기도 바뀌어요.">
+      <TesterSettingsMeaning values={settingsQuery.data.values} />
+    </Section>
+  );
+}
+
 export function TestSettingsRoute(): JSX.Element {
   return (
     <div className={`${styles.page} ${styles.narrow}`}>
@@ -65,6 +80,7 @@ export function TestSettingsRoute(): JSX.Element {
         fields={[...TEST_COMMAND_FIELDS, TEST_CAPTURE_FIELD]}
         quickSetup={(form: QuickSetupForm): JSX.Element => <QuickSetup form={form} />}
       />
+      <SavedMeaning />
       <details className={`${styles.body} ${styles.devNote}`}>
         <summary>개발자용: 화면 테스트(Playwright)를 직접 설정하려면</summary>
         <p className={styles.body}>

@@ -63,8 +63,7 @@
 }
 
 .body code,
-.steps code,
-.settings code {
+.steps code {
   padding: 1px 5px;
   border-radius: var(--radius-xs);
   background: var(--surface-sunken);
@@ -263,28 +262,6 @@
 
 .reportBody.reportBody :global(.wmde-markdown) :is(h3, h4, h5, h6) {
   font-size: 14px;
-}
-
-.settings {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  font-size: 14px;
-}
-
-.settings div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.settings dt {
-  min-width: 96px;
-  color: var(--ink-2);
-}
-
-.settings dd {
-  margin: 0;
 }
 
 .startForm {

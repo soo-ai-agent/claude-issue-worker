@@ -14,30 +14,13 @@ import { TESTS_PATH } from "@/config/dashboard";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { RunningTest } from "@/features/tests/components/running-test";
+import { TesterSettingsMeaning } from "@/features/tests/components/tester-settings-meaning";
 import { type TestRows, useGetTestRows } from "@/features/tests/hooks/use-get-test-rows";
 import { useStartTest } from "@/features/tests/hooks/use-start-test";
 import { type TestRow, TestVerdict } from "@/features/tests/types/tests";
-import { TESTER_SETTING_ROWS } from "@/features/tests/utils/tester-setup";
 import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE, verdictCounts } from "@/features/tests/utils/tests";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/tests/tests.module.css";
-
-function SettingsSummary({ values }: { readonly values: Readonly<Record<string, string>> }): JSX.Element {
-  return (
-    <dl className={styles.settings}>
-      {TESTER_SETTING_ROWS.map(([name, label, isRequired]: readonly [string, string, boolean]) => (
-        <div key={name}>
-          <dt>{label}</dt>
-          <dd>
-            {values[name]
-              ? <code>{values[name]}</code>
-              : <span className={isRequired ? styles.warn : styles.muted}>{isRequired ? "없어요 — 테스터가 멈춰요" : "없어요 — 캡처를 보관하지 않아요"}</span>}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 
 /** 화면 맨 위의 한 줄 판정. 도는 테스트가 있으면 그것을, 없으면 마지막으로 끝난 테스트를 알려 줘요 */
 function Headline({ rows }: { readonly rows: readonly TestRow[] }): JSX.Element {
@@ -138,11 +121,11 @@ export function TestsOverviewRoute(): JSX.Element {
       <div className={styles.pair}>
         <div>
           <Section
-            title="설정"
+            title="지금 설정이 하는 일"
             actions={<Link to={`${TESTS_PATH}/settings`}>설정 바꾸기</Link>}
           >
             {settingsQuery.isPending ? <QueryLoading /> : null}
-            {settingsQuery.isSuccess ? <SettingsSummary values={settingsQuery.data.values} /> : null}
+            {settingsQuery.isSuccess ? <TesterSettingsMeaning values={settingsQuery.data.values} /> : null}
             {settingsQuery.isLoadingError ? <QueryErrorNotice error={settingsQuery.error} /> : null}
           </Section>
         </div>

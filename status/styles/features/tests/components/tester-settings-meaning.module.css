@@ -1,0 +1,55 @@
+/* 설정 칸마다: 쉬운 말 제목, 그 아래 풀이. 값은 풀이 옆에 작게 둔다 */
+.meaning {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.meaning dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* 다른 화면에서 쓰는 칸 이름. 설정 탭의 칸과 이어 읽을 수 있게 작게 붙인다 */
+.name {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.meaning dd {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+}
+
+.meaning p {
+  margin: 0;
+}
+
+.meaning :is(ol, ul) {
+  margin: 4px 0 0;
+  padding-left: 22px;
+  color: var(--ink);
+}
+
+.meaning code {
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-sunken);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--ink-2);
+}
