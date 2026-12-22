@@ -111,6 +111,17 @@ class RolesTest(unittest.TestCase):
         self.assertEqual(len(prompt_comments), 1)
         self.assertIn("## 작업\\n\\n고쳐", prompt_comments[0])
 
+    def test_이슈_대화에_코드_수정_요청이_있을_때만_일꾼에게_그_형식을_알린다(self):
+        request = "제목\n\n## 이슈 대화\n\n**사람(maintainer)**:\n✏️ 코드 수정 요청\n\n- 파일: `src/a.ts`\n- 줄: 3\n\n요청:\n\n이름을 바꿔 주세요"
+        for prompt, expected in ((request, True), ("고쳐", False)):
+            with self.subTest(prompt=prompt):
+                self.setUp()
+                run = self.run_role("work", "--issue", "5", "--branch", "claude/issue-5", "--prompt", prompt,
+                                    CLAUDE_WRITES="src/a.ts")
+                calls = "\n".join(run.claude_calls)
+                self.assertEqual("사람이 코드의 한 부분을 짚어 남긴 요청이다" in calls, expected)
+                self.assertEqual("요청마다 한 줄씩" in calls, expected)
+
     def test_TDD_로_정하면_테스터가_없을_때만_일꾼이_테스트를_먼저_쓴다(self):
         cases = (('CLAUDE_DEV_MODE: "tdd"\n', False, "빨강:", True),
                  ('CLAUDE_DEV_MODE: "tdd"\n', True, "빨강:", False),
