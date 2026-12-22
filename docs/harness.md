@@ -135,3 +135,9 @@ tsconfig 의 `extends`, `references`, `include` 를 따라갈 때도 저장소 �
   경로에 `src/` 가 없는 `test/` `tests/` `spec/` 아래. `fixtures`, `helpers`, `mocks`, `utils`, `support` 폴더는 뺀다.
 - 문자열 경로, 설정 파일, 다른 언어로 이어진 연결은 보지 못한다.
 - JS/TS 저장소가 아니거나 계산이 60초를 넘기거나 실패하면 절과 지시가 빠지고 작업은 그대로 간다.
+- 테스터는 같은 계산 결과를 브랜치 `claude-tests` 의 `tests/pr-번호/impact.json` 으로 올린다. 대시보드 PR 탭의 「영향 범위」가 읽는다.
+  사람이 push 한 변경이라 테스트 명령만 돌릴 때도 계산해 올린다.
+  숫자(`total`, `tests`, `hops`)는 전체 기준이고 `files` 만 잘린다. `sha` 는 올릴 때의 머리 커밋이다.
+  계산하지 않았으면 파일이 없다. Claude 가 돌기 전에 엔진의 변수로 옮겨 둔 내용을 올리므로 테스터 Claude 가 바꿀 수 없다.
+- JSON 은 환경변수 `IMPACT_JSON_FILE` 로 받은 파일에만 쓴다. 인자로는 받지 않는다:
+  일꾼 Claude 가 승인 없이 줄 수 있는 것은 인자뿐이라, 인자로 받으면 저장소 안팎의 파일을 덮을 수 있다.

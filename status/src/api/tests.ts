@@ -20,6 +20,7 @@ export const testQueryKeys = {
   // at 은 결과를 올린 때. 다시 돌린 실행은 번호가 같아 이것으로 새 파일을 읽는다
   file: (pr: number, at: string, name: string) => ["test-file", pr, at, name] as const,
   capture: (pr: number, at: string, name: string) => ["test-capture", pr, at, name] as const,
+  impact: (pr: number) => ["test-impact", pr] as const,
 };
 
 /** 테스트 실행입니다. 작업 저장소에 claude-test.yml 이 없으면(테스터를 쓰지 않으면) null 이에요. */
@@ -51,7 +52,7 @@ export async function fetchTestResult(pr: number): Promise<TestResult | null> {
   return file === null ? null : JSON.parse(file.text);
 }
 
-/** 마지막 결과와 함께 올린 글 파일(report.md, command.log)입니다. 없으면 null 이에요. */
+/** 마지막 결과와 함께 올린 글 파일(report.md, command.log, impact.json)입니다. 없으면 null 이에요. */
 export async function fetchTestFile(pr: number, name: string): Promise<string | null> {
   const file: TextFile | null = await fetchTextFile(resultPath(pr, name), RESULT_BRANCH);
   return file === null ? null : file.text;

@@ -193,12 +193,53 @@ test("결정 11: 경로는 -- 뒤나 --stdin0 의 NUL 구분 입력으로 받는
   assert.match(cli(root, ["--stdin0"]).stdout, /^바뀐 파일 0개 중 추적한 것 0개 → 영향 0개/);
 });
 
-test("결정 12: --json 은 없고 CLI 는 글만 찍는다. --cursor 는 남는다", () => {
-  const root = repo({ ...CHAIN, "c.ts": 'import "./a";' });
-  const json = cli(root, ["--json", "a.ts"]);
-  assert.strictEqual(json.status, 1);
-  assert.strictEqual(json.stdout, "");
-  assert.match(json.stderr, /사용법/);
+test("결정 12: --json 인자는 없다. IMPACT_JSON_FILE 환경변수가 있으면 글을 그대로 찍고 같은 결과를 대시보드 모양의 JSON 으로도 쓴다. --cursor 는 남는다", () => {
+  const root = repo({ ...CHAIN, "c.ts": 'import "./a";', "d.ts": 'import "./nowhere";', "e`.ts": 'import "./gone";', "package.json": "{}" });
+  const withJson = (cwd, file, args) => spawnSync("node", [SCRIPT, ...args], { cwd, encoding: "utf8", env: { ...process.env, IMPACT_JSON_FILE: file } });
+  // 인자로는 받지 않는다: 일꾼 Claude 가 승인 없이 줄 수 있는 것은 인자뿐이라, 인자로 받으면 저장소의 파일을 덮는다
+  for (const target of ["a.ts", "package.json"]) {
+    const wrong = cli(root, ["--json", target, "a.ts"]);
+    assert.strictEqual(wrong.status, 1);
+    assert.strictEqual(wrong.stdout, "");
+    assert.match(wrong.stderr, /사용법/);
+  }
+  assert.strictEqual(fs.readFileSync(path.join(root, "a.ts"), "utf8"), CHAIN["a.ts"]);
+  assert.strictEqual(fs.readFileSync(path.join(root, "package.json"), "utf8"), "{}");
+
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "impact-json-")), "impact.json");
+  const json = withJson(root, out, ["a.ts"]);
+  assert.strictEqual(json.status, 0);
+  assert.strictEqual(json.stdout, cli(root, ["a.ts"]).stdout);
+  // 글에서 이름을 숨긴 못 찾은 길(e`.ts)은 JSON 에 싣지 않고 수에만 든다
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(out, "utf8")), {
+    version: 1,
+    changed: 1,
+    tracked: 1,
+    total: 3,
+    tests: 1,
+    hops: [{ hop: 1, files: 2, tests: 0, total: 2 }, { hop: 2, files: 1, tests: 1, total: 3 }],
+    files: [
+      { path: "b.ts", hop: 1, test: false },
+      { path: "c.ts", hop: 1, test: false },
+      { path: "b.test.ts", hop: 2, test: true },
+    ],
+    coverage: "partial",
+    reasons: ["풀지 못한 import 2건"],
+    unresolved: [{ from: "d.ts", spec: "./nowhere" }],
+    unresolvedCount: 2,
+  });
+  // JS/TS 저장소가 아니거나 지원 여부만 물으면 파일을 쓰지 않는다
+  const none = path.join(path.dirname(out), "none.json");
+  assert.strictEqual(withJson(repo({ "main.py": "print(1)" }), none, ["main.py"]).status, 2);
+  assert.strictEqual(withJson(root, none, []).status, 0);
+  assert.strictEqual(fs.existsSync(none), false);
+  // JSON 을 못 써도(없는 폴더, 디렉터리) 글과 종료 코드는 그대로다
+  for (const bad of [path.join(path.dirname(out), "no-dir", "x.json"), path.dirname(out)]) {
+    const failed = withJson(root, bad, ["a.ts"]);
+    assert.strictEqual(failed.status, 0);
+    assert.strictEqual(failed.stdout, json.stdout);
+    assert.match(failed.stderr, /^영향 범위 JSON 을 쓰지 못했어요: E[A-Z]+/);
+  }
   const text = cli(root, ["--cursor", "1", "a.ts"]);
   assert.strictEqual(text.status, 0);
   assert.doesNotMatch(text.stdout, /^- 1홉 b\.ts$/m);

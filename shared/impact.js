@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // 바뀐 파일을 import 로 가져다 쓰는 파일을 거꾸로 따라가 「영향 범위」를 글로 찍는다.
 //   node shared/impact.js [--cursor N] [--stdin0] [--] <저장소 기준 경로>...
+// - 환경변수 IMPACT_JSON_FILE 이 있으면 글은 그대로 찍고, 같은 계산 결과를 그 파일에 JSON 으로도 쓴다(대시보드용).
+//   인자가 아니라 환경변수인 이유: 일꾼 Claude 는 이 명령을 인자와 함께 승인 없이 돌릴 수 있어, 인자로 받으면 아무 파일이나 덮는다
 // - cwd 가 저장소 루트다. --stdin0 이면 경로를 표준 입력에서 NUL 로 나눠 받는다
 // - 경로도 --stdin0 도 없으면 지원 여부만 답한다(0 지원, 2 미지원, 출력 없음)
 // - 종료 코드 2: typescript(5.x API)를 못 불렀거나 JS/TS 파일이 하나도 없다
@@ -452,6 +454,36 @@ function format(result) {
   return lines.join("\n") + "\n";
 }
 
+// 대시보드가 읽는 모양(claude-tests 의 tests/pr-<N>/impact.json). sha 는 올리는 쪽(test/test)이 더한다.
+// 글 출력에서 숨긴 것(위험한 경로와 spec)은 여기에도 싣지 않는다. 숫자는 전체 기준이고 files 만 잘린다
+function toJson(result) {
+  return {
+    version: 1,
+    changed: result.changed,
+    tracked: result.tracked,
+    total: result.total,
+    tests: result.tests,
+    hops: result.hops,
+    files: result.files,
+    coverage: result.coverage,
+    reasons: result.reasons,
+    unresolved: result.unresolved.filter(({ from, spec }) => !UNSAFE.test(from) && !UNSAFE.test(spec)),
+    unresolvedCount: result.unresolvedCount,
+  };
+}
+
+// JSON 을 못 써도 글과 종료 코드는 그대로다: 리뷰어와 테스터가 받는 「영향 범위」 절까지 잃지 않는다
+function writeJson(result, file) {
+  if (!file) {
+    return;
+  }
+  try {
+    fs.writeFileSync(file, JSON.stringify(toJson(result), null, 2) + "\n");
+  } catch (error) {
+    console.error(`영향 범위 JSON 을 쓰지 못했어요: ${error.message}`.split("\n")[0]);
+  }
+}
+
 function main(argv) {
   const paths = [];
   let cursor = 0;
@@ -487,6 +519,7 @@ function main(argv) {
   }
   if (stdin0 || paths.length > 0) {
     process.stdout.write(format(result));
+    writeJson(result, process.env.IMPACT_JSON_FILE);
   }
   return 0;
 }

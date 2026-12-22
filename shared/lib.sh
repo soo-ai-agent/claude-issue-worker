@@ -562,20 +562,28 @@ without_secrets() {
 
 # 바뀐 파일을 import 하는 파일을 /tmp/impact.md 에 적는다. 리뷰어와 테스터가 stdin 의 절로 받는다.
 # 계산하지 못해도 작업은 막지 않는다: 파일을 지우고 이유 한 줄만 남긴다.
-# 지워진 파일도 넘긴다: 계산기가 「지워졌거나 목록에 없음」으로 세어 partial 로 답한다
+# 지워진 파일도 넘긴다: 계산기가 「지워졌거나 목록에 없음」으로 세어 partial 로 답한다.
+# 같은 결과의 JSON 을 IMPACT_JSON 에 둔다(테스터가 대시보드에 올린다). impact.md 가 없으면 빈 값이다.
+# JSON 은 실행마다 새로 만든 임시 파일로 받아 곧바로 변수로 옮긴다: 이전 실행이 남긴 파일이나 Claude 가 고친 파일을 읽을 일이 없다
+IMPACT_JSON=""
 save_impact() {
-  local target_branch="$1" codes reason
+  local target_branch="$1" codes reason json
+  IMPACT_JSON=""
   rm -f /tmp/impact.md
   : > /tmp/impact.err
+  json="$(mktemp)" || json=/dev/null
   git diff --name-only -z "origin/${target_branch}...HEAD" 2>> /tmp/impact.err \
-    | without_secrets timeout 60 node "$SHARED_DIR/impact.js" --stdin0 > /tmp/impact.md 2>> /tmp/impact.err
+    | without_secrets env "IMPACT_JSON_FILE=$json" timeout 60 node "$SHARED_DIR/impact.js" --stdin0 > /tmp/impact.md 2>> /tmp/impact.err
   codes="${PIPESTATUS[*]}"
+  IMPACT_JSON="$(cat "$json")"
+  [ "$json" = /dev/null ] || rm -f "$json"
   case "$codes" in
     "0 0")
       # 문서만 바꾼 PR 처럼 추적할 것이 없으면 「빠졌을 수 있음」 잡음만 되니 싣지 않는다.
       # 지워진 파일이 있으면 그 파일을 쓰던 곳이 깨질 수 있어 그대로 싣는다
       if head -n 1 /tmp/impact.md | grep -q "추적한 것 0개 → 영향 0개" && ! grep -q "지워졌거나 목록에 없음 [1-9]" /tmp/impact.md; then
         rm -f /tmp/impact.md
+        IMPACT_JSON=""
         echo "영향 범위: 바뀐 파일 중 import 를 추적할 파일이 없어요 — 싣지 않음"
         return 0
       fi
@@ -585,6 +593,7 @@ save_impact() {
     *) reason="실패(종료 코드 ${codes}): $(grep -m 1 . /tmp/impact.err | cut -c 1-300 || true)" ;;
   esac
   rm -f /tmp/impact.md
+  IMPACT_JSON=""
   echo "영향 범위는 계산하지 않았어요 — ${reason} — 작업은 계속"
   return 0
 }

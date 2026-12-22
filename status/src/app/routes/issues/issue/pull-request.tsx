@@ -15,6 +15,7 @@ import { useGetChecks } from "@/features/dashboard/hooks/use-get-checks";
 import { useMergePullRequest } from "@/features/dashboard/hooks/use-merge-pull-request";
 import { findMergeBlock } from "@/features/dashboard/utils/merge-block";
 import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
+import { ImpactSection } from "@/features/impact/components/impact-section";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import type { IssueDetail } from "@/types/dashboard";
 import type { CheckRun, Comment, PullRequest } from "@/types/github";
@@ -201,6 +202,7 @@ export function IssuePullRequestRoute(): JSX.Element {
           {isOpen ? <div className={styles.action}><MergeButton pullRequest={pullRequest} /></div> : null}
         </div>
       </Section>
+      <ImpactSection pr={pullRequest.number} headSha={pullRequest.head.sha} isOpen={isOpen} />
       <Section card={false} divided title="CI" description="PR 에서 돌린 자동 검사와, 검사가 실패해서 일꾼이 고친 기록이에요.">
         <div className={styles.stack}>
           <CheckTable sha={pullRequest.head.sha} />

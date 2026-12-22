@@ -173,12 +173,16 @@ class RolesTest(unittest.TestCase):
                 self.assertEqual("'영향 범위' 절" in "\n".join(run.claude_calls), expected)
 
     @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
-    def test_테스터가_Claude_를_부르지_않으면_영향_범위를_계산하지_않는다(self):
+    def test_테스터가_Claude_를_부르지_않아도_영향_범위를_계산해_기록_브랜치에_올린다(self):
+        # 사람이 push 한 변경에서 앞선 실행의 impact.json 이 폴더째 지워진 채로 남지 않는다
         run = self.run_role("test", "--pr", "17", "--command-only", settings=TESTER_SETTINGS, files=TS_FILES,
                             feat_files=TS_CHANGE)
 
         self.assertEqual(run.status, 0)
-        self.assertNotIn("영향 범위", run.stdout)
+        self.assertEqual(run.claude_calls, [])
+        impact = self.uploaded_impact()
+        self.assertEqual(impact["sha"], self.git_out(self.repo, "rev-parse", "HEAD"))
+        self.assertEqual(impact["total"], 1)
 
     @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
     def test_지워진_파일도_영향_범위_계산에_넘긴다(self):
@@ -297,6 +301,80 @@ class RolesTest(unittest.TestCase):
                              capture_output=True, text=True, check=True).stdout
         self.assertIn("[]", log)
         self.assertNotIn("s3cr3t", log)
+
+    def git_out(self, folder, *args):
+        return subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, check=True).stdout.strip()
+
+    def uploaded_impact(self):
+        return json.loads(self.git_out(self.sim / "origin.git", "show", "claude-tests:tests/pr-17/impact.json"))
+
+    @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
+    def test_테스터는_Claude_가_돌기_전에_계산한_영향_범위를_올릴_때의_머리_커밋과_함께_기록_브랜치에_올린다(self):
+        # 테스터 Claude 가 /tmp/impact.json 을 써도 올라가는 것은 엔진이 먼저 계산해 둔 내용이다.
+        # Claude 가 테스트를 써서 커밋이 하나 늘었으므로 sha 는 계산할 때가 아니라 push 한 머리 커밋이다
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, files=TS_FILES, feat_files=TS_CHANGE,
+                            CLAUDE_SAYS="VERDICT: PASSED", CLAUDE_WRITES="/tmp/impact.json tests/x.test.ts")
+
+        self.assertEqual(run.status, 0)
+        self.assertTrue(Path("/tmp/impact.json").read_text().endswith("changed\n"))
+        head = self.git_out(self.sim / "origin.git", "rev-parse", "feat")
+        self.assertEqual(self.git_out(self.sim / "origin.git", "rev-list", "--count", "main..feat"), "2")
+        self.assertEqual(self.uploaded_impact(), {
+            "version": 1, "sha": head, "changed": 2, "tracked": 1, "total": 1, "tests": 0,
+            "hops": [{"hop": 1, "files": 1, "tests": 0, "total": 1}],
+            "files": [{"path": "src/b.ts", "hop": 1, "test": False}],
+            "coverage": "complete", "reasons": [], "unresolved": [], "unresolvedCount": 0,
+        })
+
+    @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
+    def test_영향_범위를_올리기_전에_비밀_값을_가린다(self):
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, files=TS_FILES, feat_files=TS_CHANGE,
+                            CLAUDE_SAYS="VERDICT: PASSED", X_API_KEY="src/b.ts")
+
+        self.assertEqual(run.status, 0)
+        self.assertEqual(self.uploaded_impact()["files"], [{"path": "***", "hop": 1, "test": False}])
+
+    @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
+    def test_영향_범위를_못_써도_테스트_결과는_기록_브랜치에_올린다(self):
+        # 영향 범위의 비밀 지우기 단계에서만 실패하는 가짜 node
+        broken = self.sim / "broken"
+        broken.mkdir()
+        (broken / "node").write_text(f"""#!/bin/bash
+case "$1" in
+  */scrub-secrets.js) text="$(cat)"
+    case "$text" in *unresolvedCount*) exit 1 ;; esac
+    printf '%s\\n' "$text" | exec {shutil.which("node")} "$@" ;;
+  *) exec {shutil.which("node")} "$@" ;;
+esac
+""")
+        (broken / "node").chmod(0o755)
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, files=TS_FILES, feat_files=TS_CHANGE,
+                            CLAUDE_SAYS="VERDICT: PASSED", PATH=f"{broken}:{FAKES}:{os.environ['PATH']}")
+
+        self.assertEqual(run.status, 0)
+        self.assertIn("영향 범위를 대시보드에 올리지 못했어요", run.stdout)
+        self.assertIn("tests/pr-17/result.json", run.remote_files["claude-tests"])
+        self.assertNotIn("tests/pr-17/impact.json", run.remote_files["claude-tests"])
+
+    def test_영향_범위를_계산하지_않았으면_기록_브랜치에_올리지_않는다(self):
+        # 이전 실행이 남긴 /tmp/impact.json 은 올라가지 않는다
+        cases = ({}, {"files": TS_FILES, "feat_files": {"NOTES.md": "메모\n"}})
+        for options in cases:
+            with self.subTest(options=options):
+                self.setUp()
+                Path("/tmp/impact.json").write_text('{"version": 1}\n')
+                run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, CLAUDE_SAYS="VERDICT: PASSED", **options)
+
+                self.assertEqual(run.status, 0)
+                self.assertIn("tests/pr-17/result.json", run.remote_files["claude-tests"])
+                self.assertNotIn("tests/pr-17/impact.json", run.remote_files["claude-tests"])
+
+    def test_테스터는_숫자가_아닌_PR_번호를_받지_않는다(self):
+        run = self.run_role("test", "--pr", "../x", settings=TESTER_SETTINGS, CLAUDE_SAYS="VERDICT: PASSED")
+
+        self.assertNotEqual(run.status, 0)
+        self.assertEqual(run.claude_calls, [])
+        self.assertNotIn("claude-tests", run.remote_files)
 
     def test_기록_브랜치가_있으면_다른_기록을_두고_커밋_하나로_갈아_올린다(self):
         git = ["git", "-C", str(self.sim / "seed")]
