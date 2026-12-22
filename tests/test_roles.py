@@ -511,7 +511,7 @@ esac
         self.assertIn("<code>src/a.ts</code> +2 −0", result_comments[0])
         # 커밋 하나씩 싣는다
         self.assertIn("커밋 1개, 파일 1개, +2 −0.", result_comments[0])
-        self.assertIn("### 1. 남은 변경 정리", result_comments[0])
+        self.assertIn("#### 1. 남은 변경 정리", result_comments[0])
         # 일꾼에게 준 커밋 크기 기준과 보고의 기준이 같은 값이다
         self.assertIn("커밋 하나의 코드 변경은 200줄", "\n".join(run.claude_calls))
         self.assertIn("+changed", result_comments[0])

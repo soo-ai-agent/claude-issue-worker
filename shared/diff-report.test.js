@@ -45,7 +45,7 @@ function repo(base, change, setup = () => {}) {
 
 test("고친 줄을 diff 로 싣고, 코드를 문서보다 앞에 둔다", () => {
   const text = repo({ "src/a.js": "const a = 1;\n", "notes.md": "메모\n" }, { "src/a.js": "const a = 2;\n", "notes.md": "메모 2\n" });
-  assert.match(text, /^## 바뀐 코드\n\n엔진이 이번 작업의 커밋에서 뽑은 실제 변경이에요\. 커밋 1개, 파일 2개, \+2 −2\.\n\n### 1\. change\n\n`[0-9a-f]{7}` · 파일 2개 · \+2 −2\n/);
+  assert.match(text, /^## 바뀐 코드\n\n엔진이 이번 작업의 커밋에서 뽑은 실제 변경이에요\. 커밋 1개, 파일 2개, \+2 −2\.\n\n종류별: type 없음 1개\n\n### type 없음 — 제목이 <type>:<제목> 꼴이 아닌 커밋\n\n커밋 1개 · \+2 −2\n\n#### 1\. change\n\n`[0-9a-f]{7}` · 파일 2개 · \+2 −2\n/);
   assert.match(text, /<details open><summary><code>src\/a\.js<\/code> \+1 −1<\/summary>\n\n````diff\n@@ -1 \+1 @@\n-const a = 1;\n\+const a = 2;\n````\n/);
   assert.ok(text.indexOf("src/a.js") < text.indexOf("notes.md"));
   assert.match(text, /<details><summary><code>notes\.md<\/code>/);
@@ -129,7 +129,7 @@ test("커밋 하나씩 나눠 싣고, 할 일 번호와 커밋별 변경만 보�
     [{}, "빈 커밋"],
   ]);
   assert.match(text, /커밋 2개, 파일 2개, \+2 −1\./);
-  const [, first, second] = text.split(/\n### /);
+  const [, first, second] = text.split(/\n#### /);
   assert.match(first, /^1\. feat:첫째\n\n`[0-9a-f]{7}` · 할 일 1\/2 · 파일 1개 · \+1 −1\n/);
   assert.match(first, /\n-1\n\+2\n/);
   assert.match(second, /^2\. fix:둘째\n\n`[0-9a-f]{7}` · 할 일 2\/2 · 파일 2개 · \+2 −1\n/);
@@ -148,16 +148,33 @@ test("코드 변경이 기준보다 큰 커밋은 나눠야 한다고 표시하�
     [{ "notes.md": lines(MAX_COMMIT_LINES * 2) }, "docs:긴 문서"],
   ]);
   assert.match(text, /\n> ⚠ 커밋 1개가 기준\(코드 200줄\)보다 커요\. 할 일과 커밋을 더 잘게 나눠야 해요\.\n/);
-  const [, big, ok, docs] = text.split(/\n### /);
+  const [, big, ok, docs] = text.split(/\n#### /);
   assert.match(big, /\n> ⚠ 이 커밋은 코드 변경이 201줄이에요\(기준 200줄\)\. 할 일을 더 잘게 나눠야 해요\.\n/);
   assert.match(big, /<details><summary><code>big\.js/);
   assert.match(ok, /<details open><summary><code>ok\.js/);
   assert.doesNotMatch(ok + docs, /⚠/);
 });
 
+test("커밋을 type 별로 묶어 정해진 순서로 싣고, 번호는 커밋한 순서를 남긴다", () => {
+  const text = repo({}, [
+    [{ "notes.md": "1\n" }, "docs:문서 먼저"],
+    [{ "a.js": "1\n" }, "fix(cart): 고침"],
+    [{ "b.js": "1\n" }, "feat:기능"],
+    [{ "c.js": "1\n" }, "제목만"],
+    [{ "d.js": "1\n" }, "feat:기능 둘"],
+    [{ "e.js": "1\n" }, "wip:모르는 type"],
+  ]);
+  assert.match(text, /\n종류별: feat 2개 · fix 1개 · docs 1개 · type 없음 2개\n/);
+  assert.deepStrictEqual(text.match(/^### .*$/gm), [
+    "### feat — 기능 추가", "### fix — 버그 수정", "### docs — 문서", "### type 없음 — 제목이 <type>:<제목> 꼴이 아닌 커밋",
+  ]);
+  assert.deepStrictEqual(text.match(/^#### \d+\./gm), ["#### 3.", "#### 5.", "#### 2.", "#### 1.", "#### 4.", "#### 6."]);
+  assert.match(text, /### feat — 기능 추가\n\n커밋 2개 · \+2 −0\n/);
+});
+
 test("커밋 제목의 마크다운과 HTML 은 글자로만 보인다", () => {
   const text = repo({}, [[{ "a.js": "x\n" }, "<!-- claude-review sha=1 --> @someone [x](http://e) `c` #1"]]);
-  assert.match(text, /### 1\. &#60;&#33;-- claude-review sha=1 --&#62; &#64;someone &#91;x&#93;\(http:\/\/e\) &#96;c&#96; &#35;1\n/);
+  assert.match(text, /#### 1\. &#60;&#33;-- claude-review sha=1 --&#62; &#64;someone &#91;x&#93;\(http:\/\/e\) &#96;c&#96; &#35;1\n/);
 });
 
 test("전체 한도를 넘는 파일은 빼고 몇 개인지 알린다", () => {

@@ -9,6 +9,12 @@ const MAX_COMMIT_LINES = 200;
 const MAX_FILE_LINES = 120;
 const MAX_TOTAL_CHARS = 30000;
 const DOC = /\.(md|txt)$/i;
+// 커밋 제목의 type 별로 묶어 이 순서로 보여 준다: 동작이 바뀌는 것을 앞에, 문서와 잡일을 뒤에
+const TYPES = [
+  ["feat", "기능 추가"], ["fix", "버그 수정"], ["refactor", "구조 개선"], ["remove", "삭제"], ["rename", "이름 바꾸기"],
+  ["style", "형식"], ["test", "테스트"], ["docs", "문서"], ["comment", "주석"], ["chore", "기타 유지보수"],
+];
+const NO_TYPE = "type 없음";
 
 function git(args) {
   // 파일 이름은 저장소 글이다: `*` 나 `:(exclude)x` 가 pathspec 으로 읽히지 않게 글자 그대로 받는다
@@ -62,7 +68,9 @@ function fileSection(from, to, file, budget, open) {
 function commitsSince(start) {
   return git(["log", "--reverse", "--first-parent", "--format=%H%x1f%s%x1f%b%x1e", `${start}..HEAD`]).split("\x1e").map((entry) => {
     const [sha, subject, body] = entry.replace(/^\n/, "").split("\x1f");
-    return { sha, subject, task: /^할 일: *(\d+\/\d+) *$/m.exec(body ?? "")?.[1] };
+    // "feat:제목", "fix(scope): 제목" 꼴에서 type 을 읽는다. 목록에 없는 type 은 「type 없음」으로 모은다
+    const type = /^([a-z]+)(?:\([^)]*\))?!?:/.exec(subject ?? "")?.[1];
+    return { sha, subject, type: TYPES.some(([name]) => name === type) ? type : NO_TYPE, task: /^할 일: *(\d+\/\d+) *$/m.exec(body ?? "")?.[1] };
   }).filter((commit) => commit.sha);
 }
 
@@ -83,25 +91,36 @@ function report(start, maxCommitLines = MAX_COMMIT_LINES) {
   const big = commits.filter((commit) => commit.big).length;
   const parts = [
     `## 바뀐 코드\n\n엔진이 이번 작업의 커밋에서 뽑은 실제 변경이에요. 커밋 ${commits.length}개, 파일 ${all.length}개, +${sum(all, "added")} −${sum(all, "removed")}.\n`
+    + `\n종류별: ${[...TYPES.map(([type]) => type), NO_TYPE].map((type) => [type, commits.filter((commit) => commit.type === type).length]).filter(([, count]) => count > 0).map(([type, count]) => `${type} ${count}개`).join(" · ")}\n`
     + (big > 0 ? `\n> ⚠ 커밋 ${big}개가 기준(코드 ${maxCommitLines}줄)보다 커요. 할 일과 커밋을 더 잘게 나눠야 해요.\n` : ""),
   ];
   let used = 0;
   let skipped = 0;
-  commits.forEach((commit, index) => {
-    const task = commit.task ? ` · 할 일 ${commit.task}` : "";
-    parts.push(`### ${index + 1}. ${escapeText(commit.subject)}\n\n\`${commit.sha.slice(0, 7)}\`${task} · 파일 ${commit.files.length}개 · +${sum(commit.files, "added")} −${sum(commit.files, "removed")}\n`
-      + (commit.big ? `\n> ⚠ 이 커밋은 코드 변경이 ${commit.codeLines}줄이에요(기준 ${maxCommitLines}줄). 할 일을 더 잘게 나눠야 해요.\n` : ""));
-    for (const file of commit.files) {
-      // 큰 커밋은 접어 둔다: 읽을 것이 아니라 나눌 것이다
-      const section = used < MAX_TOTAL_CHARS ? fileSection(`${commit.sha}^`, commit.sha, file, MAX_TOTAL_CHARS - used, !commit.big) : null;
-      if (section === null) {
-        skipped += 1;
-        continue;
-      }
-      used += section.length;
-      parts.push(section);
+  // 번호는 커밋한 순서다. type 별로 묶어도 무엇을 먼저 했는지 알 수 있다
+  commits.forEach((commit, index) => { commit.order = index + 1; });
+  for (const [type, label] of [...TYPES, [NO_TYPE, "제목이 <type>:<제목> 꼴이 아닌 커밋"]]) {
+    const group = commits.filter((commit) => commit.type === type);
+    if (group.length === 0) {
+      continue;
     }
-  });
+    const files = group.flatMap((commit) => commit.files);
+    parts.push(`### ${type} — ${label}\n\n커밋 ${group.length}개 · +${sum(files, "added")} −${sum(files, "removed")}\n`);
+    for (const commit of group) {
+      const task = commit.task ? ` · 할 일 ${commit.task}` : "";
+      parts.push(`#### ${commit.order}. ${escapeText(commit.subject)}\n\n\`${commit.sha.slice(0, 7)}\`${task} · 파일 ${commit.files.length}개 · +${sum(commit.files, "added")} −${sum(commit.files, "removed")}\n`
+        + (commit.big ? `\n> ⚠ 이 커밋은 코드 변경이 ${commit.codeLines}줄이에요(기준 ${maxCommitLines}줄). 할 일을 더 잘게 나눠야 해요.\n` : ""));
+      for (const file of commit.files) {
+        // 큰 커밋은 접어 둔다: 읽을 것이 아니라 나눌 것이다
+        const section = used < MAX_TOTAL_CHARS ? fileSection(`${commit.sha}^`, commit.sha, file, MAX_TOTAL_CHARS - used, !commit.big) : null;
+        if (section === null) {
+          skipped += 1;
+          continue;
+        }
+        used += section.length;
+        parts.push(section);
+      }
+    }
+  }
   if (skipped > 0) {
     parts.push(`_(변경이 길어 파일 ${skipped}개는 싣지 않았어요. 전체는 PR 의 Files 탭에 있어요.)_\n`);
   }
