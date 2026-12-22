@@ -873,11 +873,41 @@ esac
                 puts[path] = base64.b64decode(body["content"]).decode()
         self.assertEqual(sorted(puts), ["contents/logs/work/123-2.jsonl", "contents/logs/work/123-2.log"])
         log = puts["contents/logs/work/123-2.log"]
-        self.assertRegex(log.splitlines()[0], r"^# claude-log role=work run=123 attempt=2 target=issue#5 status=success "
+        self.assertRegex(log.splitlines()[0], r"^# claude-log role=work run=123 attempt=2 target=issue#5 issue=5 status=success "
                                               r"started=\S+Z finished=\S+Z$")
         self.assertIn("토큰 *** 과 ***", log)
         self.assertNotIn(secret, log + puts["contents/logs/work/123-2.jsonl"])
         self.assertNotIn(github_token, log)
+
+    def test_실행_로그_머리말에_기반_이슈_번호를_싣는다(self):
+        """PR 로 도는 테스터와 리뷰어는 PR 의 head 브랜치(claude/issue-N)에서 이슈 번호를 읽어요."""
+        def header(**extra):
+            (self.sim / "calls").write_text("")
+            env = {**os.environ, "SIM": str(self.sim), "PATH": f"{FAKES}:{os.environ['PATH']}",
+                   "GITHUB_API_URL": "http://x", "GITHUB_REPOSITORY": "o/r", "GITHUB_TOKEN": "t",
+                   "GITHUB_RUN_ID": "7", "ROLE_LOG": str(self.sim / "no-role.log"),
+                   "CLAUDE_LOG_JSONL": str(self.sim / "no.jsonl"), "ROLE_STARTED_FILE": str(self.sim / "none"), **extra}
+            done = subprocess.run([str(ENGINE / "shared/save-run-log"), "review"], env=env,
+                                  capture_output=True, text=True, timeout=60)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            put = next(call for call in (self.sim / "calls").read_text().splitlines() if call.startswith("PUT "))
+            return base64.b64decode(json.loads(put.split(" ", 2)[2])["content"]).decode().splitlines()[0]
+
+        self.assertIn(" target=pr#18 issue=5 status=", header(CLAUDE_PR_NUMBER="18"))
+        # 일꾼 브랜치가 아니거나 PR 을 못 읽으면 칸을 빼고 로그는 그대로 남긴다
+        for ref in ("feat/claude/issue-5", "claude/issue-5abc", "claude/issue-5/extra", "claude/issue-0", "claude/issue-007",
+                    "claude/issue-99999999999999999999999"):
+            self.assertIn(" target=pr#18 status=", header(CLAUDE_PR_NUMBER="18", PR_HEAD_REF=ref), ref)
+        # 포크의 브랜치 이름은 남이 정한다
+        self.assertIn(" target=pr#18 status=", header(CLAUDE_PR_NUMBER="18", PR_HEAD_REPO="stranger/r"))
+        for body in ("{", '{"title": "t"}', '{"head": {"ref": "claude/issue-5", "repo": null}}'):
+            self.assertIn(" target=pr#18 status=", header(CLAUDE_PR_NUMBER="18", PR_BODY=body), body)
+        self.assertIn(" target=pr#99 status=", header(CLAUDE_PR_NUMBER="99"))
+        # 번호가 숫자가 아니면 PR 을 읽지 않는다
+        self.assertIn(" target=pr#18 x status=", header(CLAUDE_PR_NUMBER="18 x"))
+        self.assertNotIn("GET pulls/", (self.sim / "calls").read_text())
+        self.assertIn(" target=issue#0 status=", header(CLAUDE_CONTEXT_NUMBER="0"))
+        self.assertIn(" target=- status=", header())
 
     def test_5MB_를_넘는_로그는_잘린_첫_줄을_버리고_메모는_log_에만_적는다(self):
         secret = "cut-secret-value-1234"
