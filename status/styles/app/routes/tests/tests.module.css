@@ -327,8 +327,9 @@
   display: block;
   width: 100%;
   aspect-ratio: 16 / 10;
-  object-fit: cover;
-  object-position: top;
+  /* 화면 전체가 보이게 줄인다. 잘라 내면 왼쪽 위에 있는 내용이 칸 밖으로 나간다 */
+  object-fit: contain;
+  object-position: top left;
   background: var(--surface-sunken);
 }
 
