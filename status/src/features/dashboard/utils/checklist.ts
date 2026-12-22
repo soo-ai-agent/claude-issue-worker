@@ -45,6 +45,15 @@ export function tasksOfPlan(planBody: string): string[] {
   return capturedItems(sectionLines(planBody, "할 일"), /^\s*\d+\.\s+(.+)$/);
 }
 
+// 커밋 본문의 "할 일: 2/3" 줄. 읽는 곳과 본문에서 지우는 곳이 이 식 하나를 함께 써요.
+// 출처: 엔진 shared/diff-report.js 의 /^할 일: *(\d+\/\d+) *$/m (같은 줄만 받아요)
+export const TASK_LINE: RegExp = /^할 일: *(\d+)\/(\d+) *$/m;
+
+/** 커밋 메시지에서 제목(첫 줄)을 뺀 본문을 돌려줍니다. 엔진도 「할 일」 줄을 본문에서만 찾아요. */
+export function bodyOfCommitMessage(message: string): string {
+  return message.split("\n").slice(1).join("\n");
+}
+
 /**
  * 커밋 본문의 "할 일: 2/3" 줄에서 몇 번째 할 일인지 읽습니다.
  *
@@ -52,7 +61,7 @@ export function tasksOfPlan(planBody: string): string[] {
  * @returns 할 일 번호. 줄이 없으면 0.
  */
 export function taskNumberOfCommit(message: string): number {
-  const match: RegExpExecArray | null = /^할 일:\s*(\d+)\s*\/\s*\d+\s*$/m.exec(message);
+  const match: RegExpExecArray | null = TASK_LINE.exec(bodyOfCommitMessage(message));
   if (match === null) {
     return 0;
   }

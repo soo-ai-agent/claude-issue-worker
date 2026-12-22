@@ -20,4 +20,7 @@ test("커밋 본문의 할 일 줄에서 번호를 읽는다", () => {
   expect(taskNumberOfCommit("fix: 모델 고치기\n\n할 일: 2/3")).toBe(2);
   expect(taskNumberOfCommit("fix: 모델 고치기")).toBe(0);
   expect(taskNumberOfCommit("fix: 할 일: 2/3 을 제목에 쓴 커밋")).toBe(0);
+  // 엔진과 같이 제목 줄과 여러 줄에 걸친 것은 받지 않는다
+  expect(taskNumberOfCommit("할 일: 1/2")).toBe(0);
+  expect(taskNumberOfCommit("fix: 제목\n\n할 일:\n2/3")).toBe(0);
 });
