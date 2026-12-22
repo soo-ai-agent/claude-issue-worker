@@ -31,8 +31,9 @@ LIMIT_LABEL: str = "claude-limit"
 CI_LABEL: str = "claude-ci"
 STEP_LABELS: tuple[str, ...] = ("claude-testing", "claude-reviewing", "claude-fixing", CI_LABEL,
                                 "claude-passed", "claude-halted")
-RESUME_MARK = re.compile(r"<!-- claude-resume at=(\d+) run=(\d+) -->")
-REVIEW_MARK = re.compile(r"<!-- claude-review sha=([0-9a-f]{40}) -->")
+# 표식은 줄 머리에서만 읽는다: 일꾼 보고에 붙는 diff 의 줄은 +, -, 빈칸으로 시작해 표식이 되지 못한다
+RESUME_MARK = re.compile(r"^<!-- claude-resume at=(\d+) run=(\d+) -->", re.M)
+REVIEW_MARK = re.compile(r"^<!-- claude-review sha=([0-9a-f]{40}) -->", re.M)
 CI_FIX_TITLE: str = "## 🛠 CI 실패"
 GATE_TITLE: str = "## 🚦 병합 관문"
 FAILED_CONCLUSIONS: tuple[str, ...] = ("failure", "timed_out", "cancelled", "action_required", "startup_failure")

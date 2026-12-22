@@ -31,6 +31,12 @@ class ResumeMarkTest(unittest.TestCase):
                     {"user": BOT, "body": "<!-- claude-resume at=3 run=4 -->"}]
         self.assertEqual(watch.resume_mark(comments), (3, 4))
 
+    def test_diff_줄_안의_표시는_읽지_않는다(self):
+        comments = [{"user": BOT, "body": "멈췄어요\n<!-- claude-resume at=1 run=2 -->\n"},
+                    {"user": BOT, "body": "## 바뀐 코드\n+<!-- claude-resume at=3 run=4 -->\n <!-- claude-review sha=" + "a" * 40 + " -->"}]
+        self.assertEqual(watch.resume_mark(comments), (1, 2))
+        self.assertEqual(watch.reviewed_sha(comments), "")
+
     def test_사람이_쓴_표시는_믿지_않는다(self):
         comments = [{"user": PERSON, "body": "<!-- claude-resume at=1 run=999 -->"}]
         self.assertIsNone(watch.resume_mark(comments))
