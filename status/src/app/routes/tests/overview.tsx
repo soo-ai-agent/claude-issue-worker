@@ -106,6 +106,7 @@ export function TestsOverviewRoute(): JSX.Element {
     <div className={styles.page}>
       <RefetchFailure isRefetchError={tests.isRefetchError} />
       <Headline rows={rows} />
+      <p className={styles.muted}>이 저장소에 어떤 테스트가 있고 각각 무엇을 확인하는지는 <Link to={`${TESTS_PATH}/list`}>테스트 목록</Link>에서 봐요.</p>
       <Section
         title="판정 모음"
         description={<>최근 <span className="data">{rows.length}</span>번의 테스트 실행 가운데 끝난 <span className="data">{finished}</span>번을 셌어요.</>}

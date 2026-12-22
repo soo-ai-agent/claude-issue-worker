@@ -45,6 +45,7 @@ import { SkillPullsRoute } from "@/app/routes/skills/pulls";
 import { SkillsRepoRoute } from "@/app/routes/skills/repo";
 import { SkillsLayout } from "@/app/routes/skills/skills-layout";
 import { TestCapturesRoute } from "@/app/routes/tests/captures";
+import { TestCatalogRoute } from "@/app/routes/tests/catalog";
 import { TestsOverviewRoute } from "@/app/routes/tests/overview";
 import { TestReportsRoute } from "@/app/routes/tests/reports";
 import { TestRunsRoute } from "@/app/routes/tests/runs";
@@ -135,6 +136,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
             Component: TestsLayout,
             children: [
               { index: true, Component: TestsOverviewRoute },
+              { path: "list", Component: TestCatalogRoute },
               { path: "runs", Component: TestRunsRoute },
               { path: "reports", Component: TestReportsRoute },
               { path: "captures", Component: TestCapturesRoute },
