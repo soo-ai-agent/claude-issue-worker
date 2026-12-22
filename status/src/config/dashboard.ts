@@ -34,10 +34,10 @@ export function branchOfIssue(issueNumber: number): string {
   return `claude/issue-${issueNumber}`;
 }
 
-/** 일꾼 브랜치(claude/issue-N)에서 이슈 번호를 꺼냅니다. 모양이 다르면 null. */
+/** 일꾼 브랜치(claude/issue-N)에서 이슈 번호를 꺼냅니다. 모양이 다르거나 번호가 0 이면 null. */
 export function issueNumberOfBranch(branch: string): number | null {
-  const issueNumber: number = Number(branch.slice("claude/issue-".length));
-  return Number.isInteger(issueNumber) && issueNumber > 0 ? issueNumber : null;
+  const match: RegExpExecArray | null = /^claude\/issue-([1-9]\d{0,8})$/.exec(branch);
+  return match === null ? null : Number(match[1]);
 }
 
 /**
