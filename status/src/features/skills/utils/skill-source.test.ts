@@ -1,0 +1,77 @@
+import { expect, test } from "vitest";
+
+import {
+  filterCandidates, isSameConnection, rankCandidates, type RepoCandidate, repoNameOf, searchTermOf, shouldSearchMore, versionChoicesOf,
+  VersionKind, versionKindOf,
+} from "./skill-source";
+
+const SHA: string = "f21d7ef0123456789abcdef0123456789abcdef0";
+
+function candidate(fullName: string): RepoCandidate {
+  return { fullName: fullName, description: "", isPrivate: false, updatedAt: "" };
+}
+
+test("연결된 저장소, 이름에 skill 이 든 저장소, 나머지 차례로 두고 겹친 것은 한 번만 남긴다", () => {
+  const ranked = rankCandidates(
+    ["me/app", "me/Agent-Skills", "org/docs", "Me/App", "skillful/web", "org/Connected"].map(candidate), "org/connected",
+  );
+  expect(ranked.map((row) => row.fullName)).toEqual(["org/Connected", "me/Agent-Skills", "me/app", "org/docs", "skillful/web"]);
+  expect(ranked.map((row) => row.isLikely)).toEqual([true, true, false, false, false]);
+  expect(ranked[0].isConnected).toBe(true);
+});
+
+test("찾는 글은 대소문자를 가리지 않고 이름의 일부로 거른다", () => {
+  const rows: RepoCandidate[] = ["me/agent-skills", "me/app"].map(candidate);
+  expect(filterCandidates(rows, " SKILL ").map((row) => row.fullName)).toEqual(["me/agent-skills"]);
+  expect(filterCandidates(rows, "")).toHaveLength(2);
+});
+
+test("검색 낱말은 저장소 이름 글자만 남기고, 두 글자보다 짧으면 검색하지 않는다", () => {
+  expect(searchTermOf("skills user:evil")).toBe("skillsuserevil");
+  expect(searchTermOf("a b")).toBe("ab");
+  expect(searchTermOf("스 a")).toBe("");
+});
+
+test("버전 값은 기본 브랜치, 다른 브랜치, 태그, 커밋, 직접 적은 값으로 가린다", () => {
+  const kindOf = (value: string): VersionKind => versionKindOf(value, "main", ["main", "next"], ["v1"]);
+  expect(["", "main", "next", "v1", SHA, "f21d7ef"].map(kindOf)).toEqual([
+    VersionKind.DEFAULT, VersionKind.DEFAULT, VersionKind.BRANCH, VersionKind.TAG, VersionKind.COMMIT, VersionKind.CUSTOM,
+  ]);
+});
+
+test("버전 보기는 기본 브랜치, 목록에 없는 지금 값, 다른 브랜치, 태그 차례이고 엔진이 받지 않는 이름은 뺀다", () => {
+  const choices = versionChoicesOf({
+    defaultBranch: "main",
+    branches: ["main", "next", "bad name", "a..b"],
+    tags: ["v1", "next", "v1", "main"],
+    keep: [SHA, "", "next", SHA, "f21d7ef"],
+  });
+  expect(choices).toEqual([
+    { kind: VersionKind.DEFAULT, value: "", name: "main" },
+    { kind: VersionKind.COMMIT, value: SHA, name: "f21d7ef" },
+    { kind: VersionKind.CUSTOM, value: "f21d7ef", name: "f21d7ef" },
+    { kind: VersionKind.BRANCH, value: "next", name: "next" },
+    { kind: VersionKind.TAG, value: "v1", name: "v1" },
+  ]);
+});
+
+test("붙여 넣은 GitHub 주소에서 소유자/저장소만 남긴다", () => {
+  expect([
+    "https://github.com/soo-ai-agent/agent-skills", "http://www.github.com/me/app/", "github.com/me/app.git", " me/app ",
+    "https://github.com/me/app?tab=readme#top", "https://github.com/me/app/tree/main",
+  ].map(repoNameOf)).toEqual(["soo-ai-agent/agent-skills", "me/app", "me/app", "me/app", "me/app", "me/app"]);
+});
+
+test("저장된 연결과 고른 연결은 저장소, 버전, 그룹(차례 무관)이 같아야 같다", () => {
+  const saved = { repo: "me/skills", ref: SHA, groups: ["common", "web"] };
+  expect(isSameConnection(saved, { ...saved, groups: ["web", "common"] })).toBe(true);
+  expect(isSameConnection(saved, { ...saved, ref: "" })).toBe(false);
+  expect(isSameConnection(saved, { ...saved, groups: ["web"] })).toBe(false);
+  expect(isSameConnection(saved, { ...saved, repo: "" })).toBe(false);
+  // 끈 채로는 남은 버전과 그룹을 보지 않는다
+  expect(isSameConnection({ repo: "", ref: "", groups: [] }, { repo: "", ref: "v1", groups: ["web"] })).toBe(true);
+});
+
+test("GitHub 검색은 목록에 맞는 것이 없거나 목록이 한 쪽을 채웠을 때만 보낸다", () => {
+  expect([shouldSearchMore(30, 0), shouldSearchMore(30, 1), shouldSearchMore(100, 1), shouldSearchMore(0, 0)]).toEqual([true, false, true, true]);
+});
