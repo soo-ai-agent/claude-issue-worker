@@ -30,7 +30,7 @@ interface TabGroup {
 const ISSUE_GROUPS: readonly TabGroup[] = [
   { label: "개요", tabs: [["overview", "개요"]] },
   { label: "내용", tabs: [["body", "본문"], ["edit", "고치기"], ["plan", "계획"], ["prompt", "지시문"]] },
-  { label: "작업", tabs: [["relay", "역할별"], ["work", "작업"], ["activity", "활동"]] },
+  { label: "작업", tabs: [["relay", "역할별"], ["work", "작업"], ["commits", "커밋"], ["activity", "활동"]] },
   { label: "검증", tabs: [["test", "테스트"], ["review", "리뷰"], ["pr", "PR"]] },
   { label: "타임라인", tabs: [["timeline", "타임라인"]] },
 ];
@@ -55,7 +55,8 @@ export function IssueLayout(): JSX.Element {
   const issueNumber: number = Number(params.issueNumber);
   const detailQuery: UseQueryResult<IssueDetail, Error> = useGetIssueDetail(issueNumber);
   // 열린 탭이 본문에 더 자세히 그리는 값은 옆 패널에서 뺀다. 같은 값이 한 화면에 두 번 보이지 않게
-  const tab: string | undefined = useLocation().pathname.split("/").at(-1);
+  // 주소는 /issues/번호/탭 이고, 커밋 탭은 그 뒤에 커밋 번호가 더 붙는다
+  const tab: string | undefined = useLocation().pathname.split("/")[3];
   if (detailQuery.isPending) {
     return <QueryLoading />;
   }
@@ -75,6 +76,7 @@ export function IssueLayout(): JSX.Element {
   const tabItems: SubMenuItem[] = (activeGroup?.tabs ?? []).map(([name, label]: readonly [string, string]): SubMenuItem => ({
     to: issuePath(issueNumber, name),
     label: label,
+    isActive: (): boolean => name === tab,
   }));
   return (
     <>
@@ -93,24 +95,26 @@ export function IssueLayout(): JSX.Element {
         {tabItems.length > 1 ? <SubMenu items={tabItems} label={`${activeGroup?.label} 하위 탭`} level={2} /> : null}
       </div>
       <RefetchFailure isRefetchError={detailQuery.isRefetchError} />
-      <div className={styles.columns}>
+      {/* 커밋 탭은 목록과 diff 가 폭을 다 쓴다. 옆 요약은 뺀다 */}
+      <div className={styles.columns} data-wide={tab === "commits" ? "" : undefined}>
         <div className={styles.main}>
           <Outlet context={detail} />
         </div>
-        <aside className={styles.side}>
-          <dl className={styles.facts}>
-            {/* PR 탭은 연결된 PR 을 브랜치와 상태까지 더 자세히 보여 준다 */}
-            {tab === "pr" && detail.pullRequest !== null
-              ? null
-              : (
-                <>
-                  <dt>PR</dt>
-                  <dd>
-                    {detail.pullRequest === null
-                      ? <NoValue />
-                      : <a href={detail.pullRequest.html_url}>#{detail.pullRequest.number} {detail.pullRequest.title}</a>}
-                  </dd>
-                </>
+        {tab === "commits" ? null : (
+          <aside className={styles.side}>
+            <dl className={styles.facts}>
+              {/* PR 탭은 연결된 PR 을 브랜치와 상태까지 더 자세히 보여 준다 */}
+              {tab === "pr" && detail.pullRequest !== null
+                ? null
+                : (
+                  <>
+                    <dt>PR</dt>
+                    <dd>
+                      {detail.pullRequest === null
+                        ? <NoValue />
+                        : <a href={detail.pullRequest.html_url}>#{detail.pullRequest.number} {detail.pullRequest.title}</a>}
+                    </dd>
+                  </>
               )}
             <dt>마감</dt>
             <dd><DueDate milestone={detail.issue.milestone} isOpen={detail.issue.state === "open"} /></dd>
@@ -130,6 +134,7 @@ export function IssueLayout(): JSX.Element {
             <dd><IssueTime time={detail.issue.updated_at} /></dd>
           </dl>
         </aside>
+        )}
       </div>
     </>
   );
