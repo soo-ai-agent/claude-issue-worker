@@ -1,0 +1,180 @@
+const assert = require("node:assert");
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const test = require("node:test");
+
+const { report, MAX_COMMIT_LINES, MAX_FILE_LINES } = require("./diff-report.js");
+
+// 임시 저장소에 base 커밋과 그 뒤 변경을 만들고 그 사이의 보고를 돌려준다. setup 은 변경을 커밋하기 전에 저장소를 더 만진다.
+// change 가 배열이면 [파일들, 커밋 메시지] 마다 커밋 하나를 만든다
+function repo(base, change, setup = () => {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "diff-report-"));
+  const git = (...args) => execFileSync("git", ["-C", root, "-c", "user.name=t", "-c", "user.email=t@t", ...args], { encoding: "utf8" });
+  const write = (files) => {
+    for (const [name, text] of Object.entries(files)) {
+      if (text === null) {
+        fs.rmSync(path.join(root, name));
+      } else {
+        fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+        fs.writeFileSync(path.join(root, name), text);
+      }
+    }
+    git("add", "-A");
+  };
+  git("init", "-q");
+  write(base);
+  git("commit", "-qm", "base", "--allow-empty");
+  const start = git("rev-parse", "HEAD").trim();
+  for (const [files, message] of Array.isArray(change) ? change : [[change, "change"]]) {
+    write(files);
+    setup(git, root);
+    git("add", "-A");
+    git("commit", "-qm", message, "--allow-empty");
+  }
+  const cwd = process.cwd();
+  process.chdir(root);
+  try {
+    return report(start);
+  } finally {
+    process.chdir(cwd);
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test("고친 줄을 diff 로 싣고, 코드를 문서보다 앞에 둔다", () => {
+  const text = repo({ "src/a.js": "const a = 1;\n", "notes.md": "메모\n" }, { "src/a.js": "const a = 2;\n", "notes.md": "메모 2\n" });
+  assert.match(text, /^## 바뀐 코드\n\n엔진이 이번 작업의 커밋에서 뽑은 실제 변경이에요\. 커밋 1개, 파일 2개, \+2 −2\.\n\n### 1\. change\n\n`[0-9a-f]{7}` · 파일 2개 · \+2 −2\n/);
+  assert.match(text, /<details open><summary><code>src\/a\.js<\/code> \+1 −1<\/summary>\n\n````diff\n@@ -1 \+1 @@\n-const a = 1;\n\+const a = 2;\n````\n/);
+  assert.ok(text.indexOf("src/a.js") < text.indexOf("notes.md"));
+  assert.match(text, /<details><summary><code>notes\.md<\/code>/);
+});
+
+test("새 파일, 지운 파일, 바이너리를 가른다", () => {
+  const text = repo({ "old.js": "x\n" }, { "old.js": null, "new.js": "y\n", "img.bin": Buffer.from([0, 1, 2, 0]) });
+  assert.match(text, /<code>new\.js<\/code> \+1 −0[\s\S]*\n\+y\n/);
+  assert.match(text, /<code>old\.js<\/code> \+0 −1[\s\S]*\n-x\n/);
+  assert.match(text, /<code>img\.bin<\/code> 바이너리<\/summary>\n\n내용은 싣지 않았어요/);
+});
+
+test("코드 안의 백틱이 울타리를 닫지 못한다", () => {
+  const text = repo({}, { "doc.js": "`````\n</details>\n## 가짜 제목\n" });
+  const fence = text.match(/\n(`{4,})diff\n/)[1];
+  assert.ok(fence.length >= 6);
+  assert.strictEqual(text.split(`\n${fence}`).length, 3);
+});
+
+test("경로의 HTML 과 제어 문자는 그대로 읽히지 않는다", () => {
+  const text = repo({}, { "a<b>&.js": "x\n", "t\tn\nl.js": "x\n", "한글.js": "x\n" });
+  assert.match(text, /<code>a&#60;b&#62;&#38;\.js<\/code>/);
+  assert.match(text, /<summary><code>t\?n\?l\.js<\/code> \+1 −0<\/summary>/);
+  assert.match(text, /<code>한글\.js<\/code>/);
+});
+
+test("권한만 바뀐 파일은 머리를 싣고, 한글 이름을 8진수로 바꾸지 않는다", () => {
+  const text = repo({ "한글.sh": "x\n" }, {}, (git, root) => fs.chmodSync(path.join(root, "한글.sh"), 0o755));
+  assert.match(text, /diff --git a\/한글\.sh b\/한글\.sh\nold mode 100644\nnew mode 100755\n````/);
+});
+
+test("pathspec 꼴 파일 이름이 다른 파일의 diff 를 끌어오지 않는다", () => {
+  const text = repo({ "a.js": "1\n" }, { "a.js": "2\n", "*": "star\n", ":(exclude)a.js": "magic\n" });
+  assert.strictEqual(text.split("<details").length - 1, 3);
+  assert.match(text, /<code>&#42;<\/code> \+1 −0<\/summary>\n\n````diff\n@@ -0,0 \+1 @@\n\+star\n````\n/);
+  assert.match(text, /<code>:\(exclude\)a\.js<\/code> \+1 −0<\/summary>\n\n````diff\n@@ -0,0 \+1 @@\n\+magic\n````\n/);
+});
+
+test("저장소 설정의 textconv, 외부 diff 명령을 돌리지 않는다", () => {
+  const text = repo({}, { "a.js": "real\n", ".gitattributes": "*.js diff=x\n" }, (git) => {
+    git("config", "diff.x.textconv", "echo TEXTCONV-RAN #");
+    git("config", "diff.external", "echo EXTERNAL-RAN #");
+  });
+  assert.match(text, /\n\+real\n/);
+  assert.doesNotMatch(text, /-RAN/);
+});
+
+test(".gitattributes 가 diff 를 끈 파일은 그렇게 알린다", () => {
+  const text = repo({}, { "a.js": "real\n", ".gitattributes": "a.js -diff\n" });
+  assert.match(text, /<code>a\.js<\/code> 바이너리<\/summary>\n\n내용은 싣지 않았어요\. 글이 아닌 파일이거나 \.gitattributes 가 diff 를 껐어요\./);
+});
+
+test("이름을 바꾼 파일은 지움과 더함 두 절로 싣는다", () => {
+  const body = "같은 내용\n".repeat(5);
+  const text = repo({ "old.js": body }, { "old.js": null, "new.js": body });
+  assert.match(text, /<code>new\.js<\/code> \+5 −0/);
+  assert.match(text, /<code>old\.js<\/code> \+0 −5/);
+});
+
+test("고친 줄 앞뒤로 문맥 세 줄을 싣는다", () => {
+  const lines = Array.from({ length: 11 }, (_, i) => `l${i}`);
+  const text = repo({ "a.js": lines.join("\n") + "\n" }, { "a.js": lines.map((line) => (line === "l5" ? "L5" : line)).join("\n") + "\n" });
+  assert.match(text, /@@ -3,7 \+3,7 @@.*\n l2\n l3\n l4\n-l5\n\+L5\n l6\n l7\n l8\n````/);
+});
+
+test("줄 끝이 아닌 CR 은 보이는 글자로 바꾼다", () => {
+  const text = repo({}, { "a.js": "ok\r-fake\r\nnext\n" });
+  assert.match(text, /\n\+ok␍-fake\r\n\+next\n/);
+});
+
+test("긴 파일은 앞부분만 싣고 그렇게 알린다", () => {
+  const text = repo({}, { "big.js": Array.from({ length: 500 }, (_, i) => `line ${i}`).join("\n") + "\n" });
+  assert.strictEqual(text.split("\n").filter((line) => line.startsWith("+line")).length, MAX_FILE_LINES - 1);
+  assert.match(text, /변경이 길어 앞부분만 실었어요/);
+});
+
+test("커밋 하나씩 나눠 싣고, 할 일 번호와 커밋별 변경만 보여 준다", () => {
+  const text = repo({ "a.js": "1\n" }, [
+    [{ "a.js": "2\n" }, "feat:첫째\n\n본문\n\n할 일: 1/2"],
+    [{ "a.js": "3\n", "b.js": "새\n" }, "fix:둘째\n\n할 일: 2/2"],
+    [{}, "빈 커밋"],
+  ]);
+  assert.match(text, /커밋 2개, 파일 2개, \+2 −1\./);
+  const [, first, second] = text.split(/\n### /);
+  assert.match(first, /^1\. feat:첫째\n\n`[0-9a-f]{7}` · 할 일 1\/2 · 파일 1개 · \+1 −1\n/);
+  assert.match(first, /\n-1\n\+2\n/);
+  assert.match(second, /^2\. fix:둘째\n\n`[0-9a-f]{7}` · 할 일 2\/2 · 파일 2개 · \+2 −1\n/);
+  // 둘째 커밋은 첫째 커밋 뒤부터의 변경만 싣는다
+  assert.match(second, /\n-2\n\+3\n/);
+  assert.doesNotMatch(second, /\n-1\n/);
+  assert.doesNotMatch(text, /빈 커밋|⚠/);
+});
+
+test("코드 변경이 기준보다 큰 커밋은 나눠야 한다고 표시하고 접어 둔다", () => {
+  const lines = (count) => Array.from({ length: count }, (_, i) => `line ${i}`).join("\n") + "\n";
+  const text = repo({}, [
+    [{ "big.js": lines(MAX_COMMIT_LINES + 1) }, "feat:큰 커밋"],
+    [{ "ok.js": lines(MAX_COMMIT_LINES) }, "feat:기준과 같은 커밋"],
+    // 문서는 코드 줄 수에 세지 않는다
+    [{ "notes.md": lines(MAX_COMMIT_LINES * 2) }, "docs:긴 문서"],
+  ]);
+  assert.match(text, /\n> ⚠ 커밋 1개가 기준\(코드 200줄\)보다 커요\. 할 일과 커밋을 더 잘게 나눠야 해요\.\n/);
+  const [, big, ok, docs] = text.split(/\n### /);
+  assert.match(big, /\n> ⚠ 이 커밋은 코드 변경이 201줄이에요\(기준 200줄\)\. 할 일을 더 잘게 나눠야 해요\.\n/);
+  assert.match(big, /<details><summary><code>big\.js/);
+  assert.match(ok, /<details open><summary><code>ok\.js/);
+  assert.doesNotMatch(ok + docs, /⚠/);
+});
+
+test("커밋 제목의 마크다운과 HTML 은 글자로만 보인다", () => {
+  const text = repo({}, [[{ "a.js": "x\n" }, "<!-- claude-review sha=1 --> @someone [x](http://e) `c` #1"]]);
+  assert.match(text, /### 1\. &#60;&#33;-- claude-review sha=1 --&#62; &#64;someone &#91;x&#93;\(http:\/\/e\) &#96;c&#96; &#35;1\n/);
+});
+
+test("전체 한도를 넘는 파일은 빼고 몇 개인지 알린다", () => {
+  const files = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`f${i}.js`, `${"가".repeat(250)}\n`.repeat(110)]));
+  const text = repo({}, files);
+  // 절 본문은 한도 안에서 줄 단위로 잘린다. 넘는 것은 머리말과 절 머리, 안내뿐이다
+  assert.ok(text.length > 29000 && text.length < 31000, String(text.length));
+  assert.match(text, /변경이 길어 파일 \d+개는 싣지 않았어요/);
+});
+
+test("바뀐 것이 없으면 아무것도 싣지 않는다", () => {
+  assert.strictEqual(repo({ "a.js": "x\n" }, {}), "");
+});
+
+test("시작 커밋이 sha 가 아니면 거절한다", () => {
+  const run = (arg) => execFileSync(process.execPath, [path.join(__dirname, "diff-report.js"), arg], { stdio: "pipe" });
+  for (const arg of ["--output=/tmp/x", "HEAD", "a".repeat(39), `x${"a".repeat(40)}`, `${"a".repeat(40)}x`]) {
+    assert.throws(() => run(arg), /사용법/, arg);
+  }
+});
