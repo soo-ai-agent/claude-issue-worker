@@ -28,6 +28,8 @@ export interface SettingField {
   // CHECKBOX 가 켜졌을 때와 꺼졌을 때 적을 값
   readonly checkedValue?: string;
   readonly uncheckedValue?: string;
+  // 적으면 이 글을 단 접는 줄 안에 칸을 넣는다. 저장된 값이나 고친 것이 있으면 펼쳐 둔다
+  readonly fold?: string;
   // 잘못된 값이면 고칠 말을, 맞으면 null 을 돌려준다. 잘못된 값이 있으면 저장하지 않는다
   readonly check?: (value: string) => string | null;
 }

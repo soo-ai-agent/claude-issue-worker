@@ -154,3 +154,16 @@
 .form > div:not(:last-child) {
   margin-bottom: 0;
 }
+
+/* 대부분은 안 쓰는 칸을 접어 둔다 */
+.fold > summary {
+  width: fit-content;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.fold[open] > summary {
+  margin-bottom: var(--space-2);
+}
