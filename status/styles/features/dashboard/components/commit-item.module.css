@@ -60,6 +60,17 @@
   overflow-wrap: anywhere;
 }
 
+/* 커밋 페이지로 가는 링크. 제목이 길어도 오른쪽 끝에 남는다 */
+.page {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 24px;
+  margin-left: auto;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 .files {
   margin: var(--space-1) 0 var(--space-2) 22px;
   padding: 0;
