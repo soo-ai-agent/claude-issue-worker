@@ -38,6 +38,8 @@ WORKING_MAX_TIME: timedelta = timedelta(hours=2)
 WRITE_PERMISSIONS: tuple[str, ...] = ("admin", "write")
 
 MAX_COMMENTS_IN_PROMPT: int = 10
+# 마지막 착수 뒤에 사람이 단 코멘트는 위 한도와 따로 이만큼까지 싣는다. 워크플로 입력은 6만 5천 자까지라 끝없이 실을 수는 없다
+MAX_NEW_HUMAN_COMMENTS_IN_PROMPT: int = 20
 MAX_COMMENT_LENGTH: int = 2000
 
 ISSUE_QUERY: str = """
@@ -353,8 +355,8 @@ def is_working(issue: Issue, now: datetime) -> bool:
     return now - issue.working_since < WORKING_MAX_TIME
 
 
-def human_replied(comments: tuple[Comment, ...]) -> bool:
-    """마지막 "착수했어요" 나 "확인할게요" 뒤에 쓰기 권한자의 코멘트가 있는지 돌려줍니다.
+def comments_after_start(comments: tuple[Comment, ...]) -> tuple[Comment, ...]:
+    """마지막 "착수했어요" 나 "확인할게요" 뒤의 코멘트를 돌려줍니다.
 
     결과 코멘트나 실패 코멘트는 기준점이 아닙니다. 작업 중에 단 코멘트도 놓치지 않기 위해서입니다.
 
@@ -362,13 +364,25 @@ def human_replied(comments: tuple[Comment, ...]) -> bool:
         comments: 읽어도 되는 코멘트, 오래된 순.
 
     Returns:
-        기준점 뒤에 사람 코멘트가 있으면 True. 기준점이 없으면 대화 전체를 봅니다.
+        기준점 뒤의 코멘트. 기준점이 없으면 대화 전체.
     """
     comments_after_agent: tuple[Comment, ...] = comments
     for index, comment in enumerate(comments):
         if comment.from_agent and comment.body.startswith((START_MARK, QUESTION_MARK)):
             comments_after_agent = comments[index + 1:]
-    for comment in comments_after_agent:
+    return comments_after_agent
+
+
+def human_replied(comments: tuple[Comment, ...]) -> bool:
+    """마지막 "착수했어요" 나 "확인할게요" 뒤에 쓰기 권한자의 코멘트가 있는지 돌려줍니다.
+
+    Args:
+        comments: 읽어도 되는 코멘트, 오래된 순.
+
+    Returns:
+        기준점 뒤에 사람 코멘트가 있으면 True. 기준점이 없으면 대화 전체를 봅니다.
+    """
+    for comment in comments_after_start(comments):
         if not comment.from_agent:
             return True
     return False
@@ -422,6 +436,8 @@ def text_has_done_checklist(text: str) -> bool:
 def issue_prompt(issue: Issue) -> str:
     """일꾼에게 줄 작업 지시를 만듭니다.
 
+    마지막 착수 뒤에 사람이 단 코멘트는 이번에 반영할 요청이라, 그 사이에 에이전트 코멘트가 많이 끼어도 빠지지 않게 따로 싣습니다.
+
     Args:
         issue: 착수할 이슈.
 
@@ -431,8 +447,14 @@ def issue_prompt(issue: Issue) -> str:
     prompt: str = f"{issue.title}\n\n{issue.body}".strip()
     if not issue.comments:
         return prompt
+    new_human_comments: list[Comment] = [comment for comment in comments_after_start(issue.comments) if not comment.from_agent]
+    new_human_comments = new_human_comments[-MAX_NEW_HUMAN_COMMENTS_IN_PROMPT:]
+    recent_comments: tuple[Comment, ...] = issue.comments[-MAX_COMMENTS_IN_PROMPT:]
     lines: list[str] = ["", "", "## 이슈 대화 (오래된 순, 아래가 최신)", ""]
-    for comment in issue.comments[-MAX_COMMENTS_IN_PROMPT:]:
+    for comment in issue.comments:
+        # 같은 글이 두 번 달렸을 수 있어 값이 아니라 그 코멘트 자체인지로 가린다
+        if not any(comment is kept for kept in (*recent_comments, *new_human_comments)):
+            continue
         who: str = f"사람({comment.login})"
         if comment.from_agent:
             who = "에이전트"
