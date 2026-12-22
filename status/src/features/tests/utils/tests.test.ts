@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { TestVerdict } from "@/features/tests/types/tests";
-import { commentOfRun, durationText, prOfTestRun, testRows, verdictCounts, verdictOfComment } from "@/features/tests/utils/tests";
+import { captureTitle, commentOfRun, durationText, prOfTestRun, testRows, verdictCounts, verdictOfComment } from "@/features/tests/utils/tests";
 import type { Comment, WorkflowRun } from "@/types/github";
 
 function run(over: Partial<WorkflowRun>): WorkflowRun {
@@ -48,4 +48,11 @@ describe("tests", () => {
     expect(durationText(run({}), 0)).toBe("3분 20초");
     expect(durationText(run({ status: "in_progress" }), Date.parse("2026-01-01T00:00:45Z"))).toBe("45초");
   });
+});
+
+it("캡처 경로의 폴더 이름을 읽기 쉬운 글로 바꾼다", () => {
+  expect(captureTitle("cart-장바구니-화면에-제목이-보인다/test-finished-1.png")).toBe("cart 장바구니 화면에 제목이 보인다");
+  expect(captureTitle("a/b-c/x.png")).toBe("b c");
+  // 폴더 없이 올린 그림은 파일 이름만 보여 준다
+  expect(captureTitle("result.png")).toBeNull();
 });

@@ -14,7 +14,7 @@ import { PrPicker, usePickedPr } from "@/features/tests/components/pr-picker";
 import { useGetTestResult } from "@/features/tests/hooks/use-get-test-result";
 import { type TestRows, useGetTestRows } from "@/features/tests/hooks/use-get-test-rows";
 import type { TestResult, TestVerdict } from "@/features/tests/types/tests";
-import { VERDICT_TEXT, VERDICT_TONE, verdictOfWord } from "@/features/tests/utils/tests";
+import { VERDICT_TEXT, VERDICT_TONE, captureTitle, verdictOfWord } from "@/features/tests/utils/tests";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/tests/tests.module.css";
 
@@ -26,6 +26,7 @@ function CaptureImage({ pr, at, name }: { readonly pr: number; readonly at: stri
     staleTime: Infinity,
   });
   const [url, setUrl] = useState<string | null>(null);
+  const title: string | null = captureTitle(name);
   useEffect(() => {
     if (blobQuery.data === undefined) {
       return;
@@ -38,8 +39,11 @@ function CaptureImage({ pr, at, name }: { readonly pr: number; readonly at: stri
     <figure className={styles.capture}>
       {url === null
         ? <div className={styles.captureEmpty}>{blobQuery.isError ? "그림을 읽지 못했어요." : "불러오는 중"}</div>
-        : <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt={`${name} 화면 캡처`} loading="lazy" /></a>}
-      <figcaption>{name}</figcaption>
+        : <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt={`${title ?? name} 화면 캡처`} loading="lazy" /></a>}
+      <figcaption>
+        {title === null ? null : <span className={styles.captureTitle}>{title}</span>}
+        <span>{name}</span>
+      </figcaption>
     </figure>
   );
 }

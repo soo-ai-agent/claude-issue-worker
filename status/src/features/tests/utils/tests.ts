@@ -106,3 +106,14 @@ export function durationText(run: WorkflowRun, now: number): string {
   const minutes: number = Math.floor(seconds / 60);
   return minutes === 0 ? `${seconds}초` : `${minutes}분 ${seconds % 60}초`;
 }
+
+/**
+ * 캡처 파일 경로에서 사람이 읽을 이름을 만듭니다. 화면 테스트 도구는 「<테스트 이름을 - 로 이은 폴더>/<파일>」 로 남겨요.
+ *
+ * @param name - "cart-장바구니-화면에-제목이-보인다/test-finished-1.png" 같은 경로.
+ * @returns 폴더 이름의 - 를 띄어쓰기로 바꾼 글. 폴더가 없으면 null.
+ */
+export function captureTitle(name: string): string | null {
+  const folder: string | undefined = name.split("/").at(-2);
+  return folder === undefined || folder === "" ? null : folder.replaceAll("-", " ");
+}

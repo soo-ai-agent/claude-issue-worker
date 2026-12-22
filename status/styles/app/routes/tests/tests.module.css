@@ -341,10 +341,18 @@
 }
 
 .capture figcaption {
+  display: grid;
+  gap: 2px;
   padding: var(--space-2);
   overflow-wrap: anywhere;
   font-size: 12px;
   color: var(--data-2);
+}
+
+.captureTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--data);
 }
 
 /* 개요 맨 위의 한 줄 판정. 배지와 시각, 링크를 글줄 안에 나란히 둔다 */
