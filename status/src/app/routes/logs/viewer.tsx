@@ -11,9 +11,10 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { LOGS_PATH } from "@/config/dashboard";
+import { LOGS_PATH, issuePath } from "@/config/dashboard";
 import { statusOfRun } from "@/features/dashboard/utils/status-tone";
-import { TargetLink, roleName } from "@/features/logs/components/log-parts";
+import { IssueLink, TargetLink, roleName } from "@/features/logs/components/log-parts";
+import { type LogIssues, useGetLogIssues } from "@/features/logs/hooks/use-get-log-issues";
 import { useGetLogRuns } from "@/features/logs/hooks/use-get-log-runs";
 import { useGetLogText } from "@/features/logs/hooks/use-get-log-text";
 import { useGetLogs } from "@/features/logs/hooks/use-get-logs";
@@ -24,7 +25,7 @@ import {
 import { type LogSection, STAGE_PATTERN, lastSections, lineKind, splitSections, tidyRemoteLines } from "@/features/logs/utils/sections";
 import { type LogFact, type LogSummary, summarizeLog } from "@/features/logs/utils/summary";
 import { shortenRunnerPath } from "@/features/logs/utils/paths";
-import { parseRunTarget } from "@/features/logs/utils/rows";
+import { baseIssueOf, parseRunTarget } from "@/features/logs/utils/rows";
 import { LogBody } from "@/features/workspace/components/full-log-view";
 import type { WorkflowRun } from "@/types/github";
 import { clockText, fullTimeText } from "@/utils/time";
@@ -52,17 +53,23 @@ function spanText(started: string, finished: string): string {
   return minutes === 0 ? `${seconds}초` : `${minutes}분 ${seconds % 60}초`;
 }
 
-/** 제목 아래 한 줄: 대상 · 결과 · 시각(걸린 시간) · n번째 시도 · 크기. 역할은 제목에 있어 빼고, 없는 값은 건너뛰어요. */
+/** 제목 아래 한 줄: 기반 이슈 · 대상 · 결과 · 시각(걸린 시간) · n번째 시도 · 크기. 역할은 제목에 있어 빼고, 없는 값은 건너뛰어요. */
 function MetaLine({ file, header }: { file: LogFile; header: LogHeader | null }): JSX.Element {
   const runsQuery: UseQueryResult<Map<number, WorkflowRun>, Error> = useGetLogRuns();
   const run: WorkflowRun | undefined = runsQuery.data?.get(file.runId);
   // 목록과 같이 머리말이 먼저, 없으면 실행 이름에서 읽어요. 대화로 작업은 실행 이름에만 있어요
   const target: LogRowTarget | null = parseTarget(header?.target ?? null) ?? (run === undefined ? null : parseRunTarget(run.display_title));
+  // PR 로 돈 테스터·리뷰어도 어느 이슈의 일인지 먼저 보여 줘요. 이슈는 대시보드로, PR 은 GitHub 으로 가요
+  const issues: LogIssues = useGetLogIssues();
+  const issue: number | null = baseIssueOf(header, target, issues.issueOfPull);
   const status = header === null || header.status === "" ? null : statusOfRun({ status: "completed", conclusion: header.status });
   const started: string = header?.started ?? "";
   const finished: string = header?.finished ?? "";
   const parts: { key: string; node: ReactNode }[] = [
-    ...(target === null ? [] : [{ key: "target", node: <TargetLink target={target} /> }]),
+    ...(issue === null
+      ? []
+      : [{ key: "issue", node: <IssueLink number={issue} title={issues.titleOf(issue)} to={issuePath(issue, "overview")} /> }]),
+    ...(target === null || (target.kind === "issue" && issue !== null) ? [] : [{ key: "target", node: <TargetLink target={target} /> }]),
     ...(status === null ? [] : [{ key: "status", node: <StatusBadge tone={status.tone} label={status.label} /> }]),
     ...(started === ""
       ? []

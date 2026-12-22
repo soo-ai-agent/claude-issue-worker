@@ -31,6 +31,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px var(--space-2);
+  /* 이슈 제목까지 한 줄에 들어가게 문단 너비 제한을 풀어요 */
+  max-width: none;
   margin: 0 0 var(--space-3);
   color: var(--ink-2);
   font-size: 14px;

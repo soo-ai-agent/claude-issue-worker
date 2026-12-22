@@ -11,19 +11,20 @@ import { RefetchFailure } from "@/components/query/refetch-failure";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { logPath } from "@/config/dashboard";
-import { ROLES, type Role } from "@/config/engine";
+import { ROLES, type Role, RoleKey } from "@/config/engine";
 import { statusOfRun } from "@/features/dashboard/utils/status-tone";
-import { NoLogs, roleName, targetHrefOf } from "@/features/logs/components/log-parts";
+import { IssueLink, NoLogs, roleName, targetHrefOf } from "@/features/logs/components/log-parts";
+import { type LogIssues, useGetLogIssues } from "@/features/logs/hooks/use-get-log-issues";
 import { useGetLogRuns } from "@/features/logs/hooks/use-get-log-runs";
 import { useGetLogSummaries } from "@/features/logs/hooks/use-get-log-summaries";
 import { useGetLogs } from "@/features/logs/hooks/use-get-logs";
 import type { LogDay, LogFile, LogHeader, LogList, LogRow, LogRowTarget } from "@/features/logs/types/logs";
 import { parseLog, runKeyOf } from "@/features/logs/utils/logs";
 import {
-  NO_DAY_LABEL, filterRowsByTarget, groupRowsByDay, isPeriodicRole, isUnreadRow, logRowsOf, parseTargetKey, rowsMaybeForTarget,
+  NO_DAY_LABEL, createdPullOf, filterRowsByTarget, groupRowsByDay, isPeriodicRole, isUnreadRow, logRowsOf, parseTargetKey, rowsMaybeForTarget,
   targetKeyOf, targetLabelOf,
 } from "@/features/logs/utils/rows";
-import type { LogSummary } from "@/features/logs/utils/summary";
+import { type LogSummary, issueNumbersOf } from "@/features/logs/utils/summary";
 import type { WorkflowRun } from "@/types/github";
 import { clockText, fullTimeText } from "@/utils/time";
 import styles from "@styles/components/ui/data-table.module.css";
@@ -32,6 +33,8 @@ import list from "@styles/app/routes/logs/list.module.css";
 
 const ALL: string = "all";
 const COLUMN_COUNT: number = 6;
+// 주기 점검 줄에 이 수까지만 이슈 번호를 적고 나머지는 「외 n개」로 줄여요
+const MAX_PERIODIC_ISSUES: number = 4;
 
 type Summaries = Map<string, LogSummary | null | undefined>;
 
@@ -76,6 +79,13 @@ function ResultCell({ row, summaries }: { row: LogRow; summaries: Summaries }): 
   );
 }
 
+interface RowProps {
+  readonly row: LogRow;
+  readonly params: URLSearchParams;
+  readonly issues: LogIssues;
+  readonly periodicIssuesOf: (row: LogRow) => number[];
+}
+
 /** 대상 자체의 화면이에요. 이슈와 대화는 대시보드, PR 은 GitHub 으로 가요. */
 function TargetOpenLink({ target }: { target: LogRowTarget }): JSX.Element {
   const label: string = `${targetLabelOf(target)} 열기`;
@@ -85,11 +95,49 @@ function TargetOpenLink({ target }: { target: LogRowTarget }): JSX.Element {
     : <a className={list.open} href={href.to} aria-label={label} title={label}>↗</a>;
 }
 
-function TargetCell({ row, params }: { row: LogRow; params: URLSearchParams }): JSX.Element | null {
+/** 주기 점검은 이슈 여럿을 다뤄요. 「이슈 #13, #15」 처럼 번호만 적어요. */
+function PeriodicIssues({ numbers }: { numbers: readonly number[] }): JSX.Element | null {
+  if (numbers.length === 0) {
+    // 줄표를 그리면 빠진 데이터처럼 보여요
+    return null;
+  }
+  const rest: number = numbers.length - MAX_PERIODIC_ISSUES;
+  return (
+    <span className={list.ink}>
+      이슈 <span className="data">{numbers.slice(0, MAX_PERIODIC_ISSUES).map((number: number) => `#${number}`).join(", ")}</span>
+      {rest > 0 ? <> 외 <span className="data">{rest}</span>개</> : null}
+    </span>
+  );
+}
+
+function TargetCell({ row, params, issues, periodicIssuesOf }: RowProps): JSX.Element | null {
   const target: LogRowTarget | null = row.target;
   if (target === null) {
-    // 주기 점검은 대상 하나를 다루지 않아요. 줄표를 그리면 빠진 데이터처럼 보여요
-    return row.isPeriodic ? null : <NoValue />;
+    return row.isPeriodic ? <PeriodicIssues numbers={periodicIssuesOf(row)} /> : <NoValue />;
+  }
+  if (row.issue !== null) {
+    // 기반 이슈가 먼저예요. PR 로 돈 테스터·리뷰어 줄은 PR 번호를 뒤에 작게 둬요
+    const issue: LogRowTarget = { kind: "issue", number: row.issue };
+    const title: string | null = issues.titleOf(row.issue);
+    return (
+      <span className={list.target}>
+        <IssueLink
+          number={row.issue}
+          title={title}
+          to={searchWith(params, "target", targetKeyOf(issue))}
+          oneLine
+          label={`${targetLabelOf(issue)}${title === null ? "" : ` ${title}`} 로그만 보기`}
+        />
+        <TargetOpenLink target={issue} />
+        {target.kind === "pr"
+          ? (
+            <a className={list.pull} href={targetHrefOf(target).to} aria-label={`${targetLabelOf(target)} GitHub 에서 열기`}>
+              PR <span className="data-muted">#{target.number}</span>
+            </a>
+          )
+          : null}
+      </span>
+    );
   }
   return (
     <span className={list.target}>
@@ -114,7 +162,7 @@ function RoleCell({ row }: { row: LogRow }): JSX.Element {
   );
 }
 
-function LogRowView({ row, summaries, params }: { row: LogRow; summaries: Summaries; params: URLSearchParams }): JSX.Element {
+function LogRowView({ row, summaries, ...rest }: RowProps & { summaries: Summaries }): JSX.Element {
   const status = row.state === null ? null : statusOfRun(row.state);
   return (
     <tr>
@@ -124,7 +172,7 @@ function LogRowView({ row, summaries, params }: { row: LogRow; summaries: Summar
           : <time dateTime={row.started} title={fullTimeText(row.started)}>{clockText(row.started)}</time>}
       </td>
       <td><RoleCell row={row} /></td>
-      <td><TargetCell row={row} params={params} /></td>
+      <td><TargetCell row={row} {...rest} /></td>
       <td>{status === null ? <NoValue /> : <StatusBadge tone={status.tone} label={status.label} />}</td>
       <td><ResultCell row={row} summaries={summaries} /></td>
       <td>
@@ -169,9 +217,35 @@ function headerReader(queryClient: QueryClient): (file: LogFile) => LogHeader | 
   };
 }
 
+/**
+ * 닫힌 PR 은 보드에 없어요. 일꾼 로그의 「PR #18 생성됨 (claude/issue-17 → main)」 줄로 PR 과 이슈를 이어요.
+ * 요약 훅이 캐시에 둔 원문만 봐서 요청이 늘지 않아요. 로그의 대상이 그 이슈일 때만 믿어요.
+ */
+function createdPullsReader(queryClient: QueryClient, files: readonly LogFile[]): (pullNumber: number) => number | null {
+  const headerOf = headerReader(queryClient);
+  const issues: Map<number, number> = new Map();
+  for (const file of files.filter((found: LogFile) => found.role === RoleKey.WORK)) {
+    const text: string | undefined = queryClient.getQueryData<string>(logsQueryKeys.text(logPathOf(file, "log")));
+    const created = text === undefined ? null : createdPullOf(text);
+    if (created !== null && headerOf(file)?.target === `issue#${created.issue}`) {
+      issues.set(created.pull, created.issue);
+    }
+  }
+  return (pullNumber: number): number | null => issues.get(pullNumber) ?? null;
+}
+
+/** 주기 점검 줄이 다룬 이슈 번호예요. 요약 훅이 캐시에 둔 원문에서 읽어 요청이 늘지 않아요. */
+function periodicIssuesReader(queryClient: QueryClient): (row: LogRow) => number[] {
+  return (row: LogRow): number[] => issueNumbersOf(row.files.flatMap((file: LogFile) => {
+    const text: string | undefined = queryClient.getQueryData<string>(logsQueryKeys.text(logPathOf(file, "log")));
+    return text === undefined ? [] : parseLog(text).lines;
+  }));
+}
+
 export function LogListRoute(): JSX.Element {
   const [searchParams] = useSearchParams();
   const queryClient: QueryClient = useQueryClient();
+  const issues: LogIssues = useGetLogIssues();
   const logsQuery: UseQueryResult<LogList, Error> = useGetLogs();
   const runsQuery: UseQueryResult<Map<number, WorkflowRun>, Error> = useGetLogRuns();
   const role: string = ROLES.some((found: Role) => found.key === searchParams.get("role")) ? searchParams.get("role") as string : ALL;
@@ -184,7 +258,10 @@ export function LogListRoute(): JSX.Element {
     role === ALL ? showPeriodic || !isPeriodicRole(file.role) : file.role === role);
   const target: LogRowTarget | null = parseTargetKey(searchParams.get("target"));
   const targetKey: string | null = target === null ? null : targetKeyOf(target);
-  const allRows: LogRow[] = logRowsOf(files, runsQuery.data ?? new Map(), headerReader(queryClient), role === ALL);
+  // 일꾼 로그는 다른 역할 탭에서도 PR 을 이슈와 이어 줘요
+  const issueOfCreatedPull = createdPullsReader(queryClient, logsQuery.data?.files ?? []);
+  const issueOfPull = (pullNumber: number): number | null => issues.issueOfPull(pullNumber) ?? issueOfCreatedPull(pullNumber);
+  const allRows: LogRow[] = logRowsOf(files, runsQuery.data ?? new Map(), headerReader(queryClient), role === ALL, issueOfPull);
   // 거를 때는 남을 줄과 대상을 아직 모르는 줄의 머리말을 읽어요. 요약도 거른 줄에서 골라요
   // ponytail: 한 번에 SUMMARY_ROWS 개씩 읽어요. 읽어서 대상이 다른 줄은 빠지고 다음 줄을 읽어요
   const candidates: LogRow[] = rowsMaybeForTarget(allRows, targetKey);
@@ -251,7 +328,14 @@ export function LogListRoute(): JSX.Element {
                       <th scope="colgroup" colSpan={COLUMN_COUNT}>{day.label}</th>
                     </tr>
                     {day.rows.filter((row: LogRow) => day.label !== NO_DAY_LABEL || !isUnreadRow(row)).map((row: LogRow) => (
-                      <LogRowView key={row.key} row={row} summaries={summaries} params={searchParams} />
+                      <LogRowView
+                        key={row.key}
+                        row={row}
+                        summaries={summaries}
+                        params={searchParams}
+                        issues={issues}
+                        periodicIssuesOf={periodicIssuesReader(queryClient)}
+                      />
                     ))}
                     {day.label === NO_DAY_LABEL && day.rows.some(isUnreadRow)
                       ? <UnreadRows rows={day.rows.filter(isUnreadRow)} />

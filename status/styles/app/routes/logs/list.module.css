@@ -16,8 +16,30 @@
   gap: 6px;
 }
 
+/* 기반 이슈 뒤에 작게 두는 PR 번호. 「PR」은 문구, 번호는 데이터 */
+.pull {
+  flex: none;
+  color: var(--ink-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* 좁은 화면에서는 PR 번호를 아랫줄로 내려 칸 너비를 「이슈 #17 ↗」 만큼만 써요 */
+@media (max-width: 600px) {
+  .target {
+    display: inline-grid;
+    grid-template-columns: max-content max-content;
+    justify-content: start;
+  }
+
+  .pull {
+    grid-column: 1 / -1;
+  }
+}
+
 /* 대상 화면으로 가는 작은 화살표 */
 .open {
+  flex: none;
   color: var(--ink-3);
   font-size: 12px;
   text-decoration: none;

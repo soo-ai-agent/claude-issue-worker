@@ -7,6 +7,7 @@ import { REPOSITORY, issuePath, workspacePath } from "@/config/dashboard";
 import { ROLES, type Role } from "@/config/engine";
 import type { LogRowTarget } from "@/features/logs/types/logs";
 import { targetLabelOf } from "@/features/logs/utils/rows";
+import styles from "@styles/features/logs/components/log-parts.module.css";
 
 // 엔진 저장소의 설치 문서. 착수·리뷰어 워크플로에 contents: write 를 주는 법이 있다
 export const LOGS_DOCS_URL: string = "https://github.com/soo-ai-agent/claude-issue-worker/blob/main/docs/flow.md#실행-로그";
@@ -33,6 +34,28 @@ export function TargetLink({ target }: { target: LogRowTarget | null }): JSX.Ele
   }
   const href = targetHrefOf(target);
   return href.inApp ? <Link to={href.to}>{targetLabelOf(target)}</Link> : <a href={href.to}>{targetLabelOf(target)}</a>;
+}
+
+/**
+ * 「이슈 #17 제목」 링크예요.
+ *
+ * @param title - 보드에서 읽은 이슈 제목. 모르면 null 이고 번호만 그려요.
+ * @param label - 링크 이름을 따로 줄 때(목록의 「… 로그만 보기」).
+ * @param oneLine - 참이면 긴 제목을 한 줄로 자르고 title 로 다 보여 줘요(목록). 아니면 줄을 바꿔 다 보여 줘요.
+ */
+export function IssueLink({ number, title, to, label, oneLine }: {
+  number: number;
+  title: string | null;
+  to: string;
+  label?: string;
+  oneLine?: boolean;
+}): JSX.Element {
+  return (
+    <Link className={styles.issue} to={to} aria-label={label} title={oneLine ? title ?? undefined : undefined}>
+      <span className={styles.issueNumber}>이슈 <span className="data">#{number}</span></span>
+      {title === null ? null : <span className={`data ${oneLine ? styles.oneLine : ""}`}>{title}</span>}
+    </Link>
+  );
 }
 
 /** 로그가 아직 없을 때. 엔진을 새로 받은 뒤 다음 실행부터 쌓이고, 일부 워크플로는 권한을 바꿔야 해요. */
