@@ -17,7 +17,10 @@ const STAGE_DESCRIPTION: Record<Stage, string> = {
   [Stage.PERSON]: "재작업이 상한(.github/claude.yml 의 CLAUDE_MAX_ROUNDS, 기본 3번)을 넘거나 실행이 실패하면 멈추고 사람을 기다려요.",
 };
 
-function FlowStep({ stage, cards }: { stage: Stage; cards: readonly IssueCard[] }): JSX.Element {
+// 홈에서는 시작 전과 닫힘의 이슈를 아래 구획(다음 차례, 최근 끝난 일)이 보여 준다. 여기서는 수만 보여 준다
+const COUNT_ONLY_STAGES: readonly Stage[] = [Stage.QUEUE, Stage.CLOSED];
+
+function FlowStep({ stage, cards, countOnly }: { stage: Stage; cards: readonly IssueCard[]; countOnly: boolean }): JSX.Element {
   const stageCards: IssueCard[] = cards.filter((card: IssueCard) => card.state.stage === stage);
   return (
     <li className={styles.step} data-busy={stageCards.length > 0}>
@@ -25,7 +28,7 @@ function FlowStep({ stage, cards }: { stage: Stage; cards: readonly IssueCard[] 
       <h4 className={styles.stage}>{STAGE_TEXT[stage]} <span className={styles.count}>{stageCards.length}</span></h4>
       <p className={styles.description}>{STAGE_DESCRIPTION[stage]}</p>
       <ul className={styles.issues}>
-        {stageCards.map((card: IssueCard) => (
+        {(countOnly ? [] : stageCards).map((card: IssueCard) => (
           <li key={card.issue.number}>
             <Link to={issuePath(card.issue.number, "overview")} data-progress={card.state.progress}>
               #{card.issue.number} {card.issue.title}
@@ -37,11 +40,17 @@ function FlowStep({ stage, cards }: { stage: Stage; cards: readonly IssueCard[] 
   );
 }
 
-/** 이슈가 지나는 단계마다 누가 무엇을 하는지와, 지금 그 단계에 있는 이슈를 그립니다. */
-export function AutomationFlow({ cards }: { cards: readonly IssueCard[] }): JSX.Element {
+/**
+ * 이슈가 지나는 단계마다 누가 무엇을 하는지와, 지금 그 단계에 있는 이슈를 그립니다.
+ *
+ * @param compact - 참이면 시작 전과 닫힘 단계는 이슈 목록 없이 수만 보여 줘요(홈).
+ */
+export function AutomationFlow({ cards, compact = false }: { cards: readonly IssueCard[]; compact?: boolean }): JSX.Element {
   return (
     <ol className={styles.flow}>
-      {FLOW_STAGES.map((stage: Stage) => <FlowStep key={stage} stage={stage} cards={cards} />)}
+      {FLOW_STAGES.map((stage: Stage) => (
+        <FlowStep key={stage} stage={stage} cards={cards} countOnly={compact && COUNT_ONLY_STAGES.includes(stage)} />
+      ))}
     </ol>
   );
 }

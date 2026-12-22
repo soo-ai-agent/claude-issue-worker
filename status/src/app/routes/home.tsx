@@ -10,7 +10,8 @@ import { DueDate } from "@/components/ui/due-date";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, NEW_ISSUE_PATH, issuePath } from "@/config/dashboard";
+import { ISSUES_PERSON_PATH, NEW_ISSUE_PATH, issuePath } from "@/config/dashboard";
+import { AutomationFlow } from "@/features/dashboard/components/automation-flow";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { useGetDispatchWorkflow } from "@/features/dashboard/hooks/use-get-dispatch-workflow";
@@ -26,13 +27,6 @@ import styles from "@styles/app/routes/home.module.css";
 
 // ponytail: 끝난 이슈는 최근 몇 개만. 전부는 이슈 목록에서 본다
 const RECENT_DONE_COUNT: number = 3;
-
-interface Tile {
-  readonly label: string;
-  readonly count: number;
-  readonly to: string;
-  readonly attention: boolean;
-}
 
 /** 사람이 할 일 한 줄. 사람 확인은 개요로, 병합 대기는 PR 탭으로 보낸다 */
 function TodoRow({ card }: { card: IssueCardData }): JSX.Element {
@@ -73,12 +67,7 @@ export function HomeRoute(): JSX.Element {
   const isAutomationOn: boolean | null = workflowQuery.isSuccess ? workflowQuery.data.state === "active" : null;
   const headline: HomeHeadline = homeHeadline(cards, isAutomationOn);
   const idle: NowLine | undefined = nowLines(cards, boardQuery.data.runs).find((line: NowLine) => line.issueNumber === null);
-  const tiles: Tile[] = [
-    { label: "처리 중", count: active.length, to: ISSUES_FLOW_PATH, attention: false },
-    { label: "시작 전", count: queue.length, to: ISSUES_PATH, attention: false },
-    { label: "사람 확인", count: byStage([Stage.PERSON]).length, to: ISSUES_PERSON_PATH, attention: true },
-    { label: "병합 대기", count: byStage([Stage.CI, Stage.MERGE]).length, to: ISSUES_FLOW_PATH, attention: true },
-  ];
+  const stopped: number = byStage([Stage.PERSON]).length;
   return (
     <section>
       <PageHeader title="홈" description="Claude 에게 맡긴 일이 지금 어떤지 한눈에 봐요.">
@@ -97,16 +86,22 @@ export function HomeRoute(): JSX.Element {
         </Link>
       </div>
 
-      <ul className={styles.tiles} aria-label="이슈 수">
-        {tiles.map((tile: Tile) => (
-          <li key={tile.label}>
-            <Link className={styles.tile} to={tile.to} data-attention={tile.attention && tile.count > 0 ? "" : undefined}>
-              <span>{tile.label}</span>
-              <strong className="data">{tile.count}</strong>
-            </Link>
+      <Section
+        title="어떻게 돌고 있나요"
+        description="이슈는 왼쪽에서 오른쪽으로 나아가요. 칸마다 누가 무엇을 하는지와, 지금 그 단계에 있는 이슈를 보여 줘요."
+        card={false}
+      >
+        <AutomationFlow cards={cards} compact />
+        <ul className={styles.notes}>
+          <li>테스트, 리뷰, CI 가 실패하면 작업 단계로 돌아가요.</li>
+          <li>
+            재작업이 상한을 넘으면 멈추고 사람을 기다려요.
+            {stopped === 0
+              ? null
+              : <> 지금 <Link to={ISSUES_PERSON_PATH}>멈춘 이슈 <span className="data">{stopped}</span>개</Link>가 있어요.</>}
           </li>
-        ))}
-      </ul>
+        </ul>
+      </Section>
 
       {todos.length === 0 ? null : (
         <Section title="내가 할 일" description="Claude 가 사람을 기다리고 있어요. 여기만 처리하면 다시 굴러가요." card={false}>
