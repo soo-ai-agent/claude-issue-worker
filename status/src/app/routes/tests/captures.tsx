@@ -11,15 +11,15 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY, TESTS_PATH } from "@/config/dashboard";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker, usePickedPr } from "@/features/tests/components/pr-picker";
-import { useGetTestResult } from "@/features/tests/hooks/use-get-test-result";
+import { useGetTestFile, useGetTestResult } from "@/features/tests/hooks/use-get-test-result";
 import { type TestRows, useGetTestRows } from "@/features/tests/hooks/use-get-test-rows";
 import type { TestResult, TestVerdict } from "@/features/tests/types/tests";
-import { VERDICT_TEXT, VERDICT_TONE, captureTitle, verdictOfWord } from "@/features/tests/utils/tests";
+import { type TestStep, VERDICT_TEXT, VERDICT_TONE, captureTitle, stepOfCapture, testStepsOf, verdictOfWord } from "@/features/tests/utils/tests";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/tests/tests.module.css";
 
 // 저장소가 비공개일 수 있어 그림도 토큰으로 받아 그린다
-function CaptureImage({ pr, at, name }: { readonly pr: number; readonly at: string; readonly name: string }): JSX.Element {
+function CaptureImage({ pr, at, name, step }: { readonly pr: number; readonly at: string; readonly name: string; readonly step: TestStep | null }): JSX.Element {
   const blobQuery: UseQueryResult<Blob, Error> = useQuery({
     queryKey: testQueryKeys.capture(pr, at, name),
     queryFn: () => fetchCapture(pr, name),
@@ -41,7 +41,9 @@ function CaptureImage({ pr, at, name }: { readonly pr: number; readonly at: stri
         ? <div className={styles.captureEmpty}>{blobQuery.isError ? "그림을 읽지 못했어요." : "불러오는 중"}</div>
         : <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt={`${title ?? name} 화면 캡처`} loading="lazy" /></a>}
       <figcaption>
-        {title === null ? null : <span className={styles.captureTitle}>{title}</span>}
+        {/* 보고에서 찾은 테스트 이름이 가장 읽기 쉽다. 못 찾으면 폴더 이름을 풀어 쓴다 */}
+        {step === null && title === null ? null : <span className={styles.captureTitle}>{step?.name ?? title}</span>}
+        {step === null ? null : <span className={styles.captureSteps}><span className={styles.captureLabel}>하는 일</span> {step.steps}</span>}
         <span>{name}</span>
       </figcaption>
     </figure>
@@ -73,6 +75,8 @@ export function TestCapturesRoute(): JSX.Element {
     .toSorted((a: number, b: number) => b - a);
   const [picked, pick] = usePickedPr(prs);
   const resultQuery: UseQueryResult<TestResult | null, Error> = useGetTestResult(picked);
+  // 테스트가 무엇을 하는지는 테스터 보고의 「쓴 테스트」 표에 있다
+  const reportQuery: UseQueryResult<string | null, Error> = useGetTestFile(resultQuery.data ? picked : null, resultQuery.data?.at ?? "", "report.md");
   if (tests.isPending) {
     return <QueryLoading />;
   }
@@ -86,6 +90,7 @@ export function TestCapturesRoute(): JSX.Element {
     return <div className={styles.page}><CaptureGuide hasPr={false} /></div>;
   }
   const result: TestResult | null | undefined = resultQuery.data;
+  const steps: TestStep[] = testStepsOf(reportQuery.data ?? "");
   const verdict: TestVerdict | null = result ? verdictOfWord(result.verdict) : null;
   return (
     <div className={styles.page}>
@@ -112,7 +117,9 @@ export function TestCapturesRoute(): JSX.Element {
       {result && result.captures.length > 0
         ? (
           <div className={styles.captures}>
-            {result.captures.map((name: string) => <CaptureImage key={name} pr={picked} at={result.at} name={name} />)}
+            {result.captures.map((name: string) => (
+              <CaptureImage key={name} pr={picked} at={result.at} name={name} step={stepOfCapture(name, steps)} />
+            ))}
           </div>
         )
         : null}

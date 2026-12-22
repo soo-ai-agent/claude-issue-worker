@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { TestVerdict } from "@/features/tests/types/tests";
-import { captureTitle, commentOfRun, durationText, prOfTestRun, testRows, verdictCounts, verdictOfComment } from "@/features/tests/utils/tests";
+import { captureTitle, commentOfRun, stepOfCapture, testStepsOf, durationText, prOfTestRun, testRows, verdictCounts, verdictOfComment } from "@/features/tests/utils/tests";
 import type { Comment, WorkflowRun } from "@/types/github";
 
 function run(over: Partial<WorkflowRun>): WorkflowRun {
@@ -55,4 +55,33 @@ it("캡처 경로의 폴더 이름을 읽기 쉬운 글로 바꾼다", () => {
   expect(captureTitle("a/b-c/x.png")).toBe("b c");
   // 폴더 없이 올린 그림은 파일 이름만 보여 준다
   expect(captureTitle("result.png")).toBeNull();
+});
+
+const REPORT: string = [
+  "## 완료 기준별 결과", "| 완료 기준 | 결과 | 어떻게 확인했나 |", "|---|---|---|", "| 글이 보인다 | ✅ 통과 | 확인했어요 |",
+  "## 쓴 테스트", "| 테스트 이름 | 하는 일 |", "|---|---|",
+  "| 장바구니 화면에 담긴 상품의 전체 수량이 보인다 | 화면을 연다 → '담긴 상품: 3개' 글이 보이는지 본다 |",
+  "| `장바구니 화면에 제목과 합계가 보인다` | 화면을 연다 → 제목과 합계가 보이는지 본다 |",
+  "", "- 자세한 내용", "## 실행한 명령과 결과", "| 다른 표 | 값 |",
+].join("\n");
+
+it("보고의 「쓴 테스트」 표에서 테스트가 하는 일을 읽는다", () => {
+  expect(testStepsOf(REPORT)).toEqual([
+    { name: "장바구니 화면에 담긴 상품의 전체 수량이 보인다", steps: "화면을 연다 → '담긴 상품: 3개' 글이 보이는지 본다" },
+    { name: "장바구니 화면에 제목과 합계가 보인다", steps: "화면을 연다 → 제목과 합계가 보이는지 본다" },
+  ]);
+  // 표가 없는 예전 보고
+  expect(testStepsOf("## 쓴 테스트\n- 하나를 더했어요\n## 실패 원인\n없음")).toEqual([]);
+  expect(testStepsOf("")).toEqual([]);
+});
+
+it("캡처 폴더 이름으로 어느 테스트의 화면인지 찾는다", () => {
+  const steps = testStepsOf(REPORT);
+  expect(stepOfCapture("cart-장바구니-화면에-제목과-합계가-보인다/test-finished-1.png", steps)?.steps).toBe("화면을 연다 → 제목과 합계가 보이는지 본다");
+  expect(stepOfCapture("cart-장바구니-화면에-담긴-상품의-전체-수량이-보인다/test-finished-1.png", steps)?.name).toBe("장바구니 화면에 담긴 상품의 전체 수량이 보인다");
+  // 도구가 긴 이름을 잘라도 앞부분으로 찾는다
+  expect(stepOfCapture("cart-장바구니-화면에-담긴-상품-a1b2c/x.png", steps)?.name).toBe("장바구니 화면에 담긴 상품의 전체 수량이 보인다");
+  // 겹치는 것이 거의 없으면 모른다고 한다
+  expect(stepOfCapture("login-로그인-화면/x.png", steps)).toBeNull();
+  expect(stepOfCapture("result.png", steps)).toBeNull();
 });

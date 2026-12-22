@@ -117,3 +117,50 @@ export function captureTitle(name: string): string | null {
   const folder: string | undefined = name.split("/").at(-2);
   return folder === undefined || folder === "" ? null : folder.replaceAll("-", " ");
 }
+
+/** 테스트 하나가 하는 일을 쉬운 말로 적은 줄입니다. 테스터 보고의 「쓴 테스트」 표에서 읽어요. */
+export interface TestStep {
+  readonly name: string;
+  readonly steps: string;
+}
+
+// 낱자와 숫자만 남긴다. 캡처 폴더는 테스트 이름의 띄어쓰기와 기호를 - 로 바꿔 만든다
+function plain(text: string): string {
+  return text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+}
+
+/**
+ * 테스터 보고(report.md)의 「쓴 테스트」 표를 읽습니다. 표가 없으면(예전 보고) 빈 배열이에요.
+ *
+ * @param report - 보고 글 전체.
+ */
+export function testStepsOf(report: string): TestStep[] {
+  const section: string = report.split(/^## 쓴 테스트[ \t]*$/m)[1]?.split(/^## /m)[0] ?? "";
+  return section.split("\n")
+    .map((line: string) => /^\|(.+)\|(.+)\|\s*$/.exec(line))
+    .filter((match): match is RegExpExecArray => match !== null)
+    .map((match: RegExpExecArray): TestStep => ({ name: match[1].trim().replace(/^`|`$/g, ""), steps: match[2].trim() }))
+    // 머리 줄과 구분 줄을 뺀다
+    .filter((row: TestStep) => row.name !== "테스트 이름" && !/^:?-+:?$/.test(row.name));
+}
+
+/**
+ * 캡처가 어느 테스트의 화면인지 찾습니다. 폴더 이름에 테스트 이름이 들어 있으면 그 테스트예요.
+ * 도구가 긴 이름을 자르기도 해서, 이름의 앞부분이 가장 길게 들어 있는 것을 고릅니다. 6자보다 짧게 겹치면 모르는 것으로 봐요.
+ *
+ * @param name - 캡처 파일 경로.
+ * @param steps - 보고에서 읽은 테스트들.
+ */
+export function stepOfCapture(name: string, steps: readonly TestStep[]): TestStep | null {
+  const folder: string = plain(name.split("/").at(-2) ?? "");
+  const overlap = (step: TestStep): number => {
+    const title: string = plain(step.name);
+    let length: number = title.length;
+    while (length > 0 && !folder.includes(title.slice(0, length))) {
+      length -= 1;
+    }
+    return length;
+  };
+  const best: TestStep | undefined = steps.toSorted((a: TestStep, b: TestStep) => overlap(b) - overlap(a))[0];
+  return best !== undefined && overlap(best) >= 6 ? best : null;
+}

@@ -355,6 +355,19 @@
   color: var(--data);
 }
 
+/* 테스트가 순서대로 하는 일. 테스터가 쓴 글이라 데이터 색, 머리 낱말은 화면 문구라 잉크 색 */
+.captureSteps {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--data);
+}
+
+.captureLabel {
+  margin-right: 4px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
 /* 개요 맨 위의 한 줄 판정. 배지와 시각, 링크를 글줄 안에 나란히 둔다 */
 .headline {
   display: flex;
