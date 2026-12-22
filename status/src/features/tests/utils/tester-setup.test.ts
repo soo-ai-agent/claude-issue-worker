@@ -116,13 +116,14 @@ describe("adviseSetup", () => {
     expect(adviseSetup({ paths: ["package.json", "docs/yarn.lock"], manifest: TEST_SCRIPT }).project).toBe("JavaScript(Node)");
   });
 
-  it("화면 테스트: playwright.config 가 있으면 따로 보여 주고 캡처 폴더는 이 보기만 채운다", () => {
+  it("화면 테스트: 기본 테스트도 있으면 둘 다 돌리는 보기를 먼저 주고, 캡처 폴더는 화면 테스트가 든 보기만 채운다", () => {
     const advice: SetupAdvice = adviseSetup({ paths: ["package.json", "package-lock.json", "playwright.config.ts", "e2e/a.spec.ts"], manifest: TEST_SCRIPT });
     expect(valuesOf(advice)).toEqual([
+      ["npm ci && npm test && npx playwright install --with-deps chromium && npx playwright test", "e2e/*", "test-results"],
       ["npm ci && npm test", "e2e/*", undefined],
-      ["npm ci && npx playwright install --with-deps chromium && npx playwright test", "e2e/*", "test-results"],
     ]);
-    expect(advice.options[1].caution).toContain("test-results");
+    expect(advice.options.map((option) => option.id)).toEqual(["node-and-screen", "node"]);
+    expect(advice.options[0].caution).toContain("test-results");
     // test 스크립트가 없어도 화면 테스트는 추천한다
     const only: SetupAdvice = adviseSetup({ paths: ["package.json", "playwright.config.ts"], manifest: "{}" });
     expect(only.options.map((option) => option.id)).toEqual(["screen"]);

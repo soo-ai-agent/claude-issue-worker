@@ -200,6 +200,14 @@ export function adviseSetup(survey: RepoSurvey | null): SetupAdvice {
     caution: `화면 사진 폴더(${PLAYWRIGHT_CAPTURES})와 node_modules 폴더가 .gitignore 파일에 적혀 있어야 해요. 없으면 사진이 코드에 섞여 올라가 테스터가 멈춰요.`,
     values: { CLAUDE_TEST_COMMAND: `${install} && ${PLAYWRIGHT_RUN}`, CLAUDE_TEST_PATHS: testPaths, CLAUDE_TEST_CAPTURE_DIR: PLAYWRIGHT_CAPTURES },
   };
+  // 기본 테스트와 화면 테스트가 함께 있는 저장소는 둘 다 돌린다. 화면 테스트만 고르면 기본 테스트가 빠진다
+  const both: SetupOption = {
+    ...screen,
+    id: "node-and-screen",
+    label: "기본 테스트와 화면 테스트 둘 다",
+    commandHint: "필요한 것을 설치하고, 기본 테스트를 돌린 뒤 실제 브라우저로 화면을 눌러 보는 테스트도 돌려요",
+    values: { ...screen.values, CLAUDE_TEST_COMMAND: `${install} && npm test && ${PLAYWRIGHT_RUN}` },
+  };
   const pipInstall: string = paths.includes("requirements.txt") ? "python3 -m pip install -r requirements.txt && " : "";
   const pipHint: string = pipInstall === "" ? "" : "필요한 것을 설치하고 ";
   const start: string | null = unittestStartOf(paths);
@@ -234,7 +242,9 @@ export function adviseSetup(survey: RepoSurvey | null): SetupAdvice {
       return choose(["npm 이 아닌 도구(pnpm, yarn 같은 것)를 쓰는 저장소라 자동으로 고르지 못했어요. 아래 칸에 직접 적어야 할 수 있어요."]);
     }
     const playwright: string | undefined = paths.find((path: string) => /^playwright\.config\.[a-z]+$/.test(path));
-    const options: SetupOption[] = [...(facts.hasTestScript ? [node] : []), ...(playwright === undefined ? [] : [screen])];
+    const options: SetupOption[] = playwright === undefined
+      ? (facts.hasTestScript ? [node] : [])
+      : (facts.hasTestScript ? [both, node] : [screen]);
     const noScript: string[] = facts.hasTestScript ? [] : ["package.json 에 test 스크립트가 없어요. 테스트를 돌리는 방법이 아직 정해지지 않았다는 뜻이에요."];
     if (options.length === 0) {
       return choose(noScript);
