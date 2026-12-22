@@ -213,6 +213,7 @@ ${command_note}
   finish_activity_comment
   stop_if_usage_limit "$PR_NUMBER"
   node "$SHARED_DIR/claude-result.js" > /tmp/test-report.md
+  ask_verdict_again /tmp/test-report.md "$PR_NUMBER" "\`VERDICT: PASSED\`, \`VERDICT: FAILED\`, \`VERDICT: BLOCKED\`"
   cat /tmp/test-report.md
 }
 

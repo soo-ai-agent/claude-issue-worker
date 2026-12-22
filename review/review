@@ -148,6 +148,7 @@ $(cat "$REVIEW_CONTRACT")"
   finish_activity_comment
   stop_if_usage_limit "$PR_NUMBER"
   node "$SHARED_DIR/claude-result.js" > /tmp/review.md
+  ask_verdict_again /tmp/review.md "$PR_NUMBER" "\`VERDICT: APPROVED\`, \`VERDICT: CHANGES_REQUESTED\`, \`VERDICT: BLOCKED\`"
   cat /tmp/review.md
 }
 

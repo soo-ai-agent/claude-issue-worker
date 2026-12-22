@@ -500,6 +500,70 @@ esac
                 self.assertTrue(run.labeled("claude-halted"))
                 self.assertEqual(run.started("claude-review.yml"), [])
 
+    def test_테스터_보고에_판정이_없으면_한_번_더_물어_그_판정을_쓴다(self):
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, CLAUDE_WRITES="tests/a.py",
+                            CLAUDE_SAYS="이제 결과를 정리해 보고해요.", CLAUDE_SAYS_AGAIN="VERDICT: PASSED\n\n다시 쓴 보고")
+
+        again = [call for call in run.claude_calls if " --resume sim-session " in call]
+        self.assertEqual(len(again), 1)
+        # 다시 물을 때는 고치는 도구를 막는다
+        self.assertIn("--disallowedTools Agent,Bash,Edit,Write,MultiEdit,NotebookEdit", again[0])
+        self.assertIn("VERDICT: PASSED", again[0])
+        self.assertEqual(len(run.started("claude-review.yml")), 1)
+        self.assertFalse(run.labeled("claude-halted"))
+        self.assertTrue(any("다시 쓴 보고" in call for call in run.calls if call.startswith("POST issues/17/comments")))
+
+    def test_다시_물어도_판정이_없으면_한_번만_묻고_사람에게_넘긴다(self):
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, CLAUDE_WRITES="tests/a.py",
+                            CLAUDE_SAYS="첫 보고: 21개 통과", CLAUDE_SAYS_AGAIN="둘째 답")
+
+        self.assertEqual(len([call for call in run.claude_calls if " --resume sim-session " in call]), 1)
+        self.assertTrue(run.labeled("claude-halted"))
+        self.assertEqual(run.started("claude-review.yml"), [])
+        # 판정이 없는 둘째 답으로 첫 보고를 덮어쓰지 않는다
+        comments = [call for call in run.calls if call.startswith("POST issues/17/comments")]
+        self.assertTrue(any("첫 보고: 21개 통과" in call for call in comments))
+        self.assertFalse(any("둘째 답" in call for call in comments))
+
+    def test_다시_묻는_실행이_사용량_한도에_걸리면_한도_라벨을_달고_멈춘다(self):
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, GITHUB_RUN_ID="99",
+                            CLAUDE_SAYS="이제 결과를 정리해 보고해요.", CLAUDE_LIMIT_AGAIN_AT="1893456000")
+
+        self.assert_stopped_by_limit(run)
+
+    def test_리뷰어도_다시_묻는_실행이_사용량_한도에_걸리면_한도_라벨을_달고_멈춘다(self):
+        run = self.run_role("review", "--pr", "17", has_tester=False, GITHUB_RUN_ID="99",
+                            CLAUDE_SAYS="이제 정리해요.", CLAUDE_LIMIT_AGAIN_AT="1893456000")
+
+        self.assert_stopped_by_limit(run)
+
+    def assert_stopped_by_limit(self, run):
+        self.assertEqual(run.status, 0)
+        self.assertTrue(run.labeled("claude-limit"))
+        self.assertFalse(run.labeled("claude-halted"))
+        self.assertTrue(any("claude-resume at=1893456000 run=99" in call for call in run.calls))
+
+    def test_Claude_가_대화를_만들기_전에_죽으면_다시_묻지_않는다(self):
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, CLAUDE_CRASH="1")
+
+        self.assertEqual([call for call in run.claude_calls if " --resume " in call], [])
+        self.assertTrue(run.labeled("claude-halted"))
+
+    def test_판정이_있으면_다시_묻지_않는다(self):
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, CLAUDE_WRITES="tests/a.py", CLAUDE_SAYS="VERDICT: PASSED")
+
+        self.assertEqual([call for call in run.claude_calls if " --resume sim-session " in call], [])
+
+    def test_리뷰어_보고에_판정이_없으면_한_번_더_물어_그_판정을_쓴다(self):
+        run = self.run_role("review", "--pr", "17", has_tester=False,
+                            CLAUDE_SAYS="리뷰를 마쳤고 이제 정리해요.", CLAUDE_SAYS_AGAIN="VERDICT: APPROVED")
+
+        again = [call for call in run.claude_calls if " --resume sim-session " in call]
+        self.assertEqual(len(again), 1)
+        self.assertIn("--disallowedTools Agent,Bash,Edit,Write,MultiEdit,NotebookEdit", again[0])
+        self.assertIn("VERDICT: CHANGES_REQUESTED", again[0])
+        self.assertTrue(run.labeled("claude-ci"))
+
     def test_일꾼은_Claude_의_결과_보고를_이슈에_남긴다(self):
         run = self.work_on_issue(has_tester=False, CLAUDE_WRITES="src/a.ts", CLAUDE_SAYS="한 일을 적은 보고")
 

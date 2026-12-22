@@ -24,10 +24,21 @@ for file in ${CLAUDE_WRITES:-}; do
   mkdir -p "$(dirname "$file")"
   echo changed >> "$file"
 done
+# CLAUDE_CRASH: 대화를 만들기 전에 죽는다(결과 줄도 session_id 도 없다)
+if [ -n "${CLAUDE_CRASH:-}" ]; then
+  exit 1
+fi
 if [ -n "${CLAUDE_SLEEP:-}" ]; then
   printf '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"npm test"}}]}}\n'
   sleep "$CLAUDE_SLEEP"
 fi
+# 판정을 다시 묻는 실행(--resume)에는 CLAUDE_SAYS_AGAIN 으로 답한다. 없으면 같은 답을 되풀이한다.
+# CLAUDE_LIMIT_AGAIN_AT 을 주면 다시 묻는 실행만 한도에 걸린다
+case "$*" in
+  *" --resume sim-session "*)
+    [ -z "${CLAUDE_SAYS_AGAIN+x}" ] || CLAUDE_SAYS="$CLAUDE_SAYS_AGAIN"
+    CLAUDE_LIMIT_AT="${CLAUDE_LIMIT_AGAIN_AT:-${CLAUDE_LIMIT_AT:-}}" ;;
+esac
 if [ -n "${CLAUDE_LIMIT_AT:-}" ]; then
   printf '{"type":"rate_limit_event","rate_limit_info":{"status":"rejected","resetsAt":%s}}\n' "$CLAUDE_LIMIT_AT"
   printf '{"type":"result","is_error":true,"result":"limit"}\n'
@@ -35,5 +46,5 @@ if [ -n "${CLAUDE_LIMIT_AT:-}" ]; then
 fi
 case "$*" in
   *"--output-format text"*) printf '%s\n' "${CLAUDE_SAYS:-}" ;;
-  *) node -e 'console.log(JSON.stringify({ type: "result", result: process.argv[1] }))' "${CLAUDE_SAYS:-끝}" ;;
+  *) node -e 'console.log(JSON.stringify({ type: "result", session_id: "sim-session", result: process.argv[1] }))' "${CLAUDE_SAYS:-끝}" ;;
 esac
