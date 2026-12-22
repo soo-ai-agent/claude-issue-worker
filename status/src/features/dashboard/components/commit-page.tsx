@@ -1,15 +1,17 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { type JSX, useEffect, useRef } from "react";
+import { type JSX, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { issuePath } from "@/config/dashboard";
+import { CodeRequestGuide, SelectableCode } from "@/features/dashboard/components/selectable-code";
+import { type LineRange, rowsOfPatch } from "@/features/dashboard/utils/code-request";
 import {
   bodyTextOfCommit, hasNoChangedLines, isBigCommit, neighborsOfCommit, subjectOfCommit, taskOfCommit, typeLabelOfSubject,
 } from "@/features/dashboard/utils/commits";
+import type { IssueDetail } from "@/types/dashboard";
 import type { Commit, CommitFile } from "@/types/github";
-import { diffLineKind } from "@/utils/diff-lines";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/features/dashboard/components/commit-page.module.css";
 
@@ -31,7 +33,16 @@ function Counts({ additions, deletions }: { additions: number; deletions: number
   );
 }
 
-function FilePatch({ file, commitUrl }: { file: CommitFile; commitUrl: string }): JSX.Element {
+interface FileCardProps {
+  readonly detail: IssueDetail;
+  readonly commit: Commit;
+  readonly file: CommitFile;
+  // 이 파일에서 고른 줄. 다른 파일을 골랐거나 고르지 않았으면 null
+  readonly range: LineRange | null;
+  readonly onRangeChange: (range: LineRange | null) => void;
+}
+
+function FilePatch({ detail, commit, file, range, onRangeChange }: FileCardProps): JSX.Element {
   if (hasNoChangedLines(file)) {
     return <p className={styles.noPatch}>{file.status === "renamed" ? "이름만 바꿨어요. 내용은 그대로예요." : "바뀐 줄이 없어요."}</p>;
   }
@@ -39,23 +50,25 @@ function FilePatch({ file, commitUrl }: { file: CommitFile; commitUrl: string })
     return (
       <p className={styles.noPatch}>
         내용을 보여 줄 수 없어요. 글이 아닌 파일이거나 변경이 너무 커요.{" "}
-        <a href={commitUrl} aria-label={`${file.filename} GitHub 에서 보기`}>GitHub 에서 보기</a>
+        <a href={commit.html_url} aria-label={`${file.filename} GitHub 에서 보기`}>GitHub 에서 보기</a>
       </p>
     );
   }
   return (
-    // 코드는 글로만 그린다. 옆으로 긴 줄은 키보드로도 밀 수 있게 포커스를 받는다. pre 는 이름을 못 가져서 group 으로 알린다
-    <pre className={styles.diff} tabIndex={0} role="group" aria-label={`${file.filename} 바뀐 줄`}>
-      <code>
-        {file.patch.split("\n").map((line: string, index: number) => (
-          <span key={index} data-diff={diffLineKind(line) ?? "ctx"}>{`${line}\n`}</span>
-        ))}
-      </code>
-    </pre>
+    <SelectableCode
+      detail={detail}
+      path={file.filename}
+      base={commit.sha.slice(0, 7)}
+      rows={rowsOfPatch(file.patch)}
+      label={`${file.filename} 바뀐 줄`}
+      range={range}
+      onRangeChange={onRangeChange}
+    />
   );
 }
 
-function FileCard({ file, commitUrl }: { file: CommitFile; commitUrl: string }): JSX.Element {
+function FileCard(props: FileCardProps): JSX.Element {
+  const { detail, file } = props;
   const status: string | undefined = FILE_STATUS_TEXT[file.status];
   return (
     <section className={styles.file} aria-label={file.filename}>
@@ -67,22 +80,35 @@ function FileCard({ file, commitUrl }: { file: CommitFile; commitUrl: string }):
         {status === undefined ? null : <span className={styles.status}>{status}</span>}
         {/* 바뀐 줄이 없는 파일에 +0 −0 은 뜻이 없다 */}
         {hasNoChangedLines(file) ? null : <Counts additions={file.additions} deletions={file.deletions} />}
+        {/* 지운 파일은 지금 코드에 없어 열 수 없다 */}
+        {file.status === "removed" ? null : (
+          <Link
+            className={styles.whole}
+            to={issuePath(detail.issue.number, `code?path=${encodeURIComponent(file.filename)}`)}
+            aria-label={`${file.filename} 파일 전체 보기`}
+          >
+            파일 전체 보기
+          </Link>
+        )}
       </header>
-      <FilePatch file={file} commitUrl={commitUrl} />
+      <FilePatch {...props} />
     </section>
   );
 }
 
 interface CommitPageProps {
-  readonly issueNumber: number;
-  // 이슈의 커밋 전부. 오래된 것부터
-  readonly commits: readonly Commit[];
+  // 이슈의 커밋(오래된 것부터), 코멘트, PR 이 든 묶음
+  readonly detail: IssueDetail;
   readonly commit: Commit;
   readonly filesQuery: UseQueryResult<readonly CommitFile[], Error>;
 }
 
 /** 커밋 한 개의 페이지입니다. 머리, 메시지 본문, 파일마다 diff 카드, 앞뒤 커밋 링크 순서예요. */
-export function CommitPage({ issueNumber, commits, commit, filesQuery }: CommitPageProps): JSX.Element {
+export function CommitPage({ detail, commit, filesQuery }: CommitPageProps): JSX.Element {
+  const { issue, commits } = detail;
+  const issueNumber: number = issue.number;
+  // 고른 줄. 커밋 번호와 함께 들고 있어, 다른 커밋으로 넘어가면 저절로 풀린다
+  const [picked, setPicked] = useState<{ sha: string; filename: string; range: LineRange } | null>(null);
   const subject: string = subjectOfCommit(commit);
   const task: string | null = taskOfCommit(commit.commit.message);
   const body: string = bodyTextOfCommit(commit.commit.message);
@@ -148,7 +174,25 @@ export function CommitPage({ issueNumber, commits, commit, filesQuery }: CommitP
       {filesQuery.isPending ? <QueryLoading /> : null}
       {filesQuery.isError ? <QueryErrorNotice error={filesQuery.error} /> : null}
       {files?.length === 0 ? <p className={styles.noPatch}>바뀐 파일이 없어요.</p> : null}
-      {files?.map((file: CommitFile) => <FileCard key={file.filename} file={file} commitUrl={commit.html_url} />)}
+      {files === undefined || files.length === 0
+        ? null
+        : (
+          <p className={styles.howTo}>
+            <CodeRequestGuide issue={issue} />
+            {issue.state === "open" ? " 지운 줄(줄 머리가 − 인 줄)은 지금 코드에 없어서 고를 수 없어요." : null}
+          </p>
+        )}
+      {files?.map((file: CommitFile) => (
+        <FileCard
+          key={file.filename}
+          detail={detail}
+          commit={commit}
+          file={file}
+          range={picked?.sha === commit.sha && picked.filename === file.filename ? picked.range : null}
+          onRangeChange={(range: LineRange | null): void =>
+            setPicked(range === null ? null : { sha: commit.sha, filename: file.filename, range: range })}
+        />
+      ))}
       <nav className={styles.neighbors} aria-label="이전 커밋과 다음 커밋">
         {neighborLink(previous, "← 이전 커밋")}
         {neighborLink(next, "다음 커밋 →")}

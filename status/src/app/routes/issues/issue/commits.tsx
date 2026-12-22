@@ -96,7 +96,7 @@ function SelectedCommit({ detail, commit }: { detail: IssueDetail; commit: Commi
   const filesQuery: UseQueryResult<readonly CommitFile[], Error> = useGetCommitFiles(commit.sha);
   return (
     <CommitsLayout detail={detail} currentSha={commit.sha}>
-      <CommitPage issueNumber={detail.issue.number} commits={detail.commits} commit={commit} filesQuery={filesQuery} />
+      <CommitPage detail={detail} commit={commit} filesQuery={filesQuery} />
     </CommitsLayout>
   );
 }
