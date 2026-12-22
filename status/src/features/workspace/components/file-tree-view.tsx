@@ -7,10 +7,14 @@ interface FileTreeViewProps {
   readonly nodes: readonly TreeNode[];
   readonly selectedPath: string | null;
   readonly onSelect: (path: string) => void;
+  // 「바뀜」 표시를 붙일 파일 경로. 주지 않으면 표시하지 않는다
+  readonly markedPaths?: ReadonlySet<string>;
+  // 폴더를 모두 펼친 채로 연다. 파일이 몇 개뿐일 때 쓴다
+  readonly expandAll?: boolean;
 }
 
 /** 폴더는 브라우저의 details 로 접고 펼칩니다. 고른 파일이 든 폴더는 펼친 채로 엽니다. */
-export function FileTreeView({ nodes, selectedPath, onSelect }: FileTreeViewProps): JSX.Element {
+export function FileTreeView({ nodes, selectedPath, onSelect, markedPaths, expandAll }: FileTreeViewProps): JSX.Element {
   return (
     <ul className={styles.tree}>
       {nodes.map((node: TreeNode) => (
@@ -24,12 +28,19 @@ export function FileTreeView({ nodes, selectedPath, onSelect }: FileTreeViewProp
                 onClick={(): void => onSelect(node.path)}
               >
                 {node.name}
+                {markedPaths?.has(node.path) ? <span className={styles.mark}>바뀜</span> : null}
               </button>
             )
             : (
-              <details open={selectedPath?.startsWith(`${node.path}/`)}>
+              <details open={expandAll || selectedPath?.startsWith(`${node.path}/`)}>
                 <summary className={styles.folder}>{node.name}</summary>
-                <FileTreeView nodes={node.children} selectedPath={selectedPath} onSelect={onSelect} />
+                <FileTreeView
+                  nodes={node.children}
+                  selectedPath={selectedPath}
+                  onSelect={onSelect}
+                  markedPaths={markedPaths}
+                  expandAll={expandAll}
+                />
               </details>
             )}
         </li>
