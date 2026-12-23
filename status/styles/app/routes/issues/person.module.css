@@ -9,3 +9,9 @@
   min-width: 220px;
   color: var(--data);
 }
+
+/* 표 위 안내 문장. 아래 클래스들을 한 이름으로 묶은 것 */
+.guideCaption {
+  composes: guide;
+  composes: caption from global;
+}

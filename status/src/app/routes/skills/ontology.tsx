@@ -86,7 +86,7 @@ function RecommendationSection(
           <ul className={styles.terms}>
             {recommendation.projectTerms.map((match: TermMatch) => (
               <li key={match.termId} className={styles.term}>
-                <span className={`${styles.chip} data`}>{labelOf.get(match.termId) ?? match.termId}</span>
+                <span className={styles.termChip}>{labelOf.get(match.termId) ?? match.termId}</span>
                 <span className={styles.reason}>{reasonOf(match, labelOf)}</span>
               </li>
             ))}

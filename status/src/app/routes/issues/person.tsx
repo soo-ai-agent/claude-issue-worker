@@ -27,7 +27,7 @@ export function PersonRoute(): JSX.Element {
   return (
     <section>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
-      <p className={`caption ${own.guide}`}>
+      <p className={own.guideCaption}>
         재작업이 정해 둔 횟수를 넘거나 실행이 실패하면 자동화가 멈추고 여기에 모여요. 이슈를 열어 이유를 보고 댓글로 방향을 알려 주세요.
       </p>
       {items.length === 0

@@ -221,3 +221,8 @@
     height: var(--control-lg);
   }
 }
+
+/* 남는 너비를 다 쓰는 칸. 아래 클래스들을 한 이름으로 묶은 것 */
+.growField {
+  composes: field grow;
+}

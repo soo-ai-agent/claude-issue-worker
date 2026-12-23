@@ -211,7 +211,7 @@ function LoadedSettingsForm(
           : <details key={field.name} className={styles.fold} open={isOpen}><summary>{field.fold}</summary>{row}</details>;
       })}
       <div className={styles.actions}>
-        <span className={save.isSuccess && !hasChanges ? `${styles.status} ${styles.statusOk}` : styles.status} role="status">
+        <span className={styles.status} data-saved={save.isSuccess && !hasChanges} role="status">
           {save.isSuccess && !hasChanges ? ".github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요." : null}
           {!save.isSuccess && !hasChanges ? "바뀐 것이 없어요." : null}
           {hasChanges ? `바뀐 항목 ${Object.keys(changes).length}개 · 저장해야 적용돼요` : null}

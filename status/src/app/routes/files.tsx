@@ -47,7 +47,7 @@ const CodeEditor = lazy(() => import("@/features/editor/components/code-editor")
 
 // ponytail: 글을 읽기만 하는 대신 칸도 그리지 않는다. 새로 고치면 풀린다. 고치던 글은 이 기기에 저장돼 있다
 function EditorMissing(_props: { readonly children?: ReactNode }): JSX.Element {
-  return <p className={`${styles.note} ${styles.missing}`} role="alert">편집 칸을 불러오지 못했어요. 화면을 새로 고쳐 주세요.</p>;
+  return <p className={styles.missingNote} role="alert">편집 칸을 불러오지 못했어요. 화면을 새로 고쳐 주세요.</p>;
 }
 
 // 이보다 큰 파일은 화면이 버벅여서 그리지 않고 GitHub 으로 보낸다
@@ -103,7 +103,7 @@ function SentRequests({ branch, requests }: { branch: string | null; requests: r
               <span className={styles.where}>
                 <code className="data">{request.path}</code> <span className="data">{rangeLabel(request.range)}</span>
               </span>
-              <span className={`${styles.what} data`}>{request.text}</span>
+              <span className={styles.whatText}>{request.text}</span>
               <span className={styles.state} data-started={request.hasStartAfter ? "" : undefined}>
                 {request.hasStartAfter ? "이 뒤에 Claude 가 다시 시작했어요" : "Claude 가 아직 다시 시작하지 않았어요"}
               </span>

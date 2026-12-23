@@ -139,7 +139,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.statusOk {
+.status[data-saved="true"] {
   color: var(--ok);
 }
 

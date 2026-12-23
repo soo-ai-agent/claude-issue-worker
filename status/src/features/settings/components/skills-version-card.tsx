@@ -28,7 +28,7 @@ function ChangeList({ repo, base, head }: { repo: string; base: string; head: st
     return <p>skills/ 아래에서 바뀐 파일이 없어요.</p>;
   }
   return (
-    <ul className={`${styles.code} data`}>
+    <ul className={styles.dataCode}>
       {changesQuery.data.map((file: SkillFileChange) => <li key={file.filename}>{file.status} {file.filename}</li>)}
     </ul>
   );

@@ -60,3 +60,9 @@
   padding: var(--space-1);
   font-size: 12px;
 }
+
+/* 판 위 안내 문장. 아래 클래스들을 한 이름으로 묶은 것 */
+.guideCaption {
+  composes: guide;
+  composes: caption from global;
+}

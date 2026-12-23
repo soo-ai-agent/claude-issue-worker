@@ -80,3 +80,9 @@
   color: var(--ink);
   line-height: 1.6;
 }
+
+/* 용어 이름은 데이터 색. 아래 클래스들을 한 이름으로 묶은 것 */
+.termChip {
+  composes: chip;
+  composes: data from global;
+}

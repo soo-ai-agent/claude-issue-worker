@@ -31,7 +31,7 @@ function RepoRow({ candidate, onPick }: { candidate: RankedCandidate; onPick: (r
             ? null
             : <> · 마지막으로 고친 때 <time className="data" dateTime={candidate.updatedAt} title={fullTimeText(candidate.updatedAt)}>{shortTimeText(candidate.updatedAt)}</time></>}
         </span>
-        <span className={`${styles.repoSummary} ${candidate.description === "" ? styles.repoSummaryEmpty : ""}`}>
+        <span className={styles.repoSummary} data-empty={candidate.description === ""}>
           {candidate.description === "" ? "설명이 없어요" : candidate.description}
         </span>
       </button>

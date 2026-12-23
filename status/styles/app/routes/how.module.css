@@ -85,3 +85,8 @@ ol.rowBody {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* 넘겨주는 것 목록. 아래 클래스들을 한 이름으로 묶은 것 */
+.handoffList {
+  composes: rowBody handoffs;
+}

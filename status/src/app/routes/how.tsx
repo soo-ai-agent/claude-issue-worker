@@ -53,7 +53,7 @@ function RoleCard({ role }: { role: Role }): JSX.Element {
         {role.handoffs.length === 0
           ? <p className={own.rowBody}>다른 역할에 넘기지 않아요.</p>
           : (
-            <ul className={`${own.rowBody} ${own.handoffs}`}>
+            <ul className={own.handoffList}>
               {role.handoffs.map((handoff: Handoff) => (
                 <li key={handoff.when} className={own.handoff}>
                   {withCode(handoff.when)}

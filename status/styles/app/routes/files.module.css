@@ -473,3 +473,14 @@
   max-width: none;
   margin: 0;
 }
+
+/* 편집 칸을 못 불러왔다는 안내. 아래 클래스들을 한 이름으로 묶은 것 */
+.missingNote {
+  composes: note missing;
+}
+
+/* 보낸 요청의 글은 데이터 색. 아래 클래스들을 한 이름으로 묶은 것 */
+.whatText {
+  composes: what;
+  composes: data from global;
+}

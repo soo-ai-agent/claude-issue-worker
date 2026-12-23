@@ -153,7 +153,7 @@ export function CommitPanel(props: CommitPanelProps): JSX.Element {
               {COMMIT_TYPES.map(([name, label]: readonly [string, string]) => <option key={name} value={name}>{label} ({name})</option>)}
             </select>
           </div>
-          <div className={`${styles.field} ${styles.grow}`}>
+          <div className={styles.growField}>
             <label htmlFor={`${formId}-subject`}>제목 (한 줄)</label>
             <input
               id={`${formId}-subject`}

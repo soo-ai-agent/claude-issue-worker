@@ -135,7 +135,7 @@ export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]
         </Section>
       ))}
       <div className={roleStyles.saveBar}>
-        <span className={save.isSuccess && editedCount === 0 ? `${roleStyles.saveStatus} ${roleStyles.saveOk}` : roleStyles.saveStatus} role="status">
+        <span className={roleStyles.saveStatus} data-saved={save.isSuccess && editedCount === 0} role="status">
           {editedCount > 0 ? `바뀐 역할 ${editedCount}개 · 저장해야 적용돼요` : null}
           {editedCount === 0 && save.isSuccess ? ".github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요." : null}
           {editedCount === 0 && !save.isSuccess ? "바뀐 것이 없어요." : null}

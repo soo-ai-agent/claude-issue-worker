@@ -100,7 +100,7 @@ export function DraftsRoute(): JSX.Element {
   return (
     <>
       <RefetchFailure isRefetchError={threadsQuery.isRefetchError} />
-      <p className={`caption ${own.guide}`}>
+      <p className={own.guideCaption}>
         새 이슈 화면에서 Claude 와 나눈 대화예요. 이어서 다듬거나, 다 쓴 대화를 골라 지울 수 있어요.
       </p>
       <div className={own.toolbar}>

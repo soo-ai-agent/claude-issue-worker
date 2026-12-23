@@ -51,7 +51,7 @@ function AddForm({ servers, save }: { servers: McpServers; save: UseMutationResu
   }
 
   return (
-    <form className={`${styles.form} ${styles.mcpForm}`} onSubmit={submit} aria-label="MCP 서버 추가">
+    <form className={styles.mcpAddForm} onSubmit={submit} aria-label="MCP 서버 추가">
       <label className={styles.field}>
         이름
         <input
@@ -73,14 +73,14 @@ function AddForm({ servers, save }: { servers: McpServers; save: UseMutationResu
         />
       </label>
       <button type="submit" data-variant="primary" disabled={save.isPending}>{save.isPending ? "추가하는 중…" : "추가"}</button>
-      <ul className={`${styles.formHelp} ${styles.fullRow}`}>
+      <ul className={styles.formHelpRow}>
         <li id="mcp-name-help">이름은 영문, 숫자, -, _ 로 지어요. Claude 에게는 도구 이름 앞에 붙어 보여요.</li>
         <li id="mcp-where-help">
           https:// 로 시작하면 주소로, 아니면 컴퓨터에서 실행할 명령으로 넣어요. 명령은 띄어쓰기로 나눠 넘기니,
           띄어쓰기가 든 인자는 .mcp.json 을 직접 고쳐 주세요.
         </li>
       </ul>
-      {problem === null ? null : <p className={`${styles.problem} ${styles.fullRow}`} role="alert">{problem}</p>}
+      {problem === null ? null : <p className={styles.problemRow} role="alert">{problem}</p>}
     </form>
   );
 }

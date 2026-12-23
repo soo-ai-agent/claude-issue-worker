@@ -130,7 +130,7 @@
 }
 
 /* 설명이 없다는 안내는 데이터가 아니라 화면 문구 색이다 */
-.repoSummaryEmpty {
+.repoSummary[data-empty="true"] {
   color: var(--ink-3);
 }
 

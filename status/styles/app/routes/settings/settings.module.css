@@ -362,3 +362,24 @@
 .sources > .warning {
   margin: 0;
 }
+
+/* MCP 서버 추가 폼. 아래 클래스들을 한 이름으로 묶은 것 */
+.mcpAddForm {
+  composes: form mcpForm;
+}
+
+/* 폼 한 줄을 다 쓰는 도움말. 아래 클래스들을 한 이름으로 묶은 것 */
+.formHelpRow {
+  composes: formHelp fullRow;
+}
+
+/* 폼 한 줄을 다 쓰는 문제 알림. 아래 클래스들을 한 이름으로 묶은 것 */
+.problemRow {
+  composes: problem fullRow;
+}
+
+/* 데이터 색 코드 목록. 아래 클래스들을 한 이름으로 묶은 것 */
+.dataCode {
+  composes: code;
+  composes: data from global;
+}

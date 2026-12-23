@@ -32,14 +32,14 @@ export function SharedSkillPulls({ repo }: { repo: string }): JSX.Element {
   }
   return (
     <div className={skillStyles.groupBox}>
-      <div className={`${skillStyles.groupTitle} ${skillStyles.staticTitle}`}>
+      <div className={skillStyles.staticGroupTitle}>
         <span>열린 PR</span>
         <span className={skillStyles.count}>{pullsQuery.data.length}개</span>
       </div>
       <ul className={skillStyles.rows}>
         {pullsQuery.data.map((pull: PullRequest) => (
           <li key={pull.number}>
-            <a className={`${skillStyles.row} ${skillStyles.pullRow}`} href={pull.html_url} target="_blank" rel="noreferrer">
+            <a className={skillStyles.pullLinkRow} href={pull.html_url} target="_blank" rel="noreferrer">
               <StatusBadge tone={StatusTone.WAITING} label="검토 중" />
               <span className={skillStyles.pullText}>
                 <span className={skillStyles.name}>

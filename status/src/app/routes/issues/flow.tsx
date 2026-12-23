@@ -48,7 +48,7 @@ export function FlowRoute(): JSX.Element {
   return (
     <>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
-      <p className={`caption ${styles.guide}`}>이슈는 왼쪽에서 오른쪽으로 나아가요. 카드를 누르면 그 이슈의 자세한 내용을 볼 수 있어요.</p>
+      <p className={styles.guideCaption}>이슈는 왼쪽에서 오른쪽으로 나아가요. 카드를 누르면 그 이슈의 자세한 내용을 볼 수 있어요.</p>
       <div className={styles.columns}>
         {COLUMNS.map((stage: Stage) => <FlowColumn key={stage} stage={stage} cards={cards} />)}
       </div>
