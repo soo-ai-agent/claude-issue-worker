@@ -1,0 +1,141 @@
+.body {
+  padding: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+/* 그림은 칸의 가운데. 점이 적으면 너무 커지지 않게 폭을 묶는다(인라인 max-width) */
+.graph {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--line);
+  stroke-dasharray: 4 4;
+}
+
+.ringLabel {
+  fill: var(--ink-2);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.line {
+  stroke: var(--line-strong);
+  stroke-opacity: 0.6;
+  stroke-width: 1;
+}
+
+.dot {
+  cursor: default;
+}
+
+a.dot {
+  cursor: pointer;
+}
+
+/* 작은 점도 누르기 쉽게 둘레에 보이지 않는 넓은 원을 둔다 */
+.hit {
+  fill: transparent;
+}
+
+.start,
+.file,
+.test {
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.start {
+  fill: var(--brand);
+}
+
+.file {
+  fill: var(--data-2);
+}
+
+.test {
+  fill: var(--warn-dot);
+  stroke: var(--warn);
+  stroke-width: 1;
+}
+
+a.dot:hover .start,
+a.dot:hover .file,
+a.dot:hover .test {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.label {
+  fill: var(--data);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+
+.label[data-start] {
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.footnote {
+  max-width: none;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.body p {
+  max-width: none;
+}
+
+/* 목록의 파일은 눌러서 열 수 있다. 경로 색(데이터 색)을 지키되 밑줄로 링크임을 알린다 */
+.body li a code {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 그림이 칸보다 넓으면 칸 안에서 옆으로 민다 */
+.scroll {
+  overflow-x: auto;
+}
+
+/* 좁은 화면에서만 보이는 안내 */
+.legend .narrow {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .legend .narrow {
+    display: inline-flex;
+  }
+}

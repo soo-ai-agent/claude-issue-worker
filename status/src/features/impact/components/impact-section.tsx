@@ -14,7 +14,7 @@ import tableStyles from "@styles/components/ui/data-table.module.css";
 import styles from "@styles/features/impact/components/impact-section.module.css";
 
 // 엔진이 프롬프트에 찍는 낱말(shared/impact.js 의 COVERAGE_LABEL)과 같다
-const COVERAGE_BADGE: Record<ImpactCoverage, { tone: StatusTone; label: string }> = {
+export const COVERAGE_BADGE: Record<ImpactCoverage, { tone: StatusTone; label: string }> = {
   [ImpactCoverage.COMPLETE]: { tone: StatusTone.OK, label: "빠진 것 없음" },
   [ImpactCoverage.TRUNCATED]: { tone: StatusTone.WAITING, label: "목록 잘림" },
   [ImpactCoverage.PARTIAL]: { tone: StatusTone.WAITING, label: "빠졌을 수 있음" },
@@ -48,7 +48,8 @@ function Unresolved({ impact }: { impact: Impact }): JSX.Element {
   );
 }
 
-function HopTable({ hops }: { hops: readonly ImpactHop[] }): JSX.Element {
+/** 단계마다 영향 받는 파일 수, 그중 테스트 수, 누적을 보여 주는 표입니다. */
+export function HopTable({ hops }: { hops: readonly ImpactHop[] }): JSX.Element {
   return (
     <div className={tableStyles.scroll}>
       <table className={tableStyles.table} aria-label="단계별 영향 받는 파일 수">
