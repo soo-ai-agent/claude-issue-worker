@@ -20,7 +20,11 @@ describe("parseDraftSet", () => {
   });
 
   it("저장소와 이슈마다 열쇠가 다르다", () => {
-    expect(draftKey("o/r", 3)).toBe("claude-dashboard:drafts:o/r:3");
+    // 이슈의 작업 브랜치는 예전 열쇠(이슈 번호)와 같다. 저장해 둔 수정을 잃지 않는다
+    expect(draftKey("o/r", "claude/issue-3")).toBe("claude-dashboard:drafts:o/r:3");
+    expect(draftKey("o/r", "main")).toBe("claude-dashboard:drafts:o/r:branch:main");
+    // 이름이 숫자인 브랜치도 이슈의 열쇠와 겹치지 않는다
+    expect(draftKey("o/r", "3")).not.toBe(draftKey("o/r", "claude/issue-3"));
   });
 });
 
@@ -144,8 +148,9 @@ describe("withoutUploaded", () => {
 
 describe("isDraftKeyOf", () => {
   it("이 저장소의 수정 열쇠만 고른다", () => {
-    expect(isDraftKeyOf("o/r", draftKey("o/r", 7))).toBe(true);
-    expect(isDraftKeyOf("o/r", draftKey("o/r2", 7))).toBe(false);
+    expect(isDraftKeyOf("o/r", draftKey("o/r", "claude/issue-7"))).toBe(true);
+    expect(isDraftKeyOf("o/r", draftKey("o/r", "main"))).toBe(true);
+    expect(isDraftKeyOf("o/r", draftKey("o/r2", "main"))).toBe(false);
     expect(isDraftKeyOf("o/r", "claude-dashboard-token:o/r")).toBe(false);
   });
 });

@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
-import { issuePath } from "@/config/dashboard";
+import { branchOfIssue, filesPath, issuePath } from "@/config/dashboard";
 import { CodeRequestGuide, SelectableCode } from "@/features/dashboard/components/selectable-code";
 import { type LineRange, rowsOfPatch } from "@/features/dashboard/utils/code-request";
 import {
@@ -84,7 +84,7 @@ function FileCard(props: FileCardProps): JSX.Element {
         {file.status === "removed" ? null : (
           <Link
             className={styles.whole}
-            to={issuePath(detail.issue.number, `code?path=${encodeURIComponent(file.filename)}`)}
+            to={filesPath(branchOfIssue(detail.issue.number), { path: file.filename })}
             aria-label={`${file.filename} 파일 전체 보기`}
           >
             파일 전체 보기

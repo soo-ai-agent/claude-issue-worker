@@ -6,7 +6,7 @@ import { api } from "@/api/common/client";
 import { commitFiles, commitQueryKeys, type CommitFileInput, fetchBranchHead } from "@/api/commit";
 import { contentsPath } from "@/api/contents";
 import { issueQueryKeys } from "@/api/issue";
-import { branchOfIssue, RELOAD_INTERVAL_MS } from "@/config/dashboard";
+import { RELOAD_INTERVAL_MS } from "@/config/dashboard";
 import { decodeSource, type Draft, editBlockOfMode, type FileSource, toFileText } from "@/features/editor/utils/drafts";
 import type { TreeEntry } from "@/features/workspace/types/workspace";
 
@@ -17,7 +17,7 @@ async function fetchFileSource(ref: string, path: string): Promise<FileSource> {
 }
 
 /**
- * 「코드」 탭이 보여 주고 고치는 파일의 원문입니다. 고른 파일이 없으면 읽지 않아요.
+ * 「파일」 화면이 보여 주고 고치는 파일의 원문입니다. 고른 파일이 없으면 읽지 않아요.
  * 파일이 없으면 ApiError(404) 로 실패해요.
  */
 export function useGetFileSource(ref: string, path: string | null): UseQueryResult<FileSource, Error> {
@@ -25,17 +25,19 @@ export function useGetFileSource(ref: string, path: string | null): UseQueryResu
     queryKey: commitQueryKeys.source(ref, path ?? ""),
     queryFn: (): Promise<FileSource> => fetchFileSource(ref, path ?? ""),
     enabled: path !== null,
+    // 새 커밋이 올라와 기준이 바뀌어도 같은 파일이면 새 글을 받을 때까지 앞의 글을 그대로 둔다. 편집 칸이 사라지면 키보드 포커스가 문서 맨 위로 떨어진다.
+    // 그동안 화면은 고치기와 Claude 요청을 막는다(isPlaceholderData)
+    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[2] === path ? previous : undefined),
   });
 }
 
-/** 이슈의 작업 브랜치(claude/issue-N)의 머리 커밋입니다. 브랜치가 없으면 null 이에요. 닫힌 이슈에서는 읽지 않아요. */
-export function useGetBranchHead(issueNumber: number, isEnabled: boolean): UseQueryResult<string | null, Error> {
-  const branch: string = branchOfIssue(issueNumber);
+/** 브랜치의 머리 커밋입니다. 브랜치가 없으면 null 이에요. 닫힌 이슈의 작업 브랜치는 읽지 않아요(isEnabled). */
+export function useGetBranchHead(branch: string, isEnabled: boolean): UseQueryResult<string | null, Error> {
   return useQuery({
     queryKey: commitQueryKeys.branchHead(branch),
     queryFn: (): Promise<string | null> => fetchBranchHead(branch),
     enabled: isEnabled,
-    // 이슈 정보와 같은 주기로 다시 읽는다. 화면을 열어 둔 사이 일꾼이 커밋하면 이슈의 커밋만 바뀌고 이 값이 옛것에 머물러 올리기가 끝없이 막힌다
+    // 이슈 정보와 같은 주기로 다시 읽는다. 화면을 열어 둔 사이 일꾼이나 다른 사람이 커밋하면 이슈의 커밋만 바뀌고 이 값이 옛것에 머물러 올리기가 끝없이 막힌다
     refetchInterval: RELOAD_INTERVAL_MS,
   });
 }
@@ -57,12 +59,14 @@ export interface CommitRequest {
 }
 
 /**
- * 고친 파일들을 커밋 하나로 이슈의 작업 브랜치에 올립니다. 올릴 곳은 늘 claude/issue-N 이고, 기본 브랜치에는 올리지 않아요.
- * 성공하면 새 커밋 번호를 돌려주고 이슈를 다시 읽어요.
+ * 고친 파일들을 커밋 하나로 화면이 보여 주는 브랜치에 올립니다. 이슈의 작업 브랜치(claude/issue-N)이거나 기본 브랜치예요.
+ * 성공하면 새 커밋 번호를 돌려주고 브랜치의 머리(와 이슈가 있으면 이슈)를 다시 읽어요.
+ *
+ * @param branch - 올릴 브랜치.
+ * @param issueNumber - 그 브랜치가 이슈의 작업 브랜치면 이슈 번호. 기본 브랜치면 null.
  */
-export function useCommitFiles(issueNumber: number): UseMutationResult<string, Error, CommitRequest> {
+export function useCommitFiles(branch: string, issueNumber: number | null): UseMutationResult<string, Error, CommitRequest> {
   const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
-  const branch: string = branchOfIssue(issueNumber);
 
   async function commit(request: CommitRequest): Promise<string> {
     const files: CommitFileInput[] = [];
@@ -91,7 +95,7 @@ export function useCommitFiles(issueNumber: number): UseMutationResult<string, E
     onSettled: async (): Promise<void> => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: commitQueryKeys.branchHead(branch) }),
-        queryClient.invalidateQueries({ queryKey: issueQueryKeys.detail(issueNumber) }),
+        ...(issueNumber === null ? [] : [queryClient.invalidateQueries({ queryKey: issueQueryKeys.detail(issueNumber) })]),
         queryClient.invalidateQueries({ queryKey: boardQueryKeys.board }),
       ]);
     },

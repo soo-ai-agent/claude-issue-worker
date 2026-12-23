@@ -426,3 +426,45 @@
 :root[data-theme="dark"] .ask::backdrop {
   background: rgb(0 0 0 / 60%);
 }
+
+/* 어느 코드를 볼지 고르는 줄 */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-3);
+  font-size: 13.5px;
+}
+
+.picker label {
+  font-weight: 600;
+}
+
+.picker select {
+  min-width: 0;
+  max-width: min(100%, 520px);
+}
+
+/* 기본 코드에 바로 올린 커밋의 안내 */
+.direct {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--warn-dot) 45%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--warn-soft);
+  font-size: 13.5px;
+}
+
+.direct:focus {
+  outline: none;
+}
+
+.direct p {
+  max-width: none;
+  margin: 0;
+}

@@ -1,13 +1,16 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { type JSX, type ReactNode, type SyntheticEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useOutletContext, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { ApiError } from "@/api/common/api-error";
 import { CHANGED_FILES_MAX } from "@/api/issue";
+import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { NEW_ISSUE_PATH, REPOSITORY, issuePath } from "@/config/dashboard";
+import { FILES_PATH, NEW_ISSUE_PATH, REPOSITORY, branchOfIssue, filesPath, issueNumberOfBranch, issuePath } from "@/config/dashboard";
+import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
+import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import { unreviewedHeadOf } from "@/features/dashboard/utils/merge-block";
 import { CodeRequestForm, type FormFocus } from "@/features/dashboard/components/code-request-form";
 import { codeRefOfIssue, useGetCodeTree, useGetIssueChangedFiles } from "@/features/dashboard/hooks/use-get-issue-code";
@@ -24,10 +27,13 @@ import { type Drafts, useDrafts } from "@/features/editor/hooks/use-drafts";
 import { type CommitBlock, commitBlockOf, isUnchecked } from "@/features/editor/utils/commit-block";
 import { conflictsOf, type Draft, type DraftSet, editBlockOfMode, type FileSource, indentOf, toEditorText, withDraft } from "@/features/editor/utils/drafts";
 import { FileImpact } from "@/features/impact/components/file-impact";
+import { useGetLatestTestedPr } from "@/features/impact/hooks/use-get-import-graph";
+import { useGetRepository } from "@/features/settings/hooks/use-get-repository";
 import { FileTreeView } from "@/features/workspace/components/file-tree-view";
-import type { ChangedFile, TreeEntry } from "@/features/workspace/types/workspace";
+import type { ChangedFile, CodeTree, TreeEntry } from "@/features/workspace/types/workspace";
 import { buildTree, isBinaryPath } from "@/features/workspace/utils/file-tree";
-import type { IssueDetail } from "@/types/dashboard";
+import type { Board, IssueDetail } from "@/types/dashboard";
+import type { Issue, Repository } from "@/types/github";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/files.module.css";
 
@@ -58,13 +64,18 @@ function githubUrl(ref: string, path: string): string {
   return `https://github.com/${REPOSITORY}/blob/${ref}/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
 
-function codePath(issueNumber: number, path: string, range: LineRange | null, view: CodeView = CodeView.CODE, isAll: boolean = false): string {
-  const lines: string = range === null ? "" : `&lines=${rangeParam(range)}`;
-  const mode: string = view === CodeView.CODE ? "" : `&view=${view}`;
-  return issuePath(issueNumber, `code?path=${encodeURIComponent(path)}${lines}${mode}${isAll ? "&scope=all" : ""}`);
+// branch 는 주소에 적힌 브랜치 그대로다. 기본 브랜치를 주소 없이 보고 있으면 null
+function codePath(branch: string | null, path: string, range: LineRange | null, view: CodeView = CodeView.CODE, isAll: boolean = false): string {
+  return filesPath(branch, {
+    path: path,
+    ...(range === null ? {} : { lines: rangeParam(range) }),
+    ...(view === CodeView.CODE ? {} : { view: view }),
+    ...(isAll ? { scope: "all" } : {}),
+  });
 }
+
 /** 이 이슈에 남긴 코드 수정 요청입니다. 코멘트에서 읽은 글이라 글로만 그려요. 누르면 그 파일과 줄로 가요. */
-function SentRequests({ issueNumber, requests }: { issueNumber: number; requests: readonly SentCodeRequest[] }): JSX.Element | null {
+function SentRequests({ branch, requests }: { branch: string | null; requests: readonly SentCodeRequest[] }): JSX.Element | null {
   if (requests.length === 0) {
     return null;
   }
@@ -75,7 +86,7 @@ function SentRequests({ issueNumber, requests }: { issueNumber: number; requests
         {requests.map((request: SentCodeRequest) => (
           <li key={request.url}>
             {/* jump 는 주소가 지금과 같아도 그 줄로 화면을 옮기라는 표시다 */}
-            <Link className={styles.request} to={codePath(issueNumber, request.path, request.range)} state={{ jump: true }}>
+            <Link className={styles.request} to={codePath(branch, request.path, request.range)} state={{ jump: true }}>
               <span className={styles.where}>
                 <code className="data">{request.path}</code> <span className="data">{rangeLabel(request.range)}</span>
               </span>
@@ -137,7 +148,8 @@ function AskDialog({ onClose, children }: AskDialogProps): JSX.Element {
 }
 
 interface FileTextProps {
-  readonly detail: IssueDetail;
+  // 이슈의 작업 브랜치를 보고 있으면 그 이슈. 기본 브랜치면 null(Claude 에게 요청하는 길이 없다)
+  readonly detail: IssueDetail | null;
   // 파일을 읽는 기준. 커밋 번호이거나 HEAD(기본 브랜치)
   readonly codeRef: string;
   readonly path: string;
@@ -182,12 +194,13 @@ function FileText({ detail, codeRef, path, sourceQuery, change, range, jumpKey, 
   if (view === CodeView.DIFF) {
     return <DraftDiff path={path} original={original} draft={draft?.text ?? original} />;
   }
-  const isOpen: boolean = detail.issue.state === "open";
+  const isOpen: boolean = detail?.issue.state === "open";
   // 요청에 싣는 줄 번호와 코드는 올라가 있는 코드 기준이다. 내 수정이 있으면 편집 칸의 줄 번호가 그것과 달라 요청을 막는다.
   // ponytail: 내 수정의 줄을 올라가 있는 줄로 되짚지 않는다. 먼저 올리거나 되돌리면 된다
   const isClean: boolean = draft === undefined;
   // 홀로 있는 \r(옛 맥 줄 끝)은 편집 칸에서 줄바꿈이 되지만 올라가 있는 코드의 줄 번호로는 세지 않는다. 줄이 어긋나므로 줄을 가리키지 않는다
-  const isSameLines: boolean = isClean && !/\r(?!\n)/.test(text);
+  // 새 커밋의 글을 받는 동안 보이는 앞 커밋의 글(isPlaceholderData)도 줄이 어긋날 수 있다
+  const isSameLines: boolean = isClean && !sourceQuery.isPlaceholderData && !/\r(?!\n)/.test(text);
   const grow = (to: LineRange, by: FormFocus): (() => void) | null => to.start < 1 || to.end > rows.length ? null : (): void => {
     setOpenedBy(by);
     setAsking(to);
@@ -208,7 +221,7 @@ function FileText({ detail, codeRef, path, sourceQuery, change, range, jumpKey, 
         {readOnlyReason === null ? null : (
           <p className={styles.noEdit} role="status">
             <strong>읽기만 할 수 있어요.</strong> {readOnlyReason}
-            {isOpen ? null : <> <Link to={NEW_ISSUE_PATH}>새 이슈 만들기</Link></>}
+            {detail === null || isOpen ? null : <> <Link to={NEW_ISSUE_PATH}>새 이슈 만들기</Link></>}
           </p>
         )}
         {isOpen && !isClean
@@ -224,7 +237,7 @@ function FileText({ detail, codeRef, path, sourceQuery, change, range, jumpKey, 
           ? <p className={styles.note}>줄 번호에 <span className={styles.legend}>초록 줄</span>이 그어진 줄은 이 이슈에서 더하거나 고친 줄이에요.</p>
           : null}
       </CodeEditor>
-      {asking === null || !isClean ? null : (
+      {asking === null || !isSameLines || detail === null ? null : (
         <AskDialog onClose={(): void => setAsking(null)}>
           <CodeRequestForm
             // 범위가 바뀌면 새 칸이다. 앞 범위로 보낸 결과 문장이 남지 않는다
@@ -281,9 +294,18 @@ function OpenTabs({ paths, selectedPath, editedPaths, onSelect, onClose }: OpenT
 const EMPTY_ENTRIES: readonly TreeEntry[] = [];
 const EMPTY_CHANGES: readonly ChangedFile[] = [];
 
-function Workbench({ detail }: { detail: IssueDetail }): JSX.Element {
-  const issueNumber: number = detail.issue.number;
+interface WorkbenchProps {
+  // 보는 브랜치. 커밋도 여기에 올린다
+  readonly branch: string;
+  // 그 브랜치가 이슈의 작업 브랜치면 그 이슈. 기본 브랜치면 null
+  readonly detail: IssueDetail | null;
+}
+
+function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
+  const issueNumber: number | null = detail?.issue.number ?? null;
   const [searchParams, setSearchParams] = useSearchParams();
+  // 주소에 적힌 브랜치. 파일을 바꿔도 주소에 그대로 남긴다
+  const branchParam: string | null = searchParams.get("branch");
   const [showsAll, setShowsAll] = useState<boolean>(false);
   // 이번에 연 파일. 고치는 중인 파일은 여기에 없어도 탭으로 보인다
   const [openPaths, setOpenPaths] = useState<readonly string[]>([]);
@@ -291,18 +313,21 @@ function Workbench({ detail }: { detail: IssueDetail }): JSX.Element {
   const [moved, setMoved] = useState<{ from: string; to: string } | null>(null);
   const location = useLocation();
   const treeRef = useRef<HTMLElement>(null);
-  const { drafts, setDrafts, isSaveFailed }: Drafts = useDrafts(issueNumber);
+  const { drafts, setDrafts, isSaveFailed }: Drafts = useDrafts(branch);
   const pathParam: string | null = searchParams.get("path");
   const view: CodeView = parseView(searchParams.get("view"));
   const isAll: boolean = searchParams.get("scope") === "all";
-  const detailRef: string = codeRefOfIssue(detail);
+  const headQuery: UseQueryResult<string | null, Error> = useGetBranchHead(branch, detail === null || detail.issue.state === "open");
+  // 이슈는 이슈 정보가 가리키는 커밋을, 기본 브랜치는 그 브랜치의 머리 커밋을 본다. 머리를 아직 모르면 빈 글자(파일 목록을 읽지 않는다)
+  const detailRef: string = detail === null ? headQuery.data ?? "" : codeRefOfIssue(detail);
   const codeRef: string = moved !== null && moved.from === detailRef ? moved.to : detailRef;
-  const treeQuery: UseQueryResult<readonly TreeEntry[], Error> = useGetCodeTree(codeRef);
+  const treeQuery: UseQueryResult<CodeTree, Error> = useGetCodeTree(codeRef);
   const changesQuery: UseQueryResult<readonly ChangedFile[], Error> = useGetIssueChangedFiles(detail);
-  const headQuery: UseQueryResult<string | null, Error> = useGetBranchHead(issueNumber, detail.issue.state === "open");
-  const requests: SentCodeRequest[] = codeRequestsOf(detail.comments);
+  // 기본 브랜치에는 제 PR 이 없어, 영향 범위는 테스터가 결과를 올린 PR 의 표를 빌려 본다
+  const latestPrQuery: UseQueryResult<number | null, Error> = useGetLatestTestedPr(detail === null && view === CodeView.IMPACT);
+  const requests: SentCodeRequest[] = detail === null ? [] : codeRequestsOf(detail.comments);
   const isLoaded: boolean = !treeQuery.isPending && !changesQuery.isPending;
-  const entries: readonly TreeEntry[] = treeQuery.data ?? EMPTY_ENTRIES;
+  const entries: readonly TreeEntry[] = treeQuery.data?.tree ?? EMPTY_ENTRIES;
   // 바뀐 파일을 읽지 못해도 코드는 보여 준다. 「바뀜」 표시만 빠진다
   const changes: readonly ChangedFile[] = changesQuery.data ?? EMPTY_CHANGES;
   const draftPaths: string[] = Object.keys(drafts.files).sort();
@@ -327,7 +352,7 @@ function Workbench({ detail }: { detail: IssueDetail }): JSX.Element {
   const selectedPath: string | null = pathParam ?? [...changedPaths][0] ?? null;
 
   function open(path: string, nextView: CodeView = CodeView.CODE, all: boolean = false): void {
-    setSearchParams({ path: path, ...(nextView === CodeView.CODE ? {} : { view: nextView }), ...(all ? { scope: "all" } : {}) });
+    setSearchParams({ ...(branchParam === null ? {} : { branch: branchParam }), path: path, ...(nextView === CodeView.CODE ? {} : { view: nextView }), ...(all ? { scope: "all" } : {}) });
   }
   // 탭이나 나무에서 다른 파일을 골라도 「영향 범위」는 이어 간다. 그 밖에는 「코드」로 연다
   const viewFor = (): CodeView => (view === CodeView.IMPACT ? CodeView.IMPACT : CodeView.CODE);
@@ -371,6 +396,12 @@ function Workbench({ detail }: { detail: IssueDetail }): JSX.Element {
     draftCount.current = draftPaths.length;
   }, [draftPaths.length]);
 
+  if (detail === null && headQuery.isLoadingError) {
+    return <QueryErrorNotice error={headQuery.error} />;
+  }
+  if (detail === null && headQuery.data === null) {
+    return <EmptyState compact title="이 코드를 찾지 못했어요." description={<>저장소에 <code className="data">{branch}</code> 브랜치가 없어요. 아직 아무것도 올리지 않은 저장소일 수 있어요.</>} />;
+  }
   if (treeQuery.isPending || changesQuery.isPending) {
     return <QueryLoading />;
   }
@@ -380,12 +411,17 @@ function Workbench({ detail }: { detail: IssueDetail }): JSX.Element {
 
   // 이 파일만 고칠 수 없는 까닭(바로 가기, UTF-8 이 아닌 글, 섞인 줄 끝). 고쳐 올리면 고친 곳 말고도 파일이 바뀐다
   const fileEditBlock: string | null = selected === undefined || !canShow ? null : editBlockOfMode(selected.mode) ?? sourceQuery.data?.editBlock ?? null;
-  const unreviewed: string | null = unreviewedHeadOf(detail.pullRequest, detail.pullRequestComments);
-  const block: CommitBlock | null = commitBlockOf(detail, headQuery.data, codeRef);
+  const unreviewed: string | null = detail === null ? null : unreviewedHeadOf(detail.pullRequest, detail.pullRequestComments);
+  // 새 커밋의 파일 목록을 받는 동안은 앞 커밋의 목록이 보인다. 그 목록으로는 「그 사이 바뀐 파일」을 가려낼 수 없으니 올리기를 기다리게 한다
+  const block: CommitBlock | null = treeQuery.isPlaceholderData
+    ? { reason: "화면이 새 코드를 읽는 중이에요. 잠시 뒤에 올려 주세요.", isLasting: false }
+    : commitBlockOf(detail, headQuery.data, codeRef);
   const editBlock: string | null = block !== null && block.isLasting ? block.reason : null;
   const draft: Draft | undefined = selectedPath === null ? undefined : drafts.files[selectedPath];
   const readOnlyReason: string | null = editBlock ?? fileEditBlock
-    ?? (isCommitting ? "커밋을 올리는 중이라 잠시 고칠 수 없어요. 다 올라가면 다시 고칠 수 있어요." : null);
+    ?? (isCommitting ? "커밋을 올리는 중이라 잠시 고칠 수 없어요. 다 올라가면 다시 고칠 수 있어요." : null)
+    // 새 커밋의 글을 받는 동안 보이는 것은 앞 커밋의 글이다. 그 위에 고치면 새 커밋의 변경을 덮으니 받을 때까지 막는다
+    ?? (sourceQuery.isPlaceholderData ? "새 커밋이 올라와 새 코드를 읽는 중이에요. 곧 다시 고칠 수 있어요." : null);
   // 바뀐 곳은 내 수정이 있을 때만 있다
   const canUse: Record<CodeView, boolean> = {
     [CodeView.CODE]: true,
@@ -416,14 +452,23 @@ function Workbench({ detail }: { detail: IssueDetail }): JSX.Element {
 
   return (
     <>
-      <SentRequests issueNumber={issueNumber} requests={requests} />
+      <SentRequests branch={branchParam} requests={requests} />
       <p className={styles.intro}>
-        {codeRef === "HEAD"
+        {detail === null
+          ? <>지금 저장소의 기본 코드예요. 마지막 커밋 <code className="data">{codeRef.slice(0, 7)}</code> 때의 모습이에요.</>
+          : codeRef === "HEAD"
           ? "아직 이 이슈에서 바뀐 코드가 없어요. 지금 저장소의 코드를 보여 줘요."
           : <>이 이슈에서 작업한 코드예요. 마지막 커밋 <code className="data">{codeRef.slice(0, 7)}</code> 때의 모습이에요.</>}
-        {editBlock === null ? " 파일을 열면 그 자리에서 바로 고칠 수 있고, 고친 것은 커밋으로 올려야 반영돼요. 고칠 곳을 골라 Claude 에게 맡길 수도 있어요." : null}
+        {editBlock === null ? " 파일을 열면 그 자리에서 바로 고칠 수 있고, 고친 것은 커밋으로 올려야 반영돼요." : null}
+        {editBlock === null && detail !== null ? " 고칠 곳을 골라 Claude 에게 맡길 수도 있어요." : null}
+        {detail === null
+          ? <> Claude 에게 맡기려면 <Link to={NEW_ISSUE_PATH}>이슈를 만들어 주세요</Link>.</>
+          : <> <Link to={issuePath(detail.issue.number, "overview")}>이슈 <span className="data">#{detail.issue.number}</span> 로 가기</Link></>}
         {changes.length === CHANGED_FILES_MAX ? ` 바뀐 파일이 많아 처음 ${CHANGED_FILES_MAX}개에만 「바뀜」 표시가 붙어요.` : null}
       </p>
+      {treeQuery.data.truncated
+        ? <p className={styles.saveFailed} role="status">저장소가 커서 파일 목록의 일부만 받아 왔어요. 목록에 없는 파일은 여기서 열거나 고칠 수 없어요. GitHub 에서 열어 주세요.</p>
+        : null}
       {changesQuery.isError ? <QueryErrorNotice error={changesQuery.error} /> : null}
       {headQuery.isError ? <QueryErrorNotice error={headQuery.error} /> : null}
       {isSaveFailed
@@ -433,7 +478,19 @@ function Workbench({ detail }: { detail: IssueDetail }): JSX.Element {
           </p>
         )
         : null}
-      {isUnchecked(drafts.committed, codeRef, detail) && drafts.committed !== null
+      {detail === null
+        // 기본 브랜치에 올린 커밋. 엔진은 기본 브랜치의 push 에 테스터와 리뷰어를 돌리지 않는다(템플릿 워크플로 가운데 push 에 반응하는 것은 claude-eval 뿐이다)
+        ? drafts.committed !== null && drafts.committed === codeRef
+          ? (
+            <DirectNotice
+              branch={branch}
+              sha={drafts.committed}
+              focusOnShow={moved !== null}
+              onDismiss={(): void => setDrafts((set: DraftSet) => ({ ...set, committed: null }))}
+            />
+          )
+          : null
+        : isUnchecked(drafts.committed, codeRef, detail) && drafts.committed !== null
         ? (
           <UncheckedNotice
             detail={detail}
@@ -450,15 +507,16 @@ function Workbench({ detail }: { detail: IssueDetail }): JSX.Element {
         ? null
         : (
           <CommitPanel
-            detail={detail}
+            branch={branch}
+            issueNumber={issueNumber}
             codeRef={codeRef}
             entries={entries}
             drafts={drafts}
             setDrafts={setDrafts}
             block={block}
             conflicts={conflictsOf(drafts, entries)}
-            hrefOf={(path: string, isDiff: boolean): string => codePath(issueNumber, path, null, isDiff ? CodeView.DIFF : CodeView.CODE)}
-            impactHref={codePath(issueNumber, selectedPath !== null && editedPaths.has(selectedPath) ? selectedPath : draftPaths[0], null, CodeView.IMPACT, true)}
+            hrefOf={(path: string, isDiff: boolean): string => codePath(branchParam, path, null, isDiff ? CodeView.DIFF : CodeView.CODE)}
+            impactHref={codePath(branchParam, selectedPath !== null && editedPaths.has(selectedPath) ? selectedPath : draftPaths[0], null, CodeView.IMPACT, true)}
             onCommitted={(sha: string): void => setMoved({ from: detailRef, to: sha })}
           />
         )}
@@ -535,17 +593,20 @@ function Workbench({ detail }: { detail: IssueDetail }): JSX.Element {
                                   </label>
                                 </fieldset>
                               )}
+                            {detail === null && latestPrQuery.isPending ? <QueryLoading /> : detail === null && latestPrQuery.isLoadingError ? <QueryErrorNotice error={latestPrQuery.error} /> : (
                             <FileImpact
-                              pr={detail.pullRequest?.number ?? null}
+                              pr={detail === null ? latestPrQuery.data ?? null : detail.pullRequest?.number ?? null}
+                              isBorrowed={detail === null}
                               codeRef={codeRef}
                               paths={impactPaths}
                               isDirty={impactPaths.some((path: string) => editedPaths.has(path))}
                               knownPaths={knownPaths}
-                              hrefOf={(path: string): string => codePath(issueNumber, path, null, CodeView.IMPACT)}
-                              emptyAction={detail.pullRequest?.state === "open" && block === null
+                              hrefOf={(path: string): string => codePath(branchParam, path, null, CodeView.IMPACT)}
+                              emptyAction={detail?.pullRequest?.state === "open" && block === null
                                 ? <RunChecks pr={detail.pullRequest.number} label="테스터 돌리기 (표도 함께 만들어져요)" />
                                 : undefined}
                             />
+                            )}
                           </>
                         )
                         : !canShow
@@ -577,12 +638,126 @@ function Workbench({ detail }: { detail: IssueDetail }): JSX.Element {
   );
 }
 
+interface DirectNoticeProps {
+  readonly branch: string;
+  readonly sha: string;
+  // 뜰 때 키보드 포커스를 데려올지. 커밋을 올린 바로 뒤에만 켠다(커밋 칸이 사라져 포커스가 갈 곳을 잃는다)
+  readonly focusOnShow: boolean;
+  readonly onDismiss: () => void;
+}
+
+/** 기본 브랜치에 바로 올린 커밋을 알립니다. 검사를 거치지 않고 이미 반영됐다는 사실만 말해요. */
+function DirectNotice({ branch, sha, focusOnShow, onDismiss }: DirectNoticeProps): JSX.Element {
+  const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (focusOnShow) {
+      sectionRef.current?.focus();
+    }
+    // 뜰 때 한 번만 옮긴다
+  }, []);
+  return (
+    <section ref={sectionRef} className={styles.direct} tabIndex={-1} aria-label="기본 코드에 올린 커밋 안내">
+      <p role="status">
+        <strong>커밋 <code className="data">{sha.slice(0, 7)}</code> 를 기본 코드(<code className="data">{branch}</code>)에 올렸어요.</strong>{" "}
+        테스트와 리뷰 없이 바로 반영됐어요. Claude 의 테스터와 리뷰어는 이 커밋을 검사하지 않아요.
+        스킬이나 Claude 설정 파일을 고쳤고 Eval 을 켜 두었다면 Eval 이 돌 수 있고, 이 저장소에 따로 둔 자동 검사나 배포가 있으면 그것도 돌 수 있어요.
+      </p>
+      <a href={`https://github.com/${REPOSITORY}/commit/${sha}`} target="_blank" rel="noopener noreferrer">GitHub 에서 이 커밋 보기(새 탭)</a>
+      <button type="button" onClick={onDismiss}>이 안내 닫기</button>
+    </section>
+  );
+}
+
+function IssueWorkbench({ issueNumber }: { issueNumber: number }): JSX.Element {
+  const detailQuery: UseQueryResult<IssueDetail, Error> = useGetIssueDetail(issueNumber);
+  if (detailQuery.isPending) {
+    return <QueryLoading />;
+  }
+  if (detailQuery.isLoadingError) {
+    return detailQuery.error instanceof ApiError && detailQuery.error.status === 404
+      ? <EmptyState compact title="이 이슈를 찾지 못했어요." description={<>이슈 <span className="data">#{issueNumber}</span> 가 이 저장소에 없어요. 위에서 다른 코드를 골라 주세요.</>} />
+      : <QueryErrorNotice error={detailQuery.error} />;
+  }
+  return <Workbench branch={branchOfIssue(issueNumber)} detail={detailQuery.data} />;
+}
+
+interface BranchPickerProps {
+  readonly defaultBranch: string;
+  // 지금 보는 브랜치
+  readonly branch: string;
+}
+
+/** 어느 코드를 볼지 고릅니다. 기본 코드와, 열린 이슈마다 그 이슈의 작업 코드예요. 고른 것은 주소에 남아요. */
+function BranchPicker({ defaultBranch, branch }: BranchPickerProps): JSX.Element {
+  const navigate = useNavigate();
+  // 열린 이슈는 다른 화면이 이미 읽어 둔 목록을 다시 쓴다
+  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
+  const openNumbers: number[] = (boardQuery.data?.issues ?? []).filter((issue: Issue) => issue.state === "open").map((issue: Issue) => issue.number);
+  const titleOf: Map<number, string> = new Map((boardQuery.data?.issues ?? []).map((issue: Issue) => [issue.number, issue.title]));
+  const current: number | null = branch === defaultBranch ? null : issueNumberOfBranch(branch);
+  // 닫힌 이슈처럼 목록에 없는 이슈를 보고 있으면 그것도 고를 것에 넣는다
+  const numbers: number[] = current === null || openNumbers.includes(current) ? openNumbers : [current, ...openNumbers];
+  return (
+    <div className={styles.picker}>
+      <label htmlFor="files-branch">어느 코드를 볼까요?</label>
+      <select
+        id="files-branch"
+        value={branch}
+        onChange={(event): void => { void navigate(filesPath(event.target.value === defaultBranch ? null : event.target.value)); }}
+      >
+        <option value={defaultBranch}>기본 코드 ({defaultBranch})</option>
+        {/* 주소에 적힌 브랜치가 기본 코드도 이슈의 작업 코드도 아닐 때. 고른 값이 목록에 있어야 select 가 그 값을 보여 준다 */}
+        {branch !== defaultBranch && current === null ? <option value={branch} disabled>볼 수 없는 코드</option> : null}
+        {numbers.map((issueNumber: number) => (
+          <option key={issueNumber} value={branchOfIssue(issueNumber)}>
+            {openNumbers.includes(issueNumber) ? `이슈 #${issueNumber} 작업 중인 코드` : `이슈 #${issueNumber} 의 코드`}
+            {titleOf.has(issueNumber) ? ` — ${titleOf.get(issueNumber)}` : ""}
+          </option>
+        ))}
+      </select>
+      {boardQuery.isError ? <QueryErrorNotice error={boardQuery.error} /> : null}
+    </div>
+  );
+}
+
 /**
- * 이슈의 「코드」 탭입니다. 왼쪽 파일 나무, 위의 파일 탭, 가운데 편집 칸으로 이뤄져요.
- * 파일을 열면 곧바로 편집 칸에서 고쳐 커밋으로 올리거나, 글을 골라 Claude 에게 고쳐 달라고 요청하거나, 그 파일을 고치면 어디까지 번지는지(영향 범위)를 볼 수 있어요.
+ * 「파일」 화면입니다. 저장소의 파일을 열어 보고 고쳐요. 왼쪽 파일 나무, 위의 파일 탭, 가운데 편집 칸으로 이뤄져요.
+ * 파일을 열면 곧바로 편집 칸에서 고쳐 커밋으로 올리거나, 그 파일을 고치면 어디까지 번지는지(영향 범위)를 볼 수 있어요.
+ *
+ * 처음에는 기본 브랜치를 보여 주고, 주소의 branch 로 열린 이슈의 작업 브랜치(claude/issue-N)를 고를 수 있어요.
+ * 이슈의 작업 브랜치를 볼 때는 글을 골라 Claude 에게 고쳐 달라고 요청할 수도 있어요(요청은 그 이슈의 코멘트예요).
+ * 기본 브랜치와 이슈의 작업 브랜치 말고는 열지 않아요. 주소에 아무 브랜치 이름을 적어도 그 이름으로 읽거나 쓰지 않아요.
  */
-export function IssueCodeRoute(): JSX.Element {
-  const detail: IssueDetail = useOutletContext<IssueDetail>();
-  // 이슈가 바뀌면 그 이슈의 수정을 새로 읽는다
-  return <Workbench key={detail.issue.number} detail={detail} />;
+export function FilesRoute(): JSX.Element {
+  const [searchParams] = useSearchParams();
+  const repositoryQuery: UseQueryResult<Repository, Error> = useGetRepository();
+  const header: JSX.Element = <PageHeader title="파일" description="저장소의 파일을 열어 보고, 그 자리에서 고쳐 커밋으로 올려요." />;
+  if (repositoryQuery.isPending) {
+    return <>{header}<QueryLoading /></>;
+  }
+  if (repositoryQuery.isLoadingError) {
+    return <>{header}<QueryErrorNotice error={repositoryQuery.error} /></>;
+  }
+  const defaultBranch: string = repositoryQuery.data.default_branch;
+  const branch: string = searchParams.get("branch") ?? defaultBranch;
+  const issueNumber: number | null = issueNumberOfBranch(branch);
+  return (
+    <>
+      {header}
+      <BranchPicker defaultBranch={defaultBranch} branch={branch} />
+      {/* 브랜치가 바뀌면 그 브랜치의 수정을 새로 읽는다 */}
+      {branch === defaultBranch
+        ? <Workbench key={branch} branch={branch} detail={null} />
+        : issueNumber === null
+          ? (
+            <EmptyState
+              compact
+              title="여기서는 볼 수 없는 코드예요."
+              description={<>주소에 적힌 <code className="data">{branch}</code> 는 기본 코드도, 이슈의 작업 코드도 아니에요. 위에서 볼 코드를 골라 주세요.</>}
+              action={<Link className="button" to={FILES_PATH}>기본 코드 보기</Link>}
+            />
+          )
+          : <IssueWorkbench key={branch} issueNumber={issueNumber} />}
+    </>
+  );
 }

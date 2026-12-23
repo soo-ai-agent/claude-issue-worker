@@ -3,7 +3,7 @@ import { createHashRouter, type LoaderFunctionArgs, redirect } from "react-route
 import { AutomationRoute } from "@/app/routes/automation";
 import { BrainRoute } from "@/app/routes/brain";
 import { EvalRoute } from "@/app/routes/eval";
-import { IssueCodeRoute } from "@/app/routes/files";
+import { FilesRoute } from "@/app/routes/files";
 import { HomeRoute } from "@/app/routes/home";
 import { HowRoute } from "@/app/routes/how";
 import { DraftsRoute } from "@/app/routes/issues/drafts";
@@ -61,7 +61,7 @@ import { WorkspaceLayout } from "@/app/routes/workspace/workspace-layout";
 import { TokenRoute } from "@/app/routes/token";
 import { RouteError } from "@/components/errors/route-error";
 import { AppLayout } from "@/components/layouts/app-layout";
-import { TOKEN_PATH, issuePath, workspacePath } from "@/config/dashboard";
+import { TOKEN_PATH, filesPathOfIssueCode, issuePath, workspacePath } from "@/config/dashboard";
 import { loadToken } from "@/lib/token";
 
 function requireToken(): null {
@@ -88,6 +88,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
         ErrorBoundary: RouteError,
         children: [
           { index: true, Component: HomeRoute },
+          { path: "files", Component: FilesRoute },
           {
             path: "issues",
             children: [
@@ -115,7 +116,12 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                   { path: "relay", Component: IssueRelayRoute },
                   { path: "work", Component: IssueWorkRoute },
                   { path: "commits/:sha?", Component: IssueCommitsRoute },
-                  { path: "code", Component: IssueCodeRoute },
+                  // 「코드」 탭은 「파일」 메뉴로 옮겼다. 예전 주소의 파일, 보는 방식, 줄을 그대로 들고 그 이슈의 작업 브랜치로 넘긴다
+                  {
+                    path: "code",
+                    loader: ({ params, request }: LoaderFunctionArgs): Response =>
+                      redirect(filesPathOfIssueCode(params.issueNumber, new URL(request.url).search)),
+                  },
                   { path: "test", Component: IssueTestRoute },
                   { path: "review", Component: IssueReviewRoute },
                   { path: "pr", Component: IssuePullRequestRoute },

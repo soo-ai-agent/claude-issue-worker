@@ -139,7 +139,7 @@ export function TokenRoute(): JSX.Element {
           onConfirm={remove}
         >
           <p>지우면 이 브라우저에서 대시보드를 볼 수 없어요. 토큰을 다시 넣으면 다시 볼 수 있어요.</p>
-          <p>「코드」 탭에서 고치고 아직 커밋으로 올리지 않은 내용이 있으면 함께 지워져요.</p>
+          <p>「파일」 메뉴에서 고치고 아직 커밋으로 올리지 않은 내용이 있으면 함께 지워져요.</p>
         </ConfirmDialog>
       ) : null}
     </section>

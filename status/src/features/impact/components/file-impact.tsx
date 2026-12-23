@@ -22,8 +22,10 @@ const MAX_LABELS: number = 14;
 const DOT: number = 6;
 
 interface FileImpactProps {
-  // 이 이슈의 PR 번호. PR 이 없으면 null(표가 아직 없다)
+  // 표를 읽을 PR 번호. 이슈의 PR 이거나, 기본 브랜치를 볼 때는 빌려 보는 PR. 없으면 null(표가 아직 없다)
   readonly pr: number | null;
+  // 다른 PR 을 검사할 때 만든 표를 빌려 보는 중인지(기본 브랜치에는 제 PR 이 없다). 지금 코드의 표가 아니라고 알리고 「빠진 것 없음」이라고 하지 않는다
+  readonly isBorrowed?: boolean;
   // 화면이 보여 주는 커밋. 표를 만든 커밋과 다르면 알린다
   readonly codeRef: string;
   // 가운데에 둘 파일(고치거나 보고 있는 파일)들
@@ -140,16 +142,18 @@ function HopList({ hop, files, knownPaths, hrefOf }: HopListProps): JSX.Element 
 
 interface SpreadViewProps extends Omit<FileImpactProps, "pr" | "emptyAction"> {
   readonly graph: ImportGraph;
+  // 빌려 보는 표를 만든 PR
+  readonly borrowedPr: number | null;
 }
 
-function SpreadView({ graph, codeRef, paths, isDirty, knownPaths, hrefOf }: SpreadViewProps): JSX.Element {
+function SpreadView({ graph, borrowedPr, codeRef, paths, isDirty, knownPaths, hrefOf }: SpreadViewProps): JSX.Element {
   const spread: Spread = useMemo(() => spreadFrom(graph, paths), [graph, paths]);
   const layout: RingLayout = useMemo(() => layoutRings(spread, MAX_DOTS), [spread]);
   const isAllUnknown: boolean = spread.starts.length === 0;
   // 가운데에 둔 파일이 모두 문서면 엔진처럼 영향 범위를 따지지 않는다
   const isAllDocs: boolean = isAllUnknown && spread.docs.length === spread.unknown.length;
   // 표가 옛 커밋 것이거나 내가 import 를 고치는 중일 수 있으면 「빠진 것 없음」이라고 단정하지 않는다
-  const isStale: boolean = graph.sha !== codeRef || isDirty;
+  const isStale: boolean = graph.sha !== codeRef || isDirty || borrowedPr !== null;
   const badge = COVERAGE_BADGE[isStale ? ImpactCoverage.PARTIAL : spread.coverage];
   const farthest: number = spread.hops.at(-1)?.hop ?? 0;
   const summary: string = `영향 범위 그래프. 고치는 파일 ${paths.length}개를 가져다 쓰는 파일 ${spread.total}개, 그중 테스트 ${spread.tests}개, 가장 먼 것은 ${farthest}단계.${isStale ? " 지금 코드와 다를 수 있어요." : ""}`;
@@ -178,7 +182,14 @@ function SpreadView({ graph, codeRef, paths, isDirty, knownPaths, hrefOf }: Spre
           )}
         {isAllDocs ? null : <StatusBadge tone={badge.tone} label={isAllUnknown ? "알 수 없음" : badge.label} />}
       </p>
-      {graph.sha === codeRef
+      {borrowedPr !== null
+        ? (
+          <p className={sectionStyles.notice}>
+            이 표는 PR <span className="data">#{borrowedPr}</span> 을 검사할 때 만든 것이라 지금 코드와 다를 수 있어요.
+            기본 코드만을 위한 표는 따로 없어서, 가장 나중에 열린 PR 의 표를 빌려 보여 줘요.
+          </p>
+        )
+        : graph.sha === codeRef
         ? null
         : (
           <p className={sectionStyles.notice}>
@@ -248,8 +259,9 @@ function SpreadView({ graph, codeRef, paths, isDirty, knownPaths, hrefOf }: Spre
  * 같은 내용을 표(단계별 파일 수, 테스트 수)와 눌러서 열 수 있는 파일 목록으로도 줘요.
  *
  * 표는 테스터가 PR 을 테스트할 때 저장소 전체를 훑어 만들어 올려요(기록 브랜치의 graph.json). 브라우저에서 계산하지 않아요.
+ * 기본 브랜치를 볼 때는 제 PR 이 없어, 다른 PR 의 표를 빌려 보고 그렇다고 알려요(isBorrowed).
  */
-export function FileImpact({ pr, emptyAction, ...view }: FileImpactProps): JSX.Element {
+export function FileImpact({ pr, isBorrowed = false, emptyAction, ...view }: FileImpactProps): JSX.Element {
   const graphQuery: UseQueryResult<ImportGraph | null, Error> = useGetImportGraph(pr);
   if (pr === null) {
     return (
@@ -257,7 +269,9 @@ export function FileImpact({ pr, emptyAction, ...view }: FileImpactProps): JSX.E
         <EmptyState
           compact
           title="아직 영향 범위 표가 없어요."
-          description="이 표는 테스터가 PR 을 테스트할 때 만들어요. 이 이슈에는 아직 PR 이 없어요. Claude 가 작업을 마쳐 PR 이 열리고 테스터가 돌면 여기에 보여요."
+          description={isBorrowed
+            ? "이 표는 테스터가 PR 을 테스트할 때 만들어요. 이 저장소에는 아직 테스터가 결과를 올린 PR 이 없어요."
+            : "이 표는 테스터가 PR 을 테스트할 때 만들어요. 이 이슈에는 아직 PR 이 없어요. Claude 가 작업을 마쳐 PR 이 열리고 테스터가 돌면 여기에 보여요."}
         />
       </div>
     );
@@ -274,7 +288,9 @@ export function FileImpact({ pr, emptyAction, ...view }: FileImpactProps): JSX.E
         <EmptyState
           compact
           title="아직 영향 범위 표가 없어요."
-          description="테스터가 이 PR 을 다음에 테스트할 때 만들어 올려요. JS/TS 코드가 없는 저장소이거나 테스터를 쓰지 않으면 생기지 않아요."
+          description={isBorrowed
+            ? <>가장 나중에 열린 PR <span className="data">#{pr}</span> 에 표가 없어요. 테스터가 PR 을 테스트할 때 만들어 올려요. JS/TS 코드가 없는 저장소이면 생기지 않아요.</>
+            : "테스터가 이 PR 을 다음에 테스트할 때 만들어 올려요. JS/TS 코드가 없는 저장소이거나 테스터를 쓰지 않으면 생기지 않아요."}
           action={emptyAction}
         />
       </div>
@@ -286,10 +302,10 @@ export function FileImpact({ pr, emptyAction, ...view }: FileImpactProps): JSX.E
         <EmptyState
           compact
           title="저장소가 커서 영향 범위 표를 싣지 못했어요."
-          description={<>JS/TS 파일이 <span className="data">{graphQuery.data.scanned}</span>개예요. 이 PR 에서 바뀐 파일의 영향 범위는 「PR」 탭에서 볼 수 있어요.</>}
+          description={<>JS/TS 파일이 <span className="data">{graphQuery.data.scanned}</span>개예요.{isBorrowed ? null : " 이 PR 에서 바뀐 파일의 영향 범위는 「PR」 탭에서 볼 수 있어요."}</>}
         />
       </div>
     );
   }
-  return <SpreadView graph={graphQuery.data} {...view} />;
+  return <SpreadView graph={graphQuery.data} borrowedPr={isBorrowed ? pr : null} {...view} />;
 }

@@ -18,6 +18,7 @@ export enum IconName {
   TESTS = "tests",
   HOW = "how",
   LOGS = "logs",
+  FILES = "files",
   ARROW_LEFT = "arrow-left",
 }
 
@@ -37,6 +38,7 @@ const PATHS: Record<IconName, string> = {
   [IconName.TESTS]: "M4 5h16v11H4ZM8 20h8M12 16v4M8 11l2.5 2L16 8",
   [IconName.HOW]: "M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2ZM9 4v14M15 6v14",
   [IconName.LOGS]: "M6 3h9l4 4v14H6ZM14 3v5h5M9 12h7M9 16h7M9 8h2",
+  [IconName.FILES]: "M5 3h9l5 5v13H5ZM14 3v5h5M9.5 12.5 7 15l2.5 2.5M14.5 12.5 17 15l-2.5 2.5",
   [IconName.SETTINGS]: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M16 4v4M10 10v4M18 16v4",
   [IconName.ARROW_LEFT]: "M19 12H5M12 19l-7-7 7-7",
 };

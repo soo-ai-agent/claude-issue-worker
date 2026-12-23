@@ -31,7 +31,7 @@ flowchart TD
 - JS/TS 저장소면 바뀐 파일을 import 하는 파일 목록(`영향 범위`)을 함께 받아 이 변경이 닿는 기존 테스트를 고른다.
   자세한 내용은 [하네스](../docs/harness.md)의 「코드 영향 범위」에 있다.
   같은 목록을 `claude-tests` 브랜치의 `tests/pr-번호/impact.json` 으로 올려 대시보드 PR 탭이 보여 준다(`--command-only` 일 때도).
-  저장소 전체의 「누가 누구를 import 하나」 표도 같은 폴더의 `graph.json` 으로 올린다. 대시보드 「코드」 탭이 이 표로
+  저장소 전체의 「누가 누구를 import 하나」 표도 같은 폴더의 `graph.json` 으로 올린다. 대시보드 「파일」 메뉴가 이 표로
   아무 파일의 영향 범위를 그린다.
 - 테스트 명령(`CLAUDE_TEST_COMMAND`)의 종료 코드가 0 이 아니면 Claude 가 통과라고 해도 실패다.
   명령을 적지 않으면 테스트하지 않고 PR 에 알린 뒤 멈춘다.

@@ -22,7 +22,7 @@ import styles from "@styles/app/routes/issues/issue/issue-layout.module.css";
 
 interface TabGroup {
   readonly label: string;
-  // [주소 조각, 이름]. 첫 탭이 큰 메뉴를 눌렀을 때 열린다
+  // [주소 조각, 이름]. 첫 탭이 큰 메뉴를 눌렀을 때 열린다. code 는 화면이 없고 「파일」 메뉴로 넘어간다(라우터)
   readonly tabs: readonly (readonly [string, string])[];
 }
 
@@ -30,7 +30,7 @@ interface TabGroup {
 const ISSUE_GROUPS: readonly TabGroup[] = [
   { label: "개요", tabs: [["overview", "개요"]] },
   { label: "내용", tabs: [["body", "본문"], ["edit", "고치기"], ["plan", "계획"], ["prompt", "지시문"]] },
-  { label: "작업", tabs: [["relay", "역할별"], ["work", "작업"], ["commits", "커밋"], ["code", "코드"], ["activity", "활동"]] },
+  { label: "작업", tabs: [["relay", "역할별"], ["work", "작업"], ["commits", "커밋"], ["code", "코드 (파일)"], ["activity", "활동"]] },
   { label: "검증", tabs: [["test", "테스트"], ["review", "리뷰"], ["pr", "PR"]] },
   { label: "타임라인", tabs: [["timeline", "타임라인"]] },
 ];
@@ -57,8 +57,8 @@ export function IssueLayout(): JSX.Element {
   // 열린 탭이 본문에 더 자세히 그리는 값은 옆 패널에서 뺀다. 같은 값이 한 화면에 두 번 보이지 않게
   // 주소는 /issues/번호/탭 이고, 커밋 탭은 그 뒤에 커밋 번호가 더 붙는다
   const tab: string | undefined = useLocation().pathname.split("/")[3];
-  // 커밋과 코드 탭은 목록과 코드가 폭을 다 쓴다. 옆 요약은 뺀다
-  const isWide: boolean = tab === "commits" || tab === "code";
+  // 커밋 탭은 목록과 코드가 폭을 다 쓴다. 옆 요약은 뺀다
+  const isWide: boolean = tab === "commits";
   if (detailQuery.isPending) {
     return <QueryLoading />;
   }

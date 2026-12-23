@@ -1,3 +1,4 @@
+import { issueNumberOfBranch } from "@/config/dashboard";
 import type { TreeEntry } from "@/features/workspace/types/workspace";
 
 /** 고치는 중인 파일 하나입니다. */
@@ -8,7 +9,7 @@ export interface Draft {
   readonly blobSha: string;
 }
 
-/** 이슈 하나에서 아직 커밋하지 않은 수정입니다. 브라우저 저장소에 이 모양 그대로 둬요. */
+/** 브랜치 하나에서 아직 커밋하지 않은 수정입니다. 브라우저 저장소에 이 모양 그대로 둬요. */
 export interface DraftSet {
   // 고치기 시작할 때 본 커밋. 지금 보는 커밋과 다르면 그 사이 코드가 바뀐 거예요
   readonly base: string;
@@ -19,9 +20,12 @@ export interface DraftSet {
 
 export const EMPTY_DRAFTS: DraftSet = { base: "", files: {}, committed: null };
 
-/** 브라우저 저장소의 열쇠입니다. 저장소와 이슈마다 따로 둬요. */
-export function draftKey(repository: string, issueNumber: number): string {
-  return `claude-dashboard:drafts:${repository}:${issueNumber}`;
+/**
+ * 브라우저 저장소의 열쇠입니다. 저장소와 브랜치마다 따로 둬요.
+ * 이슈의 작업 브랜치(claude/issue-N)는 예전처럼 이슈 번호로 적어요. 이슈 「코드」 탭에서 고치다 둔 수정이 그대로 이어져요.
+ */
+export function draftKey(repository: string, branch: string): string {
+  return `claude-dashboard:drafts:${repository}:${issueNumberOfBranch(branch) ?? `branch:${branch}`}`;
 }
 
 /** 저장해 둔 글을 읽습니다. 없거나 모양이 다르면 빈 묶음이에요. 저장소는 다른 탭이나 확장 프로그램도 쓸 수 있어 모양을 믿지 않아요. */

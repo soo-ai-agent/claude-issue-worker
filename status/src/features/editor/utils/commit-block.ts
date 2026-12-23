@@ -14,19 +14,23 @@ const hasLabel = (labels: readonly Label[], ...names: readonly string[]): boolea
   labels.some((label: Label) => names.includes(label.name));
 
 /**
- * 이 이슈의 작업 브랜치(claude/issue-N)에 사람이 직접 커밋을 올려도 되는지 봅니다. 되면 null 이에요.
+ * 화면이 보여 주는 브랜치에 사람이 직접 커밋을 올려도 되는지 봅니다. 되면 null 이에요.
+ * 기본 브랜치(이슈가 없음)는 그 사이 새 커밋이 올라왔는지만 봐요. 아래는 이슈의 작업 브랜치(claude/issue-N)의 규칙이에요.
  *
  * 엔진의 사정에 맞춘 규칙이에요:
  * - 닫힌 이슈의 브랜치는 정리(cleanup)가 지워요. 병합된 PR 의 브랜치에 올려도 어디에도 반영되지 않아요.
  * - 일꾼과 테스터는 같은 브랜치에 강제 없이 push 해요. 도는 중에 사람이 올리면 그 push 가 거절돼 실행이 멈춰요(test/test 의 push_tests).
  *
- * @param detail - 이슈.
+ * @param detail - 이슈. 기본 브랜치를 보고 있으면 null.
  * @param branchHead - 작업 브랜치의 머리 커밋. 브랜치가 없으면 null, 아직 읽지 못했으면 undefined.
  * @param codeRef - 화면이 보여 주는 커밋.
  */
-export function commitBlockOf(detail: IssueDetail, branchHead: string | null | undefined, codeRef: string): CommitBlock | null {
+export function commitBlockOf(detail: IssueDetail | null, branchHead: string | null | undefined, codeRef: string): CommitBlock | null {
   const lasting = (reason: string): CommitBlock => ({ reason: reason, isLasting: true });
   const waiting = (reason: string): CommitBlock => ({ reason: reason, isLasting: false });
+  if (detail === null) {
+    return branchHead === codeRef ? null : waiting("그 사이 새 커밋이 올라왔어요. 화면이 새 코드를 읽는 중이니 잠시 뒤에 올려 주세요.");
+  }
   if (detail.issue.state !== "open") {
     return lasting("닫힌 이슈라 여기서 직접 고쳐 올릴 수 없어요. 더 고칠 것이 있으면 새 이슈로 맡겨 주세요.");
   }
@@ -41,7 +45,7 @@ export function commitBlockOf(detail: IssueDetail, branchHead: string | null | u
   }
   if (branchHead === null) {
     return lasting(codeRef === "HEAD"
-      ? "아직 이 이슈의 작업 브랜치가 없어요. Claude 가 한 번 작업해 브랜치를 만든 뒤에 직접 고칠 수 있어요. 기본 브랜치에는 여기서 바로 올리지 않아요."
+      ? "아직 이 이슈의 작업 브랜치가 없어요. Claude 가 한 번 작업해 브랜치를 만든 뒤에 직접 고칠 수 있어요. 지금 저장소의 코드를 고치려면 위에서 「기본 코드」를 골라 주세요."
       : "작업 브랜치가 지워져서 올릴 수 없어요.");
   }
   if (hasLabel(detail.issue.labels, EngineLabel.WORKING)) {

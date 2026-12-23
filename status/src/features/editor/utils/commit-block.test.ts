@@ -19,6 +19,12 @@ function detail(over: { state?: string; labels?: string[]; pr?: { state?: string
 }
 
 describe("commitBlockOf", () => {
+  it("기본 브랜치(이슈 없음)는 그 사이 새 커밋이 올라왔을 때만 잠깐 막는다", () => {
+    expect(commitBlockOf(null, HEAD, HEAD)).toBeNull();
+    expect(commitBlockOf(null, "b".repeat(40), HEAD)).toMatchObject({ isLasting: false });
+    expect(commitBlockOf(null, undefined, HEAD)).toMatchObject({ isLasting: false });
+  });
+
   it("열린 이슈의 브랜치 머리가 화면과 같으면 올릴 수 있다", () => {
     expect(commitBlockOf(detail(), HEAD, HEAD)).toBeNull();
     expect(commitBlockOf(detail({ pr: null }), HEAD, HEAD)).toBeNull();

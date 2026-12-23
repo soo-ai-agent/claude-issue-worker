@@ -45,15 +45,15 @@ export interface Drafts {
 }
 
 /**
- * 이 이슈에서 아직 커밋하지 않은 수정입니다. 새로 고쳐도 남게 브라우저 저장소(localStorage)에 둬요.
+ * 이 브랜치에서 아직 커밋하지 않은 수정입니다. 새로 고쳐도 남게 브라우저 저장소(localStorage)에 둬요.
  * 수정이 남은 채로 창을 닫거나 새로 고치려 하면 브라우저가 한 번 물어봐요.
  *
- * 같은 이슈를 여러 탭에 열어도 서로 지우지 않아요: 이 탭에서 바꾼 것이 있을 때만 쓰고, 다른 탭이 쓴 것은 받아서 맞춰요.
+ * 같은 브랜치를 여러 탭에 열어도 서로 지우지 않아요: 이 탭에서 바꾼 것이 있을 때만 쓰고, 다른 탭이 쓴 것은 받아서 맞춰요.
  *
  * ponytail: 두 탭에서 0.3초 안에 함께 고치면 나중에 쓴 탭이 이긴다. 한 사람이 두 탭을 동시에 칠 일은 없다고 본다
  */
-export function useDrafts(issueNumber: number): Drafts {
-  const key: string = draftKey(REPOSITORY, issueNumber);
+export function useDrafts(branch: string): Drafts {
+  const key: string = draftKey(REPOSITORY, branch);
   const [drafts, setState] = useState<DraftSet>(() => parseDraftSet(read(key)));
   const [isSaveFailed, setIsSaveFailed] = useState<boolean>(false);
   const latest = useRef<DraftSet>(drafts);
@@ -86,7 +86,7 @@ export function useDrafts(issueNumber: number): Drafts {
         save(key, latest.current);
       }
     };
-    // 다른 탭이 이 이슈의 수정을 쓰면 받아들인다. 이 탭이 쓰려던 것이 있으면 이 탭의 것이 이긴다
+    // 다른 탭이 이 브랜치의 수정을 쓰면 받아들인다. 이 탭이 쓰려던 것이 있으면 이 탭의 것이 이긴다
     const sync = (event: StorageEvent): void => {
       if (event.storageArea === window.localStorage && event.key === key && !isDirty.current) {
         setState(parseDraftSet(event.newValue));

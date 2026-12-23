@@ -5,7 +5,8 @@ import { Link } from "react-router-dom";
 import { ApiError } from "@/api/common/api-error";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { branchOfIssue } from "@/config/dashboard";
+import { BranchRefusedError } from "@/api/commit";
+import { NEW_ISSUE_PATH } from "@/config/dashboard";
 import { COMMIT_TYPES, EngineLabel } from "@/config/engine";
 import { RunChecks } from "@/features/editor/components/run-checks";
 import { type CommitRequest, useCommitFiles } from "@/features/editor/hooks/use-commit-files";
@@ -18,7 +19,10 @@ import type { Label } from "@/types/github";
 import styles from "@styles/features/editor/components/commit-panel.module.css";
 
 interface CommitPanelProps {
-  readonly detail: IssueDetail;
+  // 올릴 브랜치. 화면이 보여 주는 브랜치다
+  readonly branch: string;
+  // 그 브랜치가 이슈의 작업 브랜치면 이슈 번호. 기본 브랜치면 null
+  readonly issueNumber: number | null;
   // 화면이 보여 주는 커밋. 내 수정의 기준이다
   readonly codeRef: string;
   readonly entries: readonly TreeEntry[];
@@ -38,13 +42,15 @@ interface CommitPanelProps {
 /**
  * 내가 고친 파일을 모아 커밋 하나로 올리는 칸입니다. 고친 파일이 있을 때만 보여요.
  *
- * 올릴 곳은 늘 이 이슈의 작업 브랜치(claude/issue-N)예요. 커밋 메시지는 이 저장소의 규칙(<type>:<제목>)에 맞게 종류를 고르게 해요.
+ * 올릴 곳은 화면이 보여 주는 브랜치예요: 이슈의 작업 브랜치(claude/issue-N)이거나 기본 브랜치.
+ * 기본 브랜치는 테스트와 리뷰 없이 바로 반영되므로 올리기 전에 한 번 더 확인받아요. 커밋 메시지는 이 저장소의 규칙(<type>:<제목>)에 맞게 종류를 고르게 해요.
  * 그 사이 다른 커밋이 올라왔으면 덮어쓰지 않고 알려요. 내 수정은 올라갈 때까지 브라우저에 남아요.
  */
 export function CommitPanel(props: CommitPanelProps): JSX.Element {
-  const { detail, codeRef, entries, drafts, setDrafts, block, conflicts, hrefOf, impactHref, onCommitted } = props;
-  const issueNumber: number = detail.issue.number;
-  const commit: UseMutationResult<string, Error, CommitRequest> = useCommitFiles(issueNumber);
+  const { branch, issueNumber, codeRef, entries, drafts, setDrafts, block, conflicts, hrefOf, impactHref, onCommitted } = props;
+  const commit: UseMutationResult<string, Error, CommitRequest> = useCommitFiles(branch, issueNumber);
+  // 기본 브랜치에 올리기 전 확인 창이 열려 있는지
+  const [isConfirming, setIsConfirming] = useState<boolean>(false);
   const [type, setType] = useState<string>("fix");
   const [title, setTitle] = useState<string>("");
   const [description, setDescription] = useState<string>("");
@@ -67,6 +73,19 @@ export function CommitPanel(props: CommitPanelProps): JSX.Element {
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     if (reason !== null || commit.isPending || title.trim() === "") {
+      return;
+    }
+    // 기본 브랜치는 테스트와 리뷰 없이 바로 반영된다. 한 번 더 묻는다
+    if (issueNumber === null) {
+      setIsConfirming(true);
+      return;
+    }
+    upload();
+  }
+
+  function upload(): void {
+    // 확인 창이 열려 있는 사이에 막는 까닭이 생겼을 수 있다(다른 커밋이 같은 파일을 고침). 창의 버튼으로도 올리지 않는다
+    if (reason !== null || commit.isPending) {
       return;
     }
     const files = drafts.files;
@@ -161,8 +180,18 @@ export function CommitPanel(props: CommitPanelProps): JSX.Element {
         </div>
         <p id={`${formId}-preview`} className={styles.note}>
           커밋 제목은 <code className={styles.preview}>{commitMessageOf(type, title === "" ? "제목" : title, "")}</code> 로 남아요.
-          올릴 곳은 이 이슈의 작업 브랜치 <code className="data">{branchOfIssue(issueNumber)}</code> 이고, 커밋한 사람은 토큰의 주인이에요.
+          {issueNumber === null
+            ? <>올릴 곳은 기본 코드(<code className="data">{branch}</code>)이고, 커밋한 사람은 토큰의 주인이에요.</>
+            : <>올릴 곳은 이 이슈의 작업 브랜치 <code className="data">{branch}</code> 이고, 커밋한 사람은 토큰의 주인이에요.</>}
         </p>
+        {issueNumber === null
+          ? (
+            <p className={styles.blocked}>
+              <strong>테스트와 리뷰 없이 바로 반영돼요.</strong> Claude 의 테스터와 리뷰어는 기본 코드에 바로 올린 커밋을 검사하지 않아요.
+              검사를 거치고 싶으면 <Link to={NEW_ISSUE_PATH}>이슈를 만들어</Link> Claude 에게 맡겨 주세요.
+            </p>
+          )
+          : null}
         {reason === null ? null : <p className={styles.blocked} role="status">{reason}</p>}
         <div className={styles.submit}>
           {/* 올리는 동안 disabled 로 바꾸면 키보드 포커스가 버튼에서 떨어져 문서 맨 위로 간다. aria-disabled 로만 알리고, 거듭 누른 것은 submit 이 버린다 */}
@@ -171,10 +200,40 @@ export function CommitPanel(props: CommitPanelProps): JSX.Element {
           </button>
         </div>
         {commit.isError ? <QueryErrorNotice error={commit.error} /> : null}
+        {commit.error instanceof BranchRefusedError
+          ? (
+            <p className={styles.blocked} role="status">
+              이 코드에 바로 올리지 못하게 막아 둔 규칙(브랜치 보호)이 있을 수 있어요. 자동화 파일(.github/workflows)을 고쳤다면 토큰에 그 권한이 없어서일 수도 있어요.
+              {commit.error.reason === "" ? null : <> GitHub 이 알려 준 이유: <span className="data">{commit.error.reason}</span></>}
+              {" "}{issueNumber === null
+                ? <>이럴 때는 <Link to={NEW_ISSUE_PATH}>이슈를 만들어</Link> Claude 에게 맡기면, 검사를 거친 뒤 반영할 수 있어요.</>
+                : "GitHub 의 저장소 설정에서 이 브랜치의 규칙을 확인해 주세요."}
+            </p>
+          )
+          : null}
         {needsWrite
           ? <p className={styles.blocked} role="status">커밋을 올리려면 토큰에 이 저장소의 코드를 쓸 권한(Contents: Read and write)이 있어야 해요. 토큰을 바꾼 뒤 다시 올려 주세요. 내 수정은 그대로 남아 있어요.</p>
           : null}
       </form>
+      {isConfirming
+        ? (
+          <ConfirmDialog
+            title="기본 코드에 바로 올릴까요?"
+            confirmLabel="바로 올리기"
+            isPending={false}
+            onClose={(): void => setIsConfirming(false)}
+            onConfirm={(): void => {
+              setIsConfirming(false);
+              upload();
+            }}
+          >
+            <p>
+              고친 파일 <span className="data">{paths.length}</span>개를 기본 코드(<code className="data">{branch}</code>)에 올려요.
+              테스트와 리뷰 없이 바로 반영되고, 올린 뒤에는 여기서 되돌릴 수 없어요.
+            </p>
+          </ConfirmDialog>
+        )
+        : null}
       {revertPath === null
         ? null
         : (
@@ -211,7 +270,7 @@ interface UncheckedNoticeProps {
 }
 
 /**
- * 맨 앞 커밋이 아직 테스트와 리뷰를 거치지 않았다고 알립니다. 「코드」 탭과 「PR」 탭이 함께 써요.
+ * 맨 앞 커밋이 아직 테스트와 리뷰를 거치지 않았다고 알립니다. 「파일」 화면(이슈의 작업 브랜치를 볼 때)과 이슈의 「PR」 탭이 함께 써요.
  *
  * 엔진은 사람이 작업 브랜치에 직접 올린 커밋에 테스터와 리뷰어를 다시 돌리지 않아요(템플릿 워크플로에 pull_request 트리거가 없어요).
  * PR 의 통과 라벨도 그대로 남으므로, 여기서 그 사실과 다시 돌리는 길을 알려요.

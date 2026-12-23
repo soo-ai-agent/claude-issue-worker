@@ -139,7 +139,7 @@ tsconfig 의 `extends`, `references`, `include` 를 따라갈 때도 저장소 �
   사람이 push 한 변경이라 테스트 명령만 돌릴 때도 계산해 올린다.
   숫자(`total`, `tests`, `hops`)는 전체 기준이고 `files` 만 잘린다. `sha` 는 올릴 때의 머리 커밋이다.
 - 테스터는 저장소 전체의 「누가 누구를 import 하나」 표도 `tests/pr-번호/graph.json` 으로 올린다
-  (`IMPACT_GRAPH_FILE` 을 준 `shared/impact.js`). 대시보드 이슈의 「코드」 탭이 이 표로 고른 파일의 영향 범위를 그래프로 그린다.
+  (`IMPACT_GRAPH_FILE` 을 준 `shared/impact.js`). 대시보드 「파일」 메뉴가 이 표로 고른 파일의 영향 범위를 그래프로 그린다.
   파일은 번호로 가리키고(`importers[i]` 는 `files[i]` 를 import 하는 파일), 파일 20000개나 간선 200000개를 넘으면 표 없이 `tooLarge` 만 싣는다.
   계산하지 않았으면 파일이 없다. Claude 가 돌기 전에 엔진의 변수로 옮겨 둔 내용을 올리므로 테스터 Claude 가 바꿀 수 없다.
 - JSON 은 환경변수 `IMPACT_JSON_FILE` 로 받은 파일에만 쓴다. 인자로는 받지 않는다:

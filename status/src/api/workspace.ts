@@ -2,7 +2,7 @@ import { ApiError } from "@/api/common/api-error";
 import { api } from "@/api/common/client";
 import { contentsPath, fetchFolder, fetchTextFile, saveTextFile, type TextFile } from "@/api/contents";
 import type {
-  ChangedFile, Message, Thread, TreeEntry, Workspace,
+  ChangedFile, CodeTree, Message, Thread, TreeEntry, Workspace,
 } from "@/features/workspace/types/workspace";
 import type { ContentEntry, Repository, WorkflowRun, WorkflowRunList } from "@/types/github";
 
@@ -189,10 +189,9 @@ export async function fetchTree(branch: string): Promise<readonly TreeEntry[]> {
   }
 }
 
-/** 커밋이나 브랜치(ref)의 파일 목록입니다. 브랜치가 지워진 뒤에도 커밋 번호로 읽을 수 있어요. */
-export async function fetchTreeAt(ref: string): Promise<readonly TreeEntry[]> {
-  const tree: { tree: TreeEntry[] } = await api.get(`/git/trees/${encodeURIComponent(ref)}?recursive=1`);
-  return tree.tree;
+/** 커밋이나 브랜치(ref)의 파일 목록입니다. 브랜치가 지워진 뒤에도 커밋 번호로 읽을 수 있어요. 저장소가 커서 GitHub 이 일부만 주면 truncated 가 true 예요. */
+export function fetchTreeAt(ref: string): Promise<CodeTree> {
+  return api.get<CodeTree>(`/git/trees/${encodeURIComponent(ref)}?recursive=1`);
 }
 
 /**

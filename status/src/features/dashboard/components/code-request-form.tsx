@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 import { hasClaudeLabel } from "@/api/issue";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
-import { NEW_ISSUE_PATH, issuePath } from "@/config/dashboard";
+import { NEW_ISSUE_PATH, branchOfIssue, filesPath, issuePath } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
 import {
@@ -66,7 +66,7 @@ function afterSendText(detail: IssueDetail): string {
 }
 
 /**
- * 고른 코드로 여는 요청 칸입니다(커밋 화면은 고른 줄 아래, 「코드」 탭은 띄운 창). 이슈에 「✏️ 코드 수정 요청」 코멘트 하나를 남겨요.
+ * 고른 코드로 여는 요청 칸입니다(커밋 화면은 고른 줄 아래, 「파일」 화면은 띄운 창). 이슈에 「✏️ 코드 수정 요청」 코멘트 하나를 남겨요.
  *
  * 엔진은 claude 라벨이 붙은 열린 이슈에서, 저장소를 고칠 권한이 있는 사람의 코멘트만 읽고 다시 착수합니다.
  * 그 밖의 이슈에는 칸 대신 안내를 보여 줘요.
@@ -114,7 +114,7 @@ export function CodeRequestForm(props: CodeRequestFormProps): JSX.Element {
         </p>
         <div className={styles.actions}>
           {/* 같은 화면에 머물 수 있어 칸도 닫는다 */}
-          <Link className="button" to={issuePath(issueNumber, "code")} onClick={onClose}>보낸 요청 보기</Link>
+          <Link className="button" to={filesPath(branchOfIssue(issueNumber))} onClick={onClose}>보낸 요청 보기</Link>
           <Link className="button" to={issuePath(issueNumber, "overview")}>진행 상황 보기</Link>
           {closeButton}
         </div>
