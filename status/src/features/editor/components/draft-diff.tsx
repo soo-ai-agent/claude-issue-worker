@@ -19,7 +19,7 @@ interface DraftDiffProps {
 export function DraftDiff({ path, original, draft }: DraftDiffProps): JSX.Element {
   const diff: LineDiff = diffLines(original, draft);
   if (diff.rows.length === 0) {
-    return <div className={styles.blank}><EmptyState compact title="아직 바뀐 곳이 없어요." description="「고치기」에서 글을 고치면 원본과 달라진 줄이 여기에 보여요." /></div>;
+    return <div className={styles.blank}><EmptyState compact title="아직 바뀐 곳이 없어요." description="「코드」에서 글을 고치면 원본과 달라진 줄이 여기에 보여요." /></div>;
   }
   return (
     <>

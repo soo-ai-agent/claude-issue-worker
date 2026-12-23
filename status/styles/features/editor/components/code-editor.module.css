@@ -1,4 +1,4 @@
-.editor {
+.notes {
   border-top: 1px solid var(--line);
 }
 
@@ -33,12 +33,31 @@
 
 .gutter {
   margin: 0;
-  padding: var(--space-2) 10px var(--space-2) 0;
+  padding: var(--space-2) 0;
   color: var(--ink-3);
   font: inherit;
   font-variant-numeric: tabular-nums;
   text-align: right;
   user-select: none;
+}
+
+.gutter span {
+  display: block;
+  padding-right: 10px;
+}
+
+/* 이 이슈에서 바뀐 줄. 왼쪽 굵은 초록 줄과 옅은 초록 바탕 */
+.gutter span[data-mark] {
+  background: var(--ok-soft);
+  box-shadow: inset 4px 0 0 var(--ok);
+}
+
+/* 주소가 가리키는 줄. 바탕과 굵은 글자 둘로 알린다 */
+.gutter span[data-picked] {
+  background: var(--brand-soft);
+  box-shadow: inset 3px 0 0 var(--brand);
+  color: var(--brand-ink);
+  font-weight: 700;
 }
 
 /* 높이는 rows(줄 수)가 정한다. 칸 안에서 위아래로 밀지 않고 화면이 민다 */
@@ -76,16 +95,25 @@
     line-height: 24px;
   }
 
-  .gutter {
+  .gutter span {
     padding-right: 6px;
   }
 }
 
-.locked {
+/* 고른 줄로 Claude 에게 요청하는 버튼. 긴 파일을 내려도 화면 위에 붙어 따라온다 */
+.ask {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
   max-width: none;
   margin: 0;
   padding: var(--space-2) var(--space-3);
-  background: var(--warn-soft);
-  color: var(--ink);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
   font-size: 13px;
 }

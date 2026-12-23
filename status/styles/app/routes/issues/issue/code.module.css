@@ -115,7 +115,8 @@
 
 .preview {
   min-width: 0;
-  overflow: hidden;
+  /* 둥근 모서리 밖을 자른다. hidden 과 달리 clip 은 안의 sticky(요청 버튼)를 깨지 않는다 */
+  overflow: clip;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -162,10 +163,11 @@
   font-weight: 500;
 }
 
-.howTo {
+/* 편집 칸 위의 안내 한 줄 */
+.note {
   max-width: none;
   margin: 0;
-  padding: 0 var(--space-3) var(--space-2);
+  padding: var(--space-2) var(--space-3) 0;
   color: var(--ink-2);
   font-size: 13px;
 }
@@ -212,46 +214,6 @@
   .filter {
     min-height: 44px;
   }
-}
-
-/* 고치는 두 길(Claude 에게 시키기, 직접 고치기)의 차이를 나란히 알린다 */
-.ways {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2) var(--space-3);
-  margin: 0 0 var(--space-3);
-  font-size: 13px;
-}
-
-.ways > div {
-  padding: 10px var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-
-.ways dt {
-  margin: 0 0 2px;
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.ways dd {
-  margin: 0;
-  color: var(--ink-2);
-}
-
-.cannot {
-  display: block;
-  margin-top: var(--space-1);
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.cannot::before {
-  margin-right: 6px;
-  color: var(--warn);
-  content: "ⓘ" / "";
 }
 
 .saveFailed {
@@ -339,7 +301,7 @@
   white-space: nowrap;
 }
 
-/* 보는 방식(코드 보기, 고치기, 바뀐 곳, 영향 범위). 이어 붙인 버튼 한 줄 */
+/* 보는 방식(코드, 바뀐 곳, 영향 범위). 이어 붙인 버튼 한 줄 */
 .views {
   display: flex;
   flex-wrap: wrap;
@@ -399,12 +361,6 @@
   cursor: pointer;
 }
 
-@media (max-width: 800px) {
-  .ways {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 600px) {
   .tab,
   .close,
@@ -426,12 +382,11 @@
   }
 }
 
-/* 이 파일만 직접 고칠 수 없는 까닭. 「고치기」 버튼이 왜 막혔는지 알린다 */
+/* 편집 칸이 읽기 전용인 까닭 */
 .noEdit {
   max-width: none;
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-top: 1px solid var(--line);
+  padding: var(--space-2) var(--space-3) 0;
   color: var(--ink-2);
   font-size: 13px;
 }
@@ -449,4 +404,25 @@
 /* 키보드 포커스를 데려오는 자리(tabindex -1). 누를 수 있는 것이 아니라 테두리를 그리지 않는다 */
 .preview:focus {
   outline: none;
+}
+
+/* 요청 칸을 띄우는 창. 칸(카드)이 제 테두리를 그리므로 창은 틀만 잡는다 */
+.ask {
+  box-sizing: border-box;
+  width: min(680px, calc(100vw - 16px));
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.ask > * {
+  margin: 0;
+}
+
+.ask::backdrop {
+  background: rgb(15 27 45 / 40%);
+}
+
+:root[data-theme="dark"] .ask::backdrop {
+  background: rgb(0 0 0 / 60%);
 }
