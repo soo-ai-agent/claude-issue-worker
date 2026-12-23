@@ -1,9 +1,8 @@
 import { ApiError } from "@/api/common/api-error";
-import { api } from "@/api/common/client";
+import { GITHUB_API, api } from "@/api/common/client";
 import { fetchFolder, fetchTextFile, saveTextFile, type TextFile } from "@/api/contents";
 import { SETTINGS_PATH } from "@/api/settings";
 import { REPOSITORY } from "@/config/dashboard";
-import { loadToken } from "@/lib/token";
 import type {
   ContentEntry, RateLimit, Repository, SecretList, Workflow, WorkflowList,
 } from "@/types/github";
@@ -62,14 +61,7 @@ export interface GitHubTest {
 /** 토큰으로 저장소와 남은 요청 수를 읽어 봅니다. 실패하면 ApiError 를 그대로 던집니다. */
 export async function testGitHub(): Promise<GitHubTest> {
   const repository: Repository = await api.get<Repository>("");
-  const rateResponse: Response = await fetch("https://api.github.com/rate_limit", {
-    headers: { Authorization: `Bearer ${loadToken()}` },
-    cache: "no-store",
-  });
-  if (!rateResponse.ok) {
-    throw new ApiError(rateResponse.status, "GET", "/rate_limit");
-  }
-  const rate: RateLimit = await rateResponse.json();
+  const rate: RateLimit = await api.get<RateLimit>(`${GITHUB_API}/rate_limit`);
   return { repository: repository, remaining: rate.rate.remaining, limit: rate.rate.limit };
 }
 
