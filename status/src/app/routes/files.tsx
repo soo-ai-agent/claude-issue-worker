@@ -29,7 +29,7 @@ import type { ChangedFile, TreeEntry } from "@/features/workspace/types/workspac
 import { buildTree, isBinaryPath } from "@/features/workspace/utils/file-tree";
 import type { IssueDetail } from "@/types/dashboard";
 import { fullTimeText, shortTimeText } from "@/utils/time";
-import styles from "@styles/app/routes/issues/issue/code.module.css";
+import styles from "@styles/app/routes/files.module.css";
 
 // 이보다 큰 파일은 화면이 버벅여서 그리지 않고 GitHub 으로 보낸다
 const FILE_MAX_BYTES: number = 1_000_000;

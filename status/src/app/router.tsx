@@ -3,6 +3,7 @@ import { createHashRouter, type LoaderFunctionArgs, redirect } from "react-route
 import { AutomationRoute } from "@/app/routes/automation";
 import { BrainRoute } from "@/app/routes/brain";
 import { EvalRoute } from "@/app/routes/eval";
+import { IssueCodeRoute } from "@/app/routes/files";
 import { HomeRoute } from "@/app/routes/home";
 import { HowRoute } from "@/app/routes/how";
 import { DraftsRoute } from "@/app/routes/issues/drafts";
@@ -10,7 +11,6 @@ import { FlowRoute } from "@/app/routes/issues/flow";
 import { IssueActivityRoute } from "@/app/routes/issues/issue/activity";
 import { IssueEditRoute } from "@/app/routes/issues/issue/edit";
 import { IssueLayout } from "@/app/routes/issues/issue/issue-layout";
-import { IssueCodeRoute } from "@/app/routes/issues/issue/code";
 import { IssueCommitsRoute } from "@/app/routes/issues/issue/commits";
 import { IssueBodyRoute } from "@/app/routes/issues/issue/body";
 import { IssueOverviewRoute } from "@/app/routes/issues/issue/overview";
