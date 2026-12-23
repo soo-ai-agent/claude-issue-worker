@@ -14,6 +14,7 @@ export const ISSUES_PERSON_PATH: string = "/issues/person";
 // 이슈 초안 대화를 기록하는 작업 공간 이름. 작업 공간 이름 규칙(영문 소문자로 시작)에 맞지 않아 사람이 만든 것과 겹치지 않는다
 export const ISSUE_DRAFT_WORKSPACE: string = "_issue-draft";
 export const TOKEN_PATH: string = "/token";
+export const FILES_PATH: string = "/files";
 export const WORKSPACE_PATH: string = "/workspace";
 export const SETTINGS_PATH: string = "/settings";
 export const EVAL_PATH: string = "/eval";
@@ -38,6 +39,30 @@ export function branchOfIssue(issueNumber: number): string {
 export function issueNumberOfBranch(branch: string): number | null {
   const match: RegExpExecArray | null = /^claude\/issue-([1-9]\d{0,8})$/.exec(branch);
   return match === null ? null : Number(match[1]);
+}
+
+/**
+ * 「파일」 화면의 주소를 돌려줍니다. 예전 이슈 「코드」 탭의 주소(?path=..&view=..&lines=..&scope=..)도 이것으로 옮겨요.
+ *
+ * @param branch - 볼 브랜치. null 이면 기본 브랜치예요(주소에 적지 않아요).
+ * @param params - 파일과 보는 방식(path, view, lines, scope). 주소의 ? 뒤 글자를 그대로 넘겨도 돼요.
+ * @returns 라우터 경로.
+ */
+export function filesPath(branch: string | null, params: string | Record<string, string> = ""): string {
+  const query: URLSearchParams = new URLSearchParams(branch === null ? [] : [["branch", branch]]);
+  new URLSearchParams(params).forEach((value: string, name: string) => {
+    if (name !== "branch") {
+      query.append(name, value);
+    }
+  });
+  const text: string = query.toString();
+  return text === "" ? FILES_PATH : `${FILES_PATH}?${text}`;
+}
+
+/** 예전 이슈 「코드」 탭의 주소를 「파일」 화면의 주소로 옮깁니다. 번호가 이슈 번호 모양이 아니면 기본 코드로 가요. */
+export function filesPathOfIssueCode(issueNumber: string | undefined, search: string): string {
+  const branch: string = `claude/issue-${issueNumber}`;
+  return filesPath(issueNumberOfBranch(branch) === null ? null : branch, search);
 }
 
 /**
