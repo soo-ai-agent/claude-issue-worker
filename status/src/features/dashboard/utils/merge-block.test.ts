@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { findMergeBlock } from "./merge-block";
+import { findMergeBlock, reviewedShaOf, unreviewedHeadOf } from "./merge-block";
 
 import { checkOfStatus } from "@/api/pull-request";
 import type { CheckRun, PullRequest } from "@/types/github";
@@ -42,4 +42,28 @@ test("커밋 상태(statuses)도 검사로 보고 실패나 진행 중이면 병
   expect(findMergeBlock(createPullRequest({}), [failed])).toContain("jenkins");
   expect(findMergeBlock(createPullRequest({}), [pending])).toContain("끝나지 않은");
   expect(findMergeBlock(createPullRequest({}), [passed])).toBeNull();
+});
+
+const OLD: string = "a".repeat(40);
+const NEW: string = "b".repeat(40);
+const review = (sha: string): { body: string } => ({ body: `## 리뷰 — 통과\n\n좋아요\n<!-- claude-review sha=${sha} -->\n` });
+
+test("리뷰어가 마지막으로 본 커밋을 줄 머리의 표식에서 읽는다", () => {
+  expect(reviewedShaOf([])).toBeNull();
+  expect(reviewedShaOf([review(OLD), { body: "사람 코멘트" }, review(NEW), { body: "끝" }])).toBe(NEW);
+  // 인용된 diff 의 줄(+ 로 시작)이나 모양이 다른 번호는 표식이 아니다
+  expect(reviewedShaOf([{ body: `+<!-- claude-review sha=${NEW} -->` }, { body: "<!-- claude-review sha=abc -->" }])).toBeNull();
+});
+
+test("통과로 보이는 열린 PR 의 머리가 리뷰한 커밋과 다르면 그 머리를 알린다", () => {
+  const passed = (change: Partial<PullRequest> = {}): PullRequest =>
+    createPullRequest({ head: { ref: "claude/issue-3", sha: NEW }, labels: [{ name: "claude-passed" } as PullRequest["labels"][number]], ...change });
+  expect(unreviewedHeadOf(passed(), [review(OLD)])).toBe(NEW);
+  expect(unreviewedHeadOf(passed({ labels: [{ name: "claude-ci" } as PullRequest["labels"][number]] }), [review(OLD)])).toBe(NEW);
+  // 리뷰한 커밋이 머리와 같거나, 리뷰한 적이 없거나, 검사가 도는 중이거나, 닫힌 PR 이면 알리지 않는다
+  expect(unreviewedHeadOf(passed(), [review(OLD), review(NEW)])).toBeNull();
+  expect(unreviewedHeadOf(passed(), [])).toBeNull();
+  expect(unreviewedHeadOf(passed({ labels: [{ name: "claude-testing" } as PullRequest["labels"][number]] }), [review(OLD)])).toBeNull();
+  expect(unreviewedHeadOf(passed({ state: "closed" }), [review(OLD)])).toBeNull();
+  expect(unreviewedHeadOf(null, [review(OLD)])).toBeNull();
 });
