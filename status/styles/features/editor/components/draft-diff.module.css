@@ -1,0 +1,25 @@
+.summary {
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-2);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.added,
+.removed {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.added {
+  color: var(--ok);
+}
+
+.removed {
+  color: var(--danger);
+}
+
+.blank {
+  padding: 0 var(--space-3) var(--space-3);
+}
