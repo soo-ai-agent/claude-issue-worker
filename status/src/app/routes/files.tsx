@@ -323,6 +323,8 @@ function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
   const [showsAll, setShowsAll] = useState<boolean>(false);
   // 이번에 연 파일. 고치는 중인 파일은 여기에 없어도 탭으로 보인다
   const [openPaths, setOpenPaths] = useState<readonly string[]>([]);
+  // 탭에 마지막으로 더해 본 파일. 고른 파일이 이것과 달라지면 탭에 더한다
+  const [tabbedPath, setTabbedPath] = useState<string | null>(null);
   // 방금 올린 커밋. 이슈를 다시 읽어 새 커밋이 보일 때까지, 올리기 전 커밋 대신 이 커밋을 보여 준다
   const [moved, setMoved] = useState<{ from: string; to: string } | null>(null);
   const location = useLocation();
@@ -391,12 +393,14 @@ function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
     }
   }, [pathParam, showsAll, isLoaded]);
 
-  // 연 파일을 탭에 남긴다. 링크(보낸 요청, 영향 범위 목록)로 열어도 남는다
-  useEffect(() => {
-    if (selectedPath !== null) {
-      setOpenPaths((paths: readonly string[]) => (paths.includes(selectedPath) ? paths : [...paths, selectedPath]));
+  // 연 파일을 탭에 남긴다. 링크(보낸 요청, 영향 범위 목록)로 열어도 남는다.
+  // 고른 파일이 바뀐 것을 그리는 중에 알아채 바로 더한다(앞의 값을 기억해 두고 견주는 React 의 방식)
+  if (selectedPath !== tabbedPath) {
+    setTabbedPath(selectedPath);
+    if (selectedPath !== null && !openPaths.includes(selectedPath)) {
+      setOpenPaths([...openPaths, selectedPath]);
     }
-  }, [selectedPath]);
+  }
 
   // 주소의 파일은 파일 목록에 있을 때만 읽는다
   const selected: TreeEntry | undefined = entries.find((entry: TreeEntry) => entry.type === "blob" && entry.path === selectedPath);
