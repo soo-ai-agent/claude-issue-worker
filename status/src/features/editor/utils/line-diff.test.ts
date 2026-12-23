@@ -36,6 +36,12 @@ describe("diffLines", () => {
     expect(diffLines("a\nb\n", "")).toMatchObject({ added: 0, removed: 2 });
   });
 
+  it("큰 파일의 멀리 떨어진 두 곳을 고쳐도 그 두 줄만 바뀐 것으로 본다", () => {
+    const lines: string[] = Array.from({ length: 5000 }, (_, index: number) => `줄${index}`);
+    const after: string[] = lines.map((text: string, index: number) => (index === 0 || index === 4998 ? `${text}!` : text));
+    expect(diffLines(lines.join("\n"), after.join("\n"))).toMatchObject({ added: 2, removed: 2 });
+  });
+
   it("가운데가 아주 크면 줄을 맞추지 않고 모두 빼고 모두 더한 것으로 보여 준다", () => {
     const before: string = Array.from({ length: 2100 }, (_, index: number) => `a${index}`).join("\n");
     const after: string = Array.from({ length: 2100 }, (_, index: number) => `b${index}`).join("\n");

@@ -12,17 +12,70 @@ export interface LineDiff {
   readonly removed: number;
 }
 
-// ponytail: 가운데(앞뒤 같은 줄을 뗀 나머지)가 이보다 크면 줄을 맞춰 보지 않고 「모두 빼고 모두 더함」으로 보여 준다.
-// 표(줄 수 × 줄 수)가 메모리를 넘지 않게 하는 한도다. 큰 파일을 통째로 갈아엎는 일이 잦아지면 Myers 알고리즘으로 바꾼다
-const MAX_CELLS: number = 4_000_000;
+// ponytail: 가운데(앞뒤 같은 줄을 뗀 나머지)에서 더하고 뺀 줄이 이보다 많으면 줄을 맞춰 보지 않고 「모두 빼고 모두 더함」으로 보여 준다.
+// 걸음마다 남기는 기록(더하고 뺀 줄 수의 제곱만큼)이 메모리를 넘지 않게 하는 한도다(2000 이면 16MB 쯤)
+const MAX_EDITS: number = 2000;
 
-interface Op {
+export interface Op {
   readonly kind: "add" | "del" | "ctx";
   readonly text: string;
 }
 
-// 두 줄 목록의 가장 긴 공통 부분(LCS)을 따라 더한 줄과 뺀 줄을 가른다
-function opsOf(before: readonly string[], after: readonly string[]): Op[] {
+// Myers 의 O(ND) 방식. 걸리는 시간이 파일 크기가 아니라 더하고 뺀 줄 수(D)에 비례해, 큰 파일을 조금 고쳤을 때 글자마다 불러도 빠르다.
+// 한도 안에 길을 찾지 못하면 null
+function shortestEdit(left: readonly string[], right: readonly string[]): Op[] | null {
+  const max: number = Math.min(left.length + right.length, MAX_EDITS);
+  // reach[max + 1 + k] = 대각선 k(= x - y) 에서 가장 멀리 간 x. x 는 left, y 는 right 에서 지나온 줄 수
+  const reach: Int32Array = new Int32Array(2 * max + 3);
+  // steps[d] = d 번째 걸음을 떼기 전의 reach 중 대각선 -d-1 부터 d+1 까지
+  const steps: Int32Array[] = [];
+  for (let d: number = 0; d <= max; d += 1) {
+    steps.push(reach.slice(max - d, max + d + 3));
+    for (let k: number = -d; k <= d; k += 2) {
+      const isDown: boolean = k === -d || (k !== d && reach[max + k] < reach[max + k + 2]);
+      let x: number = isDown ? reach[max + k + 2] : reach[max + k] + 1;
+      let y: number = x - k;
+      while (x < left.length && y < right.length && left[x] === right[y]) {
+        x += 1;
+        y += 1;
+      }
+      reach[max + 1 + k] = x;
+      if (x >= left.length && y >= right.length) {
+        return walkBack(left, right, steps);
+      }
+    }
+  }
+  return null;
+}
+
+// 끝에서 처음으로 걸음을 되짚어 더한 줄, 뺀 줄, 같은 줄을 앞에서부터의 순서로 돌려준다
+function walkBack(left: readonly string[], right: readonly string[], steps: readonly Int32Array[]): Op[] {
+  const ops: Op[] = [];
+  let x: number = left.length;
+  let y: number = right.length;
+  for (let d: number = steps.length - 1; d >= 0; d -= 1) {
+    // before[d + 1 + k] = 이 걸음을 떼기 전 대각선 k 의 x
+    const before: Int32Array = steps[d];
+    const k: number = x - y;
+    const isDown: boolean = k === -d || (k !== d && before[d + k] < before[d + k + 2]);
+    const fromX: number = d === 0 ? 0 : isDown ? before[d + k + 2] : before[d + k];
+    const fromY: number = d === 0 ? 0 : fromX - (isDown ? k + 1 : k - 1);
+    while (x > fromX + (d === 0 || isDown ? 0 : 1) && y > fromY + (d === 0 || !isDown ? 0 : 1)) {
+      x -= 1;
+      y -= 1;
+      ops.push({ kind: "ctx", text: left[x] });
+    }
+    if (d > 0) {
+      ops.push(isDown ? { kind: "add", text: right[fromY] } : { kind: "del", text: left[fromX] });
+    }
+    x = fromX;
+    y = fromY;
+  }
+  return ops.reverse();
+}
+
+/** 두 줄 목록에서 더한 줄과 뺀 줄을 가장 적게 잡아 가릅니다. 같은 줄은 ctx 예요. */
+export function opsOf(before: readonly string[], after: readonly string[]): Op[] {
   let head: number = 0;
   while (head < before.length && head < after.length && before[head] === after[head]) {
     head += 1;
@@ -33,36 +86,8 @@ function opsOf(before: readonly string[], after: readonly string[]): Op[] {
   }
   const left: readonly string[] = before.slice(head, before.length - tail);
   const right: readonly string[] = after.slice(head, after.length - tail);
-  const middle: Op[] = [];
-  if (left.length * right.length > MAX_CELLS) {
-    middle.push(...left.map((text: string): Op => ({ kind: "del", text: text })), ...right.map((text: string): Op => ({ kind: "add", text: text })));
-  } else {
-    const width: number = right.length + 1;
-    // length[i * width + j] = left[i..] 와 right[j..] 의 가장 긴 공통 줄 수
-    const length: Uint32Array = new Uint32Array((left.length + 1) * width);
-    for (let i: number = left.length - 1; i >= 0; i -= 1) {
-      for (let j: number = right.length - 1; j >= 0; j -= 1) {
-        length[i * width + j] = left[i] === right[j]
-          ? length[(i + 1) * width + j + 1] + 1
-          : Math.max(length[(i + 1) * width + j], length[i * width + j + 1]);
-      }
-    }
-    let i: number = 0;
-    let j: number = 0;
-    while (i < left.length || j < right.length) {
-      if (i < left.length && j < right.length && left[i] === right[j]) {
-        middle.push({ kind: "ctx", text: left[i] });
-        i += 1;
-        j += 1;
-      } else if (i < left.length && (j === right.length || length[(i + 1) * width + j] >= length[i * width + j + 1])) {
-        middle.push({ kind: "del", text: left[i] });
-        i += 1;
-      } else {
-        middle.push({ kind: "add", text: right[j] });
-        j += 1;
-      }
-    }
-  }
+  const middle: Op[] = shortestEdit(left, right)
+    ?? [...left.map((text: string): Op => ({ kind: "del", text: text })), ...right.map((text: string): Op => ({ kind: "add", text: text }))];
   const same = (text: string): Op => ({ kind: "ctx", text: text });
   return [...before.slice(0, head).map(same), ...middle, ...after.slice(after.length - tail).map(same)];
 }
