@@ -12,7 +12,7 @@ try {
 } catch {
   throw new Error("typescript 가 없어요. 먼저 받으세요: npm install --prefix /tmp --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.9.3 (엔진이 /tmp 밖에 있으면 NODE_PATH=/tmp/node_modules 를 붙여 돌리세요)");
 }
-const { impact, format } = require("./impact.js");
+const { impact, format, graph } = require("./impact.js");
 const SCRIPT = path.join(__dirname, "impact.js");
 const BASE = fs.mkdtempSync(path.join(os.tmpdir(), "impact-"));
 test.after(() => fs.rmSync(BASE, { recursive: true, force: true }));
@@ -637,4 +637,52 @@ test("계산 중 오류는 스택 없이 한 줄로 알리고 1 로 끝난다", 
   const lines = result.stderr.trim().split("\n");
   assert.match(lines[lines.length - 1], /^영향 범위 계산 오류: /);
   assert.doesNotMatch(result.stderr, /^\s+at /m);
+});
+
+test("표: 파일을 번호로 가리키고, 누가 import 하는지와 테스트 표시를 싣는다", () => {
+  const table = graph(repo({ ...CHAIN, "style.css": "a{}", "c.ts": 'import "./style.css"; import "./none";', "README.md": "글" }));
+  assert.deepStrictEqual(table.files, ["a.ts", "b.test.ts", "b.ts", "c.ts", "style.css"]);
+  // a ← b ← b.test, style.css ← c. 아무도 import 하지 않는 문서(README.md)는 싣지 않는다
+  assert.deepStrictEqual(table.importers, [[2], [], [1], [], [3]]);
+  assert.deepStrictEqual(table.tests, [1]);
+  assert.deepStrictEqual(table.unresolved, [[3, 1]]);
+  assert.deepStrictEqual([table.hidden, table.brokenConfigs, table.unparsed, table.scanned, table.edges], [0, 0, 0, 4, 3]);
+});
+
+test("표: 못 푼 import 는 파일마다 건수로 싣는다", () => {
+  const table = graph(repo({ ...CHAIN, "c.ts": 'import "./none"; import "./gone"; import "./a";', "d.ts": 'import "./missing";' }));
+  assert.deepStrictEqual(table.files, ["a.ts", "b.test.ts", "b.ts", "c.ts", "d.ts"]);
+  assert.deepStrictEqual(table.unresolved, [[3, 2], [4, 1]]);
+});
+
+test("표: 전역 선언 파일과 이름이 위험한 파일을 따로 센다", () => {
+  const table = graph(repo({ ...CHAIN, "types.d.ts": "declare const g: number;", "bad`name.ts": 'import "./a";' }));
+  assert.deepStrictEqual(table.files, ["a.ts", "b.test.ts", "b.ts", "types.d.ts"]);
+  assert.deepStrictEqual(table.ambient, [3]);
+  assert.strictEqual(table.hidden, 1);
+  // 싣지 않은 파일은 간선의 끝도 되지 못한다
+  assert.deepStrictEqual(table.importers[0], [2]);
+});
+
+test("표: 한도를 넘으면 표 없이 넘었다는 것만 싣는다", () => {
+  const table = graph(repo(CHAIN), { maxFiles: 2 });
+  assert.deepStrictEqual(Object.keys(table).sort(), ["edges", "scanned", "tooLarge", "tsVersion", "version"]);
+  assert.strictEqual(table.tooLarge, true);
+});
+
+test("표: IMPACT_GRAPH_FILE 이 있고 경로가 없을 때만 파일에 쓰고 글은 찍지 않는다", () => {
+  const root = repo(CHAIN);
+  const file = path.join(BASE, "graph.json");
+  const env = { ...process.env, IMPACT_GRAPH_FILE: file };
+  const made = spawnSync("node", [SCRIPT], { cwd: root, env, encoding: "utf8" });
+  assert.deepStrictEqual([made.status, made.stdout], [0, ""]);
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(file, "utf8")).files, ["a.ts", "b.test.ts", "b.ts"]);
+  // 경로를 주면 평소처럼 글을 찍고 표는 건드리지 않는다
+  fs.rmSync(file);
+  const usual = spawnSync("node", [SCRIPT, "--", "a.ts"], { cwd: root, env, encoding: "utf8" });
+  assert.match(usual.stdout, /영향 2개/);
+  assert.strictEqual(fs.existsSync(file), false);
+  // JS/TS 가 없는 저장소는 2 로 답하고 쓰지 않는다
+  assert.strictEqual(spawnSync("node", [SCRIPT], { cwd: repo({ "a.py": "" }), env, encoding: "utf8" }).status, 2);
+  assert.strictEqual(fs.existsSync(file), false);
 });

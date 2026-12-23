@@ -3,6 +3,8 @@
 //   node shared/impact.js [--cursor N] [--stdin0] [--] <저장소 기준 경로>...
 // - 환경변수 IMPACT_JSON_FILE 이 있으면 글은 그대로 찍고, 같은 계산 결과를 그 파일에 JSON 으로도 쓴다(대시보드용).
 //   인자가 아니라 환경변수인 이유: 일꾼 Claude 는 이 명령을 인자와 함께 승인 없이 돌릴 수 있어, 인자로 받으면 아무 파일이나 덮는다
+// - 환경변수 IMPACT_GRAPH_FILE 이 있고 경로를 주지 않으면, 저장소 전체의 「누가 누구를 import 하나」 표를 그 파일에 JSON 으로 쓴다.
+//   대시보드가 이 표로 아무 파일이나 골라 영향 범위를 그린다. 글은 찍지 않는다
 // - cwd 가 저장소 루트다. --stdin0 이면 경로를 표준 입력에서 NUL 로 나눠 받는다
 // - 경로도 --stdin0 도 없으면 지원 여부만 답한다(0 지원, 2 미지원, 출력 없음)
 // - 종료 코드 2: typescript(5.x API)를 못 불렀거나 JS/TS 파일이 하나도 없다
@@ -296,7 +298,6 @@ function scan(root) {
       ambient.add(file);
     }
   }
-
   return { root, relOf, inside, all, code, importers, ambient, unresolvedAll, edges, brokenConfigs };
 }
 
@@ -496,6 +497,46 @@ function writeJson(result, file) {
   }
 }
 
+// 저장소 전체 표(claude-tests 의 tests/pr-<N>/graph.json). sha 는 올리는 쪽(test/test)이 더한다.
+// 파일은 번호로 가리킨다: importers[i] 는 files[i] 를 import 하는 파일들의 번호다.
+// files 에는 JS/TS 파일과, JS/TS 가 아니어도 누가 import 한 파일(CSS, JSON)만 든다. 여기 없는 파일은 대시보드가 「알 수 없음」으로 그린다.
+// 위험한 이름(UNSAFE)의 파일은 싣지 않고 hidden 으로 센다. 대시보드는 hidden 이 있으면 「빠졌을 수 있음」으로 그린다
+// ponytail: 한도를 넘는 저장소는 표를 통째로 싣지 않는다(tooLarge). 그런 저장소가 나오면 폴더별로 나눠 싣는다
+const GRAPH_MAX_FILES = 20000;
+const GRAPH_MAX_EDGES = 200000;
+function graph(root, { maxFiles = GRAPH_MAX_FILES, maxEdges = GRAPH_MAX_EDGES } = {}) {
+  const scanned = scan(root);
+  if (!scanned) {
+    return null;
+  }
+  const { all, code, importers, ambient, unresolvedAll, edges, brokenConfigs } = scanned;
+  const listed = [...new Set([...code, ...importers.keys()])];
+  const files = listed.filter((file) => !UNSAFE.test(file)).sort();
+  const counts = { scanned: code.length, edges, tsVersion: ts.version };
+  if (files.length > maxFiles || edges > maxEdges) {
+    return { version: 1, tooLarge: true, ...counts };
+  }
+  const index = new Map(files.map((file, number) => [file, number]));
+  const numbersOf = (names) => [...names].map((file) => index.get(file)).filter((number) => number !== undefined).sort((a, b) => a - b);
+  const unresolved = new Map();
+  for (const { from } of unresolvedAll) {
+    unresolved.set(from, (unresolved.get(from) || 0) + 1);
+  }
+  return {
+    version: 1,
+    files,
+    importers: files.map((file) => numbersOf(importers.get(file) || [])),
+    tests: numbersOf(files.filter(isTest)),
+    ambient: numbersOf(ambient),
+    // [파일 번호, 그 파일의 풀지 못한 import 수]
+    unresolved: numbersOf(unresolved.keys()).map((number) => [number, unresolved.get(files[number])]),
+    hidden: listed.length - files.length,
+    brokenConfigs: brokenConfigs.size,
+    unparsed: [...all].filter((file) => UNPARSED.test(file)).length,
+    ...counts,
+  };
+}
+
 function main(argv) {
   const paths = [];
   let cursor = 0;
@@ -517,6 +558,20 @@ function main(argv) {
   }
   if (stdin0) {
     paths.push(...fs.readFileSync(0, "utf8").split("\0").filter(Boolean));
+  }
+  const graphFile = process.env.IMPACT_GRAPH_FILE;
+  if (graphFile && !stdin0 && paths.length === 0) {
+    try {
+      const table = graph(process.cwd());
+      if (!table) {
+        return 2;
+      }
+      fs.writeFileSync(graphFile, JSON.stringify(table) + "\n");
+      return 0;
+    } catch (error) {
+      console.error(`영향 범위 표 오류: ${error.message}`.split("\n")[0]);
+      return 1;
+    }
   }
   let result;
   try {
@@ -540,4 +595,4 @@ if (require.main === module) {
   process.exitCode = main(process.argv.slice(2));
 }
 
-module.exports = { impact, format };
+module.exports = { impact, format, graph };
