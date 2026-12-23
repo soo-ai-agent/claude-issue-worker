@@ -202,7 +202,7 @@ export async function createSkillsRepository(repo: string): Promise<void> {
   const user: { login: string } = await api.get(`${GITHUB_API}/user`);
   const createPath: string = user.login.toLowerCase() === owner.toLowerCase()
     ? `${GITHUB_API}/user/repos`
-    : `${GITHUB_API}/orgs/${owner}/repos`;
+    : `${GITHUB_API}/orgs/${encodeURIComponent(owner)}/repos`;
   await api.post(createPath, { name: name, private: true, auto_init: true, description: "에이전트가 함께 쓰는 스킬" });
   // auto_init 이 만든 README 를 이 저장소의 구조 설명으로 바꾼다
   const readme: TextFile | null = await fetchTextFile("README.md", null, url);

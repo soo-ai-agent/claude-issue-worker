@@ -83,7 +83,7 @@ export async function commitFiles(commit: NewCommit): Promise<string> {
   if (head !== commit.base) {
     throw new BranchMovedError();
   }
-  const parent: { tree: { sha: string } } = await api.get(`/git/commits/${head}`);
+  const parent: { tree: { sha: string } } = await api.get(`/git/commits/${encodeURIComponent(head)}`);
   const entries: { path: string; mode: string; type: string; sha: string }[] = [];
   // 한꺼번에 보내지 않는다. GitHub 은 쓰는 요청을 동시에 여러 개 보내면 막을 수 있다
   for (const file of commit.files) {

@@ -179,7 +179,7 @@ export async function sendMessage(message: Message): Promise<void> {
 export async function fetchTree(branch: string): Promise<readonly TreeEntry[]> {
   try {
     const head: { commit: { commit: { tree: { sha: string } } } } = await api.get(`/branches/${encodeURIComponent(branch)}`);
-    const tree: { tree: TreeEntry[] } = await api.get(`/git/trees/${head.commit.commit.tree.sha}?recursive=1`);
+    const tree: { tree: TreeEntry[] } = await api.get(`/git/trees/${encodeURIComponent(head.commit.commit.tree.sha)}?recursive=1`);
     return tree.tree;
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {

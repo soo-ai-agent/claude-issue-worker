@@ -24,7 +24,7 @@ async function fetchBlobText(sha: string): Promise<string> {
   if (cached !== undefined) {
     return cached;
   }
-  const blob: { content: string } = await api.get<{ content: string }>(`/git/blobs/${sha}`);
+  const blob: { content: string } = await api.get<{ content: string }>(`/git/blobs/${encodeURIComponent(sha)}`);
   const text: string = decodeBase64Text(blob.content);
   blobCache.set(sha, text);
   return text;

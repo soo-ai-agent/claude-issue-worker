@@ -52,7 +52,8 @@ export async function fetchTextFile(
 /** 폴더 안의 파일과 폴더입니다. 폴더가 없으면 빈 목록입니다. */
 export async function fetchFolder(path: string, ref: string | null, live: boolean = false): Promise<readonly ContentEntry[]> {
   try {
-    const entries: ContentEntry[] = await api.get<ContentEntry[]>(contentsPath(path, ref), live);
+    // GitHub 은 경로가 폴더면 목록을, 파일이면 그 파일 하나(객체)를 준다. 파일이면 안에 든 것이 없다
+    const entries: ContentEntry[] | FileContent = await api.get<ContentEntry[] | FileContent>(contentsPath(path, ref), live);
     return Array.isArray(entries) ? entries : [];
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {

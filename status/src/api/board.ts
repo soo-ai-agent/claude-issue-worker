@@ -21,7 +21,7 @@ const DISPATCH_RUN_COUNT: number = 10;
 /** 워크플로 하나의 최근 실행입니다. 설치하지 않은 워크플로면 빈 목록입니다. */
 export async function fetchWorkflowRuns(file: string, count: number): Promise<readonly WorkflowRun[]> {
   try {
-    const list: WorkflowRunList = await api.get<WorkflowRunList>(`/actions/workflows/${file}/runs?per_page=${count}`);
+    const list: WorkflowRunList = await api.get<WorkflowRunList>(`/actions/workflows/${encodeURIComponent(file)}/runs?per_page=${count}`);
     return list.workflow_runs;
   } catch (error) {
     // 그 역할 워크플로를 설치하지 않은 저장소
