@@ -84,12 +84,15 @@
    ```yaml
    CLAUDE_SKILLS_REPO: "my-org/agent-skills"
    CLAUDE_SKILLS_REF: "main"           # 비우면 기본 브랜치. 태그나 커밋 sha 로 고정해도 된다
-   CLAUDE_SKILLS_GROUPS: "common,react" # 비우면 모든 그룹
+   CLAUDE_SKILLS_GROUPS: "common,react,react-web" # 비우면 모든 그룹
    CLAUDE_WORK_SKILLS: "agentic-coding,commit-convention"
    ```
 
 3. 스킬 저장소가 비공개면 그 저장소의 Contents 읽기 권한만 있는 fine-grained 토큰을 만들어
    작업 저장소의 Actions Secret `CLAUDE_SKILLS_TOKEN` 에 넣는다. 공개 저장소면 넣지 않아도 된다.
+
+어느 그룹을 쓸지는 대시보드의 「스킬」 메뉴 「분류」 탭이 작업 저장소의 코드를 보고 추천한다.
+위 예시는 React 웹 프로젝트의 값이다(화면 계층 스킬 `layer-*` 는 `react-web` 그룹에 있다).
 
 엔진이 실행마다 그 저장소를 받아 고른 그룹의 스킬을 Claude 에 싣는다. 받은 스킬은 작업 저장소에 커밋되지 않는다.
 같은 이름의 로컬 스킬이 있으면 로컬이 이긴다. 대시보드에서 공유 스킬을 고치면 기본 브랜치에 바로 쓰지 않고

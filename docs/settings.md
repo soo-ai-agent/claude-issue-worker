@@ -9,7 +9,7 @@
 
 ```yaml
 CLAUDE_NODE_AGENTS: "code=lead fix=lead"        # 일꾼의 역할 (.claude/agents/lead.md)
-CLAUDE_WORK_SKILLS: "core-principles"           # 일꾼에게 늘 싣는 스킬
+CLAUDE_WORK_SKILLS: "agentic-coding"            # 일꾼에게 늘 싣는 스킬
 CLAUDE_REVIEW_AGENT: "reviewer"                 # 리뷰어의 역할
 CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 ```
@@ -201,7 +201,7 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 프로그램을 직접 실행할 때 `--agent` 와 `--skills` 를 주면 이번 실행에만 설정 파일의 값을 바꾼다.
 
 ```bash
-<받은 폴더>/work --prompt "..." --agent lead --skills core-principles,object-design
+<받은 폴더>/work --prompt "..." --agent lead --skills agentic-coding,commit-convention
 <받은 폴더>/test --pr 17 --agent tester --skills minimal-tests
 <받은 폴더>/review --pr 17 --agent reviewer --skills code-reviewer
 ```

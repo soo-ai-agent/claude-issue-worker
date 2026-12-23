@@ -88,7 +88,7 @@ export CLAUDE_DEFAULT_BRANCH=main CLAUDE_CODE_OAUTH_TOKEN=<토큰>
 
 <받은 폴더>/work --prompt "로그인 버그 고쳐줘"
 <받은 폴더>/work --issue 42 --branch claude/issue-42 --prompt "..."
-<받은 폴더>/work --prompt "..." --agent lead --skills core-principles,object-design
+<받은 폴더>/work --prompt "..." --agent lead --skills agentic-coding,commit-convention
 ```
 
 - `--agent` 와 `--skills` 는 이번 실행에만 설정 파일의 값을 바꾼다.
