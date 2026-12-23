@@ -1,7 +1,7 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 import { fetchTestComments, fetchTestRuns, testQueryKeys } from "@/api/tests";
-import { LIVE_INTERVAL_MS, RELOAD_INTERVAL_MS } from "@/config/dashboard";
+import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS } from "@/config/dashboard";
 import type { TestRow } from "@/features/tests/types/tests";
 import { prOfTestRun, testRows } from "@/features/tests/utils/tests";
 import type { Comment, WorkflowRun } from "@/types/github";
@@ -23,7 +23,7 @@ export function useGetTestRows(): TestRows {
     queryKey: testQueryKeys.runs,
     queryFn: fetchTestRuns,
     refetchInterval: (query): number =>
-      query.state.data?.some((run: WorkflowRun) => run.status !== "completed") ? LIVE_INTERVAL_MS * 2.5 : RELOAD_INTERVAL_MS,
+      query.state.data?.some((run: WorkflowRun) => run.status !== "completed") ? RUNNING_INTERVAL_MS : RELOAD_INTERVAL_MS,
   });
   const runs: readonly WorkflowRun[] = runsQuery.data ?? [];
   const prs: number[] = [...new Set(runs.map(prOfTestRun).filter((pr: number | null): pr is number => pr !== null))]

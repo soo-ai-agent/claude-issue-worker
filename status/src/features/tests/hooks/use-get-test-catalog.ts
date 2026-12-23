@@ -1,6 +1,7 @@
 import { type UseQueryResult, useQueries, useQuery } from "@tanstack/react-query";
 
 import { fetchTestFile, fetchTestSources, testQueryKeys } from "@/api/tests";
+import { STALE_MS } from "@/config/dashboard";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import { useGetRepoSurvey } from "@/features/tests/hooks/use-get-repo-survey";
 import { type TestRows, useGetTestRows } from "@/features/tests/hooks/use-get-test-rows";
@@ -8,8 +9,6 @@ import {
   type Catalog, type CatalogFile, type ReportStep, catalogOf, catalogPathsOf, hasScreenConfig, recentPrsOf,
 } from "@/features/tests/utils/test-catalog";
 import { type TestStep, testStepsOf } from "@/features/tests/utils/tests";
-
-const STALE_MS: number = 5 * 60 * 1000;
 
 export interface TestCatalog {
   readonly isPending: boolean;
@@ -53,7 +52,7 @@ export function useGetTestCatalog(): TestCatalog {
     queryFn: () => fetchTestSources(picked.paths),
     enabled: picked.paths.length > 0,
     // 테스트 파일은 자주 바뀌지 않는다. 창으로 돌아올 때마다 수십 개를 다시 받지 않는다
-    staleTime: STALE_MS,
+    staleTime: STALE_MS.testCatalog,
     refetchOnWindowFocus: false,
     placeholderData: (previous) => previous,
   });
@@ -63,7 +62,7 @@ export function useGetTestCatalog(): TestCatalog {
       queryKey: testQueryKeys.catalogSteps(pr),
       queryFn: () => fetchTestFile(pr, "report.md"),
       enabled: picked.paths.length > 0,
-      staleTime: STALE_MS,
+      staleTime: STALE_MS.testCatalog,
       refetchOnWindowFocus: false,
     })),
   });

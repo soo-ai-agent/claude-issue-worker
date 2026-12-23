@@ -1,7 +1,7 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 import { fetchThreads, workspaceQueryKeys } from "@/api/workspace";
-import { LIVE_INTERVAL_MS, RELOAD_INTERVAL_MS } from "@/config/dashboard";
+import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS } from "@/config/dashboard";
 import { useGetWorkspaceRuns } from "@/features/workspace/hooks/use-get-workspace-runs";
 import { type Thread, TurnState } from "@/features/workspace/types/workspace";
 import { isStoppedTurn } from "@/features/workspace/utils/workspace";
@@ -19,7 +19,7 @@ export function useGetThreads(workspaceName: string): UseQueryResult<readonly Th
         const last = thread.turns.at(-1);
         return last !== undefined && last.state === TurnState.RUNNING && !isStoppedTurn(last, runs, Date.now());
       })
-        ? LIVE_INTERVAL_MS * 2.5
+        ? RUNNING_INTERVAL_MS
         : RELOAD_INTERVAL_MS,
   });
 }

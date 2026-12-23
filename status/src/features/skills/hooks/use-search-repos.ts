@@ -2,6 +2,7 @@ import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { searchRepoCandidates, skillSourceQueryKeys } from "@/api/skill-sources";
+import { STALE_MS } from "@/config/dashboard";
 import type { RepoCandidate } from "@/features/skills/utils/skill-source";
 
 // GitHub 검색은 1분에 30번까지라, 입력을 멈춘 뒤 한 번만 보낸다
@@ -19,6 +20,6 @@ export function useSearchRepos(owner: string, term: string): UseQueryResult<read
     queryFn: () => searchRepoCandidates(owner, settled),
     // 입력이 멈춰 settled 가 따라온 뒤에만 보낸다
     enabled: settled !== "" && settled === term,
-    staleTime: 5 * 60_000,
+    staleTime: STALE_MS.repoCandidates,
   });
 }
