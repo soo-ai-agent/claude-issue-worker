@@ -338,6 +338,27 @@ class RolesTest(unittest.TestCase):
         })
 
     @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
+    def test_테스터는_저장소_전체의_import_표를_테스트를_쓴_뒤의_머리_커밋과_함께_기록_브랜치에_올린다(self):
+        # 대시보드의 「코드」 탭이 이 표로 아무 파일의 영향 범위를 그린다. 테스터가 쓴 테스트도 표에 든다
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, files=TS_FILES, feat_files=TS_CHANGE,
+                            CLAUDE_SAYS="VERDICT: PASSED", CLAUDE_WRITES="tests/x.test.ts")
+
+        self.assertEqual(run.status, 0)
+        graph = json.loads(self.git_out(self.sim / "origin.git", "show", "claude-tests:tests/pr-17/graph.json"))
+        self.assertEqual(graph["sha"], self.git_out(self.sim / "origin.git", "rev-parse", "feat"))
+        self.assertEqual(graph["files"], ["src/a.ts", "src/b.ts", "tests/x.test.ts"])
+        self.assertEqual(graph["importers"], [[1], [], []])
+        self.assertEqual(graph["tests"], [2])
+
+    def test_JS_TS_저장소가_아니면_import_표를_올리지_않고_테스트_결과는_올린다(self):
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, CLAUDE_SAYS="VERDICT: PASSED")
+
+        self.assertEqual(run.status, 0)
+        names = self.git_out(self.sim / "origin.git", "ls-tree", "--name-only", "claude-tests:tests/pr-17/")
+        self.assertIn("result.json", names)
+        self.assertNotIn("graph.json", names)
+
+    @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
     def test_영향_범위를_올리기_전에_비밀_값을_가린다(self):
         run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, files=TS_FILES, feat_files=TS_CHANGE,
                             CLAUDE_SAYS="VERDICT: PASSED", X_API_KEY="src/b.ts")

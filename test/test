@@ -368,6 +368,7 @@ fs.writeFileSync(file, JSON.stringify({
 ' "${dir}/${folder}/result.json" "$GITHUB_RUN_ID" "$PR_NUMBER" "$VERDICT" "$TEST_EXIT_CODE" "$CLAUDE_TEST_COMMAND" \
     "${dir}/${folder}/captures" || return 1
   write_dashboard_impact "${dir}/${folder}/impact.json"
+  write_dashboard_graph "${dir}/${folder}/graph.json"
   git -C "$dir" add -A . || return 1
 }
 
@@ -389,6 +390,24 @@ process.stdout.write(JSON.stringify({ version, sha: process.argv[1], ...rest }, 
     rm -f "$file"
     echo "⚠ 영향 범위를 대시보드에 올리지 못했어요 — 테스트 결과는 계속 올려요"
   fi
+}
+
+# 저장소 전체의 「누가 누구를 import 하나」 표를 지금 머리 커밋과 함께 올린다. 대시보드의 「코드」 탭이 이 표로
+# 아무 파일이나 골라 영향 범위를 그린다. 올리는 때(테스터가 테스트를 쓴 뒤)에 계산해 새로 쓴 테스트도 표에 든다.
+# JS/TS 저장소가 아니거나 계산하지 못하면 쓰지 않는다(폴더를 새로 만들므로 옛 표도 남지 않는다). 못 써도 테스트 결과는 올린다
+write_dashboard_graph() {
+  local file="$1" raw
+  raw="$(mktemp)" || return 0
+  if ! without_secrets env "IMPACT_GRAPH_FILE=$raw" timeout 60 node "$SHARED_DIR/impact.js" 2>/dev/null \
+    || ! node -e '
+const { version, ...rest } = JSON.parse(require("fs").readFileSync(0, "utf8"));
+if (version !== 1 || !process.argv[1]) process.exit(1);
+process.stdout.write(JSON.stringify({ version, sha: process.argv[1], ...rest }) + "\n");
+' "$(git rev-parse HEAD)" < "$raw" | node "$SHARED_DIR/scrub-secrets.js" > "$file"; then
+    rm -f "$file"
+    echo "영향 범위 표(graph.json)는 올리지 않았어요 — JS/TS 저장소가 아니거나 계산하지 못했어요 — 테스트 결과는 계속 올려요"
+  fi
+  rm -f "$raw"
 }
 
 # 대시보드가 그릴 수 있는 그림만, 너무 크거나 많지 않게 옮긴다. 모두는 Actions 아티팩트에 있다
