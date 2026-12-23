@@ -30,6 +30,15 @@ export function contentsPath(path: string, ref: string | null, repositoryUrl: st
 // 원문(raw)으로 받는다. JSON 으로 받으면 1MB 가 넘는 파일은 내용이 비어 와서 빈 파일로 잘못 보인다
 const RAW_MEDIA_TYPE: string = "application/vnd.github.raw";
 
+/**
+ * 파일을 바이트 그대로 받습니다. 파일이 없으면 ApiError(404) 로 실패해요.
+ * 글로 받으면(response.text) 브라우저가 UTF-8 이 아닌 글자를 � 로 바꾸고 맨 앞의 BOM 을 떼서, 고쳐 올릴 때 파일이 망가집니다.
+ */
+export async function fetchFileBytes(path: string, ref: string): Promise<Uint8Array> {
+  const blob: Blob = await api.getBlob(contentsPath(path, ref), RAW_MEDIA_TYPE);
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
 /** 파일의 원문을 글로 받습니다. 파일이 없으면 ApiError(404) 로 실패해요. */
 export function fetchRawText(path: string, ref: string): Promise<string> {
   return api.getText(contentsPath(path, ref), RAW_MEDIA_TYPE);

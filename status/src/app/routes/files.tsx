@@ -20,7 +20,9 @@ import {
 import { CommitPanel, UncheckedNotice } from "@/features/editor/components/commit-panel";
 import { DraftDiff } from "@/features/editor/components/draft-diff";
 import { RunChecks } from "@/features/editor/components/run-checks";
-import { useGetBranchHead, useGetFileSource, useIsCommitting } from "@/features/editor/hooks/use-commit-files";
+import { useGetBranchHead } from "@/features/editor/hooks/use-get-branch-head";
+import { useGetFileSource } from "@/features/editor/hooks/use-get-file-source";
+import { useIsCommitting } from "@/features/editor/hooks/use-is-committing";
 import { type Drafts, useDrafts } from "@/features/editor/hooks/use-drafts";
 import { type CommitBlock, commitBlockOf, isUnchecked } from "@/features/editor/utils/commit-block";
 import { conflictsOf, type Draft, type DraftSet, editBlockOfMode, type FileSource, indentOf, toEditorText, withDraft } from "@/features/editor/utils/drafts";

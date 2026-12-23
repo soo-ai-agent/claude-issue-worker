@@ -28,6 +28,9 @@ export class BranchRefusedError extends InputError {
   }
 }
 
+// 커밋을 올리는 변경의 키. 올리는 중인지 다른 곳에서 물을 때 쓴다
+export const COMMIT_MUTATION_KEY: readonly string[] = ["commit-files"];
+
 export const commitQueryKeys = {
   branchHead: (branch: string) => ["branch-head", branch] as const,
   source: (ref: string, path: string) => ["file-source", ref, path] as const,
