@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, type SyntheticEvent, useEffect, useId, useRef } from "react";
+import { type JSX, type ReactNode, type SyntheticEvent, useId, useLayoutEffect, useRef } from "react";
 
 import styles from "@styles/components/ui/confirm-dialog.module.css";
 
@@ -20,7 +20,8 @@ export function ConfirmDialog(props: ConfirmDialogProps): JSX.Element {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId: string = useId();
 
-  useEffect(() => {
+  // 화면에서 빠지기 전에 닫아야 브라우저가 포커스를 창을 연 자리로 돌려준다. 그래서 layout effect 다
+  useLayoutEffect(() => {
     const dialog: HTMLDialogElement | null = dialogRef.current;
     if (dialog === null) {
       return;
