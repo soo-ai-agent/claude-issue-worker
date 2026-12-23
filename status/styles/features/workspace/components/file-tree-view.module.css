@@ -107,3 +107,13 @@ details[open] > .folder::before {
   font-weight: 600;
   line-height: 18px;
 }
+
+/* 아직 올리지 않은 내 수정이 있는 파일. 글자와 다른 색으로 「바뀜」과 가른다 */
+.mark[data-kind="edited"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.mark + .mark {
+  margin-left: 0;
+}
