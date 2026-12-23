@@ -4,10 +4,16 @@ import { ApiError } from "@/api/common/api-error";
 import { api } from "@/api/common/client";
 import { fetchTextFile } from "@/api/contents";
 
-import { fetchRepoSurvey } from "./tests";
+import { fetchRepoSurvey, latestPrOf } from "./tests";
 
 vi.mock("@/api/common/client", () => ({ api: { get: vi.fn() } }));
-vi.mock("@/api/contents", () => ({ contentsPath: vi.fn(), fetchTextFile: vi.fn() }));
+vi.mock("@/api/contents", () => ({ contentsPath: vi.fn(), fetchFolder: vi.fn(), fetchTextFile: vi.fn() }));
+
+test("결과 폴더 이름에서 가장 큰 PR 번호를 고른다", () => {
+  expect(latestPrOf(["pr-9", "pr-28", "pr-3", "README.md", "pr-x", "pr-0", "pr-28-old"])).toBe(28);
+  expect(latestPrOf([])).toBeNull();
+  expect(latestPrOf(["notes"])).toBeNull();
+});
 
 beforeEach(() => {
   vi.mocked(fetchTextFile).mockReset();

@@ -1,11 +1,11 @@
 import { ApiError } from "@/api/common/api-error";
 import { api } from "@/api/common/client";
-import { contentsPath, fetchTextFile, type TextFile } from "@/api/contents";
+import { contentsPath, fetchFolder, fetchTextFile, type TextFile } from "@/api/contents";
 import { fetchComments } from "@/api/issue";
 import { isTestComment } from "@/features/dashboard/utils/work-rounds";
 import type { TestResult } from "@/features/tests/types/tests";
 import { manifestPathOf, type RepoSurvey } from "@/features/tests/utils/tester-setup";
-import type { Comment, FileContent, Repository, WorkflowRun, WorkflowRunList } from "@/types/github";
+import type { Comment, ContentEntry, FileContent, Repository, WorkflowRun, WorkflowRunList } from "@/types/github";
 import { decodeBase64Text } from "@/utils/base64";
 
 // 엔진이 부르는 테스터 워크플로 파일 이름. 이름을 바꾸면 엔진도 찾지 못한다
@@ -26,6 +26,7 @@ export const testQueryKeys = {
   capture: (pr: number, at: string, name: string) => ["test-capture", pr, at, name] as const,
   impact: (pr: number) => ["test-impact", pr] as const,
   graph: (pr: number) => ["test-graph", pr] as const,
+  latestPr: ["test-latest-pr"] as const,
   survey: ["test-survey"] as const,
   catalogFiles: (paths: readonly string[]) => ["test-catalog-files", ...paths] as const,
   catalogSteps: (pr: number) => ["test-catalog-steps", pr] as const,
@@ -103,6 +104,24 @@ export async function fetchTestGraph(pr: number): Promise<string | null> {
     }
     throw error;
   }
+}
+
+/** 결과 폴더 이름(pr-N)들 가운데 가장 큰 PR 번호입니다. 하나도 없으면 null 이에요. */
+export function latestPrOf(names: readonly string[]): number | null {
+  const numbers: number[] = names.flatMap((name: string) => {
+    const match: RegExpExecArray | null = /^pr-([1-9]\d{0,8})$/.exec(name);
+    return match === null ? [] : [Number(match[1])];
+  });
+  return numbers.length === 0 ? null : Math.max(...numbers);
+}
+
+/**
+ * 테스터가 결과를 올려 둔 PR 가운데 가장 나중에 열린(번호가 가장 큰) PR 입니다. 없으면 null 이에요. 결과 폴더 목록을 한 번만 읽어요.
+ * ponytail: 「가장 최근에 결과가 올라온 PR」이 아니라 번호가 가장 큰 PR 이다. 올라온 때를 알려면 요청이 더 든다
+ */
+export async function fetchLatestTestedPr(): Promise<number | null> {
+  const entries: readonly ContentEntry[] = await fetchFolder(RESULT_FOLDER, RESULT_BRANCH);
+  return latestPrOf(entries.map((entry: ContentEntry) => entry.name));
 }
 
 /**
