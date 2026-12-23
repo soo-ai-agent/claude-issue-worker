@@ -1,4 +1,4 @@
-import { Fragment, type JSX, type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from "react";
+import { Fragment, type JSX, type KeyboardEvent, type MouseEvent, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { NEW_ISSUE_PATH } from "@/config/dashboard";
@@ -39,20 +39,16 @@ interface SelectableCodeProps {
   readonly label: string;
   readonly range: LineRange | null;
   readonly onRangeChange: (range: LineRange | null) => void;
-  // 더한 줄(kind 가 add)에 붙일 말. 주면 그 줄 왼쪽에 굵은 줄을 긋고 줄 번호의 이름에도 넣는다. diff 처럼 줄 머리에 + 가 보이면 주지 않는다
-  readonly addedLabel?: string;
-  // 값이 바뀔 때마다 고른 줄로 화면과 포커스를 옮긴다. 「보낸 수정 요청」 목록에서 올 때 쓴다
-  readonly jumpKey?: string;
 }
 
 /**
- * 줄 번호를 눌러 고를 수 있는 코드입니다. 고른 범위의 마지막 줄 아래에 요청 칸이 열려요.
+ * 줄 번호를 눌러 고를 수 있는 코드입니다. 커밋 화면의 바뀐 줄에 써요(「코드」 탭은 편집 칸에서 글을 골라요). 고른 범위의 마지막 줄 아래에 요청 칸이 열려요.
  *
  * 코드는 글로만 그립니다. 줄 번호는 버튼이고 Tab 으로는 한 번만 멈춰요. 위아래 화살표로 줄을 옮기고,
  * Shift 를 누른 채 고르면 먼저 고른 줄부터 그 줄까지예요. 닫힌 이슈에서는 줄 번호가 글이라 고를 수 없어요.
  */
 export function SelectableCode(props: SelectableCodeProps): JSX.Element {
-  const { detail, path, base, rows, label, range, onRangeChange, addedLabel, jumpKey } = props;
+  const { detail, path, base, rows, label, range, onRangeChange } = props;
   const [text, setText] = useState<string>("");
   // 요청 칸이 무엇으로 열렸는지. 범위가 바뀌면 칸을 새로 그리는데, 그때 포커스를 어디에 둘지 정한다
   const [openedBy, setOpenedBy] = useState<FormFocus>("field");
@@ -63,20 +59,6 @@ export function SelectableCode(props: SelectableCodeProps): JSX.Element {
   const shown: LineRange | null = range !== null && hasLine(range.start) && hasLine(range.end) ? range : null;
   // Tab 으로 들어오면 멈출 줄. 고른 줄이 있으면 그 줄, 없으면 첫 줄
   const tabLine: number | null = shown?.start ?? rows.find((row: CodeRow) => row.line !== null)?.line ?? null;
-  const jumpLine: number | undefined = shown?.start;
-
-  useEffect(() => {
-    if (jumpKey === undefined) {
-      return;
-    }
-    const number: HTMLElement | null = codeRef.current?.querySelector<HTMLElement>(`[data-line="${jumpLine}"]`) ?? null;
-    if (number === null) {
-      codeRef.current?.scrollIntoView({ block: "start" });
-      return;
-    }
-    number.scrollIntoView({ block: "center" });
-    number.focus({ preventScroll: true });
-  }, [jumpKey, jumpLine]);
 
   function pick(event: MouseEvent<HTMLButtonElement>, line: number): void {
     setOpenedBy("field");
@@ -124,16 +106,12 @@ export function SelectableCode(props: SelectableCodeProps): JSX.Element {
         : null}
       {rows.map((row: CodeRow, index: number) => {
         const isPicked: boolean = shown !== null && row.line !== null && row.line >= shown.start && row.line <= shown.end;
-        const mark: string | undefined = row.kind === "add" ? addedLabel : undefined;
         return (
           <Fragment key={index}>
-            <div className={styles.row} data-diff={row.kind} data-mark={mark === undefined ? undefined : ""} data-picked={isPicked ? "" : undefined}>
+            <div className={styles.row} data-diff={row.kind} data-picked={isPicked ? "" : undefined}>
               {row.line === null || !canPick
                 ? (
-                  <span className={styles.number} data-line={row.line ?? undefined}>
-                    {row.line}
-                    {mark === undefined ? null : <span className="sr-only"> {mark}</span>}
-                  </span>
+                  <span className={styles.number} data-line={row.line ?? undefined}>{row.line}</span>
                 )
                 : (
                   <button
@@ -141,7 +119,7 @@ export function SelectableCode(props: SelectableCodeProps): JSX.Element {
                     className={styles.number}
                     data-line={row.line}
                     tabIndex={row.line === tabLine ? 0 : -1}
-                    aria-label={`${row.line}번째 줄 고르기${mark === undefined ? "" : `, ${mark}`}`}
+                    aria-label={`${row.line}번째 줄 고르기`}
                     aria-pressed={isPicked}
                     onClick={(event: MouseEvent<HTMLButtonElement>): void => pick(event, row.line ?? 0)}
                   >

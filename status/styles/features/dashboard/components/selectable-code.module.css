@@ -80,11 +80,6 @@ button.number:focus-visible {
   font-weight: 600;
 }
 
-/* 파일 전체 보기에서 이 이슈가 더한 줄. 줄 머리에 + 가 없으므로 왼쪽 굵은 줄로도 알린다 */
-.row[data-mark] {
-  box-shadow: inset 4px 0 0 var(--ok);
-}
-
 /* 주소의 줄이 지금 코드에 없을 때의 안내 */
 .missing {
   max-width: none;
