@@ -2,7 +2,6 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import type { JSX } from "react";
 import { Link, useOutletContext, useSearchParams } from "react-router-dom";
 
-import { ApiError } from "@/api/common/api-error";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -13,6 +12,7 @@ import { useGetFileView } from "@/features/workspace/hooks/use-get-file-view";
 import { useGetTree } from "@/features/workspace/hooks/use-get-tree";
 import type { TreeEntry, Workspace } from "@/features/workspace/types/workspace";
 import { buildTree, isBinaryPath, isMarkdownPath, type TreeNode } from "@/features/workspace/utils/file-tree";
+import { isNotFound } from "@/lib/error";
 import styles from "@styles/app/routes/workspace/files.module.css";
 
 // 경로의 #, ?, 공백이 주소를 끊지 않게 마디마다 감싼다
@@ -50,7 +50,7 @@ function TextPreview({ branch, path, size }: FilePreviewProps): JSX.Element {
     return <QueryLoading />;
   }
   if (viewQuery.isLoadingError) {
-    if (viewQuery.error instanceof ApiError && viewQuery.error.status === 404) {
+    if (isNotFound(viewQuery.error)) {
       return (
         <EmptyState
           compact

@@ -2,7 +2,6 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import { type Dispatch, type FormEvent, type JSX, type SetStateAction, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { ApiError } from "@/api/common/api-error";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { BranchRefusedError } from "@/api/commit";
@@ -13,7 +12,7 @@ import { type CommitRequest, useCommitFiles } from "@/features/editor/hooks/use-
 import type { CommitBlock } from "@/features/editor/utils/commit-block";
 import { COMMIT_TITLE_MAX, commitMessageOf, type DraftSet, rebased, withoutDrafts, withoutUploaded } from "@/features/editor/utils/drafts";
 import type { TreeEntry } from "@/features/workspace/types/workspace";
-import { isRateLimit } from "@/lib/error";
+import { isNoAccess } from "@/lib/error";
 import type { IssueDetail } from "@/types/dashboard";
 import type { Label } from "@/types/github";
 import styles from "@styles/features/editor/components/commit-panel.module.css";
@@ -68,7 +67,7 @@ export function CommitPanel(props: CommitPanelProps): JSX.Element {
     }
     shownCount.current = paths.length;
   }, [paths.length]);
-  const needsWrite: boolean = commit.error instanceof ApiError && [403, 404].includes(commit.error.status) && !isRateLimit(commit.error);
+  const needsWrite: boolean = isNoAccess(commit.error);
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();

@@ -2,7 +2,6 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { type JSX, lazy, type ReactNode, Suspense, type SyntheticEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
-import { ApiError } from "@/api/common/api-error";
 import { CHANGED_FILES_MAX } from "@/api/issue";
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -31,6 +30,7 @@ import { useGetRepository } from "@/features/settings/hooks/use-get-repository";
 import { FileTreeView } from "@/features/workspace/components/file-tree-view";
 import type { ChangedFile, CodeTree, TreeEntry } from "@/features/workspace/types/workspace";
 import { buildTree, isBinaryPath } from "@/features/workspace/utils/file-tree";
+import { isNotFound } from "@/lib/error";
 import type { Board, IssueDetail } from "@/types/dashboard";
 import type { Issue, Repository } from "@/types/github";
 import { fullTimeText, shortTimeText } from "@/utils/time";
@@ -189,7 +189,7 @@ function FileText({ detail, codeRef, path, sourceQuery, change, range, jumpKey, 
     return <QueryLoading />;
   }
   if (sourceQuery.isLoadingError) {
-    return sourceQuery.error instanceof ApiError && sourceQuery.error.status === 404
+    return isNotFound(sourceQuery.error)
       ? <EmptyState compact title="이 파일을 찾지 못했어요." description="지워졌거나 이름이 바뀌었을 수 있어요. 파일 목록에서 다시 골라 주세요." />
       : <QueryErrorNotice error={sourceQuery.error} />;
   }
@@ -684,7 +684,7 @@ function IssueWorkbench({ issueNumber }: { issueNumber: number }): JSX.Element {
     return <QueryLoading />;
   }
   if (detailQuery.isLoadingError) {
-    return detailQuery.error instanceof ApiError && detailQuery.error.status === 404
+    return isNotFound(detailQuery.error)
       ? <EmptyState compact title="이 이슈를 찾지 못했어요." description={<>이슈 <span className="data">#{issueNumber}</span> 가 이 저장소에 없어요. 위에서 다른 코드를 골라 주세요.</>} />
       : <QueryErrorNotice error={detailQuery.error} />;
   }

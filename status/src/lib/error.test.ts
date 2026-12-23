@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { getErrorMessage, isRefusal } from "./error";
+import { getErrorMessage, isNoAccess, isNotFound, isRefusal } from "./error";
 
 import { ApiError, InputError } from "@/api/common/api-error";
 
@@ -13,4 +13,15 @@ test("보내기 전에 멈춘 값 오류는 그 문장을 그대로 보이고 �
   const error: InputError = new InputError("스킬 저장소 이름이 잘못됐어요: a/b/c.");
   expect(getErrorMessage(error)).toBe("스킬 저장소 이름이 잘못됐어요: a/b/c.");
   expect(isRefusal(error)).toBe(true);
+});
+
+test("없는 대상(404)과 권한 없음(403, 404)을 가려낸다", () => {
+  expect(isNotFound(new ApiError(404, "GET", "/contents/a"))).toBe(true);
+  expect(isNotFound(new ApiError(403, "GET", "/contents/a"))).toBe(false);
+  expect(isNotFound(new Error("다른 오류"))).toBe(false);
+  expect(isNotFound(null)).toBe(false);
+  expect(isNoAccess(new ApiError(403, "PUT", "/contents/a"))).toBe(true);
+  expect(isNoAccess(new ApiError(404, "PUT", "/contents/a"))).toBe(true);
+  expect(isNoAccess(new ApiError(403, "PUT", "/contents/a", "API rate limit exceeded"))).toBe(false);
+  expect(isNoAccess(new ApiError(422, "PUT", "/contents/a"))).toBe(false);
 });

@@ -8,6 +8,16 @@ export function isRateLimit(error: Error): boolean {
   return error instanceof ApiError && (error.status === 429 || error.status === 403 && /rate limit/i.test(error.reason));
 }
 
+/** 대상(파일, 이슈, 워크플로)이 없다는 오류인지 봅니다. 화면마다 「없어요」 문장이 달라 문장은 화면이 고릅니다. */
+export function isNotFound(error: Error | null): boolean {
+  return error instanceof ApiError && error.status === 404;
+}
+
+/** 토큰에 권한이 없거나 대상이 없다는 오류(403, 404)인지 봅니다. 요청 한도에 닿은 403 은 빼요. */
+export function isNoAccess(error: Error | null): boolean {
+  return error instanceof ApiError && (error.status === 403 || error.status === 404) && !isRateLimit(error);
+}
+
 /** 토큰 문제가 아니라 GitHub 이 요청 내용을 거절한 오류인지 봅니다. */
 export function isRefusal(error: Error): boolean {
   return error instanceof InputError || error instanceof ApiError && REFUSAL_STATUSES.includes(error.status);
@@ -36,7 +46,7 @@ export function getErrorMessage(error: Error): string {
   if (isRateLimit(error)) {
     return "GitHub 요청 한도에 닿았어요. 몇 분 뒤 다시 열어 주세요.";
   }
-  if (error.status === 403 || error.status === 404) {
+  if (isNoAccess(error)) {
     return `토큰에 권한이 없거나 대상이 없어요 (${error.status}).`;
   }
   if (isRefusal(error)) {

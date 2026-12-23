@@ -1,11 +1,11 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import type { JSX } from "react";
 
-import { ApiError } from "@/api/common/api-error";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { REPOSITORY } from "@/config/dashboard";
 import { EngineWorkflow } from "@/config/engine";
 import { useStartTest } from "@/features/tests/hooks/use-start-test";
+import { isNotFound } from "@/lib/error";
 import styles from "@styles/features/editor/components/run-checks.module.css";
 
 /**
@@ -15,7 +15,7 @@ import styles from "@styles/features/editor/components/run-checks.module.css";
 export function RunChecks({ pr, label }: { pr: number; label: string }): JSX.Element {
   const start: UseMutationResult<void, Error, number> = useStartTest();
   // 워크플로 파일이 없으면 GitHub 이 404 로 답한다
-  const hasNoTester: boolean = start.error instanceof ApiError && start.error.status === 404;
+  const hasNoTester: boolean = isNotFound(start.error);
   return (
     <div className={styles.run}>
       {/* 누르기 전에 무슨 일이 이어지는지 알린다. 테스터는 테스트만 돌리지 않고 PR 에 커밋을 더하고 다음 역할을 띄운다(test/test 의 main) */}
