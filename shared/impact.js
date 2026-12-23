@@ -53,7 +53,8 @@ const MAX_CONFIG_BYTES = 1 << 20;
 const HARMLESS_CONFIG_ERRORS = [18002, 18003];
 const DEPENDENCY_FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
 
-function impact(root, paths, { cursor = 0, maxFiles = 200, maxTests = 200, maxUnresolved = 20 } = {}) {
+// 저장소를 훑어 「누가 누구를 import 하나」를 모은다. JS/TS 파일이 없거나 typescript 를 못 불렀으면 null
+function scan(root) {
   if (!supported) {
     return null;
   }
@@ -295,6 +296,17 @@ function impact(root, paths, { cursor = 0, maxFiles = 200, maxTests = 200, maxUn
       ambient.add(file);
     }
   }
+
+  return { root, relOf, inside, all, code, importers, ambient, unresolvedAll, edges, brokenConfigs };
+}
+
+function impact(root, paths, { cursor = 0, maxFiles = 200, maxTests = 200, maxUnresolved = 20 } = {}) {
+  const scanned = scan(root);
+  if (!scanned) {
+    return null;
+  }
+  const { relOf, inside, all, code, importers, ambient, unresolvedAll, edges, brokenConfigs } = scanned;
+  root = scanned.root;
 
   // 입력을 가른다. JS/TS 가 아닌 파일도 누가 import 하면 출발점이 된다(CSS, JSON)
   const skipped = [];
