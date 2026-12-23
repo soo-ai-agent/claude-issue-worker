@@ -15,6 +15,19 @@ export class BranchMovedError extends InputError {
   }
 }
 
+/**
+ * 다른 커밋이 끼어든 것도 아닌데 GitHub 이 브랜치에 올리기를 거절했습니다. 브랜치 보호 규칙처럼 바로 올리지 못하게 막아 둔 경우예요.
+ * reason 은 GitHub 이 보낸 거절 이유예요. 없으면 빈 글자.
+ */
+export class BranchRefusedError extends InputError {
+  readonly reason: string;
+
+  constructor(reason: string) {
+    super("GitHub 이 이 코드에 바로 올리는 것을 거절했어요. 내 수정은 그대로 남아 있어요.");
+    this.reason = reason;
+  }
+}
+
 export const commitQueryKeys = {
   branchHead: (branch: string) => ["branch-head", branch] as const,
   source: (ref: string, path: string) => ["file-source", ref, path] as const,
@@ -57,7 +70,8 @@ export async function fetchBranchHead(branch: string): Promise<string | null> {
  * 머리 확인 → 파일 내용(blobs) → 파일 목록(trees, base_tree 위에) → 커밋(commits) → 브랜치 옮기기(refs, 강제 아님).
  *
  * 커밋한 사람은 토큰의 주인입니다(author 를 보내지 않으면 GitHub 이 그렇게 적어요).
- * 브랜치가 그 사이 앞서 갔으면 올리기 전에 멈추고, 확인한 뒤에 앞서 가도 GitHub 이 마지막 단계를 거절해요(422). 덮어쓰지 않습니다.
+ * 브랜치가 그 사이 앞서 갔으면 올리기 전에 멈추고, 확인한 뒤에 앞서 가도 GitHub 이 마지막 단계를 거절해요. 덮어쓰지 않습니다(force 를 쓰지 않아요).
+ * 마지막 단계가 거절되면 브랜치의 머리를 다시 읽어 까닭을 가립니다: 머리가 옮겨 갔으면 다른 커밋이 끼어든 것, 그대로면 브랜치 보호 같은 규칙이 막은 것이에요.
  *
  * @returns 새 커밋 번호.
  */
@@ -81,9 +95,10 @@ export async function commitFiles(commit: NewCommit): Promise<string> {
   try {
     await api.patch(refPath("refs", commit.branch), { sha: created.sha, force: false });
   } catch (error) {
-    // 빨리 감기가 아니면(그 사이 누가 올렸으면) GitHub 이 422 로 거절한다
-    if (error instanceof ApiError && error.status === 422) {
-      throw new BranchMovedError();
+    // ponytail: 거절의 응답 코드(403, 409, 422)로 까닭을 가리지 않는다. 보호 규칙의 종류마다 코드가 달라서, 머리가 옮겨 갔는지를 직접 본다.
+    // 여기까지 왔으면 토큰은 이 저장소에 쓸 수 있다(파일 내용과 커밋을 이미 만들었다). 그래서 403 도 권한이 아니라 규칙이 막은 것으로 본다
+    if (error instanceof ApiError && [403, 409, 422].includes(error.status)) {
+      throw await fetchBranchHead(commit.branch) === head ? new BranchRefusedError(error.reason) : new BranchMovedError();
     }
     throw error;
   }
