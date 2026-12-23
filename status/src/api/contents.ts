@@ -27,6 +27,14 @@ export function contentsPath(path: string, ref: string | null, repositoryUrl: st
   return `${repositoryUrl}/contents/${path.split("/").map(encodeURIComponent).join("/")}${query}`;
 }
 
+// 원문(raw)으로 받는다. JSON 으로 받으면 1MB 가 넘는 파일은 내용이 비어 와서 빈 파일로 잘못 보인다
+const RAW_MEDIA_TYPE: string = "application/vnd.github.raw";
+
+/** 파일의 원문을 글로 받습니다. 파일이 없으면 ApiError(404) 로 실패해요. */
+export function fetchRawText(path: string, ref: string): Promise<string> {
+  return api.getText(contentsPath(path, ref), RAW_MEDIA_TYPE);
+}
+
 /**
  * 글 파일을 읽습니다. 파일이나 브랜치가 없으면 null 입니다.
  *
