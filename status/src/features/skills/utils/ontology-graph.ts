@@ -10,6 +10,10 @@ const RING_MIN: number = 30;
 const RING_STEP: number = 13;
 export const TERM_RADIUS: number = 9;
 export const SKILL_RADIUS: number = 4;
+// 용어끼리 잇는 세로선에서 스킬 점 중심까지 두는 최소 거리. 점 반지름보다 커야 점이 선에 얹히지 않는다
+const RING_CLEARANCE: number = SKILL_RADIUS + 2;
+// 이름 글자의 높이쯤. 이름을 점이나 고리 아래에 이만큼 띄워 적는다
+const LABEL_DROP: number = 14;
 export enum NodeKind {
   TERM = "term",
   SKILL = "skill",
@@ -124,6 +128,8 @@ export function buildOntologyGraph(
 
 export interface OntologyLayout {
   readonly points: Map<string, Point>;
+  // 용어 이름을 적을 높이(글자 밑줄). 스킬 고리가 있으면 고리 바깥 아래라서, 이름이 스킬 점과 선에 겹치지 않는다
+  readonly labelY: Map<string, number>;
   readonly width: number;
   readonly height: number;
 }
@@ -198,16 +204,23 @@ export function layoutOntology(graph: OntologyGraphData): OntologyLayout {
     width = Math.max(width, x - COLUMN_GAP + PADDING);
     y += tallest + ROW_GAP;
   }
+  const labelY: Map<string, number> = new Map();
   for (const [termId, ring] of ringOf) {
     const center: Point | undefined = points.get(termId);
     if (center === undefined) {
       continue;
     }
     const radius: number = ringRadius(termId);
+    labelY.set(termId, center.y + (ring.length === 0 ? TERM_RADIUS : radius + SKILL_RADIUS) + LABEL_DROP);
+    // 맨 위(12시)와 맨 아래(6시)는 상위, 하위 용어로 가는 선이 지나는 자리다. 양옆으로 점 하나가 선에 닿지 않을 만큼 비우고, 남은 오른쪽과 왼쪽 호에 점을 나눠 둔다
+    const gap: number = Math.asin(RING_CLEARANCE / radius);
+    const arc: number = Math.PI - 2 * gap;
     ring.forEach((skillId: string, index: number) => {
-      const angle: number = (2 * Math.PI * index) / ring.length - Math.PI / 2;
+      // 고리 한 바퀴에서 이 점의 자리(0~1). 반의반 칸 밀어 호의 끝에 몰리지 않게 한다
+      const turn: number = (index + 0.25) / ring.length;
+      const angle: number = turn < 0.5 ? -Math.PI / 2 + gap + 2 * turn * arc : Math.PI / 2 + gap + 2 * (turn - 0.5) * arc;
       points.set(skillId, { x: center.x + radius * Math.cos(angle), y: center.y + radius * Math.sin(angle) });
     });
   }
-  return { points: points, width: Math.max(width, 2 * PADDING), height: y - ROW_GAP + PADDING };
+  return { points: points, labelY: labelY, width: Math.max(width, 2 * PADDING), height: y - ROW_GAP + PADDING };
 }

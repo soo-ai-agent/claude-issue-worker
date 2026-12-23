@@ -120,7 +120,7 @@ export function OntologyGraph({ vocabulary, skills, projectTermIds, recommended,
                   {skill === null ? null : <circle className={styles.hit} cx={point.x} cy={point.y} r={10} />}
                   <circle className={styles.dot} cx={point.x} cy={point.y} r={radiusOf(node)} />
                   {node.kind === NodeKind.TERM
-                    ? <text className={styles.label} x={point.x} y={point.y + TERM_RADIUS + 13}>{node.label}</text>
+                    ? <text className={styles.label} x={point.x} y={layout.labelY.get(node.id) ?? point.y}>{node.label}</text>
                     : null}
                 </g>
               );

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { buildOntologyGraph, EdgeKind, layoutOntology } from "./ontology-graph";
+import { buildOntologyGraph, EdgeKind, layoutOntology, SKILL_RADIUS } from "./ontology-graph";
 import type { SkillNode, Term, Vocabulary } from "../types/ontology";
 
 function term(id: string, isA: string[] = []): Term {
@@ -53,4 +53,31 @@ test("층 배치는 하위 용어를 상위보다 아래에 두고, 같은 층 �
   expect(at("kotlin-spring").y).toBeGreaterThan(at("spring").y);
   expect(Math.abs(at("frontend").x - at("backend").x)).toBeGreaterThan(40);
   expect(points.size).toBe(4 + 12);
+});
+
+test("용어 이름은 스킬 고리 바깥 아래에 적고, 고리의 맨 위와 맨 아래는 용어끼리 잇는 선이 지나게 비운다", () => {
+  const vocabulary: Vocabulary = { terms: [term("backend"), term("spring", ["backend"])] };
+  const skills: SkillNode[] = Array.from({ length: 5 }, (_, index) => skill("kotlin", `s${index}`, ["spring"], true));
+  const { points, labelY } = layoutOntology(buildOntologyGraph(vocabulary, skills, new Set(), [], false));
+  const center = points.get("term:spring")!;
+  const ring = skills.map((item) => points.get(`skill:kotlin/${item.name}`)!);
+  // 이름은 가장 아래 스킬 점보다 아래다
+  expect(labelY.get("term:spring")!).toBeGreaterThan(Math.max(...ring.map((point) => point.y)) + 4);
+  // 중심을 지나는 세로선에 점 반지름 안으로 다가온 스킬 점은 없다
+  expect(ring.some((point) => Math.abs(point.x - center.x) <= SKILL_RADIUS)).toBe(false);
+  // 스킬이 없는 용어의 이름은 점 바로 아래다
+  expect(labelY.get("term:backend")! - points.get("term:backend")!.y).toBeLessThan(30);
+});
+
+test("스킬이 많은 고리에서도 스킬 점이 용어끼리 잇는 세로선에 얹히지 않고, 점끼리도 겹치지 않는다", () => {
+  for (const count of [1, 2, 8, 12, 19, 40]) {
+    const vocabulary: Vocabulary = { terms: [term("backend"), term("spring", ["backend"])] };
+    const skills: SkillNode[] = Array.from({ length: count }, (_, index) => skill("kotlin", `s${index}`, ["spring"], true));
+    const { points } = layoutOntology(buildOntologyGraph(vocabulary, skills, new Set(), [], false));
+    const center = points.get("term:spring")!;
+    const ring = skills.map((item) => points.get(`skill:kotlin/${item.name}`)!);
+    expect(Math.min(...ring.map((point) => Math.abs(point.x - center.x)))).toBeGreaterThan(SKILL_RADIUS);
+    const gaps: number[] = ring.flatMap((a, i) => ring.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y)));
+    expect(Math.min(Infinity, ...gaps)).toBeGreaterThan(2 * SKILL_RADIUS);
+  }
 });
