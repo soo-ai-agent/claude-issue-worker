@@ -23,3 +23,11 @@
 .blank {
   padding: 0 var(--space-3) var(--space-3);
 }
+
+/* 나란히 보는 편집 칸과 글꼴, 바탕을 맞춘다. 공용 코드 모양(selectable-code)보다 앞서게 클래스를 겹쳐 쓴다 */
+.code.code {
+  background: var(--ed-bg);
+  font-family: var(--font-code);
+  font-variant-ligatures: none;
+  font-size: 13px;
+}

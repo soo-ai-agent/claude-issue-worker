@@ -27,7 +27,7 @@ export function DraftDiff({ path, original, draft }: DraftDiffProps): JSX.Elemen
         아직 올리지 않은 내 수정이에요. 더한 줄 <span className={styles.added}>+{diff.added}</span>,
         뺀 줄 <span className={styles.removed}>−{diff.removed}</span>. 줄 번호는 고친 뒤 기준이에요.
       </p>
-      <div className={codeStyles.code} role="group" aria-label={`${path} 에서 내가 바꾼 줄`}>
+      <div className={`${codeStyles.code} ${styles.code}`} role="group" aria-label={`${path} 에서 내가 바꾼 줄`}>
         {diff.rows.map((row: DiffRow, index: number) => (
           <div key={index} className={codeStyles.row} data-diff={row.kind}>
             <span className={codeStyles.number}>{row.line}</span>
