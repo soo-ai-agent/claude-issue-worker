@@ -277,11 +277,12 @@ interface UncheckedNoticeProps {
 export function UncheckedNotice({ detail, sha, isMine, focusOnShow = false, onDismiss }: UncheckedNoticeProps): JSX.Element {
   const pullRequest = detail.pullRequest;
   const sectionRef = useRef<HTMLElement>(null);
+  // 뜰 때의 값만 본다. 뜬 뒤에 바뀌어도 포커스를 다시 옮기지 않는다
+  const focusOnShowRef = useRef<boolean>(focusOnShow);
   useEffect(() => {
-    if (focusOnShow) {
+    if (focusOnShowRef.current) {
       sectionRef.current?.focus();
     }
-    // 뜰 때 한 번만 옮긴다
   }, []);
   return (
     <section ref={sectionRef} className={styles.unchecked} tabIndex={-1} aria-label="검사를 거치지 않은 커밋 안내">

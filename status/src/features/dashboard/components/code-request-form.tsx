@@ -85,10 +85,15 @@ export function CodeRequestForm(props: CodeRequestFormProps): JSX.Element {
 
   // 줄을 골라 열었으면 바로 적을 수 있게 글 칸으로, 넓히기 버튼으로 열었으면 이어서 누를 수 있게 그 버튼으로 옮긴다.
   // 보낼 수 없는 이슈나 보낸 뒤에는 안내 문장으로 옮겨 화면 낭독기가 그 문장을 읽게 한다
+  // 칸이 열릴 때와 보낸 직후에만 옮긴다. 그 사이 focus 만 바뀐 것으로는 옮기지 않으려고, 가장 최근 값을 ref 로 읽는다
+  const focusRef = useRef<FormFocus>(focus);
   useEffect(() => {
-    const grown: HTMLButtonElement | null = focus === "up" ? upRef.current : focus === "down" ? downRef.current : null;
+    focusRef.current = focus;
+  });
+  useEffect(() => {
+    const opened: FormFocus = focusRef.current;
+    const grown: HTMLButtonElement | null = opened === "up" ? upRef.current : opened === "down" ? downRef.current : null;
     (noticeRef.current ?? (grown === null || grown.disabled ? fieldRef.current : grown))?.focus();
-    // 칸이 열릴 때와 보낸 직후에만 옮긴다
   }, [create.isSuccess]);
 
   function submit(event: FormEvent<HTMLFormElement>): void {

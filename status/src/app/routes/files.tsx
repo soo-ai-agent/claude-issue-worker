@@ -371,7 +371,10 @@ function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
   // 탭이나 나무에서 다른 파일을 골라도 「영향 범위」는 이어 간다. 그 밖에는 「코드」로 연다
   const viewFor = (): CodeView => (view === CodeView.IMPACT ? CodeView.IMPACT : CodeView.CODE);
   const selectRef = useRef<(path: string) => void>(() => undefined);
-  selectRef.current = (path: string): void => open(path, viewFor());
+  // 나무(memo)에는 바뀌지 않는 함수를 넘기고, 그 함수가 부를 가장 최근 것은 그린 뒤에 여기서 맞춘다
+  useEffect(() => {
+    selectRef.current = (path: string): void => open(path, viewFor());
+  });
   const selectFromTree = useCallback((path: string): void => selectRef.current(path), []);
 
   // 파일 목록이 칸 안에서 밀릴 때 고른 파일이 가려져 있으면 보이게 민다. 화면 전체는 밀지 않는다
@@ -663,11 +666,12 @@ interface DirectNoticeProps {
 /** 기본 브랜치에 바로 올린 커밋을 알립니다. 검사를 거치지 않고 이미 반영됐다는 사실만 말해요. */
 function DirectNotice({ branch, sha, focusOnShow, onDismiss }: DirectNoticeProps): JSX.Element {
   const sectionRef = useRef<HTMLElement>(null);
+  // 뜰 때의 값만 본다. 뜬 뒤에 바뀌어도 포커스를 다시 옮기지 않는다
+  const focusOnShowRef = useRef<boolean>(focusOnShow);
   useEffect(() => {
-    if (focusOnShow) {
+    if (focusOnShowRef.current) {
       sectionRef.current?.focus();
     }
-    // 뜰 때 한 번만 옮긴다
   }, []);
   return (
     <section ref={sectionRef} className={styles.direct} tabIndex={-1} aria-label="기본 코드에 올린 커밋 안내">

@@ -223,9 +223,7 @@ export function CodeEditor({ label, path, value, indent, onChange, readOnly, mar
   const askRef = useRef<HTMLButtonElement>(null);
   // 편집 칸은 한 번만 만든다. 그 안에서 부르는 것들은 늘 가장 최근 값을 본다
   const onChangeRef = useRef<(value: string) => void>(onChange);
-  onChangeRef.current = onChange;
   const valueRef = useRef<string>(value);
-  valueRef.current = value;
   // 편집 칸이 마지막으로 올려 보낸 글. 같은 글이 value 로 돌아오면 견줄 것도 없다(긴 파일에서 글자마다 통째로 견주지 않는다)
   const sentRef = useRef<string>(value);
   const lockRef = useRef<Compartment>(new Compartment());
@@ -250,7 +248,12 @@ export function CodeEditor({ label, path, value, indent, onChange, readOnly, mar
     }
   }
   const syncRef = useRef<() => void>(syncValue);
-  syncRef.current = syncValue;
+  // 그린 뒤에 가장 최근 값으로 맞춘다. 이 값을 읽는 아래 effect 들보다 먼저 돌게 맨 앞에 둔다
+  useEffect(() => {
+    onChangeRef.current = onChange;
+    valueRef.current = value;
+    syncRef.current = syncValue;
+  });
 
   useEffect(() => {
     const frame: HTMLDivElement | null = frameRef.current;
