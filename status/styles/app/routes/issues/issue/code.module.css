@@ -213,3 +213,240 @@
     min-height: 44px;
   }
 }
+
+/* 고치는 두 길(Claude 에게 시키기, 직접 고치기)의 차이를 나란히 알린다 */
+.ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-3);
+  font-size: 13px;
+}
+
+.ways > div {
+  padding: 10px var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.ways dt {
+  margin: 0 0 2px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.ways dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.cannot {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.cannot::before {
+  margin-right: 6px;
+  color: var(--warn);
+  content: "ⓘ" / "";
+}
+
+.saveFailed {
+  max-width: none;
+  margin: 0 0 var(--space-3);
+  padding: 10px var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* 열어 둔 파일의 탭. 많으면 옆으로 민다 */
+.tabs {
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-sunken);
+}
+
+.tabs ul {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tabs li {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border-right: 1px solid var(--line);
+}
+
+/* 고른 탭. 바탕과 위쪽 굵은 줄 둘로 알린다 */
+.tabs li[data-current] {
+  background: var(--surface);
+  box-shadow: inset 0 3px 0 var(--brand);
+}
+
+.tab,
+.close {
+  height: var(--control-md);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+}
+
+.tab {
+  gap: 6px;
+  padding: 0 10px 0 12px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.tabs li[data-current] .tab {
+  font-weight: 700;
+}
+
+.close {
+  width: var(--control-sm);
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 16px;
+}
+
+.tab:focus-visible,
+.close:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+
+/* 아직 올리지 않은 내 수정이 있다는 표시. 색과 글자 둘로 알린다 */
+.editing {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+/* 보는 방식(코드 보기, 고치기, 바뀐 곳, 영향 범위). 이어 붙인 버튼 한 줄 */
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0 var(--space-3) var(--space-2);
+}
+
+.views button {
+  height: var(--control-sm);
+  margin-right: -1px;
+  padding: 0 14px;
+  border-radius: 0;
+  font-size: 13px;
+}
+
+.views button:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.views button:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+/* 고른 방식. 바탕, 글자 굵기, 아래 굵은 줄로 알린다 */
+.views button[aria-pressed="true"] {
+  position: relative;
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--brand);
+}
+
+.scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-2);
+  border: 0;
+  font-size: 13px;
+}
+
+.scope legend {
+  float: left;
+  margin-right: var(--space-3);
+  padding: 0;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.scope label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+@media (max-width: 800px) {
+  .ways {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .tab,
+  .close,
+  .views button {
+    height: var(--control-lg);
+  }
+
+  .close {
+    width: var(--control-lg);
+  }
+
+  .views button {
+    flex: 1 1 auto;
+    padding: 0 8px;
+  }
+
+  .scope label {
+    min-height: 44px;
+  }
+}
+
+/* 이 파일만 직접 고칠 수 없는 까닭. 「고치기」 버튼이 왜 막혔는지 알린다 */
+.noEdit {
+  max-width: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.noEdit strong {
+  color: var(--ink);
+}
+
+.noEdit::before {
+  margin-right: 6px;
+  color: var(--warn);
+  content: "ⓘ" / "";
+}
+
+/* 키보드 포커스를 데려오는 자리(tabindex -1). 누를 수 있는 것이 아니라 테두리를 그리지 않는다 */
+.preview:focus {
+  outline: none;
+}
