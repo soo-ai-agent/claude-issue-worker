@@ -13,7 +13,7 @@ const BUNDLE_PATHS: readonly string[] = [SETTINGS_PATH, MCP_PATH];
 export const setupQueryKeys = {
   install: ["install-check"] as const,
   agents: ["agents"] as const,
-  skills: ["skills"] as const,
+  skills: (addDirs: string) => ["skills", addDirs] as const,
   mcp: ["mcp"] as const,
 };
 

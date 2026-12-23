@@ -13,6 +13,8 @@ import type {
 const ISSUES_PATH: string = "/issues";
 
 export const issueQueryKeys = {
+  // 이슈 상세 전부. 이슈마다의 키(detail)가 이것으로 시작한다
+  all: ["issue"] as const,
   detail: (issueNumber: number) => ["issue", issueNumber] as const,
   commitFiles: (sha: string) => ["commit-files", sha] as const,
   comment: (id: number) => ["comment", id] as const,
