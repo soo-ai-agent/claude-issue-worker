@@ -31,7 +31,8 @@ test("머리말에서 name 과 description 을 읽고, 만든 틀은 다시 읽�
 test("파일 목록에서 엔진이 싣는 skills/<그룹>/<이름>/SKILL.md 를 모두 스킬로 고른다", () => {
   expect(skillEntriesOf([
     "README.md",
-    "skills/react/ts-react/SKILL.md",
+    "skills/react/ts-api/SKILL.md",
+    "skills/react-web/README.md",
     "skills/common/agentic-coding/SKILL.md",
     "skills/common/agentic-coding/PURPOSE.md",
     "skills/common/Commit_Convention/SKILL.md",
@@ -44,7 +45,7 @@ test("파일 목록에서 엔진이 싣는 skills/<그룹>/<이름>/SKILL.md 를
     { group: "a..b", name: "c", path: "skills/a..b/c" },
     { group: "common", name: "agentic-coding", path: "skills/common/agentic-coding" },
     { group: "common", name: "Commit_Convention", path: "skills/common/Commit_Convention" },
-    { group: "react", name: "ts-react", path: "skills/react/ts-react" },
+    { group: "react", name: "ts-api", path: "skills/react/ts-api" },
     { group: "team.v2", name: "lint", path: "skills/team.v2/lint" },
   ]);
 });
