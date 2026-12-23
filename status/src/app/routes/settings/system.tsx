@@ -1,5 +1,5 @@
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
-import { type ChangeEvent, type JSX, type ReactNode, useEffect, useState } from "react";
+import { type ChangeEvent, type JSX, type ReactNode, useState } from "react";
 import { Link } from "react-router-dom";
 
 import type { Bundle, GitHubTest, InstallCheck } from "@/api/setup";
@@ -13,7 +13,7 @@ import { type ChangeAutomation, useChangeAutomation } from "@/features/dashboard
 import { useGetInstallCheck } from "@/features/settings/hooks/use-get-install-check";
 import { useImportBundle } from "@/features/settings/hooks/use-import-bundle";
 import { useExportBundle } from "@/features/settings/hooks/use-export-bundle";
-import { useTestGitHub } from "@/features/settings/hooks/use-test-github";
+import { useGetGitHubTest } from "@/features/settings/hooks/use-get-github-test";
 import { checkBundle } from "@/features/settings/utils/bundle-check";
 import type { Workflow } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
@@ -240,10 +240,10 @@ function BundleCard(): JSX.Element {
 }
 
 function ConnectionCard(): JSX.Element {
-  const test: UseMutationResult<GitHubTest, Error, void> = useTestGitHub();
   // 화면을 열면 한 번 확인해 바로 연결 상태를 보여 준다
-  const { mutate } = test;
-  useEffect(() => mutate(), [mutate]);
+  const test: UseQueryResult<GitHubTest, Error> = useGetGitHubTest();
+  // 다시 확인하는 동안에는 앞의 결과를 가리고 「확인 중」만 보인다. 오프라인이라 요청이 멈춰 있는 동안(paused)도 확인 중이다
+  const isChecking: boolean = test.isPending || test.fetchStatus !== "idle";
   return (
     // Claude 로그인 키는 설치 점검의 「Claude 로그인 키」 줄이 한 번만 보여 준다
     <Section title="연결 확인" description="대시보드가 GitHub 에 닿는지 봐요.">
@@ -253,17 +253,17 @@ function ConnectionCard(): JSX.Element {
             <strong>GitHub</strong>
             <span className={styles.checkDetail}>이 브라우저에 넣은 토큰으로 저장소를 읽어 봐요.</span>
           </span>
-          {test.isIdle || test.isPending ? <StatusBadge tone={StatusTone.WAITING} label="확인 중" /> : null}
-          {test.isSuccess
+          {isChecking ? <StatusBadge tone={StatusTone.WAITING} label="확인 중" /> : null}
+          {!isChecking && test.isSuccess
             ? <StatusBadge tone={StatusTone.OK} label={test.data.repository.permissions?.push ? "연결됨 · 쓰기 가능" : "연결됨 · 읽기만"} />
             : null}
-          {test.isError ? <StatusBadge tone={StatusTone.FAILED} label="연결 안 됨" /> : null}
+          {!isChecking && test.isError ? <StatusBadge tone={StatusTone.FAILED} label="연결 안 됨" /> : null}
         </li>
       </ul>
       <div className={styles.row}>
-        <button type="button" disabled={test.isPending} onClick={(): void => test.mutate()}>다시 확인</button>
+        <button type="button" disabled={isChecking} onClick={(): void => void test.refetch()}>다시 확인</button>
         <span role="status" className={styles.done}>
-          {test.isSuccess
+          {!isChecking && test.isSuccess
             ? (
               <>
                 <span className="data">{test.data.repository.full_name}</span> 에 닿았어요. 이번 시간에 남은 요청{" "}
@@ -276,7 +276,7 @@ function ConnectionCard(): JSX.Element {
       <p className={styles.description}>
         연결되면 보이는 「쓰기 가능」은 토큰 주인 계정의 저장소 권한이에요. 토큰 자체에 준 권한은 <Link to={TOKEN_PATH}>토큰 화면</Link>에서 확인해 주세요.
       </p>
-      {test.isError ? <QueryErrorNotice error={test.error} /> : null}
+      {!isChecking && test.isError ? <QueryErrorNotice error={test.error} /> : null}
     </Section>
   );
 }

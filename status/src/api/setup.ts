@@ -15,6 +15,7 @@ export const setupQueryKeys = {
   agents: ["agents"] as const,
   skills: (addDirs: string) => ["skills", addDirs] as const,
   mcp: ["mcp"] as const,
+  githubTest: ["github-test"] as const,
 };
 
 /** 엔진이 돌려면 작업 저장소에 있어야 하는 것들입니다. secret 은 관리자 토큰이 아니면 알 수 없어 null 입니다. */
