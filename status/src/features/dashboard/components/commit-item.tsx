@@ -1,7 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { type JSX, type SyntheticEvent, useState } from "react";
 
-import { Link, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -34,9 +34,8 @@ function CommitFiles({ sha }: { sha: string }): JSX.Element {
   );
 }
 
-/** 커밋 한 줄입니다. 펼치면 그 커밋이 고친 파일을 읽어 보여 줍니다. 이슈 화면 안에서만 써요(주소의 이슈 번호로 커밋 페이지를 가리킴). */
-export function CommitItem({ commit }: { commit: Commit }): JSX.Element {
-  const issueNumber: number = Number(useParams().issueNumber);
+/** 커밋 한 줄입니다. 펼치면 그 커밋이 고친 파일을 읽어 보여 줍니다. 「변경 보기」는 그 이슈(issueNumber)의 커밋 페이지로 가요. */
+export function CommitItem({ commit, issueNumber }: { readonly commit: Commit; readonly issueNumber: number }): JSX.Element {
   const subject: string = commit.commit.message.split("\n")[0];
   const [isOpen, setIsOpen] = useState<boolean>(false);
 

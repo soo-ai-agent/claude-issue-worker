@@ -36,7 +36,7 @@ export function IssueTestRoute(): JSX.Element {
       {testerCommits.length > 0
         ? (
           <Section card={false} divided title="테스터가 올린 커밋" description="눌러서 펼치면 커밋이 바꾼 파일을 볼 수 있어요.">
-            {testerCommits.map((commit: Commit) => <CommitItem key={commit.sha} commit={commit} />)}
+            {testerCommits.map((commit: Commit) => <CommitItem key={commit.sha} commit={commit} issueNumber={detail.issue.number} />)}
           </Section>
         )
         : null}

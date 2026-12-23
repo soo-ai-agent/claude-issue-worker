@@ -12,15 +12,15 @@ const TASK_STATE_TEXT: Record<TaskState, string> = {
   [TaskState.TODO]: "아직",
 };
 
-function CommitList({ commits }: { commits: readonly Commit[] }): JSX.Element {
+function CommitList({ commits, issueNumber }: { readonly commits: readonly Commit[]; readonly issueNumber: number }): JSX.Element {
   return (
     <>
-      {commits.map((commit: Commit) => <CommitItem key={commit.sha} commit={commit} />)}
+      {commits.map((commit: Commit) => <CommitItem key={commit.sha} commit={commit} issueNumber={issueNumber} />)}
     </>
   );
 }
 
-function TaskItem({ task }: { task: WorkTask }): JSX.Element {
+function TaskItem({ task, issueNumber }: { readonly task: WorkTask; readonly issueNumber: number }): JSX.Element {
   return (
     <li className={styles.task} data-state={task.state}>
       <div className={styles.taskTitle}>
@@ -28,7 +28,7 @@ function TaskItem({ task }: { task: WorkTask }): JSX.Element {
         <div className={styles.taskText}><MarkdownView text={task.text} inline /></div>
         <span className={styles.taskState}>{TASK_STATE_TEXT[task.state]}</span>
       </div>
-      <CommitList commits={task.commits} />
+      <CommitList commits={task.commits} issueNumber={issueNumber} />
     </li>
   );
 }
@@ -42,15 +42,15 @@ function roundTitle(round: WorkRound): JSX.Element {
   return <><span className="data">{round.round}</span>회차 · 할 일 <span className="data">{doneTasks.length}/{round.tasks.length}</span></>;
 }
 
-export function WorkRoundSection({ round }: { round: WorkRound }): JSX.Element {
+export function WorkRoundSection({ round, issueNumber }: { readonly round: WorkRound; readonly issueNumber: number }): JSX.Element {
   return (
     <section className={styles.round}>
       <h4>{roundTitle(round)}</h4>
       <ol className={styles.tasks}>
-        {round.tasks.map((task: WorkTask) => <TaskItem key={task.number} task={task} />)}
+        {round.tasks.map((task: WorkTask) => <TaskItem key={task.number} task={task} issueNumber={issueNumber} />)}
       </ol>
       {round.otherCommits.length > 0 ? <h5>할 일에 묶이지 않은 커밋</h5> : null}
-      <CommitList commits={round.otherCommits} />
+      <CommitList commits={round.otherCommits} issueNumber={issueNumber} />
     </section>
   );
 }

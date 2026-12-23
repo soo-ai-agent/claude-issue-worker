@@ -43,7 +43,7 @@ export function IssueWorkRoute(): JSX.Element {
           />
         )
         : null}
-      {rounds.map((round: WorkRound) => <WorkRoundSection key={round.round} round={round} />)}
+      {rounds.map((round: WorkRound) => <WorkRoundSection key={round.round} round={round} issueNumber={detail.issue.number} />)}
     </Section>
   );
 }
