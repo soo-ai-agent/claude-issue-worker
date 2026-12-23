@@ -21,13 +21,17 @@ export function resolveTheme(mode: ThemeMode, prefersDark: boolean): ThemeMode.L
   return mode;
 }
 
-/** 고른 테마를 저장하고 html 의 data-theme 에 넣습니다. styles.css 가 이 값으로 색을 고릅니다. */
-export function applyThemeMode(mode: ThemeMode): void {
+/** 고른 테마를 이 브라우저에 저장합니다. 시스템은 기본값이라 저장한 것을 지워요. */
+export function saveThemeMode(mode: ThemeMode): void {
   if (mode === ThemeMode.SYSTEM) {
     localStorage.removeItem(THEME_KEY);
   } else {
     localStorage.setItem(THEME_KEY, mode);
   }
+}
+
+/** 고른 테마를 html 의 data-theme 에 넣습니다. styles.css 가 이 값으로 색을 고릅니다. */
+export function applyThemeMode(mode: ThemeMode): void {
   const theme: ThemeMode = resolveTheme(mode, window.matchMedia(DARK_QUERY).matches);
   document.documentElement.dataset.theme = theme;
   // 마크다운 편집기(@uiw/react-md-editor)는 data-color-mode 로 밝기를 고른다

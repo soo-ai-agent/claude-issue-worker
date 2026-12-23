@@ -6,7 +6,7 @@ import {
   BRAIN_PATH, EVAL_PATH, FILES_PATH, LOGS_PATH, TESTS_PATH, HOME_PATH, ISSUES_PATH, REPOSITORY, SETTINGS_PATH, SKILLS_PATH, TOKEN_PATH, WORKSPACE_PATH,
 } from "@/config/dashboard";
 import { NowBar } from "@/features/dashboard/components/now-bar";
-import { DARK_QUERY, ThemeMode, applyThemeMode, loadThemeMode } from "@/lib/theme";
+import { DARK_QUERY, ThemeMode, applyThemeMode, loadThemeMode, saveThemeMode } from "@/lib/theme";
 import styles from "@styles/components/layouts/app-layout.module.css";
 
 const MENU: readonly { readonly to: string; readonly label: string; readonly icon: IconName }[] = [
@@ -101,7 +101,10 @@ function ThemeSwitch(): JSX.Element {
               name="theme"
               value={option.mode}
               checked={mode === option.mode}
-              onChange={() => setMode(option.mode)}
+              onChange={() => {
+                setMode(option.mode);
+                saveThemeMode(option.mode);
+              }}
             />
             {option.label}
           </label>
