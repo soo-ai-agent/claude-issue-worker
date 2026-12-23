@@ -10,6 +10,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { HOME_PATH, REPOSITORY } from "@/config/dashboard";
 import { githubTokenUrl, looksLikeGithubToken } from "@/features/dashboard/utils/key-links";
+import { clearStoredDrafts } from "@/features/editor/hooks/use-drafts";
 import { useGetInstallCheck } from "@/features/settings/hooks/use-get-install-check";
 import { loadToken, removeToken } from "@/lib/token";
 import { StatusTone } from "@/types/status-tone";
@@ -52,6 +53,8 @@ export function TokenRoute(): JSX.Element {
 
   function remove(): void {
     removeToken();
+    // 고치다 만 코드도 함께 지운다. 비공개 저장소의 코드가 함께 쓰는 컴퓨터에 남지 않게
+    clearStoredDrafts();
     queryClient.clear();
     setHasToken(false);
     setIsRemoving(false);
@@ -136,6 +139,7 @@ export function TokenRoute(): JSX.Element {
           onConfirm={remove}
         >
           <p>지우면 이 브라우저에서 대시보드를 볼 수 없어요. 토큰을 다시 넣으면 다시 볼 수 있어요.</p>
+          <p>「코드」 탭에서 고치고 아직 커밋으로 올리지 않은 내용이 있으면 함께 지워져요.</p>
         </ConfirmDialog>
       ) : null}
     </section>
