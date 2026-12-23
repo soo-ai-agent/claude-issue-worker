@@ -2,7 +2,6 @@ import type { JSX } from "react";
 import { Link, useOutletContext, useParams } from "react-router-dom";
 
 import type { SharedSkill } from "@/api/shared-skills";
-import { SkillNotFound } from "@/app/routes/skills/skill-not-found";
 import { Icon, IconName } from "@/components/ui/icon";
 import { SKILLS_PATH, skillPath, TOKEN_PATH } from "@/config/dashboard";
 import { SharedSkillDeleteButton } from "@/features/settings/components/shared-skill-delete-button";
@@ -10,6 +9,7 @@ import { SkillsGate } from "@/features/settings/components/skills-gate";
 import type { ConnectedSkills, SkillsOutlet } from "@/features/settings/types/skills-outlet";
 import { findSkill } from "@/features/settings/utils/shared-skills";
 import { SkillDocument } from "@/features/skills/components/skill-document";
+import { SkillNotFound } from "@/features/skills/components/skill-not-found";
 import styles from "@styles/app/routes/skills/detail.module.css";
 
 function SkillDetail({ connected, skill }: { connected: ConnectedSkills; skill: SharedSkill }): JSX.Element {
