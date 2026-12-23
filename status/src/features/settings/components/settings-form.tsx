@@ -8,6 +8,7 @@ import { Section } from "@/components/ui/section";
 import { useChangeSettings } from "@/features/settings/hooks/use-change-settings";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import { FieldKind, type SettingField } from "@/features/settings/types/setting-field";
+import { changedSettings } from "@/features/settings/utils/setting-changes";
 import type { QuickSetupForm } from "@/types/quick-setup-form";
 import styles from "@styles/features/settings/components/settings-form.module.css";
 
@@ -148,9 +149,7 @@ function LoadedSettingsForm(
   const formId: string = useId();
   const [edited, setEdited] = useState<Record<string, string>>({});
   const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
-  const changes: Record<string, string> = Object.fromEntries(
-    Object.entries(edited).filter(([name, value]: [string, string]) => value !== (values[name] ?? "")),
-  );
+  const changes: Record<string, string> = changedSettings(edited, values);
   const hasChanges: boolean = Object.keys(changes).length > 0;
   const problems: Record<string, string> = Object.fromEntries(fields.flatMap((field: SettingField) => {
     const problem: string | null | undefined = field.name in changes ? field.check?.(changes[field.name]) : null;

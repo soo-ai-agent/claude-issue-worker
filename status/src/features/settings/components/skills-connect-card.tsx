@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useCreateSkillsRepository } from "@/features/settings/hooks/use-create-skills-repository";
 import { useGetSkillEntries } from "@/features/settings/hooks/use-get-skill-entries";
 import { useGetSkillsRepository } from "@/features/settings/hooks/use-get-skills-repository";
+import { skillsConnectionSettings } from "@/features/settings/utils/setting-changes";
 import { namesOf, type SharedSkillEntry } from "@/features/settings/utils/shared-skills";
 import { RepoPicker } from "@/features/skills/components/repo-picker";
 import { VersionPicker } from "@/features/skills/components/version-picker";
@@ -190,11 +191,7 @@ export function SkillsConnectCard({ values, save }: {
   }
 
   function submit(): void {
-    save.mutate({
-      CLAUDE_SKILLS_REPO: repo,
-      CLAUDE_SKILLS_REF: isOff ? "" : ref,
-      CLAUDE_SKILLS_GROUPS: isOff ? "" : groups.join(","),
-    });
+    save.mutate(skillsConnectionSettings(repo, ref, groups));
   }
 
   // 고른 저장소를 확인한 결과. 늘 그려 둔 알림 자리 하나에서 글만 바꿔, 화면 낭독기가 빠짐없이 읽게 한다
@@ -286,7 +283,7 @@ export function SkillsConnectCard({ values, save }: {
             onRefChange={setRef}
             groups={groups}
             onGroupsChange={setGroups}
-            onCreated={(): void => save.mutate({ CLAUDE_SKILLS_REPO: repo, CLAUDE_SKILLS_REF: "", CLAUDE_SKILLS_GROUPS: "" })}
+            onCreated={(): void => save.mutate(skillsConnectionSettings(repo, "", []))}
           />
         )}
       <div className={`${styles.row} ${skillStyles.formActions}`}>

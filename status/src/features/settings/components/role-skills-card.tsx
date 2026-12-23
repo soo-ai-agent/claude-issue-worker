@@ -4,6 +4,7 @@ import { type JSX, useState } from "react";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Section } from "@/components/ui/section";
 import { useChangeSettings } from "@/features/settings/hooks/use-change-settings";
+import { roleSkillSettings } from "@/features/settings/utils/setting-changes";
 import {
   filterSkills, namesOf, ROLE_SKILL_SETTINGS, type SkillRow, SkillSource,
 } from "@/features/settings/utils/shared-skills";
@@ -84,10 +85,7 @@ export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]
   }
 
   function submit(): void {
-    const changes: Record<string, string> = Object.fromEntries(
-      Object.entries(edited).map(([name, names]: [string, string[]]) => [name, names.join(",")]),
-    );
-    save.mutate(changes, { onSuccess: (): void => setEdited({}) });
+    save.mutate(roleSkillSettings(edited), { onSuccess: (): void => setEdited({}) });
   }
 
   return (
