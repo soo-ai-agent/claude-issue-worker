@@ -25,6 +25,7 @@ export const testQueryKeys = {
   file: (pr: number, at: string, name: string) => ["test-file", pr, at, name] as const,
   capture: (pr: number, at: string, name: string) => ["test-capture", pr, at, name] as const,
   impact: (pr: number) => ["test-impact", pr] as const,
+  graph: (pr: number) => ["test-graph", pr] as const,
   survey: ["test-survey"] as const,
   catalogFiles: (paths: readonly string[]) => ["test-catalog-files", ...paths] as const,
   catalogSteps: (pr: number) => ["test-catalog-steps", pr] as const,
@@ -87,6 +88,21 @@ export async function fetchTestResult(pr: number): Promise<TestResult | null> {
 export async function fetchTestFile(pr: number, name: string): Promise<string | null> {
   const file: TextFile | null = await fetchTextFile(resultPath(pr, name), RESULT_BRANCH);
   return file === null ? null : file.text;
+}
+
+/**
+ * 테스터가 올린 저장소 전체의 「누가 누구를 import 하나」 표(graph.json)의 글입니다. 없으면 null 이에요.
+ * 큰 저장소는 1MB 를 넘을 수 있어 원문으로 받아요(JSON 응답은 1MB 가 넘으면 내용이 비어 와요).
+ */
+export async function fetchTestGraph(pr: number): Promise<string | null> {
+  try {
+    return await api.getText(contentsPath(resultPath(pr, "graph.json"), RESULT_BRANCH), "application/vnd.github.raw");
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 /**
