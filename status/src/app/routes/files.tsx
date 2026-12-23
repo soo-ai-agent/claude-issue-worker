@@ -24,6 +24,7 @@ import { DraftDiff } from "@/features/editor/components/draft-diff";
 import { RunChecks } from "@/features/editor/components/run-checks";
 import { useGetBranchHead } from "@/features/editor/hooks/use-get-branch-head";
 import { useGetFileSource } from "@/features/editor/hooks/use-get-file-source";
+import { useGetLineHistory } from "@/features/editor/hooks/use-get-line-history";
 import { useIsCommitting } from "@/features/editor/hooks/use-is-committing";
 import { type Drafts, useDrafts } from "@/features/editor/hooks/use-drafts";
 import { type CommitBlock, commitBlockOf, isUnchecked } from "@/features/editor/utils/commit-block";
@@ -32,6 +33,7 @@ import { FileImpact } from "@/features/impact/components/file-impact";
 import { useGetLatestTestedPr } from "@/features/impact/hooks/use-get-latest-tested-pr";
 import { useGetRepository } from "@/features/settings/hooks/use-get-repository";
 import { FileTreeView } from "@/features/workspace/components/file-tree-view";
+import type { LineHistoryRange } from "@/api/line-history";
 import type { ChangedFile, CodeTree, TreeEntry } from "@/features/workspace/types/workspace";
 import { buildTree, isBinaryPath } from "@/features/workspace/utils/file-tree";
 import { isNotFound } from "@/lib/error";
@@ -180,15 +182,23 @@ interface FileTextProps {
   readonly onEdit: (text: string, original: string) => void;
   // 고칠 수 없는 까닭(닫힌 이슈, 고치면 깨지는 파일, 커밋을 올리는 중). 고칠 수 있으면 null
   readonly readOnlyReason: string | null;
+  // 줄마다 고친 때 보기를 켰는지. 파일을 바꿔도 이어진다
+  readonly showsHistory: boolean;
+  readonly onToggleHistory: () => void;
 }
 
 /** 파일의 글을 읽어 편집 칸 하나에 그립니다. 고칠 수 없으면 같은 칸이 읽기 전용이에요. 「바뀐 곳」이면 원본과 내 수정의 차이를 그려요. */
-function FileText({ detail, codeRef, path, sourceQuery, change, range, jumpKey, view, draft, onEdit, readOnlyReason }: FileTextProps): JSX.Element {
+function FileText({
+  detail, codeRef, path, sourceQuery, change, range, jumpKey, view, draft, onEdit, readOnlyReason, showsHistory, onToggleHistory,
+}: FileTextProps): JSX.Element {
   // Claude 에게 요청하려고 고른 줄. 요청 창이 열려 있는 동안만 있다
   const [asking, setAsking] = useState<LineRange | null>(null);
   const [requestText, setRequestText] = useState<string>("");
   const [openedBy, setOpenedBy] = useState<FormFocus>("field");
   const addedLines: Set<number> = useMemo(() => addedLinesOfPatch(change?.patch), [change?.patch]);
+  // 새 커밋의 글을 받는 동안 보이는 앞 커밋의 글(isPlaceholderData)에는 새 커밋의 기록을 붙이지 않는다. 받은 뒤에 읽는다
+  const isCurrentText: boolean = sourceQuery.data !== undefined && !sourceQuery.isPlaceholderData;
+  const historyQuery: UseQueryResult<readonly LineHistoryRange[], Error> = useGetLineHistory(codeRef, path, showsHistory && view === CodeView.CODE && isCurrentText);
   if (sourceQuery.isPending) {
     return <QueryLoading />;
   }
@@ -213,7 +223,8 @@ function FileText({ detail, codeRef, path, sourceQuery, change, range, jumpKey, 
   const isClean: boolean = draft === undefined;
   // 홀로 있는 \r(옛 맥 줄 끝)은 편집 칸에서 줄바꿈이 되지만 올라가 있는 코드의 줄 번호로는 세지 않는다. 줄이 어긋나므로 줄을 가리키지 않는다
   // 새 커밋의 글을 받는 동안 보이는 앞 커밋의 글(isPlaceholderData)도 줄이 어긋날 수 있다
-  const isSameLines: boolean = isClean && !sourceQuery.isPlaceholderData && !/\r(?!\n)/.test(text);
+  const hasOldMacEnds: boolean = /\r(?!\n)/.test(text);
+  const isSameLines: boolean = isClean && !sourceQuery.isPlaceholderData && !hasOldMacEnds;
   const grow = (to: LineRange, by: FormFocus): (() => void) | null => to.start < 1 || to.end > rows.length ? null : (): void => {
     setOpenedBy(by);
     setAsking(to);
@@ -231,6 +242,16 @@ function FileText({ detail, codeRef, path, sourceQuery, change, range, jumpKey, 
         picked={isSameLines && range !== null && range.end <= rows.length ? range : null}
         jumpKey={jumpKey}
         onAsk={isOpen && isSameLines ? (picked: LineRange): void => { setOpenedBy("field"); setAsking({ start: Math.min(picked.start, rows.length), end: Math.min(picked.end, rows.length) }); } : null}
+        // 줄 끝이 어긋나는 파일은 줄마다의 기록을 제 줄에 붙일 수 없어 버튼을 그리지 않는다
+        lineHistory={hasOldMacEnds ? null : {
+          isOn: showsHistory,
+          onToggle: onToggleHistory,
+          original: original,
+          ranges: isCurrentText ? historyQuery.data : undefined,
+          // 받은 기록이 있으면 다시 읽기에 실패해도 그 기록을 계속 그린다
+          error: historyQuery.isLoadingError ? historyQuery.error : null,
+          onRetry: (): void => { void historyQuery.refetch(); },
+        }}
       >
         {readOnlyReason === null ? null : (
           <p className={styles.noEdit} role="status">
@@ -321,6 +342,8 @@ function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
   // 주소에 적힌 브랜치. 파일을 바꿔도 주소에 그대로 남긴다
   const branchParam: string | null = searchParams.get("branch");
   const [showsAll, setShowsAll] = useState<boolean>(false);
+  // 줄마다 고친 때 보기. 다른 파일을 열어도 켠 채로 둔다
+  const [showsHistory, setShowsHistory] = useState<boolean>(false);
   // 이번에 연 파일. 고치는 중인 파일은 여기에 없어도 탭으로 보인다
   const [openPaths, setOpenPaths] = useState<readonly string[]>([]);
   // 탭에 마지막으로 더해 본 파일. 고른 파일이 이것과 달라지면 탭에 더한다
@@ -647,6 +670,8 @@ function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
                               draft={draft}
                               onEdit={edit}
                               readOnlyReason={readOnlyReason}
+                              showsHistory={showsHistory}
+                              onToggleHistory={(): void => setShowsHistory((shows: boolean) => !shows)}
                             />
                           )}
                     </>

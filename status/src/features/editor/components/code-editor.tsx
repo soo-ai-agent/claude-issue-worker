@@ -10,12 +10,28 @@ import {
 import { tags } from "@lezer/highlight";
 import { type JSX, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
+import type { LineHistoryRange } from "@/api/line-history";
 import { type LineRange, rangeLabel } from "@/features/dashboard/utils/code-request";
+import { lineHistoryGutter } from "@/features/editor/components/line-history-gutter";
 import { CodeLanguage, LANGUAGE_LABEL, languageOfPath } from "@/features/editor/utils/language";
 import { rangeOfSelection } from "@/features/editor/utils/selection";
+import { getErrorMessage } from "@/lib/error";
 import styles from "@styles/features/editor/components/code-editor.module.css";
 // 편집 칸의 글꼴(라틴 글자, 굵기 400 하나). 이 화면의 파일 묶음에 함께 실어, 바깥 서버에서 받지 않는다
 import "@fontsource/jetbrains-mono/latin-400.css";
+
+/** 「줄마다 고친 때 보기」에 쓰는 값입니다. */
+export interface LineHistoryView {
+  readonly isOn: boolean;
+  readonly onToggle: () => void;
+  // 올라가 있는 글(줄 끝은 \n). 편집 칸의 글과 견주어 아직 올리지 않은 줄을 가린다
+  readonly original: string;
+  // 줄 구간마다 고친 커밋. 꺼져 있거나 읽는 중이면 undefined
+  readonly ranges: readonly LineHistoryRange[] | undefined;
+  // 읽지 못했으면 그 오류
+  readonly error: Error | null;
+  readonly onRetry: () => void;
+}
 
 interface CodeEditorProps {
   // 화면 낭독기가 읽을 이름. 예: "src/cart.js 코드"
@@ -35,6 +51,8 @@ interface CodeEditorProps {
   readonly jumpKey: string | undefined;
   // 고른 줄로 Claude 에게 요청하기. 요청할 수 없으면 null 이고 버튼을 그리지 않는다
   readonly onAsk: ((range: LineRange) => void) | null;
+  // 줄마다 고친 때 보기. 줄 번호가 올라가 있는 코드와 어긋나는 파일이면 null 이고 버튼을 그리지 않는다
+  readonly lineHistory: LineHistoryView | null;
   // 편집 칸 위의 안내(읽기 전용인 까닭 등). 편집 칸의 설명으로도 읽힌다
   readonly children?: ReactNode;
 }
@@ -87,6 +105,20 @@ const THEME: Extension = EditorView.theme({
   ".cm-activeLine": { backgroundColor: "var(--ed-active-line)" },
   ".cm-gutters": { borderRight: "1px solid var(--ed-line)", backgroundColor: "var(--ed-gutter-bg)", color: "var(--ed-gutter-fg)" },
   ".cm-lineNumbers .cm-gutterElement": { minWidth: "40px", padding: "0 10px 0 8px", fontVariantNumeric: "tabular-nums" },
+  // 줄마다 고친 때. 날짜와 이름은 GitHub 에서 온 값이라 데이터 색, 「고치는 중」은 화면 문구라 잉크 색이다
+  ".cm-line-stamps": { borderRight: "1px solid var(--ed-line)", color: "var(--data)", fontSize: "12px", cursor: "pointer" },
+  ".cm-line-stamps .cm-gutterElement": { boxSizing: "border-box", width: "192px", padding: "0 8px" },
+  ".cm-line-stamp": { display: "flex", gap: "8px", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" },
+  ".cm-line-stamp-author": { overflow: "hidden", fontFamily: "var(--font-sans)", textOverflow: "ellipsis" },
+  ".cm-line-stamp-editing": { color: "var(--ink)", fontFamily: "var(--font-sans)" },
+  // 최근에 고친 줄일수록 짙다. 가장 오래된 단계(0)는 칠하지 않는다
+  ".cm-line-stamp-tone-1": { backgroundColor: "color-mix(in srgb, var(--brand) 5%, transparent)" },
+  ".cm-line-stamp-tone-2": { backgroundColor: "color-mix(in srgb, var(--brand) 10%, transparent)" },
+  ".cm-line-stamp-tone-3": { backgroundColor: "color-mix(in srgb, var(--brand) 15%, transparent)" },
+  ".cm-line-stamp-tone-4": { backgroundColor: "color-mix(in srgb, var(--brand) 20%, transparent)" },
+  // 편집 칸 맨 아래: 커서가 있는 줄을 마지막으로 고친 때, 고친 사람, 한 일
+  ".cm-panels-bottom": { borderTop: "1px solid var(--line)", borderBottom: "0" },
+  ".cm-line-stamp-detail": { display: "flex", flexWrap: "wrap", gap: "0 16px", padding: "6px 12px", fontSize: "13px", overflowWrap: "anywhere" },
   ".cm-activeLineGutter": { backgroundColor: "var(--ed-active-line)", color: "var(--ed-fg)" },
   // 이 이슈에서 바뀐 줄. 왼쪽 굵은 초록 줄과 옅은 초록 바탕
   ".cm-lineNumbers .cm-gutterElement.cm-line-mark": { backgroundColor: "var(--ok-soft)", boxShadow: "inset 4px 0 0 var(--ok)", color: "var(--ink)" },
@@ -117,6 +149,9 @@ const THEME: Extension = EditorView.theme({
     "&": { fontSize: "16px" },
     "&.cm-editor .cm-textfield": { flexBasis: "100%", fontSize: "16px" },
     ".cm-lineNumbers .cm-gutterElement": { minWidth: "28px", padding: "0 6px 0 4px" },
+    // 좁은 화면에서는 날짜만 적는다. 고친 사람은 편집 칸 아래의 기록에 있다
+    ".cm-line-stamps .cm-gutterElement": { width: "auto", padding: "0 4px" },
+    ".cm-line-stamp-author": { display: "none" },
   },
 });
 
@@ -216,7 +251,7 @@ const LEAVE_MS: number = 2000;
  *
  * ponytail: 자동 완성, 접기, 여러 커서 단축키 안내는 없다. Shift+Tab 은 내어쓰기로 쓰지 않는다(고른 글을 둔 채 요청 버튼으로 가는 길이라서. 내어쓰기는 Ctrl/Cmd+[ )
  */
-export function CodeEditor({ label, path, value, indent, onChange, readOnly, markedLines, picked, jumpKey, onAsk, children }: CodeEditorProps): JSX.Element {
+export function CodeEditor({ label, path, value, indent, onChange, readOnly, markedLines, picked, jumpKey, onAsk, lineHistory, children }: CodeEditorProps): JSX.Element {
   const hintId: string = useId();
   const frameRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -230,6 +265,7 @@ export function CodeEditor({ label, path, value, indent, onChange, readOnly, mar
   const marksRef = useRef<Compartment>(new Compartment());
   const languageRef = useRef<Compartment>(new Compartment());
   const historyRef = useRef<Compartment>(new Compartment());
+  const stampsRef = useRef<Compartment>(new Compartment());
   // Esc 를 누른 바로 뒤. 이때의 Tab 은 들여쓰기가 아니라 다음 칸으로 가기다
   const [isLeaving, setIsLeaving] = useState<boolean>(false);
   // 요청 버튼이 맡길 줄. 편집 칸에서 고른 글이 걸친 줄이거나, 주소가 가리키는 줄이다
@@ -293,6 +329,8 @@ export function CodeEditor({ label, path, value, indent, onChange, readOnly, mar
       state: EditorState.create({
         doc: valueRef.current,
         extensions: [
+          // 줄 번호보다 앞에 둬야 줄 번호 왼쪽에 그려진다
+          stampsRef.current.of([]),
           lineNumbers(),
           highlightActiveLine(),
           highlightActiveLineGutter(),
@@ -351,6 +389,14 @@ export function CodeEditor({ label, path, value, indent, onChange, readOnly, mar
     viewRef.current?.dispatch({ effects: marksRef.current.reconfigure(lineMarks(markedLines, picked)) });
   }, [markedLines, pickedStart, pickedEnd]);
 
+  const stampRanges: readonly LineHistoryRange[] | undefined = lineHistory !== null && lineHistory.isOn ? lineHistory.ranges : undefined;
+  const stampOriginal: string = lineHistory?.original ?? "";
+  useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: stampsRef.current.reconfigure(stampRanges === undefined || stampRanges.length === 0 ? [] : lineHistoryGutter(stampOriginal, stampRanges)),
+    });
+  }, [stampRanges, stampOriginal]);
+
   useEffect(() => {
     const view: EditorView | null = viewRef.current;
     if (jumpKey === undefined || view === null) {
@@ -406,6 +452,28 @@ export function CodeEditor({ label, path, value, indent, onChange, readOnly, mar
         </p>
       </div>
       <p className="sr-only" role="status">{isLeaving ? "이제 Tab 을 누르면 편집 칸에서 나가요." : ""}</p>
+      {lineHistory === null ? null : (
+        <div className={styles.history}>
+          <label>
+            <input type="checkbox" checked={lineHistory.isOn} onChange={lineHistory.onToggle} />
+            줄마다 고친 때 보기
+          </label>
+          {!lineHistory.isOn ? null : lineHistory.error !== null ? (
+            <p role="alert">
+              줄마다 고친 때를 읽지 못했어요. {getErrorMessage(lineHistory.error)} 코드는 그대로 보고 고칠 수 있어요.{" "}
+              <button type="button" onClick={lineHistory.onRetry}>다시 읽기</button>
+            </p>
+          ) : (
+            <p role="status">
+              {lineHistory.ranges === undefined
+                ? "고친 때를 읽는 중이에요."
+                : lineHistory.ranges.length === 0
+                  ? "이 파일에서는 고친 기록을 찾지 못했어요."
+                  : "줄 번호 왼쪽에 그 줄을 마지막으로 고친 날짜가 보여요(넓은 화면에서는 고친 사람도). 바탕이 짙을수록 최근에 고친 줄이에요. 날짜를 누르거나 그 줄에 커서를 두면 편집 칸 맨 아래에 고친 시각, 고친 사람, 한 일이 나와요."}
+            </p>
+          )}
+        </div>
+      )}
       {onAsk === null ? null : (
         // 편집 칸 바로 앞이라 Shift+Tab 한 번으로 닿는다
         <p className={styles.ask}>
