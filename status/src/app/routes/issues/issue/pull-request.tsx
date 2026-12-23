@@ -13,8 +13,9 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import { useGetChecks } from "@/features/dashboard/hooks/use-get-checks";
 import { useMergePullRequest } from "@/features/dashboard/hooks/use-merge-pull-request";
-import { findMergeBlock } from "@/features/dashboard/utils/merge-block";
+import { findMergeBlock, unreviewedHeadOf } from "@/features/dashboard/utils/merge-block";
 import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
+import { UncheckedNotice } from "@/features/editor/components/commit-panel";
 import { ImpactSection } from "@/features/impact/components/impact-section";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import type { IssueDetail } from "@/types/dashboard";
@@ -116,7 +117,13 @@ function CheckTable({ sha }: { sha: string }): JSX.Element {
   );
 }
 
-function MergeButton({ pullRequest }: { pullRequest: PullRequest }): JSX.Element {
+interface MergeButtonProps {
+  readonly pullRequest: PullRequest;
+  // 리뷰 뒤에 올라와 테스트와 리뷰를 거치지 않은 맨 앞 커밋. 없으면 null
+  readonly unreviewed: string | null;
+}
+
+function MergeButton({ pullRequest, unreviewed }: MergeButtonProps): JSX.Element {
   const [isAsking, setIsAsking] = useState<boolean>(false);
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
   const merge: UseMutationResult<void, Error, Merge> = useMergePullRequest();
@@ -152,6 +159,14 @@ function MergeButton({ pullRequest }: { pullRequest: PullRequest }): JSX.Element
               {pullRequest.head.ref} 의 {pullRequest.head.sha.slice(0, 7)} 를 {pullRequest.base.ref} 에 {method} 방식으로 넣어요.
               그사이 새 커밋이 들어왔으면 GitHub 이 거절해요.
             </p>
+            {unreviewed === null
+              ? null
+              : (
+                <p>
+                  <strong>이 커밋은 리뷰 뒤에 올라와서 테스트와 리뷰를 거치지 않았어요.</strong> 「통과」 표시는 그 전의 결과예요.
+                  그래도 병합하려면 「병합」을, 먼저 검사하려면 「취소」를 누르고 「테스트와 리뷰 다시 돌리기」를 눌러 주세요.
+                </p>
+              )}
           </ConfirmDialog>
         )
         : null}
@@ -179,6 +194,7 @@ export function IssuePullRequestRoute(): JSX.Element {
   const state: { tone: StatusTone; label: string } = stateOfPullRequest(pullRequest);
   const phase: PullRequestPhase = phaseOfPullRequest(pullRequest);
   const isOpen: boolean = phase === PullRequestPhase.OPEN;
+  const unreviewed: string | null = unreviewedHeadOf(pullRequest, comments);
   return (
     <>
       <Section card={false} divided title="연결된 PR" description={PULL_REQUEST_DESCRIPTION}>
@@ -199,8 +215,10 @@ export function IssuePullRequestRoute(): JSX.Element {
                 </span>
               )}
           </span>
-          {isOpen ? <div className={styles.action}><MergeButton pullRequest={pullRequest} /></div> : null}
+          {isOpen ? <div className={styles.action}><MergeButton pullRequest={pullRequest} unreviewed={unreviewed} /></div> : null}
         </div>
+        {/* 엔진의 자동 병합은 리뷰한 커밋과 지금 커밋이 같은지 본다(watch 의 관문). 사람의 병합 버튼에는 그 검사가 없어 여기서 알린다 */}
+        {unreviewed === null ? null : <div className={styles.unchecked}><UncheckedNotice detail={detail} sha={unreviewed} isMine={false} /></div>}
       </Section>
       <ImpactSection pr={pullRequest.number} headSha={pullRequest.head.sha} isOpen={isOpen} />
       <Section card={false} divided title="CI" description="PR 에서 돌린 자동 검사와, 검사가 실패해서 일꾼이 고친 기록이에요.">

@@ -83,3 +83,8 @@
     margin-left: 0;
   }
 }
+
+/* 리뷰 뒤에 올라온 커밋 안내. PR 머리 카드 바로 아래에 둔다 */
+.unchecked {
+  margin-top: var(--space-3);
+}
