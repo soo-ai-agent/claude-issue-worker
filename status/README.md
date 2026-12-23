@@ -12,7 +12,7 @@ GitHub 에서 읽어 화면을 채운다. 그래서 `claude-dispatch` 가 꺼져
 
 마크다운 편집과 읽기는 `@uiw/react-md-editor` 로 한다. 이슈 초안, 이슈 본문, 댓글, SKILL.md 를 편집하고
 대화 답, 이슈 본문, 댓글을 읽는다. 미리 보기는 `rehype-sanitize` 로 걸러 HTML 안의 스크립트를 막는다.
-편집기는 처음 쓸 때만 불러온다. 의존성은 Dependabot 이 매주 월요일 PR 로 올린다(`.github/dependabot.yml`).
+편집기는 처음 쓸 때만 불러온다. 「파일」의 코드 편집 칸은 CodeMirror 6 이고, 이것도 파일을 열 때만(언어 묶음은 그 언어의 파일을 열 때만) 불러온다. 의존성은 Dependabot 이 매주 월요일 PR 로 올린다(`.github/dependabot.yml`).
 
 ## 메뉴
 

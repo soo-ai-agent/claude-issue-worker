@@ -64,6 +64,31 @@
   /* 기기의 기본 글꼴을 쓴다. 웹 글꼴을 내려받지 않는다 */
   --font-sans: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* 「파일」 편집 칸의 글꼴과 색. 밝은 화면은 IntelliJ Light, 어두운 화면은 Darcula 를 본떴다.
+     글자색은 바탕, 지금 줄, 고른 글, 찾은 글 바탕 위에서 모두 4.5:1 을 넘게 원래 색보다 짙게(어두운 화면은 밝게) 잡았다.
+     JetBrains Mono 는 편집 칸을 열 때만 받는다(code-editor.tsx). 한글은 뒤의 글꼴로 그린다 */
+  --font-code: "JetBrains Mono", var(--font-mono);
+  --ed-bg: #ffffff;
+  --ed-fg: #080808;
+  --ed-gutter-bg: #f7f8fa;
+  --ed-gutter-fg: #636775;
+  --ed-line: #ebecf0;
+  /* 반투명이어야 한다: 고른 글의 바탕이 글 뒤에 그려져서, 불투명하면 지금 줄 안의 고른 글이 가려진다 */
+  --ed-active-line: rgba(36, 87, 230, 0.05);
+  --ed-selection: #deebff;
+  --ed-match: #fff2c2;
+  --ed-match-line: #8a6d00;
+  --ed-bracket: #bfe8e8;
+  --ed-keyword: #0033b3;
+  --ed-string: #067315;
+  --ed-comment: #646464;
+  --ed-number: #1750eb;
+  --ed-function: #00627a;
+  --ed-property: #871094;
+  --ed-tag: #0033b3;
+  --ed-attribute: #174ad4;
+  --ed-meta: #736400;
+  --ed-heading: #0033b3;
 
   /* 화면 모듈이 쓰는 이름. 위 토큰을 가리킨다 */
   --background: var(--surface);
@@ -127,6 +152,26 @@
   --code-surface: #0e1524;
   --code-line: #1f2a40;
   --code-danger: #f87171;
+  --ed-bg: #2b2b2b;
+  --ed-fg: #a9b7c6;
+  --ed-gutter-bg: #313335;
+  --ed-gutter-fg: #9a9da1;
+  --ed-line: #45484a;
+  --ed-active-line: rgba(255, 255, 255, 0.04);
+  --ed-selection: #172b58;
+  --ed-match: #20362a;
+  --ed-match-line: #8fb07b;
+  --ed-bracket: #314542;
+  --ed-keyword: #e08b47;
+  --ed-string: #8fb07b;
+  --ed-comment: #a0a0a0;
+  --ed-number: #7fabd0;
+  --ed-function: #ffc66d;
+  --ed-property: #b89bca;
+  --ed-tag: #e8bf6a;
+  --ed-attribute: #bababa;
+  --ed-meta: #bbb529;
+  --ed-heading: #ffc66d;
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 0 1px #253147;
   --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px #253147;

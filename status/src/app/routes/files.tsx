@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { type JSX, type ReactNode, type SyntheticEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type JSX, lazy, type ReactNode, Suspense, type SyntheticEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { ApiError } from "@/api/common/api-error";
@@ -18,7 +18,6 @@ import {
   addedLinesOfPatch, codeOfRange, type CodeRow, codeRequestsOf, type LineRange, onlyChangedEntries, parseRangeParam, rangeLabel, rangeParam,
   rowsOfText, type SentCodeRequest,
 } from "@/features/dashboard/utils/code-request";
-import { CodeEditor } from "@/features/editor/components/code-editor";
 import { CommitPanel, UncheckedNotice } from "@/features/editor/components/commit-panel";
 import { DraftDiff } from "@/features/editor/components/draft-diff";
 import { RunChecks } from "@/features/editor/components/run-checks";
@@ -36,6 +35,16 @@ import type { Board, IssueDetail } from "@/types/dashboard";
 import type { Issue, Repository } from "@/types/github";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/files.module.css";
+
+// 편집 칸은 CodeMirror 를 함께 싣고 있어 「파일」에서 파일을 열 때만 받는다
+// 배포 뒤 예전 화면이 지워진 조각을 찾는 경우처럼 편집 칸을 받지 못하면, 화면 전체를 깨뜨리지 않고 그 자리에만 알린다
+const CodeEditor = lazy(() => import("@/features/editor/components/code-editor")
+  .then((module) => ({ default: module.CodeEditor }), () => ({ default: EditorMissing })));
+
+// ponytail: 글을 읽기만 하는 대신 칸도 그리지 않는다. 새로 고치면 풀린다. 고치던 글은 이 기기에 저장돼 있다
+function EditorMissing(_props: { readonly children?: ReactNode }): JSX.Element {
+  return <p className={`${styles.note} ${styles.missing}`} role="alert">편집 칸을 불러오지 못했어요. 화면을 새로 고쳐 주세요.</p>;
+}
 
 // 이보다 큰 파일은 화면이 버벅여서 그리지 않고 GitHub 으로 보낸다
 const FILE_MAX_BYTES: number = 1_000_000;
@@ -206,9 +215,10 @@ function FileText({ detail, codeRef, path, sourceQuery, change, range, jumpKey, 
     setAsking(to);
   };
   return (
-    <>
+    <Suspense fallback={<QueryLoading />}>
       <CodeEditor
         label={`${path} 코드`}
+        path={path}
         value={draft?.text ?? original}
         indent={indentOf(text)}
         onChange={(value: string): void => onEdit(value, text)}
@@ -256,7 +266,7 @@ function FileText({ detail, codeRef, path, sourceQuery, change, range, jumpKey, 
           />
         </AskDialog>
       )}
-    </>
+    </Suspense>
   );
 }
 

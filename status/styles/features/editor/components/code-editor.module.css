@@ -19,92 +19,30 @@
   font-size: 12px;
 }
 
-/* [줄 번호][편집 칸] 두 칸. 줄 높이를 px 로 고정해 번호와 글이 어긋나지 않게 한다 */
+/* 편집 칸(CodeMirror)이 들어가는 자리. 안의 모양은 code-editor.tsx 의 THEME 이, 색은 styles.css 의 --ed-* 변수가 정한다 */
 .frame {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+  background: var(--ed-bg);
+}
+
+/* 편집 칸 아래의 얇은 상태 줄: 커서 자리, 언어, 읽기 전용 */
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 var(--space-3);
+  max-width: none;
+  margin: 0;
+  padding: 2px var(--space-3);
   border-top: 1px solid var(--line);
   background: var(--surface-sunken);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
+  color: var(--ink-2);
+  font-size: 12px;
   line-height: 20px;
-  tab-size: 2;
 }
 
-.gutter {
-  margin: 0;
-  padding: var(--space-2) 0;
-  color: var(--ink-3);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  user-select: none;
-}
-
-.gutter span {
-  display: block;
-  padding-right: 10px;
-}
-
-/* 이 이슈에서 바뀐 줄. 왼쪽 굵은 초록 줄과 옅은 초록 바탕 */
-.gutter span[data-mark] {
-  background: var(--ok-soft);
-  box-shadow: inset 4px 0 0 var(--ok);
-}
-
-/* 주소가 가리키는 줄. 바탕과 굵은 글자 둘로 알린다 */
-.gutter span[data-picked] {
-  background: var(--brand-soft);
-  box-shadow: inset 3px 0 0 var(--brand);
-  color: var(--brand-ink);
-  font-weight: 700;
-}
-
-/* 높이는 rows(줄 수)가 정한다. 칸 안에서 위아래로 밀지 않고 화면이 민다 */
-.field {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 200px;
-  margin: 0;
-  padding: var(--space-2) 10px;
-  border: 0;
-  border-left: 1px solid var(--line);
-  border-radius: 0;
-  outline: 0;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  line-height: inherit;
-  tab-size: inherit;
-  white-space: pre;
-  overflow-x: auto;
-  overflow-y: hidden;
-  resize: none;
-}
-
-.field:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--brand);
-}
-
-@media (max-width: 600px) {
-  /* 16px 보다 작은 입력 칸은 아이폰이 누를 때 화면을 확대한다 */
-  .frame {
-    grid-template-columns: 44px minmax(0, 1fr);
-    font-size: 16px;
-    line-height: 24px;
-  }
-
-  .gutter span {
-    padding-right: 6px;
-  }
-}
-
-/* 고른 줄로 Claude 에게 요청하는 버튼. 긴 파일을 내려도 화면 위에 붙어 따라온다 */
+/* 고른 줄로 Claude 에게 요청하는 버튼. 편집 칸이 제 안에서 밀려서 늘 편집 칸 바로 위에 보인다 */
 .ask {
-  position: sticky;
-  top: 0;
-  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

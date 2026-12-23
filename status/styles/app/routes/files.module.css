@@ -115,7 +115,7 @@
 
 .preview {
   min-width: 0;
-  /* 둥근 모서리 밖을 자른다. hidden 과 달리 clip 은 안의 sticky(요청 버튼)를 깨지 않는다 */
+  /* 둥근 모서리 밖을 자른다 */
   overflow: clip;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -170,6 +170,11 @@
   padding: var(--space-2) var(--space-3) 0;
   color: var(--ink-2);
   font-size: 13px;
+}
+
+/* 편집 칸을 받지 못했다는 안내. 아래에 아무것도 없어 아래 여백을 둔다 */
+.missing {
+  padding-bottom: var(--space-3);
 }
 
 /* 코드의 바뀐 줄 표시와 같은 모양: 왼쪽 굵은 초록 줄과 옅은 초록 바탕 */
