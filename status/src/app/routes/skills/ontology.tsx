@@ -136,10 +136,8 @@ function OntologyBody({ connected, outlet }: { connected: ConnectedSkills; outle
   const navigate: NavigateFunction = useNavigate();
   const ontologyQuery: UseQueryResult<Ontology, Error> = useGetOntology(outlet.source);
   const ontology: Ontology | undefined = ontologyQuery.data;
-  const labelOf: Map<string, string> = useMemo(
-    () => new Map((ontology?.vocabulary?.terms ?? []).map((term: Term) => [term.id, term.label])),
-    [ontology],
-  );
+  const labelOf: Map<string, string> = new Map((ontology?.vocabulary?.terms ?? []).map((term: Term) => [term.id, term.label]));
+  // 그래프(OntologyGraph)가 이 값을 배치 계산의 의존성으로 써서, 같은 분류면 같은 Set 을 넘긴다
   const projectTermIds: Set<string> = useMemo(
     () => new Set((ontology?.recommendation.projectTerms ?? []).map((match: TermMatch) => match.termId)),
     [ontology],

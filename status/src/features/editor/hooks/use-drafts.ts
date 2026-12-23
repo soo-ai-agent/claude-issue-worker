@@ -1,4 +1,4 @@
-import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
+import { type Dispatch, type SetStateAction, useEffect, useRef, useState } from "react";
 
 import { REPOSITORY } from "@/config/dashboard";
 import { type DraftSet, draftKey, isDraftKeyOf, parseDraftSet } from "@/features/editor/utils/drafts";
@@ -62,10 +62,10 @@ export function useDrafts(branch: string): Drafts {
   const isDirty = useRef<boolean>(false);
   const hasDrafts: boolean = Object.keys(drafts.files).length > 0;
 
-  const setDrafts: Dispatch<SetStateAction<DraftSet>> = useCallback((action: SetStateAction<DraftSet>): void => {
+  function setDrafts(action: SetStateAction<DraftSet>): void {
     isDirty.current = true;
     setState(action);
-  }, []);
+  }
 
   useEffect(() => {
     latest.current = drafts;

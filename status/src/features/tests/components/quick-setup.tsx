@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { type JSX, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type JSX, useEffect, useId, useRef, useState } from "react";
 
 import { QueryLoading } from "@/components/query/query-loading";
 import { useGetRepoSurvey } from "@/features/tests/hooks/use-get-repo-survey";
@@ -38,7 +38,7 @@ export function QuickSetup({ form }: { readonly form: QuickSetupForm }): JSX.Ele
   const [pickedId, setPickedId] = useState<string | null>(null);
   const statusRef = useRef<HTMLParagraphElement>(null);
   // 읽지 못해도 보기는 고를 수 있게 둔다
-  const advice: SetupAdvice = useMemo(() => adviseSetup(surveyQuery.data ?? null), [surveyQuery.data]);
+  const advice: SetupAdvice = adviseSetup(surveyQuery.data ?? null);
   const options: readonly SetupOption[] = advice.options;
   // 추천이 있으면 지금 값과 같은 것, 없으면 첫째를 먼저 고른다. 알아내지 못했으면 사람이 고른다
   const preset: SetupOption | undefined = advice.project === null
