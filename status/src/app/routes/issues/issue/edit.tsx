@@ -22,7 +22,11 @@ function bodyOfIssue(issue: Issue): string {
 
 export function IssueEditRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
-  const issue: Issue = detail.issue;
+  // 다른 이슈로 옮겨 가면 key 로 고치던 제목과 본문을 버리고 그 이슈의 글로 새로 시작한다
+  return <IssueEditForm key={detail.issue.number} issue={detail.issue} />;
+}
+
+function IssueEditForm({ issue }: { readonly issue: Issue }): JSX.Element {
   const navigate: ReturnType<typeof useNavigate> = useNavigate();
   const overviewPath: string = issuePath(issue.number, "overview");
   // 저장하거나 취소하면 고친 글을 바로 볼 수 있게 본문 탭으로 돌아간다
