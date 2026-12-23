@@ -134,8 +134,13 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
             ],
           },
           { path: "runs", Component: RunListRoute },
-          { path: "logs", Component: LogListRoute },
-          { path: "logs/:role/:run", Component: LogViewerRoute },
+          {
+            path: "logs",
+            children: [
+              { index: true, Component: LogListRoute },
+              { path: ":role/:run", Component: LogViewerRoute },
+            ],
+          },
           { path: "pulls", Component: PullRequestListRoute },
           { path: "timeline", Component: TimelineRoute },
           { path: "automation", Component: AutomationRoute },
