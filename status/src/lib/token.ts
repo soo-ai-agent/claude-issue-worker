@@ -1,4 +1,5 @@
 import { REPOSITORY } from "@/config/dashboard";
+import { readStored, removeStored, writeStored } from "@/lib/storage";
 
 const TOKEN_KEY: string = `claude-dashboard-token:${REPOSITORY}`;
 
@@ -8,7 +9,7 @@ const TOKEN_KEY: string = `claude-dashboard-token:${REPOSITORY}`;
  * @returns 토큰. 저장한 적이 없으면 빈 문자열.
  */
 export function loadToken(): string {
-  const token: string | null = localStorage.getItem(TOKEN_KEY);
+  const token: string | null = readStored(TOKEN_KEY);
   if (token === null) {
     return "";
   }
@@ -16,9 +17,9 @@ export function loadToken(): string {
 }
 
 export function saveToken(token: string): void {
-  localStorage.setItem(TOKEN_KEY, token);
+  writeStored(TOKEN_KEY, token);
 }
 
 export function removeToken(): void {
-  localStorage.removeItem(TOKEN_KEY);
+  removeStored(TOKEN_KEY);
 }

@@ -2,13 +2,14 @@ import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, use
 
 import { REPOSITORY } from "@/config/dashboard";
 import { type DraftSet, draftKey, isDraftKeyOf, parseDraftSet } from "@/features/editor/utils/drafts";
+import { isStoredEvent, readStored, removeStored, storedKeys, writeStored } from "@/lib/storage";
 
 // 글자를 칠 때마다 쓰지 않고 손이 멈춘 뒤에 쓴다. 큰 파일을 통째로 저장하는 일이라 매번 하면 버벅인다
 const SAVE_DELAY_MS: number = 300;
 
 function read(key: string): string | null {
   try {
-    return window.localStorage.getItem(key);
+    return readStored(key);
   } catch {
     return null;
   }
@@ -18,9 +19,9 @@ function read(key: string): string | null {
 function save(key: string, set: DraftSet): boolean {
   try {
     if (Object.keys(set.files).length === 0 && set.committed === null) {
-      window.localStorage.removeItem(key);
+      removeStored(key);
     } else {
-      window.localStorage.setItem(key, JSON.stringify(set));
+      writeStored(key, JSON.stringify(set));
     }
     return true;
   } catch {
@@ -31,7 +32,7 @@ function save(key: string, set: DraftSet): boolean {
 /** 이 저장소에서 아직 올리지 않은 수정을 모두 지웁니다. 토큰을 지울 때(로그아웃) 코드가 이 브라우저에 남지 않게 해요. */
 export function clearStoredDrafts(): void {
   try {
-    Object.keys(window.localStorage).filter((key: string) => isDraftKeyOf(REPOSITORY, key)).forEach((key: string) => window.localStorage.removeItem(key));
+    storedKeys().filter((key: string) => isDraftKeyOf(REPOSITORY, key)).forEach(removeStored);
   } catch {
     // 저장소가 막힌 브라우저에는 남은 것도 없다
   }
@@ -88,7 +89,7 @@ export function useDrafts(branch: string): Drafts {
     };
     // 다른 탭이 이 브랜치의 수정을 쓰면 받아들인다. 이 탭이 쓰려던 것이 있으면 이 탭의 것이 이긴다
     const sync = (event: StorageEvent): void => {
-      if (event.storageArea === window.localStorage && event.key === key && !isDirty.current) {
+      if (isStoredEvent(event, key) && !isDirty.current) {
         setState(parseDraftSet(event.newValue));
       }
     };
