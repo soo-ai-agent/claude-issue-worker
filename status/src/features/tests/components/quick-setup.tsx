@@ -2,11 +2,11 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { type JSX, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { QueryLoading } from "@/components/query/query-loading";
-import type { QuickSetupForm } from "@/features/settings/components/settings-form";
 import { useGetRepoSurvey } from "@/features/tests/hooks/use-get-repo-survey";
 import {
   adviseSetup, isSameSetting, type RepoSurvey, type SetupAdvice, type SetupOption, TESTER_SETTING_ROWS, type TesterValues,
 } from "@/features/tests/utils/tester-setup";
+import type { QuickSetupForm } from "@/types/quick-setup-form";
 import styles from "@styles/features/tests/components/quick-setup.module.css";
 
 type SettingRow = readonly [keyof TesterValues, string, boolean];

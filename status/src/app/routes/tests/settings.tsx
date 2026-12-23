@@ -7,12 +7,13 @@ import { SETTINGS_SYSTEM_PATH } from "@/config/dashboard";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
-import { type QuickSetupForm, SettingsForm } from "@/features/settings/components/settings-form";
+import { SettingsForm } from "@/features/settings/components/settings-form";
 import { TEST_CAPTURE_FIELD, TEST_COMMAND_FIELDS } from "@/features/settings/utils/test-fields";
 import { QuickSetup } from "@/features/tests/components/quick-setup";
 import { TesterSettingsMeaning } from "@/features/tests/components/tester-settings-meaning";
 import { useGetRepoSurvey } from "@/features/tests/hooks/use-get-repo-survey";
 import { type RepoSurvey, TESTER_SETTING_ROWS, type TesterValues } from "@/features/tests/utils/tester-setup";
+import type { QuickSetupForm } from "@/types/quick-setup-form";
 import { StatusTone } from "@/types/status-tone";
 import styles from "@styles/app/routes/tests/tests.module.css";
 

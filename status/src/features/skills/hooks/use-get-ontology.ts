@@ -3,7 +3,7 @@ import { useCallback } from "react";
 
 import { fetchProjectSignals, fetchVocabulary, ontologyQueryKeys } from "@/api/ontology";
 import type { SharedSkill } from "@/api/shared-skills";
-import type { SkillsSource } from "@/features/settings/hooks/use-skills-source";
+import type { SkillsSource } from "@/features/settings/types/skills-source";
 import type { Ontology, ProjectSignals } from "@/features/skills/types/ontology";
 import { buildOntology, type ParsedVocabulary, parseVocabulary } from "@/features/skills/utils/ontology";
 

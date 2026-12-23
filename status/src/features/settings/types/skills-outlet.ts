@@ -1,5 +1,5 @@
 import type { SharedSkill } from "@/api/shared-skills";
-import type { SkillsSource } from "@/features/settings/hooks/use-skills-source";
+import type { SkillsSource } from "@/features/settings/types/skills-source";
 
 /** 스킬 화면의 틀이 아래 화면에 넘기는 값입니다. */
 export interface SkillsOutlet {

@@ -13,7 +13,8 @@ import { SKILLS_REPO_PATH } from "@/config/dashboard";
 import { RoleSkillsCard } from "@/features/settings/components/role-skills-card";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import { useGetSkills } from "@/features/settings/hooks/use-get-skills";
-import { type SkillsSource, useSkillsSource } from "@/features/settings/hooks/use-skills-source";
+import { useSkillsSource } from "@/features/settings/hooks/use-skills-source";
+import type { SkillsSource } from "@/features/settings/types/skills-source";
 import { mergeSkills, type SkillRow } from "@/features/settings/utils/shared-skills";
 import styles from "@styles/app/routes/settings/settings.module.css";
 

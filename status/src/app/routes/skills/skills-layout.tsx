@@ -9,8 +9,9 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { NEW_SKILL_PATH, SKILLS_PATH } from "@/config/dashboard";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
-import { type SkillsSource, useSkillsSource } from "@/features/settings/hooks/use-skills-source";
+import { useSkillsSource } from "@/features/settings/hooks/use-skills-source";
 import type { SkillsOutlet } from "@/features/settings/types/skills-outlet";
+import type { SkillsSource } from "@/features/settings/types/skills-source";
 
 const SKILLS_TABS: readonly (readonly [string, string])[] = [
   ["list", "목록"],
