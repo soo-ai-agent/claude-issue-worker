@@ -12,11 +12,13 @@ import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import { unreviewedHeadOf } from "@/features/dashboard/utils/merge-block";
 import { CodeRequestForm, type FormFocus } from "@/features/dashboard/components/code-request-form";
-import { codeRefOfIssue, useGetCodeTree, useGetIssueChangedFiles } from "@/features/dashboard/hooks/use-get-issue-code";
+import { useGetCodeTree } from "@/features/dashboard/hooks/use-get-code-tree";
+import { useGetIssueChangedFiles } from "@/features/dashboard/hooks/use-get-issue-changed-files";
 import {
   addedLinesOfPatch, codeOfRange, type CodeRow, codeRequestsOf, type LineRange, onlyChangedEntries, parseRangeParam, rangeLabel, rangeParam,
   rowsOfText, type SentCodeRequest,
 } from "@/features/dashboard/utils/code-request";
+import { codeRefOfIssue } from "@/features/dashboard/utils/code-ref";
 import { CommitPanel, UncheckedNotice } from "@/features/editor/components/commit-panel";
 import { DraftDiff } from "@/features/editor/components/draft-diff";
 import { RunChecks } from "@/features/editor/components/run-checks";
@@ -27,7 +29,7 @@ import { type Drafts, useDrafts } from "@/features/editor/hooks/use-drafts";
 import { type CommitBlock, commitBlockOf, isUnchecked } from "@/features/editor/utils/commit-block";
 import { conflictsOf, type Draft, type DraftSet, editBlockOfMode, type FileSource, indentOf, toEditorText, withDraft } from "@/features/editor/utils/drafts";
 import { FileImpact } from "@/features/impact/components/file-impact";
-import { useGetLatestTestedPr } from "@/features/impact/hooks/use-get-import-graph";
+import { useGetLatestTestedPr } from "@/features/impact/hooks/use-get-latest-tested-pr";
 import { useGetRepository } from "@/features/settings/hooks/use-get-repository";
 import { FileTreeView } from "@/features/workspace/components/file-tree-view";
 import type { ChangedFile, CodeTree, TreeEntry } from "@/features/workspace/types/workspace";
