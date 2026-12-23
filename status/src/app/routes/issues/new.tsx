@@ -3,7 +3,6 @@ import { type FormEvent, type JSX, useLayoutEffect, useRef, useState } from "rea
 import { Link, useSearchParams } from "react-router-dom";
 
 import { ApiError } from "@/api/common/api-error";
-import { hasClaudeLabel } from "@/api/issue";
 import { fetchThreadById, markThreadIssue, workspaceQueryKeys } from "@/api/workspace";
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -29,6 +28,7 @@ import { busyRun, isStoppedTurn, lostRuns, newThreadId } from "@/features/worksp
 import type { NewIssue } from "@/types/dashboard";
 import type { Issue, WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
+import { hasClaudeLabel } from "@/utils/claude-label";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/form.module.css";
 import own from "@styles/app/routes/issues/new.module.css";

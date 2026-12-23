@@ -2,12 +2,12 @@ import { fetchRoleRuns } from "@/api/board";
 import { fetchBranchCommits } from "@/api/branch";
 import { api } from "@/api/common/client";
 import { fetchChanges } from "@/api/workspace";
-import { REPOSITORY, branchOfIssue } from "@/config/dashboard";
+import { REPOSITORY, branchOfIssue, runUrl } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
 import type { ChangedFile } from "@/features/workspace/types/workspace";
 import type { IssueChange, IssueDetail, NewIssue } from "@/types/dashboard";
 import type {
-  Comment, Commit, CommitDetail, CommitFile, Issue, IssueEvent, Label, PullRequest, Repository, WorkflowRun,
+  Comment, Commit, CommitDetail, CommitFile, Issue, IssueEvent, PullRequest, Repository, WorkflowRun,
 } from "@/types/github";
 
 const ISSUES_PATH: string = "/issues";
@@ -26,11 +26,6 @@ export const issueQueryKeys = {
 /** 코멘트 하나를 읽습니다. 이슈와 PR 의 코멘트를 같은 경로로 읽어요. */
 export function fetchComment(id: number): Promise<Comment> {
   return api.get<Comment>(`${ISSUES_PATH}/comments/${id}`, true);
-}
-
-/** 실행 화면 주소입니다. */
-export function runUrl(runId: number): string {
-  return `https://github.com/${REPOSITORY}/actions/runs/${runId}`;
 }
 
 /** 실행의 첫 잡 주소입니다. GitHub 이 그 화면에서 로그를 실시간으로 흘려 보여 줘요. 잡이 아직 없으면 실행 주소를 돌려줘요. */
@@ -129,11 +124,6 @@ const CLAUDE_LABEL: string = EngineLabel.CLAUDE;
 
 export function createIssue(newIssue: NewIssue): Promise<Issue> {
   return api.post<Issue, NewIssue & { labels: string[] }>(ISSUES_PATH, { ...newIssue, labels: [CLAUDE_LABEL] });
-}
-
-/** 만든 이슈에 claude 라벨이 붙었는지 돌려줍니다. 쓰기 권한이 없는 토큰이면 GitHub 이 라벨을 말없이 뺍니다. */
-export function hasClaudeLabel(issue: Issue): boolean {
-  return issue.labels.some((label: Label) => label.name === CLAUDE_LABEL);
 }
 
 export function updateIssue(change: IssueChange): Promise<Issue> {

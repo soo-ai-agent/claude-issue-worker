@@ -1,3 +1,4 @@
+import { BranchRefusedError } from "@/api/commit";
 import { EngineLabel } from "@/config/engine";
 import { reviewedShaOf } from "@/features/dashboard/utils/merge-block";
 import type { IssueDetail } from "@/types/dashboard";
@@ -70,4 +71,14 @@ export function commitBlockOf(detail: IssueDetail | null, branchHead: string | n
  */
 export function isUnchecked(committed: string | null, head: string, detail: IssueDetail): boolean {
   return committed !== null && committed === head && reviewedShaOf(detail.pullRequestComments) !== committed;
+}
+
+/**
+ * GitHub 이 브랜치에 바로 올리기를 거절한 오류(브랜치 보호 등)인지 봅니다.
+ *
+ * @param error - 커밋 올리기가 낸 오류. 없으면 null.
+ * @returns 거절이면 GitHub 이 알려 준 이유(없으면 빈 글자). 거절이 아니면 null.
+ */
+export function refusedReasonOf(error: Error | null): string | null {
+  return error instanceof BranchRefusedError ? error.reason : null;
 }

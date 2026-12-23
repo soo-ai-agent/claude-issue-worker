@@ -2,7 +2,7 @@ import {
   type JSX, type KeyboardEvent, type PointerEvent, type RefObject, useEffect, useMemo, useRef, useState,
 } from "react";
 
-import { BRAIN_FOLDER } from "@/api/brain";
+import { BRAIN_FOLDER } from "@/config/engine";
 import type { BrainGraph, GraphEdge, GraphNode, Point } from "@/features/brain/types/brain";
 import { fitToBox, layoutGraph } from "@/features/brain/utils/graph-layout";
 import styles from "@styles/features/brain/components/brain-graph.module.css";

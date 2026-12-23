@@ -2,7 +2,6 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { Fragment, type JSX, type ReactNode, memo, useDeferredValue, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
-import { runUrl } from "@/api/issue";
 import { logPathOf } from "@/api/logs";
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -11,7 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { LOGS_PATH, issuePath } from "@/config/dashboard";
+import { LOGS_PATH, issuePath, runUrl } from "@/config/dashboard";
 import { statusOfRun } from "@/features/dashboard/utils/status-tone";
 import { IssueLink, TargetLink, roleName } from "@/features/logs/components/log-parts";
 import { type LogIssues, useGetLogIssues } from "@/features/logs/hooks/use-get-log-issues";

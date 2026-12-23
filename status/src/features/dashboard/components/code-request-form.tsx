@@ -2,7 +2,6 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import { type FormEvent, type JSX, type KeyboardEvent, useEffect, useId, useRef } from "react";
 import { Link } from "react-router-dom";
 
-import { hasClaudeLabel } from "@/api/issue";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { NEW_ISSUE_PATH, branchOfIssue, filesPath, issuePath } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
@@ -13,6 +12,7 @@ import {
 } from "@/features/dashboard/utils/code-request";
 import type { IssueDetail } from "@/types/dashboard";
 import type { Comment, Label } from "@/types/github";
+import { hasClaudeLabel } from "@/utils/claude-label";
 import styles from "@styles/features/dashboard/components/code-request-form.module.css";
 
 /** 칸이 열릴 때 포커스를 둘 곳입니다. 줄을 골라 열었으면 글 칸, 넓히기 버튼으로 범위를 바꿨으면 그 버튼이에요. */

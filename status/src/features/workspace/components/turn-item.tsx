@@ -1,9 +1,8 @@
 import type { JSX } from "react";
 
-import { runUrl } from "@/api/issue";
 import { MarkdownView } from "@/components/ui/markdown";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { REPOSITORY } from "@/config/dashboard";
+import { REPOSITORY, runUrl } from "@/config/dashboard";
 import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
 import { FullLogView } from "@/features/workspace/components/full-log-view";
 import { type Turn, type TurnCommit, TurnState } from "@/features/workspace/types/workspace";

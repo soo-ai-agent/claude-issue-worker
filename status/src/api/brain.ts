@@ -1,12 +1,11 @@
 import { ApiError } from "@/api/common/api-error";
 import { api } from "@/api/common/client";
 import { fetchRepository } from "@/api/repository";
+import { BRAIN_FOLDER } from "@/config/engine";
 import type { BrainEntry, BrainFile, BrainVault } from "@/features/brain/types/brain";
 import type { Repository } from "@/types/github";
 import { decodeBase64Text } from "@/utils/base64";
 
-/** 작업 저장소에서 세컨브레인 노트를 두는 폴더입니다. */
-export const BRAIN_FOLDER: string = "brain";
 // 그래프를 그리려면 노트를 모두 읽어야 해서, 요청이 너무 많아지지 않게 끊는다
 export const MAX_NOTES: number = 300;
 const PARALLEL_READS: number = 10;

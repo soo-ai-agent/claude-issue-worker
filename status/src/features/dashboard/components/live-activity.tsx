@@ -1,8 +1,7 @@
-import { type UseQueryResult, useQuery } from "@tanstack/react-query";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { type JSX, type UIEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { fetchComment, issueQueryKeys } from "@/api/issue";
-import { LIVE_INTERVAL_MS } from "@/config/dashboard";
+import { useGetComment } from "@/features/dashboard/hooks/use-get-comment";
 import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
 import { plainActivityLine } from "@/features/dashboard/utils/activity-line";
 import { activityLines, activityMark } from "@/features/dashboard/utils/work-rounds";
@@ -52,12 +51,7 @@ function keyedLines(comment: Comment): [number, string][] {
  */
 export function LiveActivity({ comment, run, label = "활동" }: LiveActivityProps): JSX.Element | null {
   const isRunning: boolean = run !== null;
-  const commentQuery: UseQueryResult<Comment, Error> = useQuery({
-    queryKey: issueQueryKeys.comment(comment?.id ?? 0),
-    queryFn: (): Promise<Comment> => fetchComment(comment?.id ?? 0),
-    enabled: comment !== undefined && isRunning,
-    refetchInterval: LIVE_INTERVAL_MS,
-  });
+  const commentQuery: UseQueryResult<Comment, Error> = useGetComment(comment?.id, isRunning);
   const logUrl: string | undefined = useGetJobUrl(run?.id ?? null);
   const [now, setNow] = useState<number>(Date.now);
   const logRef = useRef<HTMLDivElement>(null);

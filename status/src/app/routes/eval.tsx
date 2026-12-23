@@ -14,7 +14,6 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY, issuePath } from "@/config/dashboard";
 import { ApiError } from "@/api/common/api-error";
 import { EVAL_BRANCH, evalWorkflowOf } from "@/api/eval";
-import { hasClaudeLabel } from "@/api/issue";
 import { CaseDrawer } from "@/features/eval/components/case-drawer";
 import { CaseMatrix, RegressionHotspots } from "@/features/eval/components/case-matrix";
 import { KpiCards } from "@/features/eval/components/kpi-cards";
@@ -56,6 +55,7 @@ import { CRITERION_LABELS, changeText, criterionLabelOf, percentText, scoreOf } 
 import { resultPathOf, sourceLabelOf, sourceOf, sourceParamOf } from "@/features/eval/utils/source";
 import type { Issue } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
+import { hasClaudeLabel } from "@/utils/claude-label";
 import { dayText, fullTimeText, shortTimeText } from "@/utils/time";
 import tableStyles from "@styles/components/ui/data-table.module.css";
 import styles from "@styles/app/routes/eval.module.css";

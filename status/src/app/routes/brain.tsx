@@ -2,11 +2,12 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { type JSX, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import { BRAIN_FOLDER, MAX_NOTES } from "@/api/brain";
+import { MAX_NOTES } from "@/api/brain";
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
+import { BRAIN_FOLDER } from "@/config/engine";
 import { BrainGraphView } from "@/features/brain/components/brain-graph";
 import { NoteView } from "@/features/brain/components/note-view";
 import { useGetVault } from "@/features/brain/hooks/use-get-vault";

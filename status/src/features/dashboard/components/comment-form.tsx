@@ -1,11 +1,11 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { type FormEvent, type JSX, useId, useState } from "react";
 
-import { hasClaudeLabel } from "@/api/issue";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { MarkdownEditor } from "@/components/ui/markdown";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
 import type { Comment, Issue } from "@/types/github";
+import { hasClaudeLabel } from "@/utils/claude-label";
 import styles from "@styles/features/dashboard/components/comment-form.module.css";
 
 /**

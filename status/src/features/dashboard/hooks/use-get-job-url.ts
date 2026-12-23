@@ -1,7 +1,7 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
-import { fetchJobUrl, issueQueryKeys, runUrl } from "@/api/issue";
-import { JOB_WAIT_INTERVAL_MS } from "@/config/dashboard";
+import { fetchJobUrl, issueQueryKeys } from "@/api/issue";
+import { JOB_WAIT_INTERVAL_MS, runUrl } from "@/config/dashboard";
 
 /**
  * 도는 실행의 잡 화면 주소입니다. GitHub 은 그 화면에서 로그를 한 줄씩 바로 보여 줘요.

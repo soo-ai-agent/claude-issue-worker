@@ -142,3 +142,13 @@ export function skillPath(group: string, name: string, tab: string = ""): string
 export function logPath(role: string, runKey: string): string {
   return `${LOGS_PATH}/${role}/${runKey}`;
 }
+
+/**
+ * GitHub Actions 의 실행 화면 주소입니다.
+ *
+ * @param runId - 실행 id.
+ * @returns github.com 의 주소.
+ */
+export function runUrl(runId: number): string {
+  return `https://github.com/${REPOSITORY}/actions/runs/${runId}`;
+}

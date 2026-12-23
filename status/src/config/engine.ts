@@ -216,3 +216,6 @@ export const COMMIT_TYPES: readonly (readonly [string, string])[] = [
   ["style", "형식"], ["test", "테스트"], ["docs", "문서"], ["comment", "주석"], ["chore", "기타 유지보수"],
 ];
 export const NO_COMMIT_TYPE: string = "type 없음";
+
+/** 작업 저장소에서 세컨브레인 노트를 두는 폴더입니다. */
+export const BRAIN_FOLDER: string = "brain";
