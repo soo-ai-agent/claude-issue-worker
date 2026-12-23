@@ -60,6 +60,8 @@ import { WorkspaceListRoute } from "@/app/routes/workspace/list";
 import { WorkspaceLayout } from "@/app/routes/workspace/workspace-layout";
 import { TokenRoute } from "@/app/routes/token";
 import { RouteError } from "@/components/errors/route-error";
+// 「지금」 줄의 CSS 가 전처럼 앱 셸 바로 앞에 실리게 이 자리에서 부른다. 순서를 바꾸면 화면마다의 CSS 와 앞뒤가 바뀐다
+import { NowLayout } from "@/app/routes/now-layout";
 import { AppLayout } from "@/components/layouts/app-layout";
 import {
   AUTOMATION_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, NEW_ISSUE_PATH, SETTINGS_SYSTEM_PATH, SKILLS_LIST_PATH, TIMELINE_PATH, TOKEN_PATH,
@@ -87,124 +89,130 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
     ErrorBoundary: RouteError,
     children: [
       {
-        loader: requireToken,
-        ErrorBoundary: RouteError,
+        // 「지금」 줄은 토큰 화면과 다른 화면이 함께 쓴다. 따로 두면 두 곳을 오갈 때마다 줄이 새로 붙어 보드를 다시 읽는다
+        Component: NowLayout,
         children: [
-          { index: true, Component: HomeRoute },
-          { path: "files", Component: FilesRoute },
           {
-            path: "issues",
+            loader: requireToken,
+            ErrorBoundary: RouteError,
             children: [
+              { index: true, Component: HomeRoute },
+              { path: "files", Component: FilesRoute },
               {
-                Component: IssuesLayout,
+                path: "issues",
                 children: [
-                  { index: true, Component: IssueListRoute },
-                  { path: "flow", Component: FlowRoute },
-                  { path: "person", Component: PersonRoute },
-                  { path: "drafts", Component: DraftsRoute },
-                ],
-              },
-              { path: "new", Component: NewIssueRoute },
-              {
-                path: ":issueNumber",
-                Component: IssueLayout,
-                children: [
-                  { index: true, loader: moved((params) => issuePath(Number(params.issueNumber), "overview")) },
-                  { path: "overview", Component: IssueOverviewRoute },
-                  { path: "body", Component: IssueBodyRoute },
-                  { path: "edit", Component: IssueEditRoute },
-                  { path: "plan", Component: IssuePlanRoute },
-                  { path: "activity", Component: IssueActivityRoute },
-                  { path: "prompt", Component: IssuePromptRoute },
-                  { path: "relay", Component: IssueRelayRoute },
-                  { path: "work", Component: IssueWorkRoute },
-                  { path: "commits/:sha?", Component: IssueCommitsRoute },
-                  // 「코드」 탭은 「파일」 메뉴로 옮겼다. 예전 주소의 파일, 보는 방식, 줄을 그대로 들고 그 이슈의 작업 브랜치로 넘긴다
                   {
-                    path: "code",
-                    loader: ({ params, request }: LoaderFunctionArgs): Response =>
-                      redirect(filesPathOfIssueCode(params.issueNumber, new URL(request.url).search)),
+                    Component: IssuesLayout,
+                    children: [
+                      { index: true, Component: IssueListRoute },
+                      { path: "flow", Component: FlowRoute },
+                      { path: "person", Component: PersonRoute },
+                      { path: "drafts", Component: DraftsRoute },
+                    ],
                   },
-                  { path: "test", Component: IssueTestRoute },
-                  { path: "review", Component: IssueReviewRoute },
-                  { path: "pr", Component: IssuePullRequestRoute },
-                  { path: "timeline", Component: IssueTimelineRoute },
+                  { path: "new", Component: NewIssueRoute },
+                  {
+                    path: ":issueNumber",
+                    Component: IssueLayout,
+                    children: [
+                      { index: true, loader: moved((params) => issuePath(Number(params.issueNumber), "overview")) },
+                      { path: "overview", Component: IssueOverviewRoute },
+                      { path: "body", Component: IssueBodyRoute },
+                      { path: "edit", Component: IssueEditRoute },
+                      { path: "plan", Component: IssuePlanRoute },
+                      { path: "activity", Component: IssueActivityRoute },
+                      { path: "prompt", Component: IssuePromptRoute },
+                      { path: "relay", Component: IssueRelayRoute },
+                      { path: "work", Component: IssueWorkRoute },
+                      { path: "commits/:sha?", Component: IssueCommitsRoute },
+                      // 「코드」 탭은 「파일」 메뉴로 옮겼다. 예전 주소의 파일, 보는 방식, 줄을 그대로 들고 그 이슈의 작업 브랜치로 넘긴다
+                      {
+                        path: "code",
+                        loader: ({ params, request }: LoaderFunctionArgs): Response =>
+                          redirect(filesPathOfIssueCode(params.issueNumber, new URL(request.url).search)),
+                      },
+                      { path: "test", Component: IssueTestRoute },
+                      { path: "review", Component: IssueReviewRoute },
+                      { path: "pr", Component: IssuePullRequestRoute },
+                      { path: "timeline", Component: IssueTimelineRoute },
+                    ],
+                  },
                 ],
               },
-            ],
-          },
-          { path: "runs", Component: RunListRoute },
-          {
-            path: "logs",
-            children: [
-              { index: true, Component: LogListRoute },
-              { path: ":role/:run", Component: LogViewerRoute },
-            ],
-          },
-          { path: "pulls", Component: PullRequestListRoute },
-          { path: "timeline", Component: TimelineRoute },
-          { path: "automation", Component: AutomationRoute },
-          { path: "how", Component: HowRoute },
-          { path: "brain", Component: BrainRoute },
-          { path: "eval", Component: EvalRoute },
-          {
-            path: "tests",
-            Component: TestsLayout,
-            children: [
-              { index: true, Component: TestsOverviewRoute },
-              { path: "list", Component: TestCatalogRoute },
-              { path: "runs", Component: TestRunsRoute },
-              { path: "reports", Component: TestReportsRoute },
-              { path: "captures", Component: TestCapturesRoute },
-              { path: "settings", Component: TestSettingsRoute },
-            ],
-          },
-          {
-            path: "skills",
-            Component: SkillsLayout,
-            children: [
-              { index: true, loader: moved(() => SKILLS_LIST_PATH) },
-              { path: "list", Component: SkillListRoute },
-              { path: "ontology", Component: SkillOntologyRoute },
-              { path: "pulls", Component: SkillPullsRoute },
-              { path: "repo", Component: SkillsRepoRoute },
-              { path: "new", Component: NewSkillRoute },
-              { path: ":group/:name", Component: SkillDetailRoute },
-              { path: ":group/:name/edit", Component: SkillEditRoute },
-            ],
-          },
-          {
-            path: "workspace",
-            children: [
-              { index: true, Component: WorkspaceListRoute },
+              { path: "runs", Component: RunListRoute },
               {
-                path: ":workspaceName",
-                Component: WorkspaceLayout,
+                path: "logs",
                 children: [
-                  { index: true, loader: moved((params) => workspacePath(params.workspaceName ?? "", "chat")) },
-                  { path: "chat", Component: WorkspaceChatRoute },
-                  { path: "files", Component: WorkspaceFilesRoute },
-                  { path: "changes", Component: WorkspaceChangesRoute },
+                  { index: true, Component: LogListRoute },
+                  { path: ":role/:run", Component: LogViewerRoute },
+                ],
+              },
+              { path: "pulls", Component: PullRequestListRoute },
+              { path: "timeline", Component: TimelineRoute },
+              { path: "automation", Component: AutomationRoute },
+              { path: "how", Component: HowRoute },
+              { path: "brain", Component: BrainRoute },
+              { path: "eval", Component: EvalRoute },
+              {
+                path: "tests",
+                Component: TestsLayout,
+                children: [
+                  { index: true, Component: TestsOverviewRoute },
+                  { path: "list", Component: TestCatalogRoute },
+                  { path: "runs", Component: TestRunsRoute },
+                  { path: "reports", Component: TestReportsRoute },
+                  { path: "captures", Component: TestCapturesRoute },
+                  { path: "settings", Component: TestSettingsRoute },
+                ],
+              },
+              {
+                path: "skills",
+                Component: SkillsLayout,
+                children: [
+                  { index: true, loader: moved(() => SKILLS_LIST_PATH) },
+                  { path: "list", Component: SkillListRoute },
+                  { path: "ontology", Component: SkillOntologyRoute },
+                  { path: "pulls", Component: SkillPullsRoute },
+                  { path: "repo", Component: SkillsRepoRoute },
+                  { path: "new", Component: NewSkillRoute },
+                  { path: ":group/:name", Component: SkillDetailRoute },
+                  { path: ":group/:name/edit", Component: SkillEditRoute },
+                ],
+              },
+              {
+                path: "workspace",
+                children: [
+                  { index: true, Component: WorkspaceListRoute },
+                  {
+                    path: ":workspaceName",
+                    Component: WorkspaceLayout,
+                    children: [
+                      { index: true, loader: moved((params) => workspacePath(params.workspaceName ?? "", "chat")) },
+                      { path: "chat", Component: WorkspaceChatRoute },
+                      { path: "files", Component: WorkspaceFilesRoute },
+                      { path: "changes", Component: WorkspaceChangesRoute },
+                    ],
+                  },
+                ],
+              },
+              {
+                path: "settings",
+                Component: SettingsLayout,
+                children: [
+                  { index: true, loader: moved(() => SETTINGS_SYSTEM_PATH) },
+                  { path: "system", Component: SettingsSystemRoute },
+                  { path: "agent", Component: SettingsAgentRoute },
+                  { path: "project", Component: SettingsProjectRoute },
+                  { path: "automation", Component: SettingsAutomationRoute },
+                  { path: "skills", Component: SettingsSkillsRoute },
+                  { path: "mcp", Component: SettingsMcpRoute },
                 ],
               },
             ],
           },
-          {
-            path: "settings",
-            Component: SettingsLayout,
-            children: [
-              { index: true, loader: moved(() => SETTINGS_SYSTEM_PATH) },
-              { path: "system", Component: SettingsSystemRoute },
-              { path: "agent", Component: SettingsAgentRoute },
-              { path: "project", Component: SettingsProjectRoute },
-              { path: "automation", Component: SettingsAutomationRoute },
-              { path: "skills", Component: SettingsSkillsRoute },
-              { path: "mcp", Component: SettingsMcpRoute },
-            ],
-          },
+          { path: "token", Component: TokenRoute },
         ],
       },
-      { path: "token", Component: TokenRoute },
       // 예전 주소 — 메뉴를 도메인별로 나누기 전의 board/control 과 작업 공간 이전 이름
       { path: "board", loader: moved(() => ISSUES_PATH) },
       { path: "board/flow", loader: moved(() => ISSUES_FLOW_PATH) },

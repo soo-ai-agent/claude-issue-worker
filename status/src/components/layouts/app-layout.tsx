@@ -1,12 +1,11 @@
 import { useEffect, useState, type JSX } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet } from "react-router-dom";
 
 import { Icon, IconName } from "@/components/ui/icon";
 import {
   AUTOMATION_PATH, BRAIN_PATH, EVAL_PATH, FILES_PATH, HOME_PATH, HOW_PATH, ISSUES_PATH, LOGS_PATH, PULLS_PATH, REPOSITORY, RUNS_PATH, SETTINGS_PATH, SKILLS_PATH,
   TESTS_PATH, TIMELINE_PATH, TOKEN_PATH, WORKSPACE_PATH,
 } from "@/config/dashboard";
-import { NowBar } from "@/features/dashboard/components/now-bar";
 import { DARK_QUERY, ThemeMode, applyThemeMode, loadThemeMode, saveThemeMode } from "@/lib/theme";
 import styles from "@styles/components/layouts/app-layout.module.css";
 
@@ -29,9 +28,6 @@ const MENU: readonly { readonly to: string; readonly label: string; readonly ico
 ];
 
 export function AppLayout(): JSX.Element {
-  // 홈은 「지금 처리 중인 이슈」 구획이 처리 중 이슈를 더 자세히 보여 주므로 위의 「지금」 줄에서 그 이슈만 빼요.
-  // 사람 확인, 대기 이슈와 쉬는 중의 마지막 실행은 홈에 없으므로 남겨요
-  const isHome: boolean = useLocation().pathname === HOME_PATH;
   return (
     <div className={styles.shell}>
       {/* 키보드로 들어온 사람이 메뉴 열다섯 칸을 건너 바로 본문으로 갈 수 있게 한다. 누르기 전에는 숨어 있다 */}
@@ -62,8 +58,6 @@ export function AppLayout(): JSX.Element {
         </div>
       </header>
       <main id="main" className={styles.main} tabIndex={-1}>
-        {/* 홈은 맨 위 한 문장 판정이 같은 내용을 더 크게 보여 준다 */}
-        {isHome ? null : <NowBar />}
         <Outlet />
       </main>
     </div>
