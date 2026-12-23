@@ -61,7 +61,10 @@ import { WorkspaceLayout } from "@/app/routes/workspace/workspace-layout";
 import { TokenRoute } from "@/app/routes/token";
 import { RouteError } from "@/components/errors/route-error";
 import { AppLayout } from "@/components/layouts/app-layout";
-import { TOKEN_PATH, filesPathOfIssueCode, issuePath, workspacePath } from "@/config/dashboard";
+import {
+  AUTOMATION_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, NEW_ISSUE_PATH, SETTINGS_SYSTEM_PATH, SKILLS_LIST_PATH, TIMELINE_PATH, TOKEN_PATH,
+  filesPathOfIssueCode, issuePath, workspacePath,
+} from "@/config/dashboard";
 import { loadToken } from "@/lib/token";
 
 function requireToken(): null {
@@ -155,7 +158,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
             path: "skills",
             Component: SkillsLayout,
             children: [
-              { index: true, loader: moved(() => "/skills/list") },
+              { index: true, loader: moved(() => SKILLS_LIST_PATH) },
               { path: "list", Component: SkillListRoute },
               { path: "ontology", Component: SkillOntologyRoute },
               { path: "pulls", Component: SkillPullsRoute },
@@ -185,7 +188,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
             path: "settings",
             Component: SettingsLayout,
             children: [
-              { index: true, loader: moved(() => "/settings/system") },
+              { index: true, loader: moved(() => SETTINGS_SYSTEM_PATH) },
               { path: "system", Component: SettingsSystemRoute },
               { path: "agent", Component: SettingsAgentRoute },
               { path: "project", Component: SettingsProjectRoute },
@@ -198,16 +201,16 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
       },
       { path: "token", Component: TokenRoute },
       // 예전 주소 — 메뉴를 도메인별로 나누기 전의 board/control 과 작업 공간 이전 이름
-      { path: "board", loader: moved(() => "/issues") },
-      { path: "board/flow", loader: moved(() => "/issues/flow") },
-      { path: "board/person", loader: moved(() => "/issues/person") },
+      { path: "board", loader: moved(() => ISSUES_PATH) },
+      { path: "board/flow", loader: moved(() => ISSUES_FLOW_PATH) },
+      { path: "board/person", loader: moved(() => ISSUES_PERSON_PATH) },
       { path: "board/issue/:issueNumber/:tab?", loader: moved((params) => issuePath(Number(params.issueNumber), params.tab ?? "overview")) },
-      { path: "board/timeline", loader: moved(() => "/timeline") },
-      { path: "control", loader: moved(() => "/automation") },
-      { path: "control/automation", loader: moved(() => "/automation") },
-      { path: "control/new-issue", loader: moved(() => "/issues/new") },
-      { path: "control/token", loader: moved(() => "/token") },
-      { path: "platform", loader: moved(() => "/settings/system") },
+      { path: "board/timeline", loader: moved(() => TIMELINE_PATH) },
+      { path: "control", loader: moved(() => AUTOMATION_PATH) },
+      { path: "control/automation", loader: moved(() => AUTOMATION_PATH) },
+      { path: "control/new-issue", loader: moved(() => NEW_ISSUE_PATH) },
+      { path: "control/token", loader: moved(() => TOKEN_PATH) },
+      { path: "platform", loader: moved(() => SETTINGS_SYSTEM_PATH) },
     ],
   },
 ]);

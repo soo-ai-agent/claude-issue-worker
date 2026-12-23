@@ -3,7 +3,7 @@ import { Link, useOutletContext, useParams } from "react-router-dom";
 
 import type { SharedSkill } from "@/api/shared-skills";
 import { Icon, IconName } from "@/components/ui/icon";
-import { SKILLS_PATH, skillPath, TOKEN_PATH } from "@/config/dashboard";
+import { SKILLS_LIST_PATH, skillPath, TOKEN_PATH } from "@/config/dashboard";
 import { SharedSkillDeleteButton } from "@/features/settings/components/shared-skill-delete-button";
 import { SkillsGate } from "@/features/settings/components/skills-gate";
 import type { ConnectedSkills, SkillsOutlet } from "@/features/settings/types/skills-outlet";
@@ -17,7 +17,7 @@ function SkillDetail({ connected, skill }: { connected: ConnectedSkills; skill: 
   return (
     <>
       <div className={styles.titleRow}>
-        <Link className={styles.back} to={`${SKILLS_PATH}/list`} aria-label="스킬 목록으로">
+        <Link className={styles.back} to={SKILLS_LIST_PATH} aria-label="스킬 목록으로">
           <Icon name={IconName.ARROW_LEFT} />
         </Link>
         <h2>{skill.name}</h2>

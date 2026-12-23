@@ -23,7 +23,14 @@ export const BRAIN_PATH: string = "/brain";
 export const SKILLS_PATH: string = "/skills";
 export const NEW_SKILL_PATH: string = "/skills/new";
 export const SKILLS_REPO_PATH: string = "/skills/repo";
+export const SKILLS_LIST_PATH: string = "/skills/list";
 export const LOGS_PATH: string = "/logs";
+export const RUNS_PATH: string = "/runs";
+export const PULLS_PATH: string = "/pulls";
+export const TIMELINE_PATH: string = "/timeline";
+export const AUTOMATION_PATH: string = "/automation";
+export const HOW_PATH: string = "/how";
+export const SETTINGS_SYSTEM_PATH: string = "/settings/system";
 
 /**
  * 이슈의 작업 브랜치 이름을 돌려줍니다.

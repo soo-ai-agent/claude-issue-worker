@@ -3,7 +3,8 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { Icon, IconName } from "@/components/ui/icon";
 import {
-  BRAIN_PATH, EVAL_PATH, FILES_PATH, LOGS_PATH, TESTS_PATH, HOME_PATH, ISSUES_PATH, REPOSITORY, SETTINGS_PATH, SKILLS_PATH, TOKEN_PATH, WORKSPACE_PATH,
+  AUTOMATION_PATH, BRAIN_PATH, EVAL_PATH, FILES_PATH, HOME_PATH, HOW_PATH, ISSUES_PATH, LOGS_PATH, PULLS_PATH, REPOSITORY, RUNS_PATH, SETTINGS_PATH, SKILLS_PATH,
+  TESTS_PATH, TIMELINE_PATH, TOKEN_PATH, WORKSPACE_PATH,
 } from "@/config/dashboard";
 import { NowBar } from "@/features/dashboard/components/now-bar";
 import { DARK_QUERY, ThemeMode, applyThemeMode, loadThemeMode, saveThemeMode } from "@/lib/theme";
@@ -12,18 +13,18 @@ import styles from "@styles/components/layouts/app-layout.module.css";
 const MENU: readonly { readonly to: string; readonly label: string; readonly icon: IconName }[] = [
   { to: HOME_PATH, label: "홈", icon: IconName.HOME },
   { to: ISSUES_PATH, label: "이슈", icon: IconName.ISSUES },
-  { to: "/runs", label: "실행", icon: IconName.RUNS },
+  { to: RUNS_PATH, label: "실행", icon: IconName.RUNS },
   { to: LOGS_PATH, label: "로그", icon: IconName.LOGS },
-  { to: "/pulls", label: "PR", icon: IconName.PULLS },
-  { to: "/timeline", label: "타임라인", icon: IconName.TIMELINE },
+  { to: PULLS_PATH, label: "PR", icon: IconName.PULLS },
+  { to: TIMELINE_PATH, label: "타임라인", icon: IconName.TIMELINE },
   { to: FILES_PATH, label: "파일", icon: IconName.FILES },
   { to: WORKSPACE_PATH, label: "대화로 작업", icon: IconName.WORKSPACE },
   { to: BRAIN_PATH, label: "브레인", icon: IconName.BRAIN },
   { to: EVAL_PATH, label: "Eval", icon: IconName.EVAL },
   { to: TESTS_PATH, label: "E2E 테스트", icon: IconName.TESTS },
   { to: SKILLS_PATH, label: "스킬", icon: IconName.SKILLS },
-  { to: "/automation", label: "자동화", icon: IconName.AUTOMATION },
-  { to: "/how", label: "동작 방식", icon: IconName.HOW },
+  { to: AUTOMATION_PATH, label: "자동화", icon: IconName.AUTOMATION },
+  { to: HOW_PATH, label: "동작 방식", icon: IconName.HOW },
   { to: SETTINGS_PATH, label: "설정", icon: IconName.SETTINGS },
 ];
 

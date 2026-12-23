@@ -10,7 +10,7 @@ import { DueDate } from "@/components/ui/due-date";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { ISSUES_PERSON_PATH, NEW_ISSUE_PATH, issuePath } from "@/config/dashboard";
+import { AUTOMATION_PATH, ISSUES_PERSON_PATH, NEW_ISSUE_PATH, issuePath } from "@/config/dashboard";
 import { AutomationFlow } from "@/features/dashboard/components/automation-flow";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
@@ -81,7 +81,7 @@ export function HomeRoute(): JSX.Element {
         {idle?.lastRun == null
           ? null
           : <p className={styles.lastRun}>마지막 Claude 실행 {idle.lastRun.map((part: string, index: number) => <span key={part}>{index === 0 ? null : " · "}<span className="data">{part}</span></span>)}</p>}
-        <Link className={styles.automation} to="/automation">
+        <Link className={styles.automation} to={AUTOMATION_PATH}>
           자동화 {isAutomationOn === null ? "상태 보기" : isAutomationOn ? "켜짐" : "꺼짐 · 켜러 가기"}
         </Link>
       </div>

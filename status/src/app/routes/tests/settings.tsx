@@ -3,6 +3,7 @@ import type { JSX, ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import type { SettingsFile } from "@/api/settings";
+import { SETTINGS_SYSTEM_PATH } from "@/config/dashboard";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
@@ -44,7 +45,7 @@ function TesterStatus(): JSX.Element | null {
         {" "}테스터를 돌리는 파일(<code>claude-test.yml</code>)을 이 저장소의 <code>.github/workflows</code> 폴더에 넣어요.{" "}
         <a href={TEST_WORKFLOW_URL} target="_blank" rel="noreferrer">넣을 파일 보기</a>
         {" · "}
-        <Link to="/settings/system">무엇이 빠졌는지 점검하기</Link>
+        <Link to={SETTINGS_SYSTEM_PATH}>무엇이 빠졌는지 점검하기</Link>
       </>
     );
   }

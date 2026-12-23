@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
-import { SKILLS_PATH, TOKEN_PATH } from "@/config/dashboard";
+import { SKILLS_LIST_PATH, TOKEN_PATH } from "@/config/dashboard";
 import { SharedSkillCreateForm } from "@/features/settings/components/shared-skill-create-form";
 import { SkillsGate } from "@/features/settings/components/skills-gate";
 import type { ConnectedSkills, SkillsOutlet } from "@/features/settings/types/skills-outlet";
@@ -12,7 +12,7 @@ export function NewSkillRoute(): JSX.Element {
   return (
     <SkillsGate outlet={outlet}>
       {(connected: ConnectedSkills) => (connected.canWrite
-        ? <SharedSkillCreateForm repo={connected.repo} skills={connected.skills} backTo={`${SKILLS_PATH}/list`} />
+        ? <SharedSkillCreateForm repo={connected.repo} skills={connected.skills} backTo={SKILLS_LIST_PATH} />
         : (
           <EmptyState
             title="지금 토큰으로는 새 스킬을 올릴 수 없어요."
