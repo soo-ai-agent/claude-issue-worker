@@ -82,6 +82,15 @@ ol.hint {
   margin: 0 0 var(--space-3);
 }
 
+/* 상태 배지의 글이 길어(권한 안내) 좁은 화면에서 넘친다. 이 줄의 배지만 줄을 바꾸게 한다. 한 줄일 때 높이는 24px 그대로다 */
+.state > [data-tone] {
+  height: auto;
+  min-height: 24px;
+  padding-block: 3px;
+  line-height: 16px;
+  white-space: normal;
+}
+
 .stateLabel {
   color: var(--ink-3);
   font-size: 13px;
