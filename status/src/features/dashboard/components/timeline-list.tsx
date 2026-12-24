@@ -1,4 +1,4 @@
-import { type CSSProperties, type JSX, type RefObject, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type JSX, type RefObject, useEffect, useId, useRef, useState } from "react";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -9,12 +9,14 @@ import {
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { toneOfStage } from "@/features/dashboard/utils/status-tone";
 import {
-  columnStart, columnText, defaultUnit, laneKeyText, timelineLanes, unitLength,
+  columnStart, columnText, defaultUnit, laneKeyText, markerGroups, timelineLanes, unitLength,
 } from "@/features/dashboard/utils/timeline-chart";
 import { clockText } from "@/utils/time";
 import styles from "@styles/features/dashboard/components/timeline-list.module.css";
 
 const COLUMN_WIDTH_PX: number = 96;
+// 점 하나가 차지하는 너비(수가 적힌 묶음 점과 그 둘레의 누르는 자리까지). 이보다 가까운 기록은 서로 덮여 누를 수 없으므로 한 점으로 묶는다
+const MARKER_GAP_PX: number = 24;
 
 function timeOf(event: TimelineEvent): number {
   return new Date(event.at).getTime();
@@ -125,7 +127,14 @@ function TimelineChart({ events, cards }: { events: TimelineEvent[]; cards: read
             </div>
           </div>
           {timelineLanes(events, cards).map((lane: TimelineLane) => (
-            <TimelineLaneRow key={lane.key} lane={lane} now={now} leftOf={leftOf} />
+            <TimelineLaneRow
+              key={lane.key}
+              lane={lane}
+              now={now}
+              // ponytail: 칸이 적어 표가 화면 너비까지 늘어나면 칸이 96px 보다 넓지만, 좁을 때 기준으로 묶는다(덜 묶일 일은 없다)
+              markerGap={(unitLength(unit) * MARKER_GAP_PX) / COLUMN_WIDTH_PX}
+              leftOf={leftOf}
+            />
           ))}
         </div>
       </div>
@@ -133,9 +142,19 @@ function TimelineChart({ events, cards }: { events: TimelineEvent[]; cards: read
   );
 }
 
+function eventText(event: TimelineEvent): string {
+  return `${clockText(event.at)} ${event.actor} - ${event.text}`;
+}
+
 function TimelineLaneRow(
-  { lane, now, leftOf }: { lane: TimelineLane; now: number; leftOf: (time: number) => string },
+  { lane, now, markerGap, leftOf }: {
+    lane: TimelineLane;
+    now: number;
+    markerGap: number;
+    leftOf: (time: number) => string;
+  },
 ): JSX.Element {
+  const laneId: string = useId();
   const laneStart: number = timeOf(lane.events[0]);
   const isRunning: boolean = lane.card !== null && lane.card.state.progress === Progress.RUNNING;
   const laneEnd: number = isRunning ? now : timeOf(lane.events[lane.events.length - 1]);
@@ -150,21 +169,73 @@ function TimelineLaneRow(
         <span className={styles.now} style={{ left: leftOf(now) }} aria-hidden="true" />
         {/* 제목은 왼쪽 칸이 늘 붙어 보여 주므로 막대에 같은 글을 겹쳐 쓰지 않는다 */}
         <span className={styles.bar} data-tone={lane.card === null ? null : toneOfStage(lane.card.state)} style={barStyle} />
-        {lane.events.map((event: TimelineEvent) => {
-          const description: string = `${clockText(event.at)} ${event.actor} - ${event.text}`;
+        {markerGroups(lane.events, markerGap).map((group: TimelineEvent[], index: number) => {
+          const first: TimelineEvent = group[0];
+          const markerStyle: CSSProperties = { left: leftOf(timeOf(first)) };
+          if (group.length === 1) {
+            return (
+              <a
+                key={`${first.at} ${first.url} ${first.text}`}
+                className={styles.marker}
+                data-actor={first.actor}
+                href={first.url}
+                style={markerStyle}
+                title={eventText(first)}
+                aria-label={eventText(first)}
+              />
+            );
+          }
           return (
-            <a
-              key={`${event.at} ${event.url} ${event.text}`}
-              className={styles.marker}
-              data-actor={event.actor}
-              href={event.url}
-              style={{ left: leftOf(timeOf(event)) }}
-              title={description}
-              aria-label={description}
+            <MarkerGroup
+              key={`${first.at} ${first.url} ${first.text}`}
+              id={`${laneId}-${index}`}
+              laneName={laneKeyText(lane)}
+              events={group}
+              style={markerStyle}
             />
           );
         })}
       </div>
     </div>
+  );
+}
+
+/** 겹치는 기록 여럿을 수가 적힌 점 하나로 그리고, 누르면 그 기록을 목록으로 띄웁니다. */
+function MarkerGroup(
+  { id, laneName, events, style }: { id: string; laneName: string; events: TimelineEvent[]; style: CSSProperties },
+): JSX.Element {
+  const summary: string = `${clockText(events[0].at)}부터 기록 ${events.length}개`;
+  return (
+    <>
+      <button
+        type="button"
+        className={`${styles.marker} ${styles.group}`}
+        style={style}
+        title={`${summary}. 누르면 목록이 나와요`}
+        aria-label={`${summary} 보기`}
+        popoverTarget={id}
+      >
+        {events.length}
+      </button>
+      {/* ponytail: 점 옆에 붙이지 않고 화면 가운데에 띄운다. 브라우저 기본 popover 라 Esc 와 바깥 누르기로 닫힌다 */}
+      <div id={id} className={styles.popover} popover="auto" aria-label={`${laneName} ${summary}`}>
+        <div className={styles.popoverHead}>
+          <strong><span className="data">{laneName}</span> 기록 <span className="data">{events.length}</span>개</strong>
+          <button type="button" popoverTarget={id} popoverTargetAction="hide">닫기</button>
+        </div>
+        <ul className={styles.popoverList}>
+          {events.map((event: TimelineEvent) => (
+            <li key={`${event.at} ${event.url} ${event.text}`}>
+              <a className={styles.popoverItem} href={event.url}>
+                <span className={styles.legendDot} data-actor={event.actor} aria-hidden="true" />
+                <span className={styles.popoverTime}>{clockText(event.at)}</span>
+                <span className={styles.popoverActor}>{event.actor}</span>
+                <span className={styles.popoverText}>{event.text}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
   );
 }

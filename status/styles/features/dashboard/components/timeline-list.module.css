@@ -9,6 +9,8 @@
 /* 좁은 화면에서는 줄이 짓눌리지 않게 옆으로 민다 */
 .scroll {
   overflow-x: auto;
+  /* 왼쪽에 붙은 이슈 칸(가장 넓을 때 300px) 아래로 점이 들어가지 않게, 점으로 옮겨 갈 때 그만큼 띄운다 */
+  scroll-padding-left: 300px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -190,6 +192,24 @@
   content: "";
 }
 
+/* 겹치는 기록 여럿을 묶은 점. 몇 개인지 적고, 누르면 목록이 뜬다 */
+.group {
+  top: 30px;
+  width: auto;
+  min-width: 16px;
+  height: 16px;
+  min-height: 0;
+  padding: 0 3px;
+  border-color: var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
 .marker:hover,
 .marker:focus-visible {
   z-index: 1;
@@ -288,4 +308,63 @@
   background: var(--surface);
   box-shadow: var(--shadow-xs);
   color: var(--ink);
+}
+
+/* 묶인 기록의 목록. 닫혀 있을 때는 브라우저가 숨기므로 display 는 건드리지 않는다 */
+.popover {
+  box-sizing: border-box;
+  width: min(520px, calc(100vw - var(--space-4) * 2));
+  max-height: 70vh;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+  overflow-y: auto;
+}
+
+.popoverHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.popoverList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.popoverItem {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.popoverItem .legendDot {
+  flex: none;
+}
+
+.popoverTime {
+  flex: none;
+  color: var(--data-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.popoverActor {
+  flex: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.popoverText {
+  min-width: 0;
+  color: var(--data);
+  overflow-wrap: anywhere;
 }

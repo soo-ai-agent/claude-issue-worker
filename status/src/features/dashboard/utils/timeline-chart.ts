@@ -112,3 +112,25 @@ export function laneKeyText(lane: TimelineLane): string {
   const isPullRequest: boolean = lane.events.some((event: TimelineEvent) => PULL_URL.test(event.url));
   return isPullRequest ? `PR ${lane.key}` : lane.key;
 }
+
+/**
+ * 시각이 가까워 화면에서 겹칠 기록을 한 묶음으로 모읍니다. 묶음은 점 하나로 그립니다.
+ *
+ * @param events - 한 줄의 기록. 오래된 것부터.
+ * @param gap - 점 하나가 차지하는 시간(ms). 묶음의 첫 기록에서 이 시간 안에 있는 기록이 한 묶음입니다.
+ * @returns 오래된 묶음부터. 묶음마다 기록이 하나 이상 있습니다.
+ */
+export function markerGroups(events: readonly TimelineEvent[], gap: number): TimelineEvent[][] {
+  const groups: TimelineEvent[][] = [];
+  let groupStart: number = Number.NEGATIVE_INFINITY;
+  for (const event of events) {
+    const time: number = new Date(event.at).getTime();
+    if (time - groupStart < gap) {
+      groups[groups.length - 1].push(event);
+    } else {
+      groups.push([event]);
+      groupStart = time;
+    }
+  }
+  return groups;
+}

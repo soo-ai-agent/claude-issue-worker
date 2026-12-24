@@ -4,7 +4,7 @@ import { type IssueCard, Progress, Stage } from "@/features/dashboard/types/stag
 import { Actor, type TimelineEvent, type TimelineLane, TimeUnit } from "@/features/dashboard/types/timeline-event";
 import type { Issue, PullRequest } from "@/types/github";
 
-import { columnStart, defaultUnit, laneKeyText, timelineLanes } from "./timeline-chart";
+import { columnStart, defaultUnit, laneKeyText, markerGroups, timelineLanes } from "./timeline-chart";
 
 function event(at: string, numberText: string): TimelineEvent {
   return { at: at, numberText: numberText, actor: Actor.WORKER, text: "", url: "" };
@@ -50,4 +50,20 @@ test("카드가 없는 번호의 기록이 PR 주소면 줄 이름을 'PR #N' �
   expect(laneKeyText({ key: "#7", card: null, events: [pullComment] })).toBe("PR #7");
   expect(laneKeyText({ key: "#8", card: null, events: [issueComment] })).toBe("#8");
   expect(laneKeyText({ key: "엔진", card: null, events: [issueComment] })).toBe("엔진");
+});
+
+test("가까운 기록은 한 묶음이 되고, 묶음의 첫 기록에서 간격만큼 떨어지면 새 묶음이 된다", () => {
+  const events: TimelineEvent[] = [
+    event("2026-12-18T01:00:00Z", "#5"),
+    event("2026-12-18T01:00:00Z", "#5"),
+    event("2026-12-18T01:04:00Z", "#5"),
+    event("2026-12-18T01:08:00Z", "#5"),
+    event("2026-12-18T02:00:00Z", "#5"),
+  ];
+
+  const groups: TimelineEvent[][] = markerGroups(events, 5 * 60000);
+
+  expect(groups.map((group: TimelineEvent[]) => group.length)).toEqual([3, 1, 1]);
+  expect(groups[1][0].at).toBe("2026-12-18T01:08:00Z");
+  expect(markerGroups([], 60000)).toEqual([]);
 });
