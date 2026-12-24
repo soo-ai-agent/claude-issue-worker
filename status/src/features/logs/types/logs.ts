@@ -1,4 +1,5 @@
 import type { RoleKey } from "@/config/engine";
+import type { WorkflowRun } from "@/types/github";
 
 /** claude-logs 브랜치의 실행 하나입니다. .log 는 늘 있고 .jsonl 은 Claude 를 부른 역할만 있어요. */
 export interface LogFile {
@@ -62,11 +63,19 @@ export interface LogRunState {
 
 /**
  * 로그 목록의 한 줄입니다. 보통 로그 하나지만, 주기 점검(착수·지켜보기·정리)은 같은 실행의 로그를 한 줄로 묶어요.
+ * 로그가 아직 없는 실행(도는 중이거나 엔진이 로그를 못 올린 실행)도 한 줄이에요.
  */
 export interface LogRow {
   readonly key: string;
-  // 주기 점검이면 착수·지켜보기·정리 순서
+  readonly runId: number;
+  // 주기 점검으로 묶은 줄은 첫 로그의 역할
+  readonly role: RoleKey;
+  // 주기 점검이면 착수·지켜보기·정리 순서. 로그가 없는 실행이면 비어 있어요
   readonly files: readonly LogFile[];
+  // 최근 실행 목록에서 찾은 GitHub 실행. 오래돼 목록에 없으면 null
+  readonly run: WorkflowRun | null;
+  // 이 실행의 마지막 시도인지. 다시 돌리기와 취소는 마지막 시도 줄에만 둬요
+  readonly isLatestAttempt: boolean;
   readonly isPeriodic: boolean;
   // 시작 시각(ISO). 모르면 null
   readonly started: string | null;

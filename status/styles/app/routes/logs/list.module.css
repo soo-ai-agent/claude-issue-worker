@@ -101,3 +101,12 @@
   flex-wrap: wrap;
   margin-top: var(--space-2);
 }
+
+/* 표가 칸보다 넓어 옆으로 밀릴 때도 줄 끝의 동작(로그, 다시 돌리기, 취소)은 오른쪽에 붙어 늘 보여요.
+   바탕색은 공용 표의 줄 바탕(마우스 올림 포함)을 그대로 따라요 */
+.stick {
+  position: sticky;
+  right: 0;
+  background: var(--surface);
+  box-shadow: -1px 0 0 var(--line);
+}

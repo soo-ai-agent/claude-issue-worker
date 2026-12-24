@@ -52,7 +52,7 @@ export function logFilesOfTree(entries: readonly { path: string; type: string; s
     .sort((left: LogFile, right: LogFile) => right.runId - left.runId || right.attempt - left.attempt);
 }
 
-/** 실행 id 마다 가장 나중 시도의 로그입니다. 실행 화면과 역할별 기록이 링크를 걸 때 씁니다. */
+/** 실행 id 마다 가장 나중 시도의 로그입니다. 로그 목록과 역할별 기록이 씁니다. */
 export function latestLogByRun(files: readonly LogFile[]): Map<number, LogFile> {
   const map: Map<number, LogFile> = new Map();
   for (const file of files) {

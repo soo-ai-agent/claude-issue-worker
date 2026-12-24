@@ -1,5 +1,5 @@
-import { type QueryClient, type UseQueryResult, useQueryClient } from "@tanstack/react-query";
-import type { JSX } from "react";
+import { type QueryClient, type UseMutationResult, type UseQueryResult, useQueryClient } from "@tanstack/react-query";
+import { type JSX, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { logPathOf, logsQueryKeys } from "@/api/logs";
@@ -10,10 +10,13 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { logPath } from "@/config/dashboard";
+import { logPath, runUrl } from "@/config/dashboard";
 import { ROLES, type Role, RoleKey } from "@/config/engine";
-import { statusOfRun } from "@/features/dashboard/utils/status-tone";
+import { type ChangeRun, useChangeRun } from "@/features/dashboard/hooks/use-change-run";
+import { roleOfRun } from "@/features/dashboard/utils/stage";
+import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
 import { IssueLink, NoLogs, roleName, targetHrefOf } from "@/features/logs/components/log-parts";
+import { type RunChange, RunChangeDialog } from "@/features/logs/components/run-change-dialog";
 import { type LogIssues, useGetLogIssues } from "@/features/logs/hooks/use-get-log-issues";
 import { useGetLogRuns } from "@/features/logs/hooks/use-get-log-runs";
 import { useGetLogSummaries } from "@/features/logs/hooks/use-get-log-summaries";
@@ -21,11 +24,12 @@ import { useGetLogs } from "@/features/logs/hooks/use-get-logs";
 import type { LogDay, LogFile, LogHeader, LogList, LogRow, LogRowTarget } from "@/features/logs/types/logs";
 import { parseLog, runKeyOf } from "@/features/logs/utils/logs";
 import {
-  NO_DAY_LABEL, createdPullOf, filterRowsByTarget, groupRowsByDay, isPeriodicRole, isUnreadRow, logRowsOf, parseTargetKey, rowsMaybeForTarget,
-  targetKeyOf, targetLabelOf,
+  NO_DAY_LABEL, createdPullOf, filterRowsByTarget, groupRowsByDay, isPeriodicRole, isUnreadRow, logRowsOf, mergeRowsByRun, parseTargetKey,
+  rowsMaybeForTarget, rowsOfRunsWithoutLog, targetKeyOf, targetLabelOf,
 } from "@/features/logs/utils/rows";
 import { type LogSummary, issueNumbersOf } from "@/features/logs/utils/summary";
 import type { WorkflowRun } from "@/types/github";
+import { StatusTone } from "@/types/status-tone";
 import { clockText, fullTimeText } from "@/utils/time";
 import styles from "@styles/components/ui/data-table.module.css";
 import own from "@styles/app/routes/logs/logs.module.css";
@@ -67,6 +71,10 @@ function SummaryText({ summary }: { summary: LogSummary | null | undefined }): J
 }
 
 function ResultCell({ row, summaries }: { row: LogRow; summaries: Summaries }): JSX.Element {
+  if (row.files.length === 0) {
+    // 로그가 없는 실행이에요. 줄표면 결과가 없다는 뜻으로 읽혀서 까닭을 적어요
+    return <span className={own.hint}>{row.run !== null && statusOfRun(row.run).isFinished ? "로그가 올라오지 않았어요" : "끝나면 로그가 올라와요"}</span>;
+  }
   const summaryOf = (file: LogFile): JSX.Element => {
     // 요약 대상이 아닌 로그(키가 없음)는 「안 읽음」이에요. 줄표면 결과가 없다는 뜻으로 읽혀요
     return isSummarized(file, summaries)
@@ -119,7 +127,11 @@ function PeriodicIssues({ numbers }: { numbers: readonly number[] }): JSX.Elemen
 function TargetCell({ row, params, issues, periodicIssuesOf }: RowProps): JSX.Element | null {
   const target: LogRowTarget | null = row.target;
   if (target === null) {
-    return row.isPeriodic ? <PeriodicIssues numbers={periodicIssuesOf(row)} /> : <NoValue />;
+    if (row.isPeriodic) {
+      return <PeriodicIssues numbers={periodicIssuesOf(row)} />;
+    }
+    // 번호를 못 찾은 실행은 실행 제목으로 무엇을 했는지 보여 줘요
+    return row.run === null ? <NoValue /> : <span className={`data-muted ${own.resultCell}`} title={row.run.display_title}>{row.run.display_title}</span>;
   }
   if (row.issue !== null) {
     // 기반 이슈가 먼저예요. PR 로 돈 테스터·리뷰어 줄은 PR 번호를 뒤에 작게 둬요
@@ -156,19 +168,38 @@ function TargetCell({ row, params, issues, periodicIssuesOf }: RowProps): JSX.El
 }
 
 function RoleCell({ row }: { row: LogRow }): JSX.Element {
-  const file: LogFile = row.files[0];
   if (row.isPeriodic) {
     return <span className={list.ink}>주기 점검</span>;
   }
+  const attempt: number = row.files[0]?.attempt ?? 1;
   return (
     <>
-      <span className={list.ink}>{roleName(file.role)}</span>
-      {file.attempt > 1 ? <span className="data-muted"> · {file.attempt}번째 시도</span> : null}
+      <span className={list.ink}>{roleName(row.role)}</span>
+      {attempt > 1 ? <span className="data-muted"> · {attempt}번째 시도</span> : null}
     </>
   );
 }
 
-function LogRowView({ row, summaries, ...rest }: RowProps & { summaries: Summaries }): JSX.Element {
+interface RunButtonProps {
+  readonly row: LogRow;
+  // 요청을 보내는 중이면 모든 줄의 버튼을 잠가요
+  readonly isChanging: boolean;
+  readonly onChangeRun: (change: RunChange) => void;
+}
+
+/** 끝난 실행은 다시 돌리고 도는 실행은 취소해요. 일꾼·테스터·리뷰어 실행의 마지막 시도 줄에만 있어요. */
+function RunButton({ row, isChanging, onChangeRun }: RunButtonProps): JSX.Element | null {
+  const run: WorkflowRun | null = row.run;
+  if (run === null || !row.isLatestAttempt || roleOfRun(run) === null) {
+    return null;
+  }
+  const who: string = roleName(row.role);
+  return statusOfRun(run).isFinished
+    ? <button type="button" disabled={isChanging} onClick={(): void => onChangeRun({ run: run, who: who, kind: "rerun" })}>다시 돌리기</button>
+    : <button type="button" data-variant="danger" disabled={isChanging} onClick={(): void => onChangeRun({ run: run, who: who, kind: "cancel" })}>취소</button>;
+}
+
+function LogRowView({ row, summaries, isChanging, onChangeRun, ...rest }: RowProps & RunButtonProps & { summaries: Summaries }): JSX.Element {
   const status = row.state === null ? null : statusOfRun(row.state);
   return (
     <tr>
@@ -181,14 +212,19 @@ function LogRowView({ row, summaries, ...rest }: RowProps & { summaries: Summari
       <td><TargetCell row={row} {...rest} /></td>
       <td>{status === null ? <NoValue /> : <StatusBadge tone={status.tone} label={status.label} />}</td>
       <td><ResultCell row={row} summaries={summaries} /></td>
-      <td>
-        <span className={list.views}>
+      <td className={list.stick}>
+        <div className={styles.actions}>
           {row.files.map((file: LogFile) => (
             <Link key={file.role} to={logPath(file.role, runKeyOf(file))} aria-label={`${roleName(file.role)} ${file.runId} 로그 보기`}>
-              {row.isPeriodic ? roleName(file.role) : "보기"}
+              {row.isPeriodic ? roleName(file.role) : "로그"}
             </Link>
           ))}
-        </span>
+          {/* 로그가 있으면 로그 화면에 GitHub Actions 로 가는 버튼이 있어요. 로그가 없는 실행만 여기서 바로 가요 */}
+          {row.files.length === 0
+            ? <a href={runUrl(row.runId)} target="_blank" rel="noopener noreferrer" aria-label={`${roleName(row.role)} ${row.runId} GitHub Actions 에서 보기(새 탭)`}>Actions</a>
+            : null}
+          <RunButton row={row} isChanging={isChanging} onChangeRun={onChangeRun} />
+        </div>
       </td>
     </tr>
   );
@@ -254,6 +290,9 @@ export function LogListRoute(): JSX.Element {
   const issues: LogIssues = useGetLogIssues();
   const logsQuery: UseQueryResult<LogList, Error> = useGetLogs();
   const runsQuery: UseQueryResult<Map<number, WorkflowRun>, Error> = useGetLogRuns();
+  const changeRun: ChangeRun = useChangeRun();
+  // 다시 돌리거나 취소하려고 고른 실행. 확인 창이 열려 있는 동안만 값이 있어요
+  const [runChange, setRunChange] = useState<RunChange | null>(null);
   const role: string = ROLES.some((found: Role) => found.key === searchParams.get("role")) ? searchParams.get("role") as string : ALL;
   const items: SubMenuItem[] = [[ALL, "전체"] as const, ...ROLES.map((found: Role) => [found.key, found.name] as const)]
     .map(([key, label]): SubMenuItem => ({ to: key === ALL ? "?" : `?role=${key}`, label: label, isActive: (): boolean => role === key }));
@@ -267,7 +306,11 @@ export function LogListRoute(): JSX.Element {
   // 일꾼 로그는 다른 역할 탭에서도 PR 을 이슈와 이어 줘요
   const issueOfCreatedPull = createdPullsReader(queryClient, logsQuery.data?.files ?? []);
   const issueOfPull = (pullNumber: number): number | null => issues.issueOfPull(pullNumber) ?? issueOfCreatedPull(pullNumber);
-  const allRows: LogRow[] = logRowsOf(files, runsQuery.data ?? new Map(), headerReader(queryClient), role === ALL, issueOfPull);
+  const logRows: LogRow[] = logRowsOf(files, runsQuery.data ?? new Map(), headerReader(queryClient), role === ALL, issueOfPull);
+  // 로그가 없는 실행(도는 중이거나 엔진이 로그를 못 올린 실행)도 같은 목록에 넣어요. 착수 워크플로의 실행은 착수 탭에서 보여요
+  const runRows: LogRow[] = rowsOfRunsWithoutLog(runsQuery.data?.values() ?? [], logsQuery.data?.files ?? [], role === ALL, issueOfPull)
+    .filter((row: LogRow) => role === ALL ? showPeriodic || !isPeriodicRole(row.role) : row.role === role);
+  const allRows: LogRow[] = mergeRowsByRun(logRows, runRows);
   // 거를 때는 남을 줄과 대상을 아직 모르는 줄의 머리말을 읽어요. 요약도 거른 줄에서 골라요
   // ponytail: 한 번에 SUMMARY_ROWS 개씩 읽어요. 읽어서 대상이 다른 줄은 빠지고 다음 줄을 읽어요
   const candidates: LogRow[] = rowsMaybeForTarget(allRows, targetKey);
@@ -280,12 +323,16 @@ export function LogListRoute(): JSX.Element {
       row.target === null && row.files.some((file: LogFile) => summaries.get(logPathOf(file, "log")) === undefined)).length;
   const days: LogDay[] = groupRowsByDay(rows);
   const isPending: boolean = logsQuery.isPending || runsQuery.isPending;
+  const statuses: RunStatus[] = rows.flatMap((row: LogRow) => row.state === null ? [] : statusOfRun(row.state));
+  const runningCount: number = statuses.filter((status: RunStatus) => !status.isFinished).length;
+  const failedCount: number = statuses.filter((status: RunStatus) => status.tone === StatusTone.FAILED).length;
+  const change: UseMutationResult<void, Error, number> = runChange?.kind === "cancel" ? changeRun.cancel : changeRun.rerun;
 
   return (
     <section>
       <PageHeader
         title="로그"
-        description="역할마다 GitHub Actions 에서 남긴 실행 로그예요. 무엇을 했고 어디서 막혔는지 줄 단위로 보고, Claude 와 나눈 대화도 볼 수 있어요."
+        description="역할마다 GitHub Actions 에서 일한 기록과 남긴 로그예요. 무엇을 했고 어디서 막혔는지 줄 단위로 보고, 끝난 실행은 다시 돌리고 도는 실행은 멈출 수 있어요."
       />
       <SubMenu items={items} label="역할" />
       {role === ALL
@@ -312,16 +359,28 @@ export function LogListRoute(): JSX.Element {
       {logsQuery.isLoadingError ? <QueryErrorNotice error={logsQuery.error} /> : null}
       {runsQuery.isLoadingError ? <QueryErrorNotice error={runsQuery.error} /> : null}
       <RefetchFailure isRefetchError={logsQuery.isRefetchError || runsQuery.isRefetchError} />
+      {changeRun.rerun.isError ? <QueryErrorNotice error={changeRun.rerun.error} /> : null}
+      {changeRun.cancel.isError ? <QueryErrorNotice error={changeRun.cancel.error} /> : null}
+      {logsQuery.data === undefined || runsQuery.isPending || logsQuery.data.files.length > 0 ? null : <NoLogs compact={allRows.length > 0} />}
+      {logsQuery.data === undefined || runsQuery.isPending || rows.length === 0
+        ? null
+        : (
+          <p className={list.ink} aria-live="polite">
+            {failedCount === 0 && runningCount === 0
+              ? <>보이는 실행 <span className="data">{rows.length}</span>번 가운데 도는 중이거나 실패한 것이 없어요.</>
+              : <>보이는 실행 <span className="data">{rows.length}</span>번 가운데 도는 중 <span className="data">{runningCount}</span>, 실패 <span className="data">{failedCount}</span>번이에요.</>}
+          </p>
+        )}
       {logsQuery.data === undefined || runsQuery.isPending
         ? null
-        : logsQuery.data.files.length === 0
-          ? <NoLogs />
+        : allRows.length === 0 && logsQuery.data.files.length === 0
+          ? null
           : (
             <div className={styles.scroll}>
               {logsQuery.data.truncated
                 ? <p className={own.truncated}>로그가 너무 많아 일부만 보여요. 오래된 로그가 빠졌을 수 있어요.</p>
                 : null}
-              <table className={styles.table} aria-label="실행 로그">
+              <table className={styles.table} aria-label="실행과 로그">
                 <thead>
                   <tr>
                     <th scope="col">시각</th>
@@ -329,7 +388,7 @@ export function LogListRoute(): JSX.Element {
                     <th scope="col">대상</th>
                     <th scope="col">상태</th>
                     <th scope="col">결과</th>
-                    <th scope="col"><span className="sr-only">로그 보기</span></th>
+                    <th scope="col"><span className="sr-only">동작</span></th>
                   </tr>
                 </thead>
                 {days.map((day: LogDay) => (
@@ -345,6 +404,8 @@ export function LogListRoute(): JSX.Element {
                         params={searchParams}
                         issues={issues}
                         periodicIssuesOf={periodicIssuesReader(queryClient)}
+                        isChanging={changeRun.rerun.isPending || changeRun.cancel.isPending}
+                        onChangeRun={setRunChange}
                       />
                     ))}
                     {day.label === NO_DAY_LABEL && day.rows.some(isUnreadRow)
@@ -354,17 +415,25 @@ export function LogListRoute(): JSX.Element {
                 ))}
               </table>
               {rows.some((row: LogRow) => row.files.some((file: LogFile) => !isSummarized(file, summaries)))
-                ? <p className={own.note}>「안 읽음」은 오래된 로그라 결과를 미리 읽지 않은 줄이에요. 「보기」를 누르면 결과가 나와요.</p>
+                ? <p className={own.note}>「안 읽음」은 오래된 로그라 결과를 미리 읽지 않은 줄이에요. 「로그」를 누르면 결과가 나와요.</p>
                 : null}
               {rows.length === 0
                 ? (
                   <div className={styles.empty}>
-                    <p>{target === null ? `${roleName(role)} 역할의 로그가 아직 없어요.` : "이 대상의 로그가 없어요."}</p>
+                    <p>{target === null ? `${roleName(role)} 역할의 실행과 로그가 아직 없어요.` : "이 대상의 실행과 로그가 없어요."}</p>
                   </div>
                 )
                 : null}
             </div>
           )}
+      {runChange === null ? null : (
+        <RunChangeDialog
+          change={runChange}
+          isPending={change.isPending}
+          onConfirm={(): void => change.mutate(runChange.run.id, { onSettled: (): void => setRunChange(null) })}
+          onClose={(): void => setRunChange(null)}
+        />
+      )}
     </section>
   );
 }

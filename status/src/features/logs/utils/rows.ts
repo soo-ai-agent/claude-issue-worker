@@ -1,7 +1,7 @@
 import { REPOSITORY, issueNumberOfBranch } from "@/config/dashboard";
-import { RoleKey } from "@/config/engine";
+import { ROLES, type Role, RoleKey } from "@/config/engine";
 import type { LogDay, LogFile, LogHeader, LogRow, LogRowTarget, LogRunState } from "@/features/logs/types/logs";
-import { parseTarget, runKeyOf } from "@/features/logs/utils/logs";
+import { latestLogByRun, parseTarget, runKeyOf } from "@/features/logs/utils/logs";
 import type { PullRequest, WorkflowRun } from "@/types/github";
 
 // 몇 분마다 같은 claude-dispatch 실행 안에서 함께 도는 역할이에요. 이 순서로 보여요
@@ -109,6 +109,7 @@ export function logRowsOf(
   issueOfPull: (pullNumber: number) => number | null = (): null => null,
 ): LogRow[] {
   const groups: Map<string, LogFile[]> = new Map();
+  const latest: Map<number, LogFile> = latestLogByRun(files);
   for (const file of files) {
     const key: string = mergePeriodic && isPeriodicRole(file.role) ? `periodic/${runKeyOf(file)}` : `${file.role}/${runKeyOf(file)}`;
     groups.set(key, [...(groups.get(key) ?? []), file]);
@@ -122,13 +123,20 @@ export function logRowsOf(
     const run: WorkflowRun | undefined = runs.get(sorted[0].runId);
     const headerTarget: LogRowTarget | null = headers.map((header: LogHeader) => parseTarget(header.target)).find((target) => target !== null) ?? null;
     const target: LogRowTarget | null = headerTarget ?? (run === undefined ? null : parseRunTarget(run.display_title));
+    const isLatestAttempt: boolean = latest.get(sorted[0].runId)?.attempt === sorted[0].attempt;
+    // 다시 돌리는 중인 실행은 앞 시도의 로그만 있어요. 마지막 시도 줄에 머리말의 옛 결과 대신 지금 상태를 보여요
+    const isRerunning: boolean = run !== undefined && run.status !== "completed" && isLatestAttempt;
     return {
       key: key,
+      runId: sorted[0].runId,
+      role: sorted[0].role,
       files: sorted,
+      run: run ?? null,
+      isLatestAttempt: isLatestAttempt,
       isPeriodic: isPeriodic,
       started: headers.find((header: LogHeader) => header.started !== "")?.started ?? run?.run_started_at ?? null,
       // 묶은 줄은 실행 하나라 GitHub 실행 상태가 먼저예요. 머리말은 역할마다 따로 써요
-      state: isPeriodic ? run ?? stateOfHeader(headers[0] ?? null) : stateOfHeader(headers[0] ?? null) ?? run ?? null,
+      state: isPeriodic || isRerunning ? run ?? stateOfHeader(headers[0] ?? null) : stateOfHeader(headers[0] ?? null) ?? run ?? null,
       target: target,
       issue: baseIssueOf(headers.find((header: LogHeader) => header.issue !== null) ?? null, target, issueOfPull),
     };
@@ -137,6 +145,53 @@ export function logRowsOf(
     row.target?.kind === "pr" && row.issue !== null ? [[row.target.number, row.issue]] : []));
   return rows.map((row: LogRow): LogRow =>
     row.target?.kind === "pr" && row.issue === null ? { ...row, issue: issueOfPulls.get(row.target.number) ?? null } : row);
+}
+
+/** 실행을 띄운 워크플로의 역할이에요. 착수 워크플로는 착수·지켜보기·정리가 함께 돌아 착수로 봐요. 엔진 워크플로가 아니면 null 이에요. */
+export function roleKeyOfRun(run: WorkflowRun): RoleKey | null {
+  return ROLES.find((role: Role) => run.path.endsWith(`/${role.workflow}`))?.key ?? null;
+}
+
+/**
+ * 로그가 하나도 없는 실행을 목록의 줄로 만들어요. 아직 도는 실행과, 끝났지만 엔진이 로그를 올리지 못한 실행이에요.
+ *
+ * @param runs - 최근 GitHub 실행.
+ * @param files - 역할로 거르지 않은 모든 로그.
+ * @param mergePeriodic - 참이면 착수 워크플로의 실행을 「주기 점검」 줄로 봐요.
+ * @param issueOfPull - PR 번호로 이슈 번호를 찾는 함수.
+ */
+export function rowsOfRunsWithoutLog(
+  runs: Iterable<WorkflowRun>,
+  files: readonly LogFile[],
+  mergePeriodic: boolean,
+  issueOfPull: (pullNumber: number) => number | null = (): null => null,
+): LogRow[] {
+  const logged: Set<number> = new Set(files.map((file: LogFile) => file.runId));
+  return [...runs].flatMap((run: WorkflowRun): LogRow[] => {
+    const role: RoleKey | null = roleKeyOfRun(run);
+    if (role === null || logged.has(run.id)) {
+      return [];
+    }
+    const target: LogRowTarget | null = parseRunTarget(run.display_title);
+    return [{
+      key: `run/${run.id}`,
+      runId: run.id,
+      role: role,
+      files: [],
+      run: run,
+      isLatestAttempt: true,
+      isPeriodic: mergePeriodic && isPeriodicRole(role),
+      started: run.run_started_at,
+      state: run,
+      target: target,
+      issue: baseIssueOf(null, target, issueOfPull),
+    }];
+  });
+}
+
+/** 로그가 있는 줄과 없는 줄을 최근 실행부터 한 목록으로 놓아요. 같은 실행의 줄은 받은 순서 그대로예요. */
+export function mergeRowsByRun(logRows: readonly LogRow[], runRows: readonly LogRow[]): LogRow[] {
+  return [...logRows, ...runRows].toSorted((left: LogRow, right: LogRow) => right.runId - left.runId);
 }
 
 /** 머리말도 GitHub 실행도 못 찾아 시각·상태·대상을 모두 모르는 줄이에요. 목록은 이런 줄을 한 줄로 접어요. */

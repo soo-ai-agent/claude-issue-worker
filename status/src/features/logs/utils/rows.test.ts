@@ -6,7 +6,8 @@ import type { LogFile, LogHeader, LogRow } from "@/features/logs/types/logs";
 import type { PullRequest, WorkflowRun } from "@/types/github";
 
 import {
-  NO_DAY_LABEL, baseIssueOf, createdPullOf, dayLabelOf, issueOfPullIn, filterRowsByTarget, groupRowsByDay, isUnreadRow, logRowsOf, parseRunTarget, parseTargetKey, rowsMaybeForTarget, targetKeyOf, targetLabelOf,
+  NO_DAY_LABEL, baseIssueOf, createdPullOf, dayLabelOf, issueOfPullIn, filterRowsByTarget, groupRowsByDay, isUnreadRow, logRowsOf, mergeRowsByRun, parseRunTarget, parseTargetKey,
+  rowsMaybeForTarget, rowsOfRunsWithoutLog, targetKeyOf, targetLabelOf,
 } from "./rows";
 
 function file(role: RoleKey, runId: number): LogFile {
@@ -79,7 +80,9 @@ test("로컬 날짜로 오늘·어제·날짜를 쓰고, 시각 모르는 줄은
   expect(dayLabelOf(new Date(2026, 11, 20, 23, 59).toISOString(), now)).toBe("어제");
   expect(dayLabelOf(new Date(2026, 11, 19, 12, 0).toISOString(), now)).toBe("12월 19일");
   expect(dayLabelOf(new Date(2025, 11, 19, 12, 0).toISOString(), now)).toBe("2025년 12월 19일");
-  const row = (key: string, started: string | null): LogRow => ({ key: key, files: [], isPeriodic: false, started: started, state: null, target: null, issue: null });
+  const row = (key: string, started: string | null): LogRow => ({
+    key: key, runId: 0, role: RoleKey.WORK, files: [], run: null, isLatestAttempt: true, isPeriodic: false, started: started, state: null, target: null, issue: null,
+  });
   const days = groupRowsByDay([
     row("a", new Date(2026, 11, 21, 9).toISOString()),
     row("b", null),
@@ -177,4 +180,40 @@ test("일꾼 브랜치와 일꾼 로그의 PR 생성 줄에서 이슈 번호를 
   expect(createdPullOf("PR #18 생성됨 (feature/x → main)")).toBeNull();
   expect(createdPullOf("💬 PR #18 생성됨 (claude/issue-17 → main)")).toBeNull();
   expect(createdPullOf("기존 PR 갱신")).toBeNull();
+});
+
+test("로그가 없는 실행도 줄이 되고, 최근 실행부터 로그 줄과 섞인다", () => {
+  const workRun = (id: number, status: string): WorkflowRun =>
+    ({ ...run(id, `claude-work issue #${id}`, "2026-12-20T01:00:00Z", status === "completed" ? "failure" : null), status: status, path: ".github/workflows/claude-work.yml" });
+  const runs: WorkflowRun[] = [
+    workRun(5, "in_progress"),
+    workRun(4, "completed"),
+    workRun(3, "completed"),
+    { ...workRun(2, "completed"), path: ".github/workflows/claude-dispatch.yml" },
+    { ...workRun(1, "completed"), path: ".github/workflows/ci.yml" },
+  ];
+  const files: LogFile[] = [file(RoleKey.WORK, 4)];
+  const runRows: LogRow[] = rowsOfRunsWithoutLog(runs, files, true);
+  // 로그가 있는 4 와 엔진 워크플로가 아닌 1 은 빠진다
+  expect(runRows.map((row: LogRow) => [row.runId, row.role, row.isPeriodic, row.state?.status, row.target, row.files.length])).toEqual([
+    [5, RoleKey.WORK, false, "in_progress", { kind: "issue", number: 5 }, 0],
+    [3, RoleKey.WORK, false, "completed", { kind: "issue", number: 3 }, 0],
+    [2, RoleKey.DISPATCH, true, "completed", { kind: "issue", number: 2 }, 0],
+  ]);
+  expect(rowsOfRunsWithoutLog(runs, files, false)[2].isPeriodic).toBe(false);
+
+  const logRows: LogRow[] = logRowsOf(files, new Map(runs.map((found: WorkflowRun) => [found.id, found])), () => null, true);
+  expect(mergeRowsByRun(logRows, runRows).map((row: LogRow) => row.key)).toEqual(["run/5", "work/4-1", "run/3", "run/2"]);
+});
+
+test("다시 돌리는 중인 실행은 마지막 시도 줄에만 지금 상태를 보인다", () => {
+  const rerun: WorkflowRun = { ...run(7, "claude-test PR #10", "2026-12-20T01:00:00Z", null), status: "in_progress" };
+  const done: LogHeader = { role: "test", runId: 7, attempt: 1, target: "pr#10", issue: null, status: "failure", started: "2026-12-20T00:00:00Z", finished: "" };
+  const files: LogFile[] = [{ ...file(RoleKey.TEST, 7), attempt: 2 }, file(RoleKey.TEST, 7)];
+  const rows: LogRow[] = logRowsOf(files, new Map([[7, rerun]]), () => done, false);
+
+  expect(rows.map((row: LogRow) => [row.isLatestAttempt, row.state?.status, row.state?.conclusion])).toEqual([
+    [true, "in_progress", null],
+    [false, "completed", "failure"],
+  ]);
 });
