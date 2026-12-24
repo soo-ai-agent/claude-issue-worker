@@ -419,6 +419,12 @@
   .bodyField > :last-child {
     min-height: 360px;
   }
+
+  /* 칸 높이가 정해지지 않으면 편집기의 100% 가 풀려 도구 줄만 남는다. 편집기일 때는 늘어나지 않게 하고 높이를 못 박는다 */
+  .bodyField > :last-child:not(.preview) {
+    flex: none;
+    height: 360px;
+  }
 }
 
 .liveLog {

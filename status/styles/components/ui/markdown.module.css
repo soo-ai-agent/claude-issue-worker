@@ -81,6 +81,20 @@
   background: var(--surface-sunken);
 }
 
+/* 휴대폰에서는 전역 규칙이 버튼을 44px 로 키워, 도구 줄이 세 줄로 접히면 고정 높이를 다 차지하고 글 칸이 안 보인다.
+   누르는 넓이는 그대로 두고 한 줄로 펴서 옆으로 민다 */
+@media (max-width: 600px) {
+  .editor :global(.w-md-editor) > :global(.w-md-editor-toolbar) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .editor :global(.w-md-editor) > :global(.w-md-editor-toolbar) > ul {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
 .editor :global(.w-md-editor-text-pre > code),
 .editor :global(.w-md-editor-text-input) {
   font-size: 13px !important;
