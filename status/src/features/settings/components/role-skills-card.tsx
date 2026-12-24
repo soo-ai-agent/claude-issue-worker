@@ -77,7 +77,9 @@ export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]
     ROLE_SKILL_SETTINGS.map(([name]: readonly [string, string]) => [name, edited[name] ?? namesOf(values[name])]),
   );
 
-  const editedCount: number = Object.keys(edited).length;
+  // 손댄 역할이 아니라 저장된 값과 달라진 역할만 센다. 체크했다가 다시 풀면 바뀐 것이 없다
+  const changed: Record<string, string> = roleSkillSettings(edited, values);
+  const editedCount: number = Object.keys(changed).length;
 
   function toggle(setting: string, skill: string, isOn: boolean): void {
     const names: string[] = current[setting].filter((name: string) => name !== skill);
@@ -85,7 +87,7 @@ export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]
   }
 
   function submit(): void {
-    save.mutate(roleSkillSettings(edited), { onSuccess: (): void => setEdited({}) });
+    save.mutate(changed, { onSuccess: (): void => setEdited({}) });
   }
 
   return (

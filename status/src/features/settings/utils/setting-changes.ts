@@ -1,5 +1,5 @@
 import type { SharedSkill, SkillChange } from "@/api/shared-skills";
-import { SkillAction } from "@/features/settings/utils/shared-skills";
+import { namesOf, SkillAction } from "@/features/settings/utils/shared-skills";
 
 /** 저장된 값과 달라진 칸만 고릅니다. 설정 파일에 보낼 내용이에요. */
 export function changedSettings(edited: Readonly<Record<string, string>>, saved: Readonly<Record<string, string>>): Record<string, string> {
@@ -8,10 +8,20 @@ export function changedSettings(edited: Readonly<Record<string, string>>, saved:
   );
 }
 
-/** 역할마다 고른 스킬 이름들을 설정 파일에 적는 모양(쉼표로 이은 글)으로 바꿉니다. */
-export function roleSkillSettings(edited: Readonly<Record<string, readonly string[]>>): Record<string, string> {
+/**
+ * 역할마다 고른 스킬 이름들을 설정 파일에 적는 모양(쉼표로 이은 글)으로 바꿉니다.
+ * 저장된 값과 같은 스킬을 고른 역할은 뺍니다. 체크했다가 다시 풀면 바뀐 것이 없어요.
+ */
+export function roleSkillSettings(
+  edited: Readonly<Record<string, readonly string[]>>,
+  saved: Readonly<Record<string, string>>,
+): Record<string, string> {
+  // ponytail: 순서만 다른 것은 같은 것으로 본다. 엔진은 스킬을 싣는 순서를 따지지 않는다
+  const sorted = (names: readonly string[]): string => names.toSorted().join(",");
   return Object.fromEntries(
-    Object.entries(edited).map(([name, names]: [string, readonly string[]]) => [name, names.join(",")]),
+    Object.entries(edited)
+      .filter(([name, names]: [string, readonly string[]]) => sorted(names) !== sorted(namesOf(saved[name])))
+      .map(([name, names]: [string, readonly string[]]) => [name, names.join(",")]),
   );
 }
 

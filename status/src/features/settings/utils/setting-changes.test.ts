@@ -12,7 +12,13 @@ describe("changedSettings", () => {
 
 describe("roleSkillSettings", () => {
   it("스킬 이름들을 쉼표로 잇는다", () => {
-    expect(roleSkillSettings({ WORKER_SKILLS: ["a", "b"], TESTER_SKILLS: [] })).toEqual({ WORKER_SKILLS: "a,b", TESTER_SKILLS: "" });
+    expect(roleSkillSettings({ WORKER_SKILLS: ["a", "b"], TESTER_SKILLS: [] }, { TESTER_SKILLS: "x" }))
+      .toEqual({ WORKER_SKILLS: "a,b", TESTER_SKILLS: "" });
+  });
+
+  it("저장된 값과 같은 스킬을 고른 역할은 뺀다. 순서와 빈칸은 따지지 않는다", () => {
+    expect(roleSkillSettings({ WORKER_SKILLS: [], TESTER_SKILLS: ["b", "a"], REVIEWER_SKILLS: ["a"] }, { TESTER_SKILLS: "a, b", REVIEWER_SKILLS: "a,b" }))
+      .toEqual({ REVIEWER_SKILLS: "a" });
   });
 });
 
