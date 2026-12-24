@@ -5,8 +5,6 @@ import styles from "@styles/components/ui/icon.module.css";
 export enum IconName {
   HOME = "home",
   ISSUES = "issues",
-  RUNS = "runs",
-  PULLS = "pulls",
   TIMELINE = "timeline",
   AUTOMATION = "automation",
   TOKEN = "token",
@@ -28,8 +26,6 @@ export enum IconName {
 const PATHS: Record<IconName, string> = {
   [IconName.HOME]: "M3 10.5 12 3l9 7.5M5 9v11h14V9",
   [IconName.ISSUES]: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 8v4M12 16h.01",
-  [IconName.RUNS]: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM10 8.5l5 3.5-5 3.5Z",
-  [IconName.PULLS]: "M6 3v12M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 15V8a2 2 0 0 0-2-2h-4M14 3l-3 3 3 3",
   [IconName.TIMELINE]: "M3 5h8M7 12h10M10 19h11M3 3v18",
   [IconName.AUTOMATION]: "M13 2 4 14h7l-1 8 9-12h-7Z",
   [IconName.TOKEN]: "M15 7a4 4 0 1 1-3.5 6L4 20.5 3.5 17l2-2-1.5-1.5 2-2 1.5 1.5 2.5-2.5A4 4 0 0 1 15 7ZM16 8h.01",

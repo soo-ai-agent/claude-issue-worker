@@ -29,8 +29,6 @@ import { NewIssueRoute } from "@/app/routes/issues/new";
 import { LogListRoute } from "@/app/routes/logs/list";
 import { LogViewerRoute } from "@/app/routes/logs/viewer";
 import { PersonRoute } from "@/app/routes/issues/person";
-import { PullRequestListRoute } from "@/app/routes/pulls";
-import { RunListRoute } from "@/app/routes/runs";
 import { SettingsAgentRoute } from "@/app/routes/settings/agent";
 import { SettingsAutomationRoute } from "@/app/routes/settings/automation";
 import { SettingsMcpRoute } from "@/app/routes/settings/mcp";
@@ -65,7 +63,7 @@ import { RouteError } from "@/components/errors/route-error";
 import { NowLayout } from "@/app/routes/now-layout";
 import { AppLayout } from "@/components/layouts/app-layout";
 import {
-  AUTOMATION_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, NEW_ISSUE_PATH, SETTINGS_SYSTEM_PATH, SKILLS_LIST_PATH, TIMELINE_PATH, TOKEN_PATH,
+  AUTOMATION_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, LOGS_PATH, NEW_ISSUE_PATH, SETTINGS_SYSTEM_PATH, SKILLS_LIST_PATH, TIMELINE_PATH, TOKEN_PATH,
   filesPathOfIssueCode, issueNumberOfBranch, issuePath, workspacePath,
 } from "@/config/dashboard";
 import { flowStageOf } from "@/features/dashboard/utils/flow-stage";
@@ -102,6 +100,11 @@ function requireFlowStage({ params }: LoaderFunctionArgs): null {
 /** 옮긴 주소입니다. 즐겨찾기와 예전 링크가 같은 화면으로 열리게 새 주소로 넘깁니다. */
 function moved(to: (params: LoaderFunctionArgs["params"]) => string): (args: LoaderFunctionArgs) => Response {
   return ({ params }: LoaderFunctionArgs): Response => redirect(to(params));
+}
+
+/** 다른 메뉴로 합친 화면의 주소입니다. 아래 주소(/runs/…)는 버리고 ? 뒤는 그대로 들고 넘깁니다. */
+function merged(to: string): (args: LoaderFunctionArgs) => Response {
+  return ({ request }: LoaderFunctionArgs): Response => redirect(`${to}${new URL(request.url).search}`);
 }
 
 // GitHub Pages 는 하위 주소를 index.html 로 돌려주지 않으므로 # 뒤에 경로를 둔다
@@ -164,7 +167,6 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                   },
                 ],
               },
-              { path: "runs", Component: RunListRoute },
               {
                 path: "logs",
                 children: [
@@ -172,7 +174,6 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                   { path: ":role/:run", Component: LogViewerRoute },
                 ],
               },
-              { path: "pulls", Component: PullRequestListRoute },
               { path: "timeline", Component: TimelineRoute },
               { path: "automation", Component: AutomationRoute },
               { path: "how", Component: HowRoute },
@@ -251,6 +252,9 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
       { path: "control/new-issue", loader: moved(() => NEW_ISSUE_PATH) },
       { path: "control/token", loader: moved(() => TOKEN_PATH) },
       { path: "platform", loader: moved(() => SETTINGS_SYSTEM_PATH) },
+      // 「실행」 메뉴는 「로그」로, 「PR」 메뉴는 「이슈」로 합쳤다
+      { path: "runs/*", loader: merged(LOGS_PATH) },
+      { path: "pulls/*", loader: merged(ISSUES_PATH) },
     ],
   },
 ]);
