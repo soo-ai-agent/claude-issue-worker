@@ -50,19 +50,22 @@ function TestItem({ test }: { readonly test: CatalogTest }): JSX.Element {
   );
 }
 
+// 테스트가 이보다 많은 파일은 접어 두고, 눌러서 편다
+const OPEN_LIMIT: number = 10;
+
 function FileCard({ file }: { readonly file: CatalogFile }): JSX.Element {
   return (
-    <section className={styles.file}>
-      <h4 className={styles.fileHead}>
-        <span><span className={styles.label}>파일</span> <span className={styles.path}>{file.path}</span></span>
+    <details className={styles.file} open={file.tests.length <= OPEN_LIMIT}>
+      <summary className={styles.fileHead}>
+        <h4><span className={styles.label}>파일</span> <span className={styles.path}>{file.path}</span></h4>
         <span className={styles.count}>테스트 <span className="data-muted">{file.tests.length}</span>개</span>
-      </h4>
+      </summary>
       <ul className={styles.tests}>{file.tests.map((test: CatalogTest, index: number) => <TestItem key={index} test={test} />)}</ul>
       <details className={styles.code}>
         <summary>이 파일의 코드 보기<span className="sr-only"> — {file.path}</span></summary>
         <pre tabIndex={0}>{file.text}</pre>
       </details>
-    </section>
+    </details>
   );
 }
 
@@ -84,7 +87,7 @@ function StepsNote({ catalog, total, described }: { readonly catalog: TestCatalo
             : <>지금 <span className="data-muted">{described}</span>개에 적혀 있고, 나머지는 테스터가 그 테스트를 새로 쓰거나 고칠 때 적어요.</>}
         {catalog.unmatched.length === 0
           ? null
-          : <> 테스트 이름과 맞지 않아 붙이지 못한 설명 <span className="data-muted">{catalog.unmatched.length}</span>개는 맨 아래에 모았어요.</>}
+          : <> 테스트 이름과 맞지 않아 붙이지 못한 설명 <span className="data-muted">{catalog.unmatched.length}</span>개는 맨 아래에 접어 두었어요.</>}
       </p>
     </>
   );
@@ -152,6 +155,7 @@ export function TestCatalogRoute(): JSX.Element {
         : null}
       <p className={page.muted}>
         이 저장소에 지금 있는 테스트를 파일마다 묶어 보여요. 테스터가 PR 을 확인할 때마다 돌려요.
+        {files.some((file: CatalogFile) => file.tests.length > OPEN_LIMIT) ? " 테스트가 많은 파일은 접혀 있어요. 파일 이름 줄을 누르면 펴져요." : null}
         {tests.some((test: CatalogTest) => test.groups.length > 0) ? " 이름 앞의 옅은 글씨는 그 테스트가 속한 묶음 이름이에요." : null}
         {tests.some((test: CatalogTest) => test.isSkipped) ? " 「건너뜀」이 붙은 테스트는 코드에서 꺼 둔 것이라 돌지 않아요." : null}
       </p>
@@ -170,11 +174,9 @@ export function TestCatalogRoute(): JSX.Element {
       {catalog.unmatched.length === 0
         ? null
         : (
-          <Section
-            title={`테스트 이름과 맞지 않은 설명 ${catalog.unmatched.length}개`}
-            description="테스터가 최근 보고에 적었지만 위의 테스트 하나와 이름이 맞지 않는 줄이에요. 여러 테스트를 한 줄로 묶어 적었거나, 이름이 같은 테스트가 여럿이거나, 아직 기본 브랜치에 들어오지 않은 테스트일 수 있어요."
-            card={false}
-          >
+          <details className={styles.others}>
+            <summary>테스트 이름과 맞지 않은 설명 <span className="data-muted">{catalog.unmatched.length}</span>개</summary>
+            <p className={page.muted}>테스터가 최근 보고에 적었지만 위의 테스트 하나와 이름이 맞지 않는 줄이에요. 여러 테스트를 한 줄로 묶어 적었거나, 이름이 같은 테스트가 여럿이거나, 아직 기본 브랜치에 들어오지 않은 테스트일 수 있어요.</p>
             <ul className={`${styles.file} ${styles.tests}`}>
               {catalog.unmatched.map((row: ReportStep, index: number) => (
                 <li key={index} className={styles.test}>
@@ -183,7 +185,7 @@ export function TestCatalogRoute(): JSX.Element {
                 </li>
               ))}
             </ul>
-          </Section>
+          </details>
         )}
       {catalog.others.length === 0
         ? null

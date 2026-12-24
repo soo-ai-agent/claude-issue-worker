@@ -15,6 +15,7 @@
   padding: 12px var(--space-3);
 }
 
+/* 파일 이름 줄. 누르면 그 파일의 테스트 목록을 접고 편다 */
 .fileHead {
   display: flex;
   flex-wrap: wrap;
@@ -27,6 +28,37 @@
   background: var(--surface-sunken);
   font-size: 13px;
   font-weight: 500;
+  cursor: pointer;
+}
+
+.file:not([open]) > .fileHead {
+  border-bottom: 0;
+}
+
+.fileHead:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.fileHead h4 {
+  flex: 1 1 20ch;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+}
+
+/* flex 로 두면 브라우저의 세모가 사라져 직접 그린다 */
+.fileHead h4::before {
+  content: "▶";
+  display: inline-block;
+  width: 1.6em;
+  font-size: 0.75em;
+  color: var(--ink-2);
+}
+
+.file[open] > .fileHead h4::before {
+  content: "▼";
 }
 
 /* 파일 경로는 저장소에서 온 글이라 데이터 색 */
@@ -161,4 +193,11 @@
   margin: var(--space-1) 0 0;
   padding-left: 22px;
   font-size: 12px;
+}
+
+/* 접어 둔 「맞지 않은 설명」 목록은 파일 카드와 같은 틀이라 들여쓰지 않는다 */
+.others > ul.file {
+  margin-top: var(--space-2);
+  padding-left: 0;
+  font-size: inherit;
 }
