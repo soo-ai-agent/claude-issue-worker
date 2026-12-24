@@ -65,13 +65,26 @@ import { NowLayout } from "@/app/routes/now-layout";
 import { AppLayout } from "@/components/layouts/app-layout";
 import {
   AUTOMATION_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, NEW_ISSUE_PATH, SETTINGS_SYSTEM_PATH, SKILLS_LIST_PATH, TIMELINE_PATH, TOKEN_PATH,
-  filesPathOfIssueCode, issuePath, workspacePath,
+  filesPathOfIssueCode, issueNumberOfBranch, issuePath, workspacePath,
 } from "@/config/dashboard";
 import { loadToken } from "@/lib/token";
 
 function requireToken(): null {
   if (loadToken() === "") {
     throw redirect(TOKEN_PATH);
+  }
+  return null;
+}
+
+/** 맞는 화면이 없는 주소입니다. 가까운 오류 화면(RouteError)이 메뉴를 남긴 채 「이 주소에 맞는 화면이 없어요」를 보여 줍니다. */
+function notFound(): never {
+  throw new Response(null, { status: 404 });
+}
+
+/** 주소의 이슈 번호가 숫자가 아니면 GitHub 에 묻지 않고 없는 주소로 알립니다. */
+function requireIssueNumber({ params }: LoaderFunctionArgs): null {
+  if (issueNumberOfBranch(`claude/issue-${params.issueNumber}`) === null) {
+    notFound();
   }
   return null;
 }
@@ -113,6 +126,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                   { path: "new", Component: NewIssueRoute },
                   {
                     path: ":issueNumber",
+                    loader: requireIssueNumber,
                     Component: IssueLayout,
                     children: [
                       { index: true, loader: moved((params) => issuePath(Number(params.issueNumber), "overview")) },
@@ -208,6 +222,8 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                   { path: "mcp", Component: SettingsMcpRoute },
                 ],
               },
+              // 없는 주소(없는 탭 포함). 앱 셸 안에서 알려 메뉴가 남는다
+              { path: "*", loader: notFound },
             ],
           },
           { path: "token", Component: TokenRoute },

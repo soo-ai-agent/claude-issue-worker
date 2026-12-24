@@ -7,7 +7,7 @@ import { EngineLabel } from "@/config/engine";
 import type { ChangedFile } from "@/features/workspace/types/workspace";
 import type { IssueChange, IssueDetail, NewIssue } from "@/types/dashboard";
 import type {
-  Comment, Commit, CommitDetail, CommitFile, Issue, IssueEvent, PullRequest, Repository, WorkflowRun,
+  Comment, Commit, CommitDetail, CommitFile, Issue, IssueEvent, PullRequest, Repository,
 } from "@/types/github";
 
 const ISSUES_PATH: string = "/issues";
@@ -54,23 +54,17 @@ function fetchEvents(number: number): Promise<IssueEvent[]> {
 export async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail> {
   const owner: string = REPOSITORY.split("/")[0];
   const branch: string = branchOfIssue(issueNumber);
-  const issueRequest: Promise<Issue> = api.get<Issue>(`${ISSUES_PATH}/${issueNumber}`);
-  const commentsRequest: Promise<Comment[]> = fetchComments(issueNumber);
-  const eventsRequest: Promise<IssueEvent[]> = fetchEvents(issueNumber);
-  const pullRequestsRequest: Promise<PullRequest[]> = api.get<PullRequest[]>(
-    `/pulls?head=${owner}:${encodeURIComponent(branch)}&state=all&per_page=1`,
-  );
-  const runsRequest: Promise<WorkflowRun[]> = fetchRoleRuns();
-  const repositoryRequest: Promise<Repository> = api.get<Repository>("");
-
-  const pullRequests: PullRequest[] = await pullRequestsRequest;
-  const repository: Repository = await repositoryRequest;
-  const issueParts = {
-    issue: await issueRequest,
-    comments: await commentsRequest,
-    issueEvents: await eventsRequest,
-    runs: await runsRequest,
-  };
+  // 함께 보낸 요청은 Promise.all 로 한꺼번에 기다린다. 하나씩 기다리면 먼저 실패한 요청을 아무도 받지 않아
+  // 없는 이슈(404)에서 「잡히지 않은 오류」가 요청 수만큼 브라우저에 남는다
+  const [issue, comments, issueEvents, pullRequests, runs, repository] = await Promise.all([
+    api.get<Issue>(`${ISSUES_PATH}/${issueNumber}`),
+    fetchComments(issueNumber),
+    fetchEvents(issueNumber),
+    api.get<PullRequest[]>(`/pulls?head=${owner}:${encodeURIComponent(branch)}&state=all&per_page=1`),
+    fetchRoleRuns(),
+    api.get<Repository>(""),
+  ]);
+  const issueParts = { issue: issue, comments: comments, issueEvents: issueEvents, runs: runs };
 
   if (pullRequests.length === 0) {
     return {
@@ -82,19 +76,20 @@ export async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail
     };
   }
   const number: number = pullRequests[0].number;
-  // 목록에는 mergeable 이 없어 PR 하나를 다시 읽는다
-  const pullRequestRequest: Promise<PullRequest> = api.get<PullRequest>(`/pulls/${number}`);
-  const pullRequestCommentsRequest: Promise<Comment[]> = fetchComments(number);
-  const pullRequestEventsRequest: Promise<IssueEvent[]> = fetchEvents(number);
-  // 병합되면 커밋이 기준 브랜치에 들어가 비교가 비고, 정리가 브랜치를 지우면 404 가 난다. PR 의 커밋은 남는다
-  const commitsRequest: Promise<Commit[]> = api.get<Commit[]>(`/pulls/${number}/commits?per_page=100`);
-  const pullRequest: PullRequest = await pullRequestRequest;
+  const [pullRequest, pullRequestComments, pullRequestEvents, commits] = await Promise.all([
+    // 목록에는 mergeable 이 없어 PR 하나를 다시 읽는다
+    api.get<PullRequest>(`/pulls/${number}`),
+    fetchComments(number),
+    fetchEvents(number),
+    // 병합되면 커밋이 기준 브랜치에 들어가 비교가 비고, 정리가 브랜치를 지우면 404 가 난다. PR 의 커밋은 남는다
+    api.get<Commit[]>(`/pulls/${number}/commits?per_page=100`),
+  ]);
   return {
     ...issueParts,
     pullRequest: pullRequest,
-    pullRequestComments: await pullRequestCommentsRequest,
-    pullRequestEvents: await pullRequestEventsRequest,
-    commits: await commitsRequest,
+    pullRequestComments: pullRequestComments,
+    pullRequestEvents: pullRequestEvents,
+    commits: commits,
   };
 }
 
