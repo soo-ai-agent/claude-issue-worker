@@ -6,6 +6,7 @@ import {
   AUTOMATION_PATH, BRAIN_PATH, EVAL_PATH, FILES_PATH, HOME_PATH, HOW_PATH, ISSUES_PATH, LOGS_PATH, PULLS_PATH, REPOSITORY, RUNS_PATH, SETTINGS_PATH, SKILLS_PATH,
   TESTS_PATH, TIMELINE_PATH, TOKEN_PATH, WORKSPACE_PATH,
 } from "@/config/dashboard";
+import { loadFolded, saveFolded } from "@/lib/fold";
 import { DARK_QUERY, ThemeMode, applyThemeMode, loadThemeMode, saveThemeMode } from "@/lib/theme";
 import styles from "@styles/components/layouts/app-layout.module.css";
 
@@ -27,9 +28,18 @@ const MENU: readonly { readonly to: string; readonly label: string; readonly ico
   { to: SETTINGS_PATH, label: "설정", icon: IconName.SETTINGS },
 ];
 
+const MENU_FOLD_KEY: string = "claude-dashboard-menu-folded";
+
 export function AppLayout(): JSX.Element {
+  // 왼쪽 메뉴를 아이콘만 남기고 접었는지. 본문을 넓게 보려고 접는다. 좁은 화면(위쪽 가로 메뉴)에서는 CSS 가 이 값을 쓰지 않는다
+  // ponytail: 다른 탭에서 접어도 이 탭은 따라 접지 않는다. 새로 고치면 맞춰진다
+  const [isMenuFolded, setIsMenuFolded] = useState<boolean>(() => loadFolded(MENU_FOLD_KEY));
+  // 접힌 띠에는 글자가 보이지 않아 마우스를 올리면 이름이 뜨게 한다. 읽어 주는 이름은 안의 글자 그대로다
+  const titleOf = (label: string): string | undefined => (isMenuFolded ? label : undefined);
+  const foldLabel: string = isMenuFolded ? "메뉴 펴기" : "메뉴 접기";
+
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-folded={isMenuFolded ? "" : undefined}>
       {/* 키보드로 들어온 사람이 메뉴 열다섯 칸을 건너 바로 본문으로 갈 수 있게 한다. 누르기 전에는 숨어 있다 */}
       <a className={styles.skipLink} href="#main" onClick={(event): void => {
         // 해시 주소를 쓰는 라우터라 #main 으로 주소를 바꾸지 않고 본문에 포커스만 옮긴다
@@ -41,20 +51,35 @@ export function AppLayout(): JSX.Element {
           <span className={styles.product}>Claude 대시보드</span>
           <span className={styles.repository}>{REPOSITORY}</span>
         </h1>
-        <nav className={styles.menu} aria-label="주 메뉴">
+        <nav id="main-menu" className={styles.menu} aria-label="주 메뉴">
           {MENU.map((item) => (
-            <NavLink key={item.to} className={styles.menuLink} to={item.to} end={item.to === HOME_PATH}>
+            <NavLink key={item.to} className={styles.menuLink} to={item.to} end={item.to === HOME_PATH} title={titleOf(item.label)}>
               <Icon name={item.icon} />
-              {item.label}
+              <span className={styles.menuText}>{item.label}</span>
             </NavLink>
           ))}
         </nav>
         <div className={styles.bottom}>
           <ThemeSwitch />
-          <NavLink className={styles.menuLink} to={TOKEN_PATH}>
+          <NavLink className={styles.menuLink} to={TOKEN_PATH} title={titleOf("토큰")}>
             <Icon name={IconName.TOKEN} />
-            토큰
+            <span className={styles.menuText}>토큰</span>
           </NavLink>
+          {/* 접어도 같은 버튼이 그 자리에 남아 키보드 포커스를 잃지 않는다 */}
+          <button
+            type="button"
+            className={styles.foldButton}
+            aria-expanded={!isMenuFolded}
+            aria-controls="main-menu"
+            title={titleOf(foldLabel)}
+            onClick={(): void => {
+              setIsMenuFolded(!isMenuFolded);
+              saveFolded(MENU_FOLD_KEY, !isMenuFolded);
+            }}
+          >
+            <Icon name={isMenuFolded ? IconName.UNFOLD : IconName.FOLD} />
+            <span className={styles.menuText}>{foldLabel}</span>
+          </button>
         </div>
       </header>
       <main id="main" className={styles.main} tabIndex={-1}>
