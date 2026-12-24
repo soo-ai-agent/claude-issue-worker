@@ -23,6 +23,12 @@ export function isRefusal(error: Error): boolean {
   return error instanceof InputError || error instanceof ApiError && REFUSAL_STATUSES.includes(error.status);
 }
 
+/** 토큰이 맞고 요청도 거절되지 않았는데 GitHub 쪽에서 실패한 오류(5xx 등)인지 봅니다. 토큰을 다시 넣어도 낫지 않아요. */
+export function isServerFailure(error: Error): boolean {
+  return error instanceof ApiError && error.status !== 0 && error.status !== 401
+    && !isRateLimit(error) && !isNoAccess(error) && !isRefusal(error);
+}
+
 /**
  * 오류를 화면에 보일 문장으로 바꿉니다.
  *
@@ -52,5 +58,6 @@ export function getErrorMessage(error: Error): string {
   if (isRefusal(error)) {
     return `GitHub 이 거절했어요 (${error.status}): ${error.reason || "이유를 받지 못했어요"}`;
   }
-  return `GitHub 에서 읽지 못했어요 (${error.status}).`;
+  // 읽기와 쓰기(저장, 보내기)가 함께 쓰는 문장이라 「읽지 못했어요」라고 하지 않는다
+  return `GitHub 이 요청을 처리하지 못했어요 (${error.status}). 잠시 뒤 다시 해 주세요.`;
 }
