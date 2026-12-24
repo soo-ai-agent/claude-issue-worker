@@ -33,7 +33,7 @@ export function IssueWorkRoute(): JSX.Element {
       card={false}
       divided
       title="할 일과 커밋"
-      description="계획의 할 일마다 일꾼이 올린 커밋을 묶어 보여 줘요. 커밋을 펼치면 바뀐 파일이 나오고, 「변경 보기」는 그 커밋의 페이지로 가요."
+      description="계획의 할 일마다 일꾼이 올린 커밋을 묶어 보여 줘요. 「변경 보기」를 누르면 그 커밋이 바꾼 파일과 줄을 볼 수 있어요."
     >
       {rounds.length === 0
         ? (

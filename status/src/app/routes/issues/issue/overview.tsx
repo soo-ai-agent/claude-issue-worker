@@ -17,6 +17,8 @@ import type { Comment, WorkflowRun } from "@/types/github";
 import styles from "@styles/app/routes/issues/issue/overview.module.css";
 
 const RESULT_START: string = "🤖 Claude 실행 결과";
+// 일꾼 보고 끝의 「바뀐 코드」 절(커밋별 diff)은 커밋 탭이 보여 주므로 개요에서는 그 앞까지만 그린다. logs.ts 와 같은 절 제목
+const CODE_SECTION_START: string = "\n## 바뀐 코드\n";
 
 /** 멈춤 알림의 첫 줄에서 머리 표시(⚠️, #)를 떼어 한 줄로 돌려줍니다. */
 function firstLineOfStop(comment: Comment): string {
@@ -29,6 +31,9 @@ export function IssueOverviewRoute(): JSX.Element {
   const run: WorkflowRun | null = unfinishedRunOfDetail(detail);
   const comments: Comment[] = commentsOfIssueAndPullRequest(detail);
   const result: Comment | undefined = comments.findLast((comment: Comment) => comment.body.startsWith(RESULT_START));
+  const shownResult: Comment | undefined = result === undefined
+    ? undefined
+    : { ...result, body: result.body.split(CODE_SECTION_START)[0] };
   const isClosed: boolean = detail.issue.state === "closed";
   const activity: Comment | undefined = activityOfRun(comments, run);
   // 마지막 실행 결과보다 나중에 남은 멈춤 알림만 아직 사람이 볼 일로 친다
@@ -59,11 +64,14 @@ export function IssueOverviewRoute(): JSX.Element {
       </Section>
       <Section card={false} divided title="마지막 실행 결과" description="Claude 가 마지막으로 일을 마치고 남긴 보고예요.">
         <CommentList
-          comments={result === undefined ? [] : [result]}
+          comments={shownResult === undefined ? [] : [shownResult]}
           compactEmpty
           emptyTitle={isClosed ? "실행 결과 보고 없이 닫힌 이슈예요." : "아직 실행 결과 보고가 없어요."}
           emptyDescription={isClosed ? undefined : "일꾼이 한 차례 일을 마치면 한 일, 바뀐 파일, 못 한 것을 정리해 남겨요."}
         />
+        {result !== undefined && result.body.includes(CODE_SECTION_START)
+          ? <p className={styles.more}>바뀐 코드는 <Link to={issuePath(detail.issue.number, "commits")}>커밋 탭</Link>에서 볼 수 있어요.</p>
+          : null}
       </Section>
       <CommentForm issue={detail.issue} />
     </>

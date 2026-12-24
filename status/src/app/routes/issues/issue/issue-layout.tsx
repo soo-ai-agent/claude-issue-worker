@@ -41,8 +41,8 @@ function verdictOfIssue(state: StageState, pullRequest: PullRequest | null): str
     return stageSentence(state);
   }
   return pullRequest.merged_at === null
-    ? `닫혔어요 · PR #${pullRequest.number} 은 병합되지 않았어요`
-    : `닫혔어요 · PR #${pullRequest.number} 병합됨`;
+    ? `PR #${pullRequest.number} 은 병합되지 않았어요`
+    : `PR #${pullRequest.number} 병합됨`;
 }
 
 function IssueTime({ time }: { time: string }): JSX.Element {
@@ -113,7 +113,7 @@ export function IssueLayout(): JSX.Element {
                     <dd>
                       {detail.pullRequest === null
                         ? <NoValue />
-                        : <a href={detail.pullRequest.html_url}>#{detail.pullRequest.number} {detail.pullRequest.title}</a>}
+                        : <a href={detail.pullRequest.html_url} title={detail.pullRequest.title}>#{detail.pullRequest.number}</a>}
                     </dd>
                   </>
               )}

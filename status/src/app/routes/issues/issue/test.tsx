@@ -1,13 +1,14 @@
 import type { JSX } from "react";
-import { useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
+import { issuePath } from "@/config/dashboard";
 import { CommentList } from "@/features/dashboard/components/comment-list";
-import { CommitItem } from "@/features/dashboard/components/commit-item";
 import { pullRequestNumbers, testRunsOfIssue } from "@/features/dashboard/utils/stage";
 import { isTestComment, isTesterCommit } from "@/features/dashboard/utils/work-rounds";
 import type { IssueDetail } from "@/types/dashboard";
 import type { Commit, WorkflowRun } from "@/types/github";
+import styles from "@styles/app/routes/issues/issue/test.module.css";
 
 export function IssueTestRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
@@ -33,11 +34,13 @@ export function IssueTestRoute(): JSX.Element {
             : "일꾼이 PR 을 올리면 테스터가 테스트를 쓰고 돌려 결과를 남겨요."}
         />
       </Section>
+      {/* 테스터가 올린 커밋의 내용은 커밋 탭이 보여 준다. 여기서는 몇 개인지와 가는 길만 둔다 */}
       {testerCommits.length > 0
         ? (
-          <Section card={false} divided title="테스터가 올린 커밋" description="눌러서 펼치면 커밋이 바꾼 파일을 볼 수 있어요.">
-            {testerCommits.map((commit: Commit) => <CommitItem key={commit.sha} commit={commit} issueNumber={detail.issue.number} />)}
-          </Section>
+          <p className={styles.more}>
+            테스터가 올린 커밋 <span className="data">{testerCommits.length}</span>개는{" "}
+            <Link to={issuePath(detail.issue.number, `commits/${testerCommits[0].sha}`)}>커밋 탭에서 보기</Link>
+          </p>
         )
         : null}
     </>
