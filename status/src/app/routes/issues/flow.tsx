@@ -8,7 +8,7 @@ import { RefetchFailure } from "@/components/query/refetch-failure";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
-import { ISSUES_PATH, ISSUES_PERSON_PATH, issuesFlowStagePath } from "@/config/dashboard";
+import { ISSUES_PERSON_PATH, issuesFlowStagePath } from "@/config/dashboard";
 import { type IssueCard as IssueCardData, Stage } from "@/features/dashboard/types/stage";
 import { FLOW_STAGES, STAGE_TEXT, createCards } from "@/features/dashboard/utils/stage";
 import type { Board } from "@/types/dashboard";
@@ -30,7 +30,7 @@ function FlowColumn({ stage, cards }: { stage: Stage; cards: readonly IssueCardD
       {(isClosed ? stageCards.slice(0, RECENT_CLOSED_COUNT) : stageCards)
         .map((card: IssueCardData) => <IssueCard key={card.issue.number} card={card} />)}
       {isClosed && stageCards.length > RECENT_CLOSED_COUNT
-        ? <Link className={styles.more} to={ISSUES_PATH}>모두 보기 (<span className="data">{stageCards.length}</span>)</Link>
+        ? <Link className={styles.more} to={issuesFlowStagePath(Stage.CLOSED)}>모두 보기 (<span className="data">{stageCards.length}</span>)</Link>
         : null}
     </section>
   );

@@ -126,7 +126,6 @@ export function DraftsRoute(): JSX.Element {
           <button type="button" data-variant="danger" disabled={picked.length === 0} onClick={(): void => setIsConfirming(true)}>
             고른 대화 지우기
           </button>
-          <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>새 대화</Link>
         </div>
       </div>
       {remove.isError && !isConfirming ? <QueryErrorNotice error={remove.error} /> : null}

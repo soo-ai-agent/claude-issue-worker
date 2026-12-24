@@ -27,10 +27,10 @@ export function IssuesLayout(): JSX.Element {
   const cards: IssueCard[] = board === undefined ? [] : createCards(board);
   const people: number = personItems(cards).length;
   const openCount: number = cards.filter((card: IssueCard) => card.state.stage !== Stage.CLOSED).length;
-  // 열자마자 현황을 알게 열린/닫힌 수로 한 문장을 쓴다. 사람 확인 수는 탭에 있어 있다는 것만 알린다
+  // 열자마자 현황을 알게 열린/닫힌 수로 한 문장을 쓴다. 사람 확인 수는 탭 이름에 있다
   const summary: string = board === undefined
     ? "claude 라벨이 붙은 이슈를 모아 봐요."
-    : `열린 이슈 ${openCount}개, 닫힌 이슈 ${cards.length - openCount}개예요.${people > 0 ? " 사람 확인을 기다리는 이슈가 있어요." : ""}`;
+    : `열린 이슈 ${openCount}개, 닫힌 이슈 ${cards.length - openCount}개예요.`;
   const menu: readonly SubMenuItem[] = [
     { to: ISSUES_PATH, label: "목록" },
     // 단계 하나를 보는 화면(/issues/flow/<단계>)도 이 탭 아래다
