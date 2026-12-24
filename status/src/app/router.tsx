@@ -8,6 +8,7 @@ import { HomeRoute } from "@/app/routes/home";
 import { HowRoute } from "@/app/routes/how";
 import { DraftsRoute } from "@/app/routes/issues/drafts";
 import { FlowRoute } from "@/app/routes/issues/flow";
+import { FlowStageRoute } from "@/app/routes/issues/flow-stage";
 import { IssueActivityRoute } from "@/app/routes/issues/issue/activity";
 import { IssueEditRoute } from "@/app/routes/issues/issue/edit";
 import { IssueLayout } from "@/app/routes/issues/issue/issue-layout";
@@ -67,6 +68,7 @@ import {
   AUTOMATION_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, NEW_ISSUE_PATH, SETTINGS_SYSTEM_PATH, SKILLS_LIST_PATH, TIMELINE_PATH, TOKEN_PATH,
   filesPathOfIssueCode, issueNumberOfBranch, issuePath, workspacePath,
 } from "@/config/dashboard";
+import { flowStageOf } from "@/features/dashboard/utils/flow-stage";
 import { loadToken } from "@/lib/token";
 
 function requireToken(): null {
@@ -84,6 +86,14 @@ function notFound(): never {
 /** 주소의 이슈 번호가 숫자가 아니면 GitHub 에 묻지 않고 없는 주소로 알립니다. */
 function requireIssueNumber({ params }: LoaderFunctionArgs): null {
   if (issueNumberOfBranch(`claude/issue-${params.issueNumber}`) === null) {
+    notFound();
+  }
+  return null;
+}
+
+/** 주소의 단계 이름이 흐름에 없는 단계면 없는 주소로 알립니다. */
+function requireFlowStage({ params }: LoaderFunctionArgs): null {
+  if (flowStageOf(params.stage) === null) {
     notFound();
   }
   return null;
@@ -119,6 +129,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                     children: [
                       { index: true, Component: IssueListRoute },
                       { path: "flow", Component: FlowRoute },
+                      { path: "flow/:stage", loader: requireFlowStage, Component: FlowStageRoute },
                       { path: "person", Component: PersonRoute },
                       { path: "drafts", Component: DraftsRoute },
                     ],

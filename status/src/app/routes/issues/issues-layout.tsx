@@ -33,7 +33,8 @@ export function IssuesLayout(): JSX.Element {
     : `열린 이슈 ${openCount}개, 닫힌 이슈 ${cards.length - openCount}개예요.${people > 0 ? " 사람 확인을 기다리는 이슈가 있어요." : ""}`;
   const menu: readonly SubMenuItem[] = [
     { to: ISSUES_PATH, label: "목록" },
-    { to: ISSUES_FLOW_PATH, label: "단계별 흐름" },
+    // 단계 하나를 보는 화면(/issues/flow/<단계>)도 이 탭 아래다
+    { to: ISSUES_FLOW_PATH, label: "단계별 흐름", isActive: (pathname: string): boolean => pathname.startsWith(ISSUES_FLOW_PATH) },
     { to: ISSUES_PERSON_PATH, label: withCount("사람 확인 필요", people) },
     { to: DRAFTS_PATH, label: withCount("초안 대화", openDrafts) },
   ];

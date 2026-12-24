@@ -29,6 +29,18 @@ export const MODULE_TEXT: Record<Stage, string> = {
   [Stage.PERSON]: "사람",
 };
 
+// 단계마다 누가 무엇을 하는지. 자동화 화면의 흐름 그림과 「단계별 흐름」의 단계 화면이 함께 쓴다
+export const STAGE_DESCRIPTION: Record<Stage, string> = {
+  [Stage.QUEUE]: "claude 라벨이 붙은 이슈를 하나 골라 일꾼에게 넘겨요. 한 번에 한 이슈만 맡겨요.",
+  [Stage.WORK]: "코드를 고쳐 브랜치에 올리고 PR 을 만들어요.",
+  [Stage.TEST]: "완료 기준으로 테스트를 쓰고 돌려요. 실패하면 일꾼을 다시 불러요.",
+  [Stage.REVIEW]: "완료 기준과 구현을 대조해요. 고칠 곳이 있으면 일꾼을 다시 불러요.",
+  [Stage.CI]: "PR 의 CI 를 봐요. 실패하면 일꾼에게 고치게 하고, 통과하면 병합 관문을 봐요.",
+  [Stage.MERGE]: "관문 결과를 보고 사람이 병합하면 이슈가 닫혀요. 자동 병합을 켜면 관문을 지난 PR 은 엔진이 병합해요.",
+  [Stage.CLOSED]: "병합되거나 사람이 닫은 이슈예요. 최근 30개까지 보여요.",
+  [Stage.PERSON]: "재작업이 상한(.github/claude.yml 의 CLAUDE_MAX_ROUNDS, 기본 3번)을 넘거나 실행이 실패하면 멈추고 사람을 기다려요.",
+};
+
 export const FLOW_STAGES: readonly Stage[] = [
   Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI, Stage.MERGE, Stage.CLOSED,
 ];

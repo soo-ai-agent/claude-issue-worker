@@ -99,6 +99,16 @@ export function issuePath(issueNumber: number, tab: string): string {
 }
 
 /**
+ * 「단계별 흐름」에서 단계 하나를 보는 화면의 주소를 돌려줍니다.
+ *
+ * @param stage - 단계 이름(Stage 값). 예: "work".
+ * @returns 라우터 경로.
+ */
+export function issuesFlowStagePath(stage: string): string {
+  return `${ISSUES_FLOW_PATH}/${stage}`;
+}
+
+/**
  * 작업 공간 화면의 주소를 돌려줍니다.
  *
  * @param name - 작업 공간 이름.
