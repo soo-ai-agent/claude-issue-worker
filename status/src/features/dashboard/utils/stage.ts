@@ -29,7 +29,7 @@ export const MODULE_TEXT: Record<Stage, string> = {
   [Stage.PERSON]: "사람",
 };
 
-// 단계마다 누가 무엇을 하는지. 자동화 화면의 흐름 그림과 「단계별 흐름」의 단계 화면이 함께 쓴다
+// 단계마다 누가 무엇을 하는지. 「단계별 흐름」의 단계 화면이 쓴다
 export const STAGE_DESCRIPTION: Record<Stage, string> = {
   [Stage.QUEUE]: "claude 라벨이 붙은 이슈를 하나 골라 일꾼에게 넘겨요. 한 번에 한 이슈만 맡겨요.",
   [Stage.WORK]: "코드를 고쳐 브랜치에 올리고 PR 을 만들어요.",

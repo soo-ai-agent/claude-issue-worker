@@ -1,4 +1,4 @@
-/* 켜짐·꺼짐 표시와 그 뜻, 마지막 착수를 한 줄에 둔다 */
+/* 켜짐·꺼짐 표시와 그 뜻을 한 줄에 둔다 */
 .statusText {
   display: flex;
   flex-wrap: wrap;
@@ -9,19 +9,8 @@
   color: var(--ink-2);
 }
 
-.lastRun {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-/* 흐름 그림 아래 덧붙이는 규칙 */
-.notes {
+/* 상태 아래, 단계를 보러 가는 한 줄 */
+.more {
   margin: var(--space-2) 0 0;
-  padding-left: 20px;
   color: var(--ink-2);
-}
-
-.notes li + li {
-  margin-top: 2px;
 }

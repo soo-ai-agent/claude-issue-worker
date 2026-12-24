@@ -1,5 +1,6 @@
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { type JSX, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -8,11 +9,11 @@ import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { AutomationFlow } from "@/features/dashboard/components/automation-flow";
+import { ISSUES_FLOW_PATH, LOGS_PATH } from "@/config/dashboard";
+import { RoleKey } from "@/config/engine";
 import { type ChangeAutomation, useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { useGetDispatchWorkflow } from "@/features/dashboard/hooks/use-get-dispatch-workflow";
-import { createCards } from "@/features/dashboard/utils/stage";
 import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
 import type { Board } from "@/types/dashboard";
 import type { Workflow, WorkflowRun } from "@/types/github";
@@ -63,8 +64,6 @@ export function AutomationRoute(): JSX.Element {
   const dispatchRuns: WorkflowRun[] = boardQuery.data.runs
     .filter((run: WorkflowRun) => run.path.endsWith("/claude-dispatch.yml"))
     .slice(0, DISPATCH_RUN_COUNT);
-  const lastDispatch: WorkflowRun | undefined = dispatchRuns[0];
-  const lastStatus: RunStatus | null = lastDispatch === undefined ? null : statusOfRun(lastDispatch);
 
   function confirmDisable(): void {
     disable.mutate(undefined, { onSettled: (): void => setConfirmingDisable(false) });
@@ -93,29 +92,13 @@ export function AutomationRoute(): JSX.Element {
               ? "10분마다 맡길 이슈를 찾고, 멈춘 일을 이어 가요."
               : "새 이슈를 맡기려면 오른쪽 위에서 자동화를 켜 주세요."}
           </span>
-          {lastDispatch === undefined || lastStatus === null
-            ? null
-            : (
-              <span className={own.lastRun}>
-                마지막 착수
-                <time className="data" dateTime={lastDispatch.run_started_at} title={fullTimeText(lastDispatch.run_started_at)}>
-                  {shortTimeText(lastDispatch.run_started_at)}
-                </time>
-                <StatusBadge tone={lastStatus.tone} label={lastStatus.label} />
-              </span>
-            )}
         </p>
-      </Section>
-      <Section title="어떻게 도나요" description="이슈는 왼쪽에서 오른쪽으로 나아가요. 칸마다 지금 그 단계에 있는 이슈 수를 보여 줘요." card={false}>
-        <AutomationFlow cards={createCards(boardQuery.data)} />
-        <ul className={own.notes}>
-          <li>테스트, 리뷰, CI 가 실패하면 작업 단계로 돌아가요.</li>
-          <li>재작업이 상한을 넘으면 멈추고 사람을 기다려요.</li>
-        </ul>
+        <p className={own.more}>이슈가 지나는 단계는 <Link to={ISSUES_FLOW_PATH}>단계별 흐름</Link>에서 봐요.</p>
       </Section>
       <Section
         title="최근 착수 실행"
         description={`착수가 돈 최근 ${DISPATCH_RUN_COUNT}번이에요. 로그 보기를 누르면 GitHub 에서 열려요.`}
+        actions={<Link to={`${LOGS_PATH}?role=${RoleKey.DISPATCH}`}>착수 기록 모두 보기</Link>}
         card={false}
       >
         <div className={tableStyles.scroll}>

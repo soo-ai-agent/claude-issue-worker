@@ -86,7 +86,7 @@ export function RunListRoute(): JSX.Element {
     return <QueryErrorNotice error={boardQuery.error} />;
   }
 
-  // 착수(claude-dispatch)는 10분마다 돌아 목록을 덮으므로 자동화 화면에서만 보인다
+  // 착수(claude-dispatch)는 10분마다 돌아 목록을 덮으므로 자동화 화면과 로그의 착수 탭에서 보인다
   const runs: readonly WorkflowRun[] = boardQuery.data.runs
     .filter((run: WorkflowRun) => !run.path.endsWith("/claude-dispatch.yml"));
   const isChanging: boolean = rerun.isPending || cancel.isPending;
