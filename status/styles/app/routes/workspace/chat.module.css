@@ -183,6 +183,8 @@
 
   .threadList li {
     flex: 0 0 min(240px, 80%);
+    /* 긴 제목이 칸을 넓히지 않고 줄임표로 줄어들게 한다 */
+    min-width: 0;
     scroll-snap-align: start;
   }
 

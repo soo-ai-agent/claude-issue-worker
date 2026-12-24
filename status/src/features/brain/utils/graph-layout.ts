@@ -113,3 +113,45 @@ export function fitToBox(points: ReadonlyMap<string, Point>, width: number, heig
     id, { x: point.x * scale + offsetX, y: point.y * scale + offsetY },
   ]));
 }
+
+/** 이름표 하나가 차지하는 네모입니다. x 는 가운데, y 는 위쪽 끝이에요. */
+export interface LabelBox {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/**
+ * 글자 수로 어림한 글 너비입니다. 한글처럼 넓은 글자는 글자 크기만큼, 영문과 숫자는 그 0.6배로 봅니다.
+ * ponytail: 실제 글꼴을 재지 않고 어림한다. 이름표가 겹치는지 가리는 데는 이 정도면 된다.
+ */
+export function textWidthOf(text: string, fontSize: number): number {
+  let width: number = 0;
+  for (const letter of text) {
+    width += letter > "\u2e7f" ? fontSize : fontSize * 0.6;
+  }
+  return width;
+}
+
+/**
+ * 앞에서부터 차례로, 먼저 놓은 이름표와 겹치지 않는 것만 고릅니다. 앞에 올수록 먼저 자리를 얻어요.
+ *
+ * @param boxes - 놓고 싶은 이름표. 중요한 것부터 적습니다.
+ * @returns 놓을 이름표의 id.
+ */
+export function pickFreeLabels(boxes: readonly LabelBox[]): Set<string> {
+  const placed: LabelBox[] = [];
+  for (const box of boxes) {
+    const isFree: boolean = placed.every((other: LabelBox) => (
+      Math.abs(box.x - other.x) >= (box.width + other.width) / 2
+      || box.y >= other.y + other.height
+      || other.y >= box.y + box.height
+    ));
+    if (isFree) {
+      placed.push(box);
+    }
+  }
+  return new Set(placed.map((box: LabelBox) => box.id));
+}

@@ -4,7 +4,7 @@ import {
 
 import { BRAIN_FOLDER } from "@/config/engine";
 import type { BrainGraph, GraphEdge, GraphNode, Point } from "@/features/brain/types/brain";
-import { fitToBox, layoutGraph } from "@/features/brain/utils/graph-layout";
+import { fitToBox, type LabelBox, layoutGraph, pickFreeLabels, textWidthOf } from "@/features/brain/utils/graph-layout";
 import styles from "@styles/features/brain/components/brain-graph.module.css";
 
 const VIEW_WIDTH: number = 800;
@@ -13,6 +13,9 @@ const PADDING: number = 40;
 // CSS 의 data-color 규칙 수와 같다
 const COLOR_COUNT: number = 8;
 const LABEL_COUNT: number = 15;
+// 이름표 글자 크기 [보통, 허브]. CSS 의 .label 과 같다. 좁은 화면(600px 아래)은 그래프가 줄어 글자를 키운다
+const LABEL_SIZES: readonly [number, number] = [12, 13];
+const NARROW_LABEL_SIZES: readonly [number, number] = [26, 28];
 const MIN_SCALE: number = 0.4;
 const MAX_SCALE: number = 6;
 
@@ -43,6 +46,11 @@ function hasWheel(): boolean {
   return typeof window.matchMedia !== "function" || window.matchMedia("(pointer: fine)").matches;
 }
 
+// ponytail: 창 너비는 그릴 때만 본다. 창을 줄이면 다음에 다시 그릴 때(노드에 올릴 때) 맞춰진다
+function labelSizes(): readonly [number, number] {
+  return typeof window.matchMedia === "function" && window.matchMedia("(max-width: 600px)").matches ? NARROW_LABEL_SIZES : LABEL_SIZES;
+}
+
 /** 노트를 색 점으로, [[링크]] 를 선으로 그립니다. 노드에 올리면 그 노드와 이웃만 밝게 남깁니다. */
 export function BrainGraphView({ graph, onOpen }: BrainGraphViewProps): JSX.Element {
   const svgRef: RefObject<SVGSVGElement | null> = useRef<SVGSVGElement>(null);
@@ -66,13 +74,6 @@ export function BrainGraphView({ graph, onOpen }: BrainGraphViewProps): JSX.Elem
     () => [...new Set(graph.nodes.filter((node: GraphNode) => !node.isGhost).map((node: GraphNode) => node.folder))].sort(),
     [graph],
   );
-  // 노드가 많으면 링크가 많은 노드 몇 개에만 이름을 단다. 나머지는 올리거나 고르면 보인다
-  const labelled: Set<string> = useMemo(() => new Set(
-    [...graph.nodes]
-      .sort((left: GraphNode, right: GraphNode) => right.degree - left.degree)
-      .slice(0, LABEL_COUNT)
-      .map((node: GraphNode) => node.id),
-  ), [graph]);
   // 링크가 가장 많은 노트를 허브로 본다
   const hubId: string | null = useMemo(() => {
     let hub: GraphNode | null = null;
@@ -83,6 +84,23 @@ export function BrainGraphView({ graph, onOpen }: BrainGraphViewProps): JSX.Elem
     }
     return hub?.id ?? null;
   }, [graph]);
+  const [size, hubSize]: readonly [number, number] = labelSizes();
+  // 노드가 많으면 링크가 많은 노드 몇 개에만 이름을 단다. 그 가운데 링크가 더 많은 이름표와 겹치는 것은 뺀다.
+  // 나머지는 올리거나 고르면 보인다
+  const labelled: Set<string> = useMemo(() => pickFreeLabels(
+    [...graph.nodes]
+      .sort((left: GraphNode, right: GraphNode) => right.degree - left.degree)
+      .slice(0, LABEL_COUNT)
+      .flatMap((node: GraphNode): LabelBox[] => {
+        const point: Point | undefined = points.get(node.id);
+        if (point === undefined) {
+          return [];
+        }
+        const fontSize: number = node.id === hubId ? hubSize : size;
+        // 글자 밑줄이 점 아래 12 에 놓인다. 위로 글자 크기만큼, 아래로 그 0.3배만큼을 글 자리로 본다
+        return [{ id: node.id, x: point.x, y: point.y + radiusOf(node) + 12 - fontSize, width: textWidthOf(node.name, fontSize), height: fontSize * 1.3 }];
+      }),
+  ), [graph, points, hubId, size, hubSize]);
   const hasGhosts: boolean = graph.nodes.some((node: GraphNode) => node.isGhost);
 
   // React 의 onWheel 은 passive 라 화면이 함께 스크롤되므로 직접 단다

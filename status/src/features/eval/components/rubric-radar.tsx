@@ -46,7 +46,12 @@ export function RubricRadar({ axes, hasBaseline }: { axes: readonly RateRow[]; h
   }
   const count: number = axes.length;
   const labels: Point[] = axes.map((_axis: RateRow, index: number) => labelPointOf(index, count));
-  const height: number = Math.min(MAX_HEIGHT, Math.max(...labels.map((label: Point) => label.y)) + LINE_HEIGHT + BOTTOM_PAD);
+  // 옆으로 뻗는 이름은 기준 점수를 셋째 줄로 내린다. 한 줄에 이으면 좁은 화면에서 카드 밖으로 나간다
+  const hasBaselineLine = (label: Point): boolean => hasBaseline && anchorOf(label) !== "middle";
+  const height: number = Math.min(
+    MAX_HEIGHT,
+    Math.max(...labels.map((label: Point) => label.y + (hasBaselineLine(label) ? LINE_HEIGHT : 0))) + LINE_HEIGHT + BOTTOM_PAD,
+  );
   return (
     <figure className={styles.figure}>
       <svg className={styles.radar} viewBox={`0 0 ${WIDTH} ${height}`} role="img" aria-label="항목별 점수 방사형 차트">
@@ -73,7 +78,12 @@ export function RubricRadar({ axes, hasBaseline }: { axes: readonly RateRow[]; h
                 <tspan className={styles.score} x={label.x} dy={LINE_HEIGHT} data-change={drop > 0 ? "regressed" : undefined}>
                   {valueText(axis.now, MetricUnit.SCORE)}{drop > 0 ? ` (▼${drop})` : ""}
                 </tspan>
-                {hasBaseline ? <tspan className={styles.baseline}>{` · 기준 ${valueText(axis.before, MetricUnit.SCORE)}`}</tspan> : null}
+                {hasBaseline && !hasBaselineLine(label)
+                  ? <tspan className={styles.baseline}>{` · 기준 ${valueText(axis.before, MetricUnit.SCORE)}`}</tspan>
+                  : null}
+                {hasBaselineLine(label)
+                  ? <tspan className={styles.baseline} x={label.x} dy={LINE_HEIGHT}>{`기준 ${valueText(axis.before, MetricUnit.SCORE)}`}</tspan>
+                  : null}
               </text>
             </g>
           );
