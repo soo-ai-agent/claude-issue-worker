@@ -256,8 +256,15 @@
 
 .captures {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  /* 웹 화면은 넓게: 한 줄에 한두 장 */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  align-items: start;
   gap: var(--space-3);
+}
+
+/* 모바일 화면은 휴대폰 비율의 좁은 틀 옆에 설명을 둔다: 한 줄에 여러 장 */
+.captures[data-kind="MOBILE"] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
 }
 
 .capture {
@@ -268,22 +275,73 @@
   background: var(--surface);
 }
 
-.capture img,
-.captureEmpty {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  /* 화면 전체가 보이게 줄인다. 잘라 내면 왼쪽 위에 있는 내용이 칸 밖으로 나간다 */
-  object-fit: contain;
-  object-position: top left;
-  background: var(--surface-sunken);
+.captures[data-kind="MOBILE"] .capture {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: start;
 }
 
-.captureEmpty {
+/* 그림을 담는 틀이자 크게 보는 버튼. 비율은 그림의 실제 크기에서 온다(style) */
+.capture .shot,
+.capture .shot:hover {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-sunken);
+  cursor: zoom-in;
+}
+
+.captures[data-kind="MOBILE"] .shot {
+  border-right: 1px solid var(--line);
+  border-bottom: 0;
+}
+
+.capture .shot:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+/* 아주 긴 그림은 위쪽만 보인다는 표시 */
+.cut {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--space-4) var(--space-2) 6px;
+  background: linear-gradient(transparent, rgb(15 27 45 / 75%));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.captureFiles {
   display: grid;
-  place-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
   font-size: 13px;
-  color: var(--ink-2);
+}
+
+.captureFiles li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  overflow-wrap: anywhere;
 }
 
 .capture figcaption {
