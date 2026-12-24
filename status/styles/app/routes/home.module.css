@@ -39,17 +39,6 @@
   white-space: nowrap;
 }
 
-/* 흐름 아래 안내. 자동화 화면의 것과 같은 모양 */
-.notes {
-  margin: var(--space-2) 0 0;
-  padding-left: 20px;
-  color: var(--ink-2);
-}
-
-.notes li + li {
-  margin-top: 2px;
-}
-
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
