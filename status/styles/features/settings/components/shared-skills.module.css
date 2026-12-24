@@ -268,3 +268,10 @@
 .emptySummary {
   composes: summary summaryEmpty;
 }
+
+/* 스킬 고치기의 머리말 칸. 파일에서 읽은 글이라 데이터 색, 줄이 맞게 고정폭 */
+.frontmatter {
+  color: var(--data);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
