@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { TestVerdict } from "@/features/tests/types/tests";
-import { captureTitle, commentOfRun, stepOfCapture, testStepsOf, durationText, prOfTestRun, testRows, verdictCounts, verdictOfComment } from "@/features/tests/utils/tests";
+import { CaptureKind, captureKindOf, captureTitle, commentOfRun, frameRatioOf, isCutInFrame, stepOfCapture, testStepsOf, durationText, prOfTestRun, testRows, verdictCounts, verdictOfComment } from "@/features/tests/utils/tests";
 import type { Comment, WorkflowRun } from "@/types/github";
 
 function run(over: Partial<WorkflowRun>): WorkflowRun {
@@ -84,4 +84,27 @@ it("캡처 폴더 이름으로 어느 테스트의 화면인지 찾는다", () =
   // 겹치는 것이 거의 없으면 모른다고 한다
   expect(stepOfCapture("login-로그인-화면/x.png", steps)).toBeNull();
   expect(stepOfCapture("result.png", steps)).toBeNull();
+});
+
+it("캡처를 실제 크기로 웹 화면과 모바일 화면으로 가른다", () => {
+  expect(captureKindOf(1280, 720)).toBe(CaptureKind.WEB);
+  // 폭이 넓으면 세로로 길어도 웹 화면의 전체 캡처다
+  expect(captureKindOf(1280, 4000)).toBe(CaptureKind.WEB);
+  expect(captureKindOf(390, 844)).toBe(CaptureKind.MOBILE);
+  expect(captureKindOf(390, 2600)).toBe(CaptureKind.MOBILE);
+  expect(captureKindOf(600, 601)).toBe(CaptureKind.MOBILE);
+  expect(captureKindOf(601, 900)).toBe(CaptureKind.WEB);
+  // 가로로 누운 좁은 그림은 웹 화면
+  expect(captureKindOf(500, 300)).toBe(CaptureKind.WEB);
+});
+
+it("목록의 틀은 그림 비율 그대로이고 아주 긴 그림만 위쪽을 보인다", () => {
+  expect(frameRatioOf(1280, 720)).toBeCloseTo(1280 / 720);
+  expect(isCutInFrame(1280, 720)).toBe(false);
+  expect(frameRatioOf(1280, 4000)).toBe(1);
+  expect(isCutInFrame(1280, 4000)).toBe(true);
+  expect(frameRatioOf(390, 844)).toBeCloseTo(390 / 844);
+  expect(isCutInFrame(390, 844)).toBe(false);
+  expect(frameRatioOf(390, 2600)).toBeCloseTo(9 / 20);
+  expect(isCutInFrame(390, 2600)).toBe(true);
 });

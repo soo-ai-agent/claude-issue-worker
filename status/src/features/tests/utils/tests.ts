@@ -164,3 +164,37 @@ export function stepOfCapture(name: string, steps: readonly TestStep[]): TestSte
   const best: TestStep | undefined = steps.toSorted((a: TestStep, b: TestStep) => overlap(b) - overlap(a))[0];
   return best !== undefined && overlap(best) >= 6 ? best : null;
 }
+
+/** 캡처 그림의 종류입니다. 그림의 실제 크기로 가릅니다. */
+export enum CaptureKind {
+  WEB = "WEB",
+  MOBILE = "MOBILE",
+}
+
+// 휴대폰 화면 폭은 CSS 픽셀로 320~430 이고, 태블릿은 768 부터다
+const MOBILE_MAX_WIDTH: number = 600;
+
+// 목록의 틀이 가질 수 있는 가장 세로로 긴 비율(가로/세로). 이보다 긴 그림은 위쪽만 보인다
+const FRAME_MIN_RATIO: Record<CaptureKind, number> = {
+  [CaptureKind.WEB]: 1,
+  [CaptureKind.MOBILE]: 9 / 20,
+};
+
+/**
+ * 캡처가 웹 화면인지 모바일 화면인지 가릅니다. 세로가 더 길고 폭이 600px 이하면 모바일이에요.
+ * 폭이 넓으면 세로로 길어도(전체 화면 캡처) 웹 화면입니다.
+ * ponytail: 화소를 2~3배로 찍은 휴대폰 캡처(폭 750px 이상)는 웹 화면으로 본다. 그림만으로는 배율을 알 수 없다
+ */
+export function captureKindOf(width: number, height: number): CaptureKind {
+  return height > width && width <= MOBILE_MAX_WIDTH ? CaptureKind.MOBILE : CaptureKind.WEB;
+}
+
+/** 목록에서 캡처를 담는 틀의 비율(가로/세로)입니다. 그림 비율 그대로이고, 아주 긴 그림만 틀의 가장 긴 비율로 막아요. */
+export function frameRatioOf(width: number, height: number): number {
+  return Math.max(width / height, FRAME_MIN_RATIO[captureKindOf(width, height)]);
+}
+
+/** 그림이 틀보다 길어 목록에서 아래쪽이 잘려 보이는지입니다. */
+export function isCutInFrame(width: number, height: number): boolean {
+  return width / height < frameRatioOf(width, height);
+}
