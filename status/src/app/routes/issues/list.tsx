@@ -8,16 +8,17 @@ import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DueDate } from "@/components/ui/due-date";
 import { NoValue } from "@/components/ui/no-value";
+import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { NEW_ISSUE_PATH, issuePath } from "@/config/dashboard";
+import { NEW_ISSUE_PATH, issueNumberOfBranch, issuePath } from "@/config/dashboard";
 import { type ChangeIssue, useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import type { IssueCard } from "@/features/dashboard/types/stage";
 import { Stage } from "@/features/dashboard/types/stage";
-import { STAGE_TEXT, createCards, stageSentence } from "@/features/dashboard/utils/stage";
+import { STAGE_TEXT, createCards, pullRequestsWithoutCard, stageSentence } from "@/features/dashboard/utils/stage";
 import { toneOfStage } from "@/features/dashboard/utils/status-tone";
 import type { Board } from "@/types/dashboard";
-import type { Issue } from "@/types/github";
+import type { Issue, PullRequest } from "@/types/github";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/components/ui/data-table.module.css";
 import own from "@styles/app/routes/issues/list.module.css";
@@ -59,6 +60,25 @@ function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) 
   );
 }
 
+/** 위 목록의 PR 칸에 나오지 않는 열린 PR 한 줄이에요. 제목은 GitHub 으로, 이슈는 이 대시보드의 이슈 화면으로 가요. */
+function LoosePullRequestRow({ pullRequest }: { pullRequest: PullRequest }): JSX.Element {
+  const issueNumber: number | null = issueNumberOfBranch(pullRequest.head.ref);
+  return (
+    <tr>
+      <td className={styles.number}>#{pullRequest.number}</td>
+      <td className={styles.wrap}>
+        <a className={styles.title} href={pullRequest.html_url} target="_blank" rel="noopener noreferrer">{pullRequest.title}</a>
+      </td>
+      <td>
+        {issueNumber === null
+          ? <NoValue />
+          : <Link to={issuePath(issueNumber, "overview")}>이슈 #{issueNumber}</Link>}
+      </td>
+      <td className={styles.code}>{pullRequest.head.ref} → {pullRequest.base.ref}</td>
+    </tr>
+  );
+}
+
 export function IssueListRoute(): JSX.Element {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
   const changeIssue: ChangeIssue = useChangeIssue();
@@ -78,6 +98,8 @@ export function IssueListRoute(): JSX.Element {
   }
 
   const cards: IssueCard[] = createCards(boardQuery.data);
+  // 이슈에 묶인 PR 은 위 목록의 PR 칸에 있어요. 묶이지 않은 것만 아래에 따로 보여서 같은 PR 이 두 번 나오지 않아요
+  const loosePullRequests: PullRequest[] = pullRequestsWithoutCard(boardQuery.data.pullRequests, cards);
   return (
     <>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
@@ -109,6 +131,31 @@ export function IssueListRoute(): JSX.Element {
           )
           : null}
       </div>
+      {loosePullRequests.length === 0 ? null : (
+        <div className={own.below}>
+          <Section
+            title="이슈 목록에 없는 열린 PR"
+            description="일꾼이 연 PR 인데 그 이슈가 위 목록에 없어요. 이슈에서 claude 라벨이 빠졌거나 오래전에 닫힌 이슈일 수 있어요. 제목을 누르면 GitHub 에서 볼 수 있어요."
+            card={false}
+          >
+            <div className={styles.scroll}>
+              <table className={styles.table} aria-label="이슈 목록에 없는 열린 PR">
+                <thead>
+                  <tr>
+                    <th scope="col">번호</th>
+                    <th scope="col">제목</th>
+                    <th scope="col">이슈</th>
+                    <th scope="col">브랜치</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loosePullRequests.map((pullRequest: PullRequest) => <LoosePullRequestRow key={pullRequest.number} pullRequest={pullRequest} />)}
+                </tbody>
+              </table>
+            </div>
+          </Section>
+        </div>
+      )}
       {closingIssue === null ? null : (
         <ConfirmDialog
           title="이슈를 닫을까요?"

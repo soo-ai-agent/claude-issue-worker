@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { runBelongsToIssue, stageOfIssue, unfinishedRunOfDetail } from "./stage";
+import { createCards, pullRequestsWithoutCard, runBelongsToIssue, stageOfIssue, unfinishedRunOfDetail } from "./stage";
 
 import { Progress, Stage } from "@/features/dashboard/types/stage";
 import type { IssueDetail } from "@/types/dashboard";
@@ -89,4 +89,17 @@ test("도는 실행은 이 이슈와 그 PR 의 끝나지 않은 역할 실행�
   const working: WorkflowRun = { ...done, id: 2, status: "in_progress" };
   const waiting: WorkflowRun = { ...done, id: 3, status: "queued" };
   expect(unfinishedRunOfDetail(detail([waiting, working], false))).toBe(working);
+});
+
+test("이슈 목록에 없는 PR 은 일꾼 브랜치의 PR 가운데 카드에 묶이지 않은 것만 고른다", () => {
+  const issue: Issue = {
+    number: 5, title: "", state: "open", created_at: "", updated_at: "", html_url: "", body: "", labels: [],
+  };
+  const pullRequestOf = (number: number, ref: string): PullRequest => ({
+    number: number, title: "", state: "open", html_url: "", merged_at: null, draft: false, head: { ref: ref, sha: "" }, base: { ref: "main" }, labels: [],
+  });
+  const pullRequests: PullRequest[] = [pullRequestOf(10, "claude/issue-5"), pullRequestOf(11, "claude/issue-99"), pullRequestOf(12, "feature/by-hand")];
+  const cards = createCards({ issues: [issue], pullRequests: pullRequests, runs: [], repliedIssueNumbers: [] });
+
+  expect(pullRequestsWithoutCard(pullRequests, cards).map((pullRequest: PullRequest) => pullRequest.number)).toEqual([11]);
 });

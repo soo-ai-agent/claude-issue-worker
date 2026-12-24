@@ -53,6 +53,9 @@ const WORKING_LABEL: string = EngineLabel.WORKING;
 // 엔진(dispatch, cleanup)은 작업 중 라벨이 붙은 지 이만큼 지나면 작업 중이 아닌 것으로 본다
 const WORKING_MAX_MINUTES: number = 120;
 
+// 일꾼이 만드는 작업 브랜치의 앞머리
+const WORK_BRANCH_PREFIX: string = "claude/issue-";
+
 const STAGE_BY_WORKFLOW_FILE: Record<string, Stage> = {
   [EngineWorkflow.WORK]: Stage.WORK,
   [TEST_WORKFLOW_FILE]: Stage.TEST,
@@ -257,6 +260,20 @@ export function createCards(board: Board): IssueCard[] {
     const hasHumanReply: boolean = board.repliedIssueNumbers.includes(issue.number);
     return { issue: issue, pullRequest: pullRequest, state: stageOfIssue(issue, pullRequest, board.runs, hasHumanReply) };
   });
+}
+
+/**
+ * 일꾼이 연 열린 PR(claude/issue-N 브랜치) 가운데 어느 카드에도 묶이지 않은 것을 고릅니다.
+ * 이슈의 claude 라벨이 빠졌거나 오래전에 닫혀 보드가 읽지 않은 이슈의 PR 입니다. 이슈 목록의 PR 칸에 나오지 않아 따로 보여 줍니다.
+ *
+ * @param pullRequests - 보드의 열린 PR.
+ * @param cards - 보드의 카드.
+ * @returns 받은 순서대로의 PR.
+ */
+export function pullRequestsWithoutCard(pullRequests: readonly PullRequest[], cards: readonly IssueCard[]): PullRequest[] {
+  const linked: Set<number> = new Set(cards.flatMap((card: IssueCard) => pullRequestNumbers(card.pullRequest)));
+  return pullRequests.filter((pullRequest: PullRequest) =>
+    pullRequest.head.ref.startsWith(WORK_BRANCH_PREFIX) && !linked.has(pullRequest.number));
 }
 
 /**

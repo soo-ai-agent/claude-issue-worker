@@ -3,3 +3,8 @@
   min-width: 220px;
   color: var(--data);
 }
+
+/* 이슈 표 아래에 이어지는 구획. 구획끼리 띄우는 만큼 표와 띄운다 */
+.below {
+  margin-top: var(--space-4);
+}
