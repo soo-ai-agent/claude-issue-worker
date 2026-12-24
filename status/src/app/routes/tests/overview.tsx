@@ -1,8 +1,6 @@
-import type { UseQueryResult } from "@tanstack/react-query";
 import { type FormEvent, type JSX, useState } from "react";
 import { Link } from "react-router-dom";
 
-import type { SettingsFile } from "@/api/settings";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
@@ -11,10 +9,8 @@ import { NoValue } from "@/components/ui/no-value";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TESTS_PATH } from "@/config/dashboard";
-import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { RunningTest } from "@/features/tests/components/running-test";
-import { TesterSettingsMeaning } from "@/features/tests/components/tester-settings-meaning";
 import { type TestRows, useGetTestRows } from "@/features/tests/hooks/use-get-test-rows";
 import { useStartTest } from "@/features/tests/hooks/use-start-test";
 import { type TestRow, TestVerdict } from "@/features/tests/types/tests";
@@ -68,7 +64,6 @@ function StartTestForm(): JSX.Element {
 
 export function TestsOverviewRoute(): JSX.Element {
   const tests: TestRows = useGetTestRows();
-  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
   if (tests.isPending) {
     return <QueryLoading />;
   }
@@ -89,7 +84,6 @@ export function TestsOverviewRoute(): JSX.Element {
     <div className={styles.page}>
       <RefetchFailure isRefetchError={tests.isRefetchError} />
       <Headline rows={rows} />
-      <p className={styles.muted}>이 저장소에 어떤 테스트가 있고 각각 무엇을 확인하는지는 <Link to={`${TESTS_PATH}/list`}>테스트 목록</Link>에서 봐요.</p>
       <Section
         title="판정 모음"
         description={<>최근 <span className="data">{rows.length}</span>번의 테스트 실행 가운데 끝난 <span className="data">{finished}</span>번을 셌어요.</>}
@@ -118,26 +112,13 @@ export function TestsOverviewRoute(): JSX.Element {
           : <ul className={styles.list}>{running.map((row: TestRow) => <RunningTest key={row.run.id} row={row} now={now} />)}</ul>}
       </Section>
 
-      <div className={styles.pair}>
-        <div>
-          <Section
-            title="지금 설정이 하는 일"
-            actions={<Link to={`${TESTS_PATH}/settings`}>설정 바꾸기</Link>}
-          >
-            {settingsQuery.isPending ? <QueryLoading /> : null}
-            {settingsQuery.isSuccess ? <TesterSettingsMeaning values={settingsQuery.data.values} /> : null}
-            {settingsQuery.isLoadingError ? <QueryErrorNotice error={settingsQuery.error} /> : null}
-          </Section>
-        </div>
-        <div>
-          <Section
-            title="PR 테스트하기"
-            description="통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요."
-          >
-            <StartTestForm />
-          </Section>
-        </div>
-      </div>
+      <Section
+        title="PR 테스트하기"
+        description="통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요."
+        actions={<Link to={`${TESTS_PATH}/settings`}>지금 설정 보기</Link>}
+      >
+        <StartTestForm />
+      </Section>
     </div>
   );
 }

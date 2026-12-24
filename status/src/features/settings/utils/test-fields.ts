@@ -12,7 +12,7 @@ export function requiredProblem(value: string): string | null {
     : null;
 }
 
-/** 테스터가 쓰는 설정입니다. 프로젝트 설정과 E2E 테스트 설정이 함께 써요. 적혀 있던 값을 비운 채로는 저장하지 못해요. */
+/** 테스터가 쓰는 설정입니다. E2E 테스트의 설정 탭에서 고쳐요. 적혀 있던 값을 비운 채로는 저장하지 못해요. */
 export const TEST_COMMAND_FIELDS: readonly SettingField[] = [
   {
     name: "CLAUDE_TEST_COMMAND",
@@ -38,5 +38,5 @@ export const TEST_CAPTURE_FIELD: SettingField = {
   kind: FieldKind.TEXT,
   placeholder: "예: test-results",
   fold: "화면 테스트를 쓸 때만 — 캡처 폴더",
-  help: "화면을 찍어 확인하는 테스트를 쓸 때만 적어요. 안 쓰면 비워 두세요. 테스트가 화면 사진을 저장하는 폴더 이름이에요. 적어 두면 사진을 「E2E 테스트 → 캡처」에서 볼 수 있고 90일 동안 보관돼요. 이 폴더는 코드에 섞이지 않게 .gitignore 에 넣어 주세요.",
+  help: "화면을 찍어 확인하는 테스트를 쓸 때만 적어요. 안 쓰면 비워 두세요. 테스트가 화면 사진을 저장하는 폴더 이름이에요. 적어 두면 사진을 「E2E 테스트 → 캡처」에서 볼 수 있고 90일 동안 보관돼요. png, jpg, gif, webp 만, 한 장 2MB, 40장까지 올려요. 이 폴더는 코드에 섞이지 않게 .gitignore 에 넣어 주세요.",
 };

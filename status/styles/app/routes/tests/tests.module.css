@@ -16,22 +16,6 @@
   color: var(--ink-2);
 }
 
-/* 두 구획을 나란히 둔다. 칸마다 감싼 div 안의 카드가 높이를 채운다 */
-.pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
-  gap: var(--space-3);
-}
-
-.pair > div {
-  display: flex;
-  flex-direction: column;
-}
-
-.pair > div > section {
-  flex: 1;
-}
-
 .warn {
   font-size: 13px;
   color: var(--danger);
@@ -44,9 +28,8 @@
   gap: var(--space-2);
 }
 
-/* 구획 안의 안내 글과 단계 목록 */
-.body,
-.steps {
+/* 구획 안의 안내 글 */
+.body {
   max-width: var(--prose-max);
   margin: 0;
   font-size: 14px;
@@ -54,27 +37,13 @@
   color: var(--ink);
 }
 
-.steps {
-  padding-left: 20px;
-}
-
-.steps li + li {
-  margin-top: var(--space-1);
-}
-
-.body code,
-.steps code {
+.body code {
   padding: 1px 5px;
   border-radius: var(--radius-xs);
   background: var(--surface-sunken);
   font-family: var(--font-mono);
   font-size: 12.5px;
   overflow-wrap: anywhere;
-}
-
-/* 단계 목록의 예시 코드는 짧은 한 덩이라 낱말 중간(test-|results)에서 끊지 않는다 */
-.steps code {
-  white-space: nowrap;
 }
 
 .command,

@@ -1,12 +1,13 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { JSX } from "react";
+import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { TESTS_PATH } from "@/config/dashboard";
 import { SettingsForm } from "@/features/settings/components/settings-form";
 import { useGetRepository } from "@/features/settings/hooks/use-get-repository";
 import { FieldKind, type SettingField } from "@/features/settings/types/setting-field";
-import { TEST_COMMAND_FIELDS } from "@/features/settings/utils/test-fields";
 import type { Repository } from "@/types/github";
 
 function branchFields(defaultBranch: string): SettingField[] {
@@ -42,7 +43,6 @@ function branchFields(defaultBranch: string): SettingField[] {
 }
 
 const DEV_FIELDS: readonly SettingField[] = [
-  ...TEST_COMMAND_FIELDS,
   {
     name: "CLAUDE_DEV_MODE",
     label: "개발 방식",
@@ -69,8 +69,8 @@ export function SettingsProjectRoute(): JSX.Element {
         fields={branchFields(repository.default_branch)}
       />
       <SettingsForm
-        title="검사와 개발 방식"
-        description="테스터가 코드를 검사하는 방법과, 일꾼이 명세와 테스트 중 무엇부터 쓸지 정해요."
+        title="일꾼이 일하는 순서"
+        description={<>일꾼이 명세와 테스트 중 무엇부터 쓸지 정해요. 검사 명령과 테스트 경로는 <Link to={`${TESTS_PATH}/settings`}>E2E 테스트 › 설정</Link>에서 정해요.</>}
         fields={DEV_FIELDS}
       />
     </>

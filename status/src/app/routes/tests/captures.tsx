@@ -6,7 +6,6 @@ import { fetchCapture, testQueryKeys } from "@/api/tests";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY, TESTS_PATH } from "@/config/dashboard";
 import { NoTester } from "@/features/tests/components/no-tester";
@@ -54,20 +53,11 @@ function CaptureImage({ pr, at, name, step }: { readonly pr: number; readonly at
 
 function CaptureGuide({ hasPr }: { readonly hasPr: boolean }): JSX.Element {
   return (
-    <>
-      <EmptyState
-        title={hasPr ? "이 PR 에는 볼 캡처가 없어요." : "아직 테스트한 PR 이 없어 볼 캡처가 없어요."}
-        description="테스터는 테스트가 끝날 때마다 캡처 폴더의 그림을 기록 브랜치에 올려요."
-        action={<Link className="button" to={`${TESTS_PATH}/settings`}>캡처 폴더 정하기</Link>}
-      />
-      <Section title="캡처를 남기려면">
-        <ol className={styles.steps}>
-          <li>설정 탭에서 <strong>캡처 폴더</strong>를 적어요. 예: <code>test-results</code></li>
-          <li>검사 명령이 그 폴더에 그림을 남기게 해요. 예: Playwright 의 <code>screenshot: "on"</code> 이나 <code>page.screenshot({"{ path: \"test-results/home.png\" }"})</code></li>
-          <li>그다음 테스트부터 여기에 나와요. png, jpg, gif, webp 만, 한 장 2MB, 40장까지예요.</li>
-        </ol>
-      </Section>
-    </>
+    <EmptyState
+      title={hasPr ? "이 PR 에는 볼 캡처가 없어요." : "아직 테스트한 PR 이 없어 볼 캡처가 없어요."}
+      description="테스터는 테스트가 끝날 때마다 캡처 폴더의 그림을 기록 브랜치에 올려요. 남기는 법은 설정 탭에 있어요."
+      action={<Link className="button" to={`${TESTS_PATH}/settings`}>캡처 폴더 정하기</Link>}
+    />
   );
 }
 
