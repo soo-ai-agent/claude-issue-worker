@@ -179,7 +179,7 @@ function OntologyBody({ connected, outlet }: { connected: ConnectedSkills; outle
             <RecommendationSection recommendation={recommendation} labelOf={labelOf} currentGroups={outlet.source.groups} />
             <Section
               title="분류 그래프"
-              description="큰 점은 용어, 작은 점은 스킬이에요. 작은 점을 누르면 스킬 상세로 가요."
+              description="큰 점은 용어, 작은 점은 스킬이에요. 작은 점을 누르거나 아래 「표로 보기」에서 스킬 이름을 누르면 스킬 상세로 가요."
               card={false}
             >
               <OntologyGraph

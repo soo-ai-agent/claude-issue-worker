@@ -1,4 +1,7 @@
 import { type JSX, useId, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+
+import { skillPath } from "@/config/dashboard";
 
 import type { Point } from "@/features/brain/types/brain";
 import type { RecommendedSkill, SkillNode, Term, Vocabulary } from "@/features/skills/types/ontology";
@@ -43,10 +46,11 @@ export function OntologyGraph({ vocabulary, skills, projectTermIds, recommended,
   const layout: OntologyLayout = useMemo(() => layoutOntology(graph), [graph]);
   const points: Map<string, Point> = layout.points;
   const nodeById: Map<string, OntologyGraphNode> = new Map(graph.nodes.map((node: OntologyGraphNode) => [node.id, node]));
-  const skillCount: Map<string, number> = new Map();
+  // 용어마다 붙은 스킬. 그래프의 점은 마우스로만 누를 수 있어, 표에 같은 스킬을 링크로 둔다
+  const skillsOf: Map<string, SkillNode[]> = new Map();
   for (const skill of skills) {
     for (const termId of new Set(skill.appliesTo)) {
-      skillCount.set(termId, (skillCount.get(termId) ?? 0) + 1);
+      skillsOf.set(termId, [...(skillsOf.get(termId) ?? []), skill]);
     }
   }
   const labelOf: Map<string, string> = new Map(vocabulary.terms.map((term: Term) => [term.id, term.label]));
@@ -63,69 +67,78 @@ export function OntologyGraph({ vocabulary, skills, projectTermIds, recommended,
           </p>
         )
         : (
-          <svg className={styles.graph} viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={summary}>
-            <defs>
-              {[false, true].map((isMatched: boolean) => (
-                <marker
-                  key={String(isMatched)}
-                  id={`${markerId}-${isMatched ? "on" : "off"}`}
-                  viewBox="0 0 10 10"
-                  refX="9"
-                  refY="5"
-                  markerWidth="7"
-                  markerHeight="7"
-                  orient="auto-start-reverse"
-                >
-                  <path className={styles.arrow} data-matched={isMatched ? "true" : undefined} d="M0,0 L10,5 L0,10 z" />
-                </marker>
-              ))}
-            </defs>
-            {graph.edges.map((edge: OntologyGraphEdge) => {
-              const source: Point | undefined = points.get(edge.source);
-              const target: Point | undefined = points.get(edge.target);
-              const targetNode: OntologyGraphNode | undefined = nodeById.get(edge.target);
-              if (source === undefined || target === undefined || targetNode === undefined) {
-                return null;
-              }
-              const end: Point = edge.kind === EdgeKind.IS_A ? shorten(source, target, radiusOf(targetNode) + 1) : target;
-              return (
-                <line
-                  key={`${edge.source}\n${edge.target}`}
-                  className={styles.edge}
-                  data-kind={edge.kind}
-                  data-matched={edge.isMatched ? "true" : undefined}
-                  x1={source.x}
-                  y1={source.y}
-                  x2={end.x}
-                  y2={end.y}
-                  markerEnd={edge.kind === EdgeKind.IS_A ? `url(#${markerId}-${edge.isMatched ? "on" : "off"})` : undefined}
-                />
-              );
-            })}
-            {graph.nodes.map((node: OntologyGraphNode) => {
-              const point: Point | undefined = points.get(node.id);
-              if (point === undefined) {
-                return null;
-              }
-              const skill: SkillNode | null = node.skill;
-              return (
-                <g
-                  key={node.id}
-                  className={styles.node}
-                  data-kind={node.kind}
-                  data-matched={node.isMatched ? "true" : undefined}
-                  onClick={skill === null ? undefined : (): void => onOpenSkill(skill)}
-                >
-                  <title>{node.title}</title>
-                  {skill === null ? null : <circle className={styles.hit} cx={point.x} cy={point.y} r={10} />}
-                  <circle className={styles.dot} cx={point.x} cy={point.y} r={radiusOf(node)} />
-                  {node.kind === NodeKind.TERM
-                    ? <text className={styles.label} x={point.x} y={layout.labelY.get(node.id) ?? point.y}>{node.label}</text>
-                    : null}
-                </g>
-              );
-            })}
-          </svg>
+          // 좁은 화면에서는 그림을 줄이지 않고 옆으로 밀어서 본다. 줄이면 용어 이름을 읽을 수 없다
+          <div className={styles.scroll} tabIndex={0} role="group" aria-label="분류 그래프. 화면이 좁으면 옆으로 밀어서 볼 수 있어요">
+            <svg
+              className={styles.graph}
+              style={{ minWidth: layout.width }}
+              viewBox={`0 0 ${layout.width} ${layout.height}`}
+              role="img"
+              aria-label={summary}
+            >
+              <defs>
+                {[false, true].map((isMatched: boolean) => (
+                  <marker
+                    key={String(isMatched)}
+                    id={`${markerId}-${isMatched ? "on" : "off"}`}
+                    viewBox="0 0 10 10"
+                    refX="9"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
+                  >
+                    <path className={styles.arrow} data-matched={isMatched ? "true" : undefined} d="M0,0 L10,5 L0,10 z" />
+                  </marker>
+                ))}
+              </defs>
+              {graph.edges.map((edge: OntologyGraphEdge) => {
+                const source: Point | undefined = points.get(edge.source);
+                const target: Point | undefined = points.get(edge.target);
+                const targetNode: OntologyGraphNode | undefined = nodeById.get(edge.target);
+                if (source === undefined || target === undefined || targetNode === undefined) {
+                  return null;
+                }
+                const end: Point = edge.kind === EdgeKind.IS_A ? shorten(source, target, radiusOf(targetNode) + 1) : target;
+                return (
+                  <line
+                    key={`${edge.source}\n${edge.target}`}
+                    className={styles.edge}
+                    data-kind={edge.kind}
+                    data-matched={edge.isMatched ? "true" : undefined}
+                    x1={source.x}
+                    y1={source.y}
+                    x2={end.x}
+                    y2={end.y}
+                    markerEnd={edge.kind === EdgeKind.IS_A ? `url(#${markerId}-${edge.isMatched ? "on" : "off"})` : undefined}
+                  />
+                );
+              })}
+              {graph.nodes.map((node: OntologyGraphNode) => {
+                const point: Point | undefined = points.get(node.id);
+                if (point === undefined) {
+                  return null;
+                }
+                const skill: SkillNode | null = node.skill;
+                return (
+                  <g
+                    key={node.id}
+                    className={styles.node}
+                    data-kind={node.kind}
+                    data-matched={node.isMatched ? "true" : undefined}
+                    onClick={skill === null ? undefined : (): void => onOpenSkill(skill)}
+                  >
+                    <title>{node.title}</title>
+                    {skill === null ? null : <circle className={styles.hit} cx={point.x} cy={point.y} r={10} />}
+                    <circle className={styles.dot} cx={point.x} cy={point.y} r={radiusOf(node)} />
+                    {node.kind === NodeKind.TERM
+                      ? <text className={styles.label} x={point.x} y={layout.labelY.get(node.id) ?? point.y}>{node.label}</text>
+                      : null}
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
         )}
       <div className={styles.footer}>
         <ul className={styles.legend} aria-label="범례">
@@ -155,6 +168,7 @@ export function OntologyGraph({ vocabulary, skills, projectTermIds, recommended,
                 <th scope="col">용어</th>
                 <th scope="col">상위 용어</th>
                 <th scope="col">스킬 수</th>
+                <th scope="col">스킬</th>
                 <th scope="col">이 저장소</th>
               </tr>
             </thead>
@@ -163,7 +177,18 @@ export function OntologyGraph({ vocabulary, skills, projectTermIds, recommended,
                 <tr key={term.id}>
                   <td>{term.label} <code className={tableStyles.meta}>{term.id}</code></td>
                   <td>{term.isA.length === 0 ? "-" : [...new Set(term.isA)].map((id: string) => labelOf.get(id) ?? id).join(", ")}</td>
-                  <td>{skillCount.get(term.id) ?? 0}</td>
+                  <td>{skillsOf.get(term.id)?.length ?? 0}</td>
+                  <td className={tableStyles.wrap}>
+                    {skillsOf.get(term.id) === undefined
+                      ? "-"
+                      : (
+                        <ul className={styles.skillLinks}>
+                          {skillsOf.get(term.id)?.map((skill: SkillNode) => (
+                            <li key={`${skill.group}/${skill.name}`}><Link to={skillPath(skill.group, skill.name)}>{skill.name}</Link></li>
+                          ))}
+                        </ul>
+                      )}
+                  </td>
                   <td>{projectTermIds.has(term.id) ? "맞음" : "-"}</td>
                 </tr>
               ))}

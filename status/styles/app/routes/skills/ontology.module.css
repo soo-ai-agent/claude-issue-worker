@@ -64,6 +64,18 @@
   margin: 0;
 }
 
+/* 좁은 화면에서는 이름을 위, 그룹 이름표를 아래에 둔다. 나란히 두면 이름표 칸이 좁아 이름표가 세로로 쌓이고 글자가 꺾인다 */
+@media (max-width: 800px) {
+  .groups {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .groups dd + dt {
+    margin-top: var(--space-2);
+  }
+}
+
 .status {
   display: flex;
   flex-wrap: wrap;
