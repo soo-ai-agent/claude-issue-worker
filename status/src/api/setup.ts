@@ -170,8 +170,9 @@ export async function exportBundle(): Promise<Bundle> {
   };
 }
 
-/** 묶음에 든 파일만 덮어씁니다. 묶음 밖의 경로는 받지 않습니다. */
-export async function importBundle(bundle: Bundle): Promise<void> {
+/** 묶음에 든 파일만 덮어씁니다. 묶음 밖의 경로는 받지 않습니다. 지금 내용과 같은 파일은 건너뛰고, 실제로 커밋한 경로만 돌려줍니다. */
+export async function importBundle(bundle: Bundle): Promise<readonly string[]> {
+  const written: string[] = [];
   for (const path of BUNDLE_PATHS) {
     const text: string | null | undefined = bundle.files[path];
     if (text === null || text === undefined) {
@@ -188,5 +189,7 @@ export async function importBundle(bundle: Bundle): Promise<void> {
       message: `chore:구성 묶음에서 ${path} 가져오기`,
       branch: null,
     });
+    written.push(path);
   }
+  return written;
 }

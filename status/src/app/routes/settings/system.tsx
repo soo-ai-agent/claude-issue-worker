@@ -176,7 +176,7 @@ function download(bundle: Bundle): void {
 function BundleCard(): JSX.Element {
   const [pending, setPending] = useState<Bundle | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
-  const importing: UseMutationResult<void, Error, Bundle> = useImportBundle();
+  const importing: UseMutationResult<readonly string[], Error, Bundle> = useImportBundle();
   const exporting: UseMutationResult<Bundle, Error, void> = useExportBundle();
 
   async function readFile(event: ChangeEvent<HTMLInputElement>): Promise<void> {
@@ -217,7 +217,10 @@ function BundleCard(): JSX.Element {
           파일에서 가져오기
           <input className="sr-only" type="file" accept="application/json" onChange={(event): void => void readFile(event)} />
         </label>
-        <span role="status" className={styles.done}>{importing.isSuccess ? "가져온 설정을 커밋했어요." : null}</span>
+        <span role="status" className={styles.done}>
+          {importing.isSuccess && importing.data.length > 0 ? "가져온 설정을 커밋했어요." : null}
+          {importing.isSuccess && importing.data.length === 0 ? "지금 설정과 같아서 바꾼 것이 없어요." : null}
+        </span>
       </div>
       {readError === null ? null : <p className={styles.problem} role="alert">{readError}</p>}
       {exporting.isError ? <QueryErrorNotice error={exporting.error} /> : null}
