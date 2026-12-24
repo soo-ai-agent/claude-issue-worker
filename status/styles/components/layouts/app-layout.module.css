@@ -277,8 +277,10 @@
     display: none;
   }
 
+  /* 내용이 짧아 높이가 남으면 본문 행이 다 가져간다. 그러지 않으면 메뉴 행도 늘어나 메뉴와 본문 사이가 벌어진다 */
   .shell {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
 
   .shell::before {
@@ -297,14 +299,18 @@
     overflow: visible;
   }
 
+  /* 저장소 이름이 제품 이름 옆에 다 들어가지 않으면 통째로 다음 줄로 내린다. 한 줄보다 길면 그 안에서 줄을 바꾼다 */
   .title {
-    flex-direction: row;
+    flex-flow: row wrap;
     align-items: baseline;
-    gap: var(--space-2);
+    gap: 0 var(--space-2);
     width: 100%;
     margin: 0;
     padding: 0 8px;
     border-bottom: 0;
+  }
+
+  .product {
     white-space: nowrap;
   }
 

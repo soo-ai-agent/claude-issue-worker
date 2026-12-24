@@ -408,10 +408,15 @@ textarea:disabled {
   }
 }
 
-.sr-only {
+/* 입력 칸 규칙(폭 100%, 최소 높이, 안쪽 여백)이 이기지 않게 input 에는 같은 무게로 한 번 더 건다 */
+.sr-only,
+input.sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;

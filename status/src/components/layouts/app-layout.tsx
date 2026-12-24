@@ -1,5 +1,5 @@
-import { useEffect, useState, type JSX } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { useEffect, useRef, useState, type JSX } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { Icon, IconName } from "@/components/ui/icon";
 import {
@@ -37,6 +37,21 @@ export function AppLayout(): JSX.Element {
   // 접힌 띠에는 글자가 보이지 않아 마우스를 올리면 이름이 뜨게 한다. 읽어 주는 이름은 안의 글자 그대로다
   const titleOf = (label: string): string | undefined => (isMenuFolded ? label : undefined);
   const foldLabel: string = isMenuFolded ? "메뉴 펴기" : "메뉴 접기";
+  const menuRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+
+  // 좁은 화면의 가로 메뉴는 옆으로 밀어 봐야 해서, 화면을 옮길 때마다 지금 메뉴를 메뉴 줄 한가운데로 민다.
+  // 넓은 화면의 세로 메뉴는 옆으로 밀리지 않아 아무 일도 없다. scrollIntoView 는 본문까지 위로 끌어올려 쓰지 않는다
+  useEffect(() => {
+    const menu: HTMLElement | null = menuRef.current;
+    const current: Element | null = menu?.querySelector('[aria-current="page"]') ?? null;
+    if (menu === null || current === null) {
+      return;
+    }
+    const menuBox: DOMRect = menu.getBoundingClientRect();
+    const currentBox: DOMRect = current.getBoundingClientRect();
+    menu.scrollLeft += currentBox.left - menuBox.left - (menuBox.width - currentBox.width) / 2;
+  }, [pathname]);
 
   return (
     <div className={styles.shell} data-folded={isMenuFolded ? "" : undefined}>
@@ -51,7 +66,7 @@ export function AppLayout(): JSX.Element {
           <span className={styles.product}>Claude 대시보드</span>
           <span className={styles.repository}>{REPOSITORY}</span>
         </h1>
-        <nav id="main-menu" className={styles.menu} aria-label="주 메뉴">
+        <nav ref={menuRef} id="main-menu" className={styles.menu} aria-label="주 메뉴">
           {MENU.map((item) => (
             <NavLink key={item.to} className={styles.menuLink} to={item.to} end={item.to === HOME_PATH} title={titleOf(item.label)}>
               <Icon name={item.icon} />
