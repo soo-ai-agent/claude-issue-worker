@@ -72,9 +72,7 @@ export function TokenRoute(): JSX.Element {
         {hasToken
           ? <><StatusBadge tone={StatusTone.OK} label="이 브라우저에 저장됨" /><PermissionBadge /></>
           : <StatusBadge tone={StatusTone.WAITING} label="토큰 없음" />}
-        <span className={styles.hint}>
-          {hasToken ? "새 토큰을 넣으면 지금 토큰을 바꿔요." : "대시보드가 GitHub 을 읽으려면 토큰이 있어야 해요."}
-        </span>
+        {hasToken ? null : <span className={styles.hint}>대시보드가 GitHub 을 읽으려면 토큰이 있어야 해요.</span>}
       </div>
       <form className={styles.form} onSubmit={save} aria-labelledby="token-form-title">
         <h3 id="token-form-title" className={styles.formTitle}>{hasToken ? "새 토큰으로 바꾸기" : "토큰 넣기"}</h3>

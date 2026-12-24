@@ -162,7 +162,7 @@ function RoleCell({ row }: { row: LogRow }): JSX.Element {
   }
   return (
     <>
-      <Link to={logPath(file.role, runKeyOf(file))}>{roleName(file.role)}</Link>
+      <span className={list.ink}>{roleName(file.role)}</span>
       {file.attempt > 1 ? <span className="data-muted"> · {file.attempt}번째 시도</span> : null}
     </>
   );

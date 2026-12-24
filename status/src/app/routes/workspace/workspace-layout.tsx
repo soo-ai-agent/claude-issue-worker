@@ -56,7 +56,6 @@ export function WorkspaceLayout(): JSX.Element {
           <span>폴더 {workspace.folder === "" ? "저장소 전체" : <code>{workspace.folder}</code>}</span>
         </span>
       </div>
-      <p className={styles.description}>대화로 Claude 에게 일을 시키고, 파일 탭에서 지금 내용을, 변경분 탭에서 바뀐 줄을 확인해요.</p>
       <SubMenu items={items} />
       <Outlet context={workspace} />
     </>

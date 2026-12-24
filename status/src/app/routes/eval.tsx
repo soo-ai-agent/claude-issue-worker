@@ -330,7 +330,7 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
 
           <div className={styles.pair}>
             <div>
-              <Section title="항목별 점수" description="결함 탐지, 오탐 없음, 근거 정확성 세 평가 항목을 100점 만점으로 매겼어요. 높을수록 좋아요.">
+              <Section title="항목별 점수" description="100점 만점이에요. 높을수록 좋아요.">
                 <RubricRadar axes={axes} hasBaseline={comparable !== null} />
               </Section>
             </div>
@@ -362,7 +362,7 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
             <RegressionHotspots diffs={diffs} />
           </Section>
 
-          <Section title="채점 일관성" description="채점 모델이 같은 답을 세 번 판정해 셋이 같았던 비율이에요. 낮으면 채점 기준 글이 모호한 거예요.">
+          <Section title="항목별 채점 일관성" description="항목마다 따로 본 값이에요. 낮으면 채점 기준 글이 모호한 거예요.">
             <RateBars rows={judgeRates(candidate, comparable)} labelOf={criterionLabelOf} unit={MetricUnit.PERCENT} />
           </Section>
         </>
