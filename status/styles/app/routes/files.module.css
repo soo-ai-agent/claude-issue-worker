@@ -102,6 +102,17 @@
   box-shadow: var(--shadow-xs);
 }
 
+/* 파일 목록을 접으면 편집 칸이 그 자리까지 넓어진다. 좁은 화면은 목록이 위에 쌓여 있어 접지 않는다 */
+@media (min-width: 801px) {
+  .columns[data-list-folded] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .columns[data-list-folded] .tree {
+    display: none;
+  }
+}
+
 .filter {
   display: flex;
   align-items: center;
@@ -196,6 +207,11 @@
     gap: var(--space-3);
   }
 
+  .fold,
+  .foldHint {
+    display: none;
+  }
+
   .tree {
     position: static;
     max-height: 240px;
@@ -233,8 +249,35 @@
   font-weight: 500;
 }
 
+/* 탭 줄. 맨 왼쪽은 파일 목록을 접고 펴는 버튼, 그 옆이 탭이다 */
+.tabBar {
+  display: flex;
+}
+
+/* 탭과 같은 높이와 바탕. 아래 줄은 탭 줄의 밑줄과 이어진다 */
+.fold {
+  flex: none;
+  gap: 6px;
+  height: auto;
+  min-height: calc(var(--control-md) + 1px);
+  padding: 0 12px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.fold:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+
 /* 열어 둔 파일의 탭. 많으면 옆으로 민다 */
 .tabs {
+  flex: 1;
+  min-width: 0;
   overflow-x: auto;
   border-bottom: 1px solid var(--line);
   background: var(--surface-sunken);

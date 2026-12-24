@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Icon, IconName } from "@/components/ui/icon";
 import { FILES_PATH, NEW_ISSUE_PATH, REPOSITORY, branchOfIssue, filesPath, issueNumberOfBranch, issuePath } from "@/config/dashboard";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
@@ -37,6 +38,7 @@ import type { LineHistoryRange } from "@/api/line-history";
 import type { ChangedFile, CodeTree, TreeEntry } from "@/features/workspace/types/workspace";
 import { buildTree, isBinaryPath } from "@/features/workspace/utils/file-tree";
 import { isNotFound } from "@/lib/error";
+import { loadFolded, saveFolded } from "@/lib/fold";
 import type { Board, IssueDetail } from "@/types/dashboard";
 import type { Issue, Repository } from "@/types/github";
 import { fullTimeText, shortTimeText } from "@/utils/time";
@@ -326,6 +328,7 @@ function OpenTabs({ paths, selectedPath, editedPaths, onSelect, onClose }: OpenT
   );
 }
 
+const LIST_FOLD_KEY: string = "claude-dashboard-files-list-folded";
 const EMPTY_ENTRIES: readonly TreeEntry[] = [];
 const EMPTY_CHANGES: readonly ChangedFile[] = [];
 
@@ -344,6 +347,8 @@ function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
   const [showsAll, setShowsAll] = useState<boolean>(false);
   // 줄마다 고친 때 보기. 다른 파일을 열어도 켠 채로 둔다
   const [showsHistory, setShowsHistory] = useState<boolean>(false);
+  // 파일 목록 칸을 접었는지. 접으면 편집 칸이 그 자리까지 넓어진다. 좁은 화면에서는 CSS 가 이 값을 쓰지 않는다
+  const [isListFolded, setIsListFolded] = useState<boolean>(() => loadFolded(LIST_FOLD_KEY));
   // 이번에 연 파일. 고치는 중인 파일은 여기에 없어도 탭으로 보인다
   const [openPaths, setOpenPaths] = useState<readonly string[]>([]);
   // 탭에 마지막으로 더해 본 파일. 고른 파일이 이것과 달라지면 탭에 더한다
@@ -414,7 +419,8 @@ function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
     if (item.top < box.top || item.bottom > box.bottom) {
       tree.scrollTop += item.top - box.top - (tree.clientHeight - item.height) / 2;
     }
-  }, [pathParam, showsAll, isLoaded]);
+  // 접힌 동안은 목록이 그려지지 않아 잴 수 없다. 펼 때 다시 잰다
+  }, [pathParam, showsAll, isLoaded, isListFolded]);
 
   // 연 파일을 탭에 남긴다. 링크(보낸 요청, 영향 범위 목록)로 열어도 남는다.
   // 고른 파일이 바뀐 것을 그리는 중에 알아채 바로 더한다(앞의 값을 기억해 두고 견주는 React 의 방식)
@@ -564,8 +570,8 @@ function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
             onCommitted={(sha: string): void => setMoved({ from: detailRef, to: sha })}
           />
         )}
-      <div className={styles.columns}>
-        <nav ref={treeRef} className={styles.tree} data-short={onlyChanged ? "" : undefined} aria-label="파일 목록">
+      <div className={styles.columns} data-list-folded={isListFolded ? "" : undefined}>
+        <nav ref={treeRef} id="files-list" className={styles.tree} data-short={onlyChanged ? "" : undefined} aria-label="파일 목록">
           {changedPaths.size === 0 ? null : (
             <label className={styles.filter}>
               <input type="checkbox" checked={onlyChanged} onChange={(event): void => setShowsAll(!event.target.checked)} />
@@ -582,11 +588,32 @@ function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
           />
         </nav>
         <section ref={previewRef} className={styles.preview} tabIndex={-1} aria-label="파일 내용">
-          {tabs.length === 0
-            ? null
-            : <OpenTabs paths={tabs} selectedPath={selectedPath} editedPaths={editedPaths} onSelect={(path: string): void => open(path, viewFor())} onClose={close} />}
+          <div className={styles.tabBar}>
+            {/* 목록을 접어도 이 버튼은 편집 칸 안에 남아 다시 펼 수 있고, 키보드 포커스도 그대로다 */}
+            <button
+              type="button"
+              className={styles.fold}
+              aria-expanded={!isListFolded}
+              aria-controls="files-list"
+              onClick={(): void => {
+                setIsListFolded(!isListFolded);
+                saveFolded(LIST_FOLD_KEY, !isListFolded);
+              }}
+            >
+              <Icon name={isListFolded ? IconName.UNFOLD : IconName.FOLD} />
+              {isListFolded ? "파일 목록 펴기" : "파일 목록 접기"}
+            </button>
+            {tabs.length === 0
+              ? null
+              : <OpenTabs paths={tabs} selectedPath={selectedPath} editedPaths={editedPaths} onSelect={(path: string): void => open(path, viewFor())} onClose={close} />}
+          </div>
           {selectedPath === null
-            ? <div className={styles.blank}><EmptyState compact title="파일 목록에서 파일을 골라 주세요." description="고른 파일의 내용이 여기에 보여요." /></div>
+            ? <div className={styles.blank}><EmptyState
+              compact
+              title="파일 목록에서 파일을 골라 주세요."
+              // 접어 둔 목록은 화면에 없으니 펴는 곳을 알려 준다. 좁은 화면은 목록을 접지 않아 CSS 가 이 말을 숨긴다
+              description={<>고른 파일의 내용이 여기에 보여요.{isListFolded ? <span className={styles.foldHint}> 파일 목록은 위의 「파일 목록 펴기」로 펼 수 있어요.</span> : null}</>}
+            /></div>
             : (
               <>
                 <div className={styles.previewHead}>
@@ -779,17 +806,18 @@ export function FilesRoute(): JSX.Element {
   const [searchParams] = useSearchParams();
   const repositoryQuery: UseQueryResult<Repository, Error> = useGetRepository();
   const header: JSX.Element = <PageHeader title="파일" description="저장소의 파일을 열어 보고, 그 자리에서 고쳐 커밋으로 올려요." />;
+  // data-full-width 는 앱 셸이 본문의 폭 제한을 풀게 하는 표시다. 받아 오는 중에도 같은 폭이 되게 화면 맨 바깥에 단다
   if (repositoryQuery.isPending) {
-    return <>{header}<QueryLoading /></>;
+    return <div data-full-width="">{header}<QueryLoading /></div>;
   }
   if (repositoryQuery.isLoadingError) {
-    return <>{header}<QueryErrorNotice error={repositoryQuery.error} /></>;
+    return <div data-full-width="">{header}<QueryErrorNotice error={repositoryQuery.error} /></div>;
   }
   const defaultBranch: string = repositoryQuery.data.default_branch;
   const branch: string = searchParams.get("branch") ?? defaultBranch;
   const issueNumber: number | null = issueNumberOfBranch(branch);
   return (
-    <>
+    <div data-full-width="">
       {header}
       <BranchPicker defaultBranch={defaultBranch} branch={branch} />
       {/* 브랜치가 바뀌면 그 브랜치의 수정을 새로 읽는다 */}
@@ -805,6 +833,6 @@ export function FilesRoute(): JSX.Element {
             />
           )
           : <IssueWorkbench key={branch} issueNumber={issueNumber} />}
-    </>
+    </div>
   );
 }
