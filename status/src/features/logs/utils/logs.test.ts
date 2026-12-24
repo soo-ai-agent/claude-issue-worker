@@ -66,6 +66,21 @@ test("오류 줄을 가리고 찾는 말과 오류만 보기로 거른다", () =
   expect(logLines(["✔ 음수는 RangeError 를 던진다 (0.1ms)"])[0].isError).toBe(false);
 });
 
+test("실패가 없다는 줄과 표 머리말은 오류로 세지 않는다", () => {
+  const lines = logLines([
+    "| `npm test` | 성공. 27개 통과, 0개 실패 |",
+    "없음. 실행한 테스트에서는 실패가 없었어요.",
+    "| 사례 | 실패한 채점 |",
+    "|---|---:|",
+    "| a | 실패한 채점 3개 |",
+    "10개 실패",
+    "테스터가 통과/실패를 판정하지 못했어요",
+  ]);
+  expect(lines.filter((line) => line.isError).map((line) => line.number)).toEqual([5, 6, 7]);
+  // 표가 아닌 오류 줄과, 빈 값을 줄표로 적은 본문 줄 위의 오류 줄은 그대로 오류다
+  expect(logLines(["❌ 3개 실패", "| - |", "| a | ❌ 실패 |", "| - | - |"]).map((line) => line.isError)).toEqual([true, false, true, false]);
+});
+
 test("대상과 실행 id 를 읽는다", () => {
   expect(parseTarget("issue#5")).toEqual({ kind: "issue", number: 5 });
   expect(parseTarget("Claude test PR #10")).toEqual({ kind: "pr", number: 10 });

@@ -57,6 +57,11 @@ describe("splitSections 단계", () => {
     expect(sections.map((section) => section.title)).toEqual(["계획을 세워요 · Claude 호출 1", "구현 · Claude 호출 2"]);
   });
 
+  it("「✅ 완료」가 아닌 ✅ 줄(채점 결과 「✅ 통과」)은 Claude 호출로 세지 않아요", () => {
+    const sections = splitSections(logLines(["Report: report.html", "## Eval", "", "✅ 통과", "", "| 기준 | 지금 |"]));
+    expect(sections.map((section) => section.title)).toEqual(["진행"]);
+  });
+
   it("단계 안의 VERDICT 보고서는 다음 단계 줄까지 따로 상자로 떼요", () => {
     const sections = splitSections(logLines([
       "── 2/3 검토 — Claude 가 바뀐 부분을 읽어요",

@@ -109,35 +109,44 @@ function endEntry(event: LogEvent): LogEntry {
   };
 }
 
-/** 엔진이 올린 stream-json 을 Claude Code 터미널 순서와 모양으로 바꿉니다. 읽지 못하는 줄은 건너뜁니다. */
+/**
+ * 엔진이 올린 stream-json 을 Claude Code 터미널 순서와 모양으로 바꿉니다. 읽지 못하는 줄은 건너뜁니다.
+ * 도구 결과는 tool_use_id 로 찾은 호출 바로 아래에 둡니다. 도구 여럿을 한꺼번에 부르면 결과가 호출 뒤에 몰려 와요.
+ */
 export function logEntries(text: string): LogEntry[] {
   const toolNames: Map<string, string> = new Map();
-  return text.split("\n").flatMap((line: string): LogEntry[] => {
+  const toolEntries: Map<string, LogEntry> = new Map();
+  const entries: LogEntry[] = [];
+  for (const line of text.split("\n")) {
     let event: LogEvent;
     try {
       event = JSON.parse(line);
     } catch {
-      return [];
+      continue;
     }
     if (event.type === "result") {
-      return [endEntry(event)];
+      entries.push(endEntry(event));
+      continue;
     }
     const content: readonly LogPart[] | string | undefined = event.message?.content;
     if (!Array.isArray(content)) {
-      return [];
+      continue;
     }
-    return content.flatMap((part: LogPart): LogEntry[] => {
+    for (const part of content as readonly LogPart[]) {
       if (event.type === "assistant" && part.type === "text" && (part.text ?? "").trim() !== "") {
-        return [{ kind: LogKind.SAY, title: part.text ?? "", body: "", isError: false, isDiff: false }];
-      }
-      if (event.type === "assistant" && part.type === "tool_use") {
+        entries.push({ kind: LogKind.SAY, title: part.text ?? "", body: "", isError: false, isDiff: false });
+      } else if (event.type === "assistant" && part.type === "tool_use") {
+        const entry: LogEntry = toolEntry(part);
         toolNames.set(part.id ?? "", part.name ?? "");
-        return [toolEntry(part)];
+        toolEntries.set(part.id ?? "", entry);
+        entries.push(entry);
+      } else if (event.type === "user" && part.type === "tool_result") {
+        const tool: LogEntry | undefined = toolEntries.get(part.tool_use_id ?? "");
+        // 호출을 못 찾은 결과는 온 자리에 그대로 둬요
+        const at: number = tool === undefined ? entries.length : entries.lastIndexOf(tool) + 1;
+        entries.splice(at, 0, ...resultEntries(part, toolNames.get(part.tool_use_id ?? "") ?? ""));
       }
-      if (event.type === "user" && part.type === "tool_result") {
-        return resultEntries(part, toolNames.get(part.tool_use_id ?? "") ?? "");
-      }
-      return [];
-    });
-  });
+    }
+  }
+  return entries;
 }

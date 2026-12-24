@@ -49,6 +49,11 @@ function searchWith(params: URLSearchParams, key: string, value: string | null):
   return `?${next.toString()}`;
 }
 
+/** 요약을 읽었거나 읽는 중인 로그인지예요. 한 번에 몇 개만 읽어서 오래된 로그는 아니에요. */
+function isSummarized(file: LogFile, summaries: Summaries): boolean {
+  return summaries.has(logPathOf(file, "log"));
+}
+
 /** 요약 하나. 읽는 중이면 「읽는 중」, 요약이 없으면 줄표예요. */
 function SummaryText({ summary }: { summary: LogSummary | null | undefined }): JSX.Element {
   if (summary === undefined) {
@@ -63,9 +68,10 @@ function SummaryText({ summary }: { summary: LogSummary | null | undefined }): J
 
 function ResultCell({ row, summaries }: { row: LogRow; summaries: Summaries }): JSX.Element {
   const summaryOf = (file: LogFile): JSX.Element => {
-    const path: string = logPathOf(file, "log");
-    // 요약 대상이 아닌 로그(키가 없음)도 줄표예요
-    return summaries.has(path) ? <SummaryText summary={summaries.get(path)} /> : <NoValue />;
+    // 요약 대상이 아닌 로그(키가 없음)는 「안 읽음」이에요. 줄표면 결과가 없다는 뜻으로 읽혀요
+    return isSummarized(file, summaries)
+      ? <SummaryText summary={summaries.get(logPathOf(file, "log"))} />
+      : <span className={own.hint}>안 읽음</span>;
   };
   if (!row.isPeriodic) {
     return summaryOf(row.files[0]);
@@ -267,7 +273,11 @@ export function LogListRoute(): JSX.Element {
   const candidates: LogRow[] = rowsMaybeForTarget(allRows, targetKey);
   const summaries: Summaries = useGetLogSummaries(candidates.flatMap((row: LogRow) => row.files));
   const rows: LogRow[] = filterRowsByTarget(allRows, targetKey);
-  const unknownCount: number = targetKey === null ? 0 : candidates.filter((row: LogRow) => row.target === null).length;
+  // 머리말을 읽고도 대상이 없는 로그(스킬 채점)는 더 기다릴 게 없어 세지 않아요
+  const unknownCount: number = targetKey === null
+    ? 0
+    : candidates.filter((row: LogRow) =>
+      row.target === null && row.files.some((file: LogFile) => summaries.get(logPathOf(file, "log")) === undefined)).length;
   const days: LogDay[] = groupRowsByDay(rows);
   const isPending: boolean = logsQuery.isPending || runsQuery.isPending;
 
@@ -343,6 +353,9 @@ export function LogListRoute(): JSX.Element {
                   </tbody>
                 ))}
               </table>
+              {rows.some((row: LogRow) => row.files.some((file: LogFile) => !isSummarized(file, summaries)))
+                ? <p className={own.note}>「안 읽음」은 오래된 로그라 결과를 미리 읽지 않은 줄이에요. 「보기」를 누르면 결과가 나와요.</p>
+                : null}
               {rows.length === 0
                 ? (
                   <div className={styles.empty}>

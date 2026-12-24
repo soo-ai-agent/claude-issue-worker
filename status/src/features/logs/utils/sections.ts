@@ -85,7 +85,9 @@ export function splitSections(lines: readonly LogLine[]): LogSection[] {
   for (const line of lines) {
     const kind: LineKind = lineKind(line);
     const current = sections.at(-1);
-    const isClaude: boolean = kind === LineKind.TOOL || kind === LineKind.SAID || kind === LineKind.DONE;
+    // Claude 호출의 끝은 엔진이 찍는 「✅ 완료」뿐이에요. 채점 결과 「✅ 통과」 같은 줄은 호출이 아니에요
+    const isDone: boolean = line.text.startsWith("✅ 완료");
+    const isClaude: boolean = kind === LineKind.TOOL || kind === LineKind.SAID || isDone;
     if (kind === LineKind.SECTION) {
       const title: string = line.text.slice(3).trim();
       // "── 2/4 계획" 같은 단계 줄은 다음 단계 줄까지 모든 줄을 담아요
@@ -104,7 +106,7 @@ export function splitSections(lines: readonly LogLine[]): LogSection[] {
     if (current?.block === "claude") {
       // Claude 가 도는 동안 섞여 나온 git 출력·오류도 그 호출에 둬요
       current.lines.push(line);
-      if (kind === LineKind.DONE) {
+      if (isDone) {
         current.block = "closed";
       }
       continue;
@@ -114,12 +116,12 @@ export function splitSections(lines: readonly LogLine[]): LogSection[] {
       // 바로 앞이 "── 계획을 세워요" 한 줄뿐이면 그 제목에 이어 붙여요
       if (current?.block === "named" && current.lines.length === 1) {
         current.title = `${current.title} · Claude 호출 ${calls}`;
-        current.block = kind === LineKind.DONE ? "closed" : "claude";
+        current.block = isDone ? "closed" : "claude";
         current.lines.push(line);
       } else {
         // 단계 줄이 없던 예전 일꾼 로그: 계획 바로 다음 호출이 구현이에요
         const afterPlan: boolean = calls === 2 && sections.some((section) => section.title.startsWith("계획"));
-        sections.push({ title: `${afterPlan ? "구현 · " : ""}Claude 호출 ${calls}`, lines: [line], block: kind === LineKind.DONE ? "closed" : "claude" });
+        sections.push({ title: `${afterPlan ? "구현 · " : ""}Claude 호출 ${calls}`, lines: [line], block: isDone ? "closed" : "claude" });
       }
       continue;
     }

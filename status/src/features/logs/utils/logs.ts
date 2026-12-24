@@ -4,9 +4,11 @@ import type { LogFile, LogHeader, LogLine, LogTarget } from "@/features/logs/typ
 const PATH_PATTERN: RegExp = /^logs\/([a-z]+)\/(\d+)-(\d+)\.(log|jsonl)$/;
 const HEADER_START: string = "# claude-log ";
 const ANSI_PATTERN: RegExp = /\x1b\[[0-9;?]*[A-Za-z]/g;
-// "실패 0", "## 실패 원인", "0 errors" 처럼 실패가 없다는 줄은 빼요.
+// "실패 0", "0개 실패", "실패가 없었어요", "## 실패 원인", "0 errors" 처럼 실패가 없다는 줄은 빼요.
 // ponytail: 낱말로 고르는 어림 규칙이에요. 오탐이 남으면 엔진이 줄 앞에 표시를 붙이게 바꿔요
-const ERROR_PATTERN: RegExp = /⚠|❌|실패(?!\s*:?\s*0\b|\s*원인)|(?<!\b0 )error|\bfatal\b/i;
+const ERROR_PATTERN: RegExp = /⚠|❌|(?<!\b0개?\s?)실패(?!\s*:?\s*0\b|\s*원인|[가는도]?\s*없)|(?<!\b0 )error|\bfatal\b/i;
+// 마크다운 표의 머리말 아래 줄 "|---|---:|". 칸마다 줄표가 셋 이상이라, 빈 값을 줄표 하나로 적은 본문 줄("| - |")은 아니다
+const TABLE_RULE_PATTERN: RegExp = /^\|(\s*:?-{3,}:?\s*\|)+\s*$/;
 
 export function isRoleKey(value: string): value is RoleKey {
   return (Object.values(RoleKey) as string[]).includes(value);
@@ -97,7 +99,9 @@ export function isErrorLine(line: string): boolean {
 }
 
 export function logLines(lines: readonly string[]): LogLine[] {
-  return lines.map((text: string, index: number): LogLine => ({ number: index + 1, text: text, isError: isErrorLine(text) }));
+  // 표 머리말(「| 사례 | 실패한 채점 |」)은 칸 이름이라 오류로 세지 않아요
+  return lines.map((text: string, index: number): LogLine =>
+    ({ number: index + 1, text: text, isError: isErrorLine(text) && !(text.startsWith("|") && TABLE_RULE_PATTERN.test(lines[index + 1] ?? "")) }));
 }
 
 /** 찾는 말(대소문자 무시)과 「오류만 보기」로 줄을 거릅니다. 줄 번호는 그대로 둡니다. */

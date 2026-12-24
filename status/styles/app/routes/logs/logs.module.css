@@ -194,6 +194,13 @@
   outline-offset: -2px;
 }
 
+/* 좁은 화면에서 단계 배지·줄 수·오류 수는 꺾이지 않고, 제목만 줄을 바꿔요 */
+.stage,
+.sectionCount,
+.sectionErrors {
+  flex: none;
+}
+
 .stage {
   padding: 0 6px;
   border-radius: var(--radius-sm);
