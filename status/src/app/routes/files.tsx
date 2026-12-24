@@ -309,10 +309,40 @@ interface OpenTabsProps {
 
 /** 열어 둔 파일의 탭입니다. 고치는 중인 파일은 글자로 표시하고, 올리거나 되돌리기 전에는 닫을 수 없어요. */
 function OpenTabs({ paths, selectedPath, editedPaths, onSelect, onClose }: OpenTabsProps): JSX.Element {
+  const navRef = useRef<HTMLElement>(null);
+  // 방금 닫은 탭의 자리. 닫은 뒤 그 자리에 온 탭으로 키보드 포커스를 옮기는 데만 쓴다
+  const closedIndex = useRef<number | null>(null);
+
+  // 탭이 많아 탭 줄이 옆으로 밀릴 때 고른 탭이 가려져 있으면 보이게 민다. 화면 전체는 밀지 않는다
+  useEffect(() => {
+    const nav: HTMLElement | null = navRef.current;
+    const current: HTMLElement | null = nav?.querySelector<HTMLElement>("li[data-current]") ?? null;
+    if (nav === null || current === null) {
+      return;
+    }
+    const box: DOMRect = nav.getBoundingClientRect();
+    const item: DOMRect = current.getBoundingClientRect();
+    if (item.left < box.left) {
+      nav.scrollLeft += item.left - box.left;
+    } else if (item.right > box.right) {
+      nav.scrollLeft += item.right - box.right;
+    }
+  }, [selectedPath]);
+
+  // 탭을 닫으면 누른 닫기 버튼이 사라져 키보드 포커스가 문서 맨 위로 떨어진다. 그 자리에 온 탭(마지막이었으면 앞 탭)으로 데려온다
+  useEffect(() => {
+    if (closedIndex.current === null) {
+      return;
+    }
+    const tabButtons: NodeListOf<HTMLElement> | undefined = navRef.current?.querySelectorAll<HTMLElement>("li > button:first-child");
+    tabButtons?.[Math.min(closedIndex.current, tabButtons.length - 1)]?.focus();
+    closedIndex.current = null;
+  }, [paths.length]);
+
   return (
-    <nav className={styles.tabs} aria-label="열어 둔 파일">
+    <nav ref={navRef} className={styles.tabs} aria-label="열어 둔 파일">
       <ul>
-        {paths.map((path: string) => (
+        {paths.map((path: string, index: number) => (
           <li key={path} data-current={path === selectedPath ? "" : undefined}>
             <button type="button" className={styles.tab} title={path} aria-current={path === selectedPath ? "true" : undefined} onClick={(): void => onSelect(path)}>
               <span className="data">{baseName(path)}</span>
@@ -320,7 +350,19 @@ function OpenTabs({ paths, selectedPath, editedPaths, onSelect, onClose }: OpenT
             </button>
             {editedPaths.has(path) || paths.length === 1
               ? null
-              : <button type="button" className={styles.close} aria-label={`${path} 탭 닫기`} onClick={(): void => onClose(path)}>×</button>}
+              : (
+                <button
+                  type="button"
+                  className={styles.close}
+                  aria-label={`${path} 탭 닫기`}
+                  onClick={(): void => {
+                    closedIndex.current = index;
+                    onClose(path);
+                  }}
+                >
+                  ×
+                </button>
+              )}
           </li>
         ))}
       </ul>

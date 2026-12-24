@@ -178,7 +178,7 @@ export function CommitPanel(props: CommitPanelProps): JSX.Element {
           />
         </div>
         <p id={`${formId}-preview`} className={styles.note}>
-          커밋 제목은 <code className={styles.preview}>{commitMessageOf(type, title === "" ? "제목" : title, "")}</code> 로 남아요.
+          커밋 제목은 <code className={styles.preview}>{commitMessageOf(type, title === "" ? "제목" : title, "")}</code> 로 남아요.{" "}
           {issueNumber === null
             ? <>올릴 곳은 기본 코드(<code className="data">{branch}</code>)이고, 커밋한 사람은 토큰의 주인이에요.</>
             : <>올릴 곳은 이 이슈의 작업 브랜치 <code className="data">{branch}</code> 이고, 커밋한 사람은 토큰의 주인이에요.</>}
