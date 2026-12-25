@@ -25,6 +25,27 @@ def failed_items(**changes):
     return [text for text, ok in checks if not ok]
 
 
+class IssueOfBranchTest(unittest.TestCase):
+    def test_일꾼_브랜치에서_이슈_번호를_읽는다(self):
+        self.assertEqual(watch.issue_number_of(pr()), 5)
+
+    def test_일꾼_브랜치가_아니면_이슈가_없다(self):
+        self.assertIsNone(watch.issue_number_of(pr(head={"sha": SHA, "ref": "feature/x"})))
+
+    def test_개발_브랜치로_병합하면_이슈에_알리고_닫는다(self):
+        calls = []
+        original = (watch.write_comment, watch.github_api)
+        watch.write_comment = lambda number, body: calls.append(("comment", number, body))
+        watch.github_api = lambda path, method="GET", data=None: calls.append((method, path, data))
+        try:
+            watch.close_issue_merged_to(pr(), "develop", "main")
+        finally:
+            watch.write_comment, watch.github_api = original
+        self.assertEqual(calls[0][:2], ("comment", 5))
+        self.assertIn("develop", calls[0][2])
+        self.assertEqual(calls[1], ("PATCH", "issues/5", {"state": "closed", "state_reason": "completed"}))
+
+
 class ResumeMarkTest(unittest.TestCase):
     def test_엔진이_남긴_마지막_표시를_쓴다(self):
         comments = [{"user": BOT, "body": "<!-- claude-resume at=1 run=2 -->"},
