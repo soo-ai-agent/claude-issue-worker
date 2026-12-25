@@ -53,7 +53,7 @@ function verdictFact(lines: readonly string[], good: string): LogFact | null {
 }
 
 /** 커밋 제목들입니다. 커밋을 올렸다는 줄과 Claude 가 부른 git commit 중 많은 쪽이에요. */
-function commitsOf(lines: readonly string[]): string[] {
+export function commitsOf(lines: readonly string[]): string[] {
   // 끝에 한꺼번에 올린 커밋은 앞의 줄을 남기지 않아요
   // ponytail: 실패한 git commit 도 세요. 정확한 수가 필요하면 엔진이 push 때 커밋 목록을 찍게 바꿔요
   const announced: string[] = lines.flatMap((line: string) => /^커밋을 올렸어요: (.+)$/.exec(line)?.[1] ?? []);

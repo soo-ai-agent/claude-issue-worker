@@ -21,10 +21,10 @@
   white-space: nowrap;
 }
 
-/* 목록에서는 긴 제목을 한 줄로 자르고 title 로 다 보여 줘요. 한글 스무 자 남짓은 다 보이게, 좁은 창에서는 창 너비에 맞춰 줄여요 */
+/* 목록에서는 긴 제목을 한 줄로 자르고 title 로 다 보여 줘요. 옆의 「한 일」 문장이 읽히게 창 너비의 15% 까지만 써요 */
 .oneLine {
   min-width: 0;
-  max-width: min(24em, 22vw);
+  max-width: min(24em, 15vw);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -3,6 +3,7 @@ import type { LogFile, LogHeader, LogLine, LogTarget } from "@/features/logs/typ
 
 const PATH_PATTERN: RegExp = /^logs\/([a-z]+)\/(\d+)-(\d+)\.(log|jsonl)$/;
 const HEADER_START: string = "# claude-log ";
+const DID_START: string = " did=";
 const ANSI_PATTERN: RegExp = /\x1b\[[0-9;?]*[A-Za-z]/g;
 // "실패 0", "0개 실패", "실패가 없었어요", "## 실패 원인", "0 errors" 처럼 실패가 없다는 줄은 빼요.
 // ponytail: 낱말로 고르는 어림 규칙이에요. 오탐이 남으면 엔진이 줄 앞에 표시를 붙이게 바꿔요
@@ -75,8 +76,10 @@ export function parseLog(text: string): { header: LogHeader | null; lines: strin
   if (!lines[0]?.startsWith(HEADER_START)) {
     return { header: null, lines: lines };
   }
+  // 「한 일」 문장에는 빈칸이 있어 머리말 맨 끝에 와요. 그 앞까지만 칸으로 나눠요
+  const didAt: number = lines[0].indexOf(DID_START);
   const fields: Record<string, string> = Object.fromEntries(
-    lines[0].slice(HEADER_START.length).split(" ")
+    lines[0].slice(HEADER_START.length, didAt === -1 ? undefined : didAt).split(" ")
       .map((part: string) => [part.slice(0, part.indexOf("=")), part.slice(part.indexOf("=") + 1)])
       .filter(([key]: string[]) => key !== ""),
   );
@@ -89,6 +92,7 @@ export function parseLog(text: string): { header: LogHeader | null; lines: strin
     status: fields.status ?? "",
     started: fields.started ?? "",
     finished: fields.finished ?? "",
+    did: didAt === -1 ? null : lines[0].slice(didAt + DID_START.length).trim() || null,
   };
   return { header: header, lines: lines.slice(1) };
 }

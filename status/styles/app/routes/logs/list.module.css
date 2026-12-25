@@ -110,3 +110,52 @@
   background: var(--surface);
   box-shadow: -1px 0 0 var(--line);
 }
+
+/* 「한 일」 칸. 표에서 남는 너비를 다 쓰고, 문장은 세 줄까지 보여요. 넘긴 곳은 그 아래에 작게 둬요.
+   너비를 못박지 않아 표가 옆으로 밀리지 않고, 동작 칸(.stick)이 문장을 덮지 않아요 */
+.did {
+  display: grid;
+  gap: 2px;
+  min-width: 30ch;
+  max-width: 76ch;
+  white-space: normal;
+}
+
+.didText {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  word-break: keep-all;
+}
+
+/* 넘긴 곳은 앱이 고른 문구라 흐린 ink 색 */
+.handoff {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .did {
+    min-width: 26ch;
+  }
+}
+
+/* 주기 점검 줄은 역할 이름이 앞에 붙어 문장 칸을 그만큼 좁혀요. 넓히면 표가 옆으로 밀려요 */
+.periodicResults .did {
+  min-width: 20ch;
+}
+
+/* 표 아래 「더 읽기」 한 줄. 표의 첫 칸과 왼쪽을 맞춰요 */
+.more {
+  padding: 0 20px var(--space-3);
+}
+
+/* 휴대폰 너비에서는 붙여 둔 동작 칸이 「한 일」을 덮어요. 붙이지 않고 표를 옆으로 밀어 봐요 */
+@media (max-width: 600px) {
+  .stick {
+    position: static;
+    box-shadow: none;
+  }
+}

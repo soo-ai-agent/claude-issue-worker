@@ -30,6 +30,8 @@ export interface LogHeader {
   readonly status: string;
   readonly started: string;
   readonly finished: string;
+  // 이 실행에서 한 일 한 문장. 엔진이 남기지 않은 옛 로그는 null
+  readonly did: string | null;
 }
 
 export interface LogLine {

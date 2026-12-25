@@ -46,7 +46,7 @@ test("로그를 실행과 잇고, 머리말이 있으면 머리말이 먼저다"
     [3, run(3, "claude-workspace demo/t1", "2026-12-20T01:00:00Z", null)],
   ]);
   const header: LogHeader = {
-    role: "work", runId: 2, attempt: 1, target: "issue#5", issue: null, status: "failure", started: "2026-12-21T00:59:00Z", finished: "",
+    role: "work", runId: 2, attempt: 1, target: "issue#5", issue: null, status: "failure", started: "2026-12-21T00:59:00Z", finished: "", did: null,
   };
   const rows: LogRow[] = logRowsOf(
     [file(RoleKey.WORK, 3), file(RoleKey.WORK, 2), file(RoleKey.TEST, 1)],
@@ -106,7 +106,7 @@ test("대상으로 거를 때 대상을 모르는 줄도 읽어 볼 줄에 넣�
 });
 
 function header(target: string | null, issue: number | null): LogHeader {
-  return { role: "test", runId: 1, attempt: 1, target: target, issue: issue, status: "success", started: "", finished: "" };
+  return { role: "test", runId: 1, attempt: 1, target: target, issue: issue, status: "success", started: "", finished: "", did: null };
 }
 
 test("기반 이슈는 이슈 대상, 보드의 PR, 머리말 issue 순서로 정한다", () => {
@@ -208,7 +208,7 @@ test("로그가 없는 실행도 줄이 되고, 최근 실행부터 로그 줄�
 
 test("다시 돌리는 중인 실행은 마지막 시도 줄에만 지금 상태를 보인다", () => {
   const rerun: WorkflowRun = { ...run(7, "claude-test PR #10", "2026-12-20T01:00:00Z", null), status: "in_progress" };
-  const done: LogHeader = { role: "test", runId: 7, attempt: 1, target: "pr#10", issue: null, status: "failure", started: "2026-12-20T00:00:00Z", finished: "" };
+  const done: LogHeader = { role: "test", runId: 7, attempt: 1, target: "pr#10", issue: null, status: "failure", started: "2026-12-20T00:00:00Z", finished: "", did: null };
   const files: LogFile[] = [{ ...file(RoleKey.TEST, 7), attempt: 2 }, file(RoleKey.TEST, 7)];
   const rows: LogRow[] = logRowsOf(files, new Map([[7, rerun]]), () => done, false);
 

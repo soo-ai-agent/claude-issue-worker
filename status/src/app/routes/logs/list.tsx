@@ -19,7 +19,7 @@ import { IssueLink, NoLogs, roleName, targetHrefOf } from "@/features/logs/compo
 import { type RunChange, RunChangeDialog } from "@/features/logs/components/run-change-dialog";
 import { type LogIssues, useGetLogIssues } from "@/features/logs/hooks/use-get-log-issues";
 import { useGetLogRuns } from "@/features/logs/hooks/use-get-log-runs";
-import { useGetLogSummaries } from "@/features/logs/hooks/use-get-log-summaries";
+import { MORE_SUMMARY_ROWS, type RowSummary, useGetLogSummaries } from "@/features/logs/hooks/use-get-log-summaries";
 import { useGetLogs } from "@/features/logs/hooks/use-get-logs";
 import type { LogDay, LogFile, LogHeader, LogList, LogRow, LogRowTarget } from "@/features/logs/types/logs";
 import { parseLog, runKeyOf } from "@/features/logs/utils/logs";
@@ -27,7 +27,7 @@ import {
   NO_DAY_LABEL, createdPullOf, filterRowsByTarget, groupRowsByDay, isPeriodicRole, isUnreadRow, logRowsOf, mergeRowsByRun, parseTargetKey,
   rowsMaybeForTarget, rowsOfRunsWithoutLog, targetKeyOf, targetLabelOf,
 } from "@/features/logs/utils/rows";
-import { type LogSummary, issueNumbersOf } from "@/features/logs/utils/summary";
+import { issueNumbersOf } from "@/features/logs/utils/summary";
 import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/status-tone";
 import { clockText, fullTimeText } from "@/utils/time";
@@ -40,7 +40,7 @@ const COLUMN_COUNT: number = 6;
 // 주기 점검 줄에 이 수까지만 이슈 번호를 적고 나머지는 「외 n개」로 줄여요
 const MAX_PERIODIC_ISSUES: number = 4;
 
-type Summaries = Map<string, LogSummary | null | undefined>;
+type Summaries = Map<string, RowSummary | null | undefined>;
 
 /** 지금 주소의 검색어에서 key 하나만 바꾼 "?…" 이에요. value 가 null 이면 지워요. */
 function searchWith(params: URLSearchParams, key: string, value: string | null): string {
@@ -58,16 +58,26 @@ function isSummarized(file: LogFile, summaries: Summaries): boolean {
   return summaries.has(logPathOf(file, "log"));
 }
 
-/** 요약 하나. 읽는 중이면 「읽는 중」, 요약이 없으면 줄표예요. */
-function SummaryText({ summary }: { summary: LogSummary | null | undefined }): JSX.Element {
+/**
+ * 이 실행에서 한 일 한 문장과, 그 뒤에 누구에게 넘겼는지예요. 읽는 중이면 「읽는 중」, 둘 다 없으면 줄표예요.
+ * 한 일을 모르는 로그는 넘긴 곳만 보여요. 주기 점검 줄은 넘긴 곳이 한 일과 같은 말이라 한 일만 보여요.
+ */
+function SummaryText({ summary, withHandoff }: { summary: RowSummary | null | undefined; withHandoff: boolean }): JSX.Element {
   if (summary === undefined) {
     return <span className={own.hint}>읽는 중</span>;
   }
-  // handoff 가 비었거나 null 이면 줄표예요
-  if (summary === null || !summary.handoff) {
+  if (summary === null || (!summary.did && !summary.handoff)) {
     return <NoValue />;
   }
-  return <span className={`${summary.fromLog ? "data " : ""}${own.resultCell}`} title={summary.handoff}>{summary.handoff}</span>;
+  if (!summary.did) {
+    return <span className={`${summary.fromLog ? "data " : ""}${own.resultCell}`} title={summary.handoff}>{summary.handoff}</span>;
+  }
+  return (
+    <span className={list.did}>
+      <span className={list.didText} title={summary.did}>{summary.did}</span>
+      {withHandoff && summary.handoff && !summary.fromLog ? <span className={list.handoff}>{summary.handoff}</span> : null}
+    </span>
+  );
 }
 
 function ResultCell({ row, summaries }: { row: LogRow; summaries: Summaries }): JSX.Element {
@@ -78,7 +88,7 @@ function ResultCell({ row, summaries }: { row: LogRow; summaries: Summaries }): 
   const summaryOf = (file: LogFile): JSX.Element => {
     // 요약 대상이 아닌 로그(키가 없음)는 「안 읽음」이에요. 줄표면 결과가 없다는 뜻으로 읽혀요
     return isSummarized(file, summaries)
-      ? <SummaryText summary={summaries.get(logPathOf(file, "log"))} />
+      ? <SummaryText summary={summaries.get(logPathOf(file, "log"))} withHandoff={!row.isPeriodic} />
       : <span className={own.hint}>안 읽음</span>;
   };
   if (!row.isPeriodic) {
@@ -293,6 +303,8 @@ export function LogListRoute(): JSX.Element {
   const changeRun: ChangeRun = useChangeRun();
   // 다시 돌리거나 취소하려고 고른 실행. 확인 창이 열려 있는 동안만 값이 있어요
   const [runChange, setRunChange] = useState<RunChange | null>(null);
+  // 「한 일 더 읽기」를 누른 만큼 더 읽는 줄 수
+  const [moreSummaries, setMoreSummaries] = useState<number>(0);
   const role: string = ROLES.some((found: Role) => found.key === searchParams.get("role")) ? searchParams.get("role") as string : ALL;
   const items: SubMenuItem[] = [[ALL, "전체"] as const, ...ROLES.map((found: Role) => [found.key, found.name] as const)]
     .map(([key, label]): SubMenuItem => ({ to: key === ALL ? "?" : `?role=${key}`, label: label, isActive: (): boolean => role === key }));
@@ -312,9 +324,9 @@ export function LogListRoute(): JSX.Element {
     .filter((row: LogRow) => role === ALL ? showPeriodic || !isPeriodicRole(row.role) : row.role === role);
   const allRows: LogRow[] = mergeRowsByRun(logRows, runRows);
   // 거를 때는 남을 줄과 대상을 아직 모르는 줄의 머리말을 읽어요. 요약도 거른 줄에서 골라요
-  // ponytail: 한 번에 SUMMARY_ROWS 개씩 읽어요. 읽어서 대상이 다른 줄은 빠지고 다음 줄을 읽어요
+  // ponytail: 처음에는 SUMMARY_ROWS 개만 읽어요. 읽어서 대상이 다른 줄은 빠지고 다음 줄을 읽어요
   const candidates: LogRow[] = rowsMaybeForTarget(allRows, targetKey);
-  const summaries: Summaries = useGetLogSummaries(candidates.flatMap((row: LogRow) => row.files));
+  const summaries: Summaries = useGetLogSummaries(candidates.flatMap((row: LogRow) => row.files), moreSummaries);
   const rows: LogRow[] = filterRowsByTarget(allRows, targetKey);
   // 머리말을 읽고도 대상이 없는 로그(스킬 채점)는 더 기다릴 게 없어 세지 않아요
   const unknownCount: number = targetKey === null
@@ -322,6 +334,7 @@ export function LogListRoute(): JSX.Element {
     : candidates.filter((row: LogRow) =>
       row.target === null && row.files.some((file: LogFile) => summaries.get(logPathOf(file, "log")) === undefined)).length;
   const days: LogDay[] = groupRowsByDay(rows);
+  const unreadCount: number = rows.flatMap((row: LogRow) => row.files).filter((file: LogFile) => !isSummarized(file, summaries)).length;
   const isPending: boolean = logsQuery.isPending || runsQuery.isPending;
   const statuses: RunStatus[] = rows.flatMap((row: LogRow) => row.state === null ? [] : statusOfRun(row.state));
   const runningCount: number = statuses.filter((status: RunStatus) => !status.isFinished).length;
@@ -342,7 +355,7 @@ export function LogListRoute(): JSX.Element {
             <Link to={searchWith(searchParams, "periodic", showPeriodic ? null : "1")}>{showPeriodic ? "숨기기" : "함께 보기"}</Link>
           </p>
         )
-        : null}
+        : <p className={list.ink}>{roleName(role)} — {ROLES.find((found: Role) => found.key === role)?.about}.</p>}
       {target === null
         ? null
         : (
@@ -385,7 +398,7 @@ export function LogListRoute(): JSX.Element {
                     <th scope="col">역할</th>
                     <th scope="col">대상</th>
                     <th scope="col">상태</th>
-                    <th scope="col">결과</th>
+                    <th scope="col">한 일</th>
                     <th scope="col"><span className="sr-only">동작</span></th>
                   </tr>
                 </thead>
@@ -412,9 +425,14 @@ export function LogListRoute(): JSX.Element {
                   </tbody>
                 ))}
               </table>
-              {rows.some((row: LogRow) => row.files.some((file: LogFile) => !isSummarized(file, summaries)))
-                ? <p className={own.note}>「안 읽음」은 「로그」를 누르면 결과가 나와요.</p>
-                : null}
+              {unreadCount === 0
+                ? null
+                : (
+                  <p className={`${own.note} ${list.more}`}>
+                    오래된 로그 <span className="data">{unreadCount}</span>개는 한 일을 아직 읽지 않았어요.{" "}
+                    <button type="button" onClick={(): void => setMoreSummaries(moreSummaries + MORE_SUMMARY_ROWS)}>더 읽기</button>
+                  </p>
+                )}
               {rows.length === 0
                 ? (
                   <div className={styles.empty}>

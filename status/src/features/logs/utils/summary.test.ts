@@ -2,6 +2,9 @@ import { expect, test } from "vitest";
 
 import { StatusTone } from "@/types/status-tone";
 
+import type { LogHeader } from "@/features/logs/types/logs";
+
+import { didOfLog } from "./did";
 import { logLines } from "./logs";
 import { LineKind, lastSections, lineKind, splitSections } from "./sections";
 import { countFindings, issueNumbersOf, summarizeLog, summaryTargets } from "./summary";
@@ -208,4 +211,81 @@ test("주기 점검 로그가 다룬 이슈 번호를 겹치지 않게 작은 �
     "PR #16: CI success — 검사 성공 0 · 대기 0",
   ])).toEqual([7, 17]);
   expect(issueNumbersOf(["한도 라벨 0건, CI 대기(claude-ci) 0건을 봐요"])).toEqual([]);
+});
+
+// 아래는 엔진이 머리말에 「한 일」을 남기기 전의 실제 로그(이슈 #35, PR #36 과 주기 점검)를 본뜬 줄이에요
+test("한 일: 머리말에 did 가 있으면 그것을, 없으면 본문에서 뽑고, 못 뽑으면 빈 글", () => {
+  const header: LogHeader = { role: "work", runId: 1, attempt: 1, target: null, issue: null, status: "success", started: "", finished: "", did: "엔진이 남긴 문장이에요." };
+  expect(didOfLog(header, "work", WORK)).toBe("엔진이 남긴 문장이에요.");
+  expect(didOfLog({ ...header, did: null }, "work", WORK)).toBe("커밋 1개를 만들었어요. PR #8 을 열었어요.");
+  expect(didOfLog(null, "work", ["알 수 없는 줄"])).toBe("");
+  expect(didOfLog(null, "nope", ["VERDICT: APPROVED"])).toBe("");
+});
+
+test("한 일 — 일꾼: 고친 파일 수, 커밋 수, 연 PR", () => {
+  expect(didOfLog(null, "work", [
+    "→ Edit  src/cart.js",
+    "→ Bash  git add src/cart.js && git commit -m \"feat:가장 싼 항목 이름을 돌려주는 getCheapes…",
+    "→ Write  brain/개발일지/2026-12-25 가장 싼 항목 이름.md",
+    "→ Edit  brain/Main.md",
+    "→ Bash  git add brain && git commit -m \"docs:가장 싼 항목 이름 개발일지 남기기\" -m \"할 일: 2/2…",
+    "커밋을 올렸어요: docs:가장 싼 항목 이름 개발일지 남기기",
+    "Everything up-to-date",
+    "PR #36 생성됨 (claude/issue-35 → develop)",
+    "테스터를 띄웠어요 — 통과하면 테스터가 리뷰어를 띄워요",
+  ])).toBe("파일 3개를 고쳐 커밋 2개를 만들었어요. PR #36 을 열었어요.");
+  expect(didOfLog(null, "work", ["변경 없음 — 리뷰/분석만 수행"])).toBe("살펴봤지만 코드는 바꾸지 않았어요.");
+});
+
+test("한 일 — 테스터: 판정과 테스터가 적은 까닭, 까닭이 없으면 통과 수", () => {
+  expect(didOfLog(null, "test", [
+    "── 2/4 테스트 쓰기 — Claude 가 완료 기준을 테스트로 옮겨요",
+    "💬 테스트 36개와 화면 테스트 5개가 모두 통과해 커밋까지 마쳤고… VERDICT: PASSED REASON: 완료 기준 3개…",
+    "VERDICT: PASSED",
+    "REASON: 완료 기준 3개가 모두 통과했어요. 기존 검사와 화면 검사도 전부 통과했어요.",
+    "ℹ pass 36",
+    "테스트 명령 종료 코드: 0",
+    "통과 — 리뷰어를 띄웠어요",
+  ])).toBe("테스트를 쓰고 돌려 통과시켰어요. 완료 기준 3개가 모두 통과했어요. 기존 검사와 화면 검사도 전부 통과했어요.");
+  expect(didOfLog(null, "test", TEST)).toBe("테스트를 쓰고 돌려 통과시켰어요. 테스트 11개가 통과했어요.");
+  // 테스터가 통과라 해도 테스트 명령이 실패하면 실패예요
+  expect(didOfLog(null, "test", ["VERDICT: PASSED", "테스트 명령 종료 코드: 1"])).toBe("테스트를 쓰고 돌렸는데 통과하지 못했어요.");
+  expect(didOfLog(null, "test", ["diff 없음 — 테스트 생략"])).toBe("");
+});
+
+test("한 일 — 리뷰어: 판정과 리뷰어가 적은 까닭, 고칠 점 수", () => {
+  expect(didOfLog(null, "review", [
+    "VERDICT: APPROVED",
+    "REASON: 요청한 대로 장바구니에서 가장 싼 항목의 이름을 알려 줘요. 머지 전에 고칠 문제는 찾지 못했어요.",
+    "", "## 지적", "", "없음",
+  ])).toBe("바뀐 코드를 읽고 고칠 점 없이 통과시켰어요. 요청한 대로 장바구니에서 가장 싼 항목의 이름을 알려 줘요. 머지 전에 고칠 문제는 찾지 못했어요.");
+  expect(didOfLog(null, "review", REVIEW)).toBe("바뀐 코드를 읽고 고칠 점 없이 통과시켰어요.");
+  expect(didOfLog(null, "review", ["VERDICT: CHANGES_REQUESTED", "## 지적", "- 하나", "- 둘", "재작업 트리거됨 (앞선 0회)"]))
+    .toBe("바뀐 코드를 읽고 고칠 점 2개를 찾았어요.");
+  expect(didOfLog(null, "review", ["테스터가 먼저 돌아요 — 통과하면 테스터가 리뷰어를 띄워요"])).toBe("");
+});
+
+test("한 일 — 착수·지켜보기·정리: 맡긴 이슈, PR 마다 한 조치, 닫은 것", () => {
+  expect(didOfLog(null, "dispatch", ["claude 라벨이 붙은 열린 이슈 3개를 봐요", "issue #35: 착수해요", "검사 3건, 착수 1건, 질문 0건"]))
+    .toBe("이슈 #35 를 일꾼에게 맡겼어요.");
+  expect(didOfLog(null, "dispatch", ["issue #15: 건너뜀 — 이미 착수했고 사람 답이 없어요", "검사 3건, 착수 0건, 질문 0건"]))
+    .toBe("이슈 3개를 살펴봤지만 새로 맡길 것은 없었어요.");
+  expect(didOfLog(null, "watch", [
+    "한도 라벨 0건, CI 대기(claude-ci) 1건을 봐요 — PR 뒤 자동화 on, 자동 병합 observe",
+    "PR #30: CI success — 검사 성공 0 · 대기 0",
+    "PR #30: 관문 ✗ 기본 브랜치(main)로 가지 않음 — 대상 main",
+    "PR #30: claude-passed 를 붙여요 — 걸린 항목이 있어 병합은 사람이 해요.",
+  ])).toBe("PR #30 이 자동 검사를 통과해 사람이 병합하도록 넘겼어요.");
+  expect(didOfLog(null, "watch", ["PR #36: CI success — 검사 성공 2 · 대기 0", "PR #36: 관문을 모두 지나 84b83c5 를 병합했어요"]))
+    .toBe("PR #36 이 자동 검사를 통과해 병합했어요.");
+  expect(didOfLog(null, "watch", ["한도 라벨 0건, CI 대기(claude-ci) 0건을 봐요 — PR 뒤 자동화 on, 자동 병합 observe"])).toBe("지켜볼 PR 이 없었어요.");
+  expect(didOfLog(null, "cleanup", ["issue #7: PR #8 이 병합돼 닫았어요", "PR #9: 이슈 #3 가 열려 있어 그대로 둬요"])).toBe("일이 끝난 이슈 #7 를 닫았어요.");
+  expect(didOfLog(null, "cleanup", ["정리할 것이 없어요 (이슈 3개, PR 3개 확인)"])).toBe("끝난 일이 없어 정리한 것이 없어요.");
+});
+
+test("한 일 — 스킬 채점·대화로 작업: 채점한 스킬과 점수, 만든 커밋 수", () => {
+  expect(didOfLog(null, "eval", ["## 🧪 Eval — code-reviewer", "", "✅ 통과", "| **전체** | 80% | **80%** | ±0 |"]))
+    .toBe("스킬 code-reviewer 을 채점했어요. 점수는 80% 예요. 기준을 지켰어요.");
+  expect(didOfLog(null, "workspace", WORKSPACE)).toBe("대화에서 부탁받은 대로 고쳐 커밋 1개를 만들었어요.");
+  expect(didOfLog(null, "workspace", ["→ Bash  ls", "✅ 완료  (턴 5)"])).toBe("대화에 답했고 코드는 바꾸지 않았어요.");
 });

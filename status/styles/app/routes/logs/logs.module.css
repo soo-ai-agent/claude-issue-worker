@@ -236,6 +236,22 @@
   background: var(--surface);
 }
 
+/* 이 실행에서 한 일 한 문장. 결과 요약의 맨 윗줄이라 가장 크게 */
+.did {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  max-width: none;
+  margin: 0 0 var(--space-2);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.did .handoffLabel {
+  flex: none;
+}
+
 .handoff {
   display: flex;
   flex-wrap: wrap;

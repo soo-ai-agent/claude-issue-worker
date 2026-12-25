@@ -41,8 +41,11 @@ test("머리말을 떼어 읽는다", () => {
   const { header, lines } = parseLog(text);
   expect(header).toEqual({
     role: "work", runId: 42, attempt: 1, target: "issue#5", issue: null, status: "failure",
-    started: "2026-01-01T00:00:00Z", finished: "2026-01-01T00:05:00Z",
+    started: "2026-01-01T00:00:00Z", finished: "2026-01-01T00:05:00Z", did: null,
   });
+  // 「한 일」 문장은 머리말 맨 끝에 오고 빈칸과 = 가 있어도 다른 칸을 덮지 않아요
+  const withDid = parseLog("# claude-log role=test run=1 attempt=1 target=pr#36 issue=35 status=success started=a finished=b did=테스트를 쓰고 돌려 통과시켰어요. status=x 는 글이에요");
+  expect(withDid.header).toMatchObject({ status: "success", finished: "b", issue: 35, did: "테스트를 쓰고 돌려 통과시켰어요. status=x 는 글이에요" });
   expect(lines).toEqual(["첫 줄", "❌ 실패"]);
   expect(parseLog("# claude-log role=dispatch run=1 attempt=1 target=- status=success started=a finished=b").header?.target).toBeNull();
   expect(parseLog("# claude-log role=dispatch run=1 attempt=1 target=- status=success started=a finished=b").header?.issue).toBeNull();

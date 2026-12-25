@@ -22,6 +22,7 @@ import {
   filterLines, logLines, parseLog, parseRunKey, parseTarget, sizeText,
 } from "@/features/logs/utils/logs";
 import { type LogSection, STAGE_PATTERN, lastSections, lineKind, splitSections, tidyRemoteLines } from "@/features/logs/utils/sections";
+import { didOfLog } from "@/features/logs/utils/did";
 import { type LogFact, type LogSummary, summarizeLog } from "@/features/logs/utils/summary";
 import { shortenRunnerPath } from "@/features/logs/utils/paths";
 import { baseIssueOf, parseRunTarget } from "@/features/logs/utils/rows";
@@ -106,9 +107,11 @@ function FactValue({ value }: { value: string }): JSX.Element {
 }
 
 /** 이 역할이 무엇을 했고 누구에게 넘겼는지. 목록의 「결과」 칸과 같은 이름이에요. 마지막 줄을 그대로 쓸 때만 데이터 색이에요. */
-function SummaryCard({ summary }: { summary: LogSummary }): JSX.Element {
+function SummaryCard({ summary, did }: { summary: LogSummary; did: string }): JSX.Element {
   return (
     <section className={styles.result} aria-label="결과 요약">
+      {/* 목록의 「한 일」 칸과 같은 문장이에요. 로그에서 읽은 글이라 데이터 색이에요 */}
+      {did === "" ? null : <p className={styles.did}><span className={styles.handoffLabel}>한 일</span><span className="data">{did}</span></p>}
       <p className={styles.handoff}>
         <span className={styles.handoffLabel}>결과</span>
         <span className={summary.fromLog ? "data" : undefined}>{summary.handoff === "" ? "남긴 줄이 없어요" : summary.handoff}</span>
@@ -167,12 +170,13 @@ function LogHead({ file }: { file: LogFile }): JSX.Element {
       return null;
     }
     const { header, lines } = parseLog(textQuery.data);
-    return { header: header, summary: summarizeLog(header?.role ?? file.role, lines) };
+    const role: string = header?.role ?? file.role;
+    return { header: header, summary: summarizeLog(role, lines), did: didOfLog(header, role, lines) };
   }, [textQuery.data, file.role]);
   return (
     <>
       <MetaLine file={file} header={parsed?.header ?? null} />
-      {parsed === null ? null : <SummaryCard summary={parsed.summary} />}
+      {parsed === null ? null : <SummaryCard summary={parsed.summary} did={parsed.did} />}
     </>
   );
 }

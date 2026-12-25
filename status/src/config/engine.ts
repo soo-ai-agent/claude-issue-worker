@@ -48,6 +48,8 @@ export interface Handoff {
 export interface Role {
   readonly key: RoleKey;
   readonly name: string;
+  // 이 역할이 하는 일 한 줄. 로그 화면에서 역할 탭을 고르면 보여요
+  readonly about: string;
   readonly workflow: EngineWorkflow;
   readonly trigger: string;
   // 실제 명령은 `…` 로 감싸요. 화면이 코드 글꼴로 보여 줘요
@@ -59,6 +61,7 @@ export const ROLES: readonly Role[] = [
   {
     key: RoleKey.DISPATCH,
     name: "착수",
+    about: "맡을 이슈를 골라 일꾼에게 맡겨요",
     workflow: EngineWorkflow.DISPATCH,
     trigger: "`claude` 라벨을 붙이거나 이슈를 고치거나 코멘트를 달 때, 10분마다, 일꾼·테스터·리뷰어가 끝날 때 돌아요.",
     steps: [
@@ -75,6 +78,7 @@ export const ROLES: readonly Role[] = [
   {
     key: RoleKey.WORK,
     name: "일꾼",
+    about: "이슈대로 코드를 고쳐 PR 로 올려요",
     workflow: EngineWorkflow.WORK,
     trigger: "착수가 띄울 때, 테스터·리뷰어·지켜보기가 고쳐 달라고 할 때 돌아요.",
     steps: [
@@ -97,6 +101,7 @@ export const ROLES: readonly Role[] = [
   {
     key: RoleKey.TEST,
     name: "테스터",
+    about: "PR 마다 테스트를 쓰고 돌려 통과인지 판정해요",
     workflow: EngineWorkflow.TEST,
     trigger: "일꾼이 PR 을 만들거나 고친 뒤 돌아요.",
     steps: [
@@ -114,6 +119,7 @@ export const ROLES: readonly Role[] = [
   {
     key: RoleKey.REVIEW,
     name: "리뷰어",
+    about: "바뀐 코드를 읽고 고칠 점이 있는지 판정해요",
     workflow: EngineWorkflow.REVIEW,
     trigger: "테스터가 통과시킨 뒤 돌아요. 테스터가 없으면 일꾼이 바로 띄워요.",
     steps: [
@@ -131,6 +137,7 @@ export const ROLES: readonly Role[] = [
   {
     key: RoleKey.WATCH,
     name: "지켜보기",
+    about: "PR 의 자동 검사를 지켜보다 통과하면 병합해요",
     workflow: EngineWorkflow.DISPATCH,
     trigger: "착수 워크플로가 돌 때마다 함께 돌아요. Claude 는 부르지 않아요.",
     steps: [
@@ -150,6 +157,7 @@ export const ROLES: readonly Role[] = [
   {
     key: RoleKey.CLEANUP,
     name: "정리",
+    about: "일이 끝난 이슈와 PR 을 닫아요",
     workflow: EngineWorkflow.DISPATCH,
     trigger: "착수 워크플로가 돌 때마다 함께 돌아요.",
     steps: [
@@ -162,6 +170,7 @@ export const ROLES: readonly Role[] = [
   {
     key: RoleKey.EVAL,
     name: "스킬 채점",
+    about: "스킬이 바뀌면 사례로 채점해요",
     workflow: EngineWorkflow.EVAL,
     trigger: "스킬이나 평가 사례를 바꾼 PR 과 push 에서 돌아요. 일꾼이 스킬을 고쳐도 띄워요.",
     steps: [
@@ -174,6 +183,7 @@ export const ROLES: readonly Role[] = [
   {
     key: RoleKey.WORKSPACE,
     name: "대화로 작업",
+    about: "대화로 부탁받은 일을 해요",
     workflow: EngineWorkflow.WORKSPACE,
     trigger: "대시보드의 「대화로 작업」이나 새 이슈 화면에서 말을 걸 때 돌아요.",
     steps: [
