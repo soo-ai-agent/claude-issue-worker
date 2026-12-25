@@ -51,8 +51,9 @@ function CheckRow({ name, path, detail, isOptional = false, tone, label }: Check
       <span className={styles.checkName}>
         <strong>{name}</strong>
         {isOptional ? <span className={styles.optional}>선택</span> : null}
-        {path === undefined ? null : <span className={styles.code}>{path}</span>}
-        {detail === undefined ? null : <span className={styles.checkDetail}>{detail}</span>}
+        {/* 다 갖춘 줄은 이름과 상태만 보인다. 손볼 것이 있는 줄만 어디의 무엇인지 알린다 */}
+        {path === undefined || tone === StatusTone.OK ? null : <span className={styles.code}>{path}</span>}
+        {detail === undefined || tone === StatusTone.OK ? null : <span className={styles.checkDetail}>{detail}</span>}
       </span>
       <StatusBadge tone={tone} label={label} />
     </li>
@@ -98,13 +99,13 @@ function InstallCard(): JSX.Element {
   return (
     <Section
       title="설치 점검"
-      description="엔진이 돌려면 저장소에 아래 파일과 설정이 있어야 해요. 「선택」은 그 기능을 쓸 때만 있으면 돼요."
+      description="「선택」은 그 기능을 쓸 때만 있으면 돼요."
       actions={missing > 0
         ? <StatusBadge tone={StatusTone.FAILED} label={`꼭 필요한 워크플로 ${missing}개가 없거나 꺼졌어요`} />
         : check.hasSecret === false
-          ? <StatusBadge tone={StatusTone.WAITING} label="워크플로는 다 있어요 · 로그인 키를 확인해 주세요" />
+          ? <StatusBadge tone={StatusTone.WAITING} label="로그인 키를 확인해 주세요" />
           : check.hasSecret === null
-            ? <StatusBadge tone={StatusTone.IDLE} label="워크플로는 다 있어요 · 로그인 키는 확인 못 함" />
+            ? <StatusBadge tone={StatusTone.IDLE} label="로그인 키는 확인 못 함" />
             : <StatusBadge tone={StatusTone.OK} label="엔진이 돌 준비가 됐어요" />}
     >
       <ul className={styles.checks}>
@@ -126,7 +127,7 @@ function InstallCard(): JSX.Element {
           name="Claude 로그인 키"
           path="CLAUDE_CODE_OAUTH_TOKEN"
           detail={check.hasSecret === null
-            ? <>지금 토큰에 Secrets 읽기 권한이 없어 확인하지 못했어요. <Link to={TOKEN_PATH}>토큰 화면</Link>에서 권한을 더하면 확인할 수 있어요.</>
+            ? <>토큰에 Secrets 읽기 권한이 없어요. <Link to={TOKEN_PATH}>토큰 화면</Link>에서 더하면 확인할 수 있어요.</>
             : check.hasSecret ? "Actions Secret 에 저장돼 있어요." : "저장소 Secret 에 없어요. 조직 Secret 으로 넣었다면 괜찮아요."}
           tone={check.hasSecret === null ? StatusTone.IDLE : check.hasSecret ? StatusTone.OK : StatusTone.WAITING}
           label={check.hasSecret === null ? "확인 못 함" : check.hasSecret ? "있음" : "저장소에 없음"}
@@ -145,7 +146,6 @@ function InstallCard(): JSX.Element {
         </button>
         <span role="status" className={styles.done}>{automation.enable.isSuccess ? "착수를 켜고 한 번 띄웠어요." : null}</span>
       </div>
-      <p className={styles.description}>엔진 재시작은 착수 워크플로를 켜고 바로 한 번 띄워요. 멈춘 실행과 기다리는 이슈를 다시 살펴요.</p>
       {automation.enable.isError ? <QueryErrorNotice error={automation.enable.error} /> : null}
       {isRestarting
         ? (
@@ -198,12 +198,7 @@ function BundleCard(): JSX.Element {
   return (
     <Section
       title="설정 옮기기"
-      description={(
-        <>
-          설정 파일 <code className={styles.code}>.github/claude.yml</code> 과 MCP 서버 목록 <code className={styles.code}>.mcp.json</code> 을
-          파일 하나로 내려받아요. 다른 저장소에서 내려받은 파일을 가져오면 같은 설정을 그대로 쓸 수 있어요.
-        </>
-      )}
+      description="설정과 MCP 서버 목록을 파일로 내려받아 다른 저장소에서 가져올 수 있어요."
     >
       <div className={styles.row}>
         <button
@@ -249,12 +244,11 @@ function ConnectionCard(): JSX.Element {
   const isChecking: boolean = test.isPending || test.fetchStatus !== "idle";
   return (
     // Claude 로그인 키는 설치 점검의 「Claude 로그인 키」 줄이 한 번만 보여 준다
-    <Section title="연결 확인" description="대시보드가 GitHub 에 닿는지 봐요.">
+    <Section title="연결 확인">
       <ul className={styles.checks}>
         <li>
           <span className={styles.checkName}>
             <strong>GitHub</strong>
-            <span className={styles.checkDetail}>이 브라우저에 넣은 토큰으로 저장소를 읽어 봐요.</span>
           </span>
           {isChecking ? <StatusBadge tone={StatusTone.WAITING} label="확인 중" /> : null}
           {!isChecking && test.isSuccess
@@ -277,7 +271,7 @@ function ConnectionCard(): JSX.Element {
         </span>
       </div>
       <p className={styles.description}>
-        연결되면 보이는 「쓰기 가능」은 토큰 주인 계정의 저장소 권한이에요. 토큰 자체에 준 권한은 <Link to={TOKEN_PATH}>토큰 화면</Link>에서 확인해 주세요.
+        「쓰기 가능」은 계정의 권한이에요. 토큰에 준 권한은 <Link to={TOKEN_PATH}>토큰 화면</Link>에서 확인해 주세요.
       </p>
       {!isChecking && test.isError ? <QueryErrorNotice error={test.error} /> : null}
     </Section>

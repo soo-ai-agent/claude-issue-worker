@@ -74,10 +74,9 @@ function AddForm({ servers, save }: { servers: McpServers; save: UseMutationResu
       </label>
       <button type="submit" data-variant="primary" disabled={save.isPending}>{save.isPending ? "추가하는 중…" : "추가"}</button>
       <ul className={styles.formHelpRow}>
-        <li id="mcp-name-help">이름은 영문, 숫자, -, _ 로 지어요. Claude 에게는 도구 이름 앞에 붙어 보여요.</li>
+        <li id="mcp-name-help">이름은 영문, 숫자, -, _ 만 써요.</li>
         <li id="mcp-where-help">
-          https:// 로 시작하면 주소로, 아니면 컴퓨터에서 실행할 명령으로 넣어요. 명령은 띄어쓰기로 나눠 넘기니,
-          띄어쓰기가 든 인자는 .mcp.json 을 직접 고쳐 주세요.
+          https:// 로 시작하면 주소, 아니면 실행할 명령이에요. 띄어쓰기가 든 인자는 .mcp.json 을 직접 고쳐 주세요.
         </li>
       </ul>
       {problem === null ? null : <p className={styles.problemRow} role="alert">{problem}</p>}
@@ -108,15 +107,10 @@ export function SettingsMcpRoute(): JSX.Element {
     <>
       <Section
         title="등록된 서버"
-        description={(
-          <>
-            MCP 서버는 Claude 에게 도구를 더해 주는 프로그램이에요. 예를 들어 GitHub, 파일, 브라우저를 다루는 도구를 쓸 수 있게 해요.
-            여기 넣은 서버는 저장소 맨 위 <code className={styles.code}>.mcp.json</code> 에 저장되고, 일꾼, 테스터, 「대화로 작업」이 묻지 않고 써요.
-          </>
-        )}
+        description="Claude 에게 도구를 더해 주는 프로그램이에요. 일꾼, 테스터, 「대화로 작업」이 묻지 않고 써요."
       >
         <p className={styles.warning} role="note">
-          <strong>토큰은 직접 적지 마세요.</strong> 이 파일은 커밋돼 누구나 볼 수 있어요. 토큰 자리에는 <code>${"{이름}"}</code> 처럼 적고,
+          <strong>토큰은 직접 적지 마세요.</strong> 서버 목록은 커밋돼 누구나 볼 수 있어요. 토큰 자리에는 <code>${"{이름}"}</code> 처럼 적고,
           실제 값은 Actions Secret <code>CLAUDE_MCP_ENV</code> 에 한 줄에 하나씩 <code>이름=값</code> 으로 적어 두세요.
         </p>
         {names.length === 0

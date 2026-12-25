@@ -214,12 +214,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.pickerHint {
-  margin: 0 0 var(--space-2);
-  color: var(--ink-2);
-  font-size: 13px;
-}
-
 /* 빈 자리 안내의 아래 여백은 .body 의 간격이 대신한다 */
 .body > div:not(:last-child) {
   margin-bottom: 0;

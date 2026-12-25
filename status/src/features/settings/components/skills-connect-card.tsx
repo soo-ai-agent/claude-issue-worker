@@ -42,7 +42,7 @@ function GroupPicker(props: {
   }
   return (
     <fieldset className={skillStyles.groups}>
-      <legend className={styles.description}>쓸 그룹 (하나도 고르지 않으면 모든 그룹)</legend>
+      <legend className={styles.description}>쓸 그룹 · 고르지 않으면 모두 써요</legend>
       {groups.map((group: string) => (
         <label key={group}>
           <input
@@ -113,11 +113,7 @@ function CheckResult(props: {
   const { repository, headSha } = repositoryQuery.data;
   return (
     <>
-      <p>
-        {repository.permissions?.push === true
-          ? "이 토큰으로 스킬을 고치자는 제안(PR)을 올릴 수 있어요."
-          : "이 토큰은 읽기만 할 수 있어, 스킬을 고치자는 제안(PR)은 올릴 수 없어요."}
-      </p>
+      {repository.permissions?.push === true ? null : <p>읽기 전용 토큰이라 스킬을 고칠 수는 없어요.</p>}
       {repository.private ? <p className={styles.warning}>{PRIVATE_NOTICE}</p> : null}
       {headSha === ""
         ? null
@@ -206,14 +202,14 @@ export function SkillsConnectCard({ values, save }: {
     check = (
       <>
         <span className="data">{repo}</span> 저장소를 읽지 못했어요. 없는 저장소이거나 지금 토큰이 볼 수 없어요.
-        「다른 저장소 찾기」로 다시 고르거나, 아직 없는 저장소라면 아래에서 새로 만들 수 있어요.
+        다시 고르거나 아래에서 새로 만들 수 있어요.
       </>
     );
   } else if (found.headSha === "") {
     isCheckWarning = true;
     check = "저장소를 읽을 수 있지만, 아직 아무것도 올리지 않은 빈 저장소예요.";
   } else if (entriesQuery.isPending) {
-    check = "저장소를 읽을 수 있어요. 스킬을 찾는 중이에요.";
+    check = "스킬을 찾는 중이에요.";
   } else if (entriesQuery.data === undefined) {
     check = null;
   } else if (entriesQuery.data.length === 0) {
@@ -222,8 +218,8 @@ export function SkillsConnectCard({ values, save }: {
   } else {
     check = (
       <>
-        저장소를 읽을 수 있어요. 스킬 <span className="data">{entriesQuery.data.length}개</span>를 찾았어요(그룹{" "}
-        <span className="data">{new Set(entriesQuery.data.map((entry: SharedSkillEntry) => entry.group)).size}개</span>).
+        스킬 <span className="data">{entriesQuery.data.length}개</span> · 그룹{" "}
+        <span className="data">{new Set(entriesQuery.data.map((entry: SharedSkillEntry) => entry.group)).size}개</span>를 찾았어요.
       </>
     );
   }
@@ -235,24 +231,23 @@ export function SkillsConnectCard({ values, save }: {
     if (save.isSuccess) {
       hint = "설정 파일(.github/claude.yml)에 저장했어요. 다음 실행부터 적용돼요.";
     } else {
-      hint = savedRepo === "" ? null : "저장된 그대로예요. 저장소나 버전, 그룹을 바꾸면 저장할 수 있어요.";
+      hint = savedRepo === "" ? null : "바뀐 것이 없어요.";
     }
   } else if (isOff) {
-    hint = "아직 저장하지 않았어요. 저장하면 공유 스킬을 꺼요.";
+    hint = "저장하면 공유 스킬을 꺼요.";
   } else if (!isReadable) {
-    hint = "아직 저장하지 않았어요. 저장소를 읽을 수 있어야 저장할 수 있어요.";
+    hint = "저장소를 읽을 수 있어야 저장할 수 있어요.";
   } else if (hasNoSkills) {
-    hint = "아직 저장하지 않았어요. 스킬이 없는 저장소지만 그래도 저장할 수 있어요.";
+    hint = "스킬이 없는 저장소지만 저장할 수 있어요.";
   } else {
-    hint = "아직 저장하지 않았어요. 저장을 눌러야 적용돼요.";
+    hint = "바뀐 것이 있어요 · 저장해야 적용돼요";
   }
 
   return (
     <section className={styles.card}>
       <h3>연결</h3>
       <p className={styles.intro}>
-        스킬을 모아 둔 GitHub 저장소를 고르면, Claude 가 일할 때마다 그 저장소의 스킬을 내려받아 함께 읽어요.
-        주소를 몰라도 아래에서 찾아 고를 수 있어요.
+        Claude 가 일할 때마다 이 저장소의 스킬을 함께 읽어요.
       </p>
       <div className={pickerStyles.chosen}>
         <p className={pickerStyles.chosenName}>

@@ -25,7 +25,7 @@ export function SharedSkillPulls({ repo }: { repo: string }): JSX.Element {
     return (
       <EmptyState
         title="검토 중인 스킬 PR 이 없어요."
-        description="목록에서 스킬을 새로 만들거나 고치면, 병합을 기다리는 PR 이 여기에 모여요."
+        description="스킬을 만들거나 고치면 여기에 모여요."
         action={<Link className="button" to={SKILLS_LIST_PATH}>스킬 목록 보기</Link>}
       />
     );

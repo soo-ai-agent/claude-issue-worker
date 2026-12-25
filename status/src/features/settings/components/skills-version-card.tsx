@@ -61,20 +61,16 @@ export function SkillsVersionCard(props: { repo: string; pinnedRef: string; skil
         <h3>저장된 버전</h3>
         {badge}
       </div>
-      <p className={styles.description}>
-        설정 파일에 저장된 저장소 <span className="data">{props.repo}</span> 기준이에요. 위에서 고르는 중인 값은 저장한 뒤에 여기 나타나요.
-      </p>
       <dl className={styles.facts}>
         <dt>지금 버전</dt>
-        <dd>{props.pinnedRef === "" ? `기본 브랜치(${repository.default_branch})` : props.pinnedRef}</dd>
+        <dd title={props.pinnedRef}>{props.pinnedRef === "" ? `기본 브랜치(${repository.default_branch})` : kind === VersionKind.COMMIT ? props.pinnedRef.slice(0, 7) : props.pinnedRef}</dd>
         <dt><span className="data">{repository.default_branch}</span> 최신</dt>
         <dd>{headSha === "" ? "커밋 없음" : headSha.slice(0, 7)}</dd>
       </dl>
       {followsOther
         ? (
           <p className={styles.description}>
-            <span className="data">{props.pinnedRef}</span> 줄기(브랜치)를 따라가는 중이에요. 스킬 저장소의 이 줄기가 바뀌면 다음 실행부터 따라가요.
-            다른 버전으로 바꾸려면 위 「연결」에서 골라 주세요.
+            <span className="data">{props.pinnedRef}</span> 브랜치가 바뀌면 다음 실행부터 따라가요.
           </p>
         )
         : (

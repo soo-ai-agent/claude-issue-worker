@@ -19,8 +19,6 @@ function modelField(name: string, label: string, emptyText: string, help: string
   return { name: name, label: label, kind: FieldKind.SELECT, options: [["", emptyText], ...MODELS], help: help };
 }
 
-const MODEL_DESCRIPTION: string = "역할마다 어떤 Claude 모델로 일할지 골라요.";
-
 const MODEL_FIELDS: readonly SettingField[] = [
   modelField("CLAUDE_MODEL", "공통 모델", "Claude Code 기본 (기본)", "따로 정하지 않은 역할이 모두 이 모델을 써요."),
   modelField("CLAUDE_WORK_MODEL", "일꾼", "공통 모델을 따름 (기본)", "이슈를 받아 코드를 고치고 PR 을 여는 역할이에요."),
@@ -29,14 +27,14 @@ const MODEL_FIELDS: readonly SettingField[] = [
   modelField("CLAUDE_WORKSPACE_MODEL", "대화로 작업", "공통 모델을 따름 (기본)", "「대화로 작업」 화면에서 사람과 대화하며 일하는 역할이에요."),
 ];
 
-const AGENT_DESCRIPTION: string = "큰 일을 저장소의 .claude/agents 폴더에 정의한 역할(서브 에이전트)에게 나눠 맡길지 정해요.";
+const AGENT_DESCRIPTION: string = "큰 일을 다른 역할에게 나눠 맡길지 정해요.";
 
 // 역할 파일이 하나도 없을 때 칸 위에 두는 안내. 아래 역할 칸이 왜 잠겼는지 알린다
 const NO_AGENTS: JSX.Element = (
   <EmptyState
     compact
     title=".claude/agents 에 역할 파일이 아직 없어요."
-    description="역할 파일을 넣으면 테스터와 리뷰어 역할을 고를 수 있어요. 서브 에이전트를 쓰지 않으면 그대로 두면 돼요."
+    description="역할 파일을 넣으면 아래에서 역할을 고를 수 있어요."
   />
 );
 
@@ -51,7 +49,7 @@ function agentFields(agents: readonly string[]): SettingField[] {
       kind: FieldKind.CHECKBOX,
       checkedValue: "on",
       uncheckedValue: "",
-      help: "켜면 일꾼, 테스터, 「대화로 작업」이 .claude/agents 의 에이전트에게 일을 나눠 맡겨요. 끄면 혼자 다 해요.",
+      help: "켜면 일꾼, 테스터, 「대화로 작업」이 일을 나눠 맡겨요.",
       defaultValue: "꺼짐",
     },
     {
@@ -90,7 +88,7 @@ export function SettingsAgentRoute(): JSX.Element {
   const agentsQuery: UseQueryResult<readonly string[], Error> = useGetAgents();
   return (
     <>
-      <SettingsForm title="모델" description={MODEL_DESCRIPTION} fields={MODEL_FIELDS} />
+      <SettingsForm title="모델" fields={MODEL_FIELDS} />
       {agentsQuery.isPending ? <QueryLoading /> : null}
       {agentsQuery.isLoadingError ? <QueryErrorNotice error={agentsQuery.error} /> : null}
       {agentsQuery.isSuccess

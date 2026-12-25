@@ -101,9 +101,9 @@ export function RepoPicker(props: { connected: string; onPick: (repo: string) =>
   } else if (isSearching && rows.length === 0) {
     status = `목록에 없어 ${OWNER} 의 저장소에서 더 찾는 중이에요.`;
   } else if (rows.length > 0) {
-    status = `저장소 ${rows.length}개. 쓸 저장소를 눌러 고르세요.`;
+    status = `저장소 ${rows.length}개`;
     if (hasSearchFailed) {
-      status += " 지금은 GitHub 에서 더 찾지 못해 받아 둔 목록만 보여 줘요.";
+      status += " · 지금은 GitHub 에서 더 찾지 못해 받아 둔 목록만 보여 줘요.";
     }
   } else if (hasSearchFailed) {
     status = "지금은 GitHub 에서 더 찾지 못했어요. 잠시 뒤 다시 하거나 아래에 저장소 주소를 적어 주세요.";
@@ -166,7 +166,7 @@ export function RepoPicker(props: { connected: string; onPick: (repo: string) =>
           <button type="submit">이 저장소 확인</button>
         </form>
         <p className={styles.status}>
-          목록에 없는 저장소(다른 조직의 공개 저장소 등)는 GitHub 에서 그 저장소를 열고 브라우저 주소를 붙여 넣어요. 소유자/저장소만 적어도 돼요.
+          소유자/저장소만 적어도 돼요.
         </p>
         {problem === null ? null : <p className={styles.problem} role="alert">{problem}</p>}
       </details>

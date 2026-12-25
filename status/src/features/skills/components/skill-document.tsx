@@ -36,9 +36,7 @@ export function SkillDocument({ repo, readRef, path, title, description, editPat
       <EmptyState
         compact
         title={textQuery.data === null ? `${title} 파일이 없어요.` : `${title} 파일이 비어 있어요.`}
-        description={editPath === undefined
-          ? "스킬 저장소에서 이 파일을 채우면 여기에 보여요."
-          : "「고치기」에서 내용을 채울 수 있어요."}
+        description={editPath === undefined ? "스킬 저장소에서 이 파일을 채우면 여기에 보여요." : undefined}
         action={editPath === undefined ? undefined : <Link className="button" to={editPath}>고치기</Link>}
       />
     );

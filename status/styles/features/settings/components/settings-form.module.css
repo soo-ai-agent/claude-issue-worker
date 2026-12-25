@@ -48,14 +48,6 @@
   padding-left: calc(18px + var(--space-2));
 }
 
-/* 설정 파일에 적히는 이름. 개발자가 찾을 때만 보면 되니 흐리게 둔다 */
-.name {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 400;
-  color: var(--ink-3);
-}
-
 .control {
   width: 100%;
   max-width: 640px;

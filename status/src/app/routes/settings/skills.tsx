@@ -47,14 +47,14 @@ export function SettingsSkillsRoute(): JSX.Element {
   return (
     <Section
       title="역할별로 늘 읽을 스킬"
-      description="스킬은 Claude 가 일할 때 읽는 작업 요령이에요. Claude 는 필요한 스킬을 스스로 찾아 쓰지만, 여기서 고른 스킬은 그 역할이 일할 때마다 늘 함께 읽어요."
+      description="여기서 고른 스킬은 그 역할이 일할 때마다 늘 읽어요."
     >
       <div className={styles.sources}>
         <ul className={styles.formHelp}>
-          <li><strong>로컬</strong> 이 저장소의 .claude/skills 폴더에 든 스킬이에요. CLAUDE_ADD_DIRS 에 적은 폴더도 함께 봐요.</li>
-          <li><strong>공유</strong> 연결한 공유 스킬 저장소에서 고른 그룹의 스킬이에요. 이름이 같으면 로컬 스킬을 써요.</li>
+          <li><strong>로컬</strong> 이 저장소에 든 스킬이에요.</li>
+          <li><strong>공유</strong> 연결한 스킬 저장소의 스킬이에요. 이름이 같으면 로컬을 써요.</li>
         </ul>
-        <p className={styles.description}><Link to={SKILLS_REPO_PATH}>공유 스킬 저장소 연결·관리 →</Link></p>
+        <p className={styles.description}><Link to={SKILLS_REPO_PATH}>공유 스킬 저장소 관리 →</Link></p>
         {source.repositoryQuery.isLoadingError ? <QueryErrorNotice error={source.repositoryQuery.error} /> : null}
         {source.repositoryQuery.isSuccess && source.repositoryQuery.data === null
           ? <p className={styles.warning} role="note">{source.repo} 저장소를 읽지 못해 공유 스킬을 보여 주지 못해요. 저장소 연결을 다시 확인해 주세요.</p>

@@ -44,10 +44,7 @@ export function SkillsLayout(): JSX.Element {
   const canWrite: boolean = source.repositoryQuery.data?.repository.permissions?.push === true;
   return (
     <section>
-      <PageHeader
-        title="스킬"
-        description="여러 작업 저장소가 함께 쓰는 공유 스킬을 보고, 만들고, 고쳐요. 바꾼 것은 스킬 저장소에 PR 로 올려요."
-      >
+      <PageHeader title="스킬" description="여러 저장소가 함께 쓰는 공유 스킬이에요.">
         {canWrite ? <Link className="button" data-variant="primary" to={NEW_SKILL_PATH}>새 스킬</Link> : null}
       </PageHeader>
       <SubMenu items={ITEMS} />

@@ -107,9 +107,20 @@ function FieldInput(props: {
   );
 }
 
+// 빈 칸은 흐린 글(placeholder)이 기본값을 보여 주니 칸 아래에 다시 적지 않는다. 값이 저장돼 있거나 켜고 끄는 칸일 때만 적는다.
+// 적는 중인 값이 아니라 저장된 값으로 정해, 글자를 적는 동안 줄이 생겼다 사라져 아래 칸이 밀리지 않게 한다
+function hasDefaultNote(field: SettingField, value: string): boolean {
+  if (field.defaultValue === undefined) {
+    return false;
+  }
+  return field.kind === FieldKind.CHECKBOX || field.placeholder !== undefined || value !== "";
+}
+
 /** 칸 아래 도움말, 기본값, 고칠 말입니다. 입력 칸이 aria-describedby 로 이어 읽어요. */
-function FieldNotes({ field, id, problem }: { field: SettingField; id: string; problem: string | undefined }): JSX.Element | null {
-  const hasDefault: boolean = field.defaultValue !== undefined;
+function FieldNotes(
+  { field, id, value, problem }: { field: SettingField; id: string; value: string; problem: string | undefined },
+): JSX.Element | null {
+  const hasDefault: boolean = hasDefaultNote(field, value);
   if (field.help === undefined && !hasDefault && problem === undefined) {
     return null;
   }
@@ -120,7 +131,6 @@ function FieldNotes({ field, id, problem }: { field: SettingField; id: string; p
         ? (
           <span className={styles.default}>
             기본값 <strong>{field.defaultValue}{field.unit ?? ""}</strong>
-            {field.kind === FieldKind.CHECKBOX ? null : " · 비워 두면 이 값으로 돌아요"}
           </span>
         )
         : null}
@@ -179,13 +189,15 @@ function LoadedSettingsForm(
       {fields.map((field: SettingField) => {
         const inputId: string = `${formId}-${field.name}`;
         const notesId: string = `${inputId}-notes`;
-        const hasNotes: boolean = field.help !== undefined || field.defaultValue !== undefined || problems[field.name] !== undefined;
+        const value: string = edited[field.name] ?? values[field.name] ?? "";
+        const saved: string = values[field.name] ?? "";
+        const hasNotes: boolean = field.help !== undefined || hasDefaultNote(field, saved) || problems[field.name] !== undefined;
         const isCheckbox: boolean = field.kind === FieldKind.CHECKBOX;
         const input: JSX.Element = (
           <FieldInput
             field={field}
             id={inputId}
-            value={edited[field.name] ?? values[field.name] ?? ""}
+            value={value}
             describedBy={hasNotes ? notesId : undefined}
             onChange={(value: string): void => setEdited({ ...edited, [field.name]: value })}
           />
@@ -195,15 +207,15 @@ function LoadedSettingsForm(
         const row: JSX.Element = (
           <div key={field.name} className={isCheckbox ? styles.checkRow : styles.row}>
             <div className={styles.labelRow}>
-              <label className={styles.label} htmlFor={isCheckbox ? undefined : inputId}>
+              {/* 설정 파일에 적히는 이름은 찾는 사람만 보게 마우스를 올리면 나온다 */}
+              <label className={styles.label} htmlFor={isCheckbox ? undefined : inputId} title={`설정 파일의 이름: ${field.name}`}>
                 {/* 켜고 끄는 칸은 상자를 글 앞에 둬 이름과 바로 이어 읽히게 한다 */}
                 {isCheckbox ? input : null}
                 {field.label}
               </label>
-              <code className={styles.name} title="설정 파일 .github/claude.yml 에 적히는 이름이에요">{field.name}</code>
             </div>
             {isCheckbox ? null : <div className={styles.control}>{input}</div>}
-            <FieldNotes field={field} id={notesId} problem={problems[field.name]} />
+            <FieldNotes field={field} id={notesId} value={saved} problem={problems[field.name]} />
           </div>
         );
         return field.fold === undefined

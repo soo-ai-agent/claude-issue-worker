@@ -29,7 +29,7 @@ export function SkillListRoute(): JSX.Element {
             </span>
             {connected.canWrite
               ? null
-              : <span className={skillStyles.meta}>지금 토큰은 읽기만 할 수 있어 새 스킬을 올릴 수 없어요.</span>}
+              : <span className={skillStyles.meta}>읽기 전용 토큰이라 새 스킬을 올릴 수 없어요.</span>}
           </div>
           <SharedSkillList skills={connected.skills} localNames={localNames} />
         </>

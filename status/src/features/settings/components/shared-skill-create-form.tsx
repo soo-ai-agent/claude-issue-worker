@@ -64,7 +64,7 @@ export function SharedSkillCreateForm(props: { repo: string; skills: readonly Sh
           onChange={(event): void => setDescription(event.target.value)}
         />
       </label>
-      <span className={styles.description}>SKILL.md 와 PURPOSE.md 틀을 만들어 PR 로 올려요. 본문은 PR 을 병합하기 전에 채워요.</span>
+      <span className={styles.description}>틀만 만들어 PR 로 올려요. 본문은 병합하기 전에 채워요.</span>
       {problem === null ? null : <p role="alert">{problem}</p>}
       <div className={`${styles.row} ${skillStyles.formActions}`}>
         <Link className="button" to={props.backTo}>{save.isSuccess ? "목록으로 돌아가기" : "취소"}</Link>

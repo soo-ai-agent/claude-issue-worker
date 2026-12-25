@@ -12,7 +12,7 @@ function NotConnected({ message }: { message: string }): JSX.Element {
     <EmptyState
       title="공유 스킬 저장소가 필요해요."
       description={message}
-      action={<Link className="button" data-variant="primary" to={SKILLS_REPO_PATH}>저장소 연결하러 가기</Link>}
+      action={<Link className="button" data-variant="primary" to={SKILLS_REPO_PATH}>저장소 연결하기</Link>}
     />
   );
 }
@@ -23,7 +23,7 @@ export function SkillsGate(
 ): ReactNode {
   const { repo, readRef, repositoryQuery, sharedQuery } = outlet.source;
   if (repo === "") {
-    return <NotConnected message="아직 공유 스킬 저장소를 연결하지 않았어요. 저장소를 연결하면 스킬을 보고 고칠 수 있어요." />;
+    return <NotConnected message="저장소를 연결하면 스킬을 보고 고칠 수 있어요." />;
   }
   if (repositoryQuery.isPending) {
     return <QueryLoading />;

@@ -11,13 +11,6 @@ import {
 import styles from "@styles/app/routes/settings/settings.module.css";
 import roleStyles from "@styles/features/settings/components/role-skills.module.css";
 
-// 역할 카드 제목 아래 한 문장. 그 역할이 언제 스킬을 읽는지 적는다
-const ROLE_DESCRIPTIONS: Readonly<Record<string, string>> = {
-  CLAUDE_WORK_SKILLS: "이슈를 받아 코드를 고칠 때마다 읽어요.",
-  CLAUDE_TEST_SKILLS: "테스트를 더하고 돌릴 때마다 읽어요.",
-  CLAUDE_REVIEW_SKILLS: "PR 을 리뷰할 때마다 읽어요.",
-};
-
 function markOf(row: SkillRow | undefined): string {
   if (row === undefined) {
     return "찾지 못함";
@@ -39,7 +32,6 @@ function RolePicker(props: {
   return (
     <details className={roleStyles.picker}>
       <summary>스킬 고르기</summary>
-      <p className={roleStyles.pickerHint}>체크한 스킬은 이 역할이 늘 읽어요. 다 고르면 아래 「저장」을 눌러 주세요.</p>
       <input
         type="search"
         aria-label={`${props.role}에게 실을 스킬 찾기`}
@@ -96,7 +88,6 @@ export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]
         <Section
           key={setting}
           title={role}
-          description={ROLE_DESCRIPTIONS[setting]}
           headingLevel={4}
           card={false}
           divided

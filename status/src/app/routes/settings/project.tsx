@@ -28,7 +28,6 @@ function branchFields(defaultBranch: string): SettingField[] {
         ["squash", "squash — 커밋을 하나로 묶어 합쳐요"],
         ["rebase", "rebase — 커밋을 한 줄로 이어 붙여요"],
       ],
-      help: "PR 을 병합할 때 커밋 기록을 어떻게 남길지 정해요.",
     },
     {
       name: "CLAUDE_MERGE_TO_DEFAULT",
@@ -48,7 +47,7 @@ const DEV_FIELDS: readonly SettingField[] = [
     label: "개발 방식",
     kind: FieldKind.SELECT,
     options: [["", "SDD — 명세 먼저 (기본)"], ["tdd", "TDD — 테스트 먼저"]],
-    help: "요구가 자주 바뀌고 화면 위주면 SDD, 입력과 결과가 분명한 로직이 많으면 TDD 를 골라요. TDD 에서 테스터가 없으면 일꾼이 실패하는 테스트부터 써요.",
+    help: "화면 위주면 SDD, 입력과 결과가 분명한 로직이 많으면 TDD 가 맞아요.",
   },
 ];
 
@@ -65,12 +64,11 @@ export function SettingsProjectRoute(): JSX.Element {
     <>
       <SettingsForm
         title="브랜치와 병합"
-        description={<><span className="data">{repository.full_name}</span> 저장소에서 일꾼이 어느 브랜치로 일하고 어떻게 합칠지 정해요.</>}
         fields={branchFields(repository.default_branch)}
       />
       <SettingsForm
         title="일꾼이 일하는 순서"
-        description={<>일꾼이 명세와 테스트 중 무엇부터 쓸지 정해요. 검사 명령과 테스트 경로는 <Link to={`${TESTS_PATH}/settings`}>E2E 테스트 › 설정</Link>에서 정해요.</>}
+        description={<>검사 명령과 테스트 경로는 <Link to={`${TESTS_PATH}/settings`}>E2E 테스트 › 설정</Link>에서 정해요.</>}
         fields={DEV_FIELDS}
       />
     </>

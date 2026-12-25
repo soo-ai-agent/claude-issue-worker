@@ -21,7 +21,7 @@ const BEFORE_PR_FIELDS: readonly SettingField[] = [
     kind: FieldKind.NUMBER,
     unit: "회",
     defaultValue: "3",
-    help: "리뷰 지적이나 테스트 실패가 나오면 일꾼이 다시 고쳐요. 리뷰와 테스트를 따로 세고, 다 쓰면 사람에게 넘겨요.",
+    help: "리뷰 지적이나 테스트 실패를 일꾼이 다시 고치는 횟수예요. 리뷰와 테스트를 따로 세고, 다 쓰면 사람에게 넘겨요.",
     check: checkPositiveInteger,
   },
 ];
@@ -34,7 +34,7 @@ const AFTER_PR_FIELDS: readonly SettingField[] = [
     checkedValue: "",
     uncheckedValue: "off",
     defaultValue: "켜짐",
-    help: "리뷰를 통과한 PR 의 CI 결과를 지켜봐요. 실패하면 일꾼이 고치고, 통과하면 병합 관문을 봐요. 끄면 바로 사람에게 넘겨요.",
+    help: "CI 가 실패하면 일꾼이 고치고, 통과하면 병합 관문을 봐요. 끄면 바로 사람에게 넘겨요.",
   },
   {
     name: "CLAUDE_CI_FIX_MAX",
@@ -173,13 +173,12 @@ const GROUPS: readonly AutomationGroup[] = [
   {
     title: "PR 전 — 다시 고치기",
     tab: "다시 고치기",
-    description: "PR 을 열기 전에 리뷰어와 테스터가 문제를 찾으면 일꾼이 몇 번까지 다시 고칠지 정해요.",
     fields: BEFORE_PR_FIELDS,
   },
   {
     title: "PR 뒤 — CI 지켜보기",
     tab: "CI 지켜보기",
-    description: "PR 을 연 뒤 CI(자동 검사)가 실패하면 엔진이 어떻게 할지 정해요.",
+    description: "CI(자동 검사)가 실패하면 어떻게 할지 정해요.",
     fields: AFTER_PR_FIELDS,
   },
   {
@@ -191,7 +190,7 @@ const GROUPS: readonly AutomationGroup[] = [
   {
     title: "스킬 채점(Eval)",
     tab: "스킬 채점",
-    description: "스킬을 바꾼 PR 마다 정해 둔 사례로 스킬을 돌려 점수를 매겨요. 점수가 떨어지면 PR 을 막아요.",
+    description: "스킬을 바꾼 PR 의 점수를 매기고, 떨어지면 PR 을 막아요.",
     fields: EVAL_FIELDS,
   },
 ];
@@ -221,8 +220,8 @@ export function SettingsAutomationRoute(): JSX.Element {
             <ol className={styles.flow}>
               <li><strong>계획</strong> 일꾼이 계획을 세워 이슈에 코멘트로 남겨요.</li>
               <li><strong>구현</strong> 사람을 기다리지 않고 바로 코드를 고쳐요.</li>
-              <li><strong>리뷰·테스트</strong> 문제가 있으면 정한 횟수까지 다시 고쳐요. 「다시 고치기」 탭에서 정해요.</li>
-              <li><strong>PR 뒤</strong> CI 를 지켜보고(「CI 지켜보기」), 관문을 지나면 병합해요(「자동 병합」).</li>
+              <li><strong>리뷰·테스트</strong> 문제가 있으면 정한 횟수까지 다시 고쳐요.</li>
+              <li><strong>PR 뒤</strong> CI 를 지켜보고, 관문을 지나면 병합해요.</li>
             </ol>
             <p>계획이 생각과 다르면 이슈에 코멘트로 알려 주세요. 다음 차례에 반영해요.</p>
           </section>

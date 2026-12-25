@@ -71,12 +71,12 @@ function RecommendationSection(
           {save.isPending ? "커밋하는 중…" : "추천 그룹으로 맞추기"}
         </button>
       )
-      : <span className={styles.muted}>지금 토큰은 이 작업 저장소에 쓸 수 없어 설정을 바꿀 수 없어요.</span>;
+      : <span className={styles.muted}>읽기 전용 토큰이라 설정을 바꿀 수 없어요.</span>;
   }
   return (
     <Section
       title="추천"
-      description="이 작업 저장소의 파일과 의존성으로 용어를 찾고, 그 용어에 맞는 스킬이 든 그룹을 엔진이 싣게 추천해요."
+      description="이 저장소의 파일과 의존성을 보고 맞는 스킬 그룹을 추천해요."
       actions={action ?? undefined}
     >
       <h4 className={styles.subTitle}>이 저장소에서 찾은 용어</h4>
@@ -95,7 +95,7 @@ function RecommendationSection(
       <dl className={styles.groups}>
         <dt>추천 그룹</dt>
         <dd><GroupList groups={recommendation.groups} empty="추천할 그룹이 없어요." /></dd>
-        <dt>지금 설정(CLAUDE_SKILLS_GROUPS)</dt>
+        <dt>지금 설정</dt>
         <dd><GroupList groups={currentGroups} empty="비어 있어 모든 그룹을 실어요." /></dd>
       </dl>
       <p className={styles.status} role="status">
@@ -154,7 +154,7 @@ function OntologyBody({ connected, outlet }: { connected: ConnectedSkills; outle
       {problems.length === 0
         ? null
         : (
-          <Section title="먼저 확인할 것" description="용어집과 스킬이 어긋난 곳이에요. 스킬 저장소의 PR 검사도 같은 규칙으로 막아요.">
+          <Section title="먼저 확인할 것" description="용어집과 스킬이 어긋난 곳이에요.">
             <ul className={styles.problems}>
               {/* 같은 문제가 여러 번 나와도 한 번만 보여 준다 */}
               {[...new Set(problems)].map((problem: string) => <li key={problem}>{problem}</li>)}
@@ -179,7 +179,7 @@ function OntologyBody({ connected, outlet }: { connected: ConnectedSkills; outle
             <RecommendationSection recommendation={recommendation} labelOf={labelOf} currentGroups={outlet.source.groups} />
             <Section
               title="분류 그래프"
-              description="큰 점은 용어, 작은 점은 스킬이에요. 작은 점을 누르거나 아래 「표로 보기」에서 스킬 이름을 누르면 스킬 상세로 가요."
+              description="작은 점을 누르면 그 스킬을 열어요."
               card={false}
             >
               <OntologyGraph

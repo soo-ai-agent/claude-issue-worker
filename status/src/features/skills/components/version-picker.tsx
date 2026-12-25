@@ -10,9 +10,9 @@ import styles from "@styles/features/skills/components/source-picker.module.css"
 const FOLLOW_HINT: string = "스킬 저장소가 바뀌면 다음 실행부터 따라가요.";
 const PIN_HINT: string = "이 시점으로 고정해요. 스킬 저장소가 바뀌어도 따라가지 않아요.";
 // 목록에서 확인하지 못한 이름은 줄기인지 시점인지 몰라 둘 다 알린다
-const CUSTOM_HINT: string = "줄기(브랜치) 이름이면 바뀔 때마다 따라가고, 이름 붙인 시점(태그)이나 커밋 번호면 고정돼요.";
+const CUSTOM_HINT: string = "브랜치 이름이면 바뀔 때마다 따라가고, 이름 붙인 시점(태그)이나 커밋 번호면 고정돼요.";
 const GROUP_TITLES: Readonly<Record<VersionKind.BRANCH | VersionKind.TAG, string>> = {
-  [VersionKind.BRANCH]: `따라가는 줄기(브랜치). ${FOLLOW_HINT}`,
+  [VersionKind.BRANCH]: `따라가는 브랜치. ${FOLLOW_HINT}`,
   [VersionKind.TAG]: `이름 붙인 시점(태그). ${PIN_HINT}`,
 };
 
