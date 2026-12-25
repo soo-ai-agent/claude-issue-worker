@@ -5,8 +5,10 @@ import { Link } from "react-router-dom";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { issuePath } from "@/config/dashboard";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
+import { useGetPersonGuides } from "@/features/dashboard/hooks/use-get-person-guides";
 import { type NowLine, nowLines } from "@/features/dashboard/utils/now";
 import type { IssueCard } from "@/features/dashboard/types/stage";
+import type { PersonGuideOfDetail } from "@/features/dashboard/utils/person";
 import { createCards } from "@/features/dashboard/utils/stage";
 import type { Board } from "@/types/dashboard";
 import styles from "@styles/features/dashboard/components/now-bar.module.css";
@@ -17,11 +19,14 @@ const MAX_LINES: number = 3;
 /** 홈 밖의 모든 화면 위에 엔진이 지금 무엇을 하는지 보여 줘요. 보드를 못 읽으면(토큰 없음 등) 그리지 않아요. */
 export function NowBar(): JSX.Element | null {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
+  const persons: ReadonlyMap<number, PersonGuideOfDetail> = useGetPersonGuides();
   if (!boardQuery.isSuccess) {
     return null;
   }
   const cards: IssueCard[] = createCards(boardQuery.data);
-  const lines: NowLine[] = nowLines(cards, boardQuery.data.runs);
+  // 한 줄이라 좁힌 「무슨 일」 문장만 쓴다
+  const sentences: Map<number, string> = new Map([...persons].map(([number, person]: [number, PersonGuideOfDetail]) => [number, person.guide.what]));
+  const lines: NowLine[] = nowLines(cards, boardQuery.data.runs, sentences);
   if (lines.length === 0) {
     return null;
   }

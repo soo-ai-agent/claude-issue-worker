@@ -47,16 +47,19 @@ export function agoText(minutes: number): string {
  *
  * @param cards - 보드의 이슈 카드.
  * @param runs - 보드의 실행 목록.
+ * @param sentences - 코멘트를 읽어 좁힌 「무슨 일」 문장. 이슈 번호로 찾고, 없는 이슈는 라벨만 본 문장을 쓴다.
  * @returns 화면 위 "지금" 막대에 그릴 줄.
  */
-export function nowLines(cards: readonly IssueCard[], runs: readonly WorkflowRun[]): NowLine[] {
+export function nowLines(
+  cards: readonly IssueCard[], runs: readonly WorkflowRun[], sentences: ReadonlyMap<number, string> = new Map(),
+): NowLine[] {
   const open: IssueCard[] = cards
     .filter((card: IssueCard) => card.state.stage !== Stage.CLOSED)
     .toSorted((a: IssueCard, b: IssueCard) => ORDER[a.state.progress] - ORDER[b.state.progress]);
   if (open.length > 0) {
     return open.map((card: IssueCard): NowLine => ({
       ...BADGE[card.state.progress],
-      text: `#${card.issue.number} ${card.issue.title} — ${stageSentence(card.state)}`,
+      text: `#${card.issue.number} ${card.issue.title} — ${sentences.get(card.issue.number) ?? stageSentence(card.state)}`,
       lastRun: null,
       issueNumber: card.issue.number,
     }));

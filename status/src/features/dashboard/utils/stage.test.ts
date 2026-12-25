@@ -43,7 +43,7 @@ test("사용량 한도 라벨이 있으면 쉬는 중이고, PR 이 없으면 �
     labels: labels("claude", "claude-sent", "claude-limit"),
   };
   const pullRequest: PullRequest = {
-    number: 10, title: "", state: "open", html_url: "", merged_at: null, draft: false, head: { ref: "", sha: "" }, base: { ref: "" },
+    number: 10, title: "", state: "open", html_url: "", updated_at: "", merged_at: null, draft: false, head: { ref: "", sha: "" }, base: { ref: "" },
     labels: labels("claude-reviewing", "claude-limit"),
   };
 
@@ -56,7 +56,7 @@ test("리뷰를 통과한 PR 은 CI 단계다", () => {
     number: 5, title: "", state: "open", created_at: "", updated_at: "", html_url: "", body: "", labels: [],
   };
   const pullRequest: PullRequest = {
-    number: 10, title: "", state: "open", html_url: "", merged_at: null, draft: false, head: { ref: "", sha: "" }, base: { ref: "" }, labels: labels("claude-ci"),
+    number: 10, title: "", state: "open", html_url: "", updated_at: "", merged_at: null, draft: false, head: { ref: "", sha: "" }, base: { ref: "" }, labels: labels("claude-ci"),
   };
 
   expect(stageOfIssue(issue, pullRequest, [])).toEqual({ progress: Progress.WAITING, stage: Stage.CI });
@@ -96,7 +96,7 @@ test("이슈 목록에 없는 PR 은 일꾼 브랜치의 PR 가운데 카드에 
     number: 5, title: "", state: "open", created_at: "", updated_at: "", html_url: "", body: "", labels: [],
   };
   const pullRequestOf = (number: number, ref: string): PullRequest => ({
-    number: number, title: "", state: "open", html_url: "", merged_at: null, draft: false, head: { ref: ref, sha: "" }, base: { ref: "main" }, labels: [],
+    number: number, title: "", state: "open", html_url: "", updated_at: "", merged_at: null, draft: false, head: { ref: ref, sha: "" }, base: { ref: "main" }, labels: [],
   });
   const pullRequests: PullRequest[] = [pullRequestOf(10, "claude/issue-5"), pullRequestOf(11, "claude/issue-99"), pullRequestOf(12, "feature/by-hand")];
   const cards = createCards({ issues: [issue], pullRequests: pullRequests, runs: [], repliedIssueNumbers: [] });

@@ -40,6 +40,7 @@ export interface PullRequest {
   readonly title: string;
   readonly state: string;
   readonly html_url: string;
+  readonly updated_at: string;
   // 병합되지 않은 PR 은 GitHub 이 null 로 보낸다
   readonly merged_at: string | null;
   readonly draft: boolean;

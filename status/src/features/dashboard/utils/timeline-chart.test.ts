@@ -15,7 +15,7 @@ test("PR 의 기록은 이슈의 줄에 들어가고, 번호 없는 기록은 �
     number: 5, title: "로그인", state: "open", created_at: "", updated_at: "", html_url: "", body: "", labels: [],
   };
   const pullRequest: PullRequest = {
-    number: 10, title: "", state: "open", html_url: "", merged_at: null, draft: false, head: { ref: "", sha: "" }, base: { ref: "" }, labels: [],
+    number: 10, title: "", state: "open", html_url: "", updated_at: "", merged_at: null, draft: false, head: { ref: "", sha: "" }, base: { ref: "" }, labels: [],
   };
   const card: IssueCard = { issue: issue, pullRequest: pullRequest, state: { progress: Progress.WAITING, stage: Stage.TEST } };
   const events: TimelineEvent[] = [

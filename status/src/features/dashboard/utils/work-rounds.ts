@@ -54,7 +54,7 @@ export function isStopComment(comment: Comment): boolean {
 }
 
 /** 이슈와 그 PR 의 코멘트를 오래된 순으로 합칩니다. */
-export function commentsOfIssueAndPullRequest(detail: IssueDetail): Comment[] {
+export function commentsOfIssueAndPullRequest(detail: Pick<IssueDetail, "comments" | "pullRequestComments">): Comment[] {
   const comments: Comment[] = [...detail.comments, ...detail.pullRequestComments];
   return comments.toSorted((a: Comment, b: Comment) => a.created_at.localeCompare(b.created_at));
 }

@@ -120,7 +120,7 @@ test("실행 결과보다 먼저 남은 멈춤 코멘트는 지난 일이라 이
     comment("⚠️ 테스트가 3회 실패해 자동 재작업을 멈춰요.", "2026-01-01T01:00:00Z"),
     comment("🤖 Claude 실행 결과 (노드: fix):", "2026-01-01T02:00:00Z"),
   ]);
-  expect(detail).toEqual({ guide: personGuide(HALTED), why: null });
+  expect(detail).toEqual({ guide: personGuide(HALTED), why: null, reason: null });
 });
 
 test("PR 없이 멈춘 이슈는 질문, 실패, 바꾼 것 없음을 마지막 코멘트로 가린다", () => {
@@ -133,12 +133,12 @@ test("PR 없이 멈춘 이슈는 질문, 실패, 바꾼 것 없음을 마지막 
   expect(personGuideOfDetail(NOT_STARTED, [comment("🤖 Claude 실행 결과 (노드: code):")])).toMatchObject({
     guide: { cause: PersonCause.NO_CHANGE, what: "일꾼이 바꾼 것 없이 끝냈어요." }, why: null,
   });
-  expect(personGuideOfDetail(NOT_STARTED, [])).toEqual({ guide: personGuide(NOT_STARTED), why: null });
+  expect(personGuideOfDetail(NOT_STARTED, [])).toEqual({ guide: personGuide(NOT_STARTED), why: null, reason: null });
 });
 
 test("병합 대기에는 이유 코멘트가 없고, 한도 대기는 다시 도는 때가 적힌 코멘트를 이유로 준다", () => {
   const limit: Comment = comment("⏸ 사용량 한도에 걸려 멈췄어요. 12/25 10:00 뒤 이 실행을 다시 돌려요.");
-  expect(personGuideOfDetail(MERGE, [limit])).toEqual({ guide: personGuide(MERGE), why: null });
+  expect(personGuideOfDetail(MERGE, [limit])).toEqual({ guide: personGuide(MERGE), why: null, reason: null });
   expect(personGuideOfDetail(LIMITED, [limit])?.why).toBe(limit);
   expect(personGuideOfDetail({ progress: Progress.WAITING, stage: Stage.REVIEW }, [limit])).toBeNull();
 });

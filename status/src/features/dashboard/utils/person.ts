@@ -1,5 +1,6 @@
 import { LOGS_PATH, TESTS_PATH, issuePath } from "@/config/dashboard";
 import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types/stage";
+import { type PersonWhy, personWhy } from "@/features/dashboard/utils/person-why";
 import { isStopComment } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github";
 
@@ -34,6 +35,8 @@ export interface PersonGuideOfDetail {
   readonly guide: PersonGuide;
   // 엔진이 남긴 멈춘 이유. 남기지 않았으면 null
   readonly why: Comment | null;
+  // 그 이유와 역할의 결과 보고에서 뽑은 구체적인 까닭. 뽑지 못했으면 null 이고 화면은 why 원문을 보여 준다
+  readonly reason: PersonWhy | null;
 }
 
 type GuideText = Omit<PersonGuide, "cause">;
@@ -193,7 +196,7 @@ function guideOf(cause: PersonCause): PersonGuide {
 }
 
 /**
- * 사람이 할 일이 있는 상태면 무슨 일인지와 할 일을 돌려줍니다. 라벨만 보고 정하므로 목록 화면이 씁니다.
+ * 사람이 할 일이 있는 상태면 무슨 일인지와 할 일을 돌려줍니다. 라벨만 보고 정하므로 코멘트를 읽기 전의 화면이 씁니다.
  *
  * @param state - 이슈의 단계와 진행 상태.
  * @returns 사람 확인, 병합 대기, 한도 대기면 그 안내. 그 밖에는 null.
@@ -249,12 +252,12 @@ const QUESTION_START: string = "❓";
 const LIMIT_START: string = "⏸";
 
 /**
- * 이슈 화면의 안내입니다. 엔진이 남긴 코멘트를 읽어 까닭을 더 좁히고, 그 코멘트를 「왜」로 함께 돌려줍니다.
+ * 코멘트를 읽은 화면의 안내입니다. 엔진이 남긴 코멘트를 읽어 까닭을 더 좁히고, 구체적인 까닭과 그 코멘트를 「왜」로 함께 돌려줍니다.
  * 마지막 실행 결과보다 먼저 남은 멈춤 코멘트는 지난 일이라 쓰지 않아요.
  *
  * @param state - 이슈의 단계와 진행 상태.
  * @param comments - 이슈와 PR 의 코멘트. 오래된 것부터.
- * @returns 사람이 할 일이 있으면 안내와 이유 코멘트, 없으면 null.
+ * @returns 사람이 할 일이 있으면 안내, 구체적인 까닭, 이유 코멘트. 없으면 null.
  */
 export function personGuideOfDetail(state: StageState, comments: readonly Comment[]): PersonGuideOfDetail | null {
   const guide: PersonGuide | null = personGuide(state);
@@ -262,23 +265,25 @@ export function personGuideOfDetail(state: StageState, comments: readonly Commen
     return null;
   }
   if (guide.cause === PersonCause.LIMIT) {
-    return { guide: guide, why: comments.findLast((comment: Comment) => comment.body.startsWith(LIMIT_START)) ?? null };
+    return { guide: guide, why: comments.findLast((comment: Comment) => comment.body.startsWith(LIMIT_START)) ?? null, reason: null };
   }
+  const nothing: PersonGuideOfDetail = { guide: guide, why: null, reason: null };
   if (guide.cause !== PersonCause.HALTED && guide.cause !== PersonCause.NOT_STARTED) {
-    return { guide: guide, why: null };
+    return nothing;
   }
   const last: Comment | undefined = comments.findLast((comment: Comment) =>
     isStopComment(comment) || comment.body.startsWith(QUESTION_START) || comment.body.startsWith(RESULT_START));
   if (last === undefined) {
-    return { guide: guide, why: null };
+    return nothing;
   }
   if (isStopComment(last)) {
-    return { guide: guideOfStopComment(last.body) ?? guide, why: last };
+    const narrowed: PersonGuide = guideOfStopComment(last.body) ?? guide;
+    return { guide: narrowed, why: last, reason: personWhy(narrowed.cause, last, comments) };
   }
   if (guide.cause === PersonCause.HALTED) {
-    return { guide: guide, why: null };
+    return nothing;
   }
   return last.body.startsWith(QUESTION_START)
-    ? { guide: guideOf(PersonCause.QUESTION), why: last }
-    : { guide: guideOf(PersonCause.NO_CHANGE), why: null };
+    ? { guide: guideOf(PersonCause.QUESTION), why: last, reason: null }
+    : { guide: guideOf(PersonCause.NO_CHANGE), why: null, reason: personWhy(PersonCause.NO_CHANGE, last, comments) };
 }

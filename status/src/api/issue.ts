@@ -21,6 +21,8 @@ export const issueQueryKeys = {
   jobUrl: (runId: number) => ["job-url", runId] as const,
   codeTree: (ref: string) => ["code-tree", ref] as const,
   changedFiles: (issueNumber: number, ref: string) => ["issue-changed-files", issueNumber, ref] as const,
+  // 사람 확인이 필요한 이슈의 까닭을 읽는 코멘트. 이슈나 PR 이 바뀐 때가 달라지면 다시 읽는다
+  personComments: (issueNumber: number, changedAt: string) => ["person-comments", issueNumber, changedAt] as const,
 };
 
 /** 코멘트 하나를 읽습니다. 이슈와 PR 의 코멘트를 같은 경로로 읽어요. */
@@ -45,6 +47,20 @@ export async function fetchComments(number: number): Promise<Comment[]> {
       return comments;
     }
   }
+}
+
+/**
+ * 이슈와 그 PR 의 코멘트만 읽습니다. 목록 화면이 사람 확인이 필요한 이슈의 까닭을 읽을 때 써요.
+ * 이슈 상세(fetchIssueDetail)는 요청이 열 개쯤이라 목록에서 이슈마다 부르지 않아요.
+ */
+export async function fetchPersonComments(
+  issueNumber: number, pullRequestNumber: number | null,
+): Promise<Pick<IssueDetail, "comments" | "pullRequestComments">> {
+  const [comments, pullRequestComments] = await Promise.all([
+    fetchComments(issueNumber),
+    pullRequestNumber === null ? [] : fetchComments(pullRequestNumber),
+  ]);
+  return { comments: comments, pullRequestComments: pullRequestComments };
 }
 
 function fetchEvents(number: number): Promise<IssueEvent[]> {

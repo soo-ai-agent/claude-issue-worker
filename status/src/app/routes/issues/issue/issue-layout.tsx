@@ -101,14 +101,14 @@ export function IssueLayout(): JSX.Element {
         ? (
           <p className={styles.verdict}>
             {badge}
-            <span>{verdictOfIssue(state, detail.pullRequest)}</span>
+            <span>{person?.guide.what ?? verdictOfIssue(state, detail.pullRequest)}</span>
             {person === null ? null : <Link to={issuePath(issueNumber, "overview")}>할 일 보기</Link>}
           </p>
         )
         : (
           // 사람이 할 일이 있으면 가장 먼저 읽히게 제목 바로 아래에 무슨 일 / 왜 / 할 일을 카드로 둔다
           <section className={styles.person} aria-label="사람이 할 일">
-            <PersonTodo guide={person.guide} issueNumber={issueNumber} head={badge} why={person.why}>
+            <PersonTodo guide={person.guide} issueNumber={issueNumber} head={badge} reason={person.reason} why={person.why}>
               {openPullRequest !== null && person.guide.actions.includes(PersonAction.RERUN) ? <RunChecks pr={openPullRequest.number} label={PERSON_ACTION_TEXT[PersonAction.RERUN]} /> : null}
             </PersonTodo>
           </section>

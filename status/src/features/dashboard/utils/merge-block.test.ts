@@ -11,6 +11,7 @@ function createPullRequest(change: Partial<PullRequest>): PullRequest {
     title: "t",
     state: "open",
     html_url: "https://example.invalid/3",
+    updated_at: "2026-01-01T00:00:00Z",
     merged_at: null,
     draft: false,
     mergeable: true,

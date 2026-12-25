@@ -13,9 +13,10 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { NEW_ISSUE_PATH, issueNumberOfBranch, issuePath } from "@/config/dashboard";
 import { type ChangeIssue, useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
+import { useGetPersonGuides } from "@/features/dashboard/hooks/use-get-person-guides";
 import type { IssueCard } from "@/features/dashboard/types/stage";
 import { Stage } from "@/features/dashboard/types/stage";
-import { PERSON_ACTION_TEXT, type PersonAction, pathOfPersonAction, personGuide } from "@/features/dashboard/utils/person";
+import { PERSON_ACTION_TEXT, type PersonAction, type PersonGuide, type PersonGuideOfDetail, pathOfPersonAction } from "@/features/dashboard/utils/person";
 import { STAGE_TEXT, createCards, pullRequestsWithoutCard, stageSentence } from "@/features/dashboard/utils/stage";
 import { toneOfStage } from "@/features/dashboard/utils/status-tone";
 import type { Board } from "@/types/dashboard";
@@ -24,10 +25,10 @@ import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/components/ui/data-table.module.css";
 import own from "@styles/app/routes/issues/list.module.css";
 
-function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) => void }): JSX.Element {
+function IssueRow({ card, guide, onClose }: { card: IssueCard; guide: PersonGuide | undefined; onClose: (issue: Issue) => void }): JSX.Element {
   const issue: Issue = card.issue;
   // 사람이 할 일이 있는 줄은 홈의 「내가 할 일」과 같은 문장을 쓰고, 먼저 할 일로 가는 길을 맨 앞에 둔다
-  const firstAction: PersonAction | undefined = personGuide(card.state)?.actions[0];
+  const firstAction: PersonAction | undefined = guide?.actions[0];
   const firstPath: string | null = firstAction === undefined ? null : pathOfPersonAction(firstAction, issue.number);
   return (
     <tr>
@@ -37,7 +38,7 @@ function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) 
       </td>
       <td><StatusBadge tone={toneOfStage(card.state)} label={STAGE_TEXT[card.state.stage]} /></td>
       {/* 닫힌 이슈는 단계 배지의 「닫힘」과 같은 말이 되므로 비워 둔다 */}
-      <td className={`${styles.wrap} ${own.sentence}`}>{card.state.stage === Stage.CLOSED ? <NoValue /> : stageSentence(card.state)}</td>
+      <td className={`${styles.wrap} ${own.sentence}`}>{card.state.stage === Stage.CLOSED ? <NoValue /> : guide?.what ?? stageSentence(card.state)}</td>
       <td className={styles.number}>
         {card.pullRequest === null
           ? <NoValue />
@@ -83,6 +84,7 @@ function LoosePullRequestRow({ pullRequest }: { pullRequest: PullRequest }): JSX
 
 export function IssueListRoute(): JSX.Element {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
+  const persons: ReadonlyMap<number, PersonGuideOfDetail> = useGetPersonGuides();
   const changeIssue: ChangeIssue = useChangeIssue();
   const close: UseMutationResult<Issue, Error, number> = changeIssue.close;
   // 닫기를 누른 이슈. 확인 창이 열려 있는 동안만 값이 있다
@@ -121,7 +123,7 @@ export function IssueListRoute(): JSX.Element {
             </tr>
           </thead>
           <tbody>
-            {cards.map((card: IssueCard) => <IssueRow key={card.issue.number} card={card} onClose={setClosingIssue} />)}
+            {cards.map((card: IssueCard) => <IssueRow key={card.issue.number} card={card} guide={persons.get(card.issue.number)?.guide} onClose={setClosingIssue} />)}
           </tbody>
         </table>
         {cards.length === 0

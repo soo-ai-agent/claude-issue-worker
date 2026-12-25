@@ -34,6 +34,35 @@
   font-weight: 600;
 }
 
+/* 왜: 까닭 한두 문장, 근거 몇 줄, 전체 보기. 글 색은 데이터 색(.data)이 정한다 */
+.why {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.whyText {
+  max-width: none;
+  margin: 0;
+}
+
+.whyTitle,
+.whyMore {
+  max-width: none;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+/* 목록 안의 목록(홈)에서도 같은 점을 쓴다 */
+.whyItems {
+  margin: 0;
+  padding-left: 1.4em;
+  list-style: disc;
+  overflow-wrap: anywhere;
+}
+
 /* 한 단계만 있어도 번호를 붙여 할 일임을 알린다 */
 .steps {
   margin: 0;

@@ -15,11 +15,12 @@ import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { PersonIssueHead, PersonTodo } from "@/features/dashboard/components/person-todo";
 import { StageSteps } from "@/features/dashboard/components/stage-steps";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
+import { useGetPersonGuides } from "@/features/dashboard/hooks/use-get-person-guides";
 import { useGetDispatchWorkflow } from "@/features/dashboard/hooks/use-get-dispatch-workflow";
 import { type IssueCard as IssueCardData, Stage } from "@/features/dashboard/types/stage";
 import { type HomeHeadline, homeHeadline } from "@/features/dashboard/utils/home";
 import { type NowLine, nowLines } from "@/features/dashboard/utils/now";
-import { type PersonGuide, personGuide } from "@/features/dashboard/utils/person";
+import type { PersonGuideOfDetail } from "@/features/dashboard/utils/person";
 import { ACTIVE_STAGES, createCards } from "@/features/dashboard/utils/stage";
 import type { Board } from "@/types/dashboard";
 import type { Workflow } from "@/types/github";
@@ -29,15 +30,14 @@ import styles from "@styles/app/routes/home.module.css";
 // ponytail: 끝난 이슈는 최근 몇 개만. 전부는 이슈 목록에서 본다
 const RECENT_DONE_COUNT: number = 3;
 
-/** 사람이 할 일 한 건. 무슨 일 / 할 일 / 버튼은 「사람 확인 필요」 화면, 이슈 화면과 같은 표(person.ts)에서 온다 */
-function TodoRow({ card }: { card: IssueCardData }): JSX.Element | null {
-  const guide: PersonGuide | null = personGuide(card.state);
-  if (guide === null) {
+/** 사람이 할 일 한 건. 무슨 일 / 왜 / 할 일 / 버튼은 「사람 확인 필요」 화면, 이슈 화면과 같은 표(person.ts)에서 온다 */
+function TodoRow({ card, person }: { card: IssueCardData; person: PersonGuideOfDetail | undefined }): JSX.Element | null {
+  if (person === undefined) {
     return null;
   }
   return (
     <li className={styles.todo}>
-      <PersonTodo guide={guide} issueNumber={card.issue.number} head={<PersonIssueHead issue={card.issue} guide={guide} />} />
+      <PersonTodo guide={person.guide} issueNumber={card.issue.number} reason={person.reason} head={<PersonIssueHead issue={card.issue} guide={person.guide} />} />
     </li>
   );
 }
@@ -45,6 +45,7 @@ function TodoRow({ card }: { card: IssueCardData }): JSX.Element | null {
 export function HomeRoute(): JSX.Element {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
   const workflowQuery: UseQueryResult<Workflow, Error> = useGetDispatchWorkflow();
+  const persons: ReadonlyMap<number, PersonGuideOfDetail> = useGetPersonGuides();
   if (boardQuery.isPending) {
     return <QueryLoading />;
   }
@@ -83,7 +84,7 @@ export function HomeRoute(): JSX.Element {
 
       {todos.length === 0 ? null : (
         <Section title="내가 할 일" card={false}>
-          <ul className={styles.list}>{todos.map((card: IssueCardData) => <TodoRow key={card.issue.number} card={card} />)}</ul>
+          <ul className={styles.list}>{todos.map((card: IssueCardData) => <TodoRow key={card.issue.number} card={card} person={persons.get(card.issue.number)} />)}</ul>
         </Section>
       )}
 
