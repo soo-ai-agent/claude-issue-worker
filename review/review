@@ -55,10 +55,14 @@ act_on_verdict() {
       ask_fix_after_review
       ;;
     "")
-      tell_pr_and_stop "리뷰어가 판정을 내지 못했어요. 엔진 실패이거나 계약 형식 이탈입니다. 사람이 확인해 주세요."
+      tell_pr_and_stop "리뷰어가 통과인지 판단하지 못했어요." \
+        "리뷰어가 판정을 남기지 않았어요. 실행이 실패했거나 정해진 형식으로 답하지 않았어요." \
+        "대시보드의 이 이슈 화면에서 「테스트와 리뷰 다시 돌리기」를 눌러 주세요."
       ;;
     *)
-      set_step_label "$PR_NUMBER" claude-halted
+      halt_pr "$PR_NUMBER" "리뷰어가 통과인지 판단하지 못했어요." \
+        "판단할 근거가 모자랐어요(판정: ${VERDICT}). 무엇이 모자란지는 바로 위 리뷰에 있어요." \
+        "리뷰를 읽고 직접 확인해 주세요. 괜찮으면 PR 을 병합하고, 더 고칠 것이 있으면 이슈에 코멘트를 남겨 주세요."
       echo "판정 ${VERDICT} — 재작업하지 않고 사람에게 넘김"
       ;;
   esac
@@ -186,8 +190,8 @@ ask_fix_after_review() {
   local rounds
   rounds=$(count_reviews)
   ask_worker_to_fix "$rounds" /tmp/review.md \
-    "리뷰 ${rounds}회 후에도 지적이 남아 자동 재작업을 멈춰요. 사람이 확인해 주세요." \
-    "지적이 있지만 일꾼을 띄우지 못했어요. 사람이 확인해 주세요."
+    "리뷰에서 ${rounds}번 고쳐도 고칠 점이 남아 멈췄어요." \
+    "리뷰에서 고칠 점이 나왔는데 일꾼을 다시 시작하지 못했어요."
 }
 
 print_diff_and_request_and_rules() {

@@ -32,14 +32,16 @@ has_tester() {
 start_next_role_after_work() {
   local pr_number="$1"
   if has_tester; then
-    NEXT_ROLE_ERROR="테스터(${TEST_WORKFLOW})를 띄우지 못했어요. 테스트 없이 리뷰로 넘기지 않아요. Actions 탭에서 직접 띄워 주세요."
+    NEXT_ROLE_ERROR="일꾼이 테스트를 시작하지 못해 멈췄어요."
+    NEXT_ROLE_ERROR_WHY="테스터(${TEST_WORKFLOW})를 띄우지 못했어요. 테스트 없이 리뷰로 넘기지 않아요."
     if ! start_workflow "$TEST_WORKFLOW" "pr_number=${pr_number}"; then
       return 1
     fi
     echo "테스터를 띄웠어요 — 통과하면 테스터가 리뷰어를 띄워요"
     return 0
   fi
-  NEXT_ROLE_ERROR="리뷰어(${REVIEW_WORKFLOW})를 띄우지 못했어요. Actions 탭에서 직접 띄워 주세요."
+  NEXT_ROLE_ERROR="일꾼이 리뷰를 시작하지 못해 멈췄어요."
+  NEXT_ROLE_ERROR_WHY="리뷰어(${REVIEW_WORKFLOW})를 띄우지 못했어요."
   start_workflow "$REVIEW_WORKFLOW" "pr_number=${pr_number}"
 }
 
@@ -118,16 +120,20 @@ console.log(count);
 ' "$title"
 }
 
+# 쓰기: ask_worker_to_fix <앞선 회차> <고칠 내용 파일> <상한에서 멈출 때 무슨 일> <일꾼을 못 띄울 때 무슨 일>
 ask_worker_to_fix() {
   local rounds_so_far="$1" fix_request_file="$2" message_at_max_rounds="$3" message_if_start_fails="$4"
   if [ "$rounds_so_far" -ge "$(max_rounds)" ]; then
-    halt_pr "$PR_NUMBER" "$message_at_max_rounds"
+    halt_pr "$PR_NUMBER" "$message_at_max_rounds" \
+      "일꾼이 여러 번 고쳤지만 아직 풀리지 않았어요. 남은 문제는 바로 위 결과에 있어요." \
+      "이 PR 의 이슈에 코멘트로 어떻게 할지 알려 주세요. 코멘트를 남기면 일꾼이 다시 시작해요."
     return 0
   fi
 
   if ! start_workflow "$WORK_WORKFLOW" "node=fix" "prompt=$(cat "$fix_request_file")" "branch=${SOURCE_BRANCH}" \
     "context_type=pr" "context_number=${PR_NUMBER}"; then
-    tell_pr_and_stop "$message_if_start_fails"
+    tell_pr_and_stop "$message_if_start_fails" "일꾼(${WORK_WORKFLOW})을 띄우지 못했어요." \
+      "이 PR 의 이슈에 코멘트로 어떻게 할지 알려 주세요. 코멘트를 남기면 일꾼이 다시 시작해요."
   fi
   set_step_label "$PR_NUMBER" claude-fixing
   echo "재작업 트리거됨 (앞선 ${rounds_so_far}회)"

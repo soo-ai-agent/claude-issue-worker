@@ -21,22 +21,22 @@ log_place="${CLAUDE_JOB_URL:-Actions 탭}"
 case "$role" in
   work)
     if [ "$CLAUDE_CONTEXT_TYPE" = "pr" ]; then
-      retry_hint="PR 코멘트에는 에이전트가 답하지 않아요. 직접 고쳐 push 하거나 이슈에 코멘트로 다시 시켜 주세요."
+      retry_hint="이 PR 의 이슈에 코멘트를 달면 다음 확인 때 다시 착수해요. PR 에 단 코멘트는 읽지 않아요."
       set_step_label "$number" claude-halted
     else
       retry_hint="이 이슈에 코멘트를 달면 다음 확인 때 다시 착수해요."
       github_api DELETE "issues/${number}/labels/claude-working" >/dev/null
     fi
-    printf '⚠️ 작업이 끝까지 가지 못했어요 (잡 상태: %s).\n로그: %s\n\n%s\n' \
-      "$job_status" "$log_place" "$retry_hint" > /tmp/fail-note.md
+    printf '⚠️ 작업이 끝까지 가지 못했어요.\n\n- **왜**: 실행이 도중에 끊겼어요(잡 상태: %s).\n- **사람이 할 일**: %s\n- 로그: %s\n' \
+      "$job_status" "$retry_hint" "$log_place" > /tmp/fail-note.md
     ;;
   test | review)
     what=테스트
     if [ "$role" = review ]; then
       what=리뷰
     fi
-    printf '⚠️ %s가 끝까지 가지 못했어요 (잡 상태: %s). 사람이 확인해 주세요.\n로그: %s\n' \
-      "$what" "$job_status" "$log_place" > /tmp/fail-note.md
+    printf '⚠️ %s가 끝까지 가지 못했어요.\n\n- **왜**: 실행이 도중에 끊겼어요(잡 상태: %s).\n- **사람이 할 일**: %s\n- 로그: %s\n' \
+      "$what" "$job_status" "대시보드의 이 이슈 화면에서 「테스트와 리뷰 다시 돌리기」를 눌러 주세요." "$log_place" > /tmp/fail-note.md
     ;;
 esac
 print_failure_reason >> /tmp/fail-note.md

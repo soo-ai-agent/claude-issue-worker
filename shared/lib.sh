@@ -532,14 +532,22 @@ in_one_line() {
 }
 
 # PR(일꾼이 이슈에서 멈출 때는 이슈)에 ⚠️ 코멘트를 남기고 멈춤 라벨을 붙인다. exit 은 부르는 쪽이 정한다.
-# 쓰기: halt_pr <번호> <메시지> [코멘트 둘째 줄] [라벨, 빈 값이면 안 붙임]
+# 코멘트는 코드를 모르는 사람이 읽는다. 무슨 일 / 왜 / 사람이 할 일 순서로, 한 문장씩 쉬운 말로 쓴다.
+# 첫 줄의 ⚠️ 와 첫 낱말(일꾼, 테스트, 테스터, 리뷰, CI, 관문)은 대시보드가 역할을 가리는 표식이라 바꾸지 않는다.
+# 쓰기: halt_pr <번호> <무슨 일> [왜] [사람이 할 일] [라벨, 빈 값이면 안 붙임]
 halt_pr() {
-  local number="$1" message="$2" more="$3" label="${4-claude-halted}"
+  local number="$1" message="$2" why="$3" what_person_should_do="$4" label="${5-claude-halted}"
   echo "$message" >&2
   {
-    printf '⚠️ %s\n' "$message"
-    if [ -n "$more" ]; then
-      printf '%s\n' "$more"
+    printf '⚠️ %s\n\n' "$message"
+    if [ -n "$why" ]; then
+      printf -- '- **왜**: %s\n' "$why"
+    fi
+    if [ -n "$what_person_should_do" ]; then
+      printf -- '- **사람이 할 일**: %s\n' "$what_person_should_do"
+    fi
+    if [ -n "$CLAUDE_JOB_URL" ]; then
+      printf -- '- 로그: %s\n' "$CLAUDE_JOB_URL"
     fi
   } > /tmp/stop-comment.md
   write_comment "$number" /tmp/stop-comment.md
@@ -551,18 +559,19 @@ halt_pr() {
   touch /tmp/pr-was-told
 }
 
+# 쓰기: tell_pr_and_stop <무슨 일> [왜] [사람이 할 일]
 tell_pr_and_stop() {
-  halt_pr "$PR_NUMBER" "$1" "로그: ${CLAUDE_JOB_URL:-잡 로그}"
+  halt_pr "$PR_NUMBER" "$1" "$2" "$3"
   exit 1
 }
 
 save_diff() {
   local target_branch="$1"
   if ! git fetch origin "$target_branch"; then
-    tell_pr_and_stop "대상 브랜치(${target_branch})를 받지 못해 변경을 비교하지 못했어요. 다시 실행해 주세요."
+    tell_pr_and_stop "바뀐 내용을 비교하지 못해 멈췄어요." "대상 브랜치(${target_branch})를 받지 못했어요." "대시보드의 이 이슈 화면에서 「테스트와 리뷰 다시 돌리기」를 눌러 주세요."
   fi
   if ! git diff -W "origin/${target_branch}...HEAD" > /tmp/diff.full; then
-    tell_pr_and_stop "대상 브랜치(${target_branch})와 변경을 비교하지 못했어요. 다시 실행해 주세요."
+    tell_pr_and_stop "바뀐 내용을 비교하지 못해 멈췄어요." "대상 브랜치(${target_branch})와 견주지 못했어요." "대시보드의 이 이슈 화면에서 「테스트와 리뷰 다시 돌리기」를 눌러 주세요."
   fi
   head -c "$DIFF_MAX_BYTES" /tmp/diff.full > /tmp/diff.patch
 }

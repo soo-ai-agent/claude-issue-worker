@@ -321,7 +321,10 @@ def ask_fix_after_ci(pr: dict, failed: list[dict], settings: dict[str, str]) -> 
     names: str = ", ".join(check["name"] for check in failed)
     if rounds >= max_rounds:
         print(f"PR #{number}: 멈춤 — 고치기를 이미 {rounds}/{max_rounds}번 해서 사람에게 넘겨요", file=sys.stderr)
-        write_comment(number, f"⚠️ CI 가 실패했어요({names}). 고치기를 {rounds}번 했으니 사람이 이어받아 주세요.")
+        write_comment(number, "\n".join([
+            f"⚠️ CI 자동 검사가 {rounds}번 고쳐도 통과하지 못해 멈췄어요.", "",
+            f"- **왜**: 통과하지 못한 검사가 남았어요({names}).",
+            "- **사람이 할 일**: 이 PR 의 이슈에 코멘트로 어떻게 고칠지 알려 주세요. 코멘트를 남기면 일꾼이 다시 시작해요."]))
         set_step_label(number, "claude-halted")
         return
     request: str = ci_fix_request(failed, f"{rounds + 1}/{max_rounds}")
@@ -435,7 +438,10 @@ def run_gate(pr: dict, settings: dict[str, str], now: datetime) -> None:
                    data={"merge_method": settings.get("CLAUDE_MERGE_METHOD", "merge"), "sha": pr["head"]["sha"]})
     except urllib.error.HTTPError as error:
         print(f"⚠ PR #{number}: 병합하지 못했어요({error.code}) — 멈춤(claude-halted)", file=sys.stderr)
-        write_comment(number, f"⚠️ 관문은 지났지만 병합하지 못했어요({error.code}). 다시 시도하지 않아요 — 사람이 확인해 주세요.")
+        write_comment(number, "\n".join([
+            "⚠️ 관문은 지났지만 자동으로 병합하지 못했어요.", "",
+            f"- **왜**: GitHub 이 병합을 거절했어요({error.code}). 엔진은 다시 시도하지 않아요.",
+            "- **사람이 할 일**: PR 에서 병합을 막는 것이 있는지 보고 직접 병합해 주세요."]))
         set_step_label(number, "claude-halted")
         return
     print(f"PR #{number}: 관문을 모두 지나 {pr['head']['sha'][:7]} 를 병합했어요", file=sys.stderr)

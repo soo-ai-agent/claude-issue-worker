@@ -755,6 +755,10 @@ esac
 
         self.assertEqual(run.started("claude-work.yml"), [])
         self.assertTrue(run.labeled("claude-halted"))
+        # 멈춤 코멘트는 무슨 일 / 왜 / 사람이 할 일 순서로 남긴다. 첫 줄의 ⚠️ 와 첫 낱말은 대시보드가 읽는 표식이다
+        stop = next(call for call in run.calls if call.startswith("POST issues/17/comments") and "⚠️ 리뷰" in call)
+        self.assertLess(stop.index("멈췄어요"), stop.index("**왜**"))
+        self.assertLess(stop.index("**왜**"), stop.index("**사람이 할 일**"))
 
     def test_제목을_인용한_코멘트는_회차로_세지_않는다(self):
         quoting = {"body": "앞선 지적: ## 🔍 Claude 코드 리뷰 — 수정"}

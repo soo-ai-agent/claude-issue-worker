@@ -539,7 +539,8 @@ push_and_open_pr() {
   write_summary "### 일꾼 (${NODE}) · PR #${pr_number}"
   start_eval_if_skills_changed "$pr_number" "$BRANCH" "$START_COMMIT"
   if ! start_next_role_after_work "$pr_number"; then
-    halt_pr "$pr_number" "$NEXT_ROLE_ERROR"
+    halt_pr "$pr_number" "$NEXT_ROLE_ERROR" "$NEXT_ROLE_ERROR_WHY" \
+      "대시보드의 이 이슈 화면에서 「테스트와 리뷰 다시 돌리기」를 눌러 주세요."
     CLAUDE_EXIT_CODE=1
   fi
 }
@@ -579,8 +580,9 @@ stop_if_settings_changed() {
   if [ -z "$settings_files" ]; then
     return 0
   fi
-  cancel_push "일꾼이 설정 파일을 고쳐 push 하지 않았어요: $(in_one_line "$settings_files")" \
-    "설정 파일은 사람이 직접 고쳐 주세요."
+  cancel_push "일꾼이 고치면 안 되는 파일을 고쳐서 올리지 않았어요." \
+    "설정 파일을 고쳤어요: $(in_one_line "$settings_files")" \
+    "설정을 바꿔야 하면 사람이 직접 고쳐 주세요. 아니면 이슈에 코멘트로 다른 방법을 알려 주세요."
 }
 
 stop_if_tests_changed() {
@@ -592,16 +594,17 @@ stop_if_tests_changed() {
   if [ -z "$test_files" ]; then
     return 0
   fi
-  cancel_push "일꾼이 테스트 경로(${CLAUDE_TEST_PATHS})의 파일을 고쳐 push 하지 않았어요: $(in_one_line "$test_files")" \
-    "테스트는 테스터가 써요. 사람이 확인해 주세요."
+  cancel_push "일꾼이 고치면 안 되는 파일을 고쳐서 올리지 않았어요." \
+    "테스트 파일(${CLAUDE_TEST_PATHS})을 고쳤어요: $(in_one_line "$test_files"). 테스트는 테스터가 써요." \
+    "테스트를 바꿔야 하면 사람이 직접 고쳐 주세요. 아니면 이슈에 코멘트로 다른 방법을 알려 주세요."
 }
 
 cancel_push() {
-  local message="$1" what_person_should_do="$2" label=""
+  local message="$1" why="$2" what_person_should_do="$3" label=""
   if [ "$CLAUDE_CONTEXT_TYPE" = "pr" ]; then
     label=claude-halted
   fi
-  halt_pr "$CLAUDE_CONTEXT_NUMBER" "$message" "$what_person_should_do" "$label"
+  halt_pr "$CLAUDE_CONTEXT_NUMBER" "$message" "$why" "$what_person_should_do" "$label"
   CLAUDE_EXIT_CODE=1
   return 1
 }
