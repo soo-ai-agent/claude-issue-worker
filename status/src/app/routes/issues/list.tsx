@@ -50,7 +50,7 @@ function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) 
           {/* 홈의 할 일과 같이, 사람이 할 일이 있는 줄은 그 일로 가는 길을 맨 앞에 둔다 */}
           {card.state.stage === Stage.PERSON ? <Link to={issuePath(issue.number, "overview")}>확인하러 가기</Link> : null}
           {card.state.stage === Stage.MERGE ? <Link to={issuePath(issue.number, "pr")}>PR 보고 병합</Link> : null}
-          <Link to={issuePath(issue.number, "edit")}>내용 수정</Link>
+          <Link to={issuePath(issue.number, "edit")}>고치기</Link>
           {card.state.stage === Stage.CLOSED
             ? null
             : <button type="button" data-variant="danger" onClick={(): void => onClose(issue)}>닫기</button>}
@@ -125,8 +125,8 @@ export function IssueListRoute(): JSX.Element {
         {cards.length === 0
           ? (
             <div className={styles.empty}>
-              <p>아직 claude 라벨이 붙은 이슈가 없어요.</p>
-              <p><Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>에서 하고 싶은 일을 적으면 Claude 가 이슈 초안을 써 줘요.</p>
+              <p>아직 이슈가 없어요.</p>
+              <p><Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link></p>
             </div>
           )
           : null}
@@ -135,7 +135,7 @@ export function IssueListRoute(): JSX.Element {
         <div className={own.below}>
           <Section
             title="이슈 목록에 없는 열린 PR"
-            description="일꾼이 연 PR 인데 그 이슈가 위 목록에 없어요. 이슈에서 claude 라벨이 빠졌거나 오래전에 닫힌 이슈일 수 있어요. 제목을 누르면 GitHub 에서 볼 수 있어요."
+            description="이슈에서 claude 라벨이 빠졌거나 오래전에 닫힌 이슈의 PR 이에요."
             card={false}
           >
             <div className={styles.scroll}>

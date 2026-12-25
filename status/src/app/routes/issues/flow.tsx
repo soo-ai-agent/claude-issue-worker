@@ -5,7 +5,6 @@ import { Link } from "react-router-dom";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
-import { EmptyState } from "@/components/ui/empty-state";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { ISSUES_PERSON_PATH, issuesFlowStagePath } from "@/config/dashboard";
@@ -26,7 +25,7 @@ function FlowColumn({ stage, cards }: { stage: Stage; cards: readonly IssueCardD
     <section className={styles.column} aria-label={`${STAGE_TEXT[stage]} ${stageCards.length}개`}>
       {/* 열 이름을 누르면 그 단계가 하는 일과 그 단계의 이슈를 모두 보는 화면으로 간다. 사람 확인은 따로 있는 화면으로 */}
       <h3><Link to={stage === Stage.PERSON ? ISSUES_PERSON_PATH : issuesFlowStagePath(stage)}>{STAGE_TEXT[stage]}</Link> <span className={styles.count}>{stageCards.length}</span></h3>
-      {stageCards.length === 0 ? <EmptyState compact title="이슈가 없어요." /> : null}
+      {stageCards.length === 0 ? <p className={styles.none}>없음</p> : null}
       {(isClosed ? stageCards.slice(0, RECENT_CLOSED_COUNT) : stageCards)
         .map((card: IssueCardData) => <IssueCard key={card.issue.number} card={card} />)}
       {isClosed && stageCards.length > RECENT_CLOSED_COUNT
@@ -49,7 +48,6 @@ export function FlowRoute(): JSX.Element {
   return (
     <>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
-      <p className={styles.guideCaption}>이슈는 왼쪽에서 오른쪽으로 나아가요. 단계 이름을 누르면 그 단계가 하는 일을, 카드를 누르면 그 이슈의 자세한 내용을 볼 수 있어요.</p>
       <div className={styles.columns}>
         {COLUMNS.map((stage: Stage) => <FlowColumn key={stage} stage={stage} cards={cards} />)}
       </div>

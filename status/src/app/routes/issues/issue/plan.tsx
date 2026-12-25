@@ -24,14 +24,12 @@ export function IssuePlanRoute(): JSX.Element {
         card={false}
         divided
         title="작업 계획"
-        description={isClosed
-          ? "Claude 가 일을 시작하기 전에 세운 계획이에요."
-          : "Claude 가 일을 시작하기 전에 세운 계획이에요. 의도와 다르면 아래 코멘트로 알려 주세요."}
+        description={isClosed ? undefined : "의도와 다르면 아래 코멘트로 알려 주세요."}
       >
         <CommentList
           comments={detail.comments.filter(isPlanOrSpecComment)}
           emptyTitle={isClosed ? "계획 없이 닫힌 이슈예요." : "아직 계획이 없어요."}
-          emptyDescription={isClosed ? undefined : "Claude 가 이슈를 맡으면 할 일, 고칠 파일, 확인 방법을 먼저 적어요."}
+          emptyDescription={isClosed ? undefined : "Claude 가 이슈를 맡으면 먼저 계획을 적어요."}
         />
       </Section>
       <CommentForm issue={detail.issue} />

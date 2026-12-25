@@ -109,12 +109,6 @@
   box-shadow: 0 0 0 4px var(--warn-soft);
 }
 
-.note {
-  margin: var(--space-1) 0 var(--space-4);
-  color: var(--ink-3);
-  font-size: 12px;
-}
-
 /* 휴대폰에서는 지금 단계 이름만 남긴다 */
 @media (max-width: 600px) {
   .step:not([data-state="current"]) .text {

@@ -24,14 +24,14 @@ export function IssueTestRoute(): JSX.Element {
         divided
         title="테스트 결과"
         hideTitle
-        description="테스터가 완료 기준마다 확인한 결과예요. 실패하면 일꾼이 고친 뒤 다시 테스트해요."
+        description="테스터가 완료 기준마다 확인한 결과예요."
       >
         <CommentList
           comments={detail.pullRequestComments.filter(isTestComment)}
           emptyTitle={isClosed ? "테스트 기록 없이 닫힌 이슈예요." : "아직 테스트 결과가 없어요."}
           emptyDescription={isClosed
             ? "테스트 단계에 오기 전에 닫히거나 병합됐어요."
-            : "일꾼이 PR 을 올리면 테스터가 테스트를 쓰고 돌려 결과를 남겨요."}
+            : "일꾼이 PR 을 올리면 테스터가 결과를 남겨요."}
         />
       </Section>
       {/* 테스터가 올린 커밋의 내용은 커밋 탭이 보여 준다. 여기서는 몇 개인지와 가는 길만 둔다 */}

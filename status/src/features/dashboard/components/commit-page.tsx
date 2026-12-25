@@ -179,7 +179,7 @@ export function CommitPage({ detail, commit, filesQuery }: CommitPageProps): JSX
         : (
           <p className={styles.howTo}>
             <CodeRequestGuide issue={issue} />
-            {issue.state === "open" ? " 지운 줄(줄 머리가 − 인 줄)은 지금 코드에 없어서 고를 수 없어요." : null}
+            {issue.state === "open" ? " 지운 줄은 고를 수 없어요." : null}
           </p>
         )}
       {files?.map((file: CommitFile) => (

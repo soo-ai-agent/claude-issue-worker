@@ -77,7 +77,7 @@ function CommitsLayout({ detail, currentSha, children }: CommitsLayoutProps): JS
             <h3 id="commit-list-title">커밋 <span className="data">{detail.commits.length}</span>개</h3>
             {currentOrder === 0 ? null : <span className={styles.now}>지금 <span className="data">{currentOrder}</span>번째</span>}
           </summary>
-          <p className={styles.hint}>종류별로 묶었어요. 번호는 커밋한 순서예요.</p>
+          <p className={styles.hint}>번호는 커밋한 순서예요.</p>
           {groups.map((group: CommitGroup) => (
             <section key={group.label}>
               <h4>{group.label} <span className="data">{group.entries.length}</span>개</h4>
@@ -105,7 +105,7 @@ export function IssueCommitsRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
   const { sha } = useParams();
   if (detail.commits.length === 0) {
-    return <EmptyState title="아직 커밋이 없어요." description="일꾼이 커밋을 올리면 하나씩 따로 볼 수 있어요." />;
+    return <EmptyState title="아직 커밋이 없어요." description="일꾼이 커밋을 올리면 여기에 보여요." />;
   }
   // 주소에 커밋이 없으면 가장 먼저 한 커밋을 보여 준다
   const commit: Commit | undefined = sha === undefined ? detail.commits[0] : findCommit(detail.commits, sha);
@@ -114,7 +114,7 @@ export function IssueCommitsRoute(): JSX.Element {
       <CommitsLayout detail={detail}>
         <EmptyState
           title="이 이슈의 커밋이 아니에요."
-          description="주소의 커밋이 이 이슈의 브랜치에 없어요. 브랜치를 다시 쓴 뒤라면 번호가 바뀌었을 수 있어요."
+          description="커밋을 다시 쓴 뒤라면 번호가 바뀌었을 수 있어요."
           action={<Link className="button" to={issuePath(detail.issue.number, "commits")}>커밋 목록으로</Link>}
         />
       </CommitsLayout>

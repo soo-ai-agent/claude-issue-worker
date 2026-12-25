@@ -14,7 +14,8 @@ export function IssueReviewRoute(): JSX.Element {
       card={false}
       divided
       title="코드 리뷰"
-      description="리뷰어가 PR 을 읽고 남긴 지적이에요. 고칠 곳이 있으면 일꾼이 고친 뒤 다시 리뷰해요."
+      hideTitle
+      description="리뷰어가 PR 을 읽고 남긴 결과예요."
     >
       <CommentList
         compactEmpty
@@ -22,7 +23,7 @@ export function IssueReviewRoute(): JSX.Element {
         emptyTitle={isClosed ? "리뷰 기록 없이 닫힌 이슈예요." : "아직 리뷰 결과가 없어요."}
         emptyDescription={isClosed
           ? "리뷰 단계에 오기 전에 닫히거나 병합됐어요."
-          : "테스트를 통과하면 리뷰어가 PR 을 읽고 결과를 남겨요."}
+          : "테스트를 통과하면 리뷰가 시작돼요."}
       />
     </Section>
   );

@@ -100,9 +100,6 @@ export function DraftsRoute(): JSX.Element {
   return (
     <>
       <RefetchFailure isRefetchError={threadsQuery.isRefetchError} />
-      <p className={own.guideCaption}>
-        새 이슈 화면에서 Claude 와 나눈 대화예요. 이어서 다듬거나, 다 쓴 대화를 골라 지울 수 있어요.
-      </p>
       <div className={own.toolbar}>
         <div className={own.filters} role="group" aria-label="대화 상태로 거르기">
           {FILTERS.map((option) => (
@@ -120,9 +117,7 @@ export function DraftsRoute(): JSX.Element {
           ))}
         </div>
         <div className={own.bulk}>
-          {picked.length === 0
-            ? <span className={own.hint}>지울 대화를 고르면 한꺼번에 정리할 수 있어요.</span>
-            : <span className={own.hint}>{picked.length}개 골랐어요</span>}
+          {picked.length === 0 ? null : <span className={own.hint}>{picked.length}개 골랐어요</span>}
           <button type="button" data-variant="danger" disabled={picked.length === 0} onClick={(): void => setIsConfirming(true)}>
             고른 대화 지우기
           </button>
@@ -178,8 +173,8 @@ export function DraftsRoute(): JSX.Element {
           ? (
             <div className={styles.empty}>
               {all.length === 0
-                ? <><p>아직 초안 대화가 없어요.</p><p><Link to={NEW_ISSUE_PATH}>새 대화</Link>를 열어 하고 싶은 일을 적으면 Claude 가 이슈 초안을 같이 써 줘요.</p></>
-                : <><p>{EMPTY_FILTER_TEXT[filter]}</p><p>위에서 다른 보기를 골라 보세요.</p></>}
+                ? <><p>아직 초안 대화가 없어요.</p><p><Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link></p></>
+                : <p>{EMPTY_FILTER_TEXT[filter]}</p>}
             </div>
           )
           : null}

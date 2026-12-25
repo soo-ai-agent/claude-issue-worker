@@ -46,7 +46,7 @@ function IssueEditForm({ issue }: { readonly issue: Issue }): JSX.Element {
   }
 
   return (
-    <Section card={false} divided title="이슈 고치기" description="제목과 본문을 고쳐 GitHub 이슈에 바로 저장해요. 본문은 마크다운으로 쓰고 오른쪽에서 미리 볼 수 있어요.">
+    <Section card={false} divided title="이슈 고치기">
       {issue.state === "closed"
         ? (
           <p className={noteStyles.note} role="note">

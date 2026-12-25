@@ -42,7 +42,6 @@ interface EmptyCopy {
 
 // 기록이 없을 때의 안내. 병합되거나 닫힌 PR 에는 앞일을 약속하지 않는다
 const CI_FIX_EMPTY: Record<PullRequestPhase, EmptyCopy> = {
-  // 구획 설명이 이미 '실패해서 일꾼이 고친 기록' 이라 말하므로 열린 PR 에는 제목만 둔다
   [PullRequestPhase.OPEN]: { title: "CI 실패로 고친 기록이 없어요." },
   [PullRequestPhase.MERGED]: { title: "CI 실패로 고친 기록이 없어요." },
   [PullRequestPhase.CLOSED]: { title: "CI 실패로 고친 기록 없이 닫힌 PR 이에요." },
@@ -88,7 +87,6 @@ function CheckTable({ sha }: { sha: string }): JSX.Element {
       <EmptyState
         compact
         title="이 커밋에서 돌린 검사가 없어요."
-        description="저장소에 CI 워크플로가 있으면 커밋이 올라올 때 검사가 돌아요."
       />
     );
   }
@@ -174,15 +172,13 @@ function MergeButton({ pullRequest, unreviewed }: MergeButtonProps): JSX.Element
   );
 }
 
-const PULL_REQUEST_DESCRIPTION: string = "Claude 가 만든 변경을 main 에 넣기 전에 검토하는 곳이에요.";
-
 export function IssuePullRequestRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();
   const pullRequest: PullRequest | null = detail.pullRequest;
   if (pullRequest === null) {
     const isClosed: boolean = detail.issue.state === "closed";
     return (
-      <Section card={false} divided title="연결된 PR" description={PULL_REQUEST_DESCRIPTION}>
+      <Section card={false} divided title="연결된 PR">
         <EmptyState
           title={isClosed ? "PR 없이 닫힌 이슈예요." : "아직 PR 이 없어요."}
           description={isClosed ? "일꾼이 커밋을 올리기 전에 닫혀 PR 이 열리지 않았어요." : "일꾼이 첫 커밋을 올리면 PR 이 열려요."}
@@ -197,7 +193,7 @@ export function IssuePullRequestRoute(): JSX.Element {
   const unreviewed: string | null = unreviewedHeadOf(pullRequest, comments);
   return (
     <>
-      <Section card={false} divided title="연결된 PR" description={PULL_REQUEST_DESCRIPTION}>
+      <Section card={false} divided title="연결된 PR">
         <div className={styles.head}>
           <a className={styles.title} href={pullRequest.html_url}>#{pullRequest.number} {pullRequest.title}</a>
           <StatusBadge tone={state.tone} label={state.label} />
@@ -221,7 +217,7 @@ export function IssuePullRequestRoute(): JSX.Element {
         {unreviewed === null ? null : <div className={styles.unchecked}><UncheckedNotice detail={detail} sha={unreviewed} isMine={false} /></div>}
       </Section>
       <ImpactSection pr={pullRequest.number} headSha={pullRequest.head.sha} isOpen={isOpen} />
-      <Section card={false} divided title="CI" description="PR 에서 돌린 자동 검사와, 검사가 실패해서 일꾼이 고친 기록이에요.">
+      <Section card={false} divided title="CI" description="PR 에서 돌린 자동 검사예요.">
         <div className={styles.stack}>
           <CheckTable sha={pullRequest.head.sha} />
           <CommentList

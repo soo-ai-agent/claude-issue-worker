@@ -71,13 +71,13 @@ export function IssueRelayRoute(): JSX.Element {
       card={false}
       divided
       title="역할별 처리 기록"
-      description="착수, 일꾼, 테스터, 리뷰어, 자동 확인이 회차마다 무엇을 하고 누구에게 넘겼는지 보여 줘요. 실패나 수정 요청이 나오면 다음 회차로 넘어가요."
+      description="실패나 수정 요청이 나오면 다음 회차로 넘어가요."
     >
       {rounds.length === 0
         ? (
           <EmptyState
             title={detail.issue.state === "closed" ? "착수 없이 닫힌 이슈예요." : "아직 착수하지 않았어요."}
-            description={detail.issue.state === "closed" ? undefined : "claude 라벨이 붙고 착수하면 역할별 기록이 쌓여요."}
+            description={detail.issue.state === "closed" ? undefined : "Claude 가 일을 시작하면 기록이 쌓여요."}
           />
         )
         : null}

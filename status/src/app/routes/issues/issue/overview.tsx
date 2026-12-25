@@ -44,7 +44,7 @@ export function IssueOverviewRoute(): JSX.Element {
   const activityPath: string = issuePath(detail.issue.number, "activity");
   return (
     <>
-      <Section card={false} divided title="진행 상황" description="이슈가 지나는 단계 중 지금 어디에 있는지 보여 줘요.">
+      <Section card={false} divided title="진행 상황">
         <StageFlow state={state} rounds={roundsByStage(comments)} />
         {openStop === undefined
           ? null
@@ -52,25 +52,25 @@ export function IssueOverviewRoute(): JSX.Element {
             <p className={styles.stop} role="note">
               <strong>{isClosed ? "닫히기 전 남은 확인 요청이 있어요." : "사람이 확인해야 할 일이 있어요."}</strong>{" "}
               <span className="data">{firstLineOfStop(openStop)}</span>{" "}
-              <Link to={activityPath}>활동 탭에서 보기</Link>
+              <Link to={activityPath}>자세히 보기</Link>
             </p>
           )}
         {/* 도는 동안만 실시간 로그를 둔다. 끝난 로그는 활동 탭에 그대로 남아 있다 */}
         {run !== null
           ? <LiveActivity comment={activity} run={run} />
-          : activity === undefined
+          : activity === undefined || openStop !== undefined
             ? null
-            : <p className={styles.more}>마지막 활동은 <Link to={activityPath}>활동 탭</Link>에서 볼 수 있어요.</p>}
+            : <p className={styles.more}><Link to={activityPath}>마지막 활동 보기</Link></p>}
       </Section>
-      <Section card={false} divided title="마지막 실행 결과" description="Claude 가 마지막으로 일을 마치고 남긴 보고예요.">
+      <Section card={false} divided title="마지막 실행 결과">
         <CommentList
           comments={shownResult === undefined ? [] : [shownResult]}
           compactEmpty
           emptyTitle={isClosed ? "실행 결과 보고 없이 닫힌 이슈예요." : "아직 실행 결과 보고가 없어요."}
-          emptyDescription={isClosed ? undefined : "일꾼이 한 차례 일을 마치면 한 일, 바뀐 파일, 못 한 것을 정리해 남겨요."}
+          emptyDescription={isClosed ? undefined : "일꾼이 일을 마치면 보고를 남겨요."}
         />
         {result !== undefined && result.body.includes(CODE_SECTION_START)
-          ? <p className={styles.more}>바뀐 코드는 <Link to={issuePath(detail.issue.number, "commits")}>커밋 탭</Link>에서 볼 수 있어요.</p>
+          ? <p className={styles.more}><Link to={issuePath(detail.issue.number, "commits")}>바뀐 코드 보기</Link></p>
           : null}
       </Section>
       <CommentForm issue={detail.issue} />

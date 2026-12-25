@@ -43,19 +43,19 @@ export function FlowStageRoute(): JSX.Element {
         <Section
           title={`${STAGE_TEXT[stage]} 단계`}
           description={<>담당: {MODULE_TEXT[stage]}</>}
-          actions={<Link to={ISSUES_FLOW_PATH}>모든 단계 한눈에 보기</Link>}
+          actions={<Link to={ISSUES_FLOW_PATH}>모든 단계 보기</Link>}
         >
           <p className={styles.about}>{STAGE_DESCRIPTION[stage]}</p>
-          <p className={styles.more}>전체 규칙은 <Link to={HOW_PATH}>동작 방식</Link>에서 봐요.</p>
+          <p className={styles.more}><Link to={HOW_PATH}>동작 방식 보기</Link></p>
         </Section>
 
         <Section
-          title="지금 이 단계에 있는 이슈"
-          description={<>모두 <span className="data">{stageCards.length}</span>개예요.</>}
+          title="이 단계의 이슈"
+          description={<><span className="data">{stageCards.length}</span>개</>}
           card={false}
         >
           {stageCards.length === 0
-            ? <EmptyState compact title="지금 이 단계에 있는 이슈가 없어요." description="이슈가 이 단계로 오면 여기에 보여요. 위에서 다른 단계를 눌러 보세요." />
+            ? <EmptyState compact title="지금 이 단계에 있는 이슈가 없어요." />
             : <div className={styles.cards}>{stageCards.map((card: IssueCardData) => <IssueCard key={card.issue.number} card={card} />)}</div>}
         </Section>
       </div>

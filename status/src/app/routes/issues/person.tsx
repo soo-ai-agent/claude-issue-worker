@@ -27,17 +27,13 @@ export function PersonRoute(): JSX.Element {
   return (
     <section>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
-      <p className={own.guideCaption}>
-        재작업이 정해 둔 횟수를 넘거나 실행이 실패하면 자동화가 멈추고 여기에 모여요. 이슈를 열어 이유를 보고 댓글로 방향을 알려 주세요.
-      </p>
       {items.length === 0
         ? (
-          <EmptyState
-            title="지금은 사람이 확인할 이슈가 없어요."
-            description="멈춘 이슈가 생기면 이 탭 이름 옆에 개수가 보여요."
-          />
+          <EmptyState title="지금은 사람이 확인할 이슈가 없어요." />
         )
         : (
+          <>
+          <p className={own.guideCaption}>자동화가 멈춘 이슈예요. 열어서 이유를 보고 코멘트로 방향을 알려 주세요.</p>
           <div className={tableStyles.scroll}>
             <table className={tableStyles.table} aria-label="사람 확인이 필요한 이슈">
               <thead>
@@ -58,7 +54,7 @@ export function PersonRoute(): JSX.Element {
                     <td className={`${tableStyles.wrap} ${own.reason}`}>{item.reason}</td>
                     <td>
                       <div className={tableStyles.actions}>
-                        <Link to={issuePath(item.issue.number, "overview")}>확인하기</Link>
+                        <Link to={issuePath(item.issue.number, "overview")}>확인하러 가기</Link>
                       </div>
                     </td>
                   </tr>
@@ -66,6 +62,7 @@ export function PersonRoute(): JSX.Element {
               </tbody>
             </table>
           </div>
+          </>
         )}
     </section>
   );

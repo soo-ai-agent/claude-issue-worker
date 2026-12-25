@@ -234,7 +234,7 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
     <section>
       <PageHeader
         title="새 이슈"
-        description="하고 싶은 일을 대충 적으면 Claude 가 저장소 코드를 읽고, 되묻고, 초안을 써요. 대화로 다듬은 뒤 맡기세요."
+        description="하고 싶은 일을 적으면 Claude 가 이슈 초안을 써 줘요."
       >
         {null}
       </PageHeader>
@@ -250,7 +250,6 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
               ? (
                 <div className={own.empty}>
                   <p className={own.emptyTitle}>무엇을 맡길까요?</p>
-                  <p>한 줄로 적어도 돼요.</p>
                   <div className={own.examples}>
                     {EXAMPLES.map((example: string) => (
                       <button key={example} type="button" className={own.example} onClick={(): void => pickExample(example)}>{example}</button>
@@ -268,16 +267,16 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
                     ? (
                       <>
                         <UserMessage text={waiting.prompt} at={null} />
-                        <ClaudeMessage at={null}><Typing text="Actions 에서 Claude 를 깨우는 중이에요. 30초쯤 걸려요." /></ClaudeMessage>
+                        <ClaudeMessage at={null}><Typing text="Claude 를 깨우는 중이에요. 30초쯤 걸려요." /></ClaudeMessage>
                       </>
                     )
                     : null}
                   {queued !== null && last?.state !== TurnState.RUNNING
-                    ? <ClaudeMessage at={null}><Typing text="보낸 말을 받았어요. Claude 가 일어나는 중이에요." /></ClaudeMessage>
+                    ? <ClaudeMessage at={null}><Typing text="Claude 가 일어나는 중이에요." /></ClaudeMessage>
                     : null}
                   {lost.map((run: WorkflowRun) => (
                     <ClaudeMessage key={run.id} at={null} tone="danger">
-                      실행이 답을 남기지 못하고 끝났어요. 다시 보내 주세요. <a href={run.html_url}>실행 보기</a>
+                      실행이 답을 남기지 못하고 끝났어요. 다시 보내 주세요. <a href={run.html_url}>GitHub 에서 보기</a>
                     </ClaudeMessage>
                   ))}
                 </ol>
@@ -342,14 +341,13 @@ function IssueDraftChat({ threadId, isSaved, onStarted, onOpen }: IssueDraftChat
                   ))}
                 </div>
               </div>
-              <small>직접 고쳐도 돼요. 다음에 보낼 때 고친 초안이 함께 가요.</small>
               {shownMode === BodyMode.PREVIEW
                 ? (
                   <div className={own.preview} tabIndex={0} role="region" aria-labelledby="draft-body-label">
                     <MarkdownView text={body} />
                   </div>
                 )
-                : <MarkdownEditor label="이슈 본문" value={body} onChange={editBody} height="100%" placeholder="Claude 가 초안을 쓰면 채워져요. 직접 써도 돼요." />}
+                : <MarkdownEditor label="이슈 본문" value={body} onChange={editBody} height="100%" placeholder="직접 써도 돼요." />}
             </div>
           </div>
           <footer className={own.panelFoot}>
@@ -405,7 +403,7 @@ function PastThreads({ current, runs, onOpen }: PastThreadsProps): JSX.Element |
     <section className={own.past} aria-label="이어 할 대화">
       <header className={own.pastHead}>
         <h4>이어 할 대화</h4>
-        <Link to={DRAFTS_PATH}>모두 보기 · 정리 ({open.length})</Link>
+        <Link to={DRAFTS_PATH}>모두 보기 ({open.length})</Link>
       </header>
       <ul>
         {open.slice(0, RECENT_DRAFTS).map((summary: DraftSummary) => (

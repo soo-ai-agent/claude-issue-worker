@@ -30,7 +30,7 @@ interface TabGroup {
 const ISSUE_GROUPS: readonly TabGroup[] = [
   { label: "개요", tabs: [["overview", "개요"]] },
   { label: "내용", tabs: [["body", "본문"], ["edit", "고치기"], ["plan", "계획"], ["prompt", "지시문"]] },
-  { label: "작업", tabs: [["relay", "역할별"], ["work", "작업"], ["commits", "커밋"], ["code", "코드 (파일)"], ["activity", "활동"]] },
+  { label: "작업", tabs: [["relay", "역할별"], ["work", "작업"], ["commits", "커밋"], ["code", "코드"], ["activity", "활동"]] },
   { label: "검증", tabs: [["test", "테스트"], ["review", "리뷰"], ["pr", "PR"]] },
   { label: "타임라인", tabs: [["timeline", "타임라인"]] },
 ];

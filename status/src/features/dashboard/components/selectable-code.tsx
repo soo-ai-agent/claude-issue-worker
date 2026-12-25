@@ -15,15 +15,14 @@ export function CodeRequestGuide({ issue }: { issue: Issue }): JSX.Element {
   if (issue.state !== "open") {
     return (
       <>
-        닫힌 이슈라 여기서는 고쳐 달라고 요청할 수 없어요. 더 고칠 것이 있으면 새 이슈로 맡겨 주세요.{" "}
-        <Link to={NEW_ISSUE_PATH}>새 이슈 만들기</Link>
+        닫힌 이슈라 고쳐 달라고 요청할 수 없어요.{" "}
+        <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
       </>
     );
   }
   return (
     <>
-      고치고 싶은 곳이 있으면 그 줄의 <strong>번호</strong>를 눌러 주세요. 그 자리에서 Claude 에게 고쳐 달라고 요청할 수 있어요.
-      여러 줄은 첫 줄을 누른 뒤 요청 칸의 「아랫줄까지 넓히기」로 늘려요.
+      고칠 줄의 <strong>번호</strong>를 누르면 Claude 에게 고쳐 달라고 요청할 수 있어요.
       <span className="sr-only"> 키보드로는 위아래 화살표 키로 줄을 옮기고 Enter 로 골라요.</span>
     </>
   );

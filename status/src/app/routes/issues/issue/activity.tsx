@@ -32,7 +32,7 @@ export function IssueActivityRoute(): JSX.Element {
       card={false}
       divided
       title="활동 기록"
-      description="일꾼, 테스터, 리뷰어가 실행한 명령과 한 말을 최근 것부터 보여 줘요. 멈춤 알림도 함께 나와요."
+      description="최근 것부터 보여요."
     >
       {comments.length === 0
         ? (
@@ -40,7 +40,7 @@ export function IssueActivityRoute(): JSX.Element {
             title="남은 활동 기록이 없어요."
             description={isClosed
               ? "Claude 가 일하기 전에 닫혔거나 기록이 지워졌어요."
-              : "Claude 가 이 이슈를 맡아 일을 시작하면 여기에 기록이 쌓여요."}
+              : "Claude 가 일을 시작하면 기록이 쌓여요."}
           />
         )
         : null}

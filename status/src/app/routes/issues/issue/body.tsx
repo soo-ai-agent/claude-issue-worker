@@ -48,16 +48,13 @@ export function IssueBodyRoute(): JSX.Element {
         card={false}
         divided
         title="이슈 본문"
-        description={checklist.source === ChecklistSource.BODY
-          ? "사람이 Claude 에게 맡긴 일이에요. 완료 기준도 본문 안에 있어요. 고치려면 「고치기」 탭을 쓰세요."
-          : "사람이 Claude 에게 맡긴 일이에요. 고치려면 「고치기」 탭을 쓰세요."}
       >
         {body === ""
           ? (
             <EmptyState
               compact
               title="본문이 없어요."
-              description={isClosed ? undefined : "고치기 탭에서 목표와 완료 기준을 적어 주면 Claude 가 더 정확히 일해요."}
+              description={isClosed ? undefined : "목표와 완료 기준을 적어 주세요."}
             />
           )
           : <div className={styles.body}><MarkdownView text={body} /></div>}
@@ -69,9 +66,7 @@ export function IssueBodyRoute(): JSX.Element {
             card={false}
             divided
             title="완료 기준"
-            description={checklist.source === ChecklistSource.COMMENT
-              ? "본문에 없어 사람이 코멘트로 단 기준을 써요. 이 조건을 모두 채우면 일이 끝나요."
-              : "이 조건을 모두 채우면 일이 끝난 거예요. 테스터가 하나씩 확인해요."}
+            description={checklist.source === ChecklistSource.COMMENT ? "본문에 없어 코멘트로 단 기준을 써요." : undefined}
           >
             {checklist.items.length === 0
               ? (

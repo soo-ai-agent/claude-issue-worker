@@ -106,7 +106,7 @@ export function LiveActivity({ comment, run, label = "활동" }: LiveActivityPro
       </h4>
       <div ref={logRef} className={styles.log} role="log" aria-label={`${label} 기록`} tabIndex={0} onScroll={followScroll}>
         {lines.length === 0
-          ? <div className={styles.muted}>{isRunning ? "역할이 막 시작했어요. 곧 한 일이 여기에 나와요." : "남은 기록이 없어요."}</div>
+          ? <div className={styles.muted}>{isRunning ? "막 시작했어요. 곧 한 일이 나와요." : "남은 기록이 없어요."}</div>
           : lines.map(([key, line]: [number, string]) => (
             <div key={key} className={styles.line} data-kind={kindOfLine(line)} title={line}>{line}</div>
           ))}
@@ -114,8 +114,8 @@ export function LiveActivity({ comment, run, label = "활동" }: LiveActivityPro
       {isRunning && logUrl !== undefined
         ? (
           <p className={styles.footer}>
-            여기는 10초쯤 늦게 바뀌어요. 한 줄씩 바로 보려면{" "}
-            <a href={logUrl} target="_blank" rel="noopener noreferrer">GitHub Actions 실시간 로그(새 탭)</a>를 여세요.
+            10초쯤 늦게 보여요.{" "}
+            <a href={logUrl} target="_blank" rel="noopener noreferrer">실시간 로그 보기(새 탭)</a>
           </p>
         )
         : null}

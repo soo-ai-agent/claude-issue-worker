@@ -42,7 +42,7 @@ const hasLabel = (labels: readonly Label[], ...names: readonly string[]): boolea
 // 요청할 수 없는 까닭. 엔진(dispatch)은 claude 라벨이 붙은 열린 이슈만 보고, 마지막 착수 뒤의 사람 코멘트를 정해진 수까지만 일꾼에게 넘긴다
 function blockedReason(detail: IssueDetail): string | null {
   if (detail.issue.state !== "open") {
-    return "닫힌 이슈라 여기서 보낸 요청은 Claude 가 읽지 않아요. 더 고칠 것이 있으면 새 이슈로 맡겨 주세요.";
+    return "닫힌 이슈라 요청을 보내도 Claude 가 읽지 않아요.";
   }
   if (!hasClaudeLabel(detail.issue)) {
     return "claude 라벨이 없는 이슈라 요청을 남겨도 Claude 가 읽지 않아요.";
@@ -57,12 +57,12 @@ function blockedReason(detail: IssueDetail): string | null {
 // PR 의 테스트나 리뷰는 기다리지 않는다
 function afterSendText(detail: IssueDetail): string {
   if (hasLabel(detail.issue.labels, EngineLabel.WORKING)) {
-    return "지금 Claude 가 이 이슈를 작업하는 중이에요. 그 작업이 끝난 뒤에 다시 시작해서 이 요청을 읽고 고쳐요.";
+    return "Claude 가 지금 하는 작업을 마친 뒤에 다시 시작해서 고쳐요.";
   }
   if (hasLabel(detail.pullRequest?.labels ?? [], EngineLabel.TESTING, EngineLabel.REVIEWING)) {
-    return "지금 이 이슈의 테스트나 리뷰가 도는 중이에요. Claude 는 그것이 끝나길 기다리지 않고 다시 시작해서 이 요청을 읽고 고쳐요.";
+    return "Claude 가 테스트나 리뷰를 기다리지 않고 다시 시작해서 고쳐요.";
   }
-  return "Claude 가 보통 몇 분 안에 이 이슈를 다시 시작해서 이 요청을 읽고 고쳐요. 다른 이슈를 작업하는 중이거나 사용 한도에 걸려 쉬는 중이면 그 뒤에 시작해요.";
+  return "Claude 가 보통 몇 분 안에 다시 시작해서 고쳐요. 다른 일을 하거나 쉬는 중이면 그 뒤에 시작해요.";
 }
 
 /**
@@ -115,7 +115,7 @@ export function CodeRequestForm(props: CodeRequestFormProps): JSX.Element {
     return (
       <div className={styles.box} role="group" aria-label="코드 수정 요청" onKeyDown={closeOnEscape}>
         <p ref={noticeRef} className={styles.sent} tabIndex={-1} role="status">
-          요청을 남겼어요. {afterSendText(detail)} 고친 내용은 「커밋」 탭에 새로 올라와요.
+          요청을 남겼어요. {afterSendText(detail)} 고친 내용은 「커밋」 탭에 올라와요.
         </p>
         <div className={styles.actions}>
           {/* 같은 화면에 머물 수 있어 칸도 닫는다 */}
@@ -131,7 +131,7 @@ export function CodeRequestForm(props: CodeRequestFormProps): JSX.Element {
       <div className={styles.box} role="group" aria-label="코드 수정 요청" onKeyDown={closeOnEscape}>
         <p ref={noticeRef} className={styles.notice} tabIndex={-1}>{blocked}</p>
         <div className={styles.actions}>
-          {detail.issue.state === "open" ? null : <Link className="button" to={NEW_ISSUE_PATH}>새 이슈 만들기</Link>}
+          {detail.issue.state === "open" ? null : <Link className="button" to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>}
           {closeButton}
         </div>
       </div>
@@ -164,7 +164,7 @@ export function CodeRequestForm(props: CodeRequestFormProps): JSX.Element {
           onChange={(event): void => onTextChange(event.target.value)}
         />
         <p id={`${fieldId}-hint`} className={styles.hint}>
-          보내면 이 이슈에 글(코멘트)로 남고, Claude 가 이슈를 다시 시작해서 고쳐요. 이 저장소를 고칠 권한이 있는 사람의 요청만 읽어요.
+          보내면 이슈에 코멘트로 남고, Claude 가 다시 시작해서 고쳐요. 저장소를 고칠 권한이 있는 사람의 요청만 읽어요.
         </p>
         <div className={styles.actions}>
           {closeButton}

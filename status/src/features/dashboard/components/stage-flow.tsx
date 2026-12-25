@@ -37,29 +37,26 @@ export function StageFlow(
   { state, rounds }: { state: StageState; rounds: Partial<Record<Stage, number>> },
 ): JSX.Element {
   return (
-    <>
-      <ol className={styles.flow}>
-        {FLOW_STAGES.map((stage: Stage, index: number) => (
-          <li
-            key={stage}
-            className={styles.step}
-            data-state={stepState(stage, state)}
-            data-progress={state.progress}
-            aria-current={stage === state.stage ? "step" : "false"}
-          >
-            <span className={styles.number} aria-hidden="true">{index + 1}</span>
-            <span className={styles.text}>
-              <span className={styles.stage}>{STAGE_TEXT[stage]}</span>
-              <span className={styles.module}>
-                {MODULE_TEXT[stage]}
-                {(rounds[stage] ?? 0) > 0 ? <> · <span className="data-muted">{rounds[stage]}회</span></> : null}
-                {progressText(stage, state)}
-              </span>
+    <ol className={styles.flow}>
+      {FLOW_STAGES.map((stage: Stage, index: number) => (
+        <li
+          key={stage}
+          className={styles.step}
+          data-state={stepState(stage, state)}
+          data-progress={state.progress}
+          aria-current={stage === state.stage ? "step" : "false"}
+        >
+          <span className={styles.number} aria-hidden="true">{index + 1}</span>
+          <span className={styles.text}>
+            <span className={styles.stage}>{STAGE_TEXT[stage]}</span>
+            <span className={styles.module}>
+              {MODULE_TEXT[stage]}
+              {(rounds[stage] ?? 0) > 0 ? <> · <span className="data-muted">{rounds[stage]}회</span></> : null}
+              {progressText(stage, state)}
             </span>
-          </li>
-        ))}
-      </ol>
-      <p className={styles.note}>테스트, 리뷰, CI 가 실패하면 작업으로 돌아가요. 사용량 한도에 걸리면 리셋 뒤 이어서 돌아요.</p>
-    </>
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }

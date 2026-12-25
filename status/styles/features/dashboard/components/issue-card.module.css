@@ -25,8 +25,11 @@
 
 .number {
   display: flex;
+  /* 좁은 열에서는 번호를 쪼개지 않고 표시를 아랫줄로 내린다 */
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
   color: var(--data-2);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -37,6 +40,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  flex: none;
   background: var(--idle-dot);
   content: "";
 }

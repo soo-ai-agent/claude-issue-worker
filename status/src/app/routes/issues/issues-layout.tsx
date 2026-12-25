@@ -29,7 +29,7 @@ export function IssuesLayout(): JSX.Element {
   const openCount: number = cards.filter((card: IssueCard) => card.state.stage !== Stage.CLOSED).length;
   // 열자마자 현황을 알게 열린/닫힌 수로 한 문장을 쓴다. 사람 확인 수는 탭 이름에 있다
   const summary: string = board === undefined
-    ? "claude 라벨이 붙은 이슈를 모아 봐요."
+    ? "Claude 에게 맡긴 이슈예요."
     : `열린 이슈 ${openCount}개, 닫힌 이슈 ${cards.length - openCount}개예요.`;
   const menu: readonly SubMenuItem[] = [
     { to: ISSUES_PATH, label: "목록" },

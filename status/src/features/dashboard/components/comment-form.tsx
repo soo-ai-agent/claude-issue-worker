@@ -35,7 +35,7 @@ export function CommentForm({ issue }: { issue: Issue }): JSX.Element {
       <div className={styles.field}>
         <label htmlFor={fieldId}>코멘트</label>
         <span id={`${fieldId}-hint`} className={styles.hint}>
-          질문에 답하거나 계획을 고쳐 달라고 적어 주세요. 코멘트를 남기면 Claude 가 읽고 이어서 일해요.
+          코멘트를 남기면 Claude 가 읽고 이어서 일해요.
         </span>
         <MarkdownEditor
           id={fieldId}
