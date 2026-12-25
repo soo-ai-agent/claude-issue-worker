@@ -69,7 +69,7 @@ export function HomeRoute(): JSX.Element {
   const idle: NowLine | undefined = nowLines(cards, boardQuery.data.runs).find((line: NowLine) => line.issueNumber === null);
   return (
     <section>
-      <PageHeader title="홈" description="Claude 에게 맡긴 일이 지금 어떤지 한눈에 봐요.">
+      <PageHeader title="홈">
         <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>새 이슈</Link>
       </PageHeader>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
@@ -85,30 +85,29 @@ export function HomeRoute(): JSX.Element {
         </Link>
       </div>
 
+      {todos.length === 0 ? null : (
+        <Section title="내가 할 일" card={false}>
+          <ul className={styles.list}>{todos.map((card: IssueCardData) => <TodoRow key={card.issue.number} card={card} />)}</ul>
+        </Section>
+      )}
+
       <Section
-        title="어떻게 돌고 있나요"
-        description="이슈는 시작 전에서 닫힘까지 차례로 나아가요. 단계를 누르면 그 단계가 하는 일과 그 단계에 있는 이슈를 볼 수 있어요."
+        title="단계별 이슈 수"
         actions={<Link to={ISSUES_FLOW_PATH}>자세히 보기</Link>}
         card={false}
       >
         <StageSteps cards={cards} />
       </Section>
 
-      {todos.length === 0 ? null : (
-        <Section title="내가 할 일" description="Claude 가 사람을 기다리고 있어요. 여기만 처리하면 다시 굴러가요." card={false}>
-          <ul className={styles.list}>{todos.map((card: IssueCardData) => <TodoRow key={card.issue.number} card={card} />)}</ul>
-        </Section>
-      )}
-
       <Section title="지금 처리 중" card={false}>
         {active.length === 0
-          ? <EmptyState compact title="지금 도는 일이 없어요." description="대기 중인 이슈가 있으면 다음 착수 때 맡아요." />
+          ? <EmptyState compact title="지금 도는 일이 없어요." />
           : <div className={styles.cards}>{active.map((card: IssueCardData) => <IssueCard key={card.issue.number} card={card} />)}</div>}
       </Section>
 
-      <Section title="다음 차례" description="먼저 등록한 이슈부터 하나씩 맡아요." card={false}>
+      <Section title="다음 차례" card={false}>
         {queue.length === 0
-          ? <EmptyState compact title="기다리는 이슈가 없어요." description={<><Link to={NEW_ISSUE_PATH}>새 이슈</Link>를 맡기면 여기에 줄을 서요.</>} />
+          ? <EmptyState compact title="기다리는 이슈가 없어요." description={<Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>} />
           : (
             <ol className={styles.list}>
               {queue.map((card: IssueCardData, index: number) => (

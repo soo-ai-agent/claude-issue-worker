@@ -34,7 +34,7 @@ function DispatchRunRow({ run }: { run: WorkflowRun }): JSX.Element {
       <td><StatusBadge tone={status.tone} label={status.label} /></td>
       <td>
         <div className={tableStyles.actions}>
-          <a href={run.html_url} target="_blank" rel="noopener noreferrer">로그 보기</a>
+          <a href={run.html_url} target="_blank" rel="noopener noreferrer">GitHub 에서 보기<span className="sr-only"> (새 탭)</span></a>
         </div>
       </td>
     </tr>
@@ -71,10 +71,7 @@ export function AutomationRoute(): JSX.Element {
 
   return (
     <section>
-      <PageHeader
-        title="자동화"
-        description="이슈를 고르고, 일꾼, 테스터, 리뷰어를 차례로 부르는 흐름이에요. 여기서 자동화를 켜고 끌 수 있어요."
-      >
+      <PageHeader title="자동화">
         {isActive
           ? <button type="button" data-variant="danger" disabled={isChanging} onClick={(): void => setConfirmingDisable(true)}>{disable.isPending ? "끄는 중…" : "자동화 끄기"}</button>
           : <button type="button" data-variant="primary" disabled={isChanging} onClick={(): void => enable.mutate()}>{enable.isPending ? "켜는 중…" : "자동화 켜기"}</button>}
@@ -90,14 +87,13 @@ export function AutomationRoute(): JSX.Element {
           <span>
             {isActive
               ? "10분마다 맡길 이슈를 찾고, 멈춘 일을 이어 가요."
-              : "새 이슈를 맡기려면 오른쪽 위에서 자동화를 켜 주세요."}
+              : "켜기 전까지 새 이슈를 맡지 않아요."}
           </span>
         </p>
-        <p className={own.more}>이슈가 지나는 단계는 <Link to={ISSUES_FLOW_PATH}>단계별 흐름</Link>에서 봐요.</p>
+        <p className={own.more}><Link to={ISSUES_FLOW_PATH}>단계별 흐름 보기</Link></p>
       </Section>
       <Section
         title="최근 착수 실행"
-        description={`착수가 돈 최근 ${DISPATCH_RUN_COUNT}번이에요. 로그 보기를 누르면 GitHub 에서 열려요.`}
         actions={<Link to={`${LOGS_PATH}?role=${RoleKey.DISPATCH}`}>착수 기록 모두 보기</Link>}
         card={false}
       >

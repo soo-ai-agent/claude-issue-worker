@@ -41,33 +41,38 @@ function LabelBadges({ labels }: { labels: readonly EngineLabel[] }): JSX.Elemen
 
 function RoleCard({ role }: { role: Role }): JSX.Element {
   return (
-    <Section title={role.name} description={withCode(`\`${role.workflow}\``)} id={role.key}>
-      <div className={own.rows}>
-        <h4 className={own.rowTitle}>언제 도나</h4>
-        <p className={own.rowBody}>{withCode(role.trigger)}</p>
-        <h4 className={own.rowTitle}>하는 일</h4>
-        <ol className={own.rowBody}>
-          {role.steps.map((step: string) => <li key={step}>{withCode(step)}</li>)}
-        </ol>
-        <h4 className={own.rowTitle}>넘겨줌</h4>
-        {role.handoffs.length === 0
-          ? <p className={own.rowBody}>다른 역할에 넘기지 않아요.</p>
-          : (
-            <ul className={own.handoffList}>
-              {role.handoffs.map((handoff: Handoff) => (
-                <li key={handoff.when} className={own.handoff}>
-                  {withCode(handoff.when)}
-                  <span aria-hidden="true">→</span>
-                  <span className="sr-only">붙는 라벨:</span>
-                  <LabelBadges labels={handoff.labels} />
-                  <span aria-hidden="true">→</span>
-                  <span className="sr-only">다음:</span>
-                  <strong>{roleName(handoff.next)}</strong>
-                </li>
-              ))}
-            </ul>
-          )}
-      </div>
+    <Section title={role.name} id={role.key}>
+      <p className={own.trigger}>{withCode(role.trigger)}</p>
+      {/* 차례와 넘겨주는 조건은 길어 접어 둔다. 필요한 사람만 펴 본다 */}
+      <details className={own.detail}>
+        <summary>하는 일 자세히</summary>
+        <div className={own.rows}>
+          <h4 className={own.rowTitle}>워크플로</h4>
+          <p className={own.rowBody}><code>{role.workflow}</code></p>
+          <h4 className={own.rowTitle}>하는 일</h4>
+          <ol className={own.rowBody}>
+            {role.steps.map((step: string) => <li key={step}>{withCode(step)}</li>)}
+          </ol>
+          <h4 className={own.rowTitle}>넘겨줌</h4>
+          {role.handoffs.length === 0
+            ? <p className={own.rowBody}>다른 역할에 넘기지 않아요.</p>
+            : (
+              <ul className={own.handoffList}>
+                {role.handoffs.map((handoff: Handoff) => (
+                  <li key={handoff.when} className={own.handoff}>
+                    {withCode(handoff.when)}
+                    <span aria-hidden="true">→</span>
+                    <span className="sr-only">붙는 라벨:</span>
+                    <LabelBadges labels={handoff.labels} />
+                    <span aria-hidden="true">→</span>
+                    <span className="sr-only">다음:</span>
+                    <strong>{roleName(handoff.next)}</strong>
+                  </li>
+                ))}
+              </ul>
+            )}
+        </div>
+      </details>
     </Section>
   );
 }
@@ -75,15 +80,15 @@ function RoleCard({ role }: { role: Role }): JSX.Element {
 export function HowRoute(): JSX.Element {
   return (
     <>
-      <PageHeader title="동작 방식" description="이슈 하나가 어떤 역할을 거쳐 PR 이 되는지, 역할마다 무엇을 하고 누구에게 넘기는지 보여 줘요." />
+      <PageHeader title="동작 방식" description="이슈 하나가 PR 이 되기까지 거치는 역할이에요." />
       <Section title="흐름">
         <ol className={own.flow}>
           {FLOW.map((step: string) => <li key={step}>{step}</li>)}
         </ol>
-        <p className={own.flowNote}>테스트 실패와 리뷰 지적은 각각 <code>CLAUDE_MAX_ROUNDS</code>(기본 3)번째 판정에서 멈춰요. 그 전까지 일꾼이 다시 고쳐요. CI 실패는 <code>CLAUDE_CI_FIX_MAX</code>(기본 2)번까지 고쳐요. 멈추면 사람을 기다려요.</p>
+        <p className={own.flowNote}>기본 설정에서 테스트 실패와 리뷰 지적은 각각 3번째 판정에서 멈추고, CI 실패는 2번까지 고쳐요. 멈추면 사람을 기다려요.</p>
       </Section>
-      {ROLES.map((role: Role) => <RoleCard key={role.key} role={role} />)}
       <Section title="라벨 사전" card={false}>
+        <p className={own.tableHint}>표는 옆으로 밀어 볼 수 있어요.</p>
         <div className={tableStyles.scroll}>
           <table className={`${tableStyles.table} ${own.labelTable}`}>
             <thead>
@@ -103,6 +108,7 @@ export function HowRoute(): JSX.Element {
           </table>
         </div>
       </Section>
+      {ROLES.map((role: Role) => <RoleCard key={role.key} role={role} />)}
     </>
   );
 }

@@ -72,18 +72,16 @@ export function TokenRoute(): JSX.Element {
         {hasToken
           ? <><StatusBadge tone={StatusTone.OK} label="이 브라우저에 저장됨" /><PermissionBadge /></>
           : <StatusBadge tone={StatusTone.WAITING} label="토큰 없음" />}
-        {hasToken ? null : <span className={styles.hint}>대시보드가 GitHub 을 읽으려면 토큰이 있어야 해요.</span>}
       </div>
       <form className={styles.form} onSubmit={save} aria-labelledby="token-form-title">
         <h3 id="token-form-title" className={styles.formTitle}>{hasToken ? "새 토큰으로 바꾸기" : "토큰 넣기"}</h3>
         <ol className={styles.steps}>
           <li>
             <span className={styles.stepText}>
-              아래 버튼을 누르면 필요한 권한이 미리 채워진 GitHub 화면이 새 창으로 열려요.
-              <span className={styles.permissions}>Actions · Contents · Issues · Pull requests 쓰기, Secrets 읽기</span>
+              필요한 권한이 미리 채워진 GitHub 화면을 열어요.
             </span>
             <a className="button" href={githubTokenUrl()} target="_blank" rel="noreferrer">
-              GitHub 에서 토큰 만들기<span className="sr-only"> (새 창)</span>
+              GitHub 에서 토큰 만들기<span className="sr-only"> (새 탭)</span>
             </a>
           </li>
           <li>
@@ -94,7 +92,7 @@ export function TokenRoute(): JSX.Element {
           </li>
           <li>
             <span className={styles.stepText}>
-              <strong>Generate token</strong> 을 누르고 복사한 토큰을 아래 칸에 붙여 넣어요. 붙여 넣으면 바로 확인하고 저장해요.
+              <strong>Generate token</strong> 을 누르고, 복사한 토큰을 아래 칸에 붙여 넣으면 바로 저장해요.
             </span>
           </li>
         </ol>
@@ -114,10 +112,13 @@ export function TokenRoute(): JSX.Element {
               }
             }}
           />
-          <small id="token-help">
-            토큰은 이 브라우저에만 저장되고 다른 곳으로 보내지 않아요. 대시보드에서 공유 스킬 저장소를 새로 만들 때만 Administration 쓰기 권한을 더 주세요.
-          </small>
+          <small id="token-help">토큰은 이 브라우저에만 저장되고 다른 곳으로 보내지 않아요.</small>
         </label>
+        <details>
+          <summary>토큰에 담는 권한</summary>
+          <span className={styles.permissions}>Actions · Contents · Issues · Pull requests 쓰기, Secrets 읽기</span>
+          <span className={styles.permissions}>대시보드에서 공유 스킬 저장소를 새로 만들 때만 Administration 쓰기를 더 주세요.</span>
+        </details>
         {token.trim() !== "" && !looksLikeGithubToken(token)
           ? <p className={styles.problem} role="alert">GitHub 토큰은 github_pat_ 이나 ghp_ 로 시작해요. 복사한 값을 다시 확인해 주세요.</p>
           : null}

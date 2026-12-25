@@ -211,7 +211,7 @@ function MarkerGroup(
         type="button"
         className={`${styles.marker} ${styles.group}`}
         style={style}
-        title={`${summary}. 누르면 목록이 나와요`}
+        title={summary}
         aria-label={`${summary} 보기`}
         popoverTarget={id}
       >
