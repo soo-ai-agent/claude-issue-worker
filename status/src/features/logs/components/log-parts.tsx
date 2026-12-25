@@ -66,10 +66,8 @@ export function NoLogs({ compact }: { compact?: boolean }): JSX.Element {
       title="아직 로그가 없어요."
       description={(
         <>
-          엔진을 새 버전으로 바꾼 뒤 다음 실행부터 역할마다 로그가 <code>claude-logs</code> 브랜치에 쌓여요.
-          착수(<code>claude-dispatch.yml</code>)와 리뷰어(<code>claude-review.yml</code>) 워크플로는
-          {" "}<code>permissions</code> 의 <code>contents</code> 를 <code>write</code> 로 바꿔야 로그를 올릴 수 있어요.
-          {" "}<a href={LOGS_DOCS_URL} target="_blank" rel="noopener noreferrer">실행 로그 문서 보기(새 탭)</a>
+          실행이 끝나면 여기에 쌓여요. 계속 비어 있으면
+          {" "}<a href={LOGS_DOCS_URL} target="_blank" rel="noopener noreferrer">로그 설정 문서 보기(새 탭)</a>
         </>
       )}
     />

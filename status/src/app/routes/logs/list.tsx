@@ -73,7 +73,7 @@ function SummaryText({ summary }: { summary: LogSummary | null | undefined }): J
 function ResultCell({ row, summaries }: { row: LogRow; summaries: Summaries }): JSX.Element {
   if (row.files.length === 0) {
     // 로그가 없는 실행이에요. 줄표면 결과가 없다는 뜻으로 읽혀서 까닭을 적어요
-    return <span className={own.hint}>{row.run !== null && statusOfRun(row.run).isFinished ? "로그가 올라오지 않았어요" : "끝나면 로그가 올라와요"}</span>;
+    return <span className={own.hint}>{row.run !== null && statusOfRun(row.run).isFinished ? "로그 없음" : "끝나면 올라와요"}</span>;
   }
   const summaryOf = (file: LogFile): JSX.Element => {
     // 요약 대상이 아닌 로그(키가 없음)는 「안 읽음」이에요. 줄표면 결과가 없다는 뜻으로 읽혀요
@@ -221,7 +221,7 @@ function LogRowView({ row, summaries, isChanging, onChangeRun, ...rest }: RowPro
           ))}
           {/* 로그가 있으면 로그 화면에 GitHub Actions 로 가는 버튼이 있어요. 로그가 없는 실행만 여기서 바로 가요 */}
           {row.files.length === 0
-            ? <a href={runUrl(row.runId)} target="_blank" rel="noopener noreferrer" aria-label={`${roleName(row.role)} ${row.runId} GitHub Actions 에서 보기(새 탭)`}>Actions</a>
+            ? <a href={runUrl(row.runId)} target="_blank" rel="noopener noreferrer" aria-label={`${roleName(row.role)} ${row.runId} GitHub Actions 에서 보기(새 탭)`}>GitHub</a>
             : null}
           <RunButton row={row} isChanging={isChanging} onChangeRun={onChangeRun} />
         </div>
@@ -236,7 +236,7 @@ function UnreadRows({ rows }: { rows: readonly LogRow[] }): JSX.Element {
     <tr>
       <td colSpan={COLUMN_COUNT}>
         <details className={list.unread}>
-          <summary>머리말을 읽지 못한 로그 <span className="data">{rows.length}</span>개</summary>
+          <summary>정보를 읽지 못한 로그 <span className="data">{rows.length}</span>개</summary>
           <span className={list.views}>
             {rows.flatMap((row: LogRow) => row.files).map((file: LogFile) => (
               <Link key={`${file.role}/${runKeyOf(file)}`} to={logPath(file.role, runKeyOf(file))}>
@@ -332,13 +332,13 @@ export function LogListRoute(): JSX.Element {
     <section>
       <PageHeader
         title="로그"
-        description="역할마다 GitHub Actions 에서 일한 기록과 남긴 로그예요. 무엇을 했고 어디서 막혔는지 줄 단위로 보고, 끝난 실행은 다시 돌리고 도는 실행은 멈출 수 있어요."
+        description="역할마다 일한 기록이에요."
       />
       <SubMenu items={items} label="역할" />
       {role === ALL
         ? (
           <p className={own.hint}>
-            {showPeriodic ? "몇 분마다 도는 착수·지켜보기·정리를 「주기 점검」 한 줄로 묶어 보여요. " : "몇 분마다 도는 착수·지켜보기·정리는 숨겼어요. 각 탭에서 볼 수 있어요. "}
+            {showPeriodic ? "착수·지켜보기·정리를 「주기 점검」으로 묶었어요. " : "착수·지켜보기·정리는 숨겼어요. "}
             <Link to={searchWith(searchParams, "periodic", showPeriodic ? null : "1")}>{showPeriodic ? "숨기기" : "함께 보기"}</Link>
           </p>
         )
@@ -353,7 +353,7 @@ export function LogListRoute(): JSX.Element {
         )}
       {unknownCount === 0 || isPending
         ? null
-        : <p className={own.hint}>대상을 아직 모르는 로그 <span className="data">{unknownCount}</span>개는 머리말을 읽는 대로 더하거나 빼요.</p>}
+        : <p className={own.hint}>로그 <span className="data">{unknownCount}</span>개를 더 확인하는 중이에요.</p>}
       {/* 실행 목록이 와야 시각과 상태를 알아요. 그 전에 그리면 모두 「날짜 모름」에 갔다가 옮겨 가요 */}
       {isPending && !logsQuery.isLoadingError ? <QueryLoading /> : null}
       {logsQuery.isLoadingError ? <QueryErrorNotice error={logsQuery.error} /> : null}
@@ -366,9 +366,7 @@ export function LogListRoute(): JSX.Element {
         ? null
         : (
           <p className={list.ink} aria-live="polite">
-            {failedCount === 0 && runningCount === 0
-              ? <>보이는 실행 <span className="data">{rows.length}</span>번 가운데 도는 중이거나 실패한 것이 없어요.</>
-              : <>보이는 실행 <span className="data">{rows.length}</span>번 가운데 도는 중 <span className="data">{runningCount}</span>, 실패 <span className="data">{failedCount}</span>번이에요.</>}
+            실행 <span className="data">{rows.length}</span>번 · 도는 중 <span className="data">{runningCount}</span> · 실패 <span className="data">{failedCount}</span>
           </p>
         )}
       {logsQuery.data === undefined || runsQuery.isPending
@@ -378,7 +376,7 @@ export function LogListRoute(): JSX.Element {
           : (
             <div className={styles.scroll}>
               {logsQuery.data.truncated
-                ? <p className={own.truncated}>로그가 너무 많아 일부만 보여요. 오래된 로그가 빠졌을 수 있어요.</p>
+                ? <p className={own.truncated}>로그가 너무 많아 오래된 것은 빠졌을 수 있어요.</p>
                 : null}
               <table className={styles.table} aria-label="실행과 로그">
                 <thead>
@@ -415,12 +413,12 @@ export function LogListRoute(): JSX.Element {
                 ))}
               </table>
               {rows.some((row: LogRow) => row.files.some((file: LogFile) => !isSummarized(file, summaries)))
-                ? <p className={own.note}>「안 읽음」은 오래된 로그라 결과를 미리 읽지 않은 줄이에요. 「로그」를 누르면 결과가 나와요.</p>
+                ? <p className={own.note}>「안 읽음」은 「로그」를 누르면 결과가 나와요.</p>
                 : null}
               {rows.length === 0
                 ? (
                   <div className={styles.empty}>
-                    <p>{target === null ? `${roleName(role)} 역할의 실행과 로그가 아직 없어요.` : "이 대상의 실행과 로그가 없어요."}</p>
+                    <p>{target !== null ? "이 대상의 로그가 없어요." : role === ALL ? "아직 로그가 없어요." : `${roleName(role)} 로그가 아직 없어요.`}</p>
                   </div>
                 )
                 : null}

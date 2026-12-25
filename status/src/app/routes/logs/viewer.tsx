@@ -226,7 +226,7 @@ function RunLog({ file }: { file: LogFile }): JSX.Element {
         card={false}
         actions={(
           <>
-            <a className="button" href={`${runUrl(file.runId)}/attempts/${file.attempt}`} target="_blank" rel="noopener noreferrer">GitHub Actions 실행 보기</a>
+            <a className="button" href={`${runUrl(file.runId)}/attempts/${file.attempt}`} target="_blank" rel="noopener noreferrer">GitHub 에서 보기<span className="sr-only"> (새 탭)</span></a>
             <button type="button" onClick={(): void => download(`${file.role}-${file.runId}-${file.attempt}.log`, textQuery.data)}>다운로드</button>
           </>
         )}
@@ -347,7 +347,6 @@ export function LogViewerRoute(): JSX.Element {
         ? (
           <EmptyState
             title="이 실행의 로그가 없어요."
-            description="주소가 틀렸거나 로그를 올리기 전에 끝난 실행이에요."
             action={<Link className="button" data-variant="primary" to={LOGS_PATH}>로그 목록으로</Link>}
           />
         )
