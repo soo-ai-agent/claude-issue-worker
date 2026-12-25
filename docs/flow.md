@@ -65,7 +65,8 @@ git 과 Claude 를 언제 부르는지는 아래 「누가 누구를 부르나�
 | eval / workspace | 스킬 변경 / 대시보드 대화 | `claude plugin eval` / `claude -p`와 `claude-workspace` 브랜치에 기록 | 라벨 없음 |
 
 - `claude -p`는 모두 `shared/lib.sh`의 `run_claude_cli` 하나로 부른다. 권한(허용, 금지 도구)은 역할마다 다르다.
-- 셸 역할이 PR에 알리고 멈출 때는 `halt_pr`로 `⚠️` 코멘트와 `claude-halted`를 남긴다. 사람에게 넘기기만 할 때(리뷰 판정 이상, 사람이 push 한 테스트 실패)와 watch는 라벨만 바꾸거나 따로 코멘트한다.
+- 셸 역할이 PR에 알리고 멈출 때는 `halt_pr`로 `⚠️` 코멘트와 `claude-halted`를 남긴다. watch는 같은 형식의 코멘트를 따로 남긴다.
+- 멈춤 코멘트는 코드를 모르는 사람이 읽는다. 첫 줄에 무슨 일인지 한 문장, 그 아래에 `왜`와 `사람이 할 일`을 쉬운 말로 적는다. 첫 줄의 `⚠️`와 첫 낱말(일꾼, 작업, 테스트, 테스터, 리뷰, CI, 관문)은 대시보드가 읽는 표식이라 바꾸지 않는다. 문구를 바꾸면 대시보드의 `status/src/features/dashboard/utils/person.ts`도 함께 고친다.
 - 재작업 횟수가 다 차서 멈출 때도 `halt_pr`를 쓴다. 이미 PR에 알렸으므로 같은 잡이 뒤에 실패해도 실패 알림은 남기지 않는다.
 
 ## 누가 누구를 부르나
