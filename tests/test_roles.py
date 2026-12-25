@@ -760,6 +760,43 @@ esac
         self.assertLess(stop.index("멈췄어요"), stop.index("**왜**"))
         self.assertLess(stop.index("**왜**"), stop.index("**사람이 할 일**"))
 
+    def why_of_stop(self, run):
+        stop = next(call for call in run.calls if call.startswith("POST issues/17/comments") and "**왜**" in call)
+        return stop[stop.index("**왜**"):stop.index("**사람이 할 일**")]
+
+    def test_멈춤_코멘트의_왜에는_역할이_적은_까닭을_그_자리에_적는다(self):
+        reason = "화면 쪽 빌드는 실행 권한이 없어 돌리지 못했어요."
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS,
+                            CLAUDE_SAYS=f"VERDICT: BLOCKED\nREASON: {reason}\n\n## 완료 기준별 결과")
+
+        self.assertTrue(run.labeled("claude-halted"))
+        self.assertIn(reason, self.why_of_stop(run))
+        self.assertNotIn("바로 위", self.why_of_stop(run))
+        # 까닭 줄은 판정 줄처럼 엔진이 읽는 줄이라 결과 코멘트에는 싣지 않는다
+        report = next(call for call in run.calls if call.startswith("POST issues/17/comments") and "## 🧪" in call)
+        self.assertNotIn("REASON:", report)
+        self.assertIn("완료 기준별 결과", report)
+
+        self.setUp()
+        run = self.run_role("review", "--pr", "17", comments=[REVIEW_COMMENT] * 3,
+                            CLAUDE_SAYS="VERDICT: CHANGES_REQUESTED\nREASON: 음수 수량을 막지 않았어요.\n\n## 지적")
+        self.assertIn("마지막 결과: 음수 수량을 막지 않았어요.", self.why_of_stop(run))
+
+    def test_까닭_줄이_없는_보고면_멈춤_코멘트는_예전_문장을_쓴다(self):
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, CLAUDE_SAYS="VERDICT: BLOCKED\n\n보고")
+        self.assertIn("바로 위 테스트 결과에 있어요", self.why_of_stop(run))
+
+        self.setUp()
+        run = self.run_role("review", "--pr", "17", comments=[REVIEW_COMMENT] * 3, CLAUDE_SAYS="VERDICT: CHANGES_REQUESTED")
+        self.assertIn("남은 문제는 바로 위 결과에 있어요", self.why_of_stop(run))
+
+    def test_테스트_명령이_실패해_멈추면_왜에_명령과_종료_코드를_적는다(self):
+        settings = 'CLAUDE_TEST_COMMAND: "false"\nCLAUDE_TEST_PATHS: "tests/*"\n'
+        run = self.run_role("test", "--pr", "17", "--command-only", settings=settings)
+
+        self.assertTrue(run.labeled("claude-halted"))
+        self.assertIn("테스트 명령(false)이 통과하지 못했어요(종료 코드 1).", self.why_of_stop(run))
+
     def test_제목을_인용한_코멘트는_회차로_세지_않는다(self):
         quoting = {"body": "앞선 지적: ## 🔍 Claude 코드 리뷰 — 수정"}
         run = self.run_role("review", "--pr", "17", comments=[quoting] * 3,

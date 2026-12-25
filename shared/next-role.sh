@@ -120,12 +120,16 @@ console.log(count);
 ' "$title"
 }
 
-# 쓰기: ask_worker_to_fix <앞선 회차> <고칠 내용 파일> <상한에서 멈출 때 무슨 일> <일꾼을 못 띄울 때 무슨 일>
+# 쓰기: ask_worker_to_fix <앞선 회차> <고칠 내용 파일> <상한에서 멈출 때 무슨 일> <일꾼을 못 띄울 때 무슨 일> [마지막 결과의 까닭]
 ask_worker_to_fix() {
-  local rounds_so_far="$1" fix_request_file="$2" message_at_max_rounds="$3" message_if_start_fails="$4"
+  local rounds_so_far="$1" fix_request_file="$2" message_at_max_rounds="$3" message_if_start_fails="$4" last_reason="$5"
+  local why="일꾼이 여러 번 고쳤지만 아직 풀리지 않았어요. 남은 문제는 바로 위 결과에 있어요."
+  if [ -n "$last_reason" ]; then
+    why="일꾼이 여러 번 고쳤지만 아직 풀리지 않았어요. 마지막 결과: ${last_reason}"
+  fi
   if [ "$rounds_so_far" -ge "$(max_rounds)" ]; then
     halt_pr "$PR_NUMBER" "$message_at_max_rounds" \
-      "일꾼이 여러 번 고쳤지만 아직 풀리지 않았어요. 남은 문제는 바로 위 결과에 있어요." \
+      "$why" \
       "이 PR 의 이슈에 코멘트로 어떻게 할지 알려 주세요. 코멘트를 남기면 일꾼이 다시 시작해요."
     return 0
   fi

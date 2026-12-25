@@ -61,7 +61,7 @@ act_on_verdict() {
       ;;
     *)
       halt_pr "$PR_NUMBER" "리뷰어가 통과인지 판단하지 못했어요." \
-        "판단할 근거가 모자랐어요(판정: ${VERDICT}). 무엇이 모자란지는 바로 위 리뷰에 있어요." \
+        "$(reason_or /tmp/review.md "판단할 근거가 모자랐어요(판정: ${VERDICT}). 무엇이 모자란지는 바로 위 리뷰에 있어요.")" \
         "리뷰를 읽고 직접 확인해 주세요. 괜찮으면 PR 을 병합하고, 더 고칠 것이 있으면 이슈에 코멘트를 남겨 주세요."
       echo "판정 ${VERDICT} — 재작업하지 않고 사람에게 넘김"
       ;;
@@ -191,7 +191,8 @@ ask_fix_after_review() {
   rounds=$(count_reviews)
   ask_worker_to_fix "$rounds" /tmp/review.md \
     "리뷰에서 ${rounds}번 고쳐도 고칠 점이 남아 멈췄어요." \
-    "리뷰에서 고칠 점이 나왔는데 일꾼을 다시 시작하지 못했어요."
+    "리뷰에서 고칠 점이 나왔는데 일꾼을 다시 시작하지 못했어요." \
+    "$(read_reason /tmp/review.md)"
 }
 
 print_diff_and_request_and_rules() {
