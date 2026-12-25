@@ -24,10 +24,10 @@ function Headline({ rows }: { readonly rows: readonly TestRow[] }): JSX.Element 
   const last: TestRow | undefined = rows.find((row: TestRow) => row.run.status === "completed");
   const nameOf = (row: TestRow): JSX.Element => <span className="data">{row.pr === null ? row.run.display_title : `PR #${row.pr}`}</span>;
   if (running !== undefined) {
-    return <p className={styles.headline}>지금 {nameOf(running)} 을 테스트하는 중이에요. 아래 「지금 도는 테스트」에서 로그를 볼 수 있어요.</p>;
+    return <p className={styles.headline}>지금 {nameOf(running)} 을 테스트하는 중이에요.</p>;
   }
   if (last === undefined) {
-    return <p className={styles.headline}>아직 끝난 테스트가 없어요. 아래 「PR 테스트하기」에 PR 번호를 넣어 첫 테스트를 돌려 보세요.</p>;
+    return <p className={styles.headline}>아직 끝난 테스트가 없어요. 아래에서 첫 테스트를 돌려 보세요.</p>;
   }
   return (
     <p className={styles.headline}>
@@ -37,7 +37,7 @@ function Headline({ rows }: { readonly rows: readonly TestRow[] }): JSX.Element 
       <span>— {VERDICT_HINT[last.verdict]}.</span>
       {last.pr !== null && last.verdict !== TestVerdict.NONE
         ? <Link to={`${TESTS_PATH}/reports?pr=${last.pr}`}>보고 보기</Link>
-        : <a href={last.run.html_url} target="_blank" rel="noopener noreferrer">로그 보기(새 탭)</a>}
+        : <a href={last.run.html_url} target="_blank" rel="noopener noreferrer">GitHub 에서 보기(새 탭)</a>}
     </p>
   );
 }
@@ -86,9 +86,9 @@ export function TestsOverviewRoute(): JSX.Element {
       <Headline rows={rows} />
       <Section
         title="판정 모음"
-        description={<>최근 <span className="data">{rows.length}</span>번의 테스트 실행 가운데 끝난 <span className="data">{finished}</span>번을 셌어요.</>}
+        description={<>최근 끝난 실행 <span className="data">{finished}</span>번</>}
         card={false}
-        actions={<Link to={`${TESTS_PATH}/runs`}>실행 기록 전체 보기</Link>}
+        actions={<Link to={`${TESTS_PATH}/runs`}>실행 기록 보기</Link>}
       >
         <div className={styles.stats}>
           {Object.values(TestVerdict).map((verdict: TestVerdict) => (
@@ -108,14 +108,14 @@ export function TestsOverviewRoute(): JSX.Element {
 
       <Section title="지금 도는 테스트">
         {running.length === 0
-          ? <EmptyState compact title="지금 도는 테스트가 없어요." description="아래 「PR 테스트하기」에서 바로 띄울 수 있어요." />
+          ? <EmptyState compact title="지금 도는 테스트가 없어요." />
           : <ul className={styles.list}>{running.map((row: TestRow) => <RunningTest key={row.run.id} row={row} now={now} />)}</ul>}
       </Section>
 
       <Section
         title="PR 테스트하기"
         description="통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요."
-        actions={<Link to={`${TESTS_PATH}/settings`}>지금 설정 보기</Link>}
+        actions={<Link to={`${TESTS_PATH}/settings`}>설정 보기</Link>}
       >
         <StartTestForm />
       </Section>

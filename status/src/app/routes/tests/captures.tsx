@@ -30,11 +30,6 @@ const KIND_TITLE: Record<CaptureKind, string> = {
   [CaptureKind.MOBILE]: "모바일 화면",
 };
 
-const KIND_HINT: Record<CaptureKind, string> = {
-  [CaptureKind.WEB]: "컴퓨터 브라우저 폭으로 찍은 화면이에요.",
-  [CaptureKind.MOBILE]: "휴대폰 폭으로 찍은 화면이에요.",
-};
-
 // 그림으로 읽힌 캡처
 interface CaptureShot extends ViewerImage {
   readonly step: TestStep | null;
@@ -55,13 +50,14 @@ function CaptureCard({ shot, onOpen }: { readonly shot: CaptureShot; readonly on
       >
         {/* 작은 그림은 틀 폭까지 늘리지 않는다. 늘리면 뭉개진다 */}
         {url === null ? null : <img src={url} alt="" style={{ maxWidth: shot.width }} />}
-        {isCut ? <span className={styles.cut}>아래로 더 있어요 · 누르면 전부 봐요</span> : null}
+        {isCut ? <span className={styles.cut}>아래로 더 있어요</span> : null}
       </button>
       <figcaption>
         {/* 보고에서 찾은 테스트 이름이 가장 읽기 쉽다. 못 찾으면 폴더 이름을 풀어 쓴다 */}
         {shot.title === shot.name ? null : <span className={styles.captureTitle}>{shot.title}</span>}
         {shot.step === null ? null : <span className={styles.captureSteps}><span className={styles.captureLabel}>하는 일</span> {shot.step.steps}</span>}
-        <span>{shot.name} · {shot.width}×{shot.height}</span>
+        {/* 테스트 이름이 있으면 파일 이름은 같은 말이라 크게 보는 창에만 둔다 */}
+        {shot.title === shot.name ? <span>{shot.name}</span> : null}
       </figcaption>
     </figure>
   );
@@ -84,7 +80,7 @@ function CaptureGuide({ hasPr }: { readonly hasPr: boolean }): JSX.Element {
   return (
     <EmptyState
       title={hasPr ? "이 PR 에는 볼 캡처가 없어요." : "아직 테스트한 PR 이 없어 볼 캡처가 없어요."}
-      description="테스터는 테스트가 끝날 때마다 캡처 폴더의 그림을 기록 브랜치에 올려요. 남기는 법은 설정 탭에 있어요."
+      description="화면 테스트가 캡처 폴더에 남긴 그림이 여기에 나와요."
       action={<Link className="button" to={`${TESTS_PATH}/settings`}>캡처 폴더 정하기</Link>}
     />
   );
@@ -141,10 +137,10 @@ export function TestCapturesRoute(): JSX.Element {
             <span className={styles.muted}>
               마지막 테스트 <time className="data-muted" dateTime={result.at} title={fullTimeText(result.at)}>{shortTimeText(result.at)}</time>
             </span>
-            {result.captures.length > 0 ? <span className={styles.muted}>캡처 <span className="data-muted">{result.captures.length}장</span> · 그림을 누르면 크게 봐요</span> : null}
+            {result.captures.length > 0 ? <span className={styles.muted}>캡처 <span className="data-muted">{result.captures.length}장</span> · 누르면 크게 봐요</span> : null}
             {result.run === null
               ? null
-              : <a href={`https://github.com/${REPOSITORY}/actions/runs/${result.run}`} target="_blank" rel="noopener noreferrer">실행 보기(새 탭)</a>}
+              : <a href={`https://github.com/${REPOSITORY}/actions/runs/${result.run}`} target="_blank" rel="noopener noreferrer">GitHub 에서 보기(새 탭)</a>}
           </div>
         )
         : null}
@@ -153,7 +149,7 @@ export function TestCapturesRoute(): JSX.Element {
         : null}
       {captures.some((capture: Capture) => capture.isPending) ? <QueryLoading /> : null}
       {groups.filter(([, list]) => list.length > 0).map(([kind, list]) => (
-        <Section key={kind} title={`${KIND_TITLE[kind]} ${list.length}장`} description={KIND_HINT[kind]} card={false}>
+        <Section key={kind} title={`${KIND_TITLE[kind]} ${list.length}장`} card={false}>
           <div className={styles.captures} data-kind={kind}>
             {list.map((shot: CaptureShot) => <CaptureCard key={shot.name} shot={shot} onOpen={(): void => setViewing(shot.name)} />)}
           </div>
@@ -162,7 +158,7 @@ export function TestCapturesRoute(): JSX.Element {
       {files.length === 0
         ? null
         : (
-          <Section title={`그리지 못한 파일 ${files.length}개`} description="그림이 아니거나 읽지 못한 파일이라 여기에 그리지 않아요." card={false}>
+          <Section title={`그리지 못한 파일 ${files.length}개`} card={false}>
             <ul className={styles.captureFiles}>{files.map((capture: Capture) => <CaptureFile key={capture.name} capture={capture} />)}</ul>
           </Section>
         )}

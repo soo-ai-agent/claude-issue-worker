@@ -66,7 +66,7 @@ function SavedMeaning(): JSX.Element | null {
     return null;
   }
   return (
-    <Section title="지금 설정이 하는 일" description="저장된 설정을 쉬운 말로 풀어 쓴 거예요. 위 칸을 고쳐 저장하면 여기도 바뀌어요.">
+    <Section title="지금 설정이 하는 일">
       <TesterSettingsMeaning values={settingsQuery.data.values} />
     </Section>
   );
@@ -78,16 +78,14 @@ export function TestSettingsRoute(): JSX.Element {
       <TesterStatus />
       <SettingsForm
         title="테스터"
-        description="테스터는 일꾼이 만든 코드가 제대로 도는지 확인해요. 아래 칸은 직접 고치고 싶을 때만 써요."
+        description="아래 칸은 직접 고치고 싶을 때만 써요."
         fields={[...TEST_COMMAND_FIELDS, TEST_CAPTURE_FIELD]}
         quickSetup={(form: QuickSetupForm): JSX.Element => <QuickSetup form={form} />}
       />
       <SavedMeaning />
       <details className={`${styles.body} ${styles.devNote}`}>
         <summary>개발자용: 화면 테스트(Playwright)를 직접 설정하려면</summary>
-        <p className={styles.body}>
-          위 「빠른 설정」에서 화면 테스트를 고르면 아래 값이 채워져요. 직접 적는다면 검사 명령은 이렇게 써요.
-        </p>
+        <p className={styles.body}>검사 명령은 이렇게 써요.</p>
         <pre className={styles.command}>{"npm ci && npx playwright install --with-deps chromium && npx playwright test"}</pre>
         <p className={styles.body}>
           <code>playwright.config.ts</code> 의 <code>use.screenshot</code> 을 <code>"on"</code> 으로 두고 <code>outputDir</code> 을 캡처 폴더와 같게 하면,

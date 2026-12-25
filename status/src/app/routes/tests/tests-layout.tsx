@@ -19,7 +19,7 @@ export function TestsLayout(): JSX.Element {
     <section>
       <PageHeader
         title="E2E 테스트"
-        description="테스터가 PR 마다 완료 기준으로 테스트를 쓰고, 검사 명령을 돌려 판정해요. 어떤 테스트가 있는지와 결과, 보고, 화면 캡처를 여기서 봐요."
+        description="테스터가 PR 마다 돌린 테스트와 그 결과예요."
       >
         {null}
       </PageHeader>

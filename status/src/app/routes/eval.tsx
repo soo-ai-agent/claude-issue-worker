@@ -1,6 +1,6 @@
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { type JSX, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
@@ -192,7 +192,7 @@ function RunEvalButton(): JSX.Element {
         ? (
           <span className={styles.note}>
             Eval 을 띄웠어요. 몇 분 뒤 결과가 쌓이면 새로 고쳐 주세요.{" "}
-            <a href={`https://github.com/${REPOSITORY}/actions/workflows/${workflow}`}>실행 보기</a>
+            <a href={`https://github.com/${REPOSITORY}/actions/workflows/${workflow}`}>GitHub 에서 보기</a>
           </span>
         )
         : null}
@@ -300,16 +300,15 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
                 ? <>기준 <code>{baselineLabel}</code> 결과와 견줘 떨어진 칸이 없어요.</>
                 : (
                   <>
-                    기준 <code>{baselineLabel}</code> 결과보다 <span className="data">{regressions}</span>칸 떨어졌어요
-                    (사례 <span className="data">{regressedNames.join(", ")}</span>).
-                    「사례」 탭에서 빨간 테두리 칸이 있는 사례를 눌러 근거를 보세요.
-                    {canFix ? " 위 「실패 로그로 Skill 고치기」로 고치는 이슈를 만들 수도 있어요." : ""}
+                    기준 <code>{baselineLabel}</code> 결과보다 <span className="data">{regressions}</span>칸 떨어졌어요:
+                    {" "}<span className="data">{regressedNames.join(", ")}</span>.
+                    {view === "cases" ? null : <>{" "}<Link to={viewItems[1].to}>사례 탭에서 근거 보기</Link></>}
                   </>
                 )}
             </p>
           )}
         {candidate.partial ? <p className={styles.warn}><strong>주의</strong>비용 한도나 인증 문제로 일부만 돈 결과예요.</p> : null}
-        {baseline === null ? <p className={styles.note}>견줄 기준 결과가 없어 후보만 보여 줘요. 위의 「기준」에서 견줄 결과를 고를 수 있어요.</p> : null}
+        {baseline === null ? <p className={styles.note}>견줄 기준 결과가 없어 후보만 보여 줘요.</p> : null}
         {baseline !== null && isBlocked
           ? <p className={styles.warn}><strong>주의</strong>견줄 수 없어요. {baseline.partial ? "기준" : "후보"} 결과가 막음이라 일부 사례만 돌았어요.</p>
           : null}
@@ -330,7 +329,7 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
 
           <div className={styles.pair}>
             <div>
-              <Section title="항목별 점수" description="100점 만점이에요. 높을수록 좋아요.">
+              <Section title="항목별 점수" description="100점 만점이에요.">
                 <RubricRadar axes={axes} hasBaseline={comparable !== null} />
               </Section>
             </div>
@@ -339,7 +338,6 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
                 title="채점기별 통과율"
                 description={(
                   <>
-                    채점기는 답이 꼭 지켜야 할 것 하나를 통과·실패로 가려요. 막대는 후보, 세로 눈금은 기준 결과예요.
                     이름 앞부분이 평가 항목이에요: {CRITERIA.map((criterion: Criterion) => `${criterion} = ${CRITERION_LABELS[criterion]}`).join(", ")}.
                   </>
                 )}
@@ -356,13 +354,13 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
         <>
           <Section
             title="사례 × 채점기"
-            description="줄마다 평가 사례 하나예요. 칸은 채점기의 통과·실패와 평가 항목 등급이에요. 사례를 누르면 기준 결과와 후보의 답, 채점 근거를 나란히 봐요."
+            description="사례를 누르면 답과 채점 근거를 봐요."
           >
             <CaseMatrix diffs={diffs} columns={columns} onOpen={setOpenCase} />
             <RegressionHotspots diffs={diffs} />
           </Section>
 
-          <Section title="항목별 채점 일관성" description="항목마다 따로 본 값이에요. 낮으면 채점 기준 글이 모호한 거예요.">
+          <Section title="항목별 채점 일관성" description="낮으면 채점 기준이 모호한 거예요.">
             <RateBars rows={judgeRates(candidate, comparable)} labelOf={criterionLabelOf} unit={MetricUnit.PERCENT} />
           </Section>
         </>
@@ -370,26 +368,24 @@ function Compare({ skill, candidate, candidateSource, baseline, baselineSource, 
 
       {view !== "trend" ? null : (
         <>
-          <Section title="회차별 추이" description="기본 브랜치에 들어간 커밋마다 매긴 점수예요. 「종합 점수」는 세 평가 항목을 묶은 점수로, 「요약」 탭의 「전체 통과」와는 다른 값이에요.">
+          <Section title="회차별 추이" description="커밋마다 매긴 점수예요. 「종합 점수」는 세 평가 항목을 묶은 점수예요.">
             <TrendChart points={trendPoints(history, candidate)} />
           </Section>
 
           <Section
             title="회차별 점수 표"
-            description={historyCondition === null
-              ? "회차마다 조건이 달라 조건 열을 함께 보여 줘요."
-              : historyCondition === conditionOf(candidate)
-                ? "모든 회차를 위 후보와 같은 조건으로 돌렸어요."
-                : `모든 회차를 같은 조건(${historyCondition})으로 돌렸어요.`}
+            description={historyCondition === null || historyCondition === conditionOf(candidate) ? undefined : `조건: ${historyCondition}`}
           >
             <HistoryTable history={history} />
           </Section>
 
-          <Section title="출처" description={<><code>{EVAL_BRANCH}</code> 브랜치에서 읽은 파일이에요.</>} card={false} divided>
+          <details className={styles.sourceFold}>
+            <summary>결과 파일 출처</summary>
             <ul className={styles.sources}>
+              <li><code>{EVAL_BRANCH}</code> 브랜치</li>
               {sources.map((path: string) => <li key={path}><code>{path}</code></li>)}
             </ul>
-          </Section>
+          </details>
         </>
       )}
 
@@ -481,7 +477,7 @@ function SkillEval({ skill }: { skill: string }): JSX.Element {
         <strong>후보</strong>는 지금 볼 결과, <strong>기준</strong>은 견줄 앞 결과예요.
       </p>
       {candidate === null
-        ? <EmptyState title="이 후보의 결과가 없어요." description="위에서 다른 후보를 고르거나, 「Eval 돌리기」로 기본 브랜치 결과를 새로 쌓아 보세요." />
+        ? <EmptyState title="이 후보의 결과가 없어요." description="다른 후보를 고르거나 「Eval 돌리기」를 눌러 보세요." />
         : (
           <Compare
             key={`${sourceParamOf(candidateSource)}:${baselineSource === null ? "none" : sourceParamOf(baselineSource)}`}
@@ -514,7 +510,7 @@ export function EvalRoute(): JSX.Element {
     <section className={styles.page}>
       <PageHeader
         title="Eval"
-        description="스킬을 평가 사례로 채점한 결과를 기준과 후보로 나란히 견줘요. PR 에서 점수가 떨어지면 claude-eval 체크가 병합을 막아요."
+        description="스킬을 채점한 결과예요. PR 에서 점수가 떨어지면 병합이 막혀요."
       >
         {skills.length > 1
           ? (
@@ -531,8 +527,7 @@ export function EvalRoute(): JSX.Element {
             title="아직 Eval 결과가 없어요."
             description={(
               <>
-                작업 저장소에 <code>.claude/evals/&lt;스킬&gt;</code> 사례와 <code>.github/workflows/claude-eval.yml</code> 을 두면
-                기본 브랜치에 스킬 변경이 들어갈 때마다 결과가 쌓여요. 「Eval 돌리기」로 지금 바로 채워도 돼요.
+                평가 사례(<code>.claude/evals/&lt;스킬&gt;</code>)가 있으면 「Eval 돌리기」로 채울 수 있어요.
               </>
             )}
           />

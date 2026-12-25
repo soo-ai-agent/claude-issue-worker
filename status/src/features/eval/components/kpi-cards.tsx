@@ -73,8 +73,7 @@ export function KpiCards({ kpis, margin }: { kpis: readonly Kpi[]; margin: numbe
         })}
       </ul>
       <p className={styles.legend}>
-        <strong>▲▼</strong> 는 기준 결과와의 차이예요. 차이가 {marginText}%p 안이면 다시 돌려도 날 만한 <strong>흔들림</strong>,
-        넘으면 스킬이 정말 바뀐 <strong>신호</strong>로 봐요.
+        <strong>▲▼</strong> 는 기준과의 차이예요. {marginText}%p 안이면 <strong>흔들림</strong>, 넘으면 <strong>신호</strong>로 봐요.
       </p>
     </div>
   );

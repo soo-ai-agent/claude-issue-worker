@@ -8,12 +8,12 @@ export const CRITERION_LABELS: Record<Criterion, string> = {
 };
 
 export const KPI_LABELS: Record<KpiKey, { label: string; hint: string }> = {
-  [KpiKey.ALL_GATES_PASS]: { label: "전체 통과", hint: "모든 채점을 모든 회차에서 통과한 사례의 비율이에요" },
-  [KpiKey.GATE_PASS_RATE]: { label: "채점 통과율", hint: "사례 × 채점기 × 회차 칸 가운데 통과한 비율이에요" },
-  [KpiKey.AXIS_SCORE]: { label: "항목 점수", hint: "결함 탐지, 오탐 없음, 근거 정확성 세 평가 항목 점수의 평균이에요 (100점 만점)" },
-  [KpiKey.JUDGE_REPRO]: { label: "채점 일관성", hint: "채점 모델이 세 번 투표해 셋이 같았던 판정의 비율이에요. regex 채점은 빼요" },
-  [KpiKey.LATENCY]: { label: "실행 시간 중간값", hint: "사례 한 번을 도는 데 걸린 시간의 중간값(p50)이에요. 절반은 이보다 빨리 끝났어요" },
-  [KpiKey.COST]: { label: "비용", hint: "스킬 실행과 채점을 합친 비용이에요" },
+  [KpiKey.ALL_GATES_PASS]: { label: "전체 통과", hint: "모든 채점을 통과한 사례의 비율" },
+  [KpiKey.GATE_PASS_RATE]: { label: "채점 통과율", hint: "채점 칸 가운데 통과한 비율" },
+  [KpiKey.AXIS_SCORE]: { label: "항목 점수", hint: "세 평가 항목 점수의 평균" },
+  [KpiKey.JUDGE_REPRO]: { label: "채점 일관성", hint: "세 번 채점해 판정이 같았던 비율" },
+  [KpiKey.LATENCY]: { label: "실행 시간 중간값", hint: "사례 한 번에 걸린 시간의 중간값" },
+  [KpiKey.COST]: { label: "비용", hint: "실행과 채점을 합친 비용" },
 };
 
 export const GRADE_LABELS: Record<Grade, string> = {

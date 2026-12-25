@@ -68,18 +68,18 @@ export function QuickSetup({ form }: { readonly form: QuickSetupForm }): JSX.Ele
 
   let status: string = isWorking
     ? "지금 설정으로도 테스터가 돌아요. 추천 값으로 바꾸고 싶을 때만 눌러요."
-    : "누르면 아래 칸이 채워져요. 그다음 「채운 값 저장」을 눌러요.";
+    : "채운 다음 저장해야 적용돼요.";
   if (isFilled) {
     status = "아직 저장하지 않았어요. 「채운 값 저장」을 눌러야 적용돼요.";
     if (form.isSaveFailed) {
-      status = "저장하지 못했어요. 잠시 뒤 다시 눌러 주세요. 까닭은 이 화면 맨 아래 알림에 있어요.";
+      status = "저장하지 못했어요. 까닭은 아래 알림에 있어요.";
     }
     if (form.isSaving) {
       status = "저장하는 중이에요…";
     }
   }
   if (isDone) {
-    status = "이미 추천대로 설정돼 있어요. 더 할 일이 없어요.";
+    status = "이미 추천대로 설정돼 있어요.";
   }
   if (picked === undefined) {
     status = "";

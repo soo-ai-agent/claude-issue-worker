@@ -21,7 +21,7 @@ export function TesterSettingsMeaning({ values }: { readonly values: Readonly<Re
             ? <span className={styles.warn}>정해지지 않았어요. 테스터가 일하지 않고 멈춰요.</span>
             : (
               <>
-                <p>일꾼이 일을 마치면 아래 순서로 확인해요. 모두 오류 없이 끝나야 통과예요.</p>
+                <p>아래 순서로 돌려요. 모두 오류 없이 끝나야 통과예요.</p>
                 <ol>
                   {commandStepsOf(command).map((step: CommandStep, index: number) => (
                     // 같은 토막이 두 번 올 수 있어 순서를 키에 넣는다
@@ -40,14 +40,11 @@ export function TesterSettingsMeaning({ values }: { readonly values: Readonly<Re
           {paths === ""
             ? <span className={styles.warn}>정해지지 않았어요. 테스터가 일하지 않고 멈춰요.</span>
             : (
-              <>
-                <p>테스터는 아래 파일만 새로 쓰거나 고칠 수 있어요. 그 밖의 코드는 건드리지 못해요.</p>
-                <ul>
-                  {pathMeaningsOf(paths).map(({ pattern, meaning }) => (
-                    <li key={pattern}>{meaning} <code className="data">{pattern}</code></li>
-                  ))}
-                </ul>
-              </>
+              <ul>
+                {pathMeaningsOf(paths).map(({ pattern, meaning }) => (
+                  <li key={pattern}>{meaning} <code className="data">{pattern}</code></li>
+                ))}
+              </ul>
             )}
         </dd>
       </div>

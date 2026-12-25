@@ -191,7 +191,18 @@
   font-weight: 600;
 }
 
-/* 결과를 읽은 기록 브랜치의 파일 경로 */
+/* 결과를 읽은 기록 브랜치와 파일 경로. 늘 볼 것은 아니라 접어 둔다 */
+.sourceFold > summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.sourceFold > .sources {
+  margin-top: var(--space-2);
+}
+
 .sources {
   display: grid;
   gap: var(--space-1);

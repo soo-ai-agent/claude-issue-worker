@@ -20,7 +20,7 @@ export const TEST_COMMAND_FIELDS: readonly SettingField[] = [
     kind: FieldKind.TEXT,
     placeholder: "예: npm ci && npx tsc --noEmit && npm test",
     check: requiredProblem,
-    help: "코드가 잘 도는지 확인할 때 실행할 명령이에요. 프로젝트에서 평소 쓰는 테스트 명령을 그대로 적으면 돼요. 명령이 오류 없이 끝나면 통과, 오류가 나면 실패예요. 꼭 적어야 해요.",
+    help: "프로젝트에서 평소 쓰는 테스트 명령을 적어요. 오류 없이 끝나면 통과예요. 꼭 적어야 해요.",
   },
   {
     name: "CLAUDE_TEST_PATHS",
@@ -28,7 +28,7 @@ export const TEST_COMMAND_FIELDS: readonly SettingField[] = [
     kind: FieldKind.TEXT,
     placeholder: "예: tests/* *.test.ts",
     check: requiredProblem,
-    help: "테스트 파일이 있는 곳이에요. 테스터는 여기 적힌 파일만 쓰고 고칠 수 있고, 그 밖의 코드는 건드리지 못해요. 여러 곳이면 띄어쓰기로 나눠요. 꼭 적어야 해요. 비워 두면 테스터가 일하지 않고 멈춰요.",
+    help: "테스터가 쓰고 고칠 수 있는 테스트 파일의 자리예요. 여러 곳이면 띄어쓰기로 나눠요. 꼭 적어야 해요.",
   },
 ];
 
@@ -38,5 +38,5 @@ export const TEST_CAPTURE_FIELD: SettingField = {
   kind: FieldKind.TEXT,
   placeholder: "예: test-results",
   fold: "화면 테스트를 쓸 때만 — 캡처 폴더",
-  help: "화면을 찍어 확인하는 테스트를 쓸 때만 적어요. 안 쓰면 비워 두세요. 테스트가 화면 사진을 저장하는 폴더 이름이에요. 적어 두면 사진을 「E2E 테스트 → 캡처」에서 볼 수 있고 90일 동안 보관돼요. png, jpg, gif, webp 만, 한 장 2MB, 40장까지 올려요. 이 폴더는 코드에 섞이지 않게 .gitignore 에 넣어 주세요.",
+  help: "테스트가 화면 사진을 저장하는 폴더예요. 사진은 40장까지(한 장 2MB) 올리고 90일 보관해요. 이 폴더는 .gitignore 에 넣어 주세요.",
 };

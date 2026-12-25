@@ -28,7 +28,7 @@ function CommandLog({ pr }: { readonly pr: number }): JSX.Element | null {
   }
   return (
     <details className={styles.log}>
-      <summary>마지막 검사 명령 출력 전체</summary>
+      <summary>검사 명령 출력 보기</summary>
       <pre>{logQuery.data}</pre>
     </details>
   );
@@ -53,7 +53,6 @@ export function TestReportsRoute(): JSX.Element {
     return (
       <EmptyState
         title="아직 테스터가 남긴 결과 보고가 없어요."
-        description="테스터는 PR 을 테스트할 때마다 판정과 근거를 PR 코멘트로 남겨요. 그 보고를 여기서 PR 별로 모아 봐요."
         action={<Link className="button" to={TESTS_PATH}>PR 테스트하러 가기</Link>}
       />
     );
@@ -63,8 +62,7 @@ export function TestReportsRoute(): JSX.Element {
     <div className={styles.page}>
       <PrPicker prs={prs} picked={picked} onPick={pick} />
       <p className={styles.muted}>
-        최신 보고가 맨 위에 와요.{" "}
-        <a href={`https://github.com/${REPOSITORY}/pull/${picked}`} target="_blank" rel="noopener noreferrer">GitHub 에서 이 PR 보기(새 탭)</a>
+        <a href={`https://github.com/${REPOSITORY}/pull/${picked}`} target="_blank" rel="noopener noreferrer">GitHub 에서 PR 보기(새 탭)</a>
       </p>
       <CommandLog pr={picked} />
       <ul className={styles.list}>

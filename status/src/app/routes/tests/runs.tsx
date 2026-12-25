@@ -47,7 +47,7 @@ export function TestRunsRoute(): JSX.Element {
   return (
     <div className={styles.page}>
       <p className={styles.muted}>
-        <strong>판정</strong>은 테스터가 내린 결론이고, <strong>실행</strong>은 GitHub Actions 작업이 끝까지 돌았는지예요. 최신 실행이 맨 위에 와요.
+        <strong>판정</strong>은 테스터의 결론, <strong>실행</strong>은 작업이 끝까지 돌았는지예요.
       </p>
       <RefetchFailure isRefetchError={tests.isRefetchError} />
       {rerunDone !== null && changeRun.rerun.isSuccess ? <p role="status"><span className="data">{rerunDone}</span> 테스트를 다시 띄웠어요. 몇 초 뒤 표 맨 위에 나와요.</p> : null}
@@ -93,7 +93,7 @@ export function TestRunsRoute(): JSX.Element {
                   <td className={table.meta}>{durationText(row.run, now)}</td>
                   <td>
                     <div className={table.actions}>
-                      <a href={row.run.html_url} target="_blank" rel="noopener noreferrer">로그 보기</a>
+                      <a href={row.run.html_url} target="_blank" rel="noopener noreferrer">GitHub 에서 보기<span className="sr-only"> (새 탭)</span></a>
                       {status.isFinished
                         ? (
                           <button type="button" disabled={isChanging} onClick={(): void => setRerunning(row)}>
@@ -112,7 +112,7 @@ export function TestRunsRoute(): JSX.Element {
           ? (
             <div className={table.empty}>
               <p>아직 테스트 실행이 없어요.</p>
-              <p>개요 탭의 「PR 테스트하기」에 PR 번호를 넣으면 첫 테스트가 돌아요.</p>
+              <p><Link to={TESTS_PATH}>개요 탭에서 첫 테스트 돌리기</Link></p>
             </div>
           )
           : null}

@@ -18,7 +18,7 @@ const KIND_TITLE: Record<TestKind, string> = {
 };
 
 const KIND_HINT: Record<TestKind, string> = {
-  [TestKind.SCREEN]: "실제 브라우저로 화면을 열고 눌러 보며, 사람이 보는 대로 나오는지 확인해요.",
+  [TestKind.SCREEN]: "실제 브라우저로 화면을 눌러 보며 확인해요.",
   [TestKind.BASIC]: "화면 없이 계산과 규칙이 맞는지 확인해요.",
 };
 
@@ -43,7 +43,7 @@ function TestItem({ test }: { readonly test: CatalogTest }): JSX.Element {
       <p className={styles.name}>
         {test.groups.length === 0 ? null : <span className={styles.group}>{test.groups.join(" › ")} › </span>}
         {test.name}
-        {test.isSkipped ? <span className={styles.skipped}>건너뜀</span> : null}
+        {test.isSkipped ? <span className={styles.skipped} title="코드에서 꺼 둔 테스트라 돌지 않아요">건너뜀</span> : null}
       </p>
       {test.steps.length === 0 ? null : <Does steps={test.steps} pr={test.pr} />}
     </li>
@@ -62,35 +62,24 @@ function FileCard({ file }: { readonly file: CatalogFile }): JSX.Element {
       </summary>
       <ul className={styles.tests}>{file.tests.map((test: CatalogTest, index: number) => <TestItem key={index} test={test} />)}</ul>
       <details className={styles.code}>
-        <summary>이 파일의 코드 보기<span className="sr-only"> — {file.path}</span></summary>
+        <summary>코드 보기<span className="sr-only"> — {file.path}</span></summary>
         <pre tabIndex={0}>{file.text}</pre>
       </details>
     </details>
   );
 }
 
-// 「하는 일」이 어디서 오고 지금 몇 개에 적혀 있는지. 읽지 못한 것과 적힌 적이 없는 것을 가려 말한다
-function StepsNote({ catalog, total, described }: { readonly catalog: TestCatalog; readonly total: number; readonly described: number }): JSX.Element {
+// 「하는 일」을 읽는 중인지, 읽지 못했는지, 아직 적힌 적이 없는지만 알린다. 적혀 있으면 테스트마다 보이므로 말하지 않는다
+function StepsNote({ catalog, described }: { readonly catalog: TestCatalog; readonly described: number }): JSX.Element | null {
   if (catalog.isStepsPending) {
     return <p className={page.muted}>「하는 일」을 읽는 중이에요…</p>;
   }
-  return (
-    <>
-      {catalog.isStepsError ? <p className={page.warn}>「하는 일」을 읽지 못한 보고가 있어요. 잠시 뒤 다시 열어 주세요.</p> : null}
-      <p className={page.muted}>
-        「하는 일」은 테스터가 보고에 쉬운 말로 적은 설명이에요.
-        {/* 읽지 못했는데 하나도 없으면, 적힌 적이 없는지 알 수 없어 말하지 않는다 */}
-        {" "}{described === 0
-          ? catalog.isStepsError ? null : "아직 적힌 테스트가 없어요. 테스터가 테스트를 새로 쓰거나 고칠 때 적어요."
-          : described === total
-            ? "모든 테스트에 적혀 있어요."
-            : <>지금 <span className="data-muted">{described}</span>개에 적혀 있고, 나머지는 테스터가 그 테스트를 새로 쓰거나 고칠 때 적어요.</>}
-        {catalog.unmatched.length === 0
-          ? null
-          : <> 테스트 이름과 맞지 않아 붙이지 못한 설명 <span className="data-muted">{catalog.unmatched.length}</span>개는 맨 아래에 접어 두었어요.</>}
-      </p>
-    </>
-  );
+  if (catalog.isStepsError) {
+    return <p className={page.warn}>「하는 일」을 읽지 못한 보고가 있어요. 잠시 뒤 다시 열어 주세요.</p>;
+  }
+  return described === 0
+    ? <p className={page.muted}>테스트가 「하는 일」은 테스터가 테스트를 새로 쓰거나 고칠 때 적어요. 아직 적힌 것이 없어요.</p>
+    : null;
 }
 
 export function TestCatalogRoute(): JSX.Element {
@@ -108,7 +97,6 @@ export function TestCatalogRoute(): JSX.Element {
     return (
       <EmptyState
         title="테스트 경로가 비어 있어 어떤 파일이 테스트인지 알 수 없어요."
-        description="설정 탭에서 테스트 경로를 적으면, 그 경로에 있는 테스트를 여기에 보여 줘요."
         action={<Link className="button" to={`${TESTS_PATH}/settings`}>테스트 경로 적기</Link>}
       />
     );
@@ -120,8 +108,8 @@ export function TestCatalogRoute(): JSX.Element {
     return (
       <EmptyState
         title="아직 테스트가 없어요."
-        description={<>테스터가 PR 을 확인할 때 만들어요. 테스트 파일을 두는 곳(테스트 경로)은 지금 <code className="data">{catalog.testPaths}</code> 예요. 다른 곳에 테스트가 있다면 설정 탭에서 바꿔요.</>}
-        action={<Link className="button" to={`${TESTS_PATH}/settings`}>테스트 경로 보기</Link>}
+        description={<>테스터가 PR 을 확인할 때 만들어요. 지금 테스트 경로는 <code className="data">{catalog.testPaths}</code> 예요.</>}
+        action={<Link className="button" to={`${TESTS_PATH}/settings`}>테스트 경로 바꾸기</Link>}
       />
     );
   }
@@ -144,29 +132,25 @@ export function TestCatalogRoute(): JSX.Element {
             ? <>테스트 경로의 파일 <strong className="data">{catalog.fileCount}</strong>개 가운데 <strong className="data">{catalog.readCount}</strong>개만 읽었어요. 그 안에 </>
             : null}
           테스트 파일 <strong className="data">{files.length}</strong>개, 테스트 <strong className="data">{tests.length}</strong>개
-          {screen.length === 0 ? null : <> (화면 테스트 <span className="data">{countOf(screen)}</span>개, 기본 테스트 <span className="data">{countOf(basic)}</span>개)</>}
         </span>
       </p>
       {catalog.fileCount > attempted
-        ? <p className={page.muted}>파일이 많아 <span className="data-muted">{attempted}</span>개까지만 읽어요. 이름이 테스트 파일 꼴인 것부터 읽고, 나머지 <span className="data-muted">{catalog.fileCount - attempted}</span>개는 여기에 나오지 않아요.</p>
+        ? <p className={page.muted}>파일이 많아 <span className="data-muted">{attempted}</span>개까지만 읽었어요. 나머지 <span className="data-muted">{catalog.fileCount - attempted}</span>개는 여기에 나오지 않아요.</p>
         : null}
       {catalog.missing.length > 0
-        ? <p className={page.warn}>읽지 못한 파일이 있어요: <span className="data">{catalog.missing.join(", ")}</span>. 파일이 너무 크거나 잠깐 읽기에 실패했어요. 잠시 뒤 다시 열어 주세요.</p>
+        ? <p className={page.warn}>읽지 못한 파일이 있어요: <span className="data">{catalog.missing.join(", ")}</span>. 잠시 뒤 다시 열어 주세요.</p>
         : null}
-      <p className={page.muted}>
-        이 저장소에 지금 있는 테스트를 파일마다 묶어 보여요. 테스터가 PR 을 확인할 때마다 돌려요.
-        {files.some((file: CatalogFile) => file.tests.length > OPEN_LIMIT) ? " 테스트가 많은 파일은 접혀 있어요. 파일 이름 줄을 누르면 펴져요." : null}
-        {tests.some((test: CatalogTest) => test.groups.length > 0) ? " 이름 앞의 옅은 글씨는 그 테스트가 속한 묶음 이름이에요." : null}
-        {tests.some((test: CatalogTest) => test.isSkipped) ? " 「건너뜀」이 붙은 테스트는 코드에서 꺼 둔 것이라 돌지 않아요." : null}
-      </p>
-      <StepsNote catalog={catalog} total={tests.length} described={described} />
+      {tests.some((test: CatalogTest) => test.isSkipped)
+        ? <p className={page.muted}>「건너뜀」은 코드에서 꺼 둔 테스트라 돌지 않아요.</p>
+        : null}
+      <StepsNote catalog={catalog} described={described} />
       {groups.filter(([, , list]) => list.length > 0).map(([title, hint, list]) => (
         <Section
           key={title}
           title={hint === null ? title : `${title} ${countOf(list)}개`}
           description={hint ?? undefined}
           card={false}
-          actions={title === KIND_TITLE[TestKind.SCREEN] ? <Link to={`${TESTS_PATH}/captures`}>화면 사진 보기</Link> : undefined}
+          actions={title === KIND_TITLE[TestKind.SCREEN] ? <Link to={`${TESTS_PATH}/captures`}>캡처 보기</Link> : undefined}
         >
           <div className={styles.files}>{list.map((file: CatalogFile) => <FileCard key={file.path} file={file} />)}</div>
         </Section>
@@ -176,7 +160,7 @@ export function TestCatalogRoute(): JSX.Element {
         : (
           <details className={styles.others}>
             <summary>테스트 이름과 맞지 않은 설명 <span className="data-muted">{catalog.unmatched.length}</span>개</summary>
-            <p className={page.muted}>테스터가 최근 보고에 적었지만 위의 테스트 하나와 이름이 맞지 않는 줄이에요. 여러 테스트를 한 줄로 묶어 적었거나, 이름이 같은 테스트가 여럿이거나, 아직 기본 브랜치에 들어오지 않은 테스트일 수 있어요.</p>
+            <p className={page.muted}>테스터가 보고에 적었지만 위 테스트와 이름이 맞지 않아 붙이지 못한 설명이에요.</p>
             <ul className={`${styles.file} ${styles.tests}`}>
               {catalog.unmatched.map((row: ReportStep, index: number) => (
                 <li key={index} className={styles.test}>
@@ -192,7 +176,7 @@ export function TestCatalogRoute(): JSX.Element {
         : (
           <details className={styles.others}>
             <summary>테스트 이름을 읽지 못한 파일 <span className="data-muted">{catalog.others.length}</span>개</summary>
-            <p className={page.muted}>테스트를 돕는 파일이거나, 테스트 이름을 코드로 만들어 쓰는 파일이에요. 위의 수에는 넣지 않았어요.</p>
+            <p className={page.muted}>위의 수에는 넣지 않았어요.</p>
             <ul>{catalog.others.map((path: string) => <li key={path} className={styles.path}>{path}</li>)}</ul>
           </details>
         )}
