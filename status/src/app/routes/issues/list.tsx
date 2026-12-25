@@ -15,6 +15,7 @@ import { type ChangeIssue, useChangeIssue } from "@/features/dashboard/hooks/use
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import type { IssueCard } from "@/features/dashboard/types/stage";
 import { Stage } from "@/features/dashboard/types/stage";
+import { PERSON_ACTION_TEXT, type PersonAction, pathOfPersonAction, personGuide } from "@/features/dashboard/utils/person";
 import { STAGE_TEXT, createCards, pullRequestsWithoutCard, stageSentence } from "@/features/dashboard/utils/stage";
 import { toneOfStage } from "@/features/dashboard/utils/status-tone";
 import type { Board } from "@/types/dashboard";
@@ -25,6 +26,9 @@ import own from "@styles/app/routes/issues/list.module.css";
 
 function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) => void }): JSX.Element {
   const issue: Issue = card.issue;
+  // 사람이 할 일이 있는 줄은 홈의 「내가 할 일」과 같은 문장을 쓰고, 먼저 할 일로 가는 길을 맨 앞에 둔다
+  const firstAction: PersonAction | undefined = personGuide(card.state)?.actions[0];
+  const firstPath: string | null = firstAction === undefined ? null : pathOfPersonAction(firstAction, issue.number);
   return (
     <tr>
       <td className={styles.number}>#{issue.number}</td>
@@ -47,9 +51,7 @@ function IssueRow({ card, onClose }: { card: IssueCard; onClose: (issue: Issue) 
       </td>
       <td>
         <div className={styles.actions}>
-          {/* 홈의 할 일과 같이, 사람이 할 일이 있는 줄은 그 일로 가는 길을 맨 앞에 둔다 */}
-          {card.state.stage === Stage.PERSON ? <Link to={issuePath(issue.number, "overview")}>확인하러 가기</Link> : null}
-          {card.state.stage === Stage.MERGE ? <Link to={issuePath(issue.number, "pr")}>PR 보고 병합</Link> : null}
+          {firstAction === undefined || firstPath === null ? null : <Link to={firstPath}>{PERSON_ACTION_TEXT[firstAction]}</Link>}
           <Link to={issuePath(issue.number, "edit")}>고치기</Link>
           {card.state.stage === Stage.CLOSED
             ? null

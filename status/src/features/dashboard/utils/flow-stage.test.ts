@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { type IssueCard, Progress, Stage } from "@/features/dashboard/types/stage";
+import { type IssueCard, PersonCause, Progress, Stage } from "@/features/dashboard/types/stage";
 import type { Issue } from "@/types/github";
 
 import { flowStageOf, stageCounts } from "./flow-stage";
@@ -23,7 +23,7 @@ test("흐름 순서대로 단계마다 이슈 수를 세고, 흐름 밖 단계�
     card(1, { progress: Progress.WAITING, stage: Stage.TEST }),
     card(2, { progress: Progress.WAITING, stage: Stage.TEST }),
     card(3, { progress: Progress.WAITING, stage: Stage.CLOSED }),
-    card(4, { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, reason: "질문" }),
+    card(4, { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.NOT_STARTED }),
   ]);
   expect(counts.map((item) => item.stage)).toEqual(
     [Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI, Stage.MERGE, Stage.CLOSED],

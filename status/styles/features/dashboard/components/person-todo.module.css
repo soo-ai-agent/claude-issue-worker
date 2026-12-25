@@ -1,0 +1,67 @@
+/* 사람이 할 일 한 건. 머리(종류, 이슈) 아래에 무슨 일 / 왜 / 할 일을 이름표와 함께 쌓고 버튼을 맨 아래에 둔다 */
+.todo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+/* 이름표는 조용하게. 뜻은 글자로 전하고 색은 돕기만 한다 */
+.label {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.what {
+  max-width: none;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 한 단계만 있어도 번호를 붙여 할 일임을 알린다 */
+.steps {
+  margin: 0;
+  padding-left: 1.4em;
+  color: var(--ink);
+}
+
+.steps li + li {
+  margin-top: 2px;
+}
+
+/* 버튼은 글 칸과 왼쪽을 맞춘다 */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin-left: calc(4em + var(--space-2));
+}
+
+@media (max-width: 600px) {
+  /* 좁은 화면에서는 이름표를 글 위로 올려 글이 폭을 다 쓴다 */
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .actions {
+    margin-left: 0;
+  }
+}

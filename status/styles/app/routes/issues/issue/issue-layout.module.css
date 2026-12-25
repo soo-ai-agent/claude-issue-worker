@@ -34,6 +34,17 @@
   word-break: keep-all;
 }
 
+/* 사람이 할 일 카드. 제목 바로 아래, 탭보다 위에 둔다. 왼쪽 띠는 돕기만 하고 뜻은 배지와 글이 전한다 */
+.person {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--warn);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
 .back {
   display: inline-grid;
   flex: none;

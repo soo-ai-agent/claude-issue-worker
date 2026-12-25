@@ -203,7 +203,7 @@ export const LABEL_INFOS: readonly LabelInfo[] = [
   { label: EngineLabel.FIXING, where: "PR", by: "테스터·리뷰어·지켜보기", meaning: "일꾼이 다시 고치는 중이에요.", personTodo: "기다려요." },
   { label: EngineLabel.CI, where: "PR", by: "리뷰어", meaning: "리뷰를 통과해 CI 를 기다려요.", personTodo: "기다려요." },
   { label: EngineLabel.PASSED, where: "PR", by: "지켜보기", meaning: "모두 통과했어요.", personTodo: "관문 결과를 보고 병합해요." },
-  { label: EngineLabel.HALTED, where: "PR", by: "일꾼·테스터·리뷰어·지켜보기", meaning: "자동으로 더 하지 않고 멈췄어요.", personTodo: "코멘트를 보고 직접 고치거나 닫아요." },
+  { label: EngineLabel.HALTED, where: "PR", by: "일꾼·테스터·리뷰어·지켜보기", meaning: "자동으로 더 하지 않고 멈췄어요.", personTodo: "멈춘 이유를 읽고 이슈에 코멘트로 어떻게 할지 알려 줘요." },
 ];
 
 // 커밋 하나의 코드 변경(더한 줄 + 뺀 줄, 문서 제외)이 이 수를 넘으면 「더 잘게 나눠야 해요」로 알려요.

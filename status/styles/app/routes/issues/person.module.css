@@ -1,17 +1,15 @@
-/* 탭 바로 아래 한 줄 설명 */
-.guide {
-  max-width: var(--prose-max);
-  margin: 0 0 var(--space-2);
+/* 사람이 할 일을 한 건씩 쌓는다. 홈의 「내가 할 일」과 같은 모양(PersonTodo)을 담는 틀 */
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* 왜 멈췄는지가 이 표에서 가장 쓸모 있는 글이라 주 데이터 색으로 두고 줄을 바꾼다 */
-.reason {
-  min-width: 220px;
-  color: var(--data);
-}
-
-/* 표 위 안내 문장. 아래 클래스들을 한 이름으로 묶은 것 */
-.guideCaption {
-  composes: guide;
-  composes: caption from global;
+.item {
+  padding: 12px var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }

@@ -11,10 +11,16 @@ import { Icon, IconName } from "@/components/ui/icon";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ISSUES_PATH, issuePath } from "@/config/dashboard";
+import { PersonTodo } from "@/features/dashboard/components/person-todo";
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import { Stage, type StageState } from "@/features/dashboard/types/stage";
+import {
+  PERSON_ACTION_TEXT, PersonAction, type PersonGuideOfDetail, personGuideOfDetail,
+} from "@/features/dashboard/utils/person";
 import { STAGE_TEXT, stageOfDetail, stageSentence } from "@/features/dashboard/utils/stage";
 import { toneOfStage } from "@/features/dashboard/utils/status-tone";
+import { commentsOfIssueAndPullRequest } from "@/features/dashboard/utils/work-rounds";
+import { RunChecks } from "@/features/editor/components/run-checks";
 import type { IssueDetail } from "@/types/dashboard";
 import type { Label, PullRequest } from "@/types/github";
 import { fullTimeText, shortTimeText } from "@/utils/time";
@@ -68,6 +74,9 @@ export function IssueLayout(): JSX.Element {
 
   const detail: IssueDetail = detailQuery.data;
   const state: StageState = stageOfDetail(detail);
+  const badge: JSX.Element = <StatusBadge tone={toneOfStage(state)} label={STAGE_TEXT[state.stage]} />;
+  const person: PersonGuideOfDetail | null = personGuideOfDetail(state, commentsOfIssueAndPullRequest(detail));
+  const openPullRequest: PullRequest | null = detail.pullRequest?.state === "open" ? detail.pullRequest : null;
   const hasTab = (group: TabGroup): boolean => group.tabs.some(([name]: readonly [string, string]) => name === tab);
   const activeGroup: TabGroup | undefined = ISSUE_GROUPS.find(hasTab);
   const groupItems: SubMenuItem[] = ISSUE_GROUPS.map((group: TabGroup): SubMenuItem => ({
@@ -88,10 +97,22 @@ export function IssueLayout(): JSX.Element {
         </Link>
         <h2><a href={detail.issue.html_url}>#{detail.issue.number}</a> <span className="data">{detail.issue.title}</span></h2>
       </div>
-      <p className={styles.verdict}>
-        <StatusBadge tone={toneOfStage(state)} label={STAGE_TEXT[state.stage]} />
-        <span>{verdictOfIssue(state, detail.pullRequest)}</span>
-      </p>
+      {person === null || tab !== "overview"
+        ? (
+          <p className={styles.verdict}>
+            {badge}
+            <span>{verdictOfIssue(state, detail.pullRequest)}</span>
+            {person === null ? null : <Link to={issuePath(issueNumber, "overview")}>할 일 보기</Link>}
+          </p>
+        )
+        : (
+          // 사람이 할 일이 있으면 가장 먼저 읽히게 제목 바로 아래에 무슨 일 / 왜 / 할 일을 카드로 둔다
+          <section className={styles.person} aria-label="사람이 할 일">
+            <PersonTodo guide={person.guide} issueNumber={issueNumber} head={badge} why={person.why}>
+              {openPullRequest !== null && person.guide.actions.includes(PersonAction.RERUN) ? <RunChecks pr={openPullRequest.number} label={PERSON_ACTION_TEXT[PersonAction.RERUN]} /> : null}
+            </PersonTodo>
+          </section>
+        )}
       <div className={styles.tabs}>
         <SubMenu items={groupItems} label="이슈 메뉴" />
         {tabItems.length > 1 ? <SubMenu items={tabItems} label={`${activeGroup?.label} 하위 탭`} level={2} /> : null}

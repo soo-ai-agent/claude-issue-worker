@@ -1,17 +1,16 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { JSX } from "react";
-import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { EmptyState } from "@/components/ui/empty-state";
-import { issuePath } from "@/config/dashboard";
+import { PersonIssueHead, PersonTodo } from "@/features/dashboard/components/person-todo";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
-import type { PersonItem } from "@/features/dashboard/types/stage";
+import type { IssueCard } from "@/features/dashboard/types/stage";
+import { type PersonGuide, personGuide } from "@/features/dashboard/utils/person";
 import { createCards, personItems } from "@/features/dashboard/utils/stage";
 import type { Board } from "@/types/dashboard";
-import tableStyles from "@styles/components/ui/data-table.module.css";
 import own from "@styles/app/routes/issues/person.module.css";
 
 export function PersonRoute(): JSX.Element {
@@ -23,7 +22,7 @@ export function PersonRoute(): JSX.Element {
     return <QueryErrorNotice error={boardQuery.error} />;
   }
 
-  const items: PersonItem[] = personItems(createCards(boardQuery.data));
+  const items: IssueCard[] = personItems(createCards(boardQuery.data));
   return (
     <section>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
@@ -32,37 +31,16 @@ export function PersonRoute(): JSX.Element {
           <EmptyState title="지금은 사람이 확인할 이슈가 없어요." />
         )
         : (
-          <>
-          <p className={own.guideCaption}>자동화가 멈춘 이슈예요. 열어서 이유를 보고 코멘트로 방향을 알려 주세요.</p>
-          <div className={tableStyles.scroll}>
-            <table className={tableStyles.table} aria-label="사람 확인이 필요한 이슈">
-              <thead>
-                <tr>
-                  <th scope="col">번호</th>
-                  <th scope="col">제목</th>
-                  <th scope="col">왜 멈췄나요</th>
-                  <th scope="col"><span className="sr-only">동작</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item: PersonItem) => (
-                  <tr key={item.issue.number}>
-                    <td className={tableStyles.number}>#{item.issue.number}</td>
-                    <td className={tableStyles.wrap}>
-                      <Link className={tableStyles.title} to={issuePath(item.issue.number, "overview")}>{item.issue.title}</Link>
-                    </td>
-                    <td className={`${tableStyles.wrap} ${own.reason}`}>{item.reason}</td>
-                    <td>
-                      <div className={tableStyles.actions}>
-                        <Link to={issuePath(item.issue.number, "overview")}>확인하러 가기</Link>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          </>
+          <ul className={own.list} aria-label="사람 확인이 필요한 이슈">
+            {items.map((card: IssueCard) => {
+              const guide: PersonGuide | null = personGuide(card.state);
+              return guide === null ? null : (
+                <li key={card.issue.number} className={own.item}>
+                  <PersonTodo guide={guide} issueNumber={card.issue.number} head={<PersonIssueHead issue={card.issue} guide={guide} />} />
+                </li>
+              );
+            })}
+          </ul>
         )}
     </section>
   );

@@ -26,7 +26,7 @@ export function homeHeadline(cards: readonly IssueCard[], isAutomationOn: boolea
     };
   }
   if (open.some((card: IssueCard) => card.state.progress === Progress.LIMITED)) {
-    return { tone: StatusTone.WAITING, label: "한도 대기", text: "사용량 한도에 걸려 쉬어요. 리셋되면 멈춘 실행을 다시 돌려요." };
+    return { tone: StatusTone.WAITING, label: "한도 대기", text: "사용량 한도에 걸려 쉬고 있어요. 한도가 풀리면 스스로 이어서 해요." };
   }
   const people: number = open.filter((card: IssueCard) => card.state.progress === Progress.NEEDS_PERSON).length;
   if (people > 0) {

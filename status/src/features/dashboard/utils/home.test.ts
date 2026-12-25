@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { type IssueCard, Progress, Stage } from "@/features/dashboard/types/stage";
+import { type IssueCard, PersonCause, Progress, Stage } from "@/features/dashboard/types/stage";
 import type { Issue } from "@/types/github";
 
 import { homeHeadline } from "./home";
@@ -10,7 +10,7 @@ function card(number: number, state: IssueCard["state"]): IssueCard {
 }
 
 const QUEUED: IssueCard = card(1, { progress: Progress.WAITING, stage: Stage.QUEUE });
-const PERSON: IssueCard = card(2, { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, reason: "질문" });
+const PERSON: IssueCard = card(2, { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.NOT_STARTED });
 const RUNNING: IssueCard = card(3, { progress: Progress.RUNNING, stage: Stage.WORK, since: "2026-12-21T00:00:00Z" });
 const CLOSED: IssueCard = card(4, { progress: Progress.WAITING, stage: Stage.CLOSED });
 

@@ -1,7 +1,8 @@
 import { findPullRequest } from "@/api/branch";
 import { branchOfIssue } from "@/config/dashboard";
 import { EngineLabel, EngineWorkflow } from "@/config/engine";
-import { type IssueCard, type PersonItem, Progress, Stage, type StageState } from "@/features/dashboard/types/stage";
+import { type IssueCard, PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types/stage";
+import { type PersonGuide, personGuide } from "@/features/dashboard/utils/person";
 import type { Board, IssueDetail } from "@/types/dashboard";
 import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
 import { humanReplied } from "@/features/dashboard/utils/work-rounds";
@@ -183,13 +184,13 @@ function stageWithoutLimit(
   const hasWorkingLabel: boolean = issueLabels.includes(WORKING_LABEL);
   const workingIsStale: boolean = hasWorkingLabel && minutesSince(issue.updated_at) > WORKING_MAX_MINUTES;
   const isWorking: boolean = hasWorkingLabel && !workingIsStale;
-  const staleState: StageState = {
-    progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, reason: "작업 라벨이 2시간 넘게 남아 있음 (일꾼이 시작하지 못했거나 죽음)",
-  };
+  // 일꾼이 시작하지 못했거나 도중에 죽으면 작업 라벨이 남는다
+  const staleState: StageState = { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.STALE };
   if (pullRequest !== null) {
     const pullRequestLabels: string[] = labelNames(pullRequest.labels);
     if (pullRequestLabels.includes(EngineLabel.HALTED)) {
-      return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, reason: "자동화가 멈춤 (멈춘 이유는 PR 의 마지막 댓글에 있음)" };
+      // 멈춘 까닭은 엔진이 PR 에 남긴 코멘트에 있다. 이슈 화면이 그 코멘트로 까닭을 더 좁힌다(personGuideOfDetail)
+      return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.HALTED };
     }
     for (const [label, stage] of STAGE_BY_PULL_REQUEST_LABEL) {
       if (pullRequestLabels.includes(label)) {
@@ -215,7 +216,8 @@ function stageWithoutLimit(
     return { progress: Progress.WAITING, stage: Stage.QUEUE };
   }
   if (issueLabels.includes(EngineLabel.SENT)) {
-    return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, reason: "착수했지만 진행 중이 아님 (질문이거나 실패)" };
+    // 엔진이 물었거나, 일꾼이 실패했거나, 바꾼 것 없이 끝났다
+    return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.NOT_STARTED };
   }
   return { progress: Progress.WAITING, stage: Stage.QUEUE };
 }
@@ -277,19 +279,13 @@ export function pullRequestsWithoutCard(pullRequests: readonly PullRequest[], ca
 }
 
 /**
- * 사람이 확인해야 하는 이슈와 그 이유를 고릅니다.
+ * 사람이 확인해야 하는 이슈를 고릅니다.
  *
  * @param cards - 보드의 카드.
- * @returns 사람 확인이 필요한 이슈.
+ * @returns 사람 확인이 필요한 이슈의 카드.
  */
-export function personItems(cards: readonly IssueCard[]): PersonItem[] {
-  const items: PersonItem[] = [];
-  for (const card of cards) {
-    if (card.state.progress === Progress.NEEDS_PERSON) {
-      items.push({ issue: card.issue, reason: card.state.reason });
-    }
-  }
-  return items;
+export function personItems(cards: readonly IssueCard[]): IssueCard[] {
+  return cards.filter((card: IssueCard) => card.state.progress === Progress.NEEDS_PERSON);
 }
 
 /**
@@ -302,17 +298,13 @@ export function stageSentence(state: StageState): string {
   if (state.progress === Progress.RUNNING) {
     return `${MODULE_TEXT[state.stage]} 실행이 도는 중이에요 (${minutesSince(state.since)}분째)`;
   }
-  if (state.progress === Progress.NEEDS_PERSON) {
-    return `사람이 확인해야 해요: ${state.reason}`;
-  }
-  if (state.progress === Progress.LIMITED) {
-    return "사용량 한도에 걸려 쉬어요. 리셋 뒤 멈춘 실행을 다시 돌려요";
+  // 사람이 할 일이 있는 상태는 모든 화면이 같은 말을 쓰게 표(person.ts)의 「무슨 일」 문장을 그대로 쓴다
+  const guide: PersonGuide | null = personGuide(state);
+  if (guide !== null) {
+    return guide.what;
   }
   if (state.stage === Stage.CI) {
     return "리뷰를 통과했어요. CI 와 병합 관문을 기다려요";
-  }
-  if (state.stage === Stage.MERGE) {
-    return "통과했어요. 사람이 병합하면 끝나요";
   }
   if (state.stage === Stage.CLOSED) {
     return "닫혔어요";

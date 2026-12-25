@@ -65,14 +65,6 @@
   background: var(--surface);
 }
 
-.todoText {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 220px;
-}
-
 /* 다음 차례 순번. 숫자는 순서일 뿐이라 글자 색 */
 .order {
   min-width: 1.5em;

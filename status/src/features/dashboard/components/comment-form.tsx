@@ -1,8 +1,10 @@
 import type { UseMutationResult } from "@tanstack/react-query";
-import { type FormEvent, type JSX, useId, useState } from "react";
+import { type FormEvent, type JSX, useId, useRef, useState } from "react";
+import { type Location, useLocation } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { MarkdownEditor } from "@/components/ui/markdown";
+import type { ToCommentState } from "@/features/dashboard/components/person-todo";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
 import type { Comment, Issue } from "@/types/github";
 import { hasClaudeLabel } from "@/utils/claude-label";
@@ -17,6 +19,15 @@ export function CommentForm({ issue }: { issue: Issue }): JSX.Element {
   const [body, setBody] = useState<string>("");
   const create: UseMutationResult<Comment, Error, string> = useCreateComment(issue.number);
   const fieldId: string = useId();
+  // 「코멘트 남기기」 버튼으로 왔으면 이 칸까지 내려간다. 같은 버튼을 다시 눌러도 내려가게 이동마다 한 번씩 한다
+  const location: Location<ToCommentState | null> = useLocation();
+  const scrolledKey = useRef<string | null>(null);
+  const scrollIfAsked = (form: HTMLFormElement | null): void => {
+    if (form !== null && location.state?.toComment === true && scrolledKey.current !== location.key) {
+      scrolledKey.current = location.key;
+      form.scrollIntoView({ block: "center" });
+    }
+  };
 
   if (issue.state !== "open") {
     return <p className={styles.notice}>닫힌 이슈라 여기서는 코멘트를 받지 않아요. 더 할 일이 있으면 새 이슈로 맡겨 주세요.</p>;
@@ -31,7 +42,7 @@ export function CommentForm({ issue }: { issue: Issue }): JSX.Element {
   }
 
   return (
-    <form className={styles.form} onSubmit={submit}>
+    <form ref={scrollIfAsked} className={styles.form} onSubmit={submit}>
       <div className={styles.field}>
         <label htmlFor={fieldId}>코멘트</label>
         <span id={`${fieldId}-hint`} className={styles.hint}>

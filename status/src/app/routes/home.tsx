@@ -12,36 +12,32 @@ import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { AUTOMATION_PATH, ISSUES_FLOW_PATH, NEW_ISSUE_PATH, issuePath } from "@/config/dashboard";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
+import { PersonIssueHead, PersonTodo } from "@/features/dashboard/components/person-todo";
 import { StageSteps } from "@/features/dashboard/components/stage-steps";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { useGetDispatchWorkflow } from "@/features/dashboard/hooks/use-get-dispatch-workflow";
-import { type IssueCard as IssueCardData, Progress, Stage } from "@/features/dashboard/types/stage";
+import { type IssueCard as IssueCardData, Stage } from "@/features/dashboard/types/stage";
 import { type HomeHeadline, homeHeadline } from "@/features/dashboard/utils/home";
 import { type NowLine, nowLines } from "@/features/dashboard/utils/now";
+import { type PersonGuide, personGuide } from "@/features/dashboard/utils/person";
 import { ACTIVE_STAGES, createCards } from "@/features/dashboard/utils/stage";
 import type { Board } from "@/types/dashboard";
 import type { Workflow } from "@/types/github";
-import { StatusTone } from "@/types/status-tone";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@styles/app/routes/home.module.css";
 
 // ponytail: 끝난 이슈는 최근 몇 개만. 전부는 이슈 목록에서 본다
 const RECENT_DONE_COUNT: number = 3;
 
-/** 사람이 할 일 한 줄. 사람 확인은 개요로, 병합 대기는 PR 탭으로 보낸다 */
-function TodoRow({ card }: { card: IssueCardData }): JSX.Element {
-  const isMerge: boolean = card.state.stage === Stage.MERGE;
-  const reason: string = card.state.progress === Progress.NEEDS_PERSON ? card.state.reason : "리뷰와 CI 를 통과했어요";
+/** 사람이 할 일 한 건. 무슨 일 / 할 일 / 버튼은 「사람 확인 필요」 화면, 이슈 화면과 같은 표(person.ts)에서 온다 */
+function TodoRow({ card }: { card: IssueCardData }): JSX.Element | null {
+  const guide: PersonGuide | null = personGuide(card.state);
+  if (guide === null) {
+    return null;
+  }
   return (
     <li className={styles.todo}>
-      <StatusBadge tone={isMerge ? StatusTone.WAITING : StatusTone.FAILED} label={isMerge ? "병합" : "확인"} />
-      <span className={styles.todoText}>
-        <Link to={issuePath(card.issue.number, "overview")}>#{card.issue.number} <span className="data">{card.issue.title}</span></Link>
-        <span className="data-muted">{reason}</span>
-      </span>
-      <Link className="button" data-variant="primary" to={issuePath(card.issue.number, isMerge ? "pr" : "overview")}>
-        {isMerge ? "PR 보고 병합" : "확인하러 가기"}
-      </Link>
+      <PersonTodo guide={guide} issueNumber={card.issue.number} head={<PersonIssueHead issue={card.issue} guide={guide} />} />
     </li>
   );
 }

@@ -8,6 +8,7 @@ import { CommentList } from "@/features/dashboard/components/comment-list";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
 import { StageFlow } from "@/features/dashboard/components/stage-flow";
 import type { StageState } from "@/features/dashboard/types/stage";
+import { RESULT_START, personGuide } from "@/features/dashboard/utils/person";
 import { stageOfDetail, unfinishedRunOfDetail } from "@/features/dashboard/utils/stage";
 import {
   activityOfRun, commentsOfIssueAndPullRequest, isStopComment, roundsByStage,
@@ -16,7 +17,6 @@ import type { IssueDetail } from "@/types/dashboard";
 import type { Comment, WorkflowRun } from "@/types/github";
 import styles from "@styles/app/routes/issues/issue/overview.module.css";
 
-const RESULT_START: string = "🤖 Claude 실행 결과";
 // 일꾼 보고 끝의 「바뀐 코드」 절(커밋별 diff)은 커밋 탭이 보여 주므로 개요에서는 그 앞까지만 그린다. logs.ts 와 같은 절 제목
 const CODE_SECTION_START: string = "\n## 바뀐 코드\n";
 
@@ -37,7 +37,8 @@ export function IssueOverviewRoute(): JSX.Element {
   const isClosed: boolean = detail.issue.state === "closed";
   const activity: Comment | undefined = activityOfRun(comments, run);
   // 마지막 실행 결과보다 나중에 남은 멈춤 알림만 아직 사람이 볼 일로 친다
-  const stop: Comment | undefined = comments.findLast(isStopComment);
+  // 사람이 할 일이 있는 이슈는 머리의 카드(issue-layout)가 무슨 일 / 왜 / 할 일을 이미 보여 주므로 여기서는 뺀다
+  const stop: Comment | undefined = personGuide(state) === null ? comments.findLast(isStopComment) : undefined;
   const openStop: Comment | undefined = stop !== undefined && (result === undefined || stop.created_at > result.created_at)
     ? stop
     : undefined;
