@@ -253,6 +253,7 @@ const LEAVE_MS: number = 2000;
  */
 export function CodeEditor({ label, path, value, indent, onChange, readOnly, markedLines, picked, jumpKey, onAsk, lineHistory, children }: CodeEditorProps): JSX.Element {
   const hintId: string = useId();
+  const keysId: string = useId();
   const frameRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const askRef = useRef<HTMLButtonElement>(null);
@@ -346,7 +347,7 @@ export function CodeEditor({ label, path, value, indent, onChange, readOnly, mar
           EditorState.phrases.of(PHRASES),
           indentUnit.of(indent),
           keymap.of([insertIndent, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap]),
-          EditorView.contentAttributes.of({ "aria-label": label, "aria-describedby": hintId }),
+          EditorView.contentAttributes.of({ "aria-label": label, "aria-describedby": `${hintId} ${keysId}` }),
           EditorView.updateListener.of(report),
           // 조합이 끝난 뒤 CodeMirror 가 제 글을 정리할 틈을 주고 맞춘다
           EditorView.domEventHandlers({ compositionend: (): void => { window.setTimeout((): void => syncRef.current(), 100); } }),
@@ -441,16 +442,20 @@ export function CodeEditor({ label, path, value, indent, onChange, readOnly, mar
     <div>
       <div id={hintId} className={styles.notes}>
         {children}
-        <p className={styles.hint}>
+      </div>
+      {/* 늘 보일 필요는 없어 접어 둔다. 접혀 있어도 편집 칸의 설명(aria-describedby)으로는 읽힌다 */}
+      <details className={styles.keys}>
+        <summary>키보드로 쓰는 법</summary>
+        <p id={keysId} className={styles.hint}>
           {readOnly ? null : (
             <>
-              <kbd>Tab</kbd> 키는 들여쓰기예요. 키보드로 이 칸에서 나가려면 <kbd>Esc</kbd> 를 누르고 2초 안에 <kbd>Tab</kbd> 을 눌러 주세요.
+              <kbd>Tab</kbd> 키는 들여쓰기예요. 이 칸에서 나가려면 <kbd>Esc</kbd> 를 누르고 2초 안에 <kbd>Tab</kbd> 을 눌러 주세요.
               글을 골랐거나 찾기 칸이 열려 있으면 <kbd>Esc</kbd> 를 한 번 더 눌러요.{" "}
             </>
           )}
           글을 찾으려면 편집 칸에서 <kbd>Ctrl</kbd>+<kbd>F</kbd>(맥은 <kbd>⌘</kbd>+<kbd>F</kbd>)를 눌러요.
         </p>
-      </div>
+      </details>
       <p className="sr-only" role="status">{isLeaving ? "이제 Tab 을 누르면 편집 칸에서 나가요." : ""}</p>
       {lineHistory === null ? null : (
         <div className={styles.history}>
@@ -460,7 +465,7 @@ export function CodeEditor({ label, path, value, indent, onChange, readOnly, mar
           </label>
           {!lineHistory.isOn ? null : lineHistory.error !== null ? (
             <p role="alert">
-              줄마다 고친 때를 읽지 못했어요. {getErrorMessage(lineHistory.error)} 코드는 그대로 보고 고칠 수 있어요.{" "}
+              줄마다 고친 때를 읽지 못했어요. {getErrorMessage(lineHistory.error)}{" "}
               <button type="button" onClick={lineHistory.onRetry}>다시 읽기</button>
             </p>
           ) : (
@@ -469,7 +474,7 @@ export function CodeEditor({ label, path, value, indent, onChange, readOnly, mar
                 ? "고친 때를 읽는 중이에요."
                 : lineHistory.ranges.length === 0
                   ? "이 파일에서는 고친 기록을 찾지 못했어요."
-                  : "줄 번호 왼쪽에 그 줄을 마지막으로 고친 날짜가 보여요(넓은 화면에서는 고친 사람도). 바탕이 짙을수록 최근에 고친 줄이에요. 날짜를 누르거나 그 줄에 커서를 두면 편집 칸 맨 아래에 고친 시각, 고친 사람, 한 일이 나와요."}
+                  : "줄 번호 왼쪽이 마지막으로 고친 날짜예요. 짙을수록 최근이고, 날짜를 누르면 아래에 자세히 나와요."}
             </p>
           )}
         </div>
@@ -478,10 +483,10 @@ export function CodeEditor({ label, path, value, indent, onChange, readOnly, mar
         // 편집 칸 바로 앞이라 Shift+Tab 한 번으로 닿는다
         <p className={styles.ask}>
           <button ref={askRef} type="button" onClick={(): void => onAsk(selected)}>
-            {rangeLabel(selected)}을 Claude 에게 고쳐 달라고 요청하기
+            Claude 에게 {rangeLabel(selected)} 수정 요청
           </button>
           <span>
-            맡길 곳의 글을 끌어서 고른 뒤 눌러 주세요.
+            맡길 줄을 끌어서 고른 뒤 눌러요.
             <span className="sr-only"> 키보드로는 편집 칸에서 Shift 와 화살표 키로 고른 뒤 Shift+Tab 을 눌러 이 버튼으로 와요.</span>
           </span>
         </p>

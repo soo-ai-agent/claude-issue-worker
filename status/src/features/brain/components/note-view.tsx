@@ -174,7 +174,7 @@ export function NoteView({ branch, path, note, backlinks, resolve, onOpen }: Not
         : (
           <footer className={styles.footer}>
             <div className={styles.footerHead}>
-              <h4 className={styles.footerTitle}>백링크 {backlinks.length}개</h4>
+              <h4 className={styles.footerTitle}>이 노트를 가리키는 노트 {backlinks.length}개</h4>
               <p className={styles.counts}>{note.words.toLocaleString("ko-KR")} 단어</p>
             </div>
             {backlinks.length === 0

@@ -119,7 +119,7 @@ export function CommitPanel(props: CommitPanelProps): JSX.Element {
       </ul>
       <p className={styles.note}>
         <Link to={impactHref}>고친 파일{paths.length > 1 ? " 모두의 " : "의 "}영향 범위 보기</Link>
-        {" · "}고친 내용은 올릴 때까지 이 브라우저에 남아요. 새로 고쳐도 사라지지 않아요.
+        {" · "}고친 내용은 올릴 때까지 이 브라우저에 남아요.
       </p>
       {conflicts.length > 0
         ? (
@@ -148,13 +148,13 @@ export function CommitPanel(props: CommitPanelProps): JSX.Element {
       <form className={styles.form} onSubmit={submit}>
         <div className={styles.row}>
           <div className={styles.field}>
-            <label htmlFor={`${formId}-type`}>무엇을 한 커밋인가요?</label>
+            <label htmlFor={`${formId}-type`}>커밋 종류</label>
             <select id={`${formId}-type`} value={type} onChange={(event): void => setType(event.target.value)}>
               {COMMIT_TYPES.map(([name, label]: readonly [string, string]) => <option key={name} value={name}>{label} ({name})</option>)}
             </select>
           </div>
           <div className={styles.growField}>
-            <label htmlFor={`${formId}-subject`}>제목 (한 줄)</label>
+            <label htmlFor={`${formId}-subject`}>제목</label>
             <input
               id={`${formId}-subject`}
               type="text"
@@ -178,16 +178,16 @@ export function CommitPanel(props: CommitPanelProps): JSX.Element {
           />
         </div>
         <p id={`${formId}-preview`} className={styles.note}>
-          커밋 제목은 <code className={styles.preview}>{commitMessageOf(type, title === "" ? "제목" : title, "")}</code> 로 남아요.{" "}
+          <code className={styles.preview}>{commitMessageOf(type, title === "" ? "제목" : title, "")}</code>{" "}
           {issueNumber === null
-            ? <>올릴 곳은 기본 코드(<code className="data">{branch}</code>)이고, 커밋한 사람은 토큰의 주인이에요.</>
-            : <>올릴 곳은 이 이슈의 작업 브랜치 <code className="data">{branch}</code> 이고, 커밋한 사람은 토큰의 주인이에요.</>}
+            ? <>커밋을 기본 코드(<code className="data">{branch}</code>)에 올려요.</>
+            : <>커밋을 이 이슈의 작업 브랜치 <code className="data">{branch}</code> 에 올려요.</>}
         </p>
         {issueNumber === null
           ? (
             <p className={styles.blocked}>
-              <strong>테스트와 리뷰 없이 바로 반영돼요.</strong> Claude 의 테스터와 리뷰어는 기본 코드에 바로 올린 커밋을 검사하지 않아요.
-              검사를 거치고 싶으면 <Link to={NEW_ISSUE_PATH}>이슈를 만들어</Link> Claude 에게 맡겨 주세요.
+              <strong>테스트와 리뷰 없이 바로 반영돼요.</strong>{" "}
+              검사를 거치려면 <Link to={NEW_ISSUE_PATH}>이슈를 만들어</Link> Claude 에게 맡겨 주세요.
             </p>
           )
           : null}
@@ -291,7 +291,7 @@ export function UncheckedNotice({ detail, sha, isMine, focusOnShow = false, onDi
           ? (
             <>
               <strong>커밋 <code className="data">{sha.slice(0, 7)}</code> 를 작업 브랜치에 올렸어요.</strong>{" "}
-              이 커밋은 아직 테스트와 리뷰를 거치지 않았어요. 사람이 직접 올린 커밋에는 테스터와 리뷰어가 자동으로 다시 돌지 않아요.
+              아직 테스트와 리뷰를 거치지 않았어요.
               {pullRequest !== null && hasLabel(pullRequest.labels, EngineLabel.PASSED, EngineLabel.CI)
                 ? " PR 에 남아 있는 「통과」 표시는 이 커밋을 올리기 전의 결과예요."
                 : null}
@@ -308,7 +308,7 @@ export function UncheckedNotice({ detail, sha, isMine, focusOnShow = false, onDi
       {pullRequest === null
         ? <p>아직 PR 이 없어요. Claude 가 이 이슈를 다시 시작해 PR 을 열면, 그때 테스트와 리뷰가 내 커밋까지 함께 봐요.</p>
         : <RunChecks pr={pullRequest.number} label="테스트와 리뷰 다시 돌리기" />}
-      {onDismiss === undefined ? null : <button type="button" className={styles.dismiss} onClick={onDismiss}>이 안내 닫기</button>}
+      {onDismiss === undefined ? null : <button type="button" className={styles.dismiss} onClick={onDismiss}>닫기</button>}
     </section>
   );
 }

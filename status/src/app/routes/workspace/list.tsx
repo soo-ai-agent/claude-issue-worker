@@ -55,7 +55,7 @@ function RegisterForm({ defaultBranch, baseBranch, change }: RegisterFormProps):
           value={name}
           onChange={(event): void => setName(event.target.value)}
         />
-        <small id="workspace-name-hint">영문 소문자, 숫자, - 로 40자까지 지어요. 대화 기록 폴더 이름으로도 써요.</small>
+        <small id="workspace-name-hint">영문 소문자, 숫자, - 로 40자까지 지어요.</small>
       </label>
       <label className={formStyles.field}>
         브랜치 (선택)
@@ -66,7 +66,7 @@ function RegisterForm({ defaultBranch, baseBranch, change }: RegisterFormProps):
           value={branch}
           onChange={(event): void => setBranch(event.target.value)}
         />
-        <small id="workspace-branch-hint">Claude 가 커밋을 올릴 브랜치예요. 비우면 workspace/이름 으로 만들어요. 기본 브랜치는 쓸 수 없어요.</small>
+        <small id="workspace-branch-hint">Claude 가 커밋을 올릴 곳이에요. 기본 브랜치는 쓸 수 없어요.</small>
       </label>
       <label className={formStyles.field}>
         폴더 (선택)
@@ -77,7 +77,7 @@ function RegisterForm({ defaultBranch, baseBranch, change }: RegisterFormProps):
           value={folder}
           onChange={(event): void => setFolder(event.target.value)}
         />
-        <small id="workspace-folder-hint">파일 탭에 보일 범위예요. Claude 에게는 이 폴더 위주로 고치라고 알려 줘요. 비우면 저장소 전체예요.</small>
+        <small id="workspace-folder-hint">Claude 가 주로 고칠 폴더예요. 비우면 저장소 전체예요.</small>
       </label>
       {problem === null ? null : <p className={styles.problem} role="alert">{problem}</p>}
       {change.register.isError ? <QueryErrorNotice error={change.register.error} /> : null}
@@ -133,20 +133,19 @@ export function WorkspaceListRoute(): JSX.Element {
     <section>
       <PageHeader
         title="대화로 작업"
-        description="이슈 없이 Claude 와 대화하며 브랜치 하나에서 바로 고쳐요. PR 은 만들지 않고 테스터와 리뷰어도 돌지 않아요. 이름, 브랜치, 폴더를 묶어 작업으로 등록하고, 그 작업의 대화에서 요청해요."
+        description="이슈 없이 Claude 와 대화하며 브랜치에서 바로 고쳐요. PR, 테스트, 리뷰는 없어요."
       >
         {null}
       </PageHeader>
       <Section
         title="등록한 작업"
-        description="이름을 누르면 그 작업의 대화가 열려요."
         card={false}
       >
         {workspacesQuery.data.length === 0
           ? (
             <EmptyState
               title="아직 등록한 작업이 없어요."
-              description="아래에서 등록하면 대화, 파일, 변경분을 한곳에서 볼 수 있어요."
+              description="아래에서 등록해 주세요."
             />
           )
           : (
@@ -186,7 +185,7 @@ export function WorkspaceListRoute(): JSX.Element {
       </Section>
       <Section
         title="작업 등록"
-        description="Claude 가 일할 브랜치와 폴더를 정해요. 이름만 적어도 돼요."
+        description="이름만 적어도 돼요."
         card={false}
       >
         <RegisterForm

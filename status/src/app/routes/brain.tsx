@@ -18,7 +18,7 @@ import { FileTreeView } from "@/features/workspace/components/file-tree-view";
 import { buildTree } from "@/features/workspace/utils/file-tree";
 import styles from "@styles/app/routes/brain.module.css";
 
-const DESCRIPTION: string = "작업 저장소 brain/ 폴더의 노트와, 노트끼리 서로 가리키는 링크를 그래프로 봐요. 노트를 누르면 본문과 이 노트를 가리키는 노트(백링크)가 보여요.";
+const DESCRIPTION: string = "노트와 노트 사이의 링크를 그래프로 봐요.";
 
 export function BrainRoute(): JSX.Element {
   const vaultQuery: UseQueryResult<BrainVault, Error> = useGetVault();
@@ -43,8 +43,7 @@ export function BrainRoute(): JSX.Element {
           title={`아직 ${vault.branch} 브랜치에 ${BRAIN_FOLDER}/ 노트가 없어요.`}
           description={(
             <>
-              엔진의 <code>template/brain</code> 폴더를 작업 저장소 맨 위에 복사하면 허브 노트 <code>Main.md</code> 와 ADR, 개발일지 틀이 생겨요.
-              같은 폴더를 Obsidian 보관함으로 열어도 돼요.
+              엔진의 <code>template/brain</code> 폴더를 작업 저장소 맨 위에 복사하면 시작할 수 있어요.
             </>
           )}
         />
@@ -73,7 +72,7 @@ export function BrainRoute(): JSX.Element {
       return (
         <EmptyState
           title="노트를 찾지 못했어요."
-          description="지워졌거나 이름이 바뀌었을 수 있어요. 왼쪽 목록이나 그래프에서 다시 골라 주세요."
+          description="지워졌거나 이름이 바뀌었을 수 있어요."
           action={<button type="button" onClick={(): void => setSearchParams({})}>그래프 보기</button>}
         />
       );
@@ -99,11 +98,11 @@ export function BrainRoute(): JSX.Element {
     <section>
       <PageHeader title="브레인" description={DESCRIPTION}>{null}</PageHeader>
       <p className={styles.summary}>
-        <span className="data">{vault.branch}</span> 브랜치 · 노트 <span className="data">{vault.noteCount}</span>개 · 링크 <span className="data">{graph.edges.length}</span>개
-        {ghostCount > 0 ? <> · 아직 없는 노트 <span className="data">{ghostCount}</span>개를 가리키는 링크가 있어요</> : null}
+        노트 <span className="data">{vault.noteCount}</span>개 · 링크 <span className="data">{graph.edges.length}</span>개
+        {ghostCount > 0 ? <> · 아직 없는 노트 <span className="data">{ghostCount}</span>개</> : null}
       </p>
       {vault.noteCount > vault.files.length
-        ? <p className={styles.warn}><strong>주의</strong>노트가 {vault.noteCount}개라 앞의 {MAX_NOTES}개만 읽어 그래프와 백링크에 넣었어요.</p>
+        ? <p className={styles.warn}><strong>주의</strong>노트가 {vault.noteCount}개라 앞의 {MAX_NOTES}개만 읽어 그래프와 가리키는 노트에 넣었어요.</p>
         : null}
       <div className={styles.columns}>
         <nav className={styles.side} aria-label="노트">

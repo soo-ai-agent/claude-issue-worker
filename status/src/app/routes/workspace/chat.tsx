@@ -55,7 +55,7 @@ function StopButton({ run }: { run: WorkflowRun }): JSX.Element {
             onConfirm={(): void => stop.mutate(run.id, { onSettled: (): void => setIsAsking(false) })}
             onClose={(): void => setIsAsking(false)}
           >
-            <p>Actions 실행을 취소해요. 이번 차례에 Claude 가 만든 커밋은 끝에 한꺼번에 올리므로 지금 멈추면 브랜치에 남지 않고, 이번 답도 받지 못해요.</p>
+            <p>지금 멈추면 이번 차례에 Claude 가 만든 커밋은 브랜치에 남지 않고, 답도 받지 못해요.</p>
           </ConfirmDialog>
         )
         : null}
@@ -104,10 +104,10 @@ function Composer({ workspace, threadId, busy, isWaitingForRun, onSent }: Compos
       <div className={styles.composerFoot}>
         <span className={styles.hint}>
           {busy !== null
-            ? <>이 작업의 실행이 끝나야 보낼 수 있어요. <a href={busy.html_url}>실행 보기</a></>
+            ? <>이 작업의 실행이 끝나야 보낼 수 있어요. <a href={busy.html_url}>GitHub 에서 보기</a></>
             : isWaitingForRun
-              ? "보냈어요. 실행이 시작되기를 기다려요."
-              : "보내면 Actions 에서 Claude 가 돌아요. 한 번에 몇 분 걸려요."}
+              ? "실행이 시작되기를 기다려요."
+              : "한 번에 몇 분 걸려요."}
         </span>
         {busy === null ? null : <StopButton run={busy} />}
         <button type="submit" data-variant="primary" disabled={busy !== null || isWaitingForRun || send.isPending}>보내기</button>
@@ -189,7 +189,7 @@ export function WorkspaceChatRoute(): JSX.Element {
           ? (
             <EmptyState
               title="새 대화예요."
-              description="아래 칸에 할 일을 적어 보내 주세요. 끝나면 답과 커밋이 여기에 보여요."
+              description="아래 칸에 할 일을 적어 보내 주세요."
             />
           )
           : null}
@@ -213,7 +213,7 @@ export function WorkspaceChatRoute(): JSX.Element {
           const status: RunStatus = statusOfRun(run);
           return (
             <p key={run.id} className={styles.empty}>
-              보낸 요청 하나가 대화를 남기지 못하고 끝났어요 ({status.label}). <a href={run.html_url}>실행 보기</a>
+              보낸 요청 하나가 대화를 남기지 못하고 끝났어요 ({status.label}). <a href={run.html_url}>GitHub 에서 보기</a>
             </p>
           );
         })}

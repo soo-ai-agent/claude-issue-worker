@@ -32,10 +32,10 @@ export function WorkspaceLayout(): JSX.Element {
   if (workspace === undefined) {
     return (
       <section>
-        <PageHeader title="대화로 작업" description="이슈 없이 Claude 와 대화하며 브랜치 하나에서 바로 고쳐요. PR 은 만들지 않고 테스터와 리뷰어도 돌지 않아요." />
+        <PageHeader title="대화로 작업" description="이슈 없이 Claude 와 대화하며 브랜치에서 바로 고쳐요. PR, 테스트, 리뷰는 없어요." />
         <EmptyState
           title="목록에 없는 작업이에요."
-          description={<><code>{params.workspaceName}</code> 작업이 목록에서 빠졌거나 주소가 틀렸을 수 있어요. 목록에서 다시 고르거나 등록해 주세요.</>}
+          description={<><code>{params.workspaceName}</code> 작업이 목록에서 빠졌거나 주소가 틀렸을 수 있어요.</>}
           action={<Link className="button" data-variant="primary" to={WORKSPACE_PATH}>작업 목록으로</Link>}
         />
       </section>

@@ -20,14 +20,13 @@ export function RunChecks({ pr, label }: { pr: number; label: string }): JSX.Ele
     <div className={styles.run}>
       {/* 누르기 전에 무슨 일이 이어지는지 알린다. 테스터는 테스트만 돌리지 않고 PR 에 커밋을 더하고 다음 역할을 띄운다(test/test 의 main) */}
       <p className={styles.before}>
-        누르면 테스터가 이 PR 에 테스트를 더 써서 올리고 돌려요. 통과하면 리뷰로 넘어가고, 실패하면 Claude 가 코드를 다시 고쳐요.
-        자동 병합을 켜 두었다면 리뷰까지 통과한 뒤 병합될 수 있어요.
+        테스터가 이 PR 에 테스트를 더해 돌리고, 통과하면 리뷰로 넘어가요. 자동 병합을 켜 두었다면 병합까지 될 수 있어요.
       </p>
       <button type="button" disabled={start.isPending || start.isSuccess} onClick={(): void => start.mutate(pr)}>
         {start.isPending ? "띄우는 중…" : label}
       </button>
       {start.isSuccess
-        ? <p role="status">테스터를 띄웠어요. 테스트를 통과하면 리뷰어가 이어서 봐요. 몇 초 뒤 이 이슈의 「테스트」 탭에 보여요.</p>
+        ? <p role="status">테스터를 띄웠어요. 곧 이 이슈의 「테스트」 탭에 보여요.</p>
         : null}
       {hasNoTester
         ? (

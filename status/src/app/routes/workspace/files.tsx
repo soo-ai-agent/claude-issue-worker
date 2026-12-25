@@ -37,7 +37,7 @@ function FilePreview({ branch, path, size }: FilePreviewProps): JSX.Element {
       <EmptyState
         compact
         title="글이 아닌 파일이라 여기서 볼 수 없어요."
-        description="그림이나 압축 파일은 위의 「GitHub 에서 보기」로 열어 주세요."
+        description="위의 「GitHub 에서 보기」로 열어 주세요."
       />
     );
   }
@@ -55,7 +55,7 @@ function TextPreview({ branch, path, size }: FilePreviewProps): JSX.Element {
         <EmptyState
           compact
           title="이 파일을 찾지 못했어요."
-          description={<>지워졌거나 이름이 바뀌었을 수 있어요. 왼쪽 목록에서 다시 골라 주세요.</>}
+          description="지워졌거나 이름이 바뀌었을 수 있어요. 파일 목록에서 다시 골라 주세요."
         />
       );
     }
@@ -64,7 +64,7 @@ function TextPreview({ branch, path, size }: FilePreviewProps): JSX.Element {
   if (viewQuery.data === "") {
     // 크기가 있는데 내용이 비어 오면 여기서 그리지 못한 것이다. 빈 파일이라고 하지 않고 GitHub 으로 보낸다
     return size === undefined || size === 0
-      ? <EmptyState compact title="빈 파일이에요." description="아직 아무 내용도 없어요." />
+      ? <EmptyState compact title="빈 파일이에요." />
       : (
         <EmptyState
           compact
@@ -93,7 +93,7 @@ export function WorkspaceFilesRoute(): JSX.Element {
     return (
       <EmptyState
         title="아직 브랜치가 없어요."
-        description="브랜치는 Claude 가 첫 요청을 받을 때 만들어요. 그때부터 파일이 여기에 보여요."
+        description="Claude 가 첫 요청을 받을 때 만들어요."
         action={<Link className="button" data-variant="primary" to={workspacePath(workspace.name, "chat")}>대화 열기</Link>}
       />
     );
@@ -127,8 +127,7 @@ export function WorkspaceFilesRoute(): JSX.Element {
             <div className={styles.previewBody}>
               <EmptyState
                 compact
-                title="왼쪽에서 파일을 골라 주세요."
-                description="마크다운(.md) 파일은 제목과 목록을 그려서 보여 줘요."
+                title="파일 목록에서 파일을 골라 주세요."
               />
             </div>
           )

@@ -10,6 +10,18 @@
   font-size: 13px;
 }
 
+/* 키보드 사용법은 접어 둔다. 요약 줄만 늘 보인다 */
+.keys > summary {
+  padding: var(--space-1) var(--space-3);
+  color: var(--ink-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.keys > .hint {
+  padding-top: 0;
+}
+
 .hint kbd {
   padding: 0 5px;
   border: 1px solid var(--line-strong);

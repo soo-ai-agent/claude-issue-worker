@@ -47,7 +47,7 @@ function PatchView({ file }: { file: ChangedFile }): JSX.Element {
         <span className={styles.remove} aria-label={`${file.deletions}줄 뺌`}>−{file.deletions}</span>
       </summary>
       {file.patch === undefined
-        ? <p className={styles.noPatch}>그림 같은 글이 아닌 파일이거나 바뀐 양이 너무 커서 GitHub 이 내용을 보여 주지 않아요.</p>
+        ? <p className={styles.noPatch}>글이 아닌 파일이거나 바뀐 양이 너무 커서 내용을 보여 줄 수 없어요.</p>
         : (
           <pre className={styles.patch}>
             {file.patch.split("\n").map((line: string, index: number) => (
@@ -80,7 +80,7 @@ export function WorkspaceChangesRoute(): JSX.Element {
     return (
       <EmptyState
         title="아직 브랜치가 없어요."
-        description="브랜치는 Claude 가 첫 요청을 받을 때 만들어요. 그 뒤로 고친 내용이 여기에 모여요."
+        description="Claude 가 첫 요청을 받을 때 만들어요."
         action={<Link className="button" data-variant="primary" to={workspacePath(workspace.name, "chat")}>대화 열기</Link>}
       />
     );
@@ -97,7 +97,7 @@ export function WorkspaceChangesRoute(): JSX.Element {
         ? (
           <EmptyState
             title="기준 브랜치와 달라진 파일이 없어요."
-            description="Claude 가 아직 커밋하지 않았거나, 바꾼 내용이 이미 기준 브랜치에 합쳐졌어요. 대화에서 일을 시키면 여기에 쌓여요."
+            description="대화에서 일을 시키면 여기에 쌓여요."
             action={<Link className="button" to={workspacePath(workspace.name, "chat")}>대화 열기</Link>}
           />
         )

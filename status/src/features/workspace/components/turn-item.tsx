@@ -45,14 +45,14 @@ export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemP
           <StatusBadge tone={view.tone} label={view.label} />
           {/* 도는 동안 GitHub 의 잡 화면은 로그를 한 줄씩 바로 보여 준다 */}
           <a className={styles.run} href={liveLogUrl ?? runUrl(turn.run)} target="_blank" rel="noopener noreferrer">
-            {isRunning ? "실시간 로그 보기(새 탭)" : "실행 보기(새 탭)"}
+            {isRunning ? "실시간 로그 보기(새 탭)" : "GitHub 에서 보기(새 탭)"}
           </a>
         </div>
         {isRunning
-          ? <p className={styles.waiting}>Claude 가 일하는 중이에요. 아래 터미널은 10초쯤 늦게 바뀌고, 끝나면 답이 여기에 와요.</p>
+          ? <p className={styles.waiting}>Claude 가 일하는 중이에요. 끝나면 답이 여기에 와요.</p>
           : null}
         {isStopped
-          ? <p className={styles.waiting}>실행이 답을 남기지 못하고 끝났어요. 취소됐거나 시간이 다 됐을 수 있어요. 실행 보기에서 확인해 주세요.</p>
+          ? <p className={styles.waiting}>답을 남기지 못하고 끝났어요. 취소됐거나 시간이 다 됐을 수 있어요.</p>
           : null}
         {turn.state === TurnState.RUNNING || turn.reply.trim() === ""
           ? null
@@ -61,7 +61,7 @@ export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemP
           ? null
           : (
             <div className={styles.commitBlock}>
-              <span className={styles.caption}>이번 차례에 올린 커밋 {turn.commits.length}개</span>
+              <span className={styles.caption}>올린 커밋 {turn.commits.length}개</span>
               <ul className={styles.commits}>
                 {turn.commits.map((commit: TurnCommit) => (
                   <li key={commit.sha}>
@@ -77,7 +77,7 @@ export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemP
           : (
             // 도는 동안은 펼쳐 두어 지금 하는 일을 바로 보게 한다
             <details className={styles.activity} open={isRunning}>
-              <summary>{isRunning ? "지금 하는 일(터미널)" : "Claude 가 한 일 요약 보기"}</summary>
+              <summary>{isRunning ? "지금 하는 일" : "한 일 요약"}</summary>
               <pre>{turn.activity}</pre>
             </details>
           )}

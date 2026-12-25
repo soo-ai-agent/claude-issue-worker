@@ -109,7 +109,7 @@ function SentRequests({ branch, requests }: { branch: string | null; requests: r
               </span>
               <span className={styles.whatText}>{request.text}</span>
               <span className={styles.state} data-started={request.hasStartAfter ? "" : undefined}>
-                {request.hasStartAfter ? "이 뒤에 Claude 가 다시 시작했어요" : "Claude 가 아직 다시 시작하지 않았어요"}
+                {request.hasStartAfter ? "Claude 가 다시 시작함" : "아직 시작 전"}
               </span>
               <time className="data" dateTime={request.createdAt} title={fullTimeText(request.createdAt)}>
                 {shortTimeText(request.createdAt)}
@@ -127,7 +127,7 @@ function CannotShow({ url }: { url: string }): JSX.Element {
     <EmptyState
       compact
       title="여기서는 이 파일을 보여 줄 수 없어요."
-      description={<>그림처럼 글이 아니거나 너무 큰 파일이에요. 여기서 고칠 수도 없어요. <a href={url} target="_blank" rel="noopener noreferrer">GitHub 에서 보기(새 탭)</a></>}
+      description={<>글이 아니거나 너무 큰 파일이에요. <a href={url} target="_blank" rel="noopener noreferrer">GitHub 에서 보기(새 탭)</a></>}
     />
   );
 }
@@ -258,11 +258,11 @@ function FileText({
         {readOnlyReason === null ? null : (
           <p className={styles.noEdit} role="status">
             <strong>읽기만 할 수 있어요.</strong> {readOnlyReason}
-            {detail === null || isOpen ? null : <> <Link to={NEW_ISSUE_PATH}>새 이슈 만들기</Link></>}
+            {detail === null || isOpen ? null : <> <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link></>}
           </p>
         )}
         {isOpen && !isClean
-          ? <p className={styles.note}>Claude 에게 요청하려면 먼저 고친 것을 커밋으로 올리거나 되돌려 주세요. 지금은 줄 번호가 올라가 있는 코드와 달라요.</p>
+          ? <p className={styles.note}>Claude 에게 요청하려면 먼저 고친 것을 올리거나 되돌려 주세요.</p>
           : null}
         {isOpen && isClean && !isSameLines
           ? <p className={styles.note}>이 파일은 줄 번호가 올라가 있는 코드와 달라서, 줄을 골라 Claude 에게 요청할 수 없어요.</p>
@@ -271,7 +271,7 @@ function FileText({
           ? <p className={styles.note} role="status">그 뒤로 코드가 바뀌어 {rangeLabel(range)}을 찾지 못했어요.</p>
           : null}
         {isSameLines && addedLines.size > 0
-          ? <p className={styles.note}>줄 번호에 <span className={styles.legend}>초록 줄</span>이 그어진 줄은 이 이슈에서 더하거나 고친 줄이에요.</p>
+          ? <p className={styles.note}><span className={styles.legend}>초록 줄</span>은 이 이슈에서 바뀐 줄이에요.</p>
           : null}
       </CodeEditor>
       {asking === null || !isSameLines || detail === null ? null : (
@@ -511,7 +511,7 @@ function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
   const editBlock: string | null = block !== null && block.isLasting ? block.reason : null;
   const draft: Draft | undefined = selectedPath === null ? undefined : drafts.files[selectedPath];
   const readOnlyReason: string | null = editBlock ?? fileEditBlock
-    ?? (isCommitting ? "커밋을 올리는 중이라 잠시 고칠 수 없어요. 다 올라가면 다시 고칠 수 있어요." : null)
+    ?? (isCommitting ? "커밋을 올리는 중이라 잠시 고칠 수 없어요." : null)
     // 새 커밋의 글을 받는 동안 보이는 것은 앞 커밋의 글이다. 그 위에 고치면 새 커밋의 변경을 덮으니 받을 때까지 막는다
     ?? (sourceQuery.isPlaceholderData ? "새 커밋이 올라와 새 코드를 읽는 중이에요. 곧 다시 고칠 수 있어요." : null);
   // 바뀐 곳은 내 수정이 있을 때만 있다
@@ -547,26 +547,25 @@ function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
       <SentRequests branch={branchParam} requests={requests} />
       <p className={styles.intro}>
         {detail === null
-          ? <>지금 저장소의 기본 코드예요. 마지막 커밋 <code className="data">{codeRef.slice(0, 7)}</code> 때의 모습이에요.</>
+          ? <>마지막 커밋 <code className="data">{codeRef.slice(0, 7)}</code></>
           : codeRef === "HEAD"
-          ? "아직 이 이슈에서 바뀐 코드가 없어요. 지금 저장소의 코드를 보여 줘요."
-          : <>이 이슈에서 작업한 코드예요. 마지막 커밋 <code className="data">{codeRef.slice(0, 7)}</code> 때의 모습이에요.</>}
-        {editBlock === null ? " 파일을 열면 그 자리에서 바로 고칠 수 있고, 고친 것은 커밋으로 올려야 반영돼요." : null}
-        {editBlock === null && detail !== null ? " 고칠 곳을 골라 Claude 에게 맡길 수도 있어요." : null}
+          ? "아직 이 이슈에서 바뀐 코드가 없어 지금 저장소의 코드를 보여 줘요."
+          : <>마지막 커밋 <code className="data">{codeRef.slice(0, 7)}</code></>}
+        {" · "}
         {detail === null
-          ? <> Claude 에게 맡기려면 <Link to={NEW_ISSUE_PATH}>이슈를 만들어 주세요</Link>.</>
-          : <> <Link to={issuePath(detail.issue.number, "overview")}>이슈 <span className="data">#{detail.issue.number}</span> 로 가기</Link></>}
-        {changes.length === CHANGED_FILES_MAX ? ` 바뀐 파일이 많아 처음 ${CHANGED_FILES_MAX}개에만 「바뀜」 표시가 붙어요.` : null}
+          ? <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
+          : <Link to={issuePath(detail.issue.number, "overview")}>이슈 <span className="data">#{detail.issue.number}</span> 로 가기</Link>}
+        {changes.length === CHANGED_FILES_MAX ? ` · 바뀐 파일이 많아 처음 ${CHANGED_FILES_MAX}개에만 「바뀜」 표시가 붙어요.` : null}
       </p>
       {treeQuery.data.truncated
-        ? <p className={styles.saveFailed} role="status">저장소가 커서 파일 목록의 일부만 받아 왔어요. 목록에 없는 파일은 여기서 열거나 고칠 수 없어요. GitHub 에서 열어 주세요.</p>
+        ? <p className={styles.saveFailed} role="status">저장소가 커서 파일 목록의 일부만 보여요. 목록에 없는 파일은 GitHub 에서 열어 주세요.</p>
         : null}
       {changesQuery.isError ? <QueryErrorNotice error={changesQuery.error} /> : null}
       {headQuery.isError ? <QueryErrorNotice error={headQuery.error} /> : null}
       {isSaveFailed
         ? (
           <p className={styles.saveFailed} role="alert">
-            고친 내용을 이 브라우저에 저장하지 못했어요(저장 공간이 찼거나 저장이 막혀 있어요). 이 화면을 닫거나 새로 고치면 고친 내용이 사라지니, 그 전에 커밋으로 올려 주세요.
+            고친 내용을 이 브라우저에 저장하지 못했어요. 화면을 닫거나 새로 고치면 사라지니, 그 전에 커밋으로 올려 주세요.
           </p>
         )
         : null}
@@ -654,14 +653,13 @@ function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
               compact
               title="파일 목록에서 파일을 골라 주세요."
               // 접어 둔 목록은 화면에 없으니 펴는 곳을 알려 준다. 좁은 화면은 목록을 접지 않아 CSS 가 이 말을 숨긴다
-              description={<>고른 파일의 내용이 여기에 보여요.{isListFolded ? <span className={styles.foldHint}> 파일 목록은 위의 「파일 목록 펴기」로 펼 수 있어요.</span> : null}</>}
+              description={isListFolded ? <span className={styles.foldHint}>파일 목록은 위의 「파일 목록 펴기」로 펼 수 있어요.</span> : undefined}
             /></div>
             : (
               <>
                 <div className={styles.previewHead}>
                   <h3 className={styles.path}>{selectedPath}</h3>
                   {changedPaths.has(selectedPath) ? <span className={styles.changed}>이 이슈에서 바뀜</span> : null}
-                  {draft === undefined ? null : <span className={styles.editing}>고치는 중 · 아직 올리지 않음</span>}
                   <a className={styles.external} href={githubUrl(codeRef, selectedPath)} target="_blank" rel="noopener noreferrer">
                     GitHub 에서 보기(새 탭)
                   </a>
@@ -716,7 +714,7 @@ function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
                               knownPaths={knownPaths}
                               hrefOf={(path: string): string => codePath(branchParam, path, null, CodeView.IMPACT)}
                               emptyAction={detail?.pullRequest?.state === "open" && block === null
-                                ? <RunChecks pr={detail.pullRequest.number} label="테스터 돌리기 (표도 함께 만들어져요)" />
+                                ? <RunChecks pr={detail.pullRequest.number} label="테스터 돌리기" />
                                 : undefined}
                             />
                             )}
@@ -775,11 +773,10 @@ function DirectNotice({ branch, sha, focusOnShow, onDismiss }: DirectNoticeProps
     <section ref={sectionRef} className={styles.direct} tabIndex={-1} aria-label="기본 코드에 올린 커밋 안내">
       <p role="status">
         <strong>커밋 <code className="data">{sha.slice(0, 7)}</code> 를 기본 코드(<code className="data">{branch}</code>)에 올렸어요.</strong>{" "}
-        테스트와 리뷰 없이 바로 반영됐어요. Claude 의 테스터와 리뷰어는 이 커밋을 검사하지 않아요.
-        스킬이나 Claude 설정 파일을 고쳤고 Eval 을 켜 두었다면 Eval 이 돌 수 있고, 이 저장소에 따로 둔 자동 검사나 배포가 있으면 그것도 돌 수 있어요.
+        테스트와 리뷰 없이 바로 반영됐어요. Eval 이나 이 저장소에 따로 둔 자동 검사, 배포는 돌 수 있어요.
       </p>
       <a href={`https://github.com/${REPOSITORY}/commit/${sha}`} target="_blank" rel="noopener noreferrer">GitHub 에서 이 커밋 보기(새 탭)</a>
-      <button type="button" onClick={onDismiss}>이 안내 닫기</button>
+      <button type="button" onClick={onDismiss}>닫기</button>
     </section>
   );
 }
@@ -847,7 +844,7 @@ function BranchPicker({ defaultBranch, branch }: BranchPickerProps): JSX.Element
 export function FilesRoute(): JSX.Element {
   const [searchParams] = useSearchParams();
   const repositoryQuery: UseQueryResult<Repository, Error> = useGetRepository();
-  const header: JSX.Element = <PageHeader title="파일" description="저장소의 파일을 열어 보고, 그 자리에서 고쳐 커밋으로 올려요." />;
+  const header: JSX.Element = <PageHeader title="파일" description="파일을 열어 고치고 커밋으로 올려요." />;
   // data-full-width 는 앱 셸이 본문의 폭 제한을 풀게 하는 표시다. 받아 오는 중에도 같은 폭이 되게 화면 맨 바깥에 단다
   if (repositoryQuery.isPending) {
     return <div data-full-width="">{header}<QueryLoading /></div>;
@@ -870,7 +867,7 @@ export function FilesRoute(): JSX.Element {
             <EmptyState
               compact
               title="여기서는 볼 수 없는 코드예요."
-              description={<>주소에 적힌 <code className="data">{branch}</code> 는 기본 코드도, 이슈의 작업 코드도 아니에요. 위에서 볼 코드를 골라 주세요.</>}
+              description={<><code className="data">{branch}</code> 는 기본 코드도, 이슈의 작업 코드도 아니에요.</>}
               action={<Link className="button" to={FILES_PATH}>기본 코드 보기</Link>}
             />
           )

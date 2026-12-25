@@ -162,7 +162,7 @@ function SpreadView({ graph, borrowedPr, codeRef, paths, isDirty, knownPaths, hr
       {paths.length > 1
         ? (
           <details className={sectionStyles.fold}>
-            <summary>가운데에 둔 파일(내가 고친 파일) <span className="data">{paths.length}</span>개</summary>
+            <summary>가운데에 둔 파일 <span className="data">{paths.length}</span>개</summary>
             <ul className={sectionStyles.paths}>
               {paths.map((path: string) => <li key={path}><PathItem path={path} knownPaths={knownPaths} hrefOf={hrefOf} /></li>)}
             </ul>
@@ -171,7 +171,7 @@ function SpreadView({ graph, borrowedPr, codeRef, paths, isDirty, knownPaths, hr
         : null}
       <p className={sectionStyles.summary}>
         {isAllDocs
-          ? <span>문서 파일(.md, .txt)이라 영향 범위를 따지지 않아요. 코드가 import 로 가져다 쓰지 않는 파일이에요.</span>
+          ? <span>문서 파일이라 영향 범위를 따지지 않아요.</span>
           : isAllUnknown
           ? <span>이 파일이 어디에 영향을 주는지 알 수 없어요.</span>
           : (
@@ -185,20 +185,18 @@ function SpreadView({ graph, borrowedPr, codeRef, paths, isDirty, knownPaths, hr
       {borrowedPr !== null
         ? (
           <p className={sectionStyles.notice}>
-            이 표는 PR <span className="data">#{borrowedPr}</span> 을 검사할 때 만든 것이라 지금 코드와 다를 수 있어요.
-            기본 코드만을 위한 표는 따로 없어서, 가장 나중에 열린 PR 의 표를 빌려 보여 줘요.
+            PR <span className="data">#{borrowedPr}</span> 을 검사할 때 만든 표라 지금 코드와 다를 수 있어요.
           </p>
         )
         : graph.sha === codeRef
         ? null
         : (
           <p className={sectionStyles.notice}>
-            이 표는 커밋 <code className="data">{graph.sha.slice(0, 7)}</code> 때 만든 거예요. 지금 보는 코드와 달라서, 그 뒤로 import 가 바뀌었으면 실제와 다를 수 있어요.
-            테스터가 다시 돌면 새로 만들어요.
+            커밋 <code className="data">{graph.sha.slice(0, 7)}</code> 때 만든 표라 지금 코드와 다를 수 있어요. 테스터가 다시 돌면 새로 만들어요.
           </p>
         )}
       {isDirty
-        ? <p className={sectionStyles.notice}>내가 고치는 중인 내용은 이 표에 들어 있지 않아요. import 줄을 고쳤다면 실제 영향은 다를 수 있어요.</p>
+        ? <p className={sectionStyles.notice}>내가 고치는 중인 내용은 이 표에 없어요.</p>
         : null}
       {spread.coverage === ImpactCoverage.PARTIAL
         ? (
@@ -213,8 +211,7 @@ function SpreadView({ graph, borrowedPr, codeRef, paths, isDirty, knownPaths, hr
         : spread.total === 0
           ? (
             <p className={sectionStyles.none}>
-              이 파일을 import 로 가져다 쓰는 파일은 없어요.
-              다만 설정 파일이나 앱이 시작하는 파일처럼 import 없이 쓰이는 파일이면 영향이 더 넓을 수 있어요.
+              이 파일을 가져다 쓰는 파일은 없어요. 설정 파일처럼 다른 길로 쓰이는 파일이면 영향이 더 넓을 수 있어요.
             </p>
           )
           : (
@@ -227,8 +224,8 @@ function SpreadView({ graph, borrowedPr, codeRef, paths, isDirty, knownPaths, hr
                 {layout.dots.some((dot: RingDot) => dot.test)
                   ? <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><path className={styles.test} d="M0,-7 L7,6 L-7,6 z" /></svg>세모: 영향 받는 테스트</li>
                   : null}
-                <li>바깥 원일수록 여러 파일을 거쳐 닿아요. 선은 어느 파일을 거쳐 닿는지 하나씩만 그렸어요.</li>
-                <li className={styles.narrow}>그림이 화면보다 넓으면 옆으로 밀어서 볼 수 있어요.</li>
+                <li>바깥 원일수록 여러 파일을 거쳐 닿아요.</li>
+                <li className={styles.narrow}>그림은 옆으로 밀어 볼 수 있어요.</li>
               </ul>
               {layout.omitted > 0 && layout.omittedFrom !== null
                 ? (
@@ -248,7 +245,7 @@ function SpreadView({ graph, borrowedPr, codeRef, paths, isDirty, knownPaths, hr
             </>
           )}
       <p className={styles.footnote}>
-        import 로 이어진 파일만 따라간 거예요. 글자로 적은 경로, 설정 파일, 다른 언어로 이어진 곳은 여기에 없어요. 테스트 표시는 파일 이름으로 고른 거예요.
+        코드가 가져다 쓰는 길만 따라가요. 설정 파일이나 다른 언어로 이어진 곳은 빠져 있어요.
       </p>
     </div>
   );
@@ -270,8 +267,8 @@ export function FileImpact({ pr, isBorrowed = false, emptyAction, ...view }: Fil
           compact
           title="아직 영향 범위 표가 없어요."
           description={isBorrowed
-            ? "이 표는 테스터가 PR 을 테스트할 때 만들어요. 이 저장소에는 아직 테스터가 결과를 올린 PR 이 없어요."
-            : "이 표는 테스터가 PR 을 테스트할 때 만들어요. 이 이슈에는 아직 PR 이 없어요. Claude 가 작업을 마쳐 PR 이 열리고 테스터가 돌면 여기에 보여요."}
+            ? "테스터가 PR 을 테스트할 때 만들어요."
+            : "테스터가 PR 을 테스트할 때 만들어요. 이 이슈에는 아직 PR 이 없어요."}
         />
       </div>
     );
@@ -289,8 +286,8 @@ export function FileImpact({ pr, isBorrowed = false, emptyAction, ...view }: Fil
           compact
           title="아직 영향 범위 표가 없어요."
           description={isBorrowed
-            ? <>가장 나중에 열린 PR <span className="data">#{pr}</span> 에 표가 없어요. 테스터가 PR 을 테스트할 때 만들어 올려요. JS/TS 코드가 없는 저장소이면 생기지 않아요.</>
-            : "테스터가 이 PR 을 다음에 테스트할 때 만들어 올려요. JS/TS 코드가 없는 저장소이거나 테스터를 쓰지 않으면 생기지 않아요."}
+            ? <>PR <span className="data">#{pr}</span> 에 표가 없어요. 테스터가 PR 을 테스트할 때 만들고, JS/TS 코드가 없으면 생기지 않아요.</>
+            : "테스터가 이 PR 을 테스트할 때 만들어요. JS/TS 코드가 없으면 생기지 않아요."}
           action={emptyAction}
         />
       </div>
