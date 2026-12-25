@@ -506,8 +506,10 @@ push_and_open_pr() {
   if [ "$(git rev-parse HEAD)" = "$START_COMMIT" ]; then
     if [ "$CLAUDE_EXIT_CODE" != "0" ]; then
       echo "실패로 끝나 변경 없음 (엔진 종료코드 ${CLAUDE_EXIT_CODE})"
+      say_did "일을 끝내지 못했고 바꾼 것도 없어요."
     else
       echo "변경 없음 — 리뷰/분석만 수행"
+      say_did "살펴봤지만 코드는 바꾸지 않았어요."
     fi
     return 0
   fi
@@ -521,20 +523,23 @@ push_and_open_pr() {
 
   push_branch
 
-  local pr_number
+  local pr_number pr_did
   pr_number=$(open_pr_number)
   if [ -z "$pr_number" ]; then
     pr_number=$(create_pr)
     if [ -n "$pr_number" ]; then
       echo "PR #${pr_number} 생성됨 (${BRANCH} → ${BASE_BRANCH})"
+      pr_did="PR #${pr_number} 을 열었어요."
     fi
   elif [ "$CLAUDE_CONTEXT_TYPE" = "issue" ]; then
     update_pr_body "$pr_number"
   fi
   if [ -z "$pr_number" ]; then
     echo "⚠ PR 을 만들지 못했어요 — 리뷰를 띄우지 않아요" >&2
+    say_did "$(changed_did) 올렸지만 PR 은 열지 못했어요."
     return 0
   fi
+  say_did "$(changed_did) ${pr_did:-PR #${pr_number} 에 올렸어요.}"
 
   write_summary "### 일꾼 (${NODE}) · PR #${pr_number}"
   start_eval_if_skills_changed "$pr_number" "$BRANCH" "$START_COMMIT"
@@ -543,6 +548,17 @@ push_and_open_pr() {
       "대시보드의 이 이슈 화면에서 「테스트와 리뷰 다시 돌리기」를 눌러 주세요."
     CLAUDE_EXIT_CODE=1
   fi
+}
+
+# 한 일 문장의 앞부분. 예: 「파일 3개를 고쳐 커밋 2개를 만들었어요.」 수정 노드는 무엇을 고쳤는지도 적는다
+changed_did() {
+  local files commits what="파일"
+  files=$(git diff --name-only "$START_COMMIT" HEAD | wc -l)
+  commits=$(git rev-list --count "${START_COMMIT}..HEAD")
+  if [ "$NODE" = "fix" ]; then
+    what="지적받은 곳을 포함해 파일"
+  fi
+  printf '%s %d개를 고쳐 커밋 %d개를 만들었어요.' "$what" "$files" "$commits"
 }
 
 push_branch() {
@@ -605,6 +621,7 @@ cancel_push() {
     label=claude-halted
   fi
   halt_pr "$CLAUDE_CONTEXT_NUMBER" "$message" "$why" "$what_person_should_do" "$label"
+  say_did "$message"
   CLAUDE_EXIT_CODE=1
   return 1
 }

@@ -1040,8 +1040,9 @@ esac
                 puts[path] = base64.b64decode(body["content"]).decode()
         self.assertEqual(sorted(puts), ["contents/logs/work/123-2.jsonl", "contents/logs/work/123-2.log"])
         log = puts["contents/logs/work/123-2.log"]
+        # 역할이 마지막에 찍은 「한 일: 」 줄은 머리말 맨 끝의 did= 칸에 실린다
         self.assertRegex(log.splitlines()[0], r"^# claude-log role=work run=123 attempt=2 target=issue#5 issue=5 status=success "
-                                              r"started=\S+Z finished=\S+Z$")
+                                              r"started=\S+Z finished=\S+Z did=파일 1개를 고쳐 커밋 1개를 만들었어요\. PR #\d+ 을 열었어요\.$")
         self.assertIn("토큰 *** 과 ***", log)
         self.assertNotIn(secret, log + puts["contents/logs/work/123-2.jsonl"])
         self.assertNotIn(github_token, log)
@@ -1075,6 +1076,8 @@ esac
         self.assertNotIn("GET pulls/", (self.sim / "calls").read_text())
         self.assertIn(" target=issue#0 status=", header(CLAUDE_CONTEXT_NUMBER="0"))
         self.assertIn(" target=- status=", header())
+        # 역할이 한 일을 찍지 않았으면 did= 칸을 뺀다
+        self.assertRegex(header(), r" finished=\S+Z$")
 
     def test_5MB_를_넘는_로그는_잘린_첫_줄을_버리고_메모는_log_에만_적는다(self):
         secret = "cut-secret-value-1234"

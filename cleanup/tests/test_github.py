@@ -67,6 +67,7 @@ class DecisionLogTest(unittest.TestCase):
             cleanup.main()
         self.assertIn("issue #4: 작업 중이라 건너뜀", out.getvalue())
         self.assertIn("정리할 것이 없어요 (이슈 1개, PR 0개 확인)", out.getvalue())
+        self.assertIn("한 일: 끝난 일이 없어 정리한 것이 없어요.", out.getvalue())
 
 
 if __name__ == "__main__":

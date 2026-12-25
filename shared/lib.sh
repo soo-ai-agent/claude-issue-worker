@@ -811,3 +811,8 @@ stop_if_usage_limit() {
 stage() {
   echo "── $*"
 }
+
+# 이 실행에서 한 일을 쉬운 한 문장으로 남긴다. save-run-log 가 마지막 「한 일: 」 줄을 로그 머리말의 did= 칸에 옮긴다
+say_did() {
+  echo "한 일: $*"
+}

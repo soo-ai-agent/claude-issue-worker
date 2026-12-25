@@ -22,9 +22,11 @@ def main() -> None:
     prs: int = close_prs_of_closed_issues()
     if not DONE:
         print(f"정리할 것이 없어요 (이슈 {issues}개, PR {prs}개 확인)")
+    print(f"한 일: {' '.join(DID) if DID else '끝난 일이 없어 정리한 것이 없어요.'}")
 
 
 DONE: list[str] = []  # 이번에 정리한 것
+DID: list[str] = []  # 한 일을 쉬운 문장으로. 로그 머리말에 실려 대시보드의 로그 목록에 보여요
 
 
 def report(line: str, done: bool = False) -> None:
@@ -103,6 +105,7 @@ def close_merged_issues() -> int:
         github_api(f"issues/{number}", method="PATCH", data={"state": "closed"})
         merged: int = next(pr["number"] for pr in closed_prs if pr["merged_at"] is not None)
         report(f"issue #{number}: PR #{merged} 이 병합돼 닫았어요", done=True)
+        DID.append(f"일이 끝난 이슈 #{number} 를 닫았어요.")
     return len(issues)
 
 
@@ -145,6 +148,7 @@ def close_prs_of_closed_issues() -> int:
         github_api(f"pulls/{pr['number']}", method="PATCH", data={"state": "closed"})
         github_api(f"git/refs/heads/{branch}", method="DELETE")
         report(f"PR #{pr['number']}: 이슈 #{issue_number} 가 닫혀 닫고 브랜치 {branch} 를 지웠어요", done=True)
+        DID.append(f"이슈가 닫힌 PR #{pr['number']} 을 닫았어요.")
     return len(prs)
 
 

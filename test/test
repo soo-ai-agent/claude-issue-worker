@@ -59,7 +59,21 @@ main() {
   push_tests
   write_test_comment
   publish_for_dashboard
+  say_did "$(did_sentence)"
   act_on_verdict
+}
+
+# 이 실행에서 한 일 한 문장. 테스터가 적은 까닭 줄이 있으면 뒤에 붙인다
+did_sentence() {
+  local wrote="테스트를 쓰고 돌"
+  if [ "$COMMAND_ONLY" = "true" ]; then
+    wrote="테스트를 돌"
+  fi
+  case "$VERDICT" in
+    PASSED) printf '%s려 통과시켰어요. %s' "$wrote" "$(read_reason /tmp/test-report.md)" ;;
+    FAILED) printf '%s렸는데 통과하지 못했어요. %s' "$wrote" "$(failure_reason)" ;;
+    *)      printf '테스트를 끝까지 돌리지 못했어요. %s' "$(read_reason /tmp/test-report.md)" ;;
+  esac
 }
 
 act_on_verdict() {

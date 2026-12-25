@@ -232,6 +232,17 @@ class DecisionLogTest(unittest.TestCase):
             dispatch.main()
         self.assertIn("issue #5: 건너뜀 — 이미 착수했고 사람 답이 없어요", err.getvalue())
         self.assertIn("issue #7: 건너뜀 — 작업 중인 이슈 #5 가 있어요", err.getvalue())
+        self.assertIn("한 일: 이슈 2개를 살펴봤지만 새로 맡길 것은 없었어요.", err.getvalue())
+
+    def test_한_일을_쉬운_한_문장으로_만든다(self):
+        import importlib.machinery
+        import importlib.util
+        loader = importlib.machinery.SourceFileLoader("dispatch", str(Path(__file__).resolve().parent.parent / "dispatch"))
+        dispatch = importlib.util.module_from_spec(importlib.util.spec_from_loader("dispatch", loader))
+        loader.exec_module(dispatch)
+        self.assertEqual(dispatch.did_sentence([35], 0, 3), "이슈 #35 를 일꾼에게 맡겼어요.")
+        self.assertEqual(dispatch.did_sentence([], 1, 1), "이슈 1개에 완료 기준을 물었어요.")
+        self.assertEqual(dispatch.did_sentence([], 0, 0), "맡길 이슈가 없었어요.")
 
 
 if __name__ == "__main__":

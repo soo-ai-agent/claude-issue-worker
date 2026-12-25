@@ -47,6 +47,7 @@ def main() -> int:
     if github_api(f"issues?labels={LIMIT_LABEL}&state=open&per_page=1") and not busy:
         busy = f"사용량 한도({LIMIT_LABEL}) 가 걸린 항목이 있어요"
     started: int = 0
+    started_numbers: list[int] = []
     asked: int = 0
 
     for issue in issues:
@@ -68,10 +69,35 @@ def main() -> int:
         start_work(issue)
         busy = f"방금 이슈 #{issue.number} 를 착수했어요"
         started += 1
+        started_numbers.append(issue.number)
         print(f"issue #{issue.number}: 착수해요", file=sys.stderr)
 
     print(f"검사 {len(issues)}건, 착수 {started}건, 질문 {asked}건", file=sys.stderr)
+    print(f"한 일: {did_sentence(started_numbers, asked, len(issues))}", file=sys.stderr)
     return 0
+
+
+def did_sentence(started: list[int], asked: int, seen: int) -> str:
+    """이 실행에서 한 일을 쉬운 한 문장으로 돌려줍니다. 로그 머리말에 실려 대시보드의 로그 목록에 보입니다.
+
+    Args:
+        started: 일꾼에게 맡긴 이슈 번호.
+        asked: 완료 기준을 물은 이슈 수.
+        seen: 살펴본 이슈 수.
+
+    Returns:
+        예: 「이슈 #35 를 일꾼에게 맡겼어요.」
+    """
+    parts: list[str] = []
+    if started:
+        parts.append(f"이슈 {', '.join(f'#{number}' for number in started)} 를 일꾼에게 맡겼어요.")
+    if asked:
+        parts.append(f"이슈 {asked}개에 완료 기준을 물었어요.")
+    if parts:
+        return " ".join(parts)
+    if seen == 0:
+        return "맡길 이슈가 없었어요."
+    return f"이슈 {seen}개를 살펴봤지만 새로 맡길 것은 없었어요."
 
 
 def read_claude_issues() -> list[Issue]:

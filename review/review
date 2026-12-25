@@ -42,7 +42,19 @@ main() {
   stage "3/3 판정 올리기 — 리뷰 코멘트, 다음 역할"
   VERDICT=$(read_verdict /tmp/review.md)
   write_review_comment
+  say_did "$(did_sentence)"
   act_on_verdict
+}
+
+# 이 실행에서 한 일 한 문장. 리뷰어가 적은 까닭 줄이 있으면 뒤에 붙인다
+did_sentence() {
+  local did
+  case "$VERDICT" in
+    APPROVED)          did="바뀐 코드를 읽고 고칠 점 없이 통과시켰어요." ;;
+    CHANGES_REQUESTED) did="바뀐 코드를 읽고 고칠 점을 찾았어요." ;;
+    *)                 did="바뀐 코드를 읽었지만 통과인지 판단하지 못했어요." ;;
+  esac
+  printf '%s %s' "$did" "$(read_reason /tmp/review.md)"
 }
 
 act_on_verdict() {
