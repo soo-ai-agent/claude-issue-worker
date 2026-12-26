@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """가짜 GitHub API. 호출을 $SIM/calls 에 적고, $SIM/comments.json 의 코멘트를 쪽 단위로 돌려줍니다."""
+import base64
 import json
 import os
 import re
@@ -45,6 +46,11 @@ elif method == "GET" and path == "pulls/18":
         "ref": os.environ.get("PR_HEAD_REF", "claude/issue-5"), "repo": {"full_name": os.environ.get("PR_HEAD_REPO", "o/r")}}}))
 elif method == "GET" and path.startswith("contents/logs/") and os.environ.get("LOG_EXISTS") == "1":
     print('{"sha": "old"}')
+elif method == "GET" and path.startswith("contents/threads/") and (sim / "large-thread.json").exists():
+    # GitHub 는 1MB 를 넘는 파일의 content 를 비워 보내고, 내용은 blob 으로만 준다
+    print('{"sha": "big", "size": 1200000, "encoding": "none", "content": ""}')
+elif method == "GET" and path == "git/blobs/big":
+    print(json.dumps({"sha": "big", "content": base64.b64encode((sim / "large-thread.json").read_bytes()).decode()}))
 elif method == "GET" and path.startswith("pulls?"):
     # OPEN_PR 를 주면 그 브랜치에 열린 PR 이 이미 있는 것으로 답한다
     print(json.dumps([{"number": int(os.environ["OPEN_PR"])}]) if os.environ.get("OPEN_PR") else "[]")

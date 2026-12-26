@@ -76,11 +76,21 @@ switch_to_workspace_branch() {
   git checkout -q -B "$CLAUDE_BRANCH" "origin/$BASE_BRANCH" || stop_with_message "브랜치를 만들지 못했어요: $CLAUDE_BRANCH"
 }
 
+# 1MB 를 넘는 대화는 내용이 비어 오므로, 같은 모양(sha, content)으로 오는 blob 으로 다시 읽는다
+read_thread_file() {
+  local large_file_sha
+  github_api GET "contents/${THREAD_PATH}?ref=${LOG_BRANCH}" > /tmp/thread-file.json 2>/dev/null || : > /tmp/thread-file.json
+  large_file_sha=$(node "$WORKSPACE_DIR/thread.js" large-file-sha /tmp/thread-file.json)
+  if [ -n "$large_file_sha" ]; then
+    github_api GET "git/blobs/${large_file_sha}" > /tmp/thread-file.json 2>/dev/null || : > /tmp/thread-file.json
+  fi
+}
+
 # 기록 브랜치의 대화 파일에 이번 차례를 넣거나 고친다. 동시에 고치면 409 가 나므로 다시 읽어 세 번까지 해 본다
 save_turn() {
   local state="$1" reply="$2" activity="$3" attempt
   for attempt in 1 2 3; do
-    github_api GET "contents/${THREAD_PATH}?ref=${LOG_BRANCH}" > /tmp/thread-file.json 2>/dev/null || : > /tmp/thread-file.json
+    read_thread_file
     if node "$WORKSPACE_DIR/thread.js" put /tmp/thread-file.json "$state" "$reply" "$activity" "$(commit_list)" \
       | github_api PUT "contents/${THREAD_PATH}" --data-binary @- >/dev/null; then
       return 0

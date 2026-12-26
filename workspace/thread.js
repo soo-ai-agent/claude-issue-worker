@@ -6,9 +6,17 @@ const TITLE_MAX_LENGTH = 60;
 const TOOL_RESULT_MAX_LENGTH = 20000;
 const REPLY_MAX_LENGTH = 4000;
 
+function readResponse(path) {
+  try {
+    return JSON.parse(fs.readFileSync(path, "utf8"));
+  } catch (error) {
+    return {};
+  }
+}
+
 function readThreadFile(path) {
   try {
-    const response = JSON.parse(fs.readFileSync(path, "utf8"));
+    const response = readResponse(path);
     const text = Buffer.from(response.content, "base64").toString("utf8");
     return { sha: response.sha, thread: JSON.parse(text) };
   } catch (error) {
@@ -106,23 +114,24 @@ function shortenToolResults(line) {
   }
 }
 
-// GitHub 는 1MB 를 넘는 파일의 content 를 비워 보내므로 sha 만 읽는다
-function readSha(path) {
-  try {
-    return JSON.parse(fs.readFileSync(path, "utf8")).sha;
-  } catch (error) {
-    return undefined;
+// GitHub 는 1MB 를 넘는 파일의 content 를 비워 보낸다
+function printLargeFileSha(path) {
+  const response = readResponse(path);
+  if (response.sha && !response.content) {
+    process.stdout.write(response.sha);
   }
 }
 
 function printLogPutBody(logPath, existingPath) {
   const lines = fs.readFileSync(logPath, "utf8").split("\n").map(shortenToolResults).filter(Boolean);
-  printPutBody("전체 기록", lines.join("\n") + "\n", readSha(existingPath));
+  printPutBody("전체 기록", lines.join("\n") + "\n", readResponse(existingPath).sha);
 }
 
 const [command, path, ...rest] = process.argv.slice(2);
 if (command === "history") {
   printHistory(readThreadFile(path).thread);
+} else if (command === "large-file-sha") {
+  printLargeFileSha(path);
 } else if (command === "put") {
   const [state, reply, activity, commitText] = rest;
   printThreadPutBody(path, state, reply, activity, commitText);
