@@ -41,7 +41,7 @@ export function buildGraph(notes: readonly BrainNote[]): BrainGraph {
       if (path === null) {
         ghostNames.set(target, ghostNames.get(target) ?? linkedName);
       } else {
-        backlinks.set(path, [...(backlinks.get(path) ?? []), note.path]);
+        backlinks.set(path, [...new Set([...(backlinks.get(path) ?? []), note.path])]);
       }
       const pair: string = [note.path, target].sort().join("\n");
       if (!edgeByPair.has(pair)) {
