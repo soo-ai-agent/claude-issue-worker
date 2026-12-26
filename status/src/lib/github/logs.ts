@@ -1,11 +1,12 @@
 import { type Query, queryOptions } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS, STALE_MS } from "@/config/refresh-interval";
-import { ApiError } from "@/lib/api-error";
+import { getOrNull } from "@/lib/api-error";
 import { fetchWorkflowRuns } from "@/lib/github/board";
 import { api } from "@/lib/api-client";
-import { getContentsPath } from "@/lib/github/contents";
+import { fetchRawText } from "@/lib/github/contents";
 import { EngineWorkflow } from "@/config/engine";
+import type { CodeTree } from "@/types/code-tree";
 import type { LogFile } from "@/types/log-file";
 import type { LogList } from "@/types/log-list";
 import type { WorkflowRun } from "@/types/github/workflow-run";
@@ -26,23 +27,21 @@ export function getLogFilePath(file: Pick<LogFile, "role" | "runId" | "attempt">
 }
 
 async function fetchLogFiles(): Promise<LogList> {
-  try {
-    const tree: { tree: { path: string; type: string; size?: number }[]; truncated?: boolean } = await api.get(`/git/trees/${LOGS_BRANCH}?recursive=1`);
-    return { files: readLogFiles(tree.tree), isCut: tree.truncated === true };
-  } catch (error) {
-    if (error instanceof ApiError && (error.status === 404 || error.status === 409)) {
-      return { files: [], isCut: false };
-    }
-    throw error;
+  const found: CodeTree | null = await getOrNull(api.get<CodeTree>(`/git/trees/${LOGS_BRANCH}?recursive=1`), [404, 409]);
+  if (found === null) {
+    return { files: [], isCut: false };
   }
+  return { files: readLogFiles(found.tree), isCut: found.truncated };
 }
 
 function fetchLogText(path: string): Promise<string> {
-  return api.getText(getContentsPath(path, LOGS_BRANCH), "application/vnd.github.raw");
+  return fetchRawText(path, LOGS_BRANCH);
 }
 
 async function fetchLogRuns(): Promise<WorkflowRun[]> {
-  return (await Promise.all(Object.values(EngineWorkflow).map((file: EngineWorkflow): Promise<readonly WorkflowRun[]> => fetchWorkflowRuns(file, LOG_RUN_COUNT)))).flat();
+  const requests: Promise<readonly WorkflowRun[]>[] = Object.values(EngineWorkflow)
+    .map((file: EngineWorkflow): Promise<readonly WorkflowRun[]> => fetchWorkflowRuns(file, LOG_RUN_COUNT));
+  return (await Promise.all(requests)).flat();
 }
 
 export function logFilesOptions() {

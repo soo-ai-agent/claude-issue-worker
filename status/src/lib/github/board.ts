@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { findPullRequest } from "@/lib/github/branch";
-import { ApiError } from "@/lib/api-error";
+import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
 import { getIssueBranch } from "@/config/dashboard";
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
@@ -27,15 +27,9 @@ const DISPATCH_WORKFLOW_FILE: string = EngineWorkflow.DISPATCH;
 const DISPATCH_RUN_COUNT: number = 10;
 
 export async function fetchWorkflowRuns(file: string, count: number): Promise<readonly WorkflowRun[]> {
-  try {
-    const list: WorkflowRunList = await api.get<WorkflowRunList>(`/actions/workflows/${encodeURIComponent(file)}/runs?per_page=${count}`);
-    return list.workflow_runs;
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
-      return [];
-    }
-    throw error;
-  }
+  const runsPath: string = `/actions/workflows/${encodeURIComponent(file)}/runs?per_page=${count}`;
+  const list: WorkflowRunList | null = await getOrNull(api.get<WorkflowRunList>(runsPath), [404]);
+  return list === null ? [] : list.workflow_runs;
 }
 
 export async function fetchRoleRuns(): Promise<WorkflowRun[]> {
@@ -44,29 +38,39 @@ export async function fetchRoleRuns(): Promise<WorkflowRun[]> {
     fetchWorkflowRuns(DISPATCH_WORKFLOW_FILE, DISPATCH_RUN_COUNT),
   ];
   const runs: WorkflowRun[] = (await Promise.all(requests)).flat();
-  return runs.toSorted((a: WorkflowRun, b: WorkflowRun): number => b.run_started_at.localeCompare(a.run_started_at));
+  return runs.toSorted((left: WorkflowRun, right: WorkflowRun): number => right.run_started_at.localeCompare(left.run_started_at));
 }
 
 function hasLabel(issue: Issue, name: string): boolean {
   return issue.labels.some((label: Label): boolean => label.name === name);
 }
 
+function isWaitingForReply(issue: Issue, pullRequests: readonly PullRequest[]): boolean {
+  return issue.state === "open"
+    && hasLabel(issue, EngineLabel.SENT)
+    && !hasLabel(issue, EngineLabel.WORKING)
+    && findPullRequest(pullRequests, getIssueBranch(issue.number)) === null;
+}
+
+async function fetchHasPersonReply(issue: Issue): Promise<boolean> {
+  return hasPersonReply(await api.get<Comment[]>(`/issues/${issue.number}/comments?per_page=100`));
+}
+
 async function fetchRepliedIssueNumbers(issues: readonly Issue[], pullRequests: readonly PullRequest[]): Promise<number[]> {
-  const candidates: Issue[] = issues.filter((issue: Issue): boolean =>
-    issue.state === "open" && hasLabel(issue, EngineLabel.SENT) && !hasLabel(issue, EngineLabel.WORKING)
-    && findPullRequest(pullRequests, getIssueBranch(issue.number)) === null);
-  const replied: boolean[] = await Promise.all(candidates.map(async (issue: Issue): Promise<boolean> =>
-    hasPersonReply(await api.get<Comment[]>(`/issues/${issue.number}/comments?per_page=100`))));
-  return candidates.filter((_issue: Issue, index: number): boolean => replied[index]).map((issue: Issue) => issue.number);
+  const waitingIssues: Issue[] = issues.filter((issue: Issue): boolean => isWaitingForReply(issue, pullRequests));
+  const hasReplies: boolean[] = await Promise.all(waitingIssues.map(fetchHasPersonReply));
+  return waitingIssues
+    .filter((_issue: Issue, index: number): boolean => hasReplies[index])
+    .map((issue: Issue): number => issue.number);
 }
 
 export async function fetchBoard(): Promise<Board> {
-  const issuesRequest: Promise<Issue[]> = api.get<Issue[]>("/issues?labels=claude&state=open&sort=created&direction=asc&per_page=100");
-  const closedIssuesRequest: Promise<Issue[]> = api.get<Issue[]>(`/issues?labels=claude&state=closed&sort=updated&direction=desc&per_page=${CLOSED_ISSUE_COUNT}`);
-  const pullRequestsRequest: Promise<PullRequest[]> = api.get<PullRequest[]>("/pulls?state=open&per_page=100");
-  const runsRequest: Promise<WorkflowRun[]> = fetchRoleRuns();
-
-  const [open, closed, pullRequests, runs]: [Issue[], Issue[], PullRequest[], WorkflowRun[]] = await Promise.all([issuesRequest, closedIssuesRequest, pullRequestsRequest, runsRequest]);
+  const [open, closed, pullRequests, runs]: [Issue[], Issue[], PullRequest[], WorkflowRun[]] = await Promise.all([
+    api.get<Issue[]>("/issues?labels=claude&state=open&sort=created&direction=asc&per_page=100"),
+    api.get<Issue[]>(`/issues?labels=claude&state=closed&sort=updated&direction=desc&per_page=${CLOSED_ISSUE_COUNT}`),
+    api.get<PullRequest[]>("/pulls?state=open&per_page=100"),
+    fetchRoleRuns(),
+  ]);
   const issues: Issue[] = [...open, ...closed].filter((issue: Issue): boolean => !("pull_request" in issue));
   return {
     issues: issues,

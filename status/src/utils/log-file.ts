@@ -1,7 +1,8 @@
 import { RoleKey } from "@/config/engine";
 import type { LogFile } from "@/types/log-file";
+import type { TreeEntry } from "@/types/tree-entry";
 
-const PATH_PATTERN: RegExp = /^logs\/([a-z]+)\/(\d+)-(\d+)\.(log|jsonl)$/;
+const LOG_PATH: RegExp = /^logs\/([a-z]+)\/(\d+)-(\d+)\.log$/;
 
 export function isRoleKey(value: string): value is RoleKey {
   return (Object.values(RoleKey) as string[]).includes(value);
@@ -11,24 +12,25 @@ export function getRunKey(file: Pick<LogFile, "runId" | "attempt">): string {
   return `${file.runId}-${file.attempt}`;
 }
 
-export function readLogFiles(entries: readonly { path: string; type: string; size?: number }[]): LogFile[] {
-  const byKey: Map<string, { role: RoleKey; runId: number; attempt: number; size: number | null; hasJsonl: boolean }> = new Map();
-  for (const entry of entries) {
-    const match: RegExpExecArray | null = entry.type === "blob" ? PATH_PATTERN.exec(entry.path) : null;
-    if (match === null || !isRoleKey(match[1])) {
-      continue;
-    }
-    const key: string = `${match[1]}/${match[2]}-${match[3]}`;
-    const file = byKey.get(key) ?? { role: match[1], runId: Number(match[2]), attempt: Number(match[3]), size: null, hasJsonl: false };
-    if (match[4] === "log") {
-      file.size = entry.size ?? 0;
-    } else {
-      file.hasJsonl = true;
-    }
-    byKey.set(key, file);
+function readLogFile(path: string, bytes: number, allPaths: ReadonlySet<string>): LogFile | null {
+  const match: RegExpExecArray | null = LOG_PATH.exec(path);
+  if (match === null || !isRoleKey(match[1])) {
+    return null;
   }
-  return [...byKey.values()]
-    .filter((file) => file.size !== null)
-    .map((file): LogFile => ({ role: file.role, runId: file.runId, attempt: file.attempt, hasJsonl: file.hasJsonl, logBytes: file.size ?? 0 }))
-    .sort((left: LogFile, right: LogFile) => right.runId - left.runId || right.attempt - left.attempt);
+  return {
+    role: match[1],
+    runId: Number(match[2]),
+    attempt: Number(match[3]),
+    hasJsonl: allPaths.has(path.replace(".log", ".jsonl")),
+    logBytes: bytes,
+  };
+}
+
+export function readLogFiles(entries: readonly TreeEntry[]): LogFile[] {
+  const files: TreeEntry[] = entries.filter((entry: TreeEntry): boolean => entry.type === "blob");
+  const paths: Set<string> = new Set(files.map((file: TreeEntry): string => file.path));
+  return files
+    .map((file: TreeEntry): LogFile | null => readLogFile(file.path, file.size ?? 0, paths))
+    .filter((log: LogFile | null): log is LogFile => log !== null)
+    .sort((left: LogFile, right: LogFile): number => right.runId - left.runId || right.attempt - left.attempt);
 }
