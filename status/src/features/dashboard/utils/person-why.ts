@@ -16,12 +16,12 @@ const MAX_ITEMS: number = 3;
 const MAX_ITEM_LENGTH: number = 160;
 
 const WHY_LINE: RegExp = /^- \*\*왜\*\*: (.+)$/m;
-const POINTS_ELSEWHERE: RegExp = /[^.]*바로 위[^.]*\.?/g;
+const SENTENCE_POINTING_ABOVE: RegExp = /[^.]*바로 위[^.]*\.?/g;
 const VERDICT_NOTE: RegExp = /\s*\(판정: [A-Z_]*\)/g;
 const LIST_ITEM: RegExp = /^(?:[-*]|\d+\.)\s+(.+)$/;
 const TABLE_DIVIDER: RegExp = /^\|[\s:|-]+\|$/;
 const NOTHING: RegExp = /^["“]?없음["”]?\.?$/;
-const BOLD: RegExp = /\*\*/g;
+const BOLD_MARK: RegExp = /\*\*/g;
 const HEADING: RegExp = /^## /m;
 
 const NOT_CHECKED: string = "➖";
@@ -32,7 +32,7 @@ export function findStopReason(body: string): string | null {
   if (line === undefined) {
     return null;
   }
-  const text: string = line.replace(POINTS_ELSEWHERE, "").replace(VERDICT_NOTE, "").trim();
+  const text: string = line.replace(SENTENCE_POINTING_ABOVE, "").replace(VERDICT_NOTE, "").trim();
   return text === "" ? null : text;
 }
 
@@ -56,14 +56,19 @@ function getRowsWithMark(section: string, mark: string): string[] {
   return section.split("\n")
     .filter((line: string): boolean => line.startsWith("|") && !TABLE_DIVIDER.test(line.trim()))
     .map((line: string): string[] => line.split("|").slice(1, -1).map((cell: string): string => cell.trim()))
-    .filter((cells: string[]): boolean => cells.length >= 2 && cells[1].includes(mark))
-    .map((cells: string[]): string => (cells[2] === undefined || cells[2] === "" ? cells[0] : `${cells[0]} — ${cells[2]}`));
+    .filter(([, result = ""]: string[]): boolean => result.includes(mark))
+    .map(([criterion, , howChecked = ""]: string[]): string => howChecked === "" ? criterion : `${criterion} — ${howChecked}`);
 }
 
 function findFirstLine(section: string): string | null {
-  const line: string | undefined = section.split("\n").map((part: string): string => part.trim())
-    .find((part: string): boolean => part !== "" && !part.startsWith("|"));
-  return line === undefined || NOTHING.test(line) ? null : line;
+  const firstLine: string | undefined = section.split("\n")
+    .map((line: string): string => line.trim())
+    .find((line: string): boolean => line !== "" && !line.startsWith("|"));
+  return firstLine === undefined || NOTHING.test(firstLine) ? null : firstLine;
+}
+
+function cutLongItem(item: string): string {
+  return item.length > MAX_ITEM_LENGTH ? `${item.slice(0, MAX_ITEM_LENGTH)}…` : item;
 }
 
 function makePersonReason(comment: Comment, tab: string | null, text: string | null, itemsTitle: string, items: readonly string[]): PersonReason | null {
@@ -73,8 +78,7 @@ function makePersonReason(comment: Comment, tab: string | null, text: string | n
   return {
     text: text,
     itemsTitle: itemsTitle,
-    items: items.slice(0, MAX_ITEMS).map((item: string): string =>
-      item.length > MAX_ITEM_LENGTH ? `${item.slice(0, MAX_ITEM_LENGTH)}…` : item),
+    items: items.slice(0, MAX_ITEMS).map(cutLongItem),
     moreCount: Math.max(0, items.length - MAX_ITEMS),
     tab: tab,
     url: comment.html_url,
@@ -89,33 +93,40 @@ function findTestReason(mark: string, itemsTitle: string, stopText: string | nul
     return makePersonReason(stopComment, null, stopText, itemsTitle, []);
   }
   const resultSection: string = getSectionText(report.body, RESULT_SECTION_TITLE);
-  const marked: string[] = getRowsWithMark(resultSection, mark);
-  const items: string[] = marked.length > 0 || mark === NOT_CHECKED ? marked : getListItems(getSectionText(report.body, "실패 원인"));
+  const rows: string[] = getRowsWithMark(resultSection, mark);
+  const isFailedRowMissing: boolean = mark === NOT_PASSED && rows.length === 0;
+  const items: string[] = isFailedRowMissing ? getListItems(getSectionText(report.body, "실패 원인")) : rows;
   return makePersonReason(report, "test", stopText ?? findFirstLine(resultSection), itemsTitle, items);
 }
 
 function findReviewReason(section: string, itemsTitle: string, stopText: string | null, stopComment: Comment, comments: readonly Comment[]): PersonReason | null {
   const report: Comment | undefined = comments.findLast(isReviewComment);
-  return report === undefined
-    ? makePersonReason(stopComment, null, stopText, itemsTitle, [])
-    : makePersonReason(report, "review", stopText, itemsTitle, getListItems(getSectionText(report.body, section)));
+  if (report === undefined) {
+    return makePersonReason(stopComment, null, stopText, itemsTitle, []);
+  }
+  return makePersonReason(report, "review", stopText, itemsTitle, getListItems(getSectionText(report.body, section)));
 }
 
-const OLD_CI_NAMES: RegExp = /\(([^)]+)\)/;
-const OLD_FILES: RegExp = /: (.+)$/;
+const CI_NAMES_IN_OLD_STOP: RegExp = /\(([^)]+)\)/;
+const FILES_IN_OLD_STOP: RegExp = /: (.+)$/;
+
+function readOldStopItems(stopComment: Comment, pattern: RegExp, separator: string): string[] {
+  const firstLine: string = stopComment.body.split("\n")[0];
+  return pattern.exec(firstLine)?.[1].split(separator) ?? [];
+}
 
 export function findPersonReason(cause: PersonCause, reasonComment: Comment | null, comments: readonly Comment[]): PersonReason | null {
   if (reasonComment === null) {
     return null;
   }
   if (cause === PersonCause.NO_CHANGE) {
-    return makePersonReason(reasonComment, null, null, "일꾼이 하지 못했다고 적은 것", getListItems(getSectionText(reasonComment.body, "못 한 것")).map((item: string): string => item.replace(BOLD, "")));
+    const undoneItems: string[] = getListItems(getSectionText(reasonComment.body, "못 한 것")).map((item: string): string => item.replace(BOLD_MARK, ""));
+    return makePersonReason(reasonComment, null, null, "일꾼이 하지 못했다고 적은 것", undoneItems);
   }
   if (!isStopComment(reasonComment)) {
     return null;
   }
   const stopText: string | null = findStopReason(reasonComment.body);
-  const firstLine: string = reasonComment.body.split("\n")[0] ?? "";
   switch (cause) {
     case PersonCause.TEST_UNKNOWN:
       return findTestReason(NOT_CHECKED, "확인하지 못한 것", stopText, reasonComment, comments);
@@ -127,9 +138,9 @@ export function findPersonReason(cause: PersonCause, reasonComment: Comment | nu
     case PersonCause.REVIEW_UNKNOWN:
       return findReviewReason("확인하지 못한 것", "확인하지 못한 것", stopText, reasonComment, comments);
     case PersonCause.CI_ROUNDS:
-      return makePersonReason(reasonComment, "pr", stopText, "통과하지 못한 검사", stopText === null ? (OLD_CI_NAMES.exec(firstLine)?.[1].split(", ") ?? []) : []);
+      return makePersonReason(reasonComment, "pr", stopText, "통과하지 못한 검사", stopText === null ? readOldStopItems(reasonComment, CI_NAMES_IN_OLD_STOP, ", ") : []);
     case PersonCause.FORBIDDEN_FILES:
-      return makePersonReason(reasonComment, null, stopText, "손대려던 파일", stopText === null ? (OLD_FILES.exec(firstLine)?.[1].split(" ") ?? []) : []);
+      return makePersonReason(reasonComment, null, stopText, "손대려던 파일", stopText === null ? readOldStopItems(reasonComment, FILES_IN_OLD_STOP, " ") : []);
     default:
       return makePersonReason(reasonComment, null, stopText, "", []);
   }

@@ -172,7 +172,10 @@ export function findPersonActionPath(action: PersonAction, issueNumber: number):
   if (action === PersonAction.LOGS) {
     return LOGS_PATH;
   }
-  return action === PersonAction.SETTINGS ? `${TESTS_PATH}/settings` : null;
+  if (action === PersonAction.SETTINGS) {
+    return `${TESTS_PATH}/settings`;
+  }
+  return null;
 }
 
 function getGuideByCause(cause: PersonCause): PersonGuide {
@@ -186,7 +189,10 @@ export function findPersonGuide(state: StageState): PersonGuide | null {
   if (state.progress === Progress.LIMITED) {
     return getGuideByCause(PersonCause.LIMIT);
   }
-  return state.progress === Progress.WAITING && state.stage === Stage.MERGE ? getGuideByCause(PersonCause.MERGE) : null;
+  if (state.progress === Progress.WAITING && state.stage === Stage.MERGE) {
+    return getGuideByCause(PersonCause.MERGE);
+  }
+  return null;
 }
 
 // 엔진이 남기는 문구와 같아야 한다. 예전 문구도 GitHub 에 남아 있어 함께 읽는다.
@@ -205,8 +211,10 @@ const STOP_PATTERNS: readonly (readonly [RegExp, PersonCause])[] = [
   [/끝까지 가지 못했어요|비교하지 못|push 하지 못했어요|올리지 못해/, PersonCause.CHECK_FAILED],
 ];
 
+const WARNING_MARK: RegExp = /^(?:⚠️|\s)+/u;
+
 export function findStopGuide(body: string): PersonGuide | null {
-  const firstLine: string = (body.split("\n")[0] ?? "").replace(/^(?:⚠️|\s)+/u, "");
+  const firstLine: string = body.split("\n")[0].replace(WARNING_MARK, "");
   for (const [pattern, cause] of STOP_PATTERNS) {
     const match: RegExpExecArray | null = pattern.exec(firstLine);
     if (match !== null) {
@@ -227,25 +235,27 @@ export function findGuideWithReason(state: StageState, comments: readonly Commen
     return null;
   }
   if (guide.cause === PersonCause.LIMIT) {
-    return { guide: guide, reasonComment: comments.findLast((comment: Comment): boolean => comment.body.startsWith(LIMIT_START)) ?? null, reason: null };
+    const limitComment: Comment | null = comments.findLast((comment: Comment): boolean => comment.body.startsWith(LIMIT_START)) ?? null;
+    return { guide: guide, reasonComment: limitComment, reason: null };
   }
   const guideWithoutReason: PersonGuideWithReason = { guide: guide, reasonComment: null, reason: null };
   if (guide.cause !== PersonCause.HALTED && guide.cause !== PersonCause.NOT_STARTED) {
     return guideWithoutReason;
   }
-  const last: Comment | undefined = comments.findLast((comment: Comment): boolean =>
+  const lastComment: Comment | undefined = comments.findLast((comment: Comment): boolean =>
     isStopComment(comment) || comment.body.startsWith(QUESTION_START) || comment.body.startsWith(RESULT_START));
-  if (last === undefined) {
+  if (lastComment === undefined) {
     return guideWithoutReason;
   }
-  if (isStopComment(last)) {
-    const narrowed: PersonGuide = findStopGuide(last.body) ?? guide;
-    return { guide: narrowed, reasonComment: last, reason: findPersonReason(narrowed.cause, last, comments) };
+  if (isStopComment(lastComment)) {
+    const narrowed: PersonGuide = findStopGuide(lastComment.body) ?? guide;
+    return { guide: narrowed, reasonComment: lastComment, reason: findPersonReason(narrowed.cause, lastComment, comments) };
   }
   if (guide.cause === PersonCause.HALTED) {
     return guideWithoutReason;
   }
-  return last.body.startsWith(QUESTION_START)
-    ? { guide: getGuideByCause(PersonCause.QUESTION), reasonComment: last, reason: null }
-    : { guide: getGuideByCause(PersonCause.NO_CHANGE), reasonComment: null, reason: findPersonReason(PersonCause.NO_CHANGE, last, comments) };
+  if (lastComment.body.startsWith(QUESTION_START)) {
+    return { guide: getGuideByCause(PersonCause.QUESTION), reasonComment: lastComment, reason: null };
+  }
+  return { guide: getGuideByCause(PersonCause.NO_CHANGE), reasonComment: null, reason: findPersonReason(PersonCause.NO_CHANGE, lastComment, comments) };
 }

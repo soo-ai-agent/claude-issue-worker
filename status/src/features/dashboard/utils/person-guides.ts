@@ -14,21 +14,27 @@ export function getCardsNeedingComments(cards: readonly IssueCard[]): IssueCard[
   });
 }
 
+function findCardGuide(card: IssueCard, comments: PersonComments | undefined): PersonGuideWithReason | null {
+  if (comments !== undefined) {
+    return findGuideWithReason(card.state, mergeAllComments(comments));
+  }
+  const guide: PersonGuide | null = findPersonGuide(card.state);
+  return guide === null ? null : { guide: guide, reasonComment: null, reason: null };
+}
+
 export function makePersonGuides(cards: readonly IssueCard[], cardsToRead: readonly IssueCard[], comments: readonly (PersonComments | undefined)[]): Map<number, PersonGuideWithReason> {
+  const commentsByIssue: Map<number, PersonComments | undefined> = new Map();
+  for (const [index, card] of cardsToRead.entries()) {
+    commentsByIssue.set(card.issue.number, comments[index]);
+  }
+
   const guides: Map<number, PersonGuideWithReason> = new Map();
   for (const card of cards) {
-    const guide: PersonGuide | null = findPersonGuide(card.state);
+    const guide: PersonGuideWithReason | null = findCardGuide(card, commentsByIssue.get(card.issue.number));
     if (guide !== null) {
-      guides.set(card.issue.number, { guide: guide, reasonComment: null, reason: null });
+      guides.set(card.issue.number, guide);
     }
   }
-  cardsToRead.forEach((card: IssueCard, index: number): void => {
-    const personComments: PersonComments | undefined = comments[index];
-    const narrowed: PersonGuideWithReason | null = personComments === undefined ? null : findGuideWithReason(card.state, mergeAllComments(personComments));
-    if (narrowed !== null) {
-      guides.set(card.issue.number, narrowed);
-    }
-  });
   return guides;
 }
 
