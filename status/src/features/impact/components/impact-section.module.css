@@ -1,0 +1,147 @@
+/* 요약, 안내, 단계 표, 파일 목록을 위아래로 쌓는다 */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* 요약 한 줄과 배지. 좁으면 배지가 아래로 내려간다 */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 주의 안내. 색만으로 알리지 않게 글머리 표시를 둔다 */
+.notice {
+  margin: 0;
+  padding: 10px var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--warn-dot) 35%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--warn-soft);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice > p:first-child::before,
+p.notice::before {
+  margin-right: 6px;
+  color: var(--warn);
+  content: "ⓘ" / "";
+}
+
+.reasons {
+  margin: var(--space-1) 0 0;
+  padding-left: 20px;
+}
+
+.notice .fold {
+  margin-top: var(--space-2);
+}
+
+.none {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+/* 표의 첫 칸(몇 단계)은 줄 머리. 머리 칸의 회색 바탕을 지우고 문구 색으로 둔다 */
+.hop,
+.hop:first-child {
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 20px;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* 접는 칸. 단계마다 하나, 풀지 못한 import 에 하나 */
+.fold {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.fold summary {
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.fold summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+  border-radius: var(--radius-md);
+}
+
+.paths {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-2);
+  font-size: 12.5px;
+  line-height: 20px;
+  list-style: none;
+}
+
+.paths li {
+  padding: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.paths code {
+  color: var(--data);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.arrow {
+  color: var(--ink-3);
+}
+
+/* 테스트 파일 표시. 글자로 알리고 테두리로 눈에 띄게 한다 */
+.test {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.rest {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-2);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* 마지막 줄은 표 테두리와 겹치지 않게 밑줄을 뺀다(td 는 data-table 이 뺀다) */
+tr:last-child > .hop {
+  border-bottom: 0;
+}

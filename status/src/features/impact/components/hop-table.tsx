@@ -1,0 +1,33 @@
+import type { JSX } from "react";
+
+import tableStyles from "@/components/ui/data-table.module.css";
+import type { ImpactHop } from "@/features/impact/types/impact-hop";
+import styles from "./impact-section.module.css";
+
+/** 단계마다 영향 받는 파일 수, 그중 테스트 수, 누적을 보여 주는 표입니다. */
+export function HopTable({hops}: { hops: readonly ImpactHop[] }): JSX.Element {
+  return (
+    <div className={tableStyles.scroll}>
+      <table className={tableStyles.table} aria-label="단계별 영향 받는 파일 수">
+        <thead>
+          <tr>
+            <th scope="col">단계</th>
+            <th scope="col">파일</th>
+            <th scope="col">테스트</th>
+            <th scope="col">누적</th>
+          </tr>
+        </thead>
+        <tbody>
+          {hops.map((hop: ImpactHop): JSX.Element => (
+            <tr key={hop.hop}>
+              <th scope="row" className={styles.hop}><span className="data">{hop.hop}</span>단계</th>
+              <td>{hop.files}</td>
+              <td>{hop.tests}</td>
+              <td>{hop.total}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
