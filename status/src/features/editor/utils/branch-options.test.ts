@@ -1,0 +1,14 @@
+import { expect, it } from "vitest";
+
+import { type BranchOption, branchOptionsOf } from "@/features/editor/utils/branch-options";
+import type { Issue } from "@/types/github/issue";
+
+const ISSUES: readonly Issue[] = [{ number: 3, title: "열린 일", state: "open" }, { number: 2, title: "닫힌 일", state: "closed" }] as Issue[];
+const labels = (current: number | null): string[] => branchOptionsOf(ISSUES, current).map((option: BranchOption) => option.label);
+
+it("열린 이슈만 고르게 하고, 보고 있는 닫힌 이슈는 맨 앞에 넣는다", () => {
+  expect(labels(null)).toEqual(["이슈 #3 작업 중인 코드 — 열린 일"]);
+  expect(labels(3)).toEqual(["이슈 #3 작업 중인 코드 — 열린 일"]);
+  expect(labels(2)).toEqual(["이슈 #2 의 코드 — 닫힌 일", "이슈 #3 작업 중인 코드 — 열린 일"]);
+  expect(labels(9)).toEqual(["이슈 #9 의 코드", "이슈 #3 작업 중인 코드 — 열린 일"]);
+});

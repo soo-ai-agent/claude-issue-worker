@@ -1,0 +1,29 @@
+import { expect, it } from "vitest";
+
+import { changedPathsOf, entriesWithin, filePathsOf, pathAfterClose, tabPathsOf } from "@/features/editor/utils/file-list";
+import type { ChangedFile } from "@/types/changed-file";
+import type { TreeEntry } from "@/types/tree-entry";
+
+const ENTRIES: readonly TreeEntry[] = [
+  { path: "src", type: "tree" }, { path: "src/a.ts", type: "blob" }, { path: "src/b.ts", type: "blob" }, { path: "docs", type: "tree" },
+] as TreeEntry[];
+const KNOWN: ReadonlySet<string> = filePathsOf(ENTRIES);
+
+it("폴더는 파일 경로에 넣지 않고, 지워진 파일은 바뀐 파일에 넣지 않는다", () => {
+  expect([...KNOWN]).toEqual(["src/a.ts", "src/b.ts"]);
+  expect([...changedPathsOf([{ filename: "src/b.ts" }, { filename: "gone.ts" }] as ChangedFile[], KNOWN)]).toEqual(["src/b.ts"]);
+});
+
+it("고른 파일과 그 파일이 든 폴더만 남긴다", () => {
+  expect(entriesWithin(ENTRIES, new Set(["src/a.ts"])).map((entry: TreeEntry) => entry.path)).toEqual(["src", "src/a.ts"]);
+});
+
+it("탭은 연 순서대로 겹치지 않게 둔다", () => {
+  expect(tabPathsOf(["src/b.ts", "gone.ts"], ["src/b.ts"], "src/a.ts", KNOWN)).toEqual(["src/b.ts", "src/a.ts"]);
+});
+
+it("탭을 닫으면 그 자리에 온 탭을, 마지막이었으면 앞 탭을 고른다", () => {
+  expect(pathAfterClose(["a", "b", "c"], "b")).toBe("c");
+  expect(pathAfterClose(["a", "b", "c"], "c")).toBe("b");
+  expect(pathAfterClose(["a"], "a")).toBeNull();
+});
