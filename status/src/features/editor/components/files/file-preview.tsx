@@ -17,7 +17,6 @@ import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
 
 interface FilePreviewProps {
-  // 커밋 칸이 사라져 갈 곳을 잃은 키보드 포커스를 이 칸으로 데려온다
   readonly sectionRef: RefObject<HTMLElement | null>;
   readonly view: Extract<WorkbenchView, { readonly status: "success" }>;
   readonly detail: IssueDetail | null;
@@ -25,12 +24,10 @@ interface FilePreviewProps {
   readonly parts: FilesParts;
 }
 
-/** 오른쪽의 파일 칸입니다. 위에 열어 둔 파일의 탭, 아래에 고른 파일을 그려요. */
 export function FilePreview({sectionRef, view, detail, fold, parts}: FilePreviewProps): JSX.Element {
   return (
     <section ref={sectionRef} className={styles.preview} tabIndex={-1} aria-label="파일 내용">
       <div className={styles.tabBar}>
-        {/* 목록을 접어도 이 버튼은 편집 칸 안에 남아 다시 펼 수 있고, 키보드 포커스도 그대로다 */}
         <Button className={styles.fold} aria-expanded={!fold.isFolded} aria-controls="files-list" onClick={fold.toggle}>
           <Icon name={fold.isFolded ? IconName.UNFOLD : IconName.FOLD} />
           {fold.isFolded ? "파일 목록 펴기" : "파일 목록 접기"}
@@ -45,7 +42,6 @@ export function FilePreview({sectionRef, view, detail, fold, parts}: FilePreview
             <EmptyState
               compact
               title="파일 목록에서 파일을 골라 주세요."
-              // 접어 둔 목록은 화면에 없으니 펴는 곳을 알려 준다. 좁은 화면은 목록을 접지 않아 CSS 가 이 말을 숨긴다
               description={fold.isFolded ? <span className={styles.foldHint}>파일 목록은 위의 「파일 목록 펴기」로 펼 수 있어요.</span> : undefined}
             />
           </div>
@@ -76,7 +72,6 @@ export function FilePreview({sectionRef, view, detail, fold, parts}: FilePreview
       {view.openFile.kind === "file" && view.openFile.view !== CodeView.IMPACT && view.openFile.canShow
         ? (
           <FileText
-            // 파일을 바꾸면 적던 요청 글과 편집 칸의 되돌리기 기록을 비운다
             key={view.openFile.entry.path}
             detail={detail}
             codeRef={view.codeRef}

@@ -17,10 +17,8 @@ describe("parseDraftSet", () => {
   });
 
   it("저장소와 이슈마다 열쇠가 다르다", () => {
-    // 이슈의 작업 브랜치는 예전 열쇠(이슈 번호)와 같다. 저장해 둔 수정을 잃지 않는다
     expect(draftKey("o/r", "claude/issue-3")).toBe("claude-dashboard:drafts:o/r:3");
     expect(draftKey("o/r", "main")).toBe("claude-dashboard:drafts:o/r:branch:main");
-    // 이름이 숫자인 브랜치도 이슈의 열쇠와 겹치지 않는다
     expect(draftKey("o/r", "3")).not.toBe(draftKey("o/r", "claude/issue-3"));
   });
 });
@@ -91,7 +89,6 @@ describe("decodeSource", () => {
   });
 
   it("UTF-8 이 아닌 글(EUC-KR)은 보여 주되 고치지 못하게 한다", () => {
-    // "// 한글" 의 EUC-KR 바이트. 그대로 올리면 한글이 � 로 바뀐 채 커밋된다
     const source = decodeSource(bytes(0x2f, 0x2f, 0x20, 0xc7, 0xd1, 0xb1, 0xdb, 0x0a));
     expect(source.text).toContain("\uFFFD");
     expect(source.editBlock).toContain("UTF-8 이 아니에요");

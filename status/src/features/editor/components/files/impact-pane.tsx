@@ -15,7 +15,6 @@ interface ImpactPaneProps {
   readonly renderImpact: (slot: ImpactSlot) => ReactNode;
 }
 
-/** 「영향 범위」입니다. 이 파일만 볼지 내가 고친 파일을 모두 볼지 고르고, 그 파일들에서 번지는 범위를 그려요. */
 export function ImpactPane({view, path, detail, renderImpact}: ImpactPaneProps): JSX.Element {
   const paths: readonly string[] = view.address.isAll && view.draftPaths.length > 0 ? view.draftPaths : [path];
   const isOnlyThisEdited: boolean = view.draftPaths.length === 1 && view.lists.editedPaths.has(path);
@@ -38,7 +37,6 @@ export function ImpactPane({view, path, detail, renderImpact}: ImpactPaneProps):
         )}
       {renderImpact({
         pr: detail?.pullRequest?.number ?? null,
-        // 기본 브랜치에는 제 PR 이 없다
         isBorrowed: detail === null,
         codeRef: view.codeRef,
         paths: paths,

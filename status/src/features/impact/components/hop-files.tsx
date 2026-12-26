@@ -5,7 +5,6 @@ import type { ImpactFile } from "@/features/impact/types/impact-file";
 import type { ImpactGroup } from "@/features/impact/types/impact-group";
 import styles from "./impact-section.module.css";
 
-/** 한 단계에서 영향 받는 파일 목록입니다. 접고 펼 수 있어요. */
 export function HopFiles({group, isOpen}: { group: ImpactGroup; isOpen: boolean }): JSX.Element {
   const isCut: boolean = group.files.length < group.hop.files;
   return (

@@ -13,25 +13,17 @@ import styles from "./file-impact.module.css";
 
 interface SpreadViewProps {
   readonly graph: ImportGraph;
-  // 빌려 보는 표를 만든 PR. 제 PR 의 표면 null
   readonly borrowedPr: number | null;
-  // 화면이 보여 주는 커밋. 표를 만든 커밋과 다르면 알린다
   readonly codeRef: string;
-  // 가운데에 둘 파일(고치거나 보고 있는 파일)들
   readonly paths: readonly string[];
-  // 그 가운데 아직 올리지 않은 수정이 있는 파일이 있는지
   readonly isDirty: boolean;
-  // 이 커밋의 파일 목록. 표에서 온 경로는 여기에 있을 때만 링크로 그린다
   readonly knownPaths: ReadonlySet<string>;
-  // 파일을 여는 주소
   readonly hrefOf: (path: string) => string;
 }
 
-/** 고른 파일에서 번지는 범위를 요약, 알림, 그림, 단계별 표와 목록으로 그립니다. */
 export function SpreadView({graph, borrowedPr, codeRef, paths, isDirty, knownPaths, hrefOf}: SpreadViewProps): JSX.Element {
   const view: SpreadViewModel = useSpreadView(graph, paths, graph.sha !== codeRef || isDirty || borrowedPr !== null);
   return (
-    // 두 CSS 모듈의 클래스를 함께 건다. 쌓는 간격은 영향 범위 구획과 같고, 바깥 여백만 이 화면의 것이다
     <div className={`${sectionStyles.stack} ${styles.body}`}>
       {paths.length > 1
         ? (
@@ -94,7 +86,6 @@ export function SpreadView({graph, borrowedPr, codeRef, paths, isDirty, knownPat
               <ul className={styles.legend} aria-label="범례">
                 <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><rect className={styles.start} x={-7} y={-7} width={14} height={14} rx={3} /></svg>네모: 고치는 파일</li>
                 <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><circle className={styles.file} cx={0} cy={0} r={6} /></svg>동그라미: 영향 받는 파일</li>
-                {/* 그림에 없는 모양은 범례에도 두지 않는다(한도에 걸려 테스트가 하나도 안 그려졌을 때) */}
                 {view.hasTestDot
                   ? <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><path className={styles.test} d="M0,-7 L7,6 L-7,6 z" /></svg>세모: 영향 받는 테스트</li>
                   : <></>}

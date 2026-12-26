@@ -5,7 +5,6 @@ import type { LineHistoryView } from "@/features/editor/types/line-history-view"
 import { getErrorMessage } from "@/lib/error-message";
 import styles from "./code-editor.module.css";
 
-/** 「줄마다 고친 때 보기」를 켜고 끕니다. 켜면 읽는 중인지, 읽지 못했는지, 어떻게 보는지를 옆에 적어요. */
 export function LineHistoryToggle({history}: { history: LineHistoryView }): JSX.Element {
   return (
     <div className={styles.history}>

@@ -6,7 +6,6 @@ import type { Impact } from "@/features/impact/types/impact";
 export type ImpactSectionView =
   | { readonly status: "pending" }
   | { readonly status: "error"; readonly error: Error }
-  // 테스터가 영향 범위를 올리지 않았다
   | { readonly status: "none" }
   | { readonly status: "success"; readonly impact: Impact };
 

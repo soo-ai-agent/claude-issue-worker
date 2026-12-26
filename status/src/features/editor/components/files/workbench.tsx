@@ -18,14 +18,11 @@ import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
 
 interface WorkbenchProps {
-  // 보는 브랜치. 커밋도 여기에 올린다
   readonly branch: string;
-  // 그 브랜치가 이슈의 작업 브랜치면 그 이슈. 기본 브랜치면 null
   readonly detail: IssueDetail | null;
   readonly parts: FilesParts;
 }
 
-/** 브랜치 하나의 파일을 열어 보고 고치는 자리입니다. 위에 안내와 커밋 칸, 아래에 파일 나무와 편집 칸을 그려요. */
 export function Workbench({branch, detail, parts}: WorkbenchProps): JSX.Element {
   const view: WorkbenchView = useWorkbench(branch, detail, parts);
   const fold: ListFold = useListFold();

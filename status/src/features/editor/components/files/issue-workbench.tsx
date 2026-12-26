@@ -8,7 +8,6 @@ import { Workbench } from "@/features/editor/components/files/workbench";
 import { type IssueWorkbenchView, useIssueWorkbench } from "@/features/editor/hooks/use-issue-workbench";
 import type { FilesParts } from "@/features/editor/types/files-parts";
 
-/** 이슈를 읽어 그 이슈의 작업 브랜치를 엽니다. */
 export function IssueWorkbench({issueNumber, parts}: { issueNumber: number; parts: FilesParts }): JSX.Element {
   const view: IssueWorkbenchView = useIssueWorkbench(issueNumber);
   if (view.status === "pending") {

@@ -7,7 +7,6 @@ import { rangeLabel } from "@/utils/line-range";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "./files.module.css";
 
-/** 이 이슈에 남긴 코드 수정 요청입니다. 코멘트에서 읽은 글이라 글로만 그려요. 누르면 그 파일과 줄로 가요. */
 export function SentRequests({branch, requests}: { branch: string | null; requests: readonly SentRequest[] }): JSX.Element {
   if (requests.length === 0) {
     return <></>;
@@ -18,7 +17,6 @@ export function SentRequests({branch, requests}: { branch: string | null; reques
       <ul>
         {requests.map((request: SentRequest): JSX.Element => (
           <li key={request.url}>
-            {/* jump 는 주소가 지금과 같아도 그 줄로 화면을 옮기라는 표시다 */}
             <Link className={styles.request} to={codePath(branch, request.path, request.range)} state={{ jump: true }}>
               <span className={styles.where}>
                 <code className="data">{request.path}</code> <span className="data">{rangeLabel(request.range)}</span>

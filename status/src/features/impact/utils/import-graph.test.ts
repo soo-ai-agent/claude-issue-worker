@@ -8,7 +8,6 @@ import { importGraphOf, importGraphOfText, layoutRings, spreadAngles, spreadFrom
 
 const SHA: string = "a".repeat(40);
 
-// a ← b ← b.test, a ← c, style.css ← c. 엔진(shared/impact.js 의 graph)이 내는 모양
 function json(over: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     version: 1, sha: SHA, files: ["a.ts", "b.test.ts", "b.ts", "c.ts", "style.css"],
@@ -97,7 +96,6 @@ describe("spreadFrom", () => {
     expect(spreadFrom(graph({ ambient: [0] }), ["a.ts"]).reasons[0]).toContain("전역 선언");
     expect(spreadFrom(graph(), ["package.json"]).reasons.join()).toContain("설정 파일");
     expect(spreadFrom(graph({ brokenConfigs: 1, unparsed: 2, hidden: 3 }), ["c.ts"]).reasons).toHaveLength(3);
-    // 영향 범위 안 파일(c.ts)의 못 푼 import 는 세지 않고, 밖(b.test.ts 는 a 에서 닿지만 style.css 에서는 안 닿는다)의 것만 센다
     const misses: ImportGraph = graph({ unresolved: [[1, 2], [3, 1]] });
     expect(spreadFrom(misses, ["a.ts"]).reasons).toEqual([]);
     expect(spreadFrom(misses, ["style.css"]).reasons.join()).toContain("풀지 못한 import 가 2건");
@@ -131,7 +129,6 @@ describe("layoutRings", () => {
   });
 
   it("2단계부터는 거쳐 온 파일의 각도 가까이에 놓아 선이 원을 가로지르지 않게 한다", () => {
-    // p0~p7 여덟 파일이 a 를 가져다 쓰고, 그 가운데 p5 만 자식 셋(x, y, z)을 가진다
     const names: string[] = ["a.ts", ...Array.from({ length: 8 }, (_, index: number) => `p${index}.ts`), "x.ts", "y.ts", "z.ts"];
     const fan: ImportGraph = graph({
       files: names,
@@ -143,7 +140,6 @@ describe("layoutRings", () => {
       const dot: RingDot = layout.dots.find((item: RingDot) => item.path === path) as RingDot;
       return Math.atan2(dot.y, dot.x);
     };
-    // 가운데 자식은 부모와 같은 각도, 형제는 그 양옆
     expect(angle("y.ts")).toBeCloseTo(angle("p5.ts"), 5);
     for (const child of ["x.ts", "z.ts"]) {
       expect(Math.abs(angle(child) - angle("p5.ts"))).toBeLessThan(0.2);

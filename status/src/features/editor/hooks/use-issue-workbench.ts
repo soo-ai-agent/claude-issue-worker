@@ -6,7 +6,6 @@ import type { IssueDetail } from "@/types/issue-detail";
 
 export type IssueWorkbenchView =
   | { readonly status: "pending" }
-  // 이 저장소에 없는 이슈다
   | { readonly status: "missing" }
   | { readonly status: "error"; readonly error: Error }
   | { readonly status: "success"; readonly detail: IssueDetail };

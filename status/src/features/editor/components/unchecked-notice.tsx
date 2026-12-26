@@ -8,25 +8,14 @@ import styles from "./commit-panel.module.css";
 
 interface UncheckedNoticeProps {
   readonly detail: IssueDetail;
-  // 테스트와 리뷰를 거치지 않은 맨 앞 커밋
   readonly sha: string;
-  // 이 브라우저에서 방금 올린 커밋이면 true. 아니면 리뷰 표식으로 알아낸 것이다(누가 올렸는지 모른다)
   readonly isMine: boolean;
-  // 뜰 때 키보드 포커스를 데려올지. 커밋을 올린 바로 뒤에만 켠다(커밋 칸이 사라져 포커스가 갈 곳을 잃는다)
   readonly focusOnShow?: boolean;
-  // 안내를 닫는 길. 내가 올린 커밋의 안내에만 있다
   readonly onDismiss?: () => void;
 }
 
-/**
- * 맨 앞 커밋이 아직 테스트와 리뷰를 거치지 않았다고 알립니다. 「파일」 화면(이슈의 작업 브랜치를 볼 때)과 이슈의 「PR」 탭이 함께 써요.
- *
- * 엔진은 사람이 작업 브랜치에 직접 올린 커밋에 테스터와 리뷰어를 다시 돌리지 않아요(템플릿 워크플로에 pull_request 트리거가 없어요).
- * PR 의 통과 라벨도 그대로 남으므로, 여기서 그 사실과 다시 돌리는 길을 알려요.
- */
 export function UncheckedNotice({detail, sha, isMine, focusOnShow = false, onDismiss}: UncheckedNoticeProps): JSX.Element {
   const sectionRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
-  // 뜰 때의 값만 본다. 뜬 뒤에 바뀌어도 포커스를 다시 옮기지 않는다
   const focusOnShowRef: RefObject<boolean> = useRef<boolean>(focusOnShow);
   useEffect((): void => {
     if (focusOnShowRef.current) {

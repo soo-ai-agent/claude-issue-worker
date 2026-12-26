@@ -16,8 +16,7 @@ interface LoadedEditor {
   readonly default: (props: CodeEditorProps) => JSX.Element;
 }
 
-// 편집 칸은 CodeMirror 를 함께 싣고 있어 「파일」에서 파일을 열 때만 받는다
-// 배포 뒤 예전 화면이 지워진 조각을 찾는 경우처럼 편집 칸을 받지 못하면, 화면 전체를 깨뜨리지 않고 그 자리에만 알린다
+// 새로 배포하면 예전 화면이 찾는 코드 조각이 지워져 import 가 실패할 수 있다
 async function loadEditor(): Promise<LoadedEditor> {
   try {
     return { default: (await import("@/features/editor/components/code-editor")).CodeEditor };
@@ -30,12 +29,10 @@ const CodeEditor: LazyExoticComponent<(props: CodeEditorProps) => JSX.Element> =
 
 interface FileTextProps extends FileTextInput {
   readonly jumpKey: string | undefined;
-  // 고칠 수 없는 까닭(닫힌 이슈, 고치면 깨지는 파일, 커밋을 올리는 중). 고칠 수 있으면 null
   readonly readOnlyReason: string | null;
   readonly renderRequestForm: (slot: CodeRequestSlot) => ReactNode;
 }
 
-/** 파일의 글을 읽어 편집 칸 하나에 그립니다. 고칠 수 없으면 같은 칸이 읽기 전용이에요. 「바뀐 곳」이면 원본과 내 수정의 차이를 그려요. */
 export function FileText({jumpKey, readOnlyReason, renderRequestForm, ...input}: FileTextProps): JSX.Element {
   const view: FileTextView = useFileText(input);
   if (view.status === "pending") {

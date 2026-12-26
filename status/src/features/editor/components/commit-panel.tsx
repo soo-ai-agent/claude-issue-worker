@@ -9,19 +9,10 @@ import { type CommitPanelInput, type CommitPanelView, useCommitPanel } from "@/f
 import styles from "./commit-panel.module.css";
 
 interface CommitPanelProps extends CommitPanelInput {
-  // 파일을 여는 주소. isDiff 가 true 면 「바뀐 곳」으로 연다
   readonly hrefOf: (path: string, isDiff: boolean) => string;
-  // 고친 파일 모두의 영향 범위를 보는 주소
   readonly impactHref: string;
 }
 
-/**
- * 내가 고친 파일을 모아 커밋 하나로 올리는 칸입니다. 고친 파일이 있을 때만 보여요.
- *
- * 올릴 곳은 화면이 보여 주는 브랜치예요: 이슈의 작업 브랜치(claude/issue-N)이거나 기본 브랜치.
- * 기본 브랜치는 테스트와 리뷰 없이 바로 반영되므로 올리기 전에 한 번 더 확인받아요. 커밋 메시지는 이 저장소의 규칙(<type>:<제목>)에 맞게 종류를 고르게 해요.
- * 그 사이 다른 커밋이 올라왔으면 덮어쓰지 않고 알려요. 내 수정은 올라갈 때까지 브라우저에 남아요.
- */
 export function CommitPanel({hrefOf, impactHref, ...input}: CommitPanelProps): JSX.Element {
   const view: CommitPanelView = useCommitPanel(input);
   const titleId: string = useId();

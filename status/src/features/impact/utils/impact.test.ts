@@ -51,11 +51,9 @@ describe("impact", () => {
 
   it("칸 사이가 맞지 않으면 읽지 않는다", () => {
     const hop = (n: number): Record<string, number> => ({ hop: n, files: 1, tests: 0, total: n });
-    // 단계 표에 없는 단계의 파일, 겹치는 단계, 전체 수보다 많은 파일
     expect(impactOf(json({ files: [{ path: "src/a.ts", hop: 9, test: false }] }))).toBeNull();
     expect(impactOf(json({ hops: [hop(1), hop(1), hop(2)] }))).toBeNull();
     expect(impactOf(json({ total: 0 }))).toBeNull();
-    // 이유나 풀지 못한 import 가 있으면 partial 이어야 한다
     expect(impactOf(json({ reasons: ["숨은 이유"] }))).toBeNull();
     expect(impactOf(json({ coverage: "truncated", unresolved: [{ from: "a", spec: "b" }] }))).toBeNull();
     expect(impactOf(json({ coverage: "partial" }))).not.toBeNull();

@@ -11,10 +11,8 @@ export type FileBrowserView =
   | {
     readonly status: "success";
     readonly defaultBranch: string;
-    // 지금 보는 브랜치. 주소에 없으면 기본 브랜치
     readonly branch: string;
     readonly isDefault: boolean;
-    // 이슈의 작업 브랜치(claude/issue-N)면 그 번호. 아니면 null
     readonly issueNumber: number | null;
   };
 

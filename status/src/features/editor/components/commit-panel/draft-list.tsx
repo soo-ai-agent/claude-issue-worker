@@ -11,7 +11,6 @@ interface DraftListProps {
   readonly onRevert: (path: string) => void;
 }
 
-/** 아직 올리지 않은 파일의 목록입니다. 파일마다 열어 보고, 바뀐 곳을 보고, 되돌릴 수 있어요. */
 export function DraftList({paths, conflicts, hrefOf, onRevert}: DraftListProps): JSX.Element {
   return (
     <ul className={styles.files}>

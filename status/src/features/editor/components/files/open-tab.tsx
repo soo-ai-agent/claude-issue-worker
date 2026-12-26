@@ -6,7 +6,6 @@ import styles from "./files.module.css";
 interface OpenTabProps {
   readonly path: string;
   readonly isSelected: boolean;
-  // 아직 올리지 않은 내 수정이 있는지
   readonly isEdited: boolean;
   readonly canClose: boolean;
   readonly itemRef: Ref<HTMLLIElement>;
@@ -15,7 +14,6 @@ interface OpenTabProps {
   readonly onClose: () => void;
 }
 
-/** 열어 둔 파일 하나의 탭입니다. */
 export function OpenTab({path, isSelected, isEdited, canClose, itemRef, buttonRef, onSelect, onClose}: OpenTabProps): JSX.Element {
   return (
     <li ref={itemRef} data-current={isSelected ? "" : undefined}>

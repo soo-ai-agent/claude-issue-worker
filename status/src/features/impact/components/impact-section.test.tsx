@@ -17,7 +17,6 @@ function json(over: Record<string, unknown> = {}): Record<string, unknown> {
   };
 }
 
-// 화면의 글만 남긴다. React 가 글 조각 사이에 넣는 주석과 태그를 지운다
 function textOf(value: Record<string, unknown> | null, isOpen: boolean = true): string {
   const client: QueryClient = new QueryClient();
   client.setQueryData(testQueryKeys.impact(6), value === null ? null : impactOf(value));

@@ -5,7 +5,6 @@ import { api, GITHUB_API } from "@/lib/api-client";
 import { REPOSITORY } from "@/config/dashboard";
 import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
 
-// GitHub REST 에는 줄마다의 기록이 없어 GraphQL 로 읽는다
 const QUERY: string = `query($owner: String!, $name: String!, $ref: String!, $path: String!) {
   repository(owner: $owner, name: $name) {
     object(expression: $ref) {
@@ -21,7 +20,7 @@ const QUERY: string = `query($owner: String!, $name: String!, $ref: String!, $pa
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 const textOf = (value: unknown): string => (typeof value === "string" ? value : "");
 
-// 모양이 맞지 않는 구간은 버린다. 주소로 쓰는 sha 는 16진수만 받는다
+// sha 는 링크 주소에 들어가므로 16진수가 아니면 버린다
 function rangeOf(value: unknown): LineHistoryRange | null {
   if (!isRecord(value) || !isRecord(value.commit)) {
     return null;
@@ -50,10 +49,9 @@ function rangeOf(value: unknown): LineHistoryRange | null {
   };
 }
 
-/** GraphQL 응답에서 줄 구간을 꺼냅니다. 파일이나 커밋이 없으면 빈 목록이에요. GraphQL 이 오류를 알렸으면 던져요. */
 export function lineHistoryOf(body: unknown): readonly LineHistoryRange[] {
   if (!isRecord(body) || Array.isArray(body.errors) && body.errors.length > 0) {
-    // GraphQL 은 실패도 200 으로 답한다. 권한이 없을 때가 가장 흔해 403 으로 알린다
+    // GraphQL 은 실패해도 200 으로 답해서 errors 를 보고 실패로 바꾼다
     const first: unknown = isRecord(body) && Array.isArray(body.errors) ? body.errors[0] : null;
     throw new ApiError(403, "POST", "/graphql", isRecord(first) ? textOf(first.message) : "");
   }
@@ -64,12 +62,6 @@ export function lineHistoryOf(body: unknown): readonly LineHistoryRange[] {
   return (Array.isArray(ranges) ? ranges : []).map(rangeOf).filter((range: LineHistoryRange | null) => range !== null);
 }
 
-/**
- * 파일의 줄마다 그 줄을 마지막으로 고친 커밋을 읽습니다.
- *
- * @param ref - 파일을 읽는 기준. 커밋 번호나 브랜치 이름.
- * @param path - 저장소 안의 파일 경로.
- */
 async function fetchLineHistory(ref: string, path: string): Promise<readonly LineHistoryRange[]> {
   const [owner, name]: string[] = REPOSITORY.split("/");
   const body: unknown = await api.post<unknown, unknown>(`${GITHUB_API}/graphql`, {
@@ -79,16 +71,12 @@ async function fetchLineHistory(ref: string, path: string): Promise<readonly Lin
   return lineHistoryOf(body);
 }
 
-/**
- * 줄마다 마지막으로 고친 때 조회의 옵션입니다. 「줄마다 고친 때 보기」를 켰을 때만 읽어요(isEnabled).
- * 커밋 번호가 키에 있어, 새 커밋이 올라오면 그 커밋의 기록을 다시 읽어요.
- */
 export function lineHistoryOptions(ref: string, path: string, isEnabled: boolean) {
   return queryOptions({
     queryKey: ["line-history", ref, path],
     queryFn: (): Promise<readonly LineHistoryRange[]> => fetchLineHistory(ref, path),
     enabled: isEnabled,
-    // 커밋 번호로 읽은 기록은 바뀌지 않는다. 껐다 켤 때마다 다시 읽지 않는다. HEAD(아직 커밋이 없는 이슈)는 가리키는 커밋이 바뀔 수 있다
+    // HEAD 가 가리키는 커밋은 바뀌지만, 커밋 번호로 읽은 기록은 바뀌지 않는다
     staleTime: ref === "HEAD" ? 0 : Infinity,
   });
 }

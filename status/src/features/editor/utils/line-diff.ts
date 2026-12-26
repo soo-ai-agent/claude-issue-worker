@@ -1,8 +1,6 @@
-/** 원본과 고친 글을 견준 한 줄입니다. text 는 줄 머리에 +, -, 빈칸을 붙인 글이에요(색 없이도 읽히게). */
 export interface DiffRow {
   readonly kind: "add" | "del" | "ctx" | "hunk";
   readonly text: string;
-  // 고친 글에서 몇 번째 줄인지. 뺀 줄과 구간 머리는 null
   readonly line: number | null;
 }
 
@@ -12,8 +10,7 @@ export interface LineDiff {
   readonly removed: number;
 }
 
-// ponytail: 가운데(앞뒤 같은 줄을 뗀 나머지)에서 더하고 뺀 줄이 이보다 많으면 줄을 맞춰 보지 않고 「모두 빼고 모두 더함」으로 보여 준다.
-// 걸음마다 남기는 기록(더하고 뺀 줄 수의 제곱만큼)이 메모리를 넘지 않게 하는 한도다(2000 이면 16MB 쯤)
+// ponytail: 메모리가 고친 줄 수의 제곱으로 늘어, 이보다 많이 고치면 모두 바뀐 것으로 본다
 const MAX_EDITS: number = 2000;
 
 export interface Op {
@@ -21,13 +18,10 @@ export interface Op {
   readonly text: string;
 }
 
-// Myers 의 O(ND) 방식. 걸리는 시간이 파일 크기가 아니라 더하고 뺀 줄 수(D)에 비례해, 큰 파일을 조금 고쳤을 때 글자마다 불러도 빠르다.
-// 한도 안에 길을 찾지 못하면 null
+// Myers 의 O(ND) 방식이라, 큰 파일도 조금 고쳤으면 글자를 칠 때마다 견줘도 빠르다
 function shortestEdit(left: readonly string[], right: readonly string[]): Op[] | null {
   const max: number = Math.min(left.length + right.length, MAX_EDITS);
-  // reach[max + 1 + k] = 대각선 k(= x - y) 에서 가장 멀리 간 x. x 는 left, y 는 right 에서 지나온 줄 수
   const reach: Int32Array = new Int32Array(2 * max + 3);
-  // steps[d] = d 번째 걸음을 떼기 전의 reach 중 대각선 -d-1 부터 d+1 까지
   const steps: Int32Array[] = [];
   for (let d: number = 0; d <= max; d += 1) {
     steps.push(reach.slice(max - d, max + d + 3));
@@ -48,13 +42,11 @@ function shortestEdit(left: readonly string[], right: readonly string[]): Op[] |
   return null;
 }
 
-// 끝에서 처음으로 걸음을 되짚어 더한 줄, 뺀 줄, 같은 줄을 앞에서부터의 순서로 돌려준다
 function walkBack(left: readonly string[], right: readonly string[], steps: readonly Int32Array[]): Op[] {
   const ops: Op[] = [];
   let x: number = left.length;
   let y: number = right.length;
   for (let d: number = steps.length - 1; d >= 0; d -= 1) {
-    // before[d + 1 + k] = 이 걸음을 떼기 전 대각선 k 의 x
     const before: Int32Array = steps[d];
     const k: number = x - y;
     const isDown: boolean = k === -d || (k !== d && before[d + k] < before[d + k + 2]);
@@ -74,7 +66,6 @@ function walkBack(left: readonly string[], right: readonly string[], steps: read
   return ops.reverse();
 }
 
-/** 두 줄 목록에서 더한 줄과 뺀 줄을 가장 적게 잡아 가릅니다. 같은 줄은 ctx 예요. */
 export function opsOf(before: readonly string[], after: readonly string[]): Op[] {
   let head: number = 0;
   while (head < before.length && head < after.length && before[head] === after[head]) {
@@ -94,13 +85,8 @@ export function opsOf(before: readonly string[], after: readonly string[]): Op[]
 
 const linesOf = (text: string): string[] => (text === "" ? [] : text.replace(/\n$/, "").split("\n"));
 
-/**
- * 원본과 고친 글의 차이를 GitHub 의 diff 처럼 줄마다 나눕니다. 바뀐 곳 앞뒤로 context 줄만 남기고, 구간마다 @@ 머리를 둬요.
- * 바뀐 줄이 없으면 rows 가 비어요.
- */
 export function diffLines(before: string, after: string, context: number = 3): LineDiff {
   const ops: Op[] = opsOf(linesOf(before), linesOf(after));
-  // 바뀐 줄에서 context 안에 있는 줄만 남긴다
   const keep: boolean[] = ops.map((): boolean => false);
   ops.forEach((op: Op, index: number): void => {
     if (op.kind !== "ctx") {

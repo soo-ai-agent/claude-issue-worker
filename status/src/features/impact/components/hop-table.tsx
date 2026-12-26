@@ -4,7 +4,6 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import type { ImpactHop } from "@/features/impact/types/impact-hop";
 import styles from "./impact-section.module.css";
 
-/** 단계마다 영향 받는 파일 수, 그중 테스트 수, 누적을 보여 주는 표입니다. */
 export function HopTable({hops}: { hops: readonly ImpactHop[] }): JSX.Element {
   return (
     <div className={tableStyles.scroll}>

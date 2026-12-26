@@ -6,13 +6,11 @@ import styles from "@/features/editor/components/commit-panel.module.css";
 interface DraftConflictsProps {
   readonly conflicts: readonly string[];
   readonly isBaseMoved: boolean;
-  // 고치기 시작할 때 본 커밋과 지금 보는 커밋
   readonly base: string;
   readonly codeRef: string;
   readonly onAccept: () => void;
 }
 
-/** 고치기 시작한 뒤에 새 커밋이 올라왔다고 알립니다. 내가 고친 파일을 그 커밋이 건드렸으면 확인받아요. */
 export function DraftConflicts({conflicts, isBaseMoved, base, codeRef, onAccept}: DraftConflictsProps): JSX.Element {
   if (conflicts.length > 0) {
     return (

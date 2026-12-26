@@ -13,7 +13,6 @@ interface HopListProps {
   readonly hrefOf: (path: string) => string;
 }
 
-/** 한 단계에서 영향 받는 파일의 목록입니다. 눌러서 그 파일을 열 수 있어요. */
 export function HopList({hop, files, knownPaths, hrefOf}: HopListProps): JSX.Element {
   const shown: readonly SpreadFile[] = listedFilesOf(files);
   return (

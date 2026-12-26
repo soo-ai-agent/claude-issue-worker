@@ -10,11 +10,9 @@ import { type ImpactSectionView, useImpactSection } from "@/features/impact/hook
 interface ImpactSectionProps {
   readonly pr: number;
   readonly headSha: string;
-  // PR 이 열려 있는지. 닫히거나 병합되면 테스터가 다시 돌지 않아 다시 읽지 않고, 「다시 돌면」 문구도 뺀다
   readonly isOpen: boolean;
 }
 
-/** PR 이 고친 파일을 import 로 가져다 쓰는 파일을 보여 주는 구획입니다. 테스터가 올린 impact.json 을 읽어요. */
 export function ImpactSection({pr, headSha, isOpen}: ImpactSectionProps): JSX.Element {
   const view: ImpactSectionView = useImpactSection(pr, isOpen);
   return (

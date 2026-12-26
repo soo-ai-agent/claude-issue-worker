@@ -3,7 +3,6 @@ import type { Extension } from "@codemirror/state";
 
 import { CodeLanguage } from "@/features/editor/utils/language";
 
-// 언어 묶음은 그 언어의 파일을 열 때만 받는다
 export const LANGUAGE_LOADERS: Record<CodeLanguage, () => Promise<Extension>> = {
   [CodeLanguage.JAVASCRIPT]: async (): Promise<Extension> => (await import("@codemirror/lang-javascript")).javascript({ jsx: true }),
   [CodeLanguage.TYPESCRIPT]: async (): Promise<Extension> => (await import("@codemirror/lang-javascript")).javascript({ typescript: true }),

@@ -22,7 +22,6 @@ describe("lineStampsOf", () => {
   });
 
   it("줄을 넣고 바꾸고 빼도 남은 줄의 기록은 제 줄을 따라간다", () => {
-    // 맨 앞에 한 줄 넣고, two 를 바꾸고, three 를 뺐다
     const stamps = lineStampsOf(ORIGINAL, changesByLine(RANGES, ORIGINAL.length), ["zero", "one", "TWO", "four", ""]);
     expect(stamps).toEqual(["editing", OLD, "editing", MID, null]);
   });

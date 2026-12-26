@@ -6,13 +6,11 @@ import { CHANGED_FILES_MAX } from "@/lib/github/issue";
 import styles from "./files.module.css";
 
 interface WorkbenchIntroProps {
-  // 기본 브랜치를 보고 있으면 null
   readonly issueNumber: number | null;
   readonly codeRef: string;
   readonly isChangesCut: boolean;
 }
 
-/** 어느 커밋을 보고 있는지와, 이어서 갈 곳(새 이슈, 보던 이슈)을 한 줄로 알립니다. */
 export function WorkbenchIntro({issueNumber, codeRef, isChangesCut}: WorkbenchIntroProps): JSX.Element {
   return (
     <p className={styles.intro}>

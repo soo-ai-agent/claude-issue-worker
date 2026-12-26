@@ -13,11 +13,9 @@ interface CommitFormViewProps {
   readonly form: CommitForm;
   readonly fileCount: number;
   readonly branch: string;
-  // 기본 브랜치에 바로 올리는지
   readonly isDefault: boolean;
 }
 
-/** 커밋 메시지를 적고 올리는 칸입니다. 올릴 수 없는 까닭과 실패한 까닭도 여기에 그려요. */
 export function CommitFormView({form, fileCount, branch, isDefault}: CommitFormViewProps): JSX.Element {
   const formId: string = useId();
   return (
@@ -69,7 +67,7 @@ export function CommitFormView({form, fileCount, branch, isDefault}: CommitFormV
         : <></>}
       {form.blockedReason === null ? <></> : <p className={styles.blocked} role="status">{form.blockedReason}</p>}
       <div className={styles.submit}>
-        {/* 올리는 동안 disabled 로 바꾸면 키보드 포커스가 버튼에서 떨어져 문서 맨 위로 간다. aria-disabled 로만 알리고, 거듭 누른 것은 submit 이 버린다 */}
+        {/* disabled 로 막으면 키보드 포커스가 문서 맨 위로 떨어져서 aria-disabled 로만 알린다 */}
         <Button type="submit" data-variant="primary" disabled={!form.canSubmit} aria-disabled={form.isPending}>
           {form.isPending ? "올리는 중…" : `커밋 올리기 (파일 ${fileCount}개)`}
         </Button>

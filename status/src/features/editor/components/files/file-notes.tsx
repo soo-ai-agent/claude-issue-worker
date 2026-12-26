@@ -8,14 +8,11 @@ import styles from "./files.module.css";
 
 interface FileNotesProps {
   readonly view: Extract<FileTextView, { readonly status: "code" }>;
-  // 주소가 가리키는 줄
   readonly range: LineRange | null;
   readonly readOnlyReason: string | null;
-  // 이슈의 작업 코드를 보고 있는지. 기본 코드면 false
   readonly isIssue: boolean;
 }
 
-/** 편집 칸 위의 안내입니다. 고칠 수 없는 까닭, Claude 에게 요청할 수 없는 까닭, 초록 줄의 뜻을 알려요. */
 export function FileNotes({view, range, readOnlyReason, isIssue}: FileNotesProps): JSX.Element {
   return (
     <>

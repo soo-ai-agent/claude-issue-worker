@@ -17,7 +17,6 @@ interface ViewSwitchProps {
   readonly address: FileAddress;
 }
 
-/** 고른 파일을 보는 방식(코드, 바뀐 곳, 영향 범위)을 고릅니다. */
 export function ViewSwitch({file, address}: ViewSwitchProps): JSX.Element {
   return (
     <div className={styles.views} role="group" aria-label="보는 방식">
