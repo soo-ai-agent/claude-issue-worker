@@ -1,94 +1,26 @@
-import { Fragment, type JSX, type KeyboardEvent, type PointerEvent, type RefObject, useEffect, useRef, useState } from "react";
+import { Fragment, type JSX, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { BrainGraphLegend } from "@/features/brain/components/brain-graph-legend";
+import { BrainGraphNode } from "@/features/brain/components/brain-graph-node";
 import { type BrainGraphLayout, useBrainGraph, VIEW_HEIGHT, VIEW_WIDTH } from "@/features/brain/hooks/use-brain-graph";
+import { type GraphMove, useGraphMove } from "@/features/brain/hooks/use-graph-move";
 import type { BrainGraph } from "@/features/brain/types/brain-graph";
 import type { GraphNode } from "@/features/brain/types/graph-node";
-import { getFolderColor, getFolderLabel, getNodeRadius } from "@/features/brain/utils/graph-view";
 import type { GraphEdge } from "@/types/graph-edge";
 import type { Point } from "@/types/point";
 import styles from "./brain-graph.module.css";
 
-const MIN_SCALE: number = 0.4;
-const MAX_SCALE: number = 6;
-
-interface View {
-  readonly scale: number;
-  readonly x: number;
-  readonly y: number;
-}
-
-const START_VIEW: View = { scale: 1, x: 0, y: 0 };
-
-interface DragStart {
-  readonly x: number;
-  readonly y: number;
-}
-
 export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (path: string) => void }): JSX.Element {
-  const svgRef: RefObject<SVGSVGElement | null> = useRef<SVGSVGElement>(null);
-  const dragRef: RefObject<DragStart | null> = useRef<DragStart | null>(null);
+  const move: GraphMove = useGraphMove();
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [view, setView] = useState<View>(START_VIEW);
   const layout: BrainGraphLayout = useBrainGraph(graph);
-
-  // React 의 onWheel 은 passive 라 화면 스크롤을 막지 못해 휠 이벤트를 직접 단다
-  useEffect(() => {
-    const svg: SVGSVGElement | null = svgRef.current;
-    if (svg === null) {
-      return undefined;
-    }
-    function zoom(event: WheelEvent): void {
-      const matrix: DOMMatrix | null = svg?.getScreenCTM()?.inverse() ?? null;
-      if (matrix === null) {
-        return;
-      }
-      event.preventDefault();
-      const pointer: DOMPoint = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix);
-      setView((old: View): View => {
-        const scale: number = Math.min(MAX_SCALE, Math.max(MIN_SCALE, old.scale * (event.deltaY < 0 ? 1.15 : 1 / 1.15)));
-        return {
-          scale: scale,
-          x: pointer.x - ((pointer.x - old.x) * scale) / old.scale,
-          y: pointer.y - ((pointer.y - old.y) * scale) / old.scale,
-        };
-      });
-    }
-    svg.addEventListener("wheel", zoom, { passive: false });
-    return (): void => svg.removeEventListener("wheel", zoom);
-  }, []);
-
-  function startDrag(event: PointerEvent<SVGRectElement>): void {
-    event.currentTarget.setPointerCapture(event.pointerId);
-    dragRef.current = { x: event.clientX, y: event.clientY };
-  }
-
-  function moveView(event: PointerEvent<SVGRectElement>): void {
-    const svg: SVGSVGElement | null = svgRef.current;
-    if (dragRef.current === null || svg === null) {
-      return;
-    }
-    const unitPerPixel: number = Math.max(VIEW_WIDTH / svg.clientWidth, VIEW_HEIGHT / svg.clientHeight);
-    const moveX: number = (event.clientX - dragRef.current.x) * unitPerPixel;
-    const moveY: number = (event.clientY - dragRef.current.y) * unitPerPixel;
-    dragRef.current = { x: event.clientX, y: event.clientY };
-    setView((old: View): View => ({ ...old, x: old.x + moveX, y: old.y + moveY }));
-  }
-
-  function endDrag(): void {
-    dragRef.current = null;
-  }
-
   const activeIds: ReadonlySet<string> | null = activeId === null ? null : layout.neighbours.get(activeId) ?? null;
-
-  function isDimmed(id: string): boolean {
-    return activeIds !== null && !activeIds.has(id);
-  }
 
   return (
     <div className={styles.wrap}>
       <svg
-        ref={svgRef}
+        ref={move.svgRef}
         className={styles.graph}
         viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
         role="group"
@@ -98,22 +30,23 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
           className={styles.background}
           width={VIEW_WIDTH}
           height={VIEW_HEIGHT}
-          onPointerDown={startDrag}
-          onPointerMove={moveView}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
+          onPointerDown={move.startDrag}
+          onPointerMove={move.drag}
+          onPointerUp={move.endDrag}
+          onPointerCancel={move.endDrag}
         />
-        <g transform={`translate(${view.x} ${view.y}) scale(${view.scale})`}>
+        <g transform={`translate(${move.position.x} ${move.position.y}) scale(${move.position.scale})`}>
           {graph.edges.map((edge: GraphEdge): JSX.Element => {
+            const key: string = `${edge.source}\n${edge.target}`;
             const source: Point | undefined = layout.points.get(edge.source);
             const target: Point | undefined = layout.points.get(edge.target);
             if (source === undefined || target === undefined) {
-              return <Fragment key={`${edge.source}\n${edge.target}`} />;
+              return <Fragment key={key} />;
             }
-            const isActive: boolean = activeId !== null && (edge.source === activeId || edge.target === activeId);
+            const isActive: boolean = edge.source === activeId || edge.target === activeId;
             return (
               <line
-                key={`${edge.source}\n${edge.target}`}
+                key={key}
                 className={styles.edge}
                 data-active={isActive ? "true" : undefined}
                 data-dimmed={activeId !== null && !isActive ? "true" : undefined}
@@ -129,68 +62,25 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
             if (point === undefined) {
               return <Fragment key={node.id} />;
             }
-            const radius: number = getNodeRadius(node);
-            const showsLabel: boolean = activeIds !== null ? activeIds.has(node.id) : layout.labelledIds.has(node.id);
             return (
-              <g
+              <BrainGraphNode
                 key={node.id}
-                className={styles.node}
-                data-dimmed={isDimmed(node.id) ? "true" : undefined}
-                data-hub={node.id === layout.hubId ? "true" : undefined}
-                tabIndex={node.isGhost ? undefined : 0}
-                role={node.isGhost ? undefined : "link"}
-                aria-label={node.isGhost ? undefined : `${node.name} 노트 열기, 링크 ${node.linkCount}개`}
-                onMouseEnter={(): void => setActiveId(node.id)}
-                onMouseLeave={(): void => setActiveId(null)}
-                onFocus={(): void => setActiveId(node.id)}
-                onBlur={(): void => setActiveId(null)}
-                onClick={node.isGhost ? undefined : (): void => onOpen(node.id)}
-                onKeyDown={node.isGhost
-                  ? undefined
-                  : (event: KeyboardEvent<SVGGElement>): void => {
-                    if (event.key === "Enter") {
-                      onOpen(node.id);
-                    }
-                  }}
-              >
-                <title>{node.isGhost ? `${node.name} (아직 없는 노트)` : `${node.name} · ${node.id}`}</title>
-                <circle className={styles.hit} cx={point.x} cy={point.y} r={Math.max(radius, 18)} />
-                <circle
-                  className={styles.dot}
-                  data-color={node.isGhost ? undefined : getFolderColor(layout.folders, node.folder)}
-                  data-ghost={node.isGhost ? "true" : undefined}
-                  cx={point.x}
-                  cy={point.y}
-                  r={radius}
-                />
-                {showsLabel
-                  ? <text className={styles.label} x={point.x} y={point.y + radius + 12}>{node.name}</text>
-                  : <></>}
-              </g>
+                node={node}
+                point={point}
+                layout={layout}
+                activeIds={activeIds}
+                onActiveChange={setActiveId}
+                onOpen={onOpen}
+              />
             );
           })}
         </g>
       </svg>
       <div className={styles.footer}>
-        <ul className={styles.legend} aria-label="색 범례">
-          {layout.folders.map((folder: string): JSX.Element => (
-            <li key={folder}>
-              <span className={styles.swatch} data-color={getFolderColor(layout.folders, folder)} />
-              <span className={folder === "" ? undefined : "data"}>{getFolderLabel(folder)}</span>
-            </li>
-          ))}
-          {layout.hasGhosts
-            ? (
-              <li>
-                <span className={styles.swatch} data-ghost="true" />
-                아직 없는 노트
-              </li>
-            )
-            : <></>}
-        </ul>
-        {view === START_VIEW
-          ? <span className={styles.hint}>{layout.hasWheel ? "휠로 확대, 빈 곳을 끌어 옮겨요" : "빈 곳을 끌어 옮겨요"}</span>
-          : <Button onClick={(): void => setView(START_VIEW)}>처음 크기로</Button>}
+        <BrainGraphLegend folders={layout.folders} hasGhosts={layout.hasGhosts} />
+        {move.isMoved
+          ? <Button onClick={move.reset}>처음 크기로</Button>
+          : <span className={styles.hint}>{layout.hasWheel ? "휠로 확대, 빈 곳을 끌어 옮겨요" : "빈 곳을 끌어 옮겨요"}</span>}
       </div>
     </div>
   );

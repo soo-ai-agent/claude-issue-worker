@@ -27,20 +27,23 @@ function hasMouse(): boolean {
   return typeof window.matchMedia !== "function" || window.matchMedia("(pointer: fine)").matches;
 }
 
-function getLabelSizes(): readonly [number, number] {
-  return typeof window.matchMedia === "function" && window.matchMedia("(max-width: 600px)").matches ? NARROW_LABEL_SIZES : WIDE_LABEL_SIZES;
+function isNarrowScreen(): boolean {
+  return typeof window.matchMedia === "function" && window.matchMedia("(max-width: 600px)").matches;
 }
 
 export function useBrainGraph(graph: BrainGraph): BrainGraphLayout {
-  const points: Map<string, Point> = useMemo(
-    (): Map<string, Point> => fitToBox(layoutGraph(graph.nodes.map((node: GraphNode): string => node.id), graph.edges), VIEW_WIDTH, VIEW_HEIGHT, PADDING),
-    [graph],
-  );
+  const points: Map<string, Point> = useMemo((): Map<string, Point> => {
+    const ids: string[] = graph.nodes.map((node: GraphNode): string => node.id);
+    return fitToBox(layoutGraph(ids, graph.edges), VIEW_WIDTH, VIEW_HEIGHT, PADDING);
+  }, [graph]);
   const neighbours: Map<string, Set<string>> = useMemo((): Map<string, Set<string>> => groupNeighbours(graph), [graph]);
   const folders: string[] = useMemo((): string[] => getFolderNames(graph), [graph]);
   const hubId: string | null = useMemo((): string | null => findHubId(graph), [graph]);
-  const [normalSize, hubSize]: readonly [number, number] = getLabelSizes();
-  const labelledIds: Set<string> = useMemo((): Set<string> => pickLabelledIds(graph, points, hubId, normalSize, hubSize), [graph, points, hubId, normalSize, hubSize]);
+  const [normalSize, hubSize]: readonly [number, number] = isNarrowScreen() ? NARROW_LABEL_SIZES : WIDE_LABEL_SIZES;
+  const labelledIds: Set<string> = useMemo(
+    (): Set<string> => pickLabelledIds(graph, points, hubId, normalSize, hubSize),
+    [graph, points, hubId, normalSize, hubSize],
+  );
   return {
     points: points,
     neighbours: neighbours,
