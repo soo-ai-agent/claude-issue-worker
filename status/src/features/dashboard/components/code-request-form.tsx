@@ -1,11 +1,12 @@
 import type { UseMutationResult } from "@tanstack/react-query";
-import { type ChangeEvent, type FormEvent, type JSX, type KeyboardEvent, type RefObject, useEffect, useId, useRef } from "react";
+import { type ChangeEvent, type FormEvent, type JSX, type KeyboardEvent, useId } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { getIssueBranch } from "@/config/dashboard";
 import { NEW_ISSUE_PATH, getFilesPath, getIssuePath } from "@/config/paths";
+import { type CodeRequestFocusRefs, type FormFocus, useCodeRequestFocus } from "@/features/dashboard/hooks/use-code-request-focus";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
 import { type ShortCode, REQUEST_TEXT_MAX, buildCodeRequest, makeShortCode } from "@/features/dashboard/utils/code-request";
 import { getTextAfterRequest, findCodeRequestBlock } from "@/features/dashboard/utils/code-request-status";
@@ -13,8 +14,6 @@ import type { IssueDetail } from "@/types/issue-detail";
 import type { Comment } from "@/types/github/comment";
 import { type LineRange, getRangeLabel } from "@/utils/line-range";
 import styles from "./code-request-form.module.css";
-
-export type FormFocus = "field" | "up" | "down";
 
 export interface CodeRequestFormProps {
   readonly detail: IssueDetail;
@@ -34,23 +33,9 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
   const issueNumber: number = detail.issue.number;
   const creation: UseMutationResult<Comment, Error, string> = useCreateComment(issueNumber);
   const fieldId: string = useId();
-  const noticeRef: RefObject<HTMLParagraphElement | null> = useRef<HTMLParagraphElement>(null);
-  const fieldRef: RefObject<HTMLTextAreaElement | null> = useRef<HTMLTextAreaElement>(null);
-  const upRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
-  const downRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
-  const excerpt: ShortCode = makeShortCode(lines);
+  const { noticeRef, fieldRef, upRef, downRef }: CodeRequestFocusRefs = useCodeRequestFocus(focus, creation.isSuccess);
+  const shortCode: ShortCode = makeShortCode(lines);
   const blockReason: string | null = findCodeRequestBlock(detail);
-
-  // focus 만 바뀌었을 때 포커스를 옮기지 않으려고 가장 최근 값을 ref 로 읽는다
-  const focusRef: RefObject<FormFocus> = useRef<FormFocus>(focus);
-  useEffect((): void => {
-    focusRef.current = focus;
-  });
-  useEffect((): void => {
-    const openedBy: FormFocus = focusRef.current;
-    const growButton: HTMLButtonElement | null = openedBy === "up" ? upRef.current : openedBy === "down" ? downRef.current : null;
-    (noticeRef.current ?? (growButton === null || growButton.disabled ? fieldRef.current : growButton))?.focus();
-  }, [creation.isSuccess]);
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -102,8 +87,8 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
             <Button ref={downRef} disabled={onGrowDown === null} onClick={onGrowDown ?? undefined}>아랫줄까지 넓히기</Button>
           </span>
         </p>
-        <pre className={styles.preview} tabIndex={0} role="group" aria-label="고른 코드 미리보기">{excerpt.lines.join("\n")}</pre>
-        {excerpt.removedLineCount === 0
+        <pre className={styles.preview} tabIndex={0} role="group" aria-label="고른 코드 미리보기">{shortCode.lines.join("\n")}</pre>
+        {shortCode.removedLineCount === 0
           ? null
           : <p className={styles.hint}>고른 코드가 길어 요청에는 앞뒤만 실어요. Claude 는 파일에서 {getRangeLabel(range)} 전체를 읽어요.</p>}
         <label htmlFor={fieldId}>어떻게 고치면 좋을까요?</label>
