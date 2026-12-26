@@ -6,7 +6,6 @@ import { RunEvalDialog } from "@/features/eval/components/run-eval-dialog";
 import { type RunEvalDialogButtonView, useRunEvalDialogButton } from "@/features/eval/hooks/use-run-eval-dialog-button";
 import styles from "./eval-board.module.css";
 
-/** 「Eval 돌리기」 버튼입니다. 띄우고 나면 버튼 옆에 알려요. */
 export function RunEvalDialogButton(): JSX.Element {
   const run: RunEvalDialogButtonView = useRunEvalDialogButton();
   return (

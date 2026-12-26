@@ -21,7 +21,6 @@ function toneOf(check: WorkflowCheck): StatusTone {
   }
 }
 
-/** 설치 점검에서 엔진 워크플로 하나를 보여 주는 줄입니다. */
 export function WorkflowRow({ check }: { check: WorkflowCheck }): JSX.Element {
   return (
     <CheckRow

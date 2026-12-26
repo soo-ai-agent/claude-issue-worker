@@ -10,12 +10,10 @@ import styles from "./eval-board.module.css";
 interface CompareTrendTabProps {
   readonly points: readonly EvalPoint[];
   readonly history: readonly EvalPoint[];
-  // 회차 표 위에 적을 조건. 적지 않으려면 null
   readonly condition: string | null;
   readonly sources: readonly string[];
 }
 
-/** 「추이」 탭입니다. 회차마다의 점수를 선과 표로 보고, 읽은 결과 파일을 알려요. */
 export function CompareTrendTab({ points, history, condition, sources }: CompareTrendTabProps): JSX.Element {
   return (
     <>

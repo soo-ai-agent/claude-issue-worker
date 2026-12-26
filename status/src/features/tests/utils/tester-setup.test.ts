@@ -31,7 +31,6 @@ describe("testPathsOf", () => {
 
   it("이름만 test 인 폴더는 테스트 폴더로 보지 않는다. 제품 코드가 테스트 경로에 들어가면 안 된다", () => {
     expect(testPathsOf(["package.json", ".github/test/x.yml", "docs/test/readme.md", "src/features/test/index.ts", "tests/readme.md", "test/run"])).toBe("");
-    // 안쪽 tests 폴더는 폴더째가 아니라 파일 이름으로 덮는다
     const patterns: string = testPathsOf(["test/test", "test/README.md", "test/tests/test_a.py", "ui/src/features/tests/utils/tests.ts", "ui/src/a.test.ts"]);
     expect(patterns).toBe("*.test.* */test_*.py");
     expect(matchesTestPaths("test/test", patterns)).toBe(false);
@@ -113,7 +112,6 @@ describe("adviseSetup", () => {
       expect(advice.project).toBeNull();
       expect(advice.notes[0]).toContain("npm 이 아닌 도구");
     }
-    // 안쪽 폴더의 것은 맨 위 프로젝트와 상관없다
     expect(adviseSetup({ paths: ["package.json", "docs/yarn.lock"], manifest: TEST_SCRIPT }).project).toBe("JavaScript(Node)");
   });
 
@@ -125,7 +123,6 @@ describe("adviseSetup", () => {
     ]);
     expect(advice.options.map((option) => option.id)).toEqual(["node-and-screen", "node"]);
     expect(advice.options[0].caution).toContain("test-results");
-    // test 스크립트가 없어도 화면 테스트는 추천한다
     const only: SetupAdvice = adviseSetup({ paths: ["package.json", "playwright.config.ts"], manifest: "{}" });
     expect(only.options.map((option) => option.id)).toEqual(["screen"]);
   });
@@ -162,7 +159,6 @@ describe("adviseSetup", () => {
     ]) {
       expect(adviseSetup(survey).options.map((option) => option.values.CLAUDE_TEST_COMMAND)).toEqual(["python3 -B -m pytest -p no:cacheprovider"]);
     }
-    // pytest 라는 낱말만 있는 것은 흔적이 아니다
     expect(adviseSetup({ paths: ["pyproject.toml"], manifest: "[project]\ndescription = \"not pytest\"\n" }).options[0].id).toBe("python-unittest");
   });
 
@@ -172,7 +168,6 @@ describe("adviseSetup", () => {
       expect(valuesOf(advice)).toEqual([["python3 -B -m unittest discover -s tests", "tests/*", undefined]]);
       expect(advice.notes).toEqual(["테스트 파일을 찾지 못했어요. 테스터가 tests 폴더를 새로 만들어요."]);
     }
-    // 새 무늬에 이미 맞는 파일이 있으면 화면이 보여 줄 수 있게 돌려준다
     expect(adviseSetup({ paths: ["pyproject.toml", "tests/unit/readme.md"], manifest: "" }).matched).toEqual(["tests/unit/readme.md"]);
   });
 

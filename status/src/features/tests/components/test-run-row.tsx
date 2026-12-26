@@ -16,13 +16,11 @@ import styles from "./tests.module.css";
 interface TestRunRowProps {
   readonly row: TestRow;
   readonly now: number;
-  // 다시 돌리기나 취소 요청이 가는 중이면 버튼을 막는다
   readonly isChanging: boolean;
   readonly onRerun: (runId: number) => void;
   readonly onCancel: (runId: number) => void;
 }
 
-/** 실행 기록 표의 한 줄입니다. 끝난 실행은 다시 돌리고, 도는 실행은 취소해요. */
 export function TestRunRow({ row, now, isChanging, onRerun, onCancel }: TestRunRowProps): JSX.Element {
   const status: RunStatus = statusOfRun(row.run);
   return (

@@ -9,12 +9,10 @@ interface SettingInputProps {
   readonly field: SettingField;
   readonly id: string;
   readonly value: string;
-  // 도움말과 고칠 말의 id. 없으면 undefined
   readonly describedBy: string | undefined;
   readonly onChange: (value: string) => void;
 }
 
-/** 설정 항목 하나를 종류에 맞는 입력 칸으로 그립니다. */
 export function SettingInput({ field, id, value, describedBy, onChange }: SettingInputProps): JSX.Element {
   if (field.kind === FieldKind.CHECKBOX) {
     return (
@@ -29,7 +27,6 @@ export function SettingInput({ field, id, value, describedBy, onChange }: Settin
   }
   if (field.kind === FieldKind.SELECT) {
     const options: readonly (readonly [string, string])[] = field.options ?? [];
-    // 목록에 없는 값이 적혀 있으면 첫 항목으로 보이지 않게 그 값을 그대로 보여 준다
     const isKnown: boolean = options.some(([optionValue]: readonly [string, string]): boolean => optionValue === value);
     return (
       <select
@@ -60,7 +57,6 @@ export function SettingInput({ field, id, value, describedBy, onChange }: Settin
     );
   }
   if (field.kind === FieldKind.NUMBER) {
-    // 숫자만 적으니 칸을 짧게 두고 단위를 뒤에 붙인다. 빈 칸에는 기본값을 흐리게 보여 준다
     return (
       <span className={styles.numberRow}>
         <input

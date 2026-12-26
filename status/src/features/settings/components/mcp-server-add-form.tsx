@@ -5,11 +5,9 @@ import styles from "./settings.module.css";
 
 interface McpServerAddFormProps {
   readonly isSaving: boolean;
-  // 서버를 더한다. 이름이 잘못됐으면 고칠 말을 돌려준다. onAdded 는 더한 뒤에 부른다
   readonly onAdd: (name: string, where: string, onAdded: () => void) => string | null;
 }
 
-/** MCP 서버 하나를 이름과 실행 명령(또는 주소)으로 더하는 폼입니다. */
 export function McpServerAddForm({ isSaving, onAdd }: McpServerAddFormProps): JSX.Element {
   const [name, setName] = useState<string>("");
   const [where, setWhere] = useState<string>("");

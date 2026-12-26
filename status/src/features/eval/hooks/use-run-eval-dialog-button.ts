@@ -11,20 +11,16 @@ export interface RunEvalDialogButtonView {
   readonly open: () => void;
   readonly close: () => void;
   readonly confirm: () => void;
-  // 띄울 Eval 워크플로 파일 이름. 설정을 아직 못 읽었으면 기본 이름이다
   readonly workflow: string;
   readonly isPending: boolean;
   readonly isFailed: boolean;
-  // 띄우는 데 성공했다. 버튼 옆에 알린다
   readonly isStarted: boolean;
 }
 
-/** 「Eval 돌리기」 버튼과 확인 창의 열림 상태, Eval 띄우기입니다. 띄우면 창을 닫아요. */
 export function useRunEvalDialogButton(): RunEvalDialogButtonView {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const runEval: UseMutationResult<void, Error, string> = useRunEval();
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
-  // 설정은 보조 조회다. 없으면 기본 워크플로 이름으로 띄운다
   const workflow: string = evalWorkflowOf(settingsQuery.data?.values ?? {});
 
   function open(): void {

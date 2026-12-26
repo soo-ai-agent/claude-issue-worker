@@ -10,10 +10,6 @@ import type { RateRow } from "@/features/eval/types/rate-row";
 import { CRITERIA, columnsOf, criterionScoreOf, diffCases, isSameCondition, regressionCount } from "@/features/eval/utils/compare";
 import { resultPathOf, sourceLabelOf } from "@/features/eval/utils/source";
 
-/**
- * 후보 결과를 기준 결과와 견줍니다.
- * 조건이 다르거나 한쪽이 막음(일부만 돎)이면 차이가 스킬 탓인지 알 수 없어, 칸의 회귀를 세지 않아요.
- */
 export function comparisonOf(skill: string, candidate: EvalSummary, candidateSource: EvalSource, baseline: EvalSummary | null, baselineSource: EvalSource | null): Comparison {
   const isBlocked: boolean = candidate.partial || baseline?.partial === true;
   const comparable: EvalSummary | null = baseline !== null && !isBlocked && isSameCondition(candidate, baseline) ? baseline : null;

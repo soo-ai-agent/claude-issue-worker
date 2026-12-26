@@ -15,7 +15,6 @@ import type { UnmatchedStep } from "@/features/tests/types/unmatched-step";
 import page from "./tests.module.css";
 import styles from "./test-catalog.module.css";
 
-/** E2E 테스트의 테스트 목록 탭입니다. 저장소에 지금 있는 테스트를 파일로 묶어, 테스터가 적은 「하는 일」과 함께 보여 줘요. */
 export function TestCatalog(): JSX.Element {
   const catalog: TestCatalogView = useTestCatalog();
   if (catalog.status === "pending") {
@@ -75,7 +74,6 @@ export function TestCatalog(): JSX.Element {
             <summary>테스트 이름과 맞지 않은 설명 <span className="data-muted">{catalog.unmatched.length}</span>개</summary>
             <p className={page.muted}>테스터가 보고에 적었지만 위 테스트와 이름이 맞지 않아 붙이지 못한 설명이에요.</p>
             <ul className={`${styles.file} ${styles.tests}`}>
-              {/* 같은 이름의 줄이 여러 보고에 있을 수 있어 순서를 키로 쓴다. 목록은 끼거나 빠지지 않는다 */}
               {catalog.unmatched.map((row: UnmatchedStep, index: number): JSX.Element => (
                 <li key={index} className={styles.test}>
                   <p className={styles.name}>{row.name}</p>

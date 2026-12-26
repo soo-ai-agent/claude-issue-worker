@@ -29,11 +29,9 @@ function summaryBadge(unreadyCount: number, hasSecret: boolean | null): JSX.Elem
 }
 
 interface InstallCardProps {
-  // 착수 워크플로를 켜고 한 번 띄우는 변경. 자동화 기능의 것이라 화면이 이어 준다
   readonly restart: UseMutationResult<void, Error, void>;
 }
 
-/** 엔진이 돌려면 작업 저장소에 있어야 하는 것들을 점검하고, 착수 워크플로를 다시 띄웁니다. */
 export function InstallCard({ restart }: InstallCardProps): JSX.Element {
   const view: InstallCardView = useInstallCard();
   const [isRestarting, setIsRestarting] = useState<boolean>(false);
@@ -74,7 +72,6 @@ export function InstallCard({ restart }: InstallCardProps): JSX.Element {
       </ul>
       <div className={styles.row}>
         <Button onClick={recheck}>다시 점검</Button>
-        {/* 고칠 게 있을 때만 재시작을 눈에 띄게 한다 */}
         <Button data-variant={unreadyCount > 0 ? "primary" : undefined} disabled={restart.isPending} onClick={(): void => setIsRestarting(true)}>
           {restart.isPending ? "띄우는 중…" : "엔진 재시작"}
         </Button>

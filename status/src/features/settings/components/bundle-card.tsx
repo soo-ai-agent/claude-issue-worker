@@ -9,13 +9,11 @@ import { type BundleCardView, useBundleCard } from "@/features/settings/hooks/us
 import type { Bundle } from "@/lib/github/setup";
 import styles from "./settings.module.css";
 
-/** 내려받는 동안만 있는 파일입니다. */
 interface DownloadFile {
   readonly url: string;
   readonly name: string;
 }
 
-/** 설정과 MCP 서버 목록을 파일로 내려받고, 다른 저장소에서 내려받은 파일을 가져옵니다. */
 export function BundleCard(): JSX.Element {
   const card: BundleCardView = useBundleCard();
   const [file, setFile] = useState<DownloadFile | null>(null);
@@ -23,11 +21,10 @@ export function BundleCard(): JSX.Element {
 
   function download(bundle: Bundle): void {
     const url: string = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" }));
-    // 브라우저는 download 속성이 있는 링크를 눌러야 파일로 받는다(React 밖의 것과 맞추기).
-    // 링크는 React 가 그리고, 그려진 뒤에 눌러야 해서 flushSync 로 바로 그린 다음 ref 로 누른다
+    // 링크가 화면에 그려진 뒤에 눌러야 브라우저가 파일로 받는다
     flushSync((): void => setFile({ url: url, name: `claude-config-${bundle.repository.replace("/", "-")}.json` }));
     linkRef.current?.click();
-    // 바로 풀면 일부 브라우저가 받기를 취소한다
+    // 주소를 바로 풀면 일부 브라우저가 받기를 취소한다
     setTimeout((): void => {
       URL.revokeObjectURL(url);
       setFile(null);
@@ -36,7 +33,7 @@ export function BundleCard(): JSX.Element {
 
   function pickFile(event: ChangeEvent<HTMLInputElement>): void {
     const picked: File | null = event.target.files?.[0] ?? null;
-    // 같은 파일을 다시 골라도 change 이벤트가 나게 비운다. 파일 칸은 React 가 값을 갖지 못해 이벤트의 칸을 바로 비운다
+    // 칸을 비워야 같은 파일을 다시 골라도 change 이벤트가 난다
     event.target.value = "";
     if (picked !== null) {
       void card.readFile(picked);

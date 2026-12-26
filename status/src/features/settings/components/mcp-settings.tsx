@@ -10,10 +10,8 @@ import { McpServerTable } from "@/features/settings/components/mcp-server-table"
 import { type McpSettingsView, useMcpSettings } from "@/features/settings/hooks/use-mcp-settings";
 import styles from "./settings.module.css";
 
-/** 「MCP 서버」 설정입니다. 등록된 서버를 보고, 빼고, 더합니다. */
 export function McpSettings(): JSX.Element {
   const view: McpSettingsView = useMcpSettings();
-  // 뺄지 묻고 있는 서버의 이름
   const [removing, setRemoving] = useState<string | null>(null);
 
   function closeConfirm(): void {

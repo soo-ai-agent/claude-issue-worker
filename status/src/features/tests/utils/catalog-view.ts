@@ -12,7 +12,6 @@ const KIND_HINT: Record<TestKind, string> = {
   [TestKind.BASIC]: "화면 없이 계산과 규칙이 맞는지 확인해요.",
 };
 
-/** 파일들에 든 테스트를 모두 폅니다. */
 export function testsOfFiles(files: readonly CatalogFile[]): CatalogTest[] {
   return files.flatMap((file: CatalogFile): readonly CatalogTest[] => file.tests);
 }
@@ -28,7 +27,6 @@ function kindGroupOf(kind: TestKind, files: readonly CatalogFile[]): CatalogGrou
   };
 }
 
-/** 테스트 파일을 종류로 묶습니다. 화면 테스트가 하나도 없으면 종류를 가르지 않고 파일로만 묶어요. 빈 묶음은 뺍니다. */
 export function catalogGroupsOf(files: readonly CatalogFile[]): CatalogGroup[] {
   const hasScreen: boolean = files.some((file: CatalogFile): boolean => file.kind === TestKind.SCREEN);
   const groups: CatalogGroup[] = hasScreen
@@ -37,12 +35,10 @@ export function catalogGroupsOf(files: readonly CatalogFile[]): CatalogGroup[] {
   return groups.filter((group: CatalogGroup): boolean => group.files.length > 0);
 }
 
-/** 「하는 일」이 적힌 테스트 수입니다. */
 export function describedCountOf(tests: readonly CatalogTest[]): number {
   return tests.filter((test: CatalogTest): boolean => test.steps.length > 0).length;
 }
 
-/** 이름이 맞지 않은 보고 줄의 「하는 일」을 단계로 나눕니다. */
 export function unmatchedStepsOf(rows: readonly ReportStep[]): UnmatchedStep[] {
   return rows.map((row: ReportStep): UnmatchedStep => ({ name: row.name, pr: row.pr, steps: stepsOf(row) }));
 }

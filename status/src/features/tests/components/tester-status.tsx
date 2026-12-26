@@ -8,7 +8,6 @@ import { TEST_WORKFLOW_URL } from "@/features/tests/utils/tester-status";
 import { StatusTone } from "@/types/status-tone";
 import styles from "./tests.module.css";
 
-/** 화면 머리의 한 줄. 테스터가 지금 도는지, 안 돈다면 무엇이 비었는지 알려 줘요 */
 export function TesterStatus(): JSX.Element {
   const tester: TesterStatusView = useTesterStatus();
   if (tester.status === "hidden") {

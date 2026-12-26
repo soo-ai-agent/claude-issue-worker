@@ -10,7 +10,6 @@ interface SourcePickerProps {
   readonly onChange: (value: string) => void;
 }
 
-/** 후보나 기준으로 볼 결과를 고르는 칸입니다. */
 export function SourcePicker({ label, value, options, onChange }: SourcePickerProps): JSX.Element {
   return (
     <label className={styles.picker}>

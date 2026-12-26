@@ -1,17 +1,12 @@
-// 테스터 설정 값이 무엇을 하는지 쉬운 말로 풀어 쓴다. 코드를 모르는 사람이 설정을 읽을 수 있게 한다.
-// ponytail: 흔한 명령만 낱말로 알아본다. 모르는 명령은 「직접 적은 명령」으로만 알린다(뜻을 지어내지 않는다).
+// ponytail: 흔한 명령만 알아보고 모르는 명령은 「직접 적은 명령」으로 보여 준다
 
 export interface CommandStep {
-  // 명령의 한 토막. 저장소 설정에서 온 글이다
   readonly part: string;
-  // 그 토막이 하는 일. 알아보지 못하면 null
   readonly meaning: string | null;
 }
 
 export interface PathMeaning {
-  // 테스트 경로의 무늬 하나
   readonly pattern: string;
-  // 그 무늬가 가리키는 파일
   readonly meaning: string;
 }
 
@@ -27,11 +22,6 @@ const COMMAND_MEANINGS: readonly (readonly [RegExp, string])[] = [
   [/^mkdir\b/, "결과를 담을 폴더를 만들어요"],
 ];
 
-/**
- * 검사 명령을 토막으로 나눠, 순서대로 무엇을 하는지 풀어 씁니다.
- *
- * @param command - 설정의 CLAUDE_TEST_COMMAND. `&&` 나 `;` 로 이은 토막마다 한 줄이 돼요.
- */
 export function commandStepsOf(command: string): CommandStep[] {
   return command.split(/&&|;/).map((part: string): string => part.trim()).filter((part: string): boolean => part !== "").map((part: string): CommandStep => ({
     part: part,
@@ -39,12 +29,6 @@ export function commandStepsOf(command: string): CommandStep[] {
   }));
 }
 
-/**
- * 테스트 경로의 무늬 하나가 어떤 파일을 가리키는지 풀어 씁니다. 엔진의 `*` 는 폴더 구분(/)도 삼켜요.
- *
- * @param pattern - `tests/*`, `*.test.ts` 같은 무늬 하나.
- * @returns 「…」 뒤에 「만 고칠 수 있어요」를 이어 읽을 수 있는 말.
- */
 export function pathMeaningOf(pattern: string): string {
   const folder: RegExpExecArray | null = /^(\*\/)?([^*]+)\/\*+$/.exec(pattern);
   if (folder !== null) {
@@ -65,7 +49,6 @@ export function pathMeaningOf(pattern: string): string {
   return pattern.includes("*") ? `${pattern} 무늬에 맞는 파일` : `${pattern} 파일`;
 }
 
-/** 테스트 경로 전체를 무늬마다 풀어 씁니다. 띄어쓰기로 나눈 무늬마다 하나예요. */
 export function pathMeaningsOf(paths: string): PathMeaning[] {
   return paths.split(/\s+/).filter((pattern: string): boolean => pattern !== "").map((pattern: string): PathMeaning => ({ pattern: pattern, meaning: pathMeaningOf(pattern) }));
 }

@@ -9,11 +9,9 @@ interface RateBarsProps {
   readonly rows: readonly RateRow[];
   readonly labelOf: (name: string) => string;
   readonly unit: MetricUnit;
-  /** 이름이 채점기 이름(코드)이면 고정폭 글꼴로 씁니다. */
   readonly isCodeName?: boolean;
 }
 
-/** 0~1 지표를 줄마다 막대로 봅니다. 막대는 후보, 세로 눈금은 기준 결과입니다. */
 export function RateBars({ rows, labelOf, unit, isCodeName = false }: RateBarsProps): JSX.Element {
   return (
     <div>

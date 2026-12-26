@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TESTS_PATH } from "@/config/paths";
 
-/** 볼 캡처가 없을 때의 안내입니다. */
 export function CaptureGuide({ hasPr }: { readonly hasPr: boolean }): JSX.Element {
   return (
     <EmptyState

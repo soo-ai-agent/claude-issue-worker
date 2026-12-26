@@ -17,7 +17,6 @@ interface CompareCasesTabProps {
   readonly onOpen: (name: string) => void;
 }
 
-/** 「사례」 탭입니다. 사례마다의 채점과, 채점 모델이 같은 판정을 냈는지 봐요. */
 export function CompareCasesTab({ diffs, columns, judgeRates, onOpen }: CompareCasesTabProps): JSX.Element {
   return (
     <>

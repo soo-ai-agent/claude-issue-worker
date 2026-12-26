@@ -14,15 +14,11 @@ export interface FixSkillDialogButtonView {
   readonly open: () => void;
   readonly close: () => void;
   readonly confirm: () => void;
-  // 요청이 가는 중이거나 이미 이슈를 만들었다. 확인 버튼을 막는다
   readonly isBlocked: boolean;
-  // 이슈를 만들지 못했으면 그 까닭
   readonly failure: FixFailure | null;
-  // 이슈는 만들었지만 claude 라벨이 빠졌으면 그 이슈 번호
   readonly unlabeledIssueNumber: number | null;
 }
 
-/** 「실패 로그로 Skill 고치기」 버튼과 확인 창의 열림 상태, 이슈 만들기입니다. 만든 이슈에 claude 라벨이 붙었으면 그 이슈로 가요. */
 export function useFixSkillDialogButton(skill: string): FixSkillDialogButtonView {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const createFix: UseMutationResult<Issue, Error, string> = useCreateFixIssue();

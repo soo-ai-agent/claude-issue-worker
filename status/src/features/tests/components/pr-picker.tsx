@@ -8,7 +8,6 @@ interface PrPickerProps {
   readonly onPick: (pr: number) => void;
 }
 
-/** 볼 PR 을 고르는 칸입니다. */
 export function PrPicker({ prs, picked, onPick }: PrPickerProps): JSX.Element {
   function handleChange(event: ChangeEvent<HTMLSelectElement>): void {
     onPick(Number(event.target.value));

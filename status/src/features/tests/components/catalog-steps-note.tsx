@@ -3,7 +3,6 @@ import type { JSX } from "react";
 import { StepsNote } from "@/features/tests/types/steps-note";
 import page from "./tests.module.css";
 
-/** 「하는 일」을 읽는 중인지, 읽지 못했는지, 아직 적힌 적이 없는지만 알린다. 적혀 있으면 테스트마다 보이므로 말하지 않는다 */
 export function CatalogStepsNote({ note }: { readonly note: StepsNote }): JSX.Element {
   if (note === StepsNote.PENDING) {
     return <p className={page.muted}>「하는 일」을 읽는 중이에요…</p>;

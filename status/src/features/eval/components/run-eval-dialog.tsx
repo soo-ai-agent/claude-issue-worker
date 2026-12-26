@@ -10,7 +10,6 @@ interface RunEvalDialogProps {
   readonly onClose: () => void;
 }
 
-/** 기본 브랜치에서 Eval 을 돌릴지 확인받는 창입니다. 비용이 들어 먼저 알려요. */
 export function RunEvalDialog({ workflow, isPending, isFailed, onConfirm, onClose }: RunEvalDialogProps): JSX.Element {
   return (
     <ConfirmDialog title="기본 브랜치에서 Eval 을 돌릴까요?" confirmLabel="Eval 돌리기" isPending={isPending} onConfirm={onConfirm} onClose={onClose}>

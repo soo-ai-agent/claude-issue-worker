@@ -9,13 +9,11 @@ import styles from "./rubric-radar.module.css";
 
 interface RadarAxisScoreProps {
   readonly axis: RateRow;
-  // 몇 번째 축인지와 축의 수. 자리를 여기서 정한다
   readonly index: number;
   readonly count: number;
   readonly hasBaseline: boolean;
 }
 
-/** 방사형 차트에서 축 하나의 점과 이름, 점수입니다. 후보가 기준보다 낮으면 떨어진 만큼을 글자로도 적어요. */
 export function RadarAxisScore({ axis, index, count, hasBaseline }: RadarAxisScoreProps): JSX.Element {
   const point: Point = radarPoint(index, count, axis.now ?? 0, RADAR_CENTER, RADAR_RADIUS);
   const label: Point = radarLabelPointOf(index, count);

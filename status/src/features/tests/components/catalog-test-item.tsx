@@ -4,7 +4,6 @@ import { CatalogDoes } from "@/features/tests/components/catalog-does";
 import type { CatalogTest } from "@/features/tests/utils/test-catalog";
 import styles from "./test-catalog.module.css";
 
-/** 테스트 하나의 이름과 「하는 일」입니다. */
 export function CatalogTestItem({ test }: { readonly test: CatalogTest }): JSX.Element {
   return (
     <li className={styles.test}>

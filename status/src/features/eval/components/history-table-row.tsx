@@ -13,12 +13,10 @@ import styles from "./eval-board.module.css";
 
 interface HistoryTableRowProps {
   readonly point: EvalPoint;
-  // 바로 앞 회차. 첫 회차면 null
   readonly before: EvalPoint | null;
   readonly hasCondition: boolean;
 }
 
-/** 회차 하나의 점수와, 바로 앞 회차보다 바뀐 만큼입니다. */
 export function HistoryTableRow({ point, before, hasCondition }: HistoryTableRowProps): JSX.Element {
   return (
     <tr>

@@ -9,7 +9,6 @@ const WIDTH: number = 120;
 const HEIGHT: number = 32;
 const INSET: number = 4;
 
-/** 지표의 추이를 그린 작은 선입니다. 선이 되지 않을 만큼 기록이 적으면 그리지 않아요. */
 export function KpiSparkline({ kpi }: { readonly kpi: Kpi }): JSX.Element {
   const points: (Point | null)[] | null = sparkPointsOf(kpi, WIDTH, HEIGHT, INSET);
   if (points === null) {

@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { type StartTestFormView, useStartTestForm } from "@/features/tests/hooks/use-start-test-form";
 import styles from "./tests.module.css";
 
-/** PR 번호를 적어 테스트를 띄우는 칸입니다. */
 export function StartTestForm(): JSX.Element {
   const form: StartTestFormView = useStartTestForm();
 

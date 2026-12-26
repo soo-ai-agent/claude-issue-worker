@@ -13,21 +13,17 @@ import { LATEST_SOURCE, NO_BASELINE, baselineOptionsOf, baselineParamOf, candida
 
 export type SkillEvalView =
   | { readonly status: "pending" }
-  // 전과 같이, 다시 받다 실패한 조회가 있어도 실패로 알린다
   | { readonly status: "error"; readonly error: Error }
   | {
     readonly status: "success";
     readonly candidateSource: EvalSource;
-    // 견주지 않으면 null
     readonly baselineSource: EvalSource | null;
-    // 고르기 칸에 보일 값과 보기
     readonly candidateParam: string;
     readonly baselineParam: string;
     readonly candidateOptions: readonly SourceOption[];
     readonly baselineOptions: readonly SourceOption[];
     readonly chooseCandidate: (param: string) => void;
     readonly chooseBaseline: (param: string) => void;
-    // 후보의 결과. 없으면 null
     readonly candidate: EvalSummary | null;
     readonly baseline: EvalSummary | null;
     readonly history: readonly EvalPoint[];
@@ -35,7 +31,6 @@ export type SkillEvalView =
 
 const NO_HISTORY: readonly EvalPoint[] = [];
 
-/** 스킬 하나의 후보 결과와 기준 결과입니다. 무엇을 견줄지는 주소(?candidate=, ?baseline=)에 둬요. */
 export function useSkillEval(skill: string): SkillEvalView {
   const [searchParams, setSearchParams]: ReturnType<typeof useSearchParams> = useSearchParams();
   const historyQuery: UseQueryResult<readonly EvalPoint[], Error> = useGetEvalHistory(skill);
@@ -47,7 +42,6 @@ export function useSkillEval(skill: string): SkillEvalView {
   const candidateQuery: UseQueryResult<EvalSummary | null, Error> = useGetEvalResult(skill, candidateSource);
   const baselineQuery: UseQueryResult<EvalSummary | null, Error> = useGetEvalResult(skill, baselineSource);
 
-  // 후보를 바꾸면 기준은 그 후보의 기본 기준으로 돌아간다
   function chooseCandidate(param: string): void {
     const next: URLSearchParams = new URLSearchParams(searchParams);
     next.set("candidate", param);
@@ -61,7 +55,6 @@ export function useSkillEval(skill: string): SkillEvalView {
     setSearchParams(next);
   }
 
-  // 아직 받는 중이다. 기준은 견줄 것이 있을 때만 기다린다
   if (historyQuery.isPending || pullsQuery.isPending || candidateQuery.isPending || (baselineSource !== null && baselineQuery.isPending)) {
     return { status: "pending" };
   }

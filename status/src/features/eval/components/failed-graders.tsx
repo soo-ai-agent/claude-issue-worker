@@ -8,7 +8,6 @@ import { failedGradersOf } from "@/features/eval/utils/case-detail";
 import { cellText } from "@/features/eval/utils/cell";
 import styles from "./case-drawer.module.css";
 
-/** 바뀌지 않았지만 지금 실패한 채점기입니다. 왜 실패했는지가 궁금하므로 근거를 함께 보여요. */
 export function FailedGraders({ diff }: { readonly diff: CaseDiff }): JSX.Element {
   const failed: EvalGrader[] = failedGradersOf(diff);
   if (failed.length === 0) {

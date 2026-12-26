@@ -3,11 +3,6 @@ import type { JSX } from "react";
 import { type CommandStep, type PathMeaning, commandStepsOf, pathMeaningsOf } from "@/features/tests/utils/setting-meaning";
 import styles from "./tester-settings-meaning.module.css";
 
-/**
- * 지금 테스터 설정이 무엇을 하는지 쉬운 말로 풀어 보여 줍니다. 값 자체는 옆에 작게 둬요.
- *
- * @param values - 설정 파일에서 읽은 값. 없는 칸은 빈 값이에요.
- */
 export function TesterSettingsMeaning({ values }: { readonly values: Readonly<Record<string, string | undefined>> }): JSX.Element {
   const command: string = values.CLAUDE_TEST_COMMAND ?? "";
   const paths: string = values.CLAUDE_TEST_PATHS ?? "";
@@ -24,7 +19,6 @@ export function TesterSettingsMeaning({ values }: { readonly values: Readonly<Re
                 <p>아래 순서로 돌려요. 모두 오류 없이 끝나야 통과예요.</p>
                 <ol>
                   {commandStepsOf(command).map((step: CommandStep, index: number): JSX.Element => (
-                    // 같은 토막이 두 번 올 수 있어 순서를 키에 넣는다
                     <li key={`${index}-${step.part}`}>
                       {step.meaning ?? "직접 적은 명령을 돌려요"} <code className="data">{step.part}</code>
                     </li>

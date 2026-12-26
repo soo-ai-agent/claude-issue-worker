@@ -7,7 +7,6 @@ import type { MatrixCell } from "@/features/eval/types/matrix-cell";
 import { cellDetailText, columnLabelOf } from "@/features/eval/utils/cell";
 import styles from "./case-drawer.module.css";
 
-/** 기준 결과와 달라진 칸 하나와, 채점기 칸이면 그 채점 근거입니다. */
 export function ChangedCellItem({ cell, grader }: { readonly cell: MatrixCell; readonly grader: EvalGrader | null }): JSX.Element {
   return (
     <li>

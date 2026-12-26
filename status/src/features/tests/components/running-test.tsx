@@ -8,7 +8,6 @@ import { durationText } from "@/features/tests/utils/tests";
 import { type RunStatus, statusOfRun } from "@/utils/run-status";
 import styles from "./tests.module.css";
 
-/** 도는 테스트 한 줄입니다. 한 줄씩 바로 보려면 GitHub Actions 잡 로그를 열어요. */
 export function RunningTest({ row, now }: { readonly row: TestRow; readonly now: number }): JSX.Element {
   const jobUrl: string | undefined = useGetJobUrl(row.run.status === "in_progress" ? row.run.id : null);
   const status: RunStatus = statusOfRun(row.run);

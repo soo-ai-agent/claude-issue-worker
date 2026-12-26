@@ -25,33 +25,26 @@ export interface EvalCompareProps {
 
 export interface EvalCompareView {
   readonly comparison: Comparison;
-  // 고른 하위 탭과 탭 메뉴. 고른 탭은 후보·기준처럼 주소(?view=)에 둔다
   readonly tab: CompareTab;
   readonly tabItems: readonly SubMenuItem[];
-  // 사례 탭으로 가는 주소
   readonly casesTabTo: string;
   readonly kpis: readonly Kpi[];
   readonly gateRates: readonly RateRow[];
   readonly judgeRates: readonly RateRow[];
   readonly trendPoints: readonly EvalPoint[];
-  // 회차 표 위에 적을 조건. 회차마다 다르거나 후보의 조건과 같으면 적지 않아 null
   readonly historyCondition: string | null;
-  // 자세히 보고 있는 사례. 없으면 null
   readonly openedCase: CaseDiff | null;
   readonly openCase: (name: string) => void;
   readonly closeCase: () => void;
 }
 
-// 한 화면에 그림이 여덟 개라 하위 탭으로 나눈다
 const TABS: readonly (readonly [CompareTab, string])[] = [[CompareTab.SUMMARY, "요약"], [CompareTab.CASES, "사례"], [CompareTab.TREND, "추이"]];
 
 function tabOf(param: string | null): CompareTab {
   return TABS.find(([tab]: readonly [CompareTab, string]): boolean => tab === param)?.[0] ?? CompareTab.SUMMARY;
 }
 
-/** 후보와 기준을 견준 값, 고른 하위 탭, 자세히 보는 사례입니다. */
 export function useEvalCompare({ skill, candidate, candidateSource, baseline, baselineSource, history }: EvalCompareProps): EvalCompareView {
-  // 자세히 보는 사례는 이름으로 기억하고, 사례는 그릴 때 목록에서 찾는다
   const [openedName, setOpenedName] = useState<string | null>(null);
   const [searchParams]: ReturnType<typeof useSearchParams> = useSearchParams();
   const tab: CompareTab = tabOf(searchParams.get("view"));

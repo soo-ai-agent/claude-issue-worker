@@ -1,22 +1,18 @@
 import type { Workflow } from "@/types/github/workflow";
 
-/** 엔진이 쓰는 워크플로 하나와, 무슨 일을 하는지입니다. */
 export interface EngineWorkflow {
   readonly file: string;
   readonly role: string;
   readonly detail: string;
-  // 없으면 엔진이 못 도는지
   readonly isRequired: boolean;
 }
 
 export enum WorkflowState {
   ON = "on",
-  // 있지만 꺼졌다
   OFF = "off",
   MISSING = "missing",
 }
 
-/** 엔진이 쓰는 워크플로와, 작업 저장소에서 찾은 상태입니다. */
 export interface WorkflowCheck {
   readonly workflow: EngineWorkflow;
   readonly state: WorkflowState;
@@ -39,12 +35,10 @@ function stateOf(workflows: readonly Workflow[], file: string): WorkflowState {
   return found.state === "active" ? WorkflowState.ON : WorkflowState.OFF;
 }
 
-/** 엔진이 쓰는 워크플로마다 작업 저장소에 있고 켜져 있는지 봅니다. */
 export function workflowChecksOf(workflows: readonly Workflow[]): WorkflowCheck[] {
   return ENGINE_WORKFLOWS.map((workflow: EngineWorkflow): WorkflowCheck => ({ workflow: workflow, state: stateOf(workflows, workflow.file) }));
 }
 
-/** 꼭 있어야 하는 워크플로 가운데 없거나 꺼진 수입니다. */
 export function countUnready(checks: readonly WorkflowCheck[]): number {
   return checks.filter((check: WorkflowCheck): boolean => check.workflow.isRequired && check.state !== WorkflowState.ON).length;
 }

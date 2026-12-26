@@ -7,7 +7,6 @@ import { KPI_LABELS, SIGNAL_LABELS, deltaText, valueText } from "@/features/eval
 import { kpiToneOf } from "@/features/eval/utils/kpi";
 import styles from "./kpi-cards.module.css";
 
-/** 지표 하나의 값, 기준과의 차이, 추이 선입니다. */
 export function KpiCard({ kpi, marginText }: { readonly kpi: Kpi; readonly marginText: string }): JSX.Element {
   const delta: string = deltaText(kpi.now, kpi.before, kpi.unit);
   return (

@@ -9,10 +9,8 @@ import { CRITERION_LABELS } from "@/features/eval/utils/eval";
 import { newestFirstOf, sameConditionOf } from "@/features/eval/utils/history";
 import styles from "./eval-board.module.css";
 
-/** 점수 추이 표입니다. 추이 차트의 값을 글로도 읽게 합니다. */
 export function HistoryTable({ history }: { readonly history: readonly EvalPoint[] }): JSX.Element {
   const newestFirst: EvalPoint[] = newestFirstOf(history);
-  // 조건이 모두 같으면 표 위에 한 번만 적고 열을 두지 않는다
   const hasConditionColumn: boolean = sameConditionOf(history) === null;
   return (
     <div className={tableStyles.scroll}>

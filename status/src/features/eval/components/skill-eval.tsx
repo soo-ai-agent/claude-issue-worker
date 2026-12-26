@@ -8,7 +8,6 @@ import { SourcePicker } from "@/features/eval/components/source-picker";
 import { type SkillEvalView, useSkillEval } from "@/features/eval/hooks/use-skill-eval";
 import styles from "./eval-board.module.css";
 
-/** 스킬 하나의 결과입니다. 후보와 기준을 고르고, 둘을 견준 것을 봐요. */
 export function SkillEval({ skill }: { readonly skill: string }): JSX.Element {
   const view: SkillEvalView = useSkillEval(skill);
   if (view.status === "pending") {
@@ -29,7 +28,6 @@ export function SkillEval({ skill }: { readonly skill: string }): JSX.Element {
       {view.candidate === null
         ? <EmptyState title="이 후보의 결과가 없어요." description="다른 후보를 고르거나 「Eval 돌리기」를 눌러 보세요." />
         : (
-          // 견주는 둘이 바뀌면 key 로 열어 둔 사례를 닫는다
           <EvalCompare
             key={`${view.candidateParam}:${view.baselineParam}`}
             skill={skill}

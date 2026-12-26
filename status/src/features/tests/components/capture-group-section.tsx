@@ -6,7 +6,6 @@ import type { CaptureGroup } from "@/features/tests/types/capture-group";
 import type { CaptureShot } from "@/features/tests/types/capture-shot";
 import styles from "./tests.module.css";
 
-/** 종류가 같은 캡처 묶음(웹 화면, 모바일 화면)입니다. */
 export function CaptureGroupSection({ group, onOpen }: { readonly group: CaptureGroup; readonly onOpen: (name: string) => void }): JSX.Element {
   return (
     <Section title={`${group.title} ${group.shots.length}장`} card={false}>

@@ -9,7 +9,6 @@ import type { QuickSetupForm } from "@/types/quick-setup-form";
 
 export interface SettingsFieldsView {
   readonly rows: readonly SettingRow[];
-  // 저장된 값과 달라진 칸의 수
   readonly changedCount: number;
   readonly change: (name: string, value: string) => void;
   readonly reset: () => void;
@@ -17,11 +16,9 @@ export interface SettingsFieldsView {
   readonly submit: () => void;
   readonly isSaved: boolean;
   readonly saveError: Error | null;
-  // 「빠른 설정」에 넘길 것
   readonly quickSetupForm: QuickSetupForm;
 }
 
-/** 설정 칸들을 고치고, 바뀐 항목만 한 커밋으로 저장합니다. */
 export function useSettingsFields(fields: readonly SettingField[], values: Readonly<Record<string, string>>): SettingsFieldsView {
   const [edited, setEdited] = useState<Record<string, string>>({});
   const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();

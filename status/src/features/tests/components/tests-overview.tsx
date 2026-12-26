@@ -18,7 +18,6 @@ import { TestVerdict } from "@/features/tests/types/test-verdict";
 import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import styles from "./tests.module.css";
 
-/** E2E 테스트의 개요 탭입니다. 판정 모음, 지금 도는 테스트, PR 테스트하기를 보여 줘요. */
 export function TestsOverview(): JSX.Element {
   const overview: TestsOverviewView = useTestsOverview();
   if (overview.status === "pending") {

@@ -2,7 +2,6 @@ import type { JSX } from "react";
 
 import styles from "./settings.module.css";
 
-/** 이슈가 PR 이 되기까지 엔진이 하는 일을 차례로 알려 줍니다. */
 export function AutomationFlow(): JSX.Element {
   return (
     <section className={styles.note} aria-labelledby="settings-automation-flow">

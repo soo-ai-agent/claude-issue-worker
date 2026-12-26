@@ -13,14 +13,11 @@ const WIDTH: number = 520;
 const HEIGHT: number = 200;
 const PLOT_WIDTH: number = 400;
 const INSET: number = 10;
-// 왼쪽 눈금 글자 자리
 const GUTTER: number = 36;
 const LABEL_GAP: number = 18;
-// 점이 이만큼 이하면 가운데 회차의 커밋도 x 축에 적는다
 const MAX_LABELED_POINTS: number = 5;
 const GRID: readonly number[] = [0, 0.5, 1];
 
-/** 기록마다 전체 점수와 평가 항목 점수의 추이입니다. 선 끝에 이름을 붙이고, 세로 칸에 마우스를 올리면 그 회차의 값을 모두 봅니다. */
 export function TrendChart({ points }: { readonly points: readonly EvalPoint[] }): JSX.Element {
   if (points.length < 2) {
     return <EmptyState compact title="아직 기록이 하나뿐이에요." description="기본 브랜치 결과가 둘 이상 쌓이면 추이를 선으로 그려요." />;

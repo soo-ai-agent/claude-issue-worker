@@ -9,7 +9,6 @@ import { FieldKind } from "@/features/settings/types/field-kind";
 import type { SettingField } from "@/features/settings/types/setting-field";
 import { MODEL_FIELDS } from "@/features/settings/utils/model-fields";
 
-// 역할 파일이 하나도 없을 때 칸 위에 두는 안내. 아래 역할 칸이 왜 잠겼는지 알린다
 const NO_AGENTS: JSX.Element = (
   <EmptyState
     compact
@@ -20,7 +19,6 @@ const NO_AGENTS: JSX.Element = (
 
 function agentFields(agents: readonly string[]): SettingField[] {
   const options: readonly (readonly [string, string])[] = [["", "역할 없이 (기본)"], ...agents.map((agent: string): readonly [string, string] => [agent, agent])];
-  // 역할 파일이 없으면 고를 것이 「역할 없이」 하나뿐이라 칸을 잠근다
   const hasAgents: boolean = agents.length > 0;
   return [
     {
@@ -50,7 +48,6 @@ function agentFields(agents: readonly string[]): SettingField[] {
       kind: FieldKind.SELECT,
       options: options,
       disabled: !hasAgents,
-      // 역할 파일이 없을 때의 까닭은 칸 위 안내(NO_AGENTS)가 한 번만 말한다
       help: hasAgents ? "테스터가 이 역할의 지시를 따라 일해요." : undefined,
     },
     {
@@ -64,7 +61,6 @@ function agentFields(agents: readonly string[]): SettingField[] {
   ];
 }
 
-/** 「에이전트」 설정입니다. 역할마다 쓸 모델과, 일을 나눠 맡길 서브 에이전트를 정합니다. */
 export function AgentSettings(): JSX.Element {
   const view: AgentSettingsView = useAgentSettings();
   return (

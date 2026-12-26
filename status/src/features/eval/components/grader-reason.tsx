@@ -4,7 +4,6 @@ import { MarkdownView } from "@/components/ui/markdown";
 import type { EvalGrader } from "@/features/eval/types/eval-grader";
 import styles from "./case-drawer.module.css";
 
-/** 채점 모델이 남긴 근거와 채점 기준입니다. 둘 다 마크다운일 수 있어요. */
 export function GraderReason({ grader }: { readonly grader: EvalGrader }): JSX.Element {
   return (
     <>

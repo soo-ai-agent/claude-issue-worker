@@ -10,7 +10,6 @@ export interface EvalCase {
   readonly criteria: CriterionScores;
   readonly allPassed: boolean;
   readonly graders: readonly EvalGrader[];
-  // 첫 회차의 스킬의 답
   readonly output: string;
   readonly failures: readonly EvalFailure[];
 }

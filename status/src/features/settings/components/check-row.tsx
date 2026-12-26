@@ -6,7 +6,6 @@ import styles from "./settings.module.css";
 
 interface CheckRowProps {
   readonly name: string;
-  // 어디에 있는 무엇인지(파일 경로나 Secret 이름)
   readonly path?: string;
   readonly detail?: ReactNode;
   readonly isOptional?: boolean;
@@ -14,7 +13,6 @@ interface CheckRowProps {
   readonly label: string;
 }
 
-/** 설치 점검의 한 줄입니다. 다 갖춘 줄은 이름과 상태만 보이고, 손볼 것이 있는 줄만 어디의 무엇인지 알립니다. */
 export function CheckRow({ name, path, detail, isOptional = false, tone, label }: CheckRowProps): JSX.Element {
   return (
     <li>

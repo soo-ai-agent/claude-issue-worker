@@ -3,7 +3,6 @@ import type { SettingField } from "@/features/settings/types/setting-field";
 import type { SettingGroup } from "@/features/settings/types/setting-group";
 import { checkNonNegativeNumber, checkPositiveInteger, checkRatio, checkTimeZone } from "@/features/settings/utils/setting-checks";
 
-// 모델 고르기 칸의 항목. 빈 값은 엔진 기본값이라 맨 앞에 둔다
 function modelOptions(defaultModel: string): readonly (readonly [string, string])[] {
   return [["", `${defaultModel} (기본)`], ["opus", "opus"], ["sonnet", "sonnet"], ["haiku", "haiku"]];
 }
@@ -46,7 +45,6 @@ const MERGE_FIELDS: readonly SettingField[] = [
     name: "CLAUDE_AUTO_MERGE",
     label: "자동 병합",
     kind: FieldKind.SELECT,
-    // "true" 는 예전에 쓰던 켜기 값이에요(엔진은 on 과 같게 읽어요)
     options: [
       ["", "관찰만 (기본)"],
       ["off", "끄기 — 관문 없이 통과 라벨만 붙여요"],
@@ -158,15 +156,11 @@ const EVAL_FIELDS: readonly SettingField[] = [
   },
 ];
 
-/** 「이슈 자동화」의 하위 탭 하나가 보여 주는 설정 카드입니다. */
 export interface AutomationGroup extends SettingGroup {
-  // 고른 탭을 주소(?part=)에 적는 이름
   readonly part: string;
-  // 하위 탭 이름. 제목보다 짧게 쓴다
   readonly tab: string;
 }
 
-/** 자동화 설정 카드들입니다. 하위 탭 순서대로 둡니다. */
 export const AUTOMATION_GROUPS: readonly AutomationGroup[] = [
   {
     part: "rework",

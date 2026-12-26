@@ -50,7 +50,6 @@ const DEV_FIELDS: readonly SettingField[] = [
   },
 ];
 
-/** 「대상 프로젝트」 설정입니다. 일꾼이 쓰는 브랜치와 병합 방식, 개발 방식을 고칩니다. */
 export function ProjectSettings(): JSX.Element {
   const view: ProjectSettingsView = useProjectSettings();
   if (view.status === "pending") {

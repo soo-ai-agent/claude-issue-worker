@@ -54,7 +54,6 @@ function step(name: string, steps: string, pr: number = 1): ReportStep {
   return { name: name, steps: steps, pr: pr };
 }
 
-// 파일 하나에 테스트 이름만 넣어 「하는 일」이 어디에 붙는지 본다
 function attached(source: string, steps: readonly ReportStep[]): (readonly string[])[] {
   return catalogOf([["a.test.js", source]], steps, false).files[0].tests.map((test) => test.steps);
 }
@@ -78,9 +77,7 @@ describe("test-catalog", () => {
       "합계를 더한다",
       "할인>10% 를 뺀다",
       "할인>작은 \"따옴표\" 와 `역따옴표` (건너뜀)",
-      // 꺼 둔 묶음 안의 테스트도 돌지 않는다
       "할인>쿠폰>없는 쿠폰은 거절한다 (건너뜀)",
-      // 변수로 만든 이름(it(name))과 반복문 안의 테스트는 읽지 못한다
       "묶음 밖",
     ]);
   });
@@ -128,7 +125,6 @@ describe("test-catalog", () => {
       "`;",
       "// test('줄 주석', f)",
       "const glob = \"src/**/*.ts\"; // 따옴표 안의 /* 는 주석이 아니다",
-      // 정규식 안의 ` 와 따옴표는 문자열을 열지 않는다
       "const fence = text.match(/\\n(`{4,})diff\\n/)[1] / 2;",
       "const q = a / b; const r = /['\"]/;",
       "test('진짜', () => {});",
@@ -169,10 +165,8 @@ describe("test-catalog", () => {
     ];
     for (const text of screen) {
       expect(kindOfFile("e2e/a.spec.ts", text, true)).toBe(TestKind.SCREEN);
-      // 설정 파일이 없으면 가리지 않는다
       expect(kindOfFile("e2e/a.spec.ts", text, false)).toBe(TestKind.BASIC);
     }
-    // 글 안에 낱말이 있을 뿐인 파일(주석, 문자열, 이 테스트 파일 자신)은 화면 테스트가 아니다
     const basic: string[] = [JS, "// not using '@playwright/test' here", "const s = [\n  \"import { test } from \\\"@playwright/test\\\";\",\n];", "/*\nimport { test } from '@playwright/test';\n*/"];
     for (const text of basic) {
       expect(kindOfFile("a.test.ts", text, true)).toBe(TestKind.BASIC);
@@ -185,24 +179,19 @@ describe("test-catalog", () => {
     const source: string = "describe('장바구니', () => {\n  it('합계를 더한다', () => {});\n});";
     const catalog = catalogOf([["a.test.js", source]], [step("합계를 더한다 (실행 못 함)", "화면을 연다 → 합계를 본다", 9), step("합계를 더한다", "예전 설명", 3)], false);
     expect(catalog.files[0].tests[0]).toMatchObject({ steps: ["화면을 연다", "합계를 본다"], pr: 9 });
-    // 같은 테스트의 예전 줄은 남는 줄로 치지 않는다
     expect(catalog.unmatched).toEqual([]);
-    // 묶음 이름까지 적은 줄도 같은 테스트다
     expect(attached(source, [step("장바구니 › 합계를 더한다", "본다")])).toEqual([["본다"]]);
     expect(attached(source, [step("  장바구니  합계를   더한다 ", "본다")])).toEqual([["본다"]]);
   });
 
   it("이름이 다르면 붙이지 않고 남는 줄로 모은다. 설명을 지어내지 않는다", () => {
     const names = (texts: readonly string[]): string => texts.map((text: string) => `test(${JSON.stringify(text)}, () => {});`).join("\n");
-    // 기호와 띄어쓰기가 다른 이름, 덧말이 아닌 괄호, 기호뿐인 이름, 빈 이름
     const rows: ReportStep[] = [step("add 12", "가"), step("ab c", "나"), step("합계를 낸다 (세금 포함)", "다"), step("???", "라"), step("", "마"), step("기존 테스트 27개", "바", 2), step("기존 테스트 27개", "옛", 1)];
     expect(attached(names(["add: 1+2", "b c", "합계를 낸다", "!!!", "()"]), rows)).toEqual([[], [], [], [], []]);
     const catalog = catalogOf([["a.test.js", names(["합계를 낸다"])]], rows, false);
-    // 같은 이름의 남는 줄은 최근 것 하나만
     expect(catalog.unmatched.map((row: ReportStep) => [row.name, row.steps])).toEqual([
       ["add 12", "가"], ["ab c", "나"], ["합계를 낸다 (세금 포함)", "다"], ["???", "라"], ["", "마"], ["기존 테스트 27개", "바"],
     ]);
-    // 이름이 괄호로 끝나는 테스트는 적힌 그대로의 줄을 찾는다
     expect(attached(names(["합계를 낸다 (세금 포함)"]), rows)).toEqual([["다"]]);
   });
 
@@ -214,7 +203,6 @@ describe("test-catalog", () => {
     const bare = catalogOf(texts, [step("제목이 보인다", "장바구니 화면을 연다")], false);
     expect(bare.files.map((file) => file.tests[0].steps)).toEqual([[], []]);
     expect(bare.unmatched).toHaveLength(1);
-    // 묶음까지 적은 줄은 하나로 가려진다
     const full = catalogOf(texts, [step("장바구니 › 제목이 보인다", "장바구니 화면을 연다")], false);
     expect(full.files.map((file) => file.tests[0].steps)).toEqual([[], ["장바구니 화면을 연다"]]);
   });

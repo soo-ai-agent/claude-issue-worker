@@ -14,11 +14,6 @@ import { type TestReportsView, useTestReports } from "@/features/tests/hooks/use
 import type { TestReport } from "@/features/tests/types/test-report";
 import styles from "./tests.module.css";
 
-/**
- * E2E 테스트의 결과 보고 탭입니다. 고른 PR 에 테스터가 남긴 보고를 최근 것부터 보여 줘요.
- *
- * @param titleOf - 보고 첫 줄을 카드 제목으로 읽기 쉽게 고치는 함수. 이슈 화면의 코멘트 카드와 같은 것을 화면이 이어 줘요.
- */
 export function TestReports({ titleOf }: { readonly titleOf: (line: string) => string }): JSX.Element {
   const view: TestReportsView = useTestReports();
   if (view.status === "pending") {

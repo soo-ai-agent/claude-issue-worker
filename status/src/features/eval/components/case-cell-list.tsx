@@ -7,7 +7,6 @@ import { cellsOfKind, runsBeforeOf } from "@/features/eval/utils/case-detail";
 import { cellDetailText, cellTitle, columnLabelOf } from "@/features/eval/utils/cell";
 import styles from "./case-drawer.module.css";
 
-/** 사례의 채점기 칸이나 평가 항목 칸을 기준 결과의 값과 나란히 적은 목록입니다. */
 export function CaseCellList({ title, diff, kind }: { readonly title: string; readonly diff: CaseDiff; readonly kind: ColumnKind }): JSX.Element {
   return (
     <div>

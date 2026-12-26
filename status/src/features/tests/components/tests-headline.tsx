@@ -9,7 +9,6 @@ import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE, runNameOf } from "@/features/
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "./tests.module.css";
 
-/** 화면 맨 위의 한 줄 판정. 도는 테스트가 있으면 그것을, 없으면 마지막으로 끝난 테스트를 알려 줘요 */
 export function TestsHeadline({ running, last }: { readonly running: TestRow | null; readonly last: TestRow | null }): JSX.Element {
   if (running !== null) {
     return <p className={styles.headline}>지금 <span className="data">{runNameOf(running)}</span> 을 테스트하는 중이에요.</p>;

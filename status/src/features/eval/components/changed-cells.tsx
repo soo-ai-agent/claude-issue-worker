@@ -6,7 +6,6 @@ import type { MatrixCell } from "@/features/eval/types/matrix-cell";
 import { changedCellsOf, graderOfCell } from "@/features/eval/utils/case-detail";
 import styles from "./case-drawer.module.css";
 
-/** 사례에서 기준 결과보다 떨어지거나 오른 칸과 그 근거입니다. */
 export function ChangedCells({ diff }: { readonly diff: CaseDiff }): JSX.Element {
   const changed: MatrixCell[] = changedCellsOf(diff);
   return (

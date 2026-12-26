@@ -8,7 +8,6 @@ import { StatusTone } from "@/types/status-tone";
 const NAME: string = "Claude 로그인 키";
 const PATH: string = "CLAUDE_CODE_OAUTH_TOKEN";
 
-/** 설치 점검의 「Claude 로그인 키」 줄입니다. hasSecret 이 null 이면 토큰에 권한이 없어 알 수 없어요. */
 export function SecretRow({ hasSecret }: { hasSecret: boolean | null }): JSX.Element {
   if (hasSecret === null) {
     return (

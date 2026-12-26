@@ -1,19 +1,12 @@
 import { FieldKind } from "@/features/settings/types/field-kind";
 import type { SettingField } from "@/features/settings/types/setting-field";
 
-/**
- * 꼭 적어야 하는 칸을 비웠는지 봅니다. 비운 채로 저장하면 테스터가 PR 을 확인하지 않고 멈춰요.
- *
- * @param value - 칸에 적힌 값.
- * @returns 비었으면 고칠 말, 적혀 있으면 null.
- */
 export function requiredProblem(value: string): string | null {
   return value.trim() === ""
     ? "이 칸은 비워 둘 수 없어요. 비우면 테스터가 PR 을 확인하지 않고 멈춰요. 원래 값으로 돌리려면 아래 「되돌리기」를 눌러요."
     : null;
 }
 
-/** 테스터가 쓰는 설정입니다. E2E 테스트의 설정 탭에서 고쳐요. 적혀 있던 값을 비운 채로는 저장하지 못해요. */
 export const TEST_COMMAND_FIELDS: readonly SettingField[] = [
   {
     name: "CLAUDE_TEST_COMMAND",

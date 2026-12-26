@@ -10,7 +10,6 @@ interface CompareWarningsProps {
   readonly comparison: Comparison;
 }
 
-/** 후보 결과가 온전하지 않거나 기준과 견주지 못했으면 그 까닭을 알립니다. */
 export function CompareWarnings({ candidate, baseline, comparison }: CompareWarningsProps): JSX.Element {
   return (
     <>

@@ -8,7 +8,6 @@ const KIND_TITLE: Record<CaptureKind, string> = {
   [CaptureKind.MOBILE]: "모바일 화면",
 };
 
-/** 그림으로 읽힌 캡처만 고릅니다. 보고에서 찾은 테스트 이름이 가장 읽기 쉬워 제목으로 쓰고, 못 찾으면 폴더 이름을 풀어 써요. */
 export function shotsOf(captures: readonly Capture[], steps: readonly TestStep[]): CaptureShot[] {
   return captures.flatMap((capture: Capture): CaptureShot[] => {
     if (capture.loaded === null || capture.loaded.size === null) {
@@ -20,7 +19,6 @@ export function shotsOf(captures: readonly Capture[], steps: readonly TestStep[]
   });
 }
 
-/** 웹 화면을 먼저, 모바일 화면을 다음에 묶습니다. 그림이 없는 종류는 뺍니다. 크게 보는 창에서 넘기는 순서도 같아요. */
 export function captureGroupsOf(shots: readonly CaptureShot[]): CaptureGroup[] {
   return [CaptureKind.WEB, CaptureKind.MOBILE]
     .map((kind: CaptureKind): CaptureGroup => ({
@@ -31,12 +29,10 @@ export function captureGroupsOf(shots: readonly CaptureShot[]): CaptureGroup[] {
     .filter((group: CaptureGroup): boolean => group.shots.length > 0);
 }
 
-/** 묶음 순서대로 편 그림들입니다. */
 export function orderedShotsOf(groups: readonly CaptureGroup[]): CaptureShot[] {
   return groups.flatMap((group: CaptureGroup): readonly CaptureShot[] => group.shots);
 }
 
-/** 그리지 못한 캡처입니다: 그림이 아닌 파일(글 파일 등)과 읽지 못한 파일. */
 export function undrawnCapturesOf(captures: readonly Capture[]): Capture[] {
   return captures.filter((capture: Capture): boolean => !capture.isPending && (capture.loaded === null || capture.loaded.size === null));
 }

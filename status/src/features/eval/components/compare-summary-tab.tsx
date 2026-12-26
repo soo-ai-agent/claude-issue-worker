@@ -20,10 +20,8 @@ interface CompareSummaryTabProps {
   readonly hasBaseline: boolean;
 }
 
-// 채점기 이름의 앞부분이 어느 평가 항목인지 풀어 쓴 글
 const CRITERIA_TEXT: string = CRITERIA.map((criterion: Criterion): string => `${criterion} = ${CRITERION_LABELS[criterion]}`).join(", ");
 
-/** 「요약」 탭입니다. 지표 카드, 항목별 점수, 채점기별 통과율을 봐요. */
 export function CompareSummaryTab({ kpis, margin, axes, gateRates, hasBaseline }: CompareSummaryTabProps): JSX.Element {
   return (
     <>

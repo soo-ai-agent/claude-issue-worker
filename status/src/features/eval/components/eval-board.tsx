@@ -9,7 +9,6 @@ import { SkillEval } from "@/features/eval/components/skill-eval";
 import { type EvalBoardView, useEvalBoard } from "@/features/eval/hooks/use-eval-board";
 import styles from "./eval-board.module.css";
 
-/** 스킬을 고르고 그 스킬의 채점 결과를 봅니다. 결과가 쌓인 스킬이 없으면 채우는 법을 알려요. */
 export function EvalBoard(): JSX.Element {
   const board: EvalBoardView = useEvalBoard();
   if (board.status === "pending") {

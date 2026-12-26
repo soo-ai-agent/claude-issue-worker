@@ -17,16 +17,13 @@ function statusText(changedCount: number, isSaved: boolean): string {
 }
 
 interface SettingsFieldsProps {
-  // 폼의 이름. 화면 낭독기가 읽는다
   readonly title: string;
   readonly notice?: ReactNode;
   readonly fields: readonly SettingField[];
   readonly quickSetup?: (form: QuickSetupForm) => ReactNode;
-  // 설정 파일에 저장된 값
   readonly values: Readonly<Record<string, string>>;
 }
 
-/** 설정 칸들과 저장 줄입니다. 바뀐 항목만 한 커밋으로 올립니다. */
 export function SettingsFields({ title, notice, fields, quickSetup, values }: SettingsFieldsProps): JSX.Element {
   const form: SettingsFieldsView = useSettingsFields(fields, values);
   const hasChanges: boolean = form.changedCount > 0;

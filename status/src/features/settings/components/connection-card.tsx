@@ -21,7 +21,6 @@ function badgeOf(view: ConnectionCardView): JSX.Element {
   }
 }
 
-/** GitHub 연결을 확인합니다. Claude 로그인 키는 설치 점검의 「Claude 로그인 키」 줄이 한 번만 보여 줘요. */
 export function ConnectionCard(): JSX.Element {
   const view: ConnectionCardView = useConnectionCard();
   return (

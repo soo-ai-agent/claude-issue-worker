@@ -11,7 +11,6 @@ interface McpServerTableProps {
   readonly onRemove: (name: string) => void;
 }
 
-/** 등록된 MCP 서버의 표입니다. */
 export function McpServerTable({ rows, isSaving, onRemove }: McpServerTableProps): JSX.Element {
   return (
     <div className={tableStyles.scroll}>
@@ -28,7 +27,6 @@ export function McpServerTable({ rows, isSaving, onRemove }: McpServerTableProps
           {rows.map((row: McpServerRow): JSX.Element => (
             <tr key={row.name}>
               <td className={tableStyles.title}>{row.name}</td>
-              {/* 두 클래스는 서로 다른 CSS 파일의 것이라 한 이름으로 묶지 못했다(다른 파일끼리 composes 하면 실리는 순서가 바뀐다) */}
               <td className={`${tableStyles.code} ${styles.serverWhere}`}>{row.where}</td>
               <td>
                 <div className={tableStyles.actions}>

@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TESTS_PATH } from "@/config/paths";
 
-/** 작업 저장소에 claude-test.yml 이 없을 때의 안내입니다. */
 export function NoTester(): JSX.Element {
   return (
     <EmptyState

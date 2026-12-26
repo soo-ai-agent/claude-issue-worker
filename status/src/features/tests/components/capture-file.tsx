@@ -4,7 +4,6 @@ import { useObjectUrl } from "@/features/tests/hooks/use-object-url";
 import type { Capture } from "@/features/tests/types/capture";
 import styles from "./tests.module.css";
 
-/** 그리지 못한 캡처 한 줄입니다: 그림이 아닌 파일(글 파일 등)은 새 탭에서 열고, 읽지 못한 파일은 그렇다고 알려요. */
 export function CaptureFile({ capture }: { readonly capture: Capture }): JSX.Element {
   const url: string | null = useObjectUrl(capture.loaded?.blob ?? null);
   return (

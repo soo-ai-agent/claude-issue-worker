@@ -37,7 +37,6 @@ export const SIGNAL_LABELS: Record<Signal, string> = {
   [Signal.NOISE]: "흔들림",
 };
 
-/** 기준 이름입니다. 모르는 기준은 이름 그대로 둡니다. */
 export function criterionLabelOf(criterion: string): string {
   return CRITERION_LABELS[criterion as Criterion] ?? criterion;
 }
@@ -47,7 +46,6 @@ interface Amount {
   readonly text: string;
 }
 
-// 단위마다 화면에 적는 자릿수로 반올림한 크기와 붙이는 글자
 function amountOf(value: number, unit: MetricUnit): Amount {
   switch (unit) {
     case MetricUnit.PERCENT: {
@@ -73,7 +71,6 @@ export function valueText(value: number | null, unit: MetricUnit): string {
   return value === null ? "-" : amountOf(value, unit).text;
 }
 
-/** 기준 결과와의 차이를 ▲ ▼ 로 적습니다. 비율은 %p, 점수는 점입니다. 견줄 값이 없으면 빈 글입니다. */
 export function deltaText(now: number | null, before: number | null, unit: MetricUnit): string {
   if (now === null || before === null) {
     return "";
@@ -93,7 +90,6 @@ export function percentText(score: number | null | undefined): string {
   return score === null || score === undefined ? "-" : `${Math.round(score * 100)}%`;
 }
 
-/** 앞 결과보다 몇 %p 바뀌었는지입니다. 앞 결과가 없으면 빈 글입니다. */
 export function changeText(now: number | null | undefined, before: number | null | undefined): string {
   if (now === null || now === undefined || before === null || before === undefined) {
     return "";
@@ -109,12 +105,6 @@ export function scoreOf(scores: CriterionScores, criterion: Criterion): number |
   return scores[criterion] ?? null;
 }
 
-/**
- * 실패 로그로 스킬을 고치게 하는 이슈입니다. 이슈 자동화가 PR 을 열면 claude-eval 이 같은 조건으로 전후를 견줍니다.
- *
- * @param skill - 고칠 스킬 이름.
- * @param failureLog - 기록 브랜치의 failures.md.
- */
 export function fixIssueOf(skill: string, failureLog: string): NewIssue {
   const body: string = [
     `\`.claude/evals/${skill}\` 의 Eval 에서 떨어진 사례를 아래 실패 로그로 보고 \`.claude/skills/${skill}/SKILL.md\` 를 고쳐 주세요.`,

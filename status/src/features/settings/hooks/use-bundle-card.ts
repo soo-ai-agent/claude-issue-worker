@@ -9,22 +9,17 @@ import type { Bundle } from "@/lib/github/setup";
 export interface BundleCardView {
   readonly isExporting: boolean;
   readonly exportError: Error | null;
-  // 설정을 읽어 묶는다. onExported 는 다 읽은 묶음을 받는다
   readonly exportSettings: (onExported: (bundle: Bundle) => void) => void;
   readonly readFile: (file: File) => Promise<void>;
-  // 고른 파일을 가져올 수 없는 까닭
   readonly readProblem: string | null;
-  // 가져올지 묻고 있는 묶음
   readonly pendingBundle: Bundle | null;
   readonly cancelImport: () => void;
   readonly confirmImport: () => void;
   readonly isImporting: boolean;
   readonly importError: Error | null;
-  // 가져온 뒤 알릴 글. 가져온 적이 없으면 null
   readonly importedText: string | null;
 }
 
-/** 설정과 MCP 서버 목록을 파일로 내보내고, 고른 파일을 검사해 가져옵니다. */
 export function useBundleCard(): BundleCardView {
   const [pendingBundle, setPendingBundle] = useState<Bundle | null>(null);
   const [readProblem, setReadProblem] = useState<string | null>(null);

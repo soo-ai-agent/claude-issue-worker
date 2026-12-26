@@ -15,7 +15,6 @@ import type { Capture } from "@/features/tests/types/capture";
 import type { CaptureGroup } from "@/features/tests/types/capture-group";
 import styles from "./tests.module.css";
 
-/** E2E 테스트의 캡처 탭입니다. 고른 PR 의 화면 테스트가 남긴 그림을 종류별로 보여 주고, 누르면 크게 봐요. */
 export function TestCaptures(): JSX.Element {
   const view: TestCapturesView = useTestCaptures();
   if (view.status === "pending") {

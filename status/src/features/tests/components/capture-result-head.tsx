@@ -7,7 +7,6 @@ import { VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "./tests.module.css";
 
-/** 캡처 탭 머리의 한 줄입니다. 고른 PR 의 마지막 판정, 때, 캡처 수를 알려요. */
 export function CaptureResultHead({ head }: { readonly head: Head }): JSX.Element {
   return (
     <div className={styles.reportHead}>

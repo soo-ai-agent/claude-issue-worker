@@ -16,7 +16,6 @@ interface CaseMatrixProps {
   readonly onOpen: (name: string) => void;
 }
 
-/** 사례 × 채점기 표입니다. 평가 항목 열도 뒤에 붙습니다. 기준 결과보다 떨어진 칸은 빨간 테두리, 오른 칸은 초록 테두리입니다. 사례를 누르면 자세히 봅니다. */
 export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps): JSX.Element {
   const matrix: CaseMatrixView = useCaseMatrix(diffs, columns);
   return (

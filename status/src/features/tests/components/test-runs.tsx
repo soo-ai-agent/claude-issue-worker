@@ -14,7 +14,6 @@ import { runNameOf } from "@/features/tests/utils/tests";
 import table from "@/components/ui/data-table.module.css";
 import styles from "./tests.module.css";
 
-/** E2E 테스트의 실행 기록 탭입니다. 실행마다 판정과 실행 상태를 보이고, 다시 돌리거나 취소해요. */
 export function TestRuns(): JSX.Element {
   const runs: TestRunsView = useTestRuns();
   if (runs.status === "pending") {
@@ -62,7 +61,6 @@ export function TestRuns(): JSX.Element {
           )
           : <></>}
       </div>
-      {/* 확인 창은 요청이 끝날 때까지 남는다. 실패는 창이 닫힌 뒤 표 위 알림으로 보인다 */}
       {runs.rerunning !== null
         ? (
           <ConfirmDialog

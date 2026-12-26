@@ -18,11 +18,9 @@ interface CompareSummaryProps {
   readonly baseline: EvalSummary | null;
   readonly baselineSource: EvalSource | null;
   readonly comparison: Comparison;
-  // 사례 탭으로 가는 주소. 링크를 두지 않으려면 null
   readonly casesTabTo: string | null;
 }
 
-/** 견준 결과의 판정입니다. 무엇을 무엇과 견줬고, 통과인지, 무엇이 떨어졌는지 적어요. */
 export function CompareSummary({ skill, candidate, candidateSource, baseline, baselineSource, comparison, casesTabTo }: CompareSummaryProps): JSX.Element {
   return (
     <section className={styles.summary}>
@@ -30,7 +28,6 @@ export function CompareSummary({ skill, candidate, candidateSource, baseline, ba
         <div className={styles.summaryMain}>
           <h3>
             <code>{skill}</code>
-            {/* 고르기 칸에 커밋이 보이지 않는 「기본 브랜치 최신」만 커밋을 적어 같은 값을 두 번 보이지 않게 해요 */}
             {baselineSource?.kind === EvalSourceKind.LATEST && baseline !== null
               ? <span className={styles.route}>기준 <code>{comparison.baselineLabel}</code></span>
               : null}

@@ -19,16 +19,10 @@ interface CaseDrawerProps {
   readonly onClose: () => void;
 }
 
-/**
- * 사례 하나를 기준 결과와 나란히 보는 옆 창입니다. 그려지는 동안 열려 있고, 좁은 화면에서는 화면을 다 덮습니다.
- *
- * 브라우저의 dialog 가 포커스를 창 안에 가두고, 닫으면 연 단추로 포커스를 돌려줍니다.
- */
 export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: CaseDrawerProps): JSX.Element {
   const dialogRef: RefObject<HTMLDialogElement | null> = useRef<HTMLDialogElement>(null);
 
-  // 네이티브 <dialog> 를 모달(포커스 가두기, 뒤 화면 막기)로 여는 방법은 showModal() 뿐이라 ref 로 부른다.
-  // 화면에서 빠지기 전에 닫아야 브라우저가 포커스를 창을 연 자리로 돌려준다. 그래서 layout effect 다
+  // 화면에서 빠지기 전에 닫아야 브라우저가 창을 연 단추로 포커스를 돌려준다
   useLayoutEffect((): (() => void) | undefined => {
     const dialog: HTMLDialogElement | null = dialogRef.current;
     if (dialog === null) {
@@ -43,7 +37,6 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
     onClose();
   }
 
-  // 창 바깥(배경)을 누르면 닫는다. 배경을 누르면 대상이 dialog 자신이다
   function closeOnBackdrop(event: MouseEvent<HTMLDialogElement>): void {
     if (event.target === event.currentTarget) {
       onClose();
@@ -51,7 +44,7 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
   }
 
   return (
-    // close 이벤트는 정리 함수의 dialog.close() 에도 불려, StrictMode 에서 열자마자 닫힌다. Esc 는 cancel 로 받는다
+    // close 이벤트는 정리할 때의 dialog.close() 에도 불려 StrictMode 에서 바로 닫히므로 cancel 로 받는다
     <dialog ref={dialogRef} className={styles.drawer} aria-labelledby="case-drawer-title" onCancel={handleCancel} onClick={closeOnBackdrop}>
       <div className={styles.body}>
         <header className={styles.head}>
@@ -64,7 +57,6 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
           </div>
           <Button autoFocus onClick={onClose}>닫기</Button>
         </header>
-        {/* 회귀와 개선 칸 수는 아래 숫자 칸이 알려요 */}
         {diff.before === null ? <p className={styles.banner} data-change={CellChange.NEW}>기준 결과에 없던 사례예요</p> : null}
         <dl className={styles.counters}>
           <div><dt>채점 통과</dt><dd>{diff.gatesPassed}/{diff.gatesTotal}</dd></div>
