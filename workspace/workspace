@@ -210,7 +210,7 @@ run_claude() {
     tools="Read,Glob,Grep,Bash(ls:*),Bash(git log:*)"
     blocked="${blocked},Edit,Write,NotebookEdit"
   fi
-  run_claude_cli "$(cat /tmp/prompt.txt)" --permission-mode "$permission" --allowedTools "$tools" --disallowedTools "$blocked"
+  run_claude_cli "" --permission-mode "$permission" --allowedTools "$tools" --disallowedTools "$blocked" < /tmp/prompt.txt
   CLAUDE_EXIT_CODE=$?
   # 마지막 기록이 중간 기록에 덮이지 않게 중간 기록이 끝난 뒤에 넘어간다
   touch /tmp/workspace-finished

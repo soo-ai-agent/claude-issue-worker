@@ -373,7 +373,7 @@ TEXT
 }
 
 ask_claude_for_plan() {
-  if ! run_claude_cli "$(cat /tmp/plan-prompt.txt)" --disallowedTools "$READ_ONLY_BLOCKED_TOOLS"; then
+  if ! run_claude_cli "" --disallowedTools "$READ_ONLY_BLOCKED_TOOLS" < /tmp/plan-prompt.txt; then
     return 1
   fi
   node "$SHARED_DIR/claude-result.js" > /tmp/claude-plan.txt
@@ -406,10 +406,10 @@ run_claude() {
   push_commits_until_claude_finishes &
   local push_process=$!
 
-  run_claude_cli "$(cat /tmp/prompt.txt)" \
+  run_claude_cli "" \
     --permission-mode acceptEdits \
     --allowedTools "Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git -C:*),Bash(node /tmp/agent-run/shared/impact.js:*),${ALLOWED_TOOLS}$(mcp_allowed_tools)" \
-    --disallowedTools "$(blocked_tools)"
+    --disallowedTools "$(blocked_tools)" < /tmp/prompt.txt
   CLAUDE_EXIT_CODE=$?
   touch /tmp/claude-finished
   wait "$push_process"

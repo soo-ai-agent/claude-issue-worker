@@ -867,9 +867,10 @@ esac
         self.assertIn('"sha":"old"', logs[0])
 
     def test_작업_공간은_1MB_를_넘는_대화도_앞선_차례를_지키며_잇는다(self):
-        old_turn = {"run": 1, "at": "2026-01-01T00:00:00Z", "prompt": "앞선 부탁", "state": "done", "reply": "앞선 답",
-                    "activity": "", "commits": []}
-        thread = {"workspace": "web", "branch": "ws/web", "folder": "", "title": "큰 대화", "turns": [old_turn]}
+        # 지시문이 128KB 를 넘어도 Claude 가 돌아야 한다
+        old_turns = [{"run": run, "at": "2026-01-01T00:00:00Z", "prompt": f"앞선 부탁 {run}" + "가" * 900, "state": "done",
+                      "reply": f"앞선 답 {run}" + "나" * 4000, "activity": "", "commits": []} for run in range(1, 11)]
+        thread = {"workspace": "web", "branch": "ws/web", "folder": "", "title": "큰 대화", "turns": old_turns}
         (self.sim / "large-thread.json").write_text(json.dumps(thread, ensure_ascii=False))
         run = self.workspace(CLAUDE_SAYS="새 답")
 
@@ -877,8 +878,10 @@ esac
         body = json.loads(saves[-1].split(" ", 2)[2])
         saved = json.loads(base64.b64decode(body["content"]))
         self.assertEqual(body["sha"], "big")
-        self.assertEqual([turn["prompt"] for turn in saved["turns"]], ["앞선 부탁", "버튼 색 바꿔"])
-        self.assertIn("앞선 답", "\n".join(run.claude_calls))
+        self.assertEqual(saved["turns"][:-1], old_turns)
+        self.assertEqual((saved["turns"][-1]["prompt"], saved["turns"][-1]["reply"]), ("버튼 색 바꿔", "새 답"))
+        self.assertIn("앞선 답 10", "\n".join(run.claude_calls))
+        self.assertEqual(run.status, 0)
 
     def test_이슈_초안_대화는_읽기만_하고_기록만_남긴다(self):
         run = self.workspace(CLAUDE_MODE="issue-draft", CLAUDE_WORKSPACE="_issue-draft", CLAUDE_BRANCH="claude-draft/t1",

@@ -18,6 +18,10 @@ require("fs").writeFileSync(process.argv[1], JSON.stringify(result));
   exit 0
 fi
 cat > "$SIM/claude-stdin"
+# 지시문 인자가 비어 있으면 stdin 이 지시문이다
+if [ "$1" = "-p" ] && [ -z "$2" ]; then
+  cat "$SIM/claude-stdin" >> "$SIM/claude-calls"
+fi
 echo "$*" >> "$SIM/claude-calls"
 env | grep "^MCP_" >> "$SIM/claude-env"
 for file in ${CLAUDE_WRITES:-}; do

@@ -420,6 +420,7 @@ claude_options() {
 
 # claude -p 를 도는 꼴 하나. 역할마다 다른 권한 인자(--permission-mode, --allowedTools, --disallowedTools)는
 # 부르는 쪽이 그대로 넘긴다. stdin 은 claude 로 이어진다(테스터와 리뷰어는 diff 를 stdin 으로 준다)
+# 리눅스는 인자 하나를 128KB 까지만 받으므로, 길어질 수 있는 지시문은 인자를 비우고 stdin 으로 준다
 run_claude_cli() {
   local prompt="$1"
   shift
