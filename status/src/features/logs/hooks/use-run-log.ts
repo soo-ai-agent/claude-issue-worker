@@ -6,9 +6,9 @@ import type { LogLine } from "@/features/logs/types/log-line";
 import { countErrorLines, filterLines, makeLogLines, parseLog, type ParsedLog } from "@/features/logs/utils/logs";
 import { pickLastSections, splitSections, removeRemoteNotices } from "@/features/logs/utils/sections";
 import type { LogSection } from "@/features/logs/types/log-section";
-import { logPathOf } from "@/lib/github/logs";
+import { getLogFilePath } from "@/lib/github/logs";
 import type { LogFile } from "@/types/log-file";
-import { shortenRunnerPath } from "@/utils/runner-path";
+import { removeRunnerFolder } from "@/utils/runner-path";
 
 // ponytail: 5MB 로그를 줄마다 모두 그리면 화면이 멈춰서 마지막 줄만 그린다
 export const MAX_SHOWN_LINES: number = 3000;
@@ -39,7 +39,7 @@ export type RunLogView =
   };
 
 export function useRunLog(file: LogFile): RunLogView {
-  const textQuery: UseQueryResult<string, Error> = useGetLogText(logPathOf(file, "log"));
+  const textQuery: UseQueryResult<string, Error> = useGetLogText(getLogFilePath(file, "log"));
   const [query, setQuery] = useState<string>("");
   const [errorsOnly, setErrorsOnly] = useState<boolean>(false);
   const deferredQuery: string = useDeferredValue(query);
@@ -48,7 +48,7 @@ export function useRunLog(file: LogFile): RunLogView {
       return null;
     }
     const { lines }: ParsedLog = parseLog(textQuery.data);
-    const allLines: LogLine[] = removeRemoteNotices(makeLogLines(lines.map(shortenRunnerPath)));
+    const allLines: LogLine[] = removeRemoteNotices(makeLogLines(lines.map(removeRunnerFolder)));
     return {
       allLines: allLines,
       errorCount: countErrorLines(allLines),

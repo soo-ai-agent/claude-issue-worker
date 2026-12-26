@@ -3,7 +3,7 @@ import { MetricUnit } from "@/features/eval/types/metric-unit";
 import type { TrendSeries } from "@/features/eval/types/trend-series";
 import { CRITERIA, getPointCriterionScore } from "@/features/eval/utils/compare";
 import { getCriterionLabel, makeValueText } from "@/features/eval/utils/eval";
-import { fullTimeText } from "@/utils/time";
+import { getFullTimeText } from "@/utils/time";
 
 export function makeTrendSeries(points: readonly EvalPoint[]): TrendSeries[] {
   const criteria: TrendSeries[] = CRITERIA
@@ -18,5 +18,5 @@ export function makeTrendSeries(points: readonly EvalPoint[]): TrendSeries[] {
 
 export function makeTrendColumnTitle(point: EvalPoint, series: readonly TrendSeries[], index: number): string {
   const lines: string[] = series.map((line: TrendSeries): string => `${line.label} ${makeValueText(line.values[index], MetricUnit.PERCENT)}`);
-  return [`${point.sha.slice(0, 7)} · ${fullTimeText(point.at)}`, ...lines].join("\n");
+  return [`${point.sha.slice(0, 7)} · ${getFullTimeText(point.at)}`, ...lines].join("\n");
 }

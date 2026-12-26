@@ -1,7 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 
-import { issueNumberOfBranch } from "@/config/dashboard";
+import { findIssueNumber } from "@/config/dashboard";
 import { useGetRepository } from "@/features/editor/hooks/use-get-repository";
 import type { Repository } from "@/types/github/repository";
 
@@ -31,6 +31,6 @@ export function useFileBrowser(): FileBrowserView {
     defaultBranch: repositoryQuery.data.default_branch,
     branch: branch,
     isDefault: branch === repositoryQuery.data.default_branch,
-    issueNumber: issueNumberOfBranch(branch),
+    issueNumber: findIssueNumber(branch),
   };
 }

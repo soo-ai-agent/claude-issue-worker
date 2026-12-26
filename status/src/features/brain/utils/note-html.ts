@@ -1,4 +1,4 @@
-import { brainNotePath } from "@/config/paths";
+import { getBrainNotePath } from "@/config/paths";
 import type { Callout } from "@/features/brain/types/callout";
 import type { LinkPart } from "@/features/brain/types/link-part";
 import { LinkPartKind } from "@/features/brain/types/link-part-kind";
@@ -37,7 +37,7 @@ function changeWikilinksToLinks(page: Document, resolve: (name: string) => strin
         element.title = "아직 없는 노트예요";
       } else {
         element.className = classes.wikilink;
-        element.setAttribute("href", `#${brainNotePath(path)}`);
+        element.setAttribute("href", `#${getBrainNotePath(path)}`);
         element.dataset.note = path;
       }
       fragment.append(element);

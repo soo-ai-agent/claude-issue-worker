@@ -5,7 +5,7 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
-import { runUrl } from "@/config/dashboard";
+import { getRunUrl } from "@/config/dashboard";
 import { MAX_SHOWN_LINES, type RunLogView, useRunLog } from "@/features/logs/hooks/use-run-log";
 import type { LogLine } from "@/features/logs/types/log-line";
 import type { LogSection } from "@/features/logs/types/log-section";
@@ -47,7 +47,7 @@ export function RunLog({ file }: { file: LogFile }): JSX.Element {
       card={false}
       actions={(
         <>
-          <a className="button" href={`${runUrl(file.runId)}/attempts/${file.attempt}`} target="_blank" rel="noopener noreferrer">GitHub 에서 보기<span className="sr-only"> (새 탭)</span></a>
+          <a className="button" href={`${getRunUrl(file.runId)}/attempts/${file.attempt}`} target="_blank" rel="noopener noreferrer">GitHub 에서 보기<span className="sr-only"> (새 탭)</span></a>
           <LogDownloadButton name={`${file.role}-${file.runId}-${file.attempt}.log`} text={log.text} />
         </>
       )}

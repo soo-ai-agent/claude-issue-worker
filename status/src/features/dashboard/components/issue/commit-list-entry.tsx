@@ -1,7 +1,7 @@
 import { type JSX, type RefObject, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
-import { issuePath } from "@/config/paths";
+import { getIssuePath } from "@/config/paths";
 import type { CommitEntryView } from "@/features/dashboard/types/commit-entry-view";
 import styles from "@/features/dashboard/components/issue/issue-commits.module.css";
 
@@ -32,7 +32,7 @@ export function CommitListEntry({ issueNumber, entry, isCurrent, listRef }: Comm
       <Link
         ref={linkRef}
         className={styles.entry}
-        to={issuePath(issueNumber, `commits/${entry.commit.sha}`)}
+        to={getIssuePath(issueNumber, `commits/${entry.commit.sha}`)}
         aria-current={isCurrent ? "page" : undefined}
       >
         <span className={styles.order} aria-label={`${entry.order}번째 커밋`}>{entry.order}</span>

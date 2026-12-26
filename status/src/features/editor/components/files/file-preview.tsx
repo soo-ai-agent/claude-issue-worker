@@ -12,7 +12,7 @@ import type { ListFold } from "@/features/editor/hooks/use-list-fold";
 import type { WorkbenchView } from "@/features/editor/hooks/use-workbench";
 import { CodeView } from "@/features/editor/types/code-view";
 import type { FilesParts } from "@/features/editor/types/files-parts";
-import { githubFileUrl } from "@/lib/github/contents";
+import { getGitHubFileUrl } from "@/lib/github/contents";
 import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
 
@@ -50,7 +50,7 @@ export function FilePreview({sectionRef, view, detail, fold, parts}: FilePreview
           <div className={styles.previewHead}>
             <h3 className={styles.path}>{view.selectedPath}</h3>
             {view.lists.changedPaths.has(view.selectedPath) ? <span className={styles.changed}>이 이슈에서 바뀜</span> : <></>}
-            <a className={styles.external} href={githubFileUrl(view.codeRef, view.selectedPath)} target="_blank" rel="noopener noreferrer">
+            <a className={styles.external} href={getGitHubFileUrl(view.codeRef, view.selectedPath)} target="_blank" rel="noopener noreferrer">
               GitHub 에서 보기(새 탭)
             </a>
           </div>

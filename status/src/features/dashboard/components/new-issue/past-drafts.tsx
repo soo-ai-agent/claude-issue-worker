@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DRAFTS_PATH } from "@/config/paths";
 import { type PastDraftsView, usePastDrafts } from "@/features/dashboard/hooks/use-past-drafts";
 import { DRAFT_STATE_TEXT, type DraftSummary } from "@/features/dashboard/utils/draft-threads";
-import { fullTimeText, shortTimeText } from "@/utils/time";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 
 export interface PastDraftsProps {
@@ -34,7 +34,7 @@ export function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps): 
             <Button className={styles.pastOpen} onClick={(): void => onOpenThread(summary.id)}>
               <strong>{summary.label}</strong>
               <span>
-                {DRAFT_STATE_TEXT[summary.state]} · <span className="data-muted">{summary.turnCount}</span>번 주고받음 · <time className="data-muted" dateTime={summary.lastAt} title={fullTimeText(summary.lastAt)}>{shortTimeText(summary.lastAt)}</time>
+                {DRAFT_STATE_TEXT[summary.state]} · <span className="data-muted">{summary.turnCount}</span>번 주고받음 · <time className="data-muted" dateTime={summary.lastAt} title={getFullTimeText(summary.lastAt)}>{getShortTimeText(summary.lastAt)}</time>
               </span>
             </Button>
           </li>

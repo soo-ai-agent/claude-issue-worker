@@ -1,4 +1,4 @@
-import { LOGS_PATH, TESTS_PATH, issuePath } from "@/config/paths";
+import { LOGS_PATH, TESTS_PATH, getIssuePath } from "@/config/paths";
 import { Stage } from "@/features/dashboard/types/stage";
 import type { StageState } from "@/features/dashboard/types/stage-state";
 import { PersonCause } from "@/features/dashboard/types/person-cause";
@@ -167,7 +167,7 @@ const TAB_BY_ACTION: Partial<Record<PersonAction, string>> = {
 export function findPersonActionPath(action: PersonAction, issueNumber: number): string | null {
   const tab: string | undefined = TAB_BY_ACTION[action];
   if (tab !== undefined) {
-    return issuePath(issueNumber, tab);
+    return getIssuePath(issueNumber, tab);
   }
   if (action === PersonAction.LOGS) {
     return LOGS_PATH;

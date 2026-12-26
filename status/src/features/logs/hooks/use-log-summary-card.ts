@@ -6,7 +6,7 @@ import { getDoneText } from "@/features/logs/utils/did";
 import { type ParsedLog, parseLog } from "@/features/logs/utils/logs";
 import { makeLogSummary } from "@/features/logs/utils/summary";
 import type { LogSummary } from "@/features/logs/types/log-summary";
-import { logPathOf } from "@/lib/github/logs";
+import { getLogFilePath } from "@/lib/github/logs";
 import type { LogFile } from "@/types/log-file";
 
 export interface LogSummaryCardView {
@@ -15,7 +15,7 @@ export interface LogSummaryCardView {
 }
 
 export function useLogSummaryCard(file: LogFile): LogSummaryCardView | null {
-  const textQuery: UseQueryResult<string, Error> = useGetLogText(logPathOf(file, "log"));
+  const textQuery: UseQueryResult<string, Error> = useGetLogText(getLogFilePath(file, "log"));
   return useMemo((): LogSummaryCardView | null => {
     if (textQuery.data === undefined) {
       return null;

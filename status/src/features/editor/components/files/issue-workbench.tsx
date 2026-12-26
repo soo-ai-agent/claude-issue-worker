@@ -3,7 +3,7 @@ import type { JSX } from "react";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { branchOfIssue } from "@/config/dashboard";
+import { getIssueBranch } from "@/config/dashboard";
 import { Workbench } from "@/features/editor/components/files/workbench";
 import { type IssueWorkbenchView, useIssueWorkbench } from "@/features/editor/hooks/use-issue-workbench";
 import type { FilesParts } from "@/features/editor/types/files-parts";
@@ -25,5 +25,5 @@ export function IssueWorkbench({issueNumber, parts}: { issueNumber: number; part
   if (view.status === "error") {
     return <QueryErrorNotice error={view.error} />;
   }
-  return <Workbench branch={branchOfIssue(issueNumber)} detail={view.detail} parts={parts} />;
+  return <Workbench branch={getIssueBranch(issueNumber)} detail={view.detail} parts={parts} />;
 }

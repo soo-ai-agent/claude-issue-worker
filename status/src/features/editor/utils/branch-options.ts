@@ -1,4 +1,4 @@
-import { branchOfIssue } from "@/config/dashboard";
+import { getIssueBranch } from "@/config/dashboard";
 import type { Issue } from "@/types/github/issue";
 
 export interface BranchOption {
@@ -13,6 +13,6 @@ export function makeBranchOptions(issues: readonly Issue[], current: number | nu
   return numbers.map((issueNumber: number): BranchOption => {
     const name: string = openNumbers.includes(issueNumber) ? `이슈 #${issueNumber} 작업 중인 코드` : `이슈 #${issueNumber} 의 코드`;
     const title: string | undefined = titleByNumber.get(issueNumber);
-    return { branch: branchOfIssue(issueNumber), label: title === undefined ? name : `${name} — ${title}` };
+    return { branch: getIssueBranch(issueNumber), label: title === undefined ? name : `${name} — ${title}` };
   });
 }

@@ -13,7 +13,7 @@ describe("engine", () => {
     const keys: string[] = ROLES.map((role) => role.key);
     for (const role of ROLES) {
       for (const handoff of role.handoffs) {
-        expect(handoff.next === null || keys.includes(handoff.next)).toBe(true);
+        expect(handoff.nextRole === null || keys.includes(handoff.nextRole)).toBe(true);
         for (const label of handoff.labels) {
           expect(LABELS).toContain(label);
         }

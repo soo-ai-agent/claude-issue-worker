@@ -1,6 +1,6 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 
-import { runUrl } from "@/config/dashboard";
+import { getRunUrl } from "@/config/dashboard";
 import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
 import type { DraftTurnRow } from "@/features/dashboard/types/draft-turn-row";
 import { removeDraftFromReply, findDraftInReply, removeCurrentDraft } from "@/features/dashboard/utils/issue-draft";
@@ -24,6 +24,6 @@ export function useTurnMessages(row: DraftTurnRow): TurnMessagesView {
     hasDraft: findDraftInReply(row.turn.reply) !== null,
     isRunning: isRunning,
     lastActivity: row.turn.activity.trim().split("\n").at(-1) ?? "",
-    liveLogUrl: jobUrlQuery.data ?? runUrl(row.turn.run),
+    liveLogUrl: jobUrlQuery.data ?? getRunUrl(row.turn.run),
   };
 }

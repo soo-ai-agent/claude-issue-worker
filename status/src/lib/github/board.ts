@@ -3,10 +3,10 @@ import { queryOptions } from "@tanstack/react-query";
 import { findPullRequest } from "@/lib/github/branch";
 import { ApiError } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
-import { branchOfIssue } from "@/config/dashboard";
+import { getIssueBranch } from "@/config/dashboard";
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { EngineLabel, EngineWorkflow } from "@/config/engine";
-import { humanReplied } from "@/utils/comment-kind";
+import { hasPersonReply } from "@/utils/comment-kind";
 import type { Board } from "@/types/board";
 import type { Comment } from "@/types/github/comment";
 import type { Issue } from "@/types/github/issue";
@@ -54,9 +54,9 @@ function hasLabel(issue: Issue, name: string): boolean {
 async function fetchRepliedIssueNumbers(issues: readonly Issue[], pullRequests: readonly PullRequest[]): Promise<number[]> {
   const candidates: Issue[] = issues.filter((issue: Issue): boolean =>
     issue.state === "open" && hasLabel(issue, EngineLabel.SENT) && !hasLabel(issue, EngineLabel.WORKING)
-    && findPullRequest(pullRequests, branchOfIssue(issue.number)) === null);
+    && findPullRequest(pullRequests, getIssueBranch(issue.number)) === null);
   const replied: boolean[] = await Promise.all(candidates.map(async (issue: Issue): Promise<boolean> =>
-    humanReplied(await api.get<Comment[]>(`/issues/${issue.number}/comments?per_page=100`))));
+    hasPersonReply(await api.get<Comment[]>(`/issues/${issue.number}/comments?per_page=100`))));
   return candidates.filter((_issue: Issue, index: number): boolean => replied[index]).map((issue: Issue) => issue.number);
 }
 

@@ -8,8 +8,8 @@ import { TESTS_PATH } from "@/config/paths";
 import type { TestRow } from "@/features/tests/types/test-row";
 import { TestVerdict } from "@/features/tests/types/test-verdict";
 import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE, makeDurationText } from "@/features/tests/utils/tests";
-import { type RunStatus, statusOfRun } from "@/utils/run-status";
-import { fullTimeText, shortTimeText } from "@/utils/time";
+import { type RunStatus, getRunStatus } from "@/utils/run-status";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import table from "@/components/ui/data-table.module.css";
 import styles from "./tests.module.css";
 
@@ -22,7 +22,7 @@ interface TestRunRowProps {
 }
 
 export function TestRunRow({ row, now, isChanging, onRerun, onCancel }: TestRunRowProps): JSX.Element {
-  const status: RunStatus = statusOfRun(row.run);
+  const status: RunStatus = getRunStatus(row.run);
   return (
     <tr>
       <td>{row.pr === null ? <NoValue /> : <span className={table.title}>PR #{row.pr}</span>}</td>
@@ -43,7 +43,7 @@ export function TestRunRow({ row, now, isChanging, onRerun, onCancel }: TestRunR
       </td>
       <td><StatusBadge tone={status.tone} label={status.label} /></td>
       <td className={table.meta}>
-        <time dateTime={row.run.run_started_at} title={fullTimeText(row.run.run_started_at)}>{shortTimeText(row.run.run_started_at)}</time>
+        <time dateTime={row.run.run_started_at} title={getFullTimeText(row.run.run_started_at)}>{getShortTimeText(row.run.run_started_at)}</time>
       </td>
       <td className={table.meta}>{makeDurationText(row.run, now)}</td>
       <td>

@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/status-badge";
-import { issuePath } from "@/config/paths";
+import { getIssuePath } from "@/config/paths";
 import { PersonCause } from "@/features/dashboard/types/person-cause";
 import type { PersonGuide } from "@/features/dashboard/utils/person";
 import type { Issue } from "@/types/github/issue";
@@ -13,7 +13,7 @@ export function PersonIssueHead({ issue, guide }: { readonly issue: Issue; reado
   return (
     <>
       <StatusBadge tone={isMerge ? StatusTone.WAITING : StatusTone.FAILED} label={isMerge ? "병합" : "확인"} />
-      <Link to={issuePath(issue.number, "overview")}>#{issue.number} <span className="data">{issue.title}</span></Link>
+      <Link to={getIssuePath(issue.number, "overview")}>#{issue.number} <span className="data">{issue.title}</span></Link>
     </>
   );
 }

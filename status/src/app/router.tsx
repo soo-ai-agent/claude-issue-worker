@@ -3,34 +3,34 @@ import { createHashRouter, type LoaderFunctionArgs, type Params, redirect } from
 import { RouteError } from "@/components/errors/error-boundaries";
 import { AppLayout } from "@/components/layouts/app-layout";
 import { RouteLoading } from "@/components/layouts/route-loading";
-import { issueNumberOfBranch } from "@/config/dashboard";
-import { AUTOMATION_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, LOGS_PATH, NEW_ISSUE_PATH, SETTINGS_SYSTEM_PATH, SKILLS_LIST_PATH, TIMELINE_PATH, TOKEN_PATH, filesPathOfIssueCode, issuePath, workspacePath } from "@/config/paths";
+import { findIssueNumber } from "@/config/dashboard";
+import { AUTOMATION_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, LOGS_PATH, NEW_ISSUE_PATH, SETTINGS_SYSTEM_PATH, SKILLS_LIST_PATH, TIMELINE_PATH, TOKEN_PATH, getIssueCodePath, getIssuePath, getWorkspacePath } from "@/config/paths";
 import { findFlowStage } from "@/features/dashboard/utils/flow-stage";
 import { requireAuth } from "@/lib/auth";
 
-function notFound(): never {
+function showNotFound(): never {
   throw new Response(null, { status: 404 });
 }
 
 function requireIssueNumber({ params }: LoaderFunctionArgs): null {
-  if (issueNumberOfBranch(`claude/issue-${params.issueNumber}`) === null) {
-    notFound();
+  if (findIssueNumber(`claude/issue-${params.issueNumber}`) === null) {
+    showNotFound();
   }
   return null;
 }
 
 function requireFlowStage({ params }: LoaderFunctionArgs): null {
   if (findFlowStage(params.stage) === null) {
-    notFound();
+    showNotFound();
   }
   return null;
 }
 
-function moved(to: (params: Params) => string): (args: LoaderFunctionArgs) => Response {
+function moveTo(to: (params: Params) => string): (args: LoaderFunctionArgs) => Response {
   return ({ params }: LoaderFunctionArgs): Response => redirect(to(params));
 }
 
-function merged(to: string): (args: LoaderFunctionArgs) => Response {
+function moveWithQuery(to: string): (args: LoaderFunctionArgs) => Response {
   return ({ request }: LoaderFunctionArgs): Response => redirect(`${to}${new URL(request.url).search}`);
 }
 
@@ -127,7 +127,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                       return { Component: module.IssueLayout };
                     },
                     children: [
-                      { index: true, loader: moved((params: Params): string => issuePath(Number(params.issueNumber), "overview")) },
+                      { index: true, loader: moveTo((params: Params): string => getIssuePath(Number(params.issueNumber), "overview")) },
                       {
                         path: "overview",
                         lazy: async () => {
@@ -193,7 +193,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                       },
                       {
                         path: "code",
-                        loader: ({ params, request }: LoaderFunctionArgs): Response => redirect(filesPathOfIssueCode(params.issueNumber, new URL(request.url).search)),
+                        loader: ({ params, request }: LoaderFunctionArgs): Response => redirect(getIssueCodePath(params.issueNumber, new URL(request.url).search)),
                       },
                       {
                         path: "test",
@@ -339,7 +339,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                   return { Component: module.SkillsLayout };
                 },
                 children: [
-                  { index: true, loader: moved((): string => SKILLS_LIST_PATH) },
+                  { index: true, loader: moveTo((): string => SKILLS_LIST_PATH) },
                   {
                     path: "list",
                     lazy: async () => {
@@ -408,7 +408,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                       return { Component: module.WorkspaceLayout };
                     },
                     children: [
-                      { index: true, loader: moved((params: Params): string => workspacePath(params.workspaceName ?? "", "chat")) },
+                      { index: true, loader: moveTo((params: Params): string => getWorkspacePath(params.workspaceName ?? "", "chat")) },
                       {
                         path: "chat",
                         lazy: async () => {
@@ -441,7 +441,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                   return { Component: module.SettingsLayout };
                 },
                 children: [
-                  { index: true, loader: moved((): string => SETTINGS_SYSTEM_PATH) },
+                  { index: true, loader: moveTo((): string => SETTINGS_SYSTEM_PATH) },
                   {
                     path: "system",
                     lazy: async () => {
@@ -486,7 +486,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                   },
                 ],
               },
-              { path: "*", loader: notFound },
+              { path: "*", loader: showNotFound },
             ],
           },
           {
@@ -498,18 +498,18 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
           },
         ],
       },
-      { path: "board", loader: moved((): string => ISSUES_PATH) },
-      { path: "board/flow", loader: moved((): string => ISSUES_FLOW_PATH) },
-      { path: "board/person", loader: moved((): string => ISSUES_PERSON_PATH) },
-      { path: "board/issue/:issueNumber/:tab?", loader: moved((params: Params): string => issuePath(Number(params.issueNumber), params.tab ?? "overview")) },
-      { path: "board/timeline", loader: moved((): string => TIMELINE_PATH) },
-      { path: "control", loader: moved((): string => AUTOMATION_PATH) },
-      { path: "control/automation", loader: moved((): string => AUTOMATION_PATH) },
-      { path: "control/new-issue", loader: moved((): string => NEW_ISSUE_PATH) },
-      { path: "control/token", loader: moved((): string => TOKEN_PATH) },
-      { path: "platform", loader: moved((): string => SETTINGS_SYSTEM_PATH) },
-      { path: "runs/*", loader: merged(LOGS_PATH) },
-      { path: "pulls/*", loader: merged(ISSUES_PATH) },
+      { path: "board", loader: moveTo((): string => ISSUES_PATH) },
+      { path: "board/flow", loader: moveTo((): string => ISSUES_FLOW_PATH) },
+      { path: "board/person", loader: moveTo((): string => ISSUES_PERSON_PATH) },
+      { path: "board/issue/:issueNumber/:tab?", loader: moveTo((params: Params): string => getIssuePath(Number(params.issueNumber), params.tab ?? "overview")) },
+      { path: "board/timeline", loader: moveTo((): string => TIMELINE_PATH) },
+      { path: "control", loader: moveTo((): string => AUTOMATION_PATH) },
+      { path: "control/automation", loader: moveTo((): string => AUTOMATION_PATH) },
+      { path: "control/new-issue", loader: moveTo((): string => NEW_ISSUE_PATH) },
+      { path: "control/token", loader: moveTo((): string => TOKEN_PATH) },
+      { path: "platform", loader: moveTo((): string => SETTINGS_SYSTEM_PATH) },
+      { path: "runs/*", loader: moveWithQuery(LOGS_PATH) },
+      { path: "pulls/*", loader: moveWithQuery(ISSUES_PATH) },
     ],
   },
 ]);

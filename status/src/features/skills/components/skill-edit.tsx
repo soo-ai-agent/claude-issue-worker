@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
-import { skillPath, TOKEN_PATH } from "@/config/paths";
+import { getSkillPath, TOKEN_PATH } from "@/config/paths";
 import { SharedSkillEditor } from "@/features/skills/components/shared-skill-editor";
 import { SkillNotFound } from "@/features/skills/components/skill-not-found";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
@@ -30,7 +30,7 @@ export function SkillEdit({ group, name }: { group: string; name: string }): JSX
       repo={edit.repo}
       defaultBranch={edit.defaultBranch}
       skill={edit.skill}
-      backTo={skillPath(edit.skill.group, edit.skill.name)}
+      backTo={getSkillPath(edit.skill.group, edit.skill.name)}
     />
   );
 }

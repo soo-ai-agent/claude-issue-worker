@@ -2,7 +2,7 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { issuePath } from "@/config/paths";
+import { getIssuePath } from "@/config/paths";
 import { useCreateFixIssue } from "@/features/eval/hooks/use-create-fix-issue";
 import { FixFailure } from "@/features/eval/types/fix-failure";
 import { ApiError } from "@/lib/api-error";
@@ -34,7 +34,7 @@ export function useFixSkillDialogButton(skill: string): FixSkillDialogButtonView
 
   function showIssue(issue: Issue): void {
     if (hasClaudeLabel(issue)) {
-      void navigate(issuePath(issue.number, "overview"));
+      void navigate(getIssuePath(issue.number, "overview"));
     }
   }
 

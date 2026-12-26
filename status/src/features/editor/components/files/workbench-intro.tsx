@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
-import { issuePath, NEW_ISSUE_PATH } from "@/config/paths";
+import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { CHANGED_FILES_MAX } from "@/lib/github/issue";
 import styles from "./files.module.css";
 
@@ -20,7 +20,7 @@ export function WorkbenchIntro({issueNumber, codeRef, isChangesCut}: WorkbenchIn
       {" · "}
       {issueNumber === null
         ? <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
-        : <Link to={issuePath(issueNumber, "overview")}>이슈 <span className="data">#{issueNumber}</span> 로 가기</Link>}
+        : <Link to={getIssuePath(issueNumber, "overview")}>이슈 <span className="data">#{issueNumber}</span> 로 가기</Link>}
       {isChangesCut ? ` · 바뀐 파일이 많아 처음 ${CHANGED_FILES_MAX}개에만 「바뀜」 표시가 붙어요.` : <></>}
     </p>
   );

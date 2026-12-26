@@ -5,14 +5,14 @@ import type { TimelineDay } from "@/features/dashboard/types/timeline-day";
 import { Actor } from "@/features/dashboard/types/actor";
 import { getPullRequestNumbers, getIssueTestRuns } from "@/features/dashboard/utils/stage";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
-import { TEST_START } from "@/utils/comment-kind";
+import { TEST_COMMENT_START } from "@/utils/comment-kind";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { TimelineSource } from "@/types/timeline-source";
 import type { Comment } from "@/types/github/comment";
 import type { Commit } from "@/types/github/commit";
 import type { IssueEvent } from "@/types/github/issue-event";
 import type { WorkflowRun } from "@/types/github/workflow-run";
-import { dayText } from "@/utils/time";
+import { getDayText } from "@/utils/time";
 
 interface LabelMeaning {
   readonly actor: Actor;
@@ -39,7 +39,7 @@ const ACTOR_BY_COMMENT_START: readonly (readonly [string, Actor])[] = [
   ["🤖 착수", Actor.DISPATCH],
   ["❓", Actor.DISPATCH],
   ["🤖", Actor.WORKER],
-  [TEST_START, Actor.TESTER],
+  [TEST_COMMENT_START, Actor.TESTER],
   ["## 🧪", Actor.ENGINE],
   ["## 🔍", Actor.REVIEWER],
   ["⚠️", Actor.ENGINE],
@@ -157,7 +157,7 @@ export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEv
 export function groupEventsByDay(events: readonly TimelineEvent[]): TimelineDay[] {
   const newestFirst: TimelineEvent[] = events.toSorted((left: TimelineEvent, right: TimelineEvent): number =>
     right.time.localeCompare(left.time));
-  const eventsByDay: Map<string, TimelineEvent[]> = Map.groupBy(newestFirst, (event: TimelineEvent): string => dayText(event.time));
+  const eventsByDay: Map<string, TimelineEvent[]> = Map.groupBy(newestFirst, (event: TimelineEvent): string => getDayText(event.time));
   const days: TimelineDay[] = [];
   for (const [day, dayEvents] of eventsByDay) {
     days.push({ day: day, events: dayEvents });

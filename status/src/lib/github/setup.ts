@@ -3,7 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api-error";
 import { GITHUB_API, api } from "@/lib/api-client";
 import { fetchFolder, fetchTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
-import { SETTINGS_PATH } from "@/lib/github/settings";
+import { SETTINGS_FILE_PATH } from "@/lib/github/settings";
 import { REPOSITORY } from "@/config/dashboard";
 import type { ContentEntry } from "@/types/github/content-entry";
 import type { RateLimit } from "@/types/github/rate-limit";
@@ -13,7 +13,7 @@ import type { Workflow } from "@/types/github/workflow";
 import type { WorkflowList } from "@/types/github/workflow-list";
 
 const MCP_PATH: string = ".mcp.json";
-const BUNDLE_PATHS: readonly string[] = [SETTINGS_PATH, MCP_PATH];
+const BUNDLE_PATHS: readonly string[] = [SETTINGS_FILE_PATH, MCP_PATH];
 
 const setupQueryKeys = {
   install: ["install-check"] as const,
@@ -30,7 +30,7 @@ export interface InstallCheck {
   readonly hasSecret: boolean | null;
 }
 
-async function existsOrNull<T>(request: Promise<T>): Promise<T | null> {
+async function getOrNull<T>(request: Promise<T>): Promise<T | null> {
   try {
     return await request;
   } catch (error) {
@@ -43,9 +43,9 @@ async function existsOrNull<T>(request: Promise<T>): Promise<T | null> {
 
 async function fetchInstallCheck(): Promise<InstallCheck> {
   const workflowsRequest: Promise<WorkflowList> = api.get<WorkflowList>("/actions/workflows?per_page=100");
-  const settingsRequest: Promise<TextFile | null> = fetchTextFile(SETTINGS_PATH, null);
-  const labelRequest: Promise<unknown> = existsOrNull(api.get<unknown>("/labels/claude"));
-  const secretsRequest: Promise<SecretList | null> = existsOrNull(api.get<SecretList>("/actions/secrets?per_page=100"));
+  const settingsRequest: Promise<TextFile | null> = fetchTextFile(SETTINGS_FILE_PATH, null);
+  const labelRequest: Promise<unknown> = getOrNull(api.get<unknown>("/labels/claude"));
+  const secretsRequest: Promise<SecretList | null> = getOrNull(api.get<SecretList>("/actions/secrets?per_page=100"));
   const secrets: SecretList | null = await secretsRequest;
   return {
     workflows: (await workflowsRequest).workflows,
@@ -63,7 +63,7 @@ export interface GitHubTest {
   readonly limit: number;
 }
 
-async function testGitHub(): Promise<GitHubTest> {
+async function fetchGitHubTest(): Promise<GitHubTest> {
   const repository: Repository = await api.get<Repository>("");
   const rate: RateLimit = await api.get<RateLimit>(`${GITHUB_API}/rate_limit`);
   return { repository: repository, remaining: rate.rate.remaining, limit: rate.rate.limit };
@@ -81,7 +81,7 @@ export interface Skill {
   readonly description: string;
 }
 
-export function descriptionOf(text: string): string {
+export function getSkillDescription(text: string): string {
   const head: string = text.startsWith("---") ? text.split("\n---")[0] : "";
   const lines: string[] = head.split("\n");
   const start: number = lines.findIndex((line: string): boolean => line.startsWith("description:"));
@@ -118,7 +118,7 @@ async function fetchSkills(addDirs: string): Promise<readonly Skill[]> {
   );
   return folders.map((entry: ContentEntry, index: number): Skill => ({
     name: entry.name,
-    description: descriptionOf(files[index]?.text ?? ""),
+    description: getSkillDescription(files[index]?.text ?? ""),
   }));
 }
 
@@ -207,7 +207,7 @@ export function mcpServersOptions() {
 export function githubTestOptions() {
   return queryOptions({
     queryKey: setupQueryKeys.githubTest,
-    queryFn: testGitHub,
+    queryFn: fetchGitHubTest,
     gcTime: 0,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,

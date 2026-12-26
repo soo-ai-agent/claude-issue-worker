@@ -3,7 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { ApiError } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
-import { contentsPath, fetchFolder, fetchRawText, fetchTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
+import { getContentsPath, fetchFolder, fetchRawText, fetchTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
 import type { ChangedFile } from "@/types/changed-file";
 import type { CodeTree } from "@/types/code-tree";
 import type { Message } from "@/types/message";
@@ -15,7 +15,7 @@ import type { Repository } from "@/types/github/repository";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { WorkflowRunList } from "@/types/github/workflow-run-list";
 
-export const LOG_BRANCH: string = "claude-workspace";
+export const WORKSPACE_LOG_BRANCH: string = "claude-workspace";
 const WORKSPACES_PATH: string = "workspaces.json";
 const WORKFLOW_PATH: string = "/actions/workflows/claude-workspace.yml";
 
@@ -31,13 +31,13 @@ export const workspaceQueryKeys = {
 };
 
 async function fetchWorkspaces(): Promise<readonly Workspace[]> {
-  const file: TextFile | null = await fetchTextFile(WORKSPACES_PATH, LOG_BRANCH);
+  const file: TextFile | null = await fetchTextFile(WORKSPACES_PATH, WORKSPACE_LOG_BRANCH);
   return file === null ? [] : JSON.parse(file.text);
 }
 
 async function hasLogBranch(): Promise<boolean> {
   try {
-    await api.get<unknown>(`/branches/${LOG_BRANCH}`);
+    await api.get<unknown>(`/branches/${WORKSPACE_LOG_BRANCH}`);
     return true;
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
@@ -54,7 +54,7 @@ async function createLogBranch(text: string): Promise<void> {
   const commit: { sha: string } = await api.post<{ sha: string }, unknown>("/git/commits", {
     message: "chore:대화로 작업 기록 브랜치 만들기", tree: tree.sha, parents: [],
   });
-  await api.post<unknown, unknown>("/git/refs", { ref: `refs/heads/${LOG_BRANCH}`, sha: commit.sha });
+  await api.post<unknown, unknown>("/git/refs", { ref: `refs/heads/${WORKSPACE_LOG_BRANCH}`, sha: commit.sha });
 }
 
 async function saveWorkspaces(change: (list: readonly Workspace[]) => readonly Workspace[]): Promise<void> {
@@ -62,14 +62,14 @@ async function saveWorkspaces(change: (list: readonly Workspace[]) => readonly W
     await createLogBranch(JSON.stringify(change([]), null, 2));
     return;
   }
-  const file: TextFile | null = await fetchTextFile(WORKSPACES_PATH, LOG_BRANCH);
+  const file: TextFile | null = await fetchTextFile(WORKSPACES_PATH, WORKSPACE_LOG_BRANCH);
   const list: readonly Workspace[] = file === null ? [] : JSON.parse(file.text);
   await saveTextFile({
     path: WORKSPACES_PATH,
     text: JSON.stringify(change(list), null, 2),
     sha: file === null ? null : file.sha,
     message: "chore:등록한 작업 목록 변경",
-    branch: LOG_BRANCH,
+    branch: WORKSPACE_LOG_BRANCH,
   });
 }
 
@@ -91,7 +91,7 @@ async function fetchThread(entry: ContentEntry): Promise<Thread | null> {
   if (cached !== undefined && cached.sha === entry.sha) {
     return cached.thread;
   }
-  const file: TextFile | null = await fetchTextFile(entry.path, LOG_BRANCH);
+  const file: TextFile | null = await fetchTextFile(entry.path, WORKSPACE_LOG_BRANCH);
   if (file === null) {
     return null;
   }
@@ -103,7 +103,7 @@ async function fetchThread(entry: ContentEntry): Promise<Thread | null> {
 }
 
 export async function fetchThreadById(name: string, id: string): Promise<Thread | null> {
-  const file: TextFile | null = await fetchTextFile(`threads/${name}/${id}.json`, LOG_BRANCH, "", true);
+  const file: TextFile | null = await fetchTextFile(`threads/${name}/${id}.json`, WORKSPACE_LOG_BRANCH, "", true);
   if (file === null) {
     return null;
   }
@@ -111,9 +111,9 @@ export async function fetchThreadById(name: string, id: string): Promise<Thread 
   return { ...saved, id: id };
 }
 
-export async function markThreadIssue(name: string, id: string, issue: number): Promise<void> {
+export async function saveThreadIssue(name: string, id: string, issue: number): Promise<void> {
   const path: string = `threads/${name}/${id}.json`;
-  const file: TextFile | null = await fetchTextFile(path, LOG_BRANCH);
+  const file: TextFile | null = await fetchTextFile(path, WORKSPACE_LOG_BRANCH);
   if (file === null) {
     return;
   }
@@ -122,21 +122,21 @@ export async function markThreadIssue(name: string, id: string, issue: number): 
     text: JSON.stringify({ ...JSON.parse(file.text), issue: issue }, null, 2),
     sha: file.sha,
     message: `chore:이슈 초안 대화를 #${issue} 로 만듦`,
-    branch: LOG_BRANCH,
+    branch: WORKSPACE_LOG_BRANCH,
   });
 }
 
 export async function deleteThread(name: string, id: string): Promise<void> {
   const path: string = `threads/${name}/${id}.json`;
-  const file: TextFile | null = await fetchTextFile(path, LOG_BRANCH);
+  const file: TextFile | null = await fetchTextFile(path, WORKSPACE_LOG_BRANCH);
   if (file === null) {
     return;
   }
-  await api.delete(contentsPath(path, null), { message: "chore:대화 기록 지우기", sha: file.sha, branch: LOG_BRANCH });
+  await api.delete(getContentsPath(path, null), { message: "chore:대화 기록 지우기", sha: file.sha, branch: WORKSPACE_LOG_BRANCH });
 }
 
 export async function fetchThreads(name: string): Promise<readonly Thread[]> {
-  const entries: readonly ContentEntry[] = await fetchFolder(`threads/${name}`, LOG_BRANCH, true);
+  const entries: readonly ContentEntry[] = await fetchFolder(`threads/${name}`, WORKSPACE_LOG_BRANCH, true);
   const threads: (Thread | null)[] = await Promise.all(entries.map(fetchThread));
   return threads.filter((thread: Thread | null): thread is Thread => thread !== null);
 }
@@ -228,7 +228,7 @@ export async function fetchChanges(base: string, branch: string): Promise<readon
 async function fetchFullLog(name: string, threadId: string, run: number): Promise<string | null> {
   try {
     return await api.getText(
-      `/contents/logs/${encodeURIComponent(name)}/${encodeURIComponent(threadId)}/${run}.jsonl?ref=${LOG_BRANCH}`,
+      `/contents/logs/${encodeURIComponent(name)}/${encodeURIComponent(threadId)}/${run}.jsonl?ref=${WORKSPACE_LOG_BRANCH}`,
       "application/vnd.github.raw",
     );
   } catch (error) {

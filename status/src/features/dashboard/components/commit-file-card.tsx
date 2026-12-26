@@ -1,8 +1,8 @@
 import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
-import { branchOfIssue } from "@/config/dashboard";
-import { filesPath } from "@/config/paths";
+import { getIssueBranch } from "@/config/dashboard";
+import { getFilesPath } from "@/config/paths";
 import { CommitCounts } from "@/features/dashboard/components/commit-counts";
 import { CommitFilePatch, type CommitFilePatchProps } from "@/features/dashboard/components/commit-file-patch";
 import { hasNoChangedLines } from "@/features/dashboard/utils/commits";
@@ -24,7 +24,7 @@ export function CommitFileCard({ detail, commit, file, range, onRangeChange }: C
         {file.status === "removed" ? null : (
           <Link
             className={styles.whole}
-            to={filesPath(branchOfIssue(detail.issue.number), { path: file.filename })}
+            to={getFilesPath(getIssueBranch(detail.issue.number), { path: file.filename })}
             aria-label={`${file.filename} 파일 전체 보기`}
           >
             파일 전체 보기

@@ -4,7 +4,7 @@ import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { fetchBoard } from "@/lib/github/board";
 import { fetchBranchCommits, findPullRequest } from "@/lib/github/branch";
 import { api } from "@/lib/api-client";
-import { branchOfIssue } from "@/config/dashboard";
+import { getIssueBranch } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
 import type { Board } from "@/types/board";
 import type { BranchCommits } from "@/types/branch-commits";
@@ -23,7 +23,7 @@ const timelineQueryKeys = {
 };
 
 async function fetchIssueBranchCommits(issue: Issue, board: Board, defaultBranch: string): Promise<BranchCommits> {
-  const branch: string = branchOfIssue(issue.number);
+  const branch: string = getIssueBranch(issue.number);
   const pullRequest: PullRequest | null = findPullRequest(board.pullRequests, branch);
   let baseBranch: string = defaultBranch;
   if (pullRequest !== null) {
@@ -43,7 +43,7 @@ async function fetchTimeline(): Promise<TimelineSource> {
   // claude-working 라벨은 일꾼이 끝나면 떨어져, 그 라벨로 고르면 테스트와 리뷰 중인 이슈가 빠진다
   const issuesWithBranch: Issue[] = board.issues.filter((issue: Issue): boolean =>
     (issue.state === "open" && issue.labels.some((label: Label): boolean => label.name === SENT_LABEL))
-    || findPullRequest(board.pullRequests, branchOfIssue(issue.number)) !== null);
+    || findPullRequest(board.pullRequests, getIssueBranch(issue.number)) !== null);
   const branchCommitsRequests: Promise<BranchCommits>[] = issuesWithBranch.map((issue: Issue): Promise<BranchCommits> =>
     fetchIssueBranchCommits(issue, board, repository.default_branch));
 

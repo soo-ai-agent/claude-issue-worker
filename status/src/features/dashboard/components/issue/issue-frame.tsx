@@ -9,14 +9,14 @@ import { DueDate } from "@/components/ui/due-date";
 import { Icon, IconName } from "@/components/ui/icon";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { ISSUES_PATH, issuePath } from "@/config/paths";
+import { ISSUES_PATH, getIssuePath } from "@/config/paths";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
 import { type IssueFrameView, useIssueFrame } from "@/features/dashboard/hooks/use-issue-frame";
 import { PERSON_ACTION_TEXT, PersonAction } from "@/features/dashboard/utils/person";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import type { Label } from "@/types/github/label";
-import { fullTimeText, shortTimeText } from "@/utils/time";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./issue-frame.module.css";
 
 type IssueTab = readonly [string, string];
@@ -55,12 +55,12 @@ export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: Is
   const hasTab = (group: TabGroup): boolean => group.tabs.some(([name]: IssueTab): boolean => name === tab);
   const activeGroup: TabGroup | null = TAB_GROUPS.find(hasTab) ?? null;
   const groupItems: SubMenuItem[] = TAB_GROUPS.map((group: TabGroup): SubMenuItem => ({
-    to: issuePath(issueNumber, group.tabs[0][0]),
+    to: getIssuePath(issueNumber, group.tabs[0][0]),
     label: group.label,
     isActive: (): boolean => group === activeGroup,
   }));
   const tabItems: SubMenuItem[] = (activeGroup?.tabs ?? []).map(([name, label]: IssueTab): SubMenuItem => ({
-    to: issuePath(issueNumber, name),
+    to: getIssuePath(issueNumber, name),
     label: label,
     isActive: (): boolean => name === tab,
   }));
@@ -77,7 +77,7 @@ export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: Is
           <p className={styles.verdict}>
             {badge}
             <span>{view.personTodo?.guide.whatHappened ?? view.statusSentence}</span>
-            {view.personTodo === null ? null : <Link to={issuePath(issueNumber, "overview")}>할 일 보기</Link>}
+            {view.personTodo === null ? null : <Link to={getIssuePath(issueNumber, "overview")}>할 일 보기</Link>}
           </p>
         )
         : (
@@ -124,9 +124,9 @@ export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: Is
               <dt>커밋</dt>
               <dd>{view.detail.commits.length}개</dd>
               <dt>만든 때</dt>
-              <dd><time dateTime={view.detail.issue.created_at} title={fullTimeText(view.detail.issue.created_at)}>{shortTimeText(view.detail.issue.created_at)}</time></dd>
+              <dd><time dateTime={view.detail.issue.created_at} title={getFullTimeText(view.detail.issue.created_at)}>{getShortTimeText(view.detail.issue.created_at)}</time></dd>
               <dt>바뀐 때</dt>
-              <dd><time dateTime={view.detail.issue.updated_at} title={fullTimeText(view.detail.issue.updated_at)}>{shortTimeText(view.detail.issue.updated_at)}</time></dd>
+              <dd><time dateTime={view.detail.issue.updated_at} title={getFullTimeText(view.detail.issue.updated_at)}>{getShortTimeText(view.detail.issue.updated_at)}</time></dd>
             </dl>
           </aside>
         )}

@@ -12,7 +12,7 @@ import type { ImpactSlot } from "@/features/editor/types/impact-slot";
 import { BorrowedImpact } from "@/features/impact/components/borrowed-impact";
 import { FileImpact } from "@/features/impact/components/file-impact";
 import { EntryTree } from "@/features/workspace/components/entry-tree";
-import { rangeParam } from "@/utils/line-range";
+import { getRangeParam } from "@/utils/line-range";
 
 function renderTree(slot: FileTreeSlot): JSX.Element {
   return <EntryTree {...slot} />;
@@ -23,7 +23,7 @@ function renderImpact({isBorrowed, pr, ...rest}: ImpactSlot): JSX.Element {
 }
 
 function renderRequestForm(slot: CodeRequestSlot): JSX.Element {
-  return <CodeRequestForm key={rangeParam(slot.range)} {...slot} />;
+  return <CodeRequestForm key={getRangeParam(slot.range)} {...slot} />;
 }
 
 const PARTS: FilesParts = {

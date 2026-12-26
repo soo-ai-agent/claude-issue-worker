@@ -8,7 +8,7 @@ import type { EvalPoint } from "@/features/eval/types/eval-point";
 import { CRITERIA } from "@/features/eval/utils/compare";
 import { makeChangeText, makePercentText, getScore } from "@/features/eval/utils/eval";
 import { getChangeSign, makeConditionText } from "@/features/eval/utils/history";
-import { fullTimeText, shortTimeText } from "@/utils/time";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./eval-board.module.css";
 
 interface HistoryTableRowProps {
@@ -22,7 +22,7 @@ export function HistoryTableRow({ point, before, hasCondition }: HistoryTableRow
     <tr>
       <td><a href={`https://github.com/${REPOSITORY}/commit/${point.sha}`}><code>{point.sha.slice(0, 7)}</code></a></td>
       <td className={tableStyles.meta}>
-        <time dateTime={point.at} title={fullTimeText(point.at)}>{shortTimeText(point.at)}</time>
+        <time dateTime={point.at} title={getFullTimeText(point.at)}>{getShortTimeText(point.at)}</time>
       </td>
       {CRITERIA.map((criterion: Criterion): JSX.Element => {
         const now: number | null = getScore(point.criteria, criterion);

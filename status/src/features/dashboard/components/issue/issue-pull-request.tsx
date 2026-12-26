@@ -10,7 +10,7 @@ import { type IssuePullRequestView, useIssuePullRequest } from "@/features/dashb
 import { PullRequestPhase } from "@/features/dashboard/types/pull-request-phase";
 import type { IssueDetail } from "@/types/issue-detail";
 import { StatusTone } from "@/types/status-tone";
-import { fullTimeText, shortTimeText } from "@/utils/time";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./issue-pull-request.module.css";
 
 interface EmptyText {
@@ -76,8 +76,8 @@ export function IssuePullRequest({ issueNumber, renderUncheckedNotice, renderImp
               : (
                 <span className={styles.merged}>
                   {" · "}
-                  <time dateTime={view.pullRequest.merged_at} title={fullTimeText(view.pullRequest.merged_at)}>
-                    {shortTimeText(view.pullRequest.merged_at)}
+                  <time dateTime={view.pullRequest.merged_at} title={getFullTimeText(view.pullRequest.merged_at)}>
+                    {getShortTimeText(view.pullRequest.merged_at)}
                   </time>
                   {" 병합"}
                 </span>

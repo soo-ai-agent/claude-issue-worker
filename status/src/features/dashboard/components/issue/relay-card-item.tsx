@@ -2,13 +2,13 @@ import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/status-badge";
-import { logPath } from "@/config/paths";
+import { getLogPath } from "@/config/paths";
 import type { RelayCardView } from "@/features/dashboard/types/relay-card-view";
 import { RELAY_STATUS_TEXT, type RelayLine, RelayStatus } from "@/features/dashboard/utils/relay";
 import { MODULE_TEXT } from "@/features/dashboard/utils/stage";
 import { StatusTone } from "@/types/status-tone";
-import { runKeyOf } from "@/utils/log-file";
-import { fullTimeText, shortTimeText } from "@/utils/time";
+import { getRunKey } from "@/utils/log-file";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "@/features/dashboard/components/issue/issue-relay.module.css";
 
 const TONE_BY_STATUS: Record<RelayStatus, StatusTone> = {
@@ -37,9 +37,9 @@ export function RelayCardItem({ item, round }: { readonly item: RelayCardView; r
         ? null
         : (
           <p className={styles.foot}>
-            {item.card.time === null ? null : <time className="data-muted" dateTime={item.card.time} title={fullTimeText(item.card.time)}>{shortTimeText(item.card.time)}</time>}
+            {item.card.time === null ? null : <time className="data-muted" dateTime={item.card.time} title={getFullTimeText(item.card.time)}>{getShortTimeText(item.card.time)}</time>}
             <span className={styles.links}>
-              {item.log === null ? null : <Link to={logPath(item.log.role, runKeyOf(item.log))} aria-label={`${round}회차 ${MODULE_TEXT[item.card.role]} 로그`}>로그</Link>}
+              {item.log === null ? null : <Link to={getLogPath(item.log.role, getRunKey(item.log))} aria-label={`${round}회차 ${MODULE_TEXT[item.card.role]} 로그`}>로그</Link>}
               {item.card.url === null ? null : <a href={item.card.url} aria-label={`${round}회차 ${MODULE_TEXT[item.card.role]} 원본 보기`}>원본 보기</a>}
             </span>
           </p>

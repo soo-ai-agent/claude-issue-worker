@@ -7,7 +7,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
-import { WORKSPACE_PATH, workspacePath } from "@/config/paths";
+import { WORKSPACE_PATH, getWorkspacePath } from "@/config/paths";
 import { useWorkspaceFrame, type WorkspaceFrameView } from "@/features/workspace/hooks/use-workspace-frame";
 import type { Workspace } from "@/types/workspace";
 import styles from "./workspace-frame.module.css";
@@ -45,7 +45,7 @@ export function WorkspaceFrame({workspaceName, children}: WorkspaceFrameProps): 
   }
   const workspace: Workspace = view.workspace;
   const items: SubMenuItem[] = WORKSPACE_TABS.map(([tab, label]: readonly [string, string]): SubMenuItem => {
-    return { to: workspacePath(workspace.name, tab), label: label };
+    return { to: getWorkspacePath(workspace.name, tab), label: label };
   });
   return (
     <>

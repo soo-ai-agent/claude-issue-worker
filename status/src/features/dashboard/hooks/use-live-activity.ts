@@ -1,7 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
-import { runUrl } from "@/config/dashboard";
+import { getRunUrl } from "@/config/dashboard";
 import { useGetComment } from "@/features/dashboard/hooks/use-get-comment";
 import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
 import type { ActivityLineView } from "@/features/dashboard/types/activity-line-view";
@@ -62,6 +62,6 @@ export function useLiveActivity(comment: Comment | null, run: WorkflowRun | null
     latestComment: latestComment,
     lines: latestComment === null ? [] : makeLineViews(latestComment),
     secondsAgo: latestComment === null ? 0 : Math.max(0, Math.round((now - Date.parse(latestComment.updated_at)) / 1000)),
-    liveLogUrl: run === null ? null : jobUrlQuery.data ?? runUrl(run.id),
+    liveLogUrl: run === null ? null : jobUrlQuery.data ?? getRunUrl(run.id),
   };
 }

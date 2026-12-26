@@ -7,8 +7,8 @@ import { filterLines, makeLatestLogMap, makeLogLines, parseLog, parseRunKey, par
 
 test("실행 id 마다 가장 나중 시도의 로그를 고른다", () => {
   const files: LogFile[] = [
-    { role: RoleKey.TEST, runId: 200, attempt: 2, hasJsonl: false, size: 5 },
-    { role: RoleKey.TEST, runId: 200, attempt: 1, hasJsonl: false, size: 3 },
+    { role: RoleKey.TEST, runId: 200, attempt: 2, hasJsonl: false, logBytes: 5 },
+    { role: RoleKey.TEST, runId: 200, attempt: 1, hasJsonl: false, logBytes: 3 },
   ];
   expect(makeLatestLogMap(files).get(200)?.attempt).toBe(2);
 });

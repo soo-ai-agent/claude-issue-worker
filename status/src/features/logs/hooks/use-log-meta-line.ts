@@ -8,10 +8,10 @@ import type { LogRowTarget } from "@/features/logs/types/log-row-target";
 import { parseHeader, parseTarget } from "@/features/logs/utils/logs";
 import { findBaseIssue } from "@/features/logs/utils/base-issue";
 import { parseRunTarget } from "@/features/logs/utils/log-target";
-import { logPathOf } from "@/lib/github/logs";
+import { getLogFilePath } from "@/lib/github/logs";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { LogFile } from "@/types/log-file";
-import { type RunStatus, statusOfRun } from "@/utils/run-status";
+import { type RunStatus, getRunStatus } from "@/utils/run-status";
 
 export interface LogMetaLineView {
   readonly issue: number | null;
@@ -23,7 +23,7 @@ export interface LogMetaLineView {
 }
 
 export function useLogMetaLine(file: LogFile): LogMetaLineView {
-  const textQuery: UseQueryResult<string, Error> = useGetLogText(logPathOf(file, "log"));
+  const textQuery: UseQueryResult<string, Error> = useGetLogText(getLogFilePath(file, "log"));
   const runsQuery: UseQueryResult<Map<number, WorkflowRun>, Error> = useGetLogRuns();
   const issues: LogIssues = useLogIssues();
 
@@ -35,7 +35,7 @@ export function useLogMetaLine(file: LogFile): LogMetaLineView {
     issue: issue,
     issueTitle: issue === null ? null : issues.findIssueTitle(issue),
     target: target === null || (target.kind === "issue" && issue !== null) ? null : target,
-    status: header === null || header.status === "" ? null : statusOfRun({ status: "completed", conclusion: header.status }),
+    status: header === null || header.status === "" ? null : getRunStatus({ status: "completed", conclusion: header.status }),
     started: header?.started ?? "",
     finished: header?.finished ?? "",
   };

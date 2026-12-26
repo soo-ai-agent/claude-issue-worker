@@ -22,7 +22,7 @@ export enum IconName {
   UNFOLD = "unfold",
 }
 
-const PATHS: Record<IconName, string> = {
+const ICON_PATHS: Record<IconName, string> = {
   [IconName.HOME]: "M3 10.5 12 3l9 7.5M5 9v11h14V9",
   [IconName.ISSUES]: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 8v4M12 16h.01",
   [IconName.TIMELINE]: "M3 5h8M7 12h10M10 19h11M3 3v18",
@@ -45,7 +45,7 @@ const PATHS: Record<IconName, string> = {
 export function Icon({ name }: { name: IconName }): JSX.Element {
   return (
     <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
-      <path d={PATHS[name]} />
+      <path d={ICON_PATHS[name]} />
     </svg>
   );
 }

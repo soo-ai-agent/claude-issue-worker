@@ -10,7 +10,7 @@ import { getResultPath, getSourceParam } from "@/features/eval/utils/source";
 import { EVAL_BRANCH } from "@/features/eval/utils/workflow";
 import { api } from "@/lib/api-client";
 import { ApiError } from "@/lib/api-error";
-import { contentsPath, fetchFolder } from "@/lib/github/contents";
+import { getContentsPath, fetchFolder } from "@/lib/github/contents";
 import type { ContentEntry } from "@/types/github/content-entry";
 import type { Repository } from "@/types/github/repository";
 
@@ -22,7 +22,7 @@ export async function runEval(workflow: string): Promise<void> {
 // 1MB 를 넘는 파일은 JSON 응답의 content 가 비어 있어 원문(raw)으로 받는다
 async function fetchEvalFile(path: string): Promise<string | null> {
   try {
-    return await api.getText(contentsPath(path, EVAL_BRANCH), "application/vnd.github.raw");
+    return await api.getText(getContentsPath(path, EVAL_BRANCH), "application/vnd.github.raw");
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       return null;

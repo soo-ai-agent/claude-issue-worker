@@ -4,7 +4,7 @@ import { type BlockInfo, type EditorView, gutter, GutterMarker, type Panel, show
 import type { LineChange } from "@/features/editor/types/line-change";
 import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
 import { makeChangesByLine, type LineStamp, makeLineStamps, formatStampDay, makeToneBySha } from "@/features/editor/utils/line-history";
-import { fullTimeText } from "@/utils/time";
+import { getFullTimeText } from "@/utils/time";
 
 const lineStamps: Facet<readonly LineStamp[], readonly LineStamp[] | null> = Facet.define<readonly LineStamp[], readonly LineStamp[] | null>({
   combine: (values: readonly (readonly LineStamp[])[]): readonly LineStamp[] | null => values[0] ?? null,
@@ -37,7 +37,7 @@ class StampMarker extends GutterMarker {
     author.className = "cm-line-stamp-author";
     author.textContent = this.stamp.author;
     box.append(day, author);
-    box.title = `${this.stamp.title}\n${fullTimeText(this.stamp.committedAt)} · 고친 사람 ${this.stamp.author || "알 수 없음"}`;
+    box.title = `${this.stamp.title}\n${getFullTimeText(this.stamp.committedAt)} · 고친 사람 ${this.stamp.author || "알 수 없음"}`;
     return box;
   }
 }
@@ -70,7 +70,7 @@ function makeDetailPanel(view: EditorView): Panel {
       lineText.append("번째 줄은 지금 고치는 중이에요. 아직 올리지 않아서 기록이 없어요.");
       dom.replaceChildren(lineText);
     } else {
-      const time: HTMLElement = makeElement("time", fullTimeText(stamp.committedAt), "data");
+      const time: HTMLElement = makeElement("time", getFullTimeText(stamp.committedAt), "data");
       time.setAttribute("datetime", stamp.committedAt);
       lineText.append("번째 줄을 마지막으로 고친 때 ", time);
       const author: HTMLElement = makeElement("span", "고친 사람 ");

@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
-import { issuePath } from "@/config/paths";
+import { getIssuePath } from "@/config/paths";
 import { CommentForm } from "@/features/dashboard/components/comment-form";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
@@ -16,7 +16,7 @@ export function IssueOverview({ issueNumber }: { readonly issueNumber: number })
     return <></>;
   }
   const isClosed: boolean = view.issue.state === "closed";
-  const activityPath: string = issuePath(issueNumber, "activity");
+  const activityPath: string = getIssuePath(issueNumber, "activity");
   return (
     <>
       <Section card={false} divided title="진행 상황">
@@ -44,7 +44,7 @@ export function IssueOverview({ issueNumber }: { readonly issueNumber: number })
           emptyDescription={isClosed ? undefined : "일꾼이 일을 마치면 보고를 남겨요."}
         />
         {view.hasCodeSection
-          ? <p className={styles.more}><Link to={issuePath(issueNumber, "commits")}>바뀐 코드 보기</Link></p>
+          ? <p className={styles.more}><Link to={getIssuePath(issueNumber, "commits")}>바뀐 코드 보기</Link></p>
           : null}
       </Section>
       <CommentForm issue={view.issue} />

@@ -4,7 +4,7 @@ import { EvalSourceKind } from "@/features/eval/types/eval-source-kind";
 import type { SourceOption } from "@/features/eval/types/source-option";
 import { findPreviousPoint } from "@/features/eval/utils/compare";
 import { getSourceParam } from "@/features/eval/utils/source";
-import { dayText } from "@/utils/time";
+import { getDayText } from "@/utils/time";
 
 export const LATEST_SOURCE: EvalSource = { kind: EvalSourceKind.LATEST };
 
@@ -33,6 +33,6 @@ export function makeBaselineOptions(history: readonly EvalPoint[]): SourceOption
   return [
     { value: NO_BASELINE, label: "견주지 않음" },
     { value: getSourceParam(LATEST_SOURCE), label: "기본 브랜치 최신" },
-    ...history.toReversed().map((point: EvalPoint): SourceOption => ({ value: point.sha, label: `${point.sha.slice(0, 7)} · ${dayText(point.at)}` })),
+    ...history.toReversed().map((point: EvalPoint): SourceOption => ({ value: point.sha, label: `${point.sha.slice(0, 7)} · ${getDayText(point.at)}` })),
   ];
 }

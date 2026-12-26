@@ -18,7 +18,7 @@ export function RoleHandoff({ handoff }: { readonly handoff: Handoff }): JSX.Ele
         : handoff.labels.map((label: EngineLabel): JSX.Element => <StatusBadge key={label} tone={TONE_BY_LABEL[label]} label={label} />)}
       <span aria-hidden="true">→</span>
       <span className="sr-only">다음:</span>
-      <strong>{getRoleName(handoff.next)}</strong>
+      <strong>{getRoleName(handoff.nextRole)}</strong>
     </li>
   );
 }

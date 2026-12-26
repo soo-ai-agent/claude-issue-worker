@@ -9,7 +9,7 @@ import type { WorkflowRun } from "@/types/github/workflow-run";
 import { NO_DAY_LABEL, getDayLabel, filterRowsByTarget, groupRowsByDay, isUnreadRow, makeLogRows, mergeRowsByRun, pickRowsToRead, makeRowsWithoutLog } from "./rows";
 
 function file(role: RoleKey, runId: number): LogFile {
-  return { role: role, runId: runId, attempt: 1, hasJsonl: false, size: 1 };
+  return { role: role, runId: runId, attempt: 1, hasJsonl: false, logBytes: 1 };
 }
 
 function run(id: number, title: string, started: string, conclusion: string | null = "success"): WorkflowRun {

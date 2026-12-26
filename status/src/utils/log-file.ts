@@ -7,11 +7,11 @@ export function isRoleKey(value: string): value is RoleKey {
   return (Object.values(RoleKey) as string[]).includes(value);
 }
 
-export function runKeyOf(file: Pick<LogFile, "runId" | "attempt">): string {
+export function getRunKey(file: Pick<LogFile, "runId" | "attempt">): string {
   return `${file.runId}-${file.attempt}`;
 }
 
-export function logFilesOfTree(entries: readonly { path: string; type: string; size?: number }[]): LogFile[] {
+export function readLogFiles(entries: readonly { path: string; type: string; size?: number }[]): LogFile[] {
   const byKey: Map<string, { role: RoleKey; runId: number; attempt: number; size: number | null; hasJsonl: boolean }> = new Map();
   for (const entry of entries) {
     const match: RegExpExecArray | null = entry.type === "blob" ? PATH_PATTERN.exec(entry.path) : null;
@@ -29,6 +29,6 @@ export function logFilesOfTree(entries: readonly { path: string; type: string; s
   }
   return [...byKey.values()]
     .filter((file) => file.size !== null)
-    .map((file): LogFile => ({ role: file.role, runId: file.runId, attempt: file.attempt, hasJsonl: file.hasJsonl, size: file.size ?? 0 }))
+    .map((file): LogFile => ({ role: file.role, runId: file.runId, attempt: file.attempt, hasJsonl: file.hasJsonl, logBytes: file.size ?? 0 }))
     .sort((left: LogFile, right: LogFile) => right.runId - left.runId || right.attempt - left.attempt);
 }

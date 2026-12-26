@@ -2,7 +2,7 @@ import { type Dispatch, type RefObject, type SetStateAction, useEffect, useRef, 
 
 import { REPOSITORY } from "@/config/dashboard";
 import { type DraftSet, getDraftKey, isRepositoryDraftKey, parseDraftSet } from "@/features/editor/utils/drafts";
-import { isStoredEvent, readStored, removeStored, storedKeys, writeStored } from "@/lib/storage";
+import { isStoredEvent, readStored, removeStored, readStoredKeys, writeStored } from "@/lib/storage";
 
 const SAVE_DELAY_MS: number = 300;
 
@@ -29,7 +29,7 @@ function trySave(key: string, set: DraftSet): boolean {
 
 export function clearStoredDrafts(): void {
   try {
-    storedKeys().filter((key: string): boolean => isRepositoryDraftKey(REPOSITORY, key)).forEach(removeStored);
+    readStoredKeys().filter((key: string): boolean => isRepositoryDraftKey(REPOSITORY, key)).forEach(removeStored);
   } catch {
     // 저장소가 막힌 브라우저에는 지울 수정도 없다
   }

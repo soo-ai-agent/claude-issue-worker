@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/status-badge";
-import { skillPath } from "@/config/paths";
+import { getSkillPath } from "@/config/paths";
 import type { SharedSkill } from "@/features/skills/types/shared-skill";
 import type { SkillGroup } from "@/features/skills/utils/shared-skills";
 import { StatusTone } from "@/types/status-tone";
@@ -18,7 +18,7 @@ export function SharedSkillGroup({ group, localNames, isOpen }: { group: SkillGr
       <ul className={skillStyles.rows}>
         {group.skills.map((skill: SharedSkill): JSX.Element => (
           <li key={skill.path}>
-            <Link className={skillStyles.row} to={skillPath(skill.group, skill.name)}>
+            <Link className={skillStyles.row} to={getSkillPath(skill.group, skill.name)}>
               <span className={skillStyles.name}>{skill.name}</span>
               {skill.description === ""
                 ? <span className={skillStyles.emptySummary}>설명이 없어요.</span>

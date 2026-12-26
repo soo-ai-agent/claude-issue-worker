@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownFile } from "@/components/ui/markdown-file";
 import { type TextPreviewView, useTextPreview } from "@/features/workspace/hooks/use-text-preview";
 import { isMarkdownPath } from "@/features/workspace/utils/file-tree";
-import { githubFileUrl } from "@/lib/github/contents";
+import { getGitHubFileUrl } from "@/lib/github/contents";
 import styles from "./workspace-files.module.css";
 
 interface TextPreviewProps {
@@ -33,7 +33,7 @@ export function TextPreview({branch, path, size}: TextPreviewProps): JSX.Element
         <EmptyState
           compact
           title="여기서는 내용을 보여 줄 수 없어요."
-          description={<a href={githubFileUrl(branch, path)} target="_blank" rel="noopener noreferrer">GitHub 에서 보기(새 탭)</a>}
+          description={<a href={getGitHubFileUrl(branch, path)} target="_blank" rel="noopener noreferrer">GitHub 에서 보기(새 탭)</a>}
         />
       );
   }

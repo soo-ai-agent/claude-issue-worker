@@ -1,4 +1,4 @@
-import { issueNumberOfBranch } from "@/config/dashboard";
+import { findIssueNumber } from "@/config/dashboard";
 import type { TreeEntry } from "@/types/tree-entry";
 
 export interface Draft {
@@ -20,7 +20,7 @@ export const EMPTY_DRAFTS: DraftSet = { base: "", files: {}, committed: null };
 
 // 열쇠의 모양을 바꾸면 브라우저에 저장해 둔 수정을 찾지 못한다
 export function getDraftKey(repository: string, branch: string): string {
-  return `claude-dashboard:drafts:${repository}:${issueNumberOfBranch(branch) ?? `branch:${branch}`}`;
+  return `claude-dashboard:drafts:${repository}:${findIssueNumber(branch) ?? `branch:${branch}`}`;
 }
 
 export function parseDraftSet(text: string | null): DraftSet {

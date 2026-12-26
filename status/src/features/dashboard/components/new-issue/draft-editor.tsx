@@ -5,12 +5,12 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { MarkdownEditor, MarkdownView } from "@/components/ui/markdown";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { ISSUES_PATH, issuePath } from "@/config/paths";
+import { ISSUES_PATH, getIssuePath } from "@/config/paths";
 import { BodyMode } from "@/features/dashboard/types/body-mode";
 import type { DraftEditorView } from "@/features/dashboard/types/draft-editor-view";
 import { StatusTone } from "@/types/status-tone";
 import { hasClaudeLabel } from "@/utils/claude-label";
-import { shortTimeText } from "@/utils/time";
+import { getShortTimeText } from "@/utils/time";
 import formStyles from "@/components/ui/form.module.css";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 
@@ -23,7 +23,7 @@ function getDraftStatusText(editor: DraftEditorView): string {
   if (editor.receivedAt === null && editor.title === "" && editor.body === "") {
     return "아직 없어요";
   }
-  return `완료 기준 ${editor.checklistCount}개${editor.receivedAt === null ? "" : ` · ${shortTimeText(editor.receivedAt)} 받음`}`;
+  return `완료 기준 ${editor.checklistCount}개${editor.receivedAt === null ? "" : ` · ${getShortTimeText(editor.receivedAt)} 받음`}`;
 }
 
 function getCreateButtonHint(editor: DraftEditorView): string {
@@ -75,7 +75,7 @@ export function DraftEditor({ editor }: { readonly editor: DraftEditorView }): J
           ? <span className={styles.hint}>{getCreateButtonHint(editor)}</span>
           : (
             <span className={styles.hint} role="status">
-              <Link to={issuePath(editor.createdIssue.number, "overview")}>#<span className="data">{editor.createdIssue.number}</span> 이슈</Link>를 만들었어요.
+              <Link to={getIssuePath(editor.createdIssue.number, "overview")}>#<span className="data">{editor.createdIssue.number}</span> 이슈</Link>를 만들었어요.
             </span>
           )}
         <Link className="button" to={ISSUES_PATH}>취소</Link>

@@ -6,7 +6,7 @@ import { TESTS_PATH } from "@/config/paths";
 import type { TestRow } from "@/features/tests/types/test-row";
 import { TestVerdict } from "@/features/tests/types/test-verdict";
 import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE, getRunName } from "@/features/tests/utils/tests";
-import { fullTimeText, shortTimeText } from "@/utils/time";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./tests.module.css";
 
 export function TestsHeadline({ running, last }: { readonly running: TestRow | null; readonly last: TestRow | null }): JSX.Element {
@@ -20,7 +20,7 @@ export function TestsHeadline({ running, last }: { readonly running: TestRow | n
     <p className={styles.headline}>
       마지막 테스트 <span className="data">{getRunName(last)}</span>
       <StatusBadge tone={VERDICT_TONE[last.verdict]} label={VERDICT_TEXT[last.verdict]} />
-      <time className="data-muted" dateTime={last.run.run_started_at} title={fullTimeText(last.run.run_started_at)}>{shortTimeText(last.run.run_started_at)}</time>
+      <time className="data-muted" dateTime={last.run.run_started_at} title={getFullTimeText(last.run.run_started_at)}>{getShortTimeText(last.run.run_started_at)}</time>
       <span>— {VERDICT_HINT[last.verdict]}.</span>
       {last.pr !== null && last.verdict !== TestVerdict.NONE
         ? <Link to={`${TESTS_PATH}/reports?pr=${last.pr}`}>보고 보기</Link>

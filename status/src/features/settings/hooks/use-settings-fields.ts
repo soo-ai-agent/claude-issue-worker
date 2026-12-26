@@ -56,9 +56,9 @@ export function useSettingsFields(fields: readonly SettingField[], values: Reado
     isSaved: save.isSuccess,
     saveError: save.error,
     quickSetupForm: {
-      saved: values,
-      current: { ...values, ...edited },
-      fill: fill,
+      savedValues: values,
+      currentValues: { ...values, ...edited },
+      fillFields: fill,
       isSaving: save.isPending,
       isSaveFailed: save.isError,
       isSaved: save.isSuccess,

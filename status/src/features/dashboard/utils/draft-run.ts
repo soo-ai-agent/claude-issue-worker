@@ -1,5 +1,5 @@
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
-import { FINISHED_GRACE_MS, STALE_TURN_MS } from "@/config/refresh-interval";
+import { WAIT_AFTER_FINISH_MS, STUCK_TURN_MS } from "@/config/refresh-interval";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { Thread } from "@/types/thread";
 import type { Turn } from "@/types/turn";
@@ -19,9 +19,9 @@ export function isStoppedDraftTurn(turn: Turn, runs: readonly WorkflowRun[], now
   }
   const run: WorkflowRun | null = runs.find((found: WorkflowRun): boolean => found.id === turn.run) ?? null;
   if (run === null) {
-    return now - Date.parse(turn.at) > STALE_TURN_MS;
+    return now - Date.parse(turn.at) > STUCK_TURN_MS;
   }
-  return run.status === "completed" && now - Date.parse(run.updated_at) > FINISHED_GRACE_MS;
+  return run.status === "completed" && now - Date.parse(run.updated_at) > WAIT_AFTER_FINISH_MS;
 }
 
 export function isAnsweringDraft(turns: readonly Turn[], runs: readonly WorkflowRun[], now: number): boolean {
@@ -35,7 +35,7 @@ export function hasAnsweringDraft(threads: readonly Thread[], runs: readonly Wor
 
 export function getRunsWithoutReply(runs: readonly WorkflowRun[], threadId: string, turns: readonly Turn[], now: number): WorkflowRun[] {
   return runs.filter((run: WorkflowRun): boolean => isRunOfDraft(run, threadId) && run.status === "completed"
-    && !turns.some((turn: Turn): boolean => turn.run === run.id) && now - Date.parse(run.updated_at) > FINISHED_GRACE_MS);
+    && !turns.some((turn: Turn): boolean => turn.run === run.id) && now - Date.parse(run.updated_at) > WAIT_AFTER_FINISH_MS);
 }
 
 export function makeDraftThreadId(now: number): string {

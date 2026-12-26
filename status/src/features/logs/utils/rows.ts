@@ -9,7 +9,7 @@ import type { LogTarget } from "@/features/logs/types/log-target";
 import { findBaseIssue } from "@/features/logs/utils/base-issue";
 import { parseRunTarget, getTargetKey } from "@/features/logs/utils/log-target";
 import { makeLatestLogMap, parseTarget } from "@/features/logs/utils/logs";
-import { runKeyOf } from "@/utils/log-file";
+import { getRunKey } from "@/utils/log-file";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { LogFile } from "@/types/log-file";
 
@@ -29,7 +29,7 @@ export function makeLogRows(files: readonly LogFile[], runs: ReadonlyMap<number,
   const groups: Map<string, LogFile[]> = new Map();
   const latestLogs: Map<number, LogFile> = makeLatestLogMap(files);
   for (const file of files) {
-    const key: string = mergePeriodic && isPeriodicRole(file.role) ? `periodic/${runKeyOf(file)}` : `${file.role}/${runKeyOf(file)}`;
+    const key: string = mergePeriodic && isPeriodicRole(file.role) ? `periodic/${getRunKey(file)}` : `${file.role}/${getRunKey(file)}`;
     groups.set(key, [...(groups.get(key) ?? []), file]);
   }
   const rows: LogRow[] = [...groups].map(([key, group]: [string, LogFile[]]): LogRow => {

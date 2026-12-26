@@ -10,7 +10,7 @@ import { type CommitPageView, useCommitPage } from "@/features/dashboard/hooks/u
 import type { PickedLines } from "@/features/dashboard/types/picked-lines";
 import type { CommitFile } from "@/types/github/commit-file";
 import type { LineRange } from "@/utils/line-range";
-import { fullTimeText, shortTimeText } from "@/utils/time";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./commit-page.module.css";
 
 const GITHUB_FILES_MAX: number = 300;
@@ -58,7 +58,7 @@ export function CommitPage({ issueNumber, sha }: { readonly issueNumber: number;
               <CommitCounts additions={view.changes.additions} deletions={view.changes.deletions} />
             </>
           )}
-          <time className="data" dateTime={time} title={fullTimeText(time)}>{shortTimeText(time)}</time>
+          <time className="data" dateTime={time} title={getFullTimeText(time)}>{getShortTimeText(time)}</time>
         </p>
         {view.changes.isBig
           ? <p className={styles.big} role="note">변경이 커요. 할 일을 더 잘게 나눠야 해요.</p>

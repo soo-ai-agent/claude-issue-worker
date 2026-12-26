@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { issueNumberOfBranch } from "@/config/dashboard";
+import { findIssueNumber } from "@/config/dashboard";
 import type { LogHeader } from "@/features/logs/types/log-header";
 import type { PullRequest } from "@/types/github/pull-request";
 
@@ -27,7 +27,7 @@ test("기반 이슈는 이슈 대상, 보드의 PR, 머리말 issue 순서로 �
 
 test("일꾼 브랜치와 일꾼 로그의 PR 생성 줄에서 이슈 번호를 읽는다", () => {
   expect(["claude/issue-17", "claude/issue-0", "claude/issue-007", "claude/issue-5abc", "x/claude/issue-5", "claude/issue-99999999999999999999999"]
-    .map(issueNumberOfBranch)).toEqual([17, null, null, null, null, null]);
+    .map(findIssueNumber)).toEqual([17, null, null, null, null, null]);
   expect(findCreatedPull("# claude-log role=work\n준비\nPR #18 생성됨 (claude/issue-17 → main)\n끝")).toEqual({ pull: 18, issue: 17 });
   expect(findCreatedPull("PR #18 생성됨 (feature/x → main)")).toBeNull();
   expect(findCreatedPull("💬 PR #18 생성됨 (claude/issue-17 → main)")).toBeNull();

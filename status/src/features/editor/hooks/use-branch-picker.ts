@@ -1,8 +1,8 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { type NavigateFunction, useNavigate } from "react-router-dom";
 
-import { issueNumberOfBranch } from "@/config/dashboard";
-import { filesPath } from "@/config/paths";
+import { findIssueNumber } from "@/config/dashboard";
+import { getFilesPath } from "@/config/paths";
 import { useGetBoard } from "@/features/editor/hooks/use-get-board";
 import { type BranchOption, makeBranchOptions } from "@/features/editor/utils/branch-options";
 import type { Board } from "@/types/board";
@@ -17,10 +17,10 @@ export interface BranchPickerView {
 export function useBranchPicker(defaultBranch: string, branch: string): BranchPickerView {
   const navigate: NavigateFunction = useNavigate();
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
-  const current: number | null = branch === defaultBranch ? null : issueNumberOfBranch(branch);
+  const current: number | null = branch === defaultBranch ? null : findIssueNumber(branch);
 
   function pick(nextBranch: string): void {
-    void navigate(filesPath(nextBranch === defaultBranch ? null : nextBranch));
+    void navigate(getFilesPath(nextBranch === defaultBranch ? null : nextBranch));
   }
 
   return {

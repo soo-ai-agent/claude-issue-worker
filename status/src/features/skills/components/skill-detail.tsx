@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { Icon, IconName } from "@/components/ui/icon";
-import { SKILLS_LIST_PATH, skillPath, TOKEN_PATH } from "@/config/paths";
+import { SKILLS_LIST_PATH, getSkillPath, TOKEN_PATH } from "@/config/paths";
 import { SharedSkillDeleteButton } from "@/features/skills/components/shared-skill-delete-button";
 import { SkillDocument } from "@/features/skills/components/skill-document";
 import { SkillNotFound } from "@/features/skills/components/skill-not-found";
@@ -19,7 +19,7 @@ export function SkillDetail({ group, name }: { group: string; name: string }): J
     return <SkillsUnavailable view={detail} />;
   }
   const { connected, skill } = detail;
-  const editPath: string | undefined = connected.canWrite ? skillPath(skill.group, skill.name, "edit") : undefined;
+  const editPath: string | undefined = connected.canWrite ? getSkillPath(skill.group, skill.name, "edit") : undefined;
   return (
     <>
       <div className={styles.titleRow}>
@@ -32,7 +32,7 @@ export function SkillDetail({ group, name }: { group: string; name: string }): J
       {connected.canWrite
         ? (
           <div className={styles.actions}>
-            <Link className="button" to={skillPath(skill.group, skill.name, "edit")}>고치기</Link>
+            <Link className="button" to={getSkillPath(skill.group, skill.name, "edit")}>고치기</Link>
             <SharedSkillDeleteButton repo={connected.repo} skill={skill} values={connected.values} />
             <span className={styles.note}>고치거나 지우면 PR 로 올라가요.</span>
           </div>

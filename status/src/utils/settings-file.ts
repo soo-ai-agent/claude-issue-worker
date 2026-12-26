@@ -2,7 +2,7 @@
 const LINE_PATTERN: RegExp = /^([A-Za-z_][A-Za-z0-9_]*):[ \t]*(.*)$/;
 const BLOCK_PATTERN: RegExp = /^([|>])([-+0-9]*)[ \t]*(#.*)?$/;
 
-function blockEnd(lines: readonly string[], start: number): number {
+function getLineAfterBlock(lines: readonly string[], start: number): number {
   let end: number = start + 1;
   for (let index: number = start + 1; index < lines.length; index += 1) {
     if (/^[ \t]+\S/.test(lines[index])) {
@@ -14,18 +14,18 @@ function blockEnd(lines: readonly string[], start: number): number {
   return end;
 }
 
-function blockValueOf(style: RegExpExecArray, body: readonly string[]): string {
+function readBlockValue(blockMark: RegExpExecArray, body: readonly string[]): string {
   if (body.every((line: string) => line.trim() === "")) {
     return "";
   }
   const indent: number = Math.min(...body.filter((line: string) => line.trim() !== "")
     .map((line: string) => line.length - line.trimStart().length));
   const lines: string[] = body.map((line: string) => line.slice(indent));
-  const joined: string = style[1] === "|" ? lines.join("\n") : lines.join(" ");
-  return style[2].includes("-") ? joined : `${joined}\n`;
+  const joined: string = blockMark[1] === "|" ? lines.join("\n") : lines.join(" ");
+  return blockMark[2].includes("-") ? joined : `${joined}\n`;
 }
 
-function valueOf(raw: string): string {
+function readValue(raw: string): string {
   const trimmed: string = raw.trim();
   if (trimmed.startsWith("\"")) {
     try {
@@ -48,34 +48,34 @@ export function parseSettings(text: string): Record<string, string> {
     if (match === null) {
       continue;
     }
-    const style: RegExpExecArray | null = BLOCK_PATTERN.exec(match[2].trim());
-    if (style === null) {
-      values[match[1]] = valueOf(match[2]);
+    const blockMark: RegExpExecArray | null = BLOCK_PATTERN.exec(match[2].trim());
+    if (blockMark === null) {
+      values[match[1]] = readValue(match[2]);
       continue;
     }
-    const end: number = blockEnd(lines, index);
-    values[match[1]] = blockValueOf(style, lines.slice(index + 1, end));
+    const end: number = getLineAfterBlock(lines, index);
+    values[match[1]] = readBlockValue(blockMark, lines.slice(index + 1, end));
     index = end - 1;
   }
   return values;
 }
 
 export function writeSettings(text: string, changes: Readonly<Record<string, string>>): string {
-  const left: Map<string, string> = new Map(Object.entries(changes));
+  const changesLeft: Map<string, string> = new Map(Object.entries(changes));
   const lines: string[] = [];
   const oldLines: string[] = text.split("\n");
   for (let index: number = 0; index < oldLines.length; index += 1) {
     const line: string = oldLines[index];
     const match: RegExpExecArray | null = LINE_PATTERN.exec(line);
-    if (match === null || !left.has(match[1])) {
+    if (match === null || !changesLeft.has(match[1])) {
       lines.push(line);
       continue;
     }
     if (BLOCK_PATTERN.test(match[2].trim())) {
-      index = blockEnd(oldLines, index) - 1;
+      index = getLineAfterBlock(oldLines, index) - 1;
     }
-    const value: string = left.get(match[1]) ?? "";
-    left.delete(match[1]);
+    const value: string = changesLeft.get(match[1]) ?? "";
+    changesLeft.delete(match[1]);
     if (value !== "") {
       lines.push(`${match[1]}: ${JSON.stringify(value)}`);
     }
@@ -83,7 +83,7 @@ export function writeSettings(text: string, changes: Readonly<Record<string, str
   while (lines.length > 0 && lines[lines.length - 1] === "") {
     lines.pop();
   }
-  for (const [name, value] of left) {
+  for (const [name, value] of changesLeft) {
     if (value !== "") {
       lines.push(`${name}: ${JSON.stringify(value)}`);
     }

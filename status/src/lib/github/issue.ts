@@ -4,7 +4,7 @@ import { fetchRoleRuns } from "@/lib/github/board";
 import { fetchBranchCommits } from "@/lib/github/branch";
 import { api } from "@/lib/api-client";
 import { fetchChanges, fetchTreeAt } from "@/lib/github/workspace";
-import { REPOSITORY, branchOfIssue, runUrl } from "@/config/dashboard";
+import { REPOSITORY, getIssueBranch, getRunUrl } from "@/config/dashboard";
 import { JOB_WAIT_INTERVAL_MS, LIVE_INTERVAL_MS, RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { EngineLabel } from "@/config/engine";
 import type { ChangedFile } from "@/types/changed-file";
@@ -39,7 +39,7 @@ function fetchComment(id: number): Promise<Comment> {
 
 async function fetchJobUrl(runId: number): Promise<string> {
   const list: { jobs: { html_url: string }[] } = await api.get(`/actions/runs/${runId}/jobs`);
-  return list.jobs[0]?.html_url ?? runUrl(runId);
+  return list.jobs[0]?.html_url ?? getRunUrl(runId);
 }
 
 export async function fetchComments(number: number): Promise<Comment[]> {
@@ -67,7 +67,7 @@ function fetchEvents(number: number): Promise<IssueEvent[]> {
 
 async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail> {
   const owner: string = REPOSITORY.split("/")[0];
-  const branch: string = branchOfIssue(issueNumber);
+  const branch: string = getIssueBranch(issueNumber);
   const [issue, comments, issueEvents, pullRequests, runs, repository] = await Promise.all([
     api.get<Issue>(`/issues/${issueNumber}`),
     fetchComments(issueNumber),
@@ -119,7 +119,7 @@ async function fetchIssueChangedFiles(detail: IssueDetail): Promise<readonly Cha
   if (detail.commits.length === 0) {
     return [];
   }
-  return await fetchChanges("HEAD", branchOfIssue(detail.issue.number)) ?? [];
+  return await fetchChanges("HEAD", getIssueBranch(detail.issue.number)) ?? [];
 }
 
 const CLAUDE_LABEL: string = EngineLabel.CLAUDE;
@@ -146,7 +146,7 @@ export function jobUrlOptions(runId: number | null) {
     queryFn: (): Promise<string> => fetchJobUrl(runId ?? 0),
     enabled: runId !== null,
     refetchInterval: (query): number | false =>
-      runId !== null && query.state.data === runUrl(runId) ? JOB_WAIT_INTERVAL_MS : false,
+      runId !== null && query.state.data === getRunUrl(runId) ? JOB_WAIT_INTERVAL_MS : false,
   });
 }
 

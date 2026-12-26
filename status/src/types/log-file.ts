@@ -5,5 +5,5 @@ export interface LogFile {
   readonly runId: number;
   readonly attempt: number;
   readonly hasJsonl: boolean;
-  readonly size: number;
+  readonly logBytes: number;
 }

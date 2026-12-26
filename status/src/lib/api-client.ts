@@ -7,7 +7,7 @@ export const GITHUB_API: string = "https://api.github.com";
 const REPOSITORY_URL: string = `${GITHUB_API}/repos/${REPOSITORY}`;
 
 // 토큰을 실어 보내므로 GitHub API 밖의 주소는 받지 않는다
-function urlOf(path: string): string {
+function getApiUrl(path: string): string {
   return path.startsWith(`${GITHUB_API}/`) ? path : `${REPOSITORY_URL}${path}`;
 }
 
@@ -24,7 +24,7 @@ async function send(method: string, path: string, body: string | null, accept: s
   };
   let response: Response;
   try {
-    response = await fetch(urlOf(path), options);
+    response = await fetch(getApiUrl(path), options);
   } catch {
     throw new ApiError(0, method, path);
   }

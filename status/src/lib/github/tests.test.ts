@@ -4,15 +4,15 @@ import { ApiError } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
 import { fetchTextFile } from "@/lib/github/contents";
 
-import { fetchRepoSurvey, latestPrOf } from "./tests";
+import { fetchRepoSurvey, findLatestPr } from "./tests";
 
 vi.mock("@/lib/api-client", () => ({ api: { get: vi.fn() } }));
-vi.mock("@/lib/github/contents", () => ({ contentsPath: vi.fn(), fetchFolder: vi.fn(), fetchTextFile: vi.fn() }));
+vi.mock("@/lib/github/contents", () => ({ getContentsPath: vi.fn(), fetchFolder: vi.fn(), fetchTextFile: vi.fn() }));
 
 test("결과 폴더 이름에서 가장 큰 PR 번호를 고른다", () => {
-  expect(latestPrOf(["pr-9", "pr-28", "pr-3", "README.md", "pr-x", "pr-0", "pr-28-old"])).toBe(28);
-  expect(latestPrOf([])).toBeNull();
-  expect(latestPrOf(["notes"])).toBeNull();
+  expect(findLatestPr(["pr-9", "pr-28", "pr-3", "README.md", "pr-x", "pr-0", "pr-28-old"])).toBe(28);
+  expect(findLatestPr([])).toBeNull();
+  expect(findLatestPr(["notes"])).toBeNull();
 });
 
 beforeEach(() => {

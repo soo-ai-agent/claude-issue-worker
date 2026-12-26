@@ -4,12 +4,12 @@ import { RELOAD_INTERVAL_MS, STALE_MS } from "@/config/refresh-interval";
 import { ApiError } from "@/lib/api-error";
 import { fetchWorkflowRuns } from "@/lib/github/board";
 import { api } from "@/lib/api-client";
-import { contentsPath } from "@/lib/github/contents";
+import { getContentsPath } from "@/lib/github/contents";
 import { EngineWorkflow } from "@/config/engine";
 import type { LogFile } from "@/types/log-file";
 import type { LogList } from "@/types/log-list";
 import type { WorkflowRun } from "@/types/github/workflow-run";
-import { logFilesOfTree, runKeyOf } from "@/utils/log-file";
+import { readLogFiles, getRunKey } from "@/utils/log-file";
 
 const LOGS_BRANCH: string = "claude-logs";
 
@@ -21,24 +21,24 @@ const logsQueryKeys = {
 
 const LOG_RUN_COUNT: number = 100;
 
-export function logPathOf(file: Pick<LogFile, "role" | "runId" | "attempt">, extension: "log" | "jsonl"): string {
-  return `logs/${file.role}/${runKeyOf(file)}.${extension}`;
+export function getLogFilePath(file: Pick<LogFile, "role" | "runId" | "attempt">, extension: "log" | "jsonl"): string {
+  return `logs/${file.role}/${getRunKey(file)}.${extension}`;
 }
 
 async function fetchLogFiles(): Promise<LogList> {
   try {
     const tree: { tree: { path: string; type: string; size?: number }[]; truncated?: boolean } = await api.get(`/git/trees/${LOGS_BRANCH}?recursive=1`);
-    return { files: logFilesOfTree(tree.tree), truncated: tree.truncated === true };
+    return { files: readLogFiles(tree.tree), isCut: tree.truncated === true };
   } catch (error) {
     if (error instanceof ApiError && (error.status === 404 || error.status === 409)) {
-      return { files: [], truncated: false };
+      return { files: [], isCut: false };
     }
     throw error;
   }
 }
 
 function fetchLogText(path: string): Promise<string> {
-  return api.getText(contentsPath(path, LOGS_BRANCH), "application/vnd.github.raw");
+  return api.getText(getContentsPath(path, LOGS_BRANCH), "application/vnd.github.raw");
 }
 
 async function fetchLogRuns(): Promise<WorkflowRun[]> {

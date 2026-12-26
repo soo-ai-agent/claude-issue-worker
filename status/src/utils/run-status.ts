@@ -7,7 +7,7 @@ export interface RunStatus {
   readonly isFinished: boolean;
 }
 
-export function statusOfRun(run: Pick<WorkflowRun, "status" | "conclusion">): RunStatus {
+export function getRunStatus(run: Pick<WorkflowRun, "status" | "conclusion">): RunStatus {
   if (run.status !== "completed") {
     if (run.status === "in_progress") {
       return { tone: StatusTone.RUNNING, label: "도는 중", isFinished: false };

@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 
-import { addedLinesOfPatch, diffLineKind, rehypeDiffLines } from "./diff-lines";
+import { readAddedLines, getDiffLineKind, rehypeDiffLines } from "./diff-lines";
 
 test("줄 머리로 더한 줄, 뺀 줄, 위치 줄을 가른다", () => {
-  expect(["@@ -1 +1 @@", "+a", "-b", " c", ""].map(diffLineKind)).toEqual(["hunk", "add", "del", undefined, undefined]);
+  expect(["@@ -1 +1 @@", "+a", "-b", " c", ""].map(getDiffLineKind)).toEqual(["hunk", "add", "del", undefined, undefined]);
 });
 
 test("diff 묶음만 줄마다 나누고 글은 그대로 둔다", () => {
@@ -29,6 +29,6 @@ const PATCH: string = [
 ].join("\n");
 
 test("patch 에서 더한 줄의 번호만 바뀐 뒤 파일 기준으로 모은다", () => {
-  expect([...addedLinesOfPatch(PATCH)]).toEqual([2, 3, 22]);
-  expect([...addedLinesOfPatch(undefined)]).toEqual([]);
+  expect([...readAddedLines(PATCH)]).toEqual([2, 3, 22]);
+  expect([...readAddedLines(undefined)]).toEqual([]);
 });

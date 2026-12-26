@@ -1,5 +1,5 @@
 import { findPullRequest } from "@/lib/github/branch";
-import { branchOfIssue } from "@/config/dashboard";
+import { getIssueBranch } from "@/config/dashboard";
 import { EngineLabel, EngineWorkflow } from "@/config/engine";
 import { Stage } from "@/features/dashboard/types/stage";
 import type { IssueCard } from "@/features/dashboard/types/issue-card";
@@ -13,8 +13,8 @@ import type { Issue } from "@/types/github/issue";
 import type { Label } from "@/types/github/label";
 import type { PullRequest } from "@/types/github/pull-request";
 import type { WorkflowRun } from "@/types/github/workflow-run";
-import { humanReplied } from "@/utils/comment-kind";
-import { minutesSince } from "@/utils/time";
+import { hasPersonReply } from "@/utils/comment-kind";
+import { countMinutesSince } from "@/utils/time";
 
 export const STAGE_TEXT: Record<Stage, string> = {
   [Stage.QUEUE]: "시작 전",
@@ -148,7 +148,7 @@ function getStageWithoutLimit(issue: Issue, pullRequest: PullRequest | null, run
   const issueLabels: string[] = getLabelNames(issue.labels);
   // GitHub 은 라벨을 붙일 때도 updated_at 을 바꾸므로 라벨은 적어도 이만큼 오래됐다.
   const hasWorkingLabel: boolean = issueLabels.includes(WORKING_LABEL);
-  const isWorkingLabelTooOld: boolean = hasWorkingLabel && minutesSince(issue.updated_at) > WORKING_MAX_MINUTES;
+  const isWorkingLabelTooOld: boolean = hasWorkingLabel && countMinutesSince(issue.updated_at) > WORKING_MAX_MINUTES;
   const isWorking: boolean = hasWorkingLabel && !isWorkingLabelTooOld;
   const workingTooLongState: StageState = { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.WORKING_TOO_LONG };
   if (pullRequest !== null) {
@@ -192,7 +192,7 @@ export function findUnfinishedRun(detail: IssueDetail): WorkflowRun | null {
 }
 
 export function getDetailStage(detail: IssueDetail): StageState {
-  const hasHumanReply: boolean = humanReplied(detail.comments);
+  const hasHumanReply: boolean = hasPersonReply(detail.comments);
   if (detail.pullRequest !== null && detail.pullRequest.state === "open") {
     return getIssueStage(detail.issue, detail.pullRequest, detail.runs, hasHumanReply);
   }
@@ -201,7 +201,7 @@ export function getDetailStage(detail: IssueDetail): StageState {
 
 export function makeIssueCards(board: Board): IssueCard[] {
   return board.issues.map((issue: Issue): IssueCard => {
-    const pullRequest: PullRequest | null = findPullRequest(board.pullRequests, branchOfIssue(issue.number));
+    const pullRequest: PullRequest | null = findPullRequest(board.pullRequests, getIssueBranch(issue.number));
     const hasHumanReply: boolean = board.repliedIssueNumbers.includes(issue.number);
     return { issue: issue, pullRequest: pullRequest, state: getIssueStage(issue, pullRequest, board.runs, hasHumanReply) };
   });
@@ -219,7 +219,7 @@ export function getCardsNeedingPerson(cards: readonly IssueCard[]): IssueCard[] 
 
 export function makeStageSentence(state: StageState): string {
   if (state.progress === Progress.RUNNING) {
-    return `${MODULE_TEXT[state.stage]} 실행이 도는 중이에요 (${minutesSince(state.since)}분째)`;
+    return `${MODULE_TEXT[state.stage]} 실행이 도는 중이에요 (${countMinutesSince(state.since)}분째)`;
   }
   const guide: PersonGuide | null = findPersonGuide(state);
   if (guide !== null) {

@@ -21,12 +21,12 @@ import { type CreatedPull, findCreatedPull } from "@/features/logs/utils/base-is
 import { getTargetKey } from "@/features/logs/utils/log-target";
 import { NO_DAY_LABEL, filterRowsByTarget, groupRowsByDay, isChangeableRun, isPeriodicRole, isUnreadRow, makeLogRows, mergeRowsByRun, pickRowsToRead, makeRowsWithoutLog } from "@/features/logs/utils/rows";
 import { readIssueNumbers, pickSummaryFiles } from "@/features/logs/utils/summary";
-import { logPathOf, logTextOptions } from "@/lib/github/logs";
+import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { LogFile } from "@/types/log-file";
 import type { LogList } from "@/types/log-list";
 import { StatusTone } from "@/types/status-tone";
-import { type RunStatus, statusOfRun } from "@/utils/run-status";
+import { type RunStatus, getRunStatus } from "@/utils/run-status";
 
 const SUMMARY_ROWS: number = 30;
 const PERIODIC_SUMMARY_ROWS: number = 40;
@@ -61,7 +61,7 @@ export interface LogListView {
 }
 
 function findCachedText(queryClient: QueryClient, file: LogFile): string | undefined {
-  return queryClient.getQueryData(logTextOptions(logPathOf(file, "log")).queryKey);
+  return queryClient.getQueryData(logTextOptions(getLogFilePath(file, "log")).queryKey);
 }
 
 // 로그 글에는 다른 PR 이야기가 섞일 수 있어 머리말의 이슈와 번호가 같을 때만 믿는다
@@ -119,12 +119,12 @@ export function useLogList(): LogListView {
     SUMMARY_ROWS + extraSummaryCount,
     PERIODIC_SUMMARY_ROWS + extraSummaryCount,
   );
-  const textQueries: UseQueryResult<string, Error>[] = useGetLogTexts(summaryFiles.map((file: LogFile): string => logPathOf(file, "log")));
+  const textQueries: UseQueryResult<string, Error>[] = useGetLogTexts(summaryFiles.map((file: LogFile): string => getLogFilePath(file, "log")));
   const summaries: RowSummaries = makeRowSummaries(summaryFiles.map((file: LogFile, index: number): LogTextRead =>
-    ({ path: logPathOf(file, "log"), role: file.role, text: textQueries[index].data, isError: textQueries[index].isError })));
+    ({ path: getLogFilePath(file, "log"), role: file.role, text: textQueries[index].data, isError: textQueries[index].isError })));
 
   function makeFileResult(file: LogFile): LogFileResult {
-    const path: string = logPathOf(file, "log");
+    const path: string = getLogFilePath(file, "log");
     return { file: file, isSummaryTarget: summaries.has(path), summary: summaries.get(path) };
   }
 
@@ -169,8 +169,8 @@ export function useLogList(): LogListView {
   const checkingCount: number = targetKey === null || isPending
     ? 0
     : rowsToRead.filter((row: LogRow): boolean =>
-      row.target === null && row.files.some((file: LogFile): boolean => summaries.get(logPathOf(file, "log")) === undefined)).length;
-  const statuses: RunStatus[] = rows.flatMap((row: LogRow): RunStatus[] => row.state === null ? [] : [statusOfRun(row.state)]);
+      row.target === null && row.files.some((file: LogFile): boolean => summaries.get(getLogFilePath(file, "log")) === undefined)).length;
+  const statuses: RunStatus[] = rows.flatMap((row: LogRow): RunStatus[] => row.state === null ? [] : [getRunStatus(row.state)]);
 
   return {
     role: filter.role,
@@ -188,13 +188,13 @@ export function useLogList(): LogListView {
         hasNoLogs: logsQuery.data.files.length === 0,
         isNoLogsCompact: allRows.length > 0,
         hasTable: allRows.length > 0 || logsQuery.data.files.length > 0,
-        isTruncated: logsQuery.data.truncated,
+        isTruncated: logsQuery.data.isCut,
         rowCount: rows.length,
         runningCount: statuses.filter((status: RunStatus): boolean => !status.isFinished).length,
         failedCount: statuses.filter((status: RunStatus): boolean => status.tone === StatusTone.FAILED).length,
         days: groupRowsByDay(rows).map(makeListDay),
         unreadCount: rows.flatMap((row: LogRow): readonly LogFile[] => row.files)
-          .filter((file: LogFile): boolean => !summaries.has(logPathOf(file, "log"))).length,
+          .filter((file: LogFile): boolean => !summaries.has(getLogFilePath(file, "log"))).length,
       },
     readMore: readMore,
   };

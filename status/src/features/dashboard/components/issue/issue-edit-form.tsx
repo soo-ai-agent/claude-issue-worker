@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { MarkdownEditor } from "@/components/ui/markdown";
 import { Section } from "@/components/ui/section";
 import { EngineLabel } from "@/config/engine";
-import { issuePath, NEW_ISSUE_PATH } from "@/config/paths";
+import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { type IssueEditForm as IssueEditFormValue, useIssueEditForm } from "@/features/dashboard/hooks/use-issue-edit-form";
 import type { Issue } from "@/types/github/issue";
 import type { Label } from "@/types/github/label";
@@ -15,7 +15,7 @@ import noteStyles from "./issue-edit.module.css";
 
 export function IssueEditForm({ issue }: { readonly issue: Issue }): JSX.Element {
   const form: IssueEditFormValue = useIssueEditForm(issue);
-  const bodyPath: string = issuePath(issue.number, "body");
+  const bodyPath: string = getIssuePath(issue.number, "body");
 
   function handleTitleChange(event: ChangeEvent<HTMLInputElement>): void {
     form.changeTitle(event.target.value);
@@ -34,7 +34,7 @@ export function IssueEditForm({ issue }: { readonly issue: Issue }): JSX.Element
           ? (
             <p className={noteStyles.note} role="note">
               이미 Claude 에게 넘긴 이슈라 본문을 고쳐도 다시 착수하지 않아요.
-              답이나 바뀐 점은 <Link to={issuePath(issue.number, "overview")}>개요</Link>의 코멘트 칸에 남겨 주세요.
+              답이나 바뀐 점은 <Link to={getIssuePath(issue.number, "overview")}>개요</Link>의 코멘트 칸에 남겨 주세요.
             </p>
           )
           : null)}

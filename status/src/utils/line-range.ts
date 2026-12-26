@@ -3,11 +3,11 @@ export interface LineRange {
   readonly end: number;
 }
 
-export function rangeLabel(range: LineRange): string {
+export function getRangeLabel(range: LineRange): string {
   return range.start === range.end ? `${range.start}번째 줄` : `${range.start}~${range.end}번째 줄`;
 }
 
-export function rangeParam(range: LineRange): string {
+export function getRangeParam(range: LineRange): string {
   return range.start === range.end ? `${range.start}` : `${range.start}-${range.end}`;
 }
 

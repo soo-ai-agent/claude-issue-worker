@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
-import { issuePath } from "@/config/paths";
+import { getIssuePath } from "@/config/paths";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import { type IssueTestView, useIssueTest } from "@/features/dashboard/hooks/use-issue-test";
 import styles from "./issue-test.module.css";
@@ -28,7 +28,7 @@ export function IssueTest({ issueNumber }: { readonly issueNumber: number }): JS
         : (
           <p className={styles.more}>
             테스터가 올린 커밋 <span className="data">{view.testerCommitCount}</span>개는{" "}
-            <Link to={issuePath(issueNumber, `commits/${view.firstTesterSha}`)}>커밋 탭에서 보기</Link>
+            <Link to={getIssuePath(issueNumber, `commits/${view.firstTesterSha}`)}>커밋 탭에서 보기</Link>
           </p>
         )}
     </>

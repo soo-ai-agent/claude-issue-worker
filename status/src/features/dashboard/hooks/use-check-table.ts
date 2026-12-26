@@ -3,7 +3,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useGetChecks } from "@/features/dashboard/hooks/use-get-checks";
 import type { CheckRow } from "@/features/dashboard/types/check-row";
 import type { CheckRun } from "@/types/github/check-run";
-import { statusOfRun } from "@/utils/run-status";
+import { getRunStatus } from "@/utils/run-status";
 
 export type CheckTableView =
   | { readonly status: "pending" }
@@ -18,5 +18,5 @@ export function useCheckTable(sha: string): CheckTableView {
   if (checksQuery.isLoadingError) {
     return { status: "error", error: checksQuery.error };
   }
-  return { status: "success", rows: checksQuery.data.map((check: CheckRun): CheckRow => ({ check: check, status: statusOfRun(check) })) };
+  return { status: "success", rows: checksQuery.data.map((check: CheckRun): CheckRow => ({ check: check, status: getRunStatus(check) })) };
 }

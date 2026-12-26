@@ -4,14 +4,14 @@ import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from "rehype-sanitize";
 
 import { rehypeDiffLines } from "@/utils/diff-lines";
-import { imageSource, linkTarget } from "@/utils/link-target";
+import { findImageUrl, findLinkUrl } from "@/utils/link-target";
 import styles from "./markdown.module.css";
 
 import type { MarkdownEditorProps, MarkdownViewProps } from "./markdown";
 
 type PreviewOptions = Pick<ComponentProps<typeof MDEditor.Markdown>, "pluginsFilter" | "urlTransform">;
 
-const SCHEMA: SanitizeSchema = {
+const ALLOWED_HTML: SanitizeSchema = {
   ...defaultSchema,
   tagNames: [...(defaultSchema.tagNames ?? []), "svg", "path"],
   attributes: {
@@ -25,12 +25,12 @@ const SCHEMA: SanitizeSchema = {
 
 // 믿을 수 없는 HTML 을 먼저 거르고 나머지를 달아야, 공격은 막고 뒤에서 붙인 것은 지워지지 않는다
 const SAFE_PREVIEW: PreviewOptions = {
-  pluginsFilter: (type, plugins) => type === "rehype" ? [rehypeRaw, [rehypeSanitize, SCHEMA], rehypeDiffLines, ...plugins] : plugins,
+  pluginsFilter: (type, plugins) => type === "rehype" ? [rehypeRaw, [rehypeSanitize, ALLOWED_HTML], rehypeDiffLines, ...plugins] : plugins,
   urlTransform: (url: string, key: string): string | undefined => {
     if (key === "src") {
-      return imageSource(url) ?? undefined;
+      return findImageUrl(url) ?? undefined;
     }
-    return url.startsWith("#") ? url : linkTarget(url) ?? undefined;
+    return url.startsWith("#") ? url : findLinkUrl(url) ?? undefined;
   },
 };
 
@@ -40,7 +40,7 @@ function openLink(event: MouseEvent<HTMLElement>): void {
     return;
   }
   event.preventDefault();
-  const target: string | null = linkTarget(href);
+  const target: string | null = findLinkUrl(href);
   if (target !== null) {
     window.open(target, "_blank", "noopener,noreferrer");
   }

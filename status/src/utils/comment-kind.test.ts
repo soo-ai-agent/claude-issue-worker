@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { humanReplied } from "./comment-kind";
+import { hasPersonReply } from "./comment-kind";
 
 import type { Comment } from "@/types/github/comment";
 
@@ -20,7 +20,7 @@ test("엔진의 질문 뒤에 사람 코멘트가 있어야 답한 것으로 본
   const ask: Comment = createComment("❓ 착수 전에 확인할게요. ...", "2026-01-01T01:00:00Z");
   const answer: Comment = createComment("## 완료 기준\n- 된다", "2026-01-01T02:00:00Z");
   const result: Comment = createComment("🤖 Claude 실행 결과 ...", "2026-01-01T03:00:00Z");
-  expect(humanReplied([ask])).toBe(false);
-  expect(humanReplied([ask, answer])).toBe(true);
-  expect(humanReplied([answer, ask, result])).toBe(false);
+  expect(hasPersonReply([ask])).toBe(false);
+  expect(hasPersonReply([ask, answer])).toBe(true);
+  expect(hasPersonReply([answer, ask, result])).toBe(false);
 });

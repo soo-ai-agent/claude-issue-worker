@@ -9,7 +9,7 @@ import type { BrainEntry } from "@/features/brain/types/brain-entry";
 import type { BrainFile } from "@/features/brain/types/brain-file";
 import type { BrainVault } from "@/features/brain/types/brain-vault";
 import type { Repository } from "@/types/github/repository";
-import { decodeBase64Text } from "@/utils/base64";
+import { readBase64Text } from "@/utils/base64";
 
 const MAX_NOTES: number = 300;
 const PARALLEL_READS: number = 10;
@@ -22,7 +22,7 @@ async function fetchBlobText(sha: string): Promise<string> {
     return cached;
   }
   const blob: { content: string } = await api.get<{ content: string }>(`/git/blobs/${encodeURIComponent(sha)}`);
-  const text: string = decodeBase64Text(blob.content);
+  const text: string = readBase64Text(blob.content);
   textBySha.set(sha, text);
   return text;
 }

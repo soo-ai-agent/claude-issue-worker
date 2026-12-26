@@ -1,4 +1,4 @@
-import { issueNumberOfBranch } from "@/config/dashboard";
+import { findIssueNumber } from "@/config/dashboard";
 
 export const HOME_PATH: string = "/";
 export const ISSUES_PATH: string = "/issues";
@@ -23,7 +23,7 @@ export const AUTOMATION_PATH: string = "/automation";
 export const HOW_PATH: string = "/how";
 export const SETTINGS_SYSTEM_PATH: string = "/settings/system";
 
-export function filesPath(branch: string | null, params: string | Record<string, string> = ""): string {
+export function getFilesPath(branch: string | null, params: string | Record<string, string> = ""): string {
   const query: URLSearchParams = new URLSearchParams(branch === null ? [] : [["branch", branch]]);
   new URLSearchParams(params).forEach((value: string, name: string) => {
     if (name !== "branch") {
@@ -34,32 +34,32 @@ export function filesPath(branch: string | null, params: string | Record<string,
   return text === "" ? FILES_PATH : `${FILES_PATH}?${text}`;
 }
 
-export function filesPathOfIssueCode(issueNumber: string | undefined, search: string): string {
+export function getIssueCodePath(issueNumber: string | undefined, search: string): string {
   const branch: string = `claude/issue-${issueNumber}`;
-  return filesPath(issueNumberOfBranch(branch) === null ? null : branch, search);
+  return getFilesPath(findIssueNumber(branch) === null ? null : branch, search);
 }
 
-export function issuePath(issueNumber: number, tab: string): string {
+export function getIssuePath(issueNumber: number, tab: string): string {
   return `${ISSUES_PATH}/${issueNumber}/${tab}`;
 }
 
-export function issuesFlowStagePath(stage: string): string {
+export function getFlowStagePath(stage: string): string {
   return `${ISSUES_FLOW_PATH}/${stage}`;
 }
 
-export function workspacePath(name: string, tab: string): string {
+export function getWorkspacePath(name: string, tab: string): string {
   return `${WORKSPACE_PATH}/${name}/${tab}`;
 }
 
-export function brainNotePath(path: string): string {
+export function getBrainNotePath(path: string): string {
   return `${BRAIN_PATH}?note=${encodeURIComponent(path)}`;
 }
 
-export function skillPath(group: string, name: string, tab: string = ""): string {
+export function getSkillPath(group: string, name: string, tab: string = ""): string {
   const path: string = `${SKILLS_PATH}/${encodeURIComponent(group)}/${encodeURIComponent(name)}`;
   return tab === "" ? path : `${path}/${tab}`;
 }
 
-export function logPath(role: string, runKey: string): string {
+export function getLogPath(role: string, runKey: string): string {
   return `${LOGS_PATH}/${role}/${runKey}`;
 }

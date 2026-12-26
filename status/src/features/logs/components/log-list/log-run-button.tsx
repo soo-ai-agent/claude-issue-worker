@@ -5,7 +5,7 @@ import type { RunChange } from "@/features/logs/types/run-change";
 import { getRoleName } from "@/features/logs/utils/role-name";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { RoleKey } from "@/config/engine";
-import { statusOfRun } from "@/utils/run-status";
+import { getRunStatus } from "@/utils/run-status";
 
 interface LogRunButtonProps {
   readonly run: WorkflowRun;
@@ -23,7 +23,7 @@ export function LogRunButton({ run, role, isChanging, onChangeRun }: LogRunButto
     onChangeRun({ run: run, roleName: getRoleName(role), kind: "cancel" });
   }
 
-  return statusOfRun(run).isFinished
+  return getRunStatus(run).isFinished
     ? <Button disabled={isChanging} onClick={askRerun}>다시 돌리기</Button>
     : <Button data-variant="danger" disabled={isChanging} onClick={askCancel}>취소</Button>;
 }

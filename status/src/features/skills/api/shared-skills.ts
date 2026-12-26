@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { ApiError, InputError } from "@/lib/api-error";
 import { api, GITHUB_API } from "@/lib/api-client";
-import { contentsPath, fetchTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
+import { getContentsPath, fetchTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
 import { readNameAndDescription, isGroupName, isRepositoryName, isLoadedSkillName, isSkillName, isSkillPathPart, makePurposeTemplate, makeSkillBranchName, findSkillEntries, makeSkillTemplate } from "@/features/skills/utils/shared-skills";
 import { type SharedSkillEntry } from "@/features/skills/types/shared-skill-entry";
 import { SkillAction } from "@/features/skills/types/skill-action";
@@ -166,7 +166,7 @@ export async function createSkillsRepository(repo: string): Promise<void> {
   ];
   for (const [path, text, sha] of seeds) {
     await saveTextFile({
-      path: path, text: text, sha: sha, message: `docs:${path} 추가`, branch: null, repositoryUrl: url,
+      path: path, text: text, sha: sha, message: `docs:${path} 추가`, branch: null, repositoryApiUrl: url,
     });
   }
 }
@@ -210,7 +210,7 @@ export async function saveSkillChange(change: SkillChange): Promise<string> {
   let paths: string[];
   if (change.action === SkillAction.DELETE) {
     for (const file of deleted) {
-      await api.delete(contentsPath(file.path, null, url), { message: message, sha: file.sha, branch: branch });
+      await api.delete(getContentsPath(file.path, null, url), { message: message, sha: file.sha, branch: branch });
     }
     paths = deleted.map((file: TreeEntry): string => file.path);
   } else {
@@ -218,7 +218,7 @@ export async function saveSkillChange(change: SkillChange): Promise<string> {
       const found: TextFile | null = await fetchTextFile(file.path, branch, url);
       await saveTextFile({
         path: file.path, text: file.text, sha: found === null ? null : found.sha,
-        message: message, branch: branch, repositoryUrl: url,
+        message: message, branch: branch, repositoryApiUrl: url,
       });
     }
     paths = change.files.map((file: { path: string }): string => file.path);

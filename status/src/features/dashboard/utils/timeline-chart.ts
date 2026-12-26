@@ -3,7 +3,7 @@ import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
 import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
 import { TimeUnit } from "@/features/dashboard/types/time-unit";
 import { Actor } from "@/features/dashboard/types/actor";
-import { clockText } from "@/utils/time";
+import { getClockText } from "@/utils/time";
 
 const HOUR_MS: number = 3600000;
 const DAY_MS: number = 24 * HOUR_MS;
@@ -38,7 +38,7 @@ export function makeColumnText(time: number, unit: TimeUnit): string {
   if (unit === TimeUnit.DAY || date.getHours() === 0) {
     return `${date.getMonth() + 1}/${date.getDate()}`;
   }
-  return clockText(date.toISOString());
+  return getClockText(date.toISOString());
 }
 
 function findCardByNumber(cards: readonly IssueCard[], numberText: string): IssueCard | null {

@@ -4,11 +4,11 @@ import { Link } from "react-router-dom";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { WORKSPACE_PATH, workspacePath } from "@/config/paths";
+import { WORKSPACE_PATH, getWorkspacePath } from "@/config/paths";
 import { FileTreeView } from "@/features/workspace/components/file-tree-view";
 import { TextPreview } from "@/features/workspace/components/workspace-files/text-preview";
 import { useWorkspaceFiles, type WorkspaceFilesView } from "@/features/workspace/hooks/use-workspace-files";
-import { githubFileUrl, isBinaryPath } from "@/lib/github/contents";
+import { getGitHubFileUrl, isBinaryPath } from "@/lib/github/contents";
 import type { Workspace } from "@/types/workspace";
 import styles from "./workspace-files.module.css";
 
@@ -25,7 +25,7 @@ export function WorkspaceFiles({workspace}: { workspace: Workspace }): JSX.Eleme
       <EmptyState
         title="아직 브랜치가 없어요."
         description="Claude 가 첫 요청을 받을 때 만들어요."
-        action={<Link className="button" data-variant="primary" to={workspacePath(workspace.name, "chat")}>대화 열기</Link>}
+        action={<Link className="button" data-variant="primary" to={getWorkspacePath(workspace.name, "chat")}>대화 열기</Link>}
       />
     );
   }
@@ -54,7 +54,7 @@ export function WorkspaceFiles({workspace}: { workspace: Workspace }): JSX.Eleme
             <>
               <div className={styles.previewHead}>
                 <h3 className={styles.path}>{view.selectedPath}</h3>
-                <a className={styles.external} href={githubFileUrl(workspace.branch, view.selectedPath)} target="_blank" rel="noopener noreferrer">
+                <a className={styles.external} href={getGitHubFileUrl(workspace.branch, view.selectedPath)} target="_blank" rel="noopener noreferrer">
                   GitHub 에서 보기(새 탭)
                 </a>
               </div>

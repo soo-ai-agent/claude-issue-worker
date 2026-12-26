@@ -3,7 +3,7 @@ import { Fragment, type JSX, type KeyboardEvent, type MouseEvent, type RefObject
 import { Button } from "@/components/ui/button";
 import { CodeRequestForm, type FormFocus } from "@/features/dashboard/components/code-request-form";
 import { type CodeRow, getCodeInRange, getPickedRange } from "@/features/dashboard/utils/code-request";
-import { type LineRange, rangeLabel, rangeParam } from "@/utils/line-range";
+import { type LineRange, getRangeLabel, getRangeParam } from "@/utils/line-range";
 import type { IssueDetail } from "@/types/issue-detail";
 import styles from "@/components/ui/selectable-code.module.css";
 
@@ -71,10 +71,10 @@ export function SelectableCode({ detail, path, codeVersion, rows, label, range, 
   return (
     <div className={styles.code} role="group" aria-label={label}>
       <p className="sr-only" role="status">
-        {foundRange === null ? "" : `${rangeLabel(foundRange)}을 골랐어요. 바로 아래 칸에 어떻게 고칠지 적어 주세요.`}
+        {foundRange === null ? "" : `${getRangeLabel(foundRange)}을 골랐어요. 바로 아래 칸에 어떻게 고칠지 적어 주세요.`}
       </p>
       {range !== null && foundRange === null
-        ? <p className={styles.missing} role="status">그 뒤로 코드가 바뀌어 {rangeLabel(range)}을 찾지 못했어요. 지금 코드에서 다시 골라 주세요.</p>
+        ? <p className={styles.missing} role="status">그 뒤로 코드가 바뀌어 {getRangeLabel(range)}을 찾지 못했어요. 지금 코드에서 다시 골라 주세요.</p>
         : null}
       {rows.map((row: CodeRow, index: number): JSX.Element => {
         const isPicked: boolean = foundRange !== null && row.lineNumber !== null && row.lineNumber >= foundRange.start && row.lineNumber <= foundRange.end;
@@ -104,7 +104,7 @@ export function SelectableCode({ detail, path, codeVersion, rows, label, range, 
             {foundRange !== null && row.lineNumber === foundRange.end
               ? (
                 <CodeRequestForm
-                  key={rangeParam(foundRange)}
+                  key={getRangeParam(foundRange)}
                   detail={detail}
                   path={path}
                   range={foundRange}

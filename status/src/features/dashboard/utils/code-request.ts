@@ -1,5 +1,5 @@
 import type { Comment } from "@/types/github/comment";
-import { diffLineKind } from "@/utils/diff-lines";
+import { getDiffLineKind } from "@/utils/diff-lines";
 import type { LineRange } from "@/utils/line-range";
 
 // 엔진의 일꾼 지시문이 이 글자를 그대로 찾는다.
@@ -25,7 +25,7 @@ export interface CodeRow {
 export function readPatchRows(patch: string): CodeRow[] {
   let nextLineNumber: number = 0;
   return patch.split("\n").map((text: string): CodeRow => {
-    const kind: CodeRow["kind"] = diffLineKind(text) ?? "ctx";
+    const kind: CodeRow["kind"] = getDiffLineKind(text) ?? "ctx";
     if (kind === "hunk") {
       nextLineNumber = Number(/^@@ -\d+(?:,\d+)? \+(\d+)/.exec(text)?.[1] ?? 0);
     }

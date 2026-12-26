@@ -2,7 +2,7 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { type NavigateFunction, useNavigate } from "react-router-dom";
 
-import { issuePath } from "@/config/paths";
+import { getIssuePath } from "@/config/paths";
 import { type ChangeIssue, useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import type { IssueChange } from "@/types/issue-change";
 import type { Issue } from "@/types/github/issue";
@@ -25,7 +25,7 @@ export function useIssueEditForm(issue: Issue): IssueEditForm {
   const update: UseMutationResult<Issue, Error, IssueChange> = changeIssue.update;
 
   function openBodyTab(): void {
-    void navigate(issuePath(issue.number, "body"));
+    void navigate(getIssuePath(issue.number, "body"));
   }
 
   function submit(event: FormEvent<HTMLFormElement>): void {

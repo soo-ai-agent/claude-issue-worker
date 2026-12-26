@@ -2,10 +2,10 @@ import { Stage } from "@/features/dashboard/types/stage";
 import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import { Progress } from "@/features/dashboard/types/progress";
 import { MODULE_TEXT, findRunRole, makeStageSentence, findRunTarget } from "@/features/dashboard/utils/stage";
-import { statusOfRun } from "@/utils/run-status";
+import { getRunStatus } from "@/utils/run-status";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import { StatusTone } from "@/types/status-tone";
-import { minutesSince } from "@/utils/time";
+import { countMinutesSince } from "@/utils/time";
 
 export interface NowLine {
   readonly tone: StatusTone;
@@ -59,8 +59,8 @@ export function makeNowLines(cards: readonly IssueCard[], runs: readonly Workflo
     : [
       MODULE_TEXT[findRunRole(lastRun) as Stage],
       findRunTarget(lastRun),
-      statusOfRun(lastRun).label,
-      makeAgoText(minutesSince(lastRun.updated_at)),
+      getRunStatus(lastRun).label,
+      makeAgoText(countMinutesSince(lastRun.updated_at)),
     ].filter((part: string | null): part is string => part !== null);
   return [{ tone: StatusTone.IDLE, label: "쉬는 중", text: "맡은 이슈가 없어요.", lastRunTexts: lastRunTexts, issueNumber: null }];
 }

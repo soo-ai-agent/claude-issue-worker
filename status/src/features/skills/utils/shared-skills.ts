@@ -1,5 +1,5 @@
 // 이 이름들은 GitHub 주소와 엔진의 경로, 셸에 그대로 들어가므로 정해진 모양만 받는다
-import { descriptionOf } from "@/lib/github/setup";
+import { getSkillDescription } from "@/lib/github/setup";
 import { SkillAction } from "@/features/skills/types/skill-action";
 import type { SharedSkillEntry } from "@/features/skills/types/shared-skill-entry";
 import type { SkillRow } from "@/features/skills/types/skill-row";
@@ -63,7 +63,7 @@ export function splitNames(value: string | undefined): string[] {
 export function readNameAndDescription(text: string): { name: string; description: string } {
   const head: string = text.startsWith("---") ? text.split("\n---")[0] : "";
   const name: string = /^name:[ \t]*(.*)$/m.exec(head)?.[1].trim().replace(/^["']|["']$/g, "") ?? "";
-  return { name: name, description: descriptionOf(text) };
+  return { name: name, description: getSkillDescription(text) };
 }
 
 export function findSkillEntries(paths: readonly string[]): SharedSkillEntry[] {

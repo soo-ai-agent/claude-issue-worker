@@ -4,14 +4,14 @@ import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
-import { branchOfIssue } from "@/config/dashboard";
-import { NEW_ISSUE_PATH, filesPath, issuePath } from "@/config/paths";
+import { getIssueBranch } from "@/config/dashboard";
+import { NEW_ISSUE_PATH, getFilesPath, getIssuePath } from "@/config/paths";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
 import { type ShortCode, REQUEST_TEXT_MAX, buildCodeRequest, makeShortCode } from "@/features/dashboard/utils/code-request";
 import { getTextAfterRequest, findCodeRequestBlock } from "@/features/dashboard/utils/code-request-status";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { Comment } from "@/types/github/comment";
-import { type LineRange, rangeLabel } from "@/utils/line-range";
+import { type LineRange, getRangeLabel } from "@/utils/line-range";
 import styles from "./code-request-form.module.css";
 
 export type FormFocus = "field" | "up" | "down";
@@ -74,8 +74,8 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
           요청을 남겼어요. {getTextAfterRequest(detail)} 고친 내용은 「커밋」 탭에 올라와요.
         </p>
         <div className={styles.actions}>
-          <Link className="button" to={filesPath(branchOfIssue(issueNumber))} onClick={onClose}>보낸 요청 보기</Link>
-          <Link className="button" to={issuePath(issueNumber, "overview")}>진행 상황 보기</Link>
+          <Link className="button" to={getFilesPath(getIssueBranch(issueNumber))} onClick={onClose}>보낸 요청 보기</Link>
+          <Link className="button" to={getIssuePath(issueNumber, "overview")}>진행 상황 보기</Link>
           {closeButton}
         </div>
       </div>
@@ -96,7 +96,7 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
     <div className={styles.box} role="group" aria-label="코드 수정 요청" onKeyDown={closeOnEscape}>
       <form className={styles.form} onSubmit={submit}>
         <p className={styles.picked}>
-          <span><code className="data">{path}</code> 의 <strong>{rangeLabel(range)}</strong>을 골랐어요.</span>
+          <span><code className="data">{path}</code> 의 <strong>{getRangeLabel(range)}</strong>을 골랐어요.</span>
           <span className={styles.grow}>
             <Button ref={upRef} disabled={onGrowUp === null} onClick={onGrowUp ?? undefined}>윗줄까지 넓히기</Button>
             <Button ref={downRef} disabled={onGrowDown === null} onClick={onGrowDown ?? undefined}>아랫줄까지 넓히기</Button>
@@ -105,7 +105,7 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
         <pre className={styles.preview} tabIndex={0} role="group" aria-label="고른 코드 미리보기">{excerpt.lines.join("\n")}</pre>
         {excerpt.removedLineCount === 0
           ? null
-          : <p className={styles.hint}>고른 코드가 길어 요청에는 앞뒤만 실어요. Claude 는 파일에서 {rangeLabel(range)} 전체를 읽어요.</p>}
+          : <p className={styles.hint}>고른 코드가 길어 요청에는 앞뒤만 실어요. Claude 는 파일에서 {getRangeLabel(range)} 전체를 읽어요.</p>}
         <label htmlFor={fieldId}>어떻게 고치면 좋을까요?</label>
         <textarea
           ref={fieldRef}

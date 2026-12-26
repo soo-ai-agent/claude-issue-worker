@@ -21,7 +21,7 @@ export function LabelDictionary(): JSX.Element {
               <tr key={info.label}>
                 <td><StatusBadge tone={TONE_BY_LABEL[info.label]} label={info.label} /></td>
                 <td>{info.where}</td>
-                <td>{info.by}</td>
+                <td>{info.addedBy}</td>
                 <td>{info.meaning}</td>
                 <td>{info.personTodo}</td>
               </tr>

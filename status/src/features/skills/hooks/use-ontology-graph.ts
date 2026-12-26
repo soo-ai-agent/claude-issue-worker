@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { type NavigateFunction, useNavigate } from "react-router-dom";
 
-import { skillPath } from "@/config/paths";
+import { getSkillPath } from "@/config/paths";
 import type { Recommendation } from "@/features/skills/types/recommendation";
 import type { SkillNode } from "@/features/skills/types/skill-node";
 import type { TermMatch } from "@/features/skills/types/term-match";
@@ -36,7 +36,7 @@ export function useOntologyGraph(vocabulary: Vocabulary, skills: readonly SkillN
   const drawing: OntologyDrawing = useMemo((): OntologyDrawing => makeOntologyDrawing(graph, layoutOntology(graph)), [graph]);
 
   function openSkill(skill: SkillNode): void {
-    void navigate(skillPath(skill.group, skill.name));
+    void navigate(getSkillPath(skill.group, skill.name));
   }
 
   return {

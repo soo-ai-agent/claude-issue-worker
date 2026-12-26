@@ -3,7 +3,7 @@ import type { JSX, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { LineHistoryToggle } from "@/features/editor/components/line-history-toggle";
 import { type CodeEditorInput, type CodeEditorView, useCodeEditor } from "@/features/editor/hooks/use-code-editor";
-import { type LineRange, rangeLabel } from "@/utils/line-range";
+import { type LineRange, getRangeLabel } from "@/utils/line-range";
 import styles from "./code-editor.module.css";
 import "@fontsource/jetbrains-mono/latin-400.css";
 
@@ -36,7 +36,7 @@ export function CodeEditor({onAsk, children, ...input}: CodeEditorProps): JSX.El
       {onAsk === null ? <></> : (
         <p className={styles.ask}>
           <Button ref={editor.askRef} onClick={(): void => onAsk(editor.selectedRange)}>
-            Claude 에게 {rangeLabel(editor.selectedRange)} 수정 요청
+            Claude 에게 {getRangeLabel(editor.selectedRange)} 수정 요청
           </Button>
           <span>
             맡길 줄을 끌어서 고른 뒤 눌러요.

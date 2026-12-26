@@ -8,7 +8,7 @@ import { DueDate } from "@/components/ui/due-date";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { AUTOMATION_PATH, ISSUES_FLOW_PATH, NEW_ISSUE_PATH, issuePath } from "@/config/paths";
+import { AUTOMATION_PATH, ISSUES_FLOW_PATH, NEW_ISSUE_PATH, getIssuePath } from "@/config/paths";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { LastRunParts } from "@/features/dashboard/components/last-run-parts";
 import { PersonTodoListItem } from "@/features/dashboard/components/person-todo-list-item";
@@ -16,7 +16,7 @@ import { StageSteps } from "@/features/dashboard/components/stage-steps";
 import { type HomeBoardView, useHomeBoard } from "@/features/dashboard/hooks/use-home-board";
 import type { PersonTodoItem } from "@/features/dashboard/types/person-todo-item";
 import type { IssueCard as IssueCardData } from "@/features/dashboard/types/issue-card";
-import { fullTimeText, shortTimeText } from "@/utils/time";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./home-board.module.css";
 
 export function HomeBoard({ header }: { readonly header: ReactNode }): JSX.Element {
@@ -69,7 +69,7 @@ export function HomeBoard({ header }: { readonly header: ReactNode }): JSX.Eleme
               {view.waitingCards.map((card: IssueCardData, index: number): JSX.Element => (
                 <li key={card.issue.number} className={styles.row}>
                   <span className={styles.order}>{index + 1}</span>
-                  <Link to={issuePath(card.issue.number, "overview")}>#{card.issue.number} <span className="data">{card.issue.title}</span></Link>
+                  <Link to={getIssuePath(card.issue.number, "overview")}>#{card.issue.number} <span className="data">{card.issue.title}</span></Link>
                   <DueDate milestone={card.issue.milestone} isOpen />
                 </li>
               ))}
@@ -82,8 +82,8 @@ export function HomeBoard({ header }: { readonly header: ReactNode }): JSX.Eleme
           <ul className={styles.list}>
             {view.doneCards.map((card: IssueCardData): JSX.Element => (
               <li key={card.issue.number} className={styles.row}>
-                <Link to={issuePath(card.issue.number, "overview")}>#{card.issue.number} <span className="data">{card.issue.title}</span></Link>
-                <time className="data-muted" dateTime={card.issue.updated_at} title={fullTimeText(card.issue.updated_at)}>{shortTimeText(card.issue.updated_at)}</time>
+                <Link to={getIssuePath(card.issue.number, "overview")}>#{card.issue.number} <span className="data">{card.issue.title}</span></Link>
+                <time className="data-muted" dateTime={card.issue.updated_at} title={getFullTimeText(card.issue.updated_at)}>{getShortTimeText(card.issue.updated_at)}</time>
               </li>
             ))}
           </ul>

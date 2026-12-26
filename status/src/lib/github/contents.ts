@@ -3,7 +3,7 @@ import { api } from "@/lib/api-client";
 import { REPOSITORY } from "@/config/dashboard";
 import type { ContentEntry } from "@/types/github/content-entry";
 import type { FileContent } from "@/types/github/file-content";
-import { decodeBase64Text, encodeBase64Text } from "@/utils/base64";
+import { readBase64Text, makeBase64Text } from "@/utils/base64";
 
 export interface TextFile {
   readonly text: string;
@@ -16,15 +16,15 @@ export interface SavedText {
   readonly sha: string | null;
   readonly message: string;
   readonly branch: string | null;
-  readonly repositoryUrl?: string;
+  readonly repositoryApiUrl?: string;
 }
 
-export function contentsPath(path: string, ref: string | null, repositoryUrl: string = ""): string {
+export function getContentsPath(path: string, ref: string | null, repositoryApiUrl: string = ""): string {
   const query: string = ref === null ? "" : `?ref=${encodeURIComponent(ref)}`;
-  return `${repositoryUrl}/contents/${path.split("/").map(encodeURIComponent).join("/")}${query}`;
+  return `${repositoryApiUrl}/contents/${path.split("/").map(encodeURIComponent).join("/")}${query}`;
 }
 
-export function githubFileUrl(ref: string, path: string): string {
+export function getGitHubFileUrl(ref: string, path: string): string {
   return `https://github.com/${REPOSITORY}/blob/${ref.split("/").map(encodeURIComponent).join("/")}/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
 
@@ -39,18 +39,18 @@ const RAW_MEDIA_TYPE: string = "application/vnd.github.raw";
 
 // 글로 받으면 브라우저가 UTF-8 이 아닌 글자를 바꾸고 BOM 을 떼서, 고쳐 올릴 때 파일이 망가진다
 export async function fetchFileBytes(path: string, ref: string): Promise<Uint8Array> {
-  const blob: Blob = await api.getBlob(contentsPath(path, ref), RAW_MEDIA_TYPE);
+  const blob: Blob = await api.getBlob(getContentsPath(path, ref), RAW_MEDIA_TYPE);
   return new Uint8Array(await blob.arrayBuffer());
 }
 
 export function fetchRawText(path: string, ref: string): Promise<string> {
-  return api.getText(contentsPath(path, ref), RAW_MEDIA_TYPE);
+  return api.getText(getContentsPath(path, ref), RAW_MEDIA_TYPE);
 }
 
-export async function fetchTextFile(path: string, ref: string | null, repositoryUrl: string = "", live: boolean = false): Promise<TextFile | null> {
+export async function fetchTextFile(path: string, ref: string | null, repositoryApiUrl: string = "", live: boolean = false): Promise<TextFile | null> {
   try {
-    const file: FileContent = await api.get<FileContent>(contentsPath(path, ref, repositoryUrl), live);
-    return { text: decodeBase64Text(file.content), sha: file.sha };
+    const file: FileContent = await api.get<FileContent>(getContentsPath(path, ref, repositoryApiUrl), live);
+    return { text: readBase64Text(file.content), sha: file.sha };
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       return null;
@@ -61,7 +61,7 @@ export async function fetchTextFile(path: string, ref: string | null, repository
 
 export async function fetchFolder(path: string, ref: string | null, live: boolean = false): Promise<readonly ContentEntry[]> {
   try {
-    const entries: ContentEntry[] | FileContent = await api.get<ContentEntry[] | FileContent>(contentsPath(path, ref), live);
+    const entries: ContentEntry[] | FileContent = await api.get<ContentEntry[] | FileContent>(getContentsPath(path, ref), live);
     return Array.isArray(entries) ? entries : [];
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
@@ -72,9 +72,9 @@ export async function fetchFolder(path: string, ref: string | null, live: boolea
 }
 
 export function saveTextFile(saved: SavedText): Promise<void> {
-  return api.put(contentsPath(saved.path, null, saved.repositoryUrl), {
+  return api.put(getContentsPath(saved.path, null, saved.repositoryApiUrl), {
     message: saved.message,
-    content: encodeBase64Text(saved.text),
+    content: makeBase64Text(saved.text),
     ...(saved.sha === null ? {} : { sha: saved.sha }),
     ...(saved.branch === null ? {} : { branch: saved.branch }),
   });

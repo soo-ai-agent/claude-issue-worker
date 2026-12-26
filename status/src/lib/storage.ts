@@ -11,7 +11,7 @@ export function removeStored(key: string): void {
   window.localStorage.removeItem(key);
 }
 
-export function storedKeys(): string[] {
+export function readStoredKeys(): string[] {
   return Object.keys(window.localStorage);
 }
 

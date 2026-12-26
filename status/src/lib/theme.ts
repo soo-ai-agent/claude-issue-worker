@@ -4,11 +4,11 @@ export enum ThemeMode {
   DARK = "dark",
 }
 
-export type ResolvedTheme = ThemeMode.LIGHT | ThemeMode.DARK;
+export type ScreenTheme = ThemeMode.LIGHT | ThemeMode.DARK;
 
 export const DARK_QUERY: string = "(prefers-color-scheme: dark)";
 
-export function resolveTheme(mode: ThemeMode, prefersDark: boolean): ResolvedTheme {
+export function getScreenTheme(mode: ThemeMode, prefersDark: boolean): ScreenTheme {
   if (mode === ThemeMode.SYSTEM) {
     return prefersDark ? ThemeMode.DARK : ThemeMode.LIGHT;
   }

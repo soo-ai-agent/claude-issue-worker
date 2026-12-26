@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getLastTurnTime } from "@/features/workspace/utils/threads";
 import type { Thread } from "@/types/thread";
-import { fullTimeText, shortTimeText } from "@/utils/time";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./workspace-chat.module.css";
 
 interface ThreadListProps {
@@ -29,7 +29,7 @@ export function ThreadList({threads, threadId, onSelect, onStart}: ThreadListPro
               <span className={styles.threadTitle} title={thread.title}>{thread.title}</span>
               {getLastTurnTime(thread) === ""
                 ? <></>
-                : <time className={styles.threadTime} dateTime={getLastTurnTime(thread)} title={fullTimeText(getLastTurnTime(thread))}>{shortTimeText(getLastTurnTime(thread))}</time>}
+                : <time className={styles.threadTime} dateTime={getLastTurnTime(thread)} title={getFullTimeText(getLastTurnTime(thread))}>{getShortTimeText(getLastTurnTime(thread))}</time>}
             </Button>
           </li>
         ))}

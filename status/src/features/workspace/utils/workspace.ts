@@ -1,5 +1,5 @@
-import { LOG_BRANCH } from "@/lib/github/workspace";
-import { FINISHED_GRACE_MS, STALE_TURN_MS } from "@/config/refresh-interval";
+import { WORKSPACE_LOG_BRANCH } from "@/lib/github/workspace";
+import { WAIT_AFTER_FINISH_MS, STUCK_TURN_MS } from "@/config/refresh-interval";
 import type { Thread } from "@/types/thread";
 import type { Turn } from "@/types/turn";
 import { TurnState } from "@/types/turn-state";
@@ -22,8 +22,8 @@ export function findWorkspaceProblem(workspace: Workspace, defaultBranch: string
   if (workspace.branch === baseBranch) {
     return `기준 브랜치(${baseBranch})에는 Claude 가 바로 커밋하지 않아요. 다른 브랜치를 적어 주세요.`;
   }
-  if (workspace.branch === LOG_BRANCH) {
-    return `${LOG_BRANCH} 는 대화 기록 브랜치라 쓸 수 없어요. 다른 브랜치를 적어 주세요.`;
+  if (workspace.branch === WORKSPACE_LOG_BRANCH) {
+    return `${WORKSPACE_LOG_BRANCH} 는 대화 기록 브랜치라 쓸 수 없어요. 다른 브랜치를 적어 주세요.`;
   }
   return null;
 }
@@ -45,9 +45,9 @@ export function isStoppedTurn(turn: Turn, runs: readonly WorkflowRun[], now: num
   }
   const run: WorkflowRun | undefined = runs.find((found: WorkflowRun): boolean => found.id === turn.run);
   if (run === undefined) {
-    return now - Date.parse(turn.at) > STALE_TURN_MS;
+    return now - Date.parse(turn.at) > STUCK_TURN_MS;
   }
-  return run.status === "completed" && now - Date.parse(run.updated_at) > FINISHED_GRACE_MS;
+  return run.status === "completed" && now - Date.parse(run.updated_at) > WAIT_AFTER_FINISH_MS;
 }
 
 export function hasRunningThread(threads: readonly Thread[], runs: readonly WorkflowRun[], now: number): boolean {

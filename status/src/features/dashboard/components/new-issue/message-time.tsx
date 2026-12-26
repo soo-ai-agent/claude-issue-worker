@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 
-import { fullTimeText, shortTimeText } from "@/utils/time";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 export function MessageTime({ at }: { readonly at: string }): JSX.Element {
-  return <time dateTime={at} title={fullTimeText(at)}>{shortTimeText(at)}</time>;
+  return <time dateTime={at} title={getFullTimeText(at)}>{getShortTimeText(at)}</time>;
 }

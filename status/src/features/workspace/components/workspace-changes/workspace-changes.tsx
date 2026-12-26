@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { workspacePath } from "@/config/paths";
+import { getWorkspacePath } from "@/config/paths";
 import { PatchView } from "@/features/workspace/components/workspace-changes/patch-view";
 import { useWorkspaceChanges, type WorkspaceChangesView } from "@/features/workspace/hooks/use-workspace-changes";
 import type { ChangedFile } from "@/types/changed-file";
@@ -24,7 +24,7 @@ export function WorkspaceChanges({workspace}: { workspace: Workspace }): JSX.Ele
       <EmptyState
         title="아직 브랜치가 없어요."
         description="Claude 가 첫 요청을 받을 때 만들어요."
-        action={<Link className="button" data-variant="primary" to={workspacePath(workspace.name, "chat")}>대화 열기</Link>}
+        action={<Link className="button" data-variant="primary" to={getWorkspacePath(workspace.name, "chat")}>대화 열기</Link>}
       />
     );
   }
@@ -38,7 +38,7 @@ export function WorkspaceChanges({workspace}: { workspace: Workspace }): JSX.Ele
           <EmptyState
             title="기준 브랜치와 달라진 파일이 없어요."
             description="대화에서 일을 시키면 여기에 쌓여요."
-            action={<Link className="button" to={workspacePath(workspace.name, "chat")}>대화 열기</Link>}
+            action={<Link className="button" to={getWorkspacePath(workspace.name, "chat")}>대화 열기</Link>}
           />
         )
         : (

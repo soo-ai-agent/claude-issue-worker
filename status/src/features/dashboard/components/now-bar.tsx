@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/status-badge";
-import { issuePath } from "@/config/paths";
+import { getIssuePath } from "@/config/paths";
 import { LastRunParts } from "@/features/dashboard/components/last-run-parts";
 import { type NowBarView, useNowBar } from "@/features/dashboard/hooks/use-now-bar";
 import type { NowLine } from "@/features/dashboard/utils/now";
@@ -27,7 +27,7 @@ export function NowBar(): JSX.Element {
                   {line.lastRunTexts === null ? null : <> 마지막 Claude 실행: <LastRunParts parts={line.lastRunTexts} /></>}
                 </span>
               )
-              : <Link to={issuePath(line.issueNumber, "overview")}>{line.text}</Link>}
+              : <Link to={getIssuePath(line.issueNumber, "overview")}>{line.text}</Link>}
           </li>
         ))}
         {view.moreCount > 0 ? <li className={styles.more}>그 밖에 {view.moreCount}개 더 있어요.</li> : null}

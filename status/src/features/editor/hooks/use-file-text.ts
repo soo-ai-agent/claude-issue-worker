@@ -14,7 +14,7 @@ import { isNotFound } from "@/lib/error-message";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { ChangedFile } from "@/types/changed-file";
 import type { LineRange } from "@/utils/line-range";
-import { addedLinesOfPatch } from "@/utils/diff-lines";
+import { readAddedLines } from "@/utils/diff-lines";
 
 const FILE_MAX_LINES: number = 5000;
 const NO_LINES: ReadonlySet<number> = new Set();
@@ -59,7 +59,7 @@ export function useFileText(input: FileTextInput): FileTextView {
   const [requestRange, setRequestRange] = useState<LineRange | null>(null);
   const [requestText, setRequestText] = useState<string>("");
   const [openedBy, setOpenedBy] = useState<RequestFocus>("field");
-  const addedLines: Set<number> = useMemo((): Set<number> => addedLinesOfPatch(input.change?.patch), [input.change?.patch]);
+  const addedLines: Set<number> = useMemo((): Set<number> => readAddedLines(input.change?.patch), [input.change?.patch]);
   const isCurrentText: boolean = input.sourceQuery.data !== undefined && !input.sourceQuery.isPlaceholderData;
   const historyQuery: UseQueryResult<readonly LineHistoryRange[], Error> = useGetLineHistory(
     input.codeRef,

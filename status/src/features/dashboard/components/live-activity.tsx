@@ -4,7 +4,7 @@ import { type LiveActivityView, useLiveActivity } from "@/features/dashboard/hoo
 import type { ActivityLineView } from "@/features/dashboard/types/activity-line-view";
 import type { Comment } from "@/types/github/comment";
 import type { WorkflowRun } from "@/types/github/workflow-run";
-import { fullTimeText, shortTimeText } from "@/utils/time";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./live-activity.module.css";
 
 const NEAR_BOTTOM_PX: number = 24;
@@ -46,8 +46,8 @@ export function LiveActivity({ comment, run, label = "활동" }: LiveActivityPro
         {view.latestComment === null
           ? <span className={styles.when}>첫 기록을 기다리는 중</span>
           : (
-            <a className={styles.when} href={view.latestComment.html_url} title={`${fullTimeText(view.latestComment.updated_at)} · GitHub 에서 보기`}>
-              {isRunning ? `${view.secondsAgo}초 전 바뀜` : shortTimeText(view.latestComment.updated_at)}
+            <a className={styles.when} href={view.latestComment.html_url} title={`${getFullTimeText(view.latestComment.updated_at)} · GitHub 에서 보기`}>
+              {isRunning ? `${view.secondsAgo}초 전 바뀜` : getShortTimeText(view.latestComment.updated_at)}
             </a>
           )}
       </h4>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { makeSetupAdvice, isSameSetting, isInTestPaths, type SetupAdvice, makeTestPaths } from "@/features/tests/utils/tester-setup";
-import { manifestPathOf } from "@/utils/manifest-path";
+import { findManifestPath } from "@/utils/manifest-path";
 
 const TEST_SCRIPT: string = JSON.stringify({ scripts: { test: "node --test" } });
 
@@ -60,11 +60,11 @@ describe("isSameSetting", () => {
   });
 });
 
-describe("manifestPathOf", () => {
+describe("findManifestPath", () => {
   it("맨 위 package.json 을 먼저, 없으면 pyproject.toml 을 읽는다", () => {
-    expect(manifestPathOf(["package.json", "pyproject.toml"])).toBe("package.json");
-    expect(manifestPathOf(["ui/package.json", "pyproject.toml"])).toBe("pyproject.toml");
-    expect(manifestPathOf(["ui/package.json"])).toBeNull();
+    expect(findManifestPath(["package.json", "pyproject.toml"])).toBe("package.json");
+    expect(findManifestPath(["ui/package.json", "pyproject.toml"])).toBe("pyproject.toml");
+    expect(findManifestPath(["ui/package.json"])).toBeNull();
   });
 });
 

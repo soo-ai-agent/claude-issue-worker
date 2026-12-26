@@ -3,15 +3,15 @@ import { Link } from "react-router-dom";
 
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { runUrl } from "@/config/dashboard";
-import { logPath } from "@/config/paths";
+import { getRunUrl } from "@/config/dashboard";
+import { getLogPath } from "@/config/paths";
 import type { LogListItem } from "@/features/logs/types/log-list-item";
 import type { RunChange } from "@/features/logs/types/run-change";
 import { getRoleName } from "@/features/logs/utils/role-name";
 import type { LogFile } from "@/types/log-file";
-import { runKeyOf } from "@/utils/log-file";
-import { type RunStatus, statusOfRun } from "@/utils/run-status";
-import { clockText, fullTimeText } from "@/utils/time";
+import { getRunKey } from "@/utils/log-file";
+import { type RunStatus, getRunStatus } from "@/utils/run-status";
+import { getClockText, getFullTimeText } from "@/utils/time";
 import styles from "@/components/ui/data-table.module.css";
 import list from "./log-list.module.css";
 import { LogResultCell } from "./log-result-cell";
@@ -26,13 +26,13 @@ interface LogRowViewProps {
 }
 
 export function LogRowView({ item, isChanging, onChangeRun }: LogRowViewProps): JSX.Element {
-  const status: RunStatus | null = item.row.state === null ? null : statusOfRun(item.row.state);
+  const status: RunStatus | null = item.row.state === null ? null : getRunStatus(item.row.state);
   return (
     <tr>
       <td className={styles.meta}>
         {item.row.started === null
           ? <NoValue />
-          : <time dateTime={item.row.started} title={fullTimeText(item.row.started)}>{clockText(item.row.started)}</time>}
+          : <time dateTime={item.row.started} title={getFullTimeText(item.row.started)}>{getClockText(item.row.started)}</time>}
       </td>
       <td><LogRoleCell row={item.row} /></td>
       <td><LogTargetCell item={item} /></td>
@@ -41,12 +41,12 @@ export function LogRowView({ item, isChanging, onChangeRun }: LogRowViewProps): 
       <td className={list.stick}>
         <div className={styles.actions}>
           {item.row.files.map((file: LogFile): JSX.Element => (
-            <Link key={file.role} to={logPath(file.role, runKeyOf(file))} aria-label={`${getRoleName(file.role)} ${file.runId} 로그 보기`}>
+            <Link key={file.role} to={getLogPath(file.role, getRunKey(file))} aria-label={`${getRoleName(file.role)} ${file.runId} 로그 보기`}>
               {item.row.isPeriodic ? getRoleName(file.role) : "로그"}
             </Link>
           ))}
           {item.row.files.length === 0
-            ? <a href={runUrl(item.row.runId)} target="_blank" rel="noopener noreferrer" aria-label={`${getRoleName(item.row.role)} ${item.row.runId} GitHub Actions 에서 보기(새 탭)`}>GitHub</a>
+            ? <a href={getRunUrl(item.row.runId)} target="_blank" rel="noopener noreferrer" aria-label={`${getRoleName(item.row.role)} ${item.row.runId} GitHub Actions 에서 보기(새 탭)`}>GitHub</a>
             : null}
           {item.canChangeRun && item.row.run !== null
             ? <LogRunButton run={item.row.run} role={item.row.role} isChanging={isChanging} onChangeRun={onChangeRun} />

@@ -22,11 +22,11 @@ export function QuickSetup({ form }: { readonly form: QuickSetupForm }): JSX.Ele
   const options: readonly SetupOption[] = advice.options;
   const preset: SetupOption | undefined = advice.project === null
     ? undefined
-    : options.find((option: SetupOption): boolean => isSameOption(option, form.saved)) ?? options[0];
+    : options.find((option: SetupOption): boolean => isSameOption(option, form.savedValues)) ?? options[0];
   const picked: SetupOption | undefined = options.find((option: SetupOption): boolean => option.id === pickedId) ?? preset;
-  const isDone: boolean = picked !== undefined && isSameOption(picked, form.saved);
-  const isFilled: boolean = picked !== undefined && !isDone && isSameOption(picked, form.current);
-  const isWorking: boolean = isTesterWorking(form.saved);
+  const isDone: boolean = picked !== undefined && isSameOption(picked, form.savedValues);
+  const isFilled: boolean = picked !== undefined && !isDone && isSameOption(picked, form.currentValues);
+  const isWorking: boolean = isTesterWorking(form.savedValues);
 
   // 저장 버튼이 사라지면 포커스가 갈 곳을 잃어 결과 문장으로 옮긴다
   useEffect((): void => {
@@ -37,7 +37,7 @@ export function QuickSetup({ form }: { readonly form: QuickSetupForm }): JSX.Ele
 
   function fill(): void {
     if (picked !== undefined) {
-      form.fill(getChangedValues(picked, form.saved));
+      form.fillFields(getChangedValues(picked, form.savedValues));
     }
   }
 
@@ -115,7 +115,7 @@ export function QuickSetup({ form }: { readonly form: QuickSetupForm }): JSX.Ele
           <dl className={styles.values}>
             {TESTER_SETTING_ROWS.map(([name, label]: SettingRow): JSX.Element | null => {
               const next: string | undefined = picked.values[name];
-              const now: string = form.saved[name] ?? "";
+              const now: string = form.savedValues[name] ?? "";
               if (next === undefined) {
                 return null;
               }

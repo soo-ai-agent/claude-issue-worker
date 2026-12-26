@@ -2,7 +2,7 @@ import type { JSX } from "react";
 
 import { MarkdownView } from "@/components/ui/markdown";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { REPOSITORY, runUrl } from "@/config/dashboard";
+import { REPOSITORY, getRunUrl } from "@/config/dashboard";
 import { useGetJobUrl } from "@/features/workspace/hooks/use-get-job-url";
 import { FullLogDetails } from "@/features/workspace/components/full-log-details";
 import type { Turn } from "@/types/turn";
@@ -10,7 +10,7 @@ import type { TurnCommit } from "@/types/turn-commit";
 import { TurnState } from "@/types/turn-state";
 import { makeTurnMarkdown } from "@/features/workspace/utils/workspace";
 import { StatusTone } from "@/types/status-tone";
-import { fullTimeText, shortTimeText } from "@/utils/time";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./turn-item.module.css";
 
 interface StateView {
@@ -42,13 +42,13 @@ export function TurnItem({turn, workspaceName, threadId, isStopped}: TurnItemPro
     <li className={styles.turn}>
       <div className={styles.prompt}>
         <div className={styles.text}><MarkdownView text={makeTurnMarkdown(turn.prompt)} compact /></div>
-        <time className={styles.when} dateTime={turn.at} title={fullTimeText(turn.at)}>{shortTimeText(turn.at)}</time>
+        <time className={styles.when} dateTime={turn.at} title={getFullTimeText(turn.at)}>{getShortTimeText(turn.at)}</time>
       </div>
       <div className={styles.reply}>
         <div className={styles.replyHead}>
           <span className={styles.who}>Claude</span>
           <StatusBadge tone={view.tone} label={view.label} />
-          <a className={styles.run} href={liveLogUrl ?? runUrl(turn.run)} target="_blank" rel="noopener noreferrer">
+          <a className={styles.run} href={liveLogUrl ?? getRunUrl(turn.run)} target="_blank" rel="noopener noreferrer">
             {isRunning ? "실시간 로그 보기(새 탭)" : "GitHub 에서 보기(새 탭)"}
           </a>
         </div>

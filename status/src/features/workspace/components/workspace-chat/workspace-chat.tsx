@@ -10,7 +10,7 @@ import { ThreadList } from "@/features/workspace/components/workspace-chat/threa
 import { type TurnRow, useWorkspaceChat, type WorkspaceChatView } from "@/features/workspace/hooks/use-workspace-chat";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { Workspace } from "@/types/workspace";
-import { statusOfRun } from "@/utils/run-status";
+import { getRunStatus } from "@/utils/run-status";
 import styles from "./workspace-chat.module.css";
 
 export function WorkspaceChat({workspace}: { workspace: Workspace }): JSX.Element {
@@ -40,7 +40,7 @@ export function WorkspaceChat({workspace}: { workspace: Workspace }): JSX.Elemen
           )}
         {view.lostRuns.map((run: WorkflowRun): JSX.Element => (
           <p key={run.id} className={styles.empty}>
-            보낸 요청 하나가 대화를 남기지 못하고 끝났어요 ({statusOfRun(run).label}). <a href={run.html_url}>GitHub 에서 보기</a>
+            보낸 요청 하나가 대화를 남기지 못하고 끝났어요 ({getRunStatus(run).label}). <a href={run.html_url}>GitHub 에서 보기</a>
           </p>
         ))}
         {view.isQueuedHere ? <p className={styles.empty}>보냈어요. 실행이 시작되면 요청이 여기에 보여요.</p> : <></>}
