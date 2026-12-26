@@ -39,6 +39,7 @@ export function DraftList(): JSX.Element {
     setIsConfirming(false);
     view.clearRemoveError();
   };
+  const removePicked: () => void = (): void => view.removePicked((): void => setIsConfirming(false));
 
   return (
     <>
@@ -64,7 +65,13 @@ export function DraftList(): JSX.Element {
           <thead>
             <tr>
               <th scope="col" className={styles.check}>
-                <input type="checkbox" aria-label="보이는 대화 모두 고르기" checked={view.isAllPicked} disabled={!view.canPickAll} onChange={view.toggleAll} />
+                <input
+                  type="checkbox"
+                  aria-label="보이는 대화 모두 고르기"
+                  checked={view.isAllPicked}
+                  disabled={!view.canPickAll}
+                  onChange={view.toggleAll}
+                />
               </th>
               <th scope="col">제목</th>
               <th scope="col">상태</th>
@@ -91,7 +98,15 @@ export function DraftList(): JSX.Element {
           : null}
       </div>
       {isConfirming
-        ? <RemoveDraftsDialog drafts={view.pickedDrafts} isRemoving={view.isRemoving} error={view.removeError} onConfirm={(): void => view.removePicked((): void => setIsConfirming(false))} onClose={closeConfirm} />
+        ? (
+          <RemoveDraftsDialog
+            drafts={view.pickedDrafts}
+            isRemoving={view.isRemoving}
+            error={view.removeError}
+            onConfirm={removePicked}
+            onClose={closeConfirm}
+          />
+        )
         : null}
     </>
   );

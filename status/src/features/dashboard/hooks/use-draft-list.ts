@@ -37,6 +37,18 @@ export type DraftListView =
     readonly clearRemoveError: () => void;
   };
 
+function countDraftsByFilter(drafts: readonly DraftSummary[]): DraftFilterCount[] {
+  return Object.values(DraftFilter).map((filter: DraftFilter): DraftFilterCount => ({ filter: filter, count: filterDrafts(drafts, filter).length }));
+}
+
+function getDraftIds(drafts: readonly DraftSummary[]): string[] {
+  return drafts.map((summary: DraftSummary): string => summary.id);
+}
+
+function removeId(ids: ReadonlySet<string>, removedId: string): ReadonlySet<string> {
+  return new Set([...ids].filter((id: string): boolean => id !== removedId));
+}
+
 export function useDraftList(): DraftListView {
   const queryClient: QueryClient = useQueryClient();
   const threadsQuery: UseQueryResult<readonly Thread[], Error> = useGetDraftThreads();
@@ -44,15 +56,11 @@ export function useDraftList(): DraftListView {
   const [filter, setFilter] = useState<DraftFilter>(DraftFilter.OPEN);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
 
-  function removeSelectedId(id: string): void {
-    setSelectedIds((previous: ReadonlySet<string>): ReadonlySet<string> => new Set([...previous].filter((kept: string): boolean => kept !== id)));
-  }
-
   // 한 브랜치에 동시에 커밋하면 GitHub 이 409 로 막아 하나씩 지운다
   async function deleteOneByOne(ids: readonly string[]): Promise<void> {
     for (const id of ids) {
       await deleteThread(ISSUE_DRAFT_WORKSPACE, id);
-      removeSelectedId(id);
+      setSelectedIds((previous: ReadonlySet<string>): ReadonlySet<string> => removeId(previous, id));
     }
   }
 
@@ -69,11 +77,7 @@ export function useDraftList(): DraftListView {
   }
 
   function toggle(id: string): void {
-    const next: Set<string> = new Set(selectedIds);
-    if (!next.delete(id)) {
-      next.add(id);
-    }
-    setSelectedIds(next);
+    setSelectedIds(selectedIds.has(id) ? removeId(selectedIds, id) : new Set([...selectedIds, id]));
   }
 
   if (threadsQuery.isPending) {
@@ -91,17 +95,17 @@ export function useDraftList(): DraftListView {
   const isAllPicked: boolean = removableDrafts.length > 0 && pickedDrafts.length === removableDrafts.length;
 
   const toggleAll: () => void = (): void => {
-    setSelectedIds(isAllPicked ? new Set() : new Set(removableDrafts.map((summary: DraftSummary): string => summary.id)));
+    setSelectedIds(new Set(isAllPicked ? [] : getDraftIds(removableDrafts)));
   };
   const removePicked: (onRemoved: () => void) => void = (onRemoved: () => void): void => {
-    removal.mutate(pickedDrafts.map((summary: DraftSummary): string => summary.id), { onSuccess: onRemoved });
+    removal.mutate(getDraftIds(pickedDrafts), { onSuccess: onRemoved });
   };
 
   return {
     status: "success",
     isRefetchError: threadsQuery.isRefetchError,
     filter: filter,
-    filterCounts: Object.values(DraftFilter).map((option: DraftFilter): DraftFilterCount => ({ filter: option, count: filterDrafts(allDrafts, option).length })),
+    filterCounts: countDraftsByFilter(allDrafts),
     changeFilter: changeFilter,
     shownDrafts: shownDrafts,
     hasNoDrafts: allDrafts.length === 0,
