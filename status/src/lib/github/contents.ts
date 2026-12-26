@@ -1,4 +1,4 @@
-import { ApiError } from "@/lib/api-error";
+import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
 import { REPOSITORY } from "@/config/dashboard";
 import type { ContentEntry } from "@/types/github/content-entry";
@@ -19,13 +19,17 @@ export interface SavedText {
   readonly repositoryApiUrl?: string;
 }
 
+function encodePath(path: string): string {
+  return path.split("/").map(encodeURIComponent).join("/");
+}
+
 export function getContentsPath(path: string, ref: string | null, repositoryApiUrl: string = ""): string {
   const query: string = ref === null ? "" : `?ref=${encodeURIComponent(ref)}`;
-  return `${repositoryApiUrl}/contents/${path.split("/").map(encodeURIComponent).join("/")}${query}`;
+  return `${repositoryApiUrl}/contents/${encodePath(path)}${query}`;
 }
 
 export function getGitHubFileUrl(ref: string, path: string): string {
-  return `https://github.com/${REPOSITORY}/blob/${ref.split("/").map(encodeURIComponent).join("/")}/${path.split("/").map(encodeURIComponent).join("/")}`;
+  return `https://github.com/${REPOSITORY}/blob/${encodePath(ref)}/${encodePath(path)}`;
 }
 
 const BINARY_PATTERN: RegExp = /\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|gz|tar|woff2?|ttf|otf|eot|mp3|mp4|mov|webm|wasm|jar)$/i;
@@ -35,7 +39,7 @@ export function isBinaryPath(path: string): boolean {
 }
 
 // JSON 으로 받으면 1MB 가 넘는 파일은 내용이 비어 오므로 원문으로 받는다
-const RAW_MEDIA_TYPE: string = "application/vnd.github.raw";
+export const RAW_MEDIA_TYPE: string = "application/vnd.github.raw";
 
 // 글로 받으면 브라우저가 UTF-8 이 아닌 글자를 바꾸고 BOM 을 떼서, 고쳐 올릴 때 파일이 망가진다
 export async function fetchFileBytes(path: string, ref: string): Promise<Uint8Array> {
@@ -47,28 +51,32 @@ export function fetchRawText(path: string, ref: string): Promise<string> {
   return api.getText(getContentsPath(path, ref), RAW_MEDIA_TYPE);
 }
 
-export async function fetchTextFile(path: string, ref: string | null, repositoryApiUrl: string = "", live: boolean = false): Promise<TextFile | null> {
-  try {
-    const file: FileContent = await api.get<FileContent>(getContentsPath(path, ref, repositoryApiUrl), live);
-    return { text: readBase64Text(file.content), sha: file.sha };
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
-      return null;
-    }
-    throw error;
-  }
+async function readTextFile(request: Promise<FileContent>): Promise<TextFile | null> {
+  const file: FileContent | null = await getOrNull(request, [404]);
+  return file === null ? null : { text: readBase64Text(file.content), sha: file.sha };
 }
 
-export async function fetchFolder(path: string, ref: string | null, live: boolean = false): Promise<readonly ContentEntry[]> {
-  try {
-    const entries: ContentEntry[] | FileContent = await api.get<ContentEntry[] | FileContent>(getContentsPath(path, ref), live);
-    return Array.isArray(entries) ? entries : [];
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
-      return [];
-    }
-    throw error;
-  }
+export async function fetchTextFile(path: string, ref: string | null, repositoryApiUrl: string = ""): Promise<TextFile | null> {
+  return readTextFile(api.get<FileContent>(getContentsPath(path, ref, repositoryApiUrl)));
+}
+
+export async function fetchLiveTextFile(path: string, ref: string): Promise<TextFile | null> {
+  return readTextFile(api.getLive<FileContent>(getContentsPath(path, ref)));
+}
+
+type FolderContent = ContentEntry[] | FileContent;
+
+async function readFolder(request: Promise<FolderContent>): Promise<readonly ContentEntry[]> {
+  const content: FolderContent | null = await getOrNull(request, [404]);
+  return Array.isArray(content) ? content : [];
+}
+
+export async function fetchFolder(path: string, ref: string | null): Promise<readonly ContentEntry[]> {
+  return readFolder(api.get<FolderContent>(getContentsPath(path, ref)));
+}
+
+export async function fetchLiveFolder(path: string, ref: string): Promise<readonly ContentEntry[]> {
+  return readFolder(api.getLive<FolderContent>(getContentsPath(path, ref)));
 }
 
 export function saveTextFile(saved: SavedText): Promise<void> {

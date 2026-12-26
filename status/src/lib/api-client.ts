@@ -11,69 +11,82 @@ function getApiUrl(path: string): string {
   return path.startsWith(`${GITHUB_API}/`) ? path : `${REPOSITORY_URL}${path}`;
 }
 
-async function send(method: string, path: string, body: string | null, accept: string = "application/vnd.github+json", cache: RequestCache = "no-store"): Promise<Response> {
-  const options: RequestInit = {
+interface SendOptions {
+  readonly body: string | null;
+  readonly accept: string;
+  readonly cache: RequestCache;
+}
+
+const BASIC_OPTIONS: SendOptions = { body: null, accept: "application/vnd.github+json", cache: "no-store" };
+
+function readReason(response: Response): Promise<string> {
+  return response.json().then((body: { message?: string }): string => body.message ?? "", (): string => "");
+}
+
+async function send(method: string, path: string, options: SendOptions): Promise<Response> {
+  const request: RequestInit = {
     method: method,
     headers: {
       Authorization: `Bearer ${loadToken()}`,
-      Accept: accept,
-      ...(body === null ? {} : { "Content-Type": "application/json" }),
+      Accept: options.accept,
+      ...(options.body === null ? {} : { "Content-Type": "application/json" }),
     },
-    cache: cache,
-    body: body,
+    cache: options.cache,
+    body: options.body,
   };
   let response: Response;
   try {
-    response = await fetch(getApiUrl(path), options);
+    response = await fetch(getApiUrl(path), request);
   } catch {
     throw new ApiError(0, method, path);
   }
   if (!response.ok) {
-    const reason: string = await response.json().then(
-      (body: { message?: string }) => body.message ?? "",
-      () => "",
-    );
-    throw new ApiError(response.status, method, path, reason);
+    throw new ApiError(response.status, method, path, await readReason(response));
   }
   return response;
 }
 
 export const api = {
-  // live 는 ETag 로 되묻는데, GitHub 은 바뀌지 않은 응답(304)을 요청 한도에 세지 않는다
-  async get<T>(path: string, live: boolean = false): Promise<T> {
-    const response: Response = await send("GET", path, null, undefined, live ? "no-cache" : "no-store");
+  async get<T>(path: string): Promise<T> {
+    const response: Response = await send("GET", path, BASIC_OPTIONS);
+    return response.json();
+  },
+
+  // ETag 로 되묻는데, GitHub 은 바뀌지 않은 응답(304)을 요청 한도에 세지 않는다
+  async getLive<T>(path: string): Promise<T> {
+    const response: Response = await send("GET", path, { ...BASIC_OPTIONS, cache: "no-cache" });
     return response.json();
   },
 
   async getText(path: string, accept: string): Promise<string> {
-    const response: Response = await send("GET", path, null, accept);
+    const response: Response = await send("GET", path, { ...BASIC_OPTIONS, accept: accept });
     return response.text();
   },
 
   async getBlob(path: string, accept: string): Promise<Blob> {
-    const response: Response = await send("GET", path, null, accept);
+    const response: Response = await send("GET", path, { ...BASIC_OPTIONS, accept: accept });
     return response.blob();
   },
 
   async post<T, D>(path: string, data: D): Promise<T> {
-    const response: Response = await send("POST", path, JSON.stringify(data));
+    const response: Response = await send("POST", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
     return response.json();
   },
 
   async patch<T, D>(path: string, data: D): Promise<T> {
-    const response: Response = await send("PATCH", path, JSON.stringify(data));
+    const response: Response = await send("PATCH", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
     return response.json();
   },
 
   async trigger<D>(path: string, data: D): Promise<void> {
-    await send("POST", path, JSON.stringify(data));
+    await send("POST", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
   },
 
   async put<D>(path: string, data?: D): Promise<void> {
-    await send("PUT", path, data === undefined ? null : JSON.stringify(data));
+    await send("PUT", path, { ...BASIC_OPTIONS, body: data === undefined ? null : JSON.stringify(data) });
   },
 
   async delete<D>(path: string, data: D): Promise<void> {
-    await send("DELETE", path, JSON.stringify(data));
+    await send("DELETE", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
   },
 };

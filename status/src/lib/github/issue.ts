@@ -34,7 +34,7 @@ export const issueQueryKeys = {
 };
 
 function fetchComment(id: number): Promise<Comment> {
-  return api.get<Comment>(`/issues/comments/${id}`, true);
+  return api.getLive<Comment>(`/issues/comments/${id}`);
 }
 
 async function fetchJobUrl(runId: number): Promise<string> {
@@ -65,6 +65,21 @@ function fetchEvents(number: number): Promise<IssueEvent[]> {
   return api.get<IssueEvent[]>(`/issues/${number}/events?per_page=100`);
 }
 
+type IssueParts = Pick<IssueDetail, "issue" | "comments" | "issueEvents" | "runs">;
+type PullRequestParts = Pick<IssueDetail, "pullRequest" | "pullRequestComments" | "pullRequestEvents" | "commits">;
+
+async function fetchPullRequestParts(pullRequestNumber: number): Promise<PullRequestParts> {
+  const [pullRequest, comments, events, commits] = await Promise.all([
+    // PR 목록에는 mergeable 이 없어 PR 하나를 다시 읽는다
+    api.get<PullRequest>(`/pulls/${pullRequestNumber}`),
+    fetchComments(pullRequestNumber),
+    fetchEvents(pullRequestNumber),
+    // 병합된 뒤 브랜치를 비교하면 비거나 404 가 나지만 PR 의 커밋은 남는다
+    api.get<Commit[]>(`/pulls/${pullRequestNumber}/commits?per_page=100`),
+  ]);
+  return { pullRequest: pullRequest, pullRequestComments: comments, pullRequestEvents: events, commits: commits };
+}
+
 async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail> {
   const owner: string = REPOSITORY.split("/")[0];
   const branch: string = getIssueBranch(issueNumber);
@@ -76,7 +91,7 @@ async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail> {
     fetchRoleRuns(),
     api.get<Repository>(""),
   ]);
-  const issueParts: Pick<IssueDetail, "issue" | "comments" | "issueEvents" | "runs"> = { issue: issue, comments: comments, issueEvents: issueEvents, runs: runs };
+  const issueParts: IssueParts = { issue: issue, comments: comments, issueEvents: issueEvents, runs: runs };
 
   if (pullRequests.length === 0) {
     return {
@@ -87,22 +102,7 @@ async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail> {
       commits: await fetchBranchCommits(repository.default_branch, branch),
     };
   }
-  const number: number = pullRequests[0].number;
-  const [pullRequest, pullRequestComments, pullRequestEvents, commits] = await Promise.all([
-    // PR 목록에는 mergeable 이 없어 PR 하나를 다시 읽는다
-    api.get<PullRequest>(`/pulls/${number}`),
-    fetchComments(number),
-    fetchEvents(number),
-    // 병합된 뒤 브랜치를 비교하면 비거나 404 가 나지만 PR 의 커밋은 남는다
-    api.get<Commit[]>(`/pulls/${number}/commits?per_page=100`),
-  ]);
-  return {
-    ...issueParts,
-    pullRequest: pullRequest,
-    pullRequestComments: pullRequestComments,
-    pullRequestEvents: pullRequestEvents,
-    commits: commits,
-  };
+  return { ...issueParts, ...await fetchPullRequestParts(pullRequests[0].number) };
 }
 
 async function fetchCommitFiles(sha: string): Promise<readonly CommitFile[]> {
@@ -145,8 +145,10 @@ export function jobUrlOptions(runId: number | null) {
     queryKey: issueQueryKeys.jobUrl(runId ?? 0),
     queryFn: (): Promise<string> => fetchJobUrl(runId ?? 0),
     enabled: runId !== null,
-    refetchInterval: (query): number | false =>
-      runId !== null && query.state.data === getRunUrl(runId) ? JOB_WAIT_INTERVAL_MS : false,
+    refetchInterval: (query): number | false => {
+      const isJobMissing: boolean = runId !== null && query.state.data === getRunUrl(runId);
+      return isJobMissing ? JOB_WAIT_INTERVAL_MS : false;
+    },
   });
 }
 
