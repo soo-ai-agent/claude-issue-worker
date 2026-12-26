@@ -1,5 +1,6 @@
 import type { ChangeEvent, JSX } from "react";
 
+import { SettingSelect } from "@/features/settings/components/setting-select";
 import { FieldKind } from "@/features/settings/types/field-kind";
 import type { SettingField } from "@/features/settings/types/setting-field";
 import { getPlaceholder } from "@/features/settings/utils/setting-row";
@@ -14,35 +15,25 @@ interface SettingInputProps {
 }
 
 export function SettingInput({ field, id, value, describedBy, onChange }: SettingInputProps): JSX.Element {
+  function changeText(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>): void {
+    onChange(event.target.value);
+  }
+
   if (field.kind === FieldKind.CHECKBOX) {
+    const checkedValue: string = field.checkedValue ?? "";
+    const uncheckedValue: string = field.uncheckedValue ?? "";
     return (
       <input
         type="checkbox"
         id={id}
         aria-describedby={describedBy}
-        checked={value === (field.checkedValue ?? "")}
-        onChange={(event: ChangeEvent<HTMLInputElement>): void => onChange(event.target.checked ? field.checkedValue ?? "" : field.uncheckedValue ?? "")}
+        checked={value === checkedValue}
+        onChange={(event: ChangeEvent<HTMLInputElement>): void => onChange(event.target.checked ? checkedValue : uncheckedValue)}
       />
     );
   }
   if (field.kind === FieldKind.SELECT) {
-    const options: readonly (readonly [string, string])[] = field.options ?? [];
-    const isKnown: boolean = options.some(([optionValue]: readonly [string, string]): boolean => optionValue === value);
-    return (
-      <select
-        className={styles.select}
-        id={id}
-        aria-describedby={describedBy}
-        disabled={field.disabled}
-        value={value}
-        onChange={(event: ChangeEvent<HTMLSelectElement>): void => onChange(event.target.value)}
-      >
-        {isKnown ? null : <option value={value}>{value} (파일에 적힌 값)</option>}
-        {options.map(([optionValue, text]: readonly [string, string]): JSX.Element => (
-          <option key={optionValue} value={optionValue}>{text}</option>
-        ))}
-      </select>
-    );
+    return <SettingSelect field={field} id={id} value={value} describedBy={describedBy} onChange={changeText} />;
   }
   if (field.kind === FieldKind.MULTILINE) {
     return (
@@ -52,7 +43,7 @@ export function SettingInput({ field, id, value, describedBy, onChange }: Settin
         aria-describedby={describedBy}
         placeholder={getPlaceholder(field)}
         value={value}
-        onChange={(event: ChangeEvent<HTMLTextAreaElement>): void => onChange(event.target.value)}
+        onChange={changeText}
       />
     );
   }
@@ -66,7 +57,7 @@ export function SettingInput({ field, id, value, describedBy, onChange }: Settin
           aria-describedby={describedBy}
           placeholder={getPlaceholder(field)}
           value={value}
-          onChange={(event: ChangeEvent<HTMLInputElement>): void => onChange(event.target.value)}
+          onChange={changeText}
         />
         {field.unit === undefined ? null : <span className={styles.unit}>{field.unit}</span>}
       </span>
@@ -78,7 +69,7 @@ export function SettingInput({ field, id, value, describedBy, onChange }: Settin
       aria-describedby={describedBy}
       placeholder={getPlaceholder(field)}
       value={value}
-      onChange={(event: ChangeEvent<HTMLInputElement>): void => onChange(event.target.value)}
+      onChange={changeText}
     />
   );
 }

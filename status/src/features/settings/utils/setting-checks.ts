@@ -1,5 +1,8 @@
+const POSITIVE_INTEGER: RegExp = /^[1-9][0-9]*$/;
+const PLAIN_NUMBER: RegExp = /^\d+(\.\d+)?$/;
+
 export function checkPositiveInteger(value: string): string | null {
-  return value === "" || /^[1-9][0-9]*$/.test(value) ? null : "1 이상의 정수로 적어 주세요.";
+  return value === "" || POSITIVE_INTEGER.test(value) ? null : "1 이상의 정수로 적어 주세요.";
 }
 
 export function checkTimeZone(value: string): string | null {
@@ -15,12 +18,12 @@ export function checkTimeZone(value: string): string | null {
 }
 
 export function checkNonNegativeNumber(value: string): string | null {
-  return value === "" || /^\d+(\.\d+)?$/.test(value) ? null : "0 이상의 숫자로 적어 주세요. 예: 0.1";
+  return value === "" || PLAIN_NUMBER.test(value) ? null : "0 이상의 숫자로 적어 주세요. 예: 0.1";
 }
 
 export function checkRatio(value: string): string | null {
   if (value === "") {
     return null;
   }
-  return /^\d+(\.\d+)?$/.test(value) && Number(value) <= 1 ? null : "0 에서 1 사이 숫자로 적어 주세요. 예: 0.1";
+  return PLAIN_NUMBER.test(value) && Number(value) <= 1 ? null : "0 에서 1 사이 숫자로 적어 주세요. 예: 0.1";
 }

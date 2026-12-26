@@ -40,39 +40,42 @@ export function InstallCard({ restart }: InstallCardProps): JSX.Element {
     setIsRestarting(false);
   }
 
+  function confirmRestart(): void {
+    restart.mutate(undefined, { onSettled: closeConfirm });
+  }
+
   if (view.status === "pending") {
     return <QueryLoading />;
   }
   if (view.status === "error") {
     return <QueryErrorNotice error={view.error} />;
   }
-  const { check, workflows, unreadyCount, recheck } = view;
   return (
     <Section
       title="설치 점검"
       description="「선택」은 그 기능을 쓸 때만 있으면 돼요."
-      actions={getSummaryBadge(unreadyCount, check.hasSecret)}
+      actions={getSummaryBadge(view.unreadyCount, view.check.hasSecret)}
     >
       <ul className={styles.checks}>
-        {workflows.map((workflow: WorkflowCheck): JSX.Element => <WorkflowRow key={workflow.workflow.file} check={workflow} />)}
+        {view.workflows.map((workflow: WorkflowCheck): JSX.Element => <WorkflowRow key={workflow.workflow.file} check={workflow} />)}
         <CheckRow
           name="설정 파일"
           path=".github/claude.yml"
           detail="이 설정 화면에서 고친 값이 여기에 저장돼요."
-          tone={check.hasSettings ? StatusTone.OK : StatusTone.IDLE}
-          label={check.hasSettings ? "있음" : "없음 · 기본값으로 돌아요"}
+          tone={view.check.hasSettings ? StatusTone.OK : StatusTone.IDLE}
+          label={view.check.hasSettings ? "있음" : "없음 · 기본값으로 돌아요"}
         />
         <CheckRow
           name="claude 라벨"
           detail="이 라벨이 붙은 이슈만 엔진이 집어요."
-          tone={check.hasLabel ? StatusTone.OK : StatusTone.WAITING}
-          label={check.hasLabel ? "있음" : "없음"}
+          tone={view.check.hasLabel ? StatusTone.OK : StatusTone.WAITING}
+          label={view.check.hasLabel ? "있음" : "없음"}
         />
-        <SecretRow hasSecret={check.hasSecret} />
+        <SecretRow hasSecret={view.check.hasSecret} />
       </ul>
       <div className={styles.row}>
-        <Button onClick={recheck}>다시 점검</Button>
-        <Button data-variant={unreadyCount > 0 ? "primary" : undefined} disabled={restart.isPending} onClick={(): void => setIsRestarting(true)}>
+        <Button onClick={view.recheck}>다시 점검</Button>
+        <Button data-variant={view.unreadyCount > 0 ? "primary" : undefined} disabled={restart.isPending} onClick={(): void => setIsRestarting(true)}>
           {restart.isPending ? "띄우는 중…" : "엔진 재시작"}
         </Button>
         <span role="status" className={styles.done}>{restart.isSuccess ? "착수를 켜고 한 번 띄웠어요." : null}</span>
@@ -84,7 +87,7 @@ export function InstallCard({ restart }: InstallCardProps): JSX.Element {
             title="착수 워크플로를 켜고 한 번 띄울까요?"
             confirmLabel="재시작"
             isPending={restart.isPending}
-            onConfirm={(): void => restart.mutate(undefined, { onSettled: closeConfirm })}
+            onConfirm={confirmRestart}
             onClose={closeConfirm}
           >
             <p>착수 워크플로가 꺼져 있으면 켜고, 바로 한 번 실행해요. 멈춘 실행과 기다리는 이슈를 다시 살펴요.</p>

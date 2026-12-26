@@ -20,6 +20,13 @@ export interface BundleCardView {
   readonly importedText: string | null;
 }
 
+function makeImportedText(changedPaths: readonly string[] | undefined): string | null {
+  if (changedPaths === undefined) {
+    return null;
+  }
+  return changedPaths.length > 0 ? "가져온 설정을 커밋했어요." : "지금 설정과 같아서 바꾼 것이 없어요.";
+}
+
 export function useBundleCard(): BundleCardView {
   const [pendingBundle, setPendingBundle] = useState<Bundle | null>(null);
   const [readProblem, setReadProblem] = useState<string | null>(null);
@@ -51,11 +58,6 @@ export function useBundleCard(): BundleCardView {
     }
   }
 
-  let importedText: string | null = null;
-  if (importing.isSuccess) {
-    importedText = importing.data.length > 0 ? "가져온 설정을 커밋했어요." : "지금 설정과 같아서 바꾼 것이 없어요.";
-  }
-
   return {
     isExporting: exporting.isPending,
     exportError: exporting.error,
@@ -67,6 +69,6 @@ export function useBundleCard(): BundleCardView {
     confirmImport: confirmImport,
     isImporting: importing.isPending,
     importError: importing.error,
-    importedText: importedText,
+    importedText: makeImportedText(importing.data),
   };
 }
