@@ -8,9 +8,7 @@ function hasLabel(labels: readonly Label[], ...names: readonly string[]): boolea
   return labels.some((label: Label): boolean => names.includes(label.name));
 }
 
-/** 코드 수정을 요청할 수 없는 까닭입니다. 요청할 수 있으면 null 이에요. */
 export function codeRequestBlock(detail: IssueDetail): string | null {
-  // 엔진(dispatch)은 claude 라벨이 붙은 열린 이슈만 보고, 마지막 착수 뒤의 사람 코멘트를 정해진 수까지만 일꾼에게 넘긴다
   if (detail.issue.state !== "open") {
     return "닫힌 이슈라 요청을 보내도 Claude 가 읽지 않아요.";
   }
@@ -23,10 +21,7 @@ export function codeRequestBlock(detail: IssueDetail): string | null {
     : null;
 }
 
-/** 요청을 보낸 뒤에 엔진이 하는 일입니다. */
 export function afterCodeRequestText(detail: IssueDetail): string {
-  // 착수(dispatch)는 이 이슈가 작업 중이면 끝난 뒤에, 다른 이슈가 작업 중이거나 한도에 걸렸으면 그 뒤에 다시 착수한다.
-  // PR 의 테스트나 리뷰는 기다리지 않는다
   if (hasLabel(detail.issue.labels, EngineLabel.WORKING)) {
     return "Claude 가 지금 하는 작업을 마친 뒤에 다시 시작해서 고쳐요.";
   }

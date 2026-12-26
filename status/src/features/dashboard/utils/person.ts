@@ -7,10 +7,6 @@ import { type PersonWhy, personWhy } from "@/features/dashboard/utils/person-why
 import { isStopComment } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github/comment";
 
-// 사람이 확인해야 하는 일을 보여 주는 모든 화면이 이 파일의 표 하나를 쓴다(홈, 「지금」 줄, 사람 확인 필요, 이슈 목록, 이슈 머리).
-// 까닭마다 무슨 일 / 할 일 / 버튼을 정한다. 규칙은 DESIGN.md 의 「사람이 확인해야 하는 일을 보여 줄 때」에 있다.
-
-/** 할 일을 하러 가는 길입니다. 모두 이미 있는 화면과 동작이에요. */
 export enum PersonAction {
   REASON = "reason",
   TEST = "test",
@@ -20,32 +16,25 @@ export enum PersonAction {
   COMMENT = "comment",
   LOGS = "logs",
   SETTINGS = "settings",
-  // 테스트와 리뷰 다시 돌리기. PR 번호를 아는 이슈 화면에서만 버튼으로 나온다
   RERUN = "rerun",
 }
 
 export interface PersonGuide {
   readonly cause: PersonCause;
-  // 무슨 일인지 한 문장. 괄호 덧말, 라벨 이름, 개발 용어를 쓰지 않는다
   readonly what: string;
-  // 사람이 할 일 1~3단계
   readonly steps: readonly string[];
-  // 할 일을 하는 버튼. 앞의 것이 먼저 할 일이다
   readonly actions: readonly PersonAction[];
 }
 
 export interface PersonGuideOfDetail {
   readonly guide: PersonGuide;
-  // 엔진이 남긴 멈춘 이유. 남기지 않았으면 null
   readonly why: Comment | null;
-  // 그 이유와 역할의 결과 보고에서 뽑은 구체적인 까닭. 뽑지 못했으면 null 이고 화면은 why 원문을 보여 준다
   readonly reason: PersonWhy | null;
 }
 
 type GuideText = Omit<PersonGuide, "cause">;
 
 const COMMENT_RESTARTS: string = "이슈에 코멘트로 어떻게 할지 알려 줘요. 그러면 일꾼이 다시 시작해요.";
-// 횟수를 아는 화면(이슈 화면)은 이 말을 「3번」처럼 바꿔 쓴다
 const MANY_TIMES: string = "여러 번";
 
 const GUIDES: Record<PersonCause, GuideText> = {
@@ -154,7 +143,6 @@ const GUIDES: Record<PersonCause, GuideText> = {
   },
 };
 
-/** 버튼의 글자와 가는 곳입니다. RERUN 은 가는 곳이 없고 이슈 화면이 버튼으로 그려요. */
 export const PERSON_ACTION_TEXT: Record<PersonAction, string> = {
   [PersonAction.REASON]: "이유 보기",
   [PersonAction.TEST]: "테스트 결과 보기",
@@ -176,13 +164,6 @@ const TAB_OF_ACTION: Partial<Record<PersonAction, string>> = {
   [PersonAction.COMMENT]: "overview",
 };
 
-/**
- * 버튼이 가는 주소를 돌려줍니다.
- *
- * @param action - 할 일.
- * @param issueNumber - 이슈 번호.
- * @returns 대시보드 안의 주소. 가는 곳이 없는 동작(다시 돌리기)이면 null.
- */
 export function pathOfPersonAction(action: PersonAction, issueNumber: number): string | null {
   const tab: string | undefined = TAB_OF_ACTION[action];
   if (tab !== undefined) {
@@ -198,12 +179,6 @@ function guideOf(cause: PersonCause): PersonGuide {
   return { cause: cause, ...GUIDES[cause] };
 }
 
-/**
- * 사람이 할 일이 있는 상태면 무슨 일인지와 할 일을 돌려줍니다. 라벨만 보고 정하므로 코멘트를 읽기 전의 화면이 씁니다.
- *
- * @param state - 이슈의 단계와 진행 상태.
- * @returns 사람 확인, 병합 대기, 한도 대기면 그 안내. 그 밖에는 null.
- */
 export function personGuide(state: StageState): PersonGuide | null {
   if (state.progress === Progress.NEEDS_PERSON) {
     return guideOf(state.cause);
@@ -214,8 +189,7 @@ export function personGuide(state: StageState): PersonGuide | null {
   return state.progress === Progress.WAITING && state.stage === Stage.MERGE ? guideOf(PersonCause.MERGE) : null;
 }
 
-// 엔진이 남기는 멈춤 코멘트(⚠️)의 첫 줄로 까닭을 가린다. 위에서부터 먼저 맞는 것을 쓴다.
-// 문구는 엔진의 shared/lib.sh halt_pr 를 부르는 곳, shared/notify-failure, watch/watch 에 있다. 예전 문구도 GitHub 에 남아 있어 함께 읽는다
+// 엔진이 남기는 문구와 같아야 한다. 예전 문구도 GitHub 에 남아 있어 함께 읽는다.
 const STOP_PATTERNS: readonly (readonly [RegExp, PersonCause])[] = [
   [/^테스트가 (\d+)(?:회 실패|번 통과하지)/, PersonCause.TEST_ROUNDS],
   [/^리뷰(?:에서)? (\d+)(?:회 후에도|번 고쳐도)/, PersonCause.REVIEW_ROUNDS],
@@ -231,12 +205,6 @@ const STOP_PATTERNS: readonly (readonly [RegExp, PersonCause])[] = [
   [/끝까지 가지 못했어요|비교하지 못|push 하지 못했어요|올리지 못해/, PersonCause.CHECK_FAILED],
 ];
 
-/**
- * 멈춤 코멘트의 첫 줄로 까닭을 가리고 안내를 돌려줍니다. 몇 번 만에 멈췄는지 적혀 있으면 문장에 넣어요.
- *
- * @param body - 엔진이 남긴 ⚠️ 코멘트 본문.
- * @returns 아는 문구면 그 안내, 모르는 문구면 null.
- */
 export function guideOfStopComment(body: string): PersonGuide | null {
   const firstLine: string = (body.split("\n")[0] ?? "").replace(/^(?:⚠️|\s)+/u, "");
   for (const [pattern, cause] of STOP_PATTERNS) {
@@ -249,19 +217,10 @@ export function guideOfStopComment(body: string): PersonGuide | null {
   return null;
 }
 
-/** 일꾼의 실행 결과 보고 첫머리. 개요 화면도 이 값으로 마지막 보고를 찾는다 */
 export const RESULT_START: string = "🤖 Claude 실행 결과";
 const QUESTION_START: string = "❓";
 const LIMIT_START: string = "⏸";
 
-/**
- * 코멘트를 읽은 화면의 안내입니다. 엔진이 남긴 코멘트를 읽어 까닭을 더 좁히고, 구체적인 까닭과 그 코멘트를 「왜」로 함께 돌려줍니다.
- * 마지막 실행 결과보다 먼저 남은 멈춤 코멘트는 지난 일이라 쓰지 않아요.
- *
- * @param state - 이슈의 단계와 진행 상태.
- * @param comments - 이슈와 PR 의 코멘트. 오래된 것부터.
- * @returns 사람이 할 일이 있으면 안내, 구체적인 까닭, 이유 코멘트. 없으면 null.
- */
 export function personGuideOfDetail(state: StageState, comments: readonly Comment[]): PersonGuideOfDetail | null {
   const guide: PersonGuide | null = personGuide(state);
   if (guide === null) {

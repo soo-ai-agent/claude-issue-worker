@@ -120,10 +120,8 @@ test("활동 코멘트는 숨은 표시로 실행과 짝짓고, 표시가 없으
   const review: Comment = note(2, "2026-01-01T00:02:20Z");
   expect(activityLines(work)).toEqual(["→ Read  a.ts"]);
   expect(activityMark(work)).toEqual({ run: 1, total: 41 });
-  // 리뷰가 나중에 남긴 코멘트가 있어도 도는 일꾼의 것을 고른다
   expect(activityOfRun([work, review], run(1, "2026-01-01T00:00:00Z"))).toBe(work);
   expect(activityOfRun([work, review], null)).toBe(review);
-  // 예전 엔진의 표시 없는 코멘트: 실행 전 것은 지난 실행의 기록이다
   const old: Comment = note(null, "2026-01-01T00:00:20Z");
   expect(activityOfRun([old], run(3, "2026-01-01T00:01:00Z"))).toBeUndefined();
   expect(activityOfRun([old], run(3, "2026-01-01T00:00:00Z"))).toBe(old);

@@ -10,7 +10,6 @@ import { Progress } from "@/features/dashboard/types/progress";
 import type { Comment } from "@/types/github/comment";
 
 let minute: number = 0;
-// 뒤에 만든 코멘트일수록 늦은 시각을 받는다
 function comment(body: string): Comment {
   minute += 1;
   return { body: body, created_at: `2026-12-24T08:${String(minute).padStart(2, "0")}:00Z`, html_url: `https://github.invalid/c${minute}` } as Comment;
@@ -19,7 +18,6 @@ function comment(body: string): Comment {
 const HALTED: StageState = { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.HALTED };
 const NOT_STARTED: StageState = { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.NOT_STARTED };
 
-// 샌드박스 PR #32 의 테스터 보고를 본뜬 것. 판정 줄은 엔진이 빼고 올린다
 const TEST_REPORT: Comment = comment(`## 🧪 Claude 테스트 — ⚠️ 실행 불가
 
 
@@ -50,7 +48,6 @@ const TEST_REPORT: Comment = comment(`## 🧪 Claude 테스트 — ⚠️ 실행
 ## 테스트 명령
 
 \`npm test\` 종료 코드 0.`);
-// 예전 형식: 「왜」 줄이 없고 판정 낱말을 첫 줄에 적었다(샌드박스 PR #32 에 남아 있는 것)
 const OLD_STOP: Comment = comment("⚠️ 테스터가 통과/실패를 판정하지 못했어요 (판정: BLOCKED). 사람이 확인해 주세요.\n로그: https://github.invalid/runs/1");
 
 test("예전 형식의 멈춤 코멘트는 테스터 보고에서 확인하지 못한 것을 찾아 까닭으로 보여 준다", () => {
@@ -105,7 +102,6 @@ test("리뷰는 남은 고칠 점을 앞의 세 줄만 보여 주고 나머지�
   expect(reason).toMatchObject({ text: null, itemsTitle: "남은 고칠 점", more: 2, tab: "review", url: review.html_url });
   expect(reason?.items.slice(0, 2)).toEqual(["`a.ts:1` 첫째", "`a.ts:2` 둘째"]);
   expect(reason?.items[2]).toHaveLength(161);
-  // 판단하지 못한 리뷰는 「확인하지 못한 것」을 본다. "없음" 은 항목이 아니다
   expect(personWhy(PersonCause.REVIEW_UNKNOWN, comment("⚠️ 리뷰어가 통과인지 판단하지 못했어요."), [review])).toBeNull();
 });
 
@@ -121,7 +117,6 @@ test("검사 이름과 파일 이름은 멈춤 코멘트에서 읽는다. 예전
 });
 
 test("바꾼 것 없이 끝난 일꾼은 결과 보고의 「못 한 것」을 까닭으로 보여 준다", () => {
-  // 샌드박스 이슈 #31 의 일꾼 보고를 본뜬 것
   const result: Comment = comment("🤖 Claude 실행 결과 (노드: code):\n\n## 한 일\n- 확인만 했어요.\n\n## 못 한 것\n- **설치와 빌드:** 명령 실행 승인을 요구해 실행되지 않았어요.\n- **화면 확인:** 앱을 띄우지 않았어요.\n    - 들여 쓴 줄\n\n## 바뀐 코드\n\n- 목록이 아님");
   expect(personGuideOfDetail(NOT_STARTED, [result])).toMatchObject({
     guide: { cause: PersonCause.NO_CHANGE },

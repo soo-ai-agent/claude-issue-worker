@@ -15,7 +15,6 @@ function card(number: number, state: IssueCard["state"]): IssueCard {
 test("주소의 단계 이름은 흐름에 있는 단계만 받는다", () => {
   expect(flowStageOf("work")).toBe(Stage.WORK);
   expect(flowStageOf("closed")).toBe(Stage.CLOSED);
-  // 사람 확인은 흐름 밖 단계라 따로 있는 「사람 확인 필요」 화면이 맡는다
   expect(flowStageOf("person")).toBeNull();
   expect(flowStageOf("없는단계")).toBeNull();
   expect(flowStageOf(undefined)).toBeNull();

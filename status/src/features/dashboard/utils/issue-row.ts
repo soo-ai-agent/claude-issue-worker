@@ -5,7 +5,6 @@ import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import { PERSON_ACTION_TEXT, type PersonAction, type PersonGuide, pathOfPersonAction } from "@/features/dashboard/utils/person";
 import { stageSentence } from "@/features/dashboard/utils/stage";
 
-/** 이슈 목록의 한 줄을 만듭니다. 사람이 할 일이 있는 줄은 홈의 「내가 할 일」과 같은 문장을 쓰고, 먼저 할 일로 가는 길을 맨 앞에 둬요. */
 export function issueRowOf(card: IssueCard, guide: PersonGuide | null): IssueRowView {
   return {
     card: card,

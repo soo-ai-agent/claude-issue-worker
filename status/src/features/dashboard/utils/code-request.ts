@@ -2,33 +2,26 @@ import type { Comment } from "@/types/github/comment";
 import { diffLineKind } from "@/utils/diff-lines";
 import type { LineRange } from "@/utils/line-range";
 
-/** 코드 수정 요청 코멘트의 첫 줄입니다. 엔진(work/work)의 일꾼 지시문이 같은 글자를 찾아요. */
+// 엔진의 일꾼 지시문이 이 글자를 그대로 찾는다.
 export const CODE_REQUEST_TITLE: string = "✏️ 코드 수정 요청";
 
-// 엔진(dispatch/github.py 의 MAX_COMMENT_LENGTH)은 코멘트 하나를 2000자까지만 일꾼에게 넘긴다.
-// 요청 글이 잘리지 않게, 고른 코드는 머리(파일 경로 포함)와 요청 글을 뺀 나머지 길이만 쓴다
+// 엔진(dispatch/github.py)은 코멘트마다 앞의 2000자만 일꾼에게 넘긴다.
 const COMMENT_MAX_LENGTH: number = 2000;
 export const REQUEST_TEXT_MAX: number = 600;
 const EXCERPT_MAX_LINES: number = 40;
 const EXCERPT_MAX_LENGTH: number = 900;
 const EXCERPT_LINE_MAX: number = 160;
-// 엔진(dispatch/github.py 의 MAX_NEW_HUMAN_COMMENTS_IN_PROMPT)은 마지막 착수 뒤의 사람 코멘트를 이만큼까지만 일꾼에게 넘긴다
+// 엔진(dispatch/github.py)은 마지막 착수 뒤의 사람 코멘트를 20개까지만 일꾼에게 넘긴다.
 export const PENDING_REQUESTS_MAX: number = 20;
-// 고른 범위 가운데 화면에 없는 줄(diff 의 구간 사이)이 빠진 자리
 export const GAP_LINE: string = "⋯";
 
-/** 화면에 그리는 코드 한 줄입니다. */
 export interface CodeRow {
-  // 화면에 보이는 글. diff 는 줄 머리의 +, - 를 그대로 둔다
   readonly text: string;
-  // 요청에 싣는 코드. diff 는 줄 머리 글자를 뗀다
   readonly code: string;
-  // 파일에서 몇 번째 줄인지. 뺀 줄과 구간 머리처럼 지금 파일에 없는 줄은 null 이라 고를 수 없다
   readonly line: number | null;
   readonly kind: "add" | "del" | "hunk" | "ctx";
 }
 
-/** GitHub 이 준 patch(바뀐 줄 묶음)를 줄마다 나누고, 바뀐 뒤 파일의 줄 번호를 붙입니다. */
 export function rowsOfPatch(patch: string): CodeRow[] {
   let next: number = 0;
   return patch.split("\n").map((text: string): CodeRow => {
@@ -36,13 +29,11 @@ export function rowsOfPatch(patch: string): CodeRow[] {
     if (kind === "hunk") {
       next = Number(/^@@ -\d+(?:,\d+)? \+(\d+)/.exec(text)?.[1] ?? 0);
     }
-    // "\ No newline at end of file" 은 파일의 줄이 아니다
     const isLine: boolean = (kind === "add" || kind === "ctx") && !text.startsWith("\\");
     return { text: text, code: text.slice(1), line: isLine ? next++ : null, kind: kind };
   });
 }
 
-/** 줄 번호를 눌렀을 때의 새 범위입니다. extend(Shift)면 먼저 고른 줄부터 이 줄까지예요. */
 export function rangeAfterPick(current: LineRange | null, line: number, extend: boolean): LineRange {
   if (!extend || current === null) {
     return { start: line, end: line };
@@ -50,7 +41,6 @@ export function rangeAfterPick(current: LineRange | null, line: number, extend: 
   return { start: Math.min(current.start, line), end: Math.max(current.start, line) };
 }
 
-/** 범위 안에서 지금 파일에 있는 줄의 코드만 고릅니다. 줄 번호가 건너뛰는 자리(diff 의 구간 사이)에는 「⋯」 줄을 넣어요. */
 export function codeOfRange(rows: readonly CodeRow[], range: LineRange): string[] {
   const code: string[] = [];
   let previous: number | null = null;
@@ -69,11 +59,10 @@ export function codeOfRange(rows: readonly CodeRow[], range: LineRange): string[
 
 export interface Excerpt {
   readonly lines: readonly string[];
-  // 가운데에서 뺀 줄 수. 0 이면 다 실었다
   readonly omitted: number;
 }
 
-// 이모지처럼 두 칸을 쓰는 글자의 가운데에서 끊지 않는다
+// 이모지는 글자 두 칸을 써서 가운데를 자르면 깨진다.
 function clip(text: string, max: number): string {
   const cut: string = text.slice(0, max);
   return /[\uD800-\uDBFF]$/.test(cut) ? cut.slice(0, -1) : cut;
@@ -83,11 +72,9 @@ function clipLine(line: string): string {
   return line.length > EXCERPT_LINE_MAX ? `${clip(line, EXCERPT_LINE_MAX)}…` : line;
 }
 
-/** 고른 코드가 길면 앞과 뒤만 남깁니다. 줄 수와 글자 수(maxLength) 둘 다 넘지 않게 줄여요. 적어도 한 줄은 남겨요. */
 export function excerptOf(lines: readonly string[], maxLength: number = EXCERPT_MAX_LENGTH): Excerpt {
   const clipped: string[] = lines.map(clipLine);
 
-  // 앞뒤로 keep 줄만 남겼을 때의 글자 수
   function lengthOf(kept: number): number {
     return [...clipped.slice(0, Math.ceil(kept / 2)), ...clipped.slice(clipped.length - Math.floor(kept / 2))].join("\n").length;
   }
@@ -106,13 +93,13 @@ export function excerptOf(lines: readonly string[], maxLength: number = EXCERPT_
   };
 }
 
-// 엔진의 shared/diff-report.js fenceFor 와 같은 방식: 본문의 가장 긴 백틱 줄보다 길게 쳐서 코드가 울타리를 닫지 못하게 한다
+// 코드 안의 백틱이 코드 블록을 먼저 닫지 못하게 더 길게 친다.
 function fenceFor(body: string, shortest: number): string {
   const longest: number = Math.max(shortest - 1, ...(body.match(/`+/g) ?? []).map((run: string): number => run.length));
   return "`".repeat(longest + 1);
 }
 
-// 엔진과 대시보드는 코멘트 속 <!-- claude-… --> 표식을 읽는다. 코드나 요청 글에 든 것이 표식으로 읽히지 않게 사이에 폭 없는 글자를 끼운다
+// 엔진이 코드나 요청 글 속의 <!-- claude-… --> 를 제 표식으로 읽지 못하게 한다.
 function plain(text: string): string {
   return text.replaceAll("<!--", "<!\u200b--");
 }
@@ -120,21 +107,12 @@ function plain(text: string): string {
 export interface CodeRequest {
   readonly path: string;
   readonly range: LineRange;
-  // 줄 번호를 센 기준. 커밋의 짧은 번호이거나 "기본 브랜치"
   readonly base: string;
-  // 고른 코드. 줄마다 하나
   readonly lines: readonly string[];
-  // 사람이 적은 요청
   readonly text: string;
 }
 
-/**
- * 이슈에 남길 코드 수정 요청 코멘트를 만듭니다. 사람이 읽기 쉽고 일꾼이 파일과 줄을 찾을 수 있는 꼴이에요.
- *
- * 고른 코드와 요청 글이 울타리나 표식을 흉내 내도 형식이 깨지지 않습니다. 전체는 엔진이 넘기는 2000자 안에 들어요.
- */
 export function buildCodeRequest(request: CodeRequest): string {
-  // 경로의 줄바꿈은 머리 줄을 끊으므로 빈칸으로 바꾼다
   const path: string = plain(request.path.replace(/\s+/g, " "));
   const base: string = plain(request.base.replace(/\s+/g, " "));
   const range: string = request.range.start === request.range.end
@@ -152,7 +130,6 @@ export function buildCodeRequest(request: CodeRequest): string {
   ];
   const text: string = plain(clip(request.text.trim(), REQUEST_TEXT_MAX));
   const note: string = `_(고른 코드가 길어 앞뒤만 실었어요. 전체는 파일의 ${range}번째 줄이에요.)_`;
-  // 울타리 두 줄, 가운데 줄임 줄, 「요청:」 둘레의 줄바꿈의 몫으로 100자를 남긴다
   const room: number = COMMENT_MAX_LENGTH - head.join("\n").length - note.length - text.length - 100;
   const excerpt: Excerpt = excerptOf(request.lines.map(plain), Math.min(EXCERPT_MAX_LENGTH, room));
   const code: string = excerpt.lines.join("\n");
@@ -170,14 +147,12 @@ export function buildCodeRequest(request: CodeRequest): string {
   ].join("\n");
 }
 
-/** 보낸 코드 수정 요청 하나입니다. 코멘트에서 읽은 글이라 화면에는 글로만 그려요. */
 export interface SentCodeRequest {
   readonly path: string;
   readonly range: LineRange;
   readonly text: string;
   readonly createdAt: string;
   readonly url: string;
-  // 이 요청 뒤에 「🤖 착수했어요」 코멘트가 있는지. 엔진이 그 실행에서 이 요청을 읽었다는 보장은 아니다
   readonly hasStartAfter: boolean;
 }
 
@@ -187,7 +162,6 @@ interface ParsedCodeRequest {
   readonly text: string;
 }
 
-/** 코멘트 본문이 코드 수정 요청 꼴이면 파일, 줄, 요청 글을 읽습니다. 아니면 null 이에요. */
 export function parseCodeRequest(body: string): ParsedCodeRequest | null {
   const lines: string[] = body.replaceAll("\r\n", "\n").split("\n");
   if (lines[0] !== CODE_REQUEST_TITLE) {
@@ -195,7 +169,6 @@ export function parseCodeRequest(body: string): ParsedCodeRequest | null {
   }
   const path: string | undefined = /^- 파일: (`+)(.+)\1$/.exec(lines[2] ?? "")?.[2];
   const range: RegExpExecArray | null = /^- 줄: (\d+)(?:~(\d+))?$/.exec(lines[3] ?? "");
-  // 울타리는 여는 줄과 글자 수가 같은 줄에서만 닫힌다. 그 뒤의 "요청:" 줄부터가 요청 글이다
   const open: number = lines.findIndex((line: string): boolean => /^`{4,}$/.test(line));
   const close: number = open === -1 ? -1 : lines.indexOf(lines[open], open + 1);
   const textStart: number = close === -1 ? -1 : lines.indexOf("요청:", close + 1);
@@ -210,11 +183,9 @@ export function parseCodeRequest(body: string): ParsedCodeRequest | null {
   return { path: path, range: { start: start, end: end }, text: lines.slice(textStart + 1).join("\n").trim() };
 }
 
-// 엔진은 저장소를 고칠 권한이 있는 사람의 코멘트만 읽는다. GitHub 이 코멘트마다 알려 주는 관계 가운데 그럴 수 있는 것들이다.
-// 권한 자체는 아니라서(읽기만 하는 협력자도 있다) 어림이지만, 지나가던 사람이 같은 꼴로 쓴 코멘트는 걸러진다
+// 저장소를 고칠 수 없는 사람이 같은 모양으로 쓴 코멘트를 거른다. 엔진도 이런 코멘트는 읽지 않는다.
 const TRUSTED_ASSOCIATIONS: readonly string[] = ["OWNER", "MEMBER", "COLLABORATOR"];
 
-/** 이슈 코멘트 가운데 저장소 사람이 남긴 코드 수정 요청만 골라 최근 것부터 돌려줍니다. */
 export function codeRequestsOf(comments: readonly Comment[]): SentCodeRequest[] {
   const requests: SentCodeRequest[] = [];
   comments.forEach((comment: Comment, index: number): void => {

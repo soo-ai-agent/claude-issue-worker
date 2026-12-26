@@ -4,19 +4,12 @@ import { Progress } from "@/features/dashboard/types/progress";
 import { MODULE_TEXT } from "@/features/dashboard/utils/stage";
 import { StatusTone } from "@/types/status-tone";
 
-/** 홈 맨 위의 한 문장 판정입니다. 사람이 먼저 알아야 할 것부터 고릅니다. */
 export interface HomeHeadline {
   readonly tone: StatusTone;
   readonly label: string;
   readonly text: string;
 }
 
-/**
- * 지금 전체 상태를 한 문장으로 고릅니다. 꺼짐 → 한도 → 사람 확인 → 도는 중 → 대기 → 쉼 순으로 먼저 걸리는 것을 씁니다.
- *
- * @param cards - 보드의 이슈 카드.
- * @param isAutomationOn - 착수 워크플로가 켜져 있는지. 모르면 null.
- */
 export function homeHeadline(cards: readonly IssueCard[], isAutomationOn: boolean | null): HomeHeadline {
   const open: IssueCard[] = cards.filter((card: IssueCard): boolean => card.state.stage !== Stage.CLOSED);
   const queued: number = open.filter((card: IssueCard): boolean => card.state.stage === Stage.QUEUE).length;

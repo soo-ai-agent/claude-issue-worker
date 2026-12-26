@@ -1,7 +1,6 @@
 import { EngineLabel } from "@/config/engine";
 import { StatusTone } from "@/types/status-tone";
 
-/** 엔진 라벨마다의 배지 색입니다. */
 export const TONE_BY_LABEL: Record<EngineLabel, StatusTone> = {
   [EngineLabel.CLAUDE]: StatusTone.IDLE,
   [EngineLabel.SENT]: StatusTone.IDLE,

@@ -8,17 +8,11 @@ import type { Thread } from "@/types/thread";
 import type { Turn } from "@/types/turn";
 import { TurnState } from "@/types/turn-state";
 
-/** 이슈 초안 대화가 어디까지 왔는지입니다. */
 export enum DraftState {
-  // Claude 가 답하는 중이거나 실행이 줄 서 있다. 이때 지우면 실행이 끝날 때 기록이 되살아난다
   ANSWERING = "answering",
-  // 마지막 차례가 실패했거나 중간에 멈췄다
   STOPPED = "stopped",
-  // 아직 완료 기준이 있는 초안이 없다. Claude 가 되묻는 중
   ASKING = "asking",
-  // 완료 기준이 있는 초안이 있어 이슈로 맡길 수 있다
   READY = "ready",
-  // 이 대화로 이슈를 만들었다
   FILED = "filed",
 }
 
@@ -38,7 +32,6 @@ export const DRAFT_STATE_TONE: Record<DraftState, StatusTone> = {
   [DraftState.FILED]: StatusTone.DONE,
 };
 
-/** 초안 대화를 여는 주소입니다. 새 이슈 화면이 ?thread= 로 그 대화를 이어 갑니다. */
 export function draftThreadPath(id: string): string {
   return `${NEW_ISSUE_PATH}?thread=${id}`;
 }
@@ -68,7 +61,6 @@ export function summarizeDraft(thread: Thread, runs: readonly WorkflowRun[], now
         : checklist > 0 ? DraftState.READY : DraftState.ASKING;
   return {
     id: thread.id,
-    // 초안을 받았으면 초안 제목, 아니면 처음 한 말로 부른다
     label: draft?.title ?? (thread.title || spokenPart(thread.turns[0]?.prompt ?? "")),
     state: state,
     checklist: checklist,
@@ -78,7 +70,6 @@ export function summarizeDraft(thread: Thread, runs: readonly WorkflowRun[], now
   };
 }
 
-/** 차례가 있는 대화만 최근 순으로 요약합니다. */
 export function summarizeDrafts(threads: readonly Thread[], runs: readonly WorkflowRun[], now: number): DraftSummary[] {
   return threads
     .filter((thread: Thread): boolean => thread.turns.length > 0)
@@ -86,14 +77,12 @@ export function summarizeDrafts(threads: readonly Thread[], runs: readonly Workf
     .toSorted((a: DraftSummary, b: DraftSummary): number => b.lastAt.localeCompare(a.lastAt));
 }
 
-/** 초안 대화 목록에서 고를 수 있는 보기입니다. */
 export enum DraftFilter {
   OPEN = "open",
   FILED = "filed",
   ALL = "all",
 }
 
-/** 이 보기에 드는 대화만 고릅니다. */
 export function filterDrafts(summaries: readonly DraftSummary[], filter: DraftFilter): DraftSummary[] {
   if (filter === DraftFilter.ALL) {
     return [...summaries];

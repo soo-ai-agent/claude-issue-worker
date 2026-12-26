@@ -32,7 +32,6 @@ test("실행 이름 끝의 issue/PR 번호로 이슈의 실행을 가린다", ()
   expect(runBelongsToIssue(workRun, 5, [])).toBe(true);
   expect(runBelongsToIssue(workRun, 50, [])).toBe(false);
   expect(runBelongsToIssue(testRun, 5, [10])).toBe(true);
-  // PR 번호 10 은 이슈 번호 10 이 아니다
   expect(runBelongsToIssue(testRun, 10, [])).toBe(false);
   expect(runBelongsToIssue(dispatchRun, 5, [])).toBe(false);
 });
@@ -89,7 +88,6 @@ test("도는 실행은 이 이슈와 그 PR 의 끝나지 않은 역할 실행�
   });
   expect(unfinishedRunOfDetail(detail([done, other, review], true))).toBe(review);
   expect(unfinishedRunOfDetail(detail([done, other, review], false))).toBeNull();
-  // 같은 브랜치의 다음 실행이 뒤에서 기다리면 도는 실행을 고른다
   const working: WorkflowRun = { ...done, id: 2, status: "in_progress" };
   const waiting: WorkflowRun = { ...done, id: 3, status: "queued" };
   expect(unfinishedRunOfDetail(detail([waiting, working], false))).toBe(working);

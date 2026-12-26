@@ -62,7 +62,6 @@ test("목록, 「지금」 줄, 이슈 머리의 한 문장은 표의 「무슨 
   expect(stageSentence(LIMITED)).toBe("사용량 한도에 걸려 쉬고 있어요.");
 });
 
-// [엔진이 남기는 첫 줄, 까닭, 화면의 무슨 일]. 예전 문구와 지금 문구를 함께 둔다
 const STOP_CASES: readonly (readonly [string, PersonCause, string])[] = [
   ["⚠️ 테스트가 3회 실패해 자동 재작업을 멈춰요. 사람이 확인해 주세요.", PersonCause.TEST_ROUNDS, "테스트가 3번 통과하지 못해 멈췄어요."],
   ["⚠️ 테스트가 3번 통과하지 못해 멈췄어요.", PersonCause.TEST_ROUNDS, "테스트가 3번 통과하지 못해 멈췄어요."],

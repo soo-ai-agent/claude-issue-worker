@@ -40,7 +40,6 @@ const ACTOR_BY_COMMENT_START: readonly (readonly [string, Actor])[] = [
   ["❓", Actor.DISPATCH],
   ["🤖", Actor.WORKER],
   [TEST_START, Actor.TESTER],
-  // Eval 보고
   ["## 🧪", Actor.ENGINE],
   ["## 🔍", Actor.REVIEWER],
   ["⚠️", Actor.ENGINE],
@@ -106,12 +105,6 @@ function commitEvent(commit: Commit, issueNumber: number, testRuns: readonly Wor
   };
 }
 
-/**
- * 이슈 하나와 그 PR 의 라벨, 코멘트, 커밋을 타임라인 줄로 만듭니다.
- *
- * @param detail - 이슈 화면이 읽은 것.
- * @returns 타임라인 줄. 순서는 정하지 않습니다.
- */
 export function issueTimelineEvents(detail: IssueDetail): TimelineEvent[] {
   const issueNumber: number = detail.issue.number;
   const prNumbers: number[] = pullRequestNumbers(detail.pullRequest);
@@ -129,12 +122,6 @@ export function issueTimelineEvents(detail: IssueDetail): TimelineEvent[] {
   return events;
 }
 
-/**
- * 저장소 전체의 라벨, 코멘트, 실패한 실행, 작업 중인 브랜치의 커밋을 타임라인 줄로 만듭니다.
- *
- * @param source - 타임라인 화면이 읽은 것.
- * @returns 타임라인 줄. 순서는 정하지 않습니다.
- */
 export function repositoryTimelineEvents(source: TimelineSource): TimelineEvent[] {
   const events: TimelineEvent[] = [];
   for (const record of source.labelEvents) {
@@ -167,12 +154,6 @@ export function repositoryTimelineEvents(source: TimelineSource): TimelineEvent[
   return events;
 }
 
-/**
- * 타임라인 줄을 최신순으로 늘어놓고 날짜별로 묶습니다.
- *
- * @param events - 타임라인 줄.
- * @returns 최신 날짜가 앞에 오는 묶음.
- */
 export function timelineDays(events: readonly TimelineEvent[]): TimelineDay[] {
   const newestFirst: TimelineEvent[] = events.toSorted((left: TimelineEvent, right: TimelineEvent): number =>
     right.at.localeCompare(left.at));

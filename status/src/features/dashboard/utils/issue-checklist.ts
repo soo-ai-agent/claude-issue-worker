@@ -4,7 +4,6 @@ import { doneChecklist } from "@/features/dashboard/utils/checklist";
 import type { IssueDetail } from "@/types/issue-detail";
 import { isPersonComment } from "@/utils/comment-kind";
 
-/** 엔진처럼 본문을 먼저 보고, 없으면 사람이 코멘트로 단 완료 기준을 최신 것부터 봅니다. */
 export function checklistOfIssue(detail: IssueDetail): IssueChecklist {
   const fromBody: string[] = doneChecklist(detail.issue.body ?? "");
   if (fromBody.length > 0) {
