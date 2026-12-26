@@ -1,5 +1,4 @@
 import { Criterion } from "@/features/eval/types/criterion";
-import type { CriterionScores } from "@/features/eval/types/criterion-scores";
 import { Grade } from "@/features/eval/types/grade";
 import { KpiKey } from "@/features/eval/types/kpi-key";
 import { MetricUnit } from "@/features/eval/types/metric-unit";
@@ -41,6 +40,10 @@ export function getCriterionLabel(criterion: string): string {
   return CRITERION_LABELS[criterion as Criterion] ?? criterion;
 }
 
+export function isRatio(unit: MetricUnit): boolean {
+  return unit === MetricUnit.PERCENT || unit === MetricUnit.SCORE;
+}
+
 interface Amount {
   readonly amount: number;
   readonly text: string;
@@ -71,6 +74,13 @@ export function makeValueText(value: number | null, unit: MetricUnit): string {
   return value === null ? "-" : makeAmount(value, unit).text;
 }
 
+const DELTA_SUFFIX: Record<MetricUnit, string> = {
+  [MetricUnit.PERCENT]: "p",
+  [MetricUnit.SCORE]: "점",
+  [MetricUnit.SECONDS]: "",
+  [MetricUnit.USD]: "",
+};
+
 export function makeDeltaText(now: number | null, before: number | null, unit: MetricUnit): string {
   if (now === null || before === null) {
     return "";
@@ -79,8 +89,7 @@ export function makeDeltaText(now: number | null, before: number | null, unit: M
   if (amount === 0) {
     return "±0";
   }
-  const suffix: string = unit === MetricUnit.PERCENT ? "p" : unit === MetricUnit.SCORE ? "점" : "";
-  return `${now > before ? "▲" : "▼"}${text}${suffix}`;
+  return `${now > before ? "▲" : "▼"}${text}${DELTA_SUFFIX[unit]}`;
 }
 
 // GitHub 이슈 본문은 65536자까지 받는다
@@ -99,10 +108,6 @@ export function makeChangeText(now: number | null | undefined, before: number | 
     return "±0";
   }
   return points > 0 ? `+${points}%p` : `${points}%p`;
-}
-
-export function getScore(scores: CriterionScores, criterion: Criterion): number | null {
-  return scores[criterion] ?? null;
 }
 
 export function makeFixIssue(skill: string, failureLog: string): NewIssue {

@@ -7,7 +7,7 @@ import { EvalSourceKind } from "@/features/eval/types/eval-source-kind";
 import type { EvalSummary } from "@/features/eval/types/eval-summary";
 import type { MatrixColumn } from "@/features/eval/types/matrix-column";
 import type { RateRow } from "@/features/eval/types/rate-row";
-import { CRITERIA, makeColumns, getPointCriterionScore, compareCases, isSameCondition, countRegressions } from "@/features/eval/utils/compare";
+import { CRITERIA, makeColumns, getCriterionScore, compareCases, isSameCondition, countRegressions } from "@/features/eval/utils/compare";
 import { getResultPath, getSourceLabel } from "@/features/eval/utils/source";
 
 export function makeComparison(skill: string, candidate: EvalSummary, candidateSource: EvalSource, baseline: EvalSummary | null, baselineSource: EvalSource | null): Comparison {
@@ -19,8 +19,8 @@ export function makeComparison(skill: string, candidate: EvalSummary, candidateS
   const axes: RateRow[] = CRITERIA
     .map((criterion: Criterion): RateRow => ({
       name: criterion,
-      now: getPointCriterionScore(candidate, criterion),
-      before: comparableBaseline === null ? null : getPointCriterionScore(comparableBaseline, criterion),
+      now: getCriterionScore(candidate.criteria, criterion),
+      before: comparableBaseline === null ? null : getCriterionScore(comparableBaseline.criteria, criterion),
     }))
     .filter((row: RateRow): boolean => row.now !== null || row.before !== null);
   return {

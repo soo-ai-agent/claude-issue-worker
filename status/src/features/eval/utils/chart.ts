@@ -62,10 +62,10 @@ function round(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-export function spreadLabels(ys: readonly number[], gap: number): number[] {
-  const order: number[] = ys.map((_: number, index: number): number => index).sort((a: number, b: number): number => ys[a] - ys[b]);
-  const spread: number[] = [...ys];
-  for (let position = 1; position < order.length; position += 1) {
+export function spreadLabels(labelYs: readonly number[], gap: number): number[] {
+  const order: number[] = [...labelYs.keys()].sort((left: number, right: number): number => labelYs[left] - labelYs[right]);
+  const spread: number[] = [...labelYs];
+  for (let position: number = 1; position < order.length; position += 1) {
     const above: number = spread[order[position - 1]];
     spread[order[position]] = Math.max(spread[order[position]], above + gap);
   }

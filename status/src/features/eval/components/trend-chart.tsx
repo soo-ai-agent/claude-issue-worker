@@ -4,18 +4,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import type { EvalPoint } from "@/features/eval/types/eval-point";
 import { MetricUnit } from "@/features/eval/types/metric-unit";
 import type { TrendSeries } from "@/features/eval/types/trend-series";
-import { RATIO_RANGE, makeLinePoints, makeLinePath, type Point, spreadLabels } from "@/features/eval/utils/chart";
 import { makeValueText } from "@/features/eval/utils/eval";
-import { makeTrendColumnTitle, makeTrendSeries } from "@/features/eval/utils/trend";
+import { TREND_HEIGHT, TREND_INSET, TREND_PLOT_WIDTH, type TrendLine, getPointLabelAnchor, getTrendXs, getTrendY, isLabeledPoint, makeTrendColumnTitle, makeTrendLines, makeTrendSeries } from "@/features/eval/utils/trend";
 import styles from "./trend-chart.module.css";
 
 const WIDTH: number = 520;
-const HEIGHT: number = 200;
-const PLOT_WIDTH: number = 400;
-const INSET: number = 10;
 const AXIS_LABEL_WIDTH: number = 36;
-const LABEL_GAP: number = 18;
-const MAX_LABELED_POINTS: number = 5;
 const GRID: readonly number[] = [0, 0.5, 1];
 
 export function TrendChart({ points }: { readonly points: readonly EvalPoint[] }): JSX.Element {
@@ -23,54 +17,42 @@ export function TrendChart({ points }: { readonly points: readonly EvalPoint[] }
     return <EmptyState compact title="아직 기록이 하나뿐이에요." description="기본 브랜치 결과가 둘 이상 쌓이면 추이를 선으로 그려요." />;
   }
   const series: TrendSeries[] = makeTrendSeries(points);
-  const lines: (Point | null)[][] = series.map((line: TrendSeries): (Point | null)[] => makeLinePoints(line.values, PLOT_WIDTH, HEIGHT, RATIO_RANGE, INSET));
-  const ends: (Point | null)[] = lines.map((line: (Point | null)[]): Point | null => line[line.length - 1]);
-  const labelYs: number[] = spreadLabels(ends.map((end: Point | null): number => end?.y ?? HEIGHT), LABEL_GAP);
-  const xs: number[] = makeLinePoints(points.map((): number => 0), PLOT_WIDTH, HEIGHT, RATIO_RANGE, INSET).map((point: Point | null): number => point?.x ?? 0);
-  const step: number = xs.length > 1 ? xs[1] - xs[0] : PLOT_WIDTH;
+  const lines: TrendLine[] = makeTrendLines(series);
+  const xs: number[] = getTrendXs(points.length);
+  const columnWidth: number = xs[1] - xs[0];
   return (
     <figure className={styles.figure}>
       <ul className={styles.legend} aria-hidden="true">
         {series.map((line: TrendSeries): JSX.Element => <li key={line.key} data-series={line.key}><span className={styles.key} />{line.label}</li>)}
       </ul>
-      <svg className={styles.chart} viewBox={`${-AXIS_LABEL_WIDTH} 0 ${WIDTH + AXIS_LABEL_WIDTH} ${HEIGHT + 24}`} role="img" aria-label="회차별 점수 추이. 아래 점수 추이 표에 같은 값이 있어요">
-        {GRID.map((value: number): JSX.Element => {
-          const y: number = INSET + (1 - value) * (HEIGHT - INSET * 2);
-          return (
-            <g key={value}>
-              <line className={styles.grid} x1={INSET} x2={PLOT_WIDTH - INSET} y1={y} y2={y} />
-              <text className={styles.tick} x={-6} y={y} textAnchor="end" dominantBaseline="middle">{`${value * 100}%`}</text>
-            </g>
-          );
-        })}
-        {lines.map((line: (Point | null)[], index: number): JSX.Element => (
-          <path key={series[index].key} className={styles.line} data-series={series[index].key} d={makeLinePath(line)} />
+      <svg className={styles.chart} viewBox={`${-AXIS_LABEL_WIDTH} 0 ${WIDTH + AXIS_LABEL_WIDTH} ${TREND_HEIGHT + 24}`} role="img" aria-label="회차별 점수 추이. 아래 점수 추이 표에 같은 값이 있어요">
+        {GRID.map((value: number): JSX.Element => (
+          <g key={value}>
+            <line className={styles.grid} x1={TREND_INSET} x2={TREND_PLOT_WIDTH - TREND_INSET} y1={getTrendY(value)} y2={getTrendY(value)} />
+            <text className={styles.tick} x={-6} y={getTrendY(value)} textAnchor="end" dominantBaseline="middle">{`${value * 100}%`}</text>
+          </g>
         ))}
-        {ends.map((end: Point | null, index: number): JSX.Element | null => end === null
+        {lines.map((line: TrendLine): JSX.Element => <path key={line.key} className={styles.line} data-series={line.key} d={line.path} />)}
+        {lines.map((line: TrendLine): JSX.Element | null => line.end === null
           ? null
           : (
-            <g key={series[index].key} data-series={series[index].key}>
-              <circle className={styles.dot} cx={end.x} cy={end.y} r={4} />
-              <text className={styles.endLabel} x={PLOT_WIDTH + 4} y={labelYs[index]} dominantBaseline="middle">
-                {series[index].label} <tspan className={styles.endValue}>{makeValueText(series[index].values[points.length - 1], MetricUnit.PERCENT)}</tspan>
+            <g key={line.key} data-series={line.key}>
+              <circle className={styles.dot} cx={line.end.x} cy={line.end.y} r={4} />
+              <text className={styles.endLabel} x={TREND_PLOT_WIDTH + 4} y={line.labelY} dominantBaseline="middle">
+                {line.label} <tspan className={styles.endValue}>{makeValueText(line.values[points.length - 1], MetricUnit.PERCENT)}</tspan>
               </text>
             </g>
           ))}
         {points.map((point: EvalPoint, index: number): JSX.Element => (
           <g key={`${point.sha}-${index}`} className={styles.column}>
-            <rect className={styles.hit} x={xs[index] - step / 2} y={0} width={step} height={HEIGHT} />
-            <line className={styles.crosshair} x1={xs[index]} x2={xs[index]} y1={INSET} y2={HEIGHT - INSET} />
+            <rect className={styles.hit} x={xs[index] - columnWidth / 2} y={0} width={columnWidth} height={TREND_HEIGHT} />
+            <line className={styles.crosshair} x1={xs[index]} x2={xs[index]} y1={TREND_INSET} y2={TREND_HEIGHT - TREND_INSET} />
             <title>{makeTrendColumnTitle(point, series, index)}</title>
           </g>
         ))}
-        {points.map((point: EvalPoint, index: number): JSX.Element | null => {
-          const isEdge: boolean = index === 0 || index === points.length - 1;
-          if (!isEdge && points.length > MAX_LABELED_POINTS) {
-            return null;
-          }
-          const anchor: "start" | "middle" | "end" = index === 0 ? "start" : index === points.length - 1 ? "end" : "middle";
-          return <text key={`${point.sha}-${index}-x`} className={styles.tick} x={xs[index]} y={HEIGHT + 16} textAnchor={anchor}>{point.sha.slice(0, 7)}</text>;
-        })}
+        {points.map((point: EvalPoint, index: number): JSX.Element | null => isLabeledPoint(index, points.length)
+          ? <text key={`${point.sha}-${index}-x`} className={styles.tick} x={xs[index]} y={TREND_HEIGHT + 16} textAnchor={getPointLabelAnchor(index, points.length)}>{point.sha.slice(0, 7)}</text>
+          : null)}
       </svg>
     </figure>
   );
