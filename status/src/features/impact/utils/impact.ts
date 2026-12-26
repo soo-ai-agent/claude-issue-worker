@@ -29,6 +29,22 @@ function readList<T>(value: unknown, max: number, isItem: (item: Json) => boolea
   return value as T[];
 }
 
+function isHop(item: Json): boolean {
+  return [item.hop, item.files, item.tests, item.total].every(isCount);
+}
+
+function isFile(item: Json): boolean {
+  return typeof item.path === "string" && isCount(item.hop) && typeof item.test === "boolean";
+}
+
+function isUnresolved(item: Json): boolean {
+  return typeof item.from === "string" && typeof item.spec === "string";
+}
+
+function isReasonList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.length <= MAX_REASONS && value.every((reason: unknown): boolean => typeof reason === "string");
+}
+
 export function readImpact(value: unknown): Impact | null {
   if (!isObject(value) || value.version !== 1 || typeof value.sha !== "string" || !SHA.test(value.sha)) {
     return null;
@@ -39,28 +55,20 @@ export function readImpact(value: unknown): Impact | null {
   if (![value.changed, value.tracked, value.total, value.tests, value.unresolvedCount].every(isCount)) {
     return null;
   }
-  const hops: readonly ImpactHop[] | null = readList<ImpactHop>(
-    value.hops, MAX_HOPS, (item: Json): boolean => [item.hop, item.files, item.tests, item.total].every(isCount),
-  );
-  const files: readonly ImpactFile[] | null = readList<ImpactFile>(
-    value.files, MAX_FILES, (item: Json): boolean => typeof item.path === "string" && isCount(item.hop) && typeof item.test === "boolean",
-  );
-  const unresolved: readonly ImpactUnresolved[] | null = readList<ImpactUnresolved>(
-    value.unresolved, MAX_UNRESOLVED, (item: Json): boolean => typeof item.from === "string" && typeof item.spec === "string",
-  );
-  if (hops === null || files === null || unresolved === null) {
-    return null;
-  }
-  const reasons: unknown = value.reasons;
-  if (!Array.isArray(reasons) || reasons.length > MAX_REASONS || !reasons.every((reason: unknown) => typeof reason === "string")) {
+  const hops: readonly ImpactHop[] | null = readList<ImpactHop>(value.hops, MAX_HOPS, isHop);
+  const files: readonly ImpactFile[] | null = readList<ImpactFile>(value.files, MAX_FILES, isFile);
+  const unresolved: readonly ImpactUnresolved[] | null = readList<ImpactUnresolved>(value.unresolved, MAX_UNRESOLVED, isUnresolved);
+  if (hops === null || files === null || unresolved === null || !isReasonList(value.reasons)) {
     return null;
   }
   const hopNumbers: Set<number> = new Set(hops.map((hop: ImpactHop): number => hop.hop));
-  if (hopNumbers.size !== hops.length || files.length > (value.total as number) || !files.every((file: ImpactFile): boolean => hopNumbers.has(file.hop))) {
+  const hasRepeatedHop: boolean = hopNumbers.size !== hops.length;
+  const hasUnknownHop: boolean = files.some((file: ImpactFile): boolean => !hopNumbers.has(file.hop));
+  if (hasRepeatedHop || hasUnknownHop || files.length > (value.total as number)) {
     return null;
   }
   // 이유가 있는데 partial 이 아니면 「빠진 것 없음」으로 잘못 보이므로 버린다
-  if (value.coverage !== ImpactCoverage.PARTIAL && (reasons.length > 0 || unresolved.length > 0)) {
+  if (value.coverage !== ImpactCoverage.PARTIAL && (value.reasons.length > 0 || unresolved.length > 0)) {
     return null;
   }
   return {
@@ -72,7 +80,7 @@ export function readImpact(value: unknown): Impact | null {
     hops: hops,
     files: files,
     coverage: value.coverage as ImpactCoverage,
-    reasons: reasons as string[],
+    reasons: value.reasons,
     unresolved: unresolved,
     unresolvedCount: value.unresolvedCount as number,
   };
@@ -87,7 +95,7 @@ export function parseImpact(text: string): Impact | null {
 }
 
 export function groupByHop(impact: Impact): ImpactGroup[] {
-  return impact.hops.map((hop: ImpactHop) => ({
+  return impact.hops.map((hop: ImpactHop): ImpactGroup => ({
     hop: hop,
     files: impact.files.filter((file: ImpactFile): boolean => file.hop === hop.hop),
   }));

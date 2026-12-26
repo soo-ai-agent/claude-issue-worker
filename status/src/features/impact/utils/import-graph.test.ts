@@ -4,7 +4,8 @@ import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
 import type { ImportGraph } from "@/features/impact/types/import-graph";
 import type { RingDot } from "@/features/impact/types/ring-dot";
 import type { Spread } from "@/features/impact/types/spread";
-import { readImportGraph, parseImportGraph, layoutRings, moveAnglesApart, makeSpread } from "@/features/impact/utils/import-graph";
+import { readImportGraph, parseImportGraph, makeSpread } from "@/features/impact/utils/import-graph";
+import { layoutRings, moveAnglesApart } from "@/features/impact/utils/ring-layout";
 
 const SHA: string = "a".repeat(40);
 
@@ -130,9 +131,10 @@ describe("layoutRings", () => {
 
   it("2단계부터는 거쳐 온 파일의 각도 가까이에 놓아 선이 원을 가로지르지 않게 한다", () => {
     const names: string[] = ["a.ts", ...Array.from({ length: 8 }, (_, index: number) => `p${index}.ts`), "x.ts", "y.ts", "z.ts"];
+    const importersByName: Record<string, number[]> = { "a.ts": [1, 2, 3, 4, 5, 6, 7, 8], "p5.ts": [9, 10, 11] };
     const fan: ImportGraph = graph({
       files: names,
-      importers: names.map((name: string) => (name === "a.ts" ? [1, 2, 3, 4, 5, 6, 7, 8] : name === "p5.ts" ? [9, 10, 11] : [])),
+      importers: names.map((name: string): number[] => importersByName[name] ?? []),
       tests: [],
     });
     const layout = layoutRings(makeSpread(fan, ["a.ts"]), 100);

@@ -8,7 +8,9 @@ export function getFileName(path: string): string {
 }
 
 export function makeDotTitle(dot: RingDot): string {
-  return `${dot.path} — ${dot.hop === 0 ? "고치는 파일" : `${dot.hop}단계`}${dot.test ? ", 테스트" : ""}`;
+  const hopLabel: string = dot.hop === 0 ? "고치는 파일" : `${dot.hop}단계`;
+  const testLabel: string = dot.test ? ", 테스트" : "";
+  return `${dot.path} — ${hopLabel}${testLabel}`;
 }
 
 export function filterFilesByHop(files: readonly SpreadFile[], hop: number): SpreadFile[] {
