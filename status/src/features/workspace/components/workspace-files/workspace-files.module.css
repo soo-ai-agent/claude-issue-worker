@@ -1,0 +1,101 @@
+.columns {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.tree {
+  position: sticky;
+  top: var(--space-3);
+  max-height: calc(100vh - 160px);
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.preview {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+/* 고른 파일의 경로와 GitHub 으로 가는 링크를 한 줄에 둔다 */
+.previewHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-sunken);
+}
+
+.path {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--data);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.external {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.previewBody {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.code {
+  margin: 0;
+  padding: var(--space-3);
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font-size: 13px;
+  line-height: 21px;
+  tab-size: 2;
+  font-variant-numeric: tabular-nums;
+  scrollbar-gutter: stable;
+}
+
+@media (max-width: 800px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tree {
+    position: static;
+    max-height: 320px;
+  }
+}
+
+@media (max-width: 600px) {
+  .previewHead,
+  .previewBody {
+    padding-right: var(--space-3);
+    padding-left: var(--space-3);
+  }
+
+  .code {
+    padding: var(--space-2);
+    line-height: 20px;
+  }
+}

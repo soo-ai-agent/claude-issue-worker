@@ -1,0 +1,189 @@
+.turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* 사람이 보낸 요청은 오른쪽, Claude 의 답은 왼쪽 카드 */
+.prompt {
+  align-self: flex-end;
+  max-width: min(560px, 85%);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--brand-line);
+  border-radius: var(--radius-md);
+  background: var(--brand-soft);
+  color: var(--ink);
+}
+
+.when {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--data-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.reply {
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.replyHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.who {
+  font-weight: 600;
+}
+
+.run {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* 요청과 답의 마크다운. 첫 문단 위와 끝 문단 아래 여백은 말풍선 여백과 겹치므로 뺀다 */
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.text :global(.wmde-markdown) > :first-child {
+  margin-top: 0;
+}
+
+.text :global(.wmde-markdown) > :last-child {
+  margin-bottom: 0;
+}
+
+/* 사람이 보낸 요청은 말풍선 바탕 위에 놓이므로 코드 칸과 구분선이 바탕과 섞이지 않게 한다 */
+.prompt :global(.wmde-markdown) :is(pre, code) {
+  background: var(--surface);
+}
+
+.waiting {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-2);
+}
+
+.commitBlock {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.caption {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.commits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.commits li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+.commits a {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.commitMessage {
+  min-width: 0;
+  color: var(--data);
+  overflow-wrap: anywhere;
+}
+
+/* 닫혀 있을 때는 가벼운 보조 줄, 펼치면 터미널 */
+.activity {
+  margin-top: var(--space-2);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+
+.activity[open] {
+  border-color: transparent;
+  background: var(--code-bg);
+  color: var(--code-ink);
+}
+
+.activity summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.activity summary::-webkit-details-marker {
+  display: none;
+}
+
+.activity summary::before {
+  content: "▸";
+  width: 12px;
+  color: var(--ink-3);
+}
+
+.activity[open] summary::before {
+  content: "▾";
+  color: var(--code-muted);
+}
+
+.activity summary:hover {
+  background: var(--canvas);
+}
+
+.activity[open] summary:hover {
+  background: var(--code-surface);
+}
+
+.activity summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
+.activity[open] summary:focus-visible {
+  outline-color: #79b8ff;
+}
+
+.activity pre {
+  margin: 0;
+  padding: var(--space-1) 12px 12px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 20px;
+}
