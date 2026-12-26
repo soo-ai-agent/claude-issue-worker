@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { ApiError } from "@/lib/api-error";
+import { getOrNull } from "@/lib/api-error";
 import { GITHUB_API, api } from "@/lib/api-client";
 import { fetchFolder, fetchTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
 import { SETTINGS_FILE_PATH } from "@/lib/github/settings";
@@ -14,6 +14,8 @@ import type { WorkflowList } from "@/types/github/workflow-list";
 
 const MCP_PATH: string = ".mcp.json";
 const BUNDLE_PATHS: readonly string[] = [SETTINGS_FILE_PATH, MCP_PATH];
+const DESCRIPTION_KEY: string = "description:";
+const BLOCK_MARK: RegExp = /^[>|][+-]?$/;
 
 const setupQueryKeys = {
   install: ["install-check"] as const,
@@ -30,30 +32,21 @@ export interface InstallCheck {
   readonly hasSecret: boolean | null;
 }
 
-async function getOrNull<T>(request: Promise<T>): Promise<T | null> {
-  try {
-    return await request;
-  } catch (error) {
-    if (error instanceof ApiError && (error.status === 404 || error.status === 403)) {
-      return null;
-    }
-    throw error;
-  }
+function hasClaudeToken(secrets: SecretList): boolean {
+  return secrets.secrets.some((secret: { name: string }): boolean => secret.name === "CLAUDE_CODE_OAUTH_TOKEN");
 }
 
 async function fetchInstallCheck(): Promise<InstallCheck> {
   const workflowsRequest: Promise<WorkflowList> = api.get<WorkflowList>("/actions/workflows?per_page=100");
   const settingsRequest: Promise<TextFile | null> = fetchTextFile(SETTINGS_FILE_PATH, null);
-  const labelRequest: Promise<unknown> = getOrNull(api.get<unknown>("/labels/claude"));
-  const secretsRequest: Promise<SecretList | null> = getOrNull(api.get<SecretList>("/actions/secrets?per_page=100"));
+  const labelRequest: Promise<unknown> = getOrNull(api.get<unknown>("/labels/claude"), [403, 404]);
+  const secretsRequest: Promise<SecretList | null> = getOrNull(api.get<SecretList>("/actions/secrets?per_page=100"), [403, 404]);
   const secrets: SecretList | null = await secretsRequest;
   return {
     workflows: (await workflowsRequest).workflows,
     hasSettings: (await settingsRequest) !== null,
     hasLabel: (await labelRequest) !== null,
-    hasSecret: secrets === null
-      ? null
-      : secrets.secrets.some((secret: { name: string }): boolean => secret.name === "CLAUDE_CODE_OAUTH_TOKEN"),
+    hasSecret: secrets === null ? null : hasClaudeToken(secrets),
   };
 }
 
@@ -81,45 +74,53 @@ export interface Skill {
   readonly description: string;
 }
 
+function joinIndentedLines(lines: readonly string[]): string {
+  const endIndex: number = lines.findIndex((line: string): boolean => !line.startsWith(" "));
+  const indentedLines: readonly string[] = endIndex === -1 ? lines : lines.slice(0, endIndex);
+  return indentedLines.map((line: string): string => line.trim()).join(" ");
+}
+
 export function getSkillDescription(text: string): string {
   const head: string = text.startsWith("---") ? text.split("\n---")[0] : "";
   const lines: string[] = head.split("\n");
-  const start: number = lines.findIndex((line: string): boolean => line.startsWith("description:"));
-  if (start === -1) {
+  const keyIndex: number = lines.findIndex((line: string): boolean => line.startsWith(DESCRIPTION_KEY));
+  if (keyIndex === -1) {
     return "";
   }
-  const first: string = lines[start].slice("description:".length).trim();
-  if (!/^[>|][+-]?$/.test(first) && first !== "") {
-    return first.replace(/^["']|["']$/g, "");
+  const value: string = lines[keyIndex].slice(DESCRIPTION_KEY.length).trim();
+  if (value === "" || BLOCK_MARK.test(value)) {
+    return joinIndentedLines(lines.slice(keyIndex + 1));
   }
-  const rest: string[] = [];
-  for (const line of lines.slice(start + 1)) {
-    if (!line.startsWith(" ")) {
-      break;
-    }
-    rest.push(line.trim());
-  }
-  return rest.join(" ");
+  return value.replace(/^["']|["']$/g, "");
 }
 
-async function fetchSkills(addDirs: string): Promise<readonly Skill[]> {
-  const roots: string[] = ["", ...addDirs.split(/\s+/).filter(Boolean).map((dir: string): string => `${dir.replace(/^\.\/|\/+$/g, "")}/`)];
+function getSkillRoots(addDirs: string): string[] {
+  const dirs: string[] = addDirs.split(/\s+/).filter(Boolean);
+  const cleanDirs: string[] = dirs.map((dir: string): string => dir.replace(/^\.\/|\/+$/g, ""));
+  return [".claude/skills", ...cleanDirs.map((dir: string): string => `${dir}/.claude/skills`)];
+}
+
+async function fetchSkillFolders(addDirs: string): Promise<ContentEntry[]> {
   const lists: (readonly ContentEntry[])[] = await Promise.all(
-    roots.map((root: string): Promise<readonly ContentEntry[]> => fetchFolder(`${root}.claude/skills`, null)),
+    getSkillRoots(addDirs).map((root: string): Promise<readonly ContentEntry[]> => fetchFolder(root, null)),
   );
   const folders: ContentEntry[] = [];
   for (const entry of lists.flat()) {
-    if (entry.type === "dir" && !folders.some((found: ContentEntry): boolean => found.name === entry.name)) {
+    if (entry.type === "dir" && !folders.some((folder: ContentEntry): boolean => folder.name === entry.name)) {
       folders.push(entry);
     }
   }
-  const files: (TextFile | null)[] = await Promise.all(
-    folders.map((entry: ContentEntry): Promise<TextFile | null> => fetchTextFile(`${entry.path}/SKILL.md`, null)),
-  );
-  return folders.map((entry: ContentEntry, index: number): Skill => ({
-    name: entry.name,
-    description: getSkillDescription(files[index]?.text ?? ""),
-  }));
+  return folders;
+}
+
+async function fetchSkill(folder: ContentEntry): Promise<Skill> {
+  const file: TextFile | null = await fetchTextFile(`${folder.path}/SKILL.md`, null);
+  return { name: folder.name, description: file === null ? "" : getSkillDescription(file.text) };
+}
+
+async function fetchSkills(addDirs: string): Promise<readonly Skill[]> {
+  const folders: ContentEntry[] = await fetchSkillFolders(addDirs);
+  return Promise.all(folders.map(fetchSkill));
 }
 
 export interface McpServer {

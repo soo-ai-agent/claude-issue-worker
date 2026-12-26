@@ -1,14 +1,16 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS, STALE_MS } from "@/config/refresh-interval";
-import { ApiError } from "@/lib/api-error";
+import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
-import { getContentsPath, fetchFolder, fetchTextFile, type TextFile } from "@/lib/github/contents";
+import { RAW_MEDIA_TYPE, getContentsPath, fetchFolder, fetchRawText, fetchTextFile, type TextFile } from "@/lib/github/contents";
 import { fetchComments } from "@/lib/github/issue";
 import { isTestComment } from "@/utils/comment-kind";
 import type { TestResult } from "@/types/test-result";
 import { findManifestPath } from "@/utils/manifest-path";
 import { type RepoSurvey } from "@/types/repo-survey";
+import type { CodeTree } from "@/types/code-tree";
+import type { TreeEntry } from "@/types/tree-entry";
 import type { Comment } from "@/types/github/comment";
 import type { ContentEntry } from "@/types/github/content-entry";
 import type { FileContent } from "@/types/github/file-content";
@@ -20,6 +22,7 @@ import { readBase64Text } from "@/utils/base64";
 const TEST_WORKFLOW_PATH: string = "/actions/workflows/claude-test.yml";
 const RESULT_BRANCH: string = "claude-tests";
 const RESULT_FOLDER: string = "tests";
+const PR_FOLDER_NAME: RegExp = /^pr-([1-9]\d{0,8})$/;
 const RUN_COUNT: number = 50;
 // GitHub 은 한꺼번에 많은 요청을 보내면 막으므로 나눠 읽는다
 const SOURCES_AT_ONCE: number = 5;
@@ -39,34 +42,20 @@ export const testQueryKeys = {
 };
 
 export async function fetchRepoSurvey(): Promise<RepoSurvey | null> {
-  let tree: { truncated: boolean; tree: { path: string; type: string }[] };
-  try {
-    tree = await api.get(`/git/trees/HEAD?recursive=1`);
-  } catch (error) {
-    if (error instanceof ApiError && (error.status === 404 || error.status === 409)) {
-      return null;
-    }
-    throw error;
-  }
-  if (tree.truncated) {
+  const found: CodeTree | null = await getOrNull(api.get<CodeTree>("/git/trees/HEAD?recursive=1"), [404, 409]);
+  if (found === null || found.truncated) {
     return null;
   }
-  const paths: string[] = tree.tree.filter((entry: { type: string }): boolean => entry.type === "blob").map((entry: { path: string }): string => entry.path);
+  const files: TreeEntry[] = found.tree.filter((entry: TreeEntry): boolean => entry.type === "blob");
+  const paths: string[] = files.map((file: TreeEntry): string => file.path);
   const manifestPath: string | null = findManifestPath(paths);
   const manifest: TextFile | null = manifestPath === null ? null : await fetchTextFile(manifestPath, null);
   return { paths: paths, manifest: manifest === null ? null : manifest.text };
 }
 
 async function fetchTestRuns(): Promise<readonly WorkflowRun[] | null> {
-  try {
-    const list: WorkflowRunList = await api.get<WorkflowRunList>(`${TEST_WORKFLOW_PATH}/runs?per_page=${RUN_COUNT}`);
-    return list.workflow_runs;
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
-      return null;
-    }
-    throw error;
-  }
+  const list: WorkflowRunList | null = await getOrNull(api.get<WorkflowRunList>(`${TEST_WORKFLOW_PATH}/runs?per_page=${RUN_COUNT}`), [404]);
+  return list === null ? null : list.workflow_runs;
 }
 
 async function fetchTestComments(prs: readonly number[]): Promise<ReadonlyMap<number, readonly Comment[]>> {
@@ -88,20 +77,13 @@ export async function fetchTestFile(pr: number, name: string): Promise<string | 
   return file === null ? null : file.text;
 }
 
-export async function fetchTestGraph(pr: number): Promise<string | null> {
-  try {
-    return await api.getText(getContentsPath(getResultPath(pr, "graph.json"), RESULT_BRANCH), "application/vnd.github.raw");
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
-      return null;
-    }
-    throw error;
-  }
+export function fetchTestGraph(pr: number): Promise<string | null> {
+  return getOrNull(fetchRawText(getResultPath(pr, "graph.json"), RESULT_BRANCH), [404]);
 }
 
 export function findLatestPr(names: readonly string[]): number | null {
   const numbers: number[] = names.flatMap((name: string): number[] => {
-    const match: RegExpExecArray | null = /^pr-([1-9]\d{0,8})$/.exec(name);
+    const match: RegExpExecArray | null = PR_FOLDER_NAME.exec(name);
     return match === null ? [] : [Number(match[1])];
   });
   return numbers.length === 0 ? null : Math.max(...numbers);
@@ -113,28 +95,42 @@ export async function fetchLatestTestedPr(): Promise<number | null> {
   return findLatestPr(entries.map((entry: ContentEntry): string => entry.name));
 }
 
-async function fetchTestSources(paths: readonly string[]): Promise<(readonly [string, string | null])[]> {
-  const sources: (readonly [string, string | null])[] = [];
-  let failure: unknown = null;
+type FileResult = PromiseSettledResult<FileContent>;
+
+async function fetchFileResults(paths: readonly string[]): Promise<FileResult[]> {
+  const results: FileResult[] = [];
   for (let start: number = 0; start < paths.length; start += SOURCES_AT_ONCE) {
-    const batch: readonly string[] = paths.slice(start, start + SOURCES_AT_ONCE);
-    const files: PromiseSettledResult<FileContent>[] = await Promise.allSettled(
-      batch.map((path: string): Promise<FileContent> => api.get<FileContent>(getContentsPath(path, null))),
-    );
-    for (const [index, file] of files.entries()) {
-      const isRead: boolean = file.status === "fulfilled" && (file.value.content !== "" || file.value.size === 0);
-      failure = file.status === "rejected" ? file.reason : failure;
-      sources.push([batch[index], file.status === "fulfilled" && isRead ? readBase64Text(file.value.content) : null]);
-    }
+    const requests: Promise<FileContent>[] = paths.slice(start, start + SOURCES_AT_ONCE)
+      .map((path: string): Promise<FileContent> => api.get<FileContent>(getContentsPath(path, null)));
+    results.push(...await Promise.allSettled(requests));
   }
-  if (failure !== null && sources.every(([, text]): boolean => text === null)) {
-    throw failure;
+  return results;
+}
+
+function isFailure(result: FileResult): result is PromiseRejectedResult {
+  return result.status === "rejected";
+}
+
+function readResultText(result: FileResult): string | null {
+  if (isFailure(result)) {
+    return null;
   }
-  return sources;
+  const isTooBig: boolean = result.value.content === "" && result.value.size !== 0;
+  return isTooBig ? null : readBase64Text(result.value.content);
+}
+
+async function fetchTestSources(paths: readonly string[]): Promise<(readonly [string, string | null])[]> {
+  const results: FileResult[] = await fetchFileResults(paths);
+  const texts: (string | null)[] = results.map(readResultText);
+  const lastFailure: PromiseRejectedResult | null = results.findLast(isFailure) ?? null;
+  if (lastFailure !== null && texts.every((text: string | null): boolean => text === null)) {
+    throw lastFailure.reason;
+  }
+  return paths.map((path: string, index: number): readonly [string, string | null] => [path, texts[index]]);
 }
 
 export function fetchCapture(pr: number, name: string): Promise<Blob> {
-  return api.getBlob(getContentsPath(getResultPath(pr, `captures/${name}`), RESULT_BRANCH), "application/vnd.github.raw");
+  return api.getBlob(getContentsPath(getResultPath(pr, `captures/${name}`), RESULT_BRANCH), RAW_MEDIA_TYPE);
 }
 
 export async function startTest(pr: number): Promise<void> {
