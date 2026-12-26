@@ -5,26 +5,34 @@ const LIMIT_TEXT = /usage limit|hit your .*limit|limit reached|rate_limit/i;
 const EPOCH_IN_TEXT = /\|(\d{10})\b/;
 const UNKNOWN_RESET_WAIT_SECONDS = 60 * 60;
 
-function events() {
+function readEvents() {
   let lines = [];
   try {
     lines = fs.readFileSync(LOG_FILE, "utf8").split("\n");
   } catch (error) {
     return [];
   }
-  const parsed = [];
+  const events = [];
   for (const line of lines) {
     try {
-      parsed.push(JSON.parse(line));
+      events.push(JSON.parse(line));
     } catch (error) {}
   }
-  return parsed;
+  return events;
 }
 
-function resetTime(allEvents, now) {
+function hasFailedSubtype(event) {
+  return Boolean(event.subtype) && event.subtype !== "success";
+}
+
+function isFailedResult(event) {
+  return Boolean(event.is_error) || hasFailedSubtype(event);
+}
+
+function findResetTime(events, now) {
   let rejectedReset = null;
   let result = null;
-  for (const event of allEvents) {
+  for (const event of events) {
     const info = event.rate_limit_info;
     if (event.type === "rate_limit_event" && info && info.status === "rejected") {
       rejectedReset = Number(info.resetsAt) || now + UNKNOWN_RESET_WAIT_SECONDS;
@@ -36,7 +44,7 @@ function resetTime(allEvents, now) {
   if (rejectedReset !== null) {
     return rejectedReset;
   }
-  if (!result || !(result.is_error || (result.subtype && result.subtype !== "success"))) {
+  if (!result || !isFailedResult(result)) {
     return null;
   }
   const text = String(result.result || "");
@@ -50,11 +58,11 @@ function resetTime(allEvents, now) {
   return now + UNKNOWN_RESET_WAIT_SECONDS;
 }
 
-module.exports = { resetTime };
+module.exports = { hasFailedSubtype, isFailedResult };
 
 if (require.main === module) {
-  const reset = resetTime(events(), Math.floor(Date.now() / 1000));
-  if (reset !== null) {
-    process.stdout.write(String(reset));
+  const resetTime = findResetTime(readEvents(), Math.floor(Date.now() / 1000));
+  if (resetTime !== null) {
+    process.stdout.write(String(resetTime));
   }
 }

@@ -16,26 +16,14 @@ function parseLine(line) {
   }
 }
 
-function lastResultText(lines) {
-  for (let lineNumber = lines.length - 1; lineNumber >= 0; lineNumber--) {
-    const event = parseLine(lines[lineNumber]);
-    if (!event) {
-      continue;
+function getLastResultText(lines) {
+  for (const line of [...lines].reverse()) {
+    const event = parseLine(line);
+    if (event && event.type === "result") {
+      return event.result || "";
     }
-    if (event.type !== "result") {
-      continue;
-    }
-    if (event.result) {
-      return event.result;
-    }
-    return "";
   }
   return "";
 }
 
-const resultText = lastResultText(readLogLines());
-if (resultText) {
-  process.stdout.write(resultText);
-} else {
-  process.stdout.write("(결과 텍스트 없음 — 잡 로그의 스트림 참조)");
-}
+process.stdout.write(getLastResultText(readLogLines()) || "(결과 텍스트 없음 — 잡 로그의 스트림 참조)");

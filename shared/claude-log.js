@@ -1,6 +1,8 @@
 const readline = require("readline");
+const { hasFailedSubtype, isFailedResult } = require("./claude-limit");
 
 const RUNNER_PATH = /\/home\/runner\/work\/[^/\s"'`\\]+\/[^/\s"'`\\]+\//g;
+const INPUT_NAMES_TO_SHOW = ["file_path", "path", "command", "pattern", "description"];
 
 function shorten(text, maxLength) {
   const oneLine = String(text).replace(RUNNER_PATH, "").replace(/\s+/g, " ").trim();
@@ -10,46 +12,28 @@ function shorten(text, maxLength) {
   return oneLine;
 }
 
-const INPUT_NAMES_TO_SHOW = ["file_path", "path", "command", "pattern", "description"];
-
-function firstFilledInput(input) {
+function getFirstInput(input) {
   if (!input) {
     return "";
   }
-  for (const name of INPUT_NAMES_TO_SHOW) {
-    if (input[name]) {
-      return input[name];
-    }
-  }
-  return "";
+  const name = INPUT_NAMES_TO_SHOW.find((inputName) => input[inputName]);
+  return name ? input[name] : "";
 }
 
 function hasText(part) {
-  if (part.type !== "text") {
-    return false;
-  }
-  if (!part.text) {
-    return false;
-  }
-  return part.text.trim() !== "";
+  return part.type === "text" && (part.text || "").trim() !== "";
 }
 
-function messageParts(event) {
-  if (!event.message) {
-    return [];
-  }
-  if (!event.message.content) {
-    return [];
-  }
-  return event.message.content;
+function getMessageParts(event) {
+  return (event.message && event.message.content) || [];
 }
 
 function printToolCall(part) {
-  const target = firstFilledInput(part.input);
+  const target = getFirstInput(part.input);
   if (target) {
-    console.log("→ " + part.name + "  " + shorten(target, 70));
+    console.log(`→ ${part.name}  ${shorten(target, 70)}`);
   } else {
-    console.log("→ " + part.name);
+    console.log(`→ ${part.name}`);
   }
 }
 
@@ -58,62 +42,35 @@ function printClaudeMessage(parts) {
     if (part.type === "tool_use") {
       printToolCall(part);
     } else if (hasText(part)) {
-      console.log("💬 " + shorten(part.text, 90));
+      console.log(`💬 ${shorten(part.text, 90)}`);
     }
   }
 }
 
 function printToolErrors(parts) {
   for (const part of parts) {
-    if (part.type !== "tool_result") {
-      continue;
+    if (part.type === "tool_result" && part.is_error) {
+      const content = typeof part.content === "string" ? part.content : JSON.stringify(part.content);
+      console.log(`⚠ 도구 오류  ${shorten(content, 70)}`);
     }
-    if (!part.is_error) {
-      continue;
-    }
-    let content = part.content;
-    if (typeof content !== "string") {
-      content = JSON.stringify(content);
-    }
-    console.log("⚠ 도구 오류  " + shorten(content, 70));
   }
 }
 
 function printResult(event) {
-  let hasFailedSubtype = false;
-  if (event.subtype) {
-    hasFailedSubtype = event.subtype !== "success";
-  }
-  let failed = false;
-  if (event.is_error) {
-    failed = true;
-  }
-  if (hasFailedSubtype) {
-    failed = true;
-  }
-
-  if (!failed) {
-    if (event.num_turns) {
-      console.log("✅ 완료  (턴 " + event.num_turns + ")");
-    } else {
-      console.log("✅ 완료");
-    }
+  if (!isFailedResult(event)) {
+    const turns = event.num_turns ? `  (턴 ${event.num_turns})` : "";
+    console.log(`✅ 완료${turns}`);
     return;
   }
-  let line = "❌ 실패";
-  if (hasFailedSubtype) {
-    line = line + "  (" + event.subtype + ")";
-  }
-  if (event.result) {
-    line = line + "  " + shorten(event.result, 90);
-  }
-  console.log(line);
+  const subtype = hasFailedSubtype(event) ? `  (${event.subtype})` : "";
+  const reason = event.result ? `  ${shorten(event.result, 90)}` : "";
+  console.log(`❌ 실패${subtype}${reason}`);
 }
 
 function printEvent(line) {
   try {
     const event = JSON.parse(line);
-    const parts = messageParts(event);
+    const parts = getMessageParts(event);
     if (event.type === "assistant") {
       printClaudeMessage(parts);
     } else if (event.type === "user") {
