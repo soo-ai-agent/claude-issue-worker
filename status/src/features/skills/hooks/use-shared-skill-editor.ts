@@ -5,7 +5,7 @@ import type { SharedSkill } from "@/features/skills/types/shared-skill";
 import { type ChangeSharedSkill, useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
 import { useGetSkillText } from "@/features/skills/hooks/use-get-skill-text";
 import type { SkillPullState } from "@/features/skills/types/skill-pull-state";
-import { SkillAction } from "@/features/skills/types/skill-action";
+import { makeUpdateChange } from "@/features/skills/utils/skill-settings";
 import { joinSkillText, type SkillTextParts, splitSkillText } from "@/features/skills/utils/skill-text";
 import type { TextFile } from "@/lib/github/contents";
 
@@ -28,8 +28,7 @@ export type SharedSkillEditorView =
   | SharedSkillEditorData;
 
 export function useSharedSkillEditor(repo: string, defaultBranch: string, skill: SharedSkill): SharedSkillEditorView {
-  const path: string = `${skill.path}/SKILL.md`;
-  const textQuery: UseQueryResult<TextFile | null, Error> = useGetSkillText(repo, defaultBranch, path);
+  const textQuery: UseQueryResult<TextFile | null, Error> = useGetSkillText(repo, defaultBranch, `${skill.path}/SKILL.md`);
   const changing: ChangeSharedSkill = useChangeSharedSkill();
   // 마크다운 미리보기가 머리말을 큰 제목으로 그려서 본문과 따로 고친다
   const [editedHead, setEditedHead] = useState<string | null>(null);
@@ -48,7 +47,7 @@ export function useSharedSkillEditor(repo: string, defaultBranch: string, skill:
   const current: string = joinSkillText(head, body);
 
   const submit: () => void = (): void => {
-    changing.openPull({ repo: repo, action: SkillAction.UPDATE, group: skill.group, name: skill.name, files: [{ path: path, text: current }] });
+    changing.openPull(makeUpdateChange(repo, skill, current));
   };
 
   return {

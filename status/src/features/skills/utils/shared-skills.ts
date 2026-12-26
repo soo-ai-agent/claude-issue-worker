@@ -22,9 +22,8 @@ export function checkSkillsRepository(value: string): string | null {
 }
 
 export function checkSkillsRef(value: string): string | null {
-  return value === "" || (REF_PATTERN.test(value) && !value.includes("..") && !value.endsWith("/"))
-    ? null
-    : "브랜치, 태그, 커밋 sha 를 영문, 숫자, . _ / - 로 적어 주세요.";
+  const isUsable: boolean = value === "" || (REF_PATTERN.test(value) && !value.includes("..") && !value.endsWith("/"));
+  return isUsable ? null : "브랜치, 태그, 커밋 sha 를 영문, 숫자, . _ / - 로 적어 주세요.";
 }
 
 export function isGroupName(value: string): boolean {
@@ -60,7 +59,12 @@ export function splitNames(value: string | undefined): string[] {
   return (value ?? "").split(",").map((name: string): string => name.trim()).filter(Boolean);
 }
 
-export function readNameAndDescription(text: string): { name: string; description: string } {
+interface SkillSummary {
+  readonly name: string;
+  readonly description: string;
+}
+
+export function readNameAndDescription(text: string): SkillSummary {
   const head: string = text.startsWith("---") ? text.split("\n---")[0] : "";
   const name: string = /^name:[ \t]*(.*)$/m.exec(head)?.[1].trim().replace(/^["']|["']$/g, "") ?? "";
   return { name: name, description: getSkillDescription(text) };
@@ -69,25 +73,24 @@ export function readNameAndDescription(text: string): { name: string; descriptio
 export function findSkillEntries(paths: readonly string[]): SharedSkillEntry[] {
   return paths.flatMap((path: string): SharedSkillEntry[] => {
     const match: RegExpExecArray | null = SKILL_PATH_PATTERN.exec(path);
-    if (match === null || !isSkillPathPart(match[1]) || !isLoadedSkillName(match[2])) {
+    if (match === null) {
       return [];
     }
-    return [{ group: match[1], name: match[2], path: `skills/${match[1]}/${match[2]}` }];
-  }).sort((a: SharedSkillEntry, b: SharedSkillEntry): number => a.group.localeCompare(b.group) || a.name.localeCompare(b.name));
+    const [, group, name] = match;
+    return isSkillPathPart(group) && isLoadedSkillName(name) ? [{ group: group, name: name, path: `skills/${group}/${name}` }] : [];
+  }).sort((left: SharedSkillEntry, right: SharedSkillEntry): number => left.group.localeCompare(right.group) || left.name.localeCompare(right.name));
 }
 
-export function mergeSkills(local: readonly { name: string; description: string }[], shared: readonly { name: string; description: string }[]): SkillRow[] {
-  const sharedNames: Set<string> = new Set(shared.map((skill: { name: string }): string => skill.name));
-  const localNames: Set<string> = new Set(local.map((skill: { name: string }): string => skill.name));
-  return [
-    ...local.map((skill: { name: string; description: string }): SkillRow => ({
-      ...skill, source: SkillSource.LOCAL, overridesShared: sharedNames.has(skill.name),
-    })),
-    ...shared.filter((skill: { name: string }): boolean => !localNames.has(skill.name))
-      .map((skill: { name: string; description: string }): SkillRow => ({
-        ...skill, source: SkillSource.SHARED, overridesShared: false,
-      })),
-  ];
+export function mergeSkills(local: readonly SkillSummary[], shared: readonly SkillSummary[]): SkillRow[] {
+  const sharedNames: Set<string> = new Set(shared.map((skill: SkillSummary): string => skill.name));
+  const localNames: Set<string> = new Set(local.map((skill: SkillSummary): string => skill.name));
+  const localRows: SkillRow[] = local.map((skill: SkillSummary): SkillRow => (
+    { ...skill, source: SkillSource.LOCAL, overridesShared: sharedNames.has(skill.name) }
+  ));
+  const sharedRows: SkillRow[] = shared
+    .filter((skill: SkillSummary): boolean => !localNames.has(skill.name))
+    .map((skill: SkillSummary): SkillRow => ({ ...skill, source: SkillSource.SHARED, overridesShared: false }));
+  return [...localRows, ...sharedRows];
 }
 
 export function makeSkillTemplate(name: string, description: string): string {
@@ -117,7 +120,10 @@ export interface SkillGroup<T> {
 
 export function filterSkills<T extends { readonly name: string; readonly description: string; readonly group?: string }>(skills: readonly T[], keyword: string): T[] {
   const word: string = keyword.trim().toLowerCase();
-  return skills.filter((skill: T): boolean => word === "" || `${skill.group ?? ""} ${skill.name} ${skill.description}`.toLowerCase().includes(word));
+  return skills.filter((skill: T): boolean => {
+    const searchText: string = `${skill.group ?? ""} ${skill.name} ${skill.description}`.toLowerCase();
+    return searchText.includes(word);
+  });
 }
 
 export function groupSkills<T extends { readonly group: string }>(skills: readonly T[]): SkillGroup<T>[] {

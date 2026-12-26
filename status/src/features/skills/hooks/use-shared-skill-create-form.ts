@@ -6,8 +6,8 @@ import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills
 import type { ConnectedSkillsView } from "@/features/skills/types/connected-skills-view";
 import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
 import type { SkillPullState } from "@/features/skills/types/skill-pull-state";
-import { checkNewSkillName, makePurposeTemplate, makeSkillTemplate } from "@/features/skills/utils/shared-skills";
-import { SkillAction } from "@/features/skills/types/skill-action";
+import { checkNewSkillName } from "@/features/skills/utils/shared-skills";
+import { makeCreateChange } from "@/features/skills/utils/skill-settings";
 
 const DEFAULT_GROUP: string = "common";
 
@@ -44,27 +44,17 @@ export function useSharedSkillCreateForm(): SharedSkillCreateFormView {
   if (!skills.connected.canWrite) {
     return { status: "readonly" };
   }
+  const names: string[] = skills.connected.skills.map((skill: SharedSkill): string => skill.name);
   const found: readonly string[] = [...new Set(skills.connected.skills.map((skill: SharedSkill): string => skill.group))];
   const groups: readonly string[] = found.length === 0 ? [DEFAULT_GROUP] : found;
   const group: string = pickedGroup ?? groups[0];
 
   const submit: () => void = (): void => {
-    const nameProblem: string | null = checkNewSkillName(name, skills.connected.skills.map((skill: SharedSkill): string => skill.name));
+    const nameProblem: string | null = checkNewSkillName(name, names);
     setProblem(nameProblem);
-    if (nameProblem !== null) {
-      return;
+    if (nameProblem === null) {
+      changing.openPull(makeCreateChange(skills.connected.repo, group, name, description.trim()));
     }
-    const folder: string = `skills/${group}/${name}`;
-    changing.openPull({
-      repo: skills.connected.repo,
-      action: SkillAction.CREATE,
-      group: group,
-      name: name,
-      files: [
-        { path: `${folder}/SKILL.md`, text: makeSkillTemplate(name, description.trim()) },
-        { path: `${folder}/PURPOSE.md`, text: makePurposeTemplate(name) },
-      ],
-    });
   };
 
   return {

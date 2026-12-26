@@ -1,4 +1,5 @@
 import { checkSkillsRef } from "@/features/skills/utils/shared-skills";
+import { shortenRef } from "@/features/skills/utils/short-ref";
 import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
 import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
 import type { VersionChoice } from "@/features/skills/types/version-choice";
@@ -6,6 +7,7 @@ import { VersionKind } from "@/features/skills/types/version-kind";
 
 const PAGE_SIZE: number = 100;
 const COMMIT_PATTERN: RegExp = /^[0-9a-f]{40}$/;
+const GITHUB_URL_PATTERN: RegExp = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#]+\/[^/?#]+)/i;
 
 export function sortCandidates(candidates: readonly RepoCandidate[], connected: string): RankedCandidate[] {
   const seen: Set<string> = new Set();
@@ -29,8 +31,9 @@ export function sortCandidates(candidates: readonly RepoCandidate[], connected: 
 
 export function readRepoName(input: string): string {
   const text: string = input.trim();
-  const url: RegExpExecArray | null = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#]+\/[^/?#]+)/i.exec(text);
-  return (url === null ? text.replace(/\/+$/, "") : url[1]).replace(/\.git$/i, "");
+  const url: RegExpExecArray | null = GITHUB_URL_PATTERN.exec(text);
+  const name: string = url === null ? text.replace(/\/+$/, "") : url[1];
+  return name.replace(/\.git$/i, "");
 }
 
 export interface SkillConnection {
@@ -39,11 +42,15 @@ export interface SkillConnection {
   readonly groups: readonly string[];
 }
 
+function hasSameNames(left: readonly string[], right: readonly string[]): boolean {
+  return left.toSorted().join(",") === right.toSorted().join(",");
+}
+
 export function isSameConnection(saved: SkillConnection, picked: SkillConnection): boolean {
   if (saved.repo !== picked.repo) {
     return false;
   }
-  return picked.repo === "" || (saved.ref === picked.ref && [...saved.groups].sort().join(",") === [...picked.groups].sort().join(","));
+  return picked.repo === "" || (saved.ref === picked.ref && hasSameNames(saved.groups, picked.groups));
 }
 
 export function shouldSearchMore(receivedCount: number, matchedCount: number): boolean {
@@ -80,16 +87,15 @@ export function makeVersionChoices(input: {
   readonly tags: readonly string[];
   readonly keep: readonly string[];
 }): VersionChoice[] {
-  const isUsable = (name: string): boolean => name !== "" && checkSkillsRef(name) === null;
-  const branches: string[] = [...new Set(input.branches)].filter((name: string): boolean => isUsable(name) && name !== input.defaultBranch);
-  const tags: string[] = [...new Set(input.tags)]
-    .filter((name: string): boolean => isUsable(name) && name !== input.defaultBranch && !branches.includes(name));
+  const isOtherVersion = (name: string): boolean => name !== "" && name !== input.defaultBranch && checkSkillsRef(name) === null;
+  const branches: string[] = [...new Set(input.branches)].filter(isOtherVersion);
+  const tags: string[] = [...new Set(input.tags)].filter((name: string): boolean => isOtherVersion(name) && !branches.includes(name));
   const kept: VersionChoice[] = [...new Set(input.keep)].flatMap((value: string): VersionChoice[] => {
     const kind: VersionKind = getVersionKind(value, input.defaultBranch, branches, tags);
     if (kind !== VersionKind.COMMIT && kind !== VersionKind.CUSTOM) {
       return [];
     }
-    return [{ kind: kind, value: value, name: kind === VersionKind.COMMIT ? value.slice(0, 7) : value }];
+    return [{ kind: kind, value: value, name: shortenRef(value) }];
   });
   return [
     { kind: VersionKind.DEFAULT, value: "", name: input.defaultBranch },
