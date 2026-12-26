@@ -16,6 +16,7 @@ export function IssueOverview({ issueNumber }: { readonly issueNumber: number })
     return <></>;
   }
   const isClosed: boolean = view.issue.state === "closed";
+  const canOpenLastActivity: boolean = view.run === null && view.activity !== null && view.openStopLine === null;
   const activityPath: string = getIssuePath(issueNumber, "activity");
   return (
     <>
@@ -30,11 +31,8 @@ export function IssueOverview({ issueNumber }: { readonly issueNumber: number })
               <Link to={activityPath}>자세히 보기</Link>
             </p>
           )}
-        {view.run !== null
-          ? <LiveActivity comment={view.activity} run={view.run} />
-          : view.activity === null || view.openStopLine !== null
-            ? null
-            : <p className={styles.more}><Link to={activityPath}>마지막 활동 보기</Link></p>}
+        {view.run === null ? null : <LiveActivity comment={view.activity} run={view.run} />}
+        {canOpenLastActivity ? <p className={styles.more}><Link to={activityPath}>마지막 활동 보기</Link></p> : null}
       </Section>
       <Section card={false} divided title="마지막 실행 결과">
         <CommentList

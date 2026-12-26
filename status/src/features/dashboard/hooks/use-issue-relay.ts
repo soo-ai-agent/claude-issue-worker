@@ -26,7 +26,10 @@ export function useIssueRelay(issueNumber: number, logFinder: LogFinder): IssueR
 
   const addLogToCard = (card: RelayCard): RelayCardView => {
     const body: string | null = source.comments.find((comment: Comment): boolean => comment.html_url === card.url)?.body ?? null;
-    const runId: number | null = logFinder.findRunIdInText(body) ?? logFinder.findRunIdInText(card.url) ?? findCardRun(detailQuery.data.runs, card.role, card.time)?.id ?? null;
+    const runId: number | null = logFinder.findRunIdInText(body)
+      ?? logFinder.findRunIdInText(card.url)
+      ?? findCardRun(detailQuery.data.runs, card.role, card.time)?.id
+      ?? null;
     return { card: card, log: runId === null ? null : logByRunId.get(runId) ?? null };
   };
 

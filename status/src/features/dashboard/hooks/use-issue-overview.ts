@@ -12,6 +12,7 @@ import type { Issue } from "@/types/github/issue";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 
 const CODE_SECTION_START: string = "\n## 바뀐 코드\n";
+const HEADING_MARKS_START: RegExp = /^(?:⚠️|#|\s)+/u;
 
 export type IssueOverviewView =
   | { readonly status: "pending" }
@@ -28,7 +29,22 @@ export type IssueOverviewView =
   };
 
 function getFirstLineText(comment: Comment): string {
-  return (comment.body.split("\n")[0] ?? "").replace(/^(?:⚠️|#|\s)+/u, "");
+  return comment.body.split("\n")[0].replace(HEADING_MARKS_START, "");
+}
+
+function removeCodeSection(result: Comment): Comment {
+  return { ...result, body: result.body.split(CODE_SECTION_START)[0] };
+}
+
+function findOpenStop(state: StageState, comments: readonly Comment[], lastResult: Comment | null): Comment | null {
+  if (findPersonGuide(state) !== null) {
+    return null;
+  }
+  const lastStop: Comment | null = comments.findLast(isStopComment) ?? null;
+  if (lastStop === null || lastResult === null) {
+    return lastStop;
+  }
+  return lastStop.created_at > lastResult.created_at ? lastStop : null;
 }
 
 export function useIssueOverview(issueNumber: number): IssueOverviewView {
@@ -40,8 +56,7 @@ export function useIssueOverview(issueNumber: number): IssueOverviewView {
   const run: WorkflowRun | null = findUnfinishedRun(detailQuery.data);
   const comments: Comment[] = mergeAllComments(detailQuery.data);
   const lastResult: Comment | null = comments.findLast((comment: Comment): boolean => comment.body.startsWith(RESULT_START)) ?? null;
-  const lastStop: Comment | null = findPersonGuide(state) === null ? comments.findLast(isStopComment) ?? null : null;
-  const openStop: Comment | null = lastStop !== null && (lastResult === null || lastStop.created_at > lastResult.created_at) ? lastStop : null;
+  const openStop: Comment | null = findOpenStop(state, comments, lastResult);
   return {
     status: "success",
     issue: detailQuery.data.issue,
@@ -50,7 +65,7 @@ export function useIssueOverview(issueNumber: number): IssueOverviewView {
     run: run,
     activity: findRunActivity(comments, run) ?? null,
     openStopLine: openStop === null ? null : getFirstLineText(openStop),
-    results: lastResult === null ? [] : [{ ...lastResult, body: lastResult.body.split(CODE_SECTION_START)[0] }],
+    results: lastResult === null ? [] : [removeCodeSection(lastResult)],
     hasCodeSection: lastResult !== null && lastResult.body.includes(CODE_SECTION_START),
   };
 }

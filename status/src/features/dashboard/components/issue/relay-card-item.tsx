@@ -23,24 +23,30 @@ const TONE_BY_STATUS: Record<RelayStatus, StatusTone> = {
 };
 
 export function RelayCardItem({ item, round }: { readonly item: RelayCardView; readonly round: number }): JSX.Element {
+  const { card, log }: RelayCardView = item;
+  const roleName: string = MODULE_TEXT[card.role];
   return (
-    <li className={styles.card} data-status={item.card.status}>
+    <li className={styles.card} data-status={card.status}>
       <div className={styles.head}>
-        <strong>{MODULE_TEXT[item.card.role]}</strong>
-        <StatusBadge tone={TONE_BY_STATUS[item.card.status]} label={RELAY_STATUS_TEXT[item.card.status]} />
+        <strong>{roleName}</strong>
+        <StatusBadge tone={TONE_BY_STATUS[card.status]} label={RELAY_STATUS_TEXT[card.status]} />
       </div>
       <p className={styles.caption}>무엇을 처리했나</p>
-      {item.card.doneLines.map((line: RelayLine): JSX.Element => <p key={line.text} className={line.isData ? `data ${styles.line}` : styles.line}>{line.text}</p>)}
+      {card.doneLines.map((line: RelayLine): JSX.Element => (
+        <p key={line.text} className={line.isData ? `data ${styles.line}` : styles.line}>{line.text}</p>
+      ))}
       <p className={styles.caption}>어떻게 넘겼나</p>
-      <p className={styles.line}>{item.card.nextStepText}</p>
-      {item.card.time === null && item.card.url === null && item.log === null
+      <p className={styles.line}>{card.nextStepText}</p>
+      {card.time === null && card.url === null && log === null
         ? null
         : (
           <p className={styles.foot}>
-            {item.card.time === null ? null : <time className="data-muted" dateTime={item.card.time} title={getFullTimeText(item.card.time)}>{getShortTimeText(item.card.time)}</time>}
+            {card.time === null
+              ? null
+              : <time className="data-muted" dateTime={card.time} title={getFullTimeText(card.time)}>{getShortTimeText(card.time)}</time>}
             <span className={styles.links}>
-              {item.log === null ? null : <Link to={getLogPath(item.log.role, getRunKey(item.log))} aria-label={`${round}회차 ${MODULE_TEXT[item.card.role]} 로그`}>로그</Link>}
-              {item.card.url === null ? null : <a href={item.card.url} aria-label={`${round}회차 ${MODULE_TEXT[item.card.role]} 원본 보기`}>원본 보기</a>}
+              {log === null ? null : <Link to={getLogPath(log.role, getRunKey(log))} aria-label={`${round}회차 ${roleName} 로그`}>로그</Link>}
+              {card.url === null ? null : <a href={card.url} aria-label={`${round}회차 ${roleName} 원본 보기`}>원본 보기</a>}
             </span>
           </p>
         )}

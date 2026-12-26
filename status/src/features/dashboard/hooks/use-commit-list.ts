@@ -43,6 +43,9 @@ export function useCommitList(issueNumber: number, currentSha: string | null): C
     status: "success",
     commitCount: detailQuery.data.commits.length,
     currentOrder: detailQuery.data.commits.findIndex((commit: Commit): boolean => commit.sha === currentSha) + 1,
-    groups: groupCommits(detailQuery.data.commits).map((group: CommitGroup): CommitGroupView => ({ label: group.label, entries: group.entries.map(makeEntryView) })),
+    groups: groupCommits(detailQuery.data.commits).map((group: CommitGroup): CommitGroupView => ({
+      label: group.label,
+      entries: group.entries.map(makeEntryView),
+    })),
   };
 }

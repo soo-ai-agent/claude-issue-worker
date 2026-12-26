@@ -23,10 +23,11 @@ function findProgressText(stage: Stage, state: StageState): string | null {
 function getStepState(stage: Stage, state: StageState): string {
   const stageIndex: number = FLOW_STAGES.indexOf(stage);
   const currentIndex: number = FLOW_STAGES.indexOf(state.stage);
+  const isOutsideFlow: boolean = currentIndex === -1;
   if (stageIndex === currentIndex) {
     return "current";
   }
-  if (currentIndex === -1 || stageIndex > currentIndex) {
+  if (isOutsideFlow || stageIndex > currentIndex) {
     return "todo";
   }
   return "done";

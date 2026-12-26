@@ -17,17 +17,20 @@ export interface LiveActivityView {
   readonly liveLogUrl: string | null;
 }
 
-type LineKind = readonly [string, string];
+interface LineMark {
+  readonly mark: string;
+  readonly kind: string;
+}
 
-const LINE_KINDS: readonly LineKind[] = [
-  ["⚠", "warn"],
-  ["✅", "done"],
-  ["❌", "fail"],
-  ["💬", "say"],
+const LINE_MARKS: readonly LineMark[] = [
+  { mark: "⚠", kind: "warn" },
+  { mark: "✅", kind: "done" },
+  { mark: "❌", kind: "fail" },
+  { mark: "💬", kind: "say" },
 ];
 
 function findLineKind(line: string): string | null {
-  return LINE_KINDS.find(([mark]: LineKind): boolean => line.startsWith(mark))?.[1] ?? null;
+  return LINE_MARKS.find((lineMark: LineMark): boolean => line.startsWith(lineMark.mark))?.kind ?? null;
 }
 
 // 엔진은 마지막 줄들만 남기므로, 처음부터 센 번호를 key 로 써야 화면 낭독기가 새 줄만 읽는다
@@ -38,6 +41,17 @@ function makeLineViews(comment: Comment): ActivityLineView[] {
     const text: string = removeActivityMarkdown(line);
     return { lineNumber: firstLineNumber + index, text: text, kind: findLineKind(text) };
   });
+}
+
+function pickNewerComment(comment: Comment | null, reloaded: Comment | undefined): Comment | null {
+  if (comment === null || reloaded === undefined || reloaded.id !== comment.id) {
+    return comment;
+  }
+  return reloaded.updated_at > comment.updated_at ? reloaded : comment;
+}
+
+function getSecondsAgo(time: string, now: number): number {
+  return Math.max(0, Math.round((now - Date.parse(time)) / 1000));
 }
 
 export function useLiveActivity(comment: Comment | null, run: WorkflowRun | null): LiveActivityView {
@@ -54,14 +68,11 @@ export function useLiveActivity(comment: Comment | null, run: WorkflowRun | null
     return (): void => window.clearInterval(timer);
   }, [isRunning]);
 
-  const latestComment: Comment | null = commentQuery.data !== undefined && comment !== null
-    && commentQuery.data.id === comment.id && commentQuery.data.updated_at > comment.updated_at
-    ? commentQuery.data
-    : comment;
+  const latestComment: Comment | null = pickNewerComment(comment, commentQuery.data);
   return {
     latestComment: latestComment,
     lines: latestComment === null ? [] : makeLineViews(latestComment),
-    secondsAgo: latestComment === null ? 0 : Math.max(0, Math.round((now - Date.parse(latestComment.updated_at)) / 1000)),
+    secondsAgo: latestComment === null ? 0 : getSecondsAgo(latestComment.updated_at, now),
     liveLogUrl: run === null ? null : jobUrlQuery.data ?? getRunUrl(run.id),
   };
 }

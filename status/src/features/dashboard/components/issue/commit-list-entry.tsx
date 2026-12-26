@@ -24,7 +24,9 @@ export function CommitListEntry({ issueNumber, entry, isCurrent, listRef }: Comm
     }
     const linkBox: DOMRect = link.getBoundingClientRect();
     const listBox: DOMRect = list.getBoundingClientRect();
-    list.scrollTop += Math.min(0, linkBox.top - listBox.top) + Math.max(0, linkBox.bottom - listBox.bottom);
+    const hiddenAbove: number = Math.min(0, linkBox.top - listBox.top);
+    const hiddenBelow: number = Math.max(0, linkBox.bottom - listBox.bottom);
+    list.scrollTop += hiddenAbove + hiddenBelow;
   }, [isCurrent, listRef]);
 
   return (
