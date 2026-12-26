@@ -1,10 +1,8 @@
 import { type JSX, memo, type NamedExoticComponent } from "react";
 
 import type { LogLine } from "@/features/logs/types/log-line";
-import { getLineKind } from "@/features/logs/utils/sections";
+import { URL_LINE_PATTERN, getLineKind } from "@/features/logs/utils/sections";
 import styles from "@/features/logs/components/logs.module.css";
-
-const URL_LINE_PATTERN: RegExp = /^https?:\/\/\S+$/;
 
 interface LogLineRowProps {
   readonly line: LogLine;

@@ -36,24 +36,27 @@ export interface ParsedLog {
   readonly lines: string[];
 }
 
-export function parseLog(text: string): ParsedLog {
-  // git 과 npm 은 \r 로 같은 줄을 덮어쓰므로 터미널처럼 마지막 글만 남긴다
-  const lines: string[] = text.replace(ANSI_PATTERN, "").replace(/\n$/, "").split("\n")
-    .map((line: string): string => {
-      const trimmed: string = line.replace(/\r+$/, "");
-      return trimmed.slice(trimmed.lastIndexOf("\r") + 1);
-    });
-  if (!lines[0]?.startsWith(HEADER_START)) {
-    return { header: null, lines: lines };
-  }
-  // 엔진이 쓰는 did 문장에는 빈칸이 있어 머리말 맨 끝에 온다
-  const didStart: number = lines[0].indexOf(DID_START);
-  const fields: Record<string, string> = Object.fromEntries(
-    lines[0].slice(HEADER_START.length, didStart === -1 ? undefined : didStart).split(" ")
+// git 과 npm 은 \r 로 같은 줄을 덮어쓰므로 터미널처럼 마지막 글만 남긴다
+function removeOverwrittenText(line: string): string {
+  const trimmed: string = line.replace(/\r+$/, "");
+  return trimmed.slice(trimmed.lastIndexOf("\r") + 1);
+}
+
+function readHeaderFields(text: string): Record<string, string> {
+  return Object.fromEntries(
+    text.split(" ")
       .map((part: string): string[] => [part.slice(0, part.indexOf("=")), part.slice(part.indexOf("=") + 1)])
       .filter(([key]: string[]): boolean => key !== ""),
   );
-  const header: LogHeader = {
+}
+
+function parseHeaderLine(line: string): LogHeader {
+  // 엔진이 쓰는 did 문장에는 빈칸이 있어 머리말 맨 끝에 온다
+  const didIndex: number = line.indexOf(DID_START);
+  const fieldText: string = didIndex === -1 ? line : line.slice(0, didIndex);
+  const doneText: string = didIndex === -1 ? "" : line.slice(didIndex + DID_START.length).trim();
+  const fields: Record<string, string> = readHeaderFields(fieldText.slice(HEADER_START.length));
+  return {
     role: fields.role ?? "",
     runId: Number(fields.run ?? 0),
     attempt: Number(fields.attempt ?? 1),
@@ -62,13 +65,20 @@ export function parseLog(text: string): ParsedLog {
     status: fields.status ?? "",
     started: fields.started ?? "",
     finished: fields.finished ?? "",
-    doneText: didStart === -1 ? null : lines[0].slice(didStart + DID_START.length).trim() || null,
+    doneText: doneText === "" ? null : doneText,
   };
-  return { header: header, lines: lines.slice(1) };
+}
+
+export function parseLog(text: string): ParsedLog {
+  const lines: string[] = text.replace(ANSI_PATTERN, "").replace(/\n$/, "").split("\n").map(removeOverwrittenText);
+  if (!lines[0].startsWith(HEADER_START)) {
+    return { header: null, lines: lines };
+  }
+  return { header: parseHeaderLine(lines[0]), lines: lines.slice(1) };
 }
 
 export function parseHeader(text: string): LogHeader | null {
-  return parseLog(text.slice(0, text.indexOf("\n") + 1 || undefined)).header;
+  return parseLog(text.split("\n", 1)[0]).header;
 }
 
 export function isErrorLine(line: string): boolean {
@@ -77,8 +87,10 @@ export function isErrorLine(line: string): boolean {
 }
 
 export function makeLogLines(lines: readonly string[]): LogLine[] {
-  return lines.map((text: string, index: number): LogLine =>
-    ({ number: index + 1, text: text, isError: isErrorLine(text) && !(text.startsWith("|") && TABLE_RULE_PATTERN.test(lines[index + 1] ?? "")) }));
+  return lines.map((text: string, index: number): LogLine => {
+    const isTableHead: boolean = text.startsWith("|") && TABLE_RULE_PATTERN.test(lines[index + 1] ?? "");
+    return { number: index + 1, text: text, isError: isErrorLine(text) && !isTableHead };
+  });
 }
 
 export function filterLines(lines: readonly LogLine[], query: string, errorsOnly: boolean): LogLine[] {

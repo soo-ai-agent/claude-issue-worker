@@ -97,8 +97,8 @@ test("이슈로 거르면 그 이슈의 PR 로 돈 테스터와 리뷰어 줄도
     [5, run(5, "claude-review PR #16", "2026-12-20T05:00:00Z")],
   ]);
   const files: LogFile[] = [file(RoleKey.WORK, 1), file(RoleKey.TEST, 2), file(RoleKey.REVIEW, 3), file(RoleKey.REVIEW, 4), file(RoleKey.REVIEW, 5)];
-  const headerOf = (found: LogFile): LogHeader | null => (found.runId === 2 ? header("pr#18", 17) : found.runId === 4 ? header("pr#14", null) : null);
-  const rows: LogRow[] = makeLogRows(files, runs, headerOf, false, (pullNumber: number) => (pullNumber === 18 && 17) || null);
+  const headers: Map<number, LogHeader> = new Map([[2, header("pr#18", 17)], [4, header("pr#14", null)]]);
+  const rows: LogRow[] = makeLogRows(files, runs, (found: LogFile) => headers.get(found.runId) ?? null, false, (pullNumber: number) => (pullNumber === 18 && 17) || null);
   expect(rows.map((row: LogRow) => row.issue)).toEqual([17, 17, 17, null, null]);
   expect(filterRowsByTarget(rows, "issue#17").map((row: LogRow) => row.files[0].runId)).toEqual([1, 2, 3]);
   expect(filterRowsByTarget(rows, "pr#18").map((row: LogRow) => row.files[0].runId)).toEqual([2, 3]);
@@ -123,9 +123,10 @@ test("이슈와 PR 의 번호가 같아도 거르기가 섞이지 않는다", ()
     [2, run(2, "claude-test PR #15", "2026-12-20T02:00:00Z")],
     [3, run(3, "claude-test PR #14", "2026-12-20T03:00:00Z")],
   ]);
+  const issueByPull: Map<number, number> = new Map([[15, 14], [14, 13]]);
   const rows: LogRow[] = makeLogRows(
     [file(RoleKey.WORK, 1), file(RoleKey.TEST, 2), file(RoleKey.TEST, 3)], runs, () => null, false,
-    (pullNumber: number) => (pullNumber === 15 ? 14 : pullNumber === 14 ? 13 : null),
+    (pullNumber: number) => issueByPull.get(pullNumber) ?? null,
   );
   expect(filterRowsByTarget(rows, "issue#14").map((row: LogRow) => row.files[0].runId)).toEqual([1, 2]);
   expect(filterRowsByTarget(rows, "pr#14").map((row: LogRow) => row.files[0].runId)).toEqual([3]);

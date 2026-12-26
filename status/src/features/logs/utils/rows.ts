@@ -13,7 +13,7 @@ import { getRunKey } from "@/utils/log-file";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { LogFile } from "@/types/log-file";
 
-export const PERIODIC_ROLES: readonly RoleKey[] = [RoleKey.DISPATCH, RoleKey.WATCH, RoleKey.CLEANUP];
+const PERIODIC_ROLES: readonly RoleKey[] = [RoleKey.DISPATCH, RoleKey.WATCH, RoleKey.CLEANUP];
 export const NO_DAY_LABEL: string = "날짜 모름";
 const DAY_MS: number = 24 * 60 * 60 * 1000;
 
@@ -21,47 +21,78 @@ export function isPeriodicRole(role: string): boolean {
   return (PERIODIC_ROLES as readonly string[]).includes(role);
 }
 
+function groupFilesByRun(files: readonly LogFile[], mergePeriodic: boolean): Map<string, LogFile[]> {
+  const groups: Map<string, LogFile[]> = new Map();
+  for (const file of files) {
+    const groupName: string = mergePeriodic && isPeriodicRole(file.role) ? "periodic" : file.role;
+    const key: string = `${groupName}/${getRunKey(file)}`;
+    groups.set(key, [...(groups.get(key) ?? []), file]);
+  }
+  return groups;
+}
+
+function sortByPeriodicRole(files: readonly LogFile[]): LogFile[] {
+  return files.toSorted((left: LogFile, right: LogFile): number => PERIODIC_ROLES.indexOf(left.role) - PERIODIC_ROLES.indexOf(right.role));
+}
+
+function findRowTarget(headers: readonly LogHeader[], run: WorkflowRun | null): LogRowTarget | null {
+  const headerTargets: LogTarget[] = headers.flatMap((header: LogHeader): LogTarget | [] => parseTarget(header.target) ?? []);
+  if (headerTargets.length > 0) {
+    return headerTargets[0];
+  }
+  return run === null ? null : parseRunTarget(run.display_title);
+}
+
 function findHeaderState(header: LogHeader | null): LogRunState | null {
   return header === null || header.status === "" ? null : { status: "completed", conclusion: header.status };
 }
 
-export function makeLogRows(files: readonly LogFile[], runs: ReadonlyMap<number, WorkflowRun>, findHeader: (file: LogFile) => LogHeader | null, mergePeriodic: boolean, findIssueOfPull: IssueOfPull = (): null => null): LogRow[] {
-  const groups: Map<string, LogFile[]> = new Map();
-  const latestLogs: Map<number, LogFile> = makeLatestLogMap(files);
-  for (const file of files) {
-    const key: string = mergePeriodic && isPeriodicRole(file.role) ? `periodic/${getRunKey(file)}` : `${file.role}/${getRunKey(file)}`;
-    groups.set(key, [...(groups.get(key) ?? []), file]);
+function fillIssueByPull(rows: readonly LogRow[]): LogRow[] {
+  const issueByPull: Map<number, number> = new Map();
+  for (const row of rows) {
+    if (row.target?.kind === "pr" && row.issue !== null) {
+      issueByPull.set(row.target.number, row.issue);
+    }
   }
-  const rows: LogRow[] = [...groups].map(([key, group]: [string, LogFile[]]): LogRow => {
-    const isPeriodic: boolean = key.startsWith("periodic/");
-    const sortedFiles: LogFile[] = isPeriodic
-      ? group.toSorted((a: LogFile, b: LogFile): number => PERIODIC_ROLES.indexOf(a.role) - PERIODIC_ROLES.indexOf(b.role))
-      : group;
-    const headers: LogHeader[] = sortedFiles.flatMap((file: LogFile): LogHeader | [] => findHeader(file) ?? []);
-    const run: WorkflowRun | undefined = runs.get(sortedFiles[0].runId);
-    const headerTarget: LogRowTarget | null = headers.map((header: LogHeader): LogTarget | null => parseTarget(header.target)).find((target: LogTarget | null): boolean => target !== null) ?? null;
-    const target: LogRowTarget | null = headerTarget ?? (run === undefined ? null : parseRunTarget(run.display_title));
-    const isLatestAttempt: boolean = latestLogs.get(sortedFiles[0].runId)?.attempt === sortedFiles[0].attempt;
+  return rows.map((row: LogRow): LogRow => {
+    if (row.target?.kind !== "pr" || row.issue !== null) {
+      return row;
+    }
+    return { ...row, issue: issueByPull.get(row.target.number) ?? null };
+  });
+}
+
+export function makeLogRows(files: readonly LogFile[], runs: ReadonlyMap<number, WorkflowRun>, findHeader: (file: LogFile) => LogHeader | null, mergePeriodic: boolean, findIssueOfPull: IssueOfPull = (): null => null): LogRow[] {
+  const latestLogs: Map<number, LogFile> = makeLatestLogMap(files);
+
+  function makeRow([key, group]: [string, LogFile[]]): LogRow {
+    const rowFiles: LogFile[] = sortByPeriodicRole(group);
+    const { role, runId, attempt }: LogFile = rowFiles[0];
+    const headers: LogHeader[] = rowFiles.flatMap((file: LogFile): LogHeader | [] => findHeader(file) ?? []);
+    const run: WorkflowRun | null = runs.get(runId) ?? null;
+    const target: LogRowTarget | null = findRowTarget(headers, run);
+    const isPeriodic: boolean = mergePeriodic && isPeriodicRole(role);
+    const isLatestAttempt: boolean = latestLogs.get(runId)?.attempt === attempt;
     // 다시 돌리는 실행은 끝날 때까지 앞 시도의 로그만 있어 GitHub 의 지금 상태를 쓴다
-    const isRerunning: boolean = run !== undefined && run.status !== "completed" && isLatestAttempt;
+    const isRerunning: boolean = run !== null && run.status !== "completed" && isLatestAttempt;
+    const shouldUseRunState: boolean = isPeriodic || isRerunning;
+    const headerState: LogRunState | null = findHeaderState(headers[0] ?? null);
     return {
       key: key,
-      runId: sortedFiles[0].runId,
-      role: sortedFiles[0].role,
-      files: sortedFiles,
-      run: run ?? null,
+      runId: runId,
+      role: role,
+      files: rowFiles,
+      run: run,
       isLatestAttempt: isLatestAttempt,
       isPeriodic: isPeriodic,
       started: headers.find((header: LogHeader): boolean => header.started !== "")?.started ?? run?.run_started_at ?? null,
-      state: isPeriodic || isRerunning ? run ?? findHeaderState(headers[0] ?? null) : findHeaderState(headers[0] ?? null) ?? run ?? null,
+      state: shouldUseRunState ? run ?? headerState : headerState ?? run,
       target: target,
       issue: findBaseIssue(headers.find((header: LogHeader): boolean => header.issue !== null) ?? null, target, findIssueOfPull),
     };
-  });
-  const issueByPull: Map<number, number> = new Map(rows.flatMap((row: LogRow): [number, number][] =>
-    row.target?.kind === "pr" && row.issue !== null ? [[row.target.number, row.issue]] : []));
-  return rows.map((row: LogRow): LogRow =>
-    row.target?.kind === "pr" && row.issue === null ? { ...row, issue: issueByPull.get(row.target.number) ?? null } : row);
+  }
+
+  return fillIssueByPull([...groupFilesByRun(files, mergePeriodic)].map(makeRow));
 }
 
 export function findRunRole(run: WorkflowRun): RoleKey | null {
