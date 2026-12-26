@@ -30,14 +30,16 @@ function makeDiffCountText(lines: readonly string[]): string {
 }
 
 export function makeOutputView(entry: LogEntry, isCompact: boolean, isExpanded: boolean): OutputView {
-  const allLines: string[] = entry.body.split("\n");
-  const isDiffCountOnly: boolean = isCompact && entry.isDiff && !isExpanded && allLines.length > 1;
-  const lines: string[] = isDiffCountOnly ? [makeDiffCountText(allLines)] : allLines;
+  const lines: string[] = entry.body.split("\n");
   const visibleCount: number = isCompact ? 1 : VISIBLE_LINES;
-  const hiddenCount: number = (entry.isDiff && !isCompact) || isExpanded ? 0 : Math.max(0, allLines.length - visibleCount);
-  const shownLines: string[] = hiddenCount === 0 ? lines : lines.slice(0, visibleCount);
+  const isAllShown: boolean = isExpanded || (entry.isDiff && !isCompact) || lines.length <= visibleCount;
+  const shownLines: string[] = isAllShown ? lines : lines.slice(0, visibleCount);
+  const hiddenCount: number = lines.length - shownLines.length;
+  if (entry.isDiff && hiddenCount > 0) {
+    return { lines: [{ id: 0, text: makeDiffCountText(lines), diffKind: null }], hiddenCount: hiddenCount };
+  }
   return {
-    lines: shownLines.map((line: string, index: number): OutputLine => ({ id: index, text: line, diffKind: entry.isDiff && !isDiffCountOnly ? findDiffKind(line) : null })),
+    lines: shownLines.map((line: string, index: number): OutputLine => ({ id: index, text: line, diffKind: entry.isDiff ? findDiffKind(line) : null })),
     hiddenCount: hiddenCount,
   };
 }

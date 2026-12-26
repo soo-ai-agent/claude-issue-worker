@@ -2,11 +2,11 @@ import type { JSX } from "react";
 
 import { MarkdownView } from "@/components/ui/markdown";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { REPOSITORY, getRunUrl } from "@/config/dashboard";
+import { getRunUrl } from "@/config/dashboard";
 import { useGetJobUrl } from "@/features/workspace/hooks/use-get-job-url";
 import { FullLogDetails } from "@/features/workspace/components/full-log-details";
+import { TurnCommits } from "@/features/workspace/components/turn-commits";
 import type { Turn } from "@/types/turn";
-import type { TurnCommit } from "@/types/turn-commit";
 import { TurnState } from "@/types/turn-state";
 import { makeTurnMarkdown } from "@/features/workspace/utils/workspace";
 import { StatusTone } from "@/types/status-tone";
@@ -61,21 +61,7 @@ export function TurnItem({turn, workspaceName, threadId, isStopped}: TurnItemPro
         {turn.state === TurnState.RUNNING || turn.reply.trim() === ""
           ? <></>
           : <div className={styles.text}><MarkdownView text={makeTurnMarkdown(turn.reply)} compact /></div>}
-        {turn.commits.length === 0
-          ? <></>
-          : (
-            <div className={styles.commitBlock}>
-              <span className={styles.caption}>올린 커밋 {turn.commits.length}개</span>
-              <ul className={styles.commits}>
-                {turn.commits.map((commit: TurnCommit): JSX.Element => (
-                  <li key={commit.sha}>
-                    <a href={`https://github.com/${REPOSITORY}/commit/${commit.sha}`}>{commit.sha.slice(0, 7)}</a>
-                    <span className={styles.commitMessage}>{commit.message}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+        {turn.commits.length === 0 ? <></> : <TurnCommits commits={turn.commits} />}
         {turn.activity === ""
           ? <></>
           : (

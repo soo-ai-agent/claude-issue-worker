@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { useGetThreads } from "@/features/workspace/hooks/use-get-threads";
 import { useGetWorkspaceRuns } from "@/features/workspace/hooks/use-get-workspace-runs";
 import { sortThreads } from "@/features/workspace/utils/threads";
-import { findBusyRun, isStoppedTurn, getLostRuns, makeThreadId } from "@/features/workspace/utils/workspace";
+import { findBusyRun, getLostRuns, isStartingInThread, isStoppedTurn, makeThreadId } from "@/features/workspace/utils/workspace";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { Thread } from "@/types/thread";
 import type { Turn } from "@/types/turn";
@@ -82,13 +82,12 @@ export function useWorkspaceChat(workspace: Workspace): WorkspaceChatView {
   const turns: readonly Turn[] = thread?.turns ?? [];
   const now: number = Date.now();
   const lostRuns: WorkflowRun[] = getLostRuns(runsQuery.data, workspace.name, threadId, turns);
-  const isQueuedHere: boolean = (isWaitingForRun && sentThreadId === threadId)
-    || (busy !== null && busy.display_title.endsWith(`/${threadId}`) && !turns.some((turn: Turn): boolean => turn.run === busy.id));
+  const isQueuedHere: boolean = (isWaitingForRun && sentThreadId === threadId) || isStartingInThread(busy, threadId, turns);
 
-  const markSent: () => void = (): void => {
+  function markSent(): void {
     setSentThreadId(threadId);
-    setSearchParams({ thread: threadId });
-  };
+    selectThread(threadId);
+  }
 
   return {
     status: "success",

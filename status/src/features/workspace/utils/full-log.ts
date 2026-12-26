@@ -104,17 +104,25 @@ function makeEndEntry(event: LogEvent): LogEntry {
   };
 }
 
-export function readLogEntries(text: string): LogEntry[] {
-  const toolNames: Map<string, string> = new Map();
-  const toolEntries: Map<string, LogEntry> = new Map();
-  const entries: LogEntry[] = [];
-  for (const line of text.split("\n")) {
-    let event: LogEvent;
+function readLogEvents(text: string): LogEvent[] {
+  return text.split("\n").flatMap((line: string): LogEvent[] => {
     try {
-      event = JSON.parse(line);
+      return [JSON.parse(line)];
     } catch {
-      continue;
+      return [];
     }
+  });
+}
+
+interface ToolCall {
+  readonly name: string;
+  readonly entry: LogEntry;
+}
+
+export function readLogEntries(text: string): LogEntry[] {
+  const toolCalls: Map<string, ToolCall> = new Map();
+  const entries: LogEntry[] = [];
+  for (const event of readLogEvents(text)) {
     if (event.type === "result") {
       entries.push(makeEndEntry(event));
       continue;
@@ -128,14 +136,13 @@ export function readLogEntries(text: string): LogEntry[] {
         entries.push({ kind: LogKind.SAY, title: part.text ?? "", body: "", isError: false, isDiff: false });
       } else if (event.type === "assistant" && part.type === "tool_use") {
         const entry: LogEntry = makeToolEntry(part);
-        toolNames.set(part.id ?? "", part.name ?? "");
-        toolEntries.set(part.id ?? "", entry);
+        toolCalls.set(part.id ?? "", { name: part.name ?? "", entry: entry });
         entries.push(entry);
       } else if (event.type === "user" && part.type === "tool_result") {
-        const tool: LogEntry | undefined = toolEntries.get(part.tool_use_id ?? "");
+        const call: ToolCall | null = toolCalls.get(part.tool_use_id ?? "") ?? null;
         // 도구를 한꺼번에 부르면 결과가 뒤에 몰려 와서 저마다 자기 호출 바로 아래에 넣는다
-        const insertIndex: number = tool === undefined ? entries.length : entries.lastIndexOf(tool) + 1;
-        entries.splice(insertIndex, 0, ...makeResultEntries(part, toolNames.get(part.tool_use_id ?? "") ?? ""));
+        const insertIndex: number = call === null ? entries.length : entries.lastIndexOf(call.entry) + 1;
+        entries.splice(insertIndex, 0, ...makeResultEntries(part, call?.name ?? ""));
       }
     }
   }

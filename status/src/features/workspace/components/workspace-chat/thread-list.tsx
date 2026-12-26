@@ -23,16 +23,19 @@ export function ThreadList({threads, threadId, onSelect, onStart}: ThreadListPro
         ? <EmptyState compact title="아직 나눈 대화가 없어요." />
         : <></>}
       <ul className={styles.threadList}>
-        {threads.map((thread: Thread): JSX.Element => (
-          <li key={thread.id}>
-            <Button className={styles.threadButton} aria-current={thread.id === threadId ? "true" : undefined} onClick={(): void => onSelect(thread.id)}>
-              <span className={styles.threadTitle} title={thread.title}>{thread.title}</span>
-              {getLastTurnTime(thread) === ""
-                ? <></>
-                : <time className={styles.threadTime} dateTime={getLastTurnTime(thread)} title={getFullTimeText(getLastTurnTime(thread))}>{getShortTimeText(getLastTurnTime(thread))}</time>}
-            </Button>
-          </li>
-        ))}
+        {threads.map((thread: Thread): JSX.Element => {
+          const lastTime: string = getLastTurnTime(thread);
+          return (
+            <li key={thread.id}>
+              <Button className={styles.threadButton} aria-current={thread.id === threadId ? "true" : undefined} onClick={(): void => onSelect(thread.id)}>
+                <span className={styles.threadTitle} title={thread.title}>{thread.title}</span>
+                {lastTime === ""
+                  ? <></>
+                  : <time className={styles.threadTime} dateTime={lastTime} title={getFullTimeText(lastTime)}>{getShortTimeText(lastTime)}</time>}
+              </Button>
+            </li>
+          );
+        })}
       </ul>
     </aside>
   );

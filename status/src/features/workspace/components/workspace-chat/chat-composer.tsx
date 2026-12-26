@@ -19,6 +19,7 @@ interface ChatComposerProps {
 
 export function ChatComposer({workspace, threadId, busy, isWaitingForRun, onSent}: ChatComposerProps): JSX.Element {
   const composer: Composer = useChatComposer(workspace, threadId, onSent);
+  const hintText: string = isWaitingForRun ? "실행이 시작되기를 기다려요." : "한 번에 몇 분 걸려요.";
   return (
     <form className={styles.composer} onSubmit={composer.submit}>
       <label className="sr-only" htmlFor="workspace-prompt">요청</label>
@@ -32,11 +33,7 @@ export function ChatComposer({workspace, threadId, busy, isWaitingForRun, onSent
       />
       <div className={styles.composerFoot}>
         <span className={styles.hint}>
-          {busy !== null
-            ? <>이 작업의 실행이 끝나야 보낼 수 있어요. <a href={busy.html_url}>GitHub 에서 보기</a></>
-            : isWaitingForRun
-              ? "실행이 시작되기를 기다려요."
-              : "한 번에 몇 분 걸려요."}
+          {busy === null ? hintText : <>이 작업의 실행이 끝나야 보낼 수 있어요. <a href={busy.html_url}>GitHub 에서 보기</a></>}
         </span>
         {busy === null ? <></> : <StopRunButton run={busy} />}
         <Button type="submit" data-variant="primary" disabled={busy !== null || isWaitingForRun || composer.isSending}>보내기</Button>

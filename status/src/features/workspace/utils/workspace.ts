@@ -28,14 +28,9 @@ export function findWorkspaceProblem(workspace: Workspace, defaultBranch: string
   return null;
 }
 
-function isWorkspaceRun(run: WorkflowRun, workspaceName: string): boolean {
-  return run.display_title.startsWith(`claude-workspace ${workspaceName}/`);
-}
-
-export function findBusyRun(runs: readonly WorkflowRun[], workspaceName: string, threadId?: string): WorkflowRun | null {
-  return runs.find((run: WorkflowRun): boolean => run.status !== "completed" && (threadId === undefined
-    ? isWorkspaceRun(run, workspaceName)
-    : run.display_title === `claude-workspace ${workspaceName}/${threadId}`)) ?? null;
+export function findBusyRun(runs: readonly WorkflowRun[], workspaceName: string): WorkflowRun | null {
+  return runs.find((run: WorkflowRun): boolean =>
+    run.status !== "completed" && run.display_title.startsWith(`claude-workspace ${workspaceName}/`)) ?? null;
 }
 
 // 실행 목록은 최근 30개뿐이라 목록에 없는 실행은 지난 시간으로 판단한다
@@ -57,9 +52,17 @@ export function hasRunningThread(threads: readonly Thread[], runs: readonly Work
   });
 }
 
+function hasTurnOfRun(turns: readonly Turn[], run: WorkflowRun): boolean {
+  return turns.some((turn: Turn): boolean => turn.run === run.id);
+}
+
 export function getLostRuns(runs: readonly WorkflowRun[], workspaceName: string, threadId: string, turns: readonly Turn[]): WorkflowRun[] {
-  return runs.filter((run: WorkflowRun): boolean => run.display_title === `claude-workspace ${workspaceName}/${threadId}`
-    && run.status === "completed" && !turns.some((turn: Turn): boolean => turn.run === run.id));
+  const threadRuns: WorkflowRun[] = runs.filter((run: WorkflowRun): boolean => run.display_title === `claude-workspace ${workspaceName}/${threadId}`);
+  return threadRuns.filter((run: WorkflowRun): boolean => run.status === "completed" && !hasTurnOfRun(turns, run));
+}
+
+export function isStartingInThread(busyRun: WorkflowRun | null, threadId: string, turns: readonly Turn[]): boolean {
+  return busyRun !== null && busyRun.display_title.endsWith(`/${threadId}`) && !hasTurnOfRun(turns, busyRun);
 }
 
 export function makeThreadId(now: number): string {
