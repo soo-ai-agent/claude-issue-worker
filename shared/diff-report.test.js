@@ -5,7 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 
-const { report, MAX_COMMIT_LINES, MAX_FILE_LINES } = require("./diff-report.js");
+const { makeDiffReport, MAX_COMMIT_LINES, MAX_FILE_LINES } = require("./diff-report.js");
 
 function repo(base, change, setup = () => {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "diff-report-"));
@@ -34,7 +34,7 @@ function repo(base, change, setup = () => {}) {
   const cwd = process.cwd();
   process.chdir(root);
   try {
-    return report(start);
+    return makeDiffReport(start);
   } finally {
     process.chdir(cwd);
     fs.rmSync(root, { recursive: true, force: true });
