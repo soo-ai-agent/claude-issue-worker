@@ -14,16 +14,16 @@ import { decodeBase64Text } from "@/utils/base64";
 const MAX_NOTES: number = 300;
 const PARALLEL_READS: number = 10;
 
-const blobCache: Map<string, string> = new Map();
+const textBySha: Map<string, string> = new Map();
 
 async function fetchBlobText(sha: string): Promise<string> {
-  const cached: string | undefined = blobCache.get(sha);
+  const cached: string | undefined = textBySha.get(sha);
   if (cached !== undefined) {
     return cached;
   }
   const blob: { content: string } = await api.get<{ content: string }>(`/git/blobs/${encodeURIComponent(sha)}`);
   const text: string = decodeBase64Text(blob.content);
-  blobCache.set(sha, text);
+  textBySha.set(sha, text);
   return text;
 }
 
@@ -57,9 +57,9 @@ async function fetchVault(): Promise<BrainVault> {
   const entries: readonly BrainEntry[] = await fetchVaultEntries(repository.default_branch);
   const notes: readonly BrainEntry[] = entries.filter((entry: BrainEntry): boolean => entry.type === "blob");
   const files: BrainFile[] = [];
-  const reading: readonly BrainEntry[] = notes.slice(0, MAX_NOTES);
-  for (let start: number = 0; start < reading.length; start += PARALLEL_READS) {
-    const batch: readonly BrainEntry[] = reading.slice(start, start + PARALLEL_READS);
+  const notesToRead: readonly BrainEntry[] = notes.slice(0, MAX_NOTES);
+  for (let start: number = 0; start < notesToRead.length; start += PARALLEL_READS) {
+    const batch: readonly BrainEntry[] = notesToRead.slice(start, start + PARALLEL_READS);
     const texts: string[] = await Promise.all(batch.map((entry: BrainEntry): Promise<string> => fetchBlobText(entry.sha)));
     batch.forEach((entry: BrainEntry, index: number): void => {
       files.push({ path: entry.path, text: texts[index] });

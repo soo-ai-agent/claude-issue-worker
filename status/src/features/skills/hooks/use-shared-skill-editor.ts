@@ -48,7 +48,7 @@ export function useSharedSkillEditor(repo: string, defaultBranch: string, skill:
   const current: string = joinSkillText(head, body);
 
   const submit: () => void = (): void => {
-    changing.open({ repo: repo, action: SkillAction.UPDATE, group: skill.group, name: skill.name, files: [{ path: path, text: current }] });
+    changing.openPull({ repo: repo, action: SkillAction.UPDATE, group: skill.group, name: skill.name, files: [{ path: path, text: current }] });
   };
 
   return {

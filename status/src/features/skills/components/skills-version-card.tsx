@@ -11,7 +11,7 @@ import { VersionKind } from "@/features/skills/types/version-kind";
 import { StatusTone } from "@/types/status-tone";
 import styles from "./skills-card.module.css";
 
-function badgeOf(view: SkillsVersionCardView, headSha: string): JSX.Element | null {
+function makeStatusBadge(view: SkillsVersionCardView, headSha: string): JSX.Element | null {
   if (view.followsOther) {
     return <StatusBadge tone={StatusTone.OK} label="따라가는 중" />;
   }
@@ -21,7 +21,7 @@ function badgeOf(view: SkillsVersionCardView, headSha: string): JSX.Element | nu
   return <StatusBadge tone={view.isLatest ? StatusTone.OK : StatusTone.WAITING} label={view.isLatest ? "최신" : "새 버전 있음"} />;
 }
 
-function versionText(kind: VersionKind, pinnedRef: string, defaultBranch: string): string {
+function getVersionText(kind: VersionKind, pinnedRef: string, defaultBranch: string): string {
   if (pinnedRef === "") {
     return `기본 브랜치(${defaultBranch})`;
   }
@@ -47,11 +47,11 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
     <section className={styles.card}>
       <div className={styles.cardHead}>
         <h3>저장된 버전</h3>
-        {badgeOf(view, headSha)}
+        {makeStatusBadge(view, headSha)}
       </div>
       <dl className={styles.facts}>
         <dt>지금 버전</dt>
-        <dd title={pinnedRef}>{versionText(view.kind, pinnedRef, repository.default_branch)}</dd>
+        <dd title={pinnedRef}>{getVersionText(view.kind, pinnedRef, repository.default_branch)}</dd>
         <dt><span className="data">{repository.default_branch}</span> 최신</dt>
         <dd>{headSha === "" ? "커밋 없음" : headSha.slice(0, 7)}</dd>
       </dl>

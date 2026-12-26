@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { BRAIN_FOLDER } from "@/config/engine";
 import { type NoteNavView, useNoteNav } from "@/features/brain/hooks/use-note-nav";
-import { noteNameOf } from "@/features/brain/utils/note";
+import { getNoteName } from "@/features/brain/utils/note";
 import styles from "./brain-vault.module.css";
 
 interface NoteNavProps {
@@ -28,13 +28,13 @@ export function NoteNav({notePaths, selectedPath, onOpen, children}: NoteNavProp
       {nav.isSearching
         ? (
           <ul className={styles.found}>
-            {nav.found.length === 0
+            {nav.foundPaths.length === 0
               ? <li><EmptyState compact title="맞는 노트가 없어요." description="다른 낱말로 찾아보세요." /></li>
               : <></>}
-            {nav.found.map((path: string): JSX.Element => (
+            {nav.foundPaths.map((path: string): JSX.Element => (
               <li key={path}>
                 <Button className={styles.foundItem} aria-current={path === selectedPath ? "true" : undefined} onClick={(): void => onOpen(path)}>
-                  {noteNameOf(path)}
+                  {getNoteName(path)}
                   <span className={styles.foundPath}>{path.slice(BRAIN_FOLDER.length + 1)}</span>
                 </Button>
               </li>

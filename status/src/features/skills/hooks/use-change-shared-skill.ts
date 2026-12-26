@@ -5,7 +5,7 @@ import { type SkillChange } from "@/features/skills/types/skill-change";
 import type { SkillPullState } from "@/features/skills/types/skill-pull-state";
 
 export interface ChangeSharedSkill {
-  readonly open: (change: SkillChange, onSettled?: () => void) => void;
+  readonly openPull: (change: SkillChange, onSettled?: () => void) => void;
   readonly state: SkillPullState;
 }
 
@@ -18,18 +18,18 @@ export function useChangeSharedSkill(): ChangeSharedSkill {
 
   const saving: UseMutationResult<string, Error, SkillChange> = useMutation({ mutationFn: saveSkillChange, onSettled: reloadPulls });
 
-  function open(change: SkillChange, onSettled?: () => void): void {
+  function openPull(change: SkillChange, onSettled?: () => void): void {
     saving.mutate(change, { onSettled: onSettled });
   }
 
   if (saving.isPending) {
-    return { open: open, state: { status: "pending" } };
+    return { openPull: openPull, state: { status: "pending" } };
   }
   if (saving.isError) {
-    return { open: open, state: { status: "error", error: saving.error } };
+    return { openPull: openPull, state: { status: "error", error: saving.error } };
   }
   if (saving.isSuccess) {
-    return { open: open, state: { status: "success", url: saving.data } };
+    return { openPull: openPull, state: { status: "success", url: saving.data } };
   }
-  return { open: open, state: { status: "idle" } };
+  return { openPull: openPull, state: { status: "idle" } };
 }

@@ -8,16 +8,16 @@ import type { PropertyValue } from "@/features/brain/types/property-value";
 
 const WIKILINK: RegExp = /!?\[\[([^[\]\n]+?)\]\]/g;
 
-export function noteNameOf(path: string): string {
+export function getNoteName(path: string): string {
   return (path.split("/").pop() ?? path).replace(/\.md$/i, "");
 }
 
-export function folderOf(path: string): string {
+export function getTopFolder(path: string): string {
   const segments: string[] = path.split("/").slice(1);
   return segments.length > 1 ? segments[0] : "";
 }
 
-function unquote(value: string): string {
+function removeQuotes(value: string): string {
   return value.trim().replace(/^(["'])(.*)\1$/, "$2");
 }
 
@@ -33,7 +33,7 @@ export function parseFrontmatter(text: string): { properties: Record<string, Pro
     const item: RegExpMatchArray | null = line.match(/^\s+-\s+(.*)$/) ?? line.match(/^-\s+(.*)$/);
     if (item !== null && listKey !== null) {
       const list: PropertyValue = properties[listKey];
-      properties[listKey] = [...(typeof list === "string" ? [] : list), unquote(item[1])];
+      properties[listKey] = [...(typeof list === "string" ? [] : list), removeQuotes(item[1])];
       continue;
     }
     const pair: RegExpMatchArray | null = line.match(/^([^\s:#][^:]*):\s*(.*)$/);
@@ -46,20 +46,20 @@ export function parseFrontmatter(text: string): { properties: Record<string, Pro
     if (value === "") {
       properties[key] = [];
     } else if (value.startsWith("[") && value.endsWith("]")) {
-      properties[key] = value.slice(1, -1).split(",").map(unquote).filter((entry: string): boolean => entry !== "");
+      properties[key] = value.slice(1, -1).split(",").map(removeQuotes).filter((entry: string): boolean => entry !== "");
     } else {
-      properties[key] = unquote(value);
+      properties[key] = removeQuotes(value);
     }
   }
   return { properties: properties, body: text.slice(match[0].length) };
 }
 
-function parseTarget(inner: string): { target: string; label: string } {
+function parseWikilink(inner: string): { target: string; label: string } {
   const bar: number = inner.indexOf("|");
   // 마크다운 표 안에서는 링크의 | 를 \| 로 적는다
   const link: string = (bar === -1 ? inner : inner.slice(0, bar)).replace(/\\$/, "");
   const alias: string = bar === -1 ? "" : inner.slice(bar + 1).trim();
-  const target: string = noteNameOf(link.split(/[#^]/)[0].trim());
+  const target: string = getNoteName(link.split(/[#^]/)[0].trim());
   return { target: target, label: alias !== "" ? alias : link.trim() };
 }
 
@@ -67,7 +67,7 @@ export function splitWikilinks(text: string): LinkPart[] {
   const parts: LinkPart[] = [];
   let last: number = 0;
   for (const match of text.matchAll(WIKILINK)) {
-    const { target, label }: { target: string; label: string } = parseTarget(match[1]);
+    const { target, label }: { target: string; label: string } = parseWikilink(match[1]);
     if (target === "") {
       continue;
     }
@@ -84,7 +84,7 @@ export function splitWikilinks(text: string): LinkPart[] {
   return parts;
 }
 
-function stripCode(body: string): string {
+function removeCode(body: string): string {
   return body.replace(/```[\s\S]*?(```|$)/g, "").replace(/`[^`\n]*`/g, "");
 }
 
@@ -94,13 +94,13 @@ export function parseNote(file: BrainFile): BrainNote {
   const tags: string[] = (typeof tagValue === "string" ? tagValue.split(/[,\s]+/) : tagValue ?? [])
     .map((tag: string): string => tag.replace(/^#/, ""))
     .filter((tag: string): boolean => tag !== "");
-  const links: string[] = splitWikilinks(stripCode(body)).flatMap(
+  const links: string[] = splitWikilinks(removeCode(body)).flatMap(
     (part: LinkPart): string[] => (part.kind === LinkPartKind.LINK ? [part.target] : []),
   );
   return {
     path: file.path,
-    name: noteNameOf(file.path),
-    folder: folderOf(file.path),
+    name: getNoteName(file.path),
+    folder: getTopFolder(file.path),
     properties: properties,
     tags: tags,
     links: [...new Set(links)],

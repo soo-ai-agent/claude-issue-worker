@@ -36,7 +36,7 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX
     };
   }
 
-  function moveRow(event: KeyboardEvent<HTMLButtonElement>, index: number): void {
+  function moveFocus(event: KeyboardEvent<HTMLButtonElement>, index: number): void {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
       return;
     }
@@ -91,7 +91,7 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX
                       candidate={candidate}
                       buttonRef={rememberRow(candidate.fullName)}
                       onPick={onPick}
-                      onKeyDown={(event: KeyboardEvent<HTMLButtonElement>): void => moveRow(event, index)}
+                      onKeyDown={(event: KeyboardEvent<HTMLButtonElement>): void => moveFocus(event, index)}
                     />
                   ))}
                 </ul>

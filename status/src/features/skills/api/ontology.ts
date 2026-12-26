@@ -27,18 +27,18 @@ async function fetchVocabulary(repo: string, ref: string): Promise<string | null
   return file === null ? null : file.text;
 }
 
-function baseName(path: string): string {
+function getFileName(path: string): string {
   return path.slice(path.lastIndexOf("/") + 1);
 }
 
-function pickFiles(paths: readonly string[], names: readonly string[]): string[] {
+function pickShallowFiles(paths: readonly string[], names: readonly string[]): string[] {
   return paths
-    .filter((path: string): boolean => names.includes(baseName(path)) && !path.split("/").includes("node_modules"))
+    .filter((path: string): boolean => names.includes(getFileName(path)) && !path.split("/").includes("node_modules"))
     .sort((a: string, b: string): number => a.split("/").length - b.split("/").length || a.localeCompare(b))
     .slice(0, FILE_LIMIT);
 }
 
-function dependencyNamesOf(text: string): string[] {
+function readDependencyNames(text: string): string[] {
   try {
     const manifest: { dependencies?: unknown; devDependencies?: unknown } = JSON.parse(text);
     return [manifest.dependencies, manifest.devDependencies].flatMap((deps: unknown): string[] => (
@@ -63,14 +63,14 @@ async function fetchProjectSignals(): Promise<ProjectSignals> {
     }
     throw error;
   }
-  const read = (path: string): Promise<string> => fetchTextFile(path, branch).then((file: TextFile | null) => file?.text ?? "");
+  const fetchFileText = (path: string): Promise<string> => fetchTextFile(path, branch).then((file: TextFile | null) => file?.text ?? "");
   const [manifests, builds] = await Promise.all([
-    Promise.all(pickFiles(paths, ["package.json"]).map(read)),
-    Promise.all(pickFiles(paths, BUILD_FILES).map(read)),
+    Promise.all(pickShallowFiles(paths, ["package.json"]).map(fetchFileText)),
+    Promise.all(pickShallowFiles(paths, BUILD_FILES).map(fetchFileText)),
   ]);
   return {
     paths: paths,
-    dependencies: [...new Set(manifests.flatMap(dependencyNamesOf))],
+    dependencies: [...new Set(manifests.flatMap(readDependencyNames))],
     buildText: builds.join("\n"),
   };
 }

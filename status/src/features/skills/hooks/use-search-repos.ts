@@ -8,10 +8,10 @@ import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
 const SEARCH_DELAY_MS: number = 500;
 
 export function useSearchRepos(owner: string, term: string): UseQueryResult<readonly RepoCandidate[], Error> {
-  const [settled, setSettled] = useState<string>("");
+  const [delayedTerm, setDelayedTerm] = useState<string>("");
   useEffect(() => {
-    const timer: number = window.setTimeout((): void => setSettled(term), SEARCH_DELAY_MS);
+    const timer: number = window.setTimeout((): void => setDelayedTerm(term), SEARCH_DELAY_MS);
     return (): void => window.clearTimeout(timer);
   }, [term]);
-  return useGetRepoSearch(owner, settled, settled !== "" && settled === term);
+  return useGetRepoSearch(owner, delayedTerm, delayedTerm !== "" && delayedTerm === term);
 }

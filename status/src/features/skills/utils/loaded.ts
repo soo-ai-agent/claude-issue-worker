@@ -1,6 +1,6 @@
 import type { Loaded } from "@/features/skills/types/loaded";
 
-export function loadedOf<T>(isPending: boolean, isLoadingError: boolean, error: Error | null, data: T | undefined): Loaded<T> {
+export function makeLoaded<T>(isPending: boolean, isLoadingError: boolean, error: Error | null, data: T | undefined): Loaded<T> {
   if (isLoadingError && error !== null) {
     return { status: "error", error: error };
   }

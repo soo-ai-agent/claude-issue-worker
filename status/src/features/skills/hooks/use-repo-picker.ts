@@ -5,7 +5,7 @@ import { REPOSITORY } from "@/config/dashboard";
 import { useGetRepoCandidates } from "@/features/skills/hooks/use-get-repo-candidates";
 import { useSearchRepos } from "@/features/skills/hooks/use-search-repos";
 import { checkSkillsRepository } from "@/features/skills/utils/shared-skills";
-import { filterCandidates, rankCandidates, repoNameOf, searchTermOf, shouldSearchMore } from "@/features/skills/utils/skill-source";
+import { filterCandidates, sortCandidates, readRepoName, cleanSearchTerm, shouldSearchMore } from "@/features/skills/utils/skill-source";
 import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
 import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
 
@@ -31,16 +31,16 @@ export function useRepoPicker(connected: string, onPick: (repo: string) => void)
   const candidatesQuery: UseQueryResult<readonly RepoCandidate[], Error> = useGetRepoCandidates(OWNER);
   const candidates: readonly RepoCandidate[] = candidatesQuery.data ?? [];
   const listedCount: number = filterCandidates(candidates, term).length;
-  const searchTerm: string = candidatesQuery.isPending || !shouldSearchMore(candidates.length, listedCount) ? "" : searchTermOf(term);
+  const searchTerm: string = candidatesQuery.isPending || !shouldSearchMore(candidates.length, listedCount) ? "" : cleanSearchTerm(term);
   const searchQuery: UseQueryResult<readonly RepoCandidate[], Error> = useSearchRepos(OWNER, searchTerm);
   const found: readonly RepoCandidate[] = searchTerm === "" ? [] : searchQuery.data ?? [];
-  const rows: RankedCandidate[] = filterCandidates(rankCandidates([...candidates, ...found], connected), term);
+  const rows: RankedCandidate[] = filterCandidates(sortCandidates([...candidates, ...found], connected), term);
   const isSearching: boolean = searchTerm !== "" && searchQuery.data === undefined && !searchQuery.isError;
   const hasSearchFailed: boolean = searchTerm !== "" && searchQuery.isError;
   const isListFailed: boolean = candidatesQuery.isError;
 
   function pickTyped(): void {
-    const name: string = repoNameOf(typed);
+    const name: string = readRepoName(typed);
     const nameProblem: string | null = name === "" ? "저장소 주소를 적어 주세요." : checkSkillsRepository(name);
     setProblem(nameProblem === null ? null : `${nameProblem} 예: soo-ai-agent/agent-skills 또는 https://github.com/soo-ai-agent/agent-skills`);
     if (nameProblem === null) {

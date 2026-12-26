@@ -19,7 +19,7 @@ export function RepoRow({ candidate, buttonRef, onPick, onKeyDown }: RepoRowProp
         <span className={styles.repoName}>
           <span className="data">{candidate.fullName}</span>
           {candidate.isConnected ? <span className={styles.tag}>지금 연결됨</span> : null}
-          {candidate.isLikely && !candidate.isConnected ? <span className={styles.tag}>스킬 저장소로 보여요</span> : null}
+          {candidate.isLikelySkillRepo && !candidate.isConnected ? <span className={styles.tag}>스킬 저장소로 보여요</span> : null}
         </span>
         <span className={styles.repoMeta}>
           {candidate.isPrivate ? "비공개" : "공개"}

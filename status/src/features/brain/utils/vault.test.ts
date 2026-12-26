@@ -18,7 +18,7 @@ test("이름으로 링크를 찾고, 없는 노트는 유령 노드로, 양쪽 �
     { source: "brain/Main.md", target: "brain/ADR/ADR-001.md" },
     { source: "brain/Main.md", target: "ghost:없는 노트" },
   ]);
-  expect(graph.nodes.find((node) => node.id === "brain/Main.md")?.degree).toBe(2);
+  expect(graph.nodes.find((node) => node.id === "brain/Main.md")?.linkCount).toBe(2);
   expect(graph.nodes.find((node) => node.isGhost)?.name).toBe("없는 노트");
   expect(graph.backlinks.get("brain/Main.md")).toEqual(["brain/ADR/ADR-001.md"]);
 });

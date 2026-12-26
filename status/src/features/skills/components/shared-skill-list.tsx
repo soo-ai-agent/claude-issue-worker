@@ -6,7 +6,7 @@ import { SharedSkillGroup } from "@/features/skills/components/shared-skill-grou
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
 import { type SharedSkillListView, useSharedSkillList } from "@/features/skills/hooks/use-shared-skill-list";
 import type { SkillGroup } from "@/features/skills/utils/shared-skills";
-import { shortRef } from "@/features/skills/utils/short-ref";
+import { shortenRef } from "@/features/skills/utils/short-ref";
 import skillStyles from "./shared-skills.module.css";
 
 export function SharedSkillList(): JSX.Element {
@@ -18,7 +18,7 @@ export function SharedSkillList(): JSX.Element {
     <>
       <div className={skillStyles.toolbar}>
         <span className={skillStyles.meta}>
-          <code className="data">{list.repo}</code> 의 커밋 <code className="data" title={list.readRef}>{shortRef(list.readRef)}</code> 기준 · 스킬 <span className="data">{list.skillCount}개</span>
+          <code className="data">{list.repo}</code> 의 커밋 <code className="data" title={list.readRef}>{shortenRef(list.readRef)}</code> 기준 · 스킬 <span className="data">{list.skillCount}개</span>
         </span>
         {list.canWrite
           ? null

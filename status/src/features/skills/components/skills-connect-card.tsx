@@ -11,7 +11,7 @@ import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 import pickerStyles from "./source-picker.module.css";
 
-function checkText(check: ConnectCheck, repo: string): JSX.Element | string | null {
+function makeCheckText(check: ConnectCheck, repo: string): JSX.Element | string | null {
   switch (check.kind) {
     case "none":
       return null;
@@ -44,7 +44,7 @@ function isWarning(check: ConnectCheck): boolean {
   return check.kind === "unreadable" || check.kind === "empty" || check.kind === "noSkills";
 }
 
-function finderLabel(isFinding: boolean, isOff: boolean): string {
+function getFinderLabel(isFinding: boolean, isOff: boolean): string {
   if (isFinding) {
     return "찾기 닫기";
   }
@@ -76,13 +76,13 @@ export function SkillsConnectCard({ values, save }: SkillsConnectCardProps): JSX
           aria-expanded={card.isFinding}
           onClick={card.toggleFinder}
         >
-          {finderLabel(card.isFinding, card.isOff)}
+          {getFinderLabel(card.isFinding, card.isOff)}
         </Button>
         {card.isOff ? null : <Button onClick={(): void => card.pick("")}>연결 끊기</Button>}
       </div>
       {card.isFinding ? <RepoPicker connected={card.savedRepo} onPick={card.pick} onClose={card.closeFinder} /> : null}
       {/* 알림 자리를 늘 그려 두고 글만 바꿔야 화면 낭독기가 빠짐없이 읽는다 */}
-      <p className={isWarning(card.check) ? styles.warning : pickerStyles.check} role="status">{checkText(card.check, card.repo)}</p>
+      <p className={isWarning(card.check) ? styles.warning : pickerStyles.check} role="status">{makeCheckText(card.check, card.repo)}</p>
       {card.isOff
         ? null
         : (

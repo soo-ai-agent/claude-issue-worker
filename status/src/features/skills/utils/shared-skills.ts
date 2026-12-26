@@ -52,21 +52,21 @@ export function checkNewSkillName(name: string, names: readonly string[]): strin
   return names.includes(name) ? "이미 있는 이름이에요. 그룹이 달라도 이름은 겹치면 안 돼요." : null;
 }
 
-export function skillBranchName(action: SkillAction, name: string, now: Date): string {
+export function makeSkillBranchName(action: SkillAction, name: string, now: Date): string {
   return `skills/${action}-${name}-${Math.floor(now.getTime() / 1000)}`;
 }
 
-export function namesOf(value: string | undefined): string[] {
+export function splitNames(value: string | undefined): string[] {
   return (value ?? "").split(",").map((name: string): string => name.trim()).filter(Boolean);
 }
 
-export function frontmatterOf(text: string): { name: string; description: string } {
+export function readNameAndDescription(text: string): { name: string; description: string } {
   const head: string = text.startsWith("---") ? text.split("\n---")[0] : "";
   const name: string = /^name:[ \t]*(.*)$/m.exec(head)?.[1].trim().replace(/^["']|["']$/g, "") ?? "";
   return { name: name, description: descriptionOf(text) };
 }
 
-export function skillEntriesOf(paths: readonly string[]): SharedSkillEntry[] {
+export function findSkillEntries(paths: readonly string[]): SharedSkillEntry[] {
   return paths.flatMap((path: string): SharedSkillEntry[] => {
     const match: RegExpExecArray | null = SKILL_PATH_PATTERN.exec(path);
     if (match === null || !isSkillPathPart(match[1]) || !isLoadedSkillName(match[2])) {
@@ -90,11 +90,11 @@ export function mergeSkills(local: readonly { name: string; description: string 
   ];
 }
 
-export function skillTemplate(name: string, description: string): string {
+export function makeSkillTemplate(name: string, description: string): string {
   return `---\nname: ${name}\ndescription: ${JSON.stringify(description)}\n---\n\n# ${name}\n\n이 스킬을 쓸 때 지킬 규칙을 적어 주세요.\n`;
 }
 
-export function purposeTemplate(name: string): string {
+export function makePurposeTemplate(name: string): string {
   return `# ${name} 의 근거\n\n- 출처: \n- 맡는 일: \n- 맡지 않는 일: \n- 모델 한정 주의: 없음\n`;
 }
 
@@ -104,9 +104,9 @@ export const ROLE_SKILL_SETTINGS: readonly (readonly [string, string])[] = [
   ["CLAUDE_REVIEW_SKILLS", "리뷰어"],
 ];
 
-export function rolesUsing(values: Readonly<Record<string, string>>, name: string): string[] {
+export function findRolesUsingSkill(values: Readonly<Record<string, string>>, name: string): string[] {
   return ROLE_SKILL_SETTINGS
-    .filter(([setting]: readonly [string, string]): boolean => namesOf(values[setting]).includes(name))
+    .filter(([setting]: readonly [string, string]): boolean => splitNames(values[setting]).includes(name))
     .map(([, role]: readonly [string, string]): string => role);
 }
 
@@ -135,22 +135,22 @@ export function findSkill<T extends { readonly group: string; readonly name: str
   return skills.find((skill: T): boolean => skill.group === group && skill.name === name);
 }
 
-export function skillsInGroups<T extends { readonly group: string }>(skills: readonly T[], groups: readonly string[]): T[] {
+export function pickSkillsInGroups<T extends { readonly group: string }>(skills: readonly T[], groups: readonly string[]): T[] {
   return skills.filter((skill: T): boolean => groups.length === 0 || groups.includes(skill.group));
 }
 
-export function roleSelectionsOf(edited: Readonly<Record<string, readonly string[]>>, saved: Readonly<Record<string, string>>, skills: readonly SkillRow[]): RoleSelection[] {
+export function makeRoleSelections(edited: Readonly<Record<string, readonly string[]>>, saved: Readonly<Record<string, string>>, skills: readonly SkillRow[]): RoleSelection[] {
   return ROLE_SKILL_SETTINGS.map(([setting, role]: readonly [string, string]): RoleSelection => ({
     setting: setting,
     role: role,
-    selected: (edited[setting] ?? namesOf(saved[setting])).map((name: string): SelectedSkill => ({
+    selected: (edited[setting] ?? splitNames(saved[setting])).map((name: string): SelectedSkill => ({
       name: name,
       row: skills.find((skill: SkillRow): boolean => skill.name === name) ?? null,
     })),
   }));
 }
 
-export function skillMark(row: SkillRow | null): string {
+export function getSkillSourceLabel(row: SkillRow | null): string {
   if (row === null) {
     return "찾지 못함";
   }

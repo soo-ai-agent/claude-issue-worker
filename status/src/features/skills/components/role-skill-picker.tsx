@@ -1,7 +1,7 @@
 import type { ChangeEvent, JSX } from "react";
 
 import { type RoleSkillOption, type RoleSkillPickerView, useRoleSkillPicker } from "@/features/skills/hooks/use-role-skill-picker";
-import { skillMark } from "@/features/skills/utils/shared-skills";
+import { getSkillSourceLabel } from "@/features/skills/utils/shared-skills";
 import type { SelectedSkill } from "@/features/skills/types/selected-skill";
 import type { SkillRow } from "@/features/skills/types/skill-row";
 import styles from "./role-skills.module.css";
@@ -37,7 +37,7 @@ export function RoleSkillPicker({ role, skills, selected, onToggle }: RoleSkillP
                 onChange={(event: ChangeEvent<HTMLInputElement>): void => onToggle(option.skill.name, event.target.checked)}
               />
               <span className={styles.optionName}>{option.skill.name}</span>
-              <span className={styles.mark}>{skillMark(option.skill)}</span>
+              <span className={styles.mark}>{getSkillSourceLabel(option.skill)}</span>
               <span className={styles.optionDescription}>{option.skill.description}</span>
             </label>
           </li>

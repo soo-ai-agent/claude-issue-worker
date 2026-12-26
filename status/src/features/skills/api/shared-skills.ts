@@ -3,7 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { ApiError, InputError } from "@/lib/api-error";
 import { api, GITHUB_API } from "@/lib/api-client";
 import { contentsPath, fetchTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
-import { frontmatterOf, isGroupName, isRepositoryName, isLoadedSkillName, isSkillName, isSkillPathPart, purposeTemplate, skillBranchName, skillEntriesOf, skillTemplate } from "@/features/skills/utils/shared-skills";
+import { readNameAndDescription, isGroupName, isRepositoryName, isLoadedSkillName, isSkillName, isSkillPathPart, makePurposeTemplate, makeSkillBranchName, findSkillEntries, makeSkillTemplate } from "@/features/skills/utils/shared-skills";
 import { type SharedSkillEntry } from "@/features/skills/types/shared-skill-entry";
 import { SkillAction } from "@/features/skills/types/skill-action";
 import type { PullRequest } from "@/types/github/pull-request";
@@ -55,7 +55,7 @@ skills/
 - 대시보드에서 고치면 기본 브랜치에 바로 올리지 않고 skills/ 로 시작하는 브랜치와 PR 로 올려요.
 `;
 
-function repositoryUrlOf(repo: string): string {
+function makeRepositoryUrl(repo: string): string {
   if (!isRepositoryName(repo)) {
     throw new InputError(`스킬 저장소 이름이 잘못됐어요: ${repo}. 소유자/저장소 모양으로 적어 주세요.`);
   }
@@ -66,7 +66,7 @@ function encodePath(path: string): string {
   return path.split("/").map(encodeURIComponent).join("/");
 }
 
-async function headShaOf(url: string, branch: string): Promise<string> {
+async function fetchHeadSha(url: string, branch: string): Promise<string> {
   try {
     const found: { commit: { sha: string } } = await api.get(`${url}/branches/${encodePath(branch)}`);
     return found.commit.sha;
@@ -78,7 +78,7 @@ async function headShaOf(url: string, branch: string): Promise<string> {
   }
 }
 
-async function treeOf(url: string, ref: string): Promise<readonly TreeEntry[]> {
+async function fetchTreeFiles(url: string, ref: string): Promise<readonly TreeEntry[]> {
   try {
     const tree: { tree: TreeEntry[] } = await api.get(`${url}/git/trees/${encodeURIComponent(ref)}?recursive=1`);
     return tree.tree.filter((entry: TreeEntry): boolean => entry.type === "blob");
@@ -91,7 +91,7 @@ async function treeOf(url: string, ref: string): Promise<readonly TreeEntry[]> {
 }
 
 async function fetchSkillsRepository(repo: string): Promise<SkillsRepository | null> {
-  const url: string = repositoryUrlOf(repo);
+  const url: string = makeRepositoryUrl(repo);
   let repository: Repository;
   try {
     repository = await api.get<Repository>(url);
@@ -101,12 +101,12 @@ async function fetchSkillsRepository(repo: string): Promise<SkillsRepository | n
     }
     throw error;
   }
-  return { repository: repository, headSha: await headShaOf(url, repository.default_branch) };
+  return { repository: repository, headSha: await fetchHeadSha(url, repository.default_branch) };
 }
 
 async function fetchSkillEntries(repo: string, ref: string): Promise<readonly SharedSkillEntry[]> {
-  const tree: readonly TreeEntry[] = await treeOf(repositoryUrlOf(repo), ref);
-  return skillEntriesOf(tree.map((entry: TreeEntry): string => entry.path));
+  const tree: readonly TreeEntry[] = await fetchTreeFiles(makeRepositoryUrl(repo), ref);
+  return findSkillEntries(tree.map((entry: TreeEntry): string => entry.path));
 }
 
 async function fetchSharedSkills(repo: string, ref: string): Promise<readonly SharedSkill[]> {
@@ -129,28 +129,28 @@ async function fetchSharedSkills(repo: string, ref: string): Promise<readonly Sh
   const blobs: Readonly<Record<string, { text?: string } | null>> = result?.data?.repository ?? {};
   return entries.map((entry: SharedSkillEntry, index: number): SharedSkill => {
     const text: string = blobs[`e${index}`]?.text ?? "";
-    return { ...entry, description: frontmatterOf(text).description, text: text };
+    return { ...entry, description: readNameAndDescription(text).description, text: text };
   });
 }
 
 export function fetchSkillText(repo: string, ref: string, path: string): Promise<TextFile | null> {
-  return fetchTextFile(path, ref, repositoryUrlOf(repo));
+  return fetchTextFile(path, ref, makeRepositoryUrl(repo));
 }
 
 async function fetchSkillChanges(repo: string, base: string, head: string): Promise<readonly SkillFileChange[]> {
   const comparison: { files?: SkillFileChange[] } = await api.get(
-    `${repositoryUrlOf(repo)}/compare/${encodeURIComponent(base)}...${encodeURIComponent(head)}`,
+    `${makeRepositoryUrl(repo)}/compare/${encodeURIComponent(base)}...${encodeURIComponent(head)}`,
   );
   return (comparison.files ?? []).filter((file: SkillFileChange): boolean => file.filename.startsWith("skills/"));
 }
 
 async function fetchSkillPulls(repo: string): Promise<readonly PullRequest[]> {
-  const pulls: PullRequest[] = await api.get(`${repositoryUrlOf(repo)}/pulls?state=open&per_page=100`);
+  const pulls: PullRequest[] = await api.get(`${makeRepositoryUrl(repo)}/pulls?state=open&per_page=100`);
   return pulls.filter((pull: PullRequest): boolean => pull.head.ref.startsWith("skills/"));
 }
 
 export async function createSkillsRepository(repo: string): Promise<void> {
-  const url: string = repositoryUrlOf(repo);
+  const url: string = makeRepositoryUrl(repo);
   const [owner, name] = repo.split("/");
   const user: { login: string } = await api.get(`${GITHUB_API}/user`);
   const createPath: string = user.login.toLowerCase() === owner.toLowerCase()
@@ -161,8 +161,8 @@ export async function createSkillsRepository(repo: string): Promise<void> {
   const readme: TextFile | null = await fetchTextFile("README.md", null, url);
   const seeds: readonly (readonly [string, string, string | null])[] = [
     ["README.md", SEED_README, readme === null ? null : readme.sha],
-    ["skills/common/example/SKILL.md", skillTemplate("example", "예시 스킬. 이 폴더를 본떠 새 스킬을 만들어요."), null],
-    ["skills/common/example/PURPOSE.md", purposeTemplate("example"), null],
+    ["skills/common/example/SKILL.md", makeSkillTemplate("example", "예시 스킬. 이 폴더를 본떠 새 스킬을 만들어요."), null],
+    ["skills/common/example/PURPOSE.md", makePurposeTemplate("example"), null],
   ];
   for (const [path, text, sha] of seeds) {
     await saveTextFile({
@@ -178,7 +178,7 @@ export async function saveSkillChange(change: SkillChange): Promise<string> {
   if (!isNameOk) {
     throw new InputError(`스킬 그룹이나 이름이 잘못됐어요: ${change.group}/${change.name}`);
   }
-  const url: string = repositoryUrlOf(change.repo);
+  const url: string = makeRepositoryUrl(change.repo);
   const repository: Repository = await api.get<Repository>(url);
   const base: string = repository.default_branch;
   const folder: string = `skills/${change.group}/${change.name}/`;
@@ -187,13 +187,13 @@ export async function saveSkillChange(change: SkillChange): Promise<string> {
       throw new InputError(`스킬 폴더 밖의 파일이에요: ${file.path}`);
     }
   }
-  const baseSha: string = await headShaOf(url, base);
+  const baseSha: string = await fetchHeadSha(url, base);
   if (baseSha === "") {
     throw new InputError(`스킬 저장소의 기본 브랜치 ${base} 에 커밋이 없어 PR 을 열 수 없어요.`);
   }
-  const baseTree: readonly TreeEntry[] = await treeOf(url, baseSha);
+  const baseTree: readonly TreeEntry[] = await fetchTreeFiles(url, baseSha);
   if (change.action === SkillAction.CREATE) {
-    const same: SharedSkillEntry | undefined = skillEntriesOf(baseTree.map((entry: TreeEntry): string => entry.path))
+    const same: SharedSkillEntry | undefined = findSkillEntries(baseTree.map((entry: TreeEntry): string => entry.path))
       .find((entry: SharedSkillEntry): boolean => entry.name === change.name);
     if (same !== undefined) {
       throw new InputError(`기본 브랜치의 ${same.path} 에 같은 이름의 스킬이 있어요. 그룹이 달라도 이름은 겹치면 안 돼요.`);
@@ -203,7 +203,7 @@ export async function saveSkillChange(change: SkillChange): Promise<string> {
   if (change.action === SkillAction.DELETE && deleted.length === 0) {
     throw new InputError(`기본 브랜치에 ${folder} 가 없어 지울 파일이 없어요.`);
   }
-  const branch: string = skillBranchName(change.action, change.name, new Date());
+  const branch: string = makeSkillBranchName(change.action, change.name, new Date());
   await api.post(`${url}/git/refs`, { ref: `refs/heads/${branch}`, sha: baseSha });
   const label: string = ACTION_LABELS[change.action];
   const message: string = `docs:${change.name} 스킬 ${label}`;

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { layoutGraph, pickFreeLabels, textWidthOf } from "./graph-layout";
+import { layoutGraph, pickFreeLabels, guessTextWidth } from "./graph-layout";
 
 const IDS: string[] = ["a", "b", "c", "d", "e", "f"];
 const EDGES = [
@@ -27,16 +27,16 @@ test("이은 노드는 잇지 않은 노드보다 가깝고, 같은 입력은 �
 });
 
 test("한글은 글자 크기만큼, 영문과 숫자는 그 0.6배로 너비를 어림한다", () => {
-  expect(textWidthOf("노트", 10)).toBe(20);
-  expect(textWidthOf("ab1", 10)).toBeCloseTo(18);
+  expect(guessTextWidth("노트", 10)).toBe(20);
+  expect(guessTextWidth("ab1", 10)).toBeCloseTo(18);
 });
 
 test("먼저 놓은 이름표와 겹치는 이름표는 빼고, 옆이나 아래로 비킨 것은 남긴다", () => {
   const picked = pickFreeLabels([
-    { id: "first", x: 100, y: 100, width: 60, height: 14 },
-    { id: "overlaps", x: 130, y: 108, width: 60, height: 14 },
-    { id: "beside", x: 160, y: 100, width: 60, height: 14 },
-    { id: "below", x: 100, y: 114, width: 60, height: 14 },
+    { id: "first", centerX: 100, top: 100, width: 60, height: 14 },
+    { id: "overlaps", centerX: 130, top: 108, width: 60, height: 14 },
+    { id: "beside", centerX: 160, top: 100, width: 60, height: 14 },
+    { id: "below", centerX: 100, top: 114, width: 60, height: 14 },
   ]);
   expect([...picked]).toEqual(["first", "beside", "below"]);
 });

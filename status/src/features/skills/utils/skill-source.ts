@@ -7,7 +7,7 @@ import { VersionKind } from "@/features/skills/types/version-kind";
 const PAGE_SIZE: number = 100;
 const COMMIT_PATTERN: RegExp = /^[0-9a-f]{40}$/;
 
-export function rankCandidates(candidates: readonly RepoCandidate[], connected: string): RankedCandidate[] {
+export function sortCandidates(candidates: readonly RepoCandidate[], connected: string): RankedCandidate[] {
   const seen: Set<string> = new Set();
   const ranked: RankedCandidate[] = [];
   for (const candidate of candidates) {
@@ -18,16 +18,16 @@ export function rankCandidates(candidates: readonly RepoCandidate[], connected: 
     seen.add(key);
     const isConnected: boolean = key === connected.toLowerCase();
     const repoName: string = key.slice(key.indexOf("/") + 1);
-    ranked.push({ ...candidate, isConnected: isConnected, isLikely: isConnected || repoName.includes("skill") });
+    ranked.push({ ...candidate, isConnected: isConnected, isLikelySkillRepo: isConnected || repoName.includes("skill") });
   }
   return [
     ...ranked.filter((candidate: RankedCandidate): boolean => candidate.isConnected),
-    ...ranked.filter((candidate: RankedCandidate): boolean => candidate.isLikely && !candidate.isConnected),
-    ...ranked.filter((candidate: RankedCandidate): boolean => !candidate.isLikely),
+    ...ranked.filter((candidate: RankedCandidate): boolean => candidate.isLikelySkillRepo && !candidate.isConnected),
+    ...ranked.filter((candidate: RankedCandidate): boolean => !candidate.isLikelySkillRepo),
   ];
 }
 
-export function repoNameOf(input: string): string {
+export function readRepoName(input: string): string {
   const text: string = input.trim();
   const url: RegExpExecArray | null = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#]+\/[^/?#]+)/i.exec(text);
   return (url === null ? text.replace(/\/+$/, "") : url[1]).replace(/\.git$/i, "");
@@ -46,8 +46,8 @@ export function isSameConnection(saved: SkillConnection, picked: SkillConnection
   return picked.repo === "" || (saved.ref === picked.ref && [...saved.groups].sort().join(",") === [...picked.groups].sort().join(","));
 }
 
-export function shouldSearchMore(received: number, matched: number): boolean {
-  return matched === 0 || received >= PAGE_SIZE;
+export function shouldSearchMore(receivedCount: number, matchedCount: number): boolean {
+  return matchedCount === 0 || receivedCount >= PAGE_SIZE;
 }
 
 export function filterCandidates<T extends RepoCandidate>(candidates: readonly T[], term: string): T[] {
@@ -56,12 +56,12 @@ export function filterCandidates<T extends RepoCandidate>(candidates: readonly T
 }
 
 // user: 같은 검색 조건을 끼워 넣지 못하게 저장소 이름에 쓰는 글자만 남긴다
-export function searchTermOf(term: string): string {
+export function cleanSearchTerm(term: string): string {
   const cleaned: string = term.replace(/[^A-Za-z0-9_.-]/g, "");
   return cleaned.length < 2 ? "" : cleaned;
 }
 
-export function versionKindOf(value: string, defaultBranch: string, branches: readonly string[], tags: readonly string[]): VersionKind {
+export function getVersionKind(value: string, defaultBranch: string, branches: readonly string[], tags: readonly string[]): VersionKind {
   if (value === "" || value === defaultBranch) {
     return VersionKind.DEFAULT;
   }
@@ -74,7 +74,7 @@ export function versionKindOf(value: string, defaultBranch: string, branches: re
   return COMMIT_PATTERN.test(value) ? VersionKind.COMMIT : VersionKind.CUSTOM;
 }
 
-export function versionChoicesOf(input: {
+export function makeVersionChoices(input: {
   readonly defaultBranch: string;
   readonly branches: readonly string[];
   readonly tags: readonly string[];
@@ -85,7 +85,7 @@ export function versionChoicesOf(input: {
   const tags: string[] = [...new Set(input.tags)]
     .filter((name: string): boolean => isUsable(name) && name !== input.defaultBranch && !branches.includes(name));
   const kept: VersionChoice[] = [...new Set(input.keep)].flatMap((value: string): VersionChoice[] => {
-    const kind: VersionKind = versionKindOf(value, input.defaultBranch, branches, tags);
+    const kind: VersionKind = getVersionKind(value, input.defaultBranch, branches, tags);
     if (kind !== VersionKind.COMMIT && kind !== VersionKind.CUSTOM) {
       return [];
     }

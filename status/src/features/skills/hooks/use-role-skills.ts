@@ -5,7 +5,7 @@ import { useGetSettings } from "@/features/skills/hooks/use-get-settings";
 import { useGetSkills } from "@/features/skills/hooks/use-get-skills";
 import { useSkillsSource } from "@/features/skills/hooks/use-skills-source";
 import type { SkillsSource } from "@/features/skills/types/skills-source";
-import { mergeSkills, skillsInGroups } from "@/features/skills/utils/shared-skills";
+import { mergeSkills, pickSkillsInGroups } from "@/features/skills/utils/shared-skills";
 import type { SkillRow } from "@/features/skills/types/skill-row";
 import type { SettingsFile } from "@/lib/github/settings";
 import type { Skill } from "@/lib/github/setup";
@@ -47,7 +47,7 @@ export function useRoleSkills(): RoleSkillsView {
   return {
     status: "success",
     values: values,
-    skills: mergeSkills(skillsQuery.data, skillsInGroups(shared, source.groups)),
+    skills: mergeSkills(skillsQuery.data, pickSkillsInGroups(shared, source.groups)),
     repositoryError: source.repository.status === "error" ? source.repository.error : null,
     sharedError: source.shared.status === "error" ? source.shared.error : null,
     unreadableRepo: source.repository.status === "success" && source.repository.data === null ? source.repo : null,

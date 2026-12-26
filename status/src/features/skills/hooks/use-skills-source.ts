@@ -7,8 +7,8 @@ import { useGetSharedSkills } from "@/features/skills/hooks/use-get-shared-skill
 import { useGetSkillsRepository } from "@/features/skills/hooks/use-get-skills-repository";
 import type { Loaded } from "@/features/skills/types/loaded";
 import type { SkillsSource } from "@/features/skills/types/skills-source";
-import { loadedOf } from "@/features/skills/utils/loaded";
-import { namesOf } from "@/features/skills/utils/shared-skills";
+import { makeLoaded } from "@/features/skills/utils/loaded";
+import { splitNames } from "@/features/skills/utils/shared-skills";
 
 export function useSkillsSource(values: Readonly<Record<string, string>>): SkillsSource {
   const repo: string = values.CLAUDE_SKILLS_REPO ?? "";
@@ -19,13 +19,13 @@ export function useSkillsSource(values: Readonly<Record<string, string>>): Skill
   const readRef: string = pinnedRef !== "" ? pinnedRef : skillsRepository?.repository.default_branch ?? "";
   const sharedQuery: UseQueryResult<readonly SharedSkill[], Error> = useGetSharedSkills(skillsRepository === null ? "" : repo, readRef);
 
-  const groups: readonly string[] = useMemo((): readonly string[] => namesOf(groupsText), [groupsText]);
+  const groups: readonly string[] = useMemo((): readonly string[] => splitNames(groupsText), [groupsText]);
   const repository: Loaded<SkillsRepository | null> = useMemo(
-    (): Loaded<SkillsRepository | null> => loadedOf(repositoryQuery.isPending, repositoryQuery.isLoadingError, repositoryQuery.error, repositoryQuery.data),
+    (): Loaded<SkillsRepository | null> => makeLoaded(repositoryQuery.isPending, repositoryQuery.isLoadingError, repositoryQuery.error, repositoryQuery.data),
     [repositoryQuery.isPending, repositoryQuery.isLoadingError, repositoryQuery.error, repositoryQuery.data],
   );
   const shared: Loaded<readonly SharedSkill[]> = useMemo(
-    (): Loaded<readonly SharedSkill[]> => loadedOf(sharedQuery.isPending, sharedQuery.isLoadingError, sharedQuery.error, sharedQuery.data),
+    (): Loaded<readonly SharedSkill[]> => makeLoaded(sharedQuery.isPending, sharedQuery.isLoadingError, sharedQuery.error, sharedQuery.data),
     [sharedQuery.isPending, sharedQuery.isLoadingError, sharedQuery.error, sharedQuery.data],
   );
   return useMemo(

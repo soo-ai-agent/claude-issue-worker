@@ -4,7 +4,7 @@ import type { ProjectTerm } from "@/features/skills/hooks/use-ontology-recommend
 import { MatchReason } from "@/features/skills/types/match-reason";
 import styles from "./ontology-view.module.css";
 
-function reasonOf(term: ProjectTerm): JSX.Element | string {
+function makeReasonText(term: ProjectTerm): JSX.Element | string {
   switch (term.match.reason) {
     case MatchReason.ALWAYS:
       return "늘 붙어요";
@@ -19,7 +19,7 @@ export function ProjectTermItem({ term }: { term: ProjectTerm }): JSX.Element {
   return (
     <li className={styles.term}>
       <span className={styles.termChip}>{term.label}</span>
-      <span className={styles.reason}>{reasonOf(term)}</span>
+      <span className={styles.reason}>{makeReasonText(term)}</span>
     </li>
   );
 }

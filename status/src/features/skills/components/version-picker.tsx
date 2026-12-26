@@ -15,7 +15,7 @@ const GROUP_TITLES: Readonly<Record<VersionKind.BRANCH | VersionKind.TAG, string
   [VersionKind.TAG]: `이름 붙인 시점(태그). ${PIN_HINT}`,
 };
 
-function hintOf(kind: VersionKind): string | null {
+function findVersionHint(kind: VersionKind): string | null {
   switch (kind) {
     case VersionKind.DEFAULT:
       return FOLLOW_HINT;
@@ -57,7 +57,7 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
           radioName={radioName}
           isChecked={option.isChecked}
           saved={saved}
-          hint={option.choice.kind === VersionKind.CUSTOM && picker.listStatus === "pending" ? null : hintOf(option.choice.kind)}
+          hint={option.choice.kind === VersionKind.CUSTOM && picker.listStatus === "pending" ? null : findVersionHint(option.choice.kind)}
           onPick={onChange}
         />
       ))}

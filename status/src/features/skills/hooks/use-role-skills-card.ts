@@ -2,10 +2,10 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
-import { namesOf, roleSelectionsOf } from "@/features/skills/utils/shared-skills";
+import { splitNames, makeRoleSelections } from "@/features/skills/utils/shared-skills";
 import type { RoleSelection } from "@/features/skills/types/role-selection";
 import type { SkillRow } from "@/features/skills/types/skill-row";
-import { roleSkillSettings } from "@/features/skills/utils/skill-settings";
+import { makeChangedRoleSettings } from "@/features/skills/utils/skill-settings";
 
 export interface RoleSkillsCardView {
   readonly roles: readonly RoleSelection[];
@@ -21,10 +21,10 @@ export interface RoleSkillsCardView {
 export function useRoleSkillsCard(skills: readonly SkillRow[], values: Readonly<Record<string, string>>): RoleSkillsCardView {
   const [edited, setEdited] = useState<Record<string, string[]>>({});
   const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
-  const changed: Record<string, string> = roleSkillSettings(edited, values);
+  const changedSettings: Record<string, string> = makeChangedRoleSettings(edited, values);
 
   function toggle(setting: string, skill: string, isOn: boolean): void {
-    const names: string[] = (edited[setting] ?? namesOf(values[setting])).filter((name: string): boolean => name !== skill);
+    const names: string[] = (edited[setting] ?? splitNames(values[setting])).filter((name: string): boolean => name !== skill);
     setEdited({ ...edited, [setting]: isOn ? [...names, skill] : names });
   }
 
@@ -33,12 +33,12 @@ export function useRoleSkillsCard(skills: readonly SkillRow[], values: Readonly<
   }
 
   function submit(): void {
-    save.mutate(changed, { onSuccess: reset });
+    save.mutate(changedSettings, { onSuccess: reset });
   }
 
   return {
-    roles: roleSelectionsOf(edited, values, skills),
-    changedCount: Object.keys(changed).length,
+    roles: makeRoleSelections(edited, values, skills),
+    changedCount: Object.keys(changedSettings).length,
     toggle: toggle,
     reset: reset,
     submit: submit,

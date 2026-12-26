@@ -7,8 +7,8 @@ import { PropertyValueView } from "@/features/brain/components/property-value-vi
 import { type NoteBodyView, useNoteView } from "@/features/brain/hooks/use-note-view";
 import type { BrainNote } from "@/features/brain/types/brain-note";
 import type { PropertyValue } from "@/features/brain/types/property-value";
-import { noteNameOf } from "@/features/brain/utils/note";
-import { type NoteHtmlClasses, noteHtmlOf } from "@/features/brain/utils/note-html";
+import { getNoteName } from "@/features/brain/utils/note";
+import { type NoteHtmlClasses, makeNoteHtml } from "@/features/brain/utils/note-html";
 import styles from "./note-view.module.css";
 
 interface NoteViewProps {
@@ -36,7 +36,7 @@ export function NoteView({branch, path, note, backlinks, resolve, onOpen}: NoteV
 
   return (
     <article className={styles.note}>
-      <h3 className={styles.title}>{noteNameOf(path)}</h3>
+      <h3 className={styles.title}>{getNoteName(path)}</h3>
       <p className={styles.path}>{path}</p>
       {properties.length === 0
         ? <></>
@@ -57,7 +57,7 @@ export function NoteView({branch, path, note, backlinks, resolve, onOpen}: NoteV
       {body.status === "error" ? <QueryErrorNotice error={body.error} /> : <></>}
       {body.status === "success"
         // GitHub 이 스크립트와 이벤트 속성을 걸러 낸 HTML 이라 그대로 넣어도 안전하다
-        ? <section className={styles.markdown} onClick={openLink} dangerouslySetInnerHTML={{ __html: noteHtmlOf(body.html, noteNameOf(path), properties.length > 0, resolve, HTML_CLASSES) }} />
+        ? <section className={styles.markdown} onClick={openLink} dangerouslySetInnerHTML={{ __html: makeNoteHtml(body.html, getNoteName(path), properties.length > 0, resolve, HTML_CLASSES) }} />
         : <></>}
       {note === null
         ? <></>

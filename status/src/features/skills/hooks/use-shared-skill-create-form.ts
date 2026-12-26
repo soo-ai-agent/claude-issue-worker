@@ -6,7 +6,7 @@ import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills
 import type { ConnectedSkillsView } from "@/features/skills/types/connected-skills-view";
 import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
 import type { SkillPullState } from "@/features/skills/types/skill-pull-state";
-import { checkNewSkillName, purposeTemplate, skillTemplate } from "@/features/skills/utils/shared-skills";
+import { checkNewSkillName, makePurposeTemplate, makeSkillTemplate } from "@/features/skills/utils/shared-skills";
 import { SkillAction } from "@/features/skills/types/skill-action";
 
 const DEFAULT_GROUP: string = "common";
@@ -55,14 +55,14 @@ export function useSharedSkillCreateForm(): SharedSkillCreateFormView {
       return;
     }
     const folder: string = `skills/${group}/${name}`;
-    changing.open({
+    changing.openPull({
       repo: skills.connected.repo,
       action: SkillAction.CREATE,
       group: group,
       name: name,
       files: [
-        { path: `${folder}/SKILL.md`, text: skillTemplate(name, description.trim()) },
-        { path: `${folder}/PURPOSE.md`, text: purposeTemplate(name) },
+        { path: `${folder}/SKILL.md`, text: makeSkillTemplate(name, description.trim()) },
+        { path: `${folder}/PURPOSE.md`, text: makePurposeTemplate(name) },
       ],
     });
   };

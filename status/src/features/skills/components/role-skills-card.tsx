@@ -8,7 +8,7 @@ import type { RoleSelection } from "@/features/skills/types/role-selection";
 import type { SkillRow } from "@/features/skills/types/skill-row";
 import styles from "./role-skills.module.css";
 
-function statusText(changedCount: number, isSaved: boolean): string {
+function getStatusText(changedCount: number, isSaved: boolean): string {
   if (changedCount > 0) {
     return `바뀐 역할 ${changedCount}개 · 저장해야 적용돼요`;
   }
@@ -24,7 +24,7 @@ export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]
         <RoleSkillsSection key={selection.setting} selection={selection} skills={skills} onToggle={card.toggle} />
       ))}
       <div className={styles.saveBar}>
-        <span className={styles.saveStatus} data-saved={card.isSaved && !hasChanges} role="status">{statusText(card.changedCount, card.isSaved)}</span>
+        <span className={styles.saveStatus} data-saved={card.isSaved && !hasChanges} role="status">{getStatusText(card.changedCount, card.isSaved)}</span>
         <Button disabled={!hasChanges} onClick={card.reset}>되돌리기</Button>
         <Button data-variant="primary" disabled={!hasChanges || card.isSaving} onClick={card.submit}>저장</Button>
       </div>

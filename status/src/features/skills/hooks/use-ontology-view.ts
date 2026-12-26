@@ -10,7 +10,7 @@ import type { SkillsUnavailableView } from "@/features/skills/types/skills-unava
 import type { Ontology } from "@/features/skills/types/ontology";
 import type { OntologyInputs } from "@/features/skills/types/ontology-inputs";
 import type { SkillsConnection } from "@/features/skills/types/skills-connection";
-import { ontologyOf } from "@/features/skills/utils/ontology";
+import { buildOntologyFromInputs } from "@/features/skills/utils/ontology";
 
 export type OntologyViewState =
   | SkillsUnavailableView
@@ -31,7 +31,7 @@ export function useOntologyView(): OntologyViewState {
   const inputs: OntologyInputs | undefined = inputsQuery.data;
   const sharedSkills: readonly SharedSkill[] | null = skills.status === "success" ? skills.connected.skills : null;
   const ontology: Ontology | null = useMemo(
-    (): Ontology | null => (inputs === undefined || sharedSkills === null ? null : ontologyOf(inputs, sharedSkills)),
+    (): Ontology | null => (inputs === undefined || sharedSkills === null ? null : buildOntologyFromInputs(inputs, sharedSkills)),
     [inputs, sharedSkills],
   );
 

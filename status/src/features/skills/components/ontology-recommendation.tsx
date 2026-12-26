@@ -28,11 +28,11 @@ export function OntologyRecommendation({ vocabulary, recommendation, currentGrou
   }
 
   let action: JSX.Element | undefined;
-  if (view.action === "readonly") {
+  if (view.buttonState === "readonly") {
     action = <span className={styles.muted}>읽기 전용 토큰이라 설정을 바꿀 수 없어요.</span>;
-  } else if (view.action !== "hidden") {
+  } else if (view.buttonState !== "hidden") {
     action = (
-      <Button data-variant="primary" disabled={view.isSaving || view.action === "waiting"} onClick={(): void => setIsConfirming(true)}>
+      <Button data-variant="primary" disabled={view.isSaving || view.buttonState === "waiting"} onClick={(): void => setIsConfirming(true)}>
         {view.isSaving ? "커밋하는 중…" : "추천 그룹으로 맞추기"}
       </Button>
     );

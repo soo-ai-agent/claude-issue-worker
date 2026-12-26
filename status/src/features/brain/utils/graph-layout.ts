@@ -5,7 +5,7 @@ const IDEAL_DISTANCE: number = 60;
 const ITERATIONS: number = 300;
 const GRAVITY: number = 0.4;
 
-function hashOf(text: string): number {
+function getTextHash(text: string): number {
   let hash: number = 2166136261;
   for (let index: number = 0; index < text.length; index += 1) {
     hash ^= text.charCodeAt(index);
@@ -17,20 +17,20 @@ function hashOf(text: string): number {
 // ponytail: 노드 쌍을 모두 비교해 자리를 정하므로 노드가 300개를 넘으면 느려진다
 export function layoutGraph(ids: readonly string[], edges: readonly GraphEdge[]): Map<string, Point> {
   const count: number = ids.length;
-  const indexOf: Map<string, number> = new Map(ids.map((id: string, index: number): [string, number] => [id, index]));
+  const indexById: Map<string, number> = new Map(ids.map((id: string, index: number): [string, number] => [id, index]));
   const spread: number = IDEAL_DISTANCE * Math.sqrt(count + 1);
   const xs: Float64Array = new Float64Array(count);
   const ys: Float64Array = new Float64Array(count);
   ids.forEach((id: string, index: number): void => {
-    const hash: number = hashOf(id);
+    const hash: number = getTextHash(id);
     const angle: number = ((hash & 0xffff) / 0x10000) * Math.PI * 2;
     const radius: number = (0.2 + ((hash >>> 16) / 0x10000) * 0.8) * spread;
     xs[index] = Math.cos(angle) * radius;
     ys[index] = Math.sin(angle) * radius;
   });
   const springs: [number, number][] = edges.flatMap((edge: GraphEdge): [number, number][] => {
-    const source: number | undefined = indexOf.get(edge.source);
-    const target: number | undefined = indexOf.get(edge.target);
+    const source: number | undefined = indexById.get(edge.source);
+    const target: number | undefined = indexById.get(edge.target);
     return source === undefined || target === undefined || source === target ? [] : [[source, target]];
   });
 
@@ -65,13 +65,13 @@ export function layoutGraph(ids: readonly string[], edges: readonly GraphEdge[])
       dx[target] += x * pull;
       dy[target] += y * pull;
     }
-    const temperature: number = (spread / 4) * (1 - step / ITERATIONS) + 0.5;
+    const maxMove: number = (spread / 4) * (1 - step / ITERATIONS) + 0.5;
     for (let index: number = 0; index < count; index += 1) {
       const x: number = dx[index] - xs[index] * GRAVITY;
       const y: number = dy[index] - ys[index] * GRAVITY;
       const length: number = Math.sqrt(x * x + y * y);
       if (length > 0) {
-        const move: number = Math.min(length, temperature) / length;
+        const move: number = Math.min(length, maxMove) / length;
         xs[index] += x * move;
         ys[index] += y * move;
       }
@@ -96,13 +96,13 @@ export function fitToBox(points: ReadonlyMap<string, Point>, width: number, heig
 
 export interface LabelBox {
   readonly id: string;
-  readonly x: number;
-  readonly y: number;
+  readonly centerX: number;
+  readonly top: number;
   readonly width: number;
   readonly height: number;
 }
 
-export function textWidthOf(text: string, fontSize: number): number {
+export function guessTextWidth(text: string, fontSize: number): number {
   let width: number = 0;
   for (const letter of text) {
     width += letter > "\u2e7f" ? fontSize : fontSize * 0.6;
@@ -114,9 +114,9 @@ export function pickFreeLabels(boxes: readonly LabelBox[]): Set<string> {
   const placed: LabelBox[] = [];
   for (const box of boxes) {
     const isFree: boolean = placed.every((other: LabelBox): boolean => (
-      Math.abs(box.x - other.x) >= (box.width + other.width) / 2
-      || box.y >= other.y + other.height
-      || other.y >= box.y + box.height
+      Math.abs(box.centerX - other.centerX) >= (box.width + other.width) / 2
+      || box.top >= other.top + other.height
+      || other.top >= box.top + box.height
     ));
     if (isFree) {
       placed.push(box);

@@ -5,9 +5,9 @@ import type { SkillsRepository } from "@/features/skills/types/skills-repository
 import { useGetSkillEntries } from "@/features/skills/hooks/use-get-skill-entries";
 import { useGetSkillsRepository } from "@/features/skills/hooks/use-get-skills-repository";
 import type { ConnectCheck } from "@/features/skills/types/connect-check";
-import { namesOf } from "@/features/skills/utils/shared-skills";
+import { splitNames } from "@/features/skills/utils/shared-skills";
 import { type SharedSkillEntry } from "@/features/skills/types/shared-skill-entry";
-import { skillsConnectionSettings } from "@/features/skills/utils/skill-settings";
+import { makeConnectionSettings } from "@/features/skills/utils/skill-settings";
 import { isSameConnection } from "@/features/skills/utils/skill-source";
 
 export interface SkillsConnectCardView {
@@ -33,7 +33,7 @@ export interface SkillsConnectCardView {
   readonly saveCreated: () => void;
 }
 
-function checkOf(isOff: boolean, repositoryQuery: UseQueryResult<SkillsRepository | null, Error>, entriesQuery: UseQueryResult<readonly SharedSkillEntry[], Error>): ConnectCheck {
+function getConnectCheck(isOff: boolean, repositoryQuery: UseQueryResult<SkillsRepository | null, Error>, entriesQuery: UseQueryResult<readonly SharedSkillEntry[], Error>): ConnectCheck {
   if (isOff || repositoryQuery.isLoadingError) {
     return { kind: "none" };
   }
@@ -65,7 +65,7 @@ function checkOf(isOff: boolean, repositoryQuery: UseQueryResult<SkillsRepositor
 export function useSkillsConnectCard(values: Readonly<Record<string, string>>, save: UseMutationResult<void, Error, Readonly<Record<string, string>>>): SkillsConnectCardView {
   const savedRepo: string = values.CLAUDE_SKILLS_REPO ?? "";
   const savedRef: string = values.CLAUDE_SKILLS_REF ?? "";
-  const savedGroups: string[] = namesOf(values.CLAUDE_SKILLS_GROUPS);
+  const savedGroups: string[] = splitNames(values.CLAUDE_SKILLS_GROUPS);
   const [repo, setRepo] = useState<string>(savedRepo);
   const [gitRef, setGitRef] = useState<string>(savedRef);
   const [groups, setGroups] = useState<string[]>(savedGroups);
@@ -99,11 +99,11 @@ export function useSkillsConnectCard(values: Readonly<Record<string, string>>, s
   }
 
   function submit(): void {
-    save.mutate(skillsConnectionSettings(repo, gitRef, groups));
+    save.mutate(makeConnectionSettings(repo, gitRef, groups));
   }
 
   function saveCreated(): void {
-    save.mutate(skillsConnectionSettings(repo, "", []));
+    save.mutate(makeConnectionSettings(repo, "", []));
   }
 
   let hint: string | null;
@@ -139,7 +139,7 @@ export function useSkillsConnectCard(values: Readonly<Record<string, string>>, s
     pick: pick,
     changeRef: setGitRef,
     changeGroups: setGroups,
-    check: checkOf(isOff, repositoryQuery, entriesQuery),
+    check: getConnectCheck(isOff, repositoryQuery, entriesQuery),
     hint: hint,
     isHintUnsaved: isChanged && !save.isPending,
     canSave: !save.isPending && isChanged && isReadable,

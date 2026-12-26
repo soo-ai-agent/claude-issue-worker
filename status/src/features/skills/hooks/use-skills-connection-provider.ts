@@ -6,7 +6,7 @@ import { useSkillsSource } from "@/features/skills/hooks/use-skills-source";
 import type { Loaded } from "@/features/skills/types/loaded";
 import type { SkillsConnection } from "@/features/skills/types/skills-connection";
 import type { SkillsSource } from "@/features/skills/types/skills-source";
-import { loadedOf } from "@/features/skills/utils/loaded";
+import { makeLoaded } from "@/features/skills/utils/loaded";
 import type { SettingsFile } from "@/lib/github/settings";
 
 const NO_VALUES: Readonly<Record<string, string>> = {};
@@ -16,7 +16,7 @@ export function useSkillsConnectionProvider(): SkillsConnection {
   const values: Readonly<Record<string, string>> | undefined = settingsQuery.data?.values;
   const source: SkillsSource = useSkillsSource(values ?? NO_VALUES);
   const settings: Loaded<Readonly<Record<string, string>>> = useMemo(
-    (): Loaded<Readonly<Record<string, string>>> => loadedOf(settingsQuery.isPending, settingsQuery.isLoadingError, settingsQuery.error, values),
+    (): Loaded<Readonly<Record<string, string>>> => makeLoaded(settingsQuery.isPending, settingsQuery.isLoadingError, settingsQuery.error, values),
     [settingsQuery.isPending, settingsQuery.isLoadingError, settingsQuery.error, values],
   );
   return useMemo((): SkillsConnection => ({ settings: settings, source: source }), [settings, source]);

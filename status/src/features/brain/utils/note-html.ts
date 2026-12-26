@@ -12,7 +12,7 @@ export interface NoteHtmlClasses {
 }
 
 // 노트에 쓴 태그가 실행되지 않게, HTML 로 끼워 넣지 않고 글자 노드만 나눠 바꾼다
-function linkWikilinks(page: Document, resolve: (name: string) => string | null, classes: NoteHtmlClasses): void {
+function changeWikilinksToLinks(page: Document, resolve: (name: string) => string | null, classes: NoteHtmlClasses): void {
   const walker: TreeWalker = page.createTreeWalker(page.body, NodeFilter.SHOW_TEXT);
   const texts: Text[] = [];
   while (walker.nextNode()) {
@@ -46,7 +46,7 @@ function linkWikilinks(page: Document, resolve: (name: string) => string | null,
   }
 }
 
-function boxCallout(page: Document, quote: Element, classes: NoteHtmlClasses): void {
+function changeQuoteToCallout(page: Document, quote: Element, classes: NoteHtmlClasses): void {
   const paragraph: Element | null = quote.firstElementChild;
   const text: ChildNode | null | undefined = paragraph?.tagName === "P" ? paragraph.firstChild : null;
   if (paragraph === null || !(text instanceof Text)) {
@@ -73,7 +73,7 @@ function boxCallout(page: Document, quote: Element, classes: NoteHtmlClasses): v
   quote.setAttribute("data-tone", parsed.callout.tone);
 }
 
-function dropShownParts(page: Document, title: string, hasProperties: boolean): void {
+function removePropertiesAndTitle(page: Document, title: string, hasProperties: boolean): void {
   const body: Element = page.body.querySelector("article") ?? page.body;
   page.body.querySelectorAll("table[data-table-type='yaml-metadata']").forEach((table: Element): void => table.remove());
   // GitHub 은 앞머리를 머리줄(thead) 없는 표로 맨 앞에 그린다
@@ -87,11 +87,11 @@ function dropShownParts(page: Document, title: string, hasProperties: boolean): 
   }
 }
 
-export function noteHtmlOf(html: string, title: string, hasProperties: boolean, resolve: (name: string) => string | null, classes: NoteHtmlClasses): string {
+export function makeNoteHtml(html: string, title: string, hasProperties: boolean, resolve: (name: string) => string | null, classes: NoteHtmlClasses): string {
   // body 를 먼저 열지 않으면 HTML 맨 앞의 style 이나 meta 가 head 로 옮겨져 사라진다
   const page: Document = new DOMParser().parseFromString(`<!doctype html><body>${html}`, "text/html");
-  dropShownParts(page, title, hasProperties);
-  page.body.querySelectorAll("blockquote").forEach((quote: Element): void => boxCallout(page, quote, classes));
-  linkWikilinks(page, resolve, classes);
+  removePropertiesAndTitle(page, title, hasProperties);
+  page.body.querySelectorAll("blockquote").forEach((quote: Element): void => changeQuoteToCallout(page, quote, classes));
+  changeWikilinksToLinks(page, resolve, classes);
   return page.body.innerHTML;
 }

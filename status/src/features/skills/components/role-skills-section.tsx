@@ -3,7 +3,7 @@ import type { JSX } from "react";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { RoleSkillPicker } from "@/features/skills/components/role-skill-picker";
-import { skillMark } from "@/features/skills/utils/shared-skills";
+import { getSkillSourceLabel } from "@/features/skills/utils/shared-skills";
 import type { RoleSelection } from "@/features/skills/types/role-selection";
 import type { SelectedSkill } from "@/features/skills/types/selected-skill";
 import type { SkillRow } from "@/features/skills/types/skill-row";
@@ -33,7 +33,7 @@ export function RoleSkillsSection({ selection, skills, onToggle }: RoleSkillsSec
               {selected.map((skill: SelectedSkill): JSX.Element => (
                 <li key={skill.name} className={styles.chip}>
                   <span className={styles.chipName}>{skill.name}</span>
-                  <span className={styles.mark}>{skillMark(skill.row)}</span>
+                  <span className={styles.mark}>{getSkillSourceLabel(skill.row)}</span>
                   <Button className={styles.remove} aria-label={`${skill.name} 을 ${role}에게서 빼기`} onClick={(): void => onToggle(setting, skill.name, false)}>
                     ×
                   </Button>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { SkillsVersions } from "@/features/skills/types/skills-versions";
 import { useGetSkillsVersions } from "@/features/skills/hooks/use-get-skills-versions";
 import { checkSkillsRef } from "@/features/skills/utils/shared-skills";
-import { versionChoicesOf } from "@/features/skills/utils/skill-source";
+import { makeVersionChoices } from "@/features/skills/utils/skill-source";
 import type { VersionChoice } from "@/features/skills/types/version-choice";
 import { VersionKind } from "@/features/skills/types/version-kind";
 
@@ -39,10 +39,10 @@ export function useVersionPicker(repo: string, defaultBranch: string, saved: str
   const versionsQuery: UseQueryResult<SkillsVersions, Error> = useGetSkillsVersions(repo);
   const branches: readonly string[] = versionsQuery.data?.branches ?? [];
   const tags: readonly string[] = versionsQuery.data?.tags ?? [];
-  const choices: VersionChoice[] = versionChoicesOf({ defaultBranch: defaultBranch, branches: branches, tags: tags, keep: [saved, value] });
+  const choices: VersionChoice[] = makeVersionChoices({ defaultBranch: defaultBranch, branches: branches, tags: tags, keep: [saved, value] });
   const isFollowingDefault: boolean = value === "" || value === defaultBranch;
 
-  function optionOf(choice: VersionChoice): VersionOption {
+  function makeOption(choice: VersionChoice): VersionOption {
     return { choice: choice, isChecked: choice.kind === VersionKind.DEFAULT ? isFollowingDefault : choice.value === value };
   }
 
@@ -59,7 +59,7 @@ export function useVersionPicker(repo: string, defaultBranch: string, saved: str
     }
   }
 
-  const others: VersionOption[] = choices.filter(isListed).map(optionOf);
+  const others: VersionOption[] = choices.filter(isListed).map(makeOption);
   const otherGroups: VersionOptionGroup[] = LISTED_KINDS
     .map((kind: VersionKind.BRANCH | VersionKind.TAG): VersionOptionGroup => ({
       kind: kind,
@@ -76,7 +76,7 @@ export function useVersionPicker(repo: string, defaultBranch: string, saved: str
 
   return {
     listStatus: listStatus,
-    mainOptions: choices.filter((choice: VersionChoice): boolean => !isListed(choice)).map(optionOf),
+    mainOptions: choices.filter((choice: VersionChoice): boolean => !isListed(choice)).map(makeOption),
     otherGroups: otherGroups,
     otherCount: others.length,
     isOtherChecked: others.some((option: VersionOption): boolean => option.isChecked),

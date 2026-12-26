@@ -21,7 +21,7 @@ interface RepositoryRow {
   readonly updated_at?: string | null;
 }
 
-function candidatesOf(rows: readonly RepositoryRow[]): RepoCandidate[] {
+function makeCandidates(rows: readonly RepositoryRow[]): RepoCandidate[] {
   return rows.filter((row: RepositoryRow): boolean => isRepositoryName(row.full_name)).map((row: RepositoryRow): RepoCandidate => {
     return {
       fullName: row.full_name,
@@ -32,7 +32,7 @@ function candidatesOf(rows: readonly RepositoryRow[]): RepoCandidate[] {
   });
 }
 
-function ownerPart(owner: string): string {
+function encodeOwner(owner: string): string {
   if (!/^[A-Za-z0-9_.-]+$/.test(owner)) {
     throw new InputError(`저장소 주인 이름이 잘못됐어요: ${owner}`);
   }
@@ -42,7 +42,7 @@ function ownerPart(owner: string): string {
 async function fetchRepoCandidates(owner: string): Promise<readonly RepoCandidate[]> {
   const results: PromiseSettledResult<RepositoryRow[]>[] = await Promise.allSettled([
     api.get<RepositoryRow[]>(`${GITHUB_API}/user/repos?sort=pushed&per_page=100`),
-    api.get<RepositoryRow[]>(`${GITHUB_API}/users/${ownerPart(owner)}/repos?sort=pushed&per_page=100`),
+    api.get<RepositoryRow[]>(`${GITHUB_API}/users/${encodeOwner(owner)}/repos?sort=pushed&per_page=100`),
   ]);
   const rows: RepositoryRow[] = results.flatMap((result: PromiseSettledResult<RepositoryRow[]>): RepositoryRow[] => {
     return result.status === "fulfilled" ? result.value : [];
@@ -51,13 +51,13 @@ async function fetchRepoCandidates(owner: string): Promise<readonly RepoCandidat
   if (rows.length === 0 && failed.status === "rejected") {
     throw failed.reason;
   }
-  return candidatesOf(rows);
+  return makeCandidates(rows);
 }
 
 async function searchRepoCandidates(owner: string, term: string): Promise<readonly RepoCandidate[]> {
   const query: string = encodeURIComponent(`${term} in:name user:${owner} fork:true`);
   const found: { items: RepositoryRow[] } = await api.get(`${GITHUB_API}/search/repositories?q=${query}&per_page=20`);
-  return candidatesOf(found.items);
+  return makeCandidates(found.items);
 }
 
 async function fetchSkillsVersions(repo: string): Promise<SkillsVersions> {

@@ -7,8 +7,8 @@ import type { BrainGraph } from "@/features/brain/types/brain-graph";
 import type { BrainNote } from "@/features/brain/types/brain-note";
 import type { BrainVault } from "@/features/brain/types/brain-vault";
 import { parseNote } from "@/features/brain/utils/note";
-import { backlinksOf, ghostCountOf, notePathsOf } from "@/features/brain/utils/note-list";
-import { buildGraph, createResolver } from "@/features/brain/utils/vault";
+import { getBacklinkNotes, countGhosts, getNotePaths } from "@/features/brain/utils/note-list";
+import { buildGraph, makeNotePathFinder } from "@/features/brain/utils/vault";
 
 export type OpenNote =
   | { readonly kind: "graph" }
@@ -36,7 +36,7 @@ export function useBrainVault(): BrainVaultView {
   const selection: NoteSelection = useNoteSelection();
   const notes: BrainNote[] = useMemo((): BrainNote[] => (vaultQuery.data?.files ?? NO_FILES).map(parseNote), [vaultQuery.data]);
   const graph: BrainGraph = useMemo((): BrainGraph => buildGraph(notes), [notes]);
-  const resolve: (name: string) => string | null = useMemo((): ((name: string) => string | null) => createResolver(notes), [notes]);
+  const resolve: (name: string) => string | null = useMemo((): ((name: string) => string | null) => makeNotePathFinder(notes), [notes]);
 
   if (vaultQuery.isPending) {
     return { status: "pending" };
@@ -44,20 +44,20 @@ export function useBrainVault(): BrainVaultView {
   if (vaultQuery.isLoadingError) {
     return { status: "error", error: vaultQuery.error };
   }
-  const notePaths: string[] = notePathsOf(vaultQuery.data.entries);
+  const notePaths: string[] = getNotePaths(vaultQuery.data.entries);
   return {
     status: "success",
     vault: vaultQuery.data,
     graph: graph,
-    ghostCount: ghostCountOf(graph),
+    ghostCount: countGhosts(graph),
     notePaths: notePaths,
     resolve: resolve,
     selection: selection,
-    openNote: openNoteOf(selection.selectedPath, notePaths, notes, graph),
+    openNote: getOpenNote(selection.selectedPath, notePaths, notes, graph),
   };
 }
 
-function openNoteOf(selectedPath: string | null, notePaths: readonly string[], notes: readonly BrainNote[], graph: BrainGraph): OpenNote {
+function getOpenNote(selectedPath: string | null, notePaths: readonly string[], notes: readonly BrainNote[], graph: BrainGraph): OpenNote {
   if (selectedPath === null) {
     return { kind: "graph" };
   }
@@ -66,5 +66,5 @@ function openNoteOf(selectedPath: string | null, notePaths: readonly string[], n
     return { kind: "missing" };
   }
   const note: BrainNote | null = notes.find((item: BrainNote): boolean => item.path === selectedPath) ?? null;
-  return { kind: "note", path: selectedPath, note: note, backlinks: backlinksOf(graph, notes, selectedPath) };
+  return { kind: "note", path: selectedPath, note: note, backlinks: getBacklinkNotes(graph, notes, selectedPath) };
 }

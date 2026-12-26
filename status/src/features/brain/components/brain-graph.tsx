@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { type BrainGraphLayout, useBrainGraph, VIEW_HEIGHT, VIEW_WIDTH } from "@/features/brain/hooks/use-brain-graph";
 import type { BrainGraph } from "@/features/brain/types/brain-graph";
 import type { GraphNode } from "@/features/brain/types/graph-node";
-import { colorOfFolder, folderLabel, radiusOf } from "@/features/brain/utils/graph-view";
+import { getFolderColor, getFolderLabel, getNodeRadius } from "@/features/brain/utils/graph-view";
 import type { GraphEdge } from "@/types/graph-edge";
 import type { Point } from "@/types/point";
 import styles from "./brain-graph.module.css";
@@ -58,31 +58,31 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
     return (): void => svg.removeEventListener("wheel", zoom);
   }, []);
 
-  function startPan(event: PointerEvent<SVGRectElement>): void {
+  function startDrag(event: PointerEvent<SVGRectElement>): void {
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = { x: event.clientX, y: event.clientY };
   }
 
-  function pan(event: PointerEvent<SVGRectElement>): void {
+  function moveView(event: PointerEvent<SVGRectElement>): void {
     const svg: SVGSVGElement | null = svgRef.current;
     if (dragRef.current === null || svg === null) {
       return;
     }
-    const unit: number = Math.max(VIEW_WIDTH / svg.clientWidth, VIEW_HEIGHT / svg.clientHeight);
-    const moveX: number = (event.clientX - dragRef.current.x) * unit;
-    const moveY: number = (event.clientY - dragRef.current.y) * unit;
+    const unitPerPixel: number = Math.max(VIEW_WIDTH / svg.clientWidth, VIEW_HEIGHT / svg.clientHeight);
+    const moveX: number = (event.clientX - dragRef.current.x) * unitPerPixel;
+    const moveY: number = (event.clientY - dragRef.current.y) * unitPerPixel;
     dragRef.current = { x: event.clientX, y: event.clientY };
     setView((old: View): View => ({ ...old, x: old.x + moveX, y: old.y + moveY }));
   }
 
-  function endPan(): void {
+  function endDrag(): void {
     dragRef.current = null;
   }
 
-  const active: ReadonlySet<string> | null = activeId === null ? null : layout.neighbours.get(activeId) ?? null;
+  const activeIds: ReadonlySet<string> | null = activeId === null ? null : layout.neighbours.get(activeId) ?? null;
 
   function isDimmed(id: string): boolean {
-    return active !== null && !active.has(id);
+    return activeIds !== null && !activeIds.has(id);
   }
 
   return (
@@ -98,10 +98,10 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
           className={styles.background}
           width={VIEW_WIDTH}
           height={VIEW_HEIGHT}
-          onPointerDown={startPan}
-          onPointerMove={pan}
-          onPointerUp={endPan}
-          onPointerCancel={endPan}
+          onPointerDown={startDrag}
+          onPointerMove={moveView}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
         />
         <g transform={`translate(${view.x} ${view.y}) scale(${view.scale})`}>
           {graph.edges.map((edge: GraphEdge): JSX.Element => {
@@ -129,8 +129,8 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
             if (point === undefined) {
               return <Fragment key={node.id} />;
             }
-            const radius: number = radiusOf(node);
-            const showsLabel: boolean = active !== null ? active.has(node.id) : layout.labelled.has(node.id);
+            const radius: number = getNodeRadius(node);
+            const showsLabel: boolean = activeIds !== null ? activeIds.has(node.id) : layout.labelledIds.has(node.id);
             return (
               <g
                 key={node.id}
@@ -139,7 +139,7 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
                 data-hub={node.id === layout.hubId ? "true" : undefined}
                 tabIndex={node.isGhost ? undefined : 0}
                 role={node.isGhost ? undefined : "link"}
-                aria-label={node.isGhost ? undefined : `${node.name} 노트 열기, 링크 ${node.degree}개`}
+                aria-label={node.isGhost ? undefined : `${node.name} 노트 열기, 링크 ${node.linkCount}개`}
                 onMouseEnter={(): void => setActiveId(node.id)}
                 onMouseLeave={(): void => setActiveId(null)}
                 onFocus={(): void => setActiveId(node.id)}
@@ -157,7 +157,7 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
                 <circle className={styles.hit} cx={point.x} cy={point.y} r={Math.max(radius, 18)} />
                 <circle
                   className={styles.dot}
-                  data-color={node.isGhost ? undefined : colorOfFolder(layout.folders, node.folder)}
+                  data-color={node.isGhost ? undefined : getFolderColor(layout.folders, node.folder)}
                   data-ghost={node.isGhost ? "true" : undefined}
                   cx={point.x}
                   cy={point.y}
@@ -175,8 +175,8 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
         <ul className={styles.legend} aria-label="색 범례">
           {layout.folders.map((folder: string): JSX.Element => (
             <li key={folder}>
-              <span className={styles.swatch} data-color={colorOfFolder(layout.folders, folder)} />
-              <span className={folder === "" ? undefined : "data"}>{folderLabel(folder)}</span>
+              <span className={styles.swatch} data-color={getFolderColor(layout.folders, folder)} />
+              <span className={folder === "" ? undefined : "data"}>{getFolderLabel(folder)}</span>
             </li>
           ))}
           {layout.hasGhosts

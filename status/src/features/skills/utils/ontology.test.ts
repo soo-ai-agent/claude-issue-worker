@@ -4,7 +4,7 @@ import { MatchReason } from "@/features/skills/types/match-reason";
 import type { ProjectSignals } from "@/features/skills/types/project-signals";
 import type { TermMatch } from "@/features/skills/types/term-match";
 
-import { appliesToOf, buildOntology, type OntologySkill, parseVocabulary } from "./ontology";
+import { readAppliesTo, buildOntology, type OntologySkill, parseVocabulary } from "./ontology";
 
 const VOCABULARY: string = `
 version: 1
@@ -55,13 +55,13 @@ terms:
 });
 
 test("applies-to 는 머리말의 글자 목록이고, 없거나 비면 null 이다", () => {
-  expect(appliesToOf("---\nname: a\napplies-to: [react, docs]\n---\n")).toEqual(["react", "docs"]);
-  expect(appliesToOf("---\nname: a\napplies-to: []\n---\n")).toBeNull();
-  expect(appliesToOf("---\nname: a\n---\napplies-to: [react]")).toBeNull();
-  expect(appliesToOf("본문만")).toBeNull();
-  expect(() => appliesToOf("---\napplies-to: react\n---\n")).toThrow("글자 목록");
-  expect(() => appliesToOf("---\napplies-to: [react, 1]\n---\n")).toThrow("글자 목록");
-  expect(() => appliesToOf("---\napplies-to: [\n---\n")).toThrow("YAML");
+  expect(readAppliesTo("---\nname: a\napplies-to: [react, docs]\n---\n")).toEqual(["react", "docs"]);
+  expect(readAppliesTo("---\nname: a\napplies-to: []\n---\n")).toBeNull();
+  expect(readAppliesTo("---\nname: a\n---\napplies-to: [react]")).toBeNull();
+  expect(readAppliesTo("본문만")).toBeNull();
+  expect(() => readAppliesTo("---\napplies-to: react\n---\n")).toThrow("글자 목록");
+  expect(() => readAppliesTo("---\napplies-to: [react, 1]\n---\n")).toThrow("글자 목록");
+  expect(() => readAppliesTo("---\napplies-to: [\n---\n")).toThrow("YAML");
 });
 
 test("잘못 적은 applies-to 는 그룹으로 대신하지 않고 알리며, 본문을 못 읽은 스킬도 알린다", () => {
@@ -153,7 +153,7 @@ test("추천 스킬이 든 그룹을 이름순으로 싣고, 용어집이 없으
     skill("writing", "guide", "applies-to: [docs, frontend]\n"),
   ];
   const ontology = buildOntology(vocabulary, skills, { ...NO_SIGNALS, dependencies: ["react"] });
-  expect(ontology.recommendation.skills.map((item) => [item.skill.name, item.terms])).toEqual([
+  expect(ontology.recommendation.skills.map((item) => [item.skill.name, item.matchedTermIds])).toEqual([
     ["hooks", ["react"]], ["commit", ["common"]], ["guide", ["frontend"]],
   ]);
   expect(ontology.recommendation.groups).toEqual(["common", "react", "writing"]);

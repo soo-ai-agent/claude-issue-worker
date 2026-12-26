@@ -19,7 +19,7 @@ const REACT: SkillNode = skill("react", "hooks", ["react"], false);
 const LOOSE: SkillNode = skill("misc", "notes", [], false);
 
 test("is-a 와 applies-to 를 선으로 잇고, 그룹 대체와 없는 용어를 가른다", () => {
-  const graph = buildOntologyGraph(VOCABULARY, [SPRING, REACT, LOOSE], new Set(["backend", "spring"]), [{ skill: SPRING, terms: ["spring"] }], false);
+  const graph = buildOntologyGraph(VOCABULARY, [SPRING, REACT, LOOSE], new Set(["backend", "spring"]), [{ skill: SPRING, matchedTermIds: ["spring"] }], false);
   expect(graph.nodes).toHaveLength(6);
   expect(graph.edges.map((edge) => [edge.source, edge.target, edge.kind, edge.isMatched])).toEqual([
     ["term:spring", "term:backend", EdgeKind.IS_A, true],
