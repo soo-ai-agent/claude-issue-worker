@@ -19,8 +19,16 @@ export interface PersonTodoProps {
   readonly children?: ReactNode;
 }
 
+function makeWhyView(reason: PersonReason | null, reasonComment: Comment | null | undefined, issueNumber: number): JSX.Element | null {
+  if (reason !== null) {
+    return <PersonWhyView reason={reason} issueNumber={issueNumber} />;
+  }
+  return reasonComment == null ? null : <CommentCard comment={reasonComment} />;
+}
+
 export function PersonTodo({ guide, issueNumber, head, reason, reasonComment, children }: PersonTodoProps): JSX.Element {
   const links: PersonLink[] = makePersonLinks(guide.actions, issueNumber, reasonComment);
+  const why: JSX.Element | null = makeWhyView(reason, reasonComment, issueNumber);
   return (
     <div className={styles.todo}>
       <div className={styles.head}>{head}</div>
@@ -28,10 +36,10 @@ export function PersonTodo({ guide, issueNumber, head, reason, reasonComment, ch
         <span className={styles.label}>무슨 일</span>
         <p className={styles.what}>{guide.whatHappened}</p>
       </div>
-      {reason === null && reasonComment == null ? null : (
+      {why === null ? null : (
         <div className={styles.row}>
           <span className={styles.label}>왜</span>
-          {reason !== null ? <PersonWhyView reason={reason} issueNumber={issueNumber} /> : reasonComment == null ? null : <CommentCard comment={reasonComment} />}
+          {why}
         </div>
       )}
       <div className={styles.row}>
@@ -41,7 +49,9 @@ export function PersonTodo({ guide, issueNumber, head, reason, reasonComment, ch
       {links.length === 0 && children == null ? null : (
         <div className={styles.actions}>
           {links.map((link: PersonLink, index: number): JSX.Element => (
-            <Link key={link.label} className="button" data-variant={index === 0 ? "primary" : undefined} to={link.path} state={link.state ?? undefined}>{link.label}</Link>
+            <Link key={link.label} className="button" data-variant={index === 0 ? "primary" : undefined} to={link.path} state={link.state ?? undefined}>
+              {link.label}
+            </Link>
           ))}
           {children}
         </div>

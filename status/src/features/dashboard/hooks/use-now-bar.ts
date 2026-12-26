@@ -9,11 +9,17 @@ import type { Board } from "@/types/board";
 
 const MAX_LINES: number = 3;
 
-type PersonEntry = [number, PersonGuideWithReason];
-
 export interface NowBarView {
   readonly lines: readonly NowLine[];
   readonly moreCount: number;
+}
+
+function getSentenceByIssue(personGuides: ReadonlyMap<number, PersonGuideWithReason>): Map<number, string> {
+  const sentences: Map<number, string> = new Map();
+  for (const [issueNumber, person] of personGuides) {
+    sentences.set(issueNumber, person.guide.whatHappened);
+  }
+  return sentences;
 }
 
 export function useNowBar(): NowBarView {
@@ -22,7 +28,6 @@ export function useNowBar(): NowBarView {
   if (!boardQuery.isSuccess) {
     return { lines: [], moreCount: 0 };
   }
-  const sentences: Map<number, string> = new Map([...personGuides].map(([number, person]: PersonEntry): [number, string] => [number, person.guide.whatHappened]));
-  const lines: NowLine[] = makeNowLines(makeIssueCards(boardQuery.data), boardQuery.data.runs, sentences);
+  const lines: NowLine[] = makeNowLines(makeIssueCards(boardQuery.data), boardQuery.data.runs, getSentenceByIssue(personGuides));
   return { lines: lines.slice(0, MAX_LINES), moreCount: Math.max(0, lines.length - MAX_LINES) };
 }

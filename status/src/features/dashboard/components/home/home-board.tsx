@@ -19,6 +19,13 @@ import type { IssueCard as IssueCardData } from "@/features/dashboard/types/issu
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./home-board.module.css";
 
+function getAutomationText(isAutomationOn: boolean | null): string {
+  if (isAutomationOn === null) {
+    return "상태 보기";
+  }
+  return isAutomationOn ? "켜짐" : "꺼짐 · 켜러 가기";
+}
+
 export function HomeBoard({ header }: { readonly header: ReactNode }): JSX.Element {
   const view: HomeBoardView = useHomeBoard();
   if (view.status === "pending") {
@@ -39,14 +46,16 @@ export function HomeBoard({ header }: { readonly header: ReactNode }): JSX.Eleme
           ? null
           : <p className={styles.lastRun}>마지막 Claude 실행 <LastRunParts parts={view.lastRunParts} /></p>}
         <Link className={styles.automation} to={AUTOMATION_PATH}>
-          자동화 {view.isAutomationOn === null ? "상태 보기" : view.isAutomationOn ? "켜짐" : "꺼짐 · 켜러 가기"}
+          자동화 {getAutomationText(view.isAutomationOn)}
         </Link>
       </div>
 
       {view.todos.length === 0 ? null : (
         <Section title="내가 할 일" card={false}>
           <ul className={styles.list}>
-            {view.todos.map((item: PersonTodoItem): JSX.Element => <li key={item.card.issue.number} className={styles.todo}><PersonTodoListItem item={item} /></li>)}
+            {view.todos.map((item: PersonTodoItem): JSX.Element => (
+              <li key={item.card.issue.number} className={styles.todo}><PersonTodoListItem item={item} /></li>
+            ))}
           </ul>
         </Section>
       )}
@@ -58,7 +67,11 @@ export function HomeBoard({ header }: { readonly header: ReactNode }): JSX.Eleme
       <Section title="지금 처리 중" card={false}>
         {view.activeCards.length === 0
           ? <EmptyState compact title="지금 도는 일이 없어요." />
-          : <div className={styles.cards}>{view.activeCards.map((card: IssueCardData): JSX.Element => <IssueCard key={card.issue.number} card={card} />)}</div>}
+          : (
+            <div className={styles.cards}>
+              {view.activeCards.map((card: IssueCardData): JSX.Element => <IssueCard key={card.issue.number} card={card} />)}
+            </div>
+          )}
       </Section>
 
       <Section title="다음 차례" card={false}>
@@ -83,7 +96,9 @@ export function HomeBoard({ header }: { readonly header: ReactNode }): JSX.Eleme
             {view.doneCards.map((card: IssueCardData): JSX.Element => (
               <li key={card.issue.number} className={styles.row}>
                 <Link to={getIssuePath(card.issue.number, "overview")}>#{card.issue.number} <span className="data">{card.issue.title}</span></Link>
-                <time className="data-muted" dateTime={card.issue.updated_at} title={getFullTimeText(card.issue.updated_at)}>{getShortTimeText(card.issue.updated_at)}</time>
+                <time className="data-muted" dateTime={card.issue.updated_at} title={getFullTimeText(card.issue.updated_at)}>
+                  {getShortTimeText(card.issue.updated_at)}
+                </time>
               </li>
             ))}
           </ul>

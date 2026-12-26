@@ -10,9 +10,10 @@ import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import styles from "./flow-board.module.css";
 
 export function FlowColumn({ column }: { readonly column: FlowColumnView }): JSX.Element {
+  const stagePath: string = column.stage === Stage.PERSON ? ISSUES_PERSON_PATH : getFlowStagePath(column.stage);
   return (
     <section className={styles.column} aria-label={`${STAGE_TEXT[column.stage]} ${column.totalCount}개`}>
-      <h3><Link to={column.stage === Stage.PERSON ? ISSUES_PERSON_PATH : getFlowStagePath(column.stage)}>{STAGE_TEXT[column.stage]}</Link> <span className={styles.count}>{column.totalCount}</span></h3>
+      <h3><Link to={stagePath}>{STAGE_TEXT[column.stage]}</Link> <span className={styles.count}>{column.totalCount}</span></h3>
       {column.totalCount === 0 ? <p className={styles.none}>없음</p> : null}
       {column.cards.map((card: IssueCardData): JSX.Element => <IssueCard key={card.issue.number} card={card} />)}
       {column.totalCount > column.cards.length

@@ -24,7 +24,9 @@ export function PersonIssueList(): JSX.Element {
         ? <EmptyState title="지금은 사람이 확인할 이슈가 없어요." />
         : (
           <ul className={styles.list} aria-label="사람 확인이 필요한 이슈">
-            {view.todos.map((item: PersonTodoItem): JSX.Element => <li key={item.card.issue.number} className={styles.item}><PersonTodoListItem item={item} /></li>)}
+            {view.todos.map((item: PersonTodoItem): JSX.Element => (
+              <li key={item.card.issue.number} className={styles.item}><PersonTodoListItem item={item} /></li>
+            ))}
           </ul>
         )}
     </section>

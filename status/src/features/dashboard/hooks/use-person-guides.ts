@@ -9,12 +9,18 @@ import { personCommentsOptions } from "@/lib/github/issue";
 import type { Board } from "@/types/board";
 import type { PersonComments } from "@/types/person-comments";
 
+function makeCommentsOptions(card: IssueCard): ReturnType<typeof personCommentsOptions> {
+  const changedAt: string = `${card.issue.updated_at} ${card.pullRequest?.updated_at ?? ""}`;
+  return personCommentsOptions(card.issue.number, card.pullRequest?.number ?? null, changedAt);
+}
+
 export function usePersonGuides(): ReadonlyMap<number, PersonGuideWithReason> {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
   const cards: IssueCard[] = boardQuery.data === undefined ? [] : makeIssueCards(boardQuery.data);
   const cardsWithUnknownReason: IssueCard[] = getCardsNeedingComments(cards);
   const commentQueries: UseQueryResult<PersonComments, Error>[] = useQueries({
-    queries: cardsWithUnknownReason.map((card: IssueCard): ReturnType<typeof personCommentsOptions> => personCommentsOptions(card.issue.number, card.pullRequest?.number ?? null, `${card.issue.updated_at} ${card.pullRequest?.updated_at ?? ""}`)),
+    queries: cardsWithUnknownReason.map(makeCommentsOptions),
   });
-  return makePersonGuides(cards, cardsWithUnknownReason, commentQueries.map((query: UseQueryResult<PersonComments, Error>): PersonComments | undefined => query.data));
+  const comments: (PersonComments | undefined)[] = commentQueries.map((query: UseQueryResult<PersonComments, Error>): PersonComments | undefined => query.data);
+  return makePersonGuides(cards, cardsWithUnknownReason, comments);
 }
