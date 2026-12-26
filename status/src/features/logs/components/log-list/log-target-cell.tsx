@@ -18,19 +18,17 @@ export function LogTargetCell({ item }: { item: LogListItem }): JSX.Element {
     if (item.row.isPeriodic) {
       return <LogPeriodicIssues numbers={item.periodicIssues} />;
     }
-    return item.row.run === null ? <NoValue /> : <span className={`data-muted ${own.resultCell}`} title={item.row.run.display_title}>{item.row.run.display_title}</span>;
+    if (item.row.run === null) {
+      return <NoValue />;
+    }
+    return <span className={`data-muted ${own.resultCell}`} title={item.row.run.display_title}>{item.row.run.display_title}</span>;
   }
   if (item.row.issue !== null) {
     const issue: LogRowTarget = { kind: "issue", number: item.row.issue };
+    const issueName: string = item.issueTitle === null ? getTargetLabel(issue) : `${getTargetLabel(issue)} ${item.issueTitle}`;
     return (
       <span className={list.target}>
-        <IssueLink
-          number={item.row.issue}
-          title={item.issueTitle}
-          to={item.filterSearch}
-          oneLine
-          label={`${getTargetLabel(issue)}${item.issueTitle === null ? "" : ` ${item.issueTitle}`} 로그만 보기`}
-        />
+        <IssueLink number={item.row.issue} title={item.issueTitle} to={item.filterSearch} oneLine label={`${issueName} 로그만 보기`} />
         <LogTargetOpenLink target={issue} />
         {target.kind === "pr"
           ? (

@@ -15,29 +15,33 @@ interface MetaPart {
   readonly node: ReactNode;
 }
 
+function makeMetaParts(meta: LogMetaLineView, file: LogFile): MetaPart[] {
+  const parts: MetaPart[] = [];
+  if (meta.issue !== null) {
+    parts.push({ key: "issue", node: <IssueLink number={meta.issue} title={meta.issueTitle} to={getIssuePath(meta.issue, "overview")} /> });
+  }
+  if (meta.target !== null) {
+    parts.push({ key: "target", node: <TargetLink target={meta.target} /> });
+  }
+  if (meta.status !== null) {
+    parts.push({ key: "status", node: <StatusBadge tone={meta.status.tone} label={meta.status.label} /> });
+  }
+  if (meta.started !== "") {
+    const finishedText: string = meta.finished === "" ? "" : ` → ${getClockText(meta.finished)} (${makeSpentTimeText(meta.started, meta.finished)})`;
+    parts.push({ key: "time", node: <span className="data" title={getFullTimeText(meta.started)}>{getClockText(meta.started)}{finishedText}</span> });
+  }
+  if (file.attempt > 1) {
+    parts.push({ key: "attempt", node: <span><span className="data">{file.attempt}</span>번째 시도</span> });
+  }
+  parts.push({ key: "size", node: <span className="data">{makeSizeText(file.logBytes)}</span> });
+  return parts;
+}
+
 export function LogMetaLine({ file }: { file: LogFile }): JSX.Element {
   const meta: LogMetaLineView = useLogMetaLine(file);
-  const parts: MetaPart[] = [
-    ...(meta.issue === null ? [] : [{ key: "issue", node: <IssueLink number={meta.issue} title={meta.issueTitle} to={getIssuePath(meta.issue, "overview")} /> }]),
-    ...(meta.target === null ? [] : [{ key: "target", node: <TargetLink target={meta.target} /> }]),
-    ...(meta.status === null ? [] : [{ key: "status", node: <StatusBadge tone={meta.status.tone} label={meta.status.label} /> }]),
-    ...(meta.started === ""
-      ? []
-      : [{
-        key: "time",
-        node: (
-          <span className="data" title={getFullTimeText(meta.started)}>
-            {getClockText(meta.started)}
-            {meta.finished === "" ? null : ` → ${getClockText(meta.finished)} (${makeSpentTimeText(meta.started, meta.finished)})`}
-          </span>
-        ),
-      }]),
-    ...(file.attempt > 1 ? [{ key: "attempt", node: <span><span className="data">{file.attempt}</span>번째 시도</span> }] : []),
-    { key: "size", node: <span className="data">{makeSizeText(file.logBytes)}</span> },
-  ];
   return (
     <p className={styles.meta}>
-      {parts.map((part: MetaPart, index: number): JSX.Element => (
+      {makeMetaParts(meta, file).map((part: MetaPart, index: number): JSX.Element => (
         <Fragment key={part.key}>
           {index === 0 ? null : <span className={styles.dot} aria-hidden="true">·</span>}
           {part.node}

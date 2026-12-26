@@ -1,8 +1,7 @@
-import { type ChangeEvent, type JSX, useState } from "react";
+import { type JSX, useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { getRunUrl } from "@/config/dashboard";
@@ -14,7 +13,7 @@ import styles from "@/features/logs/components/logs.module.css";
 import { LogDownloadButton } from "./log-download-button";
 import { LogLineRow } from "./log-line-row";
 import { LogSectionBlock } from "./log-section-block";
-import { LogWrapToggle } from "./log-wrap-toggle";
+import { RunLogTools } from "./run-log-tools";
 
 export function RunLog({ file }: { file: LogFile }): JSX.Element {
   const log: RunLogView = useRunLog(file);
@@ -27,14 +26,6 @@ export function RunLog({ file }: { file: LogFile }): JSX.Element {
   if (log.status === "error") {
     return <QueryErrorNotice error={log.error} />;
   }
-
-  const handleQueryChange: (event: ChangeEvent<HTMLInputElement>) => void = (event: ChangeEvent<HTMLInputElement>): void => {
-    log.changeQuery(event.target.value);
-  };
-
-  const handleErrorsOnlyChange: (event: ChangeEvent<HTMLInputElement>) => void = (event: ChangeEvent<HTMLInputElement>): void => {
-    log.changeErrorsOnly(event.target.checked);
-  };
 
   function toggleAllOpen(): void {
     setAllOpen((previous: boolean): boolean => !previous);
@@ -52,21 +43,7 @@ export function RunLog({ file }: { file: LogFile }): JSX.Element {
         </>
       )}
     >
-      <div className={styles.tools}>
-        <label className="sr-only" htmlFor="log-search">로그에서 찾기</label>
-        <input id="log-search" type="search" placeholder="찾을 말" value={log.query} onChange={handleQueryChange} />
-        <label className={styles.toggle}>
-          <input type="checkbox" checked={log.errorsOnly} onChange={handleErrorsOnlyChange} />
-          오류만 보기
-        </label>
-        <LogWrapToggle wrap={wrap} onChange={setWrap} />
-        <span className={styles.count} aria-live="polite">
-          <span className="data">{log.shownCount}</span>/<span className="data">{log.lineCount}</span>줄 · 오류 <span className="data">{log.errorCount}</span>줄
-        </span>
-        {log.isFiltering || log.sections.length < 2
-          ? null
-          : <Button className={styles.foldAll} onClick={toggleAllOpen}>{allOpen ? "모두 접기" : "모두 펼치기"}</Button>}
-      </div>
+      <RunLogTools log={log} wrap={wrap} allOpen={allOpen} onWrapChange={setWrap} onToggleAllOpen={toggleAllOpen} />
       {log.shownCount === 0
         ? <EmptyState compact title="맞는 줄이 없어요." description="찾을 말을 바꾸거나 「오류만 보기」를 꺼 보세요." />
         : (

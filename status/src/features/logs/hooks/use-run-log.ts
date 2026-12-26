@@ -19,42 +19,46 @@ interface ParsedRunLog {
   readonly sections: LogSection[];
 }
 
+export interface RunLogResult {
+  readonly status: "success";
+  readonly text: string;
+  readonly query: string;
+  readonly errorsOnly: boolean;
+  readonly changeQuery: (query: string) => void;
+  readonly changeErrorsOnly: (errorsOnly: boolean) => void;
+  readonly isFiltering: boolean;
+  readonly lineCount: number;
+  readonly errorCount: number;
+  readonly shownCount: number;
+  readonly lines: readonly LogLine[];
+  readonly sections: readonly LogSection[];
+  readonly isCut: boolean;
+}
+
 export type RunLogView =
   | { readonly status: "pending" }
   | { readonly status: "error"; readonly error: Error }
-  | {
-    readonly status: "success";
-    readonly text: string;
-    readonly query: string;
-    readonly errorsOnly: boolean;
-    readonly changeQuery: (query: string) => void;
-    readonly changeErrorsOnly: (errorsOnly: boolean) => void;
-    readonly isFiltering: boolean;
-    readonly lineCount: number;
-    readonly errorCount: number;
-    readonly shownCount: number;
-    readonly lines: readonly LogLine[];
-    readonly sections: readonly LogSection[];
-    readonly isCut: boolean;
+  | RunLogResult;
+
+function parseRunLog(text: string): ParsedRunLog {
+  const { lines }: ParsedLog = parseLog(text);
+  const allLines: LogLine[] = removeRemoteNotices(makeLogLines(lines.map(removeRunnerFolder)));
+  return {
+    allLines: allLines,
+    errorCount: countErrorLines(allLines),
+    sections: pickLastSections(splitSections(allLines), MAX_SHOWN_LINES),
   };
+}
 
 export function useRunLog(file: LogFile): RunLogView {
   const textQuery: UseQueryResult<string, Error> = useGetLogText(getLogFilePath(file, "log"));
   const [query, setQuery] = useState<string>("");
   const [errorsOnly, setErrorsOnly] = useState<boolean>(false);
   const deferredQuery: string = useDeferredValue(query);
-  const parsed: ParsedRunLog | null = useMemo((): ParsedRunLog | null => {
-    if (textQuery.data === undefined) {
-      return null;
-    }
-    const { lines }: ParsedLog = parseLog(textQuery.data);
-    const allLines: LogLine[] = removeRemoteNotices(makeLogLines(lines.map(removeRunnerFolder)));
-    return {
-      allLines: allLines,
-      errorCount: countErrorLines(allLines),
-      sections: pickLastSections(splitSections(allLines), MAX_SHOWN_LINES),
-    };
-  }, [textQuery.data]);
+  const parsed: ParsedRunLog | null = useMemo(
+    (): ParsedRunLog | null => (textQuery.data === undefined ? null : parseRunLog(textQuery.data)),
+    [textQuery.data],
+  );
   const shown: LogLine[] = useMemo(
     (): LogLine[] => (parsed === null ? [] : filterLines(parsed.allLines, deferredQuery, errorsOnly)),
     [parsed, deferredQuery, errorsOnly],
