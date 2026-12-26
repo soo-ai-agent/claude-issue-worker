@@ -8,7 +8,7 @@ import { CodeView } from "@/features/editor/types/code-view";
 import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
 import type { RequestFocus } from "@/features/editor/types/request-focus";
 import { limitRange, getLinesInRange, splitLines } from "@/features/editor/utils/code-lines";
-import { type Draft, type FileSource, getIndent, makeEditorText } from "@/features/editor/utils/drafts";
+import { type Draft, type FileSource, getIndent, hasOldMacLineEnd, makeEditorText } from "@/features/editor/utils/drafts";
 import { makeLineDiff, type LineDiff } from "@/features/editor/utils/line-diff";
 import { isNotFound } from "@/lib/error-message";
 import type { IssueDetail } from "@/types/issue-detail";
@@ -58,7 +58,7 @@ export type FileTextView =
 export function useFileText(input: FileTextInput): FileTextView {
   const [requestRange, setRequestRange] = useState<LineRange | null>(null);
   const [requestText, setRequestText] = useState<string>("");
-  const [openedBy, setOpenedBy] = useState<RequestFocus>("field");
+  const [requestFocus, setRequestFocus] = useState<RequestFocus>("field");
   const addedLines: Set<number> = useMemo((): Set<number> => readAddedLines(input.change?.patch), [input.change?.patch]);
   const isCurrentText: boolean = input.sourceQuery.data !== undefined && !input.sourceQuery.isPlaceholderData;
   const historyQuery: UseQueryResult<readonly LineHistoryRange[], Error> = useGetLineHistory(
@@ -66,6 +66,11 @@ export function useFileText(input: FileTextInput): FileTextView {
     input.path,
     input.showsHistory && input.view === CodeView.CODE && isCurrentText,
   );
+
+  function openRequest(range: LineRange, focus: RequestFocus): void {
+    setRequestFocus(focus);
+    setRequestRange(range);
+  }
 
   function closeRequest(): void {
     setRequestRange(null);
@@ -94,15 +99,39 @@ export function useFileText(input: FileTextInput): FileTextView {
   const isOpen: boolean = input.detail?.issue.state === "open";
   const isClean: boolean = input.draft === null;
   // \r 하나로 끝나는 옛 줄은 편집 칸에서만 줄바꿈이라 GitHub 의 줄 번호와 어긋난다
-  const hasOldMacEnds: boolean = /\r(?!\n)/.test(source);
-  const isSameLines: boolean = isClean && !input.sourceQuery.isPlaceholderData && !hasOldMacEnds;
+  const hasOldMacEnds: boolean = hasOldMacLineEnd(source);
+  const isSameLines: boolean = isClean && isCurrentText && !hasOldMacEnds;
 
-  const openRequest: (range: LineRange, by: RequestFocus) => void = (range: LineRange, by: RequestFocus): void => {
-    setOpenedBy(by);
-    setRequestRange(range);
+  function makeGrowAction(range: LineRange, focus: RequestFocus): (() => void) | null {
+    const isInFile: boolean = range.start >= 1 && range.end <= lines.length;
+    return isInFile ? (): void => openRequest(range, focus) : null;
+  }
+
+  const lineHistory: LineHistoryView = {
+    isOn: input.showsHistory,
+    onToggle: input.onToggleHistory,
+    original: original,
+    ranges: isCurrentText ? historyQuery.data : undefined,
+    error: historyQuery.isLoadingError ? historyQuery.error : null,
+    onRetry: retryHistory,
   };
-  const growTo: (range: LineRange, by: RequestFocus) => (() => void) | null = (range: LineRange, by: RequestFocus): (() => void) | null =>
-    range.start < 1 || range.end > lines.length ? null : (): void => openRequest(range, by);
+
+  let request: CodeRequestSlot | null = null;
+  if (requestRange !== null && isSameLines && input.detail !== null) {
+    request = {
+      detail: input.detail,
+      path: input.path,
+      range: requestRange,
+      codeVersion: input.codeRef === "HEAD" ? "기본 브랜치" : input.codeRef.slice(0, 7),
+      lines: getLinesInRange(lines, requestRange),
+      text: requestText,
+      onTextChange: setRequestText,
+      focus: requestFocus,
+      onGrowUp: makeGrowAction({ start: requestRange.start - 1, end: requestRange.end }, "up"),
+      onGrowDown: makeGrowAction({ start: requestRange.start, end: requestRange.end + 1 }, "down"),
+      onClose: closeRequest,
+    };
+  }
 
   return {
     status: "code",
@@ -112,34 +141,11 @@ export function useFileText(input: FileTextInput): FileTextView {
     markedLines: isSameLines ? addedLines : NO_LINES,
     picked: isSameLines && input.range !== null && input.range.end <= lines.length ? input.range : null,
     ask: isOpen && isSameLines ? (range: LineRange): void => openRequest(limitRange(range, lines.length), "field") : null,
-    lineHistory: hasOldMacEnds
-      ? null
-      : {
-        isOn: input.showsHistory,
-        onToggle: input.onToggleHistory,
-        original: original,
-        ranges: isCurrentText ? historyQuery.data : undefined,
-        error: historyQuery.isLoadingError ? historyQuery.error : null,
-        onRetry: retryHistory,
-      },
+    lineHistory: hasOldMacEnds ? null : lineHistory,
     isOpen: isOpen,
     isClean: isClean,
     isSameLines: isSameLines,
     lineCount: lines.length,
-    request: requestRange === null || !isSameLines || input.detail === null
-      ? null
-      : {
-        detail: input.detail,
-        path: input.path,
-        range: requestRange,
-        codeVersion: input.codeRef === "HEAD" ? "기본 브랜치" : input.codeRef.slice(0, 7),
-        lines: getLinesInRange(lines, requestRange),
-        text: requestText,
-        onTextChange: setRequestText,
-        focus: openedBy,
-        onGrowUp: growTo({ start: requestRange.start - 1, end: requestRange.end }, "up"),
-        onGrowDown: growTo({ start: requestRange.start, end: requestRange.end + 1 }, "down"),
-        onClose: closeRequest,
-      },
+    request: request,
   };
 }

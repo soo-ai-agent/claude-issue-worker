@@ -7,12 +7,15 @@ export type CommitNotice =
   | { readonly kind: "mine"; readonly sha: string; readonly detail: IssueDetail }
   | { readonly kind: "others"; readonly sha: string; readonly detail: IssueDetail };
 
-export function getCommitNotice(detail: IssueDetail | null, committed: string | null, codeRef: string, reviewedSha: string | null, unreviewedHead: string | null): CommitNotice {
+export function getCommitNotice(detail: IssueDetail | null, committed: string | null, codeRef: string, reviewedSha: string | null, unreviewedSha: string | null): CommitNotice {
   if (detail === null) {
-    return committed !== null && committed === codeRef ? { kind: "direct", sha: committed } : { kind: "none" };
+    return committed === codeRef ? { kind: "direct", sha: committed } : { kind: "none" };
   }
   if (committed !== null && isUnchecked(committed, codeRef, reviewedSha)) {
     return { kind: "mine", sha: committed, detail: detail };
   }
-  return unreviewedHead !== null && unreviewedHead === codeRef ? { kind: "others", sha: unreviewedHead, detail: detail } : { kind: "none" };
+  if (unreviewedSha === codeRef) {
+    return { kind: "others", sha: unreviewedSha, detail: detail };
+  }
+  return { kind: "none" };
 }

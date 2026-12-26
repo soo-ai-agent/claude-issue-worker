@@ -13,5 +13,5 @@ export interface FilesParts {
   readonly renderRequestForm: (slot: CodeRequestSlot) => ReactNode;
   readonly getSentRequests: (comments: readonly Comment[]) => readonly SentRequest[];
   readonly findReviewedSha: (comments: readonly Comment[]) => string | null;
-  readonly findUnreviewedHead: (pullRequest: PullRequest | null, comments: readonly Comment[]) => string | null;
+  readonly findUnreviewedSha: (pullRequest: PullRequest | null, comments: readonly Comment[]) => string | null;
 }

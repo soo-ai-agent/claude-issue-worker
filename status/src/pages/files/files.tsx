@@ -32,7 +32,7 @@ const PARTS: FilesParts = {
   renderRequestForm: renderRequestForm,
   getSentRequests: getSentCodeRequests,
   findReviewedSha: findReviewedSha,
-  findUnreviewedHead: findUnreviewedSha,
+  findUnreviewedSha: findUnreviewedSha,
 };
 
 export function FilesRoute(): JSX.Element {

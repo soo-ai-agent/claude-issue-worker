@@ -16,18 +16,16 @@ import type { FilesParts } from "@/features/editor/types/files-parts";
 import type { OpenFile } from "@/features/editor/types/open-file";
 import type { SentRequest } from "@/features/editor/types/sent-request";
 import { getCodePath } from "@/features/editor/utils/code-path";
-import { type CommitBlock, findCommitBlock } from "@/features/editor/utils/commit-block";
+import { type CommitBlock, findCommitBlock, findReadOnlyReason, LOADING_NEW_CODE } from "@/features/editor/utils/commit-block";
 import { type CommitNotice, getCommitNotice } from "@/features/editor/utils/commit-notice";
-import { type Draft, getDraftPaths, type DraftSet, findEditBlockByMode, type FileSource, updateDraft } from "@/features/editor/utils/drafts";
-import { findTabAfterClose, getTabPaths } from "@/features/editor/utils/file-list";
-import { isBinaryPath } from "@/lib/github/contents";
+import { type Draft, getDraftPaths, type DraftSet, findEditBlock, type FileSource, updateDraft } from "@/features/editor/utils/drafts";
+import { canShowFile, findFileEntry, findTabAfterClose, getTabPaths } from "@/features/editor/utils/file-list";
 import { CHANGED_FILES_MAX } from "@/lib/github/issue";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { ChangedFile } from "@/types/changed-file";
 import type { CodeTree } from "@/types/code-tree";
 import type { TreeEntry } from "@/types/tree-entry";
 
-const FILE_MAX_BYTES: number = 1_000_000;
 const EMPTY_ENTRIES: readonly TreeEntry[] = [];
 const EMPTY_CHANGES: readonly ChangedFile[] = [];
 
@@ -81,8 +79,8 @@ export function useWorkbench(branch: string, detail: IssueDetail | null, parts: 
   const selectedPath: string | null = address.path ?? [...lists.changedPaths][0] ?? null;
   const openPaths: OpenPaths = useOpenPaths(selectedPath);
   // 주소는 남이 만든 링크일 수 있어 파일 목록에 있는 경로만 읽는다
-  const selectedEntry: TreeEntry | null = entries.find((entry: TreeEntry): boolean => entry.type === "blob" && entry.path === selectedPath) ?? null;
-  const canShow: boolean = selectedEntry !== null && !isBinaryPath(selectedEntry.path) && (selectedEntry.size ?? 0) <= FILE_MAX_BYTES;
+  const selectedEntry: TreeEntry | null = findFileEntry(entries, selectedPath);
+  const canShow: boolean = selectedEntry !== null && canShowFile(selectedEntry);
   const sourceQuery: UseQueryResult<FileSource, Error> = useGetFileSource(codeRefView.codeRef, canShow ? selectedPath : null);
   const isCommitting: boolean = useIsCommitting();
   const selectFromTree: (path: string) => void = useStableSelect(select);
@@ -112,16 +110,14 @@ export function useWorkbench(branch: string, detail: IssueDetail | null, parts: 
     return { status: "error", error: treeQuery.error };
   }
 
-  const block: CommitBlock | null = treeQuery.isPlaceholderData
-    ? { reason: "화면이 새 코드를 읽는 중이에요. 잠시 뒤에 올려 주세요.", isLasting: false }
-    : findCommitBlock(detail, codeRefView.headQuery.data, codeRefView.codeRef);
-  const fileEditBlock: string | null = selectedEntry === null || !canShow ? null : findEditBlockByMode(selectedEntry.mode) ?? sourceQuery.data?.editBlock ?? null;
-  const readOnlyReason: string | null = (block !== null && block.isLasting ? block.reason : null)
-    ?? fileEditBlock
-    ?? (isCommitting ? "커밋을 올리는 중이라 잠시 고칠 수 없어요." : null)
-    ?? (sourceQuery.isPlaceholderData ? "새 커밋이 올라와 새 코드를 읽는 중이에요. 곧 다시 고칠 수 있어요." : null);
+  const block: CommitBlock | null = treeQuery.isPlaceholderData ? LOADING_NEW_CODE : findCommitBlock(detail, codeRefView.headQuery.data, codeRefView.codeRef);
+  const fileEditBlock: string | null = selectedEntry !== null && canShow ? findEditBlock(selectedEntry.mode, sourceQuery.data) : null;
+  const readOnlyReason: string | null = findReadOnlyReason(block, fileEditBlock, isCommitting, sourceQuery.isPlaceholderData);
   const draft: Draft | null = selectedPath === null ? null : draftSet.drafts.files[selectedPath] ?? null;
+  const impactPath: string = selectedPath !== null && draft !== null ? selectedPath : draftPaths[0] ?? "";
   const canUse: Record<CodeView, boolean> = { [CodeView.CODE]: true, [CodeView.DIFF]: canShow && draft !== null, [CodeView.IMPACT]: true };
+  const reviewedSha: string | null = detail === null ? null : parts.findReviewedSha(detail.pullRequestComments);
+  const unreviewedSha: string | null = detail === null ? null : parts.findUnreviewedSha(detail.pullRequest, detail.pullRequestComments);
   const tabs: string[] = getTabPaths(openPaths.paths, draftPaths, selectedPath, lists.knownPaths);
 
   const close: (path: string) => void = (path: string): void => {
@@ -168,18 +164,12 @@ export function useWorkbench(branch: string, detail: IssueDetail | null, parts: 
     isTreeCut: treeQuery.data.truncated,
     changesError: changesQuery.error,
     headError: codeRefView.headQuery.error,
-    notice: getCommitNotice(
-      detail,
-      draftSet.drafts.committed,
-      codeRefView.codeRef,
-      detail === null ? null : parts.findReviewedSha(detail.pullRequestComments),
-      detail === null ? null : parts.findUnreviewedHead(detail.pullRequest, detail.pullRequestComments),
-    ),
+    notice: getCommitNotice(detail, draftSet.drafts.committed, codeRefView.codeRef, reviewedSha, unreviewedSha),
     dismissNotice: dismissNotice,
     draftSet: draftSet,
     draftPaths: draftPaths,
     block: block,
-    impactHref: getCodePath(address.branchParam, selectedPath !== null && draft !== null ? selectedPath : draftPaths[0] ?? "", null, CodeView.IMPACT, true),
+    impactHref: getCodePath(address.branchParam, impactPath, null, CodeView.IMPACT, true),
     moveTo: codeRefView.moveTo,
     tabs: tabs,
     selectedPath: selectedPath,
