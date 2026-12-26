@@ -1,0 +1,100 @@
+.figure {
+  margin: 0;
+}
+
+.radar {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.axis {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.before {
+  fill: none;
+  stroke: var(--baseline);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  stroke-linejoin: round;
+}
+
+.now {
+  fill: var(--candidate);
+  fill-opacity: 0.16;
+  stroke: var(--candidate);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.dot {
+  fill: var(--candidate);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.hit {
+  fill: transparent;
+}
+
+.label {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.score,
+.baseline {
+  fill: var(--data-2);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.score {
+  fill: var(--data);
+  font-weight: 600;
+}
+
+/* 기준보다 떨어진 축은 색과 ▼ 글자로 함께 알린다 */
+.score[data-change="regressed"] {
+  fill: var(--danger);
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.keyNow {
+  width: 12px;
+  height: 8px;
+  border: 2px solid var(--candidate);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--candidate) 16%, transparent);
+}
+
+.keyBefore {
+  width: 16px;
+  border-top: 2px dashed var(--baseline);
+}
