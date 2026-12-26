@@ -2,7 +2,6 @@ import { expect, test } from "vitest";
 
 import { dDayText, daysUntil, dueDayText, fullTimeText, shortTimeText } from "./time";
 
-// 지역 시각으로 만들어 시간대와 상관없이 같은 결과가 나오게 한다
 const NOW: Date = new Date(2026, 11, 19, 16, 30);
 
 function localIso(year: number, month: number, day: number, hour: number, minute: number): string {
@@ -21,7 +20,6 @@ test("온전한 시각은 연도부터 분까지 쓴다", () => {
 });
 
 test("마감일은 UTC 날짜 부분으로 세어 시간대에 밀리지 않는다", () => {
-  // GitHub 은 12월 21일 마감을 이렇게 보낸다
   expect(daysUntil("2026-12-21T08:00:00Z", NOW)).toBe(2);
   expect(daysUntil("2026-12-19T23:59:59Z", NOW)).toBe(0);
   expect(daysUntil("2026-12-17T00:00:00Z", NOW)).toBe(-2);

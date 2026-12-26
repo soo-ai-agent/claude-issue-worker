@@ -1,11 +1,7 @@
-// 작업 저장소의 .github/claude.yml 은 `이름: "값"` 줄로 쓴다(엔진도 dict, list 값은 읽지 않는다).
-// 사람이 쓴 `이름: |` 아래 들여 쓴 여러 줄(블록 값)도 한 항목으로 읽고 고친다.
-// YAML 라이브러리 없이 이 모양만 읽고 쓰며, 주석과 줄 순서는 그대로 둔다.
-// 엔진은 맨 값을 적힌 글 그대로 읽으므로(yaml.BaseLoader) 여기서도 on, true 를 글자로 둔다.
+// 엔진은 값을 적힌 글 그대로 읽으므로(yaml.BaseLoader) on, true 도 글자로 둔다
 const LINE_PATTERN: RegExp = /^([A-Za-z_][A-Za-z0-9_]*):[ \t]*(.*)$/;
 const BLOCK_PATTERN: RegExp = /^([|>])([-+0-9]*)[ \t]*(#.*)?$/;
 
-// start 줄의 블록 값이 끝난 다음 줄 번호. 들여 쓴 줄과 그 사이 빈 줄까지가 블록이다
 function blockEnd(lines: readonly string[], start: number): number {
   let end: number = start + 1;
   for (let index: number = start + 1; index < lines.length; index += 1) {
@@ -44,12 +40,6 @@ function valueOf(raw: string): string {
   return trimmed.replace(/\s+#.*$/, "");
 }
 
-/**
- * 설정 파일에서 이름과 값을 읽습니다. 주석으로 꺼 둔 줄은 읽지 않습니다.
- *
- * @param text - 설정 파일의 글.
- * @returns 이름마다 값.
- */
 export function parseSettings(text: string): Record<string, string> {
   const values: Record<string, string> = {};
   const lines: string[] = text.split("\n");
@@ -70,13 +60,6 @@ export function parseSettings(text: string): Record<string, string> {
   return values;
 }
 
-/**
- * 설정 파일의 값을 바꿉니다. 있는 줄은 그 자리에서 고치고, 없는 이름은 끝에 붙이고, 빈 값은 줄을 지웁니다.
- *
- * @param text - 지금 설정 파일의 글.
- * @param changes - 바꿀 이름과 값. 빈 문자열은 지우기입니다.
- * @returns 바뀐 설정 파일의 글.
- */
 export function writeSettings(text: string, changes: Readonly<Record<string, string>>): string {
   const left: Map<string, string> = new Map(Object.entries(changes));
   const lines: string[] = [];

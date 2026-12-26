@@ -23,7 +23,6 @@ const setupQueryKeys = {
   githubTest: ["github-test"] as const,
 };
 
-/** 엔진이 돌려면 작업 저장소에 있어야 하는 것들입니다. secret 은 관리자 토큰이 아니면 알 수 없어 null 입니다. */
 export interface InstallCheck {
   readonly workflows: readonly Workflow[];
   readonly hasSettings: boolean;
@@ -64,14 +63,12 @@ export interface GitHubTest {
   readonly limit: number;
 }
 
-/** 토큰으로 저장소와 남은 요청 수를 읽어 봅니다. 실패하면 ApiError 를 그대로 던집니다. */
 async function testGitHub(): Promise<GitHubTest> {
   const repository: Repository = await api.get<Repository>("");
   const rate: RateLimit = await api.get<RateLimit>(`${GITHUB_API}/rate_limit`);
   return { repository: repository, remaining: rate.rate.remaining, limit: rate.rate.limit };
 }
 
-/** .claude/agents 의 역할 이름입니다. */
 async function fetchAgents(): Promise<readonly string[]> {
   const entries: readonly ContentEntry[] = await fetchFolder(".claude/agents", null);
   return entries
@@ -84,7 +81,6 @@ export interface Skill {
   readonly description: string;
 }
 
-/** SKILL.md 머리말(--- 사이)의 description 줄입니다. 여러 줄로 쓴 설명(>, |)은 다음 줄들을 잇습니다. */
 export function descriptionOf(text: string): string {
   const head: string = text.startsWith("---") ? text.split("\n---")[0] : "";
   const lines: string[] = head.split("\n");
@@ -93,7 +89,6 @@ export function descriptionOf(text: string): string {
     return "";
   }
   const first: string = lines[start].slice("description:".length).trim();
-  // ponytail: YAML 블록 표시(>, |, >-, |+ 등)만 알아보고, 나머지는 한 줄 값으로 읽는다
   if (!/^[>|][+-]?$/.test(first) && first !== "") {
     return first.replace(/^["']|["']$/g, "");
   }
@@ -107,12 +102,6 @@ export function descriptionOf(text: string): string {
   return rest.join(" ");
 }
 
-/**
- * 로컬 스킬입니다. 엔진처럼 맨 위 .claude/skills 와 CLAUDE_ADD_DIRS 폴더마다의 .claude/skills 를 읽고,
- * 이름이 겹치면 먼저 찾은 것을 씁니다.
- *
- * @param addDirs - 설정의 CLAUDE_ADD_DIRS(빈칸으로 나눈 폴더).
- */
 async function fetchSkills(addDirs: string): Promise<readonly Skill[]> {
   const roots: string[] = ["", ...addDirs.split(/\s+/).filter(Boolean).map((dir: string): string => `${dir.replace(/^\.\/|\/+$/g, "")}/`)];
   const lists: (readonly ContentEntry[])[] = await Promise.all(
@@ -133,7 +122,6 @@ async function fetchSkills(addDirs: string): Promise<readonly Skill[]> {
   }));
 }
 
-/** .mcp.json 의 서버 하나입니다. stdio 는 command, http 는 url 을 씁니다. */
 export interface McpServer {
   readonly type?: string;
   readonly command?: string;
@@ -148,7 +136,6 @@ async function fetchMcpServers(): Promise<McpServers> {
   return file === null ? {} : (JSON.parse(file.text).mcpServers ?? {});
 }
 
-/** 다른 키(있다면)는 두고 mcpServers 만 바꿔 씁니다. */
 export async function saveMcpServers(servers: McpServers): Promise<void> {
   const file: TextFile | null = await fetchTextFile(MCP_PATH, null);
   const saved: Record<string, unknown> = file === null ? {} : JSON.parse(file.text);
@@ -161,7 +148,6 @@ export async function saveMcpServers(servers: McpServers): Promise<void> {
   });
 }
 
-/** 구성 묶음 — 엔진 설정과 MCP 설정을 파일 하나로 옮깁니다. 없는 파일은 null 입니다. */
 export interface Bundle {
   readonly repository: string;
   readonly files: Readonly<Record<string, string | null>>;
@@ -175,7 +161,6 @@ export async function exportBundle(): Promise<Bundle> {
   };
 }
 
-/** 묶음에 든 파일만 덮어씁니다. 묶음 밖의 경로는 받지 않습니다. 지금 내용과 같은 파일은 건너뛰고, 실제로 커밋한 경로만 돌려줍니다. */
 export async function importBundle(bundle: Bundle): Promise<readonly string[]> {
   const written: string[] = [];
   for (const path of BUNDLE_PATHS) {
@@ -199,17 +184,14 @@ export async function importBundle(bundle: Bundle): Promise<readonly string[]> {
   return written;
 }
 
-/** 설치 점검 조회의 옵션입니다. 여러 feature 의 조회 hook 이 이 옵션 하나를 써서 캐시를 함께 써요. */
 export function installCheckOptions() {
   return queryOptions({ queryKey: setupQueryKeys.install, queryFn: fetchInstallCheck });
 }
 
-/** .claude/agents 의 역할 이름 조회의 옵션입니다. */
 export function agentsOptions() {
   return queryOptions({ queryKey: setupQueryKeys.agents, queryFn: fetchAgents });
 }
 
-/** 로컬 스킬 조회의 옵션입니다. 설정을 읽기 전(addDirs 가 undefined)에는 기다립니다. */
 export function localSkillsOptions(addDirs: string | undefined) {
   return queryOptions({
     queryKey: setupQueryKeys.skills(addDirs ?? ""),
@@ -218,15 +200,10 @@ export function localSkillsOptions(addDirs: string | undefined) {
   });
 }
 
-/** .mcp.json 의 서버 목록 조회의 옵션입니다. */
 export function mcpServersOptions() {
   return queryOptions({ queryKey: setupQueryKeys.mcp, queryFn: fetchMcpServers });
 }
 
-/**
- * 토큰으로 GitHub 에 닿아 보는 조회의 옵션입니다. 화면을 열 때 한 번 확인하고, 그 뒤에는 「다시 확인」(refetch)을 누를 때만 확인해요.
- * 화면을 떠나면 결과를 버려서, 다시 열면 옛 결과 없이 처음부터 확인합니다.
- */
 export function githubTestOptions() {
   return queryOptions({
     queryKey: setupQueryKeys.githubTest,

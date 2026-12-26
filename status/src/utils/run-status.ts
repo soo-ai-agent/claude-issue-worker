@@ -7,12 +7,6 @@ export interface RunStatus {
   readonly isFinished: boolean;
 }
 
-/**
- * 실행의 상태를 화면에 보일 색과 글자로 바꿉니다.
- *
- * @param run - GitHub Actions 실행이나 커밋의 검사.
- * @returns 색, 글자, 끝났는지.
- */
 export function statusOfRun(run: Pick<WorkflowRun, "status" | "conclusion">): RunStatus {
   if (run.status !== "completed") {
     if (run.status === "in_progress") {

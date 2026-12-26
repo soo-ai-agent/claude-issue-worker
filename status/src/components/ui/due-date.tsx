@@ -5,11 +5,6 @@ import type { Milestone } from "@/types/github/milestone";
 import { dDayText, daysUntil, dueDayText } from "@/utils/time";
 import styles from "./due-date.module.css";
 
-/**
- * 이슈가 속한 마일스톤과 마감일입니다. 열린 이슈만 남은 날을 붙이고, 지났으면 위험 색으로 씁니다.
- *
- * 예: `<DueDate milestone={issue.milestone} isOpen={issue.state === "open"} />`
- */
 export function DueDate({ milestone, isOpen }: { milestone: Milestone | null | undefined; isOpen: boolean }): JSX.Element {
   if (milestone === null || milestone === undefined) {
     return <NoValue />;

@@ -4,7 +4,6 @@ import { RouterProvider } from "react-router-dom";
 import { AppProvider } from "./provider";
 import { router } from "./router";
 
-/** 전역 Provider 안에 라우터 하나를 넣습니다. 문서 설명(<meta>)은 React 가 <head> 로 올려 그려요. */
 export function App(): JSX.Element {
   return (
     <AppProvider>

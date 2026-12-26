@@ -7,7 +7,6 @@ import { SkillsConnectionProvider } from "@/features/skills/components/skills-co
 import { SkillsHeader } from "@/features/skills/components/skills-header";
 import { SkillsSettingsGate } from "@/features/skills/components/skills-settings-gate";
 
-// 새 스킬과 스킬 상세·고치기 화면은 목록에서 들어가므로, 다른 탭의 주소가 아니면 목록 탭을 밝힌다
 function isListTab(pathname: string): boolean {
   return !["ontology", "pulls", "repo"].some((tab: string): boolean => pathname.startsWith(`${SKILLS_PATH}/${tab}`));
 }

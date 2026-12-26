@@ -3,11 +3,7 @@ import { defineConfig, type Plugin } from "vite";
 
 const CSS_MODULE_PATTERN: RegExp = /\.module\.css(\?.*)?$/;
 
-/**
- * 빌드 도구는 클래스 이름을 쓰지 않는 CSS 모듈 import 를 지운다. 그러면 src/module-css-order.ts 의 목록이 통째로 사라져
- * CSS 가 화면마다의 파일로 흩어지고, 전역 CSS 보다 늦게 실려 우선순위가 뒤집힌다(개발 서버에서는 지워지지 않아 드러나지 않는다).
- * CSS 모듈을 지우지 못하게 표시해 목록의 순서 그대로 한 파일에 실리게 한다.
- */
+// 클래스를 쓰지 않는 CSS 모듈 import 를 빌드가 지우면 CSS 순서가 뒤집히는데, 개발 서버에서는 안 보인다
 function keepCssModuleOrder(): Plugin {
   return {
     name: "keep-css-module-order",
@@ -19,7 +15,6 @@ function keepCssModuleOrder(): Plugin {
 }
 
 export default defineConfig({
-  // GitHub Pages 는 https://<소유자>.github.io/<저장소>/ 아래에서 열리므로 파일을 상대 경로로 부른다
   base: "./",
   plugins: [react(), keepCssModuleOrder()],
   resolve: {

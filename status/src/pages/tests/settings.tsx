@@ -9,7 +9,6 @@ import { TesterStatus } from "@/features/tests/components/tester-status";
 import { TestsSettingsFrame } from "@/features/tests/components/tests-settings-frame";
 import type { QuickSetupForm } from "@/types/quick-setup-form";
 
-// 설정 폼은 설정 기능의 것이고, 「빠른 설정」은 테스트 기능의 것이다. 두 feature 는 화면이 props 로 잇는다
 export function TestSettingsRoute(): JSX.Element {
   return (
     <TestsSettingsFrame>

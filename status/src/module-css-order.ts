@@ -1,5 +1,4 @@
-// 모듈 CSS 가 실리는 순서를 한 곳에 고정한다. 우선순위가 같은 규칙은 뒤에 실린 것이 이기므로 순서가 바뀌면 화면이 달라진다.
-// CSS 파일을 옮기면 그 줄의 경로만 고치고, 새로 만들면 이 목록에 넣는다. 전역 styles.css 는 main.tsx 가 이 목록 바로 뒤에 싣는다.
+// 우선순위가 같은 CSS 는 뒤에 실린 것이 이기므로, 이 목록의 순서를 바꾸면 화면이 달라진다
 import "@/stores/theme.module.css";
 import "@/components/layouts/page-header.module.css";
 import "@/components/query/query-notice.module.css";

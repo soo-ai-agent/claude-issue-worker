@@ -16,7 +16,6 @@ const THEME_OPTIONS: readonly ThemeOption[] = [
   { mode: ThemeMode.DARK, label: "어둡게" },
 ];
 
-/** 밝은 화면과 어두운 화면을 고릅니다. 시스템이면 OS 설정이 바뀔 때 따라 바뀝니다. */
 export function ThemeSwitch(): JSX.Element {
   const { mode, setMode }: ThemeModeSetting = useTheme();
 

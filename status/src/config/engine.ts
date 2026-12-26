@@ -1,7 +1,5 @@
-// 엔진(작업 저장소의 워크플로와 역할)이 쓰는 이름과, 「동작 방식」 화면이 그리는 역할 설명입니다.
-// 이름은 엔진 코드와 같아야 해요. 엔진의 라벨이나 워크플로 이름이 바뀌면 여기만 고치면 돼요.
+// 라벨, 워크플로 파일, 커밋 규칙의 값은 엔진 코드가 쓰는 값과 같아야 한다
 
-/** 엔진이 이슈와 PR 에 붙이는 라벨입니다. */
 export enum EngineLabel {
   CLAUDE = "claude",
   SENT = "claude-sent",
@@ -15,7 +13,6 @@ export enum EngineLabel {
   HALTED = "claude-halted",
 }
 
-/** 작업 저장소의 .github/workflows 에 두는 워크플로 파일입니다. */
 export enum EngineWorkflow {
   DISPATCH = "claude-dispatch.yml",
   WORK = "claude-work.yml",
@@ -37,22 +34,17 @@ export enum RoleKey {
 }
 
 export interface Handoff {
-  // 어떤 때 넘기는지
   readonly when: string;
-  // 이때 붙이는 라벨. 없으면 빈 목록
   readonly labels: readonly EngineLabel[];
-  // 다음 역할. null 이면 사람이 이어받아요
   readonly next: RoleKey | null;
 }
 
 export interface Role {
   readonly key: RoleKey;
   readonly name: string;
-  // 이 역할이 하는 일 한 줄. 로그 화면에서 역할 탭을 고르면 보여요
   readonly about: string;
   readonly workflow: EngineWorkflow;
   readonly trigger: string;
-  // 실제 명령은 `…` 로 감싸요. 화면이 코드 글꼴로 보여 줘요
   readonly steps: readonly string[];
   readonly handoffs: readonly Handoff[];
 }
@@ -216,16 +208,12 @@ export const LABEL_INFOS: readonly LabelInfo[] = [
   { label: EngineLabel.HALTED, where: "PR", by: "일꾼·테스터·리뷰어·지켜보기", meaning: "자동으로 더 하지 않고 멈췄어요.", personTodo: "멈춘 이유를 읽고 이슈에 코멘트로 어떻게 할지 알려 줘요." },
 ];
 
-// 커밋 하나의 코드 변경(더한 줄 + 뺀 줄, 문서 제외)이 이 수를 넘으면 「더 잘게 나눠야 해요」로 알려요.
-// 출처: 엔진 work/work 의 COMMIT_MAX_LINES (shared/diff-report.js 의 MAX_COMMIT_LINES 와 같은 값)
 export const COMMIT_MAX_LINES: number = 200;
 
-// 커밋 제목의 type 과 그 이름. 이 순서로 묶어 보여 줘요. 출처: 엔진 shared/diff-report.js 의 TYPES
 export const COMMIT_TYPES: readonly (readonly [string, string])[] = [
   ["feat", "기능 추가"], ["fix", "버그 수정"], ["refactor", "구조 개선"], ["remove", "삭제"], ["rename", "이름 바꾸기"],
   ["style", "형식"], ["test", "테스트"], ["docs", "문서"], ["comment", "주석"], ["chore", "기타 유지보수"],
 ];
 export const NO_COMMIT_TYPE: string = "type 없음";
 
-/** 작업 저장소에서 세컨브레인 노트를 두는 폴더입니다. */
 export const BRAIN_FOLDER: string = "brain";

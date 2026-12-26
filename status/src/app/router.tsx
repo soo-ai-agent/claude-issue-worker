@@ -8,12 +8,10 @@ import { AUTOMATION_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, LOG
 import { flowStageOf } from "@/features/dashboard/utils/flow-stage";
 import { requireAuth } from "@/lib/auth";
 
-/** 맞는 화면이 없는 주소입니다. 가까운 오류 화면(RouteError)이 메뉴를 남긴 채 「이 주소에 맞는 화면이 없어요」를 보여 줍니다. */
 function notFound(): never {
   throw new Response(null, { status: 404 });
 }
 
-/** 주소의 이슈 번호가 숫자가 아니면 GitHub 에 묻지 않고 없는 주소로 알립니다. */
 function requireIssueNumber({ params }: LoaderFunctionArgs): null {
   if (issueNumberOfBranch(`claude/issue-${params.issueNumber}`) === null) {
     notFound();
@@ -21,7 +19,6 @@ function requireIssueNumber({ params }: LoaderFunctionArgs): null {
   return null;
 }
 
-/** 주소의 단계 이름이 흐름에 없는 단계면 없는 주소로 알립니다. */
 function requireFlowStage({ params }: LoaderFunctionArgs): null {
   if (flowStageOf(params.stage) === null) {
     notFound();
@@ -29,17 +26,15 @@ function requireFlowStage({ params }: LoaderFunctionArgs): null {
   return null;
 }
 
-/** 옮긴 주소입니다. 즐겨찾기와 예전 링크가 같은 화면으로 열리게 새 주소로 넘깁니다. */
 function moved(to: (params: Params) => string): (args: LoaderFunctionArgs) => Response {
   return ({ params }: LoaderFunctionArgs): Response => redirect(to(params));
 }
 
-/** 다른 메뉴로 합친 화면의 주소입니다. 아래 주소(/runs/…)는 버리고 ? 뒤는 그대로 들고 넘깁니다. */
 function merged(to: string): (args: LoaderFunctionArgs) => Response {
   return ({ request }: LoaderFunctionArgs): Response => redirect(`${to}${new URL(request.url).search}`);
 }
 
-// GitHub Pages 는 하위 주소를 index.html 로 돌려주지 않으므로 # 뒤에 경로를 둔다
+// GitHub Pages 는 하위 주소를 index.html 로 돌려주지 않아 화면 주소를 # 뒤에 둔다
 export const router: ReturnType<typeof createHashRouter> = createHashRouter([
   {
     path: "/",
@@ -48,7 +43,6 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
     HydrateFallback: RouteLoading,
     children: [
       {
-        // 「지금」 줄은 토큰 화면과 다른 화면이 함께 쓴다. 따로 두면 두 곳을 오갈 때마다 줄이 새로 붙어 보드를 다시 읽는다
         lazy: async () => {
           const module = await import("@/pages/now-layout/now-layout");
           return { Component: module.NowLayout };
@@ -197,7 +191,6 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                           return { Component: module.IssueCommitsRoute };
                         },
                       },
-                      // 「코드」 탭은 「파일」 메뉴로 옮겼다. 예전 주소의 파일, 보는 방식, 줄을 그대로 들고 그 이슈의 작업 브랜치로 넘긴다
                       {
                         path: "code",
                         loader: ({ params, request }: LoaderFunctionArgs): Response => redirect(filesPathOfIssueCode(params.issueNumber, new URL(request.url).search)),
@@ -493,7 +486,6 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                   },
                 ],
               },
-              // 없는 주소(없는 탭 포함). 앱 셸 안에서 알려 메뉴가 남는다
               { path: "*", loader: notFound },
             ],
           },
@@ -506,7 +498,6 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
           },
         ],
       },
-      // 예전 주소 — 메뉴를 도메인별로 나누기 전의 board/control 과 작업 공간 이전 이름
       { path: "board", loader: moved((): string => ISSUES_PATH) },
       { path: "board/flow", loader: moved((): string => ISSUES_FLOW_PATH) },
       { path: "board/person", loader: moved((): string => ISSUES_PERSON_PATH) },
@@ -517,7 +508,6 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
       { path: "control/new-issue", loader: moved((): string => NEW_ISSUE_PATH) },
       { path: "control/token", loader: moved((): string => TOKEN_PATH) },
       { path: "platform", loader: moved((): string => SETTINGS_SYSTEM_PATH) },
-      // 「실행」 메뉴는 「로그」로, 「PR」 메뉴는 「이슈」로 합쳤다
       { path: "runs/*", loader: merged(LOGS_PATH) },
       { path: "pulls/*", loader: merged(ISSUES_PATH) },
     ],

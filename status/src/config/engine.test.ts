@@ -25,7 +25,6 @@ describe("engine", () => {
     for (const role of ROLES) {
       for (const text of [role.trigger, ...role.steps, ...role.handoffs.map((handoff) => handoff.when)]) {
         for (const match of text.matchAll(/`(claude(?:-[a-z]+)?)`/g)) {
-          // 브랜치 이름(claude-tests 같은)은 라벨이 아니에요
           if (!text.includes(`\`${match[1]}\` 브랜치`)) {
             expect(LABELS).toContain(match[1]);
           }

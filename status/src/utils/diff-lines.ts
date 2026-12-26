@@ -1,5 +1,3 @@
-// 마크다운의 ```diff 묶음을 줄마다 span 으로 나눠, 더한 줄과 뺀 줄을 색으로 가를 수 있게 한다.
-// 색만으로 전하지 않는다: 줄 머리의 +, - 글자는 그대로 남는다.
 interface HastNode {
   type: string;
   tagName?: string;
@@ -20,7 +18,6 @@ export function diffLineKind(line: string): DiffLineKind {
   return line.startsWith("-") ? "del" : undefined;
 }
 
-/** GitHub 이 준 patch(바뀐 줄 묶음)에서 더한 줄의 번호(바뀐 뒤 파일 기준)만 모읍니다. */
 export function addedLinesOfPatch(patch: string | undefined): Set<number> {
   const lines: Set<number> = new Set();
   let next: number = 0;
@@ -53,7 +50,6 @@ function isDiffCode(node: HastNode): boolean {
 
 function mark(node: HastNode): void {
   for (const child of node.children ?? []) {
-    // 묶음(pre 바로 아래)만 나눈다. 글 속 인라인 code 는 그대로 둔다
     if (node.tagName !== "pre" || !isDiffCode(child)) {
       mark(child);
       continue;
@@ -61,14 +57,12 @@ function mark(node: HastNode): void {
     child.children = textOf(child).replace(/\n$/, "").split("\n").map((line: string): HastNode => ({
       type: "element",
       tagName: "span",
-      // 모든 줄에 달아, 줄마다 한 칸(block)으로 쌓이게 한다
       properties: { "data-diff": diffLineKind(line) ?? "ctx" },
       children: [{ type: "text", value: `${line}\n` }],
     }));
   }
 }
 
-/** rehype 플러그인입니다. HTML 을 걸러 낸 뒤에 달아야 data-diff 가 지워지지 않아요. */
 export function rehypeDiffLines(): (tree: HastNode) => void {
   return mark;
 }

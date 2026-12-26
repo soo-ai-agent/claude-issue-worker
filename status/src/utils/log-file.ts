@@ -7,17 +7,10 @@ export function isRoleKey(value: string): value is RoleKey {
   return (Object.values(RoleKey) as string[]).includes(value);
 }
 
-/** 실행 주소 조각 "<runId>-<attempt>" 입니다. */
 export function runKeyOf(file: Pick<LogFile, "runId" | "attempt">): string {
   return `${file.runId}-${file.attempt}`;
 }
 
-/**
- * git 트리 항목을 실행 목록으로 바꿉니다. .log 가 없는 실행은 뺍니다.
- *
- * @param entries - GET /git/trees/claude-logs?recursive=1 의 tree.
- * @returns 실행 번호가 큰 것(최근)부터.
- */
 export function logFilesOfTree(entries: readonly { path: string; type: string; size?: number }[]): LogFile[] {
   const byKey: Map<string, { role: RoleKey; runId: number; attempt: number; size: number | null; hasJsonl: boolean }> = new Map();
   for (const entry of entries) {

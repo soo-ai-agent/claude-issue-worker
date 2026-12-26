@@ -3,7 +3,6 @@ import { queryOptions } from "@tanstack/react-query";
 import { fetchTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
 import { parseSettings, writeSettings } from "@/utils/settings-file";
 
-/** 엔진이 읽는 작업 저장소의 설정 파일입니다. */
 export const SETTINGS_PATH: string = ".github/claude.yml";
 
 const settingsQueryKeys = {
@@ -21,7 +20,7 @@ async function fetchSettingsFile(): Promise<SettingsFile> {
   return { text: text, values: parseSettings(text) };
 }
 
-/** 바로 앞에 다시 읽어 고쳐 씁니다. 화면을 연 뒤 누가 고친 값을 덮지 않기 위해서입니다. */
+// 화면을 연 뒤 다른 사람이 고친 값을 덮지 않게 저장 바로 앞에 다시 읽는다
 export async function saveSettings(changes: Readonly<Record<string, string>>): Promise<void> {
   const file: TextFile | null = await fetchTextFile(SETTINGS_PATH, null);
   await saveTextFile({
@@ -33,7 +32,6 @@ export async function saveSettings(changes: Readonly<Record<string, string>>): P
   });
 }
 
-/** 설정 파일 조회의 옵션입니다. 여러 feature 의 조회 hook 이 이 옵션 하나를 써서 캐시를 함께 써요. */
 export function settingsFileOptions() {
   return queryOptions({ queryKey: settingsQueryKeys.file, queryFn: fetchSettingsFile });
 }
