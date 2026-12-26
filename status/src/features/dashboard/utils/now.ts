@@ -49,7 +49,7 @@ export function agoText(minutes: number): string {
  *
  * @param cards - 보드의 이슈 카드.
  * @param runs - 보드의 실행 목록.
- * @param sentences - 사람에게 하는 부탁 문장(코멘트를 읽어 좁힌 것). 이슈 번호로 찾고, 없는 이슈는 라벨만 본 문장을 쓴다.
+ * @param sentences - 코멘트를 읽어 좁힌 「무슨 일」 문장. 이슈 번호로 찾고, 없는 이슈는 라벨만 본 문장을 쓴다.
  * @returns 화면 위 "지금" 막대에 그릴 줄.
  */
 export function nowLines(cards: readonly IssueCard[], runs: readonly WorkflowRun[], sentences: ReadonlyMap<number, string> = new Map()): NowLine[] {

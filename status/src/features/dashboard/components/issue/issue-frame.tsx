@@ -12,8 +12,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { ISSUES_PATH, issuePath } from "@/config/paths";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
 import { type IssueFrameView, useIssueFrame } from "@/features/dashboard/hooks/use-issue-frame";
-import { askText } from "@/features/dashboard/utils/person";
-import { PERSON_KIND_BADGE } from "@/features/dashboard/utils/person-kind";
+import { PERSON_ACTION_TEXT, PersonAction } from "@/features/dashboard/utils/person";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { toneOfStage } from "@/features/dashboard/utils/status-tone";
 import type { Label } from "@/types/github/label";
@@ -43,7 +42,7 @@ export interface IssueFrameProps {
   // 열린 탭의 주소 조각. 열린 탭이 본문에 더 자세히 그리는 값은 옆 패널에서 뺀다. 같은 값이 한 화면에 두 번 보이지 않게
   readonly tab: string | undefined;
   // 그 자리에서 「테스트와 리뷰 다시 돌리기」를 하는 버튼. 다른 기능의 것이라 화면이 이어 준다
-  readonly renderRerunChecks: (pullRequestNumber: number, label: string, isRecommended: boolean) => ReactNode;
+  readonly renderRerunChecks: (pullRequestNumber: number, label: string) => ReactNode;
   // 열린 탭의 화면
   readonly children: ReactNode;
 }
@@ -60,8 +59,7 @@ export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: Is
 
   // 커밋 탭은 목록과 코드가 폭을 다 쓴다. 옆 요약은 뺀다
   const isWide: boolean = tab === "commits";
-  // 아래 콜백 안에서도 null 이 아닌 것으로 좁혀지게 따로 담는다
-  const openPullRequestNumber: number | null = view.openPullRequest?.number ?? null;
+  const badge: JSX.Element = <StatusBadge tone={toneOfStage(view.state)} label={STAGE_TEXT[view.state.stage]} />;
   const hasTab = (group: TabGroup): boolean => group.tabs.some(([name]: IssueTab): boolean => name === tab);
   const activeGroup: TabGroup | null = ISSUE_GROUPS.find(hasTab) ?? null;
   const groupItems: SubMenuItem[] = ISSUE_GROUPS.map((group: TabGroup): SubMenuItem => ({
@@ -85,25 +83,17 @@ export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: Is
       {view.person === null || tab !== "overview"
         ? (
           <p className={styles.verdict}>
-            {view.person === null
-              ? <StatusBadge tone={toneOfStage(view.state)} label={STAGE_TEXT[view.state.stage]} />
-              : <StatusBadge {...PERSON_KIND_BADGE[view.person.guide.kind]} />}
-            <span>{view.person === null ? view.verdict : askText(view.person.guide.ask)}</span>
-            {view.person === null ? null : <Link to={issuePath(issueNumber, "overview")}>답 고르기</Link>}
+            {badge}
+            <span>{view.person?.guide.what ?? view.verdict}</span>
+            {view.person === null ? null : <Link to={issuePath(issueNumber, "overview")}>할 일 보기</Link>}
           </p>
         )
         : (
-          // 사람이 할 일이 있으면 가장 먼저 읽히게 제목 바로 아래에 부탁 카드를 둔다
+          // 사람이 할 일이 있으면 가장 먼저 읽히게 제목 바로 아래에 무슨 일 / 왜 / 할 일을 카드로 둔다
           <section className={styles.person} aria-label="사람이 할 일">
-            <PersonTodo
-              guide={view.person.guide}
-              issueNumber={issueNumber}
-              hasPullRequest={openPullRequestNumber !== null}
-              reason={view.person.reason}
-              why={view.person.why}
-              renderRerun={(label: string, isRecommended: boolean): ReactNode =>
-                openPullRequestNumber === null ? null : renderRerunChecks(openPullRequestNumber, label, isRecommended)}
-            />
+            <PersonTodo guide={view.person.guide} issueNumber={issueNumber} head={badge} reason={view.person.reason} why={view.person.why}>
+              {view.openPullRequest !== null && view.person.guide.actions.includes(PersonAction.RERUN) ? renderRerunChecks(view.openPullRequest.number, PERSON_ACTION_TEXT[PersonAction.RERUN]) : null}
+            </PersonTodo>
           </section>
         )}
       <div className={styles.tabs}>

@@ -1,23 +1,23 @@
-import type { PersonAnswer } from "@/features/dashboard/types/person-answer";
+import { issuePath } from "@/config/paths";
 import type { PersonLink } from "@/features/dashboard/types/person-link";
-import { PERSON_ACTION_NOTE, PersonAction, pathOfPersonAction } from "@/features/dashboard/utils/person-action";
+import { PERSON_ACTION_TEXT, PersonAction, pathOfPersonAction } from "@/features/dashboard/utils/person";
+import type { Comment } from "@/types/github/comment";
 
 /**
- * 고를 수 있는 답을 버튼 모양의 링크로 바꿉니다. 첫 답이 추천하는 답이에요.
+ * 사람이 할 일을 하러 가는 링크를 순서대로 만듭니다. 가는 곳 없이 그 자리에서 하는 동작은 뺍니다.
  *
- * @param answers - 까닭마다 정한 답.
- * @param issueNumber - 이슈 번호.
- * @param hasPullRequest - 열린 PR 이 있는지. 없으면 다시 돌릴 테스트와 리뷰가 없어 그 답을 빼요.
+ * @param why - 엔진이 남긴 멈춘 이유 원문. 목록 화면은 넘기지 않아요(undefined). 이슈 화면에서는 원문을 그 자리에 보여 주므로 「이유 보기」를 빼고,
+ *   엔진이 이유를 남기지 않았으면(null) 역할마다 마지막에 한 일을 보여 주는 탭으로 보내요.
  */
-export function personLinksOf(answers: readonly PersonAnswer[], issueNumber: number, hasPullRequest: boolean): PersonLink[] {
-  return answers
-    .filter((answer: PersonAnswer): boolean => hasPullRequest || answer.action !== PersonAction.RERUN)
-    .map((answer: PersonAnswer): PersonLink => ({
-      when: answer.when,
-      label: answer.does,
-      note: answer.note ?? PERSON_ACTION_NOTE[answer.action],
-      path: pathOfPersonAction(answer.action, issueNumber),
-      state: answer.action === PersonAction.COMMENT ? { toComment: true } : null,
-      isRerun: answer.action === PersonAction.RERUN,
-    }));
+export function personLinksOf(actions: readonly PersonAction[], issueNumber: number, why: Comment | null | undefined): PersonLink[] {
+  return actions.flatMap((action: PersonAction): PersonLink[] => {
+    const path: string | null = pathOfPersonAction(action, issueNumber);
+    if (path === null) {
+      return [];
+    }
+    if (action !== PersonAction.REASON || why === undefined) {
+      return [{ label: PERSON_ACTION_TEXT[action], path: path, state: action === PersonAction.COMMENT ? { toComment: true } : null }];
+    }
+    return why === null ? [{ label: "역할별 기록 보기", path: issuePath(issueNumber, "relay"), state: null }] : [];
+  });
 }

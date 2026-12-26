@@ -1,9 +1,9 @@
-/* 사람에게 하는 부탁 한 건. 배지 → 부탁(가장 크게) → 대상 → 고를 수 있는 답 → 왜 멈췄나요 순서로 쌓는다 */
+/* 사람이 할 일 한 건. 머리(종류, 이슈) 아래에 무슨 일 / 왜 / 할 일을 이름표와 함께 쌓고 버튼을 맨 아래에 둔다 */
 .todo {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-2);
   min-width: 0;
 }
 
@@ -14,34 +14,50 @@
   align-items: center;
 }
 
-.ask {
-  max-width: none;
-  margin: -10px 0 0;
-  color: var(--ink);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.5;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
+.row {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: baseline;
 }
 
-.target {
+/* 이름표는 조용하게. 뜻은 글자로 전하고 색은 돕기만 한다 */
+.label {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+.what {
+  max-width: none;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 왜: 까닭 한두 문장, 근거 몇 줄, 전체 보기. 글 색은 데이터 색(.data)이 정한다 */
+.why {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
 }
 
-.hint {
+.whyText {
+  composes: data from global;
   max-width: none;
   margin: 0;
-  color: var(--ink-2);
+}
+
+.whyTitle,
+.whyMore {
+  max-width: none;
+  margin: 0;
+  color: var(--ink-3);
   font-size: 13px;
-  line-height: 20px;
 }
 
 /* 목록 안의 목록(홈)에서도 같은 점을 쓴다 */
-.items {
+.whyItems {
   composes: data from global;
   margin: 0;
   padding-left: 1.4em;
@@ -49,104 +65,34 @@
   overflow-wrap: anywhere;
 }
 
-.command {
+/* 한 단계만 있어도 번호를 붙여 할 일임을 알린다 */
+.steps {
+  margin: 0;
+  padding-left: 1.4em;
+  color: var(--ink);
+}
+
+.steps li + li {
+  margin-top: 2px;
+}
+
+/* 버튼은 글 칸과 왼쪽을 맞춘다 */
+.actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
-  align-items: center;
-  align-self: flex-start;
-  max-width: 100%;
-  padding: 6px 6px 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-sunken);
-}
-
-/* 한 번 누르면 명령이 모두 골라진다 */
-.commandText {
-  composes: data from global;
-  padding: 0;
-  background: none;
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-
-.command button {
-  flex: none;
-}
-
-/* 답은 넓은 화면에서 옆으로 나란히, 좁은 화면에서 위아래로 둔다 */
-.answers {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 20px var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.answer {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
   align-items: flex-start;
-  min-width: 0;
-}
-
-/* 언제 고르는 답인지. 버튼보다 먼저 읽힌다 */
-.when {
-  margin: 0;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 22px;
-}
-
-.why {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--line);
-}
-
-.whyTitle {
-  margin: 0;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 22px;
-}
-
-.whyText,
-.whyReason,
-.whyMore {
-  max-width: 72ch;
-  margin: 0;
-  color: var(--ink-2);
-  font-size: 14px;
-  line-height: 1.65;
-}
-
-/* 코멘트에서 뽑은 까닭. 정한 문장과 줄을 나눠 한 줄에 색이 섞이지 않게 한다 */
-.whyReason {
-  color: var(--data);
-}
-
-.whyMore:empty {
-  display: none;
+  margin-left: calc(4em + var(--space-2));
 }
 
 @media (max-width: 600px) {
-  .todo {
-    gap: var(--space-3);
+  /* 좁은 화면에서는 이름표를 글 위로 올려 글이 폭을 다 쓴다 */
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
   }
 
-  .ask {
-    font-size: 1.125rem;
-  }
-
-  .answer :global(.button),
-  .answer button {
-    width: 100%;
+  .actions {
+    margin-left: 0;
   }
 }

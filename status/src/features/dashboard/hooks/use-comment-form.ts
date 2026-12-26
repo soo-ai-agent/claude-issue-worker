@@ -12,7 +12,7 @@ export interface CommentFormView {
   readonly canSubmit: boolean;
   readonly submit: () => void;
   readonly error: Error | null;
-  // 코멘트를 적는 답(부탁 카드)으로 왔으면 그 이동의 key. 아니면 null. 같은 버튼을 다시 눌러도 이동마다 값이 달라요
+  // 「코멘트 남기기」 버튼으로 왔으면 그 이동의 key. 아니면 null. 같은 버튼을 다시 눌러도 이동마다 값이 달라요
   readonly askedVisit: string | null;
 }
 
