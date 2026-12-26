@@ -62,6 +62,38 @@ function getConnectCheck(isOff: boolean, repositoryQuery: UseQueryResult<SkillsR
   };
 }
 
+interface EntriesPlace {
+  readonly repo: string;
+  readonly ref: string;
+}
+
+function getEntriesPlace(repo: string, gitRef: string, found: SkillsRepository | null): EntriesPlace {
+  if (found === null || found.headSha === "") {
+    return { repo: "", ref: gitRef };
+  }
+  return { repo: repo, ref: gitRef === "" ? found.repository.default_branch : gitRef };
+}
+
+function getSavedHint(isJustSaved: boolean, savedRepo: string): string | null {
+  if (isJustSaved) {
+    return "설정 파일(.github/claude.yml)에 저장했어요. 다음 실행부터 적용돼요.";
+  }
+  return savedRepo === "" ? null : "바뀐 것이 없어요.";
+}
+
+function getUnsavedHint(isOff: boolean, isReadable: boolean, hasNoSkills: boolean): string {
+  if (isOff) {
+    return "저장하면 공유 스킬을 꺼요.";
+  }
+  if (!isReadable) {
+    return "저장소를 읽을 수 있어야 저장할 수 있어요.";
+  }
+  if (hasNoSkills) {
+    return "스킬이 없는 저장소지만 저장할 수 있어요.";
+  }
+  return "바뀐 것이 있어요 · 저장해야 적용돼요";
+}
+
 export function useSkillsConnectCard(values: Readonly<Record<string, string>>, save: UseMutationResult<void, Error, Readonly<Record<string, string>>>): SkillsConnectCardView {
   const savedRepo: string = values.CLAUDE_SKILLS_REPO ?? "";
   const savedRef: string = values.CLAUDE_SKILLS_REF ?? "";
@@ -73,12 +105,14 @@ export function useSkillsConnectCard(values: Readonly<Record<string, string>>, s
   const findButtonRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
   const repositoryQuery: UseQueryResult<SkillsRepository | null, Error> = useGetSkillsRepository(repo);
   const found: SkillsRepository | null = repositoryQuery.data ?? null;
-  const readRef: string = found === null || found.headSha === "" || gitRef !== "" ? gitRef : found.repository.default_branch;
-  const entriesQuery: UseQueryResult<readonly SharedSkillEntry[], Error> = useGetSkillEntries(found === null || found.headSha === "" ? "" : repo, readRef);
+  const entriesPlace: EntriesPlace = getEntriesPlace(repo, gitRef, found);
+  const entriesQuery: UseQueryResult<readonly SharedSkillEntry[], Error> = useGetSkillEntries(entriesPlace.repo, entriesPlace.ref);
   const isOff: boolean = repo === "";
   const isChanged: boolean = !isSameConnection({ repo: savedRepo, ref: savedRef, groups: savedGroups }, { repo: repo, ref: gitRef, groups: groups });
   const isReadable: boolean = isOff || found !== null;
-  const hasNoSkills: boolean = entriesQuery.data?.length === 0;
+  const changeHint: string | null = isChanged
+    ? getUnsavedHint(isOff, isReadable, entriesQuery.data?.length === 0)
+    : getSavedHint(save.isSuccess, savedRepo);
 
   function toggleFinder(): void {
     setIsFinding(!isFinding);
@@ -106,25 +140,6 @@ export function useSkillsConnectCard(values: Readonly<Record<string, string>>, s
     save.mutate(makeConnectionSettings(repo, "", []));
   }
 
-  let hint: string | null;
-  if (save.isPending) {
-    hint = "저장하는 중이에요.";
-  } else if (!isChanged) {
-    if (save.isSuccess) {
-      hint = "설정 파일(.github/claude.yml)에 저장했어요. 다음 실행부터 적용돼요.";
-    } else {
-      hint = savedRepo === "" ? null : "바뀐 것이 없어요.";
-    }
-  } else if (isOff) {
-    hint = "저장하면 공유 스킬을 꺼요.";
-  } else if (!isReadable) {
-    hint = "저장소를 읽을 수 있어야 저장할 수 있어요.";
-  } else if (hasNoSkills) {
-    hint = "스킬이 없는 저장소지만 저장할 수 있어요.";
-  } else {
-    hint = "바뀐 것이 있어요 · 저장해야 적용돼요";
-  }
-
   return {
     savedRepo: savedRepo,
     savedRef: repo === savedRepo ? savedRef : "",
@@ -140,7 +155,7 @@ export function useSkillsConnectCard(values: Readonly<Record<string, string>>, s
     changeRef: setGitRef,
     changeGroups: setGroups,
     check: getConnectCheck(isOff, repositoryQuery, entriesQuery),
-    hint: hint,
+    hint: save.isPending ? "저장하는 중이에요." : changeHint,
     isHintUnsaved: isChanged && !save.isPending,
     canSave: !save.isPending && isChanged && isReadable,
     saveError: save.error,

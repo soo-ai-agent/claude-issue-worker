@@ -27,7 +27,8 @@ const NO_VALUES: Readonly<Record<string, string>> = {};
 export function useRoleSkills(): RoleSkillsView {
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
   const values: Readonly<Record<string, string>> = settingsQuery.data?.values ?? NO_VALUES;
-  const skillsQuery: UseQueryResult<readonly Skill[], Error> = useGetSkills(settingsQuery.data === undefined ? undefined : values.CLAUDE_ADD_DIRS ?? "");
+  const addDirs: string | undefined = settingsQuery.data === undefined ? undefined : values.CLAUDE_ADD_DIRS ?? "";
+  const skillsQuery: UseQueryResult<readonly Skill[], Error> = useGetSkills(addDirs);
   const source: SkillsSource = useSkillsSource(values);
 
   if (settingsQuery.isLoadingError) {
@@ -40,7 +41,8 @@ export function useRoleSkills(): RoleSkillsView {
     return { status: "error", error: skillsQuery.error };
   }
   const hasRepository: boolean = source.repository.status === "success" && source.repository.data !== null;
-  if (source.repo !== "" && (source.repository.status === "pending" || (hasRepository && source.shared.status === "pending"))) {
+  const isSourcePending: boolean = source.repository.status === "pending" || (hasRepository && source.shared.status === "pending");
+  if (source.repo !== "" && isSourcePending) {
     return { status: "pending" };
   }
   const shared: readonly SharedSkill[] = source.shared.status === "success" ? source.shared.data : [];

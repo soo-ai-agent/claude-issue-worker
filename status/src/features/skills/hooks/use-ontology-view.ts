@@ -5,6 +5,7 @@ import type { SharedSkill } from "@/features/skills/types/shared-skill";
 import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import { useGetOntologyInputs } from "@/features/skills/hooks/use-get-ontology-inputs";
 import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
+import type { ConnectedSkills } from "@/features/skills/types/connected-skills";
 import type { ConnectedSkillsView } from "@/features/skills/types/connected-skills-view";
 import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
 import type { Ontology } from "@/features/skills/types/ontology";
@@ -24,12 +25,10 @@ export type OntologyViewState =
 export function useOntologyView(): OntologyViewState {
   const connection: SkillsConnection = useSkillsConnection();
   const skills: ConnectedSkillsView = useConnectedSkills();
-  const inputsQuery: UseQueryResult<OntologyInputs, Error> = useGetOntologyInputs(
-    skills.status === "success" ? skills.connected.repo : "",
-    skills.status === "success" ? skills.connected.readRef : "",
-  );
+  const connected: ConnectedSkills | null = skills.status === "success" ? skills.connected : null;
+  const inputsQuery: UseQueryResult<OntologyInputs, Error> = useGetOntologyInputs(connected?.repo ?? "", connected?.readRef ?? "");
   const inputs: OntologyInputs | undefined = inputsQuery.data;
-  const sharedSkills: readonly SharedSkill[] | null = skills.status === "success" ? skills.connected.skills : null;
+  const sharedSkills: readonly SharedSkill[] | null = connected?.skills ?? null;
   const ontology: Ontology | null = useMemo(
     (): Ontology | null => (inputs === undefined || sharedSkills === null ? null : buildOntologyFromInputs(inputs, sharedSkills)),
     [inputs, sharedSkills],
