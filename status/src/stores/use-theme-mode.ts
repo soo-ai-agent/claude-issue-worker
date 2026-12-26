@@ -12,7 +12,10 @@ export interface ThemeModeSetting {
 
 function readThemeMode(): ThemeMode {
   const saved: string | null = readStored(THEME_KEY);
-  return saved === ThemeMode.LIGHT || saved === ThemeMode.DARK ? saved : ThemeMode.SYSTEM;
+  if (saved === ThemeMode.LIGHT || saved === ThemeMode.DARK) {
+    return saved;
+  }
+  return ThemeMode.SYSTEM;
 }
 
 export function useThemeMode(): ThemeModeSetting {

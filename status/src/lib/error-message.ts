@@ -3,7 +3,7 @@ import { ApiError, InputError } from "@/lib/api-error";
 const REFUSAL_STATUSES: readonly number[] = [405, 409, 422];
 
 export function isRateLimit(error: Error): boolean {
-  return error instanceof ApiError && (error.status === 429 || error.status === 403 && /rate limit/i.test(error.reason));
+  return error instanceof ApiError && (error.status === 429 || (error.status === 403 && /rate limit/i.test(error.reason)));
 }
 
 export function isNotFound(error: Error | null): boolean {
@@ -15,7 +15,7 @@ export function isNoAccess(error: Error | null): boolean {
 }
 
 export function isRefusal(error: Error): boolean {
-  return error instanceof InputError || error instanceof ApiError && REFUSAL_STATUSES.includes(error.status);
+  return error instanceof InputError || (error instanceof ApiError && REFUSAL_STATUSES.includes(error.status));
 }
 
 export function isServerFailure(error: Error): boolean {

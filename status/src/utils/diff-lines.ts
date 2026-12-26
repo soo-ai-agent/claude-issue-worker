@@ -6,6 +6,8 @@ interface HastNode {
   children?: HastNode[];
 }
 
+const HUNK_START: RegExp = /^@@ -\d+(?:,\d+)? \+(\d+)/;
+
 export type DiffLineKind = "add" | "del" | "hunk" | undefined;
 
 export function getDiffLineKind(line: string): DiffLineKind {
@@ -24,7 +26,7 @@ export function readAddedLines(patch: string | undefined): Set<number> {
   for (const text of (patch ?? "").split("\n")) {
     const kind: DiffLineKind = getDiffLineKind(text);
     if (kind === "hunk") {
-      lineNumber = Number(/^@@ -\d+(?:,\d+)? \+(\d+)/.exec(text)?.[1] ?? 0);
+      lineNumber = Number(HUNK_START.exec(text)?.[1] ?? 0);
       continue;
     }
     // "\ No newline at end of file" 은 파일의 줄이 아니다
@@ -40,7 +42,10 @@ export function readAddedLines(patch: string | undefined): Set<number> {
 }
 
 function getNodeText(node: HastNode): string {
-  return node.type === "text" ? node.value ?? "" : (node.children ?? []).map(getNodeText).join("");
+  if (node.type === "text") {
+    return node.value ?? "";
+  }
+  return (node.children ?? []).map(getNodeText).join("");
 }
 
 function isDiffCode(node: HastNode): boolean {
@@ -48,18 +53,22 @@ function isDiffCode(node: HastNode): boolean {
   return node.tagName === "code" && Array.isArray(names) && names.includes("language-diff");
 }
 
+function makeLineNode(line: string): HastNode {
+  return {
+    type: "element",
+    tagName: "span",
+    properties: { "data-diff": getDiffLineKind(line) ?? "ctx" },
+    children: [{ type: "text", value: `${line}\n` }],
+  };
+}
+
 function splitDiffLines(node: HastNode): void {
   for (const child of node.children ?? []) {
-    if (node.tagName !== "pre" || !isDiffCode(child)) {
+    if (node.tagName === "pre" && isDiffCode(child)) {
+      child.children = getNodeText(child).replace(/\n$/, "").split("\n").map(makeLineNode);
+    } else {
       splitDiffLines(child);
-      continue;
     }
-    child.children = getNodeText(child).replace(/\n$/, "").split("\n").map((line: string): HastNode => ({
-      type: "element",
-      tagName: "span",
-      properties: { "data-diff": getDiffLineKind(line) ?? "ctx" },
-      children: [{ type: "text", value: `${line}\n` }],
-    }));
   }
 }
 

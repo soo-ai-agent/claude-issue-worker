@@ -24,8 +24,11 @@ export const HOW_PATH: string = "/how";
 export const SETTINGS_SYSTEM_PATH: string = "/settings/system";
 
 export function getFilesPath(branch: string | null, params: string | Record<string, string> = ""): string {
-  const query: URLSearchParams = new URLSearchParams(branch === null ? [] : [["branch", branch]]);
-  new URLSearchParams(params).forEach((value: string, name: string) => {
+  const query: URLSearchParams = new URLSearchParams();
+  if (branch !== null) {
+    query.append("branch", branch);
+  }
+  new URLSearchParams(params).forEach((value: string, name: string): void => {
     if (name !== "branch") {
       query.append(name, value);
     }

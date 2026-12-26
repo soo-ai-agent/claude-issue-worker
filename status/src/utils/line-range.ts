@@ -17,5 +17,6 @@ export function parseRangeParam(value: string | null): LineRange | null {
     return null;
   }
   const range: LineRange = { start: Number(match[1]), end: Number(match[2] ?? match[1]) };
-  return range.start >= 1 && range.start <= range.end ? range : null;
+  const isValid: boolean = range.start >= 1 && range.start <= range.end;
+  return isValid ? range : null;
 }

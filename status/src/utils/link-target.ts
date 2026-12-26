@@ -13,7 +13,11 @@ export function findLinkUrl(href: string): string | null {
     return null;
   }
   const url: URL | null = readUrl(href, `https://github.com/${REPOSITORY}/blob/HEAD/`);
-  return url !== null && (url.protocol === "https:" || url.protocol === "http:") ? url.href : null;
+  if (url === null) {
+    return null;
+  }
+  const isWebPage: boolean = url.protocol === "https:" || url.protocol === "http:";
+  return isWebPage ? url.href : null;
 }
 
 // 남이 쓴 글의 그림을 아무 서버에서나 받으면 보는 사람의 IP 가 새므로 GitHub 그림만 받는다

@@ -23,15 +23,20 @@ const ALLOWED_HTML: SanitizeSchema = {
   },
 };
 
+function getSafeUrl(url: string, key: string): string | undefined {
+  if (key === "src") {
+    return findImageUrl(url) ?? undefined;
+  }
+  if (url.startsWith("#")) {
+    return url;
+  }
+  return findLinkUrl(url) ?? undefined;
+}
+
 // 믿을 수 없는 HTML 을 먼저 거르고 나머지를 달아야, 공격은 막고 뒤에서 붙인 것은 지워지지 않는다
 const SAFE_PREVIEW: PreviewOptions = {
   pluginsFilter: (type, plugins) => type === "rehype" ? [rehypeRaw, [rehypeSanitize, ALLOWED_HTML], rehypeDiffLines, ...plugins] : plugins,
-  urlTransform: (url: string, key: string): string | undefined => {
-    if (key === "src") {
-      return findImageUrl(url) ?? undefined;
-    }
-    return url.startsWith("#") ? url : findLinkUrl(url) ?? undefined;
-  },
+  urlTransform: getSafeUrl,
 };
 
 function openLink(event: MouseEvent<HTMLElement>): void {
