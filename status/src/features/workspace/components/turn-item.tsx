@@ -8,7 +8,7 @@ import { FullLogDetails } from "@/features/workspace/components/full-log-details
 import type { Turn } from "@/types/turn";
 import type { TurnCommit } from "@/types/turn-commit";
 import { TurnState } from "@/types/turn-state";
-import { turnMarkdown } from "@/features/workspace/utils/workspace";
+import { makeTurnMarkdown } from "@/features/workspace/utils/workspace";
 import { StatusTone } from "@/types/status-tone";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "./turn-item.module.css";
@@ -41,7 +41,7 @@ export function TurnItem({turn, workspaceName, threadId, isStopped}: TurnItemPro
   return (
     <li className={styles.turn}>
       <div className={styles.prompt}>
-        <div className={styles.text}><MarkdownView text={turnMarkdown(turn.prompt)} compact /></div>
+        <div className={styles.text}><MarkdownView text={makeTurnMarkdown(turn.prompt)} compact /></div>
         <time className={styles.when} dateTime={turn.at} title={fullTimeText(turn.at)}>{shortTimeText(turn.at)}</time>
       </div>
       <div className={styles.reply}>
@@ -60,7 +60,7 @@ export function TurnItem({turn, workspaceName, threadId, isStopped}: TurnItemPro
           : <></>}
         {turn.state === TurnState.RUNNING || turn.reply.trim() === ""
           ? <></>
-          : <div className={styles.text}><MarkdownView text={turnMarkdown(turn.reply)} compact /></div>}
+          : <div className={styles.text}><MarkdownView text={makeTurnMarkdown(turn.reply)} compact /></div>}
         {turn.commits.length === 0
           ? <></>
           : (

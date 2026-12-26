@@ -13,7 +13,7 @@ export function LogSummaryCard({ file }: { file: LogFile }): JSX.Element {
   }
   return (
     <section className={styles.result} aria-label="결과 요약">
-      {card.did === "" ? null : <p className={styles.did}><span className={styles.handoffLabel}>한 일</span><span className="data">{card.did}</span></p>}
+      {card.doneText === "" ? null : <p className={styles.did}><span className={styles.handoffLabel}>한 일</span><span className="data">{card.doneText}</span></p>}
       <p className={styles.handoff}>
         <span className={styles.handoffLabel}>결과</span>
         <span className={card.summary.fromLog ? "data" : undefined}>{card.summary.handoff === "" ? "남긴 줄이 없어요" : card.summary.handoff}</span>

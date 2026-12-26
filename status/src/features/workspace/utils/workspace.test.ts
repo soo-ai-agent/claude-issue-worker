@@ -4,7 +4,7 @@ import type { Turn } from "@/types/turn";
 import { TurnState } from "@/types/turn-state";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 
-import { busyRun, isStoppedTurn, lostRuns, turnMarkdown, workspaceProblem } from "./workspace";
+import { findBusyRun, isStoppedTurn, getLostRuns, makeTurnMarkdown, findWorkspaceProblem } from "./workspace";
 
 function run(displayTitle: string, status: string, id: number = 1, updatedAt: string = "2026-01-01T00:05:00Z"): WorkflowRun {
   return {
@@ -14,11 +14,11 @@ function run(displayTitle: string, status: string, id: number = 1, updatedAt: st
 }
 
 test("이름 규칙과 기본, 기준, 기록 브랜치를 막는다", () => {
-  expect(workspaceProblem({ name: "web", branch: "workspace/web", folder: "" }, "main", "develop")).toBeNull();
-  expect(workspaceProblem({ name: "Web App", branch: "x", folder: "" }, "main", "main")).not.toBeNull();
-  expect(workspaceProblem({ name: "web", branch: "main", folder: "" }, "main", "develop")).not.toBeNull();
-  expect(workspaceProblem({ name: "web", branch: "develop", folder: "" }, "main", "develop")).not.toBeNull();
-  expect(workspaceProblem({ name: "web", branch: "claude-workspace", folder: "" }, "main", "main")).not.toBeNull();
+  expect(findWorkspaceProblem({ name: "web", branch: "workspace/web", folder: "" }, "main", "develop")).toBeNull();
+  expect(findWorkspaceProblem({ name: "Web App", branch: "x", folder: "" }, "main", "main")).not.toBeNull();
+  expect(findWorkspaceProblem({ name: "web", branch: "main", folder: "" }, "main", "develop")).not.toBeNull();
+  expect(findWorkspaceProblem({ name: "web", branch: "develop", folder: "" }, "main", "develop")).not.toBeNull();
+  expect(findWorkspaceProblem({ name: "web", branch: "claude-workspace", folder: "" }, "main", "main")).not.toBeNull();
 });
 
 test("같은 작업 공간의 끝나지 않은 실행만 바쁨으로 본다", () => {
@@ -26,10 +26,10 @@ test("같은 작업 공간의 끝나지 않은 실행만 바쁨으로 본다", (
     run("claude-workspace web/a", "completed"),
     run("claude-workspace webapp/b", "in_progress"),
   ];
-  expect(busyRun(runs, "web")).toBeNull();
-  expect(busyRun([...runs, run("claude-workspace web/c", "queued")], "web")?.display_title).toBe("claude-workspace web/c");
-  expect(busyRun([...runs, run("claude-workspace web/c", "queued")], "web", "a")).toBeNull();
-  expect(busyRun([...runs, run("claude-workspace web/c", "queued")], "web", "c")?.display_title).toBe("claude-workspace web/c");
+  expect(findBusyRun(runs, "web")).toBeNull();
+  expect(findBusyRun([...runs, run("claude-workspace web/c", "queued")], "web")?.display_title).toBe("claude-workspace web/c");
+  expect(findBusyRun([...runs, run("claude-workspace web/c", "queued")], "web", "a")).toBeNull();
+  expect(findBusyRun([...runs, run("claude-workspace web/c", "queued")], "web", "c")?.display_title).toBe("claude-workspace web/c");
 });
 
 function turn(run: number, state: TurnState, at: string = "2026-01-01T00:00:00Z"): Turn {
@@ -54,12 +54,12 @@ test("이 대화의 끝난 실행 가운데 차례가 없는 것만 고른다", 
     run("claude-workspace web/t", "in_progress", 3),
     run("claude-workspace web/t2", "completed", 4),
   ];
-  expect(lostRuns(runs, "web", "t", [turn(1, TurnState.DONE)]).map((found: WorkflowRun) => found.id)).toEqual([2]);
+  expect(getLostRuns(runs, "web", "t", [turn(1, TurnState.DONE)]).map((found: WorkflowRun) => found.id)).toEqual([2]);
 });
 
 test("초안 꼬리표를 구분선과 이름표로 바꾼다", () => {
   const text: string = "설명이에요.\n<issue>\n# 제목\n## 목표\n- 하나\n</issue>\n끝";
-  expect(turnMarkdown(text)).toBe("설명이에요.\n\n\n---\n\n**이슈 초안**\n\n\n# 제목\n## 목표\n- 하나\n\n\n---\n\n\n끝");
-  expect(turnMarkdown("<current-issue>\n# 지금\n</current-issue>")).toContain("**지금 이슈 내용**");
-  expect(turnMarkdown("`<issue>` 는 그대로")).toBe("`<issue>` 는 그대로");
+  expect(makeTurnMarkdown(text)).toBe("설명이에요.\n\n\n---\n\n**이슈 초안**\n\n\n# 제목\n## 목표\n- 하나\n\n\n---\n\n\n끝");
+  expect(makeTurnMarkdown("<current-issue>\n# 지금\n</current-issue>")).toContain("**지금 이슈 내용**");
+  expect(makeTurnMarkdown("`<issue>` 는 그대로")).toBe("`<issue>` 는 그대로");
 });

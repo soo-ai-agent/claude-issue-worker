@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { LogKind, logEntries } from "./full-log";
+import { LogKind, readLogEntries } from "./full-log";
 
 test("stream-json 을 터미널처럼 ⏺ 호출과 ⎿ 결과로 바꾼다", () => {
   const text: string = [
@@ -22,7 +22,7 @@ test("stream-json 을 터미널처럼 ⏺ 호출과 ⎿ 결과로 바꾼다", ()
     JSON.stringify({ type: "result", subtype: "success", num_turns: 3 }),
   ].join("\n");
 
-  expect(logEntries(text)).toEqual([
+  expect(readLogEntries(text)).toEqual([
     { kind: LogKind.SAY, title: "테스트를 돌려 볼게요", body: "", isError: false, isDiff: false },
     { kind: LogKind.TOOL, title: "Read(a.ts)", body: "", isError: false, isDiff: false },
     { kind: LogKind.RESULT, title: "", body: "Read 3 lines", isError: false, isDiff: false },

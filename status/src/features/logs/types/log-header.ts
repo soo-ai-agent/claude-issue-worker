@@ -7,5 +7,5 @@ export interface LogHeader {
   readonly status: string;
   readonly started: string;
   readonly finished: string;
-  readonly did: string | null;
+  readonly doneText: string | null;
 }

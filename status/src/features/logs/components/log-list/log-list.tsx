@@ -10,7 +10,7 @@ import { ALL_ROLES } from "@/features/logs/hooks/use-log-filter";
 import { type LogListView, useLogList } from "@/features/logs/hooks/use-log-list";
 import type { LogListDay } from "@/features/logs/types/log-list-day";
 import type { RunChange } from "@/features/logs/types/run-change";
-import { roleName } from "@/features/logs/utils/role-name";
+import { getRoleName } from "@/features/logs/utils/role-name";
 import styles from "@/components/ui/data-table.module.css";
 import own from "@/features/logs/components/logs.module.css";
 import list from "./log-list.module.css";
@@ -32,9 +32,9 @@ export function LogList(): JSX.Element {
 
   return (
     <>
-      {logs.unknownCount === 0
+      {logs.checkingCount === 0
         ? null
-        : <p className={own.hint}>로그 <span className="data">{logs.unknownCount}</span>개를 더 확인하는 중이에요.</p>}
+        : <p className={own.hint}>로그 <span className="data">{logs.checkingCount}</span>개를 더 확인하는 중이에요.</p>}
       {logs.isLoading ? <QueryLoading /> : null}
       {logs.logsError === null ? null : <QueryErrorNotice error={logs.logsError} />}
       {logs.runsError === null ? null : <QueryErrorNotice error={logs.runsError} />}
@@ -86,7 +86,7 @@ export function LogList(): JSX.Element {
             {logs.body.rowCount === 0
               ? (
                 <div className={styles.empty}>
-                  <p>{logs.hasTarget ? "이 대상의 로그가 없어요." : logs.role === ALL_ROLES ? "아직 로그가 없어요." : `${roleName(logs.role)} 로그가 아직 없어요.`}</p>
+                  <p>{logs.hasTarget ? "이 대상의 로그가 없어요." : logs.role === ALL_ROLES ? "아직 로그가 없어요." : `${getRoleName(logs.role)} 로그가 아직 없어요.`}</p>
                 </div>
               )
               : null}

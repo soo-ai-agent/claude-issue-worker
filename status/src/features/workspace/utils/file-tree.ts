@@ -32,12 +32,12 @@ export function buildTree(entries: readonly TreeEntry[], folder: string): TreeNo
       continue;
     }
     const relative: string = entry.path.slice(prefix.length);
-    const slash: number = relative.lastIndexOf("/");
-    const parent: MutableNode[] | undefined = folders.get(slash === -1 ? "" : relative.slice(0, slash));
+    const slashIndex: number = relative.lastIndexOf("/");
+    const parent: MutableNode[] | undefined = folders.get(slashIndex === -1 ? "" : relative.slice(0, slashIndex));
     if (parent === undefined) {
       continue;
     }
-    const node: MutableNode = { name: relative.slice(slash + 1), path: entry.path };
+    const node: MutableNode = { name: relative.slice(slashIndex + 1), path: entry.path };
     if (entry.type === "tree") {
       node.children = [];
       folders.set(relative, node.children);

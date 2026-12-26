@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 import { logPath } from "@/config/paths";
 import { LOG_COLUMN_COUNT } from "@/features/logs/utils/log-table";
-import { roleName } from "@/features/logs/utils/role-name";
+import { getRoleName } from "@/features/logs/utils/role-name";
 import type { LogFile } from "@/types/log-file";
 import { runKeyOf } from "@/utils/log-file";
 import list from "./log-list.module.css";
@@ -22,7 +22,7 @@ export function LogUnreadRows({ rowCount, files }: LogUnreadRowsProps): JSX.Elem
           <span className={list.views}>
             {files.map((file: LogFile): JSX.Element => (
               <Link key={`${file.role}/${runKeyOf(file)}`} to={logPath(file.role, runKeyOf(file))}>
-                {roleName(file.role)} <span className="data">{file.runId}</span>
+                {getRoleName(file.role)} <span className="data">{file.runId}</span>
               </Link>
             ))}
           </span>

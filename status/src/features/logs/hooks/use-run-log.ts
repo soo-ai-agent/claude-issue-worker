@@ -3,8 +3,8 @@ import { useDeferredValue, useMemo, useState } from "react";
 
 import { useGetLogText } from "@/features/logs/hooks/use-get-log-text";
 import type { LogLine } from "@/features/logs/types/log-line";
-import { countErrorLines, filterLines, logLines, parseLog, type ParsedLog } from "@/features/logs/utils/logs";
-import { lastSections, splitSections, tidyRemoteLines } from "@/features/logs/utils/sections";
+import { countErrorLines, filterLines, makeLogLines, parseLog, type ParsedLog } from "@/features/logs/utils/logs";
+import { pickLastSections, splitSections, removeRemoteNotices } from "@/features/logs/utils/sections";
 import type { LogSection } from "@/features/logs/types/log-section";
 import { logPathOf } from "@/lib/github/logs";
 import type { LogFile } from "@/types/log-file";
@@ -14,7 +14,7 @@ import { shortenRunnerPath } from "@/utils/runner-path";
 export const MAX_SHOWN_LINES: number = 3000;
 
 interface ParsedRunLog {
-  readonly all: LogLine[];
+  readonly allLines: LogLine[];
   readonly errorCount: number;
   readonly sections: LogSection[];
 }
@@ -48,15 +48,15 @@ export function useRunLog(file: LogFile): RunLogView {
       return null;
     }
     const { lines }: ParsedLog = parseLog(textQuery.data);
-    const all: LogLine[] = tidyRemoteLines(logLines(lines.map(shortenRunnerPath)));
+    const allLines: LogLine[] = removeRemoteNotices(makeLogLines(lines.map(shortenRunnerPath)));
     return {
-      all: all,
-      errorCount: countErrorLines(all),
-      sections: lastSections(splitSections(all), MAX_SHOWN_LINES),
+      allLines: allLines,
+      errorCount: countErrorLines(allLines),
+      sections: pickLastSections(splitSections(allLines), MAX_SHOWN_LINES),
     };
   }, [textQuery.data]);
   const shown: LogLine[] = useMemo(
-    (): LogLine[] => (parsed === null ? [] : filterLines(parsed.all, deferredQuery, errorsOnly)),
+    (): LogLine[] => (parsed === null ? [] : filterLines(parsed.allLines, deferredQuery, errorsOnly)),
     [parsed, deferredQuery, errorsOnly],
   );
 
@@ -78,7 +78,7 @@ export function useRunLog(file: LogFile): RunLogView {
     changeQuery: setQuery,
     changeErrorsOnly: setErrorsOnly,
     isFiltering: isFiltering,
-    lineCount: parsed.all.length,
+    lineCount: parsed.allLines.length,
     errorCount: parsed.errorCount,
     shownCount: shown.length,
     lines: isFiltering ? shown.slice(-MAX_SHOWN_LINES) : [],

@@ -20,15 +20,15 @@ export function parseRunKey(value: string): RunKey | null {
   return match === null ? null : { runId: Number(match[1]), attempt: Number(match[2]) };
 }
 
-export function latestLogByRun(files: readonly LogFile[]): Map<number, LogFile> {
-  const map: Map<number, LogFile> = new Map();
+export function makeLatestLogMap(files: readonly LogFile[]): Map<number, LogFile> {
+  const latestLogs: Map<number, LogFile> = new Map();
   for (const file of files) {
-    const old: LogFile | undefined = map.get(file.runId);
+    const old: LogFile | undefined = latestLogs.get(file.runId);
     if (old === undefined || old.attempt < file.attempt) {
-      map.set(file.runId, file);
+      latestLogs.set(file.runId, file);
     }
   }
-  return map;
+  return latestLogs;
 }
 
 export interface ParsedLog {
@@ -47,9 +47,9 @@ export function parseLog(text: string): ParsedLog {
     return { header: null, lines: lines };
   }
   // 엔진이 쓰는 did 문장에는 빈칸이 있어 머리말 맨 끝에 온다
-  const didAt: number = lines[0].indexOf(DID_START);
+  const didStart: number = lines[0].indexOf(DID_START);
   const fields: Record<string, string> = Object.fromEntries(
-    lines[0].slice(HEADER_START.length, didAt === -1 ? undefined : didAt).split(" ")
+    lines[0].slice(HEADER_START.length, didStart === -1 ? undefined : didStart).split(" ")
       .map((part: string): string[] => [part.slice(0, part.indexOf("=")), part.slice(part.indexOf("=") + 1)])
       .filter(([key]: string[]): boolean => key !== ""),
   );
@@ -62,7 +62,7 @@ export function parseLog(text: string): ParsedLog {
     status: fields.status ?? "",
     started: fields.started ?? "",
     finished: fields.finished ?? "",
-    did: didAt === -1 ? null : lines[0].slice(didAt + DID_START.length).trim() || null,
+    doneText: didStart === -1 ? null : lines[0].slice(didStart + DID_START.length).trim() || null,
   };
   return { header: header, lines: lines.slice(1) };
 }
@@ -76,15 +76,15 @@ export function isErrorLine(line: string): boolean {
   return !line.startsWith("✔") && ERROR_PATTERN.test(line);
 }
 
-export function logLines(lines: readonly string[]): LogLine[] {
+export function makeLogLines(lines: readonly string[]): LogLine[] {
   return lines.map((text: string, index: number): LogLine =>
     ({ number: index + 1, text: text, isError: isErrorLine(text) && !(text.startsWith("|") && TABLE_RULE_PATTERN.test(lines[index + 1] ?? "")) }));
 }
 
 export function filterLines(lines: readonly LogLine[], query: string, errorsOnly: boolean): LogLine[] {
-  const needle: string = query.trim().toLowerCase();
+  const searchText: string = query.trim().toLowerCase();
   return lines.filter((line: LogLine): boolean =>
-    (!errorsOnly || line.isError) && (needle === "" || line.text.toLowerCase().includes(needle)));
+    (!errorsOnly || line.isError) && (searchText === "" || line.text.toLowerCase().includes(searchText)));
 }
 
 export function parseTarget(value: string | null): LogTarget | null {
@@ -95,24 +95,24 @@ export function parseTarget(value: string | null): LogTarget | null {
   return { kind: match[1].toLowerCase() === "issue" ? "issue" : "pr", number: Number(match[2]) };
 }
 
-export function runIdOf(text: string | null): number | null {
+export function readRunId(text: string | null): number | null {
   if (text === null) {
     return null;
   }
   // 「바뀐 코드」 아래는 저장소의 글이라 다른 실행 주소가 섞일 수 있어 읽지 않는다
-  const own: string = text.split("\n## 바뀐 코드\n")[0];
-  const match: RegExpExecArray | null = /claude-run:(\d+)/.exec(own) ?? /\/actions\/runs\/(\d+)/.exec(own);
+  const ownText: string = text.split("\n## 바뀐 코드\n")[0];
+  const match: RegExpExecArray | null = /claude-run:(\d+)/.exec(ownText) ?? /\/actions\/runs\/(\d+)/.exec(ownText);
   return match === null ? null : Number(match[1]);
 }
 
-export function sizeText(bytes: number): string {
+export function makeSizeText(bytes: number): string {
   if (bytes < 1024) {
     return `${bytes} B`;
   }
   return bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-export function spanText(started: string, finished: string): string {
+export function makeSpentTimeText(started: string, finished: string): string {
   const seconds: number = Math.max(0, Math.round((Date.parse(finished) - Date.parse(started)) / 1000));
   const minutes: number = Math.floor(seconds / 60);
   return minutes === 0 ? `${seconds}초` : `${minutes}분 ${seconds % 60}초`;

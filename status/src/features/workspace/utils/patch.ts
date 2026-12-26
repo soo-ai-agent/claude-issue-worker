@@ -6,7 +6,7 @@ export interface PatchLine {
   readonly kind: string;
 }
 
-function lineKind(line: string): string {
+function getPatchLineKind(line: string): string {
   if (line.startsWith("@@")) {
     return "hunk";
   }
@@ -19,8 +19,8 @@ function lineKind(line: string): string {
   return "same";
 }
 
-export function patchLinesOf(patch: string): PatchLine[] {
-  return patch.split("\n").map((line: string, index: number): PatchLine => ({ id: index, text: line, kind: lineKind(line) }));
+export function makePatchLines(patch: string): PatchLine[] {
+  return patch.split("\n").map((line: string, index: number): PatchLine => ({ id: index, text: line, kind: getPatchLineKind(line) }));
 }
 
 const FILE_STATUS_LABELS: Readonly<Record<string, string>> = {
@@ -32,14 +32,14 @@ const FILE_STATUS_LABELS: Readonly<Record<string, string>> = {
   changed: "고침",
 };
 
-export function fileStatusLabel(status: string): string {
+export function getFileStatusLabel(status: string): string {
   return FILE_STATUS_LABELS[status] ?? status;
 }
 
-export function additionsOf(files: readonly ChangedFile[]): number {
+export function countAdditions(files: readonly ChangedFile[]): number {
   return files.reduce((sum: number, file: ChangedFile): number => sum + file.additions, 0);
 }
 
-export function deletionsOf(files: readonly ChangedFile[]): number {
+export function countDeletions(files: readonly ChangedFile[]): number {
   return files.reduce((sum: number, file: ChangedFile): number => sum + file.deletions, 0);
 }

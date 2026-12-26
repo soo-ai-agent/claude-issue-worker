@@ -3,7 +3,7 @@ import { issuePath, workspacePath } from "@/config/paths";
 import type { LogRowTarget } from "@/features/logs/types/log-row-target";
 import type { TargetHref } from "@/features/logs/types/target-href";
 
-export function targetHrefOf(target: LogRowTarget): TargetHref {
+export function getTargetHref(target: LogRowTarget): TargetHref {
   if (target.kind === "workspace") {
     const thread: string = target.thread === null ? "" : `?thread=${encodeURIComponent(target.thread)}`;
     return { inApp: true, to: `${workspacePath(target.name, "chat")}${thread}` };

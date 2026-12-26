@@ -9,7 +9,7 @@ import { REPOSITORY } from "@/config/dashboard";
 import { TokenPermissionBadge } from "@/features/token/components/token-permission-badge";
 import { useRemoveToken } from "@/features/token/hooks/use-remove-token";
 import { type SaveToken, useSaveToken } from "@/features/token/hooks/use-save-token";
-import { githubTokenUrl, looksLikeGithubToken } from "@/features/token/utils/key-links";
+import { getGithubTokenUrl, hasGithubTokenShape } from "@/features/token/utils/key-links";
 import { loadToken } from "@/lib/token";
 import { StatusTone } from "@/types/status-tone";
 import styles from "@/components/ui/form.module.css";
@@ -20,7 +20,7 @@ export function TokenSettings({ onTokenRemoved }: { onTokenRemoved: () => void }
   const [isRemoving, setIsRemoving] = useState<boolean>(false);
   const saving: SaveToken = useSaveToken();
   const removeStoredToken: () => void = useRemoveToken();
-  const isWrongShape: boolean = token.trim() !== "" && !looksLikeGithubToken(token);
+  const isWrongShape: boolean = token.trim() !== "" && !hasGithubTokenShape(token);
 
   function save(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -29,7 +29,7 @@ export function TokenSettings({ onTokenRemoved }: { onTokenRemoved: () => void }
 
   function savePasted(event: ClipboardEvent<HTMLInputElement>): void {
     const pasted: string = event.clipboardData.getData("text");
-    if (looksLikeGithubToken(pasted)) {
+    if (hasGithubTokenShape(pasted)) {
       event.preventDefault();
       setToken(pasted.trim());
       saving.save(pasted.trim());
@@ -63,7 +63,7 @@ export function TokenSettings({ onTokenRemoved }: { onTokenRemoved: () => void }
             <span className={styles.stepText}>
               필요한 권한이 미리 채워진 GitHub 화면을 열어요.
             </span>
-            <a className="button" href={githubTokenUrl()} target="_blank" rel="noreferrer">
+            <a className="button" href={getGithubTokenUrl()} target="_blank" rel="noreferrer">
               GitHub 에서 토큰 만들기<span className="sr-only"> (새 탭)</span>
             </a>
           </li>

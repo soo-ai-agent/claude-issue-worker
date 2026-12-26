@@ -5,7 +5,7 @@ import { issuePath } from "@/config/paths";
 import { IssueLink } from "@/features/logs/components/issue-link";
 import { TargetLink } from "@/features/logs/components/target-link";
 import { type LogMetaLineView, useLogMetaLine } from "@/features/logs/hooks/use-log-meta-line";
-import { sizeText, spanText } from "@/features/logs/utils/logs";
+import { makeSizeText, makeSpentTimeText } from "@/features/logs/utils/logs";
 import type { LogFile } from "@/types/log-file";
 import { clockText, fullTimeText } from "@/utils/time";
 import styles from "@/features/logs/components/logs.module.css";
@@ -28,12 +28,12 @@ export function LogMetaLine({ file }: { file: LogFile }): JSX.Element {
         node: (
           <span className="data" title={fullTimeText(meta.started)}>
             {clockText(meta.started)}
-            {meta.finished === "" ? null : ` → ${clockText(meta.finished)} (${spanText(meta.started, meta.finished)})`}
+            {meta.finished === "" ? null : ` → ${clockText(meta.finished)} (${makeSpentTimeText(meta.started, meta.finished)})`}
           </span>
         ),
       }]),
     ...(file.attempt > 1 ? [{ key: "attempt", node: <span><span className="data">{file.attempt}</span>번째 시도</span> }] : []),
-    { key: "size", node: <span className="data">{sizeText(file.size)}</span> },
+    { key: "size", node: <span className="data">{makeSizeText(file.size)}</span> },
   ];
   return (
     <p className={styles.meta}>

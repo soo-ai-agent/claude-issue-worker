@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import formStyles from "@/components/ui/form.module.css";
 import type { ChangeWorkspaces } from "@/features/workspace/hooks/use-change-workspaces";
 import { type RegisterWorkspaceForm as RegisterForm, useRegisterWorkspaceForm } from "@/features/workspace/hooks/use-register-workspace-form";
-import { branchPlaceholder } from "@/features/workspace/utils/workspace-form";
+import { getBranchPlaceholder } from "@/features/workspace/utils/workspace-form";
 import styles from "./register-workspace-form.module.css";
 
 interface RegisterWorkspaceFormProps {
@@ -33,7 +33,7 @@ export function RegisterWorkspaceForm({defaultBranch, baseBranch, change}: Regis
       <label className={formStyles.field}>
         브랜치 (선택)
         <input
-          placeholder={branchPlaceholder(form.name)}
+          placeholder={getBranchPlaceholder(form.name)}
           autoComplete="off"
           aria-describedby="workspace-branch-hint"
           value={form.branch}

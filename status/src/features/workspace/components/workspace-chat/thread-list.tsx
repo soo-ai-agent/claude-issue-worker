@@ -2,7 +2,7 @@ import type { JSX } from "react";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { lastTimeOf } from "@/features/workspace/utils/threads";
+import { getLastTurnTime } from "@/features/workspace/utils/threads";
 import type { Thread } from "@/types/thread";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "./workspace-chat.module.css";
@@ -27,9 +27,9 @@ export function ThreadList({threads, threadId, onSelect, onStart}: ThreadListPro
           <li key={thread.id}>
             <Button className={styles.threadButton} aria-current={thread.id === threadId ? "true" : undefined} onClick={(): void => onSelect(thread.id)}>
               <span className={styles.threadTitle} title={thread.title}>{thread.title}</span>
-              {lastTimeOf(thread) === ""
+              {getLastTurnTime(thread) === ""
                 ? <></>
-                : <time className={styles.threadTime} dateTime={lastTimeOf(thread)} title={fullTimeText(lastTimeOf(thread))}>{shortTimeText(lastTimeOf(thread))}</time>}
+                : <time className={styles.threadTime} dateTime={getLastTurnTime(thread)} title={fullTimeText(getLastTurnTime(thread))}>{shortTimeText(getLastTurnTime(thread))}</time>}
             </Button>
           </li>
         ))}

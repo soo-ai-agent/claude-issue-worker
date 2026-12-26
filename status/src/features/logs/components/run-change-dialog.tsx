@@ -13,13 +13,13 @@ interface RunChangeDialogProps {
 export function RunChangeDialog({ change, isPending, onConfirm, onClose }: RunChangeDialogProps): JSX.Element {
   if (change.kind === "rerun") {
     return (
-      <ConfirmDialog title={`${change.who} 실행을 다시 돌릴까요?`} confirmLabel="다시 돌리기" isPending={isPending} onConfirm={onConfirm} onClose={onClose}>
+      <ConfirmDialog title={`${change.roleName} 실행을 다시 돌릴까요?`} confirmLabel="다시 돌리기" isPending={isPending} onConfirm={onConfirm} onClose={onClose}>
         <p><span className="data">{change.run.display_title}</span> 을 처음부터 다시 해요.</p>
       </ConfirmDialog>
     );
   }
   return (
-    <ConfirmDialog title={`${change.who} 실행을 취소할까요?`} confirmLabel="실행 취소" isPending={isPending} onConfirm={onConfirm} onClose={onClose}>
+    <ConfirmDialog title={`${change.roleName} 실행을 취소할까요?`} confirmLabel="실행 취소" isPending={isPending} onConfirm={onConfirm} onClose={onClose}>
       <p><span className="data">{change.run.display_title}</span> 에서 하던 일이 멈춰요.</p>
       <ul>
         <li>아직 올리지 않은 변경은 사라져요.</li>

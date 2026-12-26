@@ -16,11 +16,11 @@ import type { LogListItem } from "@/features/logs/types/log-list-item";
 import type { LogRow } from "@/features/logs/types/log-row";
 import type { LogRowTarget } from "@/features/logs/types/log-row-target";
 import { parseHeader, parseLog } from "@/features/logs/utils/logs";
-import { type LogTextRead, type RowSummaries, rowSummariesOf } from "@/features/logs/utils/row-summaries";
-import { type CreatedPull, createdPullOf } from "@/features/logs/utils/base-issue";
-import { targetKeyOf } from "@/features/logs/utils/log-target";
-import { NO_DAY_LABEL, filterRowsByTarget, groupRowsByDay, isChangeableRun, isPeriodicRole, isUnreadRow, logRowsOf, mergeRowsByRun, rowsMaybeForTarget, rowsOfRunsWithoutLog } from "@/features/logs/utils/rows";
-import { issueNumbersOf, summaryTargets } from "@/features/logs/utils/summary";
+import { type LogTextRead, type RowSummaries, makeRowSummaries } from "@/features/logs/utils/row-summaries";
+import { type CreatedPull, findCreatedPull } from "@/features/logs/utils/base-issue";
+import { getTargetKey } from "@/features/logs/utils/log-target";
+import { NO_DAY_LABEL, filterRowsByTarget, groupRowsByDay, isChangeableRun, isPeriodicRole, isUnreadRow, makeLogRows, mergeRowsByRun, pickRowsToRead, makeRowsWithoutLog } from "@/features/logs/utils/rows";
+import { readIssueNumbers, pickSummaryFiles } from "@/features/logs/utils/summary";
 import { logPathOf, logTextOptions } from "@/lib/github/logs";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { LogFile } from "@/types/log-file";
@@ -50,7 +50,7 @@ export type LogListBody =
 export interface LogListView {
   readonly role: string;
   readonly hasTarget: boolean;
-  readonly unknownCount: number;
+  readonly checkingCount: number;
   readonly isLoading: boolean;
   readonly logsError: Error | null;
   readonly runsError: Error | null;
@@ -60,21 +60,21 @@ export interface LogListView {
   readonly readMore: () => void;
 }
 
-function cachedTextOf(queryClient: QueryClient, file: LogFile): string | undefined {
+function findCachedText(queryClient: QueryClient, file: LogFile): string | undefined {
   return queryClient.getQueryData(logTextOptions(logPathOf(file, "log")).queryKey);
 }
 
 // 로그 글에는 다른 PR 이야기가 섞일 수 있어 머리말의 이슈와 번호가 같을 때만 믿는다
-function createdPullsOf(queryClient: QueryClient, files: readonly LogFile[]): Map<number, number> {
-  const issues: Map<number, number> = new Map();
+function makePullIssueMap(queryClient: QueryClient, files: readonly LogFile[]): Map<number, number> {
+  const issueByPull: Map<number, number> = new Map();
   for (const file of files) {
-    const text: string | undefined = file.role === RoleKey.WORK ? cachedTextOf(queryClient, file) : undefined;
-    const created: CreatedPull | null = text === undefined ? null : createdPullOf(text);
+    const text: string | undefined = file.role === RoleKey.WORK ? findCachedText(queryClient, file) : undefined;
+    const created: CreatedPull | null = text === undefined ? null : findCreatedPull(text);
     if (text !== undefined && created !== null && parseHeader(text)?.target === `issue#${created.issue}`) {
-      issues.set(created.pull, created.issue);
+      issueByPull.set(created.pull, created.issue);
     }
   }
-  return issues;
+  return issueByPull;
 }
 
 export function useLogList(): LogListView {
@@ -84,81 +84,81 @@ export function useLogList(): LogListView {
   const logsQuery: UseQueryResult<LogList, Error> = useGetLogs();
   const runsQuery: UseQueryResult<Map<number, WorkflowRun>, Error> = useGetLogRuns();
   const changeRun: ChangeRun = useChangeRun();
-  const [moreSummaries, setMoreSummaries] = useState<number>(0);
+  const [extraSummaryCount, setExtraSummaryCount] = useState<number>(0);
 
   const isAll: boolean = filter.role === ALL_ROLES;
   const allFiles: readonly LogFile[] = logsQuery.data?.files ?? [];
-  const targetKey: string | null = filter.target === null ? null : targetKeyOf(filter.target);
-  const createdPulls: Map<number, number> = createdPullsOf(queryClient, allFiles);
+  const targetKey: string | null = filter.target === null ? null : getTargetKey(filter.target);
+  const issueByPull: Map<number, number> = makePullIssueMap(queryClient, allFiles);
 
   function isShownRole(role: string): boolean {
     return isAll ? filter.showPeriodic || !isPeriodicRole(role) : role === filter.role;
   }
 
-  function issueOfPull(pullNumber: number): number | null {
-    return issues.issueOfPull(pullNumber) ?? createdPulls.get(pullNumber) ?? null;
+  function findIssueOfPull(pullNumber: number): number | null {
+    return issues.findIssueOfPull(pullNumber) ?? issueByPull.get(pullNumber) ?? null;
   }
 
-  function headerOf(file: LogFile): LogHeader | null {
-    const text: string | undefined = cachedTextOf(queryClient, file);
+  function findHeader(file: LogFile): LogHeader | null {
+    const text: string | undefined = findCachedText(queryClient, file);
     return text === undefined ? null : parseHeader(text);
   }
 
   function readMore(): void {
-    setMoreSummaries((previous: number): number => previous + MORE_SUMMARY_ROWS);
+    setExtraSummaryCount((previous: number): number => previous + MORE_SUMMARY_ROWS);
   }
 
   const files: LogFile[] = allFiles.filter((file: LogFile): boolean => isShownRole(file.role));
-  const logRows: LogRow[] = logRowsOf(files, runsQuery.data ?? new Map(), headerOf, isAll, issueOfPull);
-  const runRows: LogRow[] = rowsOfRunsWithoutLog(runsQuery.data?.values() ?? [], allFiles, isAll, issueOfPull)
+  const logRows: LogRow[] = makeLogRows(files, runsQuery.data ?? new Map(), findHeader, isAll, findIssueOfPull);
+  const runRows: LogRow[] = makeRowsWithoutLog(runsQuery.data?.values() ?? [], allFiles, isAll, findIssueOfPull)
     .filter((row: LogRow): boolean => isShownRole(row.role));
   const allRows: LogRow[] = mergeRowsByRun(logRows, runRows);
-  const candidates: LogRow[] = rowsMaybeForTarget(allRows, targetKey);
-  const summaryFiles: LogFile[] = summaryTargets(
-    candidates.flatMap((row: LogRow): readonly LogFile[] => row.files),
-    SUMMARY_ROWS + moreSummaries,
-    PERIODIC_SUMMARY_ROWS + moreSummaries,
+  const rowsToRead: LogRow[] = pickRowsToRead(allRows, targetKey);
+  const summaryFiles: LogFile[] = pickSummaryFiles(
+    rowsToRead.flatMap((row: LogRow): readonly LogFile[] => row.files),
+    SUMMARY_ROWS + extraSummaryCount,
+    PERIODIC_SUMMARY_ROWS + extraSummaryCount,
   );
   const textQueries: UseQueryResult<string, Error>[] = useGetLogTexts(summaryFiles.map((file: LogFile): string => logPathOf(file, "log")));
-  const summaries: RowSummaries = rowSummariesOf(summaryFiles.map((file: LogFile, index: number): LogTextRead =>
+  const summaries: RowSummaries = makeRowSummaries(summaryFiles.map((file: LogFile, index: number): LogTextRead =>
     ({ path: logPathOf(file, "log"), role: file.role, text: textQueries[index].data, isError: textQueries[index].isError })));
 
-  function resultOf(file: LogFile): LogFileResult {
+  function makeFileResult(file: LogFile): LogFileResult {
     const path: string = logPathOf(file, "log");
     return { file: file, isSummaryTarget: summaries.has(path), summary: summaries.get(path) };
   }
 
-  function periodicIssuesOf(row: LogRow): number[] {
-    return issueNumbersOf(row.files.flatMap((file: LogFile): string[] => {
-      const text: string | undefined = cachedTextOf(queryClient, file);
+  function readPeriodicIssues(row: LogRow): number[] {
+    return readIssueNumbers(row.files.flatMap((file: LogFile): string[] => {
+      const text: string | undefined = findCachedText(queryClient, file);
       return text === undefined ? [] : parseLog(text).lines;
     }));
   }
 
-  function filterSearchOf(row: LogRow): string | null {
+  function makeFilterSearch(row: LogRow): string | null {
     if (row.target === null) {
       return null;
     }
     const target: LogRowTarget = row.issue === null ? row.target : { kind: "issue", number: row.issue };
-    return filter.searchWith("target", targetKeyOf(target));
+    return filter.makeSearch("target", getTargetKey(target));
   }
 
-  function itemOf(row: LogRow): LogListItem {
+  function makeListItem(row: LogRow): LogListItem {
     return {
       row: row,
-      issueTitle: row.issue === null ? null : issues.titleOf(row.issue),
-      filterSearch: filterSearchOf(row),
-      periodicIssues: row.target === null && row.isPeriodic ? periodicIssuesOf(row) : [],
-      results: row.files.map(resultOf),
+      issueTitle: row.issue === null ? null : issues.findIssueTitle(row.issue),
+      filterSearch: makeFilterSearch(row),
+      periodicIssues: row.target === null && row.isPeriodic ? readPeriodicIssues(row) : [],
+      results: row.files.map(makeFileResult),
       canChangeRun: row.run !== null && row.isLatestAttempt && isChangeableRun(row.run),
     };
   }
 
-  function dayOf(day: LogDay): LogListDay {
+  function makeListDay(day: LogDay): LogListDay {
     const unreadRows: LogRow[] = day.label === NO_DAY_LABEL ? day.rows.filter(isUnreadRow) : [];
     return {
       label: day.label,
-      items: day.rows.filter((row: LogRow): boolean => !unreadRows.includes(row)).map(itemOf),
+      items: day.rows.filter((row: LogRow): boolean => !unreadRows.includes(row)).map(makeListItem),
       unreadRowCount: unreadRows.length,
       unreadFiles: unreadRows.flatMap((row: LogRow): readonly LogFile[] => row.files),
     };
@@ -166,16 +166,16 @@ export function useLogList(): LogListView {
 
   const isPending: boolean = logsQuery.isPending || runsQuery.isPending;
   const rows: LogRow[] = filterRowsByTarget(allRows, targetKey);
-  const unknownCount: number = targetKey === null || isPending
+  const checkingCount: number = targetKey === null || isPending
     ? 0
-    : candidates.filter((row: LogRow): boolean =>
+    : rowsToRead.filter((row: LogRow): boolean =>
       row.target === null && row.files.some((file: LogFile): boolean => summaries.get(logPathOf(file, "log")) === undefined)).length;
   const statuses: RunStatus[] = rows.flatMap((row: LogRow): RunStatus[] => row.state === null ? [] : [statusOfRun(row.state)]);
 
   return {
     role: filter.role,
     hasTarget: filter.target !== null,
-    unknownCount: unknownCount,
+    checkingCount: checkingCount,
     isLoading: isPending && !logsQuery.isLoadingError,
     logsError: logsQuery.isLoadingError ? logsQuery.error : null,
     runsError: runsQuery.isLoadingError ? runsQuery.error : null,
@@ -192,7 +192,7 @@ export function useLogList(): LogListView {
         rowCount: rows.length,
         runningCount: statuses.filter((status: RunStatus): boolean => !status.isFinished).length,
         failedCount: statuses.filter((status: RunStatus): boolean => status.tone === StatusTone.FAILED).length,
-        days: groupRowsByDay(rows).map(dayOf),
+        days: groupRowsByDay(rows).map(makeListDay),
         unreadCount: rows.flatMap((row: LogRow): readonly LogFile[] => row.files)
           .filter((file: LogFile): boolean => !summaries.has(logPathOf(file, "log"))).length,
       },

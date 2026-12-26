@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { LogLine } from "@/features/logs/types/log-line";
-import { logLines } from "@/features/logs/utils/logs";
-import { splitSections, tidyRemoteLines } from "@/features/logs/utils/sections";
+import { makeLogLines } from "@/features/logs/utils/logs";
+import { splitSections, removeRemoteNotices } from "@/features/logs/utils/sections";
 
-describe("tidyRemoteLines", () => {
+describe("removeRemoteNotices", () => {
   it("remote: 줄은 주소만 남기고 빈 줄과 안내 문구는 빼요", () => {
-    const lines: LogLine[] = tidyRemoteLines(logLines([
+    const lines: LogLine[] = removeRemoteNotices(makeLogLines([
       "remote: ",
       "remote: Create a pull request for 'claude/issue-9' on GitHub by visiting:",
       "remote:      https://github.com/o/r/pull/new/claude/issue-9",
@@ -23,7 +23,7 @@ describe("tidyRemoteLines", () => {
 
 describe("splitSections 단계", () => {
   it("── n/m 단계 줄은 다음 단계 줄까지 Claude 호출과 git 출력을 모두 담아요", () => {
-    const sections = splitSections(logLines([
+    const sections = splitSections(makeLogLines([
       "── 1/4 준비 — 작업 브랜치와 지시문",
       "노드: code (역할 없음)",
       "Switched to a new branch 'claude/issue-9'",
@@ -46,7 +46,7 @@ describe("splitSections 단계", () => {
   });
 
   it("단계 줄이 없는 예전 일꾼 로그는 계획 다음 호출을 구현으로 불러요", () => {
-    const sections = splitSections(logLines([
+    const sections = splitSections(makeLogLines([
       "── 계획을 세워요",
       "→ Read  src/cart.js",
       "✅ 완료  (턴 4)",
@@ -57,12 +57,12 @@ describe("splitSections 단계", () => {
   });
 
   it("「✅ 완료」가 아닌 ✅ 줄(채점 결과 「✅ 통과」)은 Claude 호출로 세지 않아요", () => {
-    const sections = splitSections(logLines(["Report: report.html", "## Eval", "", "✅ 통과", "", "| 기준 | 지금 |"]));
+    const sections = splitSections(makeLogLines(["Report: report.html", "## Eval", "", "✅ 통과", "", "| 기준 | 지금 |"]));
     expect(sections.map((section) => section.title)).toEqual(["진행"]);
   });
 
   it("단계 안의 VERDICT 보고서는 다음 단계 줄까지 따로 상자로 떼요", () => {
-    const sections = splitSections(logLines([
+    const sections = splitSections(makeLogLines([
       "── 2/3 검토 — Claude 가 바뀐 부분을 읽어요",
       "→ Read  src/cart.js",
       "✅ 완료  (턴 3)",

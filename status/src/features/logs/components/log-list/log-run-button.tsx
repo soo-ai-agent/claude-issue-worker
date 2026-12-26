@@ -2,7 +2,7 @@ import type { JSX } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { RunChange } from "@/features/logs/types/run-change";
-import { roleName } from "@/features/logs/utils/role-name";
+import { getRoleName } from "@/features/logs/utils/role-name";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { RoleKey } from "@/config/engine";
 import { statusOfRun } from "@/utils/run-status";
@@ -16,11 +16,11 @@ interface LogRunButtonProps {
 
 export function LogRunButton({ run, role, isChanging, onChangeRun }: LogRunButtonProps): JSX.Element {
   function askRerun(): void {
-    onChangeRun({ run: run, who: roleName(role), kind: "rerun" });
+    onChangeRun({ run: run, roleName: getRoleName(role), kind: "rerun" });
   }
 
   function askCancel(): void {
-    onChangeRun({ run: run, who: roleName(role), kind: "cancel" });
+    onChangeRun({ run: run, roleName: getRoleName(role), kind: "cancel" });
   }
 
   return statusOfRun(run).isFinished

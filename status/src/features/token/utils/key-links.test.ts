@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { githubTokenUrl, looksLikeGithubToken } from "./key-links";
+import { getGithubTokenUrl, hasGithubTokenShape } from "./key-links";
 
-describe("githubTokenUrl", () => {
+describe("getGithubTokenUrl", () => {
   it("소유자와 권한을 채운다", () => {
-    const url: URL = new URL(githubTokenUrl("acme/app"));
+    const url: URL = new URL(getGithubTokenUrl("acme/app"));
     expect(url.pathname).toBe("/settings/personal-access-tokens/new");
     expect(url.searchParams.get("target_name")).toBe("acme");
     expect(url.searchParams.get("issues")).toBe("write");
@@ -15,7 +15,7 @@ describe("githubTokenUrl", () => {
 
 describe("모양 확인", () => {
   it("앞뒤 공백은 봐주고 접두어를 본다", () => {
-    expect(looksLikeGithubToken(" github_pat_abc\n")).toBe(true);
-    expect(looksLikeGithubToken("sk-ant-abc")).toBe(false);
+    expect(hasGithubTokenShape(" github_pat_abc\n")).toBe(true);
+    expect(hasGithubTokenShape("sk-ant-abc")).toBe(false);
   });
 });

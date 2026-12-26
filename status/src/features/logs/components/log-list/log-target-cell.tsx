@@ -5,8 +5,8 @@ import { NoValue } from "@/components/ui/no-value";
 import { IssueLink } from "@/features/logs/components/issue-link";
 import type { LogListItem } from "@/features/logs/types/log-list-item";
 import type { LogRowTarget } from "@/features/logs/types/log-row-target";
-import { targetLabelOf } from "@/features/logs/utils/log-target";
-import { targetHrefOf } from "@/features/logs/utils/target-href";
+import { getTargetLabel } from "@/features/logs/utils/log-target";
+import { getTargetHref } from "@/features/logs/utils/target-href";
 import own from "@/features/logs/components/logs.module.css";
 import list from "./log-list.module.css";
 import { LogPeriodicIssues } from "./log-periodic-issues";
@@ -29,12 +29,12 @@ export function LogTargetCell({ item }: { item: LogListItem }): JSX.Element {
           title={item.issueTitle}
           to={item.filterSearch}
           oneLine
-          label={`${targetLabelOf(issue)}${item.issueTitle === null ? "" : ` ${item.issueTitle}`} 로그만 보기`}
+          label={`${getTargetLabel(issue)}${item.issueTitle === null ? "" : ` ${item.issueTitle}`} 로그만 보기`}
         />
         <LogTargetOpenLink target={issue} />
         {target.kind === "pr"
           ? (
-            <a className={list.pull} href={targetHrefOf(target).to} aria-label={`${targetLabelOf(target)} GitHub 에서 열기`}>
+            <a className={list.pull} href={getTargetHref(target).to} aria-label={`${getTargetLabel(target)} GitHub 에서 열기`}>
               PR <span className="data-muted">#{target.number}</span>
             </a>
           )
@@ -44,7 +44,7 @@ export function LogTargetCell({ item }: { item: LogListItem }): JSX.Element {
   }
   return (
     <span className={list.target}>
-      <Link to={item.filterSearch} aria-label={`${targetLabelOf(target)} 로그만 보기`}>{targetLabelOf(target)}</Link>
+      <Link to={item.filterSearch} aria-label={`${getTargetLabel(target)} 로그만 보기`}>{getTargetLabel(target)}</Link>
       <LogTargetOpenLink target={target} />
     </span>
   );

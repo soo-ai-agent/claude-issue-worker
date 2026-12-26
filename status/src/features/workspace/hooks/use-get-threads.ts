@@ -12,9 +12,9 @@ type ThreadsQuery = Query<readonly Thread[], Error, readonly Thread[], ReturnTyp
 export function useGetThreads(workspaceName: string): UseQueryResult<readonly Thread[], Error> {
   const runsQuery: UseQueryResult<readonly WorkflowRun[], Error> = useGetWorkspaceRuns();
 
-  function interval(query: ThreadsQuery): number {
+  function getReloadInterval(query: ThreadsQuery): number {
     return hasRunningThread(query.state.data ?? [], runsQuery.data ?? [], Date.now()) ? RUNNING_INTERVAL_MS : RELOAD_INTERVAL_MS;
   }
 
-  return useQuery({ ...threadsOptions(workspaceName), refetchInterval: interval });
+  return useQuery({ ...threadsOptions(workspaceName), refetchInterval: getReloadInterval });
 }

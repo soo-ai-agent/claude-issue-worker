@@ -6,7 +6,7 @@ import { type LogIssues, useLogIssues } from "@/features/logs/hooks/use-log-issu
 import type { LogHeader } from "@/features/logs/types/log-header";
 import type { LogRowTarget } from "@/features/logs/types/log-row-target";
 import { parseHeader, parseTarget } from "@/features/logs/utils/logs";
-import { baseIssueOf } from "@/features/logs/utils/base-issue";
+import { findBaseIssue } from "@/features/logs/utils/base-issue";
 import { parseRunTarget } from "@/features/logs/utils/log-target";
 import { logPathOf } from "@/lib/github/logs";
 import type { WorkflowRun } from "@/types/github/workflow-run";
@@ -30,10 +30,10 @@ export function useLogMetaLine(file: LogFile): LogMetaLineView {
   const header: LogHeader | null = textQuery.data === undefined ? null : parseHeader(textQuery.data);
   const run: WorkflowRun | null = runsQuery.data?.get(file.runId) ?? null;
   const target: LogRowTarget | null = parseTarget(header?.target ?? null) ?? (run === null ? null : parseRunTarget(run.display_title));
-  const issue: number | null = baseIssueOf(header, target, issues.issueOfPull);
+  const issue: number | null = findBaseIssue(header, target, issues.findIssueOfPull);
   return {
     issue: issue,
-    issueTitle: issue === null ? null : issues.titleOf(issue),
+    issueTitle: issue === null ? null : issues.findIssueTitle(issue),
     target: target === null || (target.kind === "issue" && issue !== null) ? null : target,
     status: header === null || header.status === "" ? null : statusOfRun({ status: "completed", conclusion: header.status }),
     started: header?.started ?? "",

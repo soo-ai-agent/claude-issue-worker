@@ -19,7 +19,7 @@ export interface ChatComposer {
   readonly failure: SendFailure;
 }
 
-function failureOf(error: Error | null): SendFailure {
+function getSendFailure(error: Error | null): SendFailure {
   if (error === null) {
     return { kind: "none" };
   }
@@ -40,5 +40,5 @@ export function useChatComposer(workspace: Workspace, threadId: string, onSent: 
     send.mutate({ workspace: workspace, threadId: threadId, prompt: prompt.trim() }, { onSuccess: finish });
   }
 
-  return { prompt: prompt, changePrompt: setPrompt, submit: submit, isSending: send.isPending, failure: failureOf(send.error) };
+  return { prompt: prompt, changePrompt: setPrompt, submit: submit, isSending: send.isPending, failure: getSendFailure(send.error) };
 }

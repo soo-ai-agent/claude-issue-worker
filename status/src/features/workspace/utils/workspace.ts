@@ -9,7 +9,7 @@ import type { WorkflowRun } from "@/types/github/workflow-run";
 // 실행 이름과 기록 폴더 경로에 그대로 들어가므로 다른 글자를 받지 않는다
 const NAME_PATTERN: RegExp = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
-export function workspaceProblem(workspace: Workspace, defaultBranch: string, baseBranch: string): string | null {
+export function findWorkspaceProblem(workspace: Workspace, defaultBranch: string, baseBranch: string): string | null {
   if (!NAME_PATTERN.test(workspace.name)) {
     return "이름은 영문 소문자, 숫자, - 로 40자 안에서 지어 주세요.";
   }
@@ -28,13 +28,13 @@ export function workspaceProblem(workspace: Workspace, defaultBranch: string, ba
   return null;
 }
 
-function isRunOf(run: WorkflowRun, workspaceName: string): boolean {
+function isWorkspaceRun(run: WorkflowRun, workspaceName: string): boolean {
   return run.display_title.startsWith(`claude-workspace ${workspaceName}/`);
 }
 
-export function busyRun(runs: readonly WorkflowRun[], workspaceName: string, threadId?: string): WorkflowRun | null {
+export function findBusyRun(runs: readonly WorkflowRun[], workspaceName: string, threadId?: string): WorkflowRun | null {
   return runs.find((run: WorkflowRun): boolean => run.status !== "completed" && (threadId === undefined
-    ? isRunOf(run, workspaceName)
+    ? isWorkspaceRun(run, workspaceName)
     : run.display_title === `claude-workspace ${workspaceName}/${threadId}`)) ?? null;
 }
 
@@ -57,12 +57,12 @@ export function hasRunningThread(threads: readonly Thread[], runs: readonly Work
   });
 }
 
-export function lostRuns(runs: readonly WorkflowRun[], workspaceName: string, threadId: string, turns: readonly Turn[]): WorkflowRun[] {
+export function getLostRuns(runs: readonly WorkflowRun[], workspaceName: string, threadId: string, turns: readonly Turn[]): WorkflowRun[] {
   return runs.filter((run: WorkflowRun): boolean => run.display_title === `claude-workspace ${workspaceName}/${threadId}`
     && run.status === "completed" && !turns.some((turn: Turn): boolean => turn.run === run.id));
 }
 
-export function newThreadId(now: number): string {
+export function makeThreadId(now: number): string {
   return now.toString(36);
 }
 
@@ -73,7 +73,7 @@ const DRAFT_LABELS: Record<string, string> = {
   "current-issue": "지금 이슈 내용",
 };
 
-export function turnMarkdown(text: string): string {
+export function makeTurnMarkdown(text: string): string {
   return text.replace(DRAFT_TAG_PATTERN, (_whole: string, closing: string, tag: string): string => (
     closing === "/" ? "\n\n---\n\n" : `\n\n---\n\n**${DRAFT_LABELS[tag]}**\n\n`
   ));

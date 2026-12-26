@@ -8,7 +8,7 @@ const GITHUB_PERMISSIONS: Readonly<Record<string, string>> = {
   secrets: "read",
 };
 
-export function githubTokenUrl(repository: string = REPOSITORY): string {
+export function getGithubTokenUrl(repository: string = REPOSITORY): string {
   const query: URLSearchParams = new URLSearchParams({
     name: "Claude dashboard",
     description: `${repository} 대시보드에서 쓰는 토큰`,
@@ -19,6 +19,6 @@ export function githubTokenUrl(repository: string = REPOSITORY): string {
   return `https://github.com/settings/personal-access-tokens/new?${query.toString()}`;
 }
 
-export function looksLikeGithubToken(text: string): boolean {
+export function hasGithubTokenShape(text: string): boolean {
   return /^(github_pat_|ghp_)\S+$/.test(text.trim());
 }

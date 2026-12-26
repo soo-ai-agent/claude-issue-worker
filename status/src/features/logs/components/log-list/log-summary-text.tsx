@@ -14,15 +14,15 @@ export function LogSummaryText({ summary, withHandoff }: LogSummaryTextProps): J
   if (summary === undefined) {
     return <span className={own.hint}>읽는 중</span>;
   }
-  if (summary === null || (!summary.did && !summary.handoff)) {
+  if (summary === null || (!summary.doneText && !summary.handoff)) {
     return <NoValue />;
   }
-  if (!summary.did) {
+  if (!summary.doneText) {
     return <span className={`${summary.fromLog ? "data " : ""}${own.resultCell}`} title={summary.handoff}>{summary.handoff}</span>;
   }
   return (
     <span className={list.did}>
-      <span className={list.didText} title={summary.did}>{summary.did}</span>
+      <span className={list.didText} title={summary.doneText}>{summary.doneText}</span>
       {withHandoff && summary.handoff && !summary.fromLog ? <span className={list.handoff}>{summary.handoff}</span> : null}
     </span>
   );

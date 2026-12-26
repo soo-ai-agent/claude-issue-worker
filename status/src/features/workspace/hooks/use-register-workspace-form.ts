@@ -1,8 +1,8 @@
 import { type FormEvent, useState } from "react";
 
 import type { ChangeWorkspaces } from "@/features/workspace/hooks/use-change-workspaces";
-import { workspaceProblem } from "@/features/workspace/utils/workspace";
-import { workspaceOfForm } from "@/features/workspace/utils/workspace-form";
+import { findWorkspaceProblem } from "@/features/workspace/utils/workspace";
+import { makeWorkspace } from "@/features/workspace/utils/workspace-form";
 import type { Workspace } from "@/types/workspace";
 
 export interface RegisterWorkspaceForm {
@@ -28,8 +28,8 @@ export function useRegisterWorkspaceForm(defaultBranch: string, baseBranch: stri
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    const workspace: Workspace = workspaceOfForm(name, branch, folder);
-    const found: string | null = workspaceProblem(workspace, defaultBranch, baseBranch);
+    const workspace: Workspace = makeWorkspace(name, branch, folder);
+    const found: string | null = findWorkspaceProblem(workspace, defaultBranch, baseBranch);
     setProblem(found);
     if (found === null) {
       change.register.mutate(workspace, { onSuccess: clearName });

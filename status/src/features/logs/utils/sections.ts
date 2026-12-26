@@ -24,7 +24,7 @@ export interface SectionTitle {
   readonly errorCount: number;
 }
 
-export function sectionTitleOf(section: LogSection): SectionTitle {
+export function makeSectionTitle(section: LogSection): SectionTitle {
   const stage: RegExpExecArray | null = STAGE_PATTERN.exec(section.title);
   return {
     stage: stage === null ? null : `${stage[1]}/${stage[2]}`,
@@ -35,7 +35,7 @@ export function sectionTitleOf(section: LogSection): SectionTitle {
 
 const REMOTE_PATTERN: RegExp = /^remote:\s*(.*)$/;
 
-export function tidyRemoteLines(lines: readonly LogLine[]): LogLine[] {
+export function removeRemoteNotices(lines: readonly LogLine[]): LogLine[] {
   return lines.flatMap((line: LogLine): LogLine[] => {
     const rest: string | undefined = REMOTE_PATTERN.exec(line.text)?.[1];
     if (rest === undefined) {
@@ -45,7 +45,7 @@ export function tidyRemoteLines(lines: readonly LogLine[]): LogLine[] {
   });
 }
 
-export function lineKind(line: LogLine): LineKind {
+export function getLineKind(line: LogLine): LineKind {
   const text: string = line.text;
   if (line.isError || text.startsWith("✖")) {
     return LineKind.ERROR;
@@ -71,7 +71,7 @@ export function lineKind(line: LogLine): LineKind {
   return /[✓✗]/.test(text) ? LineKind.DECISION : LineKind.PLAIN;
 }
 
-function blockTitle(kind: LineKind): string {
+function getBlockTitle(kind: LineKind): string {
   if (kind === LineKind.GIT) {
     return "git 출력";
   }
@@ -81,62 +81,62 @@ function blockTitle(kind: LineKind): string {
 interface OpenSection {
   title: string;
   readonly lines: LogLine[];
-  block: string;
+  blockKind: string;
 }
 
 export function splitSections(lines: readonly LogLine[]): LogSection[] {
   const sections: OpenSection[] = [];
-  let calls: number = 0;
+  let callCount: number = 0;
   for (const line of lines) {
-    const kind: LineKind = lineKind(line);
+    const kind: LineKind = getLineKind(line);
     const current: OpenSection | null = sections.at(-1) ?? null;
     // 채점 결과 「✅ 통과」도 ✅ 로 시작하므로 Claude 호출의 끝은 「✅ 완료」로만 본다
     const isDone: boolean = line.text.startsWith("✅ 완료");
     const isClaude: boolean = kind === LineKind.TOOL || kind === LineKind.SAID || isDone;
     if (kind === LineKind.SECTION) {
       const title: string = line.text.slice(3).trim();
-      sections.push({ title: title, lines: [line], block: STAGE_PATTERN.test(title) ? "stage" : "named" });
+      sections.push({ title: title, lines: [line], blockKind: STAGE_PATTERN.test(title) ? "stage" : "named" });
       continue;
     }
-    if (current?.block !== "claude" && line.text.startsWith("VERDICT:")) {
-      sections.push({ title: "보고서", lines: [line], block: current?.block === "stage" ? "stage" : "named" });
+    if (current?.blockKind !== "claude" && line.text.startsWith("VERDICT:")) {
+      sections.push({ title: "보고서", lines: [line], blockKind: current?.blockKind === "stage" ? "stage" : "named" });
       continue;
     }
-    if (current?.block === "stage") {
+    if (current?.blockKind === "stage") {
       current.lines.push(line);
       continue;
     }
-    if (current?.block === "claude") {
+    if (current?.blockKind === "claude") {
       current.lines.push(line);
       if (isDone) {
-        current.block = "closed";
+        current.blockKind = "closed";
       }
       continue;
     }
     if (isClaude) {
-      calls += 1;
-      if (current?.block === "named" && current.lines.length === 1) {
-        current.title = `${current.title} · Claude 호출 ${calls}`;
-        current.block = isDone ? "closed" : "claude";
+      callCount += 1;
+      if (current?.blockKind === "named" && current.lines.length === 1) {
+        current.title = `${current.title} · Claude 호출 ${callCount}`;
+        current.blockKind = isDone ? "closed" : "claude";
         current.lines.push(line);
       } else {
         // 단계 줄이 없던 옛 일꾼 로그는 계획 바로 다음 호출이 구현이다
-        const afterPlan: boolean = calls === 2 && sections.some((section: OpenSection): boolean => section.title.startsWith("계획"));
-        sections.push({ title: `${afterPlan ? "구현 · " : ""}Claude 호출 ${calls}`, lines: [line], block: isDone ? "closed" : "claude" });
+        const isAfterPlan: boolean = callCount === 2 && sections.some((section: OpenSection): boolean => section.title.startsWith("계획"));
+        sections.push({ title: `${isAfterPlan ? "구현 · " : ""}Claude 호출 ${callCount}`, lines: [line], blockKind: isDone ? "closed" : "claude" });
       }
       continue;
     }
-    const block: string = kind === LineKind.GIT || kind === LineKind.TEST ? kind : "plain";
-    if (current !== null && (line.text.trim() === "" || current.block === block || (current.block === "named" && block === "plain"))) {
+    const blockKind: string = kind === LineKind.GIT || kind === LineKind.TEST ? kind : "plain";
+    if (current !== null && (line.text.trim() === "" || current.blockKind === blockKind || (current.blockKind === "named" && blockKind === "plain"))) {
       current.lines.push(line);
       continue;
     }
-    sections.push({ title: blockTitle(kind === LineKind.GIT || kind === LineKind.TEST ? kind : LineKind.PLAIN), lines: [line], block: block });
+    sections.push({ title: getBlockTitle(kind === LineKind.GIT || kind === LineKind.TEST ? kind : LineKind.PLAIN), lines: [line], blockKind: blockKind });
   }
   return sections.map((section: OpenSection): LogSection => ({ title: section.title, lines: section.lines }));
 }
 
-export function lastSections(sections: readonly LogSection[], max: number): LogSection[] {
+export function pickLastSections(sections: readonly LogSection[], max: number): LogSection[] {
   const picked: LogSection[] = [];
   let left: number = max;
   for (let index: number = sections.length - 1; index >= 0 && left > 0; index -= 1) {

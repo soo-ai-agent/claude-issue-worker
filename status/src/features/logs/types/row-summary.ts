@@ -1,5 +1,5 @@
 import type { LogSummary } from "@/features/logs/types/log-summary";
 
 export interface RowSummary extends LogSummary {
-  readonly did: string;
+  readonly doneText: string;
 }

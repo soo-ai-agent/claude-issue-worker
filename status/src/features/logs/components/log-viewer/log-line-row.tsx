@@ -1,7 +1,7 @@
 import { type JSX, memo, type NamedExoticComponent } from "react";
 
 import type { LogLine } from "@/features/logs/types/log-line";
-import { lineKind } from "@/features/logs/utils/sections";
+import { getLineKind } from "@/features/logs/utils/sections";
 import styles from "@/features/logs/components/logs.module.css";
 
 const URL_LINE_PATTERN: RegExp = /^https?:\/\/\S+$/;
@@ -12,7 +12,7 @@ interface LogLineRowProps {
 
 export const LogLineRow: NamedExoticComponent<LogLineRowProps> = memo(function LogLineRow({ line }: LogLineRowProps): JSX.Element {
   return (
-    <div className={styles.line} data-kind={lineKind(line)}>
+    <div className={styles.line} data-kind={getLineKind(line)}>
       <span className={styles.number} aria-hidden="true">{line.number}</span>
       <span className={styles.mark} aria-hidden="true">{line.isError ? "!" : ""}</span>
       <span className={styles.text} title={line.text}>
