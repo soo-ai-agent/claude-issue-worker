@@ -11,7 +11,7 @@ try {
 } catch {
   throw new Error("typescript 가 없어요. 먼저 받으세요: npm install --prefix /tmp --no-save --no-package-lock --ignore-scripts --no-audit --no-fund typescript@5.9.3 (엔진이 /tmp 밖에 있으면 NODE_PATH=/tmp/node_modules 를 붙여 돌리세요)");
 }
-const { impact, format, graph } = require("./impact.js");
+const { findImpact, formatImpact, makeImportGraph } = require("./impact.js");
 const SCRIPT = path.join(__dirname, "impact.js");
 const BASE = fs.mkdtempSync(path.join(os.tmpdir(), "impact-"));
 test.after(() => fs.rmSync(BASE, { recursive: true, force: true }));
@@ -39,7 +39,7 @@ const CHAIN = {
 };
 
 test("a ← b ← b.test 를 홉마다 세고 complete 로 답한다", () => {
-  const result = impact(repo(CHAIN), ["a.ts"]);
+  const result = findImpact(repo(CHAIN), ["a.ts"]);
   assert.deepStrictEqual(result.hops, [{ hop: 1, files: 1, tests: 0, total: 1 }, { hop: 2, files: 1, tests: 1, total: 2 }]);
   assert.deepStrictEqual(result.files, [{ path: "b.ts", hop: 1, test: false }, { path: "b.test.ts", hop: 2, test: true }]);
   assert.strictEqual(result.coverage, "complete");
@@ -53,10 +53,10 @@ test("결정 1: 풀린 파일이 git 목록에 없으면 간선이 아니라 못
     "dist/out.d.ts": "export declare const out: number;",
     "c.ts": 'import { out } from "./dist/out"; out;',
   });
-  const result = impact(root, ["a.ts"]);
+  const result = findImpact(root, ["a.ts"]);
   assert.strictEqual(result.coverage, "partial");
   assert.deepStrictEqual(result.unresolved, [{ from: "c.ts", spec: "./dist/out" }]);
-  assert.strictEqual(impact(root, ["dist/out.d.ts"]).total, 0);
+  assert.strictEqual(findImpact(root, ["dist/out.d.ts"]).total, 0);
 });
 
 test("결정 2: /// <reference path> 도 간선이고, 바뀐 파일에 .d.ts 나 JS/TS 밖 파일이 있으면 complete 가 아니다", () => {
@@ -66,29 +66,29 @@ test("결정 2: /// <reference path> 도 간선이고, 바뀐 파일에 .d.ts �
     "README.md": "# 안내",
     "schema.sql": "select 1;",
   });
-  const declaration = impact(root, ["types.d.ts"]);
+  const declaration = findImpact(root, ["types.d.ts"]);
   assert.deepStrictEqual(names(declaration), ["main.ts"]);
   assert.strictEqual(declaration.coverage, "partial");
   assert.match(declaration.reasons.join(), /\.d\.ts/);
-  const foreign = impact(root, ["main.ts", "schema.sql"]);
+  const foreign = findImpact(root, ["main.ts", "schema.sql"]);
   assert.strictEqual(foreign.coverage, "partial");
   assert.deepStrictEqual(foreign.skipped, [{ path: "schema.sql", reason: "unsupported" }]);
-  const doc = impact(root, ["main.ts", "README.md"]);
+  const doc = findImpact(root, ["main.ts", "README.md"]);
   assert.strictEqual(doc.coverage, "complete");
   assert.deepStrictEqual(doc.skipped, [{ path: "README.md", reason: "doc" }]);
-  assert.strictEqual(impact(root, ["main.ts"]).coverage, "complete");
+  assert.strictEqual(findImpact(root, ["main.ts"]).coverage, "complete");
 });
 
 test("결정 3: 첫 줄은 사람이 읽는 요약, 둘째 줄은 기계가 읽는 상태다", () => {
   const root = repo({ ...CHAIN, "notes.py": "" });
-  const complete = format(impact(root, ["a.ts"])).split("\n");
+  const complete = formatImpact(findImpact(root, ["a.ts"])).split("\n");
   assert.strictEqual(complete[0], "바뀐 파일 1개 중 추적한 것 1개 → 영향 2개 (테스트 1개) · 2단계 · 빠진 것 없음");
   assert.strictEqual(complete[1], "상태: complete");
   assert.ok(complete.includes("- 2홉 b.test.ts (테스트)"));
-  const partial = format(impact(root, ["a.ts", "notes.py"])).split("\n");
+  const partial = formatImpact(findImpact(root, ["a.ts", "notes.py"])).split("\n");
   assert.strictEqual(partial[0], "바뀐 파일 2개 중 추적한 것 1개 → 영향 2개 (테스트 1개) · 2단계 · 빠졌을 수 있음");
   assert.strictEqual(partial[1], "상태: partial");
-  const truncated = format(impact(root, ["a.ts"], { maxFiles: 0 })).split("\n");
+  const truncated = formatImpact(findImpact(root, ["a.ts"], { maxFiles: 0 })).split("\n");
   assert.match(truncated[0], /· 목록 잘림$/);
   assert.strictEqual(truncated[1], "상태: truncated");
 });
@@ -102,7 +102,7 @@ test("결정 4: Vite 꼴(files: [] + references)에서 참조된 설정의 paths
     "src/a.ts": "export const a = 1;",
     "src/deep/b.ts": 'import { a } from "@/a"; a;',
   });
-  const result = impact(root, ["src/a.ts"]);
+  const result = findImpact(root, ["src/a.ts"]);
   assert.deepStrictEqual(names(result), ["src/deep/b.ts"]);
   assert.strictEqual(result.coverage, "complete");
 });
@@ -115,16 +115,16 @@ test("결정 5: 테스트 파일은 제한과 따로 전부 싣고, --cursor 가
     "d.ts": 'import "./c";',
     "d.test.ts": 'import "./d";',
   });
-  const first = impact(root, ["a.ts"], { maxFiles: 1 });
+  const first = findImpact(root, ["a.ts"], { maxFiles: 1 });
   assert.deepStrictEqual(names(first), ["b.ts", "d.test.ts"]);
   assert.strictEqual(first.coverage, "truncated");
   assert.strictEqual(first.cursor, 1);
   assert.deepStrictEqual([first.total, first.tests, first.hops.length], [4, 1, 3]);
-  const second = impact(root, ["a.ts"], { maxFiles: 1, cursor: 1 });
+  const second = findImpact(root, ["a.ts"], { maxFiles: 1, cursor: 1 });
   assert.deepStrictEqual(names(second), ["c.ts", "d.test.ts"]);
   assert.strictEqual(second.cursor, 2);
   assert.deepStrictEqual([second.total, second.tests, second.hops.length], [4, 1, 3]);
-  const last = impact(root, ["a.ts"], { maxFiles: 1, cursor: 2 });
+  const last = findImpact(root, ["a.ts"], { maxFiles: 1, cursor: 2 });
   assert.deepStrictEqual(names(last), ["d.ts", "d.test.ts"]);
   assert.deepStrictEqual([last.cursor, last.coverage], [null, "complete"]);
 });
@@ -139,7 +139,7 @@ test("결정 9: 해석 캐시를 써서 같은 폴더의 같은 import 를 두 �
       return original(file, ...rest);
     };
     try {
-      impact(root, ["target.ts"]);
+      findImpact(root, ["target.ts"]);
     } finally {
       fs.lstatSync = original;
     }
@@ -152,7 +152,7 @@ test("결정 9: 해석 캐시를 써서 같은 폴더의 같은 import 를 두 �
 });
 
 test("결정 10: 통계 줄에 typescript 버전을 찍는다", () => {
-  const text = format(impact(repo(CHAIN), ["a.ts"]));
+  const text = formatImpact(findImpact(repo(CHAIN), ["a.ts"]));
   assert.ok(text.endsWith(`훑은 파일 3개, 간선 2개, typescript ${ts.version}\n`));
 });
 
@@ -167,14 +167,14 @@ test("결정 11: ? 뒤를 떼고, 패키지 이름 부분만 비교하고, node_
     "vendor/node_modules/dep/index.js": 'require("../../../a");',
   };
   const root = repo(files);
-  assert.deepStrictEqual(names(impact(root, ["icon.svg"])), ["view.tsx"]);
-  const clean = impact(root, ["a.ts"]);
+  assert.deepStrictEqual(names(findImpact(root, ["icon.svg"])), ["view.tsx"]);
+  const clean = findImpact(root, ["a.ts"]);
   assert.deepStrictEqual([clean.total, clean.coverage, clean.unresolvedCount], [0, "complete", 0]);
   assert.strictEqual(clean.scanned, 2);
 
-  const sub = impact(repo({ ...files, "other.ts": 'import "@x/y/sub";' }), ["a.ts"]);
+  const sub = findImpact(repo({ ...files, "other.ts": 'import "@x/y/sub";' }), ["a.ts"]);
   assert.deepStrictEqual(sub.unresolved, [{ from: "other.ts", spec: "@x/y/sub" }]);
-  const mdx = impact(repo({ ...files, "doc.mdx": 'import { a } from "./a"' }), ["a.ts"]);
+  const mdx = findImpact(repo({ ...files, "doc.mdx": 'import { a } from "./a"' }), ["a.ts"]);
   assert.strictEqual(mdx.coverage, "partial");
   assert.match(mdx.reasons.join(), /\.mdx/);
 });
@@ -243,14 +243,14 @@ test("결정 12: --json 인자는 없다. IMPACT_JSON_FILE 환경변수가 있�
 
 test("결정 13: 변수 동적 import 는 영향 집합 밖 파일의 것만 partial 로 센다", () => {
   const dynamic = 'export const load = (name: string) => import(name);';
-  const outside = impact(repo({ ...CHAIN, "loader.ts": dynamic }), ["a.ts"]);
+  const outside = findImpact(repo({ ...CHAIN, "loader.ts": dynamic }), ["a.ts"]);
   assert.strictEqual(outside.coverage, "partial");
   assert.deepStrictEqual(outside.unresolved, [{ from: "loader.ts", spec: "(동적)" }]);
-  const inSet = impact(repo({ ...CHAIN, "b.ts": `import "./a"; ${dynamic}` }), ["a.ts"]);
+  const inSet = findImpact(repo({ ...CHAIN, "b.ts": `import "./a"; ${dynamic}` }), ["a.ts"]);
   assert.strictEqual(inSet.coverage, "complete");
-  const literal = impact(repo({ ...CHAIN, "lazy.ts": 'export const load = () => import("./a"); const glob = import.meta.glob("./*.ts");' }), ["b.ts"]);
+  const literal = findImpact(repo({ ...CHAIN, "lazy.ts": 'export const load = () => import("./a"); const glob = import.meta.glob("./*.ts");' }), ["b.ts"]);
   assert.strictEqual(literal.coverage, "partial");
-  assert.deepStrictEqual(names(impact(repo({ ...CHAIN, "lazy.ts": 'export const load = () => import("./a");' }), ["a.ts"])), ["b.ts", "lazy.ts", "b.test.ts"]);
+  assert.deepStrictEqual(names(findImpact(repo({ ...CHAIN, "lazy.ts": 'export const load = () => import("./a");' }), ["a.ts"])), ["b.ts", "lazy.ts", "b.test.ts"]);
 });
 
 test("결정 14: typescript 에 5.x API 가 없으면 종료 코드 2 다", () => {
@@ -283,8 +283,8 @@ test("paths 별칭과 별칭으로 가져온 CSS 가 간선이 된다", () => {
     "src/b.tsx": 'import { a } from "@/a"; import "@/a.css"; a;',
     "src/c.ts": 'import "@/missing.css";',
   });
-  assert.deepStrictEqual(names(impact(root, ["src/a.ts"])), ["src/b.tsx"]);
-  const css = impact(root, ["src/a.css"]);
+  assert.deepStrictEqual(names(findImpact(root, ["src/a.ts"])), ["src/b.tsx"]);
+  const css = findImpact(root, ["src/a.css"]);
   assert.deepStrictEqual(names(css), ["src/b.tsx"]);
   assert.deepStrictEqual(css.unresolved, [{ from: "src/c.ts", spec: "@/missing.css" }]);
 });
@@ -295,14 +295,14 @@ test("package.json 에 있는 패키지는 node_modules 없이도 빠지고, 없
     "a.ts": "export const a = 1;",
     "b.ts": 'import React from "react"; import fs from "node:fs"; import path from "path"; React; fs; path;',
   };
-  assert.strictEqual(impact(repo(files), ["a.ts"]).coverage, "complete");
-  const unknown = impact(repo({ ...files, "c.ts": 'import "mystery";' }), ["a.ts"]);
+  assert.strictEqual(findImpact(repo(files), ["a.ts"]).coverage, "complete");
+  const unknown = findImpact(repo({ ...files, "c.ts": 'import "mystery";' }), ["a.ts"]);
   assert.strictEqual(unknown.coverage, "partial");
   assert.deepStrictEqual(unknown.unresolved, [{ from: "c.ts", spec: "mystery" }]);
 });
 
 test("저장소 안 다른 패키지 이름은 dependencies 에 있어도 partial 이다", () => {
-  const result = impact(repo({
+  const result = findImpact(repo({
     "package.json": '{ "name": "root", "dependencies": { "@x/y": "workspace:*" } }',
     "packages/y/package.json": '{ "name": "@x/y" }',
     "packages/y/src/index.ts": "export const y = 1;",
@@ -314,23 +314,23 @@ test("저장소 안 다른 패키지 이름은 dependencies 에 있어도 partia
 });
 
 test("영향 집합 안 파일의 못 찾은 길은 partial 을 만들지 않는다", () => {
-  const result = impact(repo({ ...CHAIN, "b.ts": 'import "./a"; import "mystery";' }), ["a.ts"]);
+  const result = findImpact(repo({ ...CHAIN, "b.ts": 'import "./a"; import "mystery";' }), ["a.ts"]);
   assert.deepStrictEqual([result.coverage, result.unresolvedCount], ["complete", 0]);
 });
 
 test("tsconfig 를 못 읽으면 partial 이고, 바뀐 파일에 tsconfig.json 이 있어도 partial 이다", () => {
-  const broken = impact(repo({ ...CHAIN, "tsconfig.json": '{ "extends": "@nowhere/tsconfig/base.json" }' }), ["a.ts"]);
+  const broken = findImpact(repo({ ...CHAIN, "tsconfig.json": '{ "extends": "@nowhere/tsconfig/base.json" }' }), ["a.ts"]);
   assert.strictEqual(broken.coverage, "partial");
   assert.match(broken.reasons.join(), /tsconfig 1개를 온전히 읽지 못했다/);
   const root = repo({ ...CHAIN, "tsconfig.json": "{}" });
-  assert.strictEqual(impact(root, ["a.ts"]).coverage, "complete");
-  const changed = impact(root, ["a.ts", "tsconfig.json"]);
+  assert.strictEqual(findImpact(root, ["a.ts"]).coverage, "complete");
+  const changed = findImpact(root, ["a.ts", "tsconfig.json"]);
   assert.strictEqual(changed.coverage, "partial");
   assert.match(changed.reasons.join(), /해석 설정/);
 });
 
 test(".vue 파일이 있으면 partial 이다", () => {
-  const result = impact(repo({ ...CHAIN, "App.vue": '<script setup>import "./a"</script>' }), ["a.ts"]);
+  const result = findImpact(repo({ ...CHAIN, "App.vue": '<script setup>import "./a"</script>' }), ["a.ts"]);
   assert.strictEqual(result.coverage, "partial");
 });
 
@@ -349,7 +349,7 @@ test("루트 밖을 가리키는 심볼릭 링크, paths, ../ 입력은 간선�
     "viaDots.ts": `import "${path.relative(BASE, outside).replace(/^/, "../")}/secret";`,
   });
   const input = path.relative(root, path.join(outside, "secret.ts"));
-  const result = impact(root, [input, "link.ts", "linked/secret.ts", "a.ts"]);
+  const result = findImpact(root, [input, "link.ts", "linked/secret.ts", "a.ts"]);
   assert.strictEqual(result.total, 0);
   assert.deepStrictEqual(result.skipped, [
     { path: input, reason: "outside" },
@@ -358,7 +358,7 @@ test("루트 밖을 가리키는 심볼릭 링크, paths, ../ 입력은 간선�
   ]);
   assert.strictEqual(result.coverage, "partial");
   assert.deepStrictEqual(result.unresolved.map((item) => item.from).sort(), ["viaDir.ts", "viaDots.ts", "viaLink.ts", "viaPaths.ts", "viaPaths.ts"]);
-  const text = format(result);
+  const text = formatImpact(result);
   assert.doesNotMatch(text.replace(/^- \S+ → .*$/gm, ""), /secret|outside-/);
 });
 
@@ -369,12 +369,12 @@ test("줄바꿈이나 백틱이 든 파일 이름은 hidden 으로만 센다", (
     "tick`.ts": 'import "./a";',
     "after.ts": 'import "./tick`";',
   });
-  const result = impact(root, ["a.ts"]);
+  const result = findImpact(root, ["a.ts"]);
   assert.strictEqual(result.hidden, 2);
   assert.deepStrictEqual(names(result), ["b.ts", "after.ts", "b.test.ts"]);
   assert.strictEqual(result.total, 3);
   assert.strictEqual(result.coverage, "partial");
-  assert.doesNotMatch(format(result), /리뷰 규칙|`/);
+  assert.doesNotMatch(formatImpact(result), /리뷰 규칙|`/);
 });
 
 test("추적하지 않는 새 파일도 영향 목록에 들고, 지워진 파일은 건너뛴다", () => {
@@ -382,14 +382,14 @@ test("추적하지 않는 새 파일도 영향 목록에 들고, 지워진 파�
   execFileSync("git", ["add", "-A"], { cwd: root });
   fs.writeFileSync(path.join(root, "fresh.ts"), 'import "./a";');
   fs.rmSync(path.join(root, "b.test.ts"));
-  const result = impact(root, ["a.ts", "b.test.ts"]);
+  const result = findImpact(root, ["a.ts", "b.test.ts"]);
   assert.deepStrictEqual(names(result), ["b.ts", "fresh.ts"]);
   assert.deepStrictEqual(result.skipped, [{ path: "b.test.ts", reason: "untracked" }]);
 });
 
 test("partial 이면 못 찾은 길을 싣고, 제한을 넘는 것은 건수만 적는다", () => {
   const root = repo({ ...CHAIN, "c.ts": 'import "one"; import "two"; import "three";' });
-  const text = format(impact(root, ["a.ts"], { maxUnresolved: 2 }));
+  const text = formatImpact(findImpact(root, ["a.ts"], { maxUnresolved: 2 }));
   assert.match(text, /^빠진 파일이 있을 수 있다: 풀지 못한 import 3건\.$/m);
   assert.match(text, /^못 찾은 길:\n- c\.ts → "one"\n- c\.ts → "two"\n- 그 밖에 1건$/m);
 });
@@ -403,7 +403,7 @@ test("루트 밖 node_modules 로 풀리는 import 는 외부 라이브러리가
   execFileSync("git", ["init", "-q", root]);
   fs.writeFileSync(path.join(root, "a.js"), "module.exports = 1;");
   fs.writeFileSync(path.join(root, "b.js"), 'require("dep");');
-  const result = impact(root, ["a.js"]);
+  const result = findImpact(root, ["a.js"]);
   assert.deepStrictEqual(result.unresolved, [{ from: "b.js", spec: "dep" }]);
 });
 
@@ -413,7 +413,7 @@ test("export * as ns from 도 간선이다", () => {
     "ns.ts": 'export * as ns from "./b";',
     "types.ts": 'export type * as T from "./b";',
   });
-  const result = impact(root, ["b.ts"]);
+  const result = findImpact(root, ["b.ts"]);
   assert.deepStrictEqual(names(result), ["ns.ts", "types.ts"]);
   assert.strictEqual(result.coverage, "complete");
 });
@@ -428,9 +428,9 @@ test(".d.ts 로 풀리는 import 는 짝이 되는 구현 파일에도 선을 �
     "types.d.ts": "export type T = 1;",
     "d.ts": 'import type { T } from "./types"; export type U = T;',
   });
-  assert.deepStrictEqual(names(impact(pair, ["lib.js"])), ["a.ts", "b.ts", "c.js"]);
-  assert.deepStrictEqual(names(impact(pair, ["lib.d.ts"])), ["a.ts", "b.ts", "c.js"]);
-  assert.strictEqual(impact(pair, ["lib.js"]).coverage, "complete");
+  assert.deepStrictEqual(names(findImpact(pair, ["lib.js"])), ["a.ts", "b.ts", "c.js"]);
+  assert.deepStrictEqual(names(findImpact(pair, ["lib.d.ts"])), ["a.ts", "b.ts", "c.js"]);
+  assert.strictEqual(findImpact(pair, ["lib.js"]).coverage, "complete");
 
   const workspace = repo({
     ".gitignore": "node_modules\n",
@@ -440,7 +440,7 @@ test(".d.ts 로 풀리는 import 는 짝이 되는 구현 파일에도 선을 �
     "packages/app/a.ts": 'import { x } from "@acme/ui"; x;',
     "node_modules/@acme/ui": { link: "../../packages/ui" },
   });
-  assert.deepStrictEqual(names(impact(workspace, ["packages/ui/src/index.js"])), ["packages/app/a.ts"]);
+  assert.deepStrictEqual(names(findImpact(workspace, ["packages/ui/src/index.js"])), ["packages/app/a.ts"]);
 });
 
 test("참조된 다른 패키지의 paths 는 빌리지 않고 자기 설정의 paths 로 푼다", () => {
@@ -452,8 +452,8 @@ test("참조된 다른 패키지의 paths 는 빌리지 않고 자기 설정의 
     "packages/shared/src/util.ts": "export const u = 2;",
     "packages/app/src/util.test.ts": 'import { u } from "@/util"; u;',
   });
-  assert.deepStrictEqual(names(impact(root, ["packages/app/src/util.ts"])), ["packages/app/src/util.test.ts"]);
-  assert.strictEqual(impact(root, ["packages/shared/src/util.ts"]).total, 0);
+  assert.deepStrictEqual(names(findImpact(root, ["packages/app/src/util.ts"])), ["packages/app/src/util.test.ts"]);
+  assert.strictEqual(findImpact(root, ["packages/shared/src/util.ts"]).total, 0);
 });
 
 test("문자열로 시작하는 동적 import 와 module.require, createRequire 는 partial 이다", () => {
@@ -464,7 +464,7 @@ test("문자열로 시작하는 동적 import 와 module.require, createRequire 
     ["create.mjs", 'import { createRequire } from "node:module"; export const r = createRequire(import.meta.url);'],
   ]) {
     const root = repo({ "locales/index.ts": "export {};", "locales/en.ts": "export default {};", [name]: text });
-    const result = impact(root, ["locales/en.ts"]);
+    const result = findImpact(root, ["locales/en.ts"]);
     assert.strictEqual(result.coverage, "partial", name);
     assert.deepStrictEqual(result.unresolved, [{ from: name, spec: "(동적)" }], name);
   }
@@ -479,7 +479,7 @@ test("정규식이나 JSX 의 백틱 뒤에 온 require() / import() 와 JSDoc �
     "jsx.tsx": 'import React from "react";\nexport const A = () => <p>Use ` here</p>;\nexport const P = React.lazy(() => import("./Page"));\n',
     "doc.js": '/** @type {import("./b").T} */\nlet value;\n',
   });
-  const result = impact(root, ["b.js", "Page.tsx"]);
+  const result = findImpact(root, ["b.js", "Page.tsx"]);
   assert.deepStrictEqual(names(result), ["doc.js", "jsx.tsx", "regex.js"]);
   assert.strictEqual(result.coverage, "complete");
 });
@@ -491,7 +491,7 @@ test("file: 로 저장소 안을 가리키는 의존성은 외부 라이브러�
     "ui/index.js": "exports.x = 1;",
     "a.js": 'require("ui"); require("left-pad");',
   });
-  const result = impact(root, ["ui/index.js"]);
+  const result = findImpact(root, ["ui/index.js"]);
   assert.strictEqual(result.coverage, "partial");
   assert.deepStrictEqual(result.unresolved, [{ from: "a.js", spec: "ui" }]);
 });
@@ -513,17 +513,17 @@ test("테스트 표시: 보조 폴더는 빼고 cy, e2e, _test, spec/ 은 넣는
     "src/__tests__/b.ts": 'import "../../b";',
     "src/__tests__/fixtures/data.ts": 'import "../../../b";',
   });
-  const marked = impact(root, ["b.ts"]).files.filter((file) => file.test).map((file) => file.path);
+  const marked = findImpact(root, ["b.ts"]).files.filter((file) => file.test).map((file) => file.path);
   assert.deepStrictEqual(marked, ["b.cy.ts", "b_test.ts", "e2e/login.e2e.ts", "packages/ui/test/button.js", "spec/b.ts",
     "src/__tests__/b.ts", "tests/unit/b.ts"]);
 });
 
 test("--cursor 가 목록 끝을 넘으면 처음 묶음으로 돌아간다", () => {
   const root = repo({ "b.ts": "export {};", "a1.ts": 'import "./b";', "a2.ts": 'import "./b";' });
-  const result = impact(root, ["b.ts"], { cursor: 500 });
+  const result = findImpact(root, ["b.ts"], { cursor: 500 });
   assert.deepStrictEqual(names(result), ["a1.ts", "a2.ts"]);
   assert.strictEqual(result.offset, 0);
-  assert.doesNotMatch(format(result), /번째만 실었다/);
+  assert.doesNotMatch(formatImpact(result), /번째만 실었다/);
 });
 
 test("전역 스크립트 .ts 나 declare global 이 든 파일이 바뀌면 partial 이다", () => {
@@ -534,11 +534,11 @@ test("전역 스크립트 .ts 나 declare global 이 든 파일이 바뀌면 par
     "a.ts": "console.log(VERSION, window.foo);\nexport {};",
   });
   for (const file of ["globals.ts", "env.ts"]) {
-    const result = impact(root, [file]);
+    const result = findImpact(root, [file]);
     assert.strictEqual(result.coverage, "partial", file);
     assert.match(result.reasons.join(), /전역 선언/, file);
   }
-  assert.strictEqual(impact(root, ["plain.ts"]).coverage, "complete");
+  assert.strictEqual(findImpact(root, ["plain.ts"]).coverage, "complete");
 });
 
 test("tsconfig 의 extends, references, include 는 심볼릭 링크와 저장소 밖을 읽지 않는다", () => {
@@ -566,7 +566,7 @@ test("tsconfig 의 extends, references, include 는 심볼릭 링크와 저장�
         "a.ts": "export const a = 1;",
         "b.ts": 'import { a } from "./a"; a;',
       });
-      const result = impact(root, ["a.ts"]);
+      const result = findImpact(root, ["a.ts"]);
       assert.deepStrictEqual(names(result), ["b.ts"], config);
       assert.strictEqual(result.coverage, "partial", config);
       assert.match(result.reasons.join(), /tsconfig 1개를 온전히 읽지 못했다/, config);
@@ -577,7 +577,7 @@ test("tsconfig 의 extends, references, include 는 심볼릭 링크와 저장�
       "out": { link: outside },
       "src/a.ts": "export const a = 1;",
     });
-    assert.strictEqual(impact(root, ["src/a.ts"]).coverage, "complete");
+    assert.strictEqual(findImpact(root, ["src/a.ts"]).coverage, "complete");
   } finally {
     fs.readFileSync = original;
   }
@@ -591,11 +591,11 @@ test("테스트 줄에도 한도가 있고, 넘으면 truncated 다", () => {
     files[`t${i}.test.ts`] = 'import "./a";';
   }
   const root = repo(files);
-  const result = impact(root, ["a.ts"], { maxTests: 2 });
+  const result = findImpact(root, ["a.ts"], { maxTests: 2 });
   assert.deepStrictEqual(names(result), ["b.ts", "t0.test.ts", "t1.test.ts"]);
   assert.deepStrictEqual([result.tests, result.testsShown, result.coverage], [5, 2, "truncated"]);
-  assert.match(format(result), /^테스트 5개 중 가까운 2개만 실었다/m);
-  assert.strictEqual(impact(root, ["a.ts"]).coverage, "complete");
+  assert.match(formatImpact(result), /^테스트 5개 중 가까운 2개만 실었다/m);
+  assert.strictEqual(findImpact(root, ["a.ts"]).coverage, "complete");
 });
 
 test("못 찾은 길의 import 문자열과 파일 이름은 줄 구분 문자, 방향 뒤집기, HTML 주석, 긴 글을 싣지 않는다", () => {
@@ -607,10 +607,10 @@ test("못 찾은 길의 import 문자열과 파일 이름은 줄 구분 문자, 
     [`${"x".repeat(201)}.ts`]: 'import "./a";',
     "ok.ts": 'import "./a";',
   });
-  const result = impact(root, ["a.ts"]);
+  const result = findImpact(root, ["a.ts"]);
   assert.deepStrictEqual(names(result), ["ok.ts"]);
   assert.strictEqual(result.hidden, 3);
-  const text = format(result);
+  const text = formatImpact(result);
   assert.doesNotMatch(text, /[\u0085\u2028\u202e]|<!--|VERDICT|x{201}/);
   assert.strictEqual(text.match(/^- c\.ts → \(싣지 않은 문자열\)$/gm).length, 2);
   assert.match(text, /^- c\.ts → "plain-missing"$/m);
@@ -628,7 +628,7 @@ test("계산 중 오류는 스택 없이 한 줄로 알리고 1 로 끝난다", 
 });
 
 test("표: 파일을 번호로 가리키고, 누가 import 하는지와 테스트 표시를 싣는다", () => {
-  const table = graph(repo({ ...CHAIN, "style.css": "a{}", "c.ts": 'import "./style.css"; import "./none";', "README.md": "글" }));
+  const table = makeImportGraph(repo({ ...CHAIN, "style.css": "a{}", "c.ts": 'import "./style.css"; import "./none";', "README.md": "글" }));
   assert.deepStrictEqual(table.files, ["a.ts", "b.test.ts", "b.ts", "c.ts", "style.css"]);
   assert.deepStrictEqual(table.importers, [[2], [], [1], [], [3]]);
   assert.deepStrictEqual(table.tests, [1]);
@@ -637,13 +637,13 @@ test("표: 파일을 번호로 가리키고, 누가 import 하는지와 테스�
 });
 
 test("표: 못 푼 import 는 파일마다 건수로 싣는다", () => {
-  const table = graph(repo({ ...CHAIN, "c.ts": 'import "./none"; import "./gone"; import "./a";', "d.ts": 'import "./missing";' }));
+  const table = makeImportGraph(repo({ ...CHAIN, "c.ts": 'import "./none"; import "./gone"; import "./a";', "d.ts": 'import "./missing";' }));
   assert.deepStrictEqual(table.files, ["a.ts", "b.test.ts", "b.ts", "c.ts", "d.ts"]);
   assert.deepStrictEqual(table.unresolved, [[3, 2], [4, 1]]);
 });
 
 test("표: 전역 선언 파일과 이름이 위험한 파일을 따로 센다", () => {
-  const table = graph(repo({ ...CHAIN, "types.d.ts": "declare const g: number;", "bad`name.ts": 'import "./a";' }));
+  const table = makeImportGraph(repo({ ...CHAIN, "types.d.ts": "declare const g: number;", "bad`name.ts": 'import "./a";' }));
   assert.deepStrictEqual(table.files, ["a.ts", "b.test.ts", "b.ts", "types.d.ts"]);
   assert.deepStrictEqual(table.ambient, [3]);
   assert.strictEqual(table.hidden, 1);
@@ -651,7 +651,7 @@ test("표: 전역 선언 파일과 이름이 위험한 파일을 따로 센다",
 });
 
 test("표: 한도를 넘으면 표 없이 넘었다는 것만 싣는다", () => {
-  const table = graph(repo(CHAIN), { maxFiles: 2 });
+  const table = makeImportGraph(repo(CHAIN), { maxFiles: 2 });
   assert.deepStrictEqual(Object.keys(table).sort(), ["edges", "scanned", "tooLarge", "tsVersion", "version"]);
   assert.strictEqual(table.tooLarge, true);
 });

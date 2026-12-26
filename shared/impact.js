@@ -5,353 +5,453 @@ const path = require("path");
 const { execFileSync } = require("child_process");
 const { builtinModules } = require("module");
 
-let ts = null;
-try {
-  ts = require("typescript");
-} catch {}
-// ponytail: matchFiles 는 내부 API 다. typescript 가 이 함수를 빼면 종료 코드 2(미지원)로 꺼진다
-const supported = Boolean(ts) && ["preProcessFile", "resolveModuleName", "matchFiles"].every((name) => typeof ts[name] === "function");
-
-const CODE = /\.[cm]?[jt]sx?$/;
-const DECLARATION = /\.d\.[cm]?ts$/;
-const UNPARSED = /\.(vue|svelte|astro|mdx)$/;
-const TEST_NAME = /(\.(test|spec|cy|e2e)|_test)\.[cm]?[jt]sx?$/;
-const TEST_DIR = /(^|\/)(tests?|spec)\//;
-const TEST_HELPER_DIR = /(^|\/)(fixtures?|helpers?|mocks?|__mocks__|utils?|support)\//;
-const isTest = (file) => TEST_NAME.test(file) || (!TEST_HELPER_DIR.test(file)
-  && (/(^|\/)__tests__\//.test(file) || (TEST_DIR.test(file) && !/(^|\/)src\//.test(file))));
-const CONFIG = /(^|\/)(tsconfig[^/]*\.json|jsconfig\.json|package\.json)$/;
-// 저장소의 글이 프롬프트의 절 제목, 코드 울타리, 코멘트 표식을 흉내 내지 못하게 막는다
-const UNSAFE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069`]|<!--|^.{201}/s;
-const DYNAMIC = /(?<![\w$])(?:import|require)\s*\(\s*(?:[^"'`\s)]|`[^`]*\$\{|(["'])[^"'\n]*\1\s*[^\s),])|import\.meta\.glob\s*\(|require\.context\s*\(|createRequire\s*\(/;
-const LITERAL = /(?<![\w$])(?:import|require)\s*\(\s*["']([^"'\n]+)["']\s*[),]|\bexport\s+(?:type\s+)?\*\s+as\s+[\w$]+\s+from\s*["']([^"'\n]+)["']/g;
-const SCRIPT_TS = /\.[cm]?tsx?$/;
-const MODULE_WORD = /\b(import|export)\b/;
-const DECLARE_GLOBAL = /\bdeclare\s+global\b/;
-const LOCAL_DEPENDENCY = /^(file|link|workspace|portal):/;
-const MAX_CONFIG_BYTES = 1 << 20;
-const HARMLESS_CONFIG_ERRORS = [18002, 18003];
-const DEPENDENCY_FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
-
-function scan(root) {
-  if (!supported) {
+function loadTypescript() {
+  try {
+    return require("typescript");
+  } catch {
     return null;
   }
-  root = fs.realpathSync(root);
-  const relOf = (file) => path.relative(root, file).split(path.sep).join("/");
-  const inside = (rel) => rel !== "" && !rel.startsWith("../") && rel !== ".." && !path.isAbsolute(rel);
+}
 
-  const listed = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-    { cwd: root, maxBuffer: 1 << 30 }).toString().split("\0");
-  const all = new Set(listed.filter((file) => {
-    if (!file || /(^|\/)node_modules\//.test(file)) {
+const ts = loadTypescript();
+// ponytail: matchFiles 는 내부 API 다. typescript 가 이 함수를 빼면 종료 코드 2(미지원)로 꺼진다
+const isSupported = Boolean(ts) && ["preProcessFile", "resolveModuleName", "matchFiles"].every((name) => typeof ts[name] === "function");
+
+const CODE_FILE = /\.[cm]?[jt]sx?$/;
+const TYPESCRIPT_FILE = /\.[cm]?tsx?$/;
+const DECLARATION_FILE = /\.d\.[cm]?ts$/;
+const DOCUMENT_FILE = /\.(md|txt)$/i;
+const CONFIG_FILE = /(^|\/)(tsconfig[^/]*\.json|jsconfig\.json|package\.json)$/;
+const UNPARSED_FILE = /\.(vue|svelte|astro|mdx)$/;
+const NODE_MODULES_DIR = /(^|\/)node_modules\//;
+const SOURCE_DIR = /(^|\/)src\//;
+const TEST_FILE = /(\.(test|spec|cy|e2e)|_test)\.[cm]?[jt]sx?$/;
+const TEST_DIR = /(^|\/)(tests?|spec)\//;
+const JEST_TEST_DIR = /(^|\/)__tests__\//;
+const TEST_HELPER_DIR = /(^|\/)(fixtures?|helpers?|mocks?|__mocks__|utils?|support)\//;
+
+const LITERAL_IMPORT = /(?<![\w$])(?:import|require)\s*\(\s*["']([^"'\n]+)["']\s*[),]|\bexport\s+(?:type\s+)?\*\s+as\s+[\w$]+\s+from\s*["']([^"'\n]+)["']/g;
+const COMPUTED_IMPORT = /(?<![\w$])(?:import|require)\s*\(\s*(?:[^"'`\s)]|`[^`]*\$\{|(["'])[^"'\n]*\1\s*[^\s),])/;
+const BULK_IMPORT = /import\.meta\.glob\s*\(|require\.context\s*\(|createRequire\s*\(/;
+const IMPORT_OR_EXPORT = /\b(import|export)\b/;
+const DECLARE_GLOBAL = /\bdeclare\s+global\b/;
+const QUERY_AFTER_PATH = /\?.*$/;
+const RELATIVE_PATH = /^\.\.?(\/|$)/;
+const LOCAL_DEPENDENCY = /^(file|link|workspace|portal):/;
+// 저장소의 글이 프롬프트의 절 제목, 코드 울타리, 코멘트 표식을 흉내 내지 못하게 막는다
+const UNSAFE_TEXT = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069`]|<!--|^.{201}/s;
+
+const MAX_GIT_OUTPUT_BYTES = 1024 * 1024 * 1024;
+const MAX_CONFIG_BYTES = 1024 * 1024;
+const EMPTY_FILES_ERROR = 18002;
+const NO_INPUTS_ERROR = 18003;
+const HARMLESS_CONFIG_ERRORS = [EMPTY_FILES_ERROR, NO_INPUTS_ERROR];
+const DEPENDENCY_FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
+
+const EXTERNAL = { kind: "external" };
+const MISSING = { kind: "missing" };
+
+const GRAPH_MAX_FILES = 20000;
+const GRAPH_MAX_EDGES = 200000;
+const COVERAGE_LABEL = { complete: "빠진 것 없음", truncated: "목록 잘림", partial: "빠졌을 수 있음" };
+
+const EXIT_OK = 0;
+const EXIT_FAILED = 1;
+const EXIT_UNSUPPORTED = 2;
+
+function cacheResults(makeResult) {
+  const results = new Map();
+  return (key) => {
+    if (!results.has(key)) {
+      results.set(key, makeResult(key));
+    }
+    return results.get(key);
+  };
+}
+
+function getRelativePath(root, file) {
+  return path.relative(root, file).split(path.sep).join("/");
+}
+
+function isInsidePath(relativePath) {
+  return relativePath !== "" && relativePath !== ".." && !relativePath.startsWith("../") && !path.isAbsolute(relativePath);
+}
+
+function isTest(file) {
+  if (TEST_FILE.test(file)) {
+    return true;
+  }
+  if (TEST_HELPER_DIR.test(file)) {
+    return false;
+  }
+  return JEST_TEST_DIR.test(file) || (TEST_DIR.test(file) && !SOURCE_DIR.test(file));
+}
+
+function listFiles(root) {
+  const output = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: root, maxBuffer: MAX_GIT_OUTPUT_BYTES });
+  return new Set(output.toString().split("\0").filter((file) => {
+    if (file === "" || NODE_MODULES_DIR.test(file)) {
       return false;
     }
     const stat = fs.lstatSync(path.join(root, file), { throwIfNoEntry: false });
     return Boolean(stat) && stat.isFile();
   }));
-  const code = [...all].filter((file) => CODE.test(file));
-  if (code.length === 0) {
+}
+
+// ts.sys 는 심볼릭 링크를 따라 저장소 밖 파일까지 읽으므로 컴파일러에 그대로 넘기지 않는다
+function makeSafeHost(root) {
+  const isInsideDir = cacheResults((dir) => {
+    try {
+      const realDir = fs.realpathSync(dir);
+      return realDir === root || isInsidePath(getRelativePath(root, realDir));
+    } catch {
+      return false;
+    }
+  });
+
+  function isSafeFile(file) {
+    const stat = fs.lstatSync(file, { throwIfNoEntry: false });
+    return Boolean(stat) && stat.isFile() && stat.size <= MAX_CONFIG_BYTES && isInsideDir(path.dirname(file));
+  }
+
+  function listEntries(dir) {
+    const folder = dir || root;
+    if (!isInsideDir(folder)) {
+      return { files: [], directories: [] };
+    }
+    const entries = fs.readdirSync(folder, { withFileTypes: true });
+    return {
+      files: entries.filter((entry) => entry.isFile()).map((entry) => entry.name),
+      directories: entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
+    };
+  }
+
+  return {
+    useCaseSensitiveFileNames: ts.sys.useCaseSensitiveFileNames,
+    getCurrentDirectory: () => root,
+    fileExists: isSafeFile,
+    readFile: (file) => (isSafeFile(file) ? fs.readFileSync(file, "utf8") : undefined),
+    directoryExists: (dir) => isInsideDir(dir) && fs.statSync(dir).isDirectory(),
+    realpath: (file) => ts.sys.realpath(file),
+    readDirectory: (dir, extensions, excludes, includes, depth) =>
+      ts.matchFiles(dir, extensions, excludes, includes, ts.sys.useCaseSensitiveFileNames, root, depth, listEntries, (name) => name),
+  };
+}
+
+function makeModuleLookup(root, options) {
+  return { options, cache: ts.createModuleResolutionCache(root, (name) => name, options) };
+}
+
+function makeConfig(root, dir, options, files, references) {
+  return {
+    dir,
+    options,
+    files: new Set(files),
+    references,
+    lookup: makeModuleLookup(root, options),
+    implementationLookup: makeModuleLookup(root, { ...options, allowJs: true, noDtsResolution: true }),
+  };
+}
+
+function makeConfigReader(root, files, host) {
+  const brokenConfigs = new Set();
+  const defaultConfig = makeConfig(root, root, { allowJs: true, moduleResolution: ts.ModuleResolutionKind.Bundler }, [], []);
+
+  const readConfig = cacheResults((file) => {
+    const raw = ts.readConfigFile(file, host.readFile);
+    const parsed = ts.parseJsonConfigFileContent(raw.config || {}, host, path.dirname(file), undefined, file);
+    if ([raw.error, ...parsed.errors].some((error) => error && !HARMLESS_CONFIG_ERRORS.includes(error.code))) {
+      brokenConfigs.add(file);
+    }
+    const references = (parsed.projectReferences || []).map((reference) => ts.resolveProjectReferencePath(reference));
+    return makeConfig(root, path.dirname(file), parsed.options, parsed.fileNames, references);
+  });
+
+  const getNearestConfig = cacheResults((dir) => {
+    const configFile = ["tsconfig.json", "jsconfig.json"].map((name) => path.posix.join(dir, name)).find((file) => files.has(file));
+    if (configFile) {
+      return readConfig(path.join(root, configFile));
+    }
+    if (dir === ".") {
+      return defaultConfig;
+    }
+    return getNearestConfig(path.posix.dirname(dir));
+  });
+
+  function getConfig(file) {
+    const nearest = getNearestConfig(path.posix.dirname(file));
+    const referenced = nearest.references.map(readConfig);
+    const owner = [nearest, ...referenced].find((config) => config.files.has(path.join(root, file)));
+    if (owner) {
+      return owner;
+    }
+    if (nearest.options.paths) {
+      return nearest;
+    }
+    return referenced.find((config) => config.options.paths && config.dir === nearest.dir) || nearest;
+  }
+
+  return { getConfig, brokenConfigs };
+}
+
+function readPackageJson(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8")) || {};
+  } catch {
+    return {};
+  }
+}
+
+function makePackageReader(root, files) {
+  const packageFiles = [...files].filter((file) => path.posix.basename(file) === "package.json");
+  const packages = new Map(packageFiles.map((file) => [file, readPackageJson(path.join(root, file))]));
+  const workspaceNames = new Set([...packages.values()].map((packageJson) => packageJson.name).filter(Boolean));
+
+  const getDependencies = cacheResults((dir) => {
+    const names = new Set(dir === "." ? [] : getDependencies(path.posix.dirname(dir)));
+    const packageJson = packages.get(path.posix.join(dir, "package.json")) || {};
+    for (const [name, version] of DEPENDENCY_FIELDS.flatMap((field) => Object.entries(Object(packageJson[field])))) {
+      if (LOCAL_DEPENDENCY.test(String(version))) {
+        names.delete(name);
+      } else {
+        names.add(name);
+      }
+    }
+    return names;
+  });
+
+  return { workspaceNames, getDependencies };
+}
+
+function findListedFile(repo, absolutePaths) {
+  const listed = absolutePaths.map((file) => getRelativePath(repo.root, file)).find((file) => repo.files.has(file));
+  return listed ? { kind: "file", path: listed } : MISSING;
+}
+
+function getModuleTarget(repo, resolvedModule) {
+  const file = getRelativePath(repo.root, fs.realpathSync(resolvedModule.resolvedFileName));
+  if (!isInsidePath(file)) {
+    return MISSING;
+  }
+  if (NODE_MODULES_DIR.test(file)) {
+    return EXTERNAL;
+  }
+  return repo.files.has(file) ? { kind: "file", path: file } : MISSING;
+}
+
+function findModule(repo, spec, file, lookup) {
+  return ts.resolveModuleName(spec, path.join(repo.root, file), lookup.options, repo.host, lookup.cache).resolvedModule;
+}
+
+function resolveWithCompiler(repo, spec, file, config) {
+  const resolvedModule = findModule(repo, spec, file, config.lookup);
+  if (!resolvedModule) {
+    return [];
+  }
+  const targets = [getModuleTarget(repo, resolvedModule)];
+  if (DECLARATION_FILE.test(resolvedModule.resolvedFileName)) {
+    const implementation = findModule(repo, spec, file, config.implementationLookup);
+    const target = implementation ? getModuleTarget(repo, implementation) : MISSING;
+    if (target.kind === "file") {
+      targets.push(target);
+    }
+  }
+  return targets;
+}
+
+function findStarText(spec, pattern) {
+  const [head, tail] = pattern.split("*");
+  if (tail === undefined) {
+    return spec === head ? "" : null;
+  }
+  const isMatch = spec.length >= head.length + tail.length && spec.startsWith(head) && spec.endsWith(tail);
+  return isMatch ? spec.slice(head.length, spec.length - tail.length) : null;
+}
+
+function findAliasPaths(repo, spec, options) {
+  const base = options.pathsBasePath || options.baseUrl || repo.root;
+  let aliasPaths = null;
+  for (const [pattern, values] of Object.entries(options.paths || {})) {
+    const starText = findStarText(spec, pattern);
+    if (starText !== null) {
+      aliasPaths = (aliasPaths || []).concat(values.map((value) => path.resolve(base, value.replace("*", starText))));
+    }
+  }
+  return aliasPaths;
+}
+
+function getPackageName(spec) {
+  const partCount = spec.startsWith("@") ? 2 : 1;
+  return spec.split("/").slice(0, partCount).join("/");
+}
+
+function resolveByName(repo, spec, file, options) {
+  const dir = path.posix.dirname(file);
+  if (RELATIVE_PATH.test(spec) || path.isAbsolute(spec)) {
+    return findListedFile(repo, [path.resolve(repo.root, dir, spec)]);
+  }
+  const aliasPaths = findAliasPaths(repo, spec, options);
+  if (aliasPaths) {
+    return findListedFile(repo, aliasPaths);
+  }
+  const packageName = getPackageName(spec);
+  if (repo.workspaceNames.has(packageName)) {
+    return MISSING;
+  }
+  const isExternal = spec.startsWith("node:") || builtinModules.includes(spec) || repo.getDependencies(dir).has(packageName);
+  return isExternal ? EXTERNAL : MISSING;
+}
+
+function resolveImport(repo, rawSpec, file, config) {
+  const spec = rawSpec.replace(QUERY_AFTER_PATH, "");
+  const targets = resolveWithCompiler(repo, spec, file, config);
+  return targets.length > 0 ? targets : [resolveByName(repo, spec, file, config.options)];
+}
+
+function listImports(repo, file, text) {
+  const { importedFiles, referencedFiles } = ts.preProcessFile(text, true, true);
+  const config = repo.getConfig(file);
+  const literalSpecs = [...text.matchAll(LITERAL_IMPORT)].map((match) => match[1] || match[2]);
+  const specs = new Set([...importedFiles.map((imported) => imported.fileName), ...literalSpecs].filter(Boolean));
+  const imports = [...specs].flatMap((spec) => resolveImport(repo, spec, file, config).map((target) => ({ spec, target })));
+  const references = referencedFiles.map((reference) => ({
+    spec: reference.fileName,
+    target: findListedFile(repo, [path.resolve(repo.root, path.posix.dirname(file), reference.fileName)]),
+  }));
+  return [...imports, ...references];
+}
+
+function hasGlobalDeclaration(file, text) {
+  return DECLARATION_FILE.test(file) || DECLARE_GLOBAL.test(text) || (TYPESCRIPT_FILE.test(file) && !IMPORT_OR_EXPORT.test(text));
+}
+
+function scanImports(folder) {
+  if (!isSupported) {
+    return null;
+  }
+  const root = fs.realpathSync(folder);
+  const files = listFiles(root);
+  const codeFiles = [...files].filter((file) => CODE_FILE.test(file));
+  if (codeFiles.length === 0) {
     return null;
   }
 
-  // ts.sys 는 심볼릭 링크를 따라 저장소 밖 파일까지 읽으므로 컴파일러에 그대로 넘기지 않는다
-  const insideDirs = new Map();
-  function insideDir(dir) {
-    if (!insideDirs.has(dir)) {
-      let real = null;
-      try {
-        real = fs.realpathSync(dir);
-      } catch {}
-      insideDirs.set(dir, real !== null && (real === root || inside(relOf(real))));
-    }
-    return insideDirs.get(dir);
-  }
-  function plainFile(file) {
-    const stat = fs.lstatSync(file, { throwIfNoEntry: false });
-    return Boolean(stat) && stat.isFile() && stat.size <= MAX_CONFIG_BYTES && insideDir(path.dirname(file));
-  }
-  function entries(dir) {
-    const found = { files: [], directories: [] };
-    if (insideDir(dir || root)) {
-      for (const entry of fs.readdirSync(dir || root, { withFileTypes: true })) {
-        if (entry.isFile()) {
-          found.files.push(entry.name);
-        } else if (entry.isDirectory()) {
-          found.directories.push(entry.name);
-        }
-      }
-    }
-    return found;
-  }
-  const host = {
-    useCaseSensitiveFileNames: ts.sys.useCaseSensitiveFileNames,
-    getCurrentDirectory: () => root,
-    fileExists: plainFile,
-    readFile: (file) => (plainFile(file) ? fs.readFileSync(file, "utf8") : undefined),
-    directoryExists: (dir) => insideDir(dir) && fs.statSync(dir).isDirectory(),
-    realpath: (file) => ts.sys.realpath(file),
-    readDirectory: (dir, extensions, excludes, includes, depth) =>
-      ts.matchFiles(dir, extensions, excludes, includes, ts.sys.useCaseSensitiveFileNames, root, depth, entries, (name) => name),
-  };
-
-  const brokenConfigs = new Set();
-  const configs = new Map();
-  function withCache(options, dir) {
-    const implOptions = { ...options, allowJs: true, noDtsResolution: true };
-    return { options, implOptions, dir, files: new Set(), refs: [],
-      cache: ts.createModuleResolutionCache(root, (name) => name, options),
-      implCache: ts.createModuleResolutionCache(root, (name) => name, implOptions) };
-  }
-  const fallback = withCache({ allowJs: true, moduleResolution: ts.ModuleResolutionKind.Bundler }, root);
-  function loadConfig(file) {
-    if (!configs.has(file)) {
-      const raw = ts.readConfigFile(file, host.readFile);
-      const parsed = ts.parseJsonConfigFileContent(raw.config || {}, host, path.dirname(file), undefined, file);
-      if ([raw.error, ...parsed.errors].some((error) => error && !HARMLESS_CONFIG_ERRORS.includes(error.code))) {
-        brokenConfigs.add(file);
-      }
-      const config = withCache(parsed.options, path.dirname(file));
-      config.files = new Set(parsed.fileNames);
-      config.refs = (parsed.projectReferences || []).map((ref) => ts.resolveProjectReferencePath(ref));
-      configs.set(file, config);
-    }
-    return configs.get(file);
-  }
-  const nearest = new Map();
-  function nearestConfig(dir) {
-    if (!nearest.has(dir)) {
-      const name = ["tsconfig.json", "jsconfig.json"].map((base) => path.posix.join(dir, base)).find((file) => all.has(file));
-      nearest.set(dir, name ? loadConfig(path.join(root, name)) : dir === "." ? fallback : nearestConfig(path.posix.dirname(dir)));
-    }
-    return nearest.get(dir);
-  }
-  function configOf(file) {
-    const base = nearestConfig(path.posix.dirname(file));
-    if (base.refs.length === 0) {
-      return base;
-    }
-    const refs = base.refs.map(loadConfig);
-    const absolute = path.join(root, file);
-    return [base, ...refs].find((config) => config.files.has(absolute))
-      || (!base.options.paths && refs.find((config) => config.options.paths && config.dir === base.dir))
-      || base;
-  }
-
-  const packages = new Map();
-  for (const file of all) {
-    if (path.posix.basename(file) === "package.json") {
-      let json = {};
-      try {
-        json = JSON.parse(fs.readFileSync(path.join(root, file), "utf8")) || {};
-      } catch {}
-      packages.set(file, json);
-    }
-  }
-  const workspaceNames = new Set([...packages.values()].map((json) => json.name).filter(Boolean));
-  const dependencies = new Map();
-  function dependenciesOf(dir) {
-    if (!dependencies.has(dir)) {
-      const names = new Set(dir === "." ? [] : dependenciesOf(path.posix.dirname(dir)));
-      const json = packages.get(path.posix.join(dir, "package.json")) || {};
-      for (const field of DEPENDENCY_FIELDS) {
-        for (const [name, value] of Object.entries(Object(json[field]))) {
-          if (LOCAL_DEPENDENCY.test(String(value))) {
-            names.delete(name);
-          } else {
-            names.add(name);
-          }
-        }
-      }
-      dependencies.set(dir, names);
-    }
-    return dependencies.get(dir);
-  }
-
-  function aliasTargets(spec, options) {
-    const base = options.pathsBasePath || options.baseUrl || root;
-    let targets = null;
-    for (const [pattern, values] of Object.entries(options.paths || {})) {
-      const [head, tail] = pattern.split("*");
-      const matches = tail === undefined
-        ? spec === head
-        : spec.length >= head.length + tail.length && spec.startsWith(head) && spec.endsWith(tail);
-      if (matches) {
-        const star = tail === undefined ? "" : spec.slice(head.length, spec.length - tail.length);
-        targets = (targets || []).concat(values.map((value) => path.resolve(base, value.replace("*", star))));
-      }
-    }
-    return targets;
-  }
-
-  function listedTarget(resolved) {
-    const rel = relOf(fs.realpathSync(resolved.resolvedFileName));
-    if (!inside(rel)) {
-      return undefined;
-    }
-    if (/(^|\/)node_modules\//.test(rel)) {
-      return null;
-    }
-    return all.has(rel) ? rel : undefined;
-  }
-
-  function resolve(rawSpec, file, config) {
-    const spec = rawSpec.replace(/\?.*$/, "");
-    const from = path.join(root, file);
-    const resolved = ts.resolveModuleName(spec, from, config.options, host, config.cache).resolvedModule;
-    if (resolved) {
-      const targets = [listedTarget(resolved)];
-      if (DECLARATION.test(resolved.resolvedFileName)) {
-        const implementation = ts.resolveModuleName(spec, from, config.implOptions, host, config.implCache).resolvedModule;
-        if (implementation && listedTarget(implementation)) {
-          targets.push(listedTarget(implementation));
-        }
-      }
-      return targets;
-    }
-    const relative = /^\.\.?(\/|$)/.test(spec) || path.isAbsolute(spec);
-    const targets = relative ? [path.resolve(root, path.posix.dirname(file), spec)] : aliasTargets(spec, config.options);
-    if (targets) {
-      return [targets.map(relOf).find((rel) => all.has(rel))];
-    }
-    const name = spec.split("/").slice(0, spec.startsWith("@") ? 2 : 1).join("/");
-    if (workspaceNames.has(name)) {
-      return [undefined];
-    }
-    const external = spec.startsWith("node:") || builtinModules.includes(spec) || dependenciesOf(path.posix.dirname(file)).has(name);
-    return [external ? null : undefined];
-  }
+  const host = makeSafeHost(root);
+  const { getConfig, brokenConfigs } = makeConfigReader(root, files, host);
+  const { workspaceNames, getDependencies } = makePackageReader(root, files);
+  const repo = { root, files, host, getConfig, workspaceNames, getDependencies };
 
   const importers = new Map();
-  const ambient = new Set();
-  const unresolvedAll = [];
+  const globalFiles = new Set();
+  const unresolved = [];
   let edges = 0;
-  for (const file of code) {
+  for (const file of codeFiles) {
     const text = fs.readFileSync(path.join(root, file), "utf8");
-    const info = ts.preProcessFile(text, true, true);
-    const config = configOf(file);
-    const specs = new Set(info.importedFiles.map(({ fileName }) => fileName));
-    for (const match of text.matchAll(LITERAL)) {
-      specs.add(match[1] || match[2]);
-    }
-    const targets = [];
-    for (const spec of specs) {
-      targets.push(...(spec ? resolve(spec, file, config) : [""]).map((target) => [spec, target]));
-    }
-    for (const { fileName } of info.referencedFiles) {
-      const rel = relOf(path.resolve(root, path.posix.dirname(file), fileName));
-      targets.push([fileName, all.has(rel) ? rel : undefined]);
-    }
-    for (const [spec, target] of targets) {
-      if (target === undefined) {
-        unresolvedAll.push({ from: file, spec });
-      } else if (target && target !== file) {
-        if (!importers.has(target)) {
-          importers.set(target, new Set());
+    for (const { spec, target } of listImports(repo, file, text)) {
+      if (target.kind === "missing") {
+        unresolved.push({ from: file, spec });
+      } else if (target.kind === "file" && target.path !== file) {
+        if (!importers.has(target.path)) {
+          importers.set(target.path, new Set());
         }
-        importers.get(target).add(file);
+        importers.get(target.path).add(file);
         edges += 1;
       }
     }
-    if (DYNAMIC.test(text)) {
-      unresolvedAll.push({ from: file, spec: "(동적)" });
+    if (COMPUTED_IMPORT.test(text) || BULK_IMPORT.test(text)) {
+      unresolved.push({ from: file, spec: "(동적)" });
     }
-    if (DECLARATION.test(file) || DECLARE_GLOBAL.test(text) || (SCRIPT_TS.test(file) && !MODULE_WORD.test(text))) {
-      ambient.add(file);
+    if (hasGlobalDeclaration(file, text)) {
+      globalFiles.add(file);
     }
   }
-  return { root, relOf, inside, all, code, importers, ambient, unresolvedAll, edges, brokenConfigs };
+  return { root, files, codeFiles, importers, globalFiles, unresolved, edges, brokenConfigs };
 }
 
-function impact(root, paths, { cursor = 0, maxFiles = 200, maxTests = 200, maxUnresolved = 20 } = {}) {
-  const scanned = scan(root);
-  if (!scanned) {
-    return null;
+function getSkipReason(scanned, file) {
+  if (!isInsidePath(file)) {
+    return "outside";
   }
-  const { relOf, inside, all, code, importers, ambient, unresolvedAll, edges, brokenConfigs } = scanned;
-  root = scanned.root;
+  if (!scanned.files.has(file)) {
+    return "untracked";
+  }
+  if (CODE_FILE.test(file) || scanned.importers.has(file)) {
+    return "";
+  }
+  return DOCUMENT_FILE.test(file) ? "doc" : "unsupported";
+}
 
-  const skipped = [];
+function splitChangedPaths(scanned, changedPaths) {
   const starts = new Set();
-  for (const input of new Set(paths)) {
-    const rel = relOf(path.resolve(root, input));
-    if (!inside(rel)) {
-      skipped.push({ path: input, reason: "outside" });
-    } else if (!all.has(rel)) {
-      skipped.push({ path: input, reason: "untracked" });
-    } else if (!CODE.test(rel) && !importers.has(rel)) {
-      skipped.push({ path: input, reason: /\.(md|txt)$/i.test(rel) ? "doc" : "unsupported" });
+  const skipped = [];
+  for (const changedPath of changedPaths) {
+    const file = getRelativePath(scanned.root, path.resolve(scanned.root, changedPath));
+    const reason = getSkipReason(scanned, file);
+    if (reason === "") {
+      starts.add(file);
     } else {
-      starts.add(rel);
+      skipped.push({ path: changedPath, reason });
     }
   }
-  const changed = new Set(paths).size;
+  return { starts, skipped };
+}
 
+function listAffectedFiles(importers, starts) {
   const seen = new Set(starts);
-  const found = [];
-  let front = [...starts];
-  for (let hop = 1; front.length > 0; hop += 1) {
-    const next = new Set();
-    for (const file of front) {
-      for (const importer of importers.get(file) || []) {
-        if (!seen.has(importer)) {
-          seen.add(importer);
-          next.add(importer);
-        }
-      }
-    }
-    front = [...next].sort();
-    found.push(...front.map((file) => ({ path: file, hop, test: isTest(file) })));
+  const affected = [];
+  let current = [...starts];
+  for (let hop = 1; current.length > 0; hop += 1) {
+    const next = new Set(current.flatMap((file) => [...(importers.get(file) || [])]));
+    current = [...next].filter((file) => !seen.has(file)).sort();
+    current.forEach((file) => seen.add(file));
+    affected.push(...current.map((file) => ({ path: file, hop, test: isTest(file) })));
   }
-  const visible = found.filter((file) => !UNSAFE.test(file.path));
-  const hidden = found.length - visible.length;
-  const hops = [];
-  for (const file of visible) {
-    if (!hops[file.hop - 1]) {
-      hops[file.hop - 1] = { hop: file.hop, files: 0, tests: 0, total: 0 };
-    }
-    hops[file.hop - 1].files += 1;
-    hops[file.hop - 1].tests += file.test ? 1 : 0;
-  }
+  return affected;
+}
+
+function countHops(files) {
+  const rows = new Map();
   let total = 0;
-  const filledHops = hops.filter(Boolean);
-  for (const row of filledHops) {
-    total += row.files;
+  for (const file of files) {
+    const row = rows.get(file.hop) || { hop: file.hop, files: 0, tests: 0, total: 0 };
+    total += 1;
+    row.files += 1;
+    row.tests += file.test ? 1 : 0;
     row.total = total;
+    rows.set(file.hop, row);
   }
+  return [...rows.values()];
+}
 
-  const others = visible.filter((file) => !file.test);
-  const tests = visible.filter((file) => file.test);
-  if (cursor >= others.length) {
-    cursor = 0;
-  }
-  const shown = new Set([...others.slice(cursor, cursor + maxFiles), ...tests.slice(0, maxTests)]);
-  const nextCursor = cursor + maxFiles < others.length ? cursor + maxFiles : null;
+function countUnparsedFiles(files) {
+  return [...files].filter((file) => UNPARSED_FILE.test(file)).length;
+}
 
-  const unresolved = unresolvedAll.filter((item) => !seen.has(item.from));
+function listReasons({ scanned, changedPaths, starts, skipped, unresolved, hidden }) {
+  const countSkipped = (reason) => skipped.filter((item) => item.reason === reason).length;
+  const skippedExceptDocs = skipped.length - countSkipped("doc");
+  const notCodeCount = [...starts].filter((file) => !CODE_FILE.test(file)).length;
+  const globalCount = [...starts].filter((file) => scanned.globalFiles.has(file)).length;
+  const unparsedCount = countUnparsedFiles(scanned.files);
 
   const reasons = [];
-  const count = (reason) => skipped.filter((item) => item.reason === reason).length;
-  if (skipped.length > count("doc")) {
-    reasons.push(`바뀐 파일 ${skipped.length - count("doc")}개는 추적하지 못했다(저장소 밖 ${count("outside")}, 지워졌거나 목록에 없음 ${count("untracked")}, JS/TS 가 아니고 import 하는 파일도 없음 ${count("unsupported")})`);
+  if (skippedExceptDocs > 0) {
+    reasons.push(`바뀐 파일 ${skippedExceptDocs}개는 추적하지 못했다(저장소 밖 ${countSkipped("outside")}, 지워졌거나 목록에 없음 ${countSkipped("untracked")}, JS/TS 가 아니고 import 하는 파일도 없음 ${countSkipped("unsupported")})`);
   }
-  const foreign = [...starts].filter((file) => !CODE.test(file)).length;
-  if (foreign > 0) {
-    reasons.push(`JS/TS 가 아닌 바뀐 파일 ${foreign}개는 import 로 이어진 곳만 따라갔다`);
+  if (notCodeCount > 0) {
+    reasons.push(`JS/TS 가 아닌 바뀐 파일 ${notCodeCount}개는 import 로 이어진 곳만 따라갔다`);
   }
-  const declarations = [...starts].filter((file) => ambient.has(file)).length;
-  if (declarations > 0) {
-    reasons.push(`바뀐 파일 ${declarations}개의 전역 선언(.d.ts, declare global, import/export 없는 .ts)은 import 없이도 쓰인다`);
+  if (globalCount > 0) {
+    reasons.push(`바뀐 파일 ${globalCount}개의 전역 선언(.d.ts, declare global, import/export 없는 .ts)은 import 없이도 쓰인다`);
   }
-  if ([...new Set(paths)].some((input) => CONFIG.test(input))) {
+  if (changedPaths.some((changedPath) => CONFIG_FILE.test(changedPath))) {
     reasons.push("바뀐 파일에 import 해석 설정(tsconfig, jsconfig, package.json)이 있다");
   }
-  if (brokenConfigs.size > 0) {
-    reasons.push(`tsconfig ${brokenConfigs.size}개를 온전히 읽지 못했다`);
+  if (scanned.brokenConfigs.size > 0) {
+    reasons.push(`tsconfig ${scanned.brokenConfigs.size}개를 온전히 읽지 못했다`);
   }
-  const unparsed = [...all].filter((file) => UNPARSED.test(file)).length;
-  if (unparsed > 0) {
-    reasons.push(`.vue .svelte .astro .mdx 파일 ${unparsed}개는 안의 import 를 읽지 못한다`);
+  if (unparsedCount > 0) {
+    reasons.push(`.vue .svelte .astro .mdx 파일 ${unparsedCount}개는 안의 import 를 읽지 못한다`);
   }
   if (unresolved.length > 0) {
     reasons.push(`풀지 못한 import ${unresolved.length}건`);
@@ -359,33 +459,75 @@ function impact(root, paths, { cursor = 0, maxFiles = 200, maxTests = 200, maxUn
   if (hidden > 0) {
     reasons.push(`이름에 제어 문자나 백틱이 들었거나 이름이 200자를 넘는 파일 ${hidden}개는 싣지 않았다`);
   }
+  return reasons;
+}
+
+function getCoverage(reasons, isCut) {
+  if (reasons.length > 0) {
+    return "partial";
+  }
+  return isCut ? "truncated" : "complete";
+}
+
+function findImpact(folder, paths, { cursor = 0, maxFiles = 200, maxTests = 200, maxUnresolved = 20 } = {}) {
+  const scanned = scanImports(folder);
+  if (!scanned) {
+    return null;
+  }
+  const changedPaths = [...new Set(paths)];
+  const { starts, skipped } = splitChangedPaths(scanned, changedPaths);
+  const affected = listAffectedFiles(scanned.importers, starts);
+
+  const visible = affected.filter((file) => !UNSAFE_TEXT.test(file.path));
+  const hidden = affected.length - visible.length;
+  const others = visible.filter((file) => !file.test);
+  const tests = visible.filter((file) => file.test);
+
+  const offset = cursor < others.length ? cursor : 0;
+  const nextCursor = offset + maxFiles < others.length ? offset + maxFiles : null;
+  const shown = new Set([...others.slice(offset, offset + maxFiles), ...tests.slice(0, maxTests)]);
+
+  const reached = new Set([...starts, ...affected.map((file) => file.path)]);
+  const unresolved = scanned.unresolved.filter((item) => !reached.has(item.from));
+  const reasons = listReasons({ scanned, changedPaths, starts, skipped, unresolved, hidden });
 
   return {
-    changed,
+    changed: changedPaths.length,
     tracked: starts.size,
     skipped,
-    hops: filledHops,
-    total,
+    hops: countHops(visible),
+    total: visible.length,
     tests: tests.length,
     testsShown: Math.min(tests.length, maxTests),
     files: visible.filter((file) => shown.has(file)),
     others: others.length,
     hidden,
-    coverage: reasons.length > 0 ? "partial" : nextCursor !== null || tests.length > maxTests ? "truncated" : "complete",
+    coverage: getCoverage(reasons, nextCursor !== null || tests.length > maxTests),
     reasons,
-    offset: cursor,
+    offset,
     cursor: nextCursor,
     unresolved: unresolved.slice(0, maxUnresolved),
     unresolvedCount: unresolved.length,
-    scanned: code.length,
-    edges,
+    scanned: scanned.codeFiles.length,
+    edges: scanned.edges,
     tsVersion: ts.version,
   };
 }
 
-const COVERAGE_LABEL = { complete: "빠진 것 없음", truncated: "목록 잘림", partial: "빠졌을 수 있음" };
+function listUnresolvedLines(result) {
+  const lines = result.unresolved.map((item) => {
+    const from = UNSAFE_TEXT.test(item.from) ? "(이름을 싣지 않은 파일)" : item.from;
+    const spec = UNSAFE_TEXT.test(item.spec) ? "(싣지 않은 문자열)" : JSON.stringify(item.spec);
+    return `- ${from} → ${spec}`;
+  });
+  const cutCount = result.unresolvedCount - result.unresolved.length;
+  if (cutCount > 0) {
+    lines.push(`- 그 밖에 ${cutCount}건`);
+  }
+  return lines;
+}
 
-function format(result) {
+function formatImpact(result) {
   const lines = [
     `바뀐 파일 ${result.changed}개 중 추적한 것 ${result.tracked}개 → 영향 ${result.total}개 (테스트 ${result.tests}개) · ${result.hops.length}단계 · ${COVERAGE_LABEL[result.coverage]}`,
     `상태: ${result.coverage}`,
@@ -394,9 +536,9 @@ function format(result) {
     lines.push(`빠진 파일이 있을 수 있다: ${result.reasons.join(", ")}.`);
   }
   if (result.cursor !== null || result.offset > 0) {
-    const shown = result.files.filter((file) => !file.test).length;
+    const shownCount = result.files.filter((file) => !file.test).length;
     const next = result.cursor === null ? "마지막 묶음이다" : `다음 묶음: --cursor ${result.cursor}`;
-    lines.push(`테스트가 아닌 파일 ${result.others}개 중 ${result.offset + 1}~${result.offset + shown}번째만 실었다(테스트는 따로 싣는다). ${next}`);
+    lines.push(`테스트가 아닌 파일 ${result.others}개 중 ${result.offset + 1}~${result.offset + shownCount}번째만 실었다(테스트는 따로 싣는다). ${next}`);
   }
   if (result.testsShown < result.tests) {
     lines.push(`테스트 ${result.tests}개 중 가까운 ${result.testsShown}개만 실었다. 나머지는 싣지 않는다.`);
@@ -407,20 +549,14 @@ function format(result) {
     lines.push(...result.files.map((file) => `- ${file.hop}홉 ${file.path}${file.test ? " (테스트)" : ""}`));
   }
   if (result.unresolvedCount > 0) {
-    lines.push("못 찾은 길:");
-    for (const { from, spec } of result.unresolved) {
-      lines.push(`- ${UNSAFE.test(from) ? "(이름을 싣지 않은 파일)" : from} → ${UNSAFE.test(spec) ? "(싣지 않은 문자열)" : JSON.stringify(spec)}`);
-    }
-    if (result.unresolvedCount > result.unresolved.length) {
-      lines.push(`- 그 밖에 ${result.unresolvedCount - result.unresolved.length}건`);
-    }
+    lines.push("못 찾은 길:", ...listUnresolvedLines(result));
   }
   lines.push("테스트 표시는 파일 이름으로 고른 것이다. import 로 이어지지 않는 연결(문자열 경로, 설정 파일, 다른 언어)은 이 목록에 없다.");
   lines.push(`훑은 파일 ${result.scanned}개, 간선 ${result.edges}개, typescript ${result.tsVersion}`);
   return lines.join("\n") + "\n";
 }
 
-function toJson(result) {
+function makeImpactJson(result) {
   return {
     version: 1,
     changed: result.changed,
@@ -431,111 +567,127 @@ function toJson(result) {
     files: result.files,
     coverage: result.coverage,
     reasons: result.reasons,
-    unresolved: result.unresolved.filter(({ from, spec }) => !UNSAFE.test(from) && !UNSAFE.test(spec)),
+    unresolved: result.unresolved.filter((item) => !UNSAFE_TEXT.test(item.from) && !UNSAFE_TEXT.test(item.spec)),
     unresolvedCount: result.unresolvedCount,
   };
 }
 
-function writeJson(result, file) {
-  if (!file) {
-    return;
-  }
-  try {
-    fs.writeFileSync(file, JSON.stringify(toJson(result), null, 2) + "\n");
-  } catch (error) {
-    console.error(`영향 범위 JSON 을 쓰지 못했어요: ${error.message}`.split("\n")[0]);
-  }
-}
-
-const GRAPH_MAX_FILES = 20000;
-const GRAPH_MAX_EDGES = 200000;
-function graph(root, { maxFiles = GRAPH_MAX_FILES, maxEdges = GRAPH_MAX_EDGES } = {}) {
-  const scanned = scan(root);
+function makeImportGraph(folder, { maxFiles = GRAPH_MAX_FILES, maxEdges = GRAPH_MAX_EDGES } = {}) {
+  const scanned = scanImports(folder);
   if (!scanned) {
     return null;
   }
-  const { all, code, importers, ambient, unresolvedAll, edges, brokenConfigs } = scanned;
-  const listed = [...new Set([...code, ...importers.keys()])];
-  const files = listed.filter((file) => !UNSAFE.test(file)).sort();
-  const counts = { scanned: code.length, edges, tsVersion: ts.version };
+  const { importers, edges } = scanned;
+  const listed = [...new Set([...scanned.codeFiles, ...importers.keys()])];
+  const files = listed.filter((file) => !UNSAFE_TEXT.test(file)).sort();
+  const counts = { scanned: scanned.codeFiles.length, edges, tsVersion: ts.version };
   if (files.length > maxFiles || edges > maxEdges) {
     return { version: 1, tooLarge: true, ...counts };
   }
-  const index = new Map(files.map((file, number) => [file, number]));
-  const numbersOf = (names) => [...names].map((file) => index.get(file)).filter((number) => number !== undefined).sort((a, b) => a - b);
-  const unresolved = new Map();
-  for (const { from } of unresolvedAll) {
-    unresolved.set(from, (unresolved.get(from) || 0) + 1);
+
+  const numbers = new Map(files.map((file, number) => [file, number]));
+  const listNumbers = (names) => [...names].filter((name) => numbers.has(name)).map((name) => numbers.get(name)).sort((left, right) => left - right);
+  const unresolvedCounts = new Map();
+  for (const { from } of scanned.unresolved) {
+    unresolvedCounts.set(from, (unresolvedCounts.get(from) || 0) + 1);
   }
   return {
     version: 1,
     files,
-    importers: files.map((file) => numbersOf(importers.get(file) || [])),
-    tests: numbersOf(files.filter(isTest)),
-    ambient: numbersOf(ambient),
-    unresolved: numbersOf(unresolved.keys()).map((number) => [number, unresolved.get(files[number])]),
+    importers: files.map((file) => listNumbers(importers.get(file) || [])),
+    tests: listNumbers(files.filter(isTest)),
+    ambient: listNumbers(scanned.globalFiles),
+    unresolved: listNumbers(unresolvedCounts.keys()).map((number) => [number, unresolvedCounts.get(files[number])]),
     hidden: listed.length - files.length,
-    brokenConfigs: brokenConfigs.size,
-    unparsed: [...all].filter((file) => UNPARSED.test(file)).length,
+    brokenConfigs: scanned.brokenConfigs.size,
+    unparsed: countUnparsedFiles(scanned.files),
     ...counts,
   };
 }
 
-function main(argv) {
-  const paths = [];
-  let cursor = 0;
-  let stdin0 = false;
-  for (let i = 0; i < argv.length; i += 1) {
-    if (argv[i] === "--") {
-      paths.push(...argv.slice(i + 1));
+function printError(title, error) {
+  console.error(`${title}: ${error.message}`.split("\n")[0]);
+}
+
+function writeJson(result, file) {
+  try {
+    fs.writeFileSync(file, JSON.stringify(makeImpactJson(result), null, 2) + "\n");
+  } catch (error) {
+    printError("영향 범위 JSON 을 쓰지 못했어요", error);
+  }
+}
+
+function writeGraph(file) {
+  try {
+    const graph = makeImportGraph(process.cwd());
+    if (!graph) {
+      return EXIT_UNSUPPORTED;
+    }
+    fs.writeFileSync(file, JSON.stringify(graph) + "\n");
+    return EXIT_OK;
+  } catch (error) {
+    printError("영향 범위 표 오류", error);
+    return EXIT_FAILED;
+  }
+}
+
+function readArguments(argv) {
+  const input = { isValid: true, paths: [], cursor: 0, hasStdin: false };
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index];
+    if (argument === "--") {
+      input.paths.push(...argv.slice(index + 1));
       break;
-    } else if (argv[i] === "--stdin0") {
-      stdin0 = true;
-    } else if (argv[i] === "--cursor" && /^\d+$/.test(argv[i + 1] || "")) {
-      cursor = Number(argv[i += 1]);
-    } else if (argv[i].startsWith("-")) {
-      console.error("사용법: node impact.js [--cursor N] [--stdin0] [--] <저장소 기준 경로>...");
-      return 1;
+    }
+    if (argument === "--stdin0") {
+      input.hasStdin = true;
+    } else if (argument === "--cursor" && /^\d+$/.test(argv[index + 1] || "")) {
+      index += 1;
+      input.cursor = Number(argv[index]);
+    } else if (argument.startsWith("-")) {
+      return { ...input, isValid: false };
     } else {
-      paths.push(argv[i]);
+      input.paths.push(argument);
     }
   }
-  if (stdin0) {
+  return input;
+}
+
+function main(argv) {
+  const { isValid, paths, cursor, hasStdin } = readArguments(argv);
+  if (!isValid) {
+    console.error("사용법: node impact.js [--cursor N] [--stdin0] [--] <저장소 기준 경로>...");
+    return EXIT_FAILED;
+  }
+  if (hasStdin) {
     paths.push(...fs.readFileSync(0, "utf8").split("\0").filter(Boolean));
   }
-  const graphFile = process.env.IMPACT_GRAPH_FILE;
-  if (graphFile && !stdin0 && paths.length === 0) {
-    try {
-      const table = graph(process.cwd());
-      if (!table) {
-        return 2;
-      }
-      fs.writeFileSync(graphFile, JSON.stringify(table) + "\n");
-      return 0;
-    } catch (error) {
-      console.error(`영향 범위 표 오류: ${error.message}`.split("\n")[0]);
-      return 1;
-    }
+  const isImpactAsked = hasStdin || paths.length > 0;
+  if (process.env.IMPACT_GRAPH_FILE && !isImpactAsked) {
+    return writeGraph(process.env.IMPACT_GRAPH_FILE);
   }
+
   let result;
   try {
-    result = impact(process.cwd(), paths, { cursor });
+    result = findImpact(process.cwd(), paths, { cursor });
   } catch (error) {
-    console.error(`영향 범위 계산 오류: ${error.message}`.split("\n")[0]);
-    return 1;
+    printError("영향 범위 계산 오류", error);
+    return EXIT_FAILED;
   }
   if (!result) {
-    return 2;
+    return EXIT_UNSUPPORTED;
   }
-  if (stdin0 || paths.length > 0) {
-    process.stdout.write(format(result));
-    writeJson(result, process.env.IMPACT_JSON_FILE);
+  if (isImpactAsked) {
+    process.stdout.write(formatImpact(result));
+    if (process.env.IMPACT_JSON_FILE) {
+      writeJson(result, process.env.IMPACT_JSON_FILE);
+    }
   }
-  return 0;
+  return EXIT_OK;
 }
 
 if (require.main === module) {
   process.exitCode = main(process.argv.slice(2));
 }
 
-module.exports = { impact, format, graph };
+module.exports = { findImpact, formatImpact, makeImportGraph };
