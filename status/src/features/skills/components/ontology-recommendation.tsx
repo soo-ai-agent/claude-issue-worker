@@ -13,6 +13,20 @@ import type { Vocabulary } from "@/features/skills/types/vocabulary";
 import { StatusTone } from "@/types/status-tone";
 import styles from "./ontology-view.module.css";
 
+function makeApplyAction(view: OntologyRecommendationView, openConfirm: () => void): JSX.Element | undefined {
+  if (view.buttonState === "hidden") {
+    return undefined;
+  }
+  if (view.buttonState === "readonly") {
+    return <span className={styles.muted}>읽기 전용 토큰이라 설정을 바꿀 수 없어요.</span>;
+  }
+  return (
+    <Button data-variant="primary" disabled={view.isSaving || view.buttonState === "waiting"} onClick={openConfirm}>
+      {view.isSaving ? "커밋하는 중…" : "추천 그룹으로 맞추기"}
+    </Button>
+  );
+}
+
 interface OntologyRecommendationProps {
   readonly vocabulary: Vocabulary;
   readonly recommendation: Recommendation;
@@ -27,21 +41,11 @@ export function OntologyRecommendation({ vocabulary, recommendation, currentGrou
     setIsConfirming(false);
   }
 
-  let action: JSX.Element | undefined;
-  if (view.buttonState === "readonly") {
-    action = <span className={styles.muted}>읽기 전용 토큰이라 설정을 바꿀 수 없어요.</span>;
-  } else if (view.buttonState !== "hidden") {
-    action = (
-      <Button data-variant="primary" disabled={view.isSaving || view.buttonState === "waiting"} onClick={(): void => setIsConfirming(true)}>
-        {view.isSaving ? "커밋하는 중…" : "추천 그룹으로 맞추기"}
-      </Button>
-    );
-  }
   return (
     <Section
       title="추천"
       description="이 저장소의 파일과 의존성을 보고 맞는 스킬 그룹을 추천해요."
-      actions={action}
+      actions={makeApplyAction(view, (): void => setIsConfirming(true))}
     >
       <h4 className={styles.subTitle}>이 저장소에서 찾은 용어</h4>
       {view.projectTerms.length === 0
@@ -58,7 +62,9 @@ export function OntologyRecommendation({ vocabulary, recommendation, currentGrou
         <dd><SkillGroupChips groups={currentGroups} empty="비어 있어 모든 그룹을 실어요." /></dd>
       </dl>
       <p className={styles.status} role="status">
-        <StatusBadge tone={view.isSame ? StatusTone.OK : StatusTone.WAITING} label={view.isSame ? "추천과 같아요" : "추천과 달라요"} />
+        {view.isSame
+          ? <StatusBadge tone={StatusTone.OK} label="추천과 같아요" />
+          : <StatusBadge tone={StatusTone.WAITING} label="추천과 달라요" />}
         <span>
           추천 스킬 <span className="data">{recommendation.skills.length}개</span> · 미분류 스킬{" "}
           <span className="data">{recommendation.unclassified.length}개</span>

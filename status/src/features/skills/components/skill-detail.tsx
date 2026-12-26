@@ -29,10 +29,10 @@ export function SkillDetail({ group, name }: { group: string; name: string }): J
         <h2>{skill.name}</h2>
         <span className={styles.group}>그룹 <code className="data">{skill.group}</code></span>
       </div>
-      {connected.canWrite
+      {editPath !== undefined
         ? (
           <div className={styles.actions}>
-            <Link className="button" to={getSkillPath(skill.group, skill.name, "edit")}>고치기</Link>
+            <Link className="button" to={editPath}>고치기</Link>
             <SharedSkillDeleteButton repo={connected.repo} skill={skill} values={connected.values} />
             <span className={styles.note}>고치거나 지우면 PR 로 올라가요.</span>
           </div>

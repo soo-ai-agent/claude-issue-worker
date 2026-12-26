@@ -43,7 +43,11 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
           ? null
           : (
             <label className={styles.toggle}>
-              <input type="checkbox" checked={view.termsOnly} onChange={(event: ChangeEvent<HTMLInputElement>): void => view.changeTermsOnly(event.target.checked)} />
+              <input
+                type="checkbox"
+                checked={view.termsOnly}
+                onChange={(event: ChangeEvent<HTMLInputElement>): void => view.changeTermsOnly(event.target.checked)}
+              />
               용어만 보기
             </label>
           )}

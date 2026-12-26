@@ -11,6 +11,15 @@ import { VersionKind } from "@/features/skills/types/version-kind";
 import { StatusTone } from "@/types/status-tone";
 import styles from "./skills-card.module.css";
 
+interface UpgradeTexts {
+  readonly button: string;
+  readonly confirmTitle: string;
+  readonly confirmLabel: string;
+}
+
+const PIN_TEXTS: UpgradeTexts = { button: "최신 커밋으로 고정하기", confirmTitle: "스킬을 최신 커밋으로 고정할까요?", confirmLabel: "고정하기" };
+const UPGRADE_TEXTS: UpgradeTexts = { button: "최신으로 올리기", confirmTitle: "스킬을 최신으로 올릴까요?", confirmLabel: "올리기" };
+
 function makeStatusBadge(view: SkillsVersionCardView, headSha: string): JSX.Element | null {
   if (view.followsOther) {
     return <StatusBadge tone={StatusTone.OK} label="따라가는 중" />;
@@ -18,7 +27,10 @@ function makeStatusBadge(view: SkillsVersionCardView, headSha: string): JSX.Elem
   if (headSha === "") {
     return null;
   }
-  return <StatusBadge tone={view.isLatest ? StatusTone.OK : StatusTone.WAITING} label={view.isLatest ? "최신" : "새 버전 있음"} />;
+  if (view.isLatest) {
+    return <StatusBadge tone={StatusTone.OK} label="최신" />;
+  }
+  return <StatusBadge tone={StatusTone.WAITING} label="새 버전 있음" />;
 }
 
 function getVersionText(kind: VersionKind, pinnedRef: string, defaultBranch: string): string {
@@ -38,6 +50,7 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
   const view: SkillsVersionCardView = useSkillsVersionCard(repo, pinnedRef, skillsRepository);
   const [isUpgrading, setIsUpgrading] = useState<boolean>(false);
   const { repository, headSha } = skillsRepository;
+  const texts: UpgradeTexts = view.followsDefault ? PIN_TEXTS : UPGRADE_TEXTS;
 
   function closeConfirm(): void {
     setIsUpgrading(false);
@@ -64,7 +77,7 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
         : (
           <div className={styles.row}>
             <Button data-variant={view.followsDefault ? undefined : "primary"} disabled={!view.canUpgrade} onClick={(): void => setIsUpgrading(true)}>
-              {view.followsDefault ? "최신 커밋으로 고정하기" : "최신으로 올리기"}
+              {texts.button}
             </Button>
             <span className={styles.description} role="status">
               {view.isSaved ? ".github/claude.yml 에 커밋했어요." : null}
@@ -75,8 +88,8 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
       {isUpgrading
         ? (
           <ConfirmDialog
-            title={view.followsDefault ? "스킬을 최신 커밋으로 고정할까요?" : "스킬을 최신으로 올릴까요?"}
-            confirmLabel={view.followsDefault ? "고정하기" : "올리기"}
+            title={texts.confirmTitle}
+            confirmLabel={texts.confirmLabel}
             isPending={view.isSaving}
             onClose={closeConfirm}
             onConfirm={(): void => view.upgrade(closeConfirm)}
