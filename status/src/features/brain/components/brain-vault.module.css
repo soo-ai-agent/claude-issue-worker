@@ -1,0 +1,137 @@
+.columns {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.side {
+  position: sticky;
+  top: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: calc(100vh - var(--space-4) * 2);
+  padding: var(--space-2);
+  overflow: auto;
+  scroll-padding-bottom: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.side input {
+  width: 100%;
+}
+
+.main {
+  min-width: 0;
+}
+
+/* 노트를 연 뒤 그래프로 돌아가는 버튼. 노트 바로 위에 두어 두 화면의 높이가 같게 한다 */
+.toolbar {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: var(--space-2);
+}
+
+.toolbar button {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.found {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foundItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  height: auto;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--data);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  white-space: normal;
+}
+
+.foundItem:hover {
+  background: var(--surface-sunken);
+}
+
+.foundItem[aria-current] {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--brand);
+}
+
+.foundItem:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+.foundPath {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--data-2);
+}
+
+/* 색만으로 알리지 않게 왼쪽 띠와 "주의" 글자를 함께 둔다 */
+/* 머리글 아래 한 줄 현황. 읽은 브랜치와 노트·링크 수 */
+.summary {
+  margin: 0 0 var(--space-3);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.warn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--warn-dot);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.warn strong {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+@media (max-width: 800px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 좁은 화면에서는 그래프나 노트를 먼저 보이고 목록을 그 아래에 둔다 */
+  .main {
+    order: -1;
+  }
+
+  .side {
+    position: static;
+    max-height: 280px;
+  }
+}

@@ -1,0 +1,309 @@
+.note {
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.title {
+  margin: 0 0 4px;
+  color: var(--data);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.path {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--data-2);
+  overflow-wrap: anywhere;
+}
+
+.properties {
+  max-width: 72ch;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.properties h4 {
+  margin: 0 0 var(--space-1);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+}
+
+.properties dl {
+  margin: 0;
+}
+
+.property {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: baseline;
+  padding: 6px 0;
+  font-size: 14px;
+}
+
+.property + .property {
+  border-top: 1px solid var(--line);
+}
+
+.property dt {
+  font-size: 13px;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+
+.property dd {
+  margin: 0;
+  color: var(--data);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 12.5px;
+  line-height: 22px;
+}
+
+.chip[data-tag] {
+  border-color: transparent;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+/* 한 줄이 너무 길면 읽기 어려우므로 본문 폭을 72자 안으로 묶는다 */
+.markdown {
+  max-width: 72ch;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+/* 노트 제목(24px)보다 본문 제목이 크면 위계가 뒤집히므로 작게 맞춘다 */
+.markdown :is(h1, h2) {
+  margin: var(--space-4) 0 var(--space-2);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.markdown h3 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.markdown :is(h4, h5, h6) {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol {
+  margin: 0 0 var(--space-2);
+}
+
+.markdown li + li {
+  margin-top: 2px;
+}
+
+.markdown pre {
+  padding: var(--space-3);
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.markdown img {
+  max-width: 100%;
+}
+
+.markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.markdown th,
+.markdown td {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+}
+
+.markdown blockquote,
+.markdown :global(.markdown-alert) {
+  margin: var(--space-3) 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--brand);
+  border-radius: var(--radius-xs);
+  background: var(--brand-soft);
+}
+
+.markdown :global(.markdown-alert-title) {
+  margin: 0 0 4px;
+  font-weight: 600;
+  color: var(--brand-ink);
+}
+
+.markdown :global(.markdown-alert-title) svg {
+  display: none;
+}
+
+/* GitHub 이 제목 옆에 다는 고리 아이콘은 이 화면에서 쓸 데가 없다 */
+.markdown :global(.anchor) {
+  display: none;
+}
+
+.wikilink {
+  color: var(--brand-ink);
+  font-weight: 500;
+}
+
+.ghost {
+  color: var(--ink-3);
+  text-decoration: underline dashed;
+  cursor: help;
+}
+
+.footer {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.footerHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+}
+
+.footerTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.counts {
+  margin: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--data-2);
+}
+
+.backlinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.backlinks button {
+  height: auto;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-color: var(--line);
+  background: var(--surface-sunken);
+  color: var(--brand-ink);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: normal;
+}
+
+.backlinks button:hover {
+  border-color: var(--brand-line);
+  background: var(--brand-soft);
+}
+
+@media (max-width: 600px) {
+  .note {
+    padding: var(--space-3);
+  }
+
+  .property {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+/* Obsidian 콜아웃. 색만으로 알리지 않게 제목 앞에 종류 이름(메모, 주의 등)을 굵게 적는다 */
+.markdown blockquote.callout {
+  --callout-line: var(--brand);
+  --callout-bg: var(--brand-soft);
+  --callout-ink: var(--brand-ink);
+  border-left-color: var(--callout-line);
+  background: var(--callout-bg);
+}
+
+.markdown blockquote.callout[data-tone="ok"] {
+  --callout-line: var(--ok);
+  --callout-bg: var(--ok-soft);
+  --callout-ink: var(--ok);
+}
+
+.markdown blockquote.callout[data-tone="warn"] {
+  --callout-line: var(--warn-dot);
+  --callout-bg: var(--warn-soft);
+  --callout-ink: var(--warn);
+}
+
+.markdown blockquote.callout[data-tone="danger"] {
+  --callout-line: var(--danger);
+  --callout-bg: var(--danger-soft);
+  --callout-ink: var(--danger);
+}
+
+.markdown .calloutTitle {
+  margin: 0 0 4px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.markdown .calloutTitle strong {
+  margin-right: 6px;
+  color: var(--callout-ink);
+}
+
+.markdown blockquote > :last-child {
+  margin-bottom: 0;
+}
