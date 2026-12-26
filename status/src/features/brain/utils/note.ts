@@ -6,7 +6,12 @@ import type { LinkPart } from "@/features/brain/types/link-part";
 import { LinkPartKind } from "@/features/brain/types/link-part-kind";
 import type { PropertyValue } from "@/features/brain/types/property-value";
 
+const FRONTMATTER: RegExp = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+const LIST_ITEM: RegExp = /^\s*-\s+(.*)$/;
+const PROPERTY: RegExp = /^([^\s:#][^:]*):\s*(.*)$/;
 const WIKILINK: RegExp = /!?\[\[([^[\]\n]+?)\]\]/g;
+const CODE_BLOCK: RegExp = /```[\s\S]*?(```|$)/g;
+const INLINE_CODE: RegExp = /`[^`\n]*`/g;
 
 export function getNoteName(path: string): string {
   return (path.split("/").pop() ?? path).replace(/\.md$/i, "");
@@ -21,90 +26,109 @@ function removeQuotes(value: string): string {
   return value.trim().replace(/^(["'])(.*)\1$/, "$2");
 }
 
-// ponytail: Obsidian 속성 창이 쓰는 모양만 읽으므로 여러 줄 글이나 겹친 YAML 은 읽지 못한다
-export function parseFrontmatter(text: string): { properties: Record<string, PropertyValue>; body: string } {
-  const match: RegExpMatchArray | null = text.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
-  if (match === null) {
-    return { properties: {}, body: text };
+function readPropertyValue(value: string): PropertyValue {
+  if (value.startsWith("[") && value.endsWith("]")) {
+    return value.slice(1, -1).split(",").map(removeQuotes).filter((entry: string): boolean => entry !== "");
   }
+  return removeQuotes(value);
+}
+
+// ponytail: Obsidian 속성 창이 쓰는 모양만 읽으므로 여러 줄 글이나 겹친 YAML 은 읽지 못한다
+function readProperties(head: string): Record<string, PropertyValue> {
   const properties: Record<string, PropertyValue> = {};
-  let listKey: string | null = null;
-  for (const line of match[1].split(/\r?\n/)) {
-    const item: RegExpMatchArray | null = line.match(/^\s+-\s+(.*)$/) ?? line.match(/^-\s+(.*)$/);
-    if (item !== null && listKey !== null) {
-      const list: PropertyValue = properties[listKey];
-      properties[listKey] = [...(typeof list === "string" ? [] : list), removeQuotes(item[1])];
+  let openList: string[] | null = null;
+  for (const line of head.split(/\r?\n/)) {
+    const item: RegExpMatchArray | null = line.match(LIST_ITEM);
+    if (item !== null && openList !== null) {
+      openList.push(removeQuotes(item[1]));
       continue;
     }
-    const pair: RegExpMatchArray | null = line.match(/^([^\s:#][^:]*):\s*(.*)$/);
+    const pair: RegExpMatchArray | null = line.match(PROPERTY);
     if (pair === null) {
       continue;
     }
     const key: string = pair[1].trim();
     const value: string = pair[2].trim();
-    listKey = value === "" ? key : null;
     if (value === "") {
-      properties[key] = [];
-    } else if (value.startsWith("[") && value.endsWith("]")) {
-      properties[key] = value.slice(1, -1).split(",").map(removeQuotes).filter((entry: string): boolean => entry !== "");
+      openList = [];
+      properties[key] = openList;
     } else {
-      properties[key] = removeQuotes(value);
+      openList = null;
+      properties[key] = readPropertyValue(value);
     }
   }
-  return { properties: properties, body: text.slice(match[0].length) };
+  return properties;
+}
+
+export function parseFrontmatter(text: string): { properties: Record<string, PropertyValue>; body: string } {
+  const match: RegExpMatchArray | null = text.match(FRONTMATTER);
+  if (match === null) {
+    return { properties: {}, body: text };
+  }
+  return { properties: readProperties(match[1]), body: text.slice(match[0].length) };
 }
 
 function parseWikilink(inner: string): { target: string; label: string } {
-  const bar: number = inner.indexOf("|");
+  const [linkText, ...aliasParts]: string[] = inner.split("|");
   // 마크다운 표 안에서는 링크의 | 를 \| 로 적는다
-  const link: string = (bar === -1 ? inner : inner.slice(0, bar)).replace(/\\$/, "");
-  const alias: string = bar === -1 ? "" : inner.slice(bar + 1).trim();
+  const link: string = linkText.replace(/\\$/, "");
+  const alias: string = aliasParts.join("|").trim();
   const target: string = getNoteName(link.split(/[#^]/)[0].trim());
   return { target: target, label: alias !== "" ? alias : link.trim() };
 }
 
 export function splitWikilinks(text: string): LinkPart[] {
   const parts: LinkPart[] = [];
-  let last: number = 0;
+  let textStart: number = 0;
   for (const match of text.matchAll(WIKILINK)) {
     const { target, label }: { target: string; label: string } = parseWikilink(match[1]);
     if (target === "") {
       continue;
     }
-    const start: number = match.index ?? 0;
-    if (start > last) {
-      parts.push({ kind: LinkPartKind.TEXT, text: text.slice(last, start) });
+    const linkStart: number = match.index ?? 0;
+    if (linkStart > textStart) {
+      parts.push({ kind: LinkPartKind.TEXT, text: text.slice(textStart, linkStart) });
     }
     parts.push({ kind: LinkPartKind.LINK, target: target, label: label });
-    last = start + match[0].length;
+    textStart = linkStart + match[0].length;
   }
-  if (last < text.length) {
-    parts.push({ kind: LinkPartKind.TEXT, text: text.slice(last) });
+  if (textStart < text.length) {
+    parts.push({ kind: LinkPartKind.TEXT, text: text.slice(textStart) });
   }
   return parts;
 }
 
 function removeCode(body: string): string {
-  return body.replace(/```[\s\S]*?(```|$)/g, "").replace(/`[^`\n]*`/g, "");
+  return body.replace(CODE_BLOCK, "").replace(INLINE_CODE, "");
+}
+
+function readTags(properties: Readonly<Record<string, PropertyValue>>): string[] {
+  const value: PropertyValue = properties.tags ?? properties.tag ?? [];
+  const names: readonly string[] = typeof value === "string" ? value.split(/[,\s]+/) : value;
+  return names.map((name: string): string => name.replace(/^#/, "")).filter((name: string): boolean => name !== "");
+}
+
+function readLinkedNames(body: string): string[] {
+  const names: string[] = splitWikilinks(removeCode(body)).flatMap(
+    (part: LinkPart): string[] => (part.kind === LinkPartKind.LINK ? [part.target] : []),
+  );
+  return [...new Set(names)];
+}
+
+function countWords(body: string): number {
+  return body.split(/\s+/).filter((word: string): boolean => word !== "").length;
 }
 
 export function parseNote(file: BrainFile): BrainNote {
   const { properties, body }: { properties: Record<string, PropertyValue>; body: string } = parseFrontmatter(file.text);
-  const tagValue: PropertyValue | undefined = properties.tags ?? properties.tag;
-  const tags: string[] = (typeof tagValue === "string" ? tagValue.split(/[,\s]+/) : tagValue ?? [])
-    .map((tag: string): string => tag.replace(/^#/, ""))
-    .filter((tag: string): boolean => tag !== "");
-  const links: string[] = splitWikilinks(removeCode(body)).flatMap(
-    (part: LinkPart): string[] => (part.kind === LinkPartKind.LINK ? [part.target] : []),
-  );
   return {
     path: file.path,
     name: getNoteName(file.path),
     folder: getTopFolder(file.path),
     properties: properties,
-    tags: tags,
-    links: [...new Set(links)],
-    words: body.split(/\s+/).filter((word: string): boolean => word !== "").length,
+    tags: readTags(properties),
+    linkedNames: readLinkedNames(body),
+    wordCount: countWords(body),
   };
 }
 

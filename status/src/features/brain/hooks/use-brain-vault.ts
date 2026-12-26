@@ -15,19 +15,21 @@ export type OpenNote =
   | { readonly kind: "missing" }
   | { readonly kind: "note"; readonly path: string; readonly note: BrainNote | null; readonly backlinks: readonly BrainNote[] };
 
+export interface BrainVaultData {
+  readonly status: "success";
+  readonly vault: BrainVault;
+  readonly graph: BrainGraph;
+  readonly ghostCount: number;
+  readonly notePaths: readonly string[];
+  readonly findNotePath: (name: string) => string | null;
+  readonly selection: NoteSelection;
+  readonly openNote: OpenNote;
+}
+
 export type BrainVaultView =
   | { readonly status: "pending" }
   | { readonly status: "error"; readonly error: Error }
-  | {
-    readonly status: "success";
-    readonly vault: BrainVault;
-    readonly graph: BrainGraph;
-    readonly ghostCount: number;
-    readonly notePaths: readonly string[];
-    readonly resolve: (name: string) => string | null;
-    readonly selection: NoteSelection;
-    readonly openNote: OpenNote;
-  };
+  | BrainVaultData;
 
 const NO_FILES: BrainVault["files"] = [];
 
@@ -36,7 +38,7 @@ export function useBrainVault(): BrainVaultView {
   const selection: NoteSelection = useNoteSelection();
   const notes: BrainNote[] = useMemo((): BrainNote[] => (vaultQuery.data?.files ?? NO_FILES).map(parseNote), [vaultQuery.data]);
   const graph: BrainGraph = useMemo((): BrainGraph => buildGraph(notes), [notes]);
-  const resolve: (name: string) => string | null = useMemo((): ((name: string) => string | null) => makeNotePathFinder(notes), [notes]);
+  const findNotePath: (name: string) => string | null = useMemo((): ((name: string) => string | null) => makeNotePathFinder(notes), [notes]);
 
   if (vaultQuery.isPending) {
     return { status: "pending" };
@@ -51,7 +53,7 @@ export function useBrainVault(): BrainVaultView {
     graph: graph,
     ghostCount: countGhosts(graph),
     notePaths: notePaths,
-    resolve: resolve,
+    findNotePath: findNotePath,
     selection: selection,
     openNote: getOpenNote(selection.selectedPath, notePaths, notes, graph),
   };

@@ -6,6 +6,6 @@ export interface BrainNote {
   readonly folder: string;
   readonly properties: Readonly<Record<string, PropertyValue>>;
   readonly tags: readonly string[];
-  readonly links: readonly string[];
-  readonly words: number;
+  readonly linkedNames: readonly string[];
+  readonly wordCount: number;
 }

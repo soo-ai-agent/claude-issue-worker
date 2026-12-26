@@ -9,11 +9,45 @@ import { BRAIN_FOLDER } from "@/config/engine";
 import { BrainGraphView } from "@/features/brain/components/brain-graph";
 import { NoteNav } from "@/features/brain/components/note-nav";
 import { NoteView } from "@/features/brain/components/note-view";
-import { type BrainVaultView, useBrainVault } from "@/features/brain/hooks/use-brain-vault";
+import { type BrainVaultData, type BrainVaultView, useBrainVault } from "@/features/brain/hooks/use-brain-vault";
 import type { NoteTreeSlot } from "@/features/brain/types/note-tree-slot";
 import styles from "./brain-vault.module.css";
 
 const DESCRIPTION: string = "노트와 노트 사이의 링크를 그래프로 봐요.";
+
+function OpenNoteArea({view}: { view: BrainVaultData }): JSX.Element {
+  if (view.openNote.kind === "graph") {
+    return <BrainGraphView graph={view.graph} onOpen={view.selection.open} />;
+  }
+  return (
+    <>
+      <div className={styles.toolbar}>
+        <Button onClick={view.selection.close}>
+          <span aria-hidden="true">← </span>그래프 보기
+        </Button>
+      </div>
+      {view.openNote.kind === "missing"
+        ? (
+          <EmptyState
+            title="노트를 찾지 못했어요."
+            description="지워졌거나 이름이 바뀌었을 수 있어요."
+            action={<Button onClick={view.selection.close}>그래프 보기</Button>}
+          />
+        )
+        : (
+          <NoteView
+            key={view.openNote.path}
+            branch={view.vault.branch}
+            path={view.openNote.path}
+            note={view.openNote.note}
+            backlinks={view.openNote.backlinks}
+            findNotePath={view.findNotePath}
+            onOpen={view.selection.open}
+          />
+        )}
+    </>
+  );
+}
 
 export function BrainVault({renderTree}: { renderTree: (slot: NoteTreeSlot) => ReactNode }): JSX.Element {
   const view: BrainVaultView = useBrainVault();
@@ -49,38 +83,7 @@ export function BrainVault({renderTree}: { renderTree: (slot: NoteTreeSlot) => R
           {renderTree({ entries: view.vault.entries, selectedPath: view.selection.selectedPath, onSelect: view.selection.open })}
         </NoteNav>
         <div className={styles.main}>
-          {view.openNote.kind === "graph"
-            ? <></>
-            : (
-              <div className={styles.toolbar}>
-                <Button onClick={view.selection.close}>
-                  <span aria-hidden="true">← </span>그래프 보기
-                </Button>
-              </div>
-            )}
-          {view.openNote.kind === "graph" ? <BrainGraphView graph={view.graph} onOpen={view.selection.open} /> : <></>}
-          {view.openNote.kind === "missing"
-            ? (
-              <EmptyState
-                title="노트를 찾지 못했어요."
-                description="지워졌거나 이름이 바뀌었을 수 있어요."
-                action={<Button onClick={view.selection.close}>그래프 보기</Button>}
-              />
-            )
-            : <></>}
-          {view.openNote.kind === "note"
-            ? (
-              <NoteView
-                key={view.openNote.path}
-                branch={view.vault.branch}
-                path={view.openNote.path}
-                note={view.openNote.note}
-                backlinks={view.openNote.backlinks}
-                resolve={view.resolve}
-                onOpen={view.selection.open}
-              />
-            )
-            : <></>}
+          <OpenNoteArea view={view} />
         </div>
       </div>
     </section>

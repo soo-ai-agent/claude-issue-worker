@@ -29,8 +29,8 @@ test("앞머리 속성과 태그, 별칭·제목·폴더를 뗀 링크, 낱말 �
     folder: "",
     properties: { tags: ["codebase", "hub"], repo: "storefront-web", stack: ["Next.js 15", "TypeScript"] },
     tags: ["codebase", "hub"],
-    links: ["ADR-014 결제 상태머신", "주문"],
-    words: 23,
+    linkedNames: ["ADR-014 결제 상태머신", "주문"],
+    wordCount: 23,
   });
 });
 

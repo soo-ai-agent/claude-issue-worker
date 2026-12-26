@@ -4,9 +4,9 @@ import type { BrainNote } from "@/features/brain/types/brain-note";
 
 import { buildGraph } from "./vault";
 
-function note(path: string, links: string[]): BrainNote {
+function note(path: string, linkedNames: string[]): BrainNote {
   const name: string = path.split("/").pop()!.replace(/\.md$/, "");
-  return { path: path, name: name, folder: "", properties: {}, tags: [], links: links, words: 0 };
+  return { path: path, name: name, folder: "", properties: {}, tags: [], linkedNames: linkedNames, wordCount: 0 };
 }
 
 test("이름으로 링크를 찾고, 없는 노트는 유령 노드로, 양쪽 링크는 선 하나로 만든다", () => {
