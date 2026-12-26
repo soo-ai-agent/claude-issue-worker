@@ -2,8 +2,8 @@ const fs = require("fs");
 
 const [historyPath, summaryPath] = process.argv.slice(2);
 const summary = JSON.parse(fs.readFileSync(summaryPath, "utf8"));
-const history = (fs.existsSync(historyPath) ? JSON.parse(fs.readFileSync(historyPath, "utf8")) : [])
-  .filter((point) => point.sha !== summary.sha);
+const savedHistory = fs.existsSync(historyPath) ? JSON.parse(fs.readFileSync(historyPath, "utf8")) : [];
+const history = savedHistory.filter((point) => point.sha !== summary.sha);
 history.push({
   sha: summary.sha,
   at: summary.at,
