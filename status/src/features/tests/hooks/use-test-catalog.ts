@@ -15,6 +15,7 @@ import type { SettingsFile } from "@/lib/github/settings";
 import type { RepoSurvey } from "@/types/repo-survey";
 
 type Source = readonly [string, string | null];
+type ReadSource = readonly [string, string];
 
 export type TestCatalogView =
   | { readonly status: "pending" }
@@ -40,6 +41,16 @@ export type TestCatalogView =
 
 const NO_PATHS: readonly string[] = [];
 const NO_SOURCES: readonly Source[] = [];
+
+function getStepsNote(reportQueries: readonly UseQueryResult<string | null, Error>[], tests: readonly CatalogTest[]): StepsNote {
+  if (reportQueries.some((query: UseQueryResult<string | null, Error>): boolean => query.isPending)) {
+    return StepsNote.PENDING;
+  }
+  if (reportQueries.some((query: UseQueryResult<string | null, Error>): boolean => query.isError)) {
+    return StepsNote.FAILED;
+  }
+  return countDescribedTests(tests) === 0 ? StepsNote.NONE_WRITTEN : StepsNote.NOTHING;
+}
 
 export function useTestCatalog(): TestCatalogView {
   const tests: TestRowsView = useTestRows();
@@ -74,29 +85,21 @@ export function useTestCatalog(): TestCatalogView {
   const steps: ReportStep[] = prs.flatMap((pr: number, index: number): ReportStep[] =>
     readTestSteps(reportQueries[index].data ?? "").map((step: TestStep): ReportStep => ({ ...step, pr: pr })));
   const sources: readonly Source[] = sourcesQuery.data ?? NO_SOURCES;
-  const read: (readonly [string, string])[] = sources.flatMap(([path, text]: Source): (readonly [string, string])[] => (text === null ? [] : [[path, text]]));
-  const catalog: Catalog = makeCatalog(read, steps, hasScreenConfig(allPaths));
+  const readSources: ReadSource[] = sources.filter((source: Source): source is ReadSource => source[1] !== null);
+  const catalog: Catalog = makeCatalog(readSources, steps, hasScreenConfig(allPaths));
   const files: CatalogFile[] = catalog.files.filter((file: CatalogFile): boolean => file.tests.length > 0);
   const catalogTests: CatalogTest[] = getAllTests(files);
-  const missing: string[] = sources.filter(([, text]: Source): boolean => text === null).map(([path]: Source): string => path);
-  let stepsNote: StepsNote = countDescribedTests(catalogTests) === 0 ? StepsNote.NONE_WRITTEN : StepsNote.NOTHING;
-  if (reportQueries.some((query: UseQueryResult<string | null, Error>): boolean => query.isError)) {
-    stepsNote = StepsNote.FAILED;
-  }
-  if (reportQueries.some((query: UseQueryResult<string | null, Error>): boolean => query.isPending)) {
-    stepsNote = StepsNote.PENDING;
-  }
   return {
     status: "success",
     fileCount: picked.count,
-    readCount: read.length,
-    attemptedCount: read.length + missing.length,
+    readCount: readSources.length,
+    attemptedCount: sources.length,
     testFileCount: files.length,
     testCount: catalogTests.length,
     hasSkipped: catalogTests.some((test: CatalogTest): boolean => test.isSkipped),
-    stepsNote: stepsNote,
+    stepsNote: getStepsNote(reportQueries, catalogTests),
     groups: groupCatalogFiles(files),
-    missing: missing,
+    missing: sources.filter(([, text]: Source): boolean => text === null).map(([path]: Source): string => path),
     unmatched: makeUnmatchedSteps(catalog.unmatched),
     others: catalog.files.filter((file: CatalogFile): boolean => file.tests.length === 0).map((file: CatalogFile): string => file.path),
   };

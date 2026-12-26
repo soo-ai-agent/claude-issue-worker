@@ -1,4 +1,4 @@
-import { isInTestPaths } from "@/features/tests/utils/tester-setup";
+import { isInTestPaths } from "@/features/tests/utils/test-paths";
 import type { TestStep } from "@/features/tests/utils/tests";
 
 export enum TestKind {
@@ -47,7 +47,12 @@ const JS_SKIP_TAIL: RegExp = /^(?:skip|todo|fixme)$/;
 const PYTHON_TEST_DEF: RegExp = /^(\s*)(?:async\s+)?(def|class)\s+([\p{L}\p{N}_]+)\s*[(:]/u;
 const JS_SCREEN_IMPORT: RegExp = /^\s*(?:(?:import\b|\}).*\bfrom\s*|import\s*|(?:const|let|var)\b.*=\s*(?:await\s+import|require)\s*\(\s*)["']@?playwright(?:\/test)?["']/;
 const PYTHON_SCREEN_IMPORT: RegExp = /^\s*(?:from|import)\s+playwright\b/;
+const PYTHON_OPENERS: readonly string[] = ["\"\"\"", "'''", "#", "\"", "'"];
+const JS_OPENERS: readonly string[] = ["/*", "//", "`", "\"", "'"];
 const MULTILINE_CLOSERS: readonly string[] = ["*/", "`", "\"\"\"", "'''"];
+const LINE_END: string = "\n";
+const CHARS_BEFORE_REGEXP: string = "(,=:[!&|?{};+-*%~^";
+const NAME_JOINERS: readonly string[] = [" › ", " > ", " "];
 const ROW_NOTE: RegExp = /\s*\((?:실행 못 함|통과|실패)\)$/;
 
 export interface PickedPaths {
@@ -57,50 +62,76 @@ export interface PickedPaths {
 
 export function pickCatalogPaths(paths: readonly string[], patterns: string, limit: number = CATALOG_FILE_LIMIT): PickedPaths {
   const all: string[] = paths.filter((path: string): boolean => (JS_FILE.test(path) || PYTHON_FILE.test(path)) && isInTestPaths(path, patterns));
-  const named: string[] = all.filter((path: string): boolean => TEST_FILE_NAME.test(path));
-  return { count: all.length, paths: [...named, ...all.filter((path: string): boolean => !TEST_FILE_NAME.test(path))].slice(0, limit) };
+  const testNamed: string[] = all.filter((path: string): boolean => TEST_FILE_NAME.test(path));
+  const others: string[] = all.filter((path: string): boolean => !TEST_FILE_NAME.test(path));
+  return { count: all.length, paths: [...testNamed, ...others].slice(0, limit) };
 }
 
-export function getRecentPrs(rows: readonly { readonly pr: number | null }[], limit: number = CATALOG_REPORT_LIMIT): number[] {
-  return [...new Set(rows.map((row: { readonly pr: number | null }): number | null => row.pr).filter((pr: number | null): pr is number => pr !== null))]
-    .slice(0, limit);
+interface PrRow {
+  readonly pr: number | null;
+}
+
+export function getRecentPrs(rows: readonly PrRow[], limit: number = CATALOG_REPORT_LIMIT): number[] {
+  const prs: number[] = rows.map((row: PrRow): number | null => row.pr).filter((pr: number | null): pr is number => pr !== null);
+  return [...new Set(prs)].slice(0, limit);
 }
 
 export function hasScreenConfig(paths: readonly string[]): boolean {
   return paths.some((path: string): boolean => SCREEN_CONFIG.test(path));
 }
 
+interface ReadState {
+  readonly closingMark: string | null;
+  readonly previousChar: string;
+}
+
+function findOpener(line: string, index: number, previousChar: string, isPython: boolean): string | null {
+  const openers: readonly string[] = isPython ? PYTHON_OPENERS : JS_OPENERS;
+  const opener: string | undefined = openers.find((mark: string): boolean => line.startsWith(mark, index));
+  if (opener !== undefined) {
+    return opener;
+  }
+  const isRegExpStart: boolean = !isPython && line[index] === "/" && CHARS_BEFORE_REGEXP.includes(previousChar);
+  return isRegExpStart ? "/" : null;
+}
+
+function getClosingMark(opener: string): string {
+  if (opener === "/*") {
+    return "*/";
+  }
+  return opener === "//" || opener === "#" ? LINE_END : opener;
+}
+
 // ponytail: 템플릿 문자열의 ${ } 안에 든 ` 와 정규식의 [ ] 안에 든 / 는 가리지 못한다
-function getCodeLines(text: string, isPython: boolean): string[] {
-  const openers: readonly string[] = isPython ? ["\"\"\"", "'''", "#", "\"", "'"] : ["/*", "//", "`", "\"", "'"];
-  const hidden: Set<number> = new Set();
-  let closingMark: string | null = null;
-  let previousChar: string = "";
-  let line: number = 0;
-  for (let index: number = 0; index < text.length; index += 1) {
-    const char: string = text[index];
-    if (char === "\n") {
-      line += 1;
-      closingMark = closingMark !== null && MULTILINE_CLOSERS.includes(closingMark) ? closingMark : null;
-      if (closingMark !== null) {
-        hidden.add(line);
-      }
-    } else if (closingMark === null) {
-      const opener: string | undefined = openers.find((mark: string): boolean => text.startsWith(mark, index))
-        ?? (!isPython && char === "/" && "(,=:[!&|?{};+-*%~^".includes(previousChar) ? "/" : undefined);
-      if (opener !== undefined) {
-        closingMark = opener === "/*" ? "*/" : opener === "//" || opener === "#" ? "\n" : opener;
-        index += opener.length - 1;
-      }
-      previousChar = char.trim() === "" ? previousChar : char;
-    } else if (char === "\\" && closingMark !== "*/" && text[index + 1] !== "\n") {
-      index += 1;
-    } else if (text.startsWith(closingMark, index)) {
-      index += closingMark.length - 1;
+function readLine(line: string, start: ReadState, isPython: boolean): ReadState {
+  let { closingMark, previousChar }: ReadState = start;
+  let index: number = 0;
+  while (index < line.length) {
+    if (closingMark === null) {
+      const opener: string | null = findOpener(line, index, previousChar, isPython);
+      closingMark = opener === null ? null : getClosingMark(opener);
+      previousChar = line[index].trim() === "" ? previousChar : line[index];
+      index += opener?.length ?? 1;
+    } else if (line.startsWith(closingMark, index)) {
+      index += closingMark.length;
       closingMark = null;
+    } else {
+      const isEscape: boolean = line[index] === "\\" && closingMark !== "*/";
+      index += isEscape ? 2 : 1;
     }
   }
-  return text.split("\n").map((value: string, index: number): string => (hidden.has(index) ? "" : value));
+  const staysOpen: boolean = closingMark !== null && MULTILINE_CLOSERS.includes(closingMark);
+  return { closingMark: staysOpen ? closingMark : null, previousChar: previousChar };
+}
+
+function getCodeLines(text: string, isPython: boolean): string[] {
+  const codeLines: string[] = [];
+  let state: ReadState = { closingMark: null, previousChar: "" };
+  for (const line of text.split("\n")) {
+    codeLines.push(state.closingMark === null ? line : "");
+    state = readLine(line, state, isPython);
+  }
+  return codeLines;
 }
 
 interface FoundItem extends ParsedTest {
@@ -111,28 +142,37 @@ interface FoundItem extends ParsedTest {
 function findJsTests(line: string, next: string): FoundItem[] {
   // prettier 는 긴 테스트 이름을 다음 줄로 내린다
   const match: RegExpExecArray | null = JS_TEST_CALL.exec(/\(\s*$/.test(line) ? line + next.trim() : line);
-  if (match === null || (match[5] === "`" && match[6].includes("${"))) {
+  if (match === null) {
     return [];
   }
-  const tails: string[] = match[4].split(".").filter(Boolean);
-  const isGroup: boolean = match[3] === "describe" || tails.includes("describe");
-  if (!isGroup && !tails.every((tail: string): boolean => JS_RUN_TAIL.test(tail) || JS_SKIP_TAIL.test(tail))) {
+  const [, indent, skipMark, caller, tailText, quote, name]: string[] = match;
+  const isNameMadeByCode: boolean = quote === "`" && name.includes("${");
+  const tails: string[] = tailText.split(".").filter(Boolean);
+  const isGroup: boolean = caller === "describe" || tails.includes("describe");
+  const isTest: boolean = tails.every((tail: string): boolean => JS_RUN_TAIL.test(tail) || JS_SKIP_TAIL.test(tail));
+  if (isNameMadeByCode || (!isGroup && !isTest)) {
     return [];
   }
   return [{
-    indent: match[1].length,
+    indent: indent.length,
     isGroup: isGroup,
-    name: match[6].replace(/\\(.)/g, "$1"),
+    name: name.replace(/\\(.)/g, "$1"),
     groups: [],
-    isSkipped: match[2] === "x" || tails.some((tail: string): boolean => JS_SKIP_TAIL.test(tail)),
+    isSkipped: skipMark === "x" || tails.some((tail: string): boolean => JS_SKIP_TAIL.test(tail)),
   }];
 }
 
 function findPythonTests(line: string): FoundItem[] {
   const match: RegExpExecArray | null = PYTHON_TEST_DEF.exec(line);
-  return match === null || (match[2] === "def" && !match[3].startsWith("test"))
-    ? []
-    : [{ indent: match[1].length, isGroup: match[2] === "class", name: match[3], groups: [], isSkipped: false }];
+  if (match === null) {
+    return [];
+  }
+  const [, indent, keyword, name]: string[] = match;
+  const isGroup: boolean = keyword === "class";
+  if (!isGroup && !name.startsWith("test")) {
+    return [];
+  }
+  return [{ indent: indent.length, isGroup: isGroup, name: name, groups: [], isSkipped: false }];
 }
 
 // ponytail: 변수나 반복문으로 만든 테스트 이름은 읽지 못해 수에서 빠진다
@@ -158,8 +198,12 @@ export function readFileTests(path: string, text: string): ParsedTest[] {
 // ponytail: Playwright 를 다른 파일에서 다시 내보내 쓰면 기본 테스트로 보인다
 export function getTestKind(path: string, text: string, hasConfig: boolean): TestKind {
   const isPython: boolean = PYTHON_FILE.test(path);
-  const mark: RegExp | null = isPython ? PYTHON_SCREEN_IMPORT : hasConfig ? JS_SCREEN_IMPORT : null;
-  return mark !== null && getCodeLines(text, isPython).some((line: string): boolean => mark.test(line)) ? TestKind.SCREEN : TestKind.BASIC;
+  if (!isPython && !hasConfig) {
+    return TestKind.BASIC;
+  }
+  const screenImport: RegExp = isPython ? PYTHON_SCREEN_IMPORT : JS_SCREEN_IMPORT;
+  const usesScreen: boolean = getCodeLines(text, isPython).some((line: string): boolean => screenImport.test(line));
+  return usesScreen ? TestKind.SCREEN : TestKind.BASIC;
 }
 
 function removeExtraSpaces(text: string): string {
@@ -167,42 +211,55 @@ function removeExtraSpaces(text: string): string {
 }
 
 function getTestKeys(test: ParsedTest): string[] {
-  const joined: string[] = test.groups.length === 0 ? [] : [" › ", " > ", " "].map((mark: string): string => [...test.groups, test.name].join(mark));
-  return [...new Set([test.name, ...joined].map(removeExtraSpaces))].filter((key: string): boolean => key !== "");
+  const fullNames: string[] = NAME_JOINERS.map((joiner: string): string => [...test.groups, test.name].join(joiner));
+  return [...new Set([test.name, ...fullNames].map(removeExtraSpaces))].filter((key: string): boolean => key !== "");
 }
 
 function getRowKeys(row: TestStep): string[] {
   return [removeExtraSpaces(row.name), removeExtraSpaces(row.name.replace(ROW_NOTE, ""))];
 }
 
+function hasRowKey(row: TestStep, keys: ReadonlySet<string>): boolean {
+  return getRowKeys(row).some((key: string): boolean => keys.has(key));
+}
+
 // 보고 표에는 파일 칸이 없어 이름이 같은 테스트가 둘이면 어느 것의 설명인지 알 수 없다
-export function makeCatalog(texts: readonly (readonly [string, string])[], steps: readonly ReportStep[], hasConfig: boolean): Catalog {
-  const parsed: (readonly [string, string, ParsedTest[]])[] = texts.map(([path, text]): readonly [string, string, ParsedTest[]] => [path, text, readFileTests(path, text)] as const);
+function getUniqueKeys(tests: readonly ParsedTest[]): Set<string> {
   const counts: Map<string, number> = new Map();
-  for (const key of parsed.flatMap(([, , tests]): string[] => tests.flatMap(getTestKeys))) {
+  for (const key of tests.flatMap(getTestKeys)) {
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
-  const isUsable = (key: string): boolean => counts.get(key) === 1;
-  const seen: Set<string> = new Set();
+  return new Set([...counts.keys()].filter((key: string): boolean => counts.get(key) === 1));
+}
+
+function addSteps(test: ParsedTest, steps: readonly ReportStep[], uniqueKeys: ReadonlySet<string>): CatalogTest {
+  const keys: Set<string> = new Set(getTestKeys(test).filter((key: string): boolean => uniqueKeys.has(key)));
+  const row: ReportStep | undefined = steps.find((step: ReportStep): boolean => hasRowKey(step, keys));
+  return row === undefined ? { ...test, steps: [], pr: null } : { ...test, steps: splitSteps(row), pr: row.pr };
+}
+
+function getUnmatchedSteps(steps: readonly ReportStep[], uniqueKeys: ReadonlySet<string>): ReportStep[] {
+  const unmatched: Map<string, ReportStep> = new Map();
+  for (const step of steps) {
+    const name: string = removeExtraSpaces(step.name);
+    if (!hasRowKey(step, uniqueKeys) && !unmatched.has(name)) {
+      unmatched.set(name, step);
+    }
+  }
+  return [...unmatched.values()];
+}
+
+export function makeCatalog(texts: readonly (readonly [string, string])[], steps: readonly ReportStep[], hasConfig: boolean): Catalog {
+  const testsByFile: ParsedTest[][] = texts.map(([path, text]: readonly [string, string]): ParsedTest[] => readFileTests(path, text));
+  const uniqueKeys: Set<string> = getUniqueKeys(testsByFile.flat());
   return {
-    files: parsed.map(([path, text, tests]): CatalogFile => ({
+    files: texts.map(([path, text]: readonly [string, string], index: number): CatalogFile => ({
       path: path,
       kind: getTestKind(path, text, hasConfig),
       text: text,
-      tests: tests.map((test: ParsedTest): CatalogTest => {
-        const keys: string[] = getTestKeys(test).filter(isUsable);
-        const row: ReportStep | null = steps.find((step: ReportStep): boolean => getRowKeys(step).some((key: string): boolean => keys.includes(key))) ?? null;
-        return { ...test, steps: row === null ? [] : splitSteps(row), pr: row?.pr ?? null };
-      }),
+      tests: testsByFile[index].map((test: ParsedTest): CatalogTest => addSteps(test, steps, uniqueKeys)),
     })),
-    unmatched: steps.filter((step: ReportStep): boolean => {
-      const key: string = removeExtraSpaces(step.name);
-      if (getRowKeys(step).some(isUsable) || seen.has(key)) {
-        return false;
-      }
-      seen.add(key);
-      return true;
-    }),
+    unmatched: getUnmatchedSteps(steps, uniqueKeys),
   };
 }
 
