@@ -5,20 +5,20 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { TESTS_PATH } from "@/config/paths";
 import type { TestRow } from "@/features/tests/types/test-row";
 import { TestVerdict } from "@/features/tests/types/test-verdict";
-import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE, runNameOf } from "@/features/tests/utils/tests";
+import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE, getRunName } from "@/features/tests/utils/tests";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "./tests.module.css";
 
 export function TestsHeadline({ running, last }: { readonly running: TestRow | null; readonly last: TestRow | null }): JSX.Element {
   if (running !== null) {
-    return <p className={styles.headline}>지금 <span className="data">{runNameOf(running)}</span> 을 테스트하는 중이에요.</p>;
+    return <p className={styles.headline}>지금 <span className="data">{getRunName(running)}</span> 을 테스트하는 중이에요.</p>;
   }
   if (last === null) {
     return <p className={styles.headline}>아직 끝난 테스트가 없어요. 아래에서 첫 테스트를 돌려 보세요.</p>;
   }
   return (
     <p className={styles.headline}>
-      마지막 테스트 <span className="data">{runNameOf(last)}</span>
+      마지막 테스트 <span className="data">{getRunName(last)}</span>
       <StatusBadge tone={VERDICT_TONE[last.verdict]} label={VERDICT_TEXT[last.verdict]} />
       <time className="data-muted" dateTime={last.run.run_started_at} title={fullTimeText(last.run.run_started_at)}>{shortTimeText(last.run.run_started_at)}</time>
       <span>— {VERDICT_HINT[last.verdict]}.</span>

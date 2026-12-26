@@ -32,46 +32,46 @@ const VERDICT_BY_TITLE: readonly (readonly [string, TestVerdict])[] = [
   ["⚠️ 실행 불가", TestVerdict.BLOCKED],
 ];
 
-const COMMENT_GRACE_MS: number = 2 * 60 * 1000;
+const COMMENT_WAIT_MS: number = 2 * 60 * 1000;
 
-export function prOfTestRun(run: WorkflowRun): number | null {
+export function findRunPr(run: WorkflowRun): number | null {
   const match: RegExpExecArray | null = /PR #(\d+)\s*$/i.exec(run.display_title);
   return match === null ? null : Number(match[1]);
 }
 
-export function verdictOfComment(comment: Comment): TestVerdict {
+export function readCommentVerdict(comment: Comment): TestVerdict {
   const title: string = comment.body.split("\n")[0];
   return VERDICT_BY_TITLE.find(([text]: readonly [string, TestVerdict]): boolean => title.includes(text))?.[1] ?? TestVerdict.NONE;
 }
 
-export function verdictOfWord(word: string): TestVerdict {
+export function readVerdict(word: string): TestVerdict {
   return Object.values(TestVerdict).find((verdict: TestVerdict): boolean => verdict === word) ?? TestVerdict.NONE;
 }
 
 // 예전 코멘트에는 claude-run 표시가 없어 생긴 시각으로 짝짓는다
-export function commentOfRun(run: WorkflowRun, comments: readonly Comment[]): Comment | undefined {
+export function findRunComment(run: WorkflowRun, comments: readonly Comment[]): Comment | undefined {
   // 다시 돌린 실행은 번호가 같아 마지막 코멘트를 본다
   const marked: Comment | undefined = comments.findLast((comment: Comment): boolean => comment.body.includes(`<!-- claude-run:${run.id} -->`));
   if (marked !== undefined) {
     return marked;
   }
   const start: number = Date.parse(run.run_started_at);
-  const end: number = run.status === "completed" ? Date.parse(run.updated_at) + COMMENT_GRACE_MS : Infinity;
+  const end: number = run.status === "completed" ? Date.parse(run.updated_at) + COMMENT_WAIT_MS : Infinity;
   return comments.find((comment: Comment): boolean => {
-    const at: number = Date.parse(comment.created_at);
-    return !comment.body.includes("<!-- claude-run:") && at >= start && at <= end;
+    const createdTime: number = Date.parse(comment.created_at);
+    return !comment.body.includes("<!-- claude-run:") && createdTime >= start && createdTime <= end;
   });
 }
 
-export function testRows(runs: readonly WorkflowRun[], commentsByPr: ReadonlyMap<number, readonly Comment[]>): TestRow[] {
+export function makeTestRows(runs: readonly WorkflowRun[], commentsByPr: ReadonlyMap<number, readonly Comment[]>): TestRow[] {
   return runs.map((run: WorkflowRun): TestRow => {
-    const pr: number | null = prOfTestRun(run);
-    const comment: Comment | undefined = pr === null ? undefined : commentOfRun(run, commentsByPr.get(pr) ?? []);
-    return { run: run, pr: pr, comment: comment, verdict: comment === undefined ? TestVerdict.NONE : verdictOfComment(comment) };
+    const pr: number | null = findRunPr(run);
+    const comment: Comment | undefined = pr === null ? undefined : findRunComment(run, commentsByPr.get(pr) ?? []);
+    return { run: run, pr: pr, comment: comment, verdict: comment === undefined ? TestVerdict.NONE : readCommentVerdict(comment) };
   });
 }
 
-export function verdictCounts(rows: readonly TestRow[]): Record<TestVerdict, number> {
+export function countVerdicts(rows: readonly TestRow[]): Record<TestVerdict, number> {
   const counts: Record<TestVerdict, number> = {
     [TestVerdict.PASSED]: 0, [TestVerdict.FAILED]: 0, [TestVerdict.BLOCKED]: 0, [TestVerdict.NONE]: 0,
   };
@@ -83,11 +83,11 @@ export function verdictCounts(rows: readonly TestRow[]): Record<TestVerdict, num
   return counts;
 }
 
-export function runNameOf(row: TestRow): string {
+export function getRunName(row: TestRow): string {
   return row.pr === null ? row.run.display_title : `PR #${row.pr}`;
 }
 
-export function durationText(run: WorkflowRun, now: number): string {
+export function makeDurationText(run: WorkflowRun, now: number): string {
   const end: number = run.status === "completed" ? Date.parse(run.updated_at) : now;
   const seconds: number = Math.max(0, Math.round((end - Date.parse(run.run_started_at)) / 1000));
   const minutes: number = Math.floor(seconds / 60);
@@ -95,7 +95,7 @@ export function durationText(run: WorkflowRun, now: number): string {
 }
 
 // Playwright 는 테스트 이름을 - 로 이은 폴더에 그림을 남긴다
-export function captureTitle(name: string): string | null {
+export function findCaptureTitle(name: string): string | null {
   const folder: string | undefined = name.split("/").at(-2);
   return folder === undefined || folder === "" ? null : folder.replaceAll("-", " ");
 }
@@ -105,11 +105,11 @@ export interface TestStep {
   readonly steps: string;
 }
 
-function plain(text: string): string {
+function keepLettersAndDigits(text: string): string {
   return text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 }
 
-export function testStepsOf(report: string): TestStep[] {
+export function readTestSteps(report: string): TestStep[] {
   const section: string = report.split(/^## 쓴 테스트[ \t]*$/m)[1]?.split(/^## /m)[0] ?? "";
   return section.split("\n")
     .map((line: string): RegExpExecArray | null => /^\|(.+)\|(.+)\|\s*$/.exec(line))
@@ -119,18 +119,18 @@ export function testStepsOf(report: string): TestStep[] {
 }
 
 // Playwright 가 긴 폴더 이름을 잘라 앞부분이 가장 길게 겹치는 테스트를 고른다
-export function stepOfCapture(name: string, steps: readonly TestStep[]): TestStep | null {
-  const folder: string = plain(name.split("/").at(-2) ?? "");
-  const overlap = (step: TestStep): number => {
-    const title: string = plain(step.name);
+export function findCaptureStep(name: string, steps: readonly TestStep[]): TestStep | null {
+  const folder: string = keepLettersAndDigits(name.split("/").at(-2) ?? "");
+  const countOverlap = (step: TestStep): number => {
+    const title: string = keepLettersAndDigits(step.name);
     let length: number = title.length;
     while (length > 0 && !folder.includes(title.slice(0, length))) {
       length -= 1;
     }
     return length;
   };
-  const best: TestStep | undefined = steps.toSorted((a: TestStep, b: TestStep): number => overlap(b) - overlap(a))[0];
-  return best !== undefined && overlap(best) >= 6 ? best : null;
+  const best: TestStep | undefined = steps.toSorted((a: TestStep, b: TestStep): number => countOverlap(b) - countOverlap(a))[0];
+  return best !== undefined && countOverlap(best) >= 6 ? best : null;
 }
 
 export enum CaptureKind {
@@ -146,14 +146,14 @@ const FRAME_MIN_RATIO: Record<CaptureKind, number> = {
 };
 
 // ponytail: 2~3배로 찍은 휴대폰 캡처(폭 750px 이상)는 웹 화면으로 본다
-export function captureKindOf(width: number, height: number): CaptureKind {
+export function getCaptureKind(width: number, height: number): CaptureKind {
   return height > width && width <= MOBILE_MAX_WIDTH ? CaptureKind.MOBILE : CaptureKind.WEB;
 }
 
-export function frameRatioOf(width: number, height: number): number {
-  return Math.max(width / height, FRAME_MIN_RATIO[captureKindOf(width, height)]);
+export function getFrameRatio(width: number, height: number): number {
+  return Math.max(width / height, FRAME_MIN_RATIO[getCaptureKind(width, height)]);
 }
 
 export function isCutInFrame(width: number, height: number): boolean {
-  return width / height < frameRatioOf(width, height);
+  return width / height < getFrameRatio(width, height);
 }

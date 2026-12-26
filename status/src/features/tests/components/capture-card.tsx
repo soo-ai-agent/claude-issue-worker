@@ -3,7 +3,7 @@ import type { JSX } from "react";
 import { Button } from "@/components/ui/button";
 import { useObjectUrl } from "@/features/tests/hooks/use-object-url";
 import type { CaptureShot } from "@/features/tests/types/capture-shot";
-import { frameRatioOf, isCutInFrame } from "@/features/tests/utils/tests";
+import { getFrameRatio, isCutInFrame } from "@/features/tests/utils/tests";
 import styles from "./tests.module.css";
 
 export function CaptureCard({ shot, onOpen }: { readonly shot: CaptureShot; readonly onOpen: (name: string) => void }): JSX.Element {
@@ -13,7 +13,7 @@ export function CaptureCard({ shot, onOpen }: { readonly shot: CaptureShot; read
     <figure className={styles.capture}>
       <Button
         className={styles.shot}
-        style={{ aspectRatio: frameRatioOf(shot.width, shot.height) }}
+        style={{ aspectRatio: getFrameRatio(shot.width, shot.height) }}
         aria-label={`${shot.title} 화면 캡처 크게 보기`}
         onClick={(): void => onOpen(shot.name)}
       >

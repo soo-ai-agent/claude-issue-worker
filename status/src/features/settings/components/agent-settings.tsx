@@ -17,7 +17,7 @@ const NO_AGENTS: JSX.Element = (
   />
 );
 
-function agentFields(agents: readonly string[]): SettingField[] {
+function makeAgentFields(agents: readonly string[]): SettingField[] {
   const options: readonly (readonly [string, string])[] = [["", "역할 없이 (기본)"], ...agents.map((agent: string): readonly [string, string] => [agent, agent])];
   const hasAgents: boolean = agents.length > 0;
   return [
@@ -74,7 +74,7 @@ export function AgentSettings(): JSX.Element {
             title="서브 에이전트"
             description="큰 일을 다른 역할에게 나눠 맡길지 정해요."
             notice={view.agents.length === 0 ? NO_AGENTS : undefined}
-            fields={agentFields(view.agents)}
+            fields={makeAgentFields(view.agents)}
           />
         )
         : null}

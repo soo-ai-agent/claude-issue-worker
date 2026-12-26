@@ -4,16 +4,16 @@ import { GraderReason } from "@/features/eval/components/grader-reason";
 import { ColumnKind } from "@/features/eval/types/column-kind";
 import type { EvalGrader } from "@/features/eval/types/eval-grader";
 import type { MatrixCell } from "@/features/eval/types/matrix-cell";
-import { cellDetailText, columnLabelOf } from "@/features/eval/utils/cell";
+import { makeCellDetailText, getColumnLabel } from "@/features/eval/utils/cell";
 import styles from "./case-drawer.module.css";
 
 export function ChangedCellItem({ cell, grader }: { readonly cell: MatrixCell; readonly grader: EvalGrader | null }): JSX.Element {
   return (
     <li>
       <div className={styles.reasonHead}>
-        {cell.column.kind === ColumnKind.GATE ? <code>{columnLabelOf(cell.column)}</code> : <strong>{columnLabelOf(cell.column)}</strong>}
+        {cell.column.kind === ColumnKind.GATE ? <code>{getColumnLabel(cell.column)}</code> : <strong>{getColumnLabel(cell.column)}</strong>}
         <span className={styles.chip} data-change={cell.change}>
-          {cellDetailText(cell.column, cell.before, cell.runs)} → {cellDetailText(cell.column, cell.now, cell.runs)}
+          {makeCellDetailText(cell.column, cell.before, cell.runs)} → {makeCellDetailText(cell.column, cell.now, cell.runs)}
         </span>
       </div>
       {grader === null

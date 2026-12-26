@@ -8,8 +8,8 @@ import type { EvalPoint } from "@/features/eval/types/eval-point";
 import type { EvalSource } from "@/features/eval/types/eval-source";
 import type { EvalSummary } from "@/features/eval/types/eval-summary";
 import type { SourceOption } from "@/features/eval/types/source-option";
-import { sourceOf, sourceParamOf } from "@/features/eval/utils/source";
-import { LATEST_SOURCE, NO_BASELINE, baselineOptionsOf, baselineParamOf, candidateOptionsOf, defaultBaselineOf } from "@/features/eval/utils/source-options";
+import { readSource, getSourceParam } from "@/features/eval/utils/source";
+import { LATEST_SOURCE, NO_BASELINE, makeBaselineOptions, getBaselineParam, makeCandidateOptions, findDefaultBaseline } from "@/features/eval/utils/source-options";
 
 export type SkillEvalView =
   | { readonly status: "pending" }
@@ -36,9 +36,9 @@ export function useSkillEval(skill: string): SkillEvalView {
   const historyQuery: UseQueryResult<readonly EvalPoint[], Error> = useGetEvalHistory(skill);
   const pullsQuery: UseQueryResult<readonly number[], Error> = useGetEvalPulls(skill);
   const history: readonly EvalPoint[] = historyQuery.data ?? NO_HISTORY;
-  const candidateSource: EvalSource = sourceOf(searchParams.get("candidate")) ?? LATEST_SOURCE;
+  const candidateSource: EvalSource = readSource(searchParams.get("candidate")) ?? LATEST_SOURCE;
   const baselineAsked: string | null = searchParams.get("baseline");
-  const baselineSource: EvalSource | null = baselineAsked === NO_BASELINE ? null : sourceOf(baselineAsked) ?? defaultBaselineOf(candidateSource, history);
+  const baselineSource: EvalSource | null = baselineAsked === NO_BASELINE ? null : readSource(baselineAsked) ?? findDefaultBaseline(candidateSource, history);
   const candidateQuery: UseQueryResult<EvalSummary | null, Error> = useGetEvalResult(skill, candidateSource);
   const baselineQuery: UseQueryResult<EvalSummary | null, Error> = useGetEvalResult(skill, baselineSource);
 
@@ -66,10 +66,10 @@ export function useSkillEval(skill: string): SkillEvalView {
     status: "success",
     candidateSource: candidateSource,
     baselineSource: baselineSource,
-    candidateParam: sourceParamOf(candidateSource),
-    baselineParam: baselineParamOf(baselineSource),
-    candidateOptions: candidateOptionsOf(pullsQuery.data ?? []),
-    baselineOptions: baselineOptionsOf(history),
+    candidateParam: getSourceParam(candidateSource),
+    baselineParam: getBaselineParam(baselineSource),
+    candidateOptions: makeCandidateOptions(pullsQuery.data ?? []),
+    baselineOptions: makeBaselineOptions(history),
     chooseCandidate: chooseCandidate,
     chooseBaseline: chooseBaseline,
     candidate: candidateQuery.data ?? null,

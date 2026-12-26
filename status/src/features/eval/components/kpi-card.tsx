@@ -3,21 +3,21 @@ import type { JSX } from "react";
 import { KpiSparkline } from "@/features/eval/components/kpi-sparkline";
 import type { Kpi } from "@/features/eval/types/kpi";
 import { MetricUnit } from "@/features/eval/types/metric-unit";
-import { KPI_LABELS, SIGNAL_LABELS, deltaText, valueText } from "@/features/eval/utils/eval";
-import { kpiToneOf } from "@/features/eval/utils/kpi";
+import { KPI_LABELS, SIGNAL_LABELS, makeDeltaText, makeValueText } from "@/features/eval/utils/eval";
+import { getKpiTone } from "@/features/eval/utils/kpi";
 import styles from "./kpi-cards.module.css";
 
 export function KpiCard({ kpi, marginText }: { readonly kpi: Kpi; readonly marginText: string }): JSX.Element {
-  const delta: string = deltaText(kpi.now, kpi.before, kpi.unit);
+  const delta: string = makeDeltaText(kpi.now, kpi.before, kpi.unit);
   return (
     <li className={styles.card}>
       <span className={styles.label}>{KPI_LABELS[kpi.key].label}</span>
       <span className={styles.value}>
-        {valueText(kpi.now, kpi.unit)}
+        {makeValueText(kpi.now, kpi.unit)}
         {kpi.unit === MetricUnit.SCORE ? <span className={styles.unit}>/100</span> : null}
       </span>
       <span className={styles.chips}>
-        {delta === "" ? <span className={styles.first}>견줄 결과 없음</span> : <span className={styles.delta} data-tone={kpiToneOf(kpi)}>{delta}</span>}
+        {delta === "" ? <span className={styles.first}>견줄 결과 없음</span> : <span className={styles.delta} data-tone={getKpiTone(kpi)}>{delta}</span>}
         {kpi.signal === null
           ? null
           : (

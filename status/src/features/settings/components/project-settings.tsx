@@ -9,7 +9,7 @@ import { type ProjectSettingsView, useProjectSettings } from "@/features/setting
 import { FieldKind } from "@/features/settings/types/field-kind";
 import type { SettingField } from "@/features/settings/types/setting-field";
 
-function branchFields(defaultBranch: string): SettingField[] {
+function makeBranchFields(defaultBranch: string): SettingField[] {
   return [
     {
       name: "CLAUDE_BASE_BRANCH",
@@ -60,7 +60,7 @@ export function ProjectSettings(): JSX.Element {
   }
   return (
     <>
-      <SettingsForm title="브랜치와 병합" fields={branchFields(view.defaultBranch)} />
+      <SettingsForm title="브랜치와 병합" fields={makeBranchFields(view.defaultBranch)} />
       <SettingsForm
         title="일꾼이 일하는 순서"
         description={<>검사 명령과 테스트 경로는 <Link to={`${TESTS_PATH}/settings`}>E2E 테스트 › 설정</Link>에서 정해요.</>}

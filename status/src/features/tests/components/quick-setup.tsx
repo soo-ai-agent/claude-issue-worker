@@ -3,8 +3,8 @@ import { type JSX, type RefObject, useEffect, useId, useRef, useState } from "re
 import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
 import { type QuickSetupView, useQuickSetup } from "@/features/tests/hooks/use-quick-setup";
-import { changedValuesOf, isSameOption, settingHintOf } from "@/features/tests/utils/quick-setup";
-import { type SetupAdvice, type SetupOption, TESTER_SETTING_ROWS, type TesterValues, adviseSetup, isSameSetting } from "@/features/tests/utils/tester-setup";
+import { getChangedValues, isSameOption, getSettingHint } from "@/features/tests/utils/quick-setup";
+import { type SetupAdvice, type SetupOption, TESTER_SETTING_ROWS, type TesterValues, makeSetupAdvice, isSameSetting } from "@/features/tests/utils/tester-setup";
 import { isTesterWorking } from "@/features/tests/utils/tester-status";
 import type { QuickSetupForm } from "@/types/quick-setup-form";
 import styles from "./quick-setup.module.css";
@@ -18,7 +18,7 @@ export function QuickSetup({ form }: { readonly form: QuickSetupForm }): JSX.Ele
   const setup: QuickSetupView = useQuickSetup();
   const [pickedId, setPickedId] = useState<string | null>(null);
   const statusRef: RefObject<HTMLParagraphElement | null> = useRef<HTMLParagraphElement>(null);
-  const advice: SetupAdvice = setup.status === "pending" ? adviseSetup(null) : setup.advice;
+  const advice: SetupAdvice = setup.status === "pending" ? makeSetupAdvice(null) : setup.advice;
   const options: readonly SetupOption[] = advice.options;
   const preset: SetupOption | undefined = advice.project === null
     ? undefined
@@ -37,7 +37,7 @@ export function QuickSetup({ form }: { readonly form: QuickSetupForm }): JSX.Ele
 
   function fill(): void {
     if (picked !== undefined) {
-      form.fill(changedValuesOf(picked, form.saved));
+      form.fill(getChangedValues(picked, form.saved));
     }
   }
 
@@ -124,13 +124,13 @@ export function QuickSetup({ form }: { readonly form: QuickSetupForm }): JSX.Ele
                   <dt>{label}</dt>
                   <dd>
                     <code>{next}</code>
-                    <span className={styles.hint}>{settingHintOf(picked, name)}</span>
+                    <span className={styles.hint}>{getSettingHint(picked, name)}</span>
                     {name === "CLAUDE_TEST_PATHS"
                       ? (
                         <span className={styles.hint}>
-                          {advice.matched.length === 0 ? "지금은 여기에 맞는 파일이 없어요" : `지금 여기에 맞는 파일 ${advice.matched.length}개: `}
-                          <span className="data">{advice.matched.slice(0, SHOWN_MATCHES).join(", ")}</span>
-                          {advice.matched.length > SHOWN_MATCHES ? " …" : null}
+                          {advice.matchedFiles.length === 0 ? "지금은 여기에 맞는 파일이 없어요" : `지금 여기에 맞는 파일 ${advice.matchedFiles.length}개: `}
+                          <span className="data">{advice.matchedFiles.slice(0, SHOWN_MATCHES).join(", ")}</span>
+                          {advice.matchedFiles.length > SHOWN_MATCHES ? " …" : null}
                         </span>
                       )
                       : null}

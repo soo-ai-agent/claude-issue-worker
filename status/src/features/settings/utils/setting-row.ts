@@ -18,7 +18,7 @@ function hasDefaultNote(field: SettingField, saved: string): boolean {
   return field.kind === FieldKind.CHECKBOX || field.placeholder !== undefined || saved !== "";
 }
 
-export function settingRowsOf(fields: readonly SettingField[], edited: SettingValues, saved: SettingValues, changes: SettingValues): SettingRow[] {
+export function makeSettingRows(fields: readonly SettingField[], edited: SettingValues, saved: SettingValues, changes: SettingValues): SettingRow[] {
   return fields.map((field: SettingField): SettingRow => {
     const savedValue: string = saved[field.name] ?? "";
     return {
@@ -31,6 +31,6 @@ export function settingRowsOf(fields: readonly SettingField[], edited: SettingVa
   });
 }
 
-export function placeholderOf(field: SettingField): string | undefined {
+export function getPlaceholder(field: SettingField): string | undefined {
   return field.placeholder ?? (field.defaultValue === undefined ? undefined : `기본 ${field.defaultValue}`);
 }

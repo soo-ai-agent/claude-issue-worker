@@ -10,7 +10,7 @@ import { type ConnectionCardView, useConnectionCard } from "@/features/settings/
 import { StatusTone } from "@/types/status-tone";
 import styles from "./settings.module.css";
 
-function badgeOf(view: ConnectionCardView): JSX.Element {
+function getConnectionBadge(view: ConnectionCardView): JSX.Element {
   switch (view.status) {
     case "checking":
       return <StatusBadge tone={StatusTone.WAITING} label="확인 중" />;
@@ -30,7 +30,7 @@ export function ConnectionCard(): JSX.Element {
           <span className={styles.checkName}>
             <strong>GitHub</strong>
           </span>
-          {badgeOf(view)}
+          {getConnectionBadge(view)}
         </li>
       </ul>
       <div className={styles.row}>

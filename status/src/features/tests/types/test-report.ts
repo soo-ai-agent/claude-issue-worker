@@ -3,5 +3,5 @@ export interface TestReport {
   readonly htmlUrl: string;
   readonly createdAt: string;
   readonly headline: string;
-  readonly rest: string;
+  readonly body: string;
 }

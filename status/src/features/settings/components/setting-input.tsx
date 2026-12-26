@@ -2,7 +2,7 @@ import type { ChangeEvent, JSX } from "react";
 
 import { FieldKind } from "@/features/settings/types/field-kind";
 import type { SettingField } from "@/features/settings/types/setting-field";
-import { placeholderOf } from "@/features/settings/utils/setting-row";
+import { getPlaceholder } from "@/features/settings/utils/setting-row";
 import styles from "./settings-form.module.css";
 
 interface SettingInputProps {
@@ -50,7 +50,7 @@ export function SettingInput({ field, id, value, describedBy, onChange }: Settin
         rows={3}
         id={id}
         aria-describedby={describedBy}
-        placeholder={placeholderOf(field)}
+        placeholder={getPlaceholder(field)}
         value={value}
         onChange={(event: ChangeEvent<HTMLTextAreaElement>): void => onChange(event.target.value)}
       />
@@ -64,7 +64,7 @@ export function SettingInput({ field, id, value, describedBy, onChange }: Settin
           inputMode="decimal"
           id={id}
           aria-describedby={describedBy}
-          placeholder={placeholderOf(field)}
+          placeholder={getPlaceholder(field)}
           value={value}
           onChange={(event: ChangeEvent<HTMLInputElement>): void => onChange(event.target.value)}
         />
@@ -76,7 +76,7 @@ export function SettingInput({ field, id, value, describedBy, onChange }: Settin
     <input
       id={id}
       aria-describedby={describedBy}
-      placeholder={placeholderOf(field)}
+      placeholder={getPlaceholder(field)}
       value={value}
       onChange={(event: ChangeEvent<HTMLInputElement>): void => onChange(event.target.value)}
     />

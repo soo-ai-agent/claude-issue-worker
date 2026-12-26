@@ -12,12 +12,12 @@ export function CaptureResultHead({ head }: { readonly head: Head }): JSX.Elemen
     <div className={styles.reportHead}>
       <StatusBadge tone={VERDICT_TONE[head.verdict]} label={VERDICT_TEXT[head.verdict]} />
       <span className={styles.muted}>
-        마지막 테스트 <time className="data-muted" dateTime={head.at} title={fullTimeText(head.at)}>{shortTimeText(head.at)}</time>
+        마지막 테스트 <time className="data-muted" dateTime={head.uploadedAt} title={fullTimeText(head.uploadedAt)}>{shortTimeText(head.uploadedAt)}</time>
       </span>
       {head.captureCount > 0 ? <span className={styles.muted}>캡처 <span className="data-muted">{head.captureCount}장</span> · 누르면 크게 봐요</span> : <></>}
-      {head.run === null
+      {head.runId === null
         ? <></>
-        : <a href={`https://github.com/${REPOSITORY}/actions/runs/${head.run}`} target="_blank" rel="noopener noreferrer">GitHub 에서 보기(새 탭)</a>}
+        : <a href={`https://github.com/${REPOSITORY}/actions/runs/${head.runId}`} target="_blank" rel="noopener noreferrer">GitHub 에서 보기(새 탭)</a>}
     </div>
   );
 }

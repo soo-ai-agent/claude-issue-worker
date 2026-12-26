@@ -1,8 +1,8 @@
 import { type PickedPr, usePickedPr } from "@/features/tests/hooks/use-picked-pr";
 import { type TestRowsView, useTestRows } from "@/features/tests/hooks/use-test-rows";
 import type { TestReport } from "@/features/tests/types/test-report";
-import { reportedPrsOf } from "@/features/tests/utils/pr-list";
-import { reportsOf } from "@/features/tests/utils/report";
+import { getReportedPrs } from "@/features/tests/utils/pr-list";
+import { makeTestReports } from "@/features/tests/utils/report";
 import type { Comment } from "@/types/github/comment";
 
 export type TestReportsView =
@@ -23,7 +23,7 @@ const NO_COMMENTS: ReadonlyMap<number, readonly Comment[]> = new Map();
 export function useTestReports(): TestReportsView {
   const tests: TestRowsView = useTestRows();
   const commentsByPr: ReadonlyMap<number, readonly Comment[]> = tests.status === "success" ? tests.commentsByPr : NO_COMMENTS;
-  const prs: number[] = reportedPrsOf(commentsByPr);
+  const prs: number[] = getReportedPrs(commentsByPr);
   const pickedPr: PickedPr = usePickedPr(prs);
 
   if (tests.status !== "success") {
@@ -32,5 +32,5 @@ export function useTestReports(): TestReportsView {
   if (pickedPr.picked === null) {
     return { status: "empty" };
   }
-  return { status: "success", prs: prs, picked: pickedPr.picked, pick: pickedPr.pick, reports: reportsOf(commentsByPr.get(pickedPr.picked) ?? []) };
+  return { status: "success", prs: prs, picked: pickedPr.picked, pick: pickedPr.pick, reports: makeTestReports(commentsByPr.get(pickedPr.picked) ?? []) };
 }

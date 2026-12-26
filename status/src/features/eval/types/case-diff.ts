@@ -5,8 +5,8 @@ export interface CaseDiff {
   readonly evalCase: EvalCase;
   readonly before: EvalCase | null;
   readonly cells: readonly MatrixCell[];
-  readonly regressed: number;
-  readonly improved: number;
+  readonly regressedCount: number;
+  readonly improvedCount: number;
   readonly gatesPassed: number;
   readonly gatesTotal: number;
   readonly axisMean: number | null;

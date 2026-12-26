@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { type TestRowsView, useTestRows } from "@/features/tests/hooks/use-test-rows";
 import type { TestRow } from "@/features/tests/types/test-row";
-import { runNameOf } from "@/features/tests/utils/tests";
+import { getRunName } from "@/features/tests/utils/tests";
 import { boardOptions } from "@/lib/github/board";
 import { logRunsOptions } from "@/lib/github/logs";
 import { cancelRun, rerunRun } from "@/lib/github/run";
@@ -90,7 +90,7 @@ export function useTestRuns(): TestRunsView {
     isRefetchError: tests.isRefetchError,
     now: Date.now(),
     isChanging: rerun.isPending || cancel.isPending,
-    rerunDoneName: rerun.isSuccess ? runNameOf(rerun.variables) : null,
+    rerunDoneName: rerun.isSuccess ? getRunName(rerun.variables) : null,
     rerunError: rerun.error,
     cancelError: cancel.error,
     rerunning: rerunning,

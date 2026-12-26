@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { TESTS_PATH } from "@/config/paths";
 import type { TestRow } from "@/features/tests/types/test-row";
 import { TestVerdict } from "@/features/tests/types/test-verdict";
-import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE, durationText } from "@/features/tests/utils/tests";
+import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE, makeDurationText } from "@/features/tests/utils/tests";
 import { type RunStatus, statusOfRun } from "@/utils/run-status";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import table from "@/components/ui/data-table.module.css";
@@ -45,7 +45,7 @@ export function TestRunRow({ row, now, isChanging, onRerun, onCancel }: TestRunR
       <td className={table.meta}>
         <time dateTime={row.run.run_started_at} title={fullTimeText(row.run.run_started_at)}>{shortTimeText(row.run.run_started_at)}</time>
       </td>
-      <td className={table.meta}>{durationText(row.run, now)}</td>
+      <td className={table.meta}>{makeDurationText(row.run, now)}</td>
       <td>
         <div className={table.actions}>
           <a href={row.run.html_url} target="_blank" rel="noopener noreferrer">GitHub 에서 보기<span className="sr-only"> (새 탭)</span></a>

@@ -12,10 +12,10 @@ import styles from "./settings.module.css";
 
 export function McpSettings(): JSX.Element {
   const view: McpSettingsView = useMcpSettings();
-  const [removing, setRemoving] = useState<string | null>(null);
+  const [removingName, setRemovingName] = useState<string | null>(null);
 
   function closeConfirm(): void {
-    setRemoving(null);
+    setRemovingName(null);
   }
 
   if (view.status === "pending") {
@@ -41,17 +41,17 @@ export function McpSettings(): JSX.Element {
               description="없어도 엔진은 잘 돌아요."
             />
           )
-          : <McpServerTable rows={view.rows} isSaving={view.isSaving} onRemove={setRemoving} />}
+          : <McpServerTable rows={view.rows} isSaving={view.isSaving} onRemove={setRemovingName} />}
         {view.saveError === null ? null : <QueryErrorNotice error={view.saveError} />}
       </Section>
-      {removing === null
+      {removingName === null
         ? null
         : (
           <ConfirmDialog
-            title={`${removing} 서버를 뺄까요?`}
+            title={`${removingName} 서버를 뺄까요?`}
             confirmLabel="빼기"
             isPending={view.isSaving}
-            onConfirm={(): void => view.remove(removing, closeConfirm)}
+            onConfirm={(): void => view.remove(removingName, closeConfirm)}
             onClose={closeConfirm}
           >
             <p>.mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 그다음부터 일꾼, 테스터, 「대화로 작업」이 이 서버의 도구를 쓰지 못해요.</p>

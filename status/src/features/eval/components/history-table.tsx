@@ -6,12 +6,12 @@ import type { Criterion } from "@/features/eval/types/criterion";
 import type { EvalPoint } from "@/features/eval/types/eval-point";
 import { CRITERIA } from "@/features/eval/utils/compare";
 import { CRITERION_LABELS } from "@/features/eval/utils/eval";
-import { newestFirstOf, sameConditionOf } from "@/features/eval/utils/history";
+import { sortNewestFirst, findSharedCondition } from "@/features/eval/utils/history";
 import styles from "./eval-board.module.css";
 
 export function HistoryTable({ history }: { readonly history: readonly EvalPoint[] }): JSX.Element {
-  const newestFirst: EvalPoint[] = newestFirstOf(history);
-  const hasConditionColumn: boolean = sameConditionOf(history) === null;
+  const newestFirst: EvalPoint[] = sortNewestFirst(history);
+  const hasConditionColumn: boolean = findSharedCondition(history) === null;
   return (
     <div className={tableStyles.scroll}>
       <table className={tableStyles.table} aria-label="회차별 점수">

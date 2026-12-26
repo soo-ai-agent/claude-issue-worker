@@ -36,13 +36,13 @@ export function CompareSummary({ skill, candidate, candidateSource, baseline, ba
               : null}
           </h3>
           <div className={styles.summaryMeta}>
-            <StatusBadge tone={comparison.needsReview ? StatusTone.FAILED : StatusTone.OK} label={comparison.needsReview ? `검토 필요 · 회귀 ${comparison.regressions}` : "통과"} />
+            <StatusBadge tone={comparison.needsReview ? StatusTone.FAILED : StatusTone.OK} label={comparison.needsReview ? `검토 필요 · 회귀 ${comparison.regressionCount}` : "통과"} />
             <span className={styles.condition}>{candidate.model} · 채점 {candidate.judgeModel} · 사례당 {candidate.runs}회</span>
           </div>
         </div>
         {comparison.canFix ? <span className={styles.fix}><FixSkillDialogButton skill={skill} /></span> : null}
       </div>
-      {comparison.comparable === null ? null : <CompareVerdict comparison={comparison} casesTabTo={casesTabTo} />}
+      {comparison.comparableBaseline === null ? null : <CompareVerdict comparison={comparison} casesTabTo={casesTabTo} />}
       <CompareWarnings candidate={candidate} baseline={baseline} comparison={comparison} />
     </section>
   );

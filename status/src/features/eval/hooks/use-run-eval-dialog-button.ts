@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { useGetSettings } from "@/features/eval/hooks/use-get-settings";
 import { useRunEval } from "@/features/eval/hooks/use-run-eval";
-import { evalWorkflowOf } from "@/features/eval/utils/workflow";
+import { getEvalWorkflow } from "@/features/eval/utils/workflow";
 import type { SettingsFile } from "@/lib/github/settings";
 
 export interface RunEvalDialogButtonView {
@@ -21,7 +21,7 @@ export function useRunEvalDialogButton(): RunEvalDialogButtonView {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const runEval: UseMutationResult<void, Error, string> = useRunEval();
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
-  const workflow: string = evalWorkflowOf(settingsQuery.data?.values ?? {});
+  const workflow: string = getEvalWorkflow(settingsQuery.data?.values ?? {});
 
   function open(): void {
     setIsOpen(true);

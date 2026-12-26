@@ -1,7 +1,7 @@
 export const EVAL_BRANCH: string = "claude-eval";
 
-export const EVAL_WORKFLOW: string = "claude-eval.yml";
+export const DEFAULT_EVAL_WORKFLOW: string = "claude-eval.yml";
 
-export function evalWorkflowOf(values: Readonly<Record<string, string>>): string {
-  return values.CLAUDE_EVAL_WORKFLOW || EVAL_WORKFLOW;
+export function getEvalWorkflow(values: Readonly<Record<string, string>>): string {
+  return values.CLAUDE_EVAL_WORKFLOW || DEFAULT_EVAL_WORKFLOW;
 }

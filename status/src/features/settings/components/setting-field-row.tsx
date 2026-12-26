@@ -37,7 +37,7 @@ export function SettingFieldRow({ row, onChange }: SettingFieldRowProps): JSX.El
       {hasNotes ? <SettingNotes row={row} id={notesId} /> : null}
     </div>
   );
-  return row.field.fold === undefined
+  return row.field.foldTitle === undefined
     ? content
-    : <details className={styles.fold} open={row.isOpen}><summary>{row.field.fold}</summary>{content}</details>;
+    : <details className={styles.fold} open={row.isOpen}><summary>{row.field.foldTitle}</summary>{content}</details>;
 }

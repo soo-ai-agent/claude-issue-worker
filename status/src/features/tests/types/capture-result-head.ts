@@ -2,7 +2,7 @@ import type { TestVerdict } from "@/features/tests/types/test-verdict";
 
 export interface CaptureResultHead {
   readonly verdict: TestVerdict;
-  readonly at: string;
+  readonly uploadedAt: string;
   readonly captureCount: number;
-  readonly run: number | null;
+  readonly runId: number | null;
 }

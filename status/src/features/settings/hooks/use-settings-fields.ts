@@ -3,8 +3,8 @@ import { useState } from "react";
 
 import { useChangeSettings } from "@/features/settings/hooks/use-change-settings";
 import type { SettingField } from "@/features/settings/types/setting-field";
-import { changedSettings } from "@/features/settings/utils/setting-changes";
-import { type SettingRow, settingRowsOf } from "@/features/settings/utils/setting-row";
+import { getChangedSettings } from "@/features/settings/utils/setting-changes";
+import { type SettingRow, makeSettingRows } from "@/features/settings/utils/setting-row";
 import type { QuickSetupForm } from "@/types/quick-setup-form";
 
 export interface SettingsFieldsView {
@@ -22,8 +22,8 @@ export interface SettingsFieldsView {
 export function useSettingsFields(fields: readonly SettingField[], values: Readonly<Record<string, string>>): SettingsFieldsView {
   const [edited, setEdited] = useState<Record<string, string>>({});
   const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
-  const changes: Record<string, string> = changedSettings(edited, values);
-  const rows: SettingRow[] = settingRowsOf(fields, edited, values, changes);
+  const changes: Record<string, string> = getChangedSettings(edited, values);
+  const rows: SettingRow[] = makeSettingRows(fields, edited, values, changes);
   const changedCount: number = Object.keys(changes).length;
   const canSave: boolean = changedCount > 0 && !save.isPending && rows.every((row: SettingRow): boolean => row.problem === null);
 

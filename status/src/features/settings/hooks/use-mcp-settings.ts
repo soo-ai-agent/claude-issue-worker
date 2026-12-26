@@ -2,7 +2,7 @@ import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 
 import { useChangeMcpServers } from "@/features/settings/hooks/use-change-mcp-servers";
 import { useGetMcpServers } from "@/features/settings/hooks/use-get-mcp-servers";
-import { checkMcpServerName, type McpServerRow, mcpServerRowsOf, withMcpServer, withoutMcpServer } from "@/features/settings/utils/mcp-server";
+import { checkMcpServerName, type McpServerRow, makeMcpServerRows, addMcpServer, removeMcpServer } from "@/features/settings/utils/mcp-server";
 import type { McpServers } from "@/lib/github/setup";
 
 export interface McpSettingsData {
@@ -33,18 +33,18 @@ export function useMcpSettings(): McpSettingsView {
   const add: McpSettingsData["add"] = (name: string, where: string, onAdded: () => void): string | null => {
     const problem: string | null = checkMcpServerName(name, serversQuery.data);
     if (problem === null) {
-      save.mutate(withMcpServer(serversQuery.data, name, where), { onSuccess: onAdded });
+      save.mutate(addMcpServer(serversQuery.data, name, where), { onSuccess: onAdded });
     }
     return problem;
   };
 
   const remove: McpSettingsData["remove"] = (name: string, onSettled: () => void): void => {
-    save.mutate(withoutMcpServer(serversQuery.data, name), { onSettled: onSettled });
+    save.mutate(removeMcpServer(serversQuery.data, name), { onSettled: onSettled });
   };
 
   return {
     status: "success",
-    rows: mcpServerRowsOf(serversQuery.data),
+    rows: makeMcpServerRows(serversQuery.data),
     isSaving: save.isPending,
     saveError: save.error,
     add: add,

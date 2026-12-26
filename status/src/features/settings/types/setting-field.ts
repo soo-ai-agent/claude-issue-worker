@@ -13,6 +13,6 @@ export interface SettingField {
   readonly disabled?: boolean;
   readonly checkedValue?: string;
   readonly uncheckedValue?: string;
-  readonly fold?: string;
+  readonly foldTitle?: string;
   readonly check?: (value: string) => string | null;
 }

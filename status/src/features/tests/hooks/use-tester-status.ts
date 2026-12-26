@@ -2,7 +2,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useGetRepoSurvey } from "@/features/tests/hooks/use-get-repo-survey";
 import { useGetSettings } from "@/features/tests/hooks/use-get-settings";
-import { TEST_WORKFLOW_FILE, missingSettingLabelsOf } from "@/features/tests/utils/tester-status";
+import { TEST_WORKFLOW_FILE, getMissingSettingLabels } from "@/features/tests/utils/tester-status";
 import type { SettingsFile } from "@/lib/github/settings";
 import type { RepoSurvey } from "@/types/repo-survey";
 
@@ -21,5 +21,5 @@ export function useTesterStatus(): TesterStatusView {
     return { status: "hidden" };
   }
   const hasNoWorkflow: boolean = surveyQuery.data !== null && surveyQuery.data !== undefined && !surveyQuery.data.paths.includes(TEST_WORKFLOW_FILE);
-  return { status: "shown", missing: missingSettingLabelsOf(settingsQuery.data.values), hasNoWorkflow: hasNoWorkflow };
+  return { status: "shown", missing: getMissingSettingLabels(settingsQuery.data.values), hasNoWorkflow: hasNoWorkflow };
 }

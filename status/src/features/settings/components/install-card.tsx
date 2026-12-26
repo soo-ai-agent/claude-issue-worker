@@ -15,7 +15,7 @@ import type { WorkflowCheck } from "@/features/settings/utils/install-workflows"
 import { StatusTone } from "@/types/status-tone";
 import styles from "./settings.module.css";
 
-function summaryBadge(unreadyCount: number, hasSecret: boolean | null): JSX.Element {
+function getSummaryBadge(unreadyCount: number, hasSecret: boolean | null): JSX.Element {
   if (unreadyCount > 0) {
     return <StatusBadge tone={StatusTone.FAILED} label={`꼭 필요한 워크플로 ${unreadyCount}개가 없거나 꺼졌어요`} />;
   }
@@ -51,7 +51,7 @@ export function InstallCard({ restart }: InstallCardProps): JSX.Element {
     <Section
       title="설치 점검"
       description="「선택」은 그 기능을 쓸 때만 있으면 돼요."
-      actions={summaryBadge(unreadyCount, check.hasSecret)}
+      actions={getSummaryBadge(unreadyCount, check.hasSecret)}
     >
       <ul className={styles.checks}>
         {workflows.map((workflow: WorkflowCheck): JSX.Element => <WorkflowRow key={workflow.workflow.file} check={workflow} />)}

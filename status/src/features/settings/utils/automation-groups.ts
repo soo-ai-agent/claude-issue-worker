@@ -3,7 +3,7 @@ import type { SettingField } from "@/features/settings/types/setting-field";
 import type { SettingGroup } from "@/features/settings/types/setting-group";
 import { checkNonNegativeNumber, checkPositiveInteger, checkRatio, checkTimeZone } from "@/features/settings/utils/setting-checks";
 
-function modelOptions(defaultModel: string): readonly (readonly [string, string])[] {
+function makeModelOptions(defaultModel: string): readonly (readonly [string, string])[] {
   return [["", `${defaultModel} (기본)`], ["opus", "opus"], ["sonnet", "sonnet"], ["haiku", "haiku"]];
 }
 
@@ -103,14 +103,14 @@ const EVAL_FIELDS: readonly SettingField[] = [
     name: "CLAUDE_EVAL_MODEL",
     label: "스킬을 돌릴 모델",
     kind: FieldKind.SELECT,
-    options: modelOptions("sonnet"),
+    options: makeModelOptions("sonnet"),
     help: "바꾸면 이전 결과와 조건이 달라져서, 바꾼 뒤 첫 실행은 이전 점수와 견주지 않아요.",
   },
   {
     name: "CLAUDE_EVAL_JUDGE_MODEL",
     label: "채점 모델",
     kind: FieldKind.SELECT,
-    options: modelOptions("haiku"),
+    options: makeModelOptions("haiku"),
     help: "결과가 기준에 맞는지 점수를 매기는 모델이에요.",
   },
   {

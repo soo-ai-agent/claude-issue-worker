@@ -11,9 +11,9 @@ import type { CaptureGroup } from "@/features/tests/types/capture-group";
 import type { CaptureResultHead } from "@/features/tests/types/capture-result-head";
 import type { CaptureShot } from "@/features/tests/types/capture-shot";
 import type { LoadedCapture } from "@/features/tests/types/loaded-capture";
-import { captureGroupsOf, orderedShotsOf, shotsOf, undrawnCapturesOf } from "@/features/tests/utils/capture-shots";
-import { testedPrsOf } from "@/features/tests/utils/pr-list";
-import { type TestStep, testStepsOf, verdictOfWord } from "@/features/tests/utils/tests";
+import { groupShotsByKind, getOrderedShots, makeShots, getUnshownCaptures } from "@/features/tests/utils/capture-shots";
+import { getTestedPrs } from "@/features/tests/utils/pr-list";
+import { type TestStep, readTestSteps, readVerdict } from "@/features/tests/utils/tests";
 import type { TestResult } from "@/types/test-result";
 
 export type TestCapturesView =
@@ -44,13 +44,13 @@ const NO_NAMES: readonly string[] = [];
 
 export function useTestCaptures(): TestCapturesView {
   const tests: TestRowsView = useTestRows();
-  const prs: number[] = testedPrsOf(tests.status === "success" ? tests.rows : []);
+  const prs: number[] = getTestedPrs(tests.status === "success" ? tests.rows : []);
   const pickedPr: PickedPr = usePickedPr(prs);
   const resultQuery: UseQueryResult<TestResult | null, Error> = useGetTestResult(pickedPr.picked);
-  const at: string = resultQuery.data?.at ?? "";
-  const reportQuery: UseQueryResult<string | null, Error> = useGetTestFile(resultQuery.data ? pickedPr.picked : null, at, "report.md");
+  const uploadedAt: string = resultQuery.data?.at ?? "";
+  const reportQuery: UseQueryResult<string | null, Error> = useGetTestFile(resultQuery.data ? pickedPr.picked : null, uploadedAt, "report.md");
   const names: readonly string[] = resultQuery.data?.captures ?? NO_NAMES;
-  const captureQueries: UseQueryResult<LoadedCapture, Error>[] = useGetCaptures(pickedPr.picked, at, names);
+  const captureQueries: UseQueryResult<LoadedCapture, Error>[] = useGetCaptures(pickedPr.picked, uploadedAt, names);
   const [viewing, setViewing] = useState<string | null>(null);
 
   function close(): void {
@@ -69,9 +69,9 @@ export function useTestCaptures(): TestCapturesView {
     isPending: captureQueries[index].isPending,
     loaded: captureQueries[index].data ?? null,
   }));
-  const steps: TestStep[] = testStepsOf(reportQuery.data ?? "");
-  const groups: CaptureGroup[] = captureGroupsOf(shotsOf(captures, steps));
-  const shots: CaptureShot[] = orderedShotsOf(groups);
+  const steps: TestStep[] = readTestSteps(reportQuery.data ?? "");
+  const groups: CaptureGroup[] = groupShotsByKind(makeShots(captures, steps));
+  const shots: CaptureShot[] = getOrderedShots(groups);
 
   const move: (index: number) => void = (index: number): void => {
     setViewing(shots[index].name);
@@ -84,12 +84,12 @@ export function useTestCaptures(): TestCapturesView {
     pick: pickedPr.pick,
     isResultPending: resultQuery.isPending,
     resultError: resultQuery.isError ? resultQuery.error : null,
-    head: result === null ? null : { verdict: verdictOfWord(result.verdict), at: result.at, captureCount: result.captures.length, run: result.run },
+    head: result === null ? null : { verdict: readVerdict(result.verdict), uploadedAt: result.at, captureCount: result.captures.length, runId: result.run },
     hasNoCapture: resultQuery.isSuccess && (result === null || result.captures.length === 0),
     isCapturePending: captures.some((capture: Capture): boolean => capture.isPending),
     groups: groups,
     shots: shots,
-    files: undrawnCapturesOf(captures),
+    files: getUnshownCaptures(captures),
     viewingIndex: shots.findIndex((shot: CaptureShot): boolean => shot.name === viewing),
     view: setViewing,
     move: move,

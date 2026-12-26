@@ -22,14 +22,14 @@ const COMMAND_MEANINGS: readonly (readonly [RegExp, string])[] = [
   [/^mkdir\b/, "결과를 담을 폴더를 만들어요"],
 ];
 
-export function commandStepsOf(command: string): CommandStep[] {
+export function readCommandSteps(command: string): CommandStep[] {
   return command.split(/&&|;/).map((part: string): string => part.trim()).filter((part: string): boolean => part !== "").map((part: string): CommandStep => ({
     part: part,
     meaning: COMMAND_MEANINGS.find(([pattern]: readonly [RegExp, string]): boolean => pattern.test(part))?.[1] ?? null,
   }));
 }
 
-export function pathMeaningOf(pattern: string): string {
+export function getPathMeaning(pattern: string): string {
   const folder: RegExpExecArray | null = /^(\*\/)?([^*]+)\/\*+$/.exec(pattern);
   if (folder !== null) {
     return `${folder[1] === undefined ? "" : "어디에 있든 "}${folder[2]} 폴더 안의 파일`;
@@ -49,6 +49,6 @@ export function pathMeaningOf(pattern: string): string {
   return pattern.includes("*") ? `${pattern} 무늬에 맞는 파일` : `${pattern} 파일`;
 }
 
-export function pathMeaningsOf(paths: string): PathMeaning[] {
-  return paths.split(/\s+/).filter((pattern: string): boolean => pattern !== "").map((pattern: string): PathMeaning => ({ pattern: pattern, meaning: pathMeaningOf(pattern) }));
+export function readPathMeanings(paths: string): PathMeaning[] {
+  return paths.split(/\s+/).filter((pattern: string): boolean => pattern !== "").map((pattern: string): PathMeaning => ({ pattern: pattern, meaning: getPathMeaning(pattern) }));
 }

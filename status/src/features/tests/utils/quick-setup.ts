@@ -2,7 +2,7 @@ import { type SetupOption, TESTER_SETTING_ROWS, type TesterValues, isSameSetting
 
 type SettingRow = readonly [keyof TesterValues, string, boolean];
 
-export function settingHintOf(option: SetupOption, name: keyof TesterValues): string {
+export function getSettingHint(option: SetupOption, name: keyof TesterValues): string {
   if (name === "CLAUDE_TEST_COMMAND") {
     return option.commandHint;
   }
@@ -19,7 +19,7 @@ export function isSameOption(option: SetupOption, values: Readonly<Record<string
   });
 }
 
-export function changedValuesOf(option: SetupOption, saved: Readonly<Record<string, string>>): Record<string, string> {
+export function getChangedValues(option: SetupOption, saved: Readonly<Record<string, string>>): Record<string, string> {
   const changed: [string, string][] = Object.entries(option.values)
     .filter(([name, value]: [string, string]): boolean => !isSameSetting(name as keyof TesterValues, value, saved[name] ?? ""));
   return Object.fromEntries(changed);

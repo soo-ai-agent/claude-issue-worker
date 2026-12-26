@@ -9,7 +9,7 @@ import type { SettingRow } from "@/features/settings/utils/setting-row";
 import type { QuickSetupForm } from "@/types/quick-setup-form";
 import styles from "./settings-form.module.css";
 
-function statusText(changedCount: number, isSaved: boolean): string {
+function makeStatusText(changedCount: number, isSaved: boolean): string {
   if (changedCount > 0) {
     return `바뀐 항목 ${changedCount}개 · 저장해야 적용돼요`;
   }
@@ -39,7 +39,7 @@ export function SettingsFields({ title, notice, fields, quickSetup, values }: Se
       {quickSetup?.(form.quickSetupForm)}
       {form.rows.map((row: SettingRow): JSX.Element => <SettingFieldRow key={row.field.name} row={row} onChange={form.change} />)}
       <div className={styles.actions}>
-        <span className={styles.status} data-saved={form.isSaved && !hasChanges} role="status">{statusText(form.changedCount, form.isSaved)}</span>
+        <span className={styles.status} data-saved={form.isSaved && !hasChanges} role="status">{makeStatusText(form.changedCount, form.isSaved)}</span>
         <Button disabled={!hasChanges} onClick={form.reset}>되돌리기</Button>
         <Button type="submit" data-variant="primary" disabled={!form.canSave}>저장</Button>
       </div>

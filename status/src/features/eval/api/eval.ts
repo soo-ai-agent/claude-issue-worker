@@ -5,8 +5,8 @@ import type { EvalGrader } from "@/features/eval/types/eval-grader";
 import type { EvalPoint } from "@/features/eval/types/eval-point";
 import type { EvalSource } from "@/features/eval/types/eval-source";
 import type { EvalSummary } from "@/features/eval/types/eval-summary";
-import { uniqueHistory } from "@/features/eval/utils/compare";
-import { resultPathOf, sourceParamOf } from "@/features/eval/utils/source";
+import { removeRepeatedCommits } from "@/features/eval/utils/compare";
+import { getResultPath, getSourceParam } from "@/features/eval/utils/source";
 import { EVAL_BRANCH } from "@/features/eval/utils/workflow";
 import { api } from "@/lib/api-client";
 import { ApiError } from "@/lib/api-error";
@@ -39,7 +39,7 @@ type RawCase = Partial<EvalCase> & Pick<EvalCase, "name" | "score" | "criteria" 
 type RawSummary = RawPoint & Partial<EvalSummary> & { readonly skill: string; readonly cases: readonly RawCase[] };
 
 // 예전에 쌓인 결과 파일에는 나중에 생긴 지표가 없어 빈 값을 채운다
-function pointOf(raw: RawPoint): EvalPoint {
+function makeEvalPoint(raw: RawPoint): EvalPoint {
   return {
     ...raw,
     gatePassRate: raw.gatePassRate ?? null,
@@ -50,7 +50,7 @@ function pointOf(raw: RawPoint): EvalPoint {
   };
 }
 
-function caseOf(raw: RawCase): EvalCase {
+function makeEvalCase(raw: RawCase): EvalCase {
   const graders: readonly EvalGrader[] = raw.graders ?? [];
   return {
     ...raw,
@@ -62,13 +62,13 @@ function caseOf(raw: RawCase): EvalCase {
   };
 }
 
-function summaryOf(raw: RawSummary): EvalSummary {
+function makeEvalSummary(raw: RawSummary): EvalSummary {
   return {
-    ...pointOf(raw),
+    ...makeEvalPoint(raw),
     skill: raw.skill,
     pr: raw.pr ?? null,
     margin: raw.margin ?? DEFAULT_MARGIN,
-    cases: raw.cases.map(caseOf),
+    cases: raw.cases.map(makeEvalCase),
   };
 }
 
@@ -79,12 +79,12 @@ async function fetchEvalSkills(): Promise<readonly string[]> {
 
 async function fetchEvalHistory(skill: string): Promise<readonly EvalPoint[]> {
   const text: string | null = await fetchEvalFile(`results/${skill}/history.json`);
-  return text === null ? [] : uniqueHistory((JSON.parse(text) as RawPoint[]).map(pointOf));
+  return text === null ? [] : removeRepeatedCommits((JSON.parse(text) as RawPoint[]).map(makeEvalPoint));
 }
 
 async function fetchEvalResult(skill: string, source: EvalSource): Promise<EvalSummary | null> {
-  const text: string | null = await fetchEvalFile(resultPathOf(skill, source));
-  return text === null ? null : summaryOf(JSON.parse(text));
+  const text: string | null = await fetchEvalFile(getResultPath(skill, source));
+  return text === null ? null : makeEvalSummary(JSON.parse(text));
 }
 
 async function fetchEvalPulls(skill: string): Promise<readonly number[]> {
@@ -120,7 +120,7 @@ export function evalPullsOptions(skill: string) {
 
 export function evalResultOptions(skill: string, source: EvalSource | null) {
   return queryOptions({
-    queryKey: source === null ? ["eval-none"] : ["eval-result", skill, sourceParamOf(source)],
+    queryKey: source === null ? ["eval-none"] : ["eval-result", skill, getSourceParam(source)],
     queryFn: source === null ? skipToken : (): Promise<EvalSummary | null> => fetchEvalResult(skill, source),
   });
 }

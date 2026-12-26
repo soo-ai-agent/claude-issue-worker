@@ -18,7 +18,7 @@ export function TestReportCard({ report, titleOf }: { readonly report: TestRepor
           </a>
         </span>
       </header>
-      {report.rest === "" ? <></> : <div className={styles.reportBody}><MarkdownView text={report.rest} /></div>}
+      {report.body === "" ? <></> : <div className={styles.reportBody}><MarkdownView text={report.body} /></div>}
     </article>
   );
 }

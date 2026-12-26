@@ -10,7 +10,7 @@ export interface AutomationSettingsView {
   readonly group: AutomationGroup | null;
 }
 
-function tabOf(name: string, label: string, chosen: string): SubMenuItem {
+function makeTab(name: string, label: string, chosen: string): SubMenuItem {
   return { to: `?part=${name}`, label: label, isActive: (): boolean => name === chosen };
 }
 
@@ -20,7 +20,7 @@ export function useAutomationSettings(): AutomationSettingsView {
   const group: AutomationGroup | null = AUTOMATION_GROUPS.find((found: AutomationGroup): boolean => found.part === asked) ?? null;
   const chosen: string = group === null ? FLOW_PART : group.part;
   return {
-    tabs: [tabOf(FLOW_PART, "흐름", chosen), ...AUTOMATION_GROUPS.map((found: AutomationGroup): SubMenuItem => tabOf(found.part, found.tab, chosen))],
+    tabs: [makeTab(FLOW_PART, "흐름", chosen), ...AUTOMATION_GROUPS.map((found: AutomationGroup): SubMenuItem => makeTab(found.part, found.tab, chosen))],
     group: group,
   };
 }

@@ -4,16 +4,16 @@ import type { MatrixColumn } from "@/features/eval/types/matrix-column";
 import type { RateRow } from "@/features/eval/types/rate-row";
 
 export interface Comparison {
-  readonly comparable: EvalSummary | null;
-  readonly isBlocked: boolean;
+  readonly comparableBaseline: EvalSummary | null;
+  readonly hasPartialResult: boolean;
   readonly columns: readonly MatrixColumn[];
   readonly diffs: readonly CaseDiff[];
-  readonly regressions: number;
+  readonly regressionCount: number;
   readonly needsReview: boolean;
-  readonly regressedNames: readonly string[];
+  readonly regressedCaseNames: readonly string[];
   readonly canFix: boolean;
   readonly candidateLabel: string;
   readonly baselineLabel: string | null;
   readonly axes: readonly RateRow[];
-  readonly sources: readonly string[];
+  readonly resultPaths: readonly string[];
 }

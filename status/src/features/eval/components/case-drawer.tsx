@@ -9,7 +9,7 @@ import type { CaseDiff } from "@/features/eval/types/case-diff";
 import { CellChange } from "@/features/eval/types/cell-change";
 import { ColumnKind } from "@/features/eval/types/column-kind";
 import { MetricUnit } from "@/features/eval/types/metric-unit";
-import { valueText } from "@/features/eval/utils/eval";
+import { makeValueText } from "@/features/eval/utils/eval";
 import styles from "./case-drawer.module.css";
 
 interface CaseDrawerProps {
@@ -60,9 +60,9 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
         {diff.before === null ? <p className={styles.banner} data-change={CellChange.NEW}>기준 결과에 없던 사례예요</p> : null}
         <dl className={styles.counters}>
           <div><dt>채점 통과</dt><dd>{diff.gatesPassed}/{diff.gatesTotal}</dd></div>
-          <div><dt>항목 평균</dt><dd>{valueText(diff.axisMean, MetricUnit.SCORE)}</dd></div>
-          <div><dt>회귀</dt><dd data-change={diff.regressed > 0 ? CellChange.REGRESSED : undefined}>▼{diff.regressed}</dd></div>
-          <div><dt>개선</dt><dd data-change={diff.improved > 0 ? CellChange.IMPROVED : undefined}>▲{diff.improved}</dd></div>
+          <div><dt>항목 평균</dt><dd>{makeValueText(diff.axisMean, MetricUnit.SCORE)}</dd></div>
+          <div><dt>회귀</dt><dd data-change={diff.regressedCount > 0 ? CellChange.REGRESSED : undefined}>▼{diff.regressedCount}</dd></div>
+          <div><dt>개선</dt><dd data-change={diff.improvedCount > 0 ? CellChange.IMPROVED : undefined}>▲{diff.improvedCount}</dd></div>
         </dl>
         <div className={styles.outputs}>
           <CaseOutput label={`기준 ${baselineLabel}의 답`} text={diff.before?.output ?? ""} />

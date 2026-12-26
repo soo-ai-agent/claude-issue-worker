@@ -1,6 +1,6 @@
 import { type TestRowsView, useTestRows } from "@/features/tests/hooks/use-test-rows";
 import type { TestsSummary } from "@/features/tests/types/tests-summary";
-import { testsSummaryOf } from "@/features/tests/utils/tests-summary";
+import { makeTestsSummary } from "@/features/tests/utils/tests-summary";
 
 export type TestsOverviewView =
   | { readonly status: "pending" }
@@ -13,5 +13,5 @@ export function useTestsOverview(): TestsOverviewView {
   if (tests.status !== "success") {
     return tests;
   }
-  return { status: "success", summary: testsSummaryOf(tests.rows), isRefetchError: tests.isRefetchError, now: Date.now() };
+  return { status: "success", summary: makeTestsSummary(tests.rows), isRefetchError: tests.isRefetchError, now: Date.now() };
 }

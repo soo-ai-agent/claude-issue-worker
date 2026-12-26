@@ -27,7 +27,7 @@ const ENGINE_WORKFLOWS: readonly EngineWorkflow[] = [
   { file: "claude-eval.yml", role: "스킬 채점", detail: "스킬을 바꾼 PR 의 점수를 매겨요.", isRequired: false },
 ];
 
-function stateOf(workflows: readonly Workflow[], file: string): WorkflowState {
+function getWorkflowState(workflows: readonly Workflow[], file: string): WorkflowState {
   const found: Workflow | null = workflows.find((workflow: Workflow): boolean => workflow.path.endsWith(`/${file}`)) ?? null;
   if (found === null) {
     return WorkflowState.MISSING;
@@ -35,8 +35,8 @@ function stateOf(workflows: readonly Workflow[], file: string): WorkflowState {
   return found.state === "active" ? WorkflowState.ON : WorkflowState.OFF;
 }
 
-export function workflowChecksOf(workflows: readonly Workflow[]): WorkflowCheck[] {
-  return ENGINE_WORKFLOWS.map((workflow: EngineWorkflow): WorkflowCheck => ({ workflow: workflow, state: stateOf(workflows, workflow.file) }));
+export function makeWorkflowChecks(workflows: readonly Workflow[]): WorkflowCheck[] {
+  return ENGINE_WORKFLOWS.map((workflow: EngineWorkflow): WorkflowCheck => ({ workflow: workflow, state: getWorkflowState(workflows, workflow.file) }));
 }
 
 export function countUnready(checks: readonly WorkflowCheck[]): number {

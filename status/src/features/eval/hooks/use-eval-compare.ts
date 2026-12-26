@@ -10,9 +10,9 @@ import type { EvalSource } from "@/features/eval/types/eval-source";
 import type { EvalSummary } from "@/features/eval/types/eval-summary";
 import type { Kpi } from "@/features/eval/types/kpi";
 import type { RateRow } from "@/features/eval/types/rate-row";
-import { gateRates, judgeRates, kpisOf, trendPoints } from "@/features/eval/utils/compare";
-import { comparisonOf } from "@/features/eval/utils/comparison";
-import { conditionTextOf, sameConditionOf } from "@/features/eval/utils/history";
+import { makeGateRateRows, makeJudgeRateRows, makeKpis, makeTrendPoints } from "@/features/eval/utils/compare";
+import { makeComparison } from "@/features/eval/utils/comparison";
+import { makeConditionText, findSharedCondition } from "@/features/eval/utils/history";
 
 export interface EvalCompareProps {
   readonly skill: string;
@@ -40,16 +40,16 @@ export interface EvalCompareView {
 
 const TABS: readonly (readonly [CompareTab, string])[] = [[CompareTab.SUMMARY, "요약"], [CompareTab.CASES, "사례"], [CompareTab.TREND, "추이"]];
 
-function tabOf(param: string | null): CompareTab {
+function readCompareTab(param: string | null): CompareTab {
   return TABS.find(([tab]: readonly [CompareTab, string]): boolean => tab === param)?.[0] ?? CompareTab.SUMMARY;
 }
 
 export function useEvalCompare({ skill, candidate, candidateSource, baseline, baselineSource, history }: EvalCompareProps): EvalCompareView {
   const [openedName, setOpenedName] = useState<string | null>(null);
   const [searchParams]: ReturnType<typeof useSearchParams> = useSearchParams();
-  const tab: CompareTab = tabOf(searchParams.get("view"));
+  const tab: CompareTab = readCompareTab(searchParams.get("view"));
 
-  function tabToOf(name: CompareTab): string {
+  function getTabLink(name: CompareTab): string {
     const next: URLSearchParams = new URLSearchParams(searchParams);
     next.set("view", name);
     return `?${next.toString()}`;
@@ -59,23 +59,23 @@ export function useEvalCompare({ skill, candidate, candidateSource, baseline, ba
     setOpenedName(null);
   }
 
-  const comparison: Comparison = comparisonOf(skill, candidate, candidateSource, baseline, baselineSource);
+  const comparison: Comparison = makeComparison(skill, candidate, candidateSource, baseline, baselineSource);
   const tabItems: SubMenuItem[] = TABS.map(([name, label]: readonly [CompareTab, string]): SubMenuItem => ({
-    to: tabToOf(name),
+    to: getTabLink(name),
     label: label,
     isActive: (): boolean => tab === name,
   }));
-  const sameCondition: string | null = sameConditionOf(history);
+  const sameCondition: string | null = findSharedCondition(history);
   return {
     comparison: comparison,
     tab: tab,
     tabItems: tabItems,
-    casesTabTo: tabToOf(CompareTab.CASES),
-    kpis: kpisOf(candidate, comparison.comparable, history),
-    gateRates: gateRates(candidate, comparison.comparable, comparison.columns),
-    judgeRates: judgeRates(candidate, comparison.comparable),
-    trendPoints: trendPoints(history, candidate),
-    historyCondition: sameCondition === null || sameCondition === conditionTextOf(candidate) ? null : sameCondition,
+    casesTabTo: getTabLink(CompareTab.CASES),
+    kpis: makeKpis(candidate, comparison.comparableBaseline, history),
+    gateRates: makeGateRateRows(candidate, comparison.comparableBaseline, comparison.columns),
+    judgeRates: makeJudgeRateRows(candidate, comparison.comparableBaseline),
+    trendPoints: makeTrendPoints(history, candidate),
+    historyCondition: sameCondition === null || sameCondition === makeConditionText(candidate) ? null : sameCondition,
     openedCase: comparison.diffs.find((diff: CaseDiff): boolean => diff.evalCase.name === openedName) ?? null,
     openCase: setOpenedName,
     closeCase: closeCase,

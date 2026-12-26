@@ -2,15 +2,15 @@ import { CellChange } from "@/features/eval/types/cell-change";
 import { ColumnKind } from "@/features/eval/types/column-kind";
 import type { MatrixCell } from "@/features/eval/types/matrix-cell";
 import type { MatrixColumn } from "@/features/eval/types/matrix-column";
-import { gradeOf } from "@/features/eval/utils/compare";
-import { GRADE_LABELS, criterionLabelOf } from "@/features/eval/utils/eval";
+import { getGrade } from "@/features/eval/utils/compare";
+import { GRADE_LABELS, getCriterionLabel } from "@/features/eval/utils/eval";
 
-export function cellText(column: MatrixColumn, value: number | null, runs: number): string {
+export function makeCellText(column: MatrixColumn, value: number | null, runs: number): string {
   if (value === null) {
     return "";
   }
   if (column.kind === ColumnKind.AXIS) {
-    return gradeOf(value);
+    return getGrade(value);
   }
   if (value === 1) {
     return "통과";
@@ -18,26 +18,26 @@ export function cellText(column: MatrixColumn, value: number | null, runs: numbe
   return value === 0 ? "실패" : `${Math.round(value * runs)}/${runs}`;
 }
 
-export function columnLabelOf(column: MatrixColumn): string {
-  return column.kind === ColumnKind.AXIS ? criterionLabelOf(column.name) : column.name;
+export function getColumnLabel(column: MatrixColumn): string {
+  return column.kind === ColumnKind.AXIS ? getCriterionLabel(column.name) : column.name;
 }
 
-export function cellDetailText(column: MatrixColumn, value: number | null, runs: number): string {
+export function makeCellDetailText(column: MatrixColumn, value: number | null, runs: number): string {
   if (value === null) {
     return "없음";
   }
   return column.kind === ColumnKind.AXIS
-    ? `${GRADE_LABELS[gradeOf(value)]} ${Math.round(value * 100)}점`
-    : cellText(column, value, runs);
+    ? `${GRADE_LABELS[getGrade(value)]} ${Math.round(value * 100)}점`
+    : makeCellText(column, value, runs);
 }
 
-export function cellTitle(cell: MatrixCell): string {
-  const now: string = cellDetailText(cell.column, cell.now, cell.runs);
-  const label: string = columnLabelOf(cell.column);
+export function makeCellTitle(cell: MatrixCell): string {
+  const now: string = makeCellDetailText(cell.column, cell.now, cell.runs);
+  const label: string = getColumnLabel(cell.column);
   if (cell.change === CellChange.NEW) {
     return `${label} · ${now} (기준 결과에 없던 칸)`;
   }
   return cell.change === CellChange.SAME
     ? `${label} · ${now}`
-    : `${label} · 기준 ${cellDetailText(cell.column, cell.before, cell.runs)} → 후보 ${now}`;
+    : `${label} · 기준 ${makeCellDetailText(cell.column, cell.before, cell.runs)} → 후보 ${now}`;
 }

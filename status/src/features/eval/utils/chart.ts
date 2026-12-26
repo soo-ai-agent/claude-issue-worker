@@ -3,36 +3,36 @@ export interface Point {
   readonly y: number;
 }
 
-export interface Domain {
+export interface ValueRange {
   readonly min: number;
   readonly max: number;
 }
 
-export const RATIO_DOMAIN: Domain = { min: 0, max: 1 };
+export const RATIO_RANGE: ValueRange = { min: 0, max: 1 };
 
-export function domainOf(values: readonly (number | null)[]): Domain {
+export function getValueRange(values: readonly (number | null)[]): ValueRange {
   const present: number[] = values.filter((value: number | null): value is number => value !== null);
   if (present.length === 0) {
-    return RATIO_DOMAIN;
+    return RATIO_RANGE;
   }
   const min: number = Math.min(...present);
   const max: number = Math.max(...present);
   return min === max ? { min: min - 1, max: max + 1 } : { min: min, max: max };
 }
 
-export function linePoints(values: readonly (number | null)[], width: number, height: number, domain: Domain, inset: number): (Point | null)[] {
+export function makeLinePoints(values: readonly (number | null)[], width: number, height: number, range: ValueRange, inset: number): (Point | null)[] {
   const step: number = values.length > 1 ? (width - inset * 2) / (values.length - 1) : 0;
-  const span: number = domain.max - domain.min;
+  const span: number = range.max - range.min;
   return values.map((value: number | null, index: number): Point | null => {
     if (value === null) {
       return null;
     }
     const x: number = values.length > 1 ? inset + step * index : width / 2;
-    return { x: x, y: inset + (1 - (value - domain.min) / span) * (height - inset * 2) };
+    return { x: x, y: inset + (1 - (value - range.min) / span) * (height - inset * 2) };
   });
 }
 
-export function pathOf(points: readonly (Point | null)[]): string {
+export function makeLinePath(points: readonly (Point | null)[]): string {
   let isDrawing: boolean = false;
   const parts: string[] = [];
   for (const point of points) {
@@ -46,14 +46,14 @@ export function pathOf(points: readonly (Point | null)[]): string {
   return parts.join(" ");
 }
 
-export function radarPoint(index: number, count: number, value: number, center: Point, radius: number): Point {
+export function getRadarPoint(index: number, count: number, value: number, center: Point, radius: number): Point {
   const angle: number = (Math.PI * 2 * index) / count - Math.PI / 2;
   return { x: round(center.x + Math.cos(angle) * radius * value), y: round(center.y + Math.sin(angle) * radius * value) };
 }
 
-export function radarPolygon(values: readonly (number | null)[], center: Point, radius: number): string {
+export function makeRadarPolygon(values: readonly (number | null)[], center: Point, radius: number): string {
   return values
-    .map((value: number | null, index: number): Point => radarPoint(index, values.length, value ?? 0, center, radius))
+    .map((value: number | null, index: number): Point => getRadarPoint(index, values.length, value ?? 0, center, radius))
     .map((point: Point): string => `${point.x},${point.y}`)
     .join(" ");
 }

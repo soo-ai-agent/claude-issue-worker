@@ -3,7 +3,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useGetTestComments } from "@/features/tests/hooks/use-get-test-comments";
 import { useGetTestRuns } from "@/features/tests/hooks/use-get-test-runs";
 import type { TestRow } from "@/features/tests/types/test-row";
-import { prOfTestRun, testRows } from "@/features/tests/utils/tests";
+import { findRunPr, makeTestRows } from "@/features/tests/utils/tests";
 import type { Comment } from "@/types/github/comment";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 
@@ -24,7 +24,7 @@ const NO_COMMENTS: ReadonlyMap<number, readonly Comment[]> = new Map();
 export function useTestRows(): TestRowsView {
   const runsQuery: UseQueryResult<readonly WorkflowRun[] | null, Error> = useGetTestRuns();
   const runs: readonly WorkflowRun[] = runsQuery.data ?? NO_RUNS;
-  const runPrs: number[] = runs.map(prOfTestRun).filter((pr: number | null): pr is number => pr !== null);
+  const runPrs: number[] = runs.map(findRunPr).filter((pr: number | null): pr is number => pr !== null);
   const prs: number[] = [...new Set(runPrs)].toSorted((a: number, b: number): number => a - b);
   const commentsQuery: UseQueryResult<ReadonlyMap<number, readonly Comment[]>, Error> = useGetTestComments(prs, runsQuery.isSuccess && prs.length > 0);
 
@@ -43,7 +43,7 @@ export function useTestRows(): TestRowsView {
   const commentsByPr: ReadonlyMap<number, readonly Comment[]> = commentsQuery.data ?? NO_COMMENTS;
   return {
     status: "success",
-    rows: testRows(runs, commentsByPr),
+    rows: makeTestRows(runs, commentsByPr),
     commentsByPr: commentsByPr,
     isRefetchError: runsQuery.isRefetchError || commentsQuery.isRefetchError,
   };

@@ -1,7 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useGetRepoSurvey } from "@/features/tests/hooks/use-get-repo-survey";
-import { type SetupAdvice, adviseSetup } from "@/features/tests/utils/tester-setup";
+import { type SetupAdvice, makeSetupAdvice } from "@/features/tests/utils/tester-setup";
 import type { RepoSurvey } from "@/types/repo-survey";
 
 export type QuickSetupView =
@@ -13,5 +13,5 @@ export function useQuickSetup(): QuickSetupView {
   if (surveyQuery.isPending) {
     return { status: "pending" };
   }
-  return { status: "success", advice: adviseSetup(surveyQuery.data ?? null), isReadFailed: surveyQuery.isError };
+  return { status: "success", advice: makeSetupAdvice(surveyQuery.data ?? null), isReadFailed: surveyQuery.isError };
 }

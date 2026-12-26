@@ -6,7 +6,7 @@ const PULL_PARAM: RegExp = /^pr-(\d+)$/;
 // 주소창의 값이 파일 경로가 되므로 커밋은 16진수만 받는다
 const COMMIT_PARAM: RegExp = /^[0-9a-f]{7,40}$/;
 
-export function sourceOf(param: string | null): EvalSource | null {
+export function readSource(param: string | null): EvalSource | null {
   if (param === LATEST_PARAM) {
     return { kind: EvalSourceKind.LATEST };
   }
@@ -17,7 +17,7 @@ export function sourceOf(param: string | null): EvalSource | null {
   return param !== null && COMMIT_PARAM.test(param) ? { kind: EvalSourceKind.COMMIT, sha: param } : null;
 }
 
-export function sourceParamOf(source: EvalSource): string {
+export function getSourceParam(source: EvalSource): string {
   switch (source.kind) {
     case EvalSourceKind.LATEST:
       return LATEST_PARAM;
@@ -29,7 +29,7 @@ export function sourceParamOf(source: EvalSource): string {
 }
 
 // 엔진의 eval/eval 이 결과를 쓰는 경로라 바꾸면 결과를 찾지 못한다
-export function resultPathOf(skill: string, source: EvalSource): string {
+export function getResultPath(skill: string, source: EvalSource): string {
   switch (source.kind) {
     case EvalSourceKind.LATEST:
       return `results/${skill}/latest.json`;
@@ -40,6 +40,6 @@ export function resultPathOf(skill: string, source: EvalSource): string {
   }
 }
 
-export function sourceLabelOf(source: EvalSource, sha: string): string {
+export function getSourceLabel(source: EvalSource, sha: string): string {
   return source.kind === EvalSourceKind.PULL ? `PR #${source.number}` : sha.slice(0, 7);
 }

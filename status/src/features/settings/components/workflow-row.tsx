@@ -10,7 +10,7 @@ const STATE_LABELS: Readonly<Record<WorkflowState, string>> = {
   [WorkflowState.MISSING]: "없음",
 };
 
-function toneOf(check: WorkflowCheck): StatusTone {
+function getWorkflowTone(check: WorkflowCheck): StatusTone {
   switch (check.state) {
     case WorkflowState.ON:
       return StatusTone.OK;
@@ -28,7 +28,7 @@ export function WorkflowRow({ check }: { check: WorkflowCheck }): JSX.Element {
       path={`.github/workflows/${check.workflow.file}`}
       detail={check.workflow.detail}
       isOptional={!check.workflow.isRequired}
-      tone={toneOf(check)}
+      tone={getWorkflowTone(check)}
       label={STATE_LABELS[check.state]}
     />
   );

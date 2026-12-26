@@ -10,7 +10,7 @@ import { NoTester } from "@/features/tests/components/no-tester";
 import { TestRunRow } from "@/features/tests/components/test-run-row";
 import { type TestRunsView, useTestRuns } from "@/features/tests/hooks/use-test-runs";
 import type { TestRow } from "@/features/tests/types/test-row";
-import { runNameOf } from "@/features/tests/utils/tests";
+import { getRunName } from "@/features/tests/utils/tests";
 import table from "@/components/ui/data-table.module.css";
 import styles from "./tests.module.css";
 
@@ -64,7 +64,7 @@ export function TestRuns(): JSX.Element {
       {runs.rerunning !== null
         ? (
           <ConfirmDialog
-            title={`${runNameOf(runs.rerunning)} 테스트를 다시 돌릴까요?`}
+            title={`${getRunName(runs.rerunning)} 테스트를 다시 돌릴까요?`}
             confirmLabel="다시 돌리기"
             isPending={runs.isRerunPending}
             onConfirm={runs.confirmRerun}

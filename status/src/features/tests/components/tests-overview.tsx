@@ -35,7 +35,7 @@ export function TestsOverview(): JSX.Element {
       <TestsHeadline running={overview.summary.running[0] ?? null} last={overview.summary.lastFinished} />
       <Section
         title="판정 모음"
-        description={<>최근 끝난 실행 <span className="data">{overview.summary.finished}</span>번</>}
+        description={<>최근 끝난 실행 <span className="data">{overview.summary.finishedCount}</span>번</>}
         card={false}
         actions={<Link to={`${TESTS_PATH}/runs`}>실행 기록 보기</Link>}
       >

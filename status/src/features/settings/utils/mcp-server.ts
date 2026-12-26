@@ -8,15 +8,15 @@ export interface McpServerRow {
   readonly where: string;
 }
 
-function whereOf(server: McpServer): string {
+function getCommandOrUrl(server: McpServer): string {
   if (server.url !== undefined) {
     return server.url;
   }
   return [server.command ?? "", ...(server.args ?? [])].join(" ");
 }
 
-export function mcpServerRowsOf(servers: McpServers): McpServerRow[] {
-  return Object.entries(servers).map(([name, server]: [string, McpServer]): McpServerRow => ({ name: name, where: whereOf(server) }));
+export function makeMcpServerRows(servers: McpServers): McpServerRow[] {
+  return Object.entries(servers).map(([name, server]: [string, McpServer]): McpServerRow => ({ name: name, where: getCommandOrUrl(server) }));
 }
 
 export function checkMcpServerName(name: string, servers: McpServers): string | null {
@@ -26,8 +26,8 @@ export function checkMcpServerName(name: string, servers: McpServers): string | 
   return servers[name] === undefined ? null : "이미 있는 이름이에요. 바꾸려면 먼저 빼 주세요.";
 }
 
-export function withMcpServer(servers: McpServers, name: string, where: string): McpServers {
-  const trimmed: string = where.trim();
+export function addMcpServer(servers: McpServers, name: string, commandOrUrl: string): McpServers {
+  const trimmed: string = commandOrUrl.trim();
   if (/^https?:\/\//.test(trimmed)) {
     return { ...servers, [name]: { type: "http", url: trimmed } };
   }
@@ -35,6 +35,6 @@ export function withMcpServer(servers: McpServers, name: string, where: string):
   return { ...servers, [name]: { command: words[0], args: words.slice(1) } };
 }
 
-export function withoutMcpServer(servers: McpServers, name: string): McpServers {
+export function removeMcpServer(servers: McpServers, name: string): McpServers {
   return Object.fromEntries(Object.entries(servers).filter(([found]: [string, McpServer]): boolean => found !== name));
 }

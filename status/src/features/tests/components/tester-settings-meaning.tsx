@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 
-import { type CommandStep, type PathMeaning, commandStepsOf, pathMeaningsOf } from "@/features/tests/utils/setting-meaning";
+import { type CommandStep, type PathMeaning, readCommandSteps, readPathMeanings } from "@/features/tests/utils/setting-meaning";
 import styles from "./tester-settings-meaning.module.css";
 
 export function TesterSettingsMeaning({ values }: { readonly values: Readonly<Record<string, string | undefined>> }): JSX.Element {
@@ -18,7 +18,7 @@ export function TesterSettingsMeaning({ values }: { readonly values: Readonly<Re
               <>
                 <p>아래 순서로 돌려요. 모두 오류 없이 끝나야 통과예요.</p>
                 <ol>
-                  {commandStepsOf(command).map((step: CommandStep, index: number): JSX.Element => (
+                  {readCommandSteps(command).map((step: CommandStep, index: number): JSX.Element => (
                     <li key={`${index}-${step.part}`}>
                       {step.meaning ?? "직접 적은 명령을 돌려요"} <code className="data">{step.part}</code>
                     </li>
@@ -35,7 +35,7 @@ export function TesterSettingsMeaning({ values }: { readonly values: Readonly<Re
             ? <span className={styles.warn}>정해지지 않았어요. 테스터가 일하지 않고 멈춰요.</span>
             : (
               <ul>
-                {pathMeaningsOf(paths).map(({ pattern, meaning }: PathMeaning): JSX.Element => (
+                {readPathMeanings(paths).map(({ pattern, meaning }: PathMeaning): JSX.Element => (
                   <li key={pattern}>{meaning} <code className="data">{pattern}</code></li>
                 ))}
               </ul>

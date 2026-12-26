@@ -8,7 +8,7 @@ import type { CaseDiff } from "@/features/eval/types/case-diff";
 import type { MatrixColumn } from "@/features/eval/types/matrix-column";
 import { MetricUnit } from "@/features/eval/types/metric-unit";
 import type { RateRow } from "@/features/eval/types/rate-row";
-import { criterionLabelOf } from "@/features/eval/utils/eval";
+import { getCriterionLabel } from "@/features/eval/utils/eval";
 
 interface CompareCasesTabProps {
   readonly diffs: readonly CaseDiff[];
@@ -25,7 +25,7 @@ export function CompareCasesTab({ diffs, columns, judgeRates, onOpen }: CompareC
         <RegressionHotspots diffs={diffs} />
       </Section>
       <Section title="항목별 채점 일관성" description="낮으면 채점 기준이 모호한 거예요.">
-        <RateBars rows={judgeRates} labelOf={criterionLabelOf} unit={MetricUnit.PERCENT} />
+        <RateBars rows={judgeRates} labelOf={getCriterionLabel} unit={MetricUnit.PERCENT} />
       </Section>
     </>
   );

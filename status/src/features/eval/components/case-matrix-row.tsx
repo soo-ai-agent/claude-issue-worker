@@ -21,8 +21,8 @@ export function CaseMatrixRow({ diff, onOpen }: { readonly diff: CaseDiff; reado
     <tr className={styles.row} onClick={open}>
       <th scope="row" className={styles.caseHead}>
         <Button className={styles.open} onClick={openByButton}>{diff.evalCase.name}</Button>
-        {diff.regressed > 0 ? <span className={styles.badge} data-change={CellChange.REGRESSED}>▼{diff.regressed}</span> : null}
-        {diff.improved > 0 ? <span className={styles.badge} data-change={CellChange.IMPROVED}>▲{diff.improved}</span> : null}
+        {diff.regressedCount > 0 ? <span className={styles.badge} data-change={CellChange.REGRESSED}>▼{diff.regressedCount}</span> : null}
+        {diff.improvedCount > 0 ? <span className={styles.badge} data-change={CellChange.IMPROVED}>▲{diff.improvedCount}</span> : null}
       </th>
       {diff.cells.map((cell: MatrixCell): JSX.Element => <CaseMatrixCell key={`${cell.column.kind}:${cell.column.name}`} cell={cell} />)}
     </tr>

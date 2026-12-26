@@ -37,7 +37,7 @@ export const SIGNAL_LABELS: Record<Signal, string> = {
   [Signal.NOISE]: "흔들림",
 };
 
-export function criterionLabelOf(criterion: string): string {
+export function getCriterionLabel(criterion: string): string {
   return CRITERION_LABELS[criterion as Criterion] ?? criterion;
 }
 
@@ -46,7 +46,7 @@ interface Amount {
   readonly text: string;
 }
 
-function amountOf(value: number, unit: MetricUnit): Amount {
+function makeAmount(value: number, unit: MetricUnit): Amount {
   switch (unit) {
     case MetricUnit.PERCENT: {
       const amount: number = Math.round(value * 1000) / 10;
@@ -67,15 +67,15 @@ function amountOf(value: number, unit: MetricUnit): Amount {
   }
 }
 
-export function valueText(value: number | null, unit: MetricUnit): string {
-  return value === null ? "-" : amountOf(value, unit).text;
+export function makeValueText(value: number | null, unit: MetricUnit): string {
+  return value === null ? "-" : makeAmount(value, unit).text;
 }
 
-export function deltaText(now: number | null, before: number | null, unit: MetricUnit): string {
+export function makeDeltaText(now: number | null, before: number | null, unit: MetricUnit): string {
   if (now === null || before === null) {
     return "";
   }
-  const { amount, text }: Amount = amountOf(Math.abs(now - before), unit);
+  const { amount, text }: Amount = makeAmount(Math.abs(now - before), unit);
   if (amount === 0) {
     return "±0";
   }
@@ -86,11 +86,11 @@ export function deltaText(now: number | null, before: number | null, unit: Metri
 // GitHub 이슈 본문은 65536자까지 받는다
 const ISSUE_BODY_MAX_LENGTH: number = 60000;
 
-export function percentText(score: number | null | undefined): string {
+export function makePercentText(score: number | null | undefined): string {
   return score === null || score === undefined ? "-" : `${Math.round(score * 100)}%`;
 }
 
-export function changeText(now: number | null | undefined, before: number | null | undefined): string {
+export function makeChangeText(now: number | null | undefined, before: number | null | undefined): string {
   if (now === null || now === undefined || before === null || before === undefined) {
     return "";
   }
@@ -101,11 +101,11 @@ export function changeText(now: number | null | undefined, before: number | null
   return points > 0 ? `+${points}%p` : `${points}%p`;
 }
 
-export function scoreOf(scores: CriterionScores, criterion: Criterion): number | null {
+export function getScore(scores: CriterionScores, criterion: Criterion): number | null {
   return scores[criterion] ?? null;
 }
 
-export function fixIssueOf(skill: string, failureLog: string): NewIssue {
+export function makeFixIssue(skill: string, failureLog: string): NewIssue {
   const body: string = [
     `\`.claude/evals/${skill}\` 의 Eval 에서 떨어진 사례를 아래 실패 로그로 보고 \`.claude/skills/${skill}/SKILL.md\` 를 고쳐 주세요.`,
     "이 저장소에 그 파일이 없으면 Eval 은 공유 스킬 저장소의 스킬로 채점했어요. 그때는 공유 스킬 저장소의 같은 경로를 고치고, 이 저장소에 복사본을 만들지 않아요.",

@@ -8,9 +8,9 @@ import { type TestRowsView, useTestRows } from "@/features/tests/hooks/use-test-
 import type { CatalogGroup } from "@/features/tests/types/catalog-group";
 import { StepsNote } from "@/features/tests/types/steps-note";
 import type { UnmatchedStep } from "@/features/tests/types/unmatched-step";
-import { catalogGroupsOf, describedCountOf, testsOfFiles, unmatchedStepsOf } from "@/features/tests/utils/catalog-view";
-import { type Catalog, type CatalogFile, type CatalogTest, type PickedPaths, type ReportStep, catalogOf, catalogPathsOf, hasScreenConfig, recentPrsOf } from "@/features/tests/utils/test-catalog";
-import { type TestStep, testStepsOf } from "@/features/tests/utils/tests";
+import { groupCatalogFiles, countDescribedTests, getAllTests, makeUnmatchedSteps } from "@/features/tests/utils/catalog-view";
+import { type Catalog, type CatalogFile, type CatalogTest, type PickedPaths, type ReportStep, makeCatalog, pickCatalogPaths, hasScreenConfig, getRecentPrs } from "@/features/tests/utils/test-catalog";
+import { type TestStep, readTestSteps } from "@/features/tests/utils/tests";
 import type { SettingsFile } from "@/lib/github/settings";
 import type { RepoSurvey } from "@/types/repo-survey";
 
@@ -47,8 +47,8 @@ export function useTestCatalog(): TestCatalogView {
   const surveyQuery: UseQueryResult<RepoSurvey | null, Error> = useGetRepoSurvey();
   const testPaths: string = settingsQuery.data?.values.CLAUDE_TEST_PATHS ?? "";
   const allPaths: readonly string[] = surveyQuery.data?.paths ?? NO_PATHS;
-  const picked: PickedPaths = catalogPathsOf(allPaths, testPaths);
-  const prs: number[] = recentPrsOf(tests.status === "success" ? tests.rows : []);
+  const picked: PickedPaths = pickCatalogPaths(allPaths, testPaths);
+  const prs: number[] = getRecentPrs(tests.status === "success" ? tests.rows : []);
   const sourcesQuery: UseQueryResult<Source[], Error> = useGetTestSources(picked.paths);
   const reportQueries: UseQueryResult<string | null, Error>[] = useGetTestReports(prs, picked.paths.length > 0);
 
@@ -72,14 +72,14 @@ export function useTestCatalog(): TestCatalogView {
     return { status: "empty", testPaths: testPaths };
   }
   const steps: ReportStep[] = prs.flatMap((pr: number, index: number): ReportStep[] =>
-    testStepsOf(reportQueries[index].data ?? "").map((step: TestStep): ReportStep => ({ ...step, pr: pr })));
+    readTestSteps(reportQueries[index].data ?? "").map((step: TestStep): ReportStep => ({ ...step, pr: pr })));
   const sources: readonly Source[] = sourcesQuery.data ?? NO_SOURCES;
   const read: (readonly [string, string])[] = sources.flatMap(([path, text]: Source): (readonly [string, string])[] => (text === null ? [] : [[path, text]]));
-  const catalog: Catalog = catalogOf(read, steps, hasScreenConfig(allPaths));
+  const catalog: Catalog = makeCatalog(read, steps, hasScreenConfig(allPaths));
   const files: CatalogFile[] = catalog.files.filter((file: CatalogFile): boolean => file.tests.length > 0);
-  const catalogTests: CatalogTest[] = testsOfFiles(files);
+  const catalogTests: CatalogTest[] = getAllTests(files);
   const missing: string[] = sources.filter(([, text]: Source): boolean => text === null).map(([path]: Source): string => path);
-  let stepsNote: StepsNote = describedCountOf(catalogTests) === 0 ? StepsNote.NONE_WRITTEN : StepsNote.NOTHING;
+  let stepsNote: StepsNote = countDescribedTests(catalogTests) === 0 ? StepsNote.NONE_WRITTEN : StepsNote.NOTHING;
   if (reportQueries.some((query: UseQueryResult<string | null, Error>): boolean => query.isError)) {
     stepsNote = StepsNote.FAILED;
   }
@@ -95,9 +95,9 @@ export function useTestCatalog(): TestCatalogView {
     testCount: catalogTests.length,
     hasSkipped: catalogTests.some((test: CatalogTest): boolean => test.isSkipped),
     stepsNote: stepsNote,
-    groups: catalogGroupsOf(files),
+    groups: groupCatalogFiles(files),
     missing: missing,
-    unmatched: unmatchedStepsOf(catalog.unmatched),
+    unmatched: makeUnmatchedSteps(catalog.unmatched),
     others: catalog.files.filter((file: CatalogFile): boolean => file.tests.length === 0).map((file: CatalogFile): string => file.path),
   };
 }
