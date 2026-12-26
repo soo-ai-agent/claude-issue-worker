@@ -18,16 +18,16 @@ const QUERY: string = `query($owner: String!, $name: String!, $ref: String!, $pa
 }`;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
-const textOf = (value: unknown): string => (typeof value === "string" ? value : "");
+const readText = (value: unknown): string => (typeof value === "string" ? value : "");
 
 // sha 는 링크 주소에 들어가므로 16진수가 아니면 버린다
-function rangeOf(value: unknown): LineHistoryRange | null {
+function readRange(value: unknown): LineHistoryRange | null {
   if (!isRecord(value) || !isRecord(value.commit)) {
     return null;
   }
   const { startingLine, endingLine, commit } = value;
-  const sha: string = textOf(commit.oid);
-  const committedAt: string = textOf(commit.committedDate);
+  const sha: string = readText(commit.oid);
+  const committedAt: string = readText(commit.committedDate);
   if (
     typeof startingLine !== "number" || typeof endingLine !== "number" || !Number.isInteger(startingLine) || !Number.isInteger(endingLine)
     || startingLine < 1 || endingLine < startingLine || !/^[0-9a-f]{40,64}$/.test(sha) || Number.isNaN(Date.parse(committedAt))
@@ -41,25 +41,25 @@ function rangeOf(value: unknown): LineHistoryRange | null {
     endLine: endingLine,
     change: {
       sha: sha,
-      title: textOf(commit.messageHeadline),
+      title: readText(commit.messageHeadline),
       committedAt: committedAt,
-      author: (isRecord(user) ? textOf(user.login) : "") || (isRecord(author) ? textOf(author.name) : ""),
+      author: (isRecord(user) ? readText(user.login) : "") || (isRecord(author) ? readText(author.name) : ""),
       url: `https://github.com/${REPOSITORY}/commit/${sha}`,
     },
   };
 }
 
-export function lineHistoryOf(body: unknown): readonly LineHistoryRange[] {
+export function readLineHistory(body: unknown): readonly LineHistoryRange[] {
   if (!isRecord(body) || Array.isArray(body.errors) && body.errors.length > 0) {
     // GraphQL 은 실패해도 200 으로 답해서 errors 를 보고 실패로 바꾼다
     const first: unknown = isRecord(body) && Array.isArray(body.errors) ? body.errors[0] : null;
-    throw new ApiError(403, "POST", "/graphql", isRecord(first) ? textOf(first.message) : "");
+    throw new ApiError(403, "POST", "/graphql", isRecord(first) ? readText(first.message) : "");
   }
   const repository: unknown = isRecord(body.data) ? body.data.repository : null;
   const object: unknown = isRecord(repository) ? repository.object : null;
   const blame: unknown = isRecord(object) ? object.blame : null;
   const ranges: unknown = isRecord(blame) ? blame.ranges : null;
-  return (Array.isArray(ranges) ? ranges : []).map(rangeOf).filter((range: LineHistoryRange | null) => range !== null);
+  return (Array.isArray(ranges) ? ranges : []).map(readRange).filter((range: LineHistoryRange | null) => range !== null);
 }
 
 async function fetchLineHistory(ref: string, path: string): Promise<readonly LineHistoryRange[]> {
@@ -68,7 +68,7 @@ async function fetchLineHistory(ref: string, path: string): Promise<readonly Lin
     query: QUERY,
     variables: { owner: owner, name: name, ref: ref, path: path },
   });
-  return lineHistoryOf(body);
+  return readLineHistory(body);
 }
 
 export function lineHistoryOptions(ref: string, path: string, isEnabled: boolean) {

@@ -21,13 +21,13 @@ interface Ring {
 }
 
 export function Rings({layout, summary, knownPaths, hrefOf}: RingsProps): JSX.Element {
-  const size: number = 2 * layout.half;
+  const size: number = 2 * layout.halfSize;
   const hasLabels: boolean = layout.dots.length <= MAX_LABELS;
   return (
     <div className={styles.scroll} tabIndex={0} role="group" aria-label="영향 범위 그림. 화면이 좁으면 옆으로 밀어서 볼 수 있어요">
       <svg
         className={styles.graph}
-        viewBox={`${-layout.half} ${-layout.half} ${size} ${size}`}
+        viewBox={`${-layout.halfSize} ${-layout.halfSize} ${size} ${size}`}
         role="img"
         aria-label={summary}
         style={{ maxWidth: Math.max(320, size), minWidth: Math.min(size, Math.max(320, size * 0.75)) }}

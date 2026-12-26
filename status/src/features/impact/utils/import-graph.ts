@@ -13,9 +13,9 @@ type Json = Record<string, unknown>;
 const MAX_FILES: number = 20000;
 const MAX_PATH_LENGTH: number = 200;
 const SHA: RegExp = /^[0-9a-f]{40}$/;
-const CODE: RegExp = /\.[cm]?[jt]sx?$/;
-const DOC: RegExp = /\.(md|txt)$/i;
-const CONFIG: RegExp = /(^|\/)(tsconfig[^/]*\.json|jsconfig\.json|package\.json)$/;
+const CODE_FILE: RegExp = /\.[cm]?[jt]sx?$/;
+const DOCUMENT_FILE: RegExp = /\.(md|txt)$/i;
+const CONFIG_FILE: RegExp = /(^|\/)(tsconfig[^/]*\.json|jsconfig\.json|package\.json)$/;
 
 function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
@@ -26,7 +26,7 @@ function isIndexList(value: unknown, size: number): value is number[] {
     && value.every((item: unknown): boolean => isCount(item) && item < size);
 }
 
-export function importGraphOf(value: unknown): ImportGraph | null {
+export function readImportGraph(value: unknown): ImportGraph | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return null;
   }
@@ -69,28 +69,28 @@ export function importGraphOf(value: unknown): ImportGraph | null {
   };
 }
 
-export function importGraphOfText(text: string): ImportGraph | null {
+export function parseImportGraph(text: string): ImportGraph | null {
   try {
-    return importGraphOf(JSON.parse(text));
+    return readImportGraph(JSON.parse(text));
   } catch {
     return null;
   }
 }
 
-export function spreadFrom(graph: ImportGraph, paths: readonly string[]): Spread {
-  const indexOf: Map<string, number> = new Map(graph.files.map((file: string, index: number): [string, number] => [file, index]));
+export function makeSpread(graph: ImportGraph, paths: readonly string[]): Spread {
+  const indexByPath: Map<string, number> = new Map(graph.files.map((file: string, index: number): [string, number] => [file, index]));
   const inputs: string[] = [...new Set(paths)];
-  const starts: string[] = inputs.filter((path: string): boolean => indexOf.has(path));
-  const unknown: string[] = inputs.filter((path: string): boolean => !indexOf.has(path));
-  const docs: string[] = unknown.filter((path: string): boolean => DOC.test(path));
-  const seen: Set<number> = new Set(starts.map((path: string): number => indexOf.get(path) as number));
+  const starts: string[] = inputs.filter((path: string): boolean => indexByPath.has(path));
+  const unknown: string[] = inputs.filter((path: string): boolean => !indexByPath.has(path));
+  const docs: string[] = unknown.filter((path: string): boolean => DOCUMENT_FILE.test(path));
+  const seen: Set<number> = new Set(starts.map((path: string): number => indexByPath.get(path) as number));
   const files: SpreadFile[] = [];
   const hops: ImpactHop[] = [];
-  let front: number[] = [...seen];
+  let currentFiles: number[] = [...seen];
   let total: number = 0;
-  for (let hop: number = 1; front.length > 0; hop += 1) {
+  for (let hop: number = 1; currentFiles.length > 0; hop += 1) {
     const next: Map<number, number> = new Map();
-    for (const file of front) {
+    for (const file of currentFiles) {
       for (const importer of graph.importers[file]) {
         if (!seen.has(importer)) {
           seen.add(importer);
@@ -98,37 +98,37 @@ export function spreadFrom(graph: ImportGraph, paths: readonly string[]): Spread
         }
       }
     }
-    front = [...next.keys()].sort((left: number, right: number): number => left - right);
-    if (front.length === 0) {
+    currentFiles = [...next.keys()].sort((left: number, right: number): number => left - right);
+    if (currentFiles.length === 0) {
       break;
     }
-    const tests: number = front.filter((file: number): boolean => graph.tests.has(file)).length;
-    total += front.length;
-    hops.push({ hop: hop, files: front.length, tests: tests, total: total });
-    files.push(...front.map((file: number): SpreadFile => (
+    const tests: number = currentFiles.filter((file: number): boolean => graph.tests.has(file)).length;
+    total += currentFiles.length;
+    hops.push({ hop: hop, files: currentFiles.length, tests: tests, total: total });
+    files.push(...currentFiles.map((file: number): SpreadFile => (
       { path: graph.files[file], hop: hop, test: graph.tests.has(file), via: graph.files[next.get(file) as number] }
     )));
   }
 
   const reasons: string[] = [];
-  const count = (isMatch: (path: string) => boolean): number => starts.filter(isMatch).length;
-  const missed: number = unknown.filter((path: string): boolean => CODE.test(path)).length;
-  const other: number = unknown.length - docs.length - missed;
-  if (missed > 0) {
-    reasons.push(`파일 ${missed}개는 표에 없어 알 수 없어요. 표를 만든 뒤에 생겼거나 표에 싣지 못한 파일이에요.`);
+  const countStarts = (isMatch: (path: string) => boolean): number => starts.filter(isMatch).length;
+  const missedCodeCount: number = unknown.filter((path: string): boolean => CODE_FILE.test(path)).length;
+  const missedOtherCount: number = unknown.length - docs.length - missedCodeCount;
+  if (missedCodeCount > 0) {
+    reasons.push(`파일 ${missedCodeCount}개는 표에 없어 알 수 없어요. 표를 만든 뒤에 생겼거나 표에 싣지 못한 파일이에요.`);
   }
-  if (other > 0) {
-    reasons.push(`파일 ${other}개는 표에 없어 알 수 없어요. JS/TS 파일이 아니고, import 로 가져다 쓰는 파일도 찾지 못했어요.`);
+  if (missedOtherCount > 0) {
+    reasons.push(`파일 ${missedOtherCount}개는 표에 없어 알 수 없어요. JS/TS 파일이 아니고, import 로 가져다 쓰는 파일도 찾지 못했어요.`);
   }
-  const foreign: number = count((path: string): boolean => !CODE.test(path));
-  if (foreign > 0) {
-    reasons.push(`JS/TS 가 아닌 파일 ${foreign}개는 import 로 이어진 곳만 따라갔어요.`);
+  const notCodeCount: number = countStarts((path: string): boolean => !CODE_FILE.test(path));
+  if (notCodeCount > 0) {
+    reasons.push(`JS/TS 가 아닌 파일 ${notCodeCount}개는 import 로 이어진 곳만 따라갔어요.`);
   }
-  const ambient: number = count((path: string): boolean => graph.ambient.has(indexOf.get(path) as number));
-  if (ambient > 0) {
-    reasons.push(`파일 ${ambient}개는 전역 선언이라 import 하지 않아도 쓰일 수 있어요.`);
+  const globalCount: number = countStarts((path: string): boolean => graph.ambient.has(indexByPath.get(path) as number));
+  if (globalCount > 0) {
+    reasons.push(`파일 ${globalCount}개는 전역 선언이라 import 하지 않아도 쓰일 수 있어요.`);
   }
-  if (inputs.some((path: string): boolean => CONFIG.test(path))) {
+  if (inputs.some((path: string): boolean => CONFIG_FILE.test(path))) {
     reasons.push("import 를 푸는 설정 파일(tsconfig, jsconfig, package.json)이라 어디까지 닿는지 알 수 없어요.");
   }
   if (graph.brokenConfigs > 0) {
@@ -164,64 +164,64 @@ const RING_STEP: number = 70;
 const DOT_SPACING: number = 16;
 const PADDING: number = 40;
 
-export function spreadAngles(wanted: readonly number[], gap: number): number[] {
-  const angles: number[] = [...wanted];
+export function moveAnglesApart(wantedAngles: readonly number[], minGap: number): number[] {
+  const angles: number[] = [...wantedAngles];
   for (let index: number = 1; index < angles.length; index += 1) {
-    angles[index] = Math.max(angles[index], angles[index - 1] + gap);
+    angles[index] = Math.max(angles[index], angles[index - 1] + minGap);
   }
-  const last: number = angles.length - 1;
-  if (last > 0) {
-    angles[last] = Math.min(angles[last], angles[0] + 2 * Math.PI - gap);
-    for (let index: number = last - 1; index >= 0; index -= 1) {
-      angles[index] = Math.min(angles[index], angles[index + 1] - gap);
+  const lastIndex: number = angles.length - 1;
+  if (lastIndex > 0) {
+    angles[lastIndex] = Math.min(angles[lastIndex], angles[0] + 2 * Math.PI - minGap);
+    for (let index: number = lastIndex - 1; index >= 0; index -= 1) {
+      angles[index] = Math.min(angles[index], angles[index + 1] - minGap);
     }
   }
   return angles;
 }
 
 export function layoutRings(spread: Spread, maxDots: number): RingLayout {
-  const drawn: readonly SpreadFile[] = spread.files.slice(0, maxDots);
+  const drawnFiles: readonly SpreadFile[] = spread.files.slice(0, maxDots);
   const dots: RingDot[] = [];
-  const angleOf: Map<string, number> = new Map();
+  const angleByPath: Map<string, number> = new Map();
   const rings: { hop: number; radius: number }[] = [];
-  function place(paths: readonly { path: string; test: boolean; via?: string }[], hop: number, least: number): number {
-    const radius: number = paths.length === 1 && hop === 0 ? 0 : Math.max(least, (paths.length * DOT_SPACING) / (2 * Math.PI));
-    const even: number[] = paths.map((_, index: number): number => (2 * Math.PI * (index + 0.5)) / paths.length - Math.PI / 2);
+  function placeRing(ringFiles: readonly { path: string; test: boolean; via?: string }[], hop: number, minRadius: number): number {
+    const radius: number = ringFiles.length === 1 && hop === 0 ? 0 : Math.max(minRadius, (ringFiles.length * DOT_SPACING) / (2 * Math.PI));
+    const evenAngles: number[] = ringFiles.map((_, index: number): number => (2 * Math.PI * (index + 0.5)) / ringFiles.length - Math.PI / 2);
     const gap: number = DOT_SPACING / radius;
-    const wanted: number[] = paths.map((file, index: number): number => {
-      const siblings: number[] = paths.flatMap((other, at: number): number[] => (other.via === file.via ? [at] : []));
-      return (angleOf.get(file.via ?? "") ?? 0) + (index - (siblings[0] + siblings[siblings.length - 1]) / 2) * gap;
+    const wantedAngles: number[] = ringFiles.map((file, index: number): number => {
+      const siblings: number[] = ringFiles.flatMap((other, siblingIndex: number): number[] => (other.via === file.via ? [siblingIndex] : []));
+      return (angleByPath.get(file.via ?? "") ?? 0) + (index - (siblings[0] + siblings[siblings.length - 1]) / 2) * gap;
     });
-    const angles: number[] = hop < 2 ? even : spreadAngles(wanted, gap);
-    paths.forEach((file: { path: string; test: boolean }, index: number): void => {
-      angleOf.set(file.path, angles[index]);
+    const angles: number[] = hop < 2 ? evenAngles : moveAnglesApart(wantedAngles, gap);
+    ringFiles.forEach((file: { path: string; test: boolean }, index: number): void => {
+      angleByPath.set(file.path, angles[index]);
       dots.push({ path: file.path, hop: hop, test: file.test, x: radius * Math.cos(angles[index]), y: radius * Math.sin(angles[index]) });
     });
     return radius;
   }
-  let radius: number = place(spread.starts.map((path: string) => ({ path: path, test: false })), 0, 48);
+  let radius: number = placeRing(spread.starts.map((path: string) => ({ path: path, test: false })), 0, 48);
   for (const hop of spread.hops) {
-    const ring: SpreadFile[] = drawn.filter((file: SpreadFile): boolean => file.hop === hop.hop)
-      .sort((left: SpreadFile, right: SpreadFile): number => (angleOf.get(left.via) ?? 0) - (angleOf.get(right.via) ?? 0));
+    const ring: SpreadFile[] = drawnFiles.filter((file: SpreadFile): boolean => file.hop === hop.hop)
+      .sort((left: SpreadFile, right: SpreadFile): number => (angleByPath.get(left.via) ?? 0) - (angleByPath.get(right.via) ?? 0));
     if (ring.length === 0) {
       break;
     }
-    radius = place(ring, hop.hop, radius + RING_STEP);
+    radius = placeRing(ring, hop.hop, radius + RING_STEP);
     rings.push({ hop: hop.hop, radius: radius });
   }
-  const at: Map<string, RingDot> = new Map(dots.map((dot: RingDot): [string, RingDot] => [dot.path, dot]));
-  const lines: RingLine[] = drawn.flatMap((file: SpreadFile): RingLine[] => {
-    const from: RingDot | undefined = at.get(file.via);
-    const to: RingDot | undefined = at.get(file.path);
+  const dotByPath: Map<string, RingDot> = new Map(dots.map((dot: RingDot): [string, RingDot] => [dot.path, dot]));
+  const lines: RingLine[] = drawnFiles.flatMap((file: SpreadFile): RingLine[] => {
+    const from: RingDot | undefined = dotByPath.get(file.via);
+    const to: RingDot | undefined = dotByPath.get(file.path);
     return from === undefined || to === undefined ? [] : [{ from: file.via, to: file.path, x1: from.x, y1: from.y, x2: to.x, y2: to.y }];
   });
-  const firstOmitted: SpreadFile | undefined = spread.files[drawn.length];
+  const firstOmitted: SpreadFile | undefined = spread.files[drawnFiles.length];
   return {
     dots: dots,
     lines: lines,
     rings: rings,
-    half: radius + PADDING,
-    omitted: spread.files.length - drawn.length,
-    omittedFrom: firstOmitted === undefined ? null : { hop: firstOmitted.hop, isPartial: drawn.some((file: SpreadFile): boolean => file.hop === firstOmitted.hop) },
+    halfSize: radius + PADDING,
+    omittedCount: spread.files.length - drawnFiles.length,
+    firstOmittedHop: firstOmitted === undefined ? null : { hop: firstOmitted.hop, isPartial: drawnFiles.some((file: SpreadFile): boolean => file.hop === firstOmitted.hop) },
   };
 }

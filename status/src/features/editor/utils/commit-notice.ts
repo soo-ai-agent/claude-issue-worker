@@ -7,7 +7,7 @@ export type CommitNotice =
   | { readonly kind: "mine"; readonly sha: string; readonly detail: IssueDetail }
   | { readonly kind: "others"; readonly sha: string; readonly detail: IssueDetail };
 
-export function commitNoticeOf(detail: IssueDetail | null, committed: string | null, codeRef: string, reviewedSha: string | null, unreviewedHead: string | null): CommitNotice {
+export function getCommitNotice(detail: IssueDetail | null, committed: string | null, codeRef: string, reviewedSha: string | null, unreviewedHead: string | null): CommitNotice {
   if (detail === null) {
     return committed !== null && committed === codeRef ? { kind: "direct", sha: committed } : { kind: "none" };
   }

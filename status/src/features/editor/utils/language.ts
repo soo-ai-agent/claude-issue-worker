@@ -24,7 +24,7 @@ export const LANGUAGE_LABEL: Record<CodeLanguage, string> = {
   [CodeLanguage.SHELL]: "Shell",
 };
 
-const LANGUAGE_OF_EXTENSION: Readonly<Record<string, CodeLanguage>> = {
+const LANGUAGE_BY_EXTENSION: Readonly<Record<string, CodeLanguage>> = {
   js: CodeLanguage.JAVASCRIPT,
   jsx: CodeLanguage.JAVASCRIPT,
   mjs: CodeLanguage.JAVASCRIPT,
@@ -47,9 +47,9 @@ const LANGUAGE_OF_EXTENSION: Readonly<Record<string, CodeLanguage>> = {
   zsh: CodeLanguage.SHELL,
 };
 
-export function languageOfPath(path: string): CodeLanguage | null {
+export function findLanguage(path: string): CodeLanguage | null {
   const name: string = path.slice(path.lastIndexOf("/") + 1);
   const dot: number = name.lastIndexOf(".");
   const extension: string = name.slice(dot + 1).toLowerCase();
-  return dot > 0 && Object.hasOwn(LANGUAGE_OF_EXTENSION, extension) ? LANGUAGE_OF_EXTENSION[extension] : null;
+  return dot > 0 && Object.hasOwn(LANGUAGE_BY_EXTENSION, extension) ? LANGUAGE_BY_EXTENSION[extension] : null;
 }

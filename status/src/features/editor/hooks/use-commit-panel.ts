@@ -3,8 +3,8 @@ import { type Dispatch, type FormEvent, type RefObject, type SetStateAction, use
 import { flushSync } from "react-dom";
 
 import { type CommitRequest, useCommitFiles } from "@/features/editor/hooks/use-commit-files";
-import { type CommitBlock, refusedReasonOf } from "@/features/editor/utils/commit-block";
-import { commitMessageOf, conflictsOf, draftPathsOf, type DraftSet, rebased, withoutDrafts, withoutUploaded } from "@/features/editor/utils/drafts";
+import { type CommitBlock, findRefusedReason } from "@/features/editor/utils/commit-block";
+import { makeCommitMessage, getConflictPaths, getDraftPaths, type DraftSet, moveDraftsToBase, removeDrafts, removeUploadedDrafts } from "@/features/editor/utils/drafts";
 import { isNoAccess } from "@/lib/error-message";
 import type { TreeEntry } from "@/types/tree-entry";
 
@@ -17,7 +17,7 @@ export interface CommitPanelInput {
   readonly setDrafts: Dispatch<SetStateAction<DraftSet>>;
   readonly block: CommitBlock | null;
   readonly onCommitted: (sha: string) => void;
-  readonly onEmptied: () => void;
+  readonly onLastDraftRemoved: () => void;
 }
 
 export interface CommitPanelView {
@@ -31,7 +31,7 @@ export interface CommitPanelView {
   readonly askRevert: (path: string) => void;
   readonly cancelRevert: () => void;
   readonly revert: (path: string) => void;
-  readonly isConfirming: boolean;
+  readonly isConfirmingUpload: boolean;
   readonly cancelUpload: () => void;
   readonly confirmUpload: () => void;
 }
@@ -47,20 +47,20 @@ export interface CommitForm {
   readonly canSubmit: boolean;
   readonly isPending: boolean;
   readonly error: Error | null;
-  readonly needsWrite: boolean;
+  readonly hasNoWriteAccess: boolean;
   readonly refusedReason: string | null;
   readonly submit: (event: FormEvent<HTMLFormElement>) => void;
 }
 
 export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
   const commit: UseMutationResult<string, Error, CommitRequest> = useCommitFiles(input.branch, input.issueNumber);
-  const [isConfirming, setIsConfirming] = useState<boolean>(false);
+  const [isConfirmingUpload, setIsConfirmingUpload] = useState<boolean>(false);
   const [type, setType] = useState<string>("fix");
   const [title, setTitle] = useState<string>("");
   const [description, setDescription] = useState<string>("");
   const [revertPath, setRevertPath] = useState<string | null>(null);
   const panelRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
-  const conflicts: string[] = conflictsOf(input.drafts, input.entries);
+  const conflicts: string[] = getConflictPaths(input.drafts, input.entries);
   const blockedReason: string | null = input.block?.reason ?? (conflicts.length > 0 ? "위의 「그 사이 바뀐 파일」을 먼저 정해 주세요." : null);
 
   // 확인 창이 떠 있으면 창 밖으로 포커스를 옮길 수 없어, 창이 닫힌 화면부터 그린다
@@ -70,7 +70,7 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
       setRevertPath(null);
     });
     if (panelRef.current === null) {
-      input.onEmptied();
+      input.onLastDraftRemoved();
     } else {
       panelRef.current.focus();
     }
@@ -80,10 +80,10 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
     if (blockedReason !== null || commit.isPending) {
       return;
     }
-    const request: CommitRequest = { base: input.codeRef, message: commitMessageOf(type, title, description), drafts: input.drafts.files, entries: input.entries };
+    const request: CommitRequest = { baseSha: input.codeRef, message: makeCommitMessage(type, title, description), drafts: input.drafts.files, entries: input.entries };
     commit.mutate(request, {
       onSuccess: (sha: string, sent: CommitRequest): void => {
-        input.setDrafts((set: DraftSet): DraftSet => ({ ...withoutUploaded(set, sent.drafts), committed: sha }));
+        input.setDrafts((set: DraftSet): DraftSet => ({ ...removeUploadedDrafts(set, sent.drafts), committed: sha }));
         setTitle("");
         setDescription("");
         input.onCommitted(sha);
@@ -97,23 +97,23 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
       return;
     }
     if (input.issueNumber === null) {
-      setIsConfirming(true);
+      setIsConfirmingUpload(true);
       return;
     }
     upload();
   }
 
   function confirmUpload(): void {
-    setIsConfirming(false);
+    setIsConfirmingUpload(false);
     upload();
   }
 
   return {
     panelRef: panelRef,
-    paths: draftPathsOf(input.drafts),
+    paths: getDraftPaths(input.drafts),
     conflicts: conflicts,
     isBaseMoved: input.drafts.base !== input.codeRef,
-    acceptBase: (): void => changeDrafts((set: DraftSet): DraftSet => rebased(set, input.entries, input.codeRef)),
+    acceptBase: (): void => changeDrafts((set: DraftSet): DraftSet => moveDraftsToBase(set, input.entries, input.codeRef)),
     form: {
       type: type,
       title: title,
@@ -125,16 +125,16 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
       canSubmit: blockedReason === null && title.trim() !== "",
       isPending: commit.isPending,
       error: commit.error,
-      needsWrite: isNoAccess(commit.error),
-      refusedReason: refusedReasonOf(commit.error),
+      hasNoWriteAccess: isNoAccess(commit.error),
+      refusedReason: findRefusedReason(commit.error),
       submit: submit,
     },
     revertPath: revertPath,
     askRevert: setRevertPath,
     cancelRevert: (): void => setRevertPath(null),
-    revert: (path: string): void => changeDrafts((set: DraftSet): DraftSet => withoutDrafts(set, [path])),
-    isConfirming: isConfirming,
-    cancelUpload: (): void => setIsConfirming(false),
+    revert: (path: string): void => changeDrafts((set: DraftSet): DraftSet => removeDrafts(set, [path])),
+    isConfirmingUpload: isConfirmingUpload,
+    cancelUpload: (): void => setIsConfirmingUpload(false),
     confirmUpload: confirmUpload,
   };
 }

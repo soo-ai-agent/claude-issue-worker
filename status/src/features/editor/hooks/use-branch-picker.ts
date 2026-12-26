@@ -4,7 +4,7 @@ import { type NavigateFunction, useNavigate } from "react-router-dom";
 import { issueNumberOfBranch } from "@/config/dashboard";
 import { filesPath } from "@/config/paths";
 import { useGetBoard } from "@/features/editor/hooks/use-get-board";
-import { type BranchOption, branchOptionsOf } from "@/features/editor/utils/branch-options";
+import { type BranchOption, makeBranchOptions } from "@/features/editor/utils/branch-options";
 import type { Board } from "@/types/board";
 
 export interface BranchPickerView {
@@ -24,7 +24,7 @@ export function useBranchPicker(defaultBranch: string, branch: string): BranchPi
   }
 
   return {
-    options: branchOptionsOf(boardQuery.data?.issues ?? [], current),
+    options: makeBranchOptions(boardQuery.data?.issues ?? [], current),
     isUnknown: branch !== defaultBranch && current === null,
     error: boardQuery.error,
     pick: pick,

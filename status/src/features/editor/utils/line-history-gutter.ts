@@ -3,7 +3,7 @@ import { type BlockInfo, type EditorView, gutter, GutterMarker, type Panel, show
 
 import type { LineChange } from "@/features/editor/types/line-change";
 import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
-import { changesByLine, type LineStamp, lineStampsOf, stampDayText, tonesOf } from "@/features/editor/utils/line-history";
+import { makeChangesByLine, type LineStamp, makeLineStamps, formatStampDay, makeToneBySha } from "@/features/editor/utils/line-history";
 import { fullTimeText } from "@/utils/time";
 
 const lineStamps: Facet<readonly LineStamp[], readonly LineStamp[] | null> = Facet.define<readonly LineStamp[], readonly LineStamp[] | null>({
@@ -32,7 +32,7 @@ class StampMarker extends GutterMarker {
       return box;
     }
     const day: HTMLSpanElement = document.createElement("span");
-    day.textContent = stampDayText(this.stamp.committedAt);
+    day.textContent = formatStampDay(this.stamp.committedAt);
     const author: HTMLSpanElement = document.createElement("span");
     author.className = "cm-line-stamp-author";
     author.textContent = this.stamp.author;
@@ -42,66 +42,66 @@ class StampMarker extends GutterMarker {
   }
 }
 
-function piece(tag: "span" | "time" | "a", text: string, className: string = ""): HTMLElement {
+function makeElement(tag: "span" | "time" | "a", text: string, className: string = ""): HTMLElement {
   const element: HTMLElement = document.createElement(tag);
   element.textContent = text;
   element.className = className;
   return element;
 }
 
-function detailPanel(view: EditorView): Panel {
+function makeDetailPanel(view: EditorView): Panel {
   const dom: HTMLDivElement = document.createElement("div");
   dom.className = "cm-line-stamp-detail";
-  let drawn: string = "";
+  let drawnKey: string = "";
   function draw(): void {
     const line: number = view.state.doc.lineAt(view.state.selection.main.head).number;
     const stamp: LineStamp = view.state.facet(lineStamps)?.[line - 1] ?? null;
     const key: string = `${line} ${stamp === null || stamp === "editing" ? stamp : stamp.sha}`;
-    if (key === drawn) {
+    if (key === drawnKey) {
       return;
     }
-    drawn = key;
-    const where: HTMLElement = piece("span", "");
-    where.append(piece("span", String(line), "data"));
+    drawnKey = key;
+    const lineText: HTMLElement = makeElement("span", "");
+    lineText.append(makeElement("span", String(line), "data"));
     if (stamp === null) {
-      where.append("번째 줄에는 고친 기록이 없어요.");
-      dom.replaceChildren(where);
+      lineText.append("번째 줄에는 고친 기록이 없어요.");
+      dom.replaceChildren(lineText);
     } else if (stamp === "editing") {
-      where.append("번째 줄은 지금 고치는 중이에요. 아직 올리지 않아서 기록이 없어요.");
-      dom.replaceChildren(where);
+      lineText.append("번째 줄은 지금 고치는 중이에요. 아직 올리지 않아서 기록이 없어요.");
+      dom.replaceChildren(lineText);
     } else {
-      const time: HTMLElement = piece("time", fullTimeText(stamp.committedAt), "data");
+      const time: HTMLElement = makeElement("time", fullTimeText(stamp.committedAt), "data");
       time.setAttribute("datetime", stamp.committedAt);
-      where.append("번째 줄을 마지막으로 고친 때 ", time);
-      const author: HTMLElement = piece("span", "고친 사람 ");
-      author.append(stamp.author === "" ? "알 수 없음" : piece("span", stamp.author, "data"));
-      const title: HTMLElement = piece("span", "한 일 ");
-      title.append(stamp.title === "" ? "적혀 있지 않음" : piece("span", stamp.title, "data"));
-      const link: HTMLElement = piece("a", "GitHub 에서 이 고침 보기(새 탭)");
+      lineText.append("번째 줄을 마지막으로 고친 때 ", time);
+      const author: HTMLElement = makeElement("span", "고친 사람 ");
+      author.append(stamp.author === "" ? "알 수 없음" : makeElement("span", stamp.author, "data"));
+      const title: HTMLElement = makeElement("span", "한 일 ");
+      title.append(stamp.title === "" ? "적혀 있지 않음" : makeElement("span", stamp.title, "data"));
+      const link: HTMLElement = makeElement("a", "GitHub 에서 이 고침 보기(새 탭)");
       link.setAttribute("href", stamp.url);
       link.setAttribute("target", "_blank");
       link.setAttribute("rel", "noopener noreferrer");
-      dom.replaceChildren(where, author, title, link);
+      dom.replaceChildren(lineText, author, title, link);
     }
   }
   draw();
   return { dom: dom, update: (update: ViewUpdate): void => { if (update.docChanged || update.selectionSet) { draw(); } } };
 }
 
-export function lineHistoryGutter(original: string, ranges: readonly LineHistoryRange[]): Extension {
+export function makeLineHistoryGutter(original: string, ranges: readonly LineHistoryRange[]): Extension {
   const originalLines: string[] = original.split("\n");
-  const changes: (LineChange | undefined)[] = changesByLine(ranges, originalLines.length);
-  const tones: Map<string, number> = tonesOf(ranges);
-  const editing: StampMarker = new StampMarker("editing", 0);
-  const markers: Map<LineChange, StampMarker> = new Map(ranges.map((range: LineHistoryRange): [LineChange, StampMarker] => [range.change, new StampMarker(range.change, tones.get(range.change.sha) ?? 0)]));
+  const changeByLine: (LineChange | undefined)[] = makeChangesByLine(ranges, originalLines.length);
+  const toneBySha: Map<string, number> = makeToneBySha(ranges);
+  const editingMarker: StampMarker = new StampMarker("editing", 0);
+  const markerByChange: Map<LineChange, StampMarker> = new Map(ranges.map((range: LineHistoryRange): [LineChange, StampMarker] => [range.change, new StampMarker(range.change, toneBySha.get(range.change.sha) ?? 0)]));
   return [
-    lineStamps.compute(["doc"], (state: EditorState): readonly LineStamp[] => lineStampsOf(originalLines, changes, state.doc.toJSON())),
-    showPanel.of(detailPanel),
+    lineStamps.compute(["doc"], (state: EditorState): readonly LineStamp[] => makeLineStamps(originalLines, changeByLine, state.doc.toJSON())),
+    showPanel.of(makeDetailPanel),
     gutter({
       class: "cm-line-stamps",
       lineMarker: (view: EditorView, line: BlockInfo): GutterMarker | null => {
         const stamp: LineStamp = view.state.facet(lineStamps)?.[view.state.doc.lineAt(line.from).number - 1] ?? null;
-        return stamp === null ? null : stamp === "editing" ? editing : markers.get(stamp) ?? null;
+        return stamp === null ? null : stamp === "editing" ? editingMarker : markerByChange.get(stamp) ?? null;
       },
       lineMarkerChange: (update: ViewUpdate): boolean => update.docChanged,
       domEventHandlers: {

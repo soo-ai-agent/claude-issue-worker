@@ -2,7 +2,7 @@ import { type JSX, type RefObject, useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { RunChecks } from "@/features/editor/components/run-checks";
-import { looksPassed } from "@/features/editor/utils/commit-block";
+import { hasPassedLabel } from "@/features/editor/utils/commit-block";
 import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./commit-panel.module.css";
 
@@ -30,7 +30,7 @@ export function UncheckedNotice({detail, sha, isMine, focusOnShow = false, onDis
             <>
               <strong>커밋 <code className="data">{sha.slice(0, 7)}</code> 를 작업 브랜치에 올렸어요.</strong>{" "}
               아직 테스트와 리뷰를 거치지 않았어요.
-              {detail.pullRequest !== null && looksPassed(detail.pullRequest.labels)
+              {detail.pullRequest !== null && hasPassedLabel(detail.pullRequest.labels)
                 ? " PR 에 남아 있는 「통과」 표시는 이 커밋을 올리기 전의 결과예요."
                 : <></>}
             </>

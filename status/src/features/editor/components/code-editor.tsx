@@ -35,8 +35,8 @@ export function CodeEditor({onAsk, children, ...input}: CodeEditorProps): JSX.El
       {input.lineHistory === null ? <></> : <LineHistoryToggle history={input.lineHistory} />}
       {onAsk === null ? <></> : (
         <p className={styles.ask}>
-          <Button ref={editor.askRef} onClick={(): void => onAsk(editor.selected)}>
-            Claude 에게 {rangeLabel(editor.selected)} 수정 요청
+          <Button ref={editor.askRef} onClick={(): void => onAsk(editor.selectedRange)}>
+            Claude 에게 {rangeLabel(editor.selectedRange)} 수정 요청
           </Button>
           <span>
             맡길 줄을 끌어서 고른 뒤 눌러요.

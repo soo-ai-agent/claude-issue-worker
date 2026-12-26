@@ -29,7 +29,7 @@ export function CommitPanel({hrefOf, impactHref, ...input}: CommitPanelProps): J
       </p>
       <DraftConflicts conflicts={view.conflicts} isBaseMoved={view.isBaseMoved} base={input.drafts.base} codeRef={input.codeRef} onAccept={view.acceptBase} />
       <CommitFormView form={view.form} fileCount={view.paths.length} branch={input.branch} isDefault={input.issueNumber === null} />
-      {view.isConfirming
+      {view.isConfirmingUpload
         ? (
           <ConfirmDialog title="기본 코드에 바로 올릴까요?" confirmLabel="바로 올리기" isPending={false} onClose={view.cancelUpload} onConfirm={view.confirmUpload}>
             <p>

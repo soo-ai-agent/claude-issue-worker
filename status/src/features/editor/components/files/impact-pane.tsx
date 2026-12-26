@@ -4,7 +4,7 @@ import { RunChecks } from "@/features/editor/components/run-checks";
 import type { WorkbenchView } from "@/features/editor/hooks/use-workbench";
 import { CodeView } from "@/features/editor/types/code-view";
 import type { ImpactSlot } from "@/features/editor/types/impact-slot";
-import { codePath } from "@/features/editor/utils/code-path";
+import { getCodePath } from "@/features/editor/utils/code-path";
 import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
 
@@ -16,7 +16,7 @@ interface ImpactPaneProps {
 }
 
 export function ImpactPane({view, path, detail, renderImpact}: ImpactPaneProps): JSX.Element {
-  const paths: readonly string[] = view.address.isAll && view.draftPaths.length > 0 ? view.draftPaths : [path];
+  const paths: readonly string[] = view.address.isAllEdited && view.draftPaths.length > 0 ? view.draftPaths : [path];
   const isOnlyThisEdited: boolean = view.draftPaths.length === 1 && view.lists.editedPaths.has(path);
   return (
     <>
@@ -26,11 +26,11 @@ export function ImpactPane({view, path, detail, renderImpact}: ImpactPaneProps):
           <fieldset className={styles.scope}>
             <legend>가운데에 둘 파일</legend>
             <label>
-              <input type="radio" name="impact-scope" checked={!view.address.isAll} onChange={(): void => view.address.open(path, CodeView.IMPACT, false)} />
+              <input type="radio" name="impact-scope" checked={!view.address.isAllEdited} onChange={(): void => view.address.open(path, CodeView.IMPACT, false)} />
               이 파일만
             </label>
             <label>
-              <input type="radio" name="impact-scope" checked={view.address.isAll} onChange={(): void => view.address.open(path, CodeView.IMPACT, true)} />
+              <input type="radio" name="impact-scope" checked={view.address.isAllEdited} onChange={(): void => view.address.open(path, CodeView.IMPACT, true)} />
               <span>내가 고친 파일 <span className="data">{view.draftPaths.length}</span>개 모두</span>
             </label>
           </fieldset>
@@ -42,7 +42,7 @@ export function ImpactPane({view, path, detail, renderImpact}: ImpactPaneProps):
         paths: paths,
         isDirty: paths.some((shown: string): boolean => view.lists.editedPaths.has(shown)),
         knownPaths: view.lists.knownPaths,
-        hrefOf: (shown: string): string => codePath(view.address.branchParam, shown, null, CodeView.IMPACT),
+        hrefOf: (shown: string): string => getCodePath(view.address.branchParam, shown, null, CodeView.IMPACT),
         emptyAction: detail?.pullRequest?.state === "open" && view.block === null
           ? <RunChecks pr={detail.pullRequest.number} label="테스터 돌리기" />
           : undefined,

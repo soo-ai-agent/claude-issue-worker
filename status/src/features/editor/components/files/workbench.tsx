@@ -13,7 +13,7 @@ import { type ListFold, useListFold } from "@/features/editor/hooks/use-list-fol
 import { useWorkbench, type WorkbenchView } from "@/features/editor/hooks/use-workbench";
 import { CodeView } from "@/features/editor/types/code-view";
 import type { FilesParts } from "@/features/editor/types/files-parts";
-import { codePath } from "@/features/editor/utils/code-path";
+import { getCodePath } from "@/features/editor/utils/code-path";
 import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
 
@@ -64,10 +64,10 @@ export function Workbench({branch, detail, parts}: WorkbenchProps): JSX.Element 
             drafts={view.draftSet.drafts}
             setDrafts={view.draftSet.setDrafts}
             block={view.block}
-            hrefOf={(path: string, isDiff: boolean): string => codePath(view.address.branchParam, path, null, isDiff ? CodeView.DIFF : CodeView.CODE)}
+            hrefOf={(path: string, isDiff: boolean): string => getCodePath(view.address.branchParam, path, null, isDiff ? CodeView.DIFF : CodeView.CODE)}
             impactHref={view.impactHref}
             onCommitted={view.moveTo}
-            onEmptied={(): void => previewRef.current?.focus()}
+            onLastDraftRemoved={(): void => previewRef.current?.focus()}
           />
         )}
       <div className={styles.columns} data-list-folded={fold.isFolded ? "" : undefined}>

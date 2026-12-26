@@ -7,9 +7,9 @@ import type { CodeRequestSlot } from "@/features/editor/types/code-request-slot"
 import { CodeView } from "@/features/editor/types/code-view";
 import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
 import type { RequestFocus } from "@/features/editor/types/request-focus";
-import { clampRange, linesOfRange, linesOfText } from "@/features/editor/utils/code-lines";
-import { type Draft, type FileSource, indentOf, toEditorText } from "@/features/editor/utils/drafts";
-import { diffLines, type LineDiff } from "@/features/editor/utils/line-diff";
+import { limitRange, getLinesInRange, splitLines } from "@/features/editor/utils/code-lines";
+import { type Draft, type FileSource, getIndent, makeEditorText } from "@/features/editor/utils/drafts";
+import { makeLineDiff, type LineDiff } from "@/features/editor/utils/line-diff";
 import { isNotFound } from "@/lib/error-message";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { ChangedFile } from "@/types/changed-file";
@@ -56,7 +56,7 @@ export type FileTextView =
   };
 
 export function useFileText(input: FileTextInput): FileTextView {
-  const [asking, setAsking] = useState<LineRange | null>(null);
+  const [requestRange, setRequestRange] = useState<LineRange | null>(null);
   const [requestText, setRequestText] = useState<string>("");
   const [openedBy, setOpenedBy] = useState<RequestFocus>("field");
   const addedLines: Set<number> = useMemo((): Set<number> => addedLinesOfPatch(input.change?.patch), [input.change?.patch]);
@@ -67,8 +67,8 @@ export function useFileText(input: FileTextInput): FileTextView {
     input.showsHistory && input.view === CodeView.CODE && isCurrentText,
   );
 
-  function close(): void {
-    setAsking(null);
+  function closeRequest(): void {
+    setRequestRange(null);
   }
 
   function retryHistory(): void {
@@ -82,13 +82,13 @@ export function useFileText(input: FileTextInput): FileTextView {
     return isNotFound(input.sourceQuery.error) ? { status: "missing" } : { status: "error", error: input.sourceQuery.error };
   }
   const source: string = input.sourceQuery.data.text;
-  const lines: string[] = linesOfText(source);
+  const lines: string[] = splitLines(source);
   if (lines.length > FILE_MAX_LINES || source.includes("\0")) {
     return { status: "unshowable" };
   }
-  const original: string = toEditorText(source);
+  const original: string = makeEditorText(source);
   if (input.view === CodeView.DIFF) {
-    return { status: "diff", diff: diffLines(original, input.draft?.text ?? original) };
+    return { status: "diff", diff: makeLineDiff(original, input.draft?.text ?? original) };
   }
 
   const isOpen: boolean = input.detail?.issue.state === "open";
@@ -97,21 +97,21 @@ export function useFileText(input: FileTextInput): FileTextView {
   const hasOldMacEnds: boolean = /\r(?!\n)/.test(source);
   const isSameLines: boolean = isClean && !input.sourceQuery.isPlaceholderData && !hasOldMacEnds;
 
-  const ask: (range: LineRange, by: RequestFocus) => void = (range: LineRange, by: RequestFocus): void => {
+  const openRequest: (range: LineRange, by: RequestFocus) => void = (range: LineRange, by: RequestFocus): void => {
     setOpenedBy(by);
-    setAsking(range);
+    setRequestRange(range);
   };
   const growTo: (range: LineRange, by: RequestFocus) => (() => void) | null = (range: LineRange, by: RequestFocus): (() => void) | null =>
-    range.start < 1 || range.end > lines.length ? null : (): void => ask(range, by);
+    range.start < 1 || range.end > lines.length ? null : (): void => openRequest(range, by);
 
   return {
     status: "code",
     text: input.draft?.text ?? original,
-    indent: indentOf(source),
+    indent: getIndent(source),
     changeText: (text: string): void => input.onEdit(text, source),
     markedLines: isSameLines ? addedLines : NO_LINES,
     picked: isSameLines && input.range !== null && input.range.end <= lines.length ? input.range : null,
-    ask: isOpen && isSameLines ? (range: LineRange): void => ask(clampRange(range, lines.length), "field") : null,
+    ask: isOpen && isSameLines ? (range: LineRange): void => openRequest(limitRange(range, lines.length), "field") : null,
     lineHistory: hasOldMacEnds
       ? null
       : {
@@ -126,20 +126,20 @@ export function useFileText(input: FileTextInput): FileTextView {
     isClean: isClean,
     isSameLines: isSameLines,
     lineCount: lines.length,
-    request: asking === null || !isSameLines || input.detail === null
+    request: requestRange === null || !isSameLines || input.detail === null
       ? null
       : {
         detail: input.detail,
         path: input.path,
-        range: asking,
+        range: requestRange,
         codeVersion: input.codeRef === "HEAD" ? "기본 브랜치" : input.codeRef.slice(0, 7),
-        lines: linesOfRange(lines, asking),
+        lines: getLinesInRange(lines, requestRange),
         text: requestText,
         onTextChange: setRequestText,
         focus: openedBy,
-        onGrowUp: growTo({ start: asking.start - 1, end: asking.end }, "up"),
-        onGrowDown: growTo({ start: asking.start, end: asking.end + 1 }, "down"),
-        onClose: close,
+        onGrowUp: growTo({ start: requestRange.start - 1, end: requestRange.end }, "up"),
+        onGrowDown: growTo({ start: requestRange.start, end: requestRange.end + 1 }, "down"),
+        onClose: closeRequest,
       },
   };
 }

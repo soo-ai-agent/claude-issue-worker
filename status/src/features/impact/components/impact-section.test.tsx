@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { testQueryKeys } from "@/lib/github/tests";
 import { ImpactSection } from "@/features/impact/components/impact-section";
-import { impactOf } from "@/features/impact/utils/impact";
+import { readImpact } from "@/features/impact/utils/impact";
 
 const HEAD: string = "a".repeat(40);
 
@@ -17,9 +17,9 @@ function json(over: Record<string, unknown> = {}): Record<string, unknown> {
   };
 }
 
-function textOf(value: Record<string, unknown> | null, isOpen: boolean = true): string {
+function renderText(value: Record<string, unknown> | null, isOpen: boolean = true): string {
   const client: QueryClient = new QueryClient();
-  client.setQueryData(testQueryKeys.impact(6), value === null ? null : impactOf(value));
+  client.setQueryData(testQueryKeys.impact(6), value === null ? null : readImpact(value));
   const html: string = renderToString(
     <QueryClientProvider client={client}><ImpactSection pr={6} headSha={HEAD} isOpen={isOpen} /></QueryClientProvider>,
   );
@@ -29,16 +29,16 @@ function textOf(value: Record<string, unknown> | null, isOpen: boolean = true): 
 describe("ImpactSection", () => {
   it("이전 커밋 기준이면 알리고, 닫힌 PR 에서는 테스터가 다시 돈다고 말하지 않는다", () => {
     const old: Record<string, unknown> = json({ sha: "b".repeat(40) });
-    expect(textOf(json())).not.toContain("이전 커밋");
-    expect(textOf(old)).toContain("이전 커밋 bbbbbbb 기준이에요. 테스터가 다시 돌면 새로 계산돼요.");
-    expect(textOf(old, false)).toContain("이전 커밋 bbbbbbb 기준이에요.");
-    expect(textOf(old, false)).not.toContain("다시 돌면");
-    expect(textOf(null)).toContain("테스터가 아직 돌지 않았어요.");
-    expect(textOf(null, false)).toContain("테스터가 돌지 않았어요.");
+    expect(renderText(json())).not.toContain("이전 커밋");
+    expect(renderText(old)).toContain("이전 커밋 bbbbbbb 기준이에요. 테스터가 다시 돌면 새로 계산돼요.");
+    expect(renderText(old, false)).toContain("이전 커밋 bbbbbbb 기준이에요.");
+    expect(renderText(old, false)).not.toContain("다시 돌면");
+    expect(renderText(null)).toContain("테스터가 아직 돌지 않았어요.");
+    expect(renderText(null, false)).toContain("테스터가 돌지 않았어요.");
   });
 
   it("풀지 못한 import 의 건수를 두 번 말하지 않는다", () => {
-    const text: string = textOf(json({
+    const text: string = renderText(json({
       coverage: "partial", reasons: ["풀지 못한 import 2건"], unresolved: [{ from: "src/b.ts", spec: "@x/y" }], unresolvedCount: 2,
     }));
     expect(text.split("풀지 못한 import").length - 1).toBe(1);
@@ -47,7 +47,7 @@ describe("ImpactSection", () => {
   });
 
   it("영향이 0개면 단계 수를 적지 않는다", () => {
-    const text: string = textOf(json({ total: 0, tests: 0, hops: [], files: [] }));
+    const text: string = renderText(json({ total: 0, tests: 0, hops: [], files: [] }));
     expect(text).toContain("고친 파일을 가져다 쓰는 파일이 없어요.");
     expect(text).not.toContain("단계");
   });
@@ -57,7 +57,7 @@ describe("ImpactSection", () => {
       Array.from({ length: count }, (_: unknown, index: number) => ({ path: `src/${index}.ts`, hop: 1, test: false }));
     const html = (count: number): string => {
       const client: QueryClient = new QueryClient();
-      client.setQueryData(testQueryKeys.impact(6), impactOf(json({ total: count, hops: [{ hop: 1, files: count, tests: 0, total: count }], files: files(count) })));
+      client.setQueryData(testQueryKeys.impact(6), readImpact(json({ total: count, hops: [{ hop: 1, files: count, tests: 0, total: count }], files: files(count) })));
       return renderToString(<QueryClientProvider client={client}><ImpactSection pr={6} headSha={HEAD} isOpen /></QueryClientProvider>);
     };
     expect(html(30)).toMatch(/<details[^>]* open=""/);

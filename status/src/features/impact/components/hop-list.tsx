@@ -3,7 +3,7 @@ import type { JSX } from "react";
 import { PathItem } from "@/features/impact/components/path-item";
 import type { ImpactHop } from "@/features/impact/types/impact-hop";
 import type { SpreadFile } from "@/features/impact/types/spread-file";
-import { listedFilesOf } from "@/features/impact/utils/ring-view";
+import { cutFileList } from "@/features/impact/utils/ring-view";
 import sectionStyles from "./impact-section.module.css";
 
 interface HopListProps {
@@ -14,7 +14,7 @@ interface HopListProps {
 }
 
 export function HopList({hop, files, knownPaths, hrefOf}: HopListProps): JSX.Element {
-  const shown: readonly SpreadFile[] = listedFilesOf(files);
+  const shown: readonly SpreadFile[] = cutFileList(files);
   return (
     <details className={sectionStyles.fold} open={hop.hop === 1 && files.length <= 30}>
       <summary>

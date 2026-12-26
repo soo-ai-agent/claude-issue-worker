@@ -22,14 +22,14 @@ function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
-function listOf<T>(value: unknown, max: number, isItem: (item: Json) => boolean): readonly T[] | null {
+function readList<T>(value: unknown, max: number, isItem: (item: Json) => boolean): readonly T[] | null {
   if (!Array.isArray(value) || value.length > max || !value.every((item: unknown): boolean => isObject(item) && isItem(item))) {
     return null;
   }
   return value as T[];
 }
 
-export function impactOf(value: unknown): Impact | null {
+export function readImpact(value: unknown): Impact | null {
   if (!isObject(value) || value.version !== 1 || typeof value.sha !== "string" || !SHA.test(value.sha)) {
     return null;
   }
@@ -39,13 +39,13 @@ export function impactOf(value: unknown): Impact | null {
   if (![value.changed, value.tracked, value.total, value.tests, value.unresolvedCount].every(isCount)) {
     return null;
   }
-  const hops: readonly ImpactHop[] | null = listOf<ImpactHop>(
+  const hops: readonly ImpactHop[] | null = readList<ImpactHop>(
     value.hops, MAX_HOPS, (item: Json): boolean => [item.hop, item.files, item.tests, item.total].every(isCount),
   );
-  const files: readonly ImpactFile[] | null = listOf<ImpactFile>(
+  const files: readonly ImpactFile[] | null = readList<ImpactFile>(
     value.files, MAX_FILES, (item: Json): boolean => typeof item.path === "string" && isCount(item.hop) && typeof item.test === "boolean",
   );
-  const unresolved: readonly ImpactUnresolved[] | null = listOf<ImpactUnresolved>(
+  const unresolved: readonly ImpactUnresolved[] | null = readList<ImpactUnresolved>(
     value.unresolved, MAX_UNRESOLVED, (item: Json): boolean => typeof item.from === "string" && typeof item.spec === "string",
   );
   if (hops === null || files === null || unresolved === null) {
@@ -78,9 +78,9 @@ export function impactOf(value: unknown): Impact | null {
   };
 }
 
-export function impactOfText(text: string): Impact | null {
+export function parseImpact(text: string): Impact | null {
   try {
-    return impactOf(JSON.parse(text));
+    return readImpact(JSON.parse(text));
   } catch {
     return null;
   }

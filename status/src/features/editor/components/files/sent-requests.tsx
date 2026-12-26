@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import type { SentRequest } from "@/features/editor/types/sent-request";
-import { codePath } from "@/features/editor/utils/code-path";
+import { getCodePath } from "@/features/editor/utils/code-path";
 import { rangeLabel } from "@/utils/line-range";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "./files.module.css";
@@ -17,7 +17,7 @@ export function SentRequests({branch, requests}: { branch: string | null; reques
       <ul>
         {requests.map((request: SentRequest): JSX.Element => (
           <li key={request.url}>
-            <Link className={styles.request} to={codePath(branch, request.path, request.range)} state={{ jump: true }}>
+            <Link className={styles.request} to={getCodePath(branch, request.path, request.range)} state={{ jump: true }}>
               <span className={styles.where}>
                 <code className="data">{request.path}</code> <span className="data">{rangeLabel(request.range)}</span>
               </span>

@@ -35,17 +35,17 @@ export interface CommitFileInput {
 
 export interface NewCommit {
   readonly branch: string;
-  readonly base: string;
+  readonly baseSha: string;
   readonly message: string;
   readonly files: readonly CommitFileInput[];
 }
 
-const refPath = (kind: "ref" | "refs", branch: string): string =>
+const getRefPath = (kind: "ref" | "refs", branch: string): string =>
   `/git/${kind}/heads/${branch.split("/").map(encodeURIComponent).join("/")}`;
 
 async function fetchBranchHead(branch: string): Promise<string | null> {
   try {
-    const ref: { object: { sha: string } } = await api.get(refPath("ref", branch));
+    const ref: { object: { sha: string } } = await api.get(getRefPath("ref", branch));
     return ref.object.sha;
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
@@ -69,7 +69,7 @@ export async function commitFiles(commit: NewCommit): Promise<string> {
   if (head === null) {
     throw new BranchGoneError();
   }
-  if (head !== commit.base) {
+  if (head !== commit.baseSha) {
     throw new BranchMovedError();
   }
   const parent: { tree: { sha: string } } = await api.get(`/git/commits/${encodeURIComponent(head)}`);
@@ -82,7 +82,7 @@ export async function commitFiles(commit: NewCommit): Promise<string> {
   const tree: { sha: string } = await api.post("/git/trees", { base_tree: parent.tree.sha, tree: entries });
   const created: { sha: string } = await api.post("/git/commits", { message: commit.message, tree: tree.sha, parents: [head] });
   try {
-    await api.patch(refPath("refs", commit.branch), { sha: created.sha, force: false });
+    await api.patch(getRefPath("refs", commit.branch), { sha: created.sha, force: false });
   } catch (error) {
     // 보호 규칙마다 거절 코드가 달라서, 브랜치의 머리가 옮겨 갔는지를 다시 읽어 까닭을 가린다
     if (error instanceof ApiError && [403, 409, 422].includes(error.status)) {

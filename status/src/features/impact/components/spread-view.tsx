@@ -43,7 +43,7 @@ export function SpreadView({graph, borrowedPr, codeRef, paths, isDirty, knownPat
           : (
             <span>
               영향 받는 파일 <span className="data">{view.spread.total}</span>개
-              {view.spread.total === 0 ? <></> : <> · 그중 테스트 <span className="data">{view.spread.tests}</span>개 · 가장 먼 것 <span className="data">{view.farthest}</span>단계</>}
+              {view.spread.total === 0 ? <></> : <> · 그중 테스트 <span className="data">{view.spread.tests}</span>개 · 가장 먼 것 <span className="data">{view.farthestHop}</span>단계</>}
             </span>
           )}
         {view.isAllDocs ? <></> : <StatusBadge tone={view.badge.tone} label={view.isAllUnknown ? "알 수 없음" : view.badge.label} />}
@@ -92,11 +92,11 @@ export function SpreadView({graph, borrowedPr, codeRef, paths, isDirty, knownPat
                 <li>바깥 원일수록 여러 파일을 거쳐 닿아요.</li>
                 <li className={styles.narrow}>그림은 옆으로 밀어 볼 수 있어요.</li>
               </ul>
-              {view.layout.omitted > 0 && view.layout.omittedFrom !== null
+              {view.layout.omittedCount > 0 && view.layout.firstOmittedHop !== null
                 ? (
                   <p className={sectionStyles.notice}>
-                    점이 많아 가까운 것부터 <span className="data">{MAX_DOTS}</span>개만 그렸어요. 나머지 <span className="data">{view.layout.omitted}</span>개는 그림에 없어요
-                    (<span className="data">{view.layout.omittedFrom.hop}</span>단계{view.layout.omittedFrom.isPartial ? "의 일부" : ""}부터 빠져 있어요).
+                    점이 많아 가까운 것부터 <span className="data">{MAX_DOTS}</span>개만 그렸어요. 나머지 <span className="data">{view.layout.omittedCount}</span>개는 그림에 없어요
+                    (<span className="data">{view.layout.firstOmittedHop.hop}</span>단계{view.layout.firstOmittedHop.isPartial ? "의 일부" : ""}부터 빠져 있어요).
                     숫자와 아래 표, 목록은 전체 기준이에요.
                   </p>
                 )

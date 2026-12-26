@@ -7,10 +7,10 @@ export interface OpenPaths {
 
 export function useOpenPaths(selectedPath: string | null): OpenPaths {
   const [paths, setPaths] = useState<readonly string[]>([]);
-  const [addedPath, setAddedPath] = useState<string | null>(null);
+  const [previousPath, setPreviousPath] = useState<string | null>(null);
 
-  if (selectedPath !== addedPath) {
-    setAddedPath(selectedPath);
+  if (selectedPath !== previousPath) {
+    setPreviousPath(selectedPath);
     if (selectedPath !== null && !paths.includes(selectedPath)) {
       setPaths([...paths, selectedPath]);
     }

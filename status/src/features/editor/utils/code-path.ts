@@ -6,11 +6,11 @@ export function parseView(value: string | null): CodeView {
   return Object.values(CodeView).find((view: CodeView): boolean => view === value) ?? CodeView.CODE;
 }
 
-export function codePath(branch: string | null, path: string, range: LineRange | null, view: CodeView = CodeView.CODE, isAll: boolean = false): string {
+export function getCodePath(branch: string | null, path: string, range: LineRange | null, view: CodeView = CodeView.CODE, isAllEdited: boolean = false): string {
   return filesPath(branch, {
     path: path,
     ...(range === null ? {} : { lines: rangeParam(range) }),
     ...(view === CodeView.CODE ? {} : { view: view }),
-    ...(isAll ? { scope: "all" } : {}),
+    ...(isAllEdited ? { scope: "all" } : {}),
   });
 }

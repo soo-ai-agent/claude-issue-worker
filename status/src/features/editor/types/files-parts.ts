@@ -11,7 +11,7 @@ export interface FilesParts {
   readonly renderTree: (slot: FileTreeSlot) => ReactNode;
   readonly renderImpact: (slot: ImpactSlot) => ReactNode;
   readonly renderRequestForm: (slot: CodeRequestSlot) => ReactNode;
-  readonly sentRequestsOf: (comments: readonly Comment[]) => readonly SentRequest[];
-  readonly reviewedShaOf: (comments: readonly Comment[]) => string | null;
-  readonly unreviewedHeadOf: (pullRequest: PullRequest | null, comments: readonly Comment[]) => string | null;
+  readonly getSentRequests: (comments: readonly Comment[]) => readonly SentRequest[];
+  readonly findReviewedSha: (comments: readonly Comment[]) => string | null;
+  readonly findUnreviewedHead: (pullRequest: PullRequest | null, comments: readonly Comment[]) => string | null;
 }

@@ -8,12 +8,12 @@ import { type KeyboardEvent, type RefObject, useEffect, useId, useRef, useState 
 
 import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
 import type { LineHistoryView } from "@/features/editor/types/line-history-view";
-import { fromOutside, lineMarks, lock, replaceDoc } from "@/features/editor/utils/editor-extensions";
+import { fromOutside, makeLineMarks, makeReadOnlyExtension, replaceEditorText } from "@/features/editor/utils/editor-extensions";
 import { LANGUAGE_LOADERS } from "@/features/editor/utils/editor-languages";
 import { HIGHLIGHT, PHRASES, THEME } from "@/features/editor/utils/editor-theme";
-import { type CodeLanguage, LANGUAGE_LABEL, languageOfPath } from "@/features/editor/utils/language";
-import { lineHistoryGutter } from "@/features/editor/utils/line-history-gutter";
-import { rangeOfSelection } from "@/features/editor/utils/selection";
+import { type CodeLanguage, LANGUAGE_LABEL, findLanguage } from "@/features/editor/utils/language";
+import { makeLineHistoryGutter } from "@/features/editor/utils/line-history-gutter";
+import { getSelectedRange } from "@/features/editor/utils/selection";
 import type { LineRange } from "@/utils/line-range";
 
 export interface Cursor {
@@ -43,7 +43,7 @@ export interface CodeEditorView {
   readonly hintId: string;
   readonly keysId: string;
   readonly isLeaving: boolean;
-  readonly selected: LineRange;
+  readonly selectedRange: LineRange;
   readonly cursor: Cursor;
   readonly languageLabel: string;
   readonly announceLeaving: (event: KeyboardEvent<HTMLDivElement>) => void;
@@ -58,24 +58,24 @@ export function useCodeEditor({label, path, value, indent, onChange, readOnly, m
   const askRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
   const onChangeRef: RefObject<(value: string) => void> = useRef<(value: string) => void>(onChange);
   const valueRef: RefObject<string> = useRef<string>(value);
-  const sentRef: RefObject<string> = useRef<string>(value);
+  const lastSentTextRef: RefObject<string> = useRef<string>(value);
   const lockRef: RefObject<Compartment> = useRef<Compartment>(new Compartment());
   const marksRef: RefObject<Compartment> = useRef<Compartment>(new Compartment());
   const languageRef: RefObject<Compartment> = useRef<Compartment>(new Compartment());
   const historyRef: RefObject<Compartment> = useRef<Compartment>(new Compartment());
   const stampsRef: RefObject<Compartment> = useRef<Compartment>(new Compartment());
   const [isLeaving, setIsLeaving] = useState<boolean>(false);
-  const [selected, setSelected] = useState<LineRange>(picked ?? { start: 1, end: 1 });
+  const [selectedRange, setSelectedRange] = useState<LineRange>(picked ?? { start: 1, end: 1 });
   const [cursor, setCursor] = useState<Cursor>({ line: 1, column: 1 });
-  const language: CodeLanguage | null = languageOfPath(path);
+  const language: CodeLanguage | null = findLanguage(path);
   const [isColored, setIsColored] = useState<boolean>(false);
 
   // 한글을 조합하는 동안 글을 덮으면 치던 글자가 깨진다
   function syncValue(): void {
     const view: EditorView | null = viewRef.current;
-    if (view !== null && valueRef.current !== sentRef.current && !view.composing) {
-      sentRef.current = valueRef.current;
-      replaceDoc(view, valueRef.current, historyRef.current);
+    if (view !== null && valueRef.current !== lastSentTextRef.current && !view.composing) {
+      lastSentTextRef.current = valueRef.current;
+      replaceEditorText(view, valueRef.current, historyRef.current);
     }
   }
   const syncRef: RefObject<() => void> = useRef<() => void>(syncValue);
@@ -103,15 +103,15 @@ export function useCodeEditor({label, path, value, indent, onChange, readOnly, m
         return true;
       },
     };
-    function report(update: ViewUpdate): void {
+    function handleUpdate(update: ViewUpdate): void {
       if (update.docChanged && !update.transactions.some((transaction: Transaction): boolean => transaction.annotation(fromOutside) === true)) {
-        sentRef.current = update.state.doc.toString();
-        onChangeRef.current(sentRef.current);
+        lastSentTextRef.current = update.state.doc.toString();
+        onChangeRef.current(lastSentTextRef.current);
       }
       if (update.docChanged || update.selectionSet) {
         const { from, to, head }: SelectionRange = update.state.selection.main;
-        const range: LineRange = rangeOfSelection(update.state.doc, from, to);
-        setSelected((old: LineRange): LineRange => (old.start === range.start && old.end === range.end ? old : range));
+        const range: LineRange = getSelectedRange(update.state.doc, from, to);
+        setSelectedRange((old: LineRange): LineRange => (old.start === range.start && old.end === range.end ? old : range));
         const line: Line = update.state.doc.lineAt(head);
         setCursor((old: Cursor): Cursor => (old.line === line.number && old.column === head - line.from + 1 ? old : { line: line.number, column: head - line.from + 1 }));
       }
@@ -138,28 +138,28 @@ export function useCodeEditor({label, path, value, indent, onChange, readOnly, m
           indentUnit.of(indent),
           keymap.of([insertIndent, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap]),
           EditorView.contentAttributes.of({ "aria-label": label, "aria-describedby": `${hintId} ${keysId}` }),
-          EditorView.updateListener.of(report),
+          EditorView.updateListener.of(handleUpdate),
           // 조합이 끝난 바로 뒤에는 CodeMirror 가 글을 정리하고 있어 조금 기다린다
           EditorView.domEventHandlers({ compositionend: (): void => { window.setTimeout((): void => syncRef.current(), 100); } }),
-          lockRef.current.of(lock(readOnly)),
-          marksRef.current.of(lineMarks(markedLines, picked)),
+          lockRef.current.of(makeReadOnlyExtension(readOnly)),
+          marksRef.current.of(makeLineMarks(markedLines, picked)),
           languageRef.current.of([]),
         ],
       }),
     });
     viewRef.current = view;
-    sentRef.current = valueRef.current;
-    let isGone: boolean = false;
+    lastSentTextRef.current = valueRef.current;
+    let isRemoved: boolean = false;
     if (language !== null) {
       LANGUAGE_LOADERS[language]().then((support: Extension): void => {
-        if (!isGone) {
+        if (!isRemoved) {
           view.dispatch({ effects: languageRef.current.reconfigure(support) });
           setIsColored(true);
         }
       }).catch((): void => undefined);
     }
     return (): void => {
-      isGone = true;
+      isRemoved = true;
       view.destroy();
       viewRef.current = null;
     };
@@ -169,20 +169,20 @@ export function useCodeEditor({label, path, value, indent, onChange, readOnly, m
   useEffect(syncValue, [value, readOnly]);
 
   useEffect((): void => {
-    viewRef.current?.dispatch({ effects: lockRef.current.reconfigure(lock(readOnly)) });
+    viewRef.current?.dispatch({ effects: lockRef.current.reconfigure(makeReadOnlyExtension(readOnly)) });
   }, [readOnly]);
 
   const pickedStart: number | undefined = picked?.start;
   const pickedEnd: number | undefined = picked?.end;
   useEffect((): void => {
-    viewRef.current?.dispatch({ effects: marksRef.current.reconfigure(lineMarks(markedLines, picked)) });
+    viewRef.current?.dispatch({ effects: marksRef.current.reconfigure(makeLineMarks(markedLines, picked)) });
   }, [markedLines, pickedStart, pickedEnd]);
 
   const stampRanges: readonly LineHistoryRange[] | undefined = lineHistory !== null && lineHistory.isOn ? lineHistory.ranges : undefined;
   const stampOriginal: string = lineHistory?.original ?? "";
   useEffect((): void => {
     viewRef.current?.dispatch({
-      effects: stampsRef.current.reconfigure(stampRanges === undefined || stampRanges.length === 0 ? [] : lineHistoryGutter(stampOriginal, stampRanges)),
+      effects: stampsRef.current.reconfigure(stampRanges === undefined || stampRanges.length === 0 ? [] : makeLineHistoryGutter(stampOriginal, stampRanges)),
     });
   }, [stampRanges, stampOriginal]);
 
@@ -203,7 +203,7 @@ export function useCodeEditor({label, path, value, indent, onChange, readOnly, m
       askRef.current.focus({ preventScroll: true });
       view.dispatch({ effects: EditorView.scrollIntoView(head, { y: "center" }) });
     }
-    setSelected({ start: pickedStart, end: pickedEnd });
+    setSelectedRange({ start: pickedStart, end: pickedEnd });
   }, [jumpKey, pickedStart, pickedEnd]);
 
   useEffect((): (() => void) | undefined => {
@@ -229,7 +229,7 @@ export function useCodeEditor({label, path, value, indent, onChange, readOnly, m
     hintId: hintId,
     keysId: keysId,
     isLeaving: isLeaving,
-    selected: selected,
+    selectedRange: selectedRange,
     cursor: cursor,
     languageLabel: language !== null && isColored ? LANGUAGE_LABEL[language] : "일반 글",
     announceLeaving: announceLeaving,

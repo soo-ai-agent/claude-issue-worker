@@ -12,14 +12,14 @@ export interface DraftSet {
   readonly committed: string | null;
 }
 
-export function draftPathsOf(set: DraftSet): string[] {
+export function getDraftPaths(set: DraftSet): string[] {
   return Object.keys(set.files).toSorted();
 }
 
 export const EMPTY_DRAFTS: DraftSet = { base: "", files: {}, committed: null };
 
 // 열쇠의 모양을 바꾸면 브라우저에 저장해 둔 수정을 찾지 못한다
-export function draftKey(repository: string, branch: string): string {
+export function getDraftKey(repository: string, branch: string): string {
   return `claude-dashboard:drafts:${repository}:${issueNumberOfBranch(branch) ?? `branch:${branch}`}`;
 }
 
@@ -54,12 +54,12 @@ export interface FileSource {
 
 const BOM: readonly number[] = [0xef, 0xbb, 0xbf];
 
-export function decodeSource(bytes: Uint8Array): FileSource {
+export function readFileSource(bytes: Uint8Array): FileSource {
   const text: string = new TextDecoder("utf-8").decode(bytes);
-  return { text: text, editBlock: editBlockOfBytes(bytes, text) };
+  return { text: text, editBlock: findEditBlockByBytes(bytes, text) };
 }
 
-function editBlockOfBytes(bytes: Uint8Array, text: string): string | null {
+function findEditBlockByBytes(bytes: Uint8Array, text: string): string | null {
   if (text.includes("\0")) {
     return "글이 아닌 파일이에요.";
   }
@@ -77,21 +77,21 @@ function editBlockOfBytes(bytes: Uint8Array, text: string): string | null {
   return null;
 }
 
-export function editBlockOfMode(mode: string | undefined): string | null {
+export function findEditBlockByMode(mode: string | undefined): string | null {
   return mode === "100644" || mode === "100755" ? null : "다른 파일을 가리키는 바로 가기(심볼릭 링크)라 여기서 고치면 깨져요.";
 }
 
-export function toEditorText(original: string): string {
+export function makeEditorText(original: string): string {
   return original.replace(/\r\n?/g, "\n");
 }
 
-export function toFileText(text: string, original: string): string {
+export function makeFileText(text: string, original: string): string {
   return original.includes("\r\n") ? text.replace(/\n/g, "\r\n") : text;
 }
 
-export function withDraft(set: DraftSet, path: string, text: string, original: string, blobSha: string, base: string): DraftSet {
+export function updateDraft(set: DraftSet, path: string, text: string, original: string, blobSha: string, base: string): DraftSet {
   const { [path]: old, ...rest } = set.files;
-  if (text === toEditorText(original)) {
+  if (text === makeEditorText(original)) {
     return { ...set, files: rest };
   }
   return {
@@ -102,30 +102,30 @@ export function withDraft(set: DraftSet, path: string, text: string, original: s
 }
 
 // 올리는 사이 더 고친 글이 사라지지 않게, 올린 글과 같은 수정만 지운다
-export function withoutUploaded(set: DraftSet, uploaded: Readonly<Record<string, Draft>>): DraftSet {
+export function removeUploadedDrafts(set: DraftSet, uploaded: Readonly<Record<string, Draft>>): DraftSet {
   return { ...set, files: Object.fromEntries(Object.entries(set.files).filter(([path, draft]: [string, Draft]): boolean => uploaded[path]?.text !== draft.text)) };
 }
 
-export function isDraftKeyOf(repository: string, key: string): boolean {
+export function isRepositoryDraftKey(repository: string, key: string): boolean {
   return key.startsWith(`claude-dashboard:drafts:${repository}:`);
 }
 
-export function withoutDrafts(set: DraftSet, paths: readonly string[]): DraftSet {
+export function removeDrafts(set: DraftSet, paths: readonly string[]): DraftSet {
   return { ...set, files: Object.fromEntries(Object.entries(set.files).filter(([path]: [string, Draft]): boolean => !paths.includes(path))) };
 }
 
-export function conflictsOf(set: DraftSet, entries: readonly TreeEntry[]): string[] {
-  const shaOf: Map<string, string | undefined> = new Map(entries.map((entry: TreeEntry): [string, string | undefined] => [entry.path, entry.sha]));
+export function getConflictPaths(set: DraftSet, entries: readonly TreeEntry[]): string[] {
+  const shaByPath: Map<string, string | undefined> = new Map(entries.map((entry: TreeEntry): [string, string | undefined] => [entry.path, entry.sha]));
   return Object.entries(set.files)
-    .filter(([path, draft]: [string, Draft]): boolean => shaOf.get(path) !== draft.blobSha)
+    .filter(([path, draft]: [string, Draft]): boolean => shaByPath.get(path) !== draft.blobSha)
     .map(([path]: [string, Draft]): string => path);
 }
 
-export function rebased(set: DraftSet, entries: readonly TreeEntry[], base: string): DraftSet {
-  const shaOf: Map<string, string | undefined> = new Map(entries.map((entry: TreeEntry): [string, string | undefined] => [entry.path, entry.sha]));
+export function moveDraftsToBase(set: DraftSet, entries: readonly TreeEntry[], base: string): DraftSet {
+  const shaByPath: Map<string, string | undefined> = new Map(entries.map((entry: TreeEntry): [string, string | undefined] => [entry.path, entry.sha]));
   const files: Record<string, Draft> = {};
   for (const [path, draft] of Object.entries(set.files)) {
-    const sha: string | undefined = shaOf.get(path);
+    const sha: string | undefined = shaByPath.get(path);
     if (sha !== undefined) {
       files[path] = { text: draft.text, blobSha: sha };
     }
@@ -135,12 +135,12 @@ export function rebased(set: DraftSet, entries: readonly TreeEntry[], base: stri
 
 export const COMMIT_TITLE_MAX: number = 72;
 
-export function commitMessageOf(type: string, title: string, description: string): string {
+export function makeCommitMessage(type: string, title: string, description: string): string {
   const subject: string = `${type}:${title.replace(/\s+/g, " ").trim()}`;
   const body: string = description.trim();
   return body === "" ? subject : `${subject}\n\n${body}`;
 }
 
-export function indentOf(text: string): string {
+export function getIndent(text: string): string {
   return /^\t/m.test(text) ? "\t" : "  ";
 }

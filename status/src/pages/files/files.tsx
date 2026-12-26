@@ -30,9 +30,9 @@ const PARTS: FilesParts = {
   renderTree: renderTree,
   renderImpact: renderImpact,
   renderRequestForm: renderRequestForm,
-  sentRequestsOf: getSentCodeRequests,
-  reviewedShaOf: findReviewedSha,
-  unreviewedHeadOf: findUnreviewedSha,
+  getSentRequests: getSentCodeRequests,
+  findReviewedSha: findReviewedSha,
+  findUnreviewedHead: findUnreviewedSha,
 };
 
 export function FilesRoute(): JSX.Element {

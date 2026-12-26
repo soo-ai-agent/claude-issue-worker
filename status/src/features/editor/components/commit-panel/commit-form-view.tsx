@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { COMMIT_TYPES } from "@/config/engine";
 import { NEW_ISSUE_PATH } from "@/config/paths";
 import type { CommitForm } from "@/features/editor/hooks/use-commit-panel";
-import { COMMIT_TITLE_MAX, commitMessageOf } from "@/features/editor/utils/drafts";
+import { COMMIT_TITLE_MAX, makeCommitMessage } from "@/features/editor/utils/drafts";
 import styles from "@/features/editor/components/commit-panel.module.css";
 
 interface CommitFormViewProps {
@@ -52,7 +52,7 @@ export function CommitFormView({form, fileCount, branch, isDefault}: CommitFormV
         />
       </div>
       <p id={`${formId}-preview`} className={styles.note}>
-        <code className={styles.preview}>{commitMessageOf(form.type, form.title === "" ? "제목" : form.title, "")}</code>{" "}
+        <code className={styles.preview}>{makeCommitMessage(form.type, form.title === "" ? "제목" : form.title, "")}</code>{" "}
         {isDefault
           ? <>커밋을 기본 코드(<code className="data">{branch}</code>)에 올려요.</>
           : <>커밋을 이 이슈의 작업 브랜치 <code className="data">{branch}</code> 에 올려요.</>}
@@ -84,7 +84,7 @@ export function CommitFormView({form, fileCount, branch, isDefault}: CommitFormV
               : "GitHub 의 저장소 설정에서 이 브랜치의 규칙을 확인해 주세요."}
           </p>
         )}
-      {form.needsWrite
+      {form.hasNoWriteAccess
         ? <p className={styles.blocked} role="status">커밋을 올리려면 토큰에 이 저장소의 코드를 쓸 권한(Contents: Read and write)이 있어야 해요. 토큰을 바꾼 뒤 다시 올려 주세요. 내 수정은 그대로 남아 있어요.</p>
         : <></>}
     </form>

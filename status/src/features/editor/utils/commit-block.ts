@@ -12,43 +12,43 @@ function hasLabel(labels: readonly Label[], ...names: readonly string[]): boolea
   return labels.some((label: Label): boolean => names.includes(label.name));
 }
 
-function lasting(reason: string): CommitBlock {
+function makeLastingBlock(reason: string): CommitBlock {
   return { reason: reason, isLasting: true };
 }
 
-function waiting(reason: string): CommitBlock {
+function makeWaitingBlock(reason: string): CommitBlock {
   return { reason: reason, isLasting: false };
 }
 
-export function commitBlockOf(detail: IssueDetail | null, branchHead: string | null | undefined, codeRef: string): CommitBlock | null {
+export function findCommitBlock(detail: IssueDetail | null, branchHead: string | null | undefined, codeRef: string): CommitBlock | null {
   if (detail === null) {
-    return branchHead === codeRef ? null : waiting("그 사이 새 커밋이 올라왔어요. 화면이 새 코드를 읽는 중이니 잠시 뒤에 올려 주세요.");
+    return branchHead === codeRef ? null : makeWaitingBlock("그 사이 새 커밋이 올라왔어요. 화면이 새 코드를 읽는 중이니 잠시 뒤에 올려 주세요.");
   }
   if (detail.issue.state !== "open") {
-    return lasting("닫힌 이슈라 여기서 직접 고쳐 올릴 수 없어요. 더 고칠 것이 있으면 새 이슈로 맡겨 주세요.");
+    return makeLastingBlock("닫힌 이슈라 여기서 직접 고쳐 올릴 수 없어요. 더 고칠 것이 있으면 새 이슈로 맡겨 주세요.");
   }
   if (detail.pullRequest !== null && detail.pullRequest.merged_at !== null) {
-    return lasting("이 이슈의 PR 이 이미 병합돼서 작업 브랜치에 더 올릴 수 없어요.");
+    return makeLastingBlock("이 이슈의 PR 이 이미 병합돼서 작업 브랜치에 더 올릴 수 없어요.");
   }
   if (detail.pullRequest !== null && detail.pullRequest.state !== "open") {
-    return lasting("이 이슈의 PR 이 닫혀 있어 작업 브랜치에 올릴 수 없어요.");
+    return makeLastingBlock("이 이슈의 PR 이 닫혀 있어 작업 브랜치에 올릴 수 없어요.");
   }
   if (branchHead === undefined) {
-    return waiting("작업 브랜치를 확인하는 중이에요.");
+    return makeWaitingBlock("작업 브랜치를 확인하는 중이에요.");
   }
   if (branchHead === null) {
-    return lasting(codeRef === "HEAD"
+    return makeLastingBlock(codeRef === "HEAD"
       ? "아직 이 이슈의 작업 브랜치가 없어요. Claude 가 한 번 작업해 브랜치를 만든 뒤에 직접 고칠 수 있어요. 지금 저장소의 코드를 고치려면 위에서 「기본 코드」를 골라 주세요."
       : "작업 브랜치가 지워져서 올릴 수 없어요.");
   }
   if (hasLabel(detail.issue.labels, EngineLabel.WORKING)) {
-    return waiting("지금 Claude 가 이 이슈를 작업하는 중이에요. 같은 브랜치에 함께 올리면 서로 엉켜요. 작업이 끝난 뒤에 올려 주세요. 내 수정은 그대로 남아 있어요.");
+    return makeWaitingBlock("지금 Claude 가 이 이슈를 작업하는 중이에요. 같은 브랜치에 함께 올리면 서로 엉켜요. 작업이 끝난 뒤에 올려 주세요. 내 수정은 그대로 남아 있어요.");
   }
   if (hasLabel(detail.pullRequest?.labels ?? [], EngineLabel.TESTING, EngineLabel.REVIEWING, EngineLabel.FIXING)) {
-    return waiting("지금 이 이슈의 테스트나 리뷰, 다시 고치기가 도는 중이에요. 끝난 뒤에 올려 주세요. 지금 올리면 그 실행이 멈출 수 있어요. 내 수정은 그대로 남아 있어요.");
+    return makeWaitingBlock("지금 이 이슈의 테스트나 리뷰, 다시 고치기가 도는 중이에요. 끝난 뒤에 올려 주세요. 지금 올리면 그 실행이 멈출 수 있어요. 내 수정은 그대로 남아 있어요.");
   }
   if (branchHead !== codeRef) {
-    return waiting("그 사이 새 커밋이 올라왔어요. 화면이 새 코드를 읽는 중이니 잠시 뒤에 올려 주세요.");
+    return makeWaitingBlock("그 사이 새 커밋이 올라왔어요. 화면이 새 코드를 읽는 중이니 잠시 뒤에 올려 주세요.");
   }
   return null;
 }
@@ -58,10 +58,10 @@ export function isUnchecked(committed: string | null, head: string, reviewedSha:
   return committed !== null && committed === head && reviewedSha !== committed;
 }
 
-export function refusedReasonOf(error: Error | null): string | null {
+export function findRefusedReason(error: Error | null): string | null {
   return error instanceof BranchRefusedError ? error.reason : null;
 }
 
-export function looksPassed(labels: readonly Label[]): boolean {
+export function hasPassedLabel(labels: readonly Label[]): boolean {
   return hasLabel(labels, EngineLabel.PASSED, EngineLabel.CI);
 }

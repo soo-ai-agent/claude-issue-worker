@@ -25,7 +25,7 @@ export function ViewSwitch({file, address}: ViewSwitchProps): JSX.Element {
           key={option}
           aria-pressed={file.view === option}
           disabled={!file.canUse[option]}
-          onClick={(): void => address.open(file.entry.path, option, option === CodeView.IMPACT && address.isAll)}
+          onClick={(): void => address.open(file.entry.path, option, option === CodeView.IMPACT && address.isAllEdited)}
         >
           {VIEW_LABEL[option]}
         </Button>
