@@ -2,8 +2,8 @@ import type { JSX } from "react";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { CodeRequestForm } from "@/features/dashboard/components/code-request-form";
-import { codeRequestsOf } from "@/features/dashboard/utils/code-request";
-import { reviewedShaOf, unreviewedHeadOf } from "@/features/dashboard/utils/merge-block";
+import { getSentCodeRequests } from "@/features/dashboard/utils/code-request";
+import { findReviewedSha, findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
 import { FileBrowser } from "@/features/editor/components/files/file-browser";
 import type { CodeRequestSlot } from "@/features/editor/types/code-request-slot";
 import type { FileTreeSlot } from "@/features/editor/types/file-tree-slot";
@@ -30,9 +30,9 @@ const PARTS: FilesParts = {
   renderTree: renderTree,
   renderImpact: renderImpact,
   renderRequestForm: renderRequestForm,
-  sentRequestsOf: codeRequestsOf,
-  reviewedShaOf: reviewedShaOf,
-  unreviewedHeadOf: unreviewedHeadOf,
+  sentRequestsOf: getSentCodeRequests,
+  reviewedShaOf: findReviewedSha,
+  unreviewedHeadOf: findUnreviewedSha,
 };
 
 export function FilesRoute(): JSX.Element {

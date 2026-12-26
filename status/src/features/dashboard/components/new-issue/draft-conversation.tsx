@@ -39,7 +39,7 @@ export function DraftConversation({ conversation, threadId, onOpenThread, onStar
     if (scroller !== null && stickRef.current) {
       scroller.scrollTop = scroller.scrollHeight;
     }
-  }, [conversation.turnRows.length, last?.state, last?.activity, conversation.waitingPrompt, conversation.lostRuns.length]);
+  }, [conversation.turnRows.length, last?.state, last?.activity, conversation.waitingPrompt, conversation.runsWithoutReply.length]);
 
   function followScroll(): void {
     const scroller: HTMLDivElement | null = scrollRef.current;
@@ -99,7 +99,7 @@ export function DraftConversation({ conversation, threadId, onOpenThread, onStar
               {conversation.isQueued
                 ? <ClaudeMessage at={null}><Typing text="Claude 가 일어나는 중이에요." /></ClaudeMessage>
                 : null}
-              {conversation.lostRuns.map((run: WorkflowRun): JSX.Element => (
+              {conversation.runsWithoutReply.map((run: WorkflowRun): JSX.Element => (
                 <ClaudeMessage key={run.id} at={null} tone="danger">
                   실행이 답을 남기지 못하고 끝났어요. 다시 보내 주세요. <a href={run.html_url}>GitHub 에서 보기</a>
                 </ClaudeMessage>

@@ -8,7 +8,7 @@ import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
 import { TimeUnit } from "@/features/dashboard/types/time-unit";
 import type { TimelineLaneView } from "@/features/dashboard/types/timeline-lane-view";
 import type { TimelineMarkerView } from "@/features/dashboard/types/timeline-marker-view";
-import { columnStart, columnText, defaultUnit, markerGroups, timelineLanes, unitLength } from "@/features/dashboard/utils/timeline-chart";
+import { getColumnStart, makeColumnText, getDefaultUnit, groupNearEvents, makeTimelineLanes, getUnitLength } from "@/features/dashboard/utils/timeline-chart";
 
 export const COLUMN_WIDTH_PX: number = 96;
 const MARKER_GAP_PX: number = 24;
@@ -23,21 +23,21 @@ export interface TimelineChartView {
 }
 
 function timeOf(event: TimelineEvent): number {
-  return new Date(event.at).getTime();
+  return new Date(event.time).getTime();
 }
 
 export function useTimelineChart(events: readonly TimelineEvent[], cards: readonly IssueCard[]): TimelineChartView {
   const now: number = Date.now();
   const first: number = Math.min(...events.map(timeOf));
   const last: number = Math.max(...events.map(timeOf));
-  const [unit, setUnit] = useState<TimeUnit>((): TimeUnit => defaultUnit(first, now));
-  const start: number = columnStart(first, unit);
+  const [unit, setUnit] = useState<TimeUnit>((): TimeUnit => getDefaultUnit(first, now));
+  const start: number = getColumnStart(first, unit);
   // TODO: 칸 수에 상한이 없다. 기록이 길어 표가 너무 넓어지면 읽는 기간을 자른다
-  const columnCount: number = Math.floor((now - start) / unitLength(unit)) + 1;
-  const markerGap: number = (unitLength(unit) * MARKER_GAP_PX) / COLUMN_WIDTH_PX;
+  const columnCount: number = Math.floor((now - start) / getUnitLength(unit)) + 1;
+  const markerGap: number = (getUnitLength(unit) * MARKER_GAP_PX) / COLUMN_WIDTH_PX;
 
   function ratioOf(time: number): number {
-    return (time - start) / (columnCount * unitLength(unit));
+    return (time - start) / (columnCount * getUnitLength(unit));
   }
 
   function leftOf(time: number): string {
@@ -45,8 +45,8 @@ export function useTimelineChart(events: readonly TimelineEvent[], cards: readon
   }
 
   function columnOf(_: unknown, index: number): TimelineColumn {
-    const time: number = start + index * unitLength(unit);
-    return { start: time, text: columnText(time, unit), left: leftOf(time) };
+    const time: number = start + index * getUnitLength(unit);
+    return { start: time, text: makeColumnText(time, unit), leftPercent: leftOf(time) };
   }
 
   function laneViewOf(lane: TimelineLane): TimelineLaneView {
@@ -57,7 +57,7 @@ export function useTimelineChart(events: readonly TimelineEvent[], cards: readon
       lane: lane,
       barLeft: barLeft,
       barWidth: `calc(${barEnd} - ${barLeft})`,
-      markers: markerGroups(lane.events, markerGap).map((group: TimelineEvent[]): TimelineMarkerView => ({ left: leftOf(timeOf(group[0])), events: group })),
+      markers: groupNearEvents(lane.events, markerGap).map((group: TimelineEvent[]): TimelineMarkerView => ({ leftPercent: leftOf(timeOf(group[0])), events: group })),
     };
   }
 
@@ -67,6 +67,6 @@ export function useTimelineChart(events: readonly TimelineEvent[], cards: readon
     columns: Array.from({ length: columnCount }, columnOf),
     nowLeft: leftOf(now),
     lastRatio: ratioOf(last),
-    lanes: timelineLanes(events, cards).map(laneViewOf),
+    lanes: makeTimelineLanes(events, cards).map(laneViewOf),
   };
 }

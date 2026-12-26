@@ -13,7 +13,7 @@ const MODE_TEXT: readonly (readonly [string, string])[] = [
   ["(off)", "(꺼짐)"],
 ];
 
-export function commentTitle(line: string): string {
+export function makeCommentTitle(line: string): string {
   let title: string = line.trim().replace(HEADING_MARK, "");
   const result: RegExpExecArray | null = RESULT_TITLE.exec(title);
   if (result !== null) {
@@ -35,5 +35,5 @@ export interface CommentParts {
 
 export function splitCommentBody(body: string): CommentParts {
   const lines: string[] = body.trim().split("\n");
-  return { headline: commentTitle(lines[0] ?? ""), rest: lines.slice(1).join("\n").trim() };
+  return { headline: makeCommentTitle(lines[0] ?? ""), rest: lines.slice(1).join("\n").trim() };
 }

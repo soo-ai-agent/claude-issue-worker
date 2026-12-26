@@ -1,4 +1,4 @@
-function sectionLines(text: string, title: string): string[] {
+function getSectionLines(text: string, title: string): string[] {
   const lines: string[] = [];
   let inSection: boolean = false;
   for (const line of text.split("\n")) {
@@ -13,7 +13,7 @@ function sectionLines(text: string, title: string): string[] {
   return lines;
 }
 
-function capturedItems(lines: readonly string[], pattern: RegExp): string[] {
+function getMatchedItems(lines: readonly string[], pattern: RegExp): string[] {
   const items: string[] = [];
   for (const line of lines) {
     const match: RegExpExecArray | null = pattern.exec(line);
@@ -24,23 +24,23 @@ function capturedItems(lines: readonly string[], pattern: RegExp): string[] {
   return items;
 }
 
-export function doneChecklist(body: string): string[] {
-  return capturedItems(sectionLines(body, "완료 기준"), /^\s*[-*]\s+(?:\[.\])?\s*(.*)$/);
+export function readChecklist(body: string): string[] {
+  return getMatchedItems(getSectionLines(body, "완료 기준"), /^\s*[-*]\s+(?:\[.\])?\s*(.*)$/);
 }
 
-export function tasksOfPlan(planBody: string): string[] {
-  return capturedItems(sectionLines(planBody, "할 일"), /^\s*\d+\.\s+(.+)$/);
+export function readPlanTasks(planBody: string): string[] {
+  return getMatchedItems(getSectionLines(planBody, "할 일"), /^\s*\d+\.\s+(.+)$/);
 }
 
 // 엔진 shared/diff-report.js 가 읽는 줄과 모양이 같아야 한다.
 export const TASK_LINE: RegExp = /^할 일: *(\d+)\/(\d+) *$/m;
 
-export function bodyOfCommitMessage(message: string): string {
+export function getCommitBody(message: string): string {
   return message.split("\n").slice(1).join("\n");
 }
 
-export function taskNumberOfCommit(message: string): number {
-  const match: RegExpExecArray | null = TASK_LINE.exec(bodyOfCommitMessage(message));
+export function readTaskNumber(message: string): number {
+  const match: RegExpExecArray | null = TASK_LINE.exec(getCommitBody(message));
   if (match === null) {
     return 0;
   }

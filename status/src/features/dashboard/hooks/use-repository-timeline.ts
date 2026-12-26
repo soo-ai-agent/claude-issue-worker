@@ -3,8 +3,8 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useGetTimeline } from "@/features/dashboard/hooks/use-get-timeline";
 import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import type { TimelineDay } from "@/features/dashboard/types/timeline-day";
-import { createCards } from "@/features/dashboard/utils/stage";
-import { repositoryTimelineEvents, timelineDays } from "@/features/dashboard/utils/timeline-events";
+import { makeIssueCards } from "@/features/dashboard/utils/stage";
+import { makeRepositoryTimelineEvents, groupEventsByDay } from "@/features/dashboard/utils/timeline-events";
 import type { TimelineSource } from "@/types/timeline-source";
 
 export type RepositoryTimelineView =
@@ -23,7 +23,7 @@ export function useRepositoryTimeline(): RepositoryTimelineView {
   return {
     status: "success",
     isRefetchError: timelineQuery.isRefetchError,
-    days: timelineDays(repositoryTimelineEvents(timelineQuery.data)),
-    cards: createCards(timelineQuery.data.board),
+    days: groupEventsByDay(makeRepositoryTimelineEvents(timelineQuery.data)),
+    cards: makeIssueCards(timelineQuery.data.board),
   };
 }

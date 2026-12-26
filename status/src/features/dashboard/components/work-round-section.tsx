@@ -4,7 +4,7 @@ import { CommitItem } from "@/features/dashboard/components/commit-item";
 import { WorkTaskItem } from "@/features/dashboard/components/work-task-item";
 import type { WorkRound } from "@/features/dashboard/types/work-round";
 import type { WorkTask } from "@/features/dashboard/types/work-task";
-import { doneTaskCount } from "@/features/dashboard/utils/work-rounds";
+import { countDoneTasks } from "@/features/dashboard/utils/work-rounds";
 import type { Commit } from "@/types/github/commit";
 import styles from "./work-round-section.module.css";
 
@@ -13,7 +13,7 @@ export function WorkRoundSection({ round, issueNumber }: { readonly round: WorkR
     <section className={styles.round}>
       <h4>
         <span className="data">{round.round}</span>회차
-        {round.tasks.length === 0 ? null : <> · 할 일 <span className="data">{doneTaskCount(round)}/{round.tasks.length}</span></>}
+        {round.tasks.length === 0 ? null : <> · 할 일 <span className="data">{countDoneTasks(round)}/{round.tasks.length}</span></>}
       </h4>
       <ol className={styles.tasks}>
         {round.tasks.map((task: WorkTask): JSX.Element => <WorkTaskItem key={task.number} task={task} issueNumber={issueNumber} />)}

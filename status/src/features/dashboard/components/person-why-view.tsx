@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 
 import { MarkdownView } from "@/components/ui/markdown";
 import { issuePath } from "@/config/paths";
-import type { PersonWhy } from "@/features/dashboard/utils/person-why";
+import type { PersonReason } from "@/features/dashboard/utils/person-why";
 import styles from "@/features/dashboard/components/person-todo.module.css";
 
-export function PersonWhyView({ reason, issueNumber }: { readonly reason: PersonWhy; readonly issueNumber: number }): JSX.Element {
+export function PersonWhyView({ reason, issueNumber }: { readonly reason: PersonReason; readonly issueNumber: number }): JSX.Element {
   return (
     <div className={styles.why}>
       {reason.text === null ? null : <p className={styles.whyText}><MarkdownView text={reason.text} inline /></p>}
@@ -19,7 +19,7 @@ export function PersonWhyView({ reason, issueNumber }: { readonly reason: Person
         </>
       )}
       <p className={styles.whyMore}>
-        {reason.more === 0 ? null : <>그 밖에 <span className="data">{reason.more}</span>개 · </>}
+        {reason.moreCount === 0 ? null : <>그 밖에 <span className="data">{reason.moreCount}</span>개 · </>}
         {reason.tab === null ? <a href={reason.url}>전체 보기</a> : <Link to={issuePath(issueNumber, reason.tab)}>전체 보기</Link>}
       </p>
     </div>

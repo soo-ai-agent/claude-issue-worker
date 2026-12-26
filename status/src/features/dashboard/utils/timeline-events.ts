@@ -3,7 +3,7 @@ import { EngineLabel } from "@/config/engine";
 import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
 import type { TimelineDay } from "@/features/dashboard/types/timeline-day";
 import { Actor } from "@/features/dashboard/types/actor";
-import { pullRequestNumbers, testRunsOfIssue } from "@/features/dashboard/utils/stage";
+import { getPullRequestNumbers, getIssueTestRuns } from "@/features/dashboard/utils/stage";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
 import { TEST_START } from "@/utils/comment-kind";
 import type { IssueDetail } from "@/types/issue-detail";
@@ -49,11 +49,11 @@ const ACTOR_BY_COMMENT_START: readonly (readonly [string, Actor])[] = [
   ["## 🚦", Actor.ENGINE],
 ];
 
-function firstLine(text: string): string {
+function getFirstLine(text: string): string {
   return text.split("\n")[0];
 }
 
-function labelEvents(records: readonly IssueEvent[], number: number): TimelineEvent[] {
+function makeLabelEvents(records: readonly IssueEvent[], number: number): TimelineEvent[] {
   const events: TimelineEvent[] = [];
   for (const record of records) {
     if (record.event !== "labeled" || !("label" in record) || !(record.label.name in MEANING_BY_LABEL)) {
@@ -61,7 +61,7 @@ function labelEvents(records: readonly IssueEvent[], number: number): TimelineEv
     }
     const meaning: LabelMeaning = MEANING_BY_LABEL[record.label.name];
     events.push({
-      at: record.created_at,
+      time: record.created_at,
       numberText: `#${number}`,
       actor: meaning.actor,
       text: meaning.text,
@@ -71,7 +71,7 @@ function labelEvents(records: readonly IssueEvent[], number: number): TimelineEv
   return events;
 }
 
-function actorOfComment(body: string): Actor {
+function getCommentActor(body: string): Actor {
   for (const [start, actor] of ACTOR_BY_COMMENT_START) {
     if (body.startsWith(start)) {
       return actor;
@@ -80,60 +80,60 @@ function actorOfComment(body: string): Actor {
   return Actor.PERSON;
 }
 
-function commentEvent(comment: Comment): TimelineEvent {
+function makeCommentEvent(comment: Comment): TimelineEvent {
   const number: string = comment.issue_url.slice(comment.issue_url.lastIndexOf("/") + 1);
   return {
-    at: comment.created_at,
+    time: comment.created_at,
     numberText: `#${number}`,
-    actor: actorOfComment(comment.body),
-    text: firstLine(comment.body).replace(/^#+\s*/, "").slice(0, 80),
+    actor: getCommentActor(comment.body),
+    text: getFirstLine(comment.body).replace(/^#+\s*/, "").slice(0, 80),
     url: comment.html_url,
   };
 }
 
-function commitEvent(commit: Commit, issueNumber: number, testRuns: readonly WorkflowRun[]): TimelineEvent {
+function makeCommitEvent(commit: Commit, issueNumber: number, testRuns: readonly WorkflowRun[]): TimelineEvent {
   let actor: Actor = Actor.WORKER;
   if (isTesterCommit(commit, testRuns)) {
     actor = Actor.TESTER;
   }
   return {
-    at: commit.commit.committer.date,
+    time: commit.commit.committer.date,
     numberText: `#${issueNumber}`,
     actor: actor,
-    text: `커밋: ${firstLine(commit.commit.message)}`,
+    text: `커밋: ${getFirstLine(commit.commit.message)}`,
     url: commit.html_url,
   };
 }
 
-export function issueTimelineEvents(detail: IssueDetail): TimelineEvent[] {
+export function makeIssueTimelineEvents(detail: IssueDetail): TimelineEvent[] {
   const issueNumber: number = detail.issue.number;
-  const prNumbers: number[] = pullRequestNumbers(detail.pullRequest);
-  const testRuns: WorkflowRun[] = testRunsOfIssue(detail.runs, issueNumber, prNumbers);
-  const events: TimelineEvent[] = labelEvents(detail.issueEvents, issueNumber);
+  const prNumbers: number[] = getPullRequestNumbers(detail.pullRequest);
+  const testRuns: WorkflowRun[] = getIssueTestRuns(detail.runs, issueNumber, prNumbers);
+  const events: TimelineEvent[] = makeLabelEvents(detail.issueEvents, issueNumber);
   for (const prNumber of prNumbers) {
-    events.push(...labelEvents(detail.pullRequestEvents, prNumber));
+    events.push(...makeLabelEvents(detail.pullRequestEvents, prNumber));
   }
   for (const comment of [...detail.comments, ...detail.pullRequestComments]) {
-    events.push(commentEvent(comment));
+    events.push(makeCommentEvent(comment));
   }
   for (const commit of detail.commits) {
-    events.push(commitEvent(commit, issueNumber, testRuns));
+    events.push(makeCommitEvent(commit, issueNumber, testRuns));
   }
   return events;
 }
 
-export function repositoryTimelineEvents(source: TimelineSource): TimelineEvent[] {
+export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEvent[] {
   const events: TimelineEvent[] = [];
   for (const record of source.labelEvents) {
-    events.push(...labelEvents([record], record.issue.number));
+    events.push(...makeLabelEvents([record], record.issue.number));
   }
   for (const comment of source.comments) {
-    events.push(commentEvent(comment));
+    events.push(makeCommentEvent(comment));
   }
   for (const run of source.board.runs) {
     if (run.conclusion === "failure") {
       events.push({
-        at: run.updated_at,
+        time: run.updated_at,
         numberText: "",
         actor: Actor.ENGINE,
         text: `실행 실패: ${run.display_title}`,
@@ -146,18 +146,18 @@ export function repositoryTimelineEvents(source: TimelineSource): TimelineEvent[
     for (const pullRequest of source.board.pullRequests) {
       prNumbers.push(pullRequest.number);
     }
-    const testRuns: WorkflowRun[] = testRunsOfIssue(source.board.runs, branch.issueNumber, prNumbers);
+    const testRuns: WorkflowRun[] = getIssueTestRuns(source.board.runs, branch.issueNumber, prNumbers);
     for (const commit of branch.commits) {
-      events.push(commitEvent(commit, branch.issueNumber, testRuns));
+      events.push(makeCommitEvent(commit, branch.issueNumber, testRuns));
     }
   }
   return events;
 }
 
-export function timelineDays(events: readonly TimelineEvent[]): TimelineDay[] {
+export function groupEventsByDay(events: readonly TimelineEvent[]): TimelineDay[] {
   const newestFirst: TimelineEvent[] = events.toSorted((left: TimelineEvent, right: TimelineEvent): number =>
-    right.at.localeCompare(left.at));
-  const eventsByDay: Map<string, TimelineEvent[]> = Map.groupBy(newestFirst, (event: TimelineEvent): string => dayText(event.at));
+    right.time.localeCompare(left.time));
+  const eventsByDay: Map<string, TimelineEvent[]> = Map.groupBy(newestFirst, (event: TimelineEvent): string => dayText(event.time));
   const days: TimelineDay[] = [];
   for (const [day, dayEvents] of eventsByDay) {
     days.push({ day: day, events: dayEvents });

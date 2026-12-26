@@ -5,7 +5,7 @@ const BOLD: RegExp = /(\*\*|__)(.+?)\1/g;
 const BACKTICK: RegExp = /`/g;
 const REPEATED_DOT: RegExp = /(?:\s*·\s*)+/g;
 
-export function plainActivityLine(line: string): string {
+export function removeActivityMarkdown(line: string): string {
   if (!line.startsWith(SAY_MARK)) {
     return line;
   }

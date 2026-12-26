@@ -15,13 +15,13 @@ import styles from "./draft-list.module.css";
 
 const FILTER_TEXT: Record<DraftFilter, string> = {
   [DraftFilter.OPEN]: "아직 안 맡김",
-  [DraftFilter.FILED]: "이슈로 만듦",
+  [DraftFilter.HAS_ISSUE]: "이슈로 만듦",
   [DraftFilter.ALL]: "전체",
 };
 
 const EMPTY_FILTER_TEXT: Record<DraftFilter, string> = {
   [DraftFilter.OPEN]: "아직 안 맡긴 대화가 없어요.",
-  [DraftFilter.FILED]: "아직 이슈로 만든 대화가 없어요.",
+  [DraftFilter.HAS_ISSUE]: "아직 이슈로 만든 대화가 없어요.",
   [DraftFilter.ALL]: "대화가 없어요.",
 };
 

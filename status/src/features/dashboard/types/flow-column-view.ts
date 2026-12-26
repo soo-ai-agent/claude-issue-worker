@@ -3,6 +3,6 @@ import type { IssueCard } from "@/features/dashboard/types/issue-card";
 
 export interface FlowColumnView {
   readonly stage: Stage;
-  readonly count: number;
+  readonly totalCount: number;
   readonly cards: readonly IssueCard[];
 }

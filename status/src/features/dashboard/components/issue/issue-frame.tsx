@@ -14,7 +14,7 @@ import { PersonTodo } from "@/features/dashboard/components/person-todo";
 import { type IssueFrameView, useIssueFrame } from "@/features/dashboard/hooks/use-issue-frame";
 import { PERSON_ACTION_TEXT, PersonAction } from "@/features/dashboard/utils/person";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
-import { toneOfStage } from "@/features/dashboard/utils/status-tone";
+import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import type { Label } from "@/types/github/label";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "./issue-frame.module.css";
@@ -51,7 +51,7 @@ export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: Is
   }
 
   const isWide: boolean = tab === "commits";
-  const badge: JSX.Element = <StatusBadge tone={toneOfStage(view.state)} label={STAGE_TEXT[view.state.stage]} />;
+  const badge: JSX.Element = <StatusBadge tone={getStageTone(view.state)} label={STAGE_TEXT[view.state.stage]} />;
   const hasTab = (group: TabGroup): boolean => group.tabs.some(([name]: IssueTab): boolean => name === tab);
   const activeGroup: TabGroup | null = ISSUE_GROUPS.find(hasTab) ?? null;
   const groupItems: SubMenuItem[] = ISSUE_GROUPS.map((group: TabGroup): SubMenuItem => ({
@@ -76,13 +76,13 @@ export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: Is
         ? (
           <p className={styles.verdict}>
             {badge}
-            <span>{view.person?.guide.what ?? view.verdict}</span>
+            <span>{view.person?.guide.whatHappened ?? view.verdict}</span>
             {view.person === null ? null : <Link to={issuePath(issueNumber, "overview")}>할 일 보기</Link>}
           </p>
         )
         : (
           <section className={styles.person} aria-label="사람이 할 일">
-            <PersonTodo guide={view.person.guide} issueNumber={issueNumber} head={badge} reason={view.person.reason} why={view.person.why}>
+            <PersonTodo guide={view.person.guide} issueNumber={issueNumber} head={badge} reason={view.person.reason} why={view.person.reasonComment}>
               {view.openPullRequest !== null && view.person.guide.actions.includes(PersonAction.RERUN) ? renderRerunChecks(view.openPullRequest.number, PERSON_ACTION_TEXT[PersonAction.RERUN]) : null}
             </PersonTodo>
           </section>

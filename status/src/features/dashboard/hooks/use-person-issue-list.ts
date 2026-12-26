@@ -4,9 +4,9 @@ import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import type { PersonTodoItem } from "@/features/dashboard/types/person-todo-item";
 import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import type { PersonGuideOfDetail } from "@/features/dashboard/utils/person";
-import { personTodoItems } from "@/features/dashboard/utils/person-guides";
-import { createCards, personItems } from "@/features/dashboard/utils/stage";
+import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
+import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
+import { makeIssueCards, getCardsNeedingPerson } from "@/features/dashboard/utils/stage";
 import type { Board } from "@/types/board";
 
 export type PersonIssueListView =
@@ -21,13 +21,13 @@ export type PersonIssueListView =
 
 export function usePersonIssueList(): PersonIssueListView {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
-  const persons: ReadonlyMap<number, PersonGuideOfDetail> = usePersonGuides();
+  const persons: ReadonlyMap<number, PersonGuideWithReason> = usePersonGuides();
   if (boardQuery.isPending) {
     return { status: "pending" };
   }
   if (boardQuery.isLoadingError) {
     return { status: "error", error: boardQuery.error };
   }
-  const cards: IssueCard[] = personItems(createCards(boardQuery.data));
-  return { status: "success", isRefetchError: boardQuery.isRefetchError, isEmpty: cards.length === 0, todos: personTodoItems(cards, persons) };
+  const cards: IssueCard[] = getCardsNeedingPerson(makeIssueCards(boardQuery.data));
+  return { status: "success", isRefetchError: boardQuery.isRefetchError, isEmpty: cards.length === 0, todos: makePersonTodoItems(cards, persons) };
 }

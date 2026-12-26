@@ -4,7 +4,7 @@ import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
 import { Stage } from "@/features/dashboard/types/stage";
 import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { createCards, personItems } from "@/features/dashboard/utils/stage";
+import { makeIssueCards, getCardsNeedingPerson } from "@/features/dashboard/utils/stage";
 import type { Board } from "@/types/board";
 import type { Thread } from "@/types/thread";
 
@@ -25,11 +25,11 @@ export function useIssuesHeader(): IssuesHeaderView {
   if (boardQuery.data === undefined) {
     return { summary: "Claude 에게 맡긴 이슈예요.", personCount: 0, openDraftCount: openDraftCount };
   }
-  const cards: IssueCard[] = createCards(boardQuery.data);
+  const cards: IssueCard[] = makeIssueCards(boardQuery.data);
   const openCount: number = cards.filter((card: IssueCard): boolean => card.state.stage !== Stage.CLOSED).length;
   return {
     summary: `열린 이슈 ${openCount}개, 닫힌 이슈 ${cards.length - openCount}개예요.`,
-    personCount: personItems(cards).length,
+    personCount: getCardsNeedingPerson(cards).length,
     openDraftCount: openDraftCount,
   };
 }

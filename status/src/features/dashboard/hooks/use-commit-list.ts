@@ -4,7 +4,7 @@ import { useGetCommitFiles } from "@/features/dashboard/hooks/use-get-commit-fil
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import type { CommitEntryView } from "@/features/dashboard/types/commit-entry-view";
 import type { CommitGroupView } from "@/features/dashboard/types/commit-group-view";
-import { type CommitEntry, type CommitGroup, groupCommits, isBigCommit, subjectOfCommit, taskOfCommit } from "@/features/dashboard/utils/commits";
+import { type CommitEntry, type CommitGroup, groupCommits, isBigCommit, getCommitSubject, findTaskNumberText } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { Commit } from "@/types/github/commit";
@@ -33,8 +33,8 @@ export function useCommitList(issueNumber: number, currentSha: string | null): C
     return {
       commit: entry.commit,
       order: entry.order,
-      subject: subjectOfCommit(entry.commit),
-      task: taskOfCommit(entry.commit.commit.message),
+      subject: getCommitSubject(entry.commit),
+      taskNumberText: findTaskNumberText(entry.commit.commit.message),
       isBig: files !== undefined && isBigCommit(files),
     };
   }

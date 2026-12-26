@@ -9,7 +9,7 @@ function isRunOfDraft(run: WorkflowRun, threadId: string): boolean {
   return run.display_title === `claude-workspace ${ISSUE_DRAFT_WORKSPACE}/${threadId}`;
 }
 
-export function busyDraftRun(runs: readonly WorkflowRun[], threadId: string): WorkflowRun | null {
+export function findUnfinishedDraftRun(runs: readonly WorkflowRun[], threadId: string): WorkflowRun | null {
   return runs.find((run: WorkflowRun): boolean => run.status !== "completed" && isRunOfDraft(run, threadId)) ?? null;
 }
 
@@ -33,18 +33,18 @@ export function hasAnsweringDraft(threads: readonly Thread[], runs: readonly Wor
   return threads.some((thread: Thread): boolean => isAnsweringDraft(thread.turns, runs, now));
 }
 
-export function lostDraftRuns(runs: readonly WorkflowRun[], threadId: string, turns: readonly Turn[], now: number): WorkflowRun[] {
+export function getRunsWithoutReply(runs: readonly WorkflowRun[], threadId: string, turns: readonly Turn[], now: number): WorkflowRun[] {
   return runs.filter((run: WorkflowRun): boolean => isRunOfDraft(run, threadId) && run.status === "completed"
     && !turns.some((turn: Turn): boolean => turn.run === run.id) && now - Date.parse(run.updated_at) > FINISHED_GRACE_MS);
 }
 
-export function newDraftThreadId(now: number): string {
+export function makeDraftThreadId(now: number): string {
   return now.toString(36);
 }
 
 // 주소에서 온 값이 파일 경로와 실행 입력에 들어가므로 다른 모양은 받지 않는다.
-const THREAD_ID: RegExp = /^[a-z0-9]{1,16}$/;
+const THREAD_ID_PATTERN: RegExp = /^[a-z0-9]{1,16}$/;
 
-export function draftThreadIdOf(param: string | null): string | null {
-  return param !== null && THREAD_ID.test(param) ? param : null;
+export function readDraftThreadId(param: string | null): string | null {
+  return param !== null && THREAD_ID_PATTERN.test(param) ? param : null;
 }

@@ -2,7 +2,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
 import { useGetWorkspaceRuns } from "@/features/dashboard/hooks/use-get-workspace-runs";
-import { DraftFilter, type DraftSummary, filterDrafts, summarizeDrafts } from "@/features/dashboard/utils/draft-threads";
+import { DraftFilter, type DraftSummary, filterDrafts, makeDraftSummaries } from "@/features/dashboard/utils/draft-threads";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { Thread } from "@/types/thread";
 
@@ -17,7 +17,7 @@ export interface PastDraftsView {
 export function usePastDrafts(currentThreadId: string): PastDraftsView {
   const threadsQuery: UseQueryResult<readonly Thread[], Error> = useGetDraftThreads();
   const runsQuery: UseQueryResult<readonly WorkflowRun[], Error> = useGetWorkspaceRuns();
-  const drafts: DraftSummary[] = filterDrafts(summarizeDrafts(threadsQuery.data ?? [], runsQuery.data ?? [], Date.now()), DraftFilter.OPEN)
+  const drafts: DraftSummary[] = filterDrafts(makeDraftSummaries(threadsQuery.data ?? [], runsQuery.data ?? [], Date.now()), DraftFilter.OPEN)
     .filter((summary: DraftSummary): boolean => summary.id !== currentThreadId);
   return { error: threadsQuery.error, drafts: drafts.slice(0, RECENT_DRAFTS), count: drafts.length };
 }

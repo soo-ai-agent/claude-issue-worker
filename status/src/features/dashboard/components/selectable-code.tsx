@@ -2,7 +2,7 @@ import { Fragment, type JSX, type KeyboardEvent, type MouseEvent, type RefObject
 
 import { Button } from "@/components/ui/button";
 import { CodeRequestForm, type FormFocus } from "@/features/dashboard/components/code-request-form";
-import { type CodeRow, codeOfRange, rangeAfterPick } from "@/features/dashboard/utils/code-request";
+import { type CodeRow, getCodeInRange, getPickedRange } from "@/features/dashboard/utils/code-request";
 import { type LineRange, rangeLabel, rangeParam } from "@/utils/line-range";
 import type { IssueDetail } from "@/types/issue-detail";
 import styles from "@/components/ui/selectable-code.module.css";
@@ -22,13 +22,13 @@ export function SelectableCode({ detail, path, base, rows, label, range, onRange
   const [openedBy, setOpenedBy] = useState<FormFocus>("field");
   const numberRefs: RefObject<Map<number, HTMLButtonElement>> = useRef<Map<number, HTMLButtonElement>>(new Map());
   const canPick: boolean = detail.issue.state === "open";
-  const hasLine = (line: number): boolean => rows.some((row: CodeRow): boolean => row.line === line);
+  const hasLine = (line: number): boolean => rows.some((row: CodeRow): boolean => row.lineNumber === line);
   const shown: LineRange | null = range !== null && hasLine(range.start) && hasLine(range.end) ? range : null;
-  const tabLine: number | null = shown?.start ?? rows.find((row: CodeRow): boolean => row.line !== null)?.line ?? null;
+  const tabLine: number | null = shown?.start ?? rows.find((row: CodeRow): boolean => row.lineNumber !== null)?.lineNumber ?? null;
 
   function pick(event: MouseEvent<HTMLButtonElement>, line: number): void {
     setOpenedBy("field");
-    onRangeChange(rangeAfterPick(shown, line, event.shiftKey));
+    onRangeChange(getPickedRange(shown, line, event.shiftKey));
   }
 
   function keepNumber(index: number, button: HTMLButtonElement | null): void {
@@ -40,7 +40,7 @@ export function SelectableCode({ detail, path, base, rows, label, range, onRange
   }
 
   function close(): void {
-    const startIndex: number = rows.findIndex((row: CodeRow): boolean => row.line === shown?.start);
+    const startIndex: number = rows.findIndex((row: CodeRow): boolean => row.lineNumber === shown?.start);
     onRangeChange(null);
     numberRefs.current.get(startIndex)?.focus();
   }
@@ -77,31 +77,31 @@ export function SelectableCode({ detail, path, base, rows, label, range, onRange
         ? <p className={styles.missing} role="status">그 뒤로 코드가 바뀌어 {rangeLabel(range)}을 찾지 못했어요. 지금 코드에서 다시 골라 주세요.</p>
         : null}
       {rows.map((row: CodeRow, index: number): JSX.Element => {
-        const isPicked: boolean = shown !== null && row.line !== null && row.line >= shown.start && row.line <= shown.end;
+        const isPicked: boolean = shown !== null && row.lineNumber !== null && row.lineNumber >= shown.start && row.lineNumber <= shown.end;
         return (
           <Fragment key={index}>
             <div className={styles.row} data-diff={row.kind} data-picked={isPicked ? "" : undefined}>
-              {row.line === null || !canPick
+              {row.lineNumber === null || !canPick
                 ? (
-                  <span className={styles.number} data-line={row.line ?? undefined}>{row.line}</span>
+                  <span className={styles.number} data-line={row.lineNumber ?? undefined}>{row.lineNumber}</span>
                 )
                 : (
                   <Button
                     ref={(button: HTMLButtonElement | null): void => keepNumber(index, button)}
                     className={styles.number}
-                    data-line={row.line}
-                    tabIndex={row.line === tabLine ? 0 : -1}
-                    aria-label={`${row.line}번째 줄 고르기`}
+                    data-line={row.lineNumber}
+                    tabIndex={row.lineNumber === tabLine ? 0 : -1}
+                    aria-label={`${row.lineNumber}번째 줄 고르기`}
                     aria-pressed={isPicked}
-                    onClick={(event: MouseEvent<HTMLButtonElement>): void => pick(event, row.line ?? 0)}
+                    onClick={(event: MouseEvent<HTMLButtonElement>): void => pick(event, row.lineNumber ?? 0)}
                     onKeyDown={(event: KeyboardEvent<HTMLButtonElement>): void => moveByArrow(event, index)}
                   >
-                    {row.line}
+                    {row.lineNumber}
                   </Button>
                 )}
-              <span className={styles.text}>{row.text}</span>
+              <span className={styles.text}>{row.shownText}</span>
             </div>
-            {shown !== null && row.line === shown.end
+            {shown !== null && row.lineNumber === shown.end
               ? (
                 <CodeRequestForm
                   key={rangeParam(shown)}
@@ -109,7 +109,7 @@ export function SelectableCode({ detail, path, base, rows, label, range, onRange
                   path={path}
                   range={shown}
                   base={base}
-                  lines={codeOfRange(rows, shown)}
+                  lines={getCodeInRange(rows, shown)}
                   text={text}
                   onTextChange={setText}
                   focus={openedBy}

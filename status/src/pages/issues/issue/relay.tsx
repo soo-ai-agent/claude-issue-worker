@@ -5,7 +5,7 @@ import { IssueRelay } from "@/features/dashboard/components/issue/issue-relay";
 import type { LogFinder } from "@/features/dashboard/types/log-finder";
 import { latestLogByRun, runIdOf } from "@/features/logs/utils/logs";
 
-const LOG_FINDER: LogFinder = { latestLogByRun: latestLogByRun, runIdOf: runIdOf };
+const LOG_FINDER: LogFinder = { getLatestLogByRun: latestLogByRun, findRunIdInText: runIdOf };
 
 export function IssueRelayRoute(): JSX.Element {
   const params: Readonly<Params<string>> = useParams();

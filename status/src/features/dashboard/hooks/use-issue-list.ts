@@ -5,9 +5,9 @@ import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import type { IssueRowView } from "@/features/dashboard/types/issue-row-view";
 import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { issueRowOf } from "@/features/dashboard/utils/issue-row";
-import type { PersonGuideOfDetail } from "@/features/dashboard/utils/person";
-import { createCards, pullRequestsWithoutCard } from "@/features/dashboard/utils/stage";
+import { makeIssueRow } from "@/features/dashboard/utils/issue-row";
+import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
+import { makeIssueCards, getPullRequestsWithoutCard } from "@/features/dashboard/utils/stage";
 import type { Board } from "@/types/board";
 import type { Issue } from "@/types/github/issue";
 import type { PullRequest } from "@/types/github/pull-request";
@@ -27,7 +27,7 @@ export type IssueListView =
 
 export function useIssueList(): IssueListView {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
-  const persons: ReadonlyMap<number, PersonGuideOfDetail> = usePersonGuides();
+  const persons: ReadonlyMap<number, PersonGuideWithReason> = usePersonGuides();
   const changeIssue: ChangeIssue = useChangeIssue();
   const closing: UseMutationResult<Issue, Error, number> = changeIssue.close;
 
@@ -41,12 +41,12 @@ export function useIssueList(): IssueListView {
   if (boardQuery.isLoadingError) {
     return { status: "error", error: boardQuery.error };
   }
-  const cards: IssueCard[] = createCards(boardQuery.data);
+  const cards: IssueCard[] = makeIssueCards(boardQuery.data);
   return {
     status: "success",
     isRefetchError: boardQuery.isRefetchError,
-    rows: cards.map((card: IssueCard): IssueRowView => issueRowOf(card, persons.get(card.issue.number)?.guide ?? null)),
-    loosePullRequests: pullRequestsWithoutCard(boardQuery.data.pullRequests, cards),
+    rows: cards.map((card: IssueCard): IssueRowView => makeIssueRow(card, persons.get(card.issue.number)?.guide ?? null)),
+    loosePullRequests: getPullRequestsWithoutCard(boardQuery.data.pullRequests, cards),
     isClosing: closing.isPending,
     closeError: closing.error,
     closeIssue: closeIssue,

@@ -5,7 +5,7 @@ export interface DraftConversationView {
   readonly turnRows: readonly DraftTurnRow[];
   readonly waitingPrompt: string | null;
   readonly isQueued: boolean;
-  readonly lostRuns: readonly WorkflowRun[];
+  readonly runsWithoutReply: readonly WorkflowRun[];
   readonly isEmpty: boolean;
   readonly isBusy: boolean;
   readonly message: string;

@@ -4,7 +4,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import type { EngineLabel, Handoff } from "@/config/engine";
 import { CodeText } from "@/features/dashboard/components/how/code-text";
 import { TONE_BY_LABEL } from "@/features/dashboard/utils/label-tone";
-import { roleName } from "@/features/dashboard/utils/role-name";
+import { getRoleName } from "@/features/dashboard/utils/role-name";
 import styles from "./how.module.css";
 
 export function RoleHandoff({ handoff }: { readonly handoff: Handoff }): JSX.Element {
@@ -18,7 +18,7 @@ export function RoleHandoff({ handoff }: { readonly handoff: Handoff }): JSX.Ele
         : handoff.labels.map((label: EngineLabel): JSX.Element => <StatusBadge key={label} tone={TONE_BY_LABEL[label]} label={label} />)}
       <span aria-hidden="true">→</span>
       <span className="sr-only">다음:</span>
-      <strong>{roleName(handoff.next)}</strong>
+      <strong>{getRoleName(handoff.next)}</strong>
     </li>
   );
 }

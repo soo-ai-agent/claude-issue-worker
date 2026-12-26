@@ -8,10 +8,10 @@ import styles from "./timeline-list.module.css";
 
 export function TimelineMarkerGroup({ marker, laneName }: { readonly marker: TimelineMarkerView; readonly laneName: string }): JSX.Element {
   const popoverId: string = useId();
-  const summary: string = `${clockText(marker.events[0].at)}부터 기록 ${marker.events.length}개`;
+  const summary: string = `${clockText(marker.events[0].time)}부터 기록 ${marker.events.length}개`;
   return (
     <>
-      <Button className={styles.group} style={{ left: marker.left }} title={summary} aria-label={`${summary} 보기`} popoverTarget={popoverId}>
+      <Button className={styles.group} style={{ left: marker.leftPercent }} title={summary} aria-label={`${summary} 보기`} popoverTarget={popoverId}>
         {marker.events.length}
       </Button>
       <div id={popoverId} className={styles.popover} popover="auto" aria-label={`${laneName} ${summary}`}>
@@ -21,10 +21,10 @@ export function TimelineMarkerGroup({ marker, laneName }: { readonly marker: Tim
         </div>
         <ul className={styles.popoverList}>
           {marker.events.map((event: TimelineEvent): JSX.Element => (
-            <li key={`${event.at} ${event.url} ${event.text}`}>
+            <li key={`${event.time} ${event.url} ${event.text}`}>
               <a className={styles.popoverItem} href={event.url}>
                 <span className={styles.legendDot} data-actor={event.actor} aria-hidden="true" />
-                <span className={styles.popoverTime}>{clockText(event.at)}</span>
+                <span className={styles.popoverTime}>{clockText(event.time)}</span>
                 <span className={styles.popoverActor}>{event.actor}</span>
                 <span className={styles.popoverText}>{event.text}</span>
               </a>

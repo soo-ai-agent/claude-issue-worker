@@ -4,7 +4,7 @@ import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import type { FlowColumnView } from "@/features/dashboard/types/flow-column-view";
 import { Stage } from "@/features/dashboard/types/stage";
 import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { FLOW_STAGES, createCards } from "@/features/dashboard/utils/stage";
+import { FLOW_STAGES, makeIssueCards } from "@/features/dashboard/utils/stage";
 import type { Board } from "@/types/board";
 
 const RECENT_CLOSED_COUNT: number = 3;
@@ -17,7 +17,7 @@ export type FlowBoardView =
 
 function columnOf(stage: Stage, cards: readonly IssueCard[]): FlowColumnView {
   const stageCards: IssueCard[] = cards.filter((card: IssueCard): boolean => card.state.stage === stage);
-  return { stage: stage, count: stageCards.length, cards: stage === Stage.CLOSED ? stageCards.slice(0, RECENT_CLOSED_COUNT) : stageCards };
+  return { stage: stage, totalCount: stageCards.length, cards: stage === Stage.CLOSED ? stageCards.slice(0, RECENT_CLOSED_COUNT) : stageCards };
 }
 
 export function useFlowBoard(): FlowBoardView {
@@ -28,7 +28,7 @@ export function useFlowBoard(): FlowBoardView {
   if (boardQuery.isLoadingError) {
     return { status: "error", error: boardQuery.error };
   }
-  const cards: IssueCard[] = createCards(boardQuery.data);
+  const cards: IssueCard[] = makeIssueCards(boardQuery.data);
   return {
     status: "success",
     isRefetchError: boardQuery.isRefetchError,

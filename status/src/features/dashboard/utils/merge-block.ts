@@ -31,7 +31,7 @@ export function findMergeBlock(pullRequest: PullRequest, checks: readonly CheckR
 const REVIEW_MARK: RegExp = /^<!-- claude-review sha=([0-9a-f]{40}) -->/m;
 
 // ponytail: 표식을 누가 썼는지 보지 않으므로 경고에만 쓰고 병합을 푸는 데는 쓰지 않는다.
-export function reviewedShaOf(comments: readonly { readonly body: string }[]): string | null {
+export function findReviewedSha(comments: readonly { readonly body: string }[]): string | null {
   for (let index: number = comments.length - 1; index >= 0; index -= 1) {
     const found: RegExpExecArray | null = REVIEW_MARK.exec(comments[index].body);
     if (found !== null) {
@@ -41,11 +41,11 @@ export function reviewedShaOf(comments: readonly { readonly body: string }[]): s
   return null;
 }
 
-export function unreviewedHeadOf(pullRequest: PullRequest | null, comments: readonly { readonly body: string }[]): string | null {
+export function findUnreviewedSha(pullRequest: PullRequest | null, comments: readonly { readonly body: string }[]): string | null {
   if (pullRequest === null || pullRequest.state !== "open") {
     return null;
   }
   const looksPassed: boolean = pullRequest.labels.some((label: Label): boolean => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI);
-  const reviewed: string | null = reviewedShaOf(comments);
-  return looksPassed && reviewed !== null && reviewed !== pullRequest.head.sha ? pullRequest.head.sha : null;
+  const reviewedSha: string | null = findReviewedSha(comments);
+  return looksPassed && reviewedSha !== null && reviewedSha !== pullRequest.head.sha ? pullRequest.head.sha : null;
 }

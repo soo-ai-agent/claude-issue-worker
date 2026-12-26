@@ -4,8 +4,8 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
 import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
-import { toneOfStage } from "@/features/dashboard/utils/status-tone";
-import { laneKeyText } from "@/features/dashboard/utils/timeline-chart";
+import { getStageTone } from "@/features/dashboard/utils/status-tone";
+import { getLaneName } from "@/features/dashboard/utils/timeline-chart";
 import styles from "./timeline-list.module.css";
 
 export function TimelineLaneLabel({ lane }: { readonly lane: TimelineLane }): JSX.Element {
@@ -13,7 +13,7 @@ export function TimelineLaneLabel({ lane }: { readonly lane: TimelineLane }): JS
     const last: TimelineEvent = lane.events[lane.events.length - 1];
     return (
       <span className={styles.label}>
-        <span className={styles.key}>{laneKeyText(lane)}</span>
+        <span className={styles.key}>{getLaneName(lane)}</span>
         <span className={styles.lastText} title={last.text}>{last.text}</span>
       </span>
     );
@@ -22,7 +22,7 @@ export function TimelineLaneLabel({ lane }: { readonly lane: TimelineLane }): JS
     <span className={styles.label}>
       <span className={styles.key}>{lane.key}</span>
       <span className={styles.title}>{lane.card.issue.title}</span>
-      <StatusBadge tone={toneOfStage(lane.card.state)} label={STAGE_TEXT[lane.card.state.stage]} />
+      <StatusBadge tone={getStageTone(lane.card.state)} label={STAGE_TEXT[lane.card.state.stage]} />
     </span>
   );
 }

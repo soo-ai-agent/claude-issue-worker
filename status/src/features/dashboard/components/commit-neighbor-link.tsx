@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { issuePath } from "@/config/paths";
-import { subjectOfCommit } from "@/features/dashboard/utils/commits";
+import { getCommitSubject } from "@/features/dashboard/utils/commits";
 import type { Commit } from "@/types/github/commit";
 import styles from "@/features/dashboard/components/commit-page.module.css";
 
@@ -19,7 +19,7 @@ export function CommitNeighborLink({ issueNumber, neighbor, label }: CommitNeigh
   return (
     <Link to={issuePath(issueNumber, `commits/${neighbor.sha}`)}>
       <span className={styles.neighborLabel}>{label}</span>
-      <span className="data">{subjectOfCommit(neighbor)}</span>
+      <span className="data">{getCommitSubject(neighbor)}</span>
     </Link>
   );
 }

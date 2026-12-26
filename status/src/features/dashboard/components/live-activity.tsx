@@ -55,7 +55,7 @@ export function LiveActivity({ comment, run, label = "활동" }: LiveActivityPro
         {view.lines.length === 0
           ? <div className={styles.muted}>{isRunning ? "막 시작했어요. 곧 한 일이 나와요." : "남은 기록이 없어요."}</div>
           : view.lines.map((line: ActivityLineView): JSX.Element => (
-            <div key={line.key} className={styles.line} data-kind={line.kind ?? undefined} title={line.text}>{line.text}</div>
+            <div key={line.lineNumber} className={styles.line} data-kind={line.kind ?? undefined} title={line.text}>{line.text}</div>
           ))}
       </div>
       {view.logUrl === null

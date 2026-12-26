@@ -5,7 +5,7 @@ import type { Turn } from "@/types/turn";
 import { TurnState } from "@/types/turn-state";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 
-import { DraftState, summarizeDrafts } from "./draft-threads";
+import { DraftState, makeDraftSummaries } from "./draft-threads";
 
 const NOW: number = Date.parse("2026-01-01T00:10:00Z");
 const DRAFT: string = "<issue>\n# 배송비 추가\n## 완료 기준\n- [ ] 0원은 0\n- [ ] 5만 원 이상은 무료\n</issue>";
@@ -23,7 +23,7 @@ test("대화마다 상태와 이름, 완료 기준 수를 정하고 최근 순�
     id: 9, name: "claude-workspace", path: "", display_title: "claude-workspace _issue-draft/q", status: "queued",
     conclusion: null, run_started_at: "", updated_at: "", html_url: "",
   }];
-  const summaries = summarizeDrafts([
+  const summaries = makeDraftSummaries([
     thread("asking", [turn(1, TurnState.DONE, "무엇을 할까요?")]),
     thread("ready", [turn(2, TurnState.DONE, DRAFT, "2026-01-01T00:05:00Z")]),
     thread("filed", [turn(3, TurnState.DONE, DRAFT)], 12),
@@ -34,11 +34,11 @@ test("대화마다 상태와 이름, 완료 기준 수를 정하고 최근 순�
   expect(summaries.map((s) => [s.id, s.state])).toEqual([
     ["ready", DraftState.READY],
     ["asking", DraftState.ASKING],
-    ["filed", DraftState.FILED],
+    ["filed", DraftState.HAS_ISSUE],
     ["stopped", DraftState.STOPPED],
     ["q", DraftState.ANSWERING],
   ]);
-  expect(summaries[0]).toMatchObject({ label: "배송비 추가", checklist: 2, turns: 1, issue: null });
+  expect(summaries[0]).toMatchObject({ label: "배송비 추가", checklistCount: 2, turnCount: 1, issueNumber: null });
   expect(summaries[1].label).toBe("배송비 넣어 주세요");
-  expect(summaries[2].issue).toBe(12);
+  expect(summaries[2].issueNumber).toBe(12);
 });

@@ -1,6 +1,6 @@
 import type { LogFile } from "@/types/log-file";
 
 export interface LogFinder {
-  readonly latestLogByRun: (files: readonly LogFile[]) => Map<number, LogFile>;
-  readonly runIdOf: (text: string | null) => number | null;
+  readonly getLatestLogByRun: (files: readonly LogFile[]) => Map<number, LogFile>;
+  readonly findRunIdInText: (text: string | null) => number | null;
 }

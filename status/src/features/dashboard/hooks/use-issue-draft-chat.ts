@@ -10,10 +10,10 @@ import { BodyMode } from "@/features/dashboard/types/body-mode";
 import type { DraftConversationView } from "@/features/dashboard/types/draft-conversation-view";
 import type { DraftEditorView } from "@/features/dashboard/types/draft-editor-view";
 import type { DraftTurnRow } from "@/features/dashboard/types/draft-turn-row";
-import { doneChecklist } from "@/features/dashboard/utils/checklist";
-import { busyDraftRun, isAnsweringDraft, isStoppedDraftTurn, lostDraftRuns } from "@/features/dashboard/utils/draft-run";
+import { readChecklist } from "@/features/dashboard/utils/checklist";
+import { findUnfinishedDraftRun, isAnsweringDraft, isStoppedDraftTurn, getRunsWithoutReply } from "@/features/dashboard/utils/draft-run";
 import { isOldWorkflowError } from "@/features/dashboard/utils/draft-send-error";
-import { type IssueDraft, type ReceivedDraft, lastDraftOfTurns, withCurrentDraft } from "@/features/dashboard/utils/issue-draft";
+import { type IssueDraft, type ReceivedDraft, findLastDraft, addCurrentDraft } from "@/features/dashboard/utils/issue-draft";
 import type { NewIssue } from "@/types/new-issue";
 import type { Issue } from "@/types/github/issue";
 import type { WorkflowRun } from "@/types/github/workflow-run";
@@ -49,22 +49,22 @@ export function useIssueDraftChat(threadId: string, isSaved: boolean, onStarted:
   const turns: readonly Turn[] = threadQuery.data?.turns ?? [];
   const runs: readonly WorkflowRun[] = runsQuery.data ?? [];
   const now: number = Date.now();
-  const lostRuns: WorkflowRun[] = lostDraftRuns(runs, threadId, turns, now);
+  const lostRuns: WorkflowRun[] = getRunsWithoutReply(runs, threadId, turns, now);
   // 그리는 중에 앞 값과 견줘 바꾼다 https://react.dev/reference/react/useState#storing-information-from-previous-renders
   if (waiting !== null && (turns.length > waiting.turns || lostRuns.length > waiting.lost)) {
     setWaiting(null);
   }
-  const queued: WorkflowRun | null = waiting === null ? busyDraftRun(runs, threadId) : null;
+  const queued: WorkflowRun | null = waiting === null ? findUnfinishedDraftRun(runs, threadId) : null;
   const isBusy: boolean = waiting !== null || queued !== null || isAnsweringDraft(turns, runs, now);
 
-  const received: ReceivedDraft | null = lastDraftOfTurns(turns);
-  if (received !== null && received.run !== appliedRun) {
-    setAppliedRun(received.run);
+  const received: ReceivedDraft | null = findLastDraft(turns);
+  if (received !== null && received.runId !== appliedRun) {
+    setAppliedRun(received.runId);
     setTitle(received.draft.title);
     setBody(received.draft.body);
     setBodyMode(BodyMode.PREVIEW);
   }
-  const checklistCount: number = doneChecklist(body).length;
+  const checklistCount: number = readChecklist(body).length;
   const canSend: boolean = message.trim() !== "" && !isBusy && !sending.isPending;
 
   function send(): void {
@@ -81,7 +81,7 @@ export function useIssueDraftChat(threadId: string, isSaved: boolean, onStarted:
     sending.mutate({
       workspace: { name: ISSUE_DRAFT_WORKSPACE, branch: `claude-draft/${threadId}`, folder: "" },
       threadId: threadId,
-      prompt: withCurrentDraft(prompt, draft),
+      prompt: addCurrentDraft(prompt, draft),
       mode: "issue-draft",
     }, {
       onError: (): void => {
@@ -105,7 +105,7 @@ export function useIssueDraftChat(threadId: string, isSaved: boolean, onStarted:
       turnRows: turns.map((turn: Turn): DraftTurnRow => ({ turn: turn, isStopped: isStoppedDraftTurn(turn, runs, now) })),
       waitingPrompt: waiting?.prompt ?? null,
       isQueued: queued !== null && turns.at(-1)?.state !== TurnState.RUNNING,
-      lostRuns: lostRuns,
+      runsWithoutReply: lostRuns,
       isEmpty: turns.length === 0 && waiting === null && queued === null && lostRuns.length === 0 && !(isSaved && threadQuery.isPending),
       isBusy: isBusy,
       message: message,
@@ -125,12 +125,12 @@ export function useIssueDraftChat(threadId: string, isSaved: boolean, onStarted:
       changeBodyMode: setBodyMode,
       isReady: title.trim() !== "" && checklistCount > 0,
       checklistCount: checklistCount,
-      receivedAt: received?.at ?? null,
+      receivedAt: received?.receivedAt ?? null,
       isBusy: isBusy,
-      isFiling: filing.isPending,
-      filedIssue: filing.data ?? null,
-      fileError: filing.error,
-      file: file,
+      isCreatingIssue: filing.isPending,
+      createdIssue: filing.data ?? null,
+      createError: filing.error,
+      createIssue: file,
     },
   };
 }

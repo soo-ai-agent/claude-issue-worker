@@ -5,9 +5,9 @@ import { Stage } from "@/features/dashboard/types/stage";
 import type { StageState } from "@/features/dashboard/types/stage-state";
 import { Progress } from "@/features/dashboard/types/progress";
 import type { WorkRound } from "@/features/dashboard/types/work-round";
-import { tasksOfPlan } from "@/features/dashboard/utils/checklist";
-import { pullRequestNumbers, stageOfDetail, testRunsOfIssue } from "@/features/dashboard/utils/stage";
-import { isPlanComment, workRounds } from "@/features/dashboard/utils/work-rounds";
+import { readPlanTasks } from "@/features/dashboard/utils/checklist";
+import { getPullRequestNumbers, getDetailStage, getIssueTestRuns } from "@/features/dashboard/utils/stage";
+import { isPlanComment, makeWorkRounds } from "@/features/dashboard/utils/work-rounds";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { Comment } from "@/types/github/comment";
 import type { WorkflowRun } from "@/types/github/workflow-run";
@@ -21,13 +21,13 @@ export function useIssueWork(issueNumber: number): IssueWorkView {
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }
-  const state: StageState = stageOfDetail(detailQuery.data);
+  const state: StageState = getDetailStage(detailQuery.data);
   const workerIsRunning: boolean = state.progress === Progress.RUNNING && state.stage === Stage.WORK;
-  const testRuns: WorkflowRun[] = testRunsOfIssue(detailQuery.data.runs, detailQuery.data.issue.number, pullRequestNumbers(detailQuery.data.pullRequest));
+  const testRuns: WorkflowRun[] = getIssueTestRuns(detailQuery.data.runs, detailQuery.data.issue.number, getPullRequestNumbers(detailQuery.data.pullRequest));
   const lastPlan: Comment | null = detailQuery.data.comments.findLast(isPlanComment) ?? null;
-  const rounds: WorkRound[] = workRounds(
+  const rounds: WorkRound[] = makeWorkRounds(
     detailQuery.data.commits,
-    lastPlan === null ? [] : tasksOfPlan(lastPlan.body),
+    lastPlan === null ? [] : readPlanTasks(lastPlan.body),
     detailQuery.data.pullRequestComments,
     testRuns,
     workerIsRunning,

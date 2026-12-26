@@ -3,7 +3,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { runUrl } from "@/config/dashboard";
 import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
 import type { DraftTurnRow } from "@/features/dashboard/types/draft-turn-row";
-import { chatTextOfReply, draftOfReply, spokenPart } from "@/features/dashboard/utils/issue-draft";
+import { removeDraftFromReply, findDraftInReply, removeCurrentDraft } from "@/features/dashboard/utils/issue-draft";
 import { TurnState } from "@/types/turn-state";
 
 export interface TurnMessagesView {
@@ -19,9 +19,9 @@ export function useTurnMessages(row: DraftTurnRow): TurnMessagesView {
   const isRunning: boolean = row.turn.state === TurnState.RUNNING && !row.isStopped;
   const jobUrlQuery: UseQueryResult<string, Error> = useGetJobUrl(isRunning ? row.turn.run : null);
   return {
-    prompt: spokenPart(row.turn.prompt),
-    reply: chatTextOfReply(row.turn.reply),
-    hasDraft: draftOfReply(row.turn.reply) !== null,
+    prompt: removeCurrentDraft(row.turn.prompt),
+    reply: removeDraftFromReply(row.turn.reply),
+    hasDraft: findDraftInReply(row.turn.reply) !== null,
     isRunning: isRunning,
     lastActivity: row.turn.activity.trim().split("\n").at(-1) ?? "",
     liveLogUrl: jobUrlQuery.data ?? runUrl(row.turn.run),

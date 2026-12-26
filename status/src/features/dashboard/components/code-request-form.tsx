@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { branchOfIssue } from "@/config/dashboard";
 import { NEW_ISSUE_PATH, filesPath, issuePath } from "@/config/paths";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
-import { type Excerpt, REQUEST_TEXT_MAX, buildCodeRequest, excerptOf } from "@/features/dashboard/utils/code-request";
-import { afterCodeRequestText, codeRequestBlock } from "@/features/dashboard/utils/code-request-status";
+import { type ShortCode, REQUEST_TEXT_MAX, buildCodeRequest, makeShortCode } from "@/features/dashboard/utils/code-request";
+import { getTextAfterRequest, findCodeRequestBlock } from "@/features/dashboard/utils/code-request-status";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { Comment } from "@/types/github/comment";
 import { type LineRange, rangeLabel } from "@/utils/line-range";
@@ -38,8 +38,8 @@ export function CodeRequestForm({ detail, path, range, base, lines, text, onText
   const fieldRef: RefObject<HTMLTextAreaElement | null> = useRef<HTMLTextAreaElement>(null);
   const upRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
   const downRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
-  const excerpt: Excerpt = excerptOf(lines);
-  const blocked: string | null = codeRequestBlock(detail);
+  const excerpt: ShortCode = makeShortCode(lines);
+  const blocked: string | null = findCodeRequestBlock(detail);
 
   // focus 만 바뀌었을 때 포커스를 옮기지 않으려고 가장 최근 값을 ref 로 읽는다
   const focusRef: RefObject<FormFocus> = useRef<FormFocus>(focus);
@@ -55,7 +55,7 @@ export function CodeRequestForm({ detail, path, range, base, lines, text, onText
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     create.mutate(
-      buildCodeRequest({ path: path, range: range, base: base, lines: lines, text: text }),
+      buildCodeRequest({ path: path, range: range, baseCommit: base, codeLines: lines, text: text }),
       { onSuccess: (): void => onTextChange("") },
     );
   }
@@ -71,7 +71,7 @@ export function CodeRequestForm({ detail, path, range, base, lines, text, onText
     return (
       <div className={styles.box} role="group" aria-label="코드 수정 요청" onKeyDown={closeOnEscape}>
         <p ref={noticeRef} className={styles.sent} tabIndex={-1} role="status">
-          요청을 남겼어요. {afterCodeRequestText(detail)} 고친 내용은 「커밋」 탭에 올라와요.
+          요청을 남겼어요. {getTextAfterRequest(detail)} 고친 내용은 「커밋」 탭에 올라와요.
         </p>
         <div className={styles.actions}>
           <Link className="button" to={filesPath(branchOfIssue(issueNumber))} onClick={onClose}>보낸 요청 보기</Link>
@@ -103,7 +103,7 @@ export function CodeRequestForm({ detail, path, range, base, lines, text, onText
           </span>
         </p>
         <pre className={styles.preview} tabIndex={0} role="group" aria-label="고른 코드 미리보기">{excerpt.lines.join("\n")}</pre>
-        {excerpt.omitted === 0
+        {excerpt.removedLineCount === 0
           ? null
           : <p className={styles.hint}>고른 코드가 길어 요청에는 앞뒤만 실어요. Claude 는 파일에서 {rangeLabel(range)} 전체를 읽어요.</p>}
         <label htmlFor={fieldId}>어떻게 고치면 좋을까요?</label>

@@ -5,8 +5,8 @@ import { runUrl } from "@/config/dashboard";
 import { useGetComment } from "@/features/dashboard/hooks/use-get-comment";
 import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
 import type { ActivityLineView } from "@/features/dashboard/types/activity-line-view";
-import { plainActivityLine } from "@/features/dashboard/utils/activity-line";
-import { activityLines, activityMark } from "@/features/dashboard/utils/work-rounds";
+import { removeActivityMarkdown } from "@/features/dashboard/utils/activity-line";
+import { getActivityLines, findActivityMark } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github/comment";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 
@@ -32,11 +32,11 @@ function kindOfLine(line: string): string | null {
 
 // 엔진은 마지막 줄들만 남기므로, 처음부터 센 번호를 key 로 써야 화면 낭독기가 새 줄만 읽는다
 function keyedLines(comment: Comment): ActivityLineView[] {
-  const lines: string[] = activityLines(comment);
-  const first: number = (activityMark(comment)?.total ?? lines.length) - lines.length;
+  const lines: string[] = getActivityLines(comment);
+  const first: number = (findActivityMark(comment)?.total ?? lines.length) - lines.length;
   return lines.map((line: string, index: number): ActivityLineView => {
-    const text: string = plainActivityLine(line);
-    return { key: first + index, text: text, kind: kindOfLine(text) };
+    const text: string = removeActivityMarkdown(line);
+    return { lineNumber: first + index, text: text, kind: kindOfLine(text) };
   });
 }
 

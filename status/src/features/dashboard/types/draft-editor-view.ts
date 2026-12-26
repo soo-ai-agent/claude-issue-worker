@@ -12,8 +12,8 @@ export interface DraftEditorView {
   readonly checklistCount: number;
   readonly receivedAt: string | null;
   readonly isBusy: boolean;
-  readonly isFiling: boolean;
-  readonly filedIssue: Issue | null;
-  readonly fileError: Error | null;
-  readonly file: () => void;
+  readonly isCreatingIssue: boolean;
+  readonly createdIssue: Issue | null;
+  readonly createError: Error | null;
+  readonly createIssue: () => void;
 }

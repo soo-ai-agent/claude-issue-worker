@@ -1,6 +1,6 @@
 export enum PersonCause {
   HALTED = "halted",
-  STALE = "stale",
+  WORKING_TOO_LONG = "stale",
   NOT_STARTED = "not-started",
   MERGE = "merge",
   LIMIT = "limit",

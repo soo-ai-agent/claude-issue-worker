@@ -2,7 +2,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useGetCommitFiles } from "@/features/dashboard/hooks/use-get-commit-files";
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import { bodyTextOfCommit, isBigCommit, neighborsOfCommit, subjectOfCommit, sumOfLines, taskOfCommit, typeLabelOfSubject } from "@/features/dashboard/utils/commits";
+import { getBodyWithoutTask, isBigCommit, getCommitsAround, getCommitSubject, countChangedLines, findTaskNumberText, getCommitTypeLabel } from "@/features/dashboard/utils/commits";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { Commit } from "@/types/github/commit";
 import type { CommitFile } from "@/types/github/commit-file";
@@ -42,8 +42,8 @@ export function useCommitPage(issueNumber: number, sha: string): CommitPageView 
   if (commit === null) {
     return { status: "pending" };
   }
-  const subject: string = subjectOfCommit(commit);
-  const neighbors: { previous?: Commit; next?: Commit } = neighborsOfCommit(detailQuery.data.commits, sha);
+  const subject: string = getCommitSubject(commit);
+  const neighbors: { previous?: Commit; next?: Commit } = getCommitsAround(detailQuery.data.commits, sha);
   const files: readonly CommitFile[] | null = filesQuery.data ?? null;
   return {
     status: "success",
@@ -51,17 +51,17 @@ export function useCommitPage(issueNumber: number, sha: string): CommitPageView 
     commit: commit,
     order: detailQuery.data.commits.indexOf(commit) + 1,
     subject: subject,
-    typeLabel: typeLabelOfSubject(subject),
-    task: taskOfCommit(commit.commit.message),
-    body: bodyTextOfCommit(commit.commit.message),
+    typeLabel: getCommitTypeLabel(subject),
+    task: findTaskNumberText(commit.commit.message),
+    body: getBodyWithoutTask(commit.commit.message),
     previous: neighbors.previous ?? null,
     next: neighbors.next ?? null,
     files: {
       isPending: filesQuery.isPending,
       error: filesQuery.isError ? filesQuery.error : null,
       files: files,
-      additions: files === null ? 0 : sumOfLines(files, "additions"),
-      deletions: files === null ? 0 : sumOfLines(files, "deletions"),
+      additions: files === null ? 0 : countChangedLines(files, "additions"),
+      deletions: files === null ? 0 : countChangedLines(files, "deletions"),
       isBig: files !== null && isBigCommit(files),
     },
   };

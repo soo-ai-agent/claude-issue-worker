@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
 import { useGetWorkspaceRuns } from "@/features/dashboard/hooks/use-get-workspace-runs";
-import { DraftFilter, DraftState, type DraftSummary, filterDrafts, summarizeDrafts } from "@/features/dashboard/utils/draft-threads";
+import { DraftFilter, DraftState, type DraftSummary, filterDrafts, makeDraftSummaries } from "@/features/dashboard/utils/draft-threads";
 import { deleteThread, threadsOptions } from "@/lib/github/workspace";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { Thread } from "@/types/thread";
@@ -83,7 +83,7 @@ export function useDraftList(): DraftListView {
     return { status: "error", error: threadsQuery.error };
   }
 
-  const all: DraftSummary[] = summarizeDrafts(threadsQuery.data, runsQuery.data ?? [], Date.now());
+  const all: DraftSummary[] = makeDraftSummaries(threadsQuery.data, runsQuery.data ?? [], Date.now());
   const shown: DraftSummary[] = filterDrafts(all, filter);
   // 답하는 중인 대화는 지워도 실행이 끝날 때 기록을 다시 써서 되살아난다
   const removable: DraftSummary[] = shown.filter((summary: DraftSummary): boolean => summary.state !== DraftState.ANSWERING);

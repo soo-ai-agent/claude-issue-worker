@@ -10,7 +10,7 @@ import type { IssueRowView } from "@/features/dashboard/types/issue-row-view";
 import { Stage } from "@/features/dashboard/types/stage";
 import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
-import { toneOfStage } from "@/features/dashboard/utils/status-tone";
+import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import type { Issue } from "@/types/github/issue";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import tableStyles from "@/components/ui/data-table.module.css";
@@ -24,7 +24,7 @@ export function IssueListRow({ row, onClose }: { readonly row: IssueRowView; rea
       <td className={tableStyles.wrap}>
         <Link className={tableStyles.title} to={issuePath(issue.number, "overview")}>{issue.title}</Link>
       </td>
-      <td><StatusBadge tone={toneOfStage(state)} label={STAGE_TEXT[state.stage]} /></td>
+      <td><StatusBadge tone={getStageTone(state)} label={STAGE_TEXT[state.stage]} /></td>
       <td className={`${tableStyles.wrap} ${styles.sentence}`}>{row.sentence ?? <NoValue />}</td>
       <td className={tableStyles.number}>
         {pullRequest === null

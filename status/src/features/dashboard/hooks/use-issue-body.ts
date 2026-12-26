@@ -2,7 +2,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import type { IssueChecklist } from "@/features/dashboard/types/issue-checklist";
-import { checklistOfIssue } from "@/features/dashboard/utils/issue-checklist";
+import { getIssueChecklist } from "@/features/dashboard/utils/issue-checklist";
 import type { IssueDetail } from "@/types/issue-detail";
 
 export type IssueBodyView =
@@ -18,6 +18,6 @@ export function useIssueBody(issueNumber: number): IssueBodyView {
     status: "success",
     isClosed: detailQuery.data.issue.state === "closed",
     body: (detailQuery.data.issue.body ?? "").trim(),
-    checklist: checklistOfIssue(detailQuery.data),
+    checklist: getIssueChecklist(detailQuery.data),
   };
 }

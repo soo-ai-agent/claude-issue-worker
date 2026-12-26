@@ -1,7 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import { commentsOfIssueAndPullRequest, isActivityComment, isStopComment } from "@/features/dashboard/utils/work-rounds";
+import { mergeAllComments, isActivityComment, isStopComment } from "@/features/dashboard/utils/work-rounds";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { Comment } from "@/types/github/comment";
 
@@ -21,6 +21,6 @@ export function useIssueActivity(issueNumber: number): IssueActivityView {
   return {
     status: "success",
     isClosed: detailQuery.data.issue.state === "closed",
-    comments: commentsOfIssueAndPullRequest(detailQuery.data).filter(isActivityOrStopComment).toReversed(),
+    comments: mergeAllComments(detailQuery.data).filter(isActivityOrStopComment).toReversed(),
   };
 }

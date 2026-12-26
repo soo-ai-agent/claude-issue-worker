@@ -10,7 +10,7 @@ const TONE_BY_PROGRESS: Record<Progress, StatusTone> = {
   [Progress.LIMITED]: StatusTone.WAITING,
 };
 
-export function toneOfStage(state: StageState): StatusTone {
+export function getStageTone(state: StageState): StatusTone {
   if (state.stage === Stage.CLOSED) {
     return StatusTone.IDLE;
   }

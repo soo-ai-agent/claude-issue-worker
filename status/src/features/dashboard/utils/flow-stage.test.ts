@@ -6,22 +6,22 @@ import { PersonCause } from "@/features/dashboard/types/person-cause";
 import { Progress } from "@/features/dashboard/types/progress";
 import type { Issue } from "@/types/github/issue";
 
-import { flowStageOf, stageCounts } from "./flow-stage";
+import { findFlowStage, countIssuesByStage } from "./flow-stage";
 
 function card(number: number, state: IssueCard["state"]): IssueCard {
   return { issue: { number: number, title: `이슈${number}` } as Issue, pullRequest: null, state: state };
 }
 
 test("주소의 단계 이름은 흐름에 있는 단계만 받는다", () => {
-  expect(flowStageOf("work")).toBe(Stage.WORK);
-  expect(flowStageOf("closed")).toBe(Stage.CLOSED);
-  expect(flowStageOf("person")).toBeNull();
-  expect(flowStageOf("없는단계")).toBeNull();
-  expect(flowStageOf(undefined)).toBeNull();
+  expect(findFlowStage("work")).toBe(Stage.WORK);
+  expect(findFlowStage("closed")).toBe(Stage.CLOSED);
+  expect(findFlowStage("person")).toBeNull();
+  expect(findFlowStage("없는단계")).toBeNull();
+  expect(findFlowStage(undefined)).toBeNull();
 });
 
 test("흐름 순서대로 단계마다 이슈 수를 세고, 흐름 밖 단계의 이슈는 세지 않는다", () => {
-  const counts = stageCounts([
+  const counts = countIssuesByStage([
     card(1, { progress: Progress.WAITING, stage: Stage.TEST }),
     card(2, { progress: Progress.WAITING, stage: Stage.TEST }),
     card(3, { progress: Progress.WAITING, stage: Stage.CLOSED }),

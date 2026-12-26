@@ -1,5 +1,5 @@
 import { COMMIT_MAX_LINES, COMMIT_TYPES, NO_COMMIT_TYPE } from "@/config/engine";
-import { bodyOfCommitMessage, TASK_LINE } from "@/features/dashboard/utils/checklist";
+import { getCommitBody, TASK_LINE } from "@/features/dashboard/utils/checklist";
 import type { Commit } from "@/types/github/commit";
 import type { CommitFile } from "@/types/github/commit-file";
 
@@ -13,24 +13,24 @@ export interface CommitGroup {
   readonly entries: readonly CommitEntry[];
 }
 
-const DOC: RegExp = /\.(md|txt)$/i;
+const DOC_FILE_NAME: RegExp = /\.(md|txt)$/i;
 
-export function subjectOfCommit(commit: Commit): string {
+export function getCommitSubject(commit: Commit): string {
   return commit.commit.message.split("\n")[0];
 }
 
-export function typeLabelOfSubject(subject: string): string {
+export function getCommitTypeLabel(subject: string): string {
   const type: string | undefined = /^([a-z]+)(?:\([^)]*\))?!?:/.exec(subject)?.[1];
   return COMMIT_TYPES.find(([name]: readonly [string, string]): boolean => name === type)?.[1] ?? NO_COMMIT_TYPE;
 }
 
-export function taskOfCommit(message: string): string | null {
-  const match: RegExpExecArray | null = TASK_LINE.exec(bodyOfCommitMessage(message));
+export function findTaskNumberText(message: string): string | null {
+  const match: RegExpExecArray | null = TASK_LINE.exec(getCommitBody(message));
   return match === null ? null : `${match[1]}/${match[2]}`;
 }
 
-export function bodyTextOfCommit(message: string): string {
-  return bodyOfCommitMessage(message).replace(TASK_LINE, "").replace(/\n{3,}/g, "\n\n").trim();
+export function getBodyWithoutTask(message: string): string {
+  return getCommitBody(message).replace(TASK_LINE, "").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 export function findCommit(commits: readonly Commit[], sha: string): Commit | undefined {
@@ -44,14 +44,14 @@ export function groupCommits(commits: readonly Commit[]): CommitGroup[] {
   return labels
     .map((label: string): CommitGroup => ({
       label: label,
-      entries: entries.filter((entry: CommitEntry): boolean => typeLabelOfSubject(subjectOfCommit(entry.commit)) === label),
+      entries: entries.filter((entry: CommitEntry): boolean => getCommitTypeLabel(getCommitSubject(entry.commit)) === label),
     }))
     .filter((group: CommitGroup): boolean => group.entries.length > 0);
 }
 
 export function isBigCommit(files: readonly CommitFile[]): boolean {
   const codeLines: number = files
-    .filter((file: CommitFile): boolean => !DOC.test(file.filename))
+    .filter((file: CommitFile): boolean => !DOC_FILE_NAME.test(file.filename))
     .reduce((total: number, file: CommitFile): number => total + file.additions + file.deletions, 0);
   return codeLines > COMMIT_MAX_LINES;
 }
@@ -60,11 +60,11 @@ export function hasNoChangedLines(file: CommitFile): boolean {
   return file.patch === undefined && file.additions + file.deletions === 0;
 }
 
-export function neighborsOfCommit(commits: readonly Commit[], sha: string): { previous?: Commit; next?: Commit } {
+export function getCommitsAround(commits: readonly Commit[], sha: string): { previous?: Commit; next?: Commit } {
   const index: number = commits.findIndex((commit: Commit): boolean => commit.sha === sha);
   return index === -1 ? {} : { previous: commits[index - 1], next: commits[index + 1] };
 }
 
-export function sumOfLines(files: readonly CommitFile[], key: "additions" | "deletions"): number {
+export function countChangedLines(files: readonly CommitFile[], key: "additions" | "deletions"): number {
   return files.reduce((total: number, file: CommitFile): number => total + file[key], 0);
 }

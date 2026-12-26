@@ -39,7 +39,7 @@ export function TimelineChart({ events, cards }: { readonly events: readonly Tim
           <div className={styles.header}>
             <span className={styles.headerLabel}>이슈·PR</span>
             <div className={styles.axis}>
-              {view.columns.map((column: TimelineColumn): JSX.Element => <span key={column.start} className={styles.tick} style={{ left: column.left }}>{column.text}</span>)}
+              {view.columns.map((column: TimelineColumn): JSX.Element => <span key={column.start} className={styles.tick} style={{ left: column.leftPercent }}>{column.text}</span>)}
             </div>
           </div>
           {view.lanes.map((lane: TimelineLaneView): JSX.Element => <TimelineLaneRow key={lane.lane.key} view={lane} nowLeft={view.nowLeft} />)}

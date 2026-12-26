@@ -2,8 +2,8 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import { PullRequestPhase } from "@/features/dashboard/types/pull-request-phase";
-import { unreviewedHeadOf } from "@/features/dashboard/utils/merge-block";
-import { phaseOfPullRequest } from "@/features/dashboard/utils/pull-request-phase";
+import { findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
+import { getPullRequestPhase } from "@/features/dashboard/utils/pull-request-phase";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { Comment } from "@/types/github/comment";
 import type { PullRequest } from "@/types/github/pull-request";
@@ -36,8 +36,8 @@ export function useIssuePullRequest(issueNumber: number): IssuePullRequestView {
     status: "success",
     detail: detailQuery.data,
     pullRequest: detailQuery.data.pullRequest,
-    phase: phaseOfPullRequest(detailQuery.data.pullRequest),
-    unreviewed: unreviewedHeadOf(detailQuery.data.pullRequest, detailQuery.data.pullRequestComments),
+    phase: getPullRequestPhase(detailQuery.data.pullRequest),
+    unreviewed: findUnreviewedSha(detailQuery.data.pullRequest, detailQuery.data.pullRequestComments),
     ciFixComments: detailQuery.data.pullRequestComments.filter((comment: Comment): boolean => comment.body.startsWith(CI_FIX_START)),
     gateComments: detailQuery.data.pullRequestComments.filter((comment: Comment): boolean => comment.body.startsWith(GATE_START)),
   };

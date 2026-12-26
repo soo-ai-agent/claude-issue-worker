@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import { draftThreadIdOf, newDraftThreadId } from "@/features/dashboard/utils/draft-run";
+import { readDraftThreadId, makeDraftThreadId } from "@/features/dashboard/utils/draft-run";
 
 export interface IssueDraftView {
   readonly threadId: string;
@@ -13,8 +13,8 @@ export interface IssueDraftView {
 
 export function useIssueDraft(): IssueDraftView {
   const [searchParams, setSearchParams]: ReturnType<typeof useSearchParams> = useSearchParams();
-  const [freshId, setFreshId] = useState<string>((): string => newDraftThreadId(Date.now()));
-  const savedId: string | null = draftThreadIdOf(searchParams.get("thread"));
+  const [freshId, setFreshId] = useState<string>((): string => makeDraftThreadId(Date.now()));
+  const savedId: string | null = readDraftThreadId(searchParams.get("thread"));
   const threadId: string = savedId ?? freshId;
 
   function keepThread(): void {
@@ -26,7 +26,7 @@ export function useIssueDraft(): IssueDraftView {
   }
 
   function startThread(): void {
-    setFreshId(newDraftThreadId(Date.now()));
+    setFreshId(makeDraftThreadId(Date.now()));
     setSearchParams({});
   }
 

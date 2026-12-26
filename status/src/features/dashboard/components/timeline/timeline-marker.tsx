@@ -11,6 +11,6 @@ export function TimelineMarker({ marker, laneName }: { readonly marker: Timeline
     return <TimelineMarkerGroup marker={marker} laneName={laneName} />;
   }
   const event: TimelineEvent = marker.events[0];
-  const text: string = `${clockText(event.at)} ${event.actor} - ${event.text}`;
-  return <a className={styles.marker} data-actor={event.actor} href={event.url} style={{ left: marker.left }} title={text} aria-label={text} />;
+  const text: string = `${clockText(event.time)} ${event.actor} - ${event.text}`;
+  return <a className={styles.marker} data-actor={event.actor} href={event.url} style={{ left: marker.leftPercent }} title={text} aria-label={text} />;
 }

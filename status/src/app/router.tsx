@@ -5,7 +5,7 @@ import { AppLayout } from "@/components/layouts/app-layout";
 import { RouteLoading } from "@/components/layouts/route-loading";
 import { issueNumberOfBranch } from "@/config/dashboard";
 import { AUTOMATION_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, LOGS_PATH, NEW_ISSUE_PATH, SETTINGS_SYSTEM_PATH, SKILLS_LIST_PATH, TIMELINE_PATH, TOKEN_PATH, filesPathOfIssueCode, issuePath, workspacePath } from "@/config/paths";
-import { flowStageOf } from "@/features/dashboard/utils/flow-stage";
+import { findFlowStage } from "@/features/dashboard/utils/flow-stage";
 import { requireAuth } from "@/lib/auth";
 
 function notFound(): never {
@@ -20,7 +20,7 @@ function requireIssueNumber({ params }: LoaderFunctionArgs): null {
 }
 
 function requireFlowStage({ params }: LoaderFunctionArgs): null {
-  if (flowStageOf(params.stage) === null) {
+  if (findFlowStage(params.stage) === null) {
     notFound();
   }
   return null;

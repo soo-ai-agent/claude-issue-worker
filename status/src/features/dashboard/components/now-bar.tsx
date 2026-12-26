@@ -24,7 +24,7 @@ export function NowBar(): JSX.Element {
               ? (
                 <span>
                   {line.text}
-                  {line.lastRun === null ? null : <> 마지막 Claude 실행: <LastRunParts parts={line.lastRun} /></>}
+                  {line.lastRunTexts === null ? null : <> 마지막 Claude 실행: <LastRunParts parts={line.lastRunTexts} /></>}
                 </span>
               )
               : <Link to={issuePath(line.issueNumber, "overview")}>{line.text}</Link>}

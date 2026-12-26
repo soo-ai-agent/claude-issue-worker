@@ -5,8 +5,8 @@ import { CommentCard } from "@/features/dashboard/components/comment-card";
 import { PersonWhyView } from "@/features/dashboard/components/person-why-view";
 import type { PersonLink } from "@/features/dashboard/types/person-link";
 import type { PersonGuide } from "@/features/dashboard/utils/person";
-import { personLinksOf } from "@/features/dashboard/utils/person-links";
-import type { PersonWhy } from "@/features/dashboard/utils/person-why";
+import { makePersonLinks } from "@/features/dashboard/utils/person-links";
+import type { PersonReason } from "@/features/dashboard/utils/person-why";
 import type { Comment } from "@/types/github/comment";
 import styles from "./person-todo.module.css";
 
@@ -14,19 +14,19 @@ export interface PersonTodoProps {
   readonly guide: PersonGuide;
   readonly issueNumber: number;
   readonly head: ReactNode;
-  readonly reason: PersonWhy | null;
+  readonly reason: PersonReason | null;
   readonly why?: Comment | null;
   readonly children?: ReactNode;
 }
 
 export function PersonTodo({ guide, issueNumber, head, reason, why, children }: PersonTodoProps): JSX.Element {
-  const links: PersonLink[] = personLinksOf(guide.actions, issueNumber, why);
+  const links: PersonLink[] = makePersonLinks(guide.actions, issueNumber, why);
   return (
     <div className={styles.todo}>
       <div className={styles.head}>{head}</div>
       <div className={styles.row}>
         <span className={styles.label}>무슨 일</span>
-        <p className={styles.what}>{guide.what}</p>
+        <p className={styles.what}>{guide.whatHappened}</p>
       </div>
       {reason === null && why == null ? null : (
         <div className={styles.row}>

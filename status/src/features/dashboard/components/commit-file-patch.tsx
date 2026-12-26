@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 
 import { SelectableCode } from "@/features/dashboard/components/selectable-code";
-import { rowsOfPatch } from "@/features/dashboard/utils/code-request";
+import { readPatchRows } from "@/features/dashboard/utils/code-request";
 import { hasNoChangedLines } from "@/features/dashboard/utils/commits";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { Commit } from "@/types/github/commit";
@@ -38,7 +38,7 @@ export function CommitFilePatch({ detail, commit, file, range, onRangeChange }: 
       detail={detail}
       path={file.filename}
       base={commit.sha.slice(0, 7)}
-      rows={rowsOfPatch(file.patch)}
+      rows={readPatchRows(file.patch)}
       label={`${file.filename} 바뀐 줄`}
       range={range}
       onRangeChange={handleRangeChange}

@@ -5,7 +5,7 @@ import { issuePath } from "@/config/paths";
 import { Stage } from "@/features/dashboard/types/stage";
 import type { IssueCard as IssueCardData } from "@/features/dashboard/types/issue-card";
 import { Progress } from "@/features/dashboard/types/progress";
-import { stageSentence } from "@/features/dashboard/utils/stage";
+import { makeStageSentence } from "@/features/dashboard/utils/stage";
 import styles from "./issue-card.module.css";
 
 const FLAG_TEXT: Partial<Record<Progress, string>> = {
@@ -22,7 +22,7 @@ export function IssueCard({ card }: { card: IssueCardData }): JSX.Element {
         {flag === undefined ? null : <span className={styles.flag}>{flag}</span>}
       </span>
       <span className={styles.title}>{card.issue.title}</span>
-      {card.state.stage === Stage.CLOSED ? null : <span className={styles.sentence}>{stageSentence(card.state)}</span>}
+      {card.state.stage === Stage.CLOSED ? null : <span className={styles.sentence}>{makeStageSentence(card.state)}</span>}
     </Link>
   );
 }

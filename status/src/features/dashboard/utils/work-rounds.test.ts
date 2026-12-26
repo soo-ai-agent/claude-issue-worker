@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { activityLines, activityMark, activityOfRun, roundsByStage, withoutFenceLines, workRounds } from "./work-rounds";
+import { getActivityLines, findActivityMark, findRunActivity, countRoundsByStage, removeFenceLines, makeWorkRounds } from "./work-rounds";
 
 import { Stage } from "@/features/dashboard/types/stage";
 import type { WorkRound } from "@/features/dashboard/types/work-round";
@@ -52,7 +52,7 @@ test("커밋을 회차로 나누고 할 일과 짝지으며 테스터 커밋은 
     html_url: "https://example.invalid/run",
   };
 
-  const rounds: WorkRound[] = workRounds(commits, ["첫째", "둘째", "셋째"], comments, [testRun], true);
+  const rounds: WorkRound[] = makeWorkRounds(commits, ["첫째", "둘째", "셋째"], comments, [testRun], true);
 
   expect(rounds.map((round: WorkRound) => round.round)).toEqual([1, 2]);
   expect(rounds[0].tasks.map((task) => task.state)).toEqual([TaskState.DONE, TaskState.DONE, TaskState.TODO]);
@@ -64,7 +64,7 @@ test("커밋을 회차로 나누고 할 일과 짝지으며 테스터 커밋은 
 test("일꾼이 도는 동안 마지막 회차의 다음 할 일을 하는 중으로 표시한다", () => {
   const commits: Commit[] = [createCommit("a", "feat: 첫째\n\n할 일: 1/3", "2026-01-01T01:00:00Z")];
 
-  const rounds: WorkRound[] = workRounds(commits, ["첫째", "둘째", "셋째"], [], [], true);
+  const rounds: WorkRound[] = makeWorkRounds(commits, ["첫째", "둘째", "셋째"], [], [], true);
 
   expect(rounds[0].tasks.map((task) => task.state)).toEqual([TaskState.DONE, TaskState.DOING, TaskState.TODO]);
 });
@@ -77,7 +77,7 @@ test("roundsByStage 는 테스트, 리뷰, CI 고치기 코멘트를 단계마�
     createComment("## 🛠 CI 실패 (2/2)", "2026-12-18T04:00:00Z"),
   ];
 
-  expect(roundsByStage(comments)).toEqual({ [Stage.TEST]: 1, [Stage.REVIEW]: 1, [Stage.CI]: 2 });
+  expect(countRoundsByStage(comments)).toEqual({ [Stage.TEST]: 1, [Stage.REVIEW]: 1, [Stage.CI]: 2 });
 });
 
 test("다시 착수해 새 계획이 올라오면 그 앞의 커밋은 새 할 일과 짝짓지 않는다", () => {
@@ -85,7 +85,7 @@ test("다시 착수해 새 계획이 올라오면 그 앞의 커밋은 새 할 �
     createCommit("old", "feat: 옛 계획\n\n할 일: 1/3", "2026-01-01T01:00:00Z"),
     createCommit("new", "feat: 새 계획\n\n할 일: 2/2", "2026-01-02T01:00:00Z"),
   ];
-  const rounds: WorkRound[] = workRounds(commits, ["첫째", "둘째"], [], [], false, "2026-01-02T00:00:00Z");
+  const rounds: WorkRound[] = makeWorkRounds(commits, ["첫째", "둘째"], [], [], false, "2026-01-02T00:00:00Z");
 
   expect(rounds[0].tasks.map((task) => task.state)).toEqual([TaskState.TODO, TaskState.DONE]);
   expect(rounds[0].otherCommits.map((commit: Commit) => commit.sha)).toEqual(["old"]);
@@ -96,16 +96,16 @@ test("Eval 보고는 테스트 회차로 세지 않는다", () => {
     createComment("## 🧪 Claude 테스트 — ✅ 통과", "2026-01-01T01:00:00Z"),
     createComment("## 🧪 Eval — my-skill", "2026-01-01T02:00:00Z"),
   ];
-  expect(roundsByStage(comments)[Stage.TEST]).toBe(1);
+  expect(countRoundsByStage(comments)[Stage.TEST]).toBe(1);
 });
 
 test("활동 코멘트의 펜스 줄을 걷어 낸다", () => {
-  expect(withoutFenceLines("📡 활동\n````text\n── 계획\n````\n")).toBe("📡 활동\n── 계획\n");
+  expect(removeFenceLines("📡 활동\n````text\n── 계획\n````\n")).toBe("📡 활동\n── 계획\n");
 });
 
 test("활동 코멘트에서 첫 줄과 펜스를 빼고 기록 줄만 읽는다", () => {
   const body: string = "📡 일꾼 활동이에요. 마지막 40줄:\n\n````text\n→ Read  src/a.ts\n💬 고칠게요\n````\n";
-  expect(activityLines(createComment(body, "2026-01-01T00:00:00Z"))).toEqual(["→ Read  src/a.ts", "💬 고칠게요"]);
+  expect(getActivityLines(createComment(body, "2026-01-01T00:00:00Z"))).toEqual(["→ Read  src/a.ts", "💬 고칠게요"]);
 });
 
 test("활동 코멘트는 숨은 표시로 실행과 짝짓고, 표시가 없으면 실행이 시작한 뒤의 것만 본다", () => {
@@ -118,11 +118,11 @@ test("활동 코멘트는 숨은 표시로 실행과 짝짓고, 표시가 없으
   });
   const work: Comment = note(1, "2026-01-01T00:00:20Z");
   const review: Comment = note(2, "2026-01-01T00:02:20Z");
-  expect(activityLines(work)).toEqual(["→ Read  a.ts"]);
-  expect(activityMark(work)).toEqual({ run: 1, total: 41 });
-  expect(activityOfRun([work, review], run(1, "2026-01-01T00:00:00Z"))).toBe(work);
-  expect(activityOfRun([work, review], null)).toBe(review);
+  expect(getActivityLines(work)).toEqual(["→ Read  a.ts"]);
+  expect(findActivityMark(work)).toEqual({ run: 1, total: 41 });
+  expect(findRunActivity([work, review], run(1, "2026-01-01T00:00:00Z"))).toBe(work);
+  expect(findRunActivity([work, review], null)).toBe(review);
   const old: Comment = note(null, "2026-01-01T00:00:20Z");
-  expect(activityOfRun([old], run(3, "2026-01-01T00:01:00Z"))).toBeUndefined();
-  expect(activityOfRun([old], run(3, "2026-01-01T00:00:00Z"))).toBe(old);
+  expect(findRunActivity([old], run(3, "2026-01-01T00:01:00Z"))).toBeUndefined();
+  expect(findRunActivity([old], run(3, "2026-01-01T00:00:00Z"))).toBe(old);
 });

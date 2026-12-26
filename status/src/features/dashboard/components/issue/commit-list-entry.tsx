@@ -37,7 +37,7 @@ export function CommitListEntry({ issueNumber, entry, isCurrent, listRef }: Comm
       >
         <span className={styles.order} aria-label={`${entry.order}번째 커밋`}>{entry.order}</span>
         <span className={styles.subject}>{entry.subject}</span>
-        {entry.task === null ? null : <span className={styles.task}>할 일 <span className="data">{entry.task}</span></span>}
+        {entry.taskNumberText === null ? null : <span className={styles.task}>할 일 <span className="data">{entry.taskNumberText}</span></span>}
         {entry.isBig ? <span className={styles.big}>변경이 커요</span> : null}
       </Link>
     </li>
