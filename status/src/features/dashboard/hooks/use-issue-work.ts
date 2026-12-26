@@ -25,13 +25,13 @@ export function useIssueWork(issueNumber: number): IssueWorkView {
   const isWorkerRunning: boolean = state.progress === Progress.RUNNING && state.stage === Stage.WORK;
   const testRuns: WorkflowRun[] = getIssueTestRuns(detailQuery.data.runs, detailQuery.data.issue.number, getPullRequestNumbers(detailQuery.data.pullRequest));
   const lastPlan: Comment | null = detailQuery.data.comments.findLast(isPlanComment) ?? null;
-  const rounds: WorkRound[] = makeWorkRounds(
-    detailQuery.data.commits,
-    lastPlan === null ? [] : readPlanTasks(lastPlan.body),
-    detailQuery.data.pullRequestComments,
-    testRuns,
-    isWorkerRunning,
-    lastPlan?.created_at ?? null,
-  );
+  const rounds: WorkRound[] = makeWorkRounds({
+    commits: detailQuery.data.commits,
+    taskTexts: lastPlan === null ? [] : readPlanTasks(lastPlan.body),
+    pullRequestComments: detailQuery.data.pullRequestComments,
+    testRuns: testRuns,
+    isWorkerRunning: isWorkerRunning,
+    planTime: lastPlan?.created_at ?? null,
+  });
   return { status: "success", isClosed: detailQuery.data.issue.state === "closed", rounds: rounds };
 }

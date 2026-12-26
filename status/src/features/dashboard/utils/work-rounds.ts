@@ -35,7 +35,7 @@ export function isStopComment(comment: Comment): boolean {
 
 export function mergeAllComments(detail: Pick<IssueDetail, "comments" | "pullRequestComments">): Comment[] {
   const comments: Comment[] = [...detail.comments, ...detail.pullRequestComments];
-  return comments.toSorted((a: Comment, b: Comment): number => a.created_at.localeCompare(b.created_at));
+  return comments.toSorted((left: Comment, right: Comment): number => left.created_at.localeCompare(right.created_at));
 }
 
 export function isReviewComment(comment: Comment): boolean {
@@ -58,7 +58,12 @@ export function getActivityLines(comment: Comment): string[] {
 
 const ACTIVITY_MARK: RegExp = /<!-- claude-run:(\d+) lines:(\d+) -->/;
 
-export function findActivityMark(comment: Comment): { run: number; total: number } | null {
+export interface ActivityMark {
+  readonly run: number;
+  readonly total: number;
+}
+
+export function findActivityMark(comment: Comment): ActivityMark | null {
   const match: RegExpExecArray | null = ACTIVITY_MARK.exec(comment.body);
   return match === null ? null : { run: Number(match[1]), total: Number(match[2]) };
 }
@@ -72,11 +77,13 @@ export function findRunActivity(comments: readonly Comment[], run: WorkflowRun |
     ?? activities.findLast((comment: Comment): boolean => findActivityMark(comment) === null && comment.created_at >= run.run_started_at);
 }
 
+const FENCE_LINE: RegExp = /^\s*`{3,}.*(\n|$)/gm;
+
 export function removeFenceLines(body: string): string {
-  return body.replace(/^\s*`{3,}.*(\n|$)/gm, "");
+  return body.replace(FENCE_LINE, "");
 }
 
-function isFailedVerdict(comment: Comment): boolean {
+export function isFailedVerdict(comment: Comment): boolean {
   const isVerdict: boolean = isTestComment(comment) || isReviewComment(comment);
   return isVerdict && comment.body.split("\n")[0].includes(FAILED_MARK);
 }
@@ -105,42 +112,47 @@ function getTaskState(commits: readonly Commit[], isNextTask: boolean): TaskStat
   return TaskState.TODO;
 }
 
-// 엔진은 다시 착수하면 할 일 번호를 1부터 다시 매기므로 지난 계획의 커밋은 할 일과 짝짓지 않는다.
-export function makeWorkRounds(commits: readonly Commit[], taskTexts: readonly string[], pullRequestComments: readonly Comment[], testRuns: readonly WorkflowRun[], workerIsRunning: boolean, planTime: string | null = null): WorkRound[] {
-  const failedComments: Comment[] = pullRequestComments.filter(isFailedVerdict);
-  const failedTimes: string[] = failedComments.map((comment: Comment): string => comment.created_at);
-  const workerCommits: Commit[] = commits.filter((commit: Commit): boolean => !isTesterCommit(commit, testRuns));
+function makeTasks(taskTexts: readonly string[], commits: readonly Commit[], isWorking: boolean): WorkTask[] {
+  const commitsByTask: Commit[][] = taskTexts.map((_: string, index: number): Commit[] =>
+    commits.filter((commit: Commit): boolean => readTaskNumber(commit.commit.message) === index + 1));
+  const nextTaskIndex: number = commitsByTask.findIndex((taskCommits: Commit[]): boolean => taskCommits.length === 0);
+  return taskTexts.map((text: string, index: number): WorkTask => ({
+    number: index + 1,
+    text: text,
+    state: getTaskState(commitsByTask[index], isWorking && index === nextTaskIndex),
+    commits: commitsByTask[index],
+  }));
+}
+
+export interface WorkRoundSource {
+  readonly commits: readonly Commit[];
+  readonly taskTexts: readonly string[];
+  readonly pullRequestComments: readonly Comment[];
+  readonly testRuns: readonly WorkflowRun[];
+  readonly isWorkerRunning: boolean;
+  readonly planTime: string | null;
+}
+
+function makeFirstRound(source: WorkRoundSource, commits: readonly Commit[], isLastRound: boolean): WorkRound {
+  // 엔진은 다시 착수하면 할 일 번호를 1부터 다시 매기므로 지난 계획의 커밋은 할 일과 짝짓지 않는다.
+  const planCommits: Commit[] = commits.filter((commit: Commit): boolean => isAfterPlan(commit, source.planTime));
+  const tasks: WorkTask[] = makeTasks(source.taskTexts, planCommits, source.isWorkerRunning && isLastRound);
+  const taskCommits: Commit[] = tasks.flatMap((task: WorkTask): readonly Commit[] => task.commits);
+  return { round: 1, tasks: tasks, otherCommits: commits.filter((commit: Commit): boolean => !taskCommits.includes(commit)) };
+}
+
+export function makeWorkRounds(source: WorkRoundSource): WorkRound[] {
+  const failedTimes: string[] = source.pullRequestComments.filter(isFailedVerdict).map((comment: Comment): string => comment.created_at);
   const lastRound: number = failedTimes.length + 1;
+  const workerCommits: Commit[] = source.commits.filter((commit: Commit): boolean => !isTesterCommit(commit, source.testRuns));
+  const commitsByRound: Map<number, Commit[]> = Map.groupBy(workerCommits, (commit: Commit): number =>
+    failedTimes.filter((time: string): boolean => time < commit.commit.committer.date).length + 1);
 
-  const rounds: WorkRound[] = [];
-  for (let round: number = 1; round <= lastRound; round += 1) {
-    const roundCommits: Commit[] = workerCommits.filter((commit: Commit): boolean => {
-      const failuresBefore: number = failedTimes.filter((time: string): boolean => time < commit.commit.committer.date).length;
-      return failuresBefore === round - 1;
-    });
-    let roundTaskTexts: readonly string[] = [];
-    if (round === 1) {
-      roundTaskTexts = taskTexts;
-    }
-
-    let nextTaskIsMarked: boolean = false;
-    const tasks: WorkTask[] = [];
-    for (const [index, text] of roundTaskTexts.entries()) {
-      const number: number = index + 1;
-      const taskCommits: Commit[] = roundCommits.filter((commit: Commit): boolean =>
-        isAfterPlan(commit, planTime) && readTaskNumber(commit.commit.message) === number);
-      const isNextTask: boolean = workerIsRunning && round === lastRound && !nextTaskIsMarked && taskCommits.length === 0;
-      if (isNextTask) {
-        nextTaskIsMarked = true;
-      }
-      tasks.push({ number: number, text: text, state: getTaskState(taskCommits, isNextTask), commits: taskCommits });
-    }
-    const otherCommits: Commit[] = roundCommits.filter((commit: Commit): boolean => {
-      const number: number = readTaskNumber(commit.commit.message);
-      return !isAfterPlan(commit, planTime) || number < 1 || number > roundTaskTexts.length;
-    });
-    if (round === 1 || otherCommits.length > 0) {
-      rounds.push({ round: round, tasks: tasks, otherCommits: otherCommits });
+  const rounds: WorkRound[] = [makeFirstRound(source, commitsByRound.get(1) ?? [], lastRound === 1)];
+  for (let round: number = 2; round <= lastRound; round += 1) {
+    const commits: Commit[] = commitsByRound.get(round) ?? [];
+    if (commits.length > 0) {
+      rounds.push({ round: round, tasks: [], otherCommits: commits });
     }
   }
   return rounds;

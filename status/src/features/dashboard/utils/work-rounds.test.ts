@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { getActivityLines, findActivityMark, findRunActivity, countRoundsByStage, removeFenceLines, makeWorkRounds } from "./work-rounds";
+import { type WorkRoundSource, getActivityLines, findActivityMark, findRunActivity, countRoundsByStage, removeFenceLines, makeWorkRounds } from "./work-rounds";
 
 import { Stage } from "@/features/dashboard/types/stage";
 import type { WorkRound } from "@/features/dashboard/types/work-round";
@@ -29,6 +29,10 @@ function createComment(body: string, createdAt: string): Comment {
   };
 }
 
+function createSource(overrides: Partial<WorkRoundSource>): WorkRoundSource {
+  return { commits: [], taskTexts: [], pullRequestComments: [], testRuns: [], isWorkerRunning: false, planTime: null, ...overrides };
+}
+
 test("커밋을 회차로 나누고 할 일과 짝지으며 테스터 커밋은 뺀다", () => {
   const commits: Commit[] = [
     createCommit("a", "feat: 첫째\n\n할 일: 1/3", "2026-01-01T01:00:00Z"),
@@ -52,7 +56,9 @@ test("커밋을 회차로 나누고 할 일과 짝지으며 테스터 커밋은 
     html_url: "https://example.invalid/run",
   };
 
-  const rounds: WorkRound[] = makeWorkRounds(commits, ["첫째", "둘째", "셋째"], comments, [testRun], true);
+  const rounds: WorkRound[] = makeWorkRounds(createSource({
+    commits: commits, taskTexts: ["첫째", "둘째", "셋째"], pullRequestComments: comments, testRuns: [testRun], isWorkerRunning: true,
+  }));
 
   expect(rounds.map((round: WorkRound) => round.round)).toEqual([1, 2]);
   expect(rounds[0].tasks.map((task) => task.state)).toEqual([TaskState.DONE, TaskState.DONE, TaskState.TODO]);
@@ -64,7 +70,7 @@ test("커밋을 회차로 나누고 할 일과 짝지으며 테스터 커밋은 
 test("일꾼이 도는 동안 마지막 회차의 다음 할 일을 하는 중으로 표시한다", () => {
   const commits: Commit[] = [createCommit("a", "feat: 첫째\n\n할 일: 1/3", "2026-01-01T01:00:00Z")];
 
-  const rounds: WorkRound[] = makeWorkRounds(commits, ["첫째", "둘째", "셋째"], [], [], true);
+  const rounds: WorkRound[] = makeWorkRounds(createSource({ commits: commits, taskTexts: ["첫째", "둘째", "셋째"], isWorkerRunning: true }));
 
   expect(rounds[0].tasks.map((task) => task.state)).toEqual([TaskState.DONE, TaskState.DOING, TaskState.TODO]);
 });
@@ -85,7 +91,7 @@ test("다시 착수해 새 계획이 올라오면 그 앞의 커밋은 새 할 �
     createCommit("old", "feat: 옛 계획\n\n할 일: 1/3", "2026-01-01T01:00:00Z"),
     createCommit("new", "feat: 새 계획\n\n할 일: 2/2", "2026-01-02T01:00:00Z"),
   ];
-  const rounds: WorkRound[] = makeWorkRounds(commits, ["첫째", "둘째"], [], [], false, "2026-01-02T00:00:00Z");
+  const rounds: WorkRound[] = makeWorkRounds(createSource({ commits: commits, taskTexts: ["첫째", "둘째"], planTime: "2026-01-02T00:00:00Z" }));
 
   expect(rounds[0].tasks.map((task) => task.state)).toEqual([TaskState.TODO, TaskState.DONE]);
   expect(rounds[0].otherCommits.map((commit: Commit) => commit.sha)).toEqual(["old"]);
