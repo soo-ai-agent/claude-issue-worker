@@ -55,17 +55,16 @@ export const FLOW_STAGES: readonly Stage[] = [
 
 export const ACTIVE_STAGES: readonly Stage[] = [Stage.WORK, Stage.TEST, Stage.REVIEW];
 
-const TEST_WORKFLOW_FILE: string = EngineWorkflow.TEST;
-const LIMIT_LABEL: string = EngineLabel.LIMIT;
-const WORKING_LABEL: string = EngineLabel.WORKING;
 // 엔진(dispatch, cleanup)이 쓰는 시간과 같아야 한다.
 const WORKING_MAX_MINUTES: number = 120;
 
 const WORK_BRANCH_PREFIX: string = "claude/issue-";
 
+const RUN_TARGET: RegExp = /(issue|pr) #(\d+)\s*$/i;
+
 const STAGE_BY_WORKFLOW_FILE: Record<string, Stage> = {
   [EngineWorkflow.WORK]: Stage.WORK,
-  [TEST_WORKFLOW_FILE]: Stage.TEST,
+  [EngineWorkflow.TEST]: Stage.TEST,
   [EngineWorkflow.REVIEW]: Stage.REVIEW,
 };
 
@@ -90,7 +89,7 @@ export function findRunRole(run: WorkflowRun): Stage | null {
 }
 
 export function findRunTarget(run: WorkflowRun): string | null {
-  const match: RegExpExecArray | null = /(issue|pr) #(\d+)\s*$/i.exec(run.display_title);
+  const match: RegExpExecArray | null = RUN_TARGET.exec(run.display_title);
   if (match === null) {
     return null;
   }
@@ -108,7 +107,7 @@ export function isRunOfIssue(run: WorkflowRun, issueNumber: number, prNumbers: r
   if (!(getWorkflowFile(run) in STAGE_BY_WORKFLOW_FILE)) {
     return false;
   }
-  const match: RegExpExecArray | null = /(issue|pr) #(\d+)\s*$/i.exec(run.display_title);
+  const match: RegExpExecArray | null = RUN_TARGET.exec(run.display_title);
   if (match === null) {
     return false;
   }
@@ -121,13 +120,13 @@ export function isRunOfIssue(run: WorkflowRun, issueNumber: number, prNumbers: r
 
 export function getIssueTestRuns(runs: readonly WorkflowRun[], issueNumber: number, prNumbers: readonly number[]): WorkflowRun[] {
   return runs.filter((run: WorkflowRun): boolean =>
-    getWorkflowFile(run) === TEST_WORKFLOW_FILE && isRunOfIssue(run, issueNumber, prNumbers));
+    getWorkflowFile(run) === EngineWorkflow.TEST && isRunOfIssue(run, issueNumber, prNumbers));
 }
 
 export function getIssueStage(issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[], hasHumanReply: boolean = false): StageState {
   const state: StageState = getStageWithoutLimit(issue, pullRequest, runs, hasHumanReply);
-  const labels: Label[] = [...issue.labels, ...(pullRequest === null ? [] : pullRequest.labels)];
-  if (state.progress !== Progress.RUNNING && getLabelNames(labels).includes(LIMIT_LABEL)) {
+  const labels: Label[] = [...issue.labels, ...(pullRequest?.labels ?? [])];
+  if (state.progress !== Progress.RUNNING && getLabelNames(labels).includes(EngineLabel.LIMIT)) {
     const stage: Stage = state.progress === Progress.NEEDS_PERSON ? Stage.WORK : state.stage;
     return { progress: Progress.LIMITED, stage: stage };
   }
@@ -145,40 +144,42 @@ function getStageWithoutLimit(issue: Issue, pullRequest: PullRequest | null, run
     }
   }
 
-  const issueLabels: string[] = getLabelNames(issue.labels);
+  if (pullRequest === null) {
+    return getStageWithoutPullRequest(issue, hasHumanReply);
+  }
+  return getStageWithPullRequest(issue, pullRequest);
+}
+
+function findWorkingState(issue: Issue): StageState | null {
+  if (!getLabelNames(issue.labels).includes(EngineLabel.WORKING)) {
+    return null;
+  }
   // GitHub 은 라벨을 붙일 때도 updated_at 을 바꾸므로 라벨은 적어도 이만큼 오래됐다.
-  const hasWorkingLabel: boolean = issueLabels.includes(WORKING_LABEL);
-  const isWorkingLabelTooOld: boolean = hasWorkingLabel && countMinutesSince(issue.updated_at) > WORKING_MAX_MINUTES;
-  const isWorking: boolean = hasWorkingLabel && !isWorkingLabelTooOld;
-  const workingTooLongState: StageState = { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.WORKING_TOO_LONG };
-  if (pullRequest !== null) {
-    const pullRequestLabels: string[] = getLabelNames(pullRequest.labels);
-    if (pullRequestLabels.includes(EngineLabel.HALTED)) {
-      return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.HALTED };
-    }
-    for (const [label, stage] of STAGE_BY_PULL_REQUEST_LABEL) {
-      if (pullRequestLabels.includes(label)) {
-        return { progress: Progress.WAITING, stage: stage };
-      }
-    }
-    if (isWorking) {
-      return { progress: Progress.WAITING, stage: Stage.WORK };
-    }
-    if (isWorkingLabelTooOld) {
-      return workingTooLongState;
-    }
-    return { progress: Progress.WAITING, stage: Stage.TEST };
+  if (countMinutesSince(issue.updated_at) > WORKING_MAX_MINUTES) {
+    return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.WORKING_TOO_LONG };
   }
-  if (isWorking) {
-    return { progress: Progress.WAITING, stage: Stage.WORK };
+  return { progress: Progress.WAITING, stage: Stage.WORK };
+}
+
+function getStageWithPullRequest(issue: Issue, pullRequest: PullRequest): StageState {
+  const labels: string[] = getLabelNames(pullRequest.labels);
+  if (labels.includes(EngineLabel.HALTED)) {
+    return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.HALTED };
   }
-  if (isWorkingLabelTooOld) {
-    return workingTooLongState;
+  for (const [label, stage] of STAGE_BY_PULL_REQUEST_LABEL) {
+    if (labels.includes(label)) {
+      return { progress: Progress.WAITING, stage: stage };
+    }
   }
-  if (issueLabels.includes(EngineLabel.SENT) && hasHumanReply) {
-    return { progress: Progress.WAITING, stage: Stage.QUEUE };
+  return findWorkingState(issue) ?? { progress: Progress.WAITING, stage: Stage.TEST };
+}
+
+function getStageWithoutPullRequest(issue: Issue, hasHumanReply: boolean): StageState {
+  const workingState: StageState | null = findWorkingState(issue);
+  if (workingState !== null) {
+    return workingState;
   }
-  if (issueLabels.includes(EngineLabel.SENT)) {
+  if (getLabelNames(issue.labels).includes(EngineLabel.SENT) && !hasHumanReply) {
     return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.NOT_STARTED };
   }
   return { progress: Progress.WAITING, stage: Stage.QUEUE };

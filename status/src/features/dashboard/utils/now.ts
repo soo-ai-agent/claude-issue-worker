@@ -29,20 +29,39 @@ const BADGE_BY_PROGRESS: Record<Progress, { tone: StatusTone; label: string }> =
   [Progress.WAITING]: { tone: StatusTone.WAITING, label: "기다림" },
 };
 
+const HOUR_MINUTES: number = 60;
+const DAY_MINUTES: number = 24 * HOUR_MINUTES;
+
 export function makeAgoText(minutes: number): string {
-  if (minutes < 60) {
+  if (minutes < HOUR_MINUTES) {
     return `${minutes}분 전`;
   }
-  if (minutes < 24 * 60) {
-    return `${Math.floor(minutes / 60)}시간 전`;
+  if (minutes < DAY_MINUTES) {
+    return `${Math.floor(minutes / HOUR_MINUTES)}시간 전`;
   }
-  return `${Math.floor(minutes / (24 * 60))}일 전`;
+  return `${Math.floor(minutes / DAY_MINUTES)}일 전`;
+}
+
+function findLastRunTexts(runs: readonly WorkflowRun[]): string[] | null {
+  const lastRun: WorkflowRun | undefined = runs
+    .filter((run: WorkflowRun): boolean => findRunRole(run) !== null && run.status === "completed")
+    .toSorted((left: WorkflowRun, right: WorkflowRun): number => right.updated_at.localeCompare(left.updated_at))[0];
+  if (lastRun === undefined) {
+    return null;
+  }
+  const texts: (string | null)[] = [
+    MODULE_TEXT[findRunRole(lastRun) as Stage],
+    findRunTarget(lastRun),
+    getRunStatus(lastRun).label,
+    makeAgoText(countMinutesSince(lastRun.updated_at)),
+  ];
+  return texts.filter((text: string | null): text is string => text !== null);
 }
 
 export function makeNowLines(cards: readonly IssueCard[], runs: readonly WorkflowRun[], sentences: ReadonlyMap<number, string> = new Map()): NowLine[] {
   const open: IssueCard[] = cards
     .filter((card: IssueCard): boolean => card.state.stage !== Stage.CLOSED)
-    .toSorted((a: IssueCard, b: IssueCard): number => ORDER_BY_PROGRESS[a.state.progress] - ORDER_BY_PROGRESS[b.state.progress]);
+    .toSorted((left: IssueCard, right: IssueCard): number => ORDER_BY_PROGRESS[left.state.progress] - ORDER_BY_PROGRESS[right.state.progress]);
   if (open.length > 0) {
     return open.map((card: IssueCard): NowLine => ({
       ...BADGE_BY_PROGRESS[card.state.progress],
@@ -51,16 +70,5 @@ export function makeNowLines(cards: readonly IssueCard[], runs: readonly Workflo
       issueNumber: card.issue.number,
     }));
   }
-  const lastRun: WorkflowRun | undefined = runs
-    .filter((run: WorkflowRun): boolean => findRunRole(run) !== null && run.status === "completed")
-    .toSorted((a: WorkflowRun, b: WorkflowRun): number => b.updated_at.localeCompare(a.updated_at))[0];
-  const lastRunTexts: string[] | null = lastRun === undefined
-    ? null
-    : [
-      MODULE_TEXT[findRunRole(lastRun) as Stage],
-      findRunTarget(lastRun),
-      getRunStatus(lastRun).label,
-      makeAgoText(countMinutesSince(lastRun.updated_at)),
-    ].filter((part: string | null): part is string => part !== null);
-  return [{ tone: StatusTone.IDLE, label: "쉬는 중", text: "맡은 이슈가 없어요.", lastRunTexts: lastRunTexts, issueNumber: null }];
+  return [{ tone: StatusTone.IDLE, label: "쉬는 중", text: "맡은 이슈가 없어요.", lastRunTexts: findLastRunTexts(runs), issueNumber: null }];
 }
