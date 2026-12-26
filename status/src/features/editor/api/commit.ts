@@ -40,8 +40,11 @@ export interface NewCommit {
   readonly files: readonly CommitFileInput[];
 }
 
-const getRefPath = (kind: "ref" | "refs", branch: string): string =>
-  `/git/${kind}/heads/${branch.split("/").map(encodeURIComponent).join("/")}`;
+const REFUSED_STATUSES: readonly number[] = [403, 409, 422];
+
+function getRefPath(kind: "ref" | "refs", branch: string): string {
+  return `/git/${kind}/heads/${branch.split("/").map(encodeURIComponent).join("/")}`;
+}
 
 async function fetchBranchHead(branch: string): Promise<string | null> {
   try {
@@ -85,8 +88,9 @@ export async function commitFiles(commit: NewCommit): Promise<string> {
     await api.patch(getRefPath("refs", commit.branch), { sha: created.sha, force: false });
   } catch (error) {
     // 보호 규칙마다 거절 코드가 달라서, 브랜치의 머리가 옮겨 갔는지를 다시 읽어 까닭을 가린다
-    if (error instanceof ApiError && [403, 409, 422].includes(error.status)) {
-      throw await fetchBranchHead(commit.branch) === head ? new BranchRefusedError(error.reason) : new BranchMovedError();
+    if (error instanceof ApiError && REFUSED_STATUSES.includes(error.status)) {
+      const isHeadSame: boolean = await fetchBranchHead(commit.branch) === head;
+      throw isHeadSame ? new BranchRefusedError(error.reason) : new BranchMovedError();
     }
     throw error;
   }

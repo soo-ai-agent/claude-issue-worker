@@ -5,7 +5,7 @@ import { InputError } from "@/lib/api-error";
 import { branchHeadOptions, COMMIT_MUTATION_KEY, commitFiles, type CommitFileInput } from "@/features/editor/api/commit";
 import { fileSourceOptions } from "@/features/editor/api/file-source";
 import { issueDetailOptions } from "@/lib/github/issue";
-import { type Draft, findEditBlockByMode, type FileSource, makeFileText } from "@/features/editor/utils/drafts";
+import { type Draft, findEditBlock, type FileSource, makeFileText } from "@/features/editor/utils/drafts";
 import type { TreeEntry } from "@/types/tree-entry";
 
 export interface CommitRequest {
@@ -24,7 +24,7 @@ export function useCommitFiles(branch: string, issueNumber: number | null): UseM
       const original: FileSource = await queryClient.fetchQuery({ ...fileSourceOptions(request.baseSha, path), staleTime: Infinity });
       const mode: string | undefined = request.entries.find((entry: TreeEntry): boolean => entry.path === path)?.mode;
       // 브라우저에 남은 옛 수정이 파일을 망가뜨리지 않게 올리기 전에 다시 본다
-      const editBlock: string | null = findEditBlockByMode(mode) ?? original.editBlock;
+      const editBlock: string | null = findEditBlock(mode, original);
       if (mode === undefined || editBlock !== null) {
         throw new InputError(`${path} 는 여기서 고쳐 올릴 수 없는 파일이에요. ${editBlock ?? "파일 목록에 없어요."} 이 파일의 수정을 되돌린 뒤 다시 올려 주세요.`);
       }

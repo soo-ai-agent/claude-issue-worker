@@ -6,7 +6,7 @@ import { isStoredEvent, readStored, removeStored, readStoredKeys, writeStored } 
 
 const SAVE_DELAY_MS: number = 300;
 
-function read(key: string): string | null {
+function tryRead(key: string): string | null {
   try {
     return readStored(key);
   } catch {
@@ -43,7 +43,7 @@ export interface Drafts {
 
 export function useDrafts(branch: string): Drafts {
   const key: string = getDraftKey(REPOSITORY, branch);
-  const [drafts, setState] = useState<DraftSet>((): DraftSet => parseDraftSet(read(key)));
+  const [drafts, setState] = useState<DraftSet>((): DraftSet => parseDraftSet(tryRead(key)));
   const [isSaveFailed, setIsSaveFailed] = useState<boolean>(false);
   const latestDraftsRef: RefObject<DraftSet> = useRef<DraftSet>(drafts);
   // 보기만 한 탭이 옛 수정으로 다른 탭의 수정을 덮지 않게 한다

@@ -3,7 +3,7 @@ import { type Dispatch, type FormEvent, type RefObject, type SetStateAction, use
 import { flushSync } from "react-dom";
 
 import { type CommitRequest, useCommitFiles } from "@/features/editor/hooks/use-commit-files";
-import { type CommitBlock, findRefusedReason } from "@/features/editor/utils/commit-block";
+import { type CommitBlock, findRefusedReason, findUploadBlockReason } from "@/features/editor/utils/commit-block";
 import { makeCommitMessage, getConflictPaths, getDraftPaths, type DraftSet, moveDraftsToBase, removeDrafts, removeUploadedDrafts } from "@/features/editor/utils/drafts";
 import { isNoAccess } from "@/lib/error-message";
 import type { TreeEntry } from "@/types/tree-entry";
@@ -61,7 +61,8 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
   const [revertPath, setRevertPath] = useState<string | null>(null);
   const panelRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
   const conflicts: string[] = getConflictPaths(input.drafts, input.entries);
-  const blockedReason: string | null = input.block?.reason ?? (conflicts.length > 0 ? "위의 「그 사이 바뀐 파일」을 먼저 정해 주세요." : null);
+  const blockedReason: string | null = findUploadBlockReason(input.block, conflicts);
+  const canSubmit: boolean = blockedReason === null && title.trim() !== "";
 
   // 확인 창이 떠 있으면 창 밖으로 포커스를 옮길 수 없어, 창이 닫힌 화면부터 그린다
   function changeDrafts(change: (set: DraftSet) => DraftSet): void {
@@ -80,7 +81,12 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
     if (blockedReason !== null || commit.isPending) {
       return;
     }
-    const request: CommitRequest = { baseSha: input.codeRef, message: makeCommitMessage(type, title, description), drafts: input.drafts.files, entries: input.entries };
+    const request: CommitRequest = {
+      baseSha: input.codeRef,
+      message: makeCommitMessage(type, title, description),
+      drafts: input.drafts.files,
+      entries: input.entries,
+    };
     commit.mutate(request, {
       onSuccess: (sha: string, sent: CommitRequest): void => {
         input.setDrafts((set: DraftSet): DraftSet => ({ ...removeUploadedDrafts(set, sent.drafts), committed: sha }));
@@ -93,14 +99,14 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (blockedReason !== null || commit.isPending || title.trim() === "") {
+    if (!canSubmit || commit.isPending) {
       return;
     }
     if (input.issueNumber === null) {
       setIsConfirmingUpload(true);
-      return;
+    } else {
+      upload();
     }
-    upload();
   }
 
   function confirmUpload(): void {
@@ -122,7 +128,7 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
       changeTitle: setTitle,
       changeDescription: setDescription,
       blockedReason: blockedReason,
-      canSubmit: blockedReason === null && title.trim() !== "",
+      canSubmit: canSubmit,
       isPending: commit.isPending,
       error: commit.error,
       hasNoWriteAccess: isNoAccess(commit.error),
