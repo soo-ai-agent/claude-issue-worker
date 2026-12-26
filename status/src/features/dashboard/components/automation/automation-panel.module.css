@@ -1,0 +1,16 @@
+/* 켜짐·꺼짐 표시와 그 뜻을 한 줄에 둔다 */
+.statusText {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: none;
+  margin: 0;
+  color: var(--ink-2);
+}
+
+/* 상태 아래, 단계를 보러 가는 한 줄 */
+.more {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-2);
+}

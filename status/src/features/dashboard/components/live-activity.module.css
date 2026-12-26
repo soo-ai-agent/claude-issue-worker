@@ -1,0 +1,130 @@
+/* 다크 패널. 활동 기록은 터미널처럼 code-bg 위에 둔다. 화면을 덮지 않게 높이를 묶는다 */
+.activity {
+  margin: var(--space-3) 0 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--code-bg);
+  color: var(--code-ink);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 38px;
+  margin: 0;
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--code-line);
+  background: var(--code-surface);
+  color: var(--code-ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.live,
+.ended {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.live {
+  background: color-mix(in srgb, var(--danger) 22%, transparent);
+  color: #ffb4b4;
+}
+
+.ended {
+  background: var(--code-line);
+  color: var(--code-muted);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff6b6b;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}
+
+.when {
+  margin-left: auto;
+  color: var(--code-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 위아래 여백은 바깥에 두어, 맨 아래로 내려도 첫 줄이 머리 줄에 붙지 않는다 */
+.log {
+  max-height: 320px;
+  margin: 12px 0;
+  padding: 0 var(--space-3);
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: pre;
+}
+
+.log:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+
+/* 긴 줄은 끝을 … 로 줄인다. 전체는 마우스를 올리면(title) 보인다 */
+.line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.muted {
+  color: var(--code-muted);
+  white-space: normal;
+}
+
+.footer {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--code-line);
+  color: var(--code-muted);
+  font-size: 12px;
+}
+
+.footer a {
+  color: var(--code-ink);
+  text-decoration: underline;
+}
+
+/* 줄 종류마다 색을 조금 달리해 오류와 Claude 의 말이 눈에 먼저 띈다. 바탕이 늘 어두워 두 테마에 같은 색을 쓴다 */
+.log [data-kind="warn"] {
+  color: #ffd479;
+}
+
+.log [data-kind="fail"] {
+  color: #ffb4b4;
+}
+
+.log [data-kind="done"] {
+  color: #9be3b4;
+}
+
+.log [data-kind="say"] {
+  color: #ffffff;
+}

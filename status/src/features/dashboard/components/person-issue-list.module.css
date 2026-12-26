@@ -1,0 +1,15 @@
+/* 사람이 할 일을 한 건씩 쌓는다. 홈의 「내가 할 일」과 같은 모양(PersonTodo)을 담는 틀 */
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  padding: 12px var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}

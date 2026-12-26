@@ -1,0 +1,109 @@
+/* 고른 줄 바로 아래에 끼워 넣는 요청 칸. 코드 바탕 위에 흰 카드로 떠서 코드와 갈린다 */
+.box {
+  margin: var(--space-2) var(--space-3) var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--brand-line);
+  border-left: 3px solid var(--brand);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  scroll-margin: var(--space-4);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.form label {
+  font-weight: 600;
+}
+
+.form textarea {
+  min-height: 84px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.picked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  max-width: none;
+  margin: 0;
+}
+
+.picked code {
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.grow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.grow button {
+  height: var(--control-sm);
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+/* 요청에 실리는 코드. 길면 칸 안에서 민다 */
+.preview {
+  max-height: 9.6em;
+  margin: 0;
+  padding: var(--space-2) 12px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--data);
+  font-size: 12.5px;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.hint {
+  max-width: none;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+
+.notice,
+.sent {
+  max-width: none;
+  margin: 0 0 var(--space-2);
+}
+
+.sent {
+  color: var(--ok);
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@media (max-width: 600px) {
+  .box {
+    margin: var(--space-2);
+    padding: 12px;
+  }
+
+  .grow button {
+    min-height: var(--control-lg);
+  }
+}

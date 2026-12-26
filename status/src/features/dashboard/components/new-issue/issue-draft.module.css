@@ -1,0 +1,434 @@
+/* 대화와 초안을 나란히. 두 칸 모두 화면 높이에 맞추고 안에서만 스크롤한다 */
+.layout {
+  --panel-height: max(520px, calc(100vh - 210px));
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--space-4, 24px);
+  align-items: start;
+  margin-top: var(--space-3, 16px);
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: var(--panel-height);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 14px);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2, 8px);
+  min-height: 52px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panelHead h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.panelFoot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2, 8px);
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.hint {
+  margin-right: auto;
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* 대화 */
+.scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--canvas);
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 88%;
+}
+
+.message[data-from="user"] {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.message[data-from="claude"] {
+  align-self: flex-start;
+}
+
+.meta {
+  padding: 0 4px;
+  color: var(--data-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bubble {
+  padding: 10px 14px;
+  border-radius: var(--radius-lg, 14px);
+  font-size: 14px;
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.message[data-from="user"] .bubble {
+  white-space: pre-wrap;
+  border-top-right-radius: var(--radius-xs, 4px);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.message[data-from="claude"] .bubble {
+  border: 1px solid var(--line);
+  border-top-left-radius: var(--radius-xs, 4px);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.message[data-tone="danger"] .bubble {
+  border-color: var(--danger-soft);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.bubble code {
+  padding: 1px 5px;
+  border-radius: var(--radius-xs, 4px);
+  background: var(--surface-sunken);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.draftChip {
+  display: inline-flex;
+  margin-top: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+}
+
+.dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  animation: blink 1.2s infinite ease-in-out;
+}
+
+.dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes blink {
+  0%, 80%, 100% {
+    opacity: 0.25;
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots i {
+    animation: none;
+  }
+}
+
+.bubble .activity {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toBottom {
+  position: absolute;
+  bottom: 150px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  box-shadow: var(--shadow-md);
+}
+
+/* 빈 대화 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 이어 할 대화가 길어 넘치면 위가 잘리지 않게 한다 */
+  justify-content: safe center;
+  gap: 6px;
+  height: 100%;
+  color: var(--ink-2);
+  font-size: 14px;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.empty p {
+  margin: 0;
+}
+
+.emptyTitle {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.example {
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+/* 이어 할 대화. 빈 화면 아래에 목록으로 둔다 */
+.past {
+  width: min(100%, 460px);
+  margin-top: 24px;
+  text-align: left;
+}
+
+.pastHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.pastHead a {
+  font-size: 12px;
+}
+
+.past h4 {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.past ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.past li {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.pastOpen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  height: auto;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.pastOpen strong {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--data);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pastOpen span {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 입력 */
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.composer textarea {
+  min-height: 60px;
+  max-height: 200px;
+  resize: none;
+  field-sizing: content;
+}
+
+.composerFoot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+}
+
+/* 초안 */
+.draft {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  padding: 16px;
+}
+
+.bodyField {
+  flex: 1;
+  min-height: 0;
+}
+
+.bodyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2, 8px);
+}
+
+/* 미리 보기와 직접 고치기를 고르는 두 칸 단추. 초안 대화 탭의 보기 고르기와 같은 모양 */
+.modes {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.modes button {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.modes button[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 그려 본 본문. 편집기와 같은 자리를 차지하고 안에서만 스크롤한다 */
+.preview {
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 편집기가 남은 높이를 다 쓰게 한다 */
+.bodyField > :last-child {
+  flex: 1;
+  min-height: 240px;
+}
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    height: auto;
+  }
+
+  .panel:first-child {
+    height: 75vh;
+  }
+
+  .bodyField > :last-child {
+    min-height: 360px;
+  }
+
+  /* 칸 높이가 정해지지 않으면 편집기의 100% 가 풀려 도구 줄만 남는다. 편집기일 때는 늘어나지 않게 하고 높이를 못 박는다 */
+  .bodyField > :last-child:not(.preview) {
+    flex: none;
+    height: 360px;
+  }
+}
+
+.liveLog {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 12px;
+}

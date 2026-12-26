@@ -1,0 +1,117 @@
+.flow {
+  display: flex;
+  /* 한 줄에 다 안 들어가면 마지막 단계가 상자 밖으로 잘리지 않게 다음 줄로 넘긴다 */
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: 20px var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  list-style: none;
+  overflow-x: auto;
+}
+
+.step {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: max-content;
+  color: var(--ink-3);
+}
+
+/* 단계 사이의 막대. 지난 단계 뒤의 막대는 파랗다 */
+.step:not(:last-child)::after {
+  flex: 1;
+  min-width: 16px;
+  height: 2px;
+  margin-top: 12px;
+  border-radius: 2px;
+  background: var(--line);
+  content: "";
+}
+
+.step[data-state="done"]::after {
+  background: var(--brand);
+}
+
+.number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+}
+
+.stage {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 26px;
+  white-space: nowrap;
+}
+
+.module {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.step[data-state="done"] {
+  color: var(--ink-2);
+}
+
+.step[data-state="done"] .number {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+.step[data-state="current"] {
+  color: var(--ink);
+}
+
+.step[data-state="current"] .stage {
+  font-weight: 600;
+}
+
+.step[data-state="current"] .module {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.step[data-state="current"] .number {
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: 0 0 0 4px var(--brand-soft);
+}
+
+.step[data-state="current"][data-progress="running"] .number {
+  background: var(--ok-dot);
+  box-shadow: 0 0 0 4px var(--ok-soft);
+}
+
+.step[data-state="current"][data-progress="limited"] .number,
+.step[data-state="current"][data-progress="needs-person"] .number {
+  background: var(--warn-dot);
+  color: var(--ink);
+  box-shadow: 0 0 0 4px var(--warn-soft);
+}
+
+/* 휴대폰에서는 지금 단계 이름만 남긴다 */
+@media (max-width: 600px) {
+  .step:not([data-state="current"]) .text {
+    display: none;
+  }
+}

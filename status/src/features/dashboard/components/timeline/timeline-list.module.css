@@ -1,0 +1,371 @@
+/* 가로 타임라인 - Jira 처럼 왼쪽에 이슈, 오른쪽에 시간 축과 이슈마다 막대 하나 */
+.chart {
+  --label-width: clamp(200px, 24%, 300px);
+  --track-gap: var(--space-4);
+
+  margin-top: var(--space-2);
+}
+
+/* 좁은 화면에서는 줄이 짓눌리지 않게 옆으로 민다 */
+.scroll {
+  overflow-x: auto;
+  /* 왼쪽에 붙은 이슈 칸(가장 넓을 때 300px) 아래로 점이 들어가지 않게, 점으로 옮겨 갈 때 그만큼 띄운다 */
+  scroll-padding-left: 300px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+/* 칸 수 x 칸 너비만큼 넓어지고, 칸이 적으면 화면 너비까지 늘어난다 */
+.grid {
+  box-sizing: border-box;
+  width: calc(var(--label-width) + var(--space-3) + var(--track-gap) + var(--column-count) * var(--column-width));
+  min-width: 100%;
+}
+
+.header,
+.lane {
+  /* 막대 글자가 마지막 칸 밖으로 나가 표가 넓어지지 않게 자른다. clip 은 sticky 를 깨지 않는다 */
+  overflow-x: clip;
+  display: grid;
+  grid-template-columns: var(--label-width) minmax(0, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.lane:last-child {
+  border-bottom: 0;
+}
+
+.header {
+  background: var(--surface-sunken);
+}
+
+/* 옆으로 밀어도 이슈 칸은 왼쪽에 붙어 있다 */
+.headerLabel,
+.label {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  padding: 0 var(--space-3);
+  border-right: 1px solid var(--border);
+  background: var(--background);
+}
+
+.headerLabel {
+  background: var(--surface-sunken);
+}
+
+.lane:hover .label {
+  background: var(--canvas);
+}
+
+.headerLabel {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.axis {
+  position: relative;
+  height: 32px;
+  margin-right: var(--track-gap);
+  margin-left: var(--space-3);
+}
+
+.tick {
+  position: absolute;
+  top: 8px;
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  padding-left: var(--space-1);
+  white-space: nowrap;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.key {
+  flex: none;
+  color: var(--data-2);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.title {
+  flex: 1;
+  color: var(--data);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 제목 없는 줄에 붙는 마지막 기록. 제목보다 흐리고 작게 둔다 */
+.lastText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--data-2);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lane:hover {
+  background: var(--surface);
+}
+
+/* 세로 눈금선은 칸마다 하나. 마지막 선은 오른쪽 끝 */
+.track {
+  position: relative;
+  height: 48px;
+  margin-right: var(--track-gap);
+  margin-left: var(--space-3);
+  background:
+    linear-gradient(to right, var(--border) 1px, transparent 1px) 0 0 / calc(100% / var(--column-count)) 100%,
+    linear-gradient(to left, var(--border) 1px, transparent 1px);
+}
+
+.now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0.6;
+  transform: translateX(-1px);
+}
+
+/* 막대 색은 단계 배지와 같은 뜻: 도는 중 초록, 사람 확인 노랑, 그 밖 회색 */
+.bar {
+  --tone: var(--muted);
+
+  position: absolute;
+  top: 7px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-width: 6px;
+  height: 24px;
+  padding: 0 var(--space-2);
+  border-left: 3px solid var(--tone);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tone) 22%, var(--background));
+}
+
+.bar[data-tone="running"] {
+  --tone: var(--running);
+}
+
+.bar[data-tone="waiting"] {
+  --tone: var(--warning);
+}
+
+.bar[data-tone="failed"] {
+  --tone: var(--danger);
+}
+
+/* 기록 하나하나는 막대 아래 작은 점. 마우스를 올리면 시각, 주체, 글이 나온다 */
+.marker {
+  position: absolute;
+  top: 33px;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--background);
+  border-radius: 50%;
+  background: var(--muted);
+  transform: translateX(-50%);
+}
+
+/* 점은 작아도 누르는 자리는 넓힌다 */
+.marker::after {
+  position: absolute;
+  inset: -6px;
+  content: "";
+}
+
+/* 겹치는 기록 여럿을 묶은 점. 몇 개인지 적고, 누르면 목록이 뜬다 */
+.group {
+  composes: marker;
+  top: 30px;
+  width: auto;
+  min-width: 16px;
+  height: 16px;
+  min-height: 0;
+  padding: 0 3px;
+  border-color: var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.marker:hover,
+.marker:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* 빨강은 실패에만 쓰므로 엔진은 회색으로 둔다 */
+.marker[data-actor="착수"],
+.legendDot[data-actor="착수"] {
+  background: var(--accent);
+}
+
+.marker[data-actor="일꾼"],
+.legendDot[data-actor="일꾼"] {
+  background: var(--running);
+}
+
+.marker[data-actor="테스터"],
+.legendDot[data-actor="테스터"] {
+  background: var(--warning);
+}
+
+.marker[data-actor="리뷰어"],
+.legendDot[data-actor="리뷰어"] {
+  border: 2px solid var(--accent);
+  background: var(--background);
+}
+
+.marker[data-actor="엔진"],
+.legendDot[data-actor="엔진"] {
+  background: var(--idle-dot);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  list-style: none;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendDot {
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+/* 세그먼트. 바탕 위의 알약 안에서 고른 단위가 흰 면으로 떠오른다 */
+.units {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+}
+
+.unitButton {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.unitButton:hover:not(:disabled) {
+  background: transparent;
+  color: var(--ink);
+}
+
+.unitButton[aria-pressed="true"],
+.unitButton[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  color: var(--ink);
+}
+
+/* 묶인 기록의 목록. 닫혀 있을 때는 브라우저가 숨기므로 display 는 건드리지 않는다 */
+.popover {
+  box-sizing: border-box;
+  width: min(520px, calc(100vw - var(--space-4) * 2));
+  max-height: 70vh;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+  overflow-y: auto;
+}
+
+.popoverHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.popoverList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.popoverItem {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.popoverItem .legendDot {
+  flex: none;
+}
+
+.popoverTime {
+  flex: none;
+  color: var(--data-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.popoverActor {
+  flex: none;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.popoverText {
+  min-width: 0;
+  color: var(--data);
+  overflow-wrap: anywhere;
+}

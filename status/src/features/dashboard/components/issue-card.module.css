@@ -1,0 +1,86 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  color: var(--ink);
+  text-decoration: none !important;
+  transition: border-color 120ms;
+}
+
+.card:hover {
+  border-color: var(--line-strong);
+}
+
+.card:focus-visible {
+  border-color: var(--brand);
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.number {
+  display: flex;
+  /* 좁은 열에서는 번호를 쪼개지 않고 표시를 아랫줄로 내린다 */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  color: var(--data-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 진행 상태는 점과 아래 문장이 함께 말한다 */
+.number::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--idle-dot);
+  content: "";
+}
+
+.card[data-progress="running"] .number::before {
+  background: var(--ok-dot);
+}
+
+.card[data-progress="needs-person"] .number::before,
+.card[data-progress="limited"] .number::before {
+  background: var(--warn-dot);
+}
+
+.flag {
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.title {
+  color: var(--data);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.sentence {
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

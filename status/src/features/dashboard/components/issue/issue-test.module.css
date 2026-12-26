@@ -1,0 +1,6 @@
+/* 결과 아래, 테스터가 올린 커밋을 보러 가는 한 줄 */
+.more {
+  margin: var(--space-3) 0 0;
+  color: var(--ink-3);
+  font-size: 13px;
+}

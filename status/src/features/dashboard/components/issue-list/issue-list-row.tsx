@@ -1,0 +1,50 @@
+import type { JSX } from "react";
+import { Link } from "react-router-dom";
+
+import { Button } from "@/components/ui/button";
+import { DueDate } from "@/components/ui/due-date";
+import { NoValue } from "@/components/ui/no-value";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { issuePath } from "@/config/paths";
+import type { IssueRowView } from "@/features/dashboard/types/issue-row-view";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
+import { toneOfStage } from "@/features/dashboard/utils/status-tone";
+import type { Issue } from "@/types/github/issue";
+import { fullTimeText, shortTimeText } from "@/utils/time";
+import tableStyles from "@/components/ui/data-table.module.css";
+import styles from "./issue-list.module.css";
+
+/** 이슈 목록의 한 줄입니다. */
+export function IssueListRow({ row, onClose }: { readonly row: IssueRowView; readonly onClose: (issue: Issue) => void }): JSX.Element {
+  const { issue, pullRequest, state }: IssueCard = row.card;
+  return (
+    <tr>
+      <td className={tableStyles.number}>#{issue.number}</td>
+      <td className={tableStyles.wrap}>
+        <Link className={tableStyles.title} to={issuePath(issue.number, "overview")}>{issue.title}</Link>
+      </td>
+      <td><StatusBadge tone={toneOfStage(state)} label={STAGE_TEXT[state.stage]} /></td>
+      <td className={`${tableStyles.wrap} ${styles.sentence}`}>{row.sentence ?? <NoValue />}</td>
+      <td className={tableStyles.number}>
+        {pullRequest === null
+          ? <NoValue />
+          : <a href={pullRequest.html_url} aria-label={`PR #${pullRequest.number} GitHub 에서 보기`}>#{pullRequest.number}</a>}
+      </td>
+      <td><DueDate milestone={issue.milestone} isOpen={issue.state === "open"} /></td>
+      <td>
+        <time dateTime={issue.updated_at} title={fullTimeText(issue.updated_at)}>
+          {shortTimeText(issue.updated_at)}
+        </time>
+      </td>
+      <td>
+        <div className={tableStyles.actions}>
+          {row.firstAction === null ? null : <Link to={row.firstAction.path}>{row.firstAction.label}</Link>}
+          <Link to={issuePath(issue.number, "edit")}>고치기</Link>
+          {state.stage === Stage.CLOSED ? null : <Button data-variant="danger" onClick={(): void => onClose(issue)}>닫기</Button>}
+        </div>
+      </td>
+    </tr>
+  );
+}
