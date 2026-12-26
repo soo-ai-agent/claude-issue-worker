@@ -390,7 +390,7 @@ function findPersonCard(source: RelaySource, lastCard: RelayCard): RelayCard | n
 
 function addEnding(cards: readonly RelayCard[], source: RelaySource): readonly RelayCard[] {
   const lastCard: RelayCard = cards[cards.length - 1];
-  const isLimited: boolean = [...source.prLabels, ...source.issueLabels].includes(EngineLabel.LIMIT);
+  const isLimited: boolean = !source.isClosed && [...source.prLabels, ...source.issueLabels].includes(EngineLabel.LIMIT);
   if (isLimited) {
     const doneLines: RelayLine[] = [...lastCard.doneLines, makePlainLine("사용량 한도에 걸렸어요")];
     return cards.with(-1, { ...lastCard, status: RelayStatus.WAITING, doneLines: doneLines, nextStepText: "한도가 풀리면 다시 돌아요" });

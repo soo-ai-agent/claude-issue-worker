@@ -192,3 +192,11 @@ test("코멘트에 실행 표시가 없으면 카드 시각 바로 앞에 시작
   expect(findCardRun(runs, Stage.REVIEW, "2026-01-01T00:01:00Z")).toBeNull();
   expect(findCardRun(runs, Stage.WORK, null)).toBeNull();
 });
+
+test("닫힌 이슈는 한도 라벨이 남아 있어도 끝난 것으로 본다", () => {
+  const comments: Comment[] = [createComment("🤖 착수했어요", "2026-01-01T00:00:00Z")];
+  const limited: RelayRound[] = makeRelayRounds(createSource({ comments: comments, issueLabels: ["claude-limit"] }));
+  const closed: RelayRound[] = makeRelayRounds(createSource({ comments: comments, issueLabels: ["claude-limit"], isClosed: true }));
+  expect(limited[0].cards.at(-1)?.nextStepText).toBe("한도가 풀리면 다시 돌아요");
+  expect(closed[0].cards.at(-1)?.nextStepText).toBe("끝");
+});

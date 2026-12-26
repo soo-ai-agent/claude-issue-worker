@@ -124,6 +124,9 @@ export function getIssueTestRuns(runs: readonly WorkflowRun[], issueNumber: numb
 }
 
 export function getIssueStage(issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[], hasHumanReply: boolean = false): StageState {
+  if (issue.state === "closed") {
+    return { progress: Progress.WAITING, stage: Stage.CLOSED };
+  }
   const state: StageState = getStageWithoutLimit(issue, pullRequest, runs, hasHumanReply);
   const labels: Label[] = [...issue.labels, ...(pullRequest?.labels ?? [])];
   if (state.progress !== Progress.RUNNING && getLabelNames(labels).includes(EngineLabel.LIMIT)) {
@@ -134,9 +137,6 @@ export function getIssueStage(issue: Issue, pullRequest: PullRequest | null, run
 }
 
 function getStageWithoutLimit(issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[], hasHumanReply: boolean): StageState {
-  if (issue.state === "closed") {
-    return { progress: Progress.WAITING, stage: Stage.CLOSED };
-  }
   const prNumbers: number[] = getPullRequestNumbers(pullRequest);
   for (const run of runs) {
     if (run.status !== "completed" && isRunOfIssue(run, issue.number, prNumbers)) {

@@ -52,6 +52,7 @@ test("사용량 한도 라벨이 있으면 쉬는 중이고, PR 이 없으면 �
 
   expect(getIssueStage(issue, null, [])).toEqual({ progress: Progress.LIMITED, stage: Stage.WORK });
   expect(getIssueStage({ ...issue, labels: [] }, pullRequest, [])).toEqual({ progress: Progress.LIMITED, stage: Stage.REVIEW });
+  expect(getIssueStage({ ...issue, state: "closed" }, null, [])).toEqual({ progress: Progress.WAITING, stage: Stage.CLOSED });
 });
 
 test("리뷰를 통과한 PR 은 CI 단계다", () => {
