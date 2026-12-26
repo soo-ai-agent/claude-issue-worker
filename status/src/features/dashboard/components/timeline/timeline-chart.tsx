@@ -11,6 +11,8 @@ import { TimeUnit } from "@/features/dashboard/types/time-unit";
 import type { TimelineLaneView } from "@/features/dashboard/types/timeline-lane-view";
 import styles from "./timeline-list.module.css";
 
+const LAST_EVENT_SCREEN_RATIO: number = 0.75;
+
 export function TimelineChart({ events, cards }: { readonly events: readonly TimelineEvent[]; readonly cards: readonly IssueCard[] }): JSX.Element {
   const view: TimelineChartView = useTimelineChart(events, cards);
   const scrollRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
@@ -19,7 +21,7 @@ export function TimelineChart({ events, cards }: { readonly events: readonly Tim
   useEffect((): void => {
     const scroller: HTMLDivElement | null = scrollRef.current;
     if (scroller !== null) {
-      scroller.scrollLeft = Math.max(0, view.lastEventRatio * scroller.scrollWidth - scroller.clientWidth * 0.75);
+      scroller.scrollLeft = Math.max(0, view.lastEventRatio * scroller.scrollWidth - scroller.clientWidth * LAST_EVENT_SCREEN_RATIO);
     }
   }, [view.lastEventRatio, columnCount]);
 
@@ -30,7 +32,9 @@ export function TimelineChart({ events, cards }: { readonly events: readonly Tim
         <ActorLegend />
         <div className={styles.units} role="group" aria-label="시간 단위">
           {Object.values(TimeUnit).map((option: TimeUnit): JSX.Element => (
-            <Button key={option} className={styles.unitButton} aria-pressed={view.unit === option} onClick={(): void => view.changeUnit(option)}>{option}</Button>
+            <Button key={option} className={styles.unitButton} aria-pressed={view.unit === option} onClick={(): void => view.changeUnit(option)}>
+              {option}
+            </Button>
           ))}
         </div>
       </div>
@@ -39,7 +43,9 @@ export function TimelineChart({ events, cards }: { readonly events: readonly Tim
           <div className={styles.header}>
             <span className={styles.headerLabel}>이슈·PR</span>
             <div className={styles.axis}>
-              {view.columns.map((column: TimelineColumn): JSX.Element => <span key={column.start} className={styles.tick} style={{ left: column.leftPercent }}>{column.text}</span>)}
+              {view.columns.map((column: TimelineColumn): JSX.Element => (
+                <span key={column.start} className={styles.tick} style={{ left: column.leftPercent }}>{column.text}</span>
+              ))}
             </div>
           </div>
           {view.lanes.map((lane: TimelineLaneView): JSX.Element => <TimelineLaneRow key={lane.lane.key} view={lane} nowLeft={view.nowLeft} />)}

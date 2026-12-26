@@ -12,13 +12,19 @@ const pullRequestQueryKeys = {
   checks: (sha: string) => ["checks", sha] as const,
 };
 
+function findConclusion(state: string): string | null {
+  if (state === "pending") {
+    return null;
+  }
+  return state === "success" ? "success" : "failure";
+}
+
 export function makeCheckFromStatus(status: CommitStatus): CheckRun {
-  const isPending: boolean = status.state === "pending";
   return {
     id: status.id,
     name: status.context,
-    status: isPending ? "in_progress" : "completed",
-    conclusion: isPending ? null : status.state === "success" ? "success" : "failure",
+    status: status.state === "pending" ? "in_progress" : "completed",
+    conclusion: findConclusion(status.state),
     html_url: status.target_url ?? "",
   };
 }

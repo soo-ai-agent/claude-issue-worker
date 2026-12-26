@@ -57,7 +57,10 @@ export function useTimelineChart(events: readonly TimelineEvent[], cards: readon
       lane: lane,
       barLeft: barLeft,
       barWidth: `calc(${barEnd} - ${barLeft})`,
-      markers: groupNearEvents(lane.events, markerGap).map((group: TimelineEvent[]): TimelineMarkerView => ({ leftPercent: getLeftPercent(getEventTime(group[0])), events: group })),
+      markers: groupNearEvents(lane.events, markerGap).map((group: TimelineEvent[]): TimelineMarkerView => ({
+        leftPercent: getLeftPercent(getEventTime(group[0])),
+        events: group,
+      })),
     };
   }
 

@@ -16,19 +16,20 @@ import type { PullRequest } from "@/types/github/pull-request";
 import type { Repository } from "@/types/github/repository";
 import type { RepositoryIssueEvent } from "@/types/github/repository-issue-event";
 
-const SENT_LABEL: string = EngineLabel.SENT;
-
 const timelineQueryKeys = {
   timeline: ["timeline"] as const,
 };
 
+// claude-working 라벨은 일꾼이 끝나면 떨어져, 그 라벨로 고르면 테스트와 리뷰 중인 이슈가 빠진다
+function hasBranch(issue: Issue, pullRequests: readonly PullRequest[]): boolean {
+  const isSent: boolean = issue.state === "open" && issue.labels.some((label: Label): boolean => label.name === EngineLabel.SENT);
+  return isSent || findPullRequest(pullRequests, getIssueBranch(issue.number)) !== null;
+}
+
 async function fetchIssueBranchCommits(issue: Issue, board: Board, defaultBranch: string): Promise<BranchCommits> {
   const branch: string = getIssueBranch(issue.number);
   const pullRequest: PullRequest | null = findPullRequest(board.pullRequests, branch);
-  let baseBranch: string = defaultBranch;
-  if (pullRequest !== null) {
-    baseBranch = pullRequest.base.ref;
-  }
+  const baseBranch: string = pullRequest === null ? defaultBranch : pullRequest.base.ref;
   return { issueNumber: issue.number, commits: await fetchBranchCommits(baseBranch, branch) };
 }
 
@@ -40,12 +41,9 @@ async function fetchTimeline(): Promise<TimelineSource> {
 
   const board: Board = await boardRequest;
   const repository: Repository = await repositoryRequest;
-  // claude-working 라벨은 일꾼이 끝나면 떨어져, 그 라벨로 고르면 테스트와 리뷰 중인 이슈가 빠진다
-  const issuesWithBranch: Issue[] = board.issues.filter((issue: Issue): boolean =>
-    (issue.state === "open" && issue.labels.some((label: Label): boolean => label.name === SENT_LABEL))
-    || findPullRequest(board.pullRequests, getIssueBranch(issue.number)) !== null);
-  const branchCommitsRequests: Promise<BranchCommits>[] = issuesWithBranch.map((issue: Issue): Promise<BranchCommits> =>
-    fetchIssueBranchCommits(issue, board, repository.default_branch));
+  const branchCommitsRequests: Promise<BranchCommits>[] = board.issues
+    .filter((issue: Issue): boolean => hasBranch(issue, board.pullRequests))
+    .map((issue: Issue): Promise<BranchCommits> => fetchIssueBranchCommits(issue, board, repository.default_branch));
 
   return {
     board: board,
