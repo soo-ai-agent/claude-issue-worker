@@ -1,29 +1,36 @@
 import type { JSX } from "react";
 
 import { NoValue } from "@/components/ui/no-value";
-import type { RowSummary } from "@/features/logs/types/row-summary";
+import type { RowSummary, RowSummaryState } from "@/features/logs/types/row-summary";
 import own from "@/features/logs/components/logs.module.css";
 import list from "./log-list.module.css";
 
 interface LogSummaryTextProps {
-  readonly summary: RowSummary | null | undefined;
+  readonly state: RowSummaryState;
   readonly withHandoff: boolean;
 }
 
-export function LogSummaryText({ summary, withHandoff }: LogSummaryTextProps): JSX.Element {
-  if (summary === undefined) {
+export function LogSummaryText({ state, withHandoff }: LogSummaryTextProps): JSX.Element {
+  if (state.status === "unread") {
+    return <span className={own.hint}>안 읽음</span>;
+  }
+  if (state.status === "pending") {
     return <span className={own.hint}>읽는 중</span>;
   }
-  if (summary === null || (!summary.doneText && !summary.handoff)) {
+  if (state.status === "error") {
     return <NoValue />;
   }
-  if (!summary.doneText) {
-    return <span className={`${summary.fromLog ? "data " : ""}${own.resultCell}`} title={summary.handoff}>{summary.handoff}</span>;
+  const { doneText, handoff, fromLog }: RowSummary = state.summary;
+  if (doneText !== "") {
+    return (
+      <span className={list.did}>
+        <span className={list.didText} title={doneText}>{doneText}</span>
+        {withHandoff && handoff !== "" && !fromLog ? <span className={list.handoff}>{handoff}</span> : null}
+      </span>
+    );
   }
-  return (
-    <span className={list.did}>
-      <span className={list.didText} title={summary.doneText}>{summary.doneText}</span>
-      {withHandoff && summary.handoff && !summary.fromLog ? <span className={list.handoff}>{summary.handoff}</span> : null}
-    </span>
-  );
+  if (handoff !== "") {
+    return <span className={`${fromLog ? "data " : ""}${own.resultCell}`} title={handoff}>{handoff}</span>;
+  }
+  return <NoValue />;
 }
