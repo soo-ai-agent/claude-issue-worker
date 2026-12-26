@@ -67,6 +67,12 @@ const PY_SCREEN: RegExp = /^\s*(?:from|import)\s+playwright\b/;
 const MULTILINE: readonly string[] = ["*/", "`", "\"\"\"", "'''"];
 const ROW_NOTE: RegExp = /\s*\((?:실행 못 함|통과|실패)\)$/;
 
+/** 테스트 경로에 맞는 파일 수(count)와 그 가운데 읽을 파일(paths)입니다. */
+export interface PickedPaths {
+  readonly count: number;
+  readonly paths: string[];
+}
+
 /**
  * 설정의 테스트 경로에 맞고 이름을 읽을 줄 아는 파일을 고릅니다. 많으면 이름이 테스트 파일 꼴인 것부터 limit 개만 읽어요.
  *
@@ -74,23 +80,21 @@ const ROW_NOTE: RegExp = /\s*\((?:실행 못 함|통과|실패)\)$/;
  * @param patterns - 설정의 테스트 경로(CLAUDE_TEST_PATHS).
  * @returns count 는 맞는 파일 수, paths 는 그 가운데 읽을 파일.
  */
-export function catalogPathsOf(
-  paths: readonly string[], patterns: string, limit: number = CATALOG_FILE_LIMIT,
-): { count: number; paths: string[] } {
-  const all: string[] = paths.filter((path: string) => (JS_FILE.test(path) || PY_FILE.test(path)) && matchesTestPaths(path, patterns));
-  const named: string[] = all.filter((path: string) => TEST_NAMED.test(path));
-  return { count: all.length, paths: [...named, ...all.filter((path: string) => !TEST_NAMED.test(path))].slice(0, limit) };
+export function catalogPathsOf(paths: readonly string[], patterns: string, limit: number = CATALOG_FILE_LIMIT): PickedPaths {
+  const all: string[] = paths.filter((path: string): boolean => (JS_FILE.test(path) || PY_FILE.test(path)) && matchesTestPaths(path, patterns));
+  const named: string[] = all.filter((path: string): boolean => TEST_NAMED.test(path));
+  return { count: all.length, paths: [...named, ...all.filter((path: string): boolean => !TEST_NAMED.test(path))].slice(0, limit) };
 }
 
 /** 「하는 일」을 찾을 PR 입니다. 받은 순서(최근에 테스트한 것부터)대로 겹치지 않게 limit 개예요. */
 export function recentPrsOf(rows: readonly { readonly pr: number | null }[], limit: number = CATALOG_REPORT_LIMIT): number[] {
-  return [...new Set(rows.map((row: { readonly pr: number | null }) => row.pr).filter((pr: number | null): pr is number => pr !== null))]
+  return [...new Set(rows.map((row: { readonly pr: number | null }): number | null => row.pr).filter((pr: number | null): pr is number => pr !== null))]
     .slice(0, limit);
 }
 
 /** 저장소가 화면 테스트 도구(Playwright)를 쓰는지 봅니다. 설정 파일이 있어야 화면 테스트를 따로 가려요. */
 export function hasScreenConfig(paths: readonly string[]): boolean {
-  return paths.some((path: string) => SCREEN_CONFIG.test(path));
+  return paths.some((path: string): boolean => SCREEN_CONFIG.test(path));
 }
 
 /**
@@ -116,7 +120,7 @@ function codeLinesOf(text: string, isPython: boolean): string[] {
         hidden.add(line);
       }
     } else if (close === null) {
-      const opener: string | undefined = openers.find((mark: string) => text.startsWith(mark, index))
+      const opener: string | undefined = openers.find((mark: string): boolean => text.startsWith(mark, index))
         ?? (!isPython && char === "/" && "(,=:[!&|?{};+-*%~^".includes(before) ? "/" : undefined);
       if (opener !== undefined) {
         close = opener === "/*" ? "*/" : opener === "//" || opener === "#" ? "\n" : opener;
@@ -130,7 +134,7 @@ function codeLinesOf(text: string, isPython: boolean): string[] {
       close = null;
     }
   }
-  return text.split("\n").map((value: string, index: number) => (hidden.has(index) ? "" : value));
+  return text.split("\n").map((value: string, index: number): string => (hidden.has(index) ? "" : value));
 }
 
 interface Found extends ParsedTest {
@@ -146,7 +150,7 @@ function jsFound(line: string, next: string): Found[] {
   }
   const tails: string[] = match[4].split(".").filter(Boolean);
   const isGroup: boolean = match[3] === "describe" || tails.includes("describe");
-  if (!isGroup && !tails.every((tail: string) => JS_RUN.test(tail) || JS_SKIP.test(tail))) {
+  if (!isGroup && !tails.every((tail: string): boolean => JS_RUN.test(tail) || JS_SKIP.test(tail))) {
     return [];
   }
   return [{
@@ -154,7 +158,7 @@ function jsFound(line: string, next: string): Found[] {
     isGroup: isGroup,
     name: match[6].replace(/\\(.)/g, "$1"),
     groups: [],
-    isSkipped: match[2] === "x" || tails.some((tail: string) => JS_SKIP.test(tail)),
+    isSkipped: match[2] === "x" || tails.some((tail: string): boolean => JS_SKIP.test(tail)),
   }];
 }
 
@@ -179,19 +183,19 @@ function pyFound(line: string): Found[] {
 export function testsOfFile(path: string, text: string): ParsedTest[] {
   const isPython: boolean = PY_FILE.test(path);
   const lines: string[] = codeLinesOf(text, isPython);
-  const found: Found[] = lines.flatMap((line: string, index: number) => (isPython ? pyFound(line) : jsFound(line, lines[index + 1] ?? "")));
+  const found: Found[] = lines.flatMap((line: string, index: number): Found[] => (isPython ? pyFound(line) : jsFound(line, lines[index + 1] ?? "")));
   // 지금 줄을 감싼 묶음들. 들여쓰기가 같거나 얕은 줄이 나오면 닫힌 것으로 본다
   let open: Found[] = [];
   return found.flatMap((item: Found): ParsedTest[] => {
-    open = open.filter((group: Found) => group.indent < item.indent);
+    open = open.filter((group: Found): boolean => group.indent < item.indent);
     if (item.isGroup) {
       open = [...open, item];
       return [];
     }
     return [{
       name: item.name,
-      groups: open.map((group: Found) => group.name),
-      isSkipped: item.isSkipped || open.some((group: Found) => group.isSkipped),
+      groups: open.map((group: Found): string => group.name),
+      isSkipped: item.isSkipped || open.some((group: Found): boolean => group.isSkipped),
     }];
   });
 }
@@ -206,7 +210,7 @@ export function testsOfFile(path: string, text: string): ParsedTest[] {
 export function kindOfFile(path: string, text: string, hasConfig: boolean): TestKind {
   const isPython: boolean = PY_FILE.test(path);
   const mark: RegExp | null = isPython ? PY_SCREEN : hasConfig ? JS_SCREEN : null;
-  return mark !== null && codeLinesOf(text, isPython).some((line: string) => mark.test(line)) ? TestKind.SCREEN : TestKind.BASIC;
+  return mark !== null && codeLinesOf(text, isPython).some((line: string): boolean => mark.test(line)) ? TestKind.SCREEN : TestKind.BASIC;
 }
 
 // 앞뒤 공백과 이어진 공백만 정리한다. 기호를 지우면 다른 이름이 같아진다
@@ -216,8 +220,8 @@ function tidy(text: string): string {
 
 // 테스트를 가리킬 수 있는 이름들: 이름만, 그리고 묶음을 앞에 이은 것
 function keysOf(test: ParsedTest): string[] {
-  const joined: string[] = test.groups.length === 0 ? [] : [" › ", " > ", " "].map((mark: string) => [...test.groups, test.name].join(mark));
-  return [...new Set([test.name, ...joined].map(tidy))].filter((key: string) => key !== "");
+  const joined: string[] = test.groups.length === 0 ? [] : [" › ", " > ", " "].map((mark: string): string => [...test.groups, test.name].join(mark));
+  return [...new Set([test.name, ...joined].map(tidy))].filter((key: string): boolean => key !== "");
 }
 
 // 보고 줄의 이름. 적힌 그대로를 먼저, 알려진 덧말을 뗀 것을 다음에 본다
@@ -235,9 +239,9 @@ function rowKeysOf(row: TestStep): string[] {
  * @param hasConfig - 저장소에 playwright.config 가 있는지.
  */
 export function catalogOf(texts: readonly (readonly [string, string])[], steps: readonly ReportStep[], hasConfig: boolean): Catalog {
-  const parsed: (readonly [string, string, ParsedTest[]])[] = texts.map(([path, text]) => [path, text, testsOfFile(path, text)] as const);
+  const parsed: (readonly [string, string, ParsedTest[]])[] = texts.map(([path, text]): readonly [string, string, ParsedTest[]] => [path, text, testsOfFile(path, text)] as const);
   const counts: Map<string, number> = new Map();
-  for (const key of parsed.flatMap(([, , tests]) => tests.flatMap(keysOf))) {
+  for (const key of parsed.flatMap(([, , tests]): string[] => tests.flatMap(keysOf))) {
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   const isUsable = (key: string): boolean => counts.get(key) === 1;
@@ -249,12 +253,12 @@ export function catalogOf(texts: readonly (readonly [string, string])[], steps: 
       text: text,
       tests: tests.map((test: ParsedTest): CatalogTest => {
         const keys: string[] = keysOf(test).filter(isUsable);
-        const row: ReportStep | undefined = steps.find((step: ReportStep) => rowKeysOf(step).some((key: string) => keys.includes(key)));
-        return { ...test, steps: row === undefined ? [] : stepsOf(row), pr: row?.pr ?? null };
+        const row: ReportStep | null = steps.find((step: ReportStep): boolean => rowKeysOf(step).some((key: string): boolean => keys.includes(key))) ?? null;
+        return { ...test, steps: row === null ? [] : stepsOf(row), pr: row?.pr ?? null };
       }),
     })),
     // 같은 이름의 줄은 최근 것 하나만 남긴다
-    unmatched: steps.filter((step: ReportStep) => {
+    unmatched: steps.filter((step: ReportStep): boolean => {
       const key: string = tidy(step.name);
       if (rowKeysOf(step).some(isUsable) || seen.has(key)) {
         return false;

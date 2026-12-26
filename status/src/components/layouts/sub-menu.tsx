@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
-import styles from "@styles/components/layouts/sub-menu.module.css";
+import styles from "./sub-menu.module.css";
 
 export interface SubMenuItem {
   readonly to: string;

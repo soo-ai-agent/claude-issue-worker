@@ -1,4 +1,5 @@
-import type { GraphEdge, Point } from "@/features/brain/types/brain";
+import type { GraphEdge } from "@/types/graph-edge";
+import type { Point } from "@/types/point";
 
 // 선으로 이은 두 노드가 쉬려는 거리
 const IDEAL_DISTANCE: number = 60;
@@ -26,7 +27,7 @@ function hashOf(text: string): number {
  */
 export function layoutGraph(ids: readonly string[], edges: readonly GraphEdge[]): Map<string, Point> {
   const count: number = ids.length;
-  const indexOf: Map<string, number> = new Map(ids.map((id: string, index: number) => [id, index]));
+  const indexOf: Map<string, number> = new Map(ids.map((id: string, index: number): [string, number] => [id, index]));
   const spread: number = IDEAL_DISTANCE * Math.sqrt(count + 1);
   const xs: Float64Array = new Float64Array(count);
   const ys: Float64Array = new Float64Array(count);
@@ -101,10 +102,10 @@ export function layoutGraph(ids: readonly string[], edges: readonly GraphEdge[])
  */
 export function fitToBox(points: ReadonlyMap<string, Point>, width: number, height: number, padding: number): Map<string, Point> {
   const values: Point[] = [...points.values()];
-  const left: number = Math.min(...values.map((point: Point) => point.x));
-  const right: number = Math.max(...values.map((point: Point) => point.x));
-  const top: number = Math.min(...values.map((point: Point) => point.y));
-  const bottom: number = Math.max(...values.map((point: Point) => point.y));
+  const left: number = Math.min(...values.map((point: Point): number => point.x));
+  const right: number = Math.max(...values.map((point: Point): number => point.x));
+  const top: number = Math.min(...values.map((point: Point): number => point.y));
+  const bottom: number = Math.max(...values.map((point: Point): number => point.y));
   // 노드가 하나이거나 한 줄이면 폭이 0 이라 1 로 나눈다
   const scale: number = Math.min((width - padding * 2) / (right - left || 1), (height - padding * 2) / (bottom - top || 1), 3);
   const offsetX: number = width / 2 - ((left + right) / 2) * scale;
@@ -144,7 +145,7 @@ export function textWidthOf(text: string, fontSize: number): number {
 export function pickFreeLabels(boxes: readonly LabelBox[]): Set<string> {
   const placed: LabelBox[] = [];
   for (const box of boxes) {
-    const isFree: boolean = placed.every((other: LabelBox) => (
+    const isFree: boolean = placed.every((other: LabelBox): boolean => (
       Math.abs(box.x - other.x) >= (box.width + other.width) / 2
       || box.y >= other.y + other.height
       || other.y >= box.y + box.height
@@ -153,5 +154,5 @@ export function pickFreeLabels(boxes: readonly LabelBox[]): Set<string> {
       placed.push(box);
     }
   }
-  return new Set(placed.map((box: LabelBox) => box.id));
+  return new Set(placed.map((box: LabelBox): string => box.id));
 }

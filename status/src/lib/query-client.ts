@@ -1,6 +1,6 @@
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 
-import { ApiError } from "@/api/common/api-error";
+import { ApiError } from "@/lib/api-error";
 
 function logUnknownError(error: Error): void {
   if (!(error instanceof ApiError)) {

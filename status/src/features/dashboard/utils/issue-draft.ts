@@ -1,3 +1,5 @@
+import type { Turn } from "@/types/turn";
+
 export interface IssueDraft {
   readonly title: string;
   readonly body: string;
@@ -40,4 +42,22 @@ export function withCurrentDraft(message: string, draft: IssueDraft): string {
 /** 대화창에는 사람이 쓴 말만 보입니다. */
 export function spokenPart(prompt: string): string {
   return prompt.split(CURRENT_MARK)[0];
+}
+
+/** 답에 담겨 온 초안과, 그 답을 쓴 실행과 때입니다. */
+export interface ReceivedDraft {
+  readonly draft: IssueDraft;
+  readonly run: number;
+  readonly at: string;
+}
+
+/** 대화에서 가장 나중에 받은 초안입니다. 받은 적이 없으면 null 이에요. */
+export function lastDraftOfTurns(turns: readonly Turn[]): ReceivedDraft | null {
+  for (const turn of turns.toReversed()) {
+    const draft: IssueDraft | null = draftOfReply(turn.reply);
+    if (draft !== null) {
+      return { draft: draft, run: turn.run, at: turn.at };
+    }
+  }
+  return null;
 }

@@ -1,7 +1,7 @@
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { registerWorkspace, removeWorkspace, workspaceQueryKeys } from "@/api/workspace";
-import type { Workspace } from "@/features/workspace/types/workspace";
+import { registerWorkspace, removeWorkspace, workspacesOptions } from "@/lib/github/workspace";
+import type { Workspace } from "@/types/workspace";
 
 export interface ChangeWorkspaces {
   register: UseMutationResult<void, Error, Workspace>;
@@ -13,7 +13,7 @@ export function useChangeWorkspaces(): ChangeWorkspaces {
   const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
 
   function reload(): Promise<void> {
-    return queryClient.invalidateQueries({ queryKey: workspaceQueryKeys.list });
+    return queryClient.invalidateQueries({ queryKey: workspacesOptions().queryKey });
   }
 
   return {

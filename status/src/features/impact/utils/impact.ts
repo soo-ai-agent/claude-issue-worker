@@ -1,4 +1,9 @@
-import { type Impact, ImpactCoverage, type ImpactFile, type ImpactGroup, type ImpactHop, type ImpactUnresolved } from "@/features/impact/types/impact";
+import type { Impact } from "@/features/impact/types/impact";
+import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
+import type { ImpactFile } from "@/features/impact/types/impact-file";
+import type { ImpactGroup } from "@/features/impact/types/impact-group";
+import type { ImpactHop } from "@/features/impact/types/impact-hop";
+import type { ImpactUnresolved } from "@/features/impact/types/impact-unresolved";
 
 type Json = Record<string, unknown>;
 
@@ -19,7 +24,7 @@ function isCount(value: unknown): value is number {
 
 // 칸마다 형식이 맞는 것만 남긴다. 하나라도 틀리거나 한도를 넘으면 null
 function listOf<T>(value: unknown, max: number, isItem: (item: Json) => boolean): readonly T[] | null {
-  if (!Array.isArray(value) || value.length > max || !value.every((item: unknown) => isObject(item) && isItem(item))) {
+  if (!Array.isArray(value) || value.length > max || !value.every((item: unknown): boolean => isObject(item) && isItem(item))) {
     return null;
   }
   return value as T[];
@@ -40,13 +45,13 @@ export function impactOf(value: unknown): Impact | null {
     return null;
   }
   const hops: readonly ImpactHop[] | null = listOf<ImpactHop>(
-    value.hops, MAX_HOPS, (item: Json) => [item.hop, item.files, item.tests, item.total].every(isCount),
+    value.hops, MAX_HOPS, (item: Json): boolean => [item.hop, item.files, item.tests, item.total].every(isCount),
   );
   const files: readonly ImpactFile[] | null = listOf<ImpactFile>(
-    value.files, MAX_FILES, (item: Json) => typeof item.path === "string" && isCount(item.hop) && typeof item.test === "boolean",
+    value.files, MAX_FILES, (item: Json): boolean => typeof item.path === "string" && isCount(item.hop) && typeof item.test === "boolean",
   );
   const unresolved: readonly ImpactUnresolved[] | null = listOf<ImpactUnresolved>(
-    value.unresolved, MAX_UNRESOLVED, (item: Json) => typeof item.from === "string" && typeof item.spec === "string",
+    value.unresolved, MAX_UNRESOLVED, (item: Json): boolean => typeof item.from === "string" && typeof item.spec === "string",
   );
   if (hops === null || files === null || unresolved === null) {
     return null;
@@ -56,8 +61,8 @@ export function impactOf(value: unknown): Impact | null {
     return null;
   }
   // 단계가 겹치거나, 단계 표에 없는 단계의 파일이 있거나, 전체 수보다 파일이 많으면 그릴 때 파일이 말없이 빠지거나 두 번 나온다
-  const hopNumbers: Set<number> = new Set(hops.map((hop: ImpactHop) => hop.hop));
-  if (hopNumbers.size !== hops.length || files.length > (value.total as number) || !files.every((file: ImpactFile) => hopNumbers.has(file.hop))) {
+  const hopNumbers: Set<number> = new Set(hops.map((hop: ImpactHop): number => hop.hop));
+  if (hopNumbers.size !== hops.length || files.length > (value.total as number) || !files.every((file: ImpactFile): boolean => hopNumbers.has(file.hop))) {
     return null;
   }
   // 엔진은 이유가 하나라도 있으면 partial 로 낸다. 아니면 이유를 숨긴 채 「빠진 것 없음」으로 그리게 된다
@@ -92,6 +97,6 @@ export function impactOfText(text: string): Impact | null {
 export function groupByHop(impact: Impact): ImpactGroup[] {
   return impact.hops.map((hop: ImpactHop) => ({
     hop: hop,
-    files: impact.files.filter((file: ImpactFile) => file.hop === hop.hop),
+    files: impact.files.filter((file: ImpactFile): boolean => file.hop === hop.hop),
   }));
 }

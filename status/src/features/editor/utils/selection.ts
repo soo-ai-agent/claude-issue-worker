@@ -1,6 +1,6 @@
 import type { Text } from "@codemirror/state";
 
-import type { LineRange } from "@/features/dashboard/utils/code-request";
+import type { LineRange } from "@/utils/line-range";
 
 /**
  * 편집 칸에서 고른 글이 걸친 줄의 범위입니다. 고른 글이 없으면 커서가 있는 줄이에요.

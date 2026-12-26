@@ -1,7 +1,7 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
-import { fetchSettingsFile, type SettingsFile, settingsQueryKeys } from "@/api/settings";
+import { type SettingsFile, settingsFileOptions } from "@/lib/github/settings";
 
 export function useGetSettings(): UseQueryResult<SettingsFile, Error> {
-  return useQuery({ queryKey: settingsQueryKeys.file, queryFn: fetchSettingsFile });
+  return useQuery(settingsFileOptions());
 }

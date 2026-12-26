@@ -1,9 +1,15 @@
 import { parse } from "yaml";
 
-import {
-  type DetectRule, MatchReason, type Ontology, type ProjectSignals, type RecommendedSkill, type SkillNode, type Term,
-  type TermMatch, type Vocabulary,
-} from "@/features/skills/types/ontology";
+import type { DetectRule } from "@/features/skills/types/detect-rule";
+import { MatchReason } from "@/features/skills/types/match-reason";
+import type { Ontology } from "@/features/skills/types/ontology";
+import type { ProjectSignals } from "@/features/skills/types/project-signals";
+import type { RecommendedSkill } from "@/features/skills/types/recommended-skill";
+import type { SkillNode } from "@/features/skills/types/skill-node";
+import type { Term } from "@/features/skills/types/term";
+import type { TermMatch } from "@/features/skills/types/term-match";
+import type { Vocabulary } from "@/features/skills/types/vocabulary";
+import type { OntologyInputs } from "@/features/skills/types/ontology-inputs";
 
 /** 용어집을 읽은 결과입니다. 모양이 틀린 값은 버리고 problems 로 알려요. */
 export interface ParsedVocabulary {
@@ -34,7 +40,7 @@ function stringsOf(value: unknown, where: string, problems: string[]): string[] 
   if (value === undefined || value === null) {
     return [];
   }
-  if (!Array.isArray(value) || !value.every((item: unknown) => typeof item === "string")) {
+  if (!Array.isArray(value) || !value.every((item: unknown): boolean => typeof item === "string")) {
     problems.push(`${where} 는 글자 목록이어야 해요.`);
     return [];
   }
@@ -51,11 +57,11 @@ function detectOf(value: unknown, id: string, problems: string[]): DetectRule | 
   }
   // 빈 글자는 모든 경로와 빌드 글에 맞아 버리므로 뺀다
   const nonEmpty = (key: keyof DetectRule): string[] => (
-    stringsOf(value[key], `용어 ${id} 의 detect.${key}`, problems).filter((item: string) => item !== "")
+    stringsOf(value[key], `용어 ${id} 의 detect.${key}`, problems).filter((item: string): boolean => item !== "")
   );
   const rule: DetectRule = { files: nonEmpty("files"), deps: nonEmpty("deps"), ext: nonEmpty("ext") };
   // 조건이 하나도 없으면 사람이 고르는 용어로 본다
-  return DETECT_KEYS.some((key: keyof DetectRule) => rule[key].length > 0) ? rule : null;
+  return DETECT_KEYS.some((key: keyof DetectRule): boolean => rule[key].length > 0) ? rule : null;
 }
 
 /**
@@ -123,7 +129,7 @@ export function appliesToOf(skillMdText: string): string[] | null {
   if (value === undefined || value === null || (Array.isArray(value) && value.length === 0)) {
     return null;
   }
-  if (!Array.isArray(value) || !value.every((item: unknown) => typeof item === "string")) {
+  if (!Array.isArray(value) || !value.every((item: unknown): boolean => typeof item === "string")) {
     throw new Error("applies-to 는 [용어 id, ...] 글자 목록으로 적어요.");
   }
   return value;
@@ -155,7 +161,7 @@ function cyclesOf(byId: ReadonlyMap<string, Term>): string[][] {
     }
     done.add(id);
   };
-  byId.forEach((_: Term, id: string) => visit(id, []));
+  byId.forEach((_: Term, id: string): void => visit(id, []));
   return cycles;
 }
 
@@ -172,7 +178,7 @@ function vocabularyProblems(terms: readonly Term[], byId: ReadonlyMap<string, Te
     problems.push(`is-a 가 돌아요: ${cycle.join(" → ")}`);
   }
   // 이름(id, alias)마다 처음 쓴 용어를 적어 두고, 다른 용어가 또 쓰면 알린다
-  const owners: Map<string, string> = new Map(terms.map((term: Term) => [term.id, term.id]));
+  const owners: Map<string, string> = new Map(terms.map((term: Term): [string, string] => [term.id, term.id]));
   for (const term of terms) {
     for (const alias of term.aliases) {
       const owner: string | undefined = owners.get(alias);
@@ -209,7 +215,7 @@ function skillProblems(skills: readonly SkillNode[], invalid: readonly string[],
       orphanGroups.set(skill.group, [...(orphanGroups.get(skill.group) ?? []), skill.name]);
     }
   }
-  orphanGroups.forEach((names: string[], group: string) => {
+  orphanGroups.forEach((names: string[], group: string): void => {
     problems.push(`그룹 ${group} 의 스킬 ${names.join(", ")} 는 applies-to 가 없고 그룹 이름도 용어가 아니에요. 그룹 ${group} 을 용어집에 더하거나 스킬에 applies-to 를 적어 주세요.`);
   });
   return problems;
@@ -217,7 +223,7 @@ function skillProblems(skills: readonly SkillNode[], invalid: readonly string[],
 
 // 본문을 못 읽은 스킬(GraphQL 이 막힘)은 applies-to 를 모르니 분류가 틀릴 수 있다고 알린다
 function unreadProblems(skills: readonly OntologySkill[]): string[] {
-  const unread: number = skills.filter((skill: OntologySkill) => skill.text === "").length;
+  const unread: number = skills.filter((skill: OntologySkill): boolean => skill.text === "").length;
   return unread === 0 ? [] : [`SKILL.md 본문을 읽지 못한 스킬이 ${unread}개 있어요. 이 스킬들은 그룹 이름으로만 분류해서 아래 결과가 틀릴 수 있어요.`];
 }
 
@@ -233,21 +239,21 @@ function baseName(path: string): string {
 export function detectEvidence(rule: DetectRule, signals: ProjectSignals): string[] | null {
   const evidence: string[] = [];
   if (rule.files.length > 0) {
-    const found: string[] = signals.paths.filter((path: string) => rule.files.includes(baseName(path)));
+    const found: string[] = signals.paths.filter((path: string): boolean => rule.files.includes(baseName(path)));
     if (found.length === 0) {
       return null;
     }
     evidence.push(...found.slice(0, EVIDENCE_LIMIT));
   }
   if (rule.deps.length > 0) {
-    const found: string[] = rule.deps.filter((dep: string) => signals.dependencies.includes(dep) || signals.buildText.includes(dep));
+    const found: string[] = rule.deps.filter((dep: string): boolean => signals.dependencies.includes(dep) || signals.buildText.includes(dep));
     if (found.length === 0) {
       return null;
     }
     evidence.push(...found);
   }
   if (rule.ext.length > 0) {
-    const found: string[] = signals.paths.filter((path: string) => rule.ext.some((ext: string) => path.endsWith(ext)));
+    const found: string[] = signals.paths.filter((path: string): boolean => rule.ext.some((ext: string): boolean => path.endsWith(ext)));
     if (found.length === 0) {
       return null;
     }
@@ -258,12 +264,12 @@ export function detectEvidence(rule: DetectRule, signals: ProjectSignals): strin
 
 /** always 용어와 맞은 용어, 그 상위(is-a 닫힘)입니다. 순환이 있어도 한 번씩만 거쳐요. */
 export function projectTermsOf(terms: readonly Term[], signals: ProjectSignals): TermMatch[] {
-  const byId: Map<string, Term> = new Map(terms.map((term: Term) => [term.id, term]));
+  const byId: Map<string, Term> = new Map(terms.map((term: Term): [string, Term] => [term.id, term]));
   // ALWAYS 를 먼저 모으고 DETECTED, INHERITED 순서로 붙인다
   const matches: TermMatch[] = terms
-    .filter((term: Term) => term.always)
+    .filter((term: Term): boolean => term.always)
     .map((term: Term): TermMatch => ({ termId: term.id, reason: MatchReason.ALWAYS, via: null, evidence: [] }));
-  const has = (id: string): boolean => matches.some((match: TermMatch) => match.termId === id);
+  const has = (id: string): boolean => matches.some((match: TermMatch): boolean => match.termId === id);
   for (const term of terms) {
     if (term.always) {
       continue;
@@ -293,7 +299,7 @@ export function projectTermsOf(terms: readonly Term[], signals: ProjectSignals):
  */
 export function buildOntology(vocabulary: Vocabulary | null, skills: readonly OntologySkill[], signals: ProjectSignals): Ontology {
   const terms: readonly Term[] = vocabulary?.terms ?? [];
-  const byId: Map<string, Term> = new Map(terms.map((term: Term) => [term.id, term]));
+  const byId: Map<string, Term> = new Map(terms.map((term: Term): [string, Term] => [term.id, term]));
   const invalid: string[] = [];
   const nodes: SkillNode[] = skills.map((skill: OntologySkill): SkillNode => {
     let declared: string[] | null;
@@ -318,9 +324,9 @@ export function buildOntology(vocabulary: Vocabulary | null, skills: readonly On
     return { vocabulary: null, skills: nodes, problems: [], recommendation: { projectTerms: [], skills: [], unclassified: [], groups: [] } };
   }
   const projectTerms: TermMatch[] = projectTermsOf(terms, signals);
-  const projectIds: Set<string> = new Set(projectTerms.map((match: TermMatch) => match.termId));
+  const projectIds: Set<string> = new Set(projectTerms.map((match: TermMatch): string => match.termId));
   const recommended: RecommendedSkill[] = nodes.flatMap((skill: SkillNode): RecommendedSkill[] => {
-    const hit: string[] = skill.appliesTo.filter((id: string) => projectIds.has(id));
+    const hit: string[] = skill.appliesTo.filter((id: string): boolean => projectIds.has(id));
     return hit.length > 0 ? [{ skill: skill, terms: hit }] : [];
   });
   return {
@@ -330,8 +336,18 @@ export function buildOntology(vocabulary: Vocabulary | null, skills: readonly On
     recommendation: {
       projectTerms: projectTerms,
       skills: recommended,
-      unclassified: nodes.filter((skill: SkillNode) => skill.appliesTo.length === 0),
-      groups: [...new Set(recommended.map((item: RecommendedSkill) => item.skill.group))].sort(),
+      unclassified: nodes.filter((skill: SkillNode): boolean => skill.appliesTo.length === 0),
+      groups: [...new Set(recommended.map((item: RecommendedSkill): string => item.skill.group))].sort(),
     },
   };
+}
+
+/**
+ * 읽은 재료(용어집 글, 작업 저장소의 근거)와 스킬로 분류와 추천을 만듭니다. 용어집이 없으면 vocabulary 는 null 이에요.
+ * 용어집을 읽다 찾은 문제와 스킬이 어긋난 문제를 함께 알리되, 같은 문제는 한 번만 남깁니다.
+ */
+export function ontologyOf(inputs: OntologyInputs, skills: readonly OntologySkill[]): Ontology {
+  const parsed: ParsedVocabulary | null = inputs.vocabularyText === null ? null : parseVocabulary(inputs.vocabularyText);
+  const ontology: Ontology = buildOntology(parsed?.vocabulary ?? null, skills, inputs.signals);
+  return { ...ontology, problems: [...new Set([...(parsed?.problems ?? []), ...ontology.problems])] };
 }

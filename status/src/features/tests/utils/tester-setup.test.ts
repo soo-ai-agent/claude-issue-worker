@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { adviseSetup, isSameSetting, manifestPathOf, matchesTestPaths, type SetupAdvice, testPathsOf } from "@/features/tests/utils/tester-setup";
+import { adviseSetup, isSameSetting, matchesTestPaths, type SetupAdvice, testPathsOf } from "@/features/tests/utils/tester-setup";
+import { manifestPathOf } from "@/utils/manifest-path";
 
 const TEST_SCRIPT: string = JSON.stringify({ scripts: { test: "node --test" } });
 

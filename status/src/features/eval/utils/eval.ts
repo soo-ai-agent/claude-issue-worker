@@ -1,5 +1,10 @@
-import { Criterion, type CriterionScores, Grade, KpiKey, MetricUnit, Signal } from "@/features/eval/types/eval";
-import type { NewIssue } from "@/types/dashboard";
+import { Criterion } from "@/features/eval/types/criterion";
+import type { CriterionScores } from "@/features/eval/types/criterion-scores";
+import { Grade } from "@/features/eval/types/grade";
+import { KpiKey } from "@/features/eval/types/kpi-key";
+import { MetricUnit } from "@/features/eval/types/metric-unit";
+import { Signal } from "@/features/eval/types/signal";
+import type { NewIssue } from "@/types/new-issue";
 
 export const CRITERION_LABELS: Record<Criterion, string> = {
   [Criterion.DETECT]: "결함 탐지",
@@ -7,7 +12,12 @@ export const CRITERION_LABELS: Record<Criterion, string> = {
   [Criterion.EVIDENCE]: "근거 정확성",
 };
 
-export const KPI_LABELS: Record<KpiKey, { label: string; hint: string }> = {
+interface KpiLabel {
+  readonly label: string;
+  readonly hint: string;
+}
+
+export const KPI_LABELS: Record<KpiKey, KpiLabel> = {
   [KpiKey.ALL_GATES_PASS]: { label: "전체 통과", hint: "모든 채점을 통과한 사례의 비율" },
   [KpiKey.GATE_PASS_RATE]: { label: "채점 통과율", hint: "채점 칸 가운데 통과한 비율" },
   [KpiKey.AXIS_SCORE]: { label: "항목 점수", hint: "세 평가 항목 점수의 평균" },
@@ -32,8 +42,13 @@ export function criterionLabelOf(criterion: string): string {
   return CRITERION_LABELS[criterion as Criterion] ?? criterion;
 }
 
+interface Amount {
+  readonly amount: number;
+  readonly text: string;
+}
+
 // 단위마다 화면에 적는 자릿수로 반올림한 크기와 붙이는 글자
-function amountOf(value: number, unit: MetricUnit): { amount: number; text: string } {
+function amountOf(value: number, unit: MetricUnit): Amount {
   switch (unit) {
     case MetricUnit.PERCENT: {
       const amount: number = Math.round(value * 1000) / 10;
@@ -63,7 +78,7 @@ export function deltaText(now: number | null, before: number | null, unit: Metri
   if (now === null || before === null) {
     return "";
   }
-  const { amount, text }: { amount: number; text: string } = amountOf(Math.abs(now - before), unit);
+  const { amount, text }: Amount = amountOf(Math.abs(now - before), unit);
   if (amount === 0) {
     return "±0";
   }

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { EvalSourceKind } from "@/features/eval/types/eval";
+import { EvalSourceKind } from "@/features/eval/types/eval-source-kind";
 
 import { resultPathOf, sourceOf, sourceParamOf } from "./source";
 

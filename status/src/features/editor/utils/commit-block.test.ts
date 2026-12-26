@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { EngineLabel } from "@/config/engine";
 import { commitBlockOf, isUnchecked } from "@/features/editor/utils/commit-block";
-import type { IssueDetail } from "@/types/dashboard";
+import type { IssueDetail } from "@/types/issue-detail";
 
 const HEAD: string = "a".repeat(40);
 
-function detail(over: { state?: string; labels?: string[]; pr?: { state?: string; merged?: boolean; labels?: string[] } | null; comments?: string[] } = {}): IssueDetail {
+function detail(over: { state?: string; labels?: string[]; pr?: { state?: string; merged?: boolean; labels?: string[] } | null } = {}): IssueDetail {
   const pr = over.pr === undefined ? {} : over.pr;
   return {
     issue: { number: 7, state: over.state ?? "open", labels: (over.labels ?? []).map((name: string) => ({ name: name })) },
@@ -14,7 +14,7 @@ function detail(over: { state?: string; labels?: string[]; pr?: { state?: string
       number: 8, state: pr.state ?? "open", merged_at: pr.merged === true ? "2026-01-01T00:00:00Z" : null,
       labels: (pr.labels ?? []).map((name: string) => ({ name: name })), head: { sha: HEAD, ref: "claude/issue-7" },
     },
-    pullRequestComments: (over.comments ?? []).map((body: string) => ({ body: body })),
+    pullRequestComments: [],
   } as unknown as IssueDetail;
 }
 
@@ -51,13 +51,13 @@ describe("commitBlockOf", () => {
 
 describe("isUnchecked", () => {
   it("내가 올린 커밋이 맨 앞이고 리뷰어가 그 커밋을 보지 않았으면 검사 전이다", () => {
-    expect(isUnchecked(HEAD, HEAD, detail())).toBe(true);
-    expect(isUnchecked(HEAD, HEAD, detail({ comments: [`## 🔍 리뷰\n<!-- claude-review sha=${"b".repeat(40)} -->`] }))).toBe(true);
+    expect(isUnchecked(HEAD, HEAD, null)).toBe(true);
+    expect(isUnchecked(HEAD, HEAD, "b".repeat(40))).toBe(true);
   });
 
   it("그 뒤 다른 커밋이 올라왔거나 리뷰어가 그 커밋을 봤으면 알리지 않는다", () => {
-    expect(isUnchecked(null, HEAD, detail())).toBe(false);
-    expect(isUnchecked("c".repeat(40), HEAD, detail())).toBe(false);
-    expect(isUnchecked(HEAD, HEAD, detail({ comments: [`## 🔍 리뷰\n<!-- claude-review sha=${HEAD} -->`] }))).toBe(false);
+    expect(isUnchecked(null, HEAD, null)).toBe(false);
+    expect(isUnchecked("c".repeat(40), HEAD, null)).toBe(false);
+    expect(isUnchecked(HEAD, HEAD, HEAD)).toBe(false);
   });
 });

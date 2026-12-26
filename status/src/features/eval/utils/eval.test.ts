@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { MetricUnit } from "@/features/eval/types/eval";
+import { MetricUnit } from "@/features/eval/types/metric-unit";
 
 import { changeText, deltaText, fixIssueOf, percentText, valueText } from "./eval";
 

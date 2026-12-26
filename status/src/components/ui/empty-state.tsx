@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react";
 
-import styles from "@styles/components/ui/empty-state.module.css";
+import styles from "./empty-state.module.css";
 
 interface EmptyStateProps {
   // 무엇이 없는지 한 문장. 예: "아직 리뷰 결과가 없어요."

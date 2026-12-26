@@ -1,9 +1,9 @@
 import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
-import { issuePath } from "@/config/dashboard";
-import type { Commit } from "@/types/github";
-import styles from "@styles/features/dashboard/components/commit-item.module.css";
+import { issuePath } from "@/config/paths";
+import type { Commit } from "@/types/github/commit";
+import styles from "./commit-item.module.css";
 
 /** 커밋 한 줄입니다. 「변경 보기」는 그 이슈(issueNumber)의 커밋 페이지로 가요. */
 export function CommitItem({ commit, issueNumber }: { readonly commit: Commit; readonly issueNumber: number }): JSX.Element {

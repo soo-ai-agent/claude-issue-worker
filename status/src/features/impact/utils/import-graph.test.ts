@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { ImpactCoverage } from "@/features/impact/types/impact";
-import type { ImportGraph, RingDot, Spread } from "@/features/impact/types/import-graph";
+import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
+import type { ImportGraph } from "@/features/impact/types/import-graph";
+import type { RingDot } from "@/features/impact/types/ring-dot";
+import type { Spread } from "@/features/impact/types/spread";
 import { importGraphOf, importGraphOfText, layoutRings, spreadAngles, spreadFrom } from "@/features/impact/utils/import-graph";
 
 const SHA: string = "a".repeat(40);

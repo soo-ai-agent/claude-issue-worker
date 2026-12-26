@@ -1,15 +1,24 @@
-import type { JSX } from "react";
+import type { ChangeEvent, JSX } from "react";
 
-import styles from "@styles/app/routes/tests/tests.module.css";
+import styles from "./tests.module.css";
 
-export function PrPicker(
-  { prs, picked, onPick }: { readonly prs: readonly number[]; readonly picked: number | null; readonly onPick: (pr: number) => void },
-): JSX.Element {
+interface PrPickerProps {
+  readonly prs: readonly number[];
+  readonly picked: number | null;
+  readonly onPick: (pr: number) => void;
+}
+
+/** 볼 PR 을 고르는 칸입니다. */
+export function PrPicker({ prs, picked, onPick }: PrPickerProps): JSX.Element {
+  function handleChange(event: ChangeEvent<HTMLSelectElement>): void {
+    onPick(Number(event.target.value));
+  }
+
   return (
     <label className={styles.picker}>
       PR
-      <select value={picked ?? ""} onChange={(event): void => onPick(Number(event.target.value))}>
-        {prs.map((pr: number) => <option key={pr} value={pr}>#{pr}</option>)}
+      <select value={picked ?? ""} onChange={handleChange}>
+        {prs.map((pr: number): JSX.Element => <option key={pr} value={pr}>#{pr}</option>)}
       </select>
     </label>
   );

@@ -1,16 +1,24 @@
-import { useEffect, useRef, useState, type JSX } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { type JSX, type MouseEvent, type RefObject, useRef } from "react";
+import { Outlet } from "react-router-dom";
 
+import { MenuLink } from "@/components/layouts/menu-link";
+import { ThemeSwitch } from "@/components/layouts/theme-switch";
+import { Button } from "@/components/ui/button";
 import { Icon, IconName } from "@/components/ui/icon";
-import {
-  AUTOMATION_PATH, BRAIN_PATH, EVAL_PATH, FILES_PATH, HOME_PATH, HOW_PATH, ISSUES_PATH, LOGS_PATH, REPOSITORY, SETTINGS_PATH, SKILLS_PATH,
-  TESTS_PATH, TIMELINE_PATH, TOKEN_PATH, WORKSPACE_PATH,
-} from "@/config/dashboard";
-import { loadFolded, saveFolded } from "@/lib/fold";
-import { DARK_QUERY, ThemeMode, applyThemeMode, loadThemeMode, saveThemeMode } from "@/lib/theme";
-import styles from "@styles/components/layouts/app-layout.module.css";
+import { REPOSITORY } from "@/config/dashboard";
+import { AUTOMATION_PATH, BRAIN_PATH, EVAL_PATH, FILES_PATH, HOME_PATH, HOW_PATH, ISSUES_PATH, LOGS_PATH, SETTINGS_PATH, SKILLS_PATH, TESTS_PATH, TIMELINE_PATH, TOKEN_PATH, WORKSPACE_PATH } from "@/config/paths";
+import { useMenuFold } from "@/stores/menu-fold";
+import type { MenuFoldSetting } from "@/stores/use-menu-folded";
+import styles from "./app-layout.module.css";
 
-const MENU: readonly { readonly to: string; readonly label: string; readonly icon: IconName }[] = [
+interface MenuItem {
+  readonly to: string;
+  readonly label: string;
+  readonly icon: IconName;
+}
+
+// 메뉴 이름과 주소는 여기 한 곳에만 적는다
+const MENU: readonly MenuItem[] = [
   { to: HOME_PATH, label: "홈", icon: IconName.HOME },
   { to: ISSUES_PATH, label: "이슈", icon: IconName.ISSUES },
   { to: LOGS_PATH, label: "로그", icon: IconName.LOGS },
@@ -26,123 +34,53 @@ const MENU: readonly { readonly to: string; readonly label: string; readonly ico
   { to: SETTINGS_PATH, label: "설정", icon: IconName.SETTINGS },
 ];
 
-const MENU_FOLD_KEY: string = "claude-dashboard-menu-folded";
-
+/** 앱 셸입니다. 메뉴와 본문 자리를 그려요. 본문 자리(main)는 여기 하나뿐입니다. */
 export function AppLayout(): JSX.Element {
   // 왼쪽 메뉴를 아이콘만 남기고 접었는지. 본문을 넓게 보려고 접는다. 좁은 화면(위쪽 가로 메뉴)에서는 CSS 가 이 값을 쓰지 않는다
-  // ponytail: 다른 탭에서 접어도 이 탭은 따라 접지 않는다. 새로 고치면 맞춰진다
-  const [isMenuFolded, setIsMenuFolded] = useState<boolean>(() => loadFolded(MENU_FOLD_KEY));
-  // 접힌 띠에는 글자가 보이지 않아 마우스를 올리면 이름이 뜨게 한다. 읽어 주는 이름은 안의 글자 그대로다
-  const titleOf = (label: string): string | undefined => (isMenuFolded ? label : undefined);
-  const foldLabel: string = isMenuFolded ? "메뉴 펴기" : "메뉴 접기";
-  const menuRef = useRef<HTMLElement>(null);
-  const { pathname } = useLocation();
+  const { isFolded, toggle }: MenuFoldSetting = useMenuFold();
+  const foldLabel: string = isFolded ? "메뉴 펴기" : "메뉴 접기";
+  const menuRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
+  const mainRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
 
-  // 좁은 화면의 가로 메뉴는 옆으로 밀어 봐야 해서, 화면을 옮길 때마다 지금 메뉴를 메뉴 줄 한가운데로 민다.
-  // 넓은 화면의 세로 메뉴는 옆으로 밀리지 않아 아무 일도 없다. scrollIntoView 는 본문까지 위로 끌어올려 쓰지 않는다
-  useEffect(() => {
-    const menu: HTMLElement | null = menuRef.current;
-    const current: Element | null = menu?.querySelector('[aria-current="page"]') ?? null;
-    if (menu === null || current === null) {
-      return;
-    }
-    const menuBox: DOMRect = menu.getBoundingClientRect();
-    const currentBox: DOMRect = current.getBoundingClientRect();
-    menu.scrollLeft += currentBox.left - menuBox.left - (menuBox.width - currentBox.width) / 2;
-  }, [pathname]);
+  // 해시 주소를 쓰는 라우터라 #main 으로 주소를 바꾸지 않고 본문에 포커스만 옮긴다
+  function focusMain(event: MouseEvent<HTMLAnchorElement>): void {
+    event.preventDefault();
+    mainRef.current?.focus();
+  }
 
   return (
-    <div className={styles.shell} data-folded={isMenuFolded ? "" : undefined}>
+    <div className={styles.shell} data-folded={isFolded ? "" : undefined}>
       {/* 키보드로 들어온 사람이 메뉴 열세 칸을 건너 바로 본문으로 갈 수 있게 한다. 누르기 전에는 숨어 있다 */}
-      <a className={styles.skipLink} href="#main" onClick={(event): void => {
-        // 해시 주소를 쓰는 라우터라 #main 으로 주소를 바꾸지 않고 본문에 포커스만 옮긴다
-        event.preventDefault();
-        document.getElementById("main")?.focus();
-      }}>본문으로 건너뛰기</a>
+      <a className={styles.skipLink} href="#main" onClick={focusMain}>본문으로 건너뛰기</a>
       <header className={styles.header}>
         <h1 className={styles.title}>
           <span className={styles.product}>Claude 대시보드</span>
           <span className={styles.repository}>{REPOSITORY}</span>
         </h1>
         <nav ref={menuRef} id="main-menu" className={styles.menu} aria-label="주 메뉴">
-          {MENU.map((item) => (
-            <NavLink key={item.to} className={styles.menuLink} to={item.to} end={item.to === HOME_PATH} title={titleOf(item.label)}>
-              <Icon name={item.icon} />
-              <span className={styles.menuText}>{item.label}</span>
-            </NavLink>
+          {MENU.map((item: MenuItem): JSX.Element => (
+            <MenuLink key={item.to} to={item.to} label={item.label} icon={item.icon} isEnd={item.to === HOME_PATH} menuRef={menuRef} />
           ))}
         </nav>
         <div className={styles.bottom}>
           <ThemeSwitch />
-          <NavLink className={styles.menuLink} to={TOKEN_PATH} title={titleOf("토큰")}>
-            <Icon name={IconName.TOKEN} />
-            <span className={styles.menuText}>토큰</span>
-          </NavLink>
+          <MenuLink to={TOKEN_PATH} label="토큰" icon={IconName.TOKEN} />
           {/* 접어도 같은 버튼이 그 자리에 남아 키보드 포커스를 잃지 않는다 */}
-          <button
-            type="button"
+          <Button
             className={styles.foldButton}
-            aria-expanded={!isMenuFolded}
+            aria-expanded={!isFolded}
             aria-controls="main-menu"
-            title={titleOf(foldLabel)}
-            onClick={(): void => {
-              setIsMenuFolded(!isMenuFolded);
-              saveFolded(MENU_FOLD_KEY, !isMenuFolded);
-            }}
+            title={isFolded ? foldLabel : undefined}
+            onClick={toggle}
           >
-            <Icon name={isMenuFolded ? IconName.UNFOLD : IconName.FOLD} />
+            <Icon name={isFolded ? IconName.UNFOLD : IconName.FOLD} />
             <span className={styles.menuText}>{foldLabel}</span>
-          </button>
+          </Button>
         </div>
       </header>
-      <main id="main" className={styles.main} tabIndex={-1}>
+      <main ref={mainRef} id="main" className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>
     </div>
-  );
-}
-
-const THEME_OPTIONS: readonly { readonly mode: ThemeMode; readonly label: string }[] = [
-  { mode: ThemeMode.SYSTEM, label: "시스템" },
-  { mode: ThemeMode.LIGHT, label: "밝게" },
-  { mode: ThemeMode.DARK, label: "어둡게" },
-];
-
-/** 밝은 화면과 어두운 화면을 고릅니다. 시스템이면 OS 설정이 바뀔 때 따라 바뀝니다. */
-function ThemeSwitch(): JSX.Element {
-  const [mode, setMode] = useState<ThemeMode>(loadThemeMode);
-
-  useEffect(() => {
-    applyThemeMode(mode);
-    if (mode !== ThemeMode.SYSTEM) {
-      return undefined;
-    }
-    const query: MediaQueryList = window.matchMedia(DARK_QUERY);
-    const follow = (): void => applyThemeMode(ThemeMode.SYSTEM);
-    query.addEventListener("change", follow);
-    return () => query.removeEventListener("change", follow);
-  }, [mode]);
-
-  return (
-    <fieldset className={styles.theme}>
-      <legend className={styles.themeLabel}>화면 테마</legend>
-      <div className={styles.themeOptions}>
-        {THEME_OPTIONS.map((option) => (
-          <label key={option.mode} className={styles.themeOption}>
-            <input
-              type="radio"
-              name="theme"
-              value={option.mode}
-              checked={mode === option.mode}
-              onChange={() => {
-                setMode(option.mode);
-                saveThemeMode(option.mode);
-              }}
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }

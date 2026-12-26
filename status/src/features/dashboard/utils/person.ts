@@ -1,8 +1,11 @@
-import { LOGS_PATH, TESTS_PATH, issuePath } from "@/config/dashboard";
-import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types/stage";
+import { LOGS_PATH, TESTS_PATH, issuePath } from "@/config/paths";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { StageState } from "@/features/dashboard/types/stage-state";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { Progress } from "@/features/dashboard/types/progress";
 import { type PersonWhy, personWhy } from "@/features/dashboard/utils/person-why";
 import { isStopComment } from "@/features/dashboard/utils/work-rounds";
-import type { Comment } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
 
 // 사람이 확인해야 하는 일을 보여 주는 모든 화면이 이 파일의 표 하나를 쓴다(홈, 「지금」 줄, 사람 확인 필요, 이슈 목록, 이슈 머리).
 // 까닭마다 무슨 일 / 할 일 / 버튼을 정한다. 규칙은 DESIGN.md 의 「사람이 확인해야 하는 일을 보여 줄 때」에 있다.
@@ -265,13 +268,13 @@ export function personGuideOfDetail(state: StageState, comments: readonly Commen
     return null;
   }
   if (guide.cause === PersonCause.LIMIT) {
-    return { guide: guide, why: comments.findLast((comment: Comment) => comment.body.startsWith(LIMIT_START)) ?? null, reason: null };
+    return { guide: guide, why: comments.findLast((comment: Comment): boolean => comment.body.startsWith(LIMIT_START)) ?? null, reason: null };
   }
   const nothing: PersonGuideOfDetail = { guide: guide, why: null, reason: null };
   if (guide.cause !== PersonCause.HALTED && guide.cause !== PersonCause.NOT_STARTED) {
     return nothing;
   }
-  const last: Comment | undefined = comments.findLast((comment: Comment) =>
+  const last: Comment | undefined = comments.findLast((comment: Comment): boolean =>
     isStopComment(comment) || comment.body.startsWith(QUESTION_START) || comment.body.startsWith(RESULT_START));
   if (last === undefined) {
     return nothing;

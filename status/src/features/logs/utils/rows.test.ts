@@ -1,14 +1,12 @@
 import { expect, test } from "vitest";
 
-import { issueNumberOfBranch } from "@/config/dashboard";
 import { RoleKey } from "@/config/engine";
-import type { LogFile, LogHeader, LogRow } from "@/features/logs/types/logs";
-import type { PullRequest, WorkflowRun } from "@/types/github";
+import type { LogHeader } from "@/features/logs/types/log-header";
+import type { LogRow } from "@/features/logs/types/log-row";
+import type { LogFile } from "@/types/log-file";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
-import {
-  NO_DAY_LABEL, baseIssueOf, createdPullOf, dayLabelOf, issueOfPullIn, filterRowsByTarget, groupRowsByDay, isUnreadRow, logRowsOf, mergeRowsByRun, parseRunTarget, parseTargetKey,
-  rowsMaybeForTarget, rowsOfRunsWithoutLog, targetKeyOf, targetLabelOf,
-} from "./rows";
+import { NO_DAY_LABEL, dayLabelOf, filterRowsByTarget, groupRowsByDay, isUnreadRow, logRowsOf, mergeRowsByRun, rowsMaybeForTarget, rowsOfRunsWithoutLog } from "./rows";
 
 function file(role: RoleKey, runId: number): LogFile {
   return { role: role, runId: runId, attempt: 1, hasJsonl: false, size: 1 };
@@ -20,25 +18,6 @@ function run(id: number, title: string, started: string, conclusion: string | nu
     conclusion: conclusion, run_started_at: started, updated_at: started, html_url: "",
   };
 }
-
-test("실행 이름에서 대상을 읽는다", () => {
-  expect(parseRunTarget("claude-work code issue #9")).toEqual({ kind: "issue", number: 9 });
-  expect(parseRunTarget("claude-test PR #10")).toEqual({ kind: "pr", number: 10 });
-  expect(parseRunTarget("claude-workspace demo/mxx23uho")).toEqual({ kind: "workspace", name: "demo", thread: "mxx23uho" });
-  expect(parseRunTarget("claude-workspace demo")).toEqual({ kind: "workspace", name: "demo", thread: null });
-  expect(parseRunTarget("claude-dispatch")).toBeNull();
-});
-
-test("대상 키를 만들고 다시 읽는다", () => {
-  expect(targetKeyOf({ kind: "issue", number: 9 })).toBe("issue#9");
-  expect(targetKeyOf({ kind: "workspace", name: "demo", thread: "t" })).toBe("workspace:demo");
-  expect(parseTargetKey("pr#10")).toEqual({ kind: "pr", number: 10 });
-  expect(parseTargetKey("workspace:demo")).toEqual({ kind: "workspace", name: "demo", thread: null });
-  expect(parseTargetKey("nope")).toBeNull();
-  expect(parseTargetKey(null)).toBeNull();
-  expect(targetLabelOf({ kind: "issue", number: 9 })).toBe("이슈 #9");
-  expect(targetLabelOf({ kind: "pr", number: 10 })).toBe("PR #10");
-});
 
 test("로그를 실행과 잇고, 머리말이 있으면 머리말이 먼저다", () => {
   const runs = new Map([
@@ -109,24 +88,6 @@ function header(target: string | null, issue: number | null): LogHeader {
   return { role: "test", runId: 1, attempt: 1, target: target, issue: issue, status: "success", started: "", finished: "", did: null };
 }
 
-test("기반 이슈는 이슈 대상, 보드의 PR, 머리말 issue 순서로 정한다", () => {
-  const pull = (number: number, ref: string, repository: string = "o/r"): PullRequest =>
-    ({ number: number, head: { ref: ref, repo: { full_name: repository } } }) as PullRequest;
-  const issueOfPull = issueOfPullIn([pull(18, "claude/issue-17"), pull(20, "feature/x"), pull(21, "claude/issue-5", "stranger/r")], "O/r");
-  // 머리말의 issue 가 대상이나 보드와 어긋나면 대상과 보드를 믿는다
-  expect(baseIssueOf(header("pr#18", 3), { kind: "pr", number: 18 }, issueOfPull)).toBe(17);
-  expect(baseIssueOf(header("issue#5", 9), { kind: "issue", number: 5 }, issueOfPull)).toBe(5);
-  expect(baseIssueOf(header("pr#99", 3), { kind: "pr", number: 99 }, issueOfPull)).toBe(3);
-  // 포크의 브랜치 이름은 남이 정한다
-  expect(baseIssueOf(null, { kind: "pr", number: 21 }, issueOfPull)).toBeNull();
-  // 머리말이 없는 옛 로그도 보드의 열린 PR 로 이어진다
-  expect(baseIssueOf(null, { kind: "pr", number: 18 }, issueOfPull)).toBe(17);
-  expect(baseIssueOf(null, { kind: "pr", number: 20 }, issueOfPull)).toBeNull();
-  expect(baseIssueOf(null, { kind: "pr", number: 99 }, issueOfPull)).toBeNull();
-  expect(baseIssueOf(null, { kind: "workspace", name: "demo", thread: null }, issueOfPull)).toBeNull();
-  expect(baseIssueOf(null, null, issueOfPull)).toBeNull();
-});
-
 test("이슈로 거르면 그 이슈의 PR 로 돈 테스터와 리뷰어 줄도 함께 보인다", () => {
   const runs: Map<number, WorkflowRun> = new Map([
     [1, run(1, "claude-work code issue #17", "2026-12-20T01:00:00Z")],
@@ -171,15 +132,6 @@ test("이슈와 PR 의 번호가 같아도 거르기가 섞이지 않는다", ()
   );
   expect(filterRowsByTarget(rows, "issue#14").map((row: LogRow) => row.files[0].runId)).toEqual([1, 2]);
   expect(filterRowsByTarget(rows, "pr#14").map((row: LogRow) => row.files[0].runId)).toEqual([3]);
-});
-
-test("일꾼 브랜치와 일꾼 로그의 PR 생성 줄에서 이슈 번호를 읽는다", () => {
-  expect(["claude/issue-17", "claude/issue-0", "claude/issue-007", "claude/issue-5abc", "x/claude/issue-5", "claude/issue-99999999999999999999999"]
-    .map(issueNumberOfBranch)).toEqual([17, null, null, null, null, null]);
-  expect(createdPullOf("# claude-log role=work\n준비\nPR #18 생성됨 (claude/issue-17 → main)\n끝")).toEqual({ pull: 18, issue: 17 });
-  expect(createdPullOf("PR #18 생성됨 (feature/x → main)")).toBeNull();
-  expect(createdPullOf("💬 PR #18 생성됨 (claude/issue-17 → main)")).toBeNull();
-  expect(createdPullOf("기존 PR 갱신")).toBeNull();
 });
 
 test("로그가 없는 실행도 줄이 되고, 최근 실행부터 로그 줄과 섞인다", () => {

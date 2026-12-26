@@ -3,15 +3,22 @@ import type { JSX } from "react";
 import { MarkdownView } from "@/components/ui/markdown";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY, runUrl } from "@/config/dashboard";
-import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
-import { FullLogView } from "@/features/workspace/components/full-log-view";
-import { type Turn, type TurnCommit, TurnState } from "@/features/workspace/types/workspace";
+import { useGetJobUrl } from "@/features/workspace/hooks/use-get-job-url";
+import { FullLogDetails } from "@/features/workspace/components/full-log-details";
+import type { Turn } from "@/types/turn";
+import type { TurnCommit } from "@/types/turn-commit";
+import { TurnState } from "@/types/turn-state";
 import { turnMarkdown } from "@/features/workspace/utils/workspace";
 import { StatusTone } from "@/types/status-tone";
 import { fullTimeText, shortTimeText } from "@/utils/time";
-import styles from "@styles/features/workspace/components/turn-item.module.css";
+import styles from "./turn-item.module.css";
 
-const STATE_VIEW: Record<TurnState, { tone: StatusTone; label: string }> = {
+interface StateView {
+  readonly tone: StatusTone;
+  readonly label: string;
+}
+
+const STATE_VIEW: Record<TurnState, StateView> = {
   [TurnState.RUNNING]: { tone: StatusTone.RUNNING, label: "하는 중" },
   [TurnState.DONE]: { tone: StatusTone.DONE, label: "끝남" },
   [TurnState.FAILED]: { tone: StatusTone.FAILED, label: "실패" },
@@ -26,10 +33,11 @@ interface TurnItemProps {
   readonly isStopped: boolean;
 }
 
-const STOPPED_VIEW: { tone: StatusTone; label: string } = { tone: StatusTone.FAILED, label: "멈춤" };
+const STOPPED_VIEW: StateView = { tone: StatusTone.FAILED, label: "멈춤" };
 
-export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemProps): JSX.Element {
-  const view: { tone: StatusTone; label: string } = isStopped ? STOPPED_VIEW : STATE_VIEW[turn.state];
+/** 대화의 차례 하나입니다. 사람의 요청과 Claude 의 답, 올린 커밋, 한 일을 그려요. */
+export function TurnItem({turn, workspaceName, threadId, isStopped}: TurnItemProps): JSX.Element {
+  const view: StateView = isStopped ? STOPPED_VIEW : STATE_VIEW[turn.state];
   const isRunning: boolean = turn.state === TurnState.RUNNING && !isStopped;
   const liveLogUrl: string | undefined = useGetJobUrl(isRunning ? turn.run : null);
   return (
@@ -50,20 +58,20 @@ export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemP
         </div>
         {isRunning
           ? <p className={styles.waiting}>Claude 가 일하는 중이에요. 끝나면 답이 여기에 와요.</p>
-          : null}
+          : <></>}
         {isStopped
           ? <p className={styles.waiting}>답을 남기지 못하고 끝났어요. 취소됐거나 시간이 다 됐을 수 있어요.</p>
-          : null}
+          : <></>}
         {turn.state === TurnState.RUNNING || turn.reply.trim() === ""
-          ? null
+          ? <></>
           : <div className={styles.text}><MarkdownView text={turnMarkdown(turn.reply)} compact /></div>}
         {turn.commits.length === 0
-          ? null
+          ? <></>
           : (
             <div className={styles.commitBlock}>
               <span className={styles.caption}>올린 커밋 {turn.commits.length}개</span>
               <ul className={styles.commits}>
-                {turn.commits.map((commit: TurnCommit) => (
+                {turn.commits.map((commit: TurnCommit): JSX.Element => (
                   <li key={commit.sha}>
                     <a href={`https://github.com/${REPOSITORY}/commit/${commit.sha}`}>{commit.sha.slice(0, 7)}</a>
                     <span className={styles.commitMessage}>{commit.message}</span>
@@ -73,7 +81,7 @@ export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemP
             </div>
           )}
         {turn.activity === ""
-          ? null
+          ? <></>
           : (
             // 도는 동안은 펼쳐 두어 지금 하는 일을 바로 보게 한다
             <details className={styles.activity} open={isRunning}>
@@ -82,8 +90,8 @@ export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemP
             </details>
           )}
         {isRunning
-          ? null
-          : <FullLogView workspaceName={workspaceName} threadId={threadId} run={turn.run} />}
+          ? <></>
+          : <FullLogDetails workspaceName={workspaceName} threadId={threadId} run={turn.run} />}
       </div>
     </li>
   );

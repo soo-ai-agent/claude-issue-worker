@@ -1,8 +1,10 @@
 import type { JSX } from "react";
 
-import { Progress, Stage, type StageState } from "@/features/dashboard/types/stage";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { StageState } from "@/features/dashboard/types/stage-state";
+import { Progress } from "@/features/dashboard/types/progress";
 import { FLOW_STAGES, MODULE_TEXT, STAGE_TEXT } from "@/features/dashboard/utils/stage";
-import styles from "@styles/features/dashboard/components/stage-flow.module.css";
+import styles from "./stage-flow.module.css";
 
 // 지금 단계의 진행 상태를 색뿐 아니라 글자로도 알린다
 const PROGRESS_TEXT: Record<Progress, string> = {
@@ -33,12 +35,10 @@ function stepState(stage: Stage, state: StageState): string {
 }
 
 /** 이슈가 지나는 단계를 순서대로 그리고, 지금 있는 단계를 표시합니다. */
-export function StageFlow(
-  { state, rounds }: { state: StageState; rounds: Partial<Record<Stage, number>> },
-): JSX.Element {
+export function StageFlow({ state, rounds }: { readonly state: StageState; readonly rounds: Partial<Record<Stage, number>> }): JSX.Element {
   return (
     <ol className={styles.flow}>
-      {FLOW_STAGES.map((stage: Stage, index: number) => (
+      {FLOW_STAGES.map((stage: Stage, index: number): JSX.Element => (
         <li
           key={stage}
           className={styles.step}

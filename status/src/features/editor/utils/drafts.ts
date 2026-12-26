@@ -1,5 +1,5 @@
 import { issueNumberOfBranch } from "@/config/dashboard";
-import type { TreeEntry } from "@/features/workspace/types/workspace";
+import type { TreeEntry } from "@/types/tree-entry";
 
 /** 고치는 중인 파일 하나입니다. */
 export interface Draft {
@@ -16,6 +16,11 @@ export interface DraftSet {
   readonly files: Readonly<Record<string, Draft>>;
   // 이 화면에서 마지막으로 올린 커밋. 아직 테스트와 리뷰를 거치지 않았다고 알리는 데 써요
   readonly committed: string | null;
+}
+
+/** 아직 올리지 않은 수정이 있는 파일의 경로입니다. 이름 순서예요. */
+export function draftPathsOf(set: DraftSet): string[] {
+  return Object.keys(set.files).toSorted();
 }
 
 export const EMPTY_DRAFTS: DraftSet = { base: "", files: {}, committed: null };
@@ -83,7 +88,7 @@ function editBlockOfBytes(bytes: Uint8Array, text: string): string | null {
   } catch {
     return "글자를 저장한 방식이 UTF-8 이 아니에요(예: EUC-KR). 여기서 고쳐 올리면 한글 같은 글자가 깨져요.";
   }
-  if (BOM.every((byte: number, index: number) => bytes[index] === byte)) {
+  if (BOM.every((byte: number, index: number): boolean => bytes[index] === byte)) {
     return "파일 맨 앞에 눈에 보이지 않는 표시(BOM)가 있어요. 여기서 고쳐 올리면 그 표시가 빠져요.";
   }
   // 줄 끝이 한 가지(모두 \n 이거나 모두 \r\n)일 때만 그대로 되돌릴 수 있다
@@ -129,7 +134,7 @@ export function withDraft(set: DraftSet, path: string, text: string, original: s
  * @param uploaded - 커밋에 실어 보낸 수정.
  */
 export function withoutUploaded(set: DraftSet, uploaded: Readonly<Record<string, Draft>>): DraftSet {
-  return { ...set, files: Object.fromEntries(Object.entries(set.files).filter(([path, draft]: [string, Draft]) => uploaded[path]?.text !== draft.text)) };
+  return { ...set, files: Object.fromEntries(Object.entries(set.files).filter(([path, draft]: [string, Draft]): boolean => uploaded[path]?.text !== draft.text)) };
 }
 
 /** 이 저장소의 수정을 담은 열쇠인지 봅니다. 토큰을 지울 때 함께 지우는 데 써요. */
@@ -139,7 +144,7 @@ export function isDraftKeyOf(repository: string, key: string): boolean {
 
 /** 고른 파일들의 수정을 버립니다. */
 export function withoutDrafts(set: DraftSet, paths: readonly string[]): DraftSet {
-  return { ...set, files: Object.fromEntries(Object.entries(set.files).filter(([path]: [string, Draft]) => !paths.includes(path))) };
+  return { ...set, files: Object.fromEntries(Object.entries(set.files).filter(([path]: [string, Draft]): boolean => !paths.includes(path))) };
 }
 
 /**
@@ -149,15 +154,15 @@ export function withoutDrafts(set: DraftSet, paths: readonly string[]): DraftSet
  * @param entries - 지금 커밋의 파일 목록.
  */
 export function conflictsOf(set: DraftSet, entries: readonly TreeEntry[]): string[] {
-  const shaOf: Map<string, string | undefined> = new Map(entries.map((entry: TreeEntry) => [entry.path, entry.sha]));
+  const shaOf: Map<string, string | undefined> = new Map(entries.map((entry: TreeEntry): [string, string | undefined] => [entry.path, entry.sha]));
   return Object.entries(set.files)
-    .filter(([path, draft]: [string, Draft]) => shaOf.get(path) !== draft.blobSha)
-    .map(([path]: [string, Draft]) => path);
+    .filter(([path, draft]: [string, Draft]): boolean => shaOf.get(path) !== draft.blobSha)
+    .map(([path]: [string, Draft]): string => path);
 }
 
 /** 부딪힌 파일을 「지금 코드 위에 내 수정을 올린다」로 받아들입니다. 지워진 파일의 수정은 버려요. */
 export function rebased(set: DraftSet, entries: readonly TreeEntry[], base: string): DraftSet {
-  const shaOf: Map<string, string | undefined> = new Map(entries.map((entry: TreeEntry) => [entry.path, entry.sha]));
+  const shaOf: Map<string, string | undefined> = new Map(entries.map((entry: TreeEntry): [string, string | undefined] => [entry.path, entry.sha]));
   const files: Record<string, Draft> = {};
   for (const [path, draft] of Object.entries(set.files)) {
     const sha: string | undefined = shaOf.get(path);

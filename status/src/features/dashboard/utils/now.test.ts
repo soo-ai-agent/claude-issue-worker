@@ -1,7 +1,10 @@
 import { expect, test } from "vitest";
 
-import { type IssueCard, Progress, Stage } from "@/features/dashboard/types/stage";
-import type { Issue, WorkflowRun } from "@/types/github";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { Progress } from "@/features/dashboard/types/progress";
+import type { Issue } from "@/types/github/issue";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 import { agoText, nowLines } from "./now";
 

@@ -1,6 +1,7 @@
-import { type JSX, type ReactNode, type SyntheticEvent, useId, useLayoutEffect, useRef } from "react";
+import { type JSX, type ReactNode, type RefObject, type SyntheticEvent, useId, useLayoutEffect, useRef } from "react";
 
-import styles from "@styles/components/ui/confirm-dialog.module.css";
+import { Button } from "@/components/ui/button";
+import styles from "./confirm-dialog.module.css";
 
 interface ConfirmDialogProps {
   readonly title: string;
@@ -17,14 +18,15 @@ interface ConfirmDialogProps {
  * 브라우저의 dialog 가 포커스를 창 안에 가두고 Esc 로 닫습니다. 바깥을 눌러서는 닫히지 않습니다.
  */
 export function ConfirmDialog(props: ConfirmDialogProps): JSX.Element {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef: RefObject<HTMLDialogElement | null> = useRef<HTMLDialogElement>(null);
   const titleId: string = useId();
 
+  // 네이티브 <dialog> 를 모달(포커스 가두기, 뒤 화면 막기)로 여는 방법은 showModal() 뿐이라 ref 로 부른다.
   // 화면에서 빠지기 전에 닫아야 브라우저가 포커스를 창을 연 자리로 돌려준다. 그래서 layout effect 다
-  useLayoutEffect(() => {
+  useLayoutEffect((): (() => void) | undefined => {
     const dialog: HTMLDialogElement | null = dialogRef.current;
     if (dialog === null) {
-      return;
+      return undefined;
     }
     dialog.showModal();
     return (): void => dialog.close();
@@ -44,10 +46,10 @@ export function ConfirmDialog(props: ConfirmDialogProps): JSX.Element {
       <h3 id={titleId} className={styles.title}>{props.title}</h3>
       <div className={styles.body}>{props.children}</div>
       <footer className={styles.footer}>
-        <button type="button" autoFocus onClick={props.onClose}>취소</button>
-        <button type="button" data-variant="danger-solid" disabled={props.isPending} onClick={props.onConfirm}>
+        <Button autoFocus onClick={props.onClose}>취소</Button>
+        <Button data-variant="danger-solid" disabled={props.isPending} onClick={props.onConfirm}>
           {props.confirmLabel}
-        </button>
+        </Button>
       </footer>
     </dialog>
   );

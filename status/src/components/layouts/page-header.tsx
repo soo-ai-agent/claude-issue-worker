@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react";
 
-import styles from "@styles/components/layouts/page-header.module.css";
+import styles from "./page-header.module.css";
 
 interface PageHeaderProps {
   readonly title: string;

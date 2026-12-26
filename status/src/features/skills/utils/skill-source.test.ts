@@ -1,9 +1,8 @@
 import { expect, test } from "vitest";
 
-import {
-  filterCandidates, isSameConnection, rankCandidates, type RepoCandidate, repoNameOf, searchTermOf, shouldSearchMore, versionChoicesOf,
-  VersionKind, versionKindOf,
-} from "./skill-source";
+import { filterCandidates, isSameConnection, rankCandidates, repoNameOf, searchTermOf, shouldSearchMore, versionChoicesOf, versionKindOf } from "./skill-source";
+import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
+import { VersionKind } from "@/features/skills/types/version-kind";
 
 const SHA: string = "f21d7ef0123456789abcdef0123456789abcdef0";
 

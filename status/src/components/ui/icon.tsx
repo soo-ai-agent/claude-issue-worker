@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 
-import styles from "@styles/components/ui/icon.module.css";
+import styles from "./icon.module.css";
 
 export enum IconName {
   HOME = "home",

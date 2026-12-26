@@ -3,8 +3,11 @@ import { expect, test } from "vitest";
 import { PersonAction, guideOfStopComment, pathOfPersonAction, personGuide, personGuideOfDetail } from "./person";
 import { stageSentence } from "./stage";
 
-import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types/stage";
-import type { Comment } from "@/types/github";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { StageState } from "@/features/dashboard/types/stage-state";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { Progress } from "@/features/dashboard/types/progress";
+import type { Comment } from "@/types/github/comment";
 
 function comment(body: string, createdAt: string = "2026-01-01T00:00:00Z"): Comment {
   return { body: body, created_at: createdAt } as Comment;

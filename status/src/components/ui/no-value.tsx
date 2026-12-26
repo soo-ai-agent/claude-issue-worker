@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 
-import styles from "@styles/components/ui/no-value.module.css";
+import styles from "./no-value.module.css";
 
 /** 값이 없을 때 글자로 쓰는 표시. 문자열이 필요한 곳(title, 합친 글)에서 씁니다. */
 export const EMPTY_VALUE: string = "—";

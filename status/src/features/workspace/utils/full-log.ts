@@ -45,17 +45,17 @@ function textOf(value: unknown): string {
     return value;
   }
   if (Array.isArray(value)) {
-    return value.map((item: { text?: string }) => item.text ?? "").join("\n");
+    return value.map((item: { text?: string }): string => item.text ?? "").join("\n");
   }
   return value === undefined ? "" : JSON.stringify(value, null, 2);
 }
 
 function linesWith(prefix: string, text: unknown): string[] {
-  return String(text ?? "").split("\n").map((line: string) => prefix + line);
+  return String(text ?? "").split("\n").map((line: string): string => prefix + line);
 }
 
 function argumentOf(input: Record<string, unknown>): string {
-  const name: string | undefined = ARGUMENT_NAMES.find((found: string) => typeof input[found] === "string");
+  const name: string | undefined = ARGUMENT_NAMES.find((found: string): boolean => typeof input[found] === "string");
   return name === undefined ? "" : String(input[name]);
 }
 
@@ -66,7 +66,7 @@ function diffOf(name: string, input: Record<string, unknown>): string {
   const edits: readonly Record<string, unknown>[] = name === "MultiEdit"
     ? (input.edits as Record<string, unknown>[] | undefined) ?? []
     : [input];
-  return edits.flatMap((edit: Record<string, unknown>) => [
+  return edits.flatMap((edit: Record<string, unknown>): string[] => [
     ...linesWith("- ", edit.old_string),
     ...linesWith("+ ", edit.new_string),
   ]).join("\n");

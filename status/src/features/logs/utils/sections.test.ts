@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { LogLine } from "@/features/logs/types/logs";
+import type { LogLine } from "@/features/logs/types/log-line";
 import { logLines } from "@/features/logs/utils/logs";
 import { splitSections, tidyRemoteLines } from "@/features/logs/utils/sections";
 

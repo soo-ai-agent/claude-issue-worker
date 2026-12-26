@@ -1,4 +1,5 @@
-import { type EvalSource, EvalSourceKind } from "@/features/eval/types/eval";
+import type { EvalSource } from "@/features/eval/types/eval-source";
+import { EvalSourceKind } from "@/features/eval/types/eval-source-kind";
 
 const LATEST_PARAM: string = "latest";
 const PULL_PARAM: RegExp = /^pr-(\d+)$/;

@@ -1,7 +1,10 @@
 import { expect, test } from "vitest";
 
-import { type IssueCard, PersonCause, Progress, Stage } from "@/features/dashboard/types/stage";
-import type { Issue } from "@/types/github";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { Progress } from "@/features/dashboard/types/progress";
+import type { Issue } from "@/types/github/issue";
 
 import { flowStageOf, stageCounts } from "./flow-stage";
 

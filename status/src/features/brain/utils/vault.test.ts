@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import type { BrainNote } from "@/features/brain/types/brain";
+import type { BrainNote } from "@/features/brain/types/brain-note";
 
 import { buildGraph } from "./vault";
 

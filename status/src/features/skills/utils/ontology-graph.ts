@@ -1,5 +1,9 @@
-import type { GraphEdge, Point } from "@/features/brain/types/brain";
-import type { RecommendedSkill, SkillNode, Term, Vocabulary } from "@/features/skills/types/ontology";
+import type { GraphEdge } from "@/types/graph-edge";
+import type { Point } from "@/types/point";
+import type { RecommendedSkill } from "@/features/skills/types/recommended-skill";
+import type { SkillNode } from "@/features/skills/types/skill-node";
+import type { Term } from "@/features/skills/types/term";
+import type { Vocabulary } from "@/features/skills/types/vocabulary";
 
 const PADDING: number = 40;
 // 층 사이 세로 간격과, 같은 층 이웃 용어 사이에 더 띄울 간격
@@ -62,7 +66,7 @@ function termTitle(term: Term): string {
     `${term.label} (${term.id})`,
     term.description,
     term.aliases.length === 0 ? "" : `다른 이름: ${term.aliases.join(", ")}`,
-  ].filter((line: string) => line !== "").join("\n");
+  ].filter((line: string): boolean => line !== "").join("\n");
 }
 
 /**
@@ -74,15 +78,9 @@ function termTitle(term: Term): string {
  * @param recommended - 추천 스킬.
  * @param termsOnly - 스킬 노드를 빼고 용어만 그릴지.
  */
-export function buildOntologyGraph(
-  vocabulary: Vocabulary,
-  skills: readonly SkillNode[],
-  projectTermIds: ReadonlySet<string>,
-  recommended: readonly RecommendedSkill[],
-  termsOnly: boolean,
-): OntologyGraphData {
-  const termIds: Set<string> = new Set(vocabulary.terms.map((term: Term) => term.id));
-  const recommendedKeys: Set<string> = new Set(recommended.map((item: RecommendedSkill) => skillKey(item.skill)));
+export function buildOntologyGraph(vocabulary: Vocabulary, skills: readonly SkillNode[], projectTermIds: ReadonlySet<string>, recommended: readonly RecommendedSkill[], termsOnly: boolean): OntologyGraphData {
+  const termIds: Set<string> = new Set(vocabulary.terms.map((term: Term): string => term.id));
+  const recommendedKeys: Set<string> = new Set(recommended.map((item: RecommendedSkill): string => skillKey(item.skill)));
   const nodes: OntologyGraphNode[] = vocabulary.terms.map((term: Term): OntologyGraphNode => ({
     id: termNodeId(term.id),
     kind: NodeKind.TERM,
@@ -93,7 +91,7 @@ export function buildOntologyGraph(
   }));
   // 남이 올린 YAML 에 같은 값이 두 번 있어도 선은 하나만 긋는다
   const edges: OntologyGraphEdge[] = vocabulary.terms.flatMap((term: Term): OntologyGraphEdge[] => [...new Set(term.isA)]
-    .filter((parent: string) => termIds.has(parent))
+    .filter((parent: string): boolean => termIds.has(parent))
     .map((parent: string): OntologyGraphEdge => ({
       source: termNodeId(term.id),
       target: termNodeId(parent),
@@ -110,11 +108,11 @@ export function buildOntologyGraph(
       id: id,
       kind: NodeKind.SKILL,
       label: skillKey(skill),
-      title: [skillKey(skill), skill.description].filter((line: string) => line !== "").join("\n"),
+      title: [skillKey(skill), skill.description].filter((line: string): boolean => line !== "").join("\n"),
       isMatched: isMatched,
       skill: skill,
     });
-    for (const term of [...new Set(skill.appliesTo)].filter((termId: string) => termIds.has(termId))) {
+    for (const term of [...new Set(skill.appliesTo)].filter((termId: string): boolean => termIds.has(termId))) {
       edges.push({
         source: id,
         target: termNodeId(term),
@@ -140,9 +138,9 @@ export interface OntologyLayout {
  * ponytail: 층 안 순서는 한 번의 무게중심 정렬뿐이라 선이 조금 엇갈릴 수 있어요. 용어가 수십 개를 넘으면 정식 층 배치로 바꿔요.
  */
 export function layoutOntology(graph: OntologyGraphData): OntologyLayout {
-  const terms: OntologyGraphNode[] = graph.nodes.filter((node: OntologyGraphNode) => node.kind === NodeKind.TERM);
-  const parents: Map<string, string[]> = new Map(terms.map((node: OntologyGraphNode) => [node.id, []]));
-  const ringOf: Map<string, string[]> = new Map(terms.map((node: OntologyGraphNode) => [node.id, []]));
+  const terms: OntologyGraphNode[] = graph.nodes.filter((node: OntologyGraphNode): boolean => node.kind === NodeKind.TERM);
+  const parents: Map<string, string[]> = new Map(terms.map((node: OntologyGraphNode): [string, string[]] => [node.id, []]));
+  const ringOf: Map<string, string[]> = new Map(terms.map((node: OntologyGraphNode): [string, string[]] => [node.id, []]));
   const placedSkills: Set<string> = new Set();
   for (const edge of graph.edges) {
     if (edge.kind === EdgeKind.IS_A) {
@@ -188,12 +186,12 @@ export function layoutOntology(graph: OntologyGraphData): OntologyLayout {
     // 상위 용어가 있으면 그 x 의 평균 아래에 두고 싶다. 맨 위 층은 용어집 순서 그대로다
     const wanted: Map<string, number> = new Map();
     for (const id of row) {
-      const xs: number[] = (parents.get(id) ?? []).flatMap((parent: string) => points.get(parent)?.x ?? []);
+      const xs: number[] = (parents.get(id) ?? []).flatMap((parent: string): number | [] => points.get(parent)?.x ?? []);
       if (xs.length > 0) {
-        wanted.set(id, xs.reduce((a: number, b: number) => a + b, 0) / xs.length);
+        wanted.set(id, xs.reduce((a: number, b: number): number => a + b, 0) / xs.length);
       }
     }
-    const ordered: string[] = row.toSorted((a: string, b: string) => (wanted.get(a) ?? 0) - (wanted.get(b) ?? 0));
+    const ordered: string[] = row.toSorted((a: string, b: string): number => (wanted.get(a) ?? 0) - (wanted.get(b) ?? 0));
     let x: number = PADDING;
     for (const id of ordered) {
       const radius: number = ringRadius(id);
@@ -215,7 +213,7 @@ export function layoutOntology(graph: OntologyGraphData): OntologyLayout {
     // 맨 위(12시)와 맨 아래(6시)는 상위, 하위 용어로 가는 선이 지나는 자리다. 양옆으로 점 하나가 선에 닿지 않을 만큼 비우고, 남은 오른쪽과 왼쪽 호에 점을 나눠 둔다
     const gap: number = Math.asin(RING_CLEARANCE / radius);
     const arc: number = Math.PI - 2 * gap;
-    ring.forEach((skillId: string, index: number) => {
+    ring.forEach((skillId: string, index: number): void => {
       // 고리 한 바퀴에서 이 점의 자리(0~1). 반의반 칸 밀어 호의 끝에 몰리지 않게 한다
       const turn: number = (index + 0.25) / ring.length;
       const angle: number = turn < 0.5 ? -Math.PI / 2 + gap + 2 * turn * arc : Math.PI / 2 + gap + 2 * (turn - 0.5) * arc;

@@ -1,7 +1,9 @@
 import { expect, test } from "vitest";
 
-import { type Thread, type Turn, TurnState } from "@/features/workspace/types/workspace";
-import type { WorkflowRun } from "@/types/github";
+import type { Thread } from "@/types/thread";
+import type { Turn } from "@/types/turn";
+import { TurnState } from "@/types/turn-state";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 import { DraftState, summarizeDrafts } from "./draft-threads";
 

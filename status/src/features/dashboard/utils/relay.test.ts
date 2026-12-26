@@ -3,7 +3,9 @@ import { expect, test } from "vitest";
 import { type RelayCard, RelayStatus, type RelayRound, type RelaySource, relayRounds, reviewFindingCount, runOfCard } from "./relay";
 
 import { Stage } from "@/features/dashboard/types/stage";
-import type { Comment, Commit, WorkflowRun } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
+import type { Commit } from "@/types/github/commit";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 function createCommit(sha: string, message: string, date: string): Commit {
   return { sha: sha, html_url: `https://example.invalid/${sha}`, commit: { message: message, committer: { date: date } } };

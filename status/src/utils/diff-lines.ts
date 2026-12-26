@@ -20,6 +20,28 @@ export function diffLineKind(line: string): DiffLineKind {
   return line.startsWith("-") ? "del" : undefined;
 }
 
+/** GitHub 이 준 patch(바뀐 줄 묶음)에서 더한 줄의 번호(바뀐 뒤 파일 기준)만 모읍니다. */
+export function addedLinesOfPatch(patch: string | undefined): Set<number> {
+  const lines: Set<number> = new Set();
+  let next: number = 0;
+  for (const text of (patch ?? "").split("\n")) {
+    const kind: DiffLineKind = diffLineKind(text);
+    if (kind === "hunk") {
+      next = Number(/^@@ -\d+(?:,\d+)? \+(\d+)/.exec(text)?.[1] ?? 0);
+      continue;
+    }
+    // "\ No newline at end of file" 은 파일의 줄이 아니다
+    if (kind === "del" || text.startsWith("\\")) {
+      continue;
+    }
+    if (kind === "add") {
+      lines.add(next);
+    }
+    next += 1;
+  }
+  return lines;
+}
+
 function textOf(node: HastNode): string {
   return node.type === "text" ? node.value ?? "" : (node.children ?? []).map(textOf).join("");
 }

@@ -1,11 +1,19 @@
-import { findPullRequest } from "@/api/branch";
+import { findPullRequest } from "@/lib/github/branch";
 import { branchOfIssue } from "@/config/dashboard";
 import { EngineLabel, EngineWorkflow } from "@/config/engine";
-import { type IssueCard, PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types/stage";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import type { StageState } from "@/features/dashboard/types/stage-state";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { Progress } from "@/features/dashboard/types/progress";
 import { type PersonGuide, personGuide } from "@/features/dashboard/utils/person";
-import type { Board, IssueDetail } from "@/types/dashboard";
-import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
-import { humanReplied } from "@/features/dashboard/utils/work-rounds";
+import type { Board } from "@/types/board";
+import type { IssueDetail } from "@/types/issue-detail";
+import type { Issue } from "@/types/github/issue";
+import type { Label } from "@/types/github/label";
+import type { PullRequest } from "@/types/github/pull-request";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import { humanReplied } from "@/utils/comment-kind";
 import { minutesSince } from "@/utils/time";
 
 export const STAGE_TEXT: Record<Stage, string> = {
@@ -72,7 +80,7 @@ const STAGE_BY_PULL_REQUEST_LABEL: readonly (readonly [string, Stage])[] = [
 ];
 
 function labelNames(labels: readonly Label[]): string[] {
-  return labels.map((label: Label) => label.name);
+  return labels.map((label: Label): string => label.name);
 }
 
 function workflowFile(run: WorkflowRun): string {
@@ -137,10 +145,8 @@ export function runBelongsToIssue(run: WorkflowRun, issueNumber: number, prNumbe
  * @param prNumbers - 이 이슈의 PR 번호 목록.
  * @returns 테스터 실행.
  */
-export function testRunsOfIssue(
-  runs: readonly WorkflowRun[], issueNumber: number, prNumbers: readonly number[],
-): WorkflowRun[] {
-  return runs.filter((run: WorkflowRun) =>
+export function testRunsOfIssue(runs: readonly WorkflowRun[], issueNumber: number, prNumbers: readonly number[]): WorkflowRun[] {
+  return runs.filter((run: WorkflowRun): boolean =>
     workflowFile(run) === TEST_WORKFLOW_FILE && runBelongsToIssue(run, issueNumber, prNumbers));
 }
 
@@ -153,9 +159,7 @@ export function testRunsOfIssue(
  * @param hasHumanReply - 엔진의 마지막 "착수했어요"·"확인할게요" 뒤에 사람이 답했는지.
  * @returns 단계와 진행 상태.
  */
-export function stageOfIssue(
-  issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[], hasHumanReply: boolean = false,
-): StageState {
+export function stageOfIssue(issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[], hasHumanReply: boolean = false): StageState {
   const state: StageState = stageWithoutLimit(issue, pullRequest, runs, hasHumanReply);
   const labels: Label[] = [...issue.labels, ...(pullRequest === null ? [] : pullRequest.labels)];
   if (state.progress !== Progress.RUNNING && labelNames(labels).includes(LIMIT_LABEL)) {
@@ -166,9 +170,7 @@ export function stageOfIssue(
   return state;
 }
 
-function stageWithoutLimit(
-  issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[], hasHumanReply: boolean,
-): StageState {
+function stageWithoutLimit(issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[], hasHumanReply: boolean): StageState {
   if (issue.state === "closed") {
     return { progress: Progress.WAITING, stage: Stage.CLOSED };
   }
@@ -231,9 +233,9 @@ function stageWithoutLimit(
  */
 export function unfinishedRunOfDetail(detail: IssueDetail): WorkflowRun | null {
   const prNumbers: number[] = pullRequestNumbers(detail.pullRequest);
-  const unfinished: WorkflowRun[] = detail.runs.filter((run: WorkflowRun) =>
+  const unfinished: WorkflowRun[] = detail.runs.filter((run: WorkflowRun): boolean =>
     run.status !== "completed" && runBelongsToIssue(run, detail.issue.number, prNumbers));
-  return unfinished.find((run: WorkflowRun) => run.status === "in_progress") ?? unfinished[0] ?? null;
+  return unfinished.find((run: WorkflowRun): boolean => run.status === "in_progress") ?? unfinished[0] ?? null;
 }
 
 /**
@@ -273,8 +275,8 @@ export function createCards(board: Board): IssueCard[] {
  * @returns 받은 순서대로의 PR.
  */
 export function pullRequestsWithoutCard(pullRequests: readonly PullRequest[], cards: readonly IssueCard[]): PullRequest[] {
-  const linked: Set<number> = new Set(cards.flatMap((card: IssueCard) => pullRequestNumbers(card.pullRequest)));
-  return pullRequests.filter((pullRequest: PullRequest) =>
+  const linked: Set<number> = new Set(cards.flatMap((card: IssueCard): number[] => pullRequestNumbers(card.pullRequest)));
+  return pullRequests.filter((pullRequest: PullRequest): boolean =>
     pullRequest.head.ref.startsWith(WORK_BRANCH_PREFIX) && !linked.has(pullRequest.number));
 }
 
@@ -285,7 +287,7 @@ export function pullRequestsWithoutCard(pullRequests: readonly PullRequest[], ca
  * @returns 사람 확인이 필요한 이슈의 카드.
  */
 export function personItems(cards: readonly IssueCard[]): IssueCard[] {
-  return cards.filter((card: IssueCard) => card.state.progress === Progress.NEEDS_PERSON);
+  return cards.filter((card: IssueCard): boolean => card.state.progress === Progress.NEEDS_PERSON);
 }
 
 /**

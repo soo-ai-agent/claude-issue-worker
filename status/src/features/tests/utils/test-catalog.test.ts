@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  type ParsedTest, type ReportStep, TestKind, catalogOf, catalogPathsOf, hasScreenConfig, kindOfFile, recentPrsOf, testsOfFile,
-} from "@/features/tests/utils/test-catalog";
+import { type ParsedTest, type ReportStep, TestKind, catalogOf, catalogPathsOf, hasScreenConfig, kindOfFile, recentPrsOf, testsOfFile } from "@/features/tests/utils/test-catalog";
 
 const JS: string = [
   "import { test } from \"node:test\";",

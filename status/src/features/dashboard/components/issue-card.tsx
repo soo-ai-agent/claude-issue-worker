@@ -1,10 +1,12 @@
 import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
-import { issuePath } from "@/config/dashboard";
-import { type IssueCard as IssueCardData, Progress, Stage } from "@/features/dashboard/types/stage";
+import { issuePath } from "@/config/paths";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { IssueCard as IssueCardData } from "@/features/dashboard/types/issue-card";
+import { Progress } from "@/features/dashboard/types/progress";
 import { stageSentence } from "@/features/dashboard/utils/stage";
-import styles from "@styles/features/dashboard/components/issue-card.module.css";
+import styles from "./issue-card.module.css";
 
 // 점 색만으로 알리지 않게, 사람이 봐야 하거나 쉬는 카드에는 글자 표시를 붙인다
 const FLAG_TEXT: Partial<Record<Progress, string>> = {

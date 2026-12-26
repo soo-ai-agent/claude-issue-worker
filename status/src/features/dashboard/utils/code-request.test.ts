@@ -1,11 +1,8 @@
 import { expect, test } from "vitest";
 
-import {
-  addedLinesOfPatch, buildCodeRequest, CODE_REQUEST_TITLE, codeOfRange, codeRequestsOf, excerptOf, onlyChangedEntries,
-  parseCodeRequest, parseRangeParam, rangeAfterPick, rangeLabel, rangeParam, rowsOfPatch, rowsOfText,
-} from "./code-request";
+import { buildCodeRequest, CODE_REQUEST_TITLE, codeOfRange, codeRequestsOf, excerptOf, parseCodeRequest, rangeAfterPick, rowsOfPatch } from "./code-request";
 
-import type { Comment } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
 
 const PATCH: string = [
   "@@ -1,3 +1,4 @@",
@@ -45,12 +42,6 @@ test("patch 의 줄마다 바뀐 뒤 파일의 줄 번호를 붙이고 뺀 줄�
     ["ctx", 21, "x"],
     ["add", 22, "y"],
   ]);
-  expect([...addedLinesOfPatch(PATCH)]).toEqual([2, 3, 22]);
-  expect([...addedLinesOfPatch(undefined)]).toEqual([]);
-});
-
-test("파일 원문은 줄 번호를 1부터 붙이고 이 이슈에서 더한 줄을 표시한다", () => {
-  expect(rowsOfText("a\nb\n", new Set([2])).map((row) => [row.line, row.kind, row.code])).toEqual([[1, "ctx", "a"], [2, "add", "b"]]);
 });
 
 test("줄을 누르면 그 줄만, Shift 로 누르면 먼저 고른 줄부터 그 줄까지 고른다", () => {
@@ -59,16 +50,6 @@ test("줄을 누르면 그 줄만, Shift 로 누르면 먼저 고른 줄부터 �
   expect(rangeAfterPick({ start: 5, end: 5 }, 9, true)).toEqual({ start: 5, end: 9 });
   expect(rangeAfterPick({ start: 5, end: 9 }, 2, true)).toEqual({ start: 2, end: 5 });
   expect(rangeAfterPick({ start: 5, end: 9 }, 7, false)).toEqual({ start: 7, end: 7 });
-});
-
-test("범위를 주소와 문구로 바꾸고 주소에서 다시 읽는다", () => {
-  expect(rangeParam({ start: 3, end: 3 })).toBe("3");
-  expect(rangeParam({ start: 3, end: 8 })).toBe("3-8");
-  expect(rangeLabel({ start: 3, end: 3 })).toBe("3번째 줄");
-  expect(rangeLabel({ start: 3, end: 8 })).toBe("3~8번째 줄");
-  expect(parseRangeParam("3-8")).toEqual({ start: 3, end: 8 });
-  expect(parseRangeParam("3")).toEqual({ start: 3, end: 3 });
-  expect(["8-3", "0", "a", "", null, "3-"].map(parseRangeParam)).toEqual([null, null, null, null, null, null]);
 });
 
 test("범위 안에서 지금 파일에 있는 줄의 코드만 고른다", () => {
@@ -188,9 +169,4 @@ test("이슈 코멘트에서 저장소 사람의 요청만 골라 최근 것부�
     ["둘째", 2, false, "2026-01-01T00:03:00Z"],
     ["첫째", 1, true, "2026-01-01T00:00:00Z"],
   ]);
-});
-
-test("바뀐 파일만 볼 때는 그 파일과 그 파일이 든 폴더만 남긴다", () => {
-  const entries = [{ path: "src" }, { path: "src/a.ts" }, { path: "src/b.ts" }, { path: "srcx" }, { path: "docs" }, { path: "docs/c.md" }];
-  expect(onlyChangedEntries(entries, new Set(["src/a.ts"])).map((entry) => entry.path)).toEqual(["src", "src/a.ts"]);
 });

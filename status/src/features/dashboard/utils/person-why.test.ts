@@ -3,8 +3,11 @@ import { expect, test } from "vitest";
 import { personGuideOfDetail } from "./person";
 import { personWhy, whyLineOfStopComment } from "./person-why";
 
-import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types/stage";
-import type { Comment } from "@/types/github";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { StageState } from "@/features/dashboard/types/stage-state";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { Progress } from "@/features/dashboard/types/progress";
+import type { Comment } from "@/types/github/comment";
 
 let minute: number = 0;
 // 뒤에 만든 코멘트일수록 늦은 시각을 받는다

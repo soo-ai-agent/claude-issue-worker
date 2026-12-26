@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { testQueryKeys } from "@/api/tests";
+import { testQueryKeys } from "@/lib/github/tests";
 import { ImpactSection } from "@/features/impact/components/impact-section";
 import { impactOf } from "@/features/impact/utils/impact";
 

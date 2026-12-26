@@ -1,16 +1,12 @@
-import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
-import { type FormEvent, type JSX, type ReactNode, useId, useState } from "react";
+import type { JSX, ReactNode } from "react";
 
-import type { SettingsFile } from "@/api/settings";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Section } from "@/components/ui/section";
-import { useChangeSettings } from "@/features/settings/hooks/use-change-settings";
-import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
-import { FieldKind, type SettingField } from "@/features/settings/types/setting-field";
-import { changedSettings } from "@/features/settings/utils/setting-changes";
+import { SettingsFields } from "@/features/settings/components/settings-fields";
+import { type SettingsFormView, useSettingsForm } from "@/features/settings/hooks/use-settings-form";
+import type { SettingField } from "@/features/settings/types/setting-field";
 import type { QuickSetupForm } from "@/types/quick-setup-form";
-import styles from "@styles/features/settings/components/settings-form.module.css";
 
 interface SettingsFormProps {
   readonly title: string;
@@ -23,215 +19,16 @@ interface SettingsFormProps {
   readonly quickSetup?: (form: QuickSetupForm) => ReactNode;
 }
 
-// 기본값이 있는 칸은 「기본 값」을 흐리게 보여 줘 적힌 값처럼 보이지 않게 한다. 「예: …」는 기본값이 없는 칸에만 쓴다
-function placeholderOf(field: SettingField): string | undefined {
-  return field.placeholder ?? (field.defaultValue === undefined ? undefined : `기본 ${field.defaultValue}`);
-}
-
-function FieldInput(props: {
-  field: SettingField;
-  id: string;
-  value: string;
-  describedBy: string | undefined;
-  onChange: (value: string) => void;
-}): JSX.Element {
-  const { field, id, value, describedBy, onChange } = props;
-  if (field.kind === FieldKind.CHECKBOX) {
-    return (
-      <input
-        type="checkbox"
-        id={id}
-        aria-describedby={describedBy}
-        checked={value === (field.checkedValue ?? "")}
-        onChange={(event): void => onChange(event.target.checked ? field.checkedValue ?? "" : field.uncheckedValue ?? "")}
-      />
-    );
-  }
-  if (field.kind === FieldKind.SELECT) {
-    const options: readonly (readonly [string, string])[] = field.options ?? [];
-    // 목록에 없는 값이 적혀 있으면 첫 항목으로 보이지 않게 그 값을 그대로 보여 준다
-    const isKnown: boolean = options.some(([optionValue]: readonly [string, string]) => optionValue === value);
-    return (
-      <select
-        className={styles.select}
-        id={id}
-        aria-describedby={describedBy}
-        disabled={field.disabled}
-        value={value}
-        onChange={(event): void => onChange(event.target.value)}
-      >
-        {isKnown ? null : <option value={value}>{value} (파일에 적힌 값)</option>}
-        {options.map(([optionValue, text]: readonly [string, string]) => (
-          <option key={optionValue} value={optionValue}>{text}</option>
-        ))}
-      </select>
-    );
-  }
-  if (field.kind === FieldKind.MULTILINE) {
-    return (
-      <textarea
-        rows={3}
-        id={id}
-        aria-describedby={describedBy}
-        placeholder={placeholderOf(field)}
-        value={value}
-        onChange={(event): void => onChange(event.target.value)}
-      />
-    );
-  }
-  if (field.kind === FieldKind.NUMBER) {
-    // 숫자만 적으니 칸을 짧게 두고 단위를 뒤에 붙인다. 빈 칸에는 기본값을 흐리게 보여 준다
-    return (
-      <span className={styles.numberRow}>
-        <input
-          className={styles.short}
-          inputMode="decimal"
-          id={id}
-          aria-describedby={describedBy}
-          placeholder={placeholderOf(field)}
-          value={value}
-          onChange={(event): void => onChange(event.target.value)}
-        />
-        {field.unit === undefined ? null : <span className={styles.unit}>{field.unit}</span>}
-      </span>
-    );
-  }
-  return (
-    <input
-      id={id}
-      aria-describedby={describedBy}
-      placeholder={placeholderOf(field)}
-      value={value}
-      onChange={(event): void => onChange(event.target.value)}
-    />
-  );
-}
-
-// 빈 칸은 흐린 글(placeholder)이 기본값을 보여 주니 칸 아래에 다시 적지 않는다. 값이 저장돼 있거나 켜고 끄는 칸일 때만 적는다.
-// 적는 중인 값이 아니라 저장된 값으로 정해, 글자를 적는 동안 줄이 생겼다 사라져 아래 칸이 밀리지 않게 한다
-function hasDefaultNote(field: SettingField, value: string): boolean {
-  if (field.defaultValue === undefined) {
-    return false;
-  }
-  return field.kind === FieldKind.CHECKBOX || field.placeholder !== undefined || value !== "";
-}
-
-/** 칸 아래 도움말, 기본값, 고칠 말입니다. 입력 칸이 aria-describedby 로 이어 읽어요. */
-function FieldNotes(
-  { field, id, value, problem }: { field: SettingField; id: string; value: string; problem: string | undefined },
-): JSX.Element | null {
-  const hasDefault: boolean = hasDefaultNote(field, value);
-  if (field.help === undefined && !hasDefault && problem === undefined) {
-    return null;
-  }
-  return (
-    <span id={id} className={styles.notes}>
-      {field.help === undefined ? null : <span className={styles.help}>{field.help}</span>}
-      {hasDefault
-        ? (
-          <span className={styles.default}>
-            기본값 <strong>{field.defaultValue}{field.unit ?? ""}</strong>
-          </span>
-        )
-        : null}
-      {problem === undefined ? null : <span className={styles.problem} role="alert">{problem}</span>}
-    </span>
-  );
-}
-
-/** 설정 파일의 몇 항목을 고치는 구획(Section 카드)입니다. 바뀐 항목만 한 커밋으로 올립니다. */
+/** 설정 파일의 몇 항목을 고치는 구획(Section 카드)입니다. 설정 파일을 읽은 뒤에 칸들을 그립니다. */
 export function SettingsForm({ title, description, notice, fields, quickSetup }: SettingsFormProps): JSX.Element {
-  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
+  const view: SettingsFormView = useSettingsForm();
   return (
     <Section title={title} description={description}>
-      {settingsQuery.isPending ? <QueryLoading /> : null}
-      {settingsQuery.isLoadingError ? <QueryErrorNotice error={settingsQuery.error} /> : null}
-      {settingsQuery.isSuccess
-        ? <LoadedSettingsForm title={title} notice={notice} fields={fields} quickSetup={quickSetup} values={settingsQuery.data.values} />
+      {view.status === "pending" ? <QueryLoading /> : null}
+      {view.status === "error" ? <QueryErrorNotice error={view.error} /> : null}
+      {view.status === "success"
+        ? <SettingsFields title={title} notice={notice} fields={fields} quickSetup={quickSetup} values={view.values} />
         : null}
     </Section>
-  );
-}
-
-function LoadedSettingsForm(
-  { title, notice, fields, quickSetup, values }: Omit<SettingsFormProps, "description"> & { values: Readonly<Record<string, string>> },
-): JSX.Element {
-  const formId: string = useId();
-  const [edited, setEdited] = useState<Record<string, string>>({});
-  const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
-  const changes: Record<string, string> = changedSettings(edited, values);
-  const hasChanges: boolean = Object.keys(changes).length > 0;
-  const problems: Record<string, string> = Object.fromEntries(fields.flatMap((field: SettingField) => {
-    const problem: string | null | undefined = field.name in changes ? field.check?.(changes[field.name]) : null;
-    return problem === null || problem === undefined ? [] : [[field.name, problem]];
-  }));
-  const hasProblems: boolean = Object.keys(problems).length > 0;
-
-  function submit(event: FormEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    if (!hasChanges || hasProblems || save.isPending) {
-      return;
-    }
-    save.mutate(changes, { onSuccess: (): void => setEdited({}) });
-  }
-
-  return (
-    <form className={styles.form} onSubmit={submit} aria-label={title}>
-      {notice}
-      {quickSetup?.({
-        saved: values,
-        current: { ...values, ...edited },
-        fill: (filled: Readonly<Record<string, string>>): void => setEdited({ ...edited, ...filled }),
-        isSaving: save.isPending,
-        isSaveFailed: save.isError,
-        isSaved: save.isSuccess,
-      })}
-      {fields.map((field: SettingField) => {
-        const inputId: string = `${formId}-${field.name}`;
-        const notesId: string = `${inputId}-notes`;
-        const value: string = edited[field.name] ?? values[field.name] ?? "";
-        const saved: string = values[field.name] ?? "";
-        const hasNotes: boolean = field.help !== undefined || hasDefaultNote(field, saved) || problems[field.name] !== undefined;
-        const isCheckbox: boolean = field.kind === FieldKind.CHECKBOX;
-        const input: JSX.Element = (
-          <FieldInput
-            field={field}
-            id={inputId}
-            value={value}
-            describedBy={hasNotes ? notesId : undefined}
-            onChange={(value: string): void => setEdited({ ...edited, [field.name]: value })}
-          />
-        );
-        // 저장된 값이나 고친 것이 있으면 펼친다. 지금 값만 보면 쓰다가 다 지우는 순간 접혀 버린다
-        const isOpen: boolean = (values[field.name] ?? "") !== "" || field.name in edited;
-        const row: JSX.Element = (
-          <div key={field.name} className={isCheckbox ? styles.checkRow : styles.row}>
-            <div className={styles.labelRow}>
-              {/* 설정 파일에 적히는 이름은 찾는 사람만 보게 마우스를 올리면 나온다 */}
-              <label className={styles.label} htmlFor={isCheckbox ? undefined : inputId} title={`설정 파일의 이름: ${field.name}`}>
-                {/* 켜고 끄는 칸은 상자를 글 앞에 둬 이름과 바로 이어 읽히게 한다 */}
-                {isCheckbox ? input : null}
-                {field.label}
-              </label>
-            </div>
-            {isCheckbox ? null : <div className={styles.control}>{input}</div>}
-            <FieldNotes field={field} id={notesId} value={saved} problem={problems[field.name]} />
-          </div>
-        );
-        return field.fold === undefined
-          ? row
-          : <details key={field.name} className={styles.fold} open={isOpen}><summary>{field.fold}</summary>{row}</details>;
-      })}
-      <div className={styles.actions}>
-        <span className={styles.status} data-saved={save.isSuccess && !hasChanges} role="status">
-          {save.isSuccess && !hasChanges ? ".github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요." : null}
-          {!save.isSuccess && !hasChanges ? "바뀐 것이 없어요." : null}
-          {hasChanges ? `바뀐 항목 ${Object.keys(changes).length}개 · 저장해야 적용돼요` : null}
-        </span>
-        <button type="button" disabled={!hasChanges} onClick={(): void => setEdited({})}>되돌리기</button>
-        <button type="submit" data-variant="primary" disabled={!hasChanges || hasProblems || save.isPending}>저장</button>
-      </div>
-      {save.isError ? <QueryErrorNotice error={save.error} /> : null}
-    </form>
   );
 }

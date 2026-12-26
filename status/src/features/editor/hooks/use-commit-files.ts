@@ -1,12 +1,12 @@
-import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { boardQueryKeys } from "@/api/board";
-import { InputError } from "@/api/common/api-error";
-import { COMMIT_MUTATION_KEY, commitFiles, commitQueryKeys, type CommitFileInput } from "@/api/commit";
-import { fetchFileBytes } from "@/api/contents";
-import { issueQueryKeys } from "@/api/issue";
-import { decodeSource, type Draft, editBlockOfMode, type FileSource, toFileText } from "@/features/editor/utils/drafts";
-import type { TreeEntry } from "@/features/workspace/types/workspace";
+import { boardOptions } from "@/lib/github/board";
+import { InputError } from "@/lib/api-error";
+import { branchHeadOptions, COMMIT_MUTATION_KEY, commitFiles, type CommitFileInput } from "@/features/editor/api/commit";
+import { fileSourceOptions } from "@/features/editor/api/file-source";
+import { issueDetailOptions } from "@/lib/github/issue";
+import { type Draft, editBlockOfMode, type FileSource, toFileText } from "@/features/editor/utils/drafts";
+import type { TreeEntry } from "@/types/tree-entry";
 
 export interface CommitRequest {
   // 내 수정이 기준으로 삼은 커밋. 화면이 지금 보여 주는 커밋이에요
@@ -25,18 +25,14 @@ export interface CommitRequest {
  * @param issueNumber - 그 브랜치가 이슈의 작업 브랜치면 이슈 번호. 기본 브랜치면 null.
  */
 export function useCommitFiles(branch: string, issueNumber: number | null): UseMutationResult<string, Error, CommitRequest> {
-  const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
+  const queryClient: QueryClient = useQueryClient();
 
   async function commit(request: CommitRequest): Promise<string> {
     const files: CommitFileInput[] = [];
     for (const [path, draft] of Object.entries(request.drafts)) {
       // 원본의 줄 끝(\r\n)을 지키려고 원본을 읽는다. 고칠 때 이미 읽어 둔 것이면 다시 받지 않는다
-      const original: FileSource = await queryClient.fetchQuery({
-        queryKey: commitQueryKeys.source(request.base, path),
-        queryFn: async (): Promise<FileSource> => decodeSource(await fetchFileBytes(path, request.base)),
-        staleTime: Infinity,
-      });
-      const mode: string | undefined = request.entries.find((entry: TreeEntry) => entry.path === path)?.mode;
+      const original: FileSource = await queryClient.fetchQuery({ ...fileSourceOptions(request.base, path), staleTime: Infinity });
+      const mode: string | undefined = request.entries.find((entry: TreeEntry): boolean => entry.path === path)?.mode;
       // 편집 칸이 이미 막지만 한 번 더 본다. 브라우저 저장소에 남은 옛 수정이 망가뜨릴 파일을 올리지 않게
       const block: string | null = editBlockOfMode(mode) ?? original.editBlock;
       if (mode === undefined || block !== null) {
@@ -53,9 +49,9 @@ export function useCommitFiles(branch: string, issueNumber: number | null): UseM
     // 실패해도 다시 읽는다. 「그 사이 코드가 바뀌었어요」면 새 코드를 받아 와야 한다
     onSettled: async (): Promise<void> => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: commitQueryKeys.branchHead(branch) }),
-        ...(issueNumber === null ? [] : [queryClient.invalidateQueries({ queryKey: issueQueryKeys.detail(issueNumber) })]),
-        queryClient.invalidateQueries({ queryKey: boardQueryKeys.board }),
+        queryClient.invalidateQueries({ queryKey: branchHeadOptions(branch, true).queryKey }),
+        ...(issueNumber === null ? [] : [queryClient.invalidateQueries({ queryKey: issueDetailOptions(issueNumber).queryKey })]),
+        queryClient.invalidateQueries({ queryKey: boardOptions().queryKey }),
       ]);
     },
   });

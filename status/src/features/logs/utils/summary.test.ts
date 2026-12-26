@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { StatusTone } from "@/types/status-tone";
 
-import type { LogHeader } from "@/features/logs/types/logs";
+import type { LogHeader } from "@/features/logs/types/log-header";
 
 import { didOfLog } from "./did";
 import { logLines } from "./logs";

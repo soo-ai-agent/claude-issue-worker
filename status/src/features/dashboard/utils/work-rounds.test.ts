@@ -1,12 +1,13 @@
 import { expect, test } from "vitest";
 
-import {
-  activityLines, activityMark, activityOfRun, humanReplied, roundsByStage, withoutFenceLines, workRounds,
-} from "./work-rounds";
+import { activityLines, activityMark, activityOfRun, roundsByStage, withoutFenceLines, workRounds } from "./work-rounds";
 
 import { Stage } from "@/features/dashboard/types/stage";
-import { TaskState, type WorkRound } from "@/features/dashboard/types/work-round";
-import type { Comment, Commit, WorkflowRun } from "@/types/github";
+import type { WorkRound } from "@/features/dashboard/types/work-round";
+import { TaskState } from "@/features/dashboard/types/task-state";
+import type { Comment } from "@/types/github/comment";
+import type { Commit } from "@/types/github/commit";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 function createCommit(sha: string, message: string, date: string): Commit {
   return {
@@ -96,15 +97,6 @@ test("Eval 보고는 테스트 회차로 세지 않는다", () => {
     createComment("## 🧪 Eval — my-skill", "2026-01-01T02:00:00Z"),
   ];
   expect(roundsByStage(comments)[Stage.TEST]).toBe(1);
-});
-
-test("엔진의 질문 뒤에 사람 코멘트가 있어야 답한 것으로 본다", () => {
-  const ask: Comment = createComment("❓ 착수 전에 확인할게요. ...", "2026-01-01T01:00:00Z");
-  const answer: Comment = createComment("## 완료 기준\n- 된다", "2026-01-01T02:00:00Z");
-  const result: Comment = createComment("🤖 Claude 실행 결과 ...", "2026-01-01T03:00:00Z");
-  expect(humanReplied([ask])).toBe(false);
-  expect(humanReplied([ask, answer])).toBe(true);
-  expect(humanReplied([answer, ask, result])).toBe(false);
 });
 
 test("활동 코멘트의 펜스 줄을 걷어 낸다", () => {

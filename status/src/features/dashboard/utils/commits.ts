@@ -1,6 +1,7 @@
 import { COMMIT_MAX_LINES, COMMIT_TYPES, NO_COMMIT_TYPE } from "@/config/engine";
 import { bodyOfCommitMessage, TASK_LINE } from "@/features/dashboard/utils/checklist";
-import type { Commit, CommitFile } from "@/types/github";
+import type { Commit } from "@/types/github/commit";
+import type { CommitFile } from "@/types/github/commit-file";
 
 export interface CommitEntry {
   readonly commit: Commit;
@@ -28,7 +29,7 @@ export function subjectOfCommit(commit: Commit): string {
  */
 export function typeLabelOfSubject(subject: string): string {
   const type: string | undefined = /^([a-z]+)(?:\([^)]*\))?!?:/.exec(subject)?.[1];
-  return COMMIT_TYPES.find(([name]: readonly [string, string]) => name === type)?.[1] ?? NO_COMMIT_TYPE;
+  return COMMIT_TYPES.find(([name]: readonly [string, string]): boolean => name === type)?.[1] ?? NO_COMMIT_TYPE;
 }
 
 /**
@@ -61,7 +62,7 @@ export function bodyTextOfCommit(message: string): string {
  */
 export function findCommit(commits: readonly Commit[], sha: string): Commit | undefined {
   const wanted: string = sha.toLowerCase();
-  return wanted.length < 7 ? undefined : commits.find((commit: Commit) => commit.sha.startsWith(wanted));
+  return wanted.length < 7 ? undefined : commits.find((commit: Commit): boolean => commit.sha.startsWith(wanted));
 }
 
 /**
@@ -71,14 +72,14 @@ export function findCommit(commits: readonly Commit[], sha: string): Commit | un
  * @returns 커밋이 있는 묶음만.
  */
 export function groupCommits(commits: readonly Commit[]): CommitGroup[] {
-  const entries: CommitEntry[] = commits.map((commit: Commit, index: number) => ({ commit: commit, order: index + 1 }));
-  const labels: string[] = [...COMMIT_TYPES.map(([, label]: readonly [string, string]) => label), NO_COMMIT_TYPE];
+  const entries: CommitEntry[] = commits.map((commit: Commit, index: number): CommitEntry => ({ commit: commit, order: index + 1 }));
+  const labels: string[] = [...COMMIT_TYPES.map(([, label]: readonly [string, string]): string => label), NO_COMMIT_TYPE];
   return labels
     .map((label: string): CommitGroup => ({
       label: label,
-      entries: entries.filter((entry: CommitEntry) => typeLabelOfSubject(subjectOfCommit(entry.commit)) === label),
+      entries: entries.filter((entry: CommitEntry): boolean => typeLabelOfSubject(subjectOfCommit(entry.commit)) === label),
     }))
-    .filter((group: CommitGroup) => group.entries.length > 0);
+    .filter((group: CommitGroup): boolean => group.entries.length > 0);
 }
 
 /**
@@ -88,8 +89,8 @@ export function groupCommits(commits: readonly Commit[]): CommitGroup[] {
  */
 export function isBigCommit(files: readonly CommitFile[]): boolean {
   const codeLines: number = files
-    .filter((file: CommitFile) => !DOC.test(file.filename))
-    .reduce((total: number, file: CommitFile) => total + file.additions + file.deletions, 0);
+    .filter((file: CommitFile): boolean => !DOC.test(file.filename))
+    .reduce((total: number, file: CommitFile): number => total + file.additions + file.deletions, 0);
   return codeLines > COMMIT_MAX_LINES;
 }
 
@@ -100,6 +101,11 @@ export function hasNoChangedLines(file: CommitFile): boolean {
 
 /** 커밋한 순서로 앞뒤 커밋을 돌려줍니다. 없으면 undefined. */
 export function neighborsOfCommit(commits: readonly Commit[], sha: string): { previous?: Commit; next?: Commit } {
-  const index: number = commits.findIndex((commit: Commit) => commit.sha === sha);
+  const index: number = commits.findIndex((commit: Commit): boolean => commit.sha === sha);
   return index === -1 ? {} : { previous: commits[index - 1], next: commits[index + 1] };
+}
+
+/** 파일들의 더한 줄 수나 뺀 줄 수를 모두 더합니다. */
+export function sumOfLines(files: readonly CommitFile[], key: "additions" | "deletions"): number {
+  return files.reduce((total: number, file: CommitFile): number => total + file[key], 0);
 }

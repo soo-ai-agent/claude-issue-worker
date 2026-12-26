@@ -1,63 +1,54 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-import { type JSX, useEffect, useId, useRef, useState } from "react";
+import { type JSX, type RefObject, useEffect, useId, useRef, useState } from "react";
 
 import { QueryLoading } from "@/components/query/query-loading";
-import { useGetRepoSurvey } from "@/features/tests/hooks/use-get-repo-survey";
-import {
-  adviseSetup, isSameSetting, type RepoSurvey, type SetupAdvice, type SetupOption, TESTER_SETTING_ROWS, type TesterValues,
-} from "@/features/tests/utils/tester-setup";
+import { Button } from "@/components/ui/button";
+import { type QuickSetupView, useQuickSetup } from "@/features/tests/hooks/use-quick-setup";
+import { changedValuesOf, isSameOption, settingHintOf } from "@/features/tests/utils/quick-setup";
+import { type SetupAdvice, type SetupOption, TESTER_SETTING_ROWS, type TesterValues, adviseSetup, isSameSetting } from "@/features/tests/utils/tester-setup";
+import { isTesterWorking } from "@/features/tests/utils/tester-status";
 import type { QuickSetupForm } from "@/types/quick-setup-form";
-import styles from "@styles/features/tests/components/quick-setup.module.css";
+import styles from "./quick-setup.module.css";
 
 type SettingRow = readonly [keyof TesterValues, string, boolean];
 
 // 맞는 파일을 몇 개까지 이름으로 보여 줄지
 const SHOWN_MATCHES: number = 3;
 
-function hintOf(option: SetupOption, name: keyof TesterValues): string {
-  if (name === "CLAUDE_TEST_COMMAND") {
-    return option.commandHint;
-  }
-  if (name === "CLAUDE_TEST_PATHS") {
-    return "테스터는 여기에 맞는 파일만 새로 쓰거나 고쳐요";
-  }
-  return "테스트가 찍은 화면 사진을 이 폴더에서 모아요";
-}
-
-// 보기가 채우는 칸만 견준다. 화면 테스트가 아닌 보기는 캡처 폴더를 건드리지 않는다
-function isSame(option: SetupOption, values: Readonly<Record<string, string>>): boolean {
-  return TESTER_SETTING_ROWS.every(([name]: SettingRow) => (
-    option.values[name] === undefined || isSameSetting(name, option.values[name], values[name] ?? "")
-  ));
-}
-
 /** 저장소를 살펴보고 테스터 설정 값을 추천합니다. 「이대로 채우기」를 누르면 아래 칸들이 채워져요. */
 export function QuickSetup({ form }: { readonly form: QuickSetupForm }): JSX.Element {
   const titleId: string = useId();
-  const surveyQuery: UseQueryResult<RepoSurvey | null, Error> = useGetRepoSurvey();
+  const setup: QuickSetupView = useQuickSetup();
   const [pickedId, setPickedId] = useState<string | null>(null);
-  const statusRef = useRef<HTMLParagraphElement>(null);
-  // 읽지 못해도 보기는 고를 수 있게 둔다
-  const advice: SetupAdvice = adviseSetup(surveyQuery.data ?? null);
+  const statusRef: RefObject<HTMLParagraphElement | null> = useRef<HTMLParagraphElement>(null);
+  // 살펴보는 중에는 추천이 없다. 읽지 못해도 보기는 고를 수 있게 둔다
+  const advice: SetupAdvice = setup.status === "pending" ? adviseSetup(null) : setup.advice;
   const options: readonly SetupOption[] = advice.options;
   // 추천이 있으면 지금 값과 같은 것, 없으면 첫째를 먼저 고른다. 알아내지 못했으면 사람이 고른다
   const preset: SetupOption | undefined = advice.project === null
     ? undefined
-    : options.find((option: SetupOption) => isSame(option, form.saved)) ?? options[0];
-  const picked: SetupOption | undefined = options.find((option: SetupOption) => option.id === pickedId) ?? preset;
-  const isDone: boolean = picked !== undefined && isSame(picked, form.saved);
-  const isFilled: boolean = picked !== undefined && !isDone && isSame(picked, form.current);
+    : options.find((option: SetupOption): boolean => isSameOption(option, form.saved)) ?? options[0];
+  const picked: SetupOption | undefined = options.find((option: SetupOption): boolean => option.id === pickedId) ?? preset;
+  const isDone: boolean = picked !== undefined && isSameOption(picked, form.saved);
+  const isFilled: boolean = picked !== undefined && !isDone && isSameOption(picked, form.current);
   // 꼭 적을 칸이 이미 차 있으면 테스터는 돌고 있다. 바꾸라고 떠밀지 않는다
-  const isWorking: boolean = TESTER_SETTING_ROWS.every(([name, , isRequired]: SettingRow) => !isRequired || (form.saved[name] ?? "") !== "");
+  const isWorking: boolean = isTesterWorking(form.saved);
 
-  useEffect(() => {
-    // 저장이 끝나면 저장 버튼이 사라져 포커스가 갈 곳을 잃는다. 결과 문장으로 옮긴다
+  // 저장이 끝나면 저장 버튼이 사라지거나 꺼져 포커스가 갈 곳을 잃는다. 결과 문장으로 옮긴다.
+  // 저장은 이 상자 밖(설정 폼)의 핸들러가 해서 여기서는 끝난 것을 props 로만 안다. 그래서 핸들러가 아니라 effect 다.
+  // 포커스가 갈 곳을 잃었는지는 브라우저만 알아 document.activeElement 를 읽는다. 읽기만 하고 DOM 은 고치지 않는다
+  useEffect((): void => {
     if (form.isSaved && isDone && document.activeElement === document.body) {
       statusRef.current?.focus();
     }
   }, [form.isSaved, isDone]);
 
-  if (surveyQuery.isPending) {
+  function fill(): void {
+    if (picked !== undefined) {
+      form.fill(changedValuesOf(picked, form.saved));
+    }
+  }
+
+  if (setup.status === "pending") {
     return (
       <section className={`${styles.quick} ${styles.loading}`} aria-labelledby={titleId}>
         <h4 id={titleId} className={styles.title}>빠른 설정</h4>
@@ -99,17 +90,17 @@ export function QuickSetup({ form }: { readonly form: QuickSetupForm }): JSX.Ele
         )
         : (
           <p className={styles.lead}>
-            {surveyQuery.isError
+            {setup.isReadFailed
               ? "저장소를 읽지 못했어요. 잠시 뒤 새로 고쳐 주세요. 급하면 아래에서 직접 골라도 돼요."
               : "어떤 프로젝트인지 알아내지 못했어요. 아래에서 이 저장소와 가장 가까운 것을 골라 주세요."}
           </p>
         )}
-      {advice.notes.map((note: string) => <p key={note} className={styles.note}>{note}</p>)}
+      {advice.notes.map((note: string): JSX.Element => <p key={note} className={styles.note}>{note}</p>)}
       {options.length > 1
         ? (
           <fieldset className={styles.choices}>
             <legend>어떤 테스트로 확인할까요?</legend>
-            {options.map((option: SetupOption) => (
+            {options.map((option: SetupOption): JSX.Element => (
               <label key={option.id}>
                 <input
                   type="radio"
@@ -129,9 +120,10 @@ export function QuickSetup({ form }: { readonly form: QuickSetupForm }): JSX.Ele
       {picked !== undefined && !isDone
         ? (
           <dl className={styles.values}>
-            {TESTER_SETTING_ROWS.map(([name, label]: SettingRow) => {
+            {TESTER_SETTING_ROWS.map(([name, label]: SettingRow): JSX.Element | null => {
               const next: string | undefined = picked.values[name];
               const now: string = form.saved[name] ?? "";
+              // 보기가 채우지 않는 칸은 줄을 그리지 않는다
               if (next === undefined) {
                 return null;
               }
@@ -140,7 +132,7 @@ export function QuickSetup({ form }: { readonly form: QuickSetupForm }): JSX.Ele
                   <dt>{label}</dt>
                   <dd>
                     <code>{next}</code>
-                    <span className={styles.hint}>{hintOf(picked, name)}</span>
+                    <span className={styles.hint}>{settingHintOf(picked, name)}</span>
                     {name === "CLAUDE_TEST_PATHS"
                       ? (
                         <span className={styles.hint}>
@@ -166,21 +158,13 @@ export function QuickSetup({ form }: { readonly form: QuickSetupForm }): JSX.Ele
         {isFilled
           // 이 상자는 설정 폼 안에 있어서, 이 버튼이 폼의 저장을 그대로 탄다. 저장 중에 disabled 로 끄면 포커스를 잃으므로
           // aria-disabled 로만 알린다(거듭 누른 것은 폼이 버린다)
-          ? <button key="save" type="submit" data-variant="primary" aria-disabled={form.isSaving} autoFocus>채운 값 저장</button>
+          ? <Button key="save" type="submit" data-variant="primary" aria-disabled={form.isSaving} autoFocus>채운 값 저장</Button>
           : null}
         {picked !== undefined && !isDone && !isFilled
           ? (
-            <button
-              key="fill"
-              type="button"
-              data-variant={isWorking ? undefined : "primary"}
-              onClick={(): void => form.fill(Object.fromEntries(
-                // 뜻이 같은 값은 그대로 둔다
-                Object.entries(picked.values).filter(([name, value]: [string, string]) => !isSameSetting(name as keyof TesterValues, value, form.saved[name] ?? "")),
-              ))}
-            >
+            <Button key="fill" data-variant={isWorking ? undefined : "primary"} onClick={fill}>
               이대로 채우기
-            </button>
+            </Button>
           )
           : null}
         {/* 바뀌는 한 문장만 낭독기에 알린다. 값 목록까지 감싸면 명령 글자를 매번 다시 읽는다 */}

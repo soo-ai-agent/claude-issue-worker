@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
-import { CellChange, ColumnKind } from "@/features/eval/types/eval";
+import { CellChange } from "@/features/eval/types/cell-change";
+import { ColumnKind } from "@/features/eval/types/column-kind";
 
 import { cellDetailText, cellText, cellTitle } from "./cell";
 

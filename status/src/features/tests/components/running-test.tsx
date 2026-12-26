@@ -2,11 +2,11 @@ import type { JSX } from "react";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY } from "@/config/dashboard";
-import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
-import type { TestRow } from "@/features/tests/types/tests";
+import { useGetJobUrl } from "@/features/tests/hooks/use-get-job-url";
+import type { TestRow } from "@/features/tests/types/test-row";
 import { durationText } from "@/features/tests/utils/tests";
-import { type RunStatus, statusOfRun } from "@/features/dashboard/utils/status-tone";
-import styles from "@styles/app/routes/tests/tests.module.css";
+import { type RunStatus, statusOfRun } from "@/utils/run-status";
+import styles from "./tests.module.css";
 
 /** 도는 테스트 한 줄입니다. 한 줄씩 바로 보려면 GitHub Actions 잡 로그를 열어요. */
 export function RunningTest({ row, now }: { readonly row: TestRow; readonly now: number }): JSX.Element {

@@ -2,9 +2,13 @@ import { expect, test } from "vitest";
 
 import { createCards, pullRequestsWithoutCard, runBelongsToIssue, stageOfIssue, unfinishedRunOfDetail } from "./stage";
 
-import { Progress, Stage } from "@/features/dashboard/types/stage";
-import type { IssueDetail } from "@/types/dashboard";
-import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
+import { Stage } from "@/features/dashboard/types/stage";
+import { Progress } from "@/features/dashboard/types/progress";
+import type { IssueDetail } from "@/types/issue-detail";
+import type { Issue } from "@/types/github/issue";
+import type { Label } from "@/types/github/label";
+import type { PullRequest } from "@/types/github/pull-request";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 function createRun(path: string, displayTitle: string): WorkflowRun {
   return {

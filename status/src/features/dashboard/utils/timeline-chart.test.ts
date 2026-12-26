@@ -1,8 +1,14 @@
 import { expect, test } from "vitest";
 
-import { type IssueCard, Progress, Stage } from "@/features/dashboard/types/stage";
-import { Actor, type TimelineEvent, type TimelineLane, TimeUnit } from "@/features/dashboard/types/timeline-event";
-import type { Issue, PullRequest } from "@/types/github";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { Progress } from "@/features/dashboard/types/progress";
+import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
+import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
+import { TimeUnit } from "@/features/dashboard/types/time-unit";
+import { Actor } from "@/features/dashboard/types/actor";
+import type { Issue } from "@/types/github/issue";
+import type { PullRequest } from "@/types/github/pull-request";
 
 import { columnStart, defaultUnit, laneKeyText, markerGroups, timelineLanes } from "./timeline-chart";
 

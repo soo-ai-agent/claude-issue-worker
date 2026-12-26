@@ -1,4 +1,5 @@
-import type { IssueCard, Stage } from "@/features/dashboard/types/stage";
+import type { Stage } from "@/features/dashboard/types/stage";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import { FLOW_STAGES } from "@/features/dashboard/utils/stage";
 
 export interface StageCount {
@@ -13,7 +14,7 @@ export interface StageCount {
  * @returns 흐름에 있는 단계. 없는 이름이면 null.
  */
 export function flowStageOf(name: string | undefined): Stage | null {
-  return FLOW_STAGES.find((stage: Stage) => stage === name) ?? null;
+  return FLOW_STAGES.find((stage: Stage): boolean => stage === name) ?? null;
 }
 
 /**
@@ -25,6 +26,6 @@ export function flowStageOf(name: string | undefined): Stage | null {
 export function stageCounts(cards: readonly IssueCard[]): StageCount[] {
   return FLOW_STAGES.map((stage: Stage): StageCount => ({
     stage: stage,
-    count: cards.filter((card: IssueCard) => card.state.stage === stage).length,
+    count: cards.filter((card: IssueCard): boolean => card.state.stage === stage).length,
   }));
 }

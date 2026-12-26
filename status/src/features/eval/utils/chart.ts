@@ -31,7 +31,7 @@ export function domainOf(values: readonly (number | null)[]): Domain {
 export function linePoints(values: readonly (number | null)[], width: number, height: number, domain: Domain, inset: number): (Point | null)[] {
   const step: number = values.length > 1 ? (width - inset * 2) / (values.length - 1) : 0;
   const span: number = domain.max - domain.min;
-  return values.map((value: number | null, index: number) => {
+  return values.map((value: number | null, index: number): Point | null => {
     if (value === null) {
       return null;
     }
@@ -68,8 +68,8 @@ export function radarPoint(index: number, count: number, value: number, center: 
 /** 방사형 차트의 다각형 points 속성입니다. 빈 값은 중심에 놓습니다. */
 export function radarPolygon(values: readonly (number | null)[], center: Point, radius: number): string {
   return values
-    .map((value: number | null, index: number) => radarPoint(index, values.length, value ?? 0, center, radius))
-    .map((point: Point) => `${point.x},${point.y}`)
+    .map((value: number | null, index: number): Point => radarPoint(index, values.length, value ?? 0, center, radius))
+    .map((point: Point): string => `${point.x},${point.y}`)
     .join(" ");
 }
 
@@ -79,7 +79,7 @@ function round(value: number): number {
 
 /** 선 끝에 붙이는 이름이 겹치지 않게 위아래로 벌린 y 입니다. 들어온 순서대로 돌려줍니다. */
 export function spreadLabels(ys: readonly number[], gap: number): number[] {
-  const order: number[] = ys.map((_: number, index: number) => index).sort((a: number, b: number) => ys[a] - ys[b]);
+  const order: number[] = ys.map((_: number, index: number): number => index).sort((a: number, b: number): number => ys[a] - ys[b]);
   const spread: number[] = [...ys];
   for (let position = 1; position < order.length; position += 1) {
     const above: number = spread[order[position - 1]];

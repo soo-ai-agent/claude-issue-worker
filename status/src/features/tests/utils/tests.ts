@@ -1,5 +1,7 @@
-import { type TestRow, TestVerdict } from "@/features/tests/types/tests";
-import type { Comment, WorkflowRun } from "@/types/github";
+import type { TestRow } from "@/features/tests/types/test-row";
+import { TestVerdict } from "@/features/tests/types/test-verdict";
+import type { Comment } from "@/types/github/comment";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 import { StatusTone } from "@/types/status-tone";
 
 export const VERDICT_TEXT: Record<TestVerdict, string> = {
@@ -43,12 +45,12 @@ export function prOfTestRun(run: WorkflowRun): number | null {
 /** 테스터 결과 코멘트 제목 줄의 판정입니다. */
 export function verdictOfComment(comment: Comment): TestVerdict {
   const title: string = comment.body.split("\n")[0];
-  return VERDICT_BY_TITLE.find(([text]: readonly [string, TestVerdict]) => title.includes(text))?.[1] ?? TestVerdict.NONE;
+  return VERDICT_BY_TITLE.find(([text]: readonly [string, TestVerdict]): boolean => title.includes(text))?.[1] ?? TestVerdict.NONE;
 }
 
 /** 엔진의 판정 낱말(result.json)을 판정으로 바꿉니다. */
 export function verdictOfWord(word: string): TestVerdict {
-  return Object.values(TestVerdict).find((verdict: TestVerdict) => verdict === word) ?? TestVerdict.NONE;
+  return Object.values(TestVerdict).find((verdict: TestVerdict): boolean => verdict === word) ?? TestVerdict.NONE;
 }
 
 /**
@@ -60,13 +62,13 @@ export function verdictOfWord(word: string): TestVerdict {
  */
 export function commentOfRun(run: WorkflowRun, comments: readonly Comment[]): Comment | undefined {
   // 다시 돌린 실행은 번호가 같으므로 마지막 시도의 코멘트를 본다
-  const marked: Comment | undefined = comments.findLast((comment: Comment) => comment.body.includes(`<!-- claude-run:${run.id} -->`));
+  const marked: Comment | undefined = comments.findLast((comment: Comment): boolean => comment.body.includes(`<!-- claude-run:${run.id} -->`));
   if (marked !== undefined) {
     return marked;
   }
   const start: number = Date.parse(run.run_started_at);
   const end: number = run.status === "completed" ? Date.parse(run.updated_at) + COMMENT_GRACE_MS : Infinity;
-  return comments.find((comment: Comment) => {
+  return comments.find((comment: Comment): boolean => {
     const at: number = Date.parse(comment.created_at);
     return !comment.body.includes("<!-- claude-run:") && at >= start && at <= end;
   });
@@ -97,6 +99,11 @@ export function verdictCounts(rows: readonly TestRow[]): Record<TestVerdict, num
     }
   }
   return counts;
+}
+
+/** 실행을 부르는 이름입니다. PR 을 알면 「PR #번호」, 모르면 실행 제목이에요. */
+export function runNameOf(row: TestRow): string {
+  return row.pr === null ? row.run.display_title : `PR #${row.pr}`;
 }
 
 /** 걸린 시간을 "3분 20초" 처럼 씁니다. 도는 중이면 지금까지입니다. */
@@ -137,11 +144,11 @@ function plain(text: string): string {
 export function testStepsOf(report: string): TestStep[] {
   const section: string = report.split(/^## 쓴 테스트[ \t]*$/m)[1]?.split(/^## /m)[0] ?? "";
   return section.split("\n")
-    .map((line: string) => /^\|(.+)\|(.+)\|\s*$/.exec(line))
+    .map((line: string): RegExpExecArray | null => /^\|(.+)\|(.+)\|\s*$/.exec(line))
     .filter((match): match is RegExpExecArray => match !== null)
     .map((match: RegExpExecArray): TestStep => ({ name: match[1].trim().replace(/^`|`$/g, ""), steps: match[2].trim() }))
     // 머리 줄과 구분 줄을 뺀다
-    .filter((row: TestStep) => row.name !== "테스트 이름" && !/^:?-+:?$/.test(row.name));
+    .filter((row: TestStep): boolean => row.name !== "테스트 이름" && !/^:?-+:?$/.test(row.name));
 }
 
 /**
@@ -161,7 +168,7 @@ export function stepOfCapture(name: string, steps: readonly TestStep[]): TestSte
     }
     return length;
   };
-  const best: TestStep | undefined = steps.toSorted((a: TestStep, b: TestStep) => overlap(b) - overlap(a))[0];
+  const best: TestStep | undefined = steps.toSorted((a: TestStep, b: TestStep): number => overlap(b) - overlap(a))[0];
   return best !== undefined && overlap(best) >= 6 ? best : null;
 }
 

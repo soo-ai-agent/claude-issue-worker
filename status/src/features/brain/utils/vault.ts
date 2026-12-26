@@ -1,4 +1,7 @@
-import type { BrainGraph, BrainNote, GraphEdge, GraphNode } from "@/features/brain/types/brain";
+import type { BrainGraph } from "@/features/brain/types/brain-graph";
+import type { BrainNote } from "@/features/brain/types/brain-note";
+import type { GraphNode } from "@/features/brain/types/graph-node";
+import type { GraphEdge } from "@/types/graph-edge";
 
 export const GHOST_PREFIX: string = "ghost:";
 
@@ -8,7 +11,7 @@ export const GHOST_PREFIX: string = "ghost:";
  */
 export function createResolver(notes: readonly BrainNote[]): (name: string) => string | null {
   const byName: Map<string, string> = new Map();
-  for (const note of [...notes].sort((left: BrainNote, right: BrainNote) => left.path.length - right.path.length)) {
+  for (const note of [...notes].sort((left: BrainNote, right: BrainNote): number => left.path.length - right.path.length)) {
     const key: string = note.name.toLowerCase();
     if (!byName.has(key)) {
       byName.set(key, note.path);

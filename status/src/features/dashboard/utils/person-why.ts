@@ -1,6 +1,7 @@
-import { PersonCause } from "@/features/dashboard/types/stage";
-import { isReviewComment, isStopComment, isTestComment } from "@/features/dashboard/utils/work-rounds";
-import type { Comment } from "@/types/github";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { isReviewComment, isStopComment } from "@/features/dashboard/utils/work-rounds";
+import { isTestComment } from "@/utils/comment-kind";
+import type { Comment } from "@/types/github/comment";
 
 // 「왜」에 보여 줄 구체적인 까닭을 엔진이 남긴 코멘트와 역할의 결과 보고에서 뽑는다.
 // 규칙은 DESIGN.md 의 「사람이 확인해야 하는 일을 보여 줄 때」에 있다: 다른 곳을 가리키지 않고 까닭을 그 자리에 적는다.
@@ -67,23 +68,23 @@ function sectionOf(body: string, title: string): string {
 /** 절의 맨 바깥 목록 항목입니다. 들여 쓴 항목과 "없음"은 빼요. */
 function listItems(section: string): string[] {
   return section.split("\n")
-    .map((line: string) => LIST_ITEM.exec(line)?.[1].trim())
+    .map((line: string): string | undefined => LIST_ITEM.exec(line)?.[1].trim())
     .filter((item: string | undefined): item is string => item !== undefined && !NOTHING.test(item));
 }
 
 /** 「완료 기준별 결과」 표에서 결과 칸에 그 표시가 있는 줄을 "완료 기준 — 어떻게 확인했나" 로 돌려줍니다. */
 function criteriaWith(section: string, mark: string): string[] {
   return section.split("\n")
-    .filter((line: string) => line.startsWith("|") && !TABLE_DIVIDER.test(line.trim()))
-    .map((line: string) => line.split("|").slice(1, -1).map((cell: string) => cell.trim()))
-    .filter((cells: string[]) => cells.length >= 2 && cells[1].includes(mark))
-    .map((cells: string[]) => (cells[2] === undefined || cells[2] === "" ? cells[0] : `${cells[0]} — ${cells[2]}`));
+    .filter((line: string): boolean => line.startsWith("|") && !TABLE_DIVIDER.test(line.trim()))
+    .map((line: string): string[] => line.split("|").slice(1, -1).map((cell: string): string => cell.trim()))
+    .filter((cells: string[]): boolean => cells.length >= 2 && cells[1].includes(mark))
+    .map((cells: string[]): string => (cells[2] === undefined || cells[2] === "" ? cells[0] : `${cells[0]} — ${cells[2]}`));
 }
 
 /** 절의 첫 문단 한 줄입니다. 테스터는 「완료 기준별 결과」의 첫 줄에 몇 개가 통과했는지 적어요. */
 function firstLineOf(section: string): string | null {
-  const line: string | undefined = section.split("\n").map((part: string) => part.trim())
-    .find((part: string) => part !== "" && !part.startsWith("|"));
+  const line: string | undefined = section.split("\n").map((part: string): string => part.trim())
+    .find((part: string): boolean => part !== "" && !part.startsWith("|"));
   return line === undefined || NOTHING.test(line) ? null : line;
 }
 
@@ -94,7 +95,7 @@ function why(source: Comment, tab: string | null, text: string | null, itemsTitl
   return {
     text: text,
     itemsTitle: itemsTitle,
-    items: items.slice(0, MAX_ITEMS).map((item: string) =>
+    items: items.slice(0, MAX_ITEMS).map((item: string): string =>
       item.length > MAX_ITEM_LENGTH ? `${item.slice(0, MAX_ITEM_LENGTH)}…` : item),
     more: Math.max(0, items.length - MAX_ITEMS),
     tab: tab,
@@ -140,7 +141,7 @@ export function personWhy(cause: PersonCause, source: Comment | null, comments: 
     return null;
   }
   if (cause === PersonCause.NO_CHANGE) {
-    return why(source, null, null, "일꾼이 하지 못했다고 적은 것", listItems(sectionOf(source.body, "못 한 것")).map((item: string) => item.replace(BOLD, "")));
+    return why(source, null, null, "일꾼이 하지 못했다고 적은 것", listItems(sectionOf(source.body, "못 한 것")).map((item: string): string => item.replace(BOLD, "")));
   }
   if (!isStopComment(source)) {
     return null;

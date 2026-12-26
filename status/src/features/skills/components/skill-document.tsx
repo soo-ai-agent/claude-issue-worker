@@ -1,15 +1,13 @@
-import type { UseQueryResult } from "@tanstack/react-query";
 import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
-import type { TextFile } from "@/api/contents";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
+import { MarkdownFile } from "@/components/ui/markdown-file";
 import { Section } from "@/components/ui/section";
-import { useGetSkillText } from "@/features/settings/hooks/use-get-skill-text";
-import { MarkdownFile } from "@/features/workspace/components/markdown-file";
-import styles from "@styles/features/skills/components/skill-document.module.css";
+import { type SkillDocumentView, useSkillDocument } from "@/features/skills/hooks/use-skill-document";
+import styles from "./skill-document.module.css";
 
 interface SkillDocumentProps {
   readonly repo: string;
@@ -23,29 +21,34 @@ interface SkillDocumentProps {
   readonly editPath?: string;
 }
 
-/** 스킬 폴더의 마크다운 파일 하나를 원문으로 읽어 대시보드의 마크다운 모양으로 보여 줍니다. */
-export function SkillDocument({ repo, readRef, path, title, description, editPath }: SkillDocumentProps): JSX.Element {
-  const textQuery: UseQueryResult<TextFile | null, Error> = useGetSkillText(repo, readRef, path);
-  let body: JSX.Element;
-  if (textQuery.isPending) {
-    body = <QueryLoading />;
-  } else if (textQuery.isLoadingError) {
-    body = <QueryErrorNotice error={textQuery.error} />;
-  } else if (textQuery.data === null || textQuery.data.text.trim() === "") {
-    body = (
-      <EmptyState
-        compact
-        title={textQuery.data === null ? `${title} 파일이 없어요.` : `${title} 파일이 비어 있어요.`}
-        description={editPath === undefined ? "스킬 저장소에서 이 파일을 채우면 여기에 보여요." : undefined}
-        action={editPath === undefined ? undefined : <Link className="button" to={editPath}>고치기</Link>}
-      />
-    );
-  } else {
-    body = <MarkdownFile text={textQuery.data.text} />;
+function SkillDocumentBody({ view, title, editPath }: { view: SkillDocumentView; title: string; editPath: string | undefined }): JSX.Element {
+  if (view.status === "pending") {
+    return <QueryLoading />;
+  }
+  if (view.status === "error") {
+    return <QueryErrorNotice error={view.error} />;
+  }
+  if (view.status === "success") {
+    return <MarkdownFile text={view.text} />;
   }
   return (
+    <EmptyState
+      compact
+      title={view.status === "missing" ? `${title} 파일이 없어요.` : `${title} 파일이 비어 있어요.`}
+      description={editPath === undefined ? "스킬 저장소에서 이 파일을 채우면 여기에 보여요." : undefined}
+      action={editPath === undefined ? undefined : <Link className="button" to={editPath}>고치기</Link>}
+    />
+  );
+}
+
+/** 스킬 폴더의 마크다운 파일 하나를 원문으로 읽어 대시보드의 마크다운 모양으로 보여 줍니다. */
+export function SkillDocument({ repo, readRef, path, title, description, editPath }: SkillDocumentProps): JSX.Element {
+  const view: SkillDocumentView = useSkillDocument(repo, readRef, path);
+  return (
     <Section title={title} description={description}>
-      <div className={styles.body}>{body}</div>
+      <div className={styles.body}>
+        <SkillDocumentBody view={view} title={title} editPath={editPath} />
+      </div>
     </Section>
   );
 }

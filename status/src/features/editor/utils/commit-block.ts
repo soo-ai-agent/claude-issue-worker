@@ -1,8 +1,7 @@
-import { BranchRefusedError } from "@/api/commit";
+import { BranchRefusedError } from "@/features/editor/api/commit";
 import { EngineLabel } from "@/config/engine";
-import { reviewedShaOf } from "@/features/dashboard/utils/merge-block";
-import type { IssueDetail } from "@/types/dashboard";
-import type { Label } from "@/types/github";
+import type { IssueDetail } from "@/types/issue-detail";
+import type { Label } from "@/types/github/label";
 
 /** 직접 고쳐 올릴 수 없는 까닭입니다. */
 export interface CommitBlock {
@@ -11,8 +10,19 @@ export interface CommitBlock {
   readonly isLasting: boolean;
 }
 
-const hasLabel = (labels: readonly Label[], ...names: readonly string[]): boolean =>
-  labels.some((label: Label) => names.includes(label.name));
+function hasLabel(labels: readonly Label[], ...names: readonly string[]): boolean {
+  return labels.some((label: Label): boolean => names.includes(label.name));
+}
+
+// 고치기도 막는다
+function lasting(reason: string): CommitBlock {
+  return { reason: reason, isLasting: true };
+}
+
+// 올리기만 기다린다
+function waiting(reason: string): CommitBlock {
+  return { reason: reason, isLasting: false };
+}
 
 /**
  * 화면이 보여 주는 브랜치에 사람이 직접 커밋을 올려도 되는지 봅니다. 되면 null 이에요.
@@ -27,8 +37,6 @@ const hasLabel = (labels: readonly Label[], ...names: readonly string[]): boolea
  * @param codeRef - 화면이 보여 주는 커밋.
  */
 export function commitBlockOf(detail: IssueDetail | null, branchHead: string | null | undefined, codeRef: string): CommitBlock | null {
-  const lasting = (reason: string): CommitBlock => ({ reason: reason, isLasting: true });
-  const waiting = (reason: string): CommitBlock => ({ reason: reason, isLasting: false });
   if (detail === null) {
     return branchHead === codeRef ? null : waiting("그 사이 새 커밋이 올라왔어요. 화면이 새 코드를 읽는 중이니 잠시 뒤에 올려 주세요.");
   }
@@ -68,9 +76,10 @@ export function commitBlockOf(detail: IssueDetail | null, branchHead: string | n
  *
  * @param committed - 이 화면에서 마지막으로 올린 커밋.
  * @param head - 지금 작업 브랜치의 머리 커밋.
+ * @param reviewedSha - 리뷰어가 마지막으로 본 커밋. 리뷰한 적이 없으면 null.
  */
-export function isUnchecked(committed: string | null, head: string, detail: IssueDetail): boolean {
-  return committed !== null && committed === head && reviewedShaOf(detail.pullRequestComments) !== committed;
+export function isUnchecked(committed: string | null, head: string, reviewedSha: string | null): boolean {
+  return committed !== null && committed === head && reviewedSha !== committed;
 }
 
 /**
@@ -81,4 +90,9 @@ export function isUnchecked(committed: string | null, head: string, detail: Issu
  */
 export function refusedReasonOf(error: Error | null): string | null {
   return error instanceof BranchRefusedError ? error.reason : null;
+}
+
+/** PR 에 「통과」로 보이는 라벨이 남아 있는지 봅니다. */
+export function looksPassed(labels: readonly Label[]): boolean {
+  return hasLabel(labels, EngineLabel.PASSED, EngineLabel.CI);
 }

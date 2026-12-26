@@ -1,11 +1,9 @@
 import { expect, test } from "vitest";
 
-import {
-  bodyTextOfCommit, type CommitGroup, findCommit, groupCommits, hasNoChangedLines, isBigCommit, neighborsOfCommit, taskOfCommit,
-  typeLabelOfSubject,
-} from "./commits";
+import { bodyTextOfCommit, type CommitGroup, findCommit, groupCommits, hasNoChangedLines, isBigCommit, neighborsOfCommit, taskOfCommit, typeLabelOfSubject } from "./commits";
 
-import type { Commit, CommitFile } from "@/types/github";
+import type { Commit } from "@/types/github/commit";
+import type { CommitFile } from "@/types/github/commit-file";
 
 function createCommit(sha: string, message: string): Commit {
   return {

@@ -36,3 +36,15 @@ export function commentTitle(line: string): string {
   }
   return title.replace(TRAILING_COLON, "");
 }
+
+/** 코멘트의 제목 줄과 나머지 본문입니다. */
+export interface CommentParts {
+  readonly headline: string;
+  readonly rest: string;
+}
+
+/** 코멘트 첫 줄을 제목으로, 나머지를 마크다운 본문으로 나눕니다. */
+export function splitCommentBody(body: string): CommentParts {
+  const lines: string[] = body.trim().split("\n");
+  return { headline: commentTitle(lines[0] ?? ""), rest: lines.slice(1).join("\n").trim() };
+}

@@ -8,6 +8,13 @@ export interface CommandStep {
   readonly meaning: string | null;
 }
 
+export interface PathMeaning {
+  // 테스트 경로의 무늬 하나
+  readonly pattern: string;
+  // 그 무늬가 가리키는 파일
+  readonly meaning: string;
+}
+
 const COMMAND_MEANINGS: readonly (readonly [RegExp, string])[] = [
   [/^npx playwright install\b/, "화면 테스트에 쓸 브라우저를 설치해요"],
   [/^npx playwright test\b/, "실제 브라우저로 화면을 눌러 보는 테스트를 돌려요"],
@@ -26,9 +33,9 @@ const COMMAND_MEANINGS: readonly (readonly [RegExp, string])[] = [
  * @param command - 설정의 CLAUDE_TEST_COMMAND. `&&` 나 `;` 로 이은 토막마다 한 줄이 돼요.
  */
 export function commandStepsOf(command: string): CommandStep[] {
-  return command.split(/&&|;/).map((part: string) => part.trim()).filter((part: string) => part !== "").map((part: string): CommandStep => ({
+  return command.split(/&&|;/).map((part: string): string => part.trim()).filter((part: string): boolean => part !== "").map((part: string): CommandStep => ({
     part: part,
-    meaning: COMMAND_MEANINGS.find(([pattern]: readonly [RegExp, string]) => pattern.test(part))?.[1] ?? null,
+    meaning: COMMAND_MEANINGS.find(([pattern]: readonly [RegExp, string]): boolean => pattern.test(part))?.[1] ?? null,
   }));
 }
 
@@ -59,6 +66,6 @@ export function pathMeaningOf(pattern: string): string {
 }
 
 /** 테스트 경로 전체를 무늬마다 풀어 씁니다. 띄어쓰기로 나눈 무늬마다 하나예요. */
-export function pathMeaningsOf(paths: string): { readonly pattern: string; readonly meaning: string }[] {
-  return paths.split(/\s+/).filter((pattern: string) => pattern !== "").map((pattern: string) => ({ pattern: pattern, meaning: pathMeaningOf(pattern) }));
+export function pathMeaningsOf(paths: string): PathMeaning[] {
+  return paths.split(/\s+/).filter((pattern: string): boolean => pattern !== "").map((pattern: string): PathMeaning => ({ pattern: pattern, meaning: pathMeaningOf(pattern) }));
 }

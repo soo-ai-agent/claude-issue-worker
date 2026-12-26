@@ -1,4 +1,5 @@
-import type { LogLine } from "@/features/logs/types/logs";
+import type { LogLine } from "@/features/logs/types/log-line";
+import type { LogSection } from "@/features/logs/types/log-section";
 
 /** 줄 종류입니다. 화면이 줄 앞 표시와 색을 고를 때 써요. */
 export enum LineKind {
@@ -13,16 +14,30 @@ export enum LineKind {
   PLAIN = "plain",
 }
 
-export interface LogSection {
-  readonly title: string;
-  readonly lines: LogLine[];
-}
-
 const GIT_PATTERN: RegExp = /^(To |From |remote:|https?:\/\/\S+$|Switched to |Already up to date|branch '| \* (branch|\[new)|\s+[0-9a-f]{7,}\.\.[0-9a-f]{7,}\s)/;
 const TEST_PATTERN: RegExp = /^(✔|ℹ|> |테스트 명령 종료 코드)/;
 
 // 엔진이 찍는 단계 머리줄 "── 1/4 준비 — …" 의 제목 부분
 export const STAGE_PATTERN: RegExp = /^(\d+)\/(\d+)\s/;
+
+/** 구획 머리에 그릴 값입니다. */
+export interface SectionTitle {
+  // 엔진의 단계 줄("1/4 준비 — …")이면 "1/4", 아니면 null
+  readonly stage: string | null;
+  // 단계 번호를 뗀 제목
+  readonly title: string;
+  readonly errorCount: number;
+}
+
+/** 구획 제목에서 단계 번호를 떼고, 구획 안 오류 줄을 세요. */
+export function sectionTitleOf(section: LogSection): SectionTitle {
+  const stage: RegExpExecArray | null = STAGE_PATTERN.exec(section.title);
+  return {
+    stage: stage === null ? null : `${stage[1]}/${stage[2]}`,
+    title: stage === null ? section.title : section.title.slice(stage[0].length),
+    errorCount: section.lines.filter((line: LogLine): boolean => line.isError).length,
+  };
+}
 
 const REMOTE_PATTERN: RegExp = /^remote:\s*(.*)$/;
 
@@ -74,17 +89,25 @@ function blockTitle(kind: LineKind): string {
   return kind === LineKind.TEST ? "테스트 출력" : "진행";
 }
 
+/** 나누는 동안의 구획입니다. 줄을 이어 붙이면서 제목과 묶음 종류가 바뀌어요. */
+interface OpenSection {
+  title: string;
+  readonly lines: LogLine[];
+  // 다음 줄을 이 구획에 이어 붙일지 정하는 묶음 종류. "stage", "named", "claude", "closed", "plain" 이나 줄 종류
+  block: string;
+}
+
 /**
  * 줄을 접을 수 있는 구획으로 나눠요.
  * "── 제목" 줄, Claude 호출(→·💬 부터 ✅ 완료 까지), git·테스트 출력 덩어리마다 새 구획이에요.
  * 빈 줄은 앞 구획에 붙여요.
  */
 export function splitSections(lines: readonly LogLine[]): LogSection[] {
-  const sections: { title: string; lines: LogLine[]; block: string }[] = [];
+  const sections: OpenSection[] = [];
   let calls: number = 0;
   for (const line of lines) {
     const kind: LineKind = lineKind(line);
-    const current = sections.at(-1);
+    const current: OpenSection | null = sections.at(-1) ?? null;
     // Claude 호출의 끝은 엔진이 찍는 「✅ 완료」뿐이에요. 채점 결과 「✅ 통과」 같은 줄은 호출이 아니에요
     const isDone: boolean = line.text.startsWith("✅ 완료");
     const isClaude: boolean = kind === LineKind.TOOL || kind === LineKind.SAID || isDone;
@@ -120,19 +143,19 @@ export function splitSections(lines: readonly LogLine[]): LogSection[] {
         current.lines.push(line);
       } else {
         // 단계 줄이 없던 예전 일꾼 로그: 계획 바로 다음 호출이 구현이에요
-        const afterPlan: boolean = calls === 2 && sections.some((section) => section.title.startsWith("계획"));
+        const afterPlan: boolean = calls === 2 && sections.some((section: OpenSection): boolean => section.title.startsWith("계획"));
         sections.push({ title: `${afterPlan ? "구현 · " : ""}Claude 호출 ${calls}`, lines: [line], block: isDone ? "closed" : "claude" });
       }
       continue;
     }
     const block: string = kind === LineKind.GIT || kind === LineKind.TEST ? kind : "plain";
-    if (current !== undefined && (line.text.trim() === "" || current.block === block || (current.block === "named" && block === "plain"))) {
+    if (current !== null && (line.text.trim() === "" || current.block === block || (current.block === "named" && block === "plain"))) {
       current.lines.push(line);
       continue;
     }
     sections.push({ title: blockTitle(kind === LineKind.GIT || kind === LineKind.TEST ? kind : LineKind.PLAIN), lines: [line], block: block });
   }
-  return sections.map((section) => ({ title: section.title, lines: section.lines }));
+  return sections.map((section: OpenSection): LogSection => ({ title: section.title, lines: section.lines }));
 }
 
 /**
@@ -142,7 +165,7 @@ export function splitSections(lines: readonly LogLine[]): LogSection[] {
 export function lastSections(sections: readonly LogSection[], max: number): LogSection[] {
   const picked: LogSection[] = [];
   let left: number = max;
-  for (let index = sections.length - 1; index >= 0 && left > 0; index -= 1) {
+  for (let index: number = sections.length - 1; index >= 0 && left > 0; index -= 1) {
     const section: LogSection = sections[index];
     picked.unshift(section.lines.length <= left
       ? section

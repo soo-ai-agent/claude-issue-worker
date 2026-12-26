@@ -1,9 +1,9 @@
 import type { JSX } from "react";
 import { Link, useLocation } from "react-router-dom";
 
-import { TOKEN_PATH } from "@/config/dashboard";
-import { getErrorMessage, isRateLimit, isRefusal, isServerFailure } from "@/lib/error";
-import styles from "@styles/components/query/query-notice.module.css";
+import { TOKEN_PATH } from "@/config/paths";
+import { getErrorMessage, isRateLimit, isRefusal, isServerFailure } from "@/lib/error-message";
+import styles from "./query-notice.module.css";
 
 export function QueryErrorNotice({ error }: { error: Error }): JSX.Element {
   // 토큰 화면에서는 바로 위에 토큰 칸이 있다. 제자리로 가는 링크는 눌러도 아무 일이 없어 뺀다

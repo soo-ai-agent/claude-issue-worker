@@ -1,4 +1,5 @@
-import type { LineChange, LineHistoryRange } from "@/api/line-history";
+import type { LineChange } from "@/features/editor/types/line-change";
+import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
 import { opsOf } from "@/features/editor/utils/line-diff";
 
 /** 편집 칸의 한 줄에 붙일 표시입니다. 올라가 있는 줄이면 그 줄을 고친 커밋, 아직 올리지 않은 줄이면 "editing", 기록이 없으면 null 이에요. */
@@ -52,8 +53,8 @@ export function lineStampsOf(originalLines: readonly string[], changes: readonly
  * 커밋이 하나뿐이면 가장 최근 단계예요.
  */
 export function tonesOf(ranges: readonly LineHistoryRange[]): Map<string, number> {
-  const times: number[] = [...new Set(ranges.map((range: LineHistoryRange) => Date.parse(range.change.committedAt)))].sort((a: number, b: number) => a - b);
-  return new Map(ranges.map((range: LineHistoryRange) => [
+  const times: number[] = [...new Set(ranges.map((range: LineHistoryRange): number => Date.parse(range.change.committedAt)))].sort((a: number, b: number): number => a - b);
+  return new Map(ranges.map((range: LineHistoryRange): [string, number] => [
     range.change.sha,
     times.length === 1 ? TONE_MAX : Math.round(times.indexOf(Date.parse(range.change.committedAt)) / (times.length - 1) * TONE_MAX),
   ]));

@@ -1,41 +1,21 @@
 import { Stage } from "@/features/dashboard/types/stage";
-import { TaskState, type WorkRound, type WorkTask } from "@/features/dashboard/types/work-round";
+import type { WorkRound } from "@/features/dashboard/types/work-round";
+import type { WorkTask } from "@/features/dashboard/types/work-task";
+import { TaskState } from "@/features/dashboard/types/task-state";
 import { taskNumberOfCommit } from "@/features/dashboard/utils/checklist";
-import type { IssueDetail } from "@/types/dashboard";
-import type { Comment, Commit, WorkflowRun } from "@/types/github";
+import type { IssueDetail } from "@/types/issue-detail";
+import type { Comment } from "@/types/github/comment";
+import type { Commit } from "@/types/github/commit";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import { isTestComment } from "@/utils/comment-kind";
 
 const PLAN_START: string = "📝";
 const PROMPT_START: string = "🧭";
 const ACTIVITY_START: string = "📡";
 const STOP_START: string = "⚠️";
-// Eval 도 "## 🧪 Eval" 코멘트를 남기므로 엔진처럼 전체 제목으로 가린다
-export const TEST_START: string = "## 🧪 Claude 테스트";
 const REVIEW_START: string = "## 🔍";
 const CI_FIX_START: string = "## 🛠";
 const FAILED_MARK: string = "❌";
-
-// 엔진이 남기는 코멘트의 첫머리. 이것으로 시작하지 않으면 사람이 쓴 코멘트로 본다
-const AGENT_COMMENT_STARTS: readonly string[] = [
-  "📝", "📋", "🧭", "📡", "🤖", "❓", "## 🧪", "## 🔍", "⚠️", "⏸", "▶️", "## 🛠", "## 🚦",
-];
-// 엔진(dispatch)이 사람의 답을 세는 기준점: "착수했어요" 와 "확인할게요"
-const DISPATCH_ASK_STARTS: readonly string[] = ["🤖 착수", "❓"];
-
-export function isPersonComment(comment: Comment): boolean {
-  return !AGENT_COMMENT_STARTS.some((start: string) => comment.body.startsWith(start));
-}
-
-/**
- * 마지막 "착수했어요" 나 "확인할게요" 뒤에 사람이 답했는지 돌려줍니다. 엔진은 답이 있으면 다시 착수합니다.
- *
- * @param comments - 이슈 코멘트. 오래된 것부터.
- * @returns 기준점 뒤에 사람 코멘트가 있으면 true.
- */
-export function humanReplied(comments: readonly Comment[]): boolean {
-  const lastAsk: number = comments.findLastIndex((comment: Comment) =>
-    DISPATCH_ASK_STARTS.some((start: string) => comment.body.startsWith(start)));
-  return comments.slice(lastAsk + 1).some(isPersonComment);
-}
 
 export function isPlanComment(comment: Comment): boolean {
   return comment.body.startsWith(PLAN_START);
@@ -56,11 +36,7 @@ export function isStopComment(comment: Comment): boolean {
 /** 이슈와 그 PR 의 코멘트를 오래된 순으로 합칩니다. */
 export function commentsOfIssueAndPullRequest(detail: Pick<IssueDetail, "comments" | "pullRequestComments">): Comment[] {
   const comments: Comment[] = [...detail.comments, ...detail.pullRequestComments];
-  return comments.toSorted((a: Comment, b: Comment) => a.created_at.localeCompare(b.created_at));
-}
-
-export function isTestComment(comment: Comment): boolean {
-  return comment.body.startsWith(TEST_START);
+  return comments.toSorted((a: Comment, b: Comment): number => a.created_at.localeCompare(b.created_at));
 }
 
 export function isReviewComment(comment: Comment): boolean {
@@ -77,7 +53,7 @@ export function roundsByStage(comments: readonly Comment[]): Partial<Record<Stag
   return {
     [Stage.TEST]: comments.filter(isTestComment).length,
     [Stage.REVIEW]: comments.filter(isReviewComment).length,
-    [Stage.CI]: comments.filter((comment: Comment) => comment.body.startsWith(CI_FIX_START)).length,
+    [Stage.CI]: comments.filter((comment: Comment): boolean => comment.body.startsWith(CI_FIX_START)).length,
   };
 }
 
@@ -89,7 +65,7 @@ export function roundsByStage(comments: readonly Comment[]): Partial<Record<Stag
  */
 export function activityLines(comment: Comment): string[] {
   const lines: string[] = comment.body.split("\n")
-    .filter((line: string) => line !== "" && !line.startsWith("````") && !line.startsWith("<!--"));
+    .filter((line: string): boolean => line !== "" && !line.startsWith("````") && !line.startsWith("<!--"));
   return lines.slice(1);
 }
 
@@ -120,8 +96,8 @@ export function activityOfRun(comments: readonly Comment[], run: WorkflowRun | n
   if (run === null) {
     return activities.at(-1);
   }
-  return activities.findLast((comment: Comment) => activityMark(comment)?.run === run.id)
-    ?? activities.findLast((comment: Comment) => activityMark(comment) === null && comment.created_at >= run.run_started_at);
+  return activities.findLast((comment: Comment): boolean => activityMark(comment)?.run === run.id)
+    ?? activities.findLast((comment: Comment): boolean => activityMark(comment) === null && comment.created_at >= run.run_started_at);
 }
 
 /**
@@ -185,23 +161,16 @@ function taskState(commits: readonly Commit[], isNextTask: boolean): TaskState {
  * @param planTime - 마지막 계획 코멘트를 올린 시각. 계획이 없으면 null.
  * @returns 회차 목록. 1회차는 커밋이 없어도 들어갑니다.
  */
-export function workRounds(
-  commits: readonly Commit[],
-  taskTexts: readonly string[],
-  pullRequestComments: readonly Comment[],
-  testRuns: readonly WorkflowRun[],
-  workerIsRunning: boolean,
-  planTime: string | null = null,
-): WorkRound[] {
+export function workRounds(commits: readonly Commit[], taskTexts: readonly string[], pullRequestComments: readonly Comment[], testRuns: readonly WorkflowRun[], workerIsRunning: boolean, planTime: string | null = null): WorkRound[] {
   const failedComments: Comment[] = pullRequestComments.filter(isFailedVerdict);
-  const failedTimes: string[] = failedComments.map((comment: Comment) => comment.created_at);
-  const workerCommits: Commit[] = commits.filter((commit: Commit) => !isTesterCommit(commit, testRuns));
+  const failedTimes: string[] = failedComments.map((comment: Comment): string => comment.created_at);
+  const workerCommits: Commit[] = commits.filter((commit: Commit): boolean => !isTesterCommit(commit, testRuns));
   const lastRound: number = failedTimes.length + 1;
 
   const rounds: WorkRound[] = [];
   for (let round: number = 1; round <= lastRound; round += 1) {
-    const roundCommits: Commit[] = workerCommits.filter((commit: Commit) => {
-      const failuresBefore: number = failedTimes.filter((time: string) => time < commit.commit.committer.date).length;
+    const roundCommits: Commit[] = workerCommits.filter((commit: Commit): boolean => {
+      const failuresBefore: number = failedTimes.filter((time: string): boolean => time < commit.commit.committer.date).length;
       return failuresBefore === round - 1;
     });
     let roundTaskTexts: readonly string[] = [];
@@ -213,7 +182,7 @@ export function workRounds(
     const tasks: WorkTask[] = [];
     for (const [index, text] of roundTaskTexts.entries()) {
       const number: number = index + 1;
-      const taskCommits: Commit[] = roundCommits.filter((commit: Commit) =>
+      const taskCommits: Commit[] = roundCommits.filter((commit: Commit): boolean =>
         isAfterPlan(commit, planTime) && taskNumberOfCommit(commit.commit.message) === number);
       const isNextTask: boolean = workerIsRunning && round === lastRound && !nextTaskIsMarked && taskCommits.length === 0;
       if (isNextTask) {
@@ -221,7 +190,7 @@ export function workRounds(
       }
       tasks.push({ number: number, text: text, state: taskState(taskCommits, isNextTask), commits: taskCommits });
     }
-    const otherCommits: Commit[] = roundCommits.filter((commit: Commit) => {
+    const otherCommits: Commit[] = roundCommits.filter((commit: Commit): boolean => {
       const number: number = taskNumberOfCommit(commit.commit.message);
       return !isAfterPlan(commit, planTime) || number < 1 || number > roundTaskTexts.length;
     });
@@ -230,4 +199,9 @@ export function workRounds(
     }
   }
   return rounds;
+}
+
+/** 회차의 할 일 가운데 끝난 것의 수입니다. */
+export function doneTaskCount(round: WorkRound): number {
+  return round.tasks.filter((task: WorkTask): boolean => task.state === TaskState.DONE).length;
 }

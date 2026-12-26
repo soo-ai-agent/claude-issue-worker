@@ -1,36 +1,8 @@
-import { checkSkillsRef } from "@/features/settings/utils/shared-skills";
-
-/** 스킬 저장소로 고를 수 있는 GitHub 저장소 한 줄입니다. */
-export interface RepoCandidate {
-  readonly fullName: string;
-  // 설명이 없으면 빈 글자
-  readonly description: string;
-  readonly isPrivate: boolean;
-  // 마지막으로 고친 때(ISO 시각). 모르면 빈 글자
-  readonly updatedAt: string;
-}
-
-export interface RankedCandidate extends RepoCandidate {
-  // 이름에 skill 이 들었거나 지금 연결된 저장소. 목록 앞에 둔다
-  readonly isLikely: boolean;
-  readonly isConnected: boolean;
-}
-
-export enum VersionKind {
-  DEFAULT = "default",
-  BRANCH = "branch",
-  TAG = "tag",
-  COMMIT = "commit",
-  CUSTOM = "custom",
-}
-
-/** 버전 보기 하나입니다. value 는 설정에 적는 값이고, 기본 브랜치는 빈 글자입니다. */
-export interface VersionChoice {
-  readonly kind: VersionKind;
-  readonly value: string;
-  // 화면에 보일 이름. 커밋은 앞 7자리
-  readonly name: string;
-}
+import { checkSkillsRef } from "@/features/skills/utils/shared-skills";
+import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
+import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
+import type { VersionChoice } from "@/features/skills/types/version-choice";
+import { VersionKind } from "@/features/skills/types/version-kind";
 
 // 후보 목록 한 쪽의 크기. 이만큼 받았으면 GitHub 에 더 있을 수 있다
 const PAGE_SIZE: number = 100;
@@ -55,9 +27,9 @@ export function rankCandidates(candidates: readonly RepoCandidate[], connected: 
     ranked.push({ ...candidate, isConnected: isConnected, isLikely: isConnected || repoName.includes("skill") });
   }
   return [
-    ...ranked.filter((candidate: RankedCandidate) => candidate.isConnected),
-    ...ranked.filter((candidate: RankedCandidate) => candidate.isLikely && !candidate.isConnected),
-    ...ranked.filter((candidate: RankedCandidate) => !candidate.isLikely),
+    ...ranked.filter((candidate: RankedCandidate): boolean => candidate.isConnected),
+    ...ranked.filter((candidate: RankedCandidate): boolean => candidate.isLikely && !candidate.isConnected),
+    ...ranked.filter((candidate: RankedCandidate): boolean => !candidate.isLikely),
   ];
 }
 
@@ -99,7 +71,7 @@ export function shouldSearchMore(received: number, matched: number): boolean {
 /** 이름에 찾는 글이 든 후보만 남깁니다. 대소문자는 가리지 않습니다. */
 export function filterCandidates<T extends RepoCandidate>(candidates: readonly T[], term: string): T[] {
   const needle: string = term.trim().toLowerCase();
-  return candidates.filter((candidate: T) => candidate.fullName.toLowerCase().includes(needle));
+  return candidates.filter((candidate: T): boolean => candidate.fullName.toLowerCase().includes(needle));
 }
 
 /**
@@ -113,9 +85,7 @@ export function searchTermOf(term: string): string {
 }
 
 /** 설정에 적힌 버전 값이 무엇인지 가립니다. 빈 값과 기본 브랜치 이름은 같은 것(늘 최신)입니다. */
-export function versionKindOf(
-  value: string, defaultBranch: string, branches: readonly string[], tags: readonly string[],
-): VersionKind {
+export function versionKindOf(value: string, defaultBranch: string, branches: readonly string[], tags: readonly string[]): VersionKind {
   if (value === "" || value === defaultBranch) {
     return VersionKind.DEFAULT;
   }
@@ -141,9 +111,9 @@ export function versionChoicesOf(input: {
   readonly keep: readonly string[];
 }): VersionChoice[] {
   const isUsable = (name: string): boolean => name !== "" && checkSkillsRef(name) === null;
-  const branches: string[] = [...new Set(input.branches)].filter((name: string) => isUsable(name) && name !== input.defaultBranch);
+  const branches: string[] = [...new Set(input.branches)].filter((name: string): boolean => isUsable(name) && name !== input.defaultBranch);
   const tags: string[] = [...new Set(input.tags)]
-    .filter((name: string) => isUsable(name) && name !== input.defaultBranch && !branches.includes(name));
+    .filter((name: string): boolean => isUsable(name) && name !== input.defaultBranch && !branches.includes(name));
   const kept: VersionChoice[] = [...new Set(input.keep)].flatMap((value: string): VersionChoice[] => {
     const kind: VersionKind = versionKindOf(value, input.defaultBranch, branches, tags);
     if (kind !== VersionKind.COMMIT && kind !== VersionKind.CUSTOM) {

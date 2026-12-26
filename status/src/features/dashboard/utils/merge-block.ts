@@ -1,5 +1,7 @@
 import { EngineLabel } from "@/config/engine";
-import type { CheckRun, Label, PullRequest } from "@/types/github";
+import type { CheckRun } from "@/types/github/check-run";
+import type { Label } from "@/types/github/label";
+import type { PullRequest } from "@/types/github/pull-request";
 
 // GitHub 의 병합 상자가 막는 결과만 실패로 본다. 취소, 건너뜀, 중립은 막지 않는다
 const FAILED_CONCLUSIONS: readonly string[] = ["failure", "timed_out", "action_required", "startup_failure"];
@@ -24,14 +26,12 @@ export function findMergeBlock(pullRequest: PullRequest, checks: readonly CheckR
   if (checks === undefined) {
     return "검사 결과를 아직 읽지 못했어요.";
   }
-  const failed: CheckRun | undefined = checks.find(
-    (check: CheckRun) => check.conclusion !== null && FAILED_CONCLUSIONS.includes(check.conclusion),
-  );
-  if (failed !== undefined) {
+  const failed: CheckRun | null = checks.find((check: CheckRun): boolean => check.conclusion !== null && FAILED_CONCLUSIONS.includes(check.conclusion)) ?? null;
+  if (failed !== null) {
     return `실패한 검사가 있어요: ${failed.name}`;
   }
-  const running: CheckRun | undefined = checks.find((check: CheckRun) => check.status !== "completed");
-  if (running !== undefined) {
+  const running: CheckRun | null = checks.find((check: CheckRun): boolean => check.status !== "completed") ?? null;
+  if (running !== null) {
     return `아직 끝나지 않은 검사가 있어요: ${running.name}`;
   }
   return null;
@@ -69,7 +69,7 @@ export function unreviewedHeadOf(pullRequest: PullRequest | null, comments: read
   if (pullRequest === null || pullRequest.state !== "open") {
     return null;
   }
-  const looksPassed: boolean = pullRequest.labels.some((label: Label) => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI);
+  const looksPassed: boolean = pullRequest.labels.some((label: Label): boolean => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI);
   const reviewed: string | null = reviewedShaOf(comments);
   return looksPassed && reviewed !== null && reviewed !== pullRequest.head.sha ? pullRequest.head.sha : null;
 }

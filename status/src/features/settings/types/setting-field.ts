@@ -1,13 +1,5 @@
+import type { FieldKind } from "@/features/settings/types/field-kind";
 import type { ReactNode } from "react";
-
-export enum FieldKind {
-  TEXT = "text",
-  // 숫자만 적는 짧은 칸. 값은 설정 파일에 글자로 적는다
-  NUMBER = "number",
-  MULTILINE = "multiline",
-  SELECT = "select",
-  CHECKBOX = "checkbox",
-}
 
 /** 설정 파일의 한 항목을 화면의 입력 칸 하나로 그리는 방법입니다. 빈 값은 「적지 않음(엔진 기본값)」입니다. */
 export interface SettingField {
@@ -32,11 +24,4 @@ export interface SettingField {
   readonly fold?: string;
   // 잘못된 값이면 고칠 말을, 맞으면 null 을 돌려준다. 잘못된 값이 있으면 저장하지 않는다
   readonly check?: (value: string) => string | null;
-}
-
-/** 설정 카드 하나입니다. 제목과 한두 문장 설명, 그 아래 칸들을 한 번에 저장합니다. */
-export interface SettingGroup {
-  readonly title: string;
-  readonly description?: string;
-  readonly fields: readonly SettingField[];
 }

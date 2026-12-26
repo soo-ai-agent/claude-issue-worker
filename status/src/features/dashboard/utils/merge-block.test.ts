@@ -2,8 +2,9 @@ import { expect, test } from "vitest";
 
 import { findMergeBlock, reviewedShaOf, unreviewedHeadOf } from "./merge-block";
 
-import { checkOfStatus } from "@/api/pull-request";
-import type { CheckRun, PullRequest } from "@/types/github";
+import { checkOfStatus } from "@/features/dashboard/api/pull-request";
+import type { CheckRun } from "@/types/github/check-run";
+import type { PullRequest } from "@/types/github/pull-request";
 
 function createPullRequest(change: Partial<PullRequest>): PullRequest {
   return {

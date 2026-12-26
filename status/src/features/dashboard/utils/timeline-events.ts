@@ -1,10 +1,17 @@
 import { REPOSITORY } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
-import { Actor, type TimelineDay, type TimelineEvent } from "@/features/dashboard/types/timeline-event";
+import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
+import type { TimelineDay } from "@/features/dashboard/types/timeline-day";
+import { Actor } from "@/features/dashboard/types/actor";
 import { pullRequestNumbers, testRunsOfIssue } from "@/features/dashboard/utils/stage";
-import { TEST_START, isTesterCommit } from "@/features/dashboard/utils/work-rounds";
-import type { IssueDetail, TimelineSource } from "@/types/dashboard";
-import type { Comment, Commit, IssueEvent, WorkflowRun } from "@/types/github";
+import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
+import { TEST_START } from "@/utils/comment-kind";
+import type { IssueDetail } from "@/types/issue-detail";
+import type { TimelineSource } from "@/types/timeline-source";
+import type { Comment } from "@/types/github/comment";
+import type { Commit } from "@/types/github/commit";
+import type { IssueEvent } from "@/types/github/issue-event";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 import { dayText } from "@/utils/time";
 
 interface LabelMeaning {
@@ -167,9 +174,9 @@ export function repositoryTimelineEvents(source: TimelineSource): TimelineEvent[
  * @returns 최신 날짜가 앞에 오는 묶음.
  */
 export function timelineDays(events: readonly TimelineEvent[]): TimelineDay[] {
-  const newestFirst: TimelineEvent[] = events.toSorted((left: TimelineEvent, right: TimelineEvent) =>
+  const newestFirst: TimelineEvent[] = events.toSorted((left: TimelineEvent, right: TimelineEvent): number =>
     right.at.localeCompare(left.at));
-  const eventsByDay: Map<string, TimelineEvent[]> = Map.groupBy(newestFirst, (event: TimelineEvent) => dayText(event.at));
+  const eventsByDay: Map<string, TimelineEvent[]> = Map.groupBy(newestFirst, (event: TimelineEvent): string => dayText(event.at));
   const days: TimelineDay[] = [];
   for (const [day, dayEvents] of eventsByDay) {
     days.push({ day: day, events: dayEvents });

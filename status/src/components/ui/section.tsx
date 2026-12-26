@@ -1,6 +1,6 @@
 import { type JSX, type ReactNode, useId } from "react";
 
-import styles from "@styles/components/ui/section.module.css";
+import styles from "./section.module.css";
 
 interface SectionProps {
   // 구획 제목. 화면 제목(h2) 바로 아래 단계라 h3 이 기본이에요
@@ -32,17 +32,7 @@ interface SectionProps {
  *
  * 구획 이름은 제목으로 화면 낭독기에 알려요(aria-labelledby).
  */
-export function Section({
-  title,
-  description,
-  actions,
-  card = true,
-  divided = false,
-  headingLevel = 3,
-  id,
-  hideTitle = false,
-  children,
-}: SectionProps): JSX.Element {
+export function Section({ title, description, actions, card = true, divided = false, headingLevel = 3, id, hideTitle = false, children }: SectionProps): JSX.Element {
   const titleId: string = useId();
   const Heading: "h3" | "h4" = headingLevel === 4 ? "h4" : "h3";
   return (

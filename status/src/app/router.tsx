@@ -1,80 +1,12 @@
-import { createHashRouter, type LoaderFunctionArgs, redirect } from "react-router-dom";
+import { createHashRouter, type LoaderFunctionArgs, type Params, redirect } from "react-router-dom";
 
-import { AutomationRoute } from "@/app/routes/automation";
-import { BrainRoute } from "@/app/routes/brain";
-import { EvalRoute } from "@/app/routes/eval";
-import { FilesRoute } from "@/app/routes/files";
-import { HomeRoute } from "@/app/routes/home";
-import { HowRoute } from "@/app/routes/how";
-import { DraftsRoute } from "@/app/routes/issues/drafts";
-import { FlowRoute } from "@/app/routes/issues/flow";
-import { FlowStageRoute } from "@/app/routes/issues/flow-stage";
-import { IssueActivityRoute } from "@/app/routes/issues/issue/activity";
-import { IssueEditRoute } from "@/app/routes/issues/issue/edit";
-import { IssueLayout } from "@/app/routes/issues/issue/issue-layout";
-import { IssueCommitsRoute } from "@/app/routes/issues/issue/commits";
-import { IssueBodyRoute } from "@/app/routes/issues/issue/body";
-import { IssueOverviewRoute } from "@/app/routes/issues/issue/overview";
-import { IssuePlanRoute } from "@/app/routes/issues/issue/plan";
-import { IssuePromptRoute } from "@/app/routes/issues/issue/prompt";
-import { IssuePullRequestRoute } from "@/app/routes/issues/issue/pull-request";
-import { IssueRelayRoute } from "@/app/routes/issues/issue/relay";
-import { IssueReviewRoute } from "@/app/routes/issues/issue/review";
-import { IssueTestRoute } from "@/app/routes/issues/issue/test";
-import { IssueTimelineRoute } from "@/app/routes/issues/issue/timeline";
-import { IssueWorkRoute } from "@/app/routes/issues/issue/work";
-import { IssuesLayout } from "@/app/routes/issues/issues-layout";
-import { IssueListRoute } from "@/app/routes/issues/list";
-import { NewIssueRoute } from "@/app/routes/issues/new";
-import { LogListRoute } from "@/app/routes/logs/list";
-import { LogViewerRoute } from "@/app/routes/logs/viewer";
-import { PersonRoute } from "@/app/routes/issues/person";
-import { SettingsAgentRoute } from "@/app/routes/settings/agent";
-import { SettingsAutomationRoute } from "@/app/routes/settings/automation";
-import { SettingsMcpRoute } from "@/app/routes/settings/mcp";
-import { SettingsProjectRoute } from "@/app/routes/settings/project";
-import { SettingsLayout } from "@/app/routes/settings/settings-layout";
-import { SettingsSkillsRoute } from "@/app/routes/settings/skills";
-import { SettingsSystemRoute } from "@/app/routes/settings/system";
-import { SkillDetailRoute } from "@/app/routes/skills/detail";
-import { SkillEditRoute } from "@/app/routes/skills/edit";
-import { SkillListRoute } from "@/app/routes/skills/list";
-import { NewSkillRoute } from "@/app/routes/skills/new";
-import { SkillOntologyRoute } from "@/app/routes/skills/ontology";
-import { SkillPullsRoute } from "@/app/routes/skills/pulls";
-import { SkillsRepoRoute } from "@/app/routes/skills/repo";
-import { SkillsLayout } from "@/app/routes/skills/skills-layout";
-import { TestCapturesRoute } from "@/app/routes/tests/captures";
-import { TestCatalogRoute } from "@/app/routes/tests/catalog";
-import { TestsOverviewRoute } from "@/app/routes/tests/overview";
-import { TestReportsRoute } from "@/app/routes/tests/reports";
-import { TestRunsRoute } from "@/app/routes/tests/runs";
-import { TestSettingsRoute } from "@/app/routes/tests/settings";
-import { TestsLayout } from "@/app/routes/tests/tests-layout";
-import { TimelineRoute } from "@/app/routes/timeline";
-import { WorkspaceChangesRoute } from "@/app/routes/workspace/changes";
-import { WorkspaceChatRoute } from "@/app/routes/workspace/chat";
-import { WorkspaceFilesRoute } from "@/app/routes/workspace/files";
-import { WorkspaceListRoute } from "@/app/routes/workspace/list";
-import { WorkspaceLayout } from "@/app/routes/workspace/workspace-layout";
-import { TokenRoute } from "@/app/routes/token";
-import { RouteError } from "@/components/errors/route-error";
-// 「지금」 줄의 CSS 가 전처럼 앱 셸 바로 앞에 실리게 이 자리에서 부른다. 순서를 바꾸면 화면마다의 CSS 와 앞뒤가 바뀐다
-import { NowLayout } from "@/app/routes/now-layout";
+import { RouteError } from "@/components/errors/error-boundaries";
 import { AppLayout } from "@/components/layouts/app-layout";
-import {
-  AUTOMATION_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, LOGS_PATH, NEW_ISSUE_PATH, SETTINGS_SYSTEM_PATH, SKILLS_LIST_PATH, TIMELINE_PATH, TOKEN_PATH,
-  filesPathOfIssueCode, issueNumberOfBranch, issuePath, workspacePath,
-} from "@/config/dashboard";
+import { RouteLoading } from "@/components/layouts/route-loading";
+import { issueNumberOfBranch } from "@/config/dashboard";
+import { AUTOMATION_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, LOGS_PATH, NEW_ISSUE_PATH, SETTINGS_SYSTEM_PATH, SKILLS_LIST_PATH, TIMELINE_PATH, TOKEN_PATH, filesPathOfIssueCode, issuePath, workspacePath } from "@/config/paths";
 import { flowStageOf } from "@/features/dashboard/utils/flow-stage";
-import { loadToken } from "@/lib/token";
-
-function requireToken(): null {
-  if (loadToken() === "") {
-    throw redirect(TOKEN_PATH);
-  }
-  return null;
-}
+import { requireAuth } from "@/lib/auth";
 
 /** 맞는 화면이 없는 주소입니다. 가까운 오류 화면(RouteError)이 메뉴를 남긴 채 「이 주소에 맞는 화면이 없어요」를 보여 줍니다. */
 function notFound(): never {
@@ -98,7 +30,7 @@ function requireFlowStage({ params }: LoaderFunctionArgs): null {
 }
 
 /** 옮긴 주소입니다. 즐겨찾기와 예전 링크가 같은 화면으로 열리게 새 주소로 넘깁니다. */
-function moved(to: (params: LoaderFunctionArgs["params"]) => string): (args: LoaderFunctionArgs) => Response {
+function moved(to: (params: Params) => string): (args: LoaderFunctionArgs) => Response {
   return ({ params }: LoaderFunctionArgs): Response => redirect(to(params));
 }
 
@@ -113,56 +45,191 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
     path: "/",
     Component: AppLayout,
     ErrorBoundary: RouteError,
+    HydrateFallback: RouteLoading,
     children: [
       {
         // 「지금」 줄은 토큰 화면과 다른 화면이 함께 쓴다. 따로 두면 두 곳을 오갈 때마다 줄이 새로 붙어 보드를 다시 읽는다
-        Component: NowLayout,
+        lazy: async () => {
+          const module = await import("@/pages/now-layout/now-layout");
+          return { Component: module.NowLayout };
+        },
         children: [
           {
-            loader: requireToken,
+            loader: requireAuth,
             ErrorBoundary: RouteError,
             children: [
-              { index: true, Component: HomeRoute },
-              { path: "files", Component: FilesRoute },
+              {
+                index: true,
+                lazy: async () => {
+                  const module = await import("@/pages/home/home");
+                  return { Component: module.HomeRoute };
+                },
+              },
+              {
+                path: "files",
+                lazy: async () => {
+                  const module = await import("@/pages/files/files");
+                  return { Component: module.FilesRoute };
+                },
+              },
               {
                 path: "issues",
                 children: [
                   {
-                    Component: IssuesLayout,
+                    lazy: async () => {
+                      const module = await import("@/pages/issues/issues-layout");
+                      return { Component: module.IssuesLayout };
+                    },
                     children: [
-                      { index: true, Component: IssueListRoute },
-                      { path: "flow", Component: FlowRoute },
-                      { path: "flow/:stage", loader: requireFlowStage, Component: FlowStageRoute },
-                      { path: "person", Component: PersonRoute },
-                      { path: "drafts", Component: DraftsRoute },
+                      {
+                        index: true,
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/list");
+                          return { Component: module.IssueListRoute };
+                        },
+                      },
+                      {
+                        path: "flow",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/flow");
+                          return { Component: module.FlowRoute };
+                        },
+                      },
+                      {
+                        path: "flow/:stage", loader: requireFlowStage,
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/flow-stage");
+                          return { Component: module.FlowStageRoute };
+                        },
+                      },
+                      {
+                        path: "person",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/person");
+                          return { Component: module.PersonRoute };
+                        },
+                      },
+                      {
+                        path: "drafts",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/drafts");
+                          return { Component: module.DraftsRoute };
+                        },
+                      },
                     ],
                   },
-                  { path: "new", Component: NewIssueRoute },
+                  {
+                    path: "new",
+                    lazy: async () => {
+                      const module = await import("@/pages/issues/new");
+                      return { Component: module.NewIssueRoute };
+                    },
+                  },
                   {
                     path: ":issueNumber",
                     loader: requireIssueNumber,
-                    Component: IssueLayout,
+                    lazy: async () => {
+                      const module = await import("@/pages/issues/issue/issue-layout");
+                      return { Component: module.IssueLayout };
+                    },
                     children: [
-                      { index: true, loader: moved((params) => issuePath(Number(params.issueNumber), "overview")) },
-                      { path: "overview", Component: IssueOverviewRoute },
-                      { path: "body", Component: IssueBodyRoute },
-                      { path: "edit", Component: IssueEditRoute },
-                      { path: "plan", Component: IssuePlanRoute },
-                      { path: "activity", Component: IssueActivityRoute },
-                      { path: "prompt", Component: IssuePromptRoute },
-                      { path: "relay", Component: IssueRelayRoute },
-                      { path: "work", Component: IssueWorkRoute },
-                      { path: "commits/:sha?", Component: IssueCommitsRoute },
+                      { index: true, loader: moved((params: Params): string => issuePath(Number(params.issueNumber), "overview")) },
+                      {
+                        path: "overview",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/issue/overview");
+                          return { Component: module.IssueOverviewRoute };
+                        },
+                      },
+                      {
+                        path: "body",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/issue/body");
+                          return { Component: module.IssueBodyRoute };
+                        },
+                      },
+                      {
+                        path: "edit",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/issue/edit");
+                          return { Component: module.IssueEditRoute };
+                        },
+                      },
+                      {
+                        path: "plan",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/issue/plan");
+                          return { Component: module.IssuePlanRoute };
+                        },
+                      },
+                      {
+                        path: "activity",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/issue/activity");
+                          return { Component: module.IssueActivityRoute };
+                        },
+                      },
+                      {
+                        path: "prompt",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/issue/prompt");
+                          return { Component: module.IssuePromptRoute };
+                        },
+                      },
+                      {
+                        path: "relay",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/issue/relay");
+                          return { Component: module.IssueRelayRoute };
+                        },
+                      },
+                      {
+                        path: "work",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/issue/work");
+                          return { Component: module.IssueWorkRoute };
+                        },
+                      },
+                      {
+                        path: "commits/:sha?",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/issue/commits");
+                          return { Component: module.IssueCommitsRoute };
+                        },
+                      },
                       // 「코드」 탭은 「파일」 메뉴로 옮겼다. 예전 주소의 파일, 보는 방식, 줄을 그대로 들고 그 이슈의 작업 브랜치로 넘긴다
                       {
                         path: "code",
-                        loader: ({ params, request }: LoaderFunctionArgs): Response =>
-                          redirect(filesPathOfIssueCode(params.issueNumber, new URL(request.url).search)),
+                        loader: ({ params, request }: LoaderFunctionArgs): Response => redirect(filesPathOfIssueCode(params.issueNumber, new URL(request.url).search)),
                       },
-                      { path: "test", Component: IssueTestRoute },
-                      { path: "review", Component: IssueReviewRoute },
-                      { path: "pr", Component: IssuePullRequestRoute },
-                      { path: "timeline", Component: IssueTimelineRoute },
+                      {
+                        path: "test",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/issue/test");
+                          return { Component: module.IssueTestRoute };
+                        },
+                      },
+                      {
+                        path: "review",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/issue/review");
+                          return { Component: module.IssueReviewRoute };
+                        },
+                      },
+                      {
+                        path: "pr",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/issue/pull-request");
+                          return { Component: module.IssuePullRequestRoute };
+                        },
+                      },
+                      {
+                        path: "timeline",
+                        lazy: async () => {
+                          const module = await import("@/pages/issues/issue/timeline");
+                          return { Component: module.IssueTimelineRoute };
+                        },
+                      },
                     ],
                   },
                 ],
@@ -170,88 +237,286 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
               {
                 path: "logs",
                 children: [
-                  { index: true, Component: LogListRoute },
-                  { path: ":role/:run", Component: LogViewerRoute },
+                  {
+                    index: true,
+                    lazy: async () => {
+                      const module = await import("@/pages/logs/list");
+                      return { Component: module.LogListRoute };
+                    },
+                  },
+                  {
+                    path: ":role/:run",
+                    lazy: async () => {
+                      const module = await import("@/pages/logs/viewer");
+                      return { Component: module.LogViewerRoute };
+                    },
+                  },
                 ],
               },
-              { path: "timeline", Component: TimelineRoute },
-              { path: "automation", Component: AutomationRoute },
-              { path: "how", Component: HowRoute },
-              { path: "brain", Component: BrainRoute },
-              { path: "eval", Component: EvalRoute },
+              {
+                path: "timeline",
+                lazy: async () => {
+                  const module = await import("@/pages/timeline/timeline");
+                  return { Component: module.TimelineRoute };
+                },
+              },
+              {
+                path: "automation",
+                lazy: async () => {
+                  const module = await import("@/pages/automation/automation");
+                  return { Component: module.AutomationRoute };
+                },
+              },
+              {
+                path: "how",
+                lazy: async () => {
+                  const module = await import("@/pages/how/how");
+                  return { Component: module.HowRoute };
+                },
+              },
+              {
+                path: "brain",
+                lazy: async () => {
+                  const module = await import("@/pages/brain/brain");
+                  return { Component: module.BrainRoute };
+                },
+              },
+              {
+                path: "eval",
+                lazy: async () => {
+                  const module = await import("@/pages/eval/eval");
+                  return { Component: module.EvalRoute };
+                },
+              },
               {
                 path: "tests",
-                Component: TestsLayout,
+                lazy: async () => {
+                  const module = await import("@/pages/tests/tests-layout");
+                  return { Component: module.TestsLayout };
+                },
                 children: [
-                  { index: true, Component: TestsOverviewRoute },
-                  { path: "list", Component: TestCatalogRoute },
-                  { path: "runs", Component: TestRunsRoute },
-                  { path: "reports", Component: TestReportsRoute },
-                  { path: "captures", Component: TestCapturesRoute },
-                  { path: "settings", Component: TestSettingsRoute },
+                  {
+                    index: true,
+                    lazy: async () => {
+                      const module = await import("@/pages/tests/overview");
+                      return { Component: module.TestsOverviewRoute };
+                    },
+                  },
+                  {
+                    path: "list",
+                    lazy: async () => {
+                      const module = await import("@/pages/tests/catalog");
+                      return { Component: module.TestCatalogRoute };
+                    },
+                  },
+                  {
+                    path: "runs",
+                    lazy: async () => {
+                      const module = await import("@/pages/tests/runs");
+                      return { Component: module.TestRunsRoute };
+                    },
+                  },
+                  {
+                    path: "reports",
+                    lazy: async () => {
+                      const module = await import("@/pages/tests/reports");
+                      return { Component: module.TestReportsRoute };
+                    },
+                  },
+                  {
+                    path: "captures",
+                    lazy: async () => {
+                      const module = await import("@/pages/tests/captures");
+                      return { Component: module.TestCapturesRoute };
+                    },
+                  },
+                  {
+                    path: "settings",
+                    lazy: async () => {
+                      const module = await import("@/pages/tests/settings");
+                      return { Component: module.TestSettingsRoute };
+                    },
+                  },
                 ],
               },
               {
                 path: "skills",
-                Component: SkillsLayout,
+                lazy: async () => {
+                  const module = await import("@/pages/skills/skills-layout");
+                  return { Component: module.SkillsLayout };
+                },
                 children: [
-                  { index: true, loader: moved(() => SKILLS_LIST_PATH) },
-                  { path: "list", Component: SkillListRoute },
-                  { path: "ontology", Component: SkillOntologyRoute },
-                  { path: "pulls", Component: SkillPullsRoute },
-                  { path: "repo", Component: SkillsRepoRoute },
-                  { path: "new", Component: NewSkillRoute },
-                  { path: ":group/:name", Component: SkillDetailRoute },
-                  { path: ":group/:name/edit", Component: SkillEditRoute },
+                  { index: true, loader: moved((): string => SKILLS_LIST_PATH) },
+                  {
+                    path: "list",
+                    lazy: async () => {
+                      const module = await import("@/pages/skills/list");
+                      return { Component: module.SkillListRoute };
+                    },
+                  },
+                  {
+                    path: "ontology",
+                    lazy: async () => {
+                      const module = await import("@/pages/skills/ontology");
+                      return { Component: module.SkillOntologyRoute };
+                    },
+                  },
+                  {
+                    path: "pulls",
+                    lazy: async () => {
+                      const module = await import("@/pages/skills/pulls");
+                      return { Component: module.SkillPullsRoute };
+                    },
+                  },
+                  {
+                    path: "repo",
+                    lazy: async () => {
+                      const module = await import("@/pages/skills/repo");
+                      return { Component: module.SkillsRepoRoute };
+                    },
+                  },
+                  {
+                    path: "new",
+                    lazy: async () => {
+                      const module = await import("@/pages/skills/new");
+                      return { Component: module.NewSkillRoute };
+                    },
+                  },
+                  {
+                    path: ":group/:name",
+                    lazy: async () => {
+                      const module = await import("@/pages/skills/detail");
+                      return { Component: module.SkillDetailRoute };
+                    },
+                  },
+                  {
+                    path: ":group/:name/edit",
+                    lazy: async () => {
+                      const module = await import("@/pages/skills/edit");
+                      return { Component: module.SkillEditRoute };
+                    },
+                  },
                 ],
               },
               {
                 path: "workspace",
                 children: [
-                  { index: true, Component: WorkspaceListRoute },
+                  {
+                    index: true,
+                    lazy: async () => {
+                      const module = await import("@/pages/workspace/list");
+                      return { Component: module.WorkspaceListRoute };
+                    },
+                  },
                   {
                     path: ":workspaceName",
-                    Component: WorkspaceLayout,
+                    lazy: async () => {
+                      const module = await import("@/pages/workspace/workspace-layout");
+                      return { Component: module.WorkspaceLayout };
+                    },
                     children: [
-                      { index: true, loader: moved((params) => workspacePath(params.workspaceName ?? "", "chat")) },
-                      { path: "chat", Component: WorkspaceChatRoute },
-                      { path: "files", Component: WorkspaceFilesRoute },
-                      { path: "changes", Component: WorkspaceChangesRoute },
+                      { index: true, loader: moved((params: Params): string => workspacePath(params.workspaceName ?? "", "chat")) },
+                      {
+                        path: "chat",
+                        lazy: async () => {
+                          const module = await import("@/pages/workspace/chat");
+                          return { Component: module.WorkspaceChatRoute };
+                        },
+                      },
+                      {
+                        path: "files",
+                        lazy: async () => {
+                          const module = await import("@/pages/workspace/files");
+                          return { Component: module.WorkspaceFilesRoute };
+                        },
+                      },
+                      {
+                        path: "changes",
+                        lazy: async () => {
+                          const module = await import("@/pages/workspace/changes");
+                          return { Component: module.WorkspaceChangesRoute };
+                        },
+                      },
                     ],
                   },
                 ],
               },
               {
                 path: "settings",
-                Component: SettingsLayout,
+                lazy: async () => {
+                  const module = await import("@/pages/settings/settings-layout");
+                  return { Component: module.SettingsLayout };
+                },
                 children: [
-                  { index: true, loader: moved(() => SETTINGS_SYSTEM_PATH) },
-                  { path: "system", Component: SettingsSystemRoute },
-                  { path: "agent", Component: SettingsAgentRoute },
-                  { path: "project", Component: SettingsProjectRoute },
-                  { path: "automation", Component: SettingsAutomationRoute },
-                  { path: "skills", Component: SettingsSkillsRoute },
-                  { path: "mcp", Component: SettingsMcpRoute },
+                  { index: true, loader: moved((): string => SETTINGS_SYSTEM_PATH) },
+                  {
+                    path: "system",
+                    lazy: async () => {
+                      const module = await import("@/pages/settings/system");
+                      return { Component: module.SettingsSystemRoute };
+                    },
+                  },
+                  {
+                    path: "agent",
+                    lazy: async () => {
+                      const module = await import("@/pages/settings/agent");
+                      return { Component: module.SettingsAgentRoute };
+                    },
+                  },
+                  {
+                    path: "project",
+                    lazy: async () => {
+                      const module = await import("@/pages/settings/project");
+                      return { Component: module.SettingsProjectRoute };
+                    },
+                  },
+                  {
+                    path: "automation",
+                    lazy: async () => {
+                      const module = await import("@/pages/settings/automation");
+                      return { Component: module.SettingsAutomationRoute };
+                    },
+                  },
+                  {
+                    path: "skills",
+                    lazy: async () => {
+                      const module = await import("@/pages/settings/skills");
+                      return { Component: module.SettingsSkillsRoute };
+                    },
+                  },
+                  {
+                    path: "mcp",
+                    lazy: async () => {
+                      const module = await import("@/pages/settings/mcp");
+                      return { Component: module.SettingsMcpRoute };
+                    },
+                  },
                 ],
               },
               // 없는 주소(없는 탭 포함). 앱 셸 안에서 알려 메뉴가 남는다
               { path: "*", loader: notFound },
             ],
           },
-          { path: "token", Component: TokenRoute },
+          {
+            path: "token",
+            lazy: async () => {
+              const module = await import("@/pages/token/token");
+              return { Component: module.TokenRoute };
+            },
+          },
         ],
       },
       // 예전 주소 — 메뉴를 도메인별로 나누기 전의 board/control 과 작업 공간 이전 이름
-      { path: "board", loader: moved(() => ISSUES_PATH) },
-      { path: "board/flow", loader: moved(() => ISSUES_FLOW_PATH) },
-      { path: "board/person", loader: moved(() => ISSUES_PERSON_PATH) },
-      { path: "board/issue/:issueNumber/:tab?", loader: moved((params) => issuePath(Number(params.issueNumber), params.tab ?? "overview")) },
-      { path: "board/timeline", loader: moved(() => TIMELINE_PATH) },
-      { path: "control", loader: moved(() => AUTOMATION_PATH) },
-      { path: "control/automation", loader: moved(() => AUTOMATION_PATH) },
-      { path: "control/new-issue", loader: moved(() => NEW_ISSUE_PATH) },
-      { path: "control/token", loader: moved(() => TOKEN_PATH) },
-      { path: "platform", loader: moved(() => SETTINGS_SYSTEM_PATH) },
+      { path: "board", loader: moved((): string => ISSUES_PATH) },
+      { path: "board/flow", loader: moved((): string => ISSUES_FLOW_PATH) },
+      { path: "board/person", loader: moved((): string => ISSUES_PERSON_PATH) },
+      { path: "board/issue/:issueNumber/:tab?", loader: moved((params: Params): string => issuePath(Number(params.issueNumber), params.tab ?? "overview")) },
+      { path: "board/timeline", loader: moved((): string => TIMELINE_PATH) },
+      { path: "control", loader: moved((): string => AUTOMATION_PATH) },
+      { path: "control/automation", loader: moved((): string => AUTOMATION_PATH) },
+      { path: "control/new-issue", loader: moved((): string => NEW_ISSUE_PATH) },
+      { path: "control/token", loader: moved((): string => TOKEN_PATH) },
+      { path: "platform", loader: moved((): string => SETTINGS_SYSTEM_PATH) },
       // 「실행」 메뉴는 「로그」로, 「PR」 메뉴는 「이슈」로 합쳤다
       { path: "runs/*", loader: merged(LOGS_PATH) },
       { path: "pulls/*", loader: merged(ISSUES_PATH) },

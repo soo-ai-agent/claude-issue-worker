@@ -1,89 +1,25 @@
-import { REPOSITORY, issueNumberOfBranch } from "@/config/dashboard";
-import { ROLES, type Role, RoleKey } from "@/config/engine";
-import type { LogDay, LogFile, LogHeader, LogRow, LogRowTarget, LogRunState } from "@/features/logs/types/logs";
-import { latestLogByRun, parseTarget, runKeyOf } from "@/features/logs/utils/logs";
-import type { PullRequest, WorkflowRun } from "@/types/github";
+import { EngineWorkflow, ROLES, type Role, RoleKey } from "@/config/engine";
+import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
+import type { LogDay } from "@/features/logs/types/log-day";
+import type { LogHeader } from "@/features/logs/types/log-header";
+import type { LogRow } from "@/features/logs/types/log-row";
+import type { LogRowTarget } from "@/features/logs/types/log-row-target";
+import type { LogRunState } from "@/features/logs/types/log-run-state";
+import type { LogTarget } from "@/features/logs/types/log-target";
+import { baseIssueOf } from "@/features/logs/utils/base-issue";
+import { parseRunTarget, targetKeyOf } from "@/features/logs/utils/log-target";
+import { latestLogByRun, parseTarget } from "@/features/logs/utils/logs";
+import { runKeyOf } from "@/utils/log-file";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { LogFile } from "@/types/log-file";
 
 // 몇 분마다 같은 claude-dispatch 실행 안에서 함께 도는 역할이에요. 이 순서로 보여요
 export const PERIODIC_ROLES: readonly RoleKey[] = [RoleKey.DISPATCH, RoleKey.WATCH, RoleKey.CLEANUP];
 export const NO_DAY_LABEL: string = "날짜 모름";
-const WORKSPACE_TITLE_PATTERN: RegExp = /^claude-workspace (\S+?)(?:\/(\S+))?$/;
 const DAY_MS: number = 24 * 60 * 60 * 1000;
 
 export function isPeriodicRole(role: string): boolean {
   return (PERIODIC_ROLES as readonly string[]).includes(role);
-}
-
-/** 실행 이름에서 대상을 읽어요. "… issue #9", "… PR #10", "claude-workspace demo/mxx23uho". */
-export function parseRunTarget(title: string): LogRowTarget | null {
-  const workspace: RegExpExecArray | null = WORKSPACE_TITLE_PATTERN.exec(title.trim());
-  if (workspace !== null) {
-    return { kind: "workspace", name: workspace[1], thread: workspace[2] ?? null };
-  }
-  return parseTarget(title);
-}
-
-/** 주소의 ?target= 값이에요. "issue#9", "pr#10", "workspace:demo". */
-export function targetKeyOf(target: LogRowTarget): string {
-  return target.kind === "workspace" ? `workspace:${target.name}` : `${target.kind}#${target.number}`;
-}
-
-export function targetLabelOf(target: LogRowTarget): string {
-  if (target.kind === "workspace") {
-    return target.name;
-  }
-  return target.kind === "issue" ? `이슈 #${target.number}` : `PR #${target.number}`;
-}
-
-/** ?target= 값을 다시 대상으로 읽어요. 모르는 꼴이면 null 이에요. */
-export function parseTargetKey(key: string | null): LogRowTarget | null {
-  if (key === null) {
-    return null;
-  }
-  if (key.startsWith("workspace:")) {
-    const name: string = key.slice("workspace:".length);
-    return name === "" ? null : { kind: "workspace", name: name, thread: null };
-  }
-  return /^(issue|pr)#\d+$/.test(key) ? parseTarget(key) : null;
-}
-
-/**
- * 열린 PR 의 head 브랜치(claude/issue-N)로 PR 번호에서 이슈 번호를 찾는 함수를 만들어요.
- * 포크의 브랜치 이름은 남이 정하므로 이 저장소의 브랜치만 믿어요.
- */
-export function issueOfPullIn(
-  pullRequests: readonly PullRequest[],
-  repository: string = REPOSITORY,
-): (pullNumber: number) => number | null {
-  return (pullNumber: number): number | null => {
-    const found: PullRequest | undefined = pullRequests.find((pullRequest: PullRequest) => pullRequest.number === pullNumber);
-    // GitHub 은 저장소 이름의 대소문자를 가리지 않아요
-    const isOwnBranch: boolean = found?.head.repo?.full_name.toLowerCase() === repository.toLowerCase();
-    return found === undefined || !isOwnBranch ? null : issueNumberOfBranch(found.head.ref);
-  };
-}
-
-/** 일꾼 로그의 「PR #18 생성됨 (claude/issue-17 → main)」 줄에서 PR 과 이슈 번호를 읽어요. 없으면 null 이에요. */
-export function createdPullOf(text: string): { pull: number; issue: number } | null {
-  const match: RegExpExecArray | null = /^PR #([1-9]\d{0,8}) 생성됨 \((\S+) →/m.exec(text);
-  const issue: number | null = match === null ? null : issueNumberOfBranch(match[2]);
-  return match === null || issue === null ? null : { pull: Number(match[1]), issue: issue };
-}
-
-/**
- * 이 실행이 어느 이슈의 일인지 정해요. 대상이 이슈면 그 번호, 대상이 PR 이면 issueOfPull → 머리말의 issue 순서예요.
- *
- * @param issueOfPull - PR 번호로 이슈 번호를 찾는 함수. 보드의 열린 PR 에서 읽어요.
- */
-export function baseIssueOf(
-  header: LogHeader | null,
-  target: LogRowTarget | null,
-  issueOfPull: (pullNumber: number) => number | null,
-): number | null {
-  if (target === null || target.kind === "workspace") {
-    return null;
-  }
-  return target.kind === "issue" ? target.number : issueOfPull(target.number) ?? header?.issue ?? null;
 }
 
 function stateOfHeader(header: LogHeader | null): LogRunState | null {
@@ -101,13 +37,7 @@ function stateOfHeader(header: LogHeader | null): LogRunState | null {
  * @param mergePeriodic - 참이면 같은 실행의 착수·지켜보기·정리를 한 줄로 묶어요.
  * @param issueOfPull - PR 번호로 이슈 번호를 찾는 함수.
  */
-export function logRowsOf(
-  files: readonly LogFile[],
-  runs: ReadonlyMap<number, WorkflowRun>,
-  headerOf: (file: LogFile) => LogHeader | null,
-  mergePeriodic: boolean,
-  issueOfPull: (pullNumber: number) => number | null = (): null => null,
-): LogRow[] {
+export function logRowsOf(files: readonly LogFile[], runs: ReadonlyMap<number, WorkflowRun>, headerOf: (file: LogFile) => LogHeader | null, mergePeriodic: boolean, issueOfPull: IssueOfPull = (): null => null): LogRow[] {
   const groups: Map<string, LogFile[]> = new Map();
   const latest: Map<number, LogFile> = latestLogByRun(files);
   for (const file of files) {
@@ -117,11 +47,11 @@ export function logRowsOf(
   const rows: LogRow[] = [...groups].map(([key, group]: [string, LogFile[]]): LogRow => {
     const isPeriodic: boolean = key.startsWith("periodic/");
     const sorted: LogFile[] = isPeriodic
-      ? group.toSorted((a: LogFile, b: LogFile) => PERIODIC_ROLES.indexOf(a.role) - PERIODIC_ROLES.indexOf(b.role))
+      ? group.toSorted((a: LogFile, b: LogFile): number => PERIODIC_ROLES.indexOf(a.role) - PERIODIC_ROLES.indexOf(b.role))
       : group;
-    const headers: LogHeader[] = sorted.flatMap((file: LogFile) => headerOf(file) ?? []);
+    const headers: LogHeader[] = sorted.flatMap((file: LogFile): LogHeader | [] => headerOf(file) ?? []);
     const run: WorkflowRun | undefined = runs.get(sorted[0].runId);
-    const headerTarget: LogRowTarget | null = headers.map((header: LogHeader) => parseTarget(header.target)).find((target) => target !== null) ?? null;
+    const headerTarget: LogRowTarget | null = headers.map((header: LogHeader): LogTarget | null => parseTarget(header.target)).find((target: LogTarget | null): boolean => target !== null) ?? null;
     const target: LogRowTarget | null = headerTarget ?? (run === undefined ? null : parseRunTarget(run.display_title));
     const isLatestAttempt: boolean = latest.get(sorted[0].runId)?.attempt === sorted[0].attempt;
     // 다시 돌리는 중인 실행은 앞 시도의 로그만 있어요. 마지막 시도 줄에 머리말의 옛 결과 대신 지금 상태를 보여요
@@ -134,11 +64,11 @@ export function logRowsOf(
       run: run ?? null,
       isLatestAttempt: isLatestAttempt,
       isPeriodic: isPeriodic,
-      started: headers.find((header: LogHeader) => header.started !== "")?.started ?? run?.run_started_at ?? null,
+      started: headers.find((header: LogHeader): boolean => header.started !== "")?.started ?? run?.run_started_at ?? null,
       // 묶은 줄은 실행 하나라 GitHub 실행 상태가 먼저예요. 머리말은 역할마다 따로 써요
       state: isPeriodic || isRerunning ? run ?? stateOfHeader(headers[0] ?? null) : stateOfHeader(headers[0] ?? null) ?? run ?? null,
       target: target,
-      issue: baseIssueOf(headers.find((header: LogHeader) => header.issue !== null) ?? null, target, issueOfPull),
+      issue: baseIssueOf(headers.find((header: LogHeader): boolean => header.issue !== null) ?? null, target, issueOfPull),
     };
   });
   const issueOfPulls: Map<number, number> = new Map(rows.flatMap((row: LogRow): [number, number][] =>
@@ -149,7 +79,20 @@ export function logRowsOf(
 
 /** 실행을 띄운 워크플로의 역할이에요. 착수 워크플로는 착수·지켜보기·정리가 함께 돌아 착수로 봐요. 엔진 워크플로가 아니면 null 이에요. */
 export function roleKeyOfRun(run: WorkflowRun): RoleKey | null {
-  return ROLES.find((role: Role) => run.path.endsWith(`/${role.workflow}`))?.key ?? null;
+  return ROLES.find((role: Role): boolean => run.path.endsWith(`/${role.workflow}`))?.key ?? null;
+}
+
+// 사람이 다시 돌리거나 취소할 수 있는 실행의 워크플로예요. 일꾼·테스터·리뷰어뿐이에요
+const CHANGEABLE_WORKFLOWS: readonly string[] = [EngineWorkflow.WORK, EngineWorkflow.TEST, EngineWorkflow.REVIEW];
+
+/** 일꾼·테스터·리뷰어의 실행인지예요. 이 실행만 목록에서 다시 돌리거나 취소해요. */
+export function isChangeableRun(run: WorkflowRun): boolean {
+  return CHANGEABLE_WORKFLOWS.includes(run.path.slice(run.path.lastIndexOf("/") + 1));
+}
+
+/** 실행 목록을 실행 id 로 찾는 Map 으로 바꿔요. */
+export function mapRunsById(runs: WorkflowRun[]): Map<number, WorkflowRun> {
+  return new Map(runs.map((run: WorkflowRun): [number, WorkflowRun] => [run.id, run]));
 }
 
 /**
@@ -160,13 +103,8 @@ export function roleKeyOfRun(run: WorkflowRun): RoleKey | null {
  * @param mergePeriodic - 참이면 착수 워크플로의 실행을 「주기 점검」 줄로 봐요.
  * @param issueOfPull - PR 번호로 이슈 번호를 찾는 함수.
  */
-export function rowsOfRunsWithoutLog(
-  runs: Iterable<WorkflowRun>,
-  files: readonly LogFile[],
-  mergePeriodic: boolean,
-  issueOfPull: (pullNumber: number) => number | null = (): null => null,
-): LogRow[] {
-  const logged: Set<number> = new Set(files.map((file: LogFile) => file.runId));
+export function rowsOfRunsWithoutLog(runs: Iterable<WorkflowRun>, files: readonly LogFile[], mergePeriodic: boolean, issueOfPull: IssueOfPull = (): null => null): LogRow[] {
+  const logged: Set<number> = new Set(files.map((file: LogFile): number => file.runId));
   return [...runs].flatMap((run: WorkflowRun): LogRow[] => {
     const role: RoleKey | null = roleKeyOfRun(run);
     if (role === null || logged.has(run.id)) {
@@ -191,7 +129,7 @@ export function rowsOfRunsWithoutLog(
 
 /** 로그가 있는 줄과 없는 줄을 최근 실행부터 한 목록으로 놓아요. 같은 실행의 줄은 받은 순서 그대로예요. */
 export function mergeRowsByRun(logRows: readonly LogRow[], runRows: readonly LogRow[]): LogRow[] {
-  return [...logRows, ...runRows].toSorted((left: LogRow, right: LogRow) => right.runId - left.runId);
+  return [...logRows, ...runRows].toSorted((left: LogRow, right: LogRow): number => right.runId - left.runId);
 }
 
 /** 머리말도 GitHub 실행도 못 찾아 시각·상태·대상을 모두 모르는 줄이에요. 목록은 이런 줄을 한 줄로 접어요. */
@@ -205,7 +143,7 @@ function isRowOfTarget(row: LogRow, key: string): boolean {
 }
 
 export function filterRowsByTarget(rows: readonly LogRow[], key: string | null): LogRow[] {
-  return key === null ? [...rows] : rows.filter((row: LogRow) => isRowOfTarget(row, key));
+  return key === null ? [...rows] : rows.filter((row: LogRow): boolean => isRowOfTarget(row, key));
 }
 
 /**
@@ -214,7 +152,7 @@ export function filterRowsByTarget(rows: readonly LogRow[], key: string | null):
  * 어느 이슈의 PR 인지 모르는 줄은 읽어 보지 않아요. 그 이슈와 상관없는 로그 원문을 모두 내려받게 돼요.
  */
 export function rowsMaybeForTarget(rows: readonly LogRow[], key: string | null): LogRow[] {
-  return key === null ? [...rows] : rows.filter((row: LogRow) => row.target === null || isRowOfTarget(row, key));
+  return key === null ? [...rows] : rows.filter((row: LogRow): boolean => row.target === null || isRowOfTarget(row, key));
 }
 
 function startOfDay(date: Date): number {

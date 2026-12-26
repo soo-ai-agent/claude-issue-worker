@@ -1,11 +1,10 @@
 import { expect, test } from "vitest";
 
-import { type Turn, TurnState } from "@/features/workspace/types/workspace";
-import type { WorkflowRun } from "@/types/github";
+import type { Turn } from "@/types/turn";
+import { TurnState } from "@/types/turn-state";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
-import {
-  busyRun, isStoppedTurn, lostRuns, type MarkdownParts, splitFrontmatter, turnMarkdown, workspaceProblem,
-} from "./workspace";
+import { busyRun, isStoppedTurn, lostRuns, turnMarkdown, workspaceProblem } from "./workspace";
 
 function run(displayTitle: string, status: string, id: number = 1, updatedAt: string = "2026-01-01T00:05:00Z"): WorkflowRun {
   return {
@@ -64,12 +63,4 @@ test("초안 꼬리표를 구분선과 이름표로 바꾼다", () => {
   expect(turnMarkdown(text)).toBe("설명이에요.\n\n\n---\n\n**이슈 초안**\n\n\n# 제목\n## 목표\n- 하나\n\n\n---\n\n\n끝");
   expect(turnMarkdown("<current-issue>\n# 지금\n</current-issue>")).toContain("**지금 이슈 내용**");
   expect(turnMarkdown("`<issue>` 는 그대로")).toBe("`<issue>` 는 그대로");
-});
-
-test("머리말을 떼어 key, value 로 읽는다", () => {
-  const parts: MarkdownParts = splitFrontmatter("---\nname: claude-issue\ndescription: \"이슈로 올려요\"\n---\n# 본문\n");
-  expect(parts.properties).toEqual([["name", "claude-issue"], ["description", "이슈로 올려요"]]);
-  expect(parts.body).toBe("# 본문\n");
-  expect(splitFrontmatter("# 머리말 없음").properties).toEqual([]);
-  expect(splitFrontmatter("---\ndescription: >\n  여러 줄\n  설명\n---\n").properties).toEqual([["description", "여러 줄 설명"]]);
 });

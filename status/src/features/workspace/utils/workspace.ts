@@ -1,12 +1,11 @@
-import { LOG_BRANCH } from "@/api/workspace";
-import { RELOAD_INTERVAL_MS } from "@/config/dashboard";
-import { type Turn, TurnState, type Workspace } from "@/features/workspace/types/workspace";
-import type { WorkflowRun } from "@/types/github";
+import { LOG_BRANCH } from "@/lib/github/workspace";
+import { FINISHED_GRACE_MS, STALE_TURN_MS } from "@/config/refresh-interval";
+import type { Thread } from "@/types/thread";
+import type { Turn } from "@/types/turn";
+import { TurnState } from "@/types/turn-state";
+import type { Workspace } from "@/types/workspace";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
-// 잡 시간 제한(30분)이 지나도 「하는 중」인 차례는 실행이 멈춘 것이다
-const STALE_TURN_MS: number = 35 * 60 * 1000;
-// 대화와 실행 목록은 따로 다시 읽는다. 실행이 끝난 직후엔 마지막 기록이 아직 안 읽혔을 수 있어 한 번 더 읽을 만큼 기다린다
-const FINISHED_GRACE_MS: number = 2 * RELOAD_INTERVAL_MS;
 // 실행 이름(run-name)과 기록 폴더에 들어가므로 영문 소문자, 숫자, - 만 쓴다
 const NAME_PATTERN: RegExp = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
@@ -45,7 +44,7 @@ function isRunOf(run: WorkflowRun, workspaceName: string): boolean {
  * threadId 를 주면 그 대화의 실행만 봅니다. 실행이 첫 차례를 남기기 전에도 바쁨을 알 수 있습니다.
  */
 export function busyRun(runs: readonly WorkflowRun[], workspaceName: string, threadId?: string): WorkflowRun | null {
-  return runs.find((run: WorkflowRun) => run.status !== "completed" && (threadId === undefined
+  return runs.find((run: WorkflowRun): boolean => run.status !== "completed" && (threadId === undefined
     ? isRunOf(run, workspaceName)
     : run.display_title === `claude-workspace ${workspaceName}/${threadId}`)) ?? null;
 }
@@ -59,19 +58,25 @@ export function isStoppedTurn(turn: Turn, runs: readonly WorkflowRun[], now: num
   if (turn.state !== TurnState.RUNNING) {
     return false;
   }
-  const run: WorkflowRun | undefined = runs.find((found: WorkflowRun) => found.id === turn.run);
+  const run: WorkflowRun | undefined = runs.find((found: WorkflowRun): boolean => found.id === turn.run);
   if (run === undefined) {
     return now - Date.parse(turn.at) > STALE_TURN_MS;
   }
   return run.status === "completed" && now - Date.parse(run.updated_at) > FINISHED_GRACE_MS;
 }
 
+/** 대화 가운데 지금 답하는 중인 것이 있는지 봅니다. 실행이 죽어 멈춘 차례는 기다리지 않습니다. */
+export function hasRunningThread(threads: readonly Thread[], runs: readonly WorkflowRun[], now: number): boolean {
+  return threads.some((thread: Thread): boolean => {
+    const last: Turn | undefined = thread.turns.at(-1);
+    return last !== undefined && last.state === TurnState.RUNNING && !isStoppedTurn(last, runs, now);
+  });
+}
+
 /** 이 대화의 끝난 실행 가운데 차례를 하나도 남기지 못한 것입니다. 역할이 첫 기록 전에 멈췄습니다. */
-export function lostRuns(
-  runs: readonly WorkflowRun[], workspaceName: string, threadId: string, turns: readonly Turn[],
-): WorkflowRun[] {
-  return runs.filter((run: WorkflowRun) => run.display_title === `claude-workspace ${workspaceName}/${threadId}`
-    && run.status === "completed" && !turns.some((turn: Turn) => turn.run === run.id));
+export function lostRuns(runs: readonly WorkflowRun[], workspaceName: string, threadId: string, turns: readonly Turn[]): WorkflowRun[] {
+  return runs.filter((run: WorkflowRun): boolean => run.display_title === `claude-workspace ${workspaceName}/${threadId}`
+    && run.status === "completed" && !turns.some((turn: Turn): boolean => turn.run === run.id));
 }
 
 /** 새 대화 id 입니다. 시각을 36진수로 써서 짧고 순서대로 늘어섭니다. */
@@ -96,34 +101,4 @@ export function turnMarkdown(text: string): string {
   return text.replace(DRAFT_TAG_PATTERN, (_whole: string, closing: string, tag: string): string => (
     closing === "/" ? "\n\n---\n\n" : `\n\n---\n\n**${DRAFT_LABELS[tag]}**\n\n`
   ));
-}
-
-/** 마크다운 파일 맨 앞의 머리말(--- 사이 key: value)과 본문입니다. */
-export interface MarkdownParts {
-  readonly properties: readonly (readonly [string, string])[];
-  readonly body: string;
-}
-
-/**
- * 마크다운 파일에서 머리말을 떼어 냅니다. 머리말이 없으면 properties 가 비어 있습니다.
- * 한 줄 key: value 만 읽고, 여러 줄 값은 이어 붙입니다.
- */
-export function splitFrontmatter(text: string): MarkdownParts {
-  const match: RegExpMatchArray | null = text.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
-  if (match === null) {
-    return { properties: [], body: text };
-  }
-  const properties: [string, string][] = [];
-  for (const line of match[1].split(/\r?\n/)) {
-    const pair: RegExpMatchArray | null = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
-    if (pair !== null) {
-      // > 나 | 는 다음 줄부터 값이 이어진다는 YAML 표시라 값에서 뺀다
-      const value: string = /^[>|][-+]?$/.test(pair[2].trim()) ? "" : pair[2].trim().replace(/^["']|["']$/g, "");
-      properties.push([pair[1], value]);
-    } else if (properties.length > 0 && line.trim() !== "") {
-      const last: [string, string] = properties[properties.length - 1];
-      last[1] = `${last[1]} ${line.trim().replace(/^-\s+/, "")}`.trim();
-    }
-  }
-  return { properties: properties, body: text.slice(match[0].length) };
 }

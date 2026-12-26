@@ -1,5 +1,11 @@
-import { ImpactCoverage, type ImpactHop } from "@/features/impact/types/impact";
-import type { ImportGraph, RingDot, RingLayout, RingLine, Spread, SpreadFile } from "@/features/impact/types/import-graph";
+import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
+import type { ImpactHop } from "@/features/impact/types/impact-hop";
+import type { ImportGraph } from "@/features/impact/types/import-graph";
+import type { RingDot } from "@/features/impact/types/ring-dot";
+import type { RingLayout } from "@/features/impact/types/ring-layout";
+import type { RingLine } from "@/features/impact/types/ring-line";
+import type { Spread } from "@/features/impact/types/spread";
+import type { SpreadFile } from "@/features/impact/types/spread-file";
 
 type Json = Record<string, unknown>;
 
@@ -20,7 +26,7 @@ function isCount(value: unknown): value is number {
 // 0 이상 size 미만의 번호가 겹치지 않고 든 목록인지
 function isIndexList(value: unknown, size: number): value is number[] {
   return Array.isArray(value) && value.length <= size && new Set(value).size === value.length
-    && value.every((item: unknown) => isCount(item) && item < size);
+    && value.every((item: unknown): boolean => isCount(item) && item < size);
 }
 
 /**
@@ -41,7 +47,7 @@ export function importGraphOf(value: unknown): ImportGraph | null {
   }
   const files: unknown = json.files;
   if (!Array.isArray(files) || files.length > MAX_FILES || new Set(files).size !== files.length
-    || !files.every((file: unknown) => typeof file === "string" && file !== "" && file.length <= MAX_PATH_LENGTH)) {
+    || !files.every((file: unknown): boolean => typeof file === "string" && file !== "" && file.length <= MAX_PATH_LENGTH)) {
     return null;
   }
   const size: number = files.length;
@@ -51,7 +57,7 @@ export function importGraphOf(value: unknown): ImportGraph | null {
   }
   const unresolved: unknown = json.unresolved;
   if (!isIndexList(json.tests, size) || !isIndexList(json.ambient, size) || !Array.isArray(unresolved) || unresolved.length > size
-    || !unresolved.every((pair: unknown) => Array.isArray(pair) && pair.length === 2 && isCount(pair[0]) && pair[0] < size && isCount(pair[1]))
+    || !unresolved.every((pair: unknown): boolean => Array.isArray(pair) && pair.length === 2 && isCount(pair[0]) && pair[0] < size && isCount(pair[1]))
     || ![json.hidden, json.brokenConfigs, json.unparsed].every(isCount)) {
     return null;
   }
@@ -87,12 +93,12 @@ export function importGraphOfText(text: string): ImportGraph | null {
  * @param paths - 출발 파일(고치는 파일)들.
  */
 export function spreadFrom(graph: ImportGraph, paths: readonly string[]): Spread {
-  const indexOf: Map<string, number> = new Map(graph.files.map((file: string, index: number) => [file, index]));
+  const indexOf: Map<string, number> = new Map(graph.files.map((file: string, index: number): [string, number] => [file, index]));
   const inputs: string[] = [...new Set(paths)];
-  const starts: string[] = inputs.filter((path: string) => indexOf.has(path));
-  const unknown: string[] = inputs.filter((path: string) => !indexOf.has(path));
-  const docs: string[] = unknown.filter((path: string) => DOC.test(path));
-  const seen: Set<number> = new Set(starts.map((path: string) => indexOf.get(path) as number));
+  const starts: string[] = inputs.filter((path: string): boolean => indexOf.has(path));
+  const unknown: string[] = inputs.filter((path: string): boolean => !indexOf.has(path));
+  const docs: string[] = unknown.filter((path: string): boolean => DOC.test(path));
+  const seen: Set<number> = new Set(starts.map((path: string): number => indexOf.get(path) as number));
   const files: SpreadFile[] = [];
   const hops: ImpactHop[] = [];
   let front: number[] = [...seen];
@@ -108,11 +114,11 @@ export function spreadFrom(graph: ImportGraph, paths: readonly string[]): Spread
       }
     }
     // 번호는 엔진이 경로순으로 매겼다
-    front = [...next.keys()].sort((left: number, right: number) => left - right);
+    front = [...next.keys()].sort((left: number, right: number): number => left - right);
     if (front.length === 0) {
       break;
     }
-    const tests: number = front.filter((file: number) => graph.tests.has(file)).length;
+    const tests: number = front.filter((file: number): boolean => graph.tests.has(file)).length;
     total += front.length;
     hops.push({ hop: hop, files: front.length, tests: tests, total: total });
     files.push(...front.map((file: number): SpreadFile => (
@@ -123,7 +129,7 @@ export function spreadFrom(graph: ImportGraph, paths: readonly string[]): Spread
   const reasons: string[] = [];
   const count = (isMatch: (path: string) => boolean): number => starts.filter(isMatch).length;
   // 표에 없는 까닭은 파일마다 다르다. JS/TS 파일이면 표가 놓친 것이고(표를 만든 뒤에 생겼거나 이름 때문에 싣지 못함), 문서는 엔진처럼 따지지 않는다
-  const missed: number = unknown.filter((path: string) => CODE.test(path)).length;
+  const missed: number = unknown.filter((path: string): boolean => CODE.test(path)).length;
   const other: number = unknown.length - docs.length - missed;
   if (missed > 0) {
     reasons.push(`파일 ${missed}개는 표에 없어 알 수 없어요. 표를 만든 뒤에 생겼거나 표에 싣지 못한 파일이에요.`);
@@ -131,15 +137,15 @@ export function spreadFrom(graph: ImportGraph, paths: readonly string[]): Spread
   if (other > 0) {
     reasons.push(`파일 ${other}개는 표에 없어 알 수 없어요. JS/TS 파일이 아니고, import 로 가져다 쓰는 파일도 찾지 못했어요.`);
   }
-  const foreign: number = count((path: string) => !CODE.test(path));
+  const foreign: number = count((path: string): boolean => !CODE.test(path));
   if (foreign > 0) {
     reasons.push(`JS/TS 가 아닌 파일 ${foreign}개는 import 로 이어진 곳만 따라갔어요.`);
   }
-  const ambient: number = count((path: string) => graph.ambient.has(indexOf.get(path) as number));
+  const ambient: number = count((path: string): boolean => graph.ambient.has(indexOf.get(path) as number));
   if (ambient > 0) {
     reasons.push(`파일 ${ambient}개는 전역 선언이라 import 하지 않아도 쓰일 수 있어요.`);
   }
-  if (inputs.some((path: string) => CONFIG.test(path))) {
+  if (inputs.some((path: string): boolean => CONFIG.test(path))) {
     reasons.push("import 를 푸는 설정 파일(tsconfig, jsconfig, package.json)이라 어디까지 닿는지 알 수 없어요.");
   }
   if (graph.brokenConfigs > 0) {
@@ -166,7 +172,7 @@ export function spreadFrom(graph: ImportGraph, paths: readonly string[]): Spread
     files: files,
     hops: hops,
     total: total,
-    tests: files.filter((file: SpreadFile) => file.test).length,
+    tests: files.filter((file: SpreadFile): boolean => file.test).length,
     coverage: reasons.length > 0 ? ImpactCoverage.PARTIAL : ImpactCoverage.COMPLETE,
     reasons: reasons,
   };
@@ -215,15 +221,15 @@ export function layoutRings(spread: Spread, maxDots: number): RingLayout {
   function place(paths: readonly { path: string; test: boolean; via?: string }[], hop: number, least: number): number {
     const radius: number = paths.length === 1 && hop === 0 ? 0 : Math.max(least, (paths.length * DOT_SPACING) / (2 * Math.PI));
     // 위(12시)에서 시작한다. 반 칸 밀어 단계 이름표(12시)와 겹치지 않게 한다
-    const even: number[] = paths.map((_, index: number) => (2 * Math.PI * (index + 0.5)) / paths.length - Math.PI / 2);
+    const even: number[] = paths.map((_, index: number): number => (2 * Math.PI * (index + 0.5)) / paths.length - Math.PI / 2);
     const gap: number = DOT_SPACING / radius;
     // 같은 파일을 거친 것끼리는 그 파일의 각도를 가운데에 두고 양옆으로 벌린다
-    const wanted: number[] = paths.map((file, index: number) => {
-      const siblings: number[] = paths.flatMap((other, at: number) => (other.via === file.via ? [at] : []));
+    const wanted: number[] = paths.map((file, index: number): number => {
+      const siblings: number[] = paths.flatMap((other, at: number): number[] => (other.via === file.via ? [at] : []));
       return (angleOf.get(file.via ?? "") ?? 0) + (index - (siblings[0] + siblings[siblings.length - 1]) / 2) * gap;
     });
     const angles: number[] = hop < 2 ? even : spreadAngles(wanted, gap);
-    paths.forEach((file: { path: string; test: boolean }, index: number) => {
+    paths.forEach((file: { path: string; test: boolean }, index: number): void => {
       angleOf.set(file.path, angles[index]);
       dots.push({ path: file.path, hop: hop, test: file.test, x: radius * Math.cos(angles[index]), y: radius * Math.sin(angles[index]) });
     });
@@ -232,15 +238,15 @@ export function layoutRings(spread: Spread, maxDots: number): RingLayout {
   let radius: number = place(spread.starts.map((path: string) => ({ path: path, test: false })), 0, 48);
   for (const hop of spread.hops) {
     // 거쳐 온 파일의 각도순. 같은 파일을 거친 것끼리 모인다
-    const ring: SpreadFile[] = drawn.filter((file: SpreadFile) => file.hop === hop.hop)
-      .sort((left: SpreadFile, right: SpreadFile) => (angleOf.get(left.via) ?? 0) - (angleOf.get(right.via) ?? 0));
+    const ring: SpreadFile[] = drawn.filter((file: SpreadFile): boolean => file.hop === hop.hop)
+      .sort((left: SpreadFile, right: SpreadFile): number => (angleOf.get(left.via) ?? 0) - (angleOf.get(right.via) ?? 0));
     if (ring.length === 0) {
       break;
     }
     radius = place(ring, hop.hop, radius + RING_STEP);
     rings.push({ hop: hop.hop, radius: radius });
   }
-  const at: Map<string, RingDot> = new Map(dots.map((dot: RingDot) => [dot.path, dot]));
+  const at: Map<string, RingDot> = new Map(dots.map((dot: RingDot): [string, RingDot] => [dot.path, dot]));
   const lines: RingLine[] = drawn.flatMap((file: SpreadFile): RingLine[] => {
     const from: RingDot | undefined = at.get(file.via);
     const to: RingDot | undefined = at.get(file.path);
@@ -254,6 +260,6 @@ export function layoutRings(spread: Spread, maxDots: number): RingLayout {
     rings: rings,
     half: radius + PADDING,
     omitted: spread.files.length - drawn.length,
-    omittedFrom: firstOmitted === undefined ? null : { hop: firstOmitted.hop, isPartial: drawn.some((file: SpreadFile) => file.hop === firstOmitted.hop) },
+    omittedFrom: firstOmitted === undefined ? null : { hop: firstOmitted.hop, isPartial: drawn.some((file: SpreadFile): boolean => file.hop === firstOmitted.hop) },
   };
 }

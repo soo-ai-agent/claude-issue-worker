@@ -1,3 +1,5 @@
+import type { RepoSurvey } from "@/types/repo-survey";
+
 /** 테스터 설정 세 칸입니다. 이름은 설정 파일(.github/claude.yml)에 적히는 이름이에요. */
 export interface TesterValues {
   readonly CLAUDE_TEST_COMMAND: string;
@@ -12,12 +14,6 @@ export const TESTER_SETTING_ROWS: readonly (readonly [keyof TesterValues, string
   ["CLAUDE_TEST_PATHS", "테스트 경로", true],
   ["CLAUDE_TEST_CAPTURE_DIR", "캡처 폴더", false],
 ];
-
-/** 저장소 기본 브랜치에서 읽은 것입니다. manifest 는 맨 위 package.json(없으면 pyproject.toml)의 글이에요. */
-export interface RepoSurvey {
-  readonly paths: readonly string[];
-  readonly manifest: string | null;
-}
 
 /** 버튼 한 번으로 채울 값 한 벌입니다. */
 export interface SetupOption {
@@ -76,8 +72,8 @@ function isTestFile(path: string): boolean {
  * @param patterns - 띄어쓰기로 나눈 무늬(CLAUDE_TEST_PATHS).
  */
 export function matchesTestPaths(path: string, patterns: string): boolean {
-  return patterns.split(/\s+/).filter(Boolean).some((pattern: string) => (
-    new RegExp(`^${pattern.split("*").map((part: string) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`).test(path)
+  return patterns.split(/\s+/).filter(Boolean).some((pattern: string): boolean => (
+    new RegExp(`^${pattern.split("*").map((part: string): string => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`).test(path)
   ));
 }
 
@@ -90,18 +86,18 @@ export function matchesTestPaths(path: string, patterns: string): boolean {
 export function testPathsOf(paths: readonly string[]): string {
   const tests: string[] = paths.filter(isTestFile);
   const folders: string[] = [
-    ...["tests", "test", "e2e"].filter((folder: string) => tests.some((path: string) => folderOf(path) === folder)).map((folder: string) => `${folder}/*`),
-    ...(tests.some((path: string) => path.startsWith("__tests__/")) ? ["__tests__/*"] : []),
-    ...(tests.some((path: string) => path.includes("/__tests__/")) ? ["*/__tests__/*"] : []),
+    ...["tests", "test", "e2e"].filter((folder: string): boolean => tests.some((path: string): boolean => folderOf(path) === folder)).map((folder: string): string => `${folder}/*`),
+    ...(tests.some((path: string): boolean => path.startsWith("__tests__/")) ? ["__tests__/*"] : []),
+    ...(tests.some((path: string): boolean => path.includes("/__tests__/")) ? ["*/__tests__/*"] : []),
   ];
   // 폴더 무늬에 안 걸리는 낱개 테스트 파일
-  const loose: string[] = tests.filter((path: string) => !matchesTestPaths(path, folders.join(" ")));
+  const loose: string[] = tests.filter((path: string): boolean => !matchesTestPaths(path, folders.join(" ")));
   const files: string[] = [
-    ...(loose.some((path: string) => /\.test\.[^./]+$/.test(path)) ? ["*.test.*"] : []),
-    ...(loose.some((path: string) => /\.spec\.[^./]+$/.test(path)) ? ["*.spec.*"] : []),
-    ...(loose.some((path: string) => /_test\.[^./]+$/.test(path)) ? ["*_test.*"] : []),
-    ...(loose.some((path: string) => /^test_.*\.py$/.test(path)) ? ["test_*.py"] : []),
-    ...(loose.some((path: string) => /\/test_[^/]*\.py$/.test(path)) ? ["*/test_*.py"] : []),
+    ...(loose.some((path: string): boolean => /\.test\.[^./]+$/.test(path)) ? ["*.test.*"] : []),
+    ...(loose.some((path: string): boolean => /\.spec\.[^./]+$/.test(path)) ? ["*.spec.*"] : []),
+    ...(loose.some((path: string): boolean => /_test\.[^./]+$/.test(path)) ? ["*_test.*"] : []),
+    ...(loose.some((path: string): boolean => /^test_.*\.py$/.test(path)) ? ["test_*.py"] : []),
+    ...(loose.some((path: string): boolean => /\/test_[^/]*\.py$/.test(path)) ? ["*/test_*.py"] : []),
   ];
   return [...folders, ...files].join(" ");
 }
@@ -117,14 +113,6 @@ export function isSameSetting(name: keyof TesterValues, left: string, right: str
   }
   const patterns = (text: string): string => text.replace(/\*+/g, "*").split(/\s+/).filter(Boolean).sort().join(" ");
   return patterns(left) === patterns(right);
-}
-
-/** 더 읽을 파일 하나를 고릅니다. 요청을 한 번만 쓰려고 package.json 이 있으면 그것만 읽어요. */
-export function manifestPathOf(paths: readonly string[]): string | null {
-  if (paths.includes("package.json")) {
-    return "package.json";
-  }
-  return paths.includes("pyproject.toml") ? "pyproject.toml" : null;
 }
 
 interface PackageFacts {
@@ -159,7 +147,7 @@ function unittestStartOf(paths: readonly string[]): string | null {
   if (folders.length === 0) {
     return NEW_TEST_FOLDER;
   }
-  const isFound: boolean = folders.length === 1 && ["", "tests", "test"].includes(folders[0]) && tests.every((path: string) => baseName(path).startsWith("test_"));
+  const isFound: boolean = folders.length === 1 && ["", "tests", "test"].includes(folders[0]) && tests.every((path: string): boolean => baseName(path).startsWith("test_"));
   return isFound ? folders[0] : null;
 }
 
@@ -173,8 +161,8 @@ function unittestStartOf(paths: readonly string[]): string | null {
  * @param survey - 저장소에서 읽은 것. 읽지 못했으면(오류, 너무 큰 저장소) null 입니다.
  */
 export function adviseSetup(survey: RepoSurvey | null): SetupAdvice {
-  const paths: readonly string[] = (survey?.paths ?? []).filter((path: string) => (
-    !path.split("/").some((folder: string) => SKIPPED_FOLDERS.includes(folder))
+  const paths: readonly string[] = (survey?.paths ?? []).filter((path: string): boolean => (
+    !path.split("/").some((folder: string): boolean => SKIPPED_FOLDERS.includes(folder))
   ));
   const manifest: string | null = survey?.manifest ?? null;
   const found: string = testPathsOf(paths);
@@ -226,7 +214,7 @@ export function adviseSetup(survey: RepoSurvey | null): SetupAdvice {
     commandHint: `${pipHint}pytest 라는 도구로 테스트를 돌려요`,
     values: { CLAUDE_TEST_COMMAND: `${pipInstall}python3 -B -m pytest -p no:cacheprovider`, CLAUDE_TEST_PATHS: testPaths },
   };
-  const matched: string[] = paths.filter((path: string) => matchesTestPaths(path, testPaths));
+  const matched: string[] = paths.filter((path: string): boolean => matchesTestPaths(path, testPaths));
   const choose = (notes: readonly string[]): SetupAdvice => ({
     project: null,
     evidence: [],
@@ -237,12 +225,12 @@ export function adviseSetup(survey: RepoSurvey | null): SetupAdvice {
   });
 
   if (paths.includes("package.json")) {
-    const otherTool: string | undefined = OTHER_NODE_TOOLS.find((name: string) => paths.includes(name));
-    if (otherTool !== undefined) {
+    const hasOtherTool: boolean = OTHER_NODE_TOOLS.some((name: string): boolean => paths.includes(name));
+    if (hasOtherTool) {
       return choose(["npm 이 아닌 도구(pnpm, yarn 같은 것)를 쓰는 저장소라 자동으로 고르지 못했어요. 아래 칸에 직접 적어야 할 수 있어요."]);
     }
-    const playwright: string | undefined = paths.find((path: string) => /^playwright\.config\.[a-z]+$/.test(path));
-    const options: SetupOption[] = playwright === undefined
+    const playwright: string | null = paths.find((path: string): boolean => /^playwright\.config\.[a-z]+$/.test(path)) ?? null;
+    const options: SetupOption[] = playwright === null
       ? (facts.hasTestScript ? [node] : [])
       : (facts.hasTestScript ? [both, node] : [screen]);
     const noScript: string[] = facts.hasTestScript ? [] : ["package.json 에 test 스크립트가 없어요. 테스트를 돌리는 방법이 아직 정해지지 않았다는 뜻이에요."];
@@ -251,21 +239,21 @@ export function adviseSetup(survey: RepoSurvey | null): SetupAdvice {
     }
     return {
       project: "JavaScript(Node)",
-      evidence: ["package.json", "package-lock.json", "npm-shrinkwrap.json", ...(playwright === undefined ? [] : [playwright])].filter((name: string) => paths.includes(name)),
+      evidence: ["package.json", "package-lock.json", "npm-shrinkwrap.json", ...(playwright === null ? [] : [playwright])].filter((name: string): boolean => paths.includes(name)),
       notes: [...noScript, ...noTests],
       options: options,
       matched: matched,
     };
   }
-  if (PYTHON_FILES.some((name: string) => paths.includes(name)) || paths.some(isPythonTest)) {
-    const pytestFiles: string[] = [...new Set(paths.map(baseName).filter((name: string) => name === "pytest.ini" || name === "conftest.py"))];
+  if (PYTHON_FILES.some((name: string): boolean => paths.includes(name)) || paths.some(isPythonTest)) {
+    const pytestFiles: string[] = [...new Set(paths.map(baseName).filter((name: string): boolean => name === "pytest.ini" || name === "conftest.py"))];
     const usesPytest: boolean = pytestFiles.length > 0 || /^\s*\[tool\.pytest/m.test(manifest ?? "");
     if (!usesPytest && start === null) {
       return choose(["파이썬 테스트가 여러 폴더에 있어서 자동으로 고르지 못했어요. 파이썬 기본 도구는 맨 위나 tests 폴더 바로 아래의 테스트만 찾아요."]);
     }
     return {
       project: "Python",
-      evidence: [...PYTHON_FILES.filter((name: string) => paths.includes(name)), ...pytestFiles],
+      evidence: [...PYTHON_FILES.filter((name: string): boolean => paths.includes(name)), ...pytestFiles],
       notes: noTests,
       options: [usesPytest ? pytest : unittest],
       matched: matched,

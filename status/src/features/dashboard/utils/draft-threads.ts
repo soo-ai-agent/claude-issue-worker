@@ -1,10 +1,12 @@
 import { doneChecklist } from "@/features/dashboard/utils/checklist";
 import { draftOfReply, type IssueDraft, spokenPart } from "@/features/dashboard/utils/issue-draft";
-import { type Thread, type Turn, TurnState } from "@/features/workspace/types/workspace";
-import { busyRun, isStoppedTurn } from "@/features/workspace/utils/workspace";
-import { ISSUE_DRAFT_WORKSPACE, NEW_ISSUE_PATH } from "@/config/dashboard";
-import type { WorkflowRun } from "@/types/github";
+import { busyDraftRun, isAnsweringDraft } from "@/features/dashboard/utils/draft-run";
+import { NEW_ISSUE_PATH } from "@/config/paths";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 import { StatusTone } from "@/types/status-tone";
+import type { Thread } from "@/types/thread";
+import type { Turn } from "@/types/turn";
+import { TurnState } from "@/types/turn-state";
 
 /** 이슈 초안 대화가 어디까지 왔는지입니다. */
 export enum DraftState {
@@ -54,12 +56,11 @@ export interface DraftSummary {
 export function summarizeDraft(thread: Thread, runs: readonly WorkflowRun[], now: number): DraftSummary {
   const last: Turn | undefined = thread.turns.at(-1);
   const draft: IssueDraft | undefined = thread.turns
-    .map((turn: Turn) => draftOfReply(turn.reply))
+    .map((turn: Turn): IssueDraft | null => draftOfReply(turn.reply))
     .filter((found: IssueDraft | null): found is IssueDraft => found !== null)
     .at(-1);
   const checklist: number = draft === undefined ? 0 : doneChecklist(draft.body).length;
-  const isAnswering: boolean = busyRun(runs, ISSUE_DRAFT_WORKSPACE, thread.id) !== null
-    || last !== undefined && last.state === TurnState.RUNNING && !isStoppedTurn(last, runs, now);
+  const isAnswering: boolean = busyDraftRun(runs, thread.id) !== null || isAnsweringDraft(thread.turns, runs, now);
   const isStopped: boolean = last !== undefined && last.state !== TurnState.DONE;
   const state: DraftState = isAnswering ? DraftState.ANSWERING
     : thread.issue !== undefined ? DraftState.FILED
@@ -80,7 +81,22 @@ export function summarizeDraft(thread: Thread, runs: readonly WorkflowRun[], now
 /** 차례가 있는 대화만 최근 순으로 요약합니다. */
 export function summarizeDrafts(threads: readonly Thread[], runs: readonly WorkflowRun[], now: number): DraftSummary[] {
   return threads
-    .filter((thread: Thread) => thread.turns.length > 0)
-    .map((thread: Thread) => summarizeDraft(thread, runs, now))
-    .sort((a: DraftSummary, b: DraftSummary) => b.lastAt.localeCompare(a.lastAt));
+    .filter((thread: Thread): boolean => thread.turns.length > 0)
+    .map((thread: Thread): DraftSummary => summarizeDraft(thread, runs, now))
+    .toSorted((a: DraftSummary, b: DraftSummary): number => b.lastAt.localeCompare(a.lastAt));
+}
+
+/** 초안 대화 목록에서 고를 수 있는 보기입니다. */
+export enum DraftFilter {
+  OPEN = "open",
+  FILED = "filed",
+  ALL = "all",
+}
+
+/** 이 보기에 드는 대화만 고릅니다. */
+export function filterDrafts(summaries: readonly DraftSummary[], filter: DraftFilter): DraftSummary[] {
+  if (filter === DraftFilter.ALL) {
+    return [...summaries];
+  }
+  return summaries.filter((summary: DraftSummary): boolean => (summary.state === DraftState.FILED) === (filter === DraftFilter.FILED));
 }

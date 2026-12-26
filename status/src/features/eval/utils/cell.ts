@@ -1,4 +1,7 @@
-import { CellChange, ColumnKind, type MatrixCell, type MatrixColumn } from "@/features/eval/types/eval";
+import { CellChange } from "@/features/eval/types/cell-change";
+import { ColumnKind } from "@/features/eval/types/column-kind";
+import type { MatrixCell } from "@/features/eval/types/matrix-cell";
+import type { MatrixColumn } from "@/features/eval/types/matrix-column";
 import { gradeOf } from "@/features/eval/utils/compare";
 import { GRADE_LABELS, criterionLabelOf } from "@/features/eval/utils/eval";
 

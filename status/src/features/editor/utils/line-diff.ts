@@ -101,8 +101,8 @@ const linesOf = (text: string): string[] => (text === "" ? [] : text.replace(/\n
 export function diffLines(before: string, after: string, context: number = 3): LineDiff {
   const ops: Op[] = opsOf(linesOf(before), linesOf(after));
   // 바뀐 줄에서 context 안에 있는 줄만 남긴다
-  const keep: boolean[] = ops.map(() => false);
-  ops.forEach((op: Op, index: number) => {
+  const keep: boolean[] = ops.map((): boolean => false);
+  ops.forEach((op: Op, index: number): void => {
     if (op.kind !== "ctx") {
       for (let near: number = Math.max(0, index - context); near <= Math.min(ops.length - 1, index + context); near += 1) {
         keep[near] = true;
@@ -112,7 +112,7 @@ export function diffLines(before: string, after: string, context: number = 3): L
   const rows: DiffRow[] = [];
   let oldLine: number = 1;
   let newLine: number = 1;
-  ops.forEach((op: Op, index: number) => {
+  ops.forEach((op: Op, index: number): void => {
     if (keep[index]) {
       if (index === 0 || !keep[index - 1]) {
         rows.push({ kind: "hunk", text: `@@ 원본 ${oldLine}번째 줄 · 고친 뒤 ${newLine}번째 줄 @@`, line: null });
@@ -125,7 +125,7 @@ export function diffLines(before: string, after: string, context: number = 3): L
   });
   return {
     rows: rows,
-    added: ops.filter((op: Op) => op.kind === "add").length,
-    removed: ops.filter((op: Op) => op.kind === "del").length,
+    added: ops.filter((op: Op): boolean => op.kind === "add").length,
+    removed: ops.filter((op: Op): boolean => op.kind === "del").length,
   };
 }

@@ -1,5 +1,8 @@
-import type { IssueCard } from "@/features/dashboard/types/stage";
-import { Actor, type TimelineEvent, type TimelineLane, TimeUnit } from "@/features/dashboard/types/timeline-event";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
+import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
+import { TimeUnit } from "@/features/dashboard/types/time-unit";
+import { Actor } from "@/features/dashboard/types/actor";
 import { clockText } from "@/utils/time";
 
 const HOUR_MS: number = 3600000;
@@ -79,7 +82,7 @@ function cardOfNumber(cards: readonly IssueCard[], numberText: string): IssueCar
  * @returns 먼저 시작한 줄부터. 카드가 없는 번호는 번호로, 번호 없는 기록은 "엔진" 으로 줄을 만듭니다.
  */
 export function timelineLanes(events: readonly TimelineEvent[], cards: readonly IssueCard[]): TimelineLane[] {
-  const oldestFirst: TimelineEvent[] = events.toSorted((left: TimelineEvent, right: TimelineEvent) =>
+  const oldestFirst: TimelineEvent[] = events.toSorted((left: TimelineEvent, right: TimelineEvent): number =>
     left.at.localeCompare(right.at));
   const lanes: Map<string, TimelineLane> = new Map();
   for (const event of oldestFirst) {
@@ -109,7 +112,7 @@ export function laneKeyText(lane: TimelineLane): string {
   if (lane.card !== null || !lane.key.startsWith("#")) {
     return lane.key;
   }
-  const isPullRequest: boolean = lane.events.some((event: TimelineEvent) => PULL_URL.test(event.url));
+  const isPullRequest: boolean = lane.events.some((event: TimelineEvent): boolean => PULL_URL.test(event.url));
   return isPullRequest ? `PR ${lane.key}` : lane.key;
 }
 

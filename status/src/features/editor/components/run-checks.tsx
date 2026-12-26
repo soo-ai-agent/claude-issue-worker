@@ -2,17 +2,18 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import type { JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { Button } from "@/components/ui/button";
 import { REPOSITORY } from "@/config/dashboard";
 import { EngineWorkflow } from "@/config/engine";
-import { useStartTest } from "@/features/tests/hooks/use-start-test";
-import { isNotFound } from "@/lib/error";
-import styles from "@styles/features/editor/components/run-checks.module.css";
+import { useStartTest } from "@/features/editor/hooks/use-start-test";
+import { isNotFound } from "@/lib/error-message";
+import styles from "./run-checks.module.css";
 
 /**
  * PR 의 테스트와 리뷰를 다시 돌리는 버튼입니다. 「E2E 테스트」 화면과 같은 길(claude-test 워크플로 띄우기)을 써요.
  * 테스터가 통과하면 엔진이 리뷰어를 이어서 띄워요(test/test 의 start_reviewer).
  */
-export function RunChecks({ pr, label }: { pr: number; label: string }): JSX.Element {
+export function RunChecks({pr, label}: { pr: number; label: string }): JSX.Element {
   const start: UseMutationResult<void, Error, number> = useStartTest();
   // 워크플로 파일이 없으면 GitHub 이 404 로 답한다
   const hasNoTester: boolean = isNotFound(start.error);
@@ -22,12 +23,12 @@ export function RunChecks({ pr, label }: { pr: number; label: string }): JSX.Ele
       <p className={styles.before}>
         테스터가 이 PR 에 테스트를 더해 돌리고, 통과하면 리뷰로 넘어가요. 자동 병합을 켜 두었다면 병합까지 될 수 있어요.
       </p>
-      <button type="button" disabled={start.isPending || start.isSuccess} onClick={(): void => start.mutate(pr)}>
+      <Button disabled={start.isPending || start.isSuccess} onClick={(): void => start.mutate(pr)}>
         {start.isPending ? "띄우는 중…" : label}
-      </button>
+      </Button>
       {start.isSuccess
         ? <p role="status">테스터를 띄웠어요. 곧 이 이슈의 「테스트」 탭에 보여요.</p>
-        : null}
+        : <></>}
       {hasNoTester
         ? (
           <p role="alert">
@@ -36,7 +37,7 @@ export function RunChecks({ pr, label }: { pr: number; label: string }): JSX.Ele
             <a href={`https://github.com/${REPOSITORY}/actions/workflows/${EngineWorkflow.REVIEW}`} target="_blank" rel="noopener noreferrer">Actions 열기(새 탭)</a>
           </p>
         )
-        : start.isError ? <QueryErrorNotice error={start.error} /> : null}
+        : start.isError ? <QueryErrorNotice error={start.error} /> : <></>}
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { lineHistoryOf, type LineChange, type LineHistoryRange } from "@/api/line-history";
+import { lineHistoryOf } from "@/features/editor/api/line-history";
+import type { LineChange } from "@/features/editor/types/line-change";
+import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
 import { changesByLine, lineStampsOf, tonesOf } from "@/features/editor/utils/line-history";
 
 const change = (sha: string, committedAt: string): LineChange => ({ sha: sha, title: "", committedAt: committedAt, author: "", url: "" });

@@ -1,7 +1,9 @@
 import { expect, test } from "vitest";
 
 import { buildOntologyGraph, EdgeKind, layoutOntology, SKILL_RADIUS } from "./ontology-graph";
-import type { SkillNode, Term, Vocabulary } from "../types/ontology";
+import type { SkillNode } from "@/features/skills/types/skill-node";
+import type { Term } from "@/features/skills/types/term";
+import type { Vocabulary } from "@/features/skills/types/vocabulary";
 
 function term(id: string, isA: string[] = []): Term {
   return { id: id, label: id, description: "", isA: isA, aliases: [], always: false, detect: null };
@@ -25,13 +27,13 @@ test("is-a 와 applies-to 를 선으로 잇고, 그룹 대체와 없는 용어�
     ["skill:backend/spring-api", "term:spring", EdgeKind.APPLIES_TO, true],
     ["skill:react/hooks", "term:react", EdgeKind.GROUP, false],
   ]);
-  expect(graph.nodes.find((node) => node.id === "skill:misc/notes")?.isMatched).toBe(false);
+  expect(graph.nodes.find((node): boolean => node.id === "skill:misc/notes")?.isMatched).toBe(false);
 });
 
 test("용어만 보기면 스킬 노드와 그 선을 뺀다", () => {
   const graph = buildOntologyGraph(VOCABULARY, [SPRING], new Set(), [], true);
   expect(graph.nodes.map((node) => node.id)).toEqual(["term:backend", "term:spring", "term:react"]);
-  expect(graph.edges.every((edge) => edge.kind === EdgeKind.IS_A)).toBe(true);
+  expect(graph.edges.every((edge): boolean => edge.kind === EdgeKind.IS_A)).toBe(true);
 });
 
 test("같은 is-a 나 applies-to 가 두 번 적혀도 선은 하나만 긋는다", () => {
@@ -64,7 +66,7 @@ test("용어 이름은 스킬 고리 바깥 아래에 적고, 고리의 맨 위�
   // 이름은 가장 아래 스킬 점보다 아래다
   expect(labelY.get("term:spring")!).toBeGreaterThan(Math.max(...ring.map((point) => point.y)) + 4);
   // 중심을 지나는 세로선에 점 반지름 안으로 다가온 스킬 점은 없다
-  expect(ring.some((point) => Math.abs(point.x - center.x) <= SKILL_RADIUS)).toBe(false);
+  expect(ring.some((point): boolean => Math.abs(point.x - center.x) <= SKILL_RADIUS)).toBe(false);
   // 스킬이 없는 용어의 이름은 점 바로 아래다
   expect(labelY.get("term:backend")! - points.get("term:backend")!.y).toBeLessThan(30);
 });

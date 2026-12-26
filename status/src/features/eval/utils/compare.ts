@@ -1,23 +1,22 @@
-import {
-  type CaseDiff,
-  CaseFilter,
-  CellChange,
-  ColumnKind,
-  Criterion,
-  type CriterionScores,
-  type EvalCase,
-  type EvalGrader,
-  type EvalPoint,
-  type EvalSummary,
-  Grade,
-  type Kpi,
-  KpiKey,
-  type MatrixCell,
-  type MatrixColumn,
-  MetricUnit,
-  type RateRow,
-  Signal,
-} from "@/features/eval/types/eval";
+import { CaseFilter } from "@/features/eval/types/case-filter";
+import { CellChange } from "@/features/eval/types/cell-change";
+import { ColumnKind } from "@/features/eval/types/column-kind";
+import { Criterion } from "@/features/eval/types/criterion";
+import { Grade } from "@/features/eval/types/grade";
+import { KpiKey } from "@/features/eval/types/kpi-key";
+import { MetricUnit } from "@/features/eval/types/metric-unit";
+import { Signal } from "@/features/eval/types/signal";
+import type { CaseDiff } from "@/features/eval/types/case-diff";
+import type { CriterionScores } from "@/features/eval/types/criterion-scores";
+import type { EvalCase } from "@/features/eval/types/eval-case";
+import type { EvalGrader } from "@/features/eval/types/eval-grader";
+import type { EvalPoint } from "@/features/eval/types/eval-point";
+import type { EvalSummary } from "@/features/eval/types/eval-summary";
+import type { Kpi } from "@/features/eval/types/kpi";
+import type { MatrixCell } from "@/features/eval/types/matrix-cell";
+import type { MatrixColumn } from "@/features/eval/types/matrix-column";
+import type { RateRow } from "@/features/eval/types/rate-row";
+import type { Hotspot } from "@/features/eval/types/hotspot";
 
 export const CRITERIA: readonly Criterion[] = [Criterion.DETECT, Criterion.FALSE_POSITIVE, Criterion.EVIDENCE];
 
@@ -32,7 +31,7 @@ function criterionScore(scores: CriterionScores, criterion: string): number | nu
 }
 
 function mean(values: readonly number[]): number | null {
-  return values.length === 0 ? null : values.reduce((sum: number, value: number) => sum + value, 0) / values.length;
+  return values.length === 0 ? null : values.reduce((sum: number, value: number): number => sum + value, 0) / values.length;
 }
 
 function present(values: readonly (number | null)[]): number[] {
@@ -69,36 +68,42 @@ function criterionOrder(criterion: string): number {
 export function columnsOf(now: EvalSummary, before: EvalSummary | null): MatrixColumn[] {
   const cases: readonly EvalCase[] = [...now.cases, ...(before?.cases ?? [])];
   const gates: Map<string, string> = new Map();
-  for (const grader of cases.flatMap((evalCase: EvalCase) => evalCase.graders)) {
+  for (const grader of cases.flatMap((evalCase: EvalCase): readonly EvalGrader[] => evalCase.graders)) {
     gates.set(grader.name, grader.criterion);
   }
   const gateColumns: MatrixColumn[] = [...gates]
-    .map(([name, criterion]: [string, string]) => ({ kind: ColumnKind.GATE, name: name, criterion: criterion }))
-    .sort((a: MatrixColumn, b: MatrixColumn) => criterionOrder(a.criterion) - criterionOrder(b.criterion) || a.name.localeCompare(b.name));
+    .map(([name, criterion]: [string, string]): MatrixColumn => ({ kind: ColumnKind.GATE, name: name, criterion: criterion }))
+    .sort((a: MatrixColumn, b: MatrixColumn): number => criterionOrder(a.criterion) - criterionOrder(b.criterion) || a.name.localeCompare(b.name));
   const axisColumns: MatrixColumn[] = CRITERIA
-    .filter((criterion: Criterion) => criterionScore(now.criteria, criterion) !== null || (before !== null && criterionScore(before.criteria, criterion) !== null))
-    .map((criterion: Criterion) => ({ kind: ColumnKind.AXIS, name: criterion, criterion: criterion }));
+    .filter((criterion: Criterion): boolean => criterionScore(now.criteria, criterion) !== null || (before !== null && criterionScore(before.criteria, criterion) !== null))
+    .map((criterion: Criterion): MatrixColumn => ({ kind: ColumnKind.AXIS, name: criterion, criterion: criterion }));
   return [...gateColumns, ...axisColumns];
 }
 
-function cellOf(column: MatrixColumn, evalCase: EvalCase | null): { value: number | null; runs: number } {
+// 칸 하나의 값과 그 값을 낸 회차 수
+interface CellValue {
+  readonly value: number | null;
+  readonly runs: number;
+}
+
+function cellOf(column: MatrixColumn, evalCase: EvalCase | null): CellValue {
   if (evalCase === null) {
     return { value: null, runs: 0 };
   }
   if (column.kind === ColumnKind.AXIS) {
     return { value: criterionScore(evalCase.criteria, column.name), runs: 0 };
   }
-  const grader: EvalGrader | undefined = evalCase.graders.find((found: EvalGrader) => found.name === column.name);
-  return grader === undefined ? { value: null, runs: 0 } : { value: grader.passRate, runs: grader.runs };
+  const grader: EvalGrader | null = evalCase.graders.find((found: EvalGrader): boolean => found.name === column.name) ?? null;
+  return grader === null ? { value: null, runs: 0 } : { value: grader.passRate, runs: grader.runs };
 }
 
 /** 사례마다 칸을 기준 결과와 견줍니다. 사례 이름으로 짝을 짓습니다. */
 export function diffCases(now: EvalSummary, before: EvalSummary | null, columns: readonly MatrixColumn[]): CaseDiff[] {
-  return now.cases.map((evalCase: EvalCase) => {
-    const old: EvalCase | null = before?.cases.find((found: EvalCase) => found.name === evalCase.name) ?? null;
-    const cells: MatrixCell[] = columns.map((column: MatrixColumn) => {
-      const current: { value: number | null; runs: number } = cellOf(column, evalCase);
-      const previous: { value: number | null; runs: number } = cellOf(column, old);
+  return now.cases.map((evalCase: EvalCase): CaseDiff => {
+    const old: EvalCase | null = before?.cases.find((found: EvalCase): boolean => found.name === evalCase.name) ?? null;
+    const cells: MatrixCell[] = columns.map((column: MatrixColumn): MatrixCell => {
+      const current: CellValue = cellOf(column, evalCase);
+      const previous: CellValue = cellOf(column, old);
       return {
         column: column,
         now: current.value,
@@ -107,15 +112,15 @@ export function diffCases(now: EvalSummary, before: EvalSummary | null, columns:
         runs: current.runs,
       };
     });
-    const gates: MatrixCell[] = cells.filter((cell: MatrixCell) => cell.column.kind === ColumnKind.GATE && cell.now !== null);
-    const axes: number[] = present(cells.filter((cell: MatrixCell) => cell.column.kind === ColumnKind.AXIS).map((cell: MatrixCell) => cell.now));
+    const gates: MatrixCell[] = cells.filter((cell: MatrixCell): boolean => cell.column.kind === ColumnKind.GATE && cell.now !== null);
+    const axes: number[] = present(cells.filter((cell: MatrixCell): boolean => cell.column.kind === ColumnKind.AXIS).map((cell: MatrixCell): number | null => cell.now));
     return {
       evalCase: evalCase,
       before: old,
       cells: cells,
-      regressed: cells.filter((cell: MatrixCell) => cell.change === CellChange.REGRESSED).length,
-      improved: cells.filter((cell: MatrixCell) => cell.change === CellChange.IMPROVED).length,
-      gatesPassed: gates.filter((cell: MatrixCell) => cell.now === 1).length,
+      regressed: cells.filter((cell: MatrixCell): boolean => cell.change === CellChange.REGRESSED).length,
+      improved: cells.filter((cell: MatrixCell): boolean => cell.change === CellChange.IMPROVED).length,
+      gatesPassed: gates.filter((cell: MatrixCell): boolean => cell.now === 1).length,
       gatesTotal: gates.length,
       axisMean: mean(axes),
     };
@@ -127,59 +132,59 @@ export function filterCases(diffs: readonly CaseDiff[], filter: CaseFilter): Cas
     case CaseFilter.ALL:
       return [...diffs];
     case CaseFilter.REGRESSED:
-      return diffs.filter((diff: CaseDiff) => diff.regressed > 0);
+      return diffs.filter((diff: CaseDiff): boolean => diff.regressed > 0);
     case CaseFilter.IMPROVED:
-      return diffs.filter((diff: CaseDiff) => diff.improved > 0);
+      return diffs.filter((diff: CaseDiff): boolean => diff.improved > 0);
     case CaseFilter.FAILED:
-      return diffs.filter((diff: CaseDiff) => !diff.evalCase.allPassed);
+      return diffs.filter((diff: CaseDiff): boolean => !diff.evalCase.allPassed);
   }
 }
 
 /** 회귀가 많은 열부터입니다. 회귀가 없는 열은 뺍니다. */
-export function regressionHotspots(diffs: readonly CaseDiff[]): { column: MatrixColumn; count: number }[] {
-  const counts: Map<string, { column: MatrixColumn; count: number }> = new Map();
-  for (const cell of diffs.flatMap((diff: CaseDiff) => diff.cells)) {
+export function regressionHotspots(diffs: readonly CaseDiff[]): Hotspot[] {
+  const counts: Map<string, Hotspot> = new Map();
+  for (const cell of diffs.flatMap((diff: CaseDiff): readonly MatrixCell[] => diff.cells)) {
     if (cell.change !== CellChange.REGRESSED) {
       continue;
     }
     const key: string = `${cell.column.kind}:${cell.column.name}`;
     counts.set(key, { column: cell.column, count: (counts.get(key)?.count ?? 0) + 1 });
   }
-  return [...counts.values()].sort((a, b) => b.count - a.count);
+  return [...counts.values()].sort((a: Hotspot, b: Hotspot): number => b.count - a.count);
 }
 
 function gateRate(summary: EvalSummary | null, name: string): number | null {
   const rates: number[] = (summary?.cases ?? [])
-    .flatMap((evalCase: EvalCase) => evalCase.graders)
-    .filter((grader: EvalGrader) => grader.name === name)
-    .map((grader: EvalGrader) => grader.passRate);
+    .flatMap((evalCase: EvalCase): readonly EvalGrader[] => evalCase.graders)
+    .filter((grader: EvalGrader): boolean => grader.name === name)
+    .map((grader: EvalGrader): number => grader.passRate);
   return mean(rates);
 }
 
 /** 채점기마다 사례를 모은 통과율입니다. */
 export function gateRates(now: EvalSummary, before: EvalSummary | null, columns: readonly MatrixColumn[]): RateRow[] {
   return columns
-    .filter((column: MatrixColumn) => column.kind === ColumnKind.GATE)
-    .map((column: MatrixColumn) => ({ name: column.name, now: gateRate(now, column.name), before: gateRate(before, column.name) }));
+    .filter((column: MatrixColumn): boolean => column.kind === ColumnKind.GATE)
+    .map((column: MatrixColumn): RateRow => ({ name: column.name, now: gateRate(now, column.name), before: gateRate(before, column.name) }));
 }
 
 function judgeRate(summary: EvalSummary | null, criterion: string): number | null {
   const graders: EvalGrader[] = (summary?.cases ?? [])
-    .flatMap((evalCase: EvalCase) => evalCase.graders)
-    .filter((grader: EvalGrader) => grader.criterion === criterion);
-  const judged: number = graders.reduce((sum: number, grader: EvalGrader) => sum + grader.judged, 0);
-  return judged === 0 ? null : graders.reduce((sum: number, grader: EvalGrader) => sum + grader.unanimous, 0) / judged;
+    .flatMap((evalCase: EvalCase): readonly EvalGrader[] => evalCase.graders)
+    .filter((grader: EvalGrader): boolean => grader.criterion === criterion);
+  const judged: number = graders.reduce((sum: number, grader: EvalGrader): number => sum + grader.judged, 0);
+  return judged === 0 ? null : graders.reduce((sum: number, grader: EvalGrader): number => sum + grader.unanimous, 0) / judged;
 }
 
 /** 기준마다 채점 모델의 세 표가 같았던 비율입니다. 채점 모델을 쓰지 않은 기준은 뺍니다. */
 export function judgeRates(now: EvalSummary, before: EvalSummary | null): RateRow[] {
   return CRITERIA
-    .map((criterion: Criterion) => ({ name: criterion, now: judgeRate(now, criterion), before: judgeRate(before, criterion) }))
-    .filter((row: RateRow) => row.now !== null || row.before !== null);
+    .map((criterion: Criterion): RateRow => ({ name: criterion, now: judgeRate(now, criterion), before: judgeRate(before, criterion) }))
+    .filter((row: RateRow): boolean => row.now !== null || row.before !== null);
 }
 
 export function axisScoreOf(point: EvalPoint): number | null {
-  return mean(present(CRITERIA.map((criterion: Criterion) => criterionScore(point.criteria, criterion))));
+  return mean(present(CRITERIA.map((criterion: Criterion): number | null => criterionScore(point.criteria, criterion))));
 }
 
 export function criterionScoreOf(point: EvalPoint, criterion: string): number | null {
@@ -206,23 +211,23 @@ interface KpiSpec {
 }
 
 const KPI_SPECS: readonly KpiSpec[] = [
-  { key: KpiKey.ALL_GATES_PASS, unit: MetricUnit.PERCENT, higherIsBetter: true, valueOf: (point: EvalPoint) => point.allGatesPass },
-  { key: KpiKey.GATE_PASS_RATE, unit: MetricUnit.PERCENT, higherIsBetter: true, valueOf: (point: EvalPoint) => point.gatePassRate },
+  { key: KpiKey.ALL_GATES_PASS, unit: MetricUnit.PERCENT, higherIsBetter: true, valueOf: (point: EvalPoint): number | null => point.allGatesPass },
+  { key: KpiKey.GATE_PASS_RATE, unit: MetricUnit.PERCENT, higherIsBetter: true, valueOf: (point: EvalPoint): number | null => point.gatePassRate },
   { key: KpiKey.AXIS_SCORE, unit: MetricUnit.SCORE, higherIsBetter: true, valueOf: axisScoreOf },
-  { key: KpiKey.JUDGE_REPRO, unit: MetricUnit.PERCENT, higherIsBetter: true, valueOf: (point: EvalPoint) => point.judgeRepro },
-  { key: KpiKey.LATENCY, unit: MetricUnit.SECONDS, higherIsBetter: false, valueOf: (point: EvalPoint) => point.latencyP50 },
-  { key: KpiKey.COST, unit: MetricUnit.USD, higherIsBetter: false, valueOf: (point: EvalPoint) => point.costUsd },
+  { key: KpiKey.JUDGE_REPRO, unit: MetricUnit.PERCENT, higherIsBetter: true, valueOf: (point: EvalPoint): number | null => point.judgeRepro },
+  { key: KpiKey.LATENCY, unit: MetricUnit.SECONDS, higherIsBetter: false, valueOf: (point: EvalPoint): number | null => point.latencyP50 },
+  { key: KpiKey.COST, unit: MetricUnit.USD, higherIsBetter: false, valueOf: (point: EvalPoint): number => point.costUsd },
 ];
 
 /** 추이입니다. 후보가 아직 기록에 없는 결과(PR)면 끝에 붙입니다. */
 export function trendPoints(history: readonly EvalPoint[], now: EvalPoint): EvalPoint[] {
-  return history.some((point: EvalPoint) => point.sha === now.sha && point.at === now.at) ? [...history] : [...history, now];
+  return history.some((point: EvalPoint): boolean => point.sha === now.sha && point.at === now.at) ? [...history] : [...history, now];
 }
 
 export function kpisOf(now: EvalSummary, before: EvalSummary | null, history: readonly EvalPoint[]): Kpi[] {
   const points: EvalPoint[] = trendPoints(history, now);
   const canTellNoise: boolean = now.runs > 1 || history.length > 1;
-  return KPI_SPECS.map((spec: KpiSpec) => {
+  return KPI_SPECS.map((spec: KpiSpec): Kpi => {
     const value: number | null = spec.valueOf(now);
     const old: number | null = before === null ? null : spec.valueOf(before);
     const isRatio: boolean = spec.unit === MetricUnit.PERCENT || spec.unit === MetricUnit.SCORE;
@@ -240,18 +245,18 @@ export function kpisOf(now: EvalSummary, before: EvalSummary | null, history: re
 
 /** 기준 결과와 견준 회귀 칸 수입니다. 0 이면 통과로 봅니다. */
 export function regressionCount(diffs: readonly CaseDiff[]): number {
-  return diffs.reduce((sum: number, diff: CaseDiff) => sum + diff.regressed, 0);
+  return diffs.reduce((sum: number, diff: CaseDiff): number => sum + diff.regressed, 0);
 }
 
 /** 한 커밋에 한 줄만 남깁니다. 예전 엔진은 같은 커밋을 다시 돌리면 줄을 더 붙였고, 그 커밋의 파일은 뒤 줄의 결과입니다. */
 export function uniqueHistory(history: readonly EvalPoint[]): EvalPoint[] {
-  return history.filter((point: EvalPoint, index: number) => history.findLastIndex((found: EvalPoint) => found.sha === point.sha) === index);
+  return history.filter((point: EvalPoint, index: number): boolean => history.findLastIndex((found: EvalPoint): boolean => found.sha === point.sha) === index);
 }
 
 /** 기본 브랜치 최신과 견줄 기본 기준입니다. 최신과 다른 커밋 가운데 막음 결과가 아닌 가장 최근 것입니다. */
 export function previousPointOf(history: readonly EvalPoint[]): EvalPoint | undefined {
   const latest: EvalPoint | undefined = history.at(-1);
-  return history.findLast((point: EvalPoint) => point.sha !== latest?.sha && !point.partial);
+  return history.findLast((point: EvalPoint): boolean => point.sha !== latest?.sha && !point.partial);
 }
 
 /** 모델, 채점 모델, 반복 횟수가 같아야 차이를 스킬 탓으로 볼 수 있습니다. 엔진의 compare.js 와 같은 규칙입니다. */

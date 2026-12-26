@@ -1,6 +1,10 @@
-import {
-  type BrainFile, type BrainNote, type Callout, CalloutTone, type LinkPart, LinkPartKind, type PropertyValue,
-} from "@/features/brain/types/brain";
+import type { BrainFile } from "@/features/brain/types/brain-file";
+import type { BrainNote } from "@/features/brain/types/brain-note";
+import type { Callout } from "@/features/brain/types/callout";
+import { CalloutTone } from "@/features/brain/types/callout-tone";
+import type { LinkPart } from "@/features/brain/types/link-part";
+import { LinkPartKind } from "@/features/brain/types/link-part-kind";
+import type { PropertyValue } from "@/features/brain/types/property-value";
 
 const WIKILINK: RegExp = /!?\[\[([^[\]\n]+?)\]\]/g;
 
@@ -50,7 +54,7 @@ export function parseFrontmatter(text: string): { properties: Record<string, Pro
     if (value === "") {
       properties[key] = [];
     } else if (value.startsWith("[") && value.endsWith("]")) {
-      properties[key] = value.slice(1, -1).split(",").map(unquote).filter((entry: string) => entry !== "");
+      properties[key] = value.slice(1, -1).split(",").map(unquote).filter((entry: string): boolean => entry !== "");
     } else {
       properties[key] = unquote(value);
     }
@@ -103,8 +107,8 @@ export function parseNote(file: BrainFile): BrainNote {
   const { properties, body }: { properties: Record<string, PropertyValue>; body: string } = parseFrontmatter(file.text);
   const tagValue: PropertyValue | undefined = properties.tags ?? properties.tag;
   const tags: string[] = (typeof tagValue === "string" ? tagValue.split(/[,\s]+/) : tagValue ?? [])
-    .map((tag: string) => tag.replace(/^#/, ""))
-    .filter((tag: string) => tag !== "");
+    .map((tag: string): string => tag.replace(/^#/, ""))
+    .filter((tag: string): boolean => tag !== "");
   const links: string[] = splitWikilinks(stripCode(body)).flatMap(
     (part: LinkPart): string[] => (part.kind === LinkPartKind.LINK ? [part.target] : []),
   );
@@ -115,7 +119,7 @@ export function parseNote(file: BrainFile): BrainNote {
     properties: properties,
     tags: tags,
     links: [...new Set(links)],
-    words: body.split(/\s+/).filter((word: string) => word !== "").length,
+    words: body.split(/\s+/).filter((word: string): boolean => word !== "").length,
   };
 }
 

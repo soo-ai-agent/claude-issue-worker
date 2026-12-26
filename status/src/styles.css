@@ -1,4 +1,4 @@
-/* 토큰. BlueShift 디자인 시스템의 값과 이름을 따른다. 테마는 html 의 data-theme 이 정한다. 처음 값은 index.html 이 OS 설정이나 저장한 선택으로 넣는다 */
+/* 토큰. BlueShift 디자인 시스템의 값과 이름을 따른다. 테마는 ThemeProvider(src/stores/theme.tsx)가 맨 바깥 요소에 그리는 data-theme 이 정한다 */
 :root {
   color-scheme: light;
   --canvas: #f5f7fa;
@@ -111,7 +111,7 @@
   --text-caption: 12px;
 }
 
-:root[data-theme="dark"] {
+:root:has([data-theme="dark"]) {
   color-scheme: dark;
   /* 못 누르는 버튼이 카드 바탕(--surface)과 갈리게 */
   --disabled-bg: #1e2839;
@@ -175,6 +175,14 @@
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 0 1px #253147;
   --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px #253147;
+}
+
+/* React 가 그리기 전에는 data-theme 이 없다. OS 가 어두우면 빈 화면부터 어둡게 시작한다 */
+@media (prefers-color-scheme: dark) {
+  :root:not(:has([data-theme])) {
+    color-scheme: dark;
+    --canvas: #0b1220;
+  }
 }
 
 /* 실제 데이터는 .data(주), .data-muted(보조) 로 감싼다. 값 칸(dd)은 늘 데이터다 */

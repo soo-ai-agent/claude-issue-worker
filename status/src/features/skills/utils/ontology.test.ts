@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
 
-import { MatchReason, type ProjectSignals, type TermMatch } from "@/features/skills/types/ontology";
+import { MatchReason } from "@/features/skills/types/match-reason";
+import type { ProjectSignals } from "@/features/skills/types/project-signals";
+import type { TermMatch } from "@/features/skills/types/term-match";
 
 import { appliesToOf, buildOntology, type OntologySkill, parseVocabulary } from "./ontology";
 
@@ -102,7 +104,7 @@ test("맞은 용어의 상위까지 프로젝트 용어가 되고, detect 는 �
 
   const kotlin = buildOntology(vocabulary, [], { ...spring, paths: ["app/src/A.kt", "app/src/B.kt"] }).recommendation.projectTerms;
   expect(ids(kotlin).sort()).toEqual(["backend", "common", "kotlin", "kotlin-spring", "spring"]);
-  expect(kotlin.find((match) => match.termId === "kotlin-spring")).toMatchObject({
+  expect(kotlin.find((match): boolean => match.termId === "kotlin-spring")).toMatchObject({
     reason: MatchReason.DETECTED, evidence: ["org.springframework.boot", "app/src/A.kt", "app/src/B.kt"],
   });
 

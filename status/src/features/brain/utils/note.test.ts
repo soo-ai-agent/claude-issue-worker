@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
-import { CalloutTone, LinkPartKind } from "@/features/brain/types/brain";
+import { CalloutTone } from "@/features/brain/types/callout-tone";
+import { LinkPartKind } from "@/features/brain/types/link-part-kind";
 
 import { parseCallout, parseNote, splitWikilinks } from "./note";
 

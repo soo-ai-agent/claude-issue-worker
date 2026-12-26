@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { TestVerdict } from "@/features/tests/types/tests";
+import { TestVerdict } from "@/features/tests/types/test-verdict";
 import { CaptureKind, captureKindOf, captureTitle, commentOfRun, frameRatioOf, isCutInFrame, stepOfCapture, testStepsOf, durationText, prOfTestRun, testRows, verdictCounts, verdictOfComment } from "@/features/tests/utils/tests";
-import type { Comment, WorkflowRun } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 function run(over: Partial<WorkflowRun>): WorkflowRun {
   return {

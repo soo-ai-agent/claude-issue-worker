@@ -1,6 +1,6 @@
 import { type JSX, lazy, Suspense } from "react";
 
-import styles from "@styles/components/ui/markdown.module.css";
+import styles from "./markdown.module.css";
 
 // 편집기와 미리보기는 외부 라이브러리(@uiw/react-md-editor)라 무겁다. 쓰는 화면에서만 따로 받는다.
 // 배포 뒤 예전 화면이 지워진 조각을 찾는 경우처럼 받지 못하면 화면을 깨뜨리지 않고 보통 입력 칸과 글로 쓴다

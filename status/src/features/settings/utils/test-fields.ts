@@ -1,4 +1,5 @@
-import { FieldKind, type SettingField } from "@/features/settings/types/setting-field";
+import { FieldKind } from "@/features/settings/types/field-kind";
+import type { SettingField } from "@/features/settings/types/setting-field";
 
 /**
  * 꼭 적어야 하는 칸을 비웠는지 봅니다. 비운 채로 저장하면 테스터가 PR 을 확인하지 않고 멈춰요.

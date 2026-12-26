@@ -1,4 +1,6 @@
-import { type IssueCard, Progress, Stage } from "@/features/dashboard/types/stage";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { Progress } from "@/features/dashboard/types/progress";
 import { MODULE_TEXT } from "@/features/dashboard/utils/stage";
 import { StatusTone } from "@/types/status-tone";
 
@@ -16,8 +18,8 @@ export interface HomeHeadline {
  * @param isAutomationOn - 착수 워크플로가 켜져 있는지. 모르면 null.
  */
 export function homeHeadline(cards: readonly IssueCard[], isAutomationOn: boolean | null): HomeHeadline {
-  const open: IssueCard[] = cards.filter((card: IssueCard) => card.state.stage !== Stage.CLOSED);
-  const queued: number = open.filter((card: IssueCard) => card.state.stage === Stage.QUEUE).length;
+  const open: IssueCard[] = cards.filter((card: IssueCard): boolean => card.state.stage !== Stage.CLOSED);
+  const queued: number = open.filter((card: IssueCard): boolean => card.state.stage === Stage.QUEUE).length;
   if (isAutomationOn === false) {
     return {
       tone: StatusTone.IDLE,
@@ -25,18 +27,18 @@ export function homeHeadline(cards: readonly IssueCard[], isAutomationOn: boolea
       text: queued === 0 ? "자동화가 꺼져 있어요." : `자동화가 꺼져 있어 대기 중인 이슈 ${queued}개를 맡지 않아요.`,
     };
   }
-  if (open.some((card: IssueCard) => card.state.progress === Progress.LIMITED)) {
+  if (open.some((card: IssueCard): boolean => card.state.progress === Progress.LIMITED)) {
     return { tone: StatusTone.WAITING, label: "한도 대기", text: "사용량 한도에 걸려 쉬고 있어요. 한도가 풀리면 스스로 이어서 해요." };
   }
-  const people: number = open.filter((card: IssueCard) => card.state.progress === Progress.NEEDS_PERSON).length;
+  const people: number = open.filter((card: IssueCard): boolean => card.state.progress === Progress.NEEDS_PERSON).length;
   if (people > 0) {
     return { tone: StatusTone.FAILED, label: "사람 확인", text: `사람 확인이 필요한 이슈가 ${people}개 있어요.` };
   }
-  const running: IssueCard | undefined = open.find((card: IssueCard) => card.state.progress === Progress.RUNNING);
-  if (running !== undefined) {
+  const running: IssueCard | null = open.find((card: IssueCard): boolean => card.state.progress === Progress.RUNNING) ?? null;
+  if (running !== null) {
     return { tone: StatusTone.RUNNING, label: "도는 중", text: `#${running.issue.number} 이슈에서 ${MODULE_TEXT[running.state.stage]} 실행이 돌고 있어요.` };
   }
-  if (open.some((card: IssueCard) => card.state.stage === Stage.MERGE)) {
+  if (open.some((card: IssueCard): boolean => card.state.stage === Stage.MERGE)) {
     return { tone: StatusTone.WAITING, label: "병합 대기", text: "통과한 PR 이 병합을 기다려요." };
   }
   if (queued > 0) {

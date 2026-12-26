@@ -1,8 +1,8 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
-import { fetchRepository, repositoryQueryKeys } from "@/api/repository";
-import type { Repository } from "@/types/github";
+import { repositoryOptions } from "@/lib/github/repository";
+import type { Repository } from "@/types/github/repository";
 
 export function useGetRepository(): UseQueryResult<Repository, Error> {
-  return useQuery({ queryKey: repositoryQueryKeys.repository, queryFn: fetchRepository });
+  return useQuery(repositoryOptions());
 }

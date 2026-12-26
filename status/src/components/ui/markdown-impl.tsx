@@ -5,7 +5,7 @@ import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from "r
 
 import { rehypeDiffLines } from "@/utils/diff-lines";
 import { imageSource, linkTarget } from "@/utils/link-target";
-import styles from "@styles/components/ui/markdown.module.css";
+import styles from "./markdown.module.css";
 
 import type { MarkdownEditorProps, MarkdownViewProps } from "./markdown";
 
@@ -37,6 +37,7 @@ const SAFE_PREVIEW: PreviewOptions = {
   },
 };
 
+// 마크다운 본문은 라이브러리(@uiw/react-md-editor)가 그린 것이라 링크마다 핸들러를 달 수 없다. 누른 자리에서 가까운 링크를 찾는다
 function openLink(event: MouseEvent<HTMLElement>): void {
   const href: string | null | undefined = (event.target as Element).closest("a")?.getAttribute("href");
   if (href === null || href === undefined) {
