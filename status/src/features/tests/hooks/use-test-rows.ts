@@ -25,7 +25,7 @@ export function useTestRows(): TestRowsView {
   const runsQuery: UseQueryResult<readonly WorkflowRun[] | null, Error> = useGetTestRuns();
   const runs: readonly WorkflowRun[] = runsQuery.data ?? NO_RUNS;
   const runPrs: number[] = runs.map(findRunPr).filter((pr: number | null): pr is number => pr !== null);
-  const prs: number[] = [...new Set(runPrs)].toSorted((a: number, b: number): number => a - b);
+  const prs: number[] = [...new Set(runPrs)].toSorted((left: number, right: number): number => left - right);
   const commentsQuery: UseQueryResult<ReadonlyMap<number, readonly Comment[]>, Error> = useGetTestComments(prs, runsQuery.isSuccess && prs.length > 0);
 
   if (runsQuery.isPending || (prs.length > 0 && commentsQuery.isPending)) {

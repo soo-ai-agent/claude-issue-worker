@@ -14,7 +14,7 @@ import { type TestReportsView, useTestReports } from "@/features/tests/hooks/use
 import type { TestReport } from "@/features/tests/types/test-report";
 import styles from "./tests.module.css";
 
-export function TestReports({ titleOf }: { readonly titleOf: (line: string) => string }): JSX.Element {
+export function TestReports({ makeTitle }: { readonly makeTitle: (line: string) => string }): JSX.Element {
   const view: TestReportsView = useTestReports();
   if (view.status === "pending") {
     return <QueryLoading />;
@@ -43,7 +43,7 @@ export function TestReports({ titleOf }: { readonly titleOf: (line: string) => s
       <ul className={styles.list}>
         {view.reports.map((report: TestReport): JSX.Element => (
           <li key={report.id}>
-            <TestReportCard report={report} titleOf={titleOf} />
+            <TestReportCard report={report} makeTitle={makeTitle} />
           </li>
         ))}
       </ul>

@@ -34,19 +34,15 @@ export type TestRunsView =
     readonly confirmCancel: () => void;
   };
 
+function findRow(rows: readonly TestRow[], runId: number | null): TestRow | null {
+  return rows.find((row: TestRow): boolean => row.run.id === runId) ?? null;
+}
+
 export function useTestRuns(): TestRunsView {
   const tests: TestRowsView = useTestRows();
   const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
   const [rerunningId, setRerunningId] = useState<number | null>(null);
   const [cancellingId, setCancellingId] = useState<number | null>(null);
-
-  function requestRerun(row: TestRow): Promise<void> {
-    return rerunRun(row.run.id);
-  }
-
-  function requestCancel(row: TestRow): Promise<void> {
-    return cancelRun(row.run.id);
-  }
 
   async function reloadRuns(): Promise<void> {
     await Promise.all([
@@ -56,8 +52,8 @@ export function useTestRuns(): TestRunsView {
     void queryClient.invalidateQueries({ queryKey: testRunsOptions().queryKey });
   }
 
-  const rerun: UseMutationResult<void, Error, TestRow> = useMutation({ mutationFn: requestRerun, onSettled: reloadRuns });
-  const cancel: UseMutationResult<void, Error, TestRow> = useMutation({ mutationFn: requestCancel, onSettled: reloadRuns });
+  const rerun: UseMutationResult<void, Error, TestRow> = useMutation({ mutationFn: (row: TestRow): Promise<void> => rerunRun(row.run.id), onSettled: reloadRuns });
+  const cancel: UseMutationResult<void, Error, TestRow> = useMutation({ mutationFn: (row: TestRow): Promise<void> => cancelRun(row.run.id), onSettled: reloadRuns });
 
   function closeRerun(): void {
     setRerunningId(null);
@@ -70,8 +66,8 @@ export function useTestRuns(): TestRunsView {
   if (tests.status !== "success") {
     return tests;
   }
-  const rerunning: TestRow | null = tests.rows.find((row: TestRow): boolean => row.run.id === rerunningId) ?? null;
-  const cancelling: TestRow | null = tests.rows.find((row: TestRow): boolean => row.run.id === cancellingId) ?? null;
+  const rerunning: TestRow | null = findRow(tests.rows, rerunningId);
+  const cancelling: TestRow | null = findRow(tests.rows, cancellingId);
 
   const confirmRerun: () => void = (): void => {
     if (rerunning !== null) {

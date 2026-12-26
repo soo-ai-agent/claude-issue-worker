@@ -105,32 +105,45 @@ export interface TestStep {
   readonly steps: string;
 }
 
+const TESTS_HEADING: RegExp = /^## 쓴 테스트[ \t]*$/m;
+const NEXT_HEADING: RegExp = /^## /m;
+const TWO_CELL_ROW: RegExp = /^\|(.+)\|(.+)\|\s*$/;
+const TABLE_RULE: RegExp = /^:?-+:?$/;
+const MIN_OVERLAP: number = 6;
+
 function keepLettersAndDigits(text: string): string {
   return text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 }
 
+function readStepRow(line: string): TestStep[] {
+  const match: RegExpExecArray | null = TWO_CELL_ROW.exec(line);
+  if (match === null) {
+    return [];
+  }
+  const name: string = match[1].trim().replace(/^`|`$/g, "");
+  const isHeadRow: boolean = name === "테스트 이름" || TABLE_RULE.test(name);
+  return isHeadRow ? [] : [{ name: name, steps: match[2].trim() }];
+}
+
 export function readTestSteps(report: string): TestStep[] {
-  const section: string = report.split(/^## 쓴 테스트[ \t]*$/m)[1]?.split(/^## /m)[0] ?? "";
-  return section.split("\n")
-    .map((line: string): RegExpExecArray | null => /^\|(.+)\|(.+)\|\s*$/.exec(line))
-    .filter((match): match is RegExpExecArray => match !== null)
-    .map((match: RegExpExecArray): TestStep => ({ name: match[1].trim().replace(/^`|`$/g, ""), steps: match[2].trim() }))
-    .filter((row: TestStep): boolean => row.name !== "테스트 이름" && !/^:?-+:?$/.test(row.name));
+  const section: string = report.split(TESTS_HEADING)[1]?.split(NEXT_HEADING)[0] ?? "";
+  return section.split("\n").flatMap(readStepRow);
+}
+
+function countOverlap(step: TestStep, folder: string): number {
+  const title: string = keepLettersAndDigits(step.name);
+  let length: number = title.length;
+  while (length > 0 && !folder.includes(title.slice(0, length))) {
+    length -= 1;
+  }
+  return length;
 }
 
 // Playwright 가 긴 폴더 이름을 잘라 앞부분이 가장 길게 겹치는 테스트를 고른다
 export function findCaptureStep(name: string, steps: readonly TestStep[]): TestStep | null {
   const folder: string = keepLettersAndDigits(name.split("/").at(-2) ?? "");
-  const countOverlap = (step: TestStep): number => {
-    const title: string = keepLettersAndDigits(step.name);
-    let length: number = title.length;
-    while (length > 0 && !folder.includes(title.slice(0, length))) {
-      length -= 1;
-    }
-    return length;
-  };
-  const best: TestStep | undefined = steps.toSorted((a: TestStep, b: TestStep): number => countOverlap(b) - countOverlap(a))[0];
-  return best !== undefined && countOverlap(best) >= 6 ? best : null;
+  const best: TestStep | undefined = steps.toSorted((left: TestStep, right: TestStep): number => countOverlap(right, folder) - countOverlap(left, folder))[0];
+  return best !== undefined && countOverlap(best, folder) >= MIN_OVERLAP ? best : null;
 }
 
 export enum CaptureKind {
