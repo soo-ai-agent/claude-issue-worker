@@ -1,0 +1,161 @@
+/* 날짜 제목 줄. 표 머리와 같은 바탕에 글자는 조금 더 진하게 */
+.day th {
+  padding-top: 14px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* 고정 문구라 ink 색이에요 */
+.ink {
+  color: var(--ink);
+}
+
+.target {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+/* 기반 이슈 뒤에 작게 두는 PR 번호. 「PR」은 문구, 번호는 데이터 */
+.pull {
+  flex: none;
+  color: var(--ink-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* 좁은 화면에서는 PR 번호를 아랫줄로 내려 칸 너비를 「이슈 #17 ↗」 만큼만 써요 */
+@media (max-width: 600px) {
+  .target {
+    display: inline-grid;
+    grid-template-columns: max-content max-content;
+    justify-content: start;
+  }
+
+  .pull {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 대상 화면으로 가는 작은 화살표 */
+.open {
+  flex: none;
+  color: var(--ink-3);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.open:hover {
+  color: var(--ink);
+}
+
+/* 주기 점검의 세 결과. 역할 이름은 문구, 결과는 데이터 */
+.periodicResults {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.periodicResults li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.periodicRole {
+  flex: none;
+  min-width: 5em;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.views {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+/* 대상으로 거른 상태를 알리는 칩 */
+.chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0 0 var(--space-2);
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* 머리말을 읽지 못한 로그를 접어 둔 한 줄 */
+.unread summary {
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.unread .views {
+  flex-wrap: wrap;
+  margin-top: var(--space-2);
+}
+
+/* 표가 칸보다 넓어 옆으로 밀릴 때도 줄 끝의 동작(로그, 다시 돌리기, 취소)은 오른쪽에 붙어 늘 보여요.
+   바탕색은 공용 표의 줄 바탕(마우스 올림 포함)을 그대로 따라요 */
+.stick {
+  position: sticky;
+  right: 0;
+  background: var(--surface);
+  box-shadow: -1px 0 0 var(--line);
+}
+
+/* 「한 일」 칸. 표에서 남는 너비를 다 쓰고, 문장은 세 줄까지 보여요. 넘긴 곳은 그 아래에 작게 둬요.
+   너비를 못박지 않아 표가 옆으로 밀리지 않고, 동작 칸(.stick)이 문장을 덮지 않아요 */
+.did {
+  display: grid;
+  gap: 2px;
+  min-width: 30ch;
+  max-width: 76ch;
+  white-space: normal;
+}
+
+.didText {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  word-break: keep-all;
+}
+
+/* 넘긴 곳은 앱이 고른 문구라 흐린 ink 색 */
+.handoff {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .did {
+    min-width: 26ch;
+  }
+}
+
+/* 주기 점검 줄은 역할 이름이 앞에 붙어 문장 칸을 그만큼 좁혀요. 넓히면 표가 옆으로 밀려요 */
+.periodicResults .did {
+  min-width: 20ch;
+}
+
+/* 표 아래 「더 읽기」 한 줄. 표의 첫 칸과 왼쪽을 맞춰요 */
+.more {
+  padding: 0 20px var(--space-3);
+}
+
+/* 휴대폰 너비에서는 붙여 둔 동작 칸이 「한 일」을 덮어요. 붙이지 않고 표를 옆으로 밀어 봐요 */
+@media (max-width: 600px) {
+  .stick {
+    position: static;
+    box-shadow: none;
+  }
+}
