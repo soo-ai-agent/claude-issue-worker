@@ -14,7 +14,7 @@ const MIN_RADAR_AXES: number = 3;
 
 export function RubricRadar({ axes, hasBaseline }: { readonly axes: readonly RateRow[]; readonly hasBaseline: boolean }): JSX.Element {
   if (axes.length < MIN_RADAR_AXES) {
-    return <RateBars rows={axes} labelOf={getCriterionLabel} unit={MetricUnit.SCORE} />;
+    return <RateBars rows={axes} getLabel={getCriterionLabel} unit={MetricUnit.SCORE} />;
   }
   const nowPoints: string = makeRadarPolygon(axes.map((axis: RateRow): number | null => axis.now), RADAR_CENTER, RADAR_RADIUS);
   const beforePoints: string = makeRadarPolygon(axes.map((axis: RateRow): number | null => axis.before), RADAR_CENTER, RADAR_RADIUS);

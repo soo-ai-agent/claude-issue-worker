@@ -34,7 +34,7 @@ export function CompareSummaryTab({ kpis, margin, axes, gateRates, hasBaseline }
         </div>
         <div>
           <Section title="채점기별 통과율" description={<>이름 앞부분이 평가 항목이에요: {CRITERIA_TEXT}.</>}>
-            <RateBars rows={gateRates} labelOf={(name: string): string => name} unit={MetricUnit.PERCENT} isCodeName />
+            <RateBars rows={gateRates} getLabel={(name: string): string => name} unit={MetricUnit.PERCENT} isCodeName />
           </Section>
         </div>
       </div>

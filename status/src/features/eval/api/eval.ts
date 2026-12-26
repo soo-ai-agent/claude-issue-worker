@@ -93,7 +93,7 @@ async function fetchEvalPulls(skill: string): Promise<readonly number[]> {
     .map((entry: ContentEntry): string | undefined => PULL_FILE.exec(entry.name)?.[1])
     .filter((number: string | undefined): number is string => number !== undefined)
     .map(Number)
-    .sort((a: number, b: number): number => b - a);
+    .sort((left: number, right: number): number => right - left);
 }
 
 export async function fetchEvalFailures(skill: string): Promise<string> {

@@ -7,12 +7,12 @@ import styles from "./rate-bars.module.css";
 
 interface RateBarsProps {
   readonly rows: readonly RateRow[];
-  readonly labelOf: (name: string) => string;
+  readonly getLabel: (name: string) => string;
   readonly unit: MetricUnit;
   readonly isCodeName?: boolean;
 }
 
-export function RateBars({ rows, labelOf, unit, isCodeName = false }: RateBarsProps): JSX.Element {
+export function RateBars({ rows, getLabel, unit, isCodeName = false }: RateBarsProps): JSX.Element {
   return (
     <div>
       <ul className={styles.legend} aria-hidden="true">
@@ -20,7 +20,7 @@ export function RateBars({ rows, labelOf, unit, isCodeName = false }: RateBarsPr
         <li><span className={styles.keyBefore} />기준</li>
       </ul>
       <ul className={styles.rows}>
-        {rows.map((row: RateRow): JSX.Element => <RateBarRow key={row.name} row={row} label={labelOf(row.name)} unit={unit} isCodeName={isCodeName} />)}
+        {rows.map((row: RateRow): JSX.Element => <RateBarRow key={row.name} row={row} label={getLabel(row.name)} unit={unit} isCodeName={isCodeName} />)}
       </ul>
     </div>
   );
