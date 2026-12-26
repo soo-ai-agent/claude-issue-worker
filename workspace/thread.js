@@ -1,6 +1,8 @@
 const fs = require("fs");
 
+const LOG_BRANCH = "claude-workspace";
 const HISTORY_TURNS = 10;
+const TITLE_MAX_LENGTH = 60;
 const TOOL_RESULT_MAX_LENGTH = 20000;
 const REPLY_MAX_LENGTH = 4000;
 
@@ -28,48 +30,58 @@ function printHistory(thread) {
   }
 }
 
-function commitsOf(text) {
+function readCommits(text) {
   return text.split("\n").filter(Boolean).map((line) => {
     const space = line.indexOf(" ");
     return { sha: line.slice(0, space), message: line.slice(space + 1) };
   });
 }
 
-function printPutBody(sha, thread, state, reply, activity, commitText) {
-  const env = process.env;
-  const next = thread || {
+function makeThread(env) {
+  return {
     workspace: env.CLAUDE_WORKSPACE,
     branch: env.CLAUDE_BRANCH,
     folder: env.CLAUDE_FOLDER || "",
-    title: env.CLAUDE_PROMPT.split("\n")[0].slice(0, 60),
+    title: env.CLAUDE_PROMPT.split("\n")[0].slice(0, TITLE_MAX_LENGTH),
     turns: [],
   };
-  const run = Number(env.GITHUB_RUN_ID || 0);
-  const turn = {
-    run: run,
-    at: new Date().toISOString(),
-    prompt: env.CLAUDE_PROMPT,
-    state: state,
-    reply: reply,
-    activity: activity,
-    commits: commitsOf(commitText),
-  };
-  const index = next.turns.findIndex((old) => old.run === run);
+}
+
+function saveTurn(thread, turn) {
+  const index = thread.turns.findIndex((savedTurn) => savedTurn.run === turn.run);
   if (index === -1) {
-    next.turns.push(turn);
+    thread.turns.push(turn);
   } else {
-    next.turns[index] = { ...turn, at: next.turns[index].at };
+    thread.turns[index] = { ...turn, at: thread.turns[index].at };
   }
+}
+
+function printPutBody(recordName, text, sha) {
   const body = {
-    message: `chore:작업 ${env.CLAUDE_WORKSPACE} 대화 기록`,
-    content: Buffer.from(JSON.stringify(next, null, 2)).toString("base64"),
-    branch: "claude-workspace",
+    message: `chore:작업 ${process.env.CLAUDE_WORKSPACE} ${recordName}`,
+    content: Buffer.from(text).toString("base64"),
+    branch: LOG_BRANCH,
     sha: sha,
   };
   process.stdout.write(JSON.stringify(body));
 }
 
-function cut(text) {
+function printThreadPutBody(path, state, reply, activity, commitText) {
+  const { sha, thread } = readThreadFile(path);
+  const nextThread = thread || makeThread(process.env);
+  saveTurn(nextThread, {
+    run: Number(process.env.GITHUB_RUN_ID || 0),
+    at: new Date().toISOString(),
+    prompt: process.env.CLAUDE_PROMPT,
+    state: state,
+    reply: reply,
+    activity: activity,
+    commits: readCommits(commitText),
+  });
+  printPutBody("대화 기록", JSON.stringify(nextThread, null, 2), sha);
+}
+
+function cutToolResult(text) {
   if (typeof text !== "string" || text.length <= TOOL_RESULT_MAX_LENGTH) {
     return text;
   }
@@ -84,8 +96,8 @@ function shortenToolResults(line) {
         continue;
       }
       part.content = Array.isArray(part.content)
-        ? part.content.map((item) => ({ ...item, text: cut(item.text) }))
-        : cut(part.content);
+        ? part.content.map((item) => ({ ...item, text: cutToolResult(item.text) }))
+        : cutToolResult(part.content);
     }
     delete event.tool_use_result;
     return JSON.stringify(event);
@@ -104,23 +116,17 @@ function readSha(path) {
 }
 
 function printLogPutBody(logPath, existingPath) {
-  const env = process.env;
-  const text = fs.readFileSync(logPath, "utf8").split("\n").map(shortenToolResults).filter(Boolean).join("\n");
-  const body = {
-    message: `chore:작업 ${env.CLAUDE_WORKSPACE} 전체 기록`,
-    content: Buffer.from(text + "\n").toString("base64"),
-    branch: "claude-workspace",
-    sha: readSha(existingPath),
-  };
-  process.stdout.write(JSON.stringify(body));
+  const lines = fs.readFileSync(logPath, "utf8").split("\n").map(shortenToolResults).filter(Boolean);
+  printPutBody("전체 기록", lines.join("\n") + "\n", readSha(existingPath));
 }
 
 const [command, path, ...rest] = process.argv.slice(2);
-const { sha, thread } = readThreadFile(path);
 if (command === "history") {
-  printHistory(thread);
+  printHistory(readThreadFile(path).thread);
 } else if (command === "put") {
-  printPutBody(sha, thread, rest[0], rest[1], rest[2], rest[3]);
+  const [state, reply, activity, commitText] = rest;
+  printThreadPutBody(path, state, reply, activity, commitText);
 } else if (command === "log") {
-  printLogPutBody(path, rest[0]);
+  const [existingPath] = rest;
+  printLogPutBody(path, existingPath);
 }
