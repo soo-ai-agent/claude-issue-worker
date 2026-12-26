@@ -27,7 +27,8 @@ export function DraftComposer({ conversation, textareaRef, onSend }: DraftCompos
     <form className={styles.composer} onSubmit={submit}>
       {conversation.isOldWorkflow
         ? <p role="alert">저장소의 .github/workflows/claude-workspace.yml 이 예전 것이라 mode 입력이 없어요. 엔진 template 폴더의 새 파일로 바꿔 주세요.</p>
-        : conversation.sendError === null ? null : <QueryErrorNotice error={conversation.sendError} />}
+        : null}
+      {conversation.sendError !== null && !conversation.isOldWorkflow ? <QueryErrorNotice error={conversation.sendError} /> : null}
       {conversation.threadError === null ? null : <QueryErrorNotice error={conversation.threadError} />}
       <textarea
         ref={textareaRef}

@@ -17,7 +17,7 @@ export interface PastDraftsView {
 export function usePastDrafts(currentThreadId: string): PastDraftsView {
   const threadsQuery: UseQueryResult<readonly Thread[], Error> = useGetDraftThreads();
   const runsQuery: UseQueryResult<readonly WorkflowRun[], Error> = useGetWorkspaceRuns();
-  const drafts: DraftSummary[] = filterDrafts(makeDraftSummaries(threadsQuery.data ?? [], runsQuery.data ?? [], Date.now()), DraftFilter.OPEN)
-    .filter((summary: DraftSummary): boolean => summary.id !== currentThreadId);
+  const allDrafts: DraftSummary[] = makeDraftSummaries(threadsQuery.data ?? [], runsQuery.data ?? [], Date.now());
+  const drafts: DraftSummary[] = filterDrafts(allDrafts, DraftFilter.OPEN).filter((summary: DraftSummary): boolean => summary.id !== currentThreadId);
   return { error: threadsQuery.error, drafts: drafts.slice(0, RECENT_DRAFT_COUNT), totalCount: drafts.length };
 }
