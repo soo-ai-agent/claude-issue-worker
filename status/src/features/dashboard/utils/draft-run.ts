@@ -13,6 +13,10 @@ export function findUnfinishedDraftRun(runs: readonly WorkflowRun[], threadId: s
   return runs.find((run: WorkflowRun): boolean => run.status !== "completed" && isRunOfDraft(run, threadId)) ?? null;
 }
 
+function isFinishWaitOver(run: WorkflowRun, now: number): boolean {
+  return run.status === "completed" && now - Date.parse(run.updated_at) > WAIT_AFTER_FINISH_MS;
+}
+
 export function isStoppedDraftTurn(turn: Turn, runs: readonly WorkflowRun[], now: number): boolean {
   if (turn.state !== TurnState.RUNNING) {
     return false;
@@ -21,7 +25,7 @@ export function isStoppedDraftTurn(turn: Turn, runs: readonly WorkflowRun[], now
   if (run === null) {
     return now - Date.parse(turn.at) > STUCK_TURN_MS;
   }
-  return run.status === "completed" && now - Date.parse(run.updated_at) > WAIT_AFTER_FINISH_MS;
+  return isFinishWaitOver(run, now);
 }
 
 export function isAnsweringDraft(turns: readonly Turn[], runs: readonly WorkflowRun[], now: number): boolean {
@@ -34,8 +38,8 @@ export function hasAnsweringDraft(threads: readonly Thread[], runs: readonly Wor
 }
 
 export function getRunsWithoutReply(runs: readonly WorkflowRun[], threadId: string, turns: readonly Turn[], now: number): WorkflowRun[] {
-  return runs.filter((run: WorkflowRun): boolean => isRunOfDraft(run, threadId) && run.status === "completed"
-    && !turns.some((turn: Turn): boolean => turn.run === run.id) && now - Date.parse(run.updated_at) > WAIT_AFTER_FINISH_MS);
+  const runsWithReply: Set<number> = new Set(turns.map((turn: Turn): number => turn.run));
+  return runs.filter((run: WorkflowRun): boolean => isRunOfDraft(run, threadId) && isFinishWaitOver(run, now) && !runsWithReply.has(run.id));
 }
 
 export function makeDraftThreadId(now: number): string {

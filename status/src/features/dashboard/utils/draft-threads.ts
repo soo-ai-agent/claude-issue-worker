@@ -1,5 +1,5 @@
 import { readChecklist } from "@/features/dashboard/utils/checklist";
-import { findDraftInReply, type IssueDraft, removeCurrentDraft } from "@/features/dashboard/utils/issue-draft";
+import { findLastDraft, type IssueDraft, removeCurrentDraft } from "@/features/dashboard/utils/issue-draft";
 import { findUnfinishedDraftRun, isAnsweringDraft } from "@/features/dashboard/utils/draft-run";
 import { NEW_ISSUE_PATH } from "@/config/paths";
 import type { WorkflowRun } from "@/types/github/workflow-run";
@@ -32,8 +32,8 @@ export const DRAFT_STATE_TONE: Record<DraftState, StatusTone> = {
   [DraftState.HAS_ISSUE]: StatusTone.DONE,
 };
 
-export function getDraftThreadPath(id: string): string {
-  return `${NEW_ISSUE_PATH}?thread=${id}`;
+export function getDraftThreadPath(threadId: string): string {
+  return `${NEW_ISSUE_PATH}?thread=${threadId}`;
 }
 
 export interface DraftSummary {
@@ -46,26 +46,34 @@ export interface DraftSummary {
   readonly issueNumber: number | null;
 }
 
+function getDraftState(thread: Thread, runs: readonly WorkflowRun[], now: number, checklistCount: number): DraftState {
+  if (findUnfinishedDraftRun(runs, thread.id) !== null || isAnsweringDraft(thread.turns, runs, now)) {
+    return DraftState.ANSWERING;
+  }
+  if (thread.issue !== undefined) {
+    return DraftState.HAS_ISSUE;
+  }
+  const lastTurn: Turn | null = thread.turns.at(-1) ?? null;
+  if (lastTurn !== null && lastTurn.state !== TurnState.DONE) {
+    return DraftState.STOPPED;
+  }
+  if (checklistCount > 0) {
+    return DraftState.READY;
+  }
+  return DraftState.ASKING;
+}
+
 export function makeDraftSummary(thread: Thread, runs: readonly WorkflowRun[], now: number): DraftSummary {
-  const last: Turn | undefined = thread.turns.at(-1);
-  const draft: IssueDraft | undefined = thread.turns
-    .map((turn: Turn): IssueDraft | null => findDraftInReply(turn.reply))
-    .filter((found: IssueDraft | null): found is IssueDraft => found !== null)
-    .at(-1);
-  const checklistCount: number = draft === undefined ? 0 : readChecklist(draft.body).length;
-  const isAnswering: boolean = findUnfinishedDraftRun(runs, thread.id) !== null || isAnsweringDraft(thread.turns, runs, now);
-  const isStopped: boolean = last !== undefined && last.state !== TurnState.DONE;
-  const state: DraftState = isAnswering ? DraftState.ANSWERING
-    : thread.issue !== undefined ? DraftState.HAS_ISSUE
-      : isStopped ? DraftState.STOPPED
-        : checklistCount > 0 ? DraftState.READY : DraftState.ASKING;
+  const draft: IssueDraft | null = findLastDraft(thread.turns)?.draft ?? null;
+  const checklistCount: number = draft === null ? 0 : readChecklist(draft.body).length;
+  const firstPrompt: string = removeCurrentDraft(thread.turns[0]?.prompt ?? "");
   return {
     id: thread.id,
-    label: draft?.title ?? (thread.title || removeCurrentDraft(thread.turns[0]?.prompt ?? "")),
-    state: state,
+    label: draft?.title ?? (thread.title || firstPrompt),
+    state: getDraftState(thread, runs, now, checklistCount),
     checklistCount: checklistCount,
     turnCount: thread.turns.length,
-    lastAt: last?.at ?? "",
+    lastAt: thread.turns.at(-1)?.at ?? "",
     issueNumber: thread.issue ?? null,
   };
 }
@@ -74,7 +82,7 @@ export function makeDraftSummaries(threads: readonly Thread[], runs: readonly Wo
   return threads
     .filter((thread: Thread): boolean => thread.turns.length > 0)
     .map((thread: Thread): DraftSummary => makeDraftSummary(thread, runs, now))
-    .toSorted((a: DraftSummary, b: DraftSummary): number => b.lastAt.localeCompare(a.lastAt));
+    .toSorted((left: DraftSummary, right: DraftSummary): number => right.lastAt.localeCompare(left.lastAt));
 }
 
 export enum DraftFilter {
@@ -87,5 +95,6 @@ export function filterDrafts(summaries: readonly DraftSummary[], filter: DraftFi
   if (filter === DraftFilter.ALL) {
     return [...summaries];
   }
-  return summaries.filter((summary: DraftSummary): boolean => (summary.state === DraftState.HAS_ISSUE) === (filter === DraftFilter.HAS_ISSUE));
+  const wantsIssue: boolean = filter === DraftFilter.HAS_ISSUE;
+  return summaries.filter((summary: DraftSummary): boolean => (summary.state === DraftState.HAS_ISSUE) === wantsIssue);
 }
