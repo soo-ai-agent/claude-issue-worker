@@ -21,7 +21,7 @@ export function SettingsLayout(): JSX.Element {
   });
   return (
     <section>
-      <PageHeader title="설정" description="저장하면 작업 저장소에 커밋돼요.">{null}</PageHeader>
+      <PageHeader title="설정" description="저장하면 작업 저장소에 커밋돼요." />
       <SubMenu items={items} />
       <div className={styles.content}>
         <Outlet />
