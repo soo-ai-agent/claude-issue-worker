@@ -13,15 +13,20 @@ const MODE_TEXT: readonly (readonly [string, string])[] = [
   ["(off)", "(꺼짐)"],
 ];
 
-export function makeCommentTitle(line: string): string {
-  let title: string = line.trim().replace(HEADING_MARK, "");
-  const result: RegExpExecArray | null = RESULT_TITLE.exec(title);
-  if (result !== null) {
-    const node: string = result[3].trim();
-    const tag: string = (result[2] ?? "").trim();
-    const nodeText: string = NODE_TEXT[node] ?? `작업 보고 (${node})`;
-    title = `${result[1] ?? ""}일꾼 ${nodeText}${tag === "" ? "" : ` ${tag}`}${title.slice(result[0].length)}`;
+function changeResultTitle(title: string): string {
+  const match: RegExpExecArray | null = RESULT_TITLE.exec(title);
+  if (match === null) {
+    return title;
   }
+  const [resultPart, robot = "", tag = "", nodePart]: string[] = match;
+  const node: string = nodePart.trim();
+  const nodeText: string = NODE_TEXT[node] ?? `작업 보고 (${node})`;
+  const tagText: string = tag === "" ? "" : ` ${tag.trim()}`;
+  return `${robot}일꾼 ${nodeText}${tagText}${title.slice(resultPart.length)}`;
+}
+
+export function makeCommentTitle(line: string): string {
+  let title: string = changeResultTitle(line.trim().replace(HEADING_MARK, ""));
   for (const [mode, text] of MODE_TEXT) {
     title = title.replace(mode, text);
   }
@@ -35,5 +40,5 @@ export interface CommentParts {
 
 export function splitCommentBody(body: string): CommentParts {
   const lines: string[] = body.trim().split("\n");
-  return { headline: makeCommentTitle(lines[0] ?? ""), rest: lines.slice(1).join("\n").trim() };
+  return { headline: makeCommentTitle(lines[0]), rest: lines.slice(1).join("\n").trim() };
 }

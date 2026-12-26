@@ -1,9 +1,14 @@
+const HEADING_LINE: RegExp = /^\s*#{1,6}\s/;
+const HEADING_MARK: RegExp = /^\s*#{1,6}\s*/;
+const CHECKLIST_ITEM: RegExp = /^\s*[-*]\s+(?:\[.\])?\s*(.*)$/;
+const NUMBERED_ITEM: RegExp = /^\s*\d+\.\s+(.+)$/;
+
 function getSectionLines(text: string, title: string): string[] {
   const lines: string[] = [];
   let inSection: boolean = false;
   for (const line of text.split("\n")) {
-    if (/^\s*#{1,6}\s/.test(line)) {
-      inSection = line.replace(/^\s*#{1,6}\s*/, "").trim() === title;
+    if (HEADING_LINE.test(line)) {
+      inSection = line.replace(HEADING_MARK, "").trim() === title;
       continue;
     }
     if (inSection) {
@@ -25,11 +30,11 @@ function getMatchedItems(lines: readonly string[], pattern: RegExp): string[] {
 }
 
 export function readChecklist(body: string): string[] {
-  return getMatchedItems(getSectionLines(body, "완료 기준"), /^\s*[-*]\s+(?:\[.\])?\s*(.*)$/);
+  return getMatchedItems(getSectionLines(body, "완료 기준"), CHECKLIST_ITEM);
 }
 
 export function readPlanTasks(planBody: string): string[] {
-  return getMatchedItems(getSectionLines(planBody, "할 일"), /^\s*\d+\.\s+(.+)$/);
+  return getMatchedItems(getSectionLines(planBody, "할 일"), NUMBERED_ITEM);
 }
 
 // 엔진 shared/diff-report.js 가 읽는 줄과 모양이 같아야 한다.

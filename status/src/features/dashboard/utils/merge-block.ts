@@ -32,8 +32,8 @@ const REVIEW_MARK: RegExp = /^<!-- claude-review sha=([0-9a-f]{40}) -->/m;
 
 // ponytail: 표식을 누가 썼는지 보지 않으므로 경고에만 쓰고 병합을 푸는 데는 쓰지 않는다.
 export function findReviewedSha(comments: readonly { readonly body: string }[]): string | null {
-  for (let index: number = comments.length - 1; index >= 0; index -= 1) {
-    const found: RegExpExecArray | null = REVIEW_MARK.exec(comments[index].body);
+  for (const comment of comments.toReversed()) {
+    const found: RegExpExecArray | null = REVIEW_MARK.exec(comment.body);
     if (found !== null) {
       return found[1];
     }
@@ -47,5 +47,6 @@ export function findUnreviewedSha(pullRequest: PullRequest | null, comments: rea
   }
   const looksPassed: boolean = pullRequest.labels.some((label: Label): boolean => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI);
   const reviewedSha: string | null = findReviewedSha(comments);
-  return looksPassed && reviewedSha !== null && reviewedSha !== pullRequest.head.sha ? pullRequest.head.sha : null;
+  const hasNewCommit: boolean = reviewedSha !== null && reviewedSha !== pullRequest.head.sha;
+  return looksPassed && hasNewCommit ? pullRequest.head.sha : null;
 }

@@ -11,6 +11,7 @@ import type { TimelineSource } from "@/types/timeline-source";
 import type { Comment } from "@/types/github/comment";
 import type { Commit } from "@/types/github/commit";
 import type { IssueEvent } from "@/types/github/issue-event";
+import type { PullRequest } from "@/types/github/pull-request";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import { getDayText } from "@/utils/time";
 
@@ -30,6 +31,9 @@ const MEANING_BY_LABEL: Record<string, LabelMeaning> = {
   [EngineLabel.LIMIT]: { actor: Actor.ENGINE, text: "사용량 한도로 쉼" },
   [EngineLabel.HALTED]: { actor: Actor.ENGINE, text: "멈춤" },
 };
+
+const HEADING_MARK: RegExp = /^#+\s*/;
+const COMMENT_TEXT_MAX_LENGTH: number = 80;
 
 const ACTOR_BY_COMMENT_START: readonly (readonly [string, Actor])[] = [
   ["📝", Actor.WORKER],
@@ -86,20 +90,16 @@ function makeCommentEvent(comment: Comment): TimelineEvent {
     time: comment.created_at,
     numberText: `#${number}`,
     actor: getCommentActor(comment.body),
-    text: getFirstLine(comment.body).replace(/^#+\s*/, "").slice(0, 80),
+    text: getFirstLine(comment.body).replace(HEADING_MARK, "").slice(0, COMMENT_TEXT_MAX_LENGTH),
     url: comment.html_url,
   };
 }
 
 function makeCommitEvent(commit: Commit, issueNumber: number, testRuns: readonly WorkflowRun[]): TimelineEvent {
-  let actor: Actor = Actor.WORKER;
-  if (isTesterCommit(commit, testRuns)) {
-    actor = Actor.TESTER;
-  }
   return {
     time: commit.commit.committer.date,
     numberText: `#${issueNumber}`,
-    actor: actor,
+    actor: isTesterCommit(commit, testRuns) ? Actor.TESTER : Actor.WORKER,
     text: `커밋: ${getFirstLine(commit.commit.message)}`,
     url: commit.html_url,
   };
@@ -141,11 +141,8 @@ export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEv
       });
     }
   }
+  const prNumbers: number[] = source.board.pullRequests.map((pullRequest: PullRequest): number => pullRequest.number);
   for (const branch of source.branchCommits) {
-    const prNumbers: number[] = [];
-    for (const pullRequest of source.board.pullRequests) {
-      prNumbers.push(pullRequest.number);
-    }
     const testRuns: WorkflowRun[] = getIssueTestRuns(source.board.runs, branch.issueNumber, prNumbers);
     for (const commit of branch.commits) {
       events.push(makeCommitEvent(commit, branch.issueNumber, testRuns));

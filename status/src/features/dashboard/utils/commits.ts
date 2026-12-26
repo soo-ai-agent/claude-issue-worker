@@ -14,13 +14,16 @@ export interface CommitGroup {
 }
 
 const DOC_FILE_NAME: RegExp = /\.(md|txt)$/i;
+const COMMIT_TYPE: RegExp = /^([a-z]+)(?:\([^)]*\))?!?:/;
+const EXTRA_BLANK_LINES: RegExp = /\n{3,}/g;
+const SHORT_SHA_LENGTH: number = 7;
 
 export function getCommitSubject(commit: Commit): string {
   return commit.commit.message.split("\n")[0];
 }
 
 export function getCommitTypeLabel(subject: string): string {
-  const type: string | undefined = /^([a-z]+)(?:\([^)]*\))?!?:/.exec(subject)?.[1];
+  const type: string | undefined = COMMIT_TYPE.exec(subject)?.[1];
   return COMMIT_TYPES.find(([name]: readonly [string, string]): boolean => name === type)?.[1] ?? NO_COMMIT_TYPE;
 }
 
@@ -30,12 +33,15 @@ export function findTaskNumberText(message: string): string | null {
 }
 
 export function getBodyWithoutTask(message: string): string {
-  return getCommitBody(message).replace(TASK_LINE, "").replace(/\n{3,}/g, "\n\n").trim();
+  return getCommitBody(message).replace(TASK_LINE, "").replace(EXTRA_BLANK_LINES, "\n\n").trim();
 }
 
 export function findCommit(commits: readonly Commit[], sha: string): Commit | undefined {
   const wanted: string = sha.toLowerCase();
-  return wanted.length < 7 ? undefined : commits.find((commit: Commit): boolean => commit.sha.startsWith(wanted));
+  if (wanted.length < SHORT_SHA_LENGTH) {
+    return undefined;
+  }
+  return commits.find((commit: Commit): boolean => commit.sha.startsWith(wanted));
 }
 
 export function groupCommits(commits: readonly Commit[]): CommitGroup[] {
