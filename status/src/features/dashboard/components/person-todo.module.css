@@ -3,7 +3,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 20px;
   min-width: 0;
 }
 
@@ -16,11 +16,11 @@
 
 .ask {
   max-width: none;
-  margin: calc(-1 * var(--space-2)) 0 0;
+  margin: -10px 0 0;
   color: var(--ink);
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.5;
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
@@ -28,7 +28,7 @@
 .target {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1, 4px);
+  gap: 6px;
   min-width: 0;
 }
 
@@ -78,7 +78,7 @@
 .answers {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--space-2) var(--space-3);
+  gap: 20px var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -87,39 +87,62 @@
 .answer {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   align-items: flex-start;
   min-width: 0;
+}
+
+/* 언제 고르는 답인지. 버튼보다 먼저 읽힌다 */
+.when {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
 }
 
 .why {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding-top: 12px;
+  gap: 4px;
+  padding-top: var(--space-3);
   border-top: 1px solid var(--line);
 }
 
 .whyTitle {
-  max-width: none;
   margin: 0;
-  color: var(--ink-3);
-  font-size: 13px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
 }
 
-.whyText {
-  max-width: none;
+.whyText,
+.whyReason,
+.whyMore {
+  max-width: 72ch;
   margin: 0;
   color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* 코멘트에서 뽑은 까닭. 정한 문장과 줄을 나눠 한 줄에 색이 섞이지 않게 한다 */
+.whyReason {
+  color: var(--data);
+}
+
+.whyMore:empty {
+  display: none;
 }
 
 @media (max-width: 600px) {
   .todo {
-    gap: 12px;
+    gap: var(--space-3);
   }
 
   .ask {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
   }
 
   .answer :global(.button),

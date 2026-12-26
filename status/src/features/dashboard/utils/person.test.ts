@@ -58,7 +58,7 @@ test.each(Object.values(PersonCause))("까닭 %s 의 부탁은 「~해 주세요
 
 test("목록, 「지금」 줄의 한 문장은 표의 부탁과 같은 말이다", () => {
   expect(stageSentence(HALTED)).toBe("멈춘 일을 어떻게 이어 갈지 코멘트로 알려 주세요.");
-  expect(stageSentence(MERGE)).toBe("PR 의 바뀐 내용을 보고, 병합할지 정해 주세요.");
+  expect(stageSentence(MERGE)).toBe("PR의 바뀐 내용을 보고, 병합할지 정해 주세요.");
   expect(stageSentence(LIMITED)).toBe("할 일은 없어요. 사용량 한도가 풀릴 때까지 기다려 주세요.");
 });
 

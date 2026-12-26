@@ -48,7 +48,7 @@ export function PersonTodo({ guide, issueNumber, hasPullRequest, reason, why, re
       {reason === null || reason.commands.length === 0 ? null : (
         <div className={styles.target}>
           {reason.commands.map((command: string): JSX.Element => <CopyCommand key={command} command={command} />)}
-          <p className={styles.hint}>이 PR 의 코드를 내려받은 폴더의 터미널에 붙여 넣어 돌려요. 오류 없이 끝나면 되는 거예요. 할 줄 모르면 「모르겠어요」를 골라 주세요.</p>
+          <p className={styles.hint}>이 PR의 코드를 내려받은 폴더에서 터미널에 붙여 넣으세요. 오류 없이 끝나면 된 거예요.</p>
         </div>
       )}
       {reason === null || reason.items.length === 0 ? null : (
@@ -63,7 +63,8 @@ export function PersonTodo({ guide, issueNumber, hasPullRequest, reason, why, re
       {links.length === 0 ? null : (
         <ul className={styles.answers} aria-label="고를 수 있는 답">
           {links.map((link: PersonLink, index: number): JSX.Element => (
-            <li key={link.label} className={styles.answer}>
+            <li key={link.when} className={styles.answer}>
+              <p className={styles.when}>{link.when}</p>
               {link.isRerun && renderRerun !== undefined ? renderRerun(link.label, index === 0) : <PersonAnswerItem link={link} isRecommended={index === 0} />}
             </li>
           ))}

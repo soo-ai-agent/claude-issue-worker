@@ -1,6 +1,6 @@
 import type { PersonAction } from "@/features/dashboard/utils/person-action";
 
-/** 사람이 고를 수 있는 답 하나입니다. 버튼에는 「언제 고르나 — 누르면 하는 일」로 보여요. */
+/** 사람이 고를 수 있는 답 하나입니다. 버튼 위에 언제 고르나, 버튼에 누르면 하는 일을 적어요. */
 export interface PersonAnswer {
   // 언제 고르나. 예: "괜찮아요"
   readonly when: string;

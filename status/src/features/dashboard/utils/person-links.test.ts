@@ -14,7 +14,7 @@ const ANSWERS: readonly PersonAnswer[] = [
 
 test("버튼은 언제 고르고 누르면 무엇을 하는지를 적고, 바로 실행하지 않으면 그렇다고 알린다", () => {
   const links: PersonLink[] = personLinksOf(ANSWERS, 7, true);
-  expect(links.map((link: PersonLink): string => link.label)).toEqual(["문제가 있어요 — 고칠 점 적기", "괜찮아요 — 병합하러 가기", "모르겠어요 — 다시 시켜 보기"]);
+  expect(links.map((link: PersonLink): string => link.label)).toEqual(["고칠 점 적기", "병합하러 가기", "다시 시켜 보기"]);
   expect(links[0].note).toBe("따로 정한 설명");
   expect(links[1].note).toContain("거기서 병합 버튼을 눌러야 병합돼요");
 });

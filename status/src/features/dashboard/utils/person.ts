@@ -77,7 +77,7 @@ const GUIDES: Record<PersonCause, GuideText> = {
   },
   [PersonCause.MERGE]: {
     kind: PersonKind.DECIDE,
-    ask: "PR 의 바뀐 내용을 보고, 병합할지 정해 주세요.",
+    ask: "PR의 바뀐 내용을 보고, 병합할지 정해 주세요.",
     answers: [MERGE_IT, WRITE_PROBLEM],
     what: "모든 확인을 통과했어요. 병합은 사람이 정해요.",
   },
@@ -114,7 +114,7 @@ const GUIDES: Record<PersonCause, GuideText> = {
   },
   [PersonCause.TEST_UNKNOWN]: {
     kind: PersonKind.DO,
-    ask: "PR 의 바뀐 내용이 이슈에 적은 대로 되는지 직접 써 보고, 되면 병합해 주세요.",
+    ask: "PR의 바뀐 내용이 이슈에 적은 대로 되는지 직접 써 보고, 되면 병합해 주세요.",
     askAbout: ["「", "」가 맞는지 직접 확인하고, 맞으면 병합해 주세요."],
     answers: [MERGE_IT, WRITE_PROBLEM, TRY_AGAIN],
     what: "테스트를 끝까지 돌리지 못해 통과인지 알 수 없어요.",
@@ -141,7 +141,7 @@ const GUIDES: Record<PersonCause, GuideText> = {
   },
   [PersonCause.REVIEW_UNKNOWN]: {
     kind: PersonKind.DO,
-    ask: "PR 의 바뀐 내용이 이슈에 적은 대로인지 직접 보고, 맞으면 병합해 주세요.",
+    ask: "PR의 바뀐 내용이 이슈에 적은 대로인지 직접 보고, 맞으면 병합해 주세요.",
     askAbout: ["리뷰어가 못 본 「", "」 내용을 직접 확인하고, 괜찮으면 병합해 주세요."],
     answers: [MERGE_IT, WRITE_PROBLEM, TRY_AGAIN],
     what: "리뷰어가 통과인지 판단하지 못했어요.",

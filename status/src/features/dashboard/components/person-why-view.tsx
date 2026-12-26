@@ -24,11 +24,11 @@ export function PersonWhyView({ guide, reason, why, issueNumber }: PersonWhyView
   return (
     <div className={styles.why}>
       <p className={styles.whyTitle}>왜 멈췄나요</p>
-      <p className={styles.whyText}>
-        {guide.what}
-        {reason === null || reason.text === null ? null : <> <span className="data"><MarkdownView text={reason.text} inline /></span></>}
-        {reason === null ? null : <> {reason.tab === null ? <a href={reason.url}>전체 보기</a> : <Link to={issuePath(issueNumber, reason.tab)}>전체 보기</Link>}</>}
-        {isUnknown ? <> <Link to={issuePath(issueNumber, why === undefined ? "overview" : "relay")}>{why === undefined ? "이유 보기" : "역할별 기록 보기"}</Link></> : null}
+      <p className={styles.whyText}>{guide.what}</p>
+      {reason === null || reason.text === null ? null : <p className={styles.whyReason}><MarkdownView text={reason.text} inline /></p>}
+      <p className={styles.whyMore}>
+        {reason === null ? null : <>{reason.tab === null ? <a href={reason.url}>전체 보기</a> : <Link to={issuePath(issueNumber, reason.tab)}>전체 보기</Link>}</>}
+        {isUnknown ? <><Link to={issuePath(issueNumber, why === undefined ? "overview" : "relay")}>{why === undefined ? "이유 보기" : "역할별 기록 보기"}</Link></> : null}
       </p>
       {reason === null && why != null ? <CommentCard comment={why} /> : null}
     </div>

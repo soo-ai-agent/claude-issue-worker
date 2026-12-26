@@ -2,6 +2,9 @@ import type { ToCommentState } from "@/features/dashboard/types/to-comment-state
 
 /** 답 하나를 고르는 버튼 모양의 링크입니다. */
 export interface PersonLink {
+  // 언제 고르나. 버튼 위에 적는다. 예: "괜찮아요"
+  readonly when: string;
+  // 버튼 글자. 누르면 하는 일. 예: "병합하러 가기"
   readonly label: string;
   // 누르면 어디로 가고 거기서 무엇을 하는지
   readonly note: string;

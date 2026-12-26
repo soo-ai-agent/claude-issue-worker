@@ -24,7 +24,7 @@ export function RunChecks({pr, label, isPrimary = false}: { pr: number; label: s
       </Button>
       {/* 누르기 전에 무슨 일이 이어지는지 알린다. 테스터는 테스트만 돌리지 않고 PR 에 커밋을 더하고 다음 역할을 띄운다(test/test 의 main) */}
       <p className={styles.before}>
-        테스터가 이 PR 에 테스트를 더해 돌리고, 통과하면 리뷰로 넘어가요. 자동 병합을 켜 두었다면 병합까지 될 수 있어요.
+        테스트를 다시 돌리고, 통과하면 리뷰로 넘어가요. 자동 병합이 켜져 있으면 병합까지 될 수 있어요.
       </p>
       {start.isSuccess
         ? <p role="status">테스터를 띄웠어요. 곧 이 이슈의 「테스트」 탭에 보여요.</p>

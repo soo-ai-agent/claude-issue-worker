@@ -13,7 +13,8 @@ export function personLinksOf(answers: readonly PersonAnswer[], issueNumber: num
   return answers
     .filter((answer: PersonAnswer): boolean => hasPullRequest || answer.action !== PersonAction.RERUN)
     .map((answer: PersonAnswer): PersonLink => ({
-      label: `${answer.when} — ${answer.does}`,
+      when: answer.when,
+      label: answer.does,
       note: answer.note ?? PERSON_ACTION_NOTE[answer.action],
       path: pathOfPersonAction(answer.action, issueNumber),
       state: answer.action === PersonAction.COMMENT ? { toComment: true } : null,
