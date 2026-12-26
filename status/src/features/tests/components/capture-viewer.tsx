@@ -17,6 +17,17 @@ const ZOOM_MIN: number = 0.1;
 const ZOOM_MAX: number = 4;
 const LONG_RATIO: number = 2.5;
 
+function getStageFit(image: ViewerImage, zoom: number | null): string | undefined {
+  if (zoom !== null) {
+    return undefined;
+  }
+  return image.height > image.width * LONG_RATIO ? "width" : "all";
+}
+
+function getFittedZoom(element: HTMLImageElement | null, image: ViewerImage): number {
+  return element === null ? 1 : element.getBoundingClientRect().width / image.width;
+}
+
 export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerProps): JSX.Element {
   const dialogRef: RefObject<HTMLDialogElement | null> = useRef<HTMLDialogElement>(null);
   const imageRef: RefObject<HTMLImageElement | null> = useRef<HTMLImageElement>(null);
@@ -25,7 +36,8 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
   const [zoom, setZoom] = useState<number | null>(null);
   const image: ViewerImage = images[index];
   const url: string | null = useObjectUrl(image.blob);
-  const isLong: boolean = image.height > image.width * LONG_RATIO;
+  const isSmallest: boolean = zoom !== null && zoom <= ZOOM_MIN;
+  const isLargest: boolean = zoom !== null && zoom >= ZOOM_MAX;
 
   useLayoutEffect((): (() => void) | undefined => {
     const dialog: HTMLDialogElement | null = dialogRef.current;
@@ -44,31 +56,26 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
     }
   }
 
-  const isSmallest: boolean = zoom !== null && zoom <= ZOOM_MIN;
-  const isLargest: boolean = zoom !== null && zoom >= ZOOM_MAX;
-
   function zoomBy(factor: number): void {
-    const shown: number = zoom ?? (imageRef.current === null ? 1 : imageRef.current.getBoundingClientRect().width / image.width);
-    setZoom(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, shown * factor)));
+    const shownZoom: number = zoom ?? getFittedZoom(imageRef.current, image);
+    setZoom(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, shownZoom * factor)));
+  }
+
+  function handleCancel(event: SyntheticEvent<HTMLDialogElement>): void {
+    event.preventDefault();
+    onClose();
+  }
+
+  function moveByArrowKey(event: KeyboardEvent<HTMLDialogElement>): void {
+    const isScrolling: boolean = zoom !== null && event.target === stageRef.current;
+    if (!isScrolling && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+      event.preventDefault();
+      move(event.key === "ArrowLeft" ? -1 : 1);
+    }
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className={styles.dialog}
-      aria-labelledby={titleId}
-      onCancel={(event: SyntheticEvent<HTMLDialogElement>): void => {
-        event.preventDefault();
-        onClose();
-      }}
-      onKeyDown={(event: KeyboardEvent<HTMLDialogElement>): void => {
-        const isScrolling: boolean = zoom !== null && event.target === stageRef.current;
-        if (!isScrolling && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
-          event.preventDefault();
-          move(event.key === "ArrowLeft" ? -1 : 1);
-        }
-      }}
-    >
+    <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={titleId} onCancel={handleCancel} onKeyDown={moveByArrowKey}>
       <header className={styles.head}>
         <div className={styles.names}>
           <h3 id={titleId} className={styles.title}>{image.title}</h3>
@@ -96,17 +103,10 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
         </div>
         {url === null ? <></> : <a className={styles.origin} href={url} target="_blank" rel="noopener noreferrer">새 탭에서 원본 열기</a>}
       </div>
-      <div ref={stageRef} className={styles.stage} data-fit={zoom === null ? (isLong ? "width" : "all") : undefined} tabIndex={0} role="group" aria-label="그림. 크게 볼 때는 방향키로 움직여요">
+      <div ref={stageRef} className={styles.stage} data-fit={getStageFit(image, zoom)} tabIndex={0} role="group" aria-label="그림. 크게 볼 때는 방향키로 움직여요">
         {url === null
           ? <></>
-          : (
-            <img
-              ref={imageRef}
-              src={url}
-              alt={`${image.title} 화면 캡처`}
-              style={zoom === null ? undefined : { width: image.width * zoom }}
-            />
-          )}
+          : <img ref={imageRef} src={url} alt={`${image.title} 화면 캡처`} style={zoom === null ? undefined : { width: image.width * zoom }} />}
       </div>
     </dialog>
   );

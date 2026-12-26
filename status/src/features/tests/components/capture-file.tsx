@@ -9,9 +9,10 @@ export function CaptureFile({ capture }: { readonly capture: Capture }): JSX.Ele
   return (
     <li>
       <span className="data">{capture.name}</span>
-      {capture.loaded === null
-        ? <span className={styles.warn}>읽지 못했어요.</span>
-        : url === null ? <></> : <a href={url} target="_blank" rel="noopener noreferrer">새 탭에서 열기<span className="sr-only"> — {capture.name}</span></a>}
+      {capture.loaded === null ? <span className={styles.warn}>읽지 못했어요.</span> : <></>}
+      {capture.loaded !== null && url !== null
+        ? <a href={url} target="_blank" rel="noopener noreferrer">새 탭에서 열기<span className="sr-only"> — {capture.name}</span></a>
+        : <></>}
     </li>
   );
 }
