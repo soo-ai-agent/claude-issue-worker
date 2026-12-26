@@ -4,5 +4,5 @@ export interface SkillNode {
   readonly path: string;
   readonly description: string;
   readonly appliesTo: readonly string[];
-  readonly declared: boolean;
+  readonly hasAppliesTo: boolean;
 }

@@ -41,6 +41,10 @@ export function useOntologyRecommendation(vocabulary: Vocabulary, recommendation
   const labelById: ReadonlyMap<string, string> = new Map(vocabulary.terms.map((term: Term): [string, string] => [term.id, term.label]));
   const isSame: boolean = currentGroups.toSorted().join(",") === recommendation.groups.join(",");
 
+  function getTermLabel(termId: string): string {
+    return labelById.get(termId) ?? termId;
+  }
+
   function apply(onSettled: () => void): void {
     save.mutate(makeGroupsSettings(recommendation.groups), { onSettled: onSettled });
   }
@@ -48,8 +52,8 @@ export function useOntologyRecommendation(vocabulary: Vocabulary, recommendation
   return {
     projectTerms: recommendation.projectTerms.map((match: TermMatch): ProjectTerm => ({
       match: match,
-      label: labelById.get(match.termId) ?? match.termId,
-      viaLabel: match.via === null ? null : labelById.get(match.via) ?? match.via,
+      label: getTermLabel(match.termId),
+      viaLabel: match.viaTermId === null ? null : getTermLabel(match.viaTermId),
     })),
     isSame: isSame,
     buttonState: getButtonState(!isSame && recommendation.groups.length > 0, repositoryQuery),

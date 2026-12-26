@@ -4,8 +4,8 @@ export interface Term {
   readonly id: string;
   readonly label: string;
   readonly description: string;
-  readonly isA: readonly string[];
+  readonly parentIds: readonly string[];
   readonly aliases: readonly string[];
-  readonly always: boolean;
+  readonly isAlways: boolean;
   readonly detect: DetectRule | null;
 }

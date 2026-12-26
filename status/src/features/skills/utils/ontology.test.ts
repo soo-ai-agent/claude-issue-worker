@@ -47,7 +47,7 @@ terms:
   rule: { label: 규칙, detect: { files: tsconfig.json } }
 `);
   expect(parsed.vocabulary.terms.map((term) => term.id)).toEqual(["ok", "rule"]);
-  expect(parsed.vocabulary.terms[0]).toMatchObject({ isA: [], always: false });
+  expect(parsed.vocabulary.terms[0]).toMatchObject({ parentIds: [], isAlways: false });
   expect(parsed.vocabulary.terms[1].detect).toBeNull();
   expect(parsed.problems).toHaveLength(5);
   expect(parseVocabulary("terms: [a, b]").problems).toHaveLength(1);
@@ -97,7 +97,7 @@ test("맞은 용어의 상위까지 프로젝트 용어가 되고, detect 는 �
   const spring: ProjectSignals = { paths: ["src/Main.java"], dependencies: [], buildText: "id 'org.springframework.boot'" };
   const javaOnly = buildOntology(vocabulary, [], spring).recommendation.projectTerms;
   expect(ids(javaOnly)).toEqual(["common", "spring", "backend"]);
-  expect(javaOnly[2]).toMatchObject({ reason: MatchReason.INHERITED, via: "spring" });
+  expect(javaOnly[2]).toMatchObject({ reason: MatchReason.INHERITED, viaTermId: "spring" });
 
   const kotlin = buildOntology(vocabulary, [], { ...spring, paths: ["app/src/A.kt", "app/src/B.kt"] }).recommendation.projectTerms;
   expect(ids(kotlin).sort()).toEqual(["backend", "common", "kotlin", "kotlin-spring", "spring"]);
@@ -135,7 +135,7 @@ test("applies-to 의 다른 이름은 본 이름을 안내하고, 그룹 이름�
     skill("misc", "two"),
     skill("misc", "three", "applies-to: [docs]\n"),
   ], NO_SIGNALS);
-  expect(ontology.skills[0]).toMatchObject({ appliesTo: ["react"], declared: false });
+  expect(ontology.skills[0]).toMatchObject({ appliesTo: ["react"], hasAppliesTo: false });
   expect(ontology.problems).toEqual([
     "스킬 mobile/nav 의 applies-to 에 다른 이름 rn 를 썼어요. 본 이름 react-native 를 쓰세요.",
     "스킬 mobile/nav 의 applies-to 에 용어집에 없는 unknown 가 있어요.",

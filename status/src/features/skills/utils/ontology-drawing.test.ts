@@ -5,8 +5,8 @@ import type { Term } from "@/features/skills/types/term";
 import { type OntologyLine, makeOntologyDrawing, type OntologyTermRow, makeOntologyTermRows } from "@/features/skills/utils/ontology-drawing";
 import { EdgeKind, NodeKind, type OntologyGraphNode, TERM_RADIUS } from "@/features/skills/utils/ontology-graph";
 
-function termOf(id: string, isA: readonly string[]): Term {
-  return { id: id, label: id.toUpperCase(), description: "", isA: isA, aliases: [], always: false, detect: null };
+function termOf(id: string, parentIds: readonly string[]): Term {
+  return { id: id, label: id.toUpperCase(), description: "", parentIds: parentIds, aliases: [], isAlways: false, detect: null };
 }
 
 function nodeOf(id: string): OntologyGraphNode {
@@ -31,7 +31,7 @@ describe("makeOntologyDrawing", () => {
 
 describe("makeOntologyTermRows", () => {
   it("용어마다 상위 용어 이름과 붙은 스킬을 모은다", () => {
-    const skill: SkillNode = { group: "web", name: "react", path: "", description: "", appliesTo: ["b", "b"], declared: true };
+    const skill: SkillNode = { group: "web", name: "react", path: "", description: "", appliesTo: ["b", "b"], hasAppliesTo: true };
     const rows: OntologyTermRow[] = makeOntologyTermRows({ terms: [termOf("a", []), termOf("b", ["a", "none"])] }, [skill], new Set(["a"]));
     expect(rows.map((row: OntologyTermRow): readonly string[] => row.parentLabels)).toEqual([[], ["A", "none"]]);
     expect(rows.map((row: OntologyTermRow): number => row.skills.length)).toEqual([0, 1]);
