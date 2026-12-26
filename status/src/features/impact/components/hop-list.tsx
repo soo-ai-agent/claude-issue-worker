@@ -6,17 +6,19 @@ import type { SpreadFile } from "@/features/impact/types/spread-file";
 import { cutFileList } from "@/features/impact/utils/ring-view";
 import sectionStyles from "./impact-section.module.css";
 
+const OPEN_FILE_LIMIT: number = 30;
+
 interface HopListProps {
   readonly hop: ImpactHop;
   readonly files: readonly SpreadFile[];
   readonly knownPaths: ReadonlySet<string>;
-  readonly hrefOf: (path: string) => string;
+  readonly getHref: (path: string) => string;
 }
 
-export function HopList({hop, files, knownPaths, hrefOf}: HopListProps): JSX.Element {
+export function HopList({hop, files, knownPaths, getHref}: HopListProps): JSX.Element {
   const shown: readonly SpreadFile[] = cutFileList(files);
   return (
-    <details className={sectionStyles.fold} open={hop.hop === 1 && files.length <= 30}>
+    <details className={sectionStyles.fold} open={hop.hop === 1 && files.length <= OPEN_FILE_LIMIT}>
       <summary>
         <span className="data">{hop.hop}</span>단계 · 파일 <span className="data">{hop.files}</span>개
         {hop.tests > 0 ? <> · 그중 테스트 <span className="data">{hop.tests}</span>개</> : <></>}
@@ -24,7 +26,7 @@ export function HopList({hop, files, knownPaths, hrefOf}: HopListProps): JSX.Ele
       <ul className={sectionStyles.paths}>
         {shown.map((file: SpreadFile): JSX.Element => (
           <li key={file.path}>
-            <PathItem path={file.path} knownPaths={knownPaths} hrefOf={hrefOf} />
+            <PathItem path={file.path} knownPaths={knownPaths} getHref={getHref} />
             {file.test ? <span className={sectionStyles.test}>테스트</span> : <></>}
           </li>
         ))}

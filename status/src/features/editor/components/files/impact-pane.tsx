@@ -42,7 +42,7 @@ export function ImpactPane({view, path, detail, renderImpact}: ImpactPaneProps):
         paths: paths,
         isDirty: paths.some((shown: string): boolean => view.lists.editedPaths.has(shown)),
         knownPaths: view.lists.knownPaths,
-        hrefOf: (shown: string): string => getCodePath(view.address.branchParam, shown, null, CodeView.IMPACT),
+        getHref: (shown: string): string => getCodePath(view.address.branchParam, shown, null, CodeView.IMPACT),
         emptyAction: detail?.pullRequest?.state === "open" && view.block === null
           ? <RunChecks pr={detail.pullRequest.number} label="테스터 돌리기" />
           : undefined,

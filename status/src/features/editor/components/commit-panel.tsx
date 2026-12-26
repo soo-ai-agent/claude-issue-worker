@@ -9,11 +9,11 @@ import { type CommitPanelInput, type CommitPanelView, useCommitPanel } from "@/f
 import styles from "./commit-panel.module.css";
 
 interface CommitPanelProps extends CommitPanelInput {
-  readonly hrefOf: (path: string, isDiff: boolean) => string;
+  readonly getHref: (path: string, isDiff: boolean) => string;
   readonly impactHref: string;
 }
 
-export function CommitPanel({hrefOf, impactHref, ...input}: CommitPanelProps): JSX.Element {
+export function CommitPanel({getHref, impactHref, ...input}: CommitPanelProps): JSX.Element {
   const view: CommitPanelView = useCommitPanel(input);
   const titleId: string = useId();
   return (
@@ -22,7 +22,7 @@ export function CommitPanel({hrefOf, impactHref, ...input}: CommitPanelProps): J
         <span>내가 고친 파일 <span className="data">{view.paths.length}</span>개</span>
         <span className={styles.unsaved}>아직 올리지 않음</span>
       </h3>
-      <DraftList paths={view.paths} conflicts={view.conflicts} hrefOf={hrefOf} onRevert={view.askRevert} />
+      <DraftList paths={view.paths} conflicts={view.conflicts} getHref={getHref} onRevert={view.askRevert} />
       <p className={styles.note}>
         <Link to={impactHref}>고친 파일{view.paths.length > 1 ? " 모두의 " : "의 "}영향 범위 보기</Link>
         {" · "}고친 내용은 올릴 때까지 이 브라우저에 남아요.

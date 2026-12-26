@@ -7,6 +7,6 @@ export interface ImpactSlot {
   readonly paths: readonly string[];
   readonly isDirty: boolean;
   readonly knownPaths: ReadonlySet<string>;
-  readonly hrefOf: (path: string) => string;
+  readonly getHref: (path: string) => string;
   readonly emptyAction?: ReactNode;
 }

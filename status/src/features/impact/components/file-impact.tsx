@@ -14,11 +14,11 @@ export interface FileImpactProps {
   readonly paths: readonly string[];
   readonly isDirty: boolean;
   readonly knownPaths: ReadonlySet<string>;
-  readonly hrefOf: (path: string) => string;
+  readonly getHref: (path: string) => string;
   readonly emptyAction?: ReactNode;
 }
 
-export function FileImpact({pr, isBorrowed = false, codeRef, paths, isDirty, knownPaths, hrefOf, emptyAction}: FileImpactProps): JSX.Element {
+export function FileImpact({pr, isBorrowed = false, codeRef, paths, isDirty, knownPaths, getHref, emptyAction}: FileImpactProps): JSX.Element {
   const view: FileImpactView = useFileImpact(pr);
   if (view.status === "no-pr") {
     return (
@@ -64,5 +64,5 @@ export function FileImpact({pr, isBorrowed = false, codeRef, paths, isDirty, kno
       </div>
     );
   }
-  return <SpreadView graph={view.graph} borrowedPr={isBorrowed ? pr : null} codeRef={codeRef} paths={paths} isDirty={isDirty} knownPaths={knownPaths} hrefOf={hrefOf} />;
+  return <SpreadView graph={view.graph} borrowedPr={isBorrowed ? pr : null} codeRef={codeRef} paths={paths} isDirty={isDirty} knownPaths={knownPaths} getHref={getHref} />;
 }

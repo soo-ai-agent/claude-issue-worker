@@ -64,7 +64,7 @@ export function Workbench({branch, detail, parts}: WorkbenchProps): JSX.Element 
             drafts={view.draftSet.drafts}
             setDrafts={view.draftSet.setDrafts}
             block={view.block}
-            hrefOf={(path: string, isDiff: boolean): string => getCodePath(view.address.branchParam, path, null, isDiff ? CodeView.DIFF : CodeView.CODE)}
+            getHref={(path: string, isDiff: boolean): string => getCodePath(view.address.branchParam, path, null, isDiff ? CodeView.DIFF : CodeView.CODE)}
             impactHref={view.impactHref}
             onCommitted={view.moveTo}
             onLastDraftRemoved={(): void => previewRef.current?.focus()}
