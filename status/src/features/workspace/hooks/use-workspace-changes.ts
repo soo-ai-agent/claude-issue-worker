@@ -12,11 +12,9 @@ import type { Workspace } from "@/types/workspace";
 export type WorkspaceChangesView =
   | { readonly status: "pending" }
   | { readonly status: "error"; readonly error: Error }
-  // 작업 공간 브랜치가 아직 없다(첫 요청 전)
   | { readonly status: "no-branch" }
   | {
     readonly status: "success";
-    // 견준 기준 브랜치
     readonly base: string;
     readonly files: readonly ChangedFile[];
     readonly additions: number;
@@ -26,7 +24,6 @@ export type WorkspaceChangesView =
 export function useWorkspaceChanges(workspace: Workspace): WorkspaceChangesView {
   const repositoryQuery: UseQueryResult<Repository, Error> = useGetRepository();
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
-  // 기준 브랜치는 설정 파일의 값, 없으면 저장소 기본 브랜치다. 둘을 알아야 견줄 수 있어 그때까지 바뀐 파일을 읽지 않는다
   const base: string | null = repositoryQuery.data === undefined || settingsQuery.isPending
     ? null
     : settingsQuery.data?.values.CLAUDE_BASE_BRANCH || repositoryQuery.data.default_branch;

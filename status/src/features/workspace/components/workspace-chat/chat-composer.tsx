@@ -12,14 +12,11 @@ import styles from "./workspace-chat.module.css";
 interface ChatComposerProps {
   readonly workspace: Workspace;
   readonly threadId: string;
-  // 이 작업 공간에서 도는 실행. 있으면 보내기를 막고 멈추기 버튼을 그린다
   readonly busy: WorkflowRun | null;
-  // 보냈지만 실행이 아직 목록에 뜨지 않았다
   readonly isWaitingForRun: boolean;
   readonly onSent: () => void;
 }
 
-/** 요청을 적어 Claude 에게 보내는 칸입니다. */
 export function ChatComposer({workspace, threadId, busy, isWaitingForRun, onSent}: ChatComposerProps): JSX.Element {
   const composer: Composer = useChatComposer(workspace, threadId, onSent);
   return (

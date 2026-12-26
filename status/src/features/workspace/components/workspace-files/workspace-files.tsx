@@ -12,7 +12,6 @@ import { githubFileUrl, isBinaryPath } from "@/lib/github/contents";
 import type { Workspace } from "@/types/workspace";
 import styles from "./workspace-files.module.css";
 
-/** 작업 공간의 「파일」 탭입니다. 왼쪽 파일 나무에서 고른 파일을 오른쪽에 보여 줘요. */
 export function WorkspaceFiles({workspace}: { workspace: Workspace }): JSX.Element {
   const view: WorkspaceFilesView = useWorkspaceFiles(workspace);
   if (view.status === "pending") {

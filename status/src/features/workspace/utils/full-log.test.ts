@@ -25,7 +25,6 @@ test("stream-json 을 터미널처럼 ⏺ 호출과 ⎿ 결과로 바꾼다", ()
   expect(logEntries(text)).toEqual([
     { kind: LogKind.SAY, title: "테스트를 돌려 볼게요", body: "", isError: false, isDiff: false },
     { kind: LogKind.TOOL, title: "Read(a.ts)", body: "", isError: false, isDiff: false },
-    // 한꺼번에 부른 도구의 결과도 저마다 자기 호출 아래에 붙는다
     { kind: LogKind.RESULT, title: "", body: "Read 3 lines", isError: false, isDiff: false },
     { kind: LogKind.TOOL, title: "Bash(npm test)", body: "", isError: false, isDiff: false },
     { kind: LogKind.RESULT, title: "", body: "1 failed", isError: true, isDiff: false },

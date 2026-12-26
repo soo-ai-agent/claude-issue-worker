@@ -9,13 +9,11 @@ import styles from "./workspace-chat.module.css";
 
 interface ThreadListProps {
   readonly threads: readonly Thread[];
-  // 지금 보는 대화
   readonly threadId: string;
   readonly onSelect: (threadId: string) => void;
   readonly onStart: () => void;
 }
 
-/** 지난 대화를 고르거나 새 대화를 시작하는 옆 칸입니다. */
 export function ThreadList({threads, threadId, onSelect, onStart}: ThreadListProps): JSX.Element {
   return (
     <aside className={styles.threads}>

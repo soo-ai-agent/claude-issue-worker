@@ -12,11 +12,9 @@ import styles from "./workspace-files.module.css";
 interface TextPreviewProps {
   readonly branch: string;
   readonly path: string;
-  // 나무 목록이 알려 준 파일 크기(바이트). 모르면 null
   readonly size: number | null;
 }
 
-/** 글 파일 하나를 읽어 보여 줍니다. 마크다운은 그려서, 나머지는 원문으로 보여요. */
 export function TextPreview({branch, path, size}: TextPreviewProps): JSX.Element {
   const view: TextPreviewView = useTextPreview(branch, path);
   if (view.status === "pending") {
@@ -29,7 +27,6 @@ export function TextPreview({branch, path, size}: TextPreviewProps): JSX.Element
     return <QueryErrorNotice error={view.error} />;
   }
   if (view.text === "") {
-    // 크기가 있는데 내용이 비어 오면 여기서 그리지 못한 것이다. 빈 파일이라고 하지 않고 GitHub 으로 보낸다
     return size === null || size === 0
       ? <EmptyState compact title="빈 파일이에요." />
       : (

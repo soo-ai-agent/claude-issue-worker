@@ -41,7 +41,6 @@ test("실행이 끝났거나 너무 오래된 「하는 중」 차례만 멈춤�
   const runs: WorkflowRun[] = [run("claude-workspace web/t", "completed", 1), run("claude-workspace web/t", "in_progress", 2)];
   expect(isStoppedTurn(turn(1, TurnState.RUNNING), runs, now)).toBe(true);
   expect(isStoppedTurn(turn(2, TurnState.RUNNING), runs, now)).toBe(false);
-  // 방금 끝난 실행은 마지막 기록이 아직 안 읽혔을 수 있어 멈춤으로 보지 않는다
   expect(isStoppedTurn(turn(4, TurnState.RUNNING), [run("claude-workspace web/t", "completed", 4, "2026-01-01T00:09:50Z")], now)).toBe(false);
   expect(isStoppedTurn(turn(1, TurnState.DONE), runs, now)).toBe(false);
   expect(isStoppedTurn(turn(3, TurnState.RUNNING), runs, now)).toBe(false);

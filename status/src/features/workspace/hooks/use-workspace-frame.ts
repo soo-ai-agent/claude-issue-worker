@@ -3,7 +3,6 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useGetWorkspaces } from "@/features/workspace/hooks/use-get-workspaces";
 import type { Workspace } from "@/types/workspace";
 
-/** 주소가 가리키는 작업 공간입니다. 목록에 없으면 missing 이에요. */
 export type WorkspaceFrameView =
   | { readonly status: "pending" }
   | { readonly status: "error"; readonly error: Error }

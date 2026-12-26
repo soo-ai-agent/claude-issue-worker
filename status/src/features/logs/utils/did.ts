@@ -3,9 +3,6 @@ import type { LogHeader } from "@/features/logs/types/log-header";
 
 import { commitsOf, countFindings } from "./summary";
 
-// ponytail: 머리말에 did= 가 없는 옛 로그만 여기서 뽑아요. 엔진이 찍는 문구를 정규식으로 읽어서, 문구가 바뀌면 빈 글이 돼요.
-// 문장은 엔진이 머리말에 남기는 것(역할 스크립트의 「한 일: 」 줄)과 같은 말로 맞춰요
-
 function last(lines: readonly string[], pattern: RegExp): string | undefined {
   return lines.reduce((found: string | undefined, line: string): string | undefined => pattern.exec(line)?.[1] ?? found, undefined);
 }
@@ -18,7 +15,6 @@ function didWork(lines: readonly string[]): string {
   if (commits === 0) {
     return "";
   }
-  // Claude 가 고치거나 새로 쓴 파일. 같은 파일을 여러 번 고쳐도 한 번만 세요
   const files: number = new Set(lines.flatMap((line: string): string | [] => /^→ (?:Edit|Write)\s+(\S+)/.exec(line)?.[1] ?? [])).size;
   const pull: string | undefined = last(lines, /^PR #(\d+) 생성됨/);
   const pushed: boolean = lines.some((line: string): boolean => /^To https?:\/\//.test(line));
@@ -30,7 +26,6 @@ function didWork(lines: readonly string[]): string {
 
 function didTest(lines: readonly string[]): string {
   const exitCode: string | undefined = last(lines, /^테스트 명령 종료 코드: (\d+)/);
-  // 테스트 명령이 실패하면 테스터의 판정과 상관없이 실패예요
   const verdict: string | undefined = exitCode !== undefined && exitCode !== "0" ? "FAILED" : last(lines, /^VERDICT:\s*(\S+)/);
   if (verdict === undefined) {
     return "";
@@ -39,7 +34,6 @@ function didTest(lines: readonly string[]): string {
   const passed: string | undefined = last(lines, /^ℹ pass (\d+)/);
   const reason: string = last(lines, /^REASON:\s*(.+)$/) ?? "";
   if (verdict === "PASSED") {
-    // 까닭 줄이 없던 옛 로그는 통과한 테스트 수를 대신 적어요
     return `${wrote}려 통과시켰어요. ${reason || (passed === undefined ? "" : `테스트 ${passed}개가 통과했어요.`)}`.trim();
   }
   return verdict === "FAILED" ? `${wrote}렸는데 통과하지 못했어요. ${reason}`.trim() : `테스트를 끝까지 돌리지 못했어요. ${reason}`.trim();
@@ -78,10 +72,8 @@ function didDispatch(lines: readonly string[]): string {
   return seen === "0" ? "맡길 이슈가 없었어요." : `이슈 ${seen}개를 살펴봤지만 새로 맡길 것은 없었어요.`;
 }
 
-/** 줄에서 찾을 말과, 그 줄이 뜻하는 문장을 만드는 함수입니다. */
 type WatchAction = readonly [RegExp, (pull: string) => string];
 
-// 지켜보기가 PR 하나에 남기는 줄과 그 뜻이에요. 위에서부터 먼저 맞는 것을 써요
 const WATCH_ACTIONS: readonly WatchAction[] = [
   [/병합했어요/, (pull: string): string => `PR #${pull} 이 자동 검사를 통과해 병합했어요.`],
   [/병합하지 못했어요/, (pull: string): string => `PR #${pull} 을 병합하지 못해 사람에게 넘겼어요.`],
@@ -92,7 +84,6 @@ const WATCH_ACTIONS: readonly WatchAction[] = [
 ];
 
 function didWatch(lines: readonly string[]): string {
-  // PR 마다 마지막으로 맞은 줄 하나만 남겨요
   const byPull: Map<string, string> = new Map();
   for (const line of lines) {
     const pull: string | undefined = /^(?:⚠ )?PR #(\d+)/.exec(line)?.[1];
@@ -126,7 +117,6 @@ function didEval(lines: readonly string[]): string {
   if (skills.length === 0) {
     return "";
   }
-  // 표의 전체 줄: 「| **전체** | 80% | **80%** | ±0 |」
   const score: string | undefined = skills.length === 1 ? last(lines, /^\| \*\*전체\*\* \| [^|]+ \| \*\*([^*]+)\*\*/) : undefined;
   const failed: boolean = lines.some((line: string): boolean => line.startsWith("❌"));
   return `스킬 ${skills.join(", ")} 을 채점했어요.${score === undefined ? "" : ` 점수는 ${score} 예요.`} ${failed ? "기준에 못 미쳤어요." : "기준을 지켰어요."}`;
@@ -154,14 +144,7 @@ const DID: Record<RoleKey, (lines: readonly string[]) => string> = {
   [RoleKey.WORKSPACE]: didWorkspace,
 };
 
-/**
- * 이 실행에서 역할이 한 일을 쉬운 한 문장으로 돌려줘요. 예: 「파일 3개를 고쳐 커밋 2개를 만들었어요. PR #36 을 열었어요.」
- * 엔진이 머리말에 남긴 문장(did=)이 있으면 그것을, 없는 옛 로그는 본문에서 뽑아요. 뽑지 못하면 빈 글이에요.
- *
- * @param header - 로그 머리말. 못 읽었으면 null.
- * @param role - 머리말의 역할. 머리말이 없으면 파일 경로의 역할.
- * @param lines - 머리말을 뗀 줄.
- */
+// 엔진이 머리말에 did= 를 남기기 전의 옛 로그만 본문에서 문장을 만든다
 export function didOfLog(header: LogHeader | null, role: string, lines: readonly string[]): string {
   return header?.did ?? DID[role as RoleKey]?.(lines) ?? "";
 }

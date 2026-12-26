@@ -9,7 +9,6 @@ import { logLines } from "./logs";
 import { LineKind, lastSections, lineKind, splitSections } from "./sections";
 import { countFindings, issueNumbersOf, summarizeLog, summaryTargets } from "./summary";
 
-// 실제 로그(claude-worker-sandbox 의 claude-logs 브랜치)에서 필요한 줄만 남겼어요
 const WORK: string[] = [
   "공유 스킬을 이었어요(soo-ai-agent/agent-skills@f21d7ef): agentic-coding",
   "Switched to a new branch 'claude/issue-7'",
@@ -139,7 +138,6 @@ test("정리: 닫은 이슈를 번호로, 없으면 「정리할 것 없음」",
   expect(summarizeLog("cleanup", nothing).handoff).toBe("정리할 것 없음");
 });
 
-// 작업공간 실제 로그(50767371782)에서 필요한 줄만 남겼어요
 const WORKSPACE: string[] = [
   "→ Bash  cat src/cart.js; ls test tests 2>/dev/null; cat package.json",
   "⚠ 도구 오류  This Bash command contains multiple operations. The following part req…",
@@ -159,7 +157,6 @@ test("작업공간: 커밋 수와 Claude 가 마지막에 한 말, git 출력은
   expect(summary.handoff.length).toBeLessThanOrEqual(40);
   expect(factsOf("workspace", WORKSPACE)).toMatchObject({ 커밋: "1개 · feat:장바구니가 …", "도구 오류": "1번" });
   expect(summarizeLog("workspace", ["→ Bash  ls", "✅ 완료  (턴 5)", "remote: "]).handoff).toBe("→ Bash  ls");
-  // 초안 대화처럼 끝에 단계 머리줄만 남아도 그 줄을 결과로 쓰지 않아요
   expect(summarizeLog("workspace", ["── 2/3 처리 — Claude 가 요청을 처리해요", "→ Bash  ls", "── 3/3 정리 — 변경 버리기, 대화 기록"]).handoff).toBe("→ Bash  ls");
 });
 
@@ -213,7 +210,6 @@ test("주기 점검 로그가 다룬 이슈 번호를 겹치지 않게 작은 �
   expect(issueNumbersOf(["한도 라벨 0건, CI 대기(claude-ci) 0건을 봐요"])).toEqual([]);
 });
 
-// 아래는 엔진이 머리말에 「한 일」을 남기기 전의 실제 로그(이슈 #35, PR #36 과 주기 점검)를 본뜬 줄이에요
 test("한 일: 머리말에 did 가 있으면 그것을, 없으면 본문에서 뽑고, 못 뽑으면 빈 글", () => {
   const header: LogHeader = { role: "work", runId: 1, attempt: 1, target: null, issue: null, status: "success", started: "", finished: "", did: "엔진이 남긴 문장이에요." };
   expect(didOfLog(header, "work", WORK)).toBe("엔진이 남긴 문장이에요.");
@@ -248,7 +244,6 @@ test("한 일 — 테스터: 판정과 테스터가 적은 까닭, 까닭이 없
     "통과 — 리뷰어를 띄웠어요",
   ])).toBe("테스트를 쓰고 돌려 통과시켰어요. 완료 기준 3개가 모두 통과했어요. 기존 검사와 화면 검사도 전부 통과했어요.");
   expect(didOfLog(null, "test", TEST)).toBe("테스트를 쓰고 돌려 통과시켰어요. 테스트 11개가 통과했어요.");
-  // 테스터가 통과라 해도 테스트 명령이 실패하면 실패예요
   expect(didOfLog(null, "test", ["VERDICT: PASSED", "테스트 명령 종료 코드: 1"])).toBe("테스트를 쓰고 돌렸는데 통과하지 못했어요.");
   expect(didOfLog(null, "test", ["diff 없음 — 테스트 생략"])).toBe("");
 });

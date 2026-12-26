@@ -7,7 +7,6 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useStopRun } from "@/features/workspace/hooks/use-stop-run";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 
-/** 도는 실행을 멈추는 버튼입니다. 누르면 한 번 더 묻고, 요청이 끝날 때까지 확인 창을 남겨요. */
 export function StopRunButton({run}: { run: WorkflowRun }): JSX.Element {
   const [isAsking, setIsAsking] = useState<boolean>(false);
   const stop: UseMutationResult<void, Error, number> = useStopRun();

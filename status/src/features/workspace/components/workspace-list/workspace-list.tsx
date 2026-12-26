@@ -11,7 +11,6 @@ import { WorkspaceRow } from "@/features/workspace/components/workspace-list/wor
 import { useWorkspaceList, type WorkspaceListView } from "@/features/workspace/hooks/use-workspace-list";
 import type { Workspace } from "@/types/workspace";
 
-/** 「대화로 작업」의 첫 화면입니다. 등록한 작업 공간의 표와 등록 칸을 그려요. */
 export function WorkspaceList(): JSX.Element {
   const view: WorkspaceListView = useWorkspaceList();
   if (view.status === "pending") {

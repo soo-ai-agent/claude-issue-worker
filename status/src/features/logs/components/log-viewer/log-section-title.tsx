@@ -4,7 +4,6 @@ import { type SectionTitle, sectionTitleOf } from "@/features/logs/utils/section
 import type { LogSection } from "@/features/logs/types/log-section";
 import styles from "@/features/logs/components/logs.module.css";
 
-/** 구획 머리입니다. 엔진의 단계 줄("1/4 준비 — …")이면 단계 번호를 따로 보여 줘요. */
 export function LogSectionTitle({ section }: { section: LogSection }): JSX.Element {
   const title: SectionTitle = sectionTitleOf(section);
   return (

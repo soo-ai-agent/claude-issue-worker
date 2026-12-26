@@ -97,20 +97,17 @@ test("이슈로 거르면 그 이슈의 PR 로 돈 테스터와 리뷰어 줄도
     [5, run(5, "claude-review PR #16", "2026-12-20T05:00:00Z")],
   ]);
   const files: LogFile[] = [file(RoleKey.WORK, 1), file(RoleKey.TEST, 2), file(RoleKey.REVIEW, 3), file(RoleKey.REVIEW, 4), file(RoleKey.REVIEW, 5)];
-  // 2 는 머리말의 issue= 로, 3 은 보드의 PR 로 잇는다. 4 는 머리말을 읽고도 모르고, 5 는 아직 안 읽었다
   const headerOf = (found: LogFile): LogHeader | null => (found.runId === 2 ? header("pr#18", 17) : found.runId === 4 ? header("pr#14", null) : null);
   const rows: LogRow[] = logRowsOf(files, runs, headerOf, false, (pullNumber: number) => (pullNumber === 18 && 17) || null);
   expect(rows.map((row: LogRow) => row.issue)).toEqual([17, 17, 17, null, null]);
   expect(filterRowsByTarget(rows, "issue#17").map((row: LogRow) => row.files[0].runId)).toEqual([1, 2, 3]);
   expect(filterRowsByTarget(rows, "pr#18").map((row: LogRow) => row.files[0].runId)).toEqual([2, 3]);
-  // 어느 이슈의 PR 인지 모르는 줄은 읽어 보지 않는다. 상관없는 로그 원문을 내려받게 된다
   expect(rowsMaybeForTarget(rows, "issue#17").map((row: LogRow) => row.files[0].runId)).toEqual([1, 2, 3]);
   expect(rowsMaybeForTarget(rows, "pr#18").map((row: LogRow) => row.files[0].runId)).toEqual([2, 3]);
 });
 
 test("같은 PR 로 돈 줄 하나만 이슈를 알아도 그 PR 의 나머지 줄이 이어진다", () => {
   const runs: Map<number, WorkflowRun> = new Map([1, 2, 3].map((id: number) => [id, run(id, `claude-review PR #${id === 3 ? 31 : 30}`, "2026-12-20T01:00:00Z")]));
-  // 머리말은 맨 위 줄만 읽었다(요약 훅은 앞쪽 줄만 읽는다)
   const rows: LogRow[] = logRowsOf(
     [file(RoleKey.REVIEW, 1), file(RoleKey.REVIEW, 2), file(RoleKey.REVIEW, 3)],
     runs,
@@ -146,7 +143,6 @@ test("로그가 없는 실행도 줄이 되고, 최근 실행부터 로그 줄�
   ];
   const files: LogFile[] = [file(RoleKey.WORK, 4)];
   const runRows: LogRow[] = rowsOfRunsWithoutLog(runs, files, true);
-  // 로그가 있는 4 와 엔진 워크플로가 아닌 1 은 빠진다
   expect(runRows.map((row: LogRow) => [row.runId, row.role, row.isPeriodic, row.state?.status, row.target, row.files.length])).toEqual([
     [5, RoleKey.WORK, false, "in_progress", { kind: "issue", number: 5 }, 0],
     [3, RoleKey.WORK, false, "completed", { kind: "issue", number: 3 }, 0],

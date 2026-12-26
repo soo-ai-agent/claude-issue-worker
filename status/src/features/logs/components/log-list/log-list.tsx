@@ -16,10 +16,8 @@ import own from "@/features/logs/components/logs.module.css";
 import list from "./log-list.module.css";
 import { LogDayBody } from "./log-day-body";
 
-/** 실행과 로그의 표입니다. 날짜마다 묶어 최근 것부터 보여 주고, 실행을 다시 돌리거나 취소할 수 있어요. */
 export function LogList(): JSX.Element {
   const logs: LogListView = useLogList();
-  // 다시 돌리거나 취소하려고 고른 실행. 확인 창이 열려 있는 동안만 값이 있어요
   const [runChange, setRunChange] = useState<RunChange | null>(null);
 
   function closeRunChange(): void {
@@ -28,7 +26,6 @@ export function LogList(): JSX.Element {
 
   function confirmRunChange(): void {
     if (runChange !== null) {
-      // 실패해도 창을 닫아요. 실패는 표 위의 알림으로 보여요
       logs.changeRun.change(runChange, closeRunChange);
     }
   }
@@ -81,7 +78,6 @@ export function LogList(): JSX.Element {
             {logs.body.unreadCount === 0
               ? null
               : (
-                // 두 모듈의 클래스를 함께 써요. 한 클래스로 합치면 CSS 순서가 달라져 모양이 바뀔 수 있어 그대로 뒀어요
                 <p className={`${own.note} ${list.more}`}>
                   오래된 로그 <span className="data">{logs.body.unreadCount}</span>개는 한 일을 아직 읽지 않았어요.{" "}
                   <Button onClick={logs.readMore}>더 읽기</Button>

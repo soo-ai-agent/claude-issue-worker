@@ -14,7 +14,6 @@ export type WorkspaceListView =
   | {
     readonly status: "success";
     readonly workspaces: readonly Workspace[];
-    // 저장소 기본 브랜치와 엔진의 기준 브랜치. 둘 다 작업 공간 브랜치로 쓸 수 없다
     readonly defaultBranch: string;
     readonly baseBranch: string;
     readonly change: ChangeWorkspaces;
@@ -38,7 +37,6 @@ export function useWorkspaceList(): WorkspaceListView {
     status: "success",
     workspaces: workspacesQuery.data,
     defaultBranch: repositoryQuery.data.default_branch,
-    // 설정 파일은 보조 조회다. 읽지 못했으면 기본 브랜치를 기준으로 본다
     baseBranch: settingsQuery.data?.values.CLAUDE_BASE_BRANCH || repositoryQuery.data.default_branch,
     change: change,
   };

@@ -17,7 +17,6 @@ describe("tidyRemoteLines", () => {
       [3, "https://github.com/o/r/pull/new/claude/issue-9"],
       [5, "To https://github.com/o/r"],
     ]);
-    // 남은 주소 줄도 git 출력 구획에 함께 있어요
     expect(splitSections(lines).map((section) => section.title)).toEqual(["git 출력"]);
   });
 });

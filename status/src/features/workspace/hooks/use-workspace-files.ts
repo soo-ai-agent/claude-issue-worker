@@ -9,16 +9,12 @@ import type { Workspace } from "@/types/workspace";
 export type WorkspaceFilesView =
   | { readonly status: "pending" }
   | { readonly status: "error"; readonly error: Error }
-  // 브랜치가 아직 없다(첫 요청 전)
   | { readonly status: "no-branch" }
-  // 등록한 폴더가 브랜치에 없다
   | { readonly status: "no-folder" }
   | {
     readonly status: "success";
     readonly nodes: readonly TreeNode[];
-    // 주소의 path 로 고른 파일. 없으면 null
     readonly selectedPath: string | null;
-    // 나무 목록이 알려 준 고른 파일의 크기(바이트). 모르면 null
     readonly selectedSize: number | null;
     readonly select: (path: string) => void;
   };

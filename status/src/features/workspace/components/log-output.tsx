@@ -5,7 +5,6 @@ import type { LogEntry } from "@/features/workspace/utils/full-log";
 import { type OutputLine, type OutputView, outputViewOf } from "@/features/workspace/utils/log-output";
 import styles from "./full-log-view.module.css";
 
-/** ⎿ 아래 줄들입니다. 긴 결과는 앞 몇 줄만 보이고 「더 보기」로 펼쳐요. */
 export function LogOutput({entry, compact}: { entry: LogEntry; compact: boolean }): JSX.Element {
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
   const output: OutputView = outputViewOf(entry, compact, isExpanded);

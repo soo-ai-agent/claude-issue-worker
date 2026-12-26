@@ -21,12 +21,10 @@ import { LogTargetCell } from "./log-target-cell";
 
 interface LogRowViewProps {
   readonly item: LogListItem;
-  // 요청을 보내는 중이면 모든 줄의 버튼을 잠가요
   readonly isChanging: boolean;
   readonly onChangeRun: (change: RunChange) => void;
 }
 
-/** 목록의 한 줄입니다. 시각, 역할, 대상, 상태, 한 일, 동작 순서예요. */
 export function LogRowView({ item, isChanging, onChangeRun }: LogRowViewProps): JSX.Element {
   const status: RunStatus | null = item.row.state === null ? null : statusOfRun(item.row.state);
   return (
@@ -47,7 +45,6 @@ export function LogRowView({ item, isChanging, onChangeRun }: LogRowViewProps): 
               {item.row.isPeriodic ? roleName(file.role) : "로그"}
             </Link>
           ))}
-          {/* 로그가 있으면 로그 화면에 GitHub Actions 로 가는 버튼이 있어요. 로그가 없는 실행만 여기서 바로 가요 */}
           {item.row.files.length === 0
             ? <a href={runUrl(item.row.runId)} target="_blank" rel="noopener noreferrer" aria-label={`${roleName(item.row.role)} ${item.row.runId} GitHub Actions 에서 보기(새 탭)`}>GitHub</a>
             : null}

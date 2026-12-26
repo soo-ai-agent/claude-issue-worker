@@ -14,13 +14,10 @@ test("기반 이슈는 이슈 대상, 보드의 PR, 머리말 issue 순서로 �
   const pull = (number: number, ref: string, repository: string = "o/r"): PullRequest =>
     ({ number: number, head: { ref: ref, repo: { full_name: repository } } }) as PullRequest;
   const issueOfPull = issueOfPullIn([pull(18, "claude/issue-17"), pull(20, "feature/x"), pull(21, "claude/issue-5", "stranger/r")], "O/r");
-  // 머리말의 issue 가 대상이나 보드와 어긋나면 대상과 보드를 믿는다
   expect(baseIssueOf(header("pr#18", 3), { kind: "pr", number: 18 }, issueOfPull)).toBe(17);
   expect(baseIssueOf(header("issue#5", 9), { kind: "issue", number: 5 }, issueOfPull)).toBe(5);
   expect(baseIssueOf(header("pr#99", 3), { kind: "pr", number: 99 }, issueOfPull)).toBe(3);
-  // 포크의 브랜치 이름은 남이 정한다
   expect(baseIssueOf(null, { kind: "pr", number: 21 }, issueOfPull)).toBeNull();
-  // 머리말이 없는 옛 로그도 보드의 열린 PR 로 이어진다
   expect(baseIssueOf(null, { kind: "pr", number: 18 }, issueOfPull)).toBe(17);
   expect(baseIssueOf(null, { kind: "pr", number: 20 }, issueOfPull)).toBeNull();
   expect(baseIssueOf(null, { kind: "pr", number: 99 }, issueOfPull)).toBeNull();

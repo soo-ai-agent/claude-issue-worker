@@ -29,13 +29,11 @@ interface TurnItemProps {
   readonly turn: Turn;
   readonly workspaceName: string;
   readonly threadId: string;
-  // 「하는 중」으로 남았지만 실행은 끝났다. 취소나 시간 초과로 마지막 기록을 못 남겼다
   readonly isStopped: boolean;
 }
 
 const STOPPED_VIEW: StateView = { tone: StatusTone.FAILED, label: "멈춤" };
 
-/** 대화의 차례 하나입니다. 사람의 요청과 Claude 의 답, 올린 커밋, 한 일을 그려요. */
 export function TurnItem({turn, workspaceName, threadId, isStopped}: TurnItemProps): JSX.Element {
   const view: StateView = isStopped ? STOPPED_VIEW : STATE_VIEW[turn.state];
   const isRunning: boolean = turn.state === TurnState.RUNNING && !isStopped;
@@ -43,7 +41,6 @@ export function TurnItem({turn, workspaceName, threadId, isStopped}: TurnItemPro
   return (
     <li className={styles.turn}>
       <div className={styles.prompt}>
-        {/* 요청과 답은 마크다운으로 쓰인다. 제목, 목록, 코드가 글자로 보이지 않게 그린다 */}
         <div className={styles.text}><MarkdownView text={turnMarkdown(turn.prompt)} compact /></div>
         <time className={styles.when} dateTime={turn.at} title={fullTimeText(turn.at)}>{shortTimeText(turn.at)}</time>
       </div>
@@ -51,7 +48,6 @@ export function TurnItem({turn, workspaceName, threadId, isStopped}: TurnItemPro
         <div className={styles.replyHead}>
           <span className={styles.who}>Claude</span>
           <StatusBadge tone={view.tone} label={view.label} />
-          {/* 도는 동안 GitHub 의 잡 화면은 로그를 한 줄씩 바로 보여 준다 */}
           <a className={styles.run} href={liveLogUrl ?? runUrl(turn.run)} target="_blank" rel="noopener noreferrer">
             {isRunning ? "실시간 로그 보기(새 탭)" : "GitHub 에서 보기(새 탭)"}
           </a>
@@ -83,7 +79,6 @@ export function TurnItem({turn, workspaceName, threadId, isStopped}: TurnItemPro
         {turn.activity === ""
           ? <></>
           : (
-            // 도는 동안은 펼쳐 두어 지금 하는 일을 바로 보게 한다
             <details className={styles.activity} open={isRunning}>
               <summary>{isRunning ? "지금 하는 일" : "한 일 요약"}</summary>
               <pre>{turn.activity}</pre>

@@ -14,11 +14,6 @@ import { loadToken } from "@/lib/token";
 import { StatusTone } from "@/types/status-tone";
 import styles from "@/components/ui/form.module.css";
 
-/**
- * 토큰을 넣고, 바꾸고, 지우는 화면 조각입니다.
- *
- * @param onTokenRemoved - 토큰을 지운 바로 뒤에 불러요. 이 브라우저에 남은 다른 기능의 내용을 함께 지울 때 씁니다.
- */
 export function TokenSettings({ onTokenRemoved }: { onTokenRemoved: () => void }): JSX.Element {
   const [token, setToken] = useState<string>("");
   const [hasToken, setHasToken] = useState<boolean>((): boolean => loadToken() !== "");
@@ -32,7 +27,6 @@ export function TokenSettings({ onTokenRemoved }: { onTokenRemoved: () => void }
     saving.save(token.trim());
   }
 
-  // 토큰처럼 생긴 글을 붙여 넣으면 버튼을 누르지 않아도 바로 저장한다
   function savePasted(event: ClipboardEvent<HTMLInputElement>): void {
     const pasted: string = event.clipboardData.getData("text");
     if (looksLikeGithubToken(pasted)) {

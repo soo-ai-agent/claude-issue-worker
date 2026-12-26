@@ -4,7 +4,6 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { type TokenPermissionView, useTokenPermissionBadge } from "@/features/token/hooks/use-token-permission-badge";
 import { StatusTone } from "@/types/status-tone";
 
-/** 시스템 화면의 「Claude 로그인 키」 줄과 같은 판단으로, 저장한 토큰에 빠진 권한이 있는지 알려 줍니다. */
 export function TokenPermissionBadge(): JSX.Element {
   const view: TokenPermissionView = useTokenPermissionBadge();
 

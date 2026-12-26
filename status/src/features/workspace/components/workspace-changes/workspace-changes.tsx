@@ -11,7 +11,6 @@ import type { ChangedFile } from "@/types/changed-file";
 import type { Workspace } from "@/types/workspace";
 import styles from "./workspace-changes.module.css";
 
-/** 작업 공간의 「변경분」 탭입니다. 기준 브랜치와 견줘 바뀐 파일과 그 내용을 보여 줘요. */
 export function WorkspaceChanges({workspace}: { workspace: Workspace }): JSX.Element {
   const view: WorkspaceChangesView = useWorkspaceChanges(workspace);
   if (view.status === "error") {

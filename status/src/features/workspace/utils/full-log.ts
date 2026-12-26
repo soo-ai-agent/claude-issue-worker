@@ -5,13 +5,11 @@ export enum LogKind {
   END = "end",
 }
 
-/** Claude Code 터미널의 한 덩어리입니다. ⏺ 줄(말, 도구 호출), ⎿ 줄(도구 결과), 끝 줄 중 하나입니다. */
 export interface LogEntry {
   readonly kind: LogKind;
   readonly title: string;
   readonly body: string;
   readonly isError: boolean;
-  // Edit 처럼 body 가 diff 면 true
   readonly isDiff: boolean;
 }
 
@@ -34,10 +32,8 @@ interface LogEvent {
   readonly message?: { readonly content?: readonly LogPart[] | string };
 }
 
-// 터미널은 Edit 를 Update 로 보여 준다
 const TOOL_LABELS: Record<string, string> = { Edit: "Update", MultiEdit: "Update" };
 const ARGUMENT_NAMES: readonly string[] = ["command", "file_path", "path", "pattern", "url", "description", "query"];
-// 결과 대신 호출 아래의 diff 를 보여 주는 도구
 const DIFF_TOOLS: readonly string[] = ["Edit", "MultiEdit", "Write"];
 
 function textOf(value: unknown): string {
@@ -92,7 +88,6 @@ function resultEntries(part: LogPart, toolName: string): LogEntry[] {
   if (!isError && DIFF_TOOLS.includes(toolName)) {
     return [];
   }
-  // 터미널처럼 읽은 파일 내용 대신 줄 수만 보여 준다
   const body: string = !isError && toolName === "Read" ? `Read ${text.split("\n").length} lines` : text;
   return [{ kind: LogKind.RESULT, title: "", body: body, isError: isError, isDiff: false }];
 }
@@ -109,10 +104,6 @@ function endEntry(event: LogEvent): LogEntry {
   };
 }
 
-/**
- * 엔진이 올린 stream-json 을 Claude Code 터미널 순서와 모양으로 바꿉니다. 읽지 못하는 줄은 건너뜁니다.
- * 도구 결과는 tool_use_id 로 찾은 호출 바로 아래에 둡니다. 도구 여럿을 한꺼번에 부르면 결과가 호출 뒤에 몰려 와요.
- */
 export function logEntries(text: string): LogEntry[] {
   const toolNames: Map<string, string> = new Map();
   const toolEntries: Map<string, LogEntry> = new Map();
@@ -142,7 +133,7 @@ export function logEntries(text: string): LogEntry[] {
         entries.push(entry);
       } else if (event.type === "user" && part.type === "tool_result") {
         const tool: LogEntry | undefined = toolEntries.get(part.tool_use_id ?? "");
-        // 호출을 못 찾은 결과는 온 자리에 그대로 둬요
+        // 도구를 한꺼번에 부르면 결과가 뒤에 몰려 와서 저마다 자기 호출 바로 아래에 넣는다
         const at: number = tool === undefined ? entries.length : entries.lastIndexOf(tool) + 1;
         entries.splice(at, 0, ...resultEntries(part, toolNames.get(part.tool_use_id ?? "") ?? ""));
       }

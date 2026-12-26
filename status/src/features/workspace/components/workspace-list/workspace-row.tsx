@@ -7,7 +7,6 @@ import { RemoveWorkspaceButton } from "@/features/workspace/components/workspace
 import type { ChangeWorkspaces } from "@/features/workspace/hooks/use-change-workspaces";
 import type { Workspace } from "@/types/workspace";
 
-/** 등록한 작업 공간 표의 한 줄입니다. */
 export function WorkspaceRow({workspace, change}: { workspace: Workspace; change: ChangeWorkspaces }): JSX.Element {
   return (
     <tr>

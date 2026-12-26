@@ -4,7 +4,6 @@ import type { LogRow } from "@/features/logs/types/log-row";
 import { roleName } from "@/features/logs/utils/role-name";
 import list from "./log-list.module.css";
 
-/** 「역할」 칸입니다. 다시 돌린 실행은 몇 번째 시도인지도 적어요. */
 export function LogRoleCell({ row }: { row: LogRow }): JSX.Element {
   if (row.isPeriodic) {
     return <span className={list.ink}>주기 점검</span>;

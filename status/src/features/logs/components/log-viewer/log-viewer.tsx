@@ -18,15 +18,11 @@ import { LogSummaryCard } from "./log-summary-card";
 import { RunLog } from "./run-log";
 
 interface LogViewerProps {
-  // 주소의 역할 키
   readonly role: string;
-  // 주소의 "<실행 id>-<시도>"
   readonly runKey: string;
-  // 「Claude 대화」 본문을 그리는 함수. 다른 기능의 컴포넌트라 라우트 화면이 이어 줘요
   readonly renderClaudeBody: (body: ClaudeLogBody) => JSX.Element;
 }
 
-/** 로그 하나를 보여 줍니다. 제목, 대상·상태·시각 한 줄, 결과 요약 아래에 「실행 로그」와 「Claude 대화」 탭이 있어요. */
 export function LogViewer({ role, runKey, renderClaudeBody }: LogViewerProps): JSX.Element {
   const viewer: LogViewerView = useLogViewer(role, runKey);
   if (viewer.status === "pending") {
@@ -54,7 +50,6 @@ export function LogViewer({ role, runKey, renderClaudeBody }: LogViewerProps): J
   const isClaude: boolean = viewer.view === LogViewKind.Claude;
   const items: SubMenuItem[] = [
     { to: "?", label: "실행 로그", isActive: (): boolean => !isClaude },
-    // Claude 를 부른 역할만 대화 기록이 있어요
     ...(viewer.file.hasJsonl ? [{ to: `?view=${LogViewKind.Claude}`, label: "Claude 대화", isActive: (): boolean => isClaude }] : []),
   ];
   return (

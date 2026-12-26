@@ -14,7 +14,6 @@ interface RegisterWorkspaceFormProps {
   readonly change: ChangeWorkspaces;
 }
 
-/** 작업 공간을 등록하는 칸입니다. 이름만 적어도 돼요. */
 export function RegisterWorkspaceForm({defaultBranch, baseBranch, change}: RegisterWorkspaceFormProps): JSX.Element {
   const form: RegisterForm = useRegisterWorkspaceForm(defaultBranch, baseBranch, change);
   return (

@@ -9,7 +9,6 @@ import { targetLabelOf } from "@/features/logs/utils/log-target";
 import own from "@/features/logs/components/logs.module.css";
 import list from "./log-list.module.css";
 
-/** 로그 목록을 거르는 곳입니다. 역할 탭, 주기 점검을 함께 볼지, 지금 거르는 대상을 보여 줘요. */
 export function LogListFilter(): JSX.Element {
   const filter: LogFilter = useLogFilter();
   const items: SubMenuItem[] = [

@@ -9,12 +9,10 @@ import { runKeyOf } from "@/utils/log-file";
 import list from "./log-list.module.css";
 
 interface LogUnreadRowsProps {
-  // 접은 줄의 수
   readonly rowCount: number;
   readonly files: readonly LogFile[];
 }
 
-/** 시각·상태·대상을 모두 모르는 줄은 줄표만 늘어놓지 않고 한 줄로 접어 둬요. 펼치면 로그로 가는 링크예요. */
 export function LogUnreadRows({ rowCount, files }: LogUnreadRowsProps): JSX.Element {
   return (
     <tr>

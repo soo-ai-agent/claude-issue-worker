@@ -19,17 +19,10 @@ const WORKSPACE_TABS: readonly (readonly [string, string])[] = [
 ];
 
 interface WorkspaceFrameProps {
-  // 주소에 적힌 작업 공간 이름
   readonly workspaceName: string;
-  // 작업 공간이 목록에 있을 때만 그리는 탭 내용. 찾은 작업 공간을 받는다
   readonly children: (workspace: Workspace) => ReactNode;
 }
 
-/**
- * 작업 공간 하나의 틀입니다. 주소의 작업 공간이 목록에 있는지 확인하고, 있으면 이름과 탭을 그린 뒤 탭 내용을 그려요.
- *
- * 탭 내용이 목록을 다시 받지 않게 찾은 작업 공간을 children 에 넘깁니다. 탭마다 따로 받으면 탭을 오갈 때마다 요청이 늘어요.
- */
 export function WorkspaceFrame({workspaceName, children}: WorkspaceFrameProps): JSX.Element {
   const view: WorkspaceFrameView = useWorkspaceFrame(workspaceName);
   if (view.status === "pending") {

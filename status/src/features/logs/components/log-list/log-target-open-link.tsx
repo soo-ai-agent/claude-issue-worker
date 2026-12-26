@@ -7,7 +7,6 @@ import { targetLabelOf } from "@/features/logs/utils/log-target";
 import { targetHrefOf } from "@/features/logs/utils/target-href";
 import list from "./log-list.module.css";
 
-/** 대상 자체의 화면으로 가는 화살표예요. 이슈와 대화는 대시보드, PR 은 GitHub 으로 가요. */
 export function LogTargetOpenLink({ target }: { target: LogRowTarget }): JSX.Element {
   const label: string = `${targetLabelOf(target)} 열기`;
   const href: TargetHref = targetHrefOf(target);

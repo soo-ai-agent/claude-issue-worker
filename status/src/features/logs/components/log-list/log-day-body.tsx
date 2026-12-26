@@ -10,12 +10,10 @@ import { LogUnreadRows } from "./log-unread-rows";
 
 interface LogDayBodyProps {
   readonly day: LogListDay;
-  // 요청을 보내는 중이면 모든 줄의 버튼을 잠가요
   readonly isChanging: boolean;
   readonly onChangeRun: (change: RunChange) => void;
 }
 
-/** 날짜 제목과 그날의 줄들입니다. */
 export function LogDayBody({ day, isChanging, onChangeRun }: LogDayBodyProps): JSX.Element {
   return (
     <tbody>

@@ -28,42 +28,30 @@ import type { LogList } from "@/types/log-list";
 import { StatusTone } from "@/types/status-tone";
 import { type RunStatus, statusOfRun } from "@/utils/run-status";
 
-// ponytail: 요약하려면 로그 원문이 있어야 해요. 행마다 읽으면 요청이 늘어서 처음에는 SUMMARY_ROWS 개만 읽고,
-// 사람이 「더 읽기」를 누를 때마다 MORE_SUMMARY_ROWS 개씩 더 읽어요.
-// 로그는 바뀌지 않아 한 번 읽으면 다시 안 읽고, 보기 화면과 같은 캐시를 써요
 const SUMMARY_ROWS: number = 30;
-// 착수·지켜보기·정리 로그는 몇 줄(1KB 안)이라 더 읽어요
 const PERIODIC_SUMMARY_ROWS: number = 40;
 const MORE_SUMMARY_ROWS: number = 30;
 
 export type LogListBody =
-  // 로그 목록이나 실행 목록을 아직 못 받았다. 실행 목록이 와야 시각과 상태를 알아요
   | { readonly status: "pending" }
   | {
     readonly status: "success";
-    // 로그가 하나도 없는지. 로그가 없는 실행만 있으면 안내를 작게 그려요
     readonly hasNoLogs: boolean;
     readonly isNoLogsCompact: boolean;
-    // 표를 그릴지. 로그도 실행도 없으면 그리지 않아요
     readonly hasTable: boolean;
-    // GitHub 이 트리를 잘라 줘서 오래된 로그가 빠졌는지
     readonly isTruncated: boolean;
     readonly rowCount: number;
     readonly runningCount: number;
     readonly failedCount: number;
     readonly days: readonly LogListDay[];
-    // 한 일을 아직 읽지 않은 로그 수
     readonly unreadCount: number;
   };
 
 export interface LogListView {
   readonly role: string;
   readonly hasTarget: boolean;
-  // 대상으로 거를 때 아직 대상을 확인하는 중인 로그 수. 받는 중이면 0
   readonly unknownCount: number;
-  // 처음 받는 중인지. 로그 목록이 실패했으면 아니에요
   readonly isLoading: boolean;
-  // 한 번도 받지 못하고 실패했으면 그 오류
   readonly logsError: Error | null;
   readonly runsError: Error | null;
   readonly isRefetchError: boolean;
@@ -72,16 +60,11 @@ export interface LogListView {
   readonly readMore: () => void;
 }
 
-/** 요약 hook 이 이미 읽어 캐시에 둔 원문이에요. 아직 안 읽었으면 undefined 예요. */
 function cachedTextOf(queryClient: QueryClient, file: LogFile): string | undefined {
-  // ponytail: 원문을 다 읽으면 다시 그려지므로 그때 캐시에서 꺼내요. 따로 구독하지 않아 요청이 늘지 않아요
   return queryClient.getQueryData(logTextOptions(logPathOf(file, "log")).queryKey);
 }
 
-/**
- * 닫힌 PR 은 보드에 없어요. 일꾼 로그의 「PR #18 생성됨 (claude/issue-17 → main)」 줄로 PR 과 이슈를 이어요.
- * 캐시에 둔 원문만 봐요. 로그의 대상이 그 이슈일 때만 믿어요.
- */
+// 로그 글에는 다른 PR 이야기가 섞일 수 있어 머리말의 이슈와 번호가 같을 때만 믿는다
 function createdPullsOf(queryClient: QueryClient, files: readonly LogFile[]): Map<number, number> {
   const issues: Map<number, number> = new Map();
   for (const file of files) {
@@ -101,13 +84,11 @@ export function useLogList(): LogListView {
   const logsQuery: UseQueryResult<LogList, Error> = useGetLogs();
   const runsQuery: UseQueryResult<Map<number, WorkflowRun>, Error> = useGetLogRuns();
   const changeRun: ChangeRun = useChangeRun();
-  // 「한 일 더 읽기」를 누른 만큼 더 읽는 줄 수
   const [moreSummaries, setMoreSummaries] = useState<number>(0);
 
   const isAll: boolean = filter.role === ALL_ROLES;
   const allFiles: readonly LogFile[] = logsQuery.data?.files ?? [];
   const targetKey: string | null = filter.target === null ? null : targetKeyOf(filter.target);
-  // 일꾼 로그는 다른 역할 탭에서도 PR 을 이슈와 이어 줘요
   const createdPulls: Map<number, number> = createdPullsOf(queryClient, allFiles);
 
   function isShownRole(role: string): boolean {
@@ -129,12 +110,9 @@ export function useLogList(): LogListView {
 
   const files: LogFile[] = allFiles.filter((file: LogFile): boolean => isShownRole(file.role));
   const logRows: LogRow[] = logRowsOf(files, runsQuery.data ?? new Map(), headerOf, isAll, issueOfPull);
-  // 로그가 없는 실행(도는 중이거나 엔진이 로그를 못 올린 실행)도 같은 목록에 넣어요. 착수 워크플로의 실행은 착수 탭에서 보여요
   const runRows: LogRow[] = rowsOfRunsWithoutLog(runsQuery.data?.values() ?? [], allFiles, isAll, issueOfPull)
     .filter((row: LogRow): boolean => isShownRole(row.role));
   const allRows: LogRow[] = mergeRowsByRun(logRows, runRows);
-  // 거를 때는 남을 줄과 대상을 아직 모르는 줄의 머리말을 읽어요. 요약도 거른 줄에서 골라요
-  // ponytail: 처음에는 SUMMARY_ROWS 개만 읽어요. 읽어서 대상이 다른 줄은 빠지고 다음 줄을 읽어요
   const candidates: LogRow[] = rowsMaybeForTarget(allRows, targetKey);
   const summaryFiles: LogFile[] = summaryTargets(
     candidates.flatMap((row: LogRow): readonly LogFile[] => row.files),
@@ -150,7 +128,6 @@ export function useLogList(): LogListView {
     return { file: file, isSummaryTarget: summaries.has(path), summary: summaries.get(path) };
   }
 
-  /** 주기 점검 줄이 다룬 이슈 번호예요. 캐시에 둔 원문에서 읽어 요청이 늘지 않아요. */
   function periodicIssuesOf(row: LogRow): number[] {
     return issueNumbersOf(row.files.flatMap((file: LogFile): string[] => {
       const text: string | undefined = cachedTextOf(queryClient, file);
@@ -162,7 +139,6 @@ export function useLogList(): LogListView {
     if (row.target === null) {
       return null;
     }
-    // 기반 이슈가 먼저예요. PR 로 돈 테스터·리뷰어 줄도 그 이슈의 로그로 걸러요
     const target: LogRowTarget = row.issue === null ? row.target : { kind: "issue", number: row.issue };
     return filter.searchWith("target", targetKeyOf(target));
   }
@@ -179,7 +155,6 @@ export function useLogList(): LogListView {
   }
 
   function dayOf(day: LogDay): LogListDay {
-    // 시각·상태·대상을 모두 모르는 줄은 「날짜 모름」 아래 한 줄로 접어요
     const unreadRows: LogRow[] = day.label === NO_DAY_LABEL ? day.rows.filter(isUnreadRow) : [];
     return {
       label: day.label,
@@ -191,7 +166,6 @@ export function useLogList(): LogListView {
 
   const isPending: boolean = logsQuery.isPending || runsQuery.isPending;
   const rows: LogRow[] = filterRowsByTarget(allRows, targetKey);
-  // 머리말을 읽고도 대상이 없는 로그(스킬 채점)는 더 기다릴 게 없어 세지 않아요
   const unknownCount: number = targetKey === null || isPending
     ? 0
     : candidates.filter((row: LogRow): boolean =>

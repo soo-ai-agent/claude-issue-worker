@@ -13,7 +13,6 @@ import type { Workspace } from "@/types/workspace";
 import { statusOfRun } from "@/utils/run-status";
 import styles from "./workspace-chat.module.css";
 
-/** 작업 공간의 「대화」 탭입니다. 왼쪽에 지난 대화, 오른쪽에 고른 대화의 차례와 보내는 칸을 그려요. */
 export function WorkspaceChat({workspace}: { workspace: Workspace }): JSX.Element {
   const view: WorkspaceChatView = useWorkspaceChat(workspace);
   if (view.status === "pending") {
@@ -39,7 +38,6 @@ export function WorkspaceChat({workspace}: { workspace: Workspace }): JSX.Elemen
               ))}
             </ol>
           )}
-        {/* 역할이 첫 기록을 남기기 전에 멈추면 대화 파일에 흔적이 없어 실행으로 보여 준다 */}
         {view.lostRuns.map((run: WorkflowRun): JSX.Element => (
           <p key={run.id} className={styles.empty}>
             보낸 요청 하나가 대화를 남기지 못하고 끝났어요 ({statusOfRun(run).label}). <a href={run.html_url}>GitHub 에서 보기</a>

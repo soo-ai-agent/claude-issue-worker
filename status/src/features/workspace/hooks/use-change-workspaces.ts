@@ -8,7 +8,6 @@ export interface ChangeWorkspaces {
   remove: UseMutationResult<void, Error, string>;
 }
 
-/** 작업 공간을 등록하고 목록에서 뺍니다. 끝나면 목록을 다시 읽습니다. */
 export function useChangeWorkspaces(): ChangeWorkspaces {
   const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
 

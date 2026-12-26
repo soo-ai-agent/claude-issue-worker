@@ -16,11 +16,9 @@ import { LogLineRow } from "./log-line-row";
 import { LogSectionBlock } from "./log-section-block";
 import { LogWrapToggle } from "./log-wrap-toggle";
 
-/** 「실행 로그」 탭입니다. 엔진이 남긴 .log 를 구획으로 나눠 보여 주고, 찾을 말과 「오류만 보기」로 걸러요. */
 export function RunLog({ file }: { file: LogFile }): JSX.Element {
   const log: RunLogView = useRunLog(file);
   const [wrap, setWrap] = useState<boolean>(false);
-  // 모두 접기·펼치기는 구획을 새로 그려 open 을 한꺼번에 맞춘다. 낱낱이 여닫은 건 그때 풀린다
   const [allOpen, setAllOpen] = useState<boolean>(true);
 
   if (log.status === "pending") {
@@ -30,7 +28,6 @@ export function RunLog({ file }: { file: LogFile }): JSX.Element {
     return <QueryErrorNotice error={log.error} />;
   }
 
-  // 위 return 으로 좁힌 log 를 쓰므로 화살표 함수로 둔다
   const handleQueryChange: (event: ChangeEvent<HTMLInputElement>) => void = (event: ChangeEvent<HTMLInputElement>): void => {
     log.changeQuery(event.target.value);
   };

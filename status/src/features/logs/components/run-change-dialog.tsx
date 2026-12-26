@@ -10,7 +10,6 @@ interface RunChangeDialogProps {
   readonly onClose: () => void;
 }
 
-/** 실행을 다시 돌리거나 취소하기 전에 무슨 일이 생기는지 알리고 확인받는 창입니다. */
 export function RunChangeDialog({ change, isPending, onConfirm, onClose }: RunChangeDialogProps): JSX.Element {
   if (change.kind === "rerun") {
     return (

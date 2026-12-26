@@ -4,7 +4,6 @@ import { fileStatusLabel, type PatchLine, patchLinesOf } from "@/features/worksp
 import type { ChangedFile } from "@/types/changed-file";
 import styles from "./workspace-changes.module.css";
 
-/** 바뀐 파일 하나의 변경 내용입니다. 접고 펼 수 있어요. */
 export function PatchView({file}: { file: ChangedFile }): JSX.Element {
   return (
     <details className={styles.file} open>
