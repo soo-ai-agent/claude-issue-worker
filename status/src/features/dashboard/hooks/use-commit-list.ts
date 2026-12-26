@@ -10,29 +10,25 @@ import type { IssueDetail } from "@/types/issue-detail";
 import type { Commit } from "@/types/github/commit";
 import type { CommitFile } from "@/types/github/commit-file";
 
-// 불러오는 중과 실패는 이슈 틀(IssueFrame)이 그린다. 탭은 다 읽은 뒤에만 그려진다
 export type CommitListView =
   | { readonly status: "pending" }
   | {
     readonly status: "success";
     readonly commitCount: number;
-    // 지금 고른 커밋이 몇 번째인지. 고른 커밋이 이 이슈의 것이 아니면 0
     readonly currentOrder: number;
     readonly groups: readonly CommitGroupView[];
   };
 
-/** 종류별로 묶은 커밋 목록입니다. currentSha 는 지금 고른 커밋이고, 없으면 null 이에요. */
 export function useCommitList(issueNumber: number, currentSha: string | null): CommitListView {
   const queryClient: QueryClient = useQueryClient();
   const detailQuery: UseQueryResult<IssueDetail, Error> = useGetIssueDetail(issueNumber);
-  // 값은 쓰지 않는다. 고른 커밋의 파일이 도착했을 때 목록의 「변경이 커요」가 함께 다시 그려지게 구독만 한다
+  // 고른 커밋의 파일이 도착했을 때 목록도 다시 그리려고, 결과를 쓰지 않고 구독만 한다
   useGetCommitFiles(currentSha ?? "");
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }
 
   function entryView(entry: CommitEntry): CommitEntryView {
-    // 이미 읽은 파일로만 판정한다. 목록 때문에 커밋마다 요청을 새로 보내지 않는다
     const files: readonly CommitFile[] | undefined = queryClient.getQueryData(commitFilesOptions(entry.commit.sha).queryKey);
     return {
       commit: entry.commit,

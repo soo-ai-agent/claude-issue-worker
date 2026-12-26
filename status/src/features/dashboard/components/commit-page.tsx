@@ -13,10 +13,8 @@ import type { LineRange } from "@/utils/line-range";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "./commit-page.module.css";
 
-// GitHub 은 커밋 하나의 파일을 이 수까지만 알려 준다
 const GITHUB_FILES_MAX: number = 300;
 
-/** 커밋 한 개의 페이지입니다. 머리, 메시지 본문, 파일마다 diff 카드, 앞뒤 커밋 링크 순서예요. */
 export function CommitPage({ issueNumber, sha }: { readonly issueNumber: number; readonly sha: string }): JSX.Element {
   const view: CommitPageView = useCommitPage(issueNumber, sha);
   const [picked, setPicked] = useState<PickedLines | null>(null);
@@ -24,8 +22,6 @@ export function CommitPage({ issueNumber, sha }: { readonly issueNumber: number;
   const titleRef: RefObject<HTMLHeadingElement | null> = useRef<HTMLHeadingElement>(null);
   const shownSha: RefObject<string> = useRef<string>(sha);
 
-  // 다른 커밋을 고르면 그 커밋의 머리로 옮긴다. 긴 diff 의 끝에서 「다음 커밋」을 눌러도 새 페이지의 처음부터 읽는다.
-  // 처음 그릴 때는 그대로 둔다(이슈 머리와 탭이 보여야 한다). 스크롤과 포커스는 React 가 그리지 않는 값이라 ref 로 맞춘다
   useEffect((): void => {
     if (shownSha.current === sha) {
       return;

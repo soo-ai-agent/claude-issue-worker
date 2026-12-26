@@ -5,7 +5,6 @@ import { CommentList } from "@/features/dashboard/components/comment-list";
 import { CommentSource, type IssueCommentsView, useIssueComments } from "@/features/dashboard/hooks/use-issue-comments";
 import { isReviewComment } from "@/features/dashboard/utils/work-rounds";
 
-/** 이슈의 리뷰 탭입니다. 리뷰어가 PR 에 남긴 결과를 보여 줍니다. */
 export function IssueReview({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
   const view: IssueCommentsView = useIssueComments(issueNumber, CommentSource.PULL_REQUEST, isReviewComment);
   if (view.status === "pending") {

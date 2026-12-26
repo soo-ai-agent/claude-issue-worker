@@ -10,7 +10,6 @@ import { StageFlow } from "@/features/dashboard/components/stage-flow";
 import { type IssueOverviewView, useIssueOverview } from "@/features/dashboard/hooks/use-issue-overview";
 import styles from "./issue-overview.module.css";
 
-/** 이슈의 개요 탭입니다. 진행 상황, 마지막 실행 결과, 코멘트 칸을 보여 줍니다. */
 export function IssueOverview({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
   const view: IssueOverviewView = useIssueOverview(issueNumber);
   if (view.status === "pending") {
@@ -31,7 +30,6 @@ export function IssueOverview({ issueNumber }: { readonly issueNumber: number })
               <Link to={activityPath}>자세히 보기</Link>
             </p>
           )}
-        {/* 도는 동안만 실시간 로그를 둔다. 끝난 로그는 활동 탭에 그대로 남아 있다 */}
         {view.run !== null
           ? <LiveActivity comment={view.activity} run={view.run} />
           : view.activity === null || view.openStopLine !== null

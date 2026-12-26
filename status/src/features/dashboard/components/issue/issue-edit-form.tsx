@@ -13,10 +13,8 @@ import type { Label } from "@/types/github/label";
 import styles from "@/components/ui/form.module.css";
 import noteStyles from "./issue-edit.module.css";
 
-/** 이슈의 제목과 본문을 고치는 칸입니다. 부모가 key 로 이슈마다 새로 만들어 처음 값을 한 번 넣어요. */
 export function IssueEditForm({ issue }: { readonly issue: Issue }): JSX.Element {
   const form: IssueEditFormValue = useIssueEditForm(issue);
-  // 저장하거나 취소하면 고친 글을 바로 볼 수 있게 본문 탭으로 돌아간다
   const bodyPath: string = issuePath(issue.number, "body");
 
   function handleTitleChange(event: ChangeEvent<HTMLInputElement>): void {

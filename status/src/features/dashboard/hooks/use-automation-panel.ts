@@ -15,16 +15,13 @@ export type AutomationPanelView =
   | {
     readonly status: "success";
     readonly isRefetchError: boolean;
-    // 자동화가 켜져 있다
     readonly isActive: boolean;
-    // 최근 착수 실행 몇 개
     readonly dispatchRuns: readonly WorkflowRun[];
     readonly isEnabling: boolean;
     readonly enableError: Error | null;
     readonly enable: () => void;
     readonly isDisabling: boolean;
     readonly disableError: Error | null;
-    // 자동화를 끈다. 요청이 끝나면(성공이든 실패든) onSettled 를 부른다
     readonly disable: (onSettled: () => void) => void;
   };
 
@@ -32,7 +29,6 @@ function isDispatchRun(run: WorkflowRun): boolean {
   return run.path.endsWith("/claude-dispatch.yml");
 }
 
-/** 자동화 화면이 그릴 값과 켜고 끄는 함수입니다. */
 export function useAutomationPanel(): AutomationPanelView {
   const workflowQuery: UseQueryResult<Workflow, Error> = useGetDispatchWorkflow();
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();

@@ -6,7 +6,6 @@ import { WorkRoundSection } from "@/features/dashboard/components/work-round-sec
 import { type IssueWorkView, useIssueWork } from "@/features/dashboard/hooks/use-issue-work";
 import type { WorkRound } from "@/features/dashboard/types/work-round";
 
-/** 이슈의 작업 탭입니다. 회차마다 할 일과 그 커밋을 보여 줍니다. */
 export function IssueWork({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
   const view: IssueWorkView = useIssueWork(issueNumber);
   if (view.status === "pending") {

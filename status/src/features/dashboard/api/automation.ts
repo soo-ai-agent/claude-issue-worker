@@ -13,7 +13,6 @@ function fetchDispatchWorkflow(): Promise<Workflow> {
   return api.get<Workflow>("/actions/workflows/claude-dispatch.yml");
 }
 
-/** 착수 워크플로(자동화가 켜졌는지) 조회의 옵션입니다. */
 export function dispatchWorkflowOptions() {
   return queryOptions({
     queryKey: automationQueryKeys.dispatchWorkflow,
@@ -26,7 +25,6 @@ export function disableAutomation(): Promise<void> {
   return api.put("/actions/workflows/claude-dispatch.yml/disable");
 }
 
-/** 자동화를 켜고, 다음 이슈를 바로 집도록 claude-dispatch 를 한 번 띄웁니다. */
 export async function enableAutomation(): Promise<void> {
   await api.put("/actions/workflows/claude-dispatch.yml/enable");
   const repository: Repository = await api.get<Repository>("");

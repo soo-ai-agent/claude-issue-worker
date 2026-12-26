@@ -19,15 +19,12 @@ export type IssueListView =
     readonly status: "success";
     readonly isRefetchError: boolean;
     readonly rows: readonly IssueRowView[];
-    // 이슈에 묶인 PR 은 목록의 PR 칸에 있다. 묶이지 않은 것만 따로 보여서 같은 PR 이 두 번 나오지 않는다
     readonly loosePullRequests: readonly PullRequest[];
     readonly isClosing: boolean;
     readonly closeError: Error | null;
-    // 이슈를 닫는다. 요청이 끝나면(성공이든 실패든) onSettled 를 부른다
     readonly closeIssue: (issueNumber: number, onSettled: () => void) => void;
   };
 
-/** 이슈 목록 화면이 그릴 값입니다. */
 export function useIssueList(): IssueListView {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
   const persons: ReadonlyMap<number, PersonGuideOfDetail> = usePersonGuides();

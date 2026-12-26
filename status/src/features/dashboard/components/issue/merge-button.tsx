@@ -9,11 +9,9 @@ import styles from "@/features/dashboard/components/issue/issue-pull-request.mod
 
 export interface MergeButtonProps {
   readonly pullRequest: PullRequest;
-  // 리뷰 뒤에 올라와 테스트와 리뷰를 거치지 않은 맨 앞 커밋. 없으면 null
   readonly unreviewed: string | null;
 }
 
-/** PR 을 병합하는 버튼입니다. 누르면 확인 창을 거치고, 요청이 끝날 때까지 창을 남겨요. */
 export function MergeButton({ pullRequest, unreviewed }: MergeButtonProps): JSX.Element {
   const [isAsking, setIsAsking] = useState<boolean>(false);
   const view: MergeButtonView = useMergeButton(pullRequest);

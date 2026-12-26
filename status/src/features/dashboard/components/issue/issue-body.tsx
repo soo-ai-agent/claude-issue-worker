@@ -7,7 +7,6 @@ import { type IssueBodyView, useIssueBody } from "@/features/dashboard/hooks/use
 import { ChecklistSource } from "@/features/dashboard/types/checklist-source";
 import styles from "./issue-body.module.css";
 
-/** 사람이 맡긴 이슈 본문과 완료 기준. 개요가 길어지지 않게 따로 둡니다. */
 export function IssueBody({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
   const view: IssueBodyView = useIssueBody(issueNumber);
   if (view.status === "pending") {

@@ -5,7 +5,6 @@ import { CommentList } from "@/features/dashboard/components/comment-list";
 import { CommentSource, type IssueCommentsView, useIssueComments } from "@/features/dashboard/hooks/use-issue-comments";
 import { isPromptComment } from "@/features/dashboard/utils/work-rounds";
 
-/** 이슈의 지시문 탭입니다. 역할에게 실제로 건넨 지시문을 보여 줍니다. */
 export function IssuePrompt({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
   const view: IssueCommentsView = useIssueComments(issueNumber, CommentSource.BOTH, isPromptComment);
   if (view.status === "pending") {

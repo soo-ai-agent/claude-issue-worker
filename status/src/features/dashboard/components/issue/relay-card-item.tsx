@@ -22,7 +22,6 @@ const TONE_BY_STATUS: Record<RelayStatus, StatusTone> = {
   [RelayStatus.WAITING]: StatusTone.WAITING,
 };
 
-/** 한 회차에서 역할 하나가 처리한 일을 카드로 그립니다. */
 export function RelayCardItem({ item, round }: { readonly item: RelayCardView; readonly round: number }): JSX.Element {
   return (
     <li className={styles.card} data-status={item.card.status}>
@@ -31,7 +30,6 @@ export function RelayCardItem({ item, round }: { readonly item: RelayCardView; r
         <StatusBadge tone={TONE_BY_STATUS[item.card.status]} label={RELAY_STATUS_TEXT[item.card.status]} />
       </div>
       <p className={styles.caption}>무엇을 처리했나</p>
-      {/* 전역 data 클래스(데이터 색)와 모듈 클래스를 함께 쓴다. 한 클래스로 합치면 색 규칙의 순서가 달라져 화면이 바뀐다 */}
       {item.card.did.map((line: RelayLine): JSX.Element => <p key={line.text} className={line.isData ? `data ${styles.line}` : styles.line}>{line.text}</p>)}
       <p className={styles.caption}>어떻게 넘겼나</p>
       <p className={styles.line}>{item.card.handoff}</p>

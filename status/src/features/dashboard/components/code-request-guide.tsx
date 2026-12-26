@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { NEW_ISSUE_PATH } from "@/config/paths";
 import type { Issue } from "@/types/github/issue";
 
-/** 코드 위에 두는 안내 문장입니다. 열린 이슈면 줄을 골라 요청하는 법을, 닫힌 이슈면 요청할 수 없다는 것과 새 이슈로 가는 길을 알려요. */
 export function CodeRequestGuide({ issue }: { readonly issue: Issue }): JSX.Element {
   if (issue.state !== "open") {
     return (

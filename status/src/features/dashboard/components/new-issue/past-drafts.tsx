@@ -14,7 +14,6 @@ export interface PastDraftsProps {
   readonly onOpenThread: (threadId: string) => void;
 }
 
-/** 다듬던 초안 대화 가운데 최근 것입니다. 지우기와 전체 목록은 초안 대화 탭에 있습니다. */
 export function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps): JSX.Element {
   const view: PastDraftsView = usePastDrafts(currentThreadId);
   if (view.error !== null) {

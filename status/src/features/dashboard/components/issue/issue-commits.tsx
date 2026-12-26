@@ -7,7 +7,6 @@ import { CommitPage } from "@/features/dashboard/components/commit-page";
 import { CommitList } from "@/features/dashboard/components/issue/commit-list";
 import { type IssueCommitsView, useIssueCommits } from "@/features/dashboard/hooks/use-issue-commits";
 
-/** 이슈의 커밋 탭입니다. sha 는 주소에 적힌 커밋이고, 없으면 null 이에요. */
 export function IssueCommits({ issueNumber, sha }: { readonly issueNumber: number; readonly sha: string | null }): JSX.Element {
   const view: IssueCommitsView = useIssueCommits(issueNumber, sha);
   if (view.status === "pending") {

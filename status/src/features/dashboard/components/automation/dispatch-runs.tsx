@@ -8,7 +8,6 @@ import { DispatchRunRow } from "@/features/dashboard/components/automation/dispa
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import tableStyles from "@/components/ui/data-table.module.css";
 
-/** 최근 착수 실행의 표입니다. */
 export function DispatchRuns({ runs }: { readonly runs: readonly WorkflowRun[] }): JSX.Element {
   return (
     <Section

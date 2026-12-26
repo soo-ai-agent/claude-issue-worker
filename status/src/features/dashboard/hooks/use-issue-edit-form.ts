@@ -14,11 +14,9 @@ export interface IssueEditForm {
   readonly changeBody: (body: string) => void;
   readonly submit: (event: FormEvent<HTMLFormElement>) => void;
   readonly isSaving: boolean;
-  // 저장에 실패했으면 그 오류. 아니면 null
   readonly saveError: Error | null;
 }
 
-/** 이슈 고치기 칸의 입력값과 저장입니다. 저장하면 고친 글을 바로 볼 수 있게 본문 탭으로 돌아갑니다. */
 export function useIssueEditForm(issue: Issue): IssueEditForm {
   const navigate: NavigateFunction = useNavigate();
   const [title, setTitle] = useState<string>(issue.title);

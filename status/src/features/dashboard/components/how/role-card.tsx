@@ -6,12 +6,10 @@ import { CodeText } from "@/features/dashboard/components/how/code-text";
 import { RoleHandoff } from "@/features/dashboard/components/how/role-handoff";
 import styles from "./how.module.css";
 
-/** 역할 하나가 언제 돌고, 무슨 일을 하고, 누구에게 넘기는지 보여 줍니다. */
 export function RoleCard({ role }: { readonly role: Role }): JSX.Element {
   return (
     <Section title={role.name} id={role.key}>
       <p className={styles.trigger}><CodeText text={role.trigger} /></p>
-      {/* 차례와 넘겨주는 조건은 길어 접어 둔다. 필요한 사람만 펴 본다 */}
       <details className={styles.detail}>
         <summary>하는 일 자세히</summary>
         <div className={styles.rows}>

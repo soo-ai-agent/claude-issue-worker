@@ -8,17 +8,11 @@ import type { Issue } from "@/types/github/issue";
 import { hasClaudeLabel } from "@/utils/claude-label";
 import styles from "./comment-form.module.css";
 
-/**
- * 이슈에 코멘트를 남기는 칸입니다. 엔진의 질문에 답하거나 계획을 고쳐 달라고 할 때 씁니다.
- *
- * 엔진은 claude 라벨이 붙은 열린 이슈의 코멘트만 읽으므로, 그 밖의 이슈에는 칸 대신 안내를 보여 줍니다.
- */
 export function CommentForm({ issue }: { readonly issue: Issue }): JSX.Element {
   const view: CommentFormView = useCommentForm(issue.number);
   const fieldId: string = useId();
   const formRef: RefObject<HTMLFormElement | null> = useRef<HTMLFormElement>(null);
 
-  // 「코멘트 남기기」 버튼으로 왔으면 이 칸까지 내려간다. 스크롤 위치는 React 가 그리지 않는 값이라 ref 로 맞춘다
   useEffect((): void => {
     if (view.askedVisit !== null) {
       formRef.current?.scrollIntoView({ block: "center" });

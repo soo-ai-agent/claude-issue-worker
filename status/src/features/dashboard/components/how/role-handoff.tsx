@@ -7,7 +7,6 @@ import { TONE_BY_LABEL } from "@/features/dashboard/utils/label-tone";
 import { roleName } from "@/features/dashboard/utils/role-name";
 import styles from "./how.module.css";
 
-/** 역할이 일을 넘기는 조건 하나입니다. 언제 -> 붙는 라벨 -> 다음 역할 순서예요. */
 export function RoleHandoff({ handoff }: { readonly handoff: Handoff }): JSX.Element {
   return (
     <li className={styles.handoff}>

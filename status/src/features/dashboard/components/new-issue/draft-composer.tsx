@@ -7,12 +7,10 @@ import styles from "@/features/dashboard/components/new-issue/issue-draft.module
 
 export interface DraftComposerProps {
   readonly conversation: DraftConversationView;
-  // 보기 문장을 고르면 대화 쪽이 이 칸에 포커스를 둔다
   readonly textareaRef: RefObject<HTMLTextAreaElement | null>;
   readonly onSend: () => void;
 }
 
-/** Claude 에게 보낼 말을 적는 칸입니다. 보내지 못한 까닭도 여기에 보여요. */
 export function DraftComposer({ conversation, textareaRef, onSend }: DraftComposerProps): JSX.Element {
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();

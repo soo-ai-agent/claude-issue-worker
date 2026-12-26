@@ -12,7 +12,6 @@ export type RepositoryTimelineView =
   | { readonly status: "error"; readonly error: Error }
   | { readonly status: "success"; readonly isRefetchError: boolean; readonly days: readonly TimelineDay[]; readonly cards: readonly IssueCard[] };
 
-/** 저장소 전체의 타임라인이 그릴 값입니다. */
 export function useRepositoryTimeline(): RepositoryTimelineView {
   const timelineQuery: UseQueryResult<TimelineSource, Error> = useGetTimeline();
   if (timelineQuery.isPending) {

@@ -8,7 +8,6 @@ export interface ChangeAutomation {
   readonly disable: UseMutationResult<void, Error, void>;
 }
 
-/** 자동화를 켜고 끕니다. 끝나면 자동화 상태와 설치 점검(착수 워크플로가 켜졌는지)을 다시 읽습니다. */
 export function useChangeAutomation(): ChangeAutomation {
   const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
 

@@ -19,14 +19,12 @@ const FILTER_TEXT: Record<DraftFilter, string> = {
   [DraftFilter.ALL]: "전체",
 };
 
-// 보기마다 비었을 때의 안내. 전체가 빈 경우는 따로 다룬다
 const EMPTY_FILTER_TEXT: Record<DraftFilter, string> = {
   [DraftFilter.OPEN]: "아직 안 맡긴 대화가 없어요.",
   [DraftFilter.FILED]: "아직 이슈로 만든 대화가 없어요.",
   [DraftFilter.ALL]: "대화가 없어요.",
 };
 
-/** 이슈 초안 대화를 모아 보고, 이어 하거나 골라서 지웁니다. */
 export function DraftList(): JSX.Element {
   const view: DraftListView = useDraftList();
   const [isConfirming, setIsConfirming] = useState<boolean>(false);

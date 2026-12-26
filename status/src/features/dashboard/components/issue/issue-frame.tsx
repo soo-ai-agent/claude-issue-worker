@@ -19,16 +19,13 @@ import type { Label } from "@/types/github/label";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "./issue-frame.module.css";
 
-// [주소 조각, 이름]
 type IssueTab = readonly [string, string];
 
 interface TabGroup {
   readonly label: string;
-  // 첫 탭이 큰 메뉴를 눌렀을 때 열린다. code 는 화면이 없고 「파일」 메뉴로 넘어간다(라우터)
   readonly tabs: readonly IssueTab[];
 }
 
-// 탭이 열 개라 한 줄에 다 두면 고르기 어렵다. 하는 일로 묶어 큰 메뉴 아래 하위 탭으로 둔다
 const ISSUE_GROUPS: readonly TabGroup[] = [
   { label: "개요", tabs: [["overview", "개요"]] },
   { label: "내용", tabs: [["body", "본문"], ["edit", "고치기"], ["plan", "계획"], ["prompt", "지시문"]] },
@@ -39,15 +36,11 @@ const ISSUE_GROUPS: readonly TabGroup[] = [
 
 export interface IssueFrameProps {
   readonly issueNumber: number;
-  // 열린 탭의 주소 조각. 열린 탭이 본문에 더 자세히 그리는 값은 옆 패널에서 뺀다. 같은 값이 한 화면에 두 번 보이지 않게
   readonly tab: string | undefined;
-  // 그 자리에서 「테스트와 리뷰 다시 돌리기」를 하는 버튼. 다른 기능의 것이라 화면이 이어 준다
   readonly renderRerunChecks: (pullRequestNumber: number, label: string) => ReactNode;
-  // 열린 탭의 화면
   readonly children: ReactNode;
 }
 
-/** 이슈 하나의 틀입니다. 제목과 한 줄 판정, 탭 메뉴, 옆 요약을 그리고 그 안에 열린 탭을 둡니다. 이슈를 다 읽은 뒤에만 탭을 그려요. */
 export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: IssueFrameProps): JSX.Element {
   const view: IssueFrameView = useIssueFrame(issueNumber);
   if (view.status === "pending") {
@@ -57,7 +50,6 @@ export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: Is
     return <QueryErrorNotice error={view.error} />;
   }
 
-  // 커밋 탭은 목록과 코드가 폭을 다 쓴다. 옆 요약은 뺀다
   const isWide: boolean = tab === "commits";
   const badge: JSX.Element = <StatusBadge tone={toneOfStage(view.state)} label={STAGE_TEXT[view.state.stage]} />;
   const hasTab = (group: TabGroup): boolean => group.tabs.some(([name]: IssueTab): boolean => name === tab);
@@ -89,7 +81,6 @@ export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: Is
           </p>
         )
         : (
-          // 사람이 할 일이 있으면 가장 먼저 읽히게 제목 바로 아래에 무슨 일 / 왜 / 할 일을 카드로 둔다
           <section className={styles.person} aria-label="사람이 할 일">
             <PersonTodo guide={view.person.guide} issueNumber={issueNumber} head={badge} reason={view.person.reason} why={view.person.why}>
               {view.openPullRequest !== null && view.person.guide.actions.includes(PersonAction.RERUN) ? renderRerunChecks(view.openPullRequest.number, PERSON_ACTION_TEXT[PersonAction.RERUN]) : null}
@@ -108,7 +99,6 @@ export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: Is
         {isWide ? null : (
           <aside className={styles.side}>
             <dl className={styles.facts}>
-              {/* PR 탭은 연결된 PR 을 브랜치와 상태까지 더 자세히 보여 준다 */}
               {tab === "pr" && view.detail.pullRequest !== null
                 ? null
                 : (

@@ -6,7 +6,6 @@ import { issuePath } from "@/config/paths";
 import type { PersonWhy } from "@/features/dashboard/utils/person-why";
 import styles from "@/features/dashboard/components/person-todo.module.css";
 
-/** 「왜」 칸의 구체적인 까닭입니다. 까닭 한두 문장, 근거 몇 줄, 원문으로 가는 「전체 보기」 순서예요. 값은 GitHub 에서 와서 데이터 색이에요. */
 export function PersonWhyView({ reason, issueNumber }: { readonly reason: PersonWhy; readonly issueNumber: number }): JSX.Element {
   return (
     <div className={styles.why}>

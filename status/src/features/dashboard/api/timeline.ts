@@ -40,8 +40,7 @@ async function fetchTimeline(): Promise<TimelineSource> {
 
   const board: Board = await boardRequest;
   const repository: Repository = await repositoryRequest;
-  // claude-working 은 일꾼이 끝나면 떨어지므로, 테스트·리뷰 중인 이슈까지 보려면 착수한 열린 이슈나 PR 이 있는 이슈를 읽어요.
-  // 착수 전(claude-sent 없음) 이슈는 브랜치가 없어 15초마다 404 비교 요청만 늘리므로 뺍니다.
+  // claude-working 라벨은 일꾼이 끝나면 떨어져, 그 라벨로 고르면 테스트와 리뷰 중인 이슈가 빠진다
   const activeIssues: Issue[] = board.issues.filter((issue: Issue): boolean =>
     (issue.state === "open" && issue.labels.some((label: Label): boolean => label.name === SENT_LABEL))
     || findPullRequest(board.pullRequests, branchOfIssue(issue.number)) !== null);
@@ -56,7 +55,6 @@ async function fetchTimeline(): Promise<TimelineSource> {
   };
 }
 
-/** 저장소 전체 타임라인 조회의 옵션입니다. */
 export function timelineOptions() {
   return queryOptions({ queryKey: timelineQueryKeys.timeline, queryFn: fetchTimeline, refetchInterval: RELOAD_INTERVAL_MS });
 }

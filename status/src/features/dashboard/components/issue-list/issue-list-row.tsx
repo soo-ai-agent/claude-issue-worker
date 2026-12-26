@@ -16,7 +16,6 @@ import { fullTimeText, shortTimeText } from "@/utils/time";
 import tableStyles from "@/components/ui/data-table.module.css";
 import styles from "./issue-list.module.css";
 
-/** 이슈 목록의 한 줄입니다. */
 export function IssueListRow({ row, onClose }: { readonly row: IssueRowView; readonly onClose: (issue: Issue) => void }): JSX.Element {
   const { issue, pullRequest, state }: IssueCard = row.card;
   return (

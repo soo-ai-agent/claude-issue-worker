@@ -7,7 +7,6 @@ import { issuePath } from "@/config/paths";
 import type { PullRequest } from "@/types/github/pull-request";
 import tableStyles from "@/components/ui/data-table.module.css";
 
-/** 이슈 목록에 없는 열린 PR 한 줄이에요. 제목은 GitHub 으로, 이슈는 이 대시보드의 이슈 화면으로 가요. */
 export function LoosePullRequestRow({ pullRequest }: { readonly pullRequest: PullRequest }): JSX.Element {
   const issueNumber: number | null = issueNumberOfBranch(pullRequest.head.ref);
   return (

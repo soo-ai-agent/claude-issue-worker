@@ -15,12 +15,10 @@ export type PersonIssueListView =
   | {
     readonly status: "success";
     readonly isRefetchError: boolean;
-    // 사람이 확인할 이슈가 없다
     readonly isEmpty: boolean;
     readonly todos: readonly PersonTodoItem[];
   };
 
-/** 사람 확인이 필요한 이슈 목록이 그릴 값입니다. */
 export function usePersonIssueList(): PersonIssueListView {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
   const persons: ReadonlyMap<number, PersonGuideOfDetail> = usePersonGuides();

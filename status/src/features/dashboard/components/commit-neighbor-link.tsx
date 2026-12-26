@@ -8,12 +8,10 @@ import styles from "@/features/dashboard/components/commit-page.module.css";
 
 export interface CommitNeighborLinkProps {
   readonly issueNumber: number;
-  // 이전이나 다음 커밋. 없으면 null 이고 자리만 채운다
   readonly neighbor: Commit | null;
   readonly label: string;
 }
 
-/** 이전 커밋이나 다음 커밋으로 가는 링크입니다. */
 export function CommitNeighborLink({ issueNumber, neighbor, label }: CommitNeighborLinkProps): JSX.Element {
   if (neighbor === null) {
     return <span />;

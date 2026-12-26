@@ -19,7 +19,6 @@ const BODY_MODE_TEXT: Record<BodyMode, string> = {
   [BodyMode.EDIT]: "직접 고치기",
 };
 
-/** 초안 칸 머리의 배지 글입니다. 완료 기준 수와 초안을 받은 때를 알려요. */
 function draftStatusText(editor: DraftEditorView): string {
   if (editor.receivedAt === null && editor.title === "" && editor.body === "") {
     return "아직 없어요";
@@ -27,7 +26,6 @@ function draftStatusText(editor: DraftEditorView): string {
   return `완료 기준 ${editor.checklistCount}개${editor.receivedAt === null ? "" : ` · ${shortTimeText(editor.receivedAt)} 받음`}`;
 }
 
-/** 맡기기 버튼 옆의 안내입니다. 지금 맡길 수 있는지, 없으면 무엇이 모자란지 알려요. */
 function fileHintText(editor: DraftEditorView): string {
   if (editor.isBusy) {
     return "Claude 가 초안을 고치는 중이에요. 답을 받은 뒤 맡길 수 있어요.";
@@ -35,7 +33,6 @@ function fileHintText(editor: DraftEditorView): string {
   return editor.isReady ? "맡기면 Claude 가 작업, 테스트, 리뷰까지 이어서 해요." : "본문에 '## 완료 기준' 아래 '- 항목' 이 1개 이상 있어야 맡길 수 있어요.";
 }
 
-/** 새 이슈 화면의 오른쪽, 이슈 초안을 보고 고치고 맡기는 칸입니다. */
 export function DraftEditor({ editor }: { readonly editor: DraftEditorView }): JSX.Element {
   return (
     <section className={styles.panel} aria-label="이슈 초안">
@@ -82,7 +79,6 @@ export function DraftEditor({ editor }: { readonly editor: DraftEditorView }): J
             </span>
           )}
         <Link className="button" to={ISSUES_PATH}>취소</Link>
-        {/* 만든 뒤에도 켜 두면 한 번 더 눌러 같은 이슈가 또 생긴다 */}
         <Button data-variant="primary" disabled={!editor.isReady || editor.isBusy || editor.isFiling || editor.filedIssue !== null} onClick={editor.file}>
           {editor.filedIssue === null ? "이슈로 맡기기" : "맡겼어요"}
         </Button>

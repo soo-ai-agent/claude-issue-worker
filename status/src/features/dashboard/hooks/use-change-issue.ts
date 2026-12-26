@@ -10,7 +10,6 @@ export interface ChangeIssue {
   readonly close: UseMutationResult<Issue, Error, number>;
 }
 
-/** 이슈를 고치고 닫습니다. 끝나면 보드와 그 이슈를 다시 읽습니다. */
 export function useChangeIssue(): ChangeIssue {
   const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
 

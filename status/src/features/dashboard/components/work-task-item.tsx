@@ -13,7 +13,6 @@ const TASK_STATE_TEXT: Record<TaskState, string> = {
   [TaskState.TODO]: "아직",
 };
 
-/** 할 일 하나와 그 할 일의 커밋입니다. */
 export function WorkTaskItem({ task, issueNumber }: { readonly task: WorkTask; readonly issueNumber: number }): JSX.Element {
   return (
     <li className={styles.task} data-state={task.state}>

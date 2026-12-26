@@ -23,7 +23,6 @@ interface PhaseBadge {
   readonly label: string;
 }
 
-// 기록이 없을 때의 안내. 병합되거나 닫힌 PR 에는 앞일을 약속하지 않는다
 const CI_FIX_EMPTY: Record<PullRequestPhase, EmptyCopy> = {
   [PullRequestPhase.OPEN]: { title: "CI 실패로 고친 기록이 없어요." },
   [PullRequestPhase.MERGED]: { title: "CI 실패로 고친 기록이 없어요." },
@@ -39,19 +38,15 @@ const GATE_EMPTY: Record<PullRequestPhase, EmptyCopy> = {
 const PHASE_BADGE: Record<PullRequestPhase, PhaseBadge> = {
   [PullRequestPhase.MERGED]: { tone: StatusTone.DONE, label: "병합됨" },
   [PullRequestPhase.CLOSED]: { tone: StatusTone.DONE, label: "닫힘" },
-  // 사람이 병합하기를 기다리는 PR 이다. 도는 일이 아니라 깜빡이지 않는다
   [PullRequestPhase.OPEN]: { tone: StatusTone.WAITING, label: "열림" },
 };
 
 export interface IssuePullRequestProps {
   readonly issueNumber: number;
-  // 리뷰를 거치지 않은 커밋을 알리는 안내. editor 기능의 것이라 화면이 이어 준다
   readonly renderUncheckedNotice: (detail: IssueDetail, sha: string) => ReactNode;
-  // 이 PR 이 건드리는 범위(영향). impact 기능의 것이라 화면이 이어 준다
   readonly renderImpact: (pullRequestNumber: number, headSha: string, isOpen: boolean) => ReactNode;
 }
 
-/** 이슈의 PR 탭입니다. 연결된 PR 과 병합 버튼, CI 검사, 병합 관문 기록을 보여 줍니다. */
 export function IssuePullRequest({ issueNumber, renderUncheckedNotice, renderImpact }: IssuePullRequestProps): JSX.Element {
   const view: IssuePullRequestView = useIssuePullRequest(issueNumber);
   if (view.status === "pending") {
@@ -90,7 +85,6 @@ export function IssuePullRequest({ issueNumber, renderUncheckedNotice, renderImp
           </span>
           {isOpen ? <div className={styles.action}><MergeButton pullRequest={view.pullRequest} unreviewed={view.unreviewed} /></div> : null}
         </div>
-        {/* 엔진의 자동 병합은 리뷰한 커밋과 지금 커밋이 같은지 본다(watch 의 관문). 사람의 병합 버튼에는 그 검사가 없어 여기서 알린다 */}
         {view.unreviewed === null ? null : <div className={styles.unchecked}>{renderUncheckedNotice(view.detail, view.unreviewed)}</div>}
       </Section>
       {renderImpact(view.pullRequest.number, view.pullRequest.head.sha, isOpen)}

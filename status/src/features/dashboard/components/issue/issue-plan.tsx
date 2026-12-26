@@ -9,12 +9,10 @@ import type { Comment } from "@/types/github/comment";
 
 const SPEC_START: string = "📋";
 
-// 계획과 함께, 의도와 다르면 알려 달라는 에이전트의 명세도 보인다
 function isPlanOrSpecComment(comment: Comment): boolean {
   return isPlanComment(comment) || comment.body.startsWith(SPEC_START);
 }
 
-/** 이슈의 계획 탭입니다. Claude 가 적은 계획과 명세, 코멘트 칸을 보여 줍니다. */
 export function IssuePlan({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
   const view: IssueCommentsView = useIssueComments(issueNumber, CommentSource.ISSUE, isPlanOrSpecComment);
   if (view.status === "pending") {

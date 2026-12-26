@@ -6,7 +6,6 @@ import type { Comment } from "@/types/github/comment";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "@/features/dashboard/components/comment-list.module.css";
 
-/** 코멘트 하나를 카드로 그립니다. 첫 줄은 굵은 제목, 나머지는 마크다운 본문이에요. */
 export function CommentCard({ comment }: { readonly comment: Comment }): JSX.Element {
   const parts: CommentParts = splitCommentBody(comment.body);
   return (

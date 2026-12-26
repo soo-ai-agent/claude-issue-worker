@@ -14,33 +14,22 @@ import type { Comment } from "@/types/github/comment";
 import { type LineRange, rangeLabel } from "@/utils/line-range";
 import styles from "./code-request-form.module.css";
 
-/** 칸이 열릴 때 포커스를 둘 곳입니다. 줄을 골라 열었으면 글 칸, 넓히기 버튼으로 범위를 바꿨으면 그 버튼이에요. */
 export type FormFocus = "field" | "up" | "down";
 
 export interface CodeRequestFormProps {
   readonly detail: IssueDetail;
   readonly path: string;
   readonly range: LineRange;
-  // 줄 번호를 센 기준. 커밋의 짧은 번호이거나 "기본 브랜치"
   readonly base: string;
-  // 고른 코드. 줄마다 하나
   readonly lines: readonly string[];
-  // 적던 글은 부모가 들고 있다. 범위를 바꿔 칸이 다른 줄 아래로 옮겨 가도 남는다
   readonly text: string;
   readonly onTextChange: (text: string) => void;
   readonly focus: FormFocus;
-  // 범위를 위나 아래로 한 줄 넓힌다. 더 넓힐 줄이 없으면 null
   readonly onGrowUp: (() => void) | null;
   readonly onGrowDown: (() => void) | null;
   readonly onClose: () => void;
 }
 
-/**
- * 고른 코드로 여는 요청 칸입니다(커밋 화면은 고른 줄 아래, 「파일」 화면은 띄운 창). 이슈에 「✏️ 코드 수정 요청」 코멘트 하나를 남겨요.
- *
- * 엔진은 claude 라벨이 붙은 열린 이슈에서, 저장소를 고칠 권한이 있는 사람의 코멘트만 읽고 다시 착수합니다.
- * 그 밖의 이슈에는 칸 대신 안내를 보여 줘요.
- */
 export function CodeRequestForm({ detail, path, range, base, lines, text, onTextChange, focus, onGrowUp, onGrowDown, onClose }: CodeRequestFormProps): JSX.Element {
   const issueNumber: number = detail.issue.number;
   const create: UseMutationResult<Comment, Error, string> = useCreateComment(issueNumber);
@@ -52,10 +41,7 @@ export function CodeRequestForm({ detail, path, range, base, lines, text, onText
   const excerpt: Excerpt = excerptOf(lines);
   const blocked: string | null = codeRequestBlock(detail);
 
-  // 포커스는 React 가 그리지 않는 브라우저의 상태라 effect 에서 ref 로 맞춘다.
-  // 줄을 골라 열었으면 바로 적을 수 있게 글 칸으로, 넓히기 버튼으로 열었으면 이어서 누를 수 있게 그 버튼으로 옮긴다.
-  // 보낼 수 없는 이슈나 보낸 뒤에는 안내 문장으로 옮겨 화면 낭독기가 그 문장을 읽게 한다
-  // 칸이 열릴 때와 보낸 직후에만 옮긴다. 그 사이 focus 만 바뀐 것으로는 옮기지 않으려고, 가장 최근 값을 ref 로 읽는다
+  // focus 만 바뀌었을 때 포커스를 옮기지 않으려고 가장 최근 값을 ref 로 읽는다
   const focusRef: RefObject<FormFocus> = useRef<FormFocus>(focus);
   useEffect((): void => {
     focusRef.current = focus;
@@ -88,7 +74,6 @@ export function CodeRequestForm({ detail, path, range, base, lines, text, onText
           요청을 남겼어요. {afterCodeRequestText(detail)} 고친 내용은 「커밋」 탭에 올라와요.
         </p>
         <div className={styles.actions}>
-          {/* 같은 화면에 머물 수 있어 칸도 닫는다 */}
           <Link className="button" to={filesPath(branchOfIssue(issueNumber))} onClick={onClose}>보낸 요청 보기</Link>
           <Link className="button" to={issuePath(issueNumber, "overview")}>진행 상황 보기</Link>
           {closeButton}

@@ -7,7 +7,6 @@ import { TONE_BY_LABEL } from "@/features/dashboard/utils/label-tone";
 import tableStyles from "@/components/ui/data-table.module.css";
 import styles from "./how.module.css";
 
-/** 엔진이 쓰는 라벨의 뜻과 사람이 할 일을 표로 보여 줍니다. */
 export function LabelDictionary(): JSX.Element {
   return (
     <Section title="라벨 사전" card={false}>

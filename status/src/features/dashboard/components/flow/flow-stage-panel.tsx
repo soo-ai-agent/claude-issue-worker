@@ -15,7 +15,6 @@ import type { IssueCard as IssueCardData } from "@/features/dashboard/types/issu
 import { MODULE_TEXT, STAGE_DESCRIPTION, STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import styles from "./flow-stage-panel.module.css";
 
-/** 흐름의 단계 하나입니다. 그 단계가 하는 일과 지금 그 단계에 있는 이슈를 보여 줍니다. */
 export function FlowStagePanel({ stage }: { readonly stage: Stage }): JSX.Element {
   const view: FlowStagePanelView = useFlowStagePanel(stage);
   if (view.status === "pending") {

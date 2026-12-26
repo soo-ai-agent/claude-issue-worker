@@ -9,16 +9,14 @@ import { isActivityComment } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github/comment";
 import styles from "./issue-activity.module.css";
 
-// 엔진의 활동 코멘트 첫 줄: "📡 일꾼 활동이에요. ..."
+// 엔진은 활동 코멘트의 첫 줄을 「📡 일꾼 활동이에요.」 모양으로 남긴다
 const ROLE_OF_ACTIVITY: RegExp = /^📡\s*(\S+)\s*활동/;
 
-/** 활동 코멘트 첫 줄에서 누구의 활동인지 읽어 "일꾼 활동" 처럼 돌려줍니다. */
 function labelOfActivity(comment: Comment): string {
   const match: RegExpExecArray | null = ROLE_OF_ACTIVITY.exec(comment.body);
   return match === null ? "활동" : `${match[1]} 활동`;
 }
 
-/** 이슈의 활동 탭입니다. 역할이 남긴 활동 기록과 멈춤 알림을 최근 것부터 보여 줍니다. */
 export function IssueActivity({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
   const view: IssueActivityView = useIssueActivity(issueNumber);
   if (view.status === "pending") {

@@ -8,7 +8,6 @@ import { type CheckTableView, useCheckTable } from "@/features/dashboard/hooks/u
 import type { CheckRow } from "@/features/dashboard/types/check-row";
 import tableStyles from "@/components/ui/data-table.module.css";
 
-/** PR 의 머리 커밋에서 돌린 자동 검사 표입니다. */
 export function CheckTable({ sha }: { readonly sha: string }): JSX.Element {
   const view: CheckTableView = useCheckTable(sha);
   if (view.status === "pending") {

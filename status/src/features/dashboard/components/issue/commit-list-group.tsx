@@ -11,7 +11,6 @@ export interface CommitListGroupProps {
   readonly listRef: RefObject<HTMLElement | null>;
 }
 
-/** 종류가 같은 커밋 묶음 하나를 제목과 함께 그립니다. */
 export function CommitListGroup({ issueNumber, group, currentSha, listRef }: CommitListGroupProps): JSX.Element {
   return (
     <section>

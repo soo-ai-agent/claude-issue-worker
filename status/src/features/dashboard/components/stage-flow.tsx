@@ -6,7 +6,6 @@ import { Progress } from "@/features/dashboard/types/progress";
 import { FLOW_STAGES, MODULE_TEXT, STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import styles from "./stage-flow.module.css";
 
-// 지금 단계의 진행 상태를 색뿐 아니라 글자로도 알린다
 const PROGRESS_TEXT: Record<Progress, string> = {
   [Progress.RUNNING]: "도는 중",
   [Progress.WAITING]: "기다리는 중",
@@ -27,14 +26,12 @@ function stepState(stage: Stage, state: StageState): string {
   if (stageIndex === currentIndex) {
     return "current";
   }
-  // 사람 확인이 필요한 이슈는 순서도에 없는 단계라 어디까지 왔는지 알 수 없다
   if (currentIndex === -1 || stageIndex > currentIndex) {
     return "todo";
   }
   return "done";
 }
 
-/** 이슈가 지나는 단계를 순서대로 그리고, 지금 있는 단계를 표시합니다. */
 export function StageFlow({ state, rounds }: { readonly state: StageState; readonly rounds: Partial<Record<Stage, number>> }): JSX.Element {
   return (
     <ol className={styles.flow}>

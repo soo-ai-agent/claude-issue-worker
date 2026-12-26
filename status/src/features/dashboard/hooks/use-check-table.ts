@@ -10,7 +10,6 @@ export type CheckTableView =
   | { readonly status: "error"; readonly error: Error }
   | { readonly status: "success"; readonly rows: readonly CheckRow[] };
 
-/** 그 커밋에서 돌린 검사와 그 상태입니다. */
 export function useCheckTable(sha: string): CheckTableView {
   const checksQuery: UseQueryResult<readonly CheckRun[], Error> = useGetChecks(sha);
   if (checksQuery.isPending) {

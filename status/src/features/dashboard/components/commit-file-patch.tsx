@@ -13,12 +13,10 @@ export interface CommitFilePatchProps {
   readonly detail: IssueDetail;
   readonly commit: Commit;
   readonly file: CommitFile;
-  // 이 파일에서 고른 줄. 다른 파일을 골랐거나 고르지 않았으면 null
   readonly range: LineRange | null;
   readonly onRangeChange: (filename: string, range: LineRange | null) => void;
 }
 
-/** 파일 하나의 바뀐 줄입니다. 보여 줄 줄이 없으면 그 까닭을 한 줄로 알려요. */
 export function CommitFilePatch({ detail, commit, file, range, onRangeChange }: CommitFilePatchProps): JSX.Element {
   function handleRangeChange(nextRange: LineRange | null): void {
     onRangeChange(file.filename, nextRange);

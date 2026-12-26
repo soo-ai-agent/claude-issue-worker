@@ -13,7 +13,6 @@ import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { Turn } from "@/types/turn";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 
-// 맨 아래에서 이만큼 안이면 새 말이 올 때 따라 내려간다. 위를 읽고 있으면 그대로 둔다
 const STICK_DISTANCE_PX: number = 80;
 const EXAMPLES: readonly string[] = [
   "장바구니에 배송비 넣어 주세요",
@@ -28,17 +27,13 @@ export interface DraftConversationProps {
   readonly onStartThread: () => void;
 }
 
-/** 새 이슈 화면의 왼쪽, Claude 와 주고받은 말과 보낼 말을 적는 칸입니다. */
 export function DraftConversation({ conversation, threadId, onOpenThread, onStartThread }: DraftConversationProps): JSX.Element {
   const [isAtBottom, setIsAtBottom] = useState<boolean>(true);
   const scrollRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
   const textareaRef: RefObject<HTMLTextAreaElement | null> = useRef<HTMLTextAreaElement>(null);
-  // 새 말이 오면 따라 내려갈지. 스크롤을 맞출 때만 읽고 그리는 데는 쓰지 않는다
   const stickRef: RefObject<boolean> = useRef<boolean>(true);
   const last: Turn | null = conversation.turnRows.at(-1)?.turn ?? null;
 
-  // 말이 늘거나 진행 상황이 바뀌면, 맨 아래를 보고 있던 경우에만 따라 내려간다.
-  // 스크롤 위치는 React 가 그리지 않는 값이라 ref 로 맞추고, 늘어난 말이 잠깐 가려 보이지 않게 화면을 칠하기 전에 한다
   useLayoutEffect((): void => {
     const scroller: HTMLDivElement | null = scrollRef.current;
     if (scroller !== null && stickRef.current) {
@@ -77,7 +72,6 @@ export function DraftConversation({ conversation, threadId, onOpenThread, onStar
     <section className={styles.panel} aria-label="Claude 와 대화">
       <header className={styles.panelHead}>
         <h3>대화</h3>
-        {/* 빈 화면에는 새로 시작하기와 이어 할 대화 목록이 이미 있어 대화 중일 때만 보인다 */}
         {conversation.isEmpty ? null : <Button onClick={onStartThread}>새 대화 시작</Button>}
       </header>
       <div ref={scrollRef} className={styles.scroll} onScroll={followScroll}>

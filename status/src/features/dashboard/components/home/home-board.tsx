@@ -19,7 +19,6 @@ import type { IssueCard as IssueCardData } from "@/features/dashboard/types/issu
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "./home-board.module.css";
 
-/** 홈 화면의 내용입니다. 한 문장 판정, 내가 할 일, 단계별 이슈 수, 처리 중, 다음 차례, 최근 끝난 일을 보여 줍니다. header 는 화면이 넘긴 화면 머리예요. */
 export function HomeBoard({ header }: { readonly header: ReactNode }): JSX.Element {
   const view: HomeBoardView = useHomeBoard();
   if (view.status === "pending") {

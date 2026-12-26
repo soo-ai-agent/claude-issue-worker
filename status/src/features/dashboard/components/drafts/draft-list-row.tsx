@@ -9,7 +9,6 @@ import { fullTimeText, shortTimeText } from "@/utils/time";
 import tableStyles from "@/components/ui/data-table.module.css";
 import styles from "./draft-list.module.css";
 
-// 대화를 여는 링크의 글. 적지 않은 상태는 「이어 하기」다
 const OPEN_TEXT: Partial<Record<DraftState, string>> = {
   [DraftState.FILED]: "대화 보기",
   [DraftState.READY]: "이어서 맡기기",
@@ -21,7 +20,6 @@ export interface DraftListRowProps {
   readonly onToggle: (id: string) => void;
 }
 
-/** 초안 대화 목록의 한 줄입니다. */
 export function DraftListRow({ summary, isSelected, onToggle }: DraftListRowProps): JSX.Element {
   const isAnswering: boolean = summary.state === DraftState.ANSWERING;
   return (

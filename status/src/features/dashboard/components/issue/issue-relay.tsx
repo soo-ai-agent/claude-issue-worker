@@ -7,7 +7,6 @@ import { type IssueRelayView, useIssueRelay } from "@/features/dashboard/hooks/u
 import type { LogFinder } from "@/features/dashboard/types/log-finder";
 import type { RelayRoundView } from "@/features/dashboard/types/relay-round-view";
 
-/** 이슈의 역할별 탭입니다. 회차마다 역할이 무엇을 처리하고 어떻게 넘겼는지 보여 줍니다. */
 export function IssueRelay({ issueNumber, logFinder }: { readonly issueNumber: number; readonly logFinder: LogFinder }): JSX.Element {
   const view: IssueRelayView = useIssueRelay(issueNumber, logFinder);
   if (view.status === "pending") {

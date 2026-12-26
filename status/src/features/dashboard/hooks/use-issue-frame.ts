@@ -16,15 +16,12 @@ export type IssueFrameView =
     readonly status: "success";
     readonly detail: IssueDetail;
     readonly state: StageState;
-    // 사람이 할 일. 없으면 null
     readonly person: PersonGuideOfDetail | null;
     readonly openPullRequest: PullRequest | null;
-    // 제목 아래 한 줄 판정
     readonly verdict: string;
     readonly isRefetchError: boolean;
   };
 
-/** 제목 아래 한 줄 판정입니다. 닫힌 이슈는 PR 이 병합됐는지까지 붙여 끝이 어땠는지 알려 줘요. */
 function verdictOfIssue(state: StageState, pullRequest: PullRequest | null): string {
   if (state.stage !== Stage.CLOSED || pullRequest === null) {
     return stageSentence(state);
@@ -34,7 +31,6 @@ function verdictOfIssue(state: StageState, pullRequest: PullRequest | null): str
     : `PR #${pullRequest.number} 병합됨`;
 }
 
-/** 이슈 화면의 틀(제목, 판정, 옆 요약)이 그릴 값입니다. */
 export function useIssueFrame(issueNumber: number): IssueFrameView {
   const detailQuery: UseQueryResult<IssueDetail, Error> = useGetIssueDetail(issueNumber);
   if (detailQuery.isPending) {

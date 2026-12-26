@@ -9,14 +9,12 @@ import type { Commit } from "@/types/github/commit";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import { isTestComment } from "@/utils/comment-kind";
 
-// 불러오는 중과 실패는 이슈 틀(IssueFrame)이 그린다. 탭은 다 읽은 뒤에만 그려진다
 export type IssueTestView =
   | { readonly status: "pending" }
   | {
     readonly status: "success";
     readonly isClosed: boolean;
     readonly comments: readonly Comment[];
-    // 테스터가 올린 커밋 수와 그 첫 커밋 번호. 없으면 0 과 null
     readonly testerCommitCount: number;
     readonly firstTesterSha: string | null;
   };

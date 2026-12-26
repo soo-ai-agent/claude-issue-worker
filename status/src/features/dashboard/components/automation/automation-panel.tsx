@@ -15,7 +15,6 @@ import { type AutomationPanelView, useAutomationPanel } from "@/features/dashboa
 import { StatusTone } from "@/types/status-tone";
 import styles from "./automation-panel.module.css";
 
-/** 자동화가 켜졌는지 보고 켜거나 끕니다. 최근 착수 실행도 함께 보여 줘요. */
 export function AutomationPanel(): JSX.Element {
   const view: AutomationPanelView = useAutomationPanel();
   const [isConfirming, setIsConfirming] = useState<boolean>(false);

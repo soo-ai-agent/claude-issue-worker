@@ -8,7 +8,6 @@ import { type FlowBoardView, useFlowBoard } from "@/features/dashboard/hooks/use
 import type { FlowColumnView } from "@/features/dashboard/types/flow-column-view";
 import styles from "./flow-board.module.css";
 
-/** 이슈를 지금 단계의 열에 늘어놓은 보드입니다. */
 export function FlowBoard(): JSX.Element {
   const view: FlowBoardView = useFlowBoard();
   if (view.status === "pending") {

@@ -14,11 +14,9 @@ export type FlowStagePanelView =
     readonly status: "success";
     readonly isRefetchError: boolean;
     readonly stageCounts: readonly StageCount[];
-    // 지금 이 단계에 있는 이슈
     readonly cards: readonly IssueCard[];
   };
 
-/** 흐름의 단계 하나를 보는 화면이 그릴 값입니다. */
 export function useFlowStagePanel(stage: Stage): FlowStagePanelView {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
   if (boardQuery.isPending) {

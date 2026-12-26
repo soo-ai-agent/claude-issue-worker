@@ -8,7 +8,6 @@ import { type NowBarView, useNowBar } from "@/features/dashboard/hooks/use-now-b
 import type { NowLine } from "@/features/dashboard/utils/now";
 import styles from "./now-bar.module.css";
 
-/** 홈 밖의 모든 화면 위에 엔진이 지금 무엇을 하는지 보여 줘요. 보드를 못 읽으면(토큰 없음 등) 그리지 않아요. */
 export function NowBar(): JSX.Element {
   const view: NowBarView = useNowBar();
   if (view.lines.length === 0) {

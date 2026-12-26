@@ -13,10 +13,8 @@ import type { IssueRowView } from "@/features/dashboard/types/issue-row-view";
 import type { Issue } from "@/types/github/issue";
 import tableStyles from "@/components/ui/data-table.module.css";
 
-/** 맡긴 이슈를 모두 보여 줍니다. 줄마다 지금 단계와 할 일로 가는 길이 있고, 이슈를 닫을 수 있어요. */
 export function IssueList(): JSX.Element {
   const view: IssueListView = useIssueList();
-  // 닫기를 누른 이슈. 확인 창이 열려 있는 동안만 값이 있다. 목록을 다시 읽어 이 이슈가 빠져도 창의 글이 바뀌지 않게 이슈째로 둔다
   const [closingIssue, setClosingIssue] = useState<Issue | null>(null);
   if (view.status === "pending") {
     return <QueryLoading />;

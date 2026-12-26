@@ -8,11 +8,9 @@ import { doneTaskCount } from "@/features/dashboard/utils/work-rounds";
 import type { Commit } from "@/types/github/commit";
 import styles from "./work-round-section.module.css";
 
-/** 일꾼이 한 번 돈 회차 하나입니다. 할 일마다의 커밋과, 할 일에 묶이지 않은 커밋을 보여 줘요. */
 export function WorkRoundSection({ round, issueNumber }: { readonly round: WorkRound; readonly issueNumber: number }): JSX.Element {
   return (
     <section className={styles.round}>
-      {/* 회차와 할 일 수는 데이터라 데이터 색, 「회차」「할 일」은 문구 색 */}
       <h4>
         <span className="data">{round.round}</span>회차
         {round.tasks.length === 0 ? null : <> · 할 일 <span className="data">{doneTaskCount(round)}/{round.tasks.length}</span></>}

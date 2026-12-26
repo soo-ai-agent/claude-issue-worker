@@ -7,10 +7,8 @@ import type { IssueDetail } from "@/types/issue-detail";
 import type { Commit } from "@/types/github/commit";
 import type { CommitFile } from "@/types/github/commit-file";
 
-/** 커밋에서 바뀐 파일을 읽은 결과입니다. 읽는 중이면 files 가 null 이에요. */
 export interface CommitFilesView {
   readonly isPending: boolean;
-  // 읽지 못했으면 그 오류. 아니면 null
   readonly error: Error | null;
   readonly files: readonly CommitFile[] | null;
   readonly additions: number;
@@ -18,14 +16,12 @@ export interface CommitFilesView {
   readonly isBig: boolean;
 }
 
-// 불러오는 중과 실패는 이슈 틀(IssueFrame)이 그린다. 커밋 탭은 다 읽은 뒤에만 그려진다
 export type CommitPageView =
   | { readonly status: "pending" }
   | {
     readonly status: "success";
     readonly detail: IssueDetail;
     readonly commit: Commit;
-    // 이슈에서 몇 번째 커밋인지(1부터)
     readonly order: number;
     readonly subject: string;
     readonly typeLabel: string;
@@ -36,7 +32,6 @@ export type CommitPageView =
     readonly files: CommitFilesView;
   };
 
-/** 커밋 한 개의 페이지가 그릴 값입니다. 이슈의 커밋에 없는 번호면 그리지 않아요(pending). */
 export function useCommitPage(issueNumber: number, sha: string): CommitPageView {
   const detailQuery: UseQueryResult<IssueDetail, Error> = useGetIssueDetail(issueNumber);
   const filesQuery: UseQueryResult<readonly CommitFile[], Error> = useGetCommitFiles(sha);

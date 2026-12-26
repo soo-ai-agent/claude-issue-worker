@@ -13,7 +13,6 @@ export interface RemoveDraftsDialogProps {
   readonly onClose: () => void;
 }
 
-/** 고른 초안 대화를 지우기 전에 확인받습니다. 실패하면 창을 남기고 까닭을 보여 줘요. */
 export function RemoveDraftsDialog({ drafts, isRemoving, error, onConfirm, onClose }: RemoveDraftsDialogProps): JSX.Element {
   return (
     <ConfirmDialog title={`대화 ${drafts.length}개를 지울까요?`} confirmLabel="지우기" isPending={isRemoving} onConfirm={onConfirm} onClose={onClose}>

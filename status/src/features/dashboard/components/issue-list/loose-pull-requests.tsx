@@ -6,7 +6,6 @@ import type { PullRequest } from "@/types/github/pull-request";
 import tableStyles from "@/components/ui/data-table.module.css";
 import styles from "./issue-list.module.css";
 
-/** 이슈 목록의 PR 칸에 나오지 않는 열린 PR 을 모아 보여 줍니다. */
 export function LoosePullRequests({ pullRequests }: { readonly pullRequests: readonly PullRequest[] }): JSX.Element {
   return (
     <div className={styles.below}>
