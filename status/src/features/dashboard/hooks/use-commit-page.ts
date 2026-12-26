@@ -16,21 +16,21 @@ export interface CommitFilesView {
   readonly isBig: boolean;
 }
 
-export type CommitPageView =
-  | { readonly status: "pending" }
-  | {
-    readonly status: "success";
-    readonly detail: IssueDetail;
-    readonly commit: Commit;
-    readonly order: number;
-    readonly subject: string;
-    readonly typeLabel: string;
-    readonly task: string | null;
-    readonly body: string;
-    readonly previous: Commit | null;
-    readonly next: Commit | null;
-    readonly changes: CommitFilesView;
-  };
+export interface LoadedCommitView {
+  readonly status: "success";
+  readonly detail: IssueDetail;
+  readonly commit: Commit;
+  readonly order: number;
+  readonly subject: string;
+  readonly typeLabel: string;
+  readonly task: string | null;
+  readonly body: string;
+  readonly previous: Commit | null;
+  readonly next: Commit | null;
+  readonly changes: CommitFilesView;
+}
+
+export type CommitPageView = { readonly status: "pending" } | LoadedCommitView;
 
 export function useCommitPage(issueNumber: number, sha: string): CommitPageView {
   const detailQuery: UseQueryResult<IssueDetail, Error> = useGetIssueDetail(issueNumber);
