@@ -1,28 +1,19 @@
-import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
-import { defaultKeymap, history, historyKeymap, indentMore } from "@codemirror/commands";
-import { bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
-import { search, searchKeymap } from "@codemirror/search";
-import { Compartment, EditorState, type Extension, type Line, type SelectionRange, type Transaction } from "@codemirror/state";
-import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, type KeyBinding, keymap, lineNumbers, type ViewUpdate } from "@codemirror/view";
+import { Compartment, EditorState, type Extension, type SelectionRange } from "@codemirror/state";
+import { EditorView, type ViewUpdate } from "@codemirror/view";
 import { type KeyboardEvent, type RefObject, useEffect, useId, useRef, useState } from "react";
 
 import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
 import type { LineHistoryView } from "@/features/editor/types/line-history-view";
-import { fromOutside, makeLineMarks, makeReadOnlyExtension, replaceEditorText } from "@/features/editor/utils/editor-extensions";
+import { hasUserEdit, makeBaseExtensions, makeLineMarks, makeReadOnlyExtension, moveToLine, replaceEditorText } from "@/features/editor/utils/editor-extensions";
 import { LANGUAGE_LOADERS } from "@/features/editor/utils/editor-languages";
-import { HIGHLIGHT, PHRASES, THEME } from "@/features/editor/utils/editor-theme";
 import { type CodeLanguage, LANGUAGE_LABEL, findLanguage } from "@/features/editor/utils/language";
 import { makeLineHistoryGutter } from "@/features/editor/utils/line-history-gutter";
-import { getSelectedRange } from "@/features/editor/utils/selection";
+import { type Cursor, getCursor, getSelectedRange, isSameCursor, isSameRange } from "@/features/editor/utils/selection";
 import type { LineRange } from "@/utils/line-range";
-
-export interface Cursor {
-  readonly line: number;
-  readonly column: number;
-}
 
 // CodeMirror 가 Esc 뒤에 Tab 을 잡지 않는 시간과 같아야 한다
 const LEAVE_MS: number = 2000;
+const NO_RANGES: readonly LineHistoryRange[] = [];
 
 export interface CodeEditorInput {
   readonly label: string;
@@ -62,7 +53,7 @@ export function useCodeEditor({label, path, value, indent, onChange, readOnly, m
   const lockRef: RefObject<Compartment> = useRef<Compartment>(new Compartment());
   const marksRef: RefObject<Compartment> = useRef<Compartment>(new Compartment());
   const languageRef: RefObject<Compartment> = useRef<Compartment>(new Compartment());
-  const historyRef: RefObject<Compartment> = useRef<Compartment>(new Compartment());
+  const undoHistoryRef: RefObject<Compartment> = useRef<Compartment>(new Compartment());
   const stampsRef: RefObject<Compartment> = useRef<Compartment>(new Compartment());
   const [isLeaving, setIsLeaving] = useState<boolean>(false);
   const [selectedRange, setSelectedRange] = useState<LineRange>(picked ?? { start: 1, end: 1 });
@@ -75,7 +66,7 @@ export function useCodeEditor({label, path, value, indent, onChange, readOnly, m
     const view: EditorView | null = viewRef.current;
     if (view !== null && valueRef.current !== lastSentTextRef.current && !view.composing) {
       lastSentTextRef.current = valueRef.current;
-      replaceEditorText(view, valueRef.current, historyRef.current);
+      replaceEditorText(view, valueRef.current, undoHistoryRef.current);
     }
   }
   const syncRef: RefObject<() => void> = useRef<() => void>(syncValue);
@@ -90,30 +81,17 @@ export function useCodeEditor({label, path, value, indent, onChange, readOnly, m
     if (frame === null) {
       return undefined;
     }
-    const insertIndent: KeyBinding = {
-      key: "Tab",
-      run: (view: EditorView): boolean => {
-        if (view.state.readOnly) {
-          return false;
-        }
-        if (view.state.selection.ranges.some((range: SelectionRange): boolean => !range.empty)) {
-          return indentMore(view);
-        }
-        view.dispatch(view.state.replaceSelection(view.state.facet(indentUnit)), { scrollIntoView: true, userEvent: "input" });
-        return true;
-      },
-    };
     function handleUpdate(update: ViewUpdate): void {
-      if (update.docChanged && !update.transactions.some((transaction: Transaction): boolean => transaction.annotation(fromOutside) === true)) {
+      if (hasUserEdit(update)) {
         lastSentTextRef.current = update.state.doc.toString();
         onChangeRef.current(lastSentTextRef.current);
       }
       if (update.docChanged || update.selectionSet) {
-        const { from, to, head }: SelectionRange = update.state.selection.main;
-        const range: LineRange = getSelectedRange(update.state.doc, from, to);
-        setSelectedRange((old: LineRange): LineRange => (old.start === range.start && old.end === range.end ? old : range));
-        const line: Line = update.state.doc.lineAt(head);
-        setCursor((old: Cursor): Cursor => (old.line === line.number && old.column === head - line.from + 1 ? old : { line: line.number, column: head - line.from + 1 }));
+        const { from, to }: SelectionRange = update.state.selection.main;
+        const newRange: LineRange = getSelectedRange(update.state.doc, from, to);
+        const newCursor: Cursor = getCursor(update.state);
+        setSelectedRange((old: LineRange): LineRange => (isSameRange(old, newRange) ? old : newRange));
+        setCursor((old: Cursor): Cursor => (isSameCursor(old, newCursor) ? old : newCursor));
       }
     }
     const view: EditorView = new EditorView({
@@ -122,21 +100,7 @@ export function useCodeEditor({label, path, value, indent, onChange, readOnly, m
         doc: valueRef.current,
         extensions: [
           stampsRef.current.of([]),
-          lineNumbers(),
-          highlightActiveLine(),
-          highlightActiveLineGutter(),
-          drawSelection(),
-          historyRef.current.of(history()),
-          bracketMatching(),
-          closeBrackets(),
-          indentOnInput(),
-          search({ top: true }),
-          syntaxHighlighting(HIGHLIGHT),
-          THEME,
-          EditorState.tabSize.of(2),
-          EditorState.phrases.of(PHRASES),
-          indentUnit.of(indent),
-          keymap.of([insertIndent, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap]),
+          makeBaseExtensions(undoHistoryRef.current, indent),
           EditorView.contentAttributes.of({ "aria-label": label, "aria-describedby": `${hintId} ${keysId}` }),
           EditorView.updateListener.of(handleUpdate),
           // 조합이 끝난 바로 뒤에는 CodeMirror 가 글을 정리하고 있어 조금 기다린다
@@ -178,12 +142,10 @@ export function useCodeEditor({label, path, value, indent, onChange, readOnly, m
     viewRef.current?.dispatch({ effects: marksRef.current.reconfigure(makeLineMarks(markedLines, picked)) });
   }, [markedLines, pickedStart, pickedEnd]);
 
-  const stampRanges: readonly LineHistoryRange[] | undefined = lineHistory !== null && lineHistory.isOn ? lineHistory.ranges : undefined;
+  const stampRanges: readonly LineHistoryRange[] = lineHistory?.isOn === true ? lineHistory.ranges ?? NO_RANGES : NO_RANGES;
   const stampOriginal: string = lineHistory?.original ?? "";
   useEffect((): void => {
-    viewRef.current?.dispatch({
-      effects: stampsRef.current.reconfigure(stampRanges === undefined || stampRanges.length === 0 ? [] : makeLineHistoryGutter(stampOriginal, stampRanges)),
-    });
+    viewRef.current?.dispatch({ effects: stampsRef.current.reconfigure(makeLineHistoryGutter(stampOriginal, stampRanges)) });
   }, [stampRanges, stampOriginal]);
 
   useEffect((): void => {
@@ -195,14 +157,7 @@ export function useCodeEditor({label, path, value, indent, onChange, readOnly, m
       frameRef.current?.scrollIntoView({ block: "start" });
       return;
     }
-    const head: number = view.state.doc.line(pickedStart).from;
-    if (askRef.current === null) {
-      view.focus();
-      view.dispatch({ selection: { anchor: head }, effects: EditorView.scrollIntoView(head, { y: "center" }) });
-    } else {
-      askRef.current.focus({ preventScroll: true });
-      view.dispatch({ effects: EditorView.scrollIntoView(head, { y: "center" }) });
-    }
+    moveToLine(view, pickedStart, askRef.current);
     setSelectedRange({ start: pickedStart, end: pickedEnd });
   }, [jumpKey, pickedStart, pickedEnd]);
 
