@@ -17,7 +17,6 @@ interface OntologyGraphProps {
   readonly recommendation: Recommendation;
 }
 
-/** 용어를 큰 점, 스킬을 작은 점으로 그리고 is-a 와 applies-to 를 선으로 잇습니다. 이 저장소의 용어와 추천 스킬만 밝게 둡니다. */
 export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGraphProps): JSX.Element {
   const view: OntologyGraphView = useOntologyGraph(vocabulary, skills, recommendation);
   return (

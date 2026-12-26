@@ -10,7 +10,6 @@ import type { PullRequest } from "@/types/github/pull-request";
 import { StatusTone } from "@/types/status-tone";
 import skillStyles from "./shared-skills.module.css";
 
-/** 대시보드가 연, 아직 열린 스킬 PR 입니다. */
 export function SharedSkillPulls(): JSX.Element {
   const view: SharedSkillPullsView = useSharedSkillPulls();
   if (view.status !== "success") {

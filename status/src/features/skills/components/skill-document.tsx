@@ -13,11 +13,8 @@ interface SkillDocumentProps {
   readonly repo: string;
   readonly readRef: string;
   readonly path: string;
-  // 파일 이름. 구획 제목으로 보인다
   readonly title: string;
-  // 이 파일이 무엇인지 한 줄로 알려 준다
   readonly description: string;
-  // 고치기 화면 주소. 쓸 수 있을 때만 넘겨 비었거나 없는 파일을 바로 채우러 가게 한다
   readonly editPath?: string;
 }
 
@@ -41,7 +38,6 @@ function SkillDocumentBody({ view, title, editPath }: { view: SkillDocumentView;
   );
 }
 
-/** 스킬 폴더의 마크다운 파일 하나를 원문으로 읽어 대시보드의 마크다운 모양으로 보여 줍니다. */
 export function SkillDocument({ repo, readRef, path, title, description, editPath }: SkillDocumentProps): JSX.Element {
   const view: SkillDocumentView = useSkillDocument(repo, readRef, path);
   return (

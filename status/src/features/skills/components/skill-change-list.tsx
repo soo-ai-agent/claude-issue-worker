@@ -5,7 +5,6 @@ import type { SkillFileChange } from "@/features/skills/types/skill-file-change"
 import { type SkillChangeListView, useSkillChangeList } from "@/features/skills/hooks/use-skill-change-list";
 import styles from "./skills-card.module.css";
 
-/** 버전을 올리면 바뀌는 스킬 파일을 보여 줍니다. base 가 빈 글자면 기본 브랜치를 따라가는 중이라 고정의 뜻을 알립니다. */
 export function SkillChangeList({ repo, base, head }: { repo: string; base: string; head: string }): JSX.Element {
   const view: SkillChangeListView = useSkillChangeList(repo, base, head);
   if (view.status === "following") {

@@ -8,7 +8,6 @@ import { SkillNotFound } from "@/features/skills/components/skill-not-found";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
 import { type SkillEditView, useSkillEdit } from "@/features/skills/hooks/use-skill-edit";
 
-/** 고칠 스킬이 있고 쓸 수 있을 때만 고치는 칸을 그립니다. 아니면 까닭을 알립니다. */
 export function SkillEdit({ group, name }: { group: string; name: string }): JSX.Element {
   const edit: SkillEditView = useSkillEdit(group, name);
   if (edit.status === "missing") {

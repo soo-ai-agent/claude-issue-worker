@@ -9,24 +9,19 @@ import type { Vocabulary } from "@/features/skills/types/vocabulary";
 import { type OntologyDrawing, ontologyDrawingOf, type OntologyTermRow, ontologyTermRowsOf } from "@/features/skills/utils/ontology-drawing";
 import { buildOntologyGraph, layoutOntology, type OntologyGraphData } from "@/features/skills/utils/ontology-graph";
 
-// 배치가 노드 쌍을 모두 보므로(O(n²)) 이보다 많으면 그리지 않고 표로 보게 한다
 const MAX_NODES: number = 300;
 
 export interface OntologyGraphView {
-  // 스킬 점을 빼고 용어만 그릴지
   readonly termsOnly: boolean;
   readonly changeTermsOnly: (termsOnly: boolean) => void;
   readonly nodeCount: number;
-  // 점이 많아 그래프를 그리지 않는다
   readonly isTooLarge: boolean;
   readonly drawing: OntologyDrawing;
-  // 그래프가 무엇인지 화면 낭독기에 알리는 한 문장
   readonly summary: string;
   readonly rows: readonly OntologyTermRow[];
   readonly openSkill: (skill: SkillNode) => void;
 }
 
-/** 용어집과 스킬로 분류 그래프의 배치와 표를 만듭니다. */
 export function useOntologyGraph(vocabulary: Vocabulary, skills: readonly SkillNode[], recommendation: Recommendation): OntologyGraphView {
   const navigate: NavigateFunction = useNavigate();
   const [termsOnly, setTermsOnly] = useState<boolean>(false);
@@ -38,7 +33,6 @@ export function useOntologyGraph(vocabulary: Vocabulary, skills: readonly SkillN
     (): OntologyGraphData => buildOntologyGraph(vocabulary, skills, projectTermIds, recommendation.skills, termsOnly),
     [vocabulary, skills, projectTermIds, recommendation, termsOnly],
   );
-  // 점이 수백 개면 배치가 눈에 띄게 느려, 그래프가 바뀔 때만 다시 계산한다
   const drawing: OntologyDrawing = useMemo((): OntologyDrawing => ontologyDrawingOf(graph, layoutOntology(graph)), [graph]);
 
   function openSkill(skill: SkillNode): void {

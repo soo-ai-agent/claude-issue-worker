@@ -25,7 +25,6 @@ interface DragStart {
   readonly y: number;
 }
 
-/** 노트를 색 점으로, [[링크]] 를 선으로 그립니다. 노드에 올리면 그 노드와 이웃만 밝게 남깁니다. */
 export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (path: string) => void }): JSX.Element {
   const svgRef: RefObject<SVGSVGElement | null> = useRef<SVGSVGElement>(null);
   const dragRef: RefObject<DragStart | null> = useRef<DragStart | null>(null);
@@ -33,7 +32,7 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
   const [view, setView] = useState<View>(START_VIEW);
   const layout: BrainGraphLayout = useBrainGraph(graph);
 
-  // React 의 onWheel 은 passive 라 화면이 함께 스크롤되므로, ref 로 잡은 svg 에 휠 이벤트를 직접 단다(브라우저 이벤트 구독. 정리 함수에서 뗀다)
+  // React 의 onWheel 은 passive 라 화면 스크롤을 막지 못해 휠 이벤트를 직접 단다
   useEffect(() => {
     const svg: SVGSVGElement | null = svgRef.current;
     if (svg === null) {
@@ -48,7 +47,6 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
       const pointer: DOMPoint = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix);
       setView((old: View): View => {
         const scale: number = Math.min(MAX_SCALE, Math.max(MIN_SCALE, old.scale * (event.deltaY < 0 ? 1.15 : 1 / 1.15)));
-        // 포인터 밑의 점이 그대로 있게 옮긴다
         return {
           scale: scale,
           x: pointer.x - ((pointer.x - old.x) * scale) / old.scale,
@@ -70,7 +68,6 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
     if (dragRef.current === null || svg === null) {
       return;
     }
-    // 화면 픽셀을 viewBox 단위로 바꾼다. 가로세로 비율을 지켜 맞추므로 더 많이 줄어든 쪽을 따른다
     const unit: number = Math.max(VIEW_WIDTH / svg.clientWidth, VIEW_HEIGHT / svg.clientHeight);
     const moveX: number = (event.clientX - dragRef.current.x) * unit;
     const moveY: number = (event.clientY - dragRef.current.y) * unit;
@@ -179,7 +176,6 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
           {layout.folders.map((folder: string): JSX.Element => (
             <li key={folder}>
               <span className={styles.swatch} data-color={colorOfFolder(layout.folders, folder)} />
-              {/* 맨 위 폴더는 이름이 없어 「brain/ 바로 아래」 문구로 적으니 데이터 색을 입히지 않는다 */}
               <span className={folder === "" ? undefined : "data"}>{folderLabel(folder)}</span>
             </li>
           ))}

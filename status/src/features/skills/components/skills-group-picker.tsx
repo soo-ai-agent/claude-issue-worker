@@ -12,7 +12,6 @@ interface SkillsGroupPickerProps {
   readonly onChange: (groups: string[]) => void;
 }
 
-/** 스킬 저장소의 그룹 가운데 쓸 것을 고릅니다. 고르지 않으면 모두 써요. */
 export function SkillsGroupPicker({ repo, gitRef, selected, onChange }: SkillsGroupPickerProps): JSX.Element {
   const picker: SkillsGroupPickerView = useSkillsGroupPicker(repo, gitRef, selected, onChange);
   if (picker.status === "hidden") {

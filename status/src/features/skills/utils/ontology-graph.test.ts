@@ -22,7 +22,6 @@ test("is-a 와 applies-to 를 선으로 잇고, 그룹 대체와 없는 용어�
   const graph = buildOntologyGraph(VOCABULARY, [SPRING, REACT, LOOSE], new Set(["backend", "spring"]), [{ skill: SPRING, terms: ["spring"] }], false);
   expect(graph.nodes).toHaveLength(6);
   expect(graph.edges.map((edge) => [edge.source, edge.target, edge.kind, edge.isMatched])).toEqual([
-    // 용어집에 없는 missing 은 버린다
     ["term:spring", "term:backend", EdgeKind.IS_A, true],
     ["skill:backend/spring-api", "term:spring", EdgeKind.APPLIES_TO, true],
     ["skill:react/hooks", "term:react", EdgeKind.GROUP, false],
@@ -63,11 +62,8 @@ test("용어 이름은 스킬 고리 바깥 아래에 적고, 고리의 맨 위�
   const { points, labelY } = layoutOntology(buildOntologyGraph(vocabulary, skills, new Set(), [], false));
   const center = points.get("term:spring")!;
   const ring = skills.map((item) => points.get(`skill:kotlin/${item.name}`)!);
-  // 이름은 가장 아래 스킬 점보다 아래다
   expect(labelY.get("term:spring")!).toBeGreaterThan(Math.max(...ring.map((point) => point.y)) + 4);
-  // 중심을 지나는 세로선에 점 반지름 안으로 다가온 스킬 점은 없다
   expect(ring.some((point): boolean => Math.abs(point.x - center.x) <= SKILL_RADIUS)).toBe(false);
-  // 스킬이 없는 용어의 이름은 점 바로 아래다
   expect(labelY.get("term:backend")! - points.get("term:backend")!.y).toBeLessThan(30);
 });
 

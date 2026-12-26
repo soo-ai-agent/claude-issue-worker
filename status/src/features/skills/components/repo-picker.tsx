@@ -9,21 +9,16 @@ import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
 import styles from "./source-picker.module.css";
 
 interface RepoPickerProps {
-  // 지금 연결된 저장소. 없으면 빈 글자
   readonly connected: string;
   readonly onPick: (repo: string) => void;
   readonly onClose: () => void;
 }
 
-/** GitHub 의 저장소 목록에서 스킬 저장소를 고릅니다. 그릴 때 목록을 읽으므로, 사람이 「저장소 찾기」를 연 뒤에만 그립니다. */
 export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX.Element {
   const picker: RepoPickerView = useRepoPicker(connected, onPick);
   const typedInputRef: RefObject<HTMLInputElement | null> = useRef<HTMLInputElement>(null);
-  // 줄마다의 버튼. 화살표 키로 옆 줄에 포커스를 옮길 때 저장소 이름으로 찾는다
   const rowButtonsRef: RefObject<Map<string, HTMLButtonElement>> = useRef<Map<string, HTMLButtonElement>>(new Map());
 
-  // 목록을 못 읽으면 직접 적는 칸으로 바로 이어 가게 한다.
-  // 사람이 누른 것이 아니라 조회가 실패한 때에 포커스(React 밖의 것)를 옮기는 일이라 핸들러가 아닌 effect 에 둔다
   useEffect((): void => {
     if (picker.isListFailed) {
       typedInputRef.current?.focus();
@@ -41,7 +36,6 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX
     };
   }
 
-  // 위아래 화살표로 줄 사이를 옮긴다. Tab 한 번이면 목록을 벗어난다
   function moveRow(event: KeyboardEvent<HTMLButtonElement>, index: number): void {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
       return;

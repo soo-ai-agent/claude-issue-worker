@@ -21,7 +21,6 @@ interface RepositoryRow {
   readonly updated_at?: string | null;
 }
 
-// 저장소 이름은 고르면 주소에 들어가므로 모양이 맞는 것만 남긴다
 function candidatesOf(rows: readonly RepositoryRow[]): RepoCandidate[] {
   return rows.filter((row: RepositoryRow): boolean => isRepositoryName(row.full_name)).map((row: RepositoryRow): RepoCandidate => {
     return {
@@ -40,10 +39,6 @@ function ownerPart(owner: string): string {
   return encodeURIComponent(owner);
 }
 
-/**
- * 스킬 저장소로 고를 후보입니다: 토큰으로 볼 수 있는 저장소와 owner 의 저장소. 최근 고친 순으로 100개씩 읽습니다.
- * 한쪽만 읽혀도 그것으로 답하고, 둘 다 못 읽으면 첫 오류를 던집니다.
- */
 async function fetchRepoCandidates(owner: string): Promise<readonly RepoCandidate[]> {
   const results: PromiseSettledResult<RepositoryRow[]>[] = await Promise.allSettled([
     api.get<RepositoryRow[]>(`${GITHUB_API}/user/repos?sort=pushed&per_page=100`),
@@ -59,7 +54,6 @@ async function fetchRepoCandidates(owner: string): Promise<readonly RepoCandidat
   return candidatesOf(rows);
 }
 
-/** owner 의 저장소를 이름으로 찾습니다. term 은 searchTermOf 로 거른 낱말입니다. */
 async function searchRepoCandidates(owner: string, term: string): Promise<readonly RepoCandidate[]> {
   const query: string = encodeURIComponent(`${term} in:name user:${owner} fork:true`);
   const found: { items: RepositoryRow[] } = await api.get(`${GITHUB_API}/search/repositories?q=${query}&per_page=20`);
@@ -78,7 +72,6 @@ async function fetchSkillsVersions(repo: string): Promise<SkillsVersions> {
   return { branches: branches.map((row: { name: string }): string => row.name), tags: tags.map((row: { name: string }): string => row.name) };
 }
 
-/** 스킬 저장소로 고를 후보 조회의 옵션입니다. */
 export function repoCandidatesOptions(owner: string) {
   return queryOptions({
     queryKey: skillSourceQueryKeys.candidates(owner),
@@ -87,7 +80,6 @@ export function repoCandidatesOptions(owner: string) {
   });
 }
 
-/** owner 의 저장소를 이름으로 찾는 조회의 옵션입니다. isEnabled 가 false 면 찾지 않습니다. */
 export function repoSearchOptions(owner: string, term: string, isEnabled: boolean) {
   return queryOptions({
     queryKey: skillSourceQueryKeys.search(owner, term),
@@ -97,7 +89,6 @@ export function repoSearchOptions(owner: string, term: string, isEnabled: boolea
   });
 }
 
-/** 고른 스킬 저장소의 브랜치와 태그 조회의 옵션입니다. repo 가 빈 글자면 읽지 않습니다. */
 export function skillsVersionsOptions(repo: string) {
   return queryOptions({
     queryKey: skillSourceQueryKeys.versions(repo),

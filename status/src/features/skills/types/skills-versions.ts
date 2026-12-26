@@ -1,4 +1,4 @@
-/** 저장소의 브랜치와 태그 이름입니다. 한 쪽(100개)만 읽습니다. */
+// ponytail: 브랜치와 태그를 100개씩만 읽으므로 그 뒤의 것은 이름을 직접 적어야 한다
 export interface SkillsVersions {
   readonly branches: readonly string[];
   readonly tags: readonly string[];

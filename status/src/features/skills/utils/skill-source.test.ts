@@ -67,7 +67,6 @@ test("저장된 연결과 고른 연결은 저장소, 버전, 그룹(차례 무�
   expect(isSameConnection(saved, { ...saved, ref: "" })).toBe(false);
   expect(isSameConnection(saved, { ...saved, groups: ["web"] })).toBe(false);
   expect(isSameConnection(saved, { ...saved, repo: "" })).toBe(false);
-  // 끈 채로는 남은 버전과 그룹을 보지 않는다
   expect(isSameConnection({ repo: "", ref: "", groups: [] }, { repo: "", ref: "v1", groups: ["web"] })).toBe(true);
 });
 

@@ -15,7 +15,6 @@ interface RoleSkillsSectionProps {
   readonly onToggle: (setting: string, skill: string, isOn: boolean) => void;
 }
 
-/** 역할 하나에게 늘 싣는 스킬입니다. 고른 스킬을 칩으로 보이고, 아래에서 더 고릅니다. */
 export function RoleSkillsSection({ selection, skills, onToggle }: RoleSkillsSectionProps): JSX.Element {
   const { setting, role, selected } = selection;
   return (
@@ -27,7 +26,6 @@ export function RoleSkillsSection({ selection, skills, onToggle }: RoleSkillsSec
       actions={<span className={styles.count}>{selected.length === 0 ? "고른 스킬 없음" : <>고른 스킬 <span className="data">{selected.length}</span>개</>}</span>}
     >
       <div className={styles.body}>
-        {/* 고른 스킬이 없으면 제목 옆 「고른 스킬 없음」이 한 번만 알린다 */}
         {selected.length === 0
           ? null
           : (

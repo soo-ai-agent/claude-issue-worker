@@ -2,7 +2,6 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useGetNoteView } from "@/features/brain/hooks/use-get-note-view";
 
-/** 노트 본문을 그릴 값입니다. html 은 GitHub 이 그려 준 HTML 그대로예요. */
 export type NoteBodyView =
   | { readonly status: "pending" }
   | { readonly status: "error"; readonly error: Error }

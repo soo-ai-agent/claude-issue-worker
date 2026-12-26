@@ -48,7 +48,6 @@ terms:
 `);
   expect(parsed.vocabulary.terms.map((term) => term.id)).toEqual(["ok", "rule"]);
   expect(parsed.vocabulary.terms[0]).toMatchObject({ isA: [], always: false });
-  // 조건이 남지 않은 detect 는 사람이 고르는 용어로 본다
   expect(parsed.vocabulary.terms[1].detect).toBeNull();
   expect(parsed.problems).toHaveLength(5);
   expect(parseVocabulary("terms: [a, b]").problems).toHaveLength(1);
@@ -60,7 +59,6 @@ test("applies-to 는 머리말의 글자 목록이고, 없거나 비면 null 이
   expect(appliesToOf("---\nname: a\napplies-to: []\n---\n")).toBeNull();
   expect(appliesToOf("---\nname: a\n---\napplies-to: [react]")).toBeNull();
   expect(appliesToOf("본문만")).toBeNull();
-  // 잘못 적은 값은 스킬 저장소 검사처럼 오류다
   expect(() => appliesToOf("---\napplies-to: react\n---\n")).toThrow("글자 목록");
   expect(() => appliesToOf("---\napplies-to: [react, 1]\n---\n")).toThrow("글자 목록");
   expect(() => appliesToOf("---\napplies-to: [\n---\n")).toThrow("YAML");
@@ -98,7 +96,6 @@ test("맞은 용어의 상위까지 프로젝트 용어가 되고, detect 는 �
   const { vocabulary } = parseVocabulary(VOCABULARY);
   const spring: ProjectSignals = { paths: ["src/Main.java"], dependencies: [], buildText: "id 'org.springframework.boot'" };
   const javaOnly = buildOntology(vocabulary, [], spring).recommendation.projectTerms;
-  // .kt 가 없으니 kotlin-spring 은 맞지 않는다
   expect(ids(javaOnly)).toEqual(["common", "spring", "backend"]);
   expect(javaOnly[2]).toMatchObject({ reason: MatchReason.INHERITED, via: "spring" });
 
@@ -108,7 +105,6 @@ test("맞은 용어의 상위까지 프로젝트 용어가 되고, detect 는 �
     reason: MatchReason.DETECTED, evidence: ["org.springframework.boot", "app/src/A.kt", "app/src/B.kt"],
   });
 
-  // deps 목록 안은 하나만 맞아도 된다
   const expo = buildOntology(vocabulary, [], { ...NO_SIGNALS, dependencies: ["expo"] }).recommendation.projectTerms;
   expect(ids(expo).sort()).toEqual(["common", "frontend", "mobile", "react", "react-native"]);
 });

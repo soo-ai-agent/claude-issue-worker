@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SKILLS_LIST_PATH } from "@/config/paths";
 
-/** 주소의 그룹이나 이름이 틀렸거나, 읽는 버전에 그 스킬이 없을 때 보여 줍니다. */
 export function SkillNotFound(): JSX.Element {
   return (
     <EmptyState

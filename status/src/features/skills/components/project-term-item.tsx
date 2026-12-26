@@ -4,7 +4,6 @@ import type { ProjectTerm } from "@/features/skills/hooks/use-ontology-recommend
 import { MatchReason } from "@/features/skills/types/match-reason";
 import styles from "./ontology-view.module.css";
 
-// 근거 파일·의존성과 거쳐 온 용어는 데이터라 데이터 색으로 감싼다
 function reasonOf(term: ProjectTerm): JSX.Element | string {
   switch (term.match.reason) {
     case MatchReason.ALWAYS:
@@ -16,7 +15,6 @@ function reasonOf(term: ProjectTerm): JSX.Element | string {
   }
 }
 
-/** 이 저장소에서 찾은 용어 하나와, 왜 맞는지입니다. */
 export function ProjectTermItem({ term }: { term: ProjectTerm }): JSX.Element {
   return (
     <li className={styles.term}>

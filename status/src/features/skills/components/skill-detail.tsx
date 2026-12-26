@@ -10,7 +10,6 @@ import { SkillsUnavailable } from "@/features/skills/components/skills-unavailab
 import { type SkillDetailView, useSkillDetail } from "@/features/skills/hooks/use-skill-detail";
 import styles from "./skill-detail.module.css";
 
-/** 공유 스킬 하나의 SKILL.md 와 PURPOSE.md 를 보여 주고, 쓸 수 있으면 고치기와 지우기를 둡니다. */
 export function SkillDetail({ group, name }: { group: string; name: string }): JSX.Element {
   const detail: SkillDetailView = useSkillDetail(group, name);
   if (detail.status === "missing") {

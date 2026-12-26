@@ -15,7 +15,6 @@ function statusText(changedCount: number, isSaved: boolean): string {
   return isSaved ? ".github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요." : "바뀐 것이 없어요.";
 }
 
-/** 역할마다 늘 싣는 스킬을 고르고 .github/claude.yml 에 저장합니다. 바깥 Section 카드 안에 역할 구획을 줄로 갈라 둡니다. */
 export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]; values: Readonly<Record<string, string>> }): JSX.Element {
   const card: RoleSkillsCardView = useRoleSkillsCard(skills, values);
   const hasChanges: boolean = card.changedCount > 0;

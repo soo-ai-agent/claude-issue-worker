@@ -10,7 +10,6 @@ import { RoleSkillsCard } from "@/features/skills/components/role-skills-card";
 import { type RoleSkillsView, useRoleSkills } from "@/features/skills/hooks/use-role-skills";
 import styles from "./skills-card.module.css";
 
-/** 역할마다 늘 읽을 스킬을 고르는 설정 구획입니다. 로컬과 공유 스킬을 읽은 뒤 고르게 합니다. */
 export function RoleSkills(): JSX.Element {
   const view: RoleSkillsView = useRoleSkills();
   if (view.status === "pending") {

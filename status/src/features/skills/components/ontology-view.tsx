@@ -8,7 +8,6 @@ import { SkillsUnavailable } from "@/features/skills/components/skills-unavailab
 import { type OntologyViewState, useOntologyView } from "@/features/skills/hooks/use-ontology-view";
 import styles from "./ontology-view.module.css";
 
-/** 공유 스킬의 분류 화면입니다. 어긋난 곳, 추천 그룹, 분류 그래프를 차례로 보여 줍니다. */
 export function OntologyView(): JSX.Element {
   const view: OntologyViewState = useOntologyView();
   if (view.status !== "success") {

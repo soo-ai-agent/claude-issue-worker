@@ -22,17 +22,13 @@ function choiceLabel(choice: VersionChoice, saved: string): JSX.Element {
 
 interface VersionRadioProps {
   readonly choice: VersionChoice;
-  // 같은 묶음의 radio 가 함께 쓰는 이름
   readonly radioName: string;
   readonly isChecked: boolean;
-  // 설정 파일에 지금 적힌 값. 같은 보기에 「지금」을 붙인다
   readonly saved: string;
-  // 이 보기를 고르면 어떻게 되는지. 없으면 null
   readonly hint: string | null;
   readonly onPick: (value: string) => void;
 }
 
-/** 버전 보기 하나를 고르는 칸입니다. */
 export function VersionRadio({ choice, radioName, isChecked, saved, hint, onPick }: VersionRadioProps): JSX.Element {
   return (
     <label className={styles.version}>

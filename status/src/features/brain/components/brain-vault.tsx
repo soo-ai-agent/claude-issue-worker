@@ -15,11 +15,6 @@ import styles from "./brain-vault.module.css";
 
 const DESCRIPTION: string = "노트와 노트 사이의 링크를 그래프로 봐요.";
 
-/**
- * 「브레인」 화면의 본문입니다. 왼쪽에 노트 목록, 오른쪽에 그래프나 고른 노트를 그려요.
- *
- * @param renderTree - 노트의 폴더 나무를 그리는 함수. 나무 컴포넌트가 다른 기능의 것이라 화면이 넘겨요.
- */
 export function BrainVault({renderTree}: { renderTree: (slot: NoteTreeSlot) => ReactNode }): JSX.Element {
   const view: BrainVaultView = useBrainVault();
   if (view.status === "pending") {
@@ -76,7 +71,6 @@ export function BrainVault({renderTree}: { renderTree: (slot: NoteTreeSlot) => R
           {view.openNote.kind === "note"
             ? (
               <NoteView
-                // 다른 노트로 옮겨 가면 새로 그린다
                 key={view.openNote.path}
                 branch={view.vault.branch}
                 path={view.openNote.path}

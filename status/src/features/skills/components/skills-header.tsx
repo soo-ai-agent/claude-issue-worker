@@ -5,7 +5,6 @@ import { PageHeader } from "@/components/layouts/page-header";
 import { NEW_SKILL_PATH } from "@/config/paths";
 import { useSkillsHeader } from "@/features/skills/hooks/use-skills-header";
 
-/** 스킬 화면의 머리말입니다. 저장소에 쓸 수 있을 때만 「새 스킬」을 보여요. 읽기만 되면 목록 화면에서 까닭을 알립니다. */
 export function SkillsHeader(): JSX.Element {
   const canWrite: boolean = useSkillsHeader();
   return (

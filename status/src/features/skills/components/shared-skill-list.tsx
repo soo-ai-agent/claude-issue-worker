@@ -9,7 +9,6 @@ import type { SkillGroup } from "@/features/skills/utils/shared-skills";
 import { shortRef } from "@/features/skills/utils/short-ref";
 import skillStyles from "./shared-skills.module.css";
 
-/** 공유 스킬을 그룹마다 접은 목록으로 보여 줍니다. 찾는 말을 적으면 맞는 그룹을 펼칩니다. */
 export function SharedSkillList(): JSX.Element {
   const list: SharedSkillListView = useSharedSkillList();
   if (list.status !== "success") {
@@ -41,7 +40,6 @@ export function SharedSkillList(): JSX.Element {
         )
         : null}
       {list.groups.map((group: SkillGroup<SharedSkill>): JSX.Element => (
-        // 찾기를 켜고 끌 때 다시 그려 펼침을 맞춘다
         <SharedSkillGroup key={`${group.group}:${list.isSearching}`} group={group} localNames={list.localNames} isOpen={list.isSearching} />
       ))}
     </>

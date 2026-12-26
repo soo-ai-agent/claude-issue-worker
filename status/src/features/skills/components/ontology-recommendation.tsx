@@ -16,11 +16,9 @@ import styles from "./ontology-view.module.css";
 interface OntologyRecommendationProps {
   readonly vocabulary: Vocabulary;
   readonly recommendation: Recommendation;
-  // 설정 파일에 지금 적힌 그룹
   readonly currentGroups: readonly string[];
 }
 
-/** 이 저장소에서 찾은 용어와 그에 맞는 스킬 그룹을 추천하고, 누르면 설정을 추천대로 바꿉니다. */
 export function OntologyRecommendation({ vocabulary, recommendation, currentGroups }: OntologyRecommendationProps): JSX.Element {
   const view: OntologyRecommendationView = useOntologyRecommendation(vocabulary, recommendation, currentGroups);
   const [isConfirming, setIsConfirming] = useState<boolean>(false);

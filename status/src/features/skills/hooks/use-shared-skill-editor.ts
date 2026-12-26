@@ -11,9 +11,7 @@ import type { TextFile } from "@/lib/github/contents";
 
 export interface SharedSkillEditorData {
   readonly status: "success";
-  // 머리말이 없는 파일에는 머리말 칸을 두지 않는다
   readonly hasHead: boolean;
-  // 머리말 칸의 줄 수는 고치기 전 머리말의 줄 수로 정한다
   readonly headLineCount: number;
   readonly head: string;
   readonly body: string;
@@ -29,20 +27,17 @@ export type SharedSkillEditorView =
   | { readonly status: "error"; readonly error: Error }
   | SharedSkillEditorData;
 
-/** 기본 브랜치의 SKILL.md 를 읽어 머리말과 본문을 따로 고치고, 고친 글을 PR 로 올립니다. */
 export function useSharedSkillEditor(repo: string, defaultBranch: string, skill: SharedSkill): SharedSkillEditorView {
   const path: string = `${skill.path}/SKILL.md`;
   const textQuery: UseQueryResult<TextFile | null, Error> = useGetSkillText(repo, defaultBranch, path);
   const changing: ChangeSharedSkill = useChangeSharedSkill();
-  // 머리말(--- 사이)과 본문을 따로 고친다. 마크다운 미리보기는 머리말을 큰 제목 한 덩어리로 그리기 때문이다. 고치기 전에는 null
+  // 마크다운 미리보기가 머리말을 큰 제목으로 그려서 본문과 따로 고친다
   const [editedHead, setEditedHead] = useState<string | null>(null);
   const [editedBody, setEditedBody] = useState<string | null>(null);
 
-  // 아직 받는 중이다
   if (textQuery.isPending) {
     return { status: "pending" };
   }
-  // 한 번도 받지 못하고 실패했다
   if (textQuery.isLoadingError) {
     return { status: "error", error: textQuery.error };
   }

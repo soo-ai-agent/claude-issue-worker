@@ -8,28 +8,22 @@ import { versionChoicesOf } from "@/features/skills/utils/skill-source";
 import type { VersionChoice } from "@/features/skills/types/version-choice";
 import { VersionKind } from "@/features/skills/types/version-kind";
 
-/** 버전 보기 하나와 지금 고른 것인지입니다. */
 export interface VersionOption {
   readonly choice: VersionChoice;
   readonly isChecked: boolean;
 }
 
-/** 목록에서 읽은 브랜치나 태그 묶음입니다. */
 export interface VersionOptionGroup {
   readonly kind: VersionKind.BRANCH | VersionKind.TAG;
   readonly options: readonly VersionOption[];
 }
 
 export interface VersionPickerView {
-  // 다른 버전 목록을 읽은 상태. 읽지 못해도 이름을 직접 적어 고를 수 있다
   readonly listStatus: "pending" | "error" | "success";
-  // 늘 보이는 보기: 기본 브랜치와, 목록에 없는 지금 값(커밋이나 직접 적은 이름)
   readonly mainOptions: readonly VersionOption[];
-  // 접어 둔 보기: 다른 브랜치와 태그. 보기가 없는 묶음은 뺀다
   readonly otherGroups: readonly VersionOptionGroup[];
   readonly otherCount: number;
   readonly isOtherChecked: boolean;
-  // 엔진이 받지 못하는 이름이라 뺀 수
   readonly unusableCount: number;
   readonly typed: string;
   readonly changeTyped: (typed: string) => void;
@@ -39,17 +33,10 @@ export interface VersionPickerView {
 
 const LISTED_KINDS: readonly (VersionKind.BRANCH | VersionKind.TAG)[] = [VersionKind.BRANCH, VersionKind.TAG];
 
-/**
- * 스킬 저장소의 버전 보기를 만듭니다.
- *
- * @param saved - 설정 파일에 지금 적힌 값. 목록에 없어도 그대로 둘 수 있게 보여 줍니다.
- * @param value - 지금 고른 값. 빈 글자는 기본 브랜치입니다.
- */
 export function useVersionPicker(repo: string, defaultBranch: string, saved: string, value: string, onChange: (value: string) => void): VersionPickerView {
   const [typed, setTyped] = useState<string>("");
   const [problem, setProblem] = useState<string | null>(null);
   const versionsQuery: UseQueryResult<SkillsVersions, Error> = useGetSkillsVersions(repo);
-  // 목록은 보조 조회다. 못 읽어도 기본 브랜치와 지금 값은 고를 수 있다
   const branches: readonly string[] = versionsQuery.data?.branches ?? [];
   const tags: readonly string[] = versionsQuery.data?.tags ?? [];
   const choices: VersionChoice[] = versionChoicesOf({ defaultBranch: defaultBranch, branches: branches, tags: tags, keep: [saved, value] });

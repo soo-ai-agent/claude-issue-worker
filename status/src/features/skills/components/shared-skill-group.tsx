@@ -8,7 +8,6 @@ import type { SkillGroup } from "@/features/skills/utils/shared-skills";
 import { StatusTone } from "@/types/status-tone";
 import skillStyles from "./shared-skills.module.css";
 
-/** 그룹 하나의 스킬을 접은 목록으로 보여 줍니다. 찾는 중(isOpen)이면 펼쳐 둡니다. */
 export function SharedSkillGroup({ group, localNames, isOpen }: { group: SkillGroup<SharedSkill>; localNames: ReadonlySet<string>; isOpen: boolean }): JSX.Element {
   return (
     <details className={skillStyles.groupBox} open={isOpen}>

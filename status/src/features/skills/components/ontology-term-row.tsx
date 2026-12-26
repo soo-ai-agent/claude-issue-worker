@@ -7,7 +7,6 @@ import type { SkillNode } from "@/features/skills/types/skill-node";
 import type { OntologyTermRow as TermRow } from "@/features/skills/utils/ontology-drawing";
 import styles from "./ontology-graph.module.css";
 
-/** 분류 표의 용어 한 줄입니다. */
 export function OntologyTermRow({ row }: { row: TermRow }): JSX.Element {
   return (
     <tr>

@@ -8,12 +8,10 @@ import type { PropertyValue } from "@/features/brain/types/property-value";
 
 const WIKILINK: RegExp = /!?\[\[([^[\]\n]+?)\]\]/g;
 
-/** 경로에서 확장자를 뗀 파일 이름입니다. Obsidian 은 이 이름으로 링크를 찾습니다. */
 export function noteNameOf(path: string): string {
   return (path.split("/").pop() ?? path).replace(/\.md$/i, "");
 }
 
-/** 보관함(brain/) 바로 아래 폴더 이름입니다. 맨 위 노트는 빈 문자열입니다. */
 export function folderOf(path: string): string {
   const segments: string[] = path.split("/").slice(1);
   return segments.length > 1 ? segments[0] : "";
@@ -23,13 +21,7 @@ function unquote(value: string): string {
   return value.trim().replace(/^(["'])(.*)\1$/, "$2");
 }
 
-/**
- * 앞머리(--- 사이의 YAML)를 속성으로 읽습니다. Obsidian 속성 창이 쓰는 꼴만 읽습니다.
- * `키: 값`, `키: [가, 나]`, 그리고 다음 줄들의 `- 값` 목록입니다.
- *
- * @param text - 노트 원문.
- * @returns 속성과 앞머리를 뗀 본문.
- */
+// ponytail: Obsidian 속성 창이 쓰는 모양만 읽으므로 여러 줄 글이나 겹친 YAML 은 읽지 못한다
 export function parseFrontmatter(text: string): { properties: Record<string, PropertyValue>; body: string } {
   const match: RegExpMatchArray | null = text.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
   if (match === null) {
@@ -62,20 +54,15 @@ export function parseFrontmatter(text: string): { properties: Record<string, Pro
   return { properties: properties, body: text.slice(match[0].length) };
 }
 
-/** [[ ]] 안의 글에서 노트 이름과 보일 글을 나눕니다. [[이름|별칭]], [[이름#제목]], [[폴더/이름]] 을 다룹니다. */
 function parseTarget(inner: string): { target: string; label: string } {
   const bar: number = inner.indexOf("|");
-  // 표 안에서는 | 를 \| 로 쓴다
+  // 마크다운 표 안에서는 링크의 | 를 \| 로 적는다
   const link: string = (bar === -1 ? inner : inner.slice(0, bar)).replace(/\\$/, "");
   const alias: string = bar === -1 ? "" : inner.slice(bar + 1).trim();
   const target: string = noteNameOf(link.split(/[#^]/)[0].trim());
   return { target: target, label: alias !== "" ? alias : link.trim() };
 }
 
-/**
- * 글을 보통 글과 [[링크]] 조각으로 나눕니다. 화면에서 링크만 앱 안 링크로 바꿀 때 씁니다.
- * 같은 노트 안의 제목만 가리키는 [[#제목]] 은 글로 둡니다.
- */
 export function splitWikilinks(text: string): LinkPart[] {
   const parts: LinkPart[] = [];
   let last: number = 0;
@@ -98,11 +85,9 @@ export function splitWikilinks(text: string): LinkPart[] {
 }
 
 function stripCode(body: string): string {
-  // Obsidian 처럼 코드 안의 [[ ]] 는 링크로 치지 않는다
   return body.replace(/```[\s\S]*?(```|$)/g, "").replace(/`[^`\n]*`/g, "");
 }
 
-/** 노트 하나를 속성, 태그, 링크, 낱말 수로 읽습니다. */
 export function parseNote(file: BrainFile): BrainNote {
   const { properties, body }: { properties: Record<string, PropertyValue>; body: string } = parseFrontmatter(file.text);
   const tagValue: PropertyValue | undefined = properties.tags ?? properties.tag;
@@ -125,7 +110,6 @@ export function parseNote(file: BrainFile): BrainNote {
 
 const CALLOUT: RegExp = /^\[!([A-Za-z-]+)\][+-]?[ \t]*([^\n]*)/;
 
-// Obsidian 콜아웃 종류와 그 별칭. 모르는 종류는 메모로 본다
 const CALLOUT_KINDS: Readonly<Record<string, { label: string; tone: CalloutTone }>> = {
   note: { label: "메모", tone: CalloutTone.INFO },
   info: { label: "정보", tone: CalloutTone.INFO },
@@ -153,12 +137,6 @@ const CALLOUT_KINDS: Readonly<Record<string, { label: string; tone: CalloutTone 
   bug: { label: "버그", tone: CalloutTone.DANGER },
 };
 
-/**
- * 인용 첫 줄의 Obsidian 콜아웃 표시([!note] 제목)를 읽습니다. GitHub 은 이 표시를 글자로 그대로 두어 화면에서 콜아웃으로 바꿉니다.
- *
- * @param text - 인용 안 첫 문단의 글.
- * @returns 콜아웃과 표시를 뗀 나머지 글. 콜아웃이 아니면 null.
- */
 export function parseCallout(text: string): { callout: Callout; rest: string } | null {
   const match: RegExpMatchArray | null = text.match(CALLOUT);
   if (match === null) {

@@ -30,12 +30,10 @@ function versionText(kind: VersionKind, pinnedRef: string, defaultBranch: string
 
 interface SkillsVersionCardProps {
   readonly repo: string;
-  // 설정 파일에 적힌 버전. 비어 있으면 기본 브랜치
   readonly pinnedRef: string;
   readonly skillsRepository: SkillsRepository;
 }
 
-/** 설정 파일에 저장된 버전과 기본 브랜치의 최신 커밋을 보여 주고, 최신으로 올립니다. */
 export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsVersionCardProps): JSX.Element {
   const view: SkillsVersionCardView = useSkillsVersionCard(repo, pinnedRef, skillsRepository);
   const [isUpgrading, setIsUpgrading] = useState<boolean>(false);
@@ -69,7 +67,6 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
               {view.followsDefault ? "최신 커밋으로 고정하기" : "최신으로 올리기"}
             </Button>
             <span className={styles.description} role="status">
-              {/* 지금 버전과 최신 여부는 위 값과 배지가 보여 주니 저장 결과만 알린다 */}
               {view.isSaved ? ".github/claude.yml 에 커밋했어요." : null}
             </span>
           </div>

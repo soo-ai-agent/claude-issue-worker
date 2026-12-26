@@ -7,17 +7,14 @@ import styles from "./source-picker.module.css";
 
 interface RepoRowProps {
   readonly candidate: RankedCandidate;
-  // 이 줄의 버튼을 목록이 기억하게 넘기는 ref. 화살표 키로 옆 줄에 포커스를 옮길 때 쓴다
   readonly buttonRef: RefCallback<HTMLButtonElement>;
   readonly onPick: (repo: string) => void;
   readonly onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }
 
-/** 고를 수 있는 저장소 한 줄입니다. */
 export function RepoRow({ candidate, buttonRef, onPick, onKeyDown }: RepoRowProps): JSX.Element {
   return (
     <li>
-      {/* 저장소 이름과 설명은 GitHub 에서 온 글이라 글로만 그린다 */}
       <Button ref={buttonRef} className={styles.repoRow} onClick={(): void => onPick(candidate.fullName)} onKeyDown={onKeyDown}>
         <span className={styles.repoName}>
           <span className="data">{candidate.fullName}</span>

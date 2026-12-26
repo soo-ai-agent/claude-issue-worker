@@ -13,7 +13,6 @@ interface RoleSkillPickerProps {
   readonly onToggle: (skill: string, isOn: boolean) => void;
 }
 
-/** 역할 하나에게 실을 스킬을 찾아 고르는 접는 목록입니다. */
 export function RoleSkillPicker({ role, skills, selected, onToggle }: RoleSkillPickerProps): JSX.Element {
   const picker: RoleSkillPickerView = useRoleSkillPicker(skills, selected);
   return (

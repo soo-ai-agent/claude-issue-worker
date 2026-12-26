@@ -14,7 +14,6 @@ import styles from "./note-view.module.css";
 interface NoteViewProps {
   readonly branch: string;
   readonly path: string;
-  // 읽기 한도를 넘어 앞머리와 링크를 읽지 않은 노트는 없다
   readonly note: BrainNote | null;
   readonly backlinks: readonly BrainNote[];
   readonly resolve: (name: string) => string | null;
@@ -23,12 +22,10 @@ interface NoteViewProps {
 
 const HTML_CLASSES: NoteHtmlClasses = { wikilink: styles.wikilink, ghost: styles.ghost, callout: styles.callout, calloutTitle: styles.calloutTitle };
 
-/** 노트 하나를 Obsidian 처럼 속성, 본문, 백링크 순서로 보여 줍니다. */
 export function NoteView({branch, path, note, backlinks, resolve, onOpen}: NoteViewProps): JSX.Element {
   const body: NoteBodyView = useNoteView(branch, path);
   const properties: [string, PropertyValue][] = Object.entries(note?.properties ?? {});
 
-  // 본문은 GitHub 이 그려 준 HTML 이라 그 안의 링크는 React 가 그린 요소가 아니다. 누른 곳에서 가장 가까운 노트 링크를 찾아 앱 안에서 연다
   function openLink(event: MouseEvent<HTMLElement>): void {
     const link: HTMLElement | null = (event.target as HTMLElement).closest("a[data-note]");
     if (link?.dataset.note !== undefined) {
@@ -59,8 +56,7 @@ export function NoteView({branch, path, note, backlinks, resolve, onOpen}: NoteV
       {body.status === "pending" ? <QueryLoading /> : <></>}
       {body.status === "error" ? <QueryErrorNotice error={body.error} /> : <></>}
       {body.status === "success"
-        // GitHub 이 마크다운을 그리며 스크립트와 이벤트 속성을 걸러 낸 HTML 이다. 받은 HTML 을 넣는 React 의 정식 방법이 dangerouslySetInnerHTML 이다.
-        // 그린 뒤에 요소를 고치지 않고, 넣기 전에 글자를 다듬는다(noteHtmlOf)
+        // GitHub 이 스크립트와 이벤트 속성을 걸러 낸 HTML 이라 그대로 넣어도 안전하다
         ? <section className={styles.markdown} onClick={openLink} dangerouslySetInnerHTML={{ __html: noteHtmlOf(body.html, noteNameOf(path), properties.length > 0, resolve, HTML_CLASSES) }} />
         : <></>}
       {note === null

@@ -7,11 +7,9 @@ import { findSkill } from "@/features/skills/utils/shared-skills";
 
 export type SkillDetailView =
   | SkillsUnavailableView
-  // 읽는 버전에 그 스킬이 없다
   | { readonly status: "missing" }
   | { readonly status: "success"; readonly connected: ConnectedSkills; readonly skill: SharedSkill };
 
-/** 주소의 그룹과 이름으로 공유 스킬 하나를 찾습니다. */
 export function useSkillDetail(group: string, name: string): SkillDetailView {
   const skills: ConnectedSkillsView = useConnectedSkills();
   if (skills.status !== "success") {

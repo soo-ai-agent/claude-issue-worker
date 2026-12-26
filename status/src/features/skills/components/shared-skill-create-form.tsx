@@ -10,7 +10,6 @@ import { type SharedSkillCreateFormView, useSharedSkillCreateForm } from "@/feat
 import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 
-/** SKILL.md 와 PURPOSE.md 틀로 새 스킬을 만드는 PR 을 올립니다. 올린 뒤에는 스킬 목록으로 돌아갑니다. */
 export function SharedSkillCreateForm(): JSX.Element {
   const form: SharedSkillCreateFormView = useSharedSkillCreateForm();
   if (form.status === "readonly") {
@@ -26,7 +25,6 @@ export function SharedSkillCreateForm(): JSX.Element {
     return <SkillsUnavailable view={form} />;
   }
 
-  // 위 이른 return 으로 좁힌 form 을 쓰므로 화살표 함수로 쓴다
   const submit: (event: FormEvent<HTMLFormElement>) => void = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     form.submit();
@@ -58,7 +56,6 @@ export function SharedSkillCreateForm(): JSX.Element {
       </label>
       <span className={styles.description}>틀만 만들어 PR 로 올려요. 본문은 병합하기 전에 채워요.</span>
       {form.problem === null ? null : <p role="alert">{form.problem}</p>}
-      {/* 버튼 줄의 두 클래스는 서로 다른 CSS 파일의 것이라 한 이름으로 묶지 못했다(다른 파일끼리 composes 하면 실리는 순서가 바뀐다) */}
       <div className={`${styles.row} ${skillStyles.formActions}`}>
         <Link className="button" to={SKILLS_LIST_PATH}>{form.state.status === "success" ? "목록으로 돌아가기" : "취소"}</Link>
         <Button type="submit" data-variant="primary" disabled={form.state.status === "pending" || form.state.status === "success"}>PR 올리기</Button>

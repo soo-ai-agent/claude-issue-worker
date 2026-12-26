@@ -9,7 +9,6 @@ import styles from "./source-picker.module.css";
 
 const FOLLOW_HINT: string = "스킬 저장소가 바뀌면 다음 실행부터 따라가요.";
 const PIN_HINT: string = "이 시점으로 고정해요. 스킬 저장소가 바뀌어도 따라가지 않아요.";
-// 목록에서 확인하지 못한 이름은 줄기인지 시점인지 몰라 둘 다 알린다
 const CUSTOM_HINT: string = "브랜치 이름이면 바뀔 때마다 따라가고, 이름 붙인 시점(태그)이나 커밋 번호면 고정돼요.";
 const GROUP_TITLES: Readonly<Record<VersionKind.BRANCH | VersionKind.TAG, string>> = {
   [VersionKind.BRANCH]: `따라가는 브랜치. ${FOLLOW_HINT}`,
@@ -32,13 +31,11 @@ function hintOf(kind: VersionKind): string | null {
 interface VersionPickerProps {
   readonly repo: string;
   readonly defaultBranch: string;
-  // 설정 파일에 지금 적힌 값. 목록에 없어도 그대로 둘 수 있게 보여 준다
   readonly saved: string;
   readonly value: string;
   readonly onChange: (value: string) => void;
 }
 
-/** 스킬 저장소의 어느 버전을 쓸지 고릅니다. 값은 설정의 CLAUDE_SKILLS_REF 에 그대로 적힙니다(빈 글자는 기본 브랜치). */
 export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: VersionPickerProps): JSX.Element {
   const radioName: string = useId();
   const picker: VersionPickerView = useVersionPicker(repo, defaultBranch, saved, value, onChange);
@@ -60,7 +57,6 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
           radioName={radioName}
           isChecked={option.isChecked}
           saved={saved}
-          // 목록을 읽는 중에는 직접 적은 이름이 줄기인지 시점인지 아직 몰라 설명을 미룬다
           hint={option.choice.kind === VersionKind.CUSTOM && picker.listStatus === "pending" ? null : hintOf(option.choice.kind)}
           onPick={onChange}
         />

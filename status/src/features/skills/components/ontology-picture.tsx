@@ -7,19 +7,15 @@ import styles from "./ontology-graph.module.css";
 
 interface OntologyPictureProps {
   readonly drawing: OntologyDrawing;
-  // 그림이 무엇인지 화면 낭독기에 알리는 한 문장
   readonly summary: string;
   readonly onOpenSkill: (skill: SkillNode) => void;
 }
 
-/** 분류 그래프의 그림입니다. 용어를 큰 점, 스킬을 작은 점으로 찍고 선으로 잇습니다. */
 export function OntologyPicture({ drawing, summary, onOpenSkill }: OntologyPictureProps): JSX.Element {
-  // url(#…) 에 쓸 수 있게 useId 의 기호를 뺀다
+  // useId 가 붙이는 기호는 SVG 의 url(#…) 에서 읽히지 않는다
   const markerId: string = `ontology-arrow-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
-    // 좁은 화면에서는 그림을 줄이지 않고 옆으로 밀어서 본다. 줄이면 용어 이름을 읽을 수 없다
     <div className={styles.scroll} tabIndex={0} role="group" aria-label="분류 그래프. 화면이 좁으면 옆으로 밀어서 볼 수 있어요">
-      {/* 그림 폭의 아래 끝은 배치가 정한 값이다. min-width 를 받는 SVG 속성이 없어 style 로 준다 */}
       <svg
         className={styles.graph}
         style={{ minWidth: drawing.width }}

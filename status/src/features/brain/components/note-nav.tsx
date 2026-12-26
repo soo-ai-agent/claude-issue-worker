@@ -11,11 +11,9 @@ interface NoteNavProps {
   readonly notePaths: readonly string[];
   readonly selectedPath: string | null;
   readonly onOpen: (path: string) => void;
-  // 찾는 낱말이 없을 때 그리는 폴더 나무
   readonly children: ReactNode;
 }
 
-/** 노트를 이름으로 찾거나 폴더 나무에서 고르는 옆 칸입니다. */
 export function NoteNav({notePaths, selectedPath, onOpen, children}: NoteNavProps): JSX.Element {
   const nav: NoteNavView = useNoteNav(notePaths);
   return (

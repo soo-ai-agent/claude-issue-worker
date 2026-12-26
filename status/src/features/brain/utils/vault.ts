@@ -5,10 +5,7 @@ import type { GraphEdge } from "@/types/graph-edge";
 
 export const GHOST_PREFIX: string = "ghost:";
 
-/**
- * 노트 이름으로 경로를 찾는 함수를 만듭니다. Obsidian 처럼 폴더와 대소문자를 보지 않고,
- * 이름이 겹치면 맨 위에 가까운(경로가 짧은) 노트를 고릅니다.
- */
+// Obsidian 처럼 대소문자를 가리지 않고, 이름이 겹치면 경로가 짧은 노트를 고른다
 export function createResolver(notes: readonly BrainNote[]): (name: string) => string | null {
   const byName: Map<string, string> = new Map();
   for (const note of [...notes].sort((left: BrainNote, right: BrainNote): number => left.path.length - right.path.length)) {
@@ -20,10 +17,6 @@ export function createResolver(notes: readonly BrainNote[]): (name: string) => s
   return (name: string): string | null => byName.get(name.toLowerCase()) ?? null;
 }
 
-/**
- * 노트와 [[링크]] 로 그래프를 만듭니다. 없는 노트를 가리키는 링크는 유령 노드가 됩니다.
- * 두 노트 사이의 선은 방향과 횟수에 상관없이 하나입니다.
- */
 export function buildGraph(notes: readonly BrainNote[]): BrainGraph {
   const resolve: (name: string) => string | null = createResolver(notes);
   const ghosts: Map<string, string> = new Map();

@@ -9,7 +9,6 @@ import { roleSkillSettings } from "@/features/skills/utils/skill-settings";
 
 export interface RoleSkillsCardView {
   readonly roles: readonly RoleSelection[];
-  // 저장된 값과 달라진 역할의 수
   readonly changedCount: number;
   readonly toggle: (setting: string, skill: string, isOn: boolean) => void;
   readonly reset: () => void;
@@ -19,11 +18,9 @@ export interface RoleSkillsCardView {
   readonly saveError: Error | null;
 }
 
-/** 역할마다 늘 싣는 스킬을 고르고 설정에 저장하는 카드가 쓸 값입니다. */
 export function useRoleSkillsCard(skills: readonly SkillRow[], values: Readonly<Record<string, string>>): RoleSkillsCardView {
   const [edited, setEdited] = useState<Record<string, string[]>>({});
   const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
-  // 손댄 역할이 아니라 저장된 값과 달라진 역할만 센다. 체크했다가 다시 풀면 바뀐 것이 없다
   const changed: Record<string, string> = roleSkillSettings(edited, values);
 
   function toggle(setting: string, skill: string, isOn: boolean): void {
