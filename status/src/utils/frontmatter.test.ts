@@ -1,0 +1,11 @@
+import { expect, test } from "vitest";
+
+import { type MarkdownParts, splitFrontmatter } from "./frontmatter";
+
+test("머리말을 떼어 key, value 로 읽는다", () => {
+  const parts: MarkdownParts = splitFrontmatter("---\nname: claude-issue\ndescription: \"이슈로 올려요\"\n---\n# 본문\n");
+  expect(parts.properties).toEqual([["name", "claude-issue"], ["description", "이슈로 올려요"]]);
+  expect(parts.body).toBe("# 본문\n");
+  expect(splitFrontmatter("# 머리말 없음").properties).toEqual([]);
+  expect(splitFrontmatter("---\ndescription: >\n  여러 줄\n  설명\n---\n").properties).toEqual([["description", "여러 줄 설명"]]);
+});

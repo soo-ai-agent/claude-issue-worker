@@ -1,0 +1,125 @@
+/* 줄마다 [줄 번호 버튼][코드] 두 칸. 긴 줄은 옆으로 밀지 않고 꺾어서, 좁은 화면에서도 요청 칸이 제자리에 보인다 */
+.code {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--line);
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  min-height: 1.6em;
+}
+
+/* 줄 번호. 공용 버튼의 테두리와 높이를 풀어 코드 한 줄 높이에 맞춘다 */
+.number {
+  justify-content: flex-end;
+  align-items: flex-start;
+  height: auto;
+  min-height: 0;
+  padding: 0 10px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+/* 닫힌 이슈에서는 줄 번호가 글이다. 버튼일 때와 같이 오른쪽에 붙인다 */
+span.number {
+  text-align: right;
+}
+
+/* 누를 수 있는 줄 번호는 평소에도 옅은 점선 밑줄로 알린다. 공용 버튼이 밑줄을 !important 로 지우므로 같은 세기로 되살린다 */
+button.number {
+  text-decoration: underline dotted var(--ink-3) !important;
+  text-underline-offset: 3px;
+}
+
+button.number:hover:not(:disabled) {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+button.number:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+
+.text {
+  padding-right: var(--space-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 더한 줄과 뺀 줄. diff 는 줄 머리의 +, - 글자가 남아 색 없이도 읽힌다 */
+.row[data-diff="add"] {
+  background: var(--ok-soft);
+}
+
+.row[data-diff="add"] .text {
+  color: var(--ok);
+}
+
+.row[data-diff="del"] {
+  background: var(--danger-soft);
+}
+
+.row[data-diff="del"] .text {
+  color: var(--danger);
+}
+
+.row[data-diff="hunk"] .text {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* 주소의 줄이 지금 코드에 없을 때의 안내 */
+.missing {
+  max-width: none;
+  margin: 0 var(--space-3) var(--space-2);
+  padding: var(--space-2) 12px;
+  border: 1px solid var(--warn-line, var(--line));
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+/* 고른 줄. 바탕과 왼쪽 굵은 줄 둘로 알린다 */
+.row[data-picked] {
+  background: var(--brand-soft);
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+
+.row[data-picked] .number {
+  color: var(--brand-ink);
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .row {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  /* 손가락으로 줄을 짚을 수 있게 줄 번호의 높이를 키운다 */
+  .row {
+    min-height: 32px;
+  }
+
+  .number,
+  .text {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .number {
+    padding-right: 8px;
+  }
+}

@@ -1,0 +1,47 @@
+/* 제목과 설명은 왼쪽, 동작 버튼은 오른쪽 같은 높이에 둔다 */
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.header > h2,
+.description {
+  grid-column: 1;
+}
+
+/* 한글은 ch(숫자 0 폭)보다 넓어 72ch 면 한 줄이 마흔 자 안팎에서 끊긴다. 설명 한두 문장이 한 줄에 들어가게 읽기 폭 토큰(em)을 쓴다 */
+.description {
+  max-width: var(--prose-max);
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@media (max-width: 600px) {
+  .header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actions {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: var(--space-3);
+  }
+
+  .actions > * {
+    flex: 1;
+  }
+}
