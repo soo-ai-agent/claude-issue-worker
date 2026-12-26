@@ -533,6 +533,8 @@ in_one_line() {
 
 # PR(일꾼이 이슈에서 멈출 때는 이슈)에 ⚠️ 코멘트를 남기고 멈춤 라벨을 붙인다. exit 은 부르는 쪽이 정한다.
 # 코멘트는 코드를 모르는 사람이 읽는다. 무슨 일 / 왜 / 사람이 할 일 순서로, 한 문장씩 쉬운 말로 쓴다.
+# 「사람이 할 일」에는 부탁 하나를 「~해 주세요」로 끝나는 한 문장으로 적는다. 무엇을 할지 대상(파일, 검사, 설정 이름)을 문장 안에 넣는다.
+# 대시보드가 이 문장을 카드 맨 위에 그대로 보여 준다(status/src/features/dashboard/utils/person.ts 의 askLineOfStopComment).
 # 「왜」에는 구체적인 까닭을 그 자리에 적는다(검사 이름, 파일 이름, 역할이 적은 까닭). 「위 결과에 있어요」처럼 다른 곳을 가리키지 않는다.
 # 첫 줄의 ⚠️ 와 첫 낱말(일꾼, 테스트, 테스터, 리뷰, CI, 관문)은 대시보드가 역할을 가리는 표식이라 바꾸지 않는다.
 # 쓰기: halt_pr <번호> <무슨 일> [왜] [사람이 할 일] [라벨, 빈 값이면 안 붙임]
@@ -670,16 +672,33 @@ ask_verdict_again() {
   fi
 }
 
-# 판정 줄 아래의 까닭 줄(REASON: ...)을 읽는다. 테스터와 리뷰어가 그 판정을 내린 까닭을 한두 문장으로 적는다.
-# 멈춤 코멘트의 「왜」에 그대로 넣으려고 한 줄, 300자까지만 낸다. 까닭 줄이 없으면 빈 값이다
-read_reason() {
-  local report_file="$1"
+# 보고에서 엔진이 읽는 한 줄(`이름: 값`)을 낸다. 없으면 빈 값이다
+read_report_line() {
+  local name="$1" report_file="$2"
   node -e '
-const match = /^[\s#>*-]*REASON:[ \t]*(.*)$/m.exec(require("fs").readFileSync(process.argv[1], "utf8"));
+const [name, file] = process.argv.slice(1);
+const match = new RegExp("^[\\s#>*-]*" + name + ":[ \\t]*(.*)$", "m").exec(require("fs").readFileSync(file, "utf8"));
 if (match !== null) {
   process.stdout.write(match[1].trim().slice(0, 300));
 }
-' "$report_file"
+' "$name" "$report_file"
+}
+
+# 판정 줄 아래의 까닭 줄(REASON: ...)을 읽는다. 테스터와 리뷰어가 그 판정을 내린 까닭을 한두 문장으로 적는다.
+# 멈춤 코멘트의 「왜」에 그대로 넣으려고 한 줄, 300자까지만 낸다. 까닭 줄이 없으면 빈 값이다
+read_reason() {
+  read_report_line REASON "$1"
+}
+
+# 까닭 줄 아래의 부탁 줄(ASK: ...)을 읽는다. 사람에게 바라는 것 한 문장이고 멈춤 코멘트의 「사람이 할 일」에 그대로 넣는다.
+# 「~해 주세요」로 끝나지 않으면 부탁이 아니라서 넘긴 문장을 낸다: ask_or <보고 파일> <부탁 줄이 없을 때 문장>
+ask_or() {
+  local report_file="$1" sentence_without_ask="$2" ask
+  ask=$(read_report_line ASK "$report_file")
+  case "$ask" in
+    *주세요 | *주세요.) printf '%s' "$ask" ;;
+    *) printf '%s' "$sentence_without_ask" ;;
+  esac
 }
 
 # 보고에 까닭 줄이 있으면 그것을, 없으면 넘긴 문장을 낸다: reason_or <보고 파일> <까닭 줄이 없을 때 문장>
@@ -693,10 +712,10 @@ reason_or() {
   fi
 }
 
-# 판정 줄과 까닭 줄은 엔진이 읽는 줄이라 코멘트에 싣는 보고에서는 뺀다. 까닭은 멈춤 코멘트의 「왜」에 실린다
+# 판정, 까닭, 부탁 줄은 엔진이 읽는 줄이라 코멘트에 싣는 보고에서는 뺀다. 까닭과 부탁은 멈춤 코멘트의 「왜」와 「사람이 할 일」에 실린다
 print_without_verdict_line() {
   local report_file="$1"
-  sed -e '/^[[:space:]#>*-]*VERDICT:[[:space:]]*[A-Z_]*[[:space:]]*$/d' -e '/^[[:space:]#>*-]*REASON:/d' "$report_file"
+  sed -e '/^[[:space:]#>*-]*VERDICT:[[:space:]]*[A-Z_]*[[:space:]]*$/d' -e '/^[[:space:]#>*-]*REASON:/d' -e '/^[[:space:]#>*-]*ASK:/d' "$report_file"
 }
 
 stop_if_uncommitted_changes() {

@@ -782,6 +782,32 @@ esac
                             CLAUDE_SAYS="VERDICT: CHANGES_REQUESTED\nREASON: 음수 수량을 막지 않았어요.\n\n## 지적")
         self.assertIn("마지막 결과: 음수 수량을 막지 않았어요.", self.why_of_stop(run))
 
+    def ask_of_stop(self, run):
+        stop = next(call for call in run.calls if call.startswith("POST issues/17/comments") and "**사람이 할 일**" in call)
+        return stop[stop.index("**사람이 할 일**"):]
+
+    def test_멈춤_코멘트의_사람이_할_일에는_역할이_적은_부탁을_적는다(self):
+        ask = "화면 쪽 빌드가 되는지 직접 돌려 보고, 되면 병합해 주세요."
+        run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS,
+                            CLAUDE_SAYS=f"VERDICT: BLOCKED\nREASON: 못 돌렸어요.\nASK: {ask}\n\n## 완료 기준별 결과")
+        self.assertIn(ask, self.ask_of_stop(run))
+        # 부탁 줄도 엔진이 읽는 줄이라 결과 코멘트에는 싣지 않는다
+        report = next(call for call in run.calls if call.startswith("POST issues/17/comments") and "## 🧪" in call)
+        self.assertNotIn("ASK:", report)
+
+        self.setUp()
+        ask = "수량에 음수를 넣으면 오류를 낼지 0 으로 볼지 알려 주세요."
+        run = self.run_role("review", "--pr", "17", comments=[REVIEW_COMMENT] * 3,
+                            CLAUDE_SAYS=f"VERDICT: CHANGES_REQUESTED\nREASON: 음수.\nASK: {ask}\n\n## 지적")
+        self.assertIn(ask, self.ask_of_stop(run))
+
+    def test_부탁_줄이_없거나_부탁이_아니면_정해_둔_문장을_쓴다(self):
+        for said in ("VERDICT: BLOCKED\n\n보고", "VERDICT: BLOCKED\nASK: 표를 참고\n\n보고"):
+            with self.subTest(said=said):
+                self.setUp()
+                run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, CLAUDE_SAYS=said)
+                self.assertIn("직접 해 보고, 되면 이 PR 을 병합해 주세요.", self.ask_of_stop(run))
+
     def test_까닭_줄이_없는_보고면_멈춤_코멘트는_예전_문장을_쓴다(self):
         run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, CLAUDE_SAYS="VERDICT: BLOCKED\n\n보고")
         self.assertIn("바로 위 테스트 결과에 있어요", self.why_of_stop(run))
@@ -994,7 +1020,7 @@ esac
         self.assertIn("DELETE issues/5/labels/claude-working ", calls)
         comment = next(call for call in calls if call.startswith("POST issues/5/comments"))
         self.assertIn("작업이 끝까지 가지 못했어요", comment)
-        self.assertIn("이 이슈에 코멘트를 달면", comment)
+        self.assertIn("이 이슈에 「다시 해 주세요」라고 코멘트를 남겨 주세요.", comment)
         self.assertFalse(any(call.startswith("POST issues/5/labels") for call in calls))
 
     def test_리뷰어_실패_알림은_PR_에_남기고_멈춤_라벨을_붙인다(self):

@@ -21,10 +21,10 @@ log_place="${CLAUDE_JOB_URL:-Actions 탭}"
 case "$role" in
   work)
     if [ "$CLAUDE_CONTEXT_TYPE" = "pr" ]; then
-      retry_hint="이 PR 의 이슈에 코멘트를 달면 다음 확인 때 다시 착수해요. PR 에 단 코멘트는 읽지 않아요."
+      retry_hint="끊긴 작업이 다시 시작하도록 이 PR 의 이슈에(PR 말고) 「다시 해 주세요」라고 코멘트를 남겨 주세요."
       set_step_label "$number" claude-halted
     else
-      retry_hint="이 이슈에 코멘트를 달면 다음 확인 때 다시 착수해요."
+      retry_hint="끊긴 작업이 다시 시작하도록 이 이슈에 「다시 해 주세요」라고 코멘트를 남겨 주세요."
       github_api DELETE "issues/${number}/labels/claude-working" >/dev/null
     fi
     printf '⚠️ 작업이 끝까지 가지 못했어요.\n\n- **왜**: 실행이 도중에 끊겼어요(잡 상태: %s).\n- **사람이 할 일**: %s\n- 로그: %s\n' \

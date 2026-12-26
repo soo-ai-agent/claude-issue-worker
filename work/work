@@ -598,7 +598,7 @@ stop_if_settings_changed() {
   fi
   cancel_push "일꾼이 고치면 안 되는 파일을 고쳐서 올리지 않았어요." \
     "설정 파일을 고쳤어요: $(in_one_line "$settings_files")" \
-    "설정을 바꿔야 하면 사람이 직접 고쳐 주세요. 아니면 이슈에 코멘트로 다른 방법을 알려 주세요."
+    "설정 파일($(in_one_line "$settings_files"))을 직접 고칠지, 다른 방법으로 할지 이슈에 코멘트로 알려 주세요."
 }
 
 stop_if_tests_changed() {
@@ -612,7 +612,7 @@ stop_if_tests_changed() {
   fi
   cancel_push "일꾼이 고치면 안 되는 파일을 고쳐서 올리지 않았어요." \
     "테스트 파일(${CLAUDE_TEST_PATHS})을 고쳤어요: $(in_one_line "$test_files"). 테스트는 테스터가 써요." \
-    "테스트를 바꿔야 하면 사람이 직접 고쳐 주세요. 아니면 이슈에 코멘트로 다른 방법을 알려 주세요."
+    "테스트 파일($(in_one_line "$test_files"))을 직접 고칠지, 다른 방법으로 할지 이슈에 코멘트로 알려 주세요."
 }
 
 cancel_push() {
