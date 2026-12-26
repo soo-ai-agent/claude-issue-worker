@@ -43,3 +43,9 @@ test("블록 값은 여러 줄을 한 값으로 읽고, 고치면 들여 쓴 줄
   expect(writeSettings(text, { CLAUDE_TEST_COMMAND: "npm test" }))
     .toBe("CLAUDE_TEST_COMMAND: \"npm test\"\nCLAUDE_MODEL: \"opus\"\n");
 });
+
+test("같은 이름이 두 번 있으면 한 줄만 남겨 저장한 값이 그대로 읽힌다", () => {
+  const text: string = "CLAUDE_MODEL: \"opus\"\nCLAUDE_TEST_COMMAND: \"npm test\"\nCLAUDE_MODEL: \"haiku\"\n";
+  expect(writeSettings(text, { CLAUDE_MODEL: "sonnet" })).toBe("CLAUDE_MODEL: \"sonnet\"\nCLAUDE_TEST_COMMAND: \"npm test\"\n");
+  expect(parseSettings(writeSettings(text, { CLAUDE_MODEL: "" }))).toEqual({ CLAUDE_TEST_COMMAND: "npm test" });
+});

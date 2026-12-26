@@ -86,22 +86,28 @@ export function parseSettings(text: string): Record<string, string> {
 }
 
 export function writeSettings(text: string, changes: Readonly<Record<string, string>>): string {
-  const changesLeft: Map<string, string> = new Map(Object.entries(changes));
+  const newValues: Map<string, string> = new Map(Object.entries(changes));
+  const writtenNames: Set<string> = new Set();
   const lines: string[] = [];
   for (const item of splitItems(text)) {
-    const value: string | undefined = changesLeft.get(item.name);
+    const value: string | undefined = newValues.get(item.name);
     if (value === undefined) {
       lines.push(...item.lines);
       continue;
     }
-    lines.push(...makeSettingLines(item.name, value));
-    changesLeft.delete(item.name);
+    // 같은 이름이 또 있으면 엔진은 마지막 줄을 쓰므로 한 줄만 남긴다
+    if (!writtenNames.has(item.name)) {
+      lines.push(...makeSettingLines(item.name, value));
+      writtenNames.add(item.name);
+    }
   }
   while (lines.at(-1) === "") {
     lines.pop();
   }
-  for (const [name, value] of changesLeft) {
-    lines.push(...makeSettingLines(name, value));
+  for (const [name, value] of newValues) {
+    if (!writtenNames.has(name)) {
+      lines.push(...makeSettingLines(name, value));
+    }
   }
   return `${lines.join("\n")}\n`;
 }
