@@ -7,8 +7,6 @@ const test = require("node:test");
 
 const { report, MAX_COMMIT_LINES, MAX_FILE_LINES } = require("./diff-report.js");
 
-// 임시 저장소에 base 커밋과 그 뒤 변경을 만들고 그 사이의 보고를 돌려준다. setup 은 변경을 커밋하기 전에 저장소를 더 만진다.
-// change 가 배열이면 [파일들, 커밋 메시지] 마다 커밋 하나를 만든다
 function repo(base, change, setup = () => {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "diff-report-"));
   const git = (...args) => execFileSync("git", ["-C", root, "-c", "user.name=t", "-c", "user.email=t@t", ...args], { encoding: "utf8" });
@@ -133,7 +131,6 @@ test("커밋 하나씩 나눠 싣고, 할 일 번호와 커밋별 변경만 보�
   assert.match(first, /^1\. feat:첫째\n\n`[0-9a-f]{7}` · 할 일 1\/2 · 파일 1개 · \+1 −1\n/);
   assert.match(first, /\n-1\n\+2\n/);
   assert.match(second, /^2\. fix:둘째\n\n`[0-9a-f]{7}` · 할 일 2\/2 · 파일 2개 · \+2 −1\n/);
-  // 둘째 커밋은 첫째 커밋 뒤부터의 변경만 싣는다
   assert.match(second, /\n-2\n\+3\n/);
   assert.doesNotMatch(second, /\n-1\n/);
   assert.doesNotMatch(text, /빈 커밋|⚠/);
@@ -144,7 +141,6 @@ test("코드 변경이 기준보다 큰 커밋은 나눠야 한다고 표시하�
   const text = repo({}, [
     [{ "big.js": lines(MAX_COMMIT_LINES + 1) }, "feat:큰 커밋"],
     [{ "ok.js": lines(MAX_COMMIT_LINES) }, "feat:기준과 같은 커밋"],
-    // 문서는 코드 줄 수에 세지 않는다
     [{ "notes.md": lines(MAX_COMMIT_LINES * 2) }, "docs:긴 문서"],
   ]);
   assert.match(text, /\n> ⚠ 커밋 1개가 기준\(코드 200줄\)보다 커요\. 할 일과 커밋을 더 잘게 나눠야 해요\.\n/);
@@ -180,7 +176,6 @@ test("커밋 제목의 마크다운과 HTML 은 글자로만 보인다", () => {
 test("전체 한도를 넘는 파일은 빼고 몇 개인지 알린다", () => {
   const files = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`f${i}.js`, `${"가".repeat(250)}\n`.repeat(110)]));
   const text = repo({}, files);
-  // 절 본문은 한도 안에서 줄 단위로 잘린다. 넘는 것은 머리말과 절 머리, 안내뿐이다
   assert.ok(text.length > 29000 && text.length < 31000, String(text.length));
   assert.match(text, /변경이 길어 파일 \d+개는 싣지 않았어요/);
 });

@@ -1,20 +1,5 @@
 #!/usr/bin/env node
-// 바뀐 파일을 import 로 가져다 쓰는 파일을 거꾸로 따라가 「영향 범위」를 글로 찍는다.
-//   node shared/impact.js [--cursor N] [--stdin0] [--] <저장소 기준 경로>...
-// - 환경변수 IMPACT_JSON_FILE 이 있으면 글은 그대로 찍고, 같은 계산 결과를 그 파일에 JSON 으로도 쓴다(대시보드용).
-//   인자가 아니라 환경변수인 이유: 일꾼 Claude 는 이 명령을 인자와 함께 승인 없이 돌릴 수 있어, 인자로 받으면 아무 파일이나 덮는다
-// - 환경변수 IMPACT_GRAPH_FILE 이 있고 경로를 주지 않으면, 저장소 전체의 「누가 누구를 import 하나」 표를 그 파일에 JSON 으로 쓴다.
-//   대시보드가 이 표로 아무 파일이나 골라 영향 범위를 그린다. 글은 찍지 않는다
-// - cwd 가 저장소 루트다. --stdin0 이면 경로를 표준 입력에서 NUL 로 나눠 받는다
-// - 경로도 --stdin0 도 없으면 지원 여부만 답한다(0 지원, 2 미지원, 출력 없음)
-// - 종료 코드 2: typescript(5.x API)를 못 불렀거나 JS/TS 파일이 하나도 없다
-// - import 는 엔진이 따로 받은 typescript 로 푼다. 대상 저장소의 코드는 읽기만 하고 실행하지 않는다
-// - 선은 git ls-files 목록에 있는 파일끼리만 긋는다. 못 푼 import 가 영향 집합 밖에 하나라도 있으면 partial 이다
-// - 컴파일러가 설정과 모듈을 찾을 때도 저장소 안의 일반 파일만 읽는다(심볼릭 링크, 저장소 밖, 1MB 초과는 없는 파일로 본다)
-// ponytail: references 는 한 단계만 따라가고 node16 의 import/require 구분(resolutionMode)은 넘기지 않는다.
-//   그래서 틀리면 「못 찾은 길」(partial) 쪽으로 틀린다. 필요해지면 ts.getModeForUsageLocation 을 쓴다
-// ponytail: include 를 훑는 데 내부 API ts.matchFiles 를 쓴다(ts.sys.readDirectory 는 심볼릭 링크를 따라간다).
-//   typescript 가 이 함수를 빼면 종료 코드 2 로 꺼진다. 그때는 include 무늬를 직접 맞춘다
+// 일꾼 Claude 가 승인 없이 아무 파일이나 덮지 못하게, 출력 파일은 인자가 아닌 환경변수로만 받는다
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
@@ -24,38 +9,30 @@ let ts = null;
 try {
   ts = require("typescript");
 } catch {}
+// ponytail: matchFiles 는 내부 API 다. typescript 가 이 함수를 빼면 종료 코드 2(미지원)로 꺼진다
 const supported = Boolean(ts) && ["preProcessFile", "resolveModuleName", "matchFiles"].every((name) => typeof ts[name] === "function");
 
 const CODE = /\.[cm]?[jt]sx?$/;
 const DECLARATION = /\.d\.[cm]?ts$/;
 const UNPARSED = /\.(vue|svelte|astro|mdx)$/;
-// 테스트 표시는 이름으로 고른다. test/, tests/, spec/ 폴더는 경로에 src/ 가 없을 때만 믿는다
-// (src/features/tests/ 나 packages/test/src/ 는 제품 코드다). fixtures, helpers 같은 보조 폴더의 파일은 뺀다
 const TEST_NAME = /(\.(test|spec|cy|e2e)|_test)\.[cm]?[jt]sx?$/;
 const TEST_DIR = /(^|\/)(tests?|spec)\//;
 const TEST_HELPER_DIR = /(^|\/)(fixtures?|helpers?|mocks?|__mocks__|utils?|support)\//;
 const isTest = (file) => TEST_NAME.test(file) || (!TEST_HELPER_DIR.test(file)
   && (/(^|\/)__tests__\//.test(file) || (TEST_DIR.test(file) && !/(^|\/)src\//.test(file))));
 const CONFIG = /(^|\/)(tsconfig[^/]*\.json|jsconfig\.json|package\.json)$/;
-// 제어 문자, 줄바꿈, 보이지 않는 문자, 글 방향을 뒤집는 문자, 백틱, HTML 주석이 든 글과 200자를 넘는 글은
-// 프롬프트에 싣지 않는다(절 제목, 코드 울타리, 코멘트 표식을 흉내 내거나 출력을 부풀릴 수 있다)
+// 저장소의 글이 프롬프트의 절 제목, 코드 울타리, 코멘트 표식을 흉내 내지 못하게 막는다
 const UNSAFE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069`]|<!--|^.{201}/s;
-// 문자열 하나로 끝나지 않는 import( / require( 와 통째로 긁어 오는 호출. 주석에 걸려도 partial 쪽으로만 틀린다
 const DYNAMIC = /(?<![\w$])(?:import|require)\s*\(\s*(?:[^"'`\s)]|`[^`]*\$\{|(["'])[^"'\n]*\1\s*[^\s),])|import\.meta\.glob\s*\(|require\.context\s*\(|createRequire\s*\(/;
-// preProcessFile 이 놓치는 것을 원문에서 한 번 더 긁는다: 정규식이나 JSX 안의 백틱 뒤에 온 import()/require(),
-// JSDoc 의 import("./b"), `export * as ns from`. 주석에 걸려도 간선이 늘거나 partial 쪽으로만 틀린다
 const LITERAL = /(?<![\w$])(?:import|require)\s*\(\s*["']([^"'\n]+)["']\s*[),]|\bexport\s+(?:type\s+)?\*\s+as\s+[\w$]+\s+from\s*["']([^"'\n]+)["']/g;
-// 전역 선언: declare global 이 있거나 import/export 가 하나도 없는 .ts 는 import 없이도 쓰인다
 const SCRIPT_TS = /\.[cm]?tsx?$/;
 const MODULE_WORD = /\b(import|export)\b/;
 const DECLARE_GLOBAL = /\bdeclare\s+global\b/;
 const LOCAL_DEPENDENCY = /^(file|link|workspace|portal):/;
 const MAX_CONFIG_BYTES = 1 << 20;
-// 「No inputs」, 「files 가 비었다」는 import 해석과 상관없는 오류다
 const HARMLESS_CONFIG_ERRORS = [18002, 18003];
 const DEPENDENCY_FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
 
-// 저장소를 훑어 「누가 누구를 import 하나」를 모은다. JS/TS 파일이 없거나 typescript 를 못 불렀으면 null
 function scan(root) {
   if (!supported) {
     return null;
@@ -64,7 +41,6 @@ function scan(root) {
   const relOf = (file) => path.relative(root, file).split(path.sep).join("/");
   const inside = (rel) => rel !== "" && !rel.startsWith("../") && rel !== ".." && !path.isAbsolute(rel);
 
-  // 심볼릭 링크와 node_modules 는 목록에서 뺀다. 여기 없는 파일은 선의 어느 끝도 될 수 없다
   const listed = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
     { cwd: root, maxBuffer: 1 << 30 }).toString().split("\0");
   const all = new Set(listed.filter((file) => {
@@ -79,8 +55,7 @@ function scan(root) {
     return null;
   }
 
-  // 컴파일러에 넘기는 파일 시스템. ts.sys 를 그대로 넘기면 extends, references, include 가 심볼릭 링크를 따라
-  // 저장소 밖(/dev/zero, /)을 읽는다. 저장소 안 폴더의 일반 파일만 보이게 한다
+  // ts.sys 는 심볼릭 링크를 따라 저장소 밖 파일까지 읽으므로 컴파일러에 그대로 넘기지 않는다
   const insideDirs = new Map();
   function insideDir(dir) {
     if (!insideDirs.has(dir)) {
@@ -120,10 +95,8 @@ function scan(root) {
       ts.matchFiles(dir, extensions, excludes, includes, ts.sys.useCaseSensitiveFileNames, root, depth, entries, (name) => name),
   };
 
-  // 설정: 가장 가까운 tsconfig.json / jsconfig.json. references 가 있으면 그 파일을 include 로 덮는 설정을 쓴다
   const brokenConfigs = new Set();
   const configs = new Map();
-  // implOptions: 선언 파일(.d.ts)로 풀린 import 의 구현 파일을 찾을 때 쓴다
   function withCache(options, dir) {
     const implOptions = { ...options, allowJs: true, noDtsResolution: true };
     return { options, implOptions, dir, files: new Set(), refs: [],
@@ -160,14 +133,11 @@ function scan(root) {
     }
     const refs = base.refs.map(loadConfig);
     const absolute = path.join(root, file);
-    // 덮는 설정이 없으면 자기 설정의 paths 가 먼저다. 참조 설정의 paths 는 같은 폴더의 것(Vite 꼴)만 빌린다.
-    // 다른 패키지의 별칭을 빌리면 틀린 파일로 선이 그어진다
     return [base, ...refs].find((config) => config.files.has(absolute))
       || (!base.options.paths && refs.find((config) => config.options.paths && config.dir === base.dir))
       || base;
   }
 
-  // package.json: 저장소 안 패키지 이름(workspace)과, 폴더에서 위로 올라가며 모은 의존성 이름
   const packages = new Map();
   for (const file of all) {
     if (path.posix.basename(file) === "package.json") {
@@ -185,7 +155,6 @@ function scan(root) {
       const names = new Set(dir === "." ? [] : dependenciesOf(path.posix.dirname(dir)));
       const json = packages.get(path.posix.join(dir, "package.json")) || {};
       for (const field of DEPENDENCY_FIELDS) {
-        // file:, link:, workspace: 는 저장소 안 폴더를 가리킬 수 있어 외부 라이브러리로 치지 않는다
         for (const [name, value] of Object.entries(Object(json[field]))) {
           if (LOCAL_DEPENDENCY.test(String(value))) {
             names.delete(name);
@@ -199,7 +168,6 @@ function scan(root) {
     return dependencies.get(dir);
   }
 
-  // tsconfig paths 무늬에 맞으면 가리키는 자리들을, 안 맞으면 null 을 돌려준다
   function aliasTargets(spec, options) {
     const base = options.pathsBasePath || options.baseUrl || root;
     let targets = null;
@@ -216,7 +184,6 @@ function scan(root) {
     return targets;
   }
 
-  // 컴파일러가 푼 파일을 가른다: 저장소 기준 경로(간선), null(외부 라이브러리라 뺀다), undefined(못 찾은 길)
   function listedTarget(resolved) {
     const rel = relOf(fs.realpathSync(resolved.resolvedFileName));
     if (!inside(rel)) {
@@ -225,19 +192,15 @@ function scan(root) {
     if (/(^|\/)node_modules\//.test(rel)) {
       return null;
     }
-    // 목록에 없는 파일(빌드 산출물 dist/*.d.ts 등)로 풀리면 선을 긋지 않는다
     return all.has(rel) ? rel : undefined;
   }
 
-  // import 한 줄이 닿는 곳들을 돌려준다. 원소는 listedTarget 과 같은 세 갈래다
   function resolve(rawSpec, file, config) {
     const spec = rawSpec.replace(/\?.*$/, "");
     const from = path.join(root, file);
     const resolved = ts.resolveModuleName(spec, from, config.options, host, config.cache).resolvedModule;
     if (resolved) {
       const targets = [listedTarget(resolved)];
-      // 컴파일러는 lib.js 보다 옆의 lib.d.ts 를, main 보다 types 를 먼저 고른다. 구현 파일도 간선 끝에 넣는다.
-      // 구현이 목록에 없으면(타입만 있는 선언, 빌드 산출물) 더하지 않는다: 목록 밖 파일은 바뀐 파일이 될 수 없다
       if (DECLARATION.test(resolved.resolvedFileName)) {
         const implementation = ts.resolveModuleName(spec, from, config.implOptions, host, config.implCache).resolvedModule;
         if (implementation && listedTarget(implementation)) {
@@ -249,7 +212,6 @@ function scan(root) {
     const relative = /^\.\.?(\/|$)/.test(spec) || path.isAbsolute(spec);
     const targets = relative ? [path.resolve(root, path.posix.dirname(file), spec)] : aliasTargets(spec, config.options);
     if (targets) {
-      // CSS, SVG, JSON 처럼 컴파일러가 풀지 않는 파일은 그 경로에 그대로 있을 때만 간선이다
       return [targets.map(relOf).find((rel) => all.has(rel))];
     }
     const name = spec.split("/").slice(0, spec.startsWith("@") ? 2 : 1).join("/");
@@ -309,7 +271,6 @@ function impact(root, paths, { cursor = 0, maxFiles = 200, maxTests = 200, maxUn
   const { relOf, inside, all, code, importers, ambient, unresolvedAll, edges, brokenConfigs } = scanned;
   root = scanned.root;
 
-  // 입력을 가른다. JS/TS 가 아닌 파일도 누가 import 하면 출발점이 된다(CSS, JSON)
   const skipped = [];
   const starts = new Set();
   for (const input of new Set(paths)) {
@@ -319,7 +280,6 @@ function impact(root, paths, { cursor = 0, maxFiles = 200, maxTests = 200, maxUn
     } else if (!all.has(rel)) {
       skipped.push({ path: input, reason: "untracked" });
     } else if (!CODE.test(rel) && !importers.has(rel)) {
-      // 아무도 import 하지 않는 문서(개발일지, README)는 코드 연결이 없다: 세기만 하고 partial 로 올리지 않는다
       skipped.push({ path: input, reason: /\.(md|txt)$/i.test(rel) ? "doc" : "unsupported" });
     } else {
       starts.add(rel);
@@ -327,7 +287,6 @@ function impact(root, paths, { cursor = 0, maxFiles = 200, maxTests = 200, maxUn
   }
   const changed = new Set(paths).size;
 
-  // 거꾸로 BFS. 홉 안에서는 경로순
   const seen = new Set(starts);
   const found = [];
   let front = [...starts];
@@ -361,9 +320,6 @@ function impact(root, paths, { cursor = 0, maxFiles = 200, maxTests = 200, maxUn
     row.total = total;
   }
 
-  // 테스트는 제한과 따로 싣는다(테스터가 쓰는 것은 그 줄뿐이다). cursor 는 테스트가 아닌 파일의 순번이다
-  // ponytail: 테스트는 가까운 홉부터 maxTests 개만 싣고 다음 묶음은 없다(넘으면 truncated).
-  //   stdin 크기를 PR 이 정하지 못하게 하는 한도다. 테스트가 수백 개 걸리는 저장소가 나오면 그때 묶음을 나눈다
   const others = visible.filter((file) => !file.test);
   const tests = visible.filter((file) => file.test);
   if (cursor >= others.length) {
@@ -372,7 +328,6 @@ function impact(root, paths, { cursor = 0, maxFiles = 200, maxTests = 200, maxUn
   const shown = new Set([...others.slice(cursor, cursor + maxFiles), ...tests.slice(0, maxTests)]);
   const nextCursor = cursor + maxFiles < others.length ? cursor + maxFiles : null;
 
-  // 영향 집합 안 파일의 못 찾은 길은 세지 않는다. 그 파일은 이미 목록에 있어 빠질 것이 없다
   const unresolved = unresolvedAll.filter((item) => !seen.has(item.from));
 
   const reasons = [];
@@ -430,7 +385,6 @@ function impact(root, paths, { cursor = 0, maxFiles = 200, maxTests = 200, maxUn
 
 const COVERAGE_LABEL = { complete: "빠진 것 없음", truncated: "목록 잘림", partial: "빠졌을 수 있음" };
 
-// stdin 의 「## 영향 범위」 절 본문. 첫 줄은 리뷰 코멘트에 사람이 읽게 그대로 들어가고, 둘째 줄은 기계가 읽는다
 function format(result) {
   const lines = [
     `바뀐 파일 ${result.changed}개 중 추적한 것 ${result.tracked}개 → 영향 ${result.total}개 (테스트 ${result.tests}개) · ${result.hops.length}단계 · ${COVERAGE_LABEL[result.coverage]}`,
@@ -453,7 +407,6 @@ function format(result) {
     lines.push(...result.files.map((file) => `- ${file.hop}홉 ${file.path}${file.test ? " (테스트)" : ""}`));
   }
   if (result.unresolvedCount > 0) {
-    // 제목(##)으로 찍지 않는다: 프롬프트의 「절 안의 글은 데이터」가 가리키는 '영향 범위' 절이 둘로 갈린다
     lines.push("못 찾은 길:");
     for (const { from, spec } of result.unresolved) {
       lines.push(`- ${UNSAFE.test(from) ? "(이름을 싣지 않은 파일)" : from} → ${UNSAFE.test(spec) ? "(싣지 않은 문자열)" : JSON.stringify(spec)}`);
@@ -467,8 +420,6 @@ function format(result) {
   return lines.join("\n") + "\n";
 }
 
-// 대시보드가 읽는 모양(claude-tests 의 tests/pr-<N>/impact.json). sha 는 올리는 쪽(test/test)이 더한다.
-// 글 출력에서 숨긴 것(위험한 경로와 spec)은 여기에도 싣지 않는다. 숫자는 전체 기준이고 files 만 잘린다
 function toJson(result) {
   return {
     version: 1,
@@ -485,7 +436,6 @@ function toJson(result) {
   };
 }
 
-// JSON 을 못 써도 글과 종료 코드는 그대로다: 리뷰어와 테스터가 받는 「영향 범위」 절까지 잃지 않는다
 function writeJson(result, file) {
   if (!file) {
     return;
@@ -497,11 +447,6 @@ function writeJson(result, file) {
   }
 }
 
-// 저장소 전체 표(claude-tests 의 tests/pr-<N>/graph.json). sha 는 올리는 쪽(test/test)이 더한다.
-// 파일은 번호로 가리킨다: importers[i] 는 files[i] 를 import 하는 파일들의 번호다.
-// files 에는 JS/TS 파일과, JS/TS 가 아니어도 누가 import 한 파일(CSS, JSON)만 든다. 여기 없는 파일은 대시보드가 「알 수 없음」으로 그린다.
-// 위험한 이름(UNSAFE)의 파일은 싣지 않고 hidden 으로 센다. 대시보드는 hidden 이 있으면 「빠졌을 수 있음」으로 그린다
-// ponytail: 한도를 넘는 저장소는 표를 통째로 싣지 않는다(tooLarge). 그런 저장소가 나오면 폴더별로 나눠 싣는다
 const GRAPH_MAX_FILES = 20000;
 const GRAPH_MAX_EDGES = 200000;
 function graph(root, { maxFiles = GRAPH_MAX_FILES, maxEdges = GRAPH_MAX_EDGES } = {}) {
@@ -528,7 +473,6 @@ function graph(root, { maxFiles = GRAPH_MAX_FILES, maxEdges = GRAPH_MAX_EDGES } 
     importers: files.map((file) => numbersOf(importers.get(file) || [])),
     tests: numbersOf(files.filter(isTest)),
     ambient: numbersOf(ambient),
-    // [파일 번호, 그 파일의 풀지 못한 import 수]
     unresolved: numbersOf(unresolved.keys()).map((number) => [number, unresolved.get(files[number])]),
     hidden: listed.length - files.length,
     brokenConfigs: brokenConfigs.size,
@@ -577,7 +521,6 @@ function main(argv) {
   try {
     result = impact(process.cwd(), paths, { cursor });
   } catch (error) {
-    // 스택 대신 이유 한 줄만 남긴다. save_impact 가 이 줄을 로그에 옮긴다
     console.error(`영향 범위 계산 오류: ${error.message}`.split("\n")[0]);
     return 1;
   }

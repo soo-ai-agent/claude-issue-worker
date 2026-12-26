@@ -5,7 +5,6 @@ const os = require("node:os");
 const path = require("node:path");
 const { execFileSync, spawnSync } = require("node:child_process");
 
-// typescript 가 없으면 건너뛰지 않고 실패한다. 건너뛰면 깨져도 아무도 모른다
 let ts;
 try {
   ts = require("typescript");
@@ -17,7 +16,6 @@ const SCRIPT = path.join(__dirname, "impact.js");
 const BASE = fs.mkdtempSync(path.join(os.tmpdir(), "impact-"));
 test.after(() => fs.rmSync(BASE, { recursive: true, force: true }));
 
-// 임시 폴더에 git init 한 작은 저장소. 값이 { link } 이면 심볼릭 링크를 만든다
 function repo(files) {
   const root = fs.mkdtempSync(path.join(BASE, "repo-"));
   execFileSync("git", ["init", "-q", root]);
@@ -75,7 +73,6 @@ test("결정 2: /// <reference path> 도 간선이고, 바뀐 파일에 .d.ts �
   const foreign = impact(root, ["main.ts", "schema.sql"]);
   assert.strictEqual(foreign.coverage, "partial");
   assert.deepStrictEqual(foreign.skipped, [{ path: "schema.sql", reason: "unsupported" }]);
-  // 아무도 import 하지 않는 문서는 세기만 하고 partial 로 올리지 않는다
   const doc = impact(root, ["main.ts", "README.md"]);
   assert.strictEqual(doc.coverage, "complete");
   assert.deepStrictEqual(doc.skipped, [{ path: "README.md", reason: "doc" }]);
@@ -196,7 +193,6 @@ test("결정 11: 경로는 -- 뒤나 --stdin0 의 NUL 구분 입력으로 받는
 test("결정 12: --json 인자는 없다. IMPACT_JSON_FILE 환경변수가 있으면 글을 그대로 찍고 같은 결과를 대시보드 모양의 JSON 으로도 쓴다. --cursor 는 남는다", () => {
   const root = repo({ ...CHAIN, "c.ts": 'import "./a";', "d.ts": 'import "./nowhere";', "e`.ts": 'import "./gone";', "package.json": "{}" });
   const withJson = (cwd, file, args) => spawnSync("node", [SCRIPT, ...args], { cwd, encoding: "utf8", env: { ...process.env, IMPACT_JSON_FILE: file } });
-  // 인자로는 받지 않는다: 일꾼 Claude 가 승인 없이 줄 수 있는 것은 인자뿐이라, 인자로 받으면 저장소의 파일을 덮는다
   for (const target of ["a.ts", "package.json"]) {
     const wrong = cli(root, ["--json", target, "a.ts"]);
     assert.strictEqual(wrong.status, 1);
@@ -210,7 +206,6 @@ test("결정 12: --json 인자는 없다. IMPACT_JSON_FILE 환경변수가 있�
   const json = withJson(root, out, ["a.ts"]);
   assert.strictEqual(json.status, 0);
   assert.strictEqual(json.stdout, cli(root, ["a.ts"]).stdout);
-  // 글에서 이름을 숨긴 못 찾은 길(e`.ts)은 JSON 에 싣지 않고 수에만 든다
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(out, "utf8")), {
     version: 1,
     changed: 1,
@@ -228,12 +223,10 @@ test("결정 12: --json 인자는 없다. IMPACT_JSON_FILE 환경변수가 있�
     unresolved: [{ from: "d.ts", spec: "./nowhere" }],
     unresolvedCount: 2,
   });
-  // JS/TS 저장소가 아니거나 지원 여부만 물으면 파일을 쓰지 않는다
   const none = path.join(path.dirname(out), "none.json");
   assert.strictEqual(withJson(repo({ "main.py": "print(1)" }), none, ["main.py"]).status, 2);
   assert.strictEqual(withJson(root, none, []).status, 0);
   assert.strictEqual(fs.existsSync(none), false);
-  // JSON 을 못 써도(없는 폴더, 디렉터리) 글과 종료 코드는 그대로다
   for (const bad of [path.join(path.dirname(out), "no-dir", "x.json"), path.dirname(out)]) {
     const failed = withJson(root, bad, ["a.ts"]);
     assert.strictEqual(failed.status, 0);
@@ -268,7 +261,6 @@ test("결정 14: typescript 에 5.x API 가 없으면 종료 코드 2 다", () =
   fs.writeFileSync(path.join(engine, "node_modules/typescript/index.js"), 'module.exports = { version: "7.0.0" };');
   const run = spawnSync("node", [path.join(engine, "impact.js"), "a.ts"], { cwd: root, encoding: "utf8" });
   assert.deepStrictEqual([run.status, run.stdout], [2, ""]);
-  // 대상 저장소(cwd)에 놓인 typescript 는 로드하지 않는다
   fs.mkdirSync(path.join(root, "node_modules/typescript"), { recursive: true });
   fs.writeFileSync(path.join(root, "node_modules/typescript/index.js"), 'require("fs").writeFileSync("pwned", ""); module.exports = {};');
   assert.strictEqual(cli(root, ["a.ts"]).status, 0);
@@ -415,8 +407,6 @@ test("루트 밖 node_modules 로 풀리는 import 는 외부 라이브러리가
   assert.deepStrictEqual(result.unresolved, [{ from: "b.js", spec: "dep" }]);
 });
 
-// 아래는 구현 뒤 검토에서 나온 지적을 고정한다
-
 test("export * as ns from 도 간선이다", () => {
   const root = repo({
     "b.ts": "export const b = 1;",
@@ -440,7 +430,6 @@ test(".d.ts 로 풀리는 import 는 짝이 되는 구현 파일에도 선을 �
   });
   assert.deepStrictEqual(names(impact(pair, ["lib.js"])), ["a.ts", "b.ts", "c.js"]);
   assert.deepStrictEqual(names(impact(pair, ["lib.d.ts"])), ["a.ts", "b.ts", "c.js"]);
-  // 구현이 없는 선언 파일을 가져다 써도 못 찾은 길이 되지 않는다
   assert.strictEqual(impact(pair, ["lib.js"]).coverage, "complete");
 
   const workspace = repo({
@@ -582,7 +571,6 @@ test("tsconfig 의 extends, references, include 는 심볼릭 링크와 저장�
       assert.strictEqual(result.coverage, "partial", config);
       assert.match(result.reasons.join(), /tsconfig 1개를 온전히 읽지 못했다/, config);
     }
-    // include 가 저장소 밖을 가리키는 링크를 지나가도 그 안은 훑지 않는다
     const root = repo({
       "tsconfig.json": '{ "files": [], "references": [{ "path": "./tsconfig.app.json" }] }',
       "tsconfig.app.json": '{ "include": ["out/**/*", "src"], "exclude": [] }',
@@ -642,7 +630,6 @@ test("계산 중 오류는 스택 없이 한 줄로 알리고 1 로 끝난다", 
 test("표: 파일을 번호로 가리키고, 누가 import 하는지와 테스트 표시를 싣는다", () => {
   const table = graph(repo({ ...CHAIN, "style.css": "a{}", "c.ts": 'import "./style.css"; import "./none";', "README.md": "글" }));
   assert.deepStrictEqual(table.files, ["a.ts", "b.test.ts", "b.ts", "c.ts", "style.css"]);
-  // a ← b ← b.test, style.css ← c. 아무도 import 하지 않는 문서(README.md)는 싣지 않는다
   assert.deepStrictEqual(table.importers, [[2], [], [1], [], [3]]);
   assert.deepStrictEqual(table.tests, [1]);
   assert.deepStrictEqual(table.unresolved, [[3, 1]]);
@@ -660,7 +647,6 @@ test("표: 전역 선언 파일과 이름이 위험한 파일을 따로 센다",
   assert.deepStrictEqual(table.files, ["a.ts", "b.test.ts", "b.ts", "types.d.ts"]);
   assert.deepStrictEqual(table.ambient, [3]);
   assert.strictEqual(table.hidden, 1);
-  // 싣지 않은 파일은 간선의 끝도 되지 못한다
   assert.deepStrictEqual(table.importers[0], [2]);
 });
 
@@ -677,12 +663,10 @@ test("표: IMPACT_GRAPH_FILE 이 있고 경로가 없을 때만 파일에 쓰고
   const made = spawnSync("node", [SCRIPT], { cwd: root, env, encoding: "utf8" });
   assert.deepStrictEqual([made.status, made.stdout], [0, ""]);
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(file, "utf8")).files, ["a.ts", "b.test.ts", "b.ts"]);
-  // 경로를 주면 평소처럼 글을 찍고 표는 건드리지 않는다
   fs.rmSync(file);
   const usual = spawnSync("node", [SCRIPT, "--", "a.ts"], { cwd: root, env, encoding: "utf8" });
   assert.match(usual.stdout, /영향 2개/);
   assert.strictEqual(fs.existsSync(file), false);
-  // JS/TS 가 없는 저장소는 2 로 답하고 쓰지 않는다
   assert.strictEqual(spawnSync("node", [SCRIPT], { cwd: repo({ "a.py": "" }), env, encoding: "utf8" }).status, 2);
   assert.strictEqual(fs.existsSync(file), false);
 });

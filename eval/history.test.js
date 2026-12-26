@@ -1,4 +1,3 @@
-// node --test eval/history.test.js
 const assert = require("node:assert");
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");

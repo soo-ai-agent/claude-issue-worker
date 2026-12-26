@@ -1,12 +1,6 @@
-// Eval 결과(claude plugin eval 의 aggregate-result.json)를 기준별 점수로 줄이고, 앞선 결과와 견준다.
-//   summary <결과 파일>             → 요약 JSON (기준별·사례별 점수, 채점기별 통과율, 스킬의 답, 실패한 채점 사유)
-//   report <요약> [<앞선 요약>]     → 마크다운 보고. 떨어졌으면 종료 코드 1
-//   failures <요약>                 → 실패 로그 마크다운. Claude 에게 스킬을 고치게 할 때 준다
-// 기준은 채점기 이름의 앞부분이다: detect-*, fp-*, evidence-*
 const fs = require("fs");
 
 const CRITERIA = { detect: "결함 탐지", fp: "오탐 없음", evidence: "근거 정확성" };
-// 실패 로그에 넣는 스킬의 답. 기록 브랜치에 쌓이므로 길이를 자른다
 const OUTPUT_MAX_LENGTH = 4000;
 const EXPLANATION_MAX_LENGTH = 1000;
 
@@ -27,13 +21,11 @@ function median(numbers) {
   return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
-// 채점 모델은 같은 답을 세 번 판정한다. 셋이 다 같으면 그 판정은 흔들리지 않은 것이다. regex 채점기는 투표가 없어 뺀다
 function isUnanimous(grader) {
   const votes = grader.judgeVotes;
   return Array.isArray(votes) && votes.length > 1 ? votes.every((vote) => vote === votes[0]) : null;
 }
 
-// 사례 설명과 태그는 prompt.md 머리말에 있다. 결과 파일에는 남지 않아 사례 폴더에서 읽는다
 function frontmatterOf(casesDir, name) {
   const path = casesDir ? `${casesDir}/${name}/prompt.md` : "";
   const text = path && fs.existsSync(path) ? fs.readFileSync(path, "utf8") : "";
@@ -110,7 +102,6 @@ function summarize(result, env) {
       prompt: testCase.promptMarkdown ?? "",
       score: testCase.aggregates?.score ?? 0,
       criteria: scoresByCriterion(graders),
-      // 회차가 실패하면 채점기가 돌지 않으므로 모든 채점과 함께 실행 오류도 없어야 다 통과다
       allPassed: cells.length > 0 && cells.every((cell) => cell.passRate === 1) && runs.every((run) => !run.error),
       graders: cells,
       output: String(firstOutput ?? "").slice(0, OUTPUT_MAX_LENGTH),
@@ -151,12 +142,10 @@ function change(now, before) {
   return points === 0 ? "±0" : `${points > 0 ? "+" : ""}${points}%p`;
 }
 
-// 모델·채점 모델·반복 횟수가 다르면 점수 차이가 스킬 때문인지 알 수 없다
 function sameConditions(now, before) {
   return now.model === before.model && now.judgeModel === before.judgeModel && now.runs === before.runs;
 }
 
-/** 떨어진 기준과 막을 이유를 돌려준다. 이유가 없으면 통과다. */
 function problemsOf(now, before, options) {
   const problems = [];
   if (now.partial) {
@@ -213,7 +202,6 @@ function failures(summary) {
         lines.push(`  - 채점 기준: ${failure.rubric.replace(/\s+/g, " ").trim()}`);
       }
     }
-    // 같은 회차의 답은 한 번만 붙인다
     const outputs = new Map(testCase.failures.filter((failure) => failure.output).map((failure) => [failure.run, failure.output]));
     for (const [run, output] of outputs) {
       lines.push("", `<details><summary>${run}회차 스킬의 답</summary>`, "", "```markdown", output, "```", "", "</details>");

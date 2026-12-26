@@ -1,11 +1,6 @@
-// 작업 공간의 대화 파일(기록 브랜치의 threads/<작업 공간>/<대화>.json)을 읽고 고친다.
-//   history <GitHub contents 응답 파일>  → 앞선 대화를 프롬프트에 넣을 글로
-//   put <응답 파일> <상태> <답> <활동> <커밋 목록>  → 이번 차례를 넣은 PUT 본문
-//   log <stream-json 파일> <GitHub contents 응답 파일>  → 이번 차례의 전체 기록(logs/<작업 공간>/<대화>/<실행>.jsonl)을 올리는 PUT 본문
 const fs = require("fs");
 
 const HISTORY_TURNS = 10;
-// 도구 결과 하나가 기록을 몇 MB 로 키우지 않게 자른다
 const TOOL_RESULT_MAX_LENGTH = 20000;
 const REPLY_MAX_LENGTH = 4000;
 
@@ -99,7 +94,7 @@ function shortenToolResults(line) {
   }
 }
 
-// 기록 파일은 1MB 를 넘으면 content 없이 오므로 sha 만 읽는다
+// GitHub 는 1MB 를 넘는 파일의 content 를 비워 보내므로 sha 만 읽는다
 function readSha(path) {
   try {
     return JSON.parse(fs.readFileSync(path, "utf8")).sha;
