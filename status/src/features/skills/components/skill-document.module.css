@@ -1,0 +1,5 @@
+/* 긴 문서도 읽기 좋은 너비에서 줄을 바꾼다 */
+.body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
