@@ -18,7 +18,7 @@ export function CommentForm({ issue }: { readonly issue: Issue }): JSX.Element {
   const fieldId: string = useId();
   const formRef: RefObject<HTMLFormElement | null> = useRef<HTMLFormElement>(null);
 
-  // 「코멘트 남기기」 버튼으로 왔으면 이 칸까지 내려간다. 스크롤 위치는 React 가 그리지 않는 값이라 ref 로 맞춘다
+  // 코멘트를 적는 답(부탁 카드)으로 왔으면 이 칸까지 내려간다. 스크롤 위치는 React 가 그리지 않는 값이라 ref 로 맞춘다
   useEffect((): void => {
     if (view.askedVisit !== null) {
       formRef.current?.scrollIntoView({ block: "center" });

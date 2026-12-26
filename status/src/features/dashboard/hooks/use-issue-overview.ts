@@ -47,7 +47,7 @@ export function useIssueOverview(issueNumber: number): IssueOverviewView {
   const comments: Comment[] = commentsOfIssueAndPullRequest(detailQuery.data);
   const result: Comment | null = comments.findLast((comment: Comment): boolean => comment.body.startsWith(RESULT_START)) ?? null;
   // 마지막 실행 결과보다 나중에 남은 멈춤 알림만 아직 사람이 볼 일로 친다
-  // 사람이 할 일이 있는 이슈는 머리의 카드(issue-frame)가 무슨 일 / 왜 / 할 일을 이미 보여 주므로 여기서는 뺀다
+  // 사람이 할 일이 있는 이슈는 머리의 카드(issue-frame)가 부탁과 답과 까닭을 이미 보여 주므로 여기서는 뺀다
   const stop: Comment | null = personGuide(state) === null ? comments.findLast(isStopComment) ?? null : null;
   const openStop: Comment | null = stop !== null && (result === null || stop.created_at > result.created_at) ? stop : null;
   return {

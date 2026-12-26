@@ -5,8 +5,8 @@ import { IssueFrame } from "@/features/dashboard/components/issue/issue-frame";
 import { RunChecks } from "@/features/editor/components/run-checks";
 
 // 「테스트와 리뷰 다시 돌리기」 버튼은 editor 기능의 것이다. 이슈 틀(dashboard)에는 화면이 이어 준다
-function renderRerunChecks(pullRequestNumber: number, label: string): ReactNode {
-  return <RunChecks pr={pullRequestNumber} label={label} />;
+function renderRerunChecks(pullRequestNumber: number, label: string, isRecommended: boolean): ReactNode {
+  return <RunChecks pr={pullRequestNumber} label={label} isPrimary={isRecommended} />;
 }
 
 export function IssueLayout(): JSX.Element {

@@ -1,9 +1,12 @@
 import { expect, test } from "vitest";
 
-import { PersonAction, guideOfStopComment, pathOfPersonAction, personGuide, personGuideOfDetail } from "./person";
+import { type PersonGuide, askLineOfStopComment, askText, guideOfStopComment, personGuide, personGuideOfDetail } from "./person";
+import { PersonAction, pathOfPersonAction } from "./person-action";
 import { stageSentence } from "./stage";
 
 import { Stage } from "@/features/dashboard/types/stage";
+import { PersonKind } from "@/features/dashboard/types/person-kind";
+import type { PersonAnswer } from "@/features/dashboard/types/person-answer";
 import type { StageState } from "@/features/dashboard/types/stage-state";
 import { PersonCause } from "@/features/dashboard/types/person-cause";
 import { Progress } from "@/features/dashboard/types/progress";
@@ -22,24 +25,18 @@ const NOT_STARTED: StageState = person(PersonCause.NOT_STARTED);
 const MERGE: StageState = { progress: Progress.WAITING, stage: Stage.MERGE };
 const LIMITED: StageState = { progress: Progress.LIMITED, stage: Stage.WORK };
 
-test("라벨만 아는 화면은 까닭마다 무슨 일, 할 일, 버튼을 같은 표에서 받는다", () => {
-  expect(personGuide(HALTED)).toMatchObject({
-    what: "자동 작업이 멈췄어요.",
-    steps: ["멈춘 이유를 읽어요.", "이슈에 코멘트로 어떻게 할지 알려 줘요. 그러면 일꾼이 다시 시작해요."],
-    actions: [PersonAction.REASON, PersonAction.COMMENT],
-  });
-  expect(personGuide(person(PersonCause.STALE))).toMatchObject({
-    what: "작업이 2시간 넘게 끝나지 않았어요.", actions: [PersonAction.LOGS, PersonAction.COMMENT],
-  });
-  expect(personGuide(NOT_STARTED)?.what).toBe("일꾼이 일을 이어 가지 못하고 있어요.");
-  expect(personGuide(MERGE)).toMatchObject({
-    what: "모든 확인을 통과했어요. 병합만 남았어요.",
-    steps: ["PR 에서 바뀐 내용을 봐요.", "괜찮으면 병합해요."],
-    actions: [PersonAction.MERGE],
-  });
-  expect(personGuide(LIMITED)).toMatchObject({
-    what: "사용량 한도에 걸려 쉬고 있어요.", steps: ["할 일은 없어요. 한도가 풀리면 스스로 이어서 해요."], actions: [],
-  });
+function actionsOf(guide: PersonGuide | null | undefined): PersonAction[] {
+  return (guide?.answers ?? []).map((answer: PersonAnswer): PersonAction => answer.action);
+}
+
+test("라벨만 아는 화면은 까닭마다 부탁, 종류, 답을 같은 표에서 받는다", () => {
+  const halted = personGuide(HALTED);
+  expect(halted).toMatchObject({ kind: PersonKind.ANSWER, what: "자동 작업이 멈췄어요." });
+  expect(halted === null ? "" : askText(halted.ask)).toBe("멈춘 일을 어떻게 이어 갈지 코멘트로 알려 주세요.");
+  expect(personGuide(MERGE)?.kind).toBe(PersonKind.DECIDE);
+  expect(actionsOf(personGuide(MERGE))).toEqual([PersonAction.MERGE, PersonAction.COMMENT]);
+  expect(actionsOf(personGuide(person(PersonCause.STALE)))).toEqual([PersonAction.COMMENT, PersonAction.LOGS]);
+  expect(personGuide(LIMITED)).toMatchObject({ kind: PersonKind.WAIT, answers: [] });
 });
 
 test("사람이 할 일이 없는 상태에는 안내가 없다", () => {
@@ -47,19 +44,39 @@ test("사람이 할 일이 없는 상태에는 안내가 없다", () => {
   expect(personGuide({ progress: Progress.RUNNING, stage: Stage.MERGE, since: "" })).toBeNull();
 });
 
-test("문장에는 괄호 덧말과 라벨 이름이 없고, 할 일은 세 단계를 넘지 않는다", () => {
-  for (const cause of Object.values(PersonCause)) {
-    const guide = personGuide(person(cause));
-    expect(guide?.what).not.toMatch(/[()]|claude-/);
-    expect(guide?.steps.length).toBeGreaterThan(0);
-    expect(guide?.steps.length).toBeLessThanOrEqual(3);
+test.each(Object.values(PersonCause))("까닭 %s 의 부탁은 「~해 주세요」로 끝나고 막연하지 않으며, 답은 2~3개다", (cause: PersonCause) => {
+  const guide = personGuide(cause === PersonCause.LIMIT ? LIMITED : cause === PersonCause.MERGE ? MERGE : person(cause));
+  if (guide === null) {
+    throw new Error("안내가 없어요");
   }
+  const ask: string = askText(guide.ask);
+  expect(ask).toMatch(/주세요\.$/);
+  expect(ask).not.toMatch(/확인해 주세요\.$/);
+  expect(`${ask}${guide.what}`).not.toMatch(/claude-/);
+  expect(guide.answers.length).toBe(guide.kind === PersonKind.WAIT ? 0 : Math.min(3, Math.max(2, guide.answers.length)));
 });
 
-test("목록, 「지금」 줄, 이슈 머리의 한 문장은 표의 「무슨 일」과 같은 말이다", () => {
-  expect(stageSentence(HALTED)).toBe("자동 작업이 멈췄어요.");
-  expect(stageSentence(MERGE)).toBe("모든 확인을 통과했어요. 병합만 남았어요.");
-  expect(stageSentence(LIMITED)).toBe("사용량 한도에 걸려 쉬고 있어요.");
+test("목록, 「지금」 줄의 한 문장은 표의 부탁과 같은 말이다", () => {
+  expect(stageSentence(HALTED)).toBe("멈춘 일을 어떻게 이어 갈지 코멘트로 알려 주세요.");
+  expect(stageSentence(MERGE)).toBe("PR 의 바뀐 내용을 보고, 병합할지 정해 주세요.");
+  expect(stageSentence(LIMITED)).toBe("할 일은 없어요. 사용량 한도가 풀릴 때까지 기다려 주세요.");
+});
+
+test("멈춤 코멘트의 「사람이 할 일」은 한 문장의 부탁일 때만 쓴다", () => {
+  const line = (text: string): string => `⚠️ 멈췄어요.\n\n- **왜**: 까닭\n- **사람이 할 일**: ${text}\n- 로그: x`;
+  expect(askLineOfStopComment(line("화면 쪽 `빌드`가 되는지 직접 돌려 보고, 되면 병합해 주세요."))).toBe("화면 쪽 빌드가 되는지 직접 돌려 보고, 되면 병합해 주세요.");
+  expect(askLineOfStopComment(line("설정(.github/claude.yml)을 이 PR 의 이슈에 코멘트로 알려 주세요."))).toBe("설정(.github/claude.yml)을 이슈에 코멘트로 알려 주세요.");
+  // 예전 코멘트는 할 수 있는 일을 여러 문장으로 늘어놓았다
+  expect(askLineOfStopComment(line("못 한 확인을 직접 해 보고, 괜찮으면 PR 을 병합해 주세요. 더 고칠 것이 있으면 이슈에 코멘트를 남겨 주세요."))).toBeNull();
+  expect(askLineOfStopComment(line("이 이슈에 코멘트를 달면 다음 확인 때 다시 착수해요."))).toBeNull();
+  expect(askLineOfStopComment("⚠️ 멈췄어요.")).toBeNull();
+});
+
+test("결과를 남기지 못해 다시 돌려 달라는 부탁이면 병합이 아니라 다시 돌리기를 추천한다", () => {
+  const stop: Comment = comment("⚠️ 테스트를 끝까지 돌리지 못해 통과인지 알 수 없어요.\n\n- **사람이 할 일**: 대시보드의 이 이슈 화면에서 「테스트와 리뷰 다시 돌리기」를 눌러 주세요.");
+  const guide = personGuideOfDetail(HALTED, [stop])?.guide;
+  expect(actionsOf(guide)).toEqual([PersonAction.RERUN, PersonAction.LOGS]);
+  expect(guide?.ask.target).toBe("「테스트와 리뷰 다시 돌리기」를 눌러 주세요.");
 });
 
 // [엔진이 남기는 첫 줄, 까닭, 화면의 무슨 일]. 예전 문구와 지금 문구를 함께 둔다
@@ -114,7 +131,7 @@ test("이슈 화면은 마지막 멈춤 코멘트로 까닭을 좁히고 그 코
   const stop: Comment = comment("⚠️ 테스터가 통과/실패를 판정하지 못했어요 (판정: BLOCKED). 사람이 확인해 주세요.\n로그: x", "2026-01-01T03:00:00Z");
   const detail = personGuideOfDetail(HALTED, [comment("🤖 Claude 실행 결과 (노드: code):", "2026-01-01T01:00:00Z"), stop]);
   expect(detail?.guide.cause).toBe(PersonCause.TEST_UNKNOWN);
-  expect(detail?.guide.actions).toEqual([PersonAction.TEST, PersonAction.MERGE, PersonAction.COMMENT, PersonAction.RERUN]);
+  expect(actionsOf(detail?.guide)).toEqual([PersonAction.MERGE, PersonAction.COMMENT, PersonAction.RERUN]);
   expect(detail?.why).toBe(stop);
 });
 
@@ -146,11 +163,12 @@ test("병합 대기에는 이유 코멘트가 없고, 한도 대기는 다시 �
   expect(personGuideOfDetail({ progress: Progress.WAITING, stage: Stage.REVIEW }, [limit])).toBeNull();
 });
 
-test("버튼은 이미 있는 화면으로 가고, 다시 돌리기는 가는 곳 없이 버튼으로 그린다", () => {
-  expect(pathOfPersonAction(PersonAction.REASON, 31)).toBe("/issues/31/overview");
+test("답은 이미 있는 화면으로 간다", () => {
   expect(pathOfPersonAction(PersonAction.MERGE, 31)).toBe("/issues/31/pr");
-  expect(pathOfPersonAction(PersonAction.TEST, 31)).toBe("/issues/31/test");
+  expect(pathOfPersonAction(PersonAction.COMMENT, 31)).toBe("/issues/31/overview");
+  expect(pathOfPersonAction(PersonAction.RERUN, 31)).toBe("/issues/31/overview");
+  expect(pathOfPersonAction(PersonAction.EDIT, 31)).toBe("/issues/31/edit");
+  expect(pathOfPersonAction(PersonAction.CLOSE, 31)).toBe("/issues");
   expect(pathOfPersonAction(PersonAction.LOGS, 31)).toBe("/logs");
   expect(pathOfPersonAction(PersonAction.SETTINGS, 31)).toBe("/tests/settings");
-  expect(pathOfPersonAction(PersonAction.RERUN, 31)).toBeNull();
 });

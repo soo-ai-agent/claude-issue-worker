@@ -3,7 +3,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { type NowLine, nowLines } from "@/features/dashboard/utils/now";
-import type { PersonGuideOfDetail } from "@/features/dashboard/utils/person";
+import { type PersonGuideOfDetail, askText } from "@/features/dashboard/utils/person";
 import { createCards } from "@/features/dashboard/utils/stage";
 import type { Board } from "@/types/board";
 
@@ -26,8 +26,8 @@ export function useNowBar(): NowBarView {
   if (!boardQuery.isSuccess) {
     return { lines: [], moreCount: 0 };
   }
-  // 한 줄이라 좁힌 「무슨 일」 문장만 쓴다
-  const sentences: Map<number, string> = new Map([...persons].map(([number, person]: PersonEntry): [number, string] => [number, person.guide.what]));
+  // 한 줄이라 부탁 문장만 쓴다
+  const sentences: Map<number, string> = new Map([...persons].map(([number, person]: PersonEntry): [number, string] => [number, askText(person.guide.ask)]));
   const lines: NowLine[] = nowLines(createCards(boardQuery.data), boardQuery.data.runs, sentences);
   return { lines: lines.slice(0, MAX_LINES), moreCount: Math.max(0, lines.length - MAX_LINES) };
 }

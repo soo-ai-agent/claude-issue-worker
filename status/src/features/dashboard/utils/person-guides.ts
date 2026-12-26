@@ -17,7 +17,7 @@ export function cardsNeedingComments(cards: readonly IssueCard[]): IssueCard[] {
 }
 
 /**
- * 사람이 할 일이 있는 이슈마다 무슨 일 / 왜 / 할 일을 만듭니다.
+ * 사람이 할 일이 있는 이슈마다 부탁과 답과 까닭을 만듭니다.
  *
  * @param cards - 보드의 카드.
  * @param unknown - 코멘트를 읽어야 까닭을 아는 카드(cardsNeedingComments).

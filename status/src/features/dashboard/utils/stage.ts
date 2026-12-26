@@ -6,7 +6,7 @@ import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import type { StageState } from "@/features/dashboard/types/stage-state";
 import { PersonCause } from "@/features/dashboard/types/person-cause";
 import { Progress } from "@/features/dashboard/types/progress";
-import { type PersonGuide, personGuide } from "@/features/dashboard/utils/person";
+import { type PersonGuide, askText, personGuide } from "@/features/dashboard/utils/person";
 import type { Board } from "@/types/board";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { Issue } from "@/types/github/issue";
@@ -300,10 +300,10 @@ export function stageSentence(state: StageState): string {
   if (state.progress === Progress.RUNNING) {
     return `${MODULE_TEXT[state.stage]} 실행이 도는 중이에요 (${minutesSince(state.since)}분째)`;
   }
-  // 사람이 할 일이 있는 상태는 모든 화면이 같은 말을 쓰게 표(person.ts)의 「무슨 일」 문장을 그대로 쓴다
+  // 사람이 할 일이 있는 상태는 모든 화면이 같은 말을 쓰게 표(person.ts)의 부탁 문장을 그대로 쓴다
   const guide: PersonGuide | null = personGuide(state);
   if (guide !== null) {
-    return guide.what;
+    return askText(guide.ask);
   }
   if (state.stage === Stage.CI) {
     return "리뷰를 통과했어요. CI 와 병합 관문을 기다려요";

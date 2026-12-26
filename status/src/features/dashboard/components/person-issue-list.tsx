@@ -9,7 +9,7 @@ import { type PersonIssueListView, usePersonIssueList } from "@/features/dashboa
 import type { PersonTodoItem } from "@/features/dashboard/types/person-todo-item";
 import styles from "./person-issue-list.module.css";
 
-/** 사람 확인이 필요한 이슈를 모아 보여 줍니다. 이슈마다 무슨 일 / 왜 / 할 일이 있어요. */
+/** 사람 확인이 필요한 이슈를 모아 보여 줍니다. 이슈마다 부탁과 고를 답이 있어요. */
 export function PersonIssueList(): JSX.Element {
   const view: PersonIssueListView = usePersonIssueList();
   if (view.status === "pending") {
