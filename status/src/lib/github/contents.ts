@@ -53,7 +53,13 @@ export function fetchRawText(path: string, ref: string): Promise<string> {
 
 async function readTextFile(request: Promise<FileContent>): Promise<TextFile | null> {
   const file: FileContent | null = await getOrNull(request, [404]);
-  return file === null ? null : { text: readBase64Text(file.content), sha: file.sha };
+  if (file === null) {
+    return null;
+  }
+  // GitHub 는 1MB 를 넘는 파일의 content 를 비워 보내고, 내용은 blob 으로만 준다
+  const isContentMissing: boolean = file.content === "" && file.size !== 0;
+  const { content }: { content: string } = isContentMissing ? await api.get<{ content: string }>(file.git_url) : file;
+  return { text: readBase64Text(content), sha: file.sha };
 }
 
 export async function fetchTextFile(path: string, ref: string | null, repositoryApiUrl: string = ""): Promise<TextFile | null> {
