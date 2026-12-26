@@ -27,7 +27,7 @@ export type IssueOverviewView =
     readonly hasCodeSection: boolean;
   };
 
-function firstLineOfStop(comment: Comment): string {
+function getFirstLineText(comment: Comment): string {
   return (comment.body.split("\n")[0] ?? "").replace(/^(?:⚠️|#|\s)+/u, "");
 }
 
@@ -39,9 +39,9 @@ export function useIssueOverview(issueNumber: number): IssueOverviewView {
   const state: StageState = getDetailStage(detailQuery.data);
   const run: WorkflowRun | null = findUnfinishedRun(detailQuery.data);
   const comments: Comment[] = mergeAllComments(detailQuery.data);
-  const result: Comment | null = comments.findLast((comment: Comment): boolean => comment.body.startsWith(RESULT_START)) ?? null;
-  const stop: Comment | null = findPersonGuide(state) === null ? comments.findLast(isStopComment) ?? null : null;
-  const openStop: Comment | null = stop !== null && (result === null || stop.created_at > result.created_at) ? stop : null;
+  const lastResult: Comment | null = comments.findLast((comment: Comment): boolean => comment.body.startsWith(RESULT_START)) ?? null;
+  const lastStop: Comment | null = findPersonGuide(state) === null ? comments.findLast(isStopComment) ?? null : null;
+  const openStop: Comment | null = lastStop !== null && (lastResult === null || lastStop.created_at > lastResult.created_at) ? lastStop : null;
   return {
     status: "success",
     issue: detailQuery.data.issue,
@@ -49,8 +49,8 @@ export function useIssueOverview(issueNumber: number): IssueOverviewView {
     rounds: countRoundsByStage(comments),
     run: run,
     activity: findRunActivity(comments, run) ?? null,
-    openStopLine: openStop === null ? null : firstLineOfStop(openStop),
-    results: result === null ? [] : [{ ...result, body: result.body.split(CODE_SECTION_START)[0] }],
-    hasCodeSection: result !== null && result.body.includes(CODE_SECTION_START),
+    openStopLine: openStop === null ? null : getFirstLineText(openStop),
+    results: lastResult === null ? [] : [{ ...lastResult, body: lastResult.body.split(CODE_SECTION_START)[0] }],
+    hasCodeSection: lastResult !== null && lastResult.body.includes(CODE_SECTION_START),
   };
 }

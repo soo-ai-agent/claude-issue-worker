@@ -13,7 +13,7 @@ import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { Turn } from "@/types/turn";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 
-const STICK_DISTANCE_PX: number = 80;
+const NEAR_BOTTOM_PX: number = 80;
 const EXAMPLES: readonly string[] = [
   "장바구니에 배송비 넣어 주세요",
   "할인율이 0~100 밖이면 에러 나게 해 주세요",
@@ -31,34 +31,34 @@ export function DraftConversation({ conversation, threadId, onOpenThread, onStar
   const [isAtBottom, setIsAtBottom] = useState<boolean>(true);
   const scrollRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
   const textareaRef: RefObject<HTMLTextAreaElement | null> = useRef<HTMLTextAreaElement>(null);
-  const stickRef: RefObject<boolean> = useRef<boolean>(true);
-  const last: Turn | null = conversation.turnRows.at(-1)?.turn ?? null;
+  const isAtBottomRef: RefObject<boolean> = useRef<boolean>(true);
+  const lastTurn: Turn | null = conversation.turnRows.at(-1)?.turn ?? null;
 
   useLayoutEffect((): void => {
     const scroller: HTMLDivElement | null = scrollRef.current;
-    if (scroller !== null && stickRef.current) {
+    if (scroller !== null && isAtBottomRef.current) {
       scroller.scrollTop = scroller.scrollHeight;
     }
-  }, [conversation.turnRows.length, last?.state, last?.activity, conversation.waitingPrompt, conversation.runsWithoutReply.length]);
+  }, [conversation.turnRows.length, lastTurn?.state, lastTurn?.activity, conversation.waitingPrompt, conversation.runsWithoutReply.length]);
 
-  function followScroll(): void {
+  function saveIsAtBottom(): void {
     const scroller: HTMLDivElement | null = scrollRef.current;
     if (scroller === null) {
       return;
     }
-    stickRef.current = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < STICK_DISTANCE_PX;
-    setIsAtBottom(stickRef.current);
+    isAtBottomRef.current = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < NEAR_BOTTOM_PX;
+    setIsAtBottom(isAtBottomRef.current);
   }
 
   function scrollToBottom(): void {
-    stickRef.current = true;
+    isAtBottomRef.current = true;
     setIsAtBottom(true);
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }
 
   function send(): void {
     if (conversation.canSend) {
-      stickRef.current = true;
+      isAtBottomRef.current = true;
       conversation.send();
     }
   }
@@ -74,7 +74,7 @@ export function DraftConversation({ conversation, threadId, onOpenThread, onStar
         <h3>대화</h3>
         {conversation.isEmpty ? null : <Button onClick={onStartThread}>새 대화 시작</Button>}
       </header>
-      <div ref={scrollRef} className={styles.scroll} onScroll={followScroll}>
+      <div ref={scrollRef} className={styles.scroll} onScroll={saveIsAtBottom}>
         {conversation.isEmpty
           ? (
             <div className={styles.empty}>

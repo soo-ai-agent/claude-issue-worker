@@ -21,7 +21,7 @@ export type PersonIssueListView =
 
 export function usePersonIssueList(): PersonIssueListView {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
-  const persons: ReadonlyMap<number, PersonGuideWithReason> = usePersonGuides();
+  const personGuides: ReadonlyMap<number, PersonGuideWithReason> = usePersonGuides();
   if (boardQuery.isPending) {
     return { status: "pending" };
   }
@@ -29,5 +29,5 @@ export function usePersonIssueList(): PersonIssueListView {
     return { status: "error", error: boardQuery.error };
   }
   const cards: IssueCard[] = getCardsNeedingPerson(makeIssueCards(boardQuery.data));
-  return { status: "success", isRefetchError: boardQuery.isRefetchError, isEmpty: cards.length === 0, todos: makePersonTodoItems(cards, persons) };
+  return { status: "success", isRefetchError: boardQuery.isRefetchError, isEmpty: cards.length === 0, todos: makePersonTodoItems(cards, personGuides) };
 }

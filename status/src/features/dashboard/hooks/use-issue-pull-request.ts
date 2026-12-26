@@ -19,7 +19,7 @@ export type IssuePullRequestView =
     readonly detail: IssueDetail;
     readonly pullRequest: PullRequest;
     readonly phase: PullRequestPhase;
-    readonly unreviewed: string | null;
+    readonly unreviewedSha: string | null;
     readonly ciFixComments: readonly Comment[];
     readonly gateComments: readonly Comment[];
   };
@@ -37,7 +37,7 @@ export function useIssuePullRequest(issueNumber: number): IssuePullRequestView {
     detail: detailQuery.data,
     pullRequest: detailQuery.data.pullRequest,
     phase: getPullRequestPhase(detailQuery.data.pullRequest),
-    unreviewed: findUnreviewedSha(detailQuery.data.pullRequest, detailQuery.data.pullRequestComments),
+    unreviewedSha: findUnreviewedSha(detailQuery.data.pullRequest, detailQuery.data.pullRequestComments),
     ciFixComments: detailQuery.data.pullRequestComments.filter((comment: Comment): boolean => comment.body.startsWith(CI_FIX_START)),
     gateComments: detailQuery.data.pullRequestComments.filter((comment: Comment): boolean => comment.body.startsWith(GATE_START)),
   };

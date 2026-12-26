@@ -19,9 +19,9 @@ export function TimelineChart({ events, cards }: { readonly events: readonly Tim
   useEffect((): void => {
     const scroller: HTMLDivElement | null = scrollRef.current;
     if (scroller !== null) {
-      scroller.scrollLeft = Math.max(0, view.lastRatio * scroller.scrollWidth - scroller.clientWidth * 0.75);
+      scroller.scrollLeft = Math.max(0, view.lastEventRatio * scroller.scrollWidth - scroller.clientWidth * 0.75);
     }
-  }, [view.lastRatio, columnCount]);
+  }, [view.lastEventRatio, columnCount]);
 
   const gridStyle: CSSProperties = { "--column-count": columnCount, "--column-width": `${COLUMN_WIDTH_PX}px` } as CSSProperties;
   return (

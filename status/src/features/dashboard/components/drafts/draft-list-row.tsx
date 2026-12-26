@@ -9,7 +9,7 @@ import { fullTimeText, shortTimeText } from "@/utils/time";
 import tableStyles from "@/components/ui/data-table.module.css";
 import styles from "./draft-list.module.css";
 
-const OPEN_TEXT: Partial<Record<DraftState, string>> = {
+const OPEN_LINK_TEXT: Partial<Record<DraftState, string>> = {
   [DraftState.HAS_ISSUE]: "대화 보기",
   [DraftState.READY]: "이어서 맡기기",
 };
@@ -44,7 +44,7 @@ export function DraftListRow({ summary, isSelected, onToggle }: DraftListRowProp
       <td>
         <div className={tableStyles.actions}>
           {summary.issueNumber === null ? null : <Link to={issuePath(summary.issueNumber, "overview")}>#{summary.issueNumber} 보기</Link>}
-          <Link to={getDraftThreadPath(summary.id)}>{OPEN_TEXT[summary.state] ?? "이어 하기"}</Link>
+          <Link to={getDraftThreadPath(summary.id)}>{OPEN_LINK_TEXT[summary.state] ?? "이어 하기"}</Link>
         </div>
       </td>
     </tr>

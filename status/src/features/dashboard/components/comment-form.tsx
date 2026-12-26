@@ -14,10 +14,10 @@ export function CommentForm({ issue }: { readonly issue: Issue }): JSX.Element {
   const formRef: RefObject<HTMLFormElement | null> = useRef<HTMLFormElement>(null);
 
   useEffect((): void => {
-    if (view.askedVisit !== null) {
+    if (view.scrollRequestKey !== null) {
       formRef.current?.scrollIntoView({ block: "center" });
     }
-  }, [view.askedVisit]);
+  }, [view.scrollRequestKey]);
 
   if (issue.state !== "open") {
     return <p className={styles.notice}>닫힌 이슈라 여기서는 코멘트를 받지 않아요. 더 할 일이 있으면 새 이슈로 맡겨 주세요.</p>;

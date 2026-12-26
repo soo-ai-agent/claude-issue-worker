@@ -24,23 +24,23 @@ export type HomeBoardView =
     readonly status: "success";
     readonly isRefetchError: boolean;
     readonly headline: HomeHeadline;
-    readonly lastRun: readonly string[] | null;
+    readonly lastRunParts: readonly string[] | null;
     readonly isAutomationOn: boolean | null;
     readonly todos: readonly PersonTodoItem[];
     readonly stageCounts: readonly StageCount[];
-    readonly active: readonly IssueCard[];
-    readonly queue: readonly IssueCard[];
-    readonly done: readonly IssueCard[];
+    readonly activeCards: readonly IssueCard[];
+    readonly waitingCards: readonly IssueCard[];
+    readonly doneCards: readonly IssueCard[];
   };
 
-function cardsOfStages(cards: readonly IssueCard[], stages: readonly Stage[]): IssueCard[] {
+function filterCardsByStage(cards: readonly IssueCard[], stages: readonly Stage[]): IssueCard[] {
   return cards.filter((card: IssueCard): boolean => stages.includes(card.state.stage));
 }
 
 export function useHomeBoard(): HomeBoardView {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
   const workflowQuery: UseQueryResult<Workflow, Error> = useGetDispatchWorkflow();
-  const persons: ReadonlyMap<number, PersonGuideWithReason> = usePersonGuides();
+  const personGuides: ReadonlyMap<number, PersonGuideWithReason> = usePersonGuides();
   if (boardQuery.isPending) {
     return { status: "pending" };
   }
@@ -49,17 +49,17 @@ export function useHomeBoard(): HomeBoardView {
   }
   const cards: IssueCard[] = makeIssueCards(boardQuery.data);
   const isAutomationOn: boolean | null = workflowQuery.isSuccess ? workflowQuery.data.state === "active" : null;
-  const idle: NowLine | null = makeNowLines(cards, boardQuery.data.runs).find((line: NowLine): boolean => line.issueNumber === null) ?? null;
+  const idleLine: NowLine | null = makeNowLines(cards, boardQuery.data.runs).find((line: NowLine): boolean => line.issueNumber === null) ?? null;
   return {
     status: "success",
     isRefetchError: boardQuery.isRefetchError,
     headline: makeHomeHeadline(cards, isAutomationOn),
-    lastRun: idle?.lastRunTexts ?? null,
+    lastRunParts: idleLine?.lastRunTexts ?? null,
     isAutomationOn: isAutomationOn,
-    todos: makePersonTodoItems(cardsOfStages(cards, [Stage.PERSON, Stage.MERGE]), persons),
+    todos: makePersonTodoItems(filterCardsByStage(cards, [Stage.PERSON, Stage.MERGE]), personGuides),
     stageCounts: countIssuesByStage(cards),
-    active: cardsOfStages(cards, ACTIVE_STAGES),
-    queue: cardsOfStages(cards, [Stage.QUEUE]),
-    done: cardsOfStages(cards, [Stage.CLOSED]).slice(0, RECENT_DONE_COUNT),
+    activeCards: filterCardsByStage(cards, ACTIVE_STAGES),
+    waitingCards: filterCardsByStage(cards, [Stage.QUEUE]),
+    doneCards: filterCardsByStage(cards, [Stage.CLOSED]).slice(0, RECENT_DONE_COUNT),
   };
 }

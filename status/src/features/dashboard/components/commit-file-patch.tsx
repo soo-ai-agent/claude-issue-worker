@@ -37,7 +37,7 @@ export function CommitFilePatch({ detail, commit, file, range, onRangeChange }: 
     <SelectableCode
       detail={detail}
       path={file.filename}
-      base={commit.sha.slice(0, 7)}
+      codeVersion={commit.sha.slice(0, 7)}
       rows={readPatchRows(file.patch)}
       label={`${file.filename} 바뀐 줄`}
       range={range}

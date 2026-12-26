@@ -13,9 +13,9 @@ type DraftThreadsQuery = Query<readonly Thread[], Error, readonly Thread[], Retu
 export function useGetDraftThreads(): UseQueryResult<readonly Thread[], Error> {
   const runsQuery: UseQueryResult<readonly WorkflowRun[], Error> = useGetWorkspaceRuns();
 
-  function interval(query: DraftThreadsQuery): number {
+  function getInterval(query: DraftThreadsQuery): number {
     return hasAnsweringDraft(query.state.data ?? [], runsQuery.data ?? [], Date.now()) ? RUNNING_INTERVAL_MS : RELOAD_INTERVAL_MS;
   }
 
-  return useQuery({ ...threadsOptions(ISSUE_DRAFT_WORKSPACE), refetchInterval: interval });
+  return useQuery({ ...threadsOptions(ISSUE_DRAFT_WORKSPACE), refetchInterval: getInterval });
 }

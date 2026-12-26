@@ -9,8 +9,8 @@ export function IssueDraft(): JSX.Element {
     <IssueDraftChat
       key={view.threadId}
       threadId={view.threadId}
-      isSaved={view.isSaved}
-      onStarted={view.keepThread}
+      isThreadInUrl={view.isThreadInUrl}
+      onStarted={view.saveThreadToUrl}
       onOpenThread={view.openThread}
       onStartThread={view.startThread}
     />

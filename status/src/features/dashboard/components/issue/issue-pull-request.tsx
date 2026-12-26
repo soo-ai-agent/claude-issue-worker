@@ -13,7 +13,7 @@ import { StatusTone } from "@/types/status-tone";
 import { fullTimeText, shortTimeText } from "@/utils/time";
 import styles from "./issue-pull-request.module.css";
 
-interface EmptyCopy {
+interface EmptyText {
   readonly title: string;
   readonly description?: string;
 }
@@ -23,13 +23,13 @@ interface PhaseBadge {
   readonly label: string;
 }
 
-const CI_FIX_EMPTY: Record<PullRequestPhase, EmptyCopy> = {
+const CI_FIX_EMPTY_TEXT: Record<PullRequestPhase, EmptyText> = {
   [PullRequestPhase.OPEN]: { title: "CI 실패로 고친 기록이 없어요." },
   [PullRequestPhase.MERGED]: { title: "CI 실패로 고친 기록이 없어요." },
   [PullRequestPhase.CLOSED]: { title: "CI 실패로 고친 기록 없이 닫힌 PR 이에요." },
 };
 
-const GATE_EMPTY: Record<PullRequestPhase, EmptyCopy> = {
+const GATE_EMPTY_TEXT: Record<PullRequestPhase, EmptyText> = {
   [PullRequestPhase.OPEN]: { title: "아직 관문을 보지 않았어요.", description: "리뷰를 통과하고 CI 가 끝나면 살펴봐요." },
   [PullRequestPhase.MERGED]: { title: "관문 기록 없이 병합된 PR 이에요.", description: "관문이 꺼져 있었거나 관문을 보기 전에 병합됐어요." },
   [PullRequestPhase.CLOSED]: { title: "관문 기록 없이 닫힌 PR 이에요." },
@@ -83,9 +83,9 @@ export function IssuePullRequest({ issueNumber, renderUncheckedNotice, renderImp
                 </span>
               )}
           </span>
-          {isOpen ? <div className={styles.action}><MergeButton pullRequest={view.pullRequest} unreviewed={view.unreviewed} /></div> : null}
+          {isOpen ? <div className={styles.action}><MergeButton pullRequest={view.pullRequest} unreviewedSha={view.unreviewedSha} /></div> : null}
         </div>
-        {view.unreviewed === null ? null : <div className={styles.unchecked}>{renderUncheckedNotice(view.detail, view.unreviewed)}</div>}
+        {view.unreviewedSha === null ? null : <div className={styles.unchecked}>{renderUncheckedNotice(view.detail, view.unreviewedSha)}</div>}
       </Section>
       {renderImpact(view.pullRequest.number, view.pullRequest.head.sha, isOpen)}
       <Section card={false} divided title="CI" description="PR 에서 돌린 자동 검사예요.">
@@ -94,8 +94,8 @@ export function IssuePullRequest({ issueNumber, renderUncheckedNotice, renderImp
           <CommentList
             comments={view.ciFixComments}
             compactEmpty
-            emptyTitle={CI_FIX_EMPTY[view.phase].title}
-            emptyDescription={CI_FIX_EMPTY[view.phase].description}
+            emptyTitle={CI_FIX_EMPTY_TEXT[view.phase].title}
+            emptyDescription={CI_FIX_EMPTY_TEXT[view.phase].description}
           />
         </div>
       </Section>
@@ -103,8 +103,8 @@ export function IssuePullRequest({ issueNumber, renderUncheckedNotice, renderImp
         <CommentList
           comments={view.gateComments}
           compactEmpty
-          emptyTitle={GATE_EMPTY[view.phase].title}
-          emptyDescription={GATE_EMPTY[view.phase].description}
+          emptyTitle={GATE_EMPTY_TEXT[view.phase].title}
+          emptyDescription={GATE_EMPTY_TEXT[view.phase].description}
         />
       </Section>
     </>

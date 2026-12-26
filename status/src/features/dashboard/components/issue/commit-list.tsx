@@ -6,7 +6,7 @@ import type { CommitGroupView } from "@/features/dashboard/types/commit-group-vi
 import styles from "@/features/dashboard/components/issue/issue-commits.module.css";
 
 // issue-commits.module.css 의 미디어쿼리와 같은 폭이어야 한다
-const TWO_COLUMNS: string = "(min-width: 1181px)";
+const TWO_COLUMN_QUERY: string = "(min-width: 1181px)";
 
 export interface CommitListProps {
   readonly issueNumber: number;
@@ -17,7 +17,7 @@ export interface CommitListProps {
 export function CommitList({ issueNumber, currentSha, children }: CommitListProps): JSX.Element {
   const view: CommitListView = useCommitList(issueNumber, currentSha);
   const listRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
-  const [isListOpen, setIsListOpen] = useState<boolean>((): boolean => window.matchMedia(TWO_COLUMNS).matches);
+  const [isListOpen, setIsListOpen] = useState<boolean>((): boolean => window.matchMedia(TWO_COLUMN_QUERY).matches);
 
   function changeListOpen(event: SyntheticEvent<HTMLDetailsElement>): void {
     setIsListOpen(event.currentTarget.open);

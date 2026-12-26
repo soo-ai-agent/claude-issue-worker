@@ -15,7 +15,7 @@ export type AutomationPanelView =
   | {
     readonly status: "success";
     readonly isRefetchError: boolean;
-    readonly isActive: boolean;
+    readonly isAutomationOn: boolean;
     readonly dispatchRuns: readonly WorkflowRun[];
     readonly isEnabling: boolean;
     readonly enableError: Error | null;
@@ -56,7 +56,7 @@ export function useAutomationPanel(): AutomationPanelView {
   return {
     status: "success",
     isRefetchError: boardQuery.isRefetchError,
-    isActive: workflowQuery.data.state === "active",
+    isAutomationOn: workflowQuery.data.state === "active",
     dispatchRuns: boardQuery.data.runs.filter(isDispatchRun).slice(0, DISPATCH_RUN_COUNT),
     isEnabling: enabling.isPending,
     enableError: enabling.error,

@@ -23,14 +23,14 @@ export type DraftListView =
     readonly filter: DraftFilter;
     readonly filterCounts: readonly DraftFilterCount[];
     readonly changeFilter: (filter: DraftFilter) => void;
-    readonly shown: readonly DraftSummary[];
+    readonly shownDrafts: readonly DraftSummary[];
     readonly hasNoDrafts: boolean;
     readonly selectedIds: ReadonlySet<string>;
     readonly toggle: (id: string) => void;
     readonly isAllPicked: boolean;
     readonly canPickAll: boolean;
     readonly toggleAll: () => void;
-    readonly picked: readonly DraftSummary[];
+    readonly pickedDrafts: readonly DraftSummary[];
     readonly isRemoving: boolean;
     readonly removeError: Error | null;
     readonly removePicked: (onRemoved: () => void) => void;
@@ -44,7 +44,7 @@ export function useDraftList(): DraftListView {
   const [filter, setFilter] = useState<DraftFilter>(DraftFilter.OPEN);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
 
-  function unselect(id: string): void {
+  function removeSelectedId(id: string): void {
     setSelectedIds((previous: ReadonlySet<string>): ReadonlySet<string> => new Set([...previous].filter((kept: string): boolean => kept !== id)));
   }
 
@@ -52,7 +52,7 @@ export function useDraftList(): DraftListView {
   async function deleteOneByOne(ids: readonly string[]): Promise<void> {
     for (const id of ids) {
       await deleteThread(ISSUE_DRAFT_WORKSPACE, id);
-      unselect(id);
+      removeSelectedId(id);
     }
   }
 
@@ -83,34 +83,34 @@ export function useDraftList(): DraftListView {
     return { status: "error", error: threadsQuery.error };
   }
 
-  const all: DraftSummary[] = makeDraftSummaries(threadsQuery.data, runsQuery.data ?? [], Date.now());
-  const shown: DraftSummary[] = filterDrafts(all, filter);
+  const allDrafts: DraftSummary[] = makeDraftSummaries(threadsQuery.data, runsQuery.data ?? [], Date.now());
+  const shownDrafts: DraftSummary[] = filterDrafts(allDrafts, filter);
   // 답하는 중인 대화는 지워도 실행이 끝날 때 기록을 다시 써서 되살아난다
-  const removable: DraftSummary[] = shown.filter((summary: DraftSummary): boolean => summary.state !== DraftState.ANSWERING);
-  const picked: DraftSummary[] = removable.filter((summary: DraftSummary): boolean => selectedIds.has(summary.id));
-  const isAllPicked: boolean = removable.length > 0 && picked.length === removable.length;
+  const removableDrafts: DraftSummary[] = shownDrafts.filter((summary: DraftSummary): boolean => summary.state !== DraftState.ANSWERING);
+  const pickedDrafts: DraftSummary[] = removableDrafts.filter((summary: DraftSummary): boolean => selectedIds.has(summary.id));
+  const isAllPicked: boolean = removableDrafts.length > 0 && pickedDrafts.length === removableDrafts.length;
 
   const toggleAll: () => void = (): void => {
-    setSelectedIds(isAllPicked ? new Set() : new Set(removable.map((summary: DraftSummary): string => summary.id)));
+    setSelectedIds(isAllPicked ? new Set() : new Set(removableDrafts.map((summary: DraftSummary): string => summary.id)));
   };
   const removePicked: (onRemoved: () => void) => void = (onRemoved: () => void): void => {
-    removal.mutate(picked.map((summary: DraftSummary): string => summary.id), { onSuccess: onRemoved });
+    removal.mutate(pickedDrafts.map((summary: DraftSummary): string => summary.id), { onSuccess: onRemoved });
   };
 
   return {
     status: "success",
     isRefetchError: threadsQuery.isRefetchError,
     filter: filter,
-    filterCounts: Object.values(DraftFilter).map((option: DraftFilter): DraftFilterCount => ({ filter: option, count: filterDrafts(all, option).length })),
+    filterCounts: Object.values(DraftFilter).map((option: DraftFilter): DraftFilterCount => ({ filter: option, count: filterDrafts(allDrafts, option).length })),
     changeFilter: changeFilter,
-    shown: shown,
-    hasNoDrafts: all.length === 0,
+    shownDrafts: shownDrafts,
+    hasNoDrafts: allDrafts.length === 0,
     selectedIds: selectedIds,
     toggle: toggle,
     isAllPicked: isAllPicked,
-    canPickAll: removable.length > 0,
+    canPickAll: removableDrafts.length > 0,
     toggleAll: toggleAll,
-    picked: picked,
+    pickedDrafts: pickedDrafts,
     isRemoving: removal.isPending,
     removeError: removal.error,
     removePicked: removePicked,

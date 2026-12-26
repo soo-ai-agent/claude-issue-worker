@@ -16,7 +16,7 @@ export type IssueCommentsView =
   | { readonly status: "pending" }
   | { readonly status: "success"; readonly issue: Issue; readonly comments: readonly Comment[] };
 
-function commentsOfSource(detail: IssueDetail, source: CommentSource): readonly Comment[] {
+function getCommentsBySource(detail: IssueDetail, source: CommentSource): readonly Comment[] {
   if (source === CommentSource.ISSUE) {
     return detail.comments;
   }
@@ -28,5 +28,5 @@ export function useIssueComments(issueNumber: number, source: CommentSource, isS
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }
-  return { status: "success", issue: detailQuery.data.issue, comments: commentsOfSource(detailQuery.data, source).filter(isShown) };
+  return { status: "success", issue: detailQuery.data.issue, comments: getCommentsBySource(detailQuery.data, source).filter(isShown) };
 }

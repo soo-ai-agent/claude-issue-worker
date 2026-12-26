@@ -22,17 +22,17 @@ export function useIssueRelay(issueNumber: number, logFinder: LogFinder): IssueR
     return { status: "pending" };
   }
   const source: RelaySource = makeRelaySource(detailQuery.data);
-  const logs: Map<number, LogFile> = logFinder.getLatestLogByRun(logsQuery.data?.files ?? []);
+  const logByRunId: Map<number, LogFile> = logFinder.getLatestLogByRun(logsQuery.data?.files ?? []);
 
-  const withLog = (card: RelayCard): RelayCardView => {
+  const addLogToCard = (card: RelayCard): RelayCardView => {
     const body: string | null = source.comments.find((comment: Comment): boolean => comment.html_url === card.url)?.body ?? null;
     const runId: number | null = logFinder.findRunIdInText(body) ?? logFinder.findRunIdInText(card.url) ?? findCardRun(detailQuery.data.runs, card.role, card.time)?.id ?? null;
-    return { card: card, log: runId === null ? null : logs.get(runId) ?? null };
+    return { card: card, log: runId === null ? null : logByRunId.get(runId) ?? null };
   };
 
   return {
     status: "success",
     isClosed: detailQuery.data.issue.state === "closed",
-    rounds: makeRelayRounds(source).map((round: RelayRound): RelayRoundView => ({ round: round.round, cards: round.cards.map(withLog) })),
+    rounds: makeRelayRounds(source).map((round: RelayRound): RelayRoundView => ({ round: round.round, cards: round.cards.map(addLogToCard) })),
   };
 }

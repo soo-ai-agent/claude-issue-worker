@@ -19,14 +19,14 @@ const BODY_MODE_TEXT: Record<BodyMode, string> = {
   [BodyMode.EDIT]: "직접 고치기",
 };
 
-function draftStatusText(editor: DraftEditorView): string {
+function getDraftStatusText(editor: DraftEditorView): string {
   if (editor.receivedAt === null && editor.title === "" && editor.body === "") {
     return "아직 없어요";
   }
   return `완료 기준 ${editor.checklistCount}개${editor.receivedAt === null ? "" : ` · ${shortTimeText(editor.receivedAt)} 받음`}`;
 }
 
-function fileHintText(editor: DraftEditorView): string {
+function getCreateButtonHint(editor: DraftEditorView): string {
   if (editor.isBusy) {
     return "Claude 가 초안을 고치는 중이에요. 답을 받은 뒤 맡길 수 있어요.";
   }
@@ -38,7 +38,7 @@ export function DraftEditor({ editor }: { readonly editor: DraftEditorView }): J
     <section className={styles.panel} aria-label="이슈 초안">
       <header className={styles.panelHead}>
         <h3>이슈 초안</h3>
-        <StatusBadge tone={editor.isReady ? StatusTone.OK : StatusTone.IDLE} label={draftStatusText(editor)} />
+        <StatusBadge tone={editor.isReady ? StatusTone.OK : StatusTone.IDLE} label={getDraftStatusText(editor)} />
       </header>
       <div className={styles.draft}>
         <label className={formStyles.field}>
@@ -72,7 +72,7 @@ export function DraftEditor({ editor }: { readonly editor: DraftEditorView }): J
       </div>
       <footer className={styles.panelFoot}>
         {editor.createdIssue === null
-          ? <span className={styles.hint}>{fileHintText(editor)}</span>
+          ? <span className={styles.hint}>{getCreateButtonHint(editor)}</span>
           : (
             <span className={styles.hint} role="status">
               <Link to={issuePath(editor.createdIssue.number, "overview")}>#<span className="data">{editor.createdIssue.number}</span> 이슈</Link>를 만들었어요.

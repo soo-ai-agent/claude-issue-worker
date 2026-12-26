@@ -6,7 +6,7 @@ export interface CodeRequestSlot {
   readonly detail: IssueDetail;
   readonly path: string;
   readonly range: LineRange;
-  readonly base: string;
+  readonly codeVersion: string;
   readonly lines: readonly string[];
   readonly text: string;
   readonly onTextChange: (text: string) => void;

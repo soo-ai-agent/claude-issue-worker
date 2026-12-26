@@ -132,7 +132,7 @@ export function useFileText(input: FileTextInput): FileTextView {
         detail: input.detail,
         path: input.path,
         range: asking,
-        base: input.codeRef === "HEAD" ? "기본 브랜치" : input.codeRef.slice(0, 7),
+        codeVersion: input.codeRef === "HEAD" ? "기본 브랜치" : input.codeRef.slice(0, 7),
         lines: linesOfRange(lines, asking),
         text: requestText,
         onTextChange: setRequestText,

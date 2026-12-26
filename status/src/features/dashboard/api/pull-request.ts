@@ -12,7 +12,7 @@ const pullRequestQueryKeys = {
   checks: (sha: string) => ["checks", sha] as const,
 };
 
-export function checkOfStatus(status: CommitStatus): CheckRun {
+export function makeCheckFromStatus(status: CommitStatus): CheckRun {
   const isPending: boolean = status.state === "pending";
   return {
     id: status.id,
@@ -26,7 +26,7 @@ export function checkOfStatus(status: CommitStatus): CheckRun {
 async function fetchChecks(sha: string): Promise<readonly CheckRun[]> {
   const listRequest: Promise<CheckRunList> = api.get<CheckRunList>(`/commits/${encodeURIComponent(sha)}/check-runs?per_page=100`);
   const combined: CombinedStatus = await api.get<CombinedStatus>(`/commits/${encodeURIComponent(sha)}/status?per_page=100`);
-  return [...(await listRequest).check_runs, ...combined.statuses.map(checkOfStatus)];
+  return [...(await listRequest).check_runs, ...combined.statuses.map(makeCheckFromStatus)];
 }
 
 export function checksOptions(sha: string) {

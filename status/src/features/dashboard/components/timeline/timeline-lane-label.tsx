@@ -10,11 +10,11 @@ import styles from "./timeline-list.module.css";
 
 export function TimelineLaneLabel({ lane }: { readonly lane: TimelineLane }): JSX.Element {
   if (lane.card === null) {
-    const last: TimelineEvent = lane.events[lane.events.length - 1];
+    const lastEvent: TimelineEvent = lane.events[lane.events.length - 1];
     return (
       <span className={styles.label}>
         <span className={styles.key}>{getLaneName(lane)}</span>
-        <span className={styles.lastText} title={last.text}>{last.text}</span>
+        <span className={styles.lastText} title={lastEvent.text}>{lastEvent.text}</span>
       </span>
     );
   }

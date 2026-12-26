@@ -24,13 +24,13 @@ export function useIssueEditForm(issue: Issue): IssueEditForm {
   const changeIssue: ChangeIssue = useChangeIssue();
   const update: UseMutationResult<Issue, Error, IssueChange> = changeIssue.update;
 
-  function openBody(): void {
+  function openBodyTab(): void {
     void navigate(issuePath(issue.number, "body"));
   }
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    update.mutate({ issueNumber: issue.number, title: title.trim(), body: body }, { onSuccess: openBody });
+    update.mutate({ issueNumber: issue.number, title: title.trim(), body: body }, { onSuccess: openBodyTab });
   }
 
   return {

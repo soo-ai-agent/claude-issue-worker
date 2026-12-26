@@ -13,14 +13,14 @@ const PROGRESS_TEXT: Record<Progress, string> = {
   [Progress.LIMITED]: "한도로 쉼",
 };
 
-function progressText(stage: Stage, state: StageState): string | null {
+function findProgressText(stage: Stage, state: StageState): string | null {
   if (stage !== state.stage || stage === Stage.CLOSED) {
     return null;
   }
   return ` · ${PROGRESS_TEXT[state.progress]}`;
 }
 
-function stepState(stage: Stage, state: StageState): string {
+function getStepState(stage: Stage, state: StageState): string {
   const stageIndex: number = FLOW_STAGES.indexOf(stage);
   const currentIndex: number = FLOW_STAGES.indexOf(state.stage);
   if (stageIndex === currentIndex) {
@@ -39,7 +39,7 @@ export function StageFlow({ state, rounds }: { readonly state: StageState; reado
         <li
           key={stage}
           className={styles.step}
-          data-state={stepState(stage, state)}
+          data-state={getStepState(stage, state)}
           data-progress={state.progress}
           aria-current={stage === state.stage ? "step" : "false"}
         >
@@ -49,7 +49,7 @@ export function StageFlow({ state, rounds }: { readonly state: StageState; reado
             <span className={styles.module}>
               {MODULE_TEXT[stage]}
               {(rounds[stage] ?? 0) > 0 ? <> · <span className="data-muted">{rounds[stage]}회</span></> : null}
-              {progressText(stage, state)}
+              {findProgressText(stage, state)}
             </span>
           </span>
         </li>

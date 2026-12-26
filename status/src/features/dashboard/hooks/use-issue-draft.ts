@@ -5,19 +5,19 @@ import { readDraftThreadId, makeDraftThreadId } from "@/features/dashboard/utils
 
 export interface IssueDraftView {
   readonly threadId: string;
-  readonly isSaved: boolean;
-  readonly keepThread: () => void;
+  readonly isThreadInUrl: boolean;
+  readonly saveThreadToUrl: () => void;
   readonly openThread: (threadId: string) => void;
   readonly startThread: () => void;
 }
 
 export function useIssueDraft(): IssueDraftView {
   const [searchParams, setSearchParams]: ReturnType<typeof useSearchParams> = useSearchParams();
-  const [freshId, setFreshId] = useState<string>((): string => makeDraftThreadId(Date.now()));
-  const savedId: string | null = readDraftThreadId(searchParams.get("thread"));
-  const threadId: string = savedId ?? freshId;
+  const [newThreadId, setNewThreadId] = useState<string>((): string => makeDraftThreadId(Date.now()));
+  const urlThreadId: string | null = readDraftThreadId(searchParams.get("thread"));
+  const threadId: string = urlThreadId ?? newThreadId;
 
-  function keepThread(): void {
+  function saveThreadToUrl(): void {
     setSearchParams({ thread: threadId }, { replace: true });
   }
 
@@ -26,9 +26,9 @@ export function useIssueDraft(): IssueDraftView {
   }
 
   function startThread(): void {
-    setFreshId(makeDraftThreadId(Date.now()));
+    setNewThreadId(makeDraftThreadId(Date.now()));
     setSearchParams({});
   }
 
-  return { threadId: threadId, isSaved: savedId !== null, keepThread: keepThread, openThread: openThread, startThread: startThread };
+  return { threadId: threadId, isThreadInUrl: urlThreadId !== null, saveThreadToUrl: saveThreadToUrl, openThread: openThread, startThread: startThread };
 }

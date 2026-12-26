@@ -10,10 +10,10 @@ import type { Comment } from "@/types/github/comment";
 import styles from "./issue-activity.module.css";
 
 // 엔진은 활동 코멘트의 첫 줄을 「📡 일꾼 활동이에요.」 모양으로 남긴다
-const ROLE_OF_ACTIVITY: RegExp = /^📡\s*(\S+)\s*활동/;
+const ACTIVITY_ROLE_PATTERN: RegExp = /^📡\s*(\S+)\s*활동/;
 
-function labelOfActivity(comment: Comment): string {
-  const match: RegExpExecArray | null = ROLE_OF_ACTIVITY.exec(comment.body);
+function getActivityLabel(comment: Comment): string {
+  const match: RegExpExecArray | null = ACTIVITY_ROLE_PATTERN.exec(comment.body);
   return match === null ? "활동" : `${match[1]} 활동`;
 }
 
@@ -36,7 +36,7 @@ export function IssueActivity({ issueNumber }: { readonly issueNumber: number })
         : null}
       <div className={styles.list}>
         {view.comments.map((comment: Comment): JSX.Element => isActivityComment(comment)
-          ? <LiveActivity key={comment.html_url} comment={comment} run={null} label={labelOfActivity(comment)} />
+          ? <LiveActivity key={comment.html_url} comment={comment} run={null} label={getActivityLabel(comment)} />
           : <CommentCard key={comment.html_url} comment={comment} />)}
       </div>
     </Section>

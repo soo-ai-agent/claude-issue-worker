@@ -29,7 +29,7 @@ export type CommitPageView =
     readonly body: string;
     readonly previous: Commit | null;
     readonly next: Commit | null;
-    readonly files: CommitFilesView;
+    readonly changes: CommitFilesView;
   };
 
 export function useCommitPage(issueNumber: number, sha: string): CommitPageView {
@@ -56,7 +56,7 @@ export function useCommitPage(issueNumber: number, sha: string): CommitPageView 
     body: getBodyWithoutTask(commit.commit.message),
     previous: neighbors.previous ?? null,
     next: neighbors.next ?? null,
-    files: {
+    changes: {
       isPending: filesQuery.isPending,
       error: filesQuery.isError ? filesQuery.error : null,
       files: files,

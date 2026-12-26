@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { findMergeBlock, findReviewedSha, findUnreviewedSha } from "./merge-block";
 
-import { checkOfStatus } from "@/features/dashboard/api/pull-request";
+import { makeCheckFromStatus } from "@/features/dashboard/api/pull-request";
 import type { CheckRun } from "@/types/github/check-run";
 import type { PullRequest } from "@/types/github/pull-request";
 
@@ -38,9 +38,9 @@ test("초안, 충돌, 실패한 검사, 도는 검사, 읽지 못한 검사는 �
 });
 
 test("커밋 상태(statuses)도 검사로 보고 실패나 진행 중이면 병합을 막는다", () => {
-  const failed: CheckRun = checkOfStatus({ id: 2, context: "jenkins", state: "error", target_url: null });
-  const pending: CheckRun = checkOfStatus({ id: 3, context: "vercel", state: "pending", target_url: null });
-  const passed: CheckRun = checkOfStatus({ id: 4, context: "vercel", state: "success", target_url: null });
+  const failed: CheckRun = makeCheckFromStatus({ id: 2, context: "jenkins", state: "error", target_url: null });
+  const pending: CheckRun = makeCheckFromStatus({ id: 3, context: "vercel", state: "pending", target_url: null });
+  const passed: CheckRun = makeCheckFromStatus({ id: 4, context: "vercel", state: "success", target_url: null });
   expect(findMergeBlock(createPullRequest({}), [failed])).toContain("jenkins");
   expect(findMergeBlock(createPullRequest({}), [pending])).toContain("끝나지 않은");
   expect(findMergeBlock(createPullRequest({}), [passed])).toBeNull();

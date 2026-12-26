@@ -17,22 +17,22 @@ const GITHUB_FILES_MAX: number = 300;
 
 export function CommitPage({ issueNumber, sha }: { readonly issueNumber: number; readonly sha: string }): JSX.Element {
   const view: CommitPageView = useCommitPage(issueNumber, sha);
-  const [picked, setPicked] = useState<PickedLines | null>(null);
+  const [pickedLines, setPickedLines] = useState<PickedLines | null>(null);
   const articleRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
   const titleRef: RefObject<HTMLHeadingElement | null> = useRef<HTMLHeadingElement>(null);
-  const shownSha: RefObject<string> = useRef<string>(sha);
+  const shownShaRef: RefObject<string> = useRef<string>(sha);
 
   useEffect((): void => {
-    if (shownSha.current === sha) {
+    if (shownShaRef.current === sha) {
       return;
     }
-    shownSha.current = sha;
+    shownShaRef.current = sha;
     articleRef.current?.scrollIntoView({ block: "start" });
     titleRef.current?.focus({ preventScroll: true });
   }, [sha]);
 
   function changeRange(filename: string, range: LineRange | null): void {
-    setPicked(range === null ? null : { sha: sha, filename: filename, range: range });
+    setPickedLines(range === null ? null : { sha: sha, filename: filename, range: range });
   }
 
   if (view.status === "pending") {
@@ -52,26 +52,26 @@ export function CommitPage({ issueNumber, sha }: { readonly issueNumber: number;
             <code>{sha.slice(0, 7)}</code>
           </a>
           {view.task === null ? null : <span>할 일 <span className="data">{view.task}</span></span>}
-          {view.files.files === null ? null : (
+          {view.changes.files === null ? null : (
             <>
-              <span>파일 <span className="data">{view.files.files.length}</span>개</span>
-              <CommitCounts additions={view.files.additions} deletions={view.files.deletions} />
+              <span>파일 <span className="data">{view.changes.files.length}</span>개</span>
+              <CommitCounts additions={view.changes.additions} deletions={view.changes.deletions} />
             </>
           )}
           <time className="data" dateTime={time} title={fullTimeText(time)}>{shortTimeText(time)}</time>
         </p>
-        {view.files.isBig
+        {view.changes.isBig
           ? <p className={styles.big} role="note">변경이 커요. 할 일을 더 잘게 나눠야 해요.</p>
           : null}
-        {view.files.files?.length === GITHUB_FILES_MAX
+        {view.changes.files?.length === GITHUB_FILES_MAX
           ? <p className={styles.partial} role="note">파일이 많아 처음 {GITHUB_FILES_MAX}개만 보여요. 파일 수와 줄 수도 그만큼만 센 값이에요.</p>
           : null}
       </header>
       {view.body === "" ? null : <p className={styles.body}>{view.body}</p>}
-      {view.files.isPending ? <QueryLoading /> : null}
-      {view.files.error === null ? null : <QueryErrorNotice error={view.files.error} />}
-      {view.files.files?.length === 0 ? <p className={styles.noPatch}>바뀐 파일이 없어요.</p> : null}
-      {view.files.files === null || view.files.files.length === 0
+      {view.changes.isPending ? <QueryLoading /> : null}
+      {view.changes.error === null ? null : <QueryErrorNotice error={view.changes.error} />}
+      {view.changes.files?.length === 0 ? <p className={styles.noPatch}>바뀐 파일이 없어요.</p> : null}
+      {view.changes.files === null || view.changes.files.length === 0
         ? null
         : (
           <p className={styles.howTo}>
@@ -79,13 +79,13 @@ export function CommitPage({ issueNumber, sha }: { readonly issueNumber: number;
             {view.detail.issue.state === "open" ? " 지운 줄은 고를 수 없어요." : null}
           </p>
         )}
-      {view.files.files?.map((file: CommitFile): JSX.Element => (
+      {view.changes.files?.map((file: CommitFile): JSX.Element => (
         <CommitFileCard
           key={file.filename}
           detail={view.detail}
           commit={view.commit}
           file={file}
-          range={picked?.sha === sha && picked.filename === file.filename ? picked.range : null}
+          range={pickedLines?.sha === sha && pickedLines.filename === file.filename ? pickedLines.range : null}
           onRangeChange={changeRange}
         />
       ))}

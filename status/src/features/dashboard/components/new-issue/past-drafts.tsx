@@ -19,14 +19,14 @@ export function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps): 
   if (view.error !== null) {
     return <QueryErrorNotice error={view.error} />;
   }
-  if (view.count === 0) {
+  if (view.totalCount === 0) {
     return <></>;
   }
   return (
     <section className={styles.past} aria-label="이어 할 대화">
       <header className={styles.pastHead}>
         <h4>이어 할 대화</h4>
-        <Link to={DRAFTS_PATH}>모두 보기 ({view.count})</Link>
+        <Link to={DRAFTS_PATH}>모두 보기 ({view.totalCount})</Link>
       </header>
       <ul>
         {view.drafts.map((summary: DraftSummary): JSX.Element => (

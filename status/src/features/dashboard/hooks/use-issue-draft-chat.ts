@@ -22,10 +22,10 @@ import type { Thread } from "@/types/thread";
 import type { Turn } from "@/types/turn";
 import { TurnState } from "@/types/turn-state";
 
-interface Waiting {
+interface SentPrompt {
   readonly prompt: string;
-  readonly turns: number;
-  readonly lost: number;
+  readonly turnCount: number;
+  readonly lostRunCount: number;
 }
 
 export interface IssueDraftChatView {
@@ -33,33 +33,33 @@ export interface IssueDraftChatView {
   readonly editor: DraftEditorView;
 }
 
-export function useIssueDraftChat(threadId: string, isSaved: boolean, onStarted: () => void): IssueDraftChatView {
+export function useIssueDraftChat(threadId: string, isThreadInUrl: boolean, onStarted: () => void): IssueDraftChatView {
   const [message, setMessage] = useState<string>("");
-  const [waiting, setWaiting] = useState<Waiting | null>(null);
+  const [waiting, setWaiting] = useState<SentPrompt | null>(null);
   const [title, setTitle] = useState<string>("");
   const [body, setBody] = useState<string>("");
-  const [appliedRun, setAppliedRun] = useState<number>(0);
+  const [appliedRunId, setAppliedRunId] = useState<number>(0);
   const [bodyMode, setBodyMode] = useState<BodyMode>(BodyMode.PREVIEW);
 
   const sending: UseMutationResult<void, Error, Message> = useSendDraftMessage();
-  const filing: UseMutationResult<Issue, Error, NewIssue> = useFileDraft(threadId);
+  const creation: UseMutationResult<Issue, Error, NewIssue> = useFileDraft(threadId);
   const runsQuery: UseQueryResult<readonly WorkflowRun[], Error> = useGetWorkspaceRuns();
-  const threadQuery: UseQueryResult<Thread | null, Error> = useGetDraftThread(threadId, isSaved || sending.isSuccess || waiting !== null, waiting !== null);
+  const threadQuery: UseQueryResult<Thread | null, Error> = useGetDraftThread(threadId, isThreadInUrl || sending.isSuccess || waiting !== null, waiting !== null);
 
   const turns: readonly Turn[] = threadQuery.data?.turns ?? [];
   const runs: readonly WorkflowRun[] = runsQuery.data ?? [];
   const now: number = Date.now();
   const lostRuns: WorkflowRun[] = getRunsWithoutReply(runs, threadId, turns, now);
   // 그리는 중에 앞 값과 견줘 바꾼다 https://react.dev/reference/react/useState#storing-information-from-previous-renders
-  if (waiting !== null && (turns.length > waiting.turns || lostRuns.length > waiting.lost)) {
+  if (waiting !== null && (turns.length > waiting.turnCount || lostRuns.length > waiting.lostRunCount)) {
     setWaiting(null);
   }
-  const queued: WorkflowRun | null = waiting === null ? findUnfinishedDraftRun(runs, threadId) : null;
-  const isBusy: boolean = waiting !== null || queued !== null || isAnsweringDraft(turns, runs, now);
+  const queuedRun: WorkflowRun | null = waiting === null ? findUnfinishedDraftRun(runs, threadId) : null;
+  const isBusy: boolean = waiting !== null || queuedRun !== null || isAnsweringDraft(turns, runs, now);
 
   const received: ReceivedDraft | null = findLastDraft(turns);
-  if (received !== null && received.runId !== appliedRun) {
-    setAppliedRun(received.runId);
+  if (received !== null && received.runId !== appliedRunId) {
+    setAppliedRunId(received.runId);
     setTitle(received.draft.title);
     setBody(received.draft.body);
     setBodyMode(BodyMode.PREVIEW);
@@ -73,9 +73,9 @@ export function useIssueDraftChat(threadId: string, isSaved: boolean, onStarted:
     }
     const prompt: string = message.trim();
     const draft: IssueDraft = { title: title, body: body };
-    setWaiting({ prompt: prompt, turns: turns.length, lost: lostRuns.length });
+    setWaiting({ prompt: prompt, turnCount: turns.length, lostRunCount: lostRuns.length });
     setMessage("");
-    if (!isSaved) {
+    if (!isThreadInUrl) {
       onStarted();
     }
     sending.mutate({
@@ -96,17 +96,17 @@ export function useIssueDraftChat(threadId: string, isSaved: boolean, onStarted:
     setBodyMode(BodyMode.EDIT);
   }
 
-  function file(): void {
-    filing.mutate({ title: title.trim(), body: body });
+  function createIssue(): void {
+    creation.mutate({ title: title.trim(), body: body });
   }
 
   return {
     conversation: {
       turnRows: turns.map((turn: Turn): DraftTurnRow => ({ turn: turn, isStopped: isStoppedDraftTurn(turn, runs, now) })),
       waitingPrompt: waiting?.prompt ?? null,
-      isQueued: queued !== null && turns.at(-1)?.state !== TurnState.RUNNING,
+      isQueued: queuedRun !== null && turns.at(-1)?.state !== TurnState.RUNNING,
       runsWithoutReply: lostRuns,
-      isEmpty: turns.length === 0 && waiting === null && queued === null && lostRuns.length === 0 && !(isSaved && threadQuery.isPending),
+      isEmpty: turns.length === 0 && waiting === null && queuedRun === null && lostRuns.length === 0 && !(isThreadInUrl && threadQuery.isPending),
       isBusy: isBusy,
       message: message,
       changeMessage: setMessage,
@@ -127,10 +127,10 @@ export function useIssueDraftChat(threadId: string, isSaved: boolean, onStarted:
       checklistCount: checklistCount,
       receivedAt: received?.receivedAt ?? null,
       isBusy: isBusy,
-      isCreatingIssue: filing.isPending,
-      createdIssue: filing.data ?? null,
-      createError: filing.error,
-      createIssue: file,
+      isCreatingIssue: creation.isPending,
+      createdIssue: creation.data ?? null,
+      createError: creation.error,
+      createIssue: createIssue,
     },
   };
 }

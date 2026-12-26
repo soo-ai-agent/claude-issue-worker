@@ -52,8 +52,8 @@ export function DraftList(): JSX.Element {
           ))}
         </div>
         <div className={styles.bulk}>
-          {view.picked.length === 0 ? null : <span className={styles.hint}>{view.picked.length}개 골랐어요</span>}
-          <Button data-variant="danger" disabled={view.picked.length === 0} onClick={(): void => setIsConfirming(true)}>
+          {view.pickedDrafts.length === 0 ? null : <span className={styles.hint}>{view.pickedDrafts.length}개 골랐어요</span>}
+          <Button data-variant="danger" disabled={view.pickedDrafts.length === 0} onClick={(): void => setIsConfirming(true)}>
             고른 대화 지우기
           </Button>
         </div>
@@ -75,12 +75,12 @@ export function DraftList(): JSX.Element {
             </tr>
           </thead>
           <tbody>
-            {view.shown.map((summary: DraftSummary): JSX.Element => (
+            {view.shownDrafts.map((summary: DraftSummary): JSX.Element => (
               <DraftListRow key={summary.id} summary={summary} isSelected={view.selectedIds.has(summary.id)} onToggle={view.toggle} />
             ))}
           </tbody>
         </table>
-        {view.shown.length === 0
+        {view.shownDrafts.length === 0
           ? (
             <div className={tableStyles.empty}>
               {view.hasNoDrafts
@@ -91,7 +91,7 @@ export function DraftList(): JSX.Element {
           : null}
       </div>
       {isConfirming
-        ? <RemoveDraftsDialog drafts={view.picked} isRemoving={view.isRemoving} error={view.removeError} onConfirm={(): void => view.removePicked((): void => setIsConfirming(false))} onClose={closeConfirm} />
+        ? <RemoveDraftsDialog drafts={view.pickedDrafts} isRemoving={view.isRemoving} error={view.removeError} onConfirm={(): void => view.removePicked((): void => setIsConfirming(false))} onClose={closeConfirm} />
         : null}
     </>
   );

@@ -27,7 +27,7 @@ export type IssueListView =
 
 export function useIssueList(): IssueListView {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
-  const persons: ReadonlyMap<number, PersonGuideWithReason> = usePersonGuides();
+  const personGuides: ReadonlyMap<number, PersonGuideWithReason> = usePersonGuides();
   const changeIssue: ChangeIssue = useChangeIssue();
   const closing: UseMutationResult<Issue, Error, number> = changeIssue.close;
 
@@ -45,7 +45,7 @@ export function useIssueList(): IssueListView {
   return {
     status: "success",
     isRefetchError: boardQuery.isRefetchError,
-    rows: cards.map((card: IssueCard): IssueRowView => makeIssueRow(card, persons.get(card.issue.number)?.guide ?? null)),
+    rows: cards.map((card: IssueCard): IssueRowView => makeIssueRow(card, personGuides.get(card.issue.number)?.guide ?? null)),
     loosePullRequests: getPullRequestsWithoutCard(boardQuery.data.pullRequests, cards),
     isClosing: closing.isPending,
     closeError: closing.error,

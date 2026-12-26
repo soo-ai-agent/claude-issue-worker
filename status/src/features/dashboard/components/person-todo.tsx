@@ -15,12 +15,12 @@ export interface PersonTodoProps {
   readonly issueNumber: number;
   readonly head: ReactNode;
   readonly reason: PersonReason | null;
-  readonly why?: Comment | null;
+  readonly reasonComment?: Comment | null;
   readonly children?: ReactNode;
 }
 
-export function PersonTodo({ guide, issueNumber, head, reason, why, children }: PersonTodoProps): JSX.Element {
-  const links: PersonLink[] = makePersonLinks(guide.actions, issueNumber, why);
+export function PersonTodo({ guide, issueNumber, head, reason, reasonComment, children }: PersonTodoProps): JSX.Element {
+  const links: PersonLink[] = makePersonLinks(guide.actions, issueNumber, reasonComment);
   return (
     <div className={styles.todo}>
       <div className={styles.head}>{head}</div>
@@ -28,10 +28,10 @@ export function PersonTodo({ guide, issueNumber, head, reason, why, children }: 
         <span className={styles.label}>무슨 일</span>
         <p className={styles.what}>{guide.whatHappened}</p>
       </div>
-      {reason === null && why == null ? null : (
+      {reason === null && reasonComment == null ? null : (
         <div className={styles.row}>
           <span className={styles.label}>왜</span>
-          {reason !== null ? <PersonWhyView reason={reason} issueNumber={issueNumber} /> : why == null ? null : <CommentCard comment={why} />}
+          {reason !== null ? <PersonWhyView reason={reason} issueNumber={issueNumber} /> : reasonComment == null ? null : <CommentCard comment={reasonComment} />}
         </div>
       )}
       <div className={styles.row}>

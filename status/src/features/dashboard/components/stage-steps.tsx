@@ -8,21 +8,21 @@ import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import styles from "./stage-steps.module.css";
 
 export interface StageStepsProps {
-  readonly counts: readonly StageCount[];
-  readonly current?: Stage;
+  readonly stageCounts: readonly StageCount[];
+  readonly currentStage?: Stage;
 }
 
-export function StageSteps({ counts, current }: StageStepsProps): JSX.Element {
+export function StageSteps({ stageCounts, currentStage }: StageStepsProps): JSX.Element {
   return (
     <nav aria-label="이슈가 지나는 단계">
       <ol className={styles.steps}>
-        {counts.map((stageCount: StageCount): JSX.Element => (
+        {stageCounts.map((stageCount: StageCount): JSX.Element => (
           <li key={stageCount.stage}>
             <Link
               className={styles.step}
               to={issuesFlowStagePath(stageCount.stage)}
               data-busy={stageCount.count > 0}
-              aria-current={stageCount.stage === current ? "page" : undefined}
+              aria-current={stageCount.stage === currentStage ? "page" : undefined}
             >
               <span className={styles.name}>{STAGE_TEXT[stageCount.stage]} </span>
               <span className={styles.count}>{stageCount.count}<span className="sr-only">개</span></span>

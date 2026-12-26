@@ -7,14 +7,14 @@ import styles from "@/features/dashboard/components/new-issue/issue-draft.module
 
 export interface IssueDraftChatProps {
   readonly threadId: string;
-  readonly isSaved: boolean;
+  readonly isThreadInUrl: boolean;
   readonly onStarted: () => void;
   readonly onOpenThread: (threadId: string) => void;
   readonly onStartThread: () => void;
 }
 
-export function IssueDraftChat({ threadId, isSaved, onStarted, onOpenThread, onStartThread }: IssueDraftChatProps): JSX.Element {
-  const view: IssueDraftChatView = useIssueDraftChat(threadId, isSaved, onStarted);
+export function IssueDraftChat({ threadId, isThreadInUrl, onStarted, onOpenThread, onStartThread }: IssueDraftChatProps): JSX.Element {
+  const view: IssueDraftChatView = useIssueDraftChat(threadId, isThreadInUrl, onStarted);
   return (
     <div className={styles.layout}>
       <DraftConversation conversation={view.conversation} threadId={threadId} onOpenThread={onOpenThread} onStartThread={onStartThread} />

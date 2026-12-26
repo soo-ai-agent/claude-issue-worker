@@ -10,8 +10,8 @@ import type { CheckRun } from "@/types/github/check-run";
 import type { PullRequest } from "@/types/github/pull-request";
 
 export interface MergeButtonView {
-  readonly block: string | null;
-  readonly method: string;
+  readonly blockReason: string | null;
+  readonly mergeMethod: string;
   readonly isMerging: boolean;
   readonly mergeError: Error | null;
   readonly merge: (onSettled: () => void) => void;
@@ -21,15 +21,15 @@ export function useMergeButton(pullRequest: PullRequest): MergeButtonView {
   const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
   const mergeMutation: UseMutationResult<void, Error, Merge> = useMergePullRequest();
   const checksQuery: UseQueryResult<readonly CheckRun[], Error> = useGetChecks(pullRequest.head.sha);
-  const method: string = settingsQuery.data?.values.CLAUDE_MERGE_METHOD ?? "merge";
+  const mergeMethod: string = settingsQuery.data?.values.CLAUDE_MERGE_METHOD ?? "merge";
 
   function merge(onSettled: () => void): void {
-    mergeMutation.mutate({ number: pullRequest.number, sha: pullRequest.head.sha, method: method }, { onSettled: onSettled });
+    mergeMutation.mutate({ number: pullRequest.number, sha: pullRequest.head.sha, method: mergeMethod }, { onSettled: onSettled });
   }
 
   return {
-    block: findMergeBlock(pullRequest, checksQuery.data),
-    method: method,
+    blockReason: findMergeBlock(pullRequest, checksQuery.data),
+    mergeMethod: mergeMethod,
     isMerging: mergeMutation.isPending,
     mergeError: mergeMutation.isError ? mergeMutation.error : null,
     merge: merge,

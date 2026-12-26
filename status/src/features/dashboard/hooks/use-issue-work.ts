@@ -22,7 +22,7 @@ export function useIssueWork(issueNumber: number): IssueWorkView {
     return { status: "pending" };
   }
   const state: StageState = getDetailStage(detailQuery.data);
-  const workerIsRunning: boolean = state.progress === Progress.RUNNING && state.stage === Stage.WORK;
+  const isWorkerRunning: boolean = state.progress === Progress.RUNNING && state.stage === Stage.WORK;
   const testRuns: WorkflowRun[] = getIssueTestRuns(detailQuery.data.runs, detailQuery.data.issue.number, getPullRequestNumbers(detailQuery.data.pullRequest));
   const lastPlan: Comment | null = detailQuery.data.comments.findLast(isPlanComment) ?? null;
   const rounds: WorkRound[] = makeWorkRounds(
@@ -30,7 +30,7 @@ export function useIssueWork(issueNumber: number): IssueWorkView {
     lastPlan === null ? [] : readPlanTasks(lastPlan.body),
     detailQuery.data.pullRequestComments,
     testRuns,
-    workerIsRunning,
+    isWorkerRunning,
     lastPlan?.created_at ?? null,
   );
   return { status: "success", isClosed: detailQuery.data.issue.state === "closed", rounds: rounds };

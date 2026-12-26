@@ -6,12 +6,12 @@ import { DraftFilter, type DraftSummary, filterDrafts, makeDraftSummaries } from
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { Thread } from "@/types/thread";
 
-const RECENT_DRAFTS: number = 5;
+const RECENT_DRAFT_COUNT: number = 5;
 
 export interface PastDraftsView {
   readonly error: Error | null;
   readonly drafts: readonly DraftSummary[];
-  readonly count: number;
+  readonly totalCount: number;
 }
 
 export function usePastDrafts(currentThreadId: string): PastDraftsView {
@@ -19,5 +19,5 @@ export function usePastDrafts(currentThreadId: string): PastDraftsView {
   const runsQuery: UseQueryResult<readonly WorkflowRun[], Error> = useGetWorkspaceRuns();
   const drafts: DraftSummary[] = filterDrafts(makeDraftSummaries(threadsQuery.data ?? [], runsQuery.data ?? [], Date.now()), DraftFilter.OPEN)
     .filter((summary: DraftSummary): boolean => summary.id !== currentThreadId);
-  return { error: threadsQuery.error, drafts: drafts.slice(0, RECENT_DRAFTS), count: drafts.length };
+  return { error: threadsQuery.error, drafts: drafts.slice(0, RECENT_DRAFT_COUNT), totalCount: drafts.length };
 }

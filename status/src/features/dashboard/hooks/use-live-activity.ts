@@ -11,10 +11,10 @@ import type { Comment } from "@/types/github/comment";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 
 export interface LiveActivityView {
-  readonly live: Comment | null;
+  readonly latestComment: Comment | null;
   readonly lines: readonly ActivityLineView[];
   readonly secondsAgo: number;
-  readonly logUrl: string | null;
+  readonly liveLogUrl: string | null;
 }
 
 type LineKind = readonly [string, string];
@@ -26,17 +26,17 @@ const LINE_KINDS: readonly LineKind[] = [
   ["💬", "say"],
 ];
 
-function kindOfLine(line: string): string | null {
+function findLineKind(line: string): string | null {
   return LINE_KINDS.find(([mark]: LineKind): boolean => line.startsWith(mark))?.[1] ?? null;
 }
 
 // 엔진은 마지막 줄들만 남기므로, 처음부터 센 번호를 key 로 써야 화면 낭독기가 새 줄만 읽는다
-function keyedLines(comment: Comment): ActivityLineView[] {
+function makeLineViews(comment: Comment): ActivityLineView[] {
   const lines: string[] = getActivityLines(comment);
-  const first: number = (findActivityMark(comment)?.total ?? lines.length) - lines.length;
+  const firstLineNumber: number = (findActivityMark(comment)?.total ?? lines.length) - lines.length;
   return lines.map((line: string, index: number): ActivityLineView => {
     const text: string = removeActivityMarkdown(line);
-    return { lineNumber: first + index, text: text, kind: kindOfLine(text) };
+    return { lineNumber: firstLineNumber + index, text: text, kind: findLineKind(text) };
   });
 }
 
@@ -54,14 +54,14 @@ export function useLiveActivity(comment: Comment | null, run: WorkflowRun | null
     return (): void => window.clearInterval(timer);
   }, [isRunning]);
 
-  const live: Comment | null = commentQuery.data !== undefined && comment !== null
+  const latestComment: Comment | null = commentQuery.data !== undefined && comment !== null
     && commentQuery.data.id === comment.id && commentQuery.data.updated_at > comment.updated_at
     ? commentQuery.data
     : comment;
   return {
-    live: live,
-    lines: live === null ? [] : keyedLines(live),
-    secondsAgo: live === null ? 0 : Math.max(0, Math.round((now - Date.parse(live.updated_at)) / 1000)),
-    logUrl: run === null ? null : jobUrlQuery.data ?? runUrl(run.id),
+    latestComment: latestComment,
+    lines: latestComment === null ? [] : makeLineViews(latestComment),
+    secondsAgo: latestComment === null ? 0 : Math.max(0, Math.round((now - Date.parse(latestComment.updated_at)) / 1000)),
+    liveLogUrl: run === null ? null : jobUrlQuery.data ?? runUrl(run.id),
   };
 }

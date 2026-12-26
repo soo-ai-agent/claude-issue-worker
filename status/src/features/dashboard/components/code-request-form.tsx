@@ -20,7 +20,7 @@ export interface CodeRequestFormProps {
   readonly detail: IssueDetail;
   readonly path: string;
   readonly range: LineRange;
-  readonly base: string;
+  readonly codeVersion: string;
   readonly lines: readonly string[];
   readonly text: string;
   readonly onTextChange: (text: string) => void;
@@ -30,16 +30,16 @@ export interface CodeRequestFormProps {
   readonly onClose: () => void;
 }
 
-export function CodeRequestForm({ detail, path, range, base, lines, text, onTextChange, focus, onGrowUp, onGrowDown, onClose }: CodeRequestFormProps): JSX.Element {
+export function CodeRequestForm({ detail, path, range, codeVersion, lines, text, onTextChange, focus, onGrowUp, onGrowDown, onClose }: CodeRequestFormProps): JSX.Element {
   const issueNumber: number = detail.issue.number;
-  const create: UseMutationResult<Comment, Error, string> = useCreateComment(issueNumber);
+  const creation: UseMutationResult<Comment, Error, string> = useCreateComment(issueNumber);
   const fieldId: string = useId();
   const noticeRef: RefObject<HTMLParagraphElement | null> = useRef<HTMLParagraphElement>(null);
   const fieldRef: RefObject<HTMLTextAreaElement | null> = useRef<HTMLTextAreaElement>(null);
   const upRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
   const downRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
   const excerpt: ShortCode = makeShortCode(lines);
-  const blocked: string | null = findCodeRequestBlock(detail);
+  const blockReason: string | null = findCodeRequestBlock(detail);
 
   // focus 만 바뀌었을 때 포커스를 옮기지 않으려고 가장 최근 값을 ref 로 읽는다
   const focusRef: RefObject<FormFocus> = useRef<FormFocus>(focus);
@@ -47,15 +47,15 @@ export function CodeRequestForm({ detail, path, range, base, lines, text, onText
     focusRef.current = focus;
   });
   useEffect((): void => {
-    const opened: FormFocus = focusRef.current;
-    const grown: HTMLButtonElement | null = opened === "up" ? upRef.current : opened === "down" ? downRef.current : null;
-    (noticeRef.current ?? (grown === null || grown.disabled ? fieldRef.current : grown))?.focus();
-  }, [create.isSuccess]);
+    const openedBy: FormFocus = focusRef.current;
+    const growButton: HTMLButtonElement | null = openedBy === "up" ? upRef.current : openedBy === "down" ? downRef.current : null;
+    (noticeRef.current ?? (growButton === null || growButton.disabled ? fieldRef.current : growButton))?.focus();
+  }, [creation.isSuccess]);
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    create.mutate(
-      buildCodeRequest({ path: path, range: range, baseCommit: base, codeLines: lines, text: text }),
+    creation.mutate(
+      buildCodeRequest({ path: path, range: range, baseCommit: codeVersion, codeLines: lines, text: text }),
       { onSuccess: (): void => onTextChange("") },
     );
   }
@@ -67,7 +67,7 @@ export function CodeRequestForm({ detail, path, range, base, lines, text, onText
   }
 
   const closeButton: JSX.Element = <Button onClick={onClose}>닫기</Button>;
-  if (create.isSuccess) {
+  if (creation.isSuccess) {
     return (
       <div className={styles.box} role="group" aria-label="코드 수정 요청" onKeyDown={closeOnEscape}>
         <p ref={noticeRef} className={styles.sent} tabIndex={-1} role="status">
@@ -81,10 +81,10 @@ export function CodeRequestForm({ detail, path, range, base, lines, text, onText
       </div>
     );
   }
-  if (blocked !== null) {
+  if (blockReason !== null) {
     return (
       <div className={styles.box} role="group" aria-label="코드 수정 요청" onKeyDown={closeOnEscape}>
-        <p ref={noticeRef} className={styles.notice} tabIndex={-1}>{blocked}</p>
+        <p ref={noticeRef} className={styles.notice} tabIndex={-1}>{blockReason}</p>
         <div className={styles.actions}>
           {detail.issue.state === "open" ? null : <Link className="button" to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>}
           {closeButton}
@@ -123,11 +123,11 @@ export function CodeRequestForm({ detail, path, range, base, lines, text, onText
         </p>
         <div className={styles.actions}>
           {closeButton}
-          <Button type="submit" data-variant="primary" disabled={create.isPending || text.trim() === ""}>
-            {create.isPending ? "보내는 중…" : "요청 보내기"}
+          <Button type="submit" data-variant="primary" disabled={creation.isPending || text.trim() === ""}>
+            {creation.isPending ? "보내는 중…" : "요청 보내기"}
           </Button>
         </div>
-        {create.isError ? <QueryErrorNotice error={create.error} /> : null}
+        {creation.isError ? <QueryErrorNotice error={creation.error} /> : null}
       </form>
     </div>
   );

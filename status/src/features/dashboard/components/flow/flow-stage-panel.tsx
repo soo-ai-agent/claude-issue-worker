@@ -26,7 +26,7 @@ export function FlowStagePanel({ stage }: { readonly stage: Stage }): JSX.Elemen
   return (
     <>
       <RefetchFailure isRefetchError={view.isRefetchError} />
-      <StageSteps counts={view.stageCounts} current={stage} />
+      <StageSteps stageCounts={view.stageCounts} currentStage={stage} />
 
       <div className={styles.body}>
         <Section

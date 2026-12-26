@@ -12,7 +12,7 @@ export interface CommentFormView {
   readonly canSubmit: boolean;
   readonly submit: () => void;
   readonly error: Error | null;
-  readonly askedVisit: string | null;
+  readonly scrollRequestKey: string | null;
 }
 
 export function useCommentForm(issueNumber: number): CommentFormView {
@@ -30,6 +30,6 @@ export function useCommentForm(issueNumber: number): CommentFormView {
     canSubmit: !creation.isPending && body.trim() !== "",
     submit: submit,
     error: creation.error,
-    askedVisit: location.state?.toComment === true ? location.key : null,
+    scrollRequestKey: location.state?.toComment === true ? location.key : null,
   };
 }

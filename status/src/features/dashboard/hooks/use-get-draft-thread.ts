@@ -13,9 +13,9 @@ type DraftThreadQuery = Query<Thread | null, Error, Thread | null, ReturnType<ty
 export function useGetDraftThread(threadId: string, isEnabled: boolean, isWaiting: boolean): UseQueryResult<Thread | null, Error> {
   const runsQuery: UseQueryResult<readonly WorkflowRun[], Error> = useGetWorkspaceRuns();
 
-  function interval(query: DraftThreadQuery): number {
+  function getInterval(query: DraftThreadQuery): number {
     return isWaiting || isAnsweringDraft(query.state.data?.turns ?? [], runsQuery.data ?? [], Date.now()) ? LIVE_INTERVAL_MS : RELOAD_INTERVAL_MS;
   }
 
-  return useQuery({ ...draftThreadOptions(threadId), refetchInterval: interval, enabled: isEnabled });
+  return useQuery({ ...draftThreadOptions(threadId), refetchInterval: getInterval, enabled: isEnabled });
 }

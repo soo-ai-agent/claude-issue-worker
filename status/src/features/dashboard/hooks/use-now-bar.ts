@@ -18,11 +18,11 @@ export interface NowBarView {
 
 export function useNowBar(): NowBarView {
   const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
-  const persons: ReadonlyMap<number, PersonGuideWithReason> = usePersonGuides();
+  const personGuides: ReadonlyMap<number, PersonGuideWithReason> = usePersonGuides();
   if (!boardQuery.isSuccess) {
     return { lines: [], moreCount: 0 };
   }
-  const sentences: Map<number, string> = new Map([...persons].map(([number, person]: PersonEntry): [number, string] => [number, person.guide.whatHappened]));
+  const sentences: Map<number, string> = new Map([...personGuides].map(([number, person]: PersonEntry): [number, string] => [number, person.guide.whatHappened]));
   const lines: NowLine[] = makeNowLines(makeIssueCards(boardQuery.data), boardQuery.data.runs, sentences);
   return { lines: lines.slice(0, MAX_LINES), moreCount: Math.max(0, lines.length - MAX_LINES) };
 }

@@ -22,9 +22,9 @@ export function CommitListEntry({ issueNumber, entry, isCurrent, listRef }: Comm
     if (!isCurrent || list === null || link === null) {
       return;
     }
-    const row: DOMRect = link.getBoundingClientRect();
-    const box: DOMRect = list.getBoundingClientRect();
-    list.scrollTop += Math.min(0, row.top - box.top) + Math.max(0, row.bottom - box.bottom);
+    const linkBox: DOMRect = link.getBoundingClientRect();
+    const listBox: DOMRect = list.getBoundingClientRect();
+    list.scrollTop += Math.min(0, linkBox.top - listBox.top) + Math.max(0, linkBox.bottom - listBox.bottom);
   }, [isCurrent, listRef]);
 
   return (

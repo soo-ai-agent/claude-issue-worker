@@ -8,14 +8,14 @@ import { FLOW_STAGES, makeIssueCards } from "@/features/dashboard/utils/stage";
 import type { Board } from "@/types/board";
 
 const RECENT_CLOSED_COUNT: number = 3;
-const COLUMNS: readonly Stage[] = [...FLOW_STAGES.slice(0, -1), Stage.PERSON, Stage.CLOSED];
+const COLUMN_STAGES: readonly Stage[] = [...FLOW_STAGES.slice(0, -1), Stage.PERSON, Stage.CLOSED];
 
 export type FlowBoardView =
   | { readonly status: "pending" }
   | { readonly status: "error"; readonly error: Error }
   | { readonly status: "success"; readonly isRefetchError: boolean; readonly columns: readonly FlowColumnView[] };
 
-function columnOf(stage: Stage, cards: readonly IssueCard[]): FlowColumnView {
+function makeColumn(stage: Stage, cards: readonly IssueCard[]): FlowColumnView {
   const stageCards: IssueCard[] = cards.filter((card: IssueCard): boolean => card.state.stage === stage);
   return { stage: stage, totalCount: stageCards.length, cards: stage === Stage.CLOSED ? stageCards.slice(0, RECENT_CLOSED_COUNT) : stageCards };
 }
@@ -32,6 +32,6 @@ export function useFlowBoard(): FlowBoardView {
   return {
     status: "success",
     isRefetchError: boardQuery.isRefetchError,
-    columns: COLUMNS.map((stage: Stage): FlowColumnView => columnOf(stage, cards)),
+    columns: COLUMN_STAGES.map((stage: Stage): FlowColumnView => makeColumn(stage, cards)),
   };
 }

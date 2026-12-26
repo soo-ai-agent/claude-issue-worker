@@ -26,7 +26,7 @@ interface TabGroup {
   readonly tabs: readonly IssueTab[];
 }
 
-const ISSUE_GROUPS: readonly TabGroup[] = [
+const TAB_GROUPS: readonly TabGroup[] = [
   { label: "개요", tabs: [["overview", "개요"]] },
   { label: "내용", tabs: [["body", "본문"], ["edit", "고치기"], ["plan", "계획"], ["prompt", "지시문"]] },
   { label: "작업", tabs: [["relay", "역할별"], ["work", "작업"], ["commits", "커밋"], ["code", "코드"], ["activity", "활동"]] },
@@ -50,11 +50,11 @@ export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: Is
     return <QueryErrorNotice error={view.error} />;
   }
 
-  const isWide: boolean = tab === "commits";
+  const isCommitTab: boolean = tab === "commits";
   const badge: JSX.Element = <StatusBadge tone={getStageTone(view.state)} label={STAGE_TEXT[view.state.stage]} />;
   const hasTab = (group: TabGroup): boolean => group.tabs.some(([name]: IssueTab): boolean => name === tab);
-  const activeGroup: TabGroup | null = ISSUE_GROUPS.find(hasTab) ?? null;
-  const groupItems: SubMenuItem[] = ISSUE_GROUPS.map((group: TabGroup): SubMenuItem => ({
+  const activeGroup: TabGroup | null = TAB_GROUPS.find(hasTab) ?? null;
+  const groupItems: SubMenuItem[] = TAB_GROUPS.map((group: TabGroup): SubMenuItem => ({
     to: issuePath(issueNumber, group.tabs[0][0]),
     label: group.label,
     isActive: (): boolean => group === activeGroup,
@@ -72,18 +72,18 @@ export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: Is
         </Link>
         <h2><a href={view.detail.issue.html_url}>#{view.detail.issue.number}</a> <span className="data">{view.detail.issue.title}</span></h2>
       </div>
-      {view.person === null || tab !== "overview"
+      {view.personTodo === null || tab !== "overview"
         ? (
           <p className={styles.verdict}>
             {badge}
-            <span>{view.person?.guide.whatHappened ?? view.verdict}</span>
-            {view.person === null ? null : <Link to={issuePath(issueNumber, "overview")}>할 일 보기</Link>}
+            <span>{view.personTodo?.guide.whatHappened ?? view.statusSentence}</span>
+            {view.personTodo === null ? null : <Link to={issuePath(issueNumber, "overview")}>할 일 보기</Link>}
           </p>
         )
         : (
           <section className={styles.person} aria-label="사람이 할 일">
-            <PersonTodo guide={view.person.guide} issueNumber={issueNumber} head={badge} reason={view.person.reason} why={view.person.reasonComment}>
-              {view.openPullRequest !== null && view.person.guide.actions.includes(PersonAction.RERUN) ? renderRerunChecks(view.openPullRequest.number, PERSON_ACTION_TEXT[PersonAction.RERUN]) : null}
+            <PersonTodo guide={view.personTodo.guide} issueNumber={issueNumber} head={badge} reason={view.personTodo.reason} reasonComment={view.personTodo.reasonComment}>
+              {view.openPullRequest !== null && view.personTodo.guide.actions.includes(PersonAction.RERUN) ? renderRerunChecks(view.openPullRequest.number, PERSON_ACTION_TEXT[PersonAction.RERUN]) : null}
             </PersonTodo>
           </section>
         )}
@@ -92,11 +92,11 @@ export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: Is
         {tabItems.length > 1 ? <SubMenu items={tabItems} label={`${activeGroup?.label} 하위 탭`} level={2} /> : null}
       </div>
       <RefetchFailure isRefetchError={view.isRefetchError} />
-      <div className={styles.columns} data-wide={isWide ? "" : undefined}>
+      <div className={styles.columns} data-wide={isCommitTab ? "" : undefined}>
         <div className={styles.main}>
           {children}
         </div>
-        {isWide ? null : (
+        {isCommitTab ? null : (
           <aside className={styles.side}>
             <dl className={styles.facts}>
               {tab === "pr" && view.detail.pullRequest !== null

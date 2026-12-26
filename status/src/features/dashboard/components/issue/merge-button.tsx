@@ -9,19 +9,19 @@ import styles from "@/features/dashboard/components/issue/issue-pull-request.mod
 
 export interface MergeButtonProps {
   readonly pullRequest: PullRequest;
-  readonly unreviewed: string | null;
+  readonly unreviewedSha: string | null;
 }
 
-export function MergeButton({ pullRequest, unreviewed }: MergeButtonProps): JSX.Element {
-  const [isAsking, setIsAsking] = useState<boolean>(false);
+export function MergeButton({ pullRequest, unreviewedSha }: MergeButtonProps): JSX.Element {
+  const [isConfirming, setIsConfirming] = useState<boolean>(false);
   const view: MergeButtonView = useMergeButton(pullRequest);
 
   function openDialog(): void {
-    setIsAsking(true);
+    setIsConfirming(true);
   }
 
   function closeDialog(): void {
-    setIsAsking(false);
+    setIsConfirming(false);
   }
 
   function confirm(): void {
@@ -30,12 +30,12 @@ export function MergeButton({ pullRequest, unreviewed }: MergeButtonProps): JSX.
 
   return (
     <>
-      {view.block !== null ? <span className={styles.block}>{view.block}</span> : null}
-      <Button data-variant="primary" disabled={view.block !== null} onClick={openDialog}>
+      {view.blockReason !== null ? <span className={styles.block}>{view.blockReason}</span> : null}
+      <Button data-variant="primary" disabled={view.blockReason !== null} onClick={openDialog}>
         병합
       </Button>
       {view.mergeError === null ? null : <QueryErrorNotice error={view.mergeError} />}
-      {isAsking
+      {isConfirming
         ? (
           <ConfirmDialog
             title={`PR #${pullRequest.number} 을 병합할까요?`}
@@ -45,10 +45,10 @@ export function MergeButton({ pullRequest, unreviewed }: MergeButtonProps): JSX.
             onClose={closeDialog}
           >
             <p>
-              {pullRequest.head.ref} 의 {pullRequest.head.sha.slice(0, 7)} 를 {pullRequest.base.ref} 에 {view.method} 방식으로 넣어요.
+              {pullRequest.head.ref} 의 {pullRequest.head.sha.slice(0, 7)} 를 {pullRequest.base.ref} 에 {view.mergeMethod} 방식으로 넣어요.
               그사이 새 커밋이 들어왔으면 GitHub 이 거절해요.
             </p>
-            {unreviewed === null
+            {unreviewedSha === null
               ? null
               : (
                 <p>

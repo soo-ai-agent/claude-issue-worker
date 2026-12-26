@@ -16,13 +16,13 @@ export type IssueFrameView =
     readonly status: "success";
     readonly detail: IssueDetail;
     readonly state: StageState;
-    readonly person: PersonGuideWithReason | null;
+    readonly personTodo: PersonGuideWithReason | null;
     readonly openPullRequest: PullRequest | null;
-    readonly verdict: string;
+    readonly statusSentence: string;
     readonly isRefetchError: boolean;
   };
 
-function verdictOfIssue(state: StageState, pullRequest: PullRequest | null): string {
+function getStatusSentence(state: StageState, pullRequest: PullRequest | null): string {
   if (state.stage !== Stage.CLOSED || pullRequest === null) {
     return makeStageSentence(state);
   }
@@ -44,9 +44,9 @@ export function useIssueFrame(issueNumber: number): IssueFrameView {
     status: "success",
     detail: detailQuery.data,
     state: state,
-    person: findGuideWithReason(state, mergeAllComments(detailQuery.data)),
+    personTodo: findGuideWithReason(state, mergeAllComments(detailQuery.data)),
     openPullRequest: detailQuery.data.pullRequest?.state === "open" ? detailQuery.data.pullRequest : null,
-    verdict: verdictOfIssue(state, detailQuery.data.pullRequest),
+    statusSentence: getStatusSentence(state, detailQuery.data.pullRequest),
     isRefetchError: detailQuery.isRefetchError,
   };
 }

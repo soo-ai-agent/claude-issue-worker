@@ -28,7 +28,7 @@ export function useCommitList(issueNumber: number, currentSha: string | null): C
     return { status: "pending" };
   }
 
-  function entryView(entry: CommitEntry): CommitEntryView {
+  function makeEntryView(entry: CommitEntry): CommitEntryView {
     const files: readonly CommitFile[] | undefined = queryClient.getQueryData(commitFilesOptions(entry.commit.sha).queryKey);
     return {
       commit: entry.commit,
@@ -43,6 +43,6 @@ export function useCommitList(issueNumber: number, currentSha: string | null): C
     status: "success",
     commitCount: detailQuery.data.commits.length,
     currentOrder: detailQuery.data.commits.findIndex((commit: Commit): boolean => commit.sha === currentSha) + 1,
-    groups: groupCommits(detailQuery.data.commits).map((group: CommitGroup): CommitGroupView => ({ label: group.label, entries: group.entries.map(entryView) })),
+    groups: groupCommits(detailQuery.data.commits).map((group: CommitGroup): CommitGroupView => ({ label: group.label, entries: group.entries.map(makeEntryView) })),
   };
 }
