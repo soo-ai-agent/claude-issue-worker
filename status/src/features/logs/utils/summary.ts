@@ -1,28 +1,26 @@
+import { RoleKey } from "@/config/engine";
 import type { LogFact } from "@/features/logs/types/log-fact";
 import type { LogSummary } from "@/features/logs/types/log-summary";
-import { RoleKey } from "@/config/engine";
+import { CLOSED_TARGET_PATTERN, CREATED_PULL_PATTERN, PASS_COUNT_PATTERN, PUSH_PATTERN, STARTED_ISSUE_PATTERN, TEST_EXIT_CODE_PATTERN, VERDICT_PATTERN, countFindings, countMatches, findLastMatch, findLastValue, getLastLine, hasLine, readCommitTitles, readValues } from "@/features/logs/utils/engine-line";
+import { isPeriodicRole } from "@/features/logs/utils/rows";
 import { StatusTone } from "@/types/status-tone";
 
 type LogDraft = Omit<LogSummary, "fromLog">;
 
-// ponytail: 엔진이 찍는 문구를 찾으므로 엔진의 문구가 바뀌면 요약에서 조용히 빠진다
-function findLastMatch(lines: readonly string[], pattern: RegExp): RegExpExecArray | null {
-  for (let index: number = lines.length - 1; index >= 0; index -= 1) {
-    const match: RegExpExecArray | null = pattern.exec(lines[index]);
-    if (match !== null) {
-      return match;
-    }
-  }
-  return null;
-}
+const PLAN_STAGE_PATTERN: RegExp = /^── (\d+\/\d+ )?계획/;
+const FAIL_COUNT_PATTERN: RegExp = /^ℹ fail (\d+)/;
+const REPORT_COMMIT_PATTERN: RegExp = /^- 커밋: `?([^`]+)`?/;
+const PUSHED_HASH_PATTERN: RegExp = /^\s+[0-9a-f]{7,}\.\.([0-9a-f]{7,})\s/;
+const DISPATCH_TOTAL_PATTERN: RegExp = /^검사 (\d+)건, 착수 (\d+)건, 질문 (\d+)건/;
+const SKIPPED_NOT_ASKED_PATTERN: RegExp = /건너뜀(?! — 완료 기준이 없어 질문)/;
+const CI_RESULT_PATTERN: RegExp = /^PR #(\d+):? CI (\w+)/;
+const WATCH_START_PATTERN: RegExp = /^한도 라벨 (\d+)건, CI 대기\S* (\d+)건을 봐요/;
+const WATCH_ACTION_PATTERN: RegExp = /병합했어요|claude-passed 를 붙여요|고치기 요청|멈춤|다시 돌렸어요|기다려요|다음에 봐요/;
+const WATCH_ACTION_START_PATTERN: RegExp = /^⚠?\s*(PR )?#\d+: /;
+const NOISE_LINE_PATTERN: RegExp = /^(remote:|To https?:\/\/|\s|branch '|✅ 완료|── )/;
 
-function countMatches(lines: readonly string[], pattern: RegExp): number {
-  return lines.filter((line: string): boolean => pattern.test(line)).length;
-}
-
-function getLastLine(lines: readonly string[]): string {
-  return lines.findLast((line: string): boolean => line.trim() !== "")?.trim() ?? "";
-}
+const SHORT_LENGTH: number = 28;
+const MAX_LISTED_COUNT: number = 2;
 
 function makeFact(label: string, value: string, tone: StatusTone): LogFact {
   return { label: label, value: value, tone: tone };
@@ -33,212 +31,310 @@ function makeToolErrorFact(lines: readonly string[]): LogFact {
   return makeFact("도구 오류", `${count}번`, count === 0 ? StatusTone.OK : StatusTone.WAITING);
 }
 
-function makeVerdictFact(lines: readonly string[], goodVerdict: string): LogFact | null {
-  const verdict: string | undefined = findLastMatch(lines, /^VERDICT:\s*(\S+)/)?.[1];
-  if (verdict === undefined) {
-    return null;
+function makeVerdictFacts(verdict: string | null, goodVerdict: string): LogFact[] {
+  if (verdict === null) {
+    return [];
   }
-  return makeFact("판정", verdict, verdict === goodVerdict ? StatusTone.OK : StatusTone.FAILED);
+  return [makeFact("판정", verdict, verdict === goodVerdict ? StatusTone.OK : StatusTone.FAILED)];
 }
 
-export function readCommitTitles(lines: readonly string[]): string[] {
-  // ponytail: 실패한 git commit 도 세어서 커밋 수가 실제보다 많을 수 있다
-  const pushedTitles: string[] = lines.flatMap((line: string): string | [] => /^커밋을 올렸어요: (.+)$/.exec(line)?.[1] ?? []);
-  const claudeTitles: string[] = lines.flatMap((line: string): string | [] => /^→ Bash .*git commit .*-m "([^"]+)/.exec(line)?.[1] ?? []);
-  return claudeTitles.length > pushedTitles.length ? claudeTitles : pushedTitles;
+function makeCommitFact(titles: readonly string[]): LogFact {
+  if (titles.length === 0) {
+    return makeFact("커밋", "없음", StatusTone.IDLE);
+  }
+  return makeFact("커밋", `${titles.length}개 · ${titles[titles.length - 1]}`, StatusTone.OK);
 }
 
-const SHORT_LENGTH: number = 28;
+function joinTexts(texts: readonly string[]): string {
+  return texts.filter((text: string): boolean => text !== "").join(" · ");
+}
+
+function makePlanFact(lines: readonly string[]): LogFact {
+  if (hasLine(lines, /^⚠ 계획을 세우지 못했어요/)) {
+    return makeFact("계획", "못 세움", StatusTone.FAILED);
+  }
+  if (hasLine(lines, PLAN_STAGE_PATTERN)) {
+    return makeFact("계획", "세움", StatusTone.OK);
+  }
+  return makeFact("계획", "없음", StatusTone.IDLE);
+}
+
+function makePullFact(lines: readonly string[]): LogFact {
+  const pullNumber: string | null = findLastValue(lines, CREATED_PULL_PATTERN);
+  if (pullNumber !== null) {
+    return makeFact("PR", `#${pullNumber} 생성`, StatusTone.OK);
+  }
+  if (hasLine(lines, PUSH_PATTERN)) {
+    return makeFact("PR", "기존 PR 갱신", StatusTone.OK);
+  }
+  return makeFact("PR", "없음", StatusTone.IDLE);
+}
+
+function makePushFact(lines: readonly string[]): LogFact {
+  return hasLine(lines, PUSH_PATTERN) ? makeFact("push", "올림", StatusTone.OK) : makeFact("push", "안 함", StatusTone.IDLE);
+}
+
+function getWorkHandoff(lines: readonly string[]): string {
+  if (hasLine(lines, /^테스터를 띄웠어요/)) {
+    return "테스터에게 넘겼어요";
+  }
+  if (hasLine(lines, /^변경 없음|변경 없음 \(/)) {
+    return "변경이 없어 넘기지 않았어요";
+  }
+  // 테스터가 없으면 엔진은 로그에 아무 줄도 남기지 않고 리뷰어를 띄운다
+  if (hasLine(lines, CREATED_PULL_PATTERN) || hasLine(lines, PUSH_PATTERN)) {
+    return "리뷰어에게 넘겼어요";
+  }
+  return getLastLine(lines);
+}
+
+function makeWorkSummary(lines: readonly string[]): LogDraft {
+  return {
+    facts: [makePlanFact(lines), makeCommitFact(readCommitTitles(lines)), makePullFact(lines), makePushFact(lines), makeToolErrorFact(lines)],
+    handoff: getWorkHandoff(lines),
+  };
+}
+
+function makeTestCountFacts(lines: readonly string[]): LogFact[] {
+  const passCount: string | null = findLastValue(lines, PASS_COUNT_PATTERN);
+  const failCount: string | null = findLastValue(lines, FAIL_COUNT_PATTERN);
+  if (passCount === null && failCount === null) {
+    return [];
+  }
+  const hasFailure: boolean = failCount !== null && failCount !== "0";
+  return [makeFact("테스트", `통과 ${passCount ?? "?"} · 실패 ${failCount ?? "?"}`, hasFailure ? StatusTone.FAILED : StatusTone.OK)];
+}
+
+function makeExitCodeFacts(lines: readonly string[]): LogFact[] {
+  const exitCode: string | null = findLastValue(lines, TEST_EXIT_CODE_PATTERN);
+  if (exitCode === null) {
+    return [];
+  }
+  return [makeFact("종료 코드", exitCode, exitCode === "0" ? StatusTone.OK : StatusTone.FAILED)];
+}
+
+function makeTestCommitFact(lines: readonly string[]): LogFact {
+  const commit: string | null = findLastValue(lines, REPORT_COMMIT_PATTERN) ?? findLastValue(lines, PUSHED_HASH_PATTERN);
+  return commit === null ? makeFact("테스트 커밋", "없음", StatusTone.IDLE) : makeFact("테스트 커밋", commit, StatusTone.OK);
+}
+
+function getTestHandoff(lines: readonly string[]): string {
+  if (hasLine(lines, /리뷰어를 띄웠어요/)) {
+    return "리뷰어에게 넘겼어요";
+  }
+  if (hasLine(lines, /^재작업 트리거됨/)) {
+    return "일꾼에게 다시 맡겼어요";
+  }
+  if (hasLine(lines, /^diff 없음/)) {
+    return "diff 가 없어 넘기지 않았어요";
+  }
+  if (hasLine(lines, /^⚠️|재작업을 띄우지 않아요/)) {
+    return "멈췄어요 — 사람이 봐야 해요";
+  }
+  return getLastLine(lines);
+}
+
+function makeTestSummary(lines: readonly string[]): LogDraft {
+  const verdict: string | null = findLastValue(lines, VERDICT_PATTERN);
+  return {
+    facts: [...makeVerdictFacts(verdict, "PASSED"), ...makeTestCountFacts(lines), ...makeExitCodeFacts(lines), makeTestCommitFact(lines)],
+    handoff: getTestHandoff(lines),
+  };
+}
+
+function makeFindingFacts(lines: readonly string[]): LogFact[] {
+  const count: number | null = countFindings(lines);
+  if (count === null) {
+    return [];
+  }
+  return [makeFact("지적", `${count}개`, count === 0 ? StatusTone.OK : StatusTone.WAITING)];
+}
+
+function getReviewHandoff(lines: readonly string[], verdict: string | null): string {
+  if (hasLine(lines, /^재작업 트리거됨/)) {
+    return "일꾼에게 다시 맡겼어요";
+  }
+  if (hasLine(lines, /^⚠️|사람에게 넘김/)) {
+    return "멈췄어요 — 사람이 봐야 해요";
+  }
+  if (verdict === "APPROVED") {
+    return "지켜보기에게 넘겼어요(CI 확인)";
+  }
+  if (hasLine(lines, /^테스터가 먼저 돌아요/)) {
+    return "테스터가 먼저 돌아요";
+  }
+  if (hasLine(lines, /^diff 없음/)) {
+    return "diff 가 없어 넘기지 않았어요";
+  }
+  return getLastLine(lines);
+}
+
+function makeReviewSummary(lines: readonly string[]): LogDraft {
+  const verdict: string | null = findLastValue(lines, VERDICT_PATTERN);
+  return {
+    facts: [...makeVerdictFacts(verdict, "APPROVED"), ...makeFindingFacts(lines)],
+    handoff: getReviewHandoff(lines, verdict),
+  };
+}
+
+function makeStartedText(issueNumbers: readonly string[], startedCount: number): string {
+  if (issueNumbers.length > 0 && issueNumbers.length <= MAX_LISTED_COUNT) {
+    return `이슈 ${issueNumbers.map((issueNumber: string): string => `#${issueNumber}`).join(", ")} 착수`;
+  }
+  return startedCount > 0 ? `착수 ${startedCount}건` : "";
+}
+
+function makeDispatchSummary(lines: readonly string[]): LogDraft {
+  const total: RegExpExecArray | null = findLastMatch(lines, DISPATCH_TOTAL_PATTERN);
+  const startedIssues: string[] = readValues(lines, STARTED_ISSUE_PATTERN);
+  const startedCount: number = total === null ? startedIssues.length : Number(total[2]);
+  const askedCount: number = total === null ? countMatches(lines, /질문했어요/) : Number(total[3]);
+  const skippedCount: number = countMatches(lines, SKIPPED_NOT_ASKED_PATTERN);
+
+  const resultText: string = joinTexts([
+    makeStartedText(startedIssues, startedCount),
+    skippedCount > 0 ? `건너뜀 ${skippedCount}건` : "",
+    askedCount > 0 ? `질문 ${askedCount}건` : "",
+  ]);
+  const hasChecked: boolean = total !== null || hasLine(lines, /이슈 \d+개를 봐요/);
+  const emptyText: string = hasChecked ? "맡을 이슈 없음" : getLastLine(lines);
+  return {
+    facts: [
+      ...(total === null ? [] : [makeFact("검사", `${total[1]}건`, StatusTone.IDLE)]),
+      makeFact("착수", `${startedCount}건`, startedCount > 0 ? StatusTone.OK : StatusTone.IDLE),
+      makeFact("건너뜀", `${skippedCount}건`, StatusTone.IDLE),
+      makeFact("질문", `${askedCount}건`, StatusTone.IDLE),
+    ],
+    handoff: resultText === "" ? emptyText : resultText,
+  };
+}
+
+function readCiResults(lines: readonly string[]): string[] {
+  return lines.flatMap((line: string): string[] => {
+    const match: RegExpExecArray | null = CI_RESULT_PATTERN.exec(line);
+    return match === null ? [] : [`#${match[1]} ${match[2]}`];
+  });
+}
+
+function getCiTone(ciResults: readonly string[]): StatusTone {
+  if (ciResults.some((result: string): boolean => result.endsWith("failure"))) {
+    return StatusTone.FAILED;
+  }
+  return ciResults.every((result: string): boolean => result.endsWith("success")) ? StatusTone.OK : StatusTone.WAITING;
+}
+
+function makeCiFacts(ciResults: readonly string[]): LogFact[] {
+  return ciResults.length === 0 ? [] : [makeFact("CI", ciResults.join(", "), getCiTone(ciResults))];
+}
+
+function makeGateFacts(lines: readonly string[]): LogFact[] {
+  const passedCount: number = countMatches(lines, /관문 ✓/);
+  const failedCount: number = countMatches(lines, /관문 ✗/);
+  if (passedCount + failedCount === 0) {
+    return [];
+  }
+  return [makeFact("관문", `✓ ${passedCount} · ✗ ${failedCount}`, failedCount === 0 ? StatusTone.OK : StatusTone.WAITING)];
+}
+
+function makeActionFact(action: string): LogFact {
+  const isFailed: boolean = /멈춤|못했어요/.test(action);
+  return makeFact("마지막 조치", action.replace(WATCH_ACTION_START_PATTERN, ""), isFailed ? StatusTone.FAILED : StatusTone.OK);
+}
+
+function getActionHandoff(action: string): string {
+  const pullName: string = `PR #${/#(\d+)/.exec(action)?.[1] ?? "?"}`;
+  if (action.includes("병합했어요")) {
+    return `${pullName} 병합함`;
+  }
+  if (action.includes("고치기 요청")) {
+    return `${pullName} → 일꾼에게(CI 고치기)`;
+  }
+  if (action.includes("claude-passed") || action.includes("멈춤")) {
+    return `${pullName} → 사람에게(병합 결정)`;
+  }
+  if (action.includes("다시 돌렸어요")) {
+    return `${pullName} CI 다시 돌림`;
+  }
+  return `${pullName} CI 기다림`;
+}
+
+function getNoActionHandoff(lines: readonly string[], ciResults: readonly string[]): string {
+  if (ciResults.length > 0) {
+    return `CI 확인 · ${ciResults.join(", ")}`;
+  }
+  const start: RegExpExecArray | null = findLastMatch(lines, WATCH_START_PATTERN);
+  if (start === null) {
+    return getLastLine(lines);
+  }
+  const limitCount: string = start[1];
+  const ciCount: string = start[2];
+  return limitCount === "0" && ciCount === "0" ? "CI 대기 없음" : `한도 라벨 ${limitCount}건 · CI 대기 ${ciCount}건`;
+}
+
+function makeWatchSummary(lines: readonly string[]): LogDraft {
+  const ciResults: string[] = readCiResults(lines);
+  const facts: LogFact[] = [...makeCiFacts(ciResults), ...makeGateFacts(lines)];
+  const lastAction: string | null = findLastMatch(lines, WATCH_ACTION_PATTERN)?.input ?? null;
+  if (lastAction === null) {
+    return { facts: facts, handoff: getNoActionHandoff(lines, ciResults) };
+  }
+  return { facts: [...facts, makeActionFact(lastAction)], handoff: getActionHandoff(lastAction) };
+}
+
+function readClosedTexts(lines: readonly string[]): string[] {
+  return lines.flatMap((line: string): string[] => {
+    const match: RegExpExecArray | null = CLOSED_TARGET_PATTERN.exec(line);
+    if (match === null) {
+      return [];
+    }
+    const kindName: string = match[1] === "issue" ? "이슈" : "PR";
+    const resultName: string = match[3] === "닫았어요" ? "닫음" : "지움";
+    return [`${kindName} #${match[2]} ${resultName}`];
+  });
+}
+
+function getCleanupHandoff(lines: readonly string[], closedCount: number): string {
+  const closedTexts: string[] = readClosedTexts(lines);
+  if (closedTexts.length > MAX_LISTED_COUNT) {
+    return `${closedTexts.length}개 정리함`;
+  }
+  if (closedTexts.length > 0) {
+    return joinTexts(closedTexts);
+  }
+  if (closedCount > 0) {
+    return `${closedCount}개 정리함`;
+  }
+  return hasLine(lines, /^⚠/) ? getLastLine(lines) : "정리할 것 없음";
+}
+
+function makeCleanupSummary(lines: readonly string[]): LogDraft {
+  const closedCount: number = countMatches(lines, /닫았어요|지웠어요/);
+  const keptCount: number = countMatches(lines, /그대로 둬요|건너뜀/);
+  const facts: LogFact[] = [
+    makeFact("닫음", `${closedCount}개`, closedCount > 0 ? StatusTone.OK : StatusTone.IDLE),
+    makeFact("그대로 둠", `${keptCount}개`, StatusTone.IDLE),
+  ];
+  return { facts: lines.length === 0 ? [] : facts, handoff: getCleanupHandoff(lines, closedCount) };
+}
 
 function makeShortText(text: string): string {
   const plain: string = text.replace(/[`*#]/g, "").replace(/\s+/g, " ").replace(/…$/, "").trim();
   return plain.length > SHORT_LENGTH ? `${plain.slice(0, SHORT_LENGTH).trimEnd()}…` : plain;
 }
 
-function makeWorkSummary(lines: readonly string[]): LogDraft {
-  const commits: string[] = readCommitTitles(lines);
-  const pullNumber: string | undefined = findLastMatch(lines, /^PR #(\d+) 생성됨/)?.[1];
-  const isPushed: boolean = lines.some((line: string): boolean => /^To https?:\/\//.test(line));
-  const hasPlan: boolean = lines.some((line: string): boolean => /^── (\d+\/\d+ )?계획/.test(line));
-  const isPlanFailed: boolean = lines.some((line: string): boolean => line.startsWith("⚠ 계획을 세우지 못했어요"));
-  const facts: LogFact[] = [
-    makeFact("계획", isPlanFailed ? "못 세움" : hasPlan ? "세움" : "없음", isPlanFailed ? StatusTone.FAILED : hasPlan ? StatusTone.OK : StatusTone.IDLE),
-    makeFact("커밋", commits.length === 0 ? "없음" : `${commits.length}개 · ${commits[commits.length - 1]}`, commits.length === 0 ? StatusTone.IDLE : StatusTone.OK),
-    makeFact("PR", pullNumber !== undefined ? `#${pullNumber} 생성` : isPushed ? "기존 PR 갱신" : "없음", pullNumber !== undefined || isPushed ? StatusTone.OK : StatusTone.IDLE),
-    makeFact("push", isPushed ? "올림" : "안 함", isPushed ? StatusTone.OK : StatusTone.IDLE),
-    makeToolErrorFact(lines),
-  ];
-  let handoff: string = getLastLine(lines);
-  if (lines.some((line: string): boolean => line.startsWith("테스터를 띄웠어요"))) {
-    handoff = "테스터에게 넘겼어요";
-  } else if (lines.some((line: string): boolean => /^변경 없음|변경 없음 \(/.test(line))) {
-    handoff = "변경이 없어 넘기지 않았어요";
-  } else if (pullNumber !== undefined || isPushed) {
-    // 테스터가 없으면 엔진은 로그에 아무 줄도 남기지 않고 리뷰어를 띄운다
-    handoff = "리뷰어에게 넘겼어요";
-  }
-  return { facts: facts, handoff: handoff };
-}
-
-function makeTestSummary(lines: readonly string[]): LogDraft {
-  const passCount: string | undefined = findLastMatch(lines, /^ℹ pass (\d+)/)?.[1];
-  const failCount: string | undefined = findLastMatch(lines, /^ℹ fail (\d+)/)?.[1];
-  const exitCode: string | undefined = findLastMatch(lines, /^테스트 명령 종료 코드: (\d+)/)?.[1];
-  const commit: string | undefined = findLastMatch(lines, /^- 커밋: `?([^`]+)`?/)?.[1]
-    ?? findLastMatch(lines, /^\s+[0-9a-f]{7,}\.\.([0-9a-f]{7,})\s/)?.[1];
-  const facts: LogFact[] = [
-    makeVerdictFact(lines, "PASSED"),
-    passCount === undefined && failCount === undefined
-      ? null
-      : makeFact("테스트", `통과 ${passCount ?? "?"} · 실패 ${failCount ?? "?"}`, failCount !== undefined && failCount !== "0" ? StatusTone.FAILED : StatusTone.OK),
-    exitCode === undefined ? null : makeFact("종료 코드", exitCode, exitCode === "0" ? StatusTone.OK : StatusTone.FAILED),
-    makeFact("테스트 커밋", commit ?? "없음", commit === undefined ? StatusTone.IDLE : StatusTone.OK),
-  ].filter((found: LogFact | null): found is LogFact => found !== null);
-  let handoff: string = getLastLine(lines);
-  if (lines.some((line: string): boolean => line.includes("리뷰어를 띄웠어요"))) {
-    handoff = "리뷰어에게 넘겼어요";
-  } else if (lines.some((line: string): boolean => line.startsWith("재작업 트리거됨"))) {
-    handoff = "일꾼에게 다시 맡겼어요";
-  } else if (lines.some((line: string): boolean => line.startsWith("diff 없음"))) {
-    handoff = "diff 가 없어 넘기지 않았어요";
-  } else if (lines.some((line: string): boolean => /^⚠️|재작업을 띄우지 않아요/.test(line))) {
-    handoff = "멈췄어요 — 사람이 봐야 해요";
-  }
-  return { facts: facts, handoff: handoff };
-}
-
-export function countFindings(lines: readonly string[]): number | null {
-  const start: number = lines.findLastIndex((line: string): boolean => line.trim() === "## 지적");
-  if (start === -1) {
-    return null;
-  }
-  const end: number = lines.findIndex((line: string, index: number): boolean => index > start && line.startsWith("## "));
-  const body: string[] = lines.slice(start + 1, end === -1 ? undefined : end).filter((line: string): boolean => line.trim() !== "");
-  if (body[0]?.trim() === "없음") {
-    return 0;
-  }
-  return body.filter((line: string): boolean => line.startsWith("- ")).length;
-}
-
-function makeReviewSummary(lines: readonly string[]): LogDraft {
-  const verdict: LogFact | null = makeVerdictFact(lines, "APPROVED");
-  const findings: number | null = countFindings(lines);
-  const facts: LogFact[] = [
-    verdict,
-    findings === null ? null : makeFact("지적", `${findings}개`, findings === 0 ? StatusTone.OK : StatusTone.WAITING),
-  ].filter((found: LogFact | null): found is LogFact => found !== null);
-  let handoff: string = getLastLine(lines);
-  if (lines.some((line: string): boolean => line.startsWith("재작업 트리거됨"))) {
-    handoff = "일꾼에게 다시 맡겼어요";
-  } else if (lines.some((line: string): boolean => line.includes("사람에게 넘김") || line.startsWith("⚠️"))) {
-    handoff = "멈췄어요 — 사람이 봐야 해요";
-  } else if (verdict?.value === "APPROVED") {
-    handoff = "지켜보기에게 넘겼어요(CI 확인)";
-  } else if (lines.some((line: string): boolean => line.startsWith("테스터가 먼저 돌아요"))) {
-    handoff = "테스터가 먼저 돌아요";
-  } else if (lines.some((line: string): boolean => line.startsWith("diff 없음"))) {
-    handoff = "diff 가 없어 넘기지 않았어요";
-  }
-  return { facts: facts, handoff: handoff };
-}
-
-function makeDispatchSummary(lines: readonly string[]): LogDraft {
-  const totalMatch: RegExpExecArray | null = findLastMatch(lines, /^검사 (\d+)건, 착수 (\d+)건, 질문 (\d+)건/);
-  const started: string[] = lines.flatMap((line: string): string | [] => /^issue #(\d+):? 착수/.exec(line)?.[1] ?? []);
-  const skippedCount: number = countMatches(lines, /건너뜀(?! — 완료 기준이 없어 질문)/);
-  const startedCount: number = totalMatch === null ? started.length : Number(totalMatch[2]);
-  const askedCount: number = totalMatch === null ? countMatches(lines, /질문했어요/) : Number(totalMatch[3]);
-  const facts: LogFact[] = [
-    ...(totalMatch === null ? [] : [makeFact("검사", `${totalMatch[1]}건`, StatusTone.IDLE)]),
-    makeFact("착수", `${startedCount}건`, startedCount > 0 ? StatusTone.OK : StatusTone.IDLE),
-    makeFact("건너뜀", `${skippedCount}건`, StatusTone.IDLE),
-    makeFact("질문", `${askedCount}건`, StatusTone.IDLE),
-  ];
-  const parts: string[] = [
-    started.length > 0 && started.length <= 2 ? `이슈 ${started.map((number: string): string => `#${number}`).join(", ")} 착수` : startedCount > 0 ? `착수 ${startedCount}건` : "",
-    skippedCount > 0 ? `건너뜀 ${skippedCount}건` : "",
-    askedCount > 0 ? `질문 ${askedCount}건` : "",
-  ].filter((part: string): boolean => part !== "");
-  const handoff: string = parts.length > 0
-    ? parts.join(" · ")
-    : totalMatch !== null || lines.some((line: string): boolean => /이슈 \d+개를 봐요/.test(line)) ? "맡을 이슈 없음" : getLastLine(lines);
-  return { facts: facts, handoff: handoff };
-}
-
-function makeWatchSummary(lines: readonly string[]): LogDraft {
-  const ciResults: string[] = lines.flatMap((line: string): string[] => {
-    const match: RegExpExecArray | null = /^PR #(\d+):? CI (\w+)/.exec(line);
-    return match === null ? [] : [`#${match[1]} ${match[2]}`];
-  });
-  const passedGates: number = countMatches(lines, /관문 ✓/);
-  const failedGates: number = countMatches(lines, /관문 ✗/);
-  const facts: LogFact[] = [
-    ...(ciResults.length === 0 ? [] : [makeFact("CI", ciResults.join(", "), ciResults.some((text: string): boolean => text.endsWith("failure")) ? StatusTone.FAILED : ciResults.every((text: string): boolean => text.endsWith("success")) ? StatusTone.OK : StatusTone.WAITING)]),
-    ...(passedGates + failedGates === 0 ? [] : [makeFact("관문", `✓ ${passedGates} · ✗ ${failedGates}`, failedGates === 0 ? StatusTone.OK : StatusTone.WAITING)]),
-  ];
-  const action: string | undefined = findLastMatch(lines, /(병합했어요|claude-passed 를 붙여요|고치기 요청|멈춤|다시 돌렸어요|기다려요|다음에 봐요)/)?.input;
-  if (action !== undefined) {
-    facts.push(makeFact("마지막 조치", action.replace(/^⚠?\s*(PR )?#\d+: /, ""), /멈춤|못했어요/.test(action) ? StatusTone.FAILED : StatusTone.OK));
-  }
-  const watching: RegExpExecArray | null = findLastMatch(lines, /^한도 라벨 (\d+)건, CI 대기\S* (\d+)건을 봐요/);
-  const pullName: string = action === undefined ? "" : `PR #${/#(\d+)/.exec(action)?.[1] ?? "?"}`;
-  let handoff: string = getLastLine(lines);
-  if (action === undefined) {
-    if (ciResults.length > 0) {
-      handoff = `CI 확인 · ${ciResults.join(", ")}`;
-    } else if (watching !== null) {
-      handoff = watching[1] === "0" && watching[2] === "0" ? "CI 대기 없음" : `한도 라벨 ${watching[1]}건 · CI 대기 ${watching[2]}건`;
-    }
-  } else if (action.includes("병합했어요")) {
-    handoff = `${pullName} 병합함`;
-  } else if (action.includes("고치기 요청")) {
-    handoff = `${pullName} → 일꾼에게(CI 고치기)`;
-  } else if (action.includes("claude-passed") || action.includes("멈춤")) {
-    handoff = `${pullName} → 사람에게(병합 결정)`;
-  } else if (action.includes("다시 돌렸어요")) {
-    handoff = `${pullName} CI 다시 돌림`;
-  } else {
-    handoff = `${pullName} CI 기다림`;
-  }
-  return { facts: facts, handoff: handoff };
-}
-
-function makeCleanupSummary(lines: readonly string[]): LogDraft {
-  const closedCount: number = countMatches(lines, /닫았어요|지웠어요/);
-  const keptCount: number = countMatches(lines, /그대로 둬요|건너뜀/);
-  const facts: LogFact[] = lines.length === 0
-    ? []
-    : [makeFact("닫음", `${closedCount}개`, closedCount > 0 ? StatusTone.OK : StatusTone.IDLE), makeFact("그대로 둠", `${keptCount}개`, StatusTone.IDLE)];
-  const doneTexts: string[] = lines.flatMap((line: string): string[] => {
-    const match: RegExpExecArray | null = /^(issue|PR) #(\d+).*(닫았어요|지웠어요)/.exec(line);
-    return match === null ? [] : [`${match[1] === "issue" ? "이슈" : "PR"} #${match[2]} ${match[3] === "닫았어요" ? "닫음" : "지움"}`];
-  });
-  let handoff: string = "정리할 것 없음";
-  if (doneTexts.length > 0) {
-    handoff = doneTexts.length <= 2 ? doneTexts.join(" · ") : `${doneTexts.length}개 정리함`;
-  } else if (closedCount > 0) {
-    handoff = `${closedCount}개 정리함`;
-  } else if (lines.some((line: string): boolean => line.startsWith("⚠"))) {
-    handoff = getLastLine(lines);
-  }
-  return { facts: facts, handoff: handoff };
-}
-
-const NOISE_LINE_PATTERN: RegExp = /^(remote:|To https?:\/\/|\s|branch '|✅ 완료|── )/;
-
 function makeClaudeSummary(lines: readonly string[]): LogDraft {
-  const commits: string[] = readCommitTitles(lines);
-  const said: string | undefined = findLastMatch(lines, /^💬 (.+)$/)?.[1];
-  const parts: string[] = [commits.length > 0 ? `커밋 ${commits.length}개` : "", said === undefined ? "" : makeShortText(said)]
-    .filter((part: string): boolean => part !== "");
+  const commitTitles: string[] = readCommitTitles(lines);
+  const lastSaidText: string = makeShortText(findLastValue(lines, /^💬 (.+)$/) ?? "");
+  const resultText: string = joinTexts([commitTitles.length > 0 ? `커밋 ${commitTitles.length}개` : "", lastSaidText]);
+  const usefulLines: string[] = lines.filter((line: string): boolean => !NOISE_LINE_PATTERN.test(line));
   return {
     facts: [
       makeFact("Claude 호출", `${countMatches(lines, /^✅ 완료/)}번`, StatusTone.IDLE),
       makeFact("도구 호출", `${countMatches(lines, /^→ /)}번`, StatusTone.IDLE),
-      ...(commits.length === 0 ? [] : [makeFact("커밋", `${commits.length}개 · ${commits[commits.length - 1]}`, StatusTone.OK)]),
+      ...(commitTitles.length === 0 ? [] : [makeCommitFact(commitTitles)]),
       makeToolErrorFact(lines),
     ],
-    handoff: parts.length > 0 ? parts.join(" · ") : getLastLine(lines.filter((line: string): boolean => !NOISE_LINE_PATTERN.test(line))),
+    handoff: resultText === "" ? getLastLine(usefulLines) : resultText,
   };
 }
 
@@ -262,18 +358,14 @@ export function makeLogSummary(role: string, lines: readonly string[]): LogSumma
 }
 
 export function readIssueNumbers(lines: readonly string[]): number[] {
-  const numbers: number[] = lines.flatMap((line: string): number[] => {
-    const found: string | undefined = /건너뜀|그대로 둬요/.test(line) ? undefined : /(?:^issue|이슈) #(\d+)/.exec(line)?.[1];
-    return found === undefined ? [] : [Number(found)];
-  });
+  const handledLines: string[] = lines.filter((line: string): boolean => !/건너뜀|그대로 둬요/.test(line));
+  const numbers: number[] = readValues(handledLines, /(?:^issue|이슈) #(\d+)/).map((value: string): number => Number(value));
   return [...new Set(numbers)].sort((left: number, right: number): number => left - right);
 }
 
-const PERIODIC_ROLE_KEYS: readonly string[] = [RoleKey.DISPATCH, RoleKey.WATCH, RoleKey.CLEANUP];
-
 export function pickSummaryFiles<T extends { readonly role: string }>(files: readonly T[], max: number, periodicMax: number): T[] {
   return [
-    ...files.filter((file: T): boolean => !PERIODIC_ROLE_KEYS.includes(file.role)).slice(0, max),
-    ...files.filter((file: T): boolean => PERIODIC_ROLE_KEYS.includes(file.role)).slice(0, periodicMax),
+    ...files.filter((file: T): boolean => !isPeriodicRole(file.role)).slice(0, max),
+    ...files.filter((file: T): boolean => isPeriodicRole(file.role)).slice(0, periodicMax),
   ];
 }

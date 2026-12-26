@@ -5,9 +5,10 @@ import { StatusTone } from "@/types/status-tone";
 import type { LogHeader } from "@/features/logs/types/log-header";
 
 import { getDoneText } from "./did";
+import { countFindings } from "./engine-line";
 import { makeLogLines } from "./logs";
 import { LineKind, pickLastSections, getLineKind, splitSections } from "./sections";
-import { countFindings, readIssueNumbers, makeLogSummary, pickSummaryFiles } from "./summary";
+import { readIssueNumbers, makeLogSummary, pickSummaryFiles } from "./summary";
 
 const WORK: string[] = [
   "공유 스킬을 이었어요(soo-ai-agent/agent-skills@f21d7ef): agentic-coding",
