@@ -4,7 +4,7 @@ import { compareLines } from "@/features/editor/utils/line-diff";
 
 export type LineStamp = LineChange | "editing" | null;
 
-export const TONE_MAX: number = 4;
+const TONE_MAX: number = 4;
 
 export function makeChangesByLine(ranges: readonly LineHistoryRange[], lineCount: number): (LineChange | undefined)[] {
   const changes: (LineChange | undefined)[] = [];
@@ -20,23 +20,39 @@ export function makeLineStamps(originalLines: readonly string[], changes: readon
   const stamps: LineStamp[] = [];
   let originalLine: number = 1;
   for (const line of compareLines(originalLines, currentLines)) {
-    if (line.kind !== "del") {
-      stamps.push(line.kind === "add" ? "editing" : changes[originalLine] ?? null);
+    if (line.kind === "add") {
+      stamps.push("editing");
     }
-    originalLine += line.kind === "add" ? 0 : 1;
+    if (line.kind === "ctx") {
+      stamps.push(changes[originalLine] ?? null);
+    }
+    if (line.kind !== "add") {
+      originalLine += 1;
+    }
   }
   return stamps;
 }
 
-export function makeToneBySha(ranges: readonly LineHistoryRange[]): Map<string, number> {
-  const times: number[] = [...new Set(ranges.map((range: LineHistoryRange): number => Date.parse(range.change.committedAt)))].sort((left: number, right: number): number => left - right);
-  return new Map(ranges.map((range: LineHistoryRange): [string, number] => [
-    range.change.sha,
-    times.length === 1 ? TONE_MAX : Math.round(times.indexOf(Date.parse(range.change.committedAt)) / (times.length - 1) * TONE_MAX),
-  ]));
+function getCommitTime(range: LineHistoryRange): number {
+  return Date.parse(range.change.committedAt);
 }
 
-const formatTwoDigits = (value: number): string => String(value).padStart(2, "0");
+function getTone(time: number, sortedTimes: readonly number[]): number {
+  if (sortedTimes.length === 1) {
+    return TONE_MAX;
+  }
+  return Math.round(sortedTimes.indexOf(time) / (sortedTimes.length - 1) * TONE_MAX);
+}
+
+export function makeToneBySha(ranges: readonly LineHistoryRange[]): Map<string, number> {
+  const times: Set<number> = new Set(ranges.map(getCommitTime));
+  const sortedTimes: number[] = [...times].sort((left: number, right: number): number => left - right);
+  return new Map(ranges.map((range: LineHistoryRange): [string, number] => [range.change.sha, getTone(getCommitTime(range), sortedTimes)]));
+}
+
+function formatTwoDigits(value: number): string {
+  return String(value).padStart(2, "0");
+}
 
 export function formatStampDay(time: string): string {
   const date: Date = new Date(time);

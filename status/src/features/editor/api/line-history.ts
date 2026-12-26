@@ -17,49 +17,65 @@ const QUERY: string = `query($owner: String!, $name: String!, $ref: String!, $pa
   }
 }`;
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
-const readText = (value: unknown): string => (typeof value === "string" ? value : "");
-
 // sha 는 링크 주소에 들어가므로 16진수가 아니면 버린다
+const SHA: RegExp = /^[0-9a-f]{40,64}$/;
+
+function readField(value: unknown, name: string): unknown {
+  return typeof value === "object" && value !== null ? (value as Record<string, unknown>)[name] : null;
+}
+
+function readText(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function readList(value: unknown): readonly unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
+function isLineNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1;
+}
+
+function readAuthor(author: unknown): string {
+  const login: string = readText(readField(readField(author, "user"), "login"));
+  return login === "" ? readText(readField(author, "name")) : login;
+}
+
 function readRange(value: unknown): LineHistoryRange | null {
-  if (!isRecord(value) || !isRecord(value.commit)) {
+  const startingLine: unknown = readField(value, "startingLine");
+  const endingLine: unknown = readField(value, "endingLine");
+  if (!isLineNumber(startingLine) || !isLineNumber(endingLine) || endingLine < startingLine) {
     return null;
   }
-  const { startingLine, endingLine, commit } = value;
-  const sha: string = readText(commit.oid);
-  const committedAt: string = readText(commit.committedDate);
-  if (
-    typeof startingLine !== "number" || typeof endingLine !== "number" || !Number.isInteger(startingLine) || !Number.isInteger(endingLine)
-    || startingLine < 1 || endingLine < startingLine || !/^[0-9a-f]{40,64}$/.test(sha) || Number.isNaN(Date.parse(committedAt))
-  ) {
+  const commit: unknown = readField(value, "commit");
+  const sha: string = readText(readField(commit, "oid"));
+  const committedAt: string = readText(readField(commit, "committedDate"));
+  if (!SHA.test(sha) || Number.isNaN(Date.parse(committedAt))) {
     return null;
   }
-  const author: unknown = commit.author;
-  const user: unknown = isRecord(author) ? author.user : null;
   return {
     startLine: startingLine,
     endLine: endingLine,
     change: {
       sha: sha,
-      title: readText(commit.messageHeadline),
+      title: readText(readField(commit, "messageHeadline")),
       committedAt: committedAt,
-      author: (isRecord(user) ? readText(user.login) : "") || (isRecord(author) ? readText(author.name) : ""),
+      author: readAuthor(readField(commit, "author")),
       url: `https://github.com/${REPOSITORY}/commit/${sha}`,
     },
   };
 }
 
 export function readLineHistory(body: unknown): readonly LineHistoryRange[] {
-  if (!isRecord(body) || Array.isArray(body.errors) && body.errors.length > 0) {
-    // GraphQL 은 실패해도 200 으로 답해서 errors 를 보고 실패로 바꾼다
-    const first: unknown = isRecord(body) && Array.isArray(body.errors) ? body.errors[0] : null;
-    throw new ApiError(403, "POST", "/graphql", isRecord(first) ? readText(first.message) : "");
+  // GraphQL 은 실패해도 200 으로 답해서 errors 를 보고 실패로 바꾼다
+  const errors: readonly unknown[] = readList(readField(body, "errors"));
+  if (typeof body !== "object" || body === null || errors.length > 0) {
+    throw new ApiError(403, "POST", "/graphql", readText(readField(errors[0], "message")));
   }
-  const repository: unknown = isRecord(body.data) ? body.data.repository : null;
-  const object: unknown = isRecord(repository) ? repository.object : null;
-  const blame: unknown = isRecord(object) ? object.blame : null;
-  const ranges: unknown = isRecord(blame) ? blame.ranges : null;
-  return (Array.isArray(ranges) ? ranges : []).map(readRange).filter((range: LineHistoryRange | null) => range !== null);
+  const repository: unknown = readField(readField(body, "data"), "repository");
+  const blame: unknown = readField(readField(repository, "object"), "blame");
+  const ranges: readonly unknown[] = readList(readField(blame, "ranges"));
+  return ranges.map(readRange).filter((range: LineHistoryRange | null): range is LineHistoryRange => range !== null);
 }
 
 async function fetchLineHistory(ref: string, path: string): Promise<readonly LineHistoryRange[]> {

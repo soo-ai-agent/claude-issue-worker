@@ -1,9 +1,20 @@
 import type { JSX } from "react";
 
 import { Button } from "@/components/ui/button";
+import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
 import type { LineHistoryView } from "@/features/editor/types/line-history-view";
 import { getErrorMessage } from "@/lib/error-message";
 import styles from "./code-editor.module.css";
+
+function getStatusText(ranges: readonly LineHistoryRange[] | undefined): string {
+  if (ranges === undefined) {
+    return "고친 때를 읽는 중이에요.";
+  }
+  if (ranges.length === 0) {
+    return "이 파일에서는 고친 기록을 찾지 못했어요.";
+  }
+  return "줄 번호 왼쪽이 마지막으로 고친 날짜예요. 짙을수록 최근이고, 날짜를 누르면 아래에 자세히 나와요.";
+}
 
 export function LineHistoryToggle({history}: { history: LineHistoryView }): JSX.Element {
   return (
@@ -21,15 +32,7 @@ export function LineHistoryToggle({history}: { history: LineHistoryView }): JSX.
         )
         : <></>}
       {history.isOn && history.error === null
-        ? (
-          <p role="status">
-            {history.ranges === undefined
-              ? "고친 때를 읽는 중이에요."
-              : history.ranges.length === 0
-                ? "이 파일에서는 고친 기록을 찾지 못했어요."
-                : "줄 번호 왼쪽이 마지막으로 고친 날짜예요. 짙을수록 최근이고, 날짜를 누르면 아래에 자세히 나와요."}
-          </p>
-        )
+        ? <p role="status">{getStatusText(history.ranges)}</p>
         : <></>}
     </div>
   );

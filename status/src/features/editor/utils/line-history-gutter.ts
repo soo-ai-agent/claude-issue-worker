@@ -10,6 +10,10 @@ const lineStamps: Facet<readonly LineStamp[], readonly LineStamp[] | null> = Fac
   combine: (values: readonly (readonly LineStamp[])[]): readonly LineStamp[] | null => values[0] ?? null,
 });
 
+function findStamp(state: EditorState, line: number): LineStamp {
+  return state.facet(lineStamps)?.[line - 1] ?? null;
+}
+
 class StampMarker extends GutterMarker {
   readonly elementClass: string;
 
@@ -49,59 +53,79 @@ function makeElement(tag: "span" | "time" | "a", text: string, className: string
   return element;
 }
 
+function makeDetailElements(line: number, stamp: LineStamp): HTMLElement[] {
+  const lineText: HTMLElement = makeElement("span", "");
+  lineText.append(makeElement("span", String(line), "data"));
+  if (stamp === null) {
+    lineText.append("번째 줄에는 고친 기록이 없어요.");
+    return [lineText];
+  }
+  if (stamp === "editing") {
+    lineText.append("번째 줄은 지금 고치는 중이에요. 아직 올리지 않아서 기록이 없어요.");
+    return [lineText];
+  }
+  const time: HTMLElement = makeElement("time", getFullTimeText(stamp.committedAt), "data");
+  time.setAttribute("datetime", stamp.committedAt);
+  lineText.append("번째 줄을 마지막으로 고친 때 ", time);
+  const author: HTMLElement = makeElement("span", "고친 사람 ");
+  author.append(stamp.author === "" ? "알 수 없음" : makeElement("span", stamp.author, "data"));
+  const title: HTMLElement = makeElement("span", "한 일 ");
+  title.append(stamp.title === "" ? "적혀 있지 않음" : makeElement("span", stamp.title, "data"));
+  const link: HTMLElement = makeElement("a", "GitHub 에서 이 고침 보기(새 탭)");
+  link.setAttribute("href", stamp.url);
+  link.setAttribute("target", "_blank");
+  link.setAttribute("rel", "noopener noreferrer");
+  return [lineText, author, title, link];
+}
+
 function makeDetailPanel(view: EditorView): Panel {
   const dom: HTMLDivElement = document.createElement("div");
   dom.className = "cm-line-stamp-detail";
   let drawnKey: string = "";
   function draw(): void {
     const line: number = view.state.doc.lineAt(view.state.selection.main.head).number;
-    const stamp: LineStamp = view.state.facet(lineStamps)?.[line - 1] ?? null;
-    const key: string = `${line} ${stamp === null || stamp === "editing" ? stamp : stamp.sha}`;
-    if (key === drawnKey) {
-      return;
-    }
-    drawnKey = key;
-    const lineText: HTMLElement = makeElement("span", "");
-    lineText.append(makeElement("span", String(line), "data"));
-    if (stamp === null) {
-      lineText.append("번째 줄에는 고친 기록이 없어요.");
-      dom.replaceChildren(lineText);
-    } else if (stamp === "editing") {
-      lineText.append("번째 줄은 지금 고치는 중이에요. 아직 올리지 않아서 기록이 없어요.");
-      dom.replaceChildren(lineText);
-    } else {
-      const time: HTMLElement = makeElement("time", getFullTimeText(stamp.committedAt), "data");
-      time.setAttribute("datetime", stamp.committedAt);
-      lineText.append("번째 줄을 마지막으로 고친 때 ", time);
-      const author: HTMLElement = makeElement("span", "고친 사람 ");
-      author.append(stamp.author === "" ? "알 수 없음" : makeElement("span", stamp.author, "data"));
-      const title: HTMLElement = makeElement("span", "한 일 ");
-      title.append(stamp.title === "" ? "적혀 있지 않음" : makeElement("span", stamp.title, "data"));
-      const link: HTMLElement = makeElement("a", "GitHub 에서 이 고침 보기(새 탭)");
-      link.setAttribute("href", stamp.url);
-      link.setAttribute("target", "_blank");
-      link.setAttribute("rel", "noopener noreferrer");
-      dom.replaceChildren(lineText, author, title, link);
+    const stamp: LineStamp = findStamp(view.state, line);
+    const stampKey: string | null = stamp === null || stamp === "editing" ? stamp : stamp.sha;
+    const key: string = `${line} ${stampKey}`;
+    if (key !== drawnKey) {
+      drawnKey = key;
+      dom.replaceChildren(...makeDetailElements(line, stamp));
     }
   }
   draw();
-  return { dom: dom, update: (update: ViewUpdate): void => { if (update.docChanged || update.selectionSet) { draw(); } } };
+  return {
+    dom: dom,
+    update: (update: ViewUpdate): void => {
+      if (update.docChanged || update.selectionSet) {
+        draw();
+      }
+    },
+  };
 }
 
 export function makeLineHistoryGutter(original: string, ranges: readonly LineHistoryRange[]): Extension {
+  if (ranges.length === 0) {
+    return [];
+  }
   const originalLines: string[] = original.split("\n");
   const changeByLine: (LineChange | undefined)[] = makeChangesByLine(ranges, originalLines.length);
   const toneBySha: Map<string, number> = makeToneBySha(ranges);
   const editingMarker: StampMarker = new StampMarker("editing", 0);
-  const markerByChange: Map<LineChange, StampMarker> = new Map(ranges.map((range: LineHistoryRange): [LineChange, StampMarker] => [range.change, new StampMarker(range.change, toneBySha.get(range.change.sha) ?? 0)]));
+  const markerByChange: Map<LineChange, StampMarker> = new Map(ranges.map(({ change }: LineHistoryRange): [LineChange, StampMarker] => [
+    change,
+    new StampMarker(change, toneBySha.get(change.sha) ?? 0),
+  ]));
   return [
     lineStamps.compute(["doc"], (state: EditorState): readonly LineStamp[] => makeLineStamps(originalLines, changeByLine, state.doc.toJSON())),
     showPanel.of(makeDetailPanel),
     gutter({
       class: "cm-line-stamps",
       lineMarker: (view: EditorView, line: BlockInfo): GutterMarker | null => {
-        const stamp: LineStamp = view.state.facet(lineStamps)?.[view.state.doc.lineAt(line.from).number - 1] ?? null;
-        return stamp === null ? null : stamp === "editing" ? editingMarker : markerByChange.get(stamp) ?? null;
+        const stamp: LineStamp = findStamp(view.state, view.state.doc.lineAt(line.from).number);
+        if (stamp === null) {
+          return null;
+        }
+        return stamp === "editing" ? editingMarker : markerByChange.get(stamp) ?? null;
       },
       lineMarkerChange: (update: ViewUpdate): boolean => update.docChanged,
       domEventHandlers: {
