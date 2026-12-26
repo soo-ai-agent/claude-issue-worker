@@ -1,27 +1,33 @@
 // 엔진은 값을 적힌 글 그대로 읽으므로(yaml.BaseLoader) on, true 도 글자로 둔다
-const LINE_PATTERN: RegExp = /^([A-Za-z_][A-Za-z0-9_]*):[ \t]*(.*)$/;
-const BLOCK_PATTERN: RegExp = /^([|>])([-+0-9]*)[ \t]*(#.*)?$/;
+const SETTING_LINE: RegExp = /^([A-Za-z_][A-Za-z0-9_]*):[ \t]*(.*)$/;
+const BLOCK_MARK: RegExp = /^([|>])([-+0-9]*)[ \t]*(#.*)?$/;
+const INDENTED_LINE: RegExp = /^[ \t]+\S/;
 
-function getLineAfterBlock(lines: readonly string[], start: number): number {
-  let end: number = start + 1;
-  for (let index: number = start + 1; index < lines.length; index += 1) {
-    if (/^[ \t]+\S/.test(lines[index])) {
-      end = index + 1;
-    } else if (lines[index].trim() !== "") {
-      break;
-    }
-  }
-  return end;
+interface FileItem {
+  readonly name: string;
+  readonly value: string;
+  readonly lines: readonly string[];
 }
 
-function readBlockValue(blockMark: RegExpExecArray, body: readonly string[]): string {
-  if (body.every((line: string) => line.trim() === "")) {
+function isBlank(line: string): boolean {
+  return line.trim() === "";
+}
+
+function getBlockLines(linesAfterMark: readonly string[]): readonly string[] {
+  const nextItemIndex: number = linesAfterMark.findIndex((line: string): boolean => !INDENTED_LINE.test(line) && !isBlank(line));
+  const lines: readonly string[] = nextItemIndex === -1 ? linesAfterMark : linesAfterMark.slice(0, nextItemIndex);
+  const lastIndentedIndex: number = lines.findLastIndex((line: string): boolean => INDENTED_LINE.test(line));
+  return lines.slice(0, lastIndentedIndex + 1);
+}
+
+function readBlockValue(blockMark: RegExpExecArray, blockLines: readonly string[]): string {
+  if (blockLines.length === 0) {
     return "";
   }
-  const indent: number = Math.min(...body.filter((line: string) => line.trim() !== "")
-    .map((line: string) => line.length - line.trimStart().length));
-  const lines: string[] = body.map((line: string) => line.slice(indent));
-  const joined: string = blockMark[1] === "|" ? lines.join("\n") : lines.join(" ");
+  const filledLines: string[] = blockLines.filter((line: string): boolean => !isBlank(line));
+  const indent: number = Math.min(...filledLines.map((line: string): number => line.length - line.trimStart().length));
+  const lines: string[] = blockLines.map((line: string): string => line.slice(indent));
+  const joined: string = lines.join(blockMark[1] === "|" ? "\n" : " ");
   return blockMark[2].includes("-") ? joined : `${joined}\n`;
 }
 
@@ -40,22 +46,41 @@ function readValue(raw: string): string {
   return trimmed.replace(/\s+#.*$/, "");
 }
 
+function readFirstItem(lines: readonly string[]): FileItem {
+  const setting: RegExpExecArray | null = SETTING_LINE.exec(lines[0]);
+  if (setting === null) {
+    return { name: "", value: "", lines: [lines[0]] };
+  }
+  const [, name, rawValue]: string[] = setting;
+  const blockMark: RegExpExecArray | null = BLOCK_MARK.exec(rawValue.trim());
+  if (blockMark === null) {
+    return { name: name, value: readValue(rawValue), lines: [lines[0]] };
+  }
+  const blockLines: readonly string[] = getBlockLines(lines.slice(1));
+  return { name: name, value: readBlockValue(blockMark, blockLines), lines: [lines[0], ...blockLines] };
+}
+
+function splitItems(text: string): FileItem[] {
+  const items: FileItem[] = [];
+  let linesLeft: readonly string[] = text.split("\n");
+  while (linesLeft.length > 0) {
+    const item: FileItem = readFirstItem(linesLeft);
+    items.push(item);
+    linesLeft = linesLeft.slice(item.lines.length);
+  }
+  return items;
+}
+
+function makeSettingLines(name: string, value: string): string[] {
+  return value === "" ? [] : [`${name}: ${JSON.stringify(value)}`];
+}
+
 export function parseSettings(text: string): Record<string, string> {
   const values: Record<string, string> = {};
-  const lines: string[] = text.split("\n");
-  for (let index: number = 0; index < lines.length; index += 1) {
-    const match: RegExpExecArray | null = LINE_PATTERN.exec(lines[index]);
-    if (match === null) {
-      continue;
+  for (const item of splitItems(text)) {
+    if (item.name !== "") {
+      values[item.name] = item.value;
     }
-    const blockMark: RegExpExecArray | null = BLOCK_PATTERN.exec(match[2].trim());
-    if (blockMark === null) {
-      values[match[1]] = readValue(match[2]);
-      continue;
-    }
-    const end: number = getLineAfterBlock(lines, index);
-    values[match[1]] = readBlockValue(blockMark, lines.slice(index + 1, end));
-    index = end - 1;
   }
   return values;
 }
@@ -63,30 +88,20 @@ export function parseSettings(text: string): Record<string, string> {
 export function writeSettings(text: string, changes: Readonly<Record<string, string>>): string {
   const changesLeft: Map<string, string> = new Map(Object.entries(changes));
   const lines: string[] = [];
-  const oldLines: string[] = text.split("\n");
-  for (let index: number = 0; index < oldLines.length; index += 1) {
-    const line: string = oldLines[index];
-    const match: RegExpExecArray | null = LINE_PATTERN.exec(line);
-    if (match === null || !changesLeft.has(match[1])) {
-      lines.push(line);
+  for (const item of splitItems(text)) {
+    const value: string | undefined = changesLeft.get(item.name);
+    if (value === undefined) {
+      lines.push(...item.lines);
       continue;
     }
-    if (BLOCK_PATTERN.test(match[2].trim())) {
-      index = getLineAfterBlock(oldLines, index) - 1;
-    }
-    const value: string = changesLeft.get(match[1]) ?? "";
-    changesLeft.delete(match[1]);
-    if (value !== "") {
-      lines.push(`${match[1]}: ${JSON.stringify(value)}`);
-    }
+    lines.push(...makeSettingLines(item.name, value));
+    changesLeft.delete(item.name);
   }
-  while (lines.length > 0 && lines[lines.length - 1] === "") {
+  while (lines.at(-1) === "") {
     lines.pop();
   }
   for (const [name, value] of changesLeft) {
-    if (value !== "") {
-      lines.push(`${name}: ${JSON.stringify(value)}`);
-    }
+    lines.push(...makeSettingLines(name, value));
   }
   return `${lines.join("\n")}\n`;
 }
