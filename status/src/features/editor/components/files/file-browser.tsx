@@ -22,9 +22,11 @@ export function FileBrowser({parts}: { parts: FilesParts }): JSX.Element {
   return (
     <>
       <BranchPicker defaultBranch={view.defaultBranch} branch={view.branch} />
-      {view.isDefault
-        ? <Workbench key={view.branch} branch={view.branch} detail={null} parts={parts} />
-        : view.issueNumber === null
+      {view.isDefault ? <Workbench key={view.branch} branch={view.branch} detail={null} parts={parts} /> : <></>}
+      {!view.isDefault && view.issueNumber !== null
+        ? <IssueWorkbench key={view.branch} issueNumber={view.issueNumber} parts={parts} />
+        : <></>}
+      {!view.isDefault && view.issueNumber === null
         ? (
           <EmptyState
             compact
@@ -33,7 +35,7 @@ export function FileBrowser({parts}: { parts: FilesParts }): JSX.Element {
             action={<Link className="button" to={FILES_PATH}>기본 코드 보기</Link>}
           />
         )
-        : <IssueWorkbench key={view.branch} issueNumber={view.issueNumber} parts={parts} />}
+        : <></>}
     </>
   );
 }

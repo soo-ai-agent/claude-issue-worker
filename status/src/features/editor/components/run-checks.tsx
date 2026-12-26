@@ -31,7 +31,8 @@ export function RunChecks({pr, label}: { pr: number; label: string }): JSX.Eleme
             <a href={`https://github.com/${REPOSITORY}/actions/workflows/${EngineWorkflow.REVIEW}`} target="_blank" rel="noopener noreferrer">Actions 열기(새 탭)</a>
           </p>
         )
-        : start.isError ? <QueryErrorNotice error={start.error} /> : <></>}
+        : <></>}
+      {start.isError && !hasNoTester ? <QueryErrorNotice error={start.error} /> : <></>}
     </div>
   );
 }

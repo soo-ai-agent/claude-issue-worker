@@ -5,6 +5,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { COMMIT_TYPES } from "@/config/engine";
 import { NEW_ISSUE_PATH } from "@/config/paths";
+import { RefusedNotice } from "@/features/editor/components/commit-panel/refused-notice";
 import type { CommitForm } from "@/features/editor/hooks/use-commit-panel";
 import { COMMIT_TITLE_MAX, makeCommitMessage } from "@/features/editor/utils/drafts";
 import styles from "@/features/editor/components/commit-panel.module.css";
@@ -73,17 +74,7 @@ export function CommitFormView({form, fileCount, branch, isDefault}: CommitFormV
         </Button>
       </div>
       {form.error === null ? <></> : <QueryErrorNotice error={form.error} />}
-      {form.refusedReason === null
-        ? <></>
-        : (
-          <p className={styles.blocked} role="status">
-            이 코드에 바로 올리지 못하게 막아 둔 규칙(브랜치 보호)이 있을 수 있어요. 자동화 파일(.github/workflows)을 고쳤다면 토큰에 그 권한이 없어서일 수도 있어요.
-            {form.refusedReason === "" ? <></> : <> GitHub 이 알려 준 이유: <span className="data">{form.refusedReason}</span></>}
-            {" "}{isDefault
-              ? <>이럴 때는 <Link to={NEW_ISSUE_PATH}>이슈를 만들어</Link> Claude 에게 맡기면, 검사를 거친 뒤 반영할 수 있어요.</>
-              : "GitHub 의 저장소 설정에서 이 브랜치의 규칙을 확인해 주세요."}
-          </p>
-        )}
+      {form.refusedReason === null ? <></> : <RefusedNotice reason={form.refusedReason} isDefault={isDefault} />}
       {form.hasNoWriteAccess
         ? <p className={styles.blocked} role="status">커밋을 올리려면 토큰에 이 저장소의 코드를 쓸 권한(Contents: Read and write)이 있어야 해요. 토큰을 바꾼 뒤 다시 올려 주세요. 내 수정은 그대로 남아 있어요.</p>
         : <></>}

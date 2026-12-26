@@ -3,14 +3,11 @@ import type { JSX, RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
-import { CannotShow } from "@/features/editor/components/files/cannot-show";
-import { FileText } from "@/features/editor/components/files/file-text";
-import { ImpactPane } from "@/features/editor/components/files/impact-pane";
+import { OpenFileView } from "@/features/editor/components/files/open-file-view";
 import { OpenTabs } from "@/features/editor/components/files/open-tabs";
 import { ViewSwitch } from "@/features/editor/components/files/view-switch";
 import type { ListFold } from "@/features/editor/hooks/use-list-fold";
 import type { WorkbenchView } from "@/features/editor/hooks/use-workbench";
-import { CodeView } from "@/features/editor/types/code-view";
 import type { FilesParts } from "@/features/editor/types/files-parts";
 import { getGitHubFileUrl } from "@/lib/github/contents";
 import type { IssueDetail } from "@/types/issue-detail";
@@ -55,41 +52,8 @@ export function FilePreview({sectionRef, view, detail, fold, parts}: FilePreview
             </a>
           </div>
         )}
-      {view.openFile.kind === "missing"
-        ? (
-          <div className={styles.blank}>
-            <EmptyState compact title="이 파일을 찾지 못했어요." description="지워졌거나 이름이 바뀌었을 수 있어요. 파일 목록에서 다시 골라 주세요." />
-          </div>
-        )
-        : <></>}
       {view.openFile.kind === "file" ? <ViewSwitch file={view.openFile} address={view.address} /> : <></>}
-      {view.openFile.kind === "file" && view.openFile.view === CodeView.IMPACT
-        ? <ImpactPane view={view} path={view.openFile.entry.path} detail={detail} renderImpact={parts.renderImpact} />
-        : <></>}
-      {view.openFile.kind === "file" && view.openFile.view !== CodeView.IMPACT && !view.openFile.canShow
-        ? <div className={styles.blank}><CannotShow codeRef={view.codeRef} path={view.openFile.entry.path} /></div>
-        : <></>}
-      {view.openFile.kind === "file" && view.openFile.view !== CodeView.IMPACT && view.openFile.canShow
-        ? (
-          <FileText
-            key={view.openFile.entry.path}
-            detail={detail}
-            codeRef={view.codeRef}
-            path={view.openFile.entry.path}
-            sourceQuery={view.openFile.sourceQuery}
-            change={view.openFile.change}
-            range={view.address.range}
-            jumpKey={view.address.jumpKey}
-            view={view.openFile.view}
-            draft={view.openFile.draft}
-            onEdit={view.edit}
-            readOnlyReason={view.openFile.readOnlyReason}
-            showsHistory={view.showsHistory}
-            onToggleHistory={view.toggleHistory}
-            renderRequestForm={parts.renderRequestForm}
-          />
-        )
-        : <></>}
+      <OpenFileView view={view} detail={detail} parts={parts} />
     </section>
   );
 }
