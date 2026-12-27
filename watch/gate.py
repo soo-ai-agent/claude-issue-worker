@@ -145,7 +145,10 @@ def merged_today(now: datetime, time_zone: ZoneInfo) -> int:
         if not pr.get("merged_at"):
             continue
         merged_date = read_time(pr["merged_at"]).astimezone(time_zone).date()
-        merged_by_engine = is_bot({"user": pr.get("merged_by")})
-        if merged_date == today and merged_by_engine:
+        if merged_date != today:
+            continue
+        # 누가 병합했는지(merged_by)는 목록에 없고 PR 하나를 읽을 때만 온다
+        full_pr = github_api(f"pulls/{pr['number']}")
+        if is_bot({"user": full_pr["merged_by"]}):
             count += 1
     return count

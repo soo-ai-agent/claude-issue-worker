@@ -3,7 +3,10 @@ import importlib.machinery
 import importlib.util
 import sys
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
+from unittest import mock
+from zoneinfo import ZoneInfo
 
 WATCH = Path(__file__).resolve().parent.parent / "watch"
 sys.path.insert(0, str(WATCH.parent))
@@ -129,6 +132,16 @@ class GateTest(unittest.TestCase):
         checks = gate.gate_checks(pr(), [], SHA, 10, "main", {"CLAUDE_MERGE_DAILY_CAP": "10"})
         self.assertEqual(len([text for text, ok in checks if not ok]), 1)
 
+    def test_오늘_엔진이_병합한_PR_만_센다(self):
+        # GitHub 의 PR 목록에는 merged_by 가 없다. PR 하나를 읽을 때만 온다
+        closed = [{"number": 1, "merged_at": "2026-12-27T03:00:00Z"}, {"number": 2, "merged_at": "2026-12-27T02:00:00Z"},
+                  {"number": 3, "merged_at": "2026-12-26T14:59:59Z"}, {"number": 4, "merged_at": None}]
+        merged_by = {"pulls/1": BOT, "pulls/2": PERSON}
+        answer = lambda path: closed if path.startswith("pulls?") else {"merged_by": merged_by[path]}
+        with mock.patch.object(gate, "github_api", side_effect=answer):
+            count = gate.merged_today(datetime(2026, 12, 27, 4, tzinfo=timezone.utc), ZoneInfo("Asia/Seoul"))
+        self.assertEqual(count, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
@@ -160,8 +173,6 @@ class DecisionLogTest(unittest.TestCase):
     def test_관문_항목마다_통과_여부와_이유를_남긴다(self):
         import contextlib
         import io
-        from datetime import datetime, timezone
-        from unittest import mock
         err = io.StringIO()
         with mock.patch.object(gate, "all_pages", return_value=[]), \
                 mock.patch.object(gate, "github_api", return_value={"default_branch": "main"}), \
