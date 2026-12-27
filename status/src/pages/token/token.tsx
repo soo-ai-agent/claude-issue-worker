@@ -1,7 +1,202 @@
-import { clearStoredDrafts } from "@/features/editor/hooks/use-drafts";
-import { TokenSettings } from "@/features/token/components/token-settings";
+// 「토큰」 화면. 대시보드가 GitHub 저장소를 읽고 쓸 때 쓰는 토큰을 넣고, 바꾸고, 지운다
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type ClipboardEvent, type FormEvent, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-// 비공개 저장소의 코드가 함께 쓰는 컴퓨터에 남지 않게, 토큰을 지울 때 고치다 만 코드도 지운다
+import { PageHeader } from "@/components/layouts/page-header";
+import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import styles from "@/components/ui/form.module.css";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { REPOSITORY } from "@/config/dashboard";
+import { HOME_PATH } from "@/config/paths";
+import { clearStoredDrafts } from "@/features/editor/hooks/use-drafts";
+import { getGithubTokenUrl, hasGithubTokenShape } from "@/features/token/utils/key-links";
+import { saveTokenIfValid } from "@/lib/auth";
+import { installCheckOptions } from "@/lib/github/setup";
+import { loadToken, removeToken } from "@/lib/token";
+import { StatusTone } from "@/types/shared";
+
 export function TokenRoute() {
-  return <TokenSettings onTokenRemoved={clearStoredDrafts} />;
+  const queryClient = useQueryClient();
+  const [hasToken, setHasToken] = useState(() => loadToken() !== "");
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+
+  function remove() {
+    removeToken();
+    queryClient.clear();
+    // 비공개 저장소의 코드가 함께 쓰는 컴퓨터에 남지 않게, 고치다 만 코드도 지운다
+    clearStoredDrafts();
+    setHasToken(false);
+    setIsConfirmOpen(false);
+  }
+
+  return (
+    <section>
+      <PageHeader title="토큰" description="대시보드가 GitHub 저장소를 읽고 쓸 때 쓰는 열쇠예요.">
+        {hasToken && (
+          <Button data-variant="danger" onClick={() => setIsConfirmOpen(true)}>
+            토큰 지우기
+          </Button>
+        )}
+      </PageHeader>
+      <div className={styles.state}>
+        <span className={styles.stateLabel}>지금 상태</span>
+        {hasToken ? (
+          <>
+            <StatusBadge tone={StatusTone.OK} label="이 브라우저에 저장됨" />
+            <PermissionBadge />
+          </>
+        ) : (
+          <StatusBadge tone={StatusTone.WAITING} label="토큰 없음" />
+        )}
+      </div>
+      <TokenForm hasToken={hasToken} />
+      {isConfirmOpen && (
+        <ConfirmDialog
+          title="토큰을 지울까요?"
+          confirmLabel="토큰 지우기"
+          isPending={false}
+          onClose={() => setIsConfirmOpen(false)}
+          onConfirm={remove}
+        >
+          <p>
+            지우면 이 브라우저에서 대시보드를 볼 수 없어요. 토큰을 다시 넣으면 다시 볼 수 있어요.
+          </p>
+          <p>「파일」 메뉴에서 고치고 아직 커밋으로 올리지 않은 내용이 있으면 함께 지워져요.</p>
+        </ConfirmDialog>
+      )}
+    </section>
+  );
+}
+
+// 저장된 토큰으로 Secrets 를 읽을 수 있는지 알려 준다
+function PermissionBadge() {
+  const installQuery = useQuery(installCheckOptions());
+
+  if (installQuery.isPending) {
+    return <StatusBadge tone={StatusTone.IDLE} label="권한 확인 중" />;
+  }
+  if (installQuery.isError) {
+    return (
+      <StatusBadge
+        tone={StatusTone.FAILED}
+        label="이 토큰으로 저장소를 읽지 못했어요 · 아래에서 새 토큰을 넣어요"
+      />
+    );
+  }
+  // 토큰에 Secrets 권한이 없으면 GitHub 이 Secret 이 있는지 알려 주지 않아 null 이 온다
+  if (installQuery.data.hasSecret === null) {
+    return (
+      <StatusBadge
+        tone={StatusTone.WAITING}
+        label="Secrets 읽기 권한 없음 · 아래 1번으로 새 토큰을 만들어요"
+      />
+    );
+  }
+  return <StatusBadge tone={StatusTone.OK} label="Secrets 읽기 권한 있음" />;
+}
+
+function TokenForm({ hasToken }: { hasToken: boolean }) {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const [token, setToken] = useState("");
+  const isWrongShape = token.trim() !== "" && !hasGithubTokenShape(token);
+
+  const save = useMutation({
+    mutationFn: saveTokenIfValid,
+    onSuccess: () => {
+      // 옛 토큰으로 읽어 둔 것을 비우고 처음 화면에서 새로 읽는다
+      queryClient.clear();
+      void navigate(HOME_PATH);
+    },
+  });
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    save.mutate(token.trim());
+  }
+
+  // 토큰을 붙여 넣으면 버튼을 누르지 않아도 바로 저장한다
+  function savePasted(event: ClipboardEvent<HTMLInputElement>) {
+    const pasted = event.clipboardData.getData("text");
+    if (hasGithubTokenShape(pasted)) {
+      event.preventDefault();
+      setToken(pasted.trim());
+      save.mutate(pasted.trim());
+    }
+  }
+
+  return (
+    <>
+      <form className={styles.form} onSubmit={submit} aria-labelledby="token-form-title">
+        <h3 id="token-form-title" className={styles.formTitle}>
+          {hasToken ? "새 토큰으로 바꾸기" : "토큰 넣기"}
+        </h3>
+        <TokenSteps />
+        <label className={styles.field}>
+          <span>토큰</span>
+          <input
+            type="password"
+            required
+            autoComplete="off"
+            value={token}
+            placeholder="github_pat_..."
+            aria-describedby="token-help"
+            aria-invalid={isWrongShape}
+            onChange={(event) => setToken(event.target.value)}
+            onPaste={savePasted}
+          />
+          <small id="token-help">토큰은 이 브라우저에만 저장되고 다른 곳으로 보내지 않아요.</small>
+        </label>
+        <details>
+          <summary>토큰에 담는 권한</summary>
+          <span className={styles.permissions}>
+            Actions · Contents · Issues · Pull requests 쓰기, Secrets 읽기
+          </span>
+          <span className={styles.permissions}>
+            대시보드에서 공유 스킬 저장소를 새로 만들 때만 Administration 쓰기를 더 주세요.
+          </span>
+        </details>
+        {isWrongShape && (
+          <p className={styles.problem} role="alert">
+            GitHub 토큰은 github_pat_ 이나 ghp_ 로 시작해요. 복사한 값을 다시 확인해 주세요.
+          </p>
+        )}
+        <div className={styles.actions}>
+          <Button type="submit" data-variant="primary" disabled={save.isPending}>
+            {save.isPending ? "확인하는 중…" : "확인하고 저장"}
+          </Button>
+        </div>
+      </form>
+      {save.isError && <QueryErrorNotice error={save.error} />}
+    </>
+  );
+}
+
+function TokenSteps() {
+  return (
+    <ol className={styles.steps}>
+      <li>
+        <span className={styles.stepText}>필요한 권한이 미리 채워진 GitHub 화면을 열어요.</span>
+        <a className="button" href={getGithubTokenUrl()} target="_blank" rel="noreferrer">
+          GitHub 에서 토큰 만들기<span className="sr-only"> (새 탭)</span>
+        </a>
+      </li>
+      <li>
+        <span className={styles.stepText}>
+          <strong>Repository access</strong> 에서 <strong>Only select repositories</strong> 를
+          고르고 <code className="data">{REPOSITORY}</code> 를 넣어요. 공유 스킬 저장소를 쓰면
+          그것도 함께 넣어요.
+        </span>
+      </li>
+      <li>
+        <span className={styles.stepText}>
+          <strong>Generate token</strong> 을 누르고, 복사한 토큰을 아래 칸에 붙여 넣으면 바로
+          저장해요.
+        </span>
+      </li>
+    </ol>
+  );
 }

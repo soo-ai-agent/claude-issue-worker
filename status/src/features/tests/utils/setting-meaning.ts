@@ -1,11 +1,13 @@
+// 「검사 명령」과 「테스트 경로」 설정을 쉬운 말로 푼다
 // ponytail: 흔한 명령만 알아보고 모르는 명령은 「직접 적은 명령」으로 보여 준다
 
-export interface CommandStep {
+interface CommandStep {
   part: string;
+  // 모르는 명령이면 null
   meaning: string | null;
 }
 
-export interface PathMeaning {
+interface PathMeaning {
   pattern: string;
   meaning: string;
 }
@@ -42,27 +44,37 @@ const COMMAND_MEANINGS: CommandMeaning[] = [
   { command: /^mkdir\b/, meaning: "결과를 담을 폴더를 만들어요" },
 ];
 
-const FOLDER_PATTERN = /^(?:\*\/)?([^*]+)\/\*+$/;
-const ENDING_PATTERN = /^\*([^*/]+)$/;
-const MIDDLE_PATTERN = /^\*([^*/]+)\*$/;
-const BEGINNING_PATTERN = /^(?:\*\/)?([^*/]+)\*([^*/]*)$/;
+// 「npm ci && npm test」 를 명령마다 나눠 뜻을 붙인다
+export function readCommandSteps(command: string): CommandStep[] {
+  const parts = command.split(/&&|;/).map((part) => part.trim());
+  const commands = parts.filter((part) => part !== "");
+  return commands.map((part) => ({ part, meaning: findCommandMeaning(part) }));
+}
 
 function findCommandMeaning(part: string): string | null {
-  return COMMAND_MEANINGS.find(({ command }) => command.test(part))?.meaning ?? null;
+  const found = COMMAND_MEANINGS.find(({ command }) => command.test(part));
+  return found === undefined ? null : found.meaning;
 }
 
-export function readCommandSteps(command: string): CommandStep[] {
-  const parts = command
-    .split(/&&|;/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-  return parts.map((part): CommandStep => ({ part, meaning: findCommandMeaning(part) }));
+export function readPathMeanings(paths: string): PathMeaning[] {
+  const patterns = paths.split(/\s+/).filter((pattern) => pattern !== "");
+  return patterns.map((pattern) => ({ pattern, meaning: getPathMeaning(pattern) }));
 }
+
+// 맞는 글의 보기: tests/*, */__tests__/*
+const FOLDER_PATTERN = /^(?:\*\/)?([^*]+)\/\*+$/;
+// 맞는 글의 보기: *.test.ts
+const ENDING_PATTERN = /^\*([^*/]+)$/;
+// 맞는 글의 보기: *.test.*
+const MIDDLE_PATTERN = /^\*([^*/]+)\*$/;
+// 맞는 글의 보기: test_*, test_*.py
+const BEGINNING_PATTERN = /^(?:\*\/)?([^*/]+)\*([^*/]*)$/;
 
 export function getPathMeaning(pattern: string): string {
   const folder = FOLDER_PATTERN.exec(pattern);
   if (folder !== null) {
-    return `${pattern.startsWith("*/") ? "어디에 있든 " : ""}${folder[1]} 폴더 안의 파일`;
+    const isAnywhere = pattern.startsWith("*/");
+    return `${isAnywhere ? "어디에 있든 " : ""}${folder[1]} 폴더 안의 파일`;
   }
   const ending = ENDING_PATTERN.exec(pattern);
   if (ending !== null) {
@@ -75,14 +87,10 @@ export function getPathMeaning(pattern: string): string {
   const beginning = BEGINNING_PATTERN.exec(pattern);
   if (beginning !== null) {
     const [, start, end] = beginning;
-    return end === ""
-      ? `이름이 ${start} 로 시작하는 파일`
-      : `이름이 ${start} 로 시작하고 ${end} 로 끝나는 파일`;
+    if (end === "") {
+      return `이름이 ${start} 로 시작하는 파일`;
+    }
+    return `이름이 ${start} 로 시작하고 ${end} 로 끝나는 파일`;
   }
   return pattern.includes("*") ? `${pattern} 무늬에 맞는 파일` : `${pattern} 파일`;
-}
-
-export function readPathMeanings(paths: string): PathMeaning[] {
-  const patterns = paths.split(/\s+/).filter(Boolean);
-  return patterns.map((pattern): PathMeaning => ({ pattern, meaning: getPathMeaning(pattern) }));
 }

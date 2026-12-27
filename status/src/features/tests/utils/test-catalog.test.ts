@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  getTestKind,
   type ParsedTest,
-  type ReportStep,
+  readFileTests,
   TestKind,
+} from "@/features/tests/utils/read-file-tests";
+import {
+  type ReportStep,
   makeCatalog,
   pickCatalogPaths,
   hasScreenConfig,
-  getTestKind,
   getRecentPrs,
-  readFileTests,
 } from "@/features/tests/utils/test-catalog";
 
 const JS = [

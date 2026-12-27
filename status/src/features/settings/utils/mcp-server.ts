@@ -1,43 +1,54 @@
 import type { McpServer, McpServers } from "@/lib/github/setup";
 
-// 이름이 mcp__<이름> 꼴의 도구 이름이 되어 이 글자들만 쓸 수 있다
-const NAME_PATTERN = /^[A-Za-z0-9_-]+$/;
+// 이름이 mcp__<이름> 꼴의 도구 이름이 되어 이 글자들만 쓸 수 있다. 맞는 글의 보기: my-server_1
+const SERVER_NAME = /^[A-Za-z0-9_-]+$/;
+// 맞는 글의 보기: https://example.com/mcp
+const WEB_ADDRESS = /^https?:\/\//;
+const SPACES = /\s+/;
 
 export interface McpServerRow {
   name: string;
   where: string;
 }
 
-function getCommandOrUrl(server: McpServer): string {
-  if (server.url !== undefined) {
-    return server.url;
-  }
-  return [server.command ?? "", ...(server.args ?? [])].join(" ");
-}
-
 export function makeMcpServerRows(servers: McpServers): McpServerRow[] {
-  return Object.entries(servers).map(([name, server]): McpServerRow => ({
+  return Object.entries(servers).map(([name, server]) => ({
     name,
     where: getCommandOrUrl(server),
   }));
 }
 
+function getCommandOrUrl(server: McpServer): string {
+  if (server.url !== undefined) {
+    return server.url;
+  }
+  const command = server.command ?? "";
+  const args = server.args ?? [];
+  return [command, ...args].join(" ");
+}
+
+// 쓸 수 없는 이름이면 고칠 말을, 괜찮으면 null 을 돌려준다
 export function checkMcpServerName(name: string, servers: McpServers): string | null {
-  if (!NAME_PATTERN.test(name)) {
+  if (!SERVER_NAME.test(name)) {
     return "이름은 영문, 숫자, -, _ 로 지어 주세요.";
   }
-  return servers[name] === undefined ? null : "이미 있는 이름이에요. 바꾸려면 먼저 빼 주세요.";
+  if (servers[name] !== undefined) {
+    return "이미 있는 이름이에요. 바꾸려면 먼저 빼 주세요.";
+  }
+  return null;
 }
 
 export function addMcpServer(servers: McpServers, name: string, commandOrUrl: string): McpServers {
-  const trimmed = commandOrUrl.trim();
-  if (/^https?:\/\//.test(trimmed)) {
-    return { ...servers, [name]: { type: "http", url: trimmed } };
+  const text = commandOrUrl.trim();
+  if (WEB_ADDRESS.test(text)) {
+    return { ...servers, [name]: { type: "http", url: text } };
   }
-  const words = trimmed.split(/\s+/);
-  return { ...servers, [name]: { command: words[0], args: words.slice(1) } };
+  const [command, ...args] = text.split(SPACES);
+  return { ...servers, [name]: { command, args } };
 }
 
 export function removeMcpServer(servers: McpServers, name: string): McpServers {
-  return Object.fromEntries(Object.entries(servers).filter(([found]) => found !== name));
+  const rest = { ...servers };
+  delete rest[name];
+  return rest;
 }

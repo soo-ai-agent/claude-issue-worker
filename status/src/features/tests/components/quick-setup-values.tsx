@@ -1,39 +1,13 @@
-import { getSettingHint } from "@/features/tests/utils/quick-setup";
+// 「빠른 설정」이 채울 값을 하나씩 보여 준다. 무엇을 하는 값인지와 지금 값에서 바뀌는지도 적는다
+import type { SetupOption } from "@/features/tests/utils/setup-options";
 import {
-  type SetupOption,
+  isSameSetting,
   TESTER_SETTINGS,
   type TesterValues,
-  isSameSetting,
-} from "@/features/tests/utils/tester-setup";
+} from "@/features/tests/utils/tester-settings";
 import styles from "./quick-setup.module.css";
 
-const SHOWN_MATCHES = 3;
-
-function makeMatchedFilesNote(files: string[]) {
-  return (
-    <span className={styles.hint}>
-      {files.length === 0
-        ? "지금은 여기에 맞는 파일이 없어요"
-        : `지금 여기에 맞는 파일 ${files.length}개: `}
-      <span className="data">{files.slice(0, SHOWN_MATCHES).join(", ")}</span>
-      {files.length > SHOWN_MATCHES ? " …" : null}
-    </span>
-  );
-}
-
-function makeSavedValueNote(name: keyof TesterValues, next: string, saved: string) {
-  if (saved === "") {
-    return null;
-  }
-  if (isSameSetting(name, next, saved)) {
-    return <span className={styles.hint}>지금 값과 같아요</span>;
-  }
-  return (
-    <span className={styles.change}>
-      지금 값 <code className="data">{saved}</code> 에서 바뀌어요
-    </span>
-  );
-}
+const SHOWN_FILE_COUNT = 3;
 
 interface QuickSetupValuesProps {
   option: SetupOption;
@@ -54,13 +28,55 @@ export function QuickSetupValues({ option, matchedFiles, savedValues }: QuickSet
             <dt>{label}</dt>
             <dd>
               <code>{next}</code>
-              <span className={styles.hint}>{getSettingHint(option, name)}</span>
-              {name === "CLAUDE_TEST_PATHS" ? makeMatchedFilesNote(matchedFiles) : null}
-              {makeSavedValueNote(name, next, savedValues[name] ?? "")}
+              <span className={styles.hint}>{getHint(option, name)}</span>
+              {name === "CLAUDE_TEST_PATHS" && <MatchedFiles files={matchedFiles} />}
+              <SavedValue name={name} next={next} saved={savedValues[name] ?? ""} />
             </dd>
           </div>
         );
       })}
     </dl>
+  );
+}
+
+function getHint(option: SetupOption, name: keyof TesterValues): string {
+  if (name === "CLAUDE_TEST_COMMAND") {
+    return option.commandHint;
+  }
+  if (name === "CLAUDE_TEST_PATHS") {
+    return "테스터는 여기에 맞는 파일만 새로 쓰거나 고쳐요";
+  }
+  return "테스트가 찍은 화면 사진을 이 폴더에서 모아요";
+}
+
+function MatchedFiles({ files }: { files: string[] }) {
+  return (
+    <span className={styles.hint}>
+      {files.length === 0
+        ? "지금은 여기에 맞는 파일이 없어요"
+        : `지금 여기에 맞는 파일 ${files.length}개: `}
+      <span className="data">{files.slice(0, SHOWN_FILE_COUNT).join(", ")}</span>
+      {files.length > SHOWN_FILE_COUNT && " …"}
+    </span>
+  );
+}
+
+interface SavedValueProps {
+  name: keyof TesterValues;
+  next: string;
+  saved: string;
+}
+
+function SavedValue({ name, next, saved }: SavedValueProps) {
+  if (saved === "") {
+    return null;
+  }
+  if (isSameSetting(name, next, saved)) {
+    return <span className={styles.hint}>지금 값과 같아요</span>;
+  }
+  return (
+    <span className={styles.change}>
+      지금 값 <code className="data">{saved}</code> 에서 바뀌어요
+    </span>
   );
 }

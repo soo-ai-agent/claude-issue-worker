@@ -1,6 +1,134 @@
+// 「E2E 테스트 › 결과 보고」 화면. 고른 PR 에 테스터가 남긴 보고 코멘트를 보여 준다
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+
+import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { QueryLoading } from "@/components/query/query-loading";
+import { EmptyState } from "@/components/ui/empty-state";
+import { MarkdownView } from "@/components/ui/markdown";
+import { REPOSITORY } from "@/config/dashboard";
+import { TESTS_PATH } from "@/config/paths";
 import { makeCommentTitle } from "@/features/dashboard/utils/comment-title";
-import { TestReports } from "@/features/tests/components/test-reports";
+import { NoTester } from "@/features/tests/components/no-tester";
+import { PrPicker } from "@/features/tests/components/pr-picker";
+import styles from "@/features/tests/components/tests.module.css";
+import { usePickedPr } from "@/features/tests/hooks/use-picked-pr";
+import { useTestRows } from "@/features/tests/hooks/use-test-rows";
+import { testFileOptions, testResultOptions } from "@/lib/github/tests";
+import type { Comment } from "@/types/github";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 export function TestReportsRoute() {
-  return <TestReports makeTitle={makeCommentTitle} />;
+  const tests = useTestRows();
+  if (tests.status === "pending") {
+    return <QueryLoading />;
+  }
+  if (tests.status === "error") {
+    return <QueryErrorNotice error={tests.error} />;
+  }
+  if (tests.status === "absent") {
+    return <NoTester />;
+  }
+  return <Reports commentsByPr={tests.commentsByPr} />;
+}
+
+function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
+  const prs = getReportedPrs(commentsByPr);
+  const { picked, pick } = usePickedPr(prs);
+  if (picked === null) {
+    return (
+      <EmptyState
+        title="아직 테스터가 남긴 결과 보고가 없어요."
+        action={
+          <Link className="button" to={TESTS_PATH}>
+            PR 테스트하러 가기
+          </Link>
+        }
+      />
+    );
+  }
+  const comments = commentsByPr.get(picked) ?? [];
+  const newestFirst = comments.toReversed();
+
+  return (
+    <div className={styles.page}>
+      <PrPicker prs={prs} picked={picked} onPick={pick} />
+      <p className={styles.muted}>
+        <a
+          href={`https://github.com/${REPOSITORY}/pull/${picked}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub 에서 PR 보기(새 탭)
+        </a>
+      </p>
+      <CommandLog pr={picked} />
+      <ul className={styles.list}>
+        {newestFirst.map((comment) => (
+          <li key={comment.id}>
+            <ReportCard comment={comment} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// 보고 코멘트가 있는 PR 번호. 큰 번호부터
+function getReportedPrs(commentsByPr: Map<number, Comment[]>): number[] {
+  const prs: number[] = [];
+  for (const [pr, comments] of commentsByPr) {
+    if (comments.length > 0) {
+      prs.push(pr);
+    }
+  }
+  return prs.sort((left, right) => right - left);
+}
+
+// 마지막 실행에서 검사 명령이 낸 글. 읽지 못하면 그리지 않는다
+function CommandLog({ pr }: { pr: number }) {
+  const resultQuery = useQuery(testResultOptions(pr));
+  const result = resultQuery.data ?? null;
+  const logQuery = useQuery(
+    testFileOptions(result === null ? null : pr, result?.at ?? "", "command.log"),
+  );
+  if (!logQuery.data) {
+    return null;
+  }
+  return (
+    <details className={styles.log}>
+      <summary>검사 명령 출력 보기</summary>
+      <pre>{logQuery.data}</pre>
+    </details>
+  );
+}
+
+function ReportCard({ comment }: { comment: Comment }) {
+  // 코멘트의 첫 줄이 제목이고 나머지가 본문이다
+  const [firstLine, ...restLines] = comment.body.trim().split("\n");
+  const body = restLines.join("\n").trim();
+  return (
+    <article className={styles.reportCard}>
+      <header className={styles.reportCardHead}>
+        <div className={styles.reportTitle}>
+          <MarkdownView text={makeCommentTitle(firstLine)} inline />
+        </div>
+        <span className={styles.reportMeta}>
+          <a
+            href={comment.html_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`${getFullTimeText(comment.created_at)} · GitHub 에서 보기(새 탭)`}
+          >
+            <time dateTime={comment.created_at}>{getShortTimeText(comment.created_at)}</time>
+          </a>
+        </span>
+      </header>
+      {body !== "" && (
+        <div className={styles.reportBody}>
+          <MarkdownView text={body} />
+        </div>
+      )}
+    </article>
+  );
 }

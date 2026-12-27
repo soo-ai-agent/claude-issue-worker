@@ -1,27 +1,24 @@
 import { Outlet } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
-import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
+import { SubMenu } from "@/components/layouts/sub-menu";
 import { SETTINGS_PATH } from "@/config/paths";
 import styles from "@/features/settings/components/settings.module.css";
 
-const SECTIONS: [string, string][] = [
-  ["system", "시스템"],
-  ["agent", "에이전트"],
-  ["project", "대상 프로젝트"],
-  ["automation", "이슈 자동화"],
-  ["skills", "스킬"],
-  ["mcp", "MCP 서버"],
+const TABS = [
+  { to: `${SETTINGS_PATH}/system`, label: "시스템" },
+  { to: `${SETTINGS_PATH}/agent`, label: "에이전트" },
+  { to: `${SETTINGS_PATH}/project`, label: "대상 프로젝트" },
+  { to: `${SETTINGS_PATH}/automation`, label: "이슈 자동화" },
+  { to: `${SETTINGS_PATH}/skills`, label: "스킬" },
+  { to: `${SETTINGS_PATH}/mcp`, label: "MCP 서버" },
 ];
 
 export function SettingsLayout() {
-  const items = SECTIONS.map(([section, label]): SubMenuItem => {
-    return { to: `${SETTINGS_PATH}/${section}`, label };
-  });
   return (
     <section>
       <PageHeader title="설정" description="저장하면 작업 저장소에 커밋돼요." />
-      <SubMenu items={items} />
+      <SubMenu items={TABS} />
       <div className={styles.content}>
         <Outlet />
       </div>

@@ -1,6 +1,9 @@
 import { REPOSITORY } from "@/config/dashboard";
 
-const GITHUB_PERMISSIONS: Record<string, string> = {
+// 맞는 글의 보기: github_pat_11ABC, ghp_abc123
+const GITHUB_TOKEN = /^(github_pat_|ghp_)\S+$/;
+
+const GITHUB_PERMISSIONS = {
   actions: "write",
   contents: "write",
   issues: "write",
@@ -8,6 +11,7 @@ const GITHUB_PERMISSIONS: Record<string, string> = {
   secrets: "read",
 };
 
+// 이름, 저장소 주인, 필요한 권한이 미리 채워진 「새 토큰 만들기」 화면의 주소
 export function getGithubTokenUrl(repository: string = REPOSITORY): string {
   const query = new URLSearchParams({
     name: "Claude dashboard",
@@ -20,5 +24,5 @@ export function getGithubTokenUrl(repository: string = REPOSITORY): string {
 }
 
 export function hasGithubTokenShape(text: string): boolean {
-  return /^(github_pat_|ghp_)\S+$/.test(text.trim());
+  return GITHUB_TOKEN.test(text.trim());
 }

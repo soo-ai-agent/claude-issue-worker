@@ -1,9 +1,10 @@
 import { FieldKind, type SettingField } from "@/features/settings/types";
 
 export function checkRequired(value: string): string | null {
-  return value.trim() === ""
-    ? "이 칸은 비워 둘 수 없어요. 비우면 테스터가 PR 을 확인하지 않고 멈춰요. 원래 값으로 돌리려면 아래 「되돌리기」를 눌러요."
-    : null;
+  if (value.trim() !== "") {
+    return null;
+  }
+  return "이 칸은 비워 둘 수 없어요. 비우면 테스터가 PR 을 확인하지 않고 멈춰요. 원래 값으로 돌리려면 아래 「되돌리기」를 눌러요.";
 }
 
 export const TEST_COMMAND_FIELDS: SettingField[] = [

@@ -1,48 +1,33 @@
+// 저장소의 파일 목록을 보고 어떤 프로젝트인지 알아내, 「빠른 설정」에 추천할 것을 정한다
+import {
+  findUnittestOption,
+  makeNodeAndScreenOption,
+  makeNodeOption,
+  makePytestOption,
+  makeScreenOption,
+  NEW_TEST_FOLDER,
+  type RepoFacts,
+  type SetupOption,
+} from "@/features/tests/utils/setup-options";
 import {
   getFileName,
-  getFolder,
   isInTestPaths,
   isPythonTest,
-  isSameTestPaths,
   makeTestPaths,
 } from "@/features/tests/utils/test-paths";
 import type { RepoSurvey } from "@/types/shared";
 
-export interface TesterValues {
-  CLAUDE_TEST_COMMAND: string;
-  CLAUDE_TEST_PATHS: string;
-  CLAUDE_TEST_CAPTURE_DIR?: string;
-}
-
-export interface TesterSetting {
-  name: keyof TesterValues;
-  label: string;
-  isRequired: boolean;
-}
-
-export const TESTER_SETTINGS: TesterSetting[] = [
-  { name: "CLAUDE_TEST_COMMAND", label: "검사 명령", isRequired: true },
-  { name: "CLAUDE_TEST_PATHS", label: "테스트 경로", isRequired: true },
-  { name: "CLAUDE_TEST_CAPTURE_DIR", label: "캡처 폴더", isRequired: false },
-];
-
-export interface SetupOption {
-  id: string;
-  label: string;
-  commandHint: string;
-  caution?: string;
-  values: TesterValues;
-}
-
 export interface SetupAdvice {
+  // 어떤 프로젝트인지. 알아내지 못하면 null
   project: string | null;
+  // 그렇게 본 까닭이 된 파일
   evidence: string[];
   notes: string[];
+  // 추천하는 설정. 맨 앞이 가장 알맞은 것이다
   options: SetupOption[];
   matchedFiles: string[];
 }
 
-const SKIPPED_FOLDERS = ["node_modules", ".venv", "venv", "dist", "build"];
 const NODE_FILES = ["package.json", "package-lock.json", "npm-shrinkwrap.json"];
 const OTHER_NODE_TOOLS = [
   "pnpm-lock.yaml",
@@ -53,195 +38,91 @@ const OTHER_NODE_TOOLS = [
 ];
 const PYTHON_FILES = ["pyproject.toml", "requirements.txt", "setup.py"];
 const PYTEST_FILES = ["pytest.ini", "conftest.py"];
+// pyproject.toml 에서 pytest 설정이 시작하는 줄. 맞는 글의 보기: [tool.pytest.ini_options]
 const PYTEST_SECTION = /^\s*\[tool\.pytest/m;
+// 맞는 글의 보기: playwright.config.ts
 const PLAYWRIGHT_CONFIG = /^playwright\.config\.[a-z]+$/;
-const UNITTEST_FOLDERS = ["", "tests", "test"];
-const NEW_TEST_FOLDER = "tests";
-const NEW_TEST_PATHS = `${NEW_TEST_FOLDER}/*`;
-const NO_TESTS_NOTE = `테스트 파일을 찾지 못했어요. 테스터가 ${NEW_TEST_FOLDER} 폴더를 새로 만들어요.`;
-const NO_IGNORE_FILE_CAUTION =
-  "이 저장소에 .gitignore 파일이 없어요. 설치한 파일(node_modules 폴더)이 코드에 섞여 올라가면 테스터가 멈춰요. node_modules 를 적은 .gitignore 파일이 먼저 있어야 해요.";
-const PLAYWRIGHT_RUN = "npx playwright install --with-deps chromium && npx playwright test";
-const PLAYWRIGHT_CAPTURES = "test-results";
 
-export function isSameSetting(name: keyof TesterValues, left: string, right: string): boolean {
-  if (name === "CLAUDE_TEST_PATHS") {
-    return isSameTestPaths(left, right);
+// 저장소에서 읽은 글을 명령에 끼워 넣으면 남이 쓴 명령이 돌 수 있다. 명령은 정해 둔 글로만 만든다
+export function makeSetupAdvice(survey: RepoSurvey | null): SetupAdvice {
+  const repo = readRepoFacts(survey);
+  const hasPythonFile = PYTHON_FILES.some((name) => repo.paths.includes(name));
+  if (repo.paths.includes("package.json")) {
+    return makeNodeAdvice(repo);
   }
-  return left.trim() === right.trim();
-}
-
-interface PackageFile {
-  scripts?: { test?: unknown };
-  dependencies?: object;
-  devDependencies?: object;
-}
-
-interface PackageFacts {
-  hasTestScript: boolean;
-  hasDependencies: boolean;
-}
-
-function readPackageFacts(manifest: string): PackageFacts {
-  try {
-    const parsed: PackageFile | null = JSON.parse(manifest);
-    const script: unknown = parsed?.scripts?.test;
-    return {
-      // npm init 이 넣는 빈 test 스크립트는 늘 실패한다
-      hasTestScript:
-        typeof script === "string" && script.trim() !== "" && !script.includes("no test specified"),
-      hasDependencies:
-        Object.keys({ ...parsed?.dependencies, ...parsed?.devDependencies }).length > 0,
-    };
-  } catch {
-    return { hasTestScript: false, hasDependencies: false };
+  if (hasPythonFile || repo.paths.some(isPythonTest)) {
+    return makePythonAdvice(repo);
   }
+  return makeUnknownAdvice(repo, []);
 }
 
-interface RepoFacts extends PackageFacts {
-  paths: string[];
-  manifest: string;
-  testPaths: string;
-  noTestsNotes: string[];
-  matchedFiles: string[];
-}
+function makeNodeAdvice(repo: RepoFacts): SetupAdvice {
+  if (OTHER_NODE_TOOLS.some((name) => repo.paths.includes(name))) {
+    return makeUnknownAdvice(repo, [
+      "npm 이 아닌 도구(pnpm, yarn 같은 것)를 쓰는 저장소라 자동으로 고르지 못했어요. 아래 칸에 직접 적어야 할 수 있어요.",
+    ]);
+  }
+  const notes: string[] = [];
+  if (!repo.hasTestScript) {
+    notes.push(
+      "package.json 에 test 스크립트가 없어요. 테스트를 돌리는 방법이 아직 정해지지 않았다는 뜻이에요.",
+    );
+  }
+  const playwrightConfig = repo.paths.find((path) => PLAYWRIGHT_CONFIG.test(path));
+  const options = pickNodeOptions(repo, playwrightConfig !== undefined);
+  if (options.length === 0) {
+    return makeUnknownAdvice(repo, notes);
+  }
 
-function isInSkippedFolder(path: string): boolean {
-  return path.split("/").some((folder) => SKIPPED_FOLDERS.includes(folder));
-}
-
-function readRepoFacts(survey: RepoSurvey | null): RepoFacts {
-  const paths = (survey?.paths ?? []).filter((path) => !isInSkippedFolder(path));
-  const manifest = survey?.manifest ?? "";
-  const foundTestPaths = makeTestPaths(paths);
-  const testPaths = foundTestPaths || NEW_TEST_PATHS;
+  const evidence = NODE_FILES.filter((name) => repo.paths.includes(name));
+  if (playwrightConfig !== undefined) {
+    evidence.push(playwrightConfig);
+  }
   return {
-    ...readPackageFacts(manifest),
-    paths,
-    manifest,
-    testPaths,
-    noTestsNotes: survey !== null && foundTestPaths === "" ? [NO_TESTS_NOTE] : [],
-    matchedFiles: paths.filter((path) => isInTestPaths(path, testPaths)),
+    project: "JavaScript(Node)",
+    evidence,
+    notes: [...notes, ...repo.noTestsNotes],
+    options,
+    matchedFiles: repo.matchedFiles,
   };
 }
 
-function getNpmInstall(paths: string[]): string {
-  const hasLockFile = paths.includes("package-lock.json") || paths.includes("npm-shrinkwrap.json");
-  // npm install 이 package-lock.json 을 새로 만들면 테스터가 멈춘다
-  return hasLockFile ? "npm ci" : "npm install --no-package-lock";
+function pickNodeOptions(repo: RepoFacts, hasPlaywright: boolean): SetupOption[] {
+  if (repo.hasTestScript && hasPlaywright) {
+    return [makeNodeAndScreenOption(repo), makeNodeOption(repo)];
+  }
+  if (repo.hasTestScript) {
+    return [makeNodeOption(repo)];
+  }
+  if (hasPlaywright) {
+    return [makeScreenOption(repo)];
+  }
+  return [];
 }
 
-function makeNodeOption(repo: RepoFacts): SetupOption {
-  const needsIgnoreFile = repo.hasDependencies && !repo.paths.includes(".gitignore");
+function makePythonAdvice(repo: RepoFacts): SetupAdvice {
+  const fileNames = new Set(repo.paths.map(getFileName));
+  const pytestFiles = [...fileNames].filter((name) => PYTEST_FILES.includes(name));
+  const usesPytest = pytestFiles.length > 0 || PYTEST_SECTION.test(repo.manifest);
+  const option = usesPytest ? makePytestOption(repo) : findUnittestOption(repo);
+  if (option === null) {
+    return makeUnknownAdvice(repo, [
+      "파이썬 테스트가 여러 폴더에 있어서 자동으로 고르지 못했어요. 파이썬 기본 도구는 맨 위나 tests 폴더 바로 아래의 테스트만 찾아요.",
+    ]);
+  }
+  const pythonFiles = PYTHON_FILES.filter((name) => repo.paths.includes(name));
   return {
-    id: "node",
-    label: "JavaScript/TypeScript — package.json 파일이 있는 프로젝트",
-    commandHint: "필요한 것을 설치하고 테스트를 돌려요",
-    caution: needsIgnoreFile ? NO_IGNORE_FILE_CAUTION : undefined,
-    values: {
-      CLAUDE_TEST_COMMAND: `${getNpmInstall(repo.paths)} && npm test`,
-      CLAUDE_TEST_PATHS: repo.testPaths,
-    },
+    project: "Python",
+    evidence: [...pythonFiles, ...pytestFiles],
+    notes: repo.noTestsNotes,
+    options: [option],
+    matchedFiles: repo.matchedFiles,
   };
 }
 
-function makeScreenOption(repo: RepoFacts): SetupOption {
-  return {
-    id: "screen",
-    label: "브라우저로 화면을 눌러 보는 테스트 (Playwright)",
-    commandHint:
-      "필요한 것과 브라우저를 설치하고, 실제 브라우저로 화면을 눌러 보는 테스트를 돌려요",
-    caution: `화면 사진 폴더(${PLAYWRIGHT_CAPTURES})와 node_modules 폴더가 .gitignore 파일에 적혀 있어야 해요. 없으면 사진이 코드에 섞여 올라가 테스터가 멈춰요.`,
-    values: {
-      CLAUDE_TEST_COMMAND: `${getNpmInstall(repo.paths)} && ${PLAYWRIGHT_RUN}`,
-      CLAUDE_TEST_PATHS: repo.testPaths,
-      CLAUDE_TEST_CAPTURE_DIR: PLAYWRIGHT_CAPTURES,
-    },
-  };
-}
-
-function makeNodeAndScreenOption(repo: RepoFacts): SetupOption {
-  const screen = makeScreenOption(repo);
-  return {
-    ...screen,
-    id: "node-and-screen",
-    label: "기본 테스트와 화면 테스트 둘 다",
-    commandHint:
-      "필요한 것을 설치하고, 기본 테스트를 돌린 뒤 실제 브라우저로 화면을 눌러 보는 테스트도 돌려요",
-    values: {
-      ...screen.values,
-      CLAUDE_TEST_COMMAND: `${getNpmInstall(repo.paths)} && npm test && ${PLAYWRIGHT_RUN}`,
-    },
-  };
-}
-
-function addPipInstall(paths: string[], option: SetupOption): SetupOption {
-  if (!paths.includes("requirements.txt")) {
-    return option;
-  }
-  return {
-    ...option,
-    commandHint: `필요한 것을 설치하고 ${option.commandHint}`,
-    values: {
-      ...option.values,
-      CLAUDE_TEST_COMMAND: `python3 -m pip install -r requirements.txt && ${option.values.CLAUDE_TEST_COMMAND}`,
-    },
-  };
-}
-
-function makePytestOption(repo: RepoFacts): SetupOption {
-  return addPipInstall(repo.paths, {
-    id: "python-pytest",
-    label: "Python — pytest 를 쓰는 프로젝트",
-    commandHint: "pytest 라는 도구로 테스트를 돌려요",
-    // 캐시 파일이 남으면 엔진이 그것까지 커밋하려다 멈추므로 -B 와 no:cacheprovider 를 붙인다
-    values: {
-      CLAUDE_TEST_COMMAND: "python3 -B -m pytest -p no:cacheprovider",
-      CLAUDE_TEST_PATHS: repo.testPaths,
-    },
-  });
-}
-
-// unittest 는 __init__.py 가 없는 하위 폴더로 내려가지 않는다
-function findUnittestFolder(paths: string[]): string | null {
-  const tests = paths.filter(isPythonTest);
-  if (tests.length === 0) {
-    return NEW_TEST_FOLDER;
-  }
-  const folder = getFolder(tests[0]);
-  const isEveryTestFound = tests.every(
-    (path) => getFolder(path) === folder && getFileName(path).startsWith("test_"),
-  );
-  return UNITTEST_FOLDERS.includes(folder) && isEveryTestFound ? folder : null;
-}
-
-function getUnittestFolderFlags(folder: string, paths: string[]): string {
-  if (folder === "") {
-    return "";
-  }
-  // -t . 은 폴더에 __init__.py 가 있어야 돈다
-  return paths.includes(`${folder}/__init__.py`) ? ` -s ${folder} -t .` : ` -s ${folder}`;
-}
-
-// unittest 가 테스트를 다 찾지 못하면 0개를 돌리고 통과로 나온다
-function findUnittestOption(repo: RepoFacts): SetupOption | null {
-  const folder = findUnittestFolder(repo.paths);
-  if (folder === null) {
-    return null;
-  }
-  return addPipInstall(repo.paths, {
-    id: "python-unittest",
-    label: "Python — 파이썬에 들어 있는 기본 도구(unittest)",
-    commandHint: "파이썬에 들어 있는 기본 도구로 테스트를 돌려요",
-    values: {
-      CLAUDE_TEST_COMMAND: `python3 -B -m unittest discover${getUnittestFolderFlags(folder, repo.paths)}`,
-      CLAUDE_TEST_PATHS: repo.testPaths,
-    },
-  });
-}
-
+// 어떤 프로젝트인지 모르면 사람이 고르게 모두 보여 준다
 function makeUnknownAdvice(repo: RepoFacts, reasons: string[]): SetupAdvice {
-  const options: (SetupOption | null)[] = [
+  const options = [
     makeNodeOption(repo),
     findUnittestOption(repo),
     makePytestOption(repo),
@@ -256,69 +137,58 @@ function makeUnknownAdvice(repo: RepoFacts, reasons: string[]): SetupAdvice {
   };
 }
 
-function pickNodeOptions(repo: RepoFacts, hasPlaywright: boolean): SetupOption[] {
-  if (repo.hasTestScript && hasPlaywright) {
-    return [makeNodeAndScreenOption(repo), makeNodeOption(repo)];
-  }
-  if (repo.hasTestScript) {
-    return [makeNodeOption(repo)];
-  }
-  return hasPlaywright ? [makeScreenOption(repo)] : [];
-}
+const SKIPPED_FOLDERS = ["node_modules", ".venv", "venv", "dist", "build"];
 
-function makeNodeAdvice(repo: RepoFacts): SetupAdvice {
-  if (OTHER_NODE_TOOLS.some((name) => repo.paths.includes(name))) {
-    return makeUnknownAdvice(repo, [
-      "npm 이 아닌 도구(pnpm, yarn 같은 것)를 쓰는 저장소라 자동으로 고르지 못했어요. 아래 칸에 직접 적어야 할 수 있어요.",
-    ]);
-  }
-  const playwrightConfig = repo.paths.find((path) => PLAYWRIGHT_CONFIG.test(path)) ?? "";
-  const options = pickNodeOptions(repo, playwrightConfig !== "");
-  const scriptNotes: string[] = repo.hasTestScript
-    ? []
-    : [
-        "package.json 에 test 스크립트가 없어요. 테스트를 돌리는 방법이 아직 정해지지 않았다는 뜻이에요.",
-      ];
-  if (options.length === 0) {
-    return makeUnknownAdvice(repo, scriptNotes);
+function readRepoFacts(survey: RepoSurvey | null): RepoFacts {
+  const allPaths = survey?.paths ?? [];
+  const paths = allPaths.filter((path) => {
+    const folders = path.split("/");
+    return !folders.some((folder) => SKIPPED_FOLDERS.includes(folder));
+  });
+  const manifest = survey?.manifest ?? "";
+  const foundTestPaths = makeTestPaths(paths);
+  const hasTests = foundTestPaths !== "";
+  const testPaths = hasTests ? foundTestPaths : `${NEW_TEST_FOLDER}/*`;
+  const noTestsNotes: string[] = [];
+  if (survey !== null && !hasTests) {
+    noTestsNotes.push(
+      `테스트 파일을 찾지 못했어요. 테스터가 ${NEW_TEST_FOLDER} 폴더를 새로 만들어요.`,
+    );
   }
   return {
-    project: "JavaScript(Node)",
-    evidence: [...NODE_FILES, playwrightConfig].filter((name) => repo.paths.includes(name)),
-    notes: [...scriptNotes, ...repo.noTestsNotes],
-    options,
-    matchedFiles: repo.matchedFiles,
+    ...readPackageFacts(manifest),
+    paths,
+    manifest,
+    testPaths,
+    noTestsNotes,
+    matchedFiles: paths.filter((path) => isInTestPaths(path, testPaths)),
   };
 }
 
-function makePythonAdvice(repo: RepoFacts): SetupAdvice {
-  const pytestFiles: string[] = [
-    ...new Set(repo.paths.map(getFileName).filter((name) => PYTEST_FILES.includes(name))),
-  ];
-  const usesPytest = pytestFiles.length > 0 || PYTEST_SECTION.test(repo.manifest);
-  const option = usesPytest ? makePytestOption(repo) : findUnittestOption(repo);
-  if (option === null) {
-    return makeUnknownAdvice(repo, [
-      "파이썬 테스트가 여러 폴더에 있어서 자동으로 고르지 못했어요. 파이썬 기본 도구는 맨 위나 tests 폴더 바로 아래의 테스트만 찾아요.",
-    ]);
-  }
-  return {
-    project: "Python",
-    evidence: [...PYTHON_FILES.filter((name) => repo.paths.includes(name)), ...pytestFiles],
-    notes: repo.noTestsNotes,
-    options: [option],
-    matchedFiles: repo.matchedFiles,
-  };
+// package.json 가운데 여기서 보는 칸
+interface PackageFile {
+  scripts?: { test?: unknown };
+  dependencies?: object;
+  devDependencies?: object;
 }
 
-// 저장소에서 읽은 글을 명령에 끼워 넣으면 남이 쓴 명령이 돌 수 있다
-export function makeSetupAdvice(survey: RepoSurvey | null): SetupAdvice {
-  const repo = readRepoFacts(survey);
-  if (repo.paths.includes("package.json")) {
-    return makeNodeAdvice(repo);
+function readPackageFacts(manifest: string): Pick<RepoFacts, "hasTestScript" | "hasDependencies"> {
+  try {
+    const packageFile: PackageFile | null = JSON.parse(manifest);
+    const packages = { ...packageFile?.dependencies, ...packageFile?.devDependencies };
+    return {
+      hasTestScript: isRealTestScript(packageFile?.scripts?.test),
+      hasDependencies: Object.keys(packages).length > 0,
+    };
+  } catch {
+    return { hasTestScript: false, hasDependencies: false };
   }
-  if (PYTHON_FILES.some((name) => repo.paths.includes(name)) || repo.paths.some(isPythonTest)) {
-    return makePythonAdvice(repo);
+}
+
+function isRealTestScript(script: unknown): boolean {
+  if (typeof script !== "string" || script.trim() === "") {
+    return false;
   }
-  return makeUnknownAdvice(repo, []);
+  // npm init 이 넣는 빈 test 스크립트는 늘 실패한다
+  return !script.includes("no test specified");
 }

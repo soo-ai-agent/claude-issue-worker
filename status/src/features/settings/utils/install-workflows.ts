@@ -1,6 +1,6 @@
 import type { Workflow } from "@/types/github";
 
-export interface EngineWorkflow {
+interface EngineWorkflow {
   file: string;
   role: string;
   detail: string;
@@ -18,6 +18,7 @@ export interface WorkflowCheck {
   state: WorkflowState;
 }
 
+// 엔진이 쓰는 워크플로 파일. 작업 저장소의 .github/workflows 에 있어야 한다
 const ENGINE_WORKFLOWS: EngineWorkflow[] = [
   {
     file: "claude-dispatch.yml",
@@ -57,22 +58,25 @@ const ENGINE_WORKFLOWS: EngineWorkflow[] = [
   },
 ];
 
-function getWorkflowState(workflows: Workflow[], file: string): WorkflowState {
-  const found = workflows.find((workflow) => workflow.path.endsWith(`/${file}`)) ?? null;
-  if (found === null) {
-    return WorkflowState.MISSING;
-  }
-  return found.state === "active" ? WorkflowState.ON : WorkflowState.OFF;
-}
-
 export function makeWorkflowChecks(workflows: Workflow[]): WorkflowCheck[] {
-  return ENGINE_WORKFLOWS.map((workflow): WorkflowCheck => ({
+  return ENGINE_WORKFLOWS.map((workflow) => ({
     workflow,
     state: getWorkflowState(workflows, workflow.file),
   }));
 }
 
+function getWorkflowState(workflows: Workflow[], file: string): WorkflowState {
+  const found = workflows.find((workflow) => workflow.path.endsWith(`/${file}`));
+  if (found === undefined) {
+    return WorkflowState.MISSING;
+  }
+  return found.state === "active" ? WorkflowState.ON : WorkflowState.OFF;
+}
+
+// 꼭 필요한데 켜져 있지 않은 워크플로의 수
 export function countUnready(checks: WorkflowCheck[]): number {
-  return checks.filter((check) => check.workflow.isRequired && check.state !== WorkflowState.ON)
-    .length;
+  const unready = checks.filter(
+    (check) => check.workflow.isRequired && check.state !== WorkflowState.ON,
+  );
+  return unready.length;
 }
