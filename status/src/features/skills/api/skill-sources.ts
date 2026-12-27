@@ -1,16 +1,12 @@
+// 스킬 저장소로 고를 수 있는 저장소와, 그 저장소의 브랜치와 태그를 읽는다
 import { queryOptions } from "@tanstack/react-query";
 
 import { STALE_MS } from "@/config/refresh-interval";
 import { api, GITHUB_API } from "@/lib/api-client";
 import { InputError } from "@/lib/api-error";
+import { makeRepositoryUrl } from "@/features/skills/api/shared-skills";
 import { isRepositoryName } from "@/features/skills/utils/shared-skills";
-import type { RepoCandidate, SkillsVersions } from "@/features/skills/types";
-
-const skillSourceQueryKeys = {
-  candidates: (owner: string) => ["skill-sources", "candidates", owner] as const,
-  search: (owner: string, term: string) => ["skill-sources", "search", owner, term] as const,
-  versions: (repo: string) => ["skill-sources", "versions", repo] as const,
-};
+import type { RepoCandidate } from "@/features/skills/types";
 
 interface RepositoryRow {
   full_name: string;
@@ -20,17 +16,52 @@ interface RepositoryRow {
   updated_at?: string | null;
 }
 
-function makeCandidates(rows: RepositoryRow[]): RepoCandidate[] {
-  return rows
-    .filter((row) => isRepositoryName(row.full_name))
-    .map((row): RepoCandidate => {
-      return {
-        fullName: row.full_name,
-        description: row.description ?? "",
-        isPrivate: row.private,
-        updatedAt: row.pushed_at ?? row.updated_at ?? "",
-      };
-    });
+// ponytail: 브랜치와 태그를 100개씩만 읽으므로 그 뒤의 것은 이름을 직접 적어야 한다
+interface SkillsVersions {
+  branches: string[];
+  tags: string[];
+}
+
+export function repoCandidatesOptions(owner: string) {
+  return queryOptions({
+    queryKey: ["skill-sources", "candidates", owner],
+    queryFn: () => fetchRepoCandidates(owner),
+    staleTime: STALE_MS.repoCandidates,
+  });
+}
+
+export function repoSearchOptions(owner: string, term: string, isEnabled: boolean) {
+  return queryOptions({
+    queryKey: ["skill-sources", "search", owner, term],
+    queryFn: () => searchRepoCandidates(owner, term),
+    enabled: isEnabled,
+    staleTime: STALE_MS.repoCandidates,
+  });
+}
+
+export function skillsVersionsOptions(repo: string) {
+  return queryOptions({
+    queryKey: ["skill-sources", "versions", repo],
+    queryFn: () => fetchSkillsVersions(repo),
+    enabled: repo !== "",
+    staleTime: STALE_MS.skillVersions,
+  });
+}
+
+// 내가 볼 수 있는 저장소와 주인의 공개 저장소를 함께 읽는다. 한쪽만 실패하면 읽은 쪽만 쓴다
+async function fetchRepoCandidates(owner: string): Promise<RepoCandidate[]> {
+  const listQuery = "sort=pushed&per_page=100";
+  const [mine, owners] = await Promise.allSettled([
+    api.get<RepositoryRow[]>(`${GITHUB_API}/user/repos?${listQuery}`),
+    api.get<RepositoryRow[]>(`${GITHUB_API}/users/${encodeOwner(owner)}/repos?${listQuery}`),
+  ]);
+  const myRows = mine.status === "fulfilled" ? mine.value : [];
+  const ownerRows = owners.status === "fulfilled" ? owners.value : [];
+  const rows = [...myRows, ...ownerRows];
+  if (rows.length === 0 && mine.status === "rejected") {
+    throw mine.reason;
+  }
+  return makeCandidates(rows);
 }
 
 function encodeOwner(owner: string): string {
@@ -38,23 +69,6 @@ function encodeOwner(owner: string): string {
     throw new InputError(`저장소 주인 이름이 잘못됐어요: ${owner}`);
   }
   return encodeURIComponent(owner);
-}
-
-async function fetchRepoCandidates(owner: string): Promise<RepoCandidate[]> {
-  const results = await Promise.allSettled([
-    api.get<RepositoryRow[]>(`${GITHUB_API}/user/repos?sort=pushed&per_page=100`),
-    api.get<RepositoryRow[]>(
-      `${GITHUB_API}/users/${encodeOwner(owner)}/repos?sort=pushed&per_page=100`,
-    ),
-  ]);
-  const rows = results.flatMap((result): RepositoryRow[] => {
-    return result.status === "fulfilled" ? result.value : [];
-  });
-  const failed = results[0];
-  if (rows.length === 0 && failed.status === "rejected") {
-    throw failed.reason;
-  }
-  return makeCandidates(rows);
 }
 
 async function searchRepoCandidates(owner: string, term: string): Promise<RepoCandidate[]> {
@@ -65,42 +79,21 @@ async function searchRepoCandidates(owner: string, term: string): Promise<RepoCa
   return makeCandidates(found.items);
 }
 
+function makeCandidates(rows: RepositoryRow[]): RepoCandidate[] {
+  const usableRows = rows.filter((row) => isRepositoryName(row.full_name));
+  return usableRows.map((row) => ({
+    fullName: row.full_name,
+    description: row.description ?? "",
+    isPrivate: row.private,
+    updatedAt: row.pushed_at ?? row.updated_at ?? "",
+  }));
+}
+
 async function fetchSkillsVersions(repo: string): Promise<SkillsVersions> {
-  if (!isRepositoryName(repo)) {
-    throw new InputError(
-      `스킬 저장소 이름이 잘못됐어요: ${repo}. 소유자/저장소 모양으로 적어 주세요.`,
-    );
-  }
-  const url = `${GITHUB_API}/repos/${repo}`;
+  const url = makeRepositoryUrl(repo);
   const [branches, tags] = await Promise.all([
     api.get<{ name: string }[]>(`${url}/branches?per_page=100`),
     api.get<{ name: string }[]>(`${url}/tags?per_page=100`),
   ]);
-  return { branches: branches.map((row) => row.name), tags: tags.map((row) => row.name) };
-}
-
-export function repoCandidatesOptions(owner: string) {
-  return queryOptions({
-    queryKey: skillSourceQueryKeys.candidates(owner),
-    queryFn: () => fetchRepoCandidates(owner),
-    staleTime: STALE_MS.repoCandidates,
-  });
-}
-
-export function repoSearchOptions(owner: string, term: string, isEnabled: boolean) {
-  return queryOptions({
-    queryKey: skillSourceQueryKeys.search(owner, term),
-    queryFn: () => searchRepoCandidates(owner, term),
-    enabled: isEnabled,
-    staleTime: STALE_MS.repoCandidates,
-  });
-}
-
-export function skillsVersionsOptions(repo: string) {
-  return queryOptions({
-    queryKey: skillSourceQueryKeys.versions(repo),
-    queryFn: () => fetchSkillsVersions(repo),
-    enabled: repo !== "",
-    staleTime: STALE_MS.skillVersions,
-  });
+  return { branches: branches.map((branch) => branch.name), tags: tags.map((tag) => tag.name) };
 }

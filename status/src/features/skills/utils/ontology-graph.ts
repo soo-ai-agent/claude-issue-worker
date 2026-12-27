@@ -1,19 +1,6 @@
-import type { GraphEdge, Point } from "@/types/shared";
+// 용어집과 스킬을 그래프로 바꾼다. 점은 용어와 스킬, 선은 「상위 용어」 와 「스킬이 맞는 용어」 다
 import type { RecommendedSkill, SkillNode, Term, Vocabulary } from "@/features/skills/types";
-
-const PADDING = 40;
-const ROW_GAP = 70;
-const COLUMN_GAP = 36;
-export const TERM_RADIUS = 9;
-export const SKILL_RADIUS = 4;
-const EMPTY_RING_RADIUS = TERM_RADIUS + 16;
-const SMALLEST_RING_RADIUS = 30;
-const RING_SPACE_PER_SKILL = 13;
-const RING_LINE_GAP = SKILL_RADIUS + 2;
-const RING_TOP_ANGLE = -Math.PI / 2;
-const RING_BOTTOM_ANGLE = Math.PI / 2;
-const FIRST_SKILL_SHIFT = 0.25;
-const LABEL_GAP = 14;
+import type { GraphEdge } from "@/types/shared";
 
 export enum NodeKind {
   TERM = "term",
@@ -21,8 +8,11 @@ export enum NodeKind {
 }
 
 export enum EdgeKind {
+  // 용어에서 그 상위 용어로 가는 선
   IS_A = "is-a",
+  // 스킬에서 스킬이 적은 용어로 가는 선
   APPLIES_TO = "applies-to",
+  // 스킬이 용어를 적지 않아 그룹 이름의 용어로 대신 이은 선
   GROUP = "group",
 }
 
@@ -31,6 +21,7 @@ export interface OntologyGraphNode {
   kind: NodeKind;
   label: string;
   title: string;
+  // 이 저장소에 맞는 용어나 추천 스킬이면 참이다
   isMatched: boolean;
   skill: SkillNode | null;
 }
@@ -45,49 +36,6 @@ export interface OntologyGraphData {
   edges: OntologyGraphEdge[];
 }
 
-function makeTermNodeId(id: string): string {
-  return `term:${id}`;
-}
-
-function makeSkillKey(skill: SkillNode): string {
-  return `${skill.group}/${skill.name}`;
-}
-
-function makeSkillNodeId(skill: SkillNode): string {
-  return `skill:${makeSkillKey(skill)}`;
-}
-
-function makeTermTitle(term: Term): string {
-  return [
-    `${term.label} (${term.id})`,
-    term.description,
-    term.aliases.length === 0 ? "" : `다른 이름: ${term.aliases.join(", ")}`,
-  ]
-    .filter((line) => line !== "")
-    .join("\n");
-}
-
-function makeTermNode(term: Term, isMatched: boolean): OntologyGraphNode {
-  return {
-    id: makeTermNodeId(term.id),
-    kind: NodeKind.TERM,
-    label: term.label,
-    title: makeTermTitle(term),
-    isMatched,
-    skill: null,
-  };
-}
-
-function makeSkillNode(skill: SkillNode, isMatched: boolean): OntologyGraphNode {
-  const key = makeSkillKey(skill);
-  const title = skill.description === "" ? key : `${key}\n${skill.description}`;
-  return { id: makeSkillNodeId(skill), kind: NodeKind.SKILL, label: key, title, isMatched, skill };
-}
-
-function pickKnownIds(ids: string[], termIds: Set<string>): string[] {
-  return [...new Set(ids)].filter((id) => termIds.has(id));
-}
-
 export function buildOntologyGraph(
   vocabulary: Vocabulary,
   skills: SkillNode[],
@@ -95,172 +43,78 @@ export function buildOntologyGraph(
   recommended: RecommendedSkill[],
   termsOnly: boolean,
 ): OntologyGraphData {
-  const termIds = new Set(vocabulary.terms.map((term) => term.id));
-  const termNodes = vocabulary.terms.map((term) => makeTermNode(term, projectTermIds.has(term.id)));
-  const termEdges = vocabulary.terms.flatMap((term) =>
-    pickKnownIds(term.parentIds, termIds).map((parentId): OntologyGraphEdge => ({
-      source: makeTermNodeId(term.id),
-      target: makeTermNodeId(parentId),
-      kind: EdgeKind.IS_A,
-      isMatched: projectTermIds.has(term.id) && projectTermIds.has(parentId),
-    })),
-  );
-  if (termsOnly) {
-    return { nodes: termNodes, edges: termEdges };
+  const nodes: OntologyGraphNode[] = [];
+  const edges: OntologyGraphEdge[] = [];
+  const termIds = vocabulary.terms.map((term) => term.id);
+  const recommendedNames = recommended.map((item) => getFullName(item.skill));
+
+  // 용어집에 없는 용어로는 선을 긋지 않고, 같은 용어가 두 번 적혀도 선은 하나만 긋는다
+  function pickKnownTermIds(ids: string[]) {
+    const uniqueIds = [...new Set(ids)];
+    return uniqueIds.filter((id) => termIds.includes(id));
   }
 
-  const recommendedKeys = new Set(recommended.map((item) => makeSkillKey(item.skill)));
-  const isRecommended = (skill: SkillNode): boolean => recommendedKeys.has(makeSkillKey(skill));
-  const skillNodes = skills.map((skill) => makeSkillNode(skill, isRecommended(skill)));
-  const skillEdges = skills.flatMap((skill) =>
-    pickKnownIds(skill.appliesTo, termIds).map((termId): OntologyGraphEdge => ({
-      source: makeSkillNodeId(skill),
-      target: makeTermNodeId(termId),
-      kind: skill.hasAppliesTo ? EdgeKind.APPLIES_TO : EdgeKind.GROUP,
-      isMatched: isRecommended(skill) && projectTermIds.has(termId),
-    })),
-  );
-  return { nodes: [...termNodes, ...skillNodes], edges: [...termEdges, ...skillEdges] };
-}
-
-export interface OntologyLayout {
-  points: Map<string, Point>;
-  labelY: Map<string, number>;
-  width: number;
-  height: number;
-}
-
-interface TermRing {
-  id: string;
-  parentIds: string[];
-  skillIds: string[];
-  radius: number;
-}
-
-function getRingRadius(skillCount: number): number {
-  return skillCount === 0
-    ? EMPTY_RING_RADIUS
-    : Math.max(SMALLEST_RING_RADIUS, (skillCount * RING_SPACE_PER_SKILL) / (2 * Math.PI));
-}
-
-function makeTermRings(graph: OntologyGraphData): TermRing[] {
-  const parentEdges = graph.edges.filter((edge) => edge.kind === EdgeKind.IS_A);
-  const firstTermBySkill = new Map<string, string>();
-  for (const edge of graph.edges) {
-    if (edge.kind !== EdgeKind.IS_A && !firstTermBySkill.has(edge.source)) {
-      firstTermBySkill.set(edge.source, edge.target);
-    }
-  }
-  const terms = graph.nodes.filter((node) => node.kind === NodeKind.TERM);
-  return terms.map((term): TermRing => {
-    const skillIds = [...firstTermBySkill.keys()].filter(
-      (skillId) => firstTermBySkill.get(skillId) === term.id,
-    );
-    return {
-      id: term.id,
-      parentIds: parentEdges.filter((edge) => edge.source === term.id).map((edge) => edge.target),
-      skillIds,
-      radius: getRingRadius(skillIds.length),
-    };
-  });
-}
-
-function groupByDepth(rings: TermRing[]): TermRing[][] {
-  const ringById = new Map(rings.map((ring): [string, TermRing] => [ring.id, ring]));
-  const depthById = new Map<string, number>();
-  function getDepth(id: string): number {
-    const known = depthById.get(id);
-    if (known !== undefined) {
-      return known;
-    }
-    // 남이 올린 용어집은 상위 용어가 돌고 돌 수 있어, 지나는 중인 용어를 0 층으로 보고 멈춘다
-    depthById.set(id, 0);
-    const parentIds: string[] = ringById.get(id)?.parentIds ?? [];
-    const depth = Math.max(-1, ...parentIds.map(getDepth)) + 1;
-    depthById.set(id, depth);
-    return depth;
-  }
-
-  const rows: TermRing[][] = [];
-  for (const ring of rings) {
-    const depth = getDepth(ring.id);
-    rows[depth] = [...(rows[depth] ?? []), ring];
-  }
-  return rows.filter((row) => row !== undefined);
-}
-
-function getParentCenterX(parentIds: string[], points: Map<string, Point>): number {
-  const parentXs = parentIds.flatMap((parentId): number | [] => points.get(parentId)?.x ?? []);
-  if (parentXs.length === 0) {
-    return 0;
-  }
-  return parentXs.reduce((sum, parentX) => sum + parentX, 0) / parentXs.length;
-}
-
-interface WantedPlace {
-  ring: TermRing;
-  wantedX: number;
-}
-
-function placeTerms(rows: TermRing[][]): {
-  points: Map<string, Point>;
-  width: number;
-  height: number;
-} {
-  const points = new Map<string, Point>();
-  let width = 2 * PADDING;
-  let y = PADDING;
-  for (const row of rows) {
-    const rowRadius = Math.max(...row.map((ring) => ring.radius));
-    y += rowRadius;
-    const places = row
-      .map((ring): WantedPlace => ({ ring, wantedX: getParentCenterX(ring.parentIds, points) }))
-      .sort((one, other) => one.wantedX - other.wantedX);
-    let left = PADDING;
-    for (const { ring, wantedX } of places) {
-      const x = Math.max(left + ring.radius, wantedX);
-      points.set(ring.id, { x, y });
-      left = x + ring.radius + COLUMN_GAP;
-    }
-    width = Math.max(width, left - COLUMN_GAP + PADDING);
-    y += rowRadius + ROW_GAP;
-  }
-  return { points, width, height: y - ROW_GAP + PADDING };
-}
-
-function getSkillAngle(ring: TermRing, index: number): number {
-  const gap = Math.asin(RING_LINE_GAP / ring.radius);
-  const halfRing = Math.PI - 2 * gap;
-  const turn = (index + FIRST_SKILL_SHIFT) / ring.skillIds.length;
-  if (turn < 0.5) {
-    return RING_TOP_ANGLE + gap + 2 * turn * halfRing;
-  }
-  return RING_BOTTOM_ANGLE + gap + 2 * (turn - 0.5) * halfRing;
-}
-
-function getLabelY(ring: TermRing, center: Point): number {
-  const outerRadius = ring.skillIds.length === 0 ? TERM_RADIUS : ring.radius + SKILL_RADIUS;
-  return center.y + outerRadius + LABEL_GAP;
-}
-
-// ponytail: 층 안 순서를 한 번만 정렬해 용어가 수십 개를 넘으면 선이 많이 엇갈릴 수 있다
-export function layoutOntology(graph: OntologyGraphData): OntologyLayout {
-  const rings = makeTermRings(graph);
-  const { points, width, height } = placeTerms(groupByDepth(rings));
-  const labelY = new Map<string, number>();
-  for (const ring of rings) {
-    const center = points.get(ring.id);
-    if (center === undefined) {
-      continue;
-    }
-    labelY.set(ring.id, getLabelY(ring, center));
-    ring.skillIds.forEach((skillId, index) => {
-      const angle = getSkillAngle(ring, index);
-      points.set(skillId, {
-        x: center.x + ring.radius * Math.cos(angle),
-        y: center.y + ring.radius * Math.sin(angle),
+  for (const term of vocabulary.terms) {
+    const isMatched = projectTermIds.has(term.id);
+    nodes.push(makeTermNode(term, isMatched));
+    for (const parentId of pickKnownTermIds(term.parentIds)) {
+      edges.push({
+        source: `term:${term.id}`,
+        target: `term:${parentId}`,
+        kind: EdgeKind.IS_A,
+        isMatched: isMatched && projectTermIds.has(parentId),
       });
-    });
+    }
   }
-  return { points, labelY, width, height };
+  if (termsOnly) {
+    return { nodes, edges };
+  }
+
+  for (const skill of skills) {
+    const isMatched = recommendedNames.includes(getFullName(skill));
+    nodes.push(makeSkillNode(skill, isMatched));
+    for (const termId of pickKnownTermIds(skill.appliesTo)) {
+      edges.push({
+        source: `skill:${getFullName(skill)}`,
+        target: `term:${termId}`,
+        kind: skill.hasAppliesTo ? EdgeKind.APPLIES_TO : EdgeKind.GROUP,
+        isMatched: isMatched && projectTermIds.has(termId),
+      });
+    }
+  }
+  return { nodes, edges };
+}
+
+function makeTermNode(term: Term, isMatched: boolean): OntologyGraphNode {
+  const titleLines = [`${term.label} (${term.id})`];
+  if (term.description !== "") {
+    titleLines.push(term.description);
+  }
+  if (term.aliases.length > 0) {
+    titleLines.push(`다른 이름: ${term.aliases.join(", ")}`);
+  }
+  return {
+    id: `term:${term.id}`,
+    kind: NodeKind.TERM,
+    label: term.label,
+    title: titleLines.join("\n"),
+    isMatched,
+    skill: null,
+  };
+}
+
+function makeSkillNode(skill: SkillNode, isMatched: boolean): OntologyGraphNode {
+  const fullName = getFullName(skill);
+  return {
+    id: `skill:${fullName}`,
+    kind: NodeKind.SKILL,
+    label: fullName,
+    title: skill.description === "" ? fullName : `${fullName}\n${skill.description}`,
+    isMatched,
+    skill,
+  };
+}
+
+function getFullName(skill: SkillNode): string {
+  return `${skill.group}/${skill.name}`;
 }

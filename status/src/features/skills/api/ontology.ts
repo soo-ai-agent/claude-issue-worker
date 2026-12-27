@@ -1,14 +1,11 @@
+// 「분류」 화면의 재료를 읽는다. 스킬 저장소의 용어집과, 작업 저장소가 무엇으로 만들어졌는지 알려 주는 파일들이다
 import { queryOptions } from "@tanstack/react-query";
 
-import { api } from "@/lib/api-client";
 import { fetchTextFile } from "@/lib/github/contents";
 import { fetchRepository } from "@/lib/github/repository";
-import { fetchSkillText, isEmptyRepositoryError } from "@/features/skills/api/shared-skills";
+import { fetchSkillText, fetchTreeFiles } from "@/features/skills/api/shared-skills";
+import { getFileName } from "@/features/skills/utils/ontology";
 import type { OntologyInputs, ProjectSignals } from "@/features/skills/types";
-
-const ontologyQueryKeys = {
-  ontology: (repo: string, ref: string) => ["shared-skills", repo, "ontology", ref] as const,
-};
 
 const BUILD_FILES = [
   "build.gradle",
@@ -20,95 +17,78 @@ const BUILD_FILES = [
 // ponytail: 파일마다 요청이 하나씩 가서 몇 개만 읽으므로, 큰 모노레포의 깊은 모듈은 놓칠 수 있다
 const FILE_LIMIT = 10;
 
-interface TreeEntry {
-  path: string;
-  type: string;
+export function ontologyInputsOptions(repo: string, ref: string) {
+  return queryOptions({
+    queryKey: ["shared-skills", repo, "ontology", ref],
+    queryFn: () => fetchOntologyInputs(repo, ref),
+    enabled: repo !== "" && ref !== "",
+  });
 }
 
-async function fetchVocabulary(repo: string, ref: string): Promise<string | null> {
-  const file = await fetchSkillText(repo, ref, "vocabulary.yml");
-  return file?.text ?? null;
+async function fetchOntologyInputs(repo: string, ref: string): Promise<OntologyInputs> {
+  const [vocabularyFile, signals] = await Promise.all([
+    fetchSkillText(repo, ref, "vocabulary.yml"),
+    fetchProjectSignals(),
+  ]);
+  return { vocabularyText: vocabularyFile === null ? null : vocabularyFile.text, signals };
 }
 
-function getFileName(path: string): string {
-  return path.slice(path.lastIndexOf("/") + 1);
+async function fetchProjectSignals(): Promise<ProjectSignals> {
+  const repository = await fetchRepository();
+  const branch = repository.default_branch;
+  // 주소를 비우면 작업 저장소를 읽는다
+  // ponytail: 트리가 아주 크면 GitHub 이 잘라서(truncated) 주므로 잘린 파일은 보지 못한다
+  const files = await fetchTreeFiles("", branch);
+  const paths = files.map((file) => file.path);
+  const [manifestTexts, buildTexts] = await Promise.all([
+    fetchFileTexts(pickShallowFiles(paths, ["package.json"]), branch),
+    fetchFileTexts(pickShallowFiles(paths, BUILD_FILES), branch),
+  ]);
+  const dependencies = manifestTexts.flatMap(readDependencyNames);
+  return {
+    paths,
+    dependencies: [...new Set(dependencies)],
+    buildText: buildTexts.join("\n"),
+  };
 }
 
-function countPathParts(path: string): number {
-  return path.split("/").length;
-}
-
+// 이름이 맞는 파일 가운데 맨 위에 가까운 것부터 몇 개만 고른다
 function pickShallowFiles(paths: string[], names: string[]): string[] {
-  return paths
-    .filter(
-      (path) => names.includes(getFileName(path)) && !path.split("/").includes("node_modules"),
-    )
-    .sort(
-      (left, right) => countPathParts(left) - countPathParts(right) || left.localeCompare(right),
-    )
-    .slice(0, FILE_LIMIT);
+  const found = paths.filter((path) => {
+    const isInstalled = path.split("/").includes("node_modules");
+    return names.includes(getFileName(path)) && !isInstalled;
+  });
+  return found.sort(compareDepth).slice(0, FILE_LIMIT);
 }
 
-function readDependencyNames(text: string): string[] {
-  try {
-    const manifest: { dependencies?: unknown; devDependencies?: unknown } = JSON.parse(text);
-    return [manifest.dependencies, manifest.devDependencies].flatMap((deps): string[] =>
-      typeof deps === "object" && deps !== null ? Object.keys(deps) : [],
-    );
-  } catch {
-    return [];
+function compareDepth(left: string, right: string): number {
+  const leftDepth = left.split("/").length;
+  const rightDepth = right.split("/").length;
+  if (leftDepth !== rightDepth) {
+    return leftDepth - rightDepth;
   }
-}
-
-async function fetchFilePaths(branch: string): Promise<string[]> {
-  try {
-    // ponytail: 트리가 아주 크면 GitHub 이 잘라서(truncated) 주므로 잘린 파일은 보지 못한다
-    const tree = await api.get<{ tree: TreeEntry[] }>(
-      `/git/trees/${encodeURIComponent(branch)}?recursive=1`,
-    );
-    return tree.tree.filter((entry) => entry.type === "blob").map((entry) => entry.path);
-  } catch (error) {
-    if (isEmptyRepositoryError(error)) {
-      return [];
-    }
-    throw error;
-  }
+  return left.localeCompare(right);
 }
 
 function fetchFileTexts(paths: string[], branch: string): Promise<string[]> {
   return Promise.all(
     paths.map(async (path) => {
       const file = await fetchTextFile(path, branch);
-      return file?.text ?? "";
+      return file === null ? "" : file.text;
     }),
   );
 }
 
-async function fetchProjectSignals(): Promise<ProjectSignals> {
-  const repository = await fetchRepository();
-  const branch = repository.default_branch;
-  const paths = await fetchFilePaths(branch);
-  const [manifestTexts, buildTexts] = await Promise.all([
-    fetchFileTexts(pickShallowFiles(paths, ["package.json"]), branch),
-    fetchFileTexts(pickShallowFiles(paths, BUILD_FILES), branch),
-  ]);
-  return {
-    paths,
-    dependencies: [...new Set(manifestTexts.flatMap(readDependencyNames))],
-    buildText: buildTexts.join("\n"),
-  };
+function readDependencyNames(packageJson: string): string[] {
+  try {
+    const manifest: { dependencies?: unknown; devDependencies?: unknown } = JSON.parse(packageJson);
+    return [...getKeys(manifest.dependencies), ...getKeys(manifest.devDependencies)];
+  } catch {
+    return [];
+  }
 }
 
-export function ontologyInputsOptions(repo: string, ref: string) {
-  return queryOptions({
-    queryKey: ontologyQueryKeys.ontology(repo, ref),
-    queryFn: async (): Promise<OntologyInputs> => {
-      const [vocabularyText, signals] = await Promise.all([
-        fetchVocabulary(repo, ref),
-        fetchProjectSignals(),
-      ]);
-      return { vocabularyText, signals };
-    },
-    enabled: repo !== "" && ref !== "",
-  });
+// package.json 을 잘못 적어 이름 묶음이 아닌 값이 들었으면 빈 목록으로 본다
+function getKeys(value: unknown): string[] {
+  return typeof value === "object" && value !== null ? Object.keys(value) : [];
 }

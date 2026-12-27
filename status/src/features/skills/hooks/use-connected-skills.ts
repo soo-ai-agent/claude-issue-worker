@@ -1,21 +1,24 @@
+// 연결한 저장소의 스킬. 아직 읽지 못했으면 그 까닭을 돌려주고, 화면은 SkillsUnavailable 로 알린다
 import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import type { ConnectedSkills, SkillsUnavailableView } from "@/features/skills/types";
+import type { SharedSkill, SkillsUnavailableView } from "@/features/skills/types";
 
-export type ConnectedSkillsView =
-  SkillsUnavailableView | { status: "success"; connected: ConnectedSkills };
+interface ConnectedSkills {
+  status: "success";
+  repo: string;
+  readRef: string;
+  defaultBranch: string;
+  canWrite: boolean;
+  skills: SharedSkill[];
+}
 
-export function useConnectedSkills(): ConnectedSkillsView {
-  const connection = useSkillsConnection();
-  const { repo, readRef, repository, shared } = connection.source;
+export function useConnectedSkills(): SkillsUnavailableView | ConnectedSkills {
+  const { repo, readRef, repository, shared } = useSkillsConnection();
 
   if (repo === "") {
     return { status: "disconnected", message: "저장소를 연결하면 스킬을 보고 고칠 수 있어요." };
   }
-  if (repository.status === "pending") {
-    return { status: "pending" };
-  }
-  if (repository.status === "error") {
-    return { status: "error", error: repository.error };
+  if (repository.status !== "success") {
+    return repository;
   }
   if (repository.data === null) {
     return {
@@ -23,21 +26,16 @@ export function useConnectedSkills(): ConnectedSkillsView {
       message: `${repo} 저장소를 읽지 못했어요. 연결을 다시 확인해 주세요.`,
     };
   }
-  if (shared.status === "pending") {
-    return { status: "pending" };
+  if (shared.status !== "success") {
+    return shared;
   }
-  if (shared.status === "error") {
-    return { status: "error", error: shared.error };
-  }
+  const { default_branch: defaultBranch, permissions } = repository.data.repository;
   return {
     status: "success",
-    connected: {
-      values: connection.settings.status === "success" ? connection.settings.data : {},
-      repo,
-      readRef,
-      defaultBranch: repository.data.repository.default_branch,
-      canWrite: repository.data.repository.permissions?.push === true,
-      skills: shared.data,
-    },
+    repo,
+    readRef,
+    defaultBranch,
+    canWrite: permissions?.push === true,
+    skills: shared.data,
   };
 }

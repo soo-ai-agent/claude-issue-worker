@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
-import { buildOntologyGraph, EdgeKind, layoutOntology, SKILL_RADIUS } from "./ontology-graph";
+import { buildOntologyGraph, EdgeKind } from "./ontology-graph";
+import { layoutOntology, SKILL_RADIUS } from "./ontology-layout";
 import type { SkillNode, Term, Vocabulary } from "@/features/skills/types";
 
 function term(id: string, parentIds: string[] = []): Term {

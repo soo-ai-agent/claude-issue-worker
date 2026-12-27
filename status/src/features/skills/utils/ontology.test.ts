@@ -1,7 +1,13 @@
 import { expect, test } from "vitest";
 
-import { readAppliesTo, buildOntology, type OntologySkill, parseVocabulary } from "./ontology";
-import { MatchReason, type ProjectSignals, type TermMatch } from "@/features/skills/types";
+import { buildOntology } from "./ontology";
+import { parseVocabulary, readAppliesTo } from "./vocabulary";
+import {
+  MatchReason,
+  type ProjectSignals,
+  type SharedSkill as OntologySkill,
+  type TermMatch,
+} from "@/features/skills/types";
 
 const VOCABULARY = `
 version: 1

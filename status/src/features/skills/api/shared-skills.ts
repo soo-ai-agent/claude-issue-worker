@@ -1,79 +1,80 @@
+// 스킬 저장소에서 스킬 목록, 스킬 글, 바뀐 파일, 열린 PR 을 읽는다
 import { queryOptions } from "@tanstack/react-query";
 
-import { ApiError, InputError } from "@/lib/api-error";
+import { getOrNull, InputError } from "@/lib/api-error";
 import { api, GITHUB_API } from "@/lib/api-client";
-import { getContentsPath, fetchTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
+import { fetchTextFile, type TextFile } from "@/lib/github/contents";
 import {
-  readNameAndDescription,
-  isGroupName,
-  isRepositoryName,
-  isLoadedSkillName,
-  isSkillName,
-  isSkillPathPart,
-  makePurposeTemplate,
-  makeSkillBranchName,
   findSkillEntries,
-  makeSkillTemplate,
+  isRepositoryName,
+  readNameAndDescription,
 } from "@/features/skills/utils/shared-skills";
-import {
-  type SharedSkillEntry,
-  SkillAction,
-  type SkillsRepository,
-  type SharedSkill,
-  type SkillFileChange,
-  type SkillChange,
-} from "@/features/skills/types";
+import type { SharedSkill, SharedSkillEntry, SkillsRepository } from "@/features/skills/types";
 import type { PullRequest, Repository } from "@/types/github";
 
-export const sharedSkillsQueryKeys = {
-  all: (repo: string) => ["shared-skills", repo] as const,
-  repository: (repo: string) => ["shared-skills", repo, "repository"] as const,
-  entries: (repo: string, ref: string) => ["shared-skills", repo, "entries", ref] as const,
-  list: (repo: string, ref: string) => ["shared-skills", repo, "list", ref] as const,
-  text: (repo: string, ref: string, path: string) =>
-    ["shared-skills", repo, "text", ref, path] as const,
-  changes: (repo: string, base: string, head: string) =>
-    ["shared-skills", repo, "changes", base, head] as const,
-  pulls: (repo: string) => ["shared-skills", repo, "pulls"] as const,
-};
-
-type BlobTexts = Record<string, { text?: string } | null>;
-
-interface GraphQLBlobs {
-  data?: { repository: BlobTexts | null };
-  errors?: { message: string }[];
-}
-
-interface TreeEntry {
+export interface TreeFile {
   path: string;
   type: string;
   sha: string;
 }
 
-const SKILL_FILE_NAME_PATTERN = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
+interface SkillFileChange {
+  filename: string;
+  status: string;
+}
 
-const ACTION_LABELS: Record<SkillAction, string> = {
-  [SkillAction.CREATE]: "만들기",
-  [SkillAction.UPDATE]: "고치기",
-  [SkillAction.DELETE]: "지우기",
-};
+interface SkillTextsAnswer {
+  data?: { repository: Record<string, { text?: string } | null> | null };
+}
 
-const SEED_README = `# 공유 스킬
+export function skillsRepositoryOptions(repo: string) {
+  return queryOptions({
+    queryKey: ["shared-skills", repo, "repository"],
+    queryFn: () => fetchSkillsRepository(repo),
+    enabled: repo !== "",
+  });
+}
 
-여러 작업 저장소가 함께 쓰는 Claude 스킬 저장소예요.
+export function skillEntriesOptions(repo: string, ref: string) {
+  return queryOptions({
+    queryKey: ["shared-skills", repo, "entries", ref],
+    queryFn: () => fetchSkillEntries(repo, ref),
+    enabled: repo !== "" && ref !== "",
+  });
+}
 
-\`\`\`text
-skills/
-  <그룹>/<이름>/SKILL.md    에이전트가 읽는 스킬. 머리말에 name 과 description 을 적어요
-  <그룹>/<이름>/PURPOSE.md  이 스킬을 왜 두는지, 어디서 왔는지
-\`\`\`
+export function sharedSkillsOptions(repo: string, ref: string) {
+  return queryOptions({
+    queryKey: ["shared-skills", repo, "list", ref],
+    queryFn: () => fetchSharedSkills(repo, ref),
+    enabled: repo !== "" && ref !== "",
+  });
+}
 
-- 스킬 이름은 그룹이 달라도 저장소 전체에서 겹치지 않게 지어요.
-- 작업 저장소의 .github/claude.yml 에 CLAUDE_SKILLS_REPO, CLAUDE_SKILLS_REF, CLAUDE_SKILLS_GROUPS 를 적으면 엔진이 실행마다 내려받아 써요.
-- 대시보드에서 고치면 기본 브랜치에 바로 올리지 않고 skills/ 로 시작하는 브랜치와 PR 로 올려요.
-`;
+export function skillTextOptions(repo: string, ref: string, path: string) {
+  return queryOptions({
+    queryKey: ["shared-skills", repo, "text", ref, path],
+    queryFn: () => fetchSkillText(repo, ref, path),
+  });
+}
 
-function makeRepositoryUrl(repo: string): string {
+export function skillChangesOptions(repo: string, base: string, head: string) {
+  return queryOptions({
+    queryKey: ["shared-skills", repo, "changes", base, head],
+    queryFn: () => fetchSkillChanges(repo, base, head),
+    enabled: base !== "" && head !== "" && base !== head,
+  });
+}
+
+export function skillPullsOptions(repo: string) {
+  return queryOptions({
+    queryKey: ["shared-skills", repo, "pulls"],
+    queryFn: () => fetchSkillPulls(repo),
+    enabled: repo !== "",
+  });
+}
+
+export function makeRepositoryUrl(repo: string): string {
   if (!isRepositoryName(repo)) {
     throw new InputError(
       `스킬 저장소 이름이 잘못됐어요: ${repo}. 소유자/저장소 모양으로 적어 주세요.`,
@@ -82,69 +83,41 @@ function makeRepositoryUrl(repo: string): string {
   return `${GITHUB_API}/repos/${repo}`;
 }
 
-function encodePath(path: string): string {
-  return path.split("/").map(encodeURIComponent).join("/");
-}
-
-export function isEmptyRepositoryError(error: unknown): boolean {
-  return error instanceof ApiError && (error.status === 404 || error.status === 409);
-}
-
-async function fetchHeadSha(url: string, branch: string): Promise<string> {
-  try {
-    const found = await api.get<{ commit: { sha: string } }>(
-      `${url}/branches/${encodePath(branch)}`,
-    );
-    return found.commit.sha;
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
-      return "";
-    }
-    throw error;
-  }
-}
-
-async function fetchTreeFiles(url: string, ref: string): Promise<TreeEntry[]> {
-  try {
-    const tree = await api.get<{ tree: TreeEntry[] }>(
-      `${url}/git/trees/${encodeURIComponent(ref)}?recursive=1`,
-    );
-    return tree.tree.filter((entry) => entry.type === "blob");
-  } catch (error) {
-    if (isEmptyRepositoryError(error)) {
-      return [];
-    }
-    throw error;
-  }
-}
-
+// 저장소가 없거나 볼 수 없으면 null 이다
 async function fetchSkillsRepository(repo: string): Promise<SkillsRepository | null> {
   const url = makeRepositoryUrl(repo);
-  let repository: Repository;
-  try {
-    repository = await api.get<Repository>(url);
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
-      return null;
-    }
-    throw error;
+  const repository = await getOrNull(api.get<Repository>(url), [404]);
+  if (repository === null) {
+    return null;
   }
   return { repository, headSha: await fetchHeadSha(url, repository.default_branch) };
 }
 
-async function fetchSkillEntries(repo: string, ref: string): Promise<SharedSkillEntry[]> {
-  const tree = await fetchTreeFiles(makeRepositoryUrl(repo), ref);
-  return findSkillEntries(tree.map((entry) => entry.path));
+// 브랜치의 마지막 커밋 번호. 커밋이 하나도 없는 빈 저장소면 빈 글자다
+export async function fetchHeadSha(url: string, branch: string): Promise<string> {
+  const branchPath = branch.split("/").map(encodeURIComponent).join("/");
+  const found = await getOrNull(
+    api.get<{ commit: { sha: string } }>(`${url}/branches/${branchPath}`),
+    [404],
+  );
+  return found === null ? "" : found.commit.sha;
 }
 
-function makeSkillTextsQuery(aliases: string[]): string {
-  const parameters = aliases.map((alias) => `$${alias}: String!`).join(", ");
-  const fields = aliases
-    .map((alias) => `${alias}: object(expression: $${alias}) { ... on Blob { text } }`)
-    .join(" ");
-  return `query($owner: String!, $name: String!, ${parameters}) {
-    repository(owner: $owner, name: $name) { ${fields} }
-  }`;
+// 저장소의 모든 파일. 빈 저장소는 GitHub 이 404 나 409 로 답하므로 빈 목록으로 본다
+export async function fetchTreeFiles(url: string, ref: string): Promise<TreeFile[]> {
+  const tree = await getOrNull(
+    api.get<{ tree: TreeFile[] }>(`${url}/git/trees/${encodeURIComponent(ref)}?recursive=1`),
+    [404, 409],
+  );
+  if (tree === null) {
+    return [];
+  }
+  return tree.tree.filter((entry) => entry.type === "blob");
+}
+
+async function fetchSkillEntries(repo: string, ref: string): Promise<SharedSkillEntry[]> {
+  const files = await fetchTreeFiles(makeRepositoryUrl(repo), ref);
+  return findSkillEntries(files.map((file) => file.path));
 }
 
 async function fetchSharedSkills(repo: string, ref: string): Promise<SharedSkill[]> {
@@ -152,21 +125,40 @@ async function fetchSharedSkills(repo: string, ref: string): Promise<SharedSkill
   if (entries.length === 0) {
     return [];
   }
+  const texts = await fetchSkillTexts(repo, ref, entries);
+  return entries.map((entry, index) => {
+    const text = texts[index];
+    return { ...entry, text, description: readNameAndDescription(text).description };
+  });
+}
+
+// 모든 스킬의 SKILL.md 를 요청 하나로 읽는다. 스킬마다 e0, e1, … 이라는 이름으로 묻고 같은 이름으로 답을 받는다
+async function fetchSkillTexts(
+  repo: string,
+  ref: string,
+  entries: SharedSkillEntry[],
+): Promise<string[]> {
   const [owner, name] = repo.split("/");
   const aliases = entries.map((_, index) => `e${index}`);
   const variables: Record<string, string> = { owner, name };
   entries.forEach((entry, index) => {
     variables[aliases[index]] = `${ref}:${entry.path}/SKILL.md`;
   });
+
+  const parameters = aliases.map((alias) => `$${alias}: String!`);
+  const fields = aliases.map(
+    (alias) => `${alias}: object(expression: $${alias}) { ... on Blob { text } }`,
+  );
+  const query = `query($owner: String!, $name: String!, ${parameters.join(", ")}) {
+    repository(owner: $owner, name: $name) { ${fields.join(" ")} }
+  }`;
+
   // ponytail: 토큰 권한이나 네트워크로 GraphQL 이 막히면 설명 없이 목록만 보여 준다
-  const result = await api
-    .post<GraphQLBlobs>(`${GITHUB_API}/graphql`, { query: makeSkillTextsQuery(aliases), variables })
-    .catch((): null => null);
-  const blobs: BlobTexts = result?.data?.repository ?? {};
-  return entries.map((entry, index): SharedSkill => {
-    const text = blobs[aliases[index]]?.text ?? "";
-    return { ...entry, description: readNameAndDescription(text).description, text };
-  });
+  const answer = await api
+    .post<SkillTextsAnswer>(`${GITHUB_API}/graphql`, { query, variables })
+    .catch(() => null);
+  const files = answer?.data?.repository;
+  return aliases.map((alias) => files?.[alias]?.text ?? "");
 }
 
 export function fetchSkillText(repo: string, ref: string, path: string): Promise<TextFile | null> {
@@ -178,206 +170,18 @@ async function fetchSkillChanges(
   base: string,
   head: string,
 ): Promise<SkillFileChange[]> {
+  const range = `${encodeURIComponent(base)}...${encodeURIComponent(head)}`;
   const comparison = await api.get<{ files?: SkillFileChange[] }>(
-    `${makeRepositoryUrl(repo)}/compare/${encodeURIComponent(base)}...${encodeURIComponent(head)}`,
+    `${makeRepositoryUrl(repo)}/compare/${range}`,
   );
-  return (comparison.files ?? []).filter((file) => file.filename.startsWith("skills/"));
+  const files = comparison.files ?? [];
+  return files.filter((file) => file.filename.startsWith("skills/"));
 }
 
 async function fetchSkillPulls(repo: string): Promise<PullRequest[]> {
   const pulls = await api.get<PullRequest[]>(
     `${makeRepositoryUrl(repo)}/pulls?state=open&per_page=100`,
   );
+  // 이 대시보드가 여는 브랜치는 skills/ 로 시작한다
   return pulls.filter((pull) => pull.head.ref.startsWith("skills/"));
-}
-
-export async function createSkillsRepository(repo: string) {
-  const url = makeRepositoryUrl(repo);
-  const [owner, name] = repo.split("/");
-  const user = await api.get<{ login: string }>(`${GITHUB_API}/user`);
-  const createPath =
-    user.login.toLowerCase() === owner.toLowerCase()
-      ? `${GITHUB_API}/user/repos`
-      : `${GITHUB_API}/orgs/${encodeURIComponent(owner)}/repos`;
-  await api.post(createPath, {
-    name,
-    private: true,
-    auto_init: true,
-    description: "에이전트가 함께 쓰는 스킬",
-  });
-  // auto_init 이 README 를 이미 만들어 두므로 그 sha 를 보내야 덮어쓸 수 있다
-  const readme = await fetchTextFile("README.md", null, url);
-  const seeds: [string, string, string | null][] = [
-    ["README.md", SEED_README, readme?.sha ?? null],
-    [
-      "skills/common/example/SKILL.md",
-      makeSkillTemplate("example", "예시 스킬. 이 폴더를 본떠 새 스킬을 만들어요."),
-      null,
-    ],
-    ["skills/common/example/PURPOSE.md", makePurposeTemplate("example"), null],
-  ];
-  for (const [path, text, sha] of seeds) {
-    await saveTextFile({
-      path,
-      text,
-      sha,
-      message: `docs:${path} 추가`,
-      branch: null,
-      repositoryApiUrl: url,
-    });
-  }
-}
-
-function getSkillFolder(change: SkillChange): string {
-  return `skills/${change.group}/${change.name}/`;
-}
-
-function checkSkillName(change: SkillChange) {
-  const isNameOk =
-    change.action === SkillAction.CREATE
-      ? isGroupName(change.group) && isSkillName(change.name)
-      : isSkillPathPart(change.group) && isLoadedSkillName(change.name);
-  if (!isNameOk) {
-    throw new InputError(`스킬 그룹이나 이름이 잘못됐어요: ${change.group}/${change.name}`);
-  }
-}
-
-function checkSkillFilePaths(change: SkillChange) {
-  const folder = getSkillFolder(change);
-  for (const file of change.files) {
-    if (
-      !file.path.startsWith(folder) ||
-      !SKILL_FILE_NAME_PATTERN.test(file.path.slice(folder.length))
-    ) {
-      throw new InputError(`스킬 폴더 밖의 파일이에요: ${file.path}`);
-    }
-  }
-}
-
-function checkNameIsFree(name: string, baseTree: TreeEntry[]) {
-  const entries = findSkillEntries(baseTree.map((entry) => entry.path));
-  const same = entries.find((entry) => entry.name === name);
-  if (same !== undefined) {
-    throw new InputError(
-      `기본 브랜치의 ${same.path} 에 같은 이름의 스킬이 있어요. 그룹이 달라도 이름은 겹치면 안 돼요.`,
-    );
-  }
-}
-
-async function deleteFiles(files: TreeEntry[], url: string, branch: string, message: string) {
-  for (const file of files) {
-    await api.delete(getContentsPath(file.path, null, url), { message, sha: file.sha, branch });
-  }
-}
-
-async function saveFiles(
-  files: SkillChange["files"],
-  url: string,
-  branch: string,
-  message: string,
-) {
-  for (const file of files) {
-    const found = await fetchTextFile(file.path, branch, url);
-    await saveTextFile({
-      path: file.path,
-      text: file.text,
-      sha: found?.sha ?? null,
-      message,
-      branch,
-      repositoryApiUrl: url,
-    });
-  }
-}
-
-function makePullBody(change: SkillChange, changedFiles: { path: string }[]): string {
-  const label = ACTION_LABELS[change.action];
-  const fileLines = changedFiles.map((file) => `- ${label}: \`${file.path}\``);
-  return `대시보드에서 ${change.group} 그룹의 ${change.name} 스킬을 바꿔요.\n\n${fileLines.join("\n")}\n`;
-}
-
-export async function saveSkillChange(change: SkillChange): Promise<string> {
-  checkSkillName(change);
-  const url = makeRepositoryUrl(change.repo);
-  const repository = await api.get<Repository>(url);
-  checkSkillFilePaths(change);
-
-  const base = repository.default_branch;
-  const baseSha = await fetchHeadSha(url, base);
-  if (baseSha === "") {
-    throw new InputError(`스킬 저장소의 기본 브랜치 ${base} 에 커밋이 없어 PR 을 열 수 없어요.`);
-  }
-  const baseTree = await fetchTreeFiles(url, baseSha);
-  if (change.action === SkillAction.CREATE) {
-    checkNameIsFree(change.name, baseTree);
-  }
-  const folder = getSkillFolder(change);
-  const oldFiles = baseTree.filter((entry) => entry.path.startsWith(folder));
-  const isDelete = change.action === SkillAction.DELETE;
-  if (isDelete && oldFiles.length === 0) {
-    throw new InputError(`기본 브랜치에 ${folder} 가 없어 지울 파일이 없어요.`);
-  }
-
-  const branch = makeSkillBranchName(change.action, change.name, new Date());
-  await api.post(`${url}/git/refs`, { ref: `refs/heads/${branch}`, sha: baseSha });
-  const label = ACTION_LABELS[change.action];
-  const message = `docs:${change.name} 스킬 ${label}`;
-  if (isDelete) {
-    await deleteFiles(oldFiles, url, branch, message);
-  } else {
-    await saveFiles(change.files, url, branch, message);
-  }
-  const pull = await api.post<PullRequest>(`${url}/pulls`, {
-    title: `스킬 ${change.name} ${label}`,
-    head: branch,
-    base,
-    body: makePullBody(change, isDelete ? oldFiles : change.files),
-  });
-  return pull.html_url;
-}
-
-export function skillsRepositoryOptions(repo: string) {
-  return queryOptions({
-    queryKey: sharedSkillsQueryKeys.repository(repo),
-    queryFn: () => fetchSkillsRepository(repo),
-    enabled: repo !== "",
-  });
-}
-
-export function skillEntriesOptions(repo: string, ref: string) {
-  return queryOptions({
-    queryKey: sharedSkillsQueryKeys.entries(repo, ref),
-    queryFn: () => fetchSkillEntries(repo, ref),
-    enabled: repo !== "" && ref !== "",
-  });
-}
-
-export function sharedSkillsOptions(repo: string, ref: string) {
-  return queryOptions({
-    queryKey: sharedSkillsQueryKeys.list(repo, ref),
-    queryFn: () => fetchSharedSkills(repo, ref),
-    enabled: repo !== "" && ref !== "",
-  });
-}
-
-export function skillTextOptions(repo: string, ref: string, path: string) {
-  return queryOptions({
-    queryKey: sharedSkillsQueryKeys.text(repo, ref, path),
-    queryFn: () => fetchSkillText(repo, ref, path),
-  });
-}
-
-export function skillChangesOptions(repo: string, base: string, head: string) {
-  return queryOptions({
-    queryKey: sharedSkillsQueryKeys.changes(repo, base, head),
-    queryFn: () => fetchSkillChanges(repo, base, head),
-    enabled: base !== "" && head !== "" && base !== head,
-  });
-}
-
-export function skillPullsOptions(repo: string) {
-  return queryOptions({
-    queryKey: sharedSkillsQueryKeys.pulls(repo),
-    queryFn: () => fetchSkillPulls(repo),
-    enabled: repo !== "",
-  });
 }

@@ -4,12 +4,8 @@ import {
   makeOntologyDrawing,
   makeOntologyTermRows,
 } from "@/features/skills/utils/ontology-drawing";
-import {
-  EdgeKind,
-  NodeKind,
-  type OntologyGraphNode,
-  TERM_RADIUS,
-} from "@/features/skills/utils/ontology-graph";
+import { EdgeKind, NodeKind, type OntologyGraphNode } from "@/features/skills/utils/ontology-graph";
+import { TERM_RADIUS } from "@/features/skills/utils/ontology-layout";
 import type { SkillNode, Term } from "@/features/skills/types";
 
 function termOf(id: string, parentIds: string[]): Term {

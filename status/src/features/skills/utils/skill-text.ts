@@ -1,6 +1,6 @@
 import { splitFrontmatter } from "@/utils/frontmatter";
 
-export interface SkillTextParts {
+interface SkillTextParts {
   head: string;
   body: string;
 }

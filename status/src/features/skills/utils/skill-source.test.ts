@@ -9,6 +9,7 @@ import {
   shouldSearchMore,
   makeVersionChoices,
   getVersionKind,
+  shortenRef,
 } from "./skill-source";
 import { type RepoCandidate, VersionKind } from "@/features/skills/types";
 
@@ -108,4 +109,9 @@ test("GitHub 검색은 목록에 맞는 것이 없거나 목록이 한 쪽을 �
     shouldSearchMore(100, 1),
     shouldSearchMore(0, 0),
   ]).toEqual([true, false, true, true]);
+});
+
+test("커밋 sha 는 앞 7자리로 줄이고 브랜치나 태그 이름은 그대로 둔다", () => {
+  expect(shortenRef("0123456789abcdef0123456789abcdef01234567")).toBe("0123456");
+  expect(shortenRef("main")).toBe("main");
 });

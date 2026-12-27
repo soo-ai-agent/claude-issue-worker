@@ -1,3 +1,5 @@
+// 「설정 › 스킬」 화면. 역할(일꾼, 테스터, 리뷰어)마다 늘 읽을 스킬을 고른다
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -5,18 +7,40 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { SKILLS_REPO_PATH } from "@/config/paths";
-import { RoleSkillsCard } from "@/features/skills/components/role-skills-card";
-import { useRoleSkills } from "@/features/skills/hooks/use-role-skills";
+import { RoleSkillsForm } from "@/features/skills/components/role-skills-form";
+import { useReadSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
+import { mergeSkills, pickSkillsInGroups } from "@/features/skills/utils/shared-skills";
+import { settingsFileOptions } from "@/lib/github/settings";
+import { localSkillsOptions } from "@/lib/github/setup";
 import styles from "./skills-card.module.css";
 
 export function RoleSkills() {
-  const view = useRoleSkills();
-  if (view.status === "pending") {
+  const settingsQuery = useQuery(settingsFileOptions());
+  const values = settingsQuery.data?.values ?? {};
+  // 설정을 받기 전에는 undefined 를 넘겨 로컬 스킬을 아직 묻지 않는다
+  const addDirs = settingsQuery.data === undefined ? undefined : (values.CLAUDE_ADD_DIRS ?? "");
+  const localQuery = useQuery(localSkillsOptions(addDirs));
+  const { repo, groups, repository, shared } = useReadSkillsConnection(values);
+
+  if (settingsQuery.isLoadingError) {
+    return <QueryErrorNotice error={settingsQuery.error} />;
+  }
+  if (settingsQuery.isPending || localQuery.isPending) {
     return <QueryLoading />;
   }
-  if (view.status === "error") {
-    return <QueryErrorNotice error={view.error} />;
+  if (localQuery.isLoadingError) {
+    return <QueryErrorNotice error={localQuery.error} />;
   }
+  const isFound = repository.status === "success" && repository.data !== null;
+  const isUnreadable = repository.status === "success" && repository.data === null;
+  const isSharedPending = isFound && shared.status === "pending";
+  if (repo !== "" && (repository.status === "pending" || isSharedPending)) {
+    return <QueryLoading />;
+  }
+  // 공유 스킬을 읽지 못해도 로컬 스킬은 고를 수 있게 한다
+  const sharedSkills = shared.status === "success" ? shared.data : [];
+  const skills = mergeSkills(localQuery.data, pickSkillsInGroups(sharedSkills, groups));
+
   return (
     <Section
       title="역할별로 늘 읽을 스킬"
@@ -34,22 +58,22 @@ export function RoleSkills() {
         <p className={styles.description}>
           <Link to={SKILLS_REPO_PATH}>공유 스킬 저장소 관리 →</Link>
         </p>
-        {view.repositoryError === null ? null : <QueryErrorNotice error={view.repositoryError} />}
-        {view.unreadableRepo === null ? null : (
+        {repository.status === "error" && <QueryErrorNotice error={repository.error} />}
+        {isUnreadable && (
           <p className={styles.warning} role="note">
-            {view.unreadableRepo} 저장소를 읽지 못해 공유 스킬을 보여 주지 못해요. 저장소 연결을
-            다시 확인해 주세요.
+            {repo} 저장소를 읽지 못해 공유 스킬을 보여 주지 못해요. 저장소 연결을 다시 확인해
+            주세요.
           </p>
         )}
-        {view.sharedError === null ? null : <QueryErrorNotice error={view.sharedError} />}
+        {shared.status === "error" && <QueryErrorNotice error={shared.error} />}
       </div>
-      {view.skills.length === 0 ? (
+      {skills.length === 0 ? (
         <EmptyState
           title="아직 고를 스킬이 없어요."
           description="위 로컬이나 공유 스킬이 생기면 여기서 고를 수 있어요."
         />
       ) : (
-        <RoleSkillsCard skills={view.skills} values={view.values} />
+        <RoleSkillsForm skills={skills} values={values} />
       )}
     </Section>
   );

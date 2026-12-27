@@ -1,34 +1,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { saveSkillChange, skillPullsOptions } from "@/features/skills/api/shared-skills";
-import type { SkillChange, SkillPullState } from "@/features/skills/types";
+import { saveSkillChange } from "@/features/skills/api/save-skill-change";
+import { skillPullsOptions } from "@/features/skills/api/shared-skills";
+import type { SkillChange } from "@/features/skills/types";
 
-export interface ChangeSharedSkill {
-  openPull: (change: SkillChange, onSettled?: () => void) => void;
-  state: SkillPullState;
-}
-
-export function useChangeSharedSkill(): ChangeSharedSkill {
+// 스킬을 바꾸는 PR 을 열고 열린 PR 목록을 다시 읽는다. data 는 연 PR 의 주소다
+export function useChangeSharedSkill() {
   const queryClient = useQueryClient();
 
   function reloadPulls(_url: string | undefined, _error: Error | null, change: SkillChange) {
     return queryClient.invalidateQueries({ queryKey: skillPullsOptions(change.repo).queryKey });
   }
 
-  const saving = useMutation({ mutationFn: saveSkillChange, onSettled: reloadPulls });
-
-  function openPull(change: SkillChange, onSettled?: () => void) {
-    saving.mutate(change, { onSettled });
-  }
-
-  if (saving.isPending) {
-    return { openPull, state: { status: "pending" } };
-  }
-  if (saving.isError) {
-    return { openPull, state: { status: "error", error: saving.error } };
-  }
-  if (saving.isSuccess) {
-    return { openPull, state: { status: "success", url: saving.data } };
-  }
-  return { openPull, state: { status: "idle" } };
+  return useMutation({ mutationFn: saveSkillChange, onSettled: reloadPulls });
 }

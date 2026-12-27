@@ -1,5 +1,78 @@
-import { SharedSkillPulls } from "@/features/skills/components/shared-skill-pulls";
+// 「스킬 › 검토 중인 PR」 화면. 이 대시보드에서 올린 스킬 PR 가운데 아직 열린 것을 보인다
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+
+import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { QueryLoading } from "@/components/query/query-loading";
+import { EmptyState } from "@/components/ui/empty-state";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { SKILLS_LIST_PATH } from "@/config/paths";
+import { skillPullsOptions } from "@/features/skills/api/shared-skills";
+import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
+import styles from "@/features/skills/components/shared-skills.module.css";
+import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
+import type { PullRequest } from "@/types/github";
+import { StatusTone } from "@/types/shared";
 
 export function SkillPullsRoute() {
-  return <SharedSkillPulls />;
+  const connected = useConnectedSkills();
+  const repo = connected.status === "success" ? connected.repo : "";
+  const pullsQuery = useQuery(skillPullsOptions(repo));
+
+  if (connected.status !== "success") {
+    return <SkillsUnavailable view={connected} />;
+  }
+  if (pullsQuery.isPending) {
+    return <QueryLoading />;
+  }
+  if (pullsQuery.isLoadingError) {
+    return <QueryErrorNotice error={pullsQuery.error} />;
+  }
+  const pulls = pullsQuery.data;
+  if (pulls.length === 0) {
+    return (
+      <EmptyState
+        title="검토 중인 스킬 PR 이 없어요."
+        description="스킬을 만들거나 고치면 여기에 모여요."
+        action={
+          <Link className="button" to={SKILLS_LIST_PATH}>
+            스킬 목록 보기
+          </Link>
+        }
+      />
+    );
+  }
+  return (
+    <div className={styles.groupBox}>
+      <div className={styles.staticGroupTitle}>
+        <span>열린 PR</span>
+        <span className={styles.count}>{pulls.length}개</span>
+      </div>
+      <ul className={styles.rows}>
+        {pulls.map((pull) => (
+          <li key={pull.number}>
+            <PullLink pull={pull} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function PullLink({ pull }: { pull: PullRequest }) {
+  return (
+    <a className={styles.pullLinkRow} href={pull.html_url} target="_blank" rel="noreferrer">
+      <StatusBadge tone={StatusTone.WAITING} label="검토 중" />
+      <span className={styles.pullText}>
+        <span className={styles.name}>
+          <span className={styles.number}>#{pull.number}</span>
+          {pull.title}
+        </span>
+        <span className={styles.summary}>{pull.head.ref}</span>
+      </span>
+      <span className={styles.external} aria-hidden="true">
+        GitHub ↗
+      </span>
+    </a>
+  );
 }

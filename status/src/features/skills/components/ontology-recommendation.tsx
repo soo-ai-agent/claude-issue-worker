@@ -1,3 +1,5 @@
+// 「분류」 화면의 추천. 이 저장소에 맞는 스킬 그룹을 보이고, 누르면 설정을 추천 그룹으로 바꾼다
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -5,33 +7,18 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { ProjectTermItem } from "@/features/skills/components/project-term-item";
-import { SkillGroupChips } from "@/features/skills/components/skill-group-chips";
-import {
-  type OntologyRecommendationView,
-  useOntologyRecommendation,
-} from "@/features/skills/hooks/use-ontology-recommendation";
+import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
+import { hasSameNames } from "@/features/skills/utils/shared-skills";
+import { repositoryOptions } from "@/lib/github/repository";
 import styles from "./ontology-view.module.css";
-import type { Recommendation, Vocabulary } from "@/features/skills/types";
+import {
+  MatchReason,
+  type Recommendation,
+  type Term,
+  type TermMatch,
+  type Vocabulary,
+} from "@/features/skills/types";
 import { StatusTone } from "@/types/shared";
-
-function makeApplyAction(view: OntologyRecommendationView, openConfirm: () => void) {
-  if (view.buttonState === "hidden") {
-    return undefined;
-  }
-  if (view.buttonState === "readonly") {
-    return <span className={styles.muted}>읽기 전용 토큰이라 설정을 바꿀 수 없어요.</span>;
-  }
-  return (
-    <Button
-      data-variant="primary"
-      disabled={view.isSaving || view.buttonState === "waiting"}
-      onClick={openConfirm}
-    >
-      {view.isSaving ? "커밋하는 중…" : "추천 그룹으로 맞추기"}
-    </Button>
-  );
-}
 
 interface OntologyRecommendationProps {
   vocabulary: Vocabulary;
@@ -44,41 +31,64 @@ export function OntologyRecommendation({
   recommendation,
   currentGroups,
 }: OntologyRecommendationProps) {
-  const view = useOntologyRecommendation(vocabulary, recommendation, currentGroups);
+  const repositoryQuery = useQuery(repositoryOptions());
+  const save = useChangeSettings();
   const [isConfirming, setIsConfirming] = useState(false);
+  const { projectTerms, groups } = recommendation;
+  const isSame = hasSameNames(currentGroups, groups);
+  const hasChange = !isSame && groups.length > 0;
+  const canWrite = repositoryQuery.data?.permissions?.push === true;
 
   function closeConfirm() {
     setIsConfirming(false);
   }
 
+  function applyGroups() {
+    save.mutate({ CLAUDE_SKILLS_GROUPS: groups.join(",") }, { onSettled: closeConfirm });
+  }
+
+  const applyAction = (
+    <ApplyAction
+      isChecking={repositoryQuery.isPending}
+      canWrite={canWrite}
+      isSaving={save.isPending}
+      onClick={() => setIsConfirming(true)}
+    />
+  );
+
   return (
     <Section
       title="추천"
       description="이 저장소의 파일과 의존성을 보고 맞는 스킬 그룹을 추천해요."
-      actions={makeApplyAction(view, () => setIsConfirming(true))}
+      actions={hasChange ? applyAction : undefined}
     >
       <h4 className={styles.subTitle}>이 저장소에서 찾은 용어</h4>
-      {view.projectTerms.length === 0 ? (
+      {projectTerms.length === 0 ? (
         <p className={styles.muted}>맞는 용어가 없어요.</p>
       ) : (
         <ul className={styles.terms}>
-          {view.projectTerms.map((term) => (
-            <ProjectTermItem key={term.match.termId} term={term} />
+          {projectTerms.map((match) => (
+            <li key={match.termId} className={styles.term}>
+              <span className={styles.termChip}>{getLabel(vocabulary.terms, match.termId)}</span>
+              <span className={styles.reason}>
+                <MatchReasonText match={match} terms={vocabulary.terms} />
+              </span>
+            </li>
           ))}
         </ul>
       )}
       <dl className={styles.groups}>
         <dt>추천 그룹</dt>
         <dd>
-          <SkillGroupChips groups={recommendation.groups} empty="추천할 그룹이 없어요." />
+          <GroupChips groups={groups} empty="추천할 그룹이 없어요." />
         </dd>
         <dt>지금 설정</dt>
         <dd>
-          <SkillGroupChips groups={currentGroups} empty="비어 있어 모든 그룹을 실어요." />
+          <GroupChips groups={currentGroups} empty="비어 있어 모든 그룹을 실어요." />
         </dd>
       </dl>
       <p className={styles.status} role="status">
-        {view.isSame ? (
+        {isSame ? (
           <StatusBadge tone={StatusTone.OK} label="추천과 같아요" />
         ) : (
           <StatusBadge tone={StatusTone.WAITING} label="추천과 달라요" />
@@ -87,17 +97,15 @@ export function OntologyRecommendation({
           추천 스킬 <span className="data">{recommendation.skills.length}개</span> · 미분류 스킬{" "}
           <span className="data">{recommendation.unclassified.length}개</span>
         </span>
-        {view.isSaved ? (
-          <span>.github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요.</span>
-        ) : null}
+        {save.isSuccess && <span>.github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요.</span>}
       </p>
-      {view.saveError === null ? null : <QueryErrorNotice error={view.saveError} />}
-      {isConfirming ? (
+      {save.isError && <QueryErrorNotice error={save.error} />}
+      {isConfirming && (
         <ConfirmDialog
           title="추천 그룹으로 바꿀까요?"
           confirmLabel="추천 그룹으로 바꾸기"
-          isPending={view.isSaving}
-          onConfirm={() => view.apply(closeConfirm)}
+          isPending={save.isPending}
+          onConfirm={applyGroups}
           onClose={closeConfirm}
         >
           <p>
@@ -105,11 +113,71 @@ export function OntologyRecommendation({
             <span className="data">
               {currentGroups.length === 0 ? "모든 그룹" : currentGroups.join(", ")}
             </span>{" "}
-            에서 <span className="data">{recommendation.groups.join(", ")}</span> 로 바꿔요.
-            .github/claude.yml 에 커밋하고, 다음 실행부터 적용돼요.
+            에서 <span className="data">{groups.join(", ")}</span> 로 바꿔요. .github/claude.yml 에
+            커밋하고, 다음 실행부터 적용돼요.
           </p>
         </ConfirmDialog>
-      ) : null}
+      )}
     </Section>
+  );
+}
+
+interface ApplyActionProps {
+  isChecking: boolean;
+  canWrite: boolean;
+  isSaving: boolean;
+  onClick: () => void;
+}
+
+function ApplyAction({ isChecking, canWrite, isSaving, onClick }: ApplyActionProps) {
+  if (!isChecking && !canWrite) {
+    return <span className={styles.muted}>읽기 전용 토큰이라 설정을 바꿀 수 없어요.</span>;
+  }
+  return (
+    <Button data-variant="primary" disabled={isSaving || isChecking} onClick={onClick}>
+      {isSaving ? "커밋하는 중…" : "추천 그룹으로 맞추기"}
+    </Button>
+  );
+}
+
+// 이 용어가 왜 맞는지 한 줄로 알린다
+function MatchReasonText({ match, terms }: { match: TermMatch; terms: Term[] }) {
+  if (match.reason === MatchReason.ALWAYS) {
+    return "늘 붙어요";
+  }
+  if (match.reason === MatchReason.DETECTED) {
+    return (
+      <>
+        근거: <span className="data">{match.evidence.join(", ")}</span>
+      </>
+    );
+  }
+  if (match.viaTermId === null) {
+    return "상위 용어예요";
+  }
+  return (
+    <>
+      <span className="data">{getLabel(terms, match.viaTermId)}</span> 의 상위 용어
+    </>
+  );
+}
+
+function getLabel(terms: Term[], termId: string): string {
+  const term = terms.find((item) => item.id === termId);
+  return term === undefined ? termId : term.label;
+}
+
+function GroupChips({ groups, empty }: { groups: string[]; empty: string }) {
+  if (groups.length === 0) {
+    return <span className={styles.muted}>{empty}</span>;
+  }
+  return (
+    <ul className={styles.chips}>
+      {groups.map((group) => (
+        <li key={group} className={styles.chip}>
+          <code className="data">{group}</code>
+        </li>
+      ))}
+    </ul>
   );
 }
