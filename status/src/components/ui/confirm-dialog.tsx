@@ -4,12 +4,12 @@ import { Button } from "@/components/ui/button";
 import styles from "./confirm-dialog.module.css";
 
 interface ConfirmDialogProps {
-  readonly title: string;
-  readonly confirmLabel: string;
-  readonly isPending: boolean;
-  readonly onConfirm: () => void;
-  readonly onClose: () => void;
-  readonly children: ReactNode;
+  title: string;
+  confirmLabel: string;
+  isPending: boolean;
+  onConfirm: () => void;
+  onClose: () => void;
+  children: ReactNode;
 }
 
 export function ConfirmDialog(props: ConfirmDialogProps) {

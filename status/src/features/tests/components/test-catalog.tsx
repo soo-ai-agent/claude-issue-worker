@@ -47,25 +47,17 @@ export function TestCatalog() {
     <div className={page.page}>
       <p className={page.headline}>
         <span>
-          {catalog.readCount < catalog.fileCount
-            ? <>테스트 경로의 파일 <strong className="data">{catalog.fileCount}</strong>개 가운데 <strong className="data">{catalog.readCount}</strong>개만 읽었어요. 그 안에 </>
-            : <></>}
+          {catalog.readCount < catalog.fileCount && <>테스트 경로의 파일 <strong className="data">{catalog.fileCount}</strong>개 가운데 <strong className="data">{catalog.readCount}</strong>개만 읽었어요. 그 안에 </>}
           테스트 파일 <strong className="data">{catalog.testFileCount}</strong>개, 테스트 <strong className="data">{catalog.testCount}</strong>개
         </span>
       </p>
-      {catalog.fileCount > catalog.attemptedCount
-        ? <p className={page.muted}>파일이 많아 <span className="data-muted">{catalog.attemptedCount}</span>개까지만 읽었어요. 나머지 <span className="data-muted">{catalog.fileCount - catalog.attemptedCount}</span>개는 여기에 나오지 않아요.</p>
-        : <></>}
-      {catalog.missing.length > 0
-        ? <p className={page.warn}>읽지 못한 파일이 있어요: <span className="data">{catalog.missing.join(", ")}</span>. 잠시 뒤 다시 열어 주세요.</p>
-        : <></>}
-      {catalog.hasSkipped
-        ? <p className={page.muted}>「건너뜀」은 코드에서 꺼 둔 테스트라 돌지 않아요.</p>
-        : <></>}
+      {catalog.fileCount > catalog.attemptedCount && <p className={page.muted}>파일이 많아 <span className="data-muted">{catalog.attemptedCount}</span>개까지만 읽었어요. 나머지 <span className="data-muted">{catalog.fileCount - catalog.attemptedCount}</span>개는 여기에 나오지 않아요.</p>}
+      {catalog.missing.length > 0 && <p className={page.warn}>읽지 못한 파일이 있어요: <span className="data">{catalog.missing.join(", ")}</span>. 잠시 뒤 다시 열어 주세요.</p>}
+      {catalog.hasSkipped && <p className={page.muted}>「건너뜀」은 코드에서 꺼 둔 테스트라 돌지 않아요.</p>}
       <CatalogStepsNote note={catalog.stepsNote} />
       {catalog.groups.map((group) => <CatalogGroupSection key={group.title} group={group} />)}
       {catalog.unmatched.length === 0
-        ? <></>
+        ? null
         : (
           <details className={styles.others}>
             <summary>테스트 이름과 맞지 않은 설명 <span className="data-muted">{catalog.unmatched.length}</span>개</summary>
@@ -81,7 +73,7 @@ export function TestCatalog() {
           </details>
         )}
       {catalog.others.length === 0
-        ? <></>
+        ? null
         : (
           <details className={styles.others}>
             <summary>테스트 이름을 읽지 못한 파일 <span className="data-muted">{catalog.others.length}</span>개</summary>

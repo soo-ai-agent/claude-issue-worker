@@ -29,9 +29,9 @@ export function TestRuns() {
         <strong>판정</strong>은 테스터의 결론, <strong>실행</strong>은 작업이 끝까지 돌았는지예요.
       </p>
       <RefetchFailure isRefetchError={runs.isRefetchError} />
-      {runs.rerunDoneName !== null ? <p role="status"><span className="data">{runs.rerunDoneName}</span> 테스트를 다시 띄웠어요. 몇 초 뒤 표 맨 위에 나와요.</p> : <></>}
-      {runs.rerunError !== null ? <QueryErrorNotice error={runs.rerunError} /> : <></>}
-      {runs.cancelError !== null ? <QueryErrorNotice error={runs.cancelError} /> : <></>}
+      {runs.rerunDoneName !== null && <p role="status"><span className="data">{runs.rerunDoneName}</span> 테스트를 다시 띄웠어요. 몇 초 뒤 표 맨 위에 나와요.</p>}
+      {runs.rerunError !== null && <QueryErrorNotice error={runs.rerunError} />}
+      {runs.cancelError !== null && <QueryErrorNotice error={runs.cancelError} />}
       <div className={table.scroll}>
         <table className={table.table} aria-label="테스트 실행 기록">
           <thead>
@@ -50,17 +50,14 @@ export function TestRuns() {
             ))}
           </tbody>
         </table>
-        {runs.rows.length === 0
-          ? (
+        {runs.rows.length === 0 && (
             <div className={table.empty}>
               <p>아직 테스트 실행이 없어요.</p>
               <p><Link to={TESTS_PATH}>개요 탭에서 첫 테스트 돌리기</Link></p>
             </div>
-          )
-          : <></>}
+          )}
       </div>
-      {runs.rerunning !== null
-        ? (
+      {runs.rerunning !== null && (
           <ConfirmDialog
             title={`${getRunName(runs.rerunning)} 테스트를 다시 돌릴까요?`}
             confirmLabel="다시 돌리기"
@@ -70,10 +67,8 @@ export function TestRuns() {
           >
             <p>같은 PR 을 처음부터 다시 테스트해요. 통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요.</p>
           </ConfirmDialog>
-        )
-        : <></>}
-      {runs.cancelling !== null
-        ? (
+        )}
+      {runs.cancelling !== null && (
           <ConfirmDialog
             title={`${runs.cancelling.run.display_title} 실행을 취소할까요?`}
             confirmLabel="실행 취소"
@@ -83,8 +78,7 @@ export function TestRuns() {
           >
             <p>테스터가 하던 일이 멈추고, PR 에 실패 알림이 남고, 사람이 다시 맡기기 전까지 그 PR 의 자동화가 멈춰요.</p>
           </ConfirmDialog>
-        )
-        : <></>}
+        )}
     </div>
   );
 }

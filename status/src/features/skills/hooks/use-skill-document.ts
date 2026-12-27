@@ -1,10 +1,10 @@
 import { useGetSkillText } from "@/features/skills/hooks/use-get-skill-text";
 export type SkillDocumentView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "missing" }
-  | { readonly status: "empty" }
-  | { readonly status: "success"; readonly text: string };
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "missing" }
+  | { status: "empty" }
+  | { status: "success"; text: string };
 
 export function useSkillDocument(repo: string, readRef: string, path: string): SkillDocumentView {
   const textQuery = useGetSkillText(repo, readRef, path);

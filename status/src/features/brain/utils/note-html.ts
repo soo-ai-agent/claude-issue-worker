@@ -4,10 +4,10 @@ import { LinkPartKind } from "@/features/brain/types/link-part-kind";
 import { parseCallout, splitWikilinks } from "@/features/brain/utils/note";
 
 export interface NoteHtmlClasses {
-  readonly wikilink: string;
-  readonly ghost: string;
-  readonly callout: string;
-  readonly calloutTitle: string;
+  wikilink: string;
+  ghost: string;
+  callout: string;
+  calloutTitle: string;
 }
 
 function findWikilinkTexts(page: Document): Text[] {

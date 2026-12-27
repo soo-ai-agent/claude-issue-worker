@@ -22,7 +22,7 @@ function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
-function readList<T>(value: unknown, max: number, isItem: (item: Json) => boolean): readonly T[] | null {
+function readList<T>(value: unknown, max: number, isItem: (item: Json) => boolean): T[] | null {
   if (!Array.isArray(value) || value.length > max || !value.every((item) => isObject(item) && isItem(item))) {
     return null;
   }
@@ -77,11 +77,11 @@ export function readImpact(value: unknown): Impact | null {
     tracked: value.tracked as number,
     total: value.total as number,
     tests: value.tests as number,
-    hops: hops,
-    files: files,
+    hops,
+    files,
     coverage: value.coverage as ImpactCoverage,
     reasons: value.reasons,
-    unresolved: unresolved,
+    unresolved,
     unresolvedCount: value.unresolvedCount as number,
   };
 }
@@ -96,7 +96,7 @@ export function parseImpact(text: string): Impact | null {
 
 export function groupByHop(impact: Impact): ImpactGroup[] {
   return impact.hops.map((hop): ImpactGroup => ({
-    hop: hop,
+    hop,
     files: impact.files.filter((file) => file.hop === hop.hop),
   }));
 }

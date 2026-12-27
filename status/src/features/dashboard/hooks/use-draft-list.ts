@@ -8,42 +8,42 @@ import { DraftFilter, DraftState, type DraftSummary, filterDrafts, makeDraftSumm
 import { deleteThread, threadsOptions } from "@/lib/github/workspace";
 
 export interface DraftFilterCount {
-  readonly filter: DraftFilter;
-  readonly count: number;
+  filter: DraftFilter;
+  count: number;
 }
 
 export type DraftListView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | {
-    readonly status: "success";
-    readonly isRefetchError: boolean;
-    readonly filter: DraftFilter;
-    readonly filterCounts: readonly DraftFilterCount[];
-    readonly changeFilter: (filter: DraftFilter) => void;
-    readonly shownDrafts: readonly DraftSummary[];
-    readonly hasNoDrafts: boolean;
-    readonly selectedIds: ReadonlySet<string>;
-    readonly toggle: (id: string) => void;
-    readonly isAllPicked: boolean;
-    readonly canPickAll: boolean;
-    readonly toggleAll: () => void;
-    readonly pickedDrafts: readonly DraftSummary[];
-    readonly isRemoving: boolean;
-    readonly removeError: Error | null;
-    readonly removePicked: (onRemoved: () => void) => void;
-    readonly clearRemoveError: () => void;
+    status: "success";
+    isRefetchError: boolean;
+    filter: DraftFilter;
+    filterCounts: DraftFilterCount[];
+    changeFilter: (filter: DraftFilter) => void;
+    shownDrafts: DraftSummary[];
+    hasNoDrafts: boolean;
+    selectedIds: Set<string>;
+    toggle: (id: string) => void;
+    isAllPicked: boolean;
+    canPickAll: boolean;
+    toggleAll: () => void;
+    pickedDrafts: DraftSummary[];
+    isRemoving: boolean;
+    removeError: Error | null;
+    removePicked: (onRemoved: () => void) => void;
+    clearRemoveError: () => void;
   };
 
-function countDraftsByFilter(drafts: readonly DraftSummary[]): DraftFilterCount[] {
-  return Object.values(DraftFilter).map((filter): DraftFilterCount => ({ filter: filter, count: filterDrafts(drafts, filter).length }));
+function countDraftsByFilter(drafts: DraftSummary[]): DraftFilterCount[] {
+  return Object.values(DraftFilter).map((filter): DraftFilterCount => ({ filter, count: filterDrafts(drafts, filter).length }));
 }
 
-function getDraftIds(drafts: readonly DraftSummary[]): string[] {
+function getDraftIds(drafts: DraftSummary[]): string[] {
   return drafts.map((summary) => summary.id);
 }
 
-function removeId(ids: ReadonlySet<string>, removedId: string): ReadonlySet<string> {
+function removeId(ids: Set<string>, removedId: string): Set<string> {
   return new Set([...ids].filter((id) => id !== removedId));
 }
 
@@ -52,10 +52,10 @@ export function useDraftList(): DraftListView {
   const threadsQuery = useGetDraftThreads();
   const runsQuery = useGetWorkspaceRuns();
   const [filter, setFilter] = useState<DraftFilter>(DraftFilter.OPEN);
-  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   // 한 브랜치에 동시에 커밋하면 GitHub 이 409 로 막아 하나씩 지운다
-  async function deleteOneByOne(ids: readonly string[]) {
+  async function deleteOneByOne(ids: string[]) {
     for (const id of ids) {
       await deleteThread(ISSUE_DRAFT_WORKSPACE, id);
       setSelectedIds((previous) => removeId(previous, id));
@@ -102,20 +102,20 @@ export function useDraftList(): DraftListView {
   return {
     status: "success",
     isRefetchError: threadsQuery.isRefetchError,
-    filter: filter,
+    filter,
     filterCounts: countDraftsByFilter(allDrafts),
-    changeFilter: changeFilter,
-    shownDrafts: shownDrafts,
+    changeFilter,
+    shownDrafts,
     hasNoDrafts: allDrafts.length === 0,
-    selectedIds: selectedIds,
-    toggle: toggle,
-    isAllPicked: isAllPicked,
+    selectedIds,
+    toggle,
+    isAllPicked,
     canPickAll: removableDrafts.length > 0,
-    toggleAll: toggleAll,
-    pickedDrafts: pickedDrafts,
+    toggleAll,
+    pickedDrafts,
     isRemoving: removal.isPending,
     removeError: removal.error,
-    removePicked: removePicked,
+    removePicked,
     clearRemoveError: removal.reset,
   };
 }

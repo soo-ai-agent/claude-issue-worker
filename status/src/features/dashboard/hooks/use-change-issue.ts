@@ -6,8 +6,8 @@ import type { IssueChange } from "@/types/issue-change";
 import type { Issue } from "@/types/github/issue";
 
 export interface ChangeIssue {
-  readonly update: UseMutationResult<Issue, Error, IssueChange>;
-  readonly close: UseMutationResult<Issue, Error, number>;
+  update: UseMutationResult<Issue, Error, IssueChange>;
+  close: UseMutationResult<Issue, Error, number>;
 }
 
 export function useChangeIssue(): ChangeIssue {
@@ -26,5 +26,5 @@ export function useChangeIssue(): ChangeIssue {
     mutationFn: closeIssue,
     onSuccess: reloadIssue,
   });
-  return { update: update, close: close };
+  return { update, close };
 }

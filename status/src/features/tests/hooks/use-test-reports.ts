@@ -6,19 +6,19 @@ import { makeTestReports } from "@/features/tests/utils/report";
 import type { Comment } from "@/types/github/comment";
 
 export type TestReportsView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "absent" }
-  | { readonly status: "empty" }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "absent" }
+  | { status: "empty" }
   | {
-    readonly status: "success";
-    readonly prs: readonly number[];
-    readonly picked: number;
-    readonly pick: (pr: number) => void;
-    readonly reports: readonly TestReport[];
+    status: "success";
+    prs: number[];
+    picked: number;
+    pick: (pr: number) => void;
+    reports: TestReport[];
   };
 
-const NO_COMMENTS = new Map<number, readonly Comment[]>();
+const NO_COMMENTS = new Map<number, Comment[]>();
 
 export function useTestReports(): TestReportsView {
   const tests = useTestRows();
@@ -32,5 +32,5 @@ export function useTestReports(): TestReportsView {
   if (pickedPr.picked === null) {
     return { status: "empty" };
   }
-  return { status: "success", prs: prs, picked: pickedPr.picked, pick: pickedPr.pick, reports: makeTestReports(commentsByPr.get(pickedPr.picked) ?? []) };
+  return { status: "success", prs, picked: pickedPr.picked, pick: pickedPr.pick, reports: makeTestReports(commentsByPr.get(pickedPr.picked) ?? []) };
 }

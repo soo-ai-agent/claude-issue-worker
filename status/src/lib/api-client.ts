@@ -12,9 +12,9 @@ function getApiUrl(path: string): string {
 }
 
 interface SendOptions {
-  readonly body: string | null;
-  readonly accept: string;
-  readonly cache: RequestCache;
+  body: string | null;
+  accept: string;
+  cache: RequestCache;
 }
 
 const BASIC_OPTIONS: SendOptions = { body: null, accept: "application/vnd.github+json", cache: "no-store" };
@@ -25,7 +25,7 @@ function readReason(response: Response): Promise<string> {
 
 async function send(method: string, path: string, options: SendOptions): Promise<Response> {
   const request: RequestInit = {
-    method: method,
+    method,
     headers: {
       Authorization: `Bearer ${loadToken()}`,
       Accept: options.accept,
@@ -59,12 +59,12 @@ export const api = {
   },
 
   async getText(path: string, accept: string): Promise<string> {
-    const response = await send("GET", path, { ...BASIC_OPTIONS, accept: accept });
+    const response = await send("GET", path, { ...BASIC_OPTIONS, accept });
     return response.text();
   },
 
   async getBlob(path: string, accept: string): Promise<Blob> {
-    const response = await send("GET", path, { ...BASIC_OPTIONS, accept: accept });
+    const response = await send("GET", path, { ...BASIC_OPTIONS, accept });
     return response.blob();
   },
 

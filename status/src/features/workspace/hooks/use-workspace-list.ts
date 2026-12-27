@@ -5,14 +5,14 @@ import { useGetWorkspaces } from "@/features/workspace/hooks/use-get-workspaces"
 import type { Workspace } from "@/types/workspace";
 
 export type WorkspaceListView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | {
-    readonly status: "success";
-    readonly workspaces: readonly Workspace[];
-    readonly defaultBranch: string;
-    readonly baseBranch: string;
-    readonly change: ChangeWorkspaces;
+    status: "success";
+    workspaces: Workspace[];
+    defaultBranch: string;
+    baseBranch: string;
+    change: ChangeWorkspaces;
   };
 
 export function useWorkspaceList(): WorkspaceListView {
@@ -34,6 +34,6 @@ export function useWorkspaceList(): WorkspaceListView {
     workspaces: workspacesQuery.data,
     defaultBranch: repositoryQuery.data.default_branch,
     baseBranch: settingsQuery.data?.values.CLAUDE_BASE_BRANCH || repositoryQuery.data.default_branch,
-    change: change,
+    change,
   };
 }

@@ -7,7 +7,7 @@ import { SkillPullLink } from "@/features/skills/components/skill-pull-link";
 import { useSharedSkillDeleteButton } from "@/features/skills/hooks/use-shared-skill-delete-button";
 import styles from "./skills-card.module.css";
 
-export function SharedSkillDeleteButton({ repo, skill, values }: { repo: string; skill: SharedSkill; values: Readonly<Record<string, string>> }) {
+export function SharedSkillDeleteButton({ repo, skill, values }: { repo: string; skill: SharedSkill; values: Record<string, string> }) {
   const deletion = useSharedSkillDeleteButton(repo, skill, values);
   const [isDeleting, setIsDeleting] = useState(false);
 

@@ -12,9 +12,9 @@ import { StatusTone } from "@/types/status-tone";
 import styles from "./skills-card.module.css";
 
 interface UpgradeTexts {
-  readonly button: string;
-  readonly confirmTitle: string;
-  readonly confirmLabel: string;
+  button: string;
+  confirmTitle: string;
+  confirmLabel: string;
 }
 
 const PIN_TEXTS: UpgradeTexts = { button: "최신 커밋으로 고정하기", confirmTitle: "스킬을 최신 커밋으로 고정할까요?", confirmLabel: "고정하기" };
@@ -41,9 +41,9 @@ function getVersionText(kind: VersionKind, pinnedRef: string, defaultBranch: str
 }
 
 interface SkillsVersionCardProps {
-  readonly repo: string;
-  readonly pinnedRef: string;
-  readonly skillsRepository: SkillsRepository;
+  repo: string;
+  pinnedRef: string;
+  skillsRepository: SkillsRepository;
 }
 
 export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsVersionCardProps) {

@@ -3,10 +3,10 @@ import { getTopHotspots } from "@/features/eval/utils/case-filter";
 import { getColumnLabel } from "@/features/eval/utils/cell";
 import styles from "./case-matrix.module.css";
 
-export function RegressionHotspots({ diffs }: { readonly diffs: readonly CaseDiff[] }) {
+export function RegressionHotspots({ diffs }: { diffs: CaseDiff[] }) {
   const spots = getTopHotspots(diffs);
   if (spots.length === 0) {
-    return <></>;
+    return null;
   }
   return (
     <p className={styles.hotspots}>

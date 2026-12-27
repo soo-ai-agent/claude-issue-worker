@@ -1,3 +1,3 @@
 export interface SecretList {
-  readonly secrets: readonly { readonly name: string }[];
+  secrets: { name: string }[];
 }

@@ -4,12 +4,12 @@ import type { Commit } from "@/types/github/commit";
 import type { Comparison } from "@/types/github/comparison";
 import type { PullRequest } from "@/types/github/pull-request";
 
-export async function fetchBranchCommits(baseBranch: string, branch: string): Promise<readonly Commit[]> {
+export async function fetchBranchCommits(baseBranch: string, branch: string): Promise<Commit[]> {
   const comparePath = `/compare/${encodeURIComponent(baseBranch)}...${encodeURIComponent(branch)}`;
   const comparison = await getOrNull(api.get<Comparison>(comparePath), [404]);
   return comparison === null ? [] : comparison.commits;
 }
 
-export function findPullRequest(pullRequests: readonly PullRequest[], branch: string): PullRequest | null {
+export function findPullRequest(pullRequests: PullRequest[], branch: string): PullRequest | null {
   return pullRequests.find((pullRequest) => pullRequest.head.ref === branch) ?? null;
 }

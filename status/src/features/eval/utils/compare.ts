@@ -19,7 +19,7 @@ import type { RateRow } from "@/features/eval/types/rate-row";
 import type { Hotspot } from "@/features/eval/types/hotspot";
 import { isRatio } from "@/features/eval/utils/eval";
 
-export const CRITERIA: readonly Criterion[] = [Criterion.DETECT, Criterion.FALSE_POSITIVE, Criterion.EVIDENCE];
+export const CRITERIA: Criterion[] = [Criterion.DETECT, Criterion.FALSE_POSITIVE, Criterion.EVIDENCE];
 
 const ROUNDING_ERROR = 1e-9;
 const STRONG_FROM = 0.8;
@@ -27,18 +27,18 @@ const ADEQUATE_FROM = 0.5;
 const GRADE_RANK: Record<Grade, number> = { [Grade.WEAK]: 0, [Grade.ADEQUATE]: 1, [Grade.STRONG]: 2 };
 
 export function getCriterionScore(scores: CriterionScores, criterion: string): number | null {
-  return (scores as Readonly<Record<string, number | null | undefined>>)[criterion] ?? null;
+  return (scores as Record<string, number | null | undefined>)[criterion] ?? null;
 }
 
-function addAll(values: readonly number[]): number {
+function addAll(values: number[]): number {
   return values.reduce((sum, value) => sum + value, 0);
 }
 
-function getAverage(values: readonly number[]): number | null {
+function getAverage(values: number[]): number | null {
   return values.length === 0 ? null : addAll(values) / values.length;
 }
 
-function removeNulls(values: readonly (number | null)[]): number[] {
+function removeNulls(values: (number | null)[]): number[] {
   return values.filter((value) => value !== null);
 }
 
@@ -74,10 +74,10 @@ function getCriterionOrder(criterion: string): number {
   return index === -1 ? CRITERIA.length : index;
 }
 
-function makeGateColumns(graders: readonly EvalGrader[]): MatrixColumn[] {
+function makeGateColumns(graders: EvalGrader[]): MatrixColumn[] {
   const criterionByName = new Map(graders.map((grader): [string, string] => [grader.name, grader.criterion]));
   return [...criterionByName]
-    .map(([name, criterion]): MatrixColumn => ({ kind: ColumnKind.GATE, name: name, criterion: criterion }))
+    .map(([name, criterion]): MatrixColumn => ({ kind: ColumnKind.GATE, name, criterion }))
     .sort((left, right) =>
       getCriterionOrder(left.criterion) - getCriterionOrder(right.criterion) || left.name.localeCompare(right.name));
 }
@@ -89,13 +89,13 @@ function hasCriterionScore(summary: EvalSummary | null, criterion: Criterion): b
 export function makeColumns(now: EvalSummary, before: EvalSummary | null): MatrixColumn[] {
   const axisColumns = CRITERIA
     .filter((criterion) => hasCriterionScore(now, criterion) || hasCriterionScore(before, criterion))
-    .map((criterion): MatrixColumn => ({ kind: ColumnKind.AXIS, name: criterion, criterion: criterion }));
+    .map((criterion): MatrixColumn => ({ kind: ColumnKind.AXIS, name: criterion, criterion }));
   return [...makeGateColumns([...getAllGraders(now), ...getAllGraders(before)]), ...axisColumns];
 }
 
 interface CellValue {
-  readonly value: number | null;
-  readonly runs: number;
+  value: number | null;
+  runs: number;
 }
 
 function getCellValue(column: MatrixColumn, evalCase: EvalCase | null): CellValue {
@@ -113,7 +113,7 @@ function compareCell(column: MatrixColumn, now: EvalCase, before: EvalCase | nul
   const current = getCellValue(column, now);
   const previous = getCellValue(column, before);
   return {
-    column: column,
+    column,
     now: current.value,
     before: previous.value,
     change: getCellChange(column.kind, current.value, previous.value),
@@ -121,20 +121,20 @@ function compareCell(column: MatrixColumn, now: EvalCase, before: EvalCase | nul
   };
 }
 
-function countCells(cells: readonly MatrixCell[], change: CellChange): number {
+function countCells(cells: MatrixCell[], change: CellChange): number {
   return cells.filter((cell) => cell.change === change).length;
 }
 
-export function compareCases(now: EvalSummary, before: EvalSummary | null, columns: readonly MatrixColumn[]): CaseDiff[] {
+export function compareCases(now: EvalSummary, before: EvalSummary | null, columns: MatrixColumn[]): CaseDiff[] {
   return now.cases.map((evalCase): CaseDiff => {
     const old = before?.cases.find((found) => found.name === evalCase.name) ?? null;
     const cells = columns.map((column) => compareCell(column, evalCase, old));
     const gates = cells.filter((cell) => cell.column.kind === ColumnKind.GATE && cell.now !== null);
     const axes = cells.filter((cell) => cell.column.kind === ColumnKind.AXIS);
     return {
-      evalCase: evalCase,
+      evalCase,
       before: old,
-      cells: cells,
+      cells,
       regressedCount: countCells(cells, CellChange.REGRESSED),
       improvedCount: countCells(cells, CellChange.IMPROVED),
       gatesPassed: gates.filter((cell) => cell.now === 1).length,
@@ -144,7 +144,7 @@ export function compareCases(now: EvalSummary, before: EvalSummary | null, colum
   });
 }
 
-export function filterCases(diffs: readonly CaseDiff[], filter: CaseFilter): CaseDiff[] {
+export function filterCases(diffs: CaseDiff[], filter: CaseFilter): CaseDiff[] {
   switch (filter) {
     case CaseFilter.ALL:
       return [...diffs];
@@ -157,7 +157,7 @@ export function filterCases(diffs: readonly CaseDiff[], filter: CaseFilter): Cas
   }
 }
 
-export function getRegressionHotspots(diffs: readonly CaseDiff[]): Hotspot[] {
+export function getRegressionHotspots(diffs: CaseDiff[]): Hotspot[] {
   const counts = new Map<string, Hotspot>();
   for (const cell of diffs.flatMap((diff) => diff.cells)) {
     if (cell.change !== CellChange.REGRESSED) {
@@ -174,7 +174,7 @@ function getGateRate(summary: EvalSummary | null, name: string): number | null {
   return getAverage(graders.map((grader) => grader.passRate));
 }
 
-export function makeGateRateRows(now: EvalSummary, before: EvalSummary | null, columns: readonly MatrixColumn[]): RateRow[] {
+export function makeGateRateRows(now: EvalSummary, before: EvalSummary | null, columns: MatrixColumn[]): RateRow[] {
   return columns
     .filter((column) => column.kind === ColumnKind.GATE)
     .map((column): RateRow => ({ name: column.name, now: getGateRate(now, column.name), before: getGateRate(before, column.name) }));
@@ -205,13 +205,13 @@ export function getSignal(now: number | null, before: number | null, margin: num
 }
 
 interface KpiSpec {
-  readonly key: KpiKey;
-  readonly unit: MetricUnit;
-  readonly higherIsBetter: boolean;
-  readonly getValue: (point: EvalPoint) => number | null;
+  key: KpiKey;
+  unit: MetricUnit;
+  higherIsBetter: boolean;
+  getValue: (point: EvalPoint) => number | null;
 }
 
-const KPI_SPECS: readonly KpiSpec[] = [
+const KPI_SPECS: KpiSpec[] = [
   { key: KpiKey.ALL_GATES_PASS, unit: MetricUnit.PERCENT, higherIsBetter: true, getValue: (point) => point.allGatesPass },
   { key: KpiKey.GATE_PASS_RATE, unit: MetricUnit.PERCENT, higherIsBetter: true, getValue: (point) => point.gatePassRate },
   { key: KpiKey.AXIS_SCORE, unit: MetricUnit.SCORE, higherIsBetter: true, getValue: getAxisScore },
@@ -220,11 +220,11 @@ const KPI_SPECS: readonly KpiSpec[] = [
   { key: KpiKey.COST, unit: MetricUnit.USD, higherIsBetter: false, getValue: (point) => point.costUsd },
 ];
 
-export function makeTrendPoints(history: readonly EvalPoint[], now: EvalPoint): EvalPoint[] {
+export function makeTrendPoints(history: EvalPoint[], now: EvalPoint): EvalPoint[] {
   return history.some((point) => point.sha === now.sha && point.at === now.at) ? [...history] : [...history, now];
 }
 
-export function makeKpis(now: EvalSummary, before: EvalSummary | null, history: readonly EvalPoint[]): Kpi[] {
+export function makeKpis(now: EvalSummary, before: EvalSummary | null, history: EvalPoint[]): Kpi[] {
   const points = makeTrendPoints(history, now);
   const canTellNoise = now.runs > 1 || history.length > 1;
   return KPI_SPECS.map((spec): Kpi => {
@@ -242,16 +242,16 @@ export function makeKpis(now: EvalSummary, before: EvalSummary | null, history: 
   });
 }
 
-export function countRegressions(diffs: readonly CaseDiff[]): number {
+export function countRegressions(diffs: CaseDiff[]): number {
   return addAll(diffs.map((diff) => diff.regressedCount));
 }
 
 // 예전 엔진은 같은 커밋을 다시 돌릴 때마다 줄을 더 붙였고 마지막 줄이 맞는 결과다
-export function removeRepeatedCommits(history: readonly EvalPoint[]): EvalPoint[] {
+export function removeRepeatedCommits(history: EvalPoint[]): EvalPoint[] {
   return history.filter((point, index) => history.findLastIndex((found) => found.sha === point.sha) === index);
 }
 
-export function findPreviousPoint(history: readonly EvalPoint[]): EvalPoint | undefined {
+export function findPreviousPoint(history: EvalPoint[]): EvalPoint | undefined {
   const latest = history.at(-1);
   return history.findLast((point) => point.sha !== latest?.sha && !point.partial);
 }

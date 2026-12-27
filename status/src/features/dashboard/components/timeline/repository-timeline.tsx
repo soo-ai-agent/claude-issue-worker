@@ -6,7 +6,7 @@ import { RefetchFailure } from "@/components/query/refetch-failure";
 import { TimelineList } from "@/features/dashboard/components/timeline/timeline-list";
 import { useRepositoryTimeline } from "@/features/dashboard/hooks/use-repository-timeline";
 
-export function RepositoryTimeline({ header }: { readonly header: ReactNode }) {
+export function RepositoryTimeline({ header }: { header: ReactNode }) {
   const view = useRepositoryTimeline();
   if (view.status === "pending") {
     return <QueryLoading />;

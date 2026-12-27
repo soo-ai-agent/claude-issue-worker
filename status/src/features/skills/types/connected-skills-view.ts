@@ -3,4 +3,4 @@ import type { SkillsUnavailableView } from "@/features/skills/types/skills-unava
 
 export type ConnectedSkillsView =
   | SkillsUnavailableView
-  | { readonly status: "success"; readonly connected: ConnectedSkills };
+  | { status: "success"; connected: ConnectedSkills };

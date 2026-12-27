@@ -2,14 +2,14 @@ import { findIssueNumber } from "@/config/dashboard";
 import type { TreeEntry } from "@/types/tree-entry";
 
 export interface Draft {
-  readonly text: string;
-  readonly blobSha: string;
+  text: string;
+  blobSha: string;
 }
 
 export interface DraftSet {
-  readonly base: string;
-  readonly files: Readonly<Record<string, Draft>>;
-  readonly committed: string | null;
+  base: string;
+  files: Record<string, Draft>;
+  committed: string | null;
 }
 
 export function getDraftPaths(set: DraftSet): string[] {
@@ -52,18 +52,18 @@ export function parseDraftSet(text: string | null): DraftSet {
       }
       drafts[path] = draft;
     }
-    return { base: base, files: drafts, committed: typeof committed === "string" ? committed : null };
+    return { base, files: drafts, committed: typeof committed === "string" ? committed : null };
   } catch {
     return EMPTY_DRAFTS;
   }
 }
 
 export interface FileSource {
-  readonly text: string;
-  readonly editBlock: string | null;
+  text: string;
+  editBlock: string | null;
 }
 
-const BOM: readonly number[] = [0xef, 0xbb, 0xbf];
+const BOM: number[] = [0xef, 0xbb, 0xbf];
 const OLD_MAC_LINE_END = /\r(?!\n)/;
 const UNIX_LINE_END = /(^|[^\r])\n/;
 
@@ -73,7 +73,7 @@ export function hasOldMacLineEnd(text: string): boolean {
 
 export function readFileSource(bytes: Uint8Array): FileSource {
   const text = new TextDecoder("utf-8").decode(bytes);
-  return { text: text, editBlock: findEditBlockByBytes(bytes, text) };
+  return { text, editBlock: findEditBlockByBytes(bytes, text) };
 }
 
 function findEditBlockByBytes(bytes: Uint8Array, text: string): string | null {
@@ -121,7 +121,7 @@ export function updateDraft(set: DraftSet, path: string, text: string, original:
   return {
     ...set,
     base: Object.keys(set.files).length === 0 ? base : set.base,
-    files: { ...rest, [path]: { text: text, blobSha: old?.blobSha ?? blobSha } },
+    files: { ...rest, [path]: { text, blobSha: old?.blobSha ?? blobSha } },
   };
 }
 
@@ -131,7 +131,7 @@ function filterDrafts(set: DraftSet, isKept: (path: string, draft: Draft) => boo
 }
 
 // 올리는 사이 더 고친 글이 사라지지 않게, 올린 글과 같은 수정만 지운다
-export function removeUploadedDrafts(set: DraftSet, uploaded: Readonly<Record<string, Draft>>): DraftSet {
+export function removeUploadedDrafts(set: DraftSet, uploaded: Record<string, Draft>): DraftSet {
   return filterDrafts(set, (path, draft) => uploaded[path]?.text !== draft.text);
 }
 
@@ -139,22 +139,22 @@ export function isRepositoryDraftKey(repository: string, key: string): boolean {
   return key.startsWith(`claude-dashboard:drafts:${repository}:`);
 }
 
-export function removeDrafts(set: DraftSet, paths: readonly string[]): DraftSet {
+export function removeDrafts(set: DraftSet, paths: string[]): DraftSet {
   return filterDrafts(set, (path) => !paths.includes(path));
 }
 
-function makeShaByPath(entries: readonly TreeEntry[]): Map<string, string | undefined> {
+function makeShaByPath(entries: TreeEntry[]): Map<string, string | undefined> {
   return new Map(entries.map((entry): [string, string | undefined] => [entry.path, entry.sha]));
 }
 
-export function getConflictPaths(set: DraftSet, entries: readonly TreeEntry[]): string[] {
+export function getConflictPaths(set: DraftSet, entries: TreeEntry[]): string[] {
   const shaByPath = makeShaByPath(entries);
   return Object.entries(set.files)
     .filter(([path, draft]) => shaByPath.get(path) !== draft.blobSha)
     .map(([path]) => path);
 }
 
-export function moveDraftsToBase(set: DraftSet, entries: readonly TreeEntry[], base: string): DraftSet {
+export function moveDraftsToBase(set: DraftSet, entries: TreeEntry[], base: string): DraftSet {
   const shaByPath = makeShaByPath(entries);
   const files: Record<string, Draft> = {};
   for (const [path, draft] of Object.entries(set.files)) {
@@ -163,7 +163,7 @@ export function moveDraftsToBase(set: DraftSet, entries: readonly TreeEntry[], b
       files[path] = { text: draft.text, blobSha: sha };
     }
   }
-  return { ...set, base: base, files: files };
+  return { ...set, base, files };
 }
 
 export const COMMIT_TITLE_MAX = 72;

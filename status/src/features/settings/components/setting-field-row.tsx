@@ -7,8 +7,8 @@ import type { SettingRow } from "@/features/settings/utils/setting-row";
 import styles from "./settings-form.module.css";
 
 interface SettingFieldRowProps {
-  readonly row: SettingRow;
-  readonly onChange: (name: string, value: string) => void;
+  row: SettingRow;
+  onChange: (name: string, value: string) => void;
 }
 
 export function SettingFieldRow({ row, onChange }: SettingFieldRowProps) {

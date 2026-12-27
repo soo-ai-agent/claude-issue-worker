@@ -36,9 +36,9 @@ export function clearStoredDrafts() {
 }
 
 export interface Drafts {
-  readonly drafts: DraftSet;
-  readonly setDrafts: Dispatch<SetStateAction<DraftSet>>;
-  readonly isSaveFailed: boolean;
+  drafts: DraftSet;
+  setDrafts: Dispatch<SetStateAction<DraftSet>>;
+  isSaveFailed: boolean;
 }
 
 export function useDrafts(branch: string): Drafts {
@@ -99,5 +99,5 @@ export function useDrafts(branch: string): Drafts {
     return () => window.removeEventListener("beforeunload", askBeforeClose);
   }, [hasDrafts]);
 
-  return { drafts: drafts, setDrafts: setDrafts, isSaveFailed: isSaveFailed };
+  return { drafts, setDrafts, isSaveFailed };
 }

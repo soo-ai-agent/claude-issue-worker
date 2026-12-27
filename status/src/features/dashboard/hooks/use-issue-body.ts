@@ -2,8 +2,8 @@ import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-deta
 import type { IssueChecklist } from "@/features/dashboard/types/issue-checklist";
 import { getIssueChecklist } from "@/features/dashboard/utils/issue-checklist";
 export type IssueBodyView =
-  | { readonly status: "pending" }
-  | { readonly status: "success"; readonly isClosed: boolean; readonly body: string; readonly checklist: IssueChecklist };
+  | { status: "pending" }
+  | { status: "success"; isClosed: boolean; body: string; checklist: IssueChecklist };
 
 export function useIssueBody(issueNumber: number): IssueBodyView {
   const detailQuery = useGetIssueDetail(issueNumber);

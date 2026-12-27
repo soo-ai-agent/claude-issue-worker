@@ -6,9 +6,9 @@ import type { Commit } from "@/types/github/commit";
 import styles from "@/features/dashboard/components/commit-page.module.css";
 
 export interface CommitNeighborLinkProps {
-  readonly issueNumber: number;
-  readonly neighbor: Commit | null;
-  readonly label: string;
+  issueNumber: number;
+  neighbor: Commit | null;
+  label: string;
 }
 
 export function CommitNeighborLink({ issueNumber, neighbor, label }: CommitNeighborLinkProps) {

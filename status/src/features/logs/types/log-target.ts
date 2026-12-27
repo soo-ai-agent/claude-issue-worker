@@ -1,4 +1,4 @@
 export interface LogTarget {
-  readonly kind: "issue" | "pr";
-  readonly number: number;
+  kind: "issue" | "pr";
+  number: number;
 }

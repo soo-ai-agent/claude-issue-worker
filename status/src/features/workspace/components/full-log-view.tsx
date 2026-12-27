@@ -3,10 +3,10 @@ import { useLogBody } from "@/features/workspace/hooks/use-log-body";
 import styles from "./full-log-view.module.css";
 
 interface LogBodyProps {
-  readonly text: string | null;
-  readonly limit?: number;
-  readonly compact?: boolean;
-  readonly wrap?: boolean;
+  text: string | null;
+  limit?: number;
+  compact?: boolean;
+  wrap?: boolean;
 }
 
 export function LogBody({text, limit, compact = false, wrap = true}: LogBodyProps) {
@@ -16,7 +16,7 @@ export function LogBody({text, limit, compact = false, wrap = true}: LogBodyProp
   }
   return (
     <>
-      {body.hiddenCount === 0 ? <></> : <p className={styles.note}>앞의 {body.hiddenCount}개 항목은 줄이고 마지막 {limit}개만 보여요. 전체는 다운로드해서 보세요.</p>}
+      {body.hiddenCount === 0 ? null : <p className={styles.note}>앞의 {body.hiddenCount}개 항목은 줄이고 마지막 {limit}개만 보여요. 전체는 다운로드해서 보세요.</p>}
       <div className={styles.terminal} data-wrap={wrap ? undefined : "false"}>
         {body.rows.map((row) => <LogEntryView key={row.id} entry={row.entry} compact={compact} />)}
       </div>

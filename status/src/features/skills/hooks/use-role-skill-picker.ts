@@ -5,22 +5,22 @@ import type { SelectedSkill } from "@/features/skills/types/selected-skill";
 import type { SkillRow } from "@/features/skills/types/skill-row";
 
 export interface RoleSkillOption {
-  readonly skill: SkillRow;
-  readonly isSelected: boolean;
+  skill: SkillRow;
+  isSelected: boolean;
 }
 
 export interface RoleSkillPickerView {
-  readonly filter: string;
-  readonly changeFilter: (filter: string) => void;
-  readonly options: readonly RoleSkillOption[];
+  filter: string;
+  changeFilter: (filter: string) => void;
+  options: RoleSkillOption[];
 }
 
-export function useRoleSkillPicker(skills: readonly SkillRow[], selected: readonly SelectedSkill[]): RoleSkillPickerView {
+export function useRoleSkillPicker(skills: SkillRow[], selected: SelectedSkill[]): RoleSkillPickerView {
   const [filter, setFilter] = useState("");
   const selectedNames = new Set(selected.map((skill) => skill.name));
   return {
-    filter: filter,
+    filter,
     changeFilter: setFilter,
-    options: filterSkills(skills, filter).map((skill): RoleSkillOption => ({ skill: skill, isSelected: selectedNames.has(skill.name) })),
+    options: filterSkills(skills, filter).map((skill): RoleSkillOption => ({ skill, isSelected: selectedNames.has(skill.name) })),
   };
 }

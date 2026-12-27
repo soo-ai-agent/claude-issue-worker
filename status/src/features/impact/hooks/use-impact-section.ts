@@ -2,10 +2,10 @@ import { useGetImpact } from "@/features/impact/hooks/use-get-impact";
 import type { Impact } from "@/features/impact/types/impact";
 
 export type ImpactSectionView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "none" }
-  | { readonly status: "success"; readonly impact: Impact };
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "none" }
+  | { status: "success"; impact: Impact };
 
 export function useImpactSection(pr: number, isOpen: boolean): ImpactSectionView {
   const impactQuery = useGetImpact(pr, isOpen);

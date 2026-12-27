@@ -7,12 +7,12 @@ import type { CommitGroupView } from "@/features/dashboard/types/commit-group-vi
 import { type CommitEntry, groupCommits, isBigCommit, getCommitSubject, findTaskNumberText } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
 export type CommitListView =
-  | { readonly status: "pending" }
+  | { status: "pending" }
   | {
-    readonly status: "success";
-    readonly commitCount: number;
-    readonly currentOrder: number;
-    readonly groups: readonly CommitGroupView[];
+    status: "success";
+    commitCount: number;
+    currentOrder: number;
+    groups: CommitGroupView[];
   };
 
 export function useCommitList(issueNumber: number, currentSha: string | null): CommitListView {

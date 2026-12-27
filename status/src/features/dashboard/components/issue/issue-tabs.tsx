@@ -3,16 +3,16 @@ import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 
 interface IssueTab {
-  readonly name: string;
-  readonly label: string;
+  name: string;
+  label: string;
 }
 
 interface TabGroup {
-  readonly label: string;
-  readonly tabs: readonly IssueTab[];
+  label: string;
+  tabs: IssueTab[];
 }
 
-const TAB_GROUPS: readonly TabGroup[] = [
+const TAB_GROUPS: TabGroup[] = [
   { label: "개요", tabs: [{ name: "overview", label: "개요" }] },
   {
     label: "내용",
@@ -48,7 +48,7 @@ function findTabGroup(tabName: string | undefined): TabGroup | null {
   return TAB_GROUPS.find((group) => group.tabs.some((tab) => tab.name === tabName)) ?? null;
 }
 
-export function IssueTabs({ issueNumber, tab }: { readonly issueNumber: number; readonly tab: string | undefined }) {
+export function IssueTabs({ issueNumber, tab }: { issueNumber: number; tab: string | undefined }) {
   const activeGroup = findTabGroup(tab);
   const groupItems = TAB_GROUPS.map((group): SubMenuItem => ({
     to: getIssuePath(issueNumber, group.tabs[0].name),

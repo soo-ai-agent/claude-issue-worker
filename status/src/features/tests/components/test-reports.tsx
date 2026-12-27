@@ -12,7 +12,7 @@ import { TestReportCard } from "@/features/tests/components/test-report-card";
 import { useTestReports } from "@/features/tests/hooks/use-test-reports";
 import styles from "./tests.module.css";
 
-export function TestReports({ makeTitle }: { readonly makeTitle: (line: string) => string }) {
+export function TestReports({ makeTitle }: { makeTitle: (line: string) => string }) {
   const view = useTestReports();
   if (view.status === "pending") {
     return <QueryLoading />;

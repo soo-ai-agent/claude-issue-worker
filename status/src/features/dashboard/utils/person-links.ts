@@ -6,7 +6,7 @@ import type { Comment } from "@/types/github/comment";
 function makeReasonLinks(path: string, issueNumber: number, reasonComment: Comment | null | undefined): PersonLink[] {
   const isListScreen = reasonComment === undefined;
   if (isListScreen) {
-    return [{ label: PERSON_ACTION_TEXT[PersonAction.REASON], path: path, state: null }];
+    return [{ label: PERSON_ACTION_TEXT[PersonAction.REASON], path, state: null }];
   }
   const hasNoReason = reasonComment === null;
   if (hasNoReason) {
@@ -15,7 +15,7 @@ function makeReasonLinks(path: string, issueNumber: number, reasonComment: Comme
   return [];
 }
 
-export function makePersonLinks(actions: readonly PersonAction[], issueNumber: number, reasonComment: Comment | null | undefined): PersonLink[] {
+export function makePersonLinks(actions: PersonAction[], issueNumber: number, reasonComment: Comment | null | undefined): PersonLink[] {
   return actions.flatMap((action): PersonLink[] => {
     const path = findPersonActionPath(action, issueNumber);
     if (path === null) {
@@ -24,6 +24,6 @@ export function makePersonLinks(actions: readonly PersonAction[], issueNumber: n
     if (action === PersonAction.REASON) {
       return makeReasonLinks(path, issueNumber, reasonComment);
     }
-    return [{ label: PERSON_ACTION_TEXT[action], path: path, state: action === PersonAction.COMMENT ? { toComment: true } : null }];
+    return [{ label: PERSON_ACTION_TEXT[action], path, state: action === PersonAction.COMMENT ? { toComment: true } : null }];
   });
 }

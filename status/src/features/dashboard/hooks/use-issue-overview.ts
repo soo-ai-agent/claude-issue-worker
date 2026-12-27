@@ -12,17 +12,17 @@ const CODE_SECTION_START = "\n## 바뀐 코드\n";
 const HEADING_MARKS_START = /^(?:⚠️|#|\s)+/u;
 
 export type IssueOverviewView =
-  | { readonly status: "pending" }
+  | { status: "pending" }
   | {
-    readonly status: "success";
-    readonly issue: Issue;
-    readonly state: StageState;
-    readonly rounds: Partial<Record<Stage, number>>;
-    readonly run: WorkflowRun | null;
-    readonly activity: Comment | null;
-    readonly openStopLine: string | null;
-    readonly results: readonly Comment[];
-    readonly hasCodeSection: boolean;
+    status: "success";
+    issue: Issue;
+    state: StageState;
+    rounds: Partial<Record<Stage, number>>;
+    run: WorkflowRun | null;
+    activity: Comment | null;
+    openStopLine: string | null;
+    results: Comment[];
+    hasCodeSection: boolean;
   };
 
 function getFirstLineText(comment: Comment): string {
@@ -33,7 +33,7 @@ function removeCodeSection(result: Comment): Comment {
   return { ...result, body: result.body.split(CODE_SECTION_START)[0] };
 }
 
-function findOpenStop(state: StageState, comments: readonly Comment[], lastResult: Comment | null): Comment | null {
+function findOpenStop(state: StageState, comments: Comment[], lastResult: Comment | null): Comment | null {
   if (findPersonGuide(state) !== null) {
     return null;
   }
@@ -57,9 +57,9 @@ export function useIssueOverview(issueNumber: number): IssueOverviewView {
   return {
     status: "success",
     issue: detailQuery.data.issue,
-    state: state,
+    state,
     rounds: countRoundsByStage(comments),
-    run: run,
+    run,
     activity: findRunActivity(comments, run) ?? null,
     openStopLine: openStop === null ? null : getFirstLineText(openStop),
     results: lastResult === null ? [] : [removeCodeSection(lastResult)],

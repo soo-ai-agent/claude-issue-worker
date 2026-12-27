@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { TESTS_PATH } from "@/config/paths";
 
-const ITEMS: readonly SubMenuItem[] = [
+const ITEMS: SubMenuItem[] = [
   { to: TESTS_PATH, label: "개요" },
   { to: `${TESTS_PATH}/list`, label: "테스트 목록" },
   { to: `${TESTS_PATH}/runs`, label: "실행 기록" },

@@ -7,7 +7,7 @@ import { Stage } from "@/features/dashboard/types/stage";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import styles from "./flow-board.module.css";
 
-export function FlowColumn({ column }: { readonly column: FlowColumnView }) {
+export function FlowColumn({ column }: { column: FlowColumnView }) {
   const stagePath = column.stage === Stage.PERSON ? ISSUES_PERSON_PATH : getFlowStagePath(column.stage);
   return (
     <section className={styles.column} aria-label={`${STAGE_TEXT[column.stage]} ${column.totalCount}개`}>

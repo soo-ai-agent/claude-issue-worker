@@ -5,7 +5,7 @@ import type { SkillsSource } from "@/features/skills/types/skills-source";
 import { makeLoaded } from "@/features/skills/utils/loaded";
 import { splitNames } from "@/features/skills/utils/shared-skills";
 
-export function useSkillsSource(values: Readonly<Record<string, string>>): SkillsSource {
+export function useSkillsSource(values: Record<string, string>): SkillsSource {
   const repo = values.CLAUDE_SKILLS_REPO ?? "";
   const pinnedRef = values.CLAUDE_SKILLS_REF ?? "";
   const groupsText = values.CLAUDE_SKILLS_GROUPS;
@@ -24,7 +24,7 @@ export function useSkillsSource(values: Readonly<Record<string, string>>): Skill
     [sharedQuery.isPending, sharedQuery.isLoadingError, sharedQuery.error, sharedQuery.data],
   );
   return useMemo(
-    (): SkillsSource => ({ repo: repo, pinnedRef: pinnedRef, groups: groups, readRef: readRef, repository: repository, shared: shared }),
+    (): SkillsSource => ({ repo, pinnedRef, groups, readRef, repository, shared }),
     [repo, pinnedRef, groups, readRef, repository, shared],
   );
 }

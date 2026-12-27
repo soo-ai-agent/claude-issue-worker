@@ -6,7 +6,7 @@ import { LogFactValue } from "./log-fact-value";
 export function LogSummaryCard({ file }: { file: LogFile }) {
   const card = useLogSummaryCard(file);
   if (card === null) {
-    return <></>;
+    return null;
   }
   return (
     <section className={styles.result} aria-label="결과 요약">

@@ -9,9 +9,9 @@ import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./eval-board.module.css";
 
 interface HistoryTableRowProps {
-  readonly point: EvalPoint;
-  readonly before: EvalPoint | null;
-  readonly hasCondition: boolean;
+  point: EvalPoint;
+  before: EvalPoint | null;
+  hasCondition: boolean;
 }
 
 export function HistoryTableRow({ point, before, hasCondition }: HistoryTableRowProps) {

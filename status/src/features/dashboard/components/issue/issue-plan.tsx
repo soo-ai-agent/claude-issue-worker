@@ -11,10 +11,10 @@ function isPlanOrSpecComment(comment: Comment): boolean {
   return isPlanComment(comment) || comment.body.startsWith(SPEC_START);
 }
 
-export function IssuePlan({ issueNumber }: { readonly issueNumber: number }) {
+export function IssuePlan({ issueNumber }: { issueNumber: number }) {
   const view = useIssueComments(issueNumber, CommentSource.ISSUE, isPlanOrSpecComment);
   if (view.status === "pending") {
-    return <></>;
+    return null;
   }
   const isClosed = view.issue.state === "closed";
   return (

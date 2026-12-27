@@ -1,6 +1,6 @@
 export interface FileContent {
-  readonly sha: string;
-  readonly content: string;
-  readonly size: number;
-  readonly git_url: string;
+  sha: string;
+  content: string;
+  size: number;
+  git_url: string;
 }

@@ -5,7 +5,7 @@ import type { MatrixCell } from "@/features/eval/types/matrix-cell";
 import { makeCellDetailText, getColumnLabel } from "@/features/eval/utils/cell";
 import styles from "./case-drawer.module.css";
 
-export function ChangedCellItem({ cell, grader }: { readonly cell: MatrixCell; readonly grader: EvalGrader | null }) {
+export function ChangedCellItem({ cell, grader }: { cell: MatrixCell; grader: EvalGrader | null }) {
   return (
     <li>
       <div className={styles.reasonHead}>

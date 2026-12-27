@@ -7,11 +7,11 @@ import { getPlaceholder } from "@/features/settings/utils/setting-row";
 import styles from "./settings-form.module.css";
 
 interface SettingInputProps {
-  readonly field: SettingField;
-  readonly id: string;
-  readonly value: string;
-  readonly describedBy: string | undefined;
-  readonly onChange: (value: string) => void;
+  field: SettingField;
+  id: string;
+  value: string;
+  describedBy: string | undefined;
+  onChange: (value: string) => void;
 }
 
 export function SettingInput({ field, id, value, describedBy, onChange }: SettingInputProps) {

@@ -1,8 +1,8 @@
 import { useGetRepoSurvey } from "@/features/tests/hooks/use-get-repo-survey";
 import { type SetupAdvice, makeSetupAdvice } from "@/features/tests/utils/tester-setup";
 export type QuickSetupView =
-  | { readonly status: "pending" }
-  | { readonly status: "success"; readonly advice: SetupAdvice; readonly isReadFailed: boolean };
+  | { status: "pending" }
+  | { status: "success"; advice: SetupAdvice; isReadFailed: boolean };
 
 export function useQuickSetup(): QuickSetupView {
   const surveyQuery = useGetRepoSurvey();

@@ -11,25 +11,25 @@ import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
 const OWNER = REPOSITORY.split("/")[0];
 
 export interface RepoPickerView {
-  readonly isListFailed: boolean;
-  readonly term: string;
-  readonly changeTerm: (term: string) => void;
-  readonly rows: readonly RankedCandidate[];
-  readonly statusText: string;
-  readonly isEmpty: boolean;
-  readonly typed: string;
-  readonly changeTyped: (typed: string) => void;
-  readonly pickTyped: () => void;
-  readonly problem: string | null;
+  isListFailed: boolean;
+  term: string;
+  changeTerm: (term: string) => void;
+  rows: RankedCandidate[];
+  statusText: string;
+  isEmpty: boolean;
+  typed: string;
+  changeTyped: (typed: string) => void;
+  pickTyped: () => void;
+  problem: string | null;
 }
 
 interface PickerStatus {
-  readonly isListPending: boolean;
-  readonly isListFailed: boolean;
-  readonly isSearching: boolean;
-  readonly hasSearchFailed: boolean;
-  readonly rowCount: number;
-  readonly hasTerm: boolean;
+  isListPending: boolean;
+  isListFailed: boolean;
+  isSearching: boolean;
+  hasSearchFailed: boolean;
+  rowCount: number;
+  hasTerm: boolean;
 }
 
 function getStatusText(status: PickerStatus): string {
@@ -59,12 +59,12 @@ export function useRepoPicker(connected: string, onPick: (repo: string) => void)
   const [typed, setTyped] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const candidatesQuery = useGetRepoCandidates(OWNER);
-  const candidates: readonly RepoCandidate[] = candidatesQuery.data ?? [];
+  const candidates: RepoCandidate[] = candidatesQuery.data ?? [];
   const listedCount = filterCandidates(candidates, term).length;
   const needsSearch = !candidatesQuery.isPending && shouldSearchMore(candidates.length, listedCount);
   const searchTerm = needsSearch ? cleanSearchTerm(term) : "";
   const searchQuery = useSearchRepos(OWNER, searchTerm);
-  const found: readonly RepoCandidate[] = searchTerm === "" ? [] : searchQuery.data ?? [];
+  const found: RepoCandidate[] = searchTerm === "" ? [] : searchQuery.data ?? [];
   const rows = filterCandidates(sortCandidates([...candidates, ...found], connected), term);
   const isSearching = searchTerm !== "" && searchQuery.data === undefined && !searchQuery.isError;
 
@@ -81,21 +81,21 @@ export function useRepoPicker(connected: string, onPick: (repo: string) => void)
 
   return {
     isListFailed: candidatesQuery.isError,
-    term: term,
+    term,
     changeTerm: setTerm,
-    rows: rows,
+    rows,
     statusText: getStatusText({
       isListPending: candidatesQuery.isPending,
       isListFailed: candidatesQuery.isError,
-      isSearching: isSearching,
+      isSearching,
       hasSearchFailed: searchTerm !== "" && searchQuery.isError,
       rowCount: rows.length,
       hasTerm: term.trim() !== "",
     }),
     isEmpty: !candidatesQuery.isPending && !isSearching && rows.length === 0,
-    typed: typed,
+    typed,
     changeTyped: setTyped,
-    pickTyped: pickTyped,
-    problem: problem,
+    pickTyped,
+    problem,
   };
 }

@@ -4,13 +4,13 @@ import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import { type StageCount, countIssuesByStage } from "@/features/dashboard/utils/flow-stage";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
 export type FlowStagePanelView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | {
-    readonly status: "success";
-    readonly isRefetchError: boolean;
-    readonly stageCounts: readonly StageCount[];
-    readonly cards: readonly IssueCard[];
+    status: "success";
+    isRefetchError: boolean;
+    stageCounts: StageCount[];
+    cards: IssueCard[];
   };
 
 export function useFlowStagePanel(stage: Stage): FlowStagePanelView {

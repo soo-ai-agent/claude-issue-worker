@@ -8,11 +8,11 @@ import { StatusTone } from "@/types/status-tone";
 import { countMinutesSince } from "@/utils/time";
 
 export interface NowLine {
-  readonly tone: StatusTone;
-  readonly label: string;
-  readonly text: string;
-  readonly lastRunTexts: readonly string[] | null;
-  readonly issueNumber: number | null;
+  tone: StatusTone;
+  label: string;
+  text: string;
+  lastRunTexts: string[] | null;
+  issueNumber: number | null;
 }
 
 const ORDER_BY_PROGRESS: Record<Progress, number> = {
@@ -42,7 +42,7 @@ export function makeAgoText(minutes: number): string {
   return `${Math.floor(minutes / DAY_MINUTES)}일 전`;
 }
 
-function findLastRunTexts(runs: readonly WorkflowRun[]): string[] | null {
+function findLastRunTexts(runs: WorkflowRun[]): string[] | null {
   const lastRun = runs
     .filter((run) => findRunRole(run) !== null && run.status === "completed")
     .toSorted((left, right) => right.updated_at.localeCompare(left.updated_at))[0];
@@ -58,7 +58,7 @@ function findLastRunTexts(runs: readonly WorkflowRun[]): string[] | null {
   return texts.filter((text) => text !== null);
 }
 
-export function makeNowLines(cards: readonly IssueCard[], runs: readonly WorkflowRun[], sentences: ReadonlyMap<number, string> = new Map()): NowLine[] {
+export function makeNowLines(cards: IssueCard[], runs: WorkflowRun[], sentences: Map<number, string> = new Map()): NowLine[] {
   const open = cards
     .filter((card) => card.state.stage !== Stage.CLOSED)
     .toSorted((left, right) => ORDER_BY_PROGRESS[left.state.progress] - ORDER_BY_PROGRESS[right.state.progress]);

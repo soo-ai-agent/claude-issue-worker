@@ -20,17 +20,17 @@ export function makeComparison(skill: string, candidate: EvalSummary, candidateS
     }))
     .filter((row) => row.now !== null || row.before !== null);
   return {
-    comparableBaseline: comparableBaseline,
-    hasPartialResult: hasPartialResult,
-    columns: columns,
-    diffs: diffs,
-    regressionCount: regressionCount,
+    comparableBaseline,
+    hasPartialResult,
+    columns,
+    diffs,
+    regressionCount,
     needsReview: regressionCount > 0 || candidate.partial,
     regressedCaseNames: diffs.filter((diff) => diff.regressedCount > 0).map((diff) => diff.evalCase.name),
     canFix: candidateSource.kind === EvalSourceKind.LATEST && candidate.cases.some((evalCase) => evalCase.failures.length > 0),
     candidateLabel: getSourceLabel(candidateSource, candidate.sha),
     baselineLabel: baseline === null || baselineSource === null ? null : getSourceLabel(baselineSource, baseline.sha),
-    axes: axes,
+    axes,
     resultPaths: [
       getResultPath(skill, candidateSource),
       ...(baselineSource === null ? [] : [getResultPath(skill, baselineSource)]),

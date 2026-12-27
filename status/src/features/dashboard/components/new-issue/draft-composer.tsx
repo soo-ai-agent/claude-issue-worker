@@ -6,9 +6,9 @@ import type { DraftConversationView } from "@/features/dashboard/types/draft-con
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 
 export interface DraftComposerProps {
-  readonly conversation: DraftConversationView;
-  readonly textareaRef: RefObject<HTMLTextAreaElement | null>;
-  readonly onSend: () => void;
+  conversation: DraftConversationView;
+  textareaRef: RefObject<HTMLTextAreaElement | null>;
+  onSend: () => void;
 }
 
 export function DraftComposer({ conversation, textareaRef, onSend }: DraftComposerProps) {

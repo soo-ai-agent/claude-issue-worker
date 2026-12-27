@@ -3,7 +3,7 @@ import type { CaseDiff } from "@/features/eval/types/case-diff";
 import { getChangedCells, findCellGrader } from "@/features/eval/utils/case-detail";
 import styles from "./case-drawer.module.css";
 
-export function ChangedCells({ diff }: { readonly diff: CaseDiff }) {
+export function ChangedCells({ diff }: { diff: CaseDiff }) {
   const changed = getChangedCells(diff);
   return (
     <section>

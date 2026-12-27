@@ -1,9 +1,9 @@
 import { useGetLatestTestedPr } from "@/features/impact/hooks/use-get-latest-tested-pr";
 
 export type BorrowedImpactView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "success"; readonly pr: number | null };
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "success"; pr: number | null };
 
 export function useBorrowedImpact(): BorrowedImpactView {
   const latestPrQuery = useGetLatestTestedPr(true);

@@ -23,10 +23,10 @@ const SHORT_LENGTH = 28;
 const MAX_LISTED_COUNT = 2;
 
 function makeFact(label: string, value: string, tone: StatusTone): LogFact {
-  return { label: label, value: value, tone: tone };
+  return { label, value, tone };
 }
 
-function makeToolErrorFact(lines: readonly string[]): LogFact {
+function makeToolErrorFact(lines: string[]): LogFact {
   const count = countMatches(lines, /^⚠ 도구 오류/);
   return makeFact("도구 오류", `${count}번`, count === 0 ? StatusTone.OK : StatusTone.WAITING);
 }
@@ -38,18 +38,18 @@ function makeVerdictFacts(verdict: string | null, goodVerdict: string): LogFact[
   return [makeFact("판정", verdict, verdict === goodVerdict ? StatusTone.OK : StatusTone.FAILED)];
 }
 
-function makeCommitFact(titles: readonly string[]): LogFact {
+function makeCommitFact(titles: string[]): LogFact {
   if (titles.length === 0) {
     return makeFact("커밋", "없음", StatusTone.IDLE);
   }
   return makeFact("커밋", `${titles.length}개 · ${titles[titles.length - 1]}`, StatusTone.OK);
 }
 
-function joinTexts(texts: readonly string[]): string {
+function joinTexts(texts: string[]): string {
   return texts.filter((text) => text !== "").join(" · ");
 }
 
-function makePlanFact(lines: readonly string[]): LogFact {
+function makePlanFact(lines: string[]): LogFact {
   if (hasLine(lines, /^⚠ 계획을 세우지 못했어요/)) {
     return makeFact("계획", "못 세움", StatusTone.FAILED);
   }
@@ -59,7 +59,7 @@ function makePlanFact(lines: readonly string[]): LogFact {
   return makeFact("계획", "없음", StatusTone.IDLE);
 }
 
-function makePullFact(lines: readonly string[]): LogFact {
+function makePullFact(lines: string[]): LogFact {
   const pullNumber = findLastValue(lines, CREATED_PULL_PATTERN);
   if (pullNumber !== null) {
     return makeFact("PR", `#${pullNumber} 생성`, StatusTone.OK);
@@ -70,11 +70,11 @@ function makePullFact(lines: readonly string[]): LogFact {
   return makeFact("PR", "없음", StatusTone.IDLE);
 }
 
-function makePushFact(lines: readonly string[]): LogFact {
+function makePushFact(lines: string[]): LogFact {
   return hasLine(lines, PUSH_PATTERN) ? makeFact("push", "올림", StatusTone.OK) : makeFact("push", "안 함", StatusTone.IDLE);
 }
 
-function getWorkHandoff(lines: readonly string[]): string {
+function getWorkHandoff(lines: string[]): string {
   if (hasLine(lines, /^테스터를 띄웠어요/)) {
     return "테스터에게 넘겼어요";
   }
@@ -88,14 +88,14 @@ function getWorkHandoff(lines: readonly string[]): string {
   return getLastLine(lines);
 }
 
-function makeWorkSummary(lines: readonly string[]): LogDraft {
+function makeWorkSummary(lines: string[]): LogDraft {
   return {
     facts: [makePlanFact(lines), makeCommitFact(readCommitTitles(lines)), makePullFact(lines), makePushFact(lines), makeToolErrorFact(lines)],
     handoff: getWorkHandoff(lines),
   };
 }
 
-function makeTestCountFacts(lines: readonly string[]): LogFact[] {
+function makeTestCountFacts(lines: string[]): LogFact[] {
   const passCount = findLastValue(lines, PASS_COUNT_PATTERN);
   const failCount = findLastValue(lines, FAIL_COUNT_PATTERN);
   if (passCount === null && failCount === null) {
@@ -105,7 +105,7 @@ function makeTestCountFacts(lines: readonly string[]): LogFact[] {
   return [makeFact("테스트", `통과 ${passCount ?? "?"} · 실패 ${failCount ?? "?"}`, hasFailure ? StatusTone.FAILED : StatusTone.OK)];
 }
 
-function makeExitCodeFacts(lines: readonly string[]): LogFact[] {
+function makeExitCodeFacts(lines: string[]): LogFact[] {
   const exitCode = findLastValue(lines, TEST_EXIT_CODE_PATTERN);
   if (exitCode === null) {
     return [];
@@ -113,12 +113,12 @@ function makeExitCodeFacts(lines: readonly string[]): LogFact[] {
   return [makeFact("종료 코드", exitCode, exitCode === "0" ? StatusTone.OK : StatusTone.FAILED)];
 }
 
-function makeTestCommitFact(lines: readonly string[]): LogFact {
+function makeTestCommitFact(lines: string[]): LogFact {
   const commit = findLastValue(lines, REPORT_COMMIT_PATTERN) ?? findLastValue(lines, PUSHED_HASH_PATTERN);
   return commit === null ? makeFact("테스트 커밋", "없음", StatusTone.IDLE) : makeFact("테스트 커밋", commit, StatusTone.OK);
 }
 
-function getTestHandoff(lines: readonly string[]): string {
+function getTestHandoff(lines: string[]): string {
   if (hasLine(lines, /리뷰어를 띄웠어요/)) {
     return "리뷰어에게 넘겼어요";
   }
@@ -134,7 +134,7 @@ function getTestHandoff(lines: readonly string[]): string {
   return getLastLine(lines);
 }
 
-function makeTestSummary(lines: readonly string[]): LogDraft {
+function makeTestSummary(lines: string[]): LogDraft {
   const verdict = findLastValue(lines, VERDICT_PATTERN);
   return {
     facts: [...makeVerdictFacts(verdict, "PASSED"), ...makeTestCountFacts(lines), ...makeExitCodeFacts(lines), makeTestCommitFact(lines)],
@@ -142,7 +142,7 @@ function makeTestSummary(lines: readonly string[]): LogDraft {
   };
 }
 
-function makeFindingFacts(lines: readonly string[]): LogFact[] {
+function makeFindingFacts(lines: string[]): LogFact[] {
   const count = countFindings(lines);
   if (count === null) {
     return [];
@@ -150,7 +150,7 @@ function makeFindingFacts(lines: readonly string[]): LogFact[] {
   return [makeFact("지적", `${count}개`, count === 0 ? StatusTone.OK : StatusTone.WAITING)];
 }
 
-function getReviewHandoff(lines: readonly string[], verdict: string | null): string {
+function getReviewHandoff(lines: string[], verdict: string | null): string {
   if (hasLine(lines, /^재작업 트리거됨/)) {
     return "일꾼에게 다시 맡겼어요";
   }
@@ -169,7 +169,7 @@ function getReviewHandoff(lines: readonly string[], verdict: string | null): str
   return getLastLine(lines);
 }
 
-function makeReviewSummary(lines: readonly string[]): LogDraft {
+function makeReviewSummary(lines: string[]): LogDraft {
   const verdict = findLastValue(lines, VERDICT_PATTERN);
   return {
     facts: [...makeVerdictFacts(verdict, "APPROVED"), ...makeFindingFacts(lines)],
@@ -177,14 +177,14 @@ function makeReviewSummary(lines: readonly string[]): LogDraft {
   };
 }
 
-function makeStartedText(issueNumbers: readonly string[], startedCount: number): string {
+function makeStartedText(issueNumbers: string[], startedCount: number): string {
   if (issueNumbers.length > 0 && issueNumbers.length <= MAX_LISTED_COUNT) {
     return `이슈 ${issueNumbers.map((issueNumber) => `#${issueNumber}`).join(", ")} 착수`;
   }
   return startedCount > 0 ? `착수 ${startedCount}건` : "";
 }
 
-function makeDispatchSummary(lines: readonly string[]): LogDraft {
+function makeDispatchSummary(lines: string[]): LogDraft {
   const total = findLastMatch(lines, DISPATCH_TOTAL_PATTERN);
   const startedIssues = readValues(lines, STARTED_ISSUE_PATTERN);
   const startedCount = total === null ? startedIssues.length : Number(total[2]);
@@ -209,25 +209,25 @@ function makeDispatchSummary(lines: readonly string[]): LogDraft {
   };
 }
 
-function readCiResults(lines: readonly string[]): string[] {
+function readCiResults(lines: string[]): string[] {
   return lines.flatMap((line): string[] => {
     const match = CI_RESULT_PATTERN.exec(line);
     return match === null ? [] : [`#${match[1]} ${match[2]}`];
   });
 }
 
-function getCiTone(ciResults: readonly string[]): StatusTone {
+function getCiTone(ciResults: string[]): StatusTone {
   if (ciResults.some((result) => result.endsWith("failure"))) {
     return StatusTone.FAILED;
   }
   return ciResults.every((result) => result.endsWith("success")) ? StatusTone.OK : StatusTone.WAITING;
 }
 
-function makeCiFacts(ciResults: readonly string[]): LogFact[] {
+function makeCiFacts(ciResults: string[]): LogFact[] {
   return ciResults.length === 0 ? [] : [makeFact("CI", ciResults.join(", "), getCiTone(ciResults))];
 }
 
-function makeGateFacts(lines: readonly string[]): LogFact[] {
+function makeGateFacts(lines: string[]): LogFact[] {
   const passedCount = countMatches(lines, /관문 ✓/);
   const failedCount = countMatches(lines, /관문 ✗/);
   if (passedCount + failedCount === 0) {
@@ -258,7 +258,7 @@ function getActionHandoff(action: string): string {
   return `${pullName} CI 기다림`;
 }
 
-function getNoActionHandoff(lines: readonly string[], ciResults: readonly string[]): string {
+function getNoActionHandoff(lines: string[], ciResults: string[]): string {
   if (ciResults.length > 0) {
     return `CI 확인 · ${ciResults.join(", ")}`;
   }
@@ -271,17 +271,17 @@ function getNoActionHandoff(lines: readonly string[], ciResults: readonly string
   return limitCount === "0" && ciCount === "0" ? "CI 대기 없음" : `한도 라벨 ${limitCount}건 · CI 대기 ${ciCount}건`;
 }
 
-function makeWatchSummary(lines: readonly string[]): LogDraft {
+function makeWatchSummary(lines: string[]): LogDraft {
   const ciResults = readCiResults(lines);
   const facts: LogFact[] = [...makeCiFacts(ciResults), ...makeGateFacts(lines)];
   const lastAction = findLastMatch(lines, WATCH_ACTION_PATTERN)?.input ?? null;
   if (lastAction === null) {
-    return { facts: facts, handoff: getNoActionHandoff(lines, ciResults) };
+    return { facts, handoff: getNoActionHandoff(lines, ciResults) };
   }
   return { facts: [...facts, makeActionFact(lastAction)], handoff: getActionHandoff(lastAction) };
 }
 
-function readClosedTexts(lines: readonly string[]): string[] {
+function readClosedTexts(lines: string[]): string[] {
   return lines.flatMap((line): string[] => {
     const match = CLOSED_TARGET_PATTERN.exec(line);
     if (match === null) {
@@ -293,7 +293,7 @@ function readClosedTexts(lines: readonly string[]): string[] {
   });
 }
 
-function getCleanupHandoff(lines: readonly string[], closedCount: number): string {
+function getCleanupHandoff(lines: string[], closedCount: number): string {
   const closedTexts = readClosedTexts(lines);
   if (closedTexts.length > MAX_LISTED_COUNT) {
     return `${closedTexts.length}개 정리함`;
@@ -307,7 +307,7 @@ function getCleanupHandoff(lines: readonly string[], closedCount: number): strin
   return hasLine(lines, /^⚠/) ? getLastLine(lines) : "정리할 것 없음";
 }
 
-function makeCleanupSummary(lines: readonly string[]): LogDraft {
+function makeCleanupSummary(lines: string[]): LogDraft {
   const closedCount = countMatches(lines, /닫았어요|지웠어요/);
   const keptCount = countMatches(lines, /그대로 둬요|건너뜀/);
   const facts: LogFact[] = [
@@ -322,7 +322,7 @@ function makeShortText(text: string): string {
   return plain.length > SHORT_LENGTH ? `${plain.slice(0, SHORT_LENGTH).trimEnd()}…` : plain;
 }
 
-function makeClaudeSummary(lines: readonly string[]): LogDraft {
+function makeClaudeSummary(lines: string[]): LogDraft {
   const commitTitles = readCommitTitles(lines);
   const lastSaidText = makeShortText(findLastValue(lines, /^💬 (.+)$/) ?? "");
   const resultText = joinTexts([commitTitles.length > 0 ? `커밋 ${commitTitles.length}개` : "", lastSaidText]);
@@ -338,7 +338,7 @@ function makeClaudeSummary(lines: readonly string[]): LogDraft {
   };
 }
 
-type SummaryMaker = (lines: readonly string[]) => LogDraft;
+type SummaryMaker = (lines: string[]) => LogDraft;
 
 const SUMMARY_MAKERS: Record<RoleKey, SummaryMaker> = {
   [RoleKey.WORK]: makeWorkSummary,
@@ -351,19 +351,19 @@ const SUMMARY_MAKERS: Record<RoleKey, SummaryMaker> = {
   [RoleKey.WORKSPACE]: makeClaudeSummary,
 };
 
-export function makeLogSummary(role: string, lines: readonly string[]): LogSummary {
+export function makeLogSummary(role: string, lines: string[]): LogSummary {
   const makeSummary = SUMMARY_MAKERS[role as RoleKey] ?? makeClaudeSummary;
   const summary = makeSummary(lines);
   return { ...summary, fromLog: summary.handoff !== "" && summary.handoff === getLastLine(lines) };
 }
 
-export function readIssueNumbers(lines: readonly string[]): number[] {
+export function readIssueNumbers(lines: string[]): number[] {
   const handledLines = lines.filter((line) => !/건너뜀|그대로 둬요/.test(line));
   const numbers = readValues(handledLines, /(?:^issue|이슈) #(\d+)/).map((value) => Number(value));
   return [...new Set(numbers)].sort((left, right) => left - right);
 }
 
-export function pickSummaryFiles<T extends { readonly role: string }>(files: readonly T[], max: number, periodicMax: number): T[] {
+export function pickSummaryFiles<T extends { role: string }>(files: T[], max: number, periodicMax: number): T[] {
   return [
     ...files.filter((file) => !isPeriodicRole(file.role)).slice(0, max),
     ...files.filter((file) => isPeriodicRole(file.role)).slice(0, periodicMax),

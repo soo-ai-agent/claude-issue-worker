@@ -7,14 +7,14 @@ import type { CommitFile } from "@/types/github/commit-file";
 
 function createCommit(sha: string, message: string): Commit {
   return {
-    sha: sha,
+    sha,
     html_url: `https://example.invalid/${sha}`,
-    commit: { message: message, committer: { date: "2026-01-01T01:00:00Z" } },
+    commit: { message, committer: { date: "2026-01-01T01:00:00Z" } },
   };
 }
 
 function createFile(filename: string, additions: number, deletions: number): CommitFile {
-  return { filename: filename, additions: additions, deletions: deletions, status: "modified" };
+  return { filename, additions, deletions, status: "modified" };
 }
 
 test("커밋 제목에서 종류를 읽고 모르는 type 은 type 없음으로 모은다", () => {

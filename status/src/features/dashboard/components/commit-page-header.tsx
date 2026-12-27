@@ -8,8 +8,8 @@ import styles from "@/features/dashboard/components/commit-page.module.css";
 const GITHUB_FILES_MAX = 300;
 
 export interface CommitPageHeaderProps {
-  readonly view: LoadedCommitView;
-  readonly titleRef: RefObject<HTMLHeadingElement | null>;
+  view: LoadedCommitView;
+  titleRef: RefObject<HTMLHeadingElement | null>;
 }
 
 export function CommitPageHeader({ view, titleRef }: CommitPageHeaderProps) {

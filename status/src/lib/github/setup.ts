@@ -13,7 +13,7 @@ import type { Workflow } from "@/types/github/workflow";
 import type { WorkflowList } from "@/types/github/workflow-list";
 
 const MCP_PATH = ".mcp.json";
-const BUNDLE_PATHS: readonly string[] = [SETTINGS_FILE_PATH, MCP_PATH];
+const BUNDLE_PATHS: string[] = [SETTINGS_FILE_PATH, MCP_PATH];
 const DESCRIPTION_KEY = "description:";
 const BLOCK_MARK = /^[>|][+-]?$/;
 
@@ -26,10 +26,10 @@ const setupQueryKeys = {
 };
 
 export interface InstallCheck {
-  readonly workflows: readonly Workflow[];
-  readonly hasSettings: boolean;
-  readonly hasLabel: boolean;
-  readonly hasSecret: boolean | null;
+  workflows: Workflow[];
+  hasSettings: boolean;
+  hasLabel: boolean;
+  hasSecret: boolean | null;
 }
 
 function hasClaudeToken(secrets: SecretList): boolean {
@@ -51,18 +51,18 @@ async function fetchInstallCheck(): Promise<InstallCheck> {
 }
 
 export interface GitHubTest {
-  readonly repository: Repository;
-  readonly remaining: number;
-  readonly limit: number;
+  repository: Repository;
+  remaining: number;
+  limit: number;
 }
 
 async function fetchGitHubTest(): Promise<GitHubTest> {
   const repository = await api.get<Repository>("");
   const rate = await api.get<RateLimit>(`${GITHUB_API}/rate_limit`);
-  return { repository: repository, remaining: rate.rate.remaining, limit: rate.rate.limit };
+  return { repository, remaining: rate.rate.remaining, limit: rate.rate.limit };
 }
 
-async function fetchAgents(): Promise<readonly string[]> {
+async function fetchAgents(): Promise<string[]> {
   const entries = await fetchFolder(".claude/agents", null);
   return entries
     .filter((entry) => entry.type === "file" && entry.name.endsWith(".md"))
@@ -70,11 +70,11 @@ async function fetchAgents(): Promise<readonly string[]> {
 }
 
 export interface Skill {
-  readonly name: string;
-  readonly description: string;
+  name: string;
+  description: string;
 }
 
-function joinIndentedLines(lines: readonly string[]): string {
+function joinIndentedLines(lines: string[]): string {
   const endIndex = lines.findIndex((line) => !line.startsWith(" "));
   const indentedLines = endIndex === -1 ? lines : lines.slice(0, endIndex);
   return indentedLines.map((line) => line.trim()).join(" ");
@@ -118,19 +118,19 @@ async function fetchSkill(folder: ContentEntry): Promise<Skill> {
   return { name: folder.name, description: file === null ? "" : getSkillDescription(file.text) };
 }
 
-async function fetchSkills(addDirs: string): Promise<readonly Skill[]> {
+async function fetchSkills(addDirs: string): Promise<Skill[]> {
   const folders = await fetchSkillFolders(addDirs);
   return Promise.all(folders.map(fetchSkill));
 }
 
 export interface McpServer {
-  readonly type?: string;
-  readonly command?: string;
-  readonly args?: readonly string[];
-  readonly url?: string;
+  type?: string;
+  command?: string;
+  args?: string[];
+  url?: string;
 }
 
-export type McpServers = Readonly<Record<string, McpServer>>;
+export type McpServers = Record<string, McpServer>;
 
 async function fetchMcpServers(): Promise<McpServers> {
   const file = await fetchTextFile(MCP_PATH, null);
@@ -150,8 +150,8 @@ export async function saveMcpServers(servers: McpServers) {
 }
 
 export interface Bundle {
-  readonly repository: string;
-  readonly files: Readonly<Record<string, string | null>>;
+  repository: string;
+  files: Record<string, string | null>;
 }
 
 export async function exportBundle(): Promise<Bundle> {
@@ -162,7 +162,7 @@ export async function exportBundle(): Promise<Bundle> {
   };
 }
 
-export async function importBundle(bundle: Bundle): Promise<readonly string[]> {
+export async function importBundle(bundle: Bundle): Promise<string[]> {
   const written: string[] = [];
   for (const path of BUNDLE_PATHS) {
     const text = bundle.files[path];
@@ -174,8 +174,8 @@ export async function importBundle(bundle: Bundle): Promise<readonly string[]> {
       continue;
     }
     await saveTextFile({
-      path: path,
-      text: text,
+      path,
+      text,
       sha: file === null ? null : file.sha,
       message: `chore:구성 묶음에서 ${path} 가져오기`,
       branch: null,

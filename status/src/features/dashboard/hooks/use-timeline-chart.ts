@@ -14,19 +14,19 @@ export const COLUMN_WIDTH_PX = 96;
 const MIN_MARKER_GAP_PX = 24;
 
 export interface TimelineChartView {
-  readonly unit: TimeUnit;
-  readonly changeUnit: (unit: TimeUnit) => void;
-  readonly columns: readonly TimelineColumn[];
-  readonly nowLeft: string;
-  readonly lastEventRatio: number;
-  readonly lanes: readonly TimelineLaneView[];
+  unit: TimeUnit;
+  changeUnit: (unit: TimeUnit) => void;
+  columns: TimelineColumn[];
+  nowLeft: string;
+  lastEventRatio: number;
+  lanes: TimelineLaneView[];
 }
 
 function getEventTime(event: TimelineEvent): number {
   return new Date(event.time).getTime();
 }
 
-export function useTimelineChart(events: readonly TimelineEvent[], cards: readonly IssueCard[]): TimelineChartView {
+export function useTimelineChart(events: TimelineEvent[], cards: IssueCard[]): TimelineChartView {
   const now = Date.now();
   const firstTime = Math.min(...events.map(getEventTime));
   const lastTime = Math.max(...events.map(getEventTime));
@@ -54,8 +54,8 @@ export function useTimelineChart(events: readonly TimelineEvent[], cards: readon
     const barLeft = getLeftPercent(getEventTime(lane.events[0]));
     const barEnd = getLeftPercent(isRunning ? now : getEventTime(lane.events[lane.events.length - 1]));
     return {
-      lane: lane,
-      barLeft: barLeft,
+      lane,
+      barLeft,
       barWidth: `calc(${barEnd} - ${barLeft})`,
       markers: groupNearEvents(lane.events, markerGap).map((group): TimelineMarkerView => ({
         leftPercent: getLeftPercent(getEventTime(group[0])),
@@ -65,7 +65,7 @@ export function useTimelineChart(events: readonly TimelineEvent[], cards: readon
   }
 
   return {
-    unit: unit,
+    unit,
     changeUnit: setUnit,
     columns: Array.from({ length: columnCount }, makeColumn),
     nowLeft: getLeftPercent(now),

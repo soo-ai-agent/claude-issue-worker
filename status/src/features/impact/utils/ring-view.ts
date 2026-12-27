@@ -13,10 +13,10 @@ export function makeDotTitle(dot: RingDot): string {
   return `${dot.path} — ${hopLabel}${testLabel}`;
 }
 
-export function filterFilesByHop(files: readonly SpreadFile[], hop: number): SpreadFile[] {
+export function filterFilesByHop(files: SpreadFile[], hop: number): SpreadFile[] {
   return files.filter((file) => file.hop === hop);
 }
 
-export function cutFileList(files: readonly SpreadFile[]): readonly SpreadFile[] {
+export function cutFileList(files: SpreadFile[]): SpreadFile[] {
   return files.slice(0, MAX_LISTED_FILES);
 }

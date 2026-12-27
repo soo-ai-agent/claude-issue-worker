@@ -9,12 +9,12 @@ import styles from "./brain-graph.module.css";
 const SMALLEST_HIT_RADIUS = 18;
 
 interface BrainGraphNodeProps {
-  readonly node: GraphNode;
-  readonly point: Point;
-  readonly layout: BrainGraphLayout;
-  readonly activeIds: ReadonlySet<string> | null;
-  readonly onActiveChange: (id: string | null) => void;
-  readonly onOpen: (path: string) => void;
+  node: GraphNode;
+  point: Point;
+  layout: BrainGraphLayout;
+  activeIds: Set<string> | null;
+  onActiveChange: (id: string | null) => void;
+  onOpen: (path: string) => void;
 }
 
 function makeLinkProps(node: GraphNode, onOpen: (path: string) => void): SVGAttributes<SVGGElement> {
@@ -59,9 +59,7 @@ export function BrainGraphNode({node, point, layout, activeIds, onActiveChange, 
         cy={point.y}
         r={radius}
       />
-      {labelledIds.has(node.id)
-        ? <text className={styles.label} x={point.x} y={getLabelY(node, point)}>{node.name}</text>
-        : <></>}
+      {labelledIds.has(node.id) && <text className={styles.label} x={point.x} y={getLabelY(node, point)}>{node.name}</text>}
     </g>
   );
 }

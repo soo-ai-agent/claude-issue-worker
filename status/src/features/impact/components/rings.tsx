@@ -6,10 +6,10 @@ const MAX_LABELS = 14;
 const SMALLEST_WIDTH = 320;
 
 interface RingsProps {
-  readonly layout: RingLayout;
-  readonly summary: string;
-  readonly knownPaths: ReadonlySet<string>;
-  readonly getHref: (path: string) => string;
+  layout: RingLayout;
+  summary: string;
+  knownPaths: Set<string>;
+  getHref: (path: string) => string;
 }
 
 export function Rings({layout, summary, knownPaths, getHref}: RingsProps) {

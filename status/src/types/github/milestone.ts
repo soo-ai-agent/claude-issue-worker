@@ -1,5 +1,5 @@
 export interface Milestone {
-  readonly title: string;
-  readonly html_url: string;
-  readonly due_on: string | null;
+  title: string;
+  html_url: string;
+  due_on: string | null;
 }

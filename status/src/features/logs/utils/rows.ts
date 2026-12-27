@@ -13,15 +13,15 @@ import { getRunKey } from "@/utils/log-file";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { LogFile } from "@/types/log-file";
 
-const PERIODIC_ROLES: readonly RoleKey[] = [RoleKey.DISPATCH, RoleKey.WATCH, RoleKey.CLEANUP];
+const PERIODIC_ROLES: RoleKey[] = [RoleKey.DISPATCH, RoleKey.WATCH, RoleKey.CLEANUP];
 export const NO_DAY_LABEL = "날짜 모름";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function isPeriodicRole(role: string): boolean {
-  return (PERIODIC_ROLES as readonly string[]).includes(role);
+  return (PERIODIC_ROLES as string[]).includes(role);
 }
 
-function groupFilesByRun(files: readonly LogFile[], mergePeriodic: boolean): Map<string, LogFile[]> {
+function groupFilesByRun(files: LogFile[], mergePeriodic: boolean): Map<string, LogFile[]> {
   const groups = new Map<string, LogFile[]>();
   for (const file of files) {
     const groupName = mergePeriodic && isPeriodicRole(file.role) ? "periodic" : file.role;
@@ -31,11 +31,11 @@ function groupFilesByRun(files: readonly LogFile[], mergePeriodic: boolean): Map
   return groups;
 }
 
-function sortByPeriodicRole(files: readonly LogFile[]): LogFile[] {
+function sortByPeriodicRole(files: LogFile[]): LogFile[] {
   return files.toSorted((left, right) => PERIODIC_ROLES.indexOf(left.role) - PERIODIC_ROLES.indexOf(right.role));
 }
 
-function findRowTarget(headers: readonly LogHeader[], run: WorkflowRun | null): LogRowTarget | null {
+function findRowTarget(headers: LogHeader[], run: WorkflowRun | null): LogRowTarget | null {
   const headerTargets = headers.flatMap((header): LogTarget | [] => parseTarget(header.target) ?? []);
   if (headerTargets.length > 0) {
     return headerTargets[0];
@@ -47,7 +47,7 @@ function findHeaderState(header: LogHeader | null): LogRunState | null {
   return header === null || header.status === "" ? null : { status: "completed", conclusion: header.status };
 }
 
-function fillIssueByPull(rows: readonly LogRow[]): LogRow[] {
+function fillIssueByPull(rows: LogRow[]): LogRow[] {
   const issueByPull = new Map<number, number>();
   for (const row of rows) {
     if (row.target?.kind === "pr" && row.issue !== null) {
@@ -62,7 +62,7 @@ function fillIssueByPull(rows: readonly LogRow[]): LogRow[] {
   });
 }
 
-export function makeLogRows(files: readonly LogFile[], runs: ReadonlyMap<number, WorkflowRun>, findHeader: (file: LogFile) => LogHeader | null, mergePeriodic: boolean, findIssueOfPull: IssueOfPull = (): null => null): LogRow[] {
+export function makeLogRows(files: LogFile[], runs: Map<number, WorkflowRun>, findHeader: (file: LogFile) => LogHeader | null, mergePeriodic: boolean, findIssueOfPull: IssueOfPull = (): null => null): LogRow[] {
   const latestLogs = makeLatestLogMap(files);
 
   function makeRow([key, group]: [string, LogFile[]]): LogRow {
@@ -78,16 +78,16 @@ export function makeLogRows(files: readonly LogFile[], runs: ReadonlyMap<number,
     const shouldUseRunState = isPeriodic || isRerunning;
     const headerState = findHeaderState(headers[0] ?? null);
     return {
-      key: key,
-      runId: runId,
-      role: role,
+      key,
+      runId,
+      role,
       files: rowFiles,
-      run: run,
-      isLatestAttempt: isLatestAttempt,
-      isPeriodic: isPeriodic,
+      run,
+      isLatestAttempt,
+      isPeriodic,
       started: headers.find((header) => header.started !== "")?.started ?? run?.run_started_at ?? null,
       state: shouldUseRunState ? run ?? headerState : headerState ?? run,
-      target: target,
+      target,
       issue: findBaseIssue(headers.find((header) => header.issue !== null) ?? null, target, findIssueOfPull),
     };
   }
@@ -99,7 +99,7 @@ export function findRunRole(run: WorkflowRun): RoleKey | null {
   return ROLES.find((role) => run.path.endsWith(`/${role.workflow}`))?.key ?? null;
 }
 
-const CHANGEABLE_WORKFLOWS: readonly string[] = [EngineWorkflow.WORK, EngineWorkflow.TEST, EngineWorkflow.REVIEW];
+const CHANGEABLE_WORKFLOWS: string[] = [EngineWorkflow.WORK, EngineWorkflow.TEST, EngineWorkflow.REVIEW];
 
 export function isChangeableRun(run: WorkflowRun): boolean {
   return CHANGEABLE_WORKFLOWS.includes(run.path.slice(run.path.lastIndexOf("/") + 1));
@@ -109,7 +109,7 @@ export function makeRunMap(runs: WorkflowRun[]): Map<number, WorkflowRun> {
   return new Map(runs.map((run): [number, WorkflowRun] => [run.id, run]));
 }
 
-export function makeRowsWithoutLog(runs: Iterable<WorkflowRun>, files: readonly LogFile[], mergePeriodic: boolean, findIssueOfPull: IssueOfPull = (): null => null): LogRow[] {
+export function makeRowsWithoutLog(runs: Iterable<WorkflowRun>, files: LogFile[], mergePeriodic: boolean, findIssueOfPull: IssueOfPull = (): null => null): LogRow[] {
   const loggedRunIds = new Set(files.map((file) => file.runId));
   return [...runs].flatMap((run): LogRow[] => {
     const role = findRunRole(run);
@@ -120,20 +120,20 @@ export function makeRowsWithoutLog(runs: Iterable<WorkflowRun>, files: readonly 
     return [{
       key: `run/${run.id}`,
       runId: run.id,
-      role: role,
+      role,
       files: [],
-      run: run,
+      run,
       isLatestAttempt: true,
       isPeriodic: mergePeriodic && isPeriodicRole(role),
       started: run.run_started_at,
       state: run,
-      target: target,
+      target,
       issue: findBaseIssue(null, target, findIssueOfPull),
     }];
   });
 }
 
-export function mergeRowsByRun(logRows: readonly LogRow[], runRows: readonly LogRow[]): LogRow[] {
+export function mergeRowsByRun(logRows: LogRow[], runRows: LogRow[]): LogRow[] {
   return [...logRows, ...runRows].toSorted((left, right) => right.runId - left.runId);
 }
 
@@ -145,11 +145,11 @@ function isRowOfTarget(row: LogRow, targetKey: string): boolean {
   return (row.target !== null && getTargetKey(row.target) === targetKey) || (row.issue !== null && targetKey === `issue#${row.issue}`);
 }
 
-export function filterRowsByTarget(rows: readonly LogRow[], targetKey: string | null): LogRow[] {
+export function filterRowsByTarget(rows: LogRow[], targetKey: string | null): LogRow[] {
   return targetKey === null ? [...rows] : rows.filter((row) => isRowOfTarget(row, targetKey));
 }
 
-export function pickRowsToRead(rows: readonly LogRow[], targetKey: string | null): LogRow[] {
+export function pickRowsToRead(rows: LogRow[], targetKey: string | null): LogRow[] {
   return targetKey === null ? [...rows] : rows.filter((row) => row.target === null || isRowOfTarget(row, targetKey));
 }
 
@@ -170,7 +170,7 @@ export function getDayLabel(time: string, now: Date = new Date()): string {
   return date.getFullYear() === now.getFullYear() ? dayText : `${date.getFullYear()}년 ${dayText}`;
 }
 
-export function groupRowsByDay(rows: readonly LogRow[], now: Date = new Date()): LogDay[] {
+export function groupRowsByDay(rows: LogRow[], now: Date = new Date()): LogDay[] {
   const days = new Map<string, LogRow[]>();
   const noTimeRows: LogRow[] = [];
   for (const row of rows) {
@@ -181,6 +181,6 @@ export function groupRowsByDay(rows: readonly LogRow[], now: Date = new Date()):
     const label = getDayLabel(row.started, now);
     days.set(label, [...(days.get(label) ?? []), row]);
   }
-  const result = [...days].map(([label, dayRows]): LogDay => ({ label: label, rows: dayRows }));
+  const result = [...days].map(([label, dayRows]): LogDay => ({ label, rows: dayRows }));
   return noTimeRows.length === 0 ? result : [...result, { label: NO_DAY_LABEL, rows: noTimeRows }];
 }

@@ -8,8 +8,8 @@ import styles from "./code-editor.module.css";
 import "@fontsource/jetbrains-mono/latin-400.css";
 
 export interface CodeEditorProps extends CodeEditorInput {
-  readonly onAsk: ((range: LineRange) => void) | null;
-  readonly children?: ReactNode;
+  onAsk: ((range: LineRange) => void) | null;
+  children?: ReactNode;
 }
 
 export function CodeEditor({onAsk, children, ...input}: CodeEditorProps) {
@@ -22,7 +22,7 @@ export function CodeEditor({onAsk, children, ...input}: CodeEditorProps) {
       <details className={styles.keys}>
         <summary>키보드로 쓰는 법</summary>
         <p id={editor.keysId} className={styles.hint}>
-          {input.readOnly ? <></> : (
+          {input.readOnly ? null : (
             <>
               <kbd>Tab</kbd> 키는 들여쓰기예요. 이 칸에서 나가려면 <kbd>Esc</kbd> 를 누르고 2초 안에 <kbd>Tab</kbd> 을 눌러 주세요.
               글을 골랐거나 찾기 칸이 열려 있으면 <kbd>Esc</kbd> 를 한 번 더 눌러요.{" "}
@@ -32,8 +32,8 @@ export function CodeEditor({onAsk, children, ...input}: CodeEditorProps) {
         </p>
       </details>
       <p className="sr-only" role="status">{editor.isLeaving ? "이제 Tab 을 누르면 편집 칸에서 나가요." : ""}</p>
-      {input.lineHistory === null ? <></> : <LineHistoryToggle history={input.lineHistory} />}
-      {onAsk === null ? <></> : (
+      {input.lineHistory === null ? null : <LineHistoryToggle history={input.lineHistory} />}
+      {onAsk === null ? null : (
         <p className={styles.ask}>
           <Button ref={editor.askRef} onClick={() => onAsk(editor.selectedRange)}>
             Claude 에게 {getRangeLabel(editor.selectedRange)} 수정 요청
@@ -48,7 +48,7 @@ export function CodeEditor({onAsk, children, ...input}: CodeEditorProps) {
       <p className={styles.status}>
         <span>줄 <span className="data">{editor.cursor.line}</span>, 칸 <span className="data">{editor.cursor.column}</span></span>
         <span>{editor.languageLabel}</span>
-        {input.readOnly ? <span>읽기 전용</span> : <></>}
+        {input.readOnly && <span>읽기 전용</span>}
       </p>
     </div>
   );

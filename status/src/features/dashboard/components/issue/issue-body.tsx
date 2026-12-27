@@ -5,10 +5,10 @@ import { useIssueBody } from "@/features/dashboard/hooks/use-issue-body";
 import { ChecklistSource } from "@/features/dashboard/types/checklist-source";
 import styles from "./issue-body.module.css";
 
-export function IssueBody({ issueNumber }: { readonly issueNumber: number }) {
+export function IssueBody({ issueNumber }: { issueNumber: number }) {
   const view = useIssueBody(issueNumber);
   if (view.status === "pending") {
-    return <></>;
+    return null;
   }
   return (
     <>

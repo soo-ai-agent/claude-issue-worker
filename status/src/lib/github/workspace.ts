@@ -21,20 +21,20 @@ const WORKFLOW_PATH = "/actions/workflows/claude-workspace.yml";
 
 export const workspaceQueryKeys = {
   list: ["workspaces"] as const,
-  threads: (name: string): readonly ["workspace-threads", string] => ["workspace-threads", name] as const,
-  thread: (name: string, id: string): readonly ["workspace-thread", string, string] => ["workspace-thread", name, id] as const,
+  threads: (name: string): ["workspace-threads", string] => ["workspace-threads", name] as const,
+  thread: (name: string, id: string): ["workspace-thread", string, string] => ["workspace-thread", name, id] as const,
   runs: ["workspace-runs"] as const,
-  tree: (branch: string): readonly ["workspace-tree", string] => ["workspace-tree", branch] as const,
-  file: (branch: string, path: string): readonly ["workspace-file", string, string] => ["workspace-file", branch, path] as const,
-  changes: (branch: string): readonly ["workspace-changes", string] => ["workspace-changes", branch] as const,
+  tree: (branch: string): ["workspace-tree", string] => ["workspace-tree", branch] as const,
+  file: (branch: string, path: string): ["workspace-file", string, string] => ["workspace-file", branch, path] as const,
+  changes: (branch: string): ["workspace-changes", string] => ["workspace-changes", branch] as const,
   fullLog: (name: string, threadId: string, run: number) => ["workspace-full-log", name, threadId, run] as const,
 };
 
-function readWorkspaces(file: TextFile | null): readonly Workspace[] {
+function readWorkspaces(file: TextFile | null): Workspace[] {
   return file === null ? [] : JSON.parse(file.text);
 }
 
-async function fetchWorkspaces(): Promise<readonly Workspace[]> {
+async function fetchWorkspaces(): Promise<Workspace[]> {
   return readWorkspaces(await fetchTextFile(WORKSPACES_PATH, WORKSPACE_LOG_BRANCH));
 }
 
@@ -53,7 +53,7 @@ async function createLogBranch(text: string) {
   await api.post<unknown>("/git/refs", { ref: `refs/heads/${WORKSPACE_LOG_BRANCH}`, sha: commit.sha });
 }
 
-async function saveWorkspaces(change: (list: readonly Workspace[]) => readonly Workspace[]) {
+async function saveWorkspaces(change: (list: Workspace[]) => Workspace[]) {
   if (!(await hasBranch(WORKSPACE_LOG_BRANCH))) {
     await createLogBranch(JSON.stringify(change([]), null, 2));
     return;
@@ -84,7 +84,7 @@ function getThreadPath(name: string, id: string): string {
 }
 
 function readThread(file: TextFile, id: string): Thread {
-  return { ...JSON.parse(file.text), id: id };
+  return { ...JSON.parse(file.text), id };
 }
 
 const threadCache = new Map<string, { sha: string; thread: Thread }>();
@@ -100,7 +100,7 @@ async function fetchThread(entry: ContentEntry): Promise<Thread | null> {
   }
   const thread = readThread(file, entry.name.replace(/\.json$/, ""));
   // 목록을 읽은 뒤 파일이 또 바뀌었을 수 있어, 목록이 아니라 읽은 파일의 sha 로 기억한다
-  threadCache.set(entry.path, { sha: file.sha, thread: thread });
+  threadCache.set(entry.path, { sha: file.sha, thread });
   return thread;
 }
 
@@ -116,8 +116,8 @@ export async function saveThreadIssue(name: string, id: string, issue: number) {
     return;
   }
   await saveTextFile({
-    path: path,
-    text: JSON.stringify({ ...JSON.parse(file.text), issue: issue }, null, 2),
+    path,
+    text: JSON.stringify({ ...JSON.parse(file.text), issue }, null, 2),
     sha: file.sha,
     message: `chore:이슈 초안 대화를 #${issue} 로 만듦`,
     branch: WORKSPACE_LOG_BRANCH,
@@ -133,13 +133,13 @@ export async function deleteThread(name: string, id: string) {
   await api.delete(getContentsPath(path, null), { message: "chore:대화 기록 지우기", sha: file.sha, branch: WORKSPACE_LOG_BRANCH });
 }
 
-export async function fetchThreads(name: string): Promise<readonly Thread[]> {
+export async function fetchThreads(name: string): Promise<Thread[]> {
   const entries = await fetchLiveFolder(`threads/${name}`, WORKSPACE_LOG_BRANCH);
   const threads = await Promise.all(entries.map(fetchThread));
   return threads.filter((thread) => thread !== null);
 }
 
-async function fetchWorkspaceRuns(): Promise<readonly WorkflowRun[]> {
+async function fetchWorkspaceRuns(): Promise<WorkflowRun[]> {
   const list = await getOrNull(api.get<WorkflowRunList>(`${WORKFLOW_PATH}/runs?per_page=30`), [404]);
   return list === null ? [] : list.workflow_runs;
 }
@@ -172,7 +172,7 @@ async function fetchBranchTree(branch: string): Promise<CodeTree> {
   return fetchTreeAt(head.commit.commit.tree.sha);
 }
 
-async function fetchTreeEntries(branch: string): Promise<readonly TreeEntry[]> {
+async function fetchTreeEntries(branch: string): Promise<TreeEntry[]> {
   const found = await getOrNull(fetchBranchTree(branch), [404]);
   return found === null ? [] : found.tree;
 }
@@ -183,7 +183,7 @@ export function fetchFileView(branch: string, path: string): Promise<string> {
 }
 
 // GitHub 의 compare 는 기준 브랜치가 없거나 공통 조상이 없어도 404 를 낸다
-export async function fetchChanges(base: string, branch: string): Promise<readonly ChangedFile[] | null> {
+export async function fetchChanges(base: string, branch: string): Promise<ChangedFile[] | null> {
   try {
     const comparison = await api.get<{ files?: ChangedFile[] }>(
           `/compare/${encodeURIComponent(base)}...${encodeURIComponent(branch)}`,

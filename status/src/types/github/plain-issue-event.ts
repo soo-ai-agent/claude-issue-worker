@@ -1,4 +1,4 @@
 export interface PlainIssueEvent {
-  readonly event: string;
-  readonly created_at: string;
+  event: string;
+  created_at: string;
 }

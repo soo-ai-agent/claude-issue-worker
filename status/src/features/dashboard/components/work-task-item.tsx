@@ -10,7 +10,7 @@ const TASK_STATE_TEXT: Record<TaskState, string> = {
   [TaskState.TODO]: "아직",
 };
 
-export function WorkTaskItem({ task, issueNumber }: { readonly task: WorkTask; readonly issueNumber: number }) {
+export function WorkTaskItem({ task, issueNumber }: { task: WorkTask; issueNumber: number }) {
   return (
     <li className={styles.task} data-state={task.state}>
       <div className={styles.taskTitle}>

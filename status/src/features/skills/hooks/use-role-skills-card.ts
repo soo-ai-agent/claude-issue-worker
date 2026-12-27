@@ -7,17 +7,17 @@ import type { SkillRow } from "@/features/skills/types/skill-row";
 import { makeChangedRoleSettings } from "@/features/skills/utils/skill-settings";
 
 export interface RoleSkillsCardView {
-  readonly roles: readonly RoleSelection[];
-  readonly changedCount: number;
-  readonly toggle: (setting: string, skill: string, isOn: boolean) => void;
-  readonly reset: () => void;
-  readonly submit: () => void;
-  readonly isSaving: boolean;
-  readonly isSaved: boolean;
-  readonly saveError: Error | null;
+  roles: RoleSelection[];
+  changedCount: number;
+  toggle: (setting: string, skill: string, isOn: boolean) => void;
+  reset: () => void;
+  submit: () => void;
+  isSaving: boolean;
+  isSaved: boolean;
+  saveError: Error | null;
 }
 
-export function useRoleSkillsCard(skills: readonly SkillRow[], values: Readonly<Record<string, string>>): RoleSkillsCardView {
+export function useRoleSkillsCard(skills: SkillRow[], values: Record<string, string>): RoleSkillsCardView {
   const [edited, setEdited] = useState<Record<string, string[]>>({});
   const save = useChangeSettings();
   const changedSettings = makeChangedRoleSettings(edited, values);
@@ -38,9 +38,9 @@ export function useRoleSkillsCard(skills: readonly SkillRow[], values: Readonly<
   return {
     roles: makeRoleSelections(edited, values, skills),
     changedCount: Object.keys(changedSettings).length,
-    toggle: toggle,
-    reset: reset,
-    submit: submit,
+    toggle,
+    reset,
+    submit,
     isSaving: save.isPending,
     isSaved: save.isSuccess,
     saveError: save.error,

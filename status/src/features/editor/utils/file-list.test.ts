@@ -4,7 +4,7 @@ import { getChangedPaths, filterEntriesByPath, getFilePaths, findTabAfterClose, 
 import type { ChangedFile } from "@/types/changed-file";
 import type { TreeEntry } from "@/types/tree-entry";
 
-const ENTRIES: readonly TreeEntry[] = [
+const ENTRIES: TreeEntry[] = [
   { path: "src", type: "tree" }, { path: "src/a.ts", type: "blob" }, { path: "src/b.ts", type: "blob" }, { path: "docs", type: "tree" },
 ] as TreeEntry[];
 const KNOWN = getFilePaths(ENTRIES);

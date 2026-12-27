@@ -1,3 +1,3 @@
 export interface ToCommentState {
-  readonly toComment: true;
+  toComment: true;
 }

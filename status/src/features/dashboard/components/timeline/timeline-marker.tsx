@@ -3,7 +3,7 @@ import type { TimelineMarkerView } from "@/features/dashboard/types/timeline-mar
 import { getClockText } from "@/utils/time";
 import styles from "./timeline-list.module.css";
 
-export function TimelineMarker({ marker, laneName }: { readonly marker: TimelineMarkerView; readonly laneName: string }) {
+export function TimelineMarker({ marker, laneName }: { marker: TimelineMarkerView; laneName: string }) {
   if (marker.events.length > 1) {
     return <TimelineMarkerGroup marker={marker} laneName={laneName} />;
   }

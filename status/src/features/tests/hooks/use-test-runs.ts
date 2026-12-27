@@ -10,31 +10,31 @@ import { cancelRun, rerunRun } from "@/lib/github/run";
 import { testRunsOptions } from "@/lib/github/tests";
 
 export type TestRunsView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "absent" }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "absent" }
   | {
-    readonly status: "success";
-    readonly rows: readonly TestRow[];
-    readonly isRefetchError: boolean;
-    readonly now: number;
-    readonly isChanging: boolean;
-    readonly rerunDoneName: string | null;
-    readonly rerunError: Error | null;
-    readonly cancelError: Error | null;
-    readonly rerunning: TestRow | null;
-    readonly cancelling: TestRow | null;
-    readonly isRerunPending: boolean;
-    readonly isCancelPending: boolean;
-    readonly askRerun: (runId: number) => void;
-    readonly askCancel: (runId: number) => void;
-    readonly closeRerun: () => void;
-    readonly closeCancel: () => void;
-    readonly confirmRerun: () => void;
-    readonly confirmCancel: () => void;
+    status: "success";
+    rows: TestRow[];
+    isRefetchError: boolean;
+    now: number;
+    isChanging: boolean;
+    rerunDoneName: string | null;
+    rerunError: Error | null;
+    cancelError: Error | null;
+    rerunning: TestRow | null;
+    cancelling: TestRow | null;
+    isRerunPending: boolean;
+    isCancelPending: boolean;
+    askRerun: (runId: number) => void;
+    askCancel: (runId: number) => void;
+    closeRerun: () => void;
+    closeCancel: () => void;
+    confirmRerun: () => void;
+    confirmCancel: () => void;
   };
 
-function findRow(rows: readonly TestRow[], runId: number | null): TestRow | null {
+function findRow(rows: TestRow[], runId: number | null): TestRow | null {
   return rows.find((row) => row.run.id === runId) ?? null;
 }
 
@@ -89,15 +89,15 @@ export function useTestRuns(): TestRunsView {
     rerunDoneName: rerun.isSuccess ? getRunName(rerun.variables) : null,
     rerunError: rerun.error,
     cancelError: cancel.error,
-    rerunning: rerunning,
-    cancelling: cancelling,
+    rerunning,
+    cancelling,
     isRerunPending: rerun.isPending,
     isCancelPending: cancel.isPending,
     askRerun: setRerunningId,
     askCancel: setCancellingId,
-    closeRerun: closeRerun,
-    closeCancel: closeCancel,
-    confirmRerun: confirmRerun,
-    confirmCancel: confirmCancel,
+    closeRerun,
+    closeCancel,
+    confirmRerun,
+    confirmCancel,
   };
 }

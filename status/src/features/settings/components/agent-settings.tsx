@@ -15,8 +15,8 @@ const NO_AGENTS = (
   />
 );
 
-function makeAgentFields(agents: readonly string[]): SettingField[] {
-  const options: readonly (readonly [string, string])[] = [["", "역할 없이 (기본)"], ...agents.map((agent): readonly [string, string] => [agent, agent])];
+function makeAgentFields(agents: string[]): SettingField[] {
+  const options: ([string, string])[] = [["", "역할 없이 (기본)"], ...agents.map((agent): [string, string] => [agent, agent])];
   const hasAgents = agents.length > 0;
   return [
     {
@@ -44,7 +44,7 @@ function makeAgentFields(agents: readonly string[]): SettingField[] {
       name: "CLAUDE_TEST_AGENT",
       label: "테스터 역할",
       kind: FieldKind.SELECT,
-      options: options,
+      options,
       disabled: !hasAgents,
       help: hasAgents ? "테스터가 이 역할의 지시를 따라 일해요." : undefined,
     },
@@ -52,7 +52,7 @@ function makeAgentFields(agents: readonly string[]): SettingField[] {
       name: "CLAUDE_REVIEW_AGENT",
       label: "리뷰어 역할",
       kind: FieldKind.SELECT,
-      options: options,
+      options,
       disabled: !hasAgents,
       help: hasAgents ? "리뷰어가 이 역할의 지시를 따라 PR 을 봐요." : undefined,
     },

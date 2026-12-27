@@ -1,4 +1,4 @@
 export type Loaded<T> =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "success"; readonly data: T };
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "success"; data: T };

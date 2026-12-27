@@ -6,9 +6,9 @@ import { hasRunningThread } from "@/features/workspace/utils/workspace";
 import { threadsOptions, type workspaceQueryKeys } from "@/lib/github/workspace";
 import type { Thread } from "@/types/thread";
 
-type ThreadsQuery = Query<readonly Thread[], Error, readonly Thread[], ReturnType<typeof workspaceQueryKeys.threads>>;
+type ThreadsQuery = Query<Thread[], Error, Thread[], ReturnType<typeof workspaceQueryKeys.threads>>;
 
-export function useGetThreads(workspaceName: string): UseQueryResult<readonly Thread[], Error> {
+export function useGetThreads(workspaceName: string): UseQueryResult<Thread[], Error> {
   const runsQuery = useGetWorkspaceRuns();
 
   function getReloadInterval(query: ThreadsQuery): number {

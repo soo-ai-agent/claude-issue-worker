@@ -2,7 +2,7 @@ import { REPOSITORY } from "@/config/dashboard";
 import type { TurnCommit } from "@/types/turn-commit";
 import styles from "./turn-item.module.css";
 
-export function TurnCommits({commits}: { commits: readonly TurnCommit[] }) {
+export function TurnCommits({commits}: { commits: TurnCommit[] }) {
   return (
     <div className={styles.commitBlock}>
       <span className={styles.caption}>올린 커밋 {commits.length}개</span>

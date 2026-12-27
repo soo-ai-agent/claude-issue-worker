@@ -1,7 +1,7 @@
 import { StepsNote } from "@/features/tests/types/steps-note";
 import page from "./tests.module.css";
 
-export function CatalogStepsNote({ note }: { readonly note: StepsNote }) {
+export function CatalogStepsNote({ note }: { note: StepsNote }) {
   if (note === StepsNote.PENDING) {
     return <p className={page.muted}>「하는 일」을 읽는 중이에요…</p>;
   }
@@ -11,5 +11,5 @@ export function CatalogStepsNote({ note }: { readonly note: StepsNote }) {
   if (note === StepsNote.NONE_WRITTEN) {
     return <p className={page.muted}>테스트가 「하는 일」은 테스터가 테스트를 새로 쓰거나 고칠 때 적어요. 아직 적힌 것이 없어요.</p>;
   }
-  return <></>;
+  return null;
 }

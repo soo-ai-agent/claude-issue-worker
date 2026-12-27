@@ -6,7 +6,7 @@ import type { GraphEdge } from "@/types/graph-edge";
 const GHOST_PREFIX = "ghost:";
 
 // Obsidian 처럼 대소문자를 가리지 않고, 이름이 겹치면 경로가 짧은 노트를 고른다
-export function makeNotePathFinder(notes: readonly BrainNote[]): (name: string) => string | null {
+export function makeNotePathFinder(notes: BrainNote[]): (name: string) => string | null {
   const byName = new Map<string, string>();
   for (const note of [...notes].sort((left, right) => left.path.length - right.path.length)) {
     const key = note.name.toLowerCase();
@@ -17,7 +17,7 @@ export function makeNotePathFinder(notes: readonly BrainNote[]): (name: string) 
   return (name) => byName.get(name.toLowerCase()) ?? null;
 }
 
-function countLinks(edges: readonly GraphEdge[]): Map<string, number> {
+function countLinks(edges: GraphEdge[]): Map<string, number> {
   const linkCounts = new Map<string, number>();
   for (const edge of edges) {
     linkCounts.set(edge.source, (linkCounts.get(edge.source) ?? 0) + 1);
@@ -26,7 +26,7 @@ function countLinks(edges: readonly GraphEdge[]): Map<string, number> {
   return linkCounts;
 }
 
-export function buildGraph(notes: readonly BrainNote[]): BrainGraph {
+export function buildGraph(notes: BrainNote[]): BrainGraph {
   const findNotePath = makeNotePathFinder(notes);
   const ghostNames = new Map<string, string>();
   const edgeByPair = new Map<string, GraphEdge>();
@@ -45,7 +45,7 @@ export function buildGraph(notes: readonly BrainNote[]): BrainGraph {
       }
       const pair = [note.path, target].sort().join("\n");
       if (!edgeByPair.has(pair)) {
-        edgeByPair.set(pair, { source: note.path, target: target });
+        edgeByPair.set(pair, { source: note.path, target });
       }
     }
   }
@@ -56,7 +56,7 @@ export function buildGraph(notes: readonly BrainNote[]): BrainGraph {
     id: note.path, name: note.name, folder: note.folder, linkCount: linkCounts.get(note.path) ?? 0, isGhost: false,
   }));
   const ghostNodes = [...ghostNames].map(([id, name]): GraphNode => ({
-    id: id, name: name, folder: "", linkCount: linkCounts.get(id) ?? 0, isGhost: true,
+    id, name, folder: "", linkCount: linkCounts.get(id) ?? 0, isGhost: true,
   }));
-  return { nodes: [...noteNodes, ...ghostNodes], edges: edges, backlinks: backlinks };
+  return { nodes: [...noteNodes, ...ghostNodes], edges, backlinks };
 }

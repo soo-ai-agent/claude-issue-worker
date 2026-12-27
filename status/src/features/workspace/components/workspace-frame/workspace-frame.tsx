@@ -12,15 +12,15 @@ import { useWorkspaceFrame } from "@/features/workspace/hooks/use-workspace-fram
 import type { Workspace } from "@/types/workspace";
 import styles from "./workspace-frame.module.css";
 
-const WORKSPACE_TABS: readonly (readonly [string, string])[] = [
+const WORKSPACE_TABS: ([string, string])[] = [
   ["chat", "대화"],
   ["files", "파일"],
   ["changes", "변경분"],
 ];
 
 interface WorkspaceFrameProps {
-  readonly workspaceName: string;
-  readonly children: (workspace: Workspace) => ReactNode;
+  workspaceName: string;
+  children: (workspace: Workspace) => ReactNode;
 }
 
 export function WorkspaceFrame({workspaceName, children}: WorkspaceFrameProps) {
@@ -45,7 +45,7 @@ export function WorkspaceFrame({workspaceName, children}: WorkspaceFrameProps) {
   }
   const workspace = view.workspace;
   const items = WORKSPACE_TABS.map(([tab, label]): SubMenuItem => {
-    return { to: getWorkspacePath(workspace.name, tab), label: label };
+    return { to: getWorkspacePath(workspace.name, tab), label };
   });
   return (
     <>

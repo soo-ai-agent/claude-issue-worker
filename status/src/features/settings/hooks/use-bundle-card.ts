@@ -6,20 +6,20 @@ import { checkBundle } from "@/features/settings/utils/bundle-check";
 import type { Bundle } from "@/lib/github/setup";
 
 export interface BundleCardView {
-  readonly isExporting: boolean;
-  readonly exportError: Error | null;
-  readonly exportSettings: (onExported: (bundle: Bundle) => void) => void;
-  readonly readFile: (file: File) => Promise<void>;
-  readonly readProblem: string | null;
-  readonly pendingBundle: Bundle | null;
-  readonly cancelImport: () => void;
-  readonly confirmImport: () => void;
-  readonly isImporting: boolean;
-  readonly importError: Error | null;
-  readonly importedText: string | null;
+  isExporting: boolean;
+  exportError: Error | null;
+  exportSettings: (onExported: (bundle: Bundle) => void) => void;
+  readFile: (file: File) => Promise<void>;
+  readProblem: string | null;
+  pendingBundle: Bundle | null;
+  cancelImport: () => void;
+  confirmImport: () => void;
+  isImporting: boolean;
+  importError: Error | null;
+  importedText: string | null;
 }
 
-function makeImportedText(changedPaths: readonly string[] | undefined): string | null {
+function makeImportedText(changedPaths: string[] | undefined): string | null {
   if (changedPaths === undefined) {
     return null;
   }
@@ -60,12 +60,12 @@ export function useBundleCard(): BundleCardView {
   return {
     isExporting: exporting.isPending,
     exportError: exporting.error,
-    exportSettings: exportSettings,
-    readFile: readFile,
-    readProblem: readProblem,
-    pendingBundle: pendingBundle,
-    cancelImport: cancelImport,
-    confirmImport: confirmImport,
+    exportSettings,
+    readFile,
+    readProblem,
+    pendingBundle,
+    cancelImport,
+    confirmImport,
     isImporting: importing.isPending,
     importError: importing.error,
     importedText: makeImportedText(importing.data),

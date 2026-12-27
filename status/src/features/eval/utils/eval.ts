@@ -12,8 +12,8 @@ export const CRITERION_LABELS: Record<Criterion, string> = {
 };
 
 interface KpiLabel {
-  readonly label: string;
-  readonly hint: string;
+  label: string;
+  hint: string;
 }
 
 export const KPI_LABELS: Record<KpiKey, KpiLabel> = {
@@ -45,27 +45,27 @@ export function isRatio(unit: MetricUnit): boolean {
 }
 
 interface Amount {
-  readonly amount: number;
-  readonly text: string;
+  amount: number;
+  text: string;
 }
 
 function makeAmount(value: number, unit: MetricUnit): Amount {
   switch (unit) {
     case MetricUnit.PERCENT: {
       const amount = Math.round(value * 1000) / 10;
-      return { amount: amount, text: `${amount}%` };
+      return { amount, text: `${amount}%` };
     }
     case MetricUnit.SCORE: {
       const amount = Math.round(value * 100);
-      return { amount: amount, text: `${amount}` };
+      return { amount, text: `${amount}` };
     }
     case MetricUnit.SECONDS: {
       const amount = Math.round(value);
-      return { amount: amount, text: `${amount}초` };
+      return { amount, text: `${amount}초` };
     }
     case MetricUnit.USD: {
       const amount = Math.round(value * 100) / 100;
-      return { amount: amount, text: `$${amount.toFixed(2)}` };
+      return { amount, text: `$${amount.toFixed(2)}` };
     }
   }
 }

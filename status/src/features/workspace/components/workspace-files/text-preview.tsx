@@ -8,9 +8,9 @@ import { getGitHubFileUrl } from "@/lib/github/contents";
 import styles from "./workspace-files.module.css";
 
 interface TextPreviewProps {
-  readonly branch: string;
-  readonly path: string;
-  readonly size: number | null;
+  branch: string;
+  path: string;
+  size: number | null;
 }
 
 export function TextPreview({branch, path, size}: TextPreviewProps) {

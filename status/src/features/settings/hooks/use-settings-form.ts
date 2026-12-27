@@ -1,8 +1,8 @@
 import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
 export type SettingsFormView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "success"; readonly values: Readonly<Record<string, string>> };
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "success"; values: Record<string, string> };
 
 export function useSettingsForm(): SettingsFormView {
   const settingsQuery = useGetSettings();

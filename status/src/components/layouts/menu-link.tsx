@@ -6,11 +6,11 @@ import { useMenuFold } from "@/stores/menu-fold";
 import styles from "@/components/layouts/app-layout.module.css";
 
 export interface MenuLinkProps {
-  readonly to: string;
-  readonly label: string;
-  readonly icon: IconName;
-  readonly isEnd?: boolean;
-  readonly menuRef?: RefObject<HTMLElement | null>;
+  to: string;
+  label: string;
+  icon: IconName;
+  isEnd?: boolean;
+  menuRef?: RefObject<HTMLElement | null>;
 }
 
 export function MenuLink({ to, label, icon, isEnd = false, menuRef }: MenuLinkProps) {

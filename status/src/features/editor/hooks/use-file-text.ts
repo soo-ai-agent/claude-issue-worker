@@ -19,39 +19,39 @@ const FILE_MAX_LINES = 5000;
 const NO_LINES = new Set<number>();
 
 export interface FileTextInput {
-  readonly detail: IssueDetail | null;
-  readonly codeRef: string;
-  readonly path: string;
-  readonly sourceQuery: UseQueryResult<FileSource, Error>;
-  readonly change: ChangedFile | null;
-  readonly range: LineRange | null;
-  readonly view: CodeView;
-  readonly draft: Draft | null;
-  readonly onEdit: (text: string, original: string) => void;
-  readonly showsHistory: boolean;
-  readonly onToggleHistory: () => void;
+  detail: IssueDetail | null;
+  codeRef: string;
+  path: string;
+  sourceQuery: UseQueryResult<FileSource, Error>;
+  change: ChangedFile | null;
+  range: LineRange | null;
+  view: CodeView;
+  draft: Draft | null;
+  onEdit: (text: string, original: string) => void;
+  showsHistory: boolean;
+  onToggleHistory: () => void;
 }
 
 export type FileTextView =
-  | { readonly status: "pending" }
-  | { readonly status: "missing" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "unshowable" }
-  | { readonly status: "diff"; readonly diff: LineDiff }
+  | { status: "pending" }
+  | { status: "missing" }
+  | { status: "error"; error: Error }
+  | { status: "unshowable" }
+  | { status: "diff"; diff: LineDiff }
   | {
-    readonly status: "code";
-    readonly text: string;
-    readonly indent: string;
-    readonly changeText: (text: string) => void;
-    readonly markedLines: ReadonlySet<number>;
-    readonly picked: LineRange | null;
-    readonly ask: ((range: LineRange) => void) | null;
-    readonly lineHistory: LineHistoryView | null;
-    readonly isOpen: boolean;
-    readonly isClean: boolean;
-    readonly isSameLines: boolean;
-    readonly lineCount: number;
-    readonly request: CodeRequestSlot | null;
+    status: "code";
+    text: string;
+    indent: string;
+    changeText: (text: string) => void;
+    markedLines: Set<number>;
+    picked: LineRange | null;
+    ask: ((range: LineRange) => void) | null;
+    lineHistory: LineHistoryView | null;
+    isOpen: boolean;
+    isClean: boolean;
+    isSameLines: boolean;
+    lineCount: number;
+    request: CodeRequestSlot | null;
   };
 
 export function useFileText(input: FileTextInput): FileTextView {
@@ -109,7 +109,7 @@ export function useFileText(input: FileTextInput): FileTextView {
   const lineHistory: LineHistoryView = {
     isOn: input.showsHistory,
     onToggle: input.onToggleHistory,
-    original: original,
+    original,
     ranges: isCurrentText ? historyQuery.data : undefined,
     error: historyQuery.isLoadingError ? historyQuery.error : null,
     onRetry: retryHistory,
@@ -141,10 +141,10 @@ export function useFileText(input: FileTextInput): FileTextView {
     picked: isSameLines && input.range !== null && input.range.end <= lines.length ? input.range : null,
     ask: isOpen && isSameLines ? (range) => openRequest(limitRange(range, lines.length), "field") : null,
     lineHistory: hasOldMacEnds ? null : lineHistory,
-    isOpen: isOpen,
-    isClean: isClean,
-    isSameLines: isSameLines,
+    isOpen,
+    isClean,
+    isSameLines,
     lineCount: lines.length,
-    request: request,
+    request,
   };
 }

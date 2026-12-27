@@ -1,7 +1,7 @@
 export interface TreeEntry {
-  readonly path: string;
-  readonly type: string;
-  readonly size?: number;
-  readonly sha?: string;
-  readonly mode?: string;
+  path: string;
+  type: string;
+  size?: number;
+  sha?: string;
+  mode?: string;
 }

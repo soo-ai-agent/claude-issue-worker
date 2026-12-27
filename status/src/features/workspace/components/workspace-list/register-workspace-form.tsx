@@ -7,9 +7,9 @@ import { getBranchPlaceholder } from "@/features/workspace/utils/workspace-form"
 import styles from "./register-workspace-form.module.css";
 
 interface RegisterWorkspaceFormProps {
-  readonly defaultBranch: string;
-  readonly baseBranch: string;
-  readonly change: ChangeWorkspaces;
+  defaultBranch: string;
+  baseBranch: string;
+  change: ChangeWorkspaces;
 }
 
 export function RegisterWorkspaceForm({defaultBranch, baseBranch, change}: RegisterWorkspaceFormProps) {
@@ -50,8 +50,8 @@ export function RegisterWorkspaceForm({defaultBranch, baseBranch, change}: Regis
         />
         <small id="workspace-folder-hint">Claude 가 주로 고칠 폴더예요. 비우면 저장소 전체예요.</small>
       </label>
-      {form.problem === null ? <></> : <p className={styles.problem} role="alert">{form.problem}</p>}
-      {change.register.isError ? <QueryErrorNotice error={change.register.error} /> : <></>}
+      {form.problem === null ? null : <p className={styles.problem} role="alert">{form.problem}</p>}
+      {change.register.isError && <QueryErrorNotice error={change.register.error} />}
       <div className={formStyles.actions}>
         <Button type="submit" data-variant="primary" disabled={change.register.isPending}>
           {change.register.isPending ? "등록하는 중…" : "등록"}

@@ -6,8 +6,8 @@ import { findSkill } from "@/features/skills/utils/shared-skills";
 
 export type SkillDetailView =
   | SkillsUnavailableView
-  | { readonly status: "missing" }
-  | { readonly status: "success"; readonly connected: ConnectedSkills; readonly skill: SharedSkill };
+  | { status: "missing" }
+  | { status: "success"; connected: ConnectedSkills; skill: SharedSkill };
 
 export function useSkillDetail(group: string, name: string): SkillDetailView {
   const skills = useConnectedSkills();
@@ -18,5 +18,5 @@ export function useSkillDetail(group: string, name: string): SkillDetailView {
   if (skill === null) {
     return { status: "missing" };
   }
-  return { status: "success", connected: skills.connected, skill: skill };
+  return { status: "success", connected: skills.connected, skill };
 }

@@ -1,21 +1,21 @@
 // ponytail: 흔한 명령만 알아보고 모르는 명령은 「직접 적은 명령」으로 보여 준다
 
 export interface CommandStep {
-  readonly part: string;
-  readonly meaning: string | null;
+  part: string;
+  meaning: string | null;
 }
 
 export interface PathMeaning {
-  readonly pattern: string;
-  readonly meaning: string;
+  pattern: string;
+  meaning: string;
 }
 
 interface CommandMeaning {
-  readonly command: RegExp;
-  readonly meaning: string;
+  command: RegExp;
+  meaning: string;
 }
 
-const COMMAND_MEANINGS: readonly CommandMeaning[] = [
+const COMMAND_MEANINGS: CommandMeaning[] = [
   { command: /^npx playwright install\b/, meaning: "화면 테스트에 쓸 브라우저를 설치해요" },
   { command: /^npx playwright test\b/, meaning: "실제 브라우저로 화면을 눌러 보는 테스트를 돌려요" },
   { command: /^(npm (ci|install|i)|pnpm install|yarn( install)?)(\s|$)/, meaning: "테스트에 필요한 것을 설치해요" },
@@ -38,7 +38,7 @@ function findCommandMeaning(part: string): string | null {
 
 export function readCommandSteps(command: string): CommandStep[] {
   const parts = command.split(/&&|;/).map((part) => part.trim()).filter(Boolean);
-  return parts.map((part): CommandStep => ({ part: part, meaning: findCommandMeaning(part) }));
+  return parts.map((part): CommandStep => ({ part, meaning: findCommandMeaning(part) }));
 }
 
 export function getPathMeaning(pattern: string): string {
@@ -64,5 +64,5 @@ export function getPathMeaning(pattern: string): string {
 
 export function readPathMeanings(paths: string): PathMeaning[] {
   const patterns = paths.split(/\s+/).filter(Boolean);
-  return patterns.map((pattern): PathMeaning => ({ pattern: pattern, meaning: getPathMeaning(pattern) }));
+  return patterns.map((pattern): PathMeaning => ({ pattern, meaning: getPathMeaning(pattern) }));
 }

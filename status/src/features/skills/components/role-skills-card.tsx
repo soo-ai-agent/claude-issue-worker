@@ -12,7 +12,7 @@ function getStatusText(changedCount: number, isSaved: boolean): string {
   return isSaved ? ".github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요." : "바뀐 것이 없어요.";
 }
 
-export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]; values: Readonly<Record<string, string>> }) {
+export function RoleSkillsCard({ skills, values }: { skills: SkillRow[]; values: Record<string, string> }) {
   const card = useRoleSkillsCard(skills, values);
   const hasChanges = card.changedCount > 0;
   return (

@@ -9,24 +9,24 @@ import type { IssueDetail } from "@/types/issue-detail";
 import styles from "@/components/ui/selectable-code.module.css";
 
 export interface SelectableCodeProps {
-  readonly detail: IssueDetail;
-  readonly path: string;
-  readonly codeVersion: string;
-  readonly rows: readonly CodeRow[];
-  readonly label: string;
-  readonly range: LineRange | null;
-  readonly onRangeChange: (range: LineRange | null) => void;
+  detail: IssueDetail;
+  path: string;
+  codeVersion: string;
+  rows: CodeRow[];
+  label: string;
+  range: LineRange | null;
+  onRangeChange: (range: LineRange | null) => void;
 }
 
-function hasLine(rows: readonly CodeRow[], line: number): boolean {
+function hasLine(rows: CodeRow[], line: number): boolean {
   return rows.some((row) => row.lineNumber === line);
 }
 
-function hasRange(rows: readonly CodeRow[], range: LineRange): boolean {
+function hasRange(rows: CodeRow[], range: LineRange): boolean {
   return hasLine(rows, range.start) && hasLine(rows, range.end);
 }
 
-function findFirstLine(rows: readonly CodeRow[]): number | null {
+function findFirstLine(rows: CodeRow[]): number | null {
   return rows.find((row) => row.lineNumber !== null)?.lineNumber ?? null;
 }
 

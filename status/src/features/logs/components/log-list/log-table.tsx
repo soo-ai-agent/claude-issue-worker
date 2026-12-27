@@ -7,11 +7,11 @@ import { LogDayBody } from "./log-day-body";
 import list from "./log-list.module.css";
 
 interface LogTableProps {
-  readonly result: LogListResult;
-  readonly emptyText: string;
-  readonly isChanging: boolean;
-  readonly onChangeRun: (change: RunChange) => void;
-  readonly onReadMore: () => void;
+  result: LogListResult;
+  emptyText: string;
+  isChanging: boolean;
+  onChangeRun: (change: RunChange) => void;
+  onReadMore: () => void;
 }
 
 export function LogTable({ result, emptyText, isChanging, onChangeRun, onReadMore }: LogTableProps) {

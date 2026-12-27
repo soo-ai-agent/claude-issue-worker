@@ -1,5 +1,5 @@
 export interface BrainEntry {
-  readonly path: string;
-  readonly type: string;
-  readonly sha: string;
+  path: string;
+  type: string;
+  sha: string;
 }

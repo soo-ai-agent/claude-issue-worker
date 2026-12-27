@@ -46,15 +46,15 @@ const PY = [
   "    assert True",
 ].join("\n");
 
-function getTestNames(tests: readonly ParsedTest[]): string[] {
+function getTestNames(tests: ParsedTest[]): string[] {
   return tests.map((test) => [...test.groups, test.name].join(">") + (test.isSkipped ? " (건너뜀)" : ""));
 }
 
 function makeStep(name: string, steps: string, pr: number = 1): ReportStep {
-  return { name: name, steps: steps, pr: pr };
+  return { name, steps, pr };
 }
 
-function getAttachedSteps(source: string, steps: readonly ReportStep[]): (readonly string[])[] {
+function getAttachedSteps(source: string, steps: ReportStep[]): (string[])[] {
   return makeCatalog([["a.test.js", source]], steps, false).files[0].tests.map((test) => test.steps);
 }
 
@@ -185,7 +185,7 @@ describe("test-catalog", () => {
   });
 
   it("이름이 다르면 붙이지 않고 남는 줄로 모은다. 설명을 지어내지 않는다", () => {
-    const names = (texts: readonly string[]): string => texts.map((text) => `test(${JSON.stringify(text)}, () => {});`).join("\n");
+    const names = (texts: string[]): string => texts.map((text) => `test(${JSON.stringify(text)}, () => {});`).join("\n");
     const rows: ReportStep[] = [makeStep("add 12", "가"), makeStep("ab c", "나"), makeStep("합계를 낸다 (세금 포함)", "다"), makeStep("???", "라"), makeStep("", "마"), makeStep("기존 테스트 27개", "바", 2), makeStep("기존 테스트 27개", "옛", 1)];
     expect(getAttachedSteps(names(["add: 1+2", "b c", "합계를 낸다", "!!!", "()"]), rows)).toEqual([[], [], [], [], []]);
     const catalog = makeCatalog([["a.test.js", names(["합계를 낸다"])]], rows, false);
@@ -196,7 +196,7 @@ describe("test-catalog", () => {
   });
 
   it("이름이 같은 테스트가 둘 이상이면 어느 것의 설명인지 몰라 붙이지 않는다", () => {
-    const texts: (readonly [string, string])[] = [
+    const texts: ([string, string])[] = [
       ["a.test.js", "describe('주문', () => {\n  it('제목이 보인다', () => {});\n});"],
       ["b.test.js", "describe('장바구니', () => {\n  it('제목이 보인다', () => {});\n});"],
     ];

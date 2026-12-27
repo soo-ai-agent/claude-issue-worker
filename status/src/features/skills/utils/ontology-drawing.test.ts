@@ -5,12 +5,12 @@ import type { Term } from "@/features/skills/types/term";
 import { makeOntologyDrawing, makeOntologyTermRows } from "@/features/skills/utils/ontology-drawing";
 import { EdgeKind, NodeKind, type OntologyGraphNode, TERM_RADIUS } from "@/features/skills/utils/ontology-graph";
 
-function termOf(id: string, parentIds: readonly string[]): Term {
-  return { id: id, label: id.toUpperCase(), description: "", parentIds: parentIds, aliases: [], isAlways: false, detect: null };
+function termOf(id: string, parentIds: string[]): Term {
+  return { id, label: id.toUpperCase(), description: "", parentIds, aliases: [], isAlways: false, detect: null };
 }
 
 function nodeOf(id: string): OntologyGraphNode {
-  return { id: id, kind: NodeKind.TERM, label: id, title: id, isMatched: false, skill: null };
+  return { id, kind: NodeKind.TERM, label: id, title: id, isMatched: false, skill: null };
 }
 
 describe("makeOntologyDrawing", () => {

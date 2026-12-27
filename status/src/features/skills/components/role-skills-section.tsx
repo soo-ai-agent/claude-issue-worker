@@ -7,9 +7,9 @@ import type { SkillRow } from "@/features/skills/types/skill-row";
 import styles from "./role-skills.module.css";
 
 interface RoleSkillsSectionProps {
-  readonly selection: RoleSelection;
-  readonly skills: readonly SkillRow[];
-  readonly onToggle: (setting: string, skill: string, isOn: boolean) => void;
+  selection: RoleSelection;
+  skills: SkillRow[];
+  onToggle: (setting: string, skill: string, isOn: boolean) => void;
 }
 
 export function RoleSkillsSection({ selection, skills, onToggle }: RoleSkillsSectionProps) {

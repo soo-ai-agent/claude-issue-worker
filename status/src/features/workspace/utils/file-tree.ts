@@ -1,9 +1,9 @@
 import type { TreeEntry } from "@/types/tree-entry";
 
 export interface TreeNode {
-  readonly name: string;
-  readonly path: string;
-  readonly children?: readonly TreeNode[];
+  name: string;
+  path: string;
+  children?: TreeNode[];
 }
 
 interface MutableNode {
@@ -23,7 +23,7 @@ function sortNodes(nodes: MutableNode[]): TreeNode[] {
     ));
 }
 
-export function buildTree(entries: readonly TreeEntry[], folder: string): TreeNode[] {
+export function buildTree(entries: TreeEntry[], folder: string): TreeNode[] {
   const prefix = folder === "" ? "" : `${folder.replace(/\/+$/, "")}/`;
   const root: MutableNode[] = [];
   const folders = new Map<string, MutableNode[]>([["", root]]);

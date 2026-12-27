@@ -1,9 +1,9 @@
 import { useGetNoteView } from "@/features/brain/hooks/use-get-note-view";
 
 export type NoteBodyView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "success"; readonly html: string };
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "success"; html: string };
 
 export function useNoteView(branch: string, path: string): NoteBodyView {
   const viewQuery = useGetNoteView(branch, path);

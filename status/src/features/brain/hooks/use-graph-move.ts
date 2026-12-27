@@ -8,27 +8,27 @@ const MAX_SCALE = 6;
 const ZOOM_STEP = 1.15;
 
 export interface GraphPosition {
-  readonly scale: number;
-  readonly x: number;
-  readonly y: number;
+  scale: number;
+  x: number;
+  y: number;
 }
 
 const START_POSITION: GraphPosition = { scale: 1, x: 0, y: 0 };
 
 export interface GraphMove {
-  readonly svgRef: RefObject<SVGSVGElement | null>;
-  readonly position: GraphPosition;
-  readonly isMoved: boolean;
-  readonly startDrag: (event: PointerEvent<SVGRectElement>) => void;
-  readonly drag: (event: PointerEvent<SVGRectElement>) => void;
-  readonly endDrag: () => void;
-  readonly reset: () => void;
+  svgRef: RefObject<SVGSVGElement | null>;
+  position: GraphPosition;
+  isMoved: boolean;
+  startDrag: (event: PointerEvent<SVGRectElement>) => void;
+  drag: (event: PointerEvent<SVGRectElement>) => void;
+  endDrag: () => void;
+  reset: () => void;
 }
 
 function zoomAtPointer(old: GraphPosition, pointer: Point, zoomRatio: number): GraphPosition {
   const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, old.scale * zoomRatio));
   return {
-    scale: scale,
+    scale,
     x: pointer.x - ((pointer.x - old.x) * scale) / old.scale,
     y: pointer.y - ((pointer.y - old.y) * scale) / old.scale,
   };
@@ -85,12 +85,12 @@ export function useGraphMove(): GraphMove {
   }
 
   return {
-    svgRef: svgRef,
-    position: position,
+    svgRef,
+    position,
     isMoved: position !== START_POSITION,
-    startDrag: startDrag,
-    drag: drag,
-    endDrag: endDrag,
-    reset: reset,
+    startDrag,
+    drag,
+    endDrag,
+    reset,
   };
 }

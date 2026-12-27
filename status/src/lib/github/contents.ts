@@ -6,17 +6,17 @@ import type { FileContent } from "@/types/github/file-content";
 import { readBase64Text, makeBase64Text } from "@/utils/base64";
 
 export interface TextFile {
-  readonly text: string;
-  readonly sha: string;
+  text: string;
+  sha: string;
 }
 
 export interface SavedText {
-  readonly path: string;
-  readonly text: string;
-  readonly sha: string | null;
-  readonly message: string;
-  readonly branch: string | null;
-  readonly repositoryApiUrl?: string;
+  path: string;
+  text: string;
+  sha: string | null;
+  message: string;
+  branch: string | null;
+  repositoryApiUrl?: string;
 }
 
 function encodePath(path: string): string {
@@ -72,16 +72,16 @@ export async function fetchLiveTextFile(path: string, ref: string): Promise<Text
 
 type FolderContent = ContentEntry[] | FileContent;
 
-async function readFolder(request: Promise<FolderContent>): Promise<readonly ContentEntry[]> {
+async function readFolder(request: Promise<FolderContent>): Promise<ContentEntry[]> {
   const content = await getOrNull(request, [404]);
   return Array.isArray(content) ? content : [];
 }
 
-export async function fetchFolder(path: string, ref: string | null): Promise<readonly ContentEntry[]> {
+export async function fetchFolder(path: string, ref: string | null): Promise<ContentEntry[]> {
   return readFolder(api.get<FolderContent>(getContentsPath(path, ref)));
 }
 
-export async function fetchLiveFolder(path: string, ref: string): Promise<readonly ContentEntry[]> {
+export async function fetchLiveFolder(path: string, ref: string): Promise<ContentEntry[]> {
   return readFolder(api.getLive<FolderContent>(getContentsPath(path, ref)));
 }
 

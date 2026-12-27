@@ -4,9 +4,9 @@ import { MessageTime } from "@/features/dashboard/components/new-issue/message-t
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 
 export interface ClaudeMessageProps {
-  readonly at: string | null;
-  readonly tone?: "danger";
-  readonly children: ReactNode;
+  at: string | null;
+  tone?: "danger";
+  children: ReactNode;
 }
 
 export function ClaudeMessage({ at, tone, children }: ClaudeMessageProps) {

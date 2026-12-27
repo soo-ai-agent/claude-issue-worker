@@ -5,9 +5,9 @@ import { HOME_PATH } from "@/config/paths";
 import { saveTokenIfValid } from "@/lib/auth";
 
 export interface SaveToken {
-  readonly save: (token: string) => void;
-  readonly isSaving: boolean;
-  readonly error: Error | null;
+  save: (token: string) => void;
+  isSaving: boolean;
+  error: Error | null;
 }
 
 export function useSaveToken(): SaveToken {
@@ -25,5 +25,5 @@ export function useSaveToken(): SaveToken {
     saving.mutate(token);
   }
 
-  return { save: save, isSaving: saving.isPending, error: saving.error };
+  return { save, isSaving: saving.isPending, error: saving.error };
 }

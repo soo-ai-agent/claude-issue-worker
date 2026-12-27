@@ -4,7 +4,7 @@ import { getIssuePath } from "@/config/paths";
 import type { Commit } from "@/types/github/commit";
 import styles from "./commit-item.module.css";
 
-export function CommitItem({ commit, issueNumber }: { readonly commit: Commit; readonly issueNumber: number }) {
+export function CommitItem({ commit, issueNumber }: { commit: Commit; issueNumber: number }) {
   const subject = commit.commit.message.split("\n")[0];
   return (
     <div className={styles.commit}>

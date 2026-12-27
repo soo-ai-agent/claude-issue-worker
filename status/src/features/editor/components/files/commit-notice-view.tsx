@@ -3,15 +3,15 @@ import { UncheckedNotice } from "@/features/editor/components/unchecked-notice";
 import type { CommitNotice } from "@/features/editor/utils/commit-notice";
 
 interface CommitNoticeViewProps {
-  readonly branch: string;
-  readonly notice: CommitNotice;
-  readonly focusOnShow: boolean;
-  readonly onDismiss: () => void;
+  branch: string;
+  notice: CommitNotice;
+  focusOnShow: boolean;
+  onDismiss: () => void;
 }
 
 export function CommitNoticeView({branch, notice, focusOnShow, onDismiss}: CommitNoticeViewProps) {
   if (notice.kind === "none") {
-    return <></>;
+    return null;
   }
   if (notice.kind === "direct") {
     return <DirectNotice branch={branch} sha={notice.sha} focusOnShow={focusOnShow} onDismiss={onDismiss} />;

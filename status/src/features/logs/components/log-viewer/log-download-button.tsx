@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import styles from "@/features/logs/components/logs.module.css";
 
 interface LogDownloadButtonProps {
-  readonly name: string;
-  readonly text: string;
-  readonly isTool?: boolean;
+  name: string;
+  text: string;
+  isTool?: boolean;
 }
 
 export function LogDownloadButton({ name, text, isTool = false }: LogDownloadButtonProps) {
@@ -28,7 +28,7 @@ export function LogDownloadButton({ name, text, isTool = false }: LogDownloadBut
   return (
     <>
       <Button className={isTool ? styles.foldAll : undefined} onClick={download}>다운로드</Button>
-      {url === null ? <></> : <a ref={linkRef} href={url} download={name} hidden />}
+      {url === null ? null : <a ref={linkRef} href={url} download={name} hidden />}
     </>
   );
 }

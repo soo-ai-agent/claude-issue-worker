@@ -9,11 +9,11 @@ import type { SettingField } from "@/features/settings/types/setting-field";
 import type { QuickSetupForm } from "@/types/quick-setup-form";
 
 interface SettingsFormProps {
-  readonly title: string;
-  readonly description?: ReactNode;
-  readonly notice?: ReactNode;
-  readonly fields: readonly SettingField[];
-  readonly quickSetup?: (form: QuickSetupForm) => ReactNode;
+  title: string;
+  description?: ReactNode;
+  notice?: ReactNode;
+  fields: SettingField[];
+  quickSetup?: (form: QuickSetupForm) => ReactNode;
 }
 
 export function SettingsForm({ title, description, notice, fields, quickSetup }: SettingsFormProps) {

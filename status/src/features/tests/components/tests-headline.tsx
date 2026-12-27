@@ -8,7 +8,7 @@ import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE, getRunName } from "@/features
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./tests.module.css";
 
-export function TestsHeadline({ running, last }: { readonly running: TestRow | null; readonly last: TestRow | null }) {
+export function TestsHeadline({ running, last }: { running: TestRow | null; last: TestRow | null }) {
   if (running !== null) {
     return <p className={styles.headline}>지금 <span className="data">{getRunName(running)}</span> 을 테스트하는 중이에요.</p>;
   }

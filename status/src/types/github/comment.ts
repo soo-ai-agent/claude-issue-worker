@@ -1,9 +1,9 @@
 export interface Comment {
-  readonly id: number;
-  readonly body: string;
-  readonly created_at: string;
-  readonly updated_at: string;
-  readonly html_url: string;
-  readonly issue_url: string;
-  readonly author_association: string;
+  id: number;
+  body: string;
+  created_at: string;
+  updated_at: string;
+  html_url: string;
+  issue_url: string;
+  author_association: string;
 }

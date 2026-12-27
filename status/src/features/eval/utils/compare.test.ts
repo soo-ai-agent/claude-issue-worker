@@ -14,23 +14,23 @@ import { makeColumns, compareCases, filterCases, makeGateRateRows, makeJudgeRate
 
 function makeGrader(name: string, passRate: number, unanimous: number = 1): EvalGrader {
   return {
-    name: name, type: "llm", criterion: name.split("-")[0], passRate: passRate, runs: 1, judged: 1, unanimous: unanimous,
+    name, type: "llm", criterion: name.split("-")[0], passRate, runs: 1, judged: 1, unanimous,
     explanation: "", rubric: "",
   };
 }
 
-function makeEvalCase(name: string, graders: readonly EvalGrader[], criteria: EvalCase["criteria"]): EvalCase {
+function makeEvalCase(name: string, graders: EvalGrader[], criteria: EvalCase["criteria"]): EvalCase {
   return {
-    name: name, description: "", tags: [], score: 1, criteria: criteria, allPassed: graders.every((found) => found.passRate === 1),
-    graders: graders, output: "", failures: [],
+    name, description: "", tags: [], score: 1, criteria, allPassed: graders.every((found) => found.passRate === 1),
+    graders, output: "", failures: [],
   };
 }
 
-function makeSummary(cases: readonly EvalCase[], point: Partial<EvalPoint> = {}): EvalSummary {
+function makeSummary(cases: EvalCase[], point: Partial<EvalPoint> = {}): EvalSummary {
   return {
     sha: "a", at: "2026-12-19T00:00:00Z", model: "sonnet", judgeModel: "haiku", runs: 1, costUsd: 0.6, overall: 1,
     criteria: { detect: 1, fp: 1, evidence: 1 }, gatePassRate: 1, allGatesPass: 1, judgeRepro: 1, latencyP50: 30,
-    skill: "code-reviewer", pr: null, margin: 0.1, partial: false, cases: cases, ...point,
+    skill: "code-reviewer", pr: null, margin: 0.1, partial: false, cases, ...point,
   };
 }
 

@@ -2,12 +2,12 @@ import { useGetImportGraph } from "@/features/impact/hooks/use-get-import-graph"
 import type { ImportGraph } from "@/features/impact/types/import-graph";
 
 export type FileImpactView =
-  | { readonly status: "no-pr" }
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "none" }
-  | { readonly status: "too-large"; readonly scanned: number }
-  | { readonly status: "success"; readonly graph: ImportGraph };
+  | { status: "no-pr" }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "none" }
+  | { status: "too-large"; scanned: number }
+  | { status: "success"; graph: ImportGraph };
 
 export function useFileImpact(pr: number | null): FileImpactView {
   const graphQuery = useGetImportGraph(pr);

@@ -5,13 +5,13 @@ import { makeFileParams, parseView } from "@/features/editor/utils/code-path";
 import { type LineRange, parseRangeParam } from "@/utils/line-range";
 
 export interface FileAddress {
-  readonly branchParam: string | null;
-  readonly path: string | null;
-  readonly view: CodeView;
-  readonly isAllEdited: boolean;
-  readonly range: LineRange | null;
-  readonly jumpKey: string | undefined;
-  readonly open: (path: string, view: CodeView, isAllEdited: boolean) => void;
+  branchParam: string | null;
+  path: string | null;
+  view: CodeView;
+  isAllEdited: boolean;
+  range: LineRange | null;
+  jumpKey: string | undefined;
+  open: (path: string, view: CodeView, isAllEdited: boolean) => void;
 }
 
 export function useFileAddress(): FileAddress {
@@ -25,12 +25,12 @@ export function useFileAddress(): FileAddress {
   }
 
   return {
-    branchParam: branchParam,
+    branchParam,
     path: searchParams.get("path"),
     view: parseView(searchParams.get("view")),
     isAllEdited: searchParams.get("scope") === "all",
     range: parseRangeParam(searchParams.get("lines")),
     jumpKey: location.state?.jump === true ? location.key : undefined,
-    open: open,
+    open,
   };
 }

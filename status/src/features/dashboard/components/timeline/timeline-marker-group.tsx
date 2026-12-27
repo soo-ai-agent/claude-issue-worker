@@ -5,7 +5,7 @@ import type { TimelineMarkerView } from "@/features/dashboard/types/timeline-mar
 import { getClockText } from "@/utils/time";
 import styles from "./timeline-list.module.css";
 
-export function TimelineMarkerGroup({ marker, laneName }: { readonly marker: TimelineMarkerView; readonly laneName: string }) {
+export function TimelineMarkerGroup({ marker, laneName }: { marker: TimelineMarkerView; laneName: string }) {
   const popoverId = useId();
   const summary = `${getClockText(marker.events[0].time)}부터 기록 ${marker.events.length}개`;
   return (

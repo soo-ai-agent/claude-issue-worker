@@ -1,5 +1,5 @@
 export interface ImpactFile {
-  readonly path: string;
-  readonly hop: number;
-  readonly test: boolean;
+  path: string;
+  hop: number;
+  test: boolean;
 }

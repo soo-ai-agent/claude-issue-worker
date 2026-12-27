@@ -5,16 +5,16 @@ import { buildTree, type TreeNode } from "@/features/workspace/utils/file-tree";
 import type { Workspace } from "@/types/workspace";
 
 export type WorkspaceFilesView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "no-branch" }
-  | { readonly status: "no-folder" }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "no-branch" }
+  | { status: "no-folder" }
   | {
-    readonly status: "success";
-    readonly nodes: readonly TreeNode[];
-    readonly selectedPath: string | null;
-    readonly selectedSize: number | null;
-    readonly select: (path: string) => void;
+    status: "success";
+    nodes: TreeNode[];
+    selectedPath: string | null;
+    selectedSize: number | null;
+    select: (path: string) => void;
   };
 
 export function useWorkspaceFiles(workspace: Workspace): WorkspaceFilesView {
@@ -22,7 +22,7 @@ export function useWorkspaceFiles(workspace: Workspace): WorkspaceFilesView {
   const treeQuery = useGetTree(workspace.branch);
 
   function select(path: string) {
-    setSearchParams({ path: path });
+    setSearchParams({ path });
   }
 
   if (treeQuery.isPending) {
@@ -40,5 +40,5 @@ export function useWorkspaceFiles(workspace: Workspace): WorkspaceFilesView {
   }
   const selectedPath = searchParams.get("path");
   const selected = treeQuery.data.find((entry) => entry.path === selectedPath) ?? null;
-  return { status: "success", nodes: nodes, selectedPath: selectedPath, selectedSize: selected?.size ?? null, select: select };
+  return { status: "success", nodes, selectedPath, selectedSize: selected?.size ?? null, select };
 }

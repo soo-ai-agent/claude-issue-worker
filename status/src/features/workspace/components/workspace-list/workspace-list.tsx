@@ -41,7 +41,7 @@ export function WorkspaceList() {
               </table>
             </div>
           )}
-        {view.change.remove.isError ? <QueryErrorNotice error={view.change.remove.error} /> : <></>}
+        {view.change.remove.isError && <QueryErrorNotice error={view.change.remove.error} />}
       </Section>
       <Section title="작업 등록" description="이름만 적어도 돼요." card={false}>
         <RegisterWorkspaceForm defaultBranch={view.defaultBranch} baseBranch={view.baseBranch} change={view.change} />

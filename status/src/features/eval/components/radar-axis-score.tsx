@@ -6,10 +6,10 @@ import { RADAR_CENTER, RADAR_LINE_HEIGHT, RADAR_RADIUS, getScoreDrop, hasBaselin
 import styles from "./rubric-radar.module.css";
 
 interface RadarAxisScoreProps {
-  readonly axis: RateRow;
-  readonly index: number;
-  readonly count: number;
-  readonly hasBaseline: boolean;
+  axis: RateRow;
+  index: number;
+  count: number;
+  hasBaseline: boolean;
 }
 
 export function RadarAxisScore({ axis, index, count, hasBaseline }: RadarAxisScoreProps) {

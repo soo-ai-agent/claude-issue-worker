@@ -3,7 +3,7 @@ import type { Issue } from "@/types/github/issue";
 import type { PullRequest } from "@/types/github/pull-request";
 
 export interface IssueCard {
-  readonly issue: Issue;
-  readonly pullRequest: PullRequest | null;
-  readonly state: StageState;
+  issue: Issue;
+  pullRequest: PullRequest | null;
+  state: StageState;
 }

@@ -8,10 +8,10 @@ import { getNoteName } from "@/features/brain/utils/note";
 import styles from "./brain-vault.module.css";
 
 interface NoteNavProps {
-  readonly notePaths: readonly string[];
-  readonly selectedPath: string | null;
-  readonly onOpen: (path: string) => void;
-  readonly children: ReactNode;
+  notePaths: string[];
+  selectedPath: string | null;
+  onOpen: (path: string) => void;
+  children: ReactNode;
 }
 
 export function NoteNav({notePaths, selectedPath, onOpen, children}: NoteNavProps) {
@@ -28,9 +28,7 @@ export function NoteNav({notePaths, selectedPath, onOpen, children}: NoteNavProp
       {nav.isSearching
         ? (
           <ul className={styles.found}>
-            {nav.foundPaths.length === 0
-              ? <li><EmptyState compact title="맞는 노트가 없어요." description="다른 낱말로 찾아보세요." /></li>
-              : <></>}
+            {nav.foundPaths.length === 0 && <li><EmptyState compact title="맞는 노트가 없어요." description="다른 낱말로 찾아보세요." /></li>}
             {nav.foundPaths.map((path) => (
               <li key={path}>
                 <Button className={styles.foundItem} aria-current={path === selectedPath ? "true" : undefined} onClick={() => onOpen(path)}>

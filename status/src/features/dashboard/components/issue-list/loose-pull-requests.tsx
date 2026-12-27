@@ -4,7 +4,7 @@ import type { PullRequest } from "@/types/github/pull-request";
 import tableStyles from "@/components/ui/data-table.module.css";
 import styles from "./issue-list.module.css";
 
-export function LoosePullRequests({ pullRequests }: { readonly pullRequests: readonly PullRequest[] }) {
+export function LoosePullRequests({ pullRequests }: { pullRequests: PullRequest[] }) {
   return (
     <div className={styles.below}>
       <Section

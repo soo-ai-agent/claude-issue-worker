@@ -1,16 +1,16 @@
 import type { LogListDay } from "@/features/logs/types/log-list-day";
 
 export interface LogListResult {
-  readonly status: "success";
-  readonly hasNoLogs: boolean;
-  readonly isNoLogsCompact: boolean;
-  readonly hasTable: boolean;
-  readonly isTruncated: boolean;
-  readonly rowCount: number;
-  readonly runningCount: number;
-  readonly failedCount: number;
-  readonly days: readonly LogListDay[];
-  readonly unreadCount: number;
+  status: "success";
+  hasNoLogs: boolean;
+  isNoLogsCompact: boolean;
+  hasTable: boolean;
+  isTruncated: boolean;
+  rowCount: number;
+  runningCount: number;
+  failedCount: number;
+  days: LogListDay[];
+  unreadCount: number;
 }
 
-export type LogListBody = { readonly status: "pending" } | LogListResult;
+export type LogListBody = { status: "pending" } | LogListResult;

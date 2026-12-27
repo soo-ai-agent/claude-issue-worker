@@ -2,37 +2,37 @@ import { getFileName, getFolder, isInTestPaths, isPythonTest, isSameTestPaths, m
 import type { RepoSurvey } from "@/types/repo-survey";
 
 export interface TesterValues {
-  readonly CLAUDE_TEST_COMMAND: string;
-  readonly CLAUDE_TEST_PATHS: string;
-  readonly CLAUDE_TEST_CAPTURE_DIR?: string;
+  CLAUDE_TEST_COMMAND: string;
+  CLAUDE_TEST_PATHS: string;
+  CLAUDE_TEST_CAPTURE_DIR?: string;
 }
 
 export interface TesterSetting {
-  readonly name: keyof TesterValues;
-  readonly label: string;
-  readonly isRequired: boolean;
+  name: keyof TesterValues;
+  label: string;
+  isRequired: boolean;
 }
 
-export const TESTER_SETTINGS: readonly TesterSetting[] = [
+export const TESTER_SETTINGS: TesterSetting[] = [
   { name: "CLAUDE_TEST_COMMAND", label: "검사 명령", isRequired: true },
   { name: "CLAUDE_TEST_PATHS", label: "테스트 경로", isRequired: true },
   { name: "CLAUDE_TEST_CAPTURE_DIR", label: "캡처 폴더", isRequired: false },
 ];
 
 export interface SetupOption {
-  readonly id: string;
-  readonly label: string;
-  readonly commandHint: string;
-  readonly caution?: string;
-  readonly values: TesterValues;
+  id: string;
+  label: string;
+  commandHint: string;
+  caution?: string;
+  values: TesterValues;
 }
 
 export interface SetupAdvice {
-  readonly project: string | null;
-  readonly evidence: readonly string[];
-  readonly notes: readonly string[];
-  readonly options: readonly SetupOption[];
-  readonly matchedFiles: readonly string[];
+  project: string | null;
+  evidence: string[];
+  notes: string[];
+  options: SetupOption[];
+  matchedFiles: string[];
 }
 
 const SKIPPED_FOLDERS = ["node_modules", ".venv", "venv", "dist", "build"];
@@ -58,14 +58,14 @@ export function isSameSetting(name: keyof TesterValues, left: string, right: str
 }
 
 interface PackageFile {
-  readonly scripts?: { readonly test?: unknown };
-  readonly dependencies?: object;
-  readonly devDependencies?: object;
+  scripts?: { test?: unknown };
+  dependencies?: object;
+  devDependencies?: object;
 }
 
 interface PackageFacts {
-  readonly hasTestScript: boolean;
-  readonly hasDependencies: boolean;
+  hasTestScript: boolean;
+  hasDependencies: boolean;
 }
 
 function readPackageFacts(manifest: string): PackageFacts {
@@ -83,11 +83,11 @@ function readPackageFacts(manifest: string): PackageFacts {
 }
 
 interface RepoFacts extends PackageFacts {
-  readonly paths: readonly string[];
-  readonly manifest: string;
-  readonly testPaths: string;
-  readonly noTestsNotes: readonly string[];
-  readonly matchedFiles: readonly string[];
+  paths: string[];
+  manifest: string;
+  testPaths: string;
+  noTestsNotes: string[];
+  matchedFiles: string[];
 }
 
 function isInSkippedFolder(path: string): boolean {
@@ -101,15 +101,15 @@ function readRepoFacts(survey: RepoSurvey | null): RepoFacts {
   const testPaths = foundTestPaths || NEW_TEST_PATHS;
   return {
     ...readPackageFacts(manifest),
-    paths: paths,
-    manifest: manifest,
-    testPaths: testPaths,
+    paths,
+    manifest,
+    testPaths,
     noTestsNotes: survey !== null && foundTestPaths === "" ? [NO_TESTS_NOTE] : [],
     matchedFiles: paths.filter((path) => isInTestPaths(path, testPaths)),
   };
 }
 
-function getNpmInstall(paths: readonly string[]): string {
+function getNpmInstall(paths: string[]): string {
   const hasLockFile = paths.includes("package-lock.json") || paths.includes("npm-shrinkwrap.json");
   // npm install 이 package-lock.json 을 새로 만들면 테스터가 멈춘다
   return hasLockFile ? "npm ci" : "npm install --no-package-lock";
@@ -147,7 +147,7 @@ function makeNodeAndScreenOption(repo: RepoFacts): SetupOption {
   };
 }
 
-function addPipInstall(paths: readonly string[], option: SetupOption): SetupOption {
+function addPipInstall(paths: string[], option: SetupOption): SetupOption {
   if (!paths.includes("requirements.txt")) {
     return option;
   }
@@ -169,7 +169,7 @@ function makePytestOption(repo: RepoFacts): SetupOption {
 }
 
 // unittest 는 __init__.py 가 없는 하위 폴더로 내려가지 않는다
-function findUnittestFolder(paths: readonly string[]): string | null {
+function findUnittestFolder(paths: string[]): string | null {
   const tests = paths.filter(isPythonTest);
   if (tests.length === 0) {
     return NEW_TEST_FOLDER;
@@ -179,7 +179,7 @@ function findUnittestFolder(paths: readonly string[]): string | null {
   return UNITTEST_FOLDERS.includes(folder) && isEveryTestFound ? folder : null;
 }
 
-function getUnittestFolderFlags(folder: string, paths: readonly string[]): string {
+function getUnittestFolderFlags(folder: string, paths: string[]): string {
   if (folder === "") {
     return "";
   }
@@ -201,7 +201,7 @@ function findUnittestOption(repo: RepoFacts): SetupOption | null {
   });
 }
 
-function makeUnknownAdvice(repo: RepoFacts, reasons: readonly string[]): SetupAdvice {
+function makeUnknownAdvice(repo: RepoFacts, reasons: string[]): SetupAdvice {
   const options: (SetupOption | null)[] = [makeNodeOption(repo), findUnittestOption(repo), makePytestOption(repo), makeScreenOption(repo)];
   return {
     project: null,
@@ -236,7 +236,7 @@ function makeNodeAdvice(repo: RepoFacts): SetupAdvice {
     project: "JavaScript(Node)",
     evidence: [...NODE_FILES, playwrightConfig].filter((name) => repo.paths.includes(name)),
     notes: [...scriptNotes, ...repo.noTestsNotes],
-    options: options,
+    options,
     matchedFiles: repo.matchedFiles,
   };
 }

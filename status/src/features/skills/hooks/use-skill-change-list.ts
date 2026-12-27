@@ -2,10 +2,10 @@ import type { SkillFileChange } from "@/features/skills/types/skill-file-change"
 import { useGetSkillChanges } from "@/features/skills/hooks/use-get-skill-changes";
 
 export type SkillChangeListView =
-  | { readonly status: "following" }
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "success"; readonly changes: readonly SkillFileChange[] };
+  | { status: "following" }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "success"; changes: SkillFileChange[] };
 
 export function useSkillChangeList(repo: string, base: string, head: string): SkillChangeListView {
   const changesQuery = useGetSkillChanges(repo, base, head);

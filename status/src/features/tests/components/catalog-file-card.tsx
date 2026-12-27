@@ -4,7 +4,7 @@ import styles from "./test-catalog.module.css";
 
 const OPEN_LIMIT = 10;
 
-export function CatalogFileCard({ file }: { readonly file: CatalogFile }) {
+export function CatalogFileCard({ file }: { file: CatalogFile }) {
   return (
     <details className={styles.file} open={file.tests.length <= OPEN_LIMIT}>
       <summary className={styles.fileHead}>

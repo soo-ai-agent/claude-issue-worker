@@ -7,7 +7,7 @@ import type { Comment } from "@/types/github/comment";
 function createComment(body: string, createdAt: string): Comment {
   return {
     id: 1,
-    body: body,
+    body,
     created_at: createdAt,
     updated_at: createdAt,
     html_url: `https://example.invalid/${createdAt}`,

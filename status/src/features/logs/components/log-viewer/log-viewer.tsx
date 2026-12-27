@@ -18,9 +18,9 @@ import { LogSummaryCard } from "./log-summary-card";
 import { RunLog } from "./run-log";
 
 interface LogViewerProps {
-  readonly role: string;
-  readonly runKey: string;
-  readonly renderClaudeBody: (body: ClaudeLogBody) => JSX.Element;
+  role: string;
+  runKey: string;
+  renderClaudeBody: (body: ClaudeLogBody) => JSX.Element;
 }
 
 export function LogViewer({ role, runKey, renderClaudeBody }: LogViewerProps) {

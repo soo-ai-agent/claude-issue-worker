@@ -10,7 +10,7 @@ function isListTab(pathname: string): boolean {
   return !["ontology", "pulls", "repo"].some((tab) => pathname.startsWith(`${SKILLS_PATH}/${tab}`));
 }
 
-const ITEMS: readonly SubMenuItem[] = [
+const ITEMS: SubMenuItem[] = [
   { to: `${SKILLS_PATH}/list`, label: "목록", isActive: isListTab },
   { to: `${SKILLS_PATH}/ontology`, label: "분류" },
   { to: `${SKILLS_PATH}/pulls`, label: "검토 중인 PR" },

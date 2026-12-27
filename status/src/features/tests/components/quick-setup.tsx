@@ -38,7 +38,7 @@ function getStatusClass(isDone: boolean, isFilled: boolean): string | undefined 
   return isFilled ? styles.unsaved : undefined;
 }
 
-export function QuickSetup({ form }: { readonly form: QuickSetupForm }) {
+export function QuickSetup({ form }: { form: QuickSetupForm }) {
   const titleId = useId();
   const setup = useQuickSetup();
   const [pickedId, setPickedId] = useState<string | null>(null);

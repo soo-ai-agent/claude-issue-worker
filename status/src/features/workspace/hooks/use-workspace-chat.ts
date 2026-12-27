@@ -13,27 +13,27 @@ import type { Workspace } from "@/types/workspace";
 const SEND_WAIT_MS = 60 * 1000;
 
 export interface TurnRow {
-  readonly turn: Turn;
-  readonly isStopped: boolean;
+  turn: Turn;
+  isStopped: boolean;
 }
 
 export type WorkspaceChatView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | {
-    readonly status: "success";
-    readonly threads: readonly Thread[];
-    readonly threadId: string;
-    readonly turnRows: readonly TurnRow[];
-    readonly lostRuns: readonly WorkflowRun[];
-    readonly isQueuedHere: boolean;
-    readonly isNewThread: boolean;
-    readonly busy: WorkflowRun | null;
-    readonly isWaitingForRun: boolean;
-    readonly isRefetchError: boolean;
-    readonly selectThread: (threadId: string) => void;
-    readonly startThread: () => void;
-    readonly markSent: () => void;
+    status: "success";
+    threads: Thread[];
+    threadId: string;
+    turnRows: TurnRow[];
+    lostRuns: WorkflowRun[];
+    isQueuedHere: boolean;
+    isNewThread: boolean;
+    busy: WorkflowRun | null;
+    isWaitingForRun: boolean;
+    isRefetchError: boolean;
+    selectThread: (threadId: string) => void;
+    startThread: () => void;
+    markSent: () => void;
   };
 
 export function useWorkspaceChat(workspace: Workspace): WorkspaceChatView {
@@ -78,7 +78,7 @@ export function useWorkspaceChat(workspace: Workspace): WorkspaceChatView {
     setSentThreadId(null);
   }
   const isWaitingForRun = busy === null && sentThreadId !== null;
-  const turns: readonly Turn[] = thread?.turns ?? [];
+  const turns: Turn[] = thread?.turns ?? [];
   const now = Date.now();
   const lostRuns = getLostRuns(runsQuery.data, workspace.name, threadId, turns);
   const isQueuedHere = (isWaitingForRun && sentThreadId === threadId) || isStartingInThread(busy, threadId, turns);
@@ -90,17 +90,17 @@ export function useWorkspaceChat(workspace: Workspace): WorkspaceChatView {
 
   return {
     status: "success",
-    threads: threads,
-    threadId: threadId,
-    turnRows: turns.map((turn): TurnRow => ({ turn: turn, isStopped: isStoppedTurn(turn, runsQuery.data, now) })),
-    lostRuns: lostRuns,
-    isQueuedHere: isQueuedHere,
+    threads,
+    threadId,
+    turnRows: turns.map((turn): TurnRow => ({ turn, isStopped: isStoppedTurn(turn, runsQuery.data, now) })),
+    lostRuns,
+    isQueuedHere,
     isNewThread: thread === null && !isQueuedHere && lostRuns.length === 0,
-    busy: busy,
-    isWaitingForRun: isWaitingForRun,
+    busy,
+    isWaitingForRun,
     isRefetchError: threadsQuery.isRefetchError,
-    selectThread: selectThread,
-    startThread: startThread,
-    markSent: markSent,
+    selectThread,
+    startThread,
+    markSent,
   };
 }

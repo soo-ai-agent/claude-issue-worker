@@ -28,21 +28,21 @@ export function TestCaptures() {
   return (
     <div className={styles.page}>
       <PrPicker prs={view.prs} picked={view.picked} onPick={view.pick} />
-      {view.isResultPending ? <QueryLoading /> : <></>}
-      {view.resultError !== null ? <QueryErrorNotice error={view.resultError} /> : <></>}
-      {view.head !== null ? <CaptureResultHead head={view.head} /> : <></>}
-      {view.hasNoCapture ? <CaptureGuide hasPr /> : <></>}
-      {view.isCapturePending ? <QueryLoading /> : <></>}
+      {view.isResultPending && <QueryLoading />}
+      {view.resultError !== null && <QueryErrorNotice error={view.resultError} />}
+      {view.head !== null && <CaptureResultHead head={view.head} />}
+      {view.hasNoCapture && <CaptureGuide hasPr />}
+      {view.isCapturePending && <QueryLoading />}
       {view.groups.map((group) => <CaptureGroupSection key={group.kind} group={group} onOpen={view.view} />)}
       {view.files.length === 0
-        ? <></>
+        ? null
         : (
           <Section title={`그리지 못한 파일 ${view.files.length}개`} card={false}>
             <ul className={styles.captureFiles}>{view.files.map((capture) => <CaptureFile key={capture.name} capture={capture} />)}</ul>
           </Section>
         )}
       {view.viewingIndex === -1
-        ? <></>
+        ? null
         : <CaptureViewer images={view.shots} index={view.viewingIndex} onMove={view.move} onClose={view.close} />}
     </div>
   );

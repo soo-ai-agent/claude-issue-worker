@@ -6,10 +6,10 @@ import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./workspace-chat.module.css";
 
 interface ThreadListProps {
-  readonly threads: readonly Thread[];
-  readonly threadId: string;
-  readonly onSelect: (threadId: string) => void;
-  readonly onStart: () => void;
+  threads: Thread[];
+  threadId: string;
+  onSelect: (threadId: string) => void;
+  onStart: () => void;
 }
 
 export function ThreadList({threads, threadId, onSelect, onStart}: ThreadListProps) {
@@ -17,9 +17,7 @@ export function ThreadList({threads, threadId, onSelect, onStart}: ThreadListPro
     <aside className={styles.threads}>
       <Button onClick={onStart}>새 대화 시작</Button>
       <h3 className={styles.threadsTitle}>지난 대화 <span className={styles.threadCount}>{threads.length}개</span></h3>
-      {threads.length === 0
-        ? <EmptyState compact title="아직 나눈 대화가 없어요." />
-        : <></>}
+      {threads.length === 0 && <EmptyState compact title="아직 나눈 대화가 없어요." />}
       <ul className={styles.threadList}>
         {threads.map((thread) => {
           const lastTime = getLastTurnTime(thread);
@@ -28,7 +26,7 @@ export function ThreadList({threads, threadId, onSelect, onStart}: ThreadListPro
               <Button className={styles.threadButton} aria-current={thread.id === threadId ? "true" : undefined} onClick={() => onSelect(thread.id)}>
                 <span className={styles.threadTitle} title={thread.title}>{thread.title}</span>
                 {lastTime === ""
-                  ? <></>
+                  ? null
                   : <time className={styles.threadTime} dateTime={lastTime} title={getFullTimeText(lastTime)}>{getShortTimeText(lastTime)}</time>}
               </Button>
             </li>

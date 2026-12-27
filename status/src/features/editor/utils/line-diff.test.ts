@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeLineDiff, type DiffRow } from "@/features/editor/utils/line-diff";
 
-const texts = (rows: readonly DiffRow[]): string[] => rows.map((row) => row.text);
+const texts = (rows: DiffRow[]): string[] => rows.map((row) => row.text);
 
 describe("makeLineDiff", () => {
   it("바뀐 줄이 없으면 비어 있다", () => {

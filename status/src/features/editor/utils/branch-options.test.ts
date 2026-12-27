@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { makeBranchOptions } from "@/features/editor/utils/branch-options";
 import type { Issue } from "@/types/github/issue";
 
-const ISSUES: readonly Issue[] = [{ number: 3, title: "열린 일", state: "open" }, { number: 2, title: "닫힌 일", state: "closed" }] as Issue[];
+const ISSUES: Issue[] = [{ number: 3, title: "열린 일", state: "open" }, { number: 2, title: "닫힌 일", state: "closed" }] as Issue[];
 const labels = (current: number | null): string[] => makeBranchOptions(ISSUES, current).map((option) => option.label);
 
 it("열린 이슈만 고르게 하고, 보고 있는 닫힌 이슈는 맨 앞에 넣는다", () => {

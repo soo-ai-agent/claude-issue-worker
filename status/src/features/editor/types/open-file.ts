@@ -6,16 +6,16 @@ import type { ChangedFile } from "@/types/changed-file";
 import type { TreeEntry } from "@/types/tree-entry";
 
 export type OpenFile =
-  | { readonly kind: "none" }
-  | { readonly kind: "missing"; readonly path: string }
+  | { kind: "none" }
+  | { kind: "missing"; path: string }
   | {
-    readonly kind: "file";
-    readonly entry: TreeEntry;
-    readonly canShow: boolean;
-    readonly view: CodeView;
-    readonly canUse: Readonly<Record<CodeView, boolean>>;
-    readonly sourceQuery: UseQueryResult<FileSource, Error>;
-    readonly change: ChangedFile | null;
-    readonly draft: Draft | null;
-    readonly readOnlyReason: string | null;
+    kind: "file";
+    entry: TreeEntry;
+    canShow: boolean;
+    view: CodeView;
+    canUse: Record<CodeView, boolean>;
+    sourceQuery: UseQueryResult<FileSource, Error>;
+    change: ChangedFile | null;
+    draft: Draft | null;
+    readOnlyReason: string | null;
   };

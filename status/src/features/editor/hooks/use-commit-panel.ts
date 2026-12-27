@@ -8,47 +8,47 @@ import { isNoAccess } from "@/lib/error-message";
 import type { TreeEntry } from "@/types/tree-entry";
 
 export interface CommitPanelInput {
-  readonly branch: string;
-  readonly issueNumber: number | null;
-  readonly codeRef: string;
-  readonly entries: readonly TreeEntry[];
-  readonly drafts: DraftSet;
-  readonly setDrafts: Dispatch<SetStateAction<DraftSet>>;
-  readonly block: CommitBlock | null;
-  readonly onCommitted: (sha: string) => void;
-  readonly onLastDraftRemoved: () => void;
+  branch: string;
+  issueNumber: number | null;
+  codeRef: string;
+  entries: TreeEntry[];
+  drafts: DraftSet;
+  setDrafts: Dispatch<SetStateAction<DraftSet>>;
+  block: CommitBlock | null;
+  onCommitted: (sha: string) => void;
+  onLastDraftRemoved: () => void;
 }
 
 export interface CommitPanelView {
-  readonly panelRef: RefObject<HTMLElement | null>;
-  readonly paths: readonly string[];
-  readonly conflicts: readonly string[];
-  readonly isBaseMoved: boolean;
-  readonly acceptBase: () => void;
-  readonly form: CommitForm;
-  readonly revertPath: string | null;
-  readonly askRevert: (path: string) => void;
-  readonly cancelRevert: () => void;
-  readonly revert: (path: string) => void;
-  readonly isConfirmingUpload: boolean;
-  readonly cancelUpload: () => void;
-  readonly confirmUpload: () => void;
+  panelRef: RefObject<HTMLElement | null>;
+  paths: string[];
+  conflicts: string[];
+  isBaseMoved: boolean;
+  acceptBase: () => void;
+  form: CommitForm;
+  revertPath: string | null;
+  askRevert: (path: string) => void;
+  cancelRevert: () => void;
+  revert: (path: string) => void;
+  isConfirmingUpload: boolean;
+  cancelUpload: () => void;
+  confirmUpload: () => void;
 }
 
 export interface CommitForm {
-  readonly type: string;
-  readonly title: string;
-  readonly description: string;
-  readonly changeType: (type: string) => void;
-  readonly changeTitle: (title: string) => void;
-  readonly changeDescription: (description: string) => void;
-  readonly blockedReason: string | null;
-  readonly canSubmit: boolean;
-  readonly isPending: boolean;
-  readonly error: Error | null;
-  readonly hasNoWriteAccess: boolean;
-  readonly refusedReason: string | null;
-  readonly submit: (event: FormEvent<HTMLFormElement>) => void;
+  type: string;
+  title: string;
+  description: string;
+  changeType: (type: string) => void;
+  changeTitle: (title: string) => void;
+  changeDescription: (description: string) => void;
+  blockedReason: string | null;
+  canSubmit: boolean;
+  isPending: boolean;
+  error: Error | null;
+  hasNoWriteAccess: boolean;
+  refusedReason: string | null;
+  submit: (event: FormEvent<HTMLFormElement>) => void;
 }
 
 export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
@@ -114,32 +114,32 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
   }
 
   return {
-    panelRef: panelRef,
+    panelRef,
     paths: getDraftPaths(input.drafts),
-    conflicts: conflicts,
+    conflicts,
     isBaseMoved: input.drafts.base !== input.codeRef,
     acceptBase: () => changeDrafts((set) => moveDraftsToBase(set, input.entries, input.codeRef)),
     form: {
-      type: type,
-      title: title,
-      description: description,
+      type,
+      title,
+      description,
       changeType: setType,
       changeTitle: setTitle,
       changeDescription: setDescription,
-      blockedReason: blockedReason,
-      canSubmit: canSubmit,
+      blockedReason,
+      canSubmit,
       isPending: commit.isPending,
       error: commit.error,
       hasNoWriteAccess: isNoAccess(commit.error),
       refusedReason: findRefusedReason(commit.error),
-      submit: submit,
+      submit,
     },
-    revertPath: revertPath,
+    revertPath,
     askRevert: setRevertPath,
     cancelRevert: () => setRevertPath(null),
     revert: (path) => changeDrafts((set) => removeDrafts(set, [path])),
-    isConfirmingUpload: isConfirmingUpload,
+    isConfirmingUpload,
     cancelUpload: () => setIsConfirmingUpload(false),
-    confirmUpload: confirmUpload,
+    confirmUpload,
   };
 }

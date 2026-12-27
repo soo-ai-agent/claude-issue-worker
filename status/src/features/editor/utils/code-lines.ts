@@ -4,7 +4,7 @@ export function splitLines(text: string): string[] {
   return text.replace(/\n$/, "").split("\n");
 }
 
-export function getLinesInRange(lines: readonly string[], range: LineRange): string[] {
+export function getLinesInRange(lines: string[], range: LineRange): string[] {
   return lines.slice(range.start - 1, range.end);
 }
 

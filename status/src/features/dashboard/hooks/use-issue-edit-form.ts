@@ -6,13 +6,13 @@ import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import type { Issue } from "@/types/github/issue";
 
 export interface IssueEditForm {
-  readonly title: string;
-  readonly body: string;
-  readonly changeTitle: (title: string) => void;
-  readonly changeBody: (body: string) => void;
-  readonly submit: (event: FormEvent<HTMLFormElement>) => void;
-  readonly isSaving: boolean;
-  readonly saveError: Error | null;
+  title: string;
+  body: string;
+  changeTitle: (title: string) => void;
+  changeBody: (body: string) => void;
+  submit: (event: FormEvent<HTMLFormElement>) => void;
+  isSaving: boolean;
+  saveError: Error | null;
 }
 
 export function useIssueEditForm(issue: Issue): IssueEditForm {
@@ -28,15 +28,15 @@ export function useIssueEditForm(issue: Issue): IssueEditForm {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    update.mutate({ issueNumber: issue.number, title: title.trim(), body: body }, { onSuccess: openBodyTab });
+    update.mutate({ issueNumber: issue.number, title: title.trim(), body }, { onSuccess: openBodyTab });
   }
 
   return {
-    title: title,
-    body: body,
+    title,
+    body,
     changeTitle: setTitle,
     changeBody: setBody,
-    submit: submit,
+    submit,
     isSaving: update.isPending,
     saveError: update.isError ? update.error : null,
   };

@@ -5,16 +5,16 @@ import type { TreeEntry } from "@/types/tree-entry";
 import styles from "./files.module.css";
 
 interface FileListProps {
-  readonly entries: readonly TreeEntry[];
-  readonly selectedPath: string | null;
-  readonly pathParam: string | null;
-  readonly changedPaths: ReadonlySet<string>;
-  readonly editedPaths: ReadonlySet<string>;
-  readonly isOnlyChanged: boolean;
-  readonly isFolded: boolean;
-  readonly onSelect: (path: string) => void;
-  readonly onShowAll: (showsAll: boolean) => void;
-  readonly renderTree: (slot: FileTreeSlot) => ReactNode;
+  entries: TreeEntry[];
+  selectedPath: string | null;
+  pathParam: string | null;
+  changedPaths: Set<string>;
+  editedPaths: Set<string>;
+  isOnlyChanged: boolean;
+  isFolded: boolean;
+  onSelect: (path: string) => void;
+  onShowAll: (showsAll: boolean) => void;
+  renderTree: (slot: FileTreeSlot) => ReactNode;
 }
 
 export function FileList(props: FileListProps) {
@@ -36,7 +36,7 @@ export function FileList(props: FileListProps) {
   return (
     <nav ref={listRef} id="files-list" className={styles.tree} data-short={props.isOnlyChanged ? "" : undefined} aria-label="파일 목록">
       {props.changedPaths.size === 0
-        ? <></>
+        ? null
         : (
           <label className={styles.filter}>
             <input type="checkbox" checked={props.isOnlyChanged} onChange={(event) => props.onShowAll(!event.target.checked)} />
@@ -50,7 +50,7 @@ export function FileList(props: FileListProps) {
         markedPaths: props.changedPaths,
         editedPaths: props.editedPaths,
         expandAll: props.isOnlyChanged,
-        currentRef: currentRef,
+        currentRef,
       })}
     </nav>
   );

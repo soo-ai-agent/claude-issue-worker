@@ -57,7 +57,7 @@ async function fetchPersonComments(issueNumber: number, pullRequestNumber: numbe
     fetchComments(issueNumber),
     pullRequestNumber === null ? [] : fetchComments(pullRequestNumber),
   ]);
-  return { comments: comments, pullRequestComments: pullRequestComments };
+  return { comments, pullRequestComments };
 }
 
 function fetchEvents(number: number): Promise<IssueEvent[]> {
@@ -76,7 +76,7 @@ async function fetchPullRequestParts(pullRequestNumber: number): Promise<PullReq
     // 병합된 뒤 브랜치를 비교하면 비거나 404 가 나지만 PR 의 커밋은 남는다
     api.get<Commit[]>(`/pulls/${pullRequestNumber}/commits?per_page=100`),
   ]);
-  return { pullRequest: pullRequest, pullRequestComments: comments, pullRequestEvents: events, commits: commits };
+  return { pullRequest, pullRequestComments: comments, pullRequestEvents: events, commits };
 }
 
 async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail> {
@@ -90,7 +90,7 @@ async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail> {
     fetchRoleRuns(),
     api.get<Repository>(""),
   ]);
-  const issueParts: IssueParts = { issue: issue, comments: comments, issueEvents: issueEvents, runs: runs };
+  const issueParts: IssueParts = { issue, comments, issueEvents, runs };
 
   if (pullRequests.length === 0) {
     return {
@@ -104,14 +104,14 @@ async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail> {
   return { ...issueParts, ...await fetchPullRequestParts(pullRequests[0].number) };
 }
 
-async function fetchCommitFiles(sha: string): Promise<readonly CommitFile[]> {
+async function fetchCommitFiles(sha: string): Promise<CommitFile[]> {
   const detail = await api.get<CommitDetail>(`/commits/${encodeURIComponent(sha)}`);
   return detail.files;
 }
 
 export const CHANGED_FILES_MAX = 100;
 
-async function fetchIssueChangedFiles(detail: IssueDetail): Promise<readonly ChangedFile[]> {
+async function fetchIssueChangedFiles(detail: IssueDetail): Promise<ChangedFile[]> {
   if (detail.pullRequest !== null) {
     return api.get<ChangedFile[]>(`/pulls/${detail.pullRequest.number}/files?per_page=${CHANGED_FILES_MAX}`);
   }
@@ -132,7 +132,7 @@ export function updateIssue(change: IssueChange): Promise<Issue> {
 }
 
 export function createComment(issueNumber: number, body: string): Promise<Comment> {
-  return api.post<Comment>(`/issues/${issueNumber}/comments`, { body: body });
+  return api.post<Comment>(`/issues/${issueNumber}/comments`, { body });
 }
 
 export function closeIssue(issueNumber: number): Promise<Issue> {
@@ -192,7 +192,7 @@ export function codeTreeOptions(ref: string) {
 export function issueChangedFilesOptions(detail: IssueDetail | null, ref: string) {
   return queryOptions({
     queryKey: issueQueryKeys.changedFiles(detail?.issue.number ?? 0, ref),
-    queryFn: async (): Promise<readonly ChangedFile[]> => (detail === null ? [] : fetchIssueChangedFiles(detail)),
+    queryFn: async (): Promise<ChangedFile[]> => (detail === null ? [] : fetchIssueChangedFiles(detail)),
     staleTime: Infinity,
   });
 }

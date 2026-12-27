@@ -2,11 +2,11 @@ import { getIssueBranch } from "@/config/dashboard";
 import type { Issue } from "@/types/github/issue";
 
 export interface BranchOption {
-  readonly branch: string;
-  readonly label: string;
+  branch: string;
+  label: string;
 }
 
-export function makeBranchOptions(issues: readonly Issue[], current: number | null): BranchOption[] {
+export function makeBranchOptions(issues: Issue[], current: number | null): BranchOption[] {
   const openNumbers = issues.filter((issue) => issue.state === "open").map((issue) => issue.number);
   const titleByNumber = new Map(issues.map((issue): [number, string] => [issue.number, issue.title]));
   const numbers: number[] = current === null || openNumbers.includes(current) ? openNumbers : [current, ...openNumbers];

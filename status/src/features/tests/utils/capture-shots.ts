@@ -8,31 +8,31 @@ const KIND_TITLE: Record<CaptureKind, string> = {
   [CaptureKind.MOBILE]: "모바일 화면",
 };
 
-export function makeShots(captures: readonly Capture[], steps: readonly TestStep[]): CaptureShot[] {
+export function makeShots(captures: Capture[], steps: TestStep[]): CaptureShot[] {
   return captures.flatMap((capture): CaptureShot[] => {
     if (capture.loaded === null || capture.loaded.size === null) {
       return [];
     }
     const step = findCaptureStep(capture.name, steps);
     const title = step?.name ?? findCaptureTitle(capture.name) ?? capture.name;
-    return [{ name: capture.name, title: title, blob: capture.loaded.blob, width: capture.loaded.size.width, height: capture.loaded.size.height, step: step }];
+    return [{ name: capture.name, title, blob: capture.loaded.blob, width: capture.loaded.size.width, height: capture.loaded.size.height, step }];
   });
 }
 
-export function groupShotsByKind(shots: readonly CaptureShot[]): CaptureGroup[] {
+export function groupShotsByKind(shots: CaptureShot[]): CaptureGroup[] {
   return [CaptureKind.WEB, CaptureKind.MOBILE]
     .map((kind): CaptureGroup => ({
-      kind: kind,
+      kind,
       title: KIND_TITLE[kind],
       shots: shots.filter((shot) => getCaptureKind(shot.width, shot.height) === kind),
     }))
     .filter((group) => group.shots.length > 0);
 }
 
-export function getOrderedShots(groups: readonly CaptureGroup[]): CaptureShot[] {
+export function getOrderedShots(groups: CaptureGroup[]): CaptureShot[] {
   return groups.flatMap((group) => group.shots);
 }
 
-export function getUnshownCaptures(captures: readonly Capture[]): Capture[] {
+export function getUnshownCaptures(captures: Capture[]): Capture[] {
   return captures.filter((capture) => !capture.isPending && (capture.loaded === null || capture.loaded.size === null));
 }

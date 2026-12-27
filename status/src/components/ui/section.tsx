@@ -3,15 +3,15 @@ import { type ReactNode, useId } from "react";
 import styles from "./section.module.css";
 
 interface SectionProps {
-  readonly title: string;
-  readonly description?: ReactNode;
-  readonly actions?: ReactNode;
-  readonly card?: boolean;
-  readonly divided?: boolean;
-  readonly headingLevel?: 3 | 4;
-  readonly id?: string;
-  readonly hideTitle?: boolean;
-  readonly children: ReactNode;
+  title: string;
+  description?: ReactNode;
+  actions?: ReactNode;
+  card?: boolean;
+  divided?: boolean;
+  headingLevel?: 3 | 4;
+  id?: string;
+  hideTitle?: boolean;
+  children: ReactNode;
 }
 
 export function Section({ title, description, actions, card = true, divided = false, headingLevel = 3, id, hideTitle = false, children }: SectionProps) {

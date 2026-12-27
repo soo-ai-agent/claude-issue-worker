@@ -5,15 +5,15 @@ import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { LogFile } from "@/types/log-file";
 
 export interface LogRow {
-  readonly key: string;
-  readonly runId: number;
-  readonly role: RoleKey;
-  readonly files: readonly LogFile[];
-  readonly run: WorkflowRun | null;
-  readonly isLatestAttempt: boolean;
-  readonly isPeriodic: boolean;
-  readonly started: string | null;
-  readonly state: LogRunState | null;
-  readonly target: LogRowTarget | null;
-  readonly issue: number | null;
+  key: string;
+  runId: number;
+  role: RoleKey;
+  files: LogFile[];
+  run: WorkflowRun | null;
+  isLatestAttempt: boolean;
+  isPeriodic: boolean;
+  started: string | null;
+  state: LogRunState | null;
+  target: LogRowTarget | null;
+  issue: number | null;
 }

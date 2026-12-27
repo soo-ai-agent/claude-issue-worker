@@ -11,8 +11,8 @@ import { getClockText, getFullTimeText } from "@/utils/time";
 import styles from "@/features/logs/components/logs.module.css";
 
 interface MetaPart {
-  readonly key: string;
-  readonly node: ReactNode;
+  key: string;
+  node: ReactNode;
 }
 
 function makeMetaParts(meta: LogMetaLineView, file: LogFile): MetaPart[] {

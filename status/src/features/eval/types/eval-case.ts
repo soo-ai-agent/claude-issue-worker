@@ -3,13 +3,13 @@ import type { EvalFailure } from "@/features/eval/types/eval-failure";
 import type { EvalGrader } from "@/features/eval/types/eval-grader";
 
 export interface EvalCase {
-  readonly name: string;
-  readonly description: string;
-  readonly tags: readonly string[];
-  readonly score: number;
-  readonly criteria: CriterionScores;
-  readonly allPassed: boolean;
-  readonly graders: readonly EvalGrader[];
-  readonly output: string;
-  readonly failures: readonly EvalFailure[];
+  name: string;
+  description: string;
+  tags: string[];
+  score: number;
+  criteria: CriterionScores;
+  allPassed: boolean;
+  graders: EvalGrader[];
+  output: string;
+  failures: EvalFailure[];
 }

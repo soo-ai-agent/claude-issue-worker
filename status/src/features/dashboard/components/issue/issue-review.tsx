@@ -3,10 +3,10 @@ import { CommentList } from "@/features/dashboard/components/comment-list";
 import { CommentSource, useIssueComments } from "@/features/dashboard/hooks/use-issue-comments";
 import { isReviewComment } from "@/features/dashboard/utils/work-rounds";
 
-export function IssueReview({ issueNumber }: { readonly issueNumber: number }) {
+export function IssueReview({ issueNumber }: { issueNumber: number }) {
   const view = useIssueComments(issueNumber, CommentSource.PULL_REQUEST, isReviewComment);
   if (view.status === "pending") {
-    return <></>;
+    return null;
   }
   const isClosed = view.issue.state === "closed";
   return (

@@ -1,1 +1,1 @@
-export type PropertyValue = string | readonly string[];
+export type PropertyValue = string | string[];

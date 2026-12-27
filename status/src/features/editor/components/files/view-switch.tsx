@@ -11,8 +11,8 @@ const VIEW_LABEL: Record<CodeView, string> = {
 };
 
 interface ViewSwitchProps {
-  readonly file: Extract<OpenFile, { readonly kind: "file" }>;
-  readonly address: FileAddress;
+  file: Extract<OpenFile, { kind: "file" }>;
+  address: FileAddress;
 }
 
 export function ViewSwitch({file, address}: ViewSwitchProps) {

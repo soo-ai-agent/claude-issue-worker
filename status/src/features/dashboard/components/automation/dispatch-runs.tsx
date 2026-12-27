@@ -7,7 +7,7 @@ import { DispatchRunRow } from "@/features/dashboard/components/automation/dispa
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import tableStyles from "@/components/ui/data-table.module.css";
 
-export function DispatchRuns({ runs }: { readonly runs: readonly WorkflowRun[] }) {
+export function DispatchRuns({ runs }: { runs: WorkflowRun[] }) {
   return (
     <Section
       title="최근 착수 실행"

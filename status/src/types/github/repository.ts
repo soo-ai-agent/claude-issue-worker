@@ -1,6 +1,6 @@
 export interface Repository {
-  readonly default_branch: string;
-  readonly full_name: string;
-  readonly private: boolean;
-  readonly permissions?: { readonly admin: boolean; readonly push: boolean };
+  default_branch: string;
+  full_name: string;
+  private: boolean;
+  permissions?: { admin: boolean; push: boolean };
 }

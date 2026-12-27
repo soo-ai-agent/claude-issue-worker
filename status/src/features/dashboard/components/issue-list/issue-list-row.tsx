@@ -14,7 +14,7 @@ import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import tableStyles from "@/components/ui/data-table.module.css";
 import styles from "./issue-list.module.css";
 
-export function IssueListRow({ row, onClose }: { readonly row: IssueRowView; readonly onClose: (issue: Issue) => void }) {
+export function IssueListRow({ row, onClose }: { row: IssueRowView; onClose: (issue: Issue) => void }) {
   const { issue, pullRequest, state } = row.card;
   return (
     <tr>

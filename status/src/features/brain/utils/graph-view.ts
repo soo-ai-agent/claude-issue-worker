@@ -24,7 +24,7 @@ export function getFolderLabel(folder: string): string {
   return folder === "" ? `${BRAIN_FOLDER}/ 바로 아래` : `${folder}/`;
 }
 
-export function getFolderColor(folders: readonly string[], folder: string): string {
+export function getFolderColor(folders: string[], folder: string): string {
   return folder === "" ? "root" : String(folders.indexOf(folder) % COLOR_COUNT);
 }
 
@@ -45,7 +45,7 @@ export function getFolderNames(graph: BrainGraph): string[] {
   return [...new Set(notes.map((note) => note.folder))].sort();
 }
 
-function sortByLinkCount(nodes: readonly GraphNode[]): GraphNode[] {
+function sortByLinkCount(nodes: GraphNode[]): GraphNode[] {
   return nodes.toSorted((left, right) => right.linkCount - left.linkCount);
 }
 
@@ -63,7 +63,7 @@ function makeLabelBox(node: GraphNode, point: Point, fontSize: number): LabelBox
   };
 }
 
-export function pickLabelledIds(graph: BrainGraph, points: ReadonlyMap<string, Point>, hubId: string | null, normalSize: number, hubSize: number): Set<string> {
+export function pickLabelledIds(graph: BrainGraph, points: Map<string, Point>, hubId: string | null, normalSize: number, hubSize: number): Set<string> {
   const boxes: LabelBox[] = [];
   for (const node of sortByLinkCount(graph.nodes).slice(0, LABEL_COUNT)) {
     const point = points.get(node.id);

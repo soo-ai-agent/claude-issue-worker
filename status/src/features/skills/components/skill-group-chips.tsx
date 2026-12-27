@@ -1,6 +1,6 @@
 import styles from "./ontology-view.module.css";
 
-export function SkillGroupChips({ groups, empty }: { groups: readonly string[]; empty: string }) {
+export function SkillGroupChips({ groups, empty }: { groups: string[]; empty: string }) {
   if (groups.length === 0) {
     return <span className={styles.muted}>{empty}</span>;
   }

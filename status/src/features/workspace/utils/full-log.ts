@@ -6,30 +6,30 @@ export enum LogKind {
 }
 
 export interface LogEntry {
-  readonly kind: LogKind;
-  readonly title: string;
-  readonly body: string;
-  readonly isError: boolean;
-  readonly isDiff: boolean;
+  kind: LogKind;
+  title: string;
+  body: string;
+  isError: boolean;
+  isDiff: boolean;
 }
 
 interface LogPart {
-  readonly type: string;
-  readonly id?: string;
-  readonly tool_use_id?: string;
-  readonly text?: string;
-  readonly name?: string;
-  readonly input?: Record<string, unknown>;
-  readonly content?: unknown;
-  readonly is_error?: boolean;
+  type: string;
+  id?: string;
+  tool_use_id?: string;
+  text?: string;
+  name?: string;
+  input?: Record<string, unknown>;
+  content?: unknown;
+  is_error?: boolean;
 }
 
 interface LogEvent {
-  readonly type: string;
-  readonly subtype?: string;
-  readonly is_error?: boolean;
-  readonly num_turns?: number;
-  readonly message?: { readonly content?: readonly LogPart[] | string };
+  type: string;
+  subtype?: string;
+  is_error?: boolean;
+  num_turns?: number;
+  message?: { content?: LogPart[] | string };
 }
 
 const TOOL_LABELS: Record<string, string> = { Edit: "Update", MultiEdit: "Update" };
@@ -59,7 +59,7 @@ function makeDiff(name: string, input: Record<string, unknown>): string {
   if (name === "Write") {
     return addLinePrefix("+ ", input.content).join("\n");
   }
-  const edits: readonly Record<string, unknown>[] = name === "MultiEdit"
+  const edits: Record<string, unknown>[] = name === "MultiEdit"
     ? (input.edits as Record<string, unknown>[] | undefined) ?? []
     : [input];
   return edits.flatMap((edit): string[] => [
@@ -78,7 +78,7 @@ function makeToolEntry(part: LogPart): LogEntry {
     title: argument === "" ? (TOOL_LABELS[name] ?? name) : `${TOOL_LABELS[name] ?? name}(${argument})`,
     body: isDiff ? makeDiff(name, input) : "",
     isError: false,
-    isDiff: isDiff,
+    isDiff,
   };
 }
 
@@ -89,7 +89,7 @@ function makeResultEntries(part: LogPart, toolName: string): LogEntry[] {
     return [];
   }
   const body = !isError && toolName === "Read" ? `Read ${text.split("\n").length} lines` : text;
-  return [{ kind: LogKind.RESULT, title: "", body: body, isError: isError, isDiff: false }];
+  return [{ kind: LogKind.RESULT, title: "", body, isError, isDiff: false }];
 }
 
 function makeEndEntry(event: LogEvent): LogEntry {
@@ -115,8 +115,8 @@ function readLogEvents(text: string): LogEvent[] {
 }
 
 interface ToolCall {
-  readonly name: string;
-  readonly entry: LogEntry;
+  name: string;
+  entry: LogEntry;
 }
 
 export function readLogEntries(text: string): LogEntry[] {
@@ -131,12 +131,12 @@ export function readLogEntries(text: string): LogEntry[] {
     if (!Array.isArray(content)) {
       continue;
     }
-    for (const part of content as readonly LogPart[]) {
+    for (const part of content as LogPart[]) {
       if (event.type === "assistant" && part.type === "text" && (part.text ?? "").trim() !== "") {
         entries.push({ kind: LogKind.SAY, title: part.text ?? "", body: "", isError: false, isDiff: false });
       } else if (event.type === "assistant" && part.type === "tool_use") {
         const entry = makeToolEntry(part);
-        toolCalls.set(part.id ?? "", { name: part.name ?? "", entry: entry });
+        toolCalls.set(part.id ?? "", { name: part.name ?? "", entry });
         entries.push(entry);
       } else if (event.type === "user" && part.type === "tool_result") {
         const call = toolCalls.get(part.tool_use_id ?? "") ?? null;

@@ -4,16 +4,16 @@ import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 
 interface SkillsGroupPickerProps {
-  readonly repo: string;
-  readonly gitRef: string;
-  readonly selected: readonly string[];
-  readonly onChange: (groups: string[]) => void;
+  repo: string;
+  gitRef: string;
+  selected: string[];
+  onChange: (groups: string[]) => void;
 }
 
 export function SkillsGroupPicker({ repo, gitRef, selected, onChange }: SkillsGroupPickerProps) {
   const picker = useSkillsGroupPicker(repo, gitRef, selected, onChange);
   if (picker.status === "hidden") {
-    return <></>;
+    return null;
   }
   if (picker.status === "error") {
     return <QueryErrorNotice error={picker.error} />;

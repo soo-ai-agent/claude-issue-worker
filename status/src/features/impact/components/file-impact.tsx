@@ -8,14 +8,14 @@ import { useFileImpact } from "@/features/impact/hooks/use-file-impact";
 import styles from "./file-impact.module.css";
 
 export interface FileImpactProps {
-  readonly pr: number | null;
-  readonly isBorrowed?: boolean;
-  readonly codeRef: string;
-  readonly paths: readonly string[];
-  readonly isDirty: boolean;
-  readonly knownPaths: ReadonlySet<string>;
-  readonly getHref: (path: string) => string;
-  readonly emptyAction?: ReactNode;
+  pr: number | null;
+  isBorrowed?: boolean;
+  codeRef: string;
+  paths: string[];
+  isDirty: boolean;
+  knownPaths: Set<string>;
+  getHref: (path: string) => string;
+  emptyAction?: ReactNode;
 }
 
 export function FileImpact({pr, isBorrowed = false, codeRef, paths, isDirty, knownPaths, getHref, emptyAction}: FileImpactProps) {
@@ -59,7 +59,7 @@ export function FileImpact({pr, isBorrowed = false, codeRef, paths, isDirty, kno
         <EmptyState
           compact
           title="저장소가 커서 영향 범위 표를 싣지 못했어요."
-          description={<>JS/TS 파일이 <span className="data">{view.scanned}</span>개예요.{isBorrowed ? <></> : " 이 PR 에서 바뀐 파일의 영향 범위는 「PR」 탭에서 볼 수 있어요."}</>}
+          description={<>JS/TS 파일이 <span className="data">{view.scanned}</span>개예요.{isBorrowed ? null : " 이 PR 에서 바뀐 파일의 영향 범위는 「PR」 탭에서 볼 수 있어요."}</>}
         />
       </div>
     );

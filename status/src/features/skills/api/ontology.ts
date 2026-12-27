@@ -15,8 +15,8 @@ const BUILD_FILES = ["build.gradle", "build.gradle.kts", "settings.gradle", "set
 const FILE_LIMIT = 10;
 
 interface TreeEntry {
-  readonly path: string;
-  readonly type: string;
+  path: string;
+  type: string;
 }
 
 async function fetchVocabulary(repo: string, ref: string): Promise<string | null> {
@@ -32,7 +32,7 @@ function countPathParts(path: string): number {
   return path.split("/").length;
 }
 
-function pickShallowFiles(paths: readonly string[], names: readonly string[]): string[] {
+function pickShallowFiles(paths: string[], names: string[]): string[] {
   return paths
     .filter((path) => names.includes(getFileName(path)) && !path.split("/").includes("node_modules"))
     .sort((left, right) => countPathParts(left) - countPathParts(right) || left.localeCompare(right))
@@ -63,7 +63,7 @@ async function fetchFilePaths(branch: string): Promise<string[]> {
   }
 }
 
-function fetchFileTexts(paths: readonly string[], branch: string): Promise<string[]> {
+function fetchFileTexts(paths: string[], branch: string): Promise<string[]> {
   return Promise.all(paths.map(async (path) => {
     const file = await fetchTextFile(path, branch);
     return file?.text ?? "";
@@ -79,7 +79,7 @@ async function fetchProjectSignals(): Promise<ProjectSignals> {
     fetchFileTexts(pickShallowFiles(paths, BUILD_FILES), branch),
   ]);
   return {
-    paths: paths,
+    paths,
     dependencies: [...new Set(manifestTexts.flatMap(readDependencyNames))],
     buildText: buildTexts.join("\n"),
   };
@@ -90,7 +90,7 @@ export function ontologyInputsOptions(repo: string, ref: string) {
     queryKey: ontologyQueryKeys.ontology(repo, ref),
     queryFn: async (): Promise<OntologyInputs> => {
       const [vocabularyText, signals] = await Promise.all([fetchVocabulary(repo, ref), fetchProjectSignals()]);
-      return { vocabularyText: vocabularyText, signals: signals };
+      return { vocabularyText, signals };
     },
     enabled: repo !== "" && ref !== "",
   });

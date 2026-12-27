@@ -10,16 +10,16 @@ import type { WorkflowRun } from "@/types/github/workflow-run";
 
 function createCommit(sha: string, message: string, date: string): Commit {
   return {
-    sha: sha,
+    sha,
     html_url: `https://example.invalid/${sha}`,
-    commit: { message: message, committer: { date: date } },
+    commit: { message, committer: { date } },
   };
 }
 
 function createComment(body: string, createdAt: string): Comment {
   return {
     id: 1,
-    body: body,
+    body,
     created_at: createdAt,
     updated_at: createdAt,
     html_url: `https://example.invalid/${createdAt}`,
@@ -56,7 +56,7 @@ test("커밋을 회차로 나누고 할 일과 짝지으며 테스터 커밋은 
   };
 
   const rounds = makeWorkRounds(createSource({
-    commits: commits, taskTexts: ["첫째", "둘째", "셋째"], pullRequestComments: comments, testRuns: [testRun], isWorkerRunning: true,
+    commits, taskTexts: ["첫째", "둘째", "셋째"], pullRequestComments: comments, testRuns: [testRun], isWorkerRunning: true,
   }));
 
   expect(rounds.map((round) => round.round)).toEqual([1, 2]);
@@ -69,7 +69,7 @@ test("커밋을 회차로 나누고 할 일과 짝지으며 테스터 커밋은 
 test("일꾼이 도는 동안 마지막 회차의 다음 할 일을 하는 중으로 표시한다", () => {
   const commits: Commit[] = [createCommit("a", "feat: 첫째\n\n할 일: 1/3", "2026-01-01T01:00:00Z")];
 
-  const rounds = makeWorkRounds(createSource({ commits: commits, taskTexts: ["첫째", "둘째", "셋째"], isWorkerRunning: true }));
+  const rounds = makeWorkRounds(createSource({ commits, taskTexts: ["첫째", "둘째", "셋째"], isWorkerRunning: true }));
 
   expect(rounds[0].tasks.map((task) => task.state)).toEqual([TaskState.DONE, TaskState.DOING, TaskState.TODO]);
 });
@@ -90,7 +90,7 @@ test("다시 착수해 새 계획이 올라오면 그 앞의 커밋은 새 할 �
     createCommit("old", "feat: 옛 계획\n\n할 일: 1/3", "2026-01-01T01:00:00Z"),
     createCommit("new", "feat: 새 계획\n\n할 일: 2/2", "2026-01-02T01:00:00Z"),
   ];
-  const rounds = makeWorkRounds(createSource({ commits: commits, taskTexts: ["첫째", "둘째"], planTime: "2026-01-02T00:00:00Z" }));
+  const rounds = makeWorkRounds(createSource({ commits, taskTexts: ["첫째", "둘째"], planTime: "2026-01-02T00:00:00Z" }));
 
   expect(rounds[0].tasks.map((task) => task.state)).toEqual([TaskState.TODO, TaskState.DONE]);
   expect(rounds[0].otherCommits.map((commit) => commit.sha)).toEqual(["old"]);
@@ -118,7 +118,7 @@ test("활동 코멘트는 숨은 표시로 실행과 짝짓고, 표시가 없으
     ...createComment(`📡 활동이에요.\n\n\u0060\u0060\u0060\u0060text\n→ Read  a.ts\n\u0060\u0060\u0060\u0060\n${run === null ? "" : `<!-- claude-run:${run} lines:41 -->\n`}`, at),
   });
   const run = (id: number, startedAt: string): WorkflowRun => ({
-    id: id, name: "", path: ".github/workflows/claude-work.yml", display_title: "", status: "in_progress",
+    id, name: "", path: ".github/workflows/claude-work.yml", display_title: "", status: "in_progress",
     conclusion: null, run_started_at: startedAt, updated_at: startedAt, html_url: "",
   });
   const work = note(1, "2026-01-01T00:00:20Z");

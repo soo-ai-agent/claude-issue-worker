@@ -6,10 +6,10 @@ import { EVAL_BRANCH } from "@/features/eval/utils/workflow";
 import styles from "./eval-board.module.css";
 
 interface CompareTrendTabProps {
-  readonly points: readonly EvalPoint[];
-  readonly history: readonly EvalPoint[];
-  readonly condition: string | null;
-  readonly sources: readonly string[];
+  points: EvalPoint[];
+  history: EvalPoint[];
+  condition: string | null;
+  sources: string[];
 }
 
 export function CompareTrendTab({ points, history, condition, sources }: CompareTrendTabProps) {

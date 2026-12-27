@@ -5,7 +5,7 @@ import type { Workflow } from "@/types/github/workflow";
 import { countUnready, makeWorkflowChecks, WorkflowState } from "./install-workflows";
 
 function makeWorkflow(file: string, state: string): Workflow {
-  return { id: 1, name: file, path: `.github/workflows/${file}`, state: state } as Workflow;
+  return { id: 1, name: file, path: `.github/workflows/${file}`, state } as Workflow;
 }
 
 describe("makeWorkflowChecks", () => {

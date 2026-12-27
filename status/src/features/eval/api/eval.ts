@@ -35,7 +35,7 @@ const PULL_FILE = /^(\d+)\.json$/;
 
 type RawPoint = Partial<EvalPoint> & Pick<EvalPoint, "sha" | "at" | "model" | "judgeModel" | "runs" | "costUsd" | "overall" | "criteria">;
 type RawCase = Partial<EvalCase> & Pick<EvalCase, "name" | "score" | "criteria" | "failures">;
-type RawSummary = RawPoint & Partial<EvalSummary> & { readonly skill: string; readonly cases: readonly RawCase[] };
+type RawSummary = RawPoint & Partial<EvalSummary> & { skill: string; cases: RawCase[] };
 
 // 예전에 쌓인 결과 파일에는 나중에 생긴 지표가 없어 빈 값을 채운다
 function makeEvalPoint(raw: RawPoint): EvalPoint {
@@ -50,13 +50,13 @@ function makeEvalPoint(raw: RawPoint): EvalPoint {
 }
 
 function makeEvalCase(raw: RawCase): EvalCase {
-  const graders: readonly EvalGrader[] = raw.graders ?? [];
+  const graders: EvalGrader[] = raw.graders ?? [];
   return {
     ...raw,
     description: raw.description ?? "",
     tags: raw.tags ?? [],
     allPassed: raw.allPassed ?? raw.failures.length === 0,
-    graders: graders,
+    graders,
     output: raw.output ?? "",
   };
 }
@@ -71,12 +71,12 @@ function makeEvalSummary(raw: RawSummary): EvalSummary {
   };
 }
 
-async function fetchEvalSkills(): Promise<readonly string[]> {
+async function fetchEvalSkills(): Promise<string[]> {
   const entries = await fetchFolder("results", EVAL_BRANCH);
   return entries.filter((entry) => entry.type === "dir").map((entry) => entry.name);
 }
 
-async function fetchEvalHistory(skill: string): Promise<readonly EvalPoint[]> {
+async function fetchEvalHistory(skill: string): Promise<EvalPoint[]> {
   const text = await fetchEvalFile(`results/${skill}/history.json`);
   return text === null ? [] : removeRepeatedCommits((JSON.parse(text) as RawPoint[]).map(makeEvalPoint));
 }
@@ -86,7 +86,7 @@ async function fetchEvalResult(skill: string, source: EvalSource): Promise<EvalS
   return text === null ? null : makeEvalSummary(JSON.parse(text));
 }
 
-async function fetchEvalPulls(skill: string): Promise<readonly number[]> {
+async function fetchEvalPulls(skill: string): Promise<number[]> {
   const entries = await fetchFolder(`results/${skill}/pr`, EVAL_BRANCH);
   return entries
     .map((entry) => PULL_FILE.exec(entry.name)?.[1])

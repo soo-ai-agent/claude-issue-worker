@@ -3,10 +3,10 @@ import type { TestsSummary } from "@/features/tests/types/tests-summary";
 import { makeTestsSummary } from "@/features/tests/utils/tests-summary";
 
 export type TestsOverviewView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "absent" }
-  | { readonly status: "success"; readonly summary: TestsSummary; readonly isRefetchError: boolean; readonly now: number };
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "absent" }
+  | { status: "success"; summary: TestsSummary; isRefetchError: boolean; now: number };
 
 export function useTestsOverview(): TestsOverviewView {
   const tests = useTestRows();

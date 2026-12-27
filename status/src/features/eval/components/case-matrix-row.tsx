@@ -6,7 +6,7 @@ import type { CaseDiff } from "@/features/eval/types/case-diff";
 import { CellChange } from "@/features/eval/types/cell-change";
 import styles from "./case-matrix.module.css";
 
-export function CaseMatrixRow({ diff, onOpen }: { readonly diff: CaseDiff; readonly onOpen: (name: string) => void }) {
+export function CaseMatrixRow({ diff, onOpen }: { diff: CaseDiff; onOpen: (name: string) => void }) {
   function open() {
     onOpen(diff.evalCase.name);
   }

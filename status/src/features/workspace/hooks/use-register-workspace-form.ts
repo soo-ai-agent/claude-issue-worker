@@ -5,14 +5,14 @@ import { findWorkspaceProblem } from "@/features/workspace/utils/workspace";
 import { makeWorkspace } from "@/features/workspace/utils/workspace-form";
 
 export interface RegisterWorkspaceForm {
-  readonly name: string;
-  readonly branch: string;
-  readonly folder: string;
-  readonly changeName: (name: string) => void;
-  readonly changeBranch: (branch: string) => void;
-  readonly changeFolder: (folder: string) => void;
-  readonly problem: string | null;
-  readonly submit: (event: FormEvent<HTMLFormElement>) => void;
+  name: string;
+  branch: string;
+  folder: string;
+  changeName: (name: string) => void;
+  changeBranch: (branch: string) => void;
+  changeFolder: (folder: string) => void;
+  problem: string | null;
+  submit: (event: FormEvent<HTMLFormElement>) => void;
 }
 
 export function useRegisterWorkspaceForm(defaultBranch: string, baseBranch: string, change: ChangeWorkspaces): RegisterWorkspaceForm {
@@ -35,5 +35,5 @@ export function useRegisterWorkspaceForm(defaultBranch: string, baseBranch: stri
     }
   }
 
-  return { name: name, branch: branch, folder: folder, changeName: setName, changeBranch: setBranch, changeFolder: setFolder, problem: problem, submit: submit };
+  return { name, branch, folder, changeName: setName, changeBranch: setBranch, changeFolder: setFolder, problem, submit };
 }

@@ -23,7 +23,7 @@ function makeEvenAngles(count: number): number[] {
   return Array.from({ length: count }, (_, index) => (FULL_CIRCLE * (index + 0.5)) / count + TOP_ANGLE);
 }
 
-export function moveAnglesApart(wantedAngles: readonly number[], minGap: number): number[] {
+export function moveAnglesApart(wantedAngles: number[], minGap: number): number[] {
   const angles: number[] = [...wantedAngles];
   for (let index = 1; index < angles.length; index += 1) {
     angles[index] = Math.max(angles[index], angles[index - 1] + minGap);
@@ -38,7 +38,7 @@ export function moveAnglesApart(wantedAngles: readonly number[], minGap: number)
   return angles;
 }
 
-function makeAnglesNearVia(files: readonly SpreadFile[], angleByPath: ReadonlyMap<string, number>, minGap: number): number[] {
+function makeAnglesNearVia(files: SpreadFile[], angleByPath: Map<string, number>, minGap: number): number[] {
   const wantedAngles = files.map((file, index) => {
     const isSibling = (other: SpreadFile): boolean => other.via === file.via;
     const middleIndex = (files.findIndex(isSibling) + files.findLastIndex(isSibling)) / 2;
@@ -47,11 +47,11 @@ function makeAnglesNearVia(files: readonly SpreadFile[], angleByPath: ReadonlyMa
   return moveAnglesApart(wantedAngles, minGap);
 }
 
-function sortByViaAngle(files: readonly SpreadFile[], angleByPath: ReadonlyMap<string, number>): SpreadFile[] {
+function sortByViaAngle(files: SpreadFile[], angleByPath: Map<string, number>): SpreadFile[] {
   return files.toSorted((left, right) => (angleByPath.get(left.via) ?? 0) - (angleByPath.get(right.via) ?? 0));
 }
 
-function makeRingLines(files: readonly SpreadFile[], dots: readonly RingDot[]): RingLine[] {
+function makeRingLines(files: SpreadFile[], dots: RingDot[]): RingLine[] {
   const dotByPath = new Map(dots.map((dot): [string, RingDot] => [dot.path, dot]));
   return files.flatMap((file): RingLine[] => {
     const from = dotByPath.get(file.via);
@@ -60,12 +60,12 @@ function makeRingLines(files: readonly SpreadFile[], dots: readonly RingDot[]): 
   });
 }
 
-function findFirstOmittedHop(files: readonly SpreadFile[], drawnFiles: readonly SpreadFile[]): OmittedHop | null {
+function findFirstOmittedHop(files: SpreadFile[], drawnFiles: SpreadFile[]): OmittedHop | null {
   if (files.length === drawnFiles.length) {
     return null;
   }
   const { hop } = files[drawnFiles.length];
-  return { hop: hop, isPartial: drawnFiles.some((file) => file.hop === hop) };
+  return { hop, isPartial: drawnFiles.some((file) => file.hop === hop) };
 }
 
 export function layoutRings(spread: Spread, maxDots: number): RingLayout {
@@ -74,7 +74,7 @@ export function layoutRings(spread: Spread, maxDots: number): RingLayout {
   const rings: Ring[] = [];
   const angleByPath = new Map<string, number>();
 
-  function placeRing(files: readonly RingFile[], ring: Ring, angles: readonly number[]) {
+  function placeRing(files: RingFile[], ring: Ring, angles: number[]) {
     files.forEach((file, index) => {
       const angle = angles[index];
       angleByPath.set(file.path, angle);
@@ -82,9 +82,9 @@ export function layoutRings(spread: Spread, maxDots: number): RingLayout {
     });
   }
 
-  const startFiles = spread.starts.map((path): RingFile => ({ path: path, test: false }));
+  const startFiles = spread.starts.map((path): RingFile => ({ path, test: false }));
   let radius = startFiles.length === 1 ? 0 : getRingRadius(startFiles.length, START_RING_RADIUS);
-  placeRing(startFiles, { hop: 0, radius: radius }, makeEvenAngles(startFiles.length));
+  placeRing(startFiles, { hop: 0, radius }, makeEvenAngles(startFiles.length));
 
   for (const { hop } of spread.hops) {
     const files = sortByViaAngle(filterFilesByHop(drawnFiles, hop), angleByPath);
@@ -92,16 +92,16 @@ export function layoutRings(spread: Spread, maxDots: number): RingLayout {
       break;
     }
     radius = getRingRadius(files.length, radius + RING_STEP);
-    const ring: Ring = { hop: hop, radius: radius };
+    const ring: Ring = { hop, radius };
     const angles = hop === 1 ? makeEvenAngles(files.length) : makeAnglesNearVia(files, angleByPath, DOT_SPACING / radius);
     placeRing(files, ring, angles);
     rings.push(ring);
   }
 
   return {
-    dots: dots,
+    dots,
     lines: makeRingLines(drawnFiles, dots),
-    rings: rings,
+    rings,
     halfSize: radius + PADDING,
     omittedCount: spread.files.length - drawnFiles.length,
     firstOmittedHop: findFirstOmittedHop(spread.files, drawnFiles),

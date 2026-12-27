@@ -50,8 +50,8 @@ function getFinderLabel(isFinding: boolean, isOff: boolean): string {
 }
 
 interface SkillsConnectCardProps {
-  readonly values: Readonly<Record<string, string>>;
-  readonly save: UseMutationResult<void, Error, Readonly<Record<string, string>>>;
+  values: Record<string, string>;
+  save: UseMutationResult<void, Error, Record<string, string>>;
 }
 
 export function SkillsConnectCard({ values, save }: SkillsConnectCardProps) {

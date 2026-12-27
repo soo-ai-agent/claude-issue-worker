@@ -12,21 +12,21 @@ export function getSettingHint(option: SetupOption, name: keyof TesterValues): s
   return "테스트가 찍은 화면 사진을 이 폴더에서 모아요";
 }
 
-export function isSameOption(option: SetupOption, values: Readonly<Record<string, string>>): boolean {
+export function isSameOption(option: SetupOption, values: Record<string, string>): boolean {
   return TESTER_SETTINGS.every(({ name }) => {
     const next = option.values[name];
     return next === undefined || isSameSetting(name, next, values[name] ?? "");
   });
 }
 
-export function findDefaultOption(advice: SetupAdvice, saved: Readonly<Record<string, string>>): SetupOption | undefined {
+export function findDefaultOption(advice: SetupAdvice, saved: Record<string, string>): SetupOption | undefined {
   if (advice.project === null) {
     return undefined;
   }
   return advice.options.find((option) => isSameOption(option, saved)) ?? advice.options[0];
 }
 
-export function getChangedValues(option: SetupOption, saved: Readonly<Record<string, string>>): Record<string, string> {
+export function getChangedValues(option: SetupOption, saved: Record<string, string>): Record<string, string> {
   const changed = Object.entries(option.values)
     .filter(([name, value]) => !isSameSetting(name as keyof TesterValues, value, saved[name] ?? ""));
   return Object.fromEntries(changed);

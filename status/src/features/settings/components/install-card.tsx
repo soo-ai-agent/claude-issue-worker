@@ -28,7 +28,7 @@ function getSummaryBadge(unreadyCount: number, hasSecret: boolean | null) {
 }
 
 interface InstallCardProps {
-  readonly restart: UseMutationResult<void, Error, void>;
+  restart: UseMutationResult<void, Error, void>;
 }
 
 export function InstallCard({ restart }: InstallCardProps) {

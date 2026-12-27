@@ -3,15 +3,15 @@ import type { HeadRef } from "@/types/github/head-ref";
 import type { Label } from "@/types/github/label";
 
 export interface PullRequest {
-  readonly number: number;
-  readonly title: string;
-  readonly state: string;
-  readonly html_url: string;
-  readonly updated_at: string;
-  readonly merged_at: string | null;
-  readonly draft: boolean;
-  readonly mergeable?: boolean | null;
-  readonly head: HeadRef;
-  readonly base: BranchRef;
-  readonly labels: readonly Label[];
+  number: number;
+  title: string;
+  state: string;
+  html_url: string;
+  updated_at: string;
+  merged_at: string | null;
+  draft: boolean;
+  mergeable?: boolean | null;
+  head: HeadRef;
+  base: BranchRef;
+  labels: Label[];
 }

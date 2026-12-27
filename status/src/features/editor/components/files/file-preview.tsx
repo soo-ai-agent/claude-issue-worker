@@ -14,11 +14,11 @@ import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
 
 interface FilePreviewProps {
-  readonly sectionRef: RefObject<HTMLElement | null>;
-  readonly view: Extract<WorkbenchView, { readonly status: "success" }>;
-  readonly detail: IssueDetail | null;
-  readonly fold: ListFold;
-  readonly parts: FilesParts;
+  sectionRef: RefObject<HTMLElement | null>;
+  view: Extract<WorkbenchView, { status: "success" }>;
+  detail: IssueDetail | null;
+  fold: ListFold;
+  parts: FilesParts;
 }
 
 export function FilePreview({sectionRef, view, detail, fold, parts}: FilePreviewProps) {
@@ -30,7 +30,7 @@ export function FilePreview({sectionRef, view, detail, fold, parts}: FilePreview
           {fold.isFolded ? "파일 목록 펴기" : "파일 목록 접기"}
         </Button>
         {view.tabs.length === 0
-          ? <></>
+          ? null
           : <OpenTabs paths={view.tabs} selectedPath={view.selectedPath} editedPaths={view.lists.editedPaths} onSelect={view.select} onClose={view.close} />}
       </div>
       {view.selectedPath === null
@@ -46,13 +46,13 @@ export function FilePreview({sectionRef, view, detail, fold, parts}: FilePreview
         : (
           <div className={styles.previewHead}>
             <h3 className={styles.path}>{view.selectedPath}</h3>
-            {view.lists.changedPaths.has(view.selectedPath) ? <span className={styles.changed}>이 이슈에서 바뀜</span> : <></>}
+            {view.lists.changedPaths.has(view.selectedPath) && <span className={styles.changed}>이 이슈에서 바뀜</span>}
             <a className={styles.external} href={getGitHubFileUrl(view.codeRef, view.selectedPath)} target="_blank" rel="noopener noreferrer">
               GitHub 에서 보기(새 탭)
             </a>
           </div>
         )}
-      {view.openFile.kind === "file" ? <ViewSwitch file={view.openFile} address={view.address} /> : <></>}
+      {view.openFile.kind === "file" && <ViewSwitch file={view.openFile} address={view.address} />}
       <OpenFileView view={view} detail={detail} parts={parts} />
     </section>
   );

@@ -8,7 +8,7 @@ export function HopFiles({group, isOpen}: { group: ImpactGroup; isOpen: boolean 
     <details className={styles.fold} open={isOpen}>
       <summary>
         <Count value={group.hop.hop} />단계 · 파일 <Count value={group.hop.files} />개
-        {isCut ? <> 중 <Count value={group.files.length} />개 표시</> : <></>}
+        {isCut && <> 중 <Count value={group.files.length} />개 표시</>}
       </summary>
       {group.files.length === 0
         ? <p className={styles.rest}>이 단계의 파일은 목록에 싣지 않았어요.</p>
@@ -17,7 +17,7 @@ export function HopFiles({group, isOpen}: { group: ImpactGroup; isOpen: boolean 
             {group.files.map((file) => (
               <li key={file.path}>
                 <code>{file.path}</code>
-                {file.test ? <span className={styles.test}>테스트</span> : <></>}
+                {file.test && <span className={styles.test}>테스트</span>}
               </li>
             ))}
           </ul>

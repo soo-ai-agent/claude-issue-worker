@@ -2,7 +2,7 @@ import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/r
 
 import { saveSettings, settingsFileOptions } from "@/lib/github/settings";
 
-export function useChangeSettings(): UseMutationResult<void, Error, Readonly<Record<string, string>>> {
+export function useChangeSettings(): UseMutationResult<void, Error, Record<string, string>> {
   const queryClient = useQueryClient();
 
   function reloadSettings() {

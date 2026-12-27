@@ -6,10 +6,10 @@ import { useGetBoard } from "@/features/editor/hooks/use-get-board";
 import { type BranchOption, makeBranchOptions } from "@/features/editor/utils/branch-options";
 
 export interface BranchPickerView {
-  readonly options: readonly BranchOption[];
-  readonly isUnknown: boolean;
-  readonly error: Error | null;
-  readonly pick: (branch: string) => void;
+  options: BranchOption[];
+  isUnknown: boolean;
+  error: Error | null;
+  pick: (branch: string) => void;
 }
 
 export function useBranchPicker(defaultBranch: string, branch: string): BranchPickerView {
@@ -25,6 +25,6 @@ export function useBranchPicker(defaultBranch: string, branch: string): BranchPi
     options: makeBranchOptions(boardQuery.data?.issues ?? [], current),
     isUnknown: branch !== defaultBranch && current === null,
     error: boardQuery.error,
-    pick: pick,
+    pick,
   };
 }

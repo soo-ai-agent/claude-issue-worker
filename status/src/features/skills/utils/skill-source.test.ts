@@ -7,7 +7,7 @@ import { VersionKind } from "@/features/skills/types/version-kind";
 const SHA = "f21d7ef0123456789abcdef0123456789abcdef0";
 
 function candidate(fullName: string): RepoCandidate {
-  return { fullName: fullName, description: "", isPrivate: false, updatedAt: "" };
+  return { fullName, description: "", isPrivate: false, updatedAt: "" };
 }
 
 test("연결된 저장소, 이름에 skill 이 든 저장소, 나머지 차례로 두고 겹친 것은 한 번만 남긴다", () => {

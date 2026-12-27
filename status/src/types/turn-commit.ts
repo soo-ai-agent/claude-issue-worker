@@ -1,4 +1,4 @@
 export interface TurnCommit {
-  readonly sha: string;
-  readonly message: string;
+  sha: string;
+  message: string;
 }

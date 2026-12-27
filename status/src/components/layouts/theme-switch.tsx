@@ -3,11 +3,11 @@ import { useTheme } from "@/stores/theme";
 import styles from "@/components/layouts/app-layout.module.css";
 
 interface ThemeOption {
-  readonly mode: ThemeMode;
-  readonly label: string;
+  mode: ThemeMode;
+  label: string;
 }
 
-const THEME_OPTIONS: readonly ThemeOption[] = [
+const THEME_OPTIONS: ThemeOption[] = [
   { mode: ThemeMode.SYSTEM, label: "시스템" },
   { mode: ThemeMode.LIGHT, label: "밝게" },
   { mode: ThemeMode.DARK, label: "어둡게" },

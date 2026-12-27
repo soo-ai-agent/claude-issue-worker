@@ -4,9 +4,9 @@ import { DraftFilter, type DraftSummary, filterDrafts, makeDraftSummaries } from
 const RECENT_DRAFT_COUNT = 5;
 
 export interface PastDraftsView {
-  readonly error: Error | null;
-  readonly drafts: readonly DraftSummary[];
-  readonly totalCount: number;
+  error: Error | null;
+  drafts: DraftSummary[];
+  totalCount: number;
 }
 
 export function usePastDrafts(currentThreadId: string): PastDraftsView {

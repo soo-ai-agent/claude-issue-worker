@@ -2,11 +2,11 @@ import { Button } from "@/components/ui/button";
 import styles from "@/features/editor/components/commit-panel.module.css";
 
 interface DraftConflictsProps {
-  readonly conflicts: readonly string[];
-  readonly isBaseMoved: boolean;
-  readonly base: string;
-  readonly codeRef: string;
-  readonly onAccept: () => void;
+  conflicts: string[];
+  isBaseMoved: boolean;
+  base: string;
+  codeRef: string;
+  onAccept: () => void;
 }
 
 export function DraftConflicts({conflicts, isBaseMoved, base, codeRef, onAccept}: DraftConflictsProps) {
@@ -33,5 +33,5 @@ export function DraftConflicts({conflicts, isBaseMoved, base, codeRef, onAccept}
       </div>
     );
   }
-  return <></>;
+  return null;
 }

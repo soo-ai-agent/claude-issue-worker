@@ -8,8 +8,8 @@ import { getRunKey } from "@/utils/log-file";
 import list from "./log-list.module.css";
 
 interface LogUnreadRowsProps {
-  readonly rowCount: number;
-  readonly files: readonly LogFile[];
+  rowCount: number;
+  files: LogFile[];
 }
 
 export function LogUnreadRows({ rowCount, files }: LogUnreadRowsProps) {

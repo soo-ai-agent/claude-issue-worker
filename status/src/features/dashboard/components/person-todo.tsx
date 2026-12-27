@@ -10,12 +10,12 @@ import type { Comment } from "@/types/github/comment";
 import styles from "./person-todo.module.css";
 
 export interface PersonTodoProps {
-  readonly guide: PersonGuide;
-  readonly issueNumber: number;
-  readonly head: ReactNode;
-  readonly reason: PersonReason | null;
-  readonly reasonComment?: Comment | null;
-  readonly children?: ReactNode;
+  guide: PersonGuide;
+  issueNumber: number;
+  head: ReactNode;
+  reason: PersonReason | null;
+  reasonComment?: Comment | null;
+  children?: ReactNode;
 }
 
 function makeWhyView(reason: PersonReason | null, reasonComment: Comment | null | undefined, issueNumber: number) {

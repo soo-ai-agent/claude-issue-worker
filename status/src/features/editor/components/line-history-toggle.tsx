@@ -4,7 +4,7 @@ import type { LineHistoryView } from "@/features/editor/types/line-history-view"
 import { getErrorMessage } from "@/lib/error-message";
 import styles from "./code-editor.module.css";
 
-function getStatusText(ranges: readonly LineHistoryRange[] | undefined): string {
+function getStatusText(ranges: LineHistoryRange[] | undefined): string {
   if (ranges === undefined) {
     return "고친 때를 읽는 중이에요.";
   }
@@ -21,17 +21,13 @@ export function LineHistoryToggle({history}: { history: LineHistoryView }) {
         <input type="checkbox" checked={history.isOn} onChange={history.onToggle} />
         줄마다 고친 때 보기
       </label>
-      {history.isOn && history.error !== null
-        ? (
+      {history.isOn && history.error !== null && (
           <p role="alert">
             줄마다 고친 때를 읽지 못했어요. {getErrorMessage(history.error)}{" "}
             <Button onClick={history.onRetry}>다시 읽기</Button>
           </p>
-        )
-        : <></>}
-      {history.isOn && history.error === null
-        ? <p role="status">{getStatusText(history.ranges)}</p>
-        : <></>}
+        )}
+      {history.isOn && history.error === null && <p role="status">{getStatusText(history.ranges)}</p>}
     </div>
   );
 }

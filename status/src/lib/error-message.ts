@@ -1,6 +1,6 @@
 import { ApiError, InputError } from "@/lib/api-error";
 
-const REFUSAL_STATUSES: readonly number[] = [405, 409, 422];
+const REFUSAL_STATUSES: number[] = [405, 409, 422];
 
 export function isRateLimit(error: Error): boolean {
   return error instanceof ApiError && (error.status === 429 || (error.status === 403 && /rate limit/i.test(error.reason)));

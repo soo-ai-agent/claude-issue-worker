@@ -6,7 +6,7 @@ import { makeDurationText } from "@/features/tests/utils/tests";
 import { getRunStatus } from "@/utils/run-status";
 import styles from "./tests.module.css";
 
-export function RunningTest({ row, now }: { readonly row: TestRow; readonly now: number }) {
+export function RunningTest({ row, now }: { row: TestRow; now: number }) {
   const jobUrl = useGetJobUrl(row.run.status === "in_progress" ? row.run.id : null);
   const status = getRunStatus(row.run);
   return (

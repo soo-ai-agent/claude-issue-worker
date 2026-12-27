@@ -6,10 +6,10 @@ import type { Comment } from "@/types/github/comment";
 import styles from "./comment-list.module.css";
 
 export interface CommentListProps {
-  readonly comments: readonly Comment[];
-  readonly emptyTitle: string;
-  readonly emptyDescription?: ReactNode;
-  readonly compactEmpty?: boolean;
+  comments: Comment[];
+  emptyTitle: string;
+  emptyDescription?: ReactNode;
+  compactEmpty?: boolean;
 }
 
 export function CommentList({ comments, emptyTitle, emptyDescription, compactEmpty }: CommentListProps) {

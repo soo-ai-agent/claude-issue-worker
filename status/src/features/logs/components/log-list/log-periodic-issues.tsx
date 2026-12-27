@@ -2,9 +2,9 @@ import list from "./log-list.module.css";
 
 const MAX_PERIODIC_ISSUES = 4;
 
-export function LogPeriodicIssues({ numbers }: { numbers: readonly number[] }) {
+export function LogPeriodicIssues({ numbers }: { numbers: number[] }) {
   if (numbers.length === 0) {
-    return <></>;
+    return null;
   }
   const rest = numbers.length - MAX_PERIODIC_ISSUES;
   return (

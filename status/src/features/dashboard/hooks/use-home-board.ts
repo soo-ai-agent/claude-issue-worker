@@ -12,22 +12,22 @@ import { ACTIVE_STAGES, makeIssueCards } from "@/features/dashboard/utils/stage"
 const RECENT_DONE_COUNT = 3;
 
 export type HomeBoardView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | {
-    readonly status: "success";
-    readonly isRefetchError: boolean;
-    readonly headline: HomeHeadline;
-    readonly lastRunParts: readonly string[] | null;
-    readonly isAutomationOn: boolean | null;
-    readonly todos: readonly PersonTodoItem[];
-    readonly stageCounts: readonly StageCount[];
-    readonly activeCards: readonly IssueCard[];
-    readonly waitingCards: readonly IssueCard[];
-    readonly doneCards: readonly IssueCard[];
+    status: "success";
+    isRefetchError: boolean;
+    headline: HomeHeadline;
+    lastRunParts: string[] | null;
+    isAutomationOn: boolean | null;
+    todos: PersonTodoItem[];
+    stageCounts: StageCount[];
+    activeCards: IssueCard[];
+    waitingCards: IssueCard[];
+    doneCards: IssueCard[];
   };
 
-function filterCardsByStage(cards: readonly IssueCard[], stages: readonly Stage[]): IssueCard[] {
+function filterCardsByStage(cards: IssueCard[], stages: Stage[]): IssueCard[] {
   return cards.filter((card) => stages.includes(card.state.stage));
 }
 
@@ -49,7 +49,7 @@ export function useHomeBoard(): HomeBoardView {
     isRefetchError: boardQuery.isRefetchError,
     headline: makeHomeHeadline(cards, isAutomationOn),
     lastRunParts: idleLine?.lastRunTexts ?? null,
-    isAutomationOn: isAutomationOn,
+    isAutomationOn,
     todos: makePersonTodoItems(filterCardsByStage(cards, [Stage.PERSON, Stage.MERGE]), personGuides),
     stageCounts: countIssuesByStage(cards),
     activeCards: filterCardsByStage(cards, ACTIVE_STAGES),

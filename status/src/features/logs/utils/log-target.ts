@@ -28,7 +28,7 @@ export function parseTargetKey(key: string | null): LogRowTarget | null {
   }
   if (key.startsWith("workspace:")) {
     const name = key.slice("workspace:".length);
-    return name === "" ? null : { kind: "workspace", name: name, thread: null };
+    return name === "" ? null : { kind: "workspace", name, thread: null };
   }
   return /^(issue|pr)#\d+$/.test(key) ? parseTarget(key) : null;
 }

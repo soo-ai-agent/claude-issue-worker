@@ -4,7 +4,7 @@ import { getCellsByKind, getRunsBefore } from "@/features/eval/utils/case-detail
 import { makeCellDetailText, makeCellTitle, getColumnLabel } from "@/features/eval/utils/cell";
 import styles from "./case-drawer.module.css";
 
-export function CaseCellList({ title, diff, kind }: { readonly title: string; readonly diff: CaseDiff; readonly kind: ColumnKind }) {
+export function CaseCellList({ title, diff, kind }: { title: string; diff: CaseDiff; kind: ColumnKind }) {
   return (
     <div>
       <h4>{title}</h4>

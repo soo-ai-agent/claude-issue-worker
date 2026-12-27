@@ -3,12 +3,12 @@ import { useState } from "react";
 import { useStartTest } from "@/features/tests/hooks/use-start-test";
 
 export interface StartTestFormView {
-  readonly pr: string;
-  readonly changePr: (pr: string) => void;
-  readonly submit: () => void;
-  readonly isStarting: boolean;
-  readonly isStarted: boolean;
-  readonly error: Error | null;
+  pr: string;
+  changePr: (pr: string) => void;
+  submit: () => void;
+  isStarting: boolean;
+  isStarted: boolean;
+  error: Error | null;
 }
 
 export function useStartTestForm(): StartTestFormView {
@@ -19,5 +19,5 @@ export function useStartTestForm(): StartTestFormView {
     start.mutate(Number(pr));
   }
 
-  return { pr: pr, changePr: setPr, submit: submit, isStarting: start.isPending, isStarted: start.isSuccess, error: start.error };
+  return { pr, changePr: setPr, submit, isStarting: start.isPending, isStarted: start.isSuccess, error: start.error };
 }

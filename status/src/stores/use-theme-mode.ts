@@ -6,8 +6,8 @@ import { ThemeMode } from "@/lib/theme";
 const THEME_KEY = "claude-dashboard-theme";
 
 export interface ThemeModeSetting {
-  readonly mode: ThemeMode;
-  readonly setMode: (mode: ThemeMode) => void;
+  mode: ThemeMode;
+  setMode: (mode: ThemeMode) => void;
 }
 
 function readThemeMode(): ThemeMode {
@@ -30,5 +30,5 @@ export function useThemeMode(): ThemeModeSetting {
     }
   }, []);
 
-  return { mode: mode, setMode: setMode };
+  return { mode, setMode };
 }

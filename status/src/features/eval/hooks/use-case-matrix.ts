@@ -8,23 +8,23 @@ import { makeFilterCounts, countGateColumns } from "@/features/eval/utils/case-f
 import { filterCases } from "@/features/eval/utils/compare";
 
 export interface CaseMatrixView {
-  readonly filter: CaseFilter;
-  readonly filterCounts: readonly FilterCount[];
-  readonly changeFilter: (filter: CaseFilter) => void;
-  readonly shownCases: readonly CaseDiff[];
-  readonly gateCount: number;
-  readonly axisCount: number;
+  filter: CaseFilter;
+  filterCounts: FilterCount[];
+  changeFilter: (filter: CaseFilter) => void;
+  shownCases: CaseDiff[];
+  gateCount: number;
+  axisCount: number;
 }
 
-export function useCaseMatrix(diffs: readonly CaseDiff[], columns: readonly MatrixColumn[]): CaseMatrixView {
+export function useCaseMatrix(diffs: CaseDiff[], columns: MatrixColumn[]): CaseMatrixView {
   const [filter, setFilter] = useState<CaseFilter>(CaseFilter.ALL);
   const gateCount = countGateColumns(columns);
   return {
-    filter: filter,
+    filter,
     filterCounts: makeFilterCounts(diffs),
     changeFilter: setFilter,
     shownCases: filterCases(diffs, filter),
-    gateCount: gateCount,
+    gateCount,
     axisCount: columns.length - gateCount,
   };
 }

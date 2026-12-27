@@ -4,10 +4,10 @@ import { CommitListEntry } from "@/features/dashboard/components/issue/commit-li
 import type { CommitGroupView } from "@/features/dashboard/types/commit-group-view";
 
 export interface CommitListGroupProps {
-  readonly issueNumber: number;
-  readonly group: CommitGroupView;
-  readonly currentSha: string | null;
-  readonly listRef: RefObject<HTMLElement | null>;
+  issueNumber: number;
+  group: CommitGroupView;
+  currentSha: string | null;
+  listRef: RefObject<HTMLElement | null>;
 }
 
 export function CommitListGroup({ issueNumber, group, currentSha, listRef }: CommitListGroupProps) {

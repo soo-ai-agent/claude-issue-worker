@@ -31,10 +31,10 @@ terms:
 const NO_SIGNALS: ProjectSignals = { paths: [], dependencies: [], buildText: "" };
 
 function skill(group: string, name: string, head: string = ""): OntologySkill {
-  return { group: group, name: name, path: `skills/${group}/${name}`, description: "", text: `---\nname: ${name}\n${head}---\nbody` };
+  return { group, name, path: `skills/${group}/${name}`, description: "", text: `---\nname: ${name}\n${head}---\nbody` };
 }
 
-function ids(matches: readonly TermMatch[]): string[] {
+function ids(matches: TermMatch[]): string[] {
   return matches.map((match) => match.termId);
 }
 

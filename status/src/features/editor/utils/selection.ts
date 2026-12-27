@@ -3,8 +3,8 @@ import type { EditorState, Text } from "@codemirror/state";
 import type { LineRange } from "@/utils/line-range";
 
 export interface Cursor {
-  readonly line: number;
-  readonly column: number;
+  line: number;
+  column: number;
 }
 
 export function getCursor(state: EditorState): Cursor {

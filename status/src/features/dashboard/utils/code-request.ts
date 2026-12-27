@@ -27,10 +27,10 @@ const RANGE_LINE = /^- 줄: (\d+)(?:~(\d+))?$/;
 const FENCE_LINE = /^`{4,}$/;
 
 export interface CodeRow {
-  readonly shownText: string;
-  readonly code: string;
-  readonly lineNumber: number | null;
-  readonly kind: "add" | "del" | "hunk" | "ctx";
+  shownText: string;
+  code: string;
+  lineNumber: number | null;
+  kind: "add" | "del" | "hunk" | "ctx";
 }
 
 export function readPatchRows(patch: string): CodeRow[] {
@@ -42,7 +42,7 @@ export function readPatchRows(patch: string): CodeRow[] {
       nextLineNumber = Number(HUNK_START_LINE.exec(text)?.[1] ?? 0);
     }
     const isInFile = (kind === "add" || kind === "ctx") && !text.startsWith("\\");
-    rows.push({ shownText: text, code: text.slice(1), lineNumber: isInFile ? nextLineNumber : null, kind: kind });
+    rows.push({ shownText: text, code: text.slice(1), lineNumber: isInFile ? nextLineNumber : null, kind });
     if (isInFile) {
       nextLineNumber += 1;
     }
@@ -57,7 +57,7 @@ export function getPickedRange(current: LineRange | null, line: number, isShiftP
   return { start: Math.min(current.start, line), end: Math.max(current.start, line) };
 }
 
-export function getCodeInRange(rows: readonly CodeRow[], range: LineRange): string[] {
+export function getCodeInRange(rows: CodeRow[], range: LineRange): string[] {
   const code: string[] = [];
   let previousLineNumber: number | null = null;
   for (const row of rows) {
@@ -74,8 +74,8 @@ export function getCodeInRange(rows: readonly CodeRow[], range: LineRange): stri
 }
 
 export interface ShortCode {
-  readonly lines: readonly string[];
-  readonly removedLineCount: number;
+  lines: string[];
+  removedLineCount: number;
 }
 
 // 이모지는 글자 두 칸을 써서 가운데를 자르면 깨진다.
@@ -88,13 +88,13 @@ function cutLongLine(line: string): string {
   return line.length > CODE_LINE_MAX_LENGTH ? `${cutText(line, CODE_LINE_MAX_LENGTH)}…` : line;
 }
 
-function keepBothEnds(lines: readonly string[], keptCount: number, gapLines: readonly string[]): string[] {
+function keepBothEnds(lines: string[], keptCount: number, gapLines: string[]): string[] {
   const front = lines.slice(0, Math.ceil(keptCount / 2));
   const back = lines.slice(lines.length - Math.floor(keptCount / 2));
   return [...front, ...gapLines, ...back];
 }
 
-export function makeShortCode(lines: readonly string[], maxLength: number = SHORT_CODE_MAX_LENGTH): ShortCode {
+export function makeShortCode(lines: string[], maxLength: number = SHORT_CODE_MAX_LENGTH): ShortCode {
   const cutLines = lines.map(cutLongLine);
   let keptCount = Math.min(cutLines.length, SHORT_CODE_MAX_LINES);
   while (keptCount > 1 && keepBothEnds(cutLines, keptCount, []).join("\n").length > maxLength) {
@@ -106,7 +106,7 @@ export function makeShortCode(lines: readonly string[], maxLength: number = SHOR
   }
   return {
     lines: keepBothEnds(cutLines, keptCount, [`⋯ (가운데 ${removedLineCount}줄 줄임) ⋯`]),
-    removedLineCount: removedLineCount,
+    removedLineCount,
   };
 }
 
@@ -128,11 +128,11 @@ function makeInlineCode(text: string): string {
 }
 
 export interface CodeRequest {
-  readonly path: string;
-  readonly range: LineRange;
-  readonly baseCommit: string;
-  readonly codeLines: readonly string[];
-  readonly text: string;
+  path: string;
+  range: LineRange;
+  baseCommit: string;
+  codeLines: string[];
+  text: string;
 }
 
 export function buildCodeRequest(request: CodeRequest): string {
@@ -169,21 +169,21 @@ export function buildCodeRequest(request: CodeRequest): string {
 }
 
 export interface SentCodeRequest {
-  readonly path: string;
-  readonly range: LineRange;
-  readonly text: string;
-  readonly createdAt: string;
-  readonly url: string;
-  readonly hasStartAfter: boolean;
+  path: string;
+  range: LineRange;
+  text: string;
+  createdAt: string;
+  url: string;
+  hasStartAfter: boolean;
 }
 
 interface ParsedCodeRequest {
-  readonly path: string;
-  readonly range: LineRange;
-  readonly text: string;
+  path: string;
+  range: LineRange;
+  text: string;
 }
 
-function findTextStart(lines: readonly string[]): number {
+function findTextStart(lines: string[]): number {
   const fenceStart = lines.findIndex((line) => FENCE_LINE.test(line));
   if (fenceStart === -1) {
     return -1;
@@ -211,13 +211,13 @@ export function parseCodeRequest(body: string): ParsedCodeRequest | null {
   if (start < 1 || start > end) {
     return null;
   }
-  return { path: path, range: { start: start, end: end }, text: lines.slice(textStart + 1).join("\n").trim() };
+  return { path, range: { start, end }, text: lines.slice(textStart + 1).join("\n").trim() };
 }
 
 // 저장소를 고칠 수 없는 사람이 같은 모양으로 쓴 코멘트를 거른다. 엔진도 이런 코멘트는 읽지 않는다.
 const TRUSTED_ASSOCIATIONS = ["OWNER", "MEMBER", "COLLABORATOR"];
 
-export function getSentCodeRequests(comments: readonly Comment[]): SentCodeRequest[] {
+export function getSentCodeRequests(comments: Comment[]): SentCodeRequest[] {
   const requests: SentCodeRequest[] = [];
   comments.forEach((comment, index) => {
     const parsed = parseCodeRequest(comment.body);

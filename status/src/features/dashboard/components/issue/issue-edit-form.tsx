@@ -12,7 +12,7 @@ import type { Issue } from "@/types/github/issue";
 import styles from "@/components/ui/form.module.css";
 import noteStyles from "./issue-edit.module.css";
 
-export function IssueEditForm({ issue }: { readonly issue: Issue }) {
+export function IssueEditForm({ issue }: { issue: Issue }) {
   const form = useIssueEditForm(issue);
   const isClosed = issue.state === "closed";
   const isSentToClaude = issue.labels.some((label) => label.name === EngineLabel.SENT);

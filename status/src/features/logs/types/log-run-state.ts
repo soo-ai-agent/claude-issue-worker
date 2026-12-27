@@ -1,4 +1,4 @@
 export interface LogRunState {
-  readonly status: string;
-  readonly conclusion: string | null;
+  status: string;
+  conclusion: string | null;
 }

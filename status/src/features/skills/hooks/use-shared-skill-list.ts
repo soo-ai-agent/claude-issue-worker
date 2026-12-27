@@ -8,16 +8,16 @@ import type { SkillsUnavailableView } from "@/features/skills/types/skills-unava
 import { filterSkills, groupSkills, type SkillGroup } from "@/features/skills/utils/shared-skills";
 
 export interface SharedSkillListData {
-  readonly status: "success";
-  readonly repo: string;
-  readonly readRef: string;
-  readonly canWrite: boolean;
-  readonly skillCount: number;
-  readonly filter: string;
-  readonly changeFilter: (filter: string) => void;
-  readonly isSearching: boolean;
-  readonly groups: readonly SkillGroup<SharedSkill>[];
-  readonly localNames: ReadonlySet<string>;
+  status: "success";
+  repo: string;
+  readRef: string;
+  canWrite: boolean;
+  skillCount: number;
+  filter: string;
+  changeFilter: (filter: string) => void;
+  isSearching: boolean;
+  groups: SkillGroup<SharedSkill>[];
+  localNames: Set<string>;
 }
 
 export type SharedSkillListView = SkillsUnavailableView | SharedSkillListData;
@@ -38,7 +38,7 @@ export function useSharedSkillList(): SharedSkillListView {
     readRef: skills.connected.readRef,
     canWrite: skills.connected.canWrite,
     skillCount: skills.connected.skills.length,
-    filter: filter,
+    filter,
     changeFilter: setFilter,
     isSearching: filter.trim() !== "",
     groups: groupSkills(filterSkills(skills.connected.skills, filter)),

@@ -12,13 +12,13 @@ const PRIVATE_NOTICE = "비공개 저장소예요. 작업 저장소의 Actions S
   + "CLAUDE_SKILLS_TOKEN 으로 넣어야 엔진이 스킬을 받아요. 없으면 다음 실행부터 일꾼, 테스터, 리뷰어가 멈춰요.";
 
 interface SkillsRepositoryCheckProps {
-  readonly repo: string;
-  readonly gitRef: string;
-  readonly savedRef: string;
-  readonly onRefChange: (ref: string) => void;
-  readonly groups: readonly string[];
-  readonly onGroupsChange: (groups: string[]) => void;
-  readonly onCreated: () => void;
+  repo: string;
+  gitRef: string;
+  savedRef: string;
+  onRefChange: (ref: string) => void;
+  groups: string[];
+  onGroupsChange: (groups: string[]) => void;
+  onCreated: () => void;
 }
 
 export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, groups, onGroupsChange, onCreated }: SkillsRepositoryCheckProps) {
@@ -30,7 +30,7 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
   }
 
   if (check.status === "pending") {
-    return <></>;
+    return null;
   }
   if (check.status === "error") {
     return <QueryErrorNotice error={check.error} />;

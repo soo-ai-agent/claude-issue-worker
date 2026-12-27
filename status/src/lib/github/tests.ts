@@ -27,16 +27,16 @@ const SOURCES_AT_ONCE = 5;
 
 export const testQueryKeys = {
   runs: ["test-runs"] as const,
-  comments: (prs: readonly number[]): readonly ["test-comments", ...number[]] => ["test-comments", ...prs] as const,
-  result: (pr: number): readonly ["test-result", number] => ["test-result", pr] as const,
-  file: (pr: number, uploadedAt: string, name: string): readonly ["test-file", number, string, string] => ["test-file", pr, uploadedAt, name] as const,
-  capture: (pr: number, uploadedAt: string, name: string): readonly ["test-capture", number, string, string] => ["test-capture", pr, uploadedAt, name] as const,
-  impact: (pr: number): readonly ["test-impact", number] => ["test-impact", pr] as const,
-  graph: (pr: number): readonly ["test-graph", number] => ["test-graph", pr] as const,
+  comments: (prs: number[]): ["test-comments", ...number[]] => ["test-comments", ...prs] as const,
+  result: (pr: number): ["test-result", number] => ["test-result", pr] as const,
+  file: (pr: number, uploadedAt: string, name: string): ["test-file", number, string, string] => ["test-file", pr, uploadedAt, name] as const,
+  capture: (pr: number, uploadedAt: string, name: string): ["test-capture", number, string, string] => ["test-capture", pr, uploadedAt, name] as const,
+  impact: (pr: number): ["test-impact", number] => ["test-impact", pr] as const,
+  graph: (pr: number): ["test-graph", number] => ["test-graph", pr] as const,
   latestPr: ["test-latest-pr"] as const,
   survey: ["test-survey"] as const,
-  catalogFiles: (paths: readonly string[]): readonly ["test-catalog-files", ...string[]] => ["test-catalog-files", ...paths] as const,
-  catalogSteps: (pr: number): readonly ["test-catalog-steps", number] => ["test-catalog-steps", pr] as const,
+  catalogFiles: (paths: string[]): ["test-catalog-files", ...string[]] => ["test-catalog-files", ...paths] as const,
+  catalogSteps: (pr: number): ["test-catalog-steps", number] => ["test-catalog-steps", pr] as const,
 };
 
 export async function fetchRepoSurvey(): Promise<RepoSurvey | null> {
@@ -48,15 +48,15 @@ export async function fetchRepoSurvey(): Promise<RepoSurvey | null> {
   const paths = files.map((file) => file.path);
   const manifestPath = findManifestPath(paths);
   const manifest = manifestPath === null ? null : await fetchTextFile(manifestPath, null);
-  return { paths: paths, manifest: manifest === null ? null : manifest.text };
+  return { paths, manifest: manifest === null ? null : manifest.text };
 }
 
-async function fetchTestRuns(): Promise<readonly WorkflowRun[] | null> {
+async function fetchTestRuns(): Promise<WorkflowRun[] | null> {
   const list = await getOrNull(api.get<WorkflowRunList>(`${TEST_WORKFLOW_PATH}/runs?per_page=${RUN_COUNT}`), [404]);
   return list === null ? null : list.workflow_runs;
 }
 
-async function fetchTestComments(prs: readonly number[]): Promise<ReadonlyMap<number, readonly Comment[]>> {
+async function fetchTestComments(prs: number[]): Promise<Map<number, Comment[]>> {
   const lists = await Promise.all(prs.map((pr) => fetchComments(pr)));
   return new Map(prs.map((pr, index): [number, Comment[]] => [pr, lists[index].filter(isTestComment)]));
 }
@@ -79,7 +79,7 @@ export function fetchTestGraph(pr: number): Promise<string | null> {
   return getOrNull(fetchRawText(getResultPath(pr, "graph.json"), RESULT_BRANCH), [404]);
 }
 
-export function findLatestPr(names: readonly string[]): number | null {
+export function findLatestPr(names: string[]): number | null {
   const numbers = names.flatMap((name): number[] => {
     const match = PR_FOLDER_NAME.exec(name);
     return match === null ? [] : [Number(match[1])];
@@ -95,7 +95,7 @@ export async function fetchLatestTestedPr(): Promise<number | null> {
 
 type FileResult = PromiseSettledResult<FileContent>;
 
-async function fetchFileResults(paths: readonly string[]): Promise<FileResult[]> {
+async function fetchFileResults(paths: string[]): Promise<FileResult[]> {
   const results: FileResult[] = [];
   for (let start = 0; start < paths.length; start += SOURCES_AT_ONCE) {
     const requests = paths.slice(start, start + SOURCES_AT_ONCE)
@@ -117,14 +117,14 @@ function readResultText(result: FileResult): string | null {
   return isTooBig ? null : readBase64Text(result.value.content);
 }
 
-async function fetchTestSources(paths: readonly string[]): Promise<(readonly [string, string | null])[]> {
+async function fetchTestSources(paths: string[]): Promise<([string, string | null])[]> {
   const results = await fetchFileResults(paths);
   const texts = results.map(readResultText);
   const lastFailure = results.findLast(isFailure) ?? null;
   if (lastFailure !== null && texts.every((text) => text === null)) {
     throw lastFailure.reason;
   }
-  return paths.map((path, index): readonly [string, string | null] => [path, texts[index]]);
+  return paths.map((path, index): [string, string | null] => [path, texts[index]]);
 }
 
 export function fetchCapture(pr: number, name: string): Promise<Blob> {
@@ -145,7 +145,7 @@ export function testRunsOptions() {
   });
 }
 
-export function testCommentsOptions(prs: readonly number[]) {
+export function testCommentsOptions(prs: number[]) {
   return queryOptions({
     queryKey: testQueryKeys.comments(prs),
     queryFn: () => fetchTestComments(prs),
@@ -176,7 +176,7 @@ export function repoSurveyOptions() {
   return queryOptions({ queryKey: testQueryKeys.survey, queryFn: fetchRepoSurvey, staleTime: STALE_MS.repoSurvey });
 }
 
-export function testSourcesOptions(paths: readonly string[]) {
+export function testSourcesOptions(paths: string[]) {
   return queryOptions({
     queryKey: testQueryKeys.catalogFiles(paths),
     queryFn: () => fetchTestSources(paths),

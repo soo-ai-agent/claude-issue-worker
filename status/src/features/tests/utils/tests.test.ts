@@ -13,7 +13,7 @@ function makeRun(over: Partial<WorkflowRun>): WorkflowRun {
 }
 
 function makeComment(body: string, created_at: string): Comment {
-  return { id: 1, body: body, created_at: created_at } as Comment;
+  return { id: 1, body, created_at } as Comment;
 }
 
 describe("tests", () => {

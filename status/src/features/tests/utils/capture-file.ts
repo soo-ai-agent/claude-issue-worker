@@ -16,13 +16,13 @@ const FILE_TYPE: Record<string, string> = {
 
 export async function readCapture(raw: Blob, name: string): Promise<LoadedCapture> {
   const type = FILE_TYPE[name.split(".").at(-1)?.toLowerCase() ?? ""];
-  const blob = type === undefined ? raw : new Blob([raw], { type: type });
+  const blob = type === undefined ? raw : new Blob([raw], { type });
   try {
     const bitmap = await createImageBitmap(blob);
     const size: ImageSize = { width: bitmap.width, height: bitmap.height };
     bitmap.close();
-    return { blob: blob, size: size };
+    return { blob, size };
   } catch {
-    return { blob: blob, size: null };
+    return { blob, size: null };
   }
 }

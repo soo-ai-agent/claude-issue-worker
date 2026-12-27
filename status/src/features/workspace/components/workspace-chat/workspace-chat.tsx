@@ -23,11 +23,9 @@ export function WorkspaceChat({workspace}: { workspace: Workspace }) {
       <ThreadList threads={view.threads} threadId={view.threadId} onSelect={view.selectThread} onStart={view.startThread} />
       <section className={styles.conversation} aria-label="대화">
         <RefetchFailure isRefetchError={view.isRefetchError} />
-        {view.isNewThread
-          ? <EmptyState title="새 대화예요." description="아래 칸에 할 일을 적어 보내 주세요." />
-          : <></>}
+        {view.isNewThread && <EmptyState title="새 대화예요." description="아래 칸에 할 일을 적어 보내 주세요." />}
         {view.turnRows.length === 0
-          ? <></>
+          ? null
           : (
             <ol className={styles.turns}>
               {view.turnRows.map((row) => (
@@ -40,7 +38,7 @@ export function WorkspaceChat({workspace}: { workspace: Workspace }) {
             보낸 요청 하나가 대화를 남기지 못하고 끝났어요 ({getRunStatus(run).label}). <a href={run.html_url}>GitHub 에서 보기</a>
           </p>
         ))}
-        {view.isQueuedHere ? <p className={styles.empty}>보냈어요. 실행이 시작되면 요청이 여기에 보여요.</p> : <></>}
+        {view.isQueuedHere && <p className={styles.empty}>보냈어요. 실행이 시작되면 요청이 여기에 보여요.</p>}
         <ChatComposer workspace={workspace} threadId={view.threadId} busy={view.busy} isWaitingForRun={view.isWaitingForRun} onSent={view.markSent} />
       </section>
     </div>

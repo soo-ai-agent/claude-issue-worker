@@ -22,9 +22,9 @@ const REMOTE_PATTERN = /^remote:\s*(.*)$/;
 export const URL_LINE_PATTERN = /^https?:\/\/\S+$/;
 
 export interface SectionTitle {
-  readonly stage: string | null;
-  readonly title: string;
-  readonly errorCount: number;
+  stage: string | null;
+  title: string;
+  errorCount: number;
 }
 
 export function makeSectionTitle(section: LogSection): SectionTitle {
@@ -36,7 +36,7 @@ export function makeSectionTitle(section: LogSection): SectionTitle {
   };
 }
 
-export function removeRemoteNotices(lines: readonly LogLine[]): LogLine[] {
+export function removeRemoteNotices(lines: LogLine[]): LogLine[] {
   return lines.flatMap((line): LogLine[] => {
     const remoteText = REMOTE_PATTERN.exec(line.text)?.[1].trim() ?? null;
     if (remoteText === null) {
@@ -84,13 +84,13 @@ enum BlockKind {
 
 interface OpenSection {
   title: string;
-  readonly lines: LogLine[];
+  lines: LogLine[];
   blockKind: BlockKind;
 }
 
 function makeHeadingSection(line: LogLine): OpenSection {
   const title = line.text.slice(SECTION_START.length).trim();
-  return { title: title, lines: [line], blockKind: STAGE_PATTERN.test(title) ? BlockKind.STAGE : BlockKind.NAMED };
+  return { title, lines: [line], blockKind: STAGE_PATTERN.test(title) ? BlockKind.STAGE : BlockKind.NAMED };
 }
 
 function makeOutputSection(line: LogLine, lineKind: LineKind): OpenSection {
@@ -142,7 +142,7 @@ function addOutputLine(sections: OpenSection[], line: LogLine, lineKind: LineKin
   sections.push(next);
 }
 
-export function splitSections(lines: readonly LogLine[]): LogSection[] {
+export function splitSections(lines: LogLine[]): LogSection[] {
   const sections: OpenSection[] = [];
   let callCount = 0;
   for (const line of lines) {
@@ -167,7 +167,7 @@ export function splitSections(lines: readonly LogLine[]): LogSection[] {
   return sections.map((section): LogSection => ({ title: section.title, lines: section.lines }));
 }
 
-export function pickLastSections(sections: readonly LogSection[], max: number): LogSection[] {
+export function pickLastSections(sections: LogSection[], max: number): LogSection[] {
   const picked: LogSection[] = [];
   let roomCount = max;
   for (const section of sections.toReversed()) {

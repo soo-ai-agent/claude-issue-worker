@@ -5,7 +5,7 @@ import { TONE_BY_LABEL } from "@/features/dashboard/utils/label-tone";
 import { getRoleName } from "@/features/dashboard/utils/role-name";
 import styles from "./how.module.css";
 
-export function RoleHandoff({ handoff }: { readonly handoff: Handoff }) {
+export function RoleHandoff({ handoff }: { handoff: Handoff }) {
   return (
     <li className={styles.handoff}>
       <CodeText text={handoff.when} />

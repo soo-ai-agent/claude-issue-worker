@@ -1,4 +1,4 @@
 export interface SkillFileChange {
-  readonly filename: string;
-  readonly status: string;
+  filename: string;
+  status: string;
 }

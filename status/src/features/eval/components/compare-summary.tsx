@@ -10,13 +10,13 @@ import { StatusTone } from "@/types/status-tone";
 import styles from "./eval-board.module.css";
 
 interface CompareSummaryProps {
-  readonly skill: string;
-  readonly candidate: EvalSummary;
-  readonly candidateSource: EvalSource;
-  readonly baseline: EvalSummary | null;
-  readonly baselineSource: EvalSource | null;
-  readonly comparison: Comparison;
-  readonly casesTabTo: string | null;
+  skill: string;
+  candidate: EvalSummary;
+  candidateSource: EvalSource;
+  baseline: EvalSummary | null;
+  baselineSource: EvalSource | null;
+  comparison: Comparison;
+  casesTabTo: string | null;
 }
 
 export function CompareSummary({ skill, candidate, candidateSource, baseline, baselineSource, comparison, casesTabTo }: CompareSummaryProps) {

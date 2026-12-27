@@ -7,18 +7,18 @@ import { type SettingRow, makeSettingRows } from "@/features/settings/utils/sett
 import type { QuickSetupForm } from "@/types/quick-setup-form";
 
 export interface SettingsFieldsView {
-  readonly rows: readonly SettingRow[];
-  readonly changedCount: number;
-  readonly change: (name: string, value: string) => void;
-  readonly reset: () => void;
-  readonly canSave: boolean;
-  readonly submit: () => void;
-  readonly isSaved: boolean;
-  readonly saveError: Error | null;
-  readonly quickSetupForm: QuickSetupForm;
+  rows: SettingRow[];
+  changedCount: number;
+  change: (name: string, value: string) => void;
+  reset: () => void;
+  canSave: boolean;
+  submit: () => void;
+  isSaved: boolean;
+  saveError: Error | null;
+  quickSetupForm: QuickSetupForm;
 }
 
-export function useSettingsFields(fields: readonly SettingField[], values: Readonly<Record<string, string>>): SettingsFieldsView {
+export function useSettingsFields(fields: SettingField[], values: Record<string, string>): SettingsFieldsView {
   const [edited, setEdited] = useState<Record<string, string>>({});
   const save = useChangeSettings();
   const changes = getChangedSettings(edited, values);
@@ -30,7 +30,7 @@ export function useSettingsFields(fields: readonly SettingField[], values: Reado
     setEdited({ ...edited, [name]: value });
   }
 
-  function fill(filled: Readonly<Record<string, string>>) {
+  function fill(filled: Record<string, string>) {
     setEdited({ ...edited, ...filled });
   }
 
@@ -46,12 +46,12 @@ export function useSettingsFields(fields: readonly SettingField[], values: Reado
   }
 
   return {
-    rows: rows,
-    changedCount: changedCount,
-    change: change,
-    reset: reset,
-    canSave: canSave,
-    submit: submit,
+    rows,
+    changedCount,
+    change,
+    reset,
+    canSave,
+    submit,
     isSaved: save.isSuccess,
     saveError: save.error,
     quickSetupForm: {

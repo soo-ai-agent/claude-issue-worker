@@ -11,7 +11,7 @@ function addCount(label: string, count: number): string {
 
 export function IssuesHeader() {
   const view = useIssuesHeader();
-  const menu: readonly SubMenuItem[] = [
+  const menu: SubMenuItem[] = [
     { to: ISSUES_PATH, label: "목록" },
     { to: ISSUES_FLOW_PATH, label: "단계별 흐름", isActive: (pathname) => pathname.startsWith(ISSUES_FLOW_PATH) },
     { to: ISSUES_PERSON_PATH, label: addCount("사람 확인 필요", view.personCount) },

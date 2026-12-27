@@ -7,30 +7,30 @@ import type { Point } from "@/types/point";
 const ARROW_GAP = 1;
 
 export interface OntologyLine {
-  readonly edge: OntologyGraphEdge;
-  readonly start: Point;
-  readonly end: Point;
+  edge: OntologyGraphEdge;
+  start: Point;
+  end: Point;
 }
 
 export interface OntologyDot {
-  readonly node: OntologyGraphNode;
-  readonly point: Point;
-  readonly radius: number;
-  readonly labelY: number;
+  node: OntologyGraphNode;
+  point: Point;
+  radius: number;
+  labelY: number;
 }
 
 export interface OntologyDrawing {
-  readonly lines: readonly OntologyLine[];
-  readonly dots: readonly OntologyDot[];
-  readonly width: number;
-  readonly height: number;
+  lines: OntologyLine[];
+  dots: OntologyDot[];
+  width: number;
+  height: number;
 }
 
 export interface OntologyTermRow {
-  readonly term: Term;
-  readonly parentLabels: readonly string[];
-  readonly skills: readonly SkillNode[];
-  readonly isInProject: boolean;
+  term: Term;
+  parentLabels: string[];
+  skills: SkillNode[];
+  isInProject: boolean;
 }
 
 function getNodeRadius(node: OntologyGraphNode): number {
@@ -59,21 +59,21 @@ export function makeOntologyDrawing(graph: OntologyGraphData, layout: OntologyLa
       if (start === null || target === null || targetNode === null) {
         return [];
       }
-      return [{ edge: edge, start: start, end: getLineEnd(edge, start, target, targetNode) }];
+      return [{ edge, start, end: getLineEnd(edge, start, target, targetNode) }];
     }),
     dots: graph.nodes.flatMap((node): OntologyDot[] => {
       const point = layout.points.get(node.id) ?? null;
-      return point === null ? [] : [{ node: node, point: point, radius: getNodeRadius(node), labelY: layout.labelY.get(node.id) ?? point.y }];
+      return point === null ? [] : [{ node, point, radius: getNodeRadius(node), labelY: layout.labelY.get(node.id) ?? point.y }];
     }),
     width: layout.width,
     height: layout.height,
   };
 }
 
-export function makeOntologyTermRows(vocabulary: Vocabulary, skills: readonly SkillNode[], projectTermIds: ReadonlySet<string>): OntologyTermRow[] {
+export function makeOntologyTermRows(vocabulary: Vocabulary, skills: SkillNode[], projectTermIds: Set<string>): OntologyTermRow[] {
   const labelById = new Map(vocabulary.terms.map((term): [string, string] => [term.id, term.label]));
   return vocabulary.terms.map((term): OntologyTermRow => ({
-    term: term,
+    term,
     parentLabels: [...new Set(term.parentIds)].map((id) => labelById.get(id) ?? id),
     skills: skills.filter((skill) => skill.appliesTo.includes(term.id)),
     isInProject: projectTermIds.has(term.id),

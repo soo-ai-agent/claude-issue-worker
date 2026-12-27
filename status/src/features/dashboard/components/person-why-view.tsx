@@ -5,7 +5,7 @@ import { getIssuePath } from "@/config/paths";
 import type { PersonReason } from "@/features/dashboard/utils/person-why";
 import styles from "@/features/dashboard/components/person-todo.module.css";
 
-export function PersonWhyView({ reason, issueNumber }: { readonly reason: PersonReason; readonly issueNumber: number }) {
+export function PersonWhyView({ reason, issueNumber }: { reason: PersonReason; issueNumber: number }) {
   return (
     <div className={styles.why}>
       {reason.text === null ? null : <p className={styles.whyText}><MarkdownView text={reason.text} inline /></p>}

@@ -2,8 +2,8 @@ import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
 import { StatusTone } from "@/types/status-tone";
 
 export interface CoverageBadge {
-  readonly tone: StatusTone;
-  readonly label: string;
+  tone: StatusTone;
+  label: string;
 }
 
 export const COVERAGE_BADGE: Record<ImpactCoverage, CoverageBadge> = {

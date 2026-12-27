@@ -15,10 +15,10 @@ function getActivityLabel(comment: Comment): string {
   return match === null ? "활동" : `${match[1]} 활동`;
 }
 
-export function IssueActivity({ issueNumber }: { readonly issueNumber: number }) {
+export function IssueActivity({ issueNumber }: { issueNumber: number }) {
   const view = useIssueActivity(issueNumber);
   if (view.status === "pending") {
-    return <></>;
+    return null;
   }
   return (
     <Section card={false} divided title="활동 기록" description="최근 것부터 보여요.">

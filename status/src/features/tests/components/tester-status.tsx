@@ -7,7 +7,7 @@ import { TEST_WORKFLOW_URL } from "@/features/tests/utils/tester-status";
 import { StatusTone } from "@/types/status-tone";
 import styles from "./tests.module.css";
 
-function makeMissingText(missing: readonly string[]): string {
+function makeMissingText(missing: string[]): string {
   const particle = missing.at(-1) === "테스트 경로" ? "가" : "이";
   return `${missing.join("과 ")}${particle} 비어 있어요. 아래 「빠른 설정」으로 채울 수 있어요.`;
 }
@@ -26,7 +26,7 @@ function makeWorkflowGuide(hasMissing: boolean) {
   );
 }
 
-function makeReason(missing: readonly string[], hasNoWorkflow: boolean) {
+function makeReason(missing: string[], hasNoWorkflow: boolean) {
   if (hasNoWorkflow) {
     return makeWorkflowGuide(missing.length > 0);
   }
@@ -36,7 +36,7 @@ function makeReason(missing: readonly string[], hasNoWorkflow: boolean) {
 export function TesterStatus() {
   const tester = useTesterStatus();
   if (tester.status === "hidden") {
-    return <></>;
+    return null;
   }
   const isOn = tester.missing.length === 0 && !tester.hasNoWorkflow;
   return (

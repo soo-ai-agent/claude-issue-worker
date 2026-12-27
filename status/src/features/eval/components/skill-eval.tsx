@@ -6,7 +6,7 @@ import { SourcePicker } from "@/features/eval/components/source-picker";
 import { useSkillEval } from "@/features/eval/hooks/use-skill-eval";
 import styles from "./eval-board.module.css";
 
-export function SkillEval({ skill }: { readonly skill: string }) {
+export function SkillEval({ skill }: { skill: string }) {
   const view = useSkillEval(skill);
   if (view.status === "pending") {
     return <QueryLoading />;

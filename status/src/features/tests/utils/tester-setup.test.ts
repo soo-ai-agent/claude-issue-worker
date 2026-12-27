@@ -6,7 +6,7 @@ import { findManifestPath } from "@/utils/manifest-path";
 
 const TEST_SCRIPT = JSON.stringify({ scripts: { test: "node --test" } });
 
-function getSetupValues(advice: SetupAdvice): readonly [string, string, string | undefined][] {
+function getSetupValues(advice: SetupAdvice): [string, string, string | undefined][] {
   return advice.options.map((option) => [option.values.CLAUDE_TEST_COMMAND, option.values.CLAUDE_TEST_PATHS, option.values.CLAUDE_TEST_CAPTURE_DIR]);
 }
 
@@ -90,8 +90,8 @@ describe("makeSetupAdvice", () => {
 
   it("Node: 설치할 것이 있는데 .gitignore 가 없으면 node_modules 가 섞인다고 알린다", () => {
     const manifest = JSON.stringify({ scripts: { test: "vitest" }, devDependencies: { vitest: "1" } });
-    expect(makeSetupAdvice({ paths: ["package.json"], manifest: manifest }).options[0].caution).toContain(".gitignore");
-    expect(makeSetupAdvice({ paths: ["package.json", ".gitignore"], manifest: manifest }).options[0].caution).toBeUndefined();
+    expect(makeSetupAdvice({ paths: ["package.json"], manifest }).options[0].caution).toContain(".gitignore");
+    expect(makeSetupAdvice({ paths: ["package.json", ".gitignore"], manifest }).options[0].caution).toBeUndefined();
     expect(makeSetupAdvice({ paths: ["package.json"], manifest: TEST_SCRIPT }).options[0].caution).toBeUndefined();
   });
 
@@ -100,7 +100,7 @@ describe("makeSetupAdvice", () => {
       JSON.stringify({ scripts: {} }), JSON.stringify({ scripts: { test: "  " } }), "{ 깨진 글", "null", null,
       JSON.stringify({ scripts: { test: "echo \"Error: no test specified\" && exit 1" } }),
     ]) {
-      const advice = makeSetupAdvice({ paths: ["package.json", "tests/a.test.js"], manifest: manifest });
+      const advice = makeSetupAdvice({ paths: ["package.json", "tests/a.test.js"], manifest });
       expect(advice.project).toBeNull();
       expect(advice.notes).toEqual(["package.json 에 test 스크립트가 없어요. 테스트를 돌리는 방법이 아직 정해지지 않았다는 뜻이에요."]);
       expect(advice.options).toHaveLength(4);
@@ -144,7 +144,7 @@ describe("makeSetupAdvice", () => {
       ["setup.py", "tests/test_a.py", "tests/b_test.py"],
       ["go.mod", "tools/test_gen.py"],
     ]) {
-      const advice = makeSetupAdvice({ paths: paths, manifest: null });
+      const advice = makeSetupAdvice({ paths, manifest: null });
       expect(advice.project).toBeNull();
       expect(advice.notes[0]).toContain("자동으로 고르지 못했어요");
       expect(advice.options.map((option) => option.id)).toEqual(["node", "python-pytest", "screen"]);
@@ -165,7 +165,7 @@ describe("makeSetupAdvice", () => {
 
   it("테스트가 없으면 관례 폴더를 추천하고 새로 만든다고 알린다. .py 가 아닌 파일만 있는 tests 폴더는 테스트로 치지 않는다", () => {
     for (const paths of [["pyproject.toml", "main.py"], ["pyproject.toml", "test/data.json", "tests/unit/readme.md"]]) {
-      const advice = makeSetupAdvice({ paths: paths, manifest: "" });
+      const advice = makeSetupAdvice({ paths, manifest: "" });
       expect(getSetupValues(advice)).toEqual([["python3 -B -m unittest discover -s tests", "tests/*", undefined]]);
       expect(advice.notes).toEqual(["테스트 파일을 찾지 못했어요. 테스터가 tests 폴더를 새로 만들어요."]);
     }

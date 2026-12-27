@@ -20,7 +20,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const { mode, setMode } = useThemeMode();
   const prefersDark = useSyncExternalStore(watchDarkPreference, readDarkPreference);
   const theme = getScreenTheme(mode, prefersDark);
-  const value = useMemo((): ThemeModeSetting => ({ mode: mode, setMode: setMode }), [mode, setMode]);
+  const value = useMemo((): ThemeModeSetting => ({ mode, setMode }), [mode, setMode]);
 
   return (
     <ThemeContext.Provider value={value}>

@@ -5,14 +5,14 @@ import { useRunEval } from "@/features/eval/hooks/use-run-eval";
 import { getEvalWorkflow } from "@/features/eval/utils/workflow";
 
 export interface RunEvalDialogButtonView {
-  readonly isOpen: boolean;
-  readonly open: () => void;
-  readonly close: () => void;
-  readonly confirm: () => void;
-  readonly workflow: string;
-  readonly isPending: boolean;
-  readonly isFailed: boolean;
-  readonly isStarted: boolean;
+  isOpen: boolean;
+  open: () => void;
+  close: () => void;
+  confirm: () => void;
+  workflow: string;
+  isPending: boolean;
+  isFailed: boolean;
+  isStarted: boolean;
 }
 
 export function useRunEvalDialogButton(): RunEvalDialogButtonView {
@@ -33,5 +33,5 @@ export function useRunEvalDialogButton(): RunEvalDialogButtonView {
     runEval.mutate(workflow, { onSuccess: close });
   }
 
-  return { isOpen: isOpen, open: open, close: close, confirm: confirm, workflow: workflow, isPending: runEval.isPending, isFailed: runEval.isError, isStarted: runEval.isSuccess };
+  return { isOpen, open, close, confirm, workflow, isPending: runEval.isPending, isFailed: runEval.isError, isStarted: runEval.isSuccess };
 }

@@ -6,11 +6,11 @@ import type { Term } from "@/features/skills/types/term";
 import type { Vocabulary } from "@/features/skills/types/vocabulary";
 
 function term(id: string, parentIds: string[] = []): Term {
-  return { id: id, label: id, description: "", parentIds: parentIds, aliases: [], isAlways: false, detect: null };
+  return { id, label: id, description: "", parentIds, aliases: [], isAlways: false, detect: null };
 }
 
 function skill(group: string, name: string, appliesTo: string[], hasAppliesTo: boolean): SkillNode {
-  return { group: group, name: name, path: `skills/${group}/${name}`, description: "", appliesTo: appliesTo, hasAppliesTo: hasAppliesTo };
+  return { group, name, path: `skills/${group}/${name}`, description: "", appliesTo, hasAppliesTo };
 }
 
 const VOCABULARY: Vocabulary = { terms: [term("backend"), term("spring", ["backend", "missing"]), term("react")] };

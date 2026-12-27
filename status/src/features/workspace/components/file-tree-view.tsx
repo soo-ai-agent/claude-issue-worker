@@ -5,13 +5,13 @@ import type { TreeNode } from "@/features/workspace/utils/file-tree";
 import styles from "./file-tree-view.module.css";
 
 export interface FileTreeViewProps {
-  readonly nodes: readonly TreeNode[];
-  readonly selectedPath: string | null;
-  readonly onSelect: (path: string) => void;
-  readonly markedPaths?: ReadonlySet<string>;
-  readonly editedPaths?: ReadonlySet<string>;
-  readonly expandAll?: boolean;
-  readonly currentRef?: RefObject<HTMLButtonElement | null>;
+  nodes: TreeNode[];
+  selectedPath: string | null;
+  onSelect: (path: string) => void;
+  markedPaths?: Set<string>;
+  editedPaths?: Set<string>;
+  expandAll?: boolean;
+  currentRef?: RefObject<HTMLButtonElement | null>;
 }
 
 export const FileTreeView = memo(function FileTreeView({nodes, selectedPath, onSelect, markedPaths, editedPaths, expandAll, currentRef}: FileTreeViewProps): JSX.Element {
@@ -28,8 +28,8 @@ export const FileTreeView = memo(function FileTreeView({nodes, selectedPath, onS
                 onClick={() => onSelect(node.path)}
               >
                 {node.name}
-                {markedPaths?.has(node.path) ? <span className={styles.mark}>바뀜</span> : <></>}
-                {editedPaths?.has(node.path) ? <span className={styles.mark} data-kind="edited">고치는 중</span> : <></>}
+                {markedPaths?.has(node.path) ? <span className={styles.mark}>바뀜</span> : null}
+                {editedPaths?.has(node.path) ? <span className={styles.mark} data-kind="edited">고치는 중</span> : null}
               </Button>
             )
             : (

@@ -12,7 +12,7 @@ export function isPersonComment(comment: Comment): boolean {
   return !ENGINE_COMMENT_STARTS.some((start) => comment.body.startsWith(start));
 }
 
-export function hasPersonReply(comments: readonly Comment[]): boolean {
+export function hasPersonReply(comments: Comment[]): boolean {
   const lastDispatchIndex = comments.findLastIndex((comment) =>
     DISPATCH_COMMENT_STARTS.some((start) => comment.body.startsWith(start)));
   return comments.slice(lastDispatchIndex + 1).some(isPersonComment);

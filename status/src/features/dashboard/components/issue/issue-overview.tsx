@@ -9,10 +9,10 @@ import { StageFlow } from "@/features/dashboard/components/stage-flow";
 import { useIssueOverview } from "@/features/dashboard/hooks/use-issue-overview";
 import styles from "./issue-overview.module.css";
 
-export function IssueOverview({ issueNumber }: { readonly issueNumber: number }) {
+export function IssueOverview({ issueNumber }: { issueNumber: number }) {
   const view = useIssueOverview(issueNumber);
   if (view.status === "pending") {
-    return <></>;
+    return null;
   }
   const isClosed = view.issue.state === "closed";
   const canOpenLastActivity = view.run === null && view.activity !== null && view.openStopLine === null;

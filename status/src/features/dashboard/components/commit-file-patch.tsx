@@ -8,11 +8,11 @@ import type { LineRange } from "@/utils/line-range";
 import styles from "@/features/dashboard/components/commit-page.module.css";
 
 export interface CommitFilePatchProps {
-  readonly detail: IssueDetail;
-  readonly commit: Commit;
-  readonly file: CommitFile;
-  readonly range: LineRange | null;
-  readonly onRangeChange: (filename: string, range: LineRange | null) => void;
+  detail: IssueDetail;
+  commit: Commit;
+  file: CommitFile;
+  range: LineRange | null;
+  onRangeChange: (filename: string, range: LineRange | null) => void;
 }
 
 export function CommitFilePatch({ detail, commit, file, range, onRangeChange }: CommitFilePatchProps) {

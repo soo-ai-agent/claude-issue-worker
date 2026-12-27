@@ -13,7 +13,7 @@ export function LogEntryView({entry, compact}: { entry: LogEntry; compact: boole
         <span className={styles.dot} aria-hidden="true">⏺</span>
         <span className={styles.title}>{getEntryTitle(entry.title, compact && entry.kind === LogKind.TOOL)}</span>
       </div>
-      {entry.body === "" ? <></> : <LogOutput entry={entry} compact={compact} />}
+      {entry.body === "" ? null : <LogOutput entry={entry} compact={compact} />}
     </div>
   );
 }

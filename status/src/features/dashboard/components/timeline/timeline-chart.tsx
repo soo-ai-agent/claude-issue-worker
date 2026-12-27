@@ -11,7 +11,7 @@ import styles from "./timeline-list.module.css";
 
 const LAST_EVENT_SCREEN_RATIO = 0.75;
 
-export function TimelineChart({ events, cards }: { readonly events: readonly TimelineEvent[]; readonly cards: readonly IssueCard[] }) {
+export function TimelineChart({ events, cards }: { events: TimelineEvent[]; cards: IssueCard[] }) {
   const view = useTimelineChart(events, cards);
   const scrollRef = useRef<HTMLDivElement>(null);
   const columnCount = view.columns.length;

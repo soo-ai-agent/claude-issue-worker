@@ -6,12 +6,12 @@ import { AUTOMATION_GROUPS, type AutomationGroup } from "@/features/settings/uti
 const FLOW_PART = "flow";
 
 export interface AutomationSettingsView {
-  readonly tabs: readonly SubMenuItem[];
-  readonly group: AutomationGroup | null;
+  tabs: SubMenuItem[];
+  group: AutomationGroup | null;
 }
 
 function makeTab(name: string, label: string, chosen: string): SubMenuItem {
-  return { to: `?part=${name}`, label: label, isActive: () => name === chosen };
+  return { to: `?part=${name}`, label, isActive: () => name === chosen };
 }
 
 export function useAutomationSettings(): AutomationSettingsView {
@@ -21,6 +21,6 @@ export function useAutomationSettings(): AutomationSettingsView {
   const chosen = group === null ? FLOW_PART : group.part;
   return {
     tabs: [makeTab(FLOW_PART, "흐름", chosen), ...AUTOMATION_GROUPS.map((found) => makeTab(found.part, found.tab, chosen))],
-    group: group,
+    group,
   };
 }

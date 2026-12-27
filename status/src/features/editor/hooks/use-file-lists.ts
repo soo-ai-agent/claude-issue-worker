@@ -5,14 +5,14 @@ import type { ChangedFile } from "@/types/changed-file";
 import type { TreeEntry } from "@/types/tree-entry";
 
 export interface FileLists {
-  readonly knownPaths: ReadonlySet<string>;
-  readonly changedPaths: ReadonlySet<string>;
-  readonly editedPaths: ReadonlySet<string>;
-  readonly shownEntries: readonly TreeEntry[];
-  readonly isOnlyChanged: boolean;
+  knownPaths: Set<string>;
+  changedPaths: Set<string>;
+  editedPaths: Set<string>;
+  shownEntries: TreeEntry[];
+  isOnlyChanged: boolean;
 }
 
-export function useFileLists(entries: readonly TreeEntry[], changes: readonly ChangedFile[], draftPaths: readonly string[], showsAll: boolean): FileLists {
+export function useFileLists(entries: TreeEntry[], changes: ChangedFile[], draftPaths: string[], showsAll: boolean): FileLists {
   const draftPathsKey = draftPaths.join("\n");
   const knownPaths = useMemo(() => getFilePaths(entries), [entries]);
   const changedPaths = useMemo(() => getChangedPaths(changes, knownPaths), [changes, knownPaths]);
@@ -22,5 +22,5 @@ export function useFileLists(entries: readonly TreeEntry[], changes: readonly Ch
     () => (isOnlyChanged ? filterEntriesByPath(entries, new Set([...changedPaths, ...editedPaths])) : entries),
     [entries, isOnlyChanged, changedPaths, editedPaths],
   );
-  return { knownPaths: knownPaths, changedPaths: changedPaths, editedPaths: editedPaths, shownEntries: shownEntries, isOnlyChanged: isOnlyChanged };
+  return { knownPaths, changedPaths, editedPaths, shownEntries, isOnlyChanged };
 }

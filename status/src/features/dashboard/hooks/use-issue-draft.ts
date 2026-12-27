@@ -4,11 +4,11 @@ import { useSearchParams } from "react-router-dom";
 import { readDraftThreadId, makeDraftThreadId } from "@/features/dashboard/utils/draft-run";
 
 export interface IssueDraftView {
-  readonly threadId: string;
-  readonly isThreadInUrl: boolean;
-  readonly saveThreadToUrl: () => void;
-  readonly openThread: (threadId: string) => void;
-  readonly startThread: () => void;
+  threadId: string;
+  isThreadInUrl: boolean;
+  saveThreadToUrl: () => void;
+  openThread: (threadId: string) => void;
+  startThread: () => void;
 }
 
 export function useIssueDraft(): IssueDraftView {
@@ -30,5 +30,5 @@ export function useIssueDraft(): IssueDraftView {
     setSearchParams({});
   }
 
-  return { threadId: threadId, isThreadInUrl: urlThreadId !== null, saveThreadToUrl: saveThreadToUrl, openThread: openThread, startThread: startThread };
+  return { threadId, isThreadInUrl: urlThreadId !== null, saveThreadToUrl, openThread, startThread };
 }

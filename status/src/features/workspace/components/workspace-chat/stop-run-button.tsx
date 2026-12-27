@@ -17,9 +17,8 @@ export function StopRunButton({run}: { run: WorkflowRun }) {
   return (
     <>
       <Button onClick={() => setIsAsking(true)}>멈추기</Button>
-      {stop.isError ? <QueryErrorNotice error={stop.error} /> : <></>}
-      {isAsking
-        ? (
+      {stop.isError && <QueryErrorNotice error={stop.error} />}
+      {isAsking && (
           <ConfirmDialog
             title="실행을 멈출까요?"
             confirmLabel="멈추기"
@@ -29,8 +28,7 @@ export function StopRunButton({run}: { run: WorkflowRun }) {
           >
             <p>지금 멈추면 이번 차례에 Claude 가 만든 커밋은 브랜치에 남지 않고, 답도 받지 못해요.</p>
           </ConfirmDialog>
-        )
-        : <></>}
+        )}
     </>
   );
 }

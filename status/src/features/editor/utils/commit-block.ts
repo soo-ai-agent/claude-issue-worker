@@ -4,8 +4,8 @@ import type { IssueDetail } from "@/types/issue-detail";
 import type { Label } from "@/types/github/label";
 
 export interface CommitBlock {
-  readonly reason: string;
-  readonly isLasting: boolean;
+  reason: string;
+  isLasting: boolean;
 }
 
 const CLOSED_ISSUE: CommitBlock = {
@@ -49,7 +49,7 @@ export const LOADING_NEW_CODE: CommitBlock = {
   isLasting: false,
 };
 
-function hasLabel(labels: readonly Label[], ...names: readonly string[]): boolean {
+function hasLabel(labels: Label[], ...names: string[]): boolean {
   return labels.some((label) => names.includes(label.name));
 }
 
@@ -97,7 +97,7 @@ export function findReadOnlyReason(block: CommitBlock | null, fileEditBlock: str
   return null;
 }
 
-export function findUploadBlockReason(block: CommitBlock | null, conflicts: readonly string[]): string | null {
+export function findUploadBlockReason(block: CommitBlock | null, conflicts: string[]): string | null {
   if (block !== null) {
     return block.reason;
   }
@@ -113,6 +113,6 @@ export function findRefusedReason(error: Error | null): string | null {
   return error instanceof BranchRefusedError ? error.reason : null;
 }
 
-export function hasPassedLabel(labels: readonly Label[]): boolean {
+export function hasPassedLabel(labels: Label[]): boolean {
   return hasLabel(labels, EngineLabel.PASSED, EngineLabel.CI);
 }

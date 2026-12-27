@@ -6,11 +6,11 @@ import styles from "@/features/logs/components/logs.module.css";
 import { LogWrapToggle } from "./log-wrap-toggle";
 
 interface RunLogToolsProps {
-  readonly log: RunLogResult;
-  readonly wrap: boolean;
-  readonly allOpen: boolean;
-  readonly onWrapChange: (wrap: boolean) => void;
-  readonly onToggleAllOpen: () => void;
+  log: RunLogResult;
+  wrap: boolean;
+  allOpen: boolean;
+  onWrapChange: (wrap: boolean) => void;
+  onToggleAllOpen: () => void;
 }
 
 export function RunLogTools({ log, wrap, allOpen, onWrapChange, onToggleAllOpen }: RunLogToolsProps) {

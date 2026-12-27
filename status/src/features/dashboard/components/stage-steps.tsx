@@ -7,8 +7,8 @@ import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import styles from "./stage-steps.module.css";
 
 export interface StageStepsProps {
-  readonly stageCounts: readonly StageCount[];
-  readonly currentStage?: Stage;
+  stageCounts: StageCount[];
+  currentStage?: Stage;
 }
 
 export function StageSteps({ stageCounts, currentStage }: StageStepsProps) {

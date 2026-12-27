@@ -10,11 +10,11 @@ import { Progress } from "@/features/dashboard/types/progress";
 import type { Comment } from "@/types/github/comment";
 
 function comment(body: string, createdAt: string = "2026-01-01T00:00:00Z"): Comment {
-  return { body: body, created_at: createdAt } as Comment;
+  return { body, created_at: createdAt } as Comment;
 }
 
 function person(cause: PersonCause): StageState {
-  return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: cause };
+  return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause };
 }
 
 const HALTED = person(PersonCause.HALTED);
@@ -62,7 +62,7 @@ test("목록, 「지금」 줄, 이슈 머리의 한 문장은 표의 「무슨 
   expect(makeStageSentence(LIMITED)).toBe("사용량 한도에 걸려 쉬고 있어요.");
 });
 
-const STOP_CASES: readonly (readonly [string, PersonCause, string])[] = [
+const STOP_CASES: ([string, PersonCause, string])[] = [
   ["⚠️ 테스트가 3회 실패해 자동 재작업을 멈춰요. 사람이 확인해 주세요.", PersonCause.TEST_ROUNDS, "테스트가 3번 통과하지 못해 멈췄어요."],
   ["⚠️ 테스트가 3번 통과하지 못해 멈췄어요.", PersonCause.TEST_ROUNDS, "테스트가 3번 통과하지 못해 멈췄어요."],
   ["⚠️ 리뷰 3회 후에도 지적이 남아 자동 재작업을 멈춰요. 사람이 확인해 주세요.", PersonCause.REVIEW_ROUNDS, "리뷰에서 3번 고쳐도 고칠 점이 남아 멈췄어요."],

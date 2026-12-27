@@ -4,8 +4,8 @@ import type { TimelineDay } from "@/features/dashboard/types/timeline-day";
 import { getDetailStage } from "@/features/dashboard/utils/stage";
 import { makeIssueTimelineEvents, groupEventsByDay } from "@/features/dashboard/utils/timeline-events";
 export type IssueTimelineView =
-  | { readonly status: "pending" }
-  | { readonly status: "success"; readonly days: readonly TimelineDay[]; readonly cards: readonly IssueCard[] };
+  | { status: "pending" }
+  | { status: "success"; days: TimelineDay[]; cards: IssueCard[] };
 
 export function useIssueTimeline(issueNumber: number): IssueTimelineView {
   const detailQuery = useGetIssueDetail(issueNumber);

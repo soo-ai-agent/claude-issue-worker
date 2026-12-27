@@ -1,5 +1,5 @@
 export interface LogLine {
-  readonly number: number;
-  readonly text: string;
-  readonly isError: boolean;
+  number: number;
+  text: string;
+  isError: boolean;
 }

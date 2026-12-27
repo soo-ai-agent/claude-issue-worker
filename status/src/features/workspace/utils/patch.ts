@@ -1,9 +1,9 @@
 import type { ChangedFile } from "@/types/changed-file";
 
 export interface PatchLine {
-  readonly id: number;
-  readonly text: string;
-  readonly kind: string;
+  id: number;
+  text: string;
+  kind: string;
 }
 
 function getPatchLineKind(line: string): string {
@@ -23,7 +23,7 @@ export function makePatchLines(patch: string): PatchLine[] {
   return patch.split("\n").map((line, index): PatchLine => ({ id: index, text: line, kind: getPatchLineKind(line) }));
 }
 
-const FILE_STATUS_LABELS: Readonly<Record<string, string>> = {
+const FILE_STATUS_LABELS: Record<string, string> = {
   added: "새 파일",
   removed: "지움",
   modified: "고침",
@@ -36,10 +36,10 @@ export function getFileStatusLabel(status: string): string {
   return FILE_STATUS_LABELS[status] ?? status;
 }
 
-export function countAdditions(files: readonly ChangedFile[]): number {
+export function countAdditions(files: ChangedFile[]): number {
   return files.reduce((sum, file) => sum + file.additions, 0);
 }
 
-export function countDeletions(files: readonly ChangedFile[]): number {
+export function countDeletions(files: ChangedFile[]): number {
   return files.reduce((sum, file) => sum + file.deletions, 0);
 }

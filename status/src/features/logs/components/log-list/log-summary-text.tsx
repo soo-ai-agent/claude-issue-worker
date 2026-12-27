@@ -4,8 +4,8 @@ import own from "@/features/logs/components/logs.module.css";
 import list from "./log-list.module.css";
 
 interface LogSummaryTextProps {
-  readonly state: RowSummaryState;
-  readonly withHandoff: boolean;
+  state: RowSummaryState;
+  withHandoff: boolean;
 }
 
 export function LogSummaryText({ state, withHandoff }: LogSummaryTextProps) {

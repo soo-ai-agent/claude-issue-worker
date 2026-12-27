@@ -13,11 +13,11 @@ import table from "@/components/ui/data-table.module.css";
 import styles from "./tests.module.css";
 
 interface TestRunRowProps {
-  readonly row: TestRow;
-  readonly now: number;
-  readonly isChanging: boolean;
-  readonly onRerun: (runId: number) => void;
-  readonly onCancel: (runId: number) => void;
+  row: TestRow;
+  now: number;
+  isChanging: boolean;
+  onRerun: (runId: number) => void;
+  onCancel: (runId: number) => void;
 }
 
 export function TestRunRow({ row, now, isChanging, onRerun, onCancel }: TestRunRowProps) {
@@ -31,11 +31,9 @@ export function TestRunRow({ row, now, isChanging, onRerun, onCancel }: TestRunR
             <>
               <div className={styles.verdict}>
                 <StatusBadge tone={VERDICT_TONE[row.verdict]} label={VERDICT_TEXT[row.verdict]} />
-                {row.pr !== null && row.verdict !== TestVerdict.NONE
-                  ? <Link className={table.rowLink} to={`${TESTS_PATH}/reports?pr=${row.pr}`}>보고 보기</Link>
-                  : <></>}
+                {row.pr !== null && row.verdict !== TestVerdict.NONE && <Link className={table.rowLink} to={`${TESTS_PATH}/reports?pr=${row.pr}`}>보고 보기</Link>}
               </div>
-              {row.verdict === TestVerdict.PASSED ? <></> : <small className={styles.verdictHint}>{VERDICT_HINT[row.verdict]}</small>}
+              {row.verdict === TestVerdict.PASSED ? null : <small className={styles.verdictHint}>{VERDICT_HINT[row.verdict]}</small>}
             </>
           )
           : <NoValue />}

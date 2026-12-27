@@ -12,7 +12,7 @@ import type { Comment } from "@/types/github/comment";
 let minute = 0;
 function comment(body: string): Comment {
   minute += 1;
-  return { body: body, created_at: `2026-12-24T08:${String(minute).padStart(2, "0")}:00Z`, html_url: `https://github.invalid/c${minute}` } as Comment;
+  return { body, created_at: `2026-12-24T08:${String(minute).padStart(2, "0")}:00Z`, html_url: `https://github.invalid/c${minute}` } as Comment;
 }
 
 const HALTED: StageState = { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.HALTED };

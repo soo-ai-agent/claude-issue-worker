@@ -10,8 +10,8 @@ import type { Bundle } from "@/lib/github/setup";
 import styles from "./settings.module.css";
 
 interface DownloadFile {
-  readonly url: string;
-  readonly name: string;
+  url: string;
+  name: string;
 }
 
 export function BundleCard() {
@@ -22,7 +22,7 @@ export function BundleCard() {
   function download(bundle: Bundle) {
     const url = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" }));
     // 링크가 화면에 그려진 뒤에 눌러야 브라우저가 파일로 받는다
-    flushSync(() => setFile({ url: url, name: `claude-config-${bundle.repository.replace("/", "-")}.json` }));
+    flushSync(() => setFile({ url, name: `claude-config-${bundle.repository.replace("/", "-")}.json` }));
     linkRef.current?.click();
     // 주소를 바로 풀면 일부 브라우저가 받기를 취소한다
     setTimeout(() => {

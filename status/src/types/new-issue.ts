@@ -1,4 +1,4 @@
 export interface NewIssue {
-  readonly title: string;
-  readonly body: string;
+  title: string;
+  body: string;
 }

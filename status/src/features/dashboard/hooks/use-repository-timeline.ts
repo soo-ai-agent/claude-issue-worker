@@ -4,9 +4,9 @@ import type { TimelineDay } from "@/features/dashboard/types/timeline-day";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { makeRepositoryTimelineEvents, groupEventsByDay } from "@/features/dashboard/utils/timeline-events";
 export type RepositoryTimelineView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "success"; readonly isRefetchError: boolean; readonly days: readonly TimelineDay[]; readonly cards: readonly IssueCard[] };
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "success"; isRefetchError: boolean; days: TimelineDay[]; cards: IssueCard[] };
 
 export function useRepositoryTimeline(): RepositoryTimelineView {
   const timelineQuery = useGetTimeline();

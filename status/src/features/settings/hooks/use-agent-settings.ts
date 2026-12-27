@@ -1,9 +1,9 @@
 import { useGetAgents } from "@/features/settings/hooks/use-get-agents";
 
 export type AgentSettingsView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "success"; readonly agents: readonly string[] };
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "success"; agents: string[] };
 
 export function useAgentSettings(): AgentSettingsView {
   const agentsQuery = useGetAgents();

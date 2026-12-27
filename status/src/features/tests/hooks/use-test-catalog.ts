@@ -11,35 +11,35 @@ import type { UnmatchedStep } from "@/features/tests/types/unmatched-step";
 import { groupCatalogFiles, countDescribedTests, getAllTests, makeUnmatchedSteps } from "@/features/tests/utils/catalog-view";
 import { type CatalogTest, type ReportStep, makeCatalog, pickCatalogPaths, hasScreenConfig, getRecentPrs } from "@/features/tests/utils/test-catalog";
 import { readTestSteps } from "@/features/tests/utils/tests";
-type Source = readonly [string, string | null];
-type ReadSource = readonly [string, string];
+type Source = [string, string | null];
+type ReadSource = [string, string];
 
 export type TestCatalogView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "absent" }
-  | { readonly status: "noPaths" }
-  | { readonly status: "unreadable" }
-  | { readonly status: "empty"; readonly testPaths: string }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "absent" }
+  | { status: "noPaths" }
+  | { status: "unreadable" }
+  | { status: "empty"; testPaths: string }
   | {
-    readonly status: "success";
-    readonly fileCount: number;
-    readonly readCount: number;
-    readonly attemptedCount: number;
-    readonly testFileCount: number;
-    readonly testCount: number;
-    readonly hasSkipped: boolean;
-    readonly stepsNote: StepsNote;
-    readonly groups: readonly CatalogGroup[];
-    readonly missing: readonly string[];
-    readonly unmatched: readonly UnmatchedStep[];
-    readonly others: readonly string[];
+    status: "success";
+    fileCount: number;
+    readCount: number;
+    attemptedCount: number;
+    testFileCount: number;
+    testCount: number;
+    hasSkipped: boolean;
+    stepsNote: StepsNote;
+    groups: CatalogGroup[];
+    missing: string[];
+    unmatched: UnmatchedStep[];
+    others: string[];
   };
 
-const NO_PATHS: readonly string[] = [];
-const NO_SOURCES: readonly Source[] = [];
+const NO_PATHS: string[] = [];
+const NO_SOURCES: Source[] = [];
 
-function getStepsNote(reportQueries: readonly UseQueryResult<string | null, Error>[], tests: readonly CatalogTest[]): StepsNote {
+function getStepsNote(reportQueries: UseQueryResult<string | null, Error>[], tests: CatalogTest[]): StepsNote {
   if (reportQueries.some((query) => query.isPending)) {
     return StepsNote.PENDING;
   }
@@ -65,7 +65,7 @@ export function useTestCatalog(): TestCatalogView {
   }
   const error = (tests.status === "error" ? tests.error : null) ?? settingsQuery.error ?? surveyQuery.error ?? sourcesQuery.error;
   if (error !== null) {
-    return { status: "error", error: error };
+    return { status: "error", error };
   }
   if (tests.status === "absent") {
     return { status: "absent" };
@@ -77,10 +77,10 @@ export function useTestCatalog(): TestCatalogView {
     return { status: "unreadable" };
   }
   if (picked.count === 0) {
-    return { status: "empty", testPaths: testPaths };
+    return { status: "empty", testPaths };
   }
   const steps = prs.flatMap((pr, index) =>
-    readTestSteps(reportQueries[index].data ?? "").map((step): ReportStep => ({ ...step, pr: pr })));
+    readTestSteps(reportQueries[index].data ?? "").map((step): ReportStep => ({ ...step, pr })));
   const sources = sourcesQuery.data ?? NO_SOURCES;
   const readSources = sources.filter((source): source is ReadSource => source[1] !== null);
   const catalog = makeCatalog(readSources, steps, hasScreenConfig(allPaths));

@@ -1,8 +1,8 @@
 import { useGetRepository } from "@/features/settings/hooks/use-get-repository";
 export type ProjectSettingsView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "success"; readonly defaultBranch: string };
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "success"; defaultBranch: string };
 
 export function useProjectSettings(): ProjectSettingsView {
   const repositoryQuery = useGetRepository();

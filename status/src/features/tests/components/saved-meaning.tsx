@@ -5,7 +5,7 @@ import { useSavedMeaning } from "@/features/tests/hooks/use-saved-meaning";
 export function SavedMeaning() {
   const saved = useSavedMeaning();
   if (saved.status === "hidden") {
-    return <></>;
+    return null;
   }
   return (
     <Section title="지금 설정이 하는 일">

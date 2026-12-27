@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 import styles from "./empty-state.module.css";
 
 interface EmptyStateProps {
-  readonly title: string;
-  readonly description?: ReactNode;
-  readonly action?: ReactNode;
-  readonly compact?: boolean;
+  title: string;
+  description?: ReactNode;
+  action?: ReactNode;
+  compact?: boolean;
 }
 
 export function EmptyState({ title, description, action, compact }: EmptyStateProps) {

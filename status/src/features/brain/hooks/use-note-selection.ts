@@ -1,9 +1,9 @@
 import { useSearchParams } from "react-router-dom";
 
 export interface NoteSelection {
-  readonly selectedPath: string | null;
-  readonly open: (path: string) => void;
-  readonly close: () => void;
+  selectedPath: string | null;
+  open: (path: string) => void;
+  close: () => void;
 }
 
 export function useNoteSelection(): NoteSelection {
@@ -17,5 +17,5 @@ export function useNoteSelection(): NoteSelection {
     setSearchParams({});
   }
 
-  return { selectedPath: searchParams.get("note"), open: open, close: close };
+  return { selectedPath: searchParams.get("note"), open, close };
 }

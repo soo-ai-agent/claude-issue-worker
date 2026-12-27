@@ -14,13 +14,13 @@ import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./issue-pull-request.module.css";
 
 interface EmptyText {
-  readonly title: string;
-  readonly description?: string;
+  title: string;
+  description?: string;
 }
 
 interface PhaseBadge {
-  readonly tone: StatusTone;
-  readonly label: string;
+  tone: StatusTone;
+  label: string;
 }
 
 const CI_FIX_EMPTY_TEXT: Record<PullRequestPhase, EmptyText> = {
@@ -42,15 +42,15 @@ const PHASE_BADGE: Record<PullRequestPhase, PhaseBadge> = {
 };
 
 export interface IssuePullRequestProps {
-  readonly issueNumber: number;
-  readonly renderUncheckedNotice: (detail: IssueDetail, sha: string) => ReactNode;
-  readonly renderImpact: (pullRequestNumber: number, headSha: string, isOpen: boolean) => ReactNode;
+  issueNumber: number;
+  renderUncheckedNotice: (detail: IssueDetail, sha: string) => ReactNode;
+  renderImpact: (pullRequestNumber: number, headSha: string, isOpen: boolean) => ReactNode;
 }
 
 export function IssuePullRequest({ issueNumber, renderUncheckedNotice, renderImpact }: IssuePullRequestProps) {
   const view = useIssuePullRequest(issueNumber);
   if (view.status === "pending") {
-    return <></>;
+    return null;
   }
   if (view.status === "empty") {
     return (

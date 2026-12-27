@@ -1,7 +1,7 @@
 import { MarkdownView } from "@/components/ui/markdown";
 import styles from "./case-drawer.module.css";
 
-export function CaseOutput({ label, text }: { readonly label: string; readonly text: string }) {
+export function CaseOutput({ label, text }: { label: string; text: string }) {
   return (
     <div className={styles.output}>
       <h4>{label}</h4>

@@ -4,8 +4,8 @@ import codeStyles from "@/components/ui/selectable-code.module.css";
 import styles from "./draft-diff.module.css";
 
 interface DraftDiffProps {
-  readonly path: string;
-  readonly diff: LineDiff;
+  path: string;
+  diff: LineDiff;
 }
 
 export function DraftDiff({path, diff}: DraftDiffProps) {

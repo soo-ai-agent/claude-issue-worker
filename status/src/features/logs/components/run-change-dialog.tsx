@@ -2,10 +2,10 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { RunChange } from "@/features/logs/types/run-change";
 
 interface RunChangeDialogProps {
-  readonly change: RunChange;
-  readonly isPending: boolean;
-  readonly onConfirm: () => void;
-  readonly onClose: () => void;
+  change: RunChange;
+  isPending: boolean;
+  onConfirm: () => void;
+  onClose: () => void;
 }
 
 export function RunChangeDialog({ change, isPending, onConfirm, onClose }: RunChangeDialogProps) {

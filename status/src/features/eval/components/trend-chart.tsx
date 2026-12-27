@@ -7,9 +7,9 @@ import styles from "./trend-chart.module.css";
 
 const WIDTH = 520;
 const AXIS_LABEL_WIDTH = 36;
-const GRID: readonly number[] = [0, 0.5, 1];
+const GRID: number[] = [0, 0.5, 1];
 
-export function TrendChart({ points }: { readonly points: readonly EvalPoint[] }) {
+export function TrendChart({ points }: { points: EvalPoint[] }) {
   if (points.length < 2) {
     return <EmptyState compact title="아직 기록이 하나뿐이에요." description="기본 브랜치 결과가 둘 이상 쌓이면 추이를 선으로 그려요." />;
   }

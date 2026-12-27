@@ -9,7 +9,7 @@ import type { Issue } from "@/types/github/issue";
 import { findFlowStage, countIssuesByStage } from "./flow-stage";
 
 function card(number: number, state: IssueCard["state"]): IssueCard {
-  return { issue: { number: number, title: `이슈${number}` } as Issue, pullRequest: null, state: state };
+  return { issue: { number, title: `이슈${number}` } as Issue, pullRequest: null, state };
 }
 
 test("주소의 단계 이름은 흐름에 있는 단계만 받는다", () => {

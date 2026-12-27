@@ -3,15 +3,15 @@ import type { IssueDetail } from "@/types/issue-detail";
 import type { LineRange } from "@/utils/line-range";
 
 export interface CodeRequestSlot {
-  readonly detail: IssueDetail;
-  readonly path: string;
-  readonly range: LineRange;
-  readonly codeVersion: string;
-  readonly lines: readonly string[];
-  readonly text: string;
-  readonly onTextChange: (text: string) => void;
-  readonly focus: RequestFocus;
-  readonly onGrowUp: (() => void) | null;
-  readonly onGrowDown: (() => void) | null;
-  readonly onClose: () => void;
+  detail: IssueDetail;
+  path: string;
+  range: LineRange;
+  codeVersion: string;
+  lines: string[];
+  text: string;
+  onTextChange: (text: string) => void;
+  focus: RequestFocus;
+  onGrowUp: (() => void) | null;
+  onGrowDown: (() => void) | null;
+  onClose: () => void;
 }

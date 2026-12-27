@@ -4,7 +4,7 @@ import { getRunStatus } from "@/utils/run-status";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import tableStyles from "@/components/ui/data-table.module.css";
 
-export function DispatchRunRow({ run }: { readonly run: WorkflowRun }) {
+export function DispatchRunRow({ run }: { run: WorkflowRun }) {
   const status = getRunStatus(run);
   return (
     <tr>

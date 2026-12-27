@@ -2,9 +2,9 @@ import type { WorkflowRun } from "@/types/github/workflow-run";
 import { StatusTone } from "@/types/status-tone";
 
 export interface RunStatus {
-  readonly tone: StatusTone;
-  readonly label: string;
-  readonly isFinished: boolean;
+  tone: StatusTone;
+  label: string;
+  isFinished: boolean;
 }
 
 export function getRunStatus(run: Pick<WorkflowRun, "status" | "conclusion">): RunStatus {

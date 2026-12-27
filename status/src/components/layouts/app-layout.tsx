@@ -11,12 +11,12 @@ import { useMenuFold } from "@/stores/menu-fold";
 import styles from "./app-layout.module.css";
 
 interface MenuItem {
-  readonly to: string;
-  readonly label: string;
-  readonly icon: IconName;
+  to: string;
+  label: string;
+  icon: IconName;
 }
 
-const MENU: readonly MenuItem[] = [
+const MENU: MenuItem[] = [
   { to: HOME_PATH, label: "홈", icon: IconName.HOME },
   { to: ISSUES_PATH, label: "이슈", icon: IconName.ISSUES },
   { to: LOGS_PATH, label: "로그", icon: IconName.LOGS },

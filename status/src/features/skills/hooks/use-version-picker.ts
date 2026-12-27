@@ -9,40 +9,40 @@ import type { VersionChoice } from "@/features/skills/types/version-choice";
 import { VersionKind } from "@/features/skills/types/version-kind";
 
 export interface VersionOption {
-  readonly choice: VersionChoice;
-  readonly isChecked: boolean;
+  choice: VersionChoice;
+  isChecked: boolean;
 }
 
 export interface VersionOptionGroup {
-  readonly kind: VersionKind.BRANCH | VersionKind.TAG;
-  readonly options: readonly VersionOption[];
+  kind: VersionKind.BRANCH | VersionKind.TAG;
+  options: VersionOption[];
 }
 
 type VersionListStatus = "pending" | "error" | "success";
 
 export interface VersionPickerView {
-  readonly listStatus: VersionListStatus;
-  readonly mainOptions: readonly VersionOption[];
-  readonly otherGroups: readonly VersionOptionGroup[];
-  readonly otherCount: number;
-  readonly isOtherChecked: boolean;
-  readonly unusableCount: number;
-  readonly typed: string;
-  readonly changeTyped: (typed: string) => void;
-  readonly applyTyped: () => void;
-  readonly problem: string | null;
+  listStatus: VersionListStatus;
+  mainOptions: VersionOption[];
+  otherGroups: VersionOptionGroup[];
+  otherCount: number;
+  isOtherChecked: boolean;
+  unusableCount: number;
+  typed: string;
+  changeTyped: (typed: string) => void;
+  applyTyped: () => void;
+  problem: string | null;
 }
 
-const LISTED_KINDS: readonly (VersionKind.BRANCH | VersionKind.TAG)[] = [VersionKind.BRANCH, VersionKind.TAG];
+const LISTED_KINDS: (VersionKind.BRANCH | VersionKind.TAG)[] = [VersionKind.BRANCH, VersionKind.TAG];
 
 function isListed(choice: VersionChoice): boolean {
   return choice.kind === VersionKind.BRANCH || choice.kind === VersionKind.TAG;
 }
 
-function groupByKind(options: readonly VersionOption[]): VersionOptionGroup[] {
+function groupByKind(options: VersionOption[]): VersionOptionGroup[] {
   return LISTED_KINDS
     .map((kind): VersionOptionGroup => ({
-      kind: kind,
+      kind,
       options: options.filter((option) => option.choice.kind === kind),
     }))
     .filter((group) => group.options.length > 0);
@@ -59,13 +59,13 @@ export function useVersionPicker(repo: string, defaultBranch: string, saved: str
   const [typed, setTyped] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const versionsQuery = useGetSkillsVersions(repo);
-  const branches: readonly string[] = versionsQuery.data?.branches ?? [];
-  const tags: readonly string[] = versionsQuery.data?.tags ?? [];
-  const choices = makeVersionChoices({ defaultBranch: defaultBranch, branches: branches, tags: tags, keep: [saved, value] });
+  const branches: string[] = versionsQuery.data?.branches ?? [];
+  const tags: string[] = versionsQuery.data?.tags ?? [];
+  const choices = makeVersionChoices({ defaultBranch, branches, tags, keep: [saved, value] });
   const isFollowingDefault = value === "" || value === defaultBranch;
 
   function makeOption(choice: VersionChoice): VersionOption {
-    return { choice: choice, isChecked: choice.kind === VersionKind.DEFAULT ? isFollowingDefault : choice.value === value };
+    return { choice, isChecked: choice.kind === VersionKind.DEFAULT ? isFollowingDefault : choice.value === value };
   }
 
   function applyTyped() {
@@ -87,9 +87,9 @@ export function useVersionPicker(repo: string, defaultBranch: string, saved: str
     otherCount: others.length,
     isOtherChecked: others.some((option) => option.isChecked),
     unusableCount: [...branches, ...tags].filter((name) => checkSkillsRef(name) !== null).length,
-    typed: typed,
+    typed,
     changeTyped: setTyped,
-    applyTyped: applyTyped,
-    problem: problem,
+    applyTyped,
+    problem,
   };
 }

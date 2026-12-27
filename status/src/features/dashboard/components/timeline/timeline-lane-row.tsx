@@ -5,7 +5,7 @@ import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import { getLaneName } from "@/features/dashboard/utils/timeline-chart";
 import styles from "./timeline-list.module.css";
 
-export function TimelineLaneRow({ view, nowLeft }: { readonly view: TimelineLaneView; readonly nowLeft: string }) {
+export function TimelineLaneRow({ view, nowLeft }: { view: TimelineLaneView; nowLeft: string }) {
   const barTone = view.lane.card === null ? null : getStageTone(view.lane.card.state);
   return (
     <div className={styles.lane}>

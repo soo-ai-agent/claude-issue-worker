@@ -7,7 +7,7 @@ import { readChecklist } from "@/features/dashboard/utils/checklist";
 import { findLastDraft } from "@/features/dashboard/utils/issue-draft";
 import type { Turn } from "@/types/turn";
 
-export function useDraftEditor(threadId: string, turns: readonly Turn[], isBusy: boolean): DraftEditorView {
+export function useDraftEditor(threadId: string, turns: Turn[], isBusy: boolean): DraftEditorView {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [bodyMode, setBodyMode] = useState<BodyMode>(BodyMode.PREVIEW);
@@ -29,23 +29,23 @@ export function useDraftEditor(threadId: string, turns: readonly Turn[], isBusy:
   }
 
   function createIssue() {
-    creation.mutate({ title: title.trim(), body: body });
+    creation.mutate({ title: title.trim(), body });
   }
 
   return {
-    title: title,
+    title,
     changeTitle: setTitle,
-    body: body,
-    changeBody: changeBody,
+    body,
+    changeBody,
     bodyMode: body.trim() === "" ? BodyMode.EDIT : bodyMode,
     changeBodyMode: setBodyMode,
     isReady: title.trim() !== "" && checklistCount > 0,
-    checklistCount: checklistCount,
+    checklistCount,
     receivedAt: received?.receivedAt ?? null,
-    isBusy: isBusy,
+    isBusy,
     isCreatingIssue: creation.isPending,
     createdIssue: creation.data ?? null,
     createError: creation.error,
-    createIssue: createIssue,
+    createIssue,
   };
 }

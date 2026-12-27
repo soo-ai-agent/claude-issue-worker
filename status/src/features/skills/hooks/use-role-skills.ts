@@ -5,18 +5,18 @@ import { useSkillsSource } from "@/features/skills/hooks/use-skills-source";
 import { mergeSkills, pickSkillsInGroups } from "@/features/skills/utils/shared-skills";
 import type { SkillRow } from "@/features/skills/types/skill-row";
 export type RoleSkillsView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | {
-    readonly status: "success";
-    readonly values: Readonly<Record<string, string>>;
-    readonly skills: readonly SkillRow[];
-    readonly repositoryError: Error | null;
-    readonly sharedError: Error | null;
-    readonly unreadableRepo: string | null;
+    status: "success";
+    values: Record<string, string>;
+    skills: SkillRow[];
+    repositoryError: Error | null;
+    sharedError: Error | null;
+    unreadableRepo: string | null;
   };
 
-const NO_VALUES: Readonly<Record<string, string>> = {};
+const NO_VALUES: Record<string, string> = {};
 
 export function useRoleSkills(): RoleSkillsView {
   const settingsQuery = useGetSettings();
@@ -39,10 +39,10 @@ export function useRoleSkills(): RoleSkillsView {
   if (source.repo !== "" && isSourcePending) {
     return { status: "pending" };
   }
-  const shared: readonly SharedSkill[] = source.shared.status === "success" ? source.shared.data : [];
+  const shared: SharedSkill[] = source.shared.status === "success" ? source.shared.data : [];
   return {
     status: "success",
-    values: values,
+    values,
     skills: mergeSkills(skillsQuery.data, pickSkillsInGroups(shared, source.groups)),
     repositoryError: source.repository.status === "error" ? source.repository.error : null,
     sharedError: source.shared.status === "error" ? source.shared.error : null,

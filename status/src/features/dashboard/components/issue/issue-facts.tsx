@@ -4,7 +4,7 @@ import styles from "@/features/dashboard/components/issue/issue-frame.module.css
 import type { IssueDetail } from "@/types/issue-detail";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
-export function IssueFacts({ detail, isPullRequestTab }: { readonly detail: IssueDetail; readonly isPullRequestTab: boolean }) {
+export function IssueFacts({ detail, isPullRequestTab }: { detail: IssueDetail; isPullRequestTab: boolean }) {
   const { issue, pullRequest, commits } = detail;
   return (
     <aside className={styles.side}>

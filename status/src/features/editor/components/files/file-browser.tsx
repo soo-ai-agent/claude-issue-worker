@@ -21,20 +21,16 @@ export function FileBrowser({parts}: { parts: FilesParts }) {
   return (
     <>
       <BranchPicker defaultBranch={view.defaultBranch} branch={view.branch} />
-      {view.isDefault ? <Workbench key={view.branch} branch={view.branch} detail={null} parts={parts} /> : <></>}
-      {!view.isDefault && view.issueNumber !== null
-        ? <IssueWorkbench key={view.branch} issueNumber={view.issueNumber} parts={parts} />
-        : <></>}
-      {!view.isDefault && view.issueNumber === null
-        ? (
+      {view.isDefault && <Workbench key={view.branch} branch={view.branch} detail={null} parts={parts} />}
+      {!view.isDefault && view.issueNumber !== null && <IssueWorkbench key={view.branch} issueNumber={view.issueNumber} parts={parts} />}
+      {!view.isDefault && view.issueNumber === null && (
           <EmptyState
             compact
             title="여기서는 볼 수 없는 코드예요."
             description={<><code className="data">{view.branch}</code> 는 기본 코드도, 이슈의 작업 코드도 아니에요.</>}
             action={<Link className="button" to={FILES_PATH}>기본 코드 보기</Link>}
           />
-        )
-        : <></>}
+        )}
     </>
   );
 }

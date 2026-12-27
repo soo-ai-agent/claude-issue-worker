@@ -7,7 +7,7 @@ export function parseView(value: string | null): CodeView {
 }
 
 export function makeFileParams(path: string, range: LineRange | null, view: CodeView, isAllEdited: boolean): Record<string, string> {
-  const params: Record<string, string> = { path: path };
+  const params: Record<string, string> = { path };
   if (range !== null) {
     params.lines = getRangeParam(range);
   }

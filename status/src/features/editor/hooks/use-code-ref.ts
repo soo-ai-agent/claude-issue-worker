@@ -6,15 +6,15 @@ import { getIssueCodeRef } from "@/features/editor/utils/code-ref";
 import type { IssueDetail } from "@/types/issue-detail";
 
 interface MovedRef {
-  readonly from: string;
-  readonly to: string;
+  from: string;
+  to: string;
 }
 
 export interface CodeRefView {
-  readonly codeRef: string;
-  readonly headQuery: UseQueryResult<string | null, Error>;
-  readonly hasMoved: boolean;
-  readonly moveTo: (sha: string) => void;
+  codeRef: string;
+  headQuery: UseQueryResult<string | null, Error>;
+  hasMoved: boolean;
+  moveTo: (sha: string) => void;
 }
 
 export function useCodeRef(branch: string, detail: IssueDetail | null): CodeRefView {
@@ -28,8 +28,8 @@ export function useCodeRef(branch: string, detail: IssueDetail | null): CodeRefV
 
   return {
     codeRef: moved !== null && moved.from === loadedRef ? moved.to : loadedRef,
-    headQuery: headQuery,
+    headQuery,
     hasMoved: moved !== null,
-    moveTo: moveTo,
+    moveTo,
   };
 }

@@ -9,9 +9,9 @@ import styles from "./live-activity.module.css";
 const NEAR_BOTTOM_PX = 24;
 
 export interface LiveActivityProps {
-  readonly comment: Comment | null;
-  readonly run: WorkflowRun | null;
-  readonly label?: string;
+  comment: Comment | null;
+  run: WorkflowRun | null;
+  label?: string;
 }
 
 export function LiveActivity({ comment, run, label = "활동" }: LiveActivityProps) {
@@ -28,7 +28,7 @@ export function LiveActivity({ comment, run, label = "활동" }: LiveActivityPro
   }, [view.latestComment?.updated_at]);
 
   if (view.latestComment === null && !isRunning) {
-    return <></>;
+    return null;
   }
 
   function saveIsAtBottom(event: UIEvent<HTMLDivElement>) {

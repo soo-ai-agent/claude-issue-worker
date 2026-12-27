@@ -2,8 +2,8 @@ import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-deta
 import type { Issue } from "@/types/github/issue";
 
 export type IssueEditView =
-  | { readonly status: "pending" }
-  | { readonly status: "success"; readonly issue: Issue };
+  | { status: "pending" }
+  | { status: "success"; issue: Issue };
 
 export function useIssueEdit(issueNumber: number): IssueEditView {
   const detailQuery = useGetIssueDetail(issueNumber);

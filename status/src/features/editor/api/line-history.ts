@@ -28,7 +28,7 @@ function readText(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
-function readList(value: unknown): readonly unknown[] {
+function readList(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
@@ -57,16 +57,16 @@ function readRange(value: unknown): LineHistoryRange | null {
     startLine: startingLine,
     endLine: endingLine,
     change: {
-      sha: sha,
+      sha,
       title: readText(readField(commit, "messageHeadline")),
-      committedAt: committedAt,
+      committedAt,
       author: readAuthor(readField(commit, "author")),
       url: `https://github.com/${REPOSITORY}/commit/${sha}`,
     },
   };
 }
 
-export function readLineHistory(body: unknown): readonly LineHistoryRange[] {
+export function readLineHistory(body: unknown): LineHistoryRange[] {
   // GraphQL 은 실패해도 200 으로 답해서 errors 를 보고 실패로 바꾼다
   const errors = readList(readField(body, "errors"));
   if (typeof body !== "object" || body === null || errors.length > 0) {
@@ -78,11 +78,11 @@ export function readLineHistory(body: unknown): readonly LineHistoryRange[] {
   return ranges.map(readRange).filter((range) => range !== null);
 }
 
-async function fetchLineHistory(ref: string, path: string): Promise<readonly LineHistoryRange[]> {
+async function fetchLineHistory(ref: string, path: string): Promise<LineHistoryRange[]> {
   const [owner, name] = REPOSITORY.split("/");
   const body: unknown = await api.post<unknown>(`${GITHUB_API}/graphql`, {
     query: QUERY,
-    variables: { owner: owner, name: name, ref: ref, path: path },
+    variables: { owner, name, ref, path },
   });
   return readLineHistory(body);
 }

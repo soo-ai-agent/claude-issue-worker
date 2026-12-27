@@ -13,8 +13,8 @@ import { LogWrapToggle } from "./log-wrap-toggle";
 const MAX_SHOWN_ENTRIES = 500;
 
 interface ClaudeLogProps {
-  readonly file: LogFile;
-  readonly renderBody: (body: ClaudeLogBody) => JSX.Element;
+  file: LogFile;
+  renderBody: (body: ClaudeLogBody) => JSX.Element;
 }
 
 export function ClaudeLog({ file, renderBody }: ClaudeLogProps) {
@@ -42,7 +42,7 @@ export function ClaudeLog({ file, renderBody }: ClaudeLogProps) {
         <LogWrapToggle wrap={wrap} onChange={setWrap} />
         <LogDownloadButton name={`${file.role}-${file.runId}-${file.attempt}.jsonl`} text={log.text} isTool />
       </div>
-      {renderBody({ text: log.text, limit: MAX_SHOWN_ENTRIES, compact: compact, wrap: wrap })}
+      {renderBody({ text: log.text, limit: MAX_SHOWN_ENTRIES, compact, wrap })}
     </Section>
   );
 }

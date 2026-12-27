@@ -18,9 +18,9 @@ import { LogRunButton } from "./log-run-button";
 import { LogTargetCell } from "./log-target-cell";
 
 interface LogRowViewProps {
-  readonly item: LogListItem;
-  readonly isChanging: boolean;
-  readonly onChangeRun: (change: RunChange) => void;
+  item: LogListItem;
+  isChanging: boolean;
+  onChangeRun: (change: RunChange) => void;
 }
 
 export function LogRowView({ item, isChanging, onChangeRun }: LogRowViewProps) {

@@ -46,7 +46,7 @@ function isUnresolvedTable(value: unknown, size: number): value is [number, numb
 
 function makeTooLargeGraph(sha: string, scanned: number): ImportGraph {
   return {
-    sha: sha,
+    sha,
     tooLarge: true,
     files: [],
     importers: [],
@@ -56,7 +56,7 @@ function makeTooLargeGraph(sha: string, scanned: number): ImportGraph {
     hidden: 0,
     brokenConfigs: 0,
     unparsed: 0,
-    scanned: scanned,
+    scanned,
   };
 }
 
@@ -104,7 +104,7 @@ export function parseImportGraph(text: string): ImportGraph | null {
   }
 }
 
-function findNextFiles(graph: ImportGraph, currentFiles: readonly number[], seen: ReadonlySet<number>): Map<number, number> {
+function findNextFiles(graph: ImportGraph, currentFiles: number[], seen: Set<number>): Map<number, number> {
   const viaByFile = new Map<number, number>();
   for (const file of currentFiles) {
     for (const importer of graph.importers[file]) {
@@ -116,7 +116,7 @@ function findNextFiles(graph: ImportGraph, currentFiles: readonly number[], seen
   return viaByFile;
 }
 
-function findFilesByHop(graph: ImportGraph, startFiles: readonly number[]): SpreadFile[][] {
+function findFilesByHop(graph: ImportGraph, startFiles: number[]): SpreadFile[][] {
   const filesByHop: SpreadFile[][] = [];
   const seen = new Set(startFiles);
   let viaByFile = findNextFiles(graph, startFiles, seen);
@@ -133,19 +133,19 @@ function findFilesByHop(graph: ImportGraph, startFiles: readonly number[]): Spre
   return filesByHop;
 }
 
-function countTests(files: readonly SpreadFile[]): number {
+function countTests(files: SpreadFile[]): number {
   return files.filter((file) => file.test).length;
 }
 
-function makeHops(filesByHop: readonly (readonly SpreadFile[])[]): ImpactHop[] {
+function makeHops(filesByHop: (SpreadFile[])[]): ImpactHop[] {
   let total = 0;
   return filesByHop.map((files, index): ImpactHop => {
     total += files.length;
-    return { hop: index + 1, files: files.length, tests: countTests(files), total: total };
+    return { hop: index + 1, files: files.length, tests: countTests(files), total };
   });
 }
 
-function makePathReasons(graph: ImportGraph, starts: readonly string[], unknown: readonly string[]): string[] {
+function makePathReasons(graph: ImportGraph, starts: string[], unknown: string[]): string[] {
   const globalFiles = new Set([...graph.ambient].map((file) => graph.files[file]));
   const missedCodeCount = unknown.filter((path) => CODE_FILE.test(path)).length;
   const missedOtherCount = unknown.filter((path) => !CODE_FILE.test(path) && !DOCUMENT_FILE.test(path)).length;
@@ -170,7 +170,7 @@ function makePathReasons(graph: ImportGraph, starts: readonly string[], unknown:
   return reasons;
 }
 
-function countUnresolved(graph: ImportGraph, reachedPaths: ReadonlySet<string>): number {
+function countUnresolved(graph: ImportGraph, reachedPaths: Set<string>): number {
   let count = 0;
   for (const [file, misses] of graph.unresolved) {
     if (!reachedPaths.has(graph.files[file])) {
@@ -180,7 +180,7 @@ function countUnresolved(graph: ImportGraph, reachedPaths: ReadonlySet<string>):
   return count;
 }
 
-function makeTableReasons(graph: ImportGraph, reachedPaths: ReadonlySet<string>): string[] {
+function makeTableReasons(graph: ImportGraph, reachedPaths: Set<string>): string[] {
   const unresolvedCount = countUnresolved(graph, reachedPaths);
   const reasons: string[] = [];
   if (graph.brokenConfigs > 0) {
@@ -198,7 +198,7 @@ function makeTableReasons(graph: ImportGraph, reachedPaths: ReadonlySet<string>)
   return reasons;
 }
 
-export function makeSpread(graph: ImportGraph, paths: readonly string[]): Spread {
+export function makeSpread(graph: ImportGraph, paths: string[]): Spread {
   const indexByPath = new Map(graph.files.map((file, index): [string, number] => [file, index]));
   const inputs: string[] = [...new Set(paths)];
   const starts = inputs.filter((path) => indexByPath.has(path));
@@ -208,14 +208,14 @@ export function makeSpread(graph: ImportGraph, paths: readonly string[]): Spread
   const reachedPaths = new Set<string>([...starts, ...files.map((file) => file.path)]);
   const reasons: string[] = [...makePathReasons(graph, starts, unknown), ...makeTableReasons(graph, reachedPaths)];
   return {
-    starts: starts,
-    unknown: unknown,
+    starts,
+    unknown,
     docs: unknown.filter((path) => DOCUMENT_FILE.test(path)),
-    files: files,
+    files,
     hops: makeHops(filesByHop),
     total: files.length,
     tests: countTests(files),
     coverage: reasons.length > 0 ? ImpactCoverage.PARTIAL : ImpactCoverage.COMPLETE,
-    reasons: reasons,
+    reasons,
   };
 }

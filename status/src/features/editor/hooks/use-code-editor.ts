@@ -13,32 +13,32 @@ import type { LineRange } from "@/utils/line-range";
 
 // CodeMirror 가 Esc 뒤에 Tab 을 잡지 않는 시간과 같아야 한다
 const LEAVE_MS = 2000;
-const NO_RANGES: readonly LineHistoryRange[] = [];
+const NO_RANGES: LineHistoryRange[] = [];
 
 export interface CodeEditorInput {
-  readonly label: string;
-  readonly path: string;
-  readonly value: string;
-  readonly indent: string;
-  readonly onChange: (value: string) => void;
-  readonly readOnly: boolean;
-  readonly markedLines: ReadonlySet<number>;
-  readonly picked: LineRange | null;
-  readonly jumpKey: string | undefined;
-  readonly lineHistory: LineHistoryView | null;
+  label: string;
+  path: string;
+  value: string;
+  indent: string;
+  onChange: (value: string) => void;
+  readOnly: boolean;
+  markedLines: Set<number>;
+  picked: LineRange | null;
+  jumpKey: string | undefined;
+  lineHistory: LineHistoryView | null;
 }
 
 export interface CodeEditorView {
-  readonly frameRef: RefObject<HTMLDivElement | null>;
-  readonly askRef: RefObject<HTMLButtonElement | null>;
-  readonly hintId: string;
-  readonly keysId: string;
-  readonly isLeaving: boolean;
-  readonly selectedRange: LineRange;
-  readonly cursor: Cursor;
-  readonly languageLabel: string;
-  readonly announceLeaving: (event: KeyboardEvent<HTMLDivElement>) => void;
-  readonly stopLeaving: () => void;
+  frameRef: RefObject<HTMLDivElement | null>;
+  askRef: RefObject<HTMLButtonElement | null>;
+  hintId: string;
+  keysId: string;
+  isLeaving: boolean;
+  selectedRange: LineRange;
+  cursor: Cursor;
+  languageLabel: string;
+  announceLeaving: (event: KeyboardEvent<HTMLDivElement>) => void;
+  stopLeaving: () => void;
 }
 
 export function useCodeEditor({label, path, value, indent, onChange, readOnly, markedLines, picked, jumpKey, lineHistory}: CodeEditorInput): CodeEditorView {
@@ -179,15 +179,15 @@ export function useCodeEditor({label, path, value, indent, onChange, readOnly, m
   }
 
   return {
-    frameRef: frameRef,
-    askRef: askRef,
-    hintId: hintId,
-    keysId: keysId,
-    isLeaving: isLeaving,
-    selectedRange: selectedRange,
-    cursor: cursor,
+    frameRef,
+    askRef,
+    hintId,
+    keysId,
+    isLeaving,
+    selectedRange,
+    cursor,
     languageLabel: language !== null && isColored ? LANGUAGE_LABEL[language] : "일반 글",
-    announceLeaving: announceLeaving,
+    announceLeaving,
     stopLeaving: () => setIsLeaving(false),
   };
 }

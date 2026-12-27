@@ -9,17 +9,17 @@ export const VIEW_WIDTH = 800;
 export const VIEW_HEIGHT = 520;
 const PADDING = 40;
 // 이름표가 겹치는지 셈하는 [보통, 허브] 크기라 CSS 의 .label 글자 크기와 같아야 한다
-const WIDE_LABEL_SIZES: readonly [number, number] = [12, 13];
-const NARROW_LABEL_SIZES: readonly [number, number] = [26, 28];
+const WIDE_LABEL_SIZES: [number, number] = [12, 13];
+const NARROW_LABEL_SIZES: [number, number] = [26, 28];
 
 export interface BrainGraphLayout {
-  readonly points: ReadonlyMap<string, Point>;
-  readonly neighbours: ReadonlyMap<string, ReadonlySet<string>>;
-  readonly folders: readonly string[];
-  readonly hubId: string | null;
-  readonly labelledIds: ReadonlySet<string>;
-  readonly hasGhosts: boolean;
-  readonly hasWheel: boolean;
+  points: Map<string, Point>;
+  neighbours: Map<string, Set<string>>;
+  folders: string[];
+  hubId: string | null;
+  labelledIds: Set<string>;
+  hasGhosts: boolean;
+  hasWheel: boolean;
 }
 
 function hasMouse(): boolean {
@@ -44,11 +44,11 @@ export function useBrainGraph(graph: BrainGraph): BrainGraphLayout {
     [graph, points, hubId, normalSize, hubSize],
   );
   return {
-    points: points,
-    neighbours: neighbours,
-    folders: folders,
-    hubId: hubId,
-    labelledIds: labelledIds,
+    points,
+    neighbours,
+    folders,
+    hubId,
+    labelledIds,
     hasGhosts: graph.nodes.some((node) => node.isGhost),
     hasWheel: hasMouse(),
   };

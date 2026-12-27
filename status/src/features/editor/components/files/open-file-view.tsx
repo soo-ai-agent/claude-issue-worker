@@ -9,15 +9,15 @@ import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
 
 interface OpenFileViewProps {
-  readonly view: Extract<WorkbenchView, { readonly status: "success" }>;
-  readonly detail: IssueDetail | null;
-  readonly parts: FilesParts;
+  view: Extract<WorkbenchView, { status: "success" }>;
+  detail: IssueDetail | null;
+  parts: FilesParts;
 }
 
 export function OpenFileView({view, detail, parts}: OpenFileViewProps) {
   const openFile = view.openFile;
   if (openFile.kind === "none") {
-    return <></>;
+    return null;
   }
   if (openFile.kind === "missing") {
     return (

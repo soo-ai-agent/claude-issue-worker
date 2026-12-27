@@ -9,7 +9,7 @@ const PAGE_SIZE = 100;
 const COMMIT_PATTERN = /^[0-9a-f]{40}$/;
 const GITHUB_URL_PATTERN = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#]+\/[^/?#]+)/i;
 
-export function sortCandidates(candidates: readonly RepoCandidate[], connected: string): RankedCandidate[] {
+export function sortCandidates(candidates: RepoCandidate[], connected: string): RankedCandidate[] {
   const seen = new Set<string>();
   const ranked: RankedCandidate[] = [];
   for (const candidate of candidates) {
@@ -20,7 +20,7 @@ export function sortCandidates(candidates: readonly RepoCandidate[], connected: 
     seen.add(key);
     const isConnected = key === connected.toLowerCase();
     const repoName = key.slice(key.indexOf("/") + 1);
-    ranked.push({ ...candidate, isConnected: isConnected, isLikelySkillRepo: isConnected || repoName.includes("skill") });
+    ranked.push({ ...candidate, isConnected, isLikelySkillRepo: isConnected || repoName.includes("skill") });
   }
   return [
     ...ranked.filter((candidate) => candidate.isConnected),
@@ -37,12 +37,12 @@ export function readRepoName(input: string): string {
 }
 
 export interface SkillConnection {
-  readonly repo: string;
-  readonly ref: string;
-  readonly groups: readonly string[];
+  repo: string;
+  ref: string;
+  groups: string[];
 }
 
-function hasSameNames(left: readonly string[], right: readonly string[]): boolean {
+function hasSameNames(left: string[], right: string[]): boolean {
   return left.toSorted().join(",") === right.toSorted().join(",");
 }
 
@@ -57,7 +57,7 @@ export function shouldSearchMore(receivedCount: number, matchedCount: number): b
   return matchedCount === 0 || receivedCount >= PAGE_SIZE;
 }
 
-export function filterCandidates<T extends RepoCandidate>(candidates: readonly T[], term: string): T[] {
+export function filterCandidates<T extends RepoCandidate>(candidates: T[], term: string): T[] {
   const needle = term.trim().toLowerCase();
   return candidates.filter((candidate) => candidate.fullName.toLowerCase().includes(needle));
 }
@@ -68,7 +68,7 @@ export function cleanSearchTerm(term: string): string {
   return cleaned.length < 2 ? "" : cleaned;
 }
 
-export function getVersionKind(value: string, defaultBranch: string, branches: readonly string[], tags: readonly string[]): VersionKind {
+export function getVersionKind(value: string, defaultBranch: string, branches: string[], tags: string[]): VersionKind {
   if (value === "" || value === defaultBranch) {
     return VersionKind.DEFAULT;
   }
@@ -82,10 +82,10 @@ export function getVersionKind(value: string, defaultBranch: string, branches: r
 }
 
 export function makeVersionChoices(input: {
-  readonly defaultBranch: string;
-  readonly branches: readonly string[];
-  readonly tags: readonly string[];
-  readonly keep: readonly string[];
+  defaultBranch: string;
+  branches: string[];
+  tags: string[];
+  keep: string[];
 }): VersionChoice[] {
   const isOtherVersion = (name: string): boolean => name !== "" && name !== input.defaultBranch && checkSkillsRef(name) === null;
   const branches = [...new Set(input.branches)].filter(isOtherVersion);
@@ -95,12 +95,12 @@ export function makeVersionChoices(input: {
     if (kind !== VersionKind.COMMIT && kind !== VersionKind.CUSTOM) {
       return [];
     }
-    return [{ kind: kind, value: value, name: shortenRef(value) }];
+    return [{ kind, value, name: shortenRef(value) }];
   });
   return [
     { kind: VersionKind.DEFAULT, value: "", name: input.defaultBranch },
     ...kept,
-    ...branches.map((name): VersionChoice => ({ kind: VersionKind.BRANCH, value: name, name: name })),
-    ...tags.map((name): VersionChoice => ({ kind: VersionKind.TAG, value: name, name: name })),
+    ...branches.map((name): VersionChoice => ({ kind: VersionKind.BRANCH, value: name, name })),
+    ...tags.map((name): VersionChoice => ({ kind: VersionKind.TAG, value: name, name })),
   ];
 }

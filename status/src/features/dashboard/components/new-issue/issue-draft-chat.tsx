@@ -4,11 +4,11 @@ import { useIssueDraftChat } from "@/features/dashboard/hooks/use-issue-draft-ch
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 
 export interface IssueDraftChatProps {
-  readonly threadId: string;
-  readonly isThreadInUrl: boolean;
-  readonly onStarted: () => void;
-  readonly onOpenThread: (threadId: string) => void;
-  readonly onStartThread: () => void;
+  threadId: string;
+  isThreadInUrl: boolean;
+  onStarted: () => void;
+  onOpenThread: (threadId: string) => void;
+  onStartThread: () => void;
 }
 
 export function IssueDraftChat({ threadId, isThreadInUrl, onStarted, onOpenThread, onStartThread }: IssueDraftChatProps) {

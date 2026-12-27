@@ -7,10 +7,10 @@ import { getCriterionLabel } from "@/features/eval/utils/eval";
 import { RADAR_CENTER, RADAR_RADIUS, RADAR_WIDTH, getRadarHeight } from "@/features/eval/utils/radar";
 import styles from "./rubric-radar.module.css";
 
-const RINGS: readonly number[] = [0.25, 0.5, 0.75, 1];
+const RINGS: number[] = [0.25, 0.5, 0.75, 1];
 const MIN_RADAR_AXES = 3;
 
-export function RubricRadar({ axes, hasBaseline }: { readonly axes: readonly RateRow[]; readonly hasBaseline: boolean }) {
+export function RubricRadar({ axes, hasBaseline }: { axes: RateRow[]; hasBaseline: boolean }) {
   if (axes.length < MIN_RADAR_AXES) {
     return <RateBars rows={axes} getLabel={getCriterionLabel} unit={MetricUnit.SCORE} />;
   }

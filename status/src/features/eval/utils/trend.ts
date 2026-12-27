@@ -13,12 +13,12 @@ const LABEL_GAP = 18;
 const MAX_LABELED_POINTS = 5;
 
 export interface TrendLine extends TrendSeries {
-  readonly path: string;
-  readonly end: Point | null;
-  readonly labelY: number;
+  path: string;
+  end: Point | null;
+  labelY: number;
 }
 
-export function makeTrendSeries(points: readonly EvalPoint[]): TrendSeries[] {
+export function makeTrendSeries(points: EvalPoint[]): TrendSeries[] {
   const criteria = CRITERIA
     .map((criterion): TrendSeries => ({
       key: criterion,
@@ -29,12 +29,12 @@ export function makeTrendSeries(points: readonly EvalPoint[]): TrendSeries[] {
   return [{ key: "overall", label: "종합 점수", values: points.map((point) => point.overall) }, ...criteria];
 }
 
-export function makeTrendColumnTitle(point: EvalPoint, series: readonly TrendSeries[], index: number): string {
+export function makeTrendColumnTitle(point: EvalPoint, series: TrendSeries[], index: number): string {
   const lines = series.map((line) => `${line.label} ${makeValueText(line.values[index], MetricUnit.PERCENT)}`);
   return [`${point.sha.slice(0, 7)} · ${getFullTimeText(point.at)}`, ...lines].join("\n");
 }
 
-export function makeTrendLines(series: readonly TrendSeries[]): TrendLine[] {
+export function makeTrendLines(series: TrendSeries[]): TrendLine[] {
   const linePoints = series.map((line) => makeLinePoints(line.values, TREND_PLOT_WIDTH, TREND_HEIGHT, RATIO_RANGE, TREND_INSET));
   const ends = linePoints.map((points) => points[points.length - 1]);
   const labelYs = spreadLabels(ends.map((end) => end?.y ?? TREND_HEIGHT), LABEL_GAP);

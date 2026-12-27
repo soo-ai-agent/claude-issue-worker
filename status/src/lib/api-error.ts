@@ -1,6 +1,6 @@
 export class ApiError extends Error {
-  readonly status: number;
-  readonly reason: string;
+  status: number;
+  reason: string;
 
   constructor(status: number, method: string, path: string, reason: string = "") {
     super(`${method} ${path} -> ${status}`);
@@ -11,7 +11,7 @@ export class ApiError extends Error {
 
 export class InputError extends Error {}
 
-export async function getOrNull<T>(request: Promise<T>, nullStatuses: readonly number[]): Promise<T | null> {
+export async function getOrNull<T>(request: Promise<T>, nullStatuses: number[]): Promise<T | null> {
   try {
     return await request;
   } catch (error) {

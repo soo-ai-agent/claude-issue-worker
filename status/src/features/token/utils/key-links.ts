@@ -1,6 +1,6 @@
 import { REPOSITORY } from "@/config/dashboard";
 
-const GITHUB_PERMISSIONS: Readonly<Record<string, string>> = {
+const GITHUB_PERMISSIONS: Record<string, string> = {
   actions: "write",
   contents: "write",
   issues: "write",

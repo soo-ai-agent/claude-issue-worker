@@ -1,9 +1,9 @@
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export interface DisableAutomationDialogProps {
-  readonly isDisabling: boolean;
-  readonly onConfirm: () => void;
-  readonly onClose: () => void;
+  isDisabling: boolean;
+  onConfirm: () => void;
+  onClose: () => void;
 }
 
 export function DisableAutomationDialog({ isDisabling, onConfirm, onClose }: DisableAutomationDialogProps) {

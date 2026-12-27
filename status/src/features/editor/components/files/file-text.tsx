@@ -13,7 +13,7 @@ import { type FileTextInput, useFileText } from "@/features/editor/hooks/use-fil
 import type { CodeRequestSlot } from "@/features/editor/types/code-request-slot";
 
 interface LoadedEditor {
-  readonly default: (props: CodeEditorProps) => JSX.Element;
+  default: (props: CodeEditorProps) => JSX.Element;
 }
 
 // 새로 배포하면 예전 화면이 찾는 코드 조각이 지워져 import 가 실패할 수 있다
@@ -28,9 +28,9 @@ async function loadEditor(): Promise<LoadedEditor> {
 const CodeEditor = lazy(loadEditor);
 
 interface FileTextProps extends FileTextInput {
-  readonly jumpKey: string | undefined;
-  readonly readOnlyReason: string | null;
-  readonly renderRequestForm: (slot: CodeRequestSlot) => ReactNode;
+  jumpKey: string | undefined;
+  readOnlyReason: string | null;
+  renderRequestForm: (slot: CodeRequestSlot) => ReactNode;
 }
 
 export function FileText({jumpKey, readOnlyReason, renderRequestForm, ...input}: FileTextProps) {
@@ -67,7 +67,7 @@ export function FileText({jumpKey, readOnlyReason, renderRequestForm, ...input}:
       >
         <FileNotes view={view} range={input.range} readOnlyReason={readOnlyReason} isIssue={input.detail !== null} />
       </CodeEditor>
-      {view.request === null ? <></> : <AskDialog onClose={view.request.onClose}>{renderRequestForm(view.request)}</AskDialog>}
+      {view.request === null ? null : <AskDialog onClose={view.request.onClose}>{renderRequestForm(view.request)}</AskDialog>}
     </Suspense>
   );
 }

@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { FixSkillDialog } from "@/features/eval/components/fix-skill-dialog";
 import { useFixSkillDialogButton } from "@/features/eval/hooks/use-fix-skill-dialog-button";
 
-export function FixSkillDialogButton({ skill }: { readonly skill: string }) {
+export function FixSkillDialogButton({ skill }: { skill: string }) {
   const fix = useFixSkillDialogButton(skill);
   return (
     <>

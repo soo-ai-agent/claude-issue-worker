@@ -3,10 +3,10 @@ import { Section } from "@/components/ui/section";
 import { WorkRoundSection } from "@/features/dashboard/components/work-round-section";
 import { useIssueWork } from "@/features/dashboard/hooks/use-issue-work";
 
-export function IssueWork({ issueNumber }: { readonly issueNumber: number }) {
+export function IssueWork({ issueNumber }: { issueNumber: number }) {
   const view = useIssueWork(issueNumber);
   if (view.status === "pending") {
-    return <></>;
+    return null;
   }
   return (
     <Section card={false} divided title="할 일과 커밋">

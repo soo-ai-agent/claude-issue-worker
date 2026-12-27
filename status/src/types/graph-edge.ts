@@ -1,4 +1,4 @@
 export interface GraphEdge {
-  readonly source: string;
-  readonly target: string;
+  source: string;
+  target: string;
 }

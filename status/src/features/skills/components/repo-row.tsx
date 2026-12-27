@@ -6,10 +6,10 @@ import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./source-picker.module.css";
 
 interface RepoRowProps {
-  readonly candidate: RankedCandidate;
-  readonly buttonRef: RefCallback<HTMLButtonElement>;
-  readonly onPick: (repo: string) => void;
-  readonly onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
+  candidate: RankedCandidate;
+  buttonRef: RefCallback<HTMLButtonElement>;
+  onPick: (repo: string) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }
 
 export function RepoRow({ candidate, buttonRef, onPick, onKeyDown }: RepoRowProps) {

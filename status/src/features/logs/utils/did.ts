@@ -10,11 +10,11 @@ const NOTHING_TO_WATCH_PATTERN = /^한도 라벨 0건, CI 대기\S* 0건을 봐�
 const EVAL_SKILL_PATTERN = /^## 🧪 Eval — (\S+)/;
 const EVAL_TOTAL_SCORE_PATTERN = /^\| \*\*전체\*\* \| [^|]+ \| \*\*([^*]+)\*\*/;
 
-function joinSentences(sentences: readonly string[]): string {
+function joinSentences(sentences: string[]): string {
   return sentences.filter((sentence) => sentence !== "").join(" ");
 }
 
-function getPullSentence(lines: readonly string[]): string {
+function getPullSentence(lines: string[]): string {
   const pullNumber = findLastValue(lines, CREATED_PULL_PATTERN);
   if (pullNumber !== null) {
     return `PR #${pullNumber} 을 열었어요.`;
@@ -22,7 +22,7 @@ function getPullSentence(lines: readonly string[]): string {
   return hasLine(lines, PUSH_PATTERN) ? "PR 에 올렸어요." : "";
 }
 
-function makeWorkDoneText(lines: readonly string[]): string {
+function makeWorkDoneText(lines: string[]): string {
   if (hasLine(lines, /^변경 없음/)) {
     return "살펴봤지만 코드는 바꾸지 않았어요.";
   }
@@ -37,7 +37,7 @@ function makeWorkDoneText(lines: readonly string[]): string {
   return joinSentences([commitSentence, getPullSentence(lines)]);
 }
 
-function findTestVerdict(lines: readonly string[]): string | null {
+function findTestVerdict(lines: string[]): string | null {
   const exitCode = findLastValue(lines, TEST_EXIT_CODE_PATTERN);
   if (exitCode !== null && exitCode !== "0") {
     return "FAILED";
@@ -45,12 +45,12 @@ function findTestVerdict(lines: readonly string[]): string | null {
   return findLastValue(lines, VERDICT_PATTERN);
 }
 
-function getPassCountSentence(lines: readonly string[]): string {
+function getPassCountSentence(lines: string[]): string {
   const passCount = findLastValue(lines, PASS_COUNT_PATTERN);
   return passCount === null ? "" : `테스트 ${passCount}개가 통과했어요.`;
 }
 
-function makeTestDoneText(lines: readonly string[]): string {
+function makeTestDoneText(lines: string[]): string {
   const verdict = findTestVerdict(lines);
   if (verdict === null) {
     return "";
@@ -68,7 +68,7 @@ function makeTestDoneText(lines: readonly string[]): string {
   return `테스트를 끝까지 돌리지 못했어요. ${reason}`.trim();
 }
 
-function makeReviewDoneText(lines: readonly string[]): string {
+function makeReviewDoneText(lines: string[]): string {
   const verdict = findLastValue(lines, VERDICT_PATTERN);
   if (verdict === null) {
     return "";
@@ -85,7 +85,7 @@ function makeReviewDoneText(lines: readonly string[]): string {
   return `${foundSentence} ${reason}`.trim();
 }
 
-function makeDispatchDoneText(lines: readonly string[]): string {
+function makeDispatchDoneText(lines: string[]): string {
   const startedIssues = readValues(lines, STARTED_ISSUE_PATTERN).map((issueNumber) => `#${issueNumber}`);
   const askedCount = countMatches(lines, /질문했어요/);
   const doneText = joinSentences([
@@ -103,11 +103,11 @@ function makeDispatchDoneText(lines: readonly string[]): string {
 }
 
 interface WatchAction {
-  readonly pattern: RegExp;
-  readonly makeSentence: (pullNumber: string) => string;
+  pattern: RegExp;
+  makeSentence: (pullNumber: string) => string;
 }
 
-const WATCH_ACTIONS: readonly WatchAction[] = [
+const WATCH_ACTIONS: WatchAction[] = [
   { pattern: /병합했어요/, makeSentence: (pullNumber) => `PR #${pullNumber} 이 자동 검사를 통과해 병합했어요.` },
   { pattern: /병합하지 못했어요/, makeSentence: (pullNumber) => `PR #${pullNumber} 을 병합하지 못해 사람에게 넘겼어요.` },
   { pattern: /멈춤/, makeSentence: (pullNumber) => `PR #${pullNumber} 은 자동 검사가 계속 실패해 사람에게 넘겼어요.` },
@@ -116,7 +116,7 @@ const WATCH_ACTIONS: readonly WatchAction[] = [
   { pattern: /CI pending|다음에 봐요/, makeSentence: (pullNumber) => `PR #${pullNumber} 의 자동 검사가 끝나기를 기다렸어요.` },
 ];
 
-function makeWatchDoneText(lines: readonly string[]): string {
+function makeWatchDoneText(lines: string[]): string {
   const sentenceByPull = new Map<string, string>();
   for (const line of lines) {
     const pullNumber = WATCHED_PULL_PATTERN.exec(line)?.[1] ?? null;
@@ -131,7 +131,7 @@ function makeWatchDoneText(lines: readonly string[]): string {
   return hasLine(lines, NOTHING_TO_WATCH_PATTERN) ? "지켜볼 PR 이 없었어요." : "";
 }
 
-function makeCleanupDoneText(lines: readonly string[]): string {
+function makeCleanupDoneText(lines: string[]): string {
   const doneSentences = lines.flatMap((line): string[] => {
     const match = CLOSED_TARGET_PATTERN.exec(line);
     if (match === null) {
@@ -145,7 +145,7 @@ function makeCleanupDoneText(lines: readonly string[]): string {
   return hasLine(lines, /^정리할 것이 없어요/) ? "끝난 일이 없어 정리한 것이 없어요." : "";
 }
 
-function makeEvalDoneText(lines: readonly string[]): string {
+function makeEvalDoneText(lines: string[]): string {
   const skills = readValues(lines, EVAL_SKILL_PATTERN);
   if (skills.length === 0) {
     return "";
@@ -158,7 +158,7 @@ function makeEvalDoneText(lines: readonly string[]): string {
   ]);
 }
 
-function makeWorkspaceDoneText(lines: readonly string[]): string {
+function makeWorkspaceDoneText(lines: string[]): string {
   if (hasLine(lines, /^── 3\/3 정리 — 변경 버리기/)) {
     return "대화로 이슈 초안을 다듬었어요.";
   }
@@ -169,7 +169,7 @@ function makeWorkspaceDoneText(lines: readonly string[]): string {
   return hasLine(lines, /^✅ 완료/) ? "대화에 답했고 코드는 바꾸지 않았어요." : "";
 }
 
-const DONE_TEXT_MAKERS: Record<RoleKey, (lines: readonly string[]) => string> = {
+const DONE_TEXT_MAKERS: Record<RoleKey, (lines: string[]) => string> = {
   [RoleKey.WORK]: makeWorkDoneText,
   [RoleKey.TEST]: makeTestDoneText,
   [RoleKey.REVIEW]: makeReviewDoneText,
@@ -181,6 +181,6 @@ const DONE_TEXT_MAKERS: Record<RoleKey, (lines: readonly string[]) => string> = 
 };
 
 // 엔진이 머리말에 did= 를 남기기 전의 옛 로그만 본문에서 문장을 만든다
-export function getDoneText(header: LogHeader | null, role: string, lines: readonly string[]): string {
+export function getDoneText(header: LogHeader | null, role: string, lines: string[]): string {
   return header?.doneText ?? DONE_TEXT_MAKERS[role as RoleKey]?.(lines) ?? "";
 }

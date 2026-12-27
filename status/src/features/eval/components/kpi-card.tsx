@@ -5,7 +5,7 @@ import { KPI_LABELS, SIGNAL_LABELS, makeDeltaText, makeValueText } from "@/featu
 import { getKpiTone } from "@/features/eval/utils/kpi";
 import styles from "./kpi-cards.module.css";
 
-export function KpiCard({ kpi, marginText }: { readonly kpi: Kpi; readonly marginText: string }) {
+export function KpiCard({ kpi, marginText }: { kpi: Kpi; marginText: string }) {
   const delta = makeDeltaText(kpi.now, kpi.before, kpi.unit);
   return (
     <li className={styles.card}>

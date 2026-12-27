@@ -14,37 +14,37 @@ import { filterFilesByHop } from "@/features/impact/utils/ring-view";
 export const MAX_DOTS = 200;
 
 export interface HopGroup {
-  readonly hop: ImpactHop;
-  readonly files: readonly SpreadFile[];
+  hop: ImpactHop;
+  files: SpreadFile[];
 }
 
 export interface SpreadViewModel {
-  readonly spread: Spread;
-  readonly layout: RingLayout;
-  readonly isAllUnknown: boolean;
-  readonly isAllDocs: boolean;
-  readonly badge: CoverageBadge;
-  readonly farthestHop: number;
-  readonly summary: string;
-  readonly hopGroups: readonly HopGroup[];
-  readonly hasTestDot: boolean;
+  spread: Spread;
+  layout: RingLayout;
+  isAllUnknown: boolean;
+  isAllDocs: boolean;
+  badge: CoverageBadge;
+  farthestHop: number;
+  summary: string;
+  hopGroups: HopGroup[];
+  hasTestDot: boolean;
 }
 
-export function useSpreadView(graph: ImportGraph, paths: readonly string[], isOldTable: boolean): SpreadViewModel {
+export function useSpreadView(graph: ImportGraph, paths: string[], isOldTable: boolean): SpreadViewModel {
   const spread = useMemo(() => makeSpread(graph, paths), [graph, paths]);
   const layout = useMemo(() => layoutRings(spread, MAX_DOTS), [spread]);
   const isAllUnknown = spread.starts.length === 0;
   const farthestHop = spread.hops.at(-1)?.hop ?? 0;
   const oldTableNote = isOldTable ? " 지금 코드와 다를 수 있어요." : "";
   return {
-    spread: spread,
-    layout: layout,
-    isAllUnknown: isAllUnknown,
+    spread,
+    layout,
+    isAllUnknown,
     isAllDocs: isAllUnknown && spread.docs.length === spread.unknown.length,
     badge: COVERAGE_BADGE[isOldTable ? ImpactCoverage.PARTIAL : spread.coverage],
-    farthestHop: farthestHop,
+    farthestHop,
     summary: `영향 범위 그래프. 고치는 파일 ${paths.length}개를 가져다 쓰는 파일 ${spread.total}개, 그중 테스트 ${spread.tests}개, 가장 먼 것은 ${farthestHop}단계.${oldTableNote}`,
-    hopGroups: spread.hops.map((hop): HopGroup => ({ hop: hop, files: filterFilesByHop(spread.files, hop.hop) })),
+    hopGroups: spread.hops.map((hop): HopGroup => ({ hop, files: filterFilesByHop(spread.files, hop.hop) })),
     hasTestDot: layout.dots.some((dot) => dot.test),
   };
 }

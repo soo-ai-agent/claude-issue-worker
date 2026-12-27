@@ -4,9 +4,9 @@ import type { McpServerRow } from "@/features/settings/utils/mcp-server";
 import styles from "./settings.module.css";
 
 interface McpServerTableProps {
-  readonly rows: readonly McpServerRow[];
-  readonly isSaving: boolean;
-  readonly onRemove: (name: string) => void;
+  rows: McpServerRow[];
+  isSaving: boolean;
+  onRemove: (name: string) => void;
 }
 
 export function McpServerTable({ rows, isSaving, onRemove }: McpServerTableProps) {

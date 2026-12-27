@@ -6,8 +6,8 @@ import { readPlanTasks } from "@/features/dashboard/utils/checklist";
 import { getPullRequestNumbers, getDetailStage, getIssueTestRuns } from "@/features/dashboard/utils/stage";
 import { isPlanComment, makeWorkRounds } from "@/features/dashboard/utils/work-rounds";
 export type IssueWorkView =
-  | { readonly status: "pending" }
-  | { readonly status: "success"; readonly isClosed: boolean; readonly rounds: readonly WorkRound[] };
+  | { status: "pending" }
+  | { status: "success"; isClosed: boolean; rounds: WorkRound[] };
 
 export function useIssueWork(issueNumber: number): IssueWorkView {
   const detailQuery = useGetIssueDetail(issueNumber);
@@ -22,9 +22,9 @@ export function useIssueWork(issueNumber: number): IssueWorkView {
     commits: detailQuery.data.commits,
     taskTexts: lastPlan === null ? [] : readPlanTasks(lastPlan.body),
     pullRequestComments: detailQuery.data.pullRequestComments,
-    testRuns: testRuns,
-    isWorkerRunning: isWorkerRunning,
+    testRuns,
+    isWorkerRunning,
     planTime: lastPlan?.created_at ?? null,
   });
-  return { status: "success", isClosed: detailQuery.data.issue.state === "closed", rounds: rounds };
+  return { status: "success", isClosed: detailQuery.data.issue.state === "closed", rounds };
 }

@@ -10,18 +10,18 @@ import type { Comment } from "@/types/github/comment";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 
 export interface LiveActivityView {
-  readonly latestComment: Comment | null;
-  readonly lines: readonly ActivityLineView[];
-  readonly secondsAgo: number;
-  readonly liveLogUrl: string | null;
+  latestComment: Comment | null;
+  lines: ActivityLineView[];
+  secondsAgo: number;
+  liveLogUrl: string | null;
 }
 
 interface LineMark {
-  readonly mark: string;
-  readonly kind: string;
+  mark: string;
+  kind: string;
 }
 
-const LINE_MARKS: readonly LineMark[] = [
+const LINE_MARKS: LineMark[] = [
   { mark: "⚠", kind: "warn" },
   { mark: "✅", kind: "done" },
   { mark: "❌", kind: "fail" },
@@ -38,7 +38,7 @@ function makeLineViews(comment: Comment): ActivityLineView[] {
   const firstLineNumber = (findActivityMark(comment)?.total ?? lines.length) - lines.length;
   return lines.map((line, index): ActivityLineView => {
     const text = removeActivityMarkdown(line);
-    return { lineNumber: firstLineNumber + index, text: text, kind: findLineKind(text) };
+    return { lineNumber: firstLineNumber + index, text, kind: findLineKind(text) };
   });
 }
 
@@ -69,7 +69,7 @@ export function useLiveActivity(comment: Comment | null, run: WorkflowRun | null
 
   const latestComment = pickNewerComment(comment, commentQuery.data);
   return {
-    latestComment: latestComment,
+    latestComment,
     lines: latestComment === null ? [] : makeLineViews(latestComment),
     secondsAgo: latestComment === null ? 0 : getSecondsAgo(latestComment.updated_at, now),
     liveLogUrl: run === null ? null : jobUrlQuery.data ?? getRunUrl(run.id),

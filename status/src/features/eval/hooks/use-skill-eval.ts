@@ -11,24 +11,24 @@ import { readSource, getSourceParam } from "@/features/eval/utils/source";
 import { LATEST_SOURCE, NO_BASELINE, makeBaselineOptions, getBaselineParam, makeCandidateOptions, findDefaultBaseline } from "@/features/eval/utils/source-options";
 
 export type SkillEvalView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | {
-    readonly status: "success";
-    readonly candidateSource: EvalSource;
-    readonly baselineSource: EvalSource | null;
-    readonly candidateParam: string;
-    readonly baselineParam: string;
-    readonly candidateOptions: readonly SourceOption[];
-    readonly baselineOptions: readonly SourceOption[];
-    readonly chooseCandidate: (param: string) => void;
-    readonly chooseBaseline: (param: string) => void;
-    readonly candidate: EvalSummary | null;
-    readonly baseline: EvalSummary | null;
-    readonly history: readonly EvalPoint[];
+    status: "success";
+    candidateSource: EvalSource;
+    baselineSource: EvalSource | null;
+    candidateParam: string;
+    baselineParam: string;
+    candidateOptions: SourceOption[];
+    baselineOptions: SourceOption[];
+    chooseCandidate: (param: string) => void;
+    chooseBaseline: (param: string) => void;
+    candidate: EvalSummary | null;
+    baseline: EvalSummary | null;
+    history: EvalPoint[];
   };
 
-const NO_HISTORY: readonly EvalPoint[] = [];
+const NO_HISTORY: EvalPoint[] = [];
 
 export function useSkillEval(skill: string): SkillEvalView {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -59,20 +59,20 @@ export function useSkillEval(skill: string): SkillEvalView {
   }
   const error = historyQuery.error ?? pullsQuery.error ?? candidateQuery.error ?? baselineQuery.error;
   if (error !== null) {
-    return { status: "error", error: error };
+    return { status: "error", error };
   }
   return {
     status: "success",
-    candidateSource: candidateSource,
-    baselineSource: baselineSource,
+    candidateSource,
+    baselineSource,
     candidateParam: getSourceParam(candidateSource),
     baselineParam: getBaselineParam(baselineSource),
     candidateOptions: makeCandidateOptions(pullsQuery.data ?? []),
     baselineOptions: makeBaselineOptions(history),
-    chooseCandidate: chooseCandidate,
-    chooseBaseline: chooseBaseline,
+    chooseCandidate,
+    chooseBaseline,
     candidate: candidateQuery.data ?? null,
     baseline: baselineQuery.data ?? null,
-    history: history,
+    history,
   };
 }

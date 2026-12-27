@@ -12,7 +12,7 @@ export function UnresolvedImports({impact}: { impact: Impact }) {
           <li key={index}><code>{item.from}</code><span className={styles.arrow}> → </span><code>{item.spec}</code></li>
         ))}
       </ul>
-      {rest > 0 ? <p className={styles.rest}>나머지 <Count value={rest} />건은 싣지 않았어요.</p> : <></>}
+      {rest > 0 && <p className={styles.rest}>나머지 <Count value={rest} />건은 싣지 않았어요.</p>}
     </details>
   );
 }

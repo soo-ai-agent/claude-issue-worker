@@ -4,10 +4,10 @@ import { RelayRound } from "@/features/dashboard/components/issue/relay-round";
 import { useIssueRelay } from "@/features/dashboard/hooks/use-issue-relay";
 import type { LogFinder } from "@/features/dashboard/types/log-finder";
 
-export function IssueRelay({ issueNumber, logFinder }: { readonly issueNumber: number; readonly logFinder: LogFinder }) {
+export function IssueRelay({ issueNumber, logFinder }: { issueNumber: number; logFinder: LogFinder }) {
   const view = useIssueRelay(issueNumber, logFinder);
   if (view.status === "pending") {
-    return <></>;
+    return null;
   }
   return (
     <Section card={false} divided title="역할별 처리 기록" description="실패나 수정 요청이 나오면 다음 회차로 넘어가요.">

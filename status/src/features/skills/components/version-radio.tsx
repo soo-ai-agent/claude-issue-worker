@@ -19,12 +19,12 @@ function makeChoiceLabel(choice: VersionChoice, saved: string) {
 }
 
 interface VersionRadioProps {
-  readonly choice: VersionChoice;
-  readonly radioName: string;
-  readonly isChecked: boolean;
-  readonly saved: string;
-  readonly hint: string | null;
-  readonly onPick: (value: string) => void;
+  choice: VersionChoice;
+  radioName: string;
+  isChecked: boolean;
+  saved: string;
+  hint: string | null;
+  onPick: (value: string) => void;
 }
 
 export function VersionRadio({ choice, radioName, isChecked, saved, hint, onPick }: VersionRadioProps) {

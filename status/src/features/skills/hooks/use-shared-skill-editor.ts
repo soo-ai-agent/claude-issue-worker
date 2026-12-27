@@ -8,21 +8,21 @@ import { makeUpdateChange } from "@/features/skills/utils/skill-settings";
 import { joinSkillText, splitSkillText } from "@/features/skills/utils/skill-text";
 
 export interface SharedSkillEditorData {
-  readonly status: "success";
-  readonly hasHead: boolean;
-  readonly headLineCount: number;
-  readonly head: string;
-  readonly body: string;
-  readonly changeHead: (head: string) => void;
-  readonly changeBody: (body: string) => void;
-  readonly isChanged: boolean;
-  readonly state: SkillPullState;
-  readonly submit: () => void;
+  status: "success";
+  hasHead: boolean;
+  headLineCount: number;
+  head: string;
+  body: string;
+  changeHead: (head: string) => void;
+  changeBody: (body: string) => void;
+  isChanged: boolean;
+  state: SkillPullState;
+  submit: () => void;
 }
 
 export type SharedSkillEditorView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | SharedSkillEditorData;
 
 export function useSharedSkillEditor(repo: string, defaultBranch: string, skill: SharedSkill): SharedSkillEditorView {
@@ -52,12 +52,12 @@ export function useSharedSkillEditor(repo: string, defaultBranch: string, skill:
     status: "success",
     hasHead: parts.head !== "",
     headLineCount: parts.head.split("\n").length,
-    head: head,
-    body: body,
+    head,
+    body,
     changeHead: setEditedHead,
     changeBody: setEditedBody,
     isChanged: current !== original,
     state: changing.state,
-    submit: submit,
+    submit,
   };
 }

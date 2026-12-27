@@ -5,10 +5,10 @@ import { getFailedGraders } from "@/features/eval/utils/case-detail";
 import { makeCellText } from "@/features/eval/utils/cell";
 import styles from "./case-drawer.module.css";
 
-export function FailedGraders({ diff }: { readonly diff: CaseDiff }) {
+export function FailedGraders({ diff }: { diff: CaseDiff }) {
   const failed = getFailedGraders(diff);
   if (failed.length === 0) {
-    return <></>;
+    return null;
   }
   return (
     <section>

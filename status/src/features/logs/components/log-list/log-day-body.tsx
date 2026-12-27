@@ -6,9 +6,9 @@ import { LogRowView } from "./log-row-view";
 import { LogUnreadRows } from "./log-unread-rows";
 
 interface LogDayBodyProps {
-  readonly day: LogListDay;
-  readonly isChanging: boolean;
-  readonly onChangeRun: (change: RunChange) => void;
+  day: LogListDay;
+  isChanging: boolean;
+  onChangeRun: (change: RunChange) => void;
 }
 
 export function LogDayBody({ day, isChanging, onChangeRun }: LogDayBodyProps) {

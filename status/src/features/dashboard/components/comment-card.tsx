@@ -4,7 +4,7 @@ import type { Comment } from "@/types/github/comment";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "@/features/dashboard/components/comment-list.module.css";
 
-export function CommentCard({ comment }: { readonly comment: Comment }) {
+export function CommentCard({ comment }: { comment: Comment }) {
   const parts = splitCommentBody(comment.body);
   return (
     <article className={styles.comment}>

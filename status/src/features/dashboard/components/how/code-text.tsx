@@ -1,4 +1,4 @@
-export function CodeText({ text }: { readonly text: string }) {
+export function CodeText({ text }: { text: string }) {
   return (
     <>
       {text.split("`").map((part, index) => {

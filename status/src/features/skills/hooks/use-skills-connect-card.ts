@@ -11,29 +11,29 @@ import { makeConnectionSettings } from "@/features/skills/utils/skill-settings";
 import { isSameConnection } from "@/features/skills/utils/skill-source";
 
 export interface SkillsConnectCardView {
-  readonly savedRepo: string;
-  readonly savedRef: string;
-  readonly repo: string;
-  readonly gitRef: string;
-  readonly groups: readonly string[];
-  readonly isOff: boolean;
-  readonly isFinding: boolean;
-  readonly findButtonRef: RefObject<HTMLButtonElement | null>;
-  readonly toggleFinder: () => void;
-  readonly closeFinder: () => void;
-  readonly pick: (repo: string) => void;
-  readonly changeRef: (ref: string) => void;
-  readonly changeGroups: (groups: string[]) => void;
-  readonly check: ConnectCheck;
-  readonly hint: string | null;
-  readonly isHintUnsaved: boolean;
-  readonly canSave: boolean;
-  readonly saveError: Error | null;
-  readonly submit: () => void;
-  readonly saveCreated: () => void;
+  savedRepo: string;
+  savedRef: string;
+  repo: string;
+  gitRef: string;
+  groups: string[];
+  isOff: boolean;
+  isFinding: boolean;
+  findButtonRef: RefObject<HTMLButtonElement | null>;
+  toggleFinder: () => void;
+  closeFinder: () => void;
+  pick: (repo: string) => void;
+  changeRef: (ref: string) => void;
+  changeGroups: (groups: string[]) => void;
+  check: ConnectCheck;
+  hint: string | null;
+  isHintUnsaved: boolean;
+  canSave: boolean;
+  saveError: Error | null;
+  submit: () => void;
+  saveCreated: () => void;
 }
 
-function getConnectCheck(isOff: boolean, repositoryQuery: UseQueryResult<SkillsRepository | null, Error>, entriesQuery: UseQueryResult<readonly SharedSkillEntry[], Error>): ConnectCheck {
+function getConnectCheck(isOff: boolean, repositoryQuery: UseQueryResult<SkillsRepository | null, Error>, entriesQuery: UseQueryResult<SharedSkillEntry[], Error>): ConnectCheck {
   if (isOff || repositoryQuery.isLoadingError) {
     return { kind: "none" };
   }
@@ -63,15 +63,15 @@ function getConnectCheck(isOff: boolean, repositoryQuery: UseQueryResult<SkillsR
 }
 
 interface EntriesPlace {
-  readonly repo: string;
-  readonly ref: string;
+  repo: string;
+  ref: string;
 }
 
 function getEntriesPlace(repo: string, gitRef: string, found: SkillsRepository | null): EntriesPlace {
   if (found === null || found.headSha === "") {
     return { repo: "", ref: gitRef };
   }
-  return { repo: repo, ref: gitRef === "" ? found.repository.default_branch : gitRef };
+  return { repo, ref: gitRef === "" ? found.repository.default_branch : gitRef };
 }
 
 function getSavedHint(isJustSaved: boolean, savedRepo: string): string | null {
@@ -94,7 +94,7 @@ function getUnsavedHint(isOff: boolean, isReadable: boolean, hasNoSkills: boolea
   return "바뀐 것이 있어요 · 저장해야 적용돼요";
 }
 
-export function useSkillsConnectCard(values: Readonly<Record<string, string>>, save: UseMutationResult<void, Error, Readonly<Record<string, string>>>): SkillsConnectCardView {
+export function useSkillsConnectCard(values: Record<string, string>, save: UseMutationResult<void, Error, Record<string, string>>): SkillsConnectCardView {
   const savedRepo = values.CLAUDE_SKILLS_REPO ?? "";
   const savedRef = values.CLAUDE_SKILLS_REF ?? "";
   const savedGroups = splitNames(values.CLAUDE_SKILLS_GROUPS);
@@ -108,7 +108,7 @@ export function useSkillsConnectCard(values: Readonly<Record<string, string>>, s
   const entriesPlace = getEntriesPlace(repo, gitRef, found);
   const entriesQuery = useGetSkillEntries(entriesPlace.repo, entriesPlace.ref);
   const isOff = repo === "";
-  const isChanged = !isSameConnection({ repo: savedRepo, ref: savedRef, groups: savedGroups }, { repo: repo, ref: gitRef, groups: groups });
+  const isChanged = !isSameConnection({ repo: savedRepo, ref: savedRef, groups: savedGroups }, { repo, ref: gitRef, groups });
   const isReadable = isOff || found !== null;
   const changeHint = isChanged
     ? getUnsavedHint(isOff, isReadable, entriesQuery.data?.length === 0)
@@ -141,17 +141,17 @@ export function useSkillsConnectCard(values: Readonly<Record<string, string>>, s
   }
 
   return {
-    savedRepo: savedRepo,
+    savedRepo,
     savedRef: repo === savedRepo ? savedRef : "",
-    repo: repo,
-    gitRef: gitRef,
-    groups: groups,
-    isOff: isOff,
-    isFinding: isFinding,
-    findButtonRef: findButtonRef,
-    toggleFinder: toggleFinder,
-    closeFinder: closeFinder,
-    pick: pick,
+    repo,
+    gitRef,
+    groups,
+    isOff,
+    isFinding,
+    findButtonRef,
+    toggleFinder,
+    closeFinder,
+    pick,
     changeRef: setGitRef,
     changeGroups: setGroups,
     check: getConnectCheck(isOff, repositoryQuery, entriesQuery),
@@ -159,7 +159,7 @@ export function useSkillsConnectCard(values: Readonly<Record<string, string>>, s
     isHintUnsaved: isChanged && !save.isPending,
     canSave: !save.isPending && isChanged && isReadable,
     saveError: save.error,
-    submit: submit,
-    saveCreated: saveCreated,
+    submit,
+    saveCreated,
   };
 }

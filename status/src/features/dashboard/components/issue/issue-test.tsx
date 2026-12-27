@@ -6,10 +6,10 @@ import { CommentList } from "@/features/dashboard/components/comment-list";
 import { useIssueTest } from "@/features/dashboard/hooks/use-issue-test";
 import styles from "./issue-test.module.css";
 
-export function IssueTest({ issueNumber }: { readonly issueNumber: number }) {
+export function IssueTest({ issueNumber }: { issueNumber: number }) {
   const view = useIssueTest(issueNumber);
   if (view.status === "pending") {
-    return <></>;
+    return null;
   }
   return (
     <>

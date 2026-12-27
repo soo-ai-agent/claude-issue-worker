@@ -7,7 +7,7 @@ import type { DraftTurnRow } from "@/features/dashboard/types/draft-turn-row";
 import { TurnState } from "@/types/turn-state";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 
-function ClaudeAnswer({ row, view }: { readonly row: DraftTurnRow; readonly view: TurnMessagesView }) {
+function ClaudeAnswer({ row, view }: { row: DraftTurnRow; view: TurnMessagesView }) {
   if (row.isStopped) {
     return <ClaudeMessage at={null} tone="danger">실행이 중간에 멈췄어요. 다시 보내 주세요.</ClaudeMessage>;
   }
@@ -30,7 +30,7 @@ function ClaudeAnswer({ row, view }: { readonly row: DraftTurnRow; readonly view
   );
 }
 
-export function TurnMessages({ row }: { readonly row: DraftTurnRow }) {
+export function TurnMessages({ row }: { row: DraftTurnRow }) {
   const view = useTurnMessages(row);
   return (
     <>

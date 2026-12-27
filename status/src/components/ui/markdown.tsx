@@ -7,21 +7,21 @@ const ViewImpl = lazy(() => import("./markdown-impl")
   .then((module) => ({ default: module.MarkdownViewImpl }), () => ({ default: PlainView })));
 
 export interface MarkdownEditorProps {
-  readonly value: string;
-  readonly onChange: (value: string) => void;
-  readonly label: string;
-  readonly id?: string;
-  readonly describedBy?: string;
-  readonly placeholder?: string;
-  readonly required?: boolean;
-  readonly height?: number | string;
-  readonly preview?: "edit" | "live" | "preview";
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+  id?: string;
+  describedBy?: string;
+  placeholder?: string;
+  required?: boolean;
+  height?: number | string;
+  preview?: "edit" | "live" | "preview";
 }
 
 export interface MarkdownViewProps {
-  readonly text: string;
-  readonly compact?: boolean;
-  readonly inline?: boolean;
+  text: string;
+  compact?: boolean;
+  inline?: boolean;
 }
 
 function PlainEditor(props: MarkdownEditorProps) {

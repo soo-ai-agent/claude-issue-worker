@@ -3,11 +3,11 @@ import type { VersionOptionGroup } from "@/features/skills/hooks/use-version-pic
 import styles from "./source-picker.module.css";
 
 interface VersionRadioGroupProps {
-  readonly group: VersionOptionGroup;
-  readonly title: string;
-  readonly radioName: string;
-  readonly saved: string;
-  readonly onPick: (value: string) => void;
+  group: VersionOptionGroup;
+  title: string;
+  radioName: string;
+  saved: string;
+  onPick: (value: string) => void;
 }
 
 export function VersionRadioGroup({ group, title, radioName, saved, onPick }: VersionRadioGroupProps) {

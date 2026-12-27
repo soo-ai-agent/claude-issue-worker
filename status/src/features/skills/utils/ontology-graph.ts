@@ -31,22 +31,22 @@ export enum EdgeKind {
 }
 
 export interface OntologyGraphNode {
-  readonly id: string;
-  readonly kind: NodeKind;
-  readonly label: string;
-  readonly title: string;
-  readonly isMatched: boolean;
-  readonly skill: SkillNode | null;
+  id: string;
+  kind: NodeKind;
+  label: string;
+  title: string;
+  isMatched: boolean;
+  skill: SkillNode | null;
 }
 
 export interface OntologyGraphEdge extends GraphEdge {
-  readonly kind: EdgeKind;
-  readonly isMatched: boolean;
+  kind: EdgeKind;
+  isMatched: boolean;
 }
 
 export interface OntologyGraphData {
-  readonly nodes: readonly OntologyGraphNode[];
-  readonly edges: readonly OntologyGraphEdge[];
+  nodes: OntologyGraphNode[];
+  edges: OntologyGraphEdge[];
 }
 
 function makeTermNodeId(id: string): string {
@@ -70,20 +70,20 @@ function makeTermTitle(term: Term): string {
 }
 
 function makeTermNode(term: Term, isMatched: boolean): OntologyGraphNode {
-  return { id: makeTermNodeId(term.id), kind: NodeKind.TERM, label: term.label, title: makeTermTitle(term), isMatched: isMatched, skill: null };
+  return { id: makeTermNodeId(term.id), kind: NodeKind.TERM, label: term.label, title: makeTermTitle(term), isMatched, skill: null };
 }
 
 function makeSkillNode(skill: SkillNode, isMatched: boolean): OntologyGraphNode {
   const key = makeSkillKey(skill);
   const title = skill.description === "" ? key : `${key}\n${skill.description}`;
-  return { id: makeSkillNodeId(skill), kind: NodeKind.SKILL, label: key, title: title, isMatched: isMatched, skill: skill };
+  return { id: makeSkillNodeId(skill), kind: NodeKind.SKILL, label: key, title, isMatched, skill };
 }
 
-function pickKnownIds(ids: readonly string[], termIds: ReadonlySet<string>): string[] {
+function pickKnownIds(ids: string[], termIds: Set<string>): string[] {
   return [...new Set(ids)].filter((id) => termIds.has(id));
 }
 
-export function buildOntologyGraph(vocabulary: Vocabulary, skills: readonly SkillNode[], projectTermIds: ReadonlySet<string>, recommended: readonly RecommendedSkill[], termsOnly: boolean): OntologyGraphData {
+export function buildOntologyGraph(vocabulary: Vocabulary, skills: SkillNode[], projectTermIds: Set<string>, recommended: RecommendedSkill[], termsOnly: boolean): OntologyGraphData {
   const termIds = new Set(vocabulary.terms.map((term) => term.id));
   const termNodes = vocabulary.terms.map((term) => makeTermNode(term, projectTermIds.has(term.id)));
   const termEdges = vocabulary.terms.flatMap((term) => (
@@ -113,17 +113,17 @@ export function buildOntologyGraph(vocabulary: Vocabulary, skills: readonly Skil
 }
 
 export interface OntologyLayout {
-  readonly points: Map<string, Point>;
-  readonly labelY: Map<string, number>;
-  readonly width: number;
-  readonly height: number;
+  points: Map<string, Point>;
+  labelY: Map<string, number>;
+  width: number;
+  height: number;
 }
 
 interface TermRing {
-  readonly id: string;
-  readonly parentIds: readonly string[];
-  readonly skillIds: readonly string[];
-  readonly radius: number;
+  id: string;
+  parentIds: string[];
+  skillIds: string[];
+  radius: number;
 }
 
 function getRingRadius(skillCount: number): number {
@@ -144,13 +144,13 @@ function makeTermRings(graph: OntologyGraphData): TermRing[] {
     return {
       id: term.id,
       parentIds: parentEdges.filter((edge) => edge.source === term.id).map((edge) => edge.target),
-      skillIds: skillIds,
+      skillIds,
       radius: getRingRadius(skillIds.length),
     };
   });
 }
 
-function groupByDepth(rings: readonly TermRing[]): TermRing[][] {
+function groupByDepth(rings: TermRing[]): TermRing[][] {
   const ringById = new Map(rings.map((ring): [string, TermRing] => [ring.id, ring]));
   const depthById = new Map<string, number>();
   function getDepth(id: string): number {
@@ -160,7 +160,7 @@ function groupByDepth(rings: readonly TermRing[]): TermRing[][] {
     }
     // 남이 올린 용어집은 상위 용어가 돌고 돌 수 있어, 지나는 중인 용어를 0 층으로 보고 멈춘다
     depthById.set(id, 0);
-    const parentIds: readonly string[] = ringById.get(id)?.parentIds ?? [];
+    const parentIds: string[] = ringById.get(id)?.parentIds ?? [];
     const depth = Math.max(-1, ...parentIds.map(getDepth)) + 1;
     depthById.set(id, depth);
     return depth;
@@ -174,7 +174,7 @@ function groupByDepth(rings: readonly TermRing[]): TermRing[][] {
   return rows.filter((row) => row !== undefined);
 }
 
-function getParentCenterX(parentIds: readonly string[], points: ReadonlyMap<string, Point>): number {
+function getParentCenterX(parentIds: string[], points: Map<string, Point>): number {
   const parentXs = parentIds.flatMap((parentId): number | [] => points.get(parentId)?.x ?? []);
   if (parentXs.length === 0) {
     return 0;
@@ -183,11 +183,11 @@ function getParentCenterX(parentIds: readonly string[], points: ReadonlyMap<stri
 }
 
 interface WantedPlace {
-  readonly ring: TermRing;
-  readonly wantedX: number;
+  ring: TermRing;
+  wantedX: number;
 }
 
-function placeTerms(rows: readonly TermRing[][]): { points: Map<string, Point>; width: number; height: number } {
+function placeTerms(rows: TermRing[][]): { points: Map<string, Point>; width: number; height: number } {
   const points = new Map<string, Point>();
   let width = 2 * PADDING;
   let y = PADDING;
@@ -195,18 +195,18 @@ function placeTerms(rows: readonly TermRing[][]): { points: Map<string, Point>; 
     const rowRadius = Math.max(...row.map((ring) => ring.radius));
     y += rowRadius;
     const places = row
-      .map((ring): WantedPlace => ({ ring: ring, wantedX: getParentCenterX(ring.parentIds, points) }))
+      .map((ring): WantedPlace => ({ ring, wantedX: getParentCenterX(ring.parentIds, points) }))
       .sort((one, other) => one.wantedX - other.wantedX);
     let left = PADDING;
     for (const { ring, wantedX } of places) {
       const x = Math.max(left + ring.radius, wantedX);
-      points.set(ring.id, { x: x, y: y });
+      points.set(ring.id, { x, y });
       left = x + ring.radius + COLUMN_GAP;
     }
     width = Math.max(width, left - COLUMN_GAP + PADDING);
     y += rowRadius + ROW_GAP;
   }
-  return { points: points, width: width, height: y - ROW_GAP + PADDING };
+  return { points, width, height: y - ROW_GAP + PADDING };
 }
 
 function getSkillAngle(ring: TermRing, index: number): number {
@@ -240,5 +240,5 @@ export function layoutOntology(graph: OntologyGraphData): OntologyLayout {
       points.set(skillId, { x: center.x + ring.radius * Math.cos(angle), y: center.y + ring.radius * Math.sin(angle) });
     });
   }
-  return { points: points, labelY: labelY, width: width, height: height };
+  return { points, labelY, width, height };
 }

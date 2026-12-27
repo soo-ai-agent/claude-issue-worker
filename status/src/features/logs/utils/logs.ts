@@ -11,8 +11,8 @@ const ERROR_PATTERN = /⚠|❌|(?<!\b0개?\s?)실패(?!\s*:?\s*0\b|\s*원인|[�
 const TABLE_RULE_PATTERN = /^\|(\s*:?-{3,}:?\s*\|)+\s*$/;
 
 export interface RunKey {
-  readonly runId: number;
-  readonly attempt: number;
+  runId: number;
+  attempt: number;
 }
 
 export function parseRunKey(value: string): RunKey | null {
@@ -20,7 +20,7 @@ export function parseRunKey(value: string): RunKey | null {
   return match === null ? null : { runId: Number(match[1]), attempt: Number(match[2]) };
 }
 
-export function makeLatestLogMap(files: readonly LogFile[]): Map<number, LogFile> {
+export function makeLatestLogMap(files: LogFile[]): Map<number, LogFile> {
   const latestLogs = new Map<number, LogFile>();
   for (const file of files) {
     const old = latestLogs.get(file.runId);
@@ -32,8 +32,8 @@ export function makeLatestLogMap(files: readonly LogFile[]): Map<number, LogFile
 }
 
 export interface ParsedLog {
-  readonly header: LogHeader | null;
-  readonly lines: string[];
+  header: LogHeader | null;
+  lines: string[];
 }
 
 // git 과 npm 은 \r 로 같은 줄을 덮어쓰므로 터미널처럼 마지막 글만 남긴다
@@ -72,7 +72,7 @@ function parseHeaderLine(line: string): LogHeader {
 export function parseLog(text: string): ParsedLog {
   const lines = text.replace(ANSI_PATTERN, "").replace(/\n$/, "").split("\n").map(removeOverwrittenText);
   if (!lines[0].startsWith(HEADER_START)) {
-    return { header: null, lines: lines };
+    return { header: null, lines };
   }
   return { header: parseHeaderLine(lines[0]), lines: lines.slice(1) };
 }
@@ -86,14 +86,14 @@ export function isErrorLine(line: string): boolean {
   return !line.startsWith("✔") && ERROR_PATTERN.test(line);
 }
 
-export function makeLogLines(lines: readonly string[]): LogLine[] {
+export function makeLogLines(lines: string[]): LogLine[] {
   return lines.map((text, index): LogLine => {
     const isTableHead = text.startsWith("|") && TABLE_RULE_PATTERN.test(lines[index + 1] ?? "");
-    return { number: index + 1, text: text, isError: isErrorLine(text) && !isTableHead };
+    return { number: index + 1, text, isError: isErrorLine(text) && !isTableHead };
   });
 }
 
-export function filterLines(lines: readonly LogLine[], query: string, errorsOnly: boolean): LogLine[] {
+export function filterLines(lines: LogLine[], query: string, errorsOnly: boolean): LogLine[] {
   const searchText = query.trim().toLowerCase();
   return lines.filter((line) =>
     (!errorsOnly || line.isError) && (searchText === "" || line.text.toLowerCase().includes(searchText)));
@@ -130,6 +130,6 @@ export function makeSpentTimeText(started: string, finished: string): string {
   return minutes === 0 ? `${seconds}초` : `${minutes}분 ${seconds % 60}초`;
 }
 
-export function countErrorLines(lines: readonly LogLine[]): number {
+export function countErrorLines(lines: LogLine[]): number {
   return lines.filter((line) => line.isError).length;
 }

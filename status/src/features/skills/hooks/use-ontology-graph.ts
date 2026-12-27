@@ -11,17 +11,17 @@ import { buildOntologyGraph, layoutOntology } from "@/features/skills/utils/onto
 const MAX_NODES = 300;
 
 export interface OntologyGraphView {
-  readonly termsOnly: boolean;
-  readonly changeTermsOnly: (termsOnly: boolean) => void;
-  readonly nodeCount: number;
-  readonly isTooLarge: boolean;
-  readonly drawing: OntologyDrawing;
-  readonly summary: string;
-  readonly rows: readonly OntologyTermRow[];
-  readonly openSkill: (skill: SkillNode) => void;
+  termsOnly: boolean;
+  changeTermsOnly: (termsOnly: boolean) => void;
+  nodeCount: number;
+  isTooLarge: boolean;
+  drawing: OntologyDrawing;
+  summary: string;
+  rows: OntologyTermRow[];
+  openSkill: (skill: SkillNode) => void;
 }
 
-export function useOntologyGraph(vocabulary: Vocabulary, skills: readonly SkillNode[], recommendation: Recommendation): OntologyGraphView {
+export function useOntologyGraph(vocabulary: Vocabulary, skills: SkillNode[], recommendation: Recommendation): OntologyGraphView {
   const navigate = useNavigate();
   const [termsOnly, setTermsOnly] = useState(false);
   const projectTermIds = useMemo(
@@ -39,14 +39,14 @@ export function useOntologyGraph(vocabulary: Vocabulary, skills: readonly SkillN
   }
 
   return {
-    termsOnly: termsOnly,
+    termsOnly,
     changeTermsOnly: setTermsOnly,
     nodeCount: graph.nodes.length,
     isTooLarge: graph.nodes.length > MAX_NODES,
-    drawing: drawing,
+    drawing,
     summary: `분류 그래프 — 용어 ${vocabulary.terms.length}개 중 이 저장소에 맞는 용어 ${projectTermIds.size}개, `
       + `스킬 ${skills.length}개 중 추천 스킬 ${recommendation.skills.length}개`,
     rows: makeOntologyTermRows(vocabulary, skills, projectTermIds),
-    openSkill: openSkill,
+    openSkill,
   };
 }

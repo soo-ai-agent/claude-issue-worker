@@ -11,10 +11,10 @@ export enum CommentSource {
 }
 
 export type IssueCommentsView =
-  | { readonly status: "pending" }
-  | { readonly status: "success"; readonly issue: Issue; readonly comments: readonly Comment[] };
+  | { status: "pending" }
+  | { status: "success"; issue: Issue; comments: Comment[] };
 
-function getCommentsBySource(detail: IssueDetail, source: CommentSource): readonly Comment[] {
+function getCommentsBySource(detail: IssueDetail, source: CommentSource): Comment[] {
   if (source === CommentSource.ISSUE) {
     return detail.comments;
   }

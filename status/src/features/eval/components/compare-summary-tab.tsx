@@ -10,11 +10,11 @@ import { CRITERION_LABELS } from "@/features/eval/utils/eval";
 import styles from "./eval-board.module.css";
 
 interface CompareSummaryTabProps {
-  readonly kpis: readonly Kpi[];
-  readonly margin: number;
-  readonly axes: readonly RateRow[];
-  readonly gateRates: readonly RateRow[];
-  readonly hasBaseline: boolean;
+  kpis: Kpi[];
+  margin: number;
+  axes: RateRow[];
+  gateRates: RateRow[];
+  hasBaseline: boolean;
 }
 
 const CRITERIA_TEXT = CRITERIA.map((criterion) => `${criterion} = ${CRITERION_LABELS[criterion]}`).join(", ");

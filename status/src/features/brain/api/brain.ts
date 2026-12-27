@@ -36,7 +36,7 @@ function isVaultEntry(entry: BrainEntry): boolean {
   return entry.type === "tree" || (entry.type === "blob" && /\.md$/i.test(entry.path));
 }
 
-async function fetchVaultEntries(branch: string): Promise<readonly BrainEntry[]> {
+async function fetchVaultEntries(branch: string): Promise<BrainEntry[]> {
   try {
     const tree = await api.get<{ tree: BrainEntry[] }>(
           `/git/trees/${branch.split("/").map(encodeURIComponent).join("/")}?recursive=1`,
@@ -64,7 +64,7 @@ async function fetchVault(): Promise<BrainVault> {
       files.push({ path: entry.path, text: texts[index] });
     });
   }
-  return { branch: repository.default_branch, entries: entries, files: files, noteCount: notes.length };
+  return { branch: repository.default_branch, entries, files, noteCount: notes.length };
 }
 
 export function vaultOptions() {

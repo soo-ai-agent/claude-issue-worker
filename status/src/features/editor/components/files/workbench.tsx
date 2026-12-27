@@ -18,9 +18,9 @@ import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
 
 interface WorkbenchProps {
-  readonly branch: string;
-  readonly detail: IssueDetail | null;
-  readonly parts: FilesParts;
+  branch: string;
+  detail: IssueDetail | null;
+  parts: FilesParts;
 }
 
 export function Workbench({branch, detail, parts}: WorkbenchProps) {
@@ -40,21 +40,17 @@ export function Workbench({branch, detail, parts}: WorkbenchProps) {
     <>
       <SentRequests branch={view.address.branchParam} requests={view.requests} />
       <WorkbenchIntro issueNumber={detail?.issue.number ?? null} codeRef={view.codeRef} isChangesCut={view.isChangesCut} />
-      {view.isTreeCut
-        ? <p className={styles.saveFailed} role="status">저장소가 커서 파일 목록의 일부만 보여요. 목록에 없는 파일은 GitHub 에서 열어 주세요.</p>
-        : <></>}
-      {view.changesError === null ? <></> : <QueryErrorNotice error={view.changesError} />}
-      {view.headError === null ? <></> : <QueryErrorNotice error={view.headError} />}
-      {view.draftSet.isSaveFailed
-        ? (
+      {view.isTreeCut && <p className={styles.saveFailed} role="status">저장소가 커서 파일 목록의 일부만 보여요. 목록에 없는 파일은 GitHub 에서 열어 주세요.</p>}
+      {view.changesError === null ? null : <QueryErrorNotice error={view.changesError} />}
+      {view.headError === null ? null : <QueryErrorNotice error={view.headError} />}
+      {view.draftSet.isSaveFailed && (
           <p className={styles.saveFailed} role="alert">
             고친 내용을 이 브라우저에 저장하지 못했어요. 화면을 닫거나 새로 고치면 사라지니, 그 전에 커밋으로 올려 주세요.
           </p>
-        )
-        : <></>}
+        )}
       <CommitNoticeView branch={branch} notice={view.notice} focusOnShow={view.hasMoved} onDismiss={view.dismissNotice} />
       {view.draftPaths.length === 0
-        ? <></>
+        ? null
         : (
           <CommitPanel
             branch={branch}

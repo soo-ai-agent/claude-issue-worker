@@ -1,5 +1,5 @@
 export interface ActivityLineView {
-  readonly lineNumber: number;
-  readonly text: string;
-  readonly kind: string | null;
+  lineNumber: number;
+  text: string;
+  kind: string | null;
 }

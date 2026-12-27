@@ -12,7 +12,7 @@ import type { PullRequest } from "@/types/github/pull-request";
 import { getColumnStart, getDefaultUnit, getLaneName, groupNearEvents, makeTimelineLanes } from "./timeline-chart";
 
 function event(at: string, numberText: string): TimelineEvent {
-  return { time: at, numberText: numberText, actor: Actor.WORKER, text: "", url: "" };
+  return { time: at, numberText, actor: Actor.WORKER, text: "", url: "" };
 }
 
 test("PR 의 기록은 이슈의 줄에 들어가고, 번호 없는 기록은 엔진 줄에 모인다", () => {
@@ -22,7 +22,7 @@ test("PR 의 기록은 이슈의 줄에 들어가고, 번호 없는 기록은 �
   const pullRequest: PullRequest = {
     number: 10, title: "", state: "open", html_url: "", updated_at: "", merged_at: null, draft: false, head: { ref: "", sha: "" }, base: { ref: "" }, labels: [],
   };
-  const card: IssueCard = { issue: issue, pullRequest: pullRequest, state: { progress: Progress.WAITING, stage: Stage.TEST } };
+  const card: IssueCard = { issue, pullRequest, state: { progress: Progress.WAITING, stage: Stage.TEST } };
   const events: TimelineEvent[] = [
     event("2026-12-18T03:00:00Z", "#10"),
     event("2026-12-18T01:00:00Z", "#5"),

@@ -4,7 +4,7 @@ import type { WorkRound } from "@/features/dashboard/types/work-round";
 import { countDoneTasks } from "@/features/dashboard/utils/work-rounds";
 import styles from "./work-round-section.module.css";
 
-export function WorkRoundSection({ round, issueNumber }: { readonly round: WorkRound; readonly issueNumber: number }) {
+export function WorkRoundSection({ round, issueNumber }: { round: WorkRound; issueNumber: number }) {
   return (
     <section className={styles.round}>
       <h4>

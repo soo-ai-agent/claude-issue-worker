@@ -6,7 +6,7 @@ import { getIssuePath } from "@/config/paths";
 import type { PullRequest } from "@/types/github/pull-request";
 import tableStyles from "@/components/ui/data-table.module.css";
 
-export function LoosePullRequestRow({ pullRequest }: { readonly pullRequest: PullRequest }) {
+export function LoosePullRequestRow({ pullRequest }: { pullRequest: PullRequest }) {
   const issueNumber = findIssueNumber(pullRequest.head.ref);
   return (
     <tr>

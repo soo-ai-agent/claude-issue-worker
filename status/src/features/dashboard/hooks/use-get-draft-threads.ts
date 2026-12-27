@@ -7,9 +7,9 @@ import { hasAnsweringDraft } from "@/features/dashboard/utils/draft-run";
 import { threadsOptions, type workspaceQueryKeys } from "@/lib/github/workspace";
 import type { Thread } from "@/types/thread";
 
-type DraftThreadsQuery = Query<readonly Thread[], Error, readonly Thread[], ReturnType<typeof workspaceQueryKeys.threads>>;
+type DraftThreadsQuery = Query<Thread[], Error, Thread[], ReturnType<typeof workspaceQueryKeys.threads>>;
 
-export function useGetDraftThreads(): UseQueryResult<readonly Thread[], Error> {
+export function useGetDraftThreads(): UseQueryResult<Thread[], Error> {
   const runsQuery = useGetWorkspaceRuns();
 
   function getInterval(query: DraftThreadsQuery): number {

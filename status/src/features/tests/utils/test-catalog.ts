@@ -7,30 +7,30 @@ export enum TestKind {
 }
 
 export interface ReportStep extends TestStep {
-  readonly pr: number;
+  pr: number;
 }
 
 export interface ParsedTest {
-  readonly name: string;
-  readonly groups: readonly string[];
-  readonly isSkipped: boolean;
+  name: string;
+  groups: string[];
+  isSkipped: boolean;
 }
 
 export interface CatalogTest extends ParsedTest {
-  readonly steps: readonly string[];
-  readonly pr: number | null;
+  steps: string[];
+  pr: number | null;
 }
 
 export interface CatalogFile {
-  readonly path: string;
-  readonly kind: TestKind;
-  readonly text: string;
-  readonly tests: readonly CatalogTest[];
+  path: string;
+  kind: TestKind;
+  text: string;
+  tests: CatalogTest[];
 }
 
 export interface Catalog {
-  readonly files: readonly CatalogFile[];
-  readonly unmatched: readonly ReportStep[];
+  files: CatalogFile[];
+  unmatched: ReportStep[];
 }
 
 const JS_FILE = /(?<!\.d)\.[cm]?[jt]sx?$/;
@@ -56,11 +56,11 @@ const NAME_JOINERS = [" › ", " > ", " "];
 const ROW_NOTE = /\s*\((?:실행 못 함|통과|실패)\)$/;
 
 export interface PickedPaths {
-  readonly count: number;
-  readonly paths: string[];
+  count: number;
+  paths: string[];
 }
 
-export function pickCatalogPaths(paths: readonly string[], patterns: string, limit: number = CATALOG_FILE_LIMIT): PickedPaths {
+export function pickCatalogPaths(paths: string[], patterns: string, limit: number = CATALOG_FILE_LIMIT): PickedPaths {
   const all = paths.filter((path) => (JS_FILE.test(path) || PYTHON_FILE.test(path)) && isInTestPaths(path, patterns));
   const testNamed = all.filter((path) => TEST_FILE_NAME.test(path));
   const others = all.filter((path) => !TEST_FILE_NAME.test(path));
@@ -68,21 +68,21 @@ export function pickCatalogPaths(paths: readonly string[], patterns: string, lim
 }
 
 interface PrRow {
-  readonly pr: number | null;
+  pr: number | null;
 }
 
-export function getRecentPrs(rows: readonly PrRow[], limit: number = CATALOG_REPORT_LIMIT): number[] {
+export function getRecentPrs(rows: PrRow[], limit: number = CATALOG_REPORT_LIMIT): number[] {
   const prs = rows.map((row) => row.pr).filter((pr) => pr !== null);
   return [...new Set(prs)].slice(0, limit);
 }
 
-export function hasScreenConfig(paths: readonly string[]): boolean {
+export function hasScreenConfig(paths: string[]): boolean {
   return paths.some((path) => SCREEN_CONFIG.test(path));
 }
 
 interface ReadState {
-  readonly closingMark: string | null;
-  readonly previousChar: string;
+  closingMark: string | null;
+  previousChar: string;
 }
 
 function findOpener(line: string, index: number, previousChar: string, isPython: boolean): string | null {
@@ -121,7 +121,7 @@ function readLine(line: string, start: ReadState, isPython: boolean): ReadState 
     }
   }
   const staysOpen = closingMark !== null && MULTILINE_CLOSERS.includes(closingMark);
-  return { closingMark: staysOpen ? closingMark : null, previousChar: previousChar };
+  return { closingMark: staysOpen ? closingMark : null, previousChar };
 }
 
 function getCodeLines(text: string, isPython: boolean): string[] {
@@ -135,8 +135,8 @@ function getCodeLines(text: string, isPython: boolean): string[] {
 }
 
 interface FoundItem extends ParsedTest {
-  readonly indent: number;
-  readonly isGroup: boolean;
+  indent: number;
+  isGroup: boolean;
 }
 
 function findJsTests(line: string, next: string): FoundItem[] {
@@ -155,7 +155,7 @@ function findJsTests(line: string, next: string): FoundItem[] {
   }
   return [{
     indent: indent.length,
-    isGroup: isGroup,
+    isGroup,
     name: name.replace(/\\(.)/g, "$1"),
     groups: [],
     isSkipped: skipMark === "x" || tails.some((tail) => JS_SKIP_TAIL.test(tail)),
@@ -172,7 +172,7 @@ function findPythonTests(line: string): FoundItem[] {
   if (!isGroup && !name.startsWith("test")) {
     return [];
   }
-  return [{ indent: indent.length, isGroup: isGroup, name: name, groups: [], isSkipped: false }];
+  return [{ indent: indent.length, isGroup, name, groups: [], isSkipped: false }];
 }
 
 // ponytail: 변수나 반복문으로 만든 테스트 이름은 읽지 못해 수에서 빠진다
@@ -219,12 +219,12 @@ function getRowKeys(row: TestStep): string[] {
   return [removeExtraSpaces(row.name), removeExtraSpaces(row.name.replace(ROW_NOTE, ""))];
 }
 
-function hasRowKey(row: TestStep, keys: ReadonlySet<string>): boolean {
+function hasRowKey(row: TestStep, keys: Set<string>): boolean {
   return getRowKeys(row).some((key) => keys.has(key));
 }
 
 // 보고 표에는 파일 칸이 없어 이름이 같은 테스트가 둘이면 어느 것의 설명인지 알 수 없다
-function getUniqueKeys(tests: readonly ParsedTest[]): Set<string> {
+function getUniqueKeys(tests: ParsedTest[]): Set<string> {
   const counts = new Map<string, number>();
   for (const key of tests.flatMap(getTestKeys)) {
     counts.set(key, (counts.get(key) ?? 0) + 1);
@@ -232,13 +232,13 @@ function getUniqueKeys(tests: readonly ParsedTest[]): Set<string> {
   return new Set([...counts.keys()].filter((key) => counts.get(key) === 1));
 }
 
-function addSteps(test: ParsedTest, steps: readonly ReportStep[], uniqueKeys: ReadonlySet<string>): CatalogTest {
+function addSteps(test: ParsedTest, steps: ReportStep[], uniqueKeys: Set<string>): CatalogTest {
   const keys = new Set(getTestKeys(test).filter((key) => uniqueKeys.has(key)));
   const row = steps.find((step) => hasRowKey(step, keys));
   return row === undefined ? { ...test, steps: [], pr: null } : { ...test, steps: splitSteps(row), pr: row.pr };
 }
 
-function getUnmatchedSteps(steps: readonly ReportStep[], uniqueKeys: ReadonlySet<string>): ReportStep[] {
+function getUnmatchedSteps(steps: ReportStep[], uniqueKeys: Set<string>): ReportStep[] {
   const unmatched = new Map<string, ReportStep>();
   for (const step of steps) {
     const name = removeExtraSpaces(step.name);
@@ -249,14 +249,14 @@ function getUnmatchedSteps(steps: readonly ReportStep[], uniqueKeys: ReadonlySet
   return [...unmatched.values()];
 }
 
-export function makeCatalog(texts: readonly (readonly [string, string])[], steps: readonly ReportStep[], hasConfig: boolean): Catalog {
+export function makeCatalog(texts: ([string, string])[], steps: ReportStep[], hasConfig: boolean): Catalog {
   const testsByFile = texts.map(([path, text]) => readFileTests(path, text));
   const uniqueKeys = getUniqueKeys(testsByFile.flat());
   return {
     files: texts.map(([path, text], index): CatalogFile => ({
-      path: path,
+      path,
       kind: getTestKind(path, text, hasConfig),
-      text: text,
+      text,
       tests: testsByFile[index].map((test) => addSteps(test, steps, uniqueKeys)),
     })),
     unmatched: getUnmatchedSteps(steps, uniqueKeys),

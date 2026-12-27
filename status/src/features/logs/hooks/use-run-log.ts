@@ -13,37 +13,37 @@ import { removeRunnerFolder } from "@/utils/runner-path";
 export const MAX_SHOWN_LINES = 3000;
 
 interface ParsedRunLog {
-  readonly allLines: LogLine[];
-  readonly errorCount: number;
-  readonly sections: LogSection[];
+  allLines: LogLine[];
+  errorCount: number;
+  sections: LogSection[];
 }
 
 export interface RunLogResult {
-  readonly status: "success";
-  readonly text: string;
-  readonly query: string;
-  readonly errorsOnly: boolean;
-  readonly changeQuery: (query: string) => void;
-  readonly changeErrorsOnly: (errorsOnly: boolean) => void;
-  readonly isFiltering: boolean;
-  readonly lineCount: number;
-  readonly errorCount: number;
-  readonly shownCount: number;
-  readonly lines: readonly LogLine[];
-  readonly sections: readonly LogSection[];
-  readonly isCut: boolean;
+  status: "success";
+  text: string;
+  query: string;
+  errorsOnly: boolean;
+  changeQuery: (query: string) => void;
+  changeErrorsOnly: (errorsOnly: boolean) => void;
+  isFiltering: boolean;
+  lineCount: number;
+  errorCount: number;
+  shownCount: number;
+  lines: LogLine[];
+  sections: LogSection[];
+  isCut: boolean;
 }
 
 export type RunLogView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | RunLogResult;
 
 function parseRunLog(text: string): ParsedRunLog {
   const { lines } = parseLog(text);
   const allLines = removeRemoteNotices(makeLogLines(lines.map(removeRunnerFolder)));
   return {
-    allLines: allLines,
+    allLines,
     errorCount: countErrorLines(allLines),
     sections: pickLastSections(splitSections(allLines), MAX_SHOWN_LINES),
   };
@@ -76,11 +76,11 @@ export function useRunLog(file: LogFile): RunLogView {
   return {
     status: "success",
     text: textQuery.data,
-    query: query,
-    errorsOnly: errorsOnly,
+    query,
+    errorsOnly,
     changeQuery: setQuery,
     changeErrorsOnly: setErrorsOnly,
-    isFiltering: isFiltering,
+    isFiltering,
     lineCount: parsed.allLines.length,
     errorCount: parsed.errorCount,
     shownCount: shown.length,

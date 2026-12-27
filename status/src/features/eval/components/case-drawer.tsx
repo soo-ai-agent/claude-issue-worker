@@ -13,10 +13,10 @@ import { makeValueText } from "@/features/eval/utils/eval";
 import styles from "./case-drawer.module.css";
 
 interface CaseDrawerProps {
-  readonly diff: CaseDiff;
-  readonly baselineLabel: string;
-  readonly candidateLabel: string;
-  readonly onClose: () => void;
+  diff: CaseDiff;
+  baselineLabel: string;
+  candidateLabel: string;
+  onClose: () => void;
 }
 
 export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: CaseDrawerProps) {

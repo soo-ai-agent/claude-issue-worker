@@ -9,13 +9,13 @@ import type { Issue } from "@/types/github/issue";
 import { hasClaudeLabel } from "@/utils/claude-label";
 
 export interface FixSkillDialogButtonView {
-  readonly isOpen: boolean;
-  readonly open: () => void;
-  readonly close: () => void;
-  readonly confirm: () => void;
-  readonly isBlocked: boolean;
-  readonly failure: FixFailure | null;
-  readonly unlabeledIssueNumber: number | null;
+  isOpen: boolean;
+  open: () => void;
+  close: () => void;
+  confirm: () => void;
+  isBlocked: boolean;
+  failure: FixFailure | null;
+  unlabeledIssueNumber: number | null;
 }
 
 export function useFixSkillDialogButton(skill: string): FixSkillDialogButtonView {
@@ -46,12 +46,12 @@ export function useFixSkillDialogButton(skill: string): FixSkillDialogButtonView
     failure = createFix.error instanceof ApiError ? FixFailure.REQUEST : FixFailure.NO_LOG;
   }
   return {
-    isOpen: isOpen,
-    open: open,
-    close: close,
-    confirm: confirm,
+    isOpen,
+    open,
+    close,
+    confirm,
     isBlocked: createFix.isPending || createFix.isSuccess,
-    failure: failure,
+    failure,
     unlabeledIssueNumber: createFix.isSuccess && !hasClaudeLabel(createFix.data) ? createFix.data.number : null,
   };
 }

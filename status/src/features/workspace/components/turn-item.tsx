@@ -12,8 +12,8 @@ import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./turn-item.module.css";
 
 interface StateView {
-  readonly tone: StatusTone;
-  readonly label: string;
+  tone: StatusTone;
+  label: string;
 }
 
 const STATE_VIEW: Record<TurnState, StateView> = {
@@ -24,10 +24,10 @@ const STATE_VIEW: Record<TurnState, StateView> = {
 };
 
 interface TurnItemProps {
-  readonly turn: Turn;
-  readonly workspaceName: string;
-  readonly threadId: string;
-  readonly isStopped: boolean;
+  turn: Turn;
+  workspaceName: string;
+  threadId: string;
+  isStopped: boolean;
 }
 
 const STOPPED_VIEW: StateView = { tone: StatusTone.FAILED, label: "멈춤" };
@@ -50,18 +50,14 @@ export function TurnItem({turn, workspaceName, threadId, isStopped}: TurnItemPro
             {isRunning ? "실시간 로그 보기(새 탭)" : "GitHub 에서 보기(새 탭)"}
           </a>
         </div>
-        {isRunning
-          ? <p className={styles.waiting}>Claude 가 일하는 중이에요. 끝나면 답이 여기에 와요.</p>
-          : <></>}
-        {isStopped
-          ? <p className={styles.waiting}>답을 남기지 못하고 끝났어요. 취소됐거나 시간이 다 됐을 수 있어요.</p>
-          : <></>}
+        {isRunning && <p className={styles.waiting}>Claude 가 일하는 중이에요. 끝나면 답이 여기에 와요.</p>}
+        {isStopped && <p className={styles.waiting}>답을 남기지 못하고 끝났어요. 취소됐거나 시간이 다 됐을 수 있어요.</p>}
         {turn.state === TurnState.RUNNING || turn.reply.trim() === ""
-          ? <></>
+          ? null
           : <div className={styles.text}><MarkdownView text={makeTurnMarkdown(turn.reply)} compact /></div>}
-        {turn.commits.length === 0 ? <></> : <TurnCommits commits={turn.commits} />}
+        {turn.commits.length === 0 ? null : <TurnCommits commits={turn.commits} />}
         {turn.activity === ""
-          ? <></>
+          ? null
           : (
             <details className={styles.activity} open={isRunning}>
               <summary>{isRunning ? "지금 하는 일" : "한 일 요약"}</summary>
@@ -69,7 +65,7 @@ export function TurnItem({turn, workspaceName, threadId, isStopped}: TurnItemPro
             </details>
           )}
         {isRunning
-          ? <></>
+          ? null
           : <FullLogDetails workspaceName={workspaceName} threadId={threadId} run={turn.run} />}
       </div>
     </li>

@@ -5,8 +5,8 @@ import type { RepoPickerView } from "@/features/skills/hooks/use-repo-picker";
 import styles from "./source-picker.module.css";
 
 interface RepoAddressFormProps {
-  readonly picker: RepoPickerView;
-  readonly inputRef: RefObject<HTMLInputElement | null>;
+  picker: RepoPickerView;
+  inputRef: RefObject<HTMLInputElement | null>;
 }
 
 export function RepoAddressForm({ picker, inputRef }: RepoAddressFormProps) {

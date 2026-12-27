@@ -3,10 +3,10 @@ import { type RefObject, useEffect, useRef } from "react";
 export type FormFocus = "field" | "up" | "down";
 
 export interface CodeRequestFocusRefs {
-  readonly noticeRef: RefObject<HTMLParagraphElement | null>;
-  readonly fieldRef: RefObject<HTMLTextAreaElement | null>;
-  readonly upRef: RefObject<HTMLButtonElement | null>;
-  readonly downRef: RefObject<HTMLButtonElement | null>;
+  noticeRef: RefObject<HTMLParagraphElement | null>;
+  fieldRef: RefObject<HTMLTextAreaElement | null>;
+  upRef: RefObject<HTMLButtonElement | null>;
+  downRef: RefObject<HTMLButtonElement | null>;
 }
 
 function findGrowButton(focus: FormFocus, upButton: HTMLButtonElement | null, downButton: HTMLButtonElement | null): HTMLButtonElement | null {
@@ -38,5 +38,5 @@ export function useCodeRequestFocus(focus: FormFocus, isSent: boolean): CodeRequ
     }
   }, [isSent]);
 
-  return { noticeRef: noticeRef, fieldRef: fieldRef, upRef: upRef, downRef: downRef };
+  return { noticeRef, fieldRef, upRef, downRef };
 }

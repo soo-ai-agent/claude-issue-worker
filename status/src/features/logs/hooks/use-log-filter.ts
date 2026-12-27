@@ -8,10 +8,10 @@ import { makeNextSearch } from "@/features/logs/utils/search-with";
 export const ALL_ROLES = "all";
 
 export interface LogFilter {
-  readonly role: string;
-  readonly showPeriodic: boolean;
-  readonly target: LogRowTarget | null;
-  readonly makeSearch: (key: string, value: string | null) => string;
+  role: string;
+  showPeriodic: boolean;
+  target: LogRowTarget | null;
+  makeSearch: (key: string, value: string | null) => string;
 }
 
 export function useLogFilter(): LogFilter {
@@ -24,9 +24,9 @@ export function useLogFilter(): LogFilter {
   }
 
   return {
-    role: role,
+    role,
     showPeriodic: searchParams.get("periodic") === "1",
     target: parseTargetKey(searchParams.get("target")),
-    makeSearch: makeSearch,
+    makeSearch,
   };
 }

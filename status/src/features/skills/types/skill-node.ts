@@ -1,8 +1,8 @@
 export interface SkillNode {
-  readonly group: string;
-  readonly name: string;
-  readonly path: string;
-  readonly description: string;
-  readonly appliesTo: readonly string[];
-  readonly hasAppliesTo: boolean;
+  group: string;
+  name: string;
+  path: string;
+  description: string;
+  appliesTo: string[];
+  hasAppliesTo: boolean;
 }

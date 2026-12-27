@@ -1,6 +1,6 @@
 export interface LineRange {
-  readonly start: number;
-  readonly end: number;
+  start: number;
+  end: number;
 }
 
 export function getRangeLabel(range: LineRange): string {

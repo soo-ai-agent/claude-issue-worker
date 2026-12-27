@@ -6,10 +6,10 @@ import type { CommitEntryView } from "@/features/dashboard/types/commit-entry-vi
 import styles from "@/features/dashboard/components/issue/issue-commits.module.css";
 
 export interface CommitListEntryProps {
-  readonly issueNumber: number;
-  readonly entry: CommitEntryView;
-  readonly isCurrent: boolean;
-  readonly listRef: RefObject<HTMLElement | null>;
+  issueNumber: number;
+  entry: CommitEntryView;
+  isCurrent: boolean;
+  listRef: RefObject<HTMLElement | null>;
 }
 
 export function CommitListEntry({ issueNumber, entry, isCurrent, listRef }: CommitListEntryProps) {

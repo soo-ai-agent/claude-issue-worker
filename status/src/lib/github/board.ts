@@ -21,18 +21,18 @@ const boardQueryKeys = {
 const CLOSED_ISSUE_COUNT = 30;
 const ROLE_RUN_COUNT = 50;
 // 착수가 10분마다 돌아 전체 실행 목록을 채우므로, 역할마다 따로 읽어야 역할 실행이 빠지지 않는다
-const ROLE_WORKFLOW_FILES: readonly string[] = [EngineWorkflow.WORK, EngineWorkflow.TEST, EngineWorkflow.REVIEW];
+const ROLE_WORKFLOW_FILES: string[] = [EngineWorkflow.WORK, EngineWorkflow.TEST, EngineWorkflow.REVIEW];
 const DISPATCH_WORKFLOW_FILE = EngineWorkflow.DISPATCH;
 const DISPATCH_RUN_COUNT = 10;
 
-export async function fetchWorkflowRuns(file: string, count: number): Promise<readonly WorkflowRun[]> {
+export async function fetchWorkflowRuns(file: string, count: number): Promise<WorkflowRun[]> {
   const runsPath = `/actions/workflows/${encodeURIComponent(file)}/runs?per_page=${count}`;
   const list = await getOrNull(api.get<WorkflowRunList>(runsPath), [404]);
   return list === null ? [] : list.workflow_runs;
 }
 
 export async function fetchRoleRuns(): Promise<WorkflowRun[]> {
-  const requests: Promise<readonly WorkflowRun[]>[] = [
+  const requests: Promise<WorkflowRun[]>[] = [
     ...ROLE_WORKFLOW_FILES.map((file) => fetchWorkflowRuns(file, ROLE_RUN_COUNT)),
     fetchWorkflowRuns(DISPATCH_WORKFLOW_FILE, DISPATCH_RUN_COUNT),
   ];
@@ -44,7 +44,7 @@ function hasLabel(issue: Issue, name: string): boolean {
   return issue.labels.some((label) => label.name === name);
 }
 
-function isWaitingForReply(issue: Issue, pullRequests: readonly PullRequest[]): boolean {
+function isWaitingForReply(issue: Issue, pullRequests: PullRequest[]): boolean {
   return issue.state === "open"
     && hasLabel(issue, EngineLabel.SENT)
     && !hasLabel(issue, EngineLabel.WORKING)
@@ -55,7 +55,7 @@ async function fetchHasPersonReply(issue: Issue): Promise<boolean> {
   return hasPersonReply(await api.get<Comment[]>(`/issues/${issue.number}/comments?per_page=100`));
 }
 
-async function fetchRepliedIssueNumbers(issues: readonly Issue[], pullRequests: readonly PullRequest[]): Promise<number[]> {
+async function fetchRepliedIssueNumbers(issues: Issue[], pullRequests: PullRequest[]): Promise<number[]> {
   const waitingIssues = issues.filter((issue) => isWaitingForReply(issue, pullRequests));
   const hasReplies = await Promise.all(waitingIssues.map(fetchHasPersonReply));
   return waitingIssues
@@ -72,9 +72,9 @@ export async function fetchBoard(): Promise<Board> {
   ]);
   const issues = [...open, ...closed].filter((issue) => !("pull_request" in issue));
   return {
-    issues: issues,
-    pullRequests: pullRequests,
-    runs: runs,
+    issues,
+    pullRequests,
+    runs,
     repliedIssueNumbers: await fetchRepliedIssueNumbers(issues, pullRequests),
   };
 }

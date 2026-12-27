@@ -5,12 +5,12 @@ import { removeDraftFromReply, findDraftInReply, removeCurrentDraft } from "@/fe
 import { TurnState } from "@/types/turn-state";
 
 export interface TurnMessagesView {
-  readonly prompt: string;
-  readonly reply: string;
-  readonly hasDraft: boolean;
-  readonly isRunning: boolean;
-  readonly lastActivity: string;
-  readonly liveLogUrl: string;
+  prompt: string;
+  reply: string;
+  hasDraft: boolean;
+  isRunning: boolean;
+  lastActivity: string;
+  liveLogUrl: string;
 }
 
 export function useTurnMessages(row: DraftTurnRow): TurnMessagesView {
@@ -20,7 +20,7 @@ export function useTurnMessages(row: DraftTurnRow): TurnMessagesView {
     prompt: removeCurrentDraft(row.turn.prompt),
     reply: removeDraftFromReply(row.turn.reply),
     hasDraft: findDraftInReply(row.turn.reply) !== null,
-    isRunning: isRunning,
+    isRunning,
     lastActivity: row.turn.activity.trim().split("\n").at(-1) ?? "",
     liveLogUrl: jobUrlQuery.data ?? getRunUrl(row.turn.run),
   };

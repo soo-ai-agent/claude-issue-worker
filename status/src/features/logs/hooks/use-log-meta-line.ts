@@ -10,12 +10,12 @@ import type { LogFile } from "@/types/log-file";
 import { type RunStatus, getRunStatus } from "@/utils/run-status";
 
 export interface LogMetaLineView {
-  readonly issue: number | null;
-  readonly issueTitle: string | null;
-  readonly target: LogRowTarget | null;
-  readonly status: RunStatus | null;
-  readonly started: string;
-  readonly finished: string;
+  issue: number | null;
+  issueTitle: string | null;
+  target: LogRowTarget | null;
+  status: RunStatus | null;
+  started: string;
+  finished: string;
 }
 
 export function useLogMetaLine(file: LogFile): LogMetaLineView {
@@ -28,7 +28,7 @@ export function useLogMetaLine(file: LogFile): LogMetaLineView {
   const target = parseTarget(header?.target ?? null) ?? (run === null ? null : parseRunTarget(run.display_title));
   const issue = findBaseIssue(header, target, issues.findIssueOfPull);
   return {
-    issue: issue,
+    issue,
     issueTitle: issue === null ? null : issues.findIssueTitle(issue),
     target: target === null || (target.kind === "issue" && issue !== null) ? null : target,
     status: header === null || header.status === "" ? null : getRunStatus({ status: "completed", conclusion: header.status }),

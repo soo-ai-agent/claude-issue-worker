@@ -1,10 +1,10 @@
 import type { SharedSkill } from "@/features/skills/types/shared-skill";
 
 export interface ConnectedSkills {
-  readonly values: Readonly<Record<string, string>>;
-  readonly repo: string;
-  readonly readRef: string;
-  readonly defaultBranch: string;
-  readonly canWrite: boolean;
-  readonly skills: readonly SharedSkill[];
+  values: Record<string, string>;
+  repo: string;
+  readRef: string;
+  defaultBranch: string;
+  canWrite: boolean;
+  skills: SharedSkill[];
 }

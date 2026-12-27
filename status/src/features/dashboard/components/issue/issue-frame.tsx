@@ -17,10 +17,10 @@ import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import styles from "./issue-frame.module.css";
 
 export interface IssueFrameProps {
-  readonly issueNumber: number;
-  readonly tab: string | undefined;
-  readonly renderRerunChecks: (pullRequestNumber: number, label: string) => ReactNode;
-  readonly children: ReactNode;
+  issueNumber: number;
+  tab: string | undefined;
+  renderRerunChecks: (pullRequestNumber: number, label: string) => ReactNode;
+  children: ReactNode;
 }
 
 export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: IssueFrameProps) {

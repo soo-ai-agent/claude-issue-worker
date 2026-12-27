@@ -5,9 +5,9 @@ import { LogViewKind } from "@/features/logs/types/log-view-kind";
 import { parseRunKey } from "@/features/logs/utils/logs";
 import type { LogFile } from "@/types/log-file";
 export type LogViewerView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "success"; readonly file: LogFile | null; readonly view: LogViewKind };
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "success"; file: LogFile | null; view: LogViewKind };
 
 export function useLogViewer(role: string, runKey: string): LogViewerView {
   const [searchParams] = useSearchParams();
@@ -23,5 +23,5 @@ export function useLogViewer(role: string, runKey: string): LogViewerView {
   const file = logsQuery.data.files.find((found) =>
     found.role === role && found.runId === key?.runId && found.attempt === key?.attempt) ?? null;
   const view = file?.hasJsonl === true && searchParams.get("view") === LogViewKind.Claude ? LogViewKind.Claude : LogViewKind.Log;
-  return { status: "success", file: file, view: view };
+  return { status: "success", file, view };
 }

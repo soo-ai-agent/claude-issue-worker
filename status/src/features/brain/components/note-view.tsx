@@ -12,17 +12,17 @@ import { type NoteHtmlClasses, makeNoteHtml } from "@/features/brain/utils/note-
 import styles from "./note-view.module.css";
 
 interface NoteViewProps {
-  readonly branch: string;
-  readonly path: string;
-  readonly note: BrainNote | null;
-  readonly backlinks: readonly BrainNote[];
-  readonly findNotePath: (name: string) => string | null;
-  readonly onOpen: (path: string) => void;
+  branch: string;
+  path: string;
+  note: BrainNote | null;
+  backlinks: BrainNote[];
+  findNotePath: (name: string) => string | null;
+  onOpen: (path: string) => void;
 }
 
 const HTML_CLASSES: NoteHtmlClasses = { wikilink: styles.wikilink, ghost: styles.ghost, callout: styles.callout, calloutTitle: styles.calloutTitle };
 
-function NoteProperties({properties}: { properties: readonly [string, PropertyValue][] }) {
+function NoteProperties({properties}: { properties: [string, PropertyValue][] }) {
   return (
     <section className={styles.properties} aria-label="속성">
       <h4>속성</h4>
@@ -38,7 +38,7 @@ function NoteProperties({properties}: { properties: readonly [string, PropertyVa
   );
 }
 
-function NoteFooter({wordCount, backlinks, onOpen}: { wordCount: number; backlinks: readonly BrainNote[]; onOpen: (path: string) => void }) {
+function NoteFooter({wordCount, backlinks, onOpen}: { wordCount: number; backlinks: BrainNote[]; onOpen: (path: string) => void }) {
   return (
     <footer className={styles.footer}>
       <div className={styles.footerHead}>
@@ -46,7 +46,7 @@ function NoteFooter({wordCount, backlinks, onOpen}: { wordCount: number; backlin
         <p className={styles.counts}>{wordCount.toLocaleString("ko-KR")} 단어</p>
       </div>
       {backlinks.length === 0
-        ? <></>
+        ? null
         : (
           <ul className={styles.backlinks} aria-label="이 노트를 링크한 노트">
             {backlinks.map((backlink) => (
@@ -77,20 +77,18 @@ export function NoteView({branch, path, note, backlinks, findNotePath, onOpen}: 
     <article className={styles.note}>
       <h3 className={styles.title}>{name}</h3>
       <p className={styles.path}>{path}</p>
-      {properties.length === 0 ? <></> : <NoteProperties properties={properties} />}
-      {body.status === "pending" ? <QueryLoading /> : <></>}
-      {body.status === "error" ? <QueryErrorNotice error={body.error} /> : <></>}
-      {body.status === "success"
-        ? (
+      {properties.length === 0 ? null : <NoteProperties properties={properties} />}
+      {body.status === "pending" && <QueryLoading />}
+      {body.status === "error" && <QueryErrorNotice error={body.error} />}
+      {body.status === "success" && (
           <section
             className={styles.markdown}
             onClick={openLink}
             // GitHub 이 스크립트와 이벤트 속성을 걸러 낸 HTML 이라 그대로 넣어도 안전하다
             dangerouslySetInnerHTML={{ __html: makeNoteHtml(body.html, name, properties.length > 0, findNotePath, HTML_CLASSES) }}
           />
-        )
-        : <></>}
-      {note === null ? <></> : <NoteFooter wordCount={note.wordCount} backlinks={backlinks} onOpen={onOpen} />}
+        )}
+      {note === null ? null : <NoteFooter wordCount={note.wordCount} backlinks={backlinks} onOpen={onOpen} />}
     </article>
   );
 }

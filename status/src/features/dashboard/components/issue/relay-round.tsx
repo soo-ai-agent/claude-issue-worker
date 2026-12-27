@@ -2,7 +2,7 @@ import { RelayCardItem } from "@/features/dashboard/components/issue/relay-card-
 import type { RelayRoundView } from "@/features/dashboard/types/relay-round-view";
 import styles from "@/features/dashboard/components/issue/issue-relay.module.css";
 
-export function RelayRound({ round }: { readonly round: RelayRoundView }) {
+export function RelayRound({ round }: { round: RelayRoundView }) {
   return (
     <div className={styles.round}>
       <h4>{round.round}회차</h4>

@@ -8,9 +8,9 @@ import styles from "@/features/dashboard/components/issue/issue-commits.module.c
 const TWO_COLUMN_QUERY = "(min-width: 1181px)";
 
 export interface CommitListProps {
-  readonly issueNumber: number;
-  readonly currentSha: string | null;
-  readonly children: ReactNode;
+  issueNumber: number;
+  currentSha: string | null;
+  children: ReactNode;
 }
 
 export function CommitList({ issueNumber, currentSha, children }: CommitListProps) {
@@ -23,7 +23,7 @@ export function CommitList({ issueNumber, currentSha, children }: CommitListProp
   }
 
   if (view.status === "pending") {
-    return <></>;
+    return null;
   }
   return (
     <div className={styles.layout}>

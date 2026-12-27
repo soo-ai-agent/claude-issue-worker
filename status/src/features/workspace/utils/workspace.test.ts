@@ -8,7 +8,7 @@ import { findBusyRun, isStoppedTurn, getLostRuns, makeTurnMarkdown, findWorkspac
 
 function run(displayTitle: string, status: string, id: number = 1, updatedAt: string = "2026-01-01T00:05:00Z"): WorkflowRun {
   return {
-    id: id, name: "claude-workspace", path: "", display_title: displayTitle, status: status, conclusion: null,
+    id, name: "claude-workspace", path: "", display_title: displayTitle, status, conclusion: null,
     run_started_at: "", updated_at: updatedAt, html_url: "",
   };
 }
@@ -31,7 +31,7 @@ test("같은 작업 공간의 끝나지 않은 실행만 바쁨으로 본다", (
 });
 
 function turn(run: number, state: TurnState, at: string = "2026-01-01T00:00:00Z"): Turn {
-  return { run: run, at: at, prompt: "", state: state, reply: "", activity: "", commits: [] };
+  return { run, at, prompt: "", state, reply: "", activity: "", commits: [] };
 }
 
 test("실행이 끝났거나 너무 오래된 「하는 중」 차례만 멈춤으로 본다", () => {

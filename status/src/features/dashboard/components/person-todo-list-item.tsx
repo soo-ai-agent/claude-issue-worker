@@ -2,7 +2,7 @@ import { PersonIssueHead } from "@/features/dashboard/components/person-issue-he
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
 import type { PersonTodoItem } from "@/features/dashboard/types/person-todo-item";
 
-export function PersonTodoListItem({ item }: { readonly item: PersonTodoItem }) {
+export function PersonTodoListItem({ item }: { item: PersonTodoItem }) {
   return (
     <PersonTodo
       guide={item.person.guide}

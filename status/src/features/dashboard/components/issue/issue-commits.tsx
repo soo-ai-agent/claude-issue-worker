@@ -6,10 +6,10 @@ import { CommitPage } from "@/features/dashboard/components/commit-page";
 import { CommitList } from "@/features/dashboard/components/issue/commit-list";
 import { useIssueCommits } from "@/features/dashboard/hooks/use-issue-commits";
 
-export function IssueCommits({ issueNumber, sha }: { readonly issueNumber: number; readonly sha: string | null }) {
+export function IssueCommits({ issueNumber, sha }: { issueNumber: number; sha: string | null }) {
   const view = useIssueCommits(issueNumber, sha);
   if (view.status === "pending") {
-    return <></>;
+    return null;
   }
   if (view.status === "empty") {
     return <EmptyState title="아직 커밋이 없어요." description="일꾼이 커밋을 올리면 여기에 보여요." />;

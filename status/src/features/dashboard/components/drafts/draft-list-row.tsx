@@ -14,9 +14,9 @@ const OPEN_LINK_TEXT: Partial<Record<DraftState, string>> = {
 };
 
 export interface DraftListRowProps {
-  readonly summary: DraftSummary;
-  readonly isSelected: boolean;
-  readonly onToggle: (id: string) => void;
+  summary: DraftSummary;
+  isSelected: boolean;
+  onToggle: (id: string) => void;
 }
 
 export function DraftListRow({ summary, isSelected, onToggle }: DraftListRowProps) {

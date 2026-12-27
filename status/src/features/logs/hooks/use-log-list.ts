@@ -23,16 +23,16 @@ const PERIODIC_SUMMARY_ROWS = 40;
 const MORE_SUMMARY_ROWS = 30;
 
 export interface LogListView {
-  readonly role: string;
-  readonly hasTarget: boolean;
-  readonly checkingCount: number;
-  readonly isLoading: boolean;
-  readonly logsError: Error | null;
-  readonly runsError: Error | null;
-  readonly isRefetchError: boolean;
-  readonly changeRun: ChangeRun;
-  readonly body: LogListBody;
-  readonly readMore: () => void;
+  role: string;
+  hasTarget: boolean;
+  checkingCount: number;
+  isLoading: boolean;
+  logsError: Error | null;
+  runsError: Error | null;
+  isRefetchError: boolean;
+  changeRun: ChangeRun;
+  body: LogListBody;
+  readMore: () => void;
 }
 
 export function useLogList(): LogListView {
@@ -46,7 +46,7 @@ export function useLogList(): LogListView {
 
   const isAll = filter.role === ALL_ROLES;
   const targetKey = filter.target === null ? null : getTargetKey(filter.target);
-  const files: readonly LogFile[] = logsQuery.data?.files ?? [];
+  const files: LogFile[] = logsQuery.data?.files ?? [];
   const runs = runsQuery.data ?? new Map();
 
   function getCachedText(file: LogFile): string {
@@ -100,10 +100,10 @@ export function useLogList(): LogListView {
     logsError: logsQuery.isLoadingError ? logsQuery.error : null,
     runsError: runsQuery.isLoadingError ? runsQuery.error : null,
     isRefetchError: logsQuery.isRefetchError || runsQuery.isRefetchError,
-    changeRun: changeRun,
+    changeRun,
     body: logsQuery.data === undefined || runsQuery.isPending
       ? { status: "pending" }
       : makeLogListResult(logsQuery.data, allRows, filterRowsByTarget(allRows, targetKey), source),
-    readMore: readMore,
+    readMore,
   };
 }

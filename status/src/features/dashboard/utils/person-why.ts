@@ -4,12 +4,12 @@ import { isTestComment } from "@/utils/comment-kind";
 import type { Comment } from "@/types/github/comment";
 
 export interface PersonReason {
-  readonly text: string | null;
-  readonly itemsTitle: string;
-  readonly items: readonly string[];
-  readonly moreCount: number;
-  readonly tab: string | null;
-  readonly url: string;
+  text: string | null;
+  itemsTitle: string;
+  items: string[];
+  moreCount: number;
+  tab: string | null;
+  url: string;
 }
 
 const MAX_ITEMS = 3;
@@ -72,23 +72,23 @@ function cutLongItem(item: string): string {
   return item.length > MAX_ITEM_LENGTH ? `${item.slice(0, MAX_ITEM_LENGTH)}…` : item;
 }
 
-function makePersonReason(comment: Comment, tab: string | null, text: string | null, itemsTitle: string, items: readonly string[]): PersonReason | null {
+function makePersonReason(comment: Comment, tab: string | null, text: string | null, itemsTitle: string, items: string[]): PersonReason | null {
   if (text === null && items.length === 0) {
     return null;
   }
   return {
-    text: text,
-    itemsTitle: itemsTitle,
+    text,
+    itemsTitle,
     items: items.slice(0, MAX_ITEMS).map(cutLongItem),
     moreCount: Math.max(0, items.length - MAX_ITEMS),
-    tab: tab,
+    tab,
     url: comment.html_url,
   };
 }
 
 const RESULT_SECTION_TITLE = "완료 기준별 결과";
 
-function findTestReason(mark: string, itemsTitle: string, stopText: string | null, stopComment: Comment, comments: readonly Comment[]): PersonReason | null {
+function findTestReason(mark: string, itemsTitle: string, stopText: string | null, stopComment: Comment, comments: Comment[]): PersonReason | null {
   const report = comments.findLast(isTestComment);
   if (report === undefined) {
     return makePersonReason(stopComment, null, stopText, itemsTitle, []);
@@ -100,7 +100,7 @@ function findTestReason(mark: string, itemsTitle: string, stopText: string | nul
   return makePersonReason(report, "test", stopText ?? findFirstLine(resultSection), itemsTitle, items);
 }
 
-function findReviewReason(section: string, itemsTitle: string, stopText: string | null, stopComment: Comment, comments: readonly Comment[]): PersonReason | null {
+function findReviewReason(section: string, itemsTitle: string, stopText: string | null, stopComment: Comment, comments: Comment[]): PersonReason | null {
   const report = comments.findLast(isReviewComment);
   if (report === undefined) {
     return makePersonReason(stopComment, null, stopText, itemsTitle, []);
@@ -116,7 +116,7 @@ function readOldStopItems(stopComment: Comment, pattern: RegExp, separator: stri
   return pattern.exec(firstLine)?.[1].split(separator) ?? [];
 }
 
-export function findPersonReason(cause: PersonCause, reasonComment: Comment | null, comments: readonly Comment[]): PersonReason | null {
+export function findPersonReason(cause: PersonCause, reasonComment: Comment | null, comments: Comment[]): PersonReason | null {
   if (reasonComment === null) {
     return null;
   }

@@ -6,15 +6,15 @@ import type { ChangedFile } from "@/types/changed-file";
 import type { Workspace } from "@/types/workspace";
 
 export type WorkspaceChangesView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "no-branch" }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "no-branch" }
   | {
-    readonly status: "success";
-    readonly base: string;
-    readonly files: readonly ChangedFile[];
-    readonly additions: number;
-    readonly deletions: number;
+    status: "success";
+    base: string;
+    files: ChangedFile[];
+    additions: number;
+    deletions: number;
   };
 
 export function useWorkspaceChanges(workspace: Workspace): WorkspaceChangesView {

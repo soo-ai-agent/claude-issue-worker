@@ -5,9 +5,9 @@ import { findSkill } from "@/features/skills/utils/shared-skills";
 
 export type SkillEditView =
   | SkillsUnavailableView
-  | { readonly status: "missing" }
-  | { readonly status: "readonly" }
-  | { readonly status: "success"; readonly repo: string; readonly defaultBranch: string; readonly skill: SharedSkill };
+  | { status: "missing" }
+  | { status: "readonly" }
+  | { status: "success"; repo: string; defaultBranch: string; skill: SharedSkill };
 
 export function useSkillEdit(group: string, name: string): SkillEditView {
   const skills = useConnectedSkills();
@@ -21,5 +21,5 @@ export function useSkillEdit(group: string, name: string): SkillEditView {
   if (!skills.connected.canWrite) {
     return { status: "readonly" };
   }
-  return { status: "success", repo: skills.connected.repo, defaultBranch: skills.connected.defaultBranch, skill: skill };
+  return { status: "success", repo: skills.connected.repo, defaultBranch: skills.connected.defaultBranch, skill };
 }

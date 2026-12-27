@@ -4,7 +4,7 @@ import styles from "./quick-setup.module.css";
 
 const SHOWN_MATCHES = 3;
 
-function makeMatchedFilesNote(files: readonly string[]) {
+function makeMatchedFilesNote(files: string[]) {
   return (
     <span className={styles.hint}>
       {files.length === 0 ? "지금은 여기에 맞는 파일이 없어요" : `지금 여기에 맞는 파일 ${files.length}개: `}
@@ -25,9 +25,9 @@ function makeSavedValueNote(name: keyof TesterValues, next: string, saved: strin
 }
 
 interface QuickSetupValuesProps {
-  readonly option: SetupOption;
-  readonly matchedFiles: readonly string[];
-  readonly savedValues: Readonly<Record<string, string>>;
+  option: SetupOption;
+  matchedFiles: string[];
+  savedValues: Record<string, string>;
 }
 
 export function QuickSetupValues({ option, matchedFiles, savedValues }: QuickSetupValuesProps) {

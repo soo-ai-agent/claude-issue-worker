@@ -1,13 +1,13 @@
 import { splitFrontmatter } from "@/utils/frontmatter";
 
 export interface SkillTextParts {
-  readonly head: string;
-  readonly body: string;
+  head: string;
+  body: string;
 }
 
 export function splitSkillText(text: string): SkillTextParts {
   const body = splitFrontmatter(text).body;
-  return { head: text.slice(0, text.length - body.length), body: body };
+  return { head: text.slice(0, text.length - body.length), body };
 }
 
 export function joinSkillText(head: string, body: string): string {

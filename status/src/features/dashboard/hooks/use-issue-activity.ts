@@ -3,8 +3,8 @@ import { mergeAllComments, isActivityComment, isStopComment } from "@/features/d
 import type { Comment } from "@/types/github/comment";
 
 export type IssueActivityView =
-  | { readonly status: "pending" }
-  | { readonly status: "success"; readonly isClosed: boolean; readonly comments: readonly Comment[] };
+  | { status: "pending" }
+  | { status: "success"; isClosed: boolean; comments: Comment[] };
 
 function isActivityOrStopComment(comment: Comment): boolean {
   return isActivityComment(comment) || isStopComment(comment);

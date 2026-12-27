@@ -9,11 +9,11 @@ import type { WorkflowRun } from "@/types/github/workflow-run";
 import { makeAgoText, makeNowLines } from "./now";
 
 function card(number: number, state: IssueCard["state"]): IssueCard {
-  return { issue: { number: number, title: `이슈${number}` } as Issue, pullRequest: null, state: state };
+  return { issue: { number, title: `이슈${number}` } as Issue, pullRequest: null, state };
 }
 
 function run(path: string, title: string, updatedAt: string): WorkflowRun {
-  return { path: path, display_title: title, status: "completed", conclusion: "success", updated_at: updatedAt } as WorkflowRun;
+  return { path, display_title: title, status: "completed", conclusion: "success", updated_at: updatedAt } as WorkflowRun;
 }
 
 test("열린 이슈를 도는 중, 사람 확인, 기다림 순으로 보이고 닫힌 이슈는 뺀다", () => {

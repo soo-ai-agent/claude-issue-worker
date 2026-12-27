@@ -9,7 +9,7 @@ import type { Issue } from "@/types/github/issue";
 import { makeHomeHeadline } from "./home";
 
 function card(number: number, state: IssueCard["state"]): IssueCard {
-  return { issue: { number: number, title: `이슈${number}` } as Issue, pullRequest: null, state: state };
+  return { issue: { number, title: `이슈${number}` } as Issue, pullRequest: null, state };
 }
 
 const QUEUED = card(1, { progress: Progress.WAITING, stage: Stage.QUEUE });

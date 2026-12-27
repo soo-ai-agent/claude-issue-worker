@@ -8,8 +8,8 @@ import type { PullRequest } from "@/types/github/pull-request";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
 
 export interface MergeButtonProps {
-  readonly pullRequest: PullRequest;
-  readonly unreviewedSha: string | null;
+  pullRequest: PullRequest;
+  unreviewedSha: string | null;
 }
 
 export function MergeButton({ pullRequest, unreviewedSha }: MergeButtonProps) {

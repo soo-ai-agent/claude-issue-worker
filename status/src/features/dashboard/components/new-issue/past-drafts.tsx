@@ -9,8 +9,8 @@ import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 
 export interface PastDraftsProps {
-  readonly currentThreadId: string;
-  readonly onOpenThread: (threadId: string) => void;
+  currentThreadId: string;
+  onOpenThread: (threadId: string) => void;
 }
 
 export function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps) {
@@ -19,7 +19,7 @@ export function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps) {
     return <QueryErrorNotice error={view.error} />;
   }
   if (view.totalCount === 0) {
-    return <></>;
+    return null;
   }
   return (
     <section className={styles.past} aria-label="이어 할 대화">

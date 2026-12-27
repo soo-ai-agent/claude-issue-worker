@@ -16,11 +16,11 @@ function makeStatusText(changedCount: number, isSaved: boolean): string {
 }
 
 interface SettingsFieldsProps {
-  readonly title: string;
-  readonly notice?: ReactNode;
-  readonly fields: readonly SettingField[];
-  readonly quickSetup?: (form: QuickSetupForm) => ReactNode;
-  readonly values: Readonly<Record<string, string>>;
+  title: string;
+  notice?: ReactNode;
+  fields: SettingField[];
+  quickSetup?: (form: QuickSetupForm) => ReactNode;
+  values: Record<string, string>;
 }
 
 export function SettingsFields({ title, notice, fields, quickSetup, values }: SettingsFieldsProps) {

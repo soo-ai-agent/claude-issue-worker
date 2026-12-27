@@ -5,7 +5,7 @@ import { UserMessage } from "@/features/dashboard/components/new-issue/user-mess
 import type { DraftConversationView } from "@/features/dashboard/types/draft-conversation-view";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 
-export function DraftMessages({ conversation }: { readonly conversation: DraftConversationView }) {
+export function DraftMessages({ conversation }: { conversation: DraftConversationView }) {
   return (
     <ol className={styles.messages} aria-live="polite">
       {conversation.turnRows.map((row) => <TurnMessages key={row.turn.run} row={row} />)}

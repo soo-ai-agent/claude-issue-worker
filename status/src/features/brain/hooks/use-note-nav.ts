@@ -3,14 +3,14 @@ import { useState } from "react";
 import { findNotes } from "@/features/brain/utils/note-list";
 
 export interface NoteNavView {
-  readonly search: string;
-  readonly changeSearch: (search: string) => void;
-  readonly isSearching: boolean;
-  readonly foundPaths: readonly string[];
+  search: string;
+  changeSearch: (search: string) => void;
+  isSearching: boolean;
+  foundPaths: string[];
 }
 
-export function useNoteNav(notePaths: readonly string[]): NoteNavView {
+export function useNoteNav(notePaths: string[]): NoteNavView {
   const [search, setSearch] = useState("");
   const keyword = search.trim().toLowerCase();
-  return { search: search, changeSearch: setSearch, isSearching: keyword !== "", foundPaths: findNotes(notePaths, keyword) };
+  return { search, changeSearch: setSearch, isSearching: keyword !== "", foundPaths: findNotes(notePaths, keyword) };
 }

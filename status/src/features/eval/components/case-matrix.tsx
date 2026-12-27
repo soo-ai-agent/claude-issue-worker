@@ -8,9 +8,9 @@ import { getColumnLabel } from "@/features/eval/utils/cell";
 import styles from "./case-matrix.module.css";
 
 interface CaseMatrixProps {
-  readonly diffs: readonly CaseDiff[];
-  readonly columns: readonly MatrixColumn[];
-  readonly onOpen: (name: string) => void;
+  diffs: CaseDiff[];
+  columns: MatrixColumn[];
+  onOpen: (name: string) => void;
 }
 
 export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps) {

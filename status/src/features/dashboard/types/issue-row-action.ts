@@ -1,4 +1,4 @@
 export interface IssueRowAction {
-  readonly label: string;
-  readonly path: string;
+  label: string;
+  path: string;
 }

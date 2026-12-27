@@ -3,9 +3,9 @@ import type { CheckRow } from "@/features/dashboard/types/check-row";
 import { getRunStatus } from "@/utils/run-status";
 
 export type CheckTableView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "success"; readonly rows: readonly CheckRow[] };
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "success"; rows: CheckRow[] };
 
 export function useCheckTable(sha: string): CheckTableView {
   const checksQuery = useGetChecks(sha);
@@ -15,5 +15,5 @@ export function useCheckTable(sha: string): CheckTableView {
   if (checksQuery.isLoadingError) {
     return { status: "error", error: checksQuery.error };
   }
-  return { status: "success", rows: checksQuery.data.map((check): CheckRow => ({ check: check, status: getRunStatus(check) })) };
+  return { status: "success", rows: checksQuery.data.map((check): CheckRow => ({ check, status: getRunStatus(check) })) };
 }

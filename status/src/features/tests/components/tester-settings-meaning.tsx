@@ -1,7 +1,7 @@
 import { readCommandSteps, readPathMeanings } from "@/features/tests/utils/setting-meaning";
 import styles from "./tester-settings-meaning.module.css";
 
-export function TesterSettingsMeaning({ values }: { readonly values: Readonly<Record<string, string | undefined>> }) {
+export function TesterSettingsMeaning({ values }: { values: Record<string, string | undefined> }) {
   const command = values.CLAUDE_TEST_COMMAND ?? "";
   const paths = values.CLAUDE_TEST_PATHS ?? "";
   const captures = values.CLAUDE_TEST_CAPTURE_DIR ?? "";

@@ -5,11 +5,11 @@ import type { LineChange } from "@/features/editor/types/line-change";
 import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
 import { makeChangesByLine, makeLineStamps, makeToneBySha } from "@/features/editor/utils/line-history";
 
-const change = (sha: string, committedAt: string): LineChange => ({ sha: sha, title: "", committedAt: committedAt, author: "", url: "" });
+const change = (sha: string, committedAt: string): LineChange => ({ sha, title: "", committedAt, author: "", url: "" });
 const OLD = change("a", "2025-01-01T00:00:00Z");
 const MID = change("b", "2025-06-01T00:00:00Z");
 const NEW = change("c", "2026-01-01T00:00:00Z");
-const RANGES: readonly LineHistoryRange[] = [
+const RANGES: LineHistoryRange[] = [
   { startLine: 1, endLine: 2, change: OLD },
   { startLine: 3, endLine: 3, change: NEW },
   { startLine: 4, endLine: 4, change: MID },
@@ -50,9 +50,9 @@ describe("readLineHistory", () => {
 
   it("모양이 맞는 구간만 담고, 커밋 주소는 sha 로 만든다", () => {
     const body = { data: { repository: { object: { blame: { ranges: [
-      { startingLine: 1, endingLine: 2, commit: commit },
+      { startingLine: 1, endingLine: 2, commit },
       { startingLine: 3, endingLine: 3, commit: { ...commit, oid: "javascript:alert(1)" } },
-      { startingLine: 0, endingLine: 3, commit: commit },
+      { startingLine: 0, endingLine: 3, commit },
       { startingLine: 4, endingLine: 4, commit: { ...commit, author: { name: "이름", user: null } } },
     ] } } } } };
     const ranges = readLineHistory(body);

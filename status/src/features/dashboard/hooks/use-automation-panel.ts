@@ -6,19 +6,19 @@ import type { WorkflowRun } from "@/types/github/workflow-run";
 const DISPATCH_RUN_COUNT = 5;
 
 export type AutomationPanelView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | {
-    readonly status: "success";
-    readonly isRefetchError: boolean;
-    readonly isAutomationOn: boolean;
-    readonly dispatchRuns: readonly WorkflowRun[];
-    readonly isEnabling: boolean;
-    readonly enableError: Error | null;
-    readonly enable: () => void;
-    readonly isDisabling: boolean;
-    readonly disableError: Error | null;
-    readonly disable: (onSettled: () => void) => void;
+    status: "success";
+    isRefetchError: boolean;
+    isAutomationOn: boolean;
+    dispatchRuns: WorkflowRun[];
+    isEnabling: boolean;
+    enableError: Error | null;
+    enable: () => void;
+    isDisabling: boolean;
+    disableError: Error | null;
+    disable: (onSettled: () => void) => void;
   };
 
 function isDispatchRun(run: WorkflowRun): boolean {
@@ -37,7 +37,7 @@ export function useAutomationPanel(): AutomationPanelView {
   }
 
   function disable(onSettled: () => void) {
-    disabling.mutate(undefined, { onSettled: onSettled });
+    disabling.mutate(undefined, { onSettled });
   }
 
   if (workflowQuery.isPending || boardQuery.isPending) {
@@ -56,9 +56,9 @@ export function useAutomationPanel(): AutomationPanelView {
     dispatchRuns: boardQuery.data.runs.filter(isDispatchRun).slice(0, DISPATCH_RUN_COUNT),
     isEnabling: enabling.isPending,
     enableError: enabling.error,
-    enable: enable,
+    enable,
     isDisabling: disabling.isPending,
     disableError: disabling.error,
-    disable: disable,
+    disable,
   };
 }

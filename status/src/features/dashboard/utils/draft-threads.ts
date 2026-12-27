@@ -36,16 +36,16 @@ export function getDraftThreadPath(threadId: string): string {
 }
 
 export interface DraftSummary {
-  readonly id: string;
-  readonly label: string;
-  readonly state: DraftState;
-  readonly checklistCount: number;
-  readonly turnCount: number;
-  readonly lastAt: string;
-  readonly issueNumber: number | null;
+  id: string;
+  label: string;
+  state: DraftState;
+  checklistCount: number;
+  turnCount: number;
+  lastAt: string;
+  issueNumber: number | null;
 }
 
-function getDraftState(thread: Thread, runs: readonly WorkflowRun[], now: number, checklistCount: number): DraftState {
+function getDraftState(thread: Thread, runs: WorkflowRun[], now: number, checklistCount: number): DraftState {
   if (findUnfinishedDraftRun(runs, thread.id) !== null || isAnsweringDraft(thread.turns, runs, now)) {
     return DraftState.ANSWERING;
   }
@@ -62,7 +62,7 @@ function getDraftState(thread: Thread, runs: readonly WorkflowRun[], now: number
   return DraftState.ASKING;
 }
 
-export function makeDraftSummary(thread: Thread, runs: readonly WorkflowRun[], now: number): DraftSummary {
+export function makeDraftSummary(thread: Thread, runs: WorkflowRun[], now: number): DraftSummary {
   const draft = findLastDraft(thread.turns)?.draft ?? null;
   const checklistCount = draft === null ? 0 : readChecklist(draft.body).length;
   const firstPrompt = removeCurrentDraft(thread.turns[0]?.prompt ?? "");
@@ -70,14 +70,14 @@ export function makeDraftSummary(thread: Thread, runs: readonly WorkflowRun[], n
     id: thread.id,
     label: draft?.title ?? (thread.title || firstPrompt),
     state: getDraftState(thread, runs, now, checklistCount),
-    checklistCount: checklistCount,
+    checklistCount,
     turnCount: thread.turns.length,
     lastAt: thread.turns.at(-1)?.at ?? "",
     issueNumber: thread.issue ?? null,
   };
 }
 
-export function makeDraftSummaries(threads: readonly Thread[], runs: readonly WorkflowRun[], now: number): DraftSummary[] {
+export function makeDraftSummaries(threads: Thread[], runs: WorkflowRun[], now: number): DraftSummary[] {
   return threads
     .filter((thread) => thread.turns.length > 0)
     .map((thread) => makeDraftSummary(thread, runs, now))
@@ -90,7 +90,7 @@ export enum DraftFilter {
   ALL = "all",
 }
 
-export function filterDrafts(summaries: readonly DraftSummary[], filter: DraftFilter): DraftSummary[] {
+export function filterDrafts(summaries: DraftSummary[], filter: DraftFilter): DraftSummary[] {
   if (filter === DraftFilter.ALL) {
     return [...summaries];
   }

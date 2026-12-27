@@ -5,7 +5,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { useCheckTable } from "@/features/dashboard/hooks/use-check-table";
 import tableStyles from "@/components/ui/data-table.module.css";
 
-export function CheckTable({ sha }: { readonly sha: string }) {
+export function CheckTable({ sha }: { sha: string }) {
   const view = useCheckTable(sha);
   if (view.status === "pending") {
     return <QueryLoading />;

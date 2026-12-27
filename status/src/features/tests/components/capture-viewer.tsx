@@ -6,10 +6,10 @@ import type { ViewerImage } from "@/features/tests/types/viewer-image";
 import styles from "./capture-viewer.module.css";
 
 interface CaptureViewerProps {
-  readonly images: readonly ViewerImage[];
-  readonly index: number;
-  readonly onMove: (index: number) => void;
-  readonly onClose: () => void;
+  images: ViewerImage[];
+  index: number;
+  onMove: (index: number) => void;
+  onClose: () => void;
 }
 
 const ZOOM_STEP = 1.25;
@@ -101,11 +101,11 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
           <span className={styles.count} aria-live="polite">{zoom === null ? "맞춤" : `${Math.round(zoom * 100)}%`}</span>
           <Button aria-disabled={isLargest} onClick={() => zoomBy(ZOOM_STEP)} aria-label="더 크게">+</Button>
         </div>
-        {url === null ? <></> : <a className={styles.origin} href={url} target="_blank" rel="noopener noreferrer">새 탭에서 원본 열기</a>}
+        {url === null ? null : <a className={styles.origin} href={url} target="_blank" rel="noopener noreferrer">새 탭에서 원본 열기</a>}
       </div>
       <div ref={stageRef} className={styles.stage} data-fit={getStageFit(image, zoom)} tabIndex={0} role="group" aria-label="그림. 크게 볼 때는 방향키로 움직여요">
         {url === null
-          ? <></>
+          ? null
           : <img ref={imageRef} src={url} alt={`${image.title} 화면 캡처`} style={zoom === null ? undefined : { width: image.width * zoom }} />}
       </div>
     </dialog>

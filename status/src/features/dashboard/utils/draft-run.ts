@@ -9,7 +9,7 @@ function isRunOfDraft(run: WorkflowRun, threadId: string): boolean {
   return run.display_title === `claude-workspace ${ISSUE_DRAFT_WORKSPACE}/${threadId}`;
 }
 
-export function findUnfinishedDraftRun(runs: readonly WorkflowRun[], threadId: string): WorkflowRun | null {
+export function findUnfinishedDraftRun(runs: WorkflowRun[], threadId: string): WorkflowRun | null {
   return runs.find((run) => run.status !== "completed" && isRunOfDraft(run, threadId)) ?? null;
 }
 
@@ -17,7 +17,7 @@ function isFinishWaitOver(run: WorkflowRun, now: number): boolean {
   return run.status === "completed" && now - Date.parse(run.updated_at) > WAIT_AFTER_FINISH_MS;
 }
 
-export function isStoppedDraftTurn(turn: Turn, runs: readonly WorkflowRun[], now: number): boolean {
+export function isStoppedDraftTurn(turn: Turn, runs: WorkflowRun[], now: number): boolean {
   if (turn.state !== TurnState.RUNNING) {
     return false;
   }
@@ -28,16 +28,16 @@ export function isStoppedDraftTurn(turn: Turn, runs: readonly WorkflowRun[], now
   return isFinishWaitOver(run, now);
 }
 
-export function isAnsweringDraft(turns: readonly Turn[], runs: readonly WorkflowRun[], now: number): boolean {
+export function isAnsweringDraft(turns: Turn[], runs: WorkflowRun[], now: number): boolean {
   const last = turns.at(-1) ?? null;
   return last !== null && last.state === TurnState.RUNNING && !isStoppedDraftTurn(last, runs, now);
 }
 
-export function hasAnsweringDraft(threads: readonly Thread[], runs: readonly WorkflowRun[], now: number): boolean {
+export function hasAnsweringDraft(threads: Thread[], runs: WorkflowRun[], now: number): boolean {
   return threads.some((thread) => isAnsweringDraft(thread.turns, runs, now));
 }
 
-export function getRunsWithoutReply(runs: readonly WorkflowRun[], threadId: string, turns: readonly Turn[], now: number): WorkflowRun[] {
+export function getRunsWithoutReply(runs: WorkflowRun[], threadId: string, turns: Turn[], now: number): WorkflowRun[] {
   const runsWithReply = new Set(turns.map((turn) => turn.run));
   return runs.filter((run) => isRunOfDraft(run, threadId) && isFinishWaitOver(run, now) && !runsWithReply.has(run.id));
 }

@@ -1,11 +1,11 @@
 export interface WorkflowRun {
-  readonly id: number;
-  readonly name: string;
-  readonly path: string;
-  readonly display_title: string;
-  readonly status: string;
-  readonly conclusion: string | null;
-  readonly run_started_at: string;
-  readonly updated_at: string;
-  readonly html_url: string;
+  id: number;
+  name: string;
+  path: string;
+  display_title: string;
+  status: string;
+  conclusion: string | null;
+  run_started_at: string;
+  updated_at: string;
+  html_url: string;
 }

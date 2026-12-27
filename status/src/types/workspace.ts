@@ -1,5 +1,5 @@
 export interface Workspace {
-  readonly name: string;
-  readonly branch: string;
-  readonly folder: string;
+  name: string;
+  branch: string;
+  folder: string;
 }

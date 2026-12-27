@@ -1,6 +1,6 @@
 export interface MarkdownParts {
-  readonly properties: readonly (readonly [string, string])[];
-  readonly body: string;
+  properties: ([string, string])[];
+  body: string;
 }
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
@@ -30,5 +30,5 @@ export function splitFrontmatter(text: string): MarkdownParts {
       last[1] = `${last[1]} ${line.trim().replace(/^-\s+/, "")}`.trim();
     }
   }
-  return { properties: properties, body: text.slice(match[0].length) };
+  return { properties, body: text.slice(match[0].length) };
 }

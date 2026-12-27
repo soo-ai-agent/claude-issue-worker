@@ -3,11 +3,11 @@ import { Link } from "react-router-dom";
 import styles from "./issue-link.module.css";
 
 interface IssueLinkProps {
-  readonly number: number;
-  readonly title: string | null;
-  readonly to: string;
-  readonly label?: string;
-  readonly oneLine?: boolean;
+  number: number;
+  title: string | null;
+  to: string;
+  label?: string;
+  oneLine?: boolean;
 }
 
 export function IssueLink({ number, title, to, label, oneLine }: IssueLinkProps) {

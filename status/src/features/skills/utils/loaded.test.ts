@@ -6,7 +6,7 @@ describe("makeLoaded", () => {
   it("받은 값이 없으면 pending, 처음부터 실패했으면 error, 받았으면 success 다", () => {
     const error = new Error("failed");
     expect(makeLoaded(true, false, null, undefined)).toEqual({ status: "pending" });
-    expect(makeLoaded(false, true, error, undefined)).toEqual({ status: "error", error: error });
+    expect(makeLoaded(false, true, error, undefined)).toEqual({ status: "error", error });
     expect(makeLoaded(false, false, null, null)).toEqual({ status: "success", data: null });
   });
 

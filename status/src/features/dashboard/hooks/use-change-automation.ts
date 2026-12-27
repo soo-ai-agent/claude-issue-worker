@@ -4,8 +4,8 @@ import { disableAutomation, dispatchWorkflowOptions, enableAutomation } from "@/
 import { installCheckOptions } from "@/lib/github/setup";
 
 export interface ChangeAutomation {
-  readonly enable: UseMutationResult<void, Error, void>;
-  readonly disable: UseMutationResult<void, Error, void>;
+  enable: UseMutationResult<void, Error, void>;
+  disable: UseMutationResult<void, Error, void>;
 }
 
 export function useChangeAutomation(): ChangeAutomation {
@@ -24,5 +24,5 @@ export function useChangeAutomation(): ChangeAutomation {
     mutationFn: disableAutomation,
     onSettled: reloadWorkflow,
   });
-  return { enable: enable, disable: disable };
+  return { enable, disable };
 }

@@ -6,7 +6,7 @@ const MenuFoldContext = createContext<MenuFoldSetting | null>(null);
 
 export function MenuFoldProvider({ children }: { children: ReactNode }) {
   const { isFolded, toggle } = useMenuFolded();
-  const value = useMemo((): MenuFoldSetting => ({ isFolded: isFolded, toggle: toggle }), [isFolded, toggle]);
+  const value = useMemo((): MenuFoldSetting => ({ isFolded, toggle }), [isFolded, toggle]);
 
   return <MenuFoldContext.Provider value={value}>{children}</MenuFoldContext.Provider>;
 }

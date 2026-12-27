@@ -1,6 +1,6 @@
 export interface CommitStatus {
-  readonly id: number;
-  readonly context: string;
-  readonly state: string;
-  readonly target_url: string | null;
+  id: number;
+  context: string;
+  state: string;
+  target_url: string | null;
 }

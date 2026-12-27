@@ -7,7 +7,7 @@ import type { SkillGroup } from "@/features/skills/utils/shared-skills";
 import { StatusTone } from "@/types/status-tone";
 import skillStyles from "./shared-skills.module.css";
 
-export function SharedSkillGroup({ group, localNames, isOpen }: { group: SkillGroup<SharedSkill>; localNames: ReadonlySet<string>; isOpen: boolean }) {
+export function SharedSkillGroup({ group, localNames, isOpen }: { group: SkillGroup<SharedSkill>; localNames: Set<string>; isOpen: boolean }) {
   return (
     <details className={skillStyles.groupBox} open={isOpen}>
       <summary className={skillStyles.groupTitle}>

@@ -9,22 +9,22 @@ import { makeCreateChange } from "@/features/skills/utils/skill-settings";
 const DEFAULT_GROUP = "common";
 
 export interface SharedSkillCreateFormData {
-  readonly status: "success";
-  readonly groups: readonly string[];
-  readonly group: string;
-  readonly name: string;
-  readonly description: string;
-  readonly changeGroup: (group: string) => void;
-  readonly changeName: (name: string) => void;
-  readonly changeDescription: (description: string) => void;
-  readonly problem: string | null;
-  readonly state: SkillPullState;
-  readonly submit: () => void;
+  status: "success";
+  groups: string[];
+  group: string;
+  name: string;
+  description: string;
+  changeGroup: (group: string) => void;
+  changeName: (name: string) => void;
+  changeDescription: (description: string) => void;
+  problem: string | null;
+  state: SkillPullState;
+  submit: () => void;
 }
 
 export type SharedSkillCreateFormView =
   | SkillsUnavailableView
-  | { readonly status: "readonly" }
+  | { status: "readonly" }
   | SharedSkillCreateFormData;
 
 export function useSharedSkillCreateForm(): SharedSkillCreateFormView {
@@ -42,8 +42,8 @@ export function useSharedSkillCreateForm(): SharedSkillCreateFormView {
     return { status: "readonly" };
   }
   const names = skills.connected.skills.map((skill) => skill.name);
-  const found: readonly string[] = [...new Set(skills.connected.skills.map((skill) => skill.group))];
-  const groups: readonly string[] = found.length === 0 ? [DEFAULT_GROUP] : found;
+  const found: string[] = [...new Set(skills.connected.skills.map((skill) => skill.group))];
+  const groups: string[] = found.length === 0 ? [DEFAULT_GROUP] : found;
   const group = pickedGroup ?? groups[0];
 
   const submit: () => void = () => {
@@ -56,15 +56,15 @@ export function useSharedSkillCreateForm(): SharedSkillCreateFormView {
 
   return {
     status: "success",
-    groups: groups,
-    group: group,
-    name: name,
-    description: description,
+    groups,
+    group,
+    name,
+    description,
     changeGroup: setPickedGroup,
     changeName: setName,
     changeDescription: setDescription,
-    problem: problem,
+    problem,
     state: changing.state,
-    submit: submit,
+    submit,
   };
 }

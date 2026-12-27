@@ -5,12 +5,12 @@ import { StatusTone } from "@/types/status-tone";
 import styles from "./settings.module.css";
 
 interface CheckRowProps {
-  readonly name: string;
-  readonly path?: string;
-  readonly detail?: ReactNode;
-  readonly isOptional?: boolean;
-  readonly tone: StatusTone;
-  readonly label: string;
+  name: string;
+  path?: string;
+  detail?: ReactNode;
+  isOptional?: boolean;
+  tone: StatusTone;
+  label: string;
 }
 
 export function CheckRow({ name, path, detail, isOptional = false, tone, label }: CheckRowProps) {

@@ -9,8 +9,8 @@ import { getLogFilePath } from "@/lib/github/logs";
 import type { LogFile } from "@/types/log-file";
 
 export interface LogSummaryCardView {
-  readonly summary: LogSummary;
-  readonly doneText: string;
+  summary: LogSummary;
+  doneText: string;
 }
 
 export function useLogSummaryCard(file: LogFile): LogSummaryCardView | null {

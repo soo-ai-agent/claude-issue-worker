@@ -3,11 +3,11 @@ import type { SettingField } from "@/features/settings/types/setting-field";
 import type { SettingGroup } from "@/features/settings/types/setting-group";
 import { checkNonNegativeNumber, checkPositiveInteger, checkRatio, checkTimeZone } from "@/features/settings/utils/setting-checks";
 
-function makeModelOptions(defaultModel: string): readonly (readonly [string, string])[] {
+function makeModelOptions(defaultModel: string): ([string, string])[] {
   return [["", `${defaultModel} (기본)`], ["opus", "opus"], ["sonnet", "sonnet"], ["haiku", "haiku"]];
 }
 
-const BEFORE_PR_FIELDS: readonly SettingField[] = [
+const BEFORE_PR_FIELDS: SettingField[] = [
   {
     name: "CLAUDE_MAX_ROUNDS",
     label: "다시 고치는 횟수",
@@ -19,7 +19,7 @@ const BEFORE_PR_FIELDS: readonly SettingField[] = [
   },
 ];
 
-const AFTER_PR_FIELDS: readonly SettingField[] = [
+const AFTER_PR_FIELDS: SettingField[] = [
   {
     name: "CLAUDE_AFTER_PR",
     label: "PR 뒤 자동화 켜기",
@@ -40,7 +40,7 @@ const AFTER_PR_FIELDS: readonly SettingField[] = [
   },
 ];
 
-const MERGE_FIELDS: readonly SettingField[] = [
+const MERGE_FIELDS: SettingField[] = [
   {
     name: "CLAUDE_AUTO_MERGE",
     label: "자동 병합",
@@ -98,7 +98,7 @@ const MERGE_FIELDS: readonly SettingField[] = [
   },
 ];
 
-const EVAL_FIELDS: readonly SettingField[] = [
+const EVAL_FIELDS: SettingField[] = [
   {
     name: "CLAUDE_EVAL_MODEL",
     label: "스킬을 돌릴 모델",
@@ -157,11 +157,11 @@ const EVAL_FIELDS: readonly SettingField[] = [
 ];
 
 export interface AutomationGroup extends SettingGroup {
-  readonly part: string;
-  readonly tab: string;
+  part: string;
+  tab: string;
 }
 
-export const AUTOMATION_GROUPS: readonly AutomationGroup[] = [
+export const AUTOMATION_GROUPS: AutomationGroup[] = [
   {
     part: "rework",
     title: "PR 전 — 다시 고치기",

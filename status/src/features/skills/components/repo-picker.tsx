@@ -8,9 +8,9 @@ import { useRepoPicker } from "@/features/skills/hooks/use-repo-picker";
 import styles from "./source-picker.module.css";
 
 interface RepoPickerProps {
-  readonly connected: string;
-  readonly onPick: (repo: string) => void;
-  readonly onClose: () => void;
+  connected: string;
+  onPick: (repo: string) => void;
+  onClose: () => void;
 }
 
 export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {

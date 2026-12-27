@@ -32,47 +32,47 @@ export const RELAY_STATUS_TEXT: Record<RelayStatus, string> = {
 };
 
 export interface RelayLine {
-  readonly text: string;
-  readonly isData: boolean;
+  text: string;
+  isData: boolean;
 }
 
 function makeDataLine(text: string): RelayLine {
-  return { text: text, isData: true };
+  return { text, isData: true };
 }
 
 function makePlainLine(text: string): RelayLine {
-  return { text: text, isData: false };
+  return { text, isData: false };
 }
 
 export interface RelayCard {
-  readonly role: Stage;
-  readonly status: RelayStatus;
-  readonly doneLines: readonly RelayLine[];
-  readonly nextStepText: string;
-  readonly time: string | null;
-  readonly url: string | null;
+  role: Stage;
+  status: RelayStatus;
+  doneLines: RelayLine[];
+  nextStepText: string;
+  time: string | null;
+  url: string | null;
 }
 
 export interface RelayRound {
-  readonly round: number;
-  readonly cards: readonly RelayCard[];
+  round: number;
+  cards: RelayCard[];
 }
 
 export interface RunningRole {
-  readonly role: Stage;
-  readonly run: WorkflowRun;
+  role: Stage;
+  run: WorkflowRun;
 }
 
 export interface RelaySource {
-  readonly comments: readonly Comment[];
-  readonly commits: readonly Commit[];
-  readonly testRuns: readonly WorkflowRun[];
-  readonly running: RunningRole | null;
-  readonly workingLabelTime: string | null;
-  readonly prLabels: readonly string[];
-  readonly issueLabels: readonly string[];
-  readonly isMerged: boolean;
-  readonly isClosed: boolean;
+  comments: Comment[];
+  commits: Commit[];
+  testRuns: WorkflowRun[];
+  running: RunningRole | null;
+  workingLabelTime: string | null;
+  prLabels: string[];
+  issueLabels: string[];
+  isMerged: boolean;
+  isClosed: boolean;
 }
 
 const DISPATCH_START = "🤖 착수";
@@ -149,7 +149,7 @@ function makeTestCard(comment: Comment, commitCount: number): RelayCard {
     status = RelayStatus.FAILED;
     nextStepText = `실패 → ${TO_WORKER_AGAIN}`;
   }
-  return { role: Stage.TEST, status: status, doneLines: doneLines, nextStepText: nextStepText, time: comment.created_at, url: comment.html_url };
+  return { role: Stage.TEST, status, doneLines, nextStepText, time: comment.created_at, url: comment.html_url };
 }
 
 function makeReviewCard(comment: Comment): RelayCard {
@@ -164,7 +164,7 @@ function makeReviewCard(comment: Comment): RelayCard {
     status = RelayStatus.CHANGES;
     nextStepText = `수정 요청 → ${TO_WORKER_AGAIN}`;
   }
-  return { role: Stage.REVIEW, status: status, doneLines: doneLines, nextStepText: nextStepText, time: comment.created_at, url: comment.html_url };
+  return { role: Stage.REVIEW, status, doneLines, nextStepText, time: comment.created_at, url: comment.html_url };
 }
 
 function makeCiCard(comment: Comment): RelayCard {
@@ -202,7 +202,7 @@ function getStepAfterWork(hasTest: boolean, hasReview: boolean): string {
   return "마침";
 }
 
-function makeWorkerCard(commits: readonly Commit[], report: Comment | undefined, nextStepText: string): RelayCard {
+function makeWorkerCard(commits: Commit[], report: Comment | undefined, nextStepText: string): RelayCard {
   const lastCommit = commits.at(-1);
   const doneLines: RelayLine[] = [makeDataLine(`커밋 ${commits.length}개`)];
   if (lastCommit !== undefined) {
@@ -211,8 +211,8 @@ function makeWorkerCard(commits: readonly Commit[], report: Comment | undefined,
   return {
     role: Stage.WORK,
     status: RelayStatus.DONE,
-    doneLines: doneLines,
-    nextStepText: nextStepText,
+    doneLines,
+    nextStepText,
     time: report?.created_at ?? lastCommit?.commit.committer.date ?? null,
     url: report?.html_url ?? lastCommit?.html_url ?? null,
   };
@@ -229,7 +229,7 @@ function makeRunningCard(running: RunningRole): RelayCard {
   };
 }
 
-function findQueueCard(comments: readonly Comment[], workingLabelTime: string | null): RelayCard | null {
+function findQueueCard(comments: Comment[], workingLabelTime: string | null): RelayCard | null {
   const startComment = comments.findLast((comment) =>
     comment.body.startsWith(DISPATCH_START) || comment.body.startsWith(QUESTION_START));
   if (startComment?.body.startsWith(QUESTION_START)) {
@@ -247,11 +247,11 @@ function findQueueCard(comments: readonly Comment[], workingLabelTime: string | 
   };
 }
 
-function getRoundNumber(roundEndTimes: readonly string[], time: string): number {
+function getRoundNumber(roundEndTimes: string[], time: string): number {
   return roundEndTimes.filter((endTime) => endTime < time).length + 1;
 }
 
-function makeRoundCards(source: RelaySource, roundEndTimes: readonly string[], round: number): RelayCard[] {
+function makeRoundCards(source: RelaySource, roundEndTimes: string[], round: number): RelayCard[] {
   const comments = source.comments.filter((comment) => getRoundNumber(roundEndTimes, comment.created_at) === round);
   const commits = source.commits.filter((commit) => getRoundNumber(roundEndTimes, commit.commit.committer.date) === round);
   const testerCommits = commits.filter((commit) => isTesterCommit(commit, source.testRuns));
@@ -289,7 +289,7 @@ function makeRoundCards(source: RelaySource, roundEndTimes: readonly string[], r
   return cards;
 }
 
-function findRoleIndex(cards: readonly RelayCard[], role: Stage): number {
+function findRoleIndex(cards: RelayCard[], role: Stage): number {
   return cards.findIndex((card) => card.role === role);
 }
 
@@ -304,7 +304,7 @@ function addRunningRole(cards: RelayCard[], running: RunningRole | null): RelayC
   return cards.with(cardIndex, { ...cards[cardIndex], status: RelayStatus.RUNNING, nextStepText: TO_NEXT_ROLE, url: running.run.html_url });
 }
 
-function addWaitingCi(cards: RelayCard[], prLabels: readonly string[]): RelayCard[] {
+function addWaitingCi(cards: RelayCard[], prLabels: string[]): RelayCard[] {
   if (!prLabels.includes(EngineLabel.CI) || findRoleIndex(cards, Stage.CI) !== -1) {
     return cards;
   }
@@ -314,7 +314,7 @@ function addWaitingCi(cards: RelayCard[], prLabels: readonly string[]): RelayCar
   }];
 }
 
-const STOP_ROLE_PATTERNS: readonly (readonly [RegExp, Stage])[] = [
+const STOP_ROLE_PATTERNS: ([RegExp, Stage])[] = [
   // 「테스터(…)를 띄우지 못했어요」는 테스터가 아니라 일꾼이 남긴 말이다.
   [/^⚠️ (작업|일꾼|테스터\(|리뷰어\()/, Stage.WORK],
   [/^⚠️ (테스트|테스터|설정\(\.github\/claude\.yml\))/, Stage.TEST],
@@ -336,23 +336,23 @@ function addStopToCard(card: RelayCard, stop: Comment): RelayCard {
   return { ...card, status: RelayStatus.HALTED, doneLines: [...card.doneLines, reason], nextStepText: TO_PERSON, url: stop.html_url };
 }
 
-function addStopToPreviousCard(cardsByRound: readonly RelayCard[][], stop: Comment): RelayCard[][] {
+function addStopToPreviousCard(cardsByRound: RelayCard[][], stop: Comment): RelayCard[][] {
   const previousCard = cardsByRound.flat().findLast((card) =>
     card.time !== null && card.time <= stop.created_at);
   return cardsByRound.map((cards) =>
     cards.map((card) => card === previousCard ? addStopToCard(card, stop) : card));
 }
 
-function addStopToRoleCard(cards: readonly RelayCard[], role: Stage, stop: Comment): RelayCard[] {
+function addStopToRoleCard(cards: RelayCard[], role: Stage, stop: Comment): RelayCard[] {
   const cardIndex = findRoleIndex(cards, role);
   if (cardIndex === -1) {
-    const newCard: RelayCard = { role: role, status: RelayStatus.HALTED, doneLines: [], nextStepText: TO_PERSON, time: stop.created_at, url: null };
+    const newCard: RelayCard = { role, status: RelayStatus.HALTED, doneLines: [], nextStepText: TO_PERSON, time: stop.created_at, url: null };
     return [...cards, addStopToCard(newCard, stop)];
   }
   return cards.with(cardIndex, addStopToCard(cards[cardIndex], stop));
 }
 
-function addStop(cardsByRound: readonly RelayCard[][], roundIndex: number, stop: Comment): RelayCard[][] {
+function addStop(cardsByRound: RelayCard[][], roundIndex: number, stop: Comment): RelayCard[][] {
   const role = findStopRole(stop.body);
   if (role === null) {
     return addStopToPreviousCard(cardsByRound, stop);
@@ -364,7 +364,7 @@ function addStop(cardsByRound: readonly RelayCard[][], roundIndex: number, stop:
 }
 
 function makePersonCard(status: RelayStatus, doneText: string, nextStepText: string): RelayCard {
-  return { role: Stage.PERSON, status: status, doneLines: [makePlainLine(doneText)], nextStepText: nextStepText, time: null, url: null };
+  return { role: Stage.PERSON, status, doneLines: [makePlainLine(doneText)], nextStepText, time: null, url: null };
 }
 
 function findPersonCard(source: RelaySource, lastCard: RelayCard): RelayCard | null {
@@ -386,12 +386,12 @@ function findPersonCard(source: RelaySource, lastCard: RelayCard): RelayCard | n
   return null;
 }
 
-function addEnding(cards: readonly RelayCard[], source: RelaySource): readonly RelayCard[] {
+function addEnding(cards: RelayCard[], source: RelaySource): RelayCard[] {
   const lastCard = cards[cards.length - 1];
   const isLimited = !source.isClosed && [...source.prLabels, ...source.issueLabels].includes(EngineLabel.LIMIT);
   if (isLimited) {
     const doneLines: RelayLine[] = [...lastCard.doneLines, makePlainLine("사용량 한도에 걸렸어요")];
-    return cards.with(-1, { ...lastCard, status: RelayStatus.WAITING, doneLines: doneLines, nextStepText: "한도가 풀리면 다시 돌아요" });
+    return cards.with(-1, { ...lastCard, status: RelayStatus.WAITING, doneLines, nextStepText: "한도가 풀리면 다시 돌아요" });
   }
   const personCard = findPersonCard(source, lastCard);
   return personCard === null ? cards : [...cards, personCard];
@@ -413,7 +413,7 @@ export function makeRelayRounds(source: RelaySource): RelayRound[] {
   }
 
   const rounds = cardsByRound
-    .map((cards, index): RelayRound => ({ round: index + 1, cards: cards }))
+    .map((cards, index): RelayRound => ({ round: index + 1, cards }))
     .filter((round) => round.cards.length > 0);
   const lastRound = rounds.at(-1);
   if (lastRound === undefined) {
@@ -422,7 +422,7 @@ export function makeRelayRounds(source: RelaySource): RelayRound[] {
   return rounds.with(-1, { ...lastRound, cards: addEnding(lastRound.cards, source) });
 }
 
-function findWorkingLabelTime(events: readonly IssueEvent[]): string | null {
+function findWorkingLabelTime(events: IssueEvent[]): string | null {
   const event = events.find((record) =>
     record.event === "labeled" && "label" in record && record.label.name === EngineLabel.WORKING);
   return event?.created_at ?? null;
@@ -436,7 +436,7 @@ export function makeRelaySource(detail: IssueDetail): RelaySource {
     comments: mergeAllComments(detail),
     commits: detail.commits,
     testRuns: getIssueTestRuns(detail.runs, detail.issue.number, getPullRequestNumbers(detail.pullRequest)),
-    running: run === null || role === null ? null : { role: role, run: run },
+    running: run === null || role === null ? null : { role, run },
     workingLabelTime: findWorkingLabelTime(detail.issueEvents),
     prLabels: (openPullRequest?.labels ?? []).map((label) => label.name),
     issueLabels: detail.issue.labels.map((label) => label.name),
@@ -446,7 +446,7 @@ export function makeRelaySource(detail: IssueDetail): RelaySource {
 }
 
 // ponytail: 시각으로 짝지으므로 같은 역할이 겹쳐 돌면 다른 실행을 고를 수 있다.
-export function findCardRun(runs: readonly WorkflowRun[], role: Stage, cardTime: string | null): WorkflowRun | null {
+export function findCardRun(runs: WorkflowRun[], role: Stage, cardTime: string | null): WorkflowRun | null {
   if (cardTime === null) {
     return null;
   }

@@ -4,11 +4,11 @@ import type { DraftSummary } from "@/features/dashboard/utils/draft-threads";
 import styles from "./draft-list.module.css";
 
 export interface RemoveDraftsDialogProps {
-  readonly drafts: readonly DraftSummary[];
-  readonly isRemoving: boolean;
-  readonly error: Error | null;
-  readonly onConfirm: () => void;
-  readonly onClose: () => void;
+  drafts: DraftSummary[];
+  isRemoving: boolean;
+  error: Error | null;
+  onConfirm: () => void;
+  onClose: () => void;
 }
 
 export function RemoveDraftsDialog({ drafts, isRemoving, error, onConfirm, onClose }: RemoveDraftsDialogProps) {

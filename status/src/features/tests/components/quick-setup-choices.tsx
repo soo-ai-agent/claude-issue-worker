@@ -2,10 +2,10 @@ import type { SetupAdvice } from "@/features/tests/utils/tester-setup";
 import styles from "./quick-setup.module.css";
 
 interface QuickSetupChoicesProps {
-  readonly groupName: string;
-  readonly advice: SetupAdvice;
-  readonly pickedId: string | undefined;
-  readonly onPick: (id: string) => void;
+  groupName: string;
+  advice: SetupAdvice;
+  pickedId: string | undefined;
+  onPick: (id: string) => void;
 }
 
 export function QuickSetupChoices({ groupName, advice, pickedId, onPick }: QuickSetupChoicesProps) {

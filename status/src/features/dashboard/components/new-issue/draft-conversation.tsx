@@ -15,10 +15,10 @@ const EXAMPLES = [
 ];
 
 export interface DraftConversationProps {
-  readonly conversation: DraftConversationView;
-  readonly threadId: string;
-  readonly onOpenThread: (threadId: string) => void;
-  readonly onStartThread: () => void;
+  conversation: DraftConversationView;
+  threadId: string;
+  onOpenThread: (threadId: string) => void;
+  onStartThread: () => void;
 }
 
 export function DraftConversation({ conversation, threadId, onOpenThread, onStartThread }: DraftConversationProps) {

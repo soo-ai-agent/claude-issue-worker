@@ -14,7 +14,7 @@ function createRun(path: string, displayTitle: string): WorkflowRun {
   return {
     id: 1,
     name: "claude-work",
-    path: path,
+    path,
     display_title: displayTitle,
     status: "completed",
     conclusion: "success",
@@ -37,7 +37,7 @@ test("실행 이름 끝의 issue/PR 번호로 이슈의 실행을 가린다", ()
 });
 
 function labels(...names: string[]): Label[] {
-  return names.map((name) => ({ name: name }));
+  return names.map((name) => ({ name }));
 }
 
 test("사용량 한도 라벨이 있으면 쉬는 중이고, PR 이 없으면 작업 단계로 본다", () => {
@@ -85,7 +85,7 @@ test("도는 실행은 이 이슈와 그 PR 의 끝나지 않은 역할 실행�
   const review: WorkflowRun = { ...createRun(".github/workflows/claude-review.yml", "claude-review PR #9"), status: "queued" };
   const detail = (runs: WorkflowRun[], pr: boolean): IssueDetail => ({
     issue: { number: 5 } as Issue, comments: [], issueEvents: [], pullRequestComments: [], pullRequestEvents: [], commits: [],
-    pullRequest: pr ? { number: 9 } as PullRequest : null, runs: runs,
+    pullRequest: pr ? { number: 9 } as PullRequest : null, runs,
   });
   expect(findUnfinishedRun(detail([done, other, review], true))).toBe(review);
   expect(findUnfinishedRun(detail([done, other, review], false))).toBeNull();
@@ -99,10 +99,10 @@ test("이슈 목록에 없는 PR 은 일꾼 브랜치의 PR 가운데 카드에 
     number: 5, title: "", state: "open", created_at: "", updated_at: "", html_url: "", body: "", labels: [],
   };
   const pullRequestOf = (number: number, ref: string): PullRequest => ({
-    number: number, title: "", state: "open", html_url: "", updated_at: "", merged_at: null, draft: false, head: { ref: ref, sha: "" }, base: { ref: "main" }, labels: [],
+    number, title: "", state: "open", html_url: "", updated_at: "", merged_at: null, draft: false, head: { ref, sha: "" }, base: { ref: "main" }, labels: [],
   });
   const pullRequests: PullRequest[] = [pullRequestOf(10, "claude/issue-5"), pullRequestOf(11, "claude/issue-99"), pullRequestOf(12, "feature/by-hand")];
-  const cards = makeIssueCards({ issues: [issue], pullRequests: pullRequests, runs: [], repliedIssueNumbers: [] });
+  const cards = makeIssueCards({ issues: [issue], pullRequests, runs: [], repliedIssueNumbers: [] });
 
   expect(getPullRequestsWithoutCard(pullRequests, cards).map((pullRequest) => pullRequest.number)).toEqual([11]);
 });

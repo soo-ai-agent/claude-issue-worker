@@ -5,8 +5,8 @@ import type { RelayCardView } from "@/features/dashboard/types/relay-card-view";
 import type { RelayRoundView } from "@/features/dashboard/types/relay-round-view";
 import { type RelayCard, makeRelayRounds, makeRelaySource, findCardRun } from "@/features/dashboard/utils/relay";
 export type IssueRelayView =
-  | { readonly status: "pending" }
-  | { readonly status: "success"; readonly isClosed: boolean; readonly rounds: readonly RelayRoundView[] };
+  | { status: "pending" }
+  | { status: "success"; isClosed: boolean; rounds: RelayRoundView[] };
 
 export function useIssueRelay(issueNumber: number, logFinder: LogFinder): IssueRelayView {
   const detailQuery = useGetIssueDetail(issueNumber);
@@ -23,7 +23,7 @@ export function useIssueRelay(issueNumber: number, logFinder: LogFinder): IssueR
       ?? logFinder.findRunIdInText(card.url)
       ?? findCardRun(detailQuery.data.runs, card.role, card.time)?.id
       ?? null;
-    return { card: card, log: runId === null ? null : logByRunId.get(runId) ?? null };
+    return { card, log: runId === null ? null : logByRunId.get(runId) ?? null };
   };
 
   return {

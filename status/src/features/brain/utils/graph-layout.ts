@@ -14,7 +14,7 @@ const LAST_NARROW_LETTER = "\u2e7f";
 const NARROW_LETTER_RATIO = 0.6;
 
 interface MovingNode {
-  readonly id: string;
+  id: string;
   x: number;
   y: number;
   forceX: number;
@@ -22,8 +22,8 @@ interface MovingNode {
 }
 
 interface Spring {
-  readonly source: MovingNode;
-  readonly target: MovingNode;
+  source: MovingNode;
+  target: MovingNode;
 }
 
 function getTextHash(text: string): number {
@@ -41,15 +41,15 @@ function makeStartNode(id: string, spread: number): MovingNode {
   const distanceRatio = (hash >>> 16) / 0x10000;
   const angle = angleRatio * Math.PI * 2;
   const distance = (SMALLEST_START_RATIO + distanceRatio * (1 - SMALLEST_START_RATIO)) * spread;
-  return { id: id, x: Math.cos(angle) * distance, y: Math.sin(angle) * distance, forceX: 0, forceY: 0 };
+  return { id, x: Math.cos(angle) * distance, y: Math.sin(angle) * distance, forceX: 0, forceY: 0 };
 }
 
-function makeSprings(nodes: readonly MovingNode[], edges: readonly GraphEdge[]): Spring[] {
+function makeSprings(nodes: MovingNode[], edges: GraphEdge[]): Spring[] {
   const nodeById = new Map(nodes.map((node): [string, MovingNode] => [node.id, node]));
   return edges.flatMap((edge): Spring[] => {
     const source = nodeById.get(edge.source);
     const target = nodeById.get(edge.target);
-    return source === undefined || target === undefined ? [] : [{ source: source, target: target }];
+    return source === undefined || target === undefined ? [] : [{ source, target }];
   });
 }
 
@@ -58,7 +58,7 @@ function addForce(node: MovingNode, forceX: number, forceY: number) {
   node.forceY += forceY;
 }
 
-function pushNodesApart(nodes: readonly MovingNode[]) {
+function pushNodesApart(nodes: MovingNode[]) {
   for (let left = 0; left < nodes.length; left += 1) {
     for (let right = left + 1; right < nodes.length; right += 1) {
       let gapX = nodes[left].x - nodes[right].x;
@@ -74,7 +74,7 @@ function pushNodesApart(nodes: readonly MovingNode[]) {
   }
 }
 
-function pullLinkedNodes(springs: readonly Spring[]) {
+function pullLinkedNodes(springs: Spring[]) {
   for (const { source, target } of springs) {
     const gapX = source.x - target.x;
     const gapY = source.y - target.y;
@@ -85,7 +85,7 @@ function pullLinkedNodes(springs: readonly Spring[]) {
   }
 }
 
-function moveNodes(nodes: readonly MovingNode[], maxMove: number) {
+function moveNodes(nodes: MovingNode[], maxMove: number) {
   for (const node of nodes) {
     const forceX = node.forceX - node.x * CENTER_PULL;
     const forceY = node.forceY - node.y * CENTER_PULL;
@@ -101,7 +101,7 @@ function moveNodes(nodes: readonly MovingNode[], maxMove: number) {
 }
 
 // ponytail: 노드 쌍을 모두 비교해 자리를 정하므로 노드가 300개를 넘으면 느려진다
-export function layoutGraph(ids: readonly string[], edges: readonly GraphEdge[]): Map<string, Point> {
+export function layoutGraph(ids: string[], edges: GraphEdge[]): Map<string, Point> {
   const spread = LINKED_DISTANCE * Math.sqrt(ids.length + 1);
   const nodes = ids.map((id) => makeStartNode(id, spread));
   const springs = makeSprings(nodes, edges);
@@ -115,7 +115,7 @@ export function layoutGraph(ids: readonly string[], edges: readonly GraphEdge[])
   return new Map(nodes.map((node): [string, Point] => [node.id, { x: node.x, y: node.y }]));
 }
 
-export function fitToBox(points: ReadonlyMap<string, Point>, width: number, height: number, padding: number): Map<string, Point> {
+export function fitToBox(points: Map<string, Point>, width: number, height: number, padding: number): Map<string, Point> {
   const values: Point[] = [...points.values()];
   const left = Math.min(...values.map((point) => point.x));
   const right = Math.max(...values.map((point) => point.x));
@@ -132,11 +132,11 @@ export function fitToBox(points: ReadonlyMap<string, Point>, width: number, heig
 }
 
 export interface LabelBox {
-  readonly id: string;
-  readonly centerX: number;
-  readonly top: number;
-  readonly width: number;
-  readonly height: number;
+  id: string;
+  centerX: number;
+  top: number;
+  width: number;
+  height: number;
 }
 
 export function guessTextWidth(text: string, fontSize: number): number {
@@ -154,7 +154,7 @@ function hasOverlap(box: LabelBox, other: LabelBox): boolean {
   return !isBeside && !isBelow && !isAbove;
 }
 
-export function pickFreeLabels(boxes: readonly LabelBox[]): Set<string> {
+export function pickFreeLabels(boxes: LabelBox[]): Set<string> {
   const placed: LabelBox[] = [];
   for (const box of boxes) {
     if (!placed.some((other) => hasOverlap(box, other))) {

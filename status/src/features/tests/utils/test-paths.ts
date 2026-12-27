@@ -29,11 +29,11 @@ export function isInTestPaths(path: string, patterns: string): boolean {
 }
 
 interface PatternRule {
-  readonly pattern: string;
-  readonly match: RegExp;
+  pattern: string;
+  match: RegExp;
 }
 
-const FOLDER_RULES: readonly PatternRule[] = [
+const FOLDER_RULES: PatternRule[] = [
   { pattern: "tests/*", match: /^tests\/[^/]*$/ },
   { pattern: "test/*", match: /^test\/[^/]*$/ },
   { pattern: "e2e/*", match: /^e2e\/[^/]*$/ },
@@ -41,7 +41,7 @@ const FOLDER_RULES: readonly PatternRule[] = [
   { pattern: "*/__tests__/*", match: /\/__tests__\// },
 ];
 
-const FILE_RULES: readonly PatternRule[] = [
+const FILE_RULES: PatternRule[] = [
   { pattern: "*.test.*", match: /\.test\.[^./]+$/ },
   { pattern: "*.spec.*", match: /\.spec\.[^./]+$/ },
   { pattern: "*_test.*", match: /_test\.[^./]+$/ },
@@ -49,13 +49,13 @@ const FILE_RULES: readonly PatternRule[] = [
   { pattern: "*/test_*.py", match: /\/test_[^/]*\.py$/ },
 ];
 
-function pickPatterns(rules: readonly PatternRule[], paths: readonly string[]): string[] {
+function pickPatterns(rules: PatternRule[], paths: string[]): string[] {
   return rules
     .filter((rule) => paths.some((path) => rule.match.test(path)))
     .map((rule) => rule.pattern);
 }
 
-export function makeTestPaths(paths: readonly string[]): string {
+export function makeTestPaths(paths: string[]): string {
   const tests = paths.filter(isTestFile);
   const folderPatterns = pickPatterns(FOLDER_RULES, tests);
   const testsOutsideFolders = tests.filter((path) => !isInTestPaths(path, folderPatterns.join(" ")));

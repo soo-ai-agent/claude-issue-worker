@@ -3,11 +3,11 @@ import type { MetricUnit } from "@/features/eval/types/metric-unit";
 import type { Signal } from "@/features/eval/types/signal";
 
 export interface Kpi {
-  readonly key: KpiKey;
-  readonly now: number | null;
-  readonly before: number | null;
-  readonly unit: MetricUnit;
-  readonly higherIsBetter: boolean;
-  readonly trend: readonly (number | null)[];
-  readonly signal: Signal | null;
+  key: KpiKey;
+  now: number | null;
+  before: number | null;
+  unit: MetricUnit;
+  higherIsBetter: boolean;
+  trend: (number | null)[];
+  signal: Signal | null;
 }

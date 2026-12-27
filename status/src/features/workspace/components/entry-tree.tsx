@@ -3,7 +3,7 @@ import { useEntryTree } from "@/features/workspace/hooks/use-entry-tree";
 import type { TreeEntry } from "@/types/tree-entry";
 
 interface EntryTreeProps extends Omit<FileTreeViewProps, "nodes"> {
-  readonly entries: readonly TreeEntry[];
+  entries: TreeEntry[];
 }
 
 export function EntryTree({entries, ...rest}: EntryTreeProps) {

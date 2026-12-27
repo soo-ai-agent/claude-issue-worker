@@ -4,7 +4,7 @@ import { CodeText } from "@/features/dashboard/components/how/code-text";
 import { RoleHandoff } from "@/features/dashboard/components/how/role-handoff";
 import styles from "./how.module.css";
 
-export function RoleCard({ role }: { readonly role: Role }) {
+export function RoleCard({ role }: { role: Role }) {
   return (
     <Section title={role.name} id={role.key}>
       <p className={styles.trigger}><CodeText text={role.trigger} /></p>

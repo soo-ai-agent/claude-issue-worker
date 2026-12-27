@@ -5,13 +5,13 @@ import type { Comment } from "@/types/github/comment";
 import { isTestComment } from "@/utils/comment-kind";
 
 export type IssueTestView =
-  | { readonly status: "pending" }
+  | { status: "pending" }
   | {
-    readonly status: "success";
-    readonly isClosed: boolean;
-    readonly comments: readonly Comment[];
-    readonly testerCommitCount: number;
-    readonly firstTesterSha: string | null;
+    status: "success";
+    isClosed: boolean;
+    comments: Comment[];
+    testerCommitCount: number;
+    firstTesterSha: string | null;
   };
 
 export function useIssueTest(issueNumber: number): IssueTestView {

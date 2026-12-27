@@ -3,15 +3,15 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import styles from "./sub-menu.module.css";
 
 export interface SubMenuItem {
-  readonly to: string;
-  readonly label: string;
-  readonly isActive?: (pathname: string) => boolean;
+  to: string;
+  label: string;
+  isActive?: (pathname: string) => boolean;
 }
 
 interface SubMenuProps {
-  readonly items: readonly SubMenuItem[];
-  readonly label?: string;
-  readonly level?: 1 | 2;
+  items: SubMenuItem[];
+  label?: string;
+  level?: 1 | 2;
 }
 
 export function SubMenu({ items, label = "하위 메뉴", level = 1 }: SubMenuProps) {

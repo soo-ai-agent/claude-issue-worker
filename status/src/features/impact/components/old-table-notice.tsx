@@ -1,9 +1,9 @@
 import styles from "./impact-section.module.css";
 
 interface OldTableNoticeProps {
-  readonly tableSha: string;
-  readonly codeRef: string;
-  readonly borrowedPr: number | null;
+  tableSha: string;
+  codeRef: string;
+  borrowedPr: number | null;
 }
 
 export function OldTableNotice({tableSha, codeRef, borrowedPr}: OldTableNoticeProps) {
@@ -15,7 +15,7 @@ export function OldTableNotice({tableSha, codeRef, borrowedPr}: OldTableNoticePr
     );
   }
   if (tableSha === codeRef) {
-    return <></>;
+    return null;
   }
   return (
     <p className={styles.notice}>

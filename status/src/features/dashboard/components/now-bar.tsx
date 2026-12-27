@@ -9,7 +9,7 @@ import styles from "./now-bar.module.css";
 export function NowBar() {
   const view = useNowBar();
   if (view.lines.length === 0) {
-    return <></>;
+    return null;
   }
   return (
     <section className={styles.bar} aria-label="지금" aria-live="polite">

@@ -4,13 +4,13 @@ import type { PersonTodoItem } from "@/features/dashboard/types/person-todo-item
 import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
 import { makeIssueCards, getCardsNeedingPerson } from "@/features/dashboard/utils/stage";
 export type PersonIssueListView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | {
-    readonly status: "success";
-    readonly isRefetchError: boolean;
-    readonly isEmpty: boolean;
-    readonly todos: readonly PersonTodoItem[];
+    status: "success";
+    isRefetchError: boolean;
+    isEmpty: boolean;
+    todos: PersonTodoItem[];
   };
 
 export function usePersonIssueList(): PersonIssueListView {

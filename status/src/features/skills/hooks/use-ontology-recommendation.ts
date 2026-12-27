@@ -9,19 +9,19 @@ import { makeGroupsSettings } from "@/features/skills/utils/skill-settings";
 import type { Repository } from "@/types/github/repository";
 
 export interface ProjectTerm {
-  readonly match: TermMatch;
-  readonly label: string;
-  readonly viaLabel: string | null;
+  match: TermMatch;
+  label: string;
+  viaLabel: string | null;
 }
 
 export interface OntologyRecommendationView {
-  readonly projectTerms: readonly ProjectTerm[];
-  readonly isSame: boolean;
-  readonly buttonState: "hidden" | "readonly" | "waiting" | "ready";
-  readonly isSaving: boolean;
-  readonly isSaved: boolean;
-  readonly saveError: Error | null;
-  readonly apply: (onSettled: () => void) => void;
+  projectTerms: ProjectTerm[];
+  isSame: boolean;
+  buttonState: "hidden" | "readonly" | "waiting" | "ready";
+  isSaving: boolean;
+  isSaved: boolean;
+  saveError: Error | null;
+  apply: (onSettled: () => void) => void;
 }
 
 function getButtonState(hasChange: boolean, repositoryQuery: UseQueryResult<Repository, Error>): OntologyRecommendationView["buttonState"] {
@@ -34,7 +34,7 @@ function getButtonState(hasChange: boolean, repositoryQuery: UseQueryResult<Repo
   return repositoryQuery.isPending ? "waiting" : "readonly";
 }
 
-export function useOntologyRecommendation(vocabulary: Vocabulary, recommendation: Recommendation, currentGroups: readonly string[]): OntologyRecommendationView {
+export function useOntologyRecommendation(vocabulary: Vocabulary, recommendation: Recommendation, currentGroups: string[]): OntologyRecommendationView {
   const repositoryQuery = useGetRepository();
   const save = useChangeSettings();
   const labelById = new Map(vocabulary.terms.map((term): [string, string] => [term.id, term.label]));
@@ -45,20 +45,20 @@ export function useOntologyRecommendation(vocabulary: Vocabulary, recommendation
   }
 
   function apply(onSettled: () => void) {
-    save.mutate(makeGroupsSettings(recommendation.groups), { onSettled: onSettled });
+    save.mutate(makeGroupsSettings(recommendation.groups), { onSettled });
   }
 
   return {
     projectTerms: recommendation.projectTerms.map((match): ProjectTerm => ({
-      match: match,
+      match,
       label: getTermLabel(match.termId),
       viaLabel: match.viaTermId === null ? null : getTermLabel(match.viaTermId),
     })),
-    isSame: isSame,
+    isSame,
     buttonState: getButtonState(!isSame && recommendation.groups.length > 0, repositoryQuery),
     isSaving: save.isPending,
     isSaved: save.isSuccess,
     saveError: save.error,
-    apply: apply,
+    apply,
   };
 }

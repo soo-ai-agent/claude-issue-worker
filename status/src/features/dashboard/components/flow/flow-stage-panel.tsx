@@ -13,7 +13,7 @@ import type { Stage } from "@/features/dashboard/types/stage";
 import { MODULE_TEXT, STAGE_DESCRIPTION, STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import styles from "./flow-stage-panel.module.css";
 
-export function FlowStagePanel({ stage }: { readonly stage: Stage }) {
+export function FlowStagePanel({ stage }: { stage: Stage }) {
   const view = useFlowStagePanel(stage);
   if (view.status === "pending") {
     return <QueryLoading />;

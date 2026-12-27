@@ -4,11 +4,11 @@ import { OpenTab } from "@/features/editor/components/files/open-tab";
 import styles from "./files.module.css";
 
 interface OpenTabsProps {
-  readonly paths: readonly string[];
-  readonly selectedPath: string | null;
-  readonly editedPaths: ReadonlySet<string>;
-  readonly onSelect: (path: string) => void;
-  readonly onClose: (path: string) => void;
+  paths: string[];
+  selectedPath: string | null;
+  editedPaths: Set<string>;
+  onSelect: (path: string) => void;
+  onClose: (path: string) => void;
 }
 
 export function OpenTabs({paths, selectedPath, editedPaths, onSelect, onClose}: OpenTabsProps) {

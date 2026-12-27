@@ -16,7 +16,7 @@ const LOGS_BRANCH = "claude-logs";
 
 const logsQueryKeys = {
   list: ["logs"] as const,
-  text: (path: string): readonly ["log-text", string] => ["log-text", path] as const,
+  text: (path: string): ["log-text", string] => ["log-text", path] as const,
   runs: ["log-runs"] as const,
 };
 

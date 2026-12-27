@@ -6,29 +6,29 @@ import type { Commit } from "@/types/github/commit";
 import type { CommitFile } from "@/types/github/commit-file";
 
 export interface CommitFilesView {
-  readonly isPending: boolean;
-  readonly error: Error | null;
-  readonly files: readonly CommitFile[] | null;
-  readonly additions: number;
-  readonly deletions: number;
-  readonly isBig: boolean;
+  isPending: boolean;
+  error: Error | null;
+  files: CommitFile[] | null;
+  additions: number;
+  deletions: number;
+  isBig: boolean;
 }
 
 export interface LoadedCommitView {
-  readonly status: "success";
-  readonly detail: IssueDetail;
-  readonly commit: Commit;
-  readonly order: number;
-  readonly subject: string;
-  readonly typeLabel: string;
-  readonly task: string | null;
-  readonly body: string;
-  readonly previous: Commit | null;
-  readonly next: Commit | null;
-  readonly changes: CommitFilesView;
+  status: "success";
+  detail: IssueDetail;
+  commit: Commit;
+  order: number;
+  subject: string;
+  typeLabel: string;
+  task: string | null;
+  body: string;
+  previous: Commit | null;
+  next: Commit | null;
+  changes: CommitFilesView;
 }
 
-export type CommitPageView = { readonly status: "pending" } | LoadedCommitView;
+export type CommitPageView = { status: "pending" } | LoadedCommitView;
 
 export function useCommitPage(issueNumber: number, sha: string): CommitPageView {
   const detailQuery = useGetIssueDetail(issueNumber);
@@ -46,9 +46,9 @@ export function useCommitPage(issueNumber: number, sha: string): CommitPageView 
   return {
     status: "success",
     detail: detailQuery.data,
-    commit: commit,
+    commit,
     order: detailQuery.data.commits.indexOf(commit) + 1,
-    subject: subject,
+    subject,
     typeLabel: getCommitTypeLabel(subject),
     task: findTaskNumberText(commit.commit.message),
     body: getBodyWithoutTask(commit.commit.message),
@@ -57,7 +57,7 @@ export function useCommitPage(issueNumber: number, sha: string): CommitPageView 
     changes: {
       isPending: filesQuery.isPending,
       error: filesQuery.isError ? filesQuery.error : null,
-      files: files,
+      files,
       additions: files === null ? 0 : countChangedLines(files, "additions"),
       deletions: files === null ? 0 : countChangedLines(files, "deletions"),
       isBig: files !== null && isBigCommit(files),

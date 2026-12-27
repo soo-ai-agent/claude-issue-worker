@@ -24,7 +24,7 @@ function createPullRequest(change: Partial<PullRequest>): PullRequest {
 }
 
 function createCheck(name: string, status: string, conclusion: string | null): CheckRun {
-  return { id: 1, name: name, status: status, conclusion: conclusion, html_url: "https://example.invalid/c" };
+  return { id: 1, name, status, conclusion, html_url: "https://example.invalid/c" };
 }
 
 test("초안, 충돌, 실패한 검사, 도는 검사, 읽지 못한 검사는 병합을 막고 취소된 검사는 막지 않는다", () => {

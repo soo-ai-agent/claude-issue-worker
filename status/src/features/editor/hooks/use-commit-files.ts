@@ -9,10 +9,10 @@ import { type Draft, findEditBlock, makeFileText } from "@/features/editor/utils
 import type { TreeEntry } from "@/types/tree-entry";
 
 export interface CommitRequest {
-  readonly baseSha: string;
-  readonly message: string;
-  readonly drafts: Readonly<Record<string, Draft>>;
-  readonly entries: readonly TreeEntry[];
+  baseSha: string;
+  message: string;
+  drafts: Record<string, Draft>;
+  entries: TreeEntry[];
 }
 
 export function useCommitFiles(branch: string, issueNumber: number | null): UseMutationResult<string, Error, CommitRequest> {
@@ -28,9 +28,9 @@ export function useCommitFiles(branch: string, issueNumber: number | null): UseM
       if (mode === undefined || editBlock !== null) {
         throw new InputError(`${path} 는 여기서 고쳐 올릴 수 없는 파일이에요. ${editBlock ?? "파일 목록에 없어요."} 이 파일의 수정을 되돌린 뒤 다시 올려 주세요.`);
       }
-      files.push({ path: path, text: makeFileText(draft.text, original.text), mode: mode });
+      files.push({ path, text: makeFileText(draft.text, original.text), mode });
     }
-    return commitFiles({ branch: branch, baseSha: request.baseSha, message: request.message, files: files });
+    return commitFiles({ branch, baseSha: request.baseSha, message: request.message, files });
   }
 
   return useMutation({

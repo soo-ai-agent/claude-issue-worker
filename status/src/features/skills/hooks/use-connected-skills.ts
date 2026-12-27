@@ -27,8 +27,8 @@ export function useConnectedSkills(): ConnectedSkillsView {
     status: "success",
     connected: {
       values: connection.settings.status === "success" ? connection.settings.data : {},
-      repo: repo,
-      readRef: readRef,
+      repo,
+      readRef,
       defaultBranch: repository.data.repository.default_branch,
       canWrite: repository.data.repository.permissions?.push === true,
       skills: shared.data,

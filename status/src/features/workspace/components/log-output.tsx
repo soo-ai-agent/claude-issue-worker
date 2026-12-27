@@ -16,7 +16,7 @@ export function LogOutput({entry, compact}: { entry: LogEntry; compact: boolean 
           <div key={line.id} className={styles.line} data-diff={line.diffKind ?? undefined}>{line.text}</div>
         ))}
         {output.hiddenCount === 0
-          ? <></>
+          ? null
           : (
             <Button className={styles.more} onClick={() => setIsExpanded(true)}>
               … {output.hiddenCount}줄 더 보기

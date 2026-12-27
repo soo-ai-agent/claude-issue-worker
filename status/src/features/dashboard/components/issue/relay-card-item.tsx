@@ -21,7 +21,7 @@ const TONE_BY_STATUS: Record<RelayStatus, StatusTone> = {
   [RelayStatus.WAITING]: StatusTone.WAITING,
 };
 
-export function RelayCardItem({ item, round }: { readonly item: RelayCardView; readonly round: number }) {
+export function RelayCardItem({ item, round }: { item: RelayCardView; round: number }) {
   const { card, log } = item;
   const roleName = MODULE_TEXT[card.role];
   return (

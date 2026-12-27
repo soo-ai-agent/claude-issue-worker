@@ -12,7 +12,7 @@ function makeCommentsOptions(card: IssueCard): ReturnType<typeof personCommentsO
   return personCommentsOptions(card.issue.number, card.pullRequest?.number ?? null, changedAt);
 }
 
-export function usePersonGuides(): ReadonlyMap<number, PersonGuideWithReason> {
+export function usePersonGuides(): Map<number, PersonGuideWithReason> {
   const boardQuery = useGetBoard();
   const cards: IssueCard[] = boardQuery.data === undefined ? [] : makeIssueCards(boardQuery.data);
   const cardsWithUnknownReason = getCardsNeedingComments(cards);

@@ -7,7 +7,7 @@ import { makeStageSentence } from "@/features/dashboard/utils/stage";
 
 export function makeIssueRow(card: IssueCard, guide: PersonGuide | null): IssueRowView {
   return {
-    card: card,
+    card,
     sentence: findSentence(card, guide),
     firstAction: findFirstAction(guide, card.issue.number),
   };
@@ -26,5 +26,5 @@ function findFirstAction(guide: PersonGuide | null, issueNumber: number): IssueR
     return null;
   }
   const path = findPersonActionPath(action, issueNumber);
-  return path === null ? null : { label: PERSON_ACTION_TEXT[action], path: path };
+  return path === null ? null : { label: PERSON_ACTION_TEXT[action], path };
 }

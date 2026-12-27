@@ -1,8 +1,8 @@
 import { useGetInstallCheck } from "@/features/token/hooks/use-get-install-check";
 export type TokenPermissionView =
-  | { readonly status: "pending" }
-  | { readonly status: "error" }
-  | { readonly status: "success"; readonly canReadSecrets: boolean };
+  | { status: "pending" }
+  | { status: "error" }
+  | { status: "success"; canReadSecrets: boolean };
 
 export function useTokenPermissionBadge(): TokenPermissionView {
   const installQuery = useGetInstallCheck();

@@ -1,5 +1,5 @@
 export interface IssueChange {
-  readonly issueNumber: number;
-  readonly title: string;
-  readonly body: string;
+  issueNumber: number;
+  title: string;
+  body: string;
 }

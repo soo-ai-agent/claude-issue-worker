@@ -5,7 +5,7 @@ import type { PullRequest } from "@/types/github/pull-request";
 
 export type SharedSkillPullsView =
   | SkillsUnavailableView
-  | { readonly status: "success"; readonly pulls: readonly PullRequest[] };
+  | { status: "success"; pulls: PullRequest[] };
 
 export function useSharedSkillPulls(): SharedSkillPullsView {
   const skills = useConnectedSkills();

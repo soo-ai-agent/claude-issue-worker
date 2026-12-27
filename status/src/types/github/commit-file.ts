@@ -1,8 +1,8 @@
 export interface CommitFile {
-  readonly filename: string;
-  readonly additions: number;
-  readonly deletions: number;
-  readonly status: string;
-  readonly previous_filename?: string;
-  readonly patch?: string;
+  filename: string;
+  additions: number;
+  deletions: number;
+  status: string;
+  previous_filename?: string;
+  patch?: string;
 }

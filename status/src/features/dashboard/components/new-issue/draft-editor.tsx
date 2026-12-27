@@ -25,7 +25,7 @@ function getDraftStatusText(editor: DraftEditorView): string {
   return `${checklistText} · ${getShortTimeText(editor.receivedAt)} 받음`;
 }
 
-export function DraftEditor({ editor }: { readonly editor: DraftEditorView }) {
+export function DraftEditor({ editor }: { editor: DraftEditorView }) {
   return (
     <section className={styles.panel} aria-label="이슈 초안">
       <header className={styles.panelHead}>

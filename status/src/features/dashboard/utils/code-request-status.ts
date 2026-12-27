@@ -4,7 +4,7 @@ import type { IssueDetail } from "@/types/issue-detail";
 import type { Label } from "@/types/github/label";
 import { hasClaudeLabel } from "@/utils/claude-label";
 
-function hasLabel(labels: readonly Label[], ...names: readonly string[]): boolean {
+function hasLabel(labels: Label[], ...names: string[]): boolean {
   return labels.some((label) => names.includes(label.name));
 }
 

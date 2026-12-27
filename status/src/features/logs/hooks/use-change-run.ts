@@ -6,11 +6,11 @@ import { logRunsOptions } from "@/lib/github/logs";
 import { cancelRun, rerunRun } from "@/lib/github/run";
 
 export interface ChangeRun {
-  readonly isRerunning: boolean;
-  readonly isCancelling: boolean;
-  readonly rerunError: Error | null;
-  readonly cancelError: Error | null;
-  readonly change: (change: RunChange, onSettled: () => void) => void;
+  isRerunning: boolean;
+  isCancelling: boolean;
+  rerunError: Error | null;
+  cancelError: Error | null;
+  change: (change: RunChange, onSettled: () => void) => void;
 }
 
 export function useChangeRun(): ChangeRun {
@@ -28,10 +28,10 @@ export function useChangeRun(): ChangeRun {
 
   function change(runChange: RunChange, onSettled: () => void) {
     if (runChange.kind === "cancel") {
-      cancel.mutate(runChange.run.id, { onSettled: onSettled });
+      cancel.mutate(runChange.run.id, { onSettled });
       return;
     }
-    rerun.mutate(runChange.run.id, { onSettled: onSettled });
+    rerun.mutate(runChange.run.id, { onSettled });
   }
 
   return {
@@ -39,6 +39,6 @@ export function useChangeRun(): ChangeRun {
     isCancelling: cancel.isPending,
     rerunError: rerun.isError ? rerun.error : null,
     cancelError: cancel.isError ? cancel.error : null,
-    change: change,
+    change,
   };
 }

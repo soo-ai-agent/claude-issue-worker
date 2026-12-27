@@ -2,15 +2,15 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FixFailure } from "@/features/eval/types/fix-failure";
 
 interface FixSkillDialogProps {
-  readonly skill: string;
-  readonly isBlocked: boolean;
-  readonly failure: FixFailure | null;
-  readonly unlabeledIssueNumber: number | null;
-  readonly onConfirm: () => void;
-  readonly onClose: () => void;
+  skill: string;
+  isBlocked: boolean;
+  failure: FixFailure | null;
+  unlabeledIssueNumber: number | null;
+  onConfirm: () => void;
+  onClose: () => void;
 }
 
-const FAILURE_TEXTS: Readonly<Record<FixFailure, string>> = {
+const FAILURE_TEXTS: Record<FixFailure, string> = {
   [FixFailure.REQUEST]: "이슈를 만들지 못했어요. 토큰 권한을 확인해 주세요.",
   [FixFailure.NO_LOG]: "기록 브랜치에 실패 로그가 없어 이슈를 만들지 않았어요.",
 };

@@ -13,30 +13,30 @@ import { groupShotsByKind, getOrderedShots, makeShots, getUnshownCaptures } from
 import { getTestedPrs } from "@/features/tests/utils/pr-list";
 import { readTestSteps, readVerdict } from "@/features/tests/utils/tests";
 export type TestCapturesView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "absent" }
-  | { readonly status: "empty" }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "absent" }
+  | { status: "empty" }
   | {
-    readonly status: "success";
-    readonly prs: readonly number[];
-    readonly picked: number;
-    readonly pick: (pr: number) => void;
-    readonly isResultPending: boolean;
-    readonly resultError: Error | null;
-    readonly head: CaptureResultHead | null;
-    readonly hasNoCapture: boolean;
-    readonly isCapturePending: boolean;
-    readonly groups: readonly CaptureGroup[];
-    readonly shots: readonly CaptureShot[];
-    readonly files: readonly Capture[];
-    readonly viewingIndex: number;
-    readonly view: (name: string) => void;
-    readonly move: (index: number) => void;
-    readonly close: () => void;
+    status: "success";
+    prs: number[];
+    picked: number;
+    pick: (pr: number) => void;
+    isResultPending: boolean;
+    resultError: Error | null;
+    head: CaptureResultHead | null;
+    hasNoCapture: boolean;
+    isCapturePending: boolean;
+    groups: CaptureGroup[];
+    shots: CaptureShot[];
+    files: Capture[];
+    viewingIndex: number;
+    view: (name: string) => void;
+    move: (index: number) => void;
+    close: () => void;
   };
 
-const NO_NAMES: readonly string[] = [];
+const NO_NAMES: string[] = [];
 
 export function useTestCaptures(): TestCapturesView {
   const tests = useTestRows();
@@ -61,7 +61,7 @@ export function useTestCaptures(): TestCapturesView {
   }
   const result = resultQuery.data ?? null;
   const captures = names.map((name, index): Capture => ({
-    name: name,
+    name,
     isPending: captureQueries[index].isPending,
     loaded: captureQueries[index].data ?? null,
   }));
@@ -75,7 +75,7 @@ export function useTestCaptures(): TestCapturesView {
 
   return {
     status: "success",
-    prs: prs,
+    prs,
     picked: pickedPr.picked,
     pick: pickedPr.pick,
     isResultPending: resultQuery.isPending,
@@ -83,12 +83,12 @@ export function useTestCaptures(): TestCapturesView {
     head: result === null ? null : { verdict: readVerdict(result.verdict), uploadedAt: result.at, captureCount: result.captures.length, runId: result.run },
     hasNoCapture: resultQuery.isSuccess && (result === null || result.captures.length === 0),
     isCapturePending: captures.some((capture) => capture.isPending),
-    groups: groups,
-    shots: shots,
+    groups,
+    shots,
     files: getUnshownCaptures(captures),
     viewingIndex: shots.findIndex((shot) => shot.name === viewing),
     view: setViewing,
-    move: move,
-    close: close,
+    move,
+    close,
   };
 }

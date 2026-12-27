@@ -7,16 +7,16 @@ import { makeIssueCards, getPullRequestsWithoutCard } from "@/features/dashboard
 import type { PullRequest } from "@/types/github/pull-request";
 
 export type IssueListView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | {
-    readonly status: "success";
-    readonly isRefetchError: boolean;
-    readonly rows: readonly IssueRowView[];
-    readonly loosePullRequests: readonly PullRequest[];
-    readonly isClosing: boolean;
-    readonly closeError: Error | null;
-    readonly closeIssue: (issueNumber: number, onSettled: () => void) => void;
+    status: "success";
+    isRefetchError: boolean;
+    rows: IssueRowView[];
+    loosePullRequests: PullRequest[];
+    isClosing: boolean;
+    closeError: Error | null;
+    closeIssue: (issueNumber: number, onSettled: () => void) => void;
   };
 
 export function useIssueList(): IssueListView {
@@ -26,7 +26,7 @@ export function useIssueList(): IssueListView {
   const closing = changeIssue.close;
 
   function closeIssue(issueNumber: number, onSettled: () => void) {
-    closing.mutate(issueNumber, { onSettled: onSettled });
+    closing.mutate(issueNumber, { onSettled });
   }
 
   if (boardQuery.isPending) {
@@ -43,6 +43,6 @@ export function useIssueList(): IssueListView {
     loosePullRequests: getPullRequestsWithoutCard(boardQuery.data.pullRequests, cards),
     isClosing: closing.isPending,
     closeError: closing.error,
-    closeIssue: closeIssue,
+    closeIssue,
   };
 }

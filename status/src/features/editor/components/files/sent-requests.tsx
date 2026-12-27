@@ -6,9 +6,9 @@ import { getRangeLabel } from "@/utils/line-range";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./files.module.css";
 
-export function SentRequests({branch, requests}: { branch: string | null; requests: readonly SentRequest[] }) {
+export function SentRequests({branch, requests}: { branch: string | null; requests: SentRequest[] }) {
   if (requests.length === 0) {
-    return <></>;
+    return null;
   }
   return (
     <section className={styles.requests} aria-labelledby="sent-requests-title">

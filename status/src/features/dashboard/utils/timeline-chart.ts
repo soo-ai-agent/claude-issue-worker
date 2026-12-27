@@ -41,7 +41,7 @@ export function makeColumnText(time: number, unit: TimeUnit): string {
   return getClockText(date.toISOString());
 }
 
-function findCardByNumber(cards: readonly IssueCard[], numberText: string): IssueCard | null {
+function findCardByNumber(cards: IssueCard[], numberText: string): IssueCard | null {
   for (const card of cards) {
     if (`#${card.issue.number}` === numberText) {
       return card;
@@ -53,7 +53,7 @@ function findCardByNumber(cards: readonly IssueCard[], numberText: string): Issu
   return null;
 }
 
-export function makeTimelineLanes(events: readonly TimelineEvent[], cards: readonly IssueCard[]): TimelineLane[] {
+export function makeTimelineLanes(events: TimelineEvent[], cards: IssueCard[]): TimelineLane[] {
   const oldestFirst = events.toSorted((left, right) =>
     left.time.localeCompare(right.time));
   const lanes = new Map<string, TimelineLane>();
@@ -63,7 +63,7 @@ export function makeTimelineLanes(events: readonly TimelineEvent[], cards: reado
     const key = card === null ? numberText : `#${card.issue.number}`;
     const lane = lanes.get(key);
     if (lane === undefined) {
-      lanes.set(key, { key: key, card: card, events: [event] });
+      lanes.set(key, { key, card, events: [event] });
     } else {
       lane.events.push(event);
     }
@@ -81,7 +81,7 @@ export function getLaneName(lane: TimelineLane): string {
   return isPullRequest ? `PR ${lane.key}` : lane.key;
 }
 
-export function groupNearEvents(events: readonly TimelineEvent[], minGapMs: number): TimelineEvent[][] {
+export function groupNearEvents(events: TimelineEvent[], minGapMs: number): TimelineEvent[][] {
   const groups: TimelineEvent[][] = [];
   let groupStart = Number.NEGATIVE_INFINITY;
   for (const event of events) {

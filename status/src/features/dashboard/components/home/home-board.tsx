@@ -24,7 +24,7 @@ function getAutomationText(isAutomationOn: boolean | null): string {
   return isAutomationOn ? "켜짐" : "꺼짐 · 켜러 가기";
 }
 
-export function HomeBoard({ header }: { readonly header: ReactNode }) {
+export function HomeBoard({ header }: { header: ReactNode }) {
   const view = useHomeBoard();
   if (view.status === "pending") {
     return <QueryLoading />;

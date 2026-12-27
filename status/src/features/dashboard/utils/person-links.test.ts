@@ -4,7 +4,7 @@ import type { Comment } from "@/types/github/comment";
 import { PersonAction } from "./person";
 import { makePersonLinks } from "./person-links";
 
-const ACTIONS: readonly PersonAction[] = [PersonAction.REASON, PersonAction.RERUN, PersonAction.COMMENT];
+const ACTIONS: PersonAction[] = [PersonAction.REASON, PersonAction.RERUN, PersonAction.COMMENT];
 const WHY: Comment = { id: 1, body: "멈췄어요", created_at: "", updated_at: "", html_url: "", issue_url: "", author_association: "OWNER" };
 
 function labels(why: Comment | null | undefined): string[] {

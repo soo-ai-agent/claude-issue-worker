@@ -7,7 +7,7 @@ const NODE_TEXT: Record<string, string> = {
   fix: "고친 뒤 보고",
 };
 
-const MODE_TEXT: readonly (readonly [string, string])[] = [
+const MODE_TEXT: ([string, string])[] = [
   ["(observe)", "(관찰만)"],
   ["(on)", "(자동 병합)"],
   ["(off)", "(꺼짐)"],
@@ -34,8 +34,8 @@ export function makeCommentTitle(line: string): string {
 }
 
 export interface CommentParts {
-  readonly headline: string;
-  readonly rest: string;
+  headline: string;
+  rest: string;
 }
 
 export function splitCommentBody(body: string): CommentParts {

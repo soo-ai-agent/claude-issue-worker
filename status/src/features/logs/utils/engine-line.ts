@@ -9,39 +9,39 @@ export const CLOSED_TARGET_PATTERN = /^(issue|PR) #(\d+).*(닫았어요|지웠�
 const PUSHED_COMMIT_PATTERN = /^커밋을 올렸어요: (.+)$/;
 const CLAUDE_COMMIT_PATTERN = /^→ Bash .*git commit .*-m "([^"]+)/;
 
-export function hasLine(lines: readonly string[], pattern: RegExp): boolean {
+export function hasLine(lines: string[], pattern: RegExp): boolean {
   return lines.some((line) => pattern.test(line));
 }
 
-export function countMatches(lines: readonly string[], pattern: RegExp): number {
+export function countMatches(lines: string[], pattern: RegExp): number {
   return lines.filter((line) => pattern.test(line)).length;
 }
 
-export function findLastMatch(lines: readonly string[], pattern: RegExp): RegExpExecArray | null {
+export function findLastMatch(lines: string[], pattern: RegExp): RegExpExecArray | null {
   const lastLine = lines.findLast((line) => pattern.test(line)) ?? null;
   return lastLine === null ? null : pattern.exec(lastLine);
 }
 
-export function findLastValue(lines: readonly string[], pattern: RegExp): string | null {
+export function findLastValue(lines: string[], pattern: RegExp): string | null {
   return findLastMatch(lines, pattern)?.[1] ?? null;
 }
 
-export function readValues(lines: readonly string[], pattern: RegExp): string[] {
+export function readValues(lines: string[], pattern: RegExp): string[] {
   return lines.flatMap((line): string | [] => pattern.exec(line)?.[1] ?? []);
 }
 
-export function getLastLine(lines: readonly string[]): string {
+export function getLastLine(lines: string[]): string {
   return lines.findLast((line) => line.trim() !== "")?.trim() ?? "";
 }
 
-export function readCommitTitles(lines: readonly string[]): string[] {
+export function readCommitTitles(lines: string[]): string[] {
   // ponytail: 실패한 git commit 도 세어서 커밋 수가 실제보다 많을 수 있다
   const claudeTitles = readValues(lines, CLAUDE_COMMIT_PATTERN);
   const pushedTitles = readValues(lines, PUSHED_COMMIT_PATTERN);
   return claudeTitles.length > pushedTitles.length ? claudeTitles : pushedTitles;
 }
 
-export function countFindings(lines: readonly string[]): number | null {
+export function countFindings(lines: string[]): number | null {
   const titleIndex = lines.findLastIndex((line) => line.trim() === "## 지적");
   if (titleIndex === -1) {
     return null;

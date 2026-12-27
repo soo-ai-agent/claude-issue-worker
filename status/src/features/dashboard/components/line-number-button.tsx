@@ -4,12 +4,12 @@ import { Button } from "@/components/ui/button";
 import styles from "@/components/ui/selectable-code.module.css";
 
 export interface LineNumberButtonProps {
-  readonly ref: RefCallback<HTMLButtonElement>;
-  readonly lineNumber: number;
-  readonly isPicked: boolean;
-  readonly isTabStop: boolean;
-  readonly onPick: (event: MouseEvent<HTMLButtonElement>, lineNumber: number) => void;
-  readonly onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
+  ref: RefCallback<HTMLButtonElement>;
+  lineNumber: number;
+  isPicked: boolean;
+  isTabStop: boolean;
+  onPick: (event: MouseEvent<HTMLButtonElement>, lineNumber: number) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }
 
 export function LineNumberButton({ ref, lineNumber, isPicked, isTabStop, onPick, onKeyDown }: LineNumberButtonProps) {

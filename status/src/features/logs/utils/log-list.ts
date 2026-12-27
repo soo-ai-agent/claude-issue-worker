@@ -16,10 +16,10 @@ import { StatusTone } from "@/types/status-tone";
 import { type RunStatus, getRunStatus } from "@/utils/run-status";
 
 export interface LogListSource {
-  readonly summaries: RowSummaries;
-  readonly getText: (file: LogFile) => string;
-  readonly findIssueTitle: (issueNumber: number) => string | null;
-  readonly makeSearch: (key: string, value: string | null) => string;
+  summaries: RowSummaries;
+  getText: (file: LogFile) => string;
+  findIssueTitle: (issueNumber: number) => string | null;
+  makeSearch: (key: string, value: string | null) => string;
 }
 
 function makeFilterSearch(row: LogRow, source: LogListSource): string | null {
@@ -39,11 +39,11 @@ function readPeriodicIssues(row: LogRow, source: LogListSource): number[] {
 
 function makeListItem(row: LogRow, source: LogListSource): LogListItem {
   return {
-    row: row,
+    row,
     issueTitle: row.issue === null ? null : source.findIssueTitle(row.issue),
     filterSearch: makeFilterSearch(row, source),
     periodicIssues: readPeriodicIssues(row, source),
-    results: row.files.map((file): LogFileResult => ({ file: file, summaryState: getSummaryState(source.summaries, file) })),
+    results: row.files.map((file): LogFileResult => ({ file, summaryState: getSummaryState(source.summaries, file) })),
     canChangeRun: row.run !== null && row.isLatestAttempt && isChangeableRun(row.run),
   };
 }
@@ -59,7 +59,7 @@ function makeListDay(day: LogDay, source: LogListSource): LogListDay {
   };
 }
 
-export function makeLogListResult(logs: LogList, allRows: readonly LogRow[], shownRows: readonly LogRow[], source: LogListSource): LogListResult {
+export function makeLogListResult(logs: LogList, allRows: LogRow[], shownRows: LogRow[], source: LogListSource): LogListResult {
   const statuses = shownRows.flatMap((row): RunStatus | [] => row.state === null ? [] : getRunStatus(row.state));
   return {
     status: "success",

@@ -94,7 +94,7 @@ test("주소의 그룹과 이름은 모양이 맞을 때만 찾는다", () => {
 test("역할마다 고친 값을 저장된 값보다 먼저 쓰고, 없는 스킬은 row 가 null 이다", () => {
   const row: SkillRow = { name: "react", description: "", source: SkillSource.LOCAL, overridesShared: false };
   const roles = makeRoleSelections({ CLAUDE_TEST_SKILLS: ["react"] }, { CLAUDE_WORK_SKILLS: "gone", CLAUDE_TEST_SKILLS: "old" }, [row]);
-  expect(roles.map((role) => role.selected)).toEqual([[{ name: "gone", row: null }], [{ name: "react", row: row }], []]);
+  expect(roles.map((role) => role.selected)).toEqual([[{ name: "gone", row: null }], [{ name: "react", row }], []]);
 });
 
 test("그룹을 고르지 않았으면 모든 스킬을 남긴다", () => {

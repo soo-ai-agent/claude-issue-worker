@@ -5,10 +5,10 @@ import type { SkillRow } from "@/features/skills/types/skill-row";
 import styles from "./role-skills.module.css";
 
 interface RoleSkillPickerProps {
-  readonly role: string;
-  readonly skills: readonly SkillRow[];
-  readonly selected: readonly SelectedSkill[];
-  readonly onToggle: (skill: string, isOn: boolean) => void;
+  role: string;
+  skills: SkillRow[];
+  selected: SelectedSkill[];
+  onToggle: (skill: string, isOn: boolean) => void;
 }
 
 export function RoleSkillPicker({ role, skills, selected, onToggle }: RoleSkillPickerProps) {

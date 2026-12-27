@@ -17,7 +17,7 @@ export class BranchMovedError extends InputError {
 }
 
 export class BranchRefusedError extends InputError {
-  readonly reason: string;
+  reason: string;
 
   constructor(reason: string) {
     super("GitHub 이 이 코드에 바로 올리는 것을 거절했어요. 내 수정은 그대로 남아 있어요.");
@@ -28,19 +28,19 @@ export class BranchRefusedError extends InputError {
 export const COMMIT_MUTATION_KEY = ["commit-files"];
 
 export interface CommitFileInput {
-  readonly path: string;
-  readonly text: string;
-  readonly mode: string;
+  path: string;
+  text: string;
+  mode: string;
 }
 
 export interface NewCommit {
-  readonly branch: string;
-  readonly baseSha: string;
-  readonly message: string;
-  readonly files: readonly CommitFileInput[];
+  branch: string;
+  baseSha: string;
+  message: string;
+  files: CommitFileInput[];
 }
 
-const REFUSED_STATUSES: readonly number[] = [403, 409, 422];
+const REFUSED_STATUSES: number[] = [403, 409, 422];
 
 function getRefPath(kind: "ref" | "refs", branch: string): string {
   return `/git/${kind}/heads/${branch.split("/").map(encodeURIComponent).join("/")}`;

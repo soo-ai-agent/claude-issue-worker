@@ -13,16 +13,16 @@ import type { Vocabulary } from "@/features/skills/types/vocabulary";
 import type { OntologyInputs } from "@/features/skills/types/ontology-inputs";
 
 export interface ParsedVocabulary {
-  readonly vocabulary: Vocabulary;
-  readonly problems: readonly string[];
+  vocabulary: Vocabulary;
+  problems: string[];
 }
 
 export interface OntologySkill {
-  readonly group: string;
-  readonly name: string;
-  readonly path: string;
-  readonly description: string;
-  readonly text: string;
+  group: string;
+  name: string;
+  path: string;
+  description: string;
+  text: string;
 }
 
 const TERM_ID_PATTERN = /^[a-z0-9-]+$/;
@@ -77,7 +77,7 @@ function readTerm(id: string, value: unknown, problems: string[]): Term | null {
     problems.push(`용어 ${id} 의 always 는 true 나 false 여야 해요.`);
   }
   return {
-    id: id,
+    id,
     label: value.label,
     description: typeof value.description === "string" ? value.description : "",
     parentIds: readStrings(value["is-a"], `용어 ${id} 의 is-a`, problems),
@@ -99,7 +99,7 @@ export function parseVocabulary(text: string): ParsedVocabulary {
   }
   const problems: string[] = [];
   const terms = Object.entries(root.terms).flatMap(([id, value]): Term | [] => readTerm(id, value, problems) ?? []);
-  return { vocabulary: { terms: terms }, problems: problems };
+  return { vocabulary: { terms }, problems };
 }
 
 export function readAppliesTo(skillMdText: string): string[] | null {
@@ -123,11 +123,11 @@ export function readAppliesTo(skillMdText: string): string[] | null {
   return value;
 }
 
-function findCycles(termById: ReadonlyMap<string, Term>): string[][] {
+function findCycles(termById: Map<string, Term>): string[][] {
   const cycles: string[][] = [];
   const foundCycleKeys = new Set<string>();
   const doneIds = new Set<string>();
-  function visit(id: string, trail: readonly string[]) {
+  function visit(id: string, trail: string[]) {
     const cycleStart = trail.indexOf(id);
     if (cycleStart >= 0) {
       const cycle = trail.slice(cycleStart);
@@ -154,7 +154,7 @@ function findCycles(termById: ReadonlyMap<string, Term>): string[][] {
   return cycles;
 }
 
-function findParentProblems(terms: readonly Term[], termById: ReadonlyMap<string, Term>): string[] {
+function findParentProblems(terms: Term[], termById: Map<string, Term>): string[] {
   const missing = terms.flatMap((term) => term.parentIds
     .filter((parentId) => !termById.has(parentId))
     .map((parentId) => `용어 ${term.id} 의 is-a 에 용어집에 없는 ${parentId} 가 있어요.`));
@@ -162,7 +162,7 @@ function findParentProblems(terms: readonly Term[], termById: ReadonlyMap<string
   return [...missing, ...cycles];
 }
 
-function findAliasProblems(terms: readonly Term[]): string[] {
+function findAliasProblems(terms: Term[]): string[] {
   const problems: string[] = [];
   const termIdByName = new Map(terms.map((term): [string, string] => [term.id, term.id]));
   for (const term of terms) {
@@ -178,7 +178,7 @@ function findAliasProblems(terms: readonly Term[]): string[] {
   return problems;
 }
 
-function findAppliesToProblems(skills: readonly SkillNode[], terms: readonly Term[], termById: ReadonlyMap<string, Term>): string[] {
+function findAppliesToProblems(skills: SkillNode[], terms: Term[], termById: Map<string, Term>): string[] {
   const termIdByAlias = new Map(
     terms.flatMap((term) => term.aliases.map((alias): [string, string] => [alias, term.id])),
   );
@@ -193,7 +193,7 @@ function findAppliesToProblems(skills: readonly SkillNode[], terms: readonly Ter
     }));
 }
 
-function findGroupProblems(skills: readonly SkillNode[]): string[] {
+function findGroupProblems(skills: SkillNode[]): string[] {
   const namesByGroup = new Map<string, string[]>();
   for (const skill of skills) {
     if (!skill.hasAppliesTo && skill.appliesTo.length === 0) {
@@ -205,7 +205,7 @@ function findGroupProblems(skills: readonly SkillNode[]): string[] {
   ));
 }
 
-function findUnreadProblems(skills: readonly OntologySkill[]): string[] {
+function findUnreadProblems(skills: OntologySkill[]): string[] {
   const unreadCount = skills.filter((skill) => skill.text === "").length;
   if (unreadCount === 0) {
     return [];
@@ -234,7 +234,7 @@ function findEvidence(rule: DetectRule, signals: ProjectSignals): string[] | nul
   return isMatched ? foundByKey.flat() : null;
 }
 
-function addInheritedTerms(matches: readonly TermMatch[], termById: ReadonlyMap<string, Term>): TermMatch[] {
+function addInheritedTerms(matches: TermMatch[], termById: Map<string, Term>): TermMatch[] {
   const allMatches: TermMatch[] = [...matches];
   const matchedIds = new Set(matches.map((match) => match.termId));
   for (let index = 0; index < allMatches.length; index += 1) {
@@ -249,18 +249,18 @@ function addInheritedTerms(matches: readonly TermMatch[], termById: ReadonlyMap<
   return allMatches;
 }
 
-function findProjectTerms(terms: readonly Term[], termById: ReadonlyMap<string, Term>, signals: ProjectSignals): TermMatch[] {
+function findProjectTerms(terms: Term[], termById: Map<string, Term>, signals: ProjectSignals): TermMatch[] {
   const always = terms
     .filter((term) => term.isAlways)
     .map((term): TermMatch => ({ termId: term.id, reason: MatchReason.ALWAYS, viaTermId: null, evidence: [] }));
   const detected = terms.flatMap((term): TermMatch[] => {
     const evidence = term.isAlways || term.detect === null ? null : findEvidence(term.detect, signals);
-    return evidence === null ? [] : [{ termId: term.id, reason: MatchReason.DETECTED, viaTermId: null, evidence: evidence }];
+    return evidence === null ? [] : [{ termId: term.id, reason: MatchReason.DETECTED, viaTermId: null, evidence }];
   });
   return addInheritedTerms([...always, ...detected], termById);
 }
 
-function makeSkillNode(skill: OntologySkill, termById: ReadonlyMap<string, Term>, problems: string[]): SkillNode {
+function makeSkillNode(skill: OntologySkill, termById: Map<string, Term>, problems: string[]): SkillNode {
   let writtenIds: string[] | null;
   try {
     writtenIds = readAppliesTo(skill.text);
@@ -279,14 +279,14 @@ function makeSkillNode(skill: OntologySkill, termById: ReadonlyMap<string, Term>
   };
 }
 
-function makeRecommendation(skills: readonly SkillNode[], projectTerms: readonly TermMatch[]): Recommendation {
+function makeRecommendation(skills: SkillNode[], projectTerms: TermMatch[]): Recommendation {
   const projectTermIds = new Set(projectTerms.map((match) => match.termId));
   const recommended = skills.flatMap((skill): RecommendedSkill[] => {
     const matchedTermIds = skill.appliesTo.filter((id) => projectTermIds.has(id));
-    return matchedTermIds.length > 0 ? [{ skill: skill, matchedTermIds: matchedTermIds }] : [];
+    return matchedTermIds.length > 0 ? [{ skill, matchedTermIds }] : [];
   });
   return {
-    projectTerms: projectTerms,
+    projectTerms,
     skills: recommended,
     unclassified: skills.filter((skill) => skill.appliesTo.length === 0),
     groups: [...new Set(recommended.map((item) => item.skill.group))].sort(),
@@ -294,8 +294,8 @@ function makeRecommendation(skills: readonly SkillNode[], projectTerms: readonly
 }
 
 // 검사 규칙은 스킬 저장소의 CI, README 「용어집」과 같아야 한다
-export function buildOntology(vocabulary: Vocabulary | null, skills: readonly OntologySkill[], signals: ProjectSignals): Ontology {
-  const terms: readonly Term[] = vocabulary?.terms ?? [];
+export function buildOntology(vocabulary: Vocabulary | null, skills: OntologySkill[], signals: ProjectSignals): Ontology {
+  const terms: Term[] = vocabulary?.terms ?? [];
   const termById = new Map(terms.map((term): [string, Term] => [term.id, term]));
   const unreadableAppliesTo: string[] = [];
   const nodes = skills.map((skill) => makeSkillNode(skill, termById, unreadableAppliesTo));
@@ -303,7 +303,7 @@ export function buildOntology(vocabulary: Vocabulary | null, skills: readonly On
     return { vocabulary: null, skills: nodes, problems: [], recommendation: { projectTerms: [], skills: [], unclassified: [], groups: [] } };
   }
   return {
-    vocabulary: vocabulary,
+    vocabulary,
     skills: nodes,
     problems: [
       ...findParentProblems(terms, termById),
@@ -317,7 +317,7 @@ export function buildOntology(vocabulary: Vocabulary | null, skills: readonly On
   };
 }
 
-export function buildOntologyFromInputs(inputs: OntologyInputs, skills: readonly OntologySkill[]): Ontology {
+export function buildOntologyFromInputs(inputs: OntologyInputs, skills: OntologySkill[]): Ontology {
   const parsed = inputs.vocabularyText === null ? null : parseVocabulary(inputs.vocabularyText);
   const ontology = buildOntology(parsed?.vocabulary ?? null, skills, inputs.signals);
   return { ...ontology, problems: [...new Set([...(parsed?.problems ?? []), ...ontology.problems])] };

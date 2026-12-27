@@ -1,8 +1,8 @@
 export interface Commit {
-  readonly sha: string;
-  readonly html_url: string;
-  readonly commit: {
-    readonly message: string;
-    readonly committer: { readonly date: string };
+  sha: string;
+  html_url: string;
+  commit: {
+    message: string;
+    committer: { date: string };
   };
 }

@@ -1,4 +1,4 @@
 export interface RepoSurvey {
-  readonly paths: readonly string[];
-  readonly manifest: string | null;
+  paths: string[];
+  manifest: string | null;
 }

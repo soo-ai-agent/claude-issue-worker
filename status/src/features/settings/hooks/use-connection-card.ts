@@ -2,9 +2,9 @@ import { useGetGitHubTest } from "@/features/settings/hooks/use-get-github-test"
 import type { GitHubTest } from "@/lib/github/setup";
 
 export type ConnectionCardView =
-  | { readonly status: "checking" }
-  | { readonly status: "error"; readonly error: Error; readonly recheck: () => void }
-  | { readonly status: "success"; readonly test: GitHubTest; readonly recheck: () => void };
+  | { status: "checking" }
+  | { status: "error"; error: Error; recheck: () => void }
+  | { status: "success"; test: GitHubTest; recheck: () => void };
 
 export function useConnectionCard(): ConnectionCardView {
   const testQuery = useGetGitHubTest();
@@ -18,7 +18,7 @@ export function useConnectionCard(): ConnectionCardView {
     return { status: "checking" };
   }
   if (testQuery.isError) {
-    return { status: "error", error: testQuery.error, recheck: recheck };
+    return { status: "error", error: testQuery.error, recheck };
   }
-  return { status: "success", test: testQuery.data, recheck: recheck };
+  return { status: "success", test: testQuery.data, recheck };
 }

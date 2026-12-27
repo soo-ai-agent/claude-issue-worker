@@ -3,15 +3,15 @@ import type { RingDot } from "@/features/impact/types/ring-dot";
 import type { RingLine } from "@/features/impact/types/ring-line";
 
 export interface OmittedHop {
-  readonly hop: number;
-  readonly isPartial: boolean;
+  hop: number;
+  isPartial: boolean;
 }
 
 export interface RingLayout {
-  readonly dots: readonly RingDot[];
-  readonly lines: readonly RingLine[];
-  readonly rings: readonly Ring[];
-  readonly halfSize: number;
-  readonly omittedCount: number;
-  readonly firstOmittedHop: OmittedHop | null;
+  dots: RingDot[];
+  lines: RingLine[];
+  rings: Ring[];
+  halfSize: number;
+  omittedCount: number;
+  firstOmittedHop: OmittedHop | null;
 }

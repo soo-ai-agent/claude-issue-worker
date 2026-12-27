@@ -20,7 +20,7 @@ const PATCH = [
 function createComment(body: string, createdAt: string = "2026-01-01T00:00:00Z", association: string = "COLLABORATOR"): Comment {
   return {
     id: 1,
-    body: body,
+    body,
     created_at: createdAt,
     updated_at: createdAt,
     html_url: `https://example.invalid/${createdAt}`,
@@ -154,7 +154,7 @@ test("요청 꼴이 아닌 코멘트는 읽지 않는다", () => {
 
 test("이슈 코멘트에서 저장소 사람의 요청만 골라 최근 것부터, 뒤에 착수 코멘트가 있는지와 함께 돌려준다", () => {
   const request = (line: number, text: string): string =>
-    buildCodeRequest({ path: "a.ts", range: { start: line, end: line }, baseCommit: "abc1234", codeLines: ["x"], text: text });
+    buildCodeRequest({ path: "a.ts", range: { start: line, end: line }, baseCommit: "abc1234", codeLines: ["x"], text });
   const requests = getSentCodeRequests([
     createComment(request(1, "첫째"), "2026-01-01T00:00:00Z"),
     createComment(request(9, "지나가던 사람"), "2026-01-01T00:00:30Z", "NONE"),

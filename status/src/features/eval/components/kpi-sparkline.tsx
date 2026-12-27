@@ -7,10 +7,10 @@ const WIDTH = 120;
 const HEIGHT = 32;
 const INSET = 4;
 
-export function KpiSparkline({ kpi }: { readonly kpi: Kpi }) {
+export function KpiSparkline({ kpi }: { kpi: Kpi }) {
   const points = makeSparkPoints(kpi, WIDTH, HEIGHT, INSET);
   if (points === null) {
-    return <></>;
+    return null;
   }
   const last = points.at(-1) ?? null;
   return (

@@ -7,7 +7,7 @@ import type { PersonGuide } from "@/features/dashboard/utils/person";
 import type { Issue } from "@/types/github/issue";
 import { StatusTone } from "@/types/status-tone";
 
-export function PersonIssueHead({ issue, guide }: { readonly issue: Issue; readonly guide: PersonGuide }) {
+export function PersonIssueHead({ issue, guide }: { issue: Issue; guide: PersonGuide }) {
   const isMerge = guide.cause === PersonCause.MERGE;
   return (
     <>

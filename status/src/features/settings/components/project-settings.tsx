@@ -39,7 +39,7 @@ function makeBranchFields(defaultBranch: string): SettingField[] {
   ];
 }
 
-const DEV_FIELDS: readonly SettingField[] = [
+const DEV_FIELDS: SettingField[] = [
   {
     name: "CLAUDE_DEV_MODE",
     label: "개발 방식",

@@ -23,22 +23,22 @@ export const sharedSkillsQueryKeys = {
   pulls: (repo: string) => ["shared-skills", repo, "pulls"] as const,
 };
 
-type BlobTexts = Readonly<Record<string, { readonly text?: string } | null>>;
+type BlobTexts = Record<string, { text?: string } | null>;
 
 interface GraphQLBlobs {
-  readonly data?: { readonly repository: BlobTexts | null };
-  readonly errors?: readonly { readonly message: string }[];
+  data?: { repository: BlobTexts | null };
+  errors?: { message: string }[];
 }
 
 interface TreeEntry {
-  readonly path: string;
-  readonly type: string;
-  readonly sha: string;
+  path: string;
+  type: string;
+  sha: string;
 }
 
 const SKILL_FILE_NAME_PATTERN = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
 
-const ACTION_LABELS: Readonly<Record<SkillAction, string>> = {
+const ACTION_LABELS: Record<SkillAction, string> = {
   [SkillAction.CREATE]: "만들기",
   [SkillAction.UPDATE]: "고치기",
   [SkillAction.DELETE]: "지우기",
@@ -86,7 +86,7 @@ async function fetchHeadSha(url: string, branch: string): Promise<string> {
   }
 }
 
-async function fetchTreeFiles(url: string, ref: string): Promise<readonly TreeEntry[]> {
+async function fetchTreeFiles(url: string, ref: string): Promise<TreeEntry[]> {
   try {
     const tree = await api.get<{ tree: TreeEntry[] }>(`${url}/git/trees/${encodeURIComponent(ref)}?recursive=1`);
     return tree.tree.filter((entry) => entry.type === "blob");
@@ -109,15 +109,15 @@ async function fetchSkillsRepository(repo: string): Promise<SkillsRepository | n
     }
     throw error;
   }
-  return { repository: repository, headSha: await fetchHeadSha(url, repository.default_branch) };
+  return { repository, headSha: await fetchHeadSha(url, repository.default_branch) };
 }
 
-async function fetchSkillEntries(repo: string, ref: string): Promise<readonly SharedSkillEntry[]> {
+async function fetchSkillEntries(repo: string, ref: string): Promise<SharedSkillEntry[]> {
   const tree = await fetchTreeFiles(makeRepositoryUrl(repo), ref);
   return findSkillEntries(tree.map((entry) => entry.path));
 }
 
-function makeSkillTextsQuery(aliases: readonly string[]): string {
+function makeSkillTextsQuery(aliases: string[]): string {
   const parameters = aliases.map((alias) => `$${alias}: String!`).join(", ");
   const fields = aliases.map((alias) => `${alias}: object(expression: $${alias}) { ... on Blob { text } }`).join(" ");
   return `query($owner: String!, $name: String!, ${parameters}) {
@@ -125,25 +125,25 @@ function makeSkillTextsQuery(aliases: readonly string[]): string {
   }`;
 }
 
-async function fetchSharedSkills(repo: string, ref: string): Promise<readonly SharedSkill[]> {
+async function fetchSharedSkills(repo: string, ref: string): Promise<SharedSkill[]> {
   const entries = await fetchSkillEntries(repo, ref);
   if (entries.length === 0) {
     return [];
   }
   const [owner, name] = repo.split("/");
   const aliases = entries.map((_, index) => `e${index}`);
-  const variables: Record<string, string> = { owner: owner, name: name };
+  const variables: Record<string, string> = { owner, name };
   entries.forEach((entry, index) => {
     variables[aliases[index]] = `${ref}:${entry.path}/SKILL.md`;
   });
   // ponytail: 토큰 권한이나 네트워크로 GraphQL 이 막히면 설명 없이 목록만 보여 준다
   const result = await api
-    .post<GraphQLBlobs>(`${GITHUB_API}/graphql`, { query: makeSkillTextsQuery(aliases), variables: variables })
+    .post<GraphQLBlobs>(`${GITHUB_API}/graphql`, { query: makeSkillTextsQuery(aliases), variables })
     .catch((): null => null);
   const blobs: BlobTexts = result?.data?.repository ?? {};
   return entries.map((entry, index): SharedSkill => {
     const text = blobs[aliases[index]]?.text ?? "";
-    return { ...entry, description: readNameAndDescription(text).description, text: text };
+    return { ...entry, description: readNameAndDescription(text).description, text };
   });
 }
 
@@ -151,14 +151,14 @@ export function fetchSkillText(repo: string, ref: string, path: string): Promise
   return fetchTextFile(path, ref, makeRepositoryUrl(repo));
 }
 
-async function fetchSkillChanges(repo: string, base: string, head: string): Promise<readonly SkillFileChange[]> {
+async function fetchSkillChanges(repo: string, base: string, head: string): Promise<SkillFileChange[]> {
   const comparison = await api.get<{ files?: SkillFileChange[] }>(
       `${makeRepositoryUrl(repo)}/compare/${encodeURIComponent(base)}...${encodeURIComponent(head)}`,
     );
   return (comparison.files ?? []).filter((file) => file.filename.startsWith("skills/"));
 }
 
-async function fetchSkillPulls(repo: string): Promise<readonly PullRequest[]> {
+async function fetchSkillPulls(repo: string): Promise<PullRequest[]> {
   const pulls = await api.get<PullRequest[]>(`${makeRepositoryUrl(repo)}/pulls?state=open&per_page=100`);
   return pulls.filter((pull) => pull.head.ref.startsWith("skills/"));
 }
@@ -170,17 +170,17 @@ export async function createSkillsRepository(repo: string) {
   const createPath = user.login.toLowerCase() === owner.toLowerCase()
     ? `${GITHUB_API}/user/repos`
     : `${GITHUB_API}/orgs/${encodeURIComponent(owner)}/repos`;
-  await api.post(createPath, { name: name, private: true, auto_init: true, description: "에이전트가 함께 쓰는 스킬" });
+  await api.post(createPath, { name, private: true, auto_init: true, description: "에이전트가 함께 쓰는 스킬" });
   // auto_init 이 README 를 이미 만들어 두므로 그 sha 를 보내야 덮어쓸 수 있다
   const readme = await fetchTextFile("README.md", null, url);
-  const seeds: readonly (readonly [string, string, string | null])[] = [
+  const seeds: ([string, string, string | null])[] = [
     ["README.md", SEED_README, readme?.sha ?? null],
     ["skills/common/example/SKILL.md", makeSkillTemplate("example", "예시 스킬. 이 폴더를 본떠 새 스킬을 만들어요."), null],
     ["skills/common/example/PURPOSE.md", makePurposeTemplate("example"), null],
   ];
   for (const [path, text, sha] of seeds) {
     await saveTextFile({
-      path: path, text: text, sha: sha, message: `docs:${path} 추가`, branch: null, repositoryApiUrl: url,
+      path, text, sha, message: `docs:${path} 추가`, branch: null, repositoryApiUrl: url,
     });
   }
 }
@@ -207,7 +207,7 @@ function checkSkillFilePaths(change: SkillChange) {
   }
 }
 
-function checkNameIsFree(name: string, baseTree: readonly TreeEntry[]) {
+function checkNameIsFree(name: string, baseTree: TreeEntry[]) {
   const entries = findSkillEntries(baseTree.map((entry) => entry.path));
   const same = entries.find((entry) => entry.name === name);
   if (same !== undefined) {
@@ -215,9 +215,9 @@ function checkNameIsFree(name: string, baseTree: readonly TreeEntry[]) {
   }
 }
 
-async function deleteFiles(files: readonly TreeEntry[], url: string, branch: string, message: string) {
+async function deleteFiles(files: TreeEntry[], url: string, branch: string, message: string) {
   for (const file of files) {
-    await api.delete(getContentsPath(file.path, null, url), { message: message, sha: file.sha, branch: branch });
+    await api.delete(getContentsPath(file.path, null, url), { message, sha: file.sha, branch });
   }
 }
 
@@ -226,12 +226,12 @@ async function saveFiles(files: SkillChange["files"], url: string, branch: strin
     const found = await fetchTextFile(file.path, branch, url);
     await saveTextFile({
       path: file.path, text: file.text, sha: found?.sha ?? null,
-      message: message, branch: branch, repositoryApiUrl: url,
+      message, branch, repositoryApiUrl: url,
     });
   }
 }
 
-function makePullBody(change: SkillChange, changedFiles: readonly { readonly path: string }[]): string {
+function makePullBody(change: SkillChange, changedFiles: { path: string }[]): string {
   const label = ACTION_LABELS[change.action];
   const fileLines = changedFiles.map((file) => `- ${label}: \`${file.path}\``);
   return `대시보드에서 ${change.group} 그룹의 ${change.name} 스킬을 바꿔요.\n\n${fileLines.join("\n")}\n`;
@@ -271,7 +271,7 @@ export async function saveSkillChange(change: SkillChange): Promise<string> {
   const pull = await api.post<PullRequest>(`${url}/pulls`, {
     title: `스킬 ${change.name} ${label}`,
     head: branch,
-    base: base,
+    base,
     body: makePullBody(change, isDelete ? oldFiles : change.files),
   });
   return pull.html_url;

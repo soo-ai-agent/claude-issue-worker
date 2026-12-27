@@ -28,13 +28,13 @@ export function findWorkspaceProblem(workspace: Workspace, defaultBranch: string
   return null;
 }
 
-export function findBusyRun(runs: readonly WorkflowRun[], workspaceName: string): WorkflowRun | null {
+export function findBusyRun(runs: WorkflowRun[], workspaceName: string): WorkflowRun | null {
   return runs.find((run) =>
     run.status !== "completed" && run.display_title.startsWith(`claude-workspace ${workspaceName}/`)) ?? null;
 }
 
 // 실행 목록은 최근 30개뿐이라 목록에 없는 실행은 지난 시간으로 판단한다
-export function isStoppedTurn(turn: Turn, runs: readonly WorkflowRun[], now: number): boolean {
+export function isStoppedTurn(turn: Turn, runs: WorkflowRun[], now: number): boolean {
   if (turn.state !== TurnState.RUNNING) {
     return false;
   }
@@ -45,23 +45,23 @@ export function isStoppedTurn(turn: Turn, runs: readonly WorkflowRun[], now: num
   return run.status === "completed" && now - Date.parse(run.updated_at) > WAIT_AFTER_FINISH_MS;
 }
 
-export function hasRunningThread(threads: readonly Thread[], runs: readonly WorkflowRun[], now: number): boolean {
+export function hasRunningThread(threads: Thread[], runs: WorkflowRun[], now: number): boolean {
   return threads.some((thread) => {
     const last = thread.turns.at(-1);
     return last !== undefined && last.state === TurnState.RUNNING && !isStoppedTurn(last, runs, now);
   });
 }
 
-function hasTurnOfRun(turns: readonly Turn[], run: WorkflowRun): boolean {
+function hasTurnOfRun(turns: Turn[], run: WorkflowRun): boolean {
   return turns.some((turn) => turn.run === run.id);
 }
 
-export function getLostRuns(runs: readonly WorkflowRun[], workspaceName: string, threadId: string, turns: readonly Turn[]): WorkflowRun[] {
+export function getLostRuns(runs: WorkflowRun[], workspaceName: string, threadId: string, turns: Turn[]): WorkflowRun[] {
   const threadRuns = runs.filter((run) => run.display_title === `claude-workspace ${workspaceName}/${threadId}`);
   return threadRuns.filter((run) => run.status === "completed" && !hasTurnOfRun(turns, run));
 }
 
-export function isStartingInThread(busyRun: WorkflowRun | null, threadId: string, turns: readonly Turn[]): boolean {
+export function isStartingInThread(busyRun: WorkflowRun | null, threadId: string, turns: Turn[]): boolean {
   return busyRun !== null && busyRun.display_title.endsWith(`/${threadId}`) && !hasTurnOfRun(turns, busyRun);
 }
 

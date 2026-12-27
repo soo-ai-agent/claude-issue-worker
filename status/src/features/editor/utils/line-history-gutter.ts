@@ -6,7 +6,7 @@ import type { LineHistoryRange } from "@/features/editor/types/line-history-rang
 import { makeChangesByLine, type LineStamp, makeLineStamps, formatStampDay, makeToneBySha } from "@/features/editor/utils/line-history";
 import { getFullTimeText } from "@/utils/time";
 
-const lineStamps = Facet.define<readonly LineStamp[], readonly LineStamp[] | null>({
+const lineStamps = Facet.define<LineStamp[], LineStamp[] | null>({
   combine: (values) => values[0] ?? null,
 });
 
@@ -15,7 +15,7 @@ function findStamp(state: EditorState, line: number): LineStamp {
 }
 
 class StampMarker extends GutterMarker {
-  readonly elementClass: string;
+  elementClass: string;
 
   constructor(readonly stamp: LineChange | "editing", tone: number) {
     super();
@@ -94,7 +94,7 @@ function makeDetailPanel(view: EditorView): Panel {
   }
   draw();
   return {
-    dom: dom,
+    dom,
     update: (update) => {
       if (update.docChanged || update.selectionSet) {
         draw();
@@ -103,7 +103,7 @@ function makeDetailPanel(view: EditorView): Panel {
   };
 }
 
-export function makeLineHistoryGutter(original: string, ranges: readonly LineHistoryRange[]): Extension {
+export function makeLineHistoryGutter(original: string, ranges: LineHistoryRange[]): Extension {
   if (ranges.length === 0) {
     return [];
   }

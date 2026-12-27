@@ -2,10 +2,10 @@ import { useGetFileText } from "@/features/workspace/hooks/use-get-file-text";
 import { isNotFound } from "@/lib/error-message";
 
 export type TextPreviewView =
-  | { readonly status: "pending" }
-  | { readonly status: "missing" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "success"; readonly text: string };
+  | { status: "pending" }
+  | { status: "missing" }
+  | { status: "error"; error: Error }
+  | { status: "success"; text: string };
 
 export function useTextPreview(branch: string, path: string): TextPreviewView {
   const textQuery = useGetFileText(branch, path);

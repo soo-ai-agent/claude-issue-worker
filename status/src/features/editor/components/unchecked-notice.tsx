@@ -7,11 +7,11 @@ import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./commit-panel.module.css";
 
 interface UncheckedNoticeProps {
-  readonly detail: IssueDetail;
-  readonly sha: string;
-  readonly isMine: boolean;
-  readonly focusOnShow?: boolean;
-  readonly onDismiss?: () => void;
+  detail: IssueDetail;
+  sha: string;
+  isMine: boolean;
+  focusOnShow?: boolean;
+  onDismiss?: () => void;
 }
 
 export function UncheckedNotice({detail, sha, isMine, focusOnShow = false, onDismiss}: UncheckedNoticeProps) {
@@ -30,9 +30,7 @@ export function UncheckedNotice({detail, sha, isMine, focusOnShow = false, onDis
             <>
               <strong>커밋 <code className="data">{sha.slice(0, 7)}</code> 를 작업 브랜치에 올렸어요.</strong>{" "}
               아직 테스트와 리뷰를 거치지 않았어요.
-              {detail.pullRequest !== null && hasPassedLabel(detail.pullRequest.labels)
-                ? " PR 에 남아 있는 「통과」 표시는 이 커밋을 올리기 전의 결과예요."
-                : <></>}
+              {detail.pullRequest !== null && hasPassedLabel(detail.pullRequest.labels) && " PR 에 남아 있는 「통과」 표시는 이 커밋을 올리기 전의 결과예요."}
             </>
           )
           : (
@@ -46,7 +44,7 @@ export function UncheckedNotice({detail, sha, isMine, focusOnShow = false, onDis
       {detail.pullRequest === null
         ? <p>아직 PR 이 없어요. Claude 가 이 이슈를 다시 시작해 PR 을 열면, 그때 테스트와 리뷰가 내 커밋까지 함께 봐요.</p>
         : <RunChecks pr={detail.pullRequest.number} label="테스트와 리뷰 다시 돌리기" />}
-      {onDismiss === undefined ? <></> : <Button className={styles.dismiss} onClick={onDismiss}>닫기</Button>}
+      {onDismiss === undefined ? null : <Button className={styles.dismiss} onClick={onDismiss}>닫기</Button>}
     </section>
   );
 }

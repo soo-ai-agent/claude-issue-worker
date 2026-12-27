@@ -24,7 +24,7 @@ export const LANGUAGE_LABEL: Record<CodeLanguage, string> = {
   [CodeLanguage.SHELL]: "Shell",
 };
 
-const LANGUAGE_BY_EXTENSION: Readonly<Record<string, CodeLanguage>> = {
+const LANGUAGE_BY_EXTENSION: Record<string, CodeLanguage> = {
   js: CodeLanguage.JAVASCRIPT,
   jsx: CodeLanguage.JAVASCRIPT,
   mjs: CodeLanguage.JAVASCRIPT,

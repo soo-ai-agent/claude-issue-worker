@@ -7,12 +7,12 @@ import type { PullRequest } from "@/types/github/pull-request";
 import { findBaseIssue, findCreatedPull, makeIssueFinder } from "./base-issue";
 
 function header(target: string | null, issue: number | null): LogHeader {
-  return { role: "test", runId: 1, attempt: 1, target: target, issue: issue, status: "success", started: "", finished: "", doneText: null };
+  return { role: "test", runId: 1, attempt: 1, target, issue, status: "success", started: "", finished: "", doneText: null };
 }
 
 test("기반 이슈는 이슈 대상, 보드의 PR, 머리말 issue 순서로 정한다", () => {
   const pull = (number: number, ref: string, repository: string = "o/r"): PullRequest =>
-    ({ number: number, head: { ref: ref, repo: { full_name: repository } } }) as PullRequest;
+    ({ number, head: { ref, repo: { full_name: repository } } }) as PullRequest;
   const issueOfPull = makeIssueFinder([pull(18, "claude/issue-17"), pull(20, "feature/x"), pull(21, "claude/issue-5", "stranger/r")], "O/r");
   expect(findBaseIssue(header("pr#18", 3), { kind: "pr", number: 18 }, issueOfPull)).toBe(17);
   expect(findBaseIssue(header("issue#5", 9), { kind: "issue", number: 5 }, issueOfPull)).toBe(5);

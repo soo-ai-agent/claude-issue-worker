@@ -9,10 +9,10 @@ import { buildOntologyFromInputs } from "@/features/skills/utils/ontology";
 export type OntologyViewState =
   | SkillsUnavailableView
   | {
-    readonly status: "success";
-    readonly repo: string;
-    readonly ontology: Ontology;
-    readonly currentGroups: readonly string[];
+    status: "success";
+    repo: string;
+    ontology: Ontology;
+    currentGroups: string[];
   };
 
 export function useOntologyView(): OntologyViewState {
@@ -36,5 +36,5 @@ export function useOntologyView(): OntologyViewState {
   if (ontology === null) {
     return { status: "pending" };
   }
-  return { status: "success", repo: skills.connected.repo, ontology: ontology, currentGroups: connection.source.groups };
+  return { status: "success", repo: skills.connected.repo, ontology, currentGroups: connection.source.groups };
 }

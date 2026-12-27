@@ -1,5 +1,5 @@
 export interface SharedSkillEntry {
-  readonly group: string;
-  readonly name: string;
-  readonly path: string;
+  group: string;
+  name: string;
+  path: string;
 }

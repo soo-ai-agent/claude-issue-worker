@@ -11,7 +11,7 @@ import type { PickedLines } from "@/features/dashboard/types/picked-lines";
 import type { LineRange } from "@/utils/line-range";
 import styles from "./commit-page.module.css";
 
-export function CommitPage({ issueNumber, sha }: { readonly issueNumber: number; readonly sha: string }) {
+export function CommitPage({ issueNumber, sha }: { issueNumber: number; sha: string }) {
   const view = useCommitPage(issueNumber, sha);
   const [pickedLines, setPickedLines] = useState<PickedLines | null>(null);
   const articleRef = useRef<HTMLElement>(null);
@@ -28,11 +28,11 @@ export function CommitPage({ issueNumber, sha }: { readonly issueNumber: number;
   }, [sha]);
 
   function changeRange(filename: string, range: LineRange | null) {
-    setPickedLines(range === null ? null : { sha: sha, filename: filename, range: range });
+    setPickedLines(range === null ? null : { sha, filename, range });
   }
 
   if (view.status === "pending") {
-    return <></>;
+    return null;
   }
   const hasFiles = view.changes.files !== null && view.changes.files.length > 0;
   return (

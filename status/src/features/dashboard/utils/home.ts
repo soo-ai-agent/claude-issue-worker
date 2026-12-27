@@ -5,12 +5,12 @@ import { MODULE_TEXT } from "@/features/dashboard/utils/stage";
 import { StatusTone } from "@/types/status-tone";
 
 export interface HomeHeadline {
-  readonly tone: StatusTone;
-  readonly label: string;
-  readonly text: string;
+  tone: StatusTone;
+  label: string;
+  text: string;
 }
 
-export function makeHomeHeadline(cards: readonly IssueCard[], isAutomationOn: boolean | null): HomeHeadline {
+export function makeHomeHeadline(cards: IssueCard[], isAutomationOn: boolean | null): HomeHeadline {
   const open = cards.filter((card) => card.state.stage !== Stage.CLOSED);
   const queuedCount = open.filter((card) => card.state.stage === Stage.QUEUE).length;
   if (isAutomationOn === false) {

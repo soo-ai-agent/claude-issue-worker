@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TESTS_PATH } from "@/config/paths";
 
-export function CaptureGuide({ hasPr }: { readonly hasPr: boolean }) {
+export function CaptureGuide({ hasPr }: { hasPr: boolean }) {
   return (
     <EmptyState
       title={hasPr ? "이 PR 에는 볼 캡처가 없어요." : "아직 테스트한 PR 이 없어 볼 캡처가 없어요."}

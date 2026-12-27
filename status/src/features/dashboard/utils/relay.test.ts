@@ -8,13 +8,13 @@ import type { Commit } from "@/types/github/commit";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 
 function createCommit(sha: string, message: string, date: string): Commit {
-  return { sha: sha, html_url: `https://example.invalid/${sha}`, commit: { message: message, committer: { date: date } } };
+  return { sha, html_url: `https://example.invalid/${sha}`, commit: { message, committer: { date } } };
 }
 
 function createComment(body: string, createdAt: string): Comment {
   return {
     id: 1,
-    body: body,
+    body,
     created_at: createdAt,
     updated_at: createdAt,
     html_url: `https://example.invalid/${createdAt}`,
@@ -30,7 +30,7 @@ function createSource(overrides: Partial<RelaySource>): RelaySource {
   };
 }
 
-function summary(rounds: readonly RelayRound[]): string[][] {
+function summary(rounds: RelayRound[]): string[][] {
   return rounds.map((round) => round.cards.map((card) => `${card.role}:${card.status}`));
 }
 
@@ -92,7 +92,7 @@ test("질문으로 멈춘 착수와 도는 일꾼 실행을 보여 준다", () =
   const run = { status: "in_progress", run_started_at: "2026-01-01T00:05:00Z", html_url: "https://example.invalid/run" } as WorkflowRun;
   const rounds = makeRelayRounds(createSource({
     comments: [createComment("🤖 착수했어요", "2026-01-01T00:00:00Z")],
-    running: { role: Stage.WORK, run: run },
+    running: { role: Stage.WORK, run },
   }));
   expect(summary(rounds)).toEqual([["queue:done", "work:running"]]);
   expect(rounds[0].cards[1].status).toBe(RelayStatus.RUNNING);
@@ -181,7 +181,7 @@ test("사용량 한도에 걸리면 마지막 카드가 기다림이 되고 병�
 
 test("코멘트에 실행 표시가 없으면 카드 시각 바로 앞에 시작한 같은 역할의 실행과 짝지어요", () => {
   const run = (id: number, file: string, startedAt: string): WorkflowRun =>
-    ({ id: id, path: `.github/workflows/${file}`, run_started_at: startedAt }) as WorkflowRun;
+    ({ id, path: `.github/workflows/${file}`, run_started_at: startedAt }) as WorkflowRun;
   const runs: WorkflowRun[] = [
     run(1, "claude-work.yml", "2026-01-01T00:00:00Z"),
     run(2, "claude-review.yml", "2026-01-01T00:02:00Z"),
@@ -195,8 +195,8 @@ test("코멘트에 실행 표시가 없으면 카드 시각 바로 앞에 시작
 
 test("닫힌 이슈는 한도 라벨이 남아 있어도 끝난 것으로 본다", () => {
   const comments: Comment[] = [createComment("🤖 착수했어요", "2026-01-01T00:00:00Z")];
-  const limited = makeRelayRounds(createSource({ comments: comments, issueLabels: ["claude-limit"] }));
-  const closed = makeRelayRounds(createSource({ comments: comments, issueLabels: ["claude-limit"], isClosed: true }));
+  const limited = makeRelayRounds(createSource({ comments, issueLabels: ["claude-limit"] }));
+  const closed = makeRelayRounds(createSource({ comments, issueLabels: ["claude-limit"], isClosed: true }));
   expect(limited[0].cards.at(-1)?.nextStepText).toBe("한도가 풀리면 다시 돌아요");
   expect(closed[0].cards.at(-1)?.nextStepText).toBe("끝");
 });

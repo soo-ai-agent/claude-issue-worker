@@ -10,7 +10,7 @@ import styles from "./source-picker.module.css";
 const FOLLOW_HINT = "스킬 저장소가 바뀌면 다음 실행부터 따라가요.";
 const PIN_HINT = "이 시점으로 고정해요. 스킬 저장소가 바뀌어도 따라가지 않아요.";
 const CUSTOM_HINT = "브랜치 이름이면 바뀔 때마다 따라가고, 이름 붙인 시점(태그)이나 커밋 번호면 고정돼요.";
-const GROUP_TITLES: Readonly<Record<VersionKind.BRANCH | VersionKind.TAG, string>> = {
+const GROUP_TITLES: Record<VersionKind.BRANCH | VersionKind.TAG, string> = {
   [VersionKind.BRANCH]: `따라가는 브랜치. ${FOLLOW_HINT}`,
   [VersionKind.TAG]: `이름 붙인 시점(태그). ${PIN_HINT}`,
 };
@@ -29,11 +29,11 @@ function findVersionHint(kind: VersionKind): string | null {
 }
 
 interface VersionPickerProps {
-  readonly repo: string;
-  readonly defaultBranch: string;
-  readonly saved: string;
-  readonly value: string;
-  readonly onChange: (value: string) => void;
+  repo: string;
+  defaultBranch: string;
+  saved: string;
+  value: string;
+  onChange: (value: string) => void;
 }
 
 export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: VersionPickerProps) {

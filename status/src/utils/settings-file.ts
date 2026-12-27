@@ -4,23 +4,23 @@ const BLOCK_MARK = /^([|>])([-+0-9]*)[ \t]*(#.*)?$/;
 const INDENTED_LINE = /^[ \t]+\S/;
 
 interface FileItem {
-  readonly name: string;
-  readonly value: string;
-  readonly lines: readonly string[];
+  name: string;
+  value: string;
+  lines: string[];
 }
 
 function isBlank(line: string): boolean {
   return line.trim() === "";
 }
 
-function getBlockLines(linesAfterMark: readonly string[]): readonly string[] {
+function getBlockLines(linesAfterMark: string[]): string[] {
   const nextItemIndex = linesAfterMark.findIndex((line) => !INDENTED_LINE.test(line) && !isBlank(line));
   const lines = nextItemIndex === -1 ? linesAfterMark : linesAfterMark.slice(0, nextItemIndex);
   const lastIndentedIndex = lines.findLastIndex((line) => INDENTED_LINE.test(line));
   return lines.slice(0, lastIndentedIndex + 1);
 }
 
-function readBlockValue(blockMark: RegExpExecArray, blockLines: readonly string[]): string {
+function readBlockValue(blockMark: RegExpExecArray, blockLines: string[]): string {
   if (blockLines.length === 0) {
     return "";
   }
@@ -46,7 +46,7 @@ function readValue(raw: string): string {
   return trimmed.replace(/\s+#.*$/, "");
 }
 
-function readFirstItem(lines: readonly string[]): FileItem {
+function readFirstItem(lines: string[]): FileItem {
   const setting = SETTING_LINE.exec(lines[0]);
   if (setting === null) {
     return { name: "", value: "", lines: [lines[0]] };
@@ -54,15 +54,15 @@ function readFirstItem(lines: readonly string[]): FileItem {
   const [, name, rawValue] = setting;
   const blockMark = BLOCK_MARK.exec(rawValue.trim());
   if (blockMark === null) {
-    return { name: name, value: readValue(rawValue), lines: [lines[0]] };
+    return { name, value: readValue(rawValue), lines: [lines[0]] };
   }
   const blockLines = getBlockLines(lines.slice(1));
-  return { name: name, value: readBlockValue(blockMark, blockLines), lines: [lines[0], ...blockLines] };
+  return { name, value: readBlockValue(blockMark, blockLines), lines: [lines[0], ...blockLines] };
 }
 
 function splitItems(text: string): FileItem[] {
   const items: FileItem[] = [];
-  let linesLeft: readonly string[] = text.split("\n");
+  let linesLeft: string[] = text.split("\n");
   while (linesLeft.length > 0) {
     const item = readFirstItem(linesLeft);
     items.push(item);
@@ -85,7 +85,7 @@ export function parseSettings(text: string): Record<string, string> {
   return values;
 }
 
-export function writeSettings(text: string, changes: Readonly<Record<string, string>>): string {
+export function writeSettings(text: string, changes: Record<string, string>): string {
   const newValues = new Map(Object.entries(changes));
   const writtenNames = new Set<string>();
   const lines: string[] = [];

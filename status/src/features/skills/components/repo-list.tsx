@@ -5,8 +5,8 @@ import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
 import styles from "./source-picker.module.css";
 
 interface RepoListProps {
-  readonly rows: readonly RankedCandidate[];
-  readonly onPick: (repo: string) => void;
+  rows: RankedCandidate[];
+  onPick: (repo: string) => void;
 }
 
 export function RepoList({ rows, onPick }: RepoListProps) {

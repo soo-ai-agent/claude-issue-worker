@@ -5,7 +5,7 @@ import { URL_LINE_PATTERN, getLineKind } from "@/features/logs/utils/sections";
 import styles from "@/features/logs/components/logs.module.css";
 
 interface LogLineRowProps {
-  readonly line: LogLine;
+  line: LogLine;
 }
 
 export const LogLineRow = memo(function LogLineRow({ line }: LogLineRowProps): JSX.Element {

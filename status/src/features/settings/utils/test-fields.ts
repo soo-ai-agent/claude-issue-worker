@@ -7,7 +7,7 @@ export function checkRequired(value: string): string | null {
     : null;
 }
 
-export const TEST_COMMAND_FIELDS: readonly SettingField[] = [
+export const TEST_COMMAND_FIELDS: SettingField[] = [
   {
     name: "CLAUDE_TEST_COMMAND",
     label: "검사 명령",

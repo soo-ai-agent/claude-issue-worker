@@ -73,11 +73,9 @@ export function BrainVault({renderTree}: { renderTree: (slot: NoteTreeSlot) => R
       <PageHeader title="브레인" description={DESCRIPTION}>{null}</PageHeader>
       <p className={styles.summary}>
         노트 <span className="data">{view.vault.noteCount}</span>개 · 링크 <span className="data">{view.graph.edges.length}</span>개
-        {view.ghostCount > 0 ? <> · 아직 없는 노트 <span className="data">{view.ghostCount}</span>개</> : <></>}
+        {view.ghostCount > 0 && <> · 아직 없는 노트 <span className="data">{view.ghostCount}</span>개</>}
       </p>
-      {view.vault.noteCount > view.vault.files.length
-        ? <p className={styles.warn}><strong>주의</strong>노트가 {view.vault.noteCount}개라 앞의 {view.vault.files.length}개만 읽어 그래프와 가리키는 노트에 넣었어요.</p>
-        : <></>}
+      {view.vault.noteCount > view.vault.files.length && <p className={styles.warn}><strong>주의</strong>노트가 {view.vault.noteCount}개라 앞의 {view.vault.files.length}개만 읽어 그래프와 가리키는 노트에 넣었어요.</p>}
       <div className={styles.columns}>
         <NoteNav notePaths={view.notePaths} selectedPath={view.selection.selectedPath} onOpen={view.selection.open}>
           {renderTree({ entries: view.vault.entries, selectedPath: view.selection.selectedPath, onSelect: view.selection.open })}

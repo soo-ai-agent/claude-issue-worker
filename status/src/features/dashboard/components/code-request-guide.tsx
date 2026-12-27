@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { NEW_ISSUE_PATH } from "@/config/paths";
 import type { Issue } from "@/types/github/issue";
 
-export function CodeRequestGuide({ issue }: { readonly issue: Issue }) {
+export function CodeRequestGuide({ issue }: { issue: Issue }) {
   if (issue.state !== "open") {
     return (
       <>

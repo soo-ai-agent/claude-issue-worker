@@ -4,13 +4,13 @@ import { type LogEntry, readLogEntries } from "@/features/workspace/utils/full-l
 import { removeRunnerFolder } from "@/utils/runner-path";
 
 export interface EntryRow {
-  readonly id: number;
-  readonly entry: LogEntry;
+  id: number;
+  entry: LogEntry;
 }
 
 export interface LogBodyView {
-  readonly rows: readonly EntryRow[];
-  readonly hiddenCount: number;
+  rows: EntryRow[];
+  hiddenCount: number;
 }
 
 const NO_ENTRIES: LogEntry[] = [];
@@ -19,7 +19,7 @@ export function useLogBody(text: string | null, limit: number | null): LogBodyVi
   const entries = useMemo(() => (text === null ? NO_ENTRIES : readLogEntries(removeRunnerFolder(text))), [text]);
   const hiddenCount = limit === null ? 0 : Math.max(0, entries.length - limit);
   return {
-    rows: entries.slice(hiddenCount).map((entry, index): EntryRow => ({ id: hiddenCount + index, entry: entry })),
-    hiddenCount: hiddenCount,
+    rows: entries.slice(hiddenCount).map((entry, index): EntryRow => ({ id: hiddenCount + index, entry })),
+    hiddenCount,
   };
 }

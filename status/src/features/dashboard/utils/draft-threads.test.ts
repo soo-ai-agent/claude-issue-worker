@@ -11,11 +11,11 @@ const NOW = Date.parse("2026-01-01T00:10:00Z");
 const DRAFT = "<issue>\n# 배송비 추가\n## 완료 기준\n- [ ] 0원은 0\n- [ ] 5만 원 이상은 무료\n</issue>";
 
 function turn(run: number, state: TurnState, reply: string = "", at: string = "2026-01-01T00:00:00Z"): Turn {
-  return { run: run, at: at, prompt: "배송비 넣어 주세요", state: state, reply: reply, activity: "", commits: [] };
+  return { run, at, prompt: "배송비 넣어 주세요", state, reply, activity: "", commits: [] };
 }
 
 function thread(id: string, turns: Turn[], issue?: number): Thread {
-  return { id: id, title: "배송비 넣어 주세요", turns: turns, ...(issue === undefined ? {} : { issue: issue }) };
+  return { id, title: "배송비 넣어 주세요", turns, ...(issue === undefined ? {} : { issue }) };
 }
 
 test("대화마다 상태와 이름, 완료 기준 수를 정하고 최근 순으로 둔다", () => {

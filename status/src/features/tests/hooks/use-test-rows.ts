@@ -6,18 +6,18 @@ import type { Comment } from "@/types/github/comment";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 
 export type TestRowsView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "absent" }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "absent" }
   | {
-    readonly status: "success";
-    readonly rows: readonly TestRow[];
-    readonly commentsByPr: ReadonlyMap<number, readonly Comment[]>;
-    readonly isRefetchError: boolean;
+    status: "success";
+    rows: TestRow[];
+    commentsByPr: Map<number, Comment[]>;
+    isRefetchError: boolean;
   };
 
-const NO_RUNS: readonly WorkflowRun[] = [];
-const NO_COMMENTS = new Map<number, readonly Comment[]>();
+const NO_RUNS: WorkflowRun[] = [];
+const NO_COMMENTS = new Map<number, Comment[]>();
 
 export function useTestRows(): TestRowsView {
   const runsQuery = useGetTestRuns();
@@ -42,7 +42,7 @@ export function useTestRows(): TestRowsView {
   return {
     status: "success",
     rows: makeTestRows(runs, commentsByPr),
-    commentsByPr: commentsByPr,
+    commentsByPr,
     isRefetchError: runsQuery.isRefetchError || commentsQuery.isRefetchError,
   };
 }

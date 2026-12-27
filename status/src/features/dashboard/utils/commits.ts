@@ -4,13 +4,13 @@ import type { Commit } from "@/types/github/commit";
 import type { CommitFile } from "@/types/github/commit-file";
 
 export interface CommitEntry {
-  readonly commit: Commit;
-  readonly order: number;
+  commit: Commit;
+  order: number;
 }
 
 export interface CommitGroup {
-  readonly label: string;
-  readonly entries: readonly CommitEntry[];
+  label: string;
+  entries: CommitEntry[];
 }
 
 const DOC_FILE_NAME = /\.(md|txt)$/i;
@@ -36,7 +36,7 @@ export function getBodyWithoutTask(message: string): string {
   return getCommitBody(message).replace(TASK_LINE, "").replace(EXTRA_BLANK_LINES, "\n\n").trim();
 }
 
-export function findCommit(commits: readonly Commit[], sha: string): Commit | undefined {
+export function findCommit(commits: Commit[], sha: string): Commit | undefined {
   const wanted = sha.toLowerCase();
   if (wanted.length < SHORT_SHA_LENGTH) {
     return undefined;
@@ -44,18 +44,18 @@ export function findCommit(commits: readonly Commit[], sha: string): Commit | un
   return commits.find((commit) => commit.sha.startsWith(wanted));
 }
 
-export function groupCommits(commits: readonly Commit[]): CommitGroup[] {
-  const entries = commits.map((commit, index): CommitEntry => ({ commit: commit, order: index + 1 }));
+export function groupCommits(commits: Commit[]): CommitGroup[] {
+  const entries = commits.map((commit, index): CommitEntry => ({ commit, order: index + 1 }));
   const labels: string[] = [...COMMIT_TYPES.map(([, label]) => label), NO_COMMIT_TYPE];
   return labels
     .map((label): CommitGroup => ({
-      label: label,
+      label,
       entries: entries.filter((entry) => getCommitTypeLabel(getCommitSubject(entry.commit)) === label),
     }))
     .filter((group) => group.entries.length > 0);
 }
 
-export function isBigCommit(files: readonly CommitFile[]): boolean {
+export function isBigCommit(files: CommitFile[]): boolean {
   const codeLines = files
     .filter((file) => !DOC_FILE_NAME.test(file.filename))
     .reduce((total, file) => total + file.additions + file.deletions, 0);
@@ -66,11 +66,11 @@ export function hasNoChangedLines(file: CommitFile): boolean {
   return file.patch === undefined && file.additions + file.deletions === 0;
 }
 
-export function getCommitsAround(commits: readonly Commit[], sha: string): { previous?: Commit; next?: Commit } {
+export function getCommitsAround(commits: Commit[], sha: string): { previous?: Commit; next?: Commit } {
   const index = commits.findIndex((commit) => commit.sha === sha);
   return index === -1 ? {} : { previous: commits[index - 1], next: commits[index + 1] };
 }
 
-export function countChangedLines(files: readonly CommitFile[], key: "additions" | "deletions"): number {
+export function countChangedLines(files: CommitFile[], key: "additions" | "deletions"): number {
   return files.reduce((total, file) => total + file[key], 0);
 }

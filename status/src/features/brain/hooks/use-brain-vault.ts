@@ -10,24 +10,24 @@ import { getBacklinkNotes, countGhosts, getNotePaths } from "@/features/brain/ut
 import { buildGraph, makeNotePathFinder } from "@/features/brain/utils/vault";
 
 export type OpenNote =
-  | { readonly kind: "graph" }
-  | { readonly kind: "missing" }
-  | { readonly kind: "note"; readonly path: string; readonly note: BrainNote | null; readonly backlinks: readonly BrainNote[] };
+  | { kind: "graph" }
+  | { kind: "missing" }
+  | { kind: "note"; path: string; note: BrainNote | null; backlinks: BrainNote[] };
 
 export interface BrainVaultData {
-  readonly status: "success";
-  readonly vault: BrainVault;
-  readonly graph: BrainGraph;
-  readonly ghostCount: number;
-  readonly notePaths: readonly string[];
-  readonly findNotePath: (name: string) => string | null;
-  readonly selection: NoteSelection;
-  readonly openNote: OpenNote;
+  status: "success";
+  vault: BrainVault;
+  graph: BrainGraph;
+  ghostCount: number;
+  notePaths: string[];
+  findNotePath: (name: string) => string | null;
+  selection: NoteSelection;
+  openNote: OpenNote;
 }
 
 export type BrainVaultView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | BrainVaultData;
 
 const NO_FILES: BrainVault["files"] = [];
@@ -49,16 +49,16 @@ export function useBrainVault(): BrainVaultView {
   return {
     status: "success",
     vault: vaultQuery.data,
-    graph: graph,
+    graph,
     ghostCount: countGhosts(graph),
-    notePaths: notePaths,
-    findNotePath: findNotePath,
-    selection: selection,
+    notePaths,
+    findNotePath,
+    selection,
     openNote: getOpenNote(selection.selectedPath, notePaths, notes, graph),
   };
 }
 
-function getOpenNote(selectedPath: string | null, notePaths: readonly string[], notes: readonly BrainNote[], graph: BrainGraph): OpenNote {
+function getOpenNote(selectedPath: string | null, notePaths: string[], notes: BrainNote[], graph: BrainGraph): OpenNote {
   if (selectedPath === null) {
     return { kind: "graph" };
   }
@@ -67,5 +67,5 @@ function getOpenNote(selectedPath: string | null, notePaths: readonly string[], 
     return { kind: "missing" };
   }
   const note = notes.find((item) => item.path === selectedPath) ?? null;
-  return { kind: "note", path: selectedPath, note: note, backlinks: getBacklinkNotes(graph, notes, selectedPath) };
+  return { kind: "note", path: selectedPath, note, backlinks: getBacklinkNotes(graph, notes, selectedPath) };
 }

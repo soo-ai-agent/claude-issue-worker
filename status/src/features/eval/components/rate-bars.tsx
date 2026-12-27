@@ -4,10 +4,10 @@ import type { RateRow } from "@/features/eval/types/rate-row";
 import styles from "./rate-bars.module.css";
 
 interface RateBarsProps {
-  readonly rows: readonly RateRow[];
-  readonly getLabel: (name: string) => string;
-  readonly unit: MetricUnit;
-  readonly isCodeName?: boolean;
+  rows: RateRow[];
+  getLabel: (name: string) => string;
+  unit: MetricUnit;
+  isCodeName?: boolean;
 }
 
 export function RateBars({ rows, getLabel, unit, isCodeName = false }: RateBarsProps) {

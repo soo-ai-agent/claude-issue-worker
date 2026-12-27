@@ -2,23 +2,23 @@ import { useCreateSkillsRepository } from "@/features/skills/hooks/use-create-sk
 import { useGetSkillsRepository } from "@/features/skills/hooks/use-get-skills-repository";
 
 export interface SkillsRepositoryMissing {
-  readonly status: "missing";
-  readonly isCreating: boolean;
-  readonly createError: Error | null;
-  readonly create: (onCreated: () => void, onSettled: () => void) => void;
+  status: "missing";
+  isCreating: boolean;
+  createError: Error | null;
+  create: (onCreated: () => void, onSettled: () => void) => void;
 }
 
 export interface SkillsRepositoryFound {
-  readonly status: "success";
-  readonly canWrite: boolean;
-  readonly isPrivate: boolean;
-  readonly hasCommits: boolean;
-  readonly defaultBranch: string;
+  status: "success";
+  canWrite: boolean;
+  isPrivate: boolean;
+  hasCommits: boolean;
+  defaultBranch: string;
 }
 
 export type SkillsRepositoryCheckView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | SkillsRepositoryMissing
   | SkillsRepositoryFound;
 
@@ -27,7 +27,7 @@ export function useSkillsRepositoryCheck(repo: string): SkillsRepositoryCheckVie
   const creating = useCreateSkillsRepository();
 
   function create(onCreated: () => void, onSettled: () => void) {
-    creating.mutate(repo, { onSuccess: onCreated, onSettled: onSettled });
+    creating.mutate(repo, { onSuccess: onCreated, onSettled });
   }
 
   if (repositoryQuery.isPending) {
@@ -37,7 +37,7 @@ export function useSkillsRepositoryCheck(repo: string): SkillsRepositoryCheckVie
     return { status: "error", error: repositoryQuery.error };
   }
   if (repositoryQuery.data === null) {
-    return { status: "missing", isCreating: creating.isPending, createError: creating.error, create: create };
+    return { status: "missing", isCreating: creating.isPending, createError: creating.error, create };
   }
   return {
     status: "success",

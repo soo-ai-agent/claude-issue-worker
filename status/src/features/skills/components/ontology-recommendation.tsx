@@ -28,9 +28,9 @@ function makeApplyAction(view: OntologyRecommendationView, openConfirm: () => vo
 }
 
 interface OntologyRecommendationProps {
-  readonly vocabulary: Vocabulary;
-  readonly recommendation: Recommendation;
-  readonly currentGroups: readonly string[];
+  vocabulary: Vocabulary;
+  recommendation: Recommendation;
+  currentGroups: string[];
 }
 
 export function OntologyRecommendation({ vocabulary, recommendation, currentGroups }: OntologyRecommendationProps) {

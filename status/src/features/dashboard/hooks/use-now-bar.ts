@@ -6,11 +6,11 @@ import { makeIssueCards } from "@/features/dashboard/utils/stage";
 const MAX_LINES = 3;
 
 export interface NowBarView {
-  readonly lines: readonly NowLine[];
-  readonly moreCount: number;
+  lines: NowLine[];
+  moreCount: number;
 }
 
-function getSentenceByIssue(personGuides: ReadonlyMap<number, PersonGuideWithReason>): Map<number, string> {
+function getSentenceByIssue(personGuides: Map<number, PersonGuideWithReason>): Map<number, string> {
   const sentences = new Map<number, string>();
   for (const [issueNumber, person] of personGuides) {
     sentences.set(issueNumber, person.guide.whatHappened);

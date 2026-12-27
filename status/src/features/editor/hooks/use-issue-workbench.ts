@@ -3,10 +3,10 @@ import { isNotFound } from "@/lib/error-message";
 import type { IssueDetail } from "@/types/issue-detail";
 
 export type IssueWorkbenchView =
-  | { readonly status: "pending" }
-  | { readonly status: "missing" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "success"; readonly detail: IssueDetail };
+  | { status: "pending" }
+  | { status: "missing" }
+  | { status: "error"; error: Error }
+  | { status: "success"; detail: IssueDetail };
 
 export function useIssueWorkbench(issueNumber: number): IssueWorkbenchView {
   const detailQuery = useGetIssueDetail(issueNumber);

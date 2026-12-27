@@ -3,8 +3,8 @@ import { type ReactNode, useLayoutEffect, useRef } from "react";
 import styles from "./files.module.css";
 
 interface AskDialogProps {
-  readonly onClose: () => void;
-  readonly children: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
 }
 
 export function AskDialog({onClose, children}: AskDialogProps) {

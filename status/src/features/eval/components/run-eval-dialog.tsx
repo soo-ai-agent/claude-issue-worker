@@ -1,11 +1,11 @@
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 interface RunEvalDialogProps {
-  readonly workflow: string;
-  readonly isPending: boolean;
-  readonly isFailed: boolean;
-  readonly onConfirm: () => void;
-  readonly onClose: () => void;
+  workflow: string;
+  isPending: boolean;
+  isFailed: boolean;
+  onConfirm: () => void;
+  onClose: () => void;
 }
 
 export function RunEvalDialog({ workflow, isPending, isFailed, onConfirm, onClose }: RunEvalDialogProps) {

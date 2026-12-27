@@ -10,18 +10,18 @@ const settingsQueryKeys = {
 };
 
 export interface SettingsFile {
-  readonly text: string;
-  readonly values: Readonly<Record<string, string>>;
+  text: string;
+  values: Record<string, string>;
 }
 
 async function fetchSettingsFile(): Promise<SettingsFile> {
   const file = await fetchTextFile(SETTINGS_FILE_PATH, null);
   const text = file === null ? "" : file.text;
-  return { text: text, values: parseSettings(text) };
+  return { text, values: parseSettings(text) };
 }
 
 // 화면을 연 뒤 다른 사람이 고친 값을 덮지 않게 저장 바로 앞에 다시 읽는다
-export async function saveSettings(changes: Readonly<Record<string, string>>) {
+export async function saveSettings(changes: Record<string, string>) {
   const file = await fetchTextFile(SETTINGS_FILE_PATH, null);
   await saveTextFile({
     path: SETTINGS_FILE_PATH,

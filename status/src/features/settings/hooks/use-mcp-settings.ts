@@ -3,17 +3,17 @@ import { useGetMcpServers } from "@/features/settings/hooks/use-get-mcp-servers"
 import { checkMcpServerName, type McpServerRow, makeMcpServerRows, addMcpServer, removeMcpServer } from "@/features/settings/utils/mcp-server";
 
 export interface McpSettingsData {
-  readonly status: "success";
-  readonly rows: readonly McpServerRow[];
-  readonly isSaving: boolean;
-  readonly saveError: Error | null;
-  readonly add: (name: string, where: string, onAdded: () => void) => string | null;
-  readonly remove: (name: string, onSettled: () => void) => void;
+  status: "success";
+  rows: McpServerRow[];
+  isSaving: boolean;
+  saveError: Error | null;
+  add: (name: string, where: string, onAdded: () => void) => string | null;
+  remove: (name: string, onSettled: () => void) => void;
 }
 
 export type McpSettingsView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | McpSettingsData;
 
 export function useMcpSettings(): McpSettingsView {
@@ -36,7 +36,7 @@ export function useMcpSettings(): McpSettingsView {
   };
 
   const remove: McpSettingsData["remove"] = (name: string, onSettled: () => void) => {
-    save.mutate(removeMcpServer(serversQuery.data, name), { onSettled: onSettled });
+    save.mutate(removeMcpServer(serversQuery.data, name), { onSettled });
   };
 
   return {
@@ -44,7 +44,7 @@ export function useMcpSettings(): McpSettingsView {
     rows: makeMcpServerRows(serversQuery.data),
     isSaving: save.isPending,
     saveError: save.error,
-    add: add,
-    remove: remove,
+    add,
+    remove,
   };
 }

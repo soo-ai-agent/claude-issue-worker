@@ -24,42 +24,42 @@ import type { IssueDetail } from "@/types/issue-detail";
 import type { ChangedFile } from "@/types/changed-file";
 import type { TreeEntry } from "@/types/tree-entry";
 
-const EMPTY_ENTRIES: readonly TreeEntry[] = [];
-const EMPTY_CHANGES: readonly ChangedFile[] = [];
+const EMPTY_ENTRIES: TreeEntry[] = [];
+const EMPTY_CHANGES: ChangedFile[] = [];
 
 export type WorkbenchView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
-  | { readonly status: "no-branch" }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "no-branch" }
   | {
-    readonly status: "success";
-    readonly address: FileAddress;
-    readonly codeRef: string;
-    readonly hasMoved: boolean;
-    readonly entries: readonly TreeEntry[];
-    readonly lists: FileLists;
-    readonly setShowsAll: (showsAll: boolean) => void;
-    readonly requests: readonly SentRequest[];
-    readonly isChangesCut: boolean;
-    readonly isTreeCut: boolean;
-    readonly changesError: Error | null;
-    readonly headError: Error | null;
-    readonly notice: CommitNotice;
-    readonly dismissNotice: () => void;
-    readonly draftSet: Drafts;
-    readonly draftPaths: readonly string[];
-    readonly block: CommitBlock | null;
-    readonly impactHref: string;
-    readonly moveTo: (sha: string) => void;
-    readonly tabs: readonly string[];
-    readonly selectedPath: string | null;
-    readonly openFile: OpenFile;
-    readonly showsHistory: boolean;
-    readonly toggleHistory: () => void;
-    readonly select: (path: string) => void;
-    readonly selectFromTree: (path: string) => void;
-    readonly close: (path: string) => void;
-    readonly edit: (text: string, original: string) => void;
+    status: "success";
+    address: FileAddress;
+    codeRef: string;
+    hasMoved: boolean;
+    entries: TreeEntry[];
+    lists: FileLists;
+    setShowsAll: (showsAll: boolean) => void;
+    requests: SentRequest[];
+    isChangesCut: boolean;
+    isTreeCut: boolean;
+    changesError: Error | null;
+    headError: Error | null;
+    notice: CommitNotice;
+    dismissNotice: () => void;
+    draftSet: Drafts;
+    draftPaths: string[];
+    block: CommitBlock | null;
+    impactHref: string;
+    moveTo: (sha: string) => void;
+    tabs: string[];
+    selectedPath: string | null;
+    openFile: OpenFile;
+    showsHistory: boolean;
+    toggleHistory: () => void;
+    select: (path: string) => void;
+    selectFromTree: (path: string) => void;
+    close: (path: string) => void;
+    edit: (text: string, original: string) => void;
   };
 
 export function useWorkbench(branch: string, detail: IssueDetail | null, parts: FilesParts): WorkbenchView {
@@ -137,13 +137,13 @@ export function useWorkbench(branch: string, detail: IssueDetail | null, parts: 
     openFile = {
       kind: "file",
       entry: selectedEntry,
-      canShow: canShow,
+      canShow,
       view: canUse[address.view] ? address.view : CodeView.CODE,
-      canUse: canUse,
-      sourceQuery: sourceQuery,
+      canUse,
+      sourceQuery,
       change: changes.find((change) => change.filename === selectedEntry.path) ?? null,
-      draft: draft,
-      readOnlyReason: readOnlyReason,
+      draft,
+      readOnlyReason,
     };
   } else if (selectedPath !== null) {
     openFile = { kind: "missing", path: selectedPath };
@@ -151,32 +151,32 @@ export function useWorkbench(branch: string, detail: IssueDetail | null, parts: 
 
   return {
     status: "success",
-    address: address,
+    address,
     codeRef: codeRefView.codeRef,
     hasMoved: codeRefView.hasMoved,
-    entries: entries,
-    lists: lists,
-    setShowsAll: setShowsAll,
+    entries,
+    lists,
+    setShowsAll,
     requests: detail === null ? [] : parts.getSentRequests(detail.comments),
     isChangesCut: changes.length === CHANGED_FILES_MAX,
     isTreeCut: treeQuery.data.truncated,
     changesError: changesQuery.error,
     headError: codeRefView.headQuery.error,
     notice: getCommitNotice(detail, draftSet.drafts.committed, codeRefView.codeRef, reviewedSha, unreviewedSha),
-    dismissNotice: dismissNotice,
-    draftSet: draftSet,
-    draftPaths: draftPaths,
-    block: block,
+    dismissNotice,
+    draftSet,
+    draftPaths,
+    block,
     impactHref: getCodePath(address.branchParam, impactPath, null, CodeView.IMPACT, true),
     moveTo: codeRefView.moveTo,
-    tabs: tabs,
-    selectedPath: selectedPath,
-    openFile: openFile,
-    showsHistory: showsHistory,
-    toggleHistory: toggleHistory,
-    select: select,
-    selectFromTree: selectFromTree,
-    close: close,
-    edit: edit,
+    tabs,
+    selectedPath,
+    openFile,
+    showsHistory,
+    toggleHistory,
+    select,
+    selectFromTree,
+    close,
+    edit,
   };
 }

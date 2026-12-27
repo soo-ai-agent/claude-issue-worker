@@ -20,7 +20,7 @@ const timelineQueryKeys = {
 };
 
 // claude-working 라벨은 일꾼이 끝나면 떨어져, 그 라벨로 고르면 테스트와 리뷰 중인 이슈가 빠진다
-function hasBranch(issue: Issue, pullRequests: readonly PullRequest[]): boolean {
+function hasBranch(issue: Issue, pullRequests: PullRequest[]): boolean {
   const isSent = issue.state === "open" && issue.labels.some((label) => label.name === EngineLabel.SENT);
   return isSent || findPullRequest(pullRequests, getIssueBranch(issue.number)) !== null;
 }
@@ -45,7 +45,7 @@ async function fetchTimeline(): Promise<TimelineSource> {
     .map((issue) => fetchIssueBranchCommits(issue, board, repository.default_branch));
 
   return {
-    board: board,
+    board,
     labelEvents: await labelEventsRequest,
     comments: await commentsRequest,
     branchCommits: await Promise.all(branchCommitsRequests),

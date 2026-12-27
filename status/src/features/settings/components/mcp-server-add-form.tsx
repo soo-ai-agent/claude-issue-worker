@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import styles from "./settings.module.css";
 
 interface McpServerAddFormProps {
-  readonly isSaving: boolean;
-  readonly onAdd: (name: string, where: string, onAdded: () => void) => string | null;
+  isSaving: boolean;
+  onAdd: (name: string, where: string, onAdded: () => void) => string | null;
 }
 
 export function McpServerAddForm({ isSaving, onAdd }: McpServerAddFormProps) {

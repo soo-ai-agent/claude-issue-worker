@@ -74,7 +74,7 @@ function parseWikilink(inner: string): { target: string; label: string } {
   const link = linkText.replace(/\\$/, "");
   const alias = aliasParts.join("|").trim();
   const target = getNoteName(link.split(/[#^]/)[0].trim());
-  return { target: target, label: alias !== "" ? alias : link.trim() };
+  return { target, label: alias !== "" ? alias : link.trim() };
 }
 
 export function splitWikilinks(text: string): LinkPart[] {
@@ -89,7 +89,7 @@ export function splitWikilinks(text: string): LinkPart[] {
     if (linkStart > textStart) {
       parts.push({ kind: LinkPartKind.TEXT, text: text.slice(textStart, linkStart) });
     }
-    parts.push({ kind: LinkPartKind.LINK, target: target, label: label });
+    parts.push({ kind: LinkPartKind.LINK, target, label });
     textStart = linkStart + match[0].length;
   }
   if (textStart < text.length) {
@@ -102,7 +102,7 @@ function removeCode(body: string): string {
   return body.replace(CODE_BLOCK, "").replace(INLINE_CODE, "");
 }
 
-function readTags(properties: Readonly<Record<string, PropertyValue>>): string[] {
+function readTags(properties: Record<string, PropertyValue>): string[] {
   const value: PropertyValue = properties.tags ?? properties.tag ?? [];
   const names = typeof value === "string" ? value.split(/[,\s]+/) : value;
   return names.map((name) => name.replace(/^#/, "")).filter((name) => name !== "");
@@ -125,7 +125,7 @@ export function parseNote(file: BrainFile): BrainNote {
     path: file.path,
     name: getNoteName(file.path),
     folder: getTopFolder(file.path),
-    properties: properties,
+    properties,
     tags: readTags(properties),
     linkedNames: readLinkedNames(body),
     wordCount: countWords(body),
@@ -134,7 +134,7 @@ export function parseNote(file: BrainFile): BrainNote {
 
 const CALLOUT = /^\[!([A-Za-z-]+)\][+-]?[ \t]*([^\n]*)/;
 
-const CALLOUT_KINDS: Readonly<Record<string, { label: string; tone: CalloutTone }>> = {
+const CALLOUT_KINDS: Record<string, { label: string; tone: CalloutTone }> = {
   note: { label: "메모", tone: CalloutTone.INFO },
   info: { label: "정보", tone: CalloutTone.INFO },
   abstract: { label: "요약", tone: CalloutTone.INFO },
@@ -169,7 +169,7 @@ export function parseCallout(text: string): { callout: Callout; rest: string } |
   const type = match[1].toLowerCase();
   const kind = CALLOUT_KINDS[type] ?? CALLOUT_KINDS.note;
   return {
-    callout: { type: type, label: kind.label, tone: kind.tone, title: match[2].trim() },
+    callout: { type, label: kind.label, tone: kind.tone, title: match[2].trim() },
     rest: text.slice(match[0].length).replace(/^\r?\n/, ""),
   };
 }

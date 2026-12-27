@@ -1,20 +1,20 @@
 import { splitLines } from "@/features/editor/utils/code-lines";
 
 export interface DiffRow {
-  readonly kind: "add" | "del" | "ctx" | "hunk";
-  readonly text: string;
-  readonly line: number | null;
+  kind: "add" | "del" | "ctx" | "hunk";
+  text: string;
+  line: number | null;
 }
 
 export interface LineDiff {
-  readonly rows: readonly DiffRow[];
-  readonly added: number;
-  readonly removed: number;
+  rows: DiffRow[];
+  added: number;
+  removed: number;
 }
 
 export interface ComparedLine {
-  readonly kind: "add" | "del" | "ctx";
-  readonly text: string;
+  kind: "add" | "del" | "ctx";
+  text: string;
 }
 
 // ponytail: 메모리가 고친 줄 수의 제곱으로 늘어, 이보다 많이 고치면 모두 바뀐 것으로 본다
@@ -22,8 +22,8 @@ const MAX_EDITS = 2000;
 const NEAR_LINE_COUNT = 3;
 const SIGN: Record<ComparedLine["kind"], string> = { add: "+", del: "-", ctx: " " };
 
-function makeComparedLines(kind: ComparedLine["kind"], texts: readonly string[]): ComparedLine[] {
-  return texts.map((text): ComparedLine => ({ kind: kind, text: text }));
+function makeComparedLines(kind: ComparedLine["kind"], texts: string[]): ComparedLine[] {
+  return texts.map((text): ComparedLine => ({ kind, text }));
 }
 
 function isAddingStep(farthestLeft: Int32Array, center: number, diagonal: number, editCount: number): boolean {
@@ -37,7 +37,7 @@ function isAddingStep(farthestLeft: Int32Array, center: number, diagonal: number
 }
 
 // Myers 의 O(ND) 방식이라, 큰 파일도 조금 고쳤으면 글자를 칠 때마다 견줘도 빠르다
-function findShortestEdit(left: readonly string[], right: readonly string[]): ComparedLine[] | null {
+function findShortestEdit(left: string[], right: string[]): ComparedLine[] | null {
   const maxEdits = Math.min(left.length + right.length, MAX_EDITS);
   const center = maxEdits + 1;
   const farthestLeft = new Int32Array(2 * center + 1);
@@ -61,7 +61,7 @@ function findShortestEdit(left: readonly string[], right: readonly string[]): Co
   return null;
 }
 
-function makeLinesFromSteps(left: readonly string[], right: readonly string[], steps: readonly Int32Array[]): ComparedLine[] {
+function makeLinesFromSteps(left: string[], right: string[], steps: Int32Array[]): ComparedLine[] {
   const linesFromEnd: ComparedLine[] = [];
   let leftIndex = left.length;
   let rightIndex = right.length;
@@ -85,7 +85,7 @@ function makeLinesFromSteps(left: readonly string[], right: readonly string[], s
   return [...makeComparedLines("ctx", left.slice(0, leftIndex)), ...linesFromEnd.reverse()];
 }
 
-function countSameStart(before: readonly string[], after: readonly string[]): number {
+function countSameStart(before: string[], after: string[]): number {
   const maxCount = Math.min(before.length, after.length);
   let count = 0;
   while (count < maxCount && before[count] === after[count]) {
@@ -94,7 +94,7 @@ function countSameStart(before: readonly string[], after: readonly string[]): nu
   return count;
 }
 
-function countSameEnd(before: readonly string[], after: readonly string[], maxCount: number): number {
+function countSameEnd(before: string[], after: string[], maxCount: number): number {
   let count = 0;
   while (count < maxCount && before[before.length - 1 - count] === after[after.length - 1 - count]) {
     count += 1;
@@ -102,7 +102,7 @@ function countSameEnd(before: readonly string[], after: readonly string[], maxCo
   return count;
 }
 
-export function compareLines(before: readonly string[], after: readonly string[]): ComparedLine[] {
+export function compareLines(before: string[], after: string[]): ComparedLine[] {
   const sameStartCount = countSameStart(before, after);
   const sameEndCount = countSameEnd(before, after, Math.min(before.length, after.length) - sameStartCount);
   const left = before.slice(sameStartCount, before.length - sameEndCount);
@@ -118,11 +118,11 @@ function splitDiffLines(text: string): string[] {
   return text === "" ? [] : splitLines(text);
 }
 
-function countLines(lines: readonly ComparedLine[], kind: ComparedLine["kind"]): number {
+function countLines(lines: ComparedLine[], kind: ComparedLine["kind"]): number {
   return lines.filter((line) => line.kind === kind).length;
 }
 
-function markLinesNearChanges(lines: readonly ComparedLine[]): boolean[] {
+function markLinesNearChanges(lines: ComparedLine[]): boolean[] {
   const isNear = lines.map(() => false);
   lines.forEach((line, index) => {
     if (line.kind !== "ctx") {
@@ -132,7 +132,7 @@ function markLinesNearChanges(lines: readonly ComparedLine[]): boolean[] {
   return isNear;
 }
 
-function makeDiffRows(lines: readonly ComparedLine[]): DiffRow[] {
+function makeDiffRows(lines: ComparedLine[]): DiffRow[] {
   const isShown = markLinesNearChanges(lines);
   const rows: DiffRow[] = [];
   let oldLine = 1;

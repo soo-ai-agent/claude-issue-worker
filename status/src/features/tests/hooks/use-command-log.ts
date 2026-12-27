@@ -1,8 +1,8 @@
 import { useGetTestFile } from "@/features/tests/hooks/use-get-test-file";
 import { useGetTestResult } from "@/features/tests/hooks/use-get-test-result";
 export type CommandLogView =
-  | { readonly status: "hidden" }
-  | { readonly status: "shown"; readonly text: string };
+  | { status: "hidden" }
+  | { status: "shown"; text: string };
 
 export function useCommandLog(pr: number): CommandLogView {
   const resultQuery = useGetTestResult(pr);

@@ -50,7 +50,7 @@ class LineMark extends GutterMarker {
 const MARKED = new LineMark("cm-line-mark");
 const PICKED = new LineMark("cm-line-picked");
 
-export function makeLineMarks(markedLines: ReadonlySet<number>, picked: LineRange | null): Extension {
+export function makeLineMarks(markedLines: Set<number>, picked: LineRange | null): Extension {
   return lineNumberMarkers.compute(["doc"], (state) => {
     const marks: Range<GutterMarker>[] = [];
     for (let line = 1; line <= state.doc.lines; line += 1) {

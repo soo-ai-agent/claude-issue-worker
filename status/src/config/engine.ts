@@ -34,22 +34,22 @@ export enum RoleKey {
 }
 
 export interface Handoff {
-  readonly when: string;
-  readonly labels: readonly EngineLabel[];
-  readonly nextRole: RoleKey | null;
+  when: string;
+  labels: EngineLabel[];
+  nextRole: RoleKey | null;
 }
 
 export interface Role {
-  readonly key: RoleKey;
-  readonly name: string;
-  readonly about: string;
-  readonly workflow: EngineWorkflow;
-  readonly trigger: string;
-  readonly steps: readonly string[];
-  readonly handoffs: readonly Handoff[];
+  key: RoleKey;
+  name: string;
+  about: string;
+  workflow: EngineWorkflow;
+  trigger: string;
+  steps: string[];
+  handoffs: Handoff[];
 }
 
-export const ROLES: readonly Role[] = [
+export const ROLES: Role[] = [
   {
     key: RoleKey.DISPATCH,
     name: "착수",
@@ -188,14 +188,14 @@ export const ROLES: readonly Role[] = [
 ];
 
 export interface LabelInfo {
-  readonly label: EngineLabel;
-  readonly where: string;
-  readonly addedBy: string;
-  readonly meaning: string;
-  readonly personTodo: string;
+  label: EngineLabel;
+  where: string;
+  addedBy: string;
+  meaning: string;
+  personTodo: string;
 }
 
-export const LABEL_INFOS: readonly LabelInfo[] = [
+export const LABEL_INFOS: LabelInfo[] = [
   { label: EngineLabel.CLAUDE, where: "이슈", addedBy: "사람", meaning: "Claude 에게 맡긴 이슈예요.", personTodo: "완료 기준을 적고 붙여요." },
   { label: EngineLabel.SENT, where: "이슈", addedBy: "착수", meaning: "착수했거나 질문했어요. 같은 이슈를 두 번 맡기지 않아요.", personTodo: "질문이 있으면 코멘트로 답해요." },
   { label: EngineLabel.WORKING, where: "이슈", addedBy: "착수", meaning: "일꾼이 일하는 중이에요. 일꾼이 끝나면 떼요.", personTodo: "기다려요." },
@@ -210,7 +210,7 @@ export const LABEL_INFOS: readonly LabelInfo[] = [
 
 export const COMMIT_MAX_LINES = 200;
 
-export const COMMIT_TYPES: readonly (readonly [string, string])[] = [
+export const COMMIT_TYPES: ([string, string])[] = [
   ["feat", "기능 추가"], ["fix", "버그 수정"], ["refactor", "구조 개선"], ["remove", "삭제"], ["rename", "이름 바꾸기"],
   ["style", "형식"], ["test", "테스트"], ["docs", "문서"], ["comment", "주석"], ["chore", "기타 유지보수"],
 ];

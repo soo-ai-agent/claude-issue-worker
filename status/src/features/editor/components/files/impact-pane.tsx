@@ -9,19 +9,19 @@ import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
 
 interface ImpactPaneProps {
-  readonly view: Extract<WorkbenchView, { readonly status: "success" }>;
-  readonly path: string;
-  readonly detail: IssueDetail | null;
-  readonly renderImpact: (slot: ImpactSlot) => ReactNode;
+  view: Extract<WorkbenchView, { status: "success" }>;
+  path: string;
+  detail: IssueDetail | null;
+  renderImpact: (slot: ImpactSlot) => ReactNode;
 }
 
 export function ImpactPane({view, path, detail, renderImpact}: ImpactPaneProps) {
-  const paths: readonly string[] = view.address.isAllEdited && view.draftPaths.length > 0 ? view.draftPaths : [path];
+  const paths: string[] = view.address.isAllEdited && view.draftPaths.length > 0 ? view.draftPaths : [path];
   const isOnlyThisEdited = view.draftPaths.length === 1 && view.lists.editedPaths.has(path);
   return (
     <>
       {view.draftPaths.length === 0 || isOnlyThisEdited
-        ? <></>
+        ? null
         : (
           <fieldset className={styles.scope}>
             <legend>가운데에 둘 파일</legend>
@@ -39,7 +39,7 @@ export function ImpactPane({view, path, detail, renderImpact}: ImpactPaneProps) 
         pr: detail?.pullRequest?.number ?? null,
         isBorrowed: detail === null,
         codeRef: view.codeRef,
-        paths: paths,
+        paths,
         isDirty: paths.some((shown) => view.lists.editedPaths.has(shown)),
         knownPaths: view.lists.knownPaths,
         getHref: (shown) => getCodePath(view.address.branchParam, shown, null, CodeView.IMPACT),

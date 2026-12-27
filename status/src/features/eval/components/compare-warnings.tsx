@@ -3,9 +3,9 @@ import type { EvalSummary } from "@/features/eval/types/eval-summary";
 import styles from "./eval-board.module.css";
 
 interface CompareWarningsProps {
-  readonly candidate: EvalSummary;
-  readonly baseline: EvalSummary | null;
-  readonly comparison: Comparison;
+  candidate: EvalSummary;
+  baseline: EvalSummary | null;
+  comparison: Comparison;
 }
 
 export function CompareWarnings({ candidate, baseline, comparison }: CompareWarningsProps) {

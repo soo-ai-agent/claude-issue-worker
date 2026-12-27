@@ -3,14 +3,14 @@ import { useSearchParams } from "react-router-dom";
 import { findIssueNumber } from "@/config/dashboard";
 import { useGetRepository } from "@/features/editor/hooks/use-get-repository";
 export type FileBrowserView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | {
-    readonly status: "success";
-    readonly defaultBranch: string;
-    readonly branch: string;
-    readonly isDefault: boolean;
-    readonly issueNumber: number | null;
+    status: "success";
+    defaultBranch: string;
+    branch: string;
+    isDefault: boolean;
+    issueNumber: number | null;
   };
 
 export function useFileBrowser(): FileBrowserView {
@@ -26,7 +26,7 @@ export function useFileBrowser(): FileBrowserView {
   return {
     status: "success",
     defaultBranch: repositoryQuery.data.default_branch,
-    branch: branch,
+    branch,
     isDefault: branch === repositoryQuery.data.default_branch,
     issueNumber: findIssueNumber(branch),
   };

@@ -1,5 +1,5 @@
 export interface WorkspaceTarget {
-  readonly kind: "workspace";
-  readonly name: string;
-  readonly thread: string | null;
+  kind: "workspace";
+  name: string;
+  thread: string | null;
 }

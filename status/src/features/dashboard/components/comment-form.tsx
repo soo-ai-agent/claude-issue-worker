@@ -8,7 +8,7 @@ import type { Issue } from "@/types/github/issue";
 import { hasClaudeLabel } from "@/utils/claude-label";
 import styles from "./comment-form.module.css";
 
-export function CommentForm({ issue }: { readonly issue: Issue }) {
+export function CommentForm({ issue }: { issue: Issue }) {
   const view = useCommentForm(issue.number);
   const fieldId = useId();
   const formRef = useRef<HTMLFormElement>(null);

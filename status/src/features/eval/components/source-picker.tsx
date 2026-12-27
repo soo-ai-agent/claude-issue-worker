@@ -2,10 +2,10 @@ import type { SourceOption } from "@/features/eval/types/source-option";
 import styles from "./eval-board.module.css";
 
 interface SourcePickerProps {
-  readonly label: string;
-  readonly value: string;
-  readonly options: readonly SourceOption[];
-  readonly onChange: (value: string) => void;
+  label: string;
+  value: string;
+  options: SourceOption[];
+  onChange: (value: string) => void;
 }
 
 export function SourcePicker({ label, value, options, onChange }: SourcePickerProps) {

@@ -14,17 +14,17 @@ import { type LineRange, getRangeLabel } from "@/utils/line-range";
 import styles from "./code-request-form.module.css";
 
 export interface CodeRequestFormProps {
-  readonly detail: IssueDetail;
-  readonly path: string;
-  readonly range: LineRange;
-  readonly codeVersion: string;
-  readonly lines: readonly string[];
-  readonly text: string;
-  readonly onTextChange: (text: string) => void;
-  readonly focus: FormFocus;
-  readonly onGrowUp: (() => void) | null;
-  readonly onGrowDown: (() => void) | null;
-  readonly onClose: () => void;
+  detail: IssueDetail;
+  path: string;
+  range: LineRange;
+  codeVersion: string;
+  lines: string[];
+  text: string;
+  onTextChange: (text: string) => void;
+  focus: FormFocus;
+  onGrowUp: (() => void) | null;
+  onGrowDown: (() => void) | null;
+  onClose: () => void;
 }
 
 export function CodeRequestForm({ detail, path, range, codeVersion, lines, text, onTextChange, focus, onGrowUp, onGrowDown, onClose }: CodeRequestFormProps) {
@@ -38,7 +38,7 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     creation.mutate(
-      buildCodeRequest({ path: path, range: range, baseCommit: codeVersion, codeLines: lines, text: text }),
+      buildCodeRequest({ path, range, baseCommit: codeVersion, codeLines: lines, text }),
       { onSuccess: () => onTextChange("") },
     );
   }

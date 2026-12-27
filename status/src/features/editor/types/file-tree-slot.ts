@@ -3,11 +3,11 @@ import type { RefObject } from "react";
 import type { TreeEntry } from "@/types/tree-entry";
 
 export interface FileTreeSlot {
-  readonly entries: readonly TreeEntry[];
-  readonly selectedPath: string | null;
-  readonly onSelect: (path: string) => void;
-  readonly markedPaths: ReadonlySet<string>;
-  readonly editedPaths: ReadonlySet<string>;
-  readonly expandAll: boolean;
-  readonly currentRef: RefObject<HTMLButtonElement | null>;
+  entries: TreeEntry[];
+  selectedPath: string | null;
+  onSelect: (path: string) => void;
+  markedPaths: Set<string>;
+  editedPaths: Set<string>;
+  expandAll: boolean;
+  currentRef: RefObject<HTMLButtonElement | null>;
 }

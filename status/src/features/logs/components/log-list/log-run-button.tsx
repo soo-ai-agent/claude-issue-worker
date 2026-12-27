@@ -6,19 +6,19 @@ import type { RoleKey } from "@/config/engine";
 import { getRunStatus } from "@/utils/run-status";
 
 interface LogRunButtonProps {
-  readonly run: WorkflowRun;
-  readonly role: RoleKey;
-  readonly isChanging: boolean;
-  readonly onChangeRun: (change: RunChange) => void;
+  run: WorkflowRun;
+  role: RoleKey;
+  isChanging: boolean;
+  onChangeRun: (change: RunChange) => void;
 }
 
 export function LogRunButton({ run, role, isChanging, onChangeRun }: LogRunButtonProps) {
   function askRerun() {
-    onChangeRun({ run: run, roleName: getRoleName(role), kind: "rerun" });
+    onChangeRun({ run, roleName: getRoleName(role), kind: "rerun" });
   }
 
   function askCancel() {
-    onChangeRun({ run: run, roleName: getRoleName(role), kind: "cancel" });
+    onChangeRun({ run, roleName: getRoleName(role), kind: "cancel" });
   }
 
   return getRunStatus(run).isFinished

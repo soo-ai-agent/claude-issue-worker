@@ -8,16 +8,16 @@ import type { IssueDetail } from "@/types/issue-detail";
 import type { PullRequest } from "@/types/github/pull-request";
 
 export type IssueFrameView =
-  | { readonly status: "pending" }
-  | { readonly status: "error"; readonly error: Error }
+  | { status: "pending" }
+  | { status: "error"; error: Error }
   | {
-    readonly status: "success";
-    readonly detail: IssueDetail;
-    readonly state: StageState;
-    readonly personTodo: PersonGuideWithReason | null;
-    readonly openPullRequest: PullRequest | null;
-    readonly statusSentence: string;
-    readonly isRefetchError: boolean;
+    status: "success";
+    detail: IssueDetail;
+    state: StageState;
+    personTodo: PersonGuideWithReason | null;
+    openPullRequest: PullRequest | null;
+    statusSentence: string;
+    isRefetchError: boolean;
   };
 
 function getStatusSentence(state: StageState, pullRequest: PullRequest | null): string {
@@ -41,7 +41,7 @@ export function useIssueFrame(issueNumber: number): IssueFrameView {
   return {
     status: "success",
     detail: detailQuery.data,
-    state: state,
+    state,
     personTodo: findGuideWithReason(state, mergeAllComments(detailQuery.data)),
     openPullRequest: detailQuery.data.pullRequest?.state === "open" ? detailQuery.data.pullRequest : null,
     statusSentence: getStatusSentence(state, detailQuery.data.pullRequest),

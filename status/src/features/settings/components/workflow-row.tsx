@@ -2,7 +2,7 @@ import { CheckRow } from "@/features/settings/components/check-row";
 import { type WorkflowCheck, WorkflowState } from "@/features/settings/utils/install-workflows";
 import { StatusTone } from "@/types/status-tone";
 
-const STATE_LABELS: Readonly<Record<WorkflowState, string>> = {
+const STATE_LABELS: Record<WorkflowState, string> = {
   [WorkflowState.ON]: "있음",
   [WorkflowState.OFF]: "꺼짐",
   [WorkflowState.MISSING]: "없음",

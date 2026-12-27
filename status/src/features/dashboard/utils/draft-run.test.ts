@@ -10,13 +10,13 @@ const NOW = Date.parse("2026-01-01T00:10:00Z");
 
 function run(id: number, thread: string, status: string, updatedAt: string = "2026-01-01T00:05:00Z"): WorkflowRun {
   return {
-    id: id, name: "claude-workspace", path: "", display_title: `claude-workspace _issue-draft/${thread}`, status: status,
+    id, name: "claude-workspace", path: "", display_title: `claude-workspace _issue-draft/${thread}`, status,
     conclusion: null, run_started_at: "", updated_at: updatedAt, html_url: "",
   };
 }
 
 function turn(runId: number, state: TurnState): Turn {
-  return { run: runId, at: "2026-01-01T00:00:00Z", prompt: "", state: state, reply: "", activity: "", commits: [] };
+  return { run: runId, at: "2026-01-01T00:00:00Z", prompt: "", state, reply: "", activity: "", commits: [] };
 }
 
 test("이 대화의 끝나지 않은 실행만 바쁜 실행으로 본다", () => {

@@ -5,11 +5,11 @@ import { findMergeBlock } from "@/features/dashboard/utils/merge-block";
 import type { PullRequest } from "@/types/github/pull-request";
 
 export interface MergeButtonView {
-  readonly blockReason: string | null;
-  readonly mergeMethod: string;
-  readonly isMerging: boolean;
-  readonly mergeError: Error | null;
-  readonly merge: (onSettled: () => void) => void;
+  blockReason: string | null;
+  mergeMethod: string;
+  isMerging: boolean;
+  mergeError: Error | null;
+  merge: (onSettled: () => void) => void;
 }
 
 export function useMergeButton(pullRequest: PullRequest): MergeButtonView {
@@ -19,14 +19,14 @@ export function useMergeButton(pullRequest: PullRequest): MergeButtonView {
   const mergeMethod = settingsQuery.data?.values.CLAUDE_MERGE_METHOD ?? "merge";
 
   function merge(onSettled: () => void) {
-    mergeMutation.mutate({ number: pullRequest.number, sha: pullRequest.head.sha, method: mergeMethod }, { onSettled: onSettled });
+    mergeMutation.mutate({ number: pullRequest.number, sha: pullRequest.head.sha, method: mergeMethod }, { onSettled });
   }
 
   return {
     blockReason: findMergeBlock(pullRequest, checksQuery.data),
-    mergeMethod: mergeMethod,
+    mergeMethod,
     isMerging: mergeMutation.isPending,
     mergeError: mergeMutation.isError ? mergeMutation.error : null,
-    merge: merge,
+    merge,
   };
 }

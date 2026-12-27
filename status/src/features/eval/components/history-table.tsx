@@ -6,7 +6,7 @@ import { CRITERION_LABELS } from "@/features/eval/utils/eval";
 import { sortNewestFirst, findSharedCondition } from "@/features/eval/utils/history";
 import styles from "./eval-board.module.css";
 
-export function HistoryTable({ history }: { readonly history: readonly EvalPoint[] }) {
+export function HistoryTable({ history }: { history: EvalPoint[] }) {
   const newestFirst = sortNewestFirst(history);
   const hasConditionColumn = findSharedCondition(history) === null;
   return (

@@ -3,9 +3,9 @@ import type { ChangeEvent } from "react";
 import styles from "./tests.module.css";
 
 interface PrPickerProps {
-  readonly prs: readonly number[];
-  readonly picked: number | null;
-  readonly onPick: (pr: number) => void;
+  prs: number[];
+  picked: number | null;
+  onPick: (pr: number) => void;
 }
 
 export function PrPicker({ prs, picked, onPick }: PrPickerProps) {

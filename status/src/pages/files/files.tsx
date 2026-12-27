@@ -25,12 +25,12 @@ function renderRequestForm(slot: CodeRequestSlot) {
 }
 
 const PARTS: FilesParts = {
-  renderTree: renderTree,
-  renderImpact: renderImpact,
-  renderRequestForm: renderRequestForm,
+  renderTree,
+  renderImpact,
+  renderRequestForm,
   getSentRequests: getSentCodeRequests,
-  findReviewedSha: findReviewedSha,
-  findUnreviewedSha: findUnreviewedSha,
+  findReviewedSha,
+  findUnreviewedSha,
 };
 
 export function FilesRoute() {

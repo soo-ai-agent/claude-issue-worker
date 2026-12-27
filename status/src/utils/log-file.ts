@@ -12,7 +12,7 @@ export function getRunKey(file: Pick<LogFile, "runId" | "attempt">): string {
   return `${file.runId}-${file.attempt}`;
 }
 
-function readLogFile(path: string, bytes: number, allPaths: ReadonlySet<string>): LogFile | null {
+function readLogFile(path: string, bytes: number, allPaths: Set<string>): LogFile | null {
   const match = LOG_PATH.exec(path);
   if (match === null || !isRoleKey(match[1])) {
     return null;
@@ -26,7 +26,7 @@ function readLogFile(path: string, bytes: number, allPaths: ReadonlySet<string>)
   };
 }
 
-export function readLogFiles(entries: readonly TreeEntry[]): LogFile[] {
+export function readLogFiles(entries: TreeEntry[]): LogFile[] {
   const files = entries.filter((entry) => entry.type === "blob");
   const paths = new Set(files.map((file) => file.path));
   return files

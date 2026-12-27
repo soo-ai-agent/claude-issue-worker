@@ -9,12 +9,12 @@ import { type SkillDocumentView, useSkillDocument } from "@/features/skills/hook
 import styles from "./skill-document.module.css";
 
 interface SkillDocumentProps {
-  readonly repo: string;
-  readonly readRef: string;
-  readonly path: string;
-  readonly title: string;
-  readonly description: string;
-  readonly editPath?: string;
+  repo: string;
+  readRef: string;
+  path: string;
+  title: string;
+  description: string;
+  editPath?: string;
 }
 
 function SkillDocumentBody({ view, title, editPath }: { view: SkillDocumentView; title: string; editPath: string | undefined }) {

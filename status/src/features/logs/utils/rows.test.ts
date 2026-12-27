@@ -9,13 +9,13 @@ import type { WorkflowRun } from "@/types/github/workflow-run";
 import { NO_DAY_LABEL, getDayLabel, filterRowsByTarget, groupRowsByDay, isUnreadRow, makeLogRows, mergeRowsByRun, pickRowsToRead, makeRowsWithoutLog } from "./rows";
 
 function file(role: RoleKey, runId: number): LogFile {
-  return { role: role, runId: runId, attempt: 1, hasJsonl: false, logBytes: 1 };
+  return { role, runId, attempt: 1, hasJsonl: false, logBytes: 1 };
 }
 
 function run(id: number, title: string, started: string, conclusion: string | null = "success"): WorkflowRun {
   return {
-    id: id, name: "", path: "", display_title: title, status: conclusion === null ? "in_progress" : "completed",
-    conclusion: conclusion, run_started_at: started, updated_at: started, html_url: "",
+    id, name: "", path: "", display_title: title, status: conclusion === null ? "in_progress" : "completed",
+    conclusion, run_started_at: started, updated_at: started, html_url: "",
   };
 }
 
@@ -60,7 +60,7 @@ test("로컬 날짜로 오늘·어제·날짜를 쓰고, 시각 모르는 줄은
   expect(getDayLabel(new Date(2026, 11, 19, 12, 0).toISOString(), now)).toBe("12월 19일");
   expect(getDayLabel(new Date(2025, 11, 19, 12, 0).toISOString(), now)).toBe("2025년 12월 19일");
   const row = (key: string, started: string | null): LogRow => ({
-    key: key, runId: 0, role: RoleKey.WORK, files: [], run: null, isLatestAttempt: true, isPeriodic: false, started: started, state: null, target: null, issue: null,
+    key, runId: 0, role: RoleKey.WORK, files: [], run: null, isLatestAttempt: true, isPeriodic: false, started, state: null, target: null, issue: null,
   });
   const days = groupRowsByDay([
     row("a", new Date(2026, 11, 21, 9).toISOString()),
@@ -85,7 +85,7 @@ test("대상으로 거를 때 대상을 모르는 줄도 읽어 볼 줄에 넣�
 });
 
 function header(target: string | null, issue: number | null): LogHeader {
-  return { role: "test", runId: 1, attempt: 1, target: target, issue: issue, status: "success", started: "", finished: "", doneText: null };
+  return { role: "test", runId: 1, attempt: 1, target, issue, status: "success", started: "", finished: "", doneText: null };
 }
 
 test("이슈로 거르면 그 이슈의 PR 로 돈 테스터와 리뷰어 줄도 함께 보인다", () => {
@@ -134,7 +134,7 @@ test("이슈와 PR 의 번호가 같아도 거르기가 섞이지 않는다", ()
 
 test("로그가 없는 실행도 줄이 되고, 최근 실행부터 로그 줄과 섞인다", () => {
   const workRun = (id: number, status: string): WorkflowRun =>
-    ({ ...run(id, `claude-work issue #${id}`, "2026-12-20T01:00:00Z", status === "completed" ? "failure" : null), status: status, path: ".github/workflows/claude-work.yml" });
+    ({ ...run(id, `claude-work issue #${id}`, "2026-12-20T01:00:00Z", status === "completed" ? "failure" : null), status, path: ".github/workflows/claude-work.yml" });
   const runs: WorkflowRun[] = [
     workRun(5, "in_progress"),
     workRun(4, "completed"),

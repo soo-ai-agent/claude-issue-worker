@@ -1,8 +1,8 @@
 import type { Turn } from "@/types/turn";
 
 export interface IssueDraft {
-  readonly title: string;
-  readonly body: string;
+  title: string;
+  body: string;
 }
 
 const DRAFT_BLOCK = /<issue>\s*#\s+(.+)\n([\s\S]*?)<\/issue>/g;
@@ -34,16 +34,16 @@ export function removeCurrentDraft(prompt: string): string {
 }
 
 export interface ReceivedDraft {
-  readonly draft: IssueDraft;
-  readonly runId: number;
-  readonly receivedAt: string;
+  draft: IssueDraft;
+  runId: number;
+  receivedAt: string;
 }
 
-export function findLastDraft(turns: readonly Turn[]): ReceivedDraft | null {
+export function findLastDraft(turns: Turn[]): ReceivedDraft | null {
   for (const turn of turns.toReversed()) {
     const draft = findDraftInReply(turn.reply);
     if (draft !== null) {
-      return { draft: draft, runId: turn.run, receivedAt: turn.at };
+      return { draft, runId: turn.run, receivedAt: turn.at };
     }
   }
   return null;

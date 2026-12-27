@@ -14,14 +14,14 @@ const skillSourceQueryKeys = {
 };
 
 interface RepositoryRow {
-  readonly full_name: string;
-  readonly description: string | null;
-  readonly private: boolean;
-  readonly pushed_at?: string | null;
-  readonly updated_at?: string | null;
+  full_name: string;
+  description: string | null;
+  private: boolean;
+  pushed_at?: string | null;
+  updated_at?: string | null;
 }
 
-function makeCandidates(rows: readonly RepositoryRow[]): RepoCandidate[] {
+function makeCandidates(rows: RepositoryRow[]): RepoCandidate[] {
   return rows.filter((row) => isRepositoryName(row.full_name)).map((row): RepoCandidate => {
     return {
       fullName: row.full_name,
@@ -39,7 +39,7 @@ function encodeOwner(owner: string): string {
   return encodeURIComponent(owner);
 }
 
-async function fetchRepoCandidates(owner: string): Promise<readonly RepoCandidate[]> {
+async function fetchRepoCandidates(owner: string): Promise<RepoCandidate[]> {
   const results = await Promise.allSettled([
     api.get<RepositoryRow[]>(`${GITHUB_API}/user/repos?sort=pushed&per_page=100`),
     api.get<RepositoryRow[]>(`${GITHUB_API}/users/${encodeOwner(owner)}/repos?sort=pushed&per_page=100`),
@@ -54,7 +54,7 @@ async function fetchRepoCandidates(owner: string): Promise<readonly RepoCandidat
   return makeCandidates(rows);
 }
 
-async function searchRepoCandidates(owner: string, term: string): Promise<readonly RepoCandidate[]> {
+async function searchRepoCandidates(owner: string, term: string): Promise<RepoCandidate[]> {
   const query = encodeURIComponent(`${term} in:name user:${owner} fork:true`);
   const found = await api.get<{ items: RepositoryRow[] }>(`${GITHUB_API}/search/repositories?q=${query}&per_page=20`);
   return makeCandidates(found.items);

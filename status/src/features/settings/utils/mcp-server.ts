@@ -4,8 +4,8 @@ import type { McpServer, McpServers } from "@/lib/github/setup";
 const NAME_PATTERN = /^[A-Za-z0-9_-]+$/;
 
 export interface McpServerRow {
-  readonly name: string;
-  readonly where: string;
+  name: string;
+  where: string;
 }
 
 function getCommandOrUrl(server: McpServer): string {
@@ -16,7 +16,7 @@ function getCommandOrUrl(server: McpServer): string {
 }
 
 export function makeMcpServerRows(servers: McpServers): McpServerRow[] {
-  return Object.entries(servers).map(([name, server]): McpServerRow => ({ name: name, where: getCommandOrUrl(server) }));
+  return Object.entries(servers).map(([name, server]): McpServerRow => ({ name, where: getCommandOrUrl(server) }));
 }
 
 export function checkMcpServerName(name: string, servers: McpServers): string | null {

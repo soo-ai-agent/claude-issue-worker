@@ -31,7 +31,7 @@ function getStepState(stage: Stage, state: StageState): string {
   return "done";
 }
 
-export function StageFlow({ state, rounds }: { readonly state: StageState; readonly rounds: Partial<Record<Stage, number>> }) {
+export function StageFlow({ state, rounds }: { state: StageState; rounds: Partial<Record<Stage, number>> }) {
   return (
     <ol className={styles.flow}>
       {FLOW_STAGES.map((stage, index) => (

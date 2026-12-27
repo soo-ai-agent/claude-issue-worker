@@ -1,9 +1,9 @@
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import { findCommit } from "@/features/dashboard/utils/commits";
 export type IssueCommitsView =
-  | { readonly status: "pending" }
-  | { readonly status: "empty" }
-  | { readonly status: "success"; readonly sha: string | null };
+  | { status: "pending" }
+  | { status: "empty" }
+  | { status: "success"; sha: string | null };
 
 export function useIssueCommits(issueNumber: number, sha: string | null): IssueCommitsView {
   const detailQuery = useGetIssueDetail(issueNumber);

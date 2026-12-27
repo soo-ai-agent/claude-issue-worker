@@ -4,10 +4,10 @@ import { makeDeltaText, makeValueText } from "@/features/eval/utils/eval";
 import styles from "./rate-bars.module.css";
 
 interface RateBarRowProps {
-  readonly row: RateRow;
-  readonly label: string;
-  readonly unit: MetricUnit;
-  readonly isCodeName: boolean;
+  row: RateRow;
+  label: string;
+  unit: MetricUnit;
+  isCodeName: boolean;
 }
 
 function getBarPercent(value: number): string {

@@ -5,7 +5,7 @@ import type { PullRequest } from "@/types/github/pull-request";
 // GitHub 의 병합 상자는 취소, 건너뜀, 중립으로 끝난 검사를 막지 않는다.
 const FAILED_CONCLUSIONS = ["failure", "timed_out", "action_required", "startup_failure"];
 
-export function findMergeBlock(pullRequest: PullRequest, checks: readonly CheckRun[] | undefined): string | null {
+export function findMergeBlock(pullRequest: PullRequest, checks: CheckRun[] | undefined): string | null {
   if (pullRequest.draft) {
     return "초안 PR 이라 병합할 수 없어요.";
   }
@@ -30,7 +30,7 @@ export function findMergeBlock(pullRequest: PullRequest, checks: readonly CheckR
 const REVIEW_MARK = /^<!-- claude-review sha=([0-9a-f]{40}) -->/m;
 
 // ponytail: 표식을 누가 썼는지 보지 않으므로 경고에만 쓰고 병합을 푸는 데는 쓰지 않는다.
-export function findReviewedSha(comments: readonly { readonly body: string }[]): string | null {
+export function findReviewedSha(comments: { body: string }[]): string | null {
   for (const comment of comments.toReversed()) {
     const found = REVIEW_MARK.exec(comment.body);
     if (found !== null) {
@@ -40,7 +40,7 @@ export function findReviewedSha(comments: readonly { readonly body: string }[]):
   return null;
 }
 
-export function findUnreviewedSha(pullRequest: PullRequest | null, comments: readonly { readonly body: string }[]): string | null {
+export function findUnreviewedSha(pullRequest: PullRequest | null, comments: { body: string }[]): string | null {
   if (pullRequest === null || pullRequest.state !== "open") {
     return null;
   }

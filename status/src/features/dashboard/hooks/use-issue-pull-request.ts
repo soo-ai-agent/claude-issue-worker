@@ -10,16 +10,16 @@ const CI_FIX_START = "## 🛠";
 const GATE_START = "## 🚦";
 
 export type IssuePullRequestView =
-  | { readonly status: "pending" }
-  | { readonly status: "empty"; readonly isClosed: boolean }
+  | { status: "pending" }
+  | { status: "empty"; isClosed: boolean }
   | {
-    readonly status: "success";
-    readonly detail: IssueDetail;
-    readonly pullRequest: PullRequest;
-    readonly phase: PullRequestPhase;
-    readonly unreviewedSha: string | null;
-    readonly ciFixComments: readonly Comment[];
-    readonly gateComments: readonly Comment[];
+    status: "success";
+    detail: IssueDetail;
+    pullRequest: PullRequest;
+    phase: PullRequestPhase;
+    unreviewedSha: string | null;
+    ciFixComments: Comment[];
+    gateComments: Comment[];
   };
 
 export function useIssuePullRequest(issueNumber: number): IssuePullRequestView {

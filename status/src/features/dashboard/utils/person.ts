@@ -20,16 +20,16 @@ export enum PersonAction {
 }
 
 export interface PersonGuide {
-  readonly cause: PersonCause;
-  readonly whatHappened: string;
-  readonly steps: readonly string[];
-  readonly actions: readonly PersonAction[];
+  cause: PersonCause;
+  whatHappened: string;
+  steps: string[];
+  actions: PersonAction[];
 }
 
 export interface PersonGuideWithReason {
-  readonly guide: PersonGuide;
-  readonly reasonComment: Comment | null;
-  readonly reason: PersonReason | null;
+  guide: PersonGuide;
+  reasonComment: Comment | null;
+  reason: PersonReason | null;
 }
 
 type GuideText = Omit<PersonGuide, "cause">;
@@ -179,7 +179,7 @@ export function findPersonActionPath(action: PersonAction, issueNumber: number):
 }
 
 function getGuideByCause(cause: PersonCause): PersonGuide {
-  return { cause: cause, ...GUIDE_BY_CAUSE[cause] };
+  return { cause, ...GUIDE_BY_CAUSE[cause] };
 }
 
 export function findPersonGuide(state: StageState): PersonGuide | null {
@@ -196,7 +196,7 @@ export function findPersonGuide(state: StageState): PersonGuide | null {
 }
 
 // 엔진이 남기는 문구와 같아야 한다. 예전 문구도 GitHub 에 남아 있어 함께 읽는다.
-const STOP_PATTERNS: readonly (readonly [RegExp, PersonCause])[] = [
+const STOP_PATTERNS: ([RegExp, PersonCause])[] = [
   [/^테스트가 (\d+)(?:회 실패|번 통과하지)/, PersonCause.TEST_ROUNDS],
   [/^리뷰(?:에서)? (\d+)(?:회 후에도|번 고쳐도)/, PersonCause.REVIEW_ROUNDS],
   [/^CI .*?(\d+)번/, PersonCause.CI_ROUNDS],
@@ -229,16 +229,16 @@ export const RESULT_START = "🤖 Claude 실행 결과";
 const QUESTION_START = "❓";
 const LIMIT_START = "⏸";
 
-export function findGuideWithReason(state: StageState, comments: readonly Comment[]): PersonGuideWithReason | null {
+export function findGuideWithReason(state: StageState, comments: Comment[]): PersonGuideWithReason | null {
   const guide = findPersonGuide(state);
   if (guide === null) {
     return null;
   }
   if (guide.cause === PersonCause.LIMIT) {
     const limitComment = comments.findLast((comment) => comment.body.startsWith(LIMIT_START)) ?? null;
-    return { guide: guide, reasonComment: limitComment, reason: null };
+    return { guide, reasonComment: limitComment, reason: null };
   }
-  const guideWithoutReason: PersonGuideWithReason = { guide: guide, reasonComment: null, reason: null };
+  const guideWithoutReason: PersonGuideWithReason = { guide, reasonComment: null, reason: null };
   if (guide.cause !== PersonCause.HALTED && guide.cause !== PersonCause.NOT_STARTED) {
     return guideWithoutReason;
   }

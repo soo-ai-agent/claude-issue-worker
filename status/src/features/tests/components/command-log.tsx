@@ -1,10 +1,10 @@
 import { useCommandLog } from "@/features/tests/hooks/use-command-log";
 import styles from "./tests.module.css";
 
-export function CommandLog({ pr }: { readonly pr: number }) {
+export function CommandLog({ pr }: { pr: number }) {
   const log = useCommandLog(pr);
   if (log.status === "hidden") {
-    return <></>;
+    return null;
   }
   return (
     <details className={styles.log}>

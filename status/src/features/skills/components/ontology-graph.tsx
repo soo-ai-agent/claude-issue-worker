@@ -9,9 +9,9 @@ import { EdgeKind } from "@/features/skills/utils/ontology-graph";
 import styles from "./ontology-graph.module.css";
 
 interface OntologyGraphProps {
-  readonly vocabulary: Vocabulary;
-  readonly skills: readonly SkillNode[];
-  readonly recommendation: Recommendation;
+  vocabulary: Vocabulary;
+  skills: SkillNode[];
+  recommendation: Recommendation;
 }
 
 export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGraphProps) {

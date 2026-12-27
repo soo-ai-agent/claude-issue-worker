@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import styles from "./page-header.module.css";
 
 interface PageHeaderProps {
-  readonly title: string;
-  readonly description?: string;
-  readonly children?: ReactNode;
+  title: string;
+  description?: string;
+  children?: ReactNode;
 }
 
 export function PageHeader({ title, description, children }: PageHeaderProps) {

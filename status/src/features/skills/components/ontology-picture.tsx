@@ -46,9 +46,9 @@ function OntologyDotView({ dot, onOpenSkill }: { dot: OntologyDot; onOpenSkill: 
 }
 
 interface OntologyPictureProps {
-  readonly drawing: OntologyDrawing;
-  readonly summary: string;
-  readonly onOpenSkill: (skill: SkillNode) => void;
+  drawing: OntologyDrawing;
+  summary: string;
+  onOpenSkill: (skill: SkillNode) => void;
 }
 
 export function OntologyPicture({ drawing, summary, onOpenSkill }: OntologyPictureProps) {

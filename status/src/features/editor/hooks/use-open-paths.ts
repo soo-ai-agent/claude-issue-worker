@@ -1,12 +1,12 @@
 import { useState } from "react";
 
 export interface OpenPaths {
-  readonly paths: readonly string[];
-  readonly remove: (path: string) => void;
+  paths: string[];
+  remove: (path: string) => void;
 }
 
 export function useOpenPaths(selectedPath: string | null): OpenPaths {
-  const [paths, setPaths] = useState<readonly string[]>([]);
+  const [paths, setPaths] = useState<string[]>([]);
   const [previousPath, setPreviousPath] = useState<string | null>(null);
 
   if (selectedPath !== previousPath) {
@@ -20,5 +20,5 @@ export function useOpenPaths(selectedPath: string | null): OpenPaths {
     setPaths((old) => old.filter((opened) => opened !== path));
   }
 
-  return { paths: paths, remove: remove };
+  return { paths, remove };
 }

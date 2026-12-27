@@ -9,10 +9,10 @@ import type { RateRow } from "@/features/eval/types/rate-row";
 import { getCriterionLabel } from "@/features/eval/utils/eval";
 
 interface CompareCasesTabProps {
-  readonly diffs: readonly CaseDiff[];
-  readonly columns: readonly MatrixColumn[];
-  readonly judgeRates: readonly RateRow[];
-  readonly onOpen: (name: string) => void;
+  diffs: CaseDiff[];
+  columns: MatrixColumn[];
+  judgeRates: RateRow[];
+  onOpen: (name: string) => void;
 }
 
 export function CompareCasesTab({ diffs, columns, judgeRates, onOpen }: CompareCasesTabProps) {

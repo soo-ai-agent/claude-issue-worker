@@ -18,7 +18,7 @@ function getSectionLines(text: string, title: string): string[] {
   return lines;
 }
 
-function getMatchedItems(lines: readonly string[], pattern: RegExp): string[] {
+function getMatchedItems(lines: string[], pattern: RegExp): string[] {
   const items: string[] = [];
   for (const line of lines) {
     const match = pattern.exec(line);

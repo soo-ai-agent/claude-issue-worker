@@ -5,10 +5,10 @@ import { REPOSITORY } from "@/config/dashboard";
 import styles from "./files.module.css";
 
 interface DirectNoticeProps {
-  readonly branch: string;
-  readonly sha: string;
-  readonly focusOnShow: boolean;
-  readonly onDismiss: () => void;
+  branch: string;
+  sha: string;
+  focusOnShow: boolean;
+  onDismiss: () => void;
 }
 
 export function DirectNotice({branch, sha, focusOnShow, onDismiss}: DirectNoticeProps) {

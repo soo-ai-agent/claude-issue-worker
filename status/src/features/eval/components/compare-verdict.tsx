@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { Comparison } from "@/features/eval/types/comparison";
 import styles from "./eval-board.module.css";
 
-export function CompareVerdict({ comparison, casesTabTo }: { readonly comparison: Comparison; readonly casesTabTo: string | null }) {
+export function CompareVerdict({ comparison, casesTabTo }: { comparison: Comparison; casesTabTo: string | null }) {
   if (comparison.regressionCount === 0) {
     return <p className={styles.verdictLine}>기준 <code>{comparison.baselineLabel}</code> 결과와 견줘 떨어진 칸이 없어요.</p>;
   }

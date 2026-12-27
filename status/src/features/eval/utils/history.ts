@@ -4,7 +4,7 @@ export function makeConditionText(point: Pick<EvalPoint, "model" | "judgeModel" 
   return `${point.model} · 채점 ${point.judgeModel} · ${point.runs}회`;
 }
 
-export function findSharedCondition(history: readonly EvalPoint[]): string | null {
+export function findSharedCondition(history: EvalPoint[]): string | null {
   const conditions = new Set(history.map(makeConditionText));
   return conditions.size === 1 ? [...conditions][0] : null;
 }
@@ -16,6 +16,6 @@ export function getChangeSign(now: number | null, before: number | null): number
   return Math.sign(Math.round((now - before) * 100));
 }
 
-export function sortNewestFirst(history: readonly EvalPoint[]): EvalPoint[] {
+export function sortNewestFirst(history: EvalPoint[]): EvalPoint[] {
   return history.toReversed();
 }

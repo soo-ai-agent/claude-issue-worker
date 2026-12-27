@@ -5,7 +5,7 @@ import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import { getLaneName } from "@/features/dashboard/utils/timeline-chart";
 import styles from "./timeline-list.module.css";
 
-export function TimelineLaneLabel({ lane }: { readonly lane: TimelineLane }) {
+export function TimelineLaneLabel({ lane }: { lane: TimelineLane }) {
   if (lane.card === null) {
     const lastEvent = lane.events[lane.events.length - 1];
     return (
