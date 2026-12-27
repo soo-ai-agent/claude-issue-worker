@@ -95,5 +95,6 @@ export CLAUDE_DEFAULT_BRANCH=main CLAUDE_CODE_OAUTH_TOKEN=<토큰>
 
 - `--agent` 와 `--skills` 는 이번 실행에만 설정 파일의 값을 바꾼다.
 - 실행하면 실제로 PR 브랜치에 push 하고 코멘트를 남기고, 판정에 따라 리뷰어나 일꾼을 띄운다.
+- 개인 토큰으로 남긴 결과는 고치기 횟수에 들지 않는다. 엔진 계정(`CLAUDE_BOT_LOGIN`)의 코멘트만 센다.
 - 커밋되지 않은 변경이 있으면 시작하지 않는다.
 - 테스터의 보고는 `/tmp/test-report.md`, 테스트 명령의 출력은 `/tmp/test-command.log` 에 남는다.

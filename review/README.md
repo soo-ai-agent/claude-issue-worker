@@ -86,4 +86,5 @@ export CLAUDE_DEFAULT_BRANCH=main CLAUDE_CODE_OAUTH_TOKEN=<토큰>
 
 - `--agent` 와 `--skills` 는 이번 실행에만 설정 파일의 값을 바꾼다.
 - 실행하면 실제로 PR 에 코멘트를 남기고, 고칠 곳이 있으면 일꾼을 띄운다.
+- 개인 토큰으로 남긴 결과는 고치기 횟수에 들지 않는다. 엔진 계정(`CLAUDE_BOT_LOGIN`)의 코멘트만 센다.
 - 리뷰 본문은 `/tmp/review.md` 에 남는다.

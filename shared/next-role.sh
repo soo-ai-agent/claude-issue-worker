@@ -126,7 +126,7 @@ print_earlier_fix_requests() {
   node "$SHARED_DIR/print-earlier-fix-requests.js" "$REVIEW_TITLE" "$TEST_FAILED_TITLE"
 }
 
-# PR 의 코멘트를 끝까지 읽어 /tmp/pr-comments.json 에 모은다. GitHub 은 한 번에 100개까지만 준다
+# PR 의 코멘트를 끝까지 읽어 엔진이 남긴 것만 /tmp/pr-comments.json 에 모은다. GitHub 은 한 번에 100개까지만 준다
 read_pr_comments() {
   local pr_number="$1" page=1 comments_in_page
   echo '[]' > /tmp/pr-comments.json

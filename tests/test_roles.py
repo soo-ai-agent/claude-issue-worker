@@ -22,8 +22,9 @@ TS_CHANGE = {"src/a.ts": "export const a = 2\n"}
 # 일꾼은 /tmp/agent-run/shared 에서, 나머지는 엔진 폴더에서 typescript 를 찾는다
 HAS_TYPESCRIPT = all(subprocess.run(["node", "-e", "require('typescript')"], cwd=folder, capture_output=True).returncode == 0
                      for folder in (ENGINE / "shared", "/tmp"))
-REVIEW_COMMENT = {"body": "## 🔍 Claude 코드 리뷰 — 수정\n\n지적"}
-TEST_FAILED_COMMENT = {"body": "## 🧪 Claude 테스트 — ❌ 실패\n\n실패"}
+BOT = {"login": "github-actions[bot]"}
+REVIEW_COMMENT = {"user": BOT, "body": "## 🔍 Claude 코드 리뷰 — 수정\n\n지적"}
+TEST_FAILED_COMMENT = {"user": BOT, "body": "## 🧪 Claude 테스트 — ❌ 실패\n\n실패"}
 
 
 class Run:
@@ -824,8 +825,15 @@ esac
         self.assertIn("테스트 명령(false)이 통과하지 못했어요(종료 코드 1).", self.why_of_stop(run))
 
     def test_제목을_인용한_코멘트는_회차로_세지_않는다(self):
-        quoting = {"body": "앞선 지적: ## 🔍 Claude 코드 리뷰 — 수정"}
+        quoting = {"user": BOT, "body": "앞선 지적: ## 🔍 Claude 코드 리뷰 — 수정"}
         run = self.run_role("review", "--pr", "17", comments=[quoting] * 3,
+                            CLAUDE_SAYS="VERDICT: CHANGES_REQUESTED")
+
+        self.assertEqual(len(run.started("claude-work.yml")), 1)
+
+    def test_남이_리뷰_결과처럼_쓴_코멘트는_회차로_세지_않는다(self):
+        fake_review = {**REVIEW_COMMENT, "user": {"login": "stranger"}}
+        run = self.run_role("review", "--pr", "17", comments=[fake_review] * 3,
                             CLAUDE_SAYS="VERDICT: CHANGES_REQUESTED")
 
         self.assertEqual(len(run.started("claude-work.yml")), 1)
