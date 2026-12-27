@@ -5,22 +5,42 @@ import { groupByHop, readImpact, parseImpact } from "@/features/impact/utils/imp
 
 function json(over: Record<string, unknown> = {}): Record<string, unknown> {
   return {
-    version: 1, sha: "a".repeat(40), changed: 4, tracked: 2, total: 3, tests: 1,
-    hops: [{ hop: 1, files: 2, tests: 0, total: 2 }, { hop: 2, files: 1, tests: 1, total: 3 }],
+    version: 1,
+    sha: "a".repeat(40),
+    changed: 4,
+    tracked: 2,
+    total: 3,
+    tests: 1,
+    hops: [
+      { hop: 1, files: 2, tests: 0, total: 2 },
+      { hop: 2, files: 1, tests: 1, total: 3 },
+    ],
     files: [
       { path: "src/a.ts", hop: 1, test: false },
       { path: "src/a.test.ts", hop: 2, test: true },
       { path: "src/b.ts", hop: 1, test: false },
     ],
-    coverage: "complete", reasons: [], unresolved: [], unresolvedCount: 0, ...over,
+    coverage: "complete",
+    reasons: [],
+    unresolved: [],
+    unresolvedCount: 0,
+    ...over,
   };
 }
 
 describe("impact", () => {
   it("약속한 형식이면 읽는다", () => {
     expect(readImpact(json())?.total).toBe(3);
-    expect(readImpact(json({ coverage: "partial", reasons: ["풀지 못한 import 1건"], unresolved: [{ from: "src/b.ts", spec: "@x/y" }], unresolvedCount: 1 }))?.coverage)
-      .toBe(ImpactCoverage.PARTIAL);
+    expect(
+      readImpact(
+        json({
+          coverage: "partial",
+          reasons: ["풀지 못한 import 1건"],
+          unresolved: [{ from: "src/b.ts", spec: "@x/y" }],
+          unresolvedCount: 1,
+        }),
+      )?.coverage,
+    ).toBe(ImpactCoverage.PARTIAL);
     expect(parseImpact(JSON.stringify(json()))?.sha).toBe("a".repeat(40));
   });
 
@@ -54,25 +74,54 @@ describe("impact", () => {
     expect(readImpact(json({ hops: [hop(1), hop(1), hop(2)] }))).toBeNull();
     expect(readImpact(json({ total: 0 }))).toBeNull();
     expect(readImpact(json({ reasons: ["숨은 이유"] }))).toBeNull();
-    expect(readImpact(json({ coverage: "truncated", unresolved: [{ from: "a", spec: "b" }] }))).toBeNull();
+    expect(
+      readImpact(json({ coverage: "truncated", unresolved: [{ from: "a", spec: "b" }] })),
+    ).toBeNull();
     expect(readImpact(json({ coverage: "partial" }))).not.toBeNull();
   });
 
   it("엔진의 제한을 넘는 길이는 읽지 않는다", () => {
-    const many = <T,>(count: number, item: (index: number) => T): T[] => Array.from({ length: count }, (_, index) => item(index));
-    const file = (index: number): Record<string, unknown> => ({ path: `src/${index}.ts`, hop: 1, test: false });
+    const many = <T>(count: number, item: (index: number) => T): T[] =>
+      Array.from({ length: count }, (_, index) => item(index));
+    const file = (index: number): Record<string, unknown> => ({
+      path: `src/${index}.ts`,
+      hop: 1,
+      test: false,
+    });
     expect(readImpact(json({ total: 500, files: many(400, file) }))).not.toBeNull();
     expect(readImpact(json({ total: 500, files: many(401, file) }))).toBeNull();
-    expect(readImpact(json({ coverage: "partial", unresolved: many(21, () => ({ from: "a", spec: "b" })) }))).toBeNull();
+    expect(
+      readImpact(
+        json({ coverage: "partial", unresolved: many(21, () => ({ from: "a", spec: "b" })) }),
+      ),
+    ).toBeNull();
     expect(readImpact(json({ coverage: "partial", reasons: many(21, () => "이유") }))).toBeNull();
-    expect(readImpact(json({ files: [], hops: many(101, (index) => ({ hop: index + 1, files: 1, tests: 0, total: index + 1 })) }))).toBeNull();
+    expect(
+      readImpact(
+        json({
+          files: [],
+          hops: many(101, (index) => ({ hop: index + 1, files: 1, tests: 0, total: index + 1 })),
+        }),
+      ),
+    ).toBeNull();
   });
 
   it("파일을 단계별로 묶고 파일이 없는 단계도 남긴다", () => {
-    const groups = groupByHop(readImpact(json({ hops: [
-      { hop: 1, files: 2, tests: 0, total: 2 }, { hop: 2, files: 1, tests: 1, total: 3 }, { hop: 3, files: 5, tests: 0, total: 8 },
-    ] }))!);
-    expect(groups.map((group) => group.files.map((file) => file.path)))
-      .toEqual([["src/a.ts", "src/b.ts"], ["src/a.test.ts"], []]);
+    const groups = groupByHop(
+      readImpact(
+        json({
+          hops: [
+            { hop: 1, files: 2, tests: 0, total: 2 },
+            { hop: 2, files: 1, tests: 1, total: 3 },
+            { hop: 3, files: 5, tests: 0, total: 8 },
+          ],
+        }),
+      )!,
+    );
+    expect(groups.map((group) => group.files.map((file) => file.path))).toEqual([
+      ["src/a.ts", "src/b.ts"],
+      ["src/a.test.ts"],
+      [],
+    ]);
   });
 });

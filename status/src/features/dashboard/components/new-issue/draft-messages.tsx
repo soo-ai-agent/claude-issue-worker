@@ -8,21 +8,26 @@ import styles from "@/features/dashboard/components/new-issue/issue-draft.module
 export function DraftMessages({ conversation }: { conversation: DraftConversationView }) {
   return (
     <ol className={styles.messages} aria-live="polite">
-      {conversation.turnRows.map((row) => <TurnMessages key={row.turn.run} row={row} />)}
-      {conversation.waitingPrompt === null
-        ? null
-        : (
-          <>
-            <UserMessage text={conversation.waitingPrompt} at={null} />
-            <ClaudeMessage at={null}><Typing text="Claude 를 깨우는 중이에요. 30초쯤 걸려요." /></ClaudeMessage>
-          </>
-        )}
-      {conversation.isQueued
-        ? <ClaudeMessage at={null}><Typing text="Claude 가 일어나는 중이에요." /></ClaudeMessage>
-        : null}
+      {conversation.turnRows.map((row) => (
+        <TurnMessages key={row.turn.run} row={row} />
+      ))}
+      {conversation.waitingPrompt === null ? null : (
+        <>
+          <UserMessage text={conversation.waitingPrompt} at={null} />
+          <ClaudeMessage at={null}>
+            <Typing text="Claude 를 깨우는 중이에요. 30초쯤 걸려요." />
+          </ClaudeMessage>
+        </>
+      )}
+      {conversation.isQueued ? (
+        <ClaudeMessage at={null}>
+          <Typing text="Claude 가 일어나는 중이에요." />
+        </ClaudeMessage>
+      ) : null}
       {conversation.runsWithoutReply.map((run) => (
         <ClaudeMessage key={run.id} at={null} tone="danger">
-          실행이 답을 남기지 못하고 끝났어요. 다시 보내 주세요. <a href={run.html_url}>GitHub 에서 보기</a>
+          실행이 답을 남기지 못하고 끝났어요. 다시 보내 주세요.{" "}
+          <a href={run.html_url}>GitHub 에서 보기</a>
         </ClaudeMessage>
       ))}
     </ol>

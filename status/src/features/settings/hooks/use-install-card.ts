@@ -1,17 +1,21 @@
 import { useGetInstallCheck } from "@/features/settings/hooks/use-get-install-check";
-import { countUnready, type WorkflowCheck, makeWorkflowChecks } from "@/features/settings/utils/install-workflows";
+import {
+  countUnready,
+  type WorkflowCheck,
+  makeWorkflowChecks,
+} from "@/features/settings/utils/install-workflows";
 import type { InstallCheck } from "@/lib/github/setup";
 
 export type InstallCardView =
   | { status: "pending" }
   | { status: "error"; error: Error }
   | {
-    status: "success";
-    check: InstallCheck;
-    workflows: WorkflowCheck[];
-    unreadyCount: number;
-    recheck: () => void;
-  };
+      status: "success";
+      check: InstallCheck;
+      workflows: WorkflowCheck[];
+      unreadyCount: number;
+      recheck: () => void;
+    };
 
 export function useInstallCard(): InstallCardView {
   const installQuery = useGetInstallCheck();
@@ -27,5 +31,11 @@ export function useInstallCard(): InstallCardView {
     return { status: "error", error: installQuery.error };
   }
   const workflows = makeWorkflowChecks(installQuery.data.workflows);
-  return { status: "success", check: installQuery.data, workflows, unreadyCount: countUnready(workflows), recheck };
+  return {
+    status: "success",
+    check: installQuery.data,
+    workflows,
+    unreadyCount: countUnready(workflows),
+    recheck,
+  };
 }

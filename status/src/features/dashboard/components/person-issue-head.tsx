@@ -11,8 +11,13 @@ export function PersonIssueHead({ issue, guide }: { issue: Issue; guide: PersonG
   const isMerge = guide.cause === PersonCause.MERGE;
   return (
     <>
-      <StatusBadge tone={isMerge ? StatusTone.WAITING : StatusTone.FAILED} label={isMerge ? "병합" : "확인"} />
-      <Link to={getIssuePath(issue.number, "overview")}>#{issue.number} <span className="data">{issue.title}</span></Link>
+      <StatusBadge
+        tone={isMerge ? StatusTone.WAITING : StatusTone.FAILED}
+        label={isMerge ? "병합" : "확인"}
+      />
+      <Link to={getIssuePath(issue.number, "overview")}>
+        #{issue.number} <span className="data">{issue.title}</span>
+      </Link>
     </>
   );
 }

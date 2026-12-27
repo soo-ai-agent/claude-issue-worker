@@ -18,7 +18,10 @@ export interface SettingsFieldsView {
   quickSetupForm: QuickSetupForm;
 }
 
-export function useSettingsFields(fields: SettingField[], values: Record<string, string>): SettingsFieldsView {
+export function useSettingsFields(
+  fields: SettingField[],
+  values: Record<string, string>,
+): SettingsFieldsView {
   const [edited, setEdited] = useState<Record<string, string>>({});
   const save = useChangeSettings();
   const changes = getChangedSettings(edited, values);

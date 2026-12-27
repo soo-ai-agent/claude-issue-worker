@@ -23,7 +23,9 @@ function makeImportedText(changedPaths: string[] | undefined): string | null {
   if (changedPaths === undefined) {
     return null;
   }
-  return changedPaths.length > 0 ? "가져온 설정을 커밋했어요." : "지금 설정과 같아서 바꾼 것이 없어요.";
+  return changedPaths.length > 0
+    ? "가져온 설정을 커밋했어요."
+    : "지금 설정과 같아서 바꾼 것이 없어요.";
 }
 
 export function useBundleCard(): BundleCardView {

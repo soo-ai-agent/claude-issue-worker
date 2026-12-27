@@ -15,10 +15,25 @@ import type { FilesParts } from "@/features/editor/types/files-parts";
 import type { OpenFile } from "@/features/editor/types/open-file";
 import type { SentRequest } from "@/features/editor/types/sent-request";
 import { getCodePath } from "@/features/editor/utils/code-path";
-import { type CommitBlock, findCommitBlock, findReadOnlyReason, LOADING_NEW_CODE } from "@/features/editor/utils/commit-block";
+import {
+  type CommitBlock,
+  findCommitBlock,
+  findReadOnlyReason,
+  LOADING_NEW_CODE,
+} from "@/features/editor/utils/commit-block";
 import { type CommitNotice, getCommitNotice } from "@/features/editor/utils/commit-notice";
-import { getDraftPaths, type DraftSet, findEditBlock, updateDraft } from "@/features/editor/utils/drafts";
-import { canShowFile, findFileEntry, findTabAfterClose, getTabPaths } from "@/features/editor/utils/file-list";
+import {
+  getDraftPaths,
+  type DraftSet,
+  findEditBlock,
+  updateDraft,
+} from "@/features/editor/utils/drafts";
+import {
+  canShowFile,
+  findFileEntry,
+  findTabAfterClose,
+  getTabPaths,
+} from "@/features/editor/utils/file-list";
 import { CHANGED_FILES_MAX } from "@/lib/github/issue";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { ChangedFile } from "@/types/changed-file";
@@ -32,37 +47,41 @@ export type WorkbenchView =
   | { status: "error"; error: Error }
   | { status: "no-branch" }
   | {
-    status: "success";
-    address: FileAddress;
-    codeRef: string;
-    hasMoved: boolean;
-    entries: TreeEntry[];
-    lists: FileLists;
-    setShowsAll: (showsAll: boolean) => void;
-    requests: SentRequest[];
-    isChangesCut: boolean;
-    isTreeCut: boolean;
-    changesError: Error | null;
-    headError: Error | null;
-    notice: CommitNotice;
-    dismissNotice: () => void;
-    draftSet: Drafts;
-    draftPaths: string[];
-    block: CommitBlock | null;
-    impactHref: string;
-    moveTo: (sha: string) => void;
-    tabs: string[];
-    selectedPath: string | null;
-    openFile: OpenFile;
-    showsHistory: boolean;
-    toggleHistory: () => void;
-    select: (path: string) => void;
-    selectFromTree: (path: string) => void;
-    close: (path: string) => void;
-    edit: (text: string, original: string) => void;
-  };
+      status: "success";
+      address: FileAddress;
+      codeRef: string;
+      hasMoved: boolean;
+      entries: TreeEntry[];
+      lists: FileLists;
+      setShowsAll: (showsAll: boolean) => void;
+      requests: SentRequest[];
+      isChangesCut: boolean;
+      isTreeCut: boolean;
+      changesError: Error | null;
+      headError: Error | null;
+      notice: CommitNotice;
+      dismissNotice: () => void;
+      draftSet: Drafts;
+      draftPaths: string[];
+      block: CommitBlock | null;
+      impactHref: string;
+      moveTo: (sha: string) => void;
+      tabs: string[];
+      selectedPath: string | null;
+      openFile: OpenFile;
+      showsHistory: boolean;
+      toggleHistory: () => void;
+      select: (path: string) => void;
+      selectFromTree: (path: string) => void;
+      close: (path: string) => void;
+      edit: (text: string, original: string) => void;
+    };
 
-export function useWorkbench(branch: string, detail: IssueDetail | null, parts: FilesParts): WorkbenchView {
+export function useWorkbench(
+  branch: string,
+  detail: IssueDetail | null,
+  parts: FilesParts,
+): WorkbenchView {
   const address = useFileAddress();
   const [showsAll, setShowsAll] = useState(false);
   const [showsHistory, setShowsHistory] = useState(false);
@@ -108,14 +127,29 @@ export function useWorkbench(branch: string, detail: IssueDetail | null, parts: 
     return { status: "error", error: treeQuery.error };
   }
 
-  const block = treeQuery.isPlaceholderData ? LOADING_NEW_CODE : findCommitBlock(detail, codeRefView.headQuery.data, codeRefView.codeRef);
-  const fileEditBlock = selectedEntry !== null && canShow ? findEditBlock(selectedEntry.mode, sourceQuery.data) : null;
-  const readOnlyReason = findReadOnlyReason(block, fileEditBlock, isCommitting, sourceQuery.isPlaceholderData);
-  const draft = selectedPath === null ? null : draftSet.drafts.files[selectedPath] ?? null;
-  const impactPath = selectedPath !== null && draft !== null ? selectedPath : draftPaths[0] ?? "";
-  const canUse: Record<CodeView, boolean> = { [CodeView.CODE]: true, [CodeView.DIFF]: canShow && draft !== null, [CodeView.IMPACT]: true };
+  const block = treeQuery.isPlaceholderData
+    ? LOADING_NEW_CODE
+    : findCommitBlock(detail, codeRefView.headQuery.data, codeRefView.codeRef);
+  const fileEditBlock =
+    selectedEntry !== null && canShow ? findEditBlock(selectedEntry.mode, sourceQuery.data) : null;
+  const readOnlyReason = findReadOnlyReason(
+    block,
+    fileEditBlock,
+    isCommitting,
+    sourceQuery.isPlaceholderData,
+  );
+  const draft = selectedPath === null ? null : (draftSet.drafts.files[selectedPath] ?? null);
+  const impactPath = selectedPath !== null && draft !== null ? selectedPath : (draftPaths[0] ?? "");
+  const canUse: Record<CodeView, boolean> = {
+    [CodeView.CODE]: true,
+    [CodeView.DIFF]: canShow && draft !== null,
+    [CodeView.IMPACT]: true,
+  };
   const reviewedSha = detail === null ? null : parts.findReviewedSha(detail.pullRequestComments);
-  const unreviewedSha = detail === null ? null : parts.findUnreviewedSha(detail.pullRequest, detail.pullRequestComments);
+  const unreviewedSha =
+    detail === null
+      ? null
+      : parts.findUnreviewedSha(detail.pullRequest, detail.pullRequestComments);
   const tabs = getTabPaths(openPaths.paths, draftPaths, selectedPath, lists.knownPaths);
 
   const close: (path: string) => void = (path: string) => {
@@ -128,7 +162,16 @@ export function useWorkbench(branch: string, detail: IssueDetail | null, parts: 
 
   const edit: (text: string, original: string) => void = (text: string, original: string) => {
     if (selectedEntry !== null && readOnlyReason === null) {
-      draftSet.setDrafts((set) => updateDraft(set, selectedEntry.path, text, original, selectedEntry.sha ?? "", codeRefView.codeRef));
+      draftSet.setDrafts((set) =>
+        updateDraft(
+          set,
+          selectedEntry.path,
+          text,
+          original,
+          selectedEntry.sha ?? "",
+          codeRefView.codeRef,
+        ),
+      );
     }
   };
 
@@ -162,7 +205,13 @@ export function useWorkbench(branch: string, detail: IssueDetail | null, parts: 
     isTreeCut: treeQuery.data.truncated,
     changesError: changesQuery.error,
     headError: codeRefView.headQuery.error,
-    notice: getCommitNotice(detail, draftSet.drafts.committed, codeRefView.codeRef, reviewedSha, unreviewedSha),
+    notice: getCommitNotice(
+      detail,
+      draftSet.drafts.committed,
+      codeRefView.codeRef,
+      reviewedSha,
+      unreviewedSha,
+    ),
     dismissNotice,
     draftSet,
     draftPaths,

@@ -20,10 +20,18 @@ export function CommentForm({ issue }: { issue: Issue }) {
   }, [view.scrollRequestKey]);
 
   if (issue.state !== "open") {
-    return <p className={styles.notice}>닫힌 이슈라 여기서는 코멘트를 받지 않아요. 더 할 일이 있으면 새 이슈로 맡겨 주세요.</p>;
+    return (
+      <p className={styles.notice}>
+        닫힌 이슈라 여기서는 코멘트를 받지 않아요. 더 할 일이 있으면 새 이슈로 맡겨 주세요.
+      </p>
+    );
   }
   if (!hasClaudeLabel(issue)) {
-    return <p className={styles.notice}>claude 라벨이 없는 이슈라 코멘트를 남겨도 Claude 가 읽지 않아요.</p>;
+    return (
+      <p className={styles.notice}>
+        claude 라벨이 없는 이슈라 코멘트를 남겨도 Claude 가 읽지 않아요.
+      </p>
+    );
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -49,7 +57,9 @@ export function CommentForm({ issue }: { issue: Issue }) {
           onChange={view.changeBody}
         />
       </div>
-      <Button type="submit" data-variant="primary" disabled={!view.canSubmit}>코멘트 남기기</Button>
+      <Button type="submit" data-variant="primary" disabled={!view.canSubmit}>
+        코멘트 남기기
+      </Button>
       {view.error === null ? null : <QueryErrorNotice error={view.error} />}
     </form>
   );

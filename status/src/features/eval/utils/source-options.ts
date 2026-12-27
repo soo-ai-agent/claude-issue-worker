@@ -10,7 +10,10 @@ export const LATEST_SOURCE: EvalSource = { kind: EvalSourceKind.LATEST };
 
 export const NO_BASELINE = "none";
 
-export function findDefaultBaseline(candidate: EvalSource, history: EvalPoint[]): EvalSource | null {
+export function findDefaultBaseline(
+  candidate: EvalSource,
+  history: EvalPoint[],
+): EvalSource | null {
   if (candidate.kind !== EvalSourceKind.LATEST) {
     return LATEST_SOURCE;
   }
@@ -33,6 +36,9 @@ export function makeBaselineOptions(history: EvalPoint[]): SourceOption[] {
   return [
     { value: NO_BASELINE, label: "견주지 않음" },
     { value: getSourceParam(LATEST_SOURCE), label: "기본 브랜치 최신" },
-    ...history.toReversed().map((point): SourceOption => ({ value: point.sha, label: `${point.sha.slice(0, 7)} · ${getDayText(point.at)}` })),
+    ...history.toReversed().map((point): SourceOption => ({
+      value: point.sha,
+      label: `${point.sha.slice(0, 7)} · ${getDayText(point.at)}`,
+    })),
   ];
 }

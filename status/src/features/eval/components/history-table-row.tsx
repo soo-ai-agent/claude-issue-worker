@@ -17,9 +17,15 @@ interface HistoryTableRowProps {
 export function HistoryTableRow({ point, before, hasCondition }: HistoryTableRowProps) {
   return (
     <tr>
-      <td><a href={`https://github.com/${REPOSITORY}/commit/${point.sha}`}><code>{point.sha.slice(0, 7)}</code></a></td>
+      <td>
+        <a href={`https://github.com/${REPOSITORY}/commit/${point.sha}`}>
+          <code>{point.sha.slice(0, 7)}</code>
+        </a>
+      </td>
       <td className={tableStyles.meta}>
-        <time dateTime={point.at} title={getFullTimeText(point.at)}>{getShortTimeText(point.at)}</time>
+        <time dateTime={point.at} title={getFullTimeText(point.at)}>
+          {getShortTimeText(point.at)}
+        </time>
       </td>
       {CRITERIA.map((criterion) => {
         const now = getCriterionScore(point.criteria, criterion);
@@ -27,11 +33,15 @@ export function HistoryTableRow({ point, before, hasCondition }: HistoryTableRow
         return (
           <td key={criterion} className={styles.num}>
             {now === null ? <NoValue /> : makePercentText(now)}
-            <span className={styles.change} data-sign={getChangeSign(now, was)}>{makeChangeText(now, was)}</span>
+            <span className={styles.change} data-sign={getChangeSign(now, was)}>
+              {makeChangeText(now, was)}
+            </span>
           </td>
         );
       })}
-      <td className={styles.num}><strong>{makePercentText(point.overall)}</strong></td>
+      <td className={styles.num}>
+        <strong>{makePercentText(point.overall)}</strong>
+      </td>
       {hasCondition ? <td>{makeConditionText(point)}</td> : null}
       <td className={styles.num}>${point.costUsd.toFixed(2)}</td>
     </tr>

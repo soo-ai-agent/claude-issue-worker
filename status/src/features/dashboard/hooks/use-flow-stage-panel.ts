@@ -7,11 +7,11 @@ export type FlowStagePanelView =
   | { status: "pending" }
   | { status: "error"; error: Error }
   | {
-    status: "success";
-    isRefetchError: boolean;
-    stageCounts: StageCount[];
-    cards: IssueCard[];
-  };
+      status: "success";
+      isRefetchError: boolean;
+      stageCounts: StageCount[];
+      cards: IssueCard[];
+    };
 
 export function useFlowStagePanel(stage: Stage): FlowStagePanelView {
   const boardQuery = useGetBoard();

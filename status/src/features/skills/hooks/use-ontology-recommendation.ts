@@ -24,7 +24,10 @@ export interface OntologyRecommendationView {
   apply: (onSettled: () => void) => void;
 }
 
-function getButtonState(hasChange: boolean, repositoryQuery: UseQueryResult<Repository, Error>): OntologyRecommendationView["buttonState"] {
+function getButtonState(
+  hasChange: boolean,
+  repositoryQuery: UseQueryResult<Repository, Error>,
+): OntologyRecommendationView["buttonState"] {
   if (!hasChange) {
     return "hidden";
   }
@@ -34,10 +37,16 @@ function getButtonState(hasChange: boolean, repositoryQuery: UseQueryResult<Repo
   return repositoryQuery.isPending ? "waiting" : "readonly";
 }
 
-export function useOntologyRecommendation(vocabulary: Vocabulary, recommendation: Recommendation, currentGroups: string[]): OntologyRecommendationView {
+export function useOntologyRecommendation(
+  vocabulary: Vocabulary,
+  recommendation: Recommendation,
+  currentGroups: string[],
+): OntologyRecommendationView {
   const repositoryQuery = useGetRepository();
   const save = useChangeSettings();
-  const labelById = new Map(vocabulary.terms.map((term): [string, string] => [term.id, term.label]));
+  const labelById = new Map(
+    vocabulary.terms.map((term): [string, string] => [term.id, term.label]),
+  );
   const isSame = currentGroups.toSorted().join(",") === recommendation.groups.join(",");
 
   function getTermLabel(termId: string): string {

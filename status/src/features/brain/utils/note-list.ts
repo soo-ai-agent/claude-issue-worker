@@ -16,7 +16,7 @@ export function countGhosts(graph: BrainGraph): number {
 }
 
 export function getBacklinkNotes(graph: BrainGraph, notes: BrainNote[], path: string): BrainNote[] {
-  return (graph.backlinks.get(path) ?? []).flatMap(
-    (source) => notes.filter((note) => note.path === source),
+  return (graph.backlinks.get(path) ?? []).flatMap((source) =>
+    notes.filter((note) => note.path === source),
   );
 }

@@ -9,9 +9,18 @@ function makeChoiceLabel(choice: VersionChoice, saved: string) {
     case VersionKind.DEFAULT:
       return <>늘 최신 ({name})</>;
     case VersionKind.COMMIT:
-      return <>{now}특정 시점으로 고정 (커밋 번호 {name})</>;
+      return (
+        <>
+          {now}특정 시점으로 고정 (커밋 번호 {name})
+        </>
+      );
     case VersionKind.CUSTOM:
-      return <>{now}{name} (직접 적은 이름)</>;
+      return (
+        <>
+          {now}
+          {name} (직접 적은 이름)
+        </>
+      );
     case VersionKind.BRANCH:
     case VersionKind.TAG:
       return name;
@@ -27,10 +36,22 @@ interface VersionRadioProps {
   onPick: (value: string) => void;
 }
 
-export function VersionRadio({ choice, radioName, isChecked, saved, hint, onPick }: VersionRadioProps) {
+export function VersionRadio({
+  choice,
+  radioName,
+  isChecked,
+  saved,
+  hint,
+  onPick,
+}: VersionRadioProps) {
   return (
     <label className={styles.version}>
-      <input type="radio" name={radioName} checked={isChecked} onChange={() => onPick(choice.value)} />
+      <input
+        type="radio"
+        name={radioName}
+        checked={isChecked}
+        onChange={() => onPick(choice.value)}
+      />
       <span>
         <span className={styles.versionName}>
           <span>{makeChoiceLabel(choice, saved)}</span>

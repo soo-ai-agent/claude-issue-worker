@@ -8,15 +8,19 @@ export function ChangedCells({ diff }: { diff: CaseDiff }) {
   return (
     <section>
       <h4>바뀐 칸과 채점 근거</h4>
-      {changed.length === 0
-        ? <p className={styles.muted}>기준 결과와 달라진 칸이 없어요.</p>
-        : (
-          <ul className={styles.reasons}>
-            {changed.map((cell) => (
-              <ChangedCellItem key={`${cell.column.kind}:${cell.column.name}`} cell={cell} grader={findCellGrader(diff, cell)} />
-            ))}
-          </ul>
-        )}
+      {changed.length === 0 ? (
+        <p className={styles.muted}>기준 결과와 달라진 칸이 없어요.</p>
+      ) : (
+        <ul className={styles.reasons}>
+          {changed.map((cell) => (
+            <ChangedCellItem
+              key={`${cell.column.kind}:${cell.column.name}`}
+              cell={cell}
+              grader={findCellGrader(diff, cell)}
+            />
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

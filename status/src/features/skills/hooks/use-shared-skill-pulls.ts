@@ -4,8 +4,7 @@ import type { SkillsUnavailableView } from "@/features/skills/types/skills-unava
 import type { PullRequest } from "@/types/github/pull-request";
 
 export type SharedSkillPullsView =
-  | SkillsUnavailableView
-  | { status: "success"; pulls: PullRequest[] };
+  SkillsUnavailableView | { status: "success"; pulls: PullRequest[] };
 
 export function useSharedSkillPulls(): SharedSkillPullsView {
   const skills = useConnectedSkills();

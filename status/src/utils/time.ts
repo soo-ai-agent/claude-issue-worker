@@ -6,11 +6,19 @@ export function countMinutesSince(time: string): number {
 }
 
 export function getDayText(time: string): string {
-  return new Date(time).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });
+  return new Date(time).toLocaleDateString("ko-KR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 }
 
 export function getClockText(time: string): string {
-  return new Date(time).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return new Date(time).toLocaleTimeString("ko-KR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
 }
 
 function makeTwoDigits(value: number): string {
@@ -25,7 +33,8 @@ export function getShortTimeText(time: string, now: Date = new Date()): string {
   const date = new Date(time);
   const clock = getHourMinute(date);
   const isThisYear = date.getFullYear() === now.getFullYear();
-  const isToday = isThisYear && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
+  const isToday =
+    isThisYear && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
   if (isToday) {
     return clock;
   }

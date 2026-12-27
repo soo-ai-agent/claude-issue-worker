@@ -9,8 +9,19 @@ export function LogPeriodicIssues({ numbers }: { numbers: number[] }) {
   const rest = numbers.length - MAX_PERIODIC_ISSUES;
   return (
     <span className={list.ink}>
-      이슈 <span className="data">{numbers.slice(0, MAX_PERIODIC_ISSUES).map((number) => `#${number}`).join(", ")}</span>
-      {rest > 0 ? <> 외 <span className="data">{rest}</span>개</> : null}
+      이슈{" "}
+      <span className="data">
+        {numbers
+          .slice(0, MAX_PERIODIC_ISSUES)
+          .map((number) => `#${number}`)
+          .join(", ")}
+      </span>
+      {rest > 0 ? (
+        <>
+          {" "}
+          외 <span className="data">{rest}</span>개
+        </>
+      ) : null}
     </span>
   );
 }

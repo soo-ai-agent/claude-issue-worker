@@ -1,10 +1,20 @@
 import { FieldKind } from "@/features/settings/types/field-kind";
 import type { SettingField } from "@/features/settings/types/setting-field";
 import type { SettingGroup } from "@/features/settings/types/setting-group";
-import { checkNonNegativeNumber, checkPositiveInteger, checkRatio, checkTimeZone } from "@/features/settings/utils/setting-checks";
+import {
+  checkNonNegativeNumber,
+  checkPositiveInteger,
+  checkRatio,
+  checkTimeZone,
+} from "@/features/settings/utils/setting-checks";
 
-function makeModelOptions(defaultModel: string): ([string, string])[] {
-  return [["", `${defaultModel} (기본)`], ["opus", "opus"], ["sonnet", "sonnet"], ["haiku", "haiku"]];
+function makeModelOptions(defaultModel: string): [string, string][] {
+  return [
+    ["", `${defaultModel} (기본)`],
+    ["opus", "opus"],
+    ["sonnet", "sonnet"],
+    ["haiku", "haiku"],
+  ];
 }
 
 const BEFORE_PR_FIELDS: SettingField[] = [

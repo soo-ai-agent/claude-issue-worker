@@ -30,10 +30,17 @@ export function TestsOverview() {
   return (
     <div className={styles.page}>
       <RefetchFailure isRefetchError={overview.isRefetchError} />
-      <TestsHeadline running={overview.summary.running[0] ?? null} last={overview.summary.lastFinished} />
+      <TestsHeadline
+        running={overview.summary.running[0] ?? null}
+        last={overview.summary.lastFinished}
+      />
       <Section
         title="판정 모음"
-        description={<>최근 끝난 실행 <span className="data">{overview.summary.finishedCount}</span>번</>}
+        description={
+          <>
+            최근 끝난 실행 <span className="data">{overview.summary.finishedCount}</span>번
+          </>
+        }
         card={false}
         actions={<Link to={`${TESTS_PATH}/runs`}>실행 기록 보기</Link>}
       >
@@ -47,16 +54,28 @@ export function TestsOverview() {
           ))}
           <div className={styles.stat}>
             <span>통과율</span>
-            <strong>{overview.summary.passPercent === null ? <NoValue /> : `${overview.summary.passPercent}%`}</strong>
+            <strong>
+              {overview.summary.passPercent === null ? (
+                <NoValue />
+              ) : (
+                `${overview.summary.passPercent}%`
+              )}
+            </strong>
             <small>판정이 난 실행 가운데 통과한 비율</small>
           </div>
         </div>
       </Section>
 
       <Section title="지금 도는 테스트">
-        {overview.summary.running.length === 0
-          ? <EmptyState compact title="지금 도는 테스트가 없어요." />
-          : <ul className={styles.list}>{overview.summary.running.map((row) => <RunningTest key={row.run.id} row={row} now={overview.now} />)}</ul>}
+        {overview.summary.running.length === 0 ? (
+          <EmptyState compact title="지금 도는 테스트가 없어요." />
+        ) : (
+          <ul className={styles.list}>
+            {overview.summary.running.map((row) => (
+              <RunningTest key={row.run.id} row={row} now={overview.now} />
+            ))}
+          </ul>
+        )}
       </Section>
 
       <Section

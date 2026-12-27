@@ -7,7 +7,9 @@ export function RelayRound({ round }: { round: RelayRoundView }) {
     <div className={styles.round}>
       <h4>{round.round}회차</h4>
       <ol className={styles.relay}>
-        {round.cards.map((item) => <RelayCardItem key={item.card.role} item={item} round={round.round} />)}
+        {round.cards.map((item) => (
+          <RelayCardItem key={item.card.role} item={item} round={round.round} />
+        ))}
       </ol>
     </div>
   );

@@ -22,7 +22,11 @@ export function getColumnLabel(column: MatrixColumn): string {
   return column.kind === ColumnKind.AXIS ? getCriterionLabel(column.name) : column.name;
 }
 
-export function makeCellDetailText(column: MatrixColumn, value: number | null, runs: number): string {
+export function makeCellDetailText(
+  column: MatrixColumn,
+  value: number | null,
+  runs: number,
+): string {
   if (value === null) {
     return "없음";
   }

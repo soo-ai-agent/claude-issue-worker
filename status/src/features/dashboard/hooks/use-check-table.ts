@@ -15,5 +15,8 @@ export function useCheckTable(sha: string): CheckTableView {
   if (checksQuery.isLoadingError) {
     return { status: "error", error: checksQuery.error };
   }
-  return { status: "success", rows: checksQuery.data.map((check): CheckRow => ({ check, status: getRunStatus(check) })) };
+  return {
+    status: "success",
+    rows: checksQuery.data.map((check): CheckRow => ({ check, status: getRunStatus(check) })),
+  };
 }

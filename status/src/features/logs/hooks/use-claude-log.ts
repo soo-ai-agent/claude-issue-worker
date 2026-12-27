@@ -3,9 +3,7 @@ import { getLogFilePath } from "@/lib/github/logs";
 import type { LogFile } from "@/types/log-file";
 
 export type ClaudeLogView =
-  | { status: "pending" }
-  | { status: "error"; error: Error }
-  | { status: "success"; text: string };
+  { status: "pending" } | { status: "error"; error: Error } | { status: "success"; text: string };
 
 export function useClaudeLog(file: LogFile): ClaudeLogView {
   const textQuery = useGetLogText(getLogFilePath(file, "jsonl"));

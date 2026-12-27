@@ -17,28 +17,53 @@ export function makeHomeHeadline(cards: IssueCard[], isAutomationOn: boolean | n
     return {
       tone: StatusTone.IDLE,
       label: "꺼짐",
-      text: queuedCount === 0 ? "자동화가 꺼져 있어요." : `자동화가 꺼져 있어 대기 중인 이슈 ${queuedCount}개를 맡지 않아요.`,
+      text:
+        queuedCount === 0
+          ? "자동화가 꺼져 있어요."
+          : `자동화가 꺼져 있어 대기 중인 이슈 ${queuedCount}개를 맡지 않아요.`,
     };
   }
   if (open.some((card) => card.state.progress === Progress.LIMITED)) {
-    return { tone: StatusTone.WAITING, label: "한도 대기", text: "사용량 한도에 걸려 쉬고 있어요. 한도가 풀리면 스스로 이어서 해요." };
+    return {
+      tone: StatusTone.WAITING,
+      label: "한도 대기",
+      text: "사용량 한도에 걸려 쉬고 있어요. 한도가 풀리면 스스로 이어서 해요.",
+    };
   }
-  const needsPersonCount = open.filter((card) => card.state.progress === Progress.NEEDS_PERSON).length;
+  const needsPersonCount = open.filter(
+    (card) => card.state.progress === Progress.NEEDS_PERSON,
+  ).length;
   if (needsPersonCount > 0) {
-    return { tone: StatusTone.FAILED, label: "사람 확인", text: `사람 확인이 필요한 이슈가 ${needsPersonCount}개 있어요.` };
+    return {
+      tone: StatusTone.FAILED,
+      label: "사람 확인",
+      text: `사람 확인이 필요한 이슈가 ${needsPersonCount}개 있어요.`,
+    };
   }
   const running = open.find((card) => card.state.progress === Progress.RUNNING) ?? null;
   if (running !== null) {
-    return { tone: StatusTone.RUNNING, label: "도는 중", text: `#${running.issue.number} 이슈에서 ${MODULE_TEXT[running.state.stage]} 실행이 돌고 있어요.` };
+    return {
+      tone: StatusTone.RUNNING,
+      label: "도는 중",
+      text: `#${running.issue.number} 이슈에서 ${MODULE_TEXT[running.state.stage]} 실행이 돌고 있어요.`,
+    };
   }
   if (open.some((card) => card.state.stage === Stage.MERGE)) {
     return { tone: StatusTone.WAITING, label: "병합 대기", text: "통과한 PR 이 병합을 기다려요." };
   }
   if (queuedCount > 0) {
-    return { tone: StatusTone.WAITING, label: "대기", text: `대기 중인 이슈 ${queuedCount}개가 착수를 기다려요.` };
+    return {
+      tone: StatusTone.WAITING,
+      label: "대기",
+      text: `대기 중인 이슈 ${queuedCount}개가 착수를 기다려요.`,
+    };
   }
   if (open.length > 0) {
     return { tone: StatusTone.WAITING, label: "기다림", text: "다음 실행을 기다려요." };
   }
-  return { tone: StatusTone.OK, label: "쉬는 중", text: "맡은 일을 모두 마쳤어요. 새 이슈를 맡겨 보세요." };
+  return {
+    tone: StatusTone.OK,
+    label: "쉬는 중",
+    text: "맡은 일을 모두 마쳤어요. 새 이슈를 맡겨 보세요.",
+  };
 }

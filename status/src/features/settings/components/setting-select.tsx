@@ -17,9 +17,20 @@ export function SettingSelect({ field, id, value, describedBy, onChange }: Setti
   const options: SelectOption[] = field.options ?? [];
   const isKnown = options.some(([optionValue]) => optionValue === value);
   return (
-    <select className={styles.select} id={id} aria-describedby={describedBy} disabled={field.disabled} value={value} onChange={onChange}>
+    <select
+      className={styles.select}
+      id={id}
+      aria-describedby={describedBy}
+      disabled={field.disabled}
+      value={value}
+      onChange={onChange}
+    >
       {isKnown ? null : <option value={value}>{value} (파일에 적힌 값)</option>}
-      {options.map(([optionValue, text]) => <option key={optionValue} value={optionValue}>{text}</option>)}
+      {options.map(([optionValue, text]) => (
+        <option key={optionValue} value={optionValue}>
+          {text}
+        </option>
+      ))}
     </select>
   );
 }

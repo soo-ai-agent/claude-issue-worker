@@ -11,9 +11,13 @@ export function RoleHandoff({ handoff }: { handoff: Handoff }) {
       <CodeText text={handoff.when} />
       <span aria-hidden="true">→</span>
       <span className="sr-only">붙는 라벨:</span>
-      {handoff.labels.length === 0
-        ? <span className={styles.none}>라벨 없음</span>
-        : handoff.labels.map((label) => <StatusBadge key={label} tone={TONE_BY_LABEL[label]} label={label} />)}
+      {handoff.labels.length === 0 ? (
+        <span className={styles.none}>라벨 없음</span>
+      ) : (
+        handoff.labels.map((label) => (
+          <StatusBadge key={label} tone={TONE_BY_LABEL[label]} label={label} />
+        ))
+      )}
       <span aria-hidden="true">→</span>
       <span className="sr-only">다음:</span>
       <strong>{getRoleName(handoff.nextRole)}</strong>

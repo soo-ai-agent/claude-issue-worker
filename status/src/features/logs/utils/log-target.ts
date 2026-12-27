@@ -12,7 +12,9 @@ export function parseRunTarget(title: string): LogRowTarget | null {
 }
 
 export function getTargetKey(target: LogRowTarget): string {
-  return target.kind === "workspace" ? `workspace:${target.name}` : `${target.kind}#${target.number}`;
+  return target.kind === "workspace"
+    ? `workspace:${target.name}`
+    : `${target.kind}#${target.number}`;
 }
 
 export function getTargetLabel(target: LogRowTarget): string {

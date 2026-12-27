@@ -17,7 +17,9 @@ export function useFileDraft(threadId: string): UseMutationResult<Issue, Error, 
     } catch {
       return;
     }
-    await queryClient.invalidateQueries({ queryKey: threadsOptions(ISSUE_DRAFT_WORKSPACE).queryKey });
+    await queryClient.invalidateQueries({
+      queryKey: threadsOptions(ISSUE_DRAFT_WORKSPACE).queryKey,
+    });
   }
 
   async function reloadBoard(issue: Issue) {

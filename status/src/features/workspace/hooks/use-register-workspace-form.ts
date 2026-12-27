@@ -15,7 +15,11 @@ export interface RegisterWorkspaceForm {
   submit: (event: FormEvent<HTMLFormElement>) => void;
 }
 
-export function useRegisterWorkspaceForm(defaultBranch: string, baseBranch: string, change: ChangeWorkspaces): RegisterWorkspaceForm {
+export function useRegisterWorkspaceForm(
+  defaultBranch: string,
+  baseBranch: string,
+  change: ChangeWorkspaces,
+): RegisterWorkspaceForm {
   const [name, setName] = useState("");
   const [branch, setBranch] = useState("");
   const [folder, setFolder] = useState("");
@@ -35,5 +39,14 @@ export function useRegisterWorkspaceForm(defaultBranch: string, baseBranch: stri
     }
   }
 
-  return { name, branch, folder, changeName: setName, changeBranch: setBranch, changeFolder: setFolder, problem, submit };
+  return {
+    name,
+    branch,
+    folder,
+    changeName: setName,
+    changeBranch: setBranch,
+    changeFolder: setFolder,
+    problem,
+    submit,
+  };
 }

@@ -4,7 +4,19 @@ import type { Comment } from "@/types/github/comment";
 export const TEST_COMMENT_START = "## 🧪 Claude 테스트";
 
 const ENGINE_COMMENT_STARTS = [
-  "📝", "📋", "🧭", "📡", "🤖", "❓", "## 🧪", "## 🔍", "⚠️", "⏸", "▶️", "## 🛠", "## 🚦",
+  "📝",
+  "📋",
+  "🧭",
+  "📡",
+  "🤖",
+  "❓",
+  "## 🧪",
+  "## 🔍",
+  "⚠️",
+  "⏸",
+  "▶️",
+  "## 🛠",
+  "## 🚦",
 ];
 const DISPATCH_COMMENT_STARTS = ["🤖 착수", "❓"];
 
@@ -14,7 +26,8 @@ export function isPersonComment(comment: Comment): boolean {
 
 export function hasPersonReply(comments: Comment[]): boolean {
   const lastDispatchIndex = comments.findLastIndex((comment) =>
-    DISPATCH_COMMENT_STARTS.some((start) => comment.body.startsWith(start)));
+    DISPATCH_COMMENT_STARTS.some((start) => comment.body.startsWith(start)),
+  );
   return comments.slice(lastDispatchIndex + 1).some(isPersonComment);
 }
 

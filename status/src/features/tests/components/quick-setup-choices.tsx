@@ -23,9 +23,11 @@ export function QuickSetupChoices({ groupName, advice, pickedId, onPick }: Quick
           {option.label}
         </label>
       ))}
-      {advice.project === null
-        ? <p className={styles.note}>잘 모르겠으면 이 저장소를 만든 사람에게 무엇으로 만들었는지 물어보세요.</p>
-        : null}
+      {advice.project === null ? (
+        <p className={styles.note}>
+          잘 모르겠으면 이 저장소를 만든 사람에게 무엇으로 만들었는지 물어보세요.
+        </p>
+      ) : null}
     </fieldset>
   );
 }

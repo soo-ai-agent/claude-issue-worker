@@ -16,5 +16,11 @@ function renderImpact(pullRequestNumber: number, headSha: string, isOpen: boolea
 
 export function IssuePullRequestRoute() {
   const params = useParams();
-  return <IssuePullRequest issueNumber={Number(params.issueNumber)} renderUncheckedNotice={renderUncheckedNotice} renderImpact={renderImpact} />;
+  return (
+    <IssuePullRequest
+      issueNumber={Number(params.issueNumber)}
+      renderUncheckedNotice={renderUncheckedNotice}
+      renderImpact={renderImpact}
+    />
+  );
 }

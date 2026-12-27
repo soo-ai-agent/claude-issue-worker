@@ -20,7 +20,10 @@ function getRingRadius(dotCount: number, minRadius: number): number {
 }
 
 function makeEvenAngles(count: number): number[] {
-  return Array.from({ length: count }, (_, index) => (FULL_CIRCLE * (index + 0.5)) / count + TOP_ANGLE);
+  return Array.from(
+    { length: count },
+    (_, index) => (FULL_CIRCLE * (index + 0.5)) / count + TOP_ANGLE,
+  );
 }
 
 export function moveAnglesApart(wantedAngles: number[], minGap: number): number[] {
@@ -38,7 +41,11 @@ export function moveAnglesApart(wantedAngles: number[], minGap: number): number[
   return angles;
 }
 
-function makeAnglesNearVia(files: SpreadFile[], angleByPath: Map<string, number>, minGap: number): number[] {
+function makeAnglesNearVia(
+  files: SpreadFile[],
+  angleByPath: Map<string, number>,
+  minGap: number,
+): number[] {
   const wantedAngles = files.map((file, index) => {
     const isSibling = (other: SpreadFile): boolean => other.via === file.via;
     const middleIndex = (files.findIndex(isSibling) + files.findLastIndex(isSibling)) / 2;
@@ -48,7 +55,9 @@ function makeAnglesNearVia(files: SpreadFile[], angleByPath: Map<string, number>
 }
 
 function sortByViaAngle(files: SpreadFile[], angleByPath: Map<string, number>): SpreadFile[] {
-  return files.toSorted((left, right) => (angleByPath.get(left.via) ?? 0) - (angleByPath.get(right.via) ?? 0));
+  return files.toSorted(
+    (left, right) => (angleByPath.get(left.via) ?? 0) - (angleByPath.get(right.via) ?? 0),
+  );
 }
 
 function makeRingLines(files: SpreadFile[], dots: RingDot[]): RingLine[] {
@@ -56,7 +65,9 @@ function makeRingLines(files: SpreadFile[], dots: RingDot[]): RingLine[] {
   return files.flatMap((file): RingLine[] => {
     const from = dotByPath.get(file.via);
     const to = dotByPath.get(file.path);
-    return from === undefined || to === undefined ? [] : [{ from: file.via, to: file.path, x1: from.x, y1: from.y, x2: to.x, y2: to.y }];
+    return from === undefined || to === undefined
+      ? []
+      : [{ from: file.via, to: file.path, x1: from.x, y1: from.y, x2: to.x, y2: to.y }];
   });
 }
 
@@ -78,7 +89,13 @@ export function layoutRings(spread: Spread, maxDots: number): RingLayout {
     files.forEach((file, index) => {
       const angle = angles[index];
       angleByPath.set(file.path, angle);
-      dots.push({ path: file.path, hop: ring.hop, test: file.test, x: ring.radius * Math.cos(angle), y: ring.radius * Math.sin(angle) });
+      dots.push({
+        path: file.path,
+        hop: ring.hop,
+        test: file.test,
+        x: ring.radius * Math.cos(angle),
+        y: ring.radius * Math.sin(angle),
+      });
     });
   }
 
@@ -93,7 +110,10 @@ export function layoutRings(spread: Spread, maxDots: number): RingLayout {
     }
     radius = getRingRadius(files.length, radius + RING_STEP);
     const ring: Ring = { hop, radius };
-    const angles = hop === 1 ? makeEvenAngles(files.length) : makeAnglesNearVia(files, angleByPath, DOT_SPACING / radius);
+    const angles =
+      hop === 1
+        ? makeEvenAngles(files.length)
+        : makeAnglesNearVia(files, angleByPath, DOT_SPACING / radius);
     placeRing(files, ring, angles);
     rings.push(ring);
   }

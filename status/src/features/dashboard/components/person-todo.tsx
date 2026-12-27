@@ -18,14 +18,25 @@ export interface PersonTodoProps {
   children?: ReactNode;
 }
 
-function makeWhyView(reason: PersonReason | null, reasonComment: Comment | null | undefined, issueNumber: number) {
+function makeWhyView(
+  reason: PersonReason | null,
+  reasonComment: Comment | null | undefined,
+  issueNumber: number,
+) {
   if (reason !== null) {
     return <PersonWhyView reason={reason} issueNumber={issueNumber} />;
   }
   return reasonComment == null ? null : <CommentCard comment={reasonComment} />;
 }
 
-export function PersonTodo({ guide, issueNumber, head, reason, reasonComment, children }: PersonTodoProps) {
+export function PersonTodo({
+  guide,
+  issueNumber,
+  head,
+  reason,
+  reasonComment,
+  children,
+}: PersonTodoProps) {
   const links = makePersonLinks(guide.actions, issueNumber, reasonComment);
   const why = makeWhyView(reason, reasonComment, issueNumber);
   return (
@@ -43,12 +54,22 @@ export function PersonTodo({ guide, issueNumber, head, reason, reasonComment, ch
       )}
       <div className={styles.row}>
         <span className={styles.label}>할 일</span>
-        <ol className={styles.steps}>{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+        <ol className={styles.steps}>
+          {guide.steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
       </div>
       {links.length === 0 && children == null ? null : (
         <div className={styles.actions}>
           {links.map((link, index) => (
-            <Link key={link.label} className="button" data-variant={index === 0 ? "primary" : undefined} to={link.path} state={link.state ?? undefined}>
+            <Link
+              key={link.label}
+              className="button"
+              data-variant={index === 0 ? "primary" : undefined}
+              to={link.path}
+              state={link.state ?? undefined}
+            >
               {link.label}
             </Link>
           ))}

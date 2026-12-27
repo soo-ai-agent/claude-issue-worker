@@ -38,30 +38,44 @@ export function AutomationPanel() {
   return (
     <section>
       <PageHeader title="자동화">
-        {view.isAutomationOn
-          ? <Button data-variant="danger" disabled={isChanging} onClick={openConfirm}>{view.isDisabling ? "끄는 중…" : "자동화 끄기"}</Button>
-          : <Button data-variant="primary" disabled={isChanging} onClick={view.enable}>{view.isEnabling ? "켜는 중…" : "자동화 켜기"}</Button>}
+        {view.isAutomationOn ? (
+          <Button data-variant="danger" disabled={isChanging} onClick={openConfirm}>
+            {view.isDisabling ? "끄는 중…" : "자동화 끄기"}
+          </Button>
+        ) : (
+          <Button data-variant="primary" disabled={isChanging} onClick={view.enable}>
+            {view.isEnabling ? "켜는 중…" : "자동화 켜기"}
+          </Button>
+        )}
       </PageHeader>
       {view.enableError === null ? null : <QueryErrorNotice error={view.enableError} />}
       {view.disableError === null ? null : <QueryErrorNotice error={view.disableError} />}
       <RefetchFailure isRefetchError={view.isRefetchError} />
       <Section title="지금 상태">
         <p className={styles.statusText}>
-          {view.isAutomationOn
-            ? <StatusBadge tone={StatusTone.OK} label="켜져 있어요" />
-            : <StatusBadge tone={StatusTone.IDLE} label="꺼져 있어요" />}
+          {view.isAutomationOn ? (
+            <StatusBadge tone={StatusTone.OK} label="켜져 있어요" />
+          ) : (
+            <StatusBadge tone={StatusTone.IDLE} label="꺼져 있어요" />
+          )}
           <span>
             {view.isAutomationOn
               ? "10분마다 맡길 이슈를 찾고, 멈춘 일을 이어 가요."
               : "켜기 전까지 새 이슈를 맡지 않아요."}
           </span>
         </p>
-        <p className={styles.more}><Link to={ISSUES_FLOW_PATH}>단계별 흐름 보기</Link></p>
+        <p className={styles.more}>
+          <Link to={ISSUES_FLOW_PATH}>단계별 흐름 보기</Link>
+        </p>
       </Section>
       <DispatchRuns runs={view.dispatchRuns} />
-      {isConfirming
-        ? <DisableAutomationDialog isDisabling={view.isDisabling} onConfirm={() => view.disable(closeConfirm)} onClose={closeConfirm} />
-        : null}
+      {isConfirming ? (
+        <DisableAutomationDialog
+          isDisabling={view.isDisabling}
+          onConfirm={() => view.disable(closeConfirm)}
+          onClose={closeConfirm}
+        />
+      ) : null}
     </section>
   );
 }

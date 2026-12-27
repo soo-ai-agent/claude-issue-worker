@@ -5,7 +5,10 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownFile } from "@/components/ui/markdown-file";
 import { Section } from "@/components/ui/section";
-import { type SkillDocumentView, useSkillDocument } from "@/features/skills/hooks/use-skill-document";
+import {
+  type SkillDocumentView,
+  useSkillDocument,
+} from "@/features/skills/hooks/use-skill-document";
 import styles from "./skill-document.module.css";
 
 interface SkillDocumentProps {
@@ -17,7 +20,15 @@ interface SkillDocumentProps {
   editPath?: string;
 }
 
-function SkillDocumentBody({ view, title, editPath }: { view: SkillDocumentView; title: string; editPath: string | undefined }) {
+function SkillDocumentBody({
+  view,
+  title,
+  editPath,
+}: {
+  view: SkillDocumentView;
+  title: string;
+  editPath: string | undefined;
+}) {
   if (view.status === "pending") {
     return <QueryLoading />;
   }
@@ -31,13 +42,28 @@ function SkillDocumentBody({ view, title, editPath }: { view: SkillDocumentView;
     <EmptyState
       compact
       title={view.status === "missing" ? `${title} 파일이 없어요.` : `${title} 파일이 비어 있어요.`}
-      description={editPath === undefined ? "스킬 저장소에서 이 파일을 채우면 여기에 보여요." : undefined}
-      action={editPath === undefined ? undefined : <Link className="button" to={editPath}>고치기</Link>}
+      description={
+        editPath === undefined ? "스킬 저장소에서 이 파일을 채우면 여기에 보여요." : undefined
+      }
+      action={
+        editPath === undefined ? undefined : (
+          <Link className="button" to={editPath}>
+            고치기
+          </Link>
+        )
+      }
     />
   );
 }
 
-export function SkillDocument({ repo, readRef, path, title, description, editPath }: SkillDocumentProps) {
+export function SkillDocument({
+  repo,
+  readRef,
+  path,
+  title,
+  description,
+  editPath,
+}: SkillDocumentProps) {
   const view = useSkillDocument(repo, readRef, path);
   return (
     <Section title={title} description={description}>

@@ -14,25 +14,25 @@ export type TestRunsView =
   | { status: "error"; error: Error }
   | { status: "absent" }
   | {
-    status: "success";
-    rows: TestRow[];
-    isRefetchError: boolean;
-    now: number;
-    isChanging: boolean;
-    rerunDoneName: string | null;
-    rerunError: Error | null;
-    cancelError: Error | null;
-    rerunning: TestRow | null;
-    cancelling: TestRow | null;
-    isRerunPending: boolean;
-    isCancelPending: boolean;
-    askRerun: (runId: number) => void;
-    askCancel: (runId: number) => void;
-    closeRerun: () => void;
-    closeCancel: () => void;
-    confirmRerun: () => void;
-    confirmCancel: () => void;
-  };
+      status: "success";
+      rows: TestRow[];
+      isRefetchError: boolean;
+      now: number;
+      isChanging: boolean;
+      rerunDoneName: string | null;
+      rerunError: Error | null;
+      cancelError: Error | null;
+      rerunning: TestRow | null;
+      cancelling: TestRow | null;
+      isRerunPending: boolean;
+      isCancelPending: boolean;
+      askRerun: (runId: number) => void;
+      askCancel: (runId: number) => void;
+      closeRerun: () => void;
+      closeCancel: () => void;
+      confirmRerun: () => void;
+      confirmCancel: () => void;
+    };
 
 function findRow(rows: TestRow[], runId: number | null): TestRow | null {
   return rows.find((row) => row.run.id === runId) ?? null;
@@ -52,8 +52,14 @@ export function useTestRuns(): TestRunsView {
     void queryClient.invalidateQueries({ queryKey: testRunsOptions().queryKey });
   }
 
-  const rerun = useMutation({ mutationFn: (row: TestRow) => rerunRun(row.run.id), onSettled: reloadRuns });
-  const cancel = useMutation({ mutationFn: (row: TestRow) => cancelRun(row.run.id), onSettled: reloadRuns });
+  const rerun = useMutation({
+    mutationFn: (row: TestRow) => rerunRun(row.run.id),
+    onSettled: reloadRuns,
+  });
+  const cancel = useMutation({
+    mutationFn: (row: TestRow) => cancelRun(row.run.id),
+    onSettled: reloadRuns,
+  });
 
   function closeRerun() {
     setRerunningId(null);

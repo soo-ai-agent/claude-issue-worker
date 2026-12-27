@@ -34,15 +34,23 @@ export function FileList(props: FileListProps) {
   }, [props.pathParam, props.isOnlyChanged, props.isFolded]);
 
   return (
-    <nav ref={listRef} id="files-list" className={styles.tree} data-short={props.isOnlyChanged ? "" : undefined} aria-label="파일 목록">
-      {props.changedPaths.size === 0
-        ? null
-        : (
-          <label className={styles.filter}>
-            <input type="checkbox" checked={props.isOnlyChanged} onChange={(event) => props.onShowAll(!event.target.checked)} />
-            바뀐 파일만 보기 <span className="data">({props.changedPaths.size}개)</span>
-          </label>
-        )}
+    <nav
+      ref={listRef}
+      id="files-list"
+      className={styles.tree}
+      data-short={props.isOnlyChanged ? "" : undefined}
+      aria-label="파일 목록"
+    >
+      {props.changedPaths.size === 0 ? null : (
+        <label className={styles.filter}>
+          <input
+            type="checkbox"
+            checked={props.isOnlyChanged}
+            onChange={(event) => props.onShowAll(!event.target.checked)}
+          />
+          바뀐 파일만 보기 <span className="data">({props.changedPaths.size}개)</span>
+        </label>
+      )}
       {props.renderTree({
         entries: props.entries,
         selectedPath: props.selectedPath,

@@ -9,17 +9,17 @@ export type AutomationPanelView =
   | { status: "pending" }
   | { status: "error"; error: Error }
   | {
-    status: "success";
-    isRefetchError: boolean;
-    isAutomationOn: boolean;
-    dispatchRuns: WorkflowRun[];
-    isEnabling: boolean;
-    enableError: Error | null;
-    enable: () => void;
-    isDisabling: boolean;
-    disableError: Error | null;
-    disable: (onSettled: () => void) => void;
-  };
+      status: "success";
+      isRefetchError: boolean;
+      isAutomationOn: boolean;
+      dispatchRuns: WorkflowRun[];
+      isEnabling: boolean;
+      enableError: Error | null;
+      enable: () => void;
+      isDisabling: boolean;
+      disableError: Error | null;
+      disable: (onSettled: () => void) => void;
+    };
 
 function isDispatchRun(run: WorkflowRun): boolean {
   return run.path.endsWith("/claude-dispatch.yml");

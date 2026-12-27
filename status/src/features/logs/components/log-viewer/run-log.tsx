@@ -34,28 +34,58 @@ export function RunLog({ file }: { file: LogFile }) {
       title="실행 로그"
       hideTitle
       card={false}
-      actions={(
+      actions={
         <>
-          <a className="button" href={`${getRunUrl(file.runId)}/attempts/${file.attempt}`} target="_blank" rel="noopener noreferrer">GitHub 에서 보기<span className="sr-only"> (새 탭)</span></a>
-          <LogDownloadButton name={`${file.role}-${file.runId}-${file.attempt}.log`} text={log.text} />
+          <a
+            className="button"
+            href={`${getRunUrl(file.runId)}/attempts/${file.attempt}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub 에서 보기<span className="sr-only"> (새 탭)</span>
+          </a>
+          <LogDownloadButton
+            name={`${file.role}-${file.runId}-${file.attempt}.log`}
+            text={log.text}
+          />
         </>
-      )}
+      }
     >
-      <RunLogTools log={log} wrap={wrap} allOpen={allOpen} onWrapChange={setWrap} onToggleAllOpen={toggleAllOpen} />
-      {log.shownCount === 0
-        ? <EmptyState compact title="맞는 줄이 없어요." description="찾을 말을 바꾸거나 「오류만 보기」를 꺼 보세요." />
-        : (
-          <div className={styles.lines} data-wrap={wrap ? "true" : undefined} data-split={log.isFiltering ? undefined : "true"}>
-            {log.isFiltering
-              ? log.lines.map((line) => <LogLineRow key={line.number} line={line} />)
-              : log.sections.map((section) => (
-                <LogSectionBlock key={`${section.lines[0].number}-${allOpen}`} section={section} isOpen={allOpen} />
+      <RunLogTools
+        log={log}
+        wrap={wrap}
+        allOpen={allOpen}
+        onWrapChange={setWrap}
+        onToggleAllOpen={toggleAllOpen}
+      />
+      {log.shownCount === 0 ? (
+        <EmptyState
+          compact
+          title="맞는 줄이 없어요."
+          description="찾을 말을 바꾸거나 「오류만 보기」를 꺼 보세요."
+        />
+      ) : (
+        <div
+          className={styles.lines}
+          data-wrap={wrap ? "true" : undefined}
+          data-split={log.isFiltering ? undefined : "true"}
+        >
+          {log.isFiltering
+            ? log.lines.map((line) => <LogLineRow key={line.number} line={line} />)
+            : log.sections.map((section) => (
+                <LogSectionBlock
+                  key={`${section.lines[0].number}-${allOpen}`}
+                  section={section}
+                  isOpen={allOpen}
+                />
               ))}
-          </div>
-        )}
-      {log.isCut
-        ? <p className={styles.note}>마지막 {MAX_SHOWN_LINES}줄만 보여요. 앞부분은 찾기로 좁히거나 다운로드해서 보세요.</p>
-        : null}
+        </div>
+      )}
+      {log.isCut ? (
+        <p className={styles.note}>
+          마지막 {MAX_SHOWN_LINES}줄만 보여요. 앞부분은 찾기로 좁히거나 다운로드해서 보세요.
+        </p>
+      ) : null}
     </Section>
   );
 }

@@ -9,7 +9,7 @@ export interface SettingField {
   placeholder?: string;
   defaultValue?: string;
   unit?: string;
-  options?: ([string, string])[];
+  options?: [string, string][];
   disabled?: boolean;
   checkedValue?: string;
   uncheckedValue?: string;

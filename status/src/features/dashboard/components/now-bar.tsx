@@ -18,17 +18,24 @@ export function NowBar() {
         {view.lines.map((line) => (
           <li key={line.issueNumber ?? "idle"} className={styles.line}>
             <StatusBadge tone={line.tone} label={line.label} />
-            {line.issueNumber === null
-              ? (
-                <span>
-                  {line.text}
-                  {line.lastRunTexts === null ? null : <> 마지막 Claude 실행: <LastRunParts parts={line.lastRunTexts} /></>}
-                </span>
-              )
-              : <Link to={getIssuePath(line.issueNumber, "overview")}>{line.text}</Link>}
+            {line.issueNumber === null ? (
+              <span>
+                {line.text}
+                {line.lastRunTexts === null ? null : (
+                  <>
+                    {" "}
+                    마지막 Claude 실행: <LastRunParts parts={line.lastRunTexts} />
+                  </>
+                )}
+              </span>
+            ) : (
+              <Link to={getIssuePath(line.issueNumber, "overview")}>{line.text}</Link>
+            )}
           </li>
         ))}
-        {view.moreCount > 0 ? <li className={styles.more}>그 밖에 {view.moreCount}개 더 있어요.</li> : null}
+        {view.moreCount > 0 ? (
+          <li className={styles.more}>그 밖에 {view.moreCount}개 더 있어요.</li>
+        ) : null}
       </ul>
     </section>
   );

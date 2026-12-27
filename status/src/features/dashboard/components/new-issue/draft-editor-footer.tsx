@@ -18,26 +18,34 @@ function getCreateButtonHint(editor: DraftEditorView): string {
 }
 
 export function DraftEditorFooter({ editor }: { editor: DraftEditorView }) {
-  const canCreateIssue = editor.isReady && !editor.isBusy && !editor.isCreatingIssue && editor.createdIssue === null;
+  const canCreateIssue =
+    editor.isReady && !editor.isBusy && !editor.isCreatingIssue && editor.createdIssue === null;
   return (
     <>
       <footer className={styles.panelFoot}>
-        {editor.createdIssue === null
-          ? <span className={styles.hint}>{getCreateButtonHint(editor)}</span>
-          : (
-            <span className={styles.hint} role="status">
-              <Link to={getIssuePath(editor.createdIssue.number, "overview")}>#<span className="data">{editor.createdIssue.number}</span> 이슈</Link>를 만들었어요.
-            </span>
-          )}
-        <Link className="button" to={ISSUES_PATH}>취소</Link>
+        {editor.createdIssue === null ? (
+          <span className={styles.hint}>{getCreateButtonHint(editor)}</span>
+        ) : (
+          <span className={styles.hint} role="status">
+            <Link to={getIssuePath(editor.createdIssue.number, "overview")}>
+              #<span className="data">{editor.createdIssue.number}</span> 이슈
+            </Link>
+            를 만들었어요.
+          </span>
+        )}
+        <Link className="button" to={ISSUES_PATH}>
+          취소
+        </Link>
         <Button data-variant="primary" disabled={!canCreateIssue} onClick={editor.createIssue}>
           {editor.createdIssue === null ? "이슈로 맡기기" : "맡겼어요"}
         </Button>
       </footer>
       {editor.createError === null ? null : <QueryErrorNotice error={editor.createError} />}
-      {editor.createdIssue !== null && !hasClaudeLabel(editor.createdIssue)
-        ? <p role="alert">토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. Claude 가 이 이슈를 맡지 않아요.</p>
-        : null}
+      {editor.createdIssue !== null && !hasClaudeLabel(editor.createdIssue) ? (
+        <p role="alert">
+          토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. Claude 가 이 이슈를 맡지 않아요.
+        </p>
+      ) : null}
     </>
   );
 }

@@ -19,5 +19,12 @@ export function useStartTestForm(): StartTestFormView {
     start.mutate(Number(pr));
   }
 
-  return { pr, changePr: setPr, submit, isStarting: start.isPending, isStarted: start.isSuccess, error: start.error };
+  return {
+    pr,
+    changePr: setPr,
+    submit,
+    isStarting: start.isPending,
+    isStarted: start.isSuccess,
+    error: start.error,
+  };
 }

@@ -22,12 +22,18 @@ const logsQueryKeys = {
 
 const LOG_RUN_COUNT = 100;
 
-export function getLogFilePath(file: Pick<LogFile, "role" | "runId" | "attempt">, extension: "log" | "jsonl"): string {
+export function getLogFilePath(
+  file: Pick<LogFile, "role" | "runId" | "attempt">,
+  extension: "log" | "jsonl",
+): string {
   return `logs/${file.role}/${getRunKey(file)}.${extension}`;
 }
 
 async function fetchLogFiles(): Promise<LogList> {
-  const found = await getOrNull(api.get<CodeTree>(`/git/trees/${LOGS_BRANCH}?recursive=1`), [404, 409]);
+  const found = await getOrNull(
+    api.get<CodeTree>(`/git/trees/${LOGS_BRANCH}?recursive=1`),
+    [404, 409],
+  );
   if (found === null) {
     return { files: [], isCut: false };
   }
@@ -39,17 +45,27 @@ function fetchLogText(path: string): Promise<string> {
 }
 
 async function fetchLogRuns(): Promise<WorkflowRun[]> {
-  const requests = Object.values(EngineWorkflow)
-    .map((file) => fetchWorkflowRuns(file, LOG_RUN_COUNT));
+  const requests = Object.values(EngineWorkflow).map((file) =>
+    fetchWorkflowRuns(file, LOG_RUN_COUNT),
+  );
   return (await Promise.all(requests)).flat();
 }
 
 export function logFilesOptions() {
-  return queryOptions({ queryKey: logsQueryKeys.list, queryFn: fetchLogFiles, staleTime: STALE_MS.logs, refetchInterval: STALE_MS.logs });
+  return queryOptions({
+    queryKey: logsQueryKeys.list,
+    queryFn: fetchLogFiles,
+    staleTime: STALE_MS.logs,
+    refetchInterval: STALE_MS.logs,
+  });
 }
 
 export function logTextOptions(path: string) {
-  return queryOptions({ queryKey: logsQueryKeys.text(path), queryFn: () => fetchLogText(path), staleTime: Infinity });
+  return queryOptions({
+    queryKey: logsQueryKeys.text(path),
+    queryFn: () => fetchLogText(path),
+    staleTime: Infinity,
+  });
 }
 
 export function logRunsOptions() {
@@ -58,6 +74,8 @@ export function logRunsOptions() {
     queryFn: fetchLogRuns,
     staleTime: STALE_MS.logs,
     refetchInterval: (query) =>
-      (query.state.data ?? []).some((run) => run.status !== "completed") ? RELOAD_INTERVAL_MS : STALE_MS.logs,
+      (query.state.data ?? []).some((run) => run.status !== "completed")
+        ? RELOAD_INTERVAL_MS
+        : STALE_MS.logs,
   });
 }

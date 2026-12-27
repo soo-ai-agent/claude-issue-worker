@@ -17,10 +17,19 @@ export interface SkillsVersionCardView {
   upgrade: (onSettled: () => void) => void;
 }
 
-export function useSkillsVersionCard(repo: string, pinnedRef: string, skillsRepository: SkillsRepository): SkillsVersionCardView {
+export function useSkillsVersionCard(
+  repo: string,
+  pinnedRef: string,
+  skillsRepository: SkillsRepository,
+): SkillsVersionCardView {
   const save = useChangeSettings();
   const versionsQuery = useGetSkillsVersions(repo);
-  const kind = getVersionKind(pinnedRef, skillsRepository.repository.default_branch, versionsQuery.data?.branches ?? [], versionsQuery.data?.tags ?? []);
+  const kind = getVersionKind(
+    pinnedRef,
+    skillsRepository.repository.default_branch,
+    versionsQuery.data?.branches ?? [],
+    versionsQuery.data?.tags ?? [],
+  );
   const followsDefault = kind === VersionKind.DEFAULT;
   const isLatest = followsDefault || pinnedRef === skillsRepository.headSha;
   const isKindUnknown = kind === VersionKind.CUSTOM && versionsQuery.isPending;
@@ -34,7 +43,11 @@ export function useSkillsVersionCard(repo: string, pinnedRef: string, skillsRepo
     followsDefault,
     followsOther: kind === VersionKind.BRANCH,
     isLatest,
-    canUpgrade: (!isLatest || followsDefault) && skillsRepository.headSha !== "" && !save.isPending && !isKindUnknown,
+    canUpgrade:
+      (!isLatest || followsDefault) &&
+      skillsRepository.headSha !== "" &&
+      !save.isPending &&
+      !isKindUnknown,
     isSaving: save.isPending,
     isSaved: save.isSuccess,
     saveError: save.error,

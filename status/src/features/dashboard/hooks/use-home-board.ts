@@ -15,17 +15,17 @@ export type HomeBoardView =
   | { status: "pending" }
   | { status: "error"; error: Error }
   | {
-    status: "success";
-    isRefetchError: boolean;
-    headline: HomeHeadline;
-    lastRunParts: string[] | null;
-    isAutomationOn: boolean | null;
-    todos: PersonTodoItem[];
-    stageCounts: StageCount[];
-    activeCards: IssueCard[];
-    waitingCards: IssueCard[];
-    doneCards: IssueCard[];
-  };
+      status: "success";
+      isRefetchError: boolean;
+      headline: HomeHeadline;
+      lastRunParts: string[] | null;
+      isAutomationOn: boolean | null;
+      todos: PersonTodoItem[];
+      stageCounts: StageCount[];
+      activeCards: IssueCard[];
+      waitingCards: IssueCard[];
+      doneCards: IssueCard[];
+    };
 
 function filterCardsByStage(cards: IssueCard[], stages: Stage[]): IssueCard[] {
   return cards.filter((card) => stages.includes(card.state.stage));
@@ -43,14 +43,18 @@ export function useHomeBoard(): HomeBoardView {
   }
   const cards = makeIssueCards(boardQuery.data);
   const isAutomationOn = workflowQuery.isSuccess ? workflowQuery.data.state === "active" : null;
-  const idleLine = makeNowLines(cards, boardQuery.data.runs).find((line) => line.issueNumber === null) ?? null;
+  const idleLine =
+    makeNowLines(cards, boardQuery.data.runs).find((line) => line.issueNumber === null) ?? null;
   return {
     status: "success",
     isRefetchError: boardQuery.isRefetchError,
     headline: makeHomeHeadline(cards, isAutomationOn),
     lastRunParts: idleLine?.lastRunTexts ?? null,
     isAutomationOn,
-    todos: makePersonTodoItems(filterCardsByStage(cards, [Stage.PERSON, Stage.MERGE]), personGuides),
+    todos: makePersonTodoItems(
+      filterCardsByStage(cards, [Stage.PERSON, Stage.MERGE]),
+      personGuides,
+    ),
     stageCounts: countIssuesByStage(cards),
     activeCards: filterCardsByStage(cards, ACTIVE_STAGES),
     waitingCards: filterCardsByStage(cards, [Stage.QUEUE]),

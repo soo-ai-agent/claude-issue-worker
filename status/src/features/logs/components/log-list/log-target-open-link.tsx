@@ -8,7 +8,13 @@ import list from "./log-list.module.css";
 export function LogTargetOpenLink({ target }: { target: LogRowTarget }) {
   const label = `${getTargetLabel(target)} 열기`;
   const href = getTargetHref(target);
-  return href.inApp
-    ? <Link className={list.open} to={href.to} aria-label={label} title={label}>↗</Link>
-    : <a className={list.open} href={href.to} aria-label={label} title={label}>↗</a>;
+  return href.inApp ? (
+    <Link className={list.open} to={href.to} aria-label={label} title={label}>
+      ↗
+    </Link>
+  ) : (
+    <a className={list.open} href={href.to} aria-label={label} title={label}>
+      ↗
+    </a>
+  );
 }

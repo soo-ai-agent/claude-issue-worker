@@ -18,8 +18,8 @@ function makeCheckText(check: ConnectCheck, repo: string) {
     case "unreadable":
       return (
         <>
-          <span className="data">{repo}</span> 저장소를 읽지 못했어요. 없는 저장소이거나 지금 토큰이 볼 수 없어요.
-          다시 고르거나 아래에서 새로 만들 수 있어요.
+          <span className="data">{repo}</span> 저장소를 읽지 못했어요. 없는 저장소이거나 지금 토큰이
+          볼 수 없어요. 다시 고르거나 아래에서 새로 만들 수 있어요.
         </>
       );
     case "empty":
@@ -59,14 +59,16 @@ export function SkillsConnectCard({ values, save }: SkillsConnectCardProps) {
   return (
     <section className={styles.card}>
       <h3>연결</h3>
-      <p className={styles.intro}>
-        Claude 가 일할 때마다 이 저장소의 스킬을 함께 읽어요.
-      </p>
+      <p className={styles.intro}>Claude 가 일할 때마다 이 저장소의 스킬을 함께 읽어요.</p>
       <div className={pickerStyles.chosen}>
         <p className={pickerStyles.chosenName}>
-          {card.isOff
-            ? "아직 고른 스킬 저장소가 없어요."
-            : <>스킬 저장소 <strong className="data">{card.repo}</strong></>}
+          {card.isOff ? (
+            "아직 고른 스킬 저장소가 없어요."
+          ) : (
+            <>
+              스킬 저장소 <strong className="data">{card.repo}</strong>
+            </>
+          )}
         </p>
         <Button
           ref={card.findButtonRef}
@@ -78,24 +80,31 @@ export function SkillsConnectCard({ values, save }: SkillsConnectCardProps) {
         </Button>
         {card.isOff ? null : <Button onClick={() => card.pick("")}>연결 끊기</Button>}
       </div>
-      {card.isFinding ? <RepoPicker connected={card.savedRepo} onPick={card.pick} onClose={card.closeFinder} /> : null}
+      {card.isFinding ? (
+        <RepoPicker connected={card.savedRepo} onPick={card.pick} onClose={card.closeFinder} />
+      ) : null}
       {/* 알림 자리를 늘 그려 두고 글만 바꿔야 화면 낭독기가 빠짐없이 읽는다 */}
-      <p className={isWarning(card.check) ? styles.warning : pickerStyles.check} role="status">{makeCheckText(card.check, card.repo)}</p>
-      {card.isOff
-        ? null
-        : (
-          <SkillsRepositoryCheck
-            repo={card.repo}
-            gitRef={card.gitRef}
-            savedRef={card.savedRef}
-            onRefChange={card.changeRef}
-            groups={card.groups}
-            onGroupsChange={card.changeGroups}
-            onCreated={card.saveCreated}
-          />
-        )}
+      <p className={isWarning(card.check) ? styles.warning : pickerStyles.check} role="status">
+        {makeCheckText(card.check, card.repo)}
+      </p>
+      {card.isOff ? null : (
+        <SkillsRepositoryCheck
+          repo={card.repo}
+          gitRef={card.gitRef}
+          savedRef={card.savedRef}
+          onRefChange={card.changeRef}
+          groups={card.groups}
+          onGroupsChange={card.changeGroups}
+          onCreated={card.saveCreated}
+        />
+      )}
       <div className={`${styles.row} ${skillStyles.formActions}`}>
-        <span className={card.isHintUnsaved ? pickerStyles.unsaved : styles.description} role="status">{card.hint}</span>
+        <span
+          className={card.isHintUnsaved ? pickerStyles.unsaved : styles.description}
+          role="status"
+        >
+          {card.hint}
+        </span>
         <Button data-variant="primary" disabled={!card.canSave} onClick={card.submit}>
           저장
         </Button>

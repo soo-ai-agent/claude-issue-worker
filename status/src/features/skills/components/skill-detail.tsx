@@ -26,21 +26,23 @@ export function SkillDetail({ group, name }: { group: string; name: string }) {
           <Icon name={IconName.ARROW_LEFT} />
         </Link>
         <h2>{skill.name}</h2>
-        <span className={styles.group}>그룹 <code className="data">{skill.group}</code></span>
+        <span className={styles.group}>
+          그룹 <code className="data">{skill.group}</code>
+        </span>
       </div>
-      {editPath !== undefined
-        ? (
-          <div className={styles.actions}>
-            <Link className="button" to={editPath}>고치기</Link>
-            <SharedSkillDeleteButton repo={connected.repo} skill={skill} values={connected.values} />
-            <span className={styles.note}>고치거나 지우면 PR 로 올라가요.</span>
-          </div>
-        )
-        : (
-          <p className={styles.note}>
-            읽기 전용 토큰이라 고치거나 지울 수 없어요. <Link to={TOKEN_PATH}>토큰 바꾸기</Link>
-          </p>
-        )}
+      {editPath !== undefined ? (
+        <div className={styles.actions}>
+          <Link className="button" to={editPath}>
+            고치기
+          </Link>
+          <SharedSkillDeleteButton repo={connected.repo} skill={skill} values={connected.values} />
+          <span className={styles.note}>고치거나 지우면 PR 로 올라가요.</span>
+        </div>
+      ) : (
+        <p className={styles.note}>
+          읽기 전용 토큰이라 고치거나 지울 수 없어요. <Link to={TOKEN_PATH}>토큰 바꾸기</Link>
+        </p>
+      )}
       <div className={styles.documents}>
         <SkillDocument
           repo={connected.repo}

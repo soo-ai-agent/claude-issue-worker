@@ -12,7 +12,11 @@ export function IssueLayout() {
   const params = useParams();
   const tab = useLocation().pathname.split("/")[3];
   return (
-    <IssueFrame issueNumber={Number(params.issueNumber)} tab={tab} renderRerunChecks={renderRerunChecks}>
+    <IssueFrame
+      issueNumber={Number(params.issueNumber)}
+      tab={tab}
+      renderRerunChecks={renderRerunChecks}
+    >
       <Outlet />
     </IssueFrame>
   );

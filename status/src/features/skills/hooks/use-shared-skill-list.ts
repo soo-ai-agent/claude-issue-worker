@@ -25,7 +25,10 @@ export type SharedSkillListView = SkillsUnavailableView | SharedSkillListData;
 export function useSharedSkillList(): SharedSkillListView {
   const connection = useSkillsConnection();
   const skills = useConnectedSkills();
-  const addDirs = connection.settings.status === "success" ? connection.settings.data.CLAUDE_ADD_DIRS ?? "" : "";
+  const addDirs =
+    connection.settings.status === "success"
+      ? (connection.settings.data.CLAUDE_ADD_DIRS ?? "")
+      : "";
   const localQuery = useGetSkills(addDirs);
   const [filter, setFilter] = useState("");
 

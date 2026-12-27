@@ -53,7 +53,10 @@ function getSecondsAgo(time: string, now: number): number {
   return Math.max(0, Math.round((now - Date.parse(time)) / 1000));
 }
 
-export function useLiveActivity(comment: Comment | null, run: WorkflowRun | null): LiveActivityView {
+export function useLiveActivity(
+  comment: Comment | null,
+  run: WorkflowRun | null,
+): LiveActivityView {
   const isRunning = run !== null;
   const commentQuery = useGetComment(comment?.id, isRunning);
   const jobUrlQuery = useGetJobUrl(run?.id ?? null);
@@ -72,6 +75,6 @@ export function useLiveActivity(comment: Comment | null, run: WorkflowRun | null
     latestComment,
     lines: latestComment === null ? [] : makeLineViews(latestComment),
     secondsAgo: latestComment === null ? 0 : getSecondsAgo(latestComment.updated_at, now),
-    liveLogUrl: run === null ? null : jobUrlQuery.data ?? getRunUrl(run.id),
+    liveLogUrl: run === null ? null : (jobUrlQuery.data ?? getRunUrl(run.id)),
   };
 }

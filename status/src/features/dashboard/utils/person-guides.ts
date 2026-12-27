@@ -1,7 +1,11 @@
 import type { PersonTodoItem } from "@/features/dashboard/types/person-todo-item";
 import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import { PersonCause } from "@/features/dashboard/types/person-cause";
-import { type PersonGuideWithReason, findPersonGuide, findGuideWithReason } from "@/features/dashboard/utils/person";
+import {
+  type PersonGuideWithReason,
+  findPersonGuide,
+  findGuideWithReason,
+} from "@/features/dashboard/utils/person";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import type { PersonComments } from "@/types/person-comments";
 
@@ -14,7 +18,10 @@ export function getCardsNeedingComments(cards: IssueCard[]): IssueCard[] {
   });
 }
 
-function findCardGuide(card: IssueCard, comments: PersonComments | undefined): PersonGuideWithReason | null {
+function findCardGuide(
+  card: IssueCard,
+  comments: PersonComments | undefined,
+): PersonGuideWithReason | null {
   if (comments !== undefined) {
     return findGuideWithReason(card.state, mergeAllComments(comments));
   }
@@ -22,7 +29,11 @@ function findCardGuide(card: IssueCard, comments: PersonComments | undefined): P
   return guide === null ? null : { guide, reasonComment: null, reason: null };
 }
 
-export function makePersonGuides(cards: IssueCard[], cardsToRead: IssueCard[], comments: (PersonComments | undefined)[]): Map<number, PersonGuideWithReason> {
+export function makePersonGuides(
+  cards: IssueCard[],
+  cardsToRead: IssueCard[],
+  comments: (PersonComments | undefined)[],
+): Map<number, PersonGuideWithReason> {
   const commentsByIssue = new Map<number, PersonComments | undefined>();
   for (const [index, card] of cardsToRead.entries()) {
     commentsByIssue.set(card.issue.number, comments[index]);
@@ -38,7 +49,10 @@ export function makePersonGuides(cards: IssueCard[], cardsToRead: IssueCard[], c
   return guides;
 }
 
-export function makePersonTodoItems(cards: IssueCard[], persons: Map<number, PersonGuideWithReason>): PersonTodoItem[] {
+export function makePersonTodoItems(
+  cards: IssueCard[],
+  persons: Map<number, PersonGuideWithReason>,
+): PersonTodoItem[] {
   return cards.flatMap((card): PersonTodoItem[] => {
     const person = persons.get(card.issue.number) ?? null;
     return person === null ? [] : [{ card, person }];

@@ -4,7 +4,13 @@ import { useState } from "react";
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
 import { useGetWorkspaceRuns } from "@/features/dashboard/hooks/use-get-workspace-runs";
-import { DraftFilter, DraftState, type DraftSummary, filterDrafts, makeDraftSummaries } from "@/features/dashboard/utils/draft-threads";
+import {
+  DraftFilter,
+  DraftState,
+  type DraftSummary,
+  filterDrafts,
+  makeDraftSummaries,
+} from "@/features/dashboard/utils/draft-threads";
 import { deleteThread, threadsOptions } from "@/lib/github/workspace";
 
 export interface DraftFilterCount {
@@ -16,27 +22,30 @@ export type DraftListView =
   | { status: "pending" }
   | { status: "error"; error: Error }
   | {
-    status: "success";
-    isRefetchError: boolean;
-    filter: DraftFilter;
-    filterCounts: DraftFilterCount[];
-    changeFilter: (filter: DraftFilter) => void;
-    shownDrafts: DraftSummary[];
-    hasNoDrafts: boolean;
-    selectedIds: Set<string>;
-    toggle: (id: string) => void;
-    isAllPicked: boolean;
-    canPickAll: boolean;
-    toggleAll: () => void;
-    pickedDrafts: DraftSummary[];
-    isRemoving: boolean;
-    removeError: Error | null;
-    removePicked: (onRemoved: () => void) => void;
-    clearRemoveError: () => void;
-  };
+      status: "success";
+      isRefetchError: boolean;
+      filter: DraftFilter;
+      filterCounts: DraftFilterCount[];
+      changeFilter: (filter: DraftFilter) => void;
+      shownDrafts: DraftSummary[];
+      hasNoDrafts: boolean;
+      selectedIds: Set<string>;
+      toggle: (id: string) => void;
+      isAllPicked: boolean;
+      canPickAll: boolean;
+      toggleAll: () => void;
+      pickedDrafts: DraftSummary[];
+      isRemoving: boolean;
+      removeError: Error | null;
+      removePicked: (onRemoved: () => void) => void;
+      clearRemoveError: () => void;
+    };
 
 function countDraftsByFilter(drafts: DraftSummary[]): DraftFilterCount[] {
-  return Object.values(DraftFilter).map((filter): DraftFilterCount => ({ filter, count: filterDrafts(drafts, filter).length }));
+  return Object.values(DraftFilter).map((filter): DraftFilterCount => ({
+    filter,
+    count: filterDrafts(drafts, filter).length,
+  }));
 }
 
 function getDraftIds(drafts: DraftSummary[]): string[] {
@@ -65,7 +74,9 @@ export function useDraftList(): DraftListView {
   const removal = useMutation({
     mutationFn: deleteOneByOne,
     onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: threadsOptions(ISSUE_DRAFT_WORKSPACE).queryKey });
+      void queryClient.invalidateQueries({
+        queryKey: threadsOptions(ISSUE_DRAFT_WORKSPACE).queryKey,
+      });
     },
   });
 

@@ -17,9 +17,17 @@ interface CompareSummaryTabProps {
   hasBaseline: boolean;
 }
 
-const CRITERIA_TEXT = CRITERIA.map((criterion) => `${criterion} = ${CRITERION_LABELS[criterion]}`).join(", ");
+const CRITERIA_TEXT = CRITERIA.map(
+  (criterion) => `${criterion} = ${CRITERION_LABELS[criterion]}`,
+).join(", ");
 
-export function CompareSummaryTab({ kpis, margin, axes, gateRates, hasBaseline }: CompareSummaryTabProps) {
+export function CompareSummaryTab({
+  kpis,
+  margin,
+  axes,
+  gateRates,
+  hasBaseline,
+}: CompareSummaryTabProps) {
   return (
     <>
       <KpiCards kpis={kpis} margin={margin} />
@@ -30,8 +38,16 @@ export function CompareSummaryTab({ kpis, margin, axes, gateRates, hasBaseline }
           </Section>
         </div>
         <div>
-          <Section title="채점기별 통과율" description={<>이름 앞부분이 평가 항목이에요: {CRITERIA_TEXT}.</>}>
-            <RateBars rows={gateRates} getLabel={(name) => name} unit={MetricUnit.PERCENT} isCodeName />
+          <Section
+            title="채점기별 통과율"
+            description={<>이름 앞부분이 평가 항목이에요: {CRITERIA_TEXT}.</>}
+          >
+            <RateBars
+              rows={gateRates}
+              getLabel={(name) => name}
+              unit={MetricUnit.PERCENT}
+              isCodeName
+            />
           </Section>
         </div>
       </div>

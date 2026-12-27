@@ -30,8 +30,12 @@ export function makeCheckFromStatus(status: CommitStatus): CheckRun {
 }
 
 async function fetchChecks(sha: string): Promise<CheckRun[]> {
-  const listRequest = api.get<CheckRunList>(`/commits/${encodeURIComponent(sha)}/check-runs?per_page=100`);
-  const combined = await api.get<CombinedStatus>(`/commits/${encodeURIComponent(sha)}/status?per_page=100`);
+  const listRequest = api.get<CheckRunList>(
+    `/commits/${encodeURIComponent(sha)}/check-runs?per_page=100`,
+  );
+  const combined = await api.get<CombinedStatus>(
+    `/commits/${encodeURIComponent(sha)}/status?per_page=100`,
+  );
   return [...(await listRequest).check_runs, ...combined.statuses.map(makeCheckFromStatus)];
 }
 

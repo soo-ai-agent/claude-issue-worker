@@ -1,8 +1,29 @@
 import { describe, expect, it } from "vitest";
 
-import { makeCommitMessage, getConflictPaths, readFileSource, type DraftSet, getDraftKey, findEditBlockByMode, EMPTY_DRAFTS, getIndent, isRepositoryDraftKey, parseDraftSet, moveDraftsToBase, makeEditorText, makeFileText, updateDraft, removeDrafts, removeUploadedDrafts } from "@/features/editor/utils/drafts";
+import {
+  makeCommitMessage,
+  getConflictPaths,
+  readFileSource,
+  type DraftSet,
+  getDraftKey,
+  findEditBlockByMode,
+  EMPTY_DRAFTS,
+  getIndent,
+  isRepositoryDraftKey,
+  parseDraftSet,
+  moveDraftsToBase,
+  makeEditorText,
+  makeFileText,
+  updateDraft,
+  removeDrafts,
+  removeUploadedDrafts,
+} from "@/features/editor/utils/drafts";
 
-const SET: DraftSet = { base: "c1", files: { "a.ts": { text: "새 글\n", blobSha: "b1" } }, committed: null };
+const SET: DraftSet = {
+  base: "c1",
+  files: { "a.ts": { text: "새 글\n", blobSha: "b1" } },
+  committed: null,
+};
 
 describe("parseDraftSet", () => {
   it("저장한 글을 그대로 되읽는다", () => {
@@ -11,7 +32,16 @@ describe("parseDraftSet", () => {
   });
 
   it("없거나 모양이 다르면 빈 묶음이다", () => {
-    for (const text of [null, "", "{", "[]", "3", '{"base":1,"files":{}}', '{"base":"c","files":[]}', '{"base":"c","files":{"a":{"text":1,"blobSha":"b"}}}']) {
+    for (const text of [
+      null,
+      "",
+      "{",
+      "[]",
+      "3",
+      '{"base":1,"files":{}}',
+      '{"base":"c","files":[]}',
+      '{"base":"c","files":{"a":{"text":1,"blobSha":"b"}}}',
+    ]) {
       expect(parseDraftSet(text)).toEqual(EMPTY_DRAFTS);
     }
   });
@@ -30,7 +60,11 @@ describe("updateDraft", () => {
 
   it("이어 고칠 때는 처음 적은 기준을 그대로 둔다", () => {
     const next = updateDraft(SET, "a.ts", "또 고침\n", "옛 글\n", "b2", "c2");
-    expect(next).toEqual({ base: "c1", files: { "a.ts": { text: "또 고침\n", blobSha: "b1" } }, committed: null });
+    expect(next).toEqual({
+      base: "c1",
+      files: { "a.ts": { text: "또 고침\n", blobSha: "b1" } },
+      committed: null,
+    });
     expect(updateDraft(SET, "b.ts", "x", "", "b9", "c2").base).toBe("c1");
   });
 
@@ -54,7 +88,11 @@ describe("getConflictPaths", () => {
   it("받아들이면 지금 내용 위의 수정이 되고, 지워진 파일의 수정은 버린다", () => {
     const two = updateDraft(SET, "gone.ts", "x", "", "b9", "c1");
     const next = moveDraftsToBase(two, [{ path: "a.ts", type: "blob", sha: "b2" }], "c2");
-    expect(next).toEqual({ base: "c2", files: { "a.ts": { text: "새 글\n", blobSha: "b2" } }, committed: null });
+    expect(next).toEqual({
+      base: "c2",
+      files: { "a.ts": { text: "새 글\n", blobSha: "b2" } },
+      committed: null,
+    });
     expect(getConflictPaths(next, [{ path: "a.ts", type: "blob", sha: "b2" }])).toEqual([]);
   });
 });
@@ -68,7 +106,9 @@ describe("글 다듬기", () => {
 
   it("커밋 메시지를 <type>:<제목> 으로 만들고 설명은 빈 줄 뒤에 붙인다", () => {
     expect(makeCommitMessage("fix", "  안내 문구\n고침 ", "")).toBe("fix:안내 문구 고침");
-    expect(makeCommitMessage("docs", "설명 보탬", " 왜 고쳤는지\n둘째 줄 \n")).toBe("docs:설명 보탬\n\n왜 고쳤는지\n둘째 줄");
+    expect(makeCommitMessage("docs", "설명 보탬", " 왜 고쳤는지\n둘째 줄 \n")).toBe(
+      "docs:설명 보탬\n\n왜 고쳤는지\n둘째 줄",
+    );
   });
 
   it("파일이 탭으로 들여 쓰면 탭을, 아니면 빈칸 둘을 넣는다", () => {
@@ -82,7 +122,10 @@ describe("readFileSource", () => {
   const utf8 = (text: string): Uint8Array => new TextEncoder().encode(text);
 
   it("UTF-8 이고 줄 끝이 한 가지인 글은 고칠 수 있다", () => {
-    expect(readFileSource(utf8("한글\nconst a = 1;\n"))).toEqual({ text: "한글\nconst a = 1;\n", editBlock: null });
+    expect(readFileSource(utf8("한글\nconst a = 1;\n"))).toEqual({
+      text: "한글\nconst a = 1;\n",
+      editBlock: null,
+    });
     expect(readFileSource(utf8("a\r\nb\r\n")).editBlock).toBeNull();
     expect(readFileSource(utf8("")).editBlock).toBeNull();
     expect(readFileSource(utf8("끝에 줄 바꿈 없음")).editBlock).toBeNull();
@@ -99,7 +142,10 @@ describe("readFileSource", () => {
   });
 
   it("BOM 으로 시작하는 파일은 고치면 BOM 이 빠지므로 막는다", () => {
-    expect(readFileSource(bytes(0xef, 0xbb, 0xbf, 0x61, 0x0a))).toEqual({ text: "a\n", editBlock: expect.stringContaining("BOM") });
+    expect(readFileSource(bytes(0xef, 0xbb, 0xbf, 0x61, 0x0a))).toEqual({
+      text: "a\n",
+      editBlock: expect.stringContaining("BOM"),
+    });
   });
 
   it("줄 끝이 섞였거나 \\r 만 쓰는 파일은 고치지 않은 줄까지 바뀌므로 막는다", () => {
@@ -136,7 +182,9 @@ describe("removeUploadedDrafts", () => {
     const uploaded = two.files;
     const typedMore = updateDraft(two, "b.ts", "x 더 침", "", "b9", "c1");
     expect(removeUploadedDrafts(two, uploaded).files).toEqual({});
-    expect(removeUploadedDrafts(typedMore, uploaded).files).toEqual({ "b.ts": { text: "x 더 침", blobSha: "b9" } });
+    expect(removeUploadedDrafts(typedMore, uploaded).files).toEqual({
+      "b.ts": { text: "x 더 침", blobSha: "b9" },
+    });
   });
 });
 

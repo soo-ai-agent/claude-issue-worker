@@ -16,7 +16,11 @@ export function HistoryTable({ history }: { history: EvalPoint[] }) {
           <tr>
             <th>커밋</th>
             <th>때</th>
-            {CRITERIA.map((criterion) => <th key={criterion} className={styles.num}>{CRITERION_LABELS[criterion]}</th>)}
+            {CRITERIA.map((criterion) => (
+              <th key={criterion} className={styles.num}>
+                {CRITERION_LABELS[criterion]}
+              </th>
+            ))}
             <th className={styles.num}>종합 점수</th>
             {hasConditionColumn ? <th>조건</th> : null}
             <th className={styles.num}>비용</th>
@@ -24,7 +28,12 @@ export function HistoryTable({ history }: { history: EvalPoint[] }) {
         </thead>
         <tbody>
           {newestFirst.map((point, index) => (
-            <HistoryTableRow key={point.sha} point={point} before={newestFirst[index + 1] ?? null} hasCondition={hasConditionColumn} />
+            <HistoryTableRow
+              key={point.sha}
+              point={point}
+              before={newestFirst[index + 1] ?? null}
+              hasCondition={hasConditionColumn}
+            />
           ))}
         </tbody>
       </table>

@@ -29,7 +29,9 @@ export function getFailedGraders(diff: CaseDiff): EvalGrader[] {
       .filter((cell) => cell.column.kind === ColumnKind.GATE && isChanged(cell))
       .map((cell) => cell.column.name),
   );
-  return diff.evalCase.graders.filter((grader) => grader.passRate < 1 && !changedNames.has(grader.name));
+  return diff.evalCase.graders.filter(
+    (grader) => grader.passRate < 1 && !changedNames.has(grader.name),
+  );
 }
 
 export function getRunsBefore(diff: CaseDiff, cell: MatrixCell): number {

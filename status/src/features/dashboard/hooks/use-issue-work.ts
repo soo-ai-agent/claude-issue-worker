@@ -3,11 +3,14 @@ import { Stage } from "@/features/dashboard/types/stage";
 import { Progress } from "@/features/dashboard/types/progress";
 import type { WorkRound } from "@/features/dashboard/types/work-round";
 import { readPlanTasks } from "@/features/dashboard/utils/checklist";
-import { getPullRequestNumbers, getDetailStage, getIssueTestRuns } from "@/features/dashboard/utils/stage";
+import {
+  getPullRequestNumbers,
+  getDetailStage,
+  getIssueTestRuns,
+} from "@/features/dashboard/utils/stage";
 import { isPlanComment, makeWorkRounds } from "@/features/dashboard/utils/work-rounds";
 export type IssueWorkView =
-  | { status: "pending" }
-  | { status: "success"; isClosed: boolean; rounds: WorkRound[] };
+  { status: "pending" } | { status: "success"; isClosed: boolean; rounds: WorkRound[] };
 
 export function useIssueWork(issueNumber: number): IssueWorkView {
   const detailQuery = useGetIssueDetail(issueNumber);
@@ -16,7 +19,11 @@ export function useIssueWork(issueNumber: number): IssueWorkView {
   }
   const state = getDetailStage(detailQuery.data);
   const isWorkerRunning = state.progress === Progress.RUNNING && state.stage === Stage.WORK;
-  const testRuns = getIssueTestRuns(detailQuery.data.runs, detailQuery.data.issue.number, getPullRequestNumbers(detailQuery.data.pullRequest));
+  const testRuns = getIssueTestRuns(
+    detailQuery.data.runs,
+    detailQuery.data.issue.number,
+    getPullRequestNumbers(detailQuery.data.pullRequest),
+  );
   const lastPlan = detailQuery.data.comments.findLast(isPlanComment) ?? null;
   const rounds = makeWorkRounds({
     commits: detailQuery.data.commits,

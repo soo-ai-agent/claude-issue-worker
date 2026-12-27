@@ -3,8 +3,12 @@ import { lazy, Suspense } from "react";
 import styles from "./markdown.module.css";
 
 const EditorImpl = lazy(() => import("./markdown-impl").catch(() => ({ default: PlainEditor })));
-const ViewImpl = lazy(() => import("./markdown-impl")
-  .then((module) => ({ default: module.MarkdownViewImpl }), () => ({ default: PlainView })));
+const ViewImpl = lazy(() =>
+  import("./markdown-impl").then(
+    (module) => ({ default: module.MarkdownViewImpl }),
+    () => ({ default: PlainView }),
+  ),
+);
 
 export interface MarkdownEditorProps {
   value: string;
@@ -45,13 +49,25 @@ function PlainView({ text, inline }: MarkdownViewProps) {
 }
 
 function EditorLoading({ height }: MarkdownEditorProps) {
-  return <div className={styles.loading} role="status" style={{ height: height ?? 320 }}>편집기를 불러오는 중이에요.</div>;
+  return (
+    <div className={styles.loading} role="status" style={{ height: height ?? 320 }}>
+      편집기를 불러오는 중이에요.
+    </div>
+  );
 }
 
 export function MarkdownEditor(props: MarkdownEditorProps) {
-  return <Suspense fallback={<EditorLoading {...props} />}><EditorImpl {...props} /></Suspense>;
+  return (
+    <Suspense fallback={<EditorLoading {...props} />}>
+      <EditorImpl {...props} />
+    </Suspense>
+  );
 }
 
 export function MarkdownView(props: MarkdownViewProps) {
-  return <Suspense fallback={<PlainView {...props} />}><ViewImpl {...props} /></Suspense>;
+  return (
+    <Suspense fallback={<PlainView {...props} />}>
+      <ViewImpl {...props} />
+    </Suspense>
+  );
 }

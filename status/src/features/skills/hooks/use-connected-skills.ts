@@ -15,7 +15,10 @@ export function useConnectedSkills(): ConnectedSkillsView {
     return { status: "error", error: repository.error };
   }
   if (repository.data === null) {
-    return { status: "disconnected", message: `${repo} 저장소를 읽지 못했어요. 연결을 다시 확인해 주세요.` };
+    return {
+      status: "disconnected",
+      message: `${repo} 저장소를 읽지 못했어요. 연결을 다시 확인해 주세요.`,
+    };
   }
   if (shared.status === "pending") {
     return { status: "pending" };

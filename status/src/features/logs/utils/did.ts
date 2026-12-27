@@ -1,6 +1,20 @@
 import { RoleKey } from "@/config/engine";
 import type { LogHeader } from "@/features/logs/types/log-header";
-import { CLOSED_TARGET_PATTERN, CREATED_PULL_PATTERN, PASS_COUNT_PATTERN, PUSH_PATTERN, STARTED_ISSUE_PATTERN, TEST_EXIT_CODE_PATTERN, VERDICT_PATTERN, countFindings, countMatches, findLastValue, hasLine, readCommitTitles, readValues } from "@/features/logs/utils/engine-line";
+import {
+  CLOSED_TARGET_PATTERN,
+  CREATED_PULL_PATTERN,
+  PASS_COUNT_PATTERN,
+  PUSH_PATTERN,
+  STARTED_ISSUE_PATTERN,
+  TEST_EXIT_CODE_PATTERN,
+  VERDICT_PATTERN,
+  countFindings,
+  countMatches,
+  findLastValue,
+  hasLine,
+  readCommitTitles,
+  readValues,
+} from "@/features/logs/utils/engine-line";
 
 const CHANGED_FILE_PATTERN = /^→ (?:Edit|Write)\s+(\S+)/;
 const REASON_PATTERN = /^REASON:\s*(.+)$/;
@@ -31,9 +45,10 @@ function makeWorkDoneText(lines: string[]): string {
     return "";
   }
   const fileCount = new Set(readValues(lines, CHANGED_FILE_PATTERN)).size;
-  const commitSentence = fileCount === 0
-    ? `커밋 ${commitCount}개를 만들었어요.`
-    : `파일 ${fileCount}개를 고쳐 커밋 ${commitCount}개를 만들었어요.`;
+  const commitSentence =
+    fileCount === 0
+      ? `커밋 ${commitCount}개를 만들었어요.`
+      : `파일 ${fileCount}개를 고쳐 커밋 ${commitCount}개를 만들었어요.`;
   return joinSentences([commitSentence, getPullSentence(lines)]);
 }
 
@@ -58,11 +73,15 @@ function makeTestDoneText(lines: string[]): string {
   const isWritingSkipped = hasLine(lines, /테스트 쓰기 — 사람이 push 한/);
   const reason = findLastValue(lines, REASON_PATTERN) ?? "";
   if (verdict === "PASSED") {
-    const passedSentence = isWritingSkipped ? "테스트를 돌려 통과시켰어요." : "테스트를 쓰고 돌려 통과시켰어요.";
+    const passedSentence = isWritingSkipped
+      ? "테스트를 돌려 통과시켰어요."
+      : "테스트를 쓰고 돌려 통과시켰어요.";
     return `${passedSentence} ${reason || getPassCountSentence(lines)}`.trim();
   }
   if (verdict === "FAILED") {
-    const failedSentence = isWritingSkipped ? "테스트를 돌렸는데 통과하지 못했어요." : "테스트를 쓰고 돌렸는데 통과하지 못했어요.";
+    const failedSentence = isWritingSkipped
+      ? "테스트를 돌렸는데 통과하지 못했어요."
+      : "테스트를 쓰고 돌렸는데 통과하지 못했어요.";
     return `${failedSentence} ${reason}`.trim();
   }
   return `테스트를 끝까지 돌리지 못했어요. ${reason}`.trim();
@@ -81,12 +100,17 @@ function makeReviewDoneText(lines: string[]): string {
     return `바뀐 코드를 읽었지만 통과인지 판단하지 못했어요. ${reason}`.trim();
   }
   const findingCount = countFindings(lines) ?? 0;
-  const foundSentence = findingCount === 0 ? "바뀐 코드를 읽고 고칠 점을 찾았어요." : `바뀐 코드를 읽고 고칠 점 ${findingCount}개를 찾았어요.`;
+  const foundSentence =
+    findingCount === 0
+      ? "바뀐 코드를 읽고 고칠 점을 찾았어요."
+      : `바뀐 코드를 읽고 고칠 점 ${findingCount}개를 찾았어요.`;
   return `${foundSentence} ${reason}`.trim();
 }
 
 function makeDispatchDoneText(lines: string[]): string {
-  const startedIssues = readValues(lines, STARTED_ISSUE_PATTERN).map((issueNumber) => `#${issueNumber}`);
+  const startedIssues = readValues(lines, STARTED_ISSUE_PATTERN).map(
+    (issueNumber) => `#${issueNumber}`,
+  );
   const askedCount = countMatches(lines, /질문했어요/);
   const doneText = joinSentences([
     startedIssues.length === 0 ? "" : `이슈 ${startedIssues.join(", ")} 를 일꾼에게 맡겼어요.`,
@@ -99,7 +123,9 @@ function makeDispatchDoneText(lines: string[]): string {
   if (checkedCount === null) {
     return "";
   }
-  return checkedCount === "0" ? "맡길 이슈가 없었어요." : `이슈 ${checkedCount}개를 살펴봤지만 새로 맡길 것은 없었어요.`;
+  return checkedCount === "0"
+    ? "맡길 이슈가 없었어요."
+    : `이슈 ${checkedCount}개를 살펴봤지만 새로 맡길 것은 없었어요.`;
 }
 
 interface WatchAction {
@@ -108,12 +134,32 @@ interface WatchAction {
 }
 
 const WATCH_ACTIONS: WatchAction[] = [
-  { pattern: /병합했어요/, makeSentence: (pullNumber) => `PR #${pullNumber} 이 자동 검사를 통과해 병합했어요.` },
-  { pattern: /병합하지 못했어요/, makeSentence: (pullNumber) => `PR #${pullNumber} 을 병합하지 못해 사람에게 넘겼어요.` },
-  { pattern: /멈춤/, makeSentence: (pullNumber) => `PR #${pullNumber} 은 자동 검사가 계속 실패해 사람에게 넘겼어요.` },
-  { pattern: /고치기 요청/, makeSentence: (pullNumber) => `PR #${pullNumber} 의 자동 검사가 실패해 일꾼에게 고쳐 달라고 했어요.` },
-  { pattern: /claude-passed 를 붙여요/, makeSentence: (pullNumber) => `PR #${pullNumber} 이 자동 검사를 통과해 사람이 병합하도록 넘겼어요.` },
-  { pattern: /CI pending|다음에 봐요/, makeSentence: (pullNumber) => `PR #${pullNumber} 의 자동 검사가 끝나기를 기다렸어요.` },
+  {
+    pattern: /병합했어요/,
+    makeSentence: (pullNumber) => `PR #${pullNumber} 이 자동 검사를 통과해 병합했어요.`,
+  },
+  {
+    pattern: /병합하지 못했어요/,
+    makeSentence: (pullNumber) => `PR #${pullNumber} 을 병합하지 못해 사람에게 넘겼어요.`,
+  },
+  {
+    pattern: /멈춤/,
+    makeSentence: (pullNumber) => `PR #${pullNumber} 은 자동 검사가 계속 실패해 사람에게 넘겼어요.`,
+  },
+  {
+    pattern: /고치기 요청/,
+    makeSentence: (pullNumber) =>
+      `PR #${pullNumber} 의 자동 검사가 실패해 일꾼에게 고쳐 달라고 했어요.`,
+  },
+  {
+    pattern: /claude-passed 를 붙여요/,
+    makeSentence: (pullNumber) =>
+      `PR #${pullNumber} 이 자동 검사를 통과해 사람이 병합하도록 넘겼어요.`,
+  },
+  {
+    pattern: /CI pending|다음에 봐요/,
+    makeSentence: (pullNumber) => `PR #${pullNumber} 의 자동 검사가 끝나기를 기다렸어요.`,
+  },
 ];
 
 function makeWatchDoneText(lines: string[]): string {
@@ -137,7 +183,11 @@ function makeCleanupDoneText(lines: string[]): string {
     if (match === null) {
       return [];
     }
-    return [match[1] === "issue" ? `일이 끝난 이슈 #${match[2]} 를 닫았어요.` : `이슈가 닫힌 PR #${match[2]} 을 닫았어요.`];
+    return [
+      match[1] === "issue"
+        ? `일이 끝난 이슈 #${match[2]} 를 닫았어요.`
+        : `이슈가 닫힌 PR #${match[2]} 을 닫았어요.`,
+    ];
   });
   if (doneSentences.length > 0) {
     return doneSentences.join(" ");

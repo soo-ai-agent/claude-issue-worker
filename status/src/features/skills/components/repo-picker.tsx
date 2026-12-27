@@ -31,29 +31,29 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {
 
   return (
     <div className={styles.picker} onKeyDown={closeOnEscape}>
-      {picker.isListFailed
-        ? (
-          <p className={styles.problem} role="alert">
-            지금 토큰으로는 저장소 목록을 읽지 못했어요. 아래에 저장소 주소를 직접 적어 주세요.
-            토큰이 볼 수 있는 저장소는 <Link to={TOKEN_PATH}>토큰 화면</Link>에서 확인해요.
+      {picker.isListFailed ? (
+        <p className={styles.problem} role="alert">
+          지금 토큰으로는 저장소 목록을 읽지 못했어요. 아래에 저장소 주소를 직접 적어 주세요. 토큰이
+          볼 수 있는 저장소는 <Link to={TOKEN_PATH}>토큰 화면</Link>에서 확인해요.
+        </p>
+      ) : (
+        <>
+          <label className={styles.find}>
+            저장소 이름으로 찾기
+            <input
+              type="search"
+              placeholder="예: skills"
+              value={picker.term}
+              autoFocus
+              onChange={(event) => picker.changeTerm(event.target.value)}
+            />
+          </label>
+          <p className={styles.status} role="status" aria-live="polite">
+            {picker.statusText}
           </p>
-        )
-        : (
-          <>
-            <label className={styles.find}>
-              저장소 이름으로 찾기
-              <input
-                type="search"
-                placeholder="예: skills"
-                value={picker.term}
-                autoFocus
-                onChange={(event) => picker.changeTerm(event.target.value)}
-              />
-            </label>
-            <p className={styles.status} role="status" aria-live="polite">{picker.statusText}</p>
-            {picker.rows.length === 0 ? null : <RepoList rows={picker.rows} onPick={onPick} />}
-          </>
-        )}
+          {picker.rows.length === 0 ? null : <RepoList rows={picker.rows} onPick={onPick} />}
+        </>
+      )}
       <RepoAddressForm picker={picker} inputRef={addressInputRef} />
     </div>
   );

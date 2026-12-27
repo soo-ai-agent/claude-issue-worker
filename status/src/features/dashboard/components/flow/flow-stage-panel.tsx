@@ -33,17 +33,29 @@ export function FlowStagePanel({ stage }: { stage: Stage }) {
           actions={<Link to={ISSUES_FLOW_PATH}>모든 단계 보기</Link>}
         >
           <p className={styles.about}>{STAGE_DESCRIPTION[stage]}</p>
-          <p className={styles.more}><Link to={HOW_PATH}>동작 방식 보기</Link></p>
+          <p className={styles.more}>
+            <Link to={HOW_PATH}>동작 방식 보기</Link>
+          </p>
         </Section>
 
         <Section
           title="이 단계의 이슈"
-          description={<><span className="data">{view.cards.length}</span>개</>}
+          description={
+            <>
+              <span className="data">{view.cards.length}</span>개
+            </>
+          }
           card={false}
         >
-          {view.cards.length === 0
-            ? <EmptyState compact title="지금 이 단계에 있는 이슈가 없어요." />
-            : <div className={styles.cards}>{view.cards.map((card) => <IssueCard key={card.issue.number} card={card} />)}</div>}
+          {view.cards.length === 0 ? (
+            <EmptyState compact title="지금 이 단계에 있는 이슈가 없어요." />
+          ) : (
+            <div className={styles.cards}>
+              {view.cards.map((card) => (
+                <IssueCard key={card.issue.number} card={card} />
+              ))}
+            </div>
+          )}
         </Section>
       </div>
     </>

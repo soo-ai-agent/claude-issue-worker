@@ -3,7 +3,10 @@ import { ApiError, InputError } from "@/lib/api-error";
 const REFUSAL_STATUSES: number[] = [405, 409, 422];
 
 export function isRateLimit(error: Error): boolean {
-  return error instanceof ApiError && (error.status === 429 || (error.status === 403 && /rate limit/i.test(error.reason)));
+  return (
+    error instanceof ApiError &&
+    (error.status === 429 || (error.status === 403 && /rate limit/i.test(error.reason)))
+  );
 }
 
 export function isNotFound(error: Error | null): boolean {
@@ -11,16 +14,29 @@ export function isNotFound(error: Error | null): boolean {
 }
 
 export function isNoAccess(error: Error | null): boolean {
-  return error instanceof ApiError && (error.status === 403 || error.status === 404) && !isRateLimit(error);
+  return (
+    error instanceof ApiError &&
+    (error.status === 403 || error.status === 404) &&
+    !isRateLimit(error)
+  );
 }
 
 export function isRefusal(error: Error): boolean {
-  return error instanceof InputError || (error instanceof ApiError && REFUSAL_STATUSES.includes(error.status));
+  return (
+    error instanceof InputError ||
+    (error instanceof ApiError && REFUSAL_STATUSES.includes(error.status))
+  );
 }
 
 export function isServerFailure(error: Error): boolean {
-  return error instanceof ApiError && error.status !== 0 && error.status !== 401
-    && !isRateLimit(error) && !isNoAccess(error) && !isRefusal(error);
+  return (
+    error instanceof ApiError &&
+    error.status !== 0 &&
+    error.status !== 401 &&
+    !isRateLimit(error) &&
+    !isNoAccess(error) &&
+    !isRefusal(error)
+  );
 }
 
 export function getErrorMessage(error: Error): string {

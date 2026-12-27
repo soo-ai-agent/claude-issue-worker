@@ -28,7 +28,11 @@ function removeQuotes(value: string): string {
 
 function readPropertyValue(value: string): PropertyValue {
   if (value.startsWith("[") && value.endsWith("]")) {
-    return value.slice(1, -1).split(",").map(removeQuotes).filter((entry) => entry !== "");
+    return value
+      .slice(1, -1)
+      .split(",")
+      .map(removeQuotes)
+      .filter((entry) => entry !== "");
   }
   return removeQuotes(value);
 }
@@ -60,7 +64,10 @@ function readProperties(head: string): Record<string, PropertyValue> {
   return properties;
 }
 
-export function parseFrontmatter(text: string): { properties: Record<string, PropertyValue>; body: string } {
+export function parseFrontmatter(text: string): {
+  properties: Record<string, PropertyValue>;
+  body: string;
+} {
   const match = text.match(FRONTMATTER);
   if (match === null) {
     return { properties: {}, body: text };
@@ -109,8 +116,8 @@ function readTags(properties: Record<string, PropertyValue>): string[] {
 }
 
 function readLinkedNames(body: string): string[] {
-  const names = splitWikilinks(removeCode(body)).flatMap(
-    (part): string[] => (part.kind === LinkPartKind.LINK ? [part.target] : []),
+  const names = splitWikilinks(removeCode(body)).flatMap((part): string[] =>
+    part.kind === LinkPartKind.LINK ? [part.target] : [],
   );
   return [...new Set(names)];
 }

@@ -40,7 +40,11 @@ export function ClaudeLog({ file, renderBody }: ClaudeLogProps) {
           도구 결과 접기
         </label>
         <LogWrapToggle wrap={wrap} onChange={setWrap} />
-        <LogDownloadButton name={`${file.role}-${file.runId}-${file.attempt}.jsonl`} text={log.text} isTool />
+        <LogDownloadButton
+          name={`${file.role}-${file.runId}-${file.attempt}.jsonl`}
+          text={log.text}
+          isTool
+        />
       </div>
       {renderBody({ text: log.text, limit: MAX_SHOWN_ENTRIES, compact, wrap })}
     </Section>

@@ -17,5 +17,10 @@ export function importGraphOptions(pr: number | null) {
 }
 
 export function latestTestedPrOptions(isEnabled: boolean) {
-  return queryOptions({ queryKey: testQueryKeys.latestPr, queryFn: fetchLatestTestedPr, enabled: isEnabled, staleTime: STALE_MS.latestTestedPr });
+  return queryOptions({
+    queryKey: testQueryKeys.latestPr,
+    queryFn: fetchLatestTestedPr,
+    enabled: isEnabled,
+    staleTime: STALE_MS.latestTestedPr,
+  });
 }

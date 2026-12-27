@@ -1,9 +1,16 @@
 import type { SkillChange } from "@/features/skills/types/skill-change";
 import type { SharedSkill } from "@/features/skills/types/shared-skill";
-import { makePurposeTemplate, makeSkillTemplate, splitNames } from "@/features/skills/utils/shared-skills";
+import {
+  makePurposeTemplate,
+  makeSkillTemplate,
+  splitNames,
+} from "@/features/skills/utils/shared-skills";
 import { SkillAction } from "@/features/skills/types/skill-action";
 
-export function makeChangedRoleSettings(edited: Record<string, string[]>, saved: Record<string, string>): Record<string, string> {
+export function makeChangedRoleSettings(
+  edited: Record<string, string[]>,
+  saved: Record<string, string>,
+): Record<string, string> {
   const joinSorted = (names: string[]): string => names.toSorted().join(",");
   return Object.fromEntries(
     Object.entries(edited)
@@ -12,7 +19,11 @@ export function makeChangedRoleSettings(edited: Record<string, string[]>, saved:
   );
 }
 
-export function makeConnectionSettings(repo: string, ref: string, groups: string[]): Record<string, string> {
+export function makeConnectionSettings(
+  repo: string,
+  ref: string,
+  groups: string[],
+): Record<string, string> {
   const isOff = repo === "";
   return {
     CLAUDE_SKILLS_REPO: repo,
@@ -21,7 +32,12 @@ export function makeConnectionSettings(repo: string, ref: string, groups: string
   };
 }
 
-export function makeCreateChange(repo: string, group: string, name: string, description: string): SkillChange {
+export function makeCreateChange(
+  repo: string,
+  group: string,
+  name: string,
+  description: string,
+): SkillChange {
   const folder = `skills/${group}/${name}`;
   return {
     repo,
@@ -36,7 +52,13 @@ export function makeCreateChange(repo: string, group: string, name: string, desc
 }
 
 export function makeUpdateChange(repo: string, skill: SharedSkill, text: string): SkillChange {
-  return { repo, action: SkillAction.UPDATE, group: skill.group, name: skill.name, files: [{ path: `${skill.path}/SKILL.md`, text }] };
+  return {
+    repo,
+    action: SkillAction.UPDATE,
+    group: skill.group,
+    name: skill.name,
+    files: [{ path: `${skill.path}/SKILL.md`, text }],
+  };
 }
 
 export function makeDeleteChange(repo: string, skill: SharedSkill): SkillChange {

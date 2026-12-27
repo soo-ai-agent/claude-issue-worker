@@ -50,7 +50,9 @@ export function groupCommits(commits: Commit[]): CommitGroup[] {
   return labels
     .map((label): CommitGroup => ({
       label,
-      entries: entries.filter((entry) => getCommitTypeLabel(getCommitSubject(entry.commit)) === label),
+      entries: entries.filter(
+        (entry) => getCommitTypeLabel(getCommitSubject(entry.commit)) === label,
+      ),
     }))
     .filter((group) => group.entries.length > 0);
 }
@@ -66,7 +68,10 @@ export function hasNoChangedLines(file: CommitFile): boolean {
   return file.patch === undefined && file.additions + file.deletions === 0;
 }
 
-export function getCommitsAround(commits: Commit[], sha: string): { previous?: Commit; next?: Commit } {
+export function getCommitsAround(
+  commits: Commit[],
+  sha: string,
+): { previous?: Commit; next?: Commit } {
   const index = commits.findIndex((commit) => commit.sha === sha);
   return index === -1 ? {} : { previous: commits[index - 1], next: commits[index + 1] };
 }

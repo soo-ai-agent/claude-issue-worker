@@ -15,8 +15,12 @@ describe("makeWorkflowChecks", () => {
       makeWorkflow("claude-work.yml", "disabled_manually"),
       makeWorkflow("claude-test.yml", "disabled_manually"),
     ]);
-    expect(checks.slice(0, 4).map((check) => check.state))
-      .toEqual([WorkflowState.ON, WorkflowState.OFF, WorkflowState.MISSING, WorkflowState.OFF]);
+    expect(checks.slice(0, 4).map((check) => check.state)).toEqual([
+      WorkflowState.ON,
+      WorkflowState.OFF,
+      WorkflowState.MISSING,
+      WorkflowState.OFF,
+    ]);
     expect(countUnready(checks)).toBe(2);
   });
 });

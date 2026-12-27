@@ -7,7 +7,8 @@ const HEADER_START = "# claude-log ";
 const DID_START = " did=";
 const ANSI_PATTERN = /\x1b\[[0-9;?]*[A-Za-z]/g;
 // ponytail: 낱말로 고르는 어림 규칙이라 오류가 아닌 줄도 오류로 셀 수 있다
-const ERROR_PATTERN = /⚠|❌|(?<!\b0개?\s?)실패(?!\s*:?\s*0\b|\s*원인|[가는도]?\s*없)|(?<!\b0 )error|\bfatal\b/i;
+const ERROR_PATTERN =
+  /⚠|❌|(?<!\b0개?\s?)실패(?!\s*:?\s*0\b|\s*원인|[가는도]?\s*없)|(?<!\b0 )error|\bfatal\b/i;
 const TABLE_RULE_PATTERN = /^\|(\s*:?-{3,}:?\s*\|)+\s*$/;
 
 export interface RunKey {
@@ -44,8 +45,12 @@ function removeOverwrittenText(line: string): string {
 
 function readHeaderFields(text: string): Record<string, string> {
   return Object.fromEntries(
-    text.split(" ")
-      .map((part): string[] => [part.slice(0, part.indexOf("=")), part.slice(part.indexOf("=") + 1)])
+    text
+      .split(" ")
+      .map((part): string[] => [
+        part.slice(0, part.indexOf("=")),
+        part.slice(part.indexOf("=") + 1),
+      ])
       .filter(([key]) => key !== ""),
   );
 }
@@ -70,7 +75,11 @@ function parseHeaderLine(line: string): LogHeader {
 }
 
 export function parseLog(text: string): ParsedLog {
-  const lines = text.replace(ANSI_PATTERN, "").replace(/\n$/, "").split("\n").map(removeOverwrittenText);
+  const lines = text
+    .replace(ANSI_PATTERN, "")
+    .replace(/\n$/, "")
+    .split("\n")
+    .map(removeOverwrittenText);
   if (!lines[0].startsWith(HEADER_START)) {
     return { header: null, lines };
   }
@@ -95,8 +104,11 @@ export function makeLogLines(lines: string[]): LogLine[] {
 
 export function filterLines(lines: LogLine[], query: string, errorsOnly: boolean): LogLine[] {
   const searchText = query.trim().toLowerCase();
-  return lines.filter((line) =>
-    (!errorsOnly || line.isError) && (searchText === "" || line.text.toLowerCase().includes(searchText)));
+  return lines.filter(
+    (line) =>
+      (!errorsOnly || line.isError) &&
+      (searchText === "" || line.text.toLowerCase().includes(searchText)),
+  );
 }
 
 export function parseTarget(value: string | null): LogTarget | null {
@@ -121,7 +133,9 @@ export function makeSizeText(bytes: number): string {
   if (bytes < 1024) {
     return `${bytes} B`;
   }
-  return bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  return bytes < 1024 * 1024
+    ? `${(bytes / 1024).toFixed(1)} KB`
+    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
 export function makeSpentTimeText(started: string, finished: string): string {

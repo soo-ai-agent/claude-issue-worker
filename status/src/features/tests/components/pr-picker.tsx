@@ -17,7 +17,11 @@ export function PrPicker({ prs, picked, onPick }: PrPickerProps) {
     <label className={styles.picker}>
       PR
       <select value={picked ?? ""} onChange={handleChange}>
-        {prs.map((pr) => <option key={pr} value={pr}>#{pr}</option>)}
+        {prs.map((pr) => (
+          <option key={pr} value={pr}>
+            #{pr}
+          </option>
+        ))}
       </select>
     </label>
   );

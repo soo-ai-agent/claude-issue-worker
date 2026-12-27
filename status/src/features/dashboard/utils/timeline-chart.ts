@@ -54,8 +54,7 @@ function findCardByNumber(cards: IssueCard[], numberText: string): IssueCard | n
 }
 
 export function makeTimelineLanes(events: TimelineEvent[], cards: IssueCard[]): TimelineLane[] {
-  const oldestFirst = events.toSorted((left, right) =>
-    left.time.localeCompare(right.time));
+  const oldestFirst = events.toSorted((left, right) => left.time.localeCompare(right.time));
   const lanes = new Map<string, TimelineLane>();
   for (const event of oldestFirst) {
     const numberText = event.numberText === "" ? Actor.ENGINE : event.numberText;

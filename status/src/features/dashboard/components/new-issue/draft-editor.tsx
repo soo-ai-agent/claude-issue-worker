@@ -30,7 +30,10 @@ export function DraftEditor({ editor }: { editor: DraftEditorView }) {
     <section className={styles.panel} aria-label="이슈 초안">
       <header className={styles.panelHead}>
         <h3>이슈 초안</h3>
-        <StatusBadge tone={editor.isReady ? StatusTone.OK : StatusTone.IDLE} label={getDraftStatusText(editor)} />
+        <StatusBadge
+          tone={editor.isReady ? StatusTone.OK : StatusTone.IDLE}
+          label={getDraftStatusText(editor)}
+        />
       </header>
       <div className={styles.draft}>
         <label className={formStyles.field}>
@@ -57,13 +60,24 @@ export function DraftEditor({ editor }: { editor: DraftEditorView }) {
               ))}
             </div>
           </div>
-          {editor.bodyMode === BodyMode.PREVIEW
-            ? (
-              <div className={styles.preview} tabIndex={0} role="region" aria-labelledby="draft-body-label">
-                <MarkdownView text={editor.body} />
-              </div>
-            )
-            : <MarkdownEditor label="이슈 본문" value={editor.body} onChange={editor.changeBody} height="100%" placeholder="직접 써도 돼요." />}
+          {editor.bodyMode === BodyMode.PREVIEW ? (
+            <div
+              className={styles.preview}
+              tabIndex={0}
+              role="region"
+              aria-labelledby="draft-body-label"
+            >
+              <MarkdownView text={editor.body} />
+            </div>
+          ) : (
+            <MarkdownEditor
+              label="이슈 본문"
+              value={editor.body}
+              onChange={editor.changeBody}
+              height="100%"
+              placeholder="직접 써도 돼요."
+            />
+          )}
         </div>
       </div>
       <DraftEditorFooter editor={editor} />

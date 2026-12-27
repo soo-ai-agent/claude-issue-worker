@@ -15,17 +15,29 @@ interface CompareTrendTabProps {
 export function CompareTrendTab({ points, history, condition, sources }: CompareTrendTabProps) {
   return (
     <>
-      <Section title="회차별 추이" description="커밋마다 매긴 점수예요. 「종합 점수」는 세 평가 항목을 묶은 점수예요.">
+      <Section
+        title="회차별 추이"
+        description="커밋마다 매긴 점수예요. 「종합 점수」는 세 평가 항목을 묶은 점수예요."
+      >
         <TrendChart points={points} />
       </Section>
-      <Section title="회차별 점수 표" description={condition === null ? undefined : `조건: ${condition}`}>
+      <Section
+        title="회차별 점수 표"
+        description={condition === null ? undefined : `조건: ${condition}`}
+      >
         <HistoryTable history={history} />
       </Section>
       <details className={styles.sourceFold}>
         <summary>결과 파일 출처</summary>
         <ul className={styles.sources}>
-          <li><code>{EVAL_BRANCH}</code> 브랜치</li>
-          {sources.map((path) => <li key={path}><code>{path}</code></li>)}
+          <li>
+            <code>{EVAL_BRANCH}</code> 브랜치
+          </li>
+          {sources.map((path) => (
+            <li key={path}>
+              <code>{path}</code>
+            </li>
+          ))}
         </ul>
       </details>
     </>

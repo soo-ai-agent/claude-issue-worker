@@ -16,7 +16,7 @@ function renderTree(slot: FileTreeSlot) {
   return <EntryTree {...slot} />;
 }
 
-function renderImpact({isBorrowed, pr, ...rest}: ImpactSlot) {
+function renderImpact({ isBorrowed, pr, ...rest }: ImpactSlot) {
   return isBorrowed ? <BorrowedImpact {...rest} /> : <FileImpact pr={pr} {...rest} />;
 }
 

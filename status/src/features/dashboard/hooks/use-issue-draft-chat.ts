@@ -8,7 +8,12 @@ import { useSendDraftMessage } from "@/features/dashboard/hooks/use-send-draft-m
 import type { DraftConversationView } from "@/features/dashboard/types/draft-conversation-view";
 import type { DraftEditorView } from "@/features/dashboard/types/draft-editor-view";
 import type { DraftTurnRow } from "@/features/dashboard/types/draft-turn-row";
-import { findUnfinishedDraftRun, isAnsweringDraft, isStoppedDraftTurn, getRunsWithoutReply } from "@/features/dashboard/utils/draft-run";
+import {
+  findUnfinishedDraftRun,
+  isAnsweringDraft,
+  isStoppedDraftTurn,
+  getRunsWithoutReply,
+} from "@/features/dashboard/utils/draft-run";
 import { isOldWorkflowError } from "@/features/dashboard/utils/draft-send-error";
 import { addCurrentDraft } from "@/features/dashboard/utils/issue-draft";
 import type { WorkflowRun } from "@/types/github/workflow-run";
@@ -26,7 +31,11 @@ export interface IssueDraftChatView {
   editor: DraftEditorView;
 }
 
-export function useIssueDraftChat(threadId: string, isThreadInUrl: boolean, onStarted: () => void): IssueDraftChatView {
+export function useIssueDraftChat(
+  threadId: string,
+  isThreadInUrl: boolean,
+  onStarted: () => void,
+): IssueDraftChatView {
   const [message, setMessage] = useState("");
   const [waiting, setWaiting] = useState<SentPrompt | null>(null);
   const isWaiting = waiting !== null;
@@ -41,7 +50,10 @@ export function useIssueDraftChat(threadId: string, isThreadInUrl: boolean, onSt
   const now = Date.now();
   const lostRuns = getRunsWithoutReply(runs, threadId, turns, now);
   // 그리는 중에 앞 값과 견줘 바꾼다 https://react.dev/reference/react/useState#storing-information-from-previous-renders
-  if (waiting !== null && (turns.length > waiting.turnCount || lostRuns.length > waiting.lostRunCount)) {
+  if (
+    waiting !== null &&
+    (turns.length > waiting.turnCount || lostRuns.length > waiting.lostRunCount)
+  ) {
     setWaiting(null);
   }
 
@@ -62,22 +74,28 @@ export function useIssueDraftChat(threadId: string, isThreadInUrl: boolean, onSt
     if (!isThreadInUrl) {
       onStarted();
     }
-    sending.mutate({
-      workspace: { name: ISSUE_DRAFT_WORKSPACE, branch: `claude-draft/${threadId}`, folder: "" },
-      threadId,
-      prompt: addCurrentDraft(prompt, { title: editor.title, body: editor.body }),
-      mode: "issue-draft",
-    }, {
-      onError: () => {
-        setWaiting(null);
-        setMessage(prompt);
+    sending.mutate(
+      {
+        workspace: { name: ISSUE_DRAFT_WORKSPACE, branch: `claude-draft/${threadId}`, folder: "" },
+        threadId,
+        prompt: addCurrentDraft(prompt, { title: editor.title, body: editor.body }),
+        mode: "issue-draft",
       },
-    });
+      {
+        onError: () => {
+          setWaiting(null);
+          setMessage(prompt);
+        },
+      },
+    );
   }
 
   return {
     conversation: {
-      turnRows: turns.map((turn): DraftTurnRow => ({ turn, isStopped: isStoppedDraftTurn(turn, runs, now) })),
+      turnRows: turns.map((turn): DraftTurnRow => ({
+        turn,
+        isStopped: isStoppedDraftTurn(turn, runs, now),
+      })),
       waitingPrompt: waiting?.prompt ?? null,
       isQueued: queuedRun !== null && turns.at(-1)?.state !== TurnState.RUNNING,
       runsWithoutReply: lostRuns,

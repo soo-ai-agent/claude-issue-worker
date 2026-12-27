@@ -14,7 +14,17 @@ interface SectionProps {
   children: ReactNode;
 }
 
-export function Section({ title, description, actions, card = true, divided = false, headingLevel = 3, id, hideTitle = false, children }: SectionProps) {
+export function Section({
+  title,
+  description,
+  actions,
+  card = true,
+  divided = false,
+  headingLevel = 3,
+  id,
+  hideTitle = false,
+  children,
+}: SectionProps) {
   const titleId = useId();
   const Heading = headingLevel === 4 ? "h4" : "h3";
   return (
@@ -28,7 +38,9 @@ export function Section({ title, description, actions, card = true, divided = fa
     >
       <header className={styles.header}>
         <div className={styles.heading}>
-          <Heading id={titleId} className={hideTitle ? "sr-only" : styles.title}>{title}</Heading>
+          <Heading id={titleId} className={hideTitle ? "sr-only" : styles.title}>
+            {title}
+          </Heading>
           {description === undefined ? null : <p className={styles.description}>{description}</p>}
         </div>
         {actions === undefined ? null : <div className={styles.actions}>{actions}</div>}

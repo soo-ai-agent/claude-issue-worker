@@ -10,5 +10,11 @@ function renderClaudeBody(body: ClaudeLogBody) {
 
 export function LogViewerRoute() {
   const params = useParams();
-  return <LogViewer role={params.role ?? ""} runKey={params.run ?? ""} renderClaudeBody={renderClaudeBody} />;
+  return (
+    <LogViewer
+      role={params.role ?? ""}
+      runKey={params.run ?? ""}
+      renderClaudeBody={renderClaudeBody}
+    />
+  );
 }

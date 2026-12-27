@@ -1,9 +1,17 @@
 import { getIssuePath } from "@/config/paths";
 import type { PersonLink } from "@/features/dashboard/types/person-link";
-import { PERSON_ACTION_TEXT, PersonAction, findPersonActionPath } from "@/features/dashboard/utils/person";
+import {
+  PERSON_ACTION_TEXT,
+  PersonAction,
+  findPersonActionPath,
+} from "@/features/dashboard/utils/person";
 import type { Comment } from "@/types/github/comment";
 
-function makeReasonLinks(path: string, issueNumber: number, reasonComment: Comment | null | undefined): PersonLink[] {
+function makeReasonLinks(
+  path: string,
+  issueNumber: number,
+  reasonComment: Comment | null | undefined,
+): PersonLink[] {
   const isListScreen = reasonComment === undefined;
   if (isListScreen) {
     return [{ label: PERSON_ACTION_TEXT[PersonAction.REASON], path, state: null }];
@@ -15,7 +23,11 @@ function makeReasonLinks(path: string, issueNumber: number, reasonComment: Comme
   return [];
 }
 
-export function makePersonLinks(actions: PersonAction[], issueNumber: number, reasonComment: Comment | null | undefined): PersonLink[] {
+export function makePersonLinks(
+  actions: PersonAction[],
+  issueNumber: number,
+  reasonComment: Comment | null | undefined,
+): PersonLink[] {
   return actions.flatMap((action): PersonLink[] => {
     const path = findPersonActionPath(action, issueNumber);
     if (path === null) {
@@ -24,6 +36,12 @@ export function makePersonLinks(actions: PersonAction[], issueNumber: number, re
     if (action === PersonAction.REASON) {
       return makeReasonLinks(path, issueNumber, reasonComment);
     }
-    return [{ label: PERSON_ACTION_TEXT[action], path, state: action === PersonAction.COMMENT ? { toComment: true } : null }];
+    return [
+      {
+        label: PERSON_ACTION_TEXT[action],
+        path,
+        state: action === PersonAction.COMMENT ? { toComment: true } : null,
+      },
+    ];
   });
 }

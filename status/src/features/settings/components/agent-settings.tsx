@@ -16,7 +16,10 @@ const NO_AGENTS = (
 );
 
 function makeAgentFields(agents: string[]): SettingField[] {
-  const options: ([string, string])[] = [["", "역할 없이 (기본)"], ...agents.map((agent): [string, string] => [agent, agent])];
+  const options: [string, string][] = [
+    ["", "역할 없이 (기본)"],
+    ...agents.map((agent): [string, string] => [agent, agent]),
+  ];
   const hasAgents = agents.length > 0;
   return [
     {
@@ -35,8 +38,14 @@ function makeAgentFields(agents: string[]): SettingField[] {
       placeholder: "예: code=lead fix=lead",
       help: (
         <>
-          「단계=역할」을 띄어쓰기로 이어 적어요. code 는 처음 고칠 때, fix 는 리뷰·테스트 뒤 다시 고칠 때예요.
-          {hasAgents ? <> 쓸 수 있는 역할: <span className="data">{agents.join(", ")}</span></> : null}
+          「단계=역할」을 띄어쓰기로 이어 적어요. code 는 처음 고칠 때, fix 는 리뷰·테스트 뒤 다시
+          고칠 때예요.
+          {hasAgents ? (
+            <>
+              {" "}
+              쓸 수 있는 역할: <span className="data">{agents.join(", ")}</span>
+            </>
+          ) : null}
         </>
       ),
     },
@@ -66,16 +75,14 @@ export function AgentSettings() {
       <SettingsForm title="모델" fields={MODEL_FIELDS} />
       {view.status === "pending" ? <QueryLoading /> : null}
       {view.status === "error" ? <QueryErrorNotice error={view.error} /> : null}
-      {view.status === "success"
-        ? (
-          <SettingsForm
-            title="서브 에이전트"
-            description="큰 일을 다른 역할에게 나눠 맡길지 정해요."
-            notice={view.agents.length === 0 ? NO_AGENTS : undefined}
-            fields={makeAgentFields(view.agents)}
-          />
-        )
-        : null}
+      {view.status === "success" ? (
+        <SettingsForm
+          title="서브 에이전트"
+          description="큰 일을 다른 역할에게 나눠 맡길지 정해요."
+          notice={view.agents.length === 0 ? NO_AGENTS : undefined}
+          fields={makeAgentFields(view.agents)}
+        />
+      ) : null}
     </>
   );
 }

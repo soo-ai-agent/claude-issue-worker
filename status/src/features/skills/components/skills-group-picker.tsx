@@ -29,7 +29,12 @@ export function SkillsGroupPicker({ repo, gitRef, selected, onChange }: SkillsGr
             onChange={(event) => picker.toggle(option.name, event.target.checked)}
           />
           <span className="data">{option.name}</span>
-          {option.isFound ? null : <span className={styles.warn}> (이 버전에 없어요. 고른 채 저장하면 엔진이 실행을 멈춰요)</span>}
+          {option.isFound ? null : (
+            <span className={styles.warn}>
+              {" "}
+              (이 버전에 없어요. 고른 채 저장하면 엔진이 실행을 멈춰요)
+            </span>
+          )}
         </label>
       ))}
     </fieldset>

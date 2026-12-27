@@ -22,20 +22,29 @@ export function IssueActivity({ issueNumber }: { issueNumber: number }) {
   }
   return (
     <Section card={false} divided title="활동 기록" description="최근 것부터 보여요.">
-      {view.comments.length === 0
-        ? (
-          <EmptyState
-            title="남은 활동 기록이 없어요."
-            description={view.isClosed
+      {view.comments.length === 0 ? (
+        <EmptyState
+          title="남은 활동 기록이 없어요."
+          description={
+            view.isClosed
               ? "Claude 가 일하기 전에 닫혔거나 기록이 지워졌어요."
-              : "Claude 가 일을 시작하면 기록이 쌓여요."}
-          />
-        )
-        : null}
+              : "Claude 가 일을 시작하면 기록이 쌓여요."
+          }
+        />
+      ) : null}
       <div className={styles.list}>
-        {view.comments.map((comment) => isActivityComment(comment)
-          ? <LiveActivity key={comment.html_url} comment={comment} run={null} label={getActivityLabel(comment)} />
-          : <CommentCard key={comment.html_url} comment={comment} />)}
+        {view.comments.map((comment) =>
+          isActivityComment(comment) ? (
+            <LiveActivity
+              key={comment.html_url}
+              comment={comment}
+              run={null}
+              label={getActivityLabel(comment)}
+            />
+          ) : (
+            <CommentCard key={comment.html_url} comment={comment} />
+          ),
+        )}
       </div>
     </Section>
   );

@@ -1,4 +1,10 @@
-import { type SetupAdvice, type SetupOption, TESTER_SETTINGS, type TesterValues, isSameSetting } from "@/features/tests/utils/tester-setup";
+import {
+  type SetupAdvice,
+  type SetupOption,
+  TESTER_SETTINGS,
+  type TesterValues,
+  isSameSetting,
+} from "@/features/tests/utils/tester-setup";
 import { isTesterWorking } from "@/features/tests/utils/tester-status";
 import type { QuickSetupForm } from "@/types/quick-setup-form";
 
@@ -19,16 +25,23 @@ export function isSameOption(option: SetupOption, values: Record<string, string>
   });
 }
 
-export function findDefaultOption(advice: SetupAdvice, saved: Record<string, string>): SetupOption | undefined {
+export function findDefaultOption(
+  advice: SetupAdvice,
+  saved: Record<string, string>,
+): SetupOption | undefined {
   if (advice.project === null) {
     return undefined;
   }
   return advice.options.find((option) => isSameOption(option, saved)) ?? advice.options[0];
 }
 
-export function getChangedValues(option: SetupOption, saved: Record<string, string>): Record<string, string> {
-  const changed = Object.entries(option.values)
-    .filter(([name, value]) => !isSameSetting(name as keyof TesterValues, value, saved[name] ?? ""));
+export function getChangedValues(
+  option: SetupOption,
+  saved: Record<string, string>,
+): Record<string, string> {
+  const changed = Object.entries(option.values).filter(
+    ([name, value]) => !isSameSetting(name as keyof TesterValues, value, saved[name] ?? ""),
+  );
   return Object.fromEntries(changed);
 }
 
@@ -40,7 +53,9 @@ export function makeSetupStatusText(picked: SetupOption | undefined, form: Quick
     return "이미 추천대로 설정돼 있어요.";
   }
   if (!isSameOption(picked, form.currentValues)) {
-    return isTesterWorking(form.savedValues) ? "지금 설정으로도 테스터가 돌아요. 추천 값으로 바꾸고 싶을 때만 눌러요." : "채운 다음 저장해야 적용돼요.";
+    return isTesterWorking(form.savedValues)
+      ? "지금 설정으로도 테스터가 돌아요. 추천 값으로 바꾸고 싶을 때만 눌러요."
+      : "채운 다음 저장해야 적용돼요.";
   }
   if (form.isSaving) {
     return "저장하는 중이에요…";

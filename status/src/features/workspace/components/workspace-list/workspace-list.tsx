@@ -18,33 +18,44 @@ export function WorkspaceList() {
   }
   return (
     <section>
-      <PageHeader title="대화로 작업" description="이슈 없이 Claude 와 대화하며 브랜치에서 바로 고쳐요. PR, 테스트, 리뷰는 없어요.">
+      <PageHeader
+        title="대화로 작업"
+        description="이슈 없이 Claude 와 대화하며 브랜치에서 바로 고쳐요. PR, 테스트, 리뷰는 없어요."
+      >
         {null}
       </PageHeader>
       <Section title="등록한 작업" card={false}>
-        {view.workspaces.length === 0
-          ? <EmptyState title="아직 등록한 작업이 없어요." description="아래에서 등록해 주세요." />
-          : (
-            <div className={tableStyles.scroll}>
-              <table className={tableStyles.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">이름</th>
-                    <th scope="col">브랜치</th>
-                    <th scope="col">폴더</th>
-                    <th scope="col"><span className="sr-only">동작</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {view.workspaces.map((workspace) => <WorkspaceRow key={workspace.name} workspace={workspace} change={view.change} />)}
-                </tbody>
-              </table>
-            </div>
-          )}
+        {view.workspaces.length === 0 ? (
+          <EmptyState title="아직 등록한 작업이 없어요." description="아래에서 등록해 주세요." />
+        ) : (
+          <div className={tableStyles.scroll}>
+            <table className={tableStyles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">이름</th>
+                  <th scope="col">브랜치</th>
+                  <th scope="col">폴더</th>
+                  <th scope="col">
+                    <span className="sr-only">동작</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {view.workspaces.map((workspace) => (
+                  <WorkspaceRow key={workspace.name} workspace={workspace} change={view.change} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
         {view.change.remove.isError && <QueryErrorNotice error={view.change.remove.error} />}
       </Section>
       <Section title="작업 등록" description="이름만 적어도 돼요." card={false}>
-        <RegisterWorkspaceForm defaultBranch={view.defaultBranch} baseBranch={view.baseBranch} change={view.change} />
+        <RegisterWorkspaceForm
+          defaultBranch={view.defaultBranch}
+          baseBranch={view.baseBranch}
+          change={view.change}
+        />
       </Section>
     </section>
   );

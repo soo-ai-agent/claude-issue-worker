@@ -19,8 +19,12 @@ export function CheckRow({ name, path, detail, isOptional = false, tone, label }
       <span className={styles.checkName}>
         <strong>{name}</strong>
         {isOptional ? <span className={styles.optional}>선택</span> : null}
-        {path === undefined || tone === StatusTone.OK ? null : <span className={styles.code}>{path}</span>}
-        {detail === undefined || tone === StatusTone.OK ? null : <span className={styles.checkDetail}>{detail}</span>}
+        {path === undefined || tone === StatusTone.OK ? null : (
+          <span className={styles.code}>{path}</span>
+        )}
+        {detail === undefined || tone === StatusTone.OK ? null : (
+          <span className={styles.checkDetail}>{detail}</span>
+        )}
       </span>
       <StatusBadge tone={tone} label={label} />
     </li>

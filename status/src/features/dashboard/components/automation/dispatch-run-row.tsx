@@ -9,12 +9,18 @@ export function DispatchRunRow({ run }: { run: WorkflowRun }) {
   return (
     <tr>
       <td>
-        <time dateTime={run.run_started_at} title={getFullTimeText(run.run_started_at)}>{getShortTimeText(run.run_started_at)}</time>
+        <time dateTime={run.run_started_at} title={getFullTimeText(run.run_started_at)}>
+          {getShortTimeText(run.run_started_at)}
+        </time>
       </td>
-      <td><StatusBadge tone={status.tone} label={status.label} /></td>
+      <td>
+        <StatusBadge tone={status.tone} label={status.label} />
+      </td>
       <td>
         <div className={tableStyles.actions}>
-          <a href={run.html_url} target="_blank" rel="noopener noreferrer">GitHub 에서 보기<span className="sr-only"> (새 탭)</span></a>
+          <a href={run.html_url} target="_blank" rel="noopener noreferrer">
+            GitHub 에서 보기<span className="sr-only"> (새 탭)</span>
+          </a>
         </div>
       </td>
     </tr>

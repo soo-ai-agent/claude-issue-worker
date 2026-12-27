@@ -7,9 +7,13 @@ export function SkillsRepositorySettings() {
   return (
     <>
       <SkillsConnectCard key={view.connectionKey} values={view.values} save={view.save} />
-      {view.skillsRepository === null
-        ? null
-        : <SkillsVersionCard repo={view.repo} pinnedRef={view.pinnedRef} skillsRepository={view.skillsRepository} />}
+      {view.skillsRepository === null ? null : (
+        <SkillsVersionCard
+          repo={view.repo}
+          pinnedRef={view.pinnedRef}
+          skillsRepository={view.skillsRepository}
+        />
+      )}
     </>
   );
 }

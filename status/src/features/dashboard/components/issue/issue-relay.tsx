@@ -4,22 +4,33 @@ import { RelayRound } from "@/features/dashboard/components/issue/relay-round";
 import { useIssueRelay } from "@/features/dashboard/hooks/use-issue-relay";
 import type { LogFinder } from "@/features/dashboard/types/log-finder";
 
-export function IssueRelay({ issueNumber, logFinder }: { issueNumber: number; logFinder: LogFinder }) {
+export function IssueRelay({
+  issueNumber,
+  logFinder,
+}: {
+  issueNumber: number;
+  logFinder: LogFinder;
+}) {
   const view = useIssueRelay(issueNumber, logFinder);
   if (view.status === "pending") {
     return null;
   }
   return (
-    <Section card={false} divided title="역할별 처리 기록" description="실패나 수정 요청이 나오면 다음 회차로 넘어가요.">
-      {view.rounds.length === 0
-        ? (
-          <EmptyState
-            title={view.isClosed ? "착수 없이 닫힌 이슈예요." : "아직 착수하지 않았어요."}
-            description={view.isClosed ? undefined : "Claude 가 일을 시작하면 기록이 쌓여요."}
-          />
-        )
-        : null}
-      {view.rounds.map((round) => <RelayRound key={round.round} round={round} />)}
+    <Section
+      card={false}
+      divided
+      title="역할별 처리 기록"
+      description="실패나 수정 요청이 나오면 다음 회차로 넘어가요."
+    >
+      {view.rounds.length === 0 ? (
+        <EmptyState
+          title={view.isClosed ? "착수 없이 닫힌 이슈예요." : "아직 착수하지 않았어요."}
+          description={view.isClosed ? undefined : "Claude 가 일을 시작하면 기록이 쌓여요."}
+        />
+      ) : null}
+      {view.rounds.map((round) => (
+        <RelayRound key={round.round} round={round} />
+      ))}
     </Section>
   );
 }

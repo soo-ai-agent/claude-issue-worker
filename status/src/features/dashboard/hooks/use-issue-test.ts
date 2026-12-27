@@ -7,20 +7,26 @@ import { isTestComment } from "@/utils/comment-kind";
 export type IssueTestView =
   | { status: "pending" }
   | {
-    status: "success";
-    isClosed: boolean;
-    comments: Comment[];
-    testerCommitCount: number;
-    firstTesterSha: string | null;
-  };
+      status: "success";
+      isClosed: boolean;
+      comments: Comment[];
+      testerCommitCount: number;
+      firstTesterSha: string | null;
+    };
 
 export function useIssueTest(issueNumber: number): IssueTestView {
   const detailQuery = useGetIssueDetail(issueNumber);
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }
-  const testRuns = getIssueTestRuns(detailQuery.data.runs, detailQuery.data.issue.number, getPullRequestNumbers(detailQuery.data.pullRequest));
-  const testerCommits = detailQuery.data.commits.filter((commit) => isTesterCommit(commit, testRuns));
+  const testRuns = getIssueTestRuns(
+    detailQuery.data.runs,
+    detailQuery.data.issue.number,
+    getPullRequestNumbers(detailQuery.data.pullRequest),
+  );
+  const testerCommits = detailQuery.data.commits.filter((commit) =>
+    isTesterCommit(commit, testRuns),
+  );
   return {
     status: "success",
     isClosed: detailQuery.data.issue.state === "closed",

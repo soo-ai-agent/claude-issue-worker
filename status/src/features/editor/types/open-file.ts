@@ -9,13 +9,13 @@ export type OpenFile =
   | { kind: "none" }
   | { kind: "missing"; path: string }
   | {
-    kind: "file";
-    entry: TreeEntry;
-    canShow: boolean;
-    view: CodeView;
-    canUse: Record<CodeView, boolean>;
-    sourceQuery: UseQueryResult<FileSource, Error>;
-    change: ChangedFile | null;
-    draft: Draft | null;
-    readOnlyReason: string | null;
-  };
+      kind: "file";
+      entry: TreeEntry;
+      canShow: boolean;
+      view: CodeView;
+      canUse: Record<CodeView, boolean>;
+      sourceQuery: UseQueryResult<FileSource, Error>;
+      change: ChangedFile | null;
+      draft: Draft | null;
+      readOnlyReason: string | null;
+    };

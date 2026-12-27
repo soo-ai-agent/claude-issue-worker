@@ -4,5 +4,9 @@ export function RefetchFailure({ isRefetchError }: { isRefetchError: boolean }) 
   if (!isRefetchError) {
     return null;
   }
-  return <p className={styles.refetchFailure} role="status">새로 읽지 못해 마지막으로 읽은 내용을 보여 드려요.</p>;
+  return (
+    <p className={styles.refetchFailure} role="status">
+      새로 읽지 못해 마지막으로 읽은 내용을 보여 드려요.
+    </p>
+  );
 }

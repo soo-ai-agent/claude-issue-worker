@@ -47,19 +47,31 @@ export function DraftList() {
       <div className={styles.toolbar}>
         <div className={styles.filters} role="group" aria-label="대화 상태로 거르기">
           {view.filterCounts.map((option) => (
-            <Button key={option.filter} aria-pressed={view.filter === option.filter} onClick={() => view.changeFilter(option.filter)}>
+            <Button
+              key={option.filter}
+              aria-pressed={view.filter === option.filter}
+              onClick={() => view.changeFilter(option.filter)}
+            >
               {FILTER_TEXT[option.filter]} <span className={styles.count}>{option.count}</span>
             </Button>
           ))}
         </div>
         <div className={styles.bulk}>
-          {view.pickedDrafts.length === 0 ? null : <span className={styles.hint}>{view.pickedDrafts.length}개 골랐어요</span>}
-          <Button data-variant="danger" disabled={view.pickedDrafts.length === 0} onClick={() => setIsConfirming(true)}>
+          {view.pickedDrafts.length === 0 ? null : (
+            <span className={styles.hint}>{view.pickedDrafts.length}개 골랐어요</span>
+          )}
+          <Button
+            data-variant="danger"
+            disabled={view.pickedDrafts.length === 0}
+            onClick={() => setIsConfirming(true)}
+          >
             고른 대화 지우기
           </Button>
         </div>
       </div>
-      {view.removeError !== null && !isConfirming ? <QueryErrorNotice error={view.removeError} /> : null}
+      {view.removeError !== null && !isConfirming ? (
+        <QueryErrorNotice error={view.removeError} />
+      ) : null}
       <div className={tableStyles.scroll}>
         <table className={tableStyles.table} aria-label="초안 대화 목록">
           <thead>
@@ -78,36 +90,46 @@ export function DraftList() {
               <th scope="col">완료 기준</th>
               <th scope="col">주고받은 횟수</th>
               <th scope="col">마지막 대화</th>
-              <th scope="col"><span className="sr-only">동작</span></th>
+              <th scope="col">
+                <span className="sr-only">동작</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             {view.shownDrafts.map((summary) => (
-              <DraftListRow key={summary.id} summary={summary} isSelected={view.selectedIds.has(summary.id)} onToggle={view.toggle} />
+              <DraftListRow
+                key={summary.id}
+                summary={summary}
+                isSelected={view.selectedIds.has(summary.id)}
+                onToggle={view.toggle}
+              />
             ))}
           </tbody>
         </table>
-        {view.shownDrafts.length === 0
-          ? (
-            <div className={tableStyles.empty}>
-              {view.hasNoDrafts
-                ? <><p>아직 초안 대화가 없어요.</p><p><Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link></p></>
-                : <p>{EMPTY_FILTER_TEXT[view.filter]}</p>}
-            </div>
-          )
-          : null}
+        {view.shownDrafts.length === 0 ? (
+          <div className={tableStyles.empty}>
+            {view.hasNoDrafts ? (
+              <>
+                <p>아직 초안 대화가 없어요.</p>
+                <p>
+                  <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
+                </p>
+              </>
+            ) : (
+              <p>{EMPTY_FILTER_TEXT[view.filter]}</p>
+            )}
+          </div>
+        ) : null}
       </div>
-      {isConfirming
-        ? (
-          <RemoveDraftsDialog
-            drafts={view.pickedDrafts}
-            isRemoving={view.isRemoving}
-            error={view.removeError}
-            onConfirm={removePicked}
-            onClose={closeConfirm}
-          />
-        )
-        : null}
+      {isConfirming ? (
+        <RemoveDraftsDialog
+          drafts={view.pickedDrafts}
+          isRemoving={view.isRemoving}
+          error={view.removeError}
+          onConfirm={removePicked}
+          onClose={closeConfirm}
+        />
+      ) : null}
     </>
   );
 }

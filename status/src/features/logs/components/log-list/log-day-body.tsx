@@ -15,12 +15,21 @@ export function LogDayBody({ day, isChanging, onChangeRun }: LogDayBodyProps) {
   return (
     <tbody>
       <tr className={list.day}>
-        <th scope="colgroup" colSpan={LOG_COLUMN_COUNT}>{day.label}</th>
+        <th scope="colgroup" colSpan={LOG_COLUMN_COUNT}>
+          {day.label}
+        </th>
       </tr>
       {day.items.map((item) => (
-        <LogRowView key={item.row.key} item={item} isChanging={isChanging} onChangeRun={onChangeRun} />
+        <LogRowView
+          key={item.row.key}
+          item={item}
+          isChanging={isChanging}
+          onChangeRun={onChangeRun}
+        />
       ))}
-      {day.unreadRowCount > 0 ? <LogUnreadRows rowCount={day.unreadRowCount} files={day.unreadFiles} /> : null}
+      {day.unreadRowCount > 0 ? (
+        <LogUnreadRows rowCount={day.unreadRowCount} files={day.unreadFiles} />
+      ) : null}
     </tbody>
   );
 }

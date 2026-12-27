@@ -16,15 +16,27 @@ interface SettingsFormProps {
   quickSetup?: (form: QuickSetupForm) => ReactNode;
 }
 
-export function SettingsForm({ title, description, notice, fields, quickSetup }: SettingsFormProps) {
+export function SettingsForm({
+  title,
+  description,
+  notice,
+  fields,
+  quickSetup,
+}: SettingsFormProps) {
   const view = useSettingsForm();
   return (
     <Section title={title} description={description}>
       {view.status === "pending" ? <QueryLoading /> : null}
       {view.status === "error" ? <QueryErrorNotice error={view.error} /> : null}
-      {view.status === "success"
-        ? <SettingsFields title={title} notice={notice} fields={fields} quickSetup={quickSetup} values={view.values} />
-        : null}
+      {view.status === "success" ? (
+        <SettingsFields
+          title={title}
+          notice={notice}
+          fields={fields}
+          quickSetup={quickSetup}
+          values={view.values}
+        />
+      ) : null}
     </Section>
   );
 }

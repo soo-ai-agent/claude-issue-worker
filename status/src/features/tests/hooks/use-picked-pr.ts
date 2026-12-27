@@ -8,7 +8,7 @@ export interface PickedPr {
 export function usePickedPr(prs: number[]): PickedPr {
   const [searchParams, setSearchParams] = useSearchParams();
   const asked = Number(searchParams.get("pr"));
-  const picked = prs.includes(asked) ? asked : prs[0] ?? null;
+  const picked = prs.includes(asked) ? asked : (prs[0] ?? null);
 
   function pick(pr: number) {
     setSearchParams({ pr: String(pr) }, { replace: true });

@@ -4,7 +4,10 @@ import { IssueDraft } from "@/features/dashboard/components/new-issue/issue-draf
 export function NewIssueRoute() {
   return (
     <section>
-      <PageHeader title="새 이슈" description="하고 싶은 일을 적으면 Claude 가 이슈 초안을 써 줘요." />
+      <PageHeader
+        title="새 이슈"
+        description="하고 싶은 일을 적으면 Claude 가 이슈 초안을 써 줘요."
+      />
       <IssueDraft />
     </section>
   );

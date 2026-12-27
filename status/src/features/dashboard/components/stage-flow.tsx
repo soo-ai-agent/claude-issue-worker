@@ -31,7 +31,13 @@ function getStepState(stage: Stage, state: StageState): string {
   return "done";
 }
 
-export function StageFlow({ state, rounds }: { state: StageState; rounds: Partial<Record<Stage, number>> }) {
+export function StageFlow({
+  state,
+  rounds,
+}: {
+  state: StageState;
+  rounds: Partial<Record<Stage, number>>;
+}) {
   return (
     <ol className={styles.flow}>
       {FLOW_STAGES.map((stage, index) => (
@@ -42,12 +48,19 @@ export function StageFlow({ state, rounds }: { state: StageState; rounds: Partia
           data-progress={state.progress}
           aria-current={stage === state.stage ? "step" : "false"}
         >
-          <span className={styles.number} aria-hidden="true">{index + 1}</span>
+          <span className={styles.number} aria-hidden="true">
+            {index + 1}
+          </span>
           <span className={styles.text}>
             <span className={styles.stage}>{STAGE_TEXT[stage]}</span>
             <span className={styles.module}>
               {MODULE_TEXT[stage]}
-              {(rounds[stage] ?? 0) > 0 ? <> · <span className="data-muted">{rounds[stage]}회</span></> : null}
+              {(rounds[stage] ?? 0) > 0 ? (
+                <>
+                  {" "}
+                  · <span className="data-muted">{rounds[stage]}회</span>
+                </>
+              ) : null}
               {findProgressText(stage, state)}
             </span>
           </span>

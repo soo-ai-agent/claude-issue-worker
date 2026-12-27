@@ -17,28 +17,38 @@ export function EvalBoard() {
   }
   return (
     <section className={styles.page}>
-      <PageHeader title="Eval" description="스킬을 채점한 결과예요. PR 에서 점수가 떨어지면 병합이 막혀요.">
-        {board.skills.length > 1
-          ? (
-            <select aria-label="스킬" value={board.skill ?? undefined} onChange={(event) => board.pickSkill(event.target.value)}>
-              {board.skills.map((name) => <option key={name} value={name}>{name}</option>)}
-            </select>
-          )
-          : null}
+      <PageHeader
+        title="Eval"
+        description="스킬을 채점한 결과예요. PR 에서 점수가 떨어지면 병합이 막혀요."
+      >
+        {board.skills.length > 1 ? (
+          <select
+            aria-label="스킬"
+            value={board.skill ?? undefined}
+            onChange={(event) => board.pickSkill(event.target.value)}
+          >
+            {board.skills.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        ) : null}
         <RunEvalDialogButton />
       </PageHeader>
-      {board.skill === null
-        ? (
-          <EmptyState
-            title="아직 Eval 결과가 없어요."
-            description={(
-              <>
-                평가 사례(<code>.claude/evals/&lt;스킬&gt;</code>)가 있으면 「Eval 돌리기」로 채울 수 있어요.
-              </>
-            )}
-          />
-        )
-        : <SkillEval key={board.skill} skill={board.skill} />}
+      {board.skill === null ? (
+        <EmptyState
+          title="아직 Eval 결과가 없어요."
+          description={
+            <>
+              평가 사례(<code>.claude/evals/&lt;스킬&gt;</code>)가 있으면 「Eval 돌리기」로 채울 수
+              있어요.
+            </>
+          }
+        />
+      ) : (
+        <SkillEval key={board.skill} skill={board.skill} />
+      )}
     </section>
   );
 }

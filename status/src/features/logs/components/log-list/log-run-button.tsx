@@ -21,7 +21,13 @@ export function LogRunButton({ run, role, isChanging, onChangeRun }: LogRunButto
     onChangeRun({ run, roleName: getRoleName(role), kind: "cancel" });
   }
 
-  return getRunStatus(run).isFinished
-    ? <Button disabled={isChanging} onClick={askRerun}>다시 돌리기</Button>
-    : <Button data-variant="danger" disabled={isChanging} onClick={askCancel}>취소</Button>;
+  return getRunStatus(run).isFinished ? (
+    <Button disabled={isChanging} onClick={askRerun}>
+      다시 돌리기
+    </Button>
+  ) : (
+    <Button data-variant="danger" disabled={isChanging} onClick={askCancel}>
+      취소
+    </Button>
+  );
 }

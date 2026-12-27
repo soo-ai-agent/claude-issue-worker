@@ -5,7 +5,10 @@ import type { PullRequest } from "@/types/github/pull-request";
 // GitHub 의 병합 상자는 취소, 건너뜀, 중립으로 끝난 검사를 막지 않는다.
 const FAILED_CONCLUSIONS = ["failure", "timed_out", "action_required", "startup_failure"];
 
-export function findMergeBlock(pullRequest: PullRequest, checks: CheckRun[] | undefined): string | null {
+export function findMergeBlock(
+  pullRequest: PullRequest,
+  checks: CheckRun[] | undefined,
+): string | null {
   if (pullRequest.draft) {
     return "초안 PR 이라 병합할 수 없어요.";
   }
@@ -15,7 +18,10 @@ export function findMergeBlock(pullRequest: PullRequest, checks: CheckRun[] | un
   if (checks === undefined) {
     return "검사 결과를 아직 읽지 못했어요.";
   }
-  const failed = checks.find((check) => check.conclusion !== null && FAILED_CONCLUSIONS.includes(check.conclusion)) ?? null;
+  const failed =
+    checks.find(
+      (check) => check.conclusion !== null && FAILED_CONCLUSIONS.includes(check.conclusion),
+    ) ?? null;
   if (failed !== null) {
     return `실패한 검사가 있어요: ${failed.name}`;
   }
@@ -40,11 +46,16 @@ export function findReviewedSha(comments: { body: string }[]): string | null {
   return null;
 }
 
-export function findUnreviewedSha(pullRequest: PullRequest | null, comments: { body: string }[]): string | null {
+export function findUnreviewedSha(
+  pullRequest: PullRequest | null,
+  comments: { body: string }[],
+): string | null {
   if (pullRequest === null || pullRequest.state !== "open") {
     return null;
   }
-  const looksPassed = pullRequest.labels.some((label) => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI);
+  const looksPassed = pullRequest.labels.some(
+    (label) => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI,
+  );
   const reviewedSha = findReviewedSha(comments);
   const hasNewCommit = reviewedSha !== null && reviewedSha !== pullRequest.head.sha;
   return looksPassed && hasNewCommit ? pullRequest.head.sha : null;

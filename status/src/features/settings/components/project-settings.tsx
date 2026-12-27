@@ -33,7 +33,12 @@ function makeBranchFields(defaultBranch: string): SettingField[] {
       kind: FieldKind.CHECKBOX,
       checkedValue: "true",
       uncheckedValue: "",
-      help: <>켜면 <span className="data">{defaultBranch}</span> 로 가는 PR 도 병합 관문을 모두 지나면 봇이 병합해요. 끄면 사람이 병합해요.</>,
+      help: (
+        <>
+          켜면 <span className="data">{defaultBranch}</span> 로 가는 PR 도 병합 관문을 모두 지나면
+          봇이 병합해요. 끄면 사람이 병합해요.
+        </>
+      ),
       defaultValue: "꺼짐",
     },
   ];
@@ -44,7 +49,10 @@ const DEV_FIELDS: SettingField[] = [
     name: "CLAUDE_DEV_MODE",
     label: "개발 방식",
     kind: FieldKind.SELECT,
-    options: [["", "SDD — 명세 먼저 (기본)"], ["tdd", "TDD — 테스트 먼저"]],
+    options: [
+      ["", "SDD — 명세 먼저 (기본)"],
+      ["tdd", "TDD — 테스트 먼저"],
+    ],
     help: "화면 위주면 SDD, 입력과 결과가 분명한 로직이 많으면 TDD 가 맞아요.",
   },
 ];
@@ -62,7 +70,12 @@ export function ProjectSettings() {
       <SettingsForm title="브랜치와 병합" fields={makeBranchFields(view.defaultBranch)} />
       <SettingsForm
         title="일꾼이 일하는 순서"
-        description={<>검사 명령과 테스트 경로는 <Link to={`${TESTS_PATH}/settings`}>E2E 테스트 › 설정</Link>에서 정해요.</>}
+        description={
+          <>
+            검사 명령과 테스트 경로는 <Link to={`${TESTS_PATH}/settings`}>E2E 테스트 › 설정</Link>
+            에서 정해요.
+          </>
+        }
         fields={DEV_FIELDS}
       />
     </>

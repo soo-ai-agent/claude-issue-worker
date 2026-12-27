@@ -17,14 +17,26 @@ function getBarPercent(value: number): string {
 export function RateBarRow({ row, label, unit, isCodeName }: RateBarRowProps) {
   const sign = row.now === null || row.before === null ? 0 : Math.sign(row.now - row.before);
   return (
-    <li className={styles.row} tabIndex={0} title={`${label} · 후보 ${makeValueText(row.now, unit)} · 기준 ${makeValueText(row.before, unit)}`}>
-      <span className={styles.name} data-kind={isCodeName ? "gate" : "axis"}>{label}</span>
+    <li
+      className={styles.row}
+      tabIndex={0}
+      title={`${label} · 후보 ${makeValueText(row.now, unit)} · 기준 ${makeValueText(row.before, unit)}`}
+    >
+      <span className={styles.name} data-kind={isCodeName ? "gate" : "axis"}>
+        {label}
+      </span>
       <span className={styles.track}>
-        {row.now === null ? null : <span className={styles.bar} style={{ width: getBarPercent(row.now) }} />}
-        {row.before === null ? null : <span className={styles.tick} style={{ left: getBarPercent(row.before) }} />}
+        {row.now === null ? null : (
+          <span className={styles.bar} style={{ width: getBarPercent(row.now) }} />
+        )}
+        {row.before === null ? null : (
+          <span className={styles.tick} style={{ left: getBarPercent(row.before) }} />
+        )}
       </span>
       <span className={styles.value}>{makeValueText(row.now, unit)}</span>
-      <span className={styles.delta} data-sign={sign}>{makeDeltaText(row.now, row.before, unit)}</span>
+      <span className={styles.delta} data-sign={sign}>
+        {makeDeltaText(row.now, row.before, unit)}
+      </span>
     </li>
   );
 }

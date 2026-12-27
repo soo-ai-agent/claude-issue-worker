@@ -28,7 +28,11 @@ export function SettingFieldRow({ row, onChange }: SettingFieldRowProps) {
   const content = (
     <div className={isCheckbox ? styles.checkRow : styles.row}>
       <div className={styles.labelRow}>
-        <label className={styles.label} htmlFor={isCheckbox ? undefined : inputId} title={`설정 파일의 이름: ${row.field.name}`}>
+        <label
+          className={styles.label}
+          htmlFor={isCheckbox ? undefined : inputId}
+          title={`설정 파일의 이름: ${row.field.name}`}
+        >
           {isCheckbox ? input : null}
           {row.field.label}
         </label>
@@ -37,7 +41,12 @@ export function SettingFieldRow({ row, onChange }: SettingFieldRowProps) {
       {hasNotes ? <SettingNotes row={row} id={notesId} /> : null}
     </div>
   );
-  return row.field.foldTitle === undefined
-    ? content
-    : <details className={styles.fold} open={row.isOpen}><summary>{row.field.foldTitle}</summary>{content}</details>;
+  return row.field.foldTitle === undefined ? (
+    content
+  ) : (
+    <details className={styles.fold} open={row.isOpen}>
+      <summary>{row.field.foldTitle}</summary>
+      {content}
+    </details>
+  );
 }

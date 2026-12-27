@@ -2,7 +2,15 @@ import { MetricUnit } from "@/features/eval/types/metric-unit";
 import type { RateRow } from "@/features/eval/types/rate-row";
 import { getRadarPoint } from "@/features/eval/utils/chart";
 import { getCriterionLabel, makeValueText } from "@/features/eval/utils/eval";
-import { RADAR_CENTER, RADAR_LINE_HEIGHT, RADAR_RADIUS, getScoreDrop, hasBaselineLine, getLabelAnchor, getRadarLabelPoint } from "@/features/eval/utils/radar";
+import {
+  RADAR_CENTER,
+  RADAR_LINE_HEIGHT,
+  RADAR_RADIUS,
+  getScoreDrop,
+  hasBaselineLine,
+  getLabelAnchor,
+  getRadarLabelPoint,
+} from "@/features/eval/utils/radar";
 import styles from "./rubric-radar.module.css";
 
 interface RadarAxisScoreProps {
@@ -22,15 +30,39 @@ export function RadarAxisScore({ axis, index, count, hasBaseline }: RadarAxisSco
   const title = `${getCriterionLabel(axis.name)} · 후보 ${nowText} · 기준 ${beforeText}`;
   return (
     <g>
-      <circle className={styles.dot} cx={point.x} cy={point.y} r={4}><title>{title}</title></circle>
-      <circle className={styles.hit} cx={point.x} cy={point.y} r={12}><title>{title}</title></circle>
-      <text className={styles.label} x={label.x} y={label.y} textAnchor={getLabelAnchor(label)} dominantBaseline="middle">
+      <circle className={styles.dot} cx={point.x} cy={point.y} r={4}>
+        <title>{title}</title>
+      </circle>
+      <circle className={styles.hit} cx={point.x} cy={point.y} r={12}>
+        <title>{title}</title>
+      </circle>
+      <text
+        className={styles.label}
+        x={label.x}
+        y={label.y}
+        textAnchor={getLabelAnchor(label)}
+        dominantBaseline="middle"
+      >
         <tspan>{getCriterionLabel(axis.name)}</tspan>
-        <tspan className={styles.score} x={label.x} dy={RADAR_LINE_HEIGHT} data-change={drop > 0 ? "regressed" : undefined}>
-          {nowText}{drop > 0 ? ` (▼${drop})` : ""}
+        <tspan
+          className={styles.score}
+          x={label.x}
+          dy={RADAR_LINE_HEIGHT}
+          data-change={drop > 0 ? "regressed" : undefined}
+        >
+          {nowText}
+          {drop > 0 ? ` (▼${drop})` : ""}
         </tspan>
-        {hasBaseline && !isBaselineBelow ? <tspan className={styles.baseline}>{` · 기준 ${beforeText}`}</tspan> : null}
-        {isBaselineBelow ? <tspan className={styles.baseline} x={label.x} dy={RADAR_LINE_HEIGHT}>{`기준 ${beforeText}`}</tspan> : null}
+        {hasBaseline && !isBaselineBelow ? (
+          <tspan className={styles.baseline}>{` · 기준 ${beforeText}`}</tspan>
+        ) : null}
+        {isBaselineBelow ? (
+          <tspan
+            className={styles.baseline}
+            x={label.x}
+            dy={RADAR_LINE_HEIGHT}
+          >{`기준 ${beforeText}`}</tspan>
+        ) : null}
       </text>
     </g>
   );

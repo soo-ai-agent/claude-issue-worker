@@ -21,11 +21,13 @@ export interface SharedSkillEditorData {
 }
 
 export type SharedSkillEditorView =
-  | { status: "pending" }
-  | { status: "error"; error: Error }
-  | SharedSkillEditorData;
+  { status: "pending" } | { status: "error"; error: Error } | SharedSkillEditorData;
 
-export function useSharedSkillEditor(repo: string, defaultBranch: string, skill: SharedSkill): SharedSkillEditorView {
+export function useSharedSkillEditor(
+  repo: string,
+  defaultBranch: string,
+  skill: SharedSkill,
+): SharedSkillEditorView {
   const textQuery = useGetSkillText(repo, defaultBranch, `${skill.path}/SKILL.md`);
   const changing = useChangeSharedSkill();
   // 마크다운 미리보기가 머리말을 큰 제목으로 그려서 본문과 따로 고친다

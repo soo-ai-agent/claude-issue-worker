@@ -4,16 +4,22 @@ import { useGetCommitFiles } from "@/features/dashboard/hooks/use-get-commit-fil
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import type { CommitEntryView } from "@/features/dashboard/types/commit-entry-view";
 import type { CommitGroupView } from "@/features/dashboard/types/commit-group-view";
-import { type CommitEntry, groupCommits, isBigCommit, getCommitSubject, findTaskNumberText } from "@/features/dashboard/utils/commits";
+import {
+  type CommitEntry,
+  groupCommits,
+  isBigCommit,
+  getCommitSubject,
+  findTaskNumberText,
+} from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
 export type CommitListView =
   | { status: "pending" }
   | {
-    status: "success";
-    commitCount: number;
-    currentOrder: number;
-    groups: CommitGroupView[];
-  };
+      status: "success";
+      commitCount: number;
+      currentOrder: number;
+      groups: CommitGroupView[];
+    };
 
 export function useCommitList(issueNumber: number, currentSha: string | null): CommitListView {
   const queryClient = useQueryClient();

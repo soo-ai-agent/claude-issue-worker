@@ -1,6 +1,14 @@
 import { useGetCommitFiles } from "@/features/dashboard/hooks/use-get-commit-files";
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import { getBodyWithoutTask, isBigCommit, getCommitsAround, getCommitSubject, countChangedLines, findTaskNumberText, getCommitTypeLabel } from "@/features/dashboard/utils/commits";
+import {
+  getBodyWithoutTask,
+  isBigCommit,
+  getCommitsAround,
+  getCommitSubject,
+  countChangedLines,
+  findTaskNumberText,
+  getCommitTypeLabel,
+} from "@/features/dashboard/utils/commits";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { Commit } from "@/types/github/commit";
 import type { CommitFile } from "@/types/github/commit-file";

@@ -16,10 +16,15 @@ export interface LogBodyView {
 const NO_ENTRIES: LogEntry[] = [];
 
 export function useLogBody(text: string | null, limit: number | null): LogBodyView {
-  const entries = useMemo(() => (text === null ? NO_ENTRIES : readLogEntries(removeRunnerFolder(text))), [text]);
+  const entries = useMemo(
+    () => (text === null ? NO_ENTRIES : readLogEntries(removeRunnerFolder(text))),
+    [text],
+  );
   const hiddenCount = limit === null ? 0 : Math.max(0, entries.length - limit);
   return {
-    rows: entries.slice(hiddenCount).map((entry, index): EntryRow => ({ id: hiddenCount + index, entry })),
+    rows: entries
+      .slice(hiddenCount)
+      .map((entry, index): EntryRow => ({ id: hiddenCount + index, entry })),
     hiddenCount,
   };
 }

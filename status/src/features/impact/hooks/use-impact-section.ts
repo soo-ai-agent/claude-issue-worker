@@ -15,5 +15,7 @@ export function useImpactSection(pr: number, isOpen: boolean): ImpactSectionView
   if (impactQuery.isLoadingError) {
     return { status: "error", error: impactQuery.error };
   }
-  return impactQuery.data === null ? { status: "none" } : { status: "success", impact: impactQuery.data };
+  return impactQuery.data === null
+    ? { status: "none" }
+    : { status: "success", impact: impactQuery.data };
 }

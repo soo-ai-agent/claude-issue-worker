@@ -115,7 +115,12 @@ export function layoutGraph(ids: string[], edges: GraphEdge[]): Map<string, Poin
   return new Map(nodes.map((node): [string, Point] => [node.id, { x: node.x, y: node.y }]));
 }
 
-export function fitToBox(points: Map<string, Point>, width: number, height: number, padding: number): Map<string, Point> {
+export function fitToBox(
+  points: Map<string, Point>,
+  width: number,
+  height: number,
+  padding: number,
+): Map<string, Point> {
   const values: Point[] = [...points.values()];
   const left = Math.min(...values.map((point) => point.x));
   const right = Math.max(...values.map((point) => point.x));
@@ -123,12 +128,19 @@ export function fitToBox(points: Map<string, Point>, width: number, height: numb
   const bottom = Math.max(...values.map((point) => point.y));
   const pointsWidth = right - left || 1;
   const pointsHeight = bottom - top || 1;
-  const scale = Math.min((width - padding * 2) / pointsWidth, (height - padding * 2) / pointsHeight, MAX_FIT_SCALE);
+  const scale = Math.min(
+    (width - padding * 2) / pointsWidth,
+    (height - padding * 2) / pointsHeight,
+    MAX_FIT_SCALE,
+  );
   const offsetX = width / 2 - ((left + right) / 2) * scale;
   const offsetY = height / 2 - ((top + bottom) / 2) * scale;
-  return new Map([...points].map(([id, point]): [string, Point] => [
-    id, { x: point.x * scale + offsetX, y: point.y * scale + offsetY },
-  ]));
+  return new Map(
+    [...points].map(([id, point]): [string, Point] => [
+      id,
+      { x: point.x * scale + offsetX, y: point.y * scale + offsetY },
+    ]),
+  );
 }
 
 export interface LabelBox {

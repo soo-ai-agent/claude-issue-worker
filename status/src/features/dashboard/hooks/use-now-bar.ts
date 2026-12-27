@@ -24,6 +24,10 @@ export function useNowBar(): NowBarView {
   if (!boardQuery.isSuccess) {
     return { lines: [], moreCount: 0 };
   }
-  const lines = makeNowLines(makeIssueCards(boardQuery.data), boardQuery.data.runs, getSentenceByIssue(personGuides));
+  const lines = makeNowLines(
+    makeIssueCards(boardQuery.data),
+    boardQuery.data.runs,
+    getSentenceByIssue(personGuides),
+  );
   return { lines: lines.slice(0, MAX_LINES), moreCount: Math.max(0, lines.length - MAX_LINES) };
 }

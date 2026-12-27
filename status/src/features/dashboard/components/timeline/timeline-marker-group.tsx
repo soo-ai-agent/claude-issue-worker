@@ -5,18 +5,40 @@ import type { TimelineMarkerView } from "@/features/dashboard/types/timeline-mar
 import { getClockText } from "@/utils/time";
 import styles from "./timeline-list.module.css";
 
-export function TimelineMarkerGroup({ marker, laneName }: { marker: TimelineMarkerView; laneName: string }) {
+export function TimelineMarkerGroup({
+  marker,
+  laneName,
+}: {
+  marker: TimelineMarkerView;
+  laneName: string;
+}) {
   const popoverId = useId();
   const summary = `${getClockText(marker.events[0].time)}부터 기록 ${marker.events.length}개`;
   return (
     <>
-      <Button className={styles.group} style={{ left: marker.leftPercent }} title={summary} aria-label={`${summary} 보기`} popoverTarget={popoverId}>
+      <Button
+        className={styles.group}
+        style={{ left: marker.leftPercent }}
+        title={summary}
+        aria-label={`${summary} 보기`}
+        popoverTarget={popoverId}
+      >
         {marker.events.length}
       </Button>
-      <div id={popoverId} className={styles.popover} popover="auto" aria-label={`${laneName} ${summary}`}>
+      <div
+        id={popoverId}
+        className={styles.popover}
+        popover="auto"
+        aria-label={`${laneName} ${summary}`}
+      >
         <div className={styles.popoverHead}>
-          <strong><span className="data">{laneName}</span> 기록 <span className="data">{marker.events.length}</span>개</strong>
-          <Button popoverTarget={popoverId} popoverTargetAction="hide">닫기</Button>
+          <strong>
+            <span className="data">{laneName}</span> 기록{" "}
+            <span className="data">{marker.events.length}</span>개
+          </strong>
+          <Button popoverTarget={popoverId} popoverTargetAction="hide">
+            닫기
+          </Button>
         </div>
         <ul className={styles.popoverList}>
           {marker.events.map((event) => (

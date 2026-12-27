@@ -11,6 +11,9 @@ describe("makeLoaded", () => {
   });
 
   it("다시 받기만 실패하면 마지막 값의 success 다", () => {
-    expect(makeLoaded(false, false, new Error("refetch"), ["a"])).toEqual({ status: "success", data: ["a"] });
+    expect(makeLoaded(false, false, new Error("refetch"), ["a"])).toEqual({
+      status: "success",
+      data: ["a"],
+    });
   });
 });

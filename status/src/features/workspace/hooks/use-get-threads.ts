@@ -12,7 +12,9 @@ export function useGetThreads(workspaceName: string): UseQueryResult<Thread[], E
   const runsQuery = useGetWorkspaceRuns();
 
   function getReloadInterval(query: ThreadsQuery): number {
-    return hasRunningThread(query.state.data ?? [], runsQuery.data ?? [], Date.now()) ? RUNNING_INTERVAL_MS : RELOAD_INTERVAL_MS;
+    return hasRunningThread(query.state.data ?? [], runsQuery.data ?? [], Date.now())
+      ? RUNNING_INTERVAL_MS
+      : RELOAD_INTERVAL_MS;
   }
 
   return useQuery({ ...threadsOptions(workspaceName), refetchInterval: getReloadInterval });

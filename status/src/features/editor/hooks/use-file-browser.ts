@@ -6,12 +6,12 @@ export type FileBrowserView =
   | { status: "pending" }
   | { status: "error"; error: Error }
   | {
-    status: "success";
-    defaultBranch: string;
-    branch: string;
-    isDefault: boolean;
-    issueNumber: number | null;
-  };
+      status: "success";
+      defaultBranch: string;
+      branch: string;
+      isDefault: boolean;
+      issueNumber: number | null;
+    };
 
 export function useFileBrowser(): FileBrowserView {
   const [searchParams] = useSearchParams();

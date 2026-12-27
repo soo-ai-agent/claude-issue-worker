@@ -15,8 +15,12 @@ describe("loadFolded, saveFolded", () => {
     const saved = new Map<string, string>();
     stubStorage({
       getItem: (key) => saved.get(key) ?? null,
-      setItem: (key, value) => { saved.set(key, value); },
-      removeItem: (key) => { saved.delete(key); },
+      setItem: (key, value) => {
+        saved.set(key, value);
+      },
+      removeItem: (key) => {
+        saved.delete(key);
+      },
     });
     expect(loadFolded("menu")).toBe(false);
     saveFolded("menu", true);
@@ -27,7 +31,9 @@ describe("loadFolded, saveFolded", () => {
   });
 
   it("저장소가 막혀 있어도 던지지 않고 펴진 것으로 본다", () => {
-    const blocked = (): never => { throw new Error("blocked"); };
+    const blocked = (): never => {
+      throw new Error("blocked");
+    };
     stubStorage({ getItem: blocked, setItem: blocked, removeItem: blocked });
     expect(loadFolded("menu")).toBe(false);
     expect(() => saveFolded("menu", true)).not.toThrow();

@@ -40,7 +40,10 @@ async function fetchInstallCheck(): Promise<InstallCheck> {
   const workflowsRequest = api.get<WorkflowList>("/actions/workflows?per_page=100");
   const settingsRequest = fetchTextFile(SETTINGS_FILE_PATH, null);
   const labelRequest = getOrNull(api.get<unknown>("/labels/claude"), [403, 404]);
-  const secretsRequest = getOrNull(api.get<SecretList>("/actions/secrets?per_page=100"), [403, 404]);
+  const secretsRequest = getOrNull(
+    api.get<SecretList>("/actions/secrets?per_page=100"),
+    [403, 404],
+  );
   const secrets = await secretsRequest;
   return {
     workflows: (await workflowsRequest).workflows,
@@ -101,9 +104,7 @@ function getSkillRoots(addDirs: string): string[] {
 }
 
 async function fetchSkillFolders(addDirs: string): Promise<ContentEntry[]> {
-  const lists = await Promise.all(
-    getSkillRoots(addDirs).map((root) => fetchFolder(root, null)),
-  );
+  const lists = await Promise.all(getSkillRoots(addDirs).map((root) => fetchFolder(root, null)));
   const folders: ContentEntry[] = [];
   for (const entry of lists.flat()) {
     if (entry.type === "dir" && !folders.some((folder) => folder.name === entry.name)) {
@@ -158,7 +159,12 @@ export async function exportBundle(): Promise<Bundle> {
   const files = await Promise.all(BUNDLE_PATHS.map((path) => fetchTextFile(path, null)));
   return {
     repository: REPOSITORY,
-    files: Object.fromEntries(BUNDLE_PATHS.map((path, index): [string, string | null] => [path, files[index]?.text ?? null])),
+    files: Object.fromEntries(
+      BUNDLE_PATHS.map((path, index): [string, string | null] => [
+        path,
+        files[index]?.text ?? null,
+      ]),
+    ),
   };
 }
 

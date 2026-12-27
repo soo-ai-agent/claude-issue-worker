@@ -6,13 +6,17 @@ import { api } from "@/lib/api-client";
 
 export class BranchGoneError extends InputError {
   constructor() {
-    super("작업 브랜치가 없어져서 올리지 못했어요. PR 이 병합됐거나 이슈가 닫혀 브랜치가 지워졌어요. 내 수정은 그대로 남아 있어요.");
+    super(
+      "작업 브랜치가 없어져서 올리지 못했어요. PR 이 병합됐거나 이슈가 닫혀 브랜치가 지워졌어요. 내 수정은 그대로 남아 있어요.",
+    );
   }
 }
 
 export class BranchMovedError extends InputError {
   constructor() {
-    super("그 사이 코드가 바뀌었어요. 다른 커밋이 먼저 올라와서 내 커밋을 올리지 않았어요. 내 수정은 그대로 남아 있어요.");
+    super(
+      "그 사이 코드가 바뀌었어요. 다른 커밋이 먼저 올라와서 내 커밋을 올리지 않았어요. 내 수정은 그대로 남아 있어요.",
+    );
   }
 }
 
@@ -75,21 +79,33 @@ export async function commitFiles(commit: NewCommit): Promise<string> {
   if (head !== commit.baseSha) {
     throw new BranchMovedError();
   }
-  const parent = await api.get<{ tree: { sha: string } }>(`/git/commits/${encodeURIComponent(head)}`);
+  const parent = await api.get<{ tree: { sha: string } }>(
+    `/git/commits/${encodeURIComponent(head)}`,
+  );
   const entries: { path: string; mode: string; type: string; sha: string }[] = [];
   // GitHub 은 쓰는 요청을 동시에 여러 개 보내면 막을 수 있어 차례로 보낸다
   for (const file of commit.files) {
-    const blob = await api.post<{ sha: string }>("/git/blobs", { content: file.text, encoding: "utf-8" });
+    const blob = await api.post<{ sha: string }>("/git/blobs", {
+      content: file.text,
+      encoding: "utf-8",
+    });
     entries.push({ path: file.path, mode: file.mode, type: "blob", sha: blob.sha });
   }
-  const tree = await api.post<{ sha: string }>("/git/trees", { base_tree: parent.tree.sha, tree: entries });
-  const created = await api.post<{ sha: string }>("/git/commits", { message: commit.message, tree: tree.sha, parents: [head] });
+  const tree = await api.post<{ sha: string }>("/git/trees", {
+    base_tree: parent.tree.sha,
+    tree: entries,
+  });
+  const created = await api.post<{ sha: string }>("/git/commits", {
+    message: commit.message,
+    tree: tree.sha,
+    parents: [head],
+  });
   try {
     await api.patch(getRefPath("refs", commit.branch), { sha: created.sha, force: false });
   } catch (error) {
     // 보호 규칙마다 거절 코드가 달라서, 브랜치의 머리가 옮겨 갔는지를 다시 읽어 까닭을 가린다
     if (error instanceof ApiError && REFUSED_STATUSES.includes(error.status)) {
-      const isHeadSame = await fetchBranchHead(commit.branch) === head;
+      const isHeadSame = (await fetchBranchHead(commit.branch)) === head;
       throw isHeadSame ? new BranchRefusedError(error.reason) : new BranchMovedError();
     }
     throw error;

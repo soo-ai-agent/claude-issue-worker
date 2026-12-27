@@ -1,4 +1,11 @@
-import { getFileName, getFolder, isInTestPaths, isPythonTest, isSameTestPaths, makeTestPaths } from "@/features/tests/utils/test-paths";
+import {
+  getFileName,
+  getFolder,
+  isInTestPaths,
+  isPythonTest,
+  isSameTestPaths,
+  makeTestPaths,
+} from "@/features/tests/utils/test-paths";
 import type { RepoSurvey } from "@/types/repo-survey";
 
 export interface TesterValues {
@@ -37,7 +44,13 @@ export interface SetupAdvice {
 
 const SKIPPED_FOLDERS = ["node_modules", ".venv", "venv", "dist", "build"];
 const NODE_FILES = ["package.json", "package-lock.json", "npm-shrinkwrap.json"];
-const OTHER_NODE_TOOLS = ["pnpm-lock.yaml", "pnpm-workspace.yaml", "yarn.lock", "bun.lock", "bun.lockb"];
+const OTHER_NODE_TOOLS = [
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "yarn.lock",
+  "bun.lock",
+  "bun.lockb",
+];
 const PYTHON_FILES = ["pyproject.toml", "requirements.txt", "setup.py"];
 const PYTEST_FILES = ["pytest.ini", "conftest.py"];
 const PYTEST_SECTION = /^\s*\[tool\.pytest/m;
@@ -46,7 +59,8 @@ const UNITTEST_FOLDERS = ["", "tests", "test"];
 const NEW_TEST_FOLDER = "tests";
 const NEW_TEST_PATHS = `${NEW_TEST_FOLDER}/*`;
 const NO_TESTS_NOTE = `테스트 파일을 찾지 못했어요. 테스터가 ${NEW_TEST_FOLDER} 폴더를 새로 만들어요.`;
-const NO_IGNORE_FILE_CAUTION = "이 저장소에 .gitignore 파일이 없어요. 설치한 파일(node_modules 폴더)이 코드에 섞여 올라가면 테스터가 멈춰요. node_modules 를 적은 .gitignore 파일이 먼저 있어야 해요.";
+const NO_IGNORE_FILE_CAUTION =
+  "이 저장소에 .gitignore 파일이 없어요. 설치한 파일(node_modules 폴더)이 코드에 섞여 올라가면 테스터가 멈춰요. node_modules 를 적은 .gitignore 파일이 먼저 있어야 해요.";
 const PLAYWRIGHT_RUN = "npx playwright install --with-deps chromium && npx playwright test";
 const PLAYWRIGHT_CAPTURES = "test-results";
 
@@ -74,8 +88,10 @@ function readPackageFacts(manifest: string): PackageFacts {
     const script: unknown = parsed?.scripts?.test;
     return {
       // npm init 이 넣는 빈 test 스크립트는 늘 실패한다
-      hasTestScript: typeof script === "string" && script.trim() !== "" && !script.includes("no test specified"),
-      hasDependencies: Object.keys({ ...parsed?.dependencies, ...parsed?.devDependencies }).length > 0,
+      hasTestScript:
+        typeof script === "string" && script.trim() !== "" && !script.includes("no test specified"),
+      hasDependencies:
+        Object.keys({ ...parsed?.dependencies, ...parsed?.devDependencies }).length > 0,
     };
   } catch {
     return { hasTestScript: false, hasDependencies: false };
@@ -122,7 +138,10 @@ function makeNodeOption(repo: RepoFacts): SetupOption {
     label: "JavaScript/TypeScript — package.json 파일이 있는 프로젝트",
     commandHint: "필요한 것을 설치하고 테스트를 돌려요",
     caution: needsIgnoreFile ? NO_IGNORE_FILE_CAUTION : undefined,
-    values: { CLAUDE_TEST_COMMAND: `${getNpmInstall(repo.paths)} && npm test`, CLAUDE_TEST_PATHS: repo.testPaths },
+    values: {
+      CLAUDE_TEST_COMMAND: `${getNpmInstall(repo.paths)} && npm test`,
+      CLAUDE_TEST_PATHS: repo.testPaths,
+    },
   };
 }
 
@@ -130,9 +149,14 @@ function makeScreenOption(repo: RepoFacts): SetupOption {
   return {
     id: "screen",
     label: "브라우저로 화면을 눌러 보는 테스트 (Playwright)",
-    commandHint: "필요한 것과 브라우저를 설치하고, 실제 브라우저로 화면을 눌러 보는 테스트를 돌려요",
+    commandHint:
+      "필요한 것과 브라우저를 설치하고, 실제 브라우저로 화면을 눌러 보는 테스트를 돌려요",
     caution: `화면 사진 폴더(${PLAYWRIGHT_CAPTURES})와 node_modules 폴더가 .gitignore 파일에 적혀 있어야 해요. 없으면 사진이 코드에 섞여 올라가 테스터가 멈춰요.`,
-    values: { CLAUDE_TEST_COMMAND: `${getNpmInstall(repo.paths)} && ${PLAYWRIGHT_RUN}`, CLAUDE_TEST_PATHS: repo.testPaths, CLAUDE_TEST_CAPTURE_DIR: PLAYWRIGHT_CAPTURES },
+    values: {
+      CLAUDE_TEST_COMMAND: `${getNpmInstall(repo.paths)} && ${PLAYWRIGHT_RUN}`,
+      CLAUDE_TEST_PATHS: repo.testPaths,
+      CLAUDE_TEST_CAPTURE_DIR: PLAYWRIGHT_CAPTURES,
+    },
   };
 }
 
@@ -142,8 +166,12 @@ function makeNodeAndScreenOption(repo: RepoFacts): SetupOption {
     ...screen,
     id: "node-and-screen",
     label: "기본 테스트와 화면 테스트 둘 다",
-    commandHint: "필요한 것을 설치하고, 기본 테스트를 돌린 뒤 실제 브라우저로 화면을 눌러 보는 테스트도 돌려요",
-    values: { ...screen.values, CLAUDE_TEST_COMMAND: `${getNpmInstall(repo.paths)} && npm test && ${PLAYWRIGHT_RUN}` },
+    commandHint:
+      "필요한 것을 설치하고, 기본 테스트를 돌린 뒤 실제 브라우저로 화면을 눌러 보는 테스트도 돌려요",
+    values: {
+      ...screen.values,
+      CLAUDE_TEST_COMMAND: `${getNpmInstall(repo.paths)} && npm test && ${PLAYWRIGHT_RUN}`,
+    },
   };
 }
 
@@ -154,7 +182,10 @@ function addPipInstall(paths: string[], option: SetupOption): SetupOption {
   return {
     ...option,
     commandHint: `필요한 것을 설치하고 ${option.commandHint}`,
-    values: { ...option.values, CLAUDE_TEST_COMMAND: `python3 -m pip install -r requirements.txt && ${option.values.CLAUDE_TEST_COMMAND}` },
+    values: {
+      ...option.values,
+      CLAUDE_TEST_COMMAND: `python3 -m pip install -r requirements.txt && ${option.values.CLAUDE_TEST_COMMAND}`,
+    },
   };
 }
 
@@ -164,7 +195,10 @@ function makePytestOption(repo: RepoFacts): SetupOption {
     label: "Python — pytest 를 쓰는 프로젝트",
     commandHint: "pytest 라는 도구로 테스트를 돌려요",
     // 캐시 파일이 남으면 엔진이 그것까지 커밋하려다 멈추므로 -B 와 no:cacheprovider 를 붙인다
-    values: { CLAUDE_TEST_COMMAND: "python3 -B -m pytest -p no:cacheprovider", CLAUDE_TEST_PATHS: repo.testPaths },
+    values: {
+      CLAUDE_TEST_COMMAND: "python3 -B -m pytest -p no:cacheprovider",
+      CLAUDE_TEST_PATHS: repo.testPaths,
+    },
   });
 }
 
@@ -175,7 +209,9 @@ function findUnittestFolder(paths: string[]): string | null {
     return NEW_TEST_FOLDER;
   }
   const folder = getFolder(tests[0]);
-  const isEveryTestFound = tests.every((path) => getFolder(path) === folder && getFileName(path).startsWith("test_"));
+  const isEveryTestFound = tests.every(
+    (path) => getFolder(path) === folder && getFileName(path).startsWith("test_"),
+  );
   return UNITTEST_FOLDERS.includes(folder) && isEveryTestFound ? folder : null;
 }
 
@@ -197,12 +233,20 @@ function findUnittestOption(repo: RepoFacts): SetupOption | null {
     id: "python-unittest",
     label: "Python — 파이썬에 들어 있는 기본 도구(unittest)",
     commandHint: "파이썬에 들어 있는 기본 도구로 테스트를 돌려요",
-    values: { CLAUDE_TEST_COMMAND: `python3 -B -m unittest discover${getUnittestFolderFlags(folder, repo.paths)}`, CLAUDE_TEST_PATHS: repo.testPaths },
+    values: {
+      CLAUDE_TEST_COMMAND: `python3 -B -m unittest discover${getUnittestFolderFlags(folder, repo.paths)}`,
+      CLAUDE_TEST_PATHS: repo.testPaths,
+    },
   });
 }
 
 function makeUnknownAdvice(repo: RepoFacts, reasons: string[]): SetupAdvice {
-  const options: (SetupOption | null)[] = [makeNodeOption(repo), findUnittestOption(repo), makePytestOption(repo), makeScreenOption(repo)];
+  const options: (SetupOption | null)[] = [
+    makeNodeOption(repo),
+    findUnittestOption(repo),
+    makePytestOption(repo),
+    makeScreenOption(repo),
+  ];
   return {
     project: null,
     evidence: [],
@@ -224,11 +268,17 @@ function pickNodeOptions(repo: RepoFacts, hasPlaywright: boolean): SetupOption[]
 
 function makeNodeAdvice(repo: RepoFacts): SetupAdvice {
   if (OTHER_NODE_TOOLS.some((name) => repo.paths.includes(name))) {
-    return makeUnknownAdvice(repo, ["npm 이 아닌 도구(pnpm, yarn 같은 것)를 쓰는 저장소라 자동으로 고르지 못했어요. 아래 칸에 직접 적어야 할 수 있어요."]);
+    return makeUnknownAdvice(repo, [
+      "npm 이 아닌 도구(pnpm, yarn 같은 것)를 쓰는 저장소라 자동으로 고르지 못했어요. 아래 칸에 직접 적어야 할 수 있어요.",
+    ]);
   }
   const playwrightConfig = repo.paths.find((path) => PLAYWRIGHT_CONFIG.test(path)) ?? "";
   const options = pickNodeOptions(repo, playwrightConfig !== "");
-  const scriptNotes: string[] = repo.hasTestScript ? [] : ["package.json 에 test 스크립트가 없어요. 테스트를 돌리는 방법이 아직 정해지지 않았다는 뜻이에요."];
+  const scriptNotes: string[] = repo.hasTestScript
+    ? []
+    : [
+        "package.json 에 test 스크립트가 없어요. 테스트를 돌리는 방법이 아직 정해지지 않았다는 뜻이에요.",
+      ];
   if (options.length === 0) {
     return makeUnknownAdvice(repo, scriptNotes);
   }
@@ -242,11 +292,15 @@ function makeNodeAdvice(repo: RepoFacts): SetupAdvice {
 }
 
 function makePythonAdvice(repo: RepoFacts): SetupAdvice {
-  const pytestFiles: string[] = [...new Set(repo.paths.map(getFileName).filter((name) => PYTEST_FILES.includes(name)))];
+  const pytestFiles: string[] = [
+    ...new Set(repo.paths.map(getFileName).filter((name) => PYTEST_FILES.includes(name))),
+  ];
   const usesPytest = pytestFiles.length > 0 || PYTEST_SECTION.test(repo.manifest);
   const option = usesPytest ? makePytestOption(repo) : findUnittestOption(repo);
   if (option === null) {
-    return makeUnknownAdvice(repo, ["파이썬 테스트가 여러 폴더에 있어서 자동으로 고르지 못했어요. 파이썬 기본 도구는 맨 위나 tests 폴더 바로 아래의 테스트만 찾아요."]);
+    return makeUnknownAdvice(repo, [
+      "파이썬 테스트가 여러 폴더에 있어서 자동으로 고르지 못했어요. 파이썬 기본 도구는 맨 위나 tests 폴더 바로 아래의 테스트만 찾아요.",
+    ]);
   }
   return {
     project: "Python",

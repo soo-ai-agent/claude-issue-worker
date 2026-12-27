@@ -17,15 +17,17 @@ export function PersonIssueList() {
   return (
     <section>
       <RefetchFailure isRefetchError={view.isRefetchError} />
-      {view.isEmpty
-        ? <EmptyState title="지금은 사람이 확인할 이슈가 없어요." />
-        : (
-          <ul className={styles.list} aria-label="사람 확인이 필요한 이슈">
-            {view.todos.map((item) => (
-              <li key={item.card.issue.number} className={styles.item}><PersonTodoListItem item={item} /></li>
-            ))}
-          </ul>
-        )}
+      {view.isEmpty ? (
+        <EmptyState title="지금은 사람이 확인할 이슈가 없어요." />
+      ) : (
+        <ul className={styles.list} aria-label="사람 확인이 필요한 이슈">
+          {view.todos.map((item) => (
+            <li key={item.card.issue.number} className={styles.item}>
+              <PersonTodoListItem item={item} />
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

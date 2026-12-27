@@ -17,7 +17,10 @@ interface BrainGraphNodeProps {
   onOpen: (path: string) => void;
 }
 
-function makeLinkProps(node: GraphNode, onOpen: (path: string) => void): SVGAttributes<SVGGElement> {
+function makeLinkProps(
+  node: GraphNode,
+  onOpen: (path: string) => void,
+): SVGAttributes<SVGGElement> {
   if (node.isGhost) {
     return {};
   }
@@ -34,7 +37,14 @@ function makeLinkProps(node: GraphNode, onOpen: (path: string) => void): SVGAttr
   };
 }
 
-export function BrainGraphNode({node, point, layout, activeIds, onActiveChange, onOpen}: BrainGraphNodeProps) {
+export function BrainGraphNode({
+  node,
+  point,
+  layout,
+  activeIds,
+  onActiveChange,
+  onOpen,
+}: BrainGraphNodeProps) {
   const radius = getNodeRadius(node);
   const isDimmed = activeIds !== null && !activeIds.has(node.id);
   const labelledIds = activeIds ?? layout.labelledIds;
@@ -50,7 +60,12 @@ export function BrainGraphNode({node, point, layout, activeIds, onActiveChange, 
       onBlur={() => onActiveChange(null)}
     >
       <title>{node.isGhost ? `${node.name} (아직 없는 노트)` : `${node.name} · ${node.id}`}</title>
-      <circle className={styles.hit} cx={point.x} cy={point.y} r={Math.max(radius, SMALLEST_HIT_RADIUS)} />
+      <circle
+        className={styles.hit}
+        cx={point.x}
+        cy={point.y}
+        r={Math.max(radius, SMALLEST_HIT_RADIUS)}
+      />
       <circle
         className={styles.dot}
         data-color={node.isGhost ? undefined : getFolderColor(layout.folders, node.folder)}
@@ -59,7 +74,11 @@ export function BrainGraphNode({node, point, layout, activeIds, onActiveChange, 
         cy={point.y}
         r={radius}
       />
-      {labelledIds.has(node.id) && <text className={styles.label} x={point.x} y={getLabelY(node, point)}>{node.name}</text>}
+      {labelledIds.has(node.id) && (
+        <text className={styles.label} x={point.x} y={getLabelY(node, point)}>
+          {node.name}
+        </text>
+      )}
     </g>
   );
 }

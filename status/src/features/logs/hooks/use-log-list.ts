@@ -14,7 +14,14 @@ import { type LogListSource, makeLogListResult } from "@/features/logs/utils/log
 import { getTargetKey } from "@/features/logs/utils/log-target";
 import { parseHeader } from "@/features/logs/utils/logs";
 import { countCheckingRows, makeRowSummaries } from "@/features/logs/utils/row-summaries";
-import { filterRowsByTarget, isPeriodicRole, makeLogRows, makeRowsWithoutLog, mergeRowsByRun, pickRowsToRead } from "@/features/logs/utils/rows";
+import {
+  filterRowsByTarget,
+  isPeriodicRole,
+  makeLogRows,
+  makeRowsWithoutLog,
+  mergeRowsByRun,
+  pickRowsToRead,
+} from "@/features/logs/utils/rows";
 import { pickSummaryFiles } from "@/features/logs/utils/summary";
 import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
 import type { LogFile } from "@/types/log-file";
@@ -75,7 +82,9 @@ export function useLogList(): LogListView {
   const issueByPull = makePullIssueMap(files, getCachedText);
   const shownFiles = files.filter((file) => isShownRole(file.role));
   const logRows = makeLogRows(shownFiles, runs, findHeader, isAll, findIssueOfPull);
-  const runRows = makeRowsWithoutLog(runs.values(), files, isAll, findIssueOfPull).filter((row) => isShownRole(row.role));
+  const runRows = makeRowsWithoutLog(runs.values(), files, isAll, findIssueOfPull).filter((row) =>
+    isShownRole(row.role),
+  );
   const allRows = mergeRowsByRun(logRows, runRows);
   const rowsToRead = pickRowsToRead(allRows, targetKey);
   const summaryFiles = pickSummaryFiles(
@@ -95,15 +104,22 @@ export function useLogList(): LogListView {
   return {
     role: filter.role,
     hasTarget: filter.target !== null,
-    checkingCount: targetKey === null || isPending ? 0 : countCheckingRows(rowsToRead, source.summaries),
+    checkingCount:
+      targetKey === null || isPending ? 0 : countCheckingRows(rowsToRead, source.summaries),
     isLoading: isPending && !logsQuery.isLoadingError,
     logsError: logsQuery.isLoadingError ? logsQuery.error : null,
     runsError: runsQuery.isLoadingError ? runsQuery.error : null,
     isRefetchError: logsQuery.isRefetchError || runsQuery.isRefetchError,
     changeRun,
-    body: logsQuery.data === undefined || runsQuery.isPending
-      ? { status: "pending" }
-      : makeLogListResult(logsQuery.data, allRows, filterRowsByTarget(allRows, targetKey), source),
+    body:
+      logsQuery.data === undefined || runsQuery.isPending
+        ? { status: "pending" }
+        : makeLogListResult(
+            logsQuery.data,
+            allRows,
+            filterRowsByTarget(allRows, targetKey),
+            source,
+          ),
     readMore,
   };
 }

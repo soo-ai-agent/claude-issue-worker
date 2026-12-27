@@ -15,12 +15,18 @@ export interface RoleSkillPickerView {
   options: RoleSkillOption[];
 }
 
-export function useRoleSkillPicker(skills: SkillRow[], selected: SelectedSkill[]): RoleSkillPickerView {
+export function useRoleSkillPicker(
+  skills: SkillRow[],
+  selected: SelectedSkill[],
+): RoleSkillPickerView {
   const [filter, setFilter] = useState("");
   const selectedNames = new Set(selected.map((skill) => skill.name));
   return {
     filter,
     changeFilter: setFilter,
-    options: filterSkills(skills, filter).map((skill): RoleSkillOption => ({ skill, isSelected: selectedNames.has(skill.name) })),
+    options: filterSkills(skills, filter).map((skill): RoleSkillOption => ({
+      skill,
+      isSelected: selectedNames.has(skill.name),
+    })),
   };
 }

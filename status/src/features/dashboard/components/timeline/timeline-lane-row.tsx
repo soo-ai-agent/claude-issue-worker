@@ -12,9 +12,17 @@ export function TimelineLaneRow({ view, nowLeft }: { view: TimelineLaneView; now
       <TimelineLaneLabel lane={view.lane} />
       <div className={styles.track}>
         <span className={styles.now} style={{ left: nowLeft }} aria-hidden="true" />
-        <span className={styles.bar} data-tone={barTone} style={{ left: view.barLeft, width: view.barWidth }} />
+        <span
+          className={styles.bar}
+          data-tone={barTone}
+          style={{ left: view.barLeft, width: view.barWidth }}
+        />
         {view.markers.map((marker) => (
-          <TimelineMarker key={`${marker.events[0].time} ${marker.events[0].url} ${marker.events[0].text}`} marker={marker} laneName={getLaneName(view.lane)} />
+          <TimelineMarker
+            key={`${marker.events[0].time} ${marker.events[0].url} ${marker.events[0].text}`}
+            marker={marker}
+            laneName={getLaneName(view.lane)}
+          />
         ))}
       </div>
     </div>

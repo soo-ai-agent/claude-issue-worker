@@ -15,10 +15,14 @@ export function WorkTaskItem({ task, issueNumber }: { task: WorkTask; issueNumbe
     <li className={styles.task} data-state={task.state}>
       <div className={styles.taskTitle}>
         <span className={styles.taskNumber}>{task.number}</span>
-        <div className={styles.taskText}><MarkdownView text={task.text} inline /></div>
+        <div className={styles.taskText}>
+          <MarkdownView text={task.text} inline />
+        </div>
         <span className={styles.taskState}>{TASK_STATE_TEXT[task.state]}</span>
       </div>
-      {task.commits.map((commit) => <CommitItem key={commit.sha} commit={commit} issueNumber={issueNumber} />)}
+      {task.commits.map((commit) => (
+        <CommitItem key={commit.sha} commit={commit} issueNumber={issueNumber} />
+      ))}
     </li>
   );
 }

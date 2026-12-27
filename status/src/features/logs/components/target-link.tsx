@@ -6,5 +6,9 @@ import { getTargetHref } from "@/features/logs/utils/target-href";
 
 export function TargetLink({ target }: { target: LogRowTarget }) {
   const href = getTargetHref(target);
-  return href.inApp ? <Link to={href.to}>{getTargetLabel(target)}</Link> : <a href={href.to}>{getTargetLabel(target)}</a>;
+  return href.inApp ? (
+    <Link to={href.to}>{getTargetLabel(target)}</Link>
+  ) : (
+    <a href={href.to}>{getTargetLabel(target)}</a>
+  );
 }

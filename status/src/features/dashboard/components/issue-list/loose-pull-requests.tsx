@@ -23,7 +23,9 @@ export function LoosePullRequests({ pullRequests }: { pullRequests: PullRequest[
               </tr>
             </thead>
             <tbody>
-              {pullRequests.map((pullRequest) => <LoosePullRequestRow key={pullRequest.number} pullRequest={pullRequest} />)}
+              {pullRequests.map((pullRequest) => (
+                <LoosePullRequestRow key={pullRequest.number} pullRequest={pullRequest} />
+              ))}
             </tbody>
           </table>
         </div>

@@ -42,7 +42,11 @@ export function LogViewer({ role, runKey, renderClaudeBody }: LogViewerProps) {
         </div>
         <EmptyState
           title="이 실행의 로그가 없어요."
-          action={<Link className="button" data-variant="primary" to={LOGS_PATH}>로그 목록으로</Link>}
+          action={
+            <Link className="button" data-variant="primary" to={LOGS_PATH}>
+              로그 목록으로
+            </Link>
+          }
         />
       </section>
     );
@@ -50,12 +54,24 @@ export function LogViewer({ role, runKey, renderClaudeBody }: LogViewerProps) {
   const isClaude = viewer.view === LogViewKind.Claude;
   const items: SubMenuItem[] = [
     { to: "?", label: "실행 로그", isActive: () => !isClaude },
-    ...(viewer.file.hasJsonl ? [{ to: `?view=${LogViewKind.Claude}`, label: "Claude 대화", isActive: (): boolean => isClaude }] : []),
+    ...(viewer.file.hasJsonl
+      ? [
+          {
+            to: `?view=${LogViewKind.Claude}`,
+            label: "Claude 대화",
+            isActive: (): boolean => isClaude,
+          },
+        ]
+      : []),
   ];
   return (
     <section>
       <div className={styles.titleRow}>
-        <Link className={styles.back} to={`${LOGS_PATH}?role=${viewer.file.role}`} aria-label="로그 목록으로">
+        <Link
+          className={styles.back}
+          to={`${LOGS_PATH}?role=${viewer.file.role}`}
+          aria-label="로그 목록으로"
+        >
           <Icon name={IconName.ARROW_LEFT} />
         </Link>
         <h2>{getRoleName(viewer.file.role)} 로그</h2>
@@ -64,7 +80,11 @@ export function LogViewer({ role, runKey, renderClaudeBody }: LogViewerProps) {
       <LogMetaLine file={viewer.file} />
       <LogSummaryCard file={viewer.file} />
       <SubMenu items={items} label="로그 종류" level={2} />
-      {isClaude ? <ClaudeLog file={viewer.file} renderBody={renderClaudeBody} /> : <RunLog file={viewer.file} />}
+      {isClaude ? (
+        <ClaudeLog file={viewer.file} renderBody={renderClaudeBody} />
+      ) : (
+        <RunLog file={viewer.file} />
+      )}
     </section>
   );
 }

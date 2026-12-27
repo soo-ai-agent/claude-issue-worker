@@ -22,7 +22,8 @@ export function checkSkillsRepository(value: string): string | null {
 }
 
 export function checkSkillsRef(value: string): string | null {
-  const isUsable = value === "" || (REF_PATTERN.test(value) && !value.includes("..") && !value.endsWith("/"));
+  const isUsable =
+    value === "" || (REF_PATTERN.test(value) && !value.includes("..") && !value.endsWith("/"));
   return isUsable ? null : "브랜치, 태그, 커밋 sha 를 영문, 숫자, . _ / - 로 적어 주세요.";
 }
 
@@ -56,7 +57,10 @@ export function makeSkillBranchName(action: SkillAction, name: string, now: Date
 }
 
 export function splitNames(value: string | undefined): string[] {
-  return (value ?? "").split(",").map((name) => name.trim()).filter(Boolean);
+  return (value ?? "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
 }
 
 interface SkillSummary {
@@ -66,27 +70,39 @@ interface SkillSummary {
 
 export function readNameAndDescription(text: string): SkillSummary {
   const head = text.startsWith("---") ? text.split("\n---")[0] : "";
-  const name = /^name:[ \t]*(.*)$/m.exec(head)?.[1].trim().replace(/^["']|["']$/g, "") ?? "";
+  const name =
+    /^name:[ \t]*(.*)$/m
+      .exec(head)?.[1]
+      .trim()
+      .replace(/^["']|["']$/g, "") ?? "";
   return { name, description: getSkillDescription(text) };
 }
 
 export function findSkillEntries(paths: string[]): SharedSkillEntry[] {
-  return paths.flatMap((path): SharedSkillEntry[] => {
-    const match = SKILL_PATH_PATTERN.exec(path);
-    if (match === null) {
-      return [];
-    }
-    const [, group, name] = match;
-    return isSkillPathPart(group) && isLoadedSkillName(name) ? [{ group, name, path: `skills/${group}/${name}` }] : [];
-  }).sort((left, right) => left.group.localeCompare(right.group) || left.name.localeCompare(right.name));
+  return paths
+    .flatMap((path): SharedSkillEntry[] => {
+      const match = SKILL_PATH_PATTERN.exec(path);
+      if (match === null) {
+        return [];
+      }
+      const [, group, name] = match;
+      return isSkillPathPart(group) && isLoadedSkillName(name)
+        ? [{ group, name, path: `skills/${group}/${name}` }]
+        : [];
+    })
+    .sort(
+      (left, right) => left.group.localeCompare(right.group) || left.name.localeCompare(right.name),
+    );
 }
 
 export function mergeSkills(local: SkillSummary[], shared: SkillSummary[]): SkillRow[] {
   const sharedNames = new Set(shared.map((skill) => skill.name));
   const localNames = new Set(local.map((skill) => skill.name));
-  const localRows = local.map((skill): SkillRow => (
-    { ...skill, source: SkillSource.LOCAL, overridesShared: sharedNames.has(skill.name) }
-  ));
+  const localRows = local.map((skill): SkillRow => ({
+    ...skill,
+    source: SkillSource.LOCAL,
+    overridesShared: sharedNames.has(skill.name),
+  }));
   const sharedRows = shared
     .filter((skill) => !localNames.has(skill.name))
     .map((skill): SkillRow => ({ ...skill, source: SkillSource.SHARED, overridesShared: false }));
@@ -101,16 +117,16 @@ export function makePurposeTemplate(name: string): string {
   return `# ${name} 의 근거\n\n- 출처: \n- 맡는 일: \n- 맡지 않는 일: \n- 모델 한정 주의: 없음\n`;
 }
 
-export const ROLE_SKILL_SETTINGS: ([string, string])[] = [
+export const ROLE_SKILL_SETTINGS: [string, string][] = [
   ["CLAUDE_WORK_SKILLS", "일꾼"],
   ["CLAUDE_TEST_SKILLS", "테스터"],
   ["CLAUDE_REVIEW_SKILLS", "리뷰어"],
 ];
 
 export function findRolesUsingSkill(values: Record<string, string>, name: string): string[] {
-  return ROLE_SKILL_SETTINGS
-    .filter(([setting]) => splitNames(values[setting]).includes(name))
-    .map(([, role]) => role);
+  return ROLE_SKILL_SETTINGS.filter(([setting]) => splitNames(values[setting]).includes(name)).map(
+    ([, role]) => role,
+  );
 }
 
 export interface SkillGroup<T> {
@@ -118,7 +134,10 @@ export interface SkillGroup<T> {
   skills: T[];
 }
 
-export function filterSkills<T extends { name: string; description: string; group?: string }>(skills: T[], keyword: string): T[] {
+export function filterSkills<T extends { name: string; description: string; group?: string }>(
+  skills: T[],
+  keyword: string,
+): T[] {
   const word = keyword.trim().toLowerCase();
   return skills.filter((skill) => {
     const searchText = `${skill.group ?? ""} ${skill.name} ${skill.description}`.toLowerCase();
@@ -129,23 +148,39 @@ export function filterSkills<T extends { name: string; description: string; grou
 export function groupSkills<T extends { group: string }>(skills: T[]): SkillGroup<T>[] {
   const groups = new Map<string, T[]>();
   for (const skill of skills) {
-    groups.set(skill.group, [...groups.get(skill.group) ?? [], skill]);
+    groups.set(skill.group, [...(groups.get(skill.group) ?? []), skill]);
   }
   return [...groups].map(([group, found]): SkillGroup<T> => ({ group, skills: found }));
 }
 
-export function findSkill<T extends { group: string; name: string }>(skills: T[], group: string | undefined, name: string | undefined): T | undefined {
-  if (group === undefined || name === undefined || !isSkillPathPart(group) || !isLoadedSkillName(name)) {
+export function findSkill<T extends { group: string; name: string }>(
+  skills: T[],
+  group: string | undefined,
+  name: string | undefined,
+): T | undefined {
+  if (
+    group === undefined ||
+    name === undefined ||
+    !isSkillPathPart(group) ||
+    !isLoadedSkillName(name)
+  ) {
     return undefined;
   }
   return skills.find((skill) => skill.group === group && skill.name === name);
 }
 
-export function pickSkillsInGroups<T extends { group: string }>(skills: T[], groups: string[]): T[] {
+export function pickSkillsInGroups<T extends { group: string }>(
+  skills: T[],
+  groups: string[],
+): T[] {
   return skills.filter((skill) => groups.length === 0 || groups.includes(skill.group));
 }
 
-export function makeRoleSelections(edited: Record<string, string[]>, saved: Record<string, string>, skills: SkillRow[]): RoleSelection[] {
+export function makeRoleSelections(
+  edited: Record<string, string[]>,
+  saved: Record<string, string>,
+  skills: SkillRow[],
+): RoleSelection[] {
   return ROLE_SKILL_SETTINGS.map(([setting, role]): RoleSelection => ({
     setting,
     role,

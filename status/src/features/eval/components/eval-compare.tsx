@@ -25,26 +25,40 @@ export function EvalCompare(props: EvalCompareProps) {
 
       <SubMenu items={view.tabItems} label="Eval 하위 탭" level={2} />
 
-      {view.tab === CompareTab.SUMMARY
-        ? <CompareSummaryTab kpis={view.kpis} margin={props.candidate.margin} axes={view.comparison.axes} gateRates={view.gateRates} hasBaseline={view.comparison.comparableBaseline !== null} />
-        : null}
-      {view.tab === CompareTab.CASES
-        ? <CompareCasesTab diffs={view.comparison.diffs} columns={view.comparison.columns} judgeRates={view.judgeRates} onOpen={view.openCase} />
-        : null}
-      {view.tab === CompareTab.TREND
-        ? <CompareTrendTab points={view.trendPoints} history={props.history} condition={view.historyCondition} sources={view.comparison.resultPaths} />
-        : null}
+      {view.tab === CompareTab.SUMMARY ? (
+        <CompareSummaryTab
+          kpis={view.kpis}
+          margin={props.candidate.margin}
+          axes={view.comparison.axes}
+          gateRates={view.gateRates}
+          hasBaseline={view.comparison.comparableBaseline !== null}
+        />
+      ) : null}
+      {view.tab === CompareTab.CASES ? (
+        <CompareCasesTab
+          diffs={view.comparison.diffs}
+          columns={view.comparison.columns}
+          judgeRates={view.judgeRates}
+          onOpen={view.openCase}
+        />
+      ) : null}
+      {view.tab === CompareTab.TREND ? (
+        <CompareTrendTab
+          points={view.trendPoints}
+          history={props.history}
+          condition={view.historyCondition}
+          sources={view.comparison.resultPaths}
+        />
+      ) : null}
 
-      {view.openedCase === null
-        ? null
-        : (
-          <CaseDrawer
-            diff={view.openedCase}
-            baselineLabel={view.comparison.baselineLabel ?? EMPTY_VALUE}
-            candidateLabel={view.comparison.candidateLabel}
-            onClose={view.closeCase}
-          />
-        )}
+      {view.openedCase === null ? null : (
+        <CaseDrawer
+          diff={view.openedCase}
+          baselineLabel={view.comparison.baselineLabel ?? EMPTY_VALUE}
+          candidateLabel={view.comparison.candidateLabel}
+          onClose={view.closeCase}
+        />
+      )}
     </div>
   );
 }

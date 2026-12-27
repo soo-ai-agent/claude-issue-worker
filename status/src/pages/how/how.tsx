@@ -10,7 +10,9 @@ export function HowRoute() {
       <PageHeader title="동작 방식" description="이슈 하나가 PR 이 되기까지 거치는 역할이에요." />
       <RoleFlow />
       <LabelDictionary />
-      {ROLES.map((role) => <RoleCard key={role.key} role={role} />)}
+      {ROLES.map((role) => (
+        <RoleCard key={role.key} role={role} />
+      ))}
     </>
   );
 }

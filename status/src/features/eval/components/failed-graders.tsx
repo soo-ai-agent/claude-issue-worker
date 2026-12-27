@@ -18,7 +18,13 @@ export function FailedGraders({ diff }: { diff: CaseDiff }) {
           <li key={grader.name}>
             <div className={styles.reasonHead}>
               <code>{grader.name}</code>
-              <span className={styles.chip} data-failed="true">{makeCellText({ kind: ColumnKind.GATE, name: grader.name, criterion: grader.criterion }, grader.passRate, grader.runs)}</span>
+              <span className={styles.chip} data-failed="true">
+                {makeCellText(
+                  { kind: ColumnKind.GATE, name: grader.name, criterion: grader.criterion },
+                  grader.passRate,
+                  grader.runs,
+                )}
+              </span>
             </div>
             <GraderReason grader={grader} />
           </li>

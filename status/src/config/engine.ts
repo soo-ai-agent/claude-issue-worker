@@ -55,7 +55,8 @@ export const ROLES: Role[] = [
     name: "착수",
     about: "맡을 이슈를 골라 일꾼에게 맡겨요",
     workflow: EngineWorkflow.DISPATCH,
-    trigger: "`claude` 라벨을 붙이거나 이슈를 고치거나 코멘트를 달 때, 10분마다, 일꾼·테스터·리뷰어가 끝날 때 돌아요.",
+    trigger:
+      "`claude` 라벨을 붙이거나 이슈를 고치거나 코멘트를 달 때, 10분마다, 일꾼·테스터·리뷰어가 끝날 때 돌아요.",
     steps: [
       "`claude` 라벨이 붙은 열린 이슈를 번호가 작은 것부터 읽어요.",
       "완료 기준이 없으면 `❓ 착수 전에 확인할게요` 코멘트로 물어요.",
@@ -84,8 +85,16 @@ export const ROLES: Role[] = [
       { when: "push 하면", labels: [], nextRole: RoleKey.TEST },
       { when: "테스터를 쓰지 않으면", labels: [], nextRole: RoleKey.REVIEW },
       { when: "변경이 없으면 넘기지 않고", labels: [], nextRole: null },
-      { when: "PR 을 고치다 설정이나 테스트 파일을 건드렸으면 push 하지 않고", labels: [EngineLabel.HALTED], nextRole: null },
-      { when: "첫 회차에 설정이나 테스트 파일을 건드렸으면 push 하지 않고 이슈에 ⚠️ 만 남겨요", labels: [], nextRole: null },
+      {
+        when: "PR 을 고치다 설정이나 테스트 파일을 건드렸으면 push 하지 않고",
+        labels: [EngineLabel.HALTED],
+        nextRole: null,
+      },
+      {
+        when: "첫 회차에 설정이나 테스트 파일을 건드렸으면 push 하지 않고 이슈에 ⚠️ 만 남겨요",
+        labels: [],
+        nextRole: null,
+      },
       { when: "다음 역할을 띄우지 못하면", labels: [EngineLabel.HALTED], nextRole: null },
       { when: "사용량 한도에 걸리면", labels: [EngineLabel.LIMIT], nextRole: RoleKey.WATCH },
     ],
@@ -105,7 +114,11 @@ export const ROLES: Role[] = [
     handoffs: [
       { when: "통과하면", labels: [], nextRole: RoleKey.REVIEW },
       { when: "실패하면", labels: [EngineLabel.FIXING], nextRole: RoleKey.WORK },
-      { when: "판정을 못 냈거나, 테스트 밖 파일을 고쳤거나, 고치기를 다 썼으면", labels: [EngineLabel.HALTED], nextRole: null },
+      {
+        when: "판정을 못 냈거나, 테스트 밖 파일을 고쳤거나, 고치기를 다 썼으면",
+        labels: [EngineLabel.HALTED],
+        nextRole: null,
+      },
     ],
   },
   {
@@ -123,7 +136,11 @@ export const ROLES: Role[] = [
     handoffs: [
       { when: "승인하면", labels: [EngineLabel.CI], nextRole: RoleKey.WATCH },
       { when: "고칠 점이 있으면", labels: [EngineLabel.FIXING], nextRole: RoleKey.WORK },
-      { when: "판정이 없거나 판정 불가(`BLOCKED`)거나 고치기를 다 썼으면", labels: [EngineLabel.HALTED], nextRole: null },
+      {
+        when: "판정이 없거나 판정 불가(`BLOCKED`)거나 고치기를 다 썼으면",
+        labels: [EngineLabel.HALTED],
+        nextRole: null,
+      },
     ],
   },
   {
@@ -139,9 +156,21 @@ export const ROLES: Role[] = [
       "CI 가 통과하면 `## 🚦 병합 관문` 을 남겨요. 자동 병합이 켜져 있고 관문을 다 지나면 `merge` 해요.",
     ],
     handoffs: [
-      { when: "CI 가 통과하고 관문에 걸리거나 관찰 모드면", labels: [EngineLabel.PASSED], nextRole: null },
-      { when: "자동 병합이 켜져 있고 관문을 다 지나면 병합하고", labels: [EngineLabel.PASSED], nextRole: RoleKey.CLEANUP },
-      { when: "`CLAUDE_AUTO_MERGE` 가 off 면 관문 없이, `CLAUDE_AFTER_PR` 가 off 면 CI 도 보지 않고", labels: [EngineLabel.PASSED], nextRole: null },
+      {
+        when: "CI 가 통과하고 관문에 걸리거나 관찰 모드면",
+        labels: [EngineLabel.PASSED],
+        nextRole: null,
+      },
+      {
+        when: "자동 병합이 켜져 있고 관문을 다 지나면 병합하고",
+        labels: [EngineLabel.PASSED],
+        nextRole: RoleKey.CLEANUP,
+      },
+      {
+        when: "`CLAUDE_AUTO_MERGE` 가 off 면 관문 없이, `CLAUDE_AFTER_PR` 가 off 면 CI 도 보지 않고",
+        labels: [EngineLabel.PASSED],
+        nextRole: null,
+      },
       { when: "CI 가 실패하면", labels: [EngineLabel.FIXING], nextRole: RoleKey.WORK },
       { when: "고치기를 다 썼거나 병합에 실패하면", labels: [EngineLabel.HALTED], nextRole: null },
     ],
@@ -196,23 +225,91 @@ export interface LabelInfo {
 }
 
 export const LABEL_INFOS: LabelInfo[] = [
-  { label: EngineLabel.CLAUDE, where: "이슈", addedBy: "사람", meaning: "Claude 에게 맡긴 이슈예요.", personTodo: "완료 기준을 적고 붙여요." },
-  { label: EngineLabel.SENT, where: "이슈", addedBy: "착수", meaning: "착수했거나 질문했어요. 같은 이슈를 두 번 맡기지 않아요.", personTodo: "질문이 있으면 코멘트로 답해요." },
-  { label: EngineLabel.WORKING, where: "이슈", addedBy: "착수", meaning: "일꾼이 일하는 중이에요. 일꾼이 끝나면 떼요.", personTodo: "기다려요." },
-  { label: EngineLabel.LIMIT, where: "이슈·PR", addedBy: "일꾼·테스터·리뷰어", meaning: "사용량 한도로 쉬어요. 풀리면 지켜보기가 다시 돌려요.", personTodo: "기다려요." },
-  { label: EngineLabel.TESTING, where: "PR", addedBy: "테스터", meaning: "테스트 중이에요.", personTodo: "기다려요." },
-  { label: EngineLabel.REVIEWING, where: "PR", addedBy: "리뷰어", meaning: "리뷰 중이에요.", personTodo: "기다려요." },
-  { label: EngineLabel.FIXING, where: "PR", addedBy: "테스터·리뷰어·지켜보기", meaning: "일꾼이 다시 고치는 중이에요.", personTodo: "기다려요." },
-  { label: EngineLabel.CI, where: "PR", addedBy: "리뷰어", meaning: "리뷰를 통과해 CI 를 기다려요.", personTodo: "기다려요." },
-  { label: EngineLabel.PASSED, where: "PR", addedBy: "지켜보기", meaning: "모두 통과했어요.", personTodo: "관문 결과를 보고 병합해요." },
-  { label: EngineLabel.HALTED, where: "PR", addedBy: "일꾼·테스터·리뷰어·지켜보기", meaning: "자동으로 더 하지 않고 멈췄어요.", personTodo: "멈춘 이유를 읽고 이슈에 코멘트로 어떻게 할지 알려 줘요." },
+  {
+    label: EngineLabel.CLAUDE,
+    where: "이슈",
+    addedBy: "사람",
+    meaning: "Claude 에게 맡긴 이슈예요.",
+    personTodo: "완료 기준을 적고 붙여요.",
+  },
+  {
+    label: EngineLabel.SENT,
+    where: "이슈",
+    addedBy: "착수",
+    meaning: "착수했거나 질문했어요. 같은 이슈를 두 번 맡기지 않아요.",
+    personTodo: "질문이 있으면 코멘트로 답해요.",
+  },
+  {
+    label: EngineLabel.WORKING,
+    where: "이슈",
+    addedBy: "착수",
+    meaning: "일꾼이 일하는 중이에요. 일꾼이 끝나면 떼요.",
+    personTodo: "기다려요.",
+  },
+  {
+    label: EngineLabel.LIMIT,
+    where: "이슈·PR",
+    addedBy: "일꾼·테스터·리뷰어",
+    meaning: "사용량 한도로 쉬어요. 풀리면 지켜보기가 다시 돌려요.",
+    personTodo: "기다려요.",
+  },
+  {
+    label: EngineLabel.TESTING,
+    where: "PR",
+    addedBy: "테스터",
+    meaning: "테스트 중이에요.",
+    personTodo: "기다려요.",
+  },
+  {
+    label: EngineLabel.REVIEWING,
+    where: "PR",
+    addedBy: "리뷰어",
+    meaning: "리뷰 중이에요.",
+    personTodo: "기다려요.",
+  },
+  {
+    label: EngineLabel.FIXING,
+    where: "PR",
+    addedBy: "테스터·리뷰어·지켜보기",
+    meaning: "일꾼이 다시 고치는 중이에요.",
+    personTodo: "기다려요.",
+  },
+  {
+    label: EngineLabel.CI,
+    where: "PR",
+    addedBy: "리뷰어",
+    meaning: "리뷰를 통과해 CI 를 기다려요.",
+    personTodo: "기다려요.",
+  },
+  {
+    label: EngineLabel.PASSED,
+    where: "PR",
+    addedBy: "지켜보기",
+    meaning: "모두 통과했어요.",
+    personTodo: "관문 결과를 보고 병합해요.",
+  },
+  {
+    label: EngineLabel.HALTED,
+    where: "PR",
+    addedBy: "일꾼·테스터·리뷰어·지켜보기",
+    meaning: "자동으로 더 하지 않고 멈췄어요.",
+    personTodo: "멈춘 이유를 읽고 이슈에 코멘트로 어떻게 할지 알려 줘요.",
+  },
 ];
 
 export const COMMIT_MAX_LINES = 200;
 
-export const COMMIT_TYPES: ([string, string])[] = [
-  ["feat", "기능 추가"], ["fix", "버그 수정"], ["refactor", "구조 개선"], ["remove", "삭제"], ["rename", "이름 바꾸기"],
-  ["style", "형식"], ["test", "테스트"], ["docs", "문서"], ["comment", "주석"], ["chore", "기타 유지보수"],
+export const COMMIT_TYPES: [string, string][] = [
+  ["feat", "기능 추가"],
+  ["fix", "버그 수정"],
+  ["refactor", "구조 개선"],
+  ["remove", "삭제"],
+  ["rename", "이름 바꾸기"],
+  ["style", "형식"],
+  ["test", "테스트"],
+  ["docs", "문서"],
+  ["comment", "주석"],
+  ["chore", "기타 유지보수"],
 ];
 export const NO_COMMIT_TYPE = "type 없음";
 

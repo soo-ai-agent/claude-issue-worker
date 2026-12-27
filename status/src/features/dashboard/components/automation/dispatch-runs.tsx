@@ -20,20 +20,22 @@ export function DispatchRuns({ runs }: { runs: WorkflowRun[] }) {
             <tr>
               <th scope="col">시작한 때</th>
               <th scope="col">상태</th>
-              <th scope="col"><span className="sr-only">동작</span></th>
+              <th scope="col">
+                <span className="sr-only">동작</span>
+              </th>
             </tr>
           </thead>
           <tbody>
-            {runs.map((run) => <DispatchRunRow key={run.id} run={run} />)}
+            {runs.map((run) => (
+              <DispatchRunRow key={run.id} run={run} />
+            ))}
           </tbody>
         </table>
-        {runs.length === 0
-          ? (
-            <div className={tableStyles.empty}>
-              <p>최근 실행 가운데 착수 실행이 없어요.</p>
-            </div>
-          )
-          : null}
+        {runs.length === 0 ? (
+          <div className={tableStyles.empty}>
+            <p>최근 실행 가운데 착수 실행이 없어요.</p>
+          </div>
+        ) : null}
       </div>
     </Section>
   );

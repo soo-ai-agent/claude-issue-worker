@@ -6,7 +6,14 @@ export function SkillPullLink({ state }: { state: SkillPullState }) {
     return <QueryErrorNotice error={state.error} />;
   }
   if (state.status === "success") {
-    return <p role="status">PR 을 열었어요. <a href={state.url} target="_blank" rel="noreferrer">PR 보기</a></p>;
+    return (
+      <p role="status">
+        PR 을 열었어요.{" "}
+        <a href={state.url} target="_blank" rel="noreferrer">
+          PR 보기
+        </a>
+      </p>
+    );
   }
   return null;
 }

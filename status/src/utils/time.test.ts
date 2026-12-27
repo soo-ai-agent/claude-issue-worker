@@ -1,6 +1,12 @@
 import { expect, test } from "vitest";
 
-import { getDaysLeftText, countDaysUntil, getDueDayText, getFullTimeText, getShortTimeText } from "./time";
+import {
+  getDaysLeftText,
+  countDaysUntil,
+  getDueDayText,
+  getFullTimeText,
+  getShortTimeText,
+} from "./time";
 
 const NOW = new Date(2026, 11, 19, 16, 30);
 
@@ -25,5 +31,9 @@ test("마감일은 UTC 날짜 부분으로 세어 시간대에 밀리지 않는�
   expect(countDaysUntil("2026-12-17T00:00:00Z", NOW)).toBe(-2);
   expect(countDaysUntil("2027-01-01T08:00:00Z", NOW)).toBe(13);
   expect(getDueDayText("2026-12-21T08:00:00Z")).toBe("12월 21일");
-  expect([getDaysLeftText(2), getDaysLeftText(0), getDaysLeftText(-2)]).toEqual(["D-2", "오늘 마감", "2일 지남"]);
+  expect([getDaysLeftText(2), getDaysLeftText(0), getDaysLeftText(-2)]).toEqual([
+    "D-2",
+    "오늘 마감",
+    "2일 지남",
+  ]);
 });

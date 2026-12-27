@@ -10,7 +10,11 @@ export interface SharedSkillDeleteButtonView {
   remove: (onSettled: () => void) => void;
 }
 
-export function useSharedSkillDeleteButton(repo: string, skill: SharedSkill, values: Record<string, string>): SharedSkillDeleteButtonView {
+export function useSharedSkillDeleteButton(
+  repo: string,
+  skill: SharedSkill,
+  values: Record<string, string>,
+): SharedSkillDeleteButtonView {
   const changing = useChangeSharedSkill();
 
   function remove(onSettled: () => void) {

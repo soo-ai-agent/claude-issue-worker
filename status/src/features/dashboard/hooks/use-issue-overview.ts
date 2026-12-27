@@ -3,7 +3,12 @@ import type { Stage } from "@/features/dashboard/types/stage";
 import type { StageState } from "@/features/dashboard/types/stage-state";
 import { RESULT_START, findPersonGuide } from "@/features/dashboard/utils/person";
 import { getDetailStage, findUnfinishedRun } from "@/features/dashboard/utils/stage";
-import { findRunActivity, mergeAllComments, isStopComment, countRoundsByStage } from "@/features/dashboard/utils/work-rounds";
+import {
+  findRunActivity,
+  mergeAllComments,
+  isStopComment,
+  countRoundsByStage,
+} from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github/comment";
 import type { Issue } from "@/types/github/issue";
 import type { WorkflowRun } from "@/types/github/workflow-run";
@@ -14,16 +19,16 @@ const HEADING_MARKS_START = /^(?:⚠️|#|\s)+/u;
 export type IssueOverviewView =
   | { status: "pending" }
   | {
-    status: "success";
-    issue: Issue;
-    state: StageState;
-    rounds: Partial<Record<Stage, number>>;
-    run: WorkflowRun | null;
-    activity: Comment | null;
-    openStopLine: string | null;
-    results: Comment[];
-    hasCodeSection: boolean;
-  };
+      status: "success";
+      issue: Issue;
+      state: StageState;
+      rounds: Partial<Record<Stage, number>>;
+      run: WorkflowRun | null;
+      activity: Comment | null;
+      openStopLine: string | null;
+      results: Comment[];
+      hasCodeSection: boolean;
+    };
 
 function getFirstLineText(comment: Comment): string {
   return comment.body.split("\n")[0].replace(HEADING_MARKS_START, "");
@@ -33,7 +38,11 @@ function removeCodeSection(result: Comment): Comment {
   return { ...result, body: result.body.split(CODE_SECTION_START)[0] };
 }
 
-function findOpenStop(state: StageState, comments: Comment[], lastResult: Comment | null): Comment | null {
+function findOpenStop(
+  state: StageState,
+  comments: Comment[],
+  lastResult: Comment | null,
+): Comment | null {
   if (findPersonGuide(state) !== null) {
     return null;
   }

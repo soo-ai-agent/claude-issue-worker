@@ -12,9 +12,18 @@ interface IssueLinkProps {
 
 export function IssueLink({ number, title, to, label, oneLine }: IssueLinkProps) {
   return (
-    <Link className={styles.issue} to={to} aria-label={label} title={oneLine ? title ?? undefined : undefined}>
-      <span className={styles.issueNumber}>이슈 <span className="data">#{number}</span></span>
-      {title === null ? null : <span className={`data ${oneLine ? styles.oneLine : ""}`}>{title}</span>}
+    <Link
+      className={styles.issue}
+      to={to}
+      aria-label={label}
+      title={oneLine ? (title ?? undefined) : undefined}
+    >
+      <span className={styles.issueNumber}>
+        이슈 <span className="data">#{number}</span>
+      </span>
+      {title === null ? null : (
+        <span className={`data ${oneLine ? styles.oneLine : ""}`}>{title}</span>
+      )}
     </Link>
   );
 }

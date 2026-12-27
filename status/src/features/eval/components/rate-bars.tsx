@@ -14,11 +14,25 @@ export function RateBars({ rows, getLabel, unit, isCodeName = false }: RateBarsP
   return (
     <div>
       <ul className={styles.legend} aria-hidden="true">
-        <li><span className={styles.keyNow} />후보</li>
-        <li><span className={styles.keyBefore} />기준</li>
+        <li>
+          <span className={styles.keyNow} />
+          후보
+        </li>
+        <li>
+          <span className={styles.keyBefore} />
+          기준
+        </li>
       </ul>
       <ul className={styles.rows}>
-        {rows.map((row) => <RateBarRow key={row.name} row={row} label={getLabel(row.name)} unit={unit} isCodeName={isCodeName} />)}
+        {rows.map((row) => (
+          <RateBarRow
+            key={row.name}
+            row={row}
+            label={getLabel(row.name)}
+            unit={unit}
+            isCodeName={isCodeName}
+          />
+        ))}
       </ul>
     </div>
   );

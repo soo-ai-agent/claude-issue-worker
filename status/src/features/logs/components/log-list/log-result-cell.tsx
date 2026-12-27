@@ -17,7 +17,8 @@ export function LogResultCell({ item }: { item: LogListItem }) {
     <ul className={list.periodicResults}>
       {item.results.map((result) => (
         <li key={result.file.role}>
-          <span className={list.periodicRole}>{getRoleName(result.file.role)}</span> <LogSummaryText state={result.summaryState} withHandoff={false} />
+          <span className={list.periodicRole}>{getRoleName(result.file.role)}</span>{" "}
+          <LogSummaryText state={result.summaryState} withHandoff={false} />
         </li>
       ))}
     </ul>

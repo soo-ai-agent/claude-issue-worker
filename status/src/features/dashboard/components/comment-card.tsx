@@ -9,12 +9,22 @@ export function CommentCard({ comment }: { comment: Comment }) {
   return (
     <article className={styles.comment}>
       <header className={styles.header}>
-        <div className={styles.headline}><MarkdownView text={parts.headline} inline /></div>
-        <a className={styles.when} href={comment.html_url} title={`${getFullTimeText(comment.created_at)} · GitHub 에서 보기`}>
+        <div className={styles.headline}>
+          <MarkdownView text={parts.headline} inline />
+        </div>
+        <a
+          className={styles.when}
+          href={comment.html_url}
+          title={`${getFullTimeText(comment.created_at)} · GitHub 에서 보기`}
+        >
           <time dateTime={comment.created_at}>{getShortTimeText(comment.created_at)}</time>
         </a>
       </header>
-      {parts.rest === "" ? null : <div className={styles.body}><MarkdownView text={parts.rest} /></div>}
+      {parts.rest === "" ? null : (
+        <div className={styles.body}>
+          <MarkdownView text={parts.rest} />
+        </div>
+      )}
     </article>
   );
 }

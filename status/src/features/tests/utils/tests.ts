@@ -26,7 +26,7 @@ export const VERDICT_TONE: Record<TestVerdict, StatusTone> = {
 };
 
 // 엔진(test/test)이 결과 코멘트 제목 줄에 쓰는 글과 같아야 한다
-const VERDICT_BY_TITLE: ([string, TestVerdict])[] = [
+const VERDICT_BY_TITLE: [string, TestVerdict][] = [
   ["✅ 통과", TestVerdict.PASSED],
   ["❌ 실패", TestVerdict.FAILED],
   ["⚠️ 실행 불가", TestVerdict.BLOCKED],
@@ -51,7 +51,9 @@ export function readVerdict(word: string): TestVerdict {
 // 예전 코멘트에는 claude-run 표시가 없어 생긴 시각으로 짝짓는다
 export function findRunComment(run: WorkflowRun, comments: Comment[]): Comment | undefined {
   // 다시 돌린 실행은 번호가 같아 마지막 코멘트를 본다
-  const marked = comments.findLast((comment) => comment.body.includes(`<!-- claude-run:${run.id} -->`));
+  const marked = comments.findLast((comment) =>
+    comment.body.includes(`<!-- claude-run:${run.id} -->`),
+  );
   if (marked !== undefined) {
     return marked;
   }
@@ -67,13 +69,21 @@ export function makeTestRows(runs: WorkflowRun[], commentsByPr: Map<number, Comm
   return runs.map((run): TestRow => {
     const pr = findRunPr(run);
     const comment = pr === null ? undefined : findRunComment(run, commentsByPr.get(pr) ?? []);
-    return { run, pr, comment, verdict: comment === undefined ? TestVerdict.NONE : readCommentVerdict(comment) };
+    return {
+      run,
+      pr,
+      comment,
+      verdict: comment === undefined ? TestVerdict.NONE : readCommentVerdict(comment),
+    };
   });
 }
 
 export function countVerdicts(rows: TestRow[]): Record<TestVerdict, number> {
   const counts: Record<TestVerdict, number> = {
-    [TestVerdict.PASSED]: 0, [TestVerdict.FAILED]: 0, [TestVerdict.BLOCKED]: 0, [TestVerdict.NONE]: 0,
+    [TestVerdict.PASSED]: 0,
+    [TestVerdict.FAILED]: 0,
+    [TestVerdict.BLOCKED]: 0,
+    [TestVerdict.NONE]: 0,
   };
   for (const row of rows) {
     if (row.run.status === "completed") {
@@ -142,7 +152,9 @@ function countOverlap(step: TestStep, folder: string): number {
 // Playwright 가 긴 폴더 이름을 잘라 앞부분이 가장 길게 겹치는 테스트를 고른다
 export function findCaptureStep(name: string, steps: TestStep[]): TestStep | null {
   const folder = keepLettersAndDigits(name.split("/").at(-2) ?? "");
-  const best = steps.toSorted((left, right) => countOverlap(right, folder) - countOverlap(left, folder))[0];
+  const best = steps.toSorted(
+    (left, right) => countOverlap(right, folder) - countOverlap(left, folder),
+  )[0];
   return best !== undefined && countOverlap(best, folder) >= MIN_OVERLAP ? best : null;
 }
 

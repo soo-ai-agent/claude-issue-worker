@@ -5,7 +5,12 @@ import { getSkillPath } from "@/config/paths";
 import type { Recommendation } from "@/features/skills/types/recommendation";
 import type { SkillNode } from "@/features/skills/types/skill-node";
 import type { Vocabulary } from "@/features/skills/types/vocabulary";
-import { type OntologyDrawing, makeOntologyDrawing, type OntologyTermRow, makeOntologyTermRows } from "@/features/skills/utils/ontology-drawing";
+import {
+  type OntologyDrawing,
+  makeOntologyDrawing,
+  type OntologyTermRow,
+  makeOntologyTermRows,
+} from "@/features/skills/utils/ontology-drawing";
 import { buildOntologyGraph, layoutOntology } from "@/features/skills/utils/ontology-graph";
 
 const MAX_NODES = 300;
@@ -21,7 +26,11 @@ export interface OntologyGraphView {
   openSkill: (skill: SkillNode) => void;
 }
 
-export function useOntologyGraph(vocabulary: Vocabulary, skills: SkillNode[], recommendation: Recommendation): OntologyGraphView {
+export function useOntologyGraph(
+  vocabulary: Vocabulary,
+  skills: SkillNode[],
+  recommendation: Recommendation,
+): OntologyGraphView {
   const navigate = useNavigate();
   const [termsOnly, setTermsOnly] = useState(false);
   const projectTermIds = useMemo(
@@ -44,8 +53,9 @@ export function useOntologyGraph(vocabulary: Vocabulary, skills: SkillNode[], re
     nodeCount: graph.nodes.length,
     isTooLarge: graph.nodes.length > MAX_NODES,
     drawing,
-    summary: `분류 그래프 — 용어 ${vocabulary.terms.length}개 중 이 저장소에 맞는 용어 ${projectTermIds.size}개, `
-      + `스킬 ${skills.length}개 중 추천 스킬 ${recommendation.skills.length}개`,
+    summary:
+      `분류 그래프 — 용어 ${vocabulary.terms.length}개 중 이 저장소에 맞는 용어 ${projectTermIds.size}개, ` +
+      `스킬 ${skills.length}개 중 추천 스킬 ${recommendation.skills.length}개`,
     rows: makeOntologyTermRows(vocabulary, skills, projectTermIds),
     openSkill,
   };

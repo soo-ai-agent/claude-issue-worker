@@ -13,13 +13,19 @@ interface HopListProps {
   getHref: (path: string) => string;
 }
 
-export function HopList({hop, files, knownPaths, getHref}: HopListProps) {
+export function HopList({ hop, files, knownPaths, getHref }: HopListProps) {
   const shown = cutFileList(files);
   return (
     <details className={sectionStyles.fold} open={hop.hop === 1 && files.length <= OPEN_FILE_LIMIT}>
       <summary>
-        <span className="data">{hop.hop}</span>단계 · 파일 <span className="data">{hop.files}</span>개
-        {hop.tests > 0 && <> · 그중 테스트 <span className="data">{hop.tests}</span>개</>}
+        <span className="data">{hop.hop}</span>단계 · 파일 <span className="data">{hop.files}</span>
+        개
+        {hop.tests > 0 && (
+          <>
+            {" "}
+            · 그중 테스트 <span className="data">{hop.tests}</span>개
+          </>
+        )}
       </summary>
       <ul className={sectionStyles.paths}>
         {shown.map((file) => (
@@ -29,7 +35,12 @@ export function HopList({hop, files, knownPaths, getHref}: HopListProps) {
           </li>
         ))}
       </ul>
-      {files.length > shown.length && <p className={sectionStyles.rest}>파일이 많아 처음 <span className="data">{shown.length}</span>개만 실었어요. 나머지 <span className="data">{files.length - shown.length}</span>개는 싣지 않았어요.</p>}
+      {files.length > shown.length && (
+        <p className={sectionStyles.rest}>
+          파일이 많아 처음 <span className="data">{shown.length}</span>개만 실었어요. 나머지{" "}
+          <span className="data">{files.length - shown.length}</span>개는 싣지 않았어요.
+        </p>
+      )}
     </details>
   );
 }

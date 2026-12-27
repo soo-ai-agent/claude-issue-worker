@@ -6,7 +6,11 @@ export function SkillGroupChips({ groups, empty }: { groups: string[]; empty: st
   }
   return (
     <ul className={styles.chips}>
-      {groups.map((group) => <li key={group} className={styles.chip}><code className="data">{group}</code></li>)}
+      {groups.map((group) => (
+        <li key={group} className={styles.chip}>
+          <code className="data">{group}</code>
+        </li>
+      ))}
     </ul>
   );
 }

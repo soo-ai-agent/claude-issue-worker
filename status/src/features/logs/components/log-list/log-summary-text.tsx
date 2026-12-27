@@ -22,13 +22,21 @@ export function LogSummaryText({ state, withHandoff }: LogSummaryTextProps) {
   if (doneText !== "") {
     return (
       <span className={list.did}>
-        <span className={list.didText} title={doneText}>{doneText}</span>
-        {withHandoff && handoff !== "" && !fromLog ? <span className={list.handoff}>{handoff}</span> : null}
+        <span className={list.didText} title={doneText}>
+          {doneText}
+        </span>
+        {withHandoff && handoff !== "" && !fromLog ? (
+          <span className={list.handoff}>{handoff}</span>
+        ) : null}
       </span>
     );
   }
   if (handoff !== "") {
-    return <span className={`${fromLog ? "data " : ""}${own.resultCell}`} title={handoff}>{handoff}</span>;
+    return (
+      <span className={`${fromLog ? "data " : ""}${own.resultCell}`} title={handoff}>
+        {handoff}
+      </span>
+    );
   }
   return <NoValue />;
 }

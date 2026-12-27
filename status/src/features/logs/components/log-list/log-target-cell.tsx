@@ -20,28 +20,45 @@ export function LogTargetCell({ item }: { item: LogListItem }) {
     if (item.row.run === null) {
       return <NoValue />;
     }
-    return <span className={`data-muted ${own.resultCell}`} title={item.row.run.display_title}>{item.row.run.display_title}</span>;
+    return (
+      <span className={`data-muted ${own.resultCell}`} title={item.row.run.display_title}>
+        {item.row.run.display_title}
+      </span>
+    );
   }
   if (item.row.issue !== null) {
     const issue: LogRowTarget = { kind: "issue", number: item.row.issue };
-    const issueName = item.issueTitle === null ? getTargetLabel(issue) : `${getTargetLabel(issue)} ${item.issueTitle}`;
+    const issueName =
+      item.issueTitle === null
+        ? getTargetLabel(issue)
+        : `${getTargetLabel(issue)} ${item.issueTitle}`;
     return (
       <span className={list.target}>
-        <IssueLink number={item.row.issue} title={item.issueTitle} to={item.filterSearch} oneLine label={`${issueName} 로그만 보기`} />
+        <IssueLink
+          number={item.row.issue}
+          title={item.issueTitle}
+          to={item.filterSearch}
+          oneLine
+          label={`${issueName} 로그만 보기`}
+        />
         <LogTargetOpenLink target={issue} />
-        {target.kind === "pr"
-          ? (
-            <a className={list.pull} href={getTargetHref(target).to} aria-label={`${getTargetLabel(target)} GitHub 에서 열기`}>
-              PR <span className="data-muted">#{target.number}</span>
-            </a>
-          )
-          : null}
+        {target.kind === "pr" ? (
+          <a
+            className={list.pull}
+            href={getTargetHref(target).to}
+            aria-label={`${getTargetLabel(target)} GitHub 에서 열기`}
+          >
+            PR <span className="data-muted">#{target.number}</span>
+          </a>
+        ) : null}
       </span>
     );
   }
   return (
     <span className={list.target}>
-      <Link to={item.filterSearch} aria-label={`${getTargetLabel(target)} 로그만 보기`}>{getTargetLabel(target)}</Link>
+      <Link to={item.filterSearch} aria-label={`${getTargetLabel(target)} 로그만 보기`}>
+        {getTargetLabel(target)}
+      </Link>
       <LogTargetOpenLink target={target} />
     </span>
   );

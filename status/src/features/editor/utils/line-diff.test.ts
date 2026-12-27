@@ -26,20 +26,40 @@ describe("makeLineDiff", () => {
     const before = Array.from({ length: 20 }, (_, index) => `줄${index + 1}`).join("\n");
     const after = before.replace("줄2\n", "줄2\n새 줄\n").replace("줄18", "열여덟");
     expect(texts(makeLineDiff(before, after).rows)).toEqual([
-      "@@ 원본 1번째 줄 · 고친 뒤 1번째 줄 @@", " 줄1", " 줄2", "+새 줄", " 줄3", " 줄4", " 줄5",
-      "@@ 원본 15번째 줄 · 고친 뒤 16번째 줄 @@", " 줄15", " 줄16", " 줄17", "-줄18", "+열여덟", " 줄19", " 줄20",
+      "@@ 원본 1번째 줄 · 고친 뒤 1번째 줄 @@",
+      " 줄1",
+      " 줄2",
+      "+새 줄",
+      " 줄3",
+      " 줄4",
+      " 줄5",
+      "@@ 원본 15번째 줄 · 고친 뒤 16번째 줄 @@",
+      " 줄15",
+      " 줄16",
+      " 줄17",
+      "-줄18",
+      "+열여덟",
+      " 줄19",
+      " 줄20",
     ]);
   });
 
   it("빈 파일에 쓰거나 다 지운 것도 센다", () => {
-    expect(texts(makeLineDiff("", "a\nb").rows)).toEqual(["@@ 원본 1번째 줄 · 고친 뒤 1번째 줄 @@", "+a", "+b"]);
+    expect(texts(makeLineDiff("", "a\nb").rows)).toEqual([
+      "@@ 원본 1번째 줄 · 고친 뒤 1번째 줄 @@",
+      "+a",
+      "+b",
+    ]);
     expect(makeLineDiff("a\nb\n", "")).toMatchObject({ added: 0, removed: 2 });
   });
 
   it("큰 파일의 멀리 떨어진 두 곳을 고쳐도 그 두 줄만 바뀐 것으로 본다", () => {
     const lines = Array.from({ length: 5000 }, (_, index) => `줄${index}`);
     const after = lines.map((text, index) => (index === 0 || index === 4998 ? `${text}!` : text));
-    expect(makeLineDiff(lines.join("\n"), after.join("\n"))).toMatchObject({ added: 2, removed: 2 });
+    expect(makeLineDiff(lines.join("\n"), after.join("\n"))).toMatchObject({
+      added: 2,
+      removed: 2,
+    });
   });
 
   it("가운데가 아주 크면 줄을 맞추지 않고 모두 빼고 모두 더한 것으로 보여 준다", () => {

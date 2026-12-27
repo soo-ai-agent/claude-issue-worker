@@ -15,12 +15,13 @@ interface MutableNode {
 function sortNodes(nodes: MutableNode[]): TreeNode[] {
   return nodes
     .sort((left, right) => {
-      const folderFirst = Number(right.children !== undefined) - Number(left.children !== undefined);
+      const folderFirst =
+        Number(right.children !== undefined) - Number(left.children !== undefined);
       return folderFirst !== 0 ? folderFirst : left.name.localeCompare(right.name);
     })
-    .map((node): TreeNode => (
-      node.children === undefined ? node : { ...node, children: sortNodes(node.children) }
-    ));
+    .map((node): TreeNode =>
+      node.children === undefined ? node : { ...node, children: sortNodes(node.children) },
+    );
 }
 
 export function buildTree(entries: TreeEntry[], folder: string): TreeNode[] {

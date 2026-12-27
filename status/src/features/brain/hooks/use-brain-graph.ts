@@ -2,7 +2,12 @@ import { useMemo } from "react";
 
 import type { BrainGraph } from "@/features/brain/types/brain-graph";
 import { fitToBox, layoutGraph } from "@/features/brain/utils/graph-layout";
-import { getFolderNames, findHubId, pickLabelledIds, groupNeighbours } from "@/features/brain/utils/graph-view";
+import {
+  getFolderNames,
+  findHubId,
+  pickLabelledIds,
+  groupNeighbours,
+} from "@/features/brain/utils/graph-view";
 import type { Point } from "@/types/point";
 
 export const VIEW_WIDTH = 800;

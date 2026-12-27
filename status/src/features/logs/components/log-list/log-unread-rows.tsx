@@ -17,10 +17,15 @@ export function LogUnreadRows({ rowCount, files }: LogUnreadRowsProps) {
     <tr>
       <td colSpan={LOG_COLUMN_COUNT}>
         <details className={list.unread}>
-          <summary>정보를 읽지 못한 로그 <span className="data">{rowCount}</span>개</summary>
+          <summary>
+            정보를 읽지 못한 로그 <span className="data">{rowCount}</span>개
+          </summary>
           <span className={list.views}>
             {files.map((file) => (
-              <Link key={`${file.role}/${getRunKey(file)}`} to={getLogPath(file.role, getRunKey(file))}>
+              <Link
+                key={`${file.role}/${getRunKey(file)}`}
+                to={getLogPath(file.role, getRunKey(file))}
+              >
                 {getRoleName(file.role)} <span className="data">{file.runId}</span>
               </Link>
             ))}

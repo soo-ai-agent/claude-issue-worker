@@ -8,9 +8,16 @@ export function AutomationSettings() {
   return (
     <>
       <SubMenu items={tabs} label="자동화 설정 하위 탭" level={2} />
-      {group === null
-        ? <AutomationFlow />
-        : <SettingsForm key={group.part} title={group.title} description={group.description} fields={group.fields} />}
+      {group === null ? (
+        <AutomationFlow />
+      ) : (
+        <SettingsForm
+          key={group.part}
+          title={group.title}
+          description={group.description}
+          fields={group.fields}
+        />
+      )}
     </>
   );
 }

@@ -21,9 +21,19 @@ export function StartTestForm() {
     <form className={styles.startForm} onSubmit={handleSubmit}>
       <label>
         PR 번호
-        <input type="number" min={1} required placeholder="예: 12" inputMode="numeric" value={form.pr} onChange={handleChange} />
+        <input
+          type="number"
+          min={1}
+          required
+          placeholder="예: 12"
+          inputMode="numeric"
+          value={form.pr}
+          onChange={handleChange}
+        />
       </label>
-      <Button type="submit" data-variant="primary" disabled={form.isStarting}>{form.isStarting ? "띄우는 중" : "테스트 돌리기"}</Button>
+      <Button type="submit" data-variant="primary" disabled={form.isStarting}>
+        {form.isStarting ? "띄우는 중" : "테스트 돌리기"}
+      </Button>
       {form.isStarted && <p role="status">띄웠어요. 몇 초 뒤 실행 기록에 나와요.</p>}
       {form.error !== null && <QueryErrorNotice error={form.error} />}
     </form>

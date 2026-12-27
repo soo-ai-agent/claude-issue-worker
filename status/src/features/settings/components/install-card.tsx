@@ -16,7 +16,12 @@ import styles from "./settings.module.css";
 
 function getSummaryBadge(unreadyCount: number, hasSecret: boolean | null) {
   if (unreadyCount > 0) {
-    return <StatusBadge tone={StatusTone.FAILED} label={`꼭 필요한 워크플로 ${unreadyCount}개가 없거나 꺼졌어요`} />;
+    return (
+      <StatusBadge
+        tone={StatusTone.FAILED}
+        label={`꼭 필요한 워크플로 ${unreadyCount}개가 없거나 꺼졌어요`}
+      />
+    );
   }
   if (hasSecret === false) {
     return <StatusBadge tone={StatusTone.WAITING} label="로그인 키를 확인해 주세요" />;
@@ -56,7 +61,9 @@ export function InstallCard({ restart }: InstallCardProps) {
       actions={getSummaryBadge(view.unreadyCount, view.check.hasSecret)}
     >
       <ul className={styles.checks}>
-        {view.workflows.map((workflow) => <WorkflowRow key={workflow.workflow.file} check={workflow} />)}
+        {view.workflows.map((workflow) => (
+          <WorkflowRow key={workflow.workflow.file} check={workflow} />
+        ))}
         <CheckRow
           name="설정 파일"
           path=".github/claude.yml"
@@ -74,25 +81,32 @@ export function InstallCard({ restart }: InstallCardProps) {
       </ul>
       <div className={styles.row}>
         <Button onClick={view.recheck}>다시 점검</Button>
-        <Button data-variant={view.unreadyCount > 0 ? "primary" : undefined} disabled={restart.isPending} onClick={() => setIsRestarting(true)}>
+        <Button
+          data-variant={view.unreadyCount > 0 ? "primary" : undefined}
+          disabled={restart.isPending}
+          onClick={() => setIsRestarting(true)}
+        >
           {restart.isPending ? "띄우는 중…" : "엔진 재시작"}
         </Button>
-        <span role="status" className={styles.done}>{restart.isSuccess ? "착수를 켜고 한 번 띄웠어요." : null}</span>
+        <span role="status" className={styles.done}>
+          {restart.isSuccess ? "착수를 켜고 한 번 띄웠어요." : null}
+        </span>
       </div>
       {restart.isError ? <QueryErrorNotice error={restart.error} /> : null}
-      {isRestarting
-        ? (
-          <ConfirmDialog
-            title="착수 워크플로를 켜고 한 번 띄울까요?"
-            confirmLabel="재시작"
-            isPending={restart.isPending}
-            onConfirm={confirmRestart}
-            onClose={closeConfirm}
-          >
-            <p>착수 워크플로가 꺼져 있으면 켜고, 바로 한 번 실행해요. 멈춘 실행과 기다리는 이슈를 다시 살펴요.</p>
-          </ConfirmDialog>
-        )
-        : null}
+      {isRestarting ? (
+        <ConfirmDialog
+          title="착수 워크플로를 켜고 한 번 띄울까요?"
+          confirmLabel="재시작"
+          isPending={restart.isPending}
+          onConfirm={confirmRestart}
+          onClose={closeConfirm}
+        >
+          <p>
+            착수 워크플로가 꺼져 있으면 켜고, 바로 한 번 실행해요. 멈춘 실행과 기다리는 이슈를 다시
+            살펴요.
+          </p>
+        </ConfirmDialog>
+      ) : null}
     </Section>
   );
 }

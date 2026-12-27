@@ -26,16 +26,17 @@ export interface BrainVaultData {
 }
 
 export type BrainVaultView =
-  | { status: "pending" }
-  | { status: "error"; error: Error }
-  | BrainVaultData;
+  { status: "pending" } | { status: "error"; error: Error } | BrainVaultData;
 
 const NO_FILES: BrainVault["files"] = [];
 
 export function useBrainVault(): BrainVaultView {
   const vaultQuery = useGetVault();
   const selection = useNoteSelection();
-  const notes = useMemo(() => (vaultQuery.data?.files ?? NO_FILES).map(parseNote), [vaultQuery.data]);
+  const notes = useMemo(
+    () => (vaultQuery.data?.files ?? NO_FILES).map(parseNote),
+    [vaultQuery.data],
+  );
   const graph = useMemo(() => buildGraph(notes), [notes]);
   const findNotePath = useMemo(() => makeNotePathFinder(notes), [notes]);
 
@@ -58,7 +59,12 @@ export function useBrainVault(): BrainVaultView {
   };
 }
 
-function getOpenNote(selectedPath: string | null, notePaths: string[], notes: BrainNote[], graph: BrainGraph): OpenNote {
+function getOpenNote(
+  selectedPath: string | null,
+  notePaths: string[],
+  notes: BrainNote[],
+  graph: BrainGraph,
+): OpenNote {
   if (selectedPath === null) {
     return { kind: "graph" };
   }
@@ -67,5 +73,10 @@ function getOpenNote(selectedPath: string | null, notePaths: string[], notes: Br
     return { kind: "missing" };
   }
   const note = notes.find((item) => item.path === selectedPath) ?? null;
-  return { kind: "note", path: selectedPath, note, backlinks: getBacklinkNotes(graph, notes, selectedPath) };
+  return {
+    kind: "note",
+    path: selectedPath,
+    note,
+    backlinks: getBacklinkNotes(graph, notes, selectedPath),
+  };
 }

@@ -12,14 +12,25 @@ export function LoosePullRequestRow({ pullRequest }: { pullRequest: PullRequest 
     <tr>
       <td className={tableStyles.number}>#{pullRequest.number}</td>
       <td className={tableStyles.wrap}>
-        <a className={tableStyles.title} href={pullRequest.html_url} target="_blank" rel="noopener noreferrer">{pullRequest.title}</a>
+        <a
+          className={tableStyles.title}
+          href={pullRequest.html_url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {pullRequest.title}
+        </a>
       </td>
       <td>
-        {issueNumber === null
-          ? <NoValue />
-          : <Link to={getIssuePath(issueNumber, "overview")}>이슈 #{issueNumber}</Link>}
+        {issueNumber === null ? (
+          <NoValue />
+        ) : (
+          <Link to={getIssuePath(issueNumber, "overview")}>이슈 #{issueNumber}</Link>
+        )}
       </td>
-      <td className={tableStyles.code}>{pullRequest.head.ref} → {pullRequest.base.ref}</td>
+      <td className={tableStyles.code}>
+        {pullRequest.head.ref} → {pullRequest.base.ref}
+      </td>
     </tr>
   );
 }

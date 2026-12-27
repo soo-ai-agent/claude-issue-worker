@@ -41,23 +41,29 @@ export function IssueList() {
               <th scope="col">PR</th>
               <th scope="col">마감</th>
               <th scope="col">마지막 변경</th>
-              <th scope="col"><span className="sr-only">동작</span></th>
+              <th scope="col">
+                <span className="sr-only">동작</span>
+              </th>
             </tr>
           </thead>
           <tbody>
-            {view.rows.map((row) => <IssueListRow key={row.card.issue.number} row={row} onClose={setClosingIssue} />)}
+            {view.rows.map((row) => (
+              <IssueListRow key={row.card.issue.number} row={row} onClose={setClosingIssue} />
+            ))}
           </tbody>
         </table>
-        {view.rows.length === 0
-          ? (
-            <div className={tableStyles.empty}>
-              <p>아직 이슈가 없어요.</p>
-              <p><Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link></p>
-            </div>
-          )
-          : null}
+        {view.rows.length === 0 ? (
+          <div className={tableStyles.empty}>
+            <p>아직 이슈가 없어요.</p>
+            <p>
+              <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
+            </p>
+          </div>
+        ) : null}
       </div>
-      {view.loosePullRequests.length === 0 ? null : <LoosePullRequests pullRequests={view.loosePullRequests} />}
+      {view.loosePullRequests.length === 0 ? null : (
+        <LoosePullRequests pullRequests={view.loosePullRequests} />
+      )}
       {closingIssue === null ? null : (
         <ConfirmDialog
           title="이슈를 닫을까요?"
@@ -66,8 +72,13 @@ export function IssueList() {
           onClose={closeDialog}
           onConfirm={() => view.closeIssue(closingIssue.number, closeDialog)}
         >
-          <p>#{closingIssue.number} {closingIssue.title}</p>
-          <p>닫으면 자동화가 이 이슈에 새 작업을 시작하지 않고, 열린 PR 은 바로 닫고 브랜치를 지워요. 일꾼이 작업 중이면 끝난 뒤에 닫아요. GitHub 에서 다시 열 수 있어요.</p>
+          <p>
+            #{closingIssue.number} {closingIssue.title}
+          </p>
+          <p>
+            닫으면 자동화가 이 이슈에 새 작업을 시작하지 않고, 열린 PR 은 바로 닫고 브랜치를 지워요.
+            일꾼이 작업 중이면 끝난 뒤에 닫아요. GitHub 에서 다시 열 수 있어요.
+          </p>
         </ConfirmDialog>
       )}
     </>

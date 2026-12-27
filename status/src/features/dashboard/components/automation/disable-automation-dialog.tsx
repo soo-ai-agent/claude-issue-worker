@@ -6,9 +6,19 @@ export interface DisableAutomationDialogProps {
   onClose: () => void;
 }
 
-export function DisableAutomationDialog({ isDisabling, onConfirm, onClose }: DisableAutomationDialogProps) {
+export function DisableAutomationDialog({
+  isDisabling,
+  onConfirm,
+  onClose,
+}: DisableAutomationDialogProps) {
   return (
-    <ConfirmDialog title="자동화를 끌까요?" confirmLabel="자동화 끄기" isPending={isDisabling} onConfirm={onConfirm} onClose={onClose}>
+    <ConfirmDialog
+      title="자동화를 끌까요?"
+      confirmLabel="자동화 끄기"
+      isPending={isDisabling}
+      onConfirm={onConfirm}
+      onClose={onClose}
+    >
       <p>끄면 이 일들이 멈춰요.</p>
       <ul>
         <li>새 이슈 착수</li>

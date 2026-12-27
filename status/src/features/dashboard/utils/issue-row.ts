@@ -2,7 +2,11 @@ import type { IssueRowAction } from "@/features/dashboard/types/issue-row-action
 import type { IssueRowView } from "@/features/dashboard/types/issue-row-view";
 import { Stage } from "@/features/dashboard/types/stage";
 import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { PERSON_ACTION_TEXT, type PersonGuide, findPersonActionPath } from "@/features/dashboard/utils/person";
+import {
+  PERSON_ACTION_TEXT,
+  type PersonGuide,
+  findPersonActionPath,
+} from "@/features/dashboard/utils/person";
 import { makeStageSentence } from "@/features/dashboard/utils/stage";
 
 export function makeIssueRow(card: IssueCard, guide: PersonGuide | null): IssueRowView {

@@ -52,6 +52,7 @@ export function useFixSkillDialogButton(skill: string): FixSkillDialogButtonView
     confirm,
     isBlocked: createFix.isPending || createFix.isSuccess,
     failure,
-    unlabeledIssueNumber: createFix.isSuccess && !hasClaudeLabel(createFix.data) ? createFix.data.number : null,
+    unlabeledIssueNumber:
+      createFix.isSuccess && !hasClaudeLabel(createFix.data) ? createFix.data.number : null,
   };
 }

@@ -6,14 +6,30 @@ import type { IssueDetail } from "@/types/issue-detail";
 
 const HEAD = "a".repeat(40);
 
-function detail(over: { state?: string; labels?: string[]; pr?: { state?: string; merged?: boolean; labels?: string[] } | null } = {}): IssueDetail {
+function detail(
+  over: {
+    state?: string;
+    labels?: string[];
+    pr?: { state?: string; merged?: boolean; labels?: string[] } | null;
+  } = {},
+): IssueDetail {
   const pr = over.pr === undefined ? {} : over.pr;
   return {
-    issue: { number: 7, state: over.state ?? "open", labels: (over.labels ?? []).map((name) => ({ name })) },
-    pullRequest: pr === null ? null : {
-      number: 8, state: pr.state ?? "open", merged_at: pr.merged === true ? "2026-01-01T00:00:00Z" : null,
-      labels: (pr.labels ?? []).map((name) => ({ name })), head: { sha: HEAD, ref: "claude/issue-7" },
+    issue: {
+      number: 7,
+      state: over.state ?? "open",
+      labels: (over.labels ?? []).map((name) => ({ name })),
     },
+    pullRequest:
+      pr === null
+        ? null
+        : {
+            number: 8,
+            state: pr.state ?? "open",
+            merged_at: pr.merged === true ? "2026-01-01T00:00:00Z" : null,
+            labels: (pr.labels ?? []).map((name) => ({ name })),
+            head: { sha: HEAD, ref: "claude/issue-7" },
+          },
     pullRequestComments: [],
   } as unknown as IssueDetail;
 }
@@ -31,20 +47,37 @@ describe("findCommitBlock", () => {
   });
 
   it("닫힌 이슈, 병합되거나 닫힌 PR, 없는 브랜치는 고치기부터 막는다", () => {
-    expect(findCommitBlock(detail({ state: "closed" }), HEAD, HEAD)).toMatchObject({ isLasting: true, reason: expect.stringContaining("닫힌 이슈") });
-    expect(findCommitBlock(detail({ pr: { state: "closed", merged: true } }), HEAD, HEAD)?.reason).toContain("병합");
-    expect(findCommitBlock(detail({ pr: { state: "closed" } }), HEAD, HEAD)?.reason).toContain("닫혀");
-    expect(findCommitBlock(detail({ pr: null }), null, "HEAD")).toMatchObject({ isLasting: true, reason: expect.stringContaining("아직 이 이슈의 작업 브랜치가 없어요") });
+    expect(findCommitBlock(detail({ state: "closed" }), HEAD, HEAD)).toMatchObject({
+      isLasting: true,
+      reason: expect.stringContaining("닫힌 이슈"),
+    });
+    expect(
+      findCommitBlock(detail({ pr: { state: "closed", merged: true } }), HEAD, HEAD)?.reason,
+    ).toContain("병합");
+    expect(findCommitBlock(detail({ pr: { state: "closed" } }), HEAD, HEAD)?.reason).toContain(
+      "닫혀",
+    );
+    expect(findCommitBlock(detail({ pr: null }), null, "HEAD")).toMatchObject({
+      isLasting: true,
+      reason: expect.stringContaining("아직 이 이슈의 작업 브랜치가 없어요"),
+    });
     expect(findCommitBlock(detail(), null, HEAD)?.reason).toContain("지워져서");
   });
 
   it("Claude 가 그 브랜치에서 도는 중이거나 화면이 옛 커밋이면 올리기만 기다리게 한다", () => {
     expect(findCommitBlock(detail(), undefined, HEAD)).toMatchObject({ isLasting: false });
-    expect(findCommitBlock(detail({ labels: [EngineLabel.WORKING] }), HEAD, HEAD)).toMatchObject({ isLasting: false, reason: expect.stringContaining("작업하는 중") });
+    expect(findCommitBlock(detail({ labels: [EngineLabel.WORKING] }), HEAD, HEAD)).toMatchObject({
+      isLasting: false,
+      reason: expect.stringContaining("작업하는 중"),
+    });
     for (const label of [EngineLabel.TESTING, EngineLabel.REVIEWING, EngineLabel.FIXING]) {
-      expect(findCommitBlock(detail({ pr: { labels: [label] } }), HEAD, HEAD)).toMatchObject({ isLasting: false });
+      expect(findCommitBlock(detail({ pr: { labels: [label] } }), HEAD, HEAD)).toMatchObject({
+        isLasting: false,
+      });
     }
-    expect(findCommitBlock(detail({ pr: { labels: [EngineLabel.PASSED] } }), HEAD, HEAD)).toBeNull();
+    expect(
+      findCommitBlock(detail({ pr: { labels: [EngineLabel.PASSED] } }), HEAD, HEAD),
+    ).toBeNull();
     expect(findCommitBlock(detail(), "b".repeat(40), HEAD)?.reason).toContain("그 사이 새 커밋");
   });
 });

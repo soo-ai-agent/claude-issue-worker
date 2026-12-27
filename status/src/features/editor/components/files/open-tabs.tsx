@@ -11,7 +11,7 @@ interface OpenTabsProps {
   onClose: (path: string) => void;
 }
 
-export function OpenTabs({paths, selectedPath, editedPaths, onSelect, onClose}: OpenTabsProps) {
+export function OpenTabs({ paths, selectedPath, editedPaths, onSelect, onClose }: OpenTabsProps) {
   const navRef = useRef<HTMLElement>(null);
   const currentRef = useRef<HTMLLIElement>(null);
   const closedIndexRef = useRef<number | null>(null);

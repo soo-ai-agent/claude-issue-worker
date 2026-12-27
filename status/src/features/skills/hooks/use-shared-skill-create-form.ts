@@ -23,9 +23,7 @@ export interface SharedSkillCreateFormData {
 }
 
 export type SharedSkillCreateFormView =
-  | SkillsUnavailableView
-  | { status: "readonly" }
-  | SharedSkillCreateFormData;
+  SkillsUnavailableView | { status: "readonly" } | SharedSkillCreateFormData;
 
 export function useSharedSkillCreateForm(): SharedSkillCreateFormView {
   const skills = useConnectedSkills();

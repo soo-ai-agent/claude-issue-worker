@@ -15,7 +15,8 @@ export enum LineKind {
 }
 
 const SECTION_START = "── ";
-const GIT_PATTERN = /^(To |From |remote:|https?:\/\/\S+$|Switched to |Already up to date|branch '| \* (branch|\[new)|\s+[0-9a-f]{7,}\.\.[0-9a-f]{7,}\s)/;
+const GIT_PATTERN =
+  /^(To |From |remote:|https?:\/\/\S+$|Switched to |Already up to date|branch '| \* (branch|\[new)|\s+[0-9a-f]{7,}\.\.[0-9a-f]{7,}\s)/;
 const TEST_PATTERN = /^(✔|ℹ|> |테스트 명령 종료 코드)/;
 const STAGE_PATTERN = /^(\d+)\/(\d+)\s/;
 const REMOTE_PATTERN = /^remote:\s*(.*)$/;
@@ -90,7 +91,11 @@ interface OpenSection {
 
 function makeHeadingSection(line: LogLine): OpenSection {
   const title = line.text.slice(SECTION_START.length).trim();
-  return { title, lines: [line], blockKind: STAGE_PATTERN.test(title) ? BlockKind.STAGE : BlockKind.NAMED };
+  return {
+    title,
+    lines: [line],
+    blockKind: STAGE_PATTERN.test(title) ? BlockKind.STAGE : BlockKind.NAMED,
+  };
 }
 
 function makeOutputSection(line: LogLine, lineKind: LineKind): OpenSection {
@@ -122,13 +127,19 @@ function startClaudeCall(sections: OpenSection[], line: LogLine, callCount: numb
     return;
   }
   // 단계 줄이 없던 옛 일꾼 로그는 계획 바로 다음 호출이 구현이다
-  const isAfterPlan = callCount === 2 && sections.some((section) => section.title.startsWith("계획"));
-  sections.push({ title: isAfterPlan ? `구현 · ${callTitle}` : callTitle, lines: [line], blockKind: getClaudeBlockKind(line) });
+  const isAfterPlan =
+    callCount === 2 && sections.some((section) => section.title.startsWith("계획"));
+  sections.push({
+    title: isAfterPlan ? `구현 · ${callTitle}` : callTitle,
+    lines: [line],
+    blockKind: getClaudeBlockKind(line),
+  });
 }
 
 function canJoinBlock(current: OpenSection, next: OpenSection): boolean {
   const isBlankLine = next.lines[0].text.trim() === "";
-  const isPlainInNamed = current.blockKind === BlockKind.NAMED && next.blockKind === BlockKind.PLAIN;
+  const isPlainInNamed =
+    current.blockKind === BlockKind.NAMED && next.blockKind === BlockKind.PLAIN;
   return isBlankLine || isPlainInNamed || current.blockKind === next.blockKind;
 }
 
@@ -154,7 +165,11 @@ export function splitSections(lines: LogLine[]): LogSection[] {
       current.lines.push(line);
       current.blockKind = getClaudeBlockKind(line);
     } else if (line.text.startsWith("VERDICT:")) {
-      sections.push({ title: "보고서", lines: [line], blockKind: current?.blockKind === BlockKind.STAGE ? BlockKind.STAGE : BlockKind.NAMED });
+      sections.push({
+        title: "보고서",
+        lines: [line],
+        blockKind: current?.blockKind === BlockKind.STAGE ? BlockKind.STAGE : BlockKind.NAMED,
+      });
     } else if (current?.blockKind === BlockKind.STAGE) {
       current.lines.push(line);
     } else if (lineKind === LineKind.TOOL || lineKind === LineKind.SAID || isClaudeEnd(line)) {
@@ -175,7 +190,11 @@ export function pickLastSections(sections: LogSection[], max: number): LogSectio
       break;
     }
     const isCut = section.lines.length > roomCount;
-    picked.unshift(isCut ? { title: `${section.title} (앞부분 잘림)`, lines: section.lines.slice(-roomCount) } : section);
+    picked.unshift(
+      isCut
+        ? { title: `${section.title} (앞부분 잘림)`, lines: section.lines.slice(-roomCount) }
+        : section,
+    );
     roomCount -= section.lines.length;
   }
   return picked;

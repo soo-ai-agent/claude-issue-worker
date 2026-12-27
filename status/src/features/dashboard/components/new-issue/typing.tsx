@@ -3,7 +3,11 @@ import styles from "@/features/dashboard/components/new-issue/issue-draft.module
 export function Typing({ text }: { text: string }) {
   return (
     <span className={styles.typing}>
-      <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
+      <span className={styles.dots} aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
       {text}
     </span>
   );

@@ -5,5 +5,7 @@ export function getLastTurnTime(thread: Thread): string {
 }
 
 export function sortThreads(threads: Thread[]): Thread[] {
-  return [...threads].sort((left, right) => getLastTurnTime(right).localeCompare(getLastTurnTime(left)));
+  return [...threads].sort((left, right) =>
+    getLastTurnTime(right).localeCompare(getLastTurnTime(left)),
+  );
 }

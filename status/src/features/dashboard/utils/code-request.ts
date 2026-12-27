@@ -42,7 +42,12 @@ export function readPatchRows(patch: string): CodeRow[] {
       nextLineNumber = Number(HUNK_START_LINE.exec(text)?.[1] ?? 0);
     }
     const isInFile = (kind === "add" || kind === "ctx") && !text.startsWith("\\");
-    rows.push({ shownText: text, code: text.slice(1), lineNumber: isInFile ? nextLineNumber : null, kind });
+    rows.push({
+      shownText: text,
+      code: text.slice(1),
+      lineNumber: isInFile ? nextLineNumber : null,
+      kind,
+    });
     if (isInFile) {
       nextLineNumber += 1;
     }
@@ -50,7 +55,11 @@ export function readPatchRows(patch: string): CodeRow[] {
   return rows;
 }
 
-export function getPickedRange(current: LineRange | null, line: number, isShiftPressed: boolean): LineRange {
+export function getPickedRange(
+  current: LineRange | null,
+  line: number,
+  isShiftPressed: boolean,
+): LineRange {
   if (!isShiftPressed || current === null) {
     return { start: line, end: line };
   }
@@ -94,7 +103,10 @@ function keepBothEnds(lines: string[], keptCount: number, gapLines: string[]): s
   return [...front, ...gapLines, ...back];
 }
 
-export function makeShortCode(lines: string[], maxLength: number = SHORT_CODE_MAX_LENGTH): ShortCode {
+export function makeShortCode(
+  lines: string[],
+  maxLength: number = SHORT_CODE_MAX_LENGTH,
+): ShortCode {
   const cutLines = lines.map(cutLongLine);
   let keptCount = Math.min(cutLines.length, SHORT_CODE_MAX_LINES);
   while (keptCount > 1 && keepBothEnds(cutLines, keptCount, []).join("\n").length > maxLength) {
@@ -112,7 +124,10 @@ export function makeShortCode(lines: string[], maxLength: number = SHORT_CODE_MA
 
 // 코드 안의 백틱이 코드 블록을 먼저 닫지 못하게 더 길게 친다.
 function makeFence(body: string, minLength: number): string {
-  const longest = Math.max(minLength - 1, ...(body.match(BACKTICKS) ?? []).map((backticks) => backticks.length));
+  const longest = Math.max(
+    minLength - 1,
+    ...(body.match(BACKTICKS) ?? []).map((backticks) => backticks.length),
+  );
   return "`".repeat(longest + 1);
 }
 
@@ -136,9 +151,10 @@ export interface CodeRequest {
 }
 
 export function buildCodeRequest(request: CodeRequest): string {
-  const range = request.range.start === request.range.end
-    ? `${request.range.start}`
-    : `${request.range.start}~${request.range.end}`;
+  const range =
+    request.range.start === request.range.end
+      ? `${request.range.start}`
+      : `${request.range.start}~${request.range.end}`;
   const head: string[] = [
     CODE_REQUEST_TITLE,
     "",
@@ -151,8 +167,16 @@ export function buildCodeRequest(request: CodeRequest): string {
   ];
   const text = breakCommentMarks(cutText(request.text.trim(), REQUEST_TEXT_MAX));
   const note = `_(고른 코드가 길어 앞뒤만 실었어요. 전체는 파일의 ${range}번째 줄이에요.)_`;
-  const maxCodeLength = COMMENT_MAX_LENGTH - head.join("\n").length - note.length - text.length - FENCE_AND_HEADING_MAX_LENGTH;
-  const shortCode = makeShortCode(request.codeLines.map(breakCommentMarks), Math.min(SHORT_CODE_MAX_LENGTH, maxCodeLength));
+  const maxCodeLength =
+    COMMENT_MAX_LENGTH -
+    head.join("\n").length -
+    note.length -
+    text.length -
+    FENCE_AND_HEADING_MAX_LENGTH;
+  const shortCode = makeShortCode(
+    request.codeLines.map(breakCommentMarks),
+    Math.min(SHORT_CODE_MAX_LENGTH, maxCodeLength),
+  );
   const code = shortCode.lines.join("\n");
   const fence = makeFence(code, 4);
   return [
@@ -211,7 +235,14 @@ export function parseCodeRequest(body: string): ParsedCodeRequest | null {
   if (start < 1 || start > end) {
     return null;
   }
-  return { path, range: { start, end }, text: lines.slice(textStart + 1).join("\n").trim() };
+  return {
+    path,
+    range: { start, end },
+    text: lines
+      .slice(textStart + 1)
+      .join("\n")
+      .trim(),
+  };
 }
 
 // 저장소를 고칠 수 없는 사람이 같은 모양으로 쓴 코멘트를 거른다. 엔진도 이런 코멘트는 읽지 않는다.
@@ -226,7 +257,9 @@ export function getSentCodeRequests(comments: Comment[]): SentCodeRequest[] {
         ...parsed,
         createdAt: comment.created_at,
         url: comment.html_url,
-        hasStartAfter: comments.slice(index + 1).some((later) => later.body.startsWith(START_COMMENT_START)),
+        hasStartAfter: comments
+          .slice(index + 1)
+          .some((later) => later.body.startsWith(START_COMMENT_START)),
       });
     }
   });

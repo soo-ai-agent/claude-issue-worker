@@ -14,16 +14,21 @@ describe("removeActivityMarkdown", () => {
   });
 
   it("가운데의 제목·목록 표시를 ' · ' 로 바꾼다", () => {
-    expect(removeActivityMarkdown("💬 끝났어요 ## 바꾼 것 - 화면 * 테스트를 했어요 1. 정리"))
-      .toBe("💬 끝났어요 · 바꾼 것 · 화면 · 테스트를 했어요 · 정리");
+    expect(removeActivityMarkdown("💬 끝났어요 ## 바꾼 것 - 화면 * 테스트를 했어요 1. 정리")).toBe(
+      "💬 끝났어요 · 바꾼 것 · 화면 · 테스트를 했어요 · 정리",
+    );
   });
 
   it("숫자 사이의 빼기와 문장 가운데의 '숫자.' 는 지우지 않는다", () => {
-    expect(removeActivityMarkdown("💬 3 - 1 은 2 이고 버전 2. 다음 판")).toBe("💬 3 - 1 은 2 이고 버전 2. 다음 판");
+    expect(removeActivityMarkdown("💬 3 - 1 은 2 이고 버전 2. 다음 판")).toBe(
+      "💬 3 - 1 은 2 이고 버전 2. 다음 판",
+    );
   });
 
   it("굵게와 백틱은 글만 남긴다", () => {
-    expect(removeActivityMarkdown("💬 **중요**: `npm test` 를 돌렸어요")).toBe("💬 중요: npm test 를 돌렸어요");
+    expect(removeActivityMarkdown("💬 **중요**: `npm test` 를 돌렸어요")).toBe(
+      "💬 중요: npm test 를 돌렸어요",
+    );
   });
 
   it("뺄셈이나 곱셈처럼 붙어 있는 기호는 그대로 둔다", () => {

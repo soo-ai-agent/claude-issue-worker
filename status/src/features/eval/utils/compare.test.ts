@@ -10,44 +10,104 @@ import type { EvalSummary } from "@/features/eval/types/eval-summary";
 import { KpiKey } from "@/features/eval/types/kpi-key";
 import { Signal } from "@/features/eval/types/signal";
 
-import { makeColumns, compareCases, filterCases, makeGateRateRows, makeJudgeRateRows, makeKpis, findPreviousPoint, getRegressionHotspots, getSignal, removeRepeatedCommits } from "./compare";
+import {
+  makeColumns,
+  compareCases,
+  filterCases,
+  makeGateRateRows,
+  makeJudgeRateRows,
+  makeKpis,
+  findPreviousPoint,
+  getRegressionHotspots,
+  getSignal,
+  removeRepeatedCommits,
+} from "./compare";
 
 function makeGrader(name: string, passRate: number, unanimous: number = 1): EvalGrader {
   return {
-    name, type: "llm", criterion: name.split("-")[0], passRate, runs: 1, judged: 1, unanimous,
-    explanation: "", rubric: "",
+    name,
+    type: "llm",
+    criterion: name.split("-")[0],
+    passRate,
+    runs: 1,
+    judged: 1,
+    unanimous,
+    explanation: "",
+    rubric: "",
   };
 }
 
-function makeEvalCase(name: string, graders: EvalGrader[], criteria: EvalCase["criteria"]): EvalCase {
+function makeEvalCase(
+  name: string,
+  graders: EvalGrader[],
+  criteria: EvalCase["criteria"],
+): EvalCase {
   return {
-    name, description: "", tags: [], score: 1, criteria, allPassed: graders.every((found) => found.passRate === 1),
-    graders, output: "", failures: [],
+    name,
+    description: "",
+    tags: [],
+    score: 1,
+    criteria,
+    allPassed: graders.every((found) => found.passRate === 1),
+    graders,
+    output: "",
+    failures: [],
   };
 }
 
 function makeSummary(cases: EvalCase[], point: Partial<EvalPoint> = {}): EvalSummary {
   return {
-    sha: "a", at: "2026-12-19T00:00:00Z", model: "sonnet", judgeModel: "haiku", runs: 1, costUsd: 0.6, overall: 1,
-    criteria: { detect: 1, fp: 1, evidence: 1 }, gatePassRate: 1, allGatesPass: 1, judgeRepro: 1, latencyP50: 30,
-    skill: "code-reviewer", pr: null, margin: 0.1, partial: false, cases, ...point,
+    sha: "a",
+    at: "2026-12-19T00:00:00Z",
+    model: "sonnet",
+    judgeModel: "haiku",
+    runs: 1,
+    costUsd: 0.6,
+    overall: 1,
+    criteria: { detect: 1, fp: 1, evidence: 1 },
+    gatePassRate: 1,
+    allGatesPass: 1,
+    judgeRepro: 1,
+    latencyP50: 30,
+    skill: "code-reviewer",
+    pr: null,
+    margin: 0.1,
+    partial: false,
+    cases,
+    ...point,
   };
 }
 
 const BEFORE = makeSummary([
-  makeEvalCase("detect-bug", [makeGrader("detect-bug", 1), makeGrader("evidence-grounded", 1)], { detect: 1, evidence: 1 }),
+  makeEvalCase("detect-bug", [makeGrader("detect-bug", 1), makeGrader("evidence-grounded", 1)], {
+    detect: 1,
+    evidence: 1,
+  }),
   makeEvalCase("fp-clean", [makeGrader("fp-verdict", 0)], { fp: 0 }),
 ]);
-const NOW = makeSummary([
-  makeEvalCase("detect-bug", [makeGrader("detect-bug", 0, 0), makeGrader("evidence-grounded", 1)], { detect: 0, evidence: 1 }),
-  makeEvalCase("fp-clean", [makeGrader("fp-verdict", 1)], { fp: 1 }),
-  makeEvalCase("detect-name", [makeGrader("detect-name", 1)], { detect: 1 }),
-], { sha: "b", allGatesPass: 2 / 3, gatePassRate: 0.75, costUsd: 0.7 });
+const NOW = makeSummary(
+  [
+    makeEvalCase(
+      "detect-bug",
+      [makeGrader("detect-bug", 0, 0), makeGrader("evidence-grounded", 1)],
+      { detect: 0, evidence: 1 },
+    ),
+    makeEvalCase("fp-clean", [makeGrader("fp-verdict", 1)], { fp: 1 }),
+    makeEvalCase("detect-name", [makeGrader("detect-name", 1)], { detect: 1 }),
+  ],
+  { sha: "b", allGatesPass: 2 / 3, gatePassRate: 0.75, costUsd: 0.7 },
+);
 
 test("채점기 열을 기준 순서로 두고 사례마다 칸의 회귀와 개선을 센다", () => {
   const columns = makeColumns(NOW, BEFORE);
   expect(columns.map((column) => `${column.kind}:${column.name}`)).toEqual([
-    "gate:detect-bug", "gate:detect-name", "gate:fp-verdict", "gate:evidence-grounded", "axis:detect", "axis:fp", "axis:evidence",
+    "gate:detect-bug",
+    "gate:detect-name",
+    "gate:fp-verdict",
+    "gate:evidence-grounded",
+    "axis:detect",
+    "axis:fp",
+    "axis:evidence",
   ]);
   const [bug, clean, name] = compareCases(NOW, BEFORE, columns);
   expect(bug.regressedCount).toBe(2);
@@ -65,8 +125,11 @@ test("채점기 열을 기준 순서로 두고 사례마다 칸의 회귀와 개
   expect(filterCases(diffs, CaseFilter.REGRESSED)).toEqual([bug]);
   expect(filterCases(diffs, CaseFilter.IMPROVED)).toEqual([clean]);
   expect(filterCases(diffs, CaseFilter.FAILED)).toEqual([bug]);
-  expect(getRegressionHotspots(diffs).map((spot) => [spot.column.kind, spot.column.name, spot.count])).toEqual([
-    [ColumnKind.GATE, "detect-bug", 1], [ColumnKind.AXIS, "detect", 1],
+  expect(
+    getRegressionHotspots(diffs).map((spot) => [spot.column.kind, spot.column.name, spot.count]),
+  ).toEqual([
+    [ColumnKind.GATE, "detect-bug", 1],
+    [ColumnKind.AXIS, "detect", 1],
   ]);
 });
 
@@ -78,9 +141,15 @@ test("기준 점수 칸은 등급이 바뀔 때만 회귀다", () => {
 });
 
 test("채점기별 통과율과 기준별 채점 일관성을 두 결과에서 나란히 낸다", () => {
-  expect(makeGateRateRows(NOW, BEFORE, makeColumns(NOW, BEFORE))[0]).toEqual({ name: "detect-bug", now: 0, before: 1 });
+  expect(makeGateRateRows(NOW, BEFORE, makeColumns(NOW, BEFORE))[0]).toEqual({
+    name: "detect-bug",
+    now: 0,
+    before: 1,
+  });
   expect(makeJudgeRateRows(NOW, BEFORE)).toEqual([
-    { name: "detect", now: 0.5, before: 1 }, { name: "fp", now: 1, before: 1 }, { name: "evidence", now: 1, before: 1 },
+    { name: "detect", now: 0.5, before: 1 },
+    { name: "fp", now: 1, before: 1 },
+    { name: "evidence", now: 1, before: 1 },
   ]);
 });
 
@@ -110,7 +179,11 @@ test("같은 커밋을 다시 돌린 기록은 뒤 줄만 남기고, 기본 기�
     makeSummary([], { sha: "c", overall: 0.5 }),
     makeSummary([], { sha: "c", overall: 0.9 }),
   ]);
-  expect(history.map((point) => [point.sha, point.overall])).toEqual([["a", 1], ["b", 1], ["c", 0.9]]);
+  expect(history.map((point) => [point.sha, point.overall])).toEqual([
+    ["a", 1],
+    ["b", 1],
+    ["c", 0.9],
+  ]);
   expect(findPreviousPoint(history)?.sha).toBe("a");
   expect(findPreviousPoint([makeSummary([], { sha: "a" })])).toBeUndefined();
 });

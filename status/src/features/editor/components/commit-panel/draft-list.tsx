@@ -10,14 +10,18 @@ interface DraftListProps {
   onRevert: (path: string) => void;
 }
 
-export function DraftList({paths, conflicts, getHref, onRevert}: DraftListProps) {
+export function DraftList({ paths, conflicts, getHref, onRevert }: DraftListProps) {
   return (
     <ul className={styles.files}>
       {paths.map((path) => (
         <li key={path}>
-          <Link className={styles.file} to={getHref(path, false)}><code>{path}</code></Link>
+          <Link className={styles.file} to={getHref(path, false)}>
+            <code>{path}</code>
+          </Link>
           {conflicts.includes(path) && <span className={styles.conflict}>그 사이 바뀜</span>}
-          <Link className={styles.action} to={getHref(path, true)}>바뀐 곳 보기</Link>
+          <Link className={styles.action} to={getHref(path, true)}>
+            바뀐 곳 보기
+          </Link>
           <Button className={styles.action} onClick={() => onRevert(path)}>
             되돌리기<span className="sr-only"> — {path}</span>
           </Button>

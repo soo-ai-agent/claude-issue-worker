@@ -10,7 +10,7 @@ import type { Workspace } from "@/types/workspace";
 import { getRunStatus } from "@/utils/run-status";
 import styles from "./workspace-chat.module.css";
 
-export function WorkspaceChat({workspace}: { workspace: Workspace }) {
+export function WorkspaceChat({ workspace }: { workspace: Workspace }) {
   const view = useWorkspaceChat(workspace);
   if (view.status === "pending") {
     return <QueryLoading />;
@@ -20,26 +20,46 @@ export function WorkspaceChat({workspace}: { workspace: Workspace }) {
   }
   return (
     <div className={styles.columns}>
-      <ThreadList threads={view.threads} threadId={view.threadId} onSelect={view.selectThread} onStart={view.startThread} />
+      <ThreadList
+        threads={view.threads}
+        threadId={view.threadId}
+        onSelect={view.selectThread}
+        onStart={view.startThread}
+      />
       <section className={styles.conversation} aria-label="대화">
         <RefetchFailure isRefetchError={view.isRefetchError} />
-        {view.isNewThread && <EmptyState title="새 대화예요." description="아래 칸에 할 일을 적어 보내 주세요." />}
-        {view.turnRows.length === 0
-          ? null
-          : (
-            <ol className={styles.turns}>
-              {view.turnRows.map((row) => (
-                <TurnItem key={row.turn.run} turn={row.turn} workspaceName={workspace.name} threadId={view.threadId} isStopped={row.isStopped} />
-              ))}
-            </ol>
-          )}
+        {view.isNewThread && (
+          <EmptyState title="새 대화예요." description="아래 칸에 할 일을 적어 보내 주세요." />
+        )}
+        {view.turnRows.length === 0 ? null : (
+          <ol className={styles.turns}>
+            {view.turnRows.map((row) => (
+              <TurnItem
+                key={row.turn.run}
+                turn={row.turn}
+                workspaceName={workspace.name}
+                threadId={view.threadId}
+                isStopped={row.isStopped}
+              />
+            ))}
+          </ol>
+        )}
         {view.lostRuns.map((run) => (
           <p key={run.id} className={styles.empty}>
-            보낸 요청 하나가 대화를 남기지 못하고 끝났어요 ({getRunStatus(run).label}). <a href={run.html_url}>GitHub 에서 보기</a>
+            보낸 요청 하나가 대화를 남기지 못하고 끝났어요 ({getRunStatus(run).label}).{" "}
+            <a href={run.html_url}>GitHub 에서 보기</a>
           </p>
         ))}
-        {view.isQueuedHere && <p className={styles.empty}>보냈어요. 실행이 시작되면 요청이 여기에 보여요.</p>}
-        <ChatComposer workspace={workspace} threadId={view.threadId} busy={view.busy} isWaitingForRun={view.isWaitingForRun} onSent={view.markSent} />
+        {view.isQueuedHere && (
+          <p className={styles.empty}>보냈어요. 실행이 시작되면 요청이 여기에 보여요.</p>
+        )}
+        <ChatComposer
+          workspace={workspace}
+          threadId={view.threadId}
+          busy={view.busy}
+          isWaitingForRun={view.isWaitingForRun}
+          onSent={view.markSent}
+        />
       </section>
     </div>
   );

@@ -28,7 +28,10 @@ export function useIssueEditForm(issue: Issue): IssueEditForm {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    update.mutate({ issueNumber: issue.number, title: title.trim(), body }, { onSuccess: openBodyTab });
+    update.mutate(
+      { issueNumber: issue.number, title: title.trim(), body },
+      { onSuccess: openBodyTab },
+    );
   }
 
   return {

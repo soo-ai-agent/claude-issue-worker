@@ -18,7 +18,9 @@ export function McpServerTable({ rows, isSaving, onRemove }: McpServerTableProps
           <tr>
             <th scope="col">이름</th>
             <th scope="col">실행 명령이나 주소</th>
-            <th scope="col"><span className="sr-only">동작</span></th>
+            <th scope="col">
+              <span className="sr-only">동작</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -28,7 +30,12 @@ export function McpServerTable({ rows, isSaving, onRemove }: McpServerTableProps
               <td className={`${tableStyles.code} ${styles.serverWhere}`}>{row.where}</td>
               <td>
                 <div className={tableStyles.actions}>
-                  <Button data-variant="danger" aria-label={`${row.name} 서버 빼기`} disabled={isSaving} onClick={() => onRemove(row.name)}>
+                  <Button
+                    data-variant="danger"
+                    aria-label={`${row.name} 서버 빼기`}
+                    disabled={isSaving}
+                    onClick={() => onRemove(row.name)}
+                  >
                     빼기
                   </Button>
                 </div>

@@ -53,10 +53,18 @@ export function buildGraph(notes: BrainNote[]): BrainGraph {
   const edges: GraphEdge[] = [...edgeByPair.values()];
   const linkCounts = countLinks(edges);
   const noteNodes = notes.map((note): GraphNode => ({
-    id: note.path, name: note.name, folder: note.folder, linkCount: linkCounts.get(note.path) ?? 0, isGhost: false,
+    id: note.path,
+    name: note.name,
+    folder: note.folder,
+    linkCount: linkCounts.get(note.path) ?? 0,
+    isGhost: false,
   }));
   const ghostNodes = [...ghostNames].map(([id, name]): GraphNode => ({
-    id, name, folder: "", linkCount: linkCounts.get(id) ?? 0, isGhost: true,
+    id,
+    name,
+    folder: "",
+    linkCount: linkCounts.get(id) ?? 0,
+    isGhost: true,
   }));
   return { nodes: [...noteNodes, ...ghostNodes], edges, backlinks };
 }

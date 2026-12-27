@@ -45,12 +45,18 @@ const GUIDE_BY_CAUSE: Record<PersonCause, GuideText> = {
   },
   [PersonCause.WORKING_TOO_LONG]: {
     whatHappened: "작업이 2시간 넘게 끝나지 않았어요.",
-    steps: ["로그에서 일꾼이 어디서 멈췄는지 봐요.", "이슈에 코멘트를 남겨요. 그러면 일꾼이 다시 시작해요."],
+    steps: [
+      "로그에서 일꾼이 어디서 멈췄는지 봐요.",
+      "이슈에 코멘트를 남겨요. 그러면 일꾼이 다시 시작해요.",
+    ],
     actions: [PersonAction.LOGS, PersonAction.COMMENT],
   },
   [PersonCause.NOT_STARTED]: {
     whatHappened: "일꾼이 일을 이어 가지 못하고 있어요.",
-    steps: ["이유를 읽어요.", "이슈에 코멘트로 답하거나 어떻게 할지 알려 줘요. 그러면 다시 시작해요."],
+    steps: [
+      "이유를 읽어요.",
+      "이슈에 코멘트로 답하거나 어떻게 할지 알려 줘요. 그러면 다시 시작해요.",
+    ],
     actions: [PersonAction.REASON, PersonAction.COMMENT],
   },
   [PersonCause.MERGE]: {
@@ -70,7 +76,11 @@ const GUIDE_BY_CAUSE: Record<PersonCause, GuideText> = {
   },
   [PersonCause.NO_CHANGE]: {
     whatHappened: "일꾼이 바꾼 것 없이 끝냈어요.",
-    steps: ["마지막 실행 결과를 읽어요.", "더 시킬 일이 있으면 코멘트를 남겨요.", "없으면 이슈 목록에서 이슈를 닫아요."],
+    steps: [
+      "마지막 실행 결과를 읽어요.",
+      "더 시킬 일이 있으면 코멘트를 남겨요.",
+      "없으면 이슈 목록에서 이슈를 닫아요.",
+    ],
     actions: [PersonAction.COMMENT],
   },
   [PersonCause.TEST_ROUNDS]: {
@@ -89,7 +99,11 @@ const GUIDE_BY_CAUSE: Record<PersonCause, GuideText> = {
   },
   [PersonCause.TEST_BY_PERSON]: {
     whatHappened: "직접 올린 변경이 테스트를 통과하지 못했어요.",
-    steps: ["테스트 결과에서 통과하지 못한 것을 봐요.", "고쳐서 다시 올려요.", "테스트와 리뷰를 다시 돌려요."],
+    steps: [
+      "테스트 결과에서 통과하지 못한 것을 봐요.",
+      "고쳐서 다시 올려요.",
+      "테스트와 리뷰를 다시 돌려요.",
+    ],
     actions: [PersonAction.TEST, PersonAction.RERUN],
   },
   [PersonCause.REVIEW_ROUNDS]: {
@@ -123,12 +137,19 @@ const GUIDE_BY_CAUSE: Record<PersonCause, GuideText> = {
   },
   [PersonCause.SETTINGS_MISSING]: {
     whatHappened: "테스트 설정이 비어 있어 테스트하지 못했어요.",
-    steps: ["테스트 설정에서 테스트 명령과 테스트 파일 위치를 적어요.", "테스트와 리뷰를 다시 돌려요."],
+    steps: [
+      "테스트 설정에서 테스트 명령과 테스트 파일 위치를 적어요.",
+      "테스트와 리뷰를 다시 돌려요.",
+    ],
     actions: [PersonAction.SETTINGS, PersonAction.RERUN],
   },
   [PersonCause.FORBIDDEN_FILES]: {
     whatHappened: "손대면 안 되는 파일을 고치려 해서 멈췄어요.",
-    steps: ["어떤 파일인지 읽어요.", "그 파일을 바꿔야 하면 직접 고쳐요.", "아니면 이슈에 코멘트로 다른 방법을 알려 줘요."],
+    steps: [
+      "어떤 파일인지 읽어요.",
+      "그 파일을 바꿔야 하면 직접 고쳐요.",
+      "아니면 이슈에 코멘트로 다른 방법을 알려 줘요.",
+    ],
     actions: [PersonAction.COMMENT],
   },
   [PersonCause.WORK_FAILED]: {
@@ -196,7 +217,7 @@ export function findPersonGuide(state: StageState): PersonGuide | null {
 }
 
 // 엔진이 남기는 문구와 같아야 한다. 예전 문구도 GitHub 에 남아 있어 함께 읽는다.
-const STOP_PATTERNS: ([RegExp, PersonCause])[] = [
+const STOP_PATTERNS: [RegExp, PersonCause][] = [
   [/^테스트가 (\d+)(?:회 실패|번 통과하지)/, PersonCause.TEST_ROUNDS],
   [/^리뷰(?:에서)? (\d+)(?:회 후에도|번 고쳐도)/, PersonCause.REVIEW_ROUNDS],
   [/^CI .*?(\d+)번/, PersonCause.CI_ROUNDS],
@@ -219,7 +240,9 @@ export function findStopGuide(body: string): PersonGuide | null {
     const match = pattern.exec(firstLine);
     if (match !== null) {
       const guide = getGuideByCause(cause);
-      return match[1] === undefined ? guide : { ...guide, whatHappened: guide.whatHappened.replace(MANY_TIMES, `${match[1]}번`) };
+      return match[1] === undefined
+        ? guide
+        : { ...guide, whatHappened: guide.whatHappened.replace(MANY_TIMES, `${match[1]}번`) };
     }
   }
   return null;
@@ -229,33 +252,53 @@ export const RESULT_START = "🤖 Claude 실행 결과";
 const QUESTION_START = "❓";
 const LIMIT_START = "⏸";
 
-export function findGuideWithReason(state: StageState, comments: Comment[]): PersonGuideWithReason | null {
+export function findGuideWithReason(
+  state: StageState,
+  comments: Comment[],
+): PersonGuideWithReason | null {
   const guide = findPersonGuide(state);
   if (guide === null) {
     return null;
   }
   if (guide.cause === PersonCause.LIMIT) {
-    const limitComment = comments.findLast((comment) => comment.body.startsWith(LIMIT_START)) ?? null;
+    const limitComment =
+      comments.findLast((comment) => comment.body.startsWith(LIMIT_START)) ?? null;
     return { guide, reasonComment: limitComment, reason: null };
   }
   const guideWithoutReason: PersonGuideWithReason = { guide, reasonComment: null, reason: null };
   if (guide.cause !== PersonCause.HALTED && guide.cause !== PersonCause.NOT_STARTED) {
     return guideWithoutReason;
   }
-  const lastComment = comments.findLast((comment) =>
-    isStopComment(comment) || comment.body.startsWith(QUESTION_START) || comment.body.startsWith(RESULT_START));
+  const lastComment = comments.findLast(
+    (comment) =>
+      isStopComment(comment) ||
+      comment.body.startsWith(QUESTION_START) ||
+      comment.body.startsWith(RESULT_START),
+  );
   if (lastComment === undefined) {
     return guideWithoutReason;
   }
   if (isStopComment(lastComment)) {
     const narrowed = findStopGuide(lastComment.body) ?? guide;
-    return { guide: narrowed, reasonComment: lastComment, reason: findPersonReason(narrowed.cause, lastComment, comments) };
+    return {
+      guide: narrowed,
+      reasonComment: lastComment,
+      reason: findPersonReason(narrowed.cause, lastComment, comments),
+    };
   }
   if (guide.cause === PersonCause.HALTED) {
     return guideWithoutReason;
   }
   if (lastComment.body.startsWith(QUESTION_START)) {
-    return { guide: getGuideByCause(PersonCause.QUESTION), reasonComment: lastComment, reason: null };
+    return {
+      guide: getGuideByCause(PersonCause.QUESTION),
+      reasonComment: lastComment,
+      reason: null,
+    };
   }
-  return { guide: getGuideByCause(PersonCause.NO_CHANGE), reasonComment: null, reason: findPersonReason(PersonCause.NO_CHANGE, lastComment, comments) };
+  return {
+    guide: getGuideByCause(PersonCause.NO_CHANGE),
+    reasonComment: null,
+    reason: findPersonReason(PersonCause.NO_CHANGE, lastComment, comments),
+  };
 }

@@ -21,7 +21,11 @@ const boardQueryKeys = {
 const CLOSED_ISSUE_COUNT = 30;
 const ROLE_RUN_COUNT = 50;
 // 착수가 10분마다 돌아 전체 실행 목록을 채우므로, 역할마다 따로 읽어야 역할 실행이 빠지지 않는다
-const ROLE_WORKFLOW_FILES: string[] = [EngineWorkflow.WORK, EngineWorkflow.TEST, EngineWorkflow.REVIEW];
+const ROLE_WORKFLOW_FILES: string[] = [
+  EngineWorkflow.WORK,
+  EngineWorkflow.TEST,
+  EngineWorkflow.REVIEW,
+];
 const DISPATCH_WORKFLOW_FILE = EngineWorkflow.DISPATCH;
 const DISPATCH_RUN_COUNT = 10;
 
@@ -45,28 +49,33 @@ function hasLabel(issue: Issue, name: string): boolean {
 }
 
 function isWaitingForReply(issue: Issue, pullRequests: PullRequest[]): boolean {
-  return issue.state === "open"
-    && hasLabel(issue, EngineLabel.SENT)
-    && !hasLabel(issue, EngineLabel.WORKING)
-    && findPullRequest(pullRequests, getIssueBranch(issue.number)) === null;
+  return (
+    issue.state === "open" &&
+    hasLabel(issue, EngineLabel.SENT) &&
+    !hasLabel(issue, EngineLabel.WORKING) &&
+    findPullRequest(pullRequests, getIssueBranch(issue.number)) === null
+  );
 }
 
 async function fetchHasPersonReply(issue: Issue): Promise<boolean> {
   return hasPersonReply(await api.get<Comment[]>(`/issues/${issue.number}/comments?per_page=100`));
 }
 
-async function fetchRepliedIssueNumbers(issues: Issue[], pullRequests: PullRequest[]): Promise<number[]> {
+async function fetchRepliedIssueNumbers(
+  issues: Issue[],
+  pullRequests: PullRequest[],
+): Promise<number[]> {
   const waitingIssues = issues.filter((issue) => isWaitingForReply(issue, pullRequests));
   const hasReplies = await Promise.all(waitingIssues.map(fetchHasPersonReply));
-  return waitingIssues
-    .filter((_issue, index) => hasReplies[index])
-    .map((issue) => issue.number);
+  return waitingIssues.filter((_issue, index) => hasReplies[index]).map((issue) => issue.number);
 }
 
 export async function fetchBoard(): Promise<Board> {
   const [open, closed, pullRequests, runs] = await Promise.all([
     api.get<Issue[]>("/issues?labels=claude&state=open&sort=created&direction=asc&per_page=100"),
-    api.get<Issue[]>(`/issues?labels=claude&state=closed&sort=updated&direction=desc&per_page=${CLOSED_ISSUE_COUNT}`),
+    api.get<Issue[]>(
+      `/issues?labels=claude&state=closed&sort=updated&direction=desc&per_page=${CLOSED_ISSUE_COUNT}`,
+    ),
     api.get<PullRequest[]>("/pulls?state=open&per_page=100"),
     fetchRoleRuns(),
   ]);
@@ -80,5 +89,9 @@ export async function fetchBoard(): Promise<Board> {
 }
 
 export function boardOptions() {
-  return queryOptions({ queryKey: boardQueryKeys.board, queryFn: fetchBoard, refetchInterval: RELOAD_INTERVAL_MS });
+  return queryOptions({
+    queryKey: boardQueryKeys.board,
+    queryFn: fetchBoard,
+    refetchInterval: RELOAD_INTERVAL_MS,
+  });
 }

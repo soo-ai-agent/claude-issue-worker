@@ -13,5 +13,10 @@ export function useTestsOverview(): TestsOverviewView {
   if (tests.status !== "success") {
     return tests;
   }
-  return { status: "success", summary: makeTestsSummary(tests.rows), isRefetchError: tests.isRefetchError, now: Date.now() };
+  return {
+    status: "success",
+    summary: makeTestsSummary(tests.rows),
+    isRefetchError: tests.isRefetchError,
+    now: Date.now(),
+  };
 }

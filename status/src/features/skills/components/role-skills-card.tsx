@@ -9,21 +9,44 @@ function getStatusText(changedCount: number, isSaved: boolean): string {
   if (changedCount > 0) {
     return `바뀐 역할 ${changedCount}개 · 저장해야 적용돼요`;
   }
-  return isSaved ? ".github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요." : "바뀐 것이 없어요.";
+  return isSaved
+    ? ".github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요."
+    : "바뀐 것이 없어요.";
 }
 
-export function RoleSkillsCard({ skills, values }: { skills: SkillRow[]; values: Record<string, string> }) {
+export function RoleSkillsCard({
+  skills,
+  values,
+}: {
+  skills: SkillRow[];
+  values: Record<string, string>;
+}) {
   const card = useRoleSkillsCard(skills, values);
   const hasChanges = card.changedCount > 0;
   return (
     <>
       {card.roles.map((selection) => (
-        <RoleSkillsSection key={selection.setting} selection={selection} skills={skills} onToggle={card.toggle} />
+        <RoleSkillsSection
+          key={selection.setting}
+          selection={selection}
+          skills={skills}
+          onToggle={card.toggle}
+        />
       ))}
       <div className={styles.saveBar}>
-        <span className={styles.saveStatus} data-saved={card.isSaved && !hasChanges} role="status">{getStatusText(card.changedCount, card.isSaved)}</span>
-        <Button disabled={!hasChanges} onClick={card.reset}>되돌리기</Button>
-        <Button data-variant="primary" disabled={!hasChanges || card.isSaving} onClick={card.submit}>저장</Button>
+        <span className={styles.saveStatus} data-saved={card.isSaved && !hasChanges} role="status">
+          {getStatusText(card.changedCount, card.isSaved)}
+        </span>
+        <Button disabled={!hasChanges} onClick={card.reset}>
+          되돌리기
+        </Button>
+        <Button
+          data-variant="primary"
+          disabled={!hasChanges || card.isSaving}
+          onClick={card.submit}
+        >
+          저장
+        </Button>
       </div>
       {card.saveError === null ? null : <QueryErrorNotice error={card.saveError} />}
     </>

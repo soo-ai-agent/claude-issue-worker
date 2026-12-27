@@ -6,7 +6,12 @@ export function parseView(value: string | null): CodeView {
   return Object.values(CodeView).find((view) => view === value) ?? CodeView.CODE;
 }
 
-export function makeFileParams(path: string, range: LineRange | null, view: CodeView, isAllEdited: boolean): Record<string, string> {
+export function makeFileParams(
+  path: string,
+  range: LineRange | null,
+  view: CodeView,
+  isAllEdited: boolean,
+): Record<string, string> {
   const params: Record<string, string> = { path };
   if (range !== null) {
     params.lines = getRangeParam(range);
@@ -20,6 +25,12 @@ export function makeFileParams(path: string, range: LineRange | null, view: Code
   return params;
 }
 
-export function getCodePath(branch: string | null, path: string, range: LineRange | null, view: CodeView = CodeView.CODE, isAllEdited: boolean = false): string {
+export function getCodePath(
+  branch: string | null,
+  path: string,
+  range: LineRange | null,
+  view: CodeView = CodeView.CODE,
+  isAllEdited: boolean = false,
+): string {
   return getFilesPath(branch, makeFileParams(path, range, view, isAllEdited));
 }

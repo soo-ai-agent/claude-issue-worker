@@ -1,7 +1,10 @@
 import { useSearchParams } from "react-router-dom";
 
 import type { SubMenuItem } from "@/components/layouts/sub-menu";
-import { AUTOMATION_GROUPS, type AutomationGroup } from "@/features/settings/utils/automation-groups";
+import {
+  AUTOMATION_GROUPS,
+  type AutomationGroup,
+} from "@/features/settings/utils/automation-groups";
 
 const FLOW_PART = "flow";
 
@@ -20,7 +23,10 @@ export function useAutomationSettings(): AutomationSettingsView {
   const group = AUTOMATION_GROUPS.find((found) => found.part === asked) ?? null;
   const chosen = group === null ? FLOW_PART : group.part;
   return {
-    tabs: [makeTab(FLOW_PART, "흐름", chosen), ...AUTOMATION_GROUPS.map((found) => makeTab(found.part, found.tab, chosen))],
+    tabs: [
+      makeTab(FLOW_PART, "흐름", chosen),
+      ...AUTOMATION_GROUPS.map((found) => makeTab(found.part, found.tab, chosen)),
+    ],
     group,
   };
 }

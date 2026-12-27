@@ -17,7 +17,9 @@ export function FlowBoard() {
     <>
       <RefetchFailure isRefetchError={view.isRefetchError} />
       <div className={styles.columns}>
-        {view.columns.map((column) => <FlowColumn key={column.stage} column={column} />)}
+        {view.columns.map((column) => (
+          <FlowColumn key={column.stage} column={column} />
+        ))}
       </div>
     </>
   );

@@ -25,13 +25,18 @@ export function useLogMetaLine(file: LogFile): LogMetaLineView {
 
   const header = textQuery.data === undefined ? null : parseHeader(textQuery.data);
   const run = runsQuery.data?.get(file.runId) ?? null;
-  const target = parseTarget(header?.target ?? null) ?? (run === null ? null : parseRunTarget(run.display_title));
+  const target =
+    parseTarget(header?.target ?? null) ??
+    (run === null ? null : parseRunTarget(run.display_title));
   const issue = findBaseIssue(header, target, issues.findIssueOfPull);
   return {
     issue,
     issueTitle: issue === null ? null : issues.findIssueTitle(issue),
     target: target === null || (target.kind === "issue" && issue !== null) ? null : target,
-    status: header === null || header.status === "" ? null : getRunStatus({ status: "completed", conclusion: header.status }),
+    status:
+      header === null || header.status === ""
+        ? null
+        : getRunStatus({ status: "completed", conclusion: header.status }),
     started: header?.started ?? "",
     finished: header?.finished ?? "",
   };

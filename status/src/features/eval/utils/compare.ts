@@ -19,12 +19,20 @@ import type { RateRow } from "@/features/eval/types/rate-row";
 import type { Hotspot } from "@/features/eval/types/hotspot";
 import { isRatio } from "@/features/eval/utils/eval";
 
-export const CRITERIA: Criterion[] = [Criterion.DETECT, Criterion.FALSE_POSITIVE, Criterion.EVIDENCE];
+export const CRITERIA: Criterion[] = [
+  Criterion.DETECT,
+  Criterion.FALSE_POSITIVE,
+  Criterion.EVIDENCE,
+];
 
 const ROUNDING_ERROR = 1e-9;
 const STRONG_FROM = 0.8;
 const ADEQUATE_FROM = 0.5;
-const GRADE_RANK: Record<Grade, number> = { [Grade.WEAK]: 0, [Grade.ADEQUATE]: 1, [Grade.STRONG]: 2 };
+const GRADE_RANK: Record<Grade, number> = {
+  [Grade.WEAK]: 0,
+  [Grade.ADEQUATE]: 1,
+  [Grade.STRONG]: 2,
+};
 
 export function getCriterionScore(scores: CriterionScores, criterion: string): number | null {
   return (scores as Record<string, number | null | undefined>)[criterion] ?? null;
@@ -60,9 +68,10 @@ function getCellChange(kind: ColumnKind, now: number | null, before: number | nu
   if (before === null) {
     return CellChange.NEW;
   }
-  const difference = kind === ColumnKind.AXIS
-    ? GRADE_RANK[getGrade(now)] - GRADE_RANK[getGrade(before)]
-    : now - before;
+  const difference =
+    kind === ColumnKind.AXIS
+      ? GRADE_RANK[getGrade(now)] - GRADE_RANK[getGrade(before)]
+      : now - before;
   if (Math.abs(difference) < ROUNDING_ERROR) {
     return CellChange.SAME;
   }
@@ -75,11 +84,16 @@ function getCriterionOrder(criterion: string): number {
 }
 
 function makeGateColumns(graders: EvalGrader[]): MatrixColumn[] {
-  const criterionByName = new Map(graders.map((grader): [string, string] => [grader.name, grader.criterion]));
+  const criterionByName = new Map(
+    graders.map((grader): [string, string] => [grader.name, grader.criterion]),
+  );
   return [...criterionByName]
     .map(([name, criterion]): MatrixColumn => ({ kind: ColumnKind.GATE, name, criterion }))
-    .sort((left, right) =>
-      getCriterionOrder(left.criterion) - getCriterionOrder(right.criterion) || left.name.localeCompare(right.name));
+    .sort(
+      (left, right) =>
+        getCriterionOrder(left.criterion) - getCriterionOrder(right.criterion) ||
+        left.name.localeCompare(right.name),
+    );
 }
 
 function hasCriterionScore(summary: EvalSummary | null, criterion: Criterion): boolean {
@@ -87,9 +101,9 @@ function hasCriterionScore(summary: EvalSummary | null, criterion: Criterion): b
 }
 
 export function makeColumns(now: EvalSummary, before: EvalSummary | null): MatrixColumn[] {
-  const axisColumns = CRITERIA
-    .filter((criterion) => hasCriterionScore(now, criterion) || hasCriterionScore(before, criterion))
-    .map((criterion): MatrixColumn => ({ kind: ColumnKind.AXIS, name: criterion, criterion }));
+  const axisColumns = CRITERIA.filter(
+    (criterion) => hasCriterionScore(now, criterion) || hasCriterionScore(before, criterion),
+  ).map((criterion): MatrixColumn => ({ kind: ColumnKind.AXIS, name: criterion, criterion }));
   return [...makeGateColumns([...getAllGraders(now), ...getAllGraders(before)]), ...axisColumns];
 }
 
@@ -125,7 +139,11 @@ function countCells(cells: MatrixCell[], change: CellChange): number {
   return cells.filter((cell) => cell.change === change).length;
 }
 
-export function compareCases(now: EvalSummary, before: EvalSummary | null, columns: MatrixColumn[]): CaseDiff[] {
+export function compareCases(
+  now: EvalSummary,
+  before: EvalSummary | null,
+  columns: MatrixColumn[],
+): CaseDiff[] {
   return now.cases.map((evalCase): CaseDiff => {
     const old = before?.cases.find((found) => found.name === evalCase.name) ?? null;
     const cells = columns.map((column) => compareCell(column, evalCase, old));
@@ -174,10 +192,18 @@ function getGateRate(summary: EvalSummary | null, name: string): number | null {
   return getAverage(graders.map((grader) => grader.passRate));
 }
 
-export function makeGateRateRows(now: EvalSummary, before: EvalSummary | null, columns: MatrixColumn[]): RateRow[] {
+export function makeGateRateRows(
+  now: EvalSummary,
+  before: EvalSummary | null,
+  columns: MatrixColumn[],
+): RateRow[] {
   return columns
     .filter((column) => column.kind === ColumnKind.GATE)
-    .map((column): RateRow => ({ name: column.name, now: getGateRate(now, column.name), before: getGateRate(before, column.name) }));
+    .map((column): RateRow => ({
+      name: column.name,
+      now: getGateRate(now, column.name),
+      before: getGateRate(before, column.name),
+    }));
 }
 
 function getJudgeRate(summary: EvalSummary | null, criterion: string): number | null {
@@ -188,16 +214,25 @@ function getJudgeRate(summary: EvalSummary | null, criterion: string): number | 
 }
 
 export function makeJudgeRateRows(now: EvalSummary, before: EvalSummary | null): RateRow[] {
-  return CRITERIA
-    .map((criterion): RateRow => ({ name: criterion, now: getJudgeRate(now, criterion), before: getJudgeRate(before, criterion) }))
-    .filter((row) => row.now !== null || row.before !== null);
+  return CRITERIA.map((criterion): RateRow => ({
+    name: criterion,
+    now: getJudgeRate(now, criterion),
+    before: getJudgeRate(before, criterion),
+  })).filter((row) => row.now !== null || row.before !== null);
 }
 
 export function getAxisScore(point: EvalPoint): number | null {
-  return getAverage(removeNulls(CRITERIA.map((criterion) => getCriterionScore(point.criteria, criterion))));
+  return getAverage(
+    removeNulls(CRITERIA.map((criterion) => getCriterionScore(point.criteria, criterion))),
+  );
 }
 
-export function getSignal(now: number | null, before: number | null, margin: number, canTellNoise: boolean): Signal | null {
+export function getSignal(
+  now: number | null,
+  before: number | null,
+  margin: number,
+  canTellNoise: boolean,
+): Signal | null {
   if (now === null || before === null || !canTellNoise) {
     return null;
   }
@@ -212,19 +247,50 @@ interface KpiSpec {
 }
 
 const KPI_SPECS: KpiSpec[] = [
-  { key: KpiKey.ALL_GATES_PASS, unit: MetricUnit.PERCENT, higherIsBetter: true, getValue: (point) => point.allGatesPass },
-  { key: KpiKey.GATE_PASS_RATE, unit: MetricUnit.PERCENT, higherIsBetter: true, getValue: (point) => point.gatePassRate },
+  {
+    key: KpiKey.ALL_GATES_PASS,
+    unit: MetricUnit.PERCENT,
+    higherIsBetter: true,
+    getValue: (point) => point.allGatesPass,
+  },
+  {
+    key: KpiKey.GATE_PASS_RATE,
+    unit: MetricUnit.PERCENT,
+    higherIsBetter: true,
+    getValue: (point) => point.gatePassRate,
+  },
   { key: KpiKey.AXIS_SCORE, unit: MetricUnit.SCORE, higherIsBetter: true, getValue: getAxisScore },
-  { key: KpiKey.JUDGE_REPRO, unit: MetricUnit.PERCENT, higherIsBetter: true, getValue: (point) => point.judgeRepro },
-  { key: KpiKey.LATENCY, unit: MetricUnit.SECONDS, higherIsBetter: false, getValue: (point) => point.latencyP50 },
-  { key: KpiKey.COST, unit: MetricUnit.USD, higherIsBetter: false, getValue: (point) => point.costUsd },
+  {
+    key: KpiKey.JUDGE_REPRO,
+    unit: MetricUnit.PERCENT,
+    higherIsBetter: true,
+    getValue: (point) => point.judgeRepro,
+  },
+  {
+    key: KpiKey.LATENCY,
+    unit: MetricUnit.SECONDS,
+    higherIsBetter: false,
+    getValue: (point) => point.latencyP50,
+  },
+  {
+    key: KpiKey.COST,
+    unit: MetricUnit.USD,
+    higherIsBetter: false,
+    getValue: (point) => point.costUsd,
+  },
 ];
 
 export function makeTrendPoints(history: EvalPoint[], now: EvalPoint): EvalPoint[] {
-  return history.some((point) => point.sha === now.sha && point.at === now.at) ? [...history] : [...history, now];
+  return history.some((point) => point.sha === now.sha && point.at === now.at)
+    ? [...history]
+    : [...history, now];
 }
 
-export function makeKpis(now: EvalSummary, before: EvalSummary | null, history: EvalPoint[]): Kpi[] {
+export function makeKpis(
+  now: EvalSummary,
+  before: EvalSummary | null,
+  history: EvalPoint[],
+): Kpi[] {
   const points = makeTrendPoints(history, now);
   const canTellNoise = now.runs > 1 || history.length > 1;
   return KPI_SPECS.map((spec): Kpi => {
@@ -248,7 +314,9 @@ export function countRegressions(diffs: CaseDiff[]): number {
 
 // 예전 엔진은 같은 커밋을 다시 돌릴 때마다 줄을 더 붙였고 마지막 줄이 맞는 결과다
 export function removeRepeatedCommits(history: EvalPoint[]): EvalPoint[] {
-  return history.filter((point, index) => history.findLastIndex((found) => found.sha === point.sha) === index);
+  return history.filter(
+    (point, index) => history.findLastIndex((found) => found.sha === point.sha) === index,
+  );
 }
 
 export function findPreviousPoint(history: EvalPoint[]): EvalPoint | undefined {
@@ -258,5 +326,7 @@ export function findPreviousPoint(history: EvalPoint[]): EvalPoint | undefined {
 
 // 엔진의 eval/compare.js 와 규칙이 다르면 화면과 PR 의 판정이 어긋난다
 export function isSameCondition(now: EvalPoint, before: EvalPoint): boolean {
-  return now.model === before.model && now.judgeModel === before.judgeModel && now.runs === before.runs;
+  return (
+    now.model === before.model && now.judgeModel === before.judgeModel && now.runs === before.runs
+  );
 }

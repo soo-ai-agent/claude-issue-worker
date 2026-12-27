@@ -14,7 +14,9 @@ export function readSource(param: string | null): EvalSource | null {
   if (pull !== null) {
     return { kind: EvalSourceKind.PULL, number: Number(pull[1]) };
   }
-  return param !== null && COMMIT_PARAM.test(param) ? { kind: EvalSourceKind.COMMIT, sha: param } : null;
+  return param !== null && COMMIT_PARAM.test(param)
+    ? { kind: EvalSourceKind.COMMIT, sha: param }
+    : null;
 }
 
 export function getSourceParam(source: EvalSource): string {

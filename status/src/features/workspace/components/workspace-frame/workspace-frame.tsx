@@ -12,7 +12,7 @@ import { useWorkspaceFrame } from "@/features/workspace/hooks/use-workspace-fram
 import type { Workspace } from "@/types/workspace";
 import styles from "./workspace-frame.module.css";
 
-const WORKSPACE_TABS: ([string, string])[] = [
+const WORKSPACE_TABS: [string, string][] = [
   ["chat", "대화"],
   ["files", "파일"],
   ["changes", "변경분"],
@@ -23,7 +23,7 @@ interface WorkspaceFrameProps {
   children: (workspace: Workspace) => ReactNode;
 }
 
-export function WorkspaceFrame({workspaceName, children}: WorkspaceFrameProps) {
+export function WorkspaceFrame({ workspaceName, children }: WorkspaceFrameProps) {
   const view = useWorkspaceFrame(workspaceName);
   if (view.status === "pending") {
     return <QueryLoading />;
@@ -34,11 +34,22 @@ export function WorkspaceFrame({workspaceName, children}: WorkspaceFrameProps) {
   if (view.status === "missing") {
     return (
       <section>
-        <PageHeader title="대화로 작업" description="이슈 없이 Claude 와 대화하며 브랜치에서 바로 고쳐요. PR, 테스트, 리뷰는 없어요." />
+        <PageHeader
+          title="대화로 작업"
+          description="이슈 없이 Claude 와 대화하며 브랜치에서 바로 고쳐요. PR, 테스트, 리뷰는 없어요."
+        />
         <EmptyState
           title="목록에 없는 작업이에요."
-          description={<><code>{workspaceName}</code> 작업이 목록에서 빠졌거나 주소가 틀렸을 수 있어요.</>}
-          action={<Link className="button" data-variant="primary" to={WORKSPACE_PATH}>작업 목록으로</Link>}
+          description={
+            <>
+              <code>{workspaceName}</code> 작업이 목록에서 빠졌거나 주소가 틀렸을 수 있어요.
+            </>
+          }
+          action={
+            <Link className="button" data-variant="primary" to={WORKSPACE_PATH}>
+              작업 목록으로
+            </Link>
+          }
         />
       </section>
     );
@@ -55,8 +66,12 @@ export function WorkspaceFrame({workspaceName, children}: WorkspaceFrameProps) {
         </Link>
         <h2>{workspace.name}</h2>
         <span className={styles.meta}>
-          <span>브랜치 <code>{workspace.branch}</code></span>
-          <span>폴더 {workspace.folder === "" ? "저장소 전체" : <code>{workspace.folder}</code>}</span>
+          <span>
+            브랜치 <code>{workspace.branch}</code>
+          </span>
+          <span>
+            폴더 {workspace.folder === "" ? "저장소 전체" : <code>{workspace.folder}</code>}
+          </span>
         </span>
       </div>
       <SubMenu items={items} />

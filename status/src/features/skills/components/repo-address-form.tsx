@@ -30,10 +30,12 @@ export function RepoAddressForm({ picker, inputRef }: RepoAddressFormProps) {
         </label>
         <Button type="submit">이 저장소 확인</Button>
       </form>
-      <p className={styles.status}>
-        소유자/저장소만 적어도 돼요.
-      </p>
-      {picker.problem === null ? null : <p className={styles.problem} role="alert">{picker.problem}</p>}
+      <p className={styles.status}>소유자/저장소만 적어도 돼요.</p>
+      {picker.problem === null ? null : (
+        <p className={styles.problem} role="alert">
+          {picker.problem}
+        </p>
+      )}
     </details>
   );
 }

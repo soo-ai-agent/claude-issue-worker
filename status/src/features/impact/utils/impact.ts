@@ -23,7 +23,11 @@ function isCount(value: unknown): value is number {
 }
 
 function readList<T>(value: unknown, max: number, isItem: (item: Json) => boolean): T[] | null {
-  if (!Array.isArray(value) || value.length > max || !value.every((item) => isObject(item) && isItem(item))) {
+  if (
+    !Array.isArray(value) ||
+    value.length > max ||
+    !value.every((item) => isObject(item) && isItem(item))
+  ) {
     return null;
   }
   return value as T[];
@@ -42,17 +46,28 @@ function isUnresolved(item: Json): boolean {
 }
 
 function isReasonList(value: unknown): value is string[] {
-  return Array.isArray(value) && value.length <= MAX_REASONS && value.every((reason) => typeof reason === "string");
+  return (
+    Array.isArray(value) &&
+    value.length <= MAX_REASONS &&
+    value.every((reason) => typeof reason === "string")
+  );
 }
 
 export function readImpact(value: unknown): Impact | null {
-  if (!isObject(value) || value.version !== 1 || typeof value.sha !== "string" || !SHA.test(value.sha)) {
+  if (
+    !isObject(value) ||
+    value.version !== 1 ||
+    typeof value.sha !== "string" ||
+    !SHA.test(value.sha)
+  ) {
     return null;
   }
   if (!Object.values(ImpactCoverage).includes(value.coverage as ImpactCoverage)) {
     return null;
   }
-  if (![value.changed, value.tracked, value.total, value.tests, value.unresolvedCount].every(isCount)) {
+  if (
+    ![value.changed, value.tracked, value.total, value.tests, value.unresolvedCount].every(isCount)
+  ) {
     return null;
   }
   const hops = readList<ImpactHop>(value.hops, MAX_HOPS, isHop);
@@ -68,7 +83,10 @@ export function readImpact(value: unknown): Impact | null {
     return null;
   }
   // 이유가 있는데 partial 이 아니면 「빠진 것 없음」으로 잘못 보이므로 버린다
-  if (value.coverage !== ImpactCoverage.PARTIAL && (value.reasons.length > 0 || unresolved.length > 0)) {
+  if (
+    value.coverage !== ImpactCoverage.PARTIAL &&
+    (value.reasons.length > 0 || unresolved.length > 0)
+  ) {
     return null;
   }
   return {

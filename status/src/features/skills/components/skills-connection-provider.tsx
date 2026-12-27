@@ -5,5 +5,9 @@ import { useSkillsConnectionProvider } from "@/features/skills/hooks/use-skills-
 
 export function SkillsConnectionProvider({ children }: { children: ReactNode }) {
   const connection = useSkillsConnectionProvider();
-  return <SkillsConnectionContext.Provider value={connection}>{children}</SkillsConnectionContext.Provider>;
+  return (
+    <SkillsConnectionContext.Provider value={connection}>
+      {children}
+    </SkillsConnectionContext.Provider>
+  );
 }

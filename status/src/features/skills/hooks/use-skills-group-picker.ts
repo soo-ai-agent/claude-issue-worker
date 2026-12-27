@@ -11,7 +11,12 @@ export type SkillsGroupPickerView =
   | { status: "error"; error: Error }
   | { status: "success"; options: GroupOption[]; toggle: (group: string, isOn: boolean) => void };
 
-export function useSkillsGroupPicker(repo: string, gitRef: string, selected: string[], onChange: (groups: string[]) => void): SkillsGroupPickerView {
+export function useSkillsGroupPicker(
+  repo: string,
+  gitRef: string,
+  selected: string[],
+  onChange: (groups: string[]) => void,
+): SkillsGroupPickerView {
   const entriesQuery = useGetSkillEntries(repo, gitRef);
 
   function toggle(group: string, isOn: boolean) {
@@ -32,7 +37,11 @@ export function useSkillsGroupPicker(repo: string, gitRef: string, selected: str
   }
   return {
     status: "success",
-    options: names.map((name): GroupOption => ({ name, isSelected: selected.includes(name), isFound: found.includes(name) })),
+    options: names.map((name): GroupOption => ({
+      name,
+      isSelected: selected.includes(name),
+      isFound: found.includes(name),
+    })),
     toggle,
   };
 }

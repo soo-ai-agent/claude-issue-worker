@@ -1,4 +1,7 @@
-import { type ChangeWorkspaces, useChangeWorkspaces } from "@/features/workspace/hooks/use-change-workspaces";
+import {
+  type ChangeWorkspaces,
+  useChangeWorkspaces,
+} from "@/features/workspace/hooks/use-change-workspaces";
 import { useGetRepository } from "@/features/workspace/hooks/use-get-repository";
 import { useGetSettings } from "@/features/workspace/hooks/use-get-settings";
 import { useGetWorkspaces } from "@/features/workspace/hooks/use-get-workspaces";
@@ -8,12 +11,12 @@ export type WorkspaceListView =
   | { status: "pending" }
   | { status: "error"; error: Error }
   | {
-    status: "success";
-    workspaces: Workspace[];
-    defaultBranch: string;
-    baseBranch: string;
-    change: ChangeWorkspaces;
-  };
+      status: "success";
+      workspaces: Workspace[];
+      defaultBranch: string;
+      baseBranch: string;
+      change: ChangeWorkspaces;
+    };
 
 export function useWorkspaceList(): WorkspaceListView {
   const workspacesQuery = useGetWorkspaces();
@@ -33,7 +36,8 @@ export function useWorkspaceList(): WorkspaceListView {
     status: "success",
     workspaces: workspacesQuery.data,
     defaultBranch: repositoryQuery.data.default_branch,
-    baseBranch: settingsQuery.data?.values.CLAUDE_BASE_BRANCH || repositoryQuery.data.default_branch,
+    baseBranch:
+      settingsQuery.data?.values.CLAUDE_BASE_BRANCH || repositoryQuery.data.default_branch,
     change,
   };
 }

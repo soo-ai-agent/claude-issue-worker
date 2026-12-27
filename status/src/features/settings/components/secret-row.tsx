@@ -13,7 +13,12 @@ export function SecretRow({ hasSecret }: { hasSecret: boolean | null }) {
       <CheckRow
         name={NAME}
         path={PATH}
-        detail={<>토큰에 Secrets 읽기 권한이 없어요. <Link to={TOKEN_PATH}>토큰 화면</Link>에서 더하면 확인할 수 있어요.</>}
+        detail={
+          <>
+            토큰에 Secrets 읽기 권한이 없어요. <Link to={TOKEN_PATH}>토큰 화면</Link>에서 더하면
+            확인할 수 있어요.
+          </>
+        }
         tone={StatusTone.IDLE}
         label="확인 못 함"
       />

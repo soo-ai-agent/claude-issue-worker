@@ -14,11 +14,15 @@ export function SharedSkillList() {
     <>
       <div className={skillStyles.toolbar}>
         <span className={skillStyles.meta}>
-          <code className="data">{list.repo}</code> 의 커밋 <code className="data" title={list.readRef}>{shortenRef(list.readRef)}</code> 기준 · 스킬 <span className="data">{list.skillCount}개</span>
+          <code className="data">{list.repo}</code> 의 커밋{" "}
+          <code className="data" title={list.readRef}>
+            {shortenRef(list.readRef)}
+          </code>{" "}
+          기준 · 스킬 <span className="data">{list.skillCount}개</span>
         </span>
-        {list.canWrite
-          ? null
-          : <span className={skillStyles.meta}>읽기 전용 토큰이라 새 스킬을 올릴 수 없어요.</span>}
+        {list.canWrite ? null : (
+          <span className={skillStyles.meta}>읽기 전용 토큰이라 새 스킬을 올릴 수 없어요.</span>
+        )}
       </div>
       <input
         className={skillStyles.search}
@@ -28,15 +32,26 @@ export function SharedSkillList() {
         value={list.filter}
         onChange={(event) => list.changeFilter(event.target.value)}
       />
-      {list.groups.length === 0
-        ? (
-          list.skillCount === 0
-            ? <EmptyState title="이 버전에 공유 스킬이 없어요." description="새 스킬을 만들어 PR 로 올리고 병합하면 여기에 보여요." />
-            : <EmptyState title="찾는 스킬이 없어요." description="다른 이름이나 그룹으로 찾아 보세요." />
+      {list.groups.length === 0 ? (
+        list.skillCount === 0 ? (
+          <EmptyState
+            title="이 버전에 공유 스킬이 없어요."
+            description="새 스킬을 만들어 PR 로 올리고 병합하면 여기에 보여요."
+          />
+        ) : (
+          <EmptyState
+            title="찾는 스킬이 없어요."
+            description="다른 이름이나 그룹으로 찾아 보세요."
+          />
         )
-        : null}
+      ) : null}
       {list.groups.map((group) => (
-        <SharedSkillGroup key={`${group.group}:${list.isSearching}`} group={group} localNames={list.localNames} isOpen={list.isSearching} />
+        <SharedSkillGroup
+          key={`${group.group}:${list.isSearching}`}
+          group={group}
+          localNames={list.localNames}
+          isOpen={list.isSearching}
+        />
       ))}
     </>
   );

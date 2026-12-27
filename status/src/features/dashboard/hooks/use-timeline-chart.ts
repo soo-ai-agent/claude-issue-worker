@@ -8,7 +8,14 @@ import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
 import { TimeUnit } from "@/features/dashboard/types/time-unit";
 import type { TimelineLaneView } from "@/features/dashboard/types/timeline-lane-view";
 import type { TimelineMarkerView } from "@/features/dashboard/types/timeline-marker-view";
-import { getColumnStart, makeColumnText, getDefaultUnit, groupNearEvents, makeTimelineLanes, getUnitLength } from "@/features/dashboard/utils/timeline-chart";
+import {
+  getColumnStart,
+  makeColumnText,
+  getDefaultUnit,
+  groupNearEvents,
+  makeTimelineLanes,
+  getUnitLength,
+} from "@/features/dashboard/utils/timeline-chart";
 
 export const COLUMN_WIDTH_PX = 96;
 const MIN_MARKER_GAP_PX = 24;
@@ -52,7 +59,9 @@ export function useTimelineChart(events: TimelineEvent[], cards: IssueCard[]): T
   function makeLaneView(lane: TimelineLane): TimelineLaneView {
     const isRunning = lane.card !== null && lane.card.state.progress === Progress.RUNNING;
     const barLeft = getLeftPercent(getEventTime(lane.events[0]));
-    const barEnd = getLeftPercent(isRunning ? now : getEventTime(lane.events[lane.events.length - 1]));
+    const barEnd = getLeftPercent(
+      isRunning ? now : getEventTime(lane.events[lane.events.length - 1]),
+    );
     return {
       lane,
       barLeft,

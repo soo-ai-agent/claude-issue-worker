@@ -12,7 +12,9 @@ export function IssueCommits({ issueNumber, sha }: { issueNumber: number; sha: s
     return null;
   }
   if (view.status === "empty") {
-    return <EmptyState title="아직 커밋이 없어요." description="일꾼이 커밋을 올리면 여기에 보여요." />;
+    return (
+      <EmptyState title="아직 커밋이 없어요." description="일꾼이 커밋을 올리면 여기에 보여요." />
+    );
   }
   if (view.sha === null) {
     return (
@@ -20,7 +22,11 @@ export function IssueCommits({ issueNumber, sha }: { issueNumber: number; sha: s
         <EmptyState
           title="이 이슈의 커밋이 아니에요."
           description="커밋을 다시 쓴 뒤라면 번호가 바뀌었을 수 있어요."
-          action={<Link className="button" to={getIssuePath(issueNumber, "commits")}>커밋 목록으로</Link>}
+          action={
+            <Link className="button" to={getIssuePath(issueNumber, "commits")}>
+              커밋 목록으로
+            </Link>
+          }
         />
       </CommitList>
     );

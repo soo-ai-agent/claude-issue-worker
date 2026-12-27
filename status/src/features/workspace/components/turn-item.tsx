@@ -32,41 +32,56 @@ interface TurnItemProps {
 
 const STOPPED_VIEW: StateView = { tone: StatusTone.FAILED, label: "멈춤" };
 
-export function TurnItem({turn, workspaceName, threadId, isStopped}: TurnItemProps) {
+export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemProps) {
   const view = isStopped ? STOPPED_VIEW : STATE_VIEW[turn.state];
   const isRunning = turn.state === TurnState.RUNNING && !isStopped;
   const liveLogUrl = useGetJobUrl(isRunning ? turn.run : null);
   return (
     <li className={styles.turn}>
       <div className={styles.prompt}>
-        <div className={styles.text}><MarkdownView text={makeTurnMarkdown(turn.prompt)} compact /></div>
-        <time className={styles.when} dateTime={turn.at} title={getFullTimeText(turn.at)}>{getShortTimeText(turn.at)}</time>
+        <div className={styles.text}>
+          <MarkdownView text={makeTurnMarkdown(turn.prompt)} compact />
+        </div>
+        <time className={styles.when} dateTime={turn.at} title={getFullTimeText(turn.at)}>
+          {getShortTimeText(turn.at)}
+        </time>
       </div>
       <div className={styles.reply}>
         <div className={styles.replyHead}>
           <span className={styles.who}>Claude</span>
           <StatusBadge tone={view.tone} label={view.label} />
-          <a className={styles.run} href={liveLogUrl ?? getRunUrl(turn.run)} target="_blank" rel="noopener noreferrer">
+          <a
+            className={styles.run}
+            href={liveLogUrl ?? getRunUrl(turn.run)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {isRunning ? "실시간 로그 보기(새 탭)" : "GitHub 에서 보기(새 탭)"}
           </a>
         </div>
-        {isRunning && <p className={styles.waiting}>Claude 가 일하는 중이에요. 끝나면 답이 여기에 와요.</p>}
-        {isStopped && <p className={styles.waiting}>답을 남기지 못하고 끝났어요. 취소됐거나 시간이 다 됐을 수 있어요.</p>}
-        {turn.state === TurnState.RUNNING || turn.reply.trim() === ""
-          ? null
-          : <div className={styles.text}><MarkdownView text={makeTurnMarkdown(turn.reply)} compact /></div>}
+        {isRunning && (
+          <p className={styles.waiting}>Claude 가 일하는 중이에요. 끝나면 답이 여기에 와요.</p>
+        )}
+        {isStopped && (
+          <p className={styles.waiting}>
+            답을 남기지 못하고 끝났어요. 취소됐거나 시간이 다 됐을 수 있어요.
+          </p>
+        )}
+        {turn.state === TurnState.RUNNING || turn.reply.trim() === "" ? null : (
+          <div className={styles.text}>
+            <MarkdownView text={makeTurnMarkdown(turn.reply)} compact />
+          </div>
+        )}
         {turn.commits.length === 0 ? null : <TurnCommits commits={turn.commits} />}
-        {turn.activity === ""
-          ? null
-          : (
-            <details className={styles.activity} open={isRunning}>
-              <summary>{isRunning ? "지금 하는 일" : "한 일 요약"}</summary>
-              <pre>{turn.activity}</pre>
-            </details>
-          )}
-        {isRunning
-          ? null
-          : <FullLogDetails workspaceName={workspaceName} threadId={threadId} run={turn.run} />}
+        {turn.activity === "" ? null : (
+          <details className={styles.activity} open={isRunning}>
+            <summary>{isRunning ? "지금 하는 일" : "한 일 요약"}</summary>
+            <pre>{turn.activity}</pre>
+          </details>
+        )}
+        {isRunning ? null : (
+          <FullLogDetails workspaceName={workspaceName} threadId={threadId} run={turn.run} />
+        )}
       </div>
     </li>
   );

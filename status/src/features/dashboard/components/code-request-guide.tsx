@@ -7,8 +7,7 @@ export function CodeRequestGuide({ issue }: { issue: Issue }) {
   if (issue.state !== "open") {
     return (
       <>
-        닫힌 이슈라 고쳐 달라고 요청할 수 없어요.{" "}
-        <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
+        닫힌 이슈라 고쳐 달라고 요청할 수 없어요. <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
       </>
     );
   }

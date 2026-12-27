@@ -4,18 +4,36 @@ import type { WorkRound } from "@/features/dashboard/types/work-round";
 import { countDoneTasks } from "@/features/dashboard/utils/work-rounds";
 import styles from "./work-round-section.module.css";
 
-export function WorkRoundSection({ round, issueNumber }: { round: WorkRound; issueNumber: number }) {
+export function WorkRoundSection({
+  round,
+  issueNumber,
+}: {
+  round: WorkRound;
+  issueNumber: number;
+}) {
   return (
     <section className={styles.round}>
       <h4>
         <span className="data">{round.round}</span>회차
-        {round.tasks.length === 0 ? null : <> · 할 일 <span className="data">{countDoneTasks(round)}/{round.tasks.length}</span></>}
+        {round.tasks.length === 0 ? null : (
+          <>
+            {" "}
+            · 할 일{" "}
+            <span className="data">
+              {countDoneTasks(round)}/{round.tasks.length}
+            </span>
+          </>
+        )}
       </h4>
       <ol className={styles.tasks}>
-        {round.tasks.map((task) => <WorkTaskItem key={task.number} task={task} issueNumber={issueNumber} />)}
+        {round.tasks.map((task) => (
+          <WorkTaskItem key={task.number} task={task} issueNumber={issueNumber} />
+        ))}
       </ol>
       {round.otherCommits.length > 0 ? <h5>할 일에 묶이지 않은 커밋</h5> : null}
-      {round.otherCommits.map((commit) => <CommitItem key={commit.sha} commit={commit} issueNumber={issueNumber} />)}
+      {round.otherCommits.map((commit) => (
+        <CommitItem key={commit.sha} commit={commit} issueNumber={issueNumber} />
+      ))}
     </section>
   );
 }

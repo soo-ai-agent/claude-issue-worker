@@ -14,7 +14,9 @@ function isBlank(line: string): boolean {
 }
 
 function getBlockLines(linesAfterMark: string[]): string[] {
-  const nextItemIndex = linesAfterMark.findIndex((line) => !INDENTED_LINE.test(line) && !isBlank(line));
+  const nextItemIndex = linesAfterMark.findIndex(
+    (line) => !INDENTED_LINE.test(line) && !isBlank(line),
+  );
   const lines = nextItemIndex === -1 ? linesAfterMark : linesAfterMark.slice(0, nextItemIndex);
   const lastIndentedIndex = lines.findLastIndex((line) => INDENTED_LINE.test(line));
   return lines.slice(0, lastIndentedIndex + 1);
@@ -33,9 +35,9 @@ function readBlockValue(blockMark: RegExpExecArray, blockLines: string[]): strin
 
 function readValue(raw: string): string {
   const trimmed = raw.trim();
-  if (trimmed.startsWith("\"")) {
+  if (trimmed.startsWith('"')) {
     try {
-      return JSON.parse(trimmed.slice(0, trimmed.lastIndexOf("\"") + 1));
+      return JSON.parse(trimmed.slice(0, trimmed.lastIndexOf('"') + 1));
     } catch {
       return trimmed.slice(1, -1);
     }

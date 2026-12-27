@@ -28,5 +28,7 @@ export function disableAutomation() {
 export async function enableAutomation() {
   await api.put("/actions/workflows/claude-dispatch.yml/enable");
   const repository = await api.get<Repository>("");
-  await api.trigger("/actions/workflows/claude-dispatch.yml/dispatches", { ref: repository.default_branch });
+  await api.trigger("/actions/workflows/claude-dispatch.yml/dispatches", {
+    ref: repository.default_branch,
+  });
 }

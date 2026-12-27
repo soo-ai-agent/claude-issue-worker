@@ -21,7 +21,8 @@ const CLOSED_PULL_REQUEST: CommitBlock = {
   isLasting: true,
 };
 const NO_BRANCH_YET: CommitBlock = {
-  reason: "아직 이 이슈의 작업 브랜치가 없어요. Claude 가 한 번 작업해 브랜치를 만든 뒤에 직접 고칠 수 있어요. 지금 저장소의 코드를 고치려면 위에서 「기본 코드」를 골라 주세요.",
+  reason:
+    "아직 이 이슈의 작업 브랜치가 없어요. Claude 가 한 번 작업해 브랜치를 만든 뒤에 직접 고칠 수 있어요. 지금 저장소의 코드를 고치려면 위에서 「기본 코드」를 골라 주세요.",
   isLasting: true,
 };
 const DELETED_BRANCH: CommitBlock = {
@@ -33,11 +34,13 @@ const CHECKING_BRANCH: CommitBlock = {
   isLasting: false,
 };
 const CLAUDE_WORKING: CommitBlock = {
-  reason: "지금 Claude 가 이 이슈를 작업하는 중이에요. 같은 브랜치에 함께 올리면 서로 엉켜요. 작업이 끝난 뒤에 올려 주세요. 내 수정은 그대로 남아 있어요.",
+  reason:
+    "지금 Claude 가 이 이슈를 작업하는 중이에요. 같은 브랜치에 함께 올리면 서로 엉켜요. 작업이 끝난 뒤에 올려 주세요. 내 수정은 그대로 남아 있어요.",
   isLasting: false,
 };
 const CHECKS_RUNNING: CommitBlock = {
-  reason: "지금 이 이슈의 테스트나 리뷰, 다시 고치기가 도는 중이에요. 끝난 뒤에 올려 주세요. 지금 올리면 그 실행이 멈출 수 있어요. 내 수정은 그대로 남아 있어요.",
+  reason:
+    "지금 이 이슈의 테스트나 리뷰, 다시 고치기가 도는 중이에요. 끝난 뒤에 올려 주세요. 지금 올리면 그 실행이 멈출 수 있어요. 내 수정은 그대로 남아 있어요.",
   isLasting: false,
 };
 const NEW_COMMIT_ARRIVED: CommitBlock = {
@@ -53,7 +56,11 @@ function hasLabel(labels: Label[], ...names: string[]): boolean {
   return labels.some((label) => names.includes(label.name));
 }
 
-export function findCommitBlock(detail: IssueDetail | null, branchHead: string | null | undefined, codeRef: string): CommitBlock | null {
+export function findCommitBlock(
+  detail: IssueDetail | null,
+  branchHead: string | null | undefined,
+  codeRef: string,
+): CommitBlock | null {
   if (detail === null) {
     return branchHead === codeRef ? null : NEW_COMMIT_ARRIVED;
   }
@@ -75,13 +82,25 @@ export function findCommitBlock(detail: IssueDetail | null, branchHead: string |
   if (hasLabel(detail.issue.labels, EngineLabel.WORKING)) {
     return CLAUDE_WORKING;
   }
-  if (hasLabel(detail.pullRequest?.labels ?? [], EngineLabel.TESTING, EngineLabel.REVIEWING, EngineLabel.FIXING)) {
+  if (
+    hasLabel(
+      detail.pullRequest?.labels ?? [],
+      EngineLabel.TESTING,
+      EngineLabel.REVIEWING,
+      EngineLabel.FIXING,
+    )
+  ) {
     return CHECKS_RUNNING;
   }
   return branchHead === codeRef ? null : NEW_COMMIT_ARRIVED;
 }
 
-export function findReadOnlyReason(block: CommitBlock | null, fileEditBlock: string | null, isCommitting: boolean, isLoadingNewCode: boolean): string | null {
+export function findReadOnlyReason(
+  block: CommitBlock | null,
+  fileEditBlock: string | null,
+  isCommitting: boolean,
+  isLoadingNewCode: boolean,
+): string | null {
   if (block !== null && block.isLasting) {
     return block.reason;
   }
@@ -97,7 +116,10 @@ export function findReadOnlyReason(block: CommitBlock | null, fileEditBlock: str
   return null;
 }
 
-export function findUploadBlockReason(block: CommitBlock | null, conflicts: string[]): string | null {
+export function findUploadBlockReason(
+  block: CommitBlock | null,
+  conflicts: string[],
+): string | null {
   if (block !== null) {
     return block.reason;
   }
@@ -105,7 +127,11 @@ export function findUploadBlockReason(block: CommitBlock | null, conflicts: stri
 }
 
 // 엔진은 사람이 올린 커밋을 검사하지 않고, PR 의 통과 라벨도 그대로 둔다
-export function isUnchecked(committed: string | null, head: string, reviewedSha: string | null): boolean {
+export function isUnchecked(
+  committed: string | null,
+  head: string,
+  reviewedSha: string | null,
+): boolean {
   return committed !== null && committed === head && reviewedSha !== committed;
 }
 

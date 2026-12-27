@@ -15,19 +15,31 @@ export interface CommitFilePatchProps {
   onRangeChange: (filename: string, range: LineRange | null) => void;
 }
 
-export function CommitFilePatch({ detail, commit, file, range, onRangeChange }: CommitFilePatchProps) {
+export function CommitFilePatch({
+  detail,
+  commit,
+  file,
+  range,
+  onRangeChange,
+}: CommitFilePatchProps) {
   function handleRangeChange(nextRange: LineRange | null) {
     onRangeChange(file.filename, nextRange);
   }
 
   if (hasNoChangedLines(file)) {
-    return <p className={styles.noPatch}>{file.status === "renamed" ? "이름만 바꿨어요. 내용은 그대로예요." : "바뀐 줄이 없어요."}</p>;
+    return (
+      <p className={styles.noPatch}>
+        {file.status === "renamed" ? "이름만 바꿨어요. 내용은 그대로예요." : "바뀐 줄이 없어요."}
+      </p>
+    );
   }
   if (file.patch === undefined) {
     return (
       <p className={styles.noPatch}>
         내용을 보여 줄 수 없어요. 글이 아닌 파일이거나 변경이 너무 커요.{" "}
-        <a href={commit.html_url} aria-label={`${file.filename} GitHub 에서 보기`}>GitHub 에서 보기</a>
+        <a href={commit.html_url} aria-label={`${file.filename} GitHub 에서 보기`}>
+          GitHub 에서 보기
+        </a>
       </p>
     );
   }

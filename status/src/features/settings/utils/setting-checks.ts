@@ -25,5 +25,7 @@ export function checkRatio(value: string): string | null {
   if (value === "") {
     return null;
   }
-  return PLAIN_NUMBER.test(value) && Number(value) <= 1 ? null : "0 에서 1 사이 숫자로 적어 주세요. 예: 0.1";
+  return PLAIN_NUMBER.test(value) && Number(value) <= 1
+    ? null
+    : "0 에서 1 사이 숫자로 적어 주세요. 예: 0.1";
 }

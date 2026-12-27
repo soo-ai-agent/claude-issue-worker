@@ -14,7 +14,7 @@ interface OpenFileViewProps {
   parts: FilesParts;
 }
 
-export function OpenFileView({view, detail, parts}: OpenFileViewProps) {
+export function OpenFileView({ view, detail, parts }: OpenFileViewProps) {
   const openFile = view.openFile;
   if (openFile.kind === "none") {
     return null;
@@ -22,15 +22,30 @@ export function OpenFileView({view, detail, parts}: OpenFileViewProps) {
   if (openFile.kind === "missing") {
     return (
       <div className={styles.blank}>
-        <EmptyState compact title="이 파일을 찾지 못했어요." description="지워졌거나 이름이 바뀌었을 수 있어요. 파일 목록에서 다시 골라 주세요." />
+        <EmptyState
+          compact
+          title="이 파일을 찾지 못했어요."
+          description="지워졌거나 이름이 바뀌었을 수 있어요. 파일 목록에서 다시 골라 주세요."
+        />
       </div>
     );
   }
   if (openFile.view === CodeView.IMPACT) {
-    return <ImpactPane view={view} path={openFile.entry.path} detail={detail} renderImpact={parts.renderImpact} />;
+    return (
+      <ImpactPane
+        view={view}
+        path={openFile.entry.path}
+        detail={detail}
+        renderImpact={parts.renderImpact}
+      />
+    );
   }
   if (!openFile.canShow) {
-    return <div className={styles.blank}><CannotShow codeRef={view.codeRef} path={openFile.entry.path} /></div>;
+    return (
+      <div className={styles.blank}>
+        <CannotShow codeRef={view.codeRef} path={openFile.entry.path} />
+      </div>
+    );
   }
   return (
     <FileText

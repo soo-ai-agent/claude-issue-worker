@@ -10,12 +10,12 @@ export type WorkspaceFilesView =
   | { status: "no-branch" }
   | { status: "no-folder" }
   | {
-    status: "success";
-    nodes: TreeNode[];
-    selectedPath: string | null;
-    selectedSize: number | null;
-    select: (path: string) => void;
-  };
+      status: "success";
+      nodes: TreeNode[];
+      selectedPath: string | null;
+      selectedSize: number | null;
+      select: (path: string) => void;
+    };
 
 export function useWorkspaceFiles(workspace: Workspace): WorkspaceFilesView {
   const [searchParams, setSearchParams] = useSearchParams();

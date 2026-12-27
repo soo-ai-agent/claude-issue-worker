@@ -3,9 +3,18 @@ import styles from "./file-impact.module.css";
 
 const DOT_RADIUS = 6;
 
-export function RingShape({dot}: { dot: RingDot }) {
+export function RingShape({ dot }: { dot: RingDot }) {
   if (dot.hop === 0) {
-    return <rect className={styles.start} x={dot.x - DOT_RADIUS - 2} y={dot.y - DOT_RADIUS - 2} width={2 * DOT_RADIUS + 4} height={2 * DOT_RADIUS + 4} rx={3} />;
+    return (
+      <rect
+        className={styles.start}
+        x={dot.x - DOT_RADIUS - 2}
+        y={dot.y - DOT_RADIUS - 2}
+        width={2 * DOT_RADIUS + 4}
+        height={2 * DOT_RADIUS + 4}
+        rx={3}
+      />
+    );
   }
   if (dot.test) {
     const top = `${dot.x},${dot.y - DOT_RADIUS - 1}`;

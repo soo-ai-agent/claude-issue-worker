@@ -1,6 +1,12 @@
 import { expect, test } from "vitest";
 
-import { makeIssueCards, getPullRequestsWithoutCard, isRunOfIssue, getIssueStage, findUnfinishedRun } from "./stage";
+import {
+  makeIssueCards,
+  getPullRequestsWithoutCard,
+  isRunOfIssue,
+  getIssueStage,
+  findUnfinishedRun,
+} from "./stage";
 
 import { Stage } from "@/features/dashboard/types/stage";
 import { Progress } from "@/features/dashboard/types/progress";
@@ -27,7 +33,10 @@ function createRun(path: string, displayTitle: string): WorkflowRun {
 test("실행 이름 끝의 issue/PR 번호로 이슈의 실행을 가린다", () => {
   const workRun = createRun(".github/workflows/claude-work.yml", "claude-work issue #5");
   const testRun = createRun(".github/workflows/claude-test.yml", "claude-test PR #10");
-  const dispatchRun = createRun(".github/workflows/claude-dispatch.yml", "claude-dispatch issue #5");
+  const dispatchRun = createRun(
+    ".github/workflows/claude-dispatch.yml",
+    "claude-dispatch issue #5",
+  );
 
   expect(isRunOfIssue(workRun, 5, [])).toBe(true);
   expect(isRunOfIssue(workRun, 50, [])).toBe(false);
@@ -42,50 +51,113 @@ function labels(...names: string[]): Label[] {
 
 test("사용량 한도 라벨이 있으면 쉬는 중이고, PR 이 없으면 작업 단계로 본다", () => {
   const issue: Issue = {
-    number: 7, title: "", state: "open", created_at: "", updated_at: "", html_url: "", body: "",
+    number: 7,
+    title: "",
+    state: "open",
+    created_at: "",
+    updated_at: "",
+    html_url: "",
+    body: "",
     labels: labels("claude", "claude-sent", "claude-limit"),
   };
   const pullRequest: PullRequest = {
-    number: 10, title: "", state: "open", html_url: "", updated_at: "", merged_at: null, draft: false, head: { ref: "", sha: "" }, base: { ref: "" },
+    number: 10,
+    title: "",
+    state: "open",
+    html_url: "",
+    updated_at: "",
+    merged_at: null,
+    draft: false,
+    head: { ref: "", sha: "" },
+    base: { ref: "" },
     labels: labels("claude-reviewing", "claude-limit"),
   };
 
   expect(getIssueStage(issue, null, [])).toEqual({ progress: Progress.LIMITED, stage: Stage.WORK });
-  expect(getIssueStage({ ...issue, labels: [] }, pullRequest, [])).toEqual({ progress: Progress.LIMITED, stage: Stage.REVIEW });
-  expect(getIssueStage({ ...issue, state: "closed" }, null, [])).toEqual({ progress: Progress.WAITING, stage: Stage.CLOSED });
+  expect(getIssueStage({ ...issue, labels: [] }, pullRequest, [])).toEqual({
+    progress: Progress.LIMITED,
+    stage: Stage.REVIEW,
+  });
+  expect(getIssueStage({ ...issue, state: "closed" }, null, [])).toEqual({
+    progress: Progress.WAITING,
+    stage: Stage.CLOSED,
+  });
 });
 
 test("리뷰를 통과한 PR 은 CI 단계다", () => {
   const issue: Issue = {
-    number: 5, title: "", state: "open", created_at: "", updated_at: "", html_url: "", body: "", labels: [],
+    number: 5,
+    title: "",
+    state: "open",
+    created_at: "",
+    updated_at: "",
+    html_url: "",
+    body: "",
+    labels: [],
   };
   const pullRequest: PullRequest = {
-    number: 10, title: "", state: "open", html_url: "", updated_at: "", merged_at: null, draft: false, head: { ref: "", sha: "" }, base: { ref: "" }, labels: labels("claude-ci"),
+    number: 10,
+    title: "",
+    state: "open",
+    html_url: "",
+    updated_at: "",
+    merged_at: null,
+    draft: false,
+    head: { ref: "", sha: "" },
+    base: { ref: "" },
+    labels: labels("claude-ci"),
   };
 
-  expect(getIssueStage(issue, pullRequest, [])).toEqual({ progress: Progress.WAITING, stage: Stage.CI });
+  expect(getIssueStage(issue, pullRequest, [])).toEqual({
+    progress: Progress.WAITING,
+    stage: Stage.CI,
+  });
 });
 
 test("작업 라벨이 2시간 넘게 남았으면 사람 확인, 질문에 사람이 답했으면 착수 대기다", () => {
   const issue: Issue = {
-    number: 5, title: "", state: "open", created_at: "", updated_at: "2026-01-01T00:00:00Z", html_url: "", body: "",
+    number: 5,
+    title: "",
+    state: "open",
+    created_at: "",
+    updated_at: "2026-01-01T00:00:00Z",
+    html_url: "",
+    body: "",
     labels: labels("claude", "claude-sent", "claude-working"),
   };
   const sent: Issue = { ...issue, labels: labels("claude", "claude-sent") };
 
   expect(getIssueStage(issue, null, []).progress).toBe(Progress.NEEDS_PERSON);
-  expect(getIssueStage({ ...issue, updated_at: new Date().toISOString() }, null, [])).toEqual({ progress: Progress.WAITING, stage: Stage.WORK });
+  expect(getIssueStage({ ...issue, updated_at: new Date().toISOString() }, null, [])).toEqual({
+    progress: Progress.WAITING,
+    stage: Stage.WORK,
+  });
   expect(getIssueStage(sent, null, []).progress).toBe(Progress.NEEDS_PERSON);
-  expect(getIssueStage(sent, null, [], true)).toEqual({ progress: Progress.WAITING, stage: Stage.QUEUE });
+  expect(getIssueStage(sent, null, [], true)).toEqual({
+    progress: Progress.WAITING,
+    stage: Stage.QUEUE,
+  });
 });
 
 test("도는 실행은 이 이슈와 그 PR 의 끝나지 않은 역할 실행만 고른다", () => {
   const done = createRun(".github/workflows/claude-work.yml", "claude-work issue #5");
-  const other: WorkflowRun = { ...createRun(".github/workflows/claude-work.yml", "claude-work issue #6"), status: "in_progress" };
-  const review: WorkflowRun = { ...createRun(".github/workflows/claude-review.yml", "claude-review PR #9"), status: "queued" };
+  const other: WorkflowRun = {
+    ...createRun(".github/workflows/claude-work.yml", "claude-work issue #6"),
+    status: "in_progress",
+  };
+  const review: WorkflowRun = {
+    ...createRun(".github/workflows/claude-review.yml", "claude-review PR #9"),
+    status: "queued",
+  };
   const detail = (runs: WorkflowRun[], pr: boolean): IssueDetail => ({
-    issue: { number: 5 } as Issue, comments: [], issueEvents: [], pullRequestComments: [], pullRequestEvents: [], commits: [],
-    pullRequest: pr ? { number: 9 } as PullRequest : null, runs,
+    issue: { number: 5 } as Issue,
+    comments: [],
+    issueEvents: [],
+    pullRequestComments: [],
+    pullRequestEvents: [],
+    commits: [],
+    pullRequest: pr ? ({ number: 9 } as PullRequest) : null,
+    runs,
   });
   expect(findUnfinishedRun(detail([done, other, review], true))).toBe(review);
   expect(findUnfinishedRun(detail([done, other, review], false))).toBeNull();
@@ -96,13 +168,40 @@ test("도는 실행은 이 이슈와 그 PR 의 끝나지 않은 역할 실행�
 
 test("이슈 목록에 없는 PR 은 일꾼 브랜치의 PR 가운데 카드에 묶이지 않은 것만 고른다", () => {
   const issue: Issue = {
-    number: 5, title: "", state: "open", created_at: "", updated_at: "", html_url: "", body: "", labels: [],
+    number: 5,
+    title: "",
+    state: "open",
+    created_at: "",
+    updated_at: "",
+    html_url: "",
+    body: "",
+    labels: [],
   };
   const pullRequestOf = (number: number, ref: string): PullRequest => ({
-    number, title: "", state: "open", html_url: "", updated_at: "", merged_at: null, draft: false, head: { ref, sha: "" }, base: { ref: "main" }, labels: [],
+    number,
+    title: "",
+    state: "open",
+    html_url: "",
+    updated_at: "",
+    merged_at: null,
+    draft: false,
+    head: { ref, sha: "" },
+    base: { ref: "main" },
+    labels: [],
   });
-  const pullRequests: PullRequest[] = [pullRequestOf(10, "claude/issue-5"), pullRequestOf(11, "claude/issue-99"), pullRequestOf(12, "feature/by-hand")];
-  const cards = makeIssueCards({ issues: [issue], pullRequests, runs: [], repliedIssueNumbers: [] });
+  const pullRequests: PullRequest[] = [
+    pullRequestOf(10, "claude/issue-5"),
+    pullRequestOf(11, "claude/issue-99"),
+    pullRequestOf(12, "feature/by-hand"),
+  ];
+  const cards = makeIssueCards({
+    issues: [issue],
+    pullRequests,
+    runs: [],
+    repliedIssueNumbers: [],
+  });
 
-  expect(getPullRequestsWithoutCard(pullRequests, cards).map((pullRequest) => pullRequest.number)).toEqual([11]);
+  expect(
+    getPullRequestsWithoutCard(pullRequests, cards).map((pullRequest) => pullRequest.number),
+  ).toEqual([11]);
 });

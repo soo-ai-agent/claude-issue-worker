@@ -11,11 +11,22 @@ export interface IssueDraftChatProps {
   onStartThread: () => void;
 }
 
-export function IssueDraftChat({ threadId, isThreadInUrl, onStarted, onOpenThread, onStartThread }: IssueDraftChatProps) {
+export function IssueDraftChat({
+  threadId,
+  isThreadInUrl,
+  onStarted,
+  onOpenThread,
+  onStartThread,
+}: IssueDraftChatProps) {
   const view = useIssueDraftChat(threadId, isThreadInUrl, onStarted);
   return (
     <div className={styles.layout}>
-      <DraftConversation conversation={view.conversation} threadId={threadId} onOpenThread={onOpenThread} onStartThread={onStartThread} />
+      <DraftConversation
+        conversation={view.conversation}
+        threadId={threadId}
+        onOpenThread={onOpenThread}
+        onStartThread={onStartThread}
+      />
       <DraftEditor editor={view.editor} />
     </div>
   );

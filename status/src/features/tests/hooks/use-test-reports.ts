@@ -11,12 +11,12 @@ export type TestReportsView =
   | { status: "absent" }
   | { status: "empty" }
   | {
-    status: "success";
-    prs: number[];
-    picked: number;
-    pick: (pr: number) => void;
-    reports: TestReport[];
-  };
+      status: "success";
+      prs: number[];
+      picked: number;
+      pick: (pr: number) => void;
+      reports: TestReport[];
+    };
 
 const NO_COMMENTS = new Map<number, Comment[]>();
 
@@ -32,5 +32,11 @@ export function useTestReports(): TestReportsView {
   if (pickedPr.picked === null) {
     return { status: "empty" };
   }
-  return { status: "success", prs, picked: pickedPr.picked, pick: pickedPr.pick, reports: makeTestReports(commentsByPr.get(pickedPr.picked) ?? []) };
+  return {
+    status: "success",
+    prs,
+    picked: pickedPr.picked,
+    pick: pickedPr.pick,
+    reports: makeTestReports(commentsByPr.get(pickedPr.picked) ?? []),
+  };
 }

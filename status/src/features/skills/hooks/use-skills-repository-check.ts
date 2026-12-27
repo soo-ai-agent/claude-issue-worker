@@ -37,7 +37,12 @@ export function useSkillsRepositoryCheck(repo: string): SkillsRepositoryCheckVie
     return { status: "error", error: repositoryQuery.error };
   }
   if (repositoryQuery.data === null) {
-    return { status: "missing", isCreating: creating.isPending, createError: creating.error, create };
+    return {
+      status: "missing",
+      isCreating: creating.isPending,
+      createError: creating.error,
+      create,
+    };
   }
   return {
     status: "success",

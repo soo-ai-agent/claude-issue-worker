@@ -37,9 +37,17 @@ export function hasAnsweringDraft(threads: Thread[], runs: WorkflowRun[], now: n
   return threads.some((thread) => isAnsweringDraft(thread.turns, runs, now));
 }
 
-export function getRunsWithoutReply(runs: WorkflowRun[], threadId: string, turns: Turn[], now: number): WorkflowRun[] {
+export function getRunsWithoutReply(
+  runs: WorkflowRun[],
+  threadId: string,
+  turns: Turn[],
+  now: number,
+): WorkflowRun[] {
   const runsWithReply = new Set(turns.map((turn) => turn.run));
-  return runs.filter((run) => isRunOfDraft(run, threadId) && isFinishWaitOver(run, now) && !runsWithReply.has(run.id));
+  return runs.filter(
+    (run) =>
+      isRunOfDraft(run, threadId) && isFinishWaitOver(run, now) && !runsWithReply.has(run.id),
+  );
 }
 
 export function makeDraftThreadId(now: number): string {

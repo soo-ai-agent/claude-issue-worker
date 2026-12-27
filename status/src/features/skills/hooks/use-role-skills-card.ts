@@ -17,7 +17,10 @@ export interface RoleSkillsCardView {
   saveError: Error | null;
 }
 
-export function useRoleSkillsCard(skills: SkillRow[], values: Record<string, string>): RoleSkillsCardView {
+export function useRoleSkillsCard(
+  skills: SkillRow[],
+  values: Record<string, string>,
+): RoleSkillsCardView {
   const [edited, setEdited] = useState<Record<string, string[]>>({});
   const save = useChangeSettings();
   const changedSettings = makeChangedRoleSettings(edited, values);

@@ -28,8 +28,14 @@ export function CheckTable({ sha }: { sha: string }) {
         <tbody>
           {view.rows.map((row) => (
             <tr key={`${row.check.id}-${row.check.name}`}>
-              <td><a className={tableStyles.title} href={row.check.html_url || undefined}>{row.check.name}</a></td>
-              <td><StatusBadge tone={row.status.tone} label={row.status.label} /></td>
+              <td>
+                <a className={tableStyles.title} href={row.check.html_url || undefined}>
+                  {row.check.name}
+                </a>
+              </td>
+              <td>
+                <StatusBadge tone={row.status.tone} label={row.status.label} />
+              </td>
             </tr>
           ))}
         </tbody>

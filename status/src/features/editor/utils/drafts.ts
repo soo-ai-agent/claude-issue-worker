@@ -98,10 +98,15 @@ const NORMAL_FILE_MODE = "100644";
 const RUNNABLE_FILE_MODE = "100755";
 
 export function findEditBlockByMode(mode: string | undefined): string | null {
-  return mode === NORMAL_FILE_MODE || mode === RUNNABLE_FILE_MODE ? null : "다른 파일을 가리키는 바로 가기(심볼릭 링크)라 여기서 고치면 깨져요.";
+  return mode === NORMAL_FILE_MODE || mode === RUNNABLE_FILE_MODE
+    ? null
+    : "다른 파일을 가리키는 바로 가기(심볼릭 링크)라 여기서 고치면 깨져요.";
 }
 
-export function findEditBlock(mode: string | undefined, source: FileSource | undefined): string | null {
+export function findEditBlock(
+  mode: string | undefined,
+  source: FileSource | undefined,
+): string | null {
   return findEditBlockByMode(mode) ?? source?.editBlock ?? null;
 }
 
@@ -113,7 +118,14 @@ export function makeFileText(text: string, original: string): string {
   return original.includes("\r\n") ? text.replace(/\n/g, "\r\n") : text;
 }
 
-export function updateDraft(set: DraftSet, path: string, text: string, original: string, blobSha: string, base: string): DraftSet {
+export function updateDraft(
+  set: DraftSet,
+  path: string,
+  text: string,
+  original: string,
+  blobSha: string,
+  base: string,
+): DraftSet {
   const { [path]: old, ...rest } = set.files;
   if (text === makeEditorText(original)) {
     return { ...set, files: rest };

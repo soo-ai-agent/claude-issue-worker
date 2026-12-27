@@ -37,10 +37,14 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
         props.onClose();
       }}
     >
-      <h3 id={titleId} className={styles.title}>{props.title}</h3>
+      <h3 id={titleId} className={styles.title}>
+        {props.title}
+      </h3>
       <div className={styles.body}>{props.children}</div>
       <footer className={styles.footer}>
-        <Button autoFocus onClick={props.onClose}>취소</Button>
+        <Button autoFocus onClick={props.onClose}>
+          취소
+        </Button>
         <Button data-variant="danger-solid" disabled={props.isPending} onClick={props.onConfirm}>
           {props.confirmLabel}
         </Button>

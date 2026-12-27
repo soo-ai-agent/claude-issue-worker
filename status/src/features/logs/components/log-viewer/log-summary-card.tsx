@@ -10,23 +10,33 @@ export function LogSummaryCard({ file }: { file: LogFile }) {
   }
   return (
     <section className={styles.result} aria-label="결과 요약">
-      {card.doneText === "" ? null : <p className={styles.did}><span className={styles.handoffLabel}>한 일</span><span className="data">{card.doneText}</span></p>}
+      {card.doneText === "" ? null : (
+        <p className={styles.did}>
+          <span className={styles.handoffLabel}>한 일</span>
+          <span className="data">{card.doneText}</span>
+        </p>
+      )}
       <p className={styles.handoff}>
         <span className={styles.handoffLabel}>결과</span>
-        <span className={card.summary.fromLog ? "data" : undefined}>{card.summary.handoff === "" ? "남긴 줄이 없어요" : card.summary.handoff}</span>
+        <span className={card.summary.fromLog ? "data" : undefined}>
+          {card.summary.handoff === "" ? "남긴 줄이 없어요" : card.summary.handoff}
+        </span>
       </p>
-      {card.summary.facts.length === 0
-        ? null
-        : (
-          <dl className={styles.facts}>
-            {card.summary.facts.map((found) => (
-              <div key={found.label}>
-                <dt>{found.label}</dt>
-                <dd><span className={styles.tone} data-tone={found.tone} aria-hidden="true" /><span><LogFactValue value={found.value} /></span></dd>
-              </div>
-            ))}
-          </dl>
-        )}
+      {card.summary.facts.length === 0 ? null : (
+        <dl className={styles.facts}>
+          {card.summary.facts.map((found) => (
+            <div key={found.label}>
+              <dt>{found.label}</dt>
+              <dd>
+                <span className={styles.tone} data-tone={found.tone} aria-hidden="true" />
+                <span>
+                  <LogFactValue value={found.value} />
+                </span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </section>
   );
 }

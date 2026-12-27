@@ -19,18 +19,29 @@ export function TimelineChart({ events, cards }: { events: TimelineEvent[]; card
   useEffect(() => {
     const scroller = scrollRef.current;
     if (scroller !== null) {
-      scroller.scrollLeft = Math.max(0, view.lastEventRatio * scroller.scrollWidth - scroller.clientWidth * LAST_EVENT_SCREEN_RATIO);
+      scroller.scrollLeft = Math.max(
+        0,
+        view.lastEventRatio * scroller.scrollWidth - scroller.clientWidth * LAST_EVENT_SCREEN_RATIO,
+      );
     }
   }, [view.lastEventRatio, columnCount]);
 
-  const gridStyle: CSSProperties = { "--column-count": columnCount, "--column-width": `${COLUMN_WIDTH_PX}px` } as CSSProperties;
+  const gridStyle: CSSProperties = {
+    "--column-count": columnCount,
+    "--column-width": `${COLUMN_WIDTH_PX}px`,
+  } as CSSProperties;
   return (
     <div className={styles.chart}>
       <div className={styles.toolbar}>
         <ActorLegend />
         <div className={styles.units} role="group" aria-label="시간 단위">
           {Object.values(TimeUnit).map((option) => (
-            <Button key={option} className={styles.unitButton} aria-pressed={view.unit === option} onClick={() => view.changeUnit(option)}>
+            <Button
+              key={option}
+              className={styles.unitButton}
+              aria-pressed={view.unit === option}
+              onClick={() => view.changeUnit(option)}
+            >
               {option}
             </Button>
           ))}
@@ -42,11 +53,19 @@ export function TimelineChart({ events, cards }: { events: TimelineEvent[]; card
             <span className={styles.headerLabel}>이슈·PR</span>
             <div className={styles.axis}>
               {view.columns.map((column) => (
-                <span key={column.start} className={styles.tick} style={{ left: column.leftPercent }}>{column.text}</span>
+                <span
+                  key={column.start}
+                  className={styles.tick}
+                  style={{ left: column.leftPercent }}
+                >
+                  {column.text}
+                </span>
               ))}
             </div>
           </div>
-          {view.lanes.map((lane) => <TimelineLaneRow key={lane.lane.key} view={lane} nowLeft={view.nowLeft} />)}
+          {view.lanes.map((lane) => (
+            <TimelineLaneRow key={lane.lane.key} view={lane} nowLeft={view.nowLeft} />
+          ))}
         </div>
       </div>
     </div>

@@ -11,14 +11,14 @@ export type IssueFrameView =
   | { status: "pending" }
   | { status: "error"; error: Error }
   | {
-    status: "success";
-    detail: IssueDetail;
-    state: StageState;
-    personTodo: PersonGuideWithReason | null;
-    openPullRequest: PullRequest | null;
-    statusSentence: string;
-    isRefetchError: boolean;
-  };
+      status: "success";
+      detail: IssueDetail;
+      state: StageState;
+      personTodo: PersonGuideWithReason | null;
+      openPullRequest: PullRequest | null;
+      statusSentence: string;
+      isRefetchError: boolean;
+    };
 
 function getStatusSentence(state: StageState, pullRequest: PullRequest | null): string {
   if (state.stage !== Stage.CLOSED || pullRequest === null) {
@@ -43,7 +43,8 @@ export function useIssueFrame(issueNumber: number): IssueFrameView {
     detail: detailQuery.data,
     state,
     personTodo: findGuideWithReason(state, mergeAllComments(detailQuery.data)),
-    openPullRequest: detailQuery.data.pullRequest?.state === "open" ? detailQuery.data.pullRequest : null,
+    openPullRequest:
+      detailQuery.data.pullRequest?.state === "open" ? detailQuery.data.pullRequest : null,
     statusSentence: getStatusSentence(state, detailQuery.data.pullRequest),
     isRefetchError: detailQuery.isRefetchError,
   };

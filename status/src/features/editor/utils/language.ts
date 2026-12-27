@@ -51,5 +51,7 @@ export function findLanguage(path: string): CodeLanguage | null {
   const name = path.slice(path.lastIndexOf("/") + 1);
   const dot = name.lastIndexOf(".");
   const extension = name.slice(dot + 1).toLowerCase();
-  return dot > 0 && Object.hasOwn(LANGUAGE_BY_EXTENSION, extension) ? LANGUAGE_BY_EXTENSION[extension] : null;
+  return dot > 0 && Object.hasOwn(LANGUAGE_BY_EXTENSION, extension)
+    ? LANGUAGE_BY_EXTENSION[extension]
+    : null;
 }

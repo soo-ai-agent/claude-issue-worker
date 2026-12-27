@@ -33,5 +33,14 @@ export function useRunEvalDialogButton(): RunEvalDialogButtonView {
     runEval.mutate(workflow, { onSuccess: close });
   }
 
-  return { isOpen, open, close, confirm, workflow, isPending: runEval.isPending, isFailed: runEval.isError, isStarted: runEval.isSuccess };
+  return {
+    isOpen,
+    open,
+    close,
+    confirm,
+    workflow,
+    isPending: runEval.isPending,
+    isFailed: runEval.isError,
+    isStarted: runEval.isSuccess,
+  };
 }

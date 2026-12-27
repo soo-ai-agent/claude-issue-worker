@@ -9,7 +9,11 @@ export interface CodeRequestFocusRefs {
   downRef: RefObject<HTMLButtonElement | null>;
 }
 
-function findGrowButton(focus: FormFocus, upButton: HTMLButtonElement | null, downButton: HTMLButtonElement | null): HTMLButtonElement | null {
+function findGrowButton(
+  focus: FormFocus,
+  upButton: HTMLButtonElement | null,
+  downButton: HTMLButtonElement | null,
+): HTMLButtonElement | null {
   if (focus === "up") {
     return upButton;
   }

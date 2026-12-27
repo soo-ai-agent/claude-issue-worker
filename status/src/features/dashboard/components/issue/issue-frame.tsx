@@ -33,44 +33,51 @@ export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: Is
   }
 
   const isCommitTab = tab === "commits";
-  const badge = <StatusBadge tone={getStageTone(view.state)} label={STAGE_TEXT[view.state.stage]} />;
+  const badge = (
+    <StatusBadge tone={getStageTone(view.state)} label={STAGE_TEXT[view.state.stage]} />
+  );
   return (
     <>
       <div className={styles.titleRow}>
         <Link className={styles.back} to={ISSUES_PATH} aria-label="이슈 목록으로">
           <Icon name={IconName.ARROW_LEFT} />
         </Link>
-        <h2><a href={view.detail.issue.html_url}>#{view.detail.issue.number}</a> <span className="data">{view.detail.issue.title}</span></h2>
+        <h2>
+          <a href={view.detail.issue.html_url}>#{view.detail.issue.number}</a>{" "}
+          <span className="data">{view.detail.issue.title}</span>
+        </h2>
       </div>
-      {view.personTodo === null || tab !== "overview"
-        ? (
-          <p className={styles.verdict}>
-            {badge}
-            <span>{view.personTodo?.guide.whatHappened ?? view.statusSentence}</span>
-            {view.personTodo === null ? null : <Link to={getIssuePath(issueNumber, "overview")}>할 일 보기</Link>}
-          </p>
-        )
-        : (
-          <section className={styles.person} aria-label="사람이 할 일">
-            <PersonTodo
-              guide={view.personTodo.guide}
-              issueNumber={issueNumber}
-              head={badge}
-              reason={view.personTodo.reason}
-              reasonComment={view.personTodo.reasonComment}
-            >
-              {view.openPullRequest !== null && view.personTodo.guide.actions.includes(PersonAction.RERUN)
-                ? renderRerunChecks(view.openPullRequest.number, PERSON_ACTION_TEXT[PersonAction.RERUN])
-                : null}
-            </PersonTodo>
-          </section>
-        )}
+      {view.personTodo === null || tab !== "overview" ? (
+        <p className={styles.verdict}>
+          {badge}
+          <span>{view.personTodo?.guide.whatHappened ?? view.statusSentence}</span>
+          {view.personTodo === null ? null : (
+            <Link to={getIssuePath(issueNumber, "overview")}>할 일 보기</Link>
+          )}
+        </p>
+      ) : (
+        <section className={styles.person} aria-label="사람이 할 일">
+          <PersonTodo
+            guide={view.personTodo.guide}
+            issueNumber={issueNumber}
+            head={badge}
+            reason={view.personTodo.reason}
+            reasonComment={view.personTodo.reasonComment}
+          >
+            {view.openPullRequest !== null &&
+            view.personTodo.guide.actions.includes(PersonAction.RERUN)
+              ? renderRerunChecks(
+                  view.openPullRequest.number,
+                  PERSON_ACTION_TEXT[PersonAction.RERUN],
+                )
+              : null}
+          </PersonTodo>
+        </section>
+      )}
       <IssueTabs issueNumber={issueNumber} tab={tab} />
       <RefetchFailure isRefetchError={view.isRefetchError} />
       <div className={styles.columns} data-wide={isCommitTab ? "" : undefined}>
-        <div className={styles.main}>
-          {children}
-        </div>
+        <div className={styles.main}>{children}</div>
         {isCommitTab ? null : <IssueFacts detail={view.detail} isPullRequestTab={tab === "pr"} />}
       </div>
     </>

@@ -15,7 +15,7 @@ interface ViewSwitchProps {
   address: FileAddress;
 }
 
-export function ViewSwitch({file, address}: ViewSwitchProps) {
+export function ViewSwitch({ file, address }: ViewSwitchProps) {
   return (
     <div className={styles.views} role="group" aria-label="보는 방식">
       {Object.values(CodeView).map((option) => (
@@ -23,7 +23,9 @@ export function ViewSwitch({file, address}: ViewSwitchProps) {
           key={option}
           aria-pressed={file.view === option}
           disabled={!file.canUse[option]}
-          onClick={() => address.open(file.entry.path, option, option === CodeView.IMPACT && address.isAllEdited)}
+          onClick={() =>
+            address.open(file.entry.path, option, option === CodeView.IMPACT && address.isAllEdited)
+          }
         >
           {VIEW_LABEL[option]}
         </Button>

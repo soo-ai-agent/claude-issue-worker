@@ -20,7 +20,11 @@ export function sortCandidates(candidates: RepoCandidate[], connected: string): 
     seen.add(key);
     const isConnected = key === connected.toLowerCase();
     const repoName = key.slice(key.indexOf("/") + 1);
-    ranked.push({ ...candidate, isConnected, isLikelySkillRepo: isConnected || repoName.includes("skill") });
+    ranked.push({
+      ...candidate,
+      isConnected,
+      isLikelySkillRepo: isConnected || repoName.includes("skill"),
+    });
   }
   return [
     ...ranked.filter((candidate) => candidate.isConnected),
@@ -50,7 +54,9 @@ export function isSameConnection(saved: SkillConnection, picked: SkillConnection
   if (saved.repo !== picked.repo) {
     return false;
   }
-  return picked.repo === "" || (saved.ref === picked.ref && hasSameNames(saved.groups, picked.groups));
+  return (
+    picked.repo === "" || (saved.ref === picked.ref && hasSameNames(saved.groups, picked.groups))
+  );
 }
 
 export function shouldSearchMore(receivedCount: number, matchedCount: number): boolean {
@@ -68,7 +74,12 @@ export function cleanSearchTerm(term: string): string {
   return cleaned.length < 2 ? "" : cleaned;
 }
 
-export function getVersionKind(value: string, defaultBranch: string, branches: string[], tags: string[]): VersionKind {
+export function getVersionKind(
+  value: string,
+  defaultBranch: string,
+  branches: string[],
+  tags: string[],
+): VersionKind {
   if (value === "" || value === defaultBranch) {
     return VersionKind.DEFAULT;
   }
@@ -87,9 +98,12 @@ export function makeVersionChoices(input: {
   tags: string[];
   keep: string[];
 }): VersionChoice[] {
-  const isOtherVersion = (name: string): boolean => name !== "" && name !== input.defaultBranch && checkSkillsRef(name) === null;
+  const isOtherVersion = (name: string): boolean =>
+    name !== "" && name !== input.defaultBranch && checkSkillsRef(name) === null;
   const branches = [...new Set(input.branches)].filter(isOtherVersion);
-  const tags = [...new Set(input.tags)].filter((name) => isOtherVersion(name) && !branches.includes(name));
+  const tags = [...new Set(input.tags)].filter(
+    (name) => isOtherVersion(name) && !branches.includes(name),
+  );
   const kept = [...new Set(input.keep)].flatMap((value): VersionChoice[] => {
     const kind = getVersionKind(value, input.defaultBranch, branches, tags);
     if (kind !== VersionKind.COMMIT && kind !== VersionKind.CUSTOM) {

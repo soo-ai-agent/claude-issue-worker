@@ -14,38 +14,48 @@ export interface FileTreeViewProps {
   currentRef?: RefObject<HTMLButtonElement | null>;
 }
 
-export const FileTreeView = memo(function FileTreeView({nodes, selectedPath, onSelect, markedPaths, editedPaths, expandAll, currentRef}: FileTreeViewProps): JSX.Element {
+export const FileTreeView = memo(function FileTreeView({
+  nodes,
+  selectedPath,
+  onSelect,
+  markedPaths,
+  editedPaths,
+  expandAll,
+  currentRef,
+}: FileTreeViewProps): JSX.Element {
   return (
     <ul className={styles.tree}>
       {nodes.map((node) => (
         <li key={node.path}>
-          {node.children === undefined
-            ? (
-              <Button
-                ref={node.path === selectedPath ? currentRef : undefined}
-                className={styles.file}
-                aria-current={node.path === selectedPath ? "true" : undefined}
-                onClick={() => onSelect(node.path)}
-              >
-                {node.name}
-                {markedPaths?.has(node.path) ? <span className={styles.mark}>바뀜</span> : null}
-                {editedPaths?.has(node.path) ? <span className={styles.mark} data-kind="edited">고치는 중</span> : null}
-              </Button>
-            )
-            : (
-              <details open={expandAll || selectedPath?.startsWith(`${node.path}/`)}>
-                <summary className={styles.folder}>{node.name}</summary>
-                <FileTreeView
-                  nodes={node.children}
-                  selectedPath={selectedPath}
-                  onSelect={onSelect}
-                  markedPaths={markedPaths}
-                  editedPaths={editedPaths}
-                  expandAll={expandAll}
-                  currentRef={currentRef}
-                />
-              </details>
-            )}
+          {node.children === undefined ? (
+            <Button
+              ref={node.path === selectedPath ? currentRef : undefined}
+              className={styles.file}
+              aria-current={node.path === selectedPath ? "true" : undefined}
+              onClick={() => onSelect(node.path)}
+            >
+              {node.name}
+              {markedPaths?.has(node.path) ? <span className={styles.mark}>바뀜</span> : null}
+              {editedPaths?.has(node.path) ? (
+                <span className={styles.mark} data-kind="edited">
+                  고치는 중
+                </span>
+              ) : null}
+            </Button>
+          ) : (
+            <details open={expandAll || selectedPath?.startsWith(`${node.path}/`)}>
+              <summary className={styles.folder}>{node.name}</summary>
+              <FileTreeView
+                nodes={node.children}
+                selectedPath={selectedPath}
+                onSelect={onSelect}
+                markedPaths={markedPaths}
+                editedPaths={editedPaths}
+                expandAll={expandAll}
+                currentRef={currentRef}
+              />
+            </details>
+          )}
         </li>
       ))}
     </ul>

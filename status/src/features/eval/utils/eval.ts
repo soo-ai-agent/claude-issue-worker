@@ -99,7 +99,10 @@ export function makePercentText(score: number | null | undefined): string {
   return score === null || score === undefined ? "-" : `${Math.round(score * 100)}%`;
 }
 
-export function makeChangeText(now: number | null | undefined, before: number | null | undefined): string {
+export function makeChangeText(
+  now: number | null | undefined,
+  before: number | null | undefined,
+): string {
   if (now === null || now === undefined || before === null || before === undefined) {
     return "";
   }
@@ -127,5 +130,8 @@ export function makeFixIssue(skill: string, failureLog: string): NewIssue {
     "",
     failureLog,
   ].join("\n");
-  return { title: `${skill} 스킬을 Eval 실패 로그로 고치기`, body: body.slice(0, ISSUE_BODY_MAX_LENGTH) };
+  return {
+    title: `${skill} 스킬을 Eval 실패 로그로 고치기`,
+    body: body.slice(0, ISSUE_BODY_MAX_LENGTH),
+  };
 }

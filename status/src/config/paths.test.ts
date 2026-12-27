@@ -11,26 +11,37 @@ describe("getFilesPath", () => {
 
   it("브랜치 이름의 / 와 특수 문자를 감싼다", () => {
     expect(getFilesPath("claude/issue-27")).toBe("/files?branch=claude%2Fissue-27");
-    expect(new URLSearchParams(getFilesPath("a&b=c#d?e").split("?")[1]).get("branch")).toBe("a&b=c#d?e");
+    expect(new URLSearchParams(getFilesPath("a&b=c#d?e").split("?")[1]).get("branch")).toBe(
+      "a&b=c#d?e",
+    );
   });
 
   it("예전 이슈 「코드」 탭 주소의 값을 그대로 옮긴다", () => {
-    const moved = getFilesPath(getIssueBranch(27), "?path=src/cart.js&view=impact&lines=3-5&scope=all");
-    expect(moved).toBe("/files?branch=claude%2Fissue-27&path=src%2Fcart.js&view=impact&lines=3-5&scope=all");
+    const moved = getFilesPath(
+      getIssueBranch(27),
+      "?path=src/cart.js&view=impact&lines=3-5&scope=all",
+    );
+    expect(moved).toBe(
+      "/files?branch=claude%2Fissue-27&path=src%2Fcart.js&view=impact&lines=3-5&scope=all",
+    );
     const query = new URLSearchParams(moved.split("?")[1]);
     expect(findIssueNumber(query.get("branch") ?? "")).toBe(27);
     expect(query.get("path")).toBe("src/cart.js");
   });
 
   it("옮기는 주소에 섞여 온 branch 값은 버린다", () => {
-    expect(getFilesPath("claude/issue-27", "?branch=main&path=a")).toBe("/files?branch=claude%2Fissue-27&path=a");
+    expect(getFilesPath("claude/issue-27", "?branch=main&path=a")).toBe(
+      "/files?branch=claude%2Fissue-27&path=a",
+    );
     expect(getFilesPath(null, "?branch=evil")).toBe("/files");
   });
 });
 
 describe("getIssueCodePath", () => {
   it("예전 주소의 이슈 번호와 값을 옮긴다", () => {
-    expect(getIssueCodePath("27", "?path=a&lines=3-5")).toBe("/files?branch=claude%2Fissue-27&path=a&lines=3-5");
+    expect(getIssueCodePath("27", "?path=a&lines=3-5")).toBe(
+      "/files?branch=claude%2Fissue-27&path=a&lines=3-5",
+    );
   });
 
   it("번호가 이슈 번호 모양이 아니면 기본 코드로 간다", () => {

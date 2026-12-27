@@ -18,19 +18,27 @@ function hasDefaultNote(field: SettingField, saved: string): boolean {
   return field.kind === FieldKind.CHECKBOX || field.placeholder !== undefined || saved !== "";
 }
 
-export function makeSettingRows(fields: SettingField[], edited: SettingValues, saved: SettingValues, changes: SettingValues): SettingRow[] {
+export function makeSettingRows(
+  fields: SettingField[],
+  edited: SettingValues,
+  saved: SettingValues,
+  changes: SettingValues,
+): SettingRow[] {
   return fields.map((field): SettingRow => {
     const savedValue = saved[field.name] ?? "";
     return {
       field,
       value: edited[field.name] ?? savedValue,
       hasDefaultNote: hasDefaultNote(field, savedValue),
-      problem: field.name in changes ? field.check?.(changes[field.name]) ?? null : null,
+      problem: field.name in changes ? (field.check?.(changes[field.name]) ?? null) : null,
       isOpen: savedValue !== "" || field.name in edited,
     };
   });
 }
 
 export function getPlaceholder(field: SettingField): string | undefined {
-  return field.placeholder ?? (field.defaultValue === undefined ? undefined : `기본 ${field.defaultValue}`);
+  return (
+    field.placeholder ??
+    (field.defaultValue === undefined ? undefined : `기본 ${field.defaultValue}`)
+  );
 }

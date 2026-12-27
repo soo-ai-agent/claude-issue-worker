@@ -22,14 +22,16 @@ interface RepositoryRow {
 }
 
 function makeCandidates(rows: RepositoryRow[]): RepoCandidate[] {
-  return rows.filter((row) => isRepositoryName(row.full_name)).map((row): RepoCandidate => {
-    return {
-      fullName: row.full_name,
-      description: row.description ?? "",
-      isPrivate: row.private,
-      updatedAt: row.pushed_at ?? row.updated_at ?? "",
-    };
-  });
+  return rows
+    .filter((row) => isRepositoryName(row.full_name))
+    .map((row): RepoCandidate => {
+      return {
+        fullName: row.full_name,
+        description: row.description ?? "",
+        isPrivate: row.private,
+        updatedAt: row.pushed_at ?? row.updated_at ?? "",
+      };
+    });
 }
 
 function encodeOwner(owner: string): string {
@@ -42,7 +44,9 @@ function encodeOwner(owner: string): string {
 async function fetchRepoCandidates(owner: string): Promise<RepoCandidate[]> {
   const results = await Promise.allSettled([
     api.get<RepositoryRow[]>(`${GITHUB_API}/user/repos?sort=pushed&per_page=100`),
-    api.get<RepositoryRow[]>(`${GITHUB_API}/users/${encodeOwner(owner)}/repos?sort=pushed&per_page=100`),
+    api.get<RepositoryRow[]>(
+      `${GITHUB_API}/users/${encodeOwner(owner)}/repos?sort=pushed&per_page=100`,
+    ),
   ]);
   const rows = results.flatMap((result): RepositoryRow[] => {
     return result.status === "fulfilled" ? result.value : [];
@@ -56,13 +60,17 @@ async function fetchRepoCandidates(owner: string): Promise<RepoCandidate[]> {
 
 async function searchRepoCandidates(owner: string, term: string): Promise<RepoCandidate[]> {
   const query = encodeURIComponent(`${term} in:name user:${owner} fork:true`);
-  const found = await api.get<{ items: RepositoryRow[] }>(`${GITHUB_API}/search/repositories?q=${query}&per_page=20`);
+  const found = await api.get<{ items: RepositoryRow[] }>(
+    `${GITHUB_API}/search/repositories?q=${query}&per_page=20`,
+  );
   return makeCandidates(found.items);
 }
 
 async function fetchSkillsVersions(repo: string): Promise<SkillsVersions> {
   if (!isRepositoryName(repo)) {
-    throw new InputError(`스킬 저장소 이름이 잘못됐어요: ${repo}. 소유자/저장소 모양으로 적어 주세요.`);
+    throw new InputError(
+      `스킬 저장소 이름이 잘못됐어요: ${repo}. 소유자/저장소 모양으로 적어 주세요.`,
+    );
   }
   const url = `${GITHUB_API}/repos/${repo}`;
   const [branches, tags] = await Promise.all([

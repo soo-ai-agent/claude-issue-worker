@@ -17,7 +17,10 @@ export function findDraftInReply(reply: string): IssueDraft | null {
 }
 
 export function removeDraftFromReply(reply: string): string {
-  return reply.replace(DRAFT_BLOCK, "").replace(/\n{3,}/g, "\n\n").trim();
+  return reply
+    .replace(DRAFT_BLOCK, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 const CURRENT_DRAFT_START = "\n\n<current-issue>";

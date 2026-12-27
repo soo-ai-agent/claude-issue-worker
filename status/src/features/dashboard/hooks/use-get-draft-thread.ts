@@ -7,15 +7,32 @@ import { isAnsweringDraft } from "@/features/dashboard/utils/draft-run";
 import type { workspaceQueryKeys } from "@/lib/github/workspace";
 import type { Thread } from "@/types/thread";
 
-type DraftThreadQuery = Query<Thread | null, Error, Thread | null, ReturnType<typeof workspaceQueryKeys.thread>>;
+type DraftThreadQuery = Query<
+  Thread | null,
+  Error,
+  Thread | null,
+  ReturnType<typeof workspaceQueryKeys.thread>
+>;
 
-export function useGetDraftThread(threadId: string, isEnabled: boolean, isWaiting: boolean): UseQueryResult<Thread | null, Error> {
+export function useGetDraftThread(
+  threadId: string,
+  isEnabled: boolean,
+  isWaiting: boolean,
+): UseQueryResult<Thread | null, Error> {
   const runsQuery = useGetWorkspaceRuns();
 
   function getInterval(query: DraftThreadQuery): number {
-    const isAnswering = isAnsweringDraft(query.state.data?.turns ?? [], runsQuery.data ?? [], Date.now());
+    const isAnswering = isAnsweringDraft(
+      query.state.data?.turns ?? [],
+      runsQuery.data ?? [],
+      Date.now(),
+    );
     return isWaiting || isAnswering ? LIVE_INTERVAL_MS : RELOAD_INTERVAL_MS;
   }
 
-  return useQuery({ ...draftThreadOptions(threadId), refetchInterval: getInterval, enabled: isEnabled });
+  return useQuery({
+    ...draftThreadOptions(threadId),
+    refetchInterval: getInterval,
+    enabled: isEnabled,
+  });
 }

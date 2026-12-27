@@ -33,13 +33,19 @@ interface FileTextProps extends FileTextInput {
   renderRequestForm: (slot: CodeRequestSlot) => ReactNode;
 }
 
-export function FileText({jumpKey, readOnlyReason, renderRequestForm, ...input}: FileTextProps) {
+export function FileText({ jumpKey, readOnlyReason, renderRequestForm, ...input }: FileTextProps) {
   const view = useFileText(input);
   if (view.status === "pending") {
     return <QueryLoading />;
   }
   if (view.status === "missing") {
-    return <EmptyState compact title="이 파일을 찾지 못했어요." description="지워졌거나 이름이 바뀌었을 수 있어요. 파일 목록에서 다시 골라 주세요." />;
+    return (
+      <EmptyState
+        compact
+        title="이 파일을 찾지 못했어요."
+        description="지워졌거나 이름이 바뀌었을 수 있어요. 파일 목록에서 다시 골라 주세요."
+      />
+    );
   }
   if (view.status === "error") {
     return <QueryErrorNotice error={view.error} />;
@@ -65,9 +71,16 @@ export function FileText({jumpKey, readOnlyReason, renderRequestForm, ...input}:
         onAsk={view.ask}
         lineHistory={view.lineHistory}
       >
-        <FileNotes view={view} range={input.range} readOnlyReason={readOnlyReason} isIssue={input.detail !== null} />
+        <FileNotes
+          view={view}
+          range={input.range}
+          readOnlyReason={readOnlyReason}
+          isIssue={input.detail !== null}
+        />
       </CodeEditor>
-      {view.request === null ? null : <AskDialog onClose={view.request.onClose}>{renderRequestForm(view.request)}</AskDialog>}
+      {view.request === null ? null : (
+        <AskDialog onClose={view.request.onClose}>{renderRequestForm(view.request)}</AskDialog>
+      )}
     </Suspense>
   );
 }

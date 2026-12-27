@@ -26,7 +26,12 @@ function makeComparedLines(kind: ComparedLine["kind"], texts: string[]): Compare
   return texts.map((text): ComparedLine => ({ kind, text }));
 }
 
-function isAddingStep(farthestLeft: Int32Array, center: number, diagonal: number, editCount: number): boolean {
+function isAddingStep(
+  farthestLeft: Int32Array,
+  center: number,
+  diagonal: number,
+  editCount: number,
+): boolean {
   if (diagonal === -editCount) {
     return true;
   }
@@ -46,9 +51,15 @@ function findShortestEdit(left: string[], right: string[]): ComparedLine[] | nul
     steps.push(farthestLeft.slice(center - editCount - 1, center + editCount + 2));
     for (let diagonal = -editCount; diagonal <= editCount; diagonal += 2) {
       const isAdding = isAddingStep(farthestLeft, center, diagonal, editCount);
-      let leftIndex = isAdding ? farthestLeft[center + diagonal + 1] : farthestLeft[center + diagonal - 1] + 1;
+      let leftIndex = isAdding
+        ? farthestLeft[center + diagonal + 1]
+        : farthestLeft[center + diagonal - 1] + 1;
       let rightIndex = leftIndex - diagonal;
-      while (leftIndex < left.length && rightIndex < right.length && left[leftIndex] === right[rightIndex]) {
+      while (
+        leftIndex < left.length &&
+        rightIndex < right.length &&
+        left[leftIndex] === right[rightIndex]
+      ) {
         leftIndex += 1;
         rightIndex += 1;
       }
@@ -78,7 +89,11 @@ function makeLinesFromSteps(left: string[], right: string[], steps: Int32Array[]
       leftIndex -= 1;
       linesFromEnd.push({ kind: "ctx", text: left[leftIndex] });
     }
-    linesFromEnd.push(isAdding ? { kind: "add", text: right[previousRight] } : { kind: "del", text: left[previousLeft] });
+    linesFromEnd.push(
+      isAdding
+        ? { kind: "add", text: right[previousRight] }
+        : { kind: "del", text: left[previousLeft] },
+    );
     leftIndex = previousLeft;
     rightIndex = previousRight;
   }
@@ -96,7 +111,10 @@ function countSameStart(before: string[], after: string[]): number {
 
 function countSameEnd(before: string[], after: string[], maxCount: number): number {
   let count = 0;
-  while (count < maxCount && before[before.length - 1 - count] === after[after.length - 1 - count]) {
+  while (
+    count < maxCount &&
+    before[before.length - 1 - count] === after[after.length - 1 - count]
+  ) {
     count += 1;
   }
   return count;
@@ -104,12 +122,19 @@ function countSameEnd(before: string[], after: string[], maxCount: number): numb
 
 export function compareLines(before: string[], after: string[]): ComparedLine[] {
   const sameStartCount = countSameStart(before, after);
-  const sameEndCount = countSameEnd(before, after, Math.min(before.length, after.length) - sameStartCount);
+  const sameEndCount = countSameEnd(
+    before,
+    after,
+    Math.min(before.length, after.length) - sameStartCount,
+  );
   const left = before.slice(sameStartCount, before.length - sameEndCount);
   const right = after.slice(sameStartCount, after.length - sameEndCount);
   return [
     ...makeComparedLines("ctx", before.slice(0, sameStartCount)),
-    ...(findShortestEdit(left, right) ?? [...makeComparedLines("del", left), ...makeComparedLines("add", right)]),
+    ...(findShortestEdit(left, right) ?? [
+      ...makeComparedLines("del", left),
+      ...makeComparedLines("add", right),
+    ]),
     ...makeComparedLines("ctx", after.slice(after.length - sameEndCount)),
   ];
 }
@@ -140,10 +165,18 @@ function makeDiffRows(lines: ComparedLine[]): DiffRow[] {
   lines.forEach((line, index) => {
     const isPartStart = index === 0 || !isShown[index - 1];
     if (isShown[index] && isPartStart) {
-      rows.push({ kind: "hunk", text: `@@ 원본 ${oldLine}번째 줄 · 고친 뒤 ${newLine}번째 줄 @@`, line: null });
+      rows.push({
+        kind: "hunk",
+        text: `@@ 원본 ${oldLine}번째 줄 · 고친 뒤 ${newLine}번째 줄 @@`,
+        line: null,
+      });
     }
     if (isShown[index]) {
-      rows.push({ kind: line.kind, text: `${SIGN[line.kind]}${line.text}`, line: line.kind === "del" ? null : newLine });
+      rows.push({
+        kind: line.kind,
+        text: `${SIGN[line.kind]}${line.text}`,
+        line: line.kind === "del" ? null : newLine,
+      });
     }
     if (line.kind !== "add") {
       oldLine += 1;
@@ -157,5 +190,9 @@ function makeDiffRows(lines: ComparedLine[]): DiffRow[] {
 
 export function makeLineDiff(before: string, after: string): LineDiff {
   const lines = compareLines(splitDiffLines(before), splitDiffLines(after));
-  return { rows: makeDiffRows(lines), added: countLines(lines, "add"), removed: countLines(lines, "del") };
+  return {
+    rows: makeDiffRows(lines),
+    added: countLines(lines, "add"),
+    removed: countLines(lines, "del"),
+  };
 }

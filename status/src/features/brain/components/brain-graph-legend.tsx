@@ -1,7 +1,13 @@
 import { getFolderColor, getFolderLabel } from "@/features/brain/utils/graph-view";
 import styles from "./brain-graph.module.css";
 
-export function BrainGraphLegend({folders, hasGhosts}: { folders: string[]; hasGhosts: boolean }) {
+export function BrainGraphLegend({
+  folders,
+  hasGhosts,
+}: {
+  folders: string[];
+  hasGhosts: boolean;
+}) {
   return (
     <ul className={styles.legend} aria-label="색 범례">
       {folders.map((folder) => (
@@ -11,11 +17,11 @@ export function BrainGraphLegend({folders, hasGhosts}: { folders: string[]; hasG
         </li>
       ))}
       {hasGhosts && (
-          <li>
-            <span className={styles.swatch} data-ghost="true" />
-            아직 없는 노트
-          </li>
-        )}
+        <li>
+          <span className={styles.swatch} data-ghost="true" />
+          아직 없는 노트
+        </li>
+      )}
     </ul>
   );
 }

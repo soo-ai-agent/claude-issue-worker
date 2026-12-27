@@ -8,11 +8,17 @@ import { useGraphMove } from "@/features/brain/hooks/use-graph-move";
 import type { BrainGraph } from "@/features/brain/types/brain-graph";
 import styles from "./brain-graph.module.css";
 
-export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (path: string) => void }) {
+export function BrainGraphView({
+  graph,
+  onOpen,
+}: {
+  graph: BrainGraph;
+  onOpen: (path: string) => void;
+}) {
   const move = useGraphMove();
   const [activeId, setActiveId] = useState<string | null>(null);
   const layout = useBrainGraph(graph);
-  const activeIds = activeId === null ? null : layout.neighbours.get(activeId) ?? null;
+  const activeIds = activeId === null ? null : (layout.neighbours.get(activeId) ?? null);
 
   return (
     <div className={styles.wrap}>
@@ -32,7 +38,9 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
           onPointerUp={move.endDrag}
           onPointerCancel={move.endDrag}
         />
-        <g transform={`translate(${move.position.x} ${move.position.y}) scale(${move.position.scale})`}>
+        <g
+          transform={`translate(${move.position.x} ${move.position.y}) scale(${move.position.scale})`}
+        >
           {graph.edges.map((edge) => {
             const key = `${edge.source}\n${edge.target}`;
             const source = layout.points.get(edge.source);
@@ -75,9 +83,13 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
       </svg>
       <div className={styles.footer}>
         <BrainGraphLegend folders={layout.folders} hasGhosts={layout.hasGhosts} />
-        {move.isMoved
-          ? <Button onClick={move.reset}>처음 크기로</Button>
-          : <span className={styles.hint}>{layout.hasWheel ? "휠로 확대, 빈 곳을 끌어 옮겨요" : "빈 곳을 끌어 옮겨요"}</span>}
+        {move.isMoved ? (
+          <Button onClick={move.reset}>처음 크기로</Button>
+        ) : (
+          <span className={styles.hint}>
+            {layout.hasWheel ? "휠로 확대, 빈 곳을 끌어 옮겨요" : "빈 곳을 끌어 옮겨요"}
+          </span>
+        )}
       </div>
     </div>
   );

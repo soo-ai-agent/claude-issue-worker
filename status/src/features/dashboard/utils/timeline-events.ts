@@ -34,7 +34,7 @@ const MEANING_BY_LABEL: Record<string, LabelMeaning> = {
 const HEADING_MARK = /^#+\s*/;
 const COMMENT_TEXT_MAX_LENGTH = 80;
 
-const ACTOR_BY_COMMENT_START: ([string, Actor])[] = [
+const ACTOR_BY_COMMENT_START: [string, Actor][] = [
   ["📝", Actor.WORKER],
   ["📋", Actor.WORKER],
   ["🧭", Actor.WORKER],
@@ -59,7 +59,11 @@ function getFirstLine(text: string): string {
 function makeLabelEvents(records: IssueEvent[], number: number): TimelineEvent[] {
   const events: TimelineEvent[] = [];
   for (const record of records) {
-    if (record.event !== "labeled" || !("label" in record) || !(record.label.name in MEANING_BY_LABEL)) {
+    if (
+      record.event !== "labeled" ||
+      !("label" in record) ||
+      !(record.label.name in MEANING_BY_LABEL)
+    ) {
       continue;
     }
     const meaning = MEANING_BY_LABEL[record.label.name];
@@ -94,7 +98,11 @@ function makeCommentEvent(comment: Comment): TimelineEvent {
   };
 }
 
-function makeCommitEvent(commit: Commit, issueNumber: number, testRuns: WorkflowRun[]): TimelineEvent {
+function makeCommitEvent(
+  commit: Commit,
+  issueNumber: number,
+  testRuns: WorkflowRun[],
+): TimelineEvent {
   return {
     time: commit.commit.committer.date,
     numberText: `#${issueNumber}`,
@@ -151,8 +159,7 @@ export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEv
 }
 
 export function groupEventsByDay(events: TimelineEvent[]): TimelineDay[] {
-  const newestFirst = events.toSorted((left, right) =>
-    right.time.localeCompare(left.time));
+  const newestFirst = events.toSorted((left, right) => right.time.localeCompare(left.time));
   const eventsByDay = Map.groupBy(newestFirst, (event) => getDayText(event.time));
   const days: TimelineDay[] = [];
   for (const [day, dayEvents] of eventsByDay) {

@@ -17,7 +17,11 @@ export function SkillsUnavailable({ view }: { view: SkillsUnavailableView }) {
     <EmptyState
       title="공유 스킬 저장소가 필요해요."
       description={view.message}
-      action={<Link className="button" data-variant="primary" to={SKILLS_REPO_PATH}>저장소 연결하기</Link>}
+      action={
+        <Link className="button" data-variant="primary" to={SKILLS_REPO_PATH}>
+          저장소 연결하기
+        </Link>
+      }
     />
   );
 }

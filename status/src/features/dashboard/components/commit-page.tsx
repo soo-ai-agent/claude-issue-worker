@@ -41,27 +41,35 @@ export function CommitPage({ issueNumber, sha }: { issueNumber: number; sha: str
       {view.body === "" ? null : <p className={styles.body}>{view.body}</p>}
       {view.changes.isPending ? <QueryLoading /> : null}
       {view.changes.error === null ? null : <QueryErrorNotice error={view.changes.error} />}
-      {view.changes.files?.length === 0 ? <p className={styles.noPatch}>바뀐 파일이 없어요.</p> : null}
-      {hasFiles
-        ? (
-          <p className={styles.howTo}>
-            <CodeRequestGuide issue={view.detail.issue} />
-            {view.detail.issue.state === "open" ? " 지운 줄은 고를 수 없어요." : null}
-          </p>
-        )
-        : null}
+      {view.changes.files?.length === 0 ? (
+        <p className={styles.noPatch}>바뀐 파일이 없어요.</p>
+      ) : null}
+      {hasFiles ? (
+        <p className={styles.howTo}>
+          <CodeRequestGuide issue={view.detail.issue} />
+          {view.detail.issue.state === "open" ? " 지운 줄은 고를 수 없어요." : null}
+        </p>
+      ) : null}
       {view.changes.files?.map((file) => (
         <CommitFileCard
           key={file.filename}
           detail={view.detail}
           commit={view.commit}
           file={file}
-          range={pickedLines?.sha === sha && pickedLines.filename === file.filename ? pickedLines.range : null}
+          range={
+            pickedLines?.sha === sha && pickedLines.filename === file.filename
+              ? pickedLines.range
+              : null
+          }
           onRangeChange={changeRange}
         />
       ))}
       <nav className={styles.neighbors} aria-label="이전 커밋과 다음 커밋">
-        <CommitNeighborLink issueNumber={issueNumber} neighbor={view.previous} label="← 이전 커밋" />
+        <CommitNeighborLink
+          issueNumber={issueNumber}
+          neighbor={view.previous}
+          label="← 이전 커밋"
+        />
         <CommitNeighborLink issueNumber={issueNumber} neighbor={view.next} label="다음 커밋 →" />
       </nav>
     </article>

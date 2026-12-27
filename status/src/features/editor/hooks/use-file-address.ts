@@ -20,7 +20,8 @@ export function useFileAddress(): FileAddress {
   const branchParam = searchParams.get("branch");
 
   function open(path: string, view: CodeView, isAllEdited: boolean) {
-    const branchParams: Record<string, string> = branchParam === null ? {} : { branch: branchParam };
+    const branchParams: Record<string, string> =
+      branchParam === null ? {} : { branch: branchParam };
     setSearchParams({ ...branchParams, ...makeFileParams(path, null, view, isAllEdited) });
   }
 

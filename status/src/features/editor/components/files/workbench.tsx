@@ -23,7 +23,7 @@ interface WorkbenchProps {
   parts: FilesParts;
 }
 
-export function Workbench({branch, detail, parts}: WorkbenchProps) {
+export function Workbench({ branch, detail, parts }: WorkbenchProps) {
   const view = useWorkbench(branch, detail, parts);
   const fold = useListFold();
   const previewRef = useRef<HTMLElement>(null);
@@ -34,38 +34,68 @@ export function Workbench({branch, detail, parts}: WorkbenchProps) {
     return <QueryErrorNotice error={view.error} />;
   }
   if (view.status === "no-branch") {
-    return <EmptyState compact title="이 코드를 찾지 못했어요." description={<>저장소에 <code className="data">{branch}</code> 브랜치가 없어요. 아직 아무것도 올리지 않은 저장소일 수 있어요.</>} />;
+    return (
+      <EmptyState
+        compact
+        title="이 코드를 찾지 못했어요."
+        description={
+          <>
+            저장소에 <code className="data">{branch}</code> 브랜치가 없어요. 아직 아무것도 올리지
+            않은 저장소일 수 있어요.
+          </>
+        }
+      />
+    );
   }
   return (
     <>
       <SentRequests branch={view.address.branchParam} requests={view.requests} />
-      <WorkbenchIntro issueNumber={detail?.issue.number ?? null} codeRef={view.codeRef} isChangesCut={view.isChangesCut} />
-      {view.isTreeCut && <p className={styles.saveFailed} role="status">저장소가 커서 파일 목록의 일부만 보여요. 목록에 없는 파일은 GitHub 에서 열어 주세요.</p>}
+      <WorkbenchIntro
+        issueNumber={detail?.issue.number ?? null}
+        codeRef={view.codeRef}
+        isChangesCut={view.isChangesCut}
+      />
+      {view.isTreeCut && (
+        <p className={styles.saveFailed} role="status">
+          저장소가 커서 파일 목록의 일부만 보여요. 목록에 없는 파일은 GitHub 에서 열어 주세요.
+        </p>
+      )}
       {view.changesError === null ? null : <QueryErrorNotice error={view.changesError} />}
       {view.headError === null ? null : <QueryErrorNotice error={view.headError} />}
       {view.draftSet.isSaveFailed && (
-          <p className={styles.saveFailed} role="alert">
-            고친 내용을 이 브라우저에 저장하지 못했어요. 화면을 닫거나 새로 고치면 사라지니, 그 전에 커밋으로 올려 주세요.
-          </p>
-        )}
-      <CommitNoticeView branch={branch} notice={view.notice} focusOnShow={view.hasMoved} onDismiss={view.dismissNotice} />
-      {view.draftPaths.length === 0
-        ? null
-        : (
-          <CommitPanel
-            branch={branch}
-            issueNumber={detail?.issue.number ?? null}
-            codeRef={view.codeRef}
-            entries={view.entries}
-            drafts={view.draftSet.drafts}
-            setDrafts={view.draftSet.setDrafts}
-            block={view.block}
-            getHref={(path, isDiff) => getCodePath(view.address.branchParam, path, null, isDiff ? CodeView.DIFF : CodeView.CODE)}
-            impactHref={view.impactHref}
-            onCommitted={view.moveTo}
-            onLastDraftRemoved={() => previewRef.current?.focus()}
-          />
-        )}
+        <p className={styles.saveFailed} role="alert">
+          고친 내용을 이 브라우저에 저장하지 못했어요. 화면을 닫거나 새로 고치면 사라지니, 그 전에
+          커밋으로 올려 주세요.
+        </p>
+      )}
+      <CommitNoticeView
+        branch={branch}
+        notice={view.notice}
+        focusOnShow={view.hasMoved}
+        onDismiss={view.dismissNotice}
+      />
+      {view.draftPaths.length === 0 ? null : (
+        <CommitPanel
+          branch={branch}
+          issueNumber={detail?.issue.number ?? null}
+          codeRef={view.codeRef}
+          entries={view.entries}
+          drafts={view.draftSet.drafts}
+          setDrafts={view.draftSet.setDrafts}
+          block={view.block}
+          getHref={(path, isDiff) =>
+            getCodePath(
+              view.address.branchParam,
+              path,
+              null,
+              isDiff ? CodeView.DIFF : CodeView.CODE,
+            )
+          }
+          impactHref={view.impactHref}
+          onCommitted={view.moveTo}
+          onLastDraftRemoved={() => previewRef.current?.focus()}
+        />
+      )}
       <div className={styles.columns} data-list-folded={fold.isFolded ? "" : undefined}>
         <FileList
           entries={view.lists.shownEntries}
@@ -79,7 +109,13 @@ export function Workbench({branch, detail, parts}: WorkbenchProps) {
           onShowAll={view.setShowsAll}
           renderTree={parts.renderTree}
         />
-        <FilePreview sectionRef={previewRef} view={view} detail={detail} fold={fold} parts={parts} />
+        <FilePreview
+          sectionRef={previewRef}
+          view={view}
+          detail={detail}
+          fold={fold}
+          parts={parts}
+        />
       </div>
     </>
   );

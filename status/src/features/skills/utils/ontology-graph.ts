@@ -66,11 +66,20 @@ function makeTermTitle(term: Term): string {
     `${term.label} (${term.id})`,
     term.description,
     term.aliases.length === 0 ? "" : `다른 이름: ${term.aliases.join(", ")}`,
-  ].filter((line) => line !== "").join("\n");
+  ]
+    .filter((line) => line !== "")
+    .join("\n");
 }
 
 function makeTermNode(term: Term, isMatched: boolean): OntologyGraphNode {
-  return { id: makeTermNodeId(term.id), kind: NodeKind.TERM, label: term.label, title: makeTermTitle(term), isMatched, skill: null };
+  return {
+    id: makeTermNodeId(term.id),
+    kind: NodeKind.TERM,
+    label: term.label,
+    title: makeTermTitle(term),
+    isMatched,
+    skill: null,
+  };
 }
 
 function makeSkillNode(skill: SkillNode, isMatched: boolean): OntologyGraphNode {
@@ -83,17 +92,23 @@ function pickKnownIds(ids: string[], termIds: Set<string>): string[] {
   return [...new Set(ids)].filter((id) => termIds.has(id));
 }
 
-export function buildOntologyGraph(vocabulary: Vocabulary, skills: SkillNode[], projectTermIds: Set<string>, recommended: RecommendedSkill[], termsOnly: boolean): OntologyGraphData {
+export function buildOntologyGraph(
+  vocabulary: Vocabulary,
+  skills: SkillNode[],
+  projectTermIds: Set<string>,
+  recommended: RecommendedSkill[],
+  termsOnly: boolean,
+): OntologyGraphData {
   const termIds = new Set(vocabulary.terms.map((term) => term.id));
   const termNodes = vocabulary.terms.map((term) => makeTermNode(term, projectTermIds.has(term.id)));
-  const termEdges = vocabulary.terms.flatMap((term) => (
+  const termEdges = vocabulary.terms.flatMap((term) =>
     pickKnownIds(term.parentIds, termIds).map((parentId): OntologyGraphEdge => ({
       source: makeTermNodeId(term.id),
       target: makeTermNodeId(parentId),
       kind: EdgeKind.IS_A,
       isMatched: projectTermIds.has(term.id) && projectTermIds.has(parentId),
-    }))
-  ));
+    })),
+  );
   if (termsOnly) {
     return { nodes: termNodes, edges: termEdges };
   }
@@ -101,14 +116,14 @@ export function buildOntologyGraph(vocabulary: Vocabulary, skills: SkillNode[], 
   const recommendedKeys = new Set(recommended.map((item) => makeSkillKey(item.skill)));
   const isRecommended = (skill: SkillNode): boolean => recommendedKeys.has(makeSkillKey(skill));
   const skillNodes = skills.map((skill) => makeSkillNode(skill, isRecommended(skill)));
-  const skillEdges = skills.flatMap((skill) => (
+  const skillEdges = skills.flatMap((skill) =>
     pickKnownIds(skill.appliesTo, termIds).map((termId): OntologyGraphEdge => ({
       source: makeSkillNodeId(skill),
       target: makeTermNodeId(termId),
       kind: skill.hasAppliesTo ? EdgeKind.APPLIES_TO : EdgeKind.GROUP,
       isMatched: isRecommended(skill) && projectTermIds.has(termId),
-    }))
-  ));
+    })),
+  );
   return { nodes: [...termNodes, ...skillNodes], edges: [...termEdges, ...skillEdges] };
 }
 
@@ -127,7 +142,9 @@ interface TermRing {
 }
 
 function getRingRadius(skillCount: number): number {
-  return skillCount === 0 ? EMPTY_RING_RADIUS : Math.max(SMALLEST_RING_RADIUS, (skillCount * RING_SPACE_PER_SKILL) / (2 * Math.PI));
+  return skillCount === 0
+    ? EMPTY_RING_RADIUS
+    : Math.max(SMALLEST_RING_RADIUS, (skillCount * RING_SPACE_PER_SKILL) / (2 * Math.PI));
 }
 
 function makeTermRings(graph: OntologyGraphData): TermRing[] {
@@ -140,7 +157,9 @@ function makeTermRings(graph: OntologyGraphData): TermRing[] {
   }
   const terms = graph.nodes.filter((node) => node.kind === NodeKind.TERM);
   return terms.map((term): TermRing => {
-    const skillIds = [...firstTermBySkill.keys()].filter((skillId) => firstTermBySkill.get(skillId) === term.id);
+    const skillIds = [...firstTermBySkill.keys()].filter(
+      (skillId) => firstTermBySkill.get(skillId) === term.id,
+    );
     return {
       id: term.id,
       parentIds: parentEdges.filter((edge) => edge.source === term.id).map((edge) => edge.target),
@@ -187,7 +206,11 @@ interface WantedPlace {
   wantedX: number;
 }
 
-function placeTerms(rows: TermRing[][]): { points: Map<string, Point>; width: number; height: number } {
+function placeTerms(rows: TermRing[][]): {
+  points: Map<string, Point>;
+  width: number;
+  height: number;
+} {
   const points = new Map<string, Point>();
   let width = 2 * PADDING;
   let y = PADDING;
@@ -237,7 +260,10 @@ export function layoutOntology(graph: OntologyGraphData): OntologyLayout {
     labelY.set(ring.id, getLabelY(ring, center));
     ring.skillIds.forEach((skillId, index) => {
       const angle = getSkillAngle(ring, index);
-      points.set(skillId, { x: center.x + ring.radius * Math.cos(angle), y: center.y + ring.radius * Math.sin(angle) });
+      points.set(skillId, {
+        x: center.x + ring.radius * Math.cos(angle),
+        y: center.y + ring.radius * Math.sin(angle),
+      });
     });
   }
   return { points, labelY, width, height };

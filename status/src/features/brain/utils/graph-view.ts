@@ -50,7 +50,9 @@ function sortByLinkCount(nodes: GraphNode[]): GraphNode[] {
 }
 
 export function findHubId(graph: BrainGraph): string | null {
-  return sortByLinkCount(graph.nodes).find((node) => !node.isGhost && node.linkCount > 0)?.id ?? null;
+  return (
+    sortByLinkCount(graph.nodes).find((node) => !node.isGhost && node.linkCount > 0)?.id ?? null
+  );
 }
 
 function makeLabelBox(node: GraphNode, point: Point, fontSize: number): LabelBox {
@@ -63,7 +65,13 @@ function makeLabelBox(node: GraphNode, point: Point, fontSize: number): LabelBox
   };
 }
 
-export function pickLabelledIds(graph: BrainGraph, points: Map<string, Point>, hubId: string | null, normalSize: number, hubSize: number): Set<string> {
+export function pickLabelledIds(
+  graph: BrainGraph,
+  points: Map<string, Point>,
+  hubId: string | null,
+  normalSize: number,
+  hubSize: number,
+): Set<string> {
   const boxes: LabelBox[] = [];
   for (const node of sortByLinkCount(graph.nodes).slice(0, LABEL_COUNT)) {
     const point = points.get(node.id);

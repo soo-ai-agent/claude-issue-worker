@@ -11,7 +11,13 @@ export function useSkillsConnectionProvider(): SkillsConnection {
   const values = settingsQuery.data?.values;
   const source = useSkillsSource(values ?? NO_VALUES);
   const settings = useMemo(
-    () => makeLoaded(settingsQuery.isPending, settingsQuery.isLoadingError, settingsQuery.error, values),
+    () =>
+      makeLoaded(
+        settingsQuery.isPending,
+        settingsQuery.isLoadingError,
+        settingsQuery.error,
+        values,
+      ),
     [settingsQuery.isPending, settingsQuery.isLoadingError, settingsQuery.error, values],
   );
   return useMemo((): SkillsConnection => ({ settings, source }), [settings, source]);

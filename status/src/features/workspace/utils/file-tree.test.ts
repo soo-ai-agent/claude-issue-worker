@@ -13,7 +13,9 @@ const ENTRIES = [
 test("폴더를 먼저, 이름 순서로 나무를 만든다", () => {
   expect(buildTree(ENTRIES, "")).toEqual([
     {
-      name: "src", path: "src", children: [
+      name: "src",
+      path: "src",
+      children: [
         { name: "a", path: "src/a", children: [{ name: "x.ts", path: "src/a/x.ts" }] },
         { name: "b.ts", path: "src/b.ts" },
       ],

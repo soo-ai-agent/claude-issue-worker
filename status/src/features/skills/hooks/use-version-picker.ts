@@ -33,19 +33,20 @@ export interface VersionPickerView {
   problem: string | null;
 }
 
-const LISTED_KINDS: (VersionKind.BRANCH | VersionKind.TAG)[] = [VersionKind.BRANCH, VersionKind.TAG];
+const LISTED_KINDS: (VersionKind.BRANCH | VersionKind.TAG)[] = [
+  VersionKind.BRANCH,
+  VersionKind.TAG,
+];
 
 function isListed(choice: VersionChoice): boolean {
   return choice.kind === VersionKind.BRANCH || choice.kind === VersionKind.TAG;
 }
 
 function groupByKind(options: VersionOption[]): VersionOptionGroup[] {
-  return LISTED_KINDS
-    .map((kind): VersionOptionGroup => ({
-      kind,
-      options: options.filter((option) => option.choice.kind === kind),
-    }))
-    .filter((group) => group.options.length > 0);
+  return LISTED_KINDS.map((kind): VersionOptionGroup => ({
+    kind,
+    options: options.filter((option) => option.choice.kind === kind),
+  })).filter((group) => group.options.length > 0);
 }
 
 function getListStatus(versionsQuery: UseQueryResult<SkillsVersions, Error>): VersionListStatus {
@@ -55,7 +56,13 @@ function getListStatus(versionsQuery: UseQueryResult<SkillsVersions, Error>): Ve
   return versionsQuery.isError ? "error" : "success";
 }
 
-export function useVersionPicker(repo: string, defaultBranch: string, saved: string, value: string, onChange: (value: string) => void): VersionPickerView {
+export function useVersionPicker(
+  repo: string,
+  defaultBranch: string,
+  saved: string,
+  value: string,
+  onChange: (value: string) => void,
+): VersionPickerView {
   const [typed, setTyped] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const versionsQuery = useGetSkillsVersions(repo);
@@ -65,7 +72,10 @@ export function useVersionPicker(repo: string, defaultBranch: string, saved: str
   const isFollowingDefault = value === "" || value === defaultBranch;
 
   function makeOption(choice: VersionChoice): VersionOption {
-    return { choice, isChecked: choice.kind === VersionKind.DEFAULT ? isFollowingDefault : choice.value === value };
+    return {
+      choice,
+      isChecked: choice.kind === VersionKind.DEFAULT ? isFollowingDefault : choice.value === value,
+    };
   }
 
   function applyTyped() {

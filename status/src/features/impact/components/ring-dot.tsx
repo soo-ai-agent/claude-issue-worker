@@ -11,14 +11,29 @@ interface RingDotMarkProps {
   href: string | null;
 }
 
-export function RingDotMark({dot, hasLabel, href}: RingDotMarkProps) {
+export function RingDotMark({ dot, hasLabel, href }: RingDotMarkProps) {
   const mark = (
     <>
       <title>{makeDotTitle(dot)}</title>
       <circle className={styles.hit} cx={dot.x} cy={dot.y} r={DOT_RADIUS + 6} />
       <RingShape dot={dot} />
-      {(hasLabel || dot.hop === 0) && <text className={styles.label} data-start={dot.hop === 0 ? "" : undefined} x={dot.x} y={dot.y + DOT_RADIUS + 16}>{getFileName(dot.path)}</text>}
+      {(hasLabel || dot.hop === 0) && (
+        <text
+          className={styles.label}
+          data-start={dot.hop === 0 ? "" : undefined}
+          x={dot.x}
+          y={dot.y + DOT_RADIUS + 16}
+        >
+          {getFileName(dot.path)}
+        </text>
+      )}
     </>
   );
-  return href === null ? <g className={styles.dot}>{mark}</g> : <a className={styles.dot} href={href} tabIndex={-1}>{mark}</a>;
+  return href === null ? (
+    <g className={styles.dot}>{mark}</g>
+  ) : (
+    <a className={styles.dot} href={href} tabIndex={-1}>
+      {mark}
+    </a>
+  );
 }

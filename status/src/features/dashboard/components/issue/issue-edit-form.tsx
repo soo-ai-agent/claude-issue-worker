@@ -23,22 +23,18 @@ export function IssueEditForm({ issue }: { issue: Issue }) {
 
   return (
     <Section card={false} divided title="이슈 고치기">
-      {isClosed
-        ? (
-          <p className={noteStyles.note} role="note">
-            닫힌 이슈라 고쳐도 Claude 가 다시 일하지 않아요.
-            더 할 일이 있으면 <Link to={NEW_ISSUE_PATH}>새 이슈</Link>로 맡겨 주세요.
-          </p>
-        )
-        : null}
-      {!isClosed && isSentToClaude
-        ? (
-          <p className={noteStyles.note} role="note">
-            이미 Claude 에게 넘긴 이슈라 본문을 고쳐도 다시 착수하지 않아요.
-            답이나 바뀐 점은 <Link to={getIssuePath(issue.number, "overview")}>개요</Link>의 코멘트 칸에 남겨 주세요.
-          </p>
-        )
-        : null}
+      {isClosed ? (
+        <p className={noteStyles.note} role="note">
+          닫힌 이슈라 고쳐도 Claude 가 다시 일하지 않아요. 더 할 일이 있으면{" "}
+          <Link to={NEW_ISSUE_PATH}>새 이슈</Link>로 맡겨 주세요.
+        </p>
+      ) : null}
+      {!isClosed && isSentToClaude ? (
+        <p className={noteStyles.note} role="note">
+          이미 Claude 에게 넘긴 이슈라 본문을 고쳐도 다시 착수하지 않아요. 답이나 바뀐 점은{" "}
+          <Link to={getIssuePath(issue.number, "overview")}>개요</Link>의 코멘트 칸에 남겨 주세요.
+        </p>
+      ) : null}
       <form className={styles.form} onSubmit={form.submit}>
         <label className={styles.field}>
           제목
@@ -46,11 +42,19 @@ export function IssueEditForm({ issue }: { issue: Issue }) {
         </label>
         <div className={styles.field}>
           <span>본문</span>
-          <MarkdownEditor label="본문" value={form.body} onChange={form.changeBody} preview="live" height={420} />
+          <MarkdownEditor
+            label="본문"
+            value={form.body}
+            onChange={form.changeBody}
+            preview="live"
+            height={420}
+          />
         </div>
         {form.saveError === null ? null : <QueryErrorNotice error={form.saveError} />}
         <div className={styles.actions}>
-          <Link className="button" to={getIssuePath(issue.number, "body")}>취소</Link>
+          <Link className="button" to={getIssuePath(issue.number, "body")}>
+            취소
+          </Link>
           <Button type="submit" data-variant="primary" disabled={form.isSaving}>
             {form.isSaving ? "저장 중…" : "저장"}
           </Button>

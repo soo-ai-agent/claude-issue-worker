@@ -3,7 +3,16 @@ import { queryOptions } from "@tanstack/react-query";
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { ApiError, getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
-import { RAW_MEDIA_TYPE, getContentsPath, fetchLiveFolder, fetchLiveTextFile, fetchRawText, fetchTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
+import {
+  RAW_MEDIA_TYPE,
+  getContentsPath,
+  fetchLiveFolder,
+  fetchLiveTextFile,
+  fetchRawText,
+  fetchTextFile,
+  saveTextFile,
+  type TextFile,
+} from "@/lib/github/contents";
 import type { ChangedFile } from "@/types/changed-file";
 import type { CodeTree } from "@/types/code-tree";
 import type { Message } from "@/types/message";
@@ -22,12 +31,16 @@ const WORKFLOW_PATH = "/actions/workflows/claude-workspace.yml";
 export const workspaceQueryKeys = {
   list: ["workspaces"] as const,
   threads: (name: string): ["workspace-threads", string] => ["workspace-threads", name] as const,
-  thread: (name: string, id: string): ["workspace-thread", string, string] => ["workspace-thread", name, id] as const,
+  thread: (name: string, id: string): ["workspace-thread", string, string] =>
+    ["workspace-thread", name, id] as const,
   runs: ["workspace-runs"] as const,
   tree: (branch: string): ["workspace-tree", string] => ["workspace-tree", branch] as const,
-  file: (branch: string, path: string): ["workspace-file", string, string] => ["workspace-file", branch, path] as const,
-  changes: (branch: string): ["workspace-changes", string] => ["workspace-changes", branch] as const,
-  fullLog: (name: string, threadId: string, run: number) => ["workspace-full-log", name, threadId, run] as const,
+  file: (branch: string, path: string): ["workspace-file", string, string] =>
+    ["workspace-file", branch, path] as const,
+  changes: (branch: string): ["workspace-changes", string] =>
+    ["workspace-changes", branch] as const,
+  fullLog: (name: string, threadId: string, run: number) =>
+    ["workspace-full-log", name, threadId, run] as const,
 };
 
 function readWorkspaces(file: TextFile | null): Workspace[] {
@@ -48,9 +61,14 @@ async function createLogBranch(text: string) {
     tree: [{ path: WORKSPACES_PATH, mode: "100644", type: "blob", content: text }],
   });
   const commit = await api.post<{ sha: string }>("/git/commits", {
-    message: "chore:대화로 작업 기록 브랜치 만들기", tree: tree.sha, parents: [],
+    message: "chore:대화로 작업 기록 브랜치 만들기",
+    tree: tree.sha,
+    parents: [],
   });
-  await api.post<unknown>("/git/refs", { ref: `refs/heads/${WORKSPACE_LOG_BRANCH}`, sha: commit.sha });
+  await api.post<unknown>("/git/refs", {
+    ref: `refs/heads/${WORKSPACE_LOG_BRANCH}`,
+    sha: commit.sha,
+  });
 }
 
 async function saveWorkspaces(change: (list: Workspace[]) => Workspace[]) {
@@ -130,7 +148,11 @@ export async function deleteThread(name: string, id: string) {
   if (file === null) {
     return;
   }
-  await api.delete(getContentsPath(path, null), { message: "chore:대화 기록 지우기", sha: file.sha, branch: WORKSPACE_LOG_BRANCH });
+  await api.delete(getContentsPath(path, null), {
+    message: "chore:대화 기록 지우기",
+    sha: file.sha,
+    branch: WORKSPACE_LOG_BRANCH,
+  });
 }
 
 export async function fetchThreads(name: string): Promise<Thread[]> {
@@ -140,7 +162,10 @@ export async function fetchThreads(name: string): Promise<Thread[]> {
 }
 
 async function fetchWorkspaceRuns(): Promise<WorkflowRun[]> {
-  const list = await getOrNull(api.get<WorkflowRunList>(`${WORKFLOW_PATH}/runs?per_page=30`), [404]);
+  const list = await getOrNull(
+    api.get<WorkflowRunList>(`${WORKFLOW_PATH}/runs?per_page=30`),
+    [404],
+  );
   return list === null ? [] : list.workflow_runs;
 }
 
@@ -168,7 +193,9 @@ export function fetchTreeAt(ref: string): Promise<CodeTree> {
 }
 
 async function fetchBranchTree(branch: string): Promise<CodeTree> {
-  const head = await api.get<{ commit: { commit: { tree: { sha: string } } } }>(`/branches/${encodeURIComponent(branch)}`);
+  const head = await api.get<{ commit: { commit: { tree: { sha: string } } } }>(
+    `/branches/${encodeURIComponent(branch)}`,
+  );
   return fetchTreeAt(head.commit.commit.tree.sha);
 }
 
@@ -179,15 +206,18 @@ async function fetchTreeEntries(branch: string): Promise<TreeEntry[]> {
 
 export function fetchFileView(branch: string, path: string): Promise<string> {
   const isMarkdown = /\.(md|markdown)$/i.test(path);
-  return api.getText(getContentsPath(path, branch), isMarkdown ? "application/vnd.github.html" : RAW_MEDIA_TYPE);
+  return api.getText(
+    getContentsPath(path, branch),
+    isMarkdown ? "application/vnd.github.html" : RAW_MEDIA_TYPE,
+  );
 }
 
 // GitHub 의 compare 는 기준 브랜치가 없거나 공통 조상이 없어도 404 를 낸다
 export async function fetchChanges(base: string, branch: string): Promise<ChangedFile[] | null> {
   try {
     const comparison = await api.get<{ files?: ChangedFile[] }>(
-          `/compare/${encodeURIComponent(base)}...${encodeURIComponent(branch)}`,
-        );
+      `/compare/${encodeURIComponent(base)}...${encodeURIComponent(branch)}`,
+    );
     return comparison.files ?? [];
   } catch (error) {
     if (error instanceof ApiError && error.status === 404 && !(await hasBranch(branch))) {
@@ -198,7 +228,10 @@ export async function fetchChanges(base: string, branch: string): Promise<Change
 }
 
 function fetchFullLog(name: string, threadId: string, run: number): Promise<string | null> {
-  return getOrNull(fetchRawText(`logs/${name}/${threadId}/${run}.jsonl`, WORKSPACE_LOG_BRANCH), [404]);
+  return getOrNull(
+    fetchRawText(`logs/${name}/${threadId}/${run}.jsonl`, WORKSPACE_LOG_BRANCH),
+    [404],
+  );
 }
 
 export function workspacesOptions() {
@@ -206,15 +239,25 @@ export function workspacesOptions() {
 }
 
 export function workspaceRunsOptions() {
-  return queryOptions({ queryKey: workspaceQueryKeys.runs, queryFn: fetchWorkspaceRuns, refetchInterval: RELOAD_INTERVAL_MS });
+  return queryOptions({
+    queryKey: workspaceQueryKeys.runs,
+    queryFn: fetchWorkspaceRuns,
+    refetchInterval: RELOAD_INTERVAL_MS,
+  });
 }
 
 export function threadsOptions(name: string) {
-  return queryOptions({ queryKey: workspaceQueryKeys.threads(name), queryFn: () => fetchThreads(name) });
+  return queryOptions({
+    queryKey: workspaceQueryKeys.threads(name),
+    queryFn: () => fetchThreads(name),
+  });
 }
 
 export function treeOptions(branch: string) {
-  return queryOptions({ queryKey: workspaceQueryKeys.tree(branch), queryFn: () => fetchTreeEntries(branch) });
+  return queryOptions({
+    queryKey: workspaceQueryKeys.tree(branch),
+    queryFn: () => fetchTreeEntries(branch),
+  });
 }
 
 export function fileTextOptions(branch: string, path: string | null) {

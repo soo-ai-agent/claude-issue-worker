@@ -7,21 +7,21 @@ export function MarkdownFile({ text }: { text: string }) {
   const parts = splitFrontmatter(text);
   return (
     <div className={styles.file}>
-      {parts.properties.length === 0
-        ? null
-        : (
-          <dl className={styles.properties} aria-label="머리말">
-            {parts.properties.map(([key, value]) => (
-              <div key={key} className={styles.property}>
-                <dt>{key}</dt>
-                <dd>{value === "" ? <NoValue /> : <MarkdownView inline text={value} />}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      {parts.body.trim() === ""
-        ? <p className={styles.blank}>본문이 비어 있어요.</p>
-        : <MarkdownView text={parts.body} />}
+      {parts.properties.length === 0 ? null : (
+        <dl className={styles.properties} aria-label="머리말">
+          {parts.properties.map(([key, value]) => (
+            <div key={key} className={styles.property}>
+              <dt>{key}</dt>
+              <dd>{value === "" ? <NoValue /> : <MarkdownView inline text={value} />}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {parts.body.trim() === "" ? (
+        <p className={styles.blank}>본문이 비어 있어요.</p>
+      ) : (
+        <MarkdownView text={parts.body} />
+      )}
     </div>
   );
 }

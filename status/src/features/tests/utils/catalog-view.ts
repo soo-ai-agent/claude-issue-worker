@@ -1,6 +1,12 @@
 import type { CatalogGroup } from "@/features/tests/types/catalog-group";
 import type { UnmatchedStep } from "@/features/tests/types/unmatched-step";
-import { type CatalogFile, type CatalogTest, type ReportStep, TestKind, splitSteps } from "@/features/tests/utils/test-catalog";
+import {
+  type CatalogFile,
+  type CatalogTest,
+  type ReportStep,
+  TestKind,
+  splitSteps,
+} from "@/features/tests/utils/test-catalog";
 
 const KIND_TITLE: Record<TestKind, string> = {
   [TestKind.SCREEN]: "화면 테스트",

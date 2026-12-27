@@ -13,7 +13,9 @@ export function useTextPreview(branch: string, path: string): TextPreviewView {
     return { status: "pending" };
   }
   if (textQuery.isLoadingError) {
-    return isNotFound(textQuery.error) ? { status: "missing" } : { status: "error", error: textQuery.error };
+    return isNotFound(textQuery.error)
+      ? { status: "missing" }
+      : { status: "error", error: textQuery.error };
   }
   return { status: "success", text: textQuery.data };
 }

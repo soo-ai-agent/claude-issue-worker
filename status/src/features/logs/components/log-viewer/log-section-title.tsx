@@ -9,7 +9,9 @@ export function LogSectionTitle({ section }: { section: LogSection }) {
       {title.stage === null ? null : <span className={styles.stage}>{title.stage} 단계</span>}
       <span className={styles.sectionTitle}>{title.title}</span>
       <span className={styles.sectionCount}>{section.lines.length}줄</span>
-      {title.errorCount === 0 ? null : <span className={styles.sectionErrors}>오류 {title.errorCount}</span>}
+      {title.errorCount === 0 ? null : (
+        <span className={styles.sectionErrors}>오류 {title.errorCount}</span>
+      )}
     </summary>
   );
 }

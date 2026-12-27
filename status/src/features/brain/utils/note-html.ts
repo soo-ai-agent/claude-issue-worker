@@ -22,7 +22,12 @@ function findWikilinkTexts(page: Document): Text[] {
   return texts;
 }
 
-function makeWikilink(page: Document, label: string, path: string | null, classes: NoteHtmlClasses): HTMLElement {
+function makeWikilink(
+  page: Document,
+  label: string,
+  path: string | null,
+  classes: NoteHtmlClasses,
+): HTMLElement {
   if (path === null) {
     const ghost = page.createElement("span");
     ghost.textContent = label;
@@ -39,16 +44,26 @@ function makeWikilink(page: Document, label: string, path: string | null, classe
 }
 
 // 노트에 쓴 태그가 실행되지 않게, HTML 로 끼워 넣지 않고 글자 노드만 나눠 바꾼다
-function changeWikilinksToLinks(page: Document, findNotePath: (name: string) => string | null, classes: NoteHtmlClasses) {
+function changeWikilinksToLinks(
+  page: Document,
+  findNotePath: (name: string) => string | null,
+  classes: NoteHtmlClasses,
+) {
   for (const text of findWikilinkTexts(page)) {
-    const nodes = splitWikilinks(text.data).map((part) => (
-      part.kind === LinkPartKind.TEXT ? part.text : makeWikilink(page, part.label, findNotePath(part.target), classes)
-    ));
+    const nodes = splitWikilinks(text.data).map((part) =>
+      part.kind === LinkPartKind.TEXT
+        ? part.text
+        : makeWikilink(page, part.label, findNotePath(part.target), classes),
+    );
     text.replaceWith(...nodes);
   }
 }
 
-function makeCalloutTitle(page: Document, callout: Callout, className: string): HTMLParagraphElement {
+function makeCalloutTitle(
+  page: Document,
+  callout: Callout,
+  className: string,
+): HTMLParagraphElement {
   const title = page.createElement("p");
   title.className = className;
   const label = page.createElement("strong");
@@ -84,23 +99,42 @@ function changeQuoteToCallout(page: Document, quote: Element, classes: NoteHtmlC
 
 function removePropertiesAndTitle(page: Document, title: string, hasProperties: boolean) {
   const body = page.body.querySelector("article") ?? page.body;
-  page.body.querySelectorAll("table[data-table-type='yaml-metadata']").forEach((table) => table.remove());
+  page.body
+    .querySelectorAll("table[data-table-type='yaml-metadata']")
+    .forEach((table) => table.remove());
   // GitHub 은 앞머리를 머리줄(thead) 없는 표로 맨 앞에 그린다
   const first = body.firstElementChild;
-  if (hasProperties && first !== null && first.matches("markdown-accessiblity-table, table") && first.querySelector("thead") === null) {
+  if (
+    hasProperties &&
+    first !== null &&
+    first.matches("markdown-accessiblity-table, table") &&
+    first.querySelector("thead") === null
+  ) {
     first.remove();
   }
   const heading = body.firstElementChild;
-  if (heading !== null && heading.matches(".markdown-heading, h1") && heading.textContent?.trim() === title) {
+  if (
+    heading !== null &&
+    heading.matches(".markdown-heading, h1") &&
+    heading.textContent?.trim() === title
+  ) {
     heading.remove();
   }
 }
 
-export function makeNoteHtml(html: string, title: string, hasProperties: boolean, findNotePath: (name: string) => string | null, classes: NoteHtmlClasses): string {
+export function makeNoteHtml(
+  html: string,
+  title: string,
+  hasProperties: boolean,
+  findNotePath: (name: string) => string | null,
+  classes: NoteHtmlClasses,
+): string {
   // body 를 먼저 열지 않으면 HTML 맨 앞의 style 이나 meta 가 head 로 옮겨져 사라진다
   const page = new DOMParser().parseFromString(`<!doctype html><body>${html}`, "text/html");
   removePropertiesAndTitle(page, title, hasProperties);
-  page.body.querySelectorAll("blockquote").forEach((quote) => changeQuoteToCallout(page, quote, classes));
+  page.body
+    .querySelectorAll("blockquote")
+    .forEach((quote) => changeQuoteToCallout(page, quote, classes));
   changeWikilinksToLinks(page, findNotePath, classes);
   return page.body.innerHTML;
 }

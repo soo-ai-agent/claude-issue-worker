@@ -12,11 +12,23 @@ export function RunningTest({ row, now }: { row: TestRow; now: number }) {
   return (
     <li className={styles.runningLine}>
       <StatusBadge tone={status.tone} label={status.label} />
-      {row.pr === null
-        ? <span className="data">{row.run.display_title}</span>
-        : <a href={`https://github.com/${REPOSITORY}/pull/${row.pr}`} target="_blank" rel="noopener noreferrer">PR #{row.pr}</a>}
-      <span className={styles.muted}><span className="data-muted">{makeDurationText(row.run, now)}</span>째</span>
-      <a href={jobUrl ?? row.run.html_url} target="_blank" rel="noopener noreferrer">실시간 로그 보기(새 탭)</a>
+      {row.pr === null ? (
+        <span className="data">{row.run.display_title}</span>
+      ) : (
+        <a
+          href={`https://github.com/${REPOSITORY}/pull/${row.pr}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          PR #{row.pr}
+        </a>
+      )}
+      <span className={styles.muted}>
+        <span className="data-muted">{makeDurationText(row.run, now)}</span>째
+      </span>
+      <a href={jobUrl ?? row.run.html_url} target="_blank" rel="noopener noreferrer">
+        실시간 로그 보기(새 탭)
+      </a>
     </li>
   );
 }

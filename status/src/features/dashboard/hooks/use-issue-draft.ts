@@ -30,5 +30,11 @@ export function useIssueDraft(): IssueDraftView {
     setSearchParams({});
   }
 
-  return { threadId, isThreadInUrl: urlThreadId !== null, saveThreadToUrl, openThread, startThread };
+  return {
+    threadId,
+    isThreadInUrl: urlThreadId !== null,
+    saveThreadToUrl,
+    openThread,
+    startThread,
+  };
 }

@@ -9,7 +9,10 @@ import type { LogFile } from "@/types/log-file";
 
 const CREATED_PULL_BRANCH_PATTERN = /^PR #([1-9]\d{0,8}) 생성됨 \((\S+) →/m;
 
-export function makeIssueFinder(pullRequests: PullRequest[], repository: string = REPOSITORY): IssueOfPull {
+export function makeIssueFinder(
+  pullRequests: PullRequest[],
+  repository: string = REPOSITORY,
+): IssueOfPull {
   return (pullNumber) => {
     const found = pullRequests.find((pullRequest) => pullRequest.number === pullNumber) ?? null;
     // 포크의 브랜치 이름은 남이 마음대로 지을 수 있어 이 저장소의 브랜치만 믿는다
@@ -33,7 +36,10 @@ export function findCreatedPull(text: string): CreatedPull | null {
 }
 
 // 로그 글에는 다른 PR 이야기가 섞일 수 있어 머리말의 이슈와 번호가 같을 때만 믿는다
-export function makePullIssueMap(files: LogFile[], getText: (file: LogFile) => string): Map<number, number> {
+export function makePullIssueMap(
+  files: LogFile[],
+  getText: (file: LogFile) => string,
+): Map<number, number> {
   const issueByPull = new Map<number, number>();
   for (const file of files.filter((found) => found.role === RoleKey.WORK)) {
     const text = getText(file);
@@ -45,9 +51,15 @@ export function makePullIssueMap(files: LogFile[], getText: (file: LogFile) => s
   return issueByPull;
 }
 
-export function findBaseIssue(header: LogHeader | null, target: LogRowTarget | null, findIssueOfPull: IssueOfPull): number | null {
+export function findBaseIssue(
+  header: LogHeader | null,
+  target: LogRowTarget | null,
+  findIssueOfPull: IssueOfPull,
+): number | null {
   if (target === null || target.kind === "workspace") {
     return null;
   }
-  return target.kind === "issue" ? target.number : findIssueOfPull(target.number) ?? header?.issue ?? null;
+  return target.kind === "issue"
+    ? target.number
+    : (findIssueOfPull(target.number) ?? header?.issue ?? null);
 }

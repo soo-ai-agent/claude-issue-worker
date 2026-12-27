@@ -14,7 +14,9 @@ export function useIssueWorkbench(issueNumber: number): IssueWorkbenchView {
     return { status: "pending" };
   }
   if (detailQuery.isLoadingError) {
-    return isNotFound(detailQuery.error) ? { status: "missing" } : { status: "error", error: detailQuery.error };
+    return isNotFound(detailQuery.error)
+      ? { status: "missing" }
+      : { status: "error", error: detailQuery.error };
   }
   return { status: "success", detail: detailQuery.data };
 }

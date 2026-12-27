@@ -10,14 +10,14 @@ export type IssueListView =
   | { status: "pending" }
   | { status: "error"; error: Error }
   | {
-    status: "success";
-    isRefetchError: boolean;
-    rows: IssueRowView[];
-    loosePullRequests: PullRequest[];
-    isClosing: boolean;
-    closeError: Error | null;
-    closeIssue: (issueNumber: number, onSettled: () => void) => void;
-  };
+      status: "success";
+      isRefetchError: boolean;
+      rows: IssueRowView[];
+      loosePullRequests: PullRequest[];
+      isClosing: boolean;
+      closeError: Error | null;
+      closeIssue: (issueNumber: number, onSettled: () => void) => void;
+    };
 
 export function useIssueList(): IssueListView {
   const boardQuery = useGetBoard();
@@ -39,7 +39,9 @@ export function useIssueList(): IssueListView {
   return {
     status: "success",
     isRefetchError: boardQuery.isRefetchError,
-    rows: cards.map((card) => makeIssueRow(card, personGuides.get(card.issue.number)?.guide ?? null)),
+    rows: cards.map((card) =>
+      makeIssueRow(card, personGuides.get(card.issue.number)?.guide ?? null),
+    ),
     loosePullRequests: getPullRequestsWithoutCard(boardQuery.data.pullRequests, cards),
     isClosing: closing.isPending,
     closeError: closing.error,

@@ -12,9 +12,15 @@ export function CatalogGroupSection({ group }: { group: CatalogGroup }) {
       title={group.heading}
       description={group.hint ?? undefined}
       card={false}
-      actions={group.hasCaptureLink ? <Link to={`${TESTS_PATH}/captures`}>캡처 보기</Link> : undefined}
+      actions={
+        group.hasCaptureLink ? <Link to={`${TESTS_PATH}/captures`}>캡처 보기</Link> : undefined
+      }
     >
-      <div className={styles.files}>{group.files.map((file) => <CatalogFileCard key={file.path} file={file} />)}</div>
+      <div className={styles.files}>
+        {group.files.map((file) => (
+          <CatalogFileCard key={file.path} file={file} />
+        ))}
+      </div>
     </Section>
   );
 }

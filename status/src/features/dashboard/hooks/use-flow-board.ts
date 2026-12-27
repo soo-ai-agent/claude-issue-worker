@@ -13,7 +13,11 @@ export type FlowBoardView =
 
 function makeColumn(stage: Stage, cards: IssueCard[]): FlowColumnView {
   const stageCards = cards.filter((card) => card.state.stage === stage);
-  return { stage, totalCount: stageCards.length, cards: stage === Stage.CLOSED ? stageCards.slice(0, RECENT_CLOSED_COUNT) : stageCards };
+  return {
+    stage,
+    totalCount: stageCards.length,
+    cards: stage === Stage.CLOSED ? stageCards.slice(0, RECENT_CLOSED_COUNT) : stageCards,
+  };
 }
 
 export function useFlowBoard(): FlowBoardView {

@@ -27,7 +27,11 @@ export function TestReports({ makeTitle }: { makeTitle: (line: string) => string
     return (
       <EmptyState
         title="아직 테스터가 남긴 결과 보고가 없어요."
-        action={<Link className="button" to={TESTS_PATH}>PR 테스트하러 가기</Link>}
+        action={
+          <Link className="button" to={TESTS_PATH}>
+            PR 테스트하러 가기
+          </Link>
+        }
       />
     );
   }
@@ -35,7 +39,13 @@ export function TestReports({ makeTitle }: { makeTitle: (line: string) => string
     <div className={styles.page}>
       <PrPicker prs={view.prs} picked={view.picked} onPick={view.pick} />
       <p className={styles.muted}>
-        <a href={`https://github.com/${REPOSITORY}/pull/${view.picked}`} target="_blank" rel="noopener noreferrer">GitHub 에서 PR 보기(새 탭)</a>
+        <a
+          href={`https://github.com/${REPOSITORY}/pull/${view.picked}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub 에서 PR 보기(새 탭)
+        </a>
       </p>
       <CommandLog pr={view.picked} />
       <ul className={styles.list}>

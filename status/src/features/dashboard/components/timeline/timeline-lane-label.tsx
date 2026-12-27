@@ -11,7 +11,9 @@ export function TimelineLaneLabel({ lane }: { lane: TimelineLane }) {
     return (
       <span className={styles.label}>
         <span className={styles.key}>{getLaneName(lane)}</span>
-        <span className={styles.lastText} title={lastEvent.text}>{lastEvent.text}</span>
+        <span className={styles.lastText} title={lastEvent.text}>
+          {lastEvent.text}
+        </span>
       </span>
     );
   }

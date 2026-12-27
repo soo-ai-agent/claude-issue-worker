@@ -12,12 +12,20 @@ export function LabelDictionary() {
       <div className={tableStyles.scroll}>
         <table className={`${tableStyles.table} ${styles.labelTable}`}>
           <thead>
-            <tr><th>라벨</th><th>어디에</th><th>누가 붙이나</th><th>뜻</th><th>사람이 할 일</th></tr>
+            <tr>
+              <th>라벨</th>
+              <th>어디에</th>
+              <th>누가 붙이나</th>
+              <th>뜻</th>
+              <th>사람이 할 일</th>
+            </tr>
           </thead>
           <tbody>
             {LABEL_INFOS.map((info) => (
               <tr key={info.label}>
-                <td><StatusBadge tone={TONE_BY_LABEL[info.label]} label={info.label} /></td>
+                <td>
+                  <StatusBadge tone={TONE_BY_LABEL[info.label]} label={info.label} />
+                </td>
                 <td>{info.where}</td>
                 <td>{info.addedBy}</td>
                 <td>{info.meaning}</td>

@@ -9,7 +9,11 @@ import type { WorkflowRun } from "@/types/github/workflow-run";
 // 실행 이름과 기록 폴더 경로에 그대로 들어가므로 다른 글자를 받지 않는다
 const NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
-export function findWorkspaceProblem(workspace: Workspace, defaultBranch: string, baseBranch: string): string | null {
+export function findWorkspaceProblem(
+  workspace: Workspace,
+  defaultBranch: string,
+  baseBranch: string,
+): string | null {
   if (!NAME_PATTERN.test(workspace.name)) {
     return "이름은 영문 소문자, 숫자, - 로 40자 안에서 지어 주세요.";
   }
@@ -29,8 +33,13 @@ export function findWorkspaceProblem(workspace: Workspace, defaultBranch: string
 }
 
 export function findBusyRun(runs: WorkflowRun[], workspaceName: string): WorkflowRun | null {
-  return runs.find((run) =>
-    run.status !== "completed" && run.display_title.startsWith(`claude-workspace ${workspaceName}/`)) ?? null;
+  return (
+    runs.find(
+      (run) =>
+        run.status !== "completed" &&
+        run.display_title.startsWith(`claude-workspace ${workspaceName}/`),
+    ) ?? null
+  );
 }
 
 // 실행 목록은 최근 30개뿐이라 목록에 없는 실행은 지난 시간으로 판단한다
@@ -48,7 +57,9 @@ export function isStoppedTurn(turn: Turn, runs: WorkflowRun[], now: number): boo
 export function hasRunningThread(threads: Thread[], runs: WorkflowRun[], now: number): boolean {
   return threads.some((thread) => {
     const last = thread.turns.at(-1);
-    return last !== undefined && last.state === TurnState.RUNNING && !isStoppedTurn(last, runs, now);
+    return (
+      last !== undefined && last.state === TurnState.RUNNING && !isStoppedTurn(last, runs, now)
+    );
   });
 }
 
@@ -56,13 +67,28 @@ function hasTurnOfRun(turns: Turn[], run: WorkflowRun): boolean {
   return turns.some((turn) => turn.run === run.id);
 }
 
-export function getLostRuns(runs: WorkflowRun[], workspaceName: string, threadId: string, turns: Turn[]): WorkflowRun[] {
-  const threadRuns = runs.filter((run) => run.display_title === `claude-workspace ${workspaceName}/${threadId}`);
+export function getLostRuns(
+  runs: WorkflowRun[],
+  workspaceName: string,
+  threadId: string,
+  turns: Turn[],
+): WorkflowRun[] {
+  const threadRuns = runs.filter(
+    (run) => run.display_title === `claude-workspace ${workspaceName}/${threadId}`,
+  );
   return threadRuns.filter((run) => run.status === "completed" && !hasTurnOfRun(turns, run));
 }
 
-export function isStartingInThread(busyRun: WorkflowRun | null, threadId: string, turns: Turn[]): boolean {
-  return busyRun !== null && busyRun.display_title.endsWith(`/${threadId}`) && !hasTurnOfRun(turns, busyRun);
+export function isStartingInThread(
+  busyRun: WorkflowRun | null,
+  threadId: string,
+  turns: Turn[],
+): boolean {
+  return (
+    busyRun !== null &&
+    busyRun.display_title.endsWith(`/${threadId}`) &&
+    !hasTurnOfRun(turns, busyRun)
+  );
 }
 
 export function makeThreadId(now: number): string {
@@ -77,7 +103,7 @@ const DRAFT_LABELS: Record<string, string> = {
 };
 
 export function makeTurnMarkdown(text: string): string {
-  return text.replace(DRAFT_TAG_PATTERN, (_whole, closing, tag) => (
-    closing === "/" ? "\n\n---\n\n" : `\n\n---\n\n**${DRAFT_LABELS[tag]}**\n\n`
-  ));
+  return text.replace(DRAFT_TAG_PATTERN, (_whole, closing, tag) =>
+    closing === "/" ? "\n\n---\n\n" : `\n\n---\n\n**${DRAFT_LABELS[tag]}**\n\n`,
+  );
 }

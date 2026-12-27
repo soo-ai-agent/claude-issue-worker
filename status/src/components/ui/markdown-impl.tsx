@@ -9,7 +9,10 @@ import styles from "./markdown.module.css";
 
 import type { MarkdownEditorProps, MarkdownViewProps } from "./markdown";
 
-type PreviewOptions = Pick<ComponentProps<typeof MDEditor.Markdown>, "pluginsFilter" | "urlTransform">;
+type PreviewOptions = Pick<
+  ComponentProps<typeof MDEditor.Markdown>,
+  "pluginsFilter" | "urlTransform"
+>;
 
 const ALLOWED_HTML: SanitizeSchema = {
   ...defaultSchema,
@@ -35,7 +38,10 @@ function getSafeUrl(url: string, key: string): string | undefined {
 
 // 믿을 수 없는 HTML 을 먼저 거르고 나머지를 달아야, 공격은 막고 뒤에서 붙인 것은 지워지지 않는다
 const SAFE_PREVIEW: PreviewOptions = {
-  pluginsFilter: (type, plugins) => type === "rehype" ? [rehypeRaw, [rehypeSanitize, ALLOWED_HTML], rehypeDiffLines, ...plugins] : plugins,
+  pluginsFilter: (type, plugins) =>
+    type === "rehype"
+      ? [rehypeRaw, [rehypeSanitize, ALLOWED_HTML], rehypeDiffLines, ...plugins]
+      : plugins,
   urlTransform: getSafeUrl,
 };
 
@@ -66,11 +72,14 @@ export function MarkdownViewImpl({ text, compact, inline }: MarkdownViewProps) {
 
 export default function MarkdownEditorImpl(props: MarkdownEditorProps) {
   return (
-    <div className={styles.editor} onClickCapture={(event) => {
-      if ((event.target as Element).closest(".w-md-editor-preview") !== null) {
-        openLink(event);
-      }
-    }}>
+    <div
+      className={styles.editor}
+      onClickCapture={(event) => {
+        if ((event.target as Element).closest(".w-md-editor-preview") !== null) {
+          openLink(event);
+        }
+      }}
+    >
       <MDEditor
         value={props.value}
         onChange={(value?) => props.onChange(value ?? "")}

@@ -40,9 +40,11 @@ export function HomeBoard({ header }: { header: ReactNode }) {
       <div className={styles.headline} aria-live="polite" data-tone={view.headline.tone}>
         <StatusBadge tone={view.headline.tone} label={view.headline.label} />
         <p className={styles.headlineText}>{view.headline.text}</p>
-        {view.lastRunParts === null
-          ? null
-          : <p className={styles.lastRun}>마지막 Claude 실행 <LastRunParts parts={view.lastRunParts} /></p>}
+        {view.lastRunParts === null ? null : (
+          <p className={styles.lastRun}>
+            마지막 Claude 실행 <LastRunParts parts={view.lastRunParts} />
+          </p>
+        )}
         <Link className={styles.automation} to={AUTOMATION_PATH}>
           자동화 {getAutomationText(view.isAutomationOn)}
         </Link>
@@ -52,40 +54,54 @@ export function HomeBoard({ header }: { header: ReactNode }) {
         <Section title="내가 할 일" card={false}>
           <ul className={styles.list}>
             {view.todos.map((item) => (
-              <li key={item.card.issue.number} className={styles.todo}><PersonTodoListItem item={item} /></li>
+              <li key={item.card.issue.number} className={styles.todo}>
+                <PersonTodoListItem item={item} />
+              </li>
             ))}
           </ul>
         </Section>
       )}
 
-      <Section title="단계별 이슈 수" actions={<Link to={ISSUES_FLOW_PATH}>자세히 보기</Link>} card={false}>
+      <Section
+        title="단계별 이슈 수"
+        actions={<Link to={ISSUES_FLOW_PATH}>자세히 보기</Link>}
+        card={false}
+      >
         <StageSteps stageCounts={view.stageCounts} />
       </Section>
 
       <Section title="지금 처리 중" card={false}>
-        {view.activeCards.length === 0
-          ? <EmptyState compact title="지금 도는 일이 없어요." />
-          : (
-            <div className={styles.cards}>
-              {view.activeCards.map((card) => <IssueCard key={card.issue.number} card={card} />)}
-            </div>
-          )}
+        {view.activeCards.length === 0 ? (
+          <EmptyState compact title="지금 도는 일이 없어요." />
+        ) : (
+          <div className={styles.cards}>
+            {view.activeCards.map((card) => (
+              <IssueCard key={card.issue.number} card={card} />
+            ))}
+          </div>
+        )}
       </Section>
 
       <Section title="다음 차례" card={false}>
-        {view.waitingCards.length === 0
-          ? <EmptyState compact title="기다리는 이슈가 없어요." description={<Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>} />
-          : (
-            <ol className={styles.list}>
-              {view.waitingCards.map((card, index) => (
-                <li key={card.issue.number} className={styles.row}>
-                  <span className={styles.order}>{index + 1}</span>
-                  <Link to={getIssuePath(card.issue.number, "overview")}>#{card.issue.number} <span className="data">{card.issue.title}</span></Link>
-                  <DueDate milestone={card.issue.milestone} isOpen />
-                </li>
-              ))}
-            </ol>
-          )}
+        {view.waitingCards.length === 0 ? (
+          <EmptyState
+            compact
+            title="기다리는 이슈가 없어요."
+            description={<Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>}
+          />
+        ) : (
+          <ol className={styles.list}>
+            {view.waitingCards.map((card, index) => (
+              <li key={card.issue.number} className={styles.row}>
+                <span className={styles.order}>{index + 1}</span>
+                <Link to={getIssuePath(card.issue.number, "overview")}>
+                  #{card.issue.number} <span className="data">{card.issue.title}</span>
+                </Link>
+                <DueDate milestone={card.issue.milestone} isOpen />
+              </li>
+            ))}
+          </ol>
+        )}
       </Section>
 
       {view.doneCards.length === 0 ? null : (
@@ -93,8 +109,14 @@ export function HomeBoard({ header }: { header: ReactNode }) {
           <ul className={styles.list}>
             {view.doneCards.map((card) => (
               <li key={card.issue.number} className={styles.row}>
-                <Link to={getIssuePath(card.issue.number, "overview")}>#{card.issue.number} <span className="data">{card.issue.title}</span></Link>
-                <time className="data-muted" dateTime={card.issue.updated_at} title={getFullTimeText(card.issue.updated_at)}>
+                <Link to={getIssuePath(card.issue.number, "overview")}>
+                  #{card.issue.number} <span className="data">{card.issue.title}</span>
+                </Link>
+                <time
+                  className="data-muted"
+                  dateTime={card.issue.updated_at}
+                  title={getFullTimeText(card.issue.updated_at)}
+                >
                   {getShortTimeText(card.issue.updated_at)}
                 </time>
               </li>

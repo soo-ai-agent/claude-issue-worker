@@ -15,13 +15,19 @@ const FLAG_TEXT: Partial<Record<Progress, string>> = {
 export function IssueCard({ card }: { card: IssueCardData }) {
   const flag = FLAG_TEXT[card.state.progress];
   return (
-    <Link className={styles.card} to={getIssuePath(card.issue.number, "overview")} data-progress={card.state.progress}>
+    <Link
+      className={styles.card}
+      to={getIssuePath(card.issue.number, "overview")}
+      data-progress={card.state.progress}
+    >
       <span className={styles.number}>
         #{card.issue.number}
         {flag === undefined ? null : <span className={styles.flag}>{flag}</span>}
       </span>
       <span className={styles.title}>{card.issue.title}</span>
-      {card.state.stage === Stage.CLOSED ? null : <span className={styles.sentence}>{makeStageSentence(card.state)}</span>}
+      {card.state.stage === Stage.CLOSED ? null : (
+        <span className={styles.sentence}>{makeStageSentence(card.state)}</span>
+      )}
     </Link>
   );
 }

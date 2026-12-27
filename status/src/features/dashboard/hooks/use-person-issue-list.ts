@@ -7,11 +7,11 @@ export type PersonIssueListView =
   | { status: "pending" }
   | { status: "error"; error: Error }
   | {
-    status: "success";
-    isRefetchError: boolean;
-    isEmpty: boolean;
-    todos: PersonTodoItem[];
-  };
+      status: "success";
+      isRefetchError: boolean;
+      isEmpty: boolean;
+      todos: PersonTodoItem[];
+    };
 
 export function usePersonIssueList(): PersonIssueListView {
   const boardQuery = useGetBoard();
@@ -23,5 +23,10 @@ export function usePersonIssueList(): PersonIssueListView {
     return { status: "error", error: boardQuery.error };
   }
   const cards = getCardsNeedingPerson(makeIssueCards(boardQuery.data));
-  return { status: "success", isRefetchError: boardQuery.isRefetchError, isEmpty: cards.length === 0, todos: makePersonTodoItems(cards, personGuides) };
+  return {
+    status: "success",
+    isRefetchError: boardQuery.isRefetchError,
+    isEmpty: cards.length === 0,
+    todos: makePersonTodoItems(cards, personGuides),
+  };
 }

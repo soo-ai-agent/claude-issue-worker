@@ -21,5 +21,10 @@ export function useSkillEdit(group: string, name: string): SkillEditView {
   if (!skills.connected.canWrite) {
     return { status: "readonly" };
   }
-  return { status: "success", repo: skills.connected.repo, defaultBranch: skills.connected.defaultBranch, skill };
+  return {
+    status: "success",
+    repo: skills.connected.repo,
+    defaultBranch: skills.connected.defaultBranch,
+    skill,
+  };
 }

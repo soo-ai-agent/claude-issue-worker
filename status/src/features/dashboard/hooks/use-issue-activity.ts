@@ -1,10 +1,13 @@
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import { mergeAllComments, isActivityComment, isStopComment } from "@/features/dashboard/utils/work-rounds";
+import {
+  mergeAllComments,
+  isActivityComment,
+  isStopComment,
+} from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github/comment";
 
 export type IssueActivityView =
-  | { status: "pending" }
-  | { status: "success"; isClosed: boolean; comments: Comment[] };
+  { status: "pending" } | { status: "success"; isClosed: boolean; comments: Comment[] };
 
 function isActivityOrStopComment(comment: Comment): boolean {
   return isActivityComment(comment) || isStopComment(comment);

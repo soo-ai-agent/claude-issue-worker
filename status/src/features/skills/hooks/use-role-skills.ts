@@ -8,20 +8,20 @@ export type RoleSkillsView =
   | { status: "pending" }
   | { status: "error"; error: Error }
   | {
-    status: "success";
-    values: Record<string, string>;
-    skills: SkillRow[];
-    repositoryError: Error | null;
-    sharedError: Error | null;
-    unreadableRepo: string | null;
-  };
+      status: "success";
+      values: Record<string, string>;
+      skills: SkillRow[];
+      repositoryError: Error | null;
+      sharedError: Error | null;
+      unreadableRepo: string | null;
+    };
 
 const NO_VALUES: Record<string, string> = {};
 
 export function useRoleSkills(): RoleSkillsView {
   const settingsQuery = useGetSettings();
   const values = settingsQuery.data?.values ?? NO_VALUES;
-  const addDirs = settingsQuery.data === undefined ? undefined : values.CLAUDE_ADD_DIRS ?? "";
+  const addDirs = settingsQuery.data === undefined ? undefined : (values.CLAUDE_ADD_DIRS ?? "");
   const skillsQuery = useGetSkills(addDirs);
   const source = useSkillsSource(values);
 
@@ -35,7 +35,8 @@ export function useRoleSkills(): RoleSkillsView {
     return { status: "error", error: skillsQuery.error };
   }
   const hasRepository = source.repository.status === "success" && source.repository.data !== null;
-  const isSourcePending = source.repository.status === "pending" || (hasRepository && source.shared.status === "pending");
+  const isSourcePending =
+    source.repository.status === "pending" || (hasRepository && source.shared.status === "pending");
   if (source.repo !== "" && isSourcePending) {
     return { status: "pending" };
   }
@@ -46,6 +47,9 @@ export function useRoleSkills(): RoleSkillsView {
     skills: mergeSkills(skillsQuery.data, pickSkillsInGroups(shared, source.groups)),
     repositoryError: source.repository.status === "error" ? source.repository.error : null,
     sharedError: source.shared.status === "error" ? source.shared.error : null,
-    unreadableRepo: source.repository.status === "success" && source.repository.data === null ? source.repo : null,
+    unreadableRepo:
+      source.repository.status === "success" && source.repository.data === null
+        ? source.repo
+        : null,
   };
 }

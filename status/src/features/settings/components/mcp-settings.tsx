@@ -31,32 +31,34 @@ export function McpSettings() {
         description="Claude 에게 도구를 더해 주는 프로그램이에요. 일꾼, 테스터, 「대화로 작업」이 묻지 않고 써요."
       >
         <p className={styles.warning} role="note">
-          <strong>토큰은 직접 적지 마세요.</strong> 서버 목록은 커밋돼 누구나 볼 수 있어요. 토큰 자리에는 <code>${"{이름}"}</code> 처럼 적고,
-          실제 값은 Actions Secret <code>CLAUDE_MCP_ENV</code> 에 한 줄에 하나씩 <code>이름=값</code> 으로 적어 두세요.
+          <strong>토큰은 직접 적지 마세요.</strong> 서버 목록은 커밋돼 누구나 볼 수 있어요. 토큰
+          자리에는 <code>${"{이름}"}</code> 처럼 적고, 실제 값은 Actions Secret{" "}
+          <code>CLAUDE_MCP_ENV</code> 에 한 줄에 하나씩 <code>이름=값</code> 으로 적어 두세요.
         </p>
-        {view.rows.length === 0
-          ? (
-            <EmptyState
-              title="아직 등록된 MCP 서버가 없어요."
-              description="없어도 엔진은 잘 돌아요."
-            />
-          )
-          : <McpServerTable rows={view.rows} isSaving={view.isSaving} onRemove={setRemovingName} />}
+        {view.rows.length === 0 ? (
+          <EmptyState
+            title="아직 등록된 MCP 서버가 없어요."
+            description="없어도 엔진은 잘 돌아요."
+          />
+        ) : (
+          <McpServerTable rows={view.rows} isSaving={view.isSaving} onRemove={setRemovingName} />
+        )}
         {view.saveError === null ? null : <QueryErrorNotice error={view.saveError} />}
       </Section>
-      {removingName === null
-        ? null
-        : (
-          <ConfirmDialog
-            title={`${removingName} 서버를 뺄까요?`}
-            confirmLabel="빼기"
-            isPending={view.isSaving}
-            onConfirm={() => view.remove(removingName, closeConfirm)}
-            onClose={closeConfirm}
-          >
-            <p>.mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 그다음부터 일꾼, 테스터, 「대화로 작업」이 이 서버의 도구를 쓰지 못해요.</p>
-          </ConfirmDialog>
-        )}
+      {removingName === null ? null : (
+        <ConfirmDialog
+          title={`${removingName} 서버를 뺄까요?`}
+          confirmLabel="빼기"
+          isPending={view.isSaving}
+          onConfirm={() => view.remove(removingName, closeConfirm)}
+          onClose={closeConfirm}
+        >
+          <p>
+            .mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 그다음부터 일꾼, 테스터,
+            「대화로 작업」이 이 서버의 도구를 쓰지 못해요.
+          </p>
+        </ConfirmDialog>
+      )}
       <Section title="서버 추가">
         <McpServerAddForm isSaving={view.isSaving} onAdd={view.add} />
       </Section>

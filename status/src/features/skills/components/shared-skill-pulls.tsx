@@ -18,7 +18,11 @@ export function SharedSkillPulls() {
       <EmptyState
         title="검토 중인 스킬 PR 이 없어요."
         description="스킬을 만들거나 고치면 여기에 모여요."
-        action={<Link className="button" to={SKILLS_LIST_PATH}>스킬 목록 보기</Link>}
+        action={
+          <Link className="button" to={SKILLS_LIST_PATH}>
+            스킬 목록 보기
+          </Link>
+        }
       />
     );
   }
@@ -31,15 +35,23 @@ export function SharedSkillPulls() {
       <ul className={skillStyles.rows}>
         {view.pulls.map((pull) => (
           <li key={pull.number}>
-            <a className={skillStyles.pullLinkRow} href={pull.html_url} target="_blank" rel="noreferrer">
+            <a
+              className={skillStyles.pullLinkRow}
+              href={pull.html_url}
+              target="_blank"
+              rel="noreferrer"
+            >
               <StatusBadge tone={StatusTone.WAITING} label="검토 중" />
               <span className={skillStyles.pullText}>
                 <span className={skillStyles.name}>
-                  <span className={skillStyles.number}>#{pull.number}</span>{pull.title}
+                  <span className={skillStyles.number}>#{pull.number}</span>
+                  {pull.title}
                 </span>
                 <span className={skillStyles.summary}>{pull.head.ref}</span>
               </span>
-              <span className={skillStyles.external} aria-hidden="true">GitHub ↗</span>
+              <span className={skillStyles.external} aria-hidden="true">
+                GitHub ↗
+              </span>
             </a>
           </li>
         ))}

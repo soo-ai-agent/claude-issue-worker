@@ -6,7 +6,22 @@ import { ThemeSwitch } from "@/components/layouts/theme-switch";
 import { Button } from "@/components/ui/button";
 import { Icon, IconName } from "@/components/ui/icon";
 import { REPOSITORY } from "@/config/dashboard";
-import { AUTOMATION_PATH, BRAIN_PATH, EVAL_PATH, FILES_PATH, HOME_PATH, HOW_PATH, ISSUES_PATH, LOGS_PATH, SETTINGS_PATH, SKILLS_PATH, TESTS_PATH, TIMELINE_PATH, TOKEN_PATH, WORKSPACE_PATH } from "@/config/paths";
+import {
+  AUTOMATION_PATH,
+  BRAIN_PATH,
+  EVAL_PATH,
+  FILES_PATH,
+  HOME_PATH,
+  HOW_PATH,
+  ISSUES_PATH,
+  LOGS_PATH,
+  SETTINGS_PATH,
+  SKILLS_PATH,
+  TESTS_PATH,
+  TIMELINE_PATH,
+  TOKEN_PATH,
+  WORKSPACE_PATH,
+} from "@/config/paths";
 import { useMenuFold } from "@/stores/menu-fold";
 import styles from "./app-layout.module.css";
 
@@ -45,7 +60,9 @@ export function AppLayout() {
 
   return (
     <div className={styles.shell} data-folded={isFolded ? "" : undefined}>
-      <a className={styles.skipLink} href="#main" onClick={focusMain}>본문으로 건너뛰기</a>
+      <a className={styles.skipLink} href="#main" onClick={focusMain}>
+        본문으로 건너뛰기
+      </a>
       <header className={styles.header}>
         <h1 className={styles.title}>
           <span className={styles.product}>Claude 대시보드</span>
@@ -53,7 +70,14 @@ export function AppLayout() {
         </h1>
         <nav ref={menuRef} id="main-menu" className={styles.menu} aria-label="주 메뉴">
           {MENU.map((item) => (
-            <MenuLink key={item.to} to={item.to} label={item.label} icon={item.icon} isEnd={item.to === HOME_PATH} menuRef={menuRef} />
+            <MenuLink
+              key={item.to}
+              to={item.to}
+              label={item.label}
+              icon={item.icon}
+              isEnd={item.to === HOME_PATH}
+              menuRef={menuRef}
+            />
           ))}
         </nav>
         <div className={styles.bottom}>

@@ -45,8 +45,16 @@ export interface DraftSummary {
   issueNumber: number | null;
 }
 
-function getDraftState(thread: Thread, runs: WorkflowRun[], now: number, checklistCount: number): DraftState {
-  if (findUnfinishedDraftRun(runs, thread.id) !== null || isAnsweringDraft(thread.turns, runs, now)) {
+function getDraftState(
+  thread: Thread,
+  runs: WorkflowRun[],
+  now: number,
+  checklistCount: number,
+): DraftState {
+  if (
+    findUnfinishedDraftRun(runs, thread.id) !== null ||
+    isAnsweringDraft(thread.turns, runs, now)
+  ) {
     return DraftState.ANSWERING;
   }
   if (thread.issue !== undefined) {
@@ -77,7 +85,11 @@ export function makeDraftSummary(thread: Thread, runs: WorkflowRun[], now: numbe
   };
 }
 
-export function makeDraftSummaries(threads: Thread[], runs: WorkflowRun[], now: number): DraftSummary[] {
+export function makeDraftSummaries(
+  threads: Thread[],
+  runs: WorkflowRun[],
+  now: number,
+): DraftSummary[] {
   return threads
     .filter((thread) => thread.turns.length > 0)
     .map((thread) => makeDraftSummary(thread, runs, now))

@@ -3,7 +3,11 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { useGetLogText } from "@/features/logs/hooks/use-get-log-text";
 import type { LogLine } from "@/features/logs/types/log-line";
 import { countErrorLines, filterLines, makeLogLines, parseLog } from "@/features/logs/utils/logs";
-import { pickLastSections, splitSections, removeRemoteNotices } from "@/features/logs/utils/sections";
+import {
+  pickLastSections,
+  splitSections,
+  removeRemoteNotices,
+} from "@/features/logs/utils/sections";
 import type { LogSection } from "@/features/logs/types/log-section";
 import { getLogFilePath } from "@/lib/github/logs";
 import type { LogFile } from "@/types/log-file";
@@ -34,10 +38,7 @@ export interface RunLogResult {
   isCut: boolean;
 }
 
-export type RunLogView =
-  | { status: "pending" }
-  | { status: "error"; error: Error }
-  | RunLogResult;
+export type RunLogView = { status: "pending" } | { status: "error"; error: Error } | RunLogResult;
 
 function parseRunLog(text: string): ParsedRunLog {
   const { lines } = parseLog(text);
@@ -59,7 +60,8 @@ export function useRunLog(file: LogFile): RunLogView {
     [textQuery.data],
   );
   const shown = useMemo(
-    (): LogLine[] => (parsed === null ? [] : filterLines(parsed.allLines, deferredQuery, errorsOnly)),
+    (): LogLine[] =>
+      parsed === null ? [] : filterLines(parsed.allLines, deferredQuery, errorsOnly),
     [parsed, deferredQuery, errorsOnly],
   );
 

@@ -12,5 +12,10 @@ export interface NoteNavView {
 export function useNoteNav(notePaths: string[]): NoteNavView {
   const [search, setSearch] = useState("");
   const keyword = search.trim().toLowerCase();
-  return { search, changeSearch: setSearch, isSearching: keyword !== "", foundPaths: findNotes(notePaths, keyword) };
+  return {
+    search,
+    changeSearch: setSearch,
+    isSearching: keyword !== "",
+    foundPaths: findNotes(notePaths, keyword),
+  };
 }

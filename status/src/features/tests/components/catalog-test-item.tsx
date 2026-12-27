@@ -6,9 +6,15 @@ export function CatalogTestItem({ test }: { test: CatalogTest }) {
   return (
     <li className={styles.test}>
       <p className={styles.name}>
-        {test.groups.length === 0 ? null : <span className={styles.group}>{test.groups.join(" › ")} › </span>}
+        {test.groups.length === 0 ? null : (
+          <span className={styles.group}>{test.groups.join(" › ")} › </span>
+        )}
         {test.name}
-        {test.isSkipped && <span className={styles.skipped} title="코드에서 꺼 둔 테스트라 돌지 않아요">건너뜀</span>}
+        {test.isSkipped && (
+          <span className={styles.skipped} title="코드에서 꺼 둔 테스트라 돌지 않아요">
+            건너뜀
+          </span>
+        )}
       </p>
       {test.steps.length === 0 ? null : <CatalogDoes steps={test.steps} pr={test.pr} />}
     </li>

@@ -11,7 +11,11 @@ export function isPythonTest(path: string): boolean {
 }
 
 function isTestFile(path: string): boolean {
-  return /(\.(test|spec)|_test)\.[^./]+$/.test(path) || isPythonTest(path) || `/${path}`.includes("/__tests__/");
+  return (
+    /(\.(test|spec)|_test)\.[^./]+$/.test(path) ||
+    isPythonTest(path) ||
+    `/${path}`.includes("/__tests__/")
+  );
 }
 
 function splitPatterns(patterns: string): string[] {
@@ -58,7 +62,9 @@ function pickPatterns(rules: PatternRule[], paths: string[]): string[] {
 export function makeTestPaths(paths: string[]): string {
   const tests = paths.filter(isTestFile);
   const folderPatterns = pickPatterns(FOLDER_RULES, tests);
-  const testsOutsideFolders = tests.filter((path) => !isInTestPaths(path, folderPatterns.join(" ")));
+  const testsOutsideFolders = tests.filter(
+    (path) => !isInTestPaths(path, folderPatterns.join(" ")),
+  );
   return [...folderPatterns, ...pickPatterns(FILE_RULES, testsOutsideFolders)].join(" ");
 }
 

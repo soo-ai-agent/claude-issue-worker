@@ -10,11 +10,11 @@ export type TestRowsView =
   | { status: "error"; error: Error }
   | { status: "absent" }
   | {
-    status: "success";
-    rows: TestRow[];
-    commentsByPr: Map<number, Comment[]>;
-    isRefetchError: boolean;
-  };
+      status: "success";
+      rows: TestRow[];
+      commentsByPr: Map<number, Comment[]>;
+      isRefetchError: boolean;
+    };
 
 const NO_RUNS: WorkflowRun[] = [];
 const NO_COMMENTS = new Map<number, Comment[]>();

@@ -5,7 +5,7 @@ import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { SETTINGS_PATH } from "@/config/paths";
 import styles from "@/features/settings/components/settings.module.css";
 
-const SECTIONS: ([string, string])[] = [
+const SECTIONS: [string, string][] = [
   ["system", "시스템"],
   ["agent", "에이전트"],
   ["project", "대상 프로젝트"],

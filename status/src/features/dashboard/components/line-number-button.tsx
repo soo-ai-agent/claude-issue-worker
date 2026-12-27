@@ -12,7 +12,14 @@ export interface LineNumberButtonProps {
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }
 
-export function LineNumberButton({ ref, lineNumber, isPicked, isTabStop, onPick, onKeyDown }: LineNumberButtonProps) {
+export function LineNumberButton({
+  ref,
+  lineNumber,
+  isPicked,
+  isTabStop,
+  onPick,
+  onKeyDown,
+}: LineNumberButtonProps) {
   return (
     <Button
       ref={ref}

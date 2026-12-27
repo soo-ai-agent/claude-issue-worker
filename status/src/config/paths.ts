@@ -23,7 +23,10 @@ export const AUTOMATION_PATH = "/automation";
 export const HOW_PATH = "/how";
 export const SETTINGS_SYSTEM_PATH = "/settings/system";
 
-export function getFilesPath(branch: string | null, params: string | Record<string, string> = ""): string {
+export function getFilesPath(
+  branch: string | null,
+  params: string | Record<string, string> = "",
+): string {
   const query = new URLSearchParams();
   if (branch !== null) {
     query.append("branch", branch);

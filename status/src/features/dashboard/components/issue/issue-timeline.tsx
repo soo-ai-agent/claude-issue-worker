@@ -8,7 +8,13 @@ export function IssueTimeline({ issueNumber }: { issueNumber: number }) {
     return null;
   }
   return (
-    <Section card={false} divided hideTitle title="타임라인" description="점을 가리키면 자세히, 숫자가 적힌 점을 누르면 목록이 나와요.">
+    <Section
+      card={false}
+      divided
+      hideTitle
+      title="타임라인"
+      description="점을 가리키면 자세히, 숫자가 적힌 점을 누르면 목록이 나와요."
+    >
       <TimelineList days={view.days} cards={view.cards} />
     </Section>
   );

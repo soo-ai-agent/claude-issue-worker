@@ -4,7 +4,13 @@ import type { CaptureShot } from "@/features/tests/types/capture-shot";
 import { getFrameRatio, isCutInFrame } from "@/features/tests/utils/tests";
 import styles from "./tests.module.css";
 
-export function CaptureCard({ shot, onOpen }: { shot: CaptureShot; onOpen: (name: string) => void }) {
+export function CaptureCard({
+  shot,
+  onOpen,
+}: {
+  shot: CaptureShot;
+  onOpen: (name: string) => void;
+}) {
   const url = useObjectUrl(shot.blob);
   const isCut = isCutInFrame(shot.width, shot.height);
   return (
@@ -19,8 +25,14 @@ export function CaptureCard({ shot, onOpen }: { shot: CaptureShot; onOpen: (name
         {isCut && <span className={styles.cut}>아래로 더 있어요</span>}
       </Button>
       <figcaption>
-        {shot.title === shot.name ? null : <span className={styles.captureTitle}>{shot.title}</span>}
-        {shot.step === null ? null : <span className={styles.captureSteps}><span className={styles.captureLabel}>하는 일</span> {shot.step.steps}</span>}
+        {shot.title === shot.name ? null : (
+          <span className={styles.captureTitle}>{shot.title}</span>
+        )}
+        {shot.step === null ? null : (
+          <span className={styles.captureSteps}>
+            <span className={styles.captureLabel}>하는 일</span> {shot.step.steps}
+          </span>
+        )}
         {shot.title === shot.name && <span>{shot.name}</span>}
       </figcaption>
     </figure>

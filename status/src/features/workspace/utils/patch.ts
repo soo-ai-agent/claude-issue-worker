@@ -20,7 +20,9 @@ function getPatchLineKind(line: string): string {
 }
 
 export function makePatchLines(patch: string): PatchLine[] {
-  return patch.split("\n").map((line, index): PatchLine => ({ id: index, text: line, kind: getPatchLineKind(line) }));
+  return patch
+    .split("\n")
+    .map((line, index): PatchLine => ({ id: index, text: line, kind: getPatchLineKind(line) }));
 }
 
 const FILE_STATUS_LABELS: Record<string, string> = {

@@ -36,38 +36,46 @@ export function LogList() {
 
   return (
     <>
-      {logs.checkingCount === 0
-        ? null
-        : <p className={own.hint}>로그 <span className="data">{logs.checkingCount}</span>개를 더 확인하는 중이에요.</p>}
+      {logs.checkingCount === 0 ? null : (
+        <p className={own.hint}>
+          로그 <span className="data">{logs.checkingCount}</span>개를 더 확인하는 중이에요.
+        </p>
+      )}
       {logs.isLoading ? <QueryLoading /> : null}
       {logs.logsError === null ? null : <QueryErrorNotice error={logs.logsError} />}
       {logs.runsError === null ? null : <QueryErrorNotice error={logs.runsError} />}
       <RefetchFailure isRefetchError={logs.isRefetchError} />
-      {logs.changeRun.rerunError === null ? null : <QueryErrorNotice error={logs.changeRun.rerunError} />}
-      {logs.changeRun.cancelError === null ? null : <QueryErrorNotice error={logs.changeRun.cancelError} />}
-      {logs.body.status === "success" && logs.body.hasNoLogs ? <NoLogs compact={logs.body.isNoLogsCompact} /> : null}
-      {logs.body.status === "success" && logs.body.rowCount > 0
-        ? (
-          <p className={list.ink} aria-live="polite">
-            실행 <span className="data">{logs.body.rowCount}</span>번 · 도는 중 <span className="data">{logs.body.runningCount}</span> · 실패 <span className="data">{logs.body.failedCount}</span>
-          </p>
-        )
-        : null}
-      {logs.body.status === "success" && logs.body.hasTable
-        ? (
-          <LogTable
-            result={logs.body}
-            emptyText={getEmptyText(logs.role, logs.hasTarget)}
-            isChanging={logs.changeRun.isRerunning || logs.changeRun.isCancelling}
-            onChangeRun={setRunChange}
-            onReadMore={logs.readMore}
-          />
-        )
-        : null}
+      {logs.changeRun.rerunError === null ? null : (
+        <QueryErrorNotice error={logs.changeRun.rerunError} />
+      )}
+      {logs.changeRun.cancelError === null ? null : (
+        <QueryErrorNotice error={logs.changeRun.cancelError} />
+      )}
+      {logs.body.status === "success" && logs.body.hasNoLogs ? (
+        <NoLogs compact={logs.body.isNoLogsCompact} />
+      ) : null}
+      {logs.body.status === "success" && logs.body.rowCount > 0 ? (
+        <p className={list.ink} aria-live="polite">
+          실행 <span className="data">{logs.body.rowCount}</span>번 · 도는 중{" "}
+          <span className="data">{logs.body.runningCount}</span> · 실패{" "}
+          <span className="data">{logs.body.failedCount}</span>
+        </p>
+      ) : null}
+      {logs.body.status === "success" && logs.body.hasTable ? (
+        <LogTable
+          result={logs.body}
+          emptyText={getEmptyText(logs.role, logs.hasTarget)}
+          isChanging={logs.changeRun.isRerunning || logs.changeRun.isCancelling}
+          onChangeRun={setRunChange}
+          onReadMore={logs.readMore}
+        />
+      ) : null}
       {runChange === null ? null : (
         <RunChangeDialog
           change={runChange}
-          isPending={runChange.kind === "cancel" ? logs.changeRun.isCancelling : logs.changeRun.isRerunning}
+          isPending={
+            runChange.kind === "cancel" ? logs.changeRun.isCancelling : logs.changeRun.isRerunning
+          }
           onConfirm={confirmRunChange}
           onClose={closeRunChange}
         />

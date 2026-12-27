@@ -10,7 +10,8 @@ export function makeTestsSummary(rows: TestRow[]): TestsSummary {
   return {
     counts,
     finishedCount,
-    passPercent: judgedCount === 0 ? null : Math.round((counts[TestVerdict.PASSED] / judgedCount) * 100),
+    passPercent:
+      judgedCount === 0 ? null : Math.round((counts[TestVerdict.PASSED] / judgedCount) * 100),
     running: rows.filter((row) => row.run.status !== "completed"),
     lastFinished: rows.find((row) => row.run.status === "completed") ?? null,
   };

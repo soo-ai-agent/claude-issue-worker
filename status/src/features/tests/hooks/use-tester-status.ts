@@ -4,10 +4,10 @@ import { TEST_WORKFLOW_FILE, getMissingSettingLabels } from "@/features/tests/ut
 export type TesterStatusView =
   | { status: "hidden" }
   | {
-    status: "shown";
-    missing: string[];
-    hasNoWorkflow: boolean;
-  };
+      status: "shown";
+      missing: string[];
+      hasNoWorkflow: boolean;
+    };
 
 export function useTesterStatus(): TesterStatusView {
   const settingsQuery = useGetSettings();
@@ -15,6 +15,13 @@ export function useTesterStatus(): TesterStatusView {
   if (!settingsQuery.isSuccess) {
     return { status: "hidden" };
   }
-  const hasNoWorkflow = surveyQuery.data !== null && surveyQuery.data !== undefined && !surveyQuery.data.paths.includes(TEST_WORKFLOW_FILE);
-  return { status: "shown", missing: getMissingSettingLabels(settingsQuery.data.values), hasNoWorkflow };
+  const hasNoWorkflow =
+    surveyQuery.data !== null &&
+    surveyQuery.data !== undefined &&
+    !surveyQuery.data.paths.includes(TEST_WORKFLOW_FILE);
+  return {
+    status: "shown",
+    missing: getMissingSettingLabels(settingsQuery.data.values),
+    hasNoWorkflow,
+  };
 }

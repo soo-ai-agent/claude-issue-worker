@@ -39,8 +39,8 @@ function isVaultEntry(entry: BrainEntry): boolean {
 async function fetchVaultEntries(branch: string): Promise<BrainEntry[]> {
   try {
     const tree = await api.get<{ tree: BrainEntry[] }>(
-          `/git/trees/${branch.split("/").map(encodeURIComponent).join("/")}?recursive=1`,
-        );
+      `/git/trees/${branch.split("/").map(encodeURIComponent).join("/")}?recursive=1`,
+    );
     return tree.tree.filter(isVaultEntry);
   } catch (error) {
     // 커밋이 하나도 없는 저장소의 트리를 물으면 GitHub 은 404 나 409 로 답한다
@@ -72,5 +72,8 @@ export function vaultOptions() {
 }
 
 export function noteViewOptions(branch: string, path: string) {
-  return queryOptions({ queryKey: ["brain-note", branch, path], queryFn: () => fetchFileView(branch, path) });
+  return queryOptions({
+    queryKey: ["brain-note", branch, path],
+    queryFn: () => fetchFileView(branch, path),
+  });
 }

@@ -26,15 +26,22 @@ export function TokenSettings({ onTokenRemoved }: { onTokenRemoved: () => void }
   return (
     <section>
       <PageHeader title="토큰" description="대시보드가 GitHub 저장소를 읽고 쓸 때 쓰는 열쇠예요.">
-        {hasToken
-          ? <Button data-variant="danger" onClick={() => setIsRemoving(true)}>토큰 지우기</Button>
-          : null}
+        {hasToken ? (
+          <Button data-variant="danger" onClick={() => setIsRemoving(true)}>
+            토큰 지우기
+          </Button>
+        ) : null}
       </PageHeader>
       <div className={styles.state}>
         <span className={styles.stateLabel}>지금 상태</span>
-        {hasToken
-          ? <><StatusBadge tone={StatusTone.OK} label="이 브라우저에 저장됨" /><TokenPermissionBadge /></>
-          : <StatusBadge tone={StatusTone.WAITING} label="토큰 없음" />}
+        {hasToken ? (
+          <>
+            <StatusBadge tone={StatusTone.OK} label="이 브라우저에 저장됨" />
+            <TokenPermissionBadge />
+          </>
+        ) : (
+          <StatusBadge tone={StatusTone.WAITING} label="토큰 없음" />
+        )}
       </div>
       <TokenForm hasToken={hasToken} />
       {isRemoving ? (
@@ -45,7 +52,9 @@ export function TokenSettings({ onTokenRemoved }: { onTokenRemoved: () => void }
           onClose={() => setIsRemoving(false)}
           onConfirm={remove}
         >
-          <p>지우면 이 브라우저에서 대시보드를 볼 수 없어요. 토큰을 다시 넣으면 다시 볼 수 있어요.</p>
+          <p>
+            지우면 이 브라우저에서 대시보드를 볼 수 없어요. 토큰을 다시 넣으면 다시 볼 수 있어요.
+          </p>
           <p>「파일」 메뉴에서 고치고 아직 커밋으로 올리지 않은 내용이 있으면 함께 지워져요.</p>
         </ConfirmDialog>
       ) : null}

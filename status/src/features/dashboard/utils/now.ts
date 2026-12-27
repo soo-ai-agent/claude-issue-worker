@@ -1,7 +1,12 @@
 import { Stage } from "@/features/dashboard/types/stage";
 import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import { Progress } from "@/features/dashboard/types/progress";
-import { MODULE_TEXT, findRunRole, makeStageSentence, findRunTarget } from "@/features/dashboard/utils/stage";
+import {
+  MODULE_TEXT,
+  findRunRole,
+  makeStageSentence,
+  findRunTarget,
+} from "@/features/dashboard/utils/stage";
 import { getRunStatus } from "@/utils/run-status";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import { StatusTone } from "@/types/status-tone";
@@ -58,10 +63,17 @@ function findLastRunTexts(runs: WorkflowRun[]): string[] | null {
   return texts.filter((text) => text !== null);
 }
 
-export function makeNowLines(cards: IssueCard[], runs: WorkflowRun[], sentences: Map<number, string> = new Map()): NowLine[] {
+export function makeNowLines(
+  cards: IssueCard[],
+  runs: WorkflowRun[],
+  sentences: Map<number, string> = new Map(),
+): NowLine[] {
   const open = cards
     .filter((card) => card.state.stage !== Stage.CLOSED)
-    .toSorted((left, right) => ORDER_BY_PROGRESS[left.state.progress] - ORDER_BY_PROGRESS[right.state.progress]);
+    .toSorted(
+      (left, right) =>
+        ORDER_BY_PROGRESS[left.state.progress] - ORDER_BY_PROGRESS[right.state.progress],
+    );
   if (open.length > 0) {
     return open.map((card): NowLine => ({
       ...BADGE_BY_PROGRESS[card.state.progress],
@@ -70,5 +82,13 @@ export function makeNowLines(cards: IssueCard[], runs: WorkflowRun[], sentences:
       issueNumber: card.issue.number,
     }));
   }
-  return [{ tone: StatusTone.IDLE, label: "쉬는 중", text: "맡은 이슈가 없어요.", lastRunTexts: findLastRunTexts(runs), issueNumber: null }];
+  return [
+    {
+      tone: StatusTone.IDLE,
+      label: "쉬는 중",
+      text: "맡은 이슈가 없어요.",
+      lastRunTexts: findLastRunTexts(runs),
+      issueNumber: null,
+    },
+  ];
 }

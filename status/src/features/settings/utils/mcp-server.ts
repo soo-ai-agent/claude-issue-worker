@@ -16,7 +16,10 @@ function getCommandOrUrl(server: McpServer): string {
 }
 
 export function makeMcpServerRows(servers: McpServers): McpServerRow[] {
-  return Object.entries(servers).map(([name, server]): McpServerRow => ({ name, where: getCommandOrUrl(server) }));
+  return Object.entries(servers).map(([name, server]): McpServerRow => ({
+    name,
+    where: getCommandOrUrl(server),
+  }));
 }
 
 export function checkMcpServerName(name: string, servers: McpServers): string | null {

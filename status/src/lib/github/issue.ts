@@ -5,7 +5,11 @@ import { fetchBranchCommits } from "@/lib/github/branch";
 import { api } from "@/lib/api-client";
 import { fetchChanges, fetchTreeAt } from "@/lib/github/workspace";
 import { REPOSITORY, getIssueBranch, getRunUrl } from "@/config/dashboard";
-import { JOB_WAIT_INTERVAL_MS, LIVE_INTERVAL_MS, RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
+import {
+  JOB_WAIT_INTERVAL_MS,
+  LIVE_INTERVAL_MS,
+  RELOAD_INTERVAL_MS,
+} from "@/config/refresh-interval";
 import { EngineLabel } from "@/config/engine";
 import type { ChangedFile } from "@/types/changed-file";
 import type { IssueChange } from "@/types/issue-change";
@@ -28,8 +32,10 @@ export const issueQueryKeys = {
   comment: (id: number) => ["comment", id] as const,
   jobUrl: (runId: number) => ["job-url", runId] as const,
   codeTree: (ref: string) => ["code-tree", ref] as const,
-  changedFiles: (issueNumber: number, ref: string) => ["issue-changed-files", issueNumber, ref] as const,
-  personComments: (issueNumber: number, changedAt: string) => ["person-comments", issueNumber, changedAt] as const,
+  changedFiles: (issueNumber: number, ref: string) =>
+    ["issue-changed-files", issueNumber, ref] as const,
+  personComments: (issueNumber: number, changedAt: string) =>
+    ["person-comments", issueNumber, changedAt] as const,
 };
 
 function fetchComment(id: number): Promise<Comment> {
@@ -52,7 +58,10 @@ export async function fetchComments(number: number): Promise<Comment[]> {
   }
 }
 
-async function fetchPersonComments(issueNumber: number, pullRequestNumber: number | null): Promise<PersonComments> {
+async function fetchPersonComments(
+  issueNumber: number,
+  pullRequestNumber: number | null,
+): Promise<PersonComments> {
   const [comments, pullRequestComments] = await Promise.all([
     fetchComments(issueNumber),
     pullRequestNumber === null ? [] : fetchComments(pullRequestNumber),
@@ -65,7 +74,10 @@ function fetchEvents(number: number): Promise<IssueEvent[]> {
 }
 
 type IssueParts = Pick<IssueDetail, "issue" | "comments" | "issueEvents" | "runs">;
-type PullRequestParts = Pick<IssueDetail, "pullRequest" | "pullRequestComments" | "pullRequestEvents" | "commits">;
+type PullRequestParts = Pick<
+  IssueDetail,
+  "pullRequest" | "pullRequestComments" | "pullRequestEvents" | "commits"
+>;
 
 async function fetchPullRequestParts(pullRequestNumber: number): Promise<PullRequestParts> {
   const [pullRequest, comments, events, commits] = await Promise.all([
@@ -86,7 +98,9 @@ async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail> {
     api.get<Issue>(`/issues/${issueNumber}`),
     fetchComments(issueNumber),
     fetchEvents(issueNumber),
-    api.get<PullRequest[]>(`/pulls?head=${owner}:${encodeURIComponent(branch)}&state=all&per_page=1`),
+    api.get<PullRequest[]>(
+      `/pulls?head=${owner}:${encodeURIComponent(branch)}&state=all&per_page=1`,
+    ),
     fetchRoleRuns(),
     api.get<Repository>(""),
   ]);
@@ -101,7 +115,7 @@ async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail> {
       commits: await fetchBranchCommits(repository.default_branch, branch),
     };
   }
-  return { ...issueParts, ...await fetchPullRequestParts(pullRequests[0].number) };
+  return { ...issueParts, ...(await fetchPullRequestParts(pullRequests[0].number)) };
 }
 
 async function fetchCommitFiles(sha: string): Promise<CommitFile[]> {
@@ -113,12 +127,14 @@ export const CHANGED_FILES_MAX = 100;
 
 async function fetchIssueChangedFiles(detail: IssueDetail): Promise<ChangedFile[]> {
   if (detail.pullRequest !== null) {
-    return api.get<ChangedFile[]>(`/pulls/${detail.pullRequest.number}/files?per_page=${CHANGED_FILES_MAX}`);
+    return api.get<ChangedFile[]>(
+      `/pulls/${detail.pullRequest.number}/files?per_page=${CHANGED_FILES_MAX}`,
+    );
   }
   if (detail.commits.length === 0) {
     return [];
   }
-  return await fetchChanges("HEAD", getIssueBranch(detail.issue.number)) ?? [];
+  return (await fetchChanges("HEAD", getIssueBranch(detail.issue.number))) ?? [];
 }
 
 const CLAUDE_LABEL = EngineLabel.CLAUDE;
@@ -128,7 +144,10 @@ export function createIssue(newIssue: NewIssue): Promise<Issue> {
 }
 
 export function updateIssue(change: IssueChange): Promise<Issue> {
-  return api.patch<Issue>(`/issues/${change.issueNumber}`, { title: change.title, body: change.body });
+  return api.patch<Issue>(`/issues/${change.issueNumber}`, {
+    title: change.title,
+    body: change.body,
+  });
 }
 
 export function createComment(issueNumber: number, body: string): Promise<Comment> {
@@ -192,12 +211,17 @@ export function codeTreeOptions(ref: string) {
 export function issueChangedFilesOptions(detail: IssueDetail | null, ref: string) {
   return queryOptions({
     queryKey: issueQueryKeys.changedFiles(detail?.issue.number ?? 0, ref),
-    queryFn: async (): Promise<ChangedFile[]> => (detail === null ? [] : fetchIssueChangedFiles(detail)),
+    queryFn: async (): Promise<ChangedFile[]> =>
+      detail === null ? [] : fetchIssueChangedFiles(detail),
     staleTime: Infinity,
   });
 }
 
-export function personCommentsOptions(issueNumber: number, pullRequestNumber: number | null, changedAt: string) {
+export function personCommentsOptions(
+  issueNumber: number,
+  pullRequestNumber: number | null,
+  changedAt: string,
+) {
   return queryOptions({
     queryKey: issueQueryKeys.personComments(issueNumber, changedAt),
     queryFn: () => fetchPersonComments(issueNumber, pullRequestNumber),

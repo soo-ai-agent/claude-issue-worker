@@ -15,7 +15,9 @@ import type { Repository } from "@/types/github/repository";
 
 export async function runEval(workflow: string) {
   const repository = await api.get<Repository>("");
-  await api.trigger(`/actions/workflows/${encodeURIComponent(workflow)}/dispatches`, { ref: repository.default_branch });
+  await api.trigger(`/actions/workflows/${encodeURIComponent(workflow)}/dispatches`, {
+    ref: repository.default_branch,
+  });
 }
 
 // 1MB 를 넘는 파일은 JSON 응답의 content 가 비어 있어 원문(raw)으로 받는다
@@ -33,7 +35,11 @@ async function fetchEvalFile(path: string): Promise<string | null> {
 const DEFAULT_MARGIN = 0.1;
 const PULL_FILE = /^(\d+)\.json$/;
 
-type RawPoint = Partial<EvalPoint> & Pick<EvalPoint, "sha" | "at" | "model" | "judgeModel" | "runs" | "costUsd" | "overall" | "criteria">;
+type RawPoint = Partial<EvalPoint> &
+  Pick<
+    EvalPoint,
+    "sha" | "at" | "model" | "judgeModel" | "runs" | "costUsd" | "overall" | "criteria"
+  >;
 type RawCase = Partial<EvalCase> & Pick<EvalCase, "name" | "score" | "criteria" | "failures">;
 type RawSummary = RawPoint & Partial<EvalSummary> & { skill: string; cases: RawCase[] };
 
@@ -78,7 +84,9 @@ async function fetchEvalSkills(): Promise<string[]> {
 
 async function fetchEvalHistory(skill: string): Promise<EvalPoint[]> {
   const text = await fetchEvalFile(`results/${skill}/history.json`);
-  return text === null ? [] : removeRepeatedCommits((JSON.parse(text) as RawPoint[]).map(makeEvalPoint));
+  return text === null
+    ? []
+    : removeRepeatedCommits((JSON.parse(text) as RawPoint[]).map(makeEvalPoint));
 }
 
 async function fetchEvalResult(skill: string, source: EvalSource): Promise<EvalSummary | null> {

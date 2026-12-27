@@ -20,7 +20,12 @@ export function MenuLink({ to, label, icon, isEnd = false, menuRef }: MenuLinkPr
   const isCurrent = useMatch({ path: to, end: isEnd }) !== null;
 
   useEffect(() => {
-    if (!isCurrent || menuRef === undefined || menuRef.current === null || linkRef.current === null) {
+    if (
+      !isCurrent ||
+      menuRef === undefined ||
+      menuRef.current === null ||
+      linkRef.current === null
+    ) {
       return;
     }
     const menuBox = menuRef.current.getBoundingClientRect();
@@ -29,7 +34,13 @@ export function MenuLink({ to, label, icon, isEnd = false, menuRef }: MenuLinkPr
   }, [isCurrent, pathname, menuRef]);
 
   return (
-    <NavLink ref={linkRef} className={styles.menuLink} to={to} end={isEnd} title={isFolded ? label : undefined}>
+    <NavLink
+      ref={linkRef}
+      className={styles.menuLink}
+      to={to}
+      end={isEnd}
+      title={isFolded ? label : undefined}
+    >
       <Icon name={icon} />
       <span className={styles.menuText}>{label}</span>
     </NavLink>

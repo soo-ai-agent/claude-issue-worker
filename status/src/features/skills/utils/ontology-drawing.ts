@@ -1,7 +1,16 @@
 import type { SkillNode } from "@/features/skills/types/skill-node";
 import type { Term } from "@/features/skills/types/term";
 import type { Vocabulary } from "@/features/skills/types/vocabulary";
-import { EdgeKind, NodeKind, type OntologyGraphData, type OntologyGraphEdge, type OntologyGraphNode, type OntologyLayout, SKILL_RADIUS, TERM_RADIUS } from "@/features/skills/utils/ontology-graph";
+import {
+  EdgeKind,
+  NodeKind,
+  type OntologyGraphData,
+  type OntologyGraphEdge,
+  type OntologyGraphNode,
+  type OntologyLayout,
+  SKILL_RADIUS,
+  TERM_RADIUS,
+} from "@/features/skills/utils/ontology-graph";
 import type { Point } from "@/types/point";
 
 const ARROW_GAP = 1;
@@ -39,17 +48,28 @@ function getNodeRadius(node: OntologyGraphNode): number {
 
 function cutLineEnd(start: Point, end: Point, cutLength: number): Point {
   const length = Math.hypot(end.x - start.x, end.y - start.y) || 1;
-  return { x: end.x - ((end.x - start.x) / length) * cutLength, y: end.y - ((end.y - start.y) / length) * cutLength };
+  return {
+    x: end.x - ((end.x - start.x) / length) * cutLength,
+    y: end.y - ((end.y - start.y) / length) * cutLength,
+  };
 }
 
-function getLineEnd(edge: OntologyGraphEdge, start: Point, target: Point, targetNode: OntologyGraphNode): Point {
+function getLineEnd(
+  edge: OntologyGraphEdge,
+  start: Point,
+  target: Point,
+  targetNode: OntologyGraphNode,
+): Point {
   if (edge.kind === EdgeKind.IS_A) {
     return cutLineEnd(start, target, getNodeRadius(targetNode) + ARROW_GAP);
   }
   return target;
 }
 
-export function makeOntologyDrawing(graph: OntologyGraphData, layout: OntologyLayout): OntologyDrawing {
+export function makeOntologyDrawing(
+  graph: OntologyGraphData,
+  layout: OntologyLayout,
+): OntologyDrawing {
   const nodeById = new Map(graph.nodes.map((node): [string, OntologyGraphNode] => [node.id, node]));
   return {
     lines: graph.edges.flatMap((edge): OntologyLine[] => {
@@ -63,15 +83,30 @@ export function makeOntologyDrawing(graph: OntologyGraphData, layout: OntologyLa
     }),
     dots: graph.nodes.flatMap((node): OntologyDot[] => {
       const point = layout.points.get(node.id) ?? null;
-      return point === null ? [] : [{ node, point, radius: getNodeRadius(node), labelY: layout.labelY.get(node.id) ?? point.y }];
+      return point === null
+        ? []
+        : [
+            {
+              node,
+              point,
+              radius: getNodeRadius(node),
+              labelY: layout.labelY.get(node.id) ?? point.y,
+            },
+          ];
     }),
     width: layout.width,
     height: layout.height,
   };
 }
 
-export function makeOntologyTermRows(vocabulary: Vocabulary, skills: SkillNode[], projectTermIds: Set<string>): OntologyTermRow[] {
-  const labelById = new Map(vocabulary.terms.map((term): [string, string] => [term.id, term.label]));
+export function makeOntologyTermRows(
+  vocabulary: Vocabulary,
+  skills: SkillNode[],
+  projectTermIds: Set<string>,
+): OntologyTermRow[] {
+  const labelById = new Map(
+    vocabulary.terms.map((term): [string, string] => [term.id, term.label]),
+  );
   return vocabulary.terms.map((term): OntologyTermRow => ({
     term,
     parentLabels: [...new Set(term.parentIds)].map((id) => labelById.get(id) ?? id),

@@ -10,10 +10,18 @@ interface VersionRadioGroupProps {
   onPick: (value: string) => void;
 }
 
-export function VersionRadioGroup({ group, title, radioName, saved, onPick }: VersionRadioGroupProps) {
+export function VersionRadioGroup({
+  group,
+  title,
+  radioName,
+  saved,
+  onPick,
+}: VersionRadioGroupProps) {
   return (
     <div className={styles.versionGroup} role="group" aria-label={title}>
-      <p className={styles.status} aria-hidden="true">{title}</p>
+      <p className={styles.status} aria-hidden="true">
+        {title}
+      </p>
       {group.options.map((option) => (
         <VersionRadio
           key={`${option.choice.kind}:${option.choice.value}`}

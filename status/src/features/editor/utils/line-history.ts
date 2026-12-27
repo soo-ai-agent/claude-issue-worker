@@ -6,7 +6,10 @@ export type LineStamp = LineChange | "editing" | null;
 
 const TONE_MAX = 4;
 
-export function makeChangesByLine(ranges: LineHistoryRange[], lineCount: number): (LineChange | undefined)[] {
+export function makeChangesByLine(
+  ranges: LineHistoryRange[],
+  lineCount: number,
+): (LineChange | undefined)[] {
   const changes: (LineChange | undefined)[] = [];
   for (const range of ranges) {
     for (let line = range.startLine; line <= Math.min(range.endLine, lineCount); line += 1) {
@@ -16,7 +19,11 @@ export function makeChangesByLine(ranges: LineHistoryRange[], lineCount: number)
   return changes;
 }
 
-export function makeLineStamps(originalLines: string[], changes: (LineChange | undefined)[], currentLines: string[]): LineStamp[] {
+export function makeLineStamps(
+  originalLines: string[],
+  changes: (LineChange | undefined)[],
+  currentLines: string[],
+): LineStamp[] {
   const stamps: LineStamp[] = [];
   let originalLine = 1;
   for (const line of compareLines(originalLines, currentLines)) {
@@ -41,13 +48,18 @@ function getTone(time: number, sortedTimes: number[]): number {
   if (sortedTimes.length === 1) {
     return TONE_MAX;
   }
-  return Math.round(sortedTimes.indexOf(time) / (sortedTimes.length - 1) * TONE_MAX);
+  return Math.round((sortedTimes.indexOf(time) / (sortedTimes.length - 1)) * TONE_MAX);
 }
 
 export function makeToneBySha(ranges: LineHistoryRange[]): Map<string, number> {
   const times = new Set(ranges.map(getCommitTime));
   const sortedTimes = [...times].sort((left, right) => left - right);
-  return new Map(ranges.map((range): [string, number] => [range.change.sha, getTone(getCommitTime(range), sortedTimes)]));
+  return new Map(
+    ranges.map((range): [string, number] => [
+      range.change.sha,
+      getTone(getCommitTime(range), sortedTimes),
+    ]),
+  );
 }
 
 function formatTwoDigits(value: number): string {

@@ -19,7 +19,12 @@ export function IssuePlan({ issueNumber }: { issueNumber: number }) {
   const isClosed = view.issue.state === "closed";
   return (
     <>
-      <Section card={false} divided title="작업 계획" description={isClosed ? undefined : "의도와 다르면 아래 코멘트로 알려 주세요."}>
+      <Section
+        card={false}
+        divided
+        title="작업 계획"
+        description={isClosed ? undefined : "의도와 다르면 아래 코멘트로 알려 주세요."}
+      >
         <CommentList
           comments={view.comments}
           emptyTitle={isClosed ? "계획 없이 닫힌 이슈예요." : "아직 계획이 없어요."}

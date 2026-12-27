@@ -3,7 +3,16 @@ import { expect, test } from "vitest";
 import { RoleKey } from "@/config/engine";
 import type { LogFile } from "@/types/log-file";
 
-import { filterLines, makeLatestLogMap, makeLogLines, parseLog, parseRunKey, parseTarget, readRunId, makeSizeText } from "./logs";
+import {
+  filterLines,
+  makeLatestLogMap,
+  makeLogLines,
+  parseLog,
+  parseRunKey,
+  parseTarget,
+  readRunId,
+  makeSizeText,
+} from "./logs";
 
 test("실행 id 마다 가장 나중 시도의 로그를 고른다", () => {
   const files: LogFile[] = [
@@ -27,16 +36,40 @@ test("머리말을 떼어 읽는다", () => {
   ].join("\n");
   const { header, lines } = parseLog(text);
   expect(header).toEqual({
-    role: "work", runId: 42, attempt: 1, target: "issue#5", issue: null, status: "failure",
-    started: "2026-01-01T00:00:00Z", finished: "2026-01-01T00:05:00Z", doneText: null,
+    role: "work",
+    runId: 42,
+    attempt: 1,
+    target: "issue#5",
+    issue: null,
+    status: "failure",
+    started: "2026-01-01T00:00:00Z",
+    finished: "2026-01-01T00:05:00Z",
+    doneText: null,
   });
-  const withDid = parseLog("# claude-log role=test run=1 attempt=1 target=pr#36 issue=35 status=success started=a finished=b did=테스트를 쓰고 돌려 통과시켰어요. status=x 는 글이에요");
-  expect(withDid.header).toMatchObject({ status: "success", finished: "b", issue: 35, doneText: "테스트를 쓰고 돌려 통과시켰어요. status=x 는 글이에요" });
+  const withDid = parseLog(
+    "# claude-log role=test run=1 attempt=1 target=pr#36 issue=35 status=success started=a finished=b did=테스트를 쓰고 돌려 통과시켰어요. status=x 는 글이에요",
+  );
+  expect(withDid.header).toMatchObject({
+    status: "success",
+    finished: "b",
+    issue: 35,
+    doneText: "테스트를 쓰고 돌려 통과시켰어요. status=x 는 글이에요",
+  });
   expect(lines).toEqual(["첫 줄", "❌ 실패"]);
-  expect(parseLog("# claude-log role=dispatch run=1 attempt=1 target=- status=success started=a finished=b").header?.target).toBeNull();
-  expect(parseLog("# claude-log role=dispatch run=1 attempt=1 target=- status=success started=a finished=b").header?.issue).toBeNull();
+  expect(
+    parseLog(
+      "# claude-log role=dispatch run=1 attempt=1 target=- status=success started=a finished=b",
+    ).header?.target,
+  ).toBeNull();
+  expect(
+    parseLog(
+      "# claude-log role=dispatch run=1 attempt=1 target=- status=success started=a finished=b",
+    ).header?.issue,
+  ).toBeNull();
   const issueOf = (field: string): number | null | undefined =>
-    parseLog(`# claude-log role=test run=1 attempt=1 target=pr#18${field} status=success started=a finished=b`).header?.issue;
+    parseLog(
+      `# claude-log role=test run=1 attempt=1 target=pr#18${field} status=success started=a finished=b`,
+    ).header?.issue;
   expect(issueOf(" issue=17")).toBe(17);
   expect(issueOf("")).toBeNull();
   for (const bad of ["x7", "0", "007", "-3", "1.5", "1e3", "99999999999999999999999"]) {
@@ -46,7 +79,17 @@ test("머리말을 떼어 읽는다", () => {
 });
 
 test("오류 줄을 가리고 찾는 말과 오류만 보기로 거른다", () => {
-  const lines = makeLogLines(["ok", "⚠️ 멈춤", "TypeError: x", "fatal: no repo", "테스트 실패", "done error-free?", "- `npm test`: 11개 중 11개 통과, 실패 0.", "## 실패 원인", "0 errors"]);
+  const lines = makeLogLines([
+    "ok",
+    "⚠️ 멈춤",
+    "TypeError: x",
+    "fatal: no repo",
+    "테스트 실패",
+    "done error-free?",
+    "- `npm test`: 11개 중 11개 통과, 실패 0.",
+    "## 실패 원인",
+    "0 errors",
+  ]);
   expect(lines.filter((line) => line.isError).map((line) => line.number)).toEqual([2, 3, 4, 5, 6]);
   expect(filterLines(lines, "", true).length).toBe(5);
   expect(filterLines(lines, "FATAL", false).map((line) => line.number)).toEqual([4]);
@@ -66,7 +109,11 @@ test("실패가 없다는 줄과 표 머리말은 오류로 세지 않는다", (
     "테스터가 통과/실패를 판정하지 못했어요",
   ]);
   expect(lines.filter((line) => line.isError).map((line) => line.number)).toEqual([5, 6, 7]);
-  expect(makeLogLines(["❌ 3개 실패", "| - |", "| a | ❌ 실패 |", "| - | - |"]).map((line) => line.isError)).toEqual([true, false, true, false]);
+  expect(
+    makeLogLines(["❌ 3개 실패", "| - |", "| a | ❌ 실패 |", "| - | - |"]).map(
+      (line) => line.isError,
+    ),
+  ).toEqual([true, false, true, false]);
 });
 
 test("대상과 실행 id 를 읽는다", () => {

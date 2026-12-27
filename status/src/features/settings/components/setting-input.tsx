@@ -15,7 +15,9 @@ interface SettingInputProps {
 }
 
 export function SettingInput({ field, id, value, describedBy, onChange }: SettingInputProps) {
-  function changeText(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
+  function changeText(
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+  ) {
     onChange(event.target.value);
   }
 
@@ -33,7 +35,15 @@ export function SettingInput({ field, id, value, describedBy, onChange }: Settin
     );
   }
   if (field.kind === FieldKind.SELECT) {
-    return <SettingSelect field={field} id={id} value={value} describedBy={describedBy} onChange={changeText} />;
+    return (
+      <SettingSelect
+        field={field}
+        id={id}
+        value={value}
+        describedBy={describedBy}
+        onChange={changeText}
+      />
+    );
   }
   if (field.kind === FieldKind.MULTILINE) {
     return (

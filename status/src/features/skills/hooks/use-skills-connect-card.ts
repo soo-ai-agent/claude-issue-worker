@@ -33,7 +33,11 @@ export interface SkillsConnectCardView {
   saveCreated: () => void;
 }
 
-function getConnectCheck(isOff: boolean, repositoryQuery: UseQueryResult<SkillsRepository | null, Error>, entriesQuery: UseQueryResult<SharedSkillEntry[], Error>): ConnectCheck {
+function getConnectCheck(
+  isOff: boolean,
+  repositoryQuery: UseQueryResult<SkillsRepository | null, Error>,
+  entriesQuery: UseQueryResult<SharedSkillEntry[], Error>,
+): ConnectCheck {
   if (isOff || repositoryQuery.isLoadingError) {
     return { kind: "none" };
   }
@@ -67,7 +71,11 @@ interface EntriesPlace {
   ref: string;
 }
 
-function getEntriesPlace(repo: string, gitRef: string, found: SkillsRepository | null): EntriesPlace {
+function getEntriesPlace(
+  repo: string,
+  gitRef: string,
+  found: SkillsRepository | null,
+): EntriesPlace {
   if (found === null || found.headSha === "") {
     return { repo: "", ref: gitRef };
   }
@@ -94,7 +102,10 @@ function getUnsavedHint(isOff: boolean, isReadable: boolean, hasNoSkills: boolea
   return "바뀐 것이 있어요 · 저장해야 적용돼요";
 }
 
-export function useSkillsConnectCard(values: Record<string, string>, save: UseMutationResult<void, Error, Record<string, string>>): SkillsConnectCardView {
+export function useSkillsConnectCard(
+  values: Record<string, string>,
+  save: UseMutationResult<void, Error, Record<string, string>>,
+): SkillsConnectCardView {
   const savedRepo = values.CLAUDE_SKILLS_REPO ?? "";
   const savedRef = values.CLAUDE_SKILLS_REF ?? "";
   const savedGroups = splitNames(values.CLAUDE_SKILLS_GROUPS);
@@ -108,7 +119,10 @@ export function useSkillsConnectCard(values: Record<string, string>, save: UseMu
   const entriesPlace = getEntriesPlace(repo, gitRef, found);
   const entriesQuery = useGetSkillEntries(entriesPlace.repo, entriesPlace.ref);
   const isOff = repo === "";
-  const isChanged = !isSameConnection({ repo: savedRepo, ref: savedRef, groups: savedGroups }, { repo, ref: gitRef, groups });
+  const isChanged = !isSameConnection(
+    { repo: savedRepo, ref: savedRef, groups: savedGroups },
+    { repo, ref: gitRef, groups },
+  );
   const isReadable = isOff || found !== null;
   const changeHint = isChanged
     ? getUnsavedHint(isOff, isReadable, entriesQuery.data?.length === 0)

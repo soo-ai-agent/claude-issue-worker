@@ -7,11 +7,13 @@ import { HomeBoard } from "@/features/dashboard/components/home/home-board";
 export function HomeRoute() {
   return (
     <HomeBoard
-      header={(
+      header={
         <PageHeader title="홈">
-          <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>새 이슈</Link>
+          <Link className="button" data-variant="primary" to={NEW_ISSUE_PATH}>
+            새 이슈
+          </Link>
         </PageHeader>
-      )}
+      }
     />
   );
 }

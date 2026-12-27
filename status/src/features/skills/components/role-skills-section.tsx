@@ -20,24 +20,36 @@ export function RoleSkillsSection({ selection, skills, onToggle }: RoleSkillsSec
       headingLevel={4}
       card={false}
       divided
-      actions={<span className={styles.count}>{selected.length === 0 ? "고른 스킬 없음" : <>고른 스킬 <span className="data">{selected.length}</span>개</>}</span>}
+      actions={
+        <span className={styles.count}>
+          {selected.length === 0 ? (
+            "고른 스킬 없음"
+          ) : (
+            <>
+              고른 스킬 <span className="data">{selected.length}</span>개
+            </>
+          )}
+        </span>
+      }
     >
       <div className={styles.body}>
-        {selected.length === 0
-          ? null
-          : (
-            <ul className={styles.chips} aria-label={`${role}에게 싣는 스킬`}>
-              {selected.map((skill) => (
-                <li key={skill.name} className={styles.chip}>
-                  <span className={styles.chipName}>{skill.name}</span>
-                  <span className={styles.mark}>{getSkillSourceLabel(skill.row)}</span>
-                  <Button className={styles.remove} aria-label={`${skill.name} 을 ${role}에게서 빼기`} onClick={() => onToggle(setting, skill.name, false)}>
-                    ×
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
+        {selected.length === 0 ? null : (
+          <ul className={styles.chips} aria-label={`${role}에게 싣는 스킬`}>
+            {selected.map((skill) => (
+              <li key={skill.name} className={styles.chip}>
+                <span className={styles.chipName}>{skill.name}</span>
+                <span className={styles.mark}>{getSkillSourceLabel(skill.row)}</span>
+                <Button
+                  className={styles.remove}
+                  aria-label={`${skill.name} 을 ${role}에게서 빼기`}
+                  onClick={() => onToggle(setting, skill.name, false)}
+                >
+                  ×
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
         <RoleSkillPicker
           role={role}
           skills={skills}

@@ -13,14 +13,14 @@ export type IssuePullRequestView =
   | { status: "pending" }
   | { status: "empty"; isClosed: boolean }
   | {
-    status: "success";
-    detail: IssueDetail;
-    pullRequest: PullRequest;
-    phase: PullRequestPhase;
-    unreviewedSha: string | null;
-    ciFixComments: Comment[];
-    gateComments: Comment[];
-  };
+      status: "success";
+      detail: IssueDetail;
+      pullRequest: PullRequest;
+      phase: PullRequestPhase;
+      unreviewedSha: string | null;
+      ciFixComments: Comment[];
+      gateComments: Comment[];
+    };
 
 export function useIssuePullRequest(issueNumber: number): IssuePullRequestView {
   const detailQuery = useGetIssueDetail(issueNumber);
@@ -35,8 +35,15 @@ export function useIssuePullRequest(issueNumber: number): IssuePullRequestView {
     detail: detailQuery.data,
     pullRequest: detailQuery.data.pullRequest,
     phase: getPullRequestPhase(detailQuery.data.pullRequest),
-    unreviewedSha: findUnreviewedSha(detailQuery.data.pullRequest, detailQuery.data.pullRequestComments),
-    ciFixComments: detailQuery.data.pullRequestComments.filter((comment) => comment.body.startsWith(CI_FIX_START)),
-    gateComments: detailQuery.data.pullRequestComments.filter((comment) => comment.body.startsWith(GATE_START)),
+    unreviewedSha: findUnreviewedSha(
+      detailQuery.data.pullRequest,
+      detailQuery.data.pullRequestComments,
+    ),
+    ciFixComments: detailQuery.data.pullRequestComments.filter((comment) =>
+      comment.body.startsWith(CI_FIX_START),
+    ),
+    gateComments: detailQuery.data.pullRequestComments.filter((comment) =>
+      comment.body.startsWith(GATE_START),
+    ),
   };
 }

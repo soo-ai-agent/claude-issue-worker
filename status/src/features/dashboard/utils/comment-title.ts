@@ -7,7 +7,7 @@ const NODE_TEXT: Record<string, string> = {
   fix: "고친 뒤 보고",
 };
 
-const MODE_TEXT: ([string, string])[] = [
+const MODE_TEXT: [string, string][] = [
   ["(observe)", "(관찰만)"],
   ["(on)", "(자동 병합)"],
   ["(off)", "(꺼짐)"],

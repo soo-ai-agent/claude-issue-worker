@@ -3,7 +3,13 @@ import { queryOptions } from "@tanstack/react-query";
 import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS, STALE_MS } from "@/config/refresh-interval";
 import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
-import { RAW_MEDIA_TYPE, getContentsPath, fetchFolder, fetchRawText, fetchTextFile } from "@/lib/github/contents";
+import {
+  RAW_MEDIA_TYPE,
+  getContentsPath,
+  fetchFolder,
+  fetchRawText,
+  fetchTextFile,
+} from "@/lib/github/contents";
 import { fetchComments } from "@/lib/github/issue";
 import { isTestComment } from "@/utils/comment-kind";
 import type { TestResult } from "@/types/test-result";
@@ -29,13 +35,19 @@ export const testQueryKeys = {
   runs: ["test-runs"] as const,
   comments: (prs: number[]): ["test-comments", ...number[]] => ["test-comments", ...prs] as const,
   result: (pr: number): ["test-result", number] => ["test-result", pr] as const,
-  file: (pr: number, uploadedAt: string, name: string): ["test-file", number, string, string] => ["test-file", pr, uploadedAt, name] as const,
-  capture: (pr: number, uploadedAt: string, name: string): ["test-capture", number, string, string] => ["test-capture", pr, uploadedAt, name] as const,
+  file: (pr: number, uploadedAt: string, name: string): ["test-file", number, string, string] =>
+    ["test-file", pr, uploadedAt, name] as const,
+  capture: (
+    pr: number,
+    uploadedAt: string,
+    name: string,
+  ): ["test-capture", number, string, string] => ["test-capture", pr, uploadedAt, name] as const,
   impact: (pr: number): ["test-impact", number] => ["test-impact", pr] as const,
   graph: (pr: number): ["test-graph", number] => ["test-graph", pr] as const,
   latestPr: ["test-latest-pr"] as const,
   survey: ["test-survey"] as const,
-  catalogFiles: (paths: string[]): ["test-catalog-files", ...string[]] => ["test-catalog-files", ...paths] as const,
+  catalogFiles: (paths: string[]): ["test-catalog-files", ...string[]] =>
+    ["test-catalog-files", ...paths] as const,
   catalogSteps: (pr: number): ["test-catalog-steps", number] => ["test-catalog-steps", pr] as const,
 };
 
@@ -52,13 +64,18 @@ export async function fetchRepoSurvey(): Promise<RepoSurvey | null> {
 }
 
 async function fetchTestRuns(): Promise<WorkflowRun[] | null> {
-  const list = await getOrNull(api.get<WorkflowRunList>(`${TEST_WORKFLOW_PATH}/runs?per_page=${RUN_COUNT}`), [404]);
+  const list = await getOrNull(
+    api.get<WorkflowRunList>(`${TEST_WORKFLOW_PATH}/runs?per_page=${RUN_COUNT}`),
+    [404],
+  );
   return list === null ? null : list.workflow_runs;
 }
 
 async function fetchTestComments(prs: number[]): Promise<Map<number, Comment[]>> {
   const lists = await Promise.all(prs.map((pr) => fetchComments(pr)));
-  return new Map(prs.map((pr, index): [number, Comment[]] => [pr, lists[index].filter(isTestComment)]));
+  return new Map(
+    prs.map((pr, index): [number, Comment[]] => [pr, lists[index].filter(isTestComment)]),
+  );
 }
 
 function getResultPath(pr: number, name: string): string {
@@ -98,9 +115,10 @@ type FileResult = PromiseSettledResult<FileContent>;
 async function fetchFileResults(paths: string[]): Promise<FileResult[]> {
   const results: FileResult[] = [];
   for (let start = 0; start < paths.length; start += SOURCES_AT_ONCE) {
-    const requests = paths.slice(start, start + SOURCES_AT_ONCE)
+    const requests = paths
+      .slice(start, start + SOURCES_AT_ONCE)
       .map((path) => api.get<FileContent>(getContentsPath(path, null)));
-    results.push(...await Promise.allSettled(requests));
+    results.push(...(await Promise.allSettled(requests)));
   }
   return results;
 }
@@ -117,7 +135,7 @@ function readResultText(result: FileResult): string | null {
   return isTooBig ? null : readBase64Text(result.value.content);
 }
 
-async function fetchTestSources(paths: string[]): Promise<([string, string | null])[]> {
+async function fetchTestSources(paths: string[]): Promise<[string, string | null][]> {
   const results = await fetchFileResults(paths);
   const texts = results.map(readResultText);
   const lastFailure = results.findLast(isFailure) ?? null;
@@ -128,12 +146,18 @@ async function fetchTestSources(paths: string[]): Promise<([string, string | nul
 }
 
 export function fetchCapture(pr: number, name: string): Promise<Blob> {
-  return api.getBlob(getContentsPath(getResultPath(pr, `captures/${name}`), RESULT_BRANCH), RAW_MEDIA_TYPE);
+  return api.getBlob(
+    getContentsPath(getResultPath(pr, `captures/${name}`), RESULT_BRANCH),
+    RAW_MEDIA_TYPE,
+  );
 }
 
 export async function startTest(pr: number) {
   const repository = await api.get<Repository>("");
-  await api.trigger(`${TEST_WORKFLOW_PATH}/dispatches`, { ref: repository.default_branch, inputs: { pr_number: String(pr) } });
+  await api.trigger(`${TEST_WORKFLOW_PATH}/dispatches`, {
+    ref: repository.default_branch,
+    inputs: { pr_number: String(pr) },
+  });
 }
 
 export function testRunsOptions() {
@@ -141,7 +165,9 @@ export function testRunsOptions() {
     queryKey: testQueryKeys.runs,
     queryFn: fetchTestRuns,
     refetchInterval: (query) =>
-      query.state.data?.some((run) => run.status !== "completed") ? RUNNING_INTERVAL_MS : RELOAD_INTERVAL_MS,
+      query.state.data?.some((run) => run.status !== "completed")
+        ? RUNNING_INTERVAL_MS
+        : RELOAD_INTERVAL_MS,
   });
 }
 
@@ -173,7 +199,11 @@ export function testFileOptions(pr: number | null, uploadedAt: string, name: str
 }
 
 export function repoSurveyOptions() {
-  return queryOptions({ queryKey: testQueryKeys.survey, queryFn: fetchRepoSurvey, staleTime: STALE_MS.repoSurvey });
+  return queryOptions({
+    queryKey: testQueryKeys.survey,
+    queryFn: fetchRepoSurvey,
+    staleTime: STALE_MS.repoSurvey,
+  });
 }
 
 export function testSourcesOptions(paths: string[]) {

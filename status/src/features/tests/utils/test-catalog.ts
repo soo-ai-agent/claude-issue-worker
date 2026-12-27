@@ -40,16 +40,18 @@ const SCREEN_CONFIG = /(?:^|\/)playwright\.config\.[cm]?[jt]s$/;
 export const CATALOG_FILE_LIMIT = 30;
 export const CATALOG_REPORT_LIMIT = 10;
 
-const JS_TEST_CALL = /^(\s*)(x?)(describe|test|it)((?:\.\w+)*)\s*\(\s*(["'`])((?:\\.|(?!\5).)*)\5\s*(?:[,)]|$)/;
+const JS_TEST_CALL =
+  /^(\s*)(x?)(describe|test|it)((?:\.\w+)*)\s*\(\s*(["'`])((?:\\.|(?!\5).)*)\5\s*(?:[,)]|$)/;
 const JS_RUN_TAIL = /^(?:only|concurrent|sequential|slow|fails|failing)$/;
 const JS_SKIP_TAIL = /^(?:skip|todo|fixme)$/;
 // JS 의 \w 는 영문만 맞아 한글 이름은 \p{L} 로 받는다
 const PYTHON_TEST_DEF = /^(\s*)(?:async\s+)?(def|class)\s+([\p{L}\p{N}_]+)\s*[(:]/u;
-const JS_SCREEN_IMPORT = /^\s*(?:(?:import\b|\}).*\bfrom\s*|import\s*|(?:const|let|var)\b.*=\s*(?:await\s+import|require)\s*\(\s*)["']@?playwright(?:\/test)?["']/;
+const JS_SCREEN_IMPORT =
+  /^\s*(?:(?:import\b|\}).*\bfrom\s*|import\s*|(?:const|let|var)\b.*=\s*(?:await\s+import|require)\s*\(\s*)["']@?playwright(?:\/test)?["']/;
 const PYTHON_SCREEN_IMPORT = /^\s*(?:from|import)\s+playwright\b/;
-const PYTHON_OPENERS = ["\"\"\"", "'''", "#", "\"", "'"];
-const JS_OPENERS = ["/*", "//", "`", "\"", "'"];
-const MULTILINE_CLOSERS = ["*/", "`", "\"\"\"", "'''"];
+const PYTHON_OPENERS = ['"""', "'''", "#", '"', "'"];
+const JS_OPENERS = ["/*", "//", "`", '"', "'"];
+const MULTILINE_CLOSERS = ["*/", "`", '"""', "'''"];
 const LINE_END = "\n";
 const CHARS_BEFORE_REGEXP = "(,=:[!&|?{};+-*%~^";
 const NAME_JOINERS = [" › ", " > ", " "];
@@ -60,8 +62,14 @@ export interface PickedPaths {
   paths: string[];
 }
 
-export function pickCatalogPaths(paths: string[], patterns: string, limit: number = CATALOG_FILE_LIMIT): PickedPaths {
-  const all = paths.filter((path) => (JS_FILE.test(path) || PYTHON_FILE.test(path)) && isInTestPaths(path, patterns));
+export function pickCatalogPaths(
+  paths: string[],
+  patterns: string,
+  limit: number = CATALOG_FILE_LIMIT,
+): PickedPaths {
+  const all = paths.filter(
+    (path) => (JS_FILE.test(path) || PYTHON_FILE.test(path)) && isInTestPaths(path, patterns),
+  );
   const testNamed = all.filter((path) => TEST_FILE_NAME.test(path));
   const others = all.filter((path) => !TEST_FILE_NAME.test(path));
   return { count: all.length, paths: [...testNamed, ...others].slice(0, limit) };
@@ -85,13 +93,19 @@ interface ReadState {
   previousChar: string;
 }
 
-function findOpener(line: string, index: number, previousChar: string, isPython: boolean): string | null {
+function findOpener(
+  line: string,
+  index: number,
+  previousChar: string,
+  isPython: boolean,
+): string | null {
   const openers = isPython ? PYTHON_OPENERS : JS_OPENERS;
   const opener = openers.find((mark) => line.startsWith(mark, index));
   if (opener !== undefined) {
     return opener;
   }
-  const isRegExpStart = !isPython && line[index] === "/" && CHARS_BEFORE_REGEXP.includes(previousChar);
+  const isRegExpStart =
+    !isPython && line[index] === "/" && CHARS_BEFORE_REGEXP.includes(previousChar);
   return isRegExpStart ? "/" : null;
 }
 
@@ -153,13 +167,15 @@ function findJsTests(line: string, next: string): FoundItem[] {
   if (isNameMadeByCode || (!isGroup && !isTest)) {
     return [];
   }
-  return [{
-    indent: indent.length,
-    isGroup,
-    name: name.replace(/\\(.)/g, "$1"),
-    groups: [],
-    isSkipped: skipMark === "x" || tails.some((tail) => JS_SKIP_TAIL.test(tail)),
-  }];
+  return [
+    {
+      indent: indent.length,
+      isGroup,
+      name: name.replace(/\\(.)/g, "$1"),
+      groups: [],
+      isSkipped: skipMark === "x" || tails.some((tail) => JS_SKIP_TAIL.test(tail)),
+    },
+  ];
 }
 
 function findPythonTests(line: string): FoundItem[] {
@@ -179,7 +195,9 @@ function findPythonTests(line: string): FoundItem[] {
 export function readFileTests(path: string, text: string): ParsedTest[] {
   const isPython = PYTHON_FILE.test(path);
   const lines = getCodeLines(text, isPython);
-  const found = lines.flatMap((line, index) => (isPython ? findPythonTests(line) : findJsTests(line, lines[index + 1] ?? "")));
+  const found = lines.flatMap((line, index) =>
+    isPython ? findPythonTests(line) : findJsTests(line, lines[index + 1] ?? ""),
+  );
   let openGroups: FoundItem[] = [];
   return found.flatMap((item): ParsedTest[] => {
     openGroups = openGroups.filter((group) => group.indent < item.indent);
@@ -187,11 +205,13 @@ export function readFileTests(path: string, text: string): ParsedTest[] {
       openGroups = [...openGroups, item];
       return [];
     }
-    return [{
-      name: item.name,
-      groups: openGroups.map((group) => group.name),
-      isSkipped: item.isSkipped || openGroups.some((group) => group.isSkipped),
-    }];
+    return [
+      {
+        name: item.name,
+        groups: openGroups.map((group) => group.name),
+        isSkipped: item.isSkipped || openGroups.some((group) => group.isSkipped),
+      },
+    ];
   });
 }
 
@@ -235,7 +255,9 @@ function getUniqueKeys(tests: ParsedTest[]): Set<string> {
 function addSteps(test: ParsedTest, steps: ReportStep[], uniqueKeys: Set<string>): CatalogTest {
   const keys = new Set(getTestKeys(test).filter((key) => uniqueKeys.has(key)));
   const row = steps.find((step) => hasRowKey(step, keys));
-  return row === undefined ? { ...test, steps: [], pr: null } : { ...test, steps: splitSteps(row), pr: row.pr };
+  return row === undefined
+    ? { ...test, steps: [], pr: null }
+    : { ...test, steps: splitSteps(row), pr: row.pr };
 }
 
 function getUnmatchedSteps(steps: ReportStep[], uniqueKeys: Set<string>): ReportStep[] {
@@ -249,7 +271,11 @@ function getUnmatchedSteps(steps: ReportStep[], uniqueKeys: Set<string>): Report
   return [...unmatched.values()];
 }
 
-export function makeCatalog(texts: ([string, string])[], steps: ReportStep[], hasConfig: boolean): Catalog {
+export function makeCatalog(
+  texts: [string, string][],
+  steps: ReportStep[],
+  hasConfig: boolean,
+): Catalog {
   const testsByFile = texts.map(([path, text]) => readFileTests(path, text));
   const uniqueKeys = getUniqueKeys(testsByFile.flat());
   return {

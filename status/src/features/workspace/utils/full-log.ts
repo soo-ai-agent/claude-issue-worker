@@ -47,7 +47,9 @@ function getContentText(value: unknown): string {
 }
 
 function addLinePrefix(prefix: string, text: unknown): string[] {
-  return String(text ?? "").split("\n").map((line) => prefix + line);
+  return String(text ?? "")
+    .split("\n")
+    .map((line) => prefix + line);
 }
 
 function getToolArgument(input: Record<string, unknown>): string {
@@ -59,13 +61,14 @@ function makeDiff(name: string, input: Record<string, unknown>): string {
   if (name === "Write") {
     return addLinePrefix("+ ", input.content).join("\n");
   }
-  const edits: Record<string, unknown>[] = name === "MultiEdit"
-    ? (input.edits as Record<string, unknown>[] | undefined) ?? []
-    : [input];
-  return edits.flatMap((edit): string[] => [
-    ...addLinePrefix("- ", edit.old_string),
-    ...addLinePrefix("+ ", edit.new_string),
-  ]).join("\n");
+  const edits: Record<string, unknown>[] =
+    name === "MultiEdit" ? ((input.edits as Record<string, unknown>[] | undefined) ?? []) : [input];
+  return edits
+    .flatMap((edit): string[] => [
+      ...addLinePrefix("- ", edit.old_string),
+      ...addLinePrefix("+ ", edit.new_string),
+    ])
+    .join("\n");
 }
 
 function makeToolEntry(part: LogPart): LogEntry {
@@ -75,7 +78,8 @@ function makeToolEntry(part: LogPart): LogEntry {
   const isDiff = DIFF_TOOLS.includes(name);
   return {
     kind: LogKind.TOOL,
-    title: argument === "" ? (TOOL_LABELS[name] ?? name) : `${TOOL_LABELS[name] ?? name}(${argument})`,
+    title:
+      argument === "" ? (TOOL_LABELS[name] ?? name) : `${TOOL_LABELS[name] ?? name}(${argument})`,
     body: isDiff ? makeDiff(name, input) : "",
     isError: false,
     isDiff,
@@ -93,7 +97,8 @@ function makeResultEntries(part: LogPart, toolName: string): LogEntry[] {
 }
 
 function makeEndEntry(event: LogEvent): LogEntry {
-  const isFailed = event.is_error === true || (event.subtype !== undefined && event.subtype !== "success");
+  const isFailed =
+    event.is_error === true || (event.subtype !== undefined && event.subtype !== "success");
   const turnText = event.num_turns === undefined ? "" : ` (턴 ${event.num_turns})`;
   return {
     kind: LogKind.END,
@@ -133,7 +138,13 @@ export function readLogEntries(text: string): LogEntry[] {
     }
     for (const part of content as LogPart[]) {
       if (event.type === "assistant" && part.type === "text" && (part.text ?? "").trim() !== "") {
-        entries.push({ kind: LogKind.SAY, title: part.text ?? "", body: "", isError: false, isDiff: false });
+        entries.push({
+          kind: LogKind.SAY,
+          title: part.text ?? "",
+          body: "",
+          isError: false,
+          isDiff: false,
+        });
       } else if (event.type === "assistant" && part.type === "tool_use") {
         const entry = makeToolEntry(part);
         toolCalls.set(part.id ?? "", { name: part.name ?? "", entry });

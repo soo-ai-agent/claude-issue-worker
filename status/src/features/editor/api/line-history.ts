@@ -21,7 +21,9 @@ const QUERY = `query($owner: String!, $name: String!, $ref: String!, $path: Stri
 const SHA = /^[0-9a-f]{40,64}$/;
 
 function readField(value: unknown, name: string): unknown {
-  return typeof value === "object" && value !== null ? (value as Record<string, unknown>)[name] : null;
+  return typeof value === "object" && value !== null
+    ? (value as Record<string, unknown>)[name]
+    : null;
 }
 
 function readText(value: unknown): string {

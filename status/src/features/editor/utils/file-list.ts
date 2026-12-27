@@ -22,10 +22,17 @@ export function getChangedPaths(changes: ChangedFile[], knownPaths: Set<string>)
 
 export function filterEntriesByPath(entries: TreeEntry[], paths: Set<string>): TreeEntry[] {
   const wanted: string[] = [...paths];
-  return entries.filter((entry) => paths.has(entry.path) || wanted.some((path) => path.startsWith(`${entry.path}/`)));
+  return entries.filter(
+    (entry) => paths.has(entry.path) || wanted.some((path) => path.startsWith(`${entry.path}/`)),
+  );
 }
 
-export function getTabPaths(openPaths: string[], draftPaths: string[], selectedPath: string | null, knownPaths: Set<string>): string[] {
+export function getTabPaths(
+  openPaths: string[],
+  draftPaths: string[],
+  selectedPath: string | null,
+  knownPaths: Set<string>,
+): string[] {
   const selectedPaths: string[] = selectedPath === null ? [] : [selectedPath];
   const paths = new Set<string>([...openPaths, ...draftPaths, ...selectedPaths]);
   return [...paths].filter((path) => knownPaths.has(path));

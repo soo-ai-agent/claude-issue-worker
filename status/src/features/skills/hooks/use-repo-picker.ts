@@ -4,7 +4,13 @@ import { REPOSITORY } from "@/config/dashboard";
 import { useGetRepoCandidates } from "@/features/skills/hooks/use-get-repo-candidates";
 import { useSearchRepos } from "@/features/skills/hooks/use-search-repos";
 import { checkSkillsRepository } from "@/features/skills/utils/shared-skills";
-import { filterCandidates, sortCandidates, readRepoName, cleanSearchTerm, shouldSearchMore } from "@/features/skills/utils/skill-source";
+import {
+  filterCandidates,
+  sortCandidates,
+  readRepoName,
+  cleanSearchTerm,
+  shouldSearchMore,
+} from "@/features/skills/utils/skill-source";
 import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
 import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
 
@@ -38,7 +44,9 @@ function getStatusText(status: PickerStatus): string {
   }
   if (status.rowCount > 0) {
     const countText = `저장소 ${status.rowCount}개`;
-    return status.hasSearchFailed ? `${countText} · 지금은 GitHub 에서 더 찾지 못해 받아 둔 목록만 보여 줘요.` : countText;
+    return status.hasSearchFailed
+      ? `${countText} · 지금은 GitHub 에서 더 찾지 못해 받아 둔 목록만 보여 줘요.`
+      : countText;
   }
   if (status.isSearching) {
     return `목록에 없어 ${OWNER} 의 저장소에서 더 찾는 중이에요.`;
@@ -61,10 +69,11 @@ export function useRepoPicker(connected: string, onPick: (repo: string) => void)
   const candidatesQuery = useGetRepoCandidates(OWNER);
   const candidates: RepoCandidate[] = candidatesQuery.data ?? [];
   const listedCount = filterCandidates(candidates, term).length;
-  const needsSearch = !candidatesQuery.isPending && shouldSearchMore(candidates.length, listedCount);
+  const needsSearch =
+    !candidatesQuery.isPending && shouldSearchMore(candidates.length, listedCount);
   const searchTerm = needsSearch ? cleanSearchTerm(term) : "";
   const searchQuery = useSearchRepos(OWNER, searchTerm);
-  const found: RepoCandidate[] = searchTerm === "" ? [] : searchQuery.data ?? [];
+  const found: RepoCandidate[] = searchTerm === "" ? [] : (searchQuery.data ?? []);
   const rows = filterCandidates(sortCandidates([...candidates, ...found], connected), term);
   const isSearching = searchTerm !== "" && searchQuery.data === undefined && !searchQuery.isError;
 
@@ -72,7 +81,9 @@ export function useRepoPicker(connected: string, onPick: (repo: string) => void)
     const name = readRepoName(typed);
     const nameProblem = name === "" ? "저장소 주소를 적어 주세요." : checkSkillsRepository(name);
     if (nameProblem !== null) {
-      setProblem(`${nameProblem} 예: soo-ai-agent/agent-skills 또는 https://github.com/soo-ai-agent/agent-skills`);
+      setProblem(
+        `${nameProblem} 예: soo-ai-agent/agent-skills 또는 https://github.com/soo-ai-agent/agent-skills`,
+      );
       return;
     }
     setProblem(null);

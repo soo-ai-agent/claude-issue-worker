@@ -29,7 +29,11 @@ function makeDiffCountText(lines: string[]): string {
   return `+${added} −${removed}줄 바꿈`;
 }
 
-export function makeOutputView(entry: LogEntry, isCompact: boolean, isExpanded: boolean): OutputView {
+export function makeOutputView(
+  entry: LogEntry,
+  isCompact: boolean,
+  isExpanded: boolean,
+): OutputView {
   const lines = entry.body.split("\n");
   const visibleCount = isCompact ? 1 : VISIBLE_LINES;
   const isAllShown = isExpanded || (entry.isDiff && !isCompact) || lines.length <= visibleCount;
@@ -39,7 +43,11 @@ export function makeOutputView(entry: LogEntry, isCompact: boolean, isExpanded: 
     return { lines: [{ id: 0, text: makeDiffCountText(lines), diffKind: null }], hiddenCount };
   }
   return {
-    lines: shownLines.map((line, index): OutputLine => ({ id: index, text: line, diffKind: entry.isDiff ? findDiffKind(line) : null })),
+    lines: shownLines.map((line, index): OutputLine => ({
+      id: index,
+      text: line,
+      diffKind: entry.isDiff ? findDiffKind(line) : null,
+    })),
     hiddenCount,
   };
 }

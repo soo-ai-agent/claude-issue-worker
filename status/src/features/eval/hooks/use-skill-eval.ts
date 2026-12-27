@@ -8,25 +8,32 @@ import type { EvalSource } from "@/features/eval/types/eval-source";
 import type { EvalSummary } from "@/features/eval/types/eval-summary";
 import type { SourceOption } from "@/features/eval/types/source-option";
 import { readSource, getSourceParam } from "@/features/eval/utils/source";
-import { LATEST_SOURCE, NO_BASELINE, makeBaselineOptions, getBaselineParam, makeCandidateOptions, findDefaultBaseline } from "@/features/eval/utils/source-options";
+import {
+  LATEST_SOURCE,
+  NO_BASELINE,
+  makeBaselineOptions,
+  getBaselineParam,
+  makeCandidateOptions,
+  findDefaultBaseline,
+} from "@/features/eval/utils/source-options";
 
 export type SkillEvalView =
   | { status: "pending" }
   | { status: "error"; error: Error }
   | {
-    status: "success";
-    candidateSource: EvalSource;
-    baselineSource: EvalSource | null;
-    candidateParam: string;
-    baselineParam: string;
-    candidateOptions: SourceOption[];
-    baselineOptions: SourceOption[];
-    chooseCandidate: (param: string) => void;
-    chooseBaseline: (param: string) => void;
-    candidate: EvalSummary | null;
-    baseline: EvalSummary | null;
-    history: EvalPoint[];
-  };
+      status: "success";
+      candidateSource: EvalSource;
+      baselineSource: EvalSource | null;
+      candidateParam: string;
+      baselineParam: string;
+      candidateOptions: SourceOption[];
+      baselineOptions: SourceOption[];
+      chooseCandidate: (param: string) => void;
+      chooseBaseline: (param: string) => void;
+      candidate: EvalSummary | null;
+      baseline: EvalSummary | null;
+      history: EvalPoint[];
+    };
 
 const NO_HISTORY: EvalPoint[] = [];
 
@@ -37,7 +44,10 @@ export function useSkillEval(skill: string): SkillEvalView {
   const history = historyQuery.data ?? NO_HISTORY;
   const candidateSource = readSource(searchParams.get("candidate")) ?? LATEST_SOURCE;
   const baselineAsked = searchParams.get("baseline");
-  const baselineSource = baselineAsked === NO_BASELINE ? null : readSource(baselineAsked) ?? findDefaultBaseline(candidateSource, history);
+  const baselineSource =
+    baselineAsked === NO_BASELINE
+      ? null
+      : (readSource(baselineAsked) ?? findDefaultBaseline(candidateSource, history));
   const candidateQuery = useGetEvalResult(skill, candidateSource);
   const baselineQuery = useGetEvalResult(skill, baselineSource);
 
@@ -54,10 +64,16 @@ export function useSkillEval(skill: string): SkillEvalView {
     setSearchParams(next);
   }
 
-  if (historyQuery.isPending || pullsQuery.isPending || candidateQuery.isPending || (baselineSource !== null && baselineQuery.isPending)) {
+  if (
+    historyQuery.isPending ||
+    pullsQuery.isPending ||
+    candidateQuery.isPending ||
+    (baselineSource !== null && baselineQuery.isPending)
+  ) {
     return { status: "pending" };
   }
-  const error = historyQuery.error ?? pullsQuery.error ?? candidateQuery.error ?? baselineQuery.error;
+  const error =
+    historyQuery.error ?? pullsQuery.error ?? candidateQuery.error ?? baselineQuery.error;
   if (error !== null) {
     return { status: "error", error };
   }

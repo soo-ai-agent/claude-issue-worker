@@ -1,6 +1,12 @@
 import { useChangeMcpServers } from "@/features/settings/hooks/use-change-mcp-servers";
 import { useGetMcpServers } from "@/features/settings/hooks/use-get-mcp-servers";
-import { checkMcpServerName, type McpServerRow, makeMcpServerRows, addMcpServer, removeMcpServer } from "@/features/settings/utils/mcp-server";
+import {
+  checkMcpServerName,
+  type McpServerRow,
+  makeMcpServerRows,
+  addMcpServer,
+  removeMcpServer,
+} from "@/features/settings/utils/mcp-server";
 
 export interface McpSettingsData {
   status: "success";
@@ -12,9 +18,7 @@ export interface McpSettingsData {
 }
 
 export type McpSettingsView =
-  | { status: "pending" }
-  | { status: "error"; error: Error }
-  | McpSettingsData;
+  { status: "pending" } | { status: "error"; error: Error } | McpSettingsData;
 
 export function useMcpSettings(): McpSettingsView {
   const serversQuery = useGetMcpServers();
@@ -27,7 +31,11 @@ export function useMcpSettings(): McpSettingsView {
     return { status: "error", error: serversQuery.error };
   }
 
-  const add: McpSettingsData["add"] = (name: string, where: string, onAdded: () => void): string | null => {
+  const add: McpSettingsData["add"] = (
+    name: string,
+    where: string,
+    onAdded: () => void,
+  ): string | null => {
     const problem = checkMcpServerName(name, serversQuery.data);
     if (problem === null) {
       save.mutate(addMcpServer(serversQuery.data, name, where), { onSuccess: onAdded });

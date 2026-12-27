@@ -8,8 +8,20 @@ import { useTestRows } from "@/features/tests/hooks/use-test-rows";
 import type { CatalogGroup } from "@/features/tests/types/catalog-group";
 import { StepsNote } from "@/features/tests/types/steps-note";
 import type { UnmatchedStep } from "@/features/tests/types/unmatched-step";
-import { groupCatalogFiles, countDescribedTests, getAllTests, makeUnmatchedSteps } from "@/features/tests/utils/catalog-view";
-import { type CatalogTest, type ReportStep, makeCatalog, pickCatalogPaths, hasScreenConfig, getRecentPrs } from "@/features/tests/utils/test-catalog";
+import {
+  groupCatalogFiles,
+  countDescribedTests,
+  getAllTests,
+  makeUnmatchedSteps,
+} from "@/features/tests/utils/catalog-view";
+import {
+  type CatalogTest,
+  type ReportStep,
+  makeCatalog,
+  pickCatalogPaths,
+  hasScreenConfig,
+  getRecentPrs,
+} from "@/features/tests/utils/test-catalog";
 import { readTestSteps } from "@/features/tests/utils/tests";
 type Source = [string, string | null];
 type ReadSource = [string, string];
@@ -22,24 +34,27 @@ export type TestCatalogView =
   | { status: "unreadable" }
   | { status: "empty"; testPaths: string }
   | {
-    status: "success";
-    fileCount: number;
-    readCount: number;
-    attemptedCount: number;
-    testFileCount: number;
-    testCount: number;
-    hasSkipped: boolean;
-    stepsNote: StepsNote;
-    groups: CatalogGroup[];
-    missing: string[];
-    unmatched: UnmatchedStep[];
-    others: string[];
-  };
+      status: "success";
+      fileCount: number;
+      readCount: number;
+      attemptedCount: number;
+      testFileCount: number;
+      testCount: number;
+      hasSkipped: boolean;
+      stepsNote: StepsNote;
+      groups: CatalogGroup[];
+      missing: string[];
+      unmatched: UnmatchedStep[];
+      others: string[];
+    };
 
 const NO_PATHS: string[] = [];
 const NO_SOURCES: Source[] = [];
 
-function getStepsNote(reportQueries: UseQueryResult<string | null, Error>[], tests: CatalogTest[]): StepsNote {
+function getStepsNote(
+  reportQueries: UseQueryResult<string | null, Error>[],
+  tests: CatalogTest[],
+): StepsNote {
   if (reportQueries.some((query) => query.isPending)) {
     return StepsNote.PENDING;
   }
@@ -60,10 +75,19 @@ export function useTestCatalog(): TestCatalogView {
   const sourcesQuery = useGetTestSources(picked.paths);
   const reportQueries = useGetTestReports(prs, picked.paths.length > 0);
 
-  if (tests.status === "pending" || settingsQuery.isPending || surveyQuery.isPending || (picked.paths.length > 0 && sourcesQuery.isPending)) {
+  if (
+    tests.status === "pending" ||
+    settingsQuery.isPending ||
+    surveyQuery.isPending ||
+    (picked.paths.length > 0 && sourcesQuery.isPending)
+  ) {
     return { status: "pending" };
   }
-  const error = (tests.status === "error" ? tests.error : null) ?? settingsQuery.error ?? surveyQuery.error ?? sourcesQuery.error;
+  const error =
+    (tests.status === "error" ? tests.error : null) ??
+    settingsQuery.error ??
+    surveyQuery.error ??
+    sourcesQuery.error;
   if (error !== null) {
     return { status: "error", error };
   }
@@ -80,7 +104,8 @@ export function useTestCatalog(): TestCatalogView {
     return { status: "empty", testPaths };
   }
   const steps = prs.flatMap((pr, index) =>
-    readTestSteps(reportQueries[index].data ?? "").map((step): ReportStep => ({ ...step, pr })));
+    readTestSteps(reportQueries[index].data ?? "").map((step): ReportStep => ({ ...step, pr })),
+  );
   const sources = sourcesQuery.data ?? NO_SOURCES;
   const readSources = sources.filter((source): source is ReadSource => source[1] !== null);
   const catalog = makeCatalog(readSources, steps, hasScreenConfig(allPaths));

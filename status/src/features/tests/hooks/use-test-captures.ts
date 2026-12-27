@@ -9,7 +9,12 @@ import type { Capture } from "@/features/tests/types/capture";
 import type { CaptureGroup } from "@/features/tests/types/capture-group";
 import type { CaptureResultHead } from "@/features/tests/types/capture-result-head";
 import type { CaptureShot } from "@/features/tests/types/capture-shot";
-import { groupShotsByKind, getOrderedShots, makeShots, getUnshownCaptures } from "@/features/tests/utils/capture-shots";
+import {
+  groupShotsByKind,
+  getOrderedShots,
+  makeShots,
+  getUnshownCaptures,
+} from "@/features/tests/utils/capture-shots";
 import { getTestedPrs } from "@/features/tests/utils/pr-list";
 import { readTestSteps, readVerdict } from "@/features/tests/utils/tests";
 export type TestCapturesView =
@@ -18,23 +23,23 @@ export type TestCapturesView =
   | { status: "absent" }
   | { status: "empty" }
   | {
-    status: "success";
-    prs: number[];
-    picked: number;
-    pick: (pr: number) => void;
-    isResultPending: boolean;
-    resultError: Error | null;
-    head: CaptureResultHead | null;
-    hasNoCapture: boolean;
-    isCapturePending: boolean;
-    groups: CaptureGroup[];
-    shots: CaptureShot[];
-    files: Capture[];
-    viewingIndex: number;
-    view: (name: string) => void;
-    move: (index: number) => void;
-    close: () => void;
-  };
+      status: "success";
+      prs: number[];
+      picked: number;
+      pick: (pr: number) => void;
+      isResultPending: boolean;
+      resultError: Error | null;
+      head: CaptureResultHead | null;
+      hasNoCapture: boolean;
+      isCapturePending: boolean;
+      groups: CaptureGroup[];
+      shots: CaptureShot[];
+      files: Capture[];
+      viewingIndex: number;
+      view: (name: string) => void;
+      move: (index: number) => void;
+      close: () => void;
+    };
 
 const NO_NAMES: string[] = [];
 
@@ -44,7 +49,11 @@ export function useTestCaptures(): TestCapturesView {
   const pickedPr = usePickedPr(prs);
   const resultQuery = useGetTestResult(pickedPr.picked);
   const uploadedAt = resultQuery.data?.at ?? "";
-  const reportQuery = useGetTestFile(resultQuery.data ? pickedPr.picked : null, uploadedAt, "report.md");
+  const reportQuery = useGetTestFile(
+    resultQuery.data ? pickedPr.picked : null,
+    uploadedAt,
+    "report.md",
+  );
   const names = resultQuery.data?.captures ?? NO_NAMES;
   const captureQueries = useGetCaptures(pickedPr.picked, uploadedAt, names);
   const [viewing, setViewing] = useState<string | null>(null);
@@ -80,7 +89,15 @@ export function useTestCaptures(): TestCapturesView {
     pick: pickedPr.pick,
     isResultPending: resultQuery.isPending,
     resultError: resultQuery.isError ? resultQuery.error : null,
-    head: result === null ? null : { verdict: readVerdict(result.verdict), uploadedAt: result.at, captureCount: result.captures.length, runId: result.run },
+    head:
+      result === null
+        ? null
+        : {
+            verdict: readVerdict(result.verdict),
+            uploadedAt: result.at,
+            captureCount: result.captures.length,
+            runId: result.run,
+          },
     hasNoCapture: resultQuery.isSuccess && (result === null || result.captures.length === 0),
     isCapturePending: captures.some((capture) => capture.isPending),
     groups,

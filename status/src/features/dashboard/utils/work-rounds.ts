@@ -33,7 +33,9 @@ export function isStopComment(comment: Comment): boolean {
   return comment.body.startsWith(STOP_START);
 }
 
-export function mergeAllComments(detail: Pick<IssueDetail, "comments" | "pullRequestComments">): Comment[] {
+export function mergeAllComments(
+  detail: Pick<IssueDetail, "comments" | "pullRequestComments">,
+): Comment[] {
   const comments: Comment[] = [...detail.comments, ...detail.pullRequestComments];
   return comments.toSorted((left, right) => left.created_at.localeCompare(right.created_at));
 }
@@ -51,7 +53,8 @@ export function countRoundsByStage(comments: Comment[]): Partial<Record<Stage, n
 }
 
 export function getActivityLines(comment: Comment): string[] {
-  const lines = comment.body.split("\n")
+  const lines = comment.body
+    .split("\n")
     .filter((line) => line !== "" && !line.startsWith("````") && !line.startsWith("<!--"));
   return lines.slice(1);
 }
@@ -73,8 +76,12 @@ export function findRunActivity(comments: Comment[], run: WorkflowRun | null): C
   if (run === null) {
     return activities.at(-1);
   }
-  return activities.findLast((comment) => findActivityMark(comment)?.run === run.id)
-    ?? activities.findLast((comment) => findActivityMark(comment) === null && comment.created_at >= run.run_started_at);
+  return (
+    activities.findLast((comment) => findActivityMark(comment)?.run === run.id) ??
+    activities.findLast(
+      (comment) => findActivityMark(comment) === null && comment.created_at >= run.run_started_at,
+    )
+  );
 }
 
 const FENCE_LINE = /^\s*`{3,}.*(\n|$)/gm;
@@ -114,7 +121,8 @@ function getTaskState(commits: Commit[], isNextTask: boolean): TaskState {
 
 function makeTasks(taskTexts: string[], commits: Commit[], isWorking: boolean): WorkTask[] {
   const commitsByTask = taskTexts.map((_, index) =>
-    commits.filter((commit) => readTaskNumber(commit.commit.message) === index + 1));
+    commits.filter((commit) => readTaskNumber(commit.commit.message) === index + 1),
+  );
   const nextTaskIndex = commitsByTask.findIndex((taskCommits) => taskCommits.length === 0);
   return taskTexts.map((text, index): WorkTask => ({
     number: index + 1,
@@ -133,22 +141,36 @@ export interface WorkRoundSource {
   planTime: string | null;
 }
 
-function makeFirstRound(source: WorkRoundSource, commits: Commit[], isLastRound: boolean): WorkRound {
+function makeFirstRound(
+  source: WorkRoundSource,
+  commits: Commit[],
+  isLastRound: boolean,
+): WorkRound {
   // 엔진은 다시 착수하면 할 일 번호를 1부터 다시 매기므로 지난 계획의 커밋은 할 일과 짝짓지 않는다.
   const planCommits = commits.filter((commit) => isAfterPlan(commit, source.planTime));
   const tasks = makeTasks(source.taskTexts, planCommits, source.isWorkerRunning && isLastRound);
   const taskCommits = tasks.flatMap((task) => task.commits);
-  return { round: 1, tasks, otherCommits: commits.filter((commit) => !taskCommits.includes(commit)) };
+  return {
+    round: 1,
+    tasks,
+    otherCommits: commits.filter((commit) => !taskCommits.includes(commit)),
+  };
 }
 
 export function makeWorkRounds(source: WorkRoundSource): WorkRound[] {
-  const failedTimes = source.pullRequestComments.filter(isFailedVerdict).map((comment) => comment.created_at);
+  const failedTimes = source.pullRequestComments
+    .filter(isFailedVerdict)
+    .map((comment) => comment.created_at);
   const lastRound = failedTimes.length + 1;
   const workerCommits = source.commits.filter((commit) => !isTesterCommit(commit, source.testRuns));
-  const commitsByRound = Map.groupBy(workerCommits, (commit) =>
-    failedTimes.filter((time) => time < commit.commit.committer.date).length + 1);
+  const commitsByRound = Map.groupBy(
+    workerCommits,
+    (commit) => failedTimes.filter((time) => time < commit.commit.committer.date).length + 1,
+  );
 
-  const rounds: WorkRound[] = [makeFirstRound(source, commitsByRound.get(1) ?? [], lastRound === 1)];
+  const rounds: WorkRound[] = [
+    makeFirstRound(source, commitsByRound.get(1) ?? [], lastRound === 1),
+  ];
   for (let round = 2; round <= lastRound; round += 1) {
     const commits: Commit[] = commitsByRound.get(round) ?? [];
     if (commits.length > 0) {

@@ -9,15 +9,35 @@ interface CommitNoticeViewProps {
   onDismiss: () => void;
 }
 
-export function CommitNoticeView({branch, notice, focusOnShow, onDismiss}: CommitNoticeViewProps) {
+export function CommitNoticeView({
+  branch,
+  notice,
+  focusOnShow,
+  onDismiss,
+}: CommitNoticeViewProps) {
   if (notice.kind === "none") {
     return null;
   }
   if (notice.kind === "direct") {
-    return <DirectNotice branch={branch} sha={notice.sha} focusOnShow={focusOnShow} onDismiss={onDismiss} />;
+    return (
+      <DirectNotice
+        branch={branch}
+        sha={notice.sha}
+        focusOnShow={focusOnShow}
+        onDismiss={onDismiss}
+      />
+    );
   }
   if (notice.kind === "mine") {
-    return <UncheckedNotice detail={notice.detail} sha={notice.sha} isMine focusOnShow={focusOnShow} onDismiss={onDismiss} />;
+    return (
+      <UncheckedNotice
+        detail={notice.detail}
+        sha={notice.sha}
+        isMine
+        focusOnShow={focusOnShow}
+        onDismiss={onDismiss}
+      />
+    );
   }
   return <UncheckedNotice detail={notice.detail} sha={notice.sha} isMine={false} />;
 }

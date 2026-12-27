@@ -37,9 +37,15 @@ export function CommitListEntry({ issueNumber, entry, isCurrent, listRef }: Comm
         to={getIssuePath(issueNumber, `commits/${entry.commit.sha}`)}
         aria-current={isCurrent ? "page" : undefined}
       >
-        <span className={styles.order} aria-label={`${entry.order}번째 커밋`}>{entry.order}</span>
+        <span className={styles.order} aria-label={`${entry.order}번째 커밋`}>
+          {entry.order}
+        </span>
         <span className={styles.subject}>{entry.subject}</span>
-        {entry.taskNumberText === null ? null : <span className={styles.task}>할 일 <span className="data">{entry.taskNumberText}</span></span>}
+        {entry.taskNumberText === null ? null : (
+          <span className={styles.task}>
+            할 일 <span className="data">{entry.taskNumberText}</span>
+          </span>
+        )}
         {entry.isBig ? <span className={styles.big}>변경이 커요</span> : null}
       </Link>
     </li>

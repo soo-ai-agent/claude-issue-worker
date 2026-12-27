@@ -8,8 +8,9 @@ import { VersionPicker } from "@/features/skills/components/version-picker";
 import { useSkillsRepositoryCheck } from "@/features/skills/hooks/use-skills-repository-check";
 import styles from "./skills-card.module.css";
 
-const PRIVATE_NOTICE = "비공개 저장소예요. 작업 저장소의 Actions Secret 에 이 저장소를 읽을 수 있는 토큰을 "
-  + "CLAUDE_SKILLS_TOKEN 으로 넣어야 엔진이 스킬을 받아요. 없으면 다음 실행부터 일꾼, 테스터, 리뷰어가 멈춰요.";
+const PRIVATE_NOTICE =
+  "비공개 저장소예요. 작업 저장소의 Actions Secret 에 이 저장소를 읽을 수 있는 토큰을 " +
+  "CLAUDE_SKILLS_TOKEN 으로 넣어야 엔진이 스킬을 받아요. 없으면 다음 실행부터 일꾼, 테스터, 리뷰어가 멈춰요.";
 
 interface SkillsRepositoryCheckProps {
   repo: string;
@@ -21,7 +22,15 @@ interface SkillsRepositoryCheckProps {
   onCreated: () => void;
 }
 
-export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, groups, onGroupsChange, onCreated }: SkillsRepositoryCheckProps) {
+export function SkillsRepositoryCheck({
+  repo,
+  gitRef,
+  savedRef,
+  onRefChange,
+  groups,
+  onGroupsChange,
+  onCreated,
+}: SkillsRepositoryCheckProps) {
   const check = useSkillsRepositoryCheck(repo);
   const [isConfirming, setIsConfirming] = useState(false);
 
@@ -39,27 +48,27 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
     return (
       <>
         <div className={styles.row}>
-          <Button disabled={check.isCreating} onClick={() => setIsConfirming(true)}>이 이름으로 새 스킬 저장소 만들기</Button>
+          <Button disabled={check.isCreating} onClick={() => setIsConfirming(true)}>
+            이 이름으로 새 스킬 저장소 만들기
+          </Button>
         </div>
         {check.createError === null ? null : <QueryErrorNotice error={check.createError} />}
-        {isConfirming
-          ? (
-            <ConfirmDialog
-              title={`${repo} 를 만들까요?`}
-              confirmLabel="만들기"
-              isPending={check.isCreating}
-              onClose={closeConfirm}
-              onConfirm={() => check.create(onCreated, closeConfirm)}
-            >
-              <p>
-                비공개 저장소를 만들고, 기본 브랜치에 구조를 설명하는 README.md 와 예시 스킬
-                skills/common/example 을 올려요. 만든 뒤 이 저장소를 설정에 저장해요.
-                토큰에 Administration 쓰기 권한이 있어야 해요.
-              </p>
-              <p className={styles.warn}>{PRIVATE_NOTICE}</p>
-            </ConfirmDialog>
-          )
-          : null}
+        {isConfirming ? (
+          <ConfirmDialog
+            title={`${repo} 를 만들까요?`}
+            confirmLabel="만들기"
+            isPending={check.isCreating}
+            onClose={closeConfirm}
+            onConfirm={() => check.create(onCreated, closeConfirm)}
+          >
+            <p>
+              비공개 저장소를 만들고, 기본 브랜치에 구조를 설명하는 README.md 와 예시 스킬
+              skills/common/example 을 올려요. 만든 뒤 이 저장소를 설정에 저장해요. 토큰에
+              Administration 쓰기 권한이 있어야 해요.
+            </p>
+            <p className={styles.warn}>{PRIVATE_NOTICE}</p>
+          </ConfirmDialog>
+        ) : null}
       </>
     );
   }
@@ -67,14 +76,23 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
     <>
       {check.canWrite ? null : <p>읽기 전용 토큰이라 스킬을 고칠 수는 없어요.</p>}
       {check.isPrivate ? <p className={styles.warning}>{PRIVATE_NOTICE}</p> : null}
-      {check.hasCommits
-        ? (
-          <>
-            <VersionPicker repo={repo} defaultBranch={check.defaultBranch} saved={savedRef} value={gitRef} onChange={onRefChange} />
-            <SkillsGroupPicker repo={repo} gitRef={gitRef === "" ? check.defaultBranch : gitRef} selected={groups} onChange={onGroupsChange} />
-          </>
-        )
-        : null}
+      {check.hasCommits ? (
+        <>
+          <VersionPicker
+            repo={repo}
+            defaultBranch={check.defaultBranch}
+            saved={savedRef}
+            value={gitRef}
+            onChange={onRefChange}
+          />
+          <SkillsGroupPicker
+            repo={repo}
+            gitRef={gitRef === "" ? check.defaultBranch : gitRef}
+            selected={groups}
+            onChange={onGroupsChange}
+          />
+        </>
+      ) : null}
     </>
   );
 }

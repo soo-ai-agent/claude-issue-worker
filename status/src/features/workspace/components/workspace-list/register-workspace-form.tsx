@@ -12,7 +12,11 @@ interface RegisterWorkspaceFormProps {
   change: ChangeWorkspaces;
 }
 
-export function RegisterWorkspaceForm({defaultBranch, baseBranch, change}: RegisterWorkspaceFormProps) {
+export function RegisterWorkspaceForm({
+  defaultBranch,
+  baseBranch,
+  change,
+}: RegisterWorkspaceFormProps) {
   const form = useRegisterWorkspaceForm(defaultBranch, baseBranch, change);
   return (
     <form className={formStyles.form} onSubmit={form.submit} aria-label="작업 등록">
@@ -37,7 +41,9 @@ export function RegisterWorkspaceForm({defaultBranch, baseBranch, change}: Regis
           value={form.branch}
           onChange={(event) => form.changeBranch(event.target.value)}
         />
-        <small id="workspace-branch-hint">Claude 가 커밋을 올릴 곳이에요. 기본 브랜치는 쓸 수 없어요.</small>
+        <small id="workspace-branch-hint">
+          Claude 가 커밋을 올릴 곳이에요. 기본 브랜치는 쓸 수 없어요.
+        </small>
       </label>
       <label className={formStyles.field}>
         폴더 (선택)
@@ -48,9 +54,15 @@ export function RegisterWorkspaceForm({defaultBranch, baseBranch, change}: Regis
           value={form.folder}
           onChange={(event) => form.changeFolder(event.target.value)}
         />
-        <small id="workspace-folder-hint">Claude 가 주로 고칠 폴더예요. 비우면 저장소 전체예요.</small>
+        <small id="workspace-folder-hint">
+          Claude 가 주로 고칠 폴더예요. 비우면 저장소 전체예요.
+        </small>
       </label>
-      {form.problem === null ? null : <p className={styles.problem} role="alert">{form.problem}</p>}
+      {form.problem === null ? null : (
+        <p className={styles.problem} role="alert">
+          {form.problem}
+        </p>
+      )}
       {change.register.isError && <QueryErrorNotice error={change.register.error} />}
       <div className={formStyles.actions}>
         <Button type="submit" data-variant="primary" disabled={change.register.isPending}>

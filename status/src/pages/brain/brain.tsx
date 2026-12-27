@@ -5,7 +5,13 @@ import { FileTreeView } from "@/features/workspace/components/file-tree-view";
 import { buildTree } from "@/features/workspace/utils/file-tree";
 
 function renderNoteTree(slot: NoteTreeSlot) {
-  return <FileTreeView nodes={buildTree(slot.entries, BRAIN_FOLDER)} selectedPath={slot.selectedPath} onSelect={slot.onSelect} />;
+  return (
+    <FileTreeView
+      nodes={buildTree(slot.entries, BRAIN_FOLDER)}
+      selectedPath={slot.selectedPath}
+      onSelect={slot.onSelect}
+    />
+  );
 }
 
 export function BrainRoute() {

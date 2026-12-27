@@ -45,14 +45,21 @@ export function McpServerAddForm({ isSaving, onAdd }: McpServerAddFormProps) {
           onChange={(event) => setWhere(event.target.value)}
         />
       </label>
-      <Button type="submit" data-variant="primary" disabled={isSaving}>{isSaving ? "추가하는 중…" : "추가"}</Button>
+      <Button type="submit" data-variant="primary" disabled={isSaving}>
+        {isSaving ? "추가하는 중…" : "추가"}
+      </Button>
       <ul className={styles.formHelpRow}>
         <li id="mcp-name-help">이름은 영문, 숫자, -, _ 만 써요.</li>
         <li id="mcp-where-help">
-          https:// 로 시작하면 주소, 아니면 실행할 명령이에요. 띄어쓰기가 든 인자는 .mcp.json 을 직접 고쳐 주세요.
+          https:// 로 시작하면 주소, 아니면 실행할 명령이에요. 띄어쓰기가 든 인자는 .mcp.json 을
+          직접 고쳐 주세요.
         </li>
       </ul>
-      {problem === null ? null : <p className={styles.problemRow} role="alert">{problem}</p>}
+      {problem === null ? null : (
+        <p className={styles.problemRow} role="alert">
+          {problem}
+        </p>
+      )}
     </form>
   );
 }

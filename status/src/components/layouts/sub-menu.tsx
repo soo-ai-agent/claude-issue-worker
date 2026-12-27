@@ -18,13 +18,22 @@ export function SubMenu({ items, label = "하위 메뉴", level = 1 }: SubMenuPr
   const { pathname } = useLocation();
   return (
     <nav className={styles.subMenu} aria-label={label} data-level={level}>
-      {items.map((item) => item.isActive === undefined
-        ? <NavLink key={item.to} className={styles.link} to={item.to} end>{item.label}</NavLink>
-        : (
-          <Link key={item.to} className={styles.link} to={item.to} aria-current={item.isActive(pathname) ? "page" : undefined}>
+      {items.map((item) =>
+        item.isActive === undefined ? (
+          <NavLink key={item.to} className={styles.link} to={item.to} end>
+            {item.label}
+          </NavLink>
+        ) : (
+          <Link
+            key={item.to}
+            className={styles.link}
+            to={item.to}
+            aria-current={item.isActive(pathname) ? "page" : undefined}
+          >
             {item.label}
           </Link>
-        ))}
+        ),
+      )}
     </nav>
   );
 }

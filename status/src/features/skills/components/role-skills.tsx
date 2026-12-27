@@ -24,24 +24,33 @@ export function RoleSkills() {
     >
       <div className={styles.sources}>
         <ul className={styles.formHelp}>
-          <li><strong>로컬</strong> 이 저장소에 든 스킬이에요.</li>
-          <li><strong>공유</strong> 연결한 스킬 저장소의 스킬이에요. 이름이 같으면 로컬을 써요.</li>
+          <li>
+            <strong>로컬</strong> 이 저장소에 든 스킬이에요.
+          </li>
+          <li>
+            <strong>공유</strong> 연결한 스킬 저장소의 스킬이에요. 이름이 같으면 로컬을 써요.
+          </li>
         </ul>
-        <p className={styles.description}><Link to={SKILLS_REPO_PATH}>공유 스킬 저장소 관리 →</Link></p>
+        <p className={styles.description}>
+          <Link to={SKILLS_REPO_PATH}>공유 스킬 저장소 관리 →</Link>
+        </p>
         {view.repositoryError === null ? null : <QueryErrorNotice error={view.repositoryError} />}
-        {view.unreadableRepo === null
-          ? null
-          : <p className={styles.warning} role="note">{view.unreadableRepo} 저장소를 읽지 못해 공유 스킬을 보여 주지 못해요. 저장소 연결을 다시 확인해 주세요.</p>}
+        {view.unreadableRepo === null ? null : (
+          <p className={styles.warning} role="note">
+            {view.unreadableRepo} 저장소를 읽지 못해 공유 스킬을 보여 주지 못해요. 저장소 연결을
+            다시 확인해 주세요.
+          </p>
+        )}
         {view.sharedError === null ? null : <QueryErrorNotice error={view.sharedError} />}
       </div>
-      {view.skills.length === 0
-        ? (
-          <EmptyState
-            title="아직 고를 스킬이 없어요."
-            description="위 로컬이나 공유 스킬이 생기면 여기서 고를 수 있어요."
-          />
-        )
-        : <RoleSkillsCard skills={view.skills} values={view.values} />}
+      {view.skills.length === 0 ? (
+        <EmptyState
+          title="아직 고를 스킬이 없어요."
+          description="위 로컬이나 공유 스킬이 생기면 여기서 고를 수 있어요."
+        />
+      ) : (
+        <RoleSkillsCard skills={view.skills} values={view.values} />
+      )}
     </Section>
   );
 }

@@ -63,7 +63,9 @@ export function IssueTabs({ issueNumber, tab }: { issueNumber: number; tab: stri
   return (
     <div className={styles.tabs}>
       <SubMenu items={groupItems} label="이슈 메뉴" />
-      {tabItems.length > 1 ? <SubMenu items={tabItems} label={`${activeGroup?.label} 하위 탭`} level={2} /> : null}
+      {tabItems.length > 1 ? (
+        <SubMenu items={tabItems} label={`${activeGroup?.label} 하위 탭`} level={2} />
+      ) : null}
     </div>
   );
 }

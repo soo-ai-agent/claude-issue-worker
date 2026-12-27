@@ -3,7 +3,13 @@ import { type EditorView, gutter, GutterMarker, type Panel, showPanel } from "@c
 
 import type { LineChange } from "@/features/editor/types/line-change";
 import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
-import { makeChangesByLine, type LineStamp, makeLineStamps, formatStampDay, makeToneBySha } from "@/features/editor/utils/line-history";
+import {
+  makeChangesByLine,
+  type LineStamp,
+  makeLineStamps,
+  formatStampDay,
+  makeToneBySha,
+} from "@/features/editor/utils/line-history";
 import { getFullTimeText } from "@/utils/time";
 
 const lineStamps = Facet.define<LineStamp[], LineStamp[] | null>({
@@ -17,9 +23,13 @@ function findStamp(state: EditorState, line: number): LineStamp {
 class StampMarker extends GutterMarker {
   elementClass: string;
 
-  constructor(readonly stamp: LineChange | "editing", tone: number) {
+  constructor(
+    readonly stamp: LineChange | "editing",
+    tone: number,
+  ) {
     super();
-    this.elementClass = stamp === "editing" ? "cm-line-stamp-editing" : `cm-line-stamp-tone-${tone}`;
+    this.elementClass =
+      stamp === "editing" ? "cm-line-stamp-editing" : `cm-line-stamp-tone-${tone}`;
   }
 
   eq(other: StampMarker): boolean {
@@ -46,7 +56,11 @@ class StampMarker extends GutterMarker {
   }
 }
 
-function makeElement(tag: "span" | "time" | "a", text: string, className: string = ""): HTMLElement {
+function makeElement(
+  tag: "span" | "time" | "a",
+  text: string,
+  className: string = "",
+): HTMLElement {
   const element = document.createElement(tag);
   element.textContent = text;
   element.className = className;
@@ -111,12 +125,16 @@ export function makeLineHistoryGutter(original: string, ranges: LineHistoryRange
   const changeByLine = makeChangesByLine(ranges, originalLines.length);
   const toneBySha = makeToneBySha(ranges);
   const editingMarker = new StampMarker("editing", 0);
-  const markerByChange = new Map(ranges.map(({ change }): [LineChange, StampMarker] => [
-    change,
-    new StampMarker(change, toneBySha.get(change.sha) ?? 0),
-  ]));
+  const markerByChange = new Map(
+    ranges.map(({ change }): [LineChange, StampMarker] => [
+      change,
+      new StampMarker(change, toneBySha.get(change.sha) ?? 0),
+    ]),
+  );
   return [
-    lineStamps.compute(["doc"], (state) => makeLineStamps(originalLines, changeByLine, state.doc.toJSON())),
+    lineStamps.compute(["doc"], (state) =>
+      makeLineStamps(originalLines, changeByLine, state.doc.toJSON()),
+    ),
     showPanel.of(makeDetailPanel),
     gutter({
       class: "cm-line-stamps",
@@ -125,7 +143,7 @@ export function makeLineHistoryGutter(original: string, ranges: LineHistoryRange
         if (stamp === null) {
           return null;
         }
-        return stamp === "editing" ? editingMarker : markerByChange.get(stamp) ?? null;
+        return stamp === "editing" ? editingMarker : (markerByChange.get(stamp) ?? null);
       },
       lineMarkerChange: (update) => update.docChanged,
       domEventHandlers: {

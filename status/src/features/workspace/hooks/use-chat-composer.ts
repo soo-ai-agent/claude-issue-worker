@@ -5,9 +5,7 @@ import { isNotFound } from "@/lib/error-message";
 import type { Workspace } from "@/types/workspace";
 
 export type SendFailure =
-  | { kind: "none" }
-  | { kind: "no-workflow" }
-  | { kind: "other"; error: Error };
+  { kind: "none" } | { kind: "no-workflow" } | { kind: "other"; error: Error };
 
 export interface ChatComposer {
   prompt: string;
@@ -24,7 +22,11 @@ function getSendFailure(error: Error | null): SendFailure {
   return isNotFound(error) ? { kind: "no-workflow" } : { kind: "other", error };
 }
 
-export function useChatComposer(workspace: Workspace, threadId: string, onSent: () => void): ChatComposer {
+export function useChatComposer(
+  workspace: Workspace,
+  threadId: string,
+  onSent: () => void,
+): ChatComposer {
   const [prompt, setPrompt] = useState("");
   const send = useSendMessage();
 
@@ -38,5 +40,11 @@ export function useChatComposer(workspace: Workspace, threadId: string, onSent: 
     send.mutate({ workspace, threadId, prompt: prompt.trim() }, { onSuccess: finish });
   }
 
-  return { prompt, changePrompt: setPrompt, submit, isSending: send.isPending, failure: getSendFailure(send.error) };
+  return {
+    prompt,
+    changePrompt: setPrompt,
+    submit,
+    isSending: send.isPending,
+    failure: getSendFailure(send.error),
+  };
 }

@@ -9,14 +9,23 @@ export function ChangedCellItem({ cell, grader }: { cell: MatrixCell; grader: Ev
   return (
     <li>
       <div className={styles.reasonHead}>
-        {cell.column.kind === ColumnKind.GATE ? <code>{getColumnLabel(cell.column)}</code> : <strong>{getColumnLabel(cell.column)}</strong>}
+        {cell.column.kind === ColumnKind.GATE ? (
+          <code>{getColumnLabel(cell.column)}</code>
+        ) : (
+          <strong>{getColumnLabel(cell.column)}</strong>
+        )}
         <span className={styles.chip} data-change={cell.change}>
-          {makeCellDetailText(cell.column, cell.before, cell.runs)} → {makeCellDetailText(cell.column, cell.now, cell.runs)}
+          {makeCellDetailText(cell.column, cell.before, cell.runs)} →{" "}
+          {makeCellDetailText(cell.column, cell.now, cell.runs)}
         </span>
       </div>
-      {grader === null
-        ? <p className={styles.muted}>이 평가 항목의 채점기 결과가 모여 나온 점수예요. 위 채점기의 근거를 보세요.</p>
-        : <GraderReason grader={grader} />}
+      {grader === null ? (
+        <p className={styles.muted}>
+          이 평가 항목의 채점기 결과가 모여 나온 점수예요. 위 채점기의 근거를 보세요.
+        </p>
+      ) : (
+        <GraderReason grader={grader} />
+      )}
     </li>
   );
 }

@@ -14,12 +14,18 @@ interface LogTableProps {
   onReadMore: () => void;
 }
 
-export function LogTable({ result, emptyText, isChanging, onChangeRun, onReadMore }: LogTableProps) {
+export function LogTable({
+  result,
+  emptyText,
+  isChanging,
+  onChangeRun,
+  onReadMore,
+}: LogTableProps) {
   return (
     <div className={styles.scroll}>
-      {result.isTruncated
-        ? <p className={own.truncated}>로그가 너무 많아 오래된 것은 빠졌을 수 있어요.</p>
-        : null}
+      {result.isTruncated ? (
+        <p className={own.truncated}>로그가 너무 많아 오래된 것은 빠졌을 수 있어요.</p>
+      ) : null}
       <table className={styles.table} aria-label="실행과 로그">
         <thead>
           <tr>
@@ -28,22 +34,26 @@ export function LogTable({ result, emptyText, isChanging, onChangeRun, onReadMor
             <th scope="col">대상</th>
             <th scope="col">상태</th>
             <th scope="col">한 일</th>
-            <th scope="col"><span className="sr-only">동작</span></th>
+            <th scope="col">
+              <span className="sr-only">동작</span>
+            </th>
           </tr>
         </thead>
         {result.days.map((day) => (
           <LogDayBody key={day.label} day={day} isChanging={isChanging} onChangeRun={onChangeRun} />
         ))}
       </table>
-      {result.unreadCount === 0
-        ? null
-        : (
-          <p className={`${own.note} ${list.more}`}>
-            오래된 로그 <span className="data">{result.unreadCount}</span>개는 한 일을 아직 읽지 않았어요.{" "}
-            <Button onClick={onReadMore}>더 읽기</Button>
-          </p>
-        )}
-      {result.rowCount === 0 ? <div className={styles.empty}><p>{emptyText}</p></div> : null}
+      {result.unreadCount === 0 ? null : (
+        <p className={`${own.note} ${list.more}`}>
+          오래된 로그 <span className="data">{result.unreadCount}</span>개는 한 일을 아직 읽지
+          않았어요. <Button onClick={onReadMore}>더 읽기</Button>
+        </p>
+      )}
+      {result.rowCount === 0 ? (
+        <div className={styles.empty}>
+          <p>{emptyText}</p>
+        </div>
+      ) : null}
     </div>
   );
 }

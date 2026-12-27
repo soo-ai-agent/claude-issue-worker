@@ -23,7 +23,11 @@ describe("engine", () => {
 
   it("문구에 쓴 claude-* 라벨이 모두 있어요", () => {
     for (const role of ROLES) {
-      for (const text of [role.trigger, ...role.steps, ...role.handoffs.map((handoff) => handoff.when)]) {
+      for (const text of [
+        role.trigger,
+        ...role.steps,
+        ...role.handoffs.map((handoff) => handoff.when),
+      ]) {
         for (const match of text.matchAll(/`(claude(?:-[a-z]+)?)`/g)) {
           if (!text.includes(`\`${match[1]}\` 브랜치`)) {
             expect(LABELS).toContain(match[1]);

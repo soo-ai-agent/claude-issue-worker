@@ -19,7 +19,10 @@ export function useMergeButton(pullRequest: PullRequest): MergeButtonView {
   const mergeMethod = settingsQuery.data?.values.CLAUDE_MERGE_METHOD ?? "merge";
 
   function merge(onSettled: () => void) {
-    mergeMutation.mutate({ number: pullRequest.number, sha: pullRequest.head.sha, method: mergeMethod }, { onSettled });
+    mergeMutation.mutate(
+      { number: pullRequest.number, sha: pullRequest.head.sha, method: mergeMethod },
+      { onSettled },
+    );
   }
 
   return {

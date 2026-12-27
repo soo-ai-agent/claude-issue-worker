@@ -7,7 +7,15 @@ import { SkillPullLink } from "@/features/skills/components/skill-pull-link";
 import { useSharedSkillDeleteButton } from "@/features/skills/hooks/use-shared-skill-delete-button";
 import styles from "./skills-card.module.css";
 
-export function SharedSkillDeleteButton({ repo, skill, values }: { repo: string; skill: SharedSkill; values: Record<string, string> }) {
+export function SharedSkillDeleteButton({
+  repo,
+  skill,
+  values,
+}: {
+  repo: string;
+  skill: SharedSkill;
+  values: Record<string, string>;
+}) {
   const deletion = useSharedSkillDeleteButton(repo, skill, values);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -25,22 +33,25 @@ export function SharedSkillDeleteButton({ repo, skill, values }: { repo: string;
         지우기
       </Button>
       <SkillPullLink state={deletion.state} />
-      {isDeleting
-        ? (
-          <ConfirmDialog
-            title={`${skill.name} 스킬을 지울까요?`}
-            confirmLabel="지우기 PR 올리기"
-            isPending={deletion.state.status === "pending"}
-            onClose={closeConfirm}
-            onConfirm={() => deletion.remove(closeConfirm)}
-          >
-            <p>{skill.path} 폴더의 파일을 지우는 PR 을 올려요. 병합하고 버전을 올리기 전까지는 그대로 써요.</p>
-            {deletion.roles.length === 0
-              ? null
-              : <p className={styles.warn}>{deletion.roles.join(", ")}에게 늘 싣는 스킬이에요. 역할별 스킬에서도 빼 주세요.</p>}
-          </ConfirmDialog>
-        )
-        : null}
+      {isDeleting ? (
+        <ConfirmDialog
+          title={`${skill.name} 스킬을 지울까요?`}
+          confirmLabel="지우기 PR 올리기"
+          isPending={deletion.state.status === "pending"}
+          onClose={closeConfirm}
+          onConfirm={() => deletion.remove(closeConfirm)}
+        >
+          <p>
+            {skill.path} 폴더의 파일을 지우는 PR 을 올려요. 병합하고 버전을 올리기 전까지는 그대로
+            써요.
+          </p>
+          {deletion.roles.length === 0 ? null : (
+            <p className={styles.warn}>
+              {deletion.roles.join(", ")}에게 늘 싣는 스킬이에요. 역할별 스킬에서도 빼 주세요.
+            </p>
+          )}
+        </ConfirmDialog>
+      ) : null}
     </>
   );
 }

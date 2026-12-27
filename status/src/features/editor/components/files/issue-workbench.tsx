@@ -6,7 +6,7 @@ import { Workbench } from "@/features/editor/components/files/workbench";
 import { useIssueWorkbench } from "@/features/editor/hooks/use-issue-workbench";
 import type { FilesParts } from "@/features/editor/types/files-parts";
 
-export function IssueWorkbench({issueNumber, parts}: { issueNumber: number; parts: FilesParts }) {
+export function IssueWorkbench({ issueNumber, parts }: { issueNumber: number; parts: FilesParts }) {
   const view = useIssueWorkbench(issueNumber);
   if (view.status === "pending") {
     return <QueryLoading />;
@@ -16,7 +16,12 @@ export function IssueWorkbench({issueNumber, parts}: { issueNumber: number; part
       <EmptyState
         compact
         title="이 이슈를 찾지 못했어요."
-        description={<>이슈 <span className="data">#{issueNumber}</span> 가 이 저장소에 없어요. 위에서 다른 코드를 골라 주세요.</>}
+        description={
+          <>
+            이슈 <span className="data">#{issueNumber}</span> 가 이 저장소에 없어요. 위에서 다른
+            코드를 골라 주세요.
+          </>
+        }
       />
     );
   }

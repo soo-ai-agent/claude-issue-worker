@@ -17,11 +17,26 @@ interface CommandMeaning {
 
 const COMMAND_MEANINGS: CommandMeaning[] = [
   { command: /^npx playwright install\b/, meaning: "화면 테스트에 쓸 브라우저를 설치해요" },
-  { command: /^npx playwright test\b/, meaning: "실제 브라우저로 화면을 눌러 보는 테스트를 돌려요" },
-  { command: /^(npm (ci|install|i)|pnpm install|yarn( install)?)(\s|$)/, meaning: "테스트에 필요한 것을 설치해요" },
-  { command: /^(python3?|\.venv\/bin\/python) -m pip install\b|^pip3? install\b/, meaning: "테스트에 필요한 것을 설치해요" },
-  { command: /^(npm (run )?test|pnpm test|yarn test|node --test|npx (vitest|jest))(\s|$)/, meaning: "기본 테스트를 돌려요" },
-  { command: /^(python3?|\.venv\/bin\/python)( -\w+)* -m (unittest|pytest)\b|^pytest\b/, meaning: "파이썬 테스트를 돌려요" },
+  {
+    command: /^npx playwright test\b/,
+    meaning: "실제 브라우저로 화면을 눌러 보는 테스트를 돌려요",
+  },
+  {
+    command: /^(npm (ci|install|i)|pnpm install|yarn( install)?)(\s|$)/,
+    meaning: "테스트에 필요한 것을 설치해요",
+  },
+  {
+    command: /^(python3?|\.venv\/bin\/python) -m pip install\b|^pip3? install\b/,
+    meaning: "테스트에 필요한 것을 설치해요",
+  },
+  {
+    command: /^(npm (run )?test|pnpm test|yarn test|node --test|npx (vitest|jest))(\s|$)/,
+    meaning: "기본 테스트를 돌려요",
+  },
+  {
+    command: /^(python3?|\.venv\/bin\/python)( -\w+)* -m (unittest|pytest)\b|^pytest\b/,
+    meaning: "파이썬 테스트를 돌려요",
+  },
   { command: /^npx tsc\b/, meaning: "코드에 틀린 곳이 없는지 검사해요" },
   { command: /^npm run build\b/, meaning: "제품이 실제로 만들어지는지 확인해요" },
   { command: /^mkdir\b/, meaning: "결과를 담을 폴더를 만들어요" },
@@ -37,7 +52,10 @@ function findCommandMeaning(part: string): string | null {
 }
 
 export function readCommandSteps(command: string): CommandStep[] {
-  const parts = command.split(/&&|;/).map((part) => part.trim()).filter(Boolean);
+  const parts = command
+    .split(/&&|;/)
+    .map((part) => part.trim())
+    .filter(Boolean);
   return parts.map((part): CommandStep => ({ part, meaning: findCommandMeaning(part) }));
 }
 
@@ -57,7 +75,9 @@ export function getPathMeaning(pattern: string): string {
   const beginning = BEGINNING_PATTERN.exec(pattern);
   if (beginning !== null) {
     const [, start, end] = beginning;
-    return end === "" ? `이름이 ${start} 로 시작하는 파일` : `이름이 ${start} 로 시작하고 ${end} 로 끝나는 파일`;
+    return end === ""
+      ? `이름이 ${start} 로 시작하는 파일`
+      : `이름이 ${start} 로 시작하고 ${end} 로 끝나는 파일`;
   }
   return pattern.includes("*") ? `${pattern} 무늬에 맞는 파일` : `${pattern} 파일`;
 }

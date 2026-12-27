@@ -14,7 +14,7 @@ interface NoteNavProps {
   children: ReactNode;
 }
 
-export function NoteNav({notePaths, selectedPath, onOpen, children}: NoteNavProps) {
+export function NoteNav({ notePaths, selectedPath, onOpen, children }: NoteNavProps) {
   const nav = useNoteNav(notePaths);
   return (
     <nav className={styles.side} aria-label="노트">
@@ -25,21 +25,33 @@ export function NoteNav({notePaths, selectedPath, onOpen, children}: NoteNavProp
         value={nav.search}
         onChange={(event) => nav.changeSearch(event.target.value)}
       />
-      {nav.isSearching
-        ? (
-          <ul className={styles.found}>
-            {nav.foundPaths.length === 0 && <li><EmptyState compact title="맞는 노트가 없어요." description="다른 낱말로 찾아보세요." /></li>}
-            {nav.foundPaths.map((path) => (
-              <li key={path}>
-                <Button className={styles.foundItem} aria-current={path === selectedPath ? "true" : undefined} onClick={() => onOpen(path)}>
-                  {getNoteName(path)}
-                  <span className={styles.foundPath}>{path.slice(BRAIN_FOLDER.length + 1)}</span>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )
-        : children}
+      {nav.isSearching ? (
+        <ul className={styles.found}>
+          {nav.foundPaths.length === 0 && (
+            <li>
+              <EmptyState
+                compact
+                title="맞는 노트가 없어요."
+                description="다른 낱말로 찾아보세요."
+              />
+            </li>
+          )}
+          {nav.foundPaths.map((path) => (
+            <li key={path}>
+              <Button
+                className={styles.foundItem}
+                aria-current={path === selectedPath ? "true" : undefined}
+                onClick={() => onOpen(path)}
+              >
+                {getNoteName(path)}
+                <span className={styles.foundPath}>{path.slice(BRAIN_FOLDER.length + 1)}</span>
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        children
+      )}
     </nav>
   );
 }

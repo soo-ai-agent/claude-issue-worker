@@ -18,36 +18,58 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
   const view = useOntologyGraph(vocabulary, skills, recommendation);
   return (
     <div className={styles.wrap}>
-      {view.isTooLarge
-        ? (
-          <p className={styles.tooLarge}>
-            점이 <span className="data">{view.nodeCount}개</span>로 많아 그래프를 그리지 않아요.
-            {view.termsOnly ? " 아래 표로 보세요." : " 용어만 보기를 켜거나 아래 표로 보세요."}
-          </p>
-        )
-        : <OntologyPicture drawing={view.drawing} summary={view.summary} onOpenSkill={view.openSkill} />}
+      {view.isTooLarge ? (
+        <p className={styles.tooLarge}>
+          점이 <span className="data">{view.nodeCount}개</span>로 많아 그래프를 그리지 않아요.
+          {view.termsOnly ? " 아래 표로 보세요." : " 용어만 보기를 켜거나 아래 표로 보세요."}
+        </p>
+      ) : (
+        <OntologyPicture
+          drawing={view.drawing}
+          summary={view.summary}
+          onOpenSkill={view.openSkill}
+        />
+      )}
       <div className={styles.footer}>
         <ul className={styles.legend} aria-label="범례">
-          <li><span className={styles.swatch} data-kind="term" data-matched="true" />이 저장소의 용어</li>
-          <li><span className={styles.swatch} data-kind="term" />다른 용어</li>
-          <li><span className={styles.swatch} data-kind="skill" data-matched="true" />추천 스킬</li>
-          <li><span className={styles.swatch} data-kind="skill" />다른 스킬</li>
-          <li><span className={styles.line} data-kind={EdgeKind.IS_A} />상위 용어</li>
-          <li><span className={styles.line} data-kind={EdgeKind.APPLIES_TO} />스킬이 적은 용어</li>
-          <li><span className={styles.line} data-kind={EdgeKind.GROUP} />그룹 이름으로 대신함</li>
+          <li>
+            <span className={styles.swatch} data-kind="term" data-matched="true" />이 저장소의 용어
+          </li>
+          <li>
+            <span className={styles.swatch} data-kind="term" />
+            다른 용어
+          </li>
+          <li>
+            <span className={styles.swatch} data-kind="skill" data-matched="true" />
+            추천 스킬
+          </li>
+          <li>
+            <span className={styles.swatch} data-kind="skill" />
+            다른 스킬
+          </li>
+          <li>
+            <span className={styles.line} data-kind={EdgeKind.IS_A} />
+            상위 용어
+          </li>
+          <li>
+            <span className={styles.line} data-kind={EdgeKind.APPLIES_TO} />
+            스킬이 적은 용어
+          </li>
+          <li>
+            <span className={styles.line} data-kind={EdgeKind.GROUP} />
+            그룹 이름으로 대신함
+          </li>
         </ul>
-        {skills.length === 0
-          ? null
-          : (
-            <label className={styles.toggle}>
-              <input
-                type="checkbox"
-                checked={view.termsOnly}
-                onChange={(event) => view.changeTermsOnly(event.target.checked)}
-              />
-              용어만 보기
-            </label>
-          )}
+        {skills.length === 0 ? null : (
+          <label className={styles.toggle}>
+            <input
+              type="checkbox"
+              checked={view.termsOnly}
+              onChange={(event) => view.changeTermsOnly(event.target.checked)}
+            />
+            용어만 보기
+          </label>
+        )}
       </div>
       <details className={styles.details}>
         <summary>표로 보기</summary>
@@ -63,7 +85,9 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
               </tr>
             </thead>
             <tbody>
-              {view.rows.map((row) => <OntologyTermRow key={row.term.id} row={row} />)}
+              {view.rows.map((row) => (
+                <OntologyTermRow key={row.term.id} row={row} />
+              ))}
             </tbody>
           </table>
         </div>

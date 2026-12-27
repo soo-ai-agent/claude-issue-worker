@@ -17,10 +17,17 @@ interface SendOptions {
   cache: RequestCache;
 }
 
-const BASIC_OPTIONS: SendOptions = { body: null, accept: "application/vnd.github+json", cache: "no-store" };
+const BASIC_OPTIONS: SendOptions = {
+  body: null,
+  accept: "application/vnd.github+json",
+  cache: "no-store",
+};
 
 function readReason(response: Response): Promise<string> {
-  return response.json().then((body) => body.message ?? "", () => "");
+  return response.json().then(
+    (body) => body.message ?? "",
+    () => "",
+  );
 }
 
 async function send(method: string, path: string, options: SendOptions): Promise<Response> {
@@ -83,7 +90,10 @@ export const api = {
   },
 
   async put(path: string, data?: unknown) {
-    await send("PUT", path, { ...BASIC_OPTIONS, body: data === undefined ? null : JSON.stringify(data) });
+    await send("PUT", path, {
+      ...BASIC_OPTIONS,
+      body: data === undefined ? null : JSON.stringify(data),
+    });
   },
 
   async delete(path: string, data: unknown) {

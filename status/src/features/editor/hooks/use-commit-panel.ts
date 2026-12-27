@@ -1,9 +1,28 @@
-import { type Dispatch, type FormEvent, type RefObject, type SetStateAction, useRef, useState } from "react";
+import {
+  type Dispatch,
+  type FormEvent,
+  type RefObject,
+  type SetStateAction,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 
 import { type CommitRequest, useCommitFiles } from "@/features/editor/hooks/use-commit-files";
-import { type CommitBlock, findRefusedReason, findUploadBlockReason } from "@/features/editor/utils/commit-block";
-import { makeCommitMessage, getConflictPaths, getDraftPaths, type DraftSet, moveDraftsToBase, removeDrafts, removeUploadedDrafts } from "@/features/editor/utils/drafts";
+import {
+  type CommitBlock,
+  findRefusedReason,
+  findUploadBlockReason,
+} from "@/features/editor/utils/commit-block";
+import {
+  makeCommitMessage,
+  getConflictPaths,
+  getDraftPaths,
+  type DraftSet,
+  moveDraftsToBase,
+  removeDrafts,
+  removeUploadedDrafts,
+} from "@/features/editor/utils/drafts";
 import { isNoAccess } from "@/lib/error-message";
 import type { TreeEntry } from "@/types/tree-entry";
 
@@ -88,7 +107,10 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
     };
     commit.mutate(request, {
       onSuccess: (sha, sent) => {
-        input.setDrafts((set): DraftSet => ({ ...removeUploadedDrafts(set, sent.drafts), committed: sha }));
+        input.setDrafts((set): DraftSet => ({
+          ...removeUploadedDrafts(set, sent.drafts),
+          committed: sha,
+        }));
         setTitle("");
         setDescription("");
         input.onCommitted(sha);

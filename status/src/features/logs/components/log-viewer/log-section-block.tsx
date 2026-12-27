@@ -7,7 +7,9 @@ export function LogSectionBlock({ section, isOpen }: { section: LogSection; isOp
   return (
     <details className={styles.section} open={isOpen}>
       <LogSectionTitle section={section} />
-      {section.lines.map((line) => <LogLineRow key={line.number} line={line} />)}
+      {section.lines.map((line) => (
+        <LogLineRow key={line.number} line={line} />
+      ))}
     </details>
   );
 }

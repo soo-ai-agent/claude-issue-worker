@@ -10,17 +10,26 @@ interface WorkbenchIntroProps {
   isChangesCut: boolean;
 }
 
-export function WorkbenchIntro({issueNumber, codeRef, isChangesCut}: WorkbenchIntroProps) {
+export function WorkbenchIntro({ issueNumber, codeRef, isChangesCut }: WorkbenchIntroProps) {
   return (
     <p className={styles.intro}>
-      {issueNumber !== null && codeRef === "HEAD"
-        ? "아직 이 이슈에서 바뀐 코드가 없어 지금 저장소의 코드를 보여 줘요."
-        : <>마지막 커밋 <code className="data">{codeRef.slice(0, 7)}</code></>}
+      {issueNumber !== null && codeRef === "HEAD" ? (
+        "아직 이 이슈에서 바뀐 코드가 없어 지금 저장소의 코드를 보여 줘요."
+      ) : (
+        <>
+          마지막 커밋 <code className="data">{codeRef.slice(0, 7)}</code>
+        </>
+      )}
       {" · "}
-      {issueNumber === null
-        ? <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
-        : <Link to={getIssuePath(issueNumber, "overview")}>이슈 <span className="data">#{issueNumber}</span> 로 가기</Link>}
-      {isChangesCut && ` · 바뀐 파일이 많아 처음 ${CHANGED_FILES_MAX}개에만 「바뀜」 표시가 붙어요.`}
+      {issueNumber === null ? (
+        <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
+      ) : (
+        <Link to={getIssuePath(issueNumber, "overview")}>
+          이슈 <span className="data">#{issueNumber}</span> 로 가기
+        </Link>
+      )}
+      {isChangesCut &&
+        ` · 바뀐 파일이 많아 처음 ${CHANGED_FILES_MAX}개에만 「바뀜」 표시가 붙어요.`}
     </p>
   );
 }

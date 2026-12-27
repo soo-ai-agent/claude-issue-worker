@@ -1,5 +1,5 @@
 export interface MarkdownParts {
-  properties: ([string, string])[];
+  properties: [string, string][];
   body: string;
 }
 

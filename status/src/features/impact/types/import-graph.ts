@@ -2,7 +2,7 @@ export interface ImportGraph {
   sha: string;
   tooLarge: boolean;
   files: string[];
-  importers: (number[])[];
+  importers: number[][];
   tests: Set<number>;
   ambient: Set<number>;
   unresolved: Map<number, number>;

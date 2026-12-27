@@ -7,10 +7,13 @@ export function KpiCards({ kpis, margin }: { kpis: Kpi[]; margin: number }) {
   return (
     <div>
       <ul className={styles.cards}>
-        {kpis.map((kpi) => <KpiCard key={kpi.key} kpi={kpi} marginText={marginText} />)}
+        {kpis.map((kpi) => (
+          <KpiCard key={kpi.key} kpi={kpi} marginText={marginText} />
+        ))}
       </ul>
       <p className={styles.legend}>
-        <strong>▲▼</strong> 는 기준과의 차이예요. {marginText}%p 안이면 <strong>흔들림</strong>, 넘으면 <strong>신호</strong>로 봐요.
+        <strong>▲▼</strong> 는 기준과의 차이예요. {marginText}%p 안이면 <strong>흔들림</strong>,
+        넘으면 <strong>신호</strong>로 봐요.
       </p>
     </div>
   );

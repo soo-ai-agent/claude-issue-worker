@@ -1,5 +1,10 @@
 import { getSettingHint } from "@/features/tests/utils/quick-setup";
-import { type SetupOption, TESTER_SETTINGS, type TesterValues, isSameSetting } from "@/features/tests/utils/tester-setup";
+import {
+  type SetupOption,
+  TESTER_SETTINGS,
+  type TesterValues,
+  isSameSetting,
+} from "@/features/tests/utils/tester-setup";
 import styles from "./quick-setup.module.css";
 
 const SHOWN_MATCHES = 3;
@@ -7,7 +12,9 @@ const SHOWN_MATCHES = 3;
 function makeMatchedFilesNote(files: string[]) {
   return (
     <span className={styles.hint}>
-      {files.length === 0 ? "지금은 여기에 맞는 파일이 없어요" : `지금 여기에 맞는 파일 ${files.length}개: `}
+      {files.length === 0
+        ? "지금은 여기에 맞는 파일이 없어요"
+        : `지금 여기에 맞는 파일 ${files.length}개: `}
       <span className="data">{files.slice(0, SHOWN_MATCHES).join(", ")}</span>
       {files.length > SHOWN_MATCHES ? " …" : null}
     </span>
@@ -21,7 +28,11 @@ function makeSavedValueNote(name: keyof TesterValues, next: string, saved: strin
   if (isSameSetting(name, next, saved)) {
     return <span className={styles.hint}>지금 값과 같아요</span>;
   }
-  return <span className={styles.change}>지금 값 <code className="data">{saved}</code> 에서 바뀌어요</span>;
+  return (
+    <span className={styles.change}>
+      지금 값 <code className="data">{saved}</code> 에서 바뀌어요
+    </span>
+  );
 }
 
 interface QuickSetupValuesProps {

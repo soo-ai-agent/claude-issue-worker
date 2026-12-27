@@ -10,19 +10,20 @@ export type WorkspaceChangesView =
   | { status: "error"; error: Error }
   | { status: "no-branch" }
   | {
-    status: "success";
-    base: string;
-    files: ChangedFile[];
-    additions: number;
-    deletions: number;
-  };
+      status: "success";
+      base: string;
+      files: ChangedFile[];
+      additions: number;
+      deletions: number;
+    };
 
 export function useWorkspaceChanges(workspace: Workspace): WorkspaceChangesView {
   const repositoryQuery = useGetRepository();
   const settingsQuery = useGetSettings();
-  const baseBranch = repositoryQuery.data === undefined || settingsQuery.isPending
-    ? null
-    : settingsQuery.data?.values.CLAUDE_BASE_BRANCH || repositoryQuery.data.default_branch;
+  const baseBranch =
+    repositoryQuery.data === undefined || settingsQuery.isPending
+      ? null
+      : settingsQuery.data?.values.CLAUDE_BASE_BRANCH || repositoryQuery.data.default_branch;
   const changesQuery = useGetChanges(baseBranch, workspace.branch);
   if (repositoryQuery.isLoadingError) {
     return { status: "error", error: repositoryQuery.error };
@@ -36,5 +37,11 @@ export function useWorkspaceChanges(workspace: Workspace): WorkspaceChangesView 
   if (changesQuery.data === null) {
     return { status: "no-branch" };
   }
-  return { status: "success", base: baseBranch, files: changesQuery.data, additions: countAdditions(changesQuery.data), deletions: countDeletions(changesQuery.data) };
+  return {
+    status: "success",
+    base: baseBranch,
+    files: changesQuery.data,
+    additions: countAdditions(changesQuery.data),
+    deletions: countDeletions(changesQuery.data),
+  };
 }

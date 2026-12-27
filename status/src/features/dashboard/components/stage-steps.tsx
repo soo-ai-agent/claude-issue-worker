@@ -24,7 +24,10 @@ export function StageSteps({ stageCounts, currentStage }: StageStepsProps) {
               aria-current={stageCount.stage === currentStage ? "page" : undefined}
             >
               <span className={styles.name}>{STAGE_TEXT[stageCount.stage]} </span>
-              <span className={styles.count}>{stageCount.count}<span className="sr-only">개</span></span>
+              <span className={styles.count}>
+                {stageCount.count}
+                <span className="sr-only">개</span>
+              </span>
             </Link>
           </li>
         ))}

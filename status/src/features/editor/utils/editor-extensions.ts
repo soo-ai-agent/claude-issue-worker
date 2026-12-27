@@ -1,9 +1,34 @@
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentMore } from "@codemirror/commands";
-import { bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
+import {
+  bracketMatching,
+  indentOnInput,
+  indentUnit,
+  syntaxHighlighting,
+} from "@codemirror/language";
 import { search, searchKeymap } from "@codemirror/search";
-import { Annotation, type ChangeSpec, type Compartment, EditorState, type Extension, type Range, RangeSet, Transaction } from "@codemirror/state";
-import { drawSelection, EditorView, GutterMarker, highlightActiveLine, highlightActiveLineGutter, type KeyBinding, keymap, lineNumberMarkers, lineNumbers, type ViewUpdate } from "@codemirror/view";
+import {
+  Annotation,
+  type ChangeSpec,
+  type Compartment,
+  EditorState,
+  type Extension,
+  type Range,
+  RangeSet,
+  Transaction,
+} from "@codemirror/state";
+import {
+  drawSelection,
+  EditorView,
+  GutterMarker,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+  type KeyBinding,
+  keymap,
+  lineNumberMarkers,
+  lineNumbers,
+  type ViewUpdate,
+} from "@codemirror/view";
 
 import { HIGHLIGHT, PHRASES, THEME } from "@/features/editor/utils/editor-theme";
 import type { LineRange } from "@/utils/line-range";
@@ -17,7 +42,10 @@ const INSERT_INDENT: KeyBinding = {
     if (view.state.selection.ranges.some((range) => !range.empty)) {
       return indentMore(view);
     }
-    view.dispatch(view.state.replaceSelection(view.state.facet(indentUnit)), { scrollIntoView: true, userEvent: "input" });
+    view.dispatch(view.state.replaceSelection(view.state.facet(indentUnit)), {
+      scrollIntoView: true,
+      userEvent: "input",
+    });
     return true;
   },
 };
@@ -38,7 +66,13 @@ export function makeBaseExtensions(undoHistory: Compartment, indent: string): Ex
     EditorState.tabSize.of(2),
     EditorState.phrases.of(PHRASES),
     indentUnit.of(indent),
-    keymap.of([INSERT_INDENT, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...searchKeymap]),
+    keymap.of([
+      INSERT_INDENT,
+      ...closeBracketsKeymap,
+      ...defaultKeymap,
+      ...historyKeymap,
+      ...searchKeymap,
+    ]),
   ];
 }
 
@@ -66,14 +100,19 @@ export function makeLineMarks(markedLines: Set<number>, picked: LineRange | null
 }
 
 export function makeReadOnlyExtension(readOnly: boolean): Extension {
-  const attributes: Record<string, string> = readOnly ? { "aria-readonly": "true", inputmode: "none" } : { "aria-readonly": "false" };
+  const attributes: Record<string, string> = readOnly
+    ? { "aria-readonly": "true", inputmode: "none" }
+    : { "aria-readonly": "false" };
   return [EditorState.readOnly.of(readOnly), EditorView.contentAttributes.of(attributes)];
 }
 
 const fromOutside = Annotation.define<boolean>();
 
 export function hasUserEdit(update: ViewUpdate): boolean {
-  return update.docChanged && !update.transactions.some((transaction) => transaction.annotation(fromOutside) === true);
+  return (
+    update.docChanged &&
+    !update.transactions.some((transaction) => transaction.annotation(fromOutside) === true)
+  );
 }
 
 function makeSmallestChange(oldText: string, newText: string): ChangeSpec {
@@ -84,7 +123,11 @@ function makeSmallestChange(oldText: string, newText: string): ChangeSpec {
   }
   let oldEnd = oldText.length;
   let newEnd = newText.length;
-  while (oldEnd > start && newEnd > start && oldText.charCodeAt(oldEnd - 1) === newText.charCodeAt(newEnd - 1)) {
+  while (
+    oldEnd > start &&
+    newEnd > start &&
+    oldText.charCodeAt(oldEnd - 1) === newText.charCodeAt(newEnd - 1)
+  ) {
     oldEnd -= 1;
     newEnd -= 1;
   }

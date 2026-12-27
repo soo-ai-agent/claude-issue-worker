@@ -20,9 +20,13 @@ export function BundleCard() {
   const linkRef = useRef<HTMLAnchorElement>(null);
 
   function download(bundle: Bundle) {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" }));
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" }),
+    );
     // 링크가 화면에 그려진 뒤에 눌러야 브라우저가 파일로 받는다
-    flushSync(() => setFile({ url, name: `claude-config-${bundle.repository.replace("/", "-")}.json` }));
+    flushSync(() =>
+      setFile({ url, name: `claude-config-${bundle.repository.replace("/", "-")}.json` }),
+    );
     linkRef.current?.click();
     // 주소를 바로 풀면 일부 브라우저가 받기를 취소한다
     setTimeout(() => {
@@ -46,30 +50,39 @@ export function BundleCard() {
       description="설정과 MCP 서버 목록을 파일로 내려받아 다른 저장소에서 가져올 수 있어요."
     >
       <div className={styles.row}>
-        <Button disabled={card.isExporting} onClick={() => card.exportSettings(download)}>설정 내려받기</Button>
+        <Button disabled={card.isExporting} onClick={() => card.exportSettings(download)}>
+          설정 내려받기
+        </Button>
         <label className="button">
           파일에서 가져오기
           <input className="sr-only" type="file" accept="application/json" onChange={pickFile} />
         </label>
-        <span role="status" className={styles.done}>{card.importedText}</span>
+        <span role="status" className={styles.done}>
+          {card.importedText}
+        </span>
       </div>
       {file === null ? null : <a ref={linkRef} href={file.url} download={file.name} hidden />}
-      {card.readProblem === null ? null : <p className={styles.problem} role="alert">{card.readProblem}</p>}
+      {card.readProblem === null ? null : (
+        <p className={styles.problem} role="alert">
+          {card.readProblem}
+        </p>
+      )}
       {card.exportError === null ? null : <QueryErrorNotice error={card.exportError} />}
       {card.importError === null ? null : <QueryErrorNotice error={card.importError} />}
-      {card.pendingBundle === null
-        ? null
-        : (
-          <ConfirmDialog
-            title="이 설정을 가져올까요?"
-            confirmLabel="가져오기"
-            isPending={card.isImporting}
-            onConfirm={card.confirmImport}
-            onClose={card.cancelImport}
-          >
-            <p><span className="data">{card.pendingBundle.repository}</span> 에서 내려받은 설정이에요. 가져오면 지금 저장소의 설정 파일과 MCP 서버 목록을 덮어써요.</p>
-          </ConfirmDialog>
-        )}
+      {card.pendingBundle === null ? null : (
+        <ConfirmDialog
+          title="이 설정을 가져올까요?"
+          confirmLabel="가져오기"
+          isPending={card.isImporting}
+          onConfirm={card.confirmImport}
+          onClose={card.cancelImport}
+        >
+          <p>
+            <span className="data">{card.pendingBundle.repository}</span> 에서 내려받은 설정이에요.
+            가져오면 지금 저장소의 설정 파일과 MCP 서버 목록을 덮어써요.
+          </p>
+        </ConfirmDialog>
+      )}
     </Section>
   );
 }

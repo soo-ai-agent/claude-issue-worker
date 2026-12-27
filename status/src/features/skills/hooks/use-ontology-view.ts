@@ -9,11 +9,11 @@ import { buildOntologyFromInputs } from "@/features/skills/utils/ontology";
 export type OntologyViewState =
   | SkillsUnavailableView
   | {
-    status: "success";
-    repo: string;
-    ontology: Ontology;
-    currentGroups: string[];
-  };
+      status: "success";
+      repo: string;
+      ontology: Ontology;
+      currentGroups: string[];
+    };
 
 export function useOntologyView(): OntologyViewState {
   const connection = useSkillsConnection();
@@ -23,7 +23,10 @@ export function useOntologyView(): OntologyViewState {
   const inputs = inputsQuery.data;
   const sharedSkills = connected?.skills ?? null;
   const ontology = useMemo(
-    () => (inputs === undefined || sharedSkills === null ? null : buildOntologyFromInputs(inputs, sharedSkills)),
+    () =>
+      inputs === undefined || sharedSkills === null
+        ? null
+        : buildOntologyFromInputs(inputs, sharedSkills),
     [inputs, sharedSkills],
   );
 
@@ -36,5 +39,10 @@ export function useOntologyView(): OntologyViewState {
   if (ontology === null) {
     return { status: "pending" };
   }
-  return { status: "success", repo: skills.connected.repo, ontology, currentGroups: connection.source.groups };
+  return {
+    status: "success",
+    repo: skills.connected.repo,
+    ontology,
+    currentGroups: connection.source.groups,
+  };
 }

@@ -7,9 +7,21 @@ function makeReasonText(term: ProjectTerm) {
     case MatchReason.ALWAYS:
       return "늘 붙어요";
     case MatchReason.DETECTED:
-      return term.match.evidence.length === 0 ? "찾았어요" : <>근거: <span className="data">{term.match.evidence.join(", ")}</span></>;
+      return term.match.evidence.length === 0 ? (
+        "찾았어요"
+      ) : (
+        <>
+          근거: <span className="data">{term.match.evidence.join(", ")}</span>
+        </>
+      );
     case MatchReason.INHERITED:
-      return term.viaLabel === null ? "상위 용어예요" : <><span className="data">{term.viaLabel}</span> 의 상위 용어</>;
+      return term.viaLabel === null ? (
+        "상위 용어예요"
+      ) : (
+        <>
+          <span className="data">{term.viaLabel}</span> 의 상위 용어
+        </>
+      );
   }
 }
 

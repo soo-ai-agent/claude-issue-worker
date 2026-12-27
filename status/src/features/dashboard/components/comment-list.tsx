@@ -12,13 +12,20 @@ export interface CommentListProps {
   compactEmpty?: boolean;
 }
 
-export function CommentList({ comments, emptyTitle, emptyDescription, compactEmpty }: CommentListProps) {
+export function CommentList({
+  comments,
+  emptyTitle,
+  emptyDescription,
+  compactEmpty,
+}: CommentListProps) {
   if (comments.length === 0) {
     return <EmptyState compact={compactEmpty} title={emptyTitle} description={emptyDescription} />;
   }
   return (
     <div className={styles.list}>
-      {comments.map((comment) => <CommentCard key={comment.html_url} comment={comment} />)}
+      {comments.map((comment) => (
+        <CommentCard key={comment.html_url} comment={comment} />
+      ))}
     </div>
   );
 }
