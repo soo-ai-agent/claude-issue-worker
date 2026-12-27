@@ -1,21 +1,15 @@
-import type { ChangeEvent } from "react";
-
 import styles from "@/features/logs/components/logs.module.css";
 
-export function LogWrapToggle({
-  wrap,
-  onChange,
-}: {
+interface LogWrapToggleProps {
   wrap: boolean;
   onChange: (wrap: boolean) => void;
-}) {
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    onChange(event.target.checked);
-  }
+}
 
+export function LogWrapToggle({ wrap, onChange }: LogWrapToggleProps) {
   return (
     <label className={styles.toggle}>
-      <input type="checkbox" checked={wrap} onChange={handleChange} />긴 줄 펼치기
+      <input type="checkbox" checked={wrap} onChange={(event) => onChange(event.target.checked)} />
+      긴 줄 펼치기
     </label>
   );
 }

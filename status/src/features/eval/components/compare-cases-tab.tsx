@@ -1,18 +1,35 @@
+// 「사례」 탭. 사례와 채점기를 엮은 표와, 채점이 얼마나 한결같은지 보인다
 import { Section } from "@/components/ui/section";
 import { CaseMatrix } from "@/features/eval/components/case-matrix";
 import { RateBars } from "@/features/eval/components/rate-bars";
-import { RegressionHotspots } from "@/features/eval/components/regression-hotspots";
-import { getCriterionLabel } from "@/features/eval/utils/eval";
-import { type CaseDiff, type MatrixColumn, MetricUnit, type RateRow } from "@/features/eval/types";
+import { getColumnLabel } from "@/features/eval/utils/cell";
+import { getRegressionHotspots, makeJudgeRateRows } from "@/features/eval/utils/compare";
+import matrixStyles from "./case-matrix.module.css";
+import {
+  type CaseDiff,
+  type EvalSummary,
+  type MatrixColumn,
+  MetricUnit,
+} from "@/features/eval/types";
+
+const MAX_HOTSPOTS = 3;
 
 interface CompareCasesTabProps {
-  diffs: CaseDiff[];
+  candidate: EvalSummary;
+  // 견줄 수 없으면 null
+  baseline: EvalSummary | null;
   columns: MatrixColumn[];
-  judgeRates: RateRow[];
+  diffs: CaseDiff[];
   onOpen: (name: string) => void;
 }
 
-export function CompareCasesTab({ diffs, columns, judgeRates, onOpen }: CompareCasesTabProps) {
+export function CompareCasesTab({
+  candidate,
+  baseline,
+  columns,
+  diffs,
+  onOpen,
+}: CompareCasesTabProps) {
   return (
     <>
       <Section title="사례 × 채점기" description="사례를 누르면 답과 채점 근거를 봐요.">
@@ -20,8 +37,21 @@ export function CompareCasesTab({ diffs, columns, judgeRates, onOpen }: CompareC
         <RegressionHotspots diffs={diffs} />
       </Section>
       <Section title="항목별 채점 일관성" description="낮으면 채점 기준이 모호한 거예요.">
-        <RateBars rows={judgeRates} getLabel={getCriterionLabel} unit={MetricUnit.PERCENT} />
+        <RateBars rows={makeJudgeRateRows(candidate, baseline)} unit={MetricUnit.PERCENT} />
       </Section>
     </>
+  );
+}
+
+function RegressionHotspots({ diffs }: { diffs: CaseDiff[] }) {
+  const hotspots = getRegressionHotspots(diffs).slice(0, MAX_HOTSPOTS);
+  if (hotspots.length === 0) {
+    return null;
+  }
+  const texts = hotspots.map((hotspot) => `${getColumnLabel(hotspot.column)} ${hotspot.count}칸`);
+  return (
+    <p className={matrixStyles.hotspots}>
+      <strong>회귀가 몰린 곳</strong> {texts.join(" · ")}
+    </p>
   );
 }

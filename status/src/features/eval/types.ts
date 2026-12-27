@@ -28,27 +28,6 @@ export enum ColumnKind {
   AXIS = "axis",
 }
 
-export enum CompareTab {
-  SUMMARY = "summary",
-  CASES = "cases",
-  TREND = "trend",
-}
-
-export interface Comparison {
-  comparableBaseline: EvalSummary | null;
-  hasPartialResult: boolean;
-  columns: MatrixColumn[];
-  diffs: CaseDiff[];
-  regressionCount: number;
-  needsReview: boolean;
-  regressedCaseNames: string[];
-  canFix: boolean;
-  candidateLabel: string;
-  baselineLabel: string | null;
-  axes: RateRow[];
-  resultPaths: string[];
-}
-
 export type CriterionScores = Partial<Record<Criterion, number | null>>;
 
 export enum Criterion {
@@ -69,7 +48,7 @@ export interface EvalCase {
   failures: EvalFailure[];
 }
 
-export interface EvalFailure {
+interface EvalFailure {
   run: number;
   grader: string;
   explanation: string;
@@ -123,26 +102,10 @@ export interface EvalSummary extends EvalPoint {
   cases: EvalCase[];
 }
 
-export interface FilterCount {
-  filter: CaseFilter;
-  label: string;
-  count: number;
-}
-
-export enum FixFailure {
-  REQUEST = "REQUEST",
-  NO_LOG = "NO_LOG",
-}
-
 export enum Grade {
   STRONG = "S",
   ADEQUATE = "A",
   WEAK = "W",
-}
-
-export interface Hotspot {
-  column: MatrixColumn;
-  count: number;
 }
 
 export enum KpiKey {
@@ -194,9 +157,4 @@ export interface RateRow {
 export enum Signal {
   SIGNAL = "signal",
   NOISE = "noise",
-}
-
-export interface SourceOption {
-  value: string;
-  label: string;
 }

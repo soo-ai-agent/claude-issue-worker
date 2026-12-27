@@ -1,52 +1,49 @@
-import { type ChangeEvent, type JSX, useState } from "react";
+// 「Claude 대화」 탭. Claude 와 주고받은 기록(.jsonl)을 보여 준다
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Section } from "@/components/ui/section";
-import { useClaudeLog } from "@/features/logs/hooks/use-claude-log";
 import styles from "@/features/logs/components/logs.module.css";
+import { LogBody } from "@/features/workspace/components/full-log-view";
+import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
 import { LogDownloadButton } from "./log-download-button";
 import { LogWrapToggle } from "./log-wrap-toggle";
-import type { ClaudeLogBody } from "@/features/logs/types";
 import type { LogFile } from "@/types/shared";
 
 const MAX_SHOWN_ENTRIES = 500;
 
-interface ClaudeLogProps {
-  file: LogFile;
-  renderBody: (body: ClaudeLogBody) => JSX.Element;
-}
-
-export function ClaudeLog({ file, renderBody }: ClaudeLogProps) {
-  const log = useClaudeLog(file);
+export function ClaudeLog({ file }: { file: LogFile }) {
+  const textQuery = useQuery(logTextOptions(getLogFilePath(file, "jsonl")));
   const [compact, setCompact] = useState(true);
   const [wrap, setWrap] = useState(false);
 
-  function handleCompactChange(event: ChangeEvent<HTMLInputElement>) {
-    setCompact(event.target.checked);
-  }
-
-  if (log.status === "pending") {
+  if (textQuery.isPending) {
     return <QueryLoading />;
   }
-  if (log.status === "error") {
-    return <QueryErrorNotice error={log.error} />;
+  if (textQuery.isError) {
+    return <QueryErrorNotice error={textQuery.error} />;
   }
   return (
     <Section title="Claude 대화" hideTitle card={false}>
       <div className={styles.tools}>
         <label className={styles.toggle}>
-          <input type="checkbox" checked={compact} onChange={handleCompactChange} />
+          <input
+            type="checkbox"
+            checked={compact}
+            onChange={(event) => setCompact(event.target.checked)}
+          />
           도구 결과 접기
         </label>
         <LogWrapToggle wrap={wrap} onChange={setWrap} />
         <LogDownloadButton
           name={`${file.role}-${file.runId}-${file.attempt}.jsonl`}
-          text={log.text}
+          text={textQuery.data}
           isTool
         />
       </div>
-      {renderBody({ text: log.text, limit: MAX_SHOWN_ENTRIES, compact, wrap })}
+      <LogBody text={textQuery.data} limit={MAX_SHOWN_ENTRIES} compact={compact} wrap={wrap} />
     </Section>
   );
 }

@@ -1,0 +1,62 @@
+// 「Eval 돌리기」 단추와 확인 창. 설정에 적힌 워크플로를 기본 브랜치에서 띄운다
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { REPOSITORY } from "@/config/dashboard";
+import { runEval } from "@/features/eval/api/eval";
+import { settingsFileOptions } from "@/lib/github/settings";
+import styles from "./eval-board.module.css";
+
+const DEFAULT_WORKFLOW = "claude-eval.yml";
+
+export function RunEvalButton() {
+  const settingsQuery = useQuery(settingsFileOptions());
+  const run = useMutation({ mutationFn: runEval });
+  const [isOpen, setIsOpen] = useState(false);
+
+  // 설정을 비워 두면 빈 글이 오므로 || 로 기본값을 쓴다
+  const workflow = settingsQuery.data?.values.CLAUDE_EVAL_WORKFLOW || DEFAULT_WORKFLOW;
+
+  function close() {
+    setIsOpen(false);
+  }
+
+  return (
+    <>
+      {run.isSuccess && (
+        <span className={styles.note}>
+          Eval 을 띄웠어요. 몇 분 뒤 결과가 쌓이면 새로 고쳐 주세요.{" "}
+          <a href={`https://github.com/${REPOSITORY}/actions/workflows/${workflow}`}>
+            GitHub 에서 보기
+          </a>
+        </span>
+      )}
+      <Button onClick={() => setIsOpen(true)}>Eval 돌리기</Button>
+      {isOpen && (
+        <ConfirmDialog
+          title="기본 브랜치에서 Eval 을 돌릴까요?"
+          confirmLabel="Eval 돌리기"
+          isPending={run.isPending}
+          onConfirm={() => run.mutate(workflow, { onSuccess: close })}
+          onClose={close}
+        >
+          <p>
+            기본 브랜치에서 평가 사례(<code>.claude/evals/&lt;스킬&gt;</code>, 없으면 공유 스킬
+            저장소의 <code>evals/&lt;스킬&gt;</code>)가 있는 스킬만 설정 › 이슈 자동화의 「스킬
+            채점(Eval)」 값으로 채점하고 결과를 기록 브랜치에 쌓아요. 사례가 하나도 없으면 실행은
+            아무것도 채점하지 않고 끝나요. 사례 수 × 반복 횟수만큼 Claude 를 불러 비용이 들어요.
+            코드 리뷰 사례 5개를 1번씩 돌리면 약 $0.6 이었어요.
+          </p>
+          {run.isError && (
+            <p role="alert">
+              Eval 을 띄우지 못했어요. 작업 저장소에 {workflow} 가 있는지, 토큰에 Actions 쓰기
+              권한이 있는지 확인해 주세요.
+            </p>
+          )}
+        </ConfirmDialog>
+      )}
+    </>
+  );
+}

@@ -1,10 +1,33 @@
-import tableStyles from "@/components/ui/data-table.module.css";
+// 사례(줄)와 채점 칸(열)을 엮은 표. 사례를 누르면 그 사례의 답과 채점 근거를 연다
+import { type MouseEvent, useState } from "react";
+
 import { Button } from "@/components/ui/button";
-import { CaseMatrixRow } from "@/features/eval/components/case-matrix-row";
-import { useCaseMatrix } from "@/features/eval/hooks/use-case-matrix";
-import { getColumnLabel } from "@/features/eval/utils/cell";
+import tableStyles from "@/components/ui/data-table.module.css";
+import { getColumnLabel, makeCellText, makeCellTitle } from "@/features/eval/utils/cell";
+import { filterCases } from "@/features/eval/utils/compare";
 import styles from "./case-matrix.module.css";
-import type { CaseDiff, MatrixColumn } from "@/features/eval/types";
+import {
+  type CaseDiff,
+  CaseFilter,
+  CellChange,
+  ColumnKind,
+  type MatrixCell,
+  type MatrixColumn,
+} from "@/features/eval/types";
+
+const FILTERS: { filter: CaseFilter; label: string }[] = [
+  { filter: CaseFilter.ALL, label: "전체" },
+  { filter: CaseFilter.REGRESSED, label: "회귀" },
+  { filter: CaseFilter.IMPROVED, label: "개선" },
+  { filter: CaseFilter.FAILED, label: "실패" },
+];
+
+const CHANGE_MARKS: Record<CellChange, string> = {
+  [CellChange.REGRESSED]: "▼",
+  [CellChange.IMPROVED]: "▲",
+  [CellChange.SAME]: "",
+  [CellChange.NEW]: "",
+};
 
 interface CaseMatrixProps {
   diffs: CaseDiff[];
@@ -13,17 +36,20 @@ interface CaseMatrixProps {
 }
 
 export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps) {
-  const matrix = useCaseMatrix(diffs, columns);
+  const [shownFilter, setShownFilter] = useState(CaseFilter.ALL);
+  const shownDiffs = filterCases(diffs, shownFilter);
+  const gateCount = columns.filter((column) => column.kind === ColumnKind.GATE).length;
+  const axisCount = columns.length - gateCount;
   return (
     <div>
       <div className={styles.tabs} role="group" aria-label="사례 거르기">
-        {matrix.filterCounts.map((item) => (
+        {FILTERS.map(({ filter, label }) => (
           <Button
-            key={item.filter}
-            aria-pressed={matrix.filter === item.filter}
-            onClick={() => matrix.changeFilter(item.filter)}
+            key={filter}
+            aria-pressed={shownFilter === filter}
+            onClick={() => setShownFilter(filter)}
           >
-            {item.label} <span className={styles.count}>{item.count}</span>
+            {label} <span className={styles.count}>{filterCases(diffs, filter).length}</span>
           </Button>
         ))}
       </div>
@@ -32,12 +58,12 @@ export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps) {
           <thead>
             <tr>
               <th rowSpan={2}>사례</th>
-              {matrix.gateCount === 0 ? null : (
-                <th colSpan={matrix.gateCount} className={styles.group}>
+              {gateCount > 0 && (
+                <th colSpan={gateCount} className={styles.group}>
                   채점기 · 통과/실패
                 </th>
               )}
-              <th colSpan={matrix.axisCount} className={styles.group}>
+              <th colSpan={axisCount} className={styles.group}>
                 평가 항목 · S 강함 · A 보통 · W 약함
               </th>
             </tr>
@@ -54,15 +80,74 @@ export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps) {
             </tr>
           </thead>
           <tbody>
-            {matrix.shownCases.map((diff) => (
-              <CaseMatrixRow key={diff.evalCase.name} diff={diff} onOpen={onOpen} />
+            {shownDiffs.map((diff) => (
+              <CaseRow key={diff.evalCase.name} diff={diff} onOpen={onOpen} />
             ))}
           </tbody>
         </table>
-        {matrix.shownCases.length === 0 ? (
+        {shownDiffs.length === 0 && (
           <p className={tableStyles.empty}>이 거르기에 맞는 사례가 없어요.</p>
-        ) : null}
+        )}
       </div>
     </div>
+  );
+}
+
+function CaseRow({ diff, onOpen }: { diff: CaseDiff; onOpen: (name: string) => void }) {
+  function open() {
+    onOpen(diff.evalCase.name);
+  }
+
+  // 단추를 누르면 줄의 onClick 까지 두 번 불리지 않게 막는다
+  function openByButton(event: MouseEvent<HTMLButtonElement>) {
+    event.stopPropagation();
+    open();
+  }
+
+  return (
+    <tr className={styles.row} onClick={open}>
+      <th scope="row" className={styles.caseHead}>
+        <Button className={styles.open} onClick={openByButton}>
+          {diff.evalCase.name}
+        </Button>
+        {diff.regressedCount > 0 && (
+          <span className={styles.badge} data-change={CellChange.REGRESSED}>
+            ▼{diff.regressedCount}
+          </span>
+        )}
+        {diff.improvedCount > 0 && (
+          <span className={styles.badge} data-change={CellChange.IMPROVED}>
+            ▲{diff.improvedCount}
+          </span>
+        )}
+      </th>
+      {diff.cells.map((cell) => (
+        <GradeCell key={`${cell.column.kind}:${cell.column.name}`} cell={cell} />
+      ))}
+    </tr>
+  );
+}
+
+function GradeCell({ cell }: { cell: MatrixCell }) {
+  const text = makeCellText(cell.column, cell.now, cell.runs);
+  const hasValue = text !== "";
+  return (
+    <td
+      className={styles.cell}
+      data-change={cell.change}
+      data-value={cell.column.kind === ColumnKind.GATE ? cell.now : undefined}
+      title={hasValue ? makeCellTitle(cell) : undefined}
+    >
+      {hasValue ? (
+        <>
+          {text}
+          <span className={styles.mark}>{CHANGE_MARKS[cell.change]}</span>
+        </>
+      ) : (
+        <span className={styles.none} aria-label="없음">
+          ·
+        </span>
+      )}
+    </td>
   );
 }

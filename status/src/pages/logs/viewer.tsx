@@ -1,20 +1,90 @@
-import { useParams } from "react-router-dom";
+// 실행 한 번의 로그를 보여 주는 화면. 주소의 예: /logs/work/50753379357-1
+import { useQuery } from "@tanstack/react-query";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
-import { LogViewer } from "@/features/logs/components/log-viewer/log-viewer";
-import { LogBody } from "@/features/workspace/components/full-log-view";
-import type { ClaudeLogBody } from "@/features/logs/types";
-
-function renderClaudeBody(body: ClaudeLogBody) {
-  return <LogBody text={body.text} limit={body.limit} compact={body.compact} wrap={body.wrap} />;
-}
+import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
+import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { QueryLoading } from "@/components/query/query-loading";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Icon, IconName } from "@/components/ui/icon";
+import { LOGS_PATH } from "@/config/paths";
+import { ClaudeLog } from "@/features/logs/components/log-viewer/claude-log";
+import { LogMetaLine } from "@/features/logs/components/log-viewer/log-meta-line";
+import { LogSummaryCard } from "@/features/logs/components/log-viewer/log-summary-card";
+import { RunLog } from "@/features/logs/components/log-viewer/run-log";
+import styles from "@/features/logs/components/logs.module.css";
+import { parseRunKey } from "@/features/logs/utils/logs";
+import { getRoleName } from "@/features/logs/utils/role-name";
+import { logFilesOptions } from "@/lib/github/logs";
 
 export function LogViewerRoute() {
   const params = useParams();
+  const [searchParams] = useSearchParams();
+  const logsQuery = useQuery(logFilesOptions());
+
+  if (logsQuery.isPending) {
+    return <QueryLoading />;
+  }
+  if (logsQuery.isLoadingError) {
+    return <QueryErrorNotice error={logsQuery.error} />;
+  }
+
+  const runKey = parseRunKey(params.run ?? "");
+  const file = logsQuery.data.files.find(
+    (found) =>
+      found.role === params.role &&
+      found.runId === runKey?.runId &&
+      found.attempt === runKey.attempt,
+  );
+  if (file === undefined) {
+    return <NoLog />;
+  }
+
+  // Claude 와 주고받은 기록(.jsonl)이 있을 때만 그 탭을 보인다
+  const isClaudeView = file.hasJsonl && searchParams.get("view") === "claude";
+  const tabs: SubMenuItem[] = [{ to: "?", label: "실행 로그", isActive: () => !isClaudeView }];
+  if (file.hasJsonl) {
+    tabs.push({ to: "?view=claude", label: "Claude 대화", isActive: () => isClaudeView });
+  }
+
   return (
-    <LogViewer
-      role={params.role ?? ""}
-      runKey={params.run ?? ""}
-      renderClaudeBody={renderClaudeBody}
-    />
+    <section>
+      <div className={styles.titleRow}>
+        <BackLink to={`${LOGS_PATH}?role=${file.role}`} />
+        <h2>{getRoleName(file.role)} 로그</h2>
+        <span className="data-muted">실행 {file.runId}</span>
+      </div>
+      <LogMetaLine file={file} />
+      <LogSummaryCard file={file} />
+      <SubMenu items={tabs} label="로그 종류" level={2} />
+      {isClaudeView ? <ClaudeLog file={file} /> : <RunLog file={file} />}
+    </section>
+  );
+}
+
+function BackLink({ to }: { to: string }) {
+  return (
+    <Link className={styles.back} to={to} aria-label="로그 목록으로">
+      <Icon name={IconName.ARROW_LEFT} />
+    </Link>
+  );
+}
+
+function NoLog() {
+  return (
+    <section>
+      <div className={styles.titleRow}>
+        <BackLink to={LOGS_PATH} />
+        <h2>로그</h2>
+      </div>
+      <EmptyState
+        title="이 실행의 로그가 없어요."
+        action={
+          <Link className="button" data-variant="primary" to={LOGS_PATH}>
+            로그 목록으로
+          </Link>
+        }
+      />
+    </section>
   );
 }

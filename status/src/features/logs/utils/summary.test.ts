@@ -1,10 +1,9 @@
 import { expect, test } from "vitest";
 
-import { getDoneText } from "./did";
-import { countFindings } from "./engine-line";
 import { makeLogLines } from "./logs";
+import { countFindings } from "./role-summary/reviewer";
 import { LineKind, pickLastSections, getLineKind, splitSections } from "./sections";
-import { readIssueNumbers, makeLogSummary, pickSummaryFiles } from "./summary";
+import { getDoneText, readIssueNumbers, makeLogSummary, pickSummaryFiles } from "./summary";
 import { StatusTone } from "@/types/shared";
 import type { LogHeader } from "@/features/logs/types";
 

@@ -1,4 +1,5 @@
-import { Criterion, Grade, KpiKey, MetricUnit, Signal } from "@/features/eval/types";
+// Eval 화면에서 함께 쓰는 이름표와, 숫자를 글로 바꾸는 함수
+import { Criterion, MetricUnit } from "@/features/eval/types";
 import type { NewIssue } from "@/types/shared";
 
 export const CRITERION_LABELS: Record<Criterion, string> = {
@@ -7,40 +8,42 @@ export const CRITERION_LABELS: Record<Criterion, string> = {
   [Criterion.EVIDENCE]: "근거 정확성",
 };
 
-interface KpiLabel {
-  label: string;
-  hint: string;
-}
-
-export const KPI_LABELS: Record<KpiKey, KpiLabel> = {
-  [KpiKey.ALL_GATES_PASS]: { label: "전체 통과", hint: "모든 채점을 통과한 사례의 비율" },
-  [KpiKey.GATE_PASS_RATE]: { label: "채점 통과율", hint: "채점 칸 가운데 통과한 비율" },
-  [KpiKey.AXIS_SCORE]: { label: "항목 점수", hint: "세 평가 항목 점수의 평균" },
-  [KpiKey.JUDGE_REPRO]: { label: "채점 일관성", hint: "세 번 채점해 판정이 같았던 비율" },
-  [KpiKey.LATENCY]: { label: "실행 시간 중간값", hint: "사례 한 번에 걸린 시간의 중간값" },
-  [KpiKey.COST]: { label: "비용", hint: "실행과 채점을 합친 비용" },
-};
-
-export const GRADE_LABELS: Record<Grade, string> = {
-  [Grade.STRONG]: "강함",
-  [Grade.ADEQUATE]: "보통",
-  [Grade.WEAK]: "약함",
-};
-
-export const SIGNAL_LABELS: Record<Signal, string> = {
-  [Signal.SIGNAL]: "신호",
-  [Signal.NOISE]: "흔들림",
-};
-
 export function getCriterionLabel(criterion: string): string {
   return CRITERION_LABELS[criterion as Criterion] ?? criterion;
 }
 
+// 0 에서 1 사이의 값으로 적힌 지표인지
 export function isRatio(unit: MetricUnit): boolean {
   return unit === MetricUnit.PERCENT || unit === MetricUnit.SCORE;
 }
 
+// 예: 「83.3%」, 「57」, 「28초」, 「$0.63」
+export function makeValueText(value: number | null, unit: MetricUnit): string {
+  return value === null ? "-" : makeAmount(value, unit).text;
+}
+
+const DELTA_SUFFIX: Record<MetricUnit, string> = {
+  [MetricUnit.PERCENT]: "p",
+  [MetricUnit.SCORE]: "점",
+  [MetricUnit.SECONDS]: "",
+  [MetricUnit.USD]: "",
+};
+
+// 예: 「▲33.3%p」, 「▼10점」, 「±0」
+export function makeDeltaText(now: number | null, before: number | null, unit: MetricUnit): string {
+  if (now === null || before === null) {
+    return "";
+  }
+  const { amount, text } = makeAmount(Math.abs(now - before), unit);
+  if (amount === 0) {
+    return "±0";
+  }
+  const arrow = now > before ? "▲" : "▼";
+  return `${arrow}${text}${DELTA_SUFFIX[unit]}`;
+}
+
 interface Amount {
+  // 단위에 맞게 반올림한 수
   amount: number;
   text: string;
 }
@@ -66,40 +69,14 @@ function makeAmount(value: number, unit: MetricUnit): Amount {
   }
 }
 
-export function makeValueText(value: number | null, unit: MetricUnit): string {
-  return value === null ? "-" : makeAmount(value, unit).text;
+// 예: 「93%」
+export function makePercentText(score: number | null): string {
+  return score === null ? "-" : `${Math.round(score * 100)}%`;
 }
 
-const DELTA_SUFFIX: Record<MetricUnit, string> = {
-  [MetricUnit.PERCENT]: "p",
-  [MetricUnit.SCORE]: "점",
-  [MetricUnit.SECONDS]: "",
-  [MetricUnit.USD]: "",
-};
-
-export function makeDeltaText(now: number | null, before: number | null, unit: MetricUnit): string {
-  if (now === null || before === null) {
-    return "";
-  }
-  const { amount, text } = makeAmount(Math.abs(now - before), unit);
-  if (amount === 0) {
-    return "±0";
-  }
-  return `${now > before ? "▲" : "▼"}${text}${DELTA_SUFFIX[unit]}`;
-}
-
-// GitHub 이슈 본문은 65536자까지 받는다
-const ISSUE_BODY_MAX_LENGTH = 60000;
-
-export function makePercentText(score: number | null | undefined): string {
-  return score === null || score === undefined ? "-" : `${Math.round(score * 100)}%`;
-}
-
-export function makeChangeText(
-  now: number | null | undefined,
-  before: number | null | undefined,
-): string {
-  if (now === null || now === undefined || before === null || before === undefined) {
+// 예: 「-10%p」, 「±0」
+export function makeChangeText(now: number | null, before: number | null | undefined): string {
+  if (now === null || before === null || before === undefined) {
     return "";
   }
   const points = Math.round((now - before) * 100);
@@ -108,6 +85,9 @@ export function makeChangeText(
   }
   return points > 0 ? `+${points}%p` : `${points}%p`;
 }
+
+// GitHub 이슈 본문은 65536자까지 받는다
+const ISSUE_BODY_MAX_LENGTH = 60000;
 
 export function makeFixIssue(skill: string, failureLog: string): NewIssue {
   const body = [

@@ -1,7 +1,25 @@
+// 사례 표의 칸 하나를 글로 적는다
 import { getGrade } from "@/features/eval/utils/compare";
-import { GRADE_LABELS, getCriterionLabel } from "@/features/eval/utils/eval";
-import { CellChange, ColumnKind, type MatrixCell, type MatrixColumn } from "@/features/eval/types";
+import { getCriterionLabel } from "@/features/eval/utils/eval";
+import {
+  CellChange,
+  ColumnKind,
+  Grade,
+  type MatrixCell,
+  type MatrixColumn,
+} from "@/features/eval/types";
 
+const GRADE_LABELS: Record<Grade, string> = {
+  [Grade.STRONG]: "강함",
+  [Grade.ADEQUATE]: "보통",
+  [Grade.WEAK]: "약함",
+};
+
+export function getColumnLabel(column: MatrixColumn): string {
+  return column.kind === ColumnKind.AXIS ? getCriterionLabel(column.name) : column.name;
+}
+
+// 표에 적는 짧은 글. 예: 「통과」, 「2/3」, 「S」
 export function makeCellText(column: MatrixColumn, value: number | null, runs: number): string {
   if (value === null) {
     return "";
@@ -12,13 +30,13 @@ export function makeCellText(column: MatrixColumn, value: number | null, runs: n
   if (value === 1) {
     return "통과";
   }
-  return value === 0 ? "실패" : `${Math.round(value * runs)}/${runs}`;
+  if (value === 0) {
+    return "실패";
+  }
+  return `${Math.round(value * runs)}/${runs}`;
 }
 
-export function getColumnLabel(column: MatrixColumn): string {
-  return column.kind === ColumnKind.AXIS ? getCriterionLabel(column.name) : column.name;
-}
-
+// 옆 창에 적는 긴 글. 예: 「통과」, 「2/3」, 「강함 85점」
 export function makeCellDetailText(
   column: MatrixColumn,
   value: number | null,
@@ -27,18 +45,22 @@ export function makeCellDetailText(
   if (value === null) {
     return "없음";
   }
-  return column.kind === ColumnKind.AXIS
-    ? `${GRADE_LABELS[getGrade(value)]} ${Math.round(value * 100)}점`
-    : makeCellText(column, value, runs);
+  if (column.kind === ColumnKind.AXIS) {
+    return `${GRADE_LABELS[getGrade(value)]} ${Math.round(value * 100)}점`;
+  }
+  return makeCellText(column, value, runs);
 }
 
+// 마우스를 올리면 보이는 글. 예: 「detect-bug · 기준 통과 → 후보 실패」
 export function makeCellTitle(cell: MatrixCell): string {
-  const now = makeCellDetailText(cell.column, cell.now, cell.runs);
   const label = getColumnLabel(cell.column);
+  const now = makeCellDetailText(cell.column, cell.now, cell.runs);
   if (cell.change === CellChange.NEW) {
     return `${label} · ${now} (기준 결과에 없던 칸)`;
   }
-  return cell.change === CellChange.SAME
-    ? `${label} · ${now}`
-    : `${label} · 기준 ${makeCellDetailText(cell.column, cell.before, cell.runs)} → 후보 ${now}`;
+  if (cell.change === CellChange.SAME) {
+    return `${label} · ${now}`;
+  }
+  const before = makeCellDetailText(cell.column, cell.before, cell.runs);
+  return `${label} · 기준 ${before} → 후보 ${now}`;
 }

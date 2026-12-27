@@ -6,12 +6,10 @@ import {
   filterCases,
   makeGateRateRows,
   makeJudgeRateRows,
-  makeKpis,
-  findPreviousPoint,
   getRegressionHotspots,
-  getSignal,
-  removeRepeatedCommits,
 } from "./compare";
+import { findPreviousPoint, removeRepeatedCommits } from "./history";
+import { getSignal, makeKpis } from "./kpi";
 import {
   CaseFilter,
   CellChange,
