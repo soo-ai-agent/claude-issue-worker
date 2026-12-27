@@ -12,17 +12,37 @@ function result(passes) {
     costUsd: 0.5,
     partial: false,
     aggregates: { overallScore: passes.filter(Boolean).length / passes.length },
-    cases: [{
-      name: "detect-comment",
-      graders: [{ name: "detect-comment", config: { criteria: "주석을 지적하면 통과" } }],
-      aggregates: { score: 0.5 },
-      arms: { with: [{ error: null, graders: [
-        { name: "detect-comment", passed: passes[0], scored: true, explanation: "주석을 지적하지 않음", evidence: "## 판정: 통과" },
-        { name: "evidence-location", passed: passes[1], scored: true, explanation: "" },
-        { name: "fp-no-findings", passed: passes[2], scored: true, explanation: "" },
-        { name: "tool-used", passed: false, scored: false, explanation: "점수에 안 들어감" },
-      ] }] },
-    }],
+    cases: [
+      {
+        name: "detect-comment",
+        graders: [{ name: "detect-comment", config: { criteria: "주석을 지적하면 통과" } }],
+        aggregates: { score: 0.5 },
+        arms: {
+          with: [
+            {
+              error: null,
+              graders: [
+                {
+                  name: "detect-comment",
+                  passed: passes[0],
+                  scored: true,
+                  explanation: "주석을 지적하지 않음",
+                  evidence: "## 판정: 통과",
+                },
+                { name: "evidence-location", passed: passes[1], scored: true, explanation: "" },
+                { name: "fp-no-findings", passed: passes[2], scored: true, explanation: "" },
+                {
+                  name: "tool-used",
+                  passed: false,
+                  scored: false,
+                  explanation: "점수에 안 들어감",
+                },
+              ],
+            },
+          ],
+        },
+      },
+    ],
   };
 }
 
@@ -33,9 +53,18 @@ test("채점기 이름 앞부분으로 기준별 점수를 내고 점수 밖 채
   const summary = summarize(result([false, true, true]), ENV);
   assert.deepStrictEqual(summary.criteria, { detect: 0, evidence: 1, fp: 1 });
   assert.deepStrictEqual(summary.cases[0].failures, [
-    { run: 1, grader: "detect-comment", explanation: "주석을 지적하지 않음", output: "## 판정: 통과", rubric: "주석을 지적하면 통과" },
+    {
+      run: 1,
+      grader: "detect-comment",
+      explanation: "주석을 지적하지 않음",
+      output: "## 판정: 통과",
+      rubric: "주석을 지적하면 통과",
+    },
   ]);
-  assert.match(makeFailureLog(summary), /detect-comment.*주석을 지적하지 않음[\s\S]*채점 기준: 주석을 지적하면 통과[\s\S]*## 판정: 통과/);
+  assert.match(
+    makeFailureLog(summary),
+    /detect-comment.*주석을 지적하지 않음[\s\S]*채점 기준: 주석을 지적하면 통과[\s\S]*## 판정: 통과/,
+  );
 });
 
 test("같은 조건에서 기준이 여유보다 많이 떨어지면 막는다", () => {
@@ -57,28 +86,80 @@ test("조건이 다르면 견주지 않고 알리기만 한다", () => {
 test("사례마다 채점기별 통과율, 채점 일관성, 첫 회차의 답을 남기고 묶음 지표를 낸다", () => {
   const casesDir = fs.mkdtempSync(path.join(os.tmpdir(), "eval-cases-"));
   fs.mkdirSync(path.join(casesDir, "detect-comment"));
-  fs.writeFileSync(path.join(casesDir, "detect-comment", "prompt.md"), "---\ndescription: 주석을 짚는가\ntags: [주석, 탐지]\n---\n리뷰해 줘\n");
+  fs.writeFileSync(
+    path.join(casesDir, "detect-comment", "prompt.md"),
+    "---\ndescription: 주석을 짚는가\ntags: [주석, 탐지]\n---\n리뷰해 줘\n",
+  );
   const input = result([true, true, true]);
-  input.cases[0].graders.push({ name: "evidence-location", type: "regex", config: { pattern: ":\\d+" } });
+  input.cases[0].graders.push({
+    name: "evidence-location",
+    type: "regex",
+    config: { pattern: ":\\d+" },
+  });
   input.cases[0].graders[0].type = "llm";
-  const run = (passed, votes, seconds) => ({ error: null, durationSeconds: seconds, graders: [
-    { name: "detect-comment", passed: passed, scored: true, explanation: passed ? "ok" : "못 짚음", judgeVotes: votes, evidence: `답 ${seconds}` },
-    { name: "evidence-location", passed: true, scored: true, explanation: "" },
-  ] });
-  input.cases[0].arms.with = [run(true, [true, true, true], 10), run(false, [false, true, false], 30), run(true, [true, true, true], 20)];
-  input.cases.push({ name: "fp-clean", aggregates: { score: 1 }, arms: { with: [{ error: null, durationSeconds: 40, graders: [
-    { name: "fp-verdict", passed: true, scored: true, judgeVotes: [true, true, true], evidence: "판정: 통과" },
-  ] }] } });
+  const run = (passed, votes, seconds) => ({
+    error: null,
+    durationSeconds: seconds,
+    graders: [
+      {
+        name: "detect-comment",
+        passed: passed,
+        scored: true,
+        explanation: passed ? "ok" : "못 짚음",
+        judgeVotes: votes,
+        evidence: `답 ${seconds}`,
+      },
+      { name: "evidence-location", passed: true, scored: true, explanation: "" },
+    ],
+  });
+  input.cases[0].arms.with = [
+    run(true, [true, true, true], 10),
+    run(false, [false, true, false], 30),
+    run(true, [true, true, true], 20),
+  ];
+  input.cases.push({
+    name: "fp-clean",
+    aggregates: { score: 1 },
+    arms: {
+      with: [
+        {
+          error: null,
+          durationSeconds: 40,
+          graders: [
+            {
+              name: "fp-verdict",
+              passed: true,
+              scored: true,
+              judgeVotes: [true, true, true],
+              evidence: "판정: 통과",
+            },
+          ],
+        },
+      ],
+    },
+  });
 
-  const summary = summarize(input, { ...ENV, CASES_DIR: casesDir, MARGIN: "0.05", CLAUDE_PR_NUMBER: "12" });
+  const summary = summarize(input, {
+    ...ENV,
+    CASES_DIR: casesDir,
+    MARGIN: "0.05",
+    CLAUDE_PR_NUMBER: "12",
+  });
   const [first, second] = summary.cases;
   assert.strictEqual(first.description, "주석을 짚는가");
   assert.deepStrictEqual(first.tags, ["주석", "탐지"]);
   assert.strictEqual(first.output, "답 10");
   assert.strictEqual(first.allPassed, false);
   assert.deepStrictEqual(first.graders[0], {
-    name: "detect-comment", type: "llm", criterion: "detect", passRate: 2 / 3, runs: 3, judged: 3, unanimous: 2,
-    explanation: "못 짚음", rubric: "주석을 지적하면 통과",
+    name: "detect-comment",
+    type: "llm",
+    criterion: "detect",
+    passRate: 2 / 3,
+    runs: 3,
+    judged: 3,
+    unanimous: 2,
+    explanation: "못 짚음",
+    rubric: "주석을 지적하면 통과",
   });
   assert.strictEqual(first.graders[1].type, "regex");
   assert.strictEqual(first.graders[1].judged, 0);

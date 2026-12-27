@@ -6,7 +6,11 @@ const test = require("node:test");
 const { scrub } = require("./scrub-secrets");
 
 test("이름에 TOKEN, KEY 같은 말이 든 환경변수의 값을 가린다", () => {
-  const env = { CLAUDE_CODE_OAUTH_TOKEN: "oauth-value-123", ANTHROPIC_API_KEY: "plainkey99", HOME: "/home/runner" };
+  const env = {
+    CLAUDE_CODE_OAUTH_TOKEN: "oauth-value-123",
+    ANTHROPIC_API_KEY: "plainkey99",
+    HOME: "/home/runner",
+  };
 
   const out = scrub("a oauth-value-123 b plainkey99 c /home/runner", env);
 
@@ -30,9 +34,15 @@ test("CLAUDE_MCP_ENV 의 줄마다 값을 가린다", () => {
 });
 
 test("JSON 안에 이스케이프된 비밀 값도 가린다", () => {
-  const env = { CLAUDE_MCP_ENV: 'DB_URL=postgres://u:p"ss\\word99@h/db', MY_SECRET: "line1-secret\nline2" };
+  const env = {
+    CLAUDE_MCP_ENV: 'DB_URL=postgres://u:p"ss\\word99@h/db',
+    MY_SECRET: "line1-secret\nline2",
+  };
 
-  const out = scrub(JSON.stringify({ out: "postgres://u:p\"ss\\word99@h/db", err: "line1-secret\nline2" }), env);
+  const out = scrub(
+    JSON.stringify({ out: 'postgres://u:p"ss\\word99@h/db', err: "line1-secret\nline2" }),
+    env,
+  );
 
   assert.strictEqual(out, '{"out":"***","err":"***"}');
 });

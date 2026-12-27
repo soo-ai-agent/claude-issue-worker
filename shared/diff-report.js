@@ -1,132 +1,168 @@
-const { execFileSync } = require("child_process");
+// 이 파일이 하는 일: 이번 작업의 커밋을 하나씩 읽어, 이슈 코멘트에 붙일 「바뀐 코드」 절을 찍는다
+//
+//   node diff-report.js <시작 커밋 sha> [커밋 하나에 둘 코드 줄 수의 기준]
+const {
+  countLines,
+  listChangedCommits,
+  listChangedFiles,
+  readFileDiff,
+} = require("./diff-report/commits");
 
 const MAX_COMMIT_LINES = 200;
 const MAX_FILE_LINES = 120;
 const MAX_TOTAL_CHARS = 30000;
-const MAX_GIT_OUTPUT_BYTES = 64 * 1024 * 1024;
+
 const NO_TYPE = "type 없음";
+
+// 이 순서로 싣는다
 const COMMIT_TYPES = [
-  ["feat", "기능 추가"], ["fix", "버그 수정"], ["refactor", "구조 개선"], ["remove", "삭제"], ["rename", "이름 바꾸기"],
-  ["style", "형식"], ["test", "테스트"], ["docs", "문서"], ["comment", "주석"], ["chore", "기타 유지보수"],
-  [NO_TYPE, "제목이 <type>:<제목> 꼴이 아닌 커밋"],
+  { type: "feat", label: "기능 추가" },
+  { type: "fix", label: "버그 수정" },
+  { type: "refactor", label: "구조 개선" },
+  { type: "remove", label: "삭제" },
+  { type: "rename", label: "이름 바꾸기" },
+  { type: "style", label: "형식" },
+  { type: "test", label: "테스트" },
+  { type: "docs", label: "문서" },
+  { type: "comment", label: "주석" },
+  { type: "chore", label: "기타 유지보수" },
+  { type: NO_TYPE, label: "제목이 <type>:<제목> 꼴이 아닌 커밋" },
 ];
-const TYPE_BEFORE_COLON = /^([a-z]+)(?:\([^)]*\))?!?:/;
-const TASK_LINE = /^할 일: *(\d+\/\d+) *$/m;
-const DOCUMENT_FILE = /\.(md|txt)$/i;
-const CONTROL_CHARS = /[\u0000-\u001f\u007f]/g;
+
+const TYPE_BEFORE_COLON = /^([a-z]+)(?:\([^)]*\))?!?:/; // "feat:제목", "fix(cart): 제목", "feat!: 제목"
+const CONTROL_CHARS = /[\u0000-\u001f\u007f]/g; // 줄바꿈, 탭
 const MARKDOWN_CHARS = /[&<>`*_[\]#@!|~\\]/g;
-const CR_INSIDE_LINE = /\r(?!\n)/g;
+const BACKTICKS = /`+/g; // "`", "```"
+const COMMIT_SHA = /^[0-9a-f]{40}$/;
+const LINE_LIMIT = /^[1-9]\d{0,5}$/; // "200"
 
-function runGit(args) {
-  return execFileSync("git", ["--literal-pathspecs", "-c", "core.quotePath=false", ...args], { encoding: "utf8", maxBuffer: MAX_GIT_OUTPUT_BYTES });
-}
-
+// 커밋 제목과 파일 이름이 마크다운이나 HTML 로 읽히지 않고 글자 그대로 보이게 한다: "<" → "&#60;"
 function escapeText(text) {
-  return text.replace(CONTROL_CHARS, "?").replace(MARKDOWN_CHARS, (char) => `&#${char.charCodeAt(0)};`);
+  const oneLine = text.replace(CONTROL_CHARS, "?");
+  return oneLine.replace(MARKDOWN_CHARS, (char) => `&#${char.charCodeAt(0)};`);
 }
 
+// 코드 안의 백틱이 코드 칸을 닫지 못하게, 안에 든 가장 긴 백틱보다 하나 더 길게 만든다
 function makeFence(body) {
-  const longest = Math.max(3, ...(body.match(/`+/g) ?? []).map((backticks) => backticks.length));
+  const lengths = (body.match(BACKTICKS) ?? []).map((backticks) => backticks.length);
+  const longest = Math.max(3, ...lengths);
   return "`".repeat(longest + 1);
 }
 
-function sumLines(files, key) {
-  return files.reduce((total, file) => total + (Number(file[key]) || 0), 0);
-}
-
 function formatLineCounts(files) {
-  return `+${sumLines(files, "added")} −${sumLines(files, "removed")}`;
+  const { added, removed } = countLines(files);
+  return `+${added} −${removed}`;
 }
 
-function listChangedFiles(from, to) {
-  return runGit(["diff", "--numstat", "-z", "--no-renames", from, to]).split("\0").filter(Boolean).map((entry) => {
-    const [added, removed, ...path] = entry.split("\t");
-    return { path: path.join("\t"), added, removed, isBinary: added === "-" };
-  });
-}
-
-function getCommitType(subject) {
-  const type = TYPE_BEFORE_COLON.exec(subject)?.[1];
-  return COMMIT_TYPES.some(([name]) => name === type) ? type : NO_TYPE;
-}
-
-function listCommits(start) {
-  const entries = runGit(["log", "--reverse", "--first-parent", "--format=%H%x1f%s%x1f%b%x1e", `${start}..HEAD`]).split("\x1e");
-  return entries.map((entry) => entry.replace(/^\n/, "")).filter(Boolean).map((entry) => {
-    const [sha, subject, body] = entry.split("\x1f");
-    return { sha, subject, type: getCommitType(subject), task: TASK_LINE.exec(body)?.[1] ?? "" };
-  });
-}
-
-function listChangedCommits(start, maxCommitLines) {
-  const commits = listCommits(start).map((commit) => {
-    const files = listChangedFiles(`${commit.sha}^`, commit.sha);
-    const documents = files.filter((file) => DOCUMENT_FILE.test(file.path));
-    const codeFiles = files.filter((file) => !DOCUMENT_FILE.test(file.path));
-    const codeLines = sumLines(codeFiles, "added") + sumLines(codeFiles, "removed");
-    return { ...commit, files: [...codeFiles, ...documents], codeLines, isBig: codeLines > maxCommitLines };
-  });
-  return commits.filter((commit) => commit.files.length > 0).map((commit, index) => ({ ...commit, order: index + 1 }));
+function getCommitType(commit) {
+  const match = TYPE_BEFORE_COLON.exec(commit.subject);
+  if (!match) {
+    return NO_TYPE;
+  }
+  const isKnown = COMMIT_TYPES.some(({ type }) => type === match[1]);
+  return isKnown ? match[1] : NO_TYPE;
 }
 
 function groupCommits(commits) {
-  return COMMIT_TYPES
-    .map(([type, label]) => ({ type, label, commits: commits.filter((commit) => commit.type === type) }))
-    .filter((group) => group.commits.length > 0);
+  const groups = COMMIT_TYPES.map(({ type, label }) => ({
+    type,
+    label,
+    commits: commits.filter((commit) => getCommitType(commit) === type),
+  }));
+  return groups.filter((group) => group.commits.length > 0);
 }
 
 function makeSummary(start, commits, maxCommitLines) {
   const files = listChangedFiles(start, "HEAD");
-  const typeCounts = groupCommits(commits).map((group) => `${group.type} ${group.commits.length}개`);
-  const summary = `## 바뀐 코드\n\n엔진이 이번 작업의 커밋에서 뽑은 실제 변경이에요. 커밋 ${commits.length}개, 파일 ${files.length}개, ${formatLineCounts(files)}.\n`
-    + `\n종류별: ${typeCounts.join(" · ")}\n`;
+  const counts = `커밋 ${commits.length}개, 파일 ${files.length}개, ${formatLineCounts(files)}`;
+  const typeCounts = groupCommits(commits).map(
+    (group) => `${group.type} ${group.commits.length}개`,
+  );
+  const lines = [
+    "## 바뀐 코드",
+    "",
+    `엔진이 이번 작업의 커밋에서 뽑은 실제 변경이에요. ${counts}.`,
+    "",
+    `종류별: ${typeCounts.join(" · ")}`,
+    "",
+  ];
+
   const bigCount = commits.filter((commit) => commit.isBig).length;
-  if (bigCount === 0) {
-    return summary;
+  if (bigCount > 0) {
+    lines.push(
+      `> ⚠ 커밋 ${bigCount}개가 기준(코드 ${maxCommitLines}줄)보다 커요. 할 일과 커밋을 더 잘게 나눠야 해요.`,
+      "",
+    );
   }
-  return `${summary}\n> ⚠ 커밋 ${bigCount}개가 기준(코드 ${maxCommitLines}줄)보다 커요. 할 일과 커밋을 더 잘게 나눠야 해요.\n`;
+  return lines.join("\n");
+}
+
+function makeGroupHead(group) {
+  const files = group.commits.flatMap((commit) => commit.files);
+  const lines = [
+    `### ${group.type} — ${group.label}`,
+    "",
+    `커밋 ${group.commits.length}개 · ${formatLineCounts(files)}`,
+    "",
+  ];
+  return lines.join("\n");
 }
 
 function makeCommitHead(commit, maxCommitLines) {
+  const shortSha = commit.sha.slice(0, 7);
   const task = commit.task ? ` · 할 일 ${commit.task}` : "";
-  const head = `#### ${commit.order}. ${escapeText(commit.subject)}\n\n`
-    + `\`${commit.sha.slice(0, 7)}\`${task} · 파일 ${commit.files.length}개 · ${formatLineCounts(commit.files)}\n`;
-  if (!commit.isBig) {
-    return head;
+  const counts = `파일 ${commit.files.length}개 · ${formatLineCounts(commit.files)}`;
+  const lines = [
+    `#### ${commit.order}. ${escapeText(commit.subject)}`,
+    "",
+    `\`${shortSha}\`${task} · ${counts}`,
+    "",
+  ];
+  if (commit.isBig) {
+    lines.push(
+      `> ⚠ 이 커밋은 코드 변경이 ${commit.codeLines}줄이에요(기준 ${maxCommitLines}줄). 할 일을 더 잘게 나눠야 해요.`,
+      "",
+    );
   }
-  return `${head}\n> ⚠ 이 커밋은 코드 변경이 ${commit.codeLines}줄이에요(기준 ${maxCommitLines}줄). 할 일을 더 잘게 나눠야 해요.\n`;
+  return lines.join("\n");
 }
 
-function readFileDiff(commit, file) {
-  // 저장소 설정에 적힌 명령(textconv, 외부 diff)이 엔진에서 돌지 않게 막는다
-  const diff = runGit(["diff", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames", "-U3", `${commit.sha}^`, commit.sha, "--", file.path]);
-  const firstChange = diff.indexOf("\n@@") + 1;
-  return diff.slice(firstChange).replace(CR_INSIDE_LINE, "␍").trimEnd();
-}
-
+// 한도에 맞게 앞부분만 남긴다. 줄 가운데에서 자르지 않으므로, 첫 줄부터 한도를 넘으면 "" 가 된다
 function cutDiff(diff, maxChars) {
   const firstLines = diff.split("\n").slice(0, MAX_FILE_LINES).join("\n");
   if (firstLines.length <= maxChars) {
     return firstLines;
   }
-  return firstLines.slice(0, Math.max(0, firstLines.lastIndexOf("\n", maxChars)));
+  const lastLineEnd = firstLines.lastIndexOf("\n", maxChars);
+  return firstLines.slice(0, Math.max(0, lastLineEnd));
 }
 
+// 한 줄도 실을 수 없으면 "" 를 돌려준다
 function makeFileSection(commit, file, maxChars) {
-  const open = commit.isBig || DOCUMENT_FILE.test(file.path) ? "" : " open";
+  const open = commit.isBig || file.isDocument ? "" : " open";
   const count = file.isBinary ? "바이너리" : formatLineCounts([file]);
-  const head = `<details${open}><summary><code>${escapeText(file.path)}</code> ${count}</summary>\n\n`;
+  const lines = [
+    `<details${open}><summary><code>${escapeText(file.path)}</code> ${count}</summary>`,
+    "",
+  ];
+
   if (file.isBinary) {
-    return `${head}내용은 싣지 않았어요. 글이 아닌 파일이거나 .gitattributes 가 diff 를 껐어요.\n\n</details>\n`;
+    lines.push("내용은 싣지 않았어요. 글이 아닌 파일이거나 .gitattributes 가 diff 를 껐어요.", "");
+  } else {
+    const diff = readFileDiff(commit, file);
+    const shown = cutDiff(diff, maxChars);
+    if (shown === "") {
+      return "";
+    }
+    const fence = makeFence(shown);
+    lines.push(`${fence}diff`, shown, fence, "");
+    if (shown !== diff) {
+      lines.push("_(변경이 길어 앞부분만 실었어요. 전체는 PR 의 Files 탭에 있어요.)_", "");
+    }
   }
-  const diff = readFileDiff(commit, file);
-  const shown = cutDiff(diff, maxChars);
-  if (shown === "") {
-    return "";
-  }
-  const fence = makeFence(shown);
-  const note = shown === diff ? "" : "\n_(변경이 길어 앞부분만 실었어요. 전체는 PR 의 Files 탭에 있어요.)_\n";
-  return `${head}${fence}diff\n${shown}\n${fence}\n${note}\n</details>\n`;
+
+  lines.push("</details>", "");
+  return lines.join("\n");
 }
 
 function makeDiffReport(start, maxCommitLines = MAX_COMMIT_LINES) {
@@ -134,27 +170,30 @@ function makeDiffReport(start, maxCommitLines = MAX_COMMIT_LINES) {
   if (commits.length === 0) {
     return "";
   }
+
   const parts = [makeSummary(start, commits, maxCommitLines)];
-  let usedChars = 0;
+  let leftChars = MAX_TOTAL_CHARS;
   let skippedFiles = 0;
   for (const group of groupCommits(commits)) {
-    const files = group.commits.flatMap((commit) => commit.files);
-    parts.push(`### ${group.type} — ${group.label}\n\n커밋 ${group.commits.length}개 · ${formatLineCounts(files)}\n`);
+    parts.push(makeGroupHead(group));
     for (const commit of group.commits) {
       parts.push(makeCommitHead(commit, maxCommitLines));
       for (const file of commit.files) {
-        const section = usedChars < MAX_TOTAL_CHARS ? makeFileSection(commit, file, MAX_TOTAL_CHARS - usedChars) : "";
+        const section = leftChars > 0 ? makeFileSection(commit, file, leftChars) : "";
         if (section === "") {
           skippedFiles += 1;
         } else {
-          usedChars += section.length;
+          leftChars -= section.length;
           parts.push(section);
         }
       }
     }
   }
+
   if (skippedFiles > 0) {
-    parts.push(`_(변경이 길어 파일 ${skippedFiles}개는 싣지 않았어요. 전체는 PR 의 Files 탭에 있어요.)_\n`);
+    parts.push(
+      `_(변경이 길어 파일 ${skippedFiles}개는 싣지 않았어요. 전체는 PR 의 Files 탭에 있어요.)_\n`,
+    );
   }
   return parts.join("\n");
 }
@@ -163,10 +202,11 @@ module.exports = { makeDiffReport, MAX_COMMIT_LINES, MAX_FILE_LINES };
 
 if (require.main === module) {
   const start = process.argv[2] ?? "";
-  if (!/^[0-9a-f]{40}$/.test(start)) {
+  if (!COMMIT_SHA.test(start)) {
     console.error("사용법: node diff-report.js <시작 커밋 sha 40자>");
     process.exit(1);
   }
-  const maxCommitLines = /^[1-9]\d{0,5}$/.test(process.argv[3] ?? "") ? Number(process.argv[3]) : MAX_COMMIT_LINES;
+  const lineLimit = process.argv[3] ?? "";
+  const maxCommitLines = LINE_LIMIT.test(lineLimit) ? Number(lineLimit) : MAX_COMMIT_LINES;
   process.stdout.write(makeDiffReport(start, maxCommitLines));
 }

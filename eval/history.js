@@ -1,9 +1,18 @@
+// 이 파일이 하는 일: 이번 요약의 점수를 추이 파일(history.json)의 맨 끝에 하나 더한다
+//
+//   node history.js <추이 파일> <요약 파일>
 const fs = require("fs");
 
+function readJson(path) {
+  return JSON.parse(fs.readFileSync(path, "utf8"));
+}
+
 const [historyPath, summaryPath] = process.argv.slice(2);
-const summary = JSON.parse(fs.readFileSync(summaryPath, "utf8"));
-const savedHistory = fs.existsSync(historyPath) ? JSON.parse(fs.readFileSync(historyPath, "utf8")) : [];
-const history = savedHistory.filter((point) => point.sha !== summary.sha);
+const summary = readJson(summaryPath);
+const savedPoints = fs.existsSync(historyPath) ? readJson(historyPath) : [];
+
+// 같은 커밋을 다시 채점했으면 앞의 것을 지우고 새 점수만 남긴다
+const history = savedPoints.filter((point) => point.sha !== summary.sha);
 history.push({
   sha: summary.sha,
   at: summary.at,
