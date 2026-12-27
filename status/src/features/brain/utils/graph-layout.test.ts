@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
-import { layoutGraph, pickFreeLabels, guessTextWidth } from "./graph-layout";
+import { pickFreeLabels, guessTextWidth } from "./graph-labels";
+import { layoutGraph } from "./graph-layout";
 
 const IDS = ["a", "b", "c", "d", "e", "f"];
 const EDGES = [

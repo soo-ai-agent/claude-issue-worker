@@ -1,34 +1,75 @@
-import {
-  type BrainFile,
-  type BrainNote,
-  type Callout,
-  CalloutTone,
-  LinkPartKind,
-  type PropertyValue,
-} from "@/features/brain/types";
+// 노트 파일의 글을 읽어 이름, 속성, 링크로 나눈다
 
-export type LinkPart =
-  | { kind: LinkPartKind.TEXT; text: string }
-  | { kind: LinkPartKind.LINK; target: string; label: string };
+import { type BrainNote, LinkPartKind, type PropertyValue } from "@/features/brain/types";
 
-const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
-const LIST_ITEM = /^\s*-\s+(.*)$/;
-const PROPERTY = /^([^\s:#][^:]*):\s*(.*)$/;
-const WIKILINK = /!?\[\[([^[\]\n]+?)\]\]/g;
-const CODE_BLOCK = /```[\s\S]*?(```|$)/g;
-const INLINE_CODE = /`[^`\n]*`/g;
+type Properties = Record<string, PropertyValue>;
 
+export function parseNote(file: { path: string; text: string }): BrainNote {
+  const { properties, body } = splitProperties(file.text);
+  return {
+    path: file.path,
+    name: getNoteName(file.path),
+    folder: getTopFolder(file.path),
+    properties,
+    tags: readTags(properties),
+    linkedNames: readLinkedNames(body),
+    wordCount: body.split(/\s+/).filter((word) => word !== "").length,
+  };
+}
+
+// brain/ADR/ADR-001.md -> ADR-001
 export function getNoteName(path: string): string {
-  return (path.split("/").pop() ?? path).replace(/\.md$/i, "");
+  const fileName = path.slice(path.lastIndexOf("/") + 1);
+  return fileName.replace(/\.md$/i, "");
 }
 
-export function getTopFolder(path: string): string {
-  const segments = path.split("/").slice(1);
-  return segments.length > 1 ? segments[0] : "";
+// brain/ADR/ADR-001.md -> ADR, brain/Main.md -> 빈 글
+function getTopFolder(path: string): string {
+  const names = path.split("/");
+  return names.length > 2 ? names[1] : "";
 }
 
-function removeQuotes(value: string): string {
-  return value.trim().replace(/^(["'])(.*)\1$/, "$2");
+// 노트 맨 앞에서 --- 두 줄 사이에 적은 것이 속성이고, 그 뒤가 본문이다
+const PROPERTIES_BLOCK = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+
+function splitProperties(text: string): { properties: Properties; body: string } {
+  const match = text.match(PROPERTIES_BLOCK);
+  if (match === null) {
+    return { properties: {}, body: text };
+  }
+  return { properties: readProperties(match[1]), body: text.slice(match[0].length) };
+}
+
+// 속성 한 줄. 예: "repo: storefront-web"
+const PROPERTY = /^([^\s:#][^:]*):\s*(.*)$/;
+// 속성 이름 아래에 이어지는 목록 한 줄. 예: "  - hub"
+const LIST_ITEM = /^\s*-\s+(.*)$/;
+
+// ponytail: Obsidian 속성 창이 쓰는 모양만 읽으므로 여러 줄 글이나 겹친 YAML 은 읽지 못한다
+function readProperties(text: string): Properties {
+  const properties: Properties = {};
+  let openList: string[] | undefined;
+  for (const line of text.split(/\r?\n/)) {
+    const item = line.match(LIST_ITEM);
+    if (item !== null && openList !== undefined) {
+      openList.push(removeQuotes(item[1]));
+      continue;
+    }
+    const property = line.match(PROPERTY);
+    if (property === null) {
+      continue;
+    }
+    const name = property[1].trim();
+    const value = property[2].trim();
+    if (value === "") {
+      openList = [];
+      properties[name] = openList;
+    } else {
+      openList = undefined;
+      properties[name] = readPropertyValue(value);
+    }
+  }
+  return properties;
 }
 
 function readPropertyValue(value: string): PropertyValue {
@@ -37,58 +78,46 @@ function readPropertyValue(value: string): PropertyValue {
       .slice(1, -1)
       .split(",")
       .map(removeQuotes)
-      .filter((entry) => entry !== "");
+      .filter((item) => item !== "");
   }
   return removeQuotes(value);
 }
 
-// ponytail: Obsidian 속성 창이 쓰는 모양만 읽으므로 여러 줄 글이나 겹친 YAML 은 읽지 못한다
-function readProperties(head: string): Record<string, PropertyValue> {
-  const properties: Record<string, PropertyValue> = {};
-  let openList: string[] | null = null;
-  for (const line of head.split(/\r?\n/)) {
-    const item = line.match(LIST_ITEM);
-    if (item !== null && openList !== null) {
-      openList.push(removeQuotes(item[1]));
-      continue;
-    }
-    const pair = line.match(PROPERTY);
-    if (pair === null) {
-      continue;
-    }
-    const key = pair[1].trim();
-    const value = pair[2].trim();
-    if (value === "") {
-      openList = [];
-      properties[key] = openList;
-    } else {
-      openList = null;
-      properties[key] = readPropertyValue(value);
+// 글을 감싼 " " 나 ' ' 를 뗀다
+function removeQuotes(value: string): string {
+  return value.trim().replace(/^(["'])(.*)\1$/, "$2");
+}
+
+function readTags(properties: Properties): string[] {
+  const value = properties.tags ?? properties.tag ?? [];
+  const names = typeof value === "string" ? value.split(/[,\s]+/) : value;
+  return names.map((name) => name.replace(/^#/, "")).filter((name) => name !== "");
+}
+
+// ``` 로 감싼 여러 줄 코드와 ` 로 감싼 한 줄 코드
+const CODE_BLOCK = /```[\s\S]*?(```|$)/g;
+const INLINE_CODE = /`[^`\n]*`/g;
+
+// 코드 안에 적은 [[ ]] 는 링크로 세지 않는다
+function readLinkedNames(body: string): string[] {
+  const bodyWithoutCode = body.replace(CODE_BLOCK, "").replace(INLINE_CODE, "");
+  const names = new Set<string>();
+  for (const part of splitWikilinks(bodyWithoutCode)) {
+    if (part.kind === LinkPartKind.LINK) {
+      names.add(part.target);
     }
   }
-  return properties;
+  return [...names];
 }
 
-export function parseFrontmatter(text: string): {
-  properties: Record<string, PropertyValue>;
-  body: string;
-} {
-  const match = text.match(FRONTMATTER);
-  if (match === null) {
-    return { properties: {}, body: text };
-  }
-  return { properties: readProperties(match[1]), body: text.slice(match[0].length) };
-}
+type LinkPart =
+  | { kind: LinkPartKind.TEXT; text: string }
+  | { kind: LinkPartKind.LINK; target: string; label: string };
 
-function parseWikilink(inner: string): { target: string; label: string } {
-  const [linkText, ...aliasParts] = inner.split("|");
-  // 마크다운 표 안에서는 링크의 | 를 \| 로 적는다
-  const link = linkText.replace(/\\$/, "");
-  const alias = aliasParts.join("|").trim();
-  const target = getNoteName(link.split(/[#^]/)[0].trim());
-  return { target, label: alias !== "" ? alias : link.trim() };
-}
+// 다른 노트로 가는 링크. 예: [[주문]], [[주문#흐름]], [[주문|주문 흐름]]
+const WIKILINK = /!?\[\[([^[\]\n]+?)\]\]/g;
 
+// "앞 [[주문]] 뒤" -> 글 "앞 ", 링크 "주문", 글 " 뒤"
 export function splitWikilinks(text: string): LinkPart[] {
   const parts: LinkPart[] = [];
   let textStart = 0;
@@ -97,12 +126,11 @@ export function splitWikilinks(text: string): LinkPart[] {
     if (target === "") {
       continue;
     }
-    const linkStart = match.index ?? 0;
-    if (linkStart > textStart) {
-      parts.push({ kind: LinkPartKind.TEXT, text: text.slice(textStart, linkStart) });
+    if (match.index > textStart) {
+      parts.push({ kind: LinkPartKind.TEXT, text: text.slice(textStart, match.index) });
     }
     parts.push({ kind: LinkPartKind.LINK, target, label });
-    textStart = linkStart + match[0].length;
+    textStart = match.index + match[0].length;
   }
   if (textStart < text.length) {
     parts.push({ kind: LinkPartKind.TEXT, text: text.slice(textStart) });
@@ -110,78 +138,12 @@ export function splitWikilinks(text: string): LinkPart[] {
   return parts;
 }
 
-function removeCode(body: string): string {
-  return body.replace(CODE_BLOCK, "").replace(INLINE_CODE, "");
-}
-
-function readTags(properties: Record<string, PropertyValue>): string[] {
-  const value: PropertyValue = properties.tags ?? properties.tag ?? [];
-  const names = typeof value === "string" ? value.split(/[,\s]+/) : value;
-  return names.map((name) => name.replace(/^#/, "")).filter((name) => name !== "");
-}
-
-function readLinkedNames(body: string): string[] {
-  const names = splitWikilinks(removeCode(body)).flatMap((part): string[] =>
-    part.kind === LinkPartKind.LINK ? [part.target] : [],
-  );
-  return [...new Set(names)];
-}
-
-function countWords(body: string): number {
-  return body.split(/\s+/).filter((word) => word !== "").length;
-}
-
-export function parseNote(file: BrainFile): BrainNote {
-  const { properties, body } = parseFrontmatter(file.text);
-  return {
-    path: file.path,
-    name: getNoteName(file.path),
-    folder: getTopFolder(file.path),
-    properties,
-    tags: readTags(properties),
-    linkedNames: readLinkedNames(body),
-    wordCount: countWords(body),
-  };
-}
-
-const CALLOUT = /^\[!([A-Za-z-]+)\][+-]?[ \t]*([^\n]*)/;
-
-const CALLOUT_KINDS: Record<string, { label: string; tone: CalloutTone }> = {
-  note: { label: "메모", tone: CalloutTone.INFO },
-  info: { label: "정보", tone: CalloutTone.INFO },
-  abstract: { label: "요약", tone: CalloutTone.INFO },
-  summary: { label: "요약", tone: CalloutTone.INFO },
-  tldr: { label: "요약", tone: CalloutTone.INFO },
-  todo: { label: "할 일", tone: CalloutTone.INFO },
-  question: { label: "질문", tone: CalloutTone.INFO },
-  faq: { label: "질문", tone: CalloutTone.INFO },
-  example: { label: "예시", tone: CalloutTone.INFO },
-  quote: { label: "인용", tone: CalloutTone.INFO },
-  tip: { label: "팁", tone: CalloutTone.OK },
-  hint: { label: "팁", tone: CalloutTone.OK },
-  important: { label: "중요", tone: CalloutTone.OK },
-  success: { label: "완료", tone: CalloutTone.OK },
-  check: { label: "완료", tone: CalloutTone.OK },
-  done: { label: "완료", tone: CalloutTone.OK },
-  warning: { label: "주의", tone: CalloutTone.WARN },
-  caution: { label: "주의", tone: CalloutTone.WARN },
-  attention: { label: "주의", tone: CalloutTone.WARN },
-  danger: { label: "위험", tone: CalloutTone.DANGER },
-  error: { label: "오류", tone: CalloutTone.DANGER },
-  failure: { label: "실패", tone: CalloutTone.DANGER },
-  fail: { label: "실패", tone: CalloutTone.DANGER },
-  bug: { label: "버그", tone: CalloutTone.DANGER },
-};
-
-export function parseCallout(text: string): { callout: Callout; rest: string } | null {
-  const match = text.match(CALLOUT);
-  if (match === null) {
-    return null;
-  }
-  const type = match[1].toLowerCase();
-  const kind = CALLOUT_KINDS[type] ?? CALLOUT_KINDS.note;
-  return {
-    callout: { type, label: kind.label, tone: kind.tone, title: match[2].trim() },
-    rest: text.slice(match[0].length).replace(/^\r?\n/, ""),
-  };
+// "주문#흐름|주문 흐름" -> 가리키는 노트 "주문", 보일 글 "주문 흐름"
+function parseWikilink(inner: string): { target: string; label: string } {
+  const [linkText, ...labelParts] = inner.split("|");
+  // 마크다운 표 안에서는 링크의 | 를 \| 로 적는다
+  const link = linkText.replace(/\\$/, "").trim();
+  const label = labelParts.join("|").trim();
+  const target = getNoteName(link.split(/[#^]/)[0].trim());
+  return { target, label: label === "" ? link : label };
 }

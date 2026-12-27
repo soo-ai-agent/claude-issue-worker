@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
-import { parseCallout, parseNote, splitWikilinks } from "./note";
+import { parseNote, splitWikilinks } from "./note";
+import { parseCallout } from "./note-html";
 import { CalloutTone, LinkPartKind } from "@/features/brain/types";
 
 const TEXT = [

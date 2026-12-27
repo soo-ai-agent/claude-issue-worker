@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { buildGraph } from "./vault";
+import { buildGraph } from "./graph";
 import type { BrainNote } from "@/features/brain/types";
 
 function note(path: string, linkedNames: string[]): BrainNote {

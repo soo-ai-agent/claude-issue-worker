@@ -1,25 +1,48 @@
+// 새 작업을 등록하는 칸. 이름만 적으면 브랜치는 workspace/이름 으로 정해진다
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { type FormEvent, useState } from "react";
+
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import formStyles from "@/components/ui/form.module.css";
-import type { ChangeWorkspaces } from "@/features/workspace/hooks/use-change-workspaces";
-import { useRegisterWorkspaceForm } from "@/features/workspace/hooks/use-register-workspace-form";
-import { getBranchPlaceholder } from "@/features/workspace/utils/workspace-form";
+import { findWorkspaceProblem } from "@/features/workspace/utils/workspace";
+import { registerWorkspace, workspacesOptions } from "@/lib/github/workspace";
 import styles from "./register-workspace-form.module.css";
 
 interface RegisterWorkspaceFormProps {
   defaultBranch: string;
   baseBranch: string;
-  change: ChangeWorkspaces;
 }
 
-export function RegisterWorkspaceForm({
-  defaultBranch,
-  baseBranch,
-  change,
-}: RegisterWorkspaceFormProps) {
-  const form = useRegisterWorkspaceForm(defaultBranch, baseBranch, change);
+export function RegisterWorkspaceForm({ defaultBranch, baseBranch }: RegisterWorkspaceFormProps) {
+  const [name, setName] = useState("");
+  const [branch, setBranch] = useState("");
+  const [folder, setFolder] = useState("");
+  // 적은 값에 문제가 있으면 등록하지 않고 까닭을 보인다
+  const [problem, setProblem] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const register = useMutation({
+    mutationFn: registerWorkspace,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: workspacesOptions().queryKey }),
+  });
+  const cleanName = name.trim();
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const workspace = {
+      name: cleanName,
+      branch: branch.trim() || `workspace/${cleanName}`,
+      folder: folder.trim(),
+    };
+    const foundProblem = findWorkspaceProblem(workspace, defaultBranch, baseBranch);
+    setProblem(foundProblem);
+    if (foundProblem === null) {
+      register.mutate(workspace, { onSuccess: () => setName("") });
+    }
+  }
+
   return (
-    <form className={formStyles.form} onSubmit={form.submit} aria-label="작업 등록">
+    <form className={formStyles.form} onSubmit={submit} aria-label="작업 등록">
       <label className={formStyles.field}>
         이름
         <input
@@ -27,19 +50,19 @@ export function RegisterWorkspaceForm({
           placeholder="web"
           autoComplete="off"
           aria-describedby="workspace-name-hint"
-          value={form.name}
-          onChange={(event) => form.changeName(event.target.value)}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
         />
         <small id="workspace-name-hint">영문 소문자, 숫자, - 로 40자까지 지어요.</small>
       </label>
       <label className={formStyles.field}>
         브랜치 (선택)
         <input
-          placeholder={getBranchPlaceholder(form.name)}
+          placeholder={`workspace/${cleanName === "" ? "이름" : cleanName}`}
           autoComplete="off"
           aria-describedby="workspace-branch-hint"
-          value={form.branch}
-          onChange={(event) => form.changeBranch(event.target.value)}
+          value={branch}
+          onChange={(event) => setBranch(event.target.value)}
         />
         <small id="workspace-branch-hint">
           Claude 가 커밋을 올릴 곳이에요. 기본 브랜치는 쓸 수 없어요.
@@ -51,22 +74,22 @@ export function RegisterWorkspaceForm({
           placeholder="apps/web"
           autoComplete="off"
           aria-describedby="workspace-folder-hint"
-          value={form.folder}
-          onChange={(event) => form.changeFolder(event.target.value)}
+          value={folder}
+          onChange={(event) => setFolder(event.target.value)}
         />
         <small id="workspace-folder-hint">
           Claude 가 주로 고칠 폴더예요. 비우면 저장소 전체예요.
         </small>
       </label>
-      {form.problem === null ? null : (
+      {problem !== null && (
         <p className={styles.problem} role="alert">
-          {form.problem}
+          {problem}
         </p>
       )}
-      {change.register.isError && <QueryErrorNotice error={change.register.error} />}
+      {register.isError && <QueryErrorNotice error={register.error} />}
       <div className={formStyles.actions}>
-        <Button type="submit" data-variant="primary" disabled={change.register.isPending}>
-          {change.register.isPending ? "등록하는 중…" : "등록"}
+        <Button type="submit" data-variant="primary" disabled={register.isPending}>
+          {register.isPending ? "등록하는 중…" : "등록"}
         </Button>
       </div>
     </form>
