@@ -8,22 +8,28 @@ export function findFileEntry(entries: TreeEntry[], path: string | null): TreeEn
 }
 
 export function canShowFile(entry: TreeEntry): boolean {
-  return !isBinaryPath(entry.path) && (entry.size ?? 0) <= FILE_MAX_BYTES;
+  const size = entry.size ?? 0;
+  return !isBinaryPath(entry.path) && size <= FILE_MAX_BYTES;
 }
 
 export function getFilePaths(entries: TreeEntry[]): Set<string> {
-  return new Set(entries.filter((entry) => entry.type === "blob").map((entry) => entry.path));
+  const files = entries.filter((entry) => entry.type === "blob");
+  return new Set(files.map((file) => file.path));
 }
 
+// 바뀐 파일 가운데 지워진 것은 목록에 없으므로 뺀다
 export function getChangedPaths(changes: ChangedFile[], knownPaths: Set<string>): Set<string> {
-  return new Set(changes.map((change) => change.filename).filter((path) => knownPaths.has(path)));
+  const paths = changes.map((change) => change.filename);
+  return new Set(paths.filter((path) => knownPaths.has(path)));
 }
 
+// 고른 파일과, 그 파일이 든 폴더만 남긴다
 export function filterEntriesByPath(entries: TreeEntry[], paths: Set<string>): TreeEntry[] {
-  const wanted: string[] = [...paths];
-  return entries.filter(
-    (entry) => paths.has(entry.path) || wanted.some((path) => path.startsWith(`${entry.path}/`)),
-  );
+  const pathList = [...paths];
+  return entries.filter((entry) => {
+    const hasPathInside = pathList.some((path) => path.startsWith(`${entry.path}/`));
+    return paths.has(entry.path) || hasPathInside;
+  });
 }
 
 export function getTabPaths(
@@ -32,12 +38,16 @@ export function getTabPaths(
   selectedPath: string | null,
   knownPaths: Set<string>,
 ): string[] {
-  const selectedPaths: string[] = selectedPath === null ? [] : [selectedPath];
-  const paths = new Set<string>([...openPaths, ...draftPaths, ...selectedPaths]);
+  const paths = new Set([...openPaths, ...draftPaths]);
+  if (selectedPath !== null) {
+    paths.add(selectedPath);
+  }
   return [...paths].filter((path) => knownPaths.has(path));
 }
 
+// 닫은 탭의 자리에 오는 탭. 맨 끝을 닫았으면 그 앞의 탭이다
 export function findTabAfterClose(tabs: string[], closedPath: string): string | null {
   const rest = tabs.filter((tab) => tab !== closedPath);
-  return rest[Math.min(tabs.indexOf(closedPath), rest.length - 1)] ?? null;
+  const nextIndex = Math.min(tabs.indexOf(closedPath), rest.length - 1);
+  return rest[nextIndex] ?? null;
 }

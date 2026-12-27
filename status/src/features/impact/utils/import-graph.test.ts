@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  readImportGraph,
-  parseImportGraph,
-  makeSpread,
-} from "@/features/impact/utils/import-graph";
+import { parseImportGraph, readImportGraph } from "@/features/impact/utils/import-graph";
 import { layoutRings, moveAnglesApart } from "@/features/impact/utils/ring-layout";
+import { makeSpread } from "@/features/impact/utils/spread";
 import { ImpactCoverage, type ImportGraph, type RingDot } from "@/features/impact/types";
 
 const SHA = "a".repeat(40);

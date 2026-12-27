@@ -1,70 +1,135 @@
-import { HopList } from "@/features/impact/components/hop-list";
+// 영향 받는 파일의 그림, 단계별 표, 단계별 목록
 import { HopTable } from "@/features/impact/components/hop-table";
+import { PathItem } from "@/features/impact/components/path-item";
 import { Rings } from "@/features/impact/components/rings";
-import { MAX_DOTS, type SpreadViewModel } from "@/features/impact/hooks/use-spread-view";
-import sectionStyles from "./impact-section.module.css";
+import type { ImpactHop, Spread, SpreadFile } from "@/features/impact/types";
+import { layoutRings } from "@/features/impact/utils/ring-layout";
 import styles from "./file-impact.module.css";
+import sectionStyles from "./impact-section.module.css";
+
+const MAX_DOTS = 200;
+const OPEN_FILE_LIMIT = 30;
+const MAX_LISTED_FILES = 200;
 
 interface SpreadDetailProps {
-  view: SpreadViewModel;
+  spread: Spread;
+  // 고치는 파일의 수
+  pathCount: number;
+  isOldTable: boolean;
   knownPaths: Set<string>;
   getHref: (path: string) => string;
 }
 
-export function SpreadDetail({ view, knownPaths, getHref }: SpreadDetailProps) {
+export function SpreadDetail({
+  spread,
+  pathCount,
+  isOldTable,
+  knownPaths,
+  getHref,
+}: SpreadDetailProps) {
+  const layout = layoutRings(spread, MAX_DOTS);
+  const { firstOmittedHop } = layout;
+  const oldTableNote = isOldTable ? " 지금 코드와 다를 수 있어요." : "";
   return (
     <>
       <Rings
-        layout={view.layout}
-        summary={view.summary}
+        layout={layout}
+        label={`영향 범위 그래프. 고치는 파일 ${pathCount}개를 가져다 쓰는 파일 ${spread.total}개, 그중 테스트 ${spread.tests}개, 가장 먼 것은 ${spread.hops.length}단계.${oldTableNote}`}
         knownPaths={knownPaths}
         getHref={getHref}
       />
-      <ul className={styles.legend} aria-label="범례">
-        <li>
-          <svg viewBox="-10 -10 20 20" aria-hidden="true">
-            <rect className={styles.start} x={-7} y={-7} width={14} height={14} rx={3} />
-          </svg>
-          네모: 고치는 파일
-        </li>
-        <li>
-          <svg viewBox="-10 -10 20 20" aria-hidden="true">
-            <circle className={styles.file} cx={0} cy={0} r={6} />
-          </svg>
-          동그라미: 영향 받는 파일
-        </li>
-        {view.hasTestDot && (
-          <li>
-            <svg viewBox="-10 -10 20 20" aria-hidden="true">
-              <path className={styles.test} d="M0,-7 L7,6 L-7,6 z" />
-            </svg>
-            세모: 영향 받는 테스트
-          </li>
-        )}
-        <li>바깥 원일수록 여러 파일을 거쳐 닿아요.</li>
-        <li className={styles.narrow}>그림은 옆으로 밀어 볼 수 있어요.</li>
-      </ul>
-      {view.layout.omittedCount > 0 && view.layout.firstOmittedHop !== null && (
+      <Legend hasTestDot={layout.dots.some((dot) => dot.test)} />
+      {firstOmittedHop !== null && (
         <p className={sectionStyles.notice}>
           점이 많아 가까운 것부터 <span className="data">{MAX_DOTS}</span>개만 그렸어요. 나머지{" "}
-          <span className="data">{view.layout.omittedCount}</span>개는 그림에 없어요 (
-          <span className="data">{view.layout.firstOmittedHop.hop}</span>단계
-          {view.layout.firstOmittedHop.isPartial ? "의 일부" : ""}부터 빠져 있어요). 숫자와 아래 표,
-          목록은 전체 기준이에요.
+          <span className="data">{layout.omittedCount}</span>개는 그림에 없어요 (
+          <span className="data">{firstOmittedHop.hop}</span>단계
+          {firstOmittedHop.isPartial ? "의 일부" : ""}부터 빠져 있어요). 숫자와 아래 표, 목록은 전체
+          기준이에요.
         </p>
       )}
-      <HopTable hops={view.spread.hops} />
+      <HopTable hops={spread.hops} />
       <div className={sectionStyles.groups}>
-        {view.hopGroups.map((group) => (
-          <HopList
-            key={group.hop.hop}
-            hop={group.hop}
-            files={group.files}
+        {spread.hops.map((hop) => (
+          <HopFiles
+            key={hop.hop}
+            hop={hop}
+            files={spread.files.filter((file) => file.hop === hop.hop)}
             knownPaths={knownPaths}
             getHref={getHref}
           />
         ))}
       </div>
     </>
+  );
+}
+
+function Legend({ hasTestDot }: { hasTestDot: boolean }) {
+  return (
+    <ul className={styles.legend} aria-label="범례">
+      <li>
+        <svg viewBox="-10 -10 20 20" aria-hidden="true">
+          <rect className={styles.start} x={-7} y={-7} width={14} height={14} rx={3} />
+        </svg>
+        네모: 고치는 파일
+      </li>
+      <li>
+        <svg viewBox="-10 -10 20 20" aria-hidden="true">
+          <circle className={styles.file} cx={0} cy={0} r={6} />
+        </svg>
+        동그라미: 영향 받는 파일
+      </li>
+      {hasTestDot && (
+        <li>
+          <svg viewBox="-10 -10 20 20" aria-hidden="true">
+            <path className={styles.test} d="M0,-7 L7,6 L-7,6 z" />
+          </svg>
+          세모: 영향 받는 테스트
+        </li>
+      )}
+      <li>바깥 원일수록 여러 파일을 거쳐 닿아요.</li>
+      <li className={styles.narrow}>그림은 옆으로 밀어 볼 수 있어요.</li>
+    </ul>
+  );
+}
+
+interface HopFilesProps {
+  hop: ImpactHop;
+  files: SpreadFile[];
+  knownPaths: Set<string>;
+  getHref: (path: string) => string;
+}
+
+// 한 단계의 파일 목록
+function HopFiles({ hop, files, knownPaths, getHref }: HopFilesProps) {
+  const listedFiles = files.slice(0, MAX_LISTED_FILES);
+  const hiddenCount = files.length - listedFiles.length;
+  return (
+    <details className={sectionStyles.fold} open={hop.hop === 1 && files.length <= OPEN_FILE_LIMIT}>
+      <summary>
+        <span className="data">{hop.hop}</span>단계 · 파일 <span className="data">{hop.files}</span>
+        개
+        {hop.tests > 0 && (
+          <>
+            {" "}
+            · 그중 테스트 <span className="data">{hop.tests}</span>개
+          </>
+        )}
+      </summary>
+      <ul className={sectionStyles.paths}>
+        {listedFiles.map((file) => (
+          <li key={file.path}>
+            <PathItem path={file.path} knownPaths={knownPaths} getHref={getHref} />
+            {file.test && <span className={sectionStyles.test}>테스트</span>}
+          </li>
+        ))}
+      </ul>
+      {hiddenCount > 0 && (
+        <p className={sectionStyles.rest}>
+          파일이 많아 처음 <span className="data">{listedFiles.length}</span>개만 실었어요. 나머지{" "}
+          <span className="data">{hiddenCount}</span>개는 싣지 않았어요.
+        </p>
+      )}
+    </details>
   );
 }

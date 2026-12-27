@@ -1,26 +1,28 @@
 import { getIssueBranch } from "@/config/dashboard";
 import type { Issue } from "@/types/github";
 
-export interface BranchOption {
+interface BranchOption {
   branch: string;
   label: string;
 }
 
-export function makeBranchOptions(issues: Issue[], current: number | null): BranchOption[] {
-  const openNumbers = issues.filter((issue) => issue.state === "open").map((issue) => issue.number);
-  const titleByNumber = new Map(
-    issues.map((issue): [number, string] => [issue.number, issue.title]),
+// 브랜치를 고르는 칸의 줄들. 열린 이슈를 싣고, 지금 보는 이슈가 닫혔으면 그것도 맨 앞에 싣는다
+export function makeBranchOptions(issues: Issue[], currentNumber: number | null): BranchOption[] {
+  const openIssues = issues.filter((issue) => issue.state === "open");
+  const openNumbers = openIssues.map((issue) => issue.number);
+  const options = openNumbers.map((issueNumber) =>
+    makeOption(issues, issueNumber, `이슈 #${issueNumber} 작업 중인 코드`),
   );
-  const numbers: number[] =
-    current === null || openNumbers.includes(current) ? openNumbers : [current, ...openNumbers];
-  return numbers.map((issueNumber): BranchOption => {
-    const name = openNumbers.includes(issueNumber)
-      ? `이슈 #${issueNumber} 작업 중인 코드`
-      : `이슈 #${issueNumber} 의 코드`;
-    const title = titleByNumber.get(issueNumber);
-    return {
-      branch: getIssueBranch(issueNumber),
-      label: title === undefined ? name : `${name} — ${title}`,
-    };
-  });
+  if (currentNumber === null || openNumbers.includes(currentNumber)) {
+    return options;
+  }
+  return [makeOption(issues, currentNumber, `이슈 #${currentNumber} 의 코드`), ...options];
+}
+
+function makeOption(issues: Issue[], issueNumber: number, name: string): BranchOption {
+  const issue = issues.find((item) => item.number === issueNumber);
+  return {
+    branch: getIssueBranch(issueNumber),
+    label: issue === undefined ? name : `${name} — ${issue.title}`,
+  };
 }

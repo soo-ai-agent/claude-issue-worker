@@ -1,18 +1,17 @@
+// 이슈 댓글로 Claude 에게 보낸 코드 수정 요청의 목록. 누르면 그 줄로 간다
 import { Link } from "react-router-dom";
 
+import { getSentCodeRequests } from "@/features/dashboard/utils/code-request";
+import { useFileAddress } from "@/features/editor/hooks/use-file-address";
 import { getCodePath } from "@/features/editor/utils/code-path";
+import type { Comment } from "@/types/github";
 import { getRangeLabel } from "@/utils/line-range";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./files.module.css";
-import type { SentRequest } from "@/features/editor/types";
 
-export function SentRequests({
-  branch,
-  requests,
-}: {
-  branch: string | null;
-  requests: SentRequest[];
-}) {
+export function SentRequests({ comments }: { comments: Comment[] }) {
+  const address = useFileAddress();
+  const requests = getSentCodeRequests(comments);
   if (requests.length === 0) {
     return null;
   }
@@ -26,7 +25,7 @@ export function SentRequests({
           <li key={request.url}>
             <Link
               className={styles.request}
-              to={getCodePath(branch, request.path, request.range)}
+              to={getCodePath(address.branch, request.path, request.range)}
               state={{ jump: true }}
             >
               <span className={styles.where}>

@@ -1,13 +1,20 @@
+// 테스터를 띄우는 버튼. 통과하면 리뷰까지 이어진다
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { REPOSITORY } from "@/config/dashboard";
 import { EngineWorkflow } from "@/config/engine";
-import { useStartTest } from "@/features/editor/hooks/use-start-test";
 import { isNotFound } from "@/lib/error-message";
+import { startTest, testRunsOptions } from "@/lib/github/tests";
 import styles from "./run-checks.module.css";
 
 export function RunChecks({ pr, label }: { pr: number; label: string }) {
-  const start = useStartTest();
+  const queryClient = useQueryClient();
+  const start = useMutation({
+    mutationFn: startTest,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: testRunsOptions().queryKey }),
+  });
   const hasNoTester = isNotFound(start.error);
   return (
     <div className={styles.run}>

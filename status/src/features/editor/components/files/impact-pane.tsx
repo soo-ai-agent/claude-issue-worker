@@ -1,34 +1,52 @@
-import type { ReactNode } from "react";
-
+// 연 파일(또는 내가 고친 파일 모두)을 바꾸면 영향을 받는 파일
 import { RunChecks } from "@/features/editor/components/run-checks";
-import type { WorkbenchView } from "@/features/editor/hooks/use-workbench";
+import { useFileAddress } from "@/features/editor/hooks/use-file-address";
+import { CodeView } from "@/features/editor/types";
 import { getCodePath } from "@/features/editor/utils/code-path";
-import styles from "./files.module.css";
-import { CodeView, type ImpactSlot } from "@/features/editor/types";
+import { BorrowedImpact, FileImpact } from "@/features/impact/components/file-impact";
 import type { IssueDetail } from "@/types/shared";
+import styles from "./files.module.css";
 
 interface ImpactPaneProps {
-  view: Extract<WorkbenchView, { status: "success" }>;
-  path: string;
   detail: IssueDetail | null;
-  renderImpact: (slot: ImpactSlot) => ReactNode;
+  codeRef: string;
+  path: string;
+  draftPaths: string[];
+  knownPaths: Set<string>;
+  canRunTester: boolean;
 }
 
-export function ImpactPane({ view, path, detail, renderImpact }: ImpactPaneProps) {
-  const paths: string[] =
-    view.address.isAllEdited && view.draftPaths.length > 0 ? view.draftPaths : [path];
-  const isOnlyThisEdited = view.draftPaths.length === 1 && view.lists.editedPaths.has(path);
+export function ImpactPane({
+  detail,
+  codeRef,
+  path,
+  draftPaths,
+  knownPaths,
+  canRunTester,
+}: ImpactPaneProps) {
+  const address = useFileAddress();
+  const hasOtherDrafts = draftPaths.some((draftPath) => draftPath !== path);
+  const paths = address.isAllEdited && draftPaths.length > 0 ? draftPaths : [path];
+  const pullRequest = detail?.pullRequest ?? null;
+  const impactProps = {
+    codeRef,
+    paths,
+    isDirty: paths.some((shownPath) => draftPaths.includes(shownPath)),
+    knownPaths,
+    getHref: (shownPath: string) => getCodePath(address.branch, shownPath, null, CodeView.IMPACT),
+  };
+
   return (
     <>
-      {view.draftPaths.length === 0 || isOnlyThisEdited ? null : (
+      {hasOtherDrafts && (
         <fieldset className={styles.scope}>
           <legend>가운데에 둘 파일</legend>
           <label>
             <input
               type="radio"
               name="impact-scope"
-              checked={!view.address.isAllEdited}
-              onChange={() => view.address.open(path, CodeView.IMPACT, false)}
+              checked={!address.isAllEdited}
+              onChange={() => address.open(path, CodeView.IMPACT, false)}
             />
             이 파일만
           </label>
@@ -36,28 +54,28 @@ export function ImpactPane({ view, path, detail, renderImpact }: ImpactPaneProps
             <input
               type="radio"
               name="impact-scope"
-              checked={view.address.isAllEdited}
-              onChange={() => view.address.open(path, CodeView.IMPACT, true)}
+              checked={address.isAllEdited}
+              onChange={() => address.open(path, CodeView.IMPACT, true)}
             />
             <span>
-              내가 고친 파일 <span className="data">{view.draftPaths.length}</span>개 모두
+              내가 고친 파일 <span className="data">{draftPaths.length}</span>개 모두
             </span>
           </label>
         </fieldset>
       )}
-      {renderImpact({
-        pr: detail?.pullRequest?.number ?? null,
-        isBorrowed: detail === null,
-        codeRef: view.codeRef,
-        paths,
-        isDirty: paths.some((shown) => view.lists.editedPaths.has(shown)),
-        knownPaths: view.lists.knownPaths,
-        getHref: (shown) => getCodePath(view.address.branchParam, shown, null, CodeView.IMPACT),
-        emptyAction:
-          detail?.pullRequest?.state === "open" && view.block === null ? (
-            <RunChecks pr={detail.pullRequest.number} label="테스터 돌리기" />
-          ) : undefined,
-      })}
+      {detail === null ? (
+        <BorrowedImpact {...impactProps} />
+      ) : (
+        <FileImpact
+          {...impactProps}
+          pr={pullRequest?.number ?? null}
+          emptyAction={
+            pullRequest?.state === "open" && canRunTester ? (
+              <RunChecks pr={pullRequest.number} label="테스터 돌리기" />
+            ) : undefined
+          }
+        />
+      )}
     </>
   );
 }

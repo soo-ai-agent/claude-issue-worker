@@ -1,14 +1,16 @@
+// 테스트와 리뷰를 거치지 않은 커밋이 작업 브랜치에 있다고 알린다
 import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
+import { EngineLabel } from "@/config/engine";
 import { RunChecks } from "@/features/editor/components/run-checks";
-import { hasPassedLabel } from "@/features/editor/utils/commit-block";
-import styles from "./commit-panel.module.css";
 import type { IssueDetail } from "@/types/shared";
+import styles from "./commit-panel.module.css";
 
 interface UncheckedNoticeProps {
   detail: IssueDetail;
   sha: string;
+  // 이 화면에서 내가 올린 커밋인지
   isMine: boolean;
   focusOnShow?: boolean;
   onDismiss?: () => void;
@@ -28,6 +30,10 @@ export function UncheckedNotice({
       sectionRef.current?.focus();
     }
   }, []);
+
+  const hasPassedLabel = detail.pullRequest?.labels.some(
+    (label) => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI,
+  );
   return (
     <section
       ref={sectionRef}
@@ -42,9 +48,7 @@ export function UncheckedNotice({
               커밋 <code className="data">{sha.slice(0, 7)}</code> 를 작업 브랜치에 올렸어요.
             </strong>{" "}
             아직 테스트와 리뷰를 거치지 않았어요.
-            {detail.pullRequest !== null &&
-              hasPassedLabel(detail.pullRequest.labels) &&
-              " PR 에 남아 있는 「통과」 표시는 이 커밋을 올리기 전의 결과예요."}
+            {hasPassedLabel && " PR 에 남아 있는 「통과」 표시는 이 커밋을 올리기 전의 결과예요."}
           </>
         ) : (
           <>
@@ -63,7 +67,7 @@ export function UncheckedNotice({
       ) : (
         <RunChecks pr={detail.pullRequest.number} label="테스트와 리뷰 다시 돌리기" />
       )}
-      {onDismiss === undefined ? null : (
+      {onDismiss !== undefined && (
         <Button className={styles.dismiss} onClick={onDismiss}>
           닫기
         </Button>
