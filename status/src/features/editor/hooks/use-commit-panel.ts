@@ -24,7 +24,7 @@ import {
   removeUploadedDrafts,
 } from "@/features/editor/utils/drafts";
 import { isNoAccess } from "@/lib/error-message";
-import type { TreeEntry } from "@/types/tree-entry";
+import type { TreeEntry } from "@/types/shared";
 
 export interface CommitPanelInput {
   branch: string;

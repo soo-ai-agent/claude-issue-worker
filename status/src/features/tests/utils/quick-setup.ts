@@ -6,7 +6,7 @@ import {
   isSameSetting,
 } from "@/features/tests/utils/tester-setup";
 import { isTesterWorking } from "@/features/tests/utils/tester-status";
-import type { QuickSetupForm } from "@/types/quick-setup-form";
+import type { QuickSetupForm } from "@/types/shared";
 
 export function getSettingHint(option: SetupOption, name: keyof TesterValues): string {
   if (name === "CLAUDE_TEST_COMMAND") {

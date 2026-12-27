@@ -11,10 +11,8 @@ import {
   isStoppedTurn,
   makeThreadId,
 } from "@/features/workspace/utils/workspace";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import type { Thread } from "@/types/thread";
-import type { Turn } from "@/types/turn";
-import type { Workspace } from "@/types/workspace";
+import type { WorkflowRun } from "@/types/github";
+import type { Thread, Turn, Workspace } from "@/types/shared";
 
 const SEND_WAIT_MS = 60 * 1000;
 

@@ -1,7 +1,7 @@
-import { PersonCause } from "@/features/dashboard/types/person-cause";
 import { isReviewComment, isStopComment } from "@/features/dashboard/utils/work-rounds";
 import { isTestComment } from "@/utils/comment-kind";
-import type { Comment } from "@/types/github/comment";
+import { PersonCause } from "@/features/dashboard/types";
+import type { Comment } from "@/types/github";
 
 export interface PersonReason {
   text: string | null;

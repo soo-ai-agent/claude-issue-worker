@@ -1,8 +1,7 @@
 import { Button } from "@/components/ui/button";
-import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
-import type { LineHistoryView } from "@/features/editor/types/line-history-view";
 import { getErrorMessage } from "@/lib/error-message";
 import styles from "./code-editor.module.css";
+import type { LineHistoryRange, LineHistoryView } from "@/features/editor/types";
 
 function getStatusText(ranges: LineHistoryRange[] | undefined): string {
   if (ranges === undefined) {

@@ -5,8 +5,8 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { SKILLS_LIST_PATH } from "@/config/paths";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
 import { useSharedSkillPulls } from "@/features/skills/hooks/use-shared-skill-pulls";
-import { StatusTone } from "@/types/status-tone";
 import skillStyles from "./shared-skills.module.css";
+import { StatusTone } from "@/types/shared";
 
 export function SharedSkillPulls() {
   const view = useSharedSkillPulls();

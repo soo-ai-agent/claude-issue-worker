@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { Section } from "@/components/ui/section";
 import { TESTS_PATH } from "@/config/paths";
 import { CatalogFileCard } from "@/features/tests/components/catalog-file-card";
-import type { CatalogGroup } from "@/features/tests/types/catalog-group";
 import styles from "./test-catalog.module.css";
+import type { CatalogGroup } from "@/features/tests/types";
 
 export function CatalogGroupSection({ group }: { group: CatalogGroup }) {
   return (

@@ -1,9 +1,11 @@
-import type { Impact } from "@/features/impact/types/impact";
-import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
-import type { ImpactFile } from "@/features/impact/types/impact-file";
-import type { ImpactGroup } from "@/features/impact/types/impact-group";
-import type { ImpactHop } from "@/features/impact/types/impact-hop";
-import type { ImpactUnresolved } from "@/features/impact/types/impact-unresolved";
+import {
+  type Impact,
+  ImpactCoverage,
+  type ImpactFile,
+  type ImpactGroup,
+  type ImpactHop,
+  type ImpactUnresolved,
+} from "@/features/impact/types";
 
 type Json = Record<string, unknown>;
 

@@ -1,5 +1,8 @@
 import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import type { ConnectedSkillsView } from "@/features/skills/types/connected-skills-view";
+import type { ConnectedSkills, SkillsUnavailableView } from "@/features/skills/types";
+
+export type ConnectedSkillsView =
+  SkillsUnavailableView | { status: "success"; connected: ConnectedSkills };
 
 export function useConnectedSkills(): ConnectedSkillsView {
   const connection = useSkillsConnection();

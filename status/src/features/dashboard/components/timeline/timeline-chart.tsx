@@ -4,10 +4,8 @@ import { Button } from "@/components/ui/button";
 import { ActorLegend } from "@/features/dashboard/components/timeline/actor-legend";
 import { TimelineLaneRow } from "@/features/dashboard/components/timeline/timeline-lane-row";
 import { COLUMN_WIDTH_PX, useTimelineChart } from "@/features/dashboard/hooks/use-timeline-chart";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
-import { TimeUnit } from "@/features/dashboard/types/time-unit";
 import styles from "./timeline-list.module.css";
+import { type IssueCard, type TimelineEvent, TimeUnit } from "@/features/dashboard/types";
 
 const LAST_EVENT_SCREEN_RATIO = 0.75;
 

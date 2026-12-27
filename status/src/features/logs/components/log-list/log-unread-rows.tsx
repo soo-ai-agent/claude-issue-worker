@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { getLogPath } from "@/config/paths";
 import { LOG_COLUMN_COUNT } from "@/features/logs/utils/log-table";
 import { getRoleName } from "@/features/logs/utils/role-name";
-import type { LogFile } from "@/types/log-file";
 import { getRunKey } from "@/utils/log-file";
 import list from "./log-list.module.css";
+import type { LogFile } from "@/types/shared";
 
 interface LogUnreadRowsProps {
   rowCount: number;

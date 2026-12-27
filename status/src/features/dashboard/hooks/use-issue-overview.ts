@@ -1,6 +1,4 @@
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import type { Stage } from "@/features/dashboard/types/stage";
-import type { StageState } from "@/features/dashboard/types/stage-state";
 import { RESULT_START, findPersonGuide } from "@/features/dashboard/utils/person";
 import { getDetailStage, findUnfinishedRun } from "@/features/dashboard/utils/stage";
 import {
@@ -9,9 +7,8 @@ import {
   isStopComment,
   countRoundsByStage,
 } from "@/features/dashboard/utils/work-rounds";
-import type { Comment } from "@/types/github/comment";
-import type { Issue } from "@/types/github/issue";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { Stage, StageState } from "@/features/dashboard/types";
+import type { Comment, Issue, WorkflowRun } from "@/types/github";
 
 const CODE_SECTION_START = "\n## 바뀐 코드\n";
 const HEADING_MARKS_START = /^(?:⚠️|#|\s)+/u;

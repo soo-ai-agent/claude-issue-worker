@@ -1,5 +1,4 @@
 import { EngineLabel } from "@/config/engine";
-import { Stage } from "@/features/dashboard/types/stage";
 import {
   getPullRequestNumbers,
   findRunRole,
@@ -14,11 +13,9 @@ import {
   isTesterCommit,
 } from "@/features/dashboard/utils/work-rounds";
 import { isTestComment } from "@/utils/comment-kind";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { Comment } from "@/types/github/comment";
-import type { Commit } from "@/types/github/commit";
-import type { IssueEvent } from "@/types/github/issue-event";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import { Stage } from "@/features/dashboard/types";
+import type { IssueDetail } from "@/types/shared";
+import type { Comment, Commit, IssueEvent, WorkflowRun } from "@/types/github";
 
 export enum RelayStatus {
   PASSED = "passed",

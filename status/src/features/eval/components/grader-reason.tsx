@@ -1,6 +1,6 @@
 import { MarkdownView } from "@/components/ui/markdown";
-import type { EvalGrader } from "@/features/eval/types/eval-grader";
 import styles from "./case-drawer.module.css";
+import type { EvalGrader } from "@/features/eval/types";
 
 export function GraderReason({ grader }: { grader: EvalGrader }) {
   return (

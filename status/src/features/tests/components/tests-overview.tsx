@@ -12,9 +12,9 @@ import { RunningTest } from "@/features/tests/components/running-test";
 import { StartTestForm } from "@/features/tests/components/start-test-form";
 import { TestsHeadline } from "@/features/tests/components/tests-headline";
 import { useTestsOverview } from "@/features/tests/hooks/use-tests-overview";
-import { TestVerdict } from "@/features/tests/types/test-verdict";
 import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import styles from "./tests.module.css";
+import { TestVerdict } from "@/features/tests/types";
 
 export function TestsOverview() {
   const overview = useTestsOverview();

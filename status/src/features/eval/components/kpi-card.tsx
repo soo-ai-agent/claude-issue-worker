@@ -1,6 +1,4 @@
 import { KpiSparkline } from "@/features/eval/components/kpi-sparkline";
-import type { Kpi } from "@/features/eval/types/kpi";
-import { MetricUnit } from "@/features/eval/types/metric-unit";
 import {
   KPI_LABELS,
   SIGNAL_LABELS,
@@ -9,6 +7,7 @@ import {
 } from "@/features/eval/utils/eval";
 import { getKpiTone } from "@/features/eval/utils/kpi";
 import styles from "./kpi-cards.module.css";
+import { type Kpi, MetricUnit } from "@/features/eval/types";
 
 export function KpiCard({ kpi, marginText }: { kpi: Kpi; marginText: string }) {
   const delta = makeDeltaText(kpi.now, kpi.before, kpi.unit);

@@ -1,5 +1,5 @@
-import type { RingDot } from "@/features/impact/types/ring-dot";
 import styles from "./file-impact.module.css";
+import type { RingDot } from "@/features/impact/types";
 
 const DOT_RADIUS = 6;
 

@@ -1,9 +1,8 @@
-import type { LogListDay } from "@/features/logs/types/log-list-day";
-import type { RunChange } from "@/features/logs/types/run-change";
 import { LOG_COLUMN_COUNT } from "@/features/logs/utils/log-table";
 import list from "./log-list.module.css";
 import { LogRowView } from "./log-row-view";
 import { LogUnreadRows } from "./log-unread-rows";
+import type { LogListDay, RunChange } from "@/features/logs/types";
 
 interface LogDayBodyProps {
   day: LogListDay;

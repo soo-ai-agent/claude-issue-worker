@@ -2,8 +2,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownView } from "@/components/ui/markdown";
 import { Section } from "@/components/ui/section";
 import { useIssueBody } from "@/features/dashboard/hooks/use-issue-body";
-import { ChecklistSource } from "@/features/dashboard/types/checklist-source";
 import styles from "./issue-body.module.css";
+import { ChecklistSource } from "@/features/dashboard/types";
 
 export function IssueBody({ issueNumber }: { issueNumber: number }) {
   const view = useIssueBody(issueNumber);

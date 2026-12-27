@@ -2,11 +2,9 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { useGetRepository } from "@/features/skills/hooks/use-get-repository";
-import type { Recommendation } from "@/features/skills/types/recommendation";
-import type { TermMatch } from "@/features/skills/types/term-match";
-import type { Vocabulary } from "@/features/skills/types/vocabulary";
 import { makeGroupsSettings } from "@/features/skills/utils/skill-settings";
-import type { Repository } from "@/types/github/repository";
+import type { Recommendation, TermMatch, Vocabulary } from "@/features/skills/types";
+import type { Repository } from "@/types/github";
 
 export interface ProjectTerm {
   match: TermMatch;

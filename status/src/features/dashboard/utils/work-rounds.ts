@@ -1,13 +1,8 @@
-import { Stage } from "@/features/dashboard/types/stage";
-import type { WorkRound } from "@/features/dashboard/types/work-round";
-import type { WorkTask } from "@/features/dashboard/types/work-task";
-import { TaskState } from "@/features/dashboard/types/task-state";
 import { readTaskNumber } from "@/features/dashboard/utils/checklist";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { Comment } from "@/types/github/comment";
-import type { Commit } from "@/types/github/commit";
-import type { WorkflowRun } from "@/types/github/workflow-run";
 import { isTestComment } from "@/utils/comment-kind";
+import { Stage, type WorkRound, type WorkTask, TaskState } from "@/features/dashboard/types";
+import type { IssueDetail } from "@/types/shared";
+import type { Comment, Commit, WorkflowRun } from "@/types/github";
 
 const PLAN_START = "📝";
 const PROMPT_START = "🧭";

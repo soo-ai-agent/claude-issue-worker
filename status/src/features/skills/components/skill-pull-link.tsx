@@ -1,5 +1,5 @@
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
-import type { SkillPullState } from "@/features/skills/types/skill-pull-state";
+import type { SkillPullState } from "@/features/skills/types";
 
 export function SkillPullLink({ state }: { state: SkillPullState }) {
   if (state.status === "error") {

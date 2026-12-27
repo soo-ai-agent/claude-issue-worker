@@ -1,10 +1,6 @@
 import { expect, test } from "vitest";
 
 import { RoleKey } from "@/config/engine";
-import type { LogHeader } from "@/features/logs/types/log-header";
-import type { LogRow } from "@/features/logs/types/log-row";
-import type { LogFile } from "@/types/log-file";
-import type { WorkflowRun } from "@/types/github/workflow-run";
 
 import {
   NO_DAY_LABEL,
@@ -17,6 +13,9 @@ import {
   pickRowsToRead,
   makeRowsWithoutLog,
 } from "./rows";
+import type { LogHeader, LogRow } from "@/features/logs/types";
+import type { LogFile } from "@/types/shared";
+import type { WorkflowRun } from "@/types/github";
 
 function file(role: RoleKey, runId: number): LogFile {
   return { role, runId, attempt: 1, hasJsonl: false, logBytes: 1 };

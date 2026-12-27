@@ -1,7 +1,6 @@
 import { RateBarRow } from "@/features/eval/components/rate-bar-row";
-import type { MetricUnit } from "@/features/eval/types/metric-unit";
-import type { RateRow } from "@/features/eval/types/rate-row";
 import styles from "./rate-bars.module.css";
+import type { MetricUnit, RateRow } from "@/features/eval/types";
 
 interface RateBarsProps {
   rows: RateRow[];

@@ -1,11 +1,8 @@
 import { expect, test } from "vitest";
 
-import type { Thread } from "@/types/thread";
-import type { Turn } from "@/types/turn";
-import { TurnState } from "@/types/turn-state";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-
 import { DraftState, makeDraftSummaries } from "./draft-threads";
+import { type Thread, type Turn, TurnState } from "@/types/shared";
+import type { WorkflowRun } from "@/types/github";
 
 const NOW = Date.parse("2026-01-01T00:10:00Z");
 const DRAFT =

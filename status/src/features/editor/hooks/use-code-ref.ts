@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { useGetBranchHead } from "@/features/editor/hooks/use-get-branch-head";
 import { getIssueCodeRef } from "@/features/editor/utils/code-ref";
-import type { IssueDetail } from "@/types/issue-detail";
+import type { IssueDetail } from "@/types/shared";
 
 interface MovedRef {
   from: string;

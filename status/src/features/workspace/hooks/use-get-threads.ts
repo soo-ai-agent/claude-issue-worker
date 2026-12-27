@@ -4,7 +4,7 @@ import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS } from "@/config/refresh-interv
 import { useGetWorkspaceRuns } from "@/features/workspace/hooks/use-get-workspace-runs";
 import { hasRunningThread } from "@/features/workspace/utils/workspace";
 import { threadsOptions, type workspaceQueryKeys } from "@/lib/github/workspace";
-import type { Thread } from "@/types/thread";
+import type { Thread } from "@/types/shared";
 
 type ThreadsQuery = Query<Thread[], Error, Thread[], ReturnType<typeof workspaceQueryKeys.threads>>;
 

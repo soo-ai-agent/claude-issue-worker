@@ -1,15 +1,17 @@
 import { useMemo } from "react";
 
-import type { ImpactHop } from "@/features/impact/types/impact-hop";
-import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
-import type { ImportGraph } from "@/features/impact/types/import-graph";
-import type { RingLayout } from "@/features/impact/types/ring-layout";
-import type { Spread } from "@/features/impact/types/spread";
-import type { SpreadFile } from "@/features/impact/types/spread-file";
 import { type CoverageBadge, COVERAGE_BADGE } from "@/features/impact/utils/coverage-badge";
 import { makeSpread } from "@/features/impact/utils/import-graph";
 import { layoutRings } from "@/features/impact/utils/ring-layout";
 import { filterFilesByHop } from "@/features/impact/utils/ring-view";
+import {
+  type ImpactHop,
+  ImpactCoverage,
+  type ImportGraph,
+  type RingLayout,
+  type Spread,
+  type SpreadFile,
+} from "@/features/impact/types";
 
 export const MAX_DOTS = 200;
 

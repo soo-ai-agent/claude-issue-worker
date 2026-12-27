@@ -1,7 +1,7 @@
 import { useLogSummaryCard } from "@/features/logs/hooks/use-log-summary-card";
-import type { LogFile } from "@/types/log-file";
 import styles from "@/features/logs/components/logs.module.css";
 import { LogFactValue } from "./log-fact-value";
+import type { LogFile } from "@/types/shared";
 
 export function LogSummaryCard({ file }: { file: LogFile }) {
   const card = useLogSummaryCard(file);

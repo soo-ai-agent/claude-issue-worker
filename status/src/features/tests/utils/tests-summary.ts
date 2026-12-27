@@ -1,7 +1,5 @@
-import type { TestsSummary } from "@/features/tests/types/tests-summary";
-import type { TestRow } from "@/features/tests/types/test-row";
-import { TestVerdict } from "@/features/tests/types/test-verdict";
 import { countVerdicts } from "@/features/tests/utils/tests";
+import { type TestsSummary, type TestRow, TestVerdict } from "@/features/tests/types";
 
 export function makeTestsSummary(rows: TestRow[]): TestsSummary {
   const counts = countVerdicts(rows);

@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { NoValue } from "@/components/ui/no-value";
 import { findIssueNumber } from "@/config/dashboard";
 import { getIssuePath } from "@/config/paths";
-import type { PullRequest } from "@/types/github/pull-request";
 import tableStyles from "@/components/ui/data-table.module.css";
+import type { PullRequest } from "@/types/github";
 
 export function LoosePullRequestRow({ pullRequest }: { pullRequest: PullRequest }) {
   const issueNumber = findIssueNumber(pullRequest.head.ref);

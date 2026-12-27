@@ -1,11 +1,8 @@
 import { LOGS_PATH, TESTS_PATH, getIssuePath } from "@/config/paths";
-import { Stage } from "@/features/dashboard/types/stage";
-import type { StageState } from "@/features/dashboard/types/stage-state";
-import { PersonCause } from "@/features/dashboard/types/person-cause";
-import { Progress } from "@/features/dashboard/types/progress";
 import { type PersonReason, findPersonReason } from "@/features/dashboard/utils/person-why";
 import { isStopComment } from "@/features/dashboard/utils/work-rounds";
-import type { Comment } from "@/types/github/comment";
+import { Stage, type StageState, PersonCause, Progress } from "@/features/dashboard/types";
+import type { Comment } from "@/types/github";
 
 export enum PersonAction {
   REASON = "reason",

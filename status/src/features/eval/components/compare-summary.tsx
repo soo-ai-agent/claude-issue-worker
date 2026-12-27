@@ -2,12 +2,14 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { CompareVerdict } from "@/features/eval/components/compare-verdict";
 import { CompareWarnings } from "@/features/eval/components/compare-warnings";
 import { FixSkillDialogButton } from "@/features/eval/components/fix-skill-dialog-button";
-import type { Comparison } from "@/features/eval/types/comparison";
-import type { EvalSource } from "@/features/eval/types/eval-source";
-import { EvalSourceKind } from "@/features/eval/types/eval-source-kind";
-import type { EvalSummary } from "@/features/eval/types/eval-summary";
-import { StatusTone } from "@/types/status-tone";
 import styles from "./eval-board.module.css";
+import {
+  type Comparison,
+  type EvalSource,
+  EvalSourceKind,
+  type EvalSummary,
+} from "@/features/eval/types";
+import { StatusTone } from "@/types/shared";
 
 interface CompareSummaryProps {
   skill: string;

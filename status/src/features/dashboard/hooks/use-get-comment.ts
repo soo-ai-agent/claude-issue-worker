@@ -1,7 +1,7 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 import { commentOptions } from "@/lib/github/issue";
-import type { Comment } from "@/types/github/comment";
+import type { Comment } from "@/types/github";
 
 export function useGetComment(
   id: number | undefined,

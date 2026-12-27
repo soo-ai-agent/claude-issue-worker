@@ -1,6 +1,4 @@
 import { RoleKey } from "@/config/engine";
-import type { LogFact } from "@/features/logs/types/log-fact";
-import type { LogSummary } from "@/features/logs/types/log-summary";
 import {
   CLOSED_TARGET_PATTERN,
   CREATED_PULL_PATTERN,
@@ -19,7 +17,8 @@ import {
   readValues,
 } from "@/features/logs/utils/engine-line";
 import { isPeriodicRole } from "@/features/logs/utils/rows";
-import { StatusTone } from "@/types/status-tone";
+import type { LogFact, LogSummary } from "@/features/logs/types";
+import { StatusTone } from "@/types/shared";
 
 type LogDraft = Omit<LogSummary, "fromLog">;
 

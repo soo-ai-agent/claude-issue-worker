@@ -1,9 +1,5 @@
 import { expect, test } from "vitest";
 
-import type { Turn } from "@/types/turn";
-import { TurnState } from "@/types/turn-state";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-
 import {
   findBusyRun,
   isStoppedTurn,
@@ -11,6 +7,8 @@ import {
   makeTurnMarkdown,
   findWorkspaceProblem,
 } from "./workspace";
+import { type Turn, TurnState } from "@/types/shared";
+import type { WorkflowRun } from "@/types/github";
 
 function run(
   displayTitle: string,

@@ -9,12 +9,8 @@ import {
   removeFenceLines,
   makeWorkRounds,
 } from "./work-rounds";
-
-import { Stage } from "@/features/dashboard/types/stage";
-import { TaskState } from "@/features/dashboard/types/task-state";
-import type { Comment } from "@/types/github/comment";
-import type { Commit } from "@/types/github/commit";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import { Stage, TaskState } from "@/features/dashboard/types";
+import type { Comment, Commit, WorkflowRun } from "@/types/github";
 
 function createCommit(sha: string, message: string, date: string): Commit {
   return {

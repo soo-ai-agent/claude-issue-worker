@@ -2,10 +2,9 @@ import { Link } from "react-router-dom";
 
 import { ISSUES_PERSON_PATH, getFlowStagePath } from "@/config/paths";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
-import type { FlowColumnView } from "@/features/dashboard/types/flow-column-view";
-import { Stage } from "@/features/dashboard/types/stage";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import styles from "./flow-board.module.css";
+import { type FlowColumnView, Stage } from "@/features/dashboard/types";
 
 export function FlowColumn({ column }: { column: FlowColumnView }) {
   const stagePath =

@@ -1,11 +1,13 @@
 import { useState } from "react";
 
-import type { CaseDiff } from "@/features/eval/types/case-diff";
-import { CaseFilter } from "@/features/eval/types/case-filter";
-import type { MatrixColumn } from "@/features/eval/types/matrix-column";
-import type { FilterCount } from "@/features/eval/types/filter-count";
 import { makeFilterCounts, countGateColumns } from "@/features/eval/utils/case-filter";
 import { filterCases } from "@/features/eval/utils/compare";
+import {
+  type CaseDiff,
+  CaseFilter,
+  type MatrixColumn,
+  type FilterCount,
+} from "@/features/eval/types";
 
 export interface CaseMatrixView {
   filter: CaseFilter;

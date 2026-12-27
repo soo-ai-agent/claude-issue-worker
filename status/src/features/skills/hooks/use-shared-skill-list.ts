@@ -1,11 +1,10 @@
 import { useState } from "react";
 
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
 import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import { useGetSkills } from "@/features/skills/hooks/use-get-skills";
 import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
 import { filterSkills, groupSkills, type SkillGroup } from "@/features/skills/utils/shared-skills";
+import type { SharedSkill, SkillsUnavailableView } from "@/features/skills/types";
 
 export interface SharedSkillListData {
   status: "success";

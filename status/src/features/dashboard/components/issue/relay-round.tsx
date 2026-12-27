@@ -1,6 +1,6 @@
 import { RelayCardItem } from "@/features/dashboard/components/issue/relay-card-item";
-import type { RelayRoundView } from "@/features/dashboard/types/relay-round-view";
 import styles from "@/features/dashboard/components/issue/issue-relay.module.css";
+import type { RelayRoundView } from "@/features/dashboard/types";
 
 export function RelayRound({ round }: { round: RelayRoundView }) {
   return (

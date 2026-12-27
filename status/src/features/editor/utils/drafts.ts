@@ -1,5 +1,5 @@
 import { findIssueNumber } from "@/config/dashboard";
-import type { TreeEntry } from "@/types/tree-entry";
+import type { TreeEntry } from "@/types/shared";
 
 export interface Draft {
   text: string;

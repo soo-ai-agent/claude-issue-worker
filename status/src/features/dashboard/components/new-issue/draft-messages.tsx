@@ -2,8 +2,8 @@ import { ClaudeMessage } from "@/features/dashboard/components/new-issue/claude-
 import { TurnMessages } from "@/features/dashboard/components/new-issue/turn-messages";
 import { Typing } from "@/features/dashboard/components/new-issue/typing";
 import { UserMessage } from "@/features/dashboard/components/new-issue/user-message";
-import type { DraftConversationView } from "@/features/dashboard/types/draft-conversation-view";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
+import type { DraftConversationView } from "@/features/dashboard/types";
 
 export function DraftMessages({ conversation }: { conversation: DraftConversationView }) {
   return (

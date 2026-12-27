@@ -1,12 +1,10 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useState } from "react";
 
-import type { SkillsVersions } from "@/features/skills/types/skills-versions";
 import { useGetSkillsVersions } from "@/features/skills/hooks/use-get-skills-versions";
 import { checkSkillsRef } from "@/features/skills/utils/shared-skills";
 import { makeVersionChoices } from "@/features/skills/utils/skill-source";
-import type { VersionChoice } from "@/features/skills/types/version-choice";
-import { VersionKind } from "@/features/skills/types/version-kind";
+import { type SkillsVersions, type VersionChoice, VersionKind } from "@/features/skills/types";
 
 export interface VersionOption {
   choice: VersionChoice;

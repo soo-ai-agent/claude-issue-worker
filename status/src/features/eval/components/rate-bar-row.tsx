@@ -1,7 +1,6 @@
-import type { MetricUnit } from "@/features/eval/types/metric-unit";
-import type { RateRow } from "@/features/eval/types/rate-row";
 import { makeDeltaText, makeValueText } from "@/features/eval/utils/eval";
 import styles from "./rate-bars.module.css";
+import type { MetricUnit, RateRow } from "@/features/eval/types";
 
 interface RateBarRowProps {
   row: RateRow;

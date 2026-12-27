@@ -1,9 +1,7 @@
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
 import { WAIT_AFTER_FINISH_MS, STUCK_TURN_MS } from "@/config/refresh-interval";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import type { Thread } from "@/types/thread";
-import type { Turn } from "@/types/turn";
-import { TurnState } from "@/types/turn-state";
+import type { WorkflowRun } from "@/types/github";
+import { type Thread, type Turn, TurnState } from "@/types/shared";
 
 function isRunOfDraft(run: WorkflowRun, threadId: string): boolean {
   return run.display_title === `claude-workspace ${ISSUE_DRAFT_WORKSPACE}/${threadId}`;

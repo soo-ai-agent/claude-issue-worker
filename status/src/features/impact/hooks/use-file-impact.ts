@@ -1,5 +1,5 @@
 import { useGetImportGraph } from "@/features/impact/hooks/use-get-import-graph";
-import type { ImportGraph } from "@/features/impact/types/import-graph";
+import type { ImportGraph } from "@/features/impact/types";
 
 export type FileImpactView =
   | { status: "no-pr" }

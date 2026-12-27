@@ -1,8 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { saveSkillChange, skillPullsOptions } from "@/features/skills/api/shared-skills";
-import { type SkillChange } from "@/features/skills/types/skill-change";
-import type { SkillPullState } from "@/features/skills/types/skill-pull-state";
+import type { SkillChange, SkillPullState } from "@/features/skills/types";
 
 export interface ChangeSharedSkill {
   openPull: (change: SkillChange, onSettled?: () => void) => void;

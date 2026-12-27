@@ -1,9 +1,9 @@
 import type { KeyboardEvent, RefCallback } from "react";
 
 import { Button } from "@/components/ui/button";
-import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./source-picker.module.css";
+import type { RankedCandidate } from "@/features/skills/types";
 
 interface RepoRowProps {
   candidate: RankedCandidate;

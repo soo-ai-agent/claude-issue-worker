@@ -3,7 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api-error";
 import { api, GITHUB_API } from "@/lib/api-client";
 import { REPOSITORY } from "@/config/dashboard";
-import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
+import type { LineHistoryRange } from "@/features/editor/types";
 
 const QUERY = `query($owner: String!, $name: String!, $ref: String!, $path: String!) {
   repository(owner: $owner, name: $name) {

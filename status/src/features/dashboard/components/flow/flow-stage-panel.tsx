@@ -9,9 +9,9 @@ import { HOW_PATH, ISSUES_FLOW_PATH } from "@/config/paths";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { StageSteps } from "@/features/dashboard/components/stage-steps";
 import { useFlowStagePanel } from "@/features/dashboard/hooks/use-flow-stage-panel";
-import type { Stage } from "@/features/dashboard/types/stage";
 import { MODULE_TEXT, STAGE_DESCRIPTION, STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import styles from "./flow-stage-panel.module.css";
+import type { Stage } from "@/features/dashboard/types";
 
 export function FlowStagePanel({ stage }: { stage: Stage }) {
   const view = useFlowStagePanel(stage);

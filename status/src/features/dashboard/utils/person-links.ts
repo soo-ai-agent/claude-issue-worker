@@ -1,11 +1,17 @@
 import { getIssuePath } from "@/config/paths";
-import type { PersonLink } from "@/features/dashboard/types/person-link";
 import {
   PERSON_ACTION_TEXT,
   PersonAction,
   findPersonActionPath,
 } from "@/features/dashboard/utils/person";
-import type { Comment } from "@/types/github/comment";
+import type { Comment } from "@/types/github";
+import type { ToCommentState } from "@/features/dashboard/types";
+
+export interface PersonLink {
+  label: string;
+  path: string;
+  state: ToCommentState | null;
+}
 
 function makeReasonLinks(
   path: string,

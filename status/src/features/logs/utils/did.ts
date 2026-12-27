@@ -1,5 +1,4 @@
 import { RoleKey } from "@/config/engine";
-import type { LogHeader } from "@/features/logs/types/log-header";
 import {
   CLOSED_TARGET_PATTERN,
   CREATED_PULL_PATTERN,
@@ -15,6 +14,7 @@ import {
   readCommitTitles,
   readValues,
 } from "@/features/logs/utils/engine-line";
+import type { LogHeader } from "@/features/logs/types";
 
 const CHANGED_FILE_PATTERN = /^→ (?:Edit|Write)\s+(\S+)/;
 const REASON_PATTERN = /^REASON:\s*(.+)$/;

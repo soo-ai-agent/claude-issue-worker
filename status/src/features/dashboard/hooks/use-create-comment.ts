@@ -2,7 +2,7 @@ import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/r
 
 import { boardOptions } from "@/lib/github/board";
 import { createComment, issueDetailOptions } from "@/lib/github/issue";
-import type { Comment } from "@/types/github/comment";
+import type { Comment } from "@/types/github";
 
 export function useCreateComment(issueNumber: number): UseMutationResult<Comment, Error, string> {
   const queryClient = useQueryClient();

@@ -1,7 +1,7 @@
 import { NoValue } from "@/components/ui/no-value";
-import type { Milestone } from "@/types/github/milestone";
 import { getDaysLeftText, countDaysUntil, getDueDayText } from "@/utils/time";
 import styles from "./due-date.module.css";
+import type { Milestone } from "@/types/github";
 
 export function DueDate({
   milestone,

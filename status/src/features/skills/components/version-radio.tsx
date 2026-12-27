@@ -1,6 +1,5 @@
-import type { VersionChoice } from "@/features/skills/types/version-choice";
-import { VersionKind } from "@/features/skills/types/version-kind";
 import styles from "./source-picker.module.css";
+import { type VersionChoice, VersionKind } from "@/features/skills/types";
 
 function makeChoiceLabel(choice: VersionChoice, saved: string) {
   const name = <span className="data">{choice.name}</span>;

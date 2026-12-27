@@ -1,17 +1,16 @@
 import { useDeferredValue, useMemo, useState } from "react";
 
 import { useGetLogText } from "@/features/logs/hooks/use-get-log-text";
-import type { LogLine } from "@/features/logs/types/log-line";
 import { countErrorLines, filterLines, makeLogLines, parseLog } from "@/features/logs/utils/logs";
 import {
   pickLastSections,
   splitSections,
   removeRemoteNotices,
 } from "@/features/logs/utils/sections";
-import type { LogSection } from "@/features/logs/types/log-section";
 import { getLogFilePath } from "@/lib/github/logs";
-import type { LogFile } from "@/types/log-file";
 import { removeRunnerFolder } from "@/utils/runner-path";
+import type { LogLine, LogSection } from "@/features/logs/types";
+import type { LogFile } from "@/types/shared";
 
 // ponytail: 5MB 로그를 줄마다 모두 그리면 화면이 멈춰서 마지막 줄만 그린다
 export const MAX_SHOWN_LINES = 3000;

@@ -1,5 +1,5 @@
-import { Actor } from "@/features/dashboard/types/actor";
 import styles from "./timeline-list.module.css";
+import { Actor } from "@/features/dashboard/types";
 
 export function ActorLegend() {
   return (

@@ -2,11 +2,8 @@ import { Section } from "@/components/ui/section";
 import { CaseMatrix } from "@/features/eval/components/case-matrix";
 import { RateBars } from "@/features/eval/components/rate-bars";
 import { RegressionHotspots } from "@/features/eval/components/regression-hotspots";
-import type { CaseDiff } from "@/features/eval/types/case-diff";
-import type { MatrixColumn } from "@/features/eval/types/matrix-column";
-import { MetricUnit } from "@/features/eval/types/metric-unit";
-import type { RateRow } from "@/features/eval/types/rate-row";
 import { getCriterionLabel } from "@/features/eval/utils/eval";
+import { type CaseDiff, type MatrixColumn, MetricUnit, type RateRow } from "@/features/eval/types";
 
 interface CompareCasesTabProps {
   diffs: CaseDiff[];

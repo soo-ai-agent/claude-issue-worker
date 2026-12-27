@@ -2,9 +2,8 @@ import { useMemo } from "react";
 import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import { useGetOntologyInputs } from "@/features/skills/hooks/use-get-ontology-inputs";
 import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
-import type { Ontology } from "@/features/skills/types/ontology";
 import { buildOntologyFromInputs } from "@/features/skills/utils/ontology";
+import type { SkillsUnavailableView, Ontology } from "@/features/skills/types";
 
 export type OntologyViewState =
   | SkillsUnavailableView

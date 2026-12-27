@@ -1,8 +1,6 @@
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
 import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
-import type { ConnectedSkills } from "@/features/skills/types/connected-skills";
-import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
 import { findSkill } from "@/features/skills/utils/shared-skills";
+import type { SharedSkill, ConnectedSkills, SkillsUnavailableView } from "@/features/skills/types";
 
 export type SkillDetailView =
   | SkillsUnavailableView

@@ -6,9 +6,9 @@ import { TurnItem } from "@/features/workspace/components/turn-item";
 import { ChatComposer } from "@/features/workspace/components/workspace-chat/chat-composer";
 import { ThreadList } from "@/features/workspace/components/workspace-chat/thread-list";
 import { useWorkspaceChat } from "@/features/workspace/hooks/use-workspace-chat";
-import type { Workspace } from "@/types/workspace";
 import { getRunStatus } from "@/utils/run-status";
 import styles from "./workspace-chat.module.css";
+import type { Workspace } from "@/types/shared";
 
 export function WorkspaceChat({ workspace }: { workspace: Workspace }) {
   const view = useWorkspaceChat(workspace);

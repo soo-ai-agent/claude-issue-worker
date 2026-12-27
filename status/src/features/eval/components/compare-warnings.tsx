@@ -1,6 +1,5 @@
-import type { Comparison } from "@/features/eval/types/comparison";
-import type { EvalSummary } from "@/features/eval/types/eval-summary";
 import styles from "./eval-board.module.css";
+import type { Comparison, EvalSummary } from "@/features/eval/types";
 
 interface CompareWarningsProps {
   candidate: EvalSummary;

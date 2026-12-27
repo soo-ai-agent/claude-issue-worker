@@ -2,12 +2,10 @@ import { useMemo } from "react";
 
 import { useGetVault } from "@/features/brain/hooks/use-get-vault";
 import { type NoteSelection, useNoteSelection } from "@/features/brain/hooks/use-note-selection";
-import type { BrainGraph } from "@/features/brain/types/brain-graph";
-import type { BrainNote } from "@/features/brain/types/brain-note";
-import type { BrainVault } from "@/features/brain/types/brain-vault";
 import { parseNote } from "@/features/brain/utils/note";
 import { getBacklinkNotes, countGhosts, getNotePaths } from "@/features/brain/utils/note-list";
 import { buildGraph, makeNotePathFinder } from "@/features/brain/utils/vault";
+import type { BrainGraph, BrainNote, BrainVault } from "@/features/brain/types";
 
 export type OpenNote =
   | { kind: "graph" }

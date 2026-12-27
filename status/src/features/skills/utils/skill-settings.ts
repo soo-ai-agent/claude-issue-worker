@@ -1,11 +1,9 @@
-import type { SkillChange } from "@/features/skills/types/skill-change";
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
 import {
   makePurposeTemplate,
   makeSkillTemplate,
   splitNames,
 } from "@/features/skills/utils/shared-skills";
-import { SkillAction } from "@/features/skills/types/skill-action";
+import { type SkillChange, type SharedSkill, SkillAction } from "@/features/skills/types";
 
 export function makeChangedRoleSettings(
   edited: Record<string, string[]>,

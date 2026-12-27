@@ -2,8 +2,7 @@ import { useGetChanges } from "@/features/workspace/hooks/use-get-changes";
 import { useGetRepository } from "@/features/workspace/hooks/use-get-repository";
 import { useGetSettings } from "@/features/workspace/hooks/use-get-settings";
 import { countAdditions, countDeletions } from "@/features/workspace/utils/patch";
-import type { ChangedFile } from "@/types/changed-file";
-import type { Workspace } from "@/types/workspace";
+import type { ChangedFile, Workspace } from "@/types/shared";
 
 export type WorkspaceChangesView =
   | { status: "pending" }

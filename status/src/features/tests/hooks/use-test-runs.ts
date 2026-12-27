@@ -2,12 +2,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
-import type { TestRow } from "@/features/tests/types/test-row";
 import { getRunName } from "@/features/tests/utils/tests";
 import { boardOptions } from "@/lib/github/board";
 import { logRunsOptions } from "@/lib/github/logs";
 import { cancelRun, rerunRun } from "@/lib/github/run";
 import { testRunsOptions } from "@/lib/github/tests";
+import type { TestRow } from "@/features/tests/types";
 
 export type TestRunsView =
   | { status: "pending" }

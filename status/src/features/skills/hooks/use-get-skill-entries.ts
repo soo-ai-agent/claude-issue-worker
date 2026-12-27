@@ -1,7 +1,7 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 import { skillEntriesOptions } from "@/features/skills/api/shared-skills";
-import type { SharedSkillEntry } from "@/features/skills/types/shared-skill-entry";
+import type { SharedSkillEntry } from "@/features/skills/types";
 
 export function useGetSkillEntries(
   repo: string,

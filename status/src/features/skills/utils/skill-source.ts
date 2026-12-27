@@ -1,9 +1,11 @@
 import { checkSkillsRef } from "@/features/skills/utils/shared-skills";
 import { shortenRef } from "@/features/skills/utils/short-ref";
-import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
-import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
-import type { VersionChoice } from "@/features/skills/types/version-choice";
-import { VersionKind } from "@/features/skills/types/version-kind";
+import {
+  type RankedCandidate,
+  type RepoCandidate,
+  type VersionChoice,
+  VersionKind,
+} from "@/features/skills/types";
 
 const PAGE_SIZE = 100;
 const COMMIT_PATTERN = /^[0-9a-f]{40}$/;

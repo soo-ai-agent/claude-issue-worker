@@ -3,7 +3,7 @@ import { CommentForm } from "@/features/dashboard/components/comment-form";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import { CommentSource, useIssueComments } from "@/features/dashboard/hooks/use-issue-comments";
 import { isPlanComment } from "@/features/dashboard/utils/work-rounds";
-import type { Comment } from "@/types/github/comment";
+import type { Comment } from "@/types/github";
 
 const SPEC_START = "📋";
 

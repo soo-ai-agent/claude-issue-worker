@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ISSUES_PATH, getIssuePath } from "@/config/paths";
-import type { DraftEditorView } from "@/features/dashboard/types/draft-editor-view";
 import { hasClaudeLabel } from "@/utils/claude-label";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
+import type { DraftEditorView } from "@/features/dashboard/types";
 
 function getCreateButtonHint(editor: DraftEditorView): string {
   if (editor.isBusy) {

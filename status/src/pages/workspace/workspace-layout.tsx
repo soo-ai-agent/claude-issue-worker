@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Outlet, useParams } from "react-router-dom";
 
 import { WorkspaceFrame } from "@/features/workspace/components/workspace-frame/workspace-frame";
-import type { Workspace } from "@/types/workspace";
+import type { Workspace } from "@/types/shared";
 
 function renderTab(workspace: Workspace): ReactNode {
   return <Outlet context={workspace} />;

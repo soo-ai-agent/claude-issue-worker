@@ -5,14 +5,13 @@ import { DueDate } from "@/components/ui/due-date";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath } from "@/config/paths";
-import type { IssueRowView } from "@/features/dashboard/types/issue-row-view";
-import { Stage } from "@/features/dashboard/types/stage";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
-import type { Issue } from "@/types/github/issue";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import tableStyles from "@/components/ui/data-table.module.css";
 import styles from "./issue-list.module.css";
+import { type IssueRowView, Stage } from "@/features/dashboard/types";
+import type { Issue } from "@/types/github";
 
 export function IssueListRow({
   row,

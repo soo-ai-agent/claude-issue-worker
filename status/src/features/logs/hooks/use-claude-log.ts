@@ -1,6 +1,6 @@
 import { useGetLogText } from "@/features/logs/hooks/use-get-log-text";
 import { getLogFilePath } from "@/lib/github/logs";
-import type { LogFile } from "@/types/log-file";
+import type { LogFile } from "@/types/shared";
 
 export type ClaudeLogView =
   { status: "pending" } | { status: "error"; error: Error } | { status: "success"; text: string };

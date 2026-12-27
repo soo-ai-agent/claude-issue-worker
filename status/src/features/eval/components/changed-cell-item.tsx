@@ -1,9 +1,7 @@
 import { GraderReason } from "@/features/eval/components/grader-reason";
-import { ColumnKind } from "@/features/eval/types/column-kind";
-import type { EvalGrader } from "@/features/eval/types/eval-grader";
-import type { MatrixCell } from "@/features/eval/types/matrix-cell";
 import { makeCellDetailText, getColumnLabel } from "@/features/eval/utils/cell";
 import styles from "./case-drawer.module.css";
+import { ColumnKind, type EvalGrader, type MatrixCell } from "@/features/eval/types";
 
 export function ChangedCellItem({ cell, grader }: { cell: MatrixCell; grader: EvalGrader | null }) {
   return (

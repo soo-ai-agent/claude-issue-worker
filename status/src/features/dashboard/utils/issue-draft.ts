@@ -1,4 +1,4 @@
-import type { Turn } from "@/types/turn";
+import type { Turn } from "@/types/shared";
 
 export interface IssueDraft {
   title: string;

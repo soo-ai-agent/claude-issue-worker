@@ -1,10 +1,9 @@
 import { Button } from "@/components/ui/button";
-import type { LogListResult } from "@/features/logs/types/log-list-body";
-import type { RunChange } from "@/features/logs/types/run-change";
 import styles from "@/components/ui/data-table.module.css";
 import own from "@/features/logs/components/logs.module.css";
 import { LogDayBody } from "./log-day-body";
 import list from "./log-list.module.css";
+import type { LogListResult, RunChange } from "@/features/logs/types";
 
 interface LogTableProps {
   result: LogListResult;

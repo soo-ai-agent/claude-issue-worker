@@ -1,12 +1,12 @@
 import tableStyles from "@/components/ui/data-table.module.css";
 import { NoValue } from "@/components/ui/no-value";
 import { REPOSITORY } from "@/config/dashboard";
-import type { EvalPoint } from "@/features/eval/types/eval-point";
 import { CRITERIA, getCriterionScore } from "@/features/eval/utils/compare";
 import { makeChangeText, makePercentText } from "@/features/eval/utils/eval";
 import { getChangeSign, makeConditionText } from "@/features/eval/utils/history";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./eval-board.module.css";
+import type { EvalPoint } from "@/features/eval/types";
 
 interface HistoryTableRowProps {
   point: EvalPoint;

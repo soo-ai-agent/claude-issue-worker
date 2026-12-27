@@ -7,8 +7,6 @@ import { useGetLogTexts } from "@/features/logs/hooks/use-get-log-texts";
 import { useGetLogs } from "@/features/logs/hooks/use-get-logs";
 import { ALL_ROLES, useLogFilter } from "@/features/logs/hooks/use-log-filter";
 import { useLogIssues } from "@/features/logs/hooks/use-log-issues";
-import type { LogHeader } from "@/features/logs/types/log-header";
-import type { LogListBody } from "@/features/logs/types/log-list-body";
 import { makePullIssueMap } from "@/features/logs/utils/base-issue";
 import { type LogListSource, makeLogListResult } from "@/features/logs/utils/log-list";
 import { getTargetKey } from "@/features/logs/utils/log-target";
@@ -24,7 +22,9 @@ import {
 } from "@/features/logs/utils/rows";
 import { pickSummaryFiles } from "@/features/logs/utils/summary";
 import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
-import type { LogFile } from "@/types/log-file";
+import type { LogHeader, LogListBody } from "@/features/logs/types";
+import type { LogFile } from "@/types/shared";
+
 const SUMMARY_ROWS = 30;
 const PERIODIC_SUMMARY_ROWS = 40;
 const MORE_SUMMARY_ROWS = 30;

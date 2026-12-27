@@ -1,14 +1,12 @@
 import { expect, test } from "vitest";
 
-import { StatusTone } from "@/types/status-tone";
-
-import type { LogHeader } from "@/features/logs/types/log-header";
-
 import { getDoneText } from "./did";
 import { countFindings } from "./engine-line";
 import { makeLogLines } from "./logs";
 import { LineKind, pickLastSections, getLineKind, splitSections } from "./sections";
 import { readIssueNumbers, makeLogSummary, pickSummaryFiles } from "./summary";
+import { StatusTone } from "@/types/shared";
+import type { LogHeader } from "@/features/logs/types";
 
 const WORK = [
   "공유 스킬을 이었어요(soo-ai-agent/agent-skills@f21d7ef): agentic-coding",

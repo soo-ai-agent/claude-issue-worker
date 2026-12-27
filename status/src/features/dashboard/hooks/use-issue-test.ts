@@ -1,8 +1,8 @@
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import { getPullRequestNumbers, getIssueTestRuns } from "@/features/dashboard/utils/stage";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
-import type { Comment } from "@/types/github/comment";
 import { isTestComment } from "@/utils/comment-kind";
+import type { Comment } from "@/types/github";
 
 export type IssueTestView =
   | { status: "pending" }

@@ -8,8 +8,8 @@ import { FileTreeView } from "@/features/workspace/components/file-tree-view";
 import { TextPreview } from "@/features/workspace/components/workspace-files/text-preview";
 import { useWorkspaceFiles } from "@/features/workspace/hooks/use-workspace-files";
 import { getGitHubFileUrl, isBinaryPath } from "@/lib/github/contents";
-import type { Workspace } from "@/types/workspace";
 import styles from "./workspace-files.module.css";
+import type { Workspace } from "@/types/shared";
 
 export function WorkspaceFiles({ workspace }: { workspace: Workspace }) {
   const view = useWorkspaceFiles(workspace);

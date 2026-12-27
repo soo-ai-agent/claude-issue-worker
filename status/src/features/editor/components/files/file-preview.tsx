@@ -8,10 +8,10 @@ import { OpenTabs } from "@/features/editor/components/files/open-tabs";
 import { ViewSwitch } from "@/features/editor/components/files/view-switch";
 import type { ListFold } from "@/features/editor/hooks/use-list-fold";
 import type { WorkbenchView } from "@/features/editor/hooks/use-workbench";
-import type { FilesParts } from "@/features/editor/types/files-parts";
 import { getGitHubFileUrl } from "@/lib/github/contents";
-import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
+import type { FilesParts } from "@/features/editor/types";
+import type { IssueDetail } from "@/types/shared";
 
 interface FilePreviewProps {
   sectionRef: RefObject<HTMLElement | null>;

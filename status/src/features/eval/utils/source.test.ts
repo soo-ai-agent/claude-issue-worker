@@ -1,8 +1,7 @@
 import { expect, test } from "vitest";
 
-import { EvalSourceKind } from "@/features/eval/types/eval-source-kind";
-
 import { getResultPath, readSource, getSourceParam } from "./source";
+import { EvalSourceKind } from "@/features/eval/types";
 
 test("주소 값을 결과 파일 경로로 바꾸고, 경로를 벗어나는 값은 받지 않는다", () => {
   expect(getResultPath("code-reviewer", readSource("latest")!)).toBe(

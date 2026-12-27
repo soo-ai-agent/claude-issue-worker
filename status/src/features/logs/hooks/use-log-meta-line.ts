@@ -1,13 +1,13 @@
 import { useGetLogRuns } from "@/features/logs/hooks/use-get-log-runs";
 import { useGetLogText } from "@/features/logs/hooks/use-get-log-text";
 import { useLogIssues } from "@/features/logs/hooks/use-log-issues";
-import type { LogRowTarget } from "@/features/logs/types/log-row-target";
 import { parseHeader, parseTarget } from "@/features/logs/utils/logs";
 import { findBaseIssue } from "@/features/logs/utils/base-issue";
 import { parseRunTarget } from "@/features/logs/utils/log-target";
 import { getLogFilePath } from "@/lib/github/logs";
-import type { LogFile } from "@/types/log-file";
 import { type RunStatus, getRunStatus } from "@/utils/run-status";
+import type { LogRowTarget } from "@/features/logs/types";
+import type { LogFile } from "@/types/shared";
 
 export interface LogMetaLineView {
   issue: number | null;

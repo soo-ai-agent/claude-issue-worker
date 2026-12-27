@@ -1,7 +1,6 @@
 import { COMMIT_MAX_LINES, COMMIT_TYPES, NO_COMMIT_TYPE } from "@/config/engine";
 import { getCommitBody, TASK_LINE } from "@/features/dashboard/utils/checklist";
-import type { Commit } from "@/types/github/commit";
-import type { CommitFile } from "@/types/github/commit-file";
+import type { Commit, CommitFile } from "@/types/github";
 
 export interface CommitEntry {
   commit: Commit;

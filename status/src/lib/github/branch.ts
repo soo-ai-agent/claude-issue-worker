@@ -1,8 +1,6 @@
 import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
-import type { Commit } from "@/types/github/commit";
-import type { Comparison } from "@/types/github/comparison";
-import type { PullRequest } from "@/types/github/pull-request";
+import type { Commit, Comparison, PullRequest } from "@/types/github";
 
 export async function fetchBranchCommits(baseBranch: string, branch: string): Promise<Commit[]> {
   const comparePath = `/compare/${encodeURIComponent(baseBranch)}...${encodeURIComponent(branch)}`;

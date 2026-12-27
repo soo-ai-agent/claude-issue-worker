@@ -1,6 +1,7 @@
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import type { IssueChecklist } from "@/features/dashboard/types/issue-checklist";
 import { getIssueChecklist } from "@/features/dashboard/utils/issue-checklist";
+import type { IssueChecklist } from "@/features/dashboard/types";
+
 export type IssueBodyView =
   | { status: "pending" }
   | { status: "success"; isClosed: boolean; body: string; checklist: IssueChecklist };

@@ -1,5 +1,5 @@
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { FixFailure } from "@/features/eval/types/fix-failure";
+import { FixFailure } from "@/features/eval/types";
 
 interface FixSkillDialogProps {
   skill: string;

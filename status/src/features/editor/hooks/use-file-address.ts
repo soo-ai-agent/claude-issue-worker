@@ -1,8 +1,8 @@
 import { useLocation, useSearchParams } from "react-router-dom";
 
-import type { CodeView } from "@/features/editor/types/code-view";
 import { makeFileParams, parseView } from "@/features/editor/utils/code-path";
 import { type LineRange, parseRangeParam } from "@/utils/line-range";
+import type { CodeView } from "@/features/editor/types";
 
 export interface FileAddress {
   branchParam: string | null;

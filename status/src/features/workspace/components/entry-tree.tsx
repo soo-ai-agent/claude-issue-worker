@@ -3,7 +3,7 @@ import {
   type FileTreeViewProps,
 } from "@/features/workspace/components/file-tree-view";
 import { useEntryTree } from "@/features/workspace/hooks/use-entry-tree";
-import type { TreeEntry } from "@/types/tree-entry";
+import type { TreeEntry } from "@/types/shared";
 
 interface EntryTreeProps extends Omit<FileTreeViewProps, "nodes"> {
   entries: TreeEntry[];

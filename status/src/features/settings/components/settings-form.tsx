@@ -5,8 +5,8 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { Section } from "@/components/ui/section";
 import { SettingsFields } from "@/features/settings/components/settings-fields";
 import { useSettingsForm } from "@/features/settings/hooks/use-settings-form";
-import type { SettingField } from "@/features/settings/types/setting-field";
-import type { QuickSetupForm } from "@/types/quick-setup-form";
+import type { SettingField } from "@/features/settings/types";
+import type { QuickSetupForm } from "@/types/shared";
 
 interface SettingsFormProps {
   title: string;

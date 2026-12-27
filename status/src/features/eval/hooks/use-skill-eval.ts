@@ -3,10 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import { useGetEvalHistory } from "@/features/eval/hooks/use-get-eval-history";
 import { useGetEvalPulls } from "@/features/eval/hooks/use-get-eval-pulls";
 import { useGetEvalResult } from "@/features/eval/hooks/use-get-eval-result";
-import type { EvalPoint } from "@/features/eval/types/eval-point";
-import type { EvalSource } from "@/features/eval/types/eval-source";
-import type { EvalSummary } from "@/features/eval/types/eval-summary";
-import type { SourceOption } from "@/features/eval/types/source-option";
 import { readSource, getSourceParam } from "@/features/eval/utils/source";
 import {
   LATEST_SOURCE,
@@ -16,6 +12,7 @@ import {
   makeCandidateOptions,
   findDefaultBaseline,
 } from "@/features/eval/utils/source-options";
+import type { EvalPoint, EvalSource, EvalSummary, SourceOption } from "@/features/eval/types";
 
 export type SkillEvalView =
   | { status: "pending" }

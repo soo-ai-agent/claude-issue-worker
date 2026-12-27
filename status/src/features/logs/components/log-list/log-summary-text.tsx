@@ -1,7 +1,7 @@
 import { NoValue } from "@/components/ui/no-value";
-import type { RowSummaryState } from "@/features/logs/types/row-summary";
 import own from "@/features/logs/components/logs.module.css";
 import list from "./log-list.module.css";
+import type { RowSummaryState } from "@/features/logs/types";
 
 interface LogSummaryTextProps {
   state: RowSummaryState;

@@ -1,10 +1,10 @@
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY } from "@/config/dashboard";
 import { useGetJobUrl } from "@/features/tests/hooks/use-get-job-url";
-import type { TestRow } from "@/features/tests/types/test-row";
 import { makeDurationText } from "@/features/tests/utils/tests";
 import { getRunStatus } from "@/utils/run-status";
 import styles from "./tests.module.css";
+import type { TestRow } from "@/features/tests/types";
 
 export function RunningTest({ row, now }: { row: TestRow; now: number }) {
   const jobUrl = useGetJobUrl(row.run.status === "in_progress" ? row.run.id : null);

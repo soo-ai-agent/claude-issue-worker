@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 
-import type { LogRowTarget } from "@/features/logs/types/log-row-target";
 import { getTargetLabel } from "@/features/logs/utils/log-target";
 import { getTargetHref } from "@/features/logs/utils/target-href";
 import list from "./log-list.module.css";
+import type { LogRowTarget } from "@/features/logs/types";
 
 export function LogTargetOpenLink({ target }: { target: LogRowTarget }) {
   const label = `${getTargetLabel(target)} 열기`;

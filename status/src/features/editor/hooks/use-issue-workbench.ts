@@ -1,6 +1,6 @@
 import { useGetIssueDetail } from "@/features/editor/hooks/use-get-issue-detail";
 import { isNotFound } from "@/lib/error-message";
-import type { IssueDetail } from "@/types/issue-detail";
+import type { IssueDetail } from "@/types/shared";
 
 export type IssueWorkbenchView =
   | { status: "pending" }

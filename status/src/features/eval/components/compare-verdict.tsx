@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 
-import type { Comparison } from "@/features/eval/types/comparison";
 import styles from "./eval-board.module.css";
+import type { Comparison } from "@/features/eval/types";
 
 export function CompareVerdict({
   comparison,

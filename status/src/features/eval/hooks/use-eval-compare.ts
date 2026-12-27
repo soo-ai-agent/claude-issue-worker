@@ -2,14 +2,6 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import type { SubMenuItem } from "@/components/layouts/sub-menu";
-import { CompareTab } from "@/features/eval/types/compare-tab";
-import type { Comparison } from "@/features/eval/types/comparison";
-import type { CaseDiff } from "@/features/eval/types/case-diff";
-import type { EvalPoint } from "@/features/eval/types/eval-point";
-import type { EvalSource } from "@/features/eval/types/eval-source";
-import type { EvalSummary } from "@/features/eval/types/eval-summary";
-import type { Kpi } from "@/features/eval/types/kpi";
-import type { RateRow } from "@/features/eval/types/rate-row";
 import {
   makeGateRateRows,
   makeJudgeRateRows,
@@ -18,6 +10,16 @@ import {
 } from "@/features/eval/utils/compare";
 import { makeComparison } from "@/features/eval/utils/comparison";
 import { makeConditionText, findSharedCondition } from "@/features/eval/utils/history";
+import {
+  CompareTab,
+  type Comparison,
+  type CaseDiff,
+  type EvalPoint,
+  type EvalSource,
+  type EvalSummary,
+  type Kpi,
+  type RateRow,
+} from "@/features/eval/types";
 
 export interface EvalCompareProps {
   skill: string;

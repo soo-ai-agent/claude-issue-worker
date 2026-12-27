@@ -1,6 +1,3 @@
-import type { EvalPoint } from "@/features/eval/types/eval-point";
-import { MetricUnit } from "@/features/eval/types/metric-unit";
-import type { TrendSeries } from "@/features/eval/types/trend-series";
 import {
   type Point,
   RATIO_RANGE,
@@ -11,6 +8,13 @@ import {
 import { CRITERIA, getCriterionScore } from "@/features/eval/utils/compare";
 import { getCriterionLabel, makeValueText } from "@/features/eval/utils/eval";
 import { getFullTimeText } from "@/utils/time";
+import { type EvalPoint, MetricUnit } from "@/features/eval/types";
+
+export interface TrendSeries {
+  key: string;
+  label: string;
+  values: (number | null)[];
+}
 
 export const TREND_HEIGHT = 200;
 export const TREND_PLOT_WIDTH = 400;

@@ -1,7 +1,7 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 import { workspacesOptions } from "@/lib/github/workspace";
-import type { Workspace } from "@/types/workspace";
+import type { Workspace } from "@/types/shared";
 
 export function useGetWorkspaces(): UseQueryResult<Workspace[], Error> {
   return useQuery(workspacesOptions());

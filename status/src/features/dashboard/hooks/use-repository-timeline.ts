@@ -1,11 +1,11 @@
 import { useGetTimeline } from "@/features/dashboard/hooks/use-get-timeline";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import type { TimelineDay } from "@/features/dashboard/types/timeline-day";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import {
   makeRepositoryTimelineEvents,
   groupEventsByDay,
 } from "@/features/dashboard/utils/timeline-events";
+import type { IssueCard, TimelineDay } from "@/features/dashboard/types";
+
 export type RepositoryTimelineView =
   | { status: "pending" }
   | { status: "error"; error: Error }

@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { CommentCard } from "@/features/dashboard/components/comment-card";
-import type { Comment } from "@/types/github/comment";
 import styles from "./comment-list.module.css";
+import type { Comment } from "@/types/github";
 
 export interface CommentListProps {
   comments: Comment[];

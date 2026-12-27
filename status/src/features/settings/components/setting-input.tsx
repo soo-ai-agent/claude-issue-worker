@@ -1,10 +1,9 @@
 import type { ChangeEvent } from "react";
 
 import { SettingSelect } from "@/features/settings/components/setting-select";
-import { FieldKind } from "@/features/settings/types/field-kind";
-import type { SettingField } from "@/features/settings/types/setting-field";
 import { getPlaceholder } from "@/features/settings/utils/setting-row";
 import styles from "./settings-form.module.css";
+import { FieldKind, type SettingField } from "@/features/settings/types";
 
 interface SettingInputProps {
   field: SettingField;

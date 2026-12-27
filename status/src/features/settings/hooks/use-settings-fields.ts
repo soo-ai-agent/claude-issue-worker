@@ -1,10 +1,10 @@
 import { useState } from "react";
 
 import { useChangeSettings } from "@/features/settings/hooks/use-change-settings";
-import type { SettingField } from "@/features/settings/types/setting-field";
 import { getChangedSettings } from "@/features/settings/utils/setting-changes";
 import { type SettingRow, makeSettingRows } from "@/features/settings/utils/setting-row";
-import type { QuickSetupForm } from "@/types/quick-setup-form";
+import type { SettingField } from "@/features/settings/types";
+import type { QuickSetupForm } from "@/types/shared";
 
 export interface SettingsFieldsView {
   rows: SettingRow[];

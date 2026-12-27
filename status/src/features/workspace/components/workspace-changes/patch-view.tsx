@@ -1,6 +1,6 @@
 import { getFileStatusLabel, makePatchLines } from "@/features/workspace/utils/patch";
-import type { ChangedFile } from "@/types/changed-file";
 import styles from "./workspace-changes.module.css";
+import type { ChangedFile } from "@/types/shared";
 
 export function PatchView({ file }: { file: ChangedFile }) {
   return (

@@ -1,10 +1,7 @@
 import { WORKSPACE_LOG_BRANCH } from "@/lib/github/workspace";
 import { WAIT_AFTER_FINISH_MS, STUCK_TURN_MS } from "@/config/refresh-interval";
-import type { Thread } from "@/types/thread";
-import type { Turn } from "@/types/turn";
-import { TurnState } from "@/types/turn-state";
-import type { Workspace } from "@/types/workspace";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import { type Thread, type Turn, TurnState, type Workspace } from "@/types/shared";
+import type { WorkflowRun } from "@/types/github";
 
 // 실행 이름과 기록 폴더 경로에 그대로 들어가므로 다른 글자를 받지 않는다
 const NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;

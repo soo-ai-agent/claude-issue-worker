@@ -1,6 +1,4 @@
 import { EmptyState } from "@/components/ui/empty-state";
-import type { EvalPoint } from "@/features/eval/types/eval-point";
-import { MetricUnit } from "@/features/eval/types/metric-unit";
 import { makeValueText } from "@/features/eval/utils/eval";
 import {
   TREND_HEIGHT,
@@ -15,6 +13,7 @@ import {
   makeTrendSeries,
 } from "@/features/eval/utils/trend";
 import styles from "./trend-chart.module.css";
+import { type EvalPoint, MetricUnit } from "@/features/eval/types";
 
 const WIDTH = 520;
 const AXIS_LABEL_WIDTH = 36;

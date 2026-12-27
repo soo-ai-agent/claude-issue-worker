@@ -1,8 +1,7 @@
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
-import type { FlowColumnView } from "@/features/dashboard/types/flow-column-view";
-import { Stage } from "@/features/dashboard/types/stage";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import { FLOW_STAGES, makeIssueCards } from "@/features/dashboard/utils/stage";
+import { type FlowColumnView, Stage, type IssueCard } from "@/features/dashboard/types";
+
 const RECENT_CLOSED_COUNT = 3;
 const COLUMN_STAGES: Stage[] = [...FLOW_STAGES.slice(0, -1), Stage.PERSON, Stage.CLOSED];
 

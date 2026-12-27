@@ -2,8 +2,9 @@ import { useMemo } from "react";
 
 import { useGetSettings } from "@/features/skills/hooks/use-get-settings";
 import { useSkillsSource } from "@/features/skills/hooks/use-skills-source";
-import type { SkillsConnection } from "@/features/skills/types/skills-connection";
 import { makeLoaded } from "@/features/skills/utils/loaded";
+import type { SkillsConnection } from "@/features/skills/types";
+
 const NO_VALUES: Record<string, string> = {};
 
 export function useSkillsConnectionProvider(): SkillsConnection {

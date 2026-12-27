@@ -1,7 +1,6 @@
 import { useQueries } from "@tanstack/react-query";
 
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import {
   getCardsNeedingComments,
@@ -9,6 +8,7 @@ import {
 } from "@/features/dashboard/utils/person-guides";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { personCommentsOptions } from "@/lib/github/issue";
+import type { IssueCard } from "@/features/dashboard/types";
 
 function makeCommentsOptions(card: IssueCard): ReturnType<typeof personCommentsOptions> {
   const changedAt = `${card.issue.updated_at} ${card.pullRequest?.updated_at ?? ""}`;

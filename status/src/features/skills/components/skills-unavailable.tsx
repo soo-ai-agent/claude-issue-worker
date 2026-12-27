@@ -4,7 +4,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SKILLS_REPO_PATH } from "@/config/paths";
-import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
+import type { SkillsUnavailableView } from "@/features/skills/types";
 
 export function SkillsUnavailable({ view }: { view: SkillsUnavailableView }) {
   if (view.status === "pending") {

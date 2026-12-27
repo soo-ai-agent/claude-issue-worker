@@ -9,8 +9,8 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { useObjectUrl } from "@/features/tests/hooks/use-object-url";
-import type { ViewerImage } from "@/features/tests/types/viewer-image";
 import styles from "./capture-viewer.module.css";
+import type { ViewerImage } from "@/features/tests/types";
 
 interface CaptureViewerProps {
   images: ViewerImage[];

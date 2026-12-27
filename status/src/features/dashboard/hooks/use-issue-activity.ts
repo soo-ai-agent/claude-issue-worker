@@ -4,7 +4,7 @@ import {
   isActivityComment,
   isStopComment,
 } from "@/features/dashboard/utils/work-rounds";
-import type { Comment } from "@/types/github/comment";
+import type { Comment } from "@/types/github";
 
 export type IssueActivityView =
   { status: "pending" } | { status: "success"; isClosed: boolean; comments: Comment[] };

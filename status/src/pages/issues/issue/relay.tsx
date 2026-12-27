@@ -1,8 +1,8 @@
 import { useParams } from "react-router-dom";
 
 import { IssueRelay } from "@/features/dashboard/components/issue/issue-relay";
-import type { LogFinder } from "@/features/dashboard/types/log-finder";
 import { makeLatestLogMap, readRunId } from "@/features/logs/utils/logs";
+import type { LogFinder } from "@/features/dashboard/types";
 
 const LOG_FINDER: LogFinder = { getLatestLogByRun: makeLatestLogMap, findRunIdInText: readRunId };
 

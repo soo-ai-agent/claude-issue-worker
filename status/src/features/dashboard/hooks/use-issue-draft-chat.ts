@@ -5,9 +5,6 @@ import { useDraftEditor } from "@/features/dashboard/hooks/use-draft-editor";
 import { useGetDraftThread } from "@/features/dashboard/hooks/use-get-draft-thread";
 import { useGetWorkspaceRuns } from "@/features/dashboard/hooks/use-get-workspace-runs";
 import { useSendDraftMessage } from "@/features/dashboard/hooks/use-send-draft-message";
-import type { DraftConversationView } from "@/features/dashboard/types/draft-conversation-view";
-import type { DraftEditorView } from "@/features/dashboard/types/draft-editor-view";
-import type { DraftTurnRow } from "@/features/dashboard/types/draft-turn-row";
 import {
   findUnfinishedDraftRun,
   isAnsweringDraft,
@@ -16,9 +13,13 @@ import {
 } from "@/features/dashboard/utils/draft-run";
 import { isOldWorkflowError } from "@/features/dashboard/utils/draft-send-error";
 import { addCurrentDraft } from "@/features/dashboard/utils/issue-draft";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import type { Turn } from "@/types/turn";
-import { TurnState } from "@/types/turn-state";
+import type {
+  DraftConversationView,
+  DraftEditorView,
+  DraftTurnRow,
+} from "@/features/dashboard/types";
+import type { WorkflowRun } from "@/types/github";
+import { type Turn, TurnState } from "@/types/shared";
 
 interface SentPrompt {
   prompt: string;

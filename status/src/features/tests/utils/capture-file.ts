@@ -1,5 +1,4 @@
-import type { ImageSize } from "@/features/tests/types/image-size";
-import type { LoadedCapture } from "@/features/tests/types/loaded-capture";
+import type { ImageSize, LoadedCapture } from "@/features/tests/types";
 
 // GitHub 이 주는 형식(application/vnd.github.raw)으로는 새 탭에서 열리지 않고 내려받아진다
 const FILE_TYPE: Record<string, string> = {

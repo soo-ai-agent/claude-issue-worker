@@ -1,8 +1,8 @@
 import { BRAIN_FOLDER } from "@/config/engine";
 import { BrainVault } from "@/features/brain/components/brain-vault";
-import type { NoteTreeSlot } from "@/features/brain/types/note-tree-slot";
 import { FileTreeView } from "@/features/workspace/components/file-tree-view";
 import { buildTree } from "@/features/workspace/utils/file-tree";
+import type { NoteTreeSlot } from "@/features/brain/types";
 
 function renderNoteTree(slot: NoteTreeSlot) {
   return (

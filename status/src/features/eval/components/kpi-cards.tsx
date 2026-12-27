@@ -1,6 +1,6 @@
 import { KpiCard } from "@/features/eval/components/kpi-card";
-import type { Kpi } from "@/features/eval/types/kpi";
 import styles from "./kpi-cards.module.css";
+import type { Kpi } from "@/features/eval/types";
 
 export function KpiCards({ kpis, margin }: { kpis: Kpi[]; margin: number }) {
   const marginText = `±${Math.round(margin * 100)}`;

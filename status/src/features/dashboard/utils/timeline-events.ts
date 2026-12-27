@@ -1,18 +1,12 @@
 import { REPOSITORY } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
-import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
-import type { TimelineDay } from "@/features/dashboard/types/timeline-day";
-import { Actor } from "@/features/dashboard/types/actor";
 import { getPullRequestNumbers, getIssueTestRuns } from "@/features/dashboard/utils/stage";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
 import { TEST_COMMENT_START } from "@/utils/comment-kind";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { TimelineSource } from "@/types/timeline-source";
-import type { Comment } from "@/types/github/comment";
-import type { Commit } from "@/types/github/commit";
-import type { IssueEvent } from "@/types/github/issue-event";
-import type { WorkflowRun } from "@/types/github/workflow-run";
 import { getDayText } from "@/utils/time";
+import { type TimelineEvent, type TimelineDay, Actor } from "@/features/dashboard/types";
+import type { IssueDetail, TimelineSource } from "@/types/shared";
+import type { Comment, Commit, IssueEvent, WorkflowRun } from "@/types/github";
 
 interface LabelMeaning {
   actor: Actor;

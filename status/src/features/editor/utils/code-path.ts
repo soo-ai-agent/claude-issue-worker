@@ -1,6 +1,6 @@
 import { getFilesPath } from "@/config/paths";
-import { CodeView } from "@/features/editor/types/code-view";
 import { type LineRange, getRangeParam } from "@/utils/line-range";
+import { CodeView } from "@/features/editor/types";
 
 export function parseView(value: string | null): CodeView {
   return Object.values(CodeView).find((view) => view === value) ?? CodeView.CODE;

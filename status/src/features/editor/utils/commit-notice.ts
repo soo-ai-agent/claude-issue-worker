@@ -1,5 +1,5 @@
 import { isUnchecked } from "@/features/editor/utils/commit-block";
-import type { IssueDetail } from "@/types/issue-detail";
+import type { IssueDetail } from "@/types/shared";
 
 export type CommitNotice =
   | { kind: "none" }

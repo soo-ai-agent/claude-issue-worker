@@ -1,7 +1,6 @@
 import { EmptyState } from "@/components/ui/empty-state";
 import { TimelineChart } from "@/features/dashboard/components/timeline/timeline-chart";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import type { TimelineDay } from "@/features/dashboard/types/timeline-day";
+import type { IssueCard, TimelineDay } from "@/features/dashboard/types";
 
 export function TimelineList({ days, cards }: { days: TimelineDay[]; cards: IssueCard[] }) {
   const events = days.flatMap((day) => day.events);

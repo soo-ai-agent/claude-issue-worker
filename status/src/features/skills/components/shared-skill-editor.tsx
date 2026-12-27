@@ -5,11 +5,11 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
 import { MarkdownEditor } from "@/components/ui/markdown";
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
 import { SkillPullLink } from "@/features/skills/components/skill-pull-link";
 import { useSharedSkillEditor } from "@/features/skills/hooks/use-shared-skill-editor";
 import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
+import type { SharedSkill } from "@/features/skills/types";
 
 export function SharedSkillEditor({
   repo,

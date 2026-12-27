@@ -1,7 +1,7 @@
 import type { ChangeEvent } from "react";
 
-import type { SettingField } from "@/features/settings/types/setting-field";
 import styles from "./settings-form.module.css";
+import type { SettingField } from "@/features/settings/types";
 
 type SelectOption = [string, string];
 

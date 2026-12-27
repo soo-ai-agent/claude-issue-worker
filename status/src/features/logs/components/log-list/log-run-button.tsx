@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
-import type { RunChange } from "@/features/logs/types/run-change";
 import { getRoleName } from "@/features/logs/utils/role-name";
-import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { RoleKey } from "@/config/engine";
 import { getRunStatus } from "@/utils/run-status";
+import type { RunChange } from "@/features/logs/types";
+import type { WorkflowRun } from "@/types/github";
 
 interface LogRunButtonProps {
   run: WorkflowRun;

@@ -1,6 +1,5 @@
 import { EngineLabel } from "@/config/engine";
-import type { CheckRun } from "@/types/github/check-run";
-import type { PullRequest } from "@/types/github/pull-request";
+import type { CheckRun, PullRequest } from "@/types/github";
 
 // GitHub 의 병합 상자는 취소, 건너뜀, 중립으로 끝난 검사를 막지 않는다.
 const FAILED_CONCLUSIONS = ["failure", "timed_out", "action_required", "startup_failure"];

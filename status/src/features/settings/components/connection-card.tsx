@@ -9,8 +9,8 @@ import {
   type ConnectionCardView,
   useConnectionCard,
 } from "@/features/settings/hooks/use-connection-card";
-import { StatusTone } from "@/types/status-tone";
 import styles from "./settings.module.css";
+import { StatusTone } from "@/types/shared";
 
 function getConnectionBadge(view: ConnectionCardView) {
   switch (view.status) {

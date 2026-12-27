@@ -1,8 +1,8 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 
-import type { SkillsRepository } from "@/features/skills/types/skills-repository";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
+import type { SkillsRepository } from "@/features/skills/types";
 
 export interface SkillsRepositorySettingsView {
   values: Record<string, string>;

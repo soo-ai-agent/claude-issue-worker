@@ -1,7 +1,7 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 import { lineHistoryOptions } from "@/features/editor/api/line-history";
-import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
+import type { LineHistoryRange } from "@/features/editor/types";
 
 export function useGetLineHistory(
   ref: string,

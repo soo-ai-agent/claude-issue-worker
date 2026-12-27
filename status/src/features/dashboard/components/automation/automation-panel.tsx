@@ -12,8 +12,8 @@ import { ISSUES_FLOW_PATH } from "@/config/paths";
 import { DisableAutomationDialog } from "@/features/dashboard/components/automation/disable-automation-dialog";
 import { DispatchRuns } from "@/features/dashboard/components/automation/dispatch-runs";
 import { useAutomationPanel } from "@/features/dashboard/hooks/use-automation-panel";
-import { StatusTone } from "@/types/status-tone";
 import styles from "./automation-panel.module.css";
+import { StatusTone } from "@/types/shared";
 
 export function AutomationPanel() {
   const view = useAutomationPanel();

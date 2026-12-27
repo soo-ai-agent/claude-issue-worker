@@ -3,9 +3,8 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SettingsForm } from "@/features/settings/components/settings-form";
 import { useAgentSettings } from "@/features/settings/hooks/use-agent-settings";
-import { FieldKind } from "@/features/settings/types/field-kind";
-import type { SettingField } from "@/features/settings/types/setting-field";
 import { MODEL_FIELDS } from "@/features/settings/utils/model-fields";
+import { FieldKind, type SettingField } from "@/features/settings/types";
 
 const NO_AGENTS = (
   <EmptyState

@@ -1,7 +1,7 @@
 import { type PointerEvent, type RefObject, useEffect, useRef, useState } from "react";
 
 import { VIEW_HEIGHT, VIEW_WIDTH } from "@/features/brain/hooks/use-brain-graph";
-import type { Point } from "@/types/point";
+import type { Point } from "@/types/shared";
 
 const MIN_SCALE = 0.4;
 const MAX_SCALE = 6;

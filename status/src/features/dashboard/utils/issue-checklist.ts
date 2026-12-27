@@ -1,8 +1,7 @@
-import { ChecklistSource } from "@/features/dashboard/types/checklist-source";
-import type { IssueChecklist } from "@/features/dashboard/types/issue-checklist";
 import { readChecklist } from "@/features/dashboard/utils/checklist";
-import type { IssueDetail } from "@/types/issue-detail";
 import { isPersonComment } from "@/utils/comment-kind";
+import { ChecklistSource, type IssueChecklist } from "@/features/dashboard/types";
+import type { IssueDetail } from "@/types/shared";
 
 export function getIssueChecklist(detail: IssueDetail): IssueChecklist {
   const fromBody = readChecklist(detail.issue.body ?? "");

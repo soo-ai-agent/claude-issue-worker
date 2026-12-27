@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { useObjectUrl } from "@/features/tests/hooks/use-object-url";
-import type { CaptureShot } from "@/features/tests/types/capture-shot";
 import { getFrameRatio, isCutInFrame } from "@/features/tests/utils/tests";
 import styles from "./tests.module.css";
+import type { CaptureShot } from "@/features/tests/types";
 
 export function CaptureCard({
   shot,

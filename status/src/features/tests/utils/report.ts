@@ -1,5 +1,5 @@
-import type { TestReport } from "@/features/tests/types/test-report";
-import type { Comment } from "@/types/github/comment";
+import type { TestReport } from "@/features/tests/types";
+import type { Comment } from "@/types/github";
 
 export function makeTestReports(comments: Comment[]): TestReport[] {
   return comments.toReversed().map((comment): TestReport => {

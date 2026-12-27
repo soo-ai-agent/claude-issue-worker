@@ -3,7 +3,7 @@ import { redirect } from "react-router-dom";
 import { TOKEN_PATH } from "@/config/paths";
 import { api } from "@/lib/api-client";
 import { loadToken, removeToken, saveToken } from "@/lib/token";
-import type { Repository } from "@/types/github/repository";
+import type { Repository } from "@/types/github";
 
 export async function saveTokenIfValid(token: string) {
   const previousToken = loadToken();

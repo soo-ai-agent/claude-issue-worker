@@ -3,11 +3,10 @@ import { Count } from "@/features/impact/components/count";
 import { HopFiles } from "@/features/impact/components/hop-files";
 import { HopTable } from "@/features/impact/components/hop-table";
 import { UnresolvedImports } from "@/features/impact/components/unresolved-imports";
-import type { Impact } from "@/features/impact/types/impact";
-import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
 import { COVERAGE_BADGE } from "@/features/impact/utils/coverage-badge";
 import { groupByHop } from "@/features/impact/utils/impact";
 import styles from "./impact-section.module.css";
+import { type Impact, ImpactCoverage } from "@/features/impact/types";
 
 const OPEN_FILE_LIMIT = 30;
 

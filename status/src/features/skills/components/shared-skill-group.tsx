@@ -2,10 +2,10 @@ import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getSkillPath } from "@/config/paths";
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
 import type { SkillGroup } from "@/features/skills/utils/shared-skills";
-import { StatusTone } from "@/types/status-tone";
 import skillStyles from "./shared-skills.module.css";
+import type { SharedSkill } from "@/features/skills/types";
+import { StatusTone } from "@/types/shared";
 
 export function SharedSkillGroup({
   group,

@@ -1,5 +1,5 @@
-import type { SkillFileChange } from "@/features/skills/types/skill-file-change";
 import { useGetSkillChanges } from "@/features/skills/hooks/use-get-skill-changes";
+import type { SkillFileChange } from "@/features/skills/types";
 
 export type SkillChangeListView =
   | { status: "following" }

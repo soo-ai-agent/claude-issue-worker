@@ -11,10 +11,9 @@ import {
   type OntologyRecommendationView,
   useOntologyRecommendation,
 } from "@/features/skills/hooks/use-ontology-recommendation";
-import type { Recommendation } from "@/features/skills/types/recommendation";
-import type { Vocabulary } from "@/features/skills/types/vocabulary";
-import { StatusTone } from "@/types/status-tone";
 import styles from "./ontology-view.module.css";
+import type { Recommendation, Vocabulary } from "@/features/skills/types";
+import { StatusTone } from "@/types/shared";
 
 function makeApplyAction(view: OntologyRecommendationView, openConfirm: () => void) {
   if (view.buttonState === "hidden") {

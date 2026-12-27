@@ -1,5 +1,5 @@
-import type { RateRow } from "@/features/eval/types/rate-row";
 import { type Point, getRadarPoint } from "@/features/eval/utils/chart";
+import type { RateRow } from "@/features/eval/types";
 
 export const RADAR_WIDTH = 320;
 export const RADAR_CENTER: Point = { x: RADAR_WIDTH / 2, y: 128 };

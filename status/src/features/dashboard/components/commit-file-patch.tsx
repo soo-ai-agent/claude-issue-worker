@@ -1,11 +1,10 @@
 import { SelectableCode } from "@/features/dashboard/components/selectable-code";
 import { readPatchRows } from "@/features/dashboard/utils/code-request";
 import { hasNoChangedLines } from "@/features/dashboard/utils/commits";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { Commit } from "@/types/github/commit";
-import type { CommitFile } from "@/types/github/commit-file";
 import type { LineRange } from "@/utils/line-range";
 import styles from "@/features/dashboard/components/commit-page.module.css";
+import type { IssueDetail } from "@/types/shared";
+import type { Commit, CommitFile } from "@/types/github";
 
 export interface CommitFilePatchProps {
   detail: IssueDetail;

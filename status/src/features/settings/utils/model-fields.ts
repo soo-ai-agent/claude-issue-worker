@@ -1,5 +1,4 @@
-import { FieldKind } from "@/features/settings/types/field-kind";
-import type { SettingField } from "@/features/settings/types/setting-field";
+import { FieldKind, type SettingField } from "@/features/settings/types";
 
 const MODELS: [string, string][] = [
   ["opus", "Opus — 가장 꼼꼼해요 (느리고 비싸요)"],

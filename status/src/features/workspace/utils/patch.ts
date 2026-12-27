@@ -1,4 +1,4 @@
-import type { ChangedFile } from "@/types/changed-file";
+import type { ChangedFile } from "@/types/shared";
 
 export interface PatchLine {
   id: number;

@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
 import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
-import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
-import type { SkillPullState } from "@/features/skills/types/skill-pull-state";
 import { checkNewSkillName } from "@/features/skills/utils/shared-skills";
 import { makeCreateChange } from "@/features/skills/utils/skill-settings";
+import type { SkillsUnavailableView, SkillPullState } from "@/features/skills/types";
 
 const DEFAULT_GROUP = "common";
 

@@ -1,9 +1,5 @@
-import { Criterion } from "@/features/eval/types/criterion";
-import { Grade } from "@/features/eval/types/grade";
-import { KpiKey } from "@/features/eval/types/kpi-key";
-import { MetricUnit } from "@/features/eval/types/metric-unit";
-import { Signal } from "@/features/eval/types/signal";
-import type { NewIssue } from "@/types/new-issue";
+import { Criterion, Grade, KpiKey, MetricUnit, Signal } from "@/features/eval/types";
+import type { NewIssue } from "@/types/shared";
 
 export const CRITERION_LABELS: Record<Criterion, string> = {
   [Criterion.DETECT]: "결함 탐지",

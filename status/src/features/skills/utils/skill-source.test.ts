@@ -10,8 +10,7 @@ import {
   makeVersionChoices,
   getVersionKind,
 } from "./skill-source";
-import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
-import { VersionKind } from "@/features/skills/types/version-kind";
+import { type RepoCandidate, VersionKind } from "@/features/skills/types";
 
 const SHA = "f21d7ef0123456789abcdef0123456789abcdef0";
 

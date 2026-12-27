@@ -16,9 +16,8 @@ import {
   pickSkillsInGroups,
   makeSkillTemplate,
 } from "./shared-skills";
-import { SkillAction } from "@/features/skills/types/skill-action";
-import { SkillSource } from "@/features/skills/types/skill-source";
-import type { SkillRow } from "@/features/skills/types/skill-row";
+import { SkillAction, SkillSource, type SkillRow } from "@/features/skills/types";
+
 test("스킬 저장소는 빈 값이나 owner/name 만 받고, 버전은 경로를 벗어나는 글자를 받지 않는다", () => {
   expect(["", "soo-ai-agent/agent-skills", "a/b.c_d"].map(checkSkillsRepository)).toEqual([
     null,

@@ -8,9 +8,9 @@ import { Section } from "@/components/ui/section";
 import { EngineLabel } from "@/config/engine";
 import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { useIssueEditForm } from "@/features/dashboard/hooks/use-issue-edit-form";
-import type { Issue } from "@/types/github/issue";
 import styles from "@/components/ui/form.module.css";
 import noteStyles from "./issue-edit.module.css";
+import type { Issue } from "@/types/github";
 
 export function IssueEditForm({ issue }: { issue: Issue }) {
   const form = useIssueEditForm(issue);

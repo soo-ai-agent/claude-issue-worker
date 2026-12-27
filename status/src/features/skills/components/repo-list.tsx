@@ -1,8 +1,8 @@
 import { type KeyboardEvent, type RefCallback, useRef } from "react";
 
 import { RepoRow } from "@/features/skills/components/repo-row";
-import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
 import styles from "./source-picker.module.css";
+import type { RankedCandidate } from "@/features/skills/types";
 
 interface RepoListProps {
   rows: RankedCandidate[];

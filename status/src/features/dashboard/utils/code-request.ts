@@ -1,6 +1,6 @@
-import type { Comment } from "@/types/github/comment";
 import { getDiffLineKind } from "@/utils/diff-lines";
 import type { LineRange } from "@/utils/line-range";
+import type { Comment } from "@/types/github";
 
 // 엔진의 일꾼 지시문이 이 글자를 그대로 찾는다.
 export const CODE_REQUEST_TITLE = "✏️ 코드 수정 요청";

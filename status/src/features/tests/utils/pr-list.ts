@@ -1,5 +1,5 @@
-import type { TestRow } from "@/features/tests/types/test-row";
-import type { Comment } from "@/types/github/comment";
+import type { TestRow } from "@/features/tests/types";
+import type { Comment } from "@/types/github";
 
 export function getTestedPrs(rows: TestRow[]): number[] {
   const prs = rows.map((row) => row.pr).filter((pr) => pr !== null);

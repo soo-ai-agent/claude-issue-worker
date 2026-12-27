@@ -3,14 +3,16 @@ import { CodeRequestForm } from "@/features/dashboard/components/code-request-fo
 import { getSentCodeRequests } from "@/features/dashboard/utils/code-request";
 import { findReviewedSha, findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
 import { FileBrowser } from "@/features/editor/components/files/file-browser";
-import type { CodeRequestSlot } from "@/features/editor/types/code-request-slot";
-import type { FileTreeSlot } from "@/features/editor/types/file-tree-slot";
-import type { FilesParts } from "@/features/editor/types/files-parts";
-import type { ImpactSlot } from "@/features/editor/types/impact-slot";
 import { BorrowedImpact } from "@/features/impact/components/borrowed-impact";
 import { FileImpact } from "@/features/impact/components/file-impact";
 import { EntryTree } from "@/features/workspace/components/entry-tree";
 import { getRangeParam } from "@/utils/line-range";
+import type {
+  CodeRequestSlot,
+  FileTreeSlot,
+  FilesParts,
+  ImpactSlot,
+} from "@/features/editor/types";
 
 function renderTree(slot: FileTreeSlot) {
   return <EntryTree {...slot} />;

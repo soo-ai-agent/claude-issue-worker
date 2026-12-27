@@ -1,9 +1,9 @@
 import { useId } from "react";
 
-import type { SkillNode } from "@/features/skills/types/skill-node";
 import type { OntologyDot, OntologyDrawing } from "@/features/skills/utils/ontology-drawing";
 import { EdgeKind, NodeKind } from "@/features/skills/utils/ontology-graph";
 import styles from "./ontology-graph.module.css";
+import type { SkillNode } from "@/features/skills/types";
 
 const SKILL_HIT_RADIUS = 10;
 

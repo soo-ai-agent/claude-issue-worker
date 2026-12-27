@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import type { RunChange } from "@/features/logs/types/run-change";
 import { boardOptions } from "@/lib/github/board";
 import { logRunsOptions } from "@/lib/github/logs";
 import { cancelRun, rerunRun } from "@/lib/github/run";
+import type { RunChange } from "@/features/logs/types";
 
 export interface ChangeRun {
   isRerunning: boolean;

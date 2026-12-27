@@ -1,6 +1,3 @@
-import type { Capture } from "@/features/tests/types/capture";
-import type { CaptureGroup } from "@/features/tests/types/capture-group";
-import type { CaptureShot } from "@/features/tests/types/capture-shot";
 import {
   CaptureKind,
   type TestStep,
@@ -8,6 +5,7 @@ import {
   findCaptureTitle,
   findCaptureStep,
 } from "@/features/tests/utils/tests";
+import type { Capture, CaptureGroup, CaptureShot } from "@/features/tests/types";
 
 const KIND_TITLE: Record<CaptureKind, string> = {
   [CaptureKind.WEB]: "웹 화면",

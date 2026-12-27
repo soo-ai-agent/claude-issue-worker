@@ -4,8 +4,8 @@ import { api } from "@/lib/api-client";
 import { fetchTextFile } from "@/lib/github/contents";
 import { fetchRepository } from "@/lib/github/repository";
 import { fetchSkillText, isEmptyRepositoryError } from "@/features/skills/api/shared-skills";
-import type { OntologyInputs } from "@/features/skills/types/ontology-inputs";
-import type { ProjectSignals } from "@/features/skills/types/project-signals";
+import type { OntologyInputs, ProjectSignals } from "@/features/skills/types";
+
 const ontologyQueryKeys = {
   ontology: (repo: string, ref: string) => ["shared-skills", repo, "ontology", ref] as const,
 };

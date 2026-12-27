@@ -6,7 +6,7 @@ import {
   isSameTestPaths,
   makeTestPaths,
 } from "@/features/tests/utils/test-paths";
-import type { RepoSurvey } from "@/types/repo-survey";
+import type { RepoSurvey } from "@/types/shared";
 
 export interface TesterValues {
   CLAUDE_TEST_COMMAND: string;

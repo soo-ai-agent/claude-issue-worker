@@ -13,8 +13,8 @@ import {
 } from "@/features/tests/utils/quick-setup";
 import { type SetupAdvice, makeSetupAdvice } from "@/features/tests/utils/tester-setup";
 import { isTesterWorking } from "@/features/tests/utils/tester-status";
-import type { QuickSetupForm } from "@/types/quick-setup-form";
 import styles from "./quick-setup.module.css";
+import type { QuickSetupForm } from "@/types/shared";
 
 function makeProjectNote(advice: SetupAdvice, isReadFailed: boolean) {
   if (advice.project === null) {

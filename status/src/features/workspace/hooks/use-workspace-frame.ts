@@ -1,5 +1,5 @@
 import { useGetWorkspaces } from "@/features/workspace/hooks/use-get-workspaces";
-import type { Workspace } from "@/types/workspace";
+import type { Workspace } from "@/types/shared";
 
 export type WorkspaceFrameView =
   | { status: "pending" }

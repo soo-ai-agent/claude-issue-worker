@@ -1,6 +1,6 @@
 import { REPOSITORY } from "@/config/dashboard";
-import type { TurnCommit } from "@/types/turn-commit";
 import styles from "./turn-item.module.css";
+import type { TurnCommit } from "@/types/shared";
 
 export function TurnCommits({ commits }: { commits: TurnCommit[] }) {
   return (

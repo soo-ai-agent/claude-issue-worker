@@ -5,7 +5,7 @@ import { draftThreadOptions } from "@/features/dashboard/api/draft-threads";
 import { useGetWorkspaceRuns } from "@/features/dashboard/hooks/use-get-workspace-runs";
 import { isAnsweringDraft } from "@/features/dashboard/utils/draft-run";
 import type { workspaceQueryKeys } from "@/lib/github/workspace";
-import type { Thread } from "@/types/thread";
+import type { Thread } from "@/types/shared";
 
 type DraftThreadQuery = Query<
   Thread | null,

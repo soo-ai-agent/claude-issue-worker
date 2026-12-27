@@ -1,6 +1,6 @@
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useTokenPermissionBadge } from "@/features/token/hooks/use-token-permission-badge";
-import { StatusTone } from "@/types/status-tone";
+import { StatusTone } from "@/types/shared";
 
 export function TokenPermissionBadge() {
   const view = useTokenPermissionBadge();

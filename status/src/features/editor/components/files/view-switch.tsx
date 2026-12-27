@@ -1,8 +1,7 @@
 import { Button } from "@/components/ui/button";
 import type { FileAddress } from "@/features/editor/hooks/use-file-address";
-import { CodeView } from "@/features/editor/types/code-view";
-import type { OpenFile } from "@/features/editor/types/open-file";
 import styles from "./files.module.css";
+import { CodeView, type OpenFile } from "@/features/editor/types";
 
 const VIEW_LABEL: Record<CodeView, string> = {
   [CodeView.CODE]: "코드",

@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getLastTurnTime } from "@/features/workspace/utils/threads";
-import type { Thread } from "@/types/thread";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./workspace-chat.module.css";
+import type { Thread } from "@/types/shared";
 
 interface ThreadListProps {
   threads: Thread[];

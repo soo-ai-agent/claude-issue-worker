@@ -1,5 +1,5 @@
-import type { SourceOption } from "@/features/eval/types/source-option";
 import styles from "./eval-board.module.css";
+import type { SourceOption } from "@/features/eval/types";
 
 interface SourcePickerProps {
   label: string;

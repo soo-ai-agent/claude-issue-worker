@@ -1,5 +1,5 @@
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import type { Issue } from "@/types/github/issue";
+import type { Issue } from "@/types/github";
 
 export type IssueEditView = { status: "pending" } | { status: "success"; issue: Issue };
 

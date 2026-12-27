@@ -4,12 +4,10 @@ import { getRunUrl } from "@/config/dashboard";
 import { useGetJobUrl } from "@/features/workspace/hooks/use-get-job-url";
 import { FullLogDetails } from "@/features/workspace/components/full-log-details";
 import { TurnCommits } from "@/features/workspace/components/turn-commits";
-import type { Turn } from "@/types/turn";
-import { TurnState } from "@/types/turn-state";
 import { makeTurnMarkdown } from "@/features/workspace/utils/workspace";
-import { StatusTone } from "@/types/status-tone";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./turn-item.module.css";
+import { type Turn, TurnState, StatusTone } from "@/types/shared";
 
 interface StateView {
   tone: StatusTone;

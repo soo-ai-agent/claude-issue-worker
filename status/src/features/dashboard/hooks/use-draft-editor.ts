@@ -1,11 +1,10 @@
 import { useState } from "react";
 
 import { useFileDraft } from "@/features/dashboard/hooks/use-file-draft";
-import { BodyMode } from "@/features/dashboard/types/body-mode";
-import type { DraftEditorView } from "@/features/dashboard/types/draft-editor-view";
 import { readChecklist } from "@/features/dashboard/utils/checklist";
 import { findLastDraft } from "@/features/dashboard/utils/issue-draft";
-import type { Turn } from "@/types/turn";
+import { BodyMode, type DraftEditorView } from "@/features/dashboard/types";
+import type { Turn } from "@/types/shared";
 
 export function useDraftEditor(threadId: string, turns: Turn[], isBusy: boolean): DraftEditorView {
   const [title, setTitle] = useState("");

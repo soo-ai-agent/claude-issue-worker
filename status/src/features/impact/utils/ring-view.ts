@@ -1,5 +1,4 @@
-import type { RingDot } from "@/features/impact/types/ring-dot";
-import type { SpreadFile } from "@/features/impact/types/spread-file";
+import type { RingDot, SpreadFile } from "@/features/impact/types";
 
 const MAX_LISTED_FILES = 200;
 

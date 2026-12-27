@@ -1,7 +1,5 @@
 import { expect, test } from "vitest";
 
-import { MetricUnit } from "@/features/eval/types/metric-unit";
-
 import {
   makeChangeText,
   makeDeltaText,
@@ -9,6 +7,7 @@ import {
   makePercentText,
   makeValueText,
 } from "./eval";
+import { MetricUnit } from "@/features/eval/types";
 
 test("점수와 변화를 %, %p 로 적는다", () => {
   expect(makePercentText(0.934)).toBe("93%");

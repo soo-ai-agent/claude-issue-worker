@@ -1,14 +1,5 @@
 import { expect, test } from "vitest";
 
-import { Stage } from "@/features/dashboard/types/stage";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { Progress } from "@/features/dashboard/types/progress";
-import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
-import { TimeUnit } from "@/features/dashboard/types/time-unit";
-import { Actor } from "@/features/dashboard/types/actor";
-import type { Issue } from "@/types/github/issue";
-import type { PullRequest } from "@/types/github/pull-request";
-
 import {
   getColumnStart,
   getDefaultUnit,
@@ -16,6 +7,15 @@ import {
   groupNearEvents,
   makeTimelineLanes,
 } from "./timeline-chart";
+import {
+  Stage,
+  type IssueCard,
+  Progress,
+  type TimelineEvent,
+  TimeUnit,
+  Actor,
+} from "@/features/dashboard/types";
+import type { Issue, PullRequest } from "@/types/github";
 
 function event(at: string, numberText: string): TimelineEvent {
   return { time: at, numberText, actor: Actor.WORKER, text: "", url: "" };

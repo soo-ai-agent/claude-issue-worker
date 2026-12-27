@@ -2,9 +2,9 @@ import { useId } from "react";
 
 import { SettingInput } from "@/features/settings/components/setting-input";
 import { SettingNotes } from "@/features/settings/components/setting-notes";
-import { FieldKind } from "@/features/settings/types/field-kind";
 import type { SettingRow } from "@/features/settings/utils/setting-row";
 import styles from "./settings-form.module.css";
+import { FieldKind } from "@/features/settings/types";
 
 interface SettingFieldRowProps {
   row: SettingRow;

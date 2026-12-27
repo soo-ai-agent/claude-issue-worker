@@ -2,8 +2,6 @@ import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView, type ViewUpdate } from "@codemirror/view";
 import { type KeyboardEvent, type RefObject, useEffect, useId, useRef, useState } from "react";
 
-import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
-import type { LineHistoryView } from "@/features/editor/types/line-history-view";
 import {
   hasUserEdit,
   makeBaseExtensions,
@@ -23,6 +21,7 @@ import {
   isSameRange,
 } from "@/features/editor/utils/selection";
 import type { LineRange } from "@/utils/line-range";
+import type { LineHistoryRange, LineHistoryView } from "@/features/editor/types";
 
 // CodeMirror 가 Esc 뒤에 Tab 을 잡지 않는 시간과 같아야 한다
 const LEAVE_MS = 2000;

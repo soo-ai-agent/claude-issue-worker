@@ -1,8 +1,6 @@
-import { CellChange } from "@/features/eval/types/cell-change";
-import { ColumnKind } from "@/features/eval/types/column-kind";
-import type { MatrixCell } from "@/features/eval/types/matrix-cell";
 import { makeCellText, makeCellTitle } from "@/features/eval/utils/cell";
 import styles from "./case-matrix.module.css";
+import { CellChange, ColumnKind, type MatrixCell } from "@/features/eval/types";
 
 const CHANGE_MARKS: Record<CellChange, string> = {
   [CellChange.REGRESSED]: "▼",

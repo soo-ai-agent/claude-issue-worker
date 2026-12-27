@@ -7,11 +7,10 @@ import { CommentList } from "@/features/dashboard/components/comment-list";
 import { CheckTable } from "@/features/dashboard/components/issue/check-table";
 import { MergeButton } from "@/features/dashboard/components/issue/merge-button";
 import { useIssuePullRequest } from "@/features/dashboard/hooks/use-issue-pull-request";
-import { PullRequestPhase } from "@/features/dashboard/types/pull-request-phase";
-import type { IssueDetail } from "@/types/issue-detail";
-import { StatusTone } from "@/types/status-tone";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./issue-pull-request.module.css";
+import { PullRequestPhase } from "@/features/dashboard/types";
+import { type IssueDetail, StatusTone } from "@/types/shared";
 
 interface EmptyText {
   title: string;

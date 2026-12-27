@@ -1,8 +1,8 @@
 import { type JSX, memo } from "react";
 
-import type { LogLine } from "@/features/logs/types/log-line";
 import { URL_LINE_PATTERN, getLineKind } from "@/features/logs/utils/sections";
 import styles from "@/features/logs/components/logs.module.css";
+import type { LogLine } from "@/features/logs/types";
 
 interface LogLineRowProps {
   line: LogLine;

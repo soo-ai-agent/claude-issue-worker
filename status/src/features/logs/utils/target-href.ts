@@ -1,7 +1,11 @@
 import { REPOSITORY } from "@/config/dashboard";
 import { getIssuePath, getWorkspacePath } from "@/config/paths";
-import type { LogRowTarget } from "@/features/logs/types/log-row-target";
-import type { TargetHref } from "@/features/logs/types/target-href";
+import type { LogRowTarget } from "@/features/logs/types";
+
+export interface TargetHref {
+  inApp: boolean;
+  to: string;
+}
 
 export function getTargetHref(target: LogRowTarget): TargetHref {
   if (target.kind === "workspace") {

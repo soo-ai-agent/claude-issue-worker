@@ -1,12 +1,13 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
-import type { CombinedStatus } from "@/features/dashboard/types/combined-status";
-import type { CommitStatus } from "@/features/dashboard/types/commit-status";
-import type { Merge } from "@/features/dashboard/types/merge";
 import { api } from "@/lib/api-client";
-import type { CheckRun } from "@/types/github/check-run";
-import type { CheckRunList } from "@/types/github/check-run-list";
+import type { CommitStatus, Merge } from "@/features/dashboard/types";
+import type { CheckRun, CheckRunList } from "@/types/github";
+
+export interface CombinedStatus {
+  statuses: CommitStatus[];
+}
 
 const pullRequestQueryKeys = {
   checks: (sha: string) => ["checks", sha] as const,

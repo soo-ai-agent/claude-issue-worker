@@ -1,11 +1,9 @@
 import { Link } from "react-router-dom";
 
 import { getIssuePath } from "@/config/paths";
-import { Stage } from "@/features/dashboard/types/stage";
-import type { IssueCard as IssueCardData } from "@/features/dashboard/types/issue-card";
-import { Progress } from "@/features/dashboard/types/progress";
 import { makeStageSentence } from "@/features/dashboard/utils/stage";
 import styles from "./issue-card.module.css";
+import { Stage, type IssueCard as IssueCardData, Progress } from "@/features/dashboard/types";
 
 const FLAG_TEXT: Partial<Record<Progress, string>> = {
   [Progress.NEEDS_PERSON]: "사람 확인",

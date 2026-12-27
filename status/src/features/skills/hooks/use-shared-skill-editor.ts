@@ -1,11 +1,10 @@
 import { useState } from "react";
 
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
 import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
 import { useGetSkillText } from "@/features/skills/hooks/use-get-skill-text";
-import type { SkillPullState } from "@/features/skills/types/skill-pull-state";
 import { makeUpdateChange } from "@/features/skills/utils/skill-settings";
 import { joinSkillText, splitSkillText } from "@/features/skills/utils/skill-text";
+import type { SharedSkill, SkillPullState } from "@/features/skills/types";
 
 export interface SharedSkillEditorData {
   status: "success";

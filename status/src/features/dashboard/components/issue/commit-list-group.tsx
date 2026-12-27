@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 
 import { CommitListEntry } from "@/features/dashboard/components/issue/commit-list-entry";
-import type { CommitGroupView } from "@/features/dashboard/types/commit-group-view";
+import type { CommitGroupView } from "@/features/dashboard/types";
 
 export interface CommitListGroupProps {
   issueNumber: number;

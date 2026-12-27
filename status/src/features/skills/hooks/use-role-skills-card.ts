@@ -2,9 +2,8 @@ import { useState } from "react";
 
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { splitNames, makeRoleSelections } from "@/features/skills/utils/shared-skills";
-import type { RoleSelection } from "@/features/skills/types/role-selection";
-import type { SkillRow } from "@/features/skills/types/skill-row";
 import { makeChangedRoleSettings } from "@/features/skills/utils/skill-settings";
+import type { RoleSelection, SkillRow } from "@/features/skills/types";
 
 export interface RoleSkillsCardView {
   roles: RoleSelection[];

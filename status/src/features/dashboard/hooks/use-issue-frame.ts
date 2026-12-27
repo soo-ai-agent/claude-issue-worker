@@ -1,11 +1,10 @@
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import { Stage } from "@/features/dashboard/types/stage";
-import type { StageState } from "@/features/dashboard/types/stage-state";
 import { type PersonGuideWithReason, findGuideWithReason } from "@/features/dashboard/utils/person";
 import { getDetailStage, makeStageSentence } from "@/features/dashboard/utils/stage";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { PullRequest } from "@/types/github/pull-request";
+import { Stage, type StageState } from "@/features/dashboard/types";
+import type { IssueDetail } from "@/types/shared";
+import type { PullRequest } from "@/types/github";
 
 export type IssueFrameView =
   | { status: "pending" }

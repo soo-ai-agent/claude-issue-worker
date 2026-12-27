@@ -3,11 +3,15 @@ import { useEffect, useState } from "react";
 import { getRunUrl } from "@/config/dashboard";
 import { useGetComment } from "@/features/dashboard/hooks/use-get-comment";
 import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
-import type { ActivityLineView } from "@/features/dashboard/types/activity-line-view";
 import { removeActivityMarkdown } from "@/features/dashboard/utils/activity-line";
 import { getActivityLines, findActivityMark } from "@/features/dashboard/utils/work-rounds";
-import type { Comment } from "@/types/github/comment";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { Comment, WorkflowRun } from "@/types/github";
+
+export interface ActivityLineView {
+  lineNumber: number;
+  text: string;
+  kind: string | null;
+}
 
 export interface LiveActivityView {
   latestComment: Comment | null;

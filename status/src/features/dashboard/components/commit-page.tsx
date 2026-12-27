@@ -7,9 +7,14 @@ import { CommitFileCard } from "@/features/dashboard/components/commit-file-card
 import { CommitNeighborLink } from "@/features/dashboard/components/commit-neighbor-link";
 import { CommitPageHeader } from "@/features/dashboard/components/commit-page-header";
 import { useCommitPage } from "@/features/dashboard/hooks/use-commit-page";
-import type { PickedLines } from "@/features/dashboard/types/picked-lines";
-import type { LineRange } from "@/utils/line-range";
 import styles from "./commit-page.module.css";
+import type { LineRange } from "@/utils/line-range";
+
+export interface PickedLines {
+  sha: string;
+  filename: string;
+  range: LineRange;
+}
 
 export function CommitPage({ issueNumber, sha }: { issueNumber: number; sha: string }) {
   const view = useCommitPage(issueNumber, sha);

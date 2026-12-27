@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 
-import type { SentRequest } from "@/features/editor/types/sent-request";
 import { getCodePath } from "@/features/editor/utils/code-path";
 import { getRangeLabel } from "@/utils/line-range";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./files.module.css";
+import type { SentRequest } from "@/features/editor/types";
 
 export function SentRequests({
   branch,

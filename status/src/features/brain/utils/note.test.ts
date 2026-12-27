@@ -1,9 +1,7 @@
 import { expect, test } from "vitest";
 
-import { CalloutTone } from "@/features/brain/types/callout-tone";
-import { LinkPartKind } from "@/features/brain/types/link-part-kind";
-
 import { parseCallout, parseNote, splitWikilinks } from "./note";
+import { CalloutTone, LinkPartKind } from "@/features/brain/types";
 
 const TEXT = [
   "---",

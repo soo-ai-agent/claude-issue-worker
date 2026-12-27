@@ -2,8 +2,8 @@ import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/r
 
 import { boardOptions } from "@/lib/github/board";
 import { closeIssue, issueDetailOptions, updateIssue } from "@/lib/github/issue";
-import type { IssueChange } from "@/types/issue-change";
-import type { Issue } from "@/types/github/issue";
+import type { IssueChange } from "@/types/shared";
+import type { Issue } from "@/types/github";
 
 export interface ChangeIssue {
   update: UseMutationResult<Issue, Error, IssueChange>;

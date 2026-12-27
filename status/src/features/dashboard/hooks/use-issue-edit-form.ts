@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { getIssuePath } from "@/config/paths";
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
-import type { Issue } from "@/types/github/issue";
+import type { Issue } from "@/types/github";
 
 export interface IssueEditForm {
   title: string;

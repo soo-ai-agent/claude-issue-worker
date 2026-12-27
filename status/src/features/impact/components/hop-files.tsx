@@ -1,6 +1,6 @@
 import { Count } from "@/features/impact/components/count";
-import type { ImpactGroup } from "@/features/impact/types/impact-group";
 import styles from "./impact-section.module.css";
+import type { ImpactGroup } from "@/features/impact/types";
 
 export function HopFiles({ group, isOpen }: { group: ImpactGroup; isOpen: boolean }) {
   const isCut = group.files.length < group.hop.files;

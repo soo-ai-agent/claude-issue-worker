@@ -1,9 +1,7 @@
 import { expect, test } from "vitest";
 
-import { CellChange } from "@/features/eval/types/cell-change";
-import { ColumnKind } from "@/features/eval/types/column-kind";
-
 import { makeCellDetailText, makeCellText, makeCellTitle } from "./cell";
+import { CellChange, ColumnKind } from "@/features/eval/types";
 
 const GATE = { kind: ColumnKind.GATE, name: "detect-bug", criterion: "detect" };
 const AXIS = { kind: ColumnKind.AXIS, name: "detect", criterion: "detect" };

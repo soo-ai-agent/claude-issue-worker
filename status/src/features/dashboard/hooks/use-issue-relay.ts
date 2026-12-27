@@ -1,14 +1,13 @@
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import { useGetLogs } from "@/features/dashboard/hooks/use-get-logs";
-import type { LogFinder } from "@/features/dashboard/types/log-finder";
-import type { RelayCardView } from "@/features/dashboard/types/relay-card-view";
-import type { RelayRoundView } from "@/features/dashboard/types/relay-round-view";
 import {
   type RelayCard,
   makeRelayRounds,
   makeRelaySource,
   findCardRun,
 } from "@/features/dashboard/utils/relay";
+import type { LogFinder, RelayCardView, RelayRoundView } from "@/features/dashboard/types";
+
 export type IssueRelayView =
   { status: "pending" } | { status: "success"; isClosed: boolean; rounds: RelayRoundView[] };
 

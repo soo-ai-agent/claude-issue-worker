@@ -3,9 +3,9 @@ import noticeStyles from "@/components/query/query-notice.module.css";
 import { Button } from "@/components/ui/button";
 import { StopRunButton } from "@/features/workspace/components/workspace-chat/stop-run-button";
 import { useChatComposer } from "@/features/workspace/hooks/use-chat-composer";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import type { Workspace } from "@/types/workspace";
 import styles from "./workspace-chat.module.css";
+import type { WorkflowRun } from "@/types/github";
+import type { Workspace } from "@/types/shared";
 
 interface ChatComposerProps {
   workspace: Workspace;

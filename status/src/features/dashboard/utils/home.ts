@@ -1,8 +1,6 @@
-import { Stage } from "@/features/dashboard/types/stage";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { Progress } from "@/features/dashboard/types/progress";
 import { MODULE_TEXT } from "@/features/dashboard/utils/stage";
-import { StatusTone } from "@/types/status-tone";
+import { Stage, type IssueCard, Progress } from "@/features/dashboard/types";
+import { StatusTone } from "@/types/shared";
 
 export interface HomeHeadline {
   tone: StatusTone;

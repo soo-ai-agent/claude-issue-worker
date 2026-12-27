@@ -8,14 +8,13 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
 import { LOGS_PATH } from "@/config/paths";
 import { useLogViewer } from "@/features/logs/hooks/use-log-viewer";
-import type { ClaudeLogBody } from "@/features/logs/types/claude-log-body";
-import { LogViewKind } from "@/features/logs/types/log-view-kind";
 import { getRoleName } from "@/features/logs/utils/role-name";
 import styles from "@/features/logs/components/logs.module.css";
 import { ClaudeLog } from "./claude-log";
 import { LogMetaLine } from "./log-meta-line";
 import { LogSummaryCard } from "./log-summary-card";
 import { RunLog } from "./run-log";
+import { type ClaudeLogBody, LogViewKind } from "@/features/logs/types";
 
 interface LogViewerProps {
   role: string;

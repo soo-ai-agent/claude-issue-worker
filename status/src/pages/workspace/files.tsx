@@ -1,7 +1,7 @@
 import { useOutletContext } from "react-router-dom";
 
 import { WorkspaceFiles } from "@/features/workspace/components/workspace-files/workspace-files";
-import type { Workspace } from "@/types/workspace";
+import type { Workspace } from "@/types/shared";
 
 export function WorkspaceFilesRoute() {
   const workspace = useOutletContext<Workspace>();

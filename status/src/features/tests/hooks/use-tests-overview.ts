@@ -1,6 +1,6 @@
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
-import type { TestsSummary } from "@/features/tests/types/tests-summary";
 import { makeTestsSummary } from "@/features/tests/utils/tests-summary";
+import type { TestsSummary } from "@/features/tests/types";
 
 export type TestsOverviewView =
   | { status: "pending" }

@@ -1,12 +1,12 @@
 import { getRunUrl } from "@/config/dashboard";
 import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
-import type { DraftTurnRow } from "@/features/dashboard/types/draft-turn-row";
 import {
   removeDraftFromReply,
   findDraftInReply,
   removeCurrentDraft,
 } from "@/features/dashboard/utils/issue-draft";
-import { TurnState } from "@/types/turn-state";
+import type { DraftTurnRow } from "@/features/dashboard/types";
+import { TurnState } from "@/types/shared";
 
 export interface TurnMessagesView {
   prompt: string;

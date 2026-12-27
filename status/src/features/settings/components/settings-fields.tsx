@@ -4,9 +4,9 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { SettingFieldRow } from "@/features/settings/components/setting-field-row";
 import { useSettingsFields } from "@/features/settings/hooks/use-settings-fields";
-import type { SettingField } from "@/features/settings/types/setting-field";
-import type { QuickSetupForm } from "@/types/quick-setup-form";
 import styles from "./settings-form.module.css";
+import type { SettingField } from "@/features/settings/types";
+import type { QuickSetupForm } from "@/types/shared";
 
 function makeStatusText(changedCount: number, isSaved: boolean): string {
   if (changedCount > 0) {

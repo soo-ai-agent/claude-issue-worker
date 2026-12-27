@@ -2,14 +2,13 @@ import { Link } from "react-router-dom";
 
 import { NoValue } from "@/components/ui/no-value";
 import { IssueLink } from "@/features/logs/components/issue-link";
-import type { LogListItem } from "@/features/logs/types/log-list-item";
-import type { LogRowTarget } from "@/features/logs/types/log-row-target";
 import { getTargetLabel } from "@/features/logs/utils/log-target";
 import { getTargetHref } from "@/features/logs/utils/target-href";
 import own from "@/features/logs/components/logs.module.css";
 import list from "./log-list.module.css";
 import { LogPeriodicIssues } from "./log-periodic-issues";
 import { LogTargetOpenLink } from "./log-target-open-link";
+import type { LogListItem, LogRowTarget } from "@/features/logs/types";
 
 export function LogTargetCell({ item }: { item: LogListItem }) {
   const target = item.row.target;

@@ -1,7 +1,5 @@
-import type { BrainGraph } from "@/features/brain/types/brain-graph";
-import type { BrainNote } from "@/features/brain/types/brain-note";
-import type { GraphNode } from "@/features/brain/types/graph-node";
-import type { GraphEdge } from "@/types/graph-edge";
+import type { BrainGraph, BrainNote, GraphNode } from "@/features/brain/types";
+import type { GraphEdge } from "@/types/shared";
 
 const GHOST_PREFIX = "ghost:";
 

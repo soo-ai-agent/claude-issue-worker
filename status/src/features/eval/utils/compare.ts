@@ -1,23 +1,25 @@
-import { CaseFilter } from "@/features/eval/types/case-filter";
-import { CellChange } from "@/features/eval/types/cell-change";
-import { ColumnKind } from "@/features/eval/types/column-kind";
-import { Criterion } from "@/features/eval/types/criterion";
-import { Grade } from "@/features/eval/types/grade";
-import { KpiKey } from "@/features/eval/types/kpi-key";
-import { MetricUnit } from "@/features/eval/types/metric-unit";
-import { Signal } from "@/features/eval/types/signal";
-import type { CaseDiff } from "@/features/eval/types/case-diff";
-import type { CriterionScores } from "@/features/eval/types/criterion-scores";
-import type { EvalCase } from "@/features/eval/types/eval-case";
-import type { EvalGrader } from "@/features/eval/types/eval-grader";
-import type { EvalPoint } from "@/features/eval/types/eval-point";
-import type { EvalSummary } from "@/features/eval/types/eval-summary";
-import type { Kpi } from "@/features/eval/types/kpi";
-import type { MatrixCell } from "@/features/eval/types/matrix-cell";
-import type { MatrixColumn } from "@/features/eval/types/matrix-column";
-import type { RateRow } from "@/features/eval/types/rate-row";
-import type { Hotspot } from "@/features/eval/types/hotspot";
 import { isRatio } from "@/features/eval/utils/eval";
+import {
+  CaseFilter,
+  CellChange,
+  ColumnKind,
+  Criterion,
+  Grade,
+  KpiKey,
+  MetricUnit,
+  Signal,
+  type CaseDiff,
+  type CriterionScores,
+  type EvalCase,
+  type EvalGrader,
+  type EvalPoint,
+  type EvalSummary,
+  type Kpi,
+  type MatrixCell,
+  type MatrixColumn,
+  type RateRow,
+  type Hotspot,
+} from "@/features/eval/types";
 
 export const CRITERIA: Criterion[] = [
   Criterion.DETECT,

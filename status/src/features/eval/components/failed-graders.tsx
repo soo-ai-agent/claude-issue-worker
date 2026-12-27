@@ -1,9 +1,8 @@
 import { GraderReason } from "@/features/eval/components/grader-reason";
-import type { CaseDiff } from "@/features/eval/types/case-diff";
-import { ColumnKind } from "@/features/eval/types/column-kind";
 import { getFailedGraders } from "@/features/eval/utils/case-detail";
 import { makeCellText } from "@/features/eval/utils/cell";
 import styles from "./case-drawer.module.css";
+import { type CaseDiff, ColumnKind } from "@/features/eval/types";
 
 export function FailedGraders({ diff }: { diff: CaseDiff }) {
   const failed = getFailedGraders(diff);

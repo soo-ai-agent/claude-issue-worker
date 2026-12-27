@@ -1,8 +1,10 @@
-import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
-import type { ImpactHop } from "@/features/impact/types/impact-hop";
-import type { ImportGraph } from "@/features/impact/types/import-graph";
-import type { Spread } from "@/features/impact/types/spread";
-import type { SpreadFile } from "@/features/impact/types/spread-file";
+import {
+  ImpactCoverage,
+  type ImpactHop,
+  type ImportGraph,
+  type Spread,
+  type SpreadFile,
+} from "@/features/impact/types";
 
 type Json = Record<string, unknown>;
 

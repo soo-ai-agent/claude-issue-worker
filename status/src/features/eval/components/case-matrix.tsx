@@ -2,10 +2,9 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import { Button } from "@/components/ui/button";
 import { CaseMatrixRow } from "@/features/eval/components/case-matrix-row";
 import { useCaseMatrix } from "@/features/eval/hooks/use-case-matrix";
-import type { CaseDiff } from "@/features/eval/types/case-diff";
-import type { MatrixColumn } from "@/features/eval/types/matrix-column";
 import { getColumnLabel } from "@/features/eval/utils/cell";
 import styles from "./case-matrix.module.css";
+import type { CaseDiff, MatrixColumn } from "@/features/eval/types";
 
 interface CaseMatrixProps {
   diffs: CaseDiff[];

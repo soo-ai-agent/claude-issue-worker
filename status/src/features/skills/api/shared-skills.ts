@@ -15,14 +15,15 @@ import {
   findSkillEntries,
   makeSkillTemplate,
 } from "@/features/skills/utils/shared-skills";
-import { type SharedSkillEntry } from "@/features/skills/types/shared-skill-entry";
-import { SkillAction } from "@/features/skills/types/skill-action";
-import type { PullRequest } from "@/types/github/pull-request";
-import type { Repository } from "@/types/github/repository";
-import type { SkillsRepository } from "@/features/skills/types/skills-repository";
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
-import type { SkillFileChange } from "@/features/skills/types/skill-file-change";
-import type { SkillChange } from "@/features/skills/types/skill-change";
+import {
+  type SharedSkillEntry,
+  SkillAction,
+  type SkillsRepository,
+  type SharedSkill,
+  type SkillFileChange,
+  type SkillChange,
+} from "@/features/skills/types";
+import type { PullRequest, Repository } from "@/types/github";
 
 export const sharedSkillsQueryKeys = {
   all: (repo: string) => ["shared-skills", repo] as const,

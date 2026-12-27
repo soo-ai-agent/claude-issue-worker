@@ -1,17 +1,19 @@
 import { queryOptions, skipToken } from "@tanstack/react-query";
 
-import type { EvalCase } from "@/features/eval/types/eval-case";
-import type { EvalGrader } from "@/features/eval/types/eval-grader";
-import type { EvalPoint } from "@/features/eval/types/eval-point";
-import type { EvalSource } from "@/features/eval/types/eval-source";
-import type { EvalSummary } from "@/features/eval/types/eval-summary";
 import { removeRepeatedCommits } from "@/features/eval/utils/compare";
 import { getResultPath, getSourceParam } from "@/features/eval/utils/source";
 import { EVAL_BRANCH } from "@/features/eval/utils/workflow";
 import { api } from "@/lib/api-client";
 import { ApiError } from "@/lib/api-error";
 import { getContentsPath, fetchFolder } from "@/lib/github/contents";
-import type { Repository } from "@/types/github/repository";
+import type {
+  EvalCase,
+  EvalGrader,
+  EvalPoint,
+  EvalSource,
+  EvalSummary,
+} from "@/features/eval/types";
+import type { Repository } from "@/types/github";
 
 export async function runEval(workflow: string) {
   const repository = await api.get<Repository>("");

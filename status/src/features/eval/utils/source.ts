@@ -1,5 +1,4 @@
-import type { EvalSource } from "@/features/eval/types/eval-source";
-import { EvalSourceKind } from "@/features/eval/types/eval-source-kind";
+import { type EvalSource, EvalSourceKind } from "@/features/eval/types";
 
 const LATEST_PARAM = "latest";
 const PULL_PARAM = /^pr-(\d+)$/;

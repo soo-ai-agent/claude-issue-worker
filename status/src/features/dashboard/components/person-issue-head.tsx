@@ -2,10 +2,10 @@ import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath } from "@/config/paths";
-import { PersonCause } from "@/features/dashboard/types/person-cause";
 import type { PersonGuide } from "@/features/dashboard/utils/person";
-import type { Issue } from "@/types/github/issue";
-import { StatusTone } from "@/types/status-tone";
+import { PersonCause } from "@/features/dashboard/types";
+import type { Issue } from "@/types/github";
+import { StatusTone } from "@/types/shared";
 
 export function PersonIssueHead({ issue, guide }: { issue: Issue; guide: PersonGuide }) {
   const isMerge = guide.cause === PersonCause.MERGE;

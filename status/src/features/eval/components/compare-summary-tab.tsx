@@ -2,12 +2,10 @@ import { Section } from "@/components/ui/section";
 import { KpiCards } from "@/features/eval/components/kpi-cards";
 import { RateBars } from "@/features/eval/components/rate-bars";
 import { RubricRadar } from "@/features/eval/components/rubric-radar";
-import type { Kpi } from "@/features/eval/types/kpi";
-import { MetricUnit } from "@/features/eval/types/metric-unit";
-import type { RateRow } from "@/features/eval/types/rate-row";
 import { CRITERIA } from "@/features/eval/utils/compare";
 import { CRITERION_LABELS } from "@/features/eval/utils/eval";
 import styles from "./eval-board.module.css";
+import { type Kpi, MetricUnit, type RateRow } from "@/features/eval/types";
 
 interface CompareSummaryTabProps {
   kpis: Kpi[];

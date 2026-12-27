@@ -1,8 +1,8 @@
 import { CommitItem } from "@/features/dashboard/components/commit-item";
 import { WorkTaskItem } from "@/features/dashboard/components/work-task-item";
-import type { WorkRound } from "@/features/dashboard/types/work-round";
 import { countDoneTasks } from "@/features/dashboard/utils/work-rounds";
 import styles from "./work-round-section.module.css";
+import type { WorkRound } from "@/features/dashboard/types";
 
 export function WorkRoundSection({
   round,

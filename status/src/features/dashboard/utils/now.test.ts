@@ -1,12 +1,8 @@
 import { expect, test } from "vitest";
 
-import { Stage } from "@/features/dashboard/types/stage";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { Progress } from "@/features/dashboard/types/progress";
-import type { Issue } from "@/types/github/issue";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-
 import { makeAgoText, makeNowLines } from "./now";
+import { Stage, type IssueCard, Progress } from "@/features/dashboard/types";
+import type { Issue, WorkflowRun } from "@/types/github";
 
 function card(number: number, state: IssueCard["state"]): IssueCard {
   return { issue: { number, title: `이슈${number}` } as Issue, pullRequest: null, state };

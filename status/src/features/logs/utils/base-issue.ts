@@ -1,11 +1,9 @@
 import { REPOSITORY, findIssueNumber } from "@/config/dashboard";
 import { RoleKey } from "@/config/engine";
-import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
-import type { LogHeader } from "@/features/logs/types/log-header";
-import type { LogRowTarget } from "@/features/logs/types/log-row-target";
 import { parseHeader } from "@/features/logs/utils/logs";
-import type { PullRequest } from "@/types/github/pull-request";
-import type { LogFile } from "@/types/log-file";
+import type { IssueOfPull, LogHeader, LogRowTarget } from "@/features/logs/types";
+import type { PullRequest } from "@/types/github";
+import type { LogFile } from "@/types/shared";
 
 const CREATED_PULL_BRANCH_PATTERN = /^PR #([1-9]\d{0,8}) 생성됨 \((\S+) →/m;
 

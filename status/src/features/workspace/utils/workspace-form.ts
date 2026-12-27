@@ -1,4 +1,4 @@
-import type { Workspace } from "@/types/workspace";
+import type { Workspace } from "@/types/shared";
 
 export function makeWorkspace(name: string, branch: string, folder: string): Workspace {
   return {

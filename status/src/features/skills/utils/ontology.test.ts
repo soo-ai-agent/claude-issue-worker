@@ -1,10 +1,7 @@
 import { expect, test } from "vitest";
 
-import { MatchReason } from "@/features/skills/types/match-reason";
-import type { ProjectSignals } from "@/features/skills/types/project-signals";
-import type { TermMatch } from "@/features/skills/types/term-match";
-
 import { readAppliesTo, buildOntology, type OntologySkill, parseVocabulary } from "./ontology";
+import { MatchReason, type ProjectSignals, type TermMatch } from "@/features/skills/types";
 
 const VOCABULARY = `
 version: 1

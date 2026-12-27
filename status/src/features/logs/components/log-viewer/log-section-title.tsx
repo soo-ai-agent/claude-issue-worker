@@ -1,6 +1,6 @@
 import { makeSectionTitle } from "@/features/logs/utils/sections";
-import type { LogSection } from "@/features/logs/types/log-section";
 import styles from "@/features/logs/components/logs.module.css";
+import type { LogSection } from "@/features/logs/types";
 
 export function LogSectionTitle({ section }: { section: LogSection }) {
   const title = makeSectionTitle(section);

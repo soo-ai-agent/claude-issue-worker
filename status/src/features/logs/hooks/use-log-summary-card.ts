@@ -4,9 +4,9 @@ import { useGetLogText } from "@/features/logs/hooks/use-get-log-text";
 import { getDoneText } from "@/features/logs/utils/did";
 import { parseLog } from "@/features/logs/utils/logs";
 import { makeLogSummary } from "@/features/logs/utils/summary";
-import type { LogSummary } from "@/features/logs/types/log-summary";
 import { getLogFilePath } from "@/lib/github/logs";
-import type { LogFile } from "@/types/log-file";
+import type { LogSummary } from "@/features/logs/types";
+import type { LogFile } from "@/types/shared";
 
 export interface LogSummaryCardView {
   summary: LogSummary;

@@ -1,17 +1,19 @@
 import { EngineWorkflow, ROLES, RoleKey } from "@/config/engine";
-import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
-import type { LogDay } from "@/features/logs/types/log-day";
-import type { LogHeader } from "@/features/logs/types/log-header";
-import type { LogRow } from "@/features/logs/types/log-row";
-import type { LogRowTarget } from "@/features/logs/types/log-row-target";
-import type { LogRunState } from "@/features/logs/types/log-run-state";
-import type { LogTarget } from "@/features/logs/types/log-target";
 import { findBaseIssue } from "@/features/logs/utils/base-issue";
 import { parseRunTarget, getTargetKey } from "@/features/logs/utils/log-target";
 import { makeLatestLogMap, parseTarget } from "@/features/logs/utils/logs";
 import { getRunKey } from "@/utils/log-file";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import type { LogFile } from "@/types/log-file";
+import type {
+  IssueOfPull,
+  LogDay,
+  LogHeader,
+  LogRow,
+  LogRowTarget,
+  LogRunState,
+  LogTarget,
+} from "@/features/logs/types";
+import type { WorkflowRun } from "@/types/github";
+import type { LogFile } from "@/types/shared";
 
 const PERIODIC_ROLES: RoleKey[] = [RoleKey.DISPATCH, RoleKey.WATCH, RoleKey.CLEANUP];
 export const NO_DAY_LABEL = "날짜 모름";

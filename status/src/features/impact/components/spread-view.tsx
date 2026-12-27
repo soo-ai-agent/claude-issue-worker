@@ -3,10 +3,9 @@ import { PathItem } from "@/features/impact/components/path-item";
 import { SpreadDetail } from "@/features/impact/components/spread-detail";
 import { SpreadSummary } from "@/features/impact/components/spread-summary";
 import { useSpreadView } from "@/features/impact/hooks/use-spread-view";
-import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
-import type { ImportGraph } from "@/features/impact/types/import-graph";
 import sectionStyles from "./impact-section.module.css";
 import styles from "./file-impact.module.css";
+import { ImpactCoverage, type ImportGraph } from "@/features/impact/types";
 
 interface SpreadViewProps {
   graph: ImportGraph;

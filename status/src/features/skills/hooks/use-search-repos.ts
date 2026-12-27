@@ -2,7 +2,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { useGetRepoSearch } from "@/features/skills/hooks/use-get-repo-search";
-import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
+import type { RepoCandidate } from "@/features/skills/types";
 
 // GitHub 검색은 1분에 30번까지라 입력을 멈춘 뒤에만 보낸다
 const SEARCH_DELAY_MS = 500;

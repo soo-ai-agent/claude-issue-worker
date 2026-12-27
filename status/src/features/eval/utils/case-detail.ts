@@ -1,8 +1,10 @@
-import type { CaseDiff } from "@/features/eval/types/case-diff";
-import { CellChange } from "@/features/eval/types/cell-change";
-import { ColumnKind } from "@/features/eval/types/column-kind";
-import type { EvalGrader } from "@/features/eval/types/eval-grader";
-import type { MatrixCell } from "@/features/eval/types/matrix-cell";
+import {
+  type CaseDiff,
+  CellChange,
+  ColumnKind,
+  type EvalGrader,
+  type MatrixCell,
+} from "@/features/eval/types";
 
 function isChanged(cell: MatrixCell): boolean {
   return cell.change === CellChange.REGRESSED || cell.change === CellChange.IMPROVED;

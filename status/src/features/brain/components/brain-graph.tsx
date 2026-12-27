@@ -5,8 +5,8 @@ import { BrainGraphLegend } from "@/features/brain/components/brain-graph-legend
 import { BrainGraphNode } from "@/features/brain/components/brain-graph-node";
 import { useBrainGraph, VIEW_HEIGHT, VIEW_WIDTH } from "@/features/brain/hooks/use-brain-graph";
 import { useGraphMove } from "@/features/brain/hooks/use-graph-move";
-import type { BrainGraph } from "@/features/brain/types/brain-graph";
 import styles from "./brain-graph.module.css";
+import type { BrainGraph } from "@/features/brain/types";
 
 export function BrainGraphView({
   graph,

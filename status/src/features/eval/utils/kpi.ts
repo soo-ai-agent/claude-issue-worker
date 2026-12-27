@@ -1,4 +1,3 @@
-import type { Kpi } from "@/features/eval/types/kpi";
 import {
   type Point,
   RATIO_RANGE,
@@ -6,6 +5,7 @@ import {
   makeLinePoints,
 } from "@/features/eval/utils/chart";
 import { isRatio, makeDeltaText } from "@/features/eval/utils/eval";
+import type { Kpi } from "@/features/eval/types";
 
 export function getKpiTone(kpi: Kpi): "good" | "bad" | "same" {
   if (

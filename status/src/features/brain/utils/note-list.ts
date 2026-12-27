@@ -1,7 +1,5 @@
-import type { BrainEntry } from "@/features/brain/types/brain-entry";
-import type { BrainGraph } from "@/features/brain/types/brain-graph";
-import type { BrainNote } from "@/features/brain/types/brain-note";
 import { getNoteName } from "@/features/brain/utils/note";
+import type { BrainEntry, BrainGraph, BrainNote } from "@/features/brain/types";
 
 export function getNotePaths(entries: BrainEntry[]): string[] {
   return entries.filter((entry) => entry.type === "blob").map((entry) => entry.path);

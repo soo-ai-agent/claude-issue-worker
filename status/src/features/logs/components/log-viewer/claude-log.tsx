@@ -4,11 +4,11 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Section } from "@/components/ui/section";
 import { useClaudeLog } from "@/features/logs/hooks/use-claude-log";
-import type { ClaudeLogBody } from "@/features/logs/types/claude-log-body";
-import type { LogFile } from "@/types/log-file";
 import styles from "@/features/logs/components/logs.module.css";
 import { LogDownloadButton } from "./log-download-button";
 import { LogWrapToggle } from "./log-wrap-toggle";
+import type { ClaudeLogBody } from "@/features/logs/types";
+import type { LogFile } from "@/types/shared";
 
 const MAX_SHOWN_ENTRIES = 500;
 

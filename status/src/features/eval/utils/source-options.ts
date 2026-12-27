@@ -1,10 +1,12 @@
-import type { EvalPoint } from "@/features/eval/types/eval-point";
-import type { EvalSource } from "@/features/eval/types/eval-source";
-import { EvalSourceKind } from "@/features/eval/types/eval-source-kind";
-import type { SourceOption } from "@/features/eval/types/source-option";
 import { findPreviousPoint } from "@/features/eval/utils/compare";
 import { getSourceParam } from "@/features/eval/utils/source";
 import { getDayText } from "@/utils/time";
+import {
+  type EvalPoint,
+  type EvalSource,
+  EvalSourceKind,
+  type SourceOption,
+} from "@/features/eval/types";
 
 export const LATEST_SOURCE: EvalSource = { kind: EvalSourceKind.LATEST };
 

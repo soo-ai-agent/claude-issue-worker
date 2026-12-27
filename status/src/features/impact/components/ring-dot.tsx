@@ -1,7 +1,7 @@
 import { RingShape } from "@/features/impact/components/ring-shape";
-import type { RingDot } from "@/features/impact/types/ring-dot";
 import { getFileName, makeDotTitle } from "@/features/impact/utils/ring-view";
 import styles from "./file-impact.module.css";
+import type { RingDot } from "@/features/impact/types";
 
 const DOT_RADIUS = 6;
 

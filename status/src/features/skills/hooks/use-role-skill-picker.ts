@@ -1,8 +1,7 @@
 import { useState } from "react";
 
 import { filterSkills } from "@/features/skills/utils/shared-skills";
-import type { SelectedSkill } from "@/features/skills/types/selected-skill";
-import type { SkillRow } from "@/features/skills/types/skill-row";
+import type { SelectedSkill, SkillRow } from "@/features/skills/types";
 
 export interface RoleSkillOption {
   skill: SkillRow;

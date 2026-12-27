@@ -2,13 +2,13 @@ import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getLogPath } from "@/config/paths";
-import type { RelayCardView } from "@/features/dashboard/types/relay-card-view";
 import { RELAY_STATUS_TEXT, RelayStatus } from "@/features/dashboard/utils/relay";
 import { MODULE_TEXT } from "@/features/dashboard/utils/stage";
-import { StatusTone } from "@/types/status-tone";
 import { getRunKey } from "@/utils/log-file";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "@/features/dashboard/components/issue/issue-relay.module.css";
+import type { RelayCardView } from "@/features/dashboard/types";
+import { StatusTone } from "@/types/shared";
 
 const TONE_BY_STATUS: Record<RelayStatus, StatusTone> = {
   [RelayStatus.PASSED]: StatusTone.OK,

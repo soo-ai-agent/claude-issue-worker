@@ -1,10 +1,15 @@
-import type { BrainFile } from "@/features/brain/types/brain-file";
-import type { BrainNote } from "@/features/brain/types/brain-note";
-import type { Callout } from "@/features/brain/types/callout";
-import { CalloutTone } from "@/features/brain/types/callout-tone";
-import type { LinkPart } from "@/features/brain/types/link-part";
-import { LinkPartKind } from "@/features/brain/types/link-part-kind";
-import type { PropertyValue } from "@/features/brain/types/property-value";
+import {
+  type BrainFile,
+  type BrainNote,
+  type Callout,
+  CalloutTone,
+  LinkPartKind,
+  type PropertyValue,
+} from "@/features/brain/types";
+
+export type LinkPart =
+  | { kind: LinkPartKind.TEXT; text: string }
+  | { kind: LinkPartKind.LINK; target: string; label: string };
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
 const LIST_ITEM = /^\s*-\s+(.*)$/;

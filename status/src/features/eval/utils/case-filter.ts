@@ -1,10 +1,12 @@
-import type { CaseDiff } from "@/features/eval/types/case-diff";
-import { CaseFilter } from "@/features/eval/types/case-filter";
-import { ColumnKind } from "@/features/eval/types/column-kind";
-import type { MatrixColumn } from "@/features/eval/types/matrix-column";
-import type { FilterCount } from "@/features/eval/types/filter-count";
-import type { Hotspot } from "@/features/eval/types/hotspot";
 import { filterCases, getRegressionHotspots } from "@/features/eval/utils/compare";
+import {
+  type CaseDiff,
+  CaseFilter,
+  ColumnKind,
+  type MatrixColumn,
+  type FilterCount,
+  type Hotspot,
+} from "@/features/eval/types";
 
 const FILTER_LABELS: [CaseFilter, string][] = [
   [CaseFilter.ALL, "전체"],

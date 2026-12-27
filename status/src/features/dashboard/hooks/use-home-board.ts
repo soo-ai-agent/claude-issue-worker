@@ -1,14 +1,13 @@
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { useGetDispatchWorkflow } from "@/features/dashboard/hooks/use-get-dispatch-workflow";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
-import type { PersonTodoItem } from "@/features/dashboard/types/person-todo-item";
-import { Stage } from "@/features/dashboard/types/stage";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import { type StageCount, countIssuesByStage } from "@/features/dashboard/utils/flow-stage";
 import { type HomeHeadline, makeHomeHeadline } from "@/features/dashboard/utils/home";
 import { makeNowLines } from "@/features/dashboard/utils/now";
 import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
 import { ACTIVE_STAGES, makeIssueCards } from "@/features/dashboard/utils/stage";
+import { type PersonTodoItem, Stage, type IssueCard } from "@/features/dashboard/types";
+
 const RECENT_DONE_COUNT = 3;
 
 export type HomeBoardView =

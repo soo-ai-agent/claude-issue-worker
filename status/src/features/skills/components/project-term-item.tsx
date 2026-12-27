@@ -1,6 +1,6 @@
 import type { ProjectTerm } from "@/features/skills/hooks/use-ontology-recommendation";
-import { MatchReason } from "@/features/skills/types/match-reason";
 import styles from "./ontology-view.module.css";
+import { MatchReason } from "@/features/skills/types";
 
 function makeReasonText(term: ProjectTerm) {
   switch (term.match.reason) {

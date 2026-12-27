@@ -9,9 +9,8 @@ import {
   findTaskNumberText,
   getCommitTypeLabel,
 } from "@/features/dashboard/utils/commits";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { Commit } from "@/types/github/commit";
-import type { CommitFile } from "@/types/github/commit-file";
+import type { IssueDetail } from "@/types/shared";
+import type { Commit, CommitFile } from "@/types/github";
 
 export interface CommitFilesView {
   isPending: boolean;

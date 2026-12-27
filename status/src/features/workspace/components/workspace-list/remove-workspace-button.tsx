@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { ChangeWorkspaces } from "@/features/workspace/hooks/use-change-workspaces";
-import type { Workspace } from "@/types/workspace";
+import type { Workspace } from "@/types/shared";
 
 export function RemoveWorkspaceButton({
   workspace,

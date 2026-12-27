@@ -1,5 +1,5 @@
-import { StepsNote } from "@/features/tests/types/steps-note";
 import page from "./tests.module.css";
+import { StepsNote } from "@/features/tests/types";
 
 export function CatalogStepsNote({ note }: { note: StepsNote }) {
   if (note === StepsNote.PENDING) {

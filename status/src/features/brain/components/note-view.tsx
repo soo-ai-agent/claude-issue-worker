@@ -5,11 +5,10 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
 import { PropertyValueView } from "@/features/brain/components/property-value-view";
 import { useNoteView } from "@/features/brain/hooks/use-note-view";
-import type { BrainNote } from "@/features/brain/types/brain-note";
-import type { PropertyValue } from "@/features/brain/types/property-value";
 import { getNoteName } from "@/features/brain/utils/note";
 import { type NoteHtmlClasses, makeNoteHtml } from "@/features/brain/utils/note-html";
 import styles from "./note-view.module.css";
+import type { BrainNote, PropertyValue } from "@/features/brain/types";
 
 interface NoteViewProps {
   branch: string;

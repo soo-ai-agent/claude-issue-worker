@@ -1,7 +1,6 @@
 import { getBrainNotePath } from "@/config/paths";
-import type { Callout } from "@/features/brain/types/callout";
-import { LinkPartKind } from "@/features/brain/types/link-part-kind";
 import { parseCallout, splitWikilinks } from "@/features/brain/utils/note";
+import { type Callout, LinkPartKind } from "@/features/brain/types";
 
 export interface NoteHtmlClasses {
   wikilink: string;

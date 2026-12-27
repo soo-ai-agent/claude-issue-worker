@@ -1,5 +1,5 @@
-import type { StatusTone } from "@/types/status-tone";
 import styles from "./status-badge.module.css";
+import type { StatusTone } from "@/types/shared";
 
 export function StatusBadge({ tone, label }: { tone: StatusTone; label: string }) {
   return (

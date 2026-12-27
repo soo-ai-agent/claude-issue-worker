@@ -11,8 +11,8 @@ import { CheckRow } from "@/features/settings/components/check-row";
 import { SecretRow } from "@/features/settings/components/secret-row";
 import { WorkflowRow } from "@/features/settings/components/workflow-row";
 import { useInstallCard } from "@/features/settings/hooks/use-install-card";
-import { StatusTone } from "@/types/status-tone";
 import styles from "./settings.module.css";
+import { StatusTone } from "@/types/shared";
 
 function getSummaryBadge(unreadyCount: number, hasSecret: boolean | null) {
   if (unreadyCount > 0) {

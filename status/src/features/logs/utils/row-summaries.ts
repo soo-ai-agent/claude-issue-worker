@@ -1,9 +1,8 @@
-import type { LogRow } from "@/features/logs/types/log-row";
-import type { RowSummaryState } from "@/features/logs/types/row-summary";
 import { getDoneText } from "@/features/logs/utils/did";
 import { parseLog } from "@/features/logs/utils/logs";
 import { makeLogSummary } from "@/features/logs/utils/summary";
-import type { LogFile } from "@/types/log-file";
+import type { LogRow, RowSummaryState } from "@/features/logs/types";
+import type { LogFile } from "@/types/shared";
 
 export interface LogTextRead {
   data: string | undefined;

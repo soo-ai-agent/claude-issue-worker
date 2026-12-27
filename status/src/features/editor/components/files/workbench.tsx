@@ -11,11 +11,10 @@ import { SentRequests } from "@/features/editor/components/files/sent-requests";
 import { WorkbenchIntro } from "@/features/editor/components/files/workbench-intro";
 import { useListFold } from "@/features/editor/hooks/use-list-fold";
 import { useWorkbench } from "@/features/editor/hooks/use-workbench";
-import { CodeView } from "@/features/editor/types/code-view";
-import type { FilesParts } from "@/features/editor/types/files-parts";
 import { getCodePath } from "@/features/editor/utils/code-path";
-import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
+import { CodeView, type FilesParts } from "@/features/editor/types";
+import type { IssueDetail } from "@/types/shared";
 
 interface WorkbenchProps {
   branch: string;

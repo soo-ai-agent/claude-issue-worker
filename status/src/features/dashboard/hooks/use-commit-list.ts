@@ -2,8 +2,6 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { useGetCommitFiles } from "@/features/dashboard/hooks/use-get-commit-files";
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import type { CommitEntryView } from "@/features/dashboard/types/commit-entry-view";
-import type { CommitGroupView } from "@/features/dashboard/types/commit-group-view";
 import {
   type CommitEntry,
   groupCommits,
@@ -12,6 +10,8 @@ import {
   findTaskNumberText,
 } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
+import type { CommitEntryView, CommitGroupView } from "@/features/dashboard/types";
+
 export type CommitListView =
   | { status: "pending" }
   | {

@@ -1,6 +1,5 @@
 import { RoleKey } from "@/config/engine";
-import type { LogFile } from "@/types/log-file";
-import type { TreeEntry } from "@/types/tree-entry";
+import type { LogFile, TreeEntry } from "@/types/shared";
 
 const LOG_PATH = /^logs\/([a-z]+)\/(\d+)-(\d+)\.log$/;
 

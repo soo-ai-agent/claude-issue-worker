@@ -2,12 +2,8 @@ import { expect, test } from "vitest";
 
 import { findGuideWithReason } from "./person";
 import { findPersonReason, findStopReason } from "./person-why";
-
-import { Stage } from "@/features/dashboard/types/stage";
-import type { StageState } from "@/features/dashboard/types/stage-state";
-import { PersonCause } from "@/features/dashboard/types/person-cause";
-import { Progress } from "@/features/dashboard/types/progress";
-import type { Comment } from "@/types/github/comment";
+import { Stage, type StageState, PersonCause, Progress } from "@/features/dashboard/types";
+import type { Comment } from "@/types/github";
 
 let minute = 0;
 function comment(body: string): Comment {

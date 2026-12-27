@@ -4,8 +4,8 @@ import { CommentCard } from "@/features/dashboard/components/comment-card";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
 import { useIssueActivity } from "@/features/dashboard/hooks/use-issue-activity";
 import { isActivityComment } from "@/features/dashboard/utils/work-rounds";
-import type { Comment } from "@/types/github/comment";
 import styles from "./issue-activity.module.css";
+import type { Comment } from "@/types/github";
 
 // 엔진은 활동 코멘트의 첫 줄을 「📡 일꾼 활동이에요.」 모양으로 남긴다
 const ACTIVITY_ROLE_PATTERN = /^📡\s*(\S+)\s*활동/;

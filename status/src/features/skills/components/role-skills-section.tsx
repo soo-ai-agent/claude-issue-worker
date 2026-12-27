@@ -2,9 +2,8 @@ import { Button } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { RoleSkillPicker } from "@/features/skills/components/role-skill-picker";
 import { getSkillSourceLabel } from "@/features/skills/utils/shared-skills";
-import type { RoleSelection } from "@/features/skills/types/role-selection";
-import type { SkillRow } from "@/features/skills/types/skill-row";
 import styles from "./role-skills.module.css";
+import type { RoleSelection, SkillRow } from "@/features/skills/types";
 
 interface RoleSkillsSectionProps {
   selection: RoleSelection;

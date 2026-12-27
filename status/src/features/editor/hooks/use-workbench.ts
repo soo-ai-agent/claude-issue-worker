@@ -10,10 +10,6 @@ import { useGetIssueChangedFiles } from "@/features/editor/hooks/use-get-issue-c
 import { useIsCommitting } from "@/features/editor/hooks/use-is-committing";
 import { useOpenPaths } from "@/features/editor/hooks/use-open-paths";
 import { useStableSelect } from "@/features/editor/hooks/use-stable-select";
-import { CodeView } from "@/features/editor/types/code-view";
-import type { FilesParts } from "@/features/editor/types/files-parts";
-import type { OpenFile } from "@/features/editor/types/open-file";
-import type { SentRequest } from "@/features/editor/types/sent-request";
 import { getCodePath } from "@/features/editor/utils/code-path";
 import {
   type CommitBlock,
@@ -35,9 +31,13 @@ import {
   getTabPaths,
 } from "@/features/editor/utils/file-list";
 import { CHANGED_FILES_MAX } from "@/lib/github/issue";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { ChangedFile } from "@/types/changed-file";
-import type { TreeEntry } from "@/types/tree-entry";
+import {
+  CodeView,
+  type FilesParts,
+  type OpenFile,
+  type SentRequest,
+} from "@/features/editor/types";
+import type { IssueDetail, ChangedFile, TreeEntry } from "@/types/shared";
 
 const EMPTY_ENTRIES: TreeEntry[] = [];
 const EMPTY_CHANGES: ChangedFile[] = [];

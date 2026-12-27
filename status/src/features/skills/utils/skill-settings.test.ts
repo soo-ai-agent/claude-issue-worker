@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { SkillAction } from "@/features/skills/types/skill-action";
-
 import {
   makeDeleteChange,
   makeChangedRoleSettings,
   makeConnectionSettings,
 } from "./skill-settings";
+import { SkillAction } from "@/features/skills/types";
 
 describe("makeChangedRoleSettings", () => {
   it("스킬 이름들을 쉼표로 잇는다", () => {

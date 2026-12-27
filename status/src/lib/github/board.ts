@@ -7,12 +7,8 @@ import { getIssueBranch } from "@/config/dashboard";
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { EngineLabel, EngineWorkflow } from "@/config/engine";
 import { hasPersonReply } from "@/utils/comment-kind";
-import type { Board } from "@/types/board";
-import type { Comment } from "@/types/github/comment";
-import type { Issue } from "@/types/github/issue";
-import type { PullRequest } from "@/types/github/pull-request";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import type { WorkflowRunList } from "@/types/github/workflow-run-list";
+import type { Board } from "@/types/shared";
+import type { Comment, Issue, PullRequest, WorkflowRun, WorkflowRunList } from "@/types/github";
 
 const boardQueryKeys = {
   board: ["board"] as const,

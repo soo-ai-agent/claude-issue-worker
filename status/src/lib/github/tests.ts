@@ -12,16 +12,16 @@ import {
 } from "@/lib/github/contents";
 import { fetchComments } from "@/lib/github/issue";
 import { isTestComment } from "@/utils/comment-kind";
-import type { TestResult } from "@/types/test-result";
 import { findManifestPath } from "@/utils/manifest-path";
-import { type RepoSurvey } from "@/types/repo-survey";
-import type { CodeTree } from "@/types/code-tree";
-import type { Comment } from "@/types/github/comment";
-import type { FileContent } from "@/types/github/file-content";
-import type { Repository } from "@/types/github/repository";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import type { WorkflowRunList } from "@/types/github/workflow-run-list";
 import { readBase64Text } from "@/utils/base64";
+import type { TestResult, RepoSurvey, CodeTree } from "@/types/shared";
+import type {
+  Comment,
+  FileContent,
+  Repository,
+  WorkflowRun,
+  WorkflowRunList,
+} from "@/types/github";
 
 const TEST_WORKFLOW_PATH = "/actions/workflows/claude-test.yml";
 const RESULT_BRANCH = "claude-tests";

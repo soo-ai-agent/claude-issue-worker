@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 import { TOKEN_PATH } from "@/config/paths";
 import { CheckRow } from "@/features/settings/components/check-row";
-import { StatusTone } from "@/types/status-tone";
+import { StatusTone } from "@/types/shared";
 
 const NAME = "Claude 로그인 키";
 const PATH = "CLAUDE_CODE_OAUTH_TOKEN";

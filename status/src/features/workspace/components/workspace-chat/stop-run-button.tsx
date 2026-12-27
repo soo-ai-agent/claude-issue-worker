@@ -4,7 +4,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useStopRun } from "@/features/workspace/hooks/use-stop-run";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { WorkflowRun } from "@/types/github";
 
 export function StopRunButton({ run }: { run: WorkflowRun }) {
   const [isAsking, setIsAsking] = useState(false);

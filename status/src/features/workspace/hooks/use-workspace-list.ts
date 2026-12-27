@@ -5,7 +5,7 @@ import {
 import { useGetRepository } from "@/features/workspace/hooks/use-get-repository";
 import { useGetSettings } from "@/features/workspace/hooks/use-get-settings";
 import { useGetWorkspaces } from "@/features/workspace/hooks/use-get-workspaces";
-import type { Workspace } from "@/types/workspace";
+import type { Workspace } from "@/types/shared";
 
 export type WorkspaceListView =
   | { status: "pending" }

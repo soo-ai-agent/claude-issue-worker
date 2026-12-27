@@ -1,7 +1,5 @@
-import { Stage } from "@/features/dashboard/types/stage";
-import type { StageState } from "@/features/dashboard/types/stage-state";
-import { Progress } from "@/features/dashboard/types/progress";
-import { StatusTone } from "@/types/status-tone";
+import { Stage, type StageState, Progress } from "@/features/dashboard/types";
+import { StatusTone } from "@/types/shared";
 
 const TONE_BY_PROGRESS: Record<Progress, StatusTone> = {
   [Progress.RUNNING]: StatusTone.RUNNING,

@@ -1,5 +1,5 @@
-import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
-import { StatusTone } from "@/types/status-tone";
+import { ImpactCoverage } from "@/features/impact/types";
+import { StatusTone } from "@/types/shared";
 
 export interface CoverageBadge {
   tone: StatusTone;

@@ -1,6 +1,6 @@
 import tableStyles from "@/components/ui/data-table.module.css";
-import type { ImpactHop } from "@/features/impact/types/impact-hop";
 import styles from "./impact-section.module.css";
+import type { ImpactHop } from "@/features/impact/types";
 
 export function HopTable({ hops }: { hops: ImpactHop[] }) {
   return (

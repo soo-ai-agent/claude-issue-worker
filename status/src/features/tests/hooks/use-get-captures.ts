@@ -1,7 +1,7 @@
 import { type UseQueryResult, useQueries } from "@tanstack/react-query";
 
 import { captureOptions } from "@/features/tests/api/captures";
-import type { LoadedCapture } from "@/features/tests/types/loaded-capture";
+import type { LoadedCapture } from "@/features/tests/types";
 
 export function useGetCaptures(
   pr: number | null,

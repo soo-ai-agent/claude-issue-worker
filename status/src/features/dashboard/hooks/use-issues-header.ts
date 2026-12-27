@@ -1,8 +1,8 @@
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
-import { Stage } from "@/features/dashboard/types/stage";
 import { makeIssueCards, getCardsNeedingPerson } from "@/features/dashboard/utils/stage";
-import type { Thread } from "@/types/thread";
+import { Stage } from "@/features/dashboard/types";
+import type { Thread } from "@/types/shared";
 
 export interface IssuesHeaderView {
   summary: string;

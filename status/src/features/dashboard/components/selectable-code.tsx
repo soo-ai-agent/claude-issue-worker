@@ -9,8 +9,8 @@ import {
   getPickedRange,
 } from "@/features/dashboard/utils/code-request";
 import { type LineRange, getRangeLabel, getRangeParam } from "@/utils/line-range";
-import type { IssueDetail } from "@/types/issue-detail";
 import styles from "@/components/ui/selectable-code.module.css";
+import type { IssueDetail } from "@/types/shared";
 
 export interface SelectableCodeProps {
   detail: IssueDetail;

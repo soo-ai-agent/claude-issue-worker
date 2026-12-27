@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { api } from "@/lib/api-client";
-import type { Repository } from "@/types/github/repository";
+import type { Repository } from "@/types/github";
 
 const repositoryQueryKeys = {
   repository: ["repository"] as const,

@@ -4,8 +4,8 @@ import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
 import { boardOptions } from "@/lib/github/board";
 import { createIssue } from "@/lib/github/issue";
 import { saveThreadIssue, threadsOptions } from "@/lib/github/workspace";
-import type { NewIssue } from "@/types/new-issue";
-import type { Issue } from "@/types/github/issue";
+import type { NewIssue } from "@/types/shared";
+import type { Issue } from "@/types/github";
 
 export function useFileDraft(threadId: string): UseMutationResult<Issue, Error, NewIssue> {
   const queryClient = useQueryClient();

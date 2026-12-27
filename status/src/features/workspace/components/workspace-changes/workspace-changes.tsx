@@ -6,8 +6,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { getWorkspacePath } from "@/config/paths";
 import { PatchView } from "@/features/workspace/components/workspace-changes/patch-view";
 import { useWorkspaceChanges } from "@/features/workspace/hooks/use-workspace-changes";
-import type { Workspace } from "@/types/workspace";
 import styles from "./workspace-changes.module.css";
+import type { Workspace } from "@/types/shared";
 
 export function WorkspaceChanges({ workspace }: { workspace: Workspace }) {
   const view = useWorkspaceChanges(workspace);

@@ -1,5 +1,5 @@
-import { PullRequestPhase } from "@/features/dashboard/types/pull-request-phase";
-import type { PullRequest } from "@/types/github/pull-request";
+import { PullRequestPhase } from "@/features/dashboard/types";
+import type { PullRequest } from "@/types/github";
 
 export function getPullRequestPhase(pullRequest: PullRequest): PullRequestPhase {
   if (pullRequest.merged_at !== null) {

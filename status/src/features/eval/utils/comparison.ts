@@ -1,8 +1,3 @@
-import type { Comparison } from "@/features/eval/types/comparison";
-import type { EvalSource } from "@/features/eval/types/eval-source";
-import { EvalSourceKind } from "@/features/eval/types/eval-source-kind";
-import type { EvalSummary } from "@/features/eval/types/eval-summary";
-import type { RateRow } from "@/features/eval/types/rate-row";
 import {
   CRITERIA,
   makeColumns,
@@ -12,6 +7,13 @@ import {
   countRegressions,
 } from "@/features/eval/utils/compare";
 import { getResultPath, getSourceLabel } from "@/features/eval/utils/source";
+import {
+  type Comparison,
+  type EvalSource,
+  EvalSourceKind,
+  type EvalSummary,
+  type RateRow,
+} from "@/features/eval/types";
 
 export function makeComparison(
   skill: string,

@@ -1,7 +1,7 @@
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { registerWorkspace, removeWorkspace, workspacesOptions } from "@/lib/github/workspace";
-import type { Workspace } from "@/types/workspace";
+import type { Workspace } from "@/types/shared";
 
 export interface ChangeWorkspaces {
   register: UseMutationResult<void, Error, Workspace>;

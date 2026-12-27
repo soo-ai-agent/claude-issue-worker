@@ -1,10 +1,3 @@
-import type { LogDay } from "@/features/logs/types/log-day";
-import type { LogFileResult } from "@/features/logs/types/log-file-result";
-import type { LogListResult } from "@/features/logs/types/log-list-body";
-import type { LogListDay } from "@/features/logs/types/log-list-day";
-import type { LogListItem } from "@/features/logs/types/log-list-item";
-import type { LogRow } from "@/features/logs/types/log-row";
-import type { LogRowTarget } from "@/features/logs/types/log-row-target";
 import { getTargetKey } from "@/features/logs/utils/log-target";
 import { parseLog } from "@/features/logs/utils/logs";
 import {
@@ -19,10 +12,17 @@ import {
   isUnreadRow,
 } from "@/features/logs/utils/rows";
 import { readIssueNumbers } from "@/features/logs/utils/summary";
-import type { LogFile } from "@/types/log-file";
-import type { LogList } from "@/types/log-list";
-import { StatusTone } from "@/types/status-tone";
 import { type RunStatus, getRunStatus } from "@/utils/run-status";
+import type {
+  LogDay,
+  LogFileResult,
+  LogListResult,
+  LogListDay,
+  LogListItem,
+  LogRow,
+  LogRowTarget,
+} from "@/features/logs/types";
+import { type LogFile, type LogList, StatusTone } from "@/types/shared";
 
 export interface LogListSource {
   summaries: RowSummaries;

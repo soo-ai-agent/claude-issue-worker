@@ -2,8 +2,8 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { RoleSkillsSection } from "@/features/skills/components/role-skills-section";
 import { useRoleSkillsCard } from "@/features/skills/hooks/use-role-skills-card";
-import type { SkillRow } from "@/features/skills/types/skill-row";
 import styles from "./role-skills.module.css";
+import type { SkillRow } from "@/features/skills/types";
 
 function getStatusText(changedCount: number, isSaved: boolean): string {
   if (changedCount > 0) {

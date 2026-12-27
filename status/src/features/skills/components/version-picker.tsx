@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { VersionRadio } from "@/features/skills/components/version-radio";
 import { VersionRadioGroup } from "@/features/skills/components/version-radio-group";
 import { useVersionPicker } from "@/features/skills/hooks/use-version-picker";
-import { VersionKind } from "@/features/skills/types/version-kind";
 import styles from "./source-picker.module.css";
+import { VersionKind } from "@/features/skills/types";
 
 const FOLLOW_HINT = "스킬 저장소가 바뀌면 다음 실행부터 따라가요.";
 const PIN_HINT = "이 시점으로 고정해요. 스킬 저장소가 바뀌어도 따라가지 않아요.";

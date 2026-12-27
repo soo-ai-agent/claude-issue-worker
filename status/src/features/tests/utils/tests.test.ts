@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { TestVerdict } from "@/features/tests/types/test-verdict";
 import {
   CaptureKind,
   getCaptureKind,
@@ -16,8 +15,8 @@ import {
   countVerdicts,
   readCommentVerdict,
 } from "@/features/tests/utils/tests";
-import type { Comment } from "@/types/github/comment";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import { TestVerdict } from "@/features/tests/types";
+import type { Comment, WorkflowRun } from "@/types/github";
 
 function makeRun(over: Partial<WorkflowRun>): WorkflowRun {
   return {

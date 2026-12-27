@@ -1,9 +1,11 @@
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
-import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
-import { TimeUnit } from "@/features/dashboard/types/time-unit";
-import { Actor } from "@/features/dashboard/types/actor";
 import { getClockText } from "@/utils/time";
+import {
+  type IssueCard,
+  type TimelineEvent,
+  type TimelineLane,
+  TimeUnit,
+  Actor,
+} from "@/features/dashboard/types";
 
 const HOUR_MS = 3600000;
 const DAY_MS = 24 * HOUR_MS;

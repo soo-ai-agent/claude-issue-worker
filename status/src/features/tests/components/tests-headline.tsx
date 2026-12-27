@@ -2,11 +2,10 @@ import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TESTS_PATH } from "@/config/paths";
-import type { TestRow } from "@/features/tests/types/test-row";
-import { TestVerdict } from "@/features/tests/types/test-verdict";
 import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE, getRunName } from "@/features/tests/utils/tests";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./tests.module.css";
+import { type TestRow, TestVerdict } from "@/features/tests/types";
 
 export function TestsHeadline({
   running,

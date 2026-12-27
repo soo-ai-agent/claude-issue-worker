@@ -2,11 +2,10 @@ import type { ReactNode } from "react";
 
 import { RunChecks } from "@/features/editor/components/run-checks";
 import type { WorkbenchView } from "@/features/editor/hooks/use-workbench";
-import { CodeView } from "@/features/editor/types/code-view";
-import type { ImpactSlot } from "@/features/editor/types/impact-slot";
 import { getCodePath } from "@/features/editor/utils/code-path";
-import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
+import { CodeView, type ImpactSlot } from "@/features/editor/types";
+import type { IssueDetail } from "@/types/shared";
 
 interface ImpactPaneProps {
   view: Extract<WorkbenchView, { status: "success" }>;

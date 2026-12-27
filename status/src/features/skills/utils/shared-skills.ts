@@ -1,11 +1,13 @@
 // 이 이름들은 GitHub 주소와 엔진의 경로, 셸에 그대로 들어가므로 정해진 모양만 받는다
 import { getSkillDescription } from "@/lib/github/setup";
-import { SkillAction } from "@/features/skills/types/skill-action";
-import type { SharedSkillEntry } from "@/features/skills/types/shared-skill-entry";
-import type { SkillRow } from "@/features/skills/types/skill-row";
-import { SkillSource } from "@/features/skills/types/skill-source";
-import type { RoleSelection } from "@/features/skills/types/role-selection";
-import type { SelectedSkill } from "@/features/skills/types/selected-skill";
+import {
+  SkillAction,
+  type SharedSkillEntry,
+  type SkillRow,
+  SkillSource,
+  type RoleSelection,
+  type SelectedSkill,
+} from "@/features/skills/types";
 
 const REPOSITORY_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\/[A-Za-z0-9_.-]+$/;
 const REF_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;

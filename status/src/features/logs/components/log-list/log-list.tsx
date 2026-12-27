@@ -7,11 +7,11 @@ import { NoLogs } from "@/features/logs/components/no-logs";
 import { RunChangeDialog } from "@/features/logs/components/run-change-dialog";
 import { ALL_ROLES } from "@/features/logs/hooks/use-log-filter";
 import { useLogList } from "@/features/logs/hooks/use-log-list";
-import type { RunChange } from "@/features/logs/types/run-change";
 import { getRoleName } from "@/features/logs/utils/role-name";
 import own from "@/features/logs/components/logs.module.css";
 import list from "./log-list.module.css";
 import { LogTable } from "./log-table";
+import type { RunChange } from "@/features/logs/types";
 
 function getEmptyText(role: string, hasTarget: boolean): string {
   if (hasTarget) {

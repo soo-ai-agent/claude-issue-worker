@@ -1,7 +1,7 @@
 import { Section } from "@/components/ui/section";
 import { CaptureCard } from "@/features/tests/components/capture-card";
-import type { CaptureGroup } from "@/features/tests/types/capture-group";
 import styles from "./tests.module.css";
+import type { CaptureGroup } from "@/features/tests/types";
 
 export function CaptureGroupSection({
   group,

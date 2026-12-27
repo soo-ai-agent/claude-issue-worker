@@ -2,8 +2,7 @@ import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 import { getIssueCodeRef } from "@/features/editor/utils/code-ref";
 import { issueChangedFilesOptions } from "@/lib/github/issue";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { ChangedFile } from "@/types/changed-file";
+import type { IssueDetail, ChangedFile } from "@/types/shared";
 
 export function useGetIssueChangedFiles(
   detail: IssueDetail | null,

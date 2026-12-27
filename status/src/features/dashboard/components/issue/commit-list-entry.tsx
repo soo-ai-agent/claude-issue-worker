@@ -2,8 +2,8 @@ import { type RefObject, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
 import { getIssuePath } from "@/config/paths";
-import type { CommitEntryView } from "@/features/dashboard/types/commit-entry-view";
 import styles from "@/features/dashboard/components/issue/issue-commits.module.css";
+import type { CommitEntryView } from "@/features/dashboard/types";
 
 export interface CommitListEntryProps {
   issueNumber: number;

@@ -1,5 +1,4 @@
-import { FieldKind } from "@/features/settings/types/field-kind";
-import type { SettingField } from "@/features/settings/types/setting-field";
+import { FieldKind, type SettingField } from "@/features/settings/types";
 
 type SettingValues = Record<string, string>;
 

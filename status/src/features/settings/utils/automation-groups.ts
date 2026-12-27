@@ -1,12 +1,16 @@
-import { FieldKind } from "@/features/settings/types/field-kind";
-import type { SettingField } from "@/features/settings/types/setting-field";
-import type { SettingGroup } from "@/features/settings/types/setting-group";
 import {
   checkNonNegativeNumber,
   checkPositiveInteger,
   checkRatio,
   checkTimeZone,
 } from "@/features/settings/utils/setting-checks";
+import { FieldKind, type SettingField } from "@/features/settings/types";
+
+export interface SettingGroup {
+  title: string;
+  description?: string;
+  fields: SettingField[];
+}
 
 function makeModelOptions(defaultModel: string): [string, string][] {
   return [

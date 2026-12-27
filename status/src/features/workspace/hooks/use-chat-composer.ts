@@ -2,7 +2,7 @@ import { type FormEvent, useState } from "react";
 
 import { useSendMessage } from "@/features/workspace/hooks/use-send-message";
 import { isNotFound } from "@/lib/error-message";
-import type { Workspace } from "@/types/workspace";
+import type { Workspace } from "@/types/shared";
 
 export type SendFailure =
   { kind: "none" } | { kind: "no-workflow" } | { kind: "other"; error: Error };

@@ -1,7 +1,7 @@
-import type { CaseDiff } from "@/features/eval/types/case-diff";
 import { getTopHotspots } from "@/features/eval/utils/case-filter";
 import { getColumnLabel } from "@/features/eval/utils/cell";
 import styles from "./case-matrix.module.css";
+import type { CaseDiff } from "@/features/eval/types";
 
 export function RegressionHotspots({ diffs }: { diffs: CaseDiff[] }) {
   const spots = getTopHotspots(diffs);

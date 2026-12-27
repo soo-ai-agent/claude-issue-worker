@@ -1,6 +1,3 @@
-import type { SkillNode } from "@/features/skills/types/skill-node";
-import type { Term } from "@/features/skills/types/term";
-import type { Vocabulary } from "@/features/skills/types/vocabulary";
 import {
   EdgeKind,
   NodeKind,
@@ -11,7 +8,8 @@ import {
   SKILL_RADIUS,
   TERM_RADIUS,
 } from "@/features/skills/utils/ontology-graph";
-import type { Point } from "@/types/point";
+import type { SkillNode, Term, Vocabulary } from "@/features/skills/types";
+import type { Point } from "@/types/shared";
 
 const ARROW_GAP = 1;
 

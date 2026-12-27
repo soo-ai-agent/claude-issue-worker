@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { useGetSharedSkills } from "@/features/skills/hooks/use-get-shared-skills";
 import { useGetSkillsRepository } from "@/features/skills/hooks/use-get-skills-repository";
-import type { SkillsSource } from "@/features/skills/types/skills-source";
 import { makeLoaded } from "@/features/skills/utils/loaded";
 import { splitNames } from "@/features/skills/utils/shared-skills";
+import type { SkillsSource } from "@/features/skills/types";
 
 export function useSkillsSource(values: Record<string, string>): SkillsSource {
   const repo = values.CLAUDE_SKILLS_REPO ?? "";

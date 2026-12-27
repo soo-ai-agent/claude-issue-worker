@@ -1,7 +1,7 @@
 import { ChangedCellItem } from "@/features/eval/components/changed-cell-item";
-import type { CaseDiff } from "@/features/eval/types/case-diff";
 import { getChangedCells, findCellGrader } from "@/features/eval/utils/case-detail";
 import styles from "./case-drawer.module.css";
+import type { CaseDiff } from "@/features/eval/types";
 
 export function ChangedCells({ diff }: { diff: CaseDiff }) {
   const changed = getChangedCells(diff);

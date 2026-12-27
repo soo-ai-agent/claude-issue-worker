@@ -1,8 +1,8 @@
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
-import type { Stage } from "@/features/dashboard/types/stage";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import { type StageCount, countIssuesByStage } from "@/features/dashboard/utils/flow-stage";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
+import type { Stage, IssueCard } from "@/features/dashboard/types";
+
 export type FlowStagePanelView =
   | { status: "pending" }
   | { status: "error"; error: Error }

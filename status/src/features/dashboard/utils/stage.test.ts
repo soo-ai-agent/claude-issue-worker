@@ -7,14 +7,9 @@ import {
   getIssueStage,
   findUnfinishedRun,
 } from "./stage";
-
-import { Stage } from "@/features/dashboard/types/stage";
-import { Progress } from "@/features/dashboard/types/progress";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { Issue } from "@/types/github/issue";
-import type { Label } from "@/types/github/label";
-import type { PullRequest } from "@/types/github/pull-request";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import { Stage, Progress } from "@/features/dashboard/types";
+import type { IssueDetail } from "@/types/shared";
+import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
 
 function createRun(path: string, displayTitle: string): WorkflowRun {
   return {

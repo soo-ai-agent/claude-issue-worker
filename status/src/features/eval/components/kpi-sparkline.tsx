@@ -1,7 +1,7 @@
-import type { Kpi } from "@/features/eval/types/kpi";
 import { makeLinePath } from "@/features/eval/utils/chart";
 import { makeSparkPoints } from "@/features/eval/utils/kpi";
 import styles from "./kpi-cards.module.css";
+import type { Kpi } from "@/features/eval/types";
 
 const WIDTH = 120;
 const HEIGHT = 32;

@@ -2,7 +2,7 @@ import { useSearchParams } from "react-router-dom";
 
 import { useGetTree } from "@/features/workspace/hooks/use-get-tree";
 import { buildTree, type TreeNode } from "@/features/workspace/utils/file-tree";
-import type { Workspace } from "@/types/workspace";
+import type { Workspace } from "@/types/shared";
 
 export type WorkspaceFilesView =
   | { status: "pending" }

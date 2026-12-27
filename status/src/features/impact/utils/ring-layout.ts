@@ -1,10 +1,13 @@
-import type { Ring } from "@/features/impact/types/ring";
-import type { RingDot } from "@/features/impact/types/ring-dot";
-import type { OmittedHop, RingLayout } from "@/features/impact/types/ring-layout";
-import type { RingLine } from "@/features/impact/types/ring-line";
-import type { Spread } from "@/features/impact/types/spread";
-import type { SpreadFile } from "@/features/impact/types/spread-file";
 import { filterFilesByHop } from "@/features/impact/utils/ring-view";
+import type {
+  Ring,
+  RingDot,
+  OmittedHop,
+  RingLayout,
+  RingLine,
+  Spread,
+  SpreadFile,
+} from "@/features/impact/types";
 
 type RingFile = Pick<SpreadFile, "path" | "test">;
 

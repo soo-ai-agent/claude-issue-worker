@@ -2,8 +2,8 @@ import type { FormEvent, KeyboardEvent, RefObject } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
-import type { DraftConversationView } from "@/features/dashboard/types/draft-conversation-view";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
+import type { DraftConversationView } from "@/features/dashboard/types";
 
 export interface DraftComposerProps {
   conversation: DraftConversationView;

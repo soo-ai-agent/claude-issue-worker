@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { DraftComposer } from "@/features/dashboard/components/new-issue/draft-composer";
 import { DraftMessages } from "@/features/dashboard/components/new-issue/draft-messages";
 import { PastDrafts } from "@/features/dashboard/components/new-issue/past-drafts";
-import type { DraftConversationView } from "@/features/dashboard/types/draft-conversation-view";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
+import type { DraftConversationView } from "@/features/dashboard/types";
 
 const NEAR_BOTTOM_PX = 80;
 const EXAMPLES = [

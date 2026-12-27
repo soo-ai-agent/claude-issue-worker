@@ -9,8 +9,8 @@ import { NEW_ISSUE_PATH } from "@/config/paths";
 import { IssueListRow } from "@/features/dashboard/components/issue-list/issue-list-row";
 import { LoosePullRequests } from "@/features/dashboard/components/issue-list/loose-pull-requests";
 import { useIssueList } from "@/features/dashboard/hooks/use-issue-list";
-import type { Issue } from "@/types/github/issue";
 import tableStyles from "@/components/ui/data-table.module.css";
+import type { Issue } from "@/types/github";
 
 export function IssueList() {
   const view = useIssueList();

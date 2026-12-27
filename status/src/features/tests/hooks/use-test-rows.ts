@@ -1,9 +1,8 @@
 import { useGetTestComments } from "@/features/tests/hooks/use-get-test-comments";
 import { useGetTestRuns } from "@/features/tests/hooks/use-get-test-runs";
-import type { TestRow } from "@/features/tests/types/test-row";
 import { findRunPr, makeTestRows } from "@/features/tests/utils/tests";
-import type { Comment } from "@/types/github/comment";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { TestRow } from "@/features/tests/types";
+import type { Comment, WorkflowRun } from "@/types/github";
 
 export type TestRowsView =
   | { status: "pending" }

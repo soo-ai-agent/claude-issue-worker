@@ -1,6 +1,6 @@
 import { RingDotMark } from "@/features/impact/components/ring-dot";
-import type { RingLayout } from "@/features/impact/types/ring-layout";
 import styles from "./file-impact.module.css";
+import type { RingLayout } from "@/features/impact/types";
 
 const MAX_LABELS = 14;
 const SMALLEST_WIDTH = 320;

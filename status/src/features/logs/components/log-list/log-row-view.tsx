@@ -4,8 +4,6 @@ import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getRunUrl } from "@/config/dashboard";
 import { getLogPath } from "@/config/paths";
-import type { LogListItem } from "@/features/logs/types/log-list-item";
-import type { RunChange } from "@/features/logs/types/run-change";
 import { getRoleName } from "@/features/logs/utils/role-name";
 import { getRunKey } from "@/utils/log-file";
 import { getRunStatus } from "@/utils/run-status";
@@ -16,6 +14,7 @@ import { LogResultCell } from "./log-result-cell";
 import { LogRoleCell } from "./log-role-cell";
 import { LogRunButton } from "./log-run-button";
 import { LogTargetCell } from "./log-target-cell";
+import type { LogListItem, RunChange } from "@/features/logs/types";
 
 interface LogRowViewProps {
   item: LogListItem;

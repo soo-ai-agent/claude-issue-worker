@@ -8,7 +8,7 @@ import { BranchPicker } from "@/features/editor/components/files/branch-picker";
 import { IssueWorkbench } from "@/features/editor/components/files/issue-workbench";
 import { Workbench } from "@/features/editor/components/files/workbench";
 import { useFileBrowser } from "@/features/editor/hooks/use-file-browser";
-import type { FilesParts } from "@/features/editor/types/files-parts";
+import type { FilesParts } from "@/features/editor/types";
 
 export function FileBrowser({ parts }: { parts: FilesParts }) {
   const view = useFileBrowser();

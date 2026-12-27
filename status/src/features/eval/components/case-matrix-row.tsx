@@ -2,9 +2,8 @@ import type { MouseEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { CaseMatrixCell } from "@/features/eval/components/case-matrix-cell";
-import type { CaseDiff } from "@/features/eval/types/case-diff";
-import { CellChange } from "@/features/eval/types/cell-change";
 import styles from "./case-matrix.module.css";
+import { type CaseDiff, CellChange } from "@/features/eval/types";
 
 export function CaseMatrixRow({
   diff,

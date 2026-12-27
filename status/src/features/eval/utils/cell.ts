@@ -1,9 +1,6 @@
-import { CellChange } from "@/features/eval/types/cell-change";
-import { ColumnKind } from "@/features/eval/types/column-kind";
-import type { MatrixCell } from "@/features/eval/types/matrix-cell";
-import type { MatrixColumn } from "@/features/eval/types/matrix-column";
 import { getGrade } from "@/features/eval/utils/compare";
 import { GRADE_LABELS, getCriterionLabel } from "@/features/eval/utils/eval";
+import { CellChange, ColumnKind, type MatrixCell, type MatrixColumn } from "@/features/eval/types";
 
 export function makeCellText(column: MatrixColumn, value: number | null, runs: number): string {
   if (value === null) {

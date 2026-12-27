@@ -3,10 +3,10 @@ import { useNavigate } from "react-router-dom";
 
 import { getIssuePath } from "@/config/paths";
 import { useCreateFixIssue } from "@/features/eval/hooks/use-create-fix-issue";
-import { FixFailure } from "@/features/eval/types/fix-failure";
 import { ApiError } from "@/lib/api-error";
-import type { Issue } from "@/types/github/issue";
 import { hasClaudeLabel } from "@/utils/claude-label";
+import { FixFailure } from "@/features/eval/types";
+import type { Issue } from "@/types/github";
 
 export interface FixSkillDialogButtonView {
   isOpen: boolean;

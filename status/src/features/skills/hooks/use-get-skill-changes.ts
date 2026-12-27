@@ -1,7 +1,7 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 import { skillChangesOptions } from "@/features/skills/api/shared-skills";
-import { type SkillFileChange } from "@/features/skills/types/skill-file-change";
+import type { SkillFileChange } from "@/features/skills/types";
 
 export function useGetSkillChanges(
   repo: string,

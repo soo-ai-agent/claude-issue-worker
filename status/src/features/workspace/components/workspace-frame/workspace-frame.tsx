@@ -9,8 +9,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
 import { WORKSPACE_PATH, getWorkspacePath } from "@/config/paths";
 import { useWorkspaceFrame } from "@/features/workspace/hooks/use-workspace-frame";
-import type { Workspace } from "@/types/workspace";
 import styles from "./workspace-frame.module.css";
+import type { Workspace } from "@/types/shared";
 
 const WORKSPACE_TABS: [string, string][] = [
   ["chat", "대화"],

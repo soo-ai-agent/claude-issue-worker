@@ -3,7 +3,7 @@ import { type UseMutationResult, useMutation } from "@tanstack/react-query";
 import { fetchEvalFailures } from "@/features/eval/api/eval";
 import { makeFixIssue } from "@/features/eval/utils/eval";
 import { createIssue } from "@/lib/github/issue";
-import type { Issue } from "@/types/github/issue";
+import type { Issue } from "@/types/github";
 
 async function sendFixIssue(skill: string): Promise<Issue> {
   const failureLog = await fetchEvalFailures(skill);

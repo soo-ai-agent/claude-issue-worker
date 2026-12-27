@@ -5,8 +5,7 @@ import {
   filterEntriesByPath,
   getFilePaths,
 } from "@/features/editor/utils/file-list";
-import type { ChangedFile } from "@/types/changed-file";
-import type { TreeEntry } from "@/types/tree-entry";
+import type { ChangedFile, TreeEntry } from "@/types/shared";
 
 export interface FileLists {
   knownPaths: Set<string>;

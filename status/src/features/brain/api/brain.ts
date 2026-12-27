@@ -5,10 +5,8 @@ import { ApiError } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
 import { fetchRepository } from "@/lib/github/repository";
 import { fetchFileView } from "@/lib/github/workspace";
-import type { BrainEntry } from "@/features/brain/types/brain-entry";
-import type { BrainFile } from "@/features/brain/types/brain-file";
-import type { BrainVault } from "@/features/brain/types/brain-vault";
 import { readBase64Text } from "@/utils/base64";
+import type { BrainEntry, BrainFile, BrainVault } from "@/features/brain/types";
 
 const MAX_NOTES = 300;
 const PARALLEL_READS = 10;

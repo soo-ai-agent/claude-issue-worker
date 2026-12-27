@@ -1,8 +1,8 @@
 import { Section } from "@/components/ui/section";
 import { LoosePullRequestRow } from "@/features/dashboard/components/issue-list/loose-pull-request-row";
-import type { PullRequest } from "@/types/github/pull-request";
 import tableStyles from "@/components/ui/data-table.module.css";
 import styles from "./issue-list.module.css";
+import type { PullRequest } from "@/types/github";
 
 export function LoosePullRequests({ pullRequests }: { pullRequests: PullRequest[] }) {
   return (

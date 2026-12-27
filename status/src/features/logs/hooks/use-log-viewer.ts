@@ -1,9 +1,10 @@
 import { useSearchParams } from "react-router-dom";
 
 import { useGetLogs } from "@/features/logs/hooks/use-get-logs";
-import { LogViewKind } from "@/features/logs/types/log-view-kind";
 import { parseRunKey } from "@/features/logs/utils/logs";
-import type { LogFile } from "@/types/log-file";
+import { LogViewKind } from "@/features/logs/types";
+import type { LogFile } from "@/types/shared";
+
 export type LogViewerView =
   | { status: "pending" }
   | { status: "error"; error: Error }

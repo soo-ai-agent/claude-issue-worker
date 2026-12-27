@@ -1,9 +1,9 @@
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
 import { useGetSettings } from "@/features/skills/hooks/use-get-settings";
 import { useGetSkills } from "@/features/skills/hooks/use-get-skills";
 import { useSkillsSource } from "@/features/skills/hooks/use-skills-source";
 import { mergeSkills, pickSkillsInGroups } from "@/features/skills/utils/shared-skills";
-import type { SkillRow } from "@/features/skills/types/skill-row";
+import type { SharedSkill, SkillRow } from "@/features/skills/types";
+
 export type RoleSkillsView =
   | { status: "pending" }
   | { status: "error"; error: Error }

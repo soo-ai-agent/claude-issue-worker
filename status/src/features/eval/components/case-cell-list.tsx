@@ -1,8 +1,7 @@
-import type { CaseDiff } from "@/features/eval/types/case-diff";
-import type { ColumnKind } from "@/features/eval/types/column-kind";
 import { getCellsByKind, getRunsBefore } from "@/features/eval/utils/case-detail";
 import { makeCellDetailText, makeCellTitle, getColumnLabel } from "@/features/eval/utils/cell";
 import styles from "./case-drawer.module.css";
+import type { CaseDiff, ColumnKind } from "@/features/eval/types";
 
 export function CaseCellList({
   title,

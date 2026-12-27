@@ -1,6 +1,5 @@
 import { createContext, useContext } from "react";
-
-import type { SkillsConnection } from "@/features/skills/types/skills-connection";
+import type { SkillsConnection } from "@/features/skills/types";
 
 export const SkillsConnectionContext = createContext<SkillsConnection | null>(null);
 

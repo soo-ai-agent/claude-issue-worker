@@ -5,8 +5,7 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { TESTS_PATH } from "@/config/paths";
 import { SettingsForm } from "@/features/settings/components/settings-form";
 import { useProjectSettings } from "@/features/settings/hooks/use-project-settings";
-import { FieldKind } from "@/features/settings/types/field-kind";
-import type { SettingField } from "@/features/settings/types/setting-field";
+import { FieldKind, type SettingField } from "@/features/settings/types";
 
 function makeBranchFields(defaultBranch: string): SettingField[] {
   return [

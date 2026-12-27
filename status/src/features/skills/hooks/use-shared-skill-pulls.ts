@@ -1,7 +1,7 @@
 import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import { useGetSkillPulls } from "@/features/skills/hooks/use-get-skill-pulls";
-import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
-import type { PullRequest } from "@/types/github/pull-request";
+import type { SkillsUnavailableView } from "@/features/skills/types";
+import type { PullRequest } from "@/types/github";
 
 export type SharedSkillPullsView =
   SkillsUnavailableView | { status: "success"; pulls: PullRequest[] };

@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import type { SkillNode } from "@/features/skills/types/skill-node";
-import type { Term } from "@/features/skills/types/term";
 import {
   makeOntologyDrawing,
   makeOntologyTermRows,
@@ -12,6 +10,7 @@ import {
   type OntologyGraphNode,
   TERM_RADIUS,
 } from "@/features/skills/utils/ontology-graph";
+import type { SkillNode, Term } from "@/features/skills/types";
 
 function termOf(id: string, parentIds: string[]): Term {
   return {

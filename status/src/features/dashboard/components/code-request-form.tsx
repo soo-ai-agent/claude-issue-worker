@@ -19,9 +19,9 @@ import {
   getTextAfterRequest,
   findCodeRequestBlock,
 } from "@/features/dashboard/utils/code-request-status";
-import type { IssueDetail } from "@/types/issue-detail";
 import { type LineRange, getRangeLabel } from "@/utils/line-range";
 import styles from "./code-request-form.module.css";
+import type { IssueDetail } from "@/types/shared";
 
 export interface CodeRequestFormProps {
   detail: IssueDetail;

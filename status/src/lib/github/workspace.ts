@@ -13,16 +13,8 @@ import {
   saveTextFile,
   type TextFile,
 } from "@/lib/github/contents";
-import type { ChangedFile } from "@/types/changed-file";
-import type { CodeTree } from "@/types/code-tree";
-import type { Message } from "@/types/message";
-import type { Thread } from "@/types/thread";
-import type { TreeEntry } from "@/types/tree-entry";
-import type { Workspace } from "@/types/workspace";
-import type { ContentEntry } from "@/types/github/content-entry";
-import type { Repository } from "@/types/github/repository";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import type { WorkflowRunList } from "@/types/github/workflow-run-list";
+import type { ChangedFile, CodeTree, Message, Thread, TreeEntry, Workspace } from "@/types/shared";
+import type { ContentEntry, Repository, WorkflowRun, WorkflowRunList } from "@/types/github";
 
 export const WORKSPACE_LOG_BRANCH = "claude-workspace";
 const WORKSPACES_PATH = "workspaces.json";

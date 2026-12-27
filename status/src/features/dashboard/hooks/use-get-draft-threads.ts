@@ -5,7 +5,7 @@ import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS } from "@/config/refresh-interv
 import { useGetWorkspaceRuns } from "@/features/dashboard/hooks/use-get-workspace-runs";
 import { hasAnsweringDraft } from "@/features/dashboard/utils/draft-run";
 import { threadsOptions, type workspaceQueryKeys } from "@/lib/github/workspace";
-import type { Thread } from "@/types/thread";
+import type { Thread } from "@/types/shared";
 
 type DraftThreadsQuery = Query<
   Thread[],

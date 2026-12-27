@@ -4,10 +4,10 @@ import { Button } from "@/components/ui/button";
 import { RepoPicker } from "@/features/skills/components/repo-picker";
 import { SkillsRepositoryCheck } from "@/features/skills/components/skills-repository-check";
 import { useSkillsConnectCard } from "@/features/skills/hooks/use-skills-connect-card";
-import type { ConnectCheck } from "@/features/skills/types/connect-check";
 import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 import pickerStyles from "./source-picker.module.css";
+import type { ConnectCheck } from "@/features/skills/types";
 
 function makeCheckText(check: ConnectCheck, repo: string) {
   switch (check.kind) {

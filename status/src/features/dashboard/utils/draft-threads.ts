@@ -2,10 +2,8 @@ import { readChecklist } from "@/features/dashboard/utils/checklist";
 import { findLastDraft, removeCurrentDraft } from "@/features/dashboard/utils/issue-draft";
 import { findUnfinishedDraftRun, isAnsweringDraft } from "@/features/dashboard/utils/draft-run";
 import { NEW_ISSUE_PATH } from "@/config/paths";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import { StatusTone } from "@/types/status-tone";
-import type { Thread } from "@/types/thread";
-import { TurnState } from "@/types/turn-state";
+import type { WorkflowRun } from "@/types/github";
+import { StatusTone, type Thread, TurnState } from "@/types/shared";
 
 export enum DraftState {
   ANSWERING = "answering",

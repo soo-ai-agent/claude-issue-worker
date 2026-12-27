@@ -2,12 +2,11 @@ import { Button } from "@/components/ui/button";
 import { MarkdownEditor, MarkdownView } from "@/components/ui/markdown";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DraftEditorFooter } from "@/features/dashboard/components/new-issue/draft-editor-footer";
-import { BodyMode } from "@/features/dashboard/types/body-mode";
-import type { DraftEditorView } from "@/features/dashboard/types/draft-editor-view";
-import { StatusTone } from "@/types/status-tone";
 import { getShortTimeText } from "@/utils/time";
 import formStyles from "@/components/ui/form.module.css";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
+import { BodyMode, type DraftEditorView } from "@/features/dashboard/types";
+import { StatusTone } from "@/types/shared";
 
 const BODY_MODE_TEXT: Record<BodyMode, string> = {
   [BodyMode.PREVIEW]: "미리 보기",

@@ -1,4 +1,4 @@
-import type { Loaded } from "@/features/skills/types/loaded";
+import type { Loaded } from "@/features/skills/types";
 
 export function makeLoaded<T>(
   isPending: boolean,

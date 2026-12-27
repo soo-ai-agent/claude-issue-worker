@@ -1,8 +1,8 @@
 import { DueDate } from "@/components/ui/due-date";
 import { NoValue } from "@/components/ui/no-value";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
-import type { IssueDetail } from "@/types/issue-detail";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
+import type { IssueDetail } from "@/types/shared";
 
 export function IssueFacts({
   detail,

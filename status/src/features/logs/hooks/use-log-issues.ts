@@ -1,6 +1,6 @@
 import { useGetBoard } from "@/features/logs/hooks/use-get-board";
-import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
 import { makeIssueFinder } from "@/features/logs/utils/base-issue";
+import type { IssueOfPull } from "@/features/logs/types";
 
 export interface LogIssues {
   findIssueOfPull: IssueOfPull;

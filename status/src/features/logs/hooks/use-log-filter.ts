@@ -1,9 +1,9 @@
 import { useSearchParams } from "react-router-dom";
 
 import { ROLES } from "@/config/engine";
-import type { LogRowTarget } from "@/features/logs/types/log-row-target";
 import { parseTargetKey } from "@/features/logs/utils/log-target";
 import { makeNextSearch } from "@/features/logs/utils/search-with";
+import type { LogRowTarget } from "@/features/logs/types";
 
 export const ALL_ROLES = "all";
 

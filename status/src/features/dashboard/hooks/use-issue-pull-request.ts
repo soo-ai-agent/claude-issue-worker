@@ -1,10 +1,9 @@
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import { PullRequestPhase } from "@/features/dashboard/types/pull-request-phase";
 import { findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
 import { getPullRequestPhase } from "@/features/dashboard/utils/pull-request-phase";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { Comment } from "@/types/github/comment";
-import type { PullRequest } from "@/types/github/pull-request";
+import { PullRequestPhase } from "@/features/dashboard/types";
+import type { IssueDetail } from "@/types/shared";
+import type { Comment, PullRequest } from "@/types/github";
 
 const CI_FIX_START = "## 🛠";
 const GATE_START = "## 🚦";

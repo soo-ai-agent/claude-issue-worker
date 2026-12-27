@@ -1,4 +1,4 @@
-import type { Comment } from "@/types/github/comment";
+import type { Comment } from "@/types/github";
 
 // Eval 도 「## 🧪 Eval」 코멘트를 남기므로 제목 전체로 가린다
 export const TEST_COMMENT_START = "## 🧪 Claude 테스트";

@@ -1,4 +1,4 @@
-import type { Workflow } from "@/types/github/workflow";
+import type { Workflow } from "@/types/github";
 
 export interface EngineWorkflow {
   file: string;

@@ -1,9 +1,5 @@
-import type { GraphEdge } from "@/types/graph-edge";
-import type { Point } from "@/types/point";
-import type { RecommendedSkill } from "@/features/skills/types/recommended-skill";
-import type { SkillNode } from "@/features/skills/types/skill-node";
-import type { Term } from "@/features/skills/types/term";
-import type { Vocabulary } from "@/features/skills/types/vocabulary";
+import type { GraphEdge, Point } from "@/types/shared";
+import type { RecommendedSkill, SkillNode, Term, Vocabulary } from "@/features/skills/types";
 
 const PADDING = 40;
 const ROW_GAP = 70;

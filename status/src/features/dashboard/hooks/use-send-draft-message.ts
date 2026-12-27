@@ -1,7 +1,7 @@
 import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { sendMessage, workspaceRunsOptions } from "@/lib/github/workspace";
-import type { Message } from "@/types/message";
+import type { Message } from "@/types/shared";
 
 export function useSendDraftMessage(): UseMutationResult<void, Error, Message> {
   const queryClient = useQueryClient();

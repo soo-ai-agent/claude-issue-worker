@@ -1,7 +1,7 @@
 import { useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { useGetDispatchWorkflow } from "@/features/dashboard/hooks/use-get-dispatch-workflow";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { WorkflowRun } from "@/types/github";
 
 const DISPATCH_RUN_COUNT = 5;
 

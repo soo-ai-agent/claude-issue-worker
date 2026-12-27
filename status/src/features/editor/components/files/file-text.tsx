@@ -10,7 +10,7 @@ import { CannotShow } from "@/features/editor/components/files/cannot-show";
 import { EditorMissing } from "@/features/editor/components/files/editor-missing";
 import { FileNotes } from "@/features/editor/components/files/file-notes";
 import { type FileTextInput, useFileText } from "@/features/editor/hooks/use-file-text";
-import type { CodeRequestSlot } from "@/features/editor/types/code-request-slot";
+import type { CodeRequestSlot } from "@/features/editor/types";
 
 interface LoadedEditor {
   default: (props: CodeEditorProps) => JSX.Element;

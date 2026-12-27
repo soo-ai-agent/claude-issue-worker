@@ -1,6 +1,6 @@
 import { useObjectUrl } from "@/features/tests/hooks/use-object-url";
-import type { Capture } from "@/features/tests/types/capture";
 import styles from "./tests.module.css";
+import type { Capture } from "@/features/tests/types";
 
 export function CaptureFile({ capture }: { capture: Capture }) {
   const url = useObjectUrl(capture.loaded?.blob ?? null);

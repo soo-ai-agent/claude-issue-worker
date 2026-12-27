@@ -1,7 +1,5 @@
 import { RadarAxisScore } from "@/features/eval/components/radar-axis-score";
 import { RateBars } from "@/features/eval/components/rate-bars";
-import { MetricUnit } from "@/features/eval/types/metric-unit";
-import type { RateRow } from "@/features/eval/types/rate-row";
 import { getRadarPoint, makeRadarPolygon } from "@/features/eval/utils/chart";
 import { getCriterionLabel } from "@/features/eval/utils/eval";
 import {
@@ -11,6 +9,7 @@ import {
   getRadarHeight,
 } from "@/features/eval/utils/radar";
 import styles from "./rubric-radar.module.css";
+import { MetricUnit, type RateRow } from "@/features/eval/types";
 
 const RINGS: number[] = [0.25, 0.5, 0.75, 1];
 const MIN_RADAR_AXES = 3;

@@ -1,15 +1,5 @@
 import { expect, test } from "vitest";
 
-import { CaseFilter } from "@/features/eval/types/case-filter";
-import { CellChange } from "@/features/eval/types/cell-change";
-import { ColumnKind } from "@/features/eval/types/column-kind";
-import type { EvalCase } from "@/features/eval/types/eval-case";
-import type { EvalGrader } from "@/features/eval/types/eval-grader";
-import type { EvalPoint } from "@/features/eval/types/eval-point";
-import type { EvalSummary } from "@/features/eval/types/eval-summary";
-import { KpiKey } from "@/features/eval/types/kpi-key";
-import { Signal } from "@/features/eval/types/signal";
-
 import {
   makeColumns,
   compareCases,
@@ -22,6 +12,17 @@ import {
   getSignal,
   removeRepeatedCommits,
 } from "./compare";
+import {
+  CaseFilter,
+  CellChange,
+  ColumnKind,
+  type EvalCase,
+  type EvalGrader,
+  type EvalPoint,
+  type EvalSummary,
+  KpiKey,
+  Signal,
+} from "@/features/eval/types";
 
 function makeGrader(name: string, passRate: number, unanimous: number = 1): EvalGrader {
   return {

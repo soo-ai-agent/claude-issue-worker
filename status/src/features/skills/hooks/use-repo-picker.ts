@@ -11,8 +11,7 @@ import {
   cleanSearchTerm,
   shouldSearchMore,
 } from "@/features/skills/utils/skill-source";
-import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
-import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
+import type { RankedCandidate, RepoCandidate } from "@/features/skills/types";
 
 const OWNER = REPOSITORY.split("/")[0];
 

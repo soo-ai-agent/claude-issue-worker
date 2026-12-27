@@ -1,8 +1,8 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
-import type { FileTreeSlot } from "@/features/editor/types/file-tree-slot";
-import type { TreeEntry } from "@/types/tree-entry";
 import styles from "./files.module.css";
+import type { FileTreeSlot } from "@/features/editor/types";
+import type { TreeEntry } from "@/types/shared";
 
 interface FileListProps {
   entries: TreeEntry[];

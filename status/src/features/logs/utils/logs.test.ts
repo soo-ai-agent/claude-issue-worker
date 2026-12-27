@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 
 import { RoleKey } from "@/config/engine";
-import type { LogFile } from "@/types/log-file";
 
 import {
   filterLines,
@@ -13,6 +12,7 @@ import {
   readRunId,
   makeSizeText,
 } from "./logs";
+import type { LogFile } from "@/types/shared";
 
 test("실행 id 마다 가장 나중 시도의 로그를 고른다", () => {
   const files: LogFile[] = [

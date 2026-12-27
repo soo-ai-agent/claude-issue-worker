@@ -1,6 +1,6 @@
-import type { LogRow } from "@/features/logs/types/log-row";
 import { getRoleName } from "@/features/logs/utils/role-name";
 import list from "./log-list.module.css";
+import type { LogRow } from "@/features/logs/types";
 
 export function LogRoleCell({ row }: { row: LogRow }) {
   if (row.isPeriodic) {

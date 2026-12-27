@@ -1,8 +1,7 @@
 import { BRAIN_FOLDER } from "@/config/engine";
-import type { BrainGraph } from "@/features/brain/types/brain-graph";
-import type { GraphNode } from "@/features/brain/types/graph-node";
 import { type LabelBox, pickFreeLabels, guessTextWidth } from "@/features/brain/utils/graph-layout";
-import type { Point } from "@/types/point";
+import type { BrainGraph, GraphNode } from "@/features/brain/types";
+import type { Point } from "@/types/shared";
 
 // CSS 에 적은 data-color 규칙의 수와 같아야 한다
 const COLOR_COUNT = 8;

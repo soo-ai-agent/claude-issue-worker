@@ -1,7 +1,7 @@
 import { MarkdownView } from "@/components/ui/markdown";
-import type { TestReport } from "@/features/tests/types/test-report";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./tests.module.css";
+import type { TestReport } from "@/features/tests/types";
 
 export function TestReportCard({
   report,

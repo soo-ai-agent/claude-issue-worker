@@ -4,8 +4,8 @@ import { Section } from "@/components/ui/section";
 import { RoleKey } from "@/config/engine";
 import { LOGS_PATH } from "@/config/paths";
 import { DispatchRunRow } from "@/features/dashboard/components/automation/dispatch-run-row";
-import type { WorkflowRun } from "@/types/github/workflow-run";
 import tableStyles from "@/components/ui/data-table.module.css";
+import type { WorkflowRun } from "@/types/github";
 
 export function DispatchRuns({ runs }: { runs: WorkflowRun[] }) {
   return (

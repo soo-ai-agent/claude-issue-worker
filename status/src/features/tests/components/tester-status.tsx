@@ -4,8 +4,8 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { SETTINGS_SYSTEM_PATH } from "@/config/paths";
 import { useTesterStatus } from "@/features/tests/hooks/use-tester-status";
 import { TEST_WORKFLOW_URL } from "@/features/tests/utils/tester-status";
-import { StatusTone } from "@/types/status-tone";
 import styles from "./tests.module.css";
+import { StatusTone } from "@/types/shared";
 
 function makeMissingText(missing: string[]): string {
   const particle = missing.at(-1) === "테스트 경로" ? "가" : "이";

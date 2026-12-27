@@ -1,6 +1,11 @@
 import { useGetChecks } from "@/features/dashboard/hooks/use-get-checks";
-import type { CheckRow } from "@/features/dashboard/types/check-row";
-import { getRunStatus } from "@/utils/run-status";
+import type { CheckRun } from "@/types/github";
+import { type RunStatus, getRunStatus } from "@/utils/run-status";
+
+export interface CheckRow {
+  check: CheckRun;
+  status: RunStatus;
+}
 
 export type CheckTableView =
   | { status: "pending" }

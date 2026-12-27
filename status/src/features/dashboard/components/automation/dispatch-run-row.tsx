@@ -1,8 +1,8 @@
 import { StatusBadge } from "@/components/ui/status-badge";
-import type { WorkflowRun } from "@/types/github/workflow-run";
 import { getRunStatus } from "@/utils/run-status";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import tableStyles from "@/components/ui/data-table.module.css";
+import type { WorkflowRun } from "@/types/github";
 
 export function DispatchRunRow({ run }: { run: WorkflowRun }) {
   const status = getRunStatus(run);

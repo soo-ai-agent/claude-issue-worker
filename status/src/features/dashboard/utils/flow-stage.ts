@@ -1,6 +1,5 @@
-import type { Stage } from "@/features/dashboard/types/stage";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import { FLOW_STAGES } from "@/features/dashboard/utils/stage";
+import type { Stage, IssueCard } from "@/features/dashboard/types";
 
 export interface StageCount {
   stage: Stage;

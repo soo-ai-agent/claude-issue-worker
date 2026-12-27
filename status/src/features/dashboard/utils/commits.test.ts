@@ -10,9 +10,7 @@ import {
   findTaskNumberText,
   getCommitTypeLabel,
 } from "./commits";
-
-import type { Commit } from "@/types/github/commit";
-import type { CommitFile } from "@/types/github/commit-file";
+import type { Commit, CommitFile } from "@/types/github";
 
 function createCommit(sha: string, message: string): Commit {
   return {

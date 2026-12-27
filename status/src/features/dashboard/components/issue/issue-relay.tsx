@@ -2,7 +2,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { RelayRound } from "@/features/dashboard/components/issue/relay-round";
 import { useIssueRelay } from "@/features/dashboard/hooks/use-issue-relay";
-import type { LogFinder } from "@/features/dashboard/types/log-finder";
+import type { LogFinder } from "@/features/dashboard/types";
 
 export function IssueRelay({
   issueNumber,

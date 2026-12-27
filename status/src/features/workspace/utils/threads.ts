@@ -1,4 +1,4 @@
-import type { Thread } from "@/types/thread";
+import type { Thread } from "@/types/shared";
 
 export function getLastTurnTime(thread: Thread): string {
   return thread.turns.length === 0 ? "" : thread.turns[thread.turns.length - 1].at;

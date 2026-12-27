@@ -1,13 +1,5 @@
 import { useState } from "react";
 
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { Progress } from "@/features/dashboard/types/progress";
-import type { TimelineColumn } from "@/features/dashboard/types/timeline-column";
-import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
-import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
-import { TimeUnit } from "@/features/dashboard/types/time-unit";
-import type { TimelineLaneView } from "@/features/dashboard/types/timeline-lane-view";
-import type { TimelineMarkerView } from "@/features/dashboard/types/timeline-marker-view";
 import {
   getColumnStart,
   makeColumnText,
@@ -16,6 +8,21 @@ import {
   makeTimelineLanes,
   getUnitLength,
 } from "@/features/dashboard/utils/timeline-chart";
+import {
+  type IssueCard,
+  Progress,
+  type TimelineEvent,
+  type TimelineLane,
+  TimeUnit,
+  type TimelineLaneView,
+  type TimelineMarkerView,
+} from "@/features/dashboard/types";
+
+export interface TimelineColumn {
+  start: number;
+  text: string;
+  leftPercent: string;
+}
 
 export const COLUMN_WIDTH_PX = 96;
 const MIN_MARKER_GAP_PX = 24;

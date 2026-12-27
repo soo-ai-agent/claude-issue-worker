@@ -5,10 +5,6 @@ import { useGetTestFile } from "@/features/tests/hooks/use-get-test-file";
 import { useGetTestResult } from "@/features/tests/hooks/use-get-test-result";
 import { usePickedPr } from "@/features/tests/hooks/use-picked-pr";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
-import type { Capture } from "@/features/tests/types/capture";
-import type { CaptureGroup } from "@/features/tests/types/capture-group";
-import type { CaptureResultHead } from "@/features/tests/types/capture-result-head";
-import type { CaptureShot } from "@/features/tests/types/capture-shot";
 import {
   groupShotsByKind,
   getOrderedShots,
@@ -17,6 +13,8 @@ import {
 } from "@/features/tests/utils/capture-shots";
 import { getTestedPrs } from "@/features/tests/utils/pr-list";
 import { readTestSteps, readVerdict } from "@/features/tests/utils/tests";
+import type { Capture, CaptureGroup, CaptureResultHead, CaptureShot } from "@/features/tests/types";
+
 export type TestCapturesView =
   | { status: "pending" }
   | { status: "error"; error: Error }

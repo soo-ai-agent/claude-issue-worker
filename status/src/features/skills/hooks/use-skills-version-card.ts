@@ -1,9 +1,8 @@
-import type { SkillsRepository } from "@/features/skills/types/skills-repository";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { useGetSkillsVersions } from "@/features/skills/hooks/use-get-skills-versions";
 import { makeRefSettings } from "@/features/skills/utils/skill-settings";
 import { getVersionKind } from "@/features/skills/utils/skill-source";
-import { VersionKind } from "@/features/skills/types/version-kind";
+import { type SkillsRepository, VersionKind } from "@/features/skills/types";
 
 export interface SkillsVersionCardView {
   kind: VersionKind;

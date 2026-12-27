@@ -1,16 +1,17 @@
 import { parse } from "yaml";
-
-import type { DetectRule } from "@/features/skills/types/detect-rule";
-import { MatchReason } from "@/features/skills/types/match-reason";
-import type { Ontology } from "@/features/skills/types/ontology";
-import type { ProjectSignals } from "@/features/skills/types/project-signals";
-import type { Recommendation } from "@/features/skills/types/recommendation";
-import type { RecommendedSkill } from "@/features/skills/types/recommended-skill";
-import type { SkillNode } from "@/features/skills/types/skill-node";
-import type { Term } from "@/features/skills/types/term";
-import type { TermMatch } from "@/features/skills/types/term-match";
-import type { Vocabulary } from "@/features/skills/types/vocabulary";
-import type { OntologyInputs } from "@/features/skills/types/ontology-inputs";
+import {
+  type DetectRule,
+  MatchReason,
+  type Ontology,
+  type ProjectSignals,
+  type Recommendation,
+  type RecommendedSkill,
+  type SkillNode,
+  type Term,
+  type TermMatch,
+  type Vocabulary,
+  type OntologyInputs,
+} from "@/features/skills/types";
 
 export interface ParsedVocabulary {
   vocabulary: Vocabulary;

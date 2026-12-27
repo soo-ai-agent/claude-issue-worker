@@ -1,9 +1,9 @@
-import type { LogListItem } from "@/features/logs/types/log-list-item";
 import { getRoleName } from "@/features/logs/utils/role-name";
 import { getRunStatus } from "@/utils/run-status";
 import own from "@/features/logs/components/logs.module.css";
 import list from "./log-list.module.css";
 import { LogSummaryText } from "./log-summary-text";
+import type { LogListItem } from "@/features/logs/types";
 
 export function LogResultCell({ item }: { item: LogListItem }) {
   if (item.results.length === 0) {

@@ -1,5 +1,5 @@
 import { useGetImpact } from "@/features/impact/hooks/use-get-impact";
-import type { Impact } from "@/features/impact/types/impact";
+import type { Impact } from "@/features/impact/types";
 
 export type ImpactSectionView =
   | { status: "pending" }

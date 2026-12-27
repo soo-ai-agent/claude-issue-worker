@@ -1,8 +1,7 @@
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { Comment } from "@/types/github/comment";
-import type { Issue } from "@/types/github/issue";
+import type { IssueDetail } from "@/types/shared";
+import type { Comment, Issue } from "@/types/github";
 
 export enum CommentSource {
   ISSUE = "issue",

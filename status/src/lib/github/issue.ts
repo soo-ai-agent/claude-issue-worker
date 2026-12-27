@@ -11,19 +11,23 @@ import {
   RELOAD_INTERVAL_MS,
 } from "@/config/refresh-interval";
 import { EngineLabel } from "@/config/engine";
-import type { ChangedFile } from "@/types/changed-file";
-import type { IssueChange } from "@/types/issue-change";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { NewIssue } from "@/types/new-issue";
-import type { PersonComments } from "@/types/person-comments";
-import type { Comment } from "@/types/github/comment";
-import type { Commit } from "@/types/github/commit";
-import type { CommitDetail } from "@/types/github/commit-detail";
-import type { CommitFile } from "@/types/github/commit-file";
-import type { Issue } from "@/types/github/issue";
-import type { IssueEvent } from "@/types/github/issue-event";
-import type { PullRequest } from "@/types/github/pull-request";
-import type { Repository } from "@/types/github/repository";
+import type {
+  ChangedFile,
+  IssueChange,
+  IssueDetail,
+  NewIssue,
+  PersonComments,
+} from "@/types/shared";
+import type {
+  Comment,
+  Commit,
+  CommitDetail,
+  CommitFile,
+  Issue,
+  IssueEvent,
+  PullRequest,
+  Repository,
+} from "@/types/github";
 
 export const issueQueryKeys = {
   all: ["issue"] as const,

@@ -4,15 +4,14 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
-import type { SkillsRepository } from "@/features/skills/types/skills-repository";
 import { SkillChangeList } from "@/features/skills/components/skill-change-list";
 import {
   type SkillsVersionCardView,
   useSkillsVersionCard,
 } from "@/features/skills/hooks/use-skills-version-card";
-import { VersionKind } from "@/features/skills/types/version-kind";
-import { StatusTone } from "@/types/status-tone";
 import styles from "./skills-card.module.css";
+import { type SkillsRepository, VersionKind } from "@/features/skills/types";
+import { StatusTone } from "@/types/shared";
 
 interface UpgradeTexts {
   button: string;

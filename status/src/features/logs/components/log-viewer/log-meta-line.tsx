@@ -6,9 +6,9 @@ import { IssueLink } from "@/features/logs/components/issue-link";
 import { TargetLink } from "@/features/logs/components/target-link";
 import { type LogMetaLineView, useLogMetaLine } from "@/features/logs/hooks/use-log-meta-line";
 import { makeSizeText, makeSpentTimeText } from "@/features/logs/utils/logs";
-import type { LogFile } from "@/types/log-file";
 import { getClockText, getFullTimeText } from "@/utils/time";
 import styles from "@/features/logs/components/logs.module.css";
+import type { LogFile } from "@/types/shared";
 
 interface MetaPart {
   key: string;

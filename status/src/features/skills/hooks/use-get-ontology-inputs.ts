@@ -1,7 +1,7 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 import { ontologyInputsOptions } from "@/features/skills/api/ontology";
-import type { OntologyInputs } from "@/features/skills/types/ontology-inputs";
+import type { OntologyInputs } from "@/features/skills/types";
 
 export function useGetOntologyInputs(
   repo: string,

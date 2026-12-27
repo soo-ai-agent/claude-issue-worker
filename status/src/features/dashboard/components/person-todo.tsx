@@ -6,8 +6,8 @@ import { PersonWhyView } from "@/features/dashboard/components/person-why-view";
 import type { PersonGuide } from "@/features/dashboard/utils/person";
 import { makePersonLinks } from "@/features/dashboard/utils/person-links";
 import type { PersonReason } from "@/features/dashboard/utils/person-why";
-import type { Comment } from "@/types/github/comment";
 import styles from "./person-todo.module.css";
+import type { Comment } from "@/types/github";
 
 export interface PersonTodoProps {
   guide: PersonGuide;

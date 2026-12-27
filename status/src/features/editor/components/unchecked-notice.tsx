@@ -3,8 +3,8 @@ import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { RunChecks } from "@/features/editor/components/run-checks";
 import { hasPassedLabel } from "@/features/editor/utils/commit-block";
-import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./commit-panel.module.css";
+import type { IssueDetail } from "@/types/shared";
 
 interface UncheckedNoticeProps {
   detail: IssueDetail;

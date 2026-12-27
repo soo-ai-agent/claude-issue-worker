@@ -1,11 +1,11 @@
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import type { TimelineDay } from "@/features/dashboard/types/timeline-day";
 import { getDetailStage } from "@/features/dashboard/utils/stage";
 import {
   makeIssueTimelineEvents,
   groupEventsByDay,
 } from "@/features/dashboard/utils/timeline-events";
+import type { IssueCard, TimelineDay } from "@/features/dashboard/types";
+
 export type IssueTimelineView =
   { status: "pending" } | { status: "success"; days: TimelineDay[]; cards: IssueCard[] };
 

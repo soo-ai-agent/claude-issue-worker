@@ -5,12 +5,14 @@ import { GITHUB_API, api } from "@/lib/api-client";
 import { fetchFolder, fetchTextFile, saveTextFile } from "@/lib/github/contents";
 import { SETTINGS_FILE_PATH } from "@/lib/github/settings";
 import { REPOSITORY } from "@/config/dashboard";
-import type { ContentEntry } from "@/types/github/content-entry";
-import type { RateLimit } from "@/types/github/rate-limit";
-import type { Repository } from "@/types/github/repository";
-import type { SecretList } from "@/types/github/secret-list";
-import type { Workflow } from "@/types/github/workflow";
-import type { WorkflowList } from "@/types/github/workflow-list";
+import type {
+  ContentEntry,
+  RateLimit,
+  Repository,
+  SecretList,
+  Workflow,
+  WorkflowList,
+} from "@/types/github";
 
 const MCP_PATH = ".mcp.json";
 const BUNDLE_PATHS: string[] = [SETTINGS_FILE_PATH, MCP_PATH];

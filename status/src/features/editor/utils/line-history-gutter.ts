@@ -1,8 +1,6 @@
 import { type EditorState, type Extension, Facet } from "@codemirror/state";
 import { type EditorView, gutter, GutterMarker, type Panel, showPanel } from "@codemirror/view";
 
-import type { LineChange } from "@/features/editor/types/line-change";
-import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
 import {
   makeChangesByLine,
   type LineStamp,
@@ -11,6 +9,7 @@ import {
   makeToneBySha,
 } from "@/features/editor/utils/line-history";
 import { getFullTimeText } from "@/utils/time";
+import type { LineChange, LineHistoryRange } from "@/features/editor/types";
 
 const lineStamps = Facet.define<LineStamp[], LineStamp[] | null>({
   combine: (values) => values[0] ?? null,

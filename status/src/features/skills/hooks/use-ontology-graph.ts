@@ -2,9 +2,6 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { getSkillPath } from "@/config/paths";
-import type { Recommendation } from "@/features/skills/types/recommendation";
-import type { SkillNode } from "@/features/skills/types/skill-node";
-import type { Vocabulary } from "@/features/skills/types/vocabulary";
 import {
   type OntologyDrawing,
   makeOntologyDrawing,
@@ -12,6 +9,7 @@ import {
   makeOntologyTermRows,
 } from "@/features/skills/utils/ontology-drawing";
 import { buildOntologyGraph, layoutOntology } from "@/features/skills/utils/ontology-graph";
+import type { Recommendation, SkillNode, Vocabulary } from "@/features/skills/types";
 
 const MAX_NODES = 300;
 

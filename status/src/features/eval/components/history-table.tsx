@@ -1,10 +1,10 @@
 import tableStyles from "@/components/ui/data-table.module.css";
 import { HistoryTableRow } from "@/features/eval/components/history-table-row";
-import type { EvalPoint } from "@/features/eval/types/eval-point";
 import { CRITERIA } from "@/features/eval/utils/compare";
 import { CRITERION_LABELS } from "@/features/eval/utils/eval";
 import { sortNewestFirst, findSharedCondition } from "@/features/eval/utils/history";
 import styles from "./eval-board.module.css";
+import type { EvalPoint } from "@/features/eval/types";
 
 export function HistoryTable({ history }: { history: EvalPoint[] }) {
   const newestFirst = sortNewestFirst(history);

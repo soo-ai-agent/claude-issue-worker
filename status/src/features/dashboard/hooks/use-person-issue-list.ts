@@ -1,8 +1,9 @@
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
-import type { PersonTodoItem } from "@/features/dashboard/types/person-todo-item";
 import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
 import { makeIssueCards, getCardsNeedingPerson } from "@/features/dashboard/utils/stage";
+import type { PersonTodoItem } from "@/features/dashboard/types";
+
 export type PersonIssueListView =
   | { status: "pending" }
   | { status: "error"; error: Error }

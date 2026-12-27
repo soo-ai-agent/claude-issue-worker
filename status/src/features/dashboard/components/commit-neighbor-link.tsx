@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 
 import { getIssuePath } from "@/config/paths";
 import { getCommitSubject } from "@/features/dashboard/utils/commits";
-import type { Commit } from "@/types/github/commit";
 import styles from "@/features/dashboard/components/commit-page.module.css";
+import type { Commit } from "@/types/github";
 
 export interface CommitNeighborLinkProps {
   issueNumber: number;

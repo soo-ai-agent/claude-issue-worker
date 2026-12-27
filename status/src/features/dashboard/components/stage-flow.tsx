@@ -1,8 +1,6 @@
-import { Stage } from "@/features/dashboard/types/stage";
-import type { StageState } from "@/features/dashboard/types/stage-state";
-import { Progress } from "@/features/dashboard/types/progress";
 import { FLOW_STAGES, MODULE_TEXT, STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import styles from "./stage-flow.module.css";
+import { Stage, type StageState, Progress } from "@/features/dashboard/types";
 
 const PROGRESS_TEXT: Record<Progress, string> = {
   [Progress.RUNNING]: "도는 중",

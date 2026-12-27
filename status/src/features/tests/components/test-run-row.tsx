@@ -4,8 +4,6 @@ import { Button } from "@/components/ui/button";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TESTS_PATH } from "@/config/paths";
-import type { TestRow } from "@/features/tests/types/test-row";
-import { TestVerdict } from "@/features/tests/types/test-verdict";
 import {
   VERDICT_HINT,
   VERDICT_TEXT,
@@ -16,6 +14,7 @@ import { getRunStatus } from "@/utils/run-status";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import table from "@/components/ui/data-table.module.css";
 import styles from "./tests.module.css";
+import { type TestRow, TestVerdict } from "@/features/tests/types";
 
 interface TestRunRowProps {
   row: TestRow;

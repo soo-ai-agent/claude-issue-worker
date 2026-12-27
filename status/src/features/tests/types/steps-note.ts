@@ -1,6 +1,0 @@
-export enum StepsNote {
-  PENDING = "PENDING",
-  FAILED = "FAILED",
-  NONE_WRITTEN = "NONE_WRITTEN",
-  NOTHING = "NOTHING",
-}

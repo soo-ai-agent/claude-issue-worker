@@ -2,7 +2,7 @@ import { useGetChecks } from "@/features/dashboard/hooks/use-get-checks";
 import { useGetSettings } from "@/features/dashboard/hooks/use-get-settings";
 import { useMergePullRequest } from "@/features/dashboard/hooks/use-merge-pull-request";
 import { findMergeBlock } from "@/features/dashboard/utils/merge-block";
-import type { PullRequest } from "@/types/github/pull-request";
+import type { PullRequest } from "@/types/github";
 
 export interface MergeButtonView {
   blockReason: string | null;

@@ -1,7 +1,7 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 import { testCommentsOptions } from "@/lib/github/tests";
-import type { Comment } from "@/types/github/comment";
+import type { Comment } from "@/types/github";
 
 export function useGetTestComments(
   prs: number[],

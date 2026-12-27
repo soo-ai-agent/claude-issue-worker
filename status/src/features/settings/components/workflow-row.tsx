@@ -1,6 +1,6 @@
 import { CheckRow } from "@/features/settings/components/check-row";
 import { type WorkflowCheck, WorkflowState } from "@/features/settings/utils/install-workflows";
-import { StatusTone } from "@/types/status-tone";
+import { StatusTone } from "@/types/shared";
 
 const STATE_LABELS: Record<WorkflowState, string> = {
   [WorkflowState.ON]: "있음",

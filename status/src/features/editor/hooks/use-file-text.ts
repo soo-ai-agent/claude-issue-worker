@@ -1,11 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
-import type { LineHistoryView } from "@/features/editor/types/line-history-view";
 import { useGetLineHistory } from "@/features/editor/hooks/use-get-line-history";
-import type { CodeRequestSlot } from "@/features/editor/types/code-request-slot";
-import { CodeView } from "@/features/editor/types/code-view";
-import type { RequestFocus } from "@/features/editor/types/request-focus";
 import { limitRange, getLinesInRange, splitLines } from "@/features/editor/utils/code-lines";
 import {
   type Draft,
@@ -16,10 +12,15 @@ import {
 } from "@/features/editor/utils/drafts";
 import { makeLineDiff, type LineDiff } from "@/features/editor/utils/line-diff";
 import { isNotFound } from "@/lib/error-message";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { ChangedFile } from "@/types/changed-file";
 import type { LineRange } from "@/utils/line-range";
 import { readAddedLines } from "@/utils/diff-lines";
+import {
+  type LineHistoryView,
+  type CodeRequestSlot,
+  CodeView,
+  type RequestFocus,
+} from "@/features/editor/types";
+import type { IssueDetail, ChangedFile } from "@/types/shared";
 
 const FILE_MAX_LINES = 5000;
 const NO_LINES = new Set<number>();

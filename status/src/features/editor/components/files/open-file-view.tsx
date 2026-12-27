@@ -3,10 +3,9 @@ import { CannotShow } from "@/features/editor/components/files/cannot-show";
 import { FileText } from "@/features/editor/components/files/file-text";
 import { ImpactPane } from "@/features/editor/components/files/impact-pane";
 import type { WorkbenchView } from "@/features/editor/hooks/use-workbench";
-import { CodeView } from "@/features/editor/types/code-view";
-import type { FilesParts } from "@/features/editor/types/files-parts";
-import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
+import { CodeView, type FilesParts } from "@/features/editor/types";
+import type { IssueDetail } from "@/types/shared";
 
 interface OpenFileViewProps {
   view: Extract<WorkbenchView, { status: "success" }>;

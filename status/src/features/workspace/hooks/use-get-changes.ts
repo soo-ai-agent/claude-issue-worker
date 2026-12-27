@@ -1,7 +1,7 @@
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 import { changesOptions } from "@/lib/github/workspace";
-import type { ChangedFile } from "@/types/changed-file";
+import type { ChangedFile } from "@/types/shared";
 
 export function useGetChanges(
   baseBranch: string | null,

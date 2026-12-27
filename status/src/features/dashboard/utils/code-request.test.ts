@@ -10,8 +10,7 @@ import {
   getPickedRange,
   readPatchRows,
 } from "./code-request";
-
-import type { Comment } from "@/types/github/comment";
+import type { Comment } from "@/types/github";
 
 const PATCH = [
   "@@ -1,3 +1,4 @@",

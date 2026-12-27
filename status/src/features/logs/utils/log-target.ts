@@ -1,5 +1,5 @@
-import type { LogRowTarget } from "@/features/logs/types/log-row-target";
 import { parseTarget } from "@/features/logs/utils/logs";
+import type { LogRowTarget } from "@/features/logs/types";
 
 const WORKSPACE_TITLE_PATTERN = /^claude-workspace (\S+?)(?:\/(\S+))?$/;
 

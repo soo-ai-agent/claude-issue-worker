@@ -6,12 +6,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { getRunUrl } from "@/config/dashboard";
 import { MAX_SHOWN_LINES, useRunLog } from "@/features/logs/hooks/use-run-log";
-import type { LogFile } from "@/types/log-file";
 import styles from "@/features/logs/components/logs.module.css";
 import { LogDownloadButton } from "./log-download-button";
 import { LogLineRow } from "./log-line-row";
 import { LogSectionBlock } from "./log-section-block";
 import { RunLogTools } from "./run-log-tools";
+import type { LogFile } from "@/types/shared";
 
 export function RunLog({ file }: { file: LogFile }) {
   const log = useRunLog(file);

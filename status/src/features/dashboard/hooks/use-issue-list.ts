@@ -1,10 +1,10 @@
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
-import type { IssueRowView } from "@/features/dashboard/types/issue-row-view";
 import { makeIssueRow } from "@/features/dashboard/utils/issue-row";
 import { makeIssueCards, getPullRequestsWithoutCard } from "@/features/dashboard/utils/stage";
-import type { PullRequest } from "@/types/github/pull-request";
+import type { IssueRowView } from "@/features/dashboard/types";
+import type { PullRequest } from "@/types/github";
 
 export type IssueListView =
   | { status: "pending" }

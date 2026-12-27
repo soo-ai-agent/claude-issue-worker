@@ -1,5 +1,4 @@
-import type { GraphEdge } from "@/types/graph-edge";
-import type { Point } from "@/types/point";
+import type { GraphEdge, Point } from "@/types/shared";
 
 const LINKED_DISTANCE = 60;
 const STEP_COUNT = 300;

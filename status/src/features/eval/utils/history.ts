@@ -1,4 +1,4 @@
-import type { EvalPoint } from "@/features/eval/types/eval-point";
+import type { EvalPoint } from "@/features/eval/types";
 
 export function makeConditionText(point: Pick<EvalPoint, "model" | "judgeModel" | "runs">): string {
   return `${point.model} · 채점 ${point.judgeModel} · ${point.runs}회`;

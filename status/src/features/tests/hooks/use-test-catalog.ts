@@ -5,9 +5,6 @@ import { useGetSettings } from "@/features/tests/hooks/use-get-settings";
 import { useGetTestReports } from "@/features/tests/hooks/use-get-test-reports";
 import { useGetTestSources } from "@/features/tests/hooks/use-get-test-sources";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
-import type { CatalogGroup } from "@/features/tests/types/catalog-group";
-import { StepsNote } from "@/features/tests/types/steps-note";
-import type { UnmatchedStep } from "@/features/tests/types/unmatched-step";
 import {
   groupCatalogFiles,
   countDescribedTests,
@@ -23,6 +20,8 @@ import {
   getRecentPrs,
 } from "@/features/tests/utils/test-catalog";
 import { readTestSteps } from "@/features/tests/utils/tests";
+import { type CatalogGroup, StepsNote, type UnmatchedStep } from "@/features/tests/types";
+
 type Source = [string, string | null];
 type ReadSource = [string, string];
 

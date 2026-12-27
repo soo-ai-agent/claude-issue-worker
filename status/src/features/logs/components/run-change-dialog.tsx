@@ -1,5 +1,5 @@
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import type { RunChange } from "@/features/logs/types/run-change";
+import type { RunChange } from "@/features/logs/types";
 
 interface RunChangeDialogProps {
   change: RunChange;

@@ -1,9 +1,9 @@
 import { Section } from "@/components/ui/section";
 import { HistoryTable } from "@/features/eval/components/history-table";
 import { TrendChart } from "@/features/eval/components/trend-chart";
-import type { EvalPoint } from "@/features/eval/types/eval-point";
 import { EVAL_BRANCH } from "@/features/eval/utils/workflow";
 import styles from "./eval-board.module.css";
+import type { EvalPoint } from "@/features/eval/types";
 
 interface CompareTrendTabProps {
   points: EvalPoint[];

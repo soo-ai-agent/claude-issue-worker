@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
 import { StatusBadge } from "@/components/ui/status-badge";
-import { StatusTone } from "@/types/status-tone";
 import styles from "./settings.module.css";
+import { StatusTone } from "@/types/shared";
 
 interface CheckRowProps {
   name: string;

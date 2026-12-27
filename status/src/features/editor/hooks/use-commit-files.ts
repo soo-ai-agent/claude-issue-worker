@@ -11,7 +11,7 @@ import {
 import { fileSourceOptions } from "@/features/editor/api/file-source";
 import { issueDetailOptions } from "@/lib/github/issue";
 import { type Draft, findEditBlock, makeFileText } from "@/features/editor/utils/drafts";
-import type { TreeEntry } from "@/types/tree-entry";
+import type { TreeEntry } from "@/types/shared";
 
 export interface CommitRequest {
   baseSha: string;

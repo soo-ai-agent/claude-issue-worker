@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 
-import type { BrainGraph } from "@/features/brain/types/brain-graph";
 import { fitToBox, layoutGraph } from "@/features/brain/utils/graph-layout";
 import {
   getFolderNames,
@@ -8,7 +7,8 @@ import {
   pickLabelledIds,
   groupNeighbours,
 } from "@/features/brain/utils/graph-view";
-import type { Point } from "@/types/point";
+import type { BrainGraph } from "@/features/brain/types";
+import type { Point } from "@/types/shared";
 
 export const VIEW_WIDTH = 800;
 export const VIEW_HEIGHT = 520;

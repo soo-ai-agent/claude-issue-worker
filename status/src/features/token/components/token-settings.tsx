@@ -8,8 +8,8 @@ import { TokenForm } from "@/features/token/components/token-form";
 import { TokenPermissionBadge } from "@/features/token/components/token-permission-badge";
 import { useRemoveToken } from "@/features/token/hooks/use-remove-token";
 import { loadToken } from "@/lib/token";
-import { StatusTone } from "@/types/status-tone";
 import styles from "@/components/ui/form.module.css";
+import { StatusTone } from "@/types/shared";
 
 export function TokenSettings({ onTokenRemoved }: { onTokenRemoved: () => void }) {
   const [hasToken, setHasToken] = useState<boolean>(() => loadToken() !== "");

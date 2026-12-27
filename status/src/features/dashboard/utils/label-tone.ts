@@ -1,5 +1,5 @@
 import { EngineLabel } from "@/config/engine";
-import { StatusTone } from "@/types/status-tone";
+import { StatusTone } from "@/types/shared";
 
 export const TONE_BY_LABEL: Record<EngineLabel, StatusTone> = {
   [EngineLabel.CLAUDE]: StatusTone.IDLE,

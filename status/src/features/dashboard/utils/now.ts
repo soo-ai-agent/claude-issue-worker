@@ -1,6 +1,3 @@
-import { Stage } from "@/features/dashboard/types/stage";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { Progress } from "@/features/dashboard/types/progress";
 import {
   MODULE_TEXT,
   findRunRole,
@@ -8,9 +5,10 @@ import {
   findRunTarget,
 } from "@/features/dashboard/utils/stage";
 import { getRunStatus } from "@/utils/run-status";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import { StatusTone } from "@/types/status-tone";
 import { countMinutesSince } from "@/utils/time";
+import { Stage, type IssueCard, Progress } from "@/features/dashboard/types";
+import type { WorkflowRun } from "@/types/github";
+import { StatusTone } from "@/types/shared";
 
 export interface NowLine {
   tone: StatusTone;

@@ -1,6 +1,6 @@
 import { PersonIssueHead } from "@/features/dashboard/components/person-issue-head";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
-import type { PersonTodoItem } from "@/features/dashboard/types/person-todo-item";
+import type { PersonTodoItem } from "@/features/dashboard/types";
 
 export function PersonTodoListItem({ item }: { item: PersonTodoItem }) {
   return (

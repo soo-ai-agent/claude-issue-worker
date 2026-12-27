@@ -10,8 +10,8 @@ import { BrainGraphView } from "@/features/brain/components/brain-graph";
 import { NoteNav } from "@/features/brain/components/note-nav";
 import { NoteView } from "@/features/brain/components/note-view";
 import { type BrainVaultData, useBrainVault } from "@/features/brain/hooks/use-brain-vault";
-import type { NoteTreeSlot } from "@/features/brain/types/note-tree-slot";
 import styles from "./brain-vault.module.css";
+import type { NoteTreeSlot } from "@/features/brain/types";
 
 const DESCRIPTION = "노트와 노트 사이의 링크를 그래프로 봐요.";
 

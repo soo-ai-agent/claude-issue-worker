@@ -1,8 +1,7 @@
 import { PathItem } from "@/features/impact/components/path-item";
-import type { ImpactHop } from "@/features/impact/types/impact-hop";
-import type { SpreadFile } from "@/features/impact/types/spread-file";
 import { cutFileList } from "@/features/impact/utils/ring-view";
 import sectionStyles from "./impact-section.module.css";
+import type { ImpactHop, SpreadFile } from "@/features/impact/types";
 
 const OPEN_FILE_LIMIT = 30;
 

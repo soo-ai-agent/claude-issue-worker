@@ -4,8 +4,7 @@ import { STALE_MS } from "@/config/refresh-interval";
 import { api, GITHUB_API } from "@/lib/api-client";
 import { InputError } from "@/lib/api-error";
 import { isRepositoryName } from "@/features/skills/utils/shared-skills";
-import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
-import type { SkillsVersions } from "@/features/skills/types/skills-versions";
+import type { RepoCandidate, SkillsVersions } from "@/features/skills/types";
 
 const skillSourceQueryKeys = {
   candidates: (owner: string) => ["skill-sources", "candidates", owner] as const,

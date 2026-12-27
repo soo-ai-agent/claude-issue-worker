@@ -1,8 +1,7 @@
 import { useRoleSkillPicker } from "@/features/skills/hooks/use-role-skill-picker";
 import { getSkillSourceLabel } from "@/features/skills/utils/shared-skills";
-import type { SelectedSkill } from "@/features/skills/types/selected-skill";
-import type { SkillRow } from "@/features/skills/types/skill-row";
 import styles from "./role-skills.module.css";
+import type { SelectedSkill, SkillRow } from "@/features/skills/types";
 
 interface RoleSkillPickerProps {
   role: string;

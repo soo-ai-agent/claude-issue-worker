@@ -5,12 +5,9 @@ import { CaseCellList } from "@/features/eval/components/case-cell-list";
 import { CaseOutput } from "@/features/eval/components/case-output";
 import { ChangedCells } from "@/features/eval/components/changed-cells";
 import { FailedGraders } from "@/features/eval/components/failed-graders";
-import type { CaseDiff } from "@/features/eval/types/case-diff";
-import { CellChange } from "@/features/eval/types/cell-change";
-import { ColumnKind } from "@/features/eval/types/column-kind";
-import { MetricUnit } from "@/features/eval/types/metric-unit";
 import { makeValueText } from "@/features/eval/utils/eval";
 import styles from "./case-drawer.module.css";
+import { type CaseDiff, CellChange, ColumnKind, MetricUnit } from "@/features/eval/types";
 
 interface CaseDrawerProps {
   diff: CaseDiff;

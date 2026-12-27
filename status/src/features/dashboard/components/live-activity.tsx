@@ -1,10 +1,9 @@
 import { type UIEvent, useLayoutEffect, useRef } from "react";
 
 import { useLiveActivity } from "@/features/dashboard/hooks/use-live-activity";
-import type { Comment } from "@/types/github/comment";
-import type { WorkflowRun } from "@/types/github/workflow-run";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./live-activity.module.css";
+import type { Comment, WorkflowRun } from "@/types/github";
 
 const NEAR_BOTTOM_PX = 24;
 

@@ -1,13 +1,11 @@
-import type { PersonTodoItem } from "@/features/dashboard/types/person-todo-item";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import { PersonCause } from "@/features/dashboard/types/person-cause";
 import {
   type PersonGuideWithReason,
   findPersonGuide,
   findGuideWithReason,
 } from "@/features/dashboard/utils/person";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import type { PersonComments } from "@/types/person-comments";
+import { type PersonTodoItem, type IssueCard, PersonCause } from "@/features/dashboard/types";
+import type { PersonComments } from "@/types/shared";
 
 const NEEDS_COMMENTS: PersonCause[] = [PersonCause.HALTED, PersonCause.NOT_STARTED];
 

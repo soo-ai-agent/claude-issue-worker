@@ -1,7 +1,4 @@
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import { Stage } from "@/features/dashboard/types/stage";
-import { Progress } from "@/features/dashboard/types/progress";
-import type { WorkRound } from "@/features/dashboard/types/work-round";
 import { readPlanTasks } from "@/features/dashboard/utils/checklist";
 import {
   getPullRequestNumbers,
@@ -9,6 +6,8 @@ import {
   getIssueTestRuns,
 } from "@/features/dashboard/utils/stage";
 import { isPlanComment, makeWorkRounds } from "@/features/dashboard/utils/work-rounds";
+import { Stage, Progress, type WorkRound } from "@/features/dashboard/types";
+
 export type IssueWorkView =
   { status: "pending" } | { status: "success"; isClosed: boolean; rounds: WorkRound[] };
 

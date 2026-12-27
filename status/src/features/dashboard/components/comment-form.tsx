@@ -4,9 +4,9 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { MarkdownEditor } from "@/components/ui/markdown";
 import { useCommentForm } from "@/features/dashboard/hooks/use-comment-form";
-import type { Issue } from "@/types/github/issue";
 import { hasClaudeLabel } from "@/utils/claude-label";
 import styles from "./comment-form.module.css";
+import type { Issue } from "@/types/github";
 
 export function CommentForm({ issue }: { issue: Issue }) {
   const view = useCommentForm(issue.number);

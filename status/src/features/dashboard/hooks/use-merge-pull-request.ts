@@ -2,7 +2,7 @@ import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/r
 
 import { issueQueryKeys } from "@/lib/github/issue";
 import { mergePullRequest } from "@/features/dashboard/api/pull-request";
-import type { Merge } from "@/features/dashboard/types/merge";
+import type { Merge } from "@/features/dashboard/types";
 
 export function useMergePullRequest(): UseMutationResult<void, Error, Merge> {
   const queryClient = useQueryClient();

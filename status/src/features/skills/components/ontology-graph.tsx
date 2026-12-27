@@ -2,11 +2,9 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import { OntologyPicture } from "@/features/skills/components/ontology-picture";
 import { OntologyTermRow } from "@/features/skills/components/ontology-term-row";
 import { useOntologyGraph } from "@/features/skills/hooks/use-ontology-graph";
-import type { Recommendation } from "@/features/skills/types/recommendation";
-import type { SkillNode } from "@/features/skills/types/skill-node";
-import type { Vocabulary } from "@/features/skills/types/vocabulary";
 import { EdgeKind } from "@/features/skills/utils/ontology-graph";
 import styles from "./ontology-graph.module.css";
+import type { Recommendation, SkillNode, Vocabulary } from "@/features/skills/types";
 
 interface OntologyGraphProps {
   vocabulary: Vocabulary;

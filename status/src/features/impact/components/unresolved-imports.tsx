@@ -1,6 +1,6 @@
 import { Count } from "@/features/impact/components/count";
-import type { Impact } from "@/features/impact/types/impact";
 import styles from "./impact-section.module.css";
+import type { Impact } from "@/features/impact/types";
 
 export function UnresolvedImports({ impact }: { impact: Impact }) {
   const rest = impact.unresolvedCount - impact.unresolved.length;

@@ -6,9 +6,9 @@ import {
   type TurnMessagesView,
   useTurnMessages,
 } from "@/features/dashboard/hooks/use-turn-messages";
-import type { DraftTurnRow } from "@/features/dashboard/types/draft-turn-row";
-import { TurnState } from "@/types/turn-state";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
+import type { DraftTurnRow } from "@/features/dashboard/types";
+import { TurnState } from "@/types/shared";
 
 function ClaudeAnswer({ row, view }: { row: DraftTurnRow; view: TurnMessagesView }) {
   if (row.isStopped) {

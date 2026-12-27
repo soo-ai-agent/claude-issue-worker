@@ -1,9 +1,9 @@
 import { useId } from "react";
 
 import { Button } from "@/components/ui/button";
-import type { TimelineMarkerView } from "@/features/dashboard/types/timeline-marker-view";
 import { getClockText } from "@/utils/time";
 import styles from "./timeline-list.module.css";
+import type { TimelineMarkerView } from "@/features/dashboard/types";
 
 export function TimelineMarkerGroup({
   marker,

@@ -1,14 +1,12 @@
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { type RefObject, useRef, useState } from "react";
 
-import type { SkillsRepository } from "@/features/skills/types/skills-repository";
 import { useGetSkillEntries } from "@/features/skills/hooks/use-get-skill-entries";
 import { useGetSkillsRepository } from "@/features/skills/hooks/use-get-skills-repository";
-import type { ConnectCheck } from "@/features/skills/types/connect-check";
 import { splitNames } from "@/features/skills/utils/shared-skills";
-import { type SharedSkillEntry } from "@/features/skills/types/shared-skill-entry";
 import { makeConnectionSettings } from "@/features/skills/utils/skill-settings";
 import { isSameConnection } from "@/features/skills/utils/skill-source";
+import type { SkillsRepository, ConnectCheck, SharedSkillEntry } from "@/features/skills/types";
 
 export interface SkillsConnectCardView {
   savedRepo: string;

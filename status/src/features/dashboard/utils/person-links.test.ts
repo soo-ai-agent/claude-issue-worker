@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
-import type { Comment } from "@/types/github/comment";
 
 import { PersonAction } from "./person";
 import { makePersonLinks } from "./person-links";
+import type { Comment } from "@/types/github";
 
 const ACTIONS: PersonAction[] = [PersonAction.REASON, PersonAction.RERUN, PersonAction.COMMENT];
 const WHY: Comment = {

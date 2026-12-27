@@ -1,10 +1,10 @@
 import type { SVGAttributes } from "react";
 
 import type { BrainGraphLayout } from "@/features/brain/hooks/use-brain-graph";
-import type { GraphNode } from "@/features/brain/types/graph-node";
 import { getFolderColor, getLabelY, getNodeRadius } from "@/features/brain/utils/graph-view";
-import type { Point } from "@/types/point";
 import styles from "./brain-graph.module.css";
+import type { GraphNode } from "@/features/brain/types";
+import type { Point } from "@/types/shared";
 
 const SMALLEST_HIT_RADIUS = 18;
 

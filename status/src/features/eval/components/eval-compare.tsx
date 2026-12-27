@@ -6,8 +6,8 @@ import { CompareSummary } from "@/features/eval/components/compare-summary";
 import { CompareSummaryTab } from "@/features/eval/components/compare-summary-tab";
 import { CompareTrendTab } from "@/features/eval/components/compare-trend-tab";
 import { type EvalCompareProps, useEvalCompare } from "@/features/eval/hooks/use-eval-compare";
-import { CompareTab } from "@/features/eval/types/compare-tab";
 import styles from "./eval-board.module.css";
+import { CompareTab } from "@/features/eval/types";
 
 export function EvalCompare(props: EvalCompareProps) {
   const view = useEvalCompare(props);

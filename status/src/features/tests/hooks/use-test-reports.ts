@@ -1,9 +1,9 @@
 import { usePickedPr } from "@/features/tests/hooks/use-picked-pr";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
-import type { TestReport } from "@/features/tests/types/test-report";
 import { getReportedPrs } from "@/features/tests/utils/pr-list";
 import { makeTestReports } from "@/features/tests/utils/report";
-import type { Comment } from "@/types/github/comment";
+import type { TestReport } from "@/features/tests/types";
+import type { Comment } from "@/types/github";
 
 export type TestReportsView =
   | { status: "pending" }

@@ -1,5 +1,3 @@
-import { MetricUnit } from "@/features/eval/types/metric-unit";
-import type { RateRow } from "@/features/eval/types/rate-row";
 import { getRadarPoint } from "@/features/eval/utils/chart";
 import { getCriterionLabel, makeValueText } from "@/features/eval/utils/eval";
 import {
@@ -12,6 +10,7 @@ import {
   getRadarLabelPoint,
 } from "@/features/eval/utils/radar";
 import styles from "./rubric-radar.module.css";
+import { MetricUnit, type RateRow } from "@/features/eval/types";
 
 interface RadarAxisScoreProps {
   axis: RateRow;

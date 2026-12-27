@@ -4,7 +4,7 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import { getWorkspacePath } from "@/config/paths";
 import { RemoveWorkspaceButton } from "@/features/workspace/components/workspace-list/remove-workspace-button";
 import type { ChangeWorkspaces } from "@/features/workspace/hooks/use-change-workspaces";
-import type { Workspace } from "@/types/workspace";
+import type { Workspace } from "@/types/shared";
 
 export function WorkspaceRow({
   workspace,

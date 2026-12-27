@@ -1,20 +1,18 @@
 import { findPullRequest } from "@/lib/github/branch";
 import { getIssueBranch } from "@/config/dashboard";
 import { EngineLabel, EngineWorkflow } from "@/config/engine";
-import { Stage } from "@/features/dashboard/types/stage";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import type { StageState } from "@/features/dashboard/types/stage-state";
-import { PersonCause } from "@/features/dashboard/types/person-cause";
-import { Progress } from "@/features/dashboard/types/progress";
 import { findPersonGuide } from "@/features/dashboard/utils/person";
-import type { Board } from "@/types/board";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { Issue } from "@/types/github/issue";
-import type { Label } from "@/types/github/label";
-import type { PullRequest } from "@/types/github/pull-request";
-import type { WorkflowRun } from "@/types/github/workflow-run";
 import { hasPersonReply } from "@/utils/comment-kind";
 import { countMinutesSince } from "@/utils/time";
+import {
+  Stage,
+  type IssueCard,
+  type StageState,
+  PersonCause,
+  Progress,
+} from "@/features/dashboard/types";
+import type { Board, IssueDetail } from "@/types/shared";
+import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
 
 export const STAGE_TEXT: Record<Stage, string> = {
   [Stage.QUEUE]: "시작 전",

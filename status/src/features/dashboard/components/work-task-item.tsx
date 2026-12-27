@@ -1,8 +1,7 @@
 import { MarkdownView } from "@/components/ui/markdown";
 import { CommitItem } from "@/features/dashboard/components/commit-item";
-import { TaskState } from "@/features/dashboard/types/task-state";
-import type { WorkTask } from "@/features/dashboard/types/work-task";
 import styles from "@/features/dashboard/components/work-round-section.module.css";
+import { TaskState, type WorkTask } from "@/features/dashboard/types";
 
 const TASK_STATE_TEXT: Record<TaskState, string> = {
   [TaskState.DONE]: "끝남",

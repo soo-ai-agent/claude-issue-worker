@@ -1,8 +1,8 @@
 import { EngineLabel } from "@/config/engine";
 import { PENDING_REQUESTS_MAX, getSentCodeRequests } from "@/features/dashboard/utils/code-request";
-import type { IssueDetail } from "@/types/issue-detail";
-import type { Label } from "@/types/github/label";
 import { hasClaudeLabel } from "@/utils/claude-label";
+import type { IssueDetail } from "@/types/shared";
+import type { Label } from "@/types/github";
 
 function hasLabel(labels: Label[], ...names: string[]): boolean {
   return labels.some((label) => names.includes(label.name));

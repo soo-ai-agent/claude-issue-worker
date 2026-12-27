@@ -4,8 +4,8 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useMergeButton } from "@/features/dashboard/hooks/use-merge-button";
-import type { PullRequest } from "@/types/github/pull-request";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
+import type { PullRequest } from "@/types/github";
 
 export interface MergeButtonProps {
   pullRequest: PullRequest;
