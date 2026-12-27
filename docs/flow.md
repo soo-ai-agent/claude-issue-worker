@@ -13,13 +13,18 @@ flowchart TD
     testPassed{테스트 통과?}
     review[리뷰어 review<br>명세와 구현을 대조한다]
     reviewPassed{리뷰 통과?}
-    limit{재작업이<br>3번을 넘었나?}
+    limit{같은 역할의<br>3번째 지적인가?}
+    watch[지켜보기 watch<br>CI 와 병합 관문을 본다]
+    ciPassed{CI 통과?}
     merge([사람이 머지한다<br>이슈가 닫힌다])
     halted([멈춘다<br>사람이 PR 을 확인한다])
 
     start --> dispatch --> work --> test --> testPassed
     testPassed -->|예| review --> reviewPassed
-    reviewPassed -->|예| merge
+    reviewPassed -->|예| watch --> ciPassed
+    ciPassed -->|예| merge
+    ciPassed -->|아니오: 2번까지 다시 고친다| work
+    ciPassed -->|2번 고쳐도 실패| halted
     testPassed -->|아니오| limit
     reviewPassed -->|아니오| limit
     limit -->|아니오: 다시 고친다| work
@@ -31,7 +36,8 @@ git 과 Claude 를 언제 부르는지는 아래 「누가 누구를 부르나�
 [cleanup](../cleanup/README.md).
 
 - 네모는 역할, 마름모는 판정, 둥근 칸은 사람이 하는 일이다.
-- 재작업 횟수는 테스트 실패와 리뷰 지적을 따로 센다.
+- 재작업 횟수는 테스트 실패와 리뷰 지적을 따로 센다. 3번째 실패나 지적이면 일꾼을 다시 띄우지 않고 멈춘다.
+  상한은 설정 `CLAUDE_MAX_ROUNDS`(기본 3)와 `CLAUDE_CI_FIX_MAX`(기본 2)로 바꾼다.
 - 정리(cleanup)는 이 흐름 밖에서 돈다. 닫히지 않은 이슈와 버려진 PR 을 닫는다.
 - 일꾼이 코드를 고칠 때마다 테스터부터 다시 거친다. 리뷰어는 테스트를 통과한 코드만 본다.
 - 세 역할은 같은 명세를 본다. 일꾼이 이슈의 완료 기준을 PR 본문에 옮기고, 테스터는 그 기준으로 테스트를 쓰고,
@@ -64,7 +70,7 @@ git 과 Claude 를 언제 부르는지는 아래 「누가 누구를 부르나�
 | 한도(공통) | Claude가 사용량 한도에 걸릴 때 | `claude-limit.js`로 리셋 시각을 읽고 `⏸` 코멘트를 남긴다 | `claude-limit` → watch가 다시 돌린다 |
 | eval / workspace | 스킬 변경 / 대시보드 대화 | `claude plugin eval` / `claude -p`와 `claude-workspace` 브랜치에 기록 | 라벨 없음 |
 
-- `claude -p`는 모두 `shared/lib.sh`의 `run_claude_cli` 하나로 부른다. 권한(허용, 금지 도구)은 역할마다 다르다.
+- `claude -p`는 모두 `shared/run-claude.sh`의 `run_claude_cli` 하나로 부른다. 권한(허용, 금지 도구)은 역할마다 다르다.
 - 셸 역할이 PR에 알리고 멈출 때는 `halt_pr`로 `⚠️` 코멘트와 `claude-halted`를 남긴다. watch는 같은 형식의 코멘트를 따로 남긴다.
 - 멈춤 코멘트는 코드를 모르는 사람이 읽는다. 첫 줄에 무슨 일인지 한 문장, 그 아래에 `왜`와 `사람이 할 일`을 쉬운 말로 적는다. `사람이 할 일`은 사람에게 하는 부탁 하나다. 「~해 주세요」로 끝나는 한 문장이고, 무엇을 할지(검사, 파일, 설정 이름)를 문장 안에 적는다. 첫 줄의 `⚠️`와 첫 낱말(일꾼, 작업, 테스트, 테스터, 리뷰, CI, 관문)은 대시보드가 읽는 표식이라 바꾸지 않는다. 문구를 바꾸면 대시보드의 `status/src/features/dashboard/utils/person.ts`도 함께 고친다.
 - `왜`에는 구체적인 까닭을 그 자리에 적는다. 「바로 위 결과에 있어요」처럼 다른 곳을 가리키지 않는다. 엔진이 아는 값(검사 이름, 파일 이름, 설정 이름, 종료 코드)을 넣는다. 테스터와 리뷰어는 판정 줄 아래에 `REASON: ` 으로 시작하는 까닭 한 줄을 내고, 엔진이 그 줄을 `왜`에 넣는다. 까닭 줄이 없는 보고면 예전 문장(「바로 위 … 에 있어요」)으로 돌아간다. 까닭 줄은 판정 줄처럼 코멘트에 싣는 보고에서는 뺀다.
@@ -109,10 +115,30 @@ sequenceDiagram
 ```
 
 - "돌려 달라고 요청한다"는 GitHub API `POST actions/workflows/<파일>/dispatches` 호출이다.
-  어느 역할 다음에 어느 역할을 띄우는지는 `shared/next-role.sh` 한 곳에 있다.
 - 템플릿은 `pull_request` 트리거를 넣지 않는다. 일꾼이 올린 PR 은 작성자가 봇이라, 그 이벤트로 뜬 실행이 사람 승인을
   기다리다 실패로 쌓이기 때문이다.
 - 재작업으로 띄워진 일꾼은 같은 브랜치에 push 하고, 다시 테스터부터 거친다.
+
+### 누가 누구를 띄우나
+
+역할을 띄우는 곳은 하나가 아니다. 일꾼, 테스터, 리뷰어 다음은 `shared/next-role.sh` 가 정하고,
+착수와 watch 는 자기 프로그램에서 직접 띄운다.
+
+| 누가 | 어떤 조건이면 | 누구를 띄우나 | 적힌 곳 |
+|---|---|---|---|
+| GitHub | 이슈에 라벨이나 코멘트가 달린다, 이슈를 고치거나 닫거나 다시 연다, 10분이 지난다 | 착수. 정리와 watch 가 뒤따라 돈다 | `template/.github/workflows/claude-dispatch.yml` |
+| 착수 | 완료 기준이 있는 `claude` 이슈가 있고, 작업 중인 이슈도 사용량 한도로 멈춘 실행도 없다 | 일꾼(새 작업) | `dispatch/dispatch` |
+| 일꾼 | PR 에 코드를 올렸고, 작업 저장소에 `claude-test.yml` 이 있다 | 테스터 | `shared/next-role.sh` 의 `start_next_role_after_work` |
+| 일꾼 | PR 에 코드를 올렸고, 작업 저장소에 `claude-test.yml` 이 없다 | 리뷰어 | `shared/next-role.sh` 의 `start_next_role_after_work` |
+| 일꾼 | 스킬이나 평가 사례를 고쳤고, 작업 저장소에 `claude-eval.yml` 이 있다 | Eval(PR 브랜치) | `shared/next-role.sh` 의 `start_eval_if_skills_changed` |
+| 테스터 | 테스트가 통과했다 | 리뷰어 | `shared/next-role.sh` 의 `start_next_role_after_test` |
+| 테스터 | 테스트가 실패했고, 재작업 상한 안이고, 사람이 push 한 변경이 아니다 | 일꾼(재작업) | `shared/next-role.sh` 의 `ask_worker_to_fix` |
+| 리뷰어 | 고칠 점이 있고, 재작업 상한 안이다 | 일꾼(재작업) | `shared/next-role.sh` 의 `ask_worker_to_fix` |
+| watch | 리뷰를 통과한 PR 의 CI 가 실패했고, CI 고치기 상한 안이다 | 일꾼(재작업) | `watch/watch` |
+| watch | 사용량 한도의 리셋 시각이 지났다 | 멈췄던 그 실행을 다시 | `watch/watch` |
+| watch | 자동 병합으로 스킬이나 평가 사례가 기본 브랜치에 들어갔다 | Eval(기본 브랜치) | `watch/watch` |
+| 일꾼, 테스터, 리뷰어의 워크플로 | 실행이 끝났다. 성공, 실패, 취소 모두 | 착수. 정리와 watch 가 뒤따라 돈다 | `.github/workflows/` 의 `work.yml`, `test.yml`, `review.yml` |
+| 사람 | 대시보드에서 버튼을 누른다 | 착수, 테스터, Eval, 대화로 작업, 끝난 실행을 다시 | `status/src` |
 
 ## 실행 하나가 시작될 때
 
@@ -128,7 +154,7 @@ sequenceDiagram
     A->>Git: 엔진 저장소를 /tmp/engine 에 내려받는다 (git clone)
     A->>A: Claude CLI 를 설치한다 (npm install -g)
     A->>P: /tmp/engine/<역할>/<역할> 을 실행한다
-    P->>P: shared/lib.sh, shared/next-role.sh 를 읽는다
+    P->>P: shared/lib.sh(함께 쓰는 함수 모두)와 shared/next-role.sh 를 읽는다
     P->>P: 작업 저장소의 .github/claude.yml 설정을 읽는다
 ```
 
@@ -138,7 +164,7 @@ sequenceDiagram
 ## 일꾼이 하는 일
 
 Claude 를 두 번 부른다. 첫 번째는 읽기만 해서 계획을 세우고, 두 번째에 코드를 고친다.
-GitHub API 는 프로그램만 부른다. Claude 에게는 토큰 권한을 주지 않는다.
+GitHub API 는 프로그램만 부른다. 기본 설정에서 Claude 는 GitHub 에 쓰는 명령(`git push`, `gh`, `curl`)을 쓸 수 없다.
 
 ```mermaid
 sequenceDiagram
@@ -167,7 +193,7 @@ sequenceDiagram
     P->>Git: 커밋되지 않은 변경이 남았으면 커밋한다 (add -A, commit)
     P->>Git: 바뀐 파일 목록을 본다 (diff --name-only)
     alt 설정 파일이나 테스트 파일을 고쳤다
-        P->>G: PR 에 알리고 claude-halted 라벨을 붙인다
+        P->>G: 이슈나 PR 에 알린다 (PR 이면 claude-halted 라벨도 붙인다)
     else 문제없다
         P->>Git: 브랜치를 올린다 (push)
         P->>G: 열린 PR 이 없으면 PR 을 만든다
@@ -177,7 +203,8 @@ sequenceDiagram
     P->>G: 이슈의 claude-working 라벨을 뗀다
 ```
 
-- Claude 호출은 `claude -p "<지시문>"` 한 줄이다. 설정에 `CLAUDE_MAX_TURNS` 가 있으면 `--max-turns` 가 붙는다.
+- Claude 호출은 `claude -p` 한 줄이다. 리눅스가 인자 하나를 128KB 까지만 받아 일꾼의 지시문은 표준 입력으로 준다.
+  설정에 `CLAUDE_MAX_TURNS` 가 있으면 `--max-turns` 가 붙는다.
 - Claude 가 실패로 끝나도 4번은 거친다. 그때까지 한 커밋을 올린 뒤 실패로 끝난다.
 - 새 커밋이 하나도 없으면 push 도 PR 도 하지 않고 결과 보고만 남긴다.
 - 결과 보고 뒤에는 엔진이 커밋에서 뽑은 「바뀐 코드」 절이 붙는다.
@@ -227,7 +254,8 @@ sequenceDiagram
 ```
 
 - 최종 판정은 둘을 합친다. Claude 가 통과라고 해도 테스트 명령의 종료 코드가 0 이 아니면 실패다.
-- 테스트 명령은 `CLAUDE_TEST_COMMAND` 를 `bash -c` 로 돌린다. PR 브랜치의 설정이라 토큰을 빼고 돌린다.
+- 테스트 명령은 `CLAUDE_TEST_COMMAND` 를 `bash -c` 로 돌린다. 명령은 기본 브랜치의 설정에서 읽지만
+  PR 브랜치의 코드를 실행하므로 토큰을 빼고 돌린다.
 - 재작업 횟수는 PR 에 달린 테스트 실패 코멘트 수로 센다.
 - 사람이 push 한 변경이 실패하면 일꾼을 띄우지 않고 `claude-halted` 로 멈춘다.
 
@@ -295,7 +323,7 @@ sequenceDiagram
     D->>G: claude 라벨이 붙은 열린 이슈를 읽는다
     alt 완료 기준이 없다
         D->>G: 완료 기준을 묻는 코멘트를 남긴다
-    else 다른 이슈를 작업 중이다
+    else 다른 이슈를 작업 중이거나 사용량 한도로 멈춘 실행이 있다
         Note over D: 다음 실행까지 기다린다
     else 착수한다
         D->>G: 일꾼 워크플로를 돌려 달라고 요청한다
@@ -346,7 +374,7 @@ PR 이 지금 어느 단계에 있는지 라벨 하나로 보인다. 각 역할�
 |--------------------|----------------------|-----------------------------------------------------------|
 | `claude-testing`   | 테스터               | 테스터가 돌고 있다                                        |
 | `claude-reviewing` | 리뷰어               | 리뷰어가 돌고 있다                                        |
-| `claude-fixing`    | 테스터, 리뷰어       | 일꾼에게 재작업을 맡겼다                                  |
+| `claude-fixing`    | 테스터, 리뷰어, watch | 일꾼에게 재작업을 맡겼다                                  |
 | `claude-ci`        | 리뷰어               | 리뷰를 통과했다. watch 가 CI 와 병합 관문을 본다          |
 | `claude-passed`    | watch                | CI 와 관문까지 봤다. 머지는 관문 결과를 보고 사람이 한다  |
 | `claude-halted`    | 일꾼, 테스터, 리뷰어, watch | 자동 진행이 멈췄다. 사람이 PR 의 마지막 코멘트를 확인한다 |
@@ -356,6 +384,7 @@ PR 이 지금 어느 단계에 있는지 라벨 하나로 보인다. 각 역할�
 - 재작업이 한도(`CLAUDE_MAX_ROUNDS`)에 닿았다. CI 고치기가 한도(`CLAUDE_CI_FIX_MAX`)에 닿았다.
 - 병합 관문을 지났지만 GitHub 이 머지를 거절했다.
 - 다음 역할을 띄우지 못했다.
+- 대상 브랜치를 받지 못했거나, 테스터가 쓴 테스트를 올리지 못했다.
 - 판정을 읽지 못했거나, 리뷰어가 근거 부족(`BLOCKED`)으로 판정했다.
 - 테스트 명령(`CLAUDE_TEST_COMMAND`)이 설정에 없다.
 - 사람이 push 한 변경이 테스트 명령을 통과하지 못했다.

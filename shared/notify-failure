@@ -3,46 +3,75 @@
 . "$(dirname "$0")/lib.sh"
 check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN
 
-role="$1"
-case "$role" in
-  work | test | review) ;;
-  *) stop_with_message "쓰기: notify-failure <work|test|review>" ;;
-esac
-number="$CLAUDE_PR_NUMBER"
-if [ "$role" = work ]; then
-  number="$CLAUDE_CONTEXT_NUMBER"
-fi
-if [ -z "$number" ] || [ -f /tmp/pr-was-told ]; then
-  exit 0
-fi
-job_status="${CLAUDE_JOB_STATUS:-failure}"
-log_place="${CLAUDE_JOB_URL:-Actions 탭}"
+ROLE="$1"
+JOB_STATUS="${CLAUDE_JOB_STATUS:-failure}"
+LOG_PLACE="${CLAUDE_JOB_URL:-Actions 탭}"
 
-case "$role" in
-  work)
-    if [ "$CLAUDE_CONTEXT_TYPE" = "pr" ]; then
-      retry_hint="끊긴 작업이 다시 시작하도록 이 PR 의 이슈에(PR 말고) 「다시 해 주세요」라고 코멘트를 남겨 주세요."
-      set_step_label "$number" claude-halted
-    else
-      retry_hint="끊긴 작업이 다시 시작하도록 이 이슈에 「다시 해 주세요」라고 코멘트를 남겨 주세요."
-      github_api DELETE "issues/${number}/labels/claude-working" >/dev/null
-    fi
-    printf '⚠️ 작업이 끝까지 가지 못했어요.\n\n- **왜**: 실행이 도중에 끊겼어요(잡 상태: %s).\n- **사람이 할 일**: %s\n- 로그: %s\n' \
-      "$job_status" "$retry_hint" "$log_place" > /tmp/fail-note.md
-    ;;
-  test | review)
-    what=테스트
-    if [ "$role" = review ]; then
-      what=리뷰
-    fi
-    printf '⚠️ %s가 끝까지 가지 못했어요.\n\n- **왜**: 실행이 도중에 끊겼어요(잡 상태: %s).\n- **사람이 할 일**: %s\n- 로그: %s\n' \
-      "$what" "$job_status" "대시보드의 이 이슈 화면에서 「테스트와 리뷰 다시 돌리기」를 눌러 주세요." "$log_place" > /tmp/fail-note.md
-    ;;
-esac
-print_failure_reason >> /tmp/fail-note.md
-write_comment "$number" /tmp/fail-note.md
-if [ "$role" = work ]; then
+main() {
+  case "$ROLE" in
+    work)   tell_work_failed ;;
+    test)   tell_pr_role_failed 테스트 ;;
+    review) tell_pr_role_failed 리뷰 ;;
+    *)      stop_with_message "쓰기: notify-failure <work|test|review>" ;;
+  esac
+}
+
+# 알릴 이슈나 PR 이 없거나, 역할이 멈추면서 이미 알렸으면(halt_pr) 조용히 끝낸다
+finish_if_nothing_to_tell() {
+  local number="$1"
+  if [ -z "$number" ] || [ -f /tmp/pr-was-told ]; then
+    exit 0
+  fi
+}
+
+# 일꾼은 이슈에서 시작했으면 이슈에, 재작업이면 PR 에 알린다
+tell_work_failed() {
+  local number="$CLAUDE_CONTEXT_NUMBER" ask
+  finish_if_nothing_to_tell "$number"
+  if [ "$CLAUDE_CONTEXT_TYPE" = "pr" ]; then
+    ask="끊긴 작업이 다시 시작하도록 이 PR 의 이슈에(PR 말고) 「다시 해 주세요」라고 코멘트를 남겨 주세요."
+    set_step_label "$number" claude-halted
+  else
+    ask="끊긴 작업이 다시 시작하도록 이 이슈에 「다시 해 주세요」라고 코멘트를 남겨 주세요."
+    github_api DELETE "issues/${number}/labels/claude-working" >/dev/null
+  fi
+  write_failure_comment "$number" "작업이 끝까지 가지 못했어요." "$ask"
   echo "실패 알림 남김: #${number}" >&2
-else
+}
+
+tell_pr_role_failed() {
+  local number="$CLAUDE_PR_NUMBER" what="$1"
+  finish_if_nothing_to_tell "$number"
+  write_failure_comment "$number" "${what}가 끝까지 가지 못했어요." \
+    "대시보드의 이 이슈 화면에서 「테스트와 리뷰 다시 돌리기」를 눌러 주세요."
   set_step_label "$number" claude-halted
-fi
+}
+
+write_failure_comment() {
+  local number="$1" message="$2" ask="$3"
+  {
+    printf '⚠️ %s\n\n' "$message"
+    printf -- '- **왜**: 실행이 도중에 끊겼어요(잡 상태: %s).\n' "$JOB_STATUS"
+    printf -- '- **사람이 할 일**: %s\n' "$ask"
+    printf -- '- 로그: %s\n' "$LOG_PLACE"
+    print_failure_reason
+  } > /tmp/fail-note.md
+  write_comment "$number" /tmp/fail-note.md
+}
+
+# 실패한 단계 이름과 Claude 가 마지막으로 한 일
+print_failure_reason() {
+  local failed_steps=""
+  if [ -n "$GITHUB_RUN_ID" ]; then
+    failed_steps=$(github_api GET "actions/runs/${GITHUB_RUN_ID}/jobs" \
+      | node "$SHARED_DIR/print-failed-steps.js" 2>/dev/null)
+  fi
+  if [ -n "$failed_steps" ]; then
+    printf '\n실패한 단계: %s\n' "$failed_steps"
+  fi
+  if [ -s /tmp/claude-activity.txt ]; then
+    printf '\n마지막으로 한 일:\n\n````text\n%s\n````\n' "$(tail -n 15 /tmp/claude-activity.txt)"
+  fi
+}
+
+main
