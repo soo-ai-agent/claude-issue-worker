@@ -59,6 +59,12 @@ flowchart TD
 |---------------------------------|------------------------------------------------|
 | `test`                          | 테스터 프로그램. `main()` 의 한 줄이 한 단계다 |
 | `lib.sh`                        | 최종 판정 함수(`final_verdict`)                |
+| `test-prompt.md`                | 테스터에게 주는 지시문                         |
+| `specs-prompt.md`               | `specs/` 스펙이 있을 때 지시문에 끼우는 글     |
+| `impact-prompt.md`              | 영향 범위를 계산했을 때 지시문에 끼우는 글     |
+| `write-result.js`               | 대시보드가 읽을 `result.json` 을 쓴다          |
+| `add-commit.js`                 | 영향 범위 JSON 에 지금 커밋을 더한다           |
+| `../shared/fill-prompt.sh`      | 지시문의 `{{이름}}` 자리에 값을 채운다         |
 | `../shared/notify-failure test` | 테스트가 끝까지 가지 못하면 PR 에 알린다       |
 | `tests/test_verdict.py`         | 최종 판정(`final_verdict`) 검사                |
 | `../.github/workflows/test.yml` | 프로그램을 GitHub Actions 에서 돌린다          |

@@ -47,14 +47,19 @@ JS/TS 저장소면 고칠 파일을 import 하는 파일을 `shared/impact.js` �
 
 ## 파일
 
-| 파일                            | 하는 일                                                 |
-|---------------------------------|---------------------------------------------------------|
-| `work`                          | 일꾼 프로그램. `main()` 의 한 줄이 한 단계다            |
-| `../shared/notify-failure work` | 일꾼이 실패하면 이슈나 PR 에 알리고 작업 중 라벨을 뗀다 |
-| `../shared/claude-log.js`       | Claude 의 출력을 한 일 한 줄씩으로 줄인다               |
-| `../shared/claude-result.js`    | Claude 의 출력에서 마지막 결과 보고를 꺼낸다            |
-| `../shared/diff-report.js`      | 보고 뒤에 붙일 「바뀐 코드」 절을 커밋 하나씩 뽑는다    |
-| `../.github/workflows/work.yml` | 프로그램을 GitHub Actions 에서 돌린다                   |
+| 파일                            | 하는 일                                                                                   |
+|---------------------------------|-------------------------------------------------------------------------------------------|
+| `work`                          | 일꾼 프로그램. `main()` 의 한 줄이 한 단계다                                              |
+| `*-prompt.md`                   | Claude 에게 주는 지시문 조각. `work` 의 `write_prompt` 가 이 작업에 맞는 것만 이어 붙인다 |
+| `plan-prompt.md`                | 계획만 세우게 할 때 뒤에 붙이는 지시문                                                    |
+| `cut-report.js`                 | 너무 긴 결과 보고를 자른다                                                                |
+| `pull-request.js`               | PR 을 만들고 고칠 때 보낼 글을 쓰고, 답에서 PR 번호를 꺼낸다                              |
+| `../shared/fill-prompt.sh`      | 지시문의 `{{이름}}` 자리에 값을 채운다                                                    |
+| `../shared/notify-failure work` | 일꾼이 실패하면 이슈나 PR 에 알리고 작업 중 라벨을 뗀다                                   |
+| `../shared/claude-log.js`       | Claude 의 출력을 한 일 한 줄씩으로 줄인다                                                 |
+| `../shared/claude-result.js`    | Claude 의 출력에서 마지막 결과 보고를 꺼낸다                                              |
+| `../shared/diff-report.js`      | 보고 뒤에 붙일 「바뀐 코드」 절을 커밋 하나씩 뽑는다                                      |
+| `../.github/workflows/work.yml` | 프로그램을 GitHub Actions 에서 돌린다                                                     |
 
 ## 작업 저장소에서 부르기
 

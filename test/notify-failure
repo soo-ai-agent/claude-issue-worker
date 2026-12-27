@@ -1,3 +1,4 @@
 #!/bin/bash
+# 이 파일이 하는 일: 테스터의 실패 알림을 shared/notify-failure 에 넘긴다.
 # ponytail: 옛 워크플로 호환, 다음 릴리스에서 지움
 exec "$(dirname "$0")/../shared/notify-failure" test "$@"

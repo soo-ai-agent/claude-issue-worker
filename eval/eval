@@ -1,24 +1,46 @@
 #!/bin/bash
-# Eval — 스킬 하나를 평가 사례로 돌려 기준별 점수를 내고, 기본 브랜치의 마지막 결과와 견준다.
+# 이 파일이 하는 일: 스킬 하나를 평가 사례로 돌려 기준별 점수를 내고, 기본 브랜치의 마지막 결과와 견준다.
 #   스킬: .claude/skills/<스킬>, 사례: .claude/evals/<스킬>. 떨어졌으면 종료 코드 1 로 PR 을 막는다.
 #   로컬에 없으면 공유 스킬 저장소의 스킬과 그 저장소의 evals/<스킬> 사례를 쓴다. 로컬이 먼저다.
 #   --list: 사례가 있는 스킬 이름을 한 줄에 하나씩 쓰고 끝낸다(워크플로가 돌릴 스킬을 고를 때)
+# main 이 할 일의 순서다. 그 아래 함수는 main 이 부르는 차례대로 놓여 있다.
+# ${가:-나} 는 「가 가 비어 있으면 나」라는 뜻이다.
 set -o pipefail
-. "$(dirname "$0")/../shared/lib.sh"
-EVAL_DIR=$(cd "$(dirname "$0")" && pwd)
+EVAL_DIR=$(dirname "$0")
+. "$EVAL_DIR/../shared/lib.sh"
 
-# 스킬의 사례 폴더. 공유 사례는 이 프로젝트가 이은 공유 스킬(CLAUDE_SKILLS_GROUPS)의 것만 쓴다
-cases_dir_of() {
-  local skill="$1"
-  if [ -d ".claude/evals/${skill}" ]; then
-    echo ".claude/evals/${skill}"
-  elif [ -e "${SHARED_SKILLS_DIR}/.claude/skills/${skill}" ] && [ -d "${SHARED_SKILLS_SOURCE_DIR}/evals/${skill}" ]; then
-    echo "${SHARED_SKILLS_SOURCE_DIR}/evals/${skill}"
+LOG_BRANCH=claude-eval
+LOG_DIR=/tmp/eval-log
+
+main() {
+  if [ "$1" = "--list" ]; then
+    # 설정을 읽으며 쓰는 안내는 목록과 섞이지 않게 stderr 로 보낸다
+    read_settings >&2
+    list_skills
+    exit 0
   fi
+
+  read_eval_settings
+  stop_if_no_skill_or_cases
+  build_plugin
+  run_eval
+  compare_with_baseline
+  note_changed_cases
+  cat "$OUT/report.md"
+  publish_report
+  if [ "$CLAUDE_EVAL_SAVE" = "true" ]; then
+    save_result
+  elif [ -n "$CLAUDE_PR_NUMBER" ]; then
+    save_pr_result
+  fi
+  exit "$COMPARE_EXIT_CODE"
 }
+
+# ── 스킬과 사례 찾기 ──────────────────────────────────
 
 list_skills() {
   local dir skill
+  # 맞는 폴더가 없으면 아래 for 를 한 번도 돌지 않게 한다
   shopt -s nullglob
   for dir in .claude/evals/*/ "${SHARED_SKILLS_SOURCE_DIR}"/evals/*/; do
     skill=$(basename "$dir")
@@ -28,88 +50,129 @@ list_skills() {
   done | sort -u
 }
 
-if [ "${1:-}" = "--list" ]; then
-  # 설정을 읽으며 쓰는 안내는 목록과 섞이지 않게 stderr 로 보낸다
-  read_settings >&2
-  list_skills
-  exit 0
-fi
-read_settings
-
-SKILL="${CLAUDE_EVAL_SKILL:-code-reviewer}"
-SKILL_DIR=".claude/skills/${SKILL}"
-# 로컬에 없으면 공유 스킬 저장소에서 받은 스킬을 쓴다(read_settings 의 fetch_shared_skills)
-if [ ! -d "$SKILL_DIR" ] && [ -d "${SHARED_SKILLS_DIR}/.claude/skills/${SKILL}" ]; then
-  SKILL_DIR="${SHARED_SKILLS_DIR}/.claude/skills/${SKILL}"
-fi
-CASES_DIR=$(cases_dir_of "$SKILL")
-# 전후를 견주려면 이 셋이 같아야 한다. 설정 파일에서 고정한다
-export MODEL="${CLAUDE_EVAL_MODEL:-sonnet}"
-export JUDGE_MODEL="${CLAUDE_EVAL_JUDGE_MODEL:-haiku}"
-export RUNS="${CLAUDE_EVAL_RUNS:-3}"
-export MARGIN="${CLAUDE_EVAL_MARGIN:-0.1}"
-export MIN_SCORE="${CLAUDE_EVAL_MIN_SCORE:-0}"
-export SKILL CASES_DIR
-export SHA="${GITHUB_SHA:-$(git rev-parse HEAD 2>/dev/null)}"
-OUT="${EVAL_OUT:-/tmp/skill-eval}"
-LOG_BRANCH=claude-eval
-
-main() {
-  [ -f "${SKILL_DIR}/SKILL.md" ] || stop_with_message "스킬이 없어요: ${SKILL_DIR}/SKILL.md"
-  [ -n "$CASES_DIR" ] || stop_with_message "평가 사례가 없어요: .claude/evals/${SKILL} 나 공유 스킬 저장소의 evals/${SKILL}"
-  build_plugin
-  run_eval
-  node "$EVAL_DIR/compare.js" summary "$OUT/result.json" > "$OUT/summary.json"
-  load_baseline
-  node "$EVAL_DIR/compare.js" report "$OUT/summary.json" "$OUT/baseline.json" > "$OUT/report.md"
-  local status=$?
-  node "$EVAL_DIR/compare.js" failures "$OUT/summary.json" > "$OUT/failures.md"
-  note_changed_cases
-  cat "$OUT/report.md"
-  publish_report
-  if [ "$CLAUDE_EVAL_SAVE" = "true" ]; then
-    save_result
-  elif [ -n "$CLAUDE_PR_NUMBER" ]; then
-    save_pr_result
+# 스킬의 사례 폴더. 공유 사례는 이 프로젝트가 이은 공유 스킬(CLAUDE_SKILLS_GROUPS)의 것만 쓴다
+cases_dir_of() {
+  local skill="$1"
+  local shared_skill_dir="${SHARED_SKILLS_DIR}/.claude/skills/${skill}"
+  local shared_cases_dir="${SHARED_SKILLS_SOURCE_DIR}/evals/${skill}"
+  if [ -d ".claude/evals/${skill}" ]; then
+    echo ".claude/evals/${skill}"
+  elif [ -e "$shared_skill_dir" ] && [ -d "$shared_cases_dir" ]; then
+    echo "$shared_cases_dir"
   fi
-  exit "$status"
 }
+
+skill_dir_of() {
+  local skill="$1"
+  local shared_skill_dir="${SHARED_SKILLS_DIR}/.claude/skills/${skill}"
+  if [ ! -d ".claude/skills/${skill}" ] && [ -d "$shared_skill_dir" ]; then
+    echo "$shared_skill_dir"
+  else
+    echo ".claude/skills/${skill}"
+  fi
+}
+
+# ── 시작 ──────────────────────────────────────────────
+
+# export 한 값은 compare.js 가 읽는다
+read_eval_settings() {
+  read_settings
+
+  export SKILL="${CLAUDE_EVAL_SKILL:-code-reviewer}"
+  SKILL_DIR=$(skill_dir_of "$SKILL")
+  CASES_DIR=$(cases_dir_of "$SKILL")
+  export CASES_DIR
+  # 전후를 견주려면 이 셋이 같아야 한다. 설정 파일에서 고정한다
+  export MODEL="${CLAUDE_EVAL_MODEL:-sonnet}"
+  export JUDGE_MODEL="${CLAUDE_EVAL_JUDGE_MODEL:-haiku}"
+  export RUNS="${CLAUDE_EVAL_RUNS:-3}"
+  export MARGIN="${CLAUDE_EVAL_MARGIN:-0.1}"
+  export MIN_SCORE="${CLAUDE_EVAL_MIN_SCORE:-0}"
+  export SHA="${GITHUB_SHA:-$(git rev-parse HEAD 2>/dev/null)}"
+  OUT="${EVAL_OUT:-/tmp/skill-eval}"
+}
+
+stop_if_no_skill_or_cases() {
+  if [ ! -f "${SKILL_DIR}/SKILL.md" ]; then
+    stop_with_message "스킬이 없어요: ${SKILL_DIR}/SKILL.md"
+  fi
+  if [ -z "$CASES_DIR" ]; then
+    stop_with_message "평가 사례가 없어요: .claude/evals/${SKILL} 나 공유 스킬 저장소의 evals/${SKILL}"
+  fi
+}
+
+# ── 평가 돌리기 ───────────────────────────────────────
 
 # claude plugin eval 은 플러그인 단위로 돈다. 스킬과 사례를 임시 플러그인으로 감싼다
 build_plugin() {
-  rm -rf "$OUT" && mkdir -p "$OUT/plugin/.claude-plugin" "$OUT/plugin/skills"
+  rm -rf "$OUT"
+  mkdir -p "$OUT/plugin/.claude-plugin" "$OUT/plugin/skills"
   printf '{"name":"%s-eval","version":"0.0.0"}\n' "$SKILL" > "$OUT/plugin/.claude-plugin/plugin.json"
   cp -rL "$SKILL_DIR" "$OUT/plugin/skills/${SKILL}"
   cp -r "$CASES_DIR" "$OUT/plugin/evals"
 }
 
 run_eval() {
+  local cost_limit=()
+  if [ -n "$CLAUDE_EVAL_MAX_COST" ]; then
+    cost_limit=(--max-cost-usd "$CLAUDE_EVAL_MAX_COST")
+  fi
   # 점수로 막는 일은 compare.js 가 하므로 threshold 는 0 으로 둔다. 플러그인 없이 도는 비교는 비용만 들어 끈다
-  claude plugin eval "$OUT/plugin" --trust-plugin --no-publish --ablation none \
-    --model "$MODEL" --judge-model "$JUDGE_MODEL" --runs "$RUNS" --threshold 0 \
-    --concurrency "${CLAUDE_EVAL_CONCURRENCY:-3}" ${CLAUDE_EVAL_MAX_COST:+--max-cost-usd "$CLAUDE_EVAL_MAX_COST"} \
-    --json "$OUT/result.json" --report "$OUT/report.html"
-  local code=$?
+  claude plugin eval "$OUT/plugin" \
+    --trust-plugin \
+    --no-publish \
+    --ablation none \
+    --model "$MODEL" \
+    --judge-model "$JUDGE_MODEL" \
+    --runs "$RUNS" \
+    --threshold 0 \
+    --concurrency "${CLAUDE_EVAL_CONCURRENCY:-3}" \
+    "${cost_limit[@]}" \
+    --json "$OUT/result.json" \
+    --report "$OUT/report.html"
+  local exit_code=$?
   # 2 는 일부만 돈 경우다. 결과 파일은 있으므로 compare.js 가 막는다
-  if [ "$code" != "0" ] && [ "$code" != "2" ]; then
-    stop_with_message "Eval 을 돌리지 못했어요 (종료 코드 $code)"
+  if [ "$exit_code" != "0" ] && [ "$exit_code" != "2" ]; then
+    stop_with_message "Eval 을 돌리지 못했어요 (종료 코드 $exit_code)"
   fi
 }
 
-# 견줄 결과: EVAL_BASELINE 파일(직접 돌린 전후 비교), 아니면 기록 브랜치의 마지막 기본 브랜치 결과
+# ── 이전 결과와 견주기 ────────────────────────────────
+
+compare_with_baseline() {
+  node "$EVAL_DIR/compare.js" summary "$OUT/result.json" > "$OUT/summary.json"
+  load_baseline
+  # 점수가 떨어졌으면 실패로 끝난다
+  node "$EVAL_DIR/compare.js" report "$OUT/summary.json" "$OUT/baseline.json" > "$OUT/report.md"
+  COMPARE_EXIT_CODE=$?
+  node "$EVAL_DIR/compare.js" failures "$OUT/summary.json" > "$OUT/failures.md"
+}
+
+# 견줄 결과: EVAL_BASELINE 파일(직접 돌린 전후 비교), 아니면 기록 브랜치의 마지막 기본 브랜치 결과. 없으면 빈 파일이다
 load_baseline() {
   : > "$OUT/baseline.json"
   if [ -n "$EVAL_BASELINE" ]; then
     cp "$EVAL_BASELINE" "$OUT/baseline.json"
-  elif git fetch -q origin "$LOG_BRANCH" 2>/dev/null; then
-    git show "FETCH_HEAD:results/${SKILL}/latest.json" > "$OUT/baseline.json" 2>/dev/null || : > "$OUT/baseline.json"
+    return 0
+  fi
+  if ! git fetch -q origin "$LOG_BRANCH" 2>/dev/null; then
+    return 0
+  fi
+  if ! git show "FETCH_HEAD:results/${SKILL}/latest.json" > "$OUT/baseline.json" 2>/dev/null; then
+    : > "$OUT/baseline.json"
   fi
 }
 
 # 사례까지 고친 PR 은 같은 시험으로 견준 것이 아니다. 스킬이 사례에 맞춰 점수를 올린 것인지 사람이 보게 알린다
 note_changed_cases() {
   # 공유 사례는 작업 저장소 밖이라 PR 의 변경분으로 볼 수 없다. CLAUDE_SKILLS_REF 를 올릴 때 바뀐다
-  if [[ "$CASES_DIR" != .claude/* ]] || [ -z "$GITHUB_BASE_REF" ] || ! git fetch -q --depth 1 origin "$GITHUB_BASE_REF" 2>/dev/null; then
+  if [[ "$CASES_DIR" != .claude/* ]]; then
+    return 0
+  fi
+  if [ -z "$GITHUB_BASE_REF" ]; then
+    return 0
+  fi
+  if ! git fetch -q --depth 1 origin "$GITHUB_BASE_REF" 2>/dev/null; then
     return 0
   fi
   if [ -n "$(git diff --name-only FETCH_HEAD HEAD -- "$CASES_DIR")" ]; then
@@ -117,22 +180,29 @@ note_changed_cases() {
   fi
 }
 
+# ── 결과 남기기 ───────────────────────────────────────
+
 publish_report() {
   if [ -n "$GITHUB_STEP_SUMMARY" ]; then
     cat "$OUT/report.md" >> "$GITHUB_STEP_SUMMARY"
   fi
-  if [ -n "$CLAUDE_PR_NUMBER" ] && [ -n "$GITHUB_TOKEN" ]; then
-    write_comment "$CLAUDE_PR_NUMBER" "$OUT/report.md" || echo "PR 에 결과를 남기지 못했어요" >&2
+  if [ -z "$CLAUDE_PR_NUMBER" ] || [ -z "$GITHUB_TOKEN" ]; then
+    return 0
+  fi
+  if ! write_comment "$CLAUDE_PR_NUMBER" "$OUT/report.md"; then
+    echo "PR 에 결과를 남기지 못했어요" >&2
   fi
 }
 
 # 기본 브랜치의 결과를 기록 브랜치에 쌓는다. 대시보드가 점수 추이를 그리고, 다음 PR 이 이 결과와 견준다
 save_result() {
-  push_result "chore:${SKILL} Eval 결과 ${SHA:0:7}" copy_main_result || echo "⚠ Eval 결과를 기록 브랜치에 남기지 못했어요" >&2
+  if ! push_result "chore:${SKILL} Eval 결과 ${SHA:0:7}" copy_main_result; then
+    echo "⚠ Eval 결과를 기록 브랜치에 남기지 못했어요" >&2
+  fi
 }
 
 copy_main_result() {
-  local dir="$1/results/${SKILL}"
+  local dir="${LOG_DIR}/results/${SKILL}"
   mkdir -p "$dir"
   cp "$OUT/summary.json" "$dir/latest.json"
   cp "$OUT/summary.json" "$dir/${SHA}.json"
@@ -143,34 +213,62 @@ copy_main_result() {
 # PR 의 결과는 따로 둔다. 대시보드가 기본 브랜치 결과(기준)와 PR 결과(후보)를 나란히 견준다. 추이와 다음 PR 의 기준은 바꾸지 않는다
 save_pr_result() {
   case "$CLAUDE_PR_NUMBER" in
-    '' | *[!0-9]*) echo "⚠ PR 번호가 숫자가 아니라 결과를 남기지 않았어요" >&2; return 0 ;;
+    '' | *[!0-9]*)
+      echo "⚠ PR 번호가 숫자가 아니라 결과를 남기지 않았어요" >&2
+      return 0
+      ;;
   esac
-  push_result "chore:${SKILL} PR #${CLAUDE_PR_NUMBER} Eval 결과" copy_pr_result \
-    || echo "⚠ PR 결과를 기록 브랜치에 남기지 못했어요. 포크에서 온 PR 은 이 저장소에 쓸 수 없어요" >&2
+  if ! push_result "chore:${SKILL} PR #${CLAUDE_PR_NUMBER} Eval 결과" copy_pr_result; then
+    echo "⚠ PR 결과를 기록 브랜치에 남기지 못했어요. 포크에서 온 PR 은 이 저장소에 쓸 수 없어요" >&2
+  fi
 }
 
 copy_pr_result() {
-  mkdir -p "$1/results/${SKILL}/pr"
-  cp "$OUT/summary.json" "$1/results/${SKILL}/pr/${CLAUDE_PR_NUMBER}.json"
+  local dir="${LOG_DIR}/results/${SKILL}/pr"
+  mkdir -p "$dir"
+  cp "$OUT/summary.json" "$dir/${CLAUDE_PR_NUMBER}.json"
 }
 
-# 기록 브랜치를 받아 copy 함수로 파일을 놓고 올린다. 다른 실행과 엇갈려 push 가 거절되면 다시 받아 세 번까지 해 본다
+# 쓰기: push_result <커밋 메시지> <파일을 놓는 함수의 이름>
+# 기록 브랜치를 받아 파일을 놓고 올린다. 다른 실행과 엇갈려 push 가 거절되면 다시 받아 세 번까지 해 본다
 push_result() {
-  local message="$1" copy="$2" worktree=/tmp/eval-log attempt
+  local message="$1" copy_result="$2" attempt
   for attempt in 1 2 3; do
-    rm -rf "$worktree"
-    if git fetch -q origin "$LOG_BRANCH" 2>/dev/null; then
-      git worktree add -q -f "$worktree" FETCH_HEAD
-    else
-      git worktree add -q -f --detach "$worktree" && (cd "$worktree" && git checkout -q --orphan "$LOG_BRANCH" && git rm -rqf .)
+    open_log_branch
+    "$copy_result"
+    if commit_and_push_log_branch "$message"; then
+      git worktree remove -f "$LOG_DIR"
+      return 0
     fi
-    "$copy" "$worktree"
-    (cd "$worktree" && git add -A && git commit -qm "$message" \
-      && git push -q origin "HEAD:refs/heads/${LOG_BRANCH}") && { git worktree remove -f "$worktree"; return 0; }
-    git worktree remove -f "$worktree"
+    git worktree remove -f "$LOG_DIR"
     sleep "$attempt"
   done
   return 1
 }
 
-main
+# 기록 브랜치를 LOG_DIR 폴더에 따로 펼친다. 작업 저장소의 지금 폴더는 그대로 둔다
+open_log_branch() {
+  rm -rf "$LOG_DIR"
+  if git fetch -q origin "$LOG_BRANCH" 2>/dev/null; then
+    git worktree add -q -f "$LOG_DIR" FETCH_HEAD
+    return 0
+  fi
+
+  # 브랜치가 아직 없다. 작업 코드와 섞이지 않는 빈 브랜치로 시작한다
+  git worktree add -q -f --detach "$LOG_DIR"
+  git -C "$LOG_DIR" checkout -q --orphan "$LOG_BRANCH"
+  git -C "$LOG_DIR" rm -rqf .
+}
+
+commit_and_push_log_branch() {
+  local message="$1"
+  if ! git -C "$LOG_DIR" add -A; then
+    return 1
+  fi
+  if ! git -C "$LOG_DIR" commit -qm "$message"; then
+    return 1
+  fi
+  git -C "$LOG_DIR" push -q origin "HEAD:refs/heads/${LOG_BRANCH}"
+}
+
+main "$@"

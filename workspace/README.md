@@ -33,6 +33,17 @@ flowchart TD
 | `CLAUDE_WORKSPACE_TOOLS` | 「대화로 작업」에서 묻지 않고 쓸 명령 | `CLAUDE_ALLOWED_TOOLS`, 그것도 없으면 설치·빌드·읽기 명령 |
 | `CLAUDE_WORKSPACE_MODEL` | 「대화로 작업」 모델                 | `CLAUDE_MODEL`                      |
 
+## 파일
+
+| 파일                          | 하는 일                                          |
+|-------------------------------|--------------------------------------------------|
+| `workspace`                   | 대화로 작업 프로그램. `main()` 이 할 일의 순서다 |
+| `thread.js`                   | 대화 파일을 읽고 고친다                          |
+| `chat-prompt.md`              | 대화로 작업할 때 지시문의 첫머리                 |
+| `commit-and-answer-prompt.md` | 커밋하고 답하는 법. 지시문의 끝에 붙는다         |
+| `issue-draft-prompt.md`       | 이슈 초안을 다듬을 때 지시문의 첫머리            |
+| `../shared/fill-prompt.sh`    | 지시문의 `{{이름}}` 자리에 값을 채운다           |
+
 ## 작업 저장소에서 부르기
 
 `template/.github/workflows/claude-workspace.yml` 을 복사한다. 파일 이름을 바꾸지 않는다.

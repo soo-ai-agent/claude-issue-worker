@@ -37,12 +37,17 @@ flowchart TD
 
 ## 파일
 
-| 파일                              | 하는 일                                      |
-|-----------------------------------|----------------------------------------------|
-| `review`                          | 리뷰 프로그램. `main()` 의 한 줄이 한 단계다 |
-| `review-contract.md`              | 판정 형식 기본값. 리뷰어에게 그대로 넘어간다 |
-| `../shared/notify-failure review` | 리뷰가 끝까지 가지 못하면 PR 에 알린다       |
-| `../.github/workflows/review.yml` | 프로그램을 GitHub Actions 에서 돌린다        |
+| 파일                              | 하는 일                                         |
+|-----------------------------------|-------------------------------------------------|
+| `review`                          | 리뷰 프로그램. `main()` 의 한 줄이 한 단계다    |
+| `review-contract.md`              | 판정 형식 기본값. 리뷰어에게 그대로 넘어간다    |
+| `review-prompt.md`                | 리뷰어에게 주는 지시문. 끝에 판정 형식이 붙는다 |
+| `specs-prompt.md`                 | `specs/` 스펙이 있을 때 지시문에 끼우는 글      |
+| `tester-prompt.md`                | 테스터가 있을 때 지시문에 끼우는 글             |
+| `impact-prompt.md`                | 영향 범위를 계산했을 때 지시문에 끼우는 글      |
+| `../shared/fill-prompt.sh`        | 지시문의 `{{이름}}` 자리에 값을 채운다          |
+| `../shared/notify-failure review` | 리뷰가 끝까지 가지 못하면 PR 에 알린다          |
+| `../.github/workflows/review.yml` | 프로그램을 GitHub Actions 에서 돌린다           |
 
 ## 작업 저장소에서 부르기
 
