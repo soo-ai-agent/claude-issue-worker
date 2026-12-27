@@ -104,6 +104,19 @@ test("테스터: 판정, 통과·실패 수, 종료 코드, 테스트 커밋", (
   expect(failed.handoff).toBe("일꾼에게 다시 맡겼어요");
 });
 
+test("테스터: 통과라고 적었어도 테스트 명령이 실패했으면 판정은 실패다", () => {
+  const verdictOf = (lines: string[]) => factsOf("test", lines).판정;
+  expect(verdictOf(["VERDICT: PASSED", "테스트 명령 종료 코드: 1"])).toBe("FAILED");
+  expect(verdictOf(["VERDICT: PASSED", ".....테스트 명령 종료 코드: 124"])).toBe("FAILED");
+});
+
+test("테스터: 테스트 명령을 돌리기 전에 멈췄으면 판정이 없고, 돌리기만 했으면 종료 코드가 판정이다", () => {
+  const verdictOf = (lines: string[]) => factsOf("test", lines).판정;
+  const onlyRun = "── 2/4 테스트 쓰기 — 사람이 push 한 변경이라 건너뛰어요";
+  expect(verdictOf(["VERDICT: PASSED", "⚠️ 테스터가 다른 파일을 고쳤어요"])).toBeUndefined();
+  expect(verdictOf([onlyRun, "테스트 명령 종료 코드: 0"])).toBe("PASSED");
+});
+
 test("리뷰어: 판정, 지적 수, 넘겨준 곳", () => {
   expect(factsOf("review", REVIEW)).toEqual({ 판정: "APPROVED", 지적: "0개" });
   expect(makeLogSummary("review", REVIEW).handoff).toBe("지켜보기에게 넘겼어요(CI 확인)");
