@@ -28,7 +28,7 @@ function splitPatterns(patterns: string): string[] {
 
 const REGEXP_SYMBOLS = /[.+?^${}()|[\]\\]/g;
 
-// 엔진(shared/lib.sh 의 is_test_file)은 bash 의 case 로 맞춰서 * 가 / 도 삼킨다
+// 엔진(shared/changed-files.sh 의 is_test_file)은 bash 의 case 로 맞춰서 * 가 / 도 삼킨다
 function makePatternMatcher(pattern: string): RegExp {
   const plainParts = pattern.split("*").map((part) => part.replace(REGEXP_SYMBOLS, "\\$&"));
   return new RegExp(`^${plainParts.join(".*")}$`);

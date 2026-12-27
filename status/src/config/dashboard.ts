@@ -3,6 +3,7 @@ export const REPOSITORY = import.meta.env.VITE_GITHUB_REPOSITORY;
 // 작업 공간 이름으로 등록할 수 없는 _ 를 넣어, 사람이 만든 작업 공간과 겹치지 않게 한다
 export const ISSUE_DRAFT_WORKSPACE = "_issue-draft";
 
+// 일꾼이 이슈 하나를 고치는 브랜치. 예: claude/issue-31
 const ISSUE_BRANCH = /^claude\/issue-([1-9]\d{0,8})$/;
 
 export function getIssueBranch(issueNumber: number): string {

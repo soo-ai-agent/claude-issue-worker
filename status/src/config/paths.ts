@@ -1,3 +1,4 @@
+// 대시보드의 화면 주소. 주소를 바꾸면 app/router.tsx 도 함께 고친다
 import { findIssueNumber } from "@/config/dashboard";
 
 export const HOME_PATH = "/";
@@ -42,7 +43,8 @@ export function getFilesPath(
 
 export function getIssueCodePath(issueNumber: string | undefined, search: string): string {
   const branch = `claude/issue-${issueNumber}`;
-  return getFilesPath(findIssueNumber(branch) === null ? null : branch, search);
+  const isIssueBranch = findIssueNumber(branch) !== null;
+  return getFilesPath(isIssueBranch ? branch : null, search);
 }
 
 export function getIssuePath(issueNumber: number, tab: string): string {

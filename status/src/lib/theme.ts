@@ -4,7 +4,7 @@ export enum ThemeMode {
   DARK = "dark",
 }
 
-export type ScreenTheme = ThemeMode.LIGHT | ThemeMode.DARK;
+type ScreenTheme = ThemeMode.LIGHT | ThemeMode.DARK;
 
 export const DARK_QUERY = "(prefers-color-scheme: dark)";
 

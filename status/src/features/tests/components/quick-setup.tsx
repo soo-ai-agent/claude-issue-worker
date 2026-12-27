@@ -13,8 +13,16 @@ import {
 } from "@/features/tests/utils/tester-settings";
 import { makeSetupAdvice, type SetupAdvice } from "@/features/tests/utils/tester-setup";
 import { repoSurveyOptions } from "@/lib/github/tests";
-import type { QuickSetupForm } from "@/types/shared";
 import styles from "./quick-setup.module.css";
+
+interface QuickSetupForm {
+  savedValues: Record<string, string>;
+  currentValues: Record<string, string>;
+  fillFields: (values: Record<string, string>) => void;
+  isSaving: boolean;
+  isSaveFailed: boolean;
+  isSaved: boolean;
+}
 
 export function QuickSetup({ form }: { form: QuickSetupForm }) {
   const titleId = useId();

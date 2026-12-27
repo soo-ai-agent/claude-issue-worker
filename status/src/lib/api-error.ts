@@ -2,7 +2,7 @@ export class ApiError extends Error {
   status: number;
   reason: string;
 
-  constructor(status: number, method: string, path: string, reason: string = "") {
+  constructor(status: number, method: string, path: string, reason = "") {
     super(`${method} ${path} -> ${status}`);
     this.status = status;
     this.reason = reason;
@@ -11,6 +11,7 @@ export class ApiError extends Error {
 
 export class InputError extends Error {}
 
+// 없는 것이 정상일 수 있는 요청에 쓴다. nullStatuses 로 실패하면 null 을, 다른 실패는 그대로 던진다
 export async function getOrNull<T>(request: Promise<T>, nullStatuses: number[]): Promise<T | null> {
   try {
     return await request;

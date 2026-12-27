@@ -32,7 +32,7 @@ export function findMergeBlock(
   return null;
 }
 
-// 엔진(watch/watch)과 같은 식이다. 줄 머리만 봐야 인용된 diff 를 표식으로 읽지 않는다.
+// 엔진(watch/gate.py)과 같은 식이다. 줄 머리만 봐야 인용된 diff 를 표식으로 읽지 않는다.
 const REVIEW_MARK = /^<!-- claude-review sha=([0-9a-f]{40}) -->/m;
 
 // 리뷰어가 마지막으로 본 커밋의 sha

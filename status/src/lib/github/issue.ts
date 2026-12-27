@@ -1,3 +1,4 @@
+// 이슈 하나와 거기 딸린 PR, 코멘트, 커밋을 읽고, 이슈를 만들고 고친다
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
 import { fetchRoleRuns } from "@/lib/github/board";
@@ -11,23 +12,22 @@ import {
   RELOAD_INTERVAL_MS,
 } from "@/config/refresh-interval";
 import { EngineLabel } from "@/config/engine";
-import type {
-  ChangedFile,
-  IssueChange,
-  IssueDetail,
-  NewIssue,
-  PersonComments,
-} from "@/types/shared";
+import type { ChangedFile, IssueDetail, NewIssue, PersonComments } from "@/types/shared";
 import type {
   Comment,
   Commit,
-  CommitDetail,
   CommitFile,
   Issue,
   IssueEvent,
   PullRequest,
   Repository,
 } from "@/types/github";
+
+interface IssueChange {
+  issueNumber: number;
+  title: string;
+  body: string;
+}
 
 export const issueQueryKeys = {
   all: ["issue"] as const,
@@ -48,17 +48,21 @@ function fetchComment(id: number): Promise<Comment> {
 
 async function fetchJobUrl(runId: number): Promise<string> {
   const list = await api.get<{ jobs: { html_url: string }[] }>(`/actions/runs/${runId}/jobs`);
+  // 잡이 아직 없으면 실행 주소를 대신 준다
   return list.jobs[0]?.html_url ?? getRunUrl(runId);
 }
 
 export async function fetchComments(number: number): Promise<Comment[]> {
   const comments: Comment[] = [];
-  for (let page = 1; ; page++) {
+  let page = 1;
+  while (true) {
     const part = await api.get<Comment[]>(`/issues/${number}/comments?per_page=100&page=${page}`);
     comments.push(...part);
+    // 한 쪽에 100개씩 오므로, 다 차지 않은 쪽이 마지막이다
     if (part.length < 100) {
       return comments;
     }
+    page += 1;
   }
 }
 
@@ -119,12 +123,13 @@ async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail> {
       commits: await fetchBranchCommits(repository.default_branch, branch),
     };
   }
-  return { ...issueParts, ...(await fetchPullRequestParts(pullRequests[0].number)) };
+  const pullRequestParts = await fetchPullRequestParts(pullRequests[0].number);
+  return { ...issueParts, ...pullRequestParts };
 }
 
 async function fetchCommitFiles(sha: string): Promise<CommitFile[]> {
-  const detail = await api.get<CommitDetail>(`/commits/${encodeURIComponent(sha)}`);
-  return detail.files;
+  const commit = await api.get<{ files: CommitFile[] }>(`/commits/${encodeURIComponent(sha)}`);
+  return commit.files;
 }
 
 export const CHANGED_FILES_MAX = 100;
@@ -138,13 +143,12 @@ async function fetchIssueChangedFiles(detail: IssueDetail): Promise<ChangedFile[
   if (detail.commits.length === 0) {
     return [];
   }
-  return (await fetchChanges("HEAD", getIssueBranch(detail.issue.number))) ?? [];
+  const files = await fetchChanges("HEAD", getIssueBranch(detail.issue.number));
+  return files ?? [];
 }
 
-const CLAUDE_LABEL = EngineLabel.CLAUDE;
-
 export function createIssue(newIssue: NewIssue): Promise<Issue> {
-  return api.post<Issue>("/issues", { ...newIssue, labels: [CLAUDE_LABEL] });
+  return api.post<Issue>("/issues", { ...newIssue, labels: [EngineLabel.CLAUDE] });
 }
 
 export function updateIssue(change: IssueChange): Promise<Issue> {
@@ -215,8 +219,7 @@ export function codeTreeOptions(ref: string) {
 export function issueChangedFilesOptions(detail: IssueDetail | null, ref: string) {
   return queryOptions({
     queryKey: issueQueryKeys.changedFiles(detail?.issue.number ?? 0, ref),
-    queryFn: async (): Promise<ChangedFile[]> =>
-      detail === null ? [] : fetchIssueChangedFiles(detail),
+    queryFn: () => (detail === null ? [] : fetchIssueChangedFiles(detail)),
     staleTime: Infinity,
   });
 }

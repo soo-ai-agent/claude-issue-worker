@@ -1,3 +1,4 @@
+// 테스터가 claude-tests 브랜치에 올린 결과와, 저장소에 있는 테스트 파일을 읽는다
 import { queryOptions } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS, STALE_MS } from "@/config/refresh-interval";
@@ -14,7 +15,7 @@ import { fetchComments } from "@/lib/github/issue";
 import { isTestComment } from "@/utils/comment-kind";
 import { findManifestPath } from "@/utils/manifest-path";
 import { readBase64Text } from "@/utils/base64";
-import type { TestResult, RepoSurvey, CodeTree } from "@/types/shared";
+import type { CodeTree, RepoSurvey, TestResult } from "@/types/shared";
 import type {
   Comment,
   FileContent,
@@ -26,6 +27,7 @@ import type {
 const TEST_WORKFLOW_PATH = "/actions/workflows/claude-test.yml";
 const RESULT_BRANCH = "claude-tests";
 const RESULT_FOLDER = "tests";
+// PR 하나의 결과 폴더. 예: pr-28
 const PR_FOLDER_NAME = /^pr-([1-9]\d{0,8})$/;
 const RUN_COUNT = 50;
 // GitHub 은 한꺼번에 많은 요청을 보내면 막으므로 나눠 읽는다
@@ -33,24 +35,21 @@ const SOURCES_AT_ONCE = 5;
 
 export const testQueryKeys = {
   runs: ["test-runs"] as const,
-  comments: (prs: number[]): ["test-comments", ...number[]] => ["test-comments", ...prs] as const,
-  result: (pr: number): ["test-result", number] => ["test-result", pr] as const,
-  file: (pr: number, uploadedAt: string, name: string): ["test-file", number, string, string] =>
+  comments: (prs: number[]) => ["test-comments", ...prs] as const,
+  result: (pr: number) => ["test-result", pr] as const,
+  file: (pr: number, uploadedAt: string, name: string) =>
     ["test-file", pr, uploadedAt, name] as const,
-  capture: (
-    pr: number,
-    uploadedAt: string,
-    name: string,
-  ): ["test-capture", number, string, string] => ["test-capture", pr, uploadedAt, name] as const,
-  impact: (pr: number): ["test-impact", number] => ["test-impact", pr] as const,
-  graph: (pr: number): ["test-graph", number] => ["test-graph", pr] as const,
+  capture: (pr: number, uploadedAt: string, name: string) =>
+    ["test-capture", pr, uploadedAt, name] as const,
+  impact: (pr: number) => ["test-impact", pr] as const,
+  graph: (pr: number) => ["test-graph", pr] as const,
   latestPr: ["test-latest-pr"] as const,
   survey: ["test-survey"] as const,
-  catalogFiles: (paths: string[]): ["test-catalog-files", ...string[]] =>
-    ["test-catalog-files", ...paths] as const,
-  catalogSteps: (pr: number): ["test-catalog-steps", number] => ["test-catalog-steps", pr] as const,
+  catalogFiles: (paths: string[]) => ["test-catalog-files", ...paths] as const,
+  catalogSteps: (pr: number) => ["test-catalog-steps", pr] as const,
 };
 
+// 저장소에 어떤 파일이 있는지. 목록이 너무 커서 잘렸거나 커밋이 없으면 null
 export async function fetchRepoSurvey(): Promise<RepoSurvey | null> {
   const found = await getOrNull(api.get<CodeTree>("/git/trees/HEAD?recursive=1"), [404, 409]);
   if (found === null || found.truncated) {
@@ -59,7 +58,10 @@ export async function fetchRepoSurvey(): Promise<RepoSurvey | null> {
   const files = found.tree.filter((entry) => entry.type === "blob");
   const paths = files.map((file) => file.path);
   const manifestPath = findManifestPath(paths);
-  const manifest = manifestPath === null ? null : await fetchTextFile(manifestPath, null);
+  if (manifestPath === null) {
+    return { paths, manifest: null };
+  }
+  const manifest = await fetchTextFile(manifestPath, null);
   return { paths, manifest: manifest === null ? null : manifest.text };
 }
 
@@ -73,9 +75,11 @@ async function fetchTestRuns(): Promise<WorkflowRun[] | null> {
 
 async function fetchTestComments(prs: number[]): Promise<Map<number, Comment[]>> {
   const lists = await Promise.all(prs.map((pr) => fetchComments(pr)));
-  return new Map(
-    prs.map((pr, index): [number, Comment[]] => [pr, lists[index].filter(isTestComment)]),
-  );
+  const commentsByPr = new Map<number, Comment[]>();
+  prs.forEach((pr, index) => {
+    commentsByPr.set(pr, lists[index].filter(isTestComment));
+  });
+  return commentsByPr;
 }
 
 function getResultPath(pr: number, name: string): string {
@@ -97,11 +101,18 @@ export function fetchTestGraph(pr: number): Promise<string | null> {
 }
 
 export function findLatestPr(names: string[]): number | null {
-  const numbers = names.flatMap((name): number[] => {
+  let latestPr: number | null = null;
+  for (const name of names) {
     const match = PR_FOLDER_NAME.exec(name);
-    return match === null ? [] : [Number(match[1])];
-  });
-  return numbers.length === 0 ? null : Math.max(...numbers);
+    if (match === null) {
+      continue;
+    }
+    const pr = Number(match[1]);
+    if (latestPr === null || pr > latestPr) {
+      latestPr = pr;
+    }
+  }
+  return latestPr;
 }
 
 // ponytail: 결과가 가장 늦게 올라온 PR 이 아니라 번호가 가장 큰 PR 을 고른다
@@ -115,9 +126,8 @@ type FileResult = PromiseSettledResult<FileContent>;
 async function fetchFileResults(paths: string[]): Promise<FileResult[]> {
   const results: FileResult[] = [];
   for (let start = 0; start < paths.length; start += SOURCES_AT_ONCE) {
-    const requests = paths
-      .slice(start, start + SOURCES_AT_ONCE)
-      .map((path) => api.get<FileContent>(getContentsPath(path, null)));
+    const somePaths = paths.slice(start, start + SOURCES_AT_ONCE);
+    const requests = somePaths.map((path) => api.get<FileContent>(getContentsPath(path, null)));
     results.push(...(await Promise.allSettled(requests)));
   }
   return results;
@@ -131,18 +141,20 @@ function readResultText(result: FileResult): string | null {
   if (isFailure(result)) {
     return null;
   }
+  // GitHub 는 1MB 를 넘는 파일의 content 를 비워 보낸다
   const isTooBig = result.value.content === "" && result.value.size !== 0;
   return isTooBig ? null : readBase64Text(result.value.content);
 }
 
+// [파일 경로, 내용]의 목록. 읽지 못한 파일의 내용은 null 이고, 하나도 읽지 못했으면 실패로 던진다
 async function fetchTestSources(paths: string[]): Promise<[string, string | null][]> {
   const results = await fetchFileResults(paths);
   const texts = results.map(readResultText);
-  const lastFailure = results.findLast(isFailure) ?? null;
-  if (lastFailure !== null && texts.every((text) => text === null)) {
+  const lastFailure = results.findLast(isFailure);
+  if (lastFailure !== undefined && texts.every((text) => text === null)) {
     throw lastFailure.reason;
   }
-  return paths.map((path, index): [string, string | null] => [path, texts[index]]);
+  return paths.map((path, index) => [path, texts[index]]);
 }
 
 export function fetchCapture(pr: number, name: string): Promise<Blob> {
@@ -164,10 +176,12 @@ export function testRunsOptions() {
   return queryOptions({
     queryKey: testQueryKeys.runs,
     queryFn: fetchTestRuns,
-    refetchInterval: (query) =>
-      query.state.data?.some((run) => run.status !== "completed")
-        ? RUNNING_INTERVAL_MS
-        : RELOAD_INTERVAL_MS,
+    // 아직 도는 실행이 있으면 더 자주 다시 받는다
+    refetchInterval: (query) => {
+      const runs = query.state.data ?? [];
+      const isRunning = runs.some((run) => run.status !== "completed");
+      return isRunning ? RUNNING_INTERVAL_MS : RELOAD_INTERVAL_MS;
+    },
   });
 }
 

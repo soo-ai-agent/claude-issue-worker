@@ -1,3 +1,4 @@
+// 마크다운에 적힌 링크와 그림의 주소를 GitHub 주소로 바꾸고, 열면 안 되는 주소는 null 로 거른다
 import { REPOSITORY } from "@/config/dashboard";
 
 function readUrl(href: string, base: string): URL | null {

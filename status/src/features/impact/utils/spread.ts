@@ -7,7 +7,7 @@ import {
   type SpreadFile,
 } from "@/features/impact/types";
 
-// 아래 정규식은 엔진(shared/impact.js)과 같아야 두 결과가 어긋나지 않는다
+// 아래 정규식은 엔진(shared/impact 의 files.js, find.js)과 같아야 두 결과가 어긋나지 않는다
 // 예: a.js a.tsx a.mjs a.cts
 const CODE_FILE = /\.[cm]?[jt]sx?$/;
 // 예: README.md notes.TXT

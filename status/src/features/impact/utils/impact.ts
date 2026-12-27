@@ -8,7 +8,7 @@ import {
   type ImpactUnresolved,
 } from "@/features/impact/types";
 
-// 엔진(shared/impact.js)이 싣는 수보다 작게 잡으면 표를 통째로 버리게 된다
+// 엔진(shared/impact/find.js)이 싣는 수보다 작게 잡으면 표를 통째로 버리게 된다
 const MAX_FILES = 400;
 const MAX_UNRESOLVED = 20;
 const MAX_HOPS = 100;

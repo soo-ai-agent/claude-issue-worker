@@ -39,12 +39,6 @@ export interface GraphEdge {
   target: string;
 }
 
-export interface IssueChange {
-  issueNumber: number;
-  title: string;
-  body: string;
-}
-
 export interface IssueDetail {
   issue: Issue;
   comments: Comment[];
@@ -69,13 +63,6 @@ export interface LogList {
   isCut: boolean;
 }
 
-export interface Message {
-  workspace: Workspace;
-  threadId: string;
-  prompt: string;
-  mode?: string;
-}
-
 export interface NewIssue {
   title: string;
   body: string;
@@ -86,15 +73,6 @@ export type PersonComments = Pick<IssueDetail, "comments" | "pullRequestComments
 export interface Point {
   x: number;
   y: number;
-}
-
-export interface QuickSetupForm {
-  savedValues: Record<string, string>;
-  currentValues: Record<string, string>;
-  fillFields: (values: Record<string, string>) => void;
-  isSaving: boolean;
-  isSaveFailed: boolean;
-  isSaved: boolean;
 }
 
 export interface RepoSurvey {

@@ -1,3 +1,6 @@
+// diff(바뀐 줄을 + 와 - 로 적은 글)를 읽는다. 마크다운 안의 diff 에는 줄마다 색을 입힐 표시를 단다
+
+// 마크다운 라이브러리가 만드는 HTML 조각
 interface HastNode {
   type: string;
   tagName?: string;
@@ -6,9 +9,10 @@ interface HastNode {
   children?: HastNode[];
 }
 
+// 새 파일의 몇 번째 줄부터인지 알리는 줄. 예: @@ -1,4 +7,6 @@ 이면 7
 const HUNK_START = /^@@ -\d+(?:,\d+)? \+(\d+)/;
 
-export type DiffLineKind = "add" | "del" | "hunk" | undefined;
+type DiffLineKind = "add" | "del" | "hunk" | undefined;
 
 export function getDiffLineKind(line: string): DiffLineKind {
   if (line.startsWith("@@")) {
@@ -17,9 +21,13 @@ export function getDiffLineKind(line: string): DiffLineKind {
   if (line.startsWith("+")) {
     return "add";
   }
-  return line.startsWith("-") ? "del" : undefined;
+  if (line.startsWith("-")) {
+    return "del";
+  }
+  return undefined;
 }
 
+// 새 파일에서 더해진 줄의 번호
 export function readAddedLines(patch: string | undefined): Set<number> {
   const addedLines = new Set<number>();
   let lineNumber = 0;
@@ -45,11 +53,13 @@ function getNodeText(node: HastNode): string {
   if (node.type === "text") {
     return node.value ?? "";
   }
-  return (node.children ?? []).map(getNodeText).join("");
+  const childTexts = (node.children ?? []).map(getNodeText);
+  return childTexts.join("");
 }
 
+// ```diff 로 연 코드 칸인지
 function isDiffCode(node: HastNode): boolean {
-  const names: unknown = node.properties?.className;
+  const names = node.properties?.className;
   return node.tagName === "code" && Array.isArray(names) && names.includes("language-diff");
 }
 
@@ -65,13 +75,15 @@ function makeLineNode(line: string): HastNode {
 function splitDiffLines(node: HastNode) {
   for (const child of node.children ?? []) {
     if (node.tagName === "pre" && isDiffCode(child)) {
-      child.children = getNodeText(child).replace(/\n$/, "").split("\n").map(makeLineNode);
+      const code = getNodeText(child).replace(/\n$/, "");
+      child.children = code.split("\n").map(makeLineNode);
     } else {
       splitDiffLines(child);
     }
   }
 }
 
+// rehype(마크다운 라이브러리)이 정한 모양이라 함수를 돌려준다
 export function rehypeDiffLines(): (tree: HastNode) => void {
   return splitDiffLines;
 }

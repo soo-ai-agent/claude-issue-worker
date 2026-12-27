@@ -13,8 +13,8 @@ export function EmptyState({ title, description, action, compact }: EmptyStatePr
   return (
     <div className={styles.empty} data-compact={compact ? "" : undefined}>
       <p className={styles.title}>{title}</p>
-      {description === undefined ? null : <p className={styles.description}>{description}</p>}
-      {action === undefined ? null : <div className={styles.action}>{action}</div>}
+      {description !== undefined && <p className={styles.description}>{description}</p>}
+      {action !== undefined && <div className={styles.action}>{action}</div>}
     </div>
   );
 }

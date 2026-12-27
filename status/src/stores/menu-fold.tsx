@@ -1,20 +1,34 @@
-import { createContext, type ReactNode, useContext, useMemo } from "react";
+// 왼쪽 메뉴를 접었는지를 기억하고, 여러 화면 조각이 함께 쓰게 나눠 준다
+import { createContext, type ReactNode, useContext, useState } from "react";
 
-import { type MenuFoldSetting, useMenuFolded } from "@/stores/use-menu-folded";
+import { loadFolded, saveFolded } from "@/lib/fold";
 
-const MenuFoldContext = createContext<MenuFoldSetting | null>(null);
+const MENU_FOLD_KEY = "claude-dashboard-menu-folded";
 
-export function MenuFoldProvider({ children }: { children: ReactNode }) {
-  const { isFolded, toggle } = useMenuFolded();
-  const value = useMemo((): MenuFoldSetting => ({ isFolded, toggle }), [isFolded, toggle]);
-
-  return <MenuFoldContext.Provider value={value}>{children}</MenuFoldContext.Provider>;
+interface MenuFold {
+  isFolded: boolean;
+  toggle: () => void;
 }
 
-export function useMenuFold(): MenuFoldSetting {
-  const value = useContext(MenuFoldContext);
-  if (value === null) {
+const MenuFoldContext = createContext<MenuFold | null>(null);
+
+export function MenuFoldProvider({ children }: { children: ReactNode }) {
+  const [isFolded, setIsFolded] = useState(() => loadFolded(MENU_FOLD_KEY));
+
+  function toggle() {
+    setIsFolded(!isFolded);
+    saveFolded(MENU_FOLD_KEY, !isFolded);
+  }
+
+  return (
+    <MenuFoldContext.Provider value={{ isFolded, toggle }}>{children}</MenuFoldContext.Provider>
+  );
+}
+
+export function useMenuFold(): MenuFold {
+  const menuFold = useContext(MenuFoldContext);
+  if (menuFold === null) {
     throw new Error("useMenuFold 는 MenuFoldProvider 안에서만 부른다");
   }
-  return value;
+  return menuFold;
 }

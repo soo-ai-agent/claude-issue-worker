@@ -1,3 +1,4 @@
+// 엔진이 claude-logs 브랜치에 올린 실행 로그를 읽는다
 import { queryOptions } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS, STALE_MS } from "@/config/refresh-interval";
@@ -14,7 +15,7 @@ const LOGS_BRANCH = "claude-logs";
 
 const logsQueryKeys = {
   list: ["logs"] as const,
-  text: (path: string): ["log-text", string] => ["log-text", path] as const,
+  text: (path: string) => ["log-text", path] as const,
   runs: ["log-runs"] as const,
 };
 
@@ -43,10 +44,9 @@ function fetchLogText(path: string): Promise<string> {
 }
 
 async function fetchLogRuns(): Promise<WorkflowRun[]> {
-  const requests = Object.values(EngineWorkflow).map((file) =>
-    fetchWorkflowRuns(file, LOG_RUN_COUNT),
-  );
-  return (await Promise.all(requests)).flat();
+  const files = Object.values(EngineWorkflow);
+  const lists = await Promise.all(files.map((file) => fetchWorkflowRuns(file, LOG_RUN_COUNT)));
+  return lists.flat();
 }
 
 export function logFilesOptions() {
@@ -71,9 +71,11 @@ export function logRunsOptions() {
     queryKey: logsQueryKeys.runs,
     queryFn: fetchLogRuns,
     staleTime: STALE_MS.logs,
-    refetchInterval: (query) =>
-      (query.state.data ?? []).some((run) => run.status !== "completed")
-        ? RELOAD_INTERVAL_MS
-        : STALE_MS.logs,
+    // 아직 도는 실행이 있으면 더 자주 다시 받는다
+    refetchInterval: (query) => {
+      const runs = query.state.data ?? [];
+      const isRunning = runs.some((run) => run.status !== "completed");
+      return isRunning ? RELOAD_INTERVAL_MS : STALE_MS.logs;
+    },
   });
 }

@@ -1,9 +1,5 @@
-export interface BranchRef {
+interface BranchRef {
   ref: string;
-}
-
-export interface CheckRunList {
-  check_runs: CheckRun[];
 }
 
 export interface CheckRun {
@@ -24,10 +20,6 @@ export interface Comment {
   author_association: string;
 }
 
-export interface CommitDetail {
-  files: CommitFile[];
-}
-
 export interface CommitFile {
   filename: string;
   additions: number;
@@ -46,10 +38,6 @@ export interface Commit {
   };
 }
 
-export interface Comparison {
-  commits: Commit[];
-}
-
 export interface ContentEntry {
   name: string;
   path: string;
@@ -64,7 +52,7 @@ export interface FileContent {
   git_url: string;
 }
 
-export interface HeadRef extends BranchRef {
+interface HeadRef extends BranchRef {
   sha: string;
   repo?: { full_name: string } | null;
 }
@@ -83,7 +71,7 @@ export interface Issue {
   milestone?: Milestone | null;
 }
 
-export interface LabelIssueEvent extends PlainIssueEvent {
+interface LabelIssueEvent extends PlainIssueEvent {
   label: Label;
 }
 
@@ -97,7 +85,7 @@ export interface Milestone {
   due_on: string | null;
 }
 
-export interface PlainIssueEvent {
+interface PlainIssueEvent {
   event: string;
   created_at: string;
 }
@@ -116,10 +104,6 @@ export interface PullRequest {
   labels: Label[];
 }
 
-export interface RateLimit {
-  rate: { remaining: number; limit: number };
-}
-
 export type RepositoryIssueEvent = IssueEvent & { issue: { number: number } };
 
 export interface Repository {
@@ -127,14 +111,6 @@ export interface Repository {
   full_name: string;
   private: boolean;
   permissions?: { admin: boolean; push: boolean };
-}
-
-export interface SecretList {
-  secrets: { name: string }[];
-}
-
-export interface WorkflowList {
-  workflows: Workflow[];
 }
 
 export interface WorkflowRunList {

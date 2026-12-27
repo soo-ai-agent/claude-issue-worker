@@ -12,15 +12,16 @@ interface ConfirmDialogProps {
   children: ReactNode;
 }
 
+// 되돌리기 어려운 일을 하기 전에 한 번 더 묻는 창
 export function ConfirmDialog(props: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
   // 화면에서 빠지기 전에 닫아야 브라우저가 창을 연 자리로 포커스를 돌려줘서 layout effect 를 쓴다
-  useLayoutEffect((): (() => void) | undefined => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (dialog === null) {
-      return undefined;
+      return;
     }
     dialog.showModal();
     return () => dialog.close();

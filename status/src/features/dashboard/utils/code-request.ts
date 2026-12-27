@@ -6,7 +6,7 @@ import type { LineRange } from "@/utils/line-range";
 export const CODE_REQUEST_TITLE = "✏️ 코드 수정 요청";
 const TEXT_HEADING = "요청:";
 
-// 엔진(dispatch/github.py)은 코멘트마다 앞의 2000자만 일꾼에게 넘긴다.
+// 엔진(dispatch/conversation.py)은 코멘트마다 앞의 2000자만 일꾼에게 넘긴다.
 const COMMENT_MAX_LENGTH = 2000;
 const FENCE_AND_HEADING_MAX_LENGTH = 100;
 export const REQUEST_TEXT_MAX = 600;

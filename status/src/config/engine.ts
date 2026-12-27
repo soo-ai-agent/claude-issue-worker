@@ -216,7 +216,7 @@ export const ROLES: Role[] = [
   },
 ];
 
-export interface LabelInfo {
+interface LabelInfo {
   label: EngineLabel;
   where: string;
   addedBy: string;

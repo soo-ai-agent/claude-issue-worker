@@ -1,9 +1,10 @@
 import { RoleKey } from "@/config/engine";
 import type { LogFile, TreeEntry } from "@/types/shared";
 
+// 예: logs/work/100-1.log 는 일꾼의 100번 실행, 첫 번째 시도다
 const LOG_PATH = /^logs\/([a-z]+)\/(\d+)-(\d+)\.log$/;
 
-export function isRoleKey(value: string): value is RoleKey {
+function isRoleKey(value: string): value is RoleKey {
   return (Object.values(RoleKey) as string[]).includes(value);
 }
 
@@ -25,11 +26,17 @@ function readLogFile(path: string, bytes: number, allPaths: Set<string>): LogFil
   };
 }
 
+// claude-logs 브랜치의 파일 목록에서 실행 로그만 골라 최근 것부터 놓는다
 export function readLogFiles(entries: TreeEntry[]): LogFile[] {
   const files = entries.filter((entry) => entry.type === "blob");
   const paths = new Set(files.map((file) => file.path));
-  return files
-    .map((file) => readLogFile(file.path, file.size ?? 0, paths))
-    .filter((log) => log !== null)
-    .sort((left, right) => right.runId - left.runId || right.attempt - left.attempt);
+  const logs = files.map((file) => readLogFile(file.path, file.size ?? 0, paths));
+  return logs.filter((log) => log !== null).sort(compareNewestFirst);
+}
+
+function compareNewestFirst(left: LogFile, right: LogFile): number {
+  if (left.runId !== right.runId) {
+    return right.runId - left.runId;
+  }
+  return right.attempt - left.attempt;
 }

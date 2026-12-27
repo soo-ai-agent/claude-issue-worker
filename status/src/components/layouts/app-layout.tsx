@@ -1,8 +1,7 @@
-import { type MouseEvent, useRef } from "react";
-import { Outlet } from "react-router-dom";
+// 모든 화면의 바깥 틀. 왼쪽에 메뉴와 테마 고르기를, 오른쪽에 주소에 맞는 화면을 놓는다
+import { type MouseEvent, type RefObject, useEffect, useRef } from "react";
+import { NavLink, Outlet, useLocation, useMatch } from "react-router-dom";
 
-import { MenuLink } from "@/components/layouts/menu-link";
-import { ThemeSwitch } from "@/components/layouts/theme-switch";
 import { Button } from "@/components/ui/button";
 import { Icon, IconName } from "@/components/ui/icon";
 import { REPOSITORY } from "@/config/dashboard";
@@ -22,7 +21,9 @@ import {
   TOKEN_PATH,
   WORKSPACE_PATH,
 } from "@/config/paths";
+import { ThemeMode } from "@/lib/theme";
 import { useMenuFold } from "@/stores/menu-fold";
+import { useTheme } from "@/stores/theme";
 import styles from "./app-layout.module.css";
 
 interface MenuItem {
@@ -53,6 +54,7 @@ export function AppLayout() {
   const menuRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLElement>(null);
 
+  // 주소가 # 뒤에 있어서 #main 으로 옮기면 화면 주소가 바뀐다
   function focusMain(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
     mainRef.current?.focus();
@@ -99,5 +101,75 @@ export function AppLayout() {
         <Outlet />
       </main>
     </div>
+  );
+}
+
+interface MenuLinkProps {
+  to: string;
+  label: string;
+  icon: IconName;
+  // true 면 주소가 똑같을 때만 지금 화면으로 본다. 홈(/)은 모든 주소의 앞부분이라 이것이 필요하다
+  isEnd?: boolean;
+  menuRef?: RefObject<HTMLElement | null>;
+}
+
+function MenuLink({ to, label, icon, isEnd = false, menuRef }: MenuLinkProps) {
+  const { isFolded } = useMenuFold();
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  const { pathname } = useLocation();
+  const isCurrent = useMatch({ path: to, end: isEnd }) !== null;
+
+  // 메뉴가 옆으로 길게 놓이는 좁은 화면에서, 지금 화면의 메뉴가 가운데 보이게 넘긴다
+  useEffect(() => {
+    const menu = menuRef?.current;
+    const link = linkRef.current;
+    if (!isCurrent || !menu || !link) {
+      return;
+    }
+    const menuBox = menu.getBoundingClientRect();
+    const linkBox = link.getBoundingClientRect();
+    menu.scrollLeft += linkBox.left - menuBox.left - (menuBox.width - linkBox.width) / 2;
+  }, [isCurrent, pathname, menuRef]);
+
+  return (
+    <NavLink
+      ref={linkRef}
+      className={styles.menuLink}
+      to={to}
+      end={isEnd}
+      title={isFolded ? label : undefined}
+    >
+      <Icon name={icon} />
+      <span className={styles.menuText}>{label}</span>
+    </NavLink>
+  );
+}
+
+const THEME_OPTIONS = [
+  { mode: ThemeMode.SYSTEM, label: "시스템" },
+  { mode: ThemeMode.LIGHT, label: "밝게" },
+  { mode: ThemeMode.DARK, label: "어둡게" },
+];
+
+function ThemeSwitch() {
+  const { mode, setMode } = useTheme();
+  return (
+    <fieldset className={styles.theme}>
+      <legend className={styles.themeLabel}>화면 테마</legend>
+      <div className={styles.themeOptions}>
+        {THEME_OPTIONS.map((option) => (
+          <label key={option.mode} className={styles.themeOption}>
+            <input
+              type="radio"
+              name="theme"
+              value={option.mode}
+              checked={mode === option.mode}
+              onChange={() => setMode(option.mode)}
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

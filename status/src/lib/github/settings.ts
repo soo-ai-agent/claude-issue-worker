@@ -9,7 +9,7 @@ const settingsQueryKeys = {
   file: ["settings-file"] as const,
 };
 
-export interface SettingsFile {
+interface SettingsFile {
   text: string;
   values: Record<string, string>;
 }

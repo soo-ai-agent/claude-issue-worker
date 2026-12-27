@@ -41,9 +41,9 @@ export function Section({
           <Heading id={titleId} className={hideTitle ? "sr-only" : styles.title}>
             {title}
           </Heading>
-          {description === undefined ? null : <p className={styles.description}>{description}</p>}
+          {description !== undefined && <p className={styles.description}>{description}</p>}
         </div>
-        {actions === undefined ? null : <div className={styles.actions}>{actions}</div>}
+        {actions !== undefined && <div className={styles.actions}>{actions}</div>}
       </header>
       {children}
     </section>

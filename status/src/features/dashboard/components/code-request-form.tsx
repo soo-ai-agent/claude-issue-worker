@@ -26,7 +26,7 @@ import { hasClaudeLabel } from "@/utils/claude-label";
 import { getRangeLabel, type LineRange } from "@/utils/line-range";
 import styles from "./code-request-form.module.css";
 
-// 엔진(dispatch/github.py)은 마지막 착수 뒤의 사람 코멘트를 20개까지만 일꾼에게 넘긴다.
+// 엔진(dispatch/conversation.py)은 마지막 착수 뒤의 사람 코멘트를 20개까지만 일꾼에게 넘긴다.
 const PENDING_REQUESTS_MAX = 20;
 
 // 칸이 열릴 때 초점을 받을 곳. 글 칸, 윗줄까지 넓히기 버튼, 아랫줄까지 넓히기 버튼

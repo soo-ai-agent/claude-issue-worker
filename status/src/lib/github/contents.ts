@@ -1,3 +1,4 @@
+// 저장소의 파일과 폴더를 읽고 쓴다
 import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
 import { REPOSITORY } from "@/config/dashboard";
@@ -6,10 +7,11 @@ import type { ContentEntry, FileContent } from "@/types/github";
 
 export interface TextFile {
   text: string;
+  // 파일 내용의 번호. 저장할 때 함께 보내면, 그 사이 남이 고친 파일을 덮지 않고 거절한다
   sha: string;
 }
 
-export interface SavedText {
+interface SavedText {
   path: string;
   text: string;
   sha: string | null;
@@ -27,6 +29,7 @@ export function getContentsPath(
   ref: string | null,
   repositoryApiUrl: string = "",
 ): string {
+  // ref 는 브랜치 이름이나 커밋 번호다. 없으면 기본 브랜치에서 읽는다
   const query = ref === null ? "" : `?ref=${encodeURIComponent(ref)}`;
   return `${repositoryApiUrl}/contents/${encodePath(path)}${query}`;
 }
@@ -35,6 +38,7 @@ export function getGitHubFileUrl(ref: string, path: string): string {
   return `https://github.com/${REPOSITORY}/blob/${encodePath(ref)}/${encodePath(path)}`;
 }
 
+// 글이 아닌 파일의 확장자. 예: logo.png
 const BINARY_PATTERN =
   /\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|gz|tar|woff2?|ttf|otf|eot|mp3|mp4|mov|webm|wasm|jar)$/i;
 
@@ -62,8 +66,11 @@ async function readTextFile(request: Promise<FileContent>): Promise<TextFile | n
   }
   // GitHub 는 1MB 를 넘는 파일의 content 를 비워 보내고, 내용은 blob 으로만 준다
   const isContentMissing = file.content === "" && file.size !== 0;
-  const { content } = isContentMissing ? await api.get<{ content: string }>(file.git_url) : file;
-  return { text: readBase64Text(content), sha: file.sha };
+  if (isContentMissing) {
+    const blob = await api.get<{ content: string }>(file.git_url);
+    return { text: readBase64Text(blob.content), sha: file.sha };
+  }
+  return { text: readBase64Text(file.content), sha: file.sha };
 }
 
 export async function fetchTextFile(
@@ -97,7 +104,8 @@ export function saveTextFile(saved: SavedText) {
   return api.put(getContentsPath(saved.path, null, saved.repositoryApiUrl), {
     message: saved.message,
     content: makeBase64Text(saved.text),
-    ...(saved.sha === null ? {} : { sha: saved.sha }),
-    ...(saved.branch === null ? {} : { branch: saved.branch }),
+    // undefined 인 값은 보내는 JSON 에서 빠진다
+    sha: saved.sha ?? undefined,
+    branch: saved.branch ?? undefined,
   });
 }

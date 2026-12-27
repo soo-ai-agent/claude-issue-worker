@@ -1,8 +1,10 @@
+// GitHub 이 준 시각을 화면에 보일 말로 바꾼다
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 
 export function countMinutesSince(time: string): number {
-  return Math.max(0, Math.floor((Date.now() - new Date(time).getTime()) / MINUTE_MS));
+  const passedMs = Date.now() - new Date(time).getTime();
+  return Math.max(0, Math.floor(passedMs / MINUTE_MS));
 }
 
 export function getDayText(time: string): string {
@@ -29,12 +31,12 @@ function getHourMinute(date: Date): string {
   return `${makeTwoDigits(date.getHours())}:${makeTwoDigits(date.getMinutes())}`;
 }
 
+// 오늘이면 시각만, 올해면 날짜와 시각을, 더 예전이면 해와 날짜를 적는다
 export function getShortTimeText(time: string, now: Date = new Date()): string {
   const date = new Date(time);
   const clock = getHourMinute(date);
   const isThisYear = date.getFullYear() === now.getFullYear();
-  const isToday =
-    isThisYear && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
+  const isToday = date.toDateString() === now.toDateString();
   if (isToday) {
     return clock;
   }
@@ -66,5 +68,8 @@ export function getDaysLeftText(days: number): string {
   if (days === 0) {
     return "오늘 마감";
   }
-  return days > 0 ? `D-${days}` : `${-days}일 지남`;
+  if (days > 0) {
+    return `D-${days}`;
+  }
+  return `${-days}일 지남`;
 }

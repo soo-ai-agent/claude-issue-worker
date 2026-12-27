@@ -1,7 +1,7 @@
 // 테스터가 낸 import 표(누가 누구를 가져다 쓰는지)를 읽는다. 모양이 하나라도 다르면 통째로 버린다
 import type { ImportGraph } from "@/features/impact/types";
 
-// 아래 한도는 엔진(shared/impact.js)과 같아야 두 결과가 어긋나지 않는다
+// 아래 한도는 엔진(shared/impact 의 graph.js, files.js)과 같아야 두 결과가 어긋나지 않는다
 const MAX_FILES = 20000;
 const MAX_PATH_LENGTH = 200;
 const SHA = /^[0-9a-f]{40}$/;

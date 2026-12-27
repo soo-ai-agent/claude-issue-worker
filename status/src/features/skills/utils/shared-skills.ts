@@ -55,7 +55,7 @@ export function isSkillName(value: string): boolean {
   return SKILL_NAME_PATTERN.test(value);
 }
 
-// 엔진(shared/lib.sh)의 그룹 이름 규칙과 같아야 한다
+// 엔진(shared/skills.sh)의 그룹 이름 규칙과 같아야 한다
 export function isSkillPathPart(value: string): boolean {
   return /^[A-Za-z0-9_.-]+$/.test(value) && value !== "." && value !== "..";
 }

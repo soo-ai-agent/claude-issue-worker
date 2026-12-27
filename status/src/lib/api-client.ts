@@ -1,3 +1,4 @@
+// GitHub API 에 요청을 보내는 하나뿐인 창구. 실패하면 ApiError 를 던진다
 import { ApiError } from "@/lib/api-error";
 import { REPOSITORY } from "@/config/dashboard";
 import { loadToken } from "@/lib/token";
@@ -23,28 +24,35 @@ const BASIC_OPTIONS: SendOptions = {
   cache: "no-store",
 };
 
-function readReason(response: Response): Promise<string> {
-  return response.json().then(
-    (body) => body.message ?? "",
-    () => "",
-  );
+// GitHub 이 거절한 까닭. 응답이 JSON 이 아니면 까닭을 모른다
+async function readReason(response: Response): Promise<string> {
+  let body;
+  try {
+    body = await response.json();
+  } catch {
+    return "";
+  }
+  return body.message ?? "";
 }
 
 async function send(method: string, path: string, options: SendOptions): Promise<Response> {
-  const request: RequestInit = {
-    method,
-    headers: {
-      Authorization: `Bearer ${loadToken()}`,
-      Accept: options.accept,
-      ...(options.body === null ? {} : { "Content-Type": "application/json" }),
-    },
-    cache: options.cache,
-    body: options.body,
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${loadToken()}`,
+    Accept: options.accept,
   };
+  if (options.body !== null) {
+    headers["Content-Type"] = "application/json";
+  }
   let response: Response;
   try {
-    response = await fetch(getApiUrl(path), request);
+    response = await fetch(getApiUrl(path), {
+      method,
+      headers,
+      cache: options.cache,
+      body: options.body,
+    });
   } catch {
+    // 네트워크가 끊기면 응답이 없으므로 상태를 0 으로 적는다
     throw new ApiError(0, method, path);
   }
   if (!response.ok) {

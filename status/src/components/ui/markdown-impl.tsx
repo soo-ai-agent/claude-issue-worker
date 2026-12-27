@@ -1,3 +1,4 @@
+// 마크다운을 실제로 그리는 곳. 남이 쓴 글도 그리므로 위험한 HTML 을 거른다
 import MDEditor from "@uiw/react-md-editor/nohighlight";
 import type { ComponentProps, MouseEvent } from "react";
 import rehypeRaw from "rehype-raw";
@@ -6,13 +7,7 @@ import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from "r
 import { rehypeDiffLines } from "@/utils/diff-lines";
 import { findImageUrl, findLinkUrl } from "@/utils/link-target";
 import styles from "./markdown.module.css";
-
 import type { MarkdownEditorProps, MarkdownViewProps } from "./markdown";
-
-type PreviewOptions = Pick<
-  ComponentProps<typeof MDEditor.Markdown>,
-  "pluginsFilter" | "urlTransform"
->;
 
 const ALLOWED_HTML: SanitizeSchema = {
   ...defaultSchema,
@@ -26,35 +21,30 @@ const ALLOWED_HTML: SanitizeSchema = {
   },
 };
 
-function getSafeUrl(url: string, key: string): string | undefined {
-  if (key === "src") {
+type PreviewOptions = Pick<
+  ComponentProps<typeof MDEditor.Markdown>,
+  "pluginsFilter" | "urlTransform"
+>;
+
+const SAFE_PREVIEW: PreviewOptions = {
+  pluginsFilter: (type, plugins) => {
+    if (type !== "rehype") {
+      return plugins;
+    }
+    // 믿을 수 없는 HTML 을 먼저 거르고 나머지를 달아야, 공격은 막고 뒤에서 붙인 것은 지워지지 않는다
+    return [rehypeRaw, [rehypeSanitize, ALLOWED_HTML], rehypeDiffLines, ...plugins];
+  },
+  urlTransform: getSafeUrl,
+};
+
+function getSafeUrl(url: string, attribute: string): string | undefined {
+  if (attribute === "src") {
     return findImageUrl(url) ?? undefined;
   }
   if (url.startsWith("#")) {
     return url;
   }
   return findLinkUrl(url) ?? undefined;
-}
-
-// 믿을 수 없는 HTML 을 먼저 거르고 나머지를 달아야, 공격은 막고 뒤에서 붙인 것은 지워지지 않는다
-const SAFE_PREVIEW: PreviewOptions = {
-  pluginsFilter: (type, plugins) =>
-    type === "rehype"
-      ? [rehypeRaw, [rehypeSanitize, ALLOWED_HTML], rehypeDiffLines, ...plugins]
-      : plugins,
-  urlTransform: getSafeUrl,
-};
-
-function openLink(event: MouseEvent<HTMLElement>) {
-  const href = (event.target as Element).closest("a")?.getAttribute("href");
-  if (href === null || href === undefined) {
-    return;
-  }
-  event.preventDefault();
-  const target = findLinkUrl(href);
-  if (target !== null) {
-    window.open(target, "_blank", "noopener,noreferrer");
-  }
 }
 
 export function MarkdownViewImpl({ text, compact, inline }: MarkdownViewProps) {
@@ -71,18 +61,19 @@ export function MarkdownViewImpl({ text, compact, inline }: MarkdownViewProps) {
 }
 
 export default function MarkdownEditorImpl(props: MarkdownEditorProps) {
+  // 편집기의 미리 보기 칸에서 누른 링크만 새 탭으로 연다
+  function openPreviewLink(event: MouseEvent<HTMLElement>) {
+    const isInPreview = (event.target as Element).closest(".w-md-editor-preview") !== null;
+    if (isInPreview) {
+      openLink(event);
+    }
+  }
+
   return (
-    <div
-      className={styles.editor}
-      onClickCapture={(event) => {
-        if ((event.target as Element).closest(".w-md-editor-preview") !== null) {
-          openLink(event);
-        }
-      }}
-    >
+    <div className={styles.editor} onClickCapture={openPreviewLink}>
       <MDEditor
         value={props.value}
-        onChange={(value?) => props.onChange(value ?? "")}
+        onChange={(value) => props.onChange(value ?? "")}
         preview={props.preview ?? "edit"}
         height={props.height ?? 320}
         visibleDragbar={false}
@@ -97,4 +88,16 @@ export default function MarkdownEditorImpl(props: MarkdownEditorProps) {
       />
     </div>
   );
+}
+
+function openLink(event: MouseEvent<HTMLElement>) {
+  const href = (event.target as Element).closest("a")?.getAttribute("href");
+  if (href === null || href === undefined) {
+    return;
+  }
+  event.preventDefault();
+  const url = findLinkUrl(href);
+  if (url !== null) {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
 }
