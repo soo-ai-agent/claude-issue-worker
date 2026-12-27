@@ -1,18 +1,10 @@
-import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
+// 이슈 화면의 탭. 위에는 탭 묶음을, 아래에는 고른 묶음에 든 탭을 그린다
+import { SubMenu } from "@/components/layouts/sub-menu";
 import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 
-interface IssueTab {
-  name: string;
-  label: string;
-}
-
-interface TabGroup {
-  label: string;
-  tabs: IssueTab[];
-}
-
-const TAB_GROUPS: TabGroup[] = [
+// name 은 주소에 쓰는 이름이다. 예: /issues/31/overview
+const TAB_GROUPS = [
   { label: "개요", tabs: [{ name: "overview", label: "개요" }] },
   {
     label: "내용",
@@ -44,18 +36,15 @@ const TAB_GROUPS: TabGroup[] = [
   { label: "타임라인", tabs: [{ name: "timeline", label: "타임라인" }] },
 ];
 
-function findTabGroup(tabName: string | undefined): TabGroup | null {
-  return TAB_GROUPS.find((group) => group.tabs.some((tab) => tab.name === tabName)) ?? null;
-}
-
 export function IssueTabs({ issueNumber, tab }: { issueNumber: number; tab: string | undefined }) {
-  const activeGroup = findTabGroup(tab);
-  const groupItems = TAB_GROUPS.map((group): SubMenuItem => ({
+  const openGroup = TAB_GROUPS.find((group) => group.tabs.some((item) => item.name === tab));
+  const groupItems = TAB_GROUPS.map((group) => ({
+    // 묶음을 누르면 그 묶음의 첫 탭이 열린다
     to: getIssuePath(issueNumber, group.tabs[0].name),
     label: group.label,
-    isActive: () => group === activeGroup,
+    isActive: () => group === openGroup,
   }));
-  const tabItems = (activeGroup?.tabs ?? []).map((item): SubMenuItem => ({
+  const tabItems = (openGroup?.tabs ?? []).map((item) => ({
     to: getIssuePath(issueNumber, item.name),
     label: item.label,
     isActive: () => item.name === tab,
@@ -63,9 +52,9 @@ export function IssueTabs({ issueNumber, tab }: { issueNumber: number; tab: stri
   return (
     <div className={styles.tabs}>
       <SubMenu items={groupItems} label="이슈 메뉴" />
-      {tabItems.length > 1 ? (
-        <SubMenu items={tabItems} label={`${activeGroup?.label} 하위 탭`} level={2} />
-      ) : null}
+      {openGroup !== undefined && tabItems.length > 1 && (
+        <SubMenu items={tabItems} label={`${openGroup.label} 하위 탭`} level={2} />
+      )}
     </div>
   );
 }

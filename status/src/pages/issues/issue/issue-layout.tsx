@@ -1,23 +1,180 @@
-import type { ReactNode } from "react";
-import { Outlet, useLocation, useParams } from "react-router-dom";
+// 이슈 화면의 틀. 제목, 지금 상태, 탭, 오른쪽 정보 칸을 그리고 가운데에 고른 탭을 넣는다
+import { useQuery } from "@tanstack/react-query";
+import { Link, Outlet, useLocation, useParams } from "react-router-dom";
 
-import { IssueFrame } from "@/features/dashboard/components/issue/issue-frame";
+import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { QueryLoading } from "@/components/query/query-loading";
+import { RefetchFailure } from "@/components/query/refetch-failure";
+import { DueDate } from "@/components/ui/due-date";
+import { Icon, IconName } from "@/components/ui/icon";
+import { NoValue } from "@/components/ui/no-value";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { getIssuePath, ISSUES_PATH } from "@/config/paths";
+import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
+import { PersonTodo } from "@/features/dashboard/components/person-todo";
+import { Stage, type StageState } from "@/features/dashboard/types";
+import {
+  findGuideWithReason,
+  PERSON_ACTION_TEXT,
+  PersonAction,
+} from "@/features/dashboard/utils/person";
+import { getDetailStage, makeStageSentence, STAGE_TEXT } from "@/features/dashboard/utils/stage";
+import { getStageTone } from "@/features/dashboard/utils/status-tone";
+import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import { RunChecks } from "@/features/editor/components/run-checks";
-
-function renderRerunChecks(pullRequestNumber: number, label: string): ReactNode {
-  return <RunChecks pr={pullRequestNumber} label={label} />;
-}
+import { issueDetailOptions } from "@/lib/github/issue";
+import { IssueTabs } from "@/pages/issues/issue/issue-tabs";
+import type { PullRequest } from "@/types/github";
+import type { IssueDetail } from "@/types/shared";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 export function IssueLayout() {
-  const params = useParams();
+  const issueNumber = Number(useParams().issueNumber);
+  // 예: /issues/31/commits/6c93fac 에서 "commits"
   const tab = useLocation().pathname.split("/")[3];
+  const detailQuery = useQuery(issueDetailOptions(issueNumber));
+  if (detailQuery.isPending) {
+    return <QueryLoading />;
+  }
+  if (detailQuery.isLoadingError) {
+    return <QueryErrorNotice error={detailQuery.error} />;
+  }
+  const detail = detailQuery.data;
+  // 커밋 탭은 코드가 넓어 오른쪽 정보 칸을 빼고 넓게 쓴다
+  const isCommitTab = tab === "commits";
   return (
-    <IssueFrame
-      issueNumber={Number(params.issueNumber)}
-      tab={tab}
-      renderRerunChecks={renderRerunChecks}
-    >
-      <Outlet />
-    </IssueFrame>
+    <>
+      <div className={styles.titleRow}>
+        <Link className={styles.back} to={ISSUES_PATH} aria-label="이슈 목록으로">
+          <Icon name={IconName.ARROW_LEFT} />
+        </Link>
+        <h2>
+          <a href={detail.issue.html_url}>#{detail.issue.number}</a>{" "}
+          <span className="data">{detail.issue.title}</span>
+        </h2>
+      </div>
+      <IssueStatus detail={detail} tab={tab} />
+      <IssueTabs issueNumber={issueNumber} tab={tab} />
+      <RefetchFailure isRefetchError={detailQuery.isRefetchError} />
+      <div className={styles.columns} data-wide={isCommitTab ? "" : undefined}>
+        <div className={styles.main}>
+          <Outlet />
+        </div>
+        {!isCommitTab && <IssueFacts detail={detail} isPullRequestTab={tab === "pr"} />}
+      </div>
+    </>
+  );
+}
+
+// 지금 상태를 한 줄로 보여 준다. 사람이 할 일이 있으면 개요 탭에서만 할 일까지 펼친다
+function IssueStatus({ detail, tab }: { detail: IssueDetail; tab: string | undefined }) {
+  const { issue, pullRequest } = detail;
+  const state = getDetailStage(detail);
+  const personTodo = findGuideWithReason(state, mergeAllComments(detail));
+  const badge = <StatusBadge tone={getStageTone(state)} label={STAGE_TEXT[state.stage]} />;
+  if (personTodo === null) {
+    return (
+      <p className={styles.verdict}>
+        {badge}
+        <span>{getStatusSentence(state, pullRequest)}</span>
+      </p>
+    );
+  }
+  if (tab !== "overview") {
+    return (
+      <p className={styles.verdict}>
+        {badge}
+        <span>{personTodo.guide.whatHappened}</span>
+        <Link to={getIssuePath(issue.number, "overview")}>할 일 보기</Link>
+      </p>
+    );
+  }
+  const canRerunChecks =
+    pullRequest !== null &&
+    pullRequest.state === "open" &&
+    personTodo.guide.actions.includes(PersonAction.RERUN);
+  return (
+    <section className={styles.person} aria-label="사람이 할 일">
+      <PersonTodo
+        guide={personTodo.guide}
+        issueNumber={issue.number}
+        head={badge}
+        reason={personTodo.reason}
+        reasonComment={personTodo.reasonComment}
+      >
+        {canRerunChecks ? (
+          <RunChecks pr={pullRequest.number} label={PERSON_ACTION_TEXT[PersonAction.RERUN]} />
+        ) : null}
+      </PersonTodo>
+    </section>
+  );
+}
+
+function getStatusSentence(state: StageState, pullRequest: PullRequest | null): string {
+  if (state.stage !== Stage.CLOSED || pullRequest === null) {
+    return makeStageSentence(state);
+  }
+  return pullRequest.merged_at === null
+    ? `PR #${pullRequest.number} 은 병합되지 않았어요`
+    : `PR #${pullRequest.number} 병합됨`;
+}
+
+// 오른쪽 정보 칸
+function IssueFacts({
+  detail,
+  isPullRequestTab,
+}: {
+  detail: IssueDetail;
+  isPullRequestTab: boolean;
+}) {
+  const { issue, pullRequest, commits } = detail;
+  // PR 탭은 가운데에서 PR 을 자세히 보여 주므로 여기서는 뺀다
+  const isPullRequestShown = !isPullRequestTab || pullRequest === null;
+  return (
+    <aside className={styles.side}>
+      <dl className={styles.facts}>
+        {isPullRequestShown && (
+          <>
+            <dt>PR</dt>
+            <dd>
+              {pullRequest === null ? (
+                <NoValue />
+              ) : (
+                <a href={pullRequest.html_url} title={pullRequest.title}>
+                  #{pullRequest.number}
+                </a>
+              )}
+            </dd>
+          </>
+        )}
+        <dt>마감</dt>
+        <dd>
+          <DueDate milestone={issue.milestone} isOpen={issue.state === "open"} />
+        </dd>
+        <dt>라벨</dt>
+        <dd>
+          {issue.labels.length === 0 && <NoValue />}
+          {issue.labels.map((label) => (
+            <span key={label.name} className={styles.label}>
+              {label.name}
+            </span>
+          ))}
+        </dd>
+        <dt>커밋</dt>
+        <dd>{commits.length}개</dd>
+        <dt>만든 때</dt>
+        <dd>
+          <time dateTime={issue.created_at} title={getFullTimeText(issue.created_at)}>
+            {getShortTimeText(issue.created_at)}
+          </time>
+        </dd>
+        <dt>바뀐 때</dt>
+        <dd>
+          <time dateTime={issue.updated_at} title={getFullTimeText(issue.updated_at)}>
+            {getShortTimeText(issue.updated_at)}
+          </time>
+        </dd>
+      </dl>
+    </aside>
   );
 }

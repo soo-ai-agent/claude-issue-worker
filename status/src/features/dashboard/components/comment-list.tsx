@@ -5,7 +5,7 @@ import { CommentCard } from "@/features/dashboard/components/comment-card";
 import styles from "./comment-list.module.css";
 import type { Comment } from "@/types/github";
 
-export interface CommentListProps {
+interface CommentListProps {
   comments: Comment[];
   emptyTitle: string;
   emptyDescription?: ReactNode;

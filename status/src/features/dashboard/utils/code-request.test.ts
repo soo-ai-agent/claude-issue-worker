@@ -3,13 +3,11 @@ import { expect, test } from "vitest";
 import {
   buildCodeRequest,
   CODE_REQUEST_TITLE,
-  getCodeInRange,
   getSentCodeRequests,
   makeShortCode,
   parseCodeRequest,
-  getPickedRange,
-  readPatchRows,
 } from "./code-request";
+import { getCodeInRange, getPickedRange, readPatchRows } from "./code-rows";
 import type { Comment } from "@/types/github";
 
 const PATCH = [

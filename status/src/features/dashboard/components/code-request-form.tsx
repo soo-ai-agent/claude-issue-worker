@@ -1,29 +1,38 @@
-import { type FormEvent, type KeyboardEvent, useId } from "react";
+// 고른 코드를 어떻게 고칠지 적어 Claude 에게 보내는 칸. 이슈에 코멘트로 남긴다
+import {
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+} from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { getIssueBranch } from "@/config/dashboard";
-import { NEW_ISSUE_PATH, getFilesPath, getIssuePath } from "@/config/paths";
-import {
-  type FormFocus,
-  useCodeRequestFocus,
-} from "@/features/dashboard/hooks/use-code-request-focus";
+import { EngineLabel } from "@/config/engine";
+import { getFilesPath, getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
 import {
-  REQUEST_TEXT_MAX,
   buildCodeRequest,
+  getSentCodeRequests,
   makeShortCode,
+  REQUEST_TEXT_MAX,
 } from "@/features/dashboard/utils/code-request";
-import {
-  getTextAfterRequest,
-  findCodeRequestBlock,
-} from "@/features/dashboard/utils/code-request-status";
-import { type LineRange, getRangeLabel } from "@/utils/line-range";
-import styles from "./code-request-form.module.css";
 import type { IssueDetail } from "@/types/shared";
+import { hasClaudeLabel } from "@/utils/claude-label";
+import { getRangeLabel, type LineRange } from "@/utils/line-range";
+import styles from "./code-request-form.module.css";
 
-export interface CodeRequestFormProps {
+// 엔진(dispatch/github.py)은 마지막 착수 뒤의 사람 코멘트를 20개까지만 일꾼에게 넘긴다.
+const PENDING_REQUESTS_MAX = 20;
+
+// 칸이 열릴 때 초점을 받을 곳. 글 칸, 윗줄까지 넓히기 버튼, 아랫줄까지 넓히기 버튼
+export type FormFocus = "field" | "up" | "down";
+
+interface CodeRequestFormProps {
   detail: IssueDetail;
   path: string;
   range: LineRange;
@@ -32,6 +41,7 @@ export interface CodeRequestFormProps {
   text: string;
   onTextChange: (text: string) => void;
   focus: FormFocus;
+  // 더 넓힐 수 없으면 null
   onGrowUp: (() => void) | null;
   onGrowDown: (() => void) | null;
   onClose: () => void;
@@ -52,12 +62,37 @@ export function CodeRequestForm({
 }: CodeRequestFormProps) {
   const issueNumber = detail.issue.number;
   const creation = useCreateComment(issueNumber);
-  const fieldId = useId();
-  const { noticeRef, fieldRef, upRef, downRef } = useCodeRequestFocus(focus, creation.isSuccess);
+  const isSent = creation.isSuccess;
+  const blockReason = findBlockReason(detail);
   const shortCode = makeShortCode(lines);
-  const blockReason = findCodeRequestBlock(detail);
+  const fieldId = useId();
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const noticeRef = useRef<HTMLParagraphElement>(null);
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const upRef = useRef<HTMLButtonElement>(null);
+  const downRef = useRef<HTMLButtonElement>(null);
+  const firstFocusRef = useRef(focus);
+
+  // 칸이 열릴 때와 요청을 보낸 뒤에만 초점을 옮긴다. 안내 글이 떠 있으면 안내 글이 먼저다
+  useEffect(() => {
+    let growButton: HTMLButtonElement | null = null;
+    if (firstFocusRef.current === "up") {
+      growButton = upRef.current;
+    }
+    if (firstFocusRef.current === "down") {
+      growButton = downRef.current;
+    }
+
+    if (noticeRef.current !== null) {
+      noticeRef.current.focus();
+    } else if (growButton === null || growButton.disabled) {
+      fieldRef.current?.focus();
+    } else {
+      growButton.focus();
+    }
+  }, [isSent]);
+
+  function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     creation.mutate(
       buildCodeRequest({ path, range, baseCommit: codeVersion, codeLines: lines, text }),
@@ -65,23 +100,11 @@ export function CodeRequestForm({
     );
   }
 
-  function closeOnEscape(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape") {
-      onClose();
-    }
-  }
-
-  const closeButton = <Button onClick={onClose}>닫기</Button>;
-  if (creation.isSuccess) {
+  if (isSent) {
     return (
-      <div
-        className={styles.box}
-        role="group"
-        aria-label="코드 수정 요청"
-        onKeyDown={closeOnEscape}
-      >
+      <RequestBox onClose={onClose}>
         <p ref={noticeRef} className={styles.sent} tabIndex={-1} role="status">
-          요청을 남겼어요. {getTextAfterRequest(detail)} 고친 내용은 「커밋」 탭에 올라와요.
+          요청을 남겼어요. {getNextStepText(detail)} 고친 내용은 「커밋」 탭에 올라와요.
         </p>
         <div className={styles.actions}>
           <Link className="button" to={getFilesPath(getIssueBranch(issueNumber))} onClick={onClose}>
@@ -90,36 +113,31 @@ export function CodeRequestForm({
           <Link className="button" to={getIssuePath(issueNumber, "overview")}>
             진행 상황 보기
           </Link>
-          {closeButton}
+          <Button onClick={onClose}>닫기</Button>
         </div>
-      </div>
+      </RequestBox>
     );
   }
-  if (blockReason !== null) {
+  if (blockReason !== undefined) {
     return (
-      <div
-        className={styles.box}
-        role="group"
-        aria-label="코드 수정 요청"
-        onKeyDown={closeOnEscape}
-      >
+      <RequestBox onClose={onClose}>
         <p ref={noticeRef} className={styles.notice} tabIndex={-1}>
           {blockReason}
         </p>
         <div className={styles.actions}>
-          {detail.issue.state === "open" ? null : (
+          {detail.issue.state !== "open" && (
             <Link className="button" to={NEW_ISSUE_PATH}>
               새 이슈 맡기기
             </Link>
           )}
-          {closeButton}
+          <Button onClick={onClose}>닫기</Button>
         </div>
-      </div>
+      </RequestBox>
     );
   }
   return (
-    <div className={styles.box} role="group" aria-label="코드 수정 요청" onKeyDown={closeOnEscape}>
-      <form className={styles.form} onSubmit={submit}>
+    <RequestBox onClose={onClose}>
+      <form className={styles.form} onSubmit={send}>
         <p className={styles.picked}>
           <span>
             <code className="data">{path}</code> 의 <strong>{getRangeLabel(range)}</strong>을
@@ -137,7 +155,7 @@ export function CodeRequestForm({
         <pre className={styles.preview} tabIndex={0} role="group" aria-label="고른 코드 미리보기">
           {shortCode.lines.join("\n")}
         </pre>
-        {shortCode.removedLineCount === 0 ? null : (
+        {shortCode.removedLineCount > 0 && (
           <p className={styles.hint}>
             고른 코드가 길어 요청에는 앞뒤만 실어요. Claude 는 파일에서 {getRangeLabel(range)}{" "}
             전체를 읽어요.
@@ -160,7 +178,7 @@ export function CodeRequestForm({
           사람의 요청만 읽어요.
         </p>
         <div className={styles.actions}>
-          {closeButton}
+          <Button onClick={onClose}>닫기</Button>
           <Button
             type="submit"
             data-variant="primary"
@@ -169,8 +187,55 @@ export function CodeRequestForm({
             {creation.isPending ? "보내는 중…" : "요청 보내기"}
           </Button>
         </div>
-        {creation.isError ? <QueryErrorNotice error={creation.error} /> : null}
+        {creation.isError && <QueryErrorNotice error={creation.error} />}
       </form>
+    </RequestBox>
+  );
+}
+
+// 요청 칸의 테두리. 안에서 Escape 를 누르면 닫힌다
+function RequestBox({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  function closeOnEscape(event: KeyboardEvent) {
+    if (event.key === "Escape") {
+      onClose();
+    }
+  }
+
+  return (
+    <div className={styles.box} role="group" aria-label="코드 수정 요청" onKeyDown={closeOnEscape}>
+      {children}
     </div>
   );
+}
+
+// 요청을 보내도 Claude 가 읽지 않을 때 그 까닭. 보낼 수 있으면 undefined
+function findBlockReason(detail: IssueDetail): string | undefined {
+  if (detail.issue.state !== "open") {
+    return "닫힌 이슈라 요청을 보내도 Claude 가 읽지 않아요.";
+  }
+  if (!hasClaudeLabel(detail.issue)) {
+    return "claude 라벨이 없는 이슈라 요청을 남겨도 Claude 가 읽지 않아요.";
+  }
+  const requests = getSentCodeRequests(detail.comments);
+  const waitingCount = requests.filter((request) => !request.hasStartAfter).length;
+  if (waitingCount >= PENDING_REQUESTS_MAX) {
+    return `Claude 가 아직 읽지 않은 요청이 ${waitingCount}개 쌓였어요. 더 쌓이면 오래된 요청이 빠질 수 있어요. Claude 가 다시 시작한 뒤에 더 보내 주세요.`;
+  }
+  return undefined;
+}
+
+// 요청을 보낸 뒤 Claude 가 언제 고치기 시작하는지
+function getNextStepText(detail: IssueDetail): string {
+  const issueLabels = detail.issue.labels.map((label) => label.name);
+  const pullRequestLabels = (detail.pullRequest?.labels ?? []).map((label) => label.name);
+  if (issueLabels.includes(EngineLabel.WORKING)) {
+    return "Claude 가 지금 하는 작업을 마친 뒤에 다시 시작해서 고쳐요.";
+  }
+  if (
+    pullRequestLabels.includes(EngineLabel.TESTING) ||
+    pullRequestLabels.includes(EngineLabel.REVIEWING)
+  ) {
+    return "Claude 가 테스트나 리뷰를 기다리지 않고 다시 시작해서 고쳐요.";
+  }
+  return "Claude 가 보통 몇 분 안에 다시 시작해서 고쳐요. 다른 일을 하거나 쉬는 중이면 그 뒤에 시작해요.";
 }

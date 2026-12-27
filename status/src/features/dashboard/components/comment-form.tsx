@@ -1,23 +1,34 @@
-import { type FormEvent, useEffect, useId, useRef } from "react";
+// 이슈에 코멘트를 남기는 칸
+import { type FormEvent, useEffect, useId, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { MarkdownEditor } from "@/components/ui/markdown";
-import { useCommentForm } from "@/features/dashboard/hooks/use-comment-form";
+import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
+import type { Issue } from "@/types/github";
 import { hasClaudeLabel } from "@/utils/claude-label";
 import styles from "./comment-form.module.css";
-import type { Issue } from "@/types/github";
 
 export function CommentForm({ issue }: { issue: Issue }) {
-  const view = useCommentForm(issue.number);
+  const [body, setBody] = useState("");
+  const creation = useCreateComment(issue.number);
   const fieldId = useId();
   const formRef = useRef<HTMLFormElement>(null);
 
+  // 「코멘트 남기기」 링크로 왔으면 이 칸이 보이게 화면을 내린다. 같은 링크를 또 눌러도 key 가 바뀌어 다시 내려간다
+  const location = useLocation();
+  const scrollRequestKey = location.state?.toComment === true ? location.key : undefined;
   useEffect(() => {
-    if (view.scrollRequestKey !== null) {
+    if (scrollRequestKey !== undefined) {
       formRef.current?.scrollIntoView({ block: "center" });
     }
-  }, [view.scrollRequestKey]);
+  }, [scrollRequestKey]);
+
+  function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    creation.mutate(body.trim(), { onSuccess: () => setBody("") });
+  }
 
   if (issue.state !== "open") {
     return (
@@ -33,14 +44,8 @@ export function CommentForm({ issue }: { issue: Issue }) {
       </p>
     );
   }
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    view.submit();
-  }
-
   return (
-    <form ref={formRef} className={styles.form} onSubmit={submit}>
+    <form ref={formRef} className={styles.form} onSubmit={send}>
       <div className={styles.field}>
         <label htmlFor={fieldId}>코멘트</label>
         <span id={`${fieldId}-hint`} className={styles.hint}>
@@ -52,15 +57,19 @@ export function CommentForm({ issue }: { issue: Issue }) {
           describedBy={`${fieldId}-hint`}
           required
           height={180}
-          value={view.body}
+          value={body}
           placeholder="예: 2번 할 일은 빼 주세요"
-          onChange={view.changeBody}
+          onChange={setBody}
         />
       </div>
-      <Button type="submit" data-variant="primary" disabled={!view.canSubmit}>
+      <Button
+        type="submit"
+        data-variant="primary"
+        disabled={creation.isPending || body.trim() === ""}
+      >
         코멘트 남기기
       </Button>
-      {view.error === null ? null : <QueryErrorNotice error={view.error} />}
+      {creation.isError && <QueryErrorNotice error={creation.error} />}
     </form>
   );
 }

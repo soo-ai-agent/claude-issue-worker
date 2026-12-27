@@ -1,10 +1,10 @@
-import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { boardOptions } from "@/lib/github/board";
 import { createComment, issueDetailOptions } from "@/lib/github/issue";
-import type { Comment } from "@/types/github";
 
-export function useCreateComment(issueNumber: number): UseMutationResult<Comment, Error, string> {
+// 이슈에 코멘트를 남기고, 남긴 뒤 이슈 목록과 그 이슈를 다시 읽는다
+export function useCreateComment(issueNumber: number) {
   const queryClient = useQueryClient();
 
   async function reloadIssue() {
@@ -13,7 +13,7 @@ export function useCreateComment(issueNumber: number): UseMutationResult<Comment
   }
 
   return useMutation({
-    mutationFn: (body: string): Promise<Comment> => createComment(issueNumber, body),
+    mutationFn: (body: string) => createComment(issueNumber, body),
     onSuccess: reloadIssue,
   });
 }

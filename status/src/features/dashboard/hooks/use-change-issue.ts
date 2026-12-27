@@ -1,16 +1,11 @@
-import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { boardOptions } from "@/lib/github/board";
 import { closeIssue, issueDetailOptions, updateIssue } from "@/lib/github/issue";
-import type { IssueChange } from "@/types/shared";
 import type { Issue } from "@/types/github";
 
-export interface ChangeIssue {
-  update: UseMutationResult<Issue, Error, IssueChange>;
-  close: UseMutationResult<Issue, Error, number>;
-}
-
-export function useChangeIssue(): ChangeIssue {
+// 이슈를 고치거나 닫고, 그 뒤에 이슈 목록과 그 이슈를 다시 읽는다
+export function useChangeIssue() {
   const queryClient = useQueryClient();
 
   async function reloadIssue(issue: Issue) {
@@ -18,13 +13,7 @@ export function useChangeIssue(): ChangeIssue {
     await queryClient.invalidateQueries({ queryKey: issueDetailOptions(issue.number).queryKey });
   }
 
-  const update = useMutation({
-    mutationFn: updateIssue,
-    onSuccess: reloadIssue,
-  });
-  const close = useMutation({
-    mutationFn: closeIssue,
-    onSuccess: reloadIssue,
-  });
+  const update = useMutation({ mutationFn: updateIssue, onSuccess: reloadIssue });
+  const close = useMutation({ mutationFn: closeIssue, onSuccess: reloadIssue });
   return { update, close };
 }
