@@ -4,8 +4,9 @@ import { useParams } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
 import { CommentList } from "@/features/dashboard/components/comment-list";
-import { isPromptComment, mergeAllComments } from "@/features/dashboard/utils/work-rounds";
+import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import { issueDetailOptions } from "@/lib/github/issue";
+import { isPromptComment } from "@/utils/comment-kind";
 
 export function IssuePromptRoute() {
   const issueNumber = Number(useParams().issueNumber);

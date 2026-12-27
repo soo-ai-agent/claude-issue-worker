@@ -3,12 +3,31 @@ import { PageHeader } from "@/components/layouts/page-header";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { type Handoff, LABEL_INFOS, ROLES, type Role } from "@/config/engine";
+import {
+  EngineLabel,
+  type Handoff,
+  LABEL_INFOS,
+  ROLES,
+  type Role,
+  type RoleKey,
+} from "@/config/engine";
 import styles from "@/features/dashboard/components/how/how.module.css";
-import { TONE_BY_LABEL } from "@/features/dashboard/utils/label-tone";
-import { getRoleName } from "@/features/dashboard/utils/role-name";
+import { StatusTone } from "@/types/shared";
 
 const FLOW_STEPS = ["착수", "일꾼", "테스터", "리뷰어", "지켜보기", "병합(사람 또는 자동)"];
+
+const TONE_BY_LABEL: Record<EngineLabel, StatusTone> = {
+  [EngineLabel.CLAUDE]: StatusTone.IDLE,
+  [EngineLabel.SENT]: StatusTone.IDLE,
+  [EngineLabel.WORKING]: StatusTone.IDLE,
+  [EngineLabel.LIMIT]: StatusTone.WAITING,
+  [EngineLabel.TESTING]: StatusTone.IDLE,
+  [EngineLabel.REVIEWING]: StatusTone.IDLE,
+  [EngineLabel.FIXING]: StatusTone.WAITING,
+  [EngineLabel.CI]: StatusTone.IDLE,
+  [EngineLabel.PASSED]: StatusTone.OK,
+  [EngineLabel.HALTED]: StatusTone.FAILED,
+};
 
 export function HowRoute() {
   return (
@@ -133,4 +152,10 @@ function TextWithCode({ text }: { text: string }) {
   // 백틱으로 자르면 짝수 번째는 바깥 글이고 홀수 번째는 감싼 글이다
   const parts = text.split("`");
   return parts.map((part, index) => (index % 2 === 1 ? <code key={index}>{part}</code> : part));
+}
+
+// 다음 역할이 없으면(null) 사람이 이어받는다
+function getRoleName(key: RoleKey | null): string {
+  const role = ROLES.find((item) => item.key === key);
+  return role?.name ?? "사람";
 }

@@ -6,9 +6,6 @@ import { type PersonReason, findPersonReason } from "@/features/dashboard/utils/
 import type { Comment } from "@/types/github";
 import { CommentStart, isStopComment } from "@/utils/comment-kind";
 
-// 이 이름으로 가져다 쓰는 화면이 있어 함께 내보낸다.
-export const RESULT_START = CommentStart.WORK_REPORT;
-
 // ── 안내의 모양 ─────────────────────────────────────
 
 // 사람이 누를 버튼

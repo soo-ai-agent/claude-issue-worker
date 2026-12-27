@@ -10,17 +10,17 @@ import styles from "@/features/dashboard/components/issue/issue-overview.module.
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
 import { StageFlow } from "@/features/dashboard/components/stage-flow";
 import type { StageState } from "@/features/dashboard/types";
-import { findPersonGuide, RESULT_START } from "@/features/dashboard/utils/person";
+import { findPersonGuide } from "@/features/dashboard/utils/person";
 import { findUnfinishedRun, getDetailStage } from "@/features/dashboard/utils/stage";
 import {
   countRoundsByStage,
   findRunActivity,
-  isStopComment,
   mergeAllComments,
 } from "@/features/dashboard/utils/work-rounds";
 import { issueDetailOptions } from "@/lib/github/issue";
 import type { Comment } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
+import { isStopComment, CommentStart } from "@/utils/comment-kind";
 
 const CODE_SECTION_START = "\n## 바뀐 코드\n";
 
@@ -35,7 +35,9 @@ export function IssueOverviewRoute() {
     return null;
   }
   const comments = mergeAllComments(detail);
-  const lastResult = comments.findLast((comment) => comment.body.startsWith(RESULT_START));
+  const lastResult = comments.findLast((comment) =>
+    comment.body.startsWith(CommentStart.WORK_REPORT),
+  );
   return (
     <>
       <ProgressSection detail={detail} comments={comments} lastResult={lastResult} />

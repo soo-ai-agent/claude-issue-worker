@@ -38,13 +38,6 @@ import {
   isTestComment,
 } from "@/utils/comment-kind";
 
-// 카드의 모양을 이 파일에서 가져다 쓰는 화면이 있어 함께 내보낸다.
-export {
-  RELAY_STATUS_TEXT,
-  type RelayCard,
-  RelayStatus,
-} from "@/features/dashboard/utils/relay-card";
-
 // 회차: 일꾼이 만들거나 고친 것을 테스터, 리뷰어, CI 가 한 번씩 보는 묶음
 export interface RelayRound {
   round: number;

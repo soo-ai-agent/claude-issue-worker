@@ -7,13 +7,10 @@ import { Section } from "@/components/ui/section";
 import { CommentCard } from "@/features/dashboard/components/comment-card";
 import styles from "@/features/dashboard/components/issue/issue-activity.module.css";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
-import {
-  isActivityComment,
-  isStopComment,
-  mergeAllComments,
-} from "@/features/dashboard/utils/work-rounds";
+import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import { issueDetailOptions } from "@/lib/github/issue";
 import type { Comment } from "@/types/github";
+import { isActivityComment, isStopComment } from "@/utils/comment-kind";
 
 // 예: "📡 일꾼 활동이에요." 에서 "일꾼"
 const ACTIVITY_ROLE = /^📡\s*(\S+)\s*활동/;

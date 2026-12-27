@@ -5,9 +5,9 @@ import { useParams } from "react-router-dom";
 import { Section } from "@/components/ui/section";
 import { CommentForm } from "@/features/dashboard/components/comment-form";
 import { CommentList } from "@/features/dashboard/components/comment-list";
-import { isPlanComment } from "@/features/dashboard/utils/work-rounds";
 import { issueDetailOptions } from "@/lib/github/issue";
 import type { Comment } from "@/types/github";
+import { isPlanComment } from "@/utils/comment-kind";
 
 const SPEC_START = "📋";
 

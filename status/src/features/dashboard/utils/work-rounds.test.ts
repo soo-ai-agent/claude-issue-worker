@@ -6,7 +6,6 @@ import {
   findActivityMark,
   findRunActivity,
   countRoundsByStage,
-  removeFenceLines,
   makeWorkRounds,
 } from "./work-rounds";
 import { Stage, TaskState } from "@/features/dashboard/types";
@@ -136,10 +135,6 @@ test("Eval 보고는 테스트 회차로 세지 않는다", () => {
     createComment("## 🧪 Eval — my-skill", "2026-01-01T02:00:00Z"),
   ];
   expect(countRoundsByStage(comments)[Stage.TEST]).toBe(1);
-});
-
-test("활동 코멘트의 펜스 줄을 걷어 낸다", () => {
-  expect(removeFenceLines("📡 활동\n````text\n── 계획\n````\n")).toBe("📡 활동\n── 계획\n");
 });
 
 test("활동 코멘트에서 첫 줄과 펜스를 빼고 기록 줄만 읽는다", () => {

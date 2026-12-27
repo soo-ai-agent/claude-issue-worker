@@ -22,14 +22,11 @@ import {
   getIssueTestRuns,
   getPullRequestNumbers,
 } from "@/features/dashboard/utils/stage";
-import {
-  countDoneTasks,
-  isPlanComment,
-  makeWorkRounds,
-} from "@/features/dashboard/utils/work-rounds";
+import { countDoneTasks, makeWorkRounds } from "@/features/dashboard/utils/work-rounds";
 import { issueDetailOptions } from "@/lib/github/issue";
 import type { Commit } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
+import { isPlanComment } from "@/utils/comment-kind";
 
 const TASK_STATE_TEXT: Record<TaskState, string> = {
   [TaskState.DONE]: "끝남",

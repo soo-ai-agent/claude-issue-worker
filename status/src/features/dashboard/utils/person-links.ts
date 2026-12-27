@@ -1,12 +1,16 @@
 // 사람이 할 일의 버튼을 어디로 가는 링크로 그릴지 정한다.
 import { getIssuePath } from "@/config/paths";
-import type { ToCommentState } from "@/features/dashboard/types";
 import {
   PERSON_ACTION_TEXT,
   PersonAction,
   findPersonActionPath,
 } from "@/features/dashboard/utils/person";
 import type { Comment } from "@/types/github";
+
+// 옮겨 간 화면에게 「코멘트 칸으로 가라」고 알리는 표시
+interface ToCommentState {
+  toComment: true;
+}
 
 export interface PersonLink {
   label: string;

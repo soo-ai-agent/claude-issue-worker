@@ -4,8 +4,8 @@ import { useParams } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
 import { CommentList } from "@/features/dashboard/components/comment-list";
-import { isReviewComment } from "@/features/dashboard/utils/work-rounds";
 import { issueDetailOptions } from "@/lib/github/issue";
+import { isReviewComment } from "@/utils/comment-kind";
 
 export function IssueReviewRoute() {
   const issueNumber = Number(useParams().issueNumber);

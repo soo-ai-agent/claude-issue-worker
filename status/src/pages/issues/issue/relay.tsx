@@ -7,14 +7,12 @@ import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getLogPath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-relay.module.css";
+import { findCardRun, makeRelayRounds, makeRelaySource } from "@/features/dashboard/utils/relay";
 import {
-  findCardRun,
-  makeRelayRounds,
-  makeRelaySource,
   RELAY_STATUS_TEXT,
   type RelayCard,
   RelayStatus,
-} from "@/features/dashboard/utils/relay";
+} from "@/features/dashboard/utils/relay-card";
 import { MODULE_TEXT } from "@/features/dashboard/utils/stage";
 import { makeLatestLogMap, readRunId } from "@/features/logs/utils/logs";
 import { issueDetailOptions } from "@/lib/github/issue";

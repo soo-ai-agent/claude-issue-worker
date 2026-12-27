@@ -68,11 +68,6 @@ export interface PersonTodoItem {
 
 // ── 이슈 화면: 할 일과 커밋 ────────────────────
 
-// 링크로 옮겨 갈 때 「코멘트 칸으로 가라」고 알리는 표시
-export interface ToCommentState {
-  toComment: true;
-}
-
 // 일꾼의 커밋 한 묶음. 테스트나 리뷰가 실패할 때마다 다음 묶음이 시작된다
 export interface WorkRound {
   round: number;

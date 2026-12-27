@@ -1,6 +1,13 @@
-import { PersonIssueHead } from "@/features/dashboard/components/person-issue-head";
+// 사람이 할 일 목록의 한 줄. 어느 이슈인지와 할 일을 함께 보여 준다
+import { Link } from "react-router-dom";
+
+import { StatusBadge } from "@/components/ui/status-badge";
+import { getIssuePath } from "@/config/paths";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
-import type { PersonTodoItem } from "@/features/dashboard/types";
+import { PersonCause, type PersonTodoItem } from "@/features/dashboard/types";
+import type { PersonGuide } from "@/features/dashboard/utils/person";
+import type { Issue } from "@/types/github";
+import { StatusTone } from "@/types/shared";
 
 export function PersonTodoListItem({ item }: { item: PersonTodoItem }) {
   return (
@@ -10,5 +17,20 @@ export function PersonTodoListItem({ item }: { item: PersonTodoItem }) {
       reason={item.person.reason}
       head={<PersonIssueHead issue={item.card.issue} guide={item.person.guide} />}
     />
+  );
+}
+
+function PersonIssueHead({ issue, guide }: { issue: Issue; guide: PersonGuide }) {
+  const isMerge = guide.cause === PersonCause.MERGE;
+  return (
+    <>
+      <StatusBadge
+        tone={isMerge ? StatusTone.WAITING : StatusTone.FAILED}
+        label={isMerge ? "병합" : "확인"}
+      />
+      <Link to={getIssuePath(issue.number, "overview")}>
+        #{issue.number} <span className="data">{issue.title}</span>
+      </Link>
+    </>
   );
 }

@@ -12,15 +12,6 @@ import {
   isTestComment,
 } from "@/utils/comment-kind";
 
-// 코멘트를 가리는 함수는 comment-kind.ts 에 있다. 이 파일에서 가져다 쓰는 화면이 있어 함께 내보낸다.
-export {
-  isActivityComment,
-  isPlanComment,
-  isPromptComment,
-  isReviewComment,
-  isStopComment,
-} from "@/utils/comment-kind";
-
 // ── 회차와 할 일 ────────────────────────────────────
 
 export interface WorkRoundSource {
@@ -160,11 +151,4 @@ export function getActivityLines(comment: Comment): string[] {
     return line !== "" && !isCodeFence && !isHiddenMark;
   });
   return lines.slice(1);
-}
-
-// 코드 블록을 여닫는 줄. 예: 「```」, 「````text」
-const FENCE_LINE = /^\s*`{3,}.*(\n|$)/gm;
-
-export function removeFenceLines(body: string): string {
-  return body.replace(FENCE_LINE, "");
 }
