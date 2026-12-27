@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -9,14 +8,13 @@ import { Section } from "@/components/ui/section";
 import { HOW_PATH, ISSUES_FLOW_PATH } from "@/config/paths";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { StageSteps } from "@/features/dashboard/components/stage-steps";
-import { type FlowStagePanelView, useFlowStagePanel } from "@/features/dashboard/hooks/use-flow-stage-panel";
+import { useFlowStagePanel } from "@/features/dashboard/hooks/use-flow-stage-panel";
 import type { Stage } from "@/features/dashboard/types/stage";
-import type { IssueCard as IssueCardData } from "@/features/dashboard/types/issue-card";
 import { MODULE_TEXT, STAGE_DESCRIPTION, STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import styles from "./flow-stage-panel.module.css";
 
-export function FlowStagePanel({ stage }: { readonly stage: Stage }): JSX.Element {
-  const view: FlowStagePanelView = useFlowStagePanel(stage);
+export function FlowStagePanel({ stage }: { readonly stage: Stage }) {
+  const view = useFlowStagePanel(stage);
   if (view.status === "pending") {
     return <QueryLoading />;
   }
@@ -45,7 +43,7 @@ export function FlowStagePanel({ stage }: { readonly stage: Stage }): JSX.Elemen
         >
           {view.cards.length === 0
             ? <EmptyState compact title="지금 이 단계에 있는 이슈가 없어요." />
-            : <div className={styles.cards}>{view.cards.map((card: IssueCardData): JSX.Element => <IssueCard key={card.issue.number} card={card} />)}</div>}
+            : <div className={styles.cards}>{view.cards.map((card) => <IssueCard key={card.issue.number} card={card} />)}</div>}
         </Section>
       </div>
     </>

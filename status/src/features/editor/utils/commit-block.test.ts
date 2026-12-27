@@ -4,15 +4,15 @@ import { EngineLabel } from "@/config/engine";
 import { findCommitBlock, isUnchecked } from "@/features/editor/utils/commit-block";
 import type { IssueDetail } from "@/types/issue-detail";
 
-const HEAD: string = "a".repeat(40);
+const HEAD = "a".repeat(40);
 
 function detail(over: { state?: string; labels?: string[]; pr?: { state?: string; merged?: boolean; labels?: string[] } | null } = {}): IssueDetail {
   const pr = over.pr === undefined ? {} : over.pr;
   return {
-    issue: { number: 7, state: over.state ?? "open", labels: (over.labels ?? []).map((name: string) => ({ name: name })) },
+    issue: { number: 7, state: over.state ?? "open", labels: (over.labels ?? []).map((name) => ({ name: name })) },
     pullRequest: pr === null ? null : {
       number: 8, state: pr.state ?? "open", merged_at: pr.merged === true ? "2026-01-01T00:00:00Z" : null,
-      labels: (pr.labels ?? []).map((name: string) => ({ name: name })), head: { sha: HEAD, ref: "claude/issue-7" },
+      labels: (pr.labels ?? []).map((name) => ({ name: name })), head: { sha: HEAD, ref: "claude/issue-7" },
     },
     pullRequestComments: [],
   } as unknown as IssueDetail;

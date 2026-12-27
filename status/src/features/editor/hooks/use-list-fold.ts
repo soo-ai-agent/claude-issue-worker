@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { loadFolded, saveFolded } from "@/lib/fold";
 
-const LIST_FOLD_KEY: string = "claude-dashboard-files-list-folded";
+const LIST_FOLD_KEY = "claude-dashboard-files-list-folded";
 
 export interface ListFold {
   readonly isFolded: boolean;
@@ -10,9 +10,9 @@ export interface ListFold {
 }
 
 export function useListFold(): ListFold {
-  const [isFolded, setIsFolded] = useState<boolean>((): boolean => loadFolded(LIST_FOLD_KEY));
+  const [isFolded, setIsFolded] = useState<boolean>(() => loadFolded(LIST_FOLD_KEY));
 
-  function toggle(): void {
+  function toggle() {
     setIsFolded(!isFolded);
     saveFolded(LIST_FOLD_KEY, !isFolded);
   }

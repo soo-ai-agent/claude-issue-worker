@@ -35,7 +35,7 @@ function turn(run: number, state: TurnState, at: string = "2026-01-01T00:00:00Z"
 }
 
 test("실행이 끝났거나 너무 오래된 「하는 중」 차례만 멈춤으로 본다", () => {
-  const now: number = Date.parse("2026-01-01T00:10:00Z");
+  const now = Date.parse("2026-01-01T00:10:00Z");
   const runs: WorkflowRun[] = [run("claude-workspace web/t", "completed", 1), run("claude-workspace web/t", "in_progress", 2)];
   expect(isStoppedTurn(turn(1, TurnState.RUNNING), runs, now)).toBe(true);
   expect(isStoppedTurn(turn(2, TurnState.RUNNING), runs, now)).toBe(false);
@@ -52,11 +52,11 @@ test("이 대화의 끝난 실행 가운데 차례가 없는 것만 고른다", 
     run("claude-workspace web/t", "in_progress", 3),
     run("claude-workspace web/t2", "completed", 4),
   ];
-  expect(getLostRuns(runs, "web", "t", [turn(1, TurnState.DONE)]).map((found: WorkflowRun) => found.id)).toEqual([2]);
+  expect(getLostRuns(runs, "web", "t", [turn(1, TurnState.DONE)]).map((found) => found.id)).toEqual([2]);
 });
 
 test("초안 꼬리표를 구분선과 이름표로 바꾼다", () => {
-  const text: string = "설명이에요.\n<issue>\n# 제목\n## 목표\n- 하나\n</issue>\n끝";
+  const text = "설명이에요.\n<issue>\n# 제목\n## 목표\n- 하나\n</issue>\n끝";
   expect(makeTurnMarkdown(text)).toBe("설명이에요.\n\n\n---\n\n**이슈 초안**\n\n\n# 제목\n## 목표\n- 하나\n\n\n---\n\n\n끝");
   expect(makeTurnMarkdown("<current-issue>\n# 지금\n</current-issue>")).toContain("**지금 이슈 내용**");
   expect(makeTurnMarkdown("`<issue>` 는 그대로")).toBe("`<issue>` 는 그대로");

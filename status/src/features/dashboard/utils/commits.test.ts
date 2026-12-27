@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { getBodyWithoutTask, type CommitGroup, findCommit, groupCommits, hasNoChangedLines, isBigCommit, getCommitsAround, findTaskNumberText, getCommitTypeLabel } from "./commits";
+import { getBodyWithoutTask, findCommit, groupCommits, hasNoChangedLines, isBigCommit, getCommitsAround, findTaskNumberText, getCommitTypeLabel } from "./commits";
 
 import type { Commit } from "@/types/github/commit";
 import type { CommitFile } from "@/types/github/commit-file";
@@ -23,14 +23,14 @@ test("커밋 제목에서 종류를 읽고 모르는 type 은 type 없음으로 
 });
 
 test("엔진이 정한 종류 순서로 묶고 묶음 안은 커밋한 순서를 지킨다", () => {
-  const groups: CommitGroup[] = groupCommits([
+  const groups = groupCommits([
     createCommit("a", "docs: 문서"),
     createCommit("b", "제목만"),
     createCommit("c", "fix: 하나"),
     createCommit("d", "feat: 기능"),
     createCommit("e", "fix: 둘"),
   ]);
-  expect(groups.map((group: CommitGroup) => [group.label, group.entries.map((entry) => `${entry.order}${entry.commit.sha}`)]))
+  expect(groups.map((group) => [group.label, group.entries.map((entry) => `${entry.order}${entry.commit.sha}`)]))
     .toEqual([["기능 추가", ["4d"]], ["버그 수정", ["3c", "5e"]], ["문서", ["1a"]], ["type 없음", ["2b"]]]);
 });
 

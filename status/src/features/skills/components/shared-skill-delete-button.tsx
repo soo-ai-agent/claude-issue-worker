@@ -1,17 +1,17 @@
-import { type JSX, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { SharedSkill } from "@/features/skills/types/shared-skill";
 import { SkillPullLink } from "@/features/skills/components/skill-pull-link";
-import { type SharedSkillDeleteButtonView, useSharedSkillDeleteButton } from "@/features/skills/hooks/use-shared-skill-delete-button";
+import { useSharedSkillDeleteButton } from "@/features/skills/hooks/use-shared-skill-delete-button";
 import styles from "./skills-card.module.css";
 
-export function SharedSkillDeleteButton({ repo, skill, values }: { repo: string; skill: SharedSkill; values: Readonly<Record<string, string>> }): JSX.Element {
-  const deletion: SharedSkillDeleteButtonView = useSharedSkillDeleteButton(repo, skill, values);
-  const [isDeleting, setIsDeleting] = useState<boolean>(false);
+export function SharedSkillDeleteButton({ repo, skill, values }: { repo: string; skill: SharedSkill; values: Readonly<Record<string, string>> }) {
+  const deletion = useSharedSkillDeleteButton(repo, skill, values);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  function closeConfirm(): void {
+  function closeConfirm() {
     setIsDeleting(false);
   }
 
@@ -20,7 +20,7 @@ export function SharedSkillDeleteButton({ repo, skill, values }: { repo: string;
       <Button
         data-variant="danger"
         disabled={deletion.state.status === "pending" || deletion.state.status === "success"}
-        onClick={(): void => setIsDeleting(true)}
+        onClick={() => setIsDeleting(true)}
       >
         지우기
       </Button>
@@ -32,7 +32,7 @@ export function SharedSkillDeleteButton({ repo, skill, values }: { repo: string;
             confirmLabel="지우기 PR 올리기"
             isPending={deletion.state.status === "pending"}
             onClose={closeConfirm}
-            onConfirm={(): void => deletion.remove(closeConfirm)}
+            onConfirm={() => deletion.remove(closeConfirm)}
           >
             <p>{skill.path} 폴더의 파일을 지우는 PR 을 올려요. 병합하고 버전을 올리기 전까지는 그대로 써요.</p>
             {deletion.roles.length === 0

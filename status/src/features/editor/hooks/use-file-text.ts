@@ -5,7 +5,6 @@ import type { LineHistoryView } from "@/features/editor/types/line-history-view"
 import { useGetLineHistory } from "@/features/editor/hooks/use-get-line-history";
 import type { CodeRequestSlot } from "@/features/editor/types/code-request-slot";
 import { CodeView } from "@/features/editor/types/code-view";
-import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
 import type { RequestFocus } from "@/features/editor/types/request-focus";
 import { limitRange, getLinesInRange, splitLines } from "@/features/editor/utils/code-lines";
 import { type Draft, type FileSource, getIndent, hasOldMacLineEnd, makeEditorText } from "@/features/editor/utils/drafts";
@@ -16,8 +15,8 @@ import type { ChangedFile } from "@/types/changed-file";
 import type { LineRange } from "@/utils/line-range";
 import { readAddedLines } from "@/utils/diff-lines";
 
-const FILE_MAX_LINES: number = 5000;
-const NO_LINES: ReadonlySet<number> = new Set();
+const FILE_MAX_LINES = 5000;
+const NO_LINES = new Set<number>();
 
 export interface FileTextInput {
   readonly detail: IssueDetail | null;
@@ -57,26 +56,26 @@ export type FileTextView =
 
 export function useFileText(input: FileTextInput): FileTextView {
   const [requestRange, setRequestRange] = useState<LineRange | null>(null);
-  const [requestText, setRequestText] = useState<string>("");
+  const [requestText, setRequestText] = useState("");
   const [requestFocus, setRequestFocus] = useState<RequestFocus>("field");
-  const addedLines: Set<number> = useMemo((): Set<number> => readAddedLines(input.change?.patch), [input.change?.patch]);
-  const isCurrentText: boolean = input.sourceQuery.data !== undefined && !input.sourceQuery.isPlaceholderData;
-  const historyQuery: UseQueryResult<readonly LineHistoryRange[], Error> = useGetLineHistory(
+  const addedLines = useMemo(() => readAddedLines(input.change?.patch), [input.change?.patch]);
+  const isCurrentText = input.sourceQuery.data !== undefined && !input.sourceQuery.isPlaceholderData;
+  const historyQuery = useGetLineHistory(
     input.codeRef,
     input.path,
     input.showsHistory && input.view === CodeView.CODE && isCurrentText,
   );
 
-  function openRequest(range: LineRange, focus: RequestFocus): void {
+  function openRequest(range: LineRange, focus: RequestFocus) {
     setRequestFocus(focus);
     setRequestRange(range);
   }
 
-  function closeRequest(): void {
+  function closeRequest() {
     setRequestRange(null);
   }
 
-  function retryHistory(): void {
+  function retryHistory() {
     void historyQuery.refetch();
   }
 
@@ -86,25 +85,25 @@ export function useFileText(input: FileTextInput): FileTextView {
   if (input.sourceQuery.isLoadingError) {
     return isNotFound(input.sourceQuery.error) ? { status: "missing" } : { status: "error", error: input.sourceQuery.error };
   }
-  const source: string = input.sourceQuery.data.text;
-  const lines: string[] = splitLines(source);
+  const source = input.sourceQuery.data.text;
+  const lines = splitLines(source);
   if (lines.length > FILE_MAX_LINES || source.includes("\0")) {
     return { status: "unshowable" };
   }
-  const original: string = makeEditorText(source);
+  const original = makeEditorText(source);
   if (input.view === CodeView.DIFF) {
     return { status: "diff", diff: makeLineDiff(original, input.draft?.text ?? original) };
   }
 
-  const isOpen: boolean = input.detail?.issue.state === "open";
-  const isClean: boolean = input.draft === null;
+  const isOpen = input.detail?.issue.state === "open";
+  const isClean = input.draft === null;
   // \r 하나로 끝나는 옛 줄은 편집 칸에서만 줄바꿈이라 GitHub 의 줄 번호와 어긋난다
-  const hasOldMacEnds: boolean = hasOldMacLineEnd(source);
-  const isSameLines: boolean = isClean && isCurrentText && !hasOldMacEnds;
+  const hasOldMacEnds = hasOldMacLineEnd(source);
+  const isSameLines = isClean && isCurrentText && !hasOldMacEnds;
 
   function makeGrowAction(range: LineRange, focus: RequestFocus): (() => void) | null {
-    const isInFile: boolean = range.start >= 1 && range.end <= lines.length;
-    return isInFile ? (): void => openRequest(range, focus) : null;
+    const isInFile = range.start >= 1 && range.end <= lines.length;
+    return isInFile ? () => openRequest(range, focus) : null;
   }
 
   const lineHistory: LineHistoryView = {
@@ -137,10 +136,10 @@ export function useFileText(input: FileTextInput): FileTextView {
     status: "code",
     text: input.draft?.text ?? original,
     indent: getIndent(source),
-    changeText: (text: string): void => input.onEdit(text, source),
+    changeText: (text) => input.onEdit(text, source),
     markedLines: isSameLines ? addedLines : NO_LINES,
     picked: isSameLines && input.range !== null && input.range.end <= lines.length ? input.range : null,
-    ask: isOpen && isSameLines ? (range: LineRange): void => openRequest(limitRange(range, lines.length), "field") : null,
+    ask: isOpen && isSameLines ? (range) => openRequest(limitRange(range, lines.length), "field") : null,
     lineHistory: hasOldMacEnds ? null : lineHistory,
     isOpen: isOpen,
     isClean: isClean,

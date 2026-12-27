@@ -1,10 +1,7 @@
-import type { JSX } from "react";
-
 import { Section } from "@/components/ui/section";
 import { KpiCards } from "@/features/eval/components/kpi-cards";
 import { RateBars } from "@/features/eval/components/rate-bars";
 import { RubricRadar } from "@/features/eval/components/rubric-radar";
-import type { Criterion } from "@/features/eval/types/criterion";
 import type { Kpi } from "@/features/eval/types/kpi";
 import { MetricUnit } from "@/features/eval/types/metric-unit";
 import type { RateRow } from "@/features/eval/types/rate-row";
@@ -20,9 +17,9 @@ interface CompareSummaryTabProps {
   readonly hasBaseline: boolean;
 }
 
-const CRITERIA_TEXT: string = CRITERIA.map((criterion: Criterion): string => `${criterion} = ${CRITERION_LABELS[criterion]}`).join(", ");
+const CRITERIA_TEXT = CRITERIA.map((criterion) => `${criterion} = ${CRITERION_LABELS[criterion]}`).join(", ");
 
-export function CompareSummaryTab({ kpis, margin, axes, gateRates, hasBaseline }: CompareSummaryTabProps): JSX.Element {
+export function CompareSummaryTab({ kpis, margin, axes, gateRates, hasBaseline }: CompareSummaryTabProps) {
   return (
     <>
       <KpiCards kpis={kpis} margin={margin} />
@@ -34,7 +31,7 @@ export function CompareSummaryTab({ kpis, margin, axes, gateRates, hasBaseline }
         </div>
         <div>
           <Section title="채점기별 통과율" description={<>이름 앞부분이 평가 항목이에요: {CRITERIA_TEXT}.</>}>
-            <RateBars rows={gateRates} getLabel={(name: string): string => name} unit={MetricUnit.PERCENT} isCodeName />
+            <RateBars rows={gateRates} getLabel={(name) => name} unit={MetricUnit.PERCENT} isCodeName />
           </Section>
         </div>
       </div>

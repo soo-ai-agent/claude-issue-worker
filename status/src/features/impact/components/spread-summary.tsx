@@ -1,10 +1,8 @@
-import type { JSX } from "react";
-
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { SpreadViewModel } from "@/features/impact/hooks/use-spread-view";
 import styles from "./impact-section.module.css";
 
-export function SpreadSummary({view}: { view: SpreadViewModel }): JSX.Element {
+export function SpreadSummary({view}: { view: SpreadViewModel }) {
   if (view.isAllDocs) {
     return <p className={styles.summary}><span>문서 파일이라 영향 범위를 따지지 않아요.</span></p>;
   }

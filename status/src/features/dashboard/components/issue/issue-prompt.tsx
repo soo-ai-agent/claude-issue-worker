@@ -1,16 +1,14 @@
-import type { JSX } from "react";
-
 import { Section } from "@/components/ui/section";
 import { CommentList } from "@/features/dashboard/components/comment-list";
-import { CommentSource, type IssueCommentsView, useIssueComments } from "@/features/dashboard/hooks/use-issue-comments";
+import { CommentSource, useIssueComments } from "@/features/dashboard/hooks/use-issue-comments";
 import { isPromptComment } from "@/features/dashboard/utils/work-rounds";
 
-export function IssuePrompt({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
-  const view: IssueCommentsView = useIssueComments(issueNumber, CommentSource.BOTH, isPromptComment);
+export function IssuePrompt({ issueNumber }: { readonly issueNumber: number }) {
+  const view = useIssueComments(issueNumber, CommentSource.BOTH, isPromptComment);
   if (view.status === "pending") {
     return <></>;
   }
-  const isClosed: boolean = view.issue.state === "closed";
+  const isClosed = view.issue.state === "closed";
   return (
     <Section card={false} divided title="지시문" hideTitle description="일꾼, 테스터, 리뷰어에게 실제로 건넨 지시문이에요.">
       <CommentList

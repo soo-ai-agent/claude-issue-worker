@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -8,14 +7,13 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { TESTS_PATH } from "@/config/paths";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { TestRunRow } from "@/features/tests/components/test-run-row";
-import { type TestRunsView, useTestRuns } from "@/features/tests/hooks/use-test-runs";
-import type { TestRow } from "@/features/tests/types/test-row";
+import { useTestRuns } from "@/features/tests/hooks/use-test-runs";
 import { getRunName } from "@/features/tests/utils/tests";
 import table from "@/components/ui/data-table.module.css";
 import styles from "./tests.module.css";
 
-export function TestRuns(): JSX.Element {
-  const runs: TestRunsView = useTestRuns();
+export function TestRuns() {
+  const runs = useTestRuns();
   if (runs.status === "pending") {
     return <QueryLoading />;
   }
@@ -47,7 +45,7 @@ export function TestRuns(): JSX.Element {
             </tr>
           </thead>
           <tbody>
-            {runs.rows.map((row: TestRow): JSX.Element => (
+            {runs.rows.map((row) => (
               <TestRunRow key={row.run.id} row={row} now={runs.now} isChanging={runs.isChanging} onRerun={runs.askRerun} onCancel={runs.askCancel} />
             ))}
           </tbody>

@@ -17,8 +17,8 @@ function person(cause: PersonCause): StageState {
   return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: cause };
 }
 
-const HALTED: StageState = person(PersonCause.HALTED);
-const NOT_STARTED: StageState = person(PersonCause.NOT_STARTED);
+const HALTED = person(PersonCause.HALTED);
+const NOT_STARTED = person(PersonCause.NOT_STARTED);
 const MERGE: StageState = { progress: Progress.WAITING, stage: Stage.MERGE };
 const LIMITED: StageState = { progress: Progress.LIMITED, stage: Stage.WORK };
 
@@ -99,7 +99,7 @@ const STOP_CASES: readonly (readonly [string, PersonCause, string])[] = [
   ["⚠️ 테스터가 쓴 테스트를 올리지 못해 멈췄어요.", PersonCause.CHECK_FAILED, "테스트나 리뷰가 도중에 끊겼어요."],
 ];
 
-test.each(STOP_CASES)("멈춤 코멘트 「%s」 는 까닭 %s 로 읽는다", (line: string, cause: PersonCause, what: string) => {
+test.each(STOP_CASES)("멈춤 코멘트 「%s」 는 까닭 %s 로 읽는다", (line, cause, what) => {
   const guide = findStopGuide(`${line}\n\n- **왜**: 자세한 까닭\n- 로그: https://example.invalid/run`);
   expect(guide?.cause).toBe(cause);
   expect(guide?.whatHappened).toBe(what);
@@ -110,7 +110,7 @@ test("모르는 멈춤 문구는 까닭을 가리지 않는다", () => {
 });
 
 test("이슈 화면은 마지막 멈춤 코멘트로 까닭을 좁히고 그 코멘트를 이유로 돌려준다", () => {
-  const stop: Comment = comment("⚠️ 테스터가 통과/실패를 판정하지 못했어요 (판정: BLOCKED). 사람이 확인해 주세요.\n로그: x", "2026-01-01T03:00:00Z");
+  const stop = comment("⚠️ 테스터가 통과/실패를 판정하지 못했어요 (판정: BLOCKED). 사람이 확인해 주세요.\n로그: x", "2026-01-01T03:00:00Z");
   const detail = findGuideWithReason(HALTED, [comment("🤖 Claude 실행 결과 (노드: code):", "2026-01-01T01:00:00Z"), stop]);
   expect(detail?.guide.cause).toBe(PersonCause.TEST_UNKNOWN);
   expect(detail?.guide.actions).toEqual([PersonAction.TEST, PersonAction.MERGE, PersonAction.COMMENT, PersonAction.RERUN]);
@@ -126,11 +126,11 @@ test("실행 결과보다 먼저 남은 멈춤 코멘트는 지난 일이라 이
 });
 
 test("PR 없이 멈춘 이슈는 질문, 실패, 바꾼 것 없음을 마지막 코멘트로 가린다", () => {
-  const question: Comment = comment("❓ 착수 전에 확인할게요. 무엇을 만들면 끝인지(완료 기준)가 없어 착수하지 않았어요.");
+  const question = comment("❓ 착수 전에 확인할게요. 무엇을 만들면 끝인지(완료 기준)가 없어 착수하지 않았어요.");
   expect(findGuideWithReason(NOT_STARTED, [question])).toMatchObject({
     guide: { cause: PersonCause.QUESTION, whatHappened: "무엇을 만들면 끝인지 적혀 있지 않아 시작하지 않았어요." }, reasonComment: question,
   });
-  const failed: Comment = comment("⚠️ 작업이 끝까지 가지 못했어요.\n\n- **왜**: 실행이 도중에 끊겼어요(잡 상태: failure).");
+  const failed = comment("⚠️ 작업이 끝까지 가지 못했어요.\n\n- **왜**: 실행이 도중에 끊겼어요(잡 상태: failure).");
   expect(findGuideWithReason(NOT_STARTED, [question, failed])).toMatchObject({ guide: { cause: PersonCause.WORK_FAILED }, reasonComment: failed });
   expect(findGuideWithReason(NOT_STARTED, [comment("🤖 Claude 실행 결과 (노드: code):")])).toMatchObject({
     guide: { cause: PersonCause.NO_CHANGE, whatHappened: "일꾼이 바꾼 것 없이 끝냈어요." }, reasonComment: null,
@@ -139,7 +139,7 @@ test("PR 없이 멈춘 이슈는 질문, 실패, 바꾼 것 없음을 마지막 
 });
 
 test("병합 대기에는 이유 코멘트가 없고, 한도 대기는 다시 도는 때가 적힌 코멘트를 이유로 준다", () => {
-  const limit: Comment = comment("⏸ 사용량 한도에 걸려 멈췄어요. 12/25 10:00 뒤 이 실행을 다시 돌려요.");
+  const limit = comment("⏸ 사용량 한도에 걸려 멈췄어요. 12/25 10:00 뒤 이 실행을 다시 돌려요.");
   expect(findGuideWithReason(MERGE, [limit])).toEqual({ guide: findPersonGuide(MERGE), reasonComment: null, reason: null });
   expect(findGuideWithReason(LIMITED, [limit])?.reasonComment).toBe(limit);
   expect(findGuideWithReason({ progress: Progress.WAITING, stage: Stage.REVIEW }, [limit])).toBeNull();

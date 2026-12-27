@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Outlet } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
@@ -15,8 +14,8 @@ const SECTIONS: readonly (readonly [string, string])[] = [
   ["mcp", "MCP 서버"],
 ];
 
-export function SettingsLayout(): JSX.Element {
-  const items: SubMenuItem[] = SECTIONS.map(([section, label]: readonly [string, string]): SubMenuItem => {
+export function SettingsLayout() {
+  const items = SECTIONS.map(([section, label]): SubMenuItem => {
     return { to: `${SETTINGS_PATH}/${section}`, label: label };
   });
   return (

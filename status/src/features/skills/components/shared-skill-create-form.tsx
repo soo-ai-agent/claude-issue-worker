@@ -1,4 +1,4 @@
-import type { ChangeEvent, FormEvent, JSX } from "react";
+import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -6,12 +6,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SKILLS_LIST_PATH, TOKEN_PATH } from "@/config/paths";
 import { SkillPullLink } from "@/features/skills/components/skill-pull-link";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
-import { type SharedSkillCreateFormView, useSharedSkillCreateForm } from "@/features/skills/hooks/use-shared-skill-create-form";
+import { useSharedSkillCreateForm } from "@/features/skills/hooks/use-shared-skill-create-form";
 import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 
-export function SharedSkillCreateForm(): JSX.Element {
-  const form: SharedSkillCreateFormView = useSharedSkillCreateForm();
+export function SharedSkillCreateForm() {
+  const form = useSharedSkillCreateForm();
   if (form.status === "readonly") {
     return (
       <EmptyState
@@ -25,7 +25,7 @@ export function SharedSkillCreateForm(): JSX.Element {
     return <SkillsUnavailable view={form} />;
   }
 
-  const submit: (event: FormEvent<HTMLFormElement>) => void = (event: FormEvent<HTMLFormElement>): void => {
+  const submit: (event: FormEvent<HTMLFormElement>) => void = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     form.submit();
   };
@@ -36,13 +36,13 @@ export function SharedSkillCreateForm(): JSX.Element {
       <div className={styles.form}>
         <label className={styles.field}>
           그룹
-          <select value={form.group} onChange={(event: ChangeEvent<HTMLSelectElement>): void => form.changeGroup(event.target.value)}>
-            {form.groups.map((group: string): JSX.Element => <option key={group} value={group}>{group}</option>)}
+          <select value={form.group} onChange={(event) => form.changeGroup(event.target.value)}>
+            {form.groups.map((group) => <option key={group} value={group}>{group}</option>)}
           </select>
         </label>
         <label className={styles.field}>
           이름
-          <input required placeholder="예: my-skill" value={form.name} onChange={(event: ChangeEvent<HTMLInputElement>): void => form.changeName(event.target.value)} />
+          <input required placeholder="예: my-skill" value={form.name} onChange={(event) => form.changeName(event.target.value)} />
         </label>
       </div>
       <label className={styles.field}>
@@ -51,7 +51,7 @@ export function SharedSkillCreateForm(): JSX.Element {
           required
           placeholder="언제 이 스킬을 쓰는지 한 줄로 적어요."
           value={form.description}
-          onChange={(event: ChangeEvent<HTMLInputElement>): void => form.changeDescription(event.target.value)}
+          onChange={(event) => form.changeDescription(event.target.value)}
         />
       </label>
       <span className={styles.description}>틀만 만들어 PR 로 올려요. 본문은 병합하기 전에 채워요.</span>

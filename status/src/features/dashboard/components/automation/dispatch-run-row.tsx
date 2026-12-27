@@ -1,13 +1,11 @@
-import type { JSX } from "react";
-
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { WorkflowRun } from "@/types/github/workflow-run";
-import { type RunStatus, getRunStatus } from "@/utils/run-status";
+import { getRunStatus } from "@/utils/run-status";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import tableStyles from "@/components/ui/data-table.module.css";
 
-export function DispatchRunRow({ run }: { readonly run: WorkflowRun }): JSX.Element {
-  const status: RunStatus = getRunStatus(run);
+export function DispatchRunRow({ run }: { readonly run: WorkflowRun }) {
+  const status = getRunStatus(run);
   return (
     <tr>
       <td>

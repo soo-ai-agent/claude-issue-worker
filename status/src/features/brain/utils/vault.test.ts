@@ -5,7 +5,7 @@ import type { BrainNote } from "@/features/brain/types/brain-note";
 import { buildGraph } from "./vault";
 
 function note(path: string, linkedNames: string[]): BrainNote {
-  const name: string = path.split("/").pop()!.replace(/\.md$/, "");
+  const name = path.split("/").pop()!.replace(/\.md$/, "");
   return { path: path, name: name, folder: "", properties: {}, tags: [], linkedNames: linkedNames, wordCount: 0 };
 }
 

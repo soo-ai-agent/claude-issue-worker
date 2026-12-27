@@ -1,10 +1,9 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { SKILLS_LIST_PATH } from "@/config/paths";
 
-export function SkillNotFound(): JSX.Element {
+export function SkillNotFound() {
   return (
     <EmptyState
       title="이 버전에는 없는 스킬이에요."

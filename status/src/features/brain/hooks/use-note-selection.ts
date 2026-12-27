@@ -7,13 +7,13 @@ export interface NoteSelection {
 }
 
 export function useNoteSelection(): NoteSelection {
-  const [searchParams, setSearchParams]: ReturnType<typeof useSearchParams> = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  function open(path: string): void {
+  function open(path: string) {
     setSearchParams({ note: path });
   }
 
-  function close(): void {
+  function close() {
     setSearchParams({});
   }
 

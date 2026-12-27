@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { getIssueBranch } from "@/config/dashboard";
@@ -10,8 +9,8 @@ import styles from "@/features/dashboard/components/commit-page.module.css";
 
 const FILE_STATUS_TEXT: Record<string, string> = { added: "새 파일", removed: "지움", renamed: "이름 바꿈" };
 
-export function CommitFileCard({ detail, commit, file, range, onRangeChange }: CommitFilePatchProps): JSX.Element {
-  const status: string | undefined = FILE_STATUS_TEXT[file.status];
+export function CommitFileCard({ detail, commit, file, range, onRangeChange }: CommitFilePatchProps) {
+  const status = FILE_STATUS_TEXT[file.status];
   return (
     <section className={styles.file} aria-label={file.filename}>
       <header>

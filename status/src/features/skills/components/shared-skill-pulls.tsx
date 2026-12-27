@@ -1,17 +1,15 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SKILLS_LIST_PATH } from "@/config/paths";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
-import { type SharedSkillPullsView, useSharedSkillPulls } from "@/features/skills/hooks/use-shared-skill-pulls";
-import type { PullRequest } from "@/types/github/pull-request";
+import { useSharedSkillPulls } from "@/features/skills/hooks/use-shared-skill-pulls";
 import { StatusTone } from "@/types/status-tone";
 import skillStyles from "./shared-skills.module.css";
 
-export function SharedSkillPulls(): JSX.Element {
-  const view: SharedSkillPullsView = useSharedSkillPulls();
+export function SharedSkillPulls() {
+  const view = useSharedSkillPulls();
   if (view.status !== "success") {
     return <SkillsUnavailable view={view} />;
   }
@@ -31,7 +29,7 @@ export function SharedSkillPulls(): JSX.Element {
         <span className={skillStyles.count}>{view.pulls.length}개</span>
       </div>
       <ul className={skillStyles.rows}>
-        {view.pulls.map((pull: PullRequest): JSX.Element => (
+        {view.pulls.map((pull) => (
           <li key={pull.number}>
             <a className={skillStyles.pullLinkRow} href={pull.html_url} target="_blank" rel="noreferrer">
               <StatusBadge tone={StatusTone.WAITING} label="검토 중" />

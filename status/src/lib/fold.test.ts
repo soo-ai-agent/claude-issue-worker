@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { loadFolded, saveFolded } from "@/lib/fold";
 
-function stubStorage(storage: Partial<Storage>): void {
+function stubStorage(storage: Partial<Storage>) {
   vi.stubGlobal("window", { localStorage: storage });
 }
 
@@ -12,11 +12,11 @@ afterEach(() => {
 
 describe("loadFolded, saveFolded", () => {
   it("접으면 저장하고, 펴면 저장한 것을 지운다", () => {
-    const saved: Map<string, string> = new Map();
+    const saved = new Map<string, string>();
     stubStorage({
-      getItem: (key: string): string | null => saved.get(key) ?? null,
-      setItem: (key: string, value: string): void => { saved.set(key, value); },
-      removeItem: (key: string): void => { saved.delete(key); },
+      getItem: (key) => saved.get(key) ?? null,
+      setItem: (key, value) => { saved.set(key, value); },
+      removeItem: (key) => { saved.delete(key); },
     });
     expect(loadFolded("menu")).toBe(false);
     saveFolded("menu", true);

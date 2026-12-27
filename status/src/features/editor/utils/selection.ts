@@ -1,4 +1,4 @@
-import type { EditorState, Line, Text } from "@codemirror/state";
+import type { EditorState, Text } from "@codemirror/state";
 
 import type { LineRange } from "@/utils/line-range";
 
@@ -8,8 +8,8 @@ export interface Cursor {
 }
 
 export function getCursor(state: EditorState): Cursor {
-  const position: number = state.selection.main.head;
-  const line: Line = state.doc.lineAt(position);
+  const position = state.selection.main.head;
+  const line = state.doc.lineAt(position);
   return { line: line.number, column: position - line.from + 1 };
 }
 
@@ -18,11 +18,11 @@ export function isSameCursor(left: Cursor, right: Cursor): boolean {
 }
 
 export function getSelectedRange(doc: Text, from: number, to: number): LineRange {
-  const hasEmptyLastLine: boolean = doc.lines > 1 && doc.line(doc.lines).length === 0;
-  const lastLine: number = hasEmptyLastLine ? doc.lines - 1 : doc.lines;
-  const endsAtLineStart: boolean = to > from && doc.lineAt(to).from === to;
-  const startLine: number = Math.min(doc.lineAt(from).number, lastLine);
-  const endLine: number = Math.min(doc.lineAt(endsAtLineStart ? to - 1 : to).number, lastLine);
+  const hasEmptyLastLine = doc.lines > 1 && doc.line(doc.lines).length === 0;
+  const lastLine = hasEmptyLastLine ? doc.lines - 1 : doc.lines;
+  const endsAtLineStart = to > from && doc.lineAt(to).from === to;
+  const startLine = Math.min(doc.lineAt(from).number, lastLine);
+  const endLine = Math.min(doc.lineAt(endsAtLineStart ? to - 1 : to).number, lastLine);
   return { start: startLine, end: Math.max(startLine, endLine) };
 }
 

@@ -1,5 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { useGetLatestTestedPr } from "@/features/impact/hooks/use-get-latest-tested-pr";
 
 export type BorrowedImpactView =
@@ -8,7 +6,7 @@ export type BorrowedImpactView =
   | { readonly status: "success"; readonly pr: number | null };
 
 export function useBorrowedImpact(): BorrowedImpactView {
-  const latestPrQuery: UseQueryResult<number | null, Error> = useGetLatestTestedPr(true);
+  const latestPrQuery = useGetLatestTestedPr(true);
   if (latestPrQuery.isPending) {
     return { status: "pending" };
   }

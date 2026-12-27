@@ -1,4 +1,4 @@
-import { type JSX, useState } from "react";
+import { useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ interface UpgradeTexts {
 const PIN_TEXTS: UpgradeTexts = { button: "최신 커밋으로 고정하기", confirmTitle: "스킬을 최신 커밋으로 고정할까요?", confirmLabel: "고정하기" };
 const UPGRADE_TEXTS: UpgradeTexts = { button: "최신으로 올리기", confirmTitle: "스킬을 최신으로 올릴까요?", confirmLabel: "올리기" };
 
-function makeStatusBadge(view: SkillsVersionCardView, headSha: string): JSX.Element | null {
+function makeStatusBadge(view: SkillsVersionCardView, headSha: string) {
   if (view.followsOther) {
     return <StatusBadge tone={StatusTone.OK} label="따라가는 중" />;
   }
@@ -46,13 +46,13 @@ interface SkillsVersionCardProps {
   readonly skillsRepository: SkillsRepository;
 }
 
-export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsVersionCardProps): JSX.Element {
-  const view: SkillsVersionCardView = useSkillsVersionCard(repo, pinnedRef, skillsRepository);
-  const [isUpgrading, setIsUpgrading] = useState<boolean>(false);
+export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsVersionCardProps) {
+  const view = useSkillsVersionCard(repo, pinnedRef, skillsRepository);
+  const [isUpgrading, setIsUpgrading] = useState(false);
   const { repository, headSha } = skillsRepository;
-  const texts: UpgradeTexts = view.followsDefault ? PIN_TEXTS : UPGRADE_TEXTS;
+  const texts = view.followsDefault ? PIN_TEXTS : UPGRADE_TEXTS;
 
-  function closeConfirm(): void {
+  function closeConfirm() {
     setIsUpgrading(false);
   }
 
@@ -76,7 +76,7 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
         )
         : (
           <div className={styles.row}>
-            <Button data-variant={view.followsDefault ? undefined : "primary"} disabled={!view.canUpgrade} onClick={(): void => setIsUpgrading(true)}>
+            <Button data-variant={view.followsDefault ? undefined : "primary"} disabled={!view.canUpgrade} onClick={() => setIsUpgrading(true)}>
               {texts.button}
             </Button>
             <span className={styles.description} role="status">
@@ -92,7 +92,7 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
             confirmLabel={texts.confirmLabel}
             isPending={view.isSaving}
             onClose={closeConfirm}
-            onConfirm={(): void => view.upgrade(closeConfirm)}
+            onConfirm={() => view.upgrade(closeConfirm)}
           >
             <SkillChangeList repo={repo} base={view.followsDefault ? "" : pinnedRef} head={headSha} />
             <p>CLAUDE_SKILLS_REF 를 <span className="data">{headSha.slice(0, 7)}</span> 로 바꿔 커밋해요. 다음 실행부터 이 버전의 스킬을 써요.</p>

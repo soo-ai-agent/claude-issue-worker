@@ -1,15 +1,12 @@
-import type { JSX } from "react";
-
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { type CheckTableView, useCheckTable } from "@/features/dashboard/hooks/use-check-table";
-import type { CheckRow } from "@/features/dashboard/types/check-row";
+import { useCheckTable } from "@/features/dashboard/hooks/use-check-table";
 import tableStyles from "@/components/ui/data-table.module.css";
 
-export function CheckTable({ sha }: { readonly sha: string }): JSX.Element {
-  const view: CheckTableView = useCheckTable(sha);
+export function CheckTable({ sha }: { readonly sha: string }) {
+  const view = useCheckTable(sha);
   if (view.status === "pending") {
     return <QueryLoading />;
   }
@@ -29,7 +26,7 @@ export function CheckTable({ sha }: { readonly sha: string }): JSX.Element {
           </tr>
         </thead>
         <tbody>
-          {view.rows.map((row: CheckRow): JSX.Element => (
+          {view.rows.map((row) => (
             <tr key={`${row.check.id}-${row.check.name}`}>
               <td><a className={tableStyles.title} href={row.check.html_url || undefined}>{row.check.name}</a></td>
               <td><StatusBadge tone={row.status.tone} label={row.status.label} /></td>

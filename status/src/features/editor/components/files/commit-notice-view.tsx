@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { DirectNotice } from "@/features/editor/components/files/direct-notice";
 import { UncheckedNotice } from "@/features/editor/components/unchecked-notice";
 import type { CommitNotice } from "@/features/editor/utils/commit-notice";
@@ -11,7 +9,7 @@ interface CommitNoticeViewProps {
   readonly onDismiss: () => void;
 }
 
-export function CommitNoticeView({branch, notice, focusOnShow, onDismiss}: CommitNoticeViewProps): JSX.Element {
+export function CommitNoticeView({branch, notice, focusOnShow, onDismiss}: CommitNoticeViewProps) {
   if (notice.kind === "none") {
     return <></>;
   }

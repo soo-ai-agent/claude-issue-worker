@@ -13,13 +13,13 @@ export interface FileLists {
 }
 
 export function useFileLists(entries: readonly TreeEntry[], changes: readonly ChangedFile[], draftPaths: readonly string[], showsAll: boolean): FileLists {
-  const draftPathsKey: string = draftPaths.join("\n");
-  const knownPaths: Set<string> = useMemo((): Set<string> => getFilePaths(entries), [entries]);
-  const changedPaths: Set<string> = useMemo((): Set<string> => getChangedPaths(changes, knownPaths), [changes, knownPaths]);
-  const editedPaths: Set<string> = useMemo((): Set<string> => new Set(draftPathsKey === "" ? [] : draftPathsKey.split("\n")), [draftPathsKey]);
-  const isOnlyChanged: boolean = changedPaths.size > 0 && !showsAll;
-  const shownEntries: readonly TreeEntry[] = useMemo(
-    (): readonly TreeEntry[] => (isOnlyChanged ? filterEntriesByPath(entries, new Set([...changedPaths, ...editedPaths])) : entries),
+  const draftPathsKey = draftPaths.join("\n");
+  const knownPaths = useMemo(() => getFilePaths(entries), [entries]);
+  const changedPaths = useMemo(() => getChangedPaths(changes, knownPaths), [changes, knownPaths]);
+  const editedPaths = useMemo(() => new Set(draftPathsKey === "" ? [] : draftPathsKey.split("\n")), [draftPathsKey]);
+  const isOnlyChanged = changedPaths.size > 0 && !showsAll;
+  const shownEntries = useMemo(
+    () => (isOnlyChanged ? filterEntriesByPath(entries, new Set([...changedPaths, ...editedPaths])) : entries),
     [entries, isOnlyChanged, changedPaths, editedPaths],
   );
   return { knownPaths: knownPaths, changedPaths: changedPaths, editedPaths: editedPaths, shownEntries: shownEntries, isOnlyChanged: isOnlyChanged };

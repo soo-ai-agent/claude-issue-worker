@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -7,13 +6,13 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { WORKSPACE_PATH, getWorkspacePath } from "@/config/paths";
 import { FileTreeView } from "@/features/workspace/components/file-tree-view";
 import { TextPreview } from "@/features/workspace/components/workspace-files/text-preview";
-import { useWorkspaceFiles, type WorkspaceFilesView } from "@/features/workspace/hooks/use-workspace-files";
+import { useWorkspaceFiles } from "@/features/workspace/hooks/use-workspace-files";
 import { getGitHubFileUrl, isBinaryPath } from "@/lib/github/contents";
 import type { Workspace } from "@/types/workspace";
 import styles from "./workspace-files.module.css";
 
-export function WorkspaceFiles({workspace}: { workspace: Workspace }): JSX.Element {
-  const view: WorkspaceFilesView = useWorkspaceFiles(workspace);
+export function WorkspaceFiles({workspace}: { workspace: Workspace }) {
+  const view = useWorkspaceFiles(workspace);
   if (view.status === "pending") {
     return <QueryLoading />;
   }

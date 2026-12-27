@@ -1,11 +1,10 @@
 import { readChecklist } from "@/features/dashboard/utils/checklist";
-import { findLastDraft, type IssueDraft, removeCurrentDraft } from "@/features/dashboard/utils/issue-draft";
+import { findLastDraft, removeCurrentDraft } from "@/features/dashboard/utils/issue-draft";
 import { findUnfinishedDraftRun, isAnsweringDraft } from "@/features/dashboard/utils/draft-run";
 import { NEW_ISSUE_PATH } from "@/config/paths";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import { StatusTone } from "@/types/status-tone";
 import type { Thread } from "@/types/thread";
-import type { Turn } from "@/types/turn";
 import { TurnState } from "@/types/turn-state";
 
 export enum DraftState {
@@ -53,7 +52,7 @@ function getDraftState(thread: Thread, runs: readonly WorkflowRun[], now: number
   if (thread.issue !== undefined) {
     return DraftState.HAS_ISSUE;
   }
-  const lastTurn: Turn | null = thread.turns.at(-1) ?? null;
+  const lastTurn = thread.turns.at(-1) ?? null;
   if (lastTurn !== null && lastTurn.state !== TurnState.DONE) {
     return DraftState.STOPPED;
   }
@@ -64,9 +63,9 @@ function getDraftState(thread: Thread, runs: readonly WorkflowRun[], now: number
 }
 
 export function makeDraftSummary(thread: Thread, runs: readonly WorkflowRun[], now: number): DraftSummary {
-  const draft: IssueDraft | null = findLastDraft(thread.turns)?.draft ?? null;
-  const checklistCount: number = draft === null ? 0 : readChecklist(draft.body).length;
-  const firstPrompt: string = removeCurrentDraft(thread.turns[0]?.prompt ?? "");
+  const draft = findLastDraft(thread.turns)?.draft ?? null;
+  const checklistCount = draft === null ? 0 : readChecklist(draft.body).length;
+  const firstPrompt = removeCurrentDraft(thread.turns[0]?.prompt ?? "");
   return {
     id: thread.id,
     label: draft?.title ?? (thread.title || firstPrompt),
@@ -80,9 +79,9 @@ export function makeDraftSummary(thread: Thread, runs: readonly WorkflowRun[], n
 
 export function makeDraftSummaries(threads: readonly Thread[], runs: readonly WorkflowRun[], now: number): DraftSummary[] {
   return threads
-    .filter((thread: Thread): boolean => thread.turns.length > 0)
-    .map((thread: Thread): DraftSummary => makeDraftSummary(thread, runs, now))
-    .toSorted((left: DraftSummary, right: DraftSummary): number => right.lastAt.localeCompare(left.lastAt));
+    .filter((thread) => thread.turns.length > 0)
+    .map((thread) => makeDraftSummary(thread, runs, now))
+    .toSorted((left, right) => right.lastAt.localeCompare(left.lastAt));
 }
 
 export enum DraftFilter {
@@ -95,6 +94,6 @@ export function filterDrafts(summaries: readonly DraftSummary[], filter: DraftFi
   if (filter === DraftFilter.ALL) {
     return [...summaries];
   }
-  const wantsIssue: boolean = filter === DraftFilter.HAS_ISSUE;
-  return summaries.filter((summary: DraftSummary): boolean => (summary.state === DraftState.HAS_ISSUE) === wantsIssue);
+  const wantsIssue = filter === DraftFilter.HAS_ISSUE;
+  return summaries.filter((summary) => (summary.state === DraftState.HAS_ISSUE) === wantsIssue);
 }

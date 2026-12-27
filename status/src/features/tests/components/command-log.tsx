@@ -1,10 +1,8 @@
-import type { JSX } from "react";
-
-import { type CommandLogView, useCommandLog } from "@/features/tests/hooks/use-command-log";
+import { useCommandLog } from "@/features/tests/hooks/use-command-log";
 import styles from "./tests.module.css";
 
-export function CommandLog({ pr }: { readonly pr: number }): JSX.Element {
-  const log: CommandLogView = useCommandLog(pr);
+export function CommandLog({ pr }: { readonly pr: number }) {
+  const log = useCommandLog(pr);
   if (log.status === "hidden") {
     return <></>;
   }

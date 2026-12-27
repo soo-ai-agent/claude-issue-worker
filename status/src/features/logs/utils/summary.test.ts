@@ -10,7 +10,7 @@ import { makeLogLines } from "./logs";
 import { LineKind, pickLastSections, getLineKind, splitSections } from "./sections";
 import { readIssueNumbers, makeLogSummary, pickSummaryFiles } from "./summary";
 
-const WORK: string[] = [
+const WORK = [
   "공유 스킬을 이었어요(soo-ai-agent/agent-skills@f21d7ef): agentic-coding",
   "Switched to a new branch 'claude/issue-7'",
   "── 계획을 세워요",
@@ -31,7 +31,7 @@ const WORK: string[] = [
   "테스터를 띄웠어요 — 통과하면 테스터가 리뷰어를 띄워요",
 ];
 
-const TEST: string[] = [
+const TEST = [
   "✅ 완료  (턴 8)",
   "VERDICT: PASSED",
   "## 쓴 테스트",
@@ -48,7 +48,7 @@ const TEST: string[] = [
   "통과 — 리뷰어를 띄웠어요",
 ];
 
-const REVIEW: string[] = [
+const REVIEW = [
   "✅ 완료  (턴 4)",
   "VERDICT: APPROVED",
   "",
@@ -139,7 +139,7 @@ test("정리: 닫은 이슈를 번호로, 없으면 「정리할 것 없음」",
   expect(makeLogSummary("cleanup", nothing).handoff).toBe("정리할 것 없음");
 });
 
-const WORKSPACE: string[] = [
+const WORKSPACE = [
   "→ Bash  cat src/cart.js; ls test tests 2>/dev/null; cat package.json",
   "⚠ 도구 오류  This Bash command contains multiple operations. The following part req…",
   "💬 Python 대신 Edit 도구로 고칠게요.",

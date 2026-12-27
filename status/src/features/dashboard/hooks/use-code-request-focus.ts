@@ -17,18 +17,18 @@ function findGrowButton(focus: FormFocus, upButton: HTMLButtonElement | null, do
 }
 
 export function useCodeRequestFocus(focus: FormFocus, isSent: boolean): CodeRequestFocusRefs {
-  const noticeRef: RefObject<HTMLParagraphElement | null> = useRef<HTMLParagraphElement>(null);
-  const fieldRef: RefObject<HTMLTextAreaElement | null> = useRef<HTMLTextAreaElement>(null);
-  const upRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
-  const downRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
+  const noticeRef = useRef<HTMLParagraphElement>(null);
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const upRef = useRef<HTMLButtonElement>(null);
+  const downRef = useRef<HTMLButtonElement>(null);
 
   // focus 만 바뀌었을 때 포커스를 옮기지 않으려고 가장 최근 값을 ref 로 읽는다
-  const focusRef: RefObject<FormFocus> = useRef<FormFocus>(focus);
-  useEffect((): void => {
+  const focusRef = useRef<FormFocus>(focus);
+  useEffect(() => {
     focusRef.current = focus;
   });
-  useEffect((): void => {
-    const growButton: HTMLButtonElement | null = findGrowButton(focusRef.current, upRef.current, downRef.current);
+  useEffect(() => {
+    const growButton = findGrowButton(focusRef.current, upRef.current, downRef.current);
     if (noticeRef.current !== null) {
       noticeRef.current.focus();
     } else if (growButton === null || growButton.disabled) {

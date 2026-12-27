@@ -1,20 +1,20 @@
 import type { Comment } from "@/types/github/comment";
 
 // Eval 도 「## 🧪 Eval」 코멘트를 남기므로 제목 전체로 가린다
-export const TEST_COMMENT_START: string = "## 🧪 Claude 테스트";
+export const TEST_COMMENT_START = "## 🧪 Claude 테스트";
 
-const ENGINE_COMMENT_STARTS: readonly string[] = [
+const ENGINE_COMMENT_STARTS = [
   "📝", "📋", "🧭", "📡", "🤖", "❓", "## 🧪", "## 🔍", "⚠️", "⏸", "▶️", "## 🛠", "## 🚦",
 ];
-const DISPATCH_COMMENT_STARTS: readonly string[] = ["🤖 착수", "❓"];
+const DISPATCH_COMMENT_STARTS = ["🤖 착수", "❓"];
 
 export function isPersonComment(comment: Comment): boolean {
-  return !ENGINE_COMMENT_STARTS.some((start: string) => comment.body.startsWith(start));
+  return !ENGINE_COMMENT_STARTS.some((start) => comment.body.startsWith(start));
 }
 
 export function hasPersonReply(comments: readonly Comment[]): boolean {
-  const lastDispatchIndex: number = comments.findLastIndex((comment: Comment) =>
-    DISPATCH_COMMENT_STARTS.some((start: string) => comment.body.startsWith(start)));
+  const lastDispatchIndex = comments.findLastIndex((comment) =>
+    DISPATCH_COMMENT_STARTS.some((start) => comment.body.startsWith(start)));
   return comments.slice(lastDispatchIndex + 1).some(isPersonComment);
 }
 

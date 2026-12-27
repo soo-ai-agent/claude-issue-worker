@@ -1,4 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 
 import { useGetEvalSkills } from "@/features/eval/hooks/use-get-eval-skills";
@@ -14,10 +13,10 @@ export type EvalBoardView =
   };
 
 export function useEvalBoard(): EvalBoardView {
-  const skillsQuery: UseQueryResult<readonly string[], Error> = useGetEvalSkills();
-  const [searchParams, setSearchParams]: ReturnType<typeof useSearchParams> = useSearchParams();
+  const skillsQuery = useGetEvalSkills();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  function pickSkill(skill: string): void {
+  function pickSkill(skill: string) {
     setSearchParams({ skill: skill });
   }
 
@@ -27,8 +26,8 @@ export function useEvalBoard(): EvalBoardView {
   if (skillsQuery.isError) {
     return { status: "error", error: skillsQuery.error };
   }
-  const asked: string | null = searchParams.get("skill");
+  const asked = searchParams.get("skill");
   // 주소창의 값이 파일 경로가 되므로 목록에 있는 스킬만 받는다
-  const skill: string | null = asked !== null && skillsQuery.data.includes(asked) ? asked : skillsQuery.data[0] ?? null;
+  const skill = asked !== null && skillsQuery.data.includes(asked) ? asked : skillsQuery.data[0] ?? null;
   return { status: "success", skills: skillsQuery.data, skill: skill, pickSkill: pickSkill };
 }

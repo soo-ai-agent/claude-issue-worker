@@ -1,5 +1,5 @@
 import type { UseMutationResult } from "@tanstack/react-query";
-import { type JSX, useState } from "react";
+import { useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -10,12 +10,11 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { CheckRow } from "@/features/settings/components/check-row";
 import { SecretRow } from "@/features/settings/components/secret-row";
 import { WorkflowRow } from "@/features/settings/components/workflow-row";
-import { type InstallCardView, useInstallCard } from "@/features/settings/hooks/use-install-card";
-import type { WorkflowCheck } from "@/features/settings/utils/install-workflows";
+import { useInstallCard } from "@/features/settings/hooks/use-install-card";
 import { StatusTone } from "@/types/status-tone";
 import styles from "./settings.module.css";
 
-function getSummaryBadge(unreadyCount: number, hasSecret: boolean | null): JSX.Element {
+function getSummaryBadge(unreadyCount: number, hasSecret: boolean | null) {
   if (unreadyCount > 0) {
     return <StatusBadge tone={StatusTone.FAILED} label={`꼭 필요한 워크플로 ${unreadyCount}개가 없거나 꺼졌어요`} />;
   }
@@ -32,15 +31,15 @@ interface InstallCardProps {
   readonly restart: UseMutationResult<void, Error, void>;
 }
 
-export function InstallCard({ restart }: InstallCardProps): JSX.Element {
-  const view: InstallCardView = useInstallCard();
-  const [isRestarting, setIsRestarting] = useState<boolean>(false);
+export function InstallCard({ restart }: InstallCardProps) {
+  const view = useInstallCard();
+  const [isRestarting, setIsRestarting] = useState(false);
 
-  function closeConfirm(): void {
+  function closeConfirm() {
     setIsRestarting(false);
   }
 
-  function confirmRestart(): void {
+  function confirmRestart() {
     restart.mutate(undefined, { onSettled: closeConfirm });
   }
 
@@ -57,7 +56,7 @@ export function InstallCard({ restart }: InstallCardProps): JSX.Element {
       actions={getSummaryBadge(view.unreadyCount, view.check.hasSecret)}
     >
       <ul className={styles.checks}>
-        {view.workflows.map((workflow: WorkflowCheck): JSX.Element => <WorkflowRow key={workflow.workflow.file} check={workflow} />)}
+        {view.workflows.map((workflow) => <WorkflowRow key={workflow.workflow.file} check={workflow} />)}
         <CheckRow
           name="설정 파일"
           path=".github/claude.yml"
@@ -75,7 +74,7 @@ export function InstallCard({ restart }: InstallCardProps): JSX.Element {
       </ul>
       <div className={styles.row}>
         <Button onClick={view.recheck}>다시 점검</Button>
-        <Button data-variant={view.unreadyCount > 0 ? "primary" : undefined} disabled={restart.isPending} onClick={(): void => setIsRestarting(true)}>
+        <Button data-variant={view.unreadyCount > 0 ? "primary" : undefined} disabled={restart.isPending} onClick={() => setIsRestarting(true)}>
           {restart.isPending ? "띄우는 중…" : "엔진 재시작"}
         </Button>
         <span role="status" className={styles.done}>{restart.isSuccess ? "착수를 켜고 한 번 띄웠어요." : null}</span>

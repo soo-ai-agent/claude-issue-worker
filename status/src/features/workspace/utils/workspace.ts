@@ -7,7 +7,7 @@ import type { Workspace } from "@/types/workspace";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 
 // 실행 이름과 기록 폴더 경로에 그대로 들어가므로 다른 글자를 받지 않는다
-const NAME_PATTERN: RegExp = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
 export function findWorkspaceProblem(workspace: Workspace, defaultBranch: string, baseBranch: string): string | null {
   if (!NAME_PATTERN.test(workspace.name)) {
@@ -29,7 +29,7 @@ export function findWorkspaceProblem(workspace: Workspace, defaultBranch: string
 }
 
 export function findBusyRun(runs: readonly WorkflowRun[], workspaceName: string): WorkflowRun | null {
-  return runs.find((run: WorkflowRun): boolean =>
+  return runs.find((run) =>
     run.status !== "completed" && run.display_title.startsWith(`claude-workspace ${workspaceName}/`)) ?? null;
 }
 
@@ -38,7 +38,7 @@ export function isStoppedTurn(turn: Turn, runs: readonly WorkflowRun[], now: num
   if (turn.state !== TurnState.RUNNING) {
     return false;
   }
-  const run: WorkflowRun | undefined = runs.find((found: WorkflowRun): boolean => found.id === turn.run);
+  const run = runs.find((found) => found.id === turn.run);
   if (run === undefined) {
     return now - Date.parse(turn.at) > STUCK_TURN_MS;
   }
@@ -46,19 +46,19 @@ export function isStoppedTurn(turn: Turn, runs: readonly WorkflowRun[], now: num
 }
 
 export function hasRunningThread(threads: readonly Thread[], runs: readonly WorkflowRun[], now: number): boolean {
-  return threads.some((thread: Thread): boolean => {
-    const last: Turn | undefined = thread.turns.at(-1);
+  return threads.some((thread) => {
+    const last = thread.turns.at(-1);
     return last !== undefined && last.state === TurnState.RUNNING && !isStoppedTurn(last, runs, now);
   });
 }
 
 function hasTurnOfRun(turns: readonly Turn[], run: WorkflowRun): boolean {
-  return turns.some((turn: Turn): boolean => turn.run === run.id);
+  return turns.some((turn) => turn.run === run.id);
 }
 
 export function getLostRuns(runs: readonly WorkflowRun[], workspaceName: string, threadId: string, turns: readonly Turn[]): WorkflowRun[] {
-  const threadRuns: WorkflowRun[] = runs.filter((run: WorkflowRun): boolean => run.display_title === `claude-workspace ${workspaceName}/${threadId}`);
-  return threadRuns.filter((run: WorkflowRun): boolean => run.status === "completed" && !hasTurnOfRun(turns, run));
+  const threadRuns = runs.filter((run) => run.display_title === `claude-workspace ${workspaceName}/${threadId}`);
+  return threadRuns.filter((run) => run.status === "completed" && !hasTurnOfRun(turns, run));
 }
 
 export function isStartingInThread(busyRun: WorkflowRun | null, threadId: string, turns: readonly Turn[]): boolean {
@@ -70,14 +70,14 @@ export function makeThreadId(now: number): string {
 }
 
 // 꼬리표 줄이 글과 붙어 있으면 마크다운이 그 안의 제목과 목록을 그리지 않는다
-const DRAFT_TAG_PATTERN: RegExp = /^[ \t]*<(\/?)(issue|current-issue)>[ \t]*$/gm;
+const DRAFT_TAG_PATTERN = /^[ \t]*<(\/?)(issue|current-issue)>[ \t]*$/gm;
 const DRAFT_LABELS: Record<string, string> = {
   issue: "이슈 초안",
   "current-issue": "지금 이슈 내용",
 };
 
 export function makeTurnMarkdown(text: string): string {
-  return text.replace(DRAFT_TAG_PATTERN, (_whole: string, closing: string, tag: string): string => (
+  return text.replace(DRAFT_TAG_PATTERN, (_whole, closing, tag) => (
     closing === "/" ? "\n\n---\n\n" : `\n\n---\n\n**${DRAFT_LABELS[tag]}**\n\n`
   ));
 }

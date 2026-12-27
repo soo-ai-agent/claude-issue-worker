@@ -41,11 +41,11 @@ function isListed(choice: VersionChoice): boolean {
 
 function groupByKind(options: readonly VersionOption[]): VersionOptionGroup[] {
   return LISTED_KINDS
-    .map((kind: VersionKind.BRANCH | VersionKind.TAG): VersionOptionGroup => ({
+    .map((kind): VersionOptionGroup => ({
       kind: kind,
-      options: options.filter((option: VersionOption): boolean => option.choice.kind === kind),
+      options: options.filter((option) => option.choice.kind === kind),
     }))
-    .filter((group: VersionOptionGroup): boolean => group.options.length > 0);
+    .filter((group) => group.options.length > 0);
 }
 
 function getListStatus(versionsQuery: UseQueryResult<SkillsVersions, Error>): VersionListStatus {
@@ -56,20 +56,20 @@ function getListStatus(versionsQuery: UseQueryResult<SkillsVersions, Error>): Ve
 }
 
 export function useVersionPicker(repo: string, defaultBranch: string, saved: string, value: string, onChange: (value: string) => void): VersionPickerView {
-  const [typed, setTyped] = useState<string>("");
+  const [typed, setTyped] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
-  const versionsQuery: UseQueryResult<SkillsVersions, Error> = useGetSkillsVersions(repo);
+  const versionsQuery = useGetSkillsVersions(repo);
   const branches: readonly string[] = versionsQuery.data?.branches ?? [];
   const tags: readonly string[] = versionsQuery.data?.tags ?? [];
-  const choices: VersionChoice[] = makeVersionChoices({ defaultBranch: defaultBranch, branches: branches, tags: tags, keep: [saved, value] });
-  const isFollowingDefault: boolean = value === "" || value === defaultBranch;
+  const choices = makeVersionChoices({ defaultBranch: defaultBranch, branches: branches, tags: tags, keep: [saved, value] });
+  const isFollowingDefault = value === "" || value === defaultBranch;
 
   function makeOption(choice: VersionChoice): VersionOption {
     return { choice: choice, isChecked: choice.kind === VersionKind.DEFAULT ? isFollowingDefault : choice.value === value };
   }
 
-  function applyTyped(): void {
-    const name: string = typed.trim();
+  function applyTyped() {
+    const name = typed.trim();
     if (name === "" || checkSkillsRef(name) !== null) {
       setProblem("영문, 숫자, . _ / - 로 된 이름이나 커밋 번호(40자)를 적어 주세요.");
       return;
@@ -79,14 +79,14 @@ export function useVersionPicker(repo: string, defaultBranch: string, saved: str
     setTyped("");
   }
 
-  const others: VersionOption[] = choices.filter(isListed).map(makeOption);
+  const others = choices.filter(isListed).map(makeOption);
   return {
     listStatus: getListStatus(versionsQuery),
-    mainOptions: choices.filter((choice: VersionChoice): boolean => !isListed(choice)).map(makeOption),
+    mainOptions: choices.filter((choice) => !isListed(choice)).map(makeOption),
     otherGroups: groupByKind(others),
     otherCount: others.length,
-    isOtherChecked: others.some((option: VersionOption): boolean => option.isChecked),
-    unusableCount: [...branches, ...tags].filter((name: string): boolean => checkSkillsRef(name) !== null).length,
+    isOtherChecked: others.some((option) => option.isChecked),
+    unusableCount: [...branches, ...tags].filter((name) => checkSkillsRef(name) !== null).length,
     typed: typed,
     changeTyped: setTyped,
     applyTyped: applyTyped,

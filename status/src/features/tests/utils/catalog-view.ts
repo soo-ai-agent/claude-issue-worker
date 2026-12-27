@@ -13,11 +13,11 @@ const KIND_HINT: Record<TestKind, string> = {
 };
 
 export function getAllTests(files: readonly CatalogFile[]): CatalogTest[] {
-  return files.flatMap((file: CatalogFile): readonly CatalogTest[] => file.tests);
+  return files.flatMap((file) => file.tests);
 }
 
 function makeKindGroup(kind: TestKind, files: readonly CatalogFile[]): CatalogGroup {
-  const list: CatalogFile[] = files.filter((file: CatalogFile): boolean => file.kind === kind);
+  const list = files.filter((file) => file.kind === kind);
   return {
     title: KIND_TITLE[kind],
     heading: `${KIND_TITLE[kind]} ${getAllTests(list).length}개`,
@@ -28,17 +28,17 @@ function makeKindGroup(kind: TestKind, files: readonly CatalogFile[]): CatalogGr
 }
 
 export function groupCatalogFiles(files: readonly CatalogFile[]): CatalogGroup[] {
-  const hasScreen: boolean = files.some((file: CatalogFile): boolean => file.kind === TestKind.SCREEN);
+  const hasScreen = files.some((file) => file.kind === TestKind.SCREEN);
   const groups: CatalogGroup[] = hasScreen
     ? [makeKindGroup(TestKind.SCREEN, files), makeKindGroup(TestKind.BASIC, files)]
     : [{ title: "테스트 파일", heading: "테스트 파일", hint: null, hasCaptureLink: false, files: files }];
-  return groups.filter((group: CatalogGroup): boolean => group.files.length > 0);
+  return groups.filter((group) => group.files.length > 0);
 }
 
 export function countDescribedTests(tests: readonly CatalogTest[]): number {
-  return tests.filter((test: CatalogTest): boolean => test.steps.length > 0).length;
+  return tests.filter((test) => test.steps.length > 0).length;
 }
 
 export function makeUnmatchedSteps(rows: readonly ReportStep[]): UnmatchedStep[] {
-  return rows.map((row: ReportStep): UnmatchedStep => ({ name: row.name, pr: row.pr, steps: splitSteps(row) }));
+  return rows.map((row): UnmatchedStep => ({ name: row.name, pr: row.pr, steps: splitSteps(row) }));
 }

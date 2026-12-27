@@ -1,19 +1,18 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
-import { ROLES, type Role } from "@/config/engine";
-import { ALL_ROLES, type LogFilter, useLogFilter } from "@/features/logs/hooks/use-log-filter";
+import { ROLES } from "@/config/engine";
+import { ALL_ROLES, useLogFilter } from "@/features/logs/hooks/use-log-filter";
 import { findRoleAbout, getRoleName } from "@/features/logs/utils/role-name";
 import { getTargetLabel } from "@/features/logs/utils/log-target";
 import own from "@/features/logs/components/logs.module.css";
 import list from "./log-list.module.css";
 
-export function LogListFilter(): JSX.Element {
-  const filter: LogFilter = useLogFilter();
+export function LogListFilter() {
+  const filter = useLogFilter();
   const items: SubMenuItem[] = [
-    { to: "?", label: "전체", isActive: (): boolean => filter.role === ALL_ROLES },
-    ...ROLES.map((role: Role): SubMenuItem => ({ to: `?role=${role.key}`, label: role.name, isActive: (): boolean => filter.role === role.key })),
+    { to: "?", label: "전체", isActive: () => filter.role === ALL_ROLES },
+    ...ROLES.map((role): SubMenuItem => ({ to: `?role=${role.key}`, label: role.name, isActive: () => filter.role === role.key })),
   ];
   return (
     <>

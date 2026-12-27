@@ -1,4 +1,3 @@
-import type { UseMutationResult } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -20,25 +19,25 @@ export interface FixSkillDialogButtonView {
 }
 
 export function useFixSkillDialogButton(skill: string): FixSkillDialogButtonView {
-  const [isOpen, setIsOpen] = useState<boolean>(false);
-  const createFix: UseMutationResult<Issue, Error, string> = useCreateFixIssue();
-  const navigate: ReturnType<typeof useNavigate> = useNavigate();
+  const [isOpen, setIsOpen] = useState(false);
+  const createFix = useCreateFixIssue();
+  const navigate = useNavigate();
 
-  function open(): void {
+  function open() {
     setIsOpen(true);
   }
 
-  function close(): void {
+  function close() {
     setIsOpen(false);
   }
 
-  function showIssue(issue: Issue): void {
+  function showIssue(issue: Issue) {
     if (hasClaudeLabel(issue)) {
       void navigate(getIssuePath(issue.number, "overview"));
     }
   }
 
-  function confirm(): void {
+  function confirm() {
     createFix.mutate(skill, { onSuccess: showIssue });
   }
 

@@ -15,9 +15,9 @@ describe("getFilesPath", () => {
   });
 
   it("예전 이슈 「코드」 탭 주소의 값을 그대로 옮긴다", () => {
-    const moved: string = getFilesPath(getIssueBranch(27), "?path=src/cart.js&view=impact&lines=3-5&scope=all");
+    const moved = getFilesPath(getIssueBranch(27), "?path=src/cart.js&view=impact&lines=3-5&scope=all");
     expect(moved).toBe("/files?branch=claude%2Fissue-27&path=src%2Fcart.js&view=impact&lines=3-5&scope=all");
-    const query: URLSearchParams = new URLSearchParams(moved.split("?")[1]);
+    const query = new URLSearchParams(moved.split("?")[1]);
     expect(findIssueNumber(query.get("branch") ?? "")).toBe(27);
     expect(query.get("path")).toBe("src/cart.js");
   });

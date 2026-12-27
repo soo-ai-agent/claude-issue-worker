@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { SelectableCode } from "@/features/dashboard/components/selectable-code";
 import { readPatchRows } from "@/features/dashboard/utils/code-request";
 import { hasNoChangedLines } from "@/features/dashboard/utils/commits";
@@ -17,8 +15,8 @@ export interface CommitFilePatchProps {
   readonly onRangeChange: (filename: string, range: LineRange | null) => void;
 }
 
-export function CommitFilePatch({ detail, commit, file, range, onRangeChange }: CommitFilePatchProps): JSX.Element {
-  function handleRangeChange(nextRange: LineRange | null): void {
+export function CommitFilePatch({ detail, commit, file, range, onRangeChange }: CommitFilePatchProps) {
+  function handleRangeChange(nextRange: LineRange | null) {
     onRangeChange(file.filename, nextRange);
   }
 

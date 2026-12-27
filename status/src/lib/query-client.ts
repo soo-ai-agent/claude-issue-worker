@@ -2,13 +2,13 @@ import { QueryCache, QueryClient } from "@tanstack/react-query";
 
 import { ApiError } from "@/lib/api-error";
 
-function printUnknownError(error: Error): void {
+function printUnknownError(error: Error) {
   if (!(error instanceof ApiError)) {
     console.error(error);
   }
 }
 
-export const queryClient: QueryClient = new QueryClient({
+export const queryClient = new QueryClient({
   queryCache: new QueryCache({ onError: printUnknownError }),
   defaultOptions: { queries: { retry: false } },
 });

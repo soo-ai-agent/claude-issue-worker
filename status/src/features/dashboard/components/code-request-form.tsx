@@ -1,17 +1,15 @@
-import type { UseMutationResult } from "@tanstack/react-query";
-import { type ChangeEvent, type FormEvent, type JSX, type KeyboardEvent, useId } from "react";
+import { type FormEvent, type KeyboardEvent, useId } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { getIssueBranch } from "@/config/dashboard";
 import { NEW_ISSUE_PATH, getFilesPath, getIssuePath } from "@/config/paths";
-import { type CodeRequestFocusRefs, type FormFocus, useCodeRequestFocus } from "@/features/dashboard/hooks/use-code-request-focus";
+import { type FormFocus, useCodeRequestFocus } from "@/features/dashboard/hooks/use-code-request-focus";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
-import { type ShortCode, REQUEST_TEXT_MAX, buildCodeRequest, makeShortCode } from "@/features/dashboard/utils/code-request";
+import { REQUEST_TEXT_MAX, buildCodeRequest, makeShortCode } from "@/features/dashboard/utils/code-request";
 import { getTextAfterRequest, findCodeRequestBlock } from "@/features/dashboard/utils/code-request-status";
 import type { IssueDetail } from "@/types/issue-detail";
-import type { Comment } from "@/types/github/comment";
 import { type LineRange, getRangeLabel } from "@/utils/line-range";
 import styles from "./code-request-form.module.css";
 
@@ -29,29 +27,29 @@ export interface CodeRequestFormProps {
   readonly onClose: () => void;
 }
 
-export function CodeRequestForm({ detail, path, range, codeVersion, lines, text, onTextChange, focus, onGrowUp, onGrowDown, onClose }: CodeRequestFormProps): JSX.Element {
-  const issueNumber: number = detail.issue.number;
-  const creation: UseMutationResult<Comment, Error, string> = useCreateComment(issueNumber);
-  const fieldId: string = useId();
-  const { noticeRef, fieldRef, upRef, downRef }: CodeRequestFocusRefs = useCodeRequestFocus(focus, creation.isSuccess);
-  const shortCode: ShortCode = makeShortCode(lines);
-  const blockReason: string | null = findCodeRequestBlock(detail);
+export function CodeRequestForm({ detail, path, range, codeVersion, lines, text, onTextChange, focus, onGrowUp, onGrowDown, onClose }: CodeRequestFormProps) {
+  const issueNumber = detail.issue.number;
+  const creation = useCreateComment(issueNumber);
+  const fieldId = useId();
+  const { noticeRef, fieldRef, upRef, downRef } = useCodeRequestFocus(focus, creation.isSuccess);
+  const shortCode = makeShortCode(lines);
+  const blockReason = findCodeRequestBlock(detail);
 
-  function submit(event: FormEvent<HTMLFormElement>): void {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     creation.mutate(
       buildCodeRequest({ path: path, range: range, baseCommit: codeVersion, codeLines: lines, text: text }),
-      { onSuccess: (): void => onTextChange("") },
+      { onSuccess: () => onTextChange("") },
     );
   }
 
-  function closeOnEscape(event: KeyboardEvent<HTMLDivElement>): void {
+  function closeOnEscape(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape") {
       onClose();
     }
   }
 
-  const closeButton: JSX.Element = <Button onClick={onClose}>닫기</Button>;
+  const closeButton = <Button onClick={onClose}>닫기</Button>;
   if (creation.isSuccess) {
     return (
       <div className={styles.box} role="group" aria-label="코드 수정 요청" onKeyDown={closeOnEscape}>
@@ -101,7 +99,7 @@ export function CodeRequestForm({ detail, path, range, codeVersion, lines, text,
           aria-describedby={`${fieldId}-hint`}
           value={text}
           placeholder="예: 이 문구를 「저장했어요」로 바꿔 주세요"
-          onChange={(event: ChangeEvent<HTMLTextAreaElement>): void => onTextChange(event.target.value)}
+          onChange={(event) => onTextChange(event.target.value)}
         />
         <p id={`${fieldId}-hint`} className={styles.hint}>
           보내면 이슈에 코멘트로 남고, Claude 가 다시 시작해서 고쳐요. 저장소를 고칠 권한이 있는 사람의 요청만 읽어요.

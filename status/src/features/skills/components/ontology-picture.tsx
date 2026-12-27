@@ -1,17 +1,17 @@
-import { type JSX, useId } from "react";
+import { useId } from "react";
 
 import type { SkillNode } from "@/features/skills/types/skill-node";
-import type { OntologyDot, OntologyDrawing, OntologyLine } from "@/features/skills/utils/ontology-drawing";
+import type { OntologyDot, OntologyDrawing } from "@/features/skills/utils/ontology-drawing";
 import { EdgeKind, NodeKind } from "@/features/skills/utils/ontology-graph";
 import styles from "./ontology-graph.module.css";
 
-const SKILL_HIT_RADIUS: number = 10;
+const SKILL_HIT_RADIUS = 10;
 
 function getArrowId(arrowName: string, isMatched: boolean): string {
   return `${arrowName}-${isMatched ? "on" : "off"}`;
 }
 
-function ArrowMarker({ arrowName, isMatched }: { arrowName: string; isMatched: boolean }): JSX.Element {
+function ArrowMarker({ arrowName, isMatched }: { arrowName: string; isMatched: boolean }) {
   return (
     <marker
       id={getArrowId(arrowName, isMatched)}
@@ -27,15 +27,15 @@ function ArrowMarker({ arrowName, isMatched }: { arrowName: string; isMatched: b
   );
 }
 
-function OntologyDotView({ dot, onOpenSkill }: { dot: OntologyDot; onOpenSkill: (skill: SkillNode) => void }): JSX.Element {
+function OntologyDotView({ dot, onOpenSkill }: { dot: OntologyDot; onOpenSkill: (skill: SkillNode) => void }) {
   const { node, point } = dot;
-  const skill: SkillNode | null = node.skill;
+  const skill = node.skill;
   return (
     <g
       className={styles.node}
       data-kind={node.kind}
       data-matched={node.isMatched ? "true" : undefined}
-      onClick={skill === null ? undefined : (): void => onOpenSkill(skill)}
+      onClick={skill === null ? undefined : () => onOpenSkill(skill)}
     >
       <title>{node.title}</title>
       {skill === null ? null : <circle className={styles.hit} cx={point.x} cy={point.y} r={SKILL_HIT_RADIUS} />}
@@ -51,9 +51,9 @@ interface OntologyPictureProps {
   readonly onOpenSkill: (skill: SkillNode) => void;
 }
 
-export function OntologyPicture({ drawing, summary, onOpenSkill }: OntologyPictureProps): JSX.Element {
+export function OntologyPicture({ drawing, summary, onOpenSkill }: OntologyPictureProps) {
   // useId 가 붙이는 기호는 SVG 의 url(#…) 에서 읽히지 않는다
-  const arrowName: string = `ontology-arrow-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const arrowName = `ontology-arrow-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <div className={styles.scroll} tabIndex={0} role="group" aria-label="분류 그래프. 화면이 좁으면 옆으로 밀어서 볼 수 있어요">
       <svg
@@ -67,7 +67,7 @@ export function OntologyPicture({ drawing, summary, onOpenSkill }: OntologyPictu
           <ArrowMarker arrowName={arrowName} isMatched={false} />
           <ArrowMarker arrowName={arrowName} isMatched={true} />
         </defs>
-        {drawing.lines.map((line: OntologyLine): JSX.Element => (
+        {drawing.lines.map((line) => (
           <line
             key={`${line.edge.source}\n${line.edge.target}`}
             className={styles.edge}
@@ -80,7 +80,7 @@ export function OntologyPicture({ drawing, summary, onOpenSkill }: OntologyPictu
             markerEnd={line.edge.kind === EdgeKind.IS_A ? `url(#${getArrowId(arrowName, line.edge.isMatched)})` : undefined}
           />
         ))}
-        {drawing.dots.map((dot: OntologyDot): JSX.Element => <OntologyDotView key={dot.node.id} dot={dot} onOpenSkill={onOpenSkill} />)}
+        {drawing.dots.map((dot) => <OntologyDotView key={dot.node.id} dot={dot} onOpenSkill={onOpenSkill} />)}
       </svg>
     </div>
   );

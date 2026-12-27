@@ -3,9 +3,9 @@ import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/r
 import { startTest, testRunsOptions } from "@/lib/github/tests";
 
 export function useStartTest(): UseMutationResult<void, Error, number> {
-  const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
+  const queryClient = useQueryClient();
 
-  function reloadRuns(): Promise<void> {
+  function reloadRuns() {
     return queryClient.invalidateQueries({ queryKey: testRunsOptions().queryKey });
   }
 

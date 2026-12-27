@@ -1,15 +1,13 @@
-import type { JSX } from "react";
-
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { OntologyGraph } from "@/features/skills/components/ontology-graph";
 import { OntologyRecommendation } from "@/features/skills/components/ontology-recommendation";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
-import { type OntologyViewState, useOntologyView } from "@/features/skills/hooks/use-ontology-view";
+import { useOntologyView } from "@/features/skills/hooks/use-ontology-view";
 import styles from "./ontology-view.module.css";
 
-export function OntologyView(): JSX.Element {
-  const view: OntologyViewState = useOntologyView();
+export function OntologyView() {
+  const view = useOntologyView();
   if (view.status !== "success") {
     return <SkillsUnavailable view={view} />;
   }
@@ -21,7 +19,7 @@ export function OntologyView(): JSX.Element {
         : (
           <Section title="먼저 확인할 것" description="용어집과 스킬이 어긋난 곳이에요.">
             <ul className={styles.problems}>
-              {problems.map((problem: string): JSX.Element => <li key={problem}>{problem}</li>)}
+              {problems.map((problem) => <li key={problem}>{problem}</li>)}
             </ul>
           </Section>
         )}

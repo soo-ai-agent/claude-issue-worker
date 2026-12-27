@@ -1,5 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { useGetImportGraph } from "@/features/impact/hooks/use-get-import-graph";
 import type { ImportGraph } from "@/features/impact/types/import-graph";
 
@@ -12,7 +10,7 @@ export type FileImpactView =
   | { readonly status: "success"; readonly graph: ImportGraph };
 
 export function useFileImpact(pr: number | null): FileImpactView {
-  const graphQuery: UseQueryResult<ImportGraph | null, Error> = useGetImportGraph(pr);
+  const graphQuery = useGetImportGraph(pr);
   if (pr === null) {
     return { status: "no-pr" };
   }

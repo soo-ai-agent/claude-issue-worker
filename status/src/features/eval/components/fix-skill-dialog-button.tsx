@@ -1,11 +1,9 @@
-import type { JSX } from "react";
-
 import { Button } from "@/components/ui/button";
 import { FixSkillDialog } from "@/features/eval/components/fix-skill-dialog";
-import { type FixSkillDialogButtonView, useFixSkillDialogButton } from "@/features/eval/hooks/use-fix-skill-dialog-button";
+import { useFixSkillDialogButton } from "@/features/eval/hooks/use-fix-skill-dialog-button";
 
-export function FixSkillDialogButton({ skill }: { readonly skill: string }): JSX.Element {
-  const fix: FixSkillDialogButtonView = useFixSkillDialogButton(skill);
+export function FixSkillDialogButton({ skill }: { readonly skill: string }) {
+  const fix = useFixSkillDialogButton(skill);
   return (
     <>
       <Button data-variant="primary" onClick={fix.open}>실패 로그로 Skill 고치기</Button>

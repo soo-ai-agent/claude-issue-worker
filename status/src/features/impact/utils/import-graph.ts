@@ -7,12 +7,12 @@ import type { SpreadFile } from "@/features/impact/types/spread-file";
 type Json = Record<string, unknown>;
 
 // 아래 한도와 정규식은 엔진(shared/impact.js)과 같아야 두 결과가 어긋나지 않는다
-const MAX_FILES: number = 20000;
-const MAX_PATH_LENGTH: number = 200;
-const SHA: RegExp = /^[0-9a-f]{40}$/;
-const CODE_FILE: RegExp = /\.[cm]?[jt]sx?$/;
-const DOCUMENT_FILE: RegExp = /\.(md|txt)$/i;
-const CONFIG_FILE: RegExp = /(^|\/)(tsconfig[^/]*\.json|jsconfig\.json|package\.json)$/;
+const MAX_FILES = 20000;
+const MAX_PATH_LENGTH = 200;
+const SHA = /^[0-9a-f]{40}$/;
+const CODE_FILE = /\.[cm]?[jt]sx?$/;
+const DOCUMENT_FILE = /\.(md|txt)$/i;
+const CONFIG_FILE = /(^|\/)(tsconfig[^/]*\.json|jsconfig\.json|package\.json)$/;
 
 function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
@@ -24,7 +24,7 @@ function isIndex(value: unknown, size: number): value is number {
 
 function isIndexList(value: unknown, size: number): value is number[] {
   return Array.isArray(value) && value.length <= size && new Set(value).size === value.length
-    && value.every((item: unknown): boolean => isIndex(item, size));
+    && value.every((item) => isIndex(item, size));
 }
 
 function isFilePath(value: unknown): value is string {
@@ -36,12 +36,12 @@ function isFileList(value: unknown): value is string[] {
 }
 
 function isImporterTable(value: unknown, size: number): value is number[][] {
-  return Array.isArray(value) && value.length === size && value.every((importers: unknown): boolean => isIndexList(importers, size));
+  return Array.isArray(value) && value.length === size && value.every((importers) => isIndexList(importers, size));
 }
 
 function isUnresolvedTable(value: unknown, size: number): value is [number, number][] {
   return Array.isArray(value) && value.length <= size
-    && value.every((pair: unknown): boolean => Array.isArray(pair) && pair.length === 2 && isIndex(pair[0], size) && isCount(pair[1]));
+    && value.every((pair) => Array.isArray(pair) && pair.length === 2 && isIndex(pair[0], size) && isCount(pair[1]));
 }
 
 function makeTooLargeGraph(sha: string, scanned: number): ImportGraph {
@@ -64,7 +64,7 @@ export function readImportGraph(value: unknown): ImportGraph | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return null;
   }
-  const json: Json = value as Json;
+  const json = value as Json;
   if (json.version !== 1 || typeof json.sha !== "string" || !SHA.test(json.sha) || !isCount(json.scanned)) {
     return null;
   }
@@ -74,7 +74,7 @@ export function readImportGraph(value: unknown): ImportGraph | null {
   if (!isFileList(json.files)) {
     return null;
   }
-  const size: number = json.files.length;
+  const size = json.files.length;
   if (!isImporterTable(json.importers, size) || !isIndexList(json.tests, size) || !isIndexList(json.ambient, size) || !isUnresolvedTable(json.unresolved, size)) {
     return null;
   }
@@ -105,7 +105,7 @@ export function parseImportGraph(text: string): ImportGraph | null {
 }
 
 function findNextFiles(graph: ImportGraph, currentFiles: readonly number[], seen: ReadonlySet<number>): Map<number, number> {
-  const viaByFile: Map<number, number> = new Map();
+  const viaByFile = new Map<number, number>();
   for (const file of currentFiles) {
     for (const importer of graph.importers[file]) {
       if (!seen.has(importer) && !viaByFile.has(importer)) {
@@ -118,11 +118,11 @@ function findNextFiles(graph: ImportGraph, currentFiles: readonly number[], seen
 
 function findFilesByHop(graph: ImportGraph, startFiles: readonly number[]): SpreadFile[][] {
   const filesByHop: SpreadFile[][] = [];
-  const seen: Set<number> = new Set(startFiles);
-  let viaByFile: Map<number, number> = findNextFiles(graph, startFiles, seen);
+  const seen = new Set(startFiles);
+  let viaByFile = findNextFiles(graph, startFiles, seen);
   while (viaByFile.size > 0) {
     const hopFiles: SpreadFile[] = [];
-    const currentFiles: number[] = [...viaByFile.keys()].sort((left: number, right: number): number => left - right);
+    const currentFiles = [...viaByFile.keys()].sort((left, right) => left - right);
     for (const file of currentFiles) {
       seen.add(file);
       hopFiles.push({ path: graph.files[file], hop: filesByHop.length + 1, test: graph.tests.has(file), via: graph.files[viaByFile.get(file) as number] });
@@ -134,23 +134,23 @@ function findFilesByHop(graph: ImportGraph, startFiles: readonly number[]): Spre
 }
 
 function countTests(files: readonly SpreadFile[]): number {
-  return files.filter((file: SpreadFile): boolean => file.test).length;
+  return files.filter((file) => file.test).length;
 }
 
 function makeHops(filesByHop: readonly (readonly SpreadFile[])[]): ImpactHop[] {
-  let total: number = 0;
-  return filesByHop.map((files: readonly SpreadFile[], index: number): ImpactHop => {
+  let total = 0;
+  return filesByHop.map((files, index): ImpactHop => {
     total += files.length;
     return { hop: index + 1, files: files.length, tests: countTests(files), total: total };
   });
 }
 
 function makePathReasons(graph: ImportGraph, starts: readonly string[], unknown: readonly string[]): string[] {
-  const globalFiles: Set<string> = new Set([...graph.ambient].map((file: number): string => graph.files[file]));
-  const missedCodeCount: number = unknown.filter((path: string): boolean => CODE_FILE.test(path)).length;
-  const missedOtherCount: number = unknown.filter((path: string): boolean => !CODE_FILE.test(path) && !DOCUMENT_FILE.test(path)).length;
-  const notCodeCount: number = starts.filter((path: string): boolean => !CODE_FILE.test(path)).length;
-  const globalCount: number = starts.filter((path: string): boolean => globalFiles.has(path)).length;
+  const globalFiles = new Set([...graph.ambient].map((file) => graph.files[file]));
+  const missedCodeCount = unknown.filter((path) => CODE_FILE.test(path)).length;
+  const missedOtherCount = unknown.filter((path) => !CODE_FILE.test(path) && !DOCUMENT_FILE.test(path)).length;
+  const notCodeCount = starts.filter((path) => !CODE_FILE.test(path)).length;
+  const globalCount = starts.filter((path) => globalFiles.has(path)).length;
   const reasons: string[] = [];
   if (missedCodeCount > 0) {
     reasons.push(`파일 ${missedCodeCount}개는 표에 없어 알 수 없어요. 표를 만든 뒤에 생겼거나 표에 싣지 못한 파일이에요.`);
@@ -164,14 +164,14 @@ function makePathReasons(graph: ImportGraph, starts: readonly string[], unknown:
   if (globalCount > 0) {
     reasons.push(`파일 ${globalCount}개는 전역 선언이라 import 하지 않아도 쓰일 수 있어요.`);
   }
-  if ([...starts, ...unknown].some((path: string): boolean => CONFIG_FILE.test(path))) {
+  if ([...starts, ...unknown].some((path) => CONFIG_FILE.test(path))) {
     reasons.push("import 를 푸는 설정 파일(tsconfig, jsconfig, package.json)이라 어디까지 닿는지 알 수 없어요.");
   }
   return reasons;
 }
 
 function countUnresolved(graph: ImportGraph, reachedPaths: ReadonlySet<string>): number {
-  let count: number = 0;
+  let count = 0;
   for (const [file, misses] of graph.unresolved) {
     if (!reachedPaths.has(graph.files[file])) {
       count += misses;
@@ -181,7 +181,7 @@ function countUnresolved(graph: ImportGraph, reachedPaths: ReadonlySet<string>):
 }
 
 function makeTableReasons(graph: ImportGraph, reachedPaths: ReadonlySet<string>): string[] {
-  const unresolvedCount: number = countUnresolved(graph, reachedPaths);
+  const unresolvedCount = countUnresolved(graph, reachedPaths);
   const reasons: string[] = [];
   if (graph.brokenConfigs > 0) {
     reasons.push(`tsconfig ${graph.brokenConfigs}개를 온전히 읽지 못했어요.`);
@@ -199,18 +199,18 @@ function makeTableReasons(graph: ImportGraph, reachedPaths: ReadonlySet<string>)
 }
 
 export function makeSpread(graph: ImportGraph, paths: readonly string[]): Spread {
-  const indexByPath: Map<string, number> = new Map(graph.files.map((file: string, index: number): [string, number] => [file, index]));
+  const indexByPath = new Map(graph.files.map((file, index): [string, number] => [file, index]));
   const inputs: string[] = [...new Set(paths)];
-  const starts: string[] = inputs.filter((path: string): boolean => indexByPath.has(path));
-  const unknown: string[] = inputs.filter((path: string): boolean => !indexByPath.has(path));
-  const filesByHop: SpreadFile[][] = findFilesByHop(graph, starts.map((path: string): number => indexByPath.get(path) as number));
-  const files: SpreadFile[] = filesByHop.flat();
-  const reachedPaths: Set<string> = new Set([...starts, ...files.map((file: SpreadFile): string => file.path)]);
+  const starts = inputs.filter((path) => indexByPath.has(path));
+  const unknown = inputs.filter((path) => !indexByPath.has(path));
+  const filesByHop = findFilesByHop(graph, starts.map((path) => indexByPath.get(path) as number));
+  const files = filesByHop.flat();
+  const reachedPaths = new Set<string>([...starts, ...files.map((file) => file.path)]);
   const reasons: string[] = [...makePathReasons(graph, starts, unknown), ...makeTableReasons(graph, reachedPaths)];
   return {
     starts: starts,
     unknown: unknown,
-    docs: unknown.filter((path: string): boolean => DOCUMENT_FILE.test(path)),
+    docs: unknown.filter((path) => DOCUMENT_FILE.test(path)),
     files: files,
     hops: makeHops(filesByHop),
     total: files.length,

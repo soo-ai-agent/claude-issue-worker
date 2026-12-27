@@ -1,11 +1,9 @@
-import { type JSX } from "react";
-
 import { StatusBadge } from "@/components/ui/status-badge";
-import { type TokenPermissionView, useTokenPermissionBadge } from "@/features/token/hooks/use-token-permission-badge";
+import { useTokenPermissionBadge } from "@/features/token/hooks/use-token-permission-badge";
 import { StatusTone } from "@/types/status-tone";
 
-export function TokenPermissionBadge(): JSX.Element {
-  const view: TokenPermissionView = useTokenPermissionBadge();
+export function TokenPermissionBadge() {
+  const view = useTokenPermissionBadge();
 
   if (view.status === "pending") {
     return <StatusBadge tone={StatusTone.IDLE} label="권한 확인 중" />;

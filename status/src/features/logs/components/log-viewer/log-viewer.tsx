@@ -7,7 +7,7 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
 import { LOGS_PATH } from "@/config/paths";
-import { type LogViewerView, useLogViewer } from "@/features/logs/hooks/use-log-viewer";
+import { useLogViewer } from "@/features/logs/hooks/use-log-viewer";
 import type { ClaudeLogBody } from "@/features/logs/types/claude-log-body";
 import { LogViewKind } from "@/features/logs/types/log-view-kind";
 import { getRoleName } from "@/features/logs/utils/role-name";
@@ -23,8 +23,8 @@ interface LogViewerProps {
   readonly renderClaudeBody: (body: ClaudeLogBody) => JSX.Element;
 }
 
-export function LogViewer({ role, runKey, renderClaudeBody }: LogViewerProps): JSX.Element {
-  const viewer: LogViewerView = useLogViewer(role, runKey);
+export function LogViewer({ role, runKey, renderClaudeBody }: LogViewerProps) {
+  const viewer = useLogViewer(role, runKey);
   if (viewer.status === "pending") {
     return <QueryLoading />;
   }
@@ -47,9 +47,9 @@ export function LogViewer({ role, runKey, renderClaudeBody }: LogViewerProps): J
       </section>
     );
   }
-  const isClaude: boolean = viewer.view === LogViewKind.Claude;
+  const isClaude = viewer.view === LogViewKind.Claude;
   const items: SubMenuItem[] = [
-    { to: "?", label: "실행 로그", isActive: (): boolean => !isClaude },
+    { to: "?", label: "실행 로그", isActive: () => !isClaude },
     ...(viewer.file.hasJsonl ? [{ to: `?view=${LogViewKind.Claude}`, label: "Claude 대화", isActive: (): boolean => isClaude }] : []),
   ];
   return (

@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { readStored, removeStored, writeStored } from "@/lib/storage";
 import { ThemeMode } from "@/lib/theme";
 
-const THEME_KEY: string = "claude-dashboard-theme";
+const THEME_KEY = "claude-dashboard-theme";
 
 export interface ThemeModeSetting {
   readonly mode: ThemeMode;
@@ -11,7 +11,7 @@ export interface ThemeModeSetting {
 }
 
 function readThemeMode(): ThemeMode {
-  const saved: string | null = readStored(THEME_KEY);
+  const saved = readStored(THEME_KEY);
   if (saved === ThemeMode.LIGHT || saved === ThemeMode.DARK) {
     return saved;
   }
@@ -21,7 +21,7 @@ function readThemeMode(): ThemeMode {
 export function useThemeMode(): ThemeModeSetting {
   const [mode, setStoredMode] = useState<ThemeMode>(readThemeMode);
 
-  const setMode: (next: ThemeMode) => void = useCallback((next: ThemeMode): void => {
+  const setMode = useCallback((next: ThemeMode) => {
     setStoredMode(next);
     if (next === ThemeMode.SYSTEM) {
       removeStored(THEME_KEY);

@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, useId } from "react";
+import { type ReactNode, useId } from "react";
 
 import styles from "./section.module.css";
 
@@ -14,9 +14,9 @@ interface SectionProps {
   readonly children: ReactNode;
 }
 
-export function Section({ title, description, actions, card = true, divided = false, headingLevel = 3, id, hideTitle = false, children }: SectionProps): JSX.Element {
-  const titleId: string = useId();
-  const Heading: "h3" | "h4" = headingLevel === 4 ? "h4" : "h3";
+export function Section({ title, description, actions, card = true, divided = false, headingLevel = 3, id, hideTitle = false, children }: SectionProps) {
+  const titleId = useId();
+  const Heading = headingLevel === 4 ? "h4" : "h3";
   return (
     <section
       id={id}

@@ -1,4 +1,4 @@
-import { type JSX, useState } from "react";
+import { useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -7,14 +7,14 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { McpServerAddForm } from "@/features/settings/components/mcp-server-add-form";
 import { McpServerTable } from "@/features/settings/components/mcp-server-table";
-import { type McpSettingsView, useMcpSettings } from "@/features/settings/hooks/use-mcp-settings";
+import { useMcpSettings } from "@/features/settings/hooks/use-mcp-settings";
 import styles from "./settings.module.css";
 
-export function McpSettings(): JSX.Element {
-  const view: McpSettingsView = useMcpSettings();
+export function McpSettings() {
+  const view = useMcpSettings();
   const [removingName, setRemovingName] = useState<string | null>(null);
 
-  function closeConfirm(): void {
+  function closeConfirm() {
     setRemovingName(null);
   }
 
@@ -51,7 +51,7 @@ export function McpSettings(): JSX.Element {
             title={`${removingName} 서버를 뺄까요?`}
             confirmLabel="빼기"
             isPending={view.isSaving}
-            onConfirm={(): void => view.remove(removingName, closeConfirm)}
+            onConfirm={() => view.remove(removingName, closeConfirm)}
             onClose={closeConfirm}
           >
             <p>.mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 그다음부터 일꾼, 테스터, 「대화로 작업」이 이 서버의 도구를 쓰지 못해요.</p>

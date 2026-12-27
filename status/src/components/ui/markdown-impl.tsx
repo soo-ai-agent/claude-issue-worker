@@ -1,5 +1,5 @@
 import MDEditor from "@uiw/react-md-editor/nohighlight";
-import type { ComponentProps, JSX, MouseEvent } from "react";
+import type { ComponentProps, MouseEvent } from "react";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from "rehype-sanitize";
 
@@ -39,19 +39,19 @@ const SAFE_PREVIEW: PreviewOptions = {
   urlTransform: getSafeUrl,
 };
 
-function openLink(event: MouseEvent<HTMLElement>): void {
-  const href: string | null | undefined = (event.target as Element).closest("a")?.getAttribute("href");
+function openLink(event: MouseEvent<HTMLElement>) {
+  const href = (event.target as Element).closest("a")?.getAttribute("href");
   if (href === null || href === undefined) {
     return;
   }
   event.preventDefault();
-  const target: string | null = findLinkUrl(href);
+  const target = findLinkUrl(href);
   if (target !== null) {
     window.open(target, "_blank", "noopener,noreferrer");
   }
 }
 
-export function MarkdownViewImpl({ text, compact, inline }: MarkdownViewProps): JSX.Element {
+export function MarkdownViewImpl({ text, compact, inline }: MarkdownViewProps) {
   return (
     <div
       className={styles.view}
@@ -64,16 +64,16 @@ export function MarkdownViewImpl({ text, compact, inline }: MarkdownViewProps): 
   );
 }
 
-export default function MarkdownEditorImpl(props: MarkdownEditorProps): JSX.Element {
+export default function MarkdownEditorImpl(props: MarkdownEditorProps) {
   return (
-    <div className={styles.editor} onClickCapture={(event): void => {
+    <div className={styles.editor} onClickCapture={(event) => {
       if ((event.target as Element).closest(".w-md-editor-preview") !== null) {
         openLink(event);
       }
     }}>
       <MDEditor
         value={props.value}
-        onChange={(value?: string): void => props.onChange(value ?? "")}
+        onChange={(value?) => props.onChange(value ?? "")}
         preview={props.preview ?? "edit"}
         height={props.height ?? 320}
         visibleDragbar={false}

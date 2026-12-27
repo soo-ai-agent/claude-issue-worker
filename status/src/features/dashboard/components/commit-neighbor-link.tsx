@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { getIssuePath } from "@/config/paths";
@@ -12,7 +11,7 @@ export interface CommitNeighborLinkProps {
   readonly label: string;
 }
 
-export function CommitNeighborLink({ issueNumber, neighbor, label }: CommitNeighborLinkProps): JSX.Element {
+export function CommitNeighborLink({ issueNumber, neighbor, label }: CommitNeighborLinkProps) {
   if (neighbor === null) {
     return <span />;
   }

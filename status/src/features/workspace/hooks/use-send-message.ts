@@ -4,9 +4,9 @@ import { sendMessage, workspaceRunsOptions } from "@/lib/github/workspace";
 import type { Message } from "@/types/message";
 
 export function useSendMessage(): UseMutationResult<void, Error, Message> {
-  const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: sendMessage,
-    onSettled: (): Promise<void> => queryClient.invalidateQueries({ queryKey: workspaceRunsOptions().queryKey }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceRunsOptions().queryKey }),
   });
 }

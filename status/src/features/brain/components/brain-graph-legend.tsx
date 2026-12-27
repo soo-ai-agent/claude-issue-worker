@@ -1,12 +1,10 @@
-import type { JSX } from "react";
-
 import { getFolderColor, getFolderLabel } from "@/features/brain/utils/graph-view";
 import styles from "./brain-graph.module.css";
 
-export function BrainGraphLegend({folders, hasGhosts}: { folders: readonly string[]; hasGhosts: boolean }): JSX.Element {
+export function BrainGraphLegend({folders, hasGhosts}: { folders: readonly string[]; hasGhosts: boolean }) {
   return (
     <ul className={styles.legend} aria-label="색 범례">
-      {folders.map((folder: string): JSX.Element => (
+      {folders.map((folder) => (
         <li key={folder}>
           <span className={styles.swatch} data-color={getFolderColor(folders, folder)} />
           <span className={folder === "" ? undefined : "data"}>{getFolderLabel(folder)}</span>

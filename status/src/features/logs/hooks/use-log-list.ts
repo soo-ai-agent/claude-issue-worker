@@ -1,15 +1,14 @@
-import { type QueryClient, type UseQueryResult, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { type ChangeRun, useChangeRun } from "@/features/logs/hooks/use-change-run";
 import { useGetLogRuns } from "@/features/logs/hooks/use-get-log-runs";
 import { useGetLogTexts } from "@/features/logs/hooks/use-get-log-texts";
 import { useGetLogs } from "@/features/logs/hooks/use-get-logs";
-import { ALL_ROLES, type LogFilter, useLogFilter } from "@/features/logs/hooks/use-log-filter";
-import { type LogIssues, useLogIssues } from "@/features/logs/hooks/use-log-issues";
+import { ALL_ROLES, useLogFilter } from "@/features/logs/hooks/use-log-filter";
+import { useLogIssues } from "@/features/logs/hooks/use-log-issues";
 import type { LogHeader } from "@/features/logs/types/log-header";
 import type { LogListBody } from "@/features/logs/types/log-list-body";
-import type { LogRow } from "@/features/logs/types/log-row";
 import { makePullIssueMap } from "@/features/logs/utils/base-issue";
 import { type LogListSource, makeLogListResult } from "@/features/logs/utils/log-list";
 import { getTargetKey } from "@/features/logs/utils/log-target";
@@ -18,13 +17,10 @@ import { countCheckingRows, makeRowSummaries } from "@/features/logs/utils/row-s
 import { filterRowsByTarget, isPeriodicRole, makeLogRows, makeRowsWithoutLog, mergeRowsByRun, pickRowsToRead } from "@/features/logs/utils/rows";
 import { pickSummaryFiles } from "@/features/logs/utils/summary";
 import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
-import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { LogFile } from "@/types/log-file";
-import type { LogList } from "@/types/log-list";
-
-const SUMMARY_ROWS: number = 30;
-const PERIODIC_SUMMARY_ROWS: number = 40;
-const MORE_SUMMARY_ROWS: number = 30;
+const SUMMARY_ROWS = 30;
+const PERIODIC_SUMMARY_ROWS = 40;
+const MORE_SUMMARY_ROWS = 30;
 
 export interface LogListView {
   readonly role: string;
@@ -40,18 +36,18 @@ export interface LogListView {
 }
 
 export function useLogList(): LogListView {
-  const filter: LogFilter = useLogFilter();
-  const queryClient: QueryClient = useQueryClient();
-  const issues: LogIssues = useLogIssues();
-  const logsQuery: UseQueryResult<LogList, Error> = useGetLogs();
-  const runsQuery: UseQueryResult<Map<number, WorkflowRun>, Error> = useGetLogRuns();
-  const changeRun: ChangeRun = useChangeRun();
-  const [extraSummaryCount, setExtraSummaryCount] = useState<number>(0);
+  const filter = useLogFilter();
+  const queryClient = useQueryClient();
+  const issues = useLogIssues();
+  const logsQuery = useGetLogs();
+  const runsQuery = useGetLogRuns();
+  const changeRun = useChangeRun();
+  const [extraSummaryCount, setExtraSummaryCount] = useState(0);
 
-  const isAll: boolean = filter.role === ALL_ROLES;
-  const targetKey: string | null = filter.target === null ? null : getTargetKey(filter.target);
+  const isAll = filter.role === ALL_ROLES;
+  const targetKey = filter.target === null ? null : getTargetKey(filter.target);
   const files: readonly LogFile[] = logsQuery.data?.files ?? [];
-  const runs: Map<number, WorkflowRun> = runsQuery.data ?? new Map();
+  const runs = runsQuery.data ?? new Map();
 
   function getCachedText(file: LogFile): string {
     return queryClient.getQueryData(logTextOptions(getLogFilePath(file, "log")).queryKey) ?? "";
@@ -72,29 +68,29 @@ export function useLogList(): LogListView {
     return filter.showPeriodic || !isPeriodicRole(role);
   }
 
-  function readMore(): void {
-    setExtraSummaryCount((previous: number): number => previous + MORE_SUMMARY_ROWS);
+  function readMore() {
+    setExtraSummaryCount((previous) => previous + MORE_SUMMARY_ROWS);
   }
 
-  const issueByPull: Map<number, number> = makePullIssueMap(files, getCachedText);
-  const shownFiles: LogFile[] = files.filter((file: LogFile): boolean => isShownRole(file.role));
-  const logRows: LogRow[] = makeLogRows(shownFiles, runs, findHeader, isAll, findIssueOfPull);
-  const runRows: LogRow[] = makeRowsWithoutLog(runs.values(), files, isAll, findIssueOfPull).filter((row: LogRow): boolean => isShownRole(row.role));
-  const allRows: LogRow[] = mergeRowsByRun(logRows, runRows);
-  const rowsToRead: LogRow[] = pickRowsToRead(allRows, targetKey);
-  const summaryFiles: LogFile[] = pickSummaryFiles(
-    rowsToRead.flatMap((row: LogRow): readonly LogFile[] => row.files),
+  const issueByPull = makePullIssueMap(files, getCachedText);
+  const shownFiles = files.filter((file) => isShownRole(file.role));
+  const logRows = makeLogRows(shownFiles, runs, findHeader, isAll, findIssueOfPull);
+  const runRows = makeRowsWithoutLog(runs.values(), files, isAll, findIssueOfPull).filter((row) => isShownRole(row.role));
+  const allRows = mergeRowsByRun(logRows, runRows);
+  const rowsToRead = pickRowsToRead(allRows, targetKey);
+  const summaryFiles = pickSummaryFiles(
+    rowsToRead.flatMap((row) => row.files),
     SUMMARY_ROWS + extraSummaryCount,
     PERIODIC_SUMMARY_ROWS + extraSummaryCount,
   );
-  const textQueries: UseQueryResult<string, Error>[] = useGetLogTexts(summaryFiles.map((file: LogFile): string => getLogFilePath(file, "log")));
+  const textQueries = useGetLogTexts(summaryFiles.map((file) => getLogFilePath(file, "log")));
   const source: LogListSource = {
     summaries: makeRowSummaries(summaryFiles, textQueries),
     getText: getCachedText,
     findIssueTitle: issues.findIssueTitle,
     makeSearch: filter.makeSearch,
   };
-  const isPending: boolean = logsQuery.isPending || runsQuery.isPending;
+  const isPending = logsQuery.isPending || runsQuery.isPending;
 
   return {
     role: filter.role,

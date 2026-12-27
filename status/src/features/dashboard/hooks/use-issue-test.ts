@@ -1,12 +1,7 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import { getPullRequestNumbers, getIssueTestRuns } from "@/features/dashboard/utils/stage";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
-import type { IssueDetail } from "@/types/issue-detail";
 import type { Comment } from "@/types/github/comment";
-import type { Commit } from "@/types/github/commit";
-import type { WorkflowRun } from "@/types/github/workflow-run";
 import { isTestComment } from "@/utils/comment-kind";
 
 export type IssueTestView =
@@ -20,12 +15,12 @@ export type IssueTestView =
   };
 
 export function useIssueTest(issueNumber: number): IssueTestView {
-  const detailQuery: UseQueryResult<IssueDetail, Error> = useGetIssueDetail(issueNumber);
+  const detailQuery = useGetIssueDetail(issueNumber);
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }
-  const testRuns: WorkflowRun[] = getIssueTestRuns(detailQuery.data.runs, detailQuery.data.issue.number, getPullRequestNumbers(detailQuery.data.pullRequest));
-  const testerCommits: Commit[] = detailQuery.data.commits.filter((commit: Commit): boolean => isTesterCommit(commit, testRuns));
+  const testRuns = getIssueTestRuns(detailQuery.data.runs, detailQuery.data.issue.number, getPullRequestNumbers(detailQuery.data.pullRequest));
+  const testerCommits = detailQuery.data.commits.filter((commit) => isTesterCommit(commit, testRuns));
   return {
     status: "success",
     isClosed: detailQuery.data.issue.state === "closed",

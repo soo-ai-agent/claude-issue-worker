@@ -1,11 +1,9 @@
-import type { JSX } from "react";
-
 import { Section } from "@/components/ui/section";
 import { TesterSettingsMeaning } from "@/features/tests/components/tester-settings-meaning";
-import { type SavedMeaningView, useSavedMeaning } from "@/features/tests/hooks/use-saved-meaning";
+import { useSavedMeaning } from "@/features/tests/hooks/use-saved-meaning";
 
-export function SavedMeaning(): JSX.Element {
-  const saved: SavedMeaningView = useSavedMeaning();
+export function SavedMeaning() {
+  const saved = useSavedMeaning();
   if (saved.status === "hidden") {
     return <></>;
   }

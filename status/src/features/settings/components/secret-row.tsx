@@ -1,14 +1,13 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { TOKEN_PATH } from "@/config/paths";
 import { CheckRow } from "@/features/settings/components/check-row";
 import { StatusTone } from "@/types/status-tone";
 
-const NAME: string = "Claude 로그인 키";
-const PATH: string = "CLAUDE_CODE_OAUTH_TOKEN";
+const NAME = "Claude 로그인 키";
+const PATH = "CLAUDE_CODE_OAUTH_TOKEN";
 
-export function SecretRow({ hasSecret }: { hasSecret: boolean | null }): JSX.Element {
+export function SecretRow({ hasSecret }: { hasSecret: boolean | null }) {
   if (hasSecret === null) {
     return (
       <CheckRow

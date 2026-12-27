@@ -1,4 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useGetFullLog } from "@/features/workspace/hooks/use-get-full-log";
@@ -15,8 +14,8 @@ export interface FullLogDetailsView {
 }
 
 export function useFullLogDetails(workspaceName: string, threadId: string, run: number): FullLogDetailsView {
-  const [isOpen, setIsOpen] = useState<boolean>(false);
-  const logQuery: UseQueryResult<string | null, Error> = useGetFullLog(workspaceName, threadId, run, isOpen);
+  const [isOpen, setIsOpen] = useState(false);
+  const logQuery = useGetFullLog(workspaceName, threadId, run, isOpen);
   return {
     changeOpen: setIsOpen,
     isLoading: logQuery.isPending && isOpen,

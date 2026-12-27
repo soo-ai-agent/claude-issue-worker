@@ -1,4 +1,4 @@
-import { type ChangeEvent, type FormEvent, type JSX, useState } from "react";
+import { type FormEvent, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import styles from "./settings.module.css";
@@ -8,17 +8,17 @@ interface McpServerAddFormProps {
   readonly onAdd: (name: string, where: string, onAdded: () => void) => string | null;
 }
 
-export function McpServerAddForm({ isSaving, onAdd }: McpServerAddFormProps): JSX.Element {
-  const [name, setName] = useState<string>("");
-  const [where, setWhere] = useState<string>("");
+export function McpServerAddForm({ isSaving, onAdd }: McpServerAddFormProps) {
+  const [name, setName] = useState("");
+  const [where, setWhere] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
 
-  function clear(): void {
+  function clear() {
     setName("");
     setWhere("");
   }
 
-  function submit(event: FormEvent<HTMLFormElement>): void {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setProblem(onAdd(name, where, clear));
   }
@@ -32,7 +32,7 @@ export function McpServerAddForm({ isSaving, onAdd }: McpServerAddFormProps): JS
           placeholder="예: github"
           aria-describedby="mcp-name-help"
           value={name}
-          onChange={(event: ChangeEvent<HTMLInputElement>): void => setName(event.target.value)}
+          onChange={(event) => setName(event.target.value)}
         />
       </label>
       <label className={styles.field}>
@@ -42,7 +42,7 @@ export function McpServerAddForm({ isSaving, onAdd }: McpServerAddFormProps): JS
           placeholder="예: npx -y @modelcontextprotocol/server-filesystem . 또는 https://…"
           aria-describedby="mcp-where-help"
           value={where}
-          onChange={(event: ChangeEvent<HTMLInputElement>): void => setWhere(event.target.value)}
+          onChange={(event) => setWhere(event.target.value)}
         />
       </label>
       <Button type="submit" data-variant="primary" disabled={isSaving}>{isSaving ? "추가하는 중…" : "추가"}</Button>

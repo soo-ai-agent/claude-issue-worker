@@ -1,5 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { useGetAgents } from "@/features/settings/hooks/use-get-agents";
 
 export type AgentSettingsView =
@@ -8,7 +6,7 @@ export type AgentSettingsView =
   | { readonly status: "success"; readonly agents: readonly string[] };
 
 export function useAgentSettings(): AgentSettingsView {
-  const agentsQuery: UseQueryResult<readonly string[], Error> = useGetAgents();
+  const agentsQuery = useGetAgents();
   if (agentsQuery.isPending) {
     return { status: "pending" };
   }

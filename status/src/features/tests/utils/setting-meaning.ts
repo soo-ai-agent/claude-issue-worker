@@ -27,42 +27,42 @@ const COMMAND_MEANINGS: readonly CommandMeaning[] = [
   { command: /^mkdir\b/, meaning: "결과를 담을 폴더를 만들어요" },
 ];
 
-const FOLDER_PATTERN: RegExp = /^(?:\*\/)?([^*]+)\/\*+$/;
-const ENDING_PATTERN: RegExp = /^\*([^*/]+)$/;
-const MIDDLE_PATTERN: RegExp = /^\*([^*/]+)\*$/;
-const BEGINNING_PATTERN: RegExp = /^(?:\*\/)?([^*/]+)\*([^*/]*)$/;
+const FOLDER_PATTERN = /^(?:\*\/)?([^*]+)\/\*+$/;
+const ENDING_PATTERN = /^\*([^*/]+)$/;
+const MIDDLE_PATTERN = /^\*([^*/]+)\*$/;
+const BEGINNING_PATTERN = /^(?:\*\/)?([^*/]+)\*([^*/]*)$/;
 
 function findCommandMeaning(part: string): string | null {
-  return COMMAND_MEANINGS.find(({ command }: CommandMeaning): boolean => command.test(part))?.meaning ?? null;
+  return COMMAND_MEANINGS.find(({ command }) => command.test(part))?.meaning ?? null;
 }
 
 export function readCommandSteps(command: string): CommandStep[] {
-  const parts: string[] = command.split(/&&|;/).map((part: string): string => part.trim()).filter(Boolean);
-  return parts.map((part: string): CommandStep => ({ part: part, meaning: findCommandMeaning(part) }));
+  const parts = command.split(/&&|;/).map((part) => part.trim()).filter(Boolean);
+  return parts.map((part): CommandStep => ({ part: part, meaning: findCommandMeaning(part) }));
 }
 
 export function getPathMeaning(pattern: string): string {
-  const folder: RegExpExecArray | null = FOLDER_PATTERN.exec(pattern);
+  const folder = FOLDER_PATTERN.exec(pattern);
   if (folder !== null) {
     return `${pattern.startsWith("*/") ? "어디에 있든 " : ""}${folder[1]} 폴더 안의 파일`;
   }
-  const ending: RegExpExecArray | null = ENDING_PATTERN.exec(pattern);
+  const ending = ENDING_PATTERN.exec(pattern);
   if (ending !== null) {
     return `이름이 ${ending[1]} 로 끝나는 파일`;
   }
-  const middle: RegExpExecArray | null = MIDDLE_PATTERN.exec(pattern);
+  const middle = MIDDLE_PATTERN.exec(pattern);
   if (middle !== null) {
     return `이름에 ${middle[1]} 이 든 파일`;
   }
-  const beginning: RegExpExecArray | null = BEGINNING_PATTERN.exec(pattern);
+  const beginning = BEGINNING_PATTERN.exec(pattern);
   if (beginning !== null) {
-    const [, start, end]: string[] = beginning;
+    const [, start, end] = beginning;
     return end === "" ? `이름이 ${start} 로 시작하는 파일` : `이름이 ${start} 로 시작하고 ${end} 로 끝나는 파일`;
   }
   return pattern.includes("*") ? `${pattern} 무늬에 맞는 파일` : `${pattern} 파일`;
 }
 
 export function readPathMeanings(paths: string): PathMeaning[] {
-  const patterns: string[] = paths.split(/\s+/).filter(Boolean);
-  return patterns.map((pattern: string): PathMeaning => ({ pattern: pattern, meaning: getPathMeaning(pattern) }));
+  const patterns = paths.split(/\s+/).filter(Boolean);
+  return patterns.map((pattern): PathMeaning => ({ pattern: pattern, meaning: getPathMeaning(pattern) }));
 }

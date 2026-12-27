@@ -1,16 +1,13 @@
-import type { JSX } from "react";
-
 import { RelayCardItem } from "@/features/dashboard/components/issue/relay-card-item";
-import type { RelayCardView } from "@/features/dashboard/types/relay-card-view";
 import type { RelayRoundView } from "@/features/dashboard/types/relay-round-view";
 import styles from "@/features/dashboard/components/issue/issue-relay.module.css";
 
-export function RelayRound({ round }: { readonly round: RelayRoundView }): JSX.Element {
+export function RelayRound({ round }: { readonly round: RelayRoundView }) {
   return (
     <div className={styles.round}>
       <h4>{round.round}회차</h4>
       <ol className={styles.relay}>
-        {round.cards.map((item: RelayCardView): JSX.Element => <RelayCardItem key={item.card.role} item={item} round={round.round} />)}
+        {round.cards.map((item) => <RelayCardItem key={item.card.role} item={item} round={round.round} />)}
       </ol>
     </div>
   );

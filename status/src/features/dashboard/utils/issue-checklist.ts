@@ -5,12 +5,12 @@ import type { IssueDetail } from "@/types/issue-detail";
 import { isPersonComment } from "@/utils/comment-kind";
 
 export function getIssueChecklist(detail: IssueDetail): IssueChecklist {
-  const fromBody: string[] = readChecklist(detail.issue.body ?? "");
+  const fromBody = readChecklist(detail.issue.body ?? "");
   if (fromBody.length > 0) {
     return { source: ChecklistSource.BODY, items: fromBody };
   }
   for (const comment of detail.comments.filter(isPersonComment).toReversed()) {
-    const fromComment: string[] = readChecklist(comment.body);
+    const fromComment = readChecklist(comment.body);
     if (fromComment.length > 0) {
       return { source: ChecklistSource.COMMENT, items: fromComment };
     }

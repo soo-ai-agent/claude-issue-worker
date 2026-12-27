@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -10,7 +10,7 @@ import { ISSUES_PATH, getIssuePath } from "@/config/paths";
 import { IssueFacts } from "@/features/dashboard/components/issue/issue-facts";
 import { IssueTabs } from "@/features/dashboard/components/issue/issue-tabs";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
-import { type IssueFrameView, useIssueFrame } from "@/features/dashboard/hooks/use-issue-frame";
+import { useIssueFrame } from "@/features/dashboard/hooks/use-issue-frame";
 import { PERSON_ACTION_TEXT, PersonAction } from "@/features/dashboard/utils/person";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
@@ -23,8 +23,8 @@ export interface IssueFrameProps {
   readonly children: ReactNode;
 }
 
-export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: IssueFrameProps): JSX.Element {
-  const view: IssueFrameView = useIssueFrame(issueNumber);
+export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: IssueFrameProps) {
+  const view = useIssueFrame(issueNumber);
   if (view.status === "pending") {
     return <QueryLoading />;
   }
@@ -32,8 +32,8 @@ export function IssueFrame({ issueNumber, tab, renderRerunChecks, children }: Is
     return <QueryErrorNotice error={view.error} />;
   }
 
-  const isCommitTab: boolean = tab === "commits";
-  const badge: JSX.Element = <StatusBadge tone={getStageTone(view.state)} label={STAGE_TEXT[view.state.stage]} />;
+  const isCommitTab = tab === "commits";
+  const badge = <StatusBadge tone={getStageTone(view.state)} label={STAGE_TEXT[view.state.stage]} />;
   return (
     <>
       <div className={styles.titleRow}>

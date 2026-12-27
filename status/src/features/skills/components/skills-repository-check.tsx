@@ -1,14 +1,14 @@
-import { type JSX, useState } from "react";
+import { useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SkillsGroupPicker } from "@/features/skills/components/skills-group-picker";
 import { VersionPicker } from "@/features/skills/components/version-picker";
-import { type SkillsRepositoryCheckView, useSkillsRepositoryCheck } from "@/features/skills/hooks/use-skills-repository-check";
+import { useSkillsRepositoryCheck } from "@/features/skills/hooks/use-skills-repository-check";
 import styles from "./skills-card.module.css";
 
-const PRIVATE_NOTICE: string = "비공개 저장소예요. 작업 저장소의 Actions Secret 에 이 저장소를 읽을 수 있는 토큰을 "
+const PRIVATE_NOTICE = "비공개 저장소예요. 작업 저장소의 Actions Secret 에 이 저장소를 읽을 수 있는 토큰을 "
   + "CLAUDE_SKILLS_TOKEN 으로 넣어야 엔진이 스킬을 받아요. 없으면 다음 실행부터 일꾼, 테스터, 리뷰어가 멈춰요.";
 
 interface SkillsRepositoryCheckProps {
@@ -21,11 +21,11 @@ interface SkillsRepositoryCheckProps {
   readonly onCreated: () => void;
 }
 
-export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, groups, onGroupsChange, onCreated }: SkillsRepositoryCheckProps): JSX.Element {
-  const check: SkillsRepositoryCheckView = useSkillsRepositoryCheck(repo);
-  const [isConfirming, setIsConfirming] = useState<boolean>(false);
+export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, groups, onGroupsChange, onCreated }: SkillsRepositoryCheckProps) {
+  const check = useSkillsRepositoryCheck(repo);
+  const [isConfirming, setIsConfirming] = useState(false);
 
-  function closeConfirm(): void {
+  function closeConfirm() {
     setIsConfirming(false);
   }
 
@@ -39,7 +39,7 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
     return (
       <>
         <div className={styles.row}>
-          <Button disabled={check.isCreating} onClick={(): void => setIsConfirming(true)}>이 이름으로 새 스킬 저장소 만들기</Button>
+          <Button disabled={check.isCreating} onClick={() => setIsConfirming(true)}>이 이름으로 새 스킬 저장소 만들기</Button>
         </div>
         {check.createError === null ? null : <QueryErrorNotice error={check.createError} />}
         {isConfirming
@@ -49,7 +49,7 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
               confirmLabel="만들기"
               isPending={check.isCreating}
               onClose={closeConfirm}
-              onConfirm={(): void => check.create(onCreated, closeConfirm)}
+              onConfirm={() => check.create(onCreated, closeConfirm)}
             >
               <p>
                 비공개 저장소를 만들고, 기본 브랜치에 구조를 설명하는 README.md 와 예시 스킬

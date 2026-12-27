@@ -1,11 +1,11 @@
-const HEADING_LINE: RegExp = /^\s*#{1,6}\s/;
-const HEADING_MARK: RegExp = /^\s*#{1,6}\s*/;
-const CHECKLIST_ITEM: RegExp = /^\s*[-*]\s+(?:\[.\])?\s*(.*)$/;
-const NUMBERED_ITEM: RegExp = /^\s*\d+\.\s+(.+)$/;
+const HEADING_LINE = /^\s*#{1,6}\s/;
+const HEADING_MARK = /^\s*#{1,6}\s*/;
+const CHECKLIST_ITEM = /^\s*[-*]\s+(?:\[.\])?\s*(.*)$/;
+const NUMBERED_ITEM = /^\s*\d+\.\s+(.+)$/;
 
 function getSectionLines(text: string, title: string): string[] {
   const lines: string[] = [];
-  let inSection: boolean = false;
+  let inSection = false;
   for (const line of text.split("\n")) {
     if (HEADING_LINE.test(line)) {
       inSection = line.replace(HEADING_MARK, "").trim() === title;
@@ -21,7 +21,7 @@ function getSectionLines(text: string, title: string): string[] {
 function getMatchedItems(lines: readonly string[], pattern: RegExp): string[] {
   const items: string[] = [];
   for (const line of lines) {
-    const match: RegExpExecArray | null = pattern.exec(line);
+    const match = pattern.exec(line);
     if (match !== null && match[1].trim() !== "") {
       items.push(match[1].trim());
     }
@@ -38,14 +38,14 @@ export function readPlanTasks(planBody: string): string[] {
 }
 
 // 엔진 shared/diff-report.js 가 읽는 줄과 모양이 같아야 한다.
-export const TASK_LINE: RegExp = /^할 일: *(\d+)\/(\d+) *$/m;
+export const TASK_LINE = /^할 일: *(\d+)\/(\d+) *$/m;
 
 export function getCommitBody(message: string): string {
   return message.split("\n").slice(1).join("\n");
 }
 
 export function readTaskNumber(message: string): number {
-  const match: RegExpExecArray | null = TASK_LINE.exec(getCommitBody(message));
+  const match = TASK_LINE.exec(getCommitBody(message));
   if (match === null) {
     return 0;
   }

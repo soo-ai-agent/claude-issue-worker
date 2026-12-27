@@ -1,5 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { useGetInstallCheck } from "@/features/settings/hooks/use-get-install-check";
 import { countUnready, type WorkflowCheck, makeWorkflowChecks } from "@/features/settings/utils/install-workflows";
 import type { InstallCheck } from "@/lib/github/setup";
@@ -16,9 +14,9 @@ export type InstallCardView =
   };
 
 export function useInstallCard(): InstallCardView {
-  const installQuery: UseQueryResult<InstallCheck, Error> = useGetInstallCheck();
+  const installQuery = useGetInstallCheck();
 
-  function recheck(): void {
+  function recheck() {
     void installQuery.refetch();
   }
 
@@ -28,6 +26,6 @@ export function useInstallCard(): InstallCardView {
   if (installQuery.isLoadingError) {
     return { status: "error", error: installQuery.error };
   }
-  const workflows: WorkflowCheck[] = makeWorkflowChecks(installQuery.data.workflows);
+  const workflows = makeWorkflowChecks(installQuery.data.workflows);
   return { status: "success", check: installQuery.data, workflows: workflows, unreadyCount: countUnready(workflows), recheck: recheck };
 }

@@ -1,7 +1,7 @@
 import type { McpServer, McpServers } from "@/lib/github/setup";
 
 // 이름이 mcp__<이름> 꼴의 도구 이름이 되어 이 글자들만 쓸 수 있다
-const NAME_PATTERN: RegExp = /^[A-Za-z0-9_-]+$/;
+const NAME_PATTERN = /^[A-Za-z0-9_-]+$/;
 
 export interface McpServerRow {
   readonly name: string;
@@ -16,7 +16,7 @@ function getCommandOrUrl(server: McpServer): string {
 }
 
 export function makeMcpServerRows(servers: McpServers): McpServerRow[] {
-  return Object.entries(servers).map(([name, server]: [string, McpServer]): McpServerRow => ({ name: name, where: getCommandOrUrl(server) }));
+  return Object.entries(servers).map(([name, server]): McpServerRow => ({ name: name, where: getCommandOrUrl(server) }));
 }
 
 export function checkMcpServerName(name: string, servers: McpServers): string | null {
@@ -27,14 +27,14 @@ export function checkMcpServerName(name: string, servers: McpServers): string | 
 }
 
 export function addMcpServer(servers: McpServers, name: string, commandOrUrl: string): McpServers {
-  const trimmed: string = commandOrUrl.trim();
+  const trimmed = commandOrUrl.trim();
   if (/^https?:\/\//.test(trimmed)) {
     return { ...servers, [name]: { type: "http", url: trimmed } };
   }
-  const words: string[] = trimmed.split(/\s+/);
+  const words = trimmed.split(/\s+/);
   return { ...servers, [name]: { command: words[0], args: words.slice(1) } };
 }
 
 export function removeMcpServer(servers: McpServers, name: string): McpServers {
-  return Object.fromEntries(Object.entries(servers).filter(([found]: [string, McpServer]): boolean => found !== name));
+  return Object.fromEntries(Object.entries(servers).filter(([found]) => found !== name));
 }

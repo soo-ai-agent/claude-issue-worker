@@ -1,5 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { useGetCommitFiles } from "@/features/dashboard/hooks/use-get-commit-files";
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import { getBodyWithoutTask, isBigCommit, getCommitsAround, getCommitSubject, countChangedLines, findTaskNumberText, getCommitTypeLabel } from "@/features/dashboard/utils/commits";
@@ -33,18 +31,18 @@ export interface LoadedCommitView {
 export type CommitPageView = { readonly status: "pending" } | LoadedCommitView;
 
 export function useCommitPage(issueNumber: number, sha: string): CommitPageView {
-  const detailQuery: UseQueryResult<IssueDetail, Error> = useGetIssueDetail(issueNumber);
-  const filesQuery: UseQueryResult<readonly CommitFile[], Error> = useGetCommitFiles(sha);
+  const detailQuery = useGetIssueDetail(issueNumber);
+  const filesQuery = useGetCommitFiles(sha);
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }
-  const commit: Commit | null = detailQuery.data.commits.find((candidate: Commit): boolean => candidate.sha === sha) ?? null;
+  const commit = detailQuery.data.commits.find((candidate) => candidate.sha === sha) ?? null;
   if (commit === null) {
     return { status: "pending" };
   }
-  const subject: string = getCommitSubject(commit);
-  const neighbors: { previous?: Commit; next?: Commit } = getCommitsAround(detailQuery.data.commits, sha);
-  const files: readonly CommitFile[] | null = filesQuery.data ?? null;
+  const subject = getCommitSubject(commit);
+  const neighbors = getCommitsAround(detailQuery.data.commits, sha);
+  const files = filesQuery.data ?? null;
   return {
     status: "success",
     detail: detailQuery.data,

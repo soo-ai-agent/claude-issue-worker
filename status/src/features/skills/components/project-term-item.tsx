@@ -1,10 +1,8 @@
-import type { JSX } from "react";
-
 import type { ProjectTerm } from "@/features/skills/hooks/use-ontology-recommendation";
 import { MatchReason } from "@/features/skills/types/match-reason";
 import styles from "./ontology-view.module.css";
 
-function makeReasonText(term: ProjectTerm): JSX.Element | string {
+function makeReasonText(term: ProjectTerm) {
   switch (term.match.reason) {
     case MatchReason.ALWAYS:
       return "늘 붙어요";
@@ -15,7 +13,7 @@ function makeReasonText(term: ProjectTerm): JSX.Element | string {
   }
 }
 
-export function ProjectTermItem({ term }: { term: ProjectTerm }): JSX.Element {
+export function ProjectTermItem({ term }: { term: ProjectTerm }) {
   return (
     <li className={styles.term}>
       <span className={styles.termChip}>{term.label}</span>

@@ -1,10 +1,8 @@
-import type { JSX } from "react";
-
 import { EmptyState } from "@/components/ui/empty-state";
 
-const LOGS_DOCS_URL: string = "https://github.com/soo-ai-agent/claude-issue-worker/blob/main/docs/flow.md#실행-로그";
+const LOGS_DOCS_URL = "https://github.com/soo-ai-agent/claude-issue-worker/blob/main/docs/flow.md#실행-로그";
 
-export function NoLogs({ compact }: { compact?: boolean }): JSX.Element {
+export function NoLogs({ compact }: { compact?: boolean }) {
   return (
     <EmptyState
       compact={compact}

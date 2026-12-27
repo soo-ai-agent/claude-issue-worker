@@ -6,7 +6,7 @@ export interface SkillTextParts {
 }
 
 export function splitSkillText(text: string): SkillTextParts {
-  const body: string = splitFrontmatter(text).body;
+  const body = splitFrontmatter(text).body;
   return { head: text.slice(0, text.length - body.length), body: body };
 }
 

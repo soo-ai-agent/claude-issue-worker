@@ -1,13 +1,10 @@
-import type { ChangeEvent, JSX } from "react";
-
 import tableStyles from "@/components/ui/data-table.module.css";
 import { OntologyPicture } from "@/features/skills/components/ontology-picture";
 import { OntologyTermRow } from "@/features/skills/components/ontology-term-row";
-import { type OntologyGraphView, useOntologyGraph } from "@/features/skills/hooks/use-ontology-graph";
+import { useOntologyGraph } from "@/features/skills/hooks/use-ontology-graph";
 import type { Recommendation } from "@/features/skills/types/recommendation";
 import type { SkillNode } from "@/features/skills/types/skill-node";
 import type { Vocabulary } from "@/features/skills/types/vocabulary";
-import type { OntologyTermRow as TermRow } from "@/features/skills/utils/ontology-drawing";
 import { EdgeKind } from "@/features/skills/utils/ontology-graph";
 import styles from "./ontology-graph.module.css";
 
@@ -17,8 +14,8 @@ interface OntologyGraphProps {
   readonly recommendation: Recommendation;
 }
 
-export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGraphProps): JSX.Element {
-  const view: OntologyGraphView = useOntologyGraph(vocabulary, skills, recommendation);
+export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGraphProps) {
+  const view = useOntologyGraph(vocabulary, skills, recommendation);
   return (
     <div className={styles.wrap}>
       {view.isTooLarge
@@ -46,7 +43,7 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
               <input
                 type="checkbox"
                 checked={view.termsOnly}
-                onChange={(event: ChangeEvent<HTMLInputElement>): void => view.changeTermsOnly(event.target.checked)}
+                onChange={(event) => view.changeTermsOnly(event.target.checked)}
               />
               용어만 보기
             </label>
@@ -66,7 +63,7 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
               </tr>
             </thead>
             <tbody>
-              {view.rows.map((row: TermRow): JSX.Element => <OntologyTermRow key={row.term.id} row={row} />)}
+              {view.rows.map((row) => <OntologyTermRow key={row.term.id} row={row} />)}
             </tbody>
           </table>
         </div>

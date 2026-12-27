@@ -1,9 +1,7 @@
-import type { JSX } from "react";
-
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import type { SkillPullState } from "@/features/skills/types/skill-pull-state";
 
-export function SkillPullLink({ state }: { state: SkillPullState }): JSX.Element {
+export function SkillPullLink({ state }: { state: SkillPullState }) {
   if (state.status === "error") {
     return <QueryErrorNotice error={state.error} />;
   }

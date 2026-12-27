@@ -1,4 +1,4 @@
-import { type JSX, type RefObject, useRef } from "react";
+import { useRef } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -9,8 +9,8 @@ import { FileList } from "@/features/editor/components/files/file-list";
 import { FilePreview } from "@/features/editor/components/files/file-preview";
 import { SentRequests } from "@/features/editor/components/files/sent-requests";
 import { WorkbenchIntro } from "@/features/editor/components/files/workbench-intro";
-import { type ListFold, useListFold } from "@/features/editor/hooks/use-list-fold";
-import { useWorkbench, type WorkbenchView } from "@/features/editor/hooks/use-workbench";
+import { useListFold } from "@/features/editor/hooks/use-list-fold";
+import { useWorkbench } from "@/features/editor/hooks/use-workbench";
 import { CodeView } from "@/features/editor/types/code-view";
 import type { FilesParts } from "@/features/editor/types/files-parts";
 import { getCodePath } from "@/features/editor/utils/code-path";
@@ -23,10 +23,10 @@ interface WorkbenchProps {
   readonly parts: FilesParts;
 }
 
-export function Workbench({branch, detail, parts}: WorkbenchProps): JSX.Element {
-  const view: WorkbenchView = useWorkbench(branch, detail, parts);
-  const fold: ListFold = useListFold();
-  const previewRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
+export function Workbench({branch, detail, parts}: WorkbenchProps) {
+  const view = useWorkbench(branch, detail, parts);
+  const fold = useListFold();
+  const previewRef = useRef<HTMLElement>(null);
   if (view.status === "pending") {
     return <QueryLoading />;
   }
@@ -64,10 +64,10 @@ export function Workbench({branch, detail, parts}: WorkbenchProps): JSX.Element 
             drafts={view.draftSet.drafts}
             setDrafts={view.draftSet.setDrafts}
             block={view.block}
-            getHref={(path: string, isDiff: boolean): string => getCodePath(view.address.branchParam, path, null, isDiff ? CodeView.DIFF : CodeView.CODE)}
+            getHref={(path, isDiff) => getCodePath(view.address.branchParam, path, null, isDiff ? CodeView.DIFF : CodeView.CODE)}
             impactHref={view.impactHref}
             onCommitted={view.moveTo}
-            onLastDraftRemoved={(): void => previewRef.current?.focus()}
+            onLastDraftRemoved={() => previewRef.current?.focus()}
           />
         )}
       <div className={styles.columns} data-list-folded={fold.isFolded ? "" : undefined}>

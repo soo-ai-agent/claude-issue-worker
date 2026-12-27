@@ -1,9 +1,7 @@
-import type { JSX } from "react";
-
 import { MarkdownView } from "@/components/ui/markdown";
 import styles from "./case-drawer.module.css";
 
-export function CaseOutput({ label, text }: { readonly label: string; readonly text: string }): JSX.Element {
+export function CaseOutput({ label, text }: { readonly label: string; readonly text: string }) {
   return (
     <div className={styles.output}>
       <h4>{label}</h4>

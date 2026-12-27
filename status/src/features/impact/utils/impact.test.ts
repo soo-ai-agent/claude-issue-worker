@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
-import type { ImpactGroup } from "@/features/impact/types/impact-group";
 import { groupByHop, readImpact, parseImpact } from "@/features/impact/utils/impact";
 
 function json(over: Record<string, unknown> = {}): Record<string, unknown> {
@@ -60,20 +59,20 @@ describe("impact", () => {
   });
 
   it("엔진의 제한을 넘는 길이는 읽지 않는다", () => {
-    const many = <T,>(count: number, item: (index: number) => T): T[] => Array.from({ length: count }, (_: unknown, index: number) => item(index));
+    const many = <T,>(count: number, item: (index: number) => T): T[] => Array.from({ length: count }, (_, index) => item(index));
     const file = (index: number): Record<string, unknown> => ({ path: `src/${index}.ts`, hop: 1, test: false });
     expect(readImpact(json({ total: 500, files: many(400, file) }))).not.toBeNull();
     expect(readImpact(json({ total: 500, files: many(401, file) }))).toBeNull();
     expect(readImpact(json({ coverage: "partial", unresolved: many(21, () => ({ from: "a", spec: "b" })) }))).toBeNull();
     expect(readImpact(json({ coverage: "partial", reasons: many(21, () => "이유") }))).toBeNull();
-    expect(readImpact(json({ files: [], hops: many(101, (index: number) => ({ hop: index + 1, files: 1, tests: 0, total: index + 1 })) }))).toBeNull();
+    expect(readImpact(json({ files: [], hops: many(101, (index) => ({ hop: index + 1, files: 1, tests: 0, total: index + 1 })) }))).toBeNull();
   });
 
   it("파일을 단계별로 묶고 파일이 없는 단계도 남긴다", () => {
-    const groups: ImpactGroup[] = groupByHop(readImpact(json({ hops: [
+    const groups = groupByHop(readImpact(json({ hops: [
       { hop: 1, files: 2, tests: 0, total: 2 }, { hop: 2, files: 1, tests: 1, total: 3 }, { hop: 3, files: 5, tests: 0, total: 8 },
     ] }))!);
-    expect(groups.map((group: ImpactGroup) => group.files.map((file) => file.path)))
+    expect(groups.map((group) => group.files.map((file) => file.path)))
       .toEqual([["src/a.ts", "src/b.ts"], ["src/a.test.ts"], []]);
   });
 });

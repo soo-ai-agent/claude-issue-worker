@@ -1,8 +1,6 @@
-import type { JSX } from "react";
-
 import styles from "./tests.module.css";
 
-export function PlaywrightGuide(): JSX.Element {
+export function PlaywrightGuide() {
   return (
     <details className={`${styles.body} ${styles.devNote}`}>
       <summary>개발자용: 화면 테스트(Playwright)를 직접 설정하려면</summary>

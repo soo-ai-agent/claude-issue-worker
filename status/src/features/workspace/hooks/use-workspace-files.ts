@@ -1,9 +1,7 @@
-import type { UseQueryResult } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 
 import { useGetTree } from "@/features/workspace/hooks/use-get-tree";
 import { buildTree, type TreeNode } from "@/features/workspace/utils/file-tree";
-import type { TreeEntry } from "@/types/tree-entry";
 import type { Workspace } from "@/types/workspace";
 
 export type WorkspaceFilesView =
@@ -20,10 +18,10 @@ export type WorkspaceFilesView =
   };
 
 export function useWorkspaceFiles(workspace: Workspace): WorkspaceFilesView {
-  const [searchParams, setSearchParams]: ReturnType<typeof useSearchParams> = useSearchParams();
-  const treeQuery: UseQueryResult<readonly TreeEntry[], Error> = useGetTree(workspace.branch);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const treeQuery = useGetTree(workspace.branch);
 
-  function select(path: string): void {
+  function select(path: string) {
     setSearchParams({ path: path });
   }
 
@@ -36,11 +34,11 @@ export function useWorkspaceFiles(workspace: Workspace): WorkspaceFilesView {
   if (treeQuery.data.length === 0) {
     return { status: "no-branch" };
   }
-  const nodes: readonly TreeNode[] = buildTree(treeQuery.data, workspace.folder);
+  const nodes = buildTree(treeQuery.data, workspace.folder);
   if (nodes.length === 0) {
     return { status: "no-folder" };
   }
-  const selectedPath: string | null = searchParams.get("path");
-  const selected: TreeEntry | null = treeQuery.data.find((entry: TreeEntry): boolean => entry.path === selectedPath) ?? null;
+  const selectedPath = searchParams.get("path");
+  const selected = treeQuery.data.find((entry) => entry.path === selectedPath) ?? null;
   return { status: "success", nodes: nodes, selectedPath: selectedPath, selectedSize: selected?.size ?? null, select: select };
 }

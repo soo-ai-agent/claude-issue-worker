@@ -1,15 +1,13 @@
-import type { JSX } from "react";
-
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { EvalCompare } from "@/features/eval/components/eval-compare";
 import { SourcePicker } from "@/features/eval/components/source-picker";
-import { type SkillEvalView, useSkillEval } from "@/features/eval/hooks/use-skill-eval";
+import { useSkillEval } from "@/features/eval/hooks/use-skill-eval";
 import styles from "./eval-board.module.css";
 
-export function SkillEval({ skill }: { readonly skill: string }): JSX.Element {
-  const view: SkillEvalView = useSkillEval(skill);
+export function SkillEval({ skill }: { readonly skill: string }) {
+  const view = useSkillEval(skill);
   if (view.status === "pending") {
     return <QueryLoading />;
   }

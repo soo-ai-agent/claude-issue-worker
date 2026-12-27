@@ -1,5 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { useGetWorkspaces } from "@/features/workspace/hooks/use-get-workspaces";
 import type { Workspace } from "@/types/workspace";
 
@@ -10,13 +8,13 @@ export type WorkspaceFrameView =
   | { readonly status: "success"; readonly workspace: Workspace };
 
 export function useWorkspaceFrame(workspaceName: string): WorkspaceFrameView {
-  const workspacesQuery: UseQueryResult<readonly Workspace[], Error> = useGetWorkspaces();
+  const workspacesQuery = useGetWorkspaces();
   if (workspacesQuery.isPending) {
     return { status: "pending" };
   }
   if (workspacesQuery.isLoadingError) {
     return { status: "error", error: workspacesQuery.error };
   }
-  const workspace: Workspace | null = workspacesQuery.data.find((found: Workspace): boolean => found.name === workspaceName) ?? null;
+  const workspace = workspacesQuery.data.find((found) => found.name === workspaceName) ?? null;
   return workspace === null ? { status: "missing" } : { status: "success", workspace: workspace };
 }

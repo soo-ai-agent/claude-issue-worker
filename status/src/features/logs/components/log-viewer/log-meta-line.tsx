@@ -1,4 +1,4 @@
-import { Fragment, type JSX, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath } from "@/config/paths";
@@ -27,7 +27,7 @@ function makeMetaParts(meta: LogMetaLineView, file: LogFile): MetaPart[] {
     parts.push({ key: "status", node: <StatusBadge tone={meta.status.tone} label={meta.status.label} /> });
   }
   if (meta.started !== "") {
-    const finishedText: string = meta.finished === "" ? "" : ` → ${getClockText(meta.finished)} (${makeSpentTimeText(meta.started, meta.finished)})`;
+    const finishedText = meta.finished === "" ? "" : ` → ${getClockText(meta.finished)} (${makeSpentTimeText(meta.started, meta.finished)})`;
     parts.push({ key: "time", node: <span className="data" title={getFullTimeText(meta.started)}>{getClockText(meta.started)}{finishedText}</span> });
   }
   if (file.attempt > 1) {
@@ -37,11 +37,11 @@ function makeMetaParts(meta: LogMetaLineView, file: LogFile): MetaPart[] {
   return parts;
 }
 
-export function LogMetaLine({ file }: { file: LogFile }): JSX.Element {
-  const meta: LogMetaLineView = useLogMetaLine(file);
+export function LogMetaLine({ file }: { file: LogFile }) {
+  const meta = useLogMetaLine(file);
   return (
     <p className={styles.meta}>
-      {makeMetaParts(meta, file).map((part: MetaPart, index: number): JSX.Element => (
+      {makeMetaParts(meta, file).map((part, index) => (
         <Fragment key={part.key}>
           {index === 0 ? null : <span className={styles.dot} aria-hidden="true">·</span>}
           {part.node}

@@ -1,4 +1,4 @@
-import { type Location, useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 
 import type { CodeView } from "@/features/editor/types/code-view";
 import { makeFileParams, parseView } from "@/features/editor/utils/code-path";
@@ -15,11 +15,11 @@ export interface FileAddress {
 }
 
 export function useFileAddress(): FileAddress {
-  const [searchParams, setSearchParams]: ReturnType<typeof useSearchParams> = useSearchParams();
-  const location: Location<{ readonly jump?: boolean } | null> = useLocation();
-  const branchParam: string | null = searchParams.get("branch");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const branchParam = searchParams.get("branch");
 
-  function open(path: string, view: CodeView, isAllEdited: boolean): void {
+  function open(path: string, view: CodeView, isAllEdited: boolean) {
     const branchParams: Record<string, string> = branchParam === null ? {} : { branch: branchParam };
     setSearchParams({ ...branchParams, ...makeFileParams(path, null, view, isAllEdited) });
   }

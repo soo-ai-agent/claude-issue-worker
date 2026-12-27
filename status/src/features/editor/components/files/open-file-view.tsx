@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { EmptyState } from "@/components/ui/empty-state";
 import { CannotShow } from "@/features/editor/components/files/cannot-show";
 import { FileText } from "@/features/editor/components/files/file-text";
@@ -7,7 +5,6 @@ import { ImpactPane } from "@/features/editor/components/files/impact-pane";
 import type { WorkbenchView } from "@/features/editor/hooks/use-workbench";
 import { CodeView } from "@/features/editor/types/code-view";
 import type { FilesParts } from "@/features/editor/types/files-parts";
-import type { OpenFile } from "@/features/editor/types/open-file";
 import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
 
@@ -17,8 +14,8 @@ interface OpenFileViewProps {
   readonly parts: FilesParts;
 }
 
-export function OpenFileView({view, detail, parts}: OpenFileViewProps): JSX.Element {
-  const openFile: OpenFile = view.openFile;
+export function OpenFileView({view, detail, parts}: OpenFileViewProps) {
+  const openFile = view.openFile;
   if (openFile.kind === "none") {
     return <></>;
   }

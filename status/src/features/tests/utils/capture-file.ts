@@ -15,10 +15,10 @@ const FILE_TYPE: Record<string, string> = {
 };
 
 export async function readCapture(raw: Blob, name: string): Promise<LoadedCapture> {
-  const type: string | undefined = FILE_TYPE[name.split(".").at(-1)?.toLowerCase() ?? ""];
-  const blob: Blob = type === undefined ? raw : new Blob([raw], { type: type });
+  const type = FILE_TYPE[name.split(".").at(-1)?.toLowerCase() ?? ""];
+  const blob = type === undefined ? raw : new Blob([raw], { type: type });
   try {
-    const bitmap: ImageBitmap = await createImageBitmap(blob);
+    const bitmap = await createImageBitmap(blob);
     const size: ImageSize = { width: bitmap.width, height: bitmap.height };
     bitmap.close();
     return { blob: blob, size: size };

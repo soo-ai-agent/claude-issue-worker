@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { SubMenu } from "@/components/layouts/sub-menu";
 import { EMPTY_VALUE } from "@/components/ui/no-value";
 import { CaseDrawer } from "@/features/eval/components/case-drawer";
@@ -7,12 +5,12 @@ import { CompareCasesTab } from "@/features/eval/components/compare-cases-tab";
 import { CompareSummary } from "@/features/eval/components/compare-summary";
 import { CompareSummaryTab } from "@/features/eval/components/compare-summary-tab";
 import { CompareTrendTab } from "@/features/eval/components/compare-trend-tab";
-import { type EvalCompareProps, type EvalCompareView, useEvalCompare } from "@/features/eval/hooks/use-eval-compare";
+import { type EvalCompareProps, useEvalCompare } from "@/features/eval/hooks/use-eval-compare";
 import { CompareTab } from "@/features/eval/types/compare-tab";
 import styles from "./eval-board.module.css";
 
-export function EvalCompare(props: EvalCompareProps): JSX.Element {
-  const view: EvalCompareView = useEvalCompare(props);
+export function EvalCompare(props: EvalCompareProps) {
+  const view = useEvalCompare(props);
   return (
     <div className={styles.stack}>
       <CompareSummary

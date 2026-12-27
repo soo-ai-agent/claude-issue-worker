@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -8,7 +7,6 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath } from "@/config/paths";
 import type { IssueRowView } from "@/features/dashboard/types/issue-row-view";
 import { Stage } from "@/features/dashboard/types/stage";
-import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import type { Issue } from "@/types/github/issue";
@@ -16,8 +14,8 @@ import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import tableStyles from "@/components/ui/data-table.module.css";
 import styles from "./issue-list.module.css";
 
-export function IssueListRow({ row, onClose }: { readonly row: IssueRowView; readonly onClose: (issue: Issue) => void }): JSX.Element {
-  const { issue, pullRequest, state }: IssueCard = row.card;
+export function IssueListRow({ row, onClose }: { readonly row: IssueRowView; readonly onClose: (issue: Issue) => void }) {
+  const { issue, pullRequest, state } = row.card;
   return (
     <tr>
       <td className={tableStyles.number}>#{issue.number}</td>
@@ -41,7 +39,7 @@ export function IssueListRow({ row, onClose }: { readonly row: IssueRowView; rea
         <div className={tableStyles.actions}>
           {row.firstAction === null ? null : <Link to={row.firstAction.path}>{row.firstAction.label}</Link>}
           <Link to={getIssuePath(issue.number, "edit")}>고치기</Link>
-          {state.stage === Stage.CLOSED ? null : <Button data-variant="danger" onClick={(): void => onClose(issue)}>닫기</Button>}
+          {state.stage === Stage.CLOSED ? null : <Button data-variant="danger" onClick={() => onClose(issue)}>닫기</Button>}
         </div>
       </td>
     </tr>

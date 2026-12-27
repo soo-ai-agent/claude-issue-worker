@@ -22,7 +22,7 @@ interface RepositoryRow {
 }
 
 function makeCandidates(rows: readonly RepositoryRow[]): RepoCandidate[] {
-  return rows.filter((row: RepositoryRow): boolean => isRepositoryName(row.full_name)).map((row: RepositoryRow): RepoCandidate => {
+  return rows.filter((row) => isRepositoryName(row.full_name)).map((row): RepoCandidate => {
     return {
       fullName: row.full_name,
       description: row.description ?? "",
@@ -40,14 +40,14 @@ function encodeOwner(owner: string): string {
 }
 
 async function fetchRepoCandidates(owner: string): Promise<readonly RepoCandidate[]> {
-  const results: PromiseSettledResult<RepositoryRow[]>[] = await Promise.allSettled([
+  const results = await Promise.allSettled([
     api.get<RepositoryRow[]>(`${GITHUB_API}/user/repos?sort=pushed&per_page=100`),
     api.get<RepositoryRow[]>(`${GITHUB_API}/users/${encodeOwner(owner)}/repos?sort=pushed&per_page=100`),
   ]);
-  const rows: RepositoryRow[] = results.flatMap((result: PromiseSettledResult<RepositoryRow[]>): RepositoryRow[] => {
+  const rows = results.flatMap((result): RepositoryRow[] => {
     return result.status === "fulfilled" ? result.value : [];
   });
-  const failed: PromiseSettledResult<RepositoryRow[]> = results[0];
+  const failed = results[0];
   if (rows.length === 0 && failed.status === "rejected") {
     throw failed.reason;
   }
@@ -55,8 +55,8 @@ async function fetchRepoCandidates(owner: string): Promise<readonly RepoCandidat
 }
 
 async function searchRepoCandidates(owner: string, term: string): Promise<readonly RepoCandidate[]> {
-  const query: string = encodeURIComponent(`${term} in:name user:${owner} fork:true`);
-  const found: { items: RepositoryRow[] } = await api.get(`${GITHUB_API}/search/repositories?q=${query}&per_page=20`);
+  const query = encodeURIComponent(`${term} in:name user:${owner} fork:true`);
+  const found = await api.get<{ items: RepositoryRow[] }>(`${GITHUB_API}/search/repositories?q=${query}&per_page=20`);
   return makeCandidates(found.items);
 }
 
@@ -64,18 +64,18 @@ async function fetchSkillsVersions(repo: string): Promise<SkillsVersions> {
   if (!isRepositoryName(repo)) {
     throw new InputError(`스킬 저장소 이름이 잘못됐어요: ${repo}. 소유자/저장소 모양으로 적어 주세요.`);
   }
-  const url: string = `${GITHUB_API}/repos/${repo}`;
-  const [branches, tags]: { name: string }[][] = await Promise.all([
+  const url = `${GITHUB_API}/repos/${repo}`;
+  const [branches, tags] = await Promise.all([
     api.get<{ name: string }[]>(`${url}/branches?per_page=100`),
     api.get<{ name: string }[]>(`${url}/tags?per_page=100`),
   ]);
-  return { branches: branches.map((row: { name: string }): string => row.name), tags: tags.map((row: { name: string }): string => row.name) };
+  return { branches: branches.map((row) => row.name), tags: tags.map((row) => row.name) };
 }
 
 export function repoCandidatesOptions(owner: string) {
   return queryOptions({
     queryKey: skillSourceQueryKeys.candidates(owner),
-    queryFn: (): Promise<readonly RepoCandidate[]> => fetchRepoCandidates(owner),
+    queryFn: () => fetchRepoCandidates(owner),
     staleTime: STALE_MS.repoCandidates,
   });
 }
@@ -83,7 +83,7 @@ export function repoCandidatesOptions(owner: string) {
 export function repoSearchOptions(owner: string, term: string, isEnabled: boolean) {
   return queryOptions({
     queryKey: skillSourceQueryKeys.search(owner, term),
-    queryFn: (): Promise<readonly RepoCandidate[]> => searchRepoCandidates(owner, term),
+    queryFn: () => searchRepoCandidates(owner, term),
     enabled: isEnabled,
     staleTime: STALE_MS.repoCandidates,
   });
@@ -92,7 +92,7 @@ export function repoSearchOptions(owner: string, term: string, isEnabled: boolea
 export function skillsVersionsOptions(repo: string) {
   return queryOptions({
     queryKey: skillSourceQueryKeys.versions(repo),
-    queryFn: (): Promise<SkillsVersions> => fetchSkillsVersions(repo),
+    queryFn: () => fetchSkillsVersions(repo),
     enabled: repo !== "",
     staleTime: STALE_MS.skillVersions,
   });

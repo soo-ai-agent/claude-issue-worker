@@ -1,4 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
 import { useMemo } from "react";
 
 import { useGetVault } from "@/features/brain/hooks/use-get-vault";
@@ -34,11 +33,11 @@ export type BrainVaultView =
 const NO_FILES: BrainVault["files"] = [];
 
 export function useBrainVault(): BrainVaultView {
-  const vaultQuery: UseQueryResult<BrainVault, Error> = useGetVault();
-  const selection: NoteSelection = useNoteSelection();
-  const notes: BrainNote[] = useMemo((): BrainNote[] => (vaultQuery.data?.files ?? NO_FILES).map(parseNote), [vaultQuery.data]);
-  const graph: BrainGraph = useMemo((): BrainGraph => buildGraph(notes), [notes]);
-  const findNotePath: (name: string) => string | null = useMemo((): ((name: string) => string | null) => makeNotePathFinder(notes), [notes]);
+  const vaultQuery = useGetVault();
+  const selection = useNoteSelection();
+  const notes = useMemo(() => (vaultQuery.data?.files ?? NO_FILES).map(parseNote), [vaultQuery.data]);
+  const graph = useMemo(() => buildGraph(notes), [notes]);
+  const findNotePath = useMemo(() => makeNotePathFinder(notes), [notes]);
 
   if (vaultQuery.isPending) {
     return { status: "pending" };
@@ -46,7 +45,7 @@ export function useBrainVault(): BrainVaultView {
   if (vaultQuery.isLoadingError) {
     return { status: "error", error: vaultQuery.error };
   }
-  const notePaths: string[] = getNotePaths(vaultQuery.data.entries);
+  const notePaths = getNotePaths(vaultQuery.data.entries);
   return {
     status: "success",
     vault: vaultQuery.data,
@@ -67,6 +66,6 @@ function getOpenNote(selectedPath: string | null, notePaths: readonly string[], 
   if (!notePaths.includes(selectedPath)) {
     return { kind: "missing" };
   }
-  const note: BrainNote | null = notes.find((item: BrainNote): boolean => item.path === selectedPath) ?? null;
+  const note = notes.find((item) => item.path === selectedPath) ?? null;
   return { kind: "note", path: selectedPath, note: note, backlinks: getBacklinkNotes(graph, notes, selectedPath) };
 }

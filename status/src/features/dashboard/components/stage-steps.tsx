@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { getFlowStagePath } from "@/config/paths";
@@ -12,11 +11,11 @@ export interface StageStepsProps {
   readonly currentStage?: Stage;
 }
 
-export function StageSteps({ stageCounts, currentStage }: StageStepsProps): JSX.Element {
+export function StageSteps({ stageCounts, currentStage }: StageStepsProps) {
   return (
     <nav aria-label="이슈가 지나는 단계">
       <ol className={styles.steps}>
-        {stageCounts.map((stageCount: StageCount): JSX.Element => (
+        {stageCounts.map((stageCount) => (
           <li key={stageCount.stage}>
             <Link
               className={styles.step}

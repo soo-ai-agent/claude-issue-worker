@@ -3,26 +3,26 @@ import { type ChangeEvent, type JSX, useState } from "react";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Section } from "@/components/ui/section";
-import { type ClaudeLogView, useClaudeLog } from "@/features/logs/hooks/use-claude-log";
+import { useClaudeLog } from "@/features/logs/hooks/use-claude-log";
 import type { ClaudeLogBody } from "@/features/logs/types/claude-log-body";
 import type { LogFile } from "@/types/log-file";
 import styles from "@/features/logs/components/logs.module.css";
 import { LogDownloadButton } from "./log-download-button";
 import { LogWrapToggle } from "./log-wrap-toggle";
 
-const MAX_SHOWN_ENTRIES: number = 500;
+const MAX_SHOWN_ENTRIES = 500;
 
 interface ClaudeLogProps {
   readonly file: LogFile;
   readonly renderBody: (body: ClaudeLogBody) => JSX.Element;
 }
 
-export function ClaudeLog({ file, renderBody }: ClaudeLogProps): JSX.Element {
-  const log: ClaudeLogView = useClaudeLog(file);
-  const [compact, setCompact] = useState<boolean>(true);
-  const [wrap, setWrap] = useState<boolean>(false);
+export function ClaudeLog({ file, renderBody }: ClaudeLogProps) {
+  const log = useClaudeLog(file);
+  const [compact, setCompact] = useState(true);
+  const [wrap, setWrap] = useState(false);
 
-  function handleCompactChange(event: ChangeEvent<HTMLInputElement>): void {
+  function handleCompactChange(event: ChangeEvent<HTMLInputElement>) {
     setCompact(event.target.checked);
   }
 

@@ -4,7 +4,6 @@ import { Stage } from "@/features/dashboard/types/stage";
 import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import { Progress } from "@/features/dashboard/types/progress";
 import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
-import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
 import { TimeUnit } from "@/features/dashboard/types/time-unit";
 import { Actor } from "@/features/dashboard/types/actor";
 import type { Issue } from "@/types/github/issue";
@@ -31,20 +30,20 @@ test("PR 의 기록은 이슈의 줄에 들어가고, 번호 없는 기록은 �
     event("2026-12-18T00:00:00Z", "#3"),
   ];
 
-  const lanes: TimelineLane[] = makeTimelineLanes(events, [card]);
+  const lanes = makeTimelineLanes(events, [card]);
 
-  expect(lanes.map((lane: TimelineLane) => [lane.key, lane.events.length])).toEqual([["#3", 1], ["#5", 2], ["엔진", 1]]);
+  expect(lanes.map((lane) => [lane.key, lane.events.length])).toEqual([["#3", 1], ["#5", 2], ["엔진", 1]]);
   expect(lanes[1].card).toBe(card);
 });
 
 test("칸의 시작은 정시와 자정으로 내린다", () => {
-  const time: number = new Date(2026, 11, 18, 9, 45).getTime();
+  const time = new Date(2026, 11, 18, 9, 45).getTime();
   expect(getColumnStart(time, TimeUnit.HOUR)).toBe(new Date(2026, 11, 18, 9).getTime());
   expect(getColumnStart(time, TimeUnit.DAY)).toBe(new Date(2026, 11, 18).getTime());
 });
 
 test("기록이 이틀 안이면 시간 단위, 넘으면 일 단위로 연다", () => {
-  const now: number = new Date(2026, 11, 18).getTime();
+  const now = new Date(2026, 11, 18).getTime();
   expect(getDefaultUnit(now - 3600000, now)).toBe(TimeUnit.HOUR);
   expect(getDefaultUnit(now - 3 * 24 * 3600000, now)).toBe(TimeUnit.DAY);
 });
@@ -67,9 +66,9 @@ test("가까운 기록은 한 묶음이 되고, 묶음의 첫 기록에서 간�
     event("2026-12-18T02:00:00Z", "#5"),
   ];
 
-  const groups: TimelineEvent[][] = groupNearEvents(events, 5 * 60000);
+  const groups = groupNearEvents(events, 5 * 60000);
 
-  expect(groups.map((group: TimelineEvent[]) => group.length)).toEqual([3, 1, 1]);
+  expect(groups.map((group) => group.length)).toEqual([3, 1, 1]);
   expect(groups[1][0].time).toBe("2026-12-18T01:08:00Z");
   expect(groupNearEvents([], 60000)).toEqual([]);
 });

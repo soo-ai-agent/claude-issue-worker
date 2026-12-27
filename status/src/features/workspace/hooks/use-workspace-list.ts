@@ -1,11 +1,7 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { type ChangeWorkspaces, useChangeWorkspaces } from "@/features/workspace/hooks/use-change-workspaces";
 import { useGetRepository } from "@/features/workspace/hooks/use-get-repository";
 import { useGetSettings } from "@/features/workspace/hooks/use-get-settings";
 import { useGetWorkspaces } from "@/features/workspace/hooks/use-get-workspaces";
-import type { SettingsFile } from "@/lib/github/settings";
-import type { Repository } from "@/types/github/repository";
 import type { Workspace } from "@/types/workspace";
 
 export type WorkspaceListView =
@@ -20,10 +16,10 @@ export type WorkspaceListView =
   };
 
 export function useWorkspaceList(): WorkspaceListView {
-  const workspacesQuery: UseQueryResult<readonly Workspace[], Error> = useGetWorkspaces();
-  const repositoryQuery: UseQueryResult<Repository, Error> = useGetRepository();
-  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
-  const change: ChangeWorkspaces = useChangeWorkspaces();
+  const workspacesQuery = useGetWorkspaces();
+  const repositoryQuery = useGetRepository();
+  const settingsQuery = useGetSettings();
+  const change = useChangeWorkspaces();
   if (workspacesQuery.isPending || repositoryQuery.isPending || settingsQuery.isPending) {
     return { status: "pending" };
   }

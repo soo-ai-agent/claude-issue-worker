@@ -41,31 +41,31 @@ export interface EvalCompareView {
 const TABS: readonly (readonly [CompareTab, string])[] = [[CompareTab.SUMMARY, "요약"], [CompareTab.CASES, "사례"], [CompareTab.TREND, "추이"]];
 
 function readCompareTab(param: string | null): CompareTab {
-  return TABS.find(([tab]: readonly [CompareTab, string]): boolean => tab === param)?.[0] ?? CompareTab.SUMMARY;
+  return TABS.find(([tab]) => tab === param)?.[0] ?? CompareTab.SUMMARY;
 }
 
 export function useEvalCompare({ skill, candidate, candidateSource, baseline, baselineSource, history }: EvalCompareProps): EvalCompareView {
   const [openedName, setOpenedName] = useState<string | null>(null);
-  const [searchParams]: ReturnType<typeof useSearchParams> = useSearchParams();
-  const tab: CompareTab = readCompareTab(searchParams.get("view"));
+  const [searchParams] = useSearchParams();
+  const tab = readCompareTab(searchParams.get("view"));
 
   function getTabLink(name: CompareTab): string {
-    const next: URLSearchParams = new URLSearchParams(searchParams);
+    const next = new URLSearchParams(searchParams);
     next.set("view", name);
     return `?${next.toString()}`;
   }
 
-  function closeCase(): void {
+  function closeCase() {
     setOpenedName(null);
   }
 
-  const comparison: Comparison = makeComparison(skill, candidate, candidateSource, baseline, baselineSource);
-  const tabItems: SubMenuItem[] = TABS.map(([name, label]: readonly [CompareTab, string]): SubMenuItem => ({
+  const comparison = makeComparison(skill, candidate, candidateSource, baseline, baselineSource);
+  const tabItems = TABS.map(([name, label]): SubMenuItem => ({
     to: getTabLink(name),
     label: label,
-    isActive: (): boolean => tab === name,
+    isActive: () => tab === name,
   }));
-  const sameCondition: string | null = findSharedCondition(history);
+  const sameCondition = findSharedCondition(history);
   return {
     comparison: comparison,
     tab: tab,
@@ -76,7 +76,7 @@ export function useEvalCompare({ skill, candidate, candidateSource, baseline, ba
     judgeRates: makeJudgeRateRows(candidate, comparison.comparableBaseline),
     trendPoints: makeTrendPoints(history, candidate),
     historyCondition: sameCondition === null || sameCondition === makeConditionText(candidate) ? null : sameCondition,
-    openedCase: comparison.diffs.find((diff: CaseDiff): boolean => diff.evalCase.name === openedName) ?? null,
+    openedCase: comparison.diffs.find((diff) => diff.evalCase.name === openedName) ?? null,
     openCase: setOpenedName,
     closeCase: closeCase,
   };

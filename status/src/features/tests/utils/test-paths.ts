@@ -20,12 +20,12 @@ function splitPatterns(patterns: string): string[] {
 
 // 엔진(shared/lib.sh 의 is_test_file)은 bash 의 case 로 맞춰서 * 가 / 도 삼킨다
 function makePatternMatcher(pattern: string): RegExp {
-  const plainParts: string[] = pattern.split("*").map((part: string): string => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"));
+  const plainParts = pattern.split("*").map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"));
   return new RegExp(`^${plainParts.join(".*")}$`);
 }
 
 export function isInTestPaths(path: string, patterns: string): boolean {
-  return splitPatterns(patterns).some((pattern: string): boolean => makePatternMatcher(pattern).test(path));
+  return splitPatterns(patterns).some((pattern) => makePatternMatcher(pattern).test(path));
 }
 
 interface PatternRule {
@@ -51,14 +51,14 @@ const FILE_RULES: readonly PatternRule[] = [
 
 function pickPatterns(rules: readonly PatternRule[], paths: readonly string[]): string[] {
   return rules
-    .filter((rule: PatternRule): boolean => paths.some((path: string): boolean => rule.match.test(path)))
-    .map((rule: PatternRule): string => rule.pattern);
+    .filter((rule) => paths.some((path) => rule.match.test(path)))
+    .map((rule) => rule.pattern);
 }
 
 export function makeTestPaths(paths: readonly string[]): string {
-  const tests: string[] = paths.filter(isTestFile);
-  const folderPatterns: string[] = pickPatterns(FOLDER_RULES, tests);
-  const testsOutsideFolders: string[] = tests.filter((path: string): boolean => !isInTestPaths(path, folderPatterns.join(" ")));
+  const tests = paths.filter(isTestFile);
+  const folderPatterns = pickPatterns(FOLDER_RULES, tests);
+  const testsOutsideFolders = tests.filter((path) => !isInTestPaths(path, folderPatterns.join(" ")));
   return [...folderPatterns, ...pickPatterns(FILE_RULES, testsOutsideFolders)].join(" ");
 }
 

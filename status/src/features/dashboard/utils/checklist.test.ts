@@ -3,14 +3,14 @@ import { expect, test } from "vitest";
 import { readChecklist, readTaskNumber, readPlanTasks } from "./checklist";
 
 test("완료 기준 절의 항목만 꺼낸다", () => {
-  const body: string = "설명\n\n## 완료 기준\n\n- [ ] 첫째\n- 둘째\n\n## 참고\n\n- 셋째\n";
+  const body = "설명\n\n## 완료 기준\n\n- [ ] 첫째\n- 둘째\n\n## 참고\n\n- 셋째\n";
   expect(readChecklist(body)).toEqual(["첫째", "둘째"]);
   expect(readChecklist("## 완료 기준\n- [ ] \n")).toEqual([]);
   expect(readChecklist("## 완료 기준\n- [x] `npm test` 통과\n\n---\n**참고**\n")).toEqual(["`npm test` 통과"]);
 });
 
 test("계획의 할 일 절에서 번호 목록을 꺼낸다", () => {
-  const plan: string = "📝 작업 계획이에요.\n\n## 할 일\n\n1. 모델 고치기\n2. 테스트 더하기\n\n## 위험\n\n1. 없음\n";
+  const plan = "📝 작업 계획이에요.\n\n## 할 일\n\n1. 모델 고치기\n2. 테스트 더하기\n\n## 위험\n\n1. 없음\n";
   expect(readPlanTasks(plan)).toEqual(["모델 고치기", "테스트 더하기"]);
 });
 

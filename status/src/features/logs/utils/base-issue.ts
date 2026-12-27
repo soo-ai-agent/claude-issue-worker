@@ -7,13 +7,13 @@ import { parseHeader } from "@/features/logs/utils/logs";
 import type { PullRequest } from "@/types/github/pull-request";
 import type { LogFile } from "@/types/log-file";
 
-const CREATED_PULL_BRANCH_PATTERN: RegExp = /^PR #([1-9]\d{0,8}) 생성됨 \((\S+) →/m;
+const CREATED_PULL_BRANCH_PATTERN = /^PR #([1-9]\d{0,8}) 생성됨 \((\S+) →/m;
 
 export function makeIssueFinder(pullRequests: readonly PullRequest[], repository: string = REPOSITORY): IssueOfPull {
-  return (pullNumber: number): number | null => {
-    const found: PullRequest | null = pullRequests.find((pullRequest: PullRequest): boolean => pullRequest.number === pullNumber) ?? null;
+  return (pullNumber) => {
+    const found = pullRequests.find((pullRequest) => pullRequest.number === pullNumber) ?? null;
     // 포크의 브랜치 이름은 남이 마음대로 지을 수 있어 이 저장소의 브랜치만 믿는다
-    const isOwnBranch: boolean = found?.head.repo?.full_name.toLowerCase() === repository.toLowerCase();
+    const isOwnBranch = found?.head.repo?.full_name.toLowerCase() === repository.toLowerCase();
     return found === null || !isOwnBranch ? null : findIssueNumber(found.head.ref);
   };
 }
@@ -24,20 +24,20 @@ export interface CreatedPull {
 }
 
 export function findCreatedPull(text: string): CreatedPull | null {
-  const match: RegExpExecArray | null = CREATED_PULL_BRANCH_PATTERN.exec(text);
+  const match = CREATED_PULL_BRANCH_PATTERN.exec(text);
   if (match === null) {
     return null;
   }
-  const issue: number | null = findIssueNumber(match[2]);
+  const issue = findIssueNumber(match[2]);
   return issue === null ? null : { pull: Number(match[1]), issue: issue };
 }
 
 // 로그 글에는 다른 PR 이야기가 섞일 수 있어 머리말의 이슈와 번호가 같을 때만 믿는다
 export function makePullIssueMap(files: readonly LogFile[], getText: (file: LogFile) => string): Map<number, number> {
-  const issueByPull: Map<number, number> = new Map();
-  for (const file of files.filter((found: LogFile): boolean => found.role === RoleKey.WORK)) {
-    const text: string = getText(file);
-    const created: CreatedPull | null = findCreatedPull(text);
+  const issueByPull = new Map<number, number>();
+  for (const file of files.filter((found) => found.role === RoleKey.WORK)) {
+    const text = getText(file);
+    const created = findCreatedPull(text);
     if (created !== null && parseHeader(text)?.target === `issue#${created.issue}`) {
       issueByPull.set(created.pull, created.issue);
     }

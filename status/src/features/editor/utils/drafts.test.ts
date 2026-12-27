@@ -29,7 +29,7 @@ describe("updateDraft", () => {
   });
 
   it("이어 고칠 때는 처음 적은 기준을 그대로 둔다", () => {
-    const next: DraftSet = updateDraft(SET, "a.ts", "또 고침\n", "옛 글\n", "b2", "c2");
+    const next = updateDraft(SET, "a.ts", "또 고침\n", "옛 글\n", "b2", "c2");
     expect(next).toEqual({ base: "c1", files: { "a.ts": { text: "또 고침\n", blobSha: "b1" } }, committed: null });
     expect(updateDraft(SET, "b.ts", "x", "", "b9", "c2").base).toBe("c1");
   });
@@ -39,7 +39,7 @@ describe("updateDraft", () => {
   });
 
   it("고른 파일의 수정만 버린다", () => {
-    const two: DraftSet = updateDraft(SET, "b.ts", "x", "", "b9", "c1");
+    const two = updateDraft(SET, "b.ts", "x", "", "b9", "c1");
     expect(Object.keys(removeDrafts(two, ["a.ts"]).files)).toEqual(["b.ts"]);
   });
 });
@@ -52,8 +52,8 @@ describe("getConflictPaths", () => {
   });
 
   it("받아들이면 지금 내용 위의 수정이 되고, 지워진 파일의 수정은 버린다", () => {
-    const two: DraftSet = updateDraft(SET, "gone.ts", "x", "", "b9", "c1");
-    const next: DraftSet = moveDraftsToBase(two, [{ path: "a.ts", type: "blob", sha: "b2" }], "c2");
+    const two = updateDraft(SET, "gone.ts", "x", "", "b9", "c1");
+    const next = moveDraftsToBase(two, [{ path: "a.ts", type: "blob", sha: "b2" }], "c2");
     expect(next).toEqual({ base: "c2", files: { "a.ts": { text: "새 글\n", blobSha: "b2" } }, committed: null });
     expect(getConflictPaths(next, [{ path: "a.ts", type: "blob", sha: "b2" }])).toEqual([]);
   });
@@ -132,9 +132,9 @@ describe("findEditBlockByMode", () => {
 
 describe("removeUploadedDrafts", () => {
   it("올린 글과 같은 수정만 비우고, 올리는 사이 더 고친 파일은 남긴다", () => {
-    const two: DraftSet = updateDraft(SET, "b.ts", "x", "", "b9", "c1");
+    const two = updateDraft(SET, "b.ts", "x", "", "b9", "c1");
     const uploaded = two.files;
-    const typedMore: DraftSet = updateDraft(two, "b.ts", "x 더 침", "", "b9", "c1");
+    const typedMore = updateDraft(two, "b.ts", "x 더 침", "", "b9", "c1");
     expect(removeUploadedDrafts(two, uploaded).files).toEqual({});
     expect(removeUploadedDrafts(typedMore, uploaded).files).toEqual({ "b.ts": { text: "x 더 침", blobSha: "b9" } });
   });

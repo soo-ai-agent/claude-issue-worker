@@ -1,11 +1,10 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { DRAFTS_PATH } from "@/config/paths";
-import { type PastDraftsView, usePastDrafts } from "@/features/dashboard/hooks/use-past-drafts";
-import { DRAFT_STATE_TEXT, type DraftSummary } from "@/features/dashboard/utils/draft-threads";
+import { usePastDrafts } from "@/features/dashboard/hooks/use-past-drafts";
+import { DRAFT_STATE_TEXT } from "@/features/dashboard/utils/draft-threads";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 
@@ -14,8 +13,8 @@ export interface PastDraftsProps {
   readonly onOpenThread: (threadId: string) => void;
 }
 
-export function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps): JSX.Element {
-  const view: PastDraftsView = usePastDrafts(currentThreadId);
+export function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps) {
+  const view = usePastDrafts(currentThreadId);
   if (view.error !== null) {
     return <QueryErrorNotice error={view.error} />;
   }
@@ -29,9 +28,9 @@ export function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps): 
         <Link to={DRAFTS_PATH}>모두 보기 ({view.totalCount})</Link>
       </header>
       <ul>
-        {view.drafts.map((summary: DraftSummary): JSX.Element => (
+        {view.drafts.map((summary) => (
           <li key={summary.id}>
-            <Button className={styles.pastOpen} onClick={(): void => onOpenThread(summary.id)}>
+            <Button className={styles.pastOpen} onClick={() => onOpenThread(summary.id)}>
               <strong>{summary.label}</strong>
               <span>
                 {DRAFT_STATE_TEXT[summary.state]} · <span className="data-muted">{summary.turnCount}</span>번 주고받음 · <time className="data-muted" dateTime={summary.lastAt} title={getFullTimeText(summary.lastAt)}>{getShortTimeText(summary.lastAt)}</time>

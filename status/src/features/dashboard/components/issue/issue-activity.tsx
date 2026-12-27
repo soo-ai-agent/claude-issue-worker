@@ -1,24 +1,22 @@
-import type { JSX } from "react";
-
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { CommentCard } from "@/features/dashboard/components/comment-card";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
-import { type IssueActivityView, useIssueActivity } from "@/features/dashboard/hooks/use-issue-activity";
+import { useIssueActivity } from "@/features/dashboard/hooks/use-issue-activity";
 import { isActivityComment } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github/comment";
 import styles from "./issue-activity.module.css";
 
 // 엔진은 활동 코멘트의 첫 줄을 「📡 일꾼 활동이에요.」 모양으로 남긴다
-const ACTIVITY_ROLE_PATTERN: RegExp = /^📡\s*(\S+)\s*활동/;
+const ACTIVITY_ROLE_PATTERN = /^📡\s*(\S+)\s*활동/;
 
 function getActivityLabel(comment: Comment): string {
-  const match: RegExpExecArray | null = ACTIVITY_ROLE_PATTERN.exec(comment.body);
+  const match = ACTIVITY_ROLE_PATTERN.exec(comment.body);
   return match === null ? "활동" : `${match[1]} 활동`;
 }
 
-export function IssueActivity({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
-  const view: IssueActivityView = useIssueActivity(issueNumber);
+export function IssueActivity({ issueNumber }: { readonly issueNumber: number }) {
+  const view = useIssueActivity(issueNumber);
   if (view.status === "pending") {
     return <></>;
   }
@@ -35,7 +33,7 @@ export function IssueActivity({ issueNumber }: { readonly issueNumber: number })
         )
         : null}
       <div className={styles.list}>
-        {view.comments.map((comment: Comment): JSX.Element => isActivityComment(comment)
+        {view.comments.map((comment) => isActivityComment(comment)
           ? <LiveActivity key={comment.html_url} comment={comment} run={null} label={getActivityLabel(comment)} />
           : <CommentCard key={comment.html_url} comment={comment} />)}
       </div>

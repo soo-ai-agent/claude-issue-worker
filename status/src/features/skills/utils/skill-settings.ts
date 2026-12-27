@@ -7,13 +7,13 @@ export function makeChangedRoleSettings(edited: Readonly<Record<string, readonly
   const joinSorted = (names: readonly string[]): string => names.toSorted().join(",");
   return Object.fromEntries(
     Object.entries(edited)
-      .filter(([name, names]: [string, readonly string[]]): boolean => joinSorted(names) !== joinSorted(splitNames(saved[name])))
-      .map(([name, names]: [string, readonly string[]]): [string, string] => [name, names.join(",")]),
+      .filter(([name, names]) => joinSorted(names) !== joinSorted(splitNames(saved[name])))
+      .map(([name, names]): [string, string] => [name, names.join(",")]),
   );
 }
 
 export function makeConnectionSettings(repo: string, ref: string, groups: readonly string[]): Record<string, string> {
-  const isOff: boolean = repo === "";
+  const isOff = repo === "";
   return {
     CLAUDE_SKILLS_REPO: repo,
     CLAUDE_SKILLS_REF: isOff ? "" : ref,
@@ -22,7 +22,7 @@ export function makeConnectionSettings(repo: string, ref: string, groups: readon
 }
 
 export function makeCreateChange(repo: string, group: string, name: string, description: string): SkillChange {
-  const folder: string = `skills/${group}/${name}`;
+  const folder = `skills/${group}/${name}`;
   return {
     repo: repo,
     action: SkillAction.CREATE,

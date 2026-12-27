@@ -30,19 +30,19 @@ export function makeCheckFromStatus(status: CommitStatus): CheckRun {
 }
 
 async function fetchChecks(sha: string): Promise<readonly CheckRun[]> {
-  const listRequest: Promise<CheckRunList> = api.get<CheckRunList>(`/commits/${encodeURIComponent(sha)}/check-runs?per_page=100`);
-  const combined: CombinedStatus = await api.get<CombinedStatus>(`/commits/${encodeURIComponent(sha)}/status?per_page=100`);
+  const listRequest = api.get<CheckRunList>(`/commits/${encodeURIComponent(sha)}/check-runs?per_page=100`);
+  const combined = await api.get<CombinedStatus>(`/commits/${encodeURIComponent(sha)}/status?per_page=100`);
   return [...(await listRequest).check_runs, ...combined.statuses.map(makeCheckFromStatus)];
 }
 
 export function checksOptions(sha: string) {
   return queryOptions({
     queryKey: pullRequestQueryKeys.checks(sha),
-    queryFn: (): Promise<readonly CheckRun[]> => fetchChecks(sha),
+    queryFn: () => fetchChecks(sha),
     refetchInterval: RELOAD_INTERVAL_MS,
   });
 }
 
-export function mergePullRequest(merge: Merge): Promise<void> {
+export function mergePullRequest(merge: Merge) {
   return api.put(`/pulls/${merge.number}/merge`, { sha: merge.sha, merge_method: merge.method });
 }

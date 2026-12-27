@@ -5,8 +5,8 @@ import { api } from "@/lib/api-client";
 import { loadToken, removeToken, saveToken } from "@/lib/token";
 import type { Repository } from "@/types/github/repository";
 
-export async function saveTokenIfValid(token: string): Promise<void> {
-  const previousToken: string = loadToken();
+export async function saveTokenIfValid(token: string) {
+  const previousToken = loadToken();
   saveToken(token);
   try {
     await api.get<Repository>("");

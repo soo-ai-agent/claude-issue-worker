@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { RunChange } from "@/features/logs/types/run-change";
 
@@ -10,7 +8,7 @@ interface RunChangeDialogProps {
   readonly onClose: () => void;
 }
 
-export function RunChangeDialog({ change, isPending, onConfirm, onClose }: RunChangeDialogProps): JSX.Element {
+export function RunChangeDialog({ change, isPending, onConfirm, onClose }: RunChangeDialogProps) {
   if (change.kind === "rerun") {
     return (
       <ConfirmDialog title={`${change.roleName} 실행을 다시 돌릴까요?`} confirmLabel="다시 돌리기" isPending={isPending} onConfirm={onConfirm} onClose={onClose}>

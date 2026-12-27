@@ -208,12 +208,12 @@ export const LABEL_INFOS: readonly LabelInfo[] = [
   { label: EngineLabel.HALTED, where: "PR", addedBy: "일꾼·테스터·리뷰어·지켜보기", meaning: "자동으로 더 하지 않고 멈췄어요.", personTodo: "멈춘 이유를 읽고 이슈에 코멘트로 어떻게 할지 알려 줘요." },
 ];
 
-export const COMMIT_MAX_LINES: number = 200;
+export const COMMIT_MAX_LINES = 200;
 
 export const COMMIT_TYPES: readonly (readonly [string, string])[] = [
   ["feat", "기능 추가"], ["fix", "버그 수정"], ["refactor", "구조 개선"], ["remove", "삭제"], ["rename", "이름 바꾸기"],
   ["style", "형식"], ["test", "테스트"], ["docs", "문서"], ["comment", "주석"], ["chore", "기타 유지보수"],
 ];
-export const NO_COMMIT_TYPE: string = "type 없음";
+export const NO_COMMIT_TYPE = "type 없음";
 
-export const BRAIN_FOLDER: string = "brain";
+export const BRAIN_FOLDER = "brain";

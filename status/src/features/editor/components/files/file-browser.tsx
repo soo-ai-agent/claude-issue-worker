@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -8,11 +7,11 @@ import { FILES_PATH } from "@/config/paths";
 import { BranchPicker } from "@/features/editor/components/files/branch-picker";
 import { IssueWorkbench } from "@/features/editor/components/files/issue-workbench";
 import { Workbench } from "@/features/editor/components/files/workbench";
-import { type FileBrowserView, useFileBrowser } from "@/features/editor/hooks/use-file-browser";
+import { useFileBrowser } from "@/features/editor/hooks/use-file-browser";
 import type { FilesParts } from "@/features/editor/types/files-parts";
 
-export function FileBrowser({parts}: { parts: FilesParts }): JSX.Element {
-  const view: FileBrowserView = useFileBrowser();
+export function FileBrowser({parts}: { parts: FilesParts }) {
+  const view = useFileBrowser();
   if (view.status === "pending") {
     return <QueryLoading />;
   }

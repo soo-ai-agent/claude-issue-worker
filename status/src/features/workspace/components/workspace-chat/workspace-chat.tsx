@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
@@ -7,14 +5,13 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { TurnItem } from "@/features/workspace/components/turn-item";
 import { ChatComposer } from "@/features/workspace/components/workspace-chat/chat-composer";
 import { ThreadList } from "@/features/workspace/components/workspace-chat/thread-list";
-import { type TurnRow, useWorkspaceChat, type WorkspaceChatView } from "@/features/workspace/hooks/use-workspace-chat";
-import type { WorkflowRun } from "@/types/github/workflow-run";
+import { useWorkspaceChat } from "@/features/workspace/hooks/use-workspace-chat";
 import type { Workspace } from "@/types/workspace";
 import { getRunStatus } from "@/utils/run-status";
 import styles from "./workspace-chat.module.css";
 
-export function WorkspaceChat({workspace}: { workspace: Workspace }): JSX.Element {
-  const view: WorkspaceChatView = useWorkspaceChat(workspace);
+export function WorkspaceChat({workspace}: { workspace: Workspace }) {
+  const view = useWorkspaceChat(workspace);
   if (view.status === "pending") {
     return <QueryLoading />;
   }
@@ -33,12 +30,12 @@ export function WorkspaceChat({workspace}: { workspace: Workspace }): JSX.Elemen
           ? <></>
           : (
             <ol className={styles.turns}>
-              {view.turnRows.map((row: TurnRow): JSX.Element => (
+              {view.turnRows.map((row) => (
                 <TurnItem key={row.turn.run} turn={row.turn} workspaceName={workspace.name} threadId={view.threadId} isStopped={row.isStopped} />
               ))}
             </ol>
           )}
-        {view.lostRuns.map((run: WorkflowRun): JSX.Element => (
+        {view.lostRuns.map((run) => (
           <p key={run.id} className={styles.empty}>
             보낸 요청 하나가 대화를 남기지 못하고 끝났어요 ({getRunStatus(run).label}). <a href={run.html_url}>GitHub 에서 보기</a>
           </p>

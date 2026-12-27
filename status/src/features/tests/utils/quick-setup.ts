@@ -1,4 +1,4 @@
-import { type SetupAdvice, type SetupOption, TESTER_SETTINGS, type TesterSetting, type TesterValues, isSameSetting } from "@/features/tests/utils/tester-setup";
+import { type SetupAdvice, type SetupOption, TESTER_SETTINGS, type TesterValues, isSameSetting } from "@/features/tests/utils/tester-setup";
 import { isTesterWorking } from "@/features/tests/utils/tester-status";
 import type { QuickSetupForm } from "@/types/quick-setup-form";
 
@@ -13,8 +13,8 @@ export function getSettingHint(option: SetupOption, name: keyof TesterValues): s
 }
 
 export function isSameOption(option: SetupOption, values: Readonly<Record<string, string>>): boolean {
-  return TESTER_SETTINGS.every(({ name }: TesterSetting): boolean => {
-    const next: string | undefined = option.values[name];
+  return TESTER_SETTINGS.every(({ name }) => {
+    const next = option.values[name];
     return next === undefined || isSameSetting(name, next, values[name] ?? "");
   });
 }
@@ -23,12 +23,12 @@ export function findDefaultOption(advice: SetupAdvice, saved: Readonly<Record<st
   if (advice.project === null) {
     return undefined;
   }
-  return advice.options.find((option: SetupOption): boolean => isSameOption(option, saved)) ?? advice.options[0];
+  return advice.options.find((option) => isSameOption(option, saved)) ?? advice.options[0];
 }
 
 export function getChangedValues(option: SetupOption, saved: Readonly<Record<string, string>>): Record<string, string> {
-  const changed: [string, string][] = Object.entries(option.values)
-    .filter(([name, value]: [string, string]): boolean => !isSameSetting(name as keyof TesterValues, value, saved[name] ?? ""));
+  const changed = Object.entries(option.values)
+    .filter(([name, value]) => !isSameSetting(name as keyof TesterValues, value, saved[name] ?? ""));
   return Object.fromEntries(changed);
 }
 

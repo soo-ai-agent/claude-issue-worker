@@ -23,14 +23,14 @@ describe("removeRunnerFolder", () => {
   });
 
   it("JSON 문자열 안의 경로도 따옴표를 지키며 떼요", () => {
-    const text: string = "{\"file_path\":\"/home/runner/work/a/b/src/cart.js\"}";
+    const text = "{\"file_path\":\"/home/runner/work/a/b/src/cart.js\"}";
     expect(JSON.parse(removeRunnerFolder(text))).toEqual({ file_path: "src/cart.js" });
   });
 
   it("작업 폴더 바로 뒤의 JSON 이스케이프(\\\" \\n)를 삼키지 않아요", () => {
-    const quoted: string = JSON.stringify({ c: "cd \"/home/runner/work/a/a\" && ls" });
+    const quoted = JSON.stringify({ c: "cd \"/home/runner/work/a/a\" && ls" });
     expect(JSON.parse(removeRunnerFolder(quoted))).toEqual({ c: "cd \".\" && ls" });
-    const output: string = JSON.stringify({ o: "/home/runner/work/a/a\nsrc\ntest" });
+    const output = JSON.stringify({ o: "/home/runner/work/a/a\nsrc\ntest" });
     expect(JSON.parse(removeRunnerFolder(output))).toEqual({ o: ".\nsrc\ntest" });
   });
 });

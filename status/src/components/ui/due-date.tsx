@@ -1,15 +1,13 @@
-import type { JSX } from "react";
-
 import { NoValue } from "@/components/ui/no-value";
 import type { Milestone } from "@/types/github/milestone";
 import { getDaysLeftText, countDaysUntil, getDueDayText } from "@/utils/time";
 import styles from "./due-date.module.css";
 
-export function DueDate({ milestone, isOpen }: { milestone: Milestone | null | undefined; isOpen: boolean }): JSX.Element {
+export function DueDate({ milestone, isOpen }: { milestone: Milestone | null | undefined; isOpen: boolean }) {
   if (milestone === null || milestone === undefined) {
     return <NoValue />;
   }
-  const days: number | null = milestone.due_on === null ? null : countDaysUntil(milestone.due_on);
+  const days = milestone.due_on === null ? null : countDaysUntil(milestone.due_on);
   return (
     <span className={styles.due}>
       <a className="data" href={milestone.html_url}>{milestone.title}</a>

@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getLastTurnTime } from "@/features/workspace/utils/threads";
@@ -14,7 +12,7 @@ interface ThreadListProps {
   readonly onStart: () => void;
 }
 
-export function ThreadList({threads, threadId, onSelect, onStart}: ThreadListProps): JSX.Element {
+export function ThreadList({threads, threadId, onSelect, onStart}: ThreadListProps) {
   return (
     <aside className={styles.threads}>
       <Button onClick={onStart}>새 대화 시작</Button>
@@ -23,11 +21,11 @@ export function ThreadList({threads, threadId, onSelect, onStart}: ThreadListPro
         ? <EmptyState compact title="아직 나눈 대화가 없어요." />
         : <></>}
       <ul className={styles.threadList}>
-        {threads.map((thread: Thread): JSX.Element => {
-          const lastTime: string = getLastTurnTime(thread);
+        {threads.map((thread) => {
+          const lastTime = getLastTurnTime(thread);
           return (
             <li key={thread.id}>
-              <Button className={styles.threadButton} aria-current={thread.id === threadId ? "true" : undefined} onClick={(): void => onSelect(thread.id)}>
+              <Button className={styles.threadButton} aria-current={thread.id === threadId ? "true" : undefined} onClick={() => onSelect(thread.id)}>
                 <span className={styles.threadTitle} title={thread.title}>{thread.title}</span>
                 {lastTime === ""
                   ? <></>

@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export interface DisableAutomationDialogProps {
@@ -8,7 +6,7 @@ export interface DisableAutomationDialogProps {
   readonly onClose: () => void;
 }
 
-export function DisableAutomationDialog({ isDisabling, onConfirm, onClose }: DisableAutomationDialogProps): JSX.Element {
+export function DisableAutomationDialog({ isDisabling, onConfirm, onClose }: DisableAutomationDialogProps) {
   return (
     <ConfirmDialog title="자동화를 끌까요?" confirmLabel="자동화 끄기" isPending={isDisabling} onConfirm={onConfirm} onClose={onClose}>
       <p>끄면 이 일들이 멈춰요.</p>

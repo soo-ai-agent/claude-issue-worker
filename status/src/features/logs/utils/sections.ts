@@ -14,12 +14,12 @@ export enum LineKind {
   PLAIN = "plain",
 }
 
-const SECTION_START: string = "── ";
-const GIT_PATTERN: RegExp = /^(To |From |remote:|https?:\/\/\S+$|Switched to |Already up to date|branch '| \* (branch|\[new)|\s+[0-9a-f]{7,}\.\.[0-9a-f]{7,}\s)/;
-const TEST_PATTERN: RegExp = /^(✔|ℹ|> |테스트 명령 종료 코드)/;
-const STAGE_PATTERN: RegExp = /^(\d+)\/(\d+)\s/;
-const REMOTE_PATTERN: RegExp = /^remote:\s*(.*)$/;
-export const URL_LINE_PATTERN: RegExp = /^https?:\/\/\S+$/;
+const SECTION_START = "── ";
+const GIT_PATTERN = /^(To |From |remote:|https?:\/\/\S+$|Switched to |Already up to date|branch '| \* (branch|\[new)|\s+[0-9a-f]{7,}\.\.[0-9a-f]{7,}\s)/;
+const TEST_PATTERN = /^(✔|ℹ|> |테스트 명령 종료 코드)/;
+const STAGE_PATTERN = /^(\d+)\/(\d+)\s/;
+const REMOTE_PATTERN = /^remote:\s*(.*)$/;
+export const URL_LINE_PATTERN = /^https?:\/\/\S+$/;
 
 export interface SectionTitle {
   readonly stage: string | null;
@@ -28,7 +28,7 @@ export interface SectionTitle {
 }
 
 export function makeSectionTitle(section: LogSection): SectionTitle {
-  const stage: RegExpExecArray | null = STAGE_PATTERN.exec(section.title);
+  const stage = STAGE_PATTERN.exec(section.title);
   return {
     stage: stage === null ? null : `${stage[1]}/${stage[2]}`,
     title: stage === null ? section.title : section.title.slice(stage[0].length),
@@ -37,8 +37,8 @@ export function makeSectionTitle(section: LogSection): SectionTitle {
 }
 
 export function removeRemoteNotices(lines: readonly LogLine[]): LogLine[] {
-  return lines.flatMap((line: LogLine): LogLine[] => {
-    const remoteText: string | null = REMOTE_PATTERN.exec(line.text)?.[1].trim() ?? null;
+  return lines.flatMap((line): LogLine[] => {
+    const remoteText = REMOTE_PATTERN.exec(line.text)?.[1].trim() ?? null;
     if (remoteText === null) {
       return [line];
     }
@@ -47,7 +47,7 @@ export function removeRemoteNotices(lines: readonly LogLine[]): LogLine[] {
 }
 
 export function getLineKind(line: LogLine): LineKind {
-  const text: string = line.text;
+  const text = line.text;
   if (line.isError || text.startsWith("✖")) {
     return LineKind.ERROR;
   }
@@ -89,7 +89,7 @@ interface OpenSection {
 }
 
 function makeHeadingSection(line: LogLine): OpenSection {
-  const title: string = line.text.slice(SECTION_START.length).trim();
+  const title = line.text.slice(SECTION_START.length).trim();
   return { title: title, lines: [line], blockKind: STAGE_PATTERN.test(title) ? BlockKind.STAGE : BlockKind.NAMED };
 }
 
@@ -112,9 +112,9 @@ function getClaudeBlockKind(line: LogLine): BlockKind {
   return isClaudeEnd(line) ? BlockKind.CLAUDE_DONE : BlockKind.CLAUDE_OPEN;
 }
 
-function startClaudeCall(sections: OpenSection[], line: LogLine, callCount: number): void {
-  const current: OpenSection | null = sections.at(-1) ?? null;
-  const callTitle: string = `Claude 호출 ${callCount}`;
+function startClaudeCall(sections: OpenSection[], line: LogLine, callCount: number) {
+  const current = sections.at(-1) ?? null;
+  const callTitle = `Claude 호출 ${callCount}`;
   if (current?.blockKind === BlockKind.NAMED && current.lines.length === 1) {
     current.title = `${current.title} · ${callTitle}`;
     current.blockKind = getClaudeBlockKind(line);
@@ -122,19 +122,19 @@ function startClaudeCall(sections: OpenSection[], line: LogLine, callCount: numb
     return;
   }
   // 단계 줄이 없던 옛 일꾼 로그는 계획 바로 다음 호출이 구현이다
-  const isAfterPlan: boolean = callCount === 2 && sections.some((section: OpenSection): boolean => section.title.startsWith("계획"));
+  const isAfterPlan = callCount === 2 && sections.some((section) => section.title.startsWith("계획"));
   sections.push({ title: isAfterPlan ? `구현 · ${callTitle}` : callTitle, lines: [line], blockKind: getClaudeBlockKind(line) });
 }
 
 function canJoinBlock(current: OpenSection, next: OpenSection): boolean {
-  const isBlankLine: boolean = next.lines[0].text.trim() === "";
-  const isPlainInNamed: boolean = current.blockKind === BlockKind.NAMED && next.blockKind === BlockKind.PLAIN;
+  const isBlankLine = next.lines[0].text.trim() === "";
+  const isPlainInNamed = current.blockKind === BlockKind.NAMED && next.blockKind === BlockKind.PLAIN;
   return isBlankLine || isPlainInNamed || current.blockKind === next.blockKind;
 }
 
-function addOutputLine(sections: OpenSection[], line: LogLine, lineKind: LineKind): void {
-  const current: OpenSection | null = sections.at(-1) ?? null;
-  const next: OpenSection = makeOutputSection(line, lineKind);
+function addOutputLine(sections: OpenSection[], line: LogLine, lineKind: LineKind) {
+  const current = sections.at(-1) ?? null;
+  const next = makeOutputSection(line, lineKind);
   if (current !== null && canJoinBlock(current, next)) {
     current.lines.push(line);
     return;
@@ -144,10 +144,10 @@ function addOutputLine(sections: OpenSection[], line: LogLine, lineKind: LineKin
 
 export function splitSections(lines: readonly LogLine[]): LogSection[] {
   const sections: OpenSection[] = [];
-  let callCount: number = 0;
+  let callCount = 0;
   for (const line of lines) {
-    const lineKind: LineKind = getLineKind(line);
-    const current: OpenSection | null = sections.at(-1) ?? null;
+    const lineKind = getLineKind(line);
+    const current = sections.at(-1) ?? null;
     if (lineKind === LineKind.SECTION) {
       sections.push(makeHeadingSection(line));
     } else if (current?.blockKind === BlockKind.CLAUDE_OPEN) {
@@ -164,17 +164,17 @@ export function splitSections(lines: readonly LogLine[]): LogSection[] {
       addOutputLine(sections, line, lineKind);
     }
   }
-  return sections.map((section: OpenSection): LogSection => ({ title: section.title, lines: section.lines }));
+  return sections.map((section): LogSection => ({ title: section.title, lines: section.lines }));
 }
 
 export function pickLastSections(sections: readonly LogSection[], max: number): LogSection[] {
   const picked: LogSection[] = [];
-  let roomCount: number = max;
+  let roomCount = max;
   for (const section of sections.toReversed()) {
     if (roomCount <= 0) {
       break;
     }
-    const isCut: boolean = section.lines.length > roomCount;
+    const isCut = section.lines.length > roomCount;
     picked.unshift(isCut ? { title: `${section.title} (앞부분 잘림)`, lines: section.lines.slice(-roomCount) } : section);
     roomCount -= section.lines.length;
   }

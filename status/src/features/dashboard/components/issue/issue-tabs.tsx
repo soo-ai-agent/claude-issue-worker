@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
@@ -47,20 +45,20 @@ const TAB_GROUPS: readonly TabGroup[] = [
 ];
 
 function findTabGroup(tabName: string | undefined): TabGroup | null {
-  return TAB_GROUPS.find((group: TabGroup): boolean => group.tabs.some((tab: IssueTab): boolean => tab.name === tabName)) ?? null;
+  return TAB_GROUPS.find((group) => group.tabs.some((tab) => tab.name === tabName)) ?? null;
 }
 
-export function IssueTabs({ issueNumber, tab }: { readonly issueNumber: number; readonly tab: string | undefined }): JSX.Element {
-  const activeGroup: TabGroup | null = findTabGroup(tab);
-  const groupItems: SubMenuItem[] = TAB_GROUPS.map((group: TabGroup): SubMenuItem => ({
+export function IssueTabs({ issueNumber, tab }: { readonly issueNumber: number; readonly tab: string | undefined }) {
+  const activeGroup = findTabGroup(tab);
+  const groupItems = TAB_GROUPS.map((group): SubMenuItem => ({
     to: getIssuePath(issueNumber, group.tabs[0].name),
     label: group.label,
-    isActive: (): boolean => group === activeGroup,
+    isActive: () => group === activeGroup,
   }));
-  const tabItems: SubMenuItem[] = (activeGroup?.tabs ?? []).map((item: IssueTab): SubMenuItem => ({
+  const tabItems = (activeGroup?.tabs ?? []).map((item): SubMenuItem => ({
     to: getIssuePath(issueNumber, item.name),
     label: item.label,
-    isActive: (): boolean => item.name === tab,
+    isActive: () => item.name === tab,
   }));
   return (
     <div className={styles.tabs}>

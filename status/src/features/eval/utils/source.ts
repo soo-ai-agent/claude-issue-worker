@@ -1,16 +1,16 @@
 import type { EvalSource } from "@/features/eval/types/eval-source";
 import { EvalSourceKind } from "@/features/eval/types/eval-source-kind";
 
-const LATEST_PARAM: string = "latest";
-const PULL_PARAM: RegExp = /^pr-(\d+)$/;
+const LATEST_PARAM = "latest";
+const PULL_PARAM = /^pr-(\d+)$/;
 // 주소창의 값이 파일 경로가 되므로 커밋은 16진수만 받는다
-const COMMIT_PARAM: RegExp = /^[0-9a-f]{7,40}$/;
+const COMMIT_PARAM = /^[0-9a-f]{7,40}$/;
 
 export function readSource(param: string | null): EvalSource | null {
   if (param === LATEST_PARAM) {
     return { kind: EvalSourceKind.LATEST };
   }
-  const pull: RegExpExecArray | null = PULL_PARAM.exec(param ?? "");
+  const pull = PULL_PARAM.exec(param ?? "");
   if (pull !== null) {
     return { kind: EvalSourceKind.PULL, number: Number(pull[1]) };
   }

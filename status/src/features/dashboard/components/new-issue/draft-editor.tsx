@@ -1,5 +1,3 @@
-import type { ChangeEvent, JSX } from "react";
-
 import { Button } from "@/components/ui/button";
 import { MarkdownEditor, MarkdownView } from "@/components/ui/markdown";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -20,14 +18,14 @@ function getDraftStatusText(editor: DraftEditorView): string {
   if (editor.receivedAt === null && editor.title === "" && editor.body === "") {
     return "아직 없어요";
   }
-  const checklistText: string = `완료 기준 ${editor.checklistCount}개`;
+  const checklistText = `완료 기준 ${editor.checklistCount}개`;
   if (editor.receivedAt === null) {
     return checklistText;
   }
   return `${checklistText} · ${getShortTimeText(editor.receivedAt)} 받음`;
 }
 
-export function DraftEditor({ editor }: { readonly editor: DraftEditorView }): JSX.Element {
+export function DraftEditor({ editor }: { readonly editor: DraftEditorView }) {
   return (
     <section className={styles.panel} aria-label="이슈 초안">
       <header className={styles.panelHead}>
@@ -40,19 +38,19 @@ export function DraftEditor({ editor }: { readonly editor: DraftEditorView }): J
           <input
             value={editor.title}
             placeholder="Claude 가 초안을 쓰면 채워져요"
-            onChange={(event: ChangeEvent<HTMLInputElement>): void => editor.changeTitle(event.target.value)}
+            onChange={(event) => editor.changeTitle(event.target.value)}
           />
         </label>
         <div className={`${formStyles.field} ${styles.bodyField}`}>
           <div className={styles.bodyHead}>
             <span id="draft-body-label">본문</span>
             <div className={styles.modes} role="group" aria-label="본문 보기 방식">
-              {Object.values(BodyMode).map((mode: BodyMode): JSX.Element => (
+              {Object.values(BodyMode).map((mode) => (
                 <Button
                   key={mode}
                   aria-pressed={editor.bodyMode === mode}
                   disabled={mode === BodyMode.PREVIEW && editor.body.trim() === ""}
-                  onClick={(): void => editor.changeBodyMode(mode)}
+                  onClick={() => editor.changeBodyMode(mode)}
                 >
                   {BODY_MODE_TEXT[mode]}
                 </Button>

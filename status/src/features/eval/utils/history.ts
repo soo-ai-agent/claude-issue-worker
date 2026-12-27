@@ -5,7 +5,7 @@ export function makeConditionText(point: Pick<EvalPoint, "model" | "judgeModel" 
 }
 
 export function findSharedCondition(history: readonly EvalPoint[]): string | null {
-  const conditions: Set<string> = new Set(history.map(makeConditionText));
+  const conditions = new Set(history.map(makeConditionText));
   return conditions.size === 1 ? [...conditions][0] : null;
 }
 

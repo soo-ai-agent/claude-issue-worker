@@ -1,10 +1,8 @@
-import type { ChangeEvent, JSX } from "react";
-
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import noticeStyles from "@/components/query/query-notice.module.css";
 import { Button } from "@/components/ui/button";
 import { StopRunButton } from "@/features/workspace/components/workspace-chat/stop-run-button";
-import { type ChatComposer as Composer, useChatComposer } from "@/features/workspace/hooks/use-chat-composer";
+import { useChatComposer } from "@/features/workspace/hooks/use-chat-composer";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { Workspace } from "@/types/workspace";
 import styles from "./workspace-chat.module.css";
@@ -17,9 +15,9 @@ interface ChatComposerProps {
   readonly onSent: () => void;
 }
 
-export function ChatComposer({workspace, threadId, busy, isWaitingForRun, onSent}: ChatComposerProps): JSX.Element {
-  const composer: Composer = useChatComposer(workspace, threadId, onSent);
-  const hintText: string = isWaitingForRun ? "실행이 시작되기를 기다려요." : "한 번에 몇 분 걸려요.";
+export function ChatComposer({workspace, threadId, busy, isWaitingForRun, onSent}: ChatComposerProps) {
+  const composer = useChatComposer(workspace, threadId, onSent);
+  const hintText = isWaitingForRun ? "실행이 시작되기를 기다려요." : "한 번에 몇 분 걸려요.";
   return (
     <form className={styles.composer} onSubmit={composer.submit}>
       <label className="sr-only" htmlFor="workspace-prompt">요청</label>
@@ -29,7 +27,7 @@ export function ChatComposer({workspace, threadId, busy, isWaitingForRun, onSent
         rows={3}
         placeholder="무엇을 할까요? 예: README 에 설치 방법을 적어 줘"
         value={composer.prompt}
-        onChange={(event: ChangeEvent<HTMLTextAreaElement>): void => composer.changePrompt(event.target.value)}
+        onChange={(event) => composer.changePrompt(event.target.value)}
       />
       <div className={styles.composerFoot}>
         <span className={styles.hint}>

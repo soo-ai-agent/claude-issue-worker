@@ -1,10 +1,8 @@
-import type { JSX } from "react";
-
 import { IssueDraftChat } from "@/features/dashboard/components/new-issue/issue-draft-chat";
-import { type IssueDraftView, useIssueDraft } from "@/features/dashboard/hooks/use-issue-draft";
+import { useIssueDraft } from "@/features/dashboard/hooks/use-issue-draft";
 
-export function IssueDraft(): JSX.Element {
-  const view: IssueDraftView = useIssueDraft();
+export function IssueDraft() {
+  const view = useIssueDraft();
   return (
     <IssueDraftChat
       key={view.threadId}

@@ -1,10 +1,8 @@
-import type { JSX } from "react";
-
 import { OldTableNotice } from "@/features/impact/components/old-table-notice";
 import { PathItem } from "@/features/impact/components/path-item";
 import { SpreadDetail } from "@/features/impact/components/spread-detail";
 import { SpreadSummary } from "@/features/impact/components/spread-summary";
-import { type SpreadViewModel, useSpreadView } from "@/features/impact/hooks/use-spread-view";
+import { useSpreadView } from "@/features/impact/hooks/use-spread-view";
 import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
 import type { ImportGraph } from "@/features/impact/types/import-graph";
 import sectionStyles from "./impact-section.module.css";
@@ -20,8 +18,8 @@ interface SpreadViewProps {
   readonly getHref: (path: string) => string;
 }
 
-export function SpreadView({graph, borrowedPr, codeRef, paths, isDirty, knownPaths, getHref}: SpreadViewProps): JSX.Element {
-  const view: SpreadViewModel = useSpreadView(graph, paths, graph.sha !== codeRef || isDirty || borrowedPr !== null);
+export function SpreadView({graph, borrowedPr, codeRef, paths, isDirty, knownPaths, getHref}: SpreadViewProps) {
+  const view = useSpreadView(graph, paths, graph.sha !== codeRef || isDirty || borrowedPr !== null);
   return (
     <div className={`${sectionStyles.stack} ${styles.body}`}>
       {paths.length > 1
@@ -29,7 +27,7 @@ export function SpreadView({graph, borrowedPr, codeRef, paths, isDirty, knownPat
           <details className={sectionStyles.fold}>
             <summary>가운데에 둔 파일 <span className="data">{paths.length}</span>개</summary>
             <ul className={sectionStyles.paths}>
-              {paths.map((path: string): JSX.Element => <li key={path}><PathItem path={path} knownPaths={knownPaths} getHref={getHref} /></li>)}
+              {paths.map((path) => <li key={path}><PathItem path={path} knownPaths={knownPaths} getHref={getHref} /></li>)}
             </ul>
           </details>
         )
@@ -43,7 +41,7 @@ export function SpreadView({graph, borrowedPr, codeRef, paths, isDirty, knownPat
         ? (
           <div className={sectionStyles.notice}>
             <p>{view.isAllUnknown ? "알 수 없는 까닭이에요." : "여기에 빠진 파일이 있을 수 있어요."}</p>
-            <ul className={sectionStyles.reasons}>{view.spread.reasons.map((reason: string): JSX.Element => <li key={reason}>{reason}</li>)}</ul>
+            <ul className={sectionStyles.reasons}>{view.spread.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
           </div>
         )
         : <></>}

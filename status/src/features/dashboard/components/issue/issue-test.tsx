@@ -1,14 +1,13 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
 import { getIssuePath } from "@/config/paths";
 import { CommentList } from "@/features/dashboard/components/comment-list";
-import { type IssueTestView, useIssueTest } from "@/features/dashboard/hooks/use-issue-test";
+import { useIssueTest } from "@/features/dashboard/hooks/use-issue-test";
 import styles from "./issue-test.module.css";
 
-export function IssueTest({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
-  const view: IssueTestView = useIssueTest(issueNumber);
+export function IssueTest({ issueNumber }: { readonly issueNumber: number }) {
+  const view = useIssueTest(issueNumber);
   if (view.status === "pending") {
     return <></>;
   }

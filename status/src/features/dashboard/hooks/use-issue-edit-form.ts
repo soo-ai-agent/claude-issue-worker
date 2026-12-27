@@ -1,10 +1,8 @@
-import type { UseMutationResult } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
-import { type NavigateFunction, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { getIssuePath } from "@/config/paths";
-import { type ChangeIssue, useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
-import type { IssueChange } from "@/types/issue-change";
+import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import type { Issue } from "@/types/github/issue";
 
 export interface IssueEditForm {
@@ -18,17 +16,17 @@ export interface IssueEditForm {
 }
 
 export function useIssueEditForm(issue: Issue): IssueEditForm {
-  const navigate: NavigateFunction = useNavigate();
-  const [title, setTitle] = useState<string>(issue.title);
-  const [body, setBody] = useState<string>(issue.body ?? "");
-  const changeIssue: ChangeIssue = useChangeIssue();
-  const update: UseMutationResult<Issue, Error, IssueChange> = changeIssue.update;
+  const navigate = useNavigate();
+  const [title, setTitle] = useState(issue.title);
+  const [body, setBody] = useState(issue.body ?? "");
+  const changeIssue = useChangeIssue();
+  const update = changeIssue.update;
 
-  function openBodyTab(): void {
+  function openBodyTab() {
     void navigate(getIssuePath(issue.number, "body"));
   }
 
-  function submit(event: FormEvent<HTMLFormElement>): void {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     update.mutate({ issueNumber: issue.number, title: title.trim(), body: body }, { onSuccess: openBodyTab });
   }

@@ -1,7 +1,7 @@
 // 엔진은 값을 적힌 글 그대로 읽으므로(yaml.BaseLoader) on, true 도 글자로 둔다
-const SETTING_LINE: RegExp = /^([A-Za-z_][A-Za-z0-9_]*):[ \t]*(.*)$/;
-const BLOCK_MARK: RegExp = /^([|>])([-+0-9]*)[ \t]*(#.*)?$/;
-const INDENTED_LINE: RegExp = /^[ \t]+\S/;
+const SETTING_LINE = /^([A-Za-z_][A-Za-z0-9_]*):[ \t]*(.*)$/;
+const BLOCK_MARK = /^([|>])([-+0-9]*)[ \t]*(#.*)?$/;
+const INDENTED_LINE = /^[ \t]+\S/;
 
 interface FileItem {
   readonly name: string;
@@ -14,9 +14,9 @@ function isBlank(line: string): boolean {
 }
 
 function getBlockLines(linesAfterMark: readonly string[]): readonly string[] {
-  const nextItemIndex: number = linesAfterMark.findIndex((line: string): boolean => !INDENTED_LINE.test(line) && !isBlank(line));
-  const lines: readonly string[] = nextItemIndex === -1 ? linesAfterMark : linesAfterMark.slice(0, nextItemIndex);
-  const lastIndentedIndex: number = lines.findLastIndex((line: string): boolean => INDENTED_LINE.test(line));
+  const nextItemIndex = linesAfterMark.findIndex((line) => !INDENTED_LINE.test(line) && !isBlank(line));
+  const lines = nextItemIndex === -1 ? linesAfterMark : linesAfterMark.slice(0, nextItemIndex);
+  const lastIndentedIndex = lines.findLastIndex((line) => INDENTED_LINE.test(line));
   return lines.slice(0, lastIndentedIndex + 1);
 }
 
@@ -24,15 +24,15 @@ function readBlockValue(blockMark: RegExpExecArray, blockLines: readonly string[
   if (blockLines.length === 0) {
     return "";
   }
-  const filledLines: string[] = blockLines.filter((line: string): boolean => !isBlank(line));
-  const indent: number = Math.min(...filledLines.map((line: string): number => line.length - line.trimStart().length));
-  const lines: string[] = blockLines.map((line: string): string => line.slice(indent));
-  const joined: string = lines.join(blockMark[1] === "|" ? "\n" : " ");
+  const filledLines = blockLines.filter((line) => !isBlank(line));
+  const indent = Math.min(...filledLines.map((line) => line.length - line.trimStart().length));
+  const lines = blockLines.map((line) => line.slice(indent));
+  const joined = lines.join(blockMark[1] === "|" ? "\n" : " ");
   return blockMark[2].includes("-") ? joined : `${joined}\n`;
 }
 
 function readValue(raw: string): string {
-  const trimmed: string = raw.trim();
+  const trimmed = raw.trim();
   if (trimmed.startsWith("\"")) {
     try {
       return JSON.parse(trimmed.slice(0, trimmed.lastIndexOf("\"") + 1));
@@ -47,16 +47,16 @@ function readValue(raw: string): string {
 }
 
 function readFirstItem(lines: readonly string[]): FileItem {
-  const setting: RegExpExecArray | null = SETTING_LINE.exec(lines[0]);
+  const setting = SETTING_LINE.exec(lines[0]);
   if (setting === null) {
     return { name: "", value: "", lines: [lines[0]] };
   }
-  const [, name, rawValue]: string[] = setting;
-  const blockMark: RegExpExecArray | null = BLOCK_MARK.exec(rawValue.trim());
+  const [, name, rawValue] = setting;
+  const blockMark = BLOCK_MARK.exec(rawValue.trim());
   if (blockMark === null) {
     return { name: name, value: readValue(rawValue), lines: [lines[0]] };
   }
-  const blockLines: readonly string[] = getBlockLines(lines.slice(1));
+  const blockLines = getBlockLines(lines.slice(1));
   return { name: name, value: readBlockValue(blockMark, blockLines), lines: [lines[0], ...blockLines] };
 }
 
@@ -64,7 +64,7 @@ function splitItems(text: string): FileItem[] {
   const items: FileItem[] = [];
   let linesLeft: readonly string[] = text.split("\n");
   while (linesLeft.length > 0) {
-    const item: FileItem = readFirstItem(linesLeft);
+    const item = readFirstItem(linesLeft);
     items.push(item);
     linesLeft = linesLeft.slice(item.lines.length);
   }
@@ -86,11 +86,11 @@ export function parseSettings(text: string): Record<string, string> {
 }
 
 export function writeSettings(text: string, changes: Readonly<Record<string, string>>): string {
-  const newValues: Map<string, string> = new Map(Object.entries(changes));
-  const writtenNames: Set<string> = new Set();
+  const newValues = new Map(Object.entries(changes));
+  const writtenNames = new Set<string>();
   const lines: string[] = [];
   for (const item of splitItems(text)) {
-    const value: string | undefined = newValues.get(item.name);
+    const value = newValues.get(item.name);
     if (value === undefined) {
       lines.push(...item.lines);
       continue;

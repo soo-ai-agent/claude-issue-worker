@@ -9,7 +9,7 @@ const GITHUB_PERMISSIONS: Readonly<Record<string, string>> = {
 };
 
 export function getGithubTokenUrl(repository: string = REPOSITORY): string {
-  const query: URLSearchParams = new URLSearchParams({
+  const query = new URLSearchParams({
     name: "Claude dashboard",
     description: `${repository} 대시보드에서 쓰는 토큰`,
     target_name: repository.split("/")[0],

@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -9,13 +9,13 @@ import { BRAIN_FOLDER } from "@/config/engine";
 import { BrainGraphView } from "@/features/brain/components/brain-graph";
 import { NoteNav } from "@/features/brain/components/note-nav";
 import { NoteView } from "@/features/brain/components/note-view";
-import { type BrainVaultData, type BrainVaultView, useBrainVault } from "@/features/brain/hooks/use-brain-vault";
+import { type BrainVaultData, useBrainVault } from "@/features/brain/hooks/use-brain-vault";
 import type { NoteTreeSlot } from "@/features/brain/types/note-tree-slot";
 import styles from "./brain-vault.module.css";
 
-const DESCRIPTION: string = "노트와 노트 사이의 링크를 그래프로 봐요.";
+const DESCRIPTION = "노트와 노트 사이의 링크를 그래프로 봐요.";
 
-function OpenNoteArea({view}: { view: BrainVaultData }): JSX.Element {
+function OpenNoteArea({view}: { view: BrainVaultData }) {
   if (view.openNote.kind === "graph") {
     return <BrainGraphView graph={view.graph} onOpen={view.selection.open} />;
   }
@@ -49,8 +49,8 @@ function OpenNoteArea({view}: { view: BrainVaultData }): JSX.Element {
   );
 }
 
-export function BrainVault({renderTree}: { renderTree: (slot: NoteTreeSlot) => ReactNode }): JSX.Element {
-  const view: BrainVaultView = useBrainVault();
+export function BrainVault({renderTree}: { renderTree: (slot: NoteTreeSlot) => ReactNode }) {
+  const view = useBrainVault();
   if (view.status === "pending") {
     return <QueryLoading />;
   }

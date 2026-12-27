@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { Section } from "@/components/ui/section";
 import { HistoryTable } from "@/features/eval/components/history-table";
 import { TrendChart } from "@/features/eval/components/trend-chart";
@@ -14,7 +12,7 @@ interface CompareTrendTabProps {
   readonly sources: readonly string[];
 }
 
-export function CompareTrendTab({ points, history, condition, sources }: CompareTrendTabProps): JSX.Element {
+export function CompareTrendTab({ points, history, condition, sources }: CompareTrendTabProps) {
   return (
     <>
       <Section title="회차별 추이" description="커밋마다 매긴 점수예요. 「종합 점수」는 세 평가 항목을 묶은 점수예요.">
@@ -27,7 +25,7 @@ export function CompareTrendTab({ points, history, condition, sources }: Compare
         <summary>결과 파일 출처</summary>
         <ul className={styles.sources}>
           <li><code>{EVAL_BRANCH}</code> 브랜치</li>
-          {sources.map((path: string): JSX.Element => <li key={path}><code>{path}</code></li>)}
+          {sources.map((path) => <li key={path}><code>{path}</code></li>)}
         </ul>
       </details>
     </>

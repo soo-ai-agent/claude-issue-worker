@@ -1,4 +1,4 @@
-import type { ChangeEvent, FormEvent, JSX, RefObject } from "react";
+import type { FormEvent, RefObject } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { RepoPickerView } from "@/features/skills/hooks/use-repo-picker";
@@ -9,8 +9,8 @@ interface RepoAddressFormProps {
   readonly inputRef: RefObject<HTMLInputElement | null>;
 }
 
-export function RepoAddressForm({ picker, inputRef }: RepoAddressFormProps): JSX.Element {
-  function pickTyped(event: FormEvent<HTMLFormElement>): void {
+export function RepoAddressForm({ picker, inputRef }: RepoAddressFormProps) {
+  function pickTyped(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     picker.pickTyped();
   }
@@ -25,7 +25,7 @@ export function RepoAddressForm({ picker, inputRef }: RepoAddressFormProps): JSX
             ref={inputRef}
             placeholder="https://github.com/소유자/저장소"
             value={picker.typed}
-            onChange={(event: ChangeEvent<HTMLInputElement>): void => picker.changeTyped(event.target.value)}
+            onChange={(event) => picker.changeTyped(event.target.value)}
           />
         </label>
         <Button type="submit">이 저장소 확인</Button>

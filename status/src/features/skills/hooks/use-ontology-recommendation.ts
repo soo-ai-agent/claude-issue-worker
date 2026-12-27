@@ -1,9 +1,8 @@
-import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
+import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { useGetRepository } from "@/features/skills/hooks/use-get-repository";
 import type { Recommendation } from "@/features/skills/types/recommendation";
-import type { Term } from "@/features/skills/types/term";
 import type { TermMatch } from "@/features/skills/types/term-match";
 import type { Vocabulary } from "@/features/skills/types/vocabulary";
 import { makeGroupsSettings } from "@/features/skills/utils/skill-settings";
@@ -36,21 +35,21 @@ function getButtonState(hasChange: boolean, repositoryQuery: UseQueryResult<Repo
 }
 
 export function useOntologyRecommendation(vocabulary: Vocabulary, recommendation: Recommendation, currentGroups: readonly string[]): OntologyRecommendationView {
-  const repositoryQuery: UseQueryResult<Repository, Error> = useGetRepository();
-  const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
-  const labelById: ReadonlyMap<string, string> = new Map(vocabulary.terms.map((term: Term): [string, string] => [term.id, term.label]));
-  const isSame: boolean = currentGroups.toSorted().join(",") === recommendation.groups.join(",");
+  const repositoryQuery = useGetRepository();
+  const save = useChangeSettings();
+  const labelById = new Map(vocabulary.terms.map((term): [string, string] => [term.id, term.label]));
+  const isSame = currentGroups.toSorted().join(",") === recommendation.groups.join(",");
 
   function getTermLabel(termId: string): string {
     return labelById.get(termId) ?? termId;
   }
 
-  function apply(onSettled: () => void): void {
+  function apply(onSettled: () => void) {
     save.mutate(makeGroupsSettings(recommendation.groups), { onSettled: onSettled });
   }
 
   return {
-    projectTerms: recommendation.projectTerms.map((match: TermMatch): ProjectTerm => ({
+    projectTerms: recommendation.projectTerms.map((match): ProjectTerm => ({
       match: match,
       label: getTermLabel(match.termId),
       viaLabel: match.viaTermId === null ? null : getTermLabel(match.viaTermId),

@@ -1,4 +1,4 @@
-import { type QueryClient, type UseMutationResult, type UseQueryResult, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
@@ -6,8 +6,6 @@ import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-thr
 import { useGetWorkspaceRuns } from "@/features/dashboard/hooks/use-get-workspace-runs";
 import { DraftFilter, DraftState, type DraftSummary, filterDrafts, makeDraftSummaries } from "@/features/dashboard/utils/draft-threads";
 import { deleteThread, threadsOptions } from "@/lib/github/workspace";
-import type { WorkflowRun } from "@/types/github/workflow-run";
-import type { Thread } from "@/types/thread";
 
 export interface DraftFilterCount {
   readonly filter: DraftFilter;
@@ -38,45 +36,45 @@ export type DraftListView =
   };
 
 function countDraftsByFilter(drafts: readonly DraftSummary[]): DraftFilterCount[] {
-  return Object.values(DraftFilter).map((filter: DraftFilter): DraftFilterCount => ({ filter: filter, count: filterDrafts(drafts, filter).length }));
+  return Object.values(DraftFilter).map((filter): DraftFilterCount => ({ filter: filter, count: filterDrafts(drafts, filter).length }));
 }
 
 function getDraftIds(drafts: readonly DraftSummary[]): string[] {
-  return drafts.map((summary: DraftSummary): string => summary.id);
+  return drafts.map((summary) => summary.id);
 }
 
 function removeId(ids: ReadonlySet<string>, removedId: string): ReadonlySet<string> {
-  return new Set([...ids].filter((id: string): boolean => id !== removedId));
+  return new Set([...ids].filter((id) => id !== removedId));
 }
 
 export function useDraftList(): DraftListView {
-  const queryClient: QueryClient = useQueryClient();
-  const threadsQuery: UseQueryResult<readonly Thread[], Error> = useGetDraftThreads();
-  const runsQuery: UseQueryResult<readonly WorkflowRun[], Error> = useGetWorkspaceRuns();
+  const queryClient = useQueryClient();
+  const threadsQuery = useGetDraftThreads();
+  const runsQuery = useGetWorkspaceRuns();
   const [filter, setFilter] = useState<DraftFilter>(DraftFilter.OPEN);
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
 
   // 한 브랜치에 동시에 커밋하면 GitHub 이 409 로 막아 하나씩 지운다
-  async function deleteOneByOne(ids: readonly string[]): Promise<void> {
+  async function deleteOneByOne(ids: readonly string[]) {
     for (const id of ids) {
       await deleteThread(ISSUE_DRAFT_WORKSPACE, id);
-      setSelectedIds((previous: ReadonlySet<string>): ReadonlySet<string> => removeId(previous, id));
+      setSelectedIds((previous) => removeId(previous, id));
     }
   }
 
-  const removal: UseMutationResult<void, Error, readonly string[]> = useMutation({
+  const removal = useMutation({
     mutationFn: deleteOneByOne,
-    onSettled: (): void => {
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: threadsOptions(ISSUE_DRAFT_WORKSPACE).queryKey });
     },
   });
 
-  function changeFilter(next: DraftFilter): void {
+  function changeFilter(next: DraftFilter) {
     setFilter(next);
     setSelectedIds(new Set());
   }
 
-  function toggle(id: string): void {
+  function toggle(id: string) {
     setSelectedIds(selectedIds.has(id) ? removeId(selectedIds, id) : new Set([...selectedIds, id]));
   }
 
@@ -87,17 +85,17 @@ export function useDraftList(): DraftListView {
     return { status: "error", error: threadsQuery.error };
   }
 
-  const allDrafts: DraftSummary[] = makeDraftSummaries(threadsQuery.data, runsQuery.data ?? [], Date.now());
-  const shownDrafts: DraftSummary[] = filterDrafts(allDrafts, filter);
+  const allDrafts = makeDraftSummaries(threadsQuery.data, runsQuery.data ?? [], Date.now());
+  const shownDrafts = filterDrafts(allDrafts, filter);
   // 답하는 중인 대화는 지워도 실행이 끝날 때 기록을 다시 써서 되살아난다
-  const removableDrafts: DraftSummary[] = shownDrafts.filter((summary: DraftSummary): boolean => summary.state !== DraftState.ANSWERING);
-  const pickedDrafts: DraftSummary[] = removableDrafts.filter((summary: DraftSummary): boolean => selectedIds.has(summary.id));
-  const isAllPicked: boolean = removableDrafts.length > 0 && pickedDrafts.length === removableDrafts.length;
+  const removableDrafts = shownDrafts.filter((summary) => summary.state !== DraftState.ANSWERING);
+  const pickedDrafts = removableDrafts.filter((summary) => selectedIds.has(summary.id));
+  const isAllPicked = removableDrafts.length > 0 && pickedDrafts.length === removableDrafts.length;
 
-  const toggleAll: () => void = (): void => {
+  const toggleAll: () => void = () => {
     setSelectedIds(new Set(isAllPicked ? [] : getDraftIds(removableDrafts)));
   };
-  const removePicked: (onRemoved: () => void) => void = (onRemoved: () => void): void => {
+  const removePicked: (onRemoved: () => void) => void = (onRemoved: () => void) => {
     removal.mutate(getDraftIds(pickedDrafts), { onSuccess: onRemoved });
   };
 

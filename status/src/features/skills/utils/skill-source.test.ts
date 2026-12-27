@@ -4,7 +4,7 @@ import { filterCandidates, isSameConnection, sortCandidates, readRepoName, clean
 import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
 import { VersionKind } from "@/features/skills/types/version-kind";
 
-const SHA: string = "f21d7ef0123456789abcdef0123456789abcdef0";
+const SHA = "f21d7ef0123456789abcdef0123456789abcdef0";
 
 function candidate(fullName: string): RepoCandidate {
   return { fullName: fullName, description: "", isPrivate: false, updatedAt: "" };
@@ -20,7 +20,7 @@ test("연결된 저장소, 이름에 skill 이 든 저장소, 나머지 차례�
 });
 
 test("찾는 글은 대소문자를 가리지 않고 이름의 일부로 거른다", () => {
-  const rows: RepoCandidate[] = ["me/agent-skills", "me/app"].map(candidate);
+  const rows = ["me/agent-skills", "me/app"].map(candidate);
   expect(filterCandidates(rows, " SKILL ").map((row) => row.fullName)).toEqual(["me/agent-skills"]);
   expect(filterCandidates(rows, "")).toHaveLength(2);
 });

@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY } from "@/config/dashboard";
 import type { CaptureResultHead as Head } from "@/features/tests/types/capture-result-head";
@@ -7,7 +5,7 @@ import { VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./tests.module.css";
 
-export function CaptureResultHead({ head }: { readonly head: Head }): JSX.Element {
+export function CaptureResultHead({ head }: { readonly head: Head }) {
   return (
     <div className={styles.reportHead}>
       <StatusBadge tone={VERDICT_TONE[head.verdict]} label={VERDICT_TEXT[head.verdict]} />

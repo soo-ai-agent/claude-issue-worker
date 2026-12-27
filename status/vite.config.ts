@@ -1,7 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
-const CSS_MODULE_PATTERN: RegExp = /\.module\.css(\?.*)?$/;
+const CSS_MODULE_PATTERN = /\.module\.css(\?.*)?$/;
 
 // 클래스를 쓰지 않는 CSS 모듈 import 를 빌드가 지우면 CSS 순서가 뒤집히는데, 개발 서버에서는 안 보인다
 function keepCssModuleOrder(): Plugin {

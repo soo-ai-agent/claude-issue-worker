@@ -1,6 +1,4 @@
 import { queryOptions } from "@tanstack/react-query";
-
-import type { LoadedCapture } from "@/features/tests/types/loaded-capture";
 import { readCapture } from "@/features/tests/utils/capture-file";
 import { fetchCapture, testQueryKeys } from "@/lib/github/tests";
 
@@ -8,7 +6,7 @@ import { fetchCapture, testQueryKeys } from "@/lib/github/tests";
 export function captureOptions(pr: number | null, uploadedAt: string, name: string) {
   return queryOptions({
     queryKey: testQueryKeys.capture(pr ?? 0, uploadedAt, name),
-    queryFn: async (): Promise<LoadedCapture> => readCapture(await fetchCapture(pr ?? 0, name), name),
+    queryFn: async () => readCapture(await fetchCapture(pr ?? 0, name), name),
     enabled: pr !== null,
     staleTime: Infinity,
   });

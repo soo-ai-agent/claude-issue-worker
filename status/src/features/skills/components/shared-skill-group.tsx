@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -8,7 +7,7 @@ import type { SkillGroup } from "@/features/skills/utils/shared-skills";
 import { StatusTone } from "@/types/status-tone";
 import skillStyles from "./shared-skills.module.css";
 
-export function SharedSkillGroup({ group, localNames, isOpen }: { group: SkillGroup<SharedSkill>; localNames: ReadonlySet<string>; isOpen: boolean }): JSX.Element {
+export function SharedSkillGroup({ group, localNames, isOpen }: { group: SkillGroup<SharedSkill>; localNames: ReadonlySet<string>; isOpen: boolean }) {
   return (
     <details className={skillStyles.groupBox} open={isOpen}>
       <summary className={skillStyles.groupTitle}>
@@ -16,7 +15,7 @@ export function SharedSkillGroup({ group, localNames, isOpen }: { group: SkillGr
         <span className={skillStyles.count}>{group.skills.length}개</span>
       </summary>
       <ul className={skillStyles.rows}>
-        {group.skills.map((skill: SharedSkill): JSX.Element => (
+        {group.skills.map((skill) => (
           <li key={skill.path}>
             <Link className={skillStyles.row} to={getSkillPath(skill.group, skill.name)}>
               <span className={skillStyles.name}>{skill.name}</span>

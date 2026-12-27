@@ -1,19 +1,19 @@
-import { type FormEvent, type JSX, type RefObject, useEffect, useId, useRef } from "react";
+import { type FormEvent, useEffect, useId, useRef } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { MarkdownEditor } from "@/components/ui/markdown";
-import { type CommentFormView, useCommentForm } from "@/features/dashboard/hooks/use-comment-form";
+import { useCommentForm } from "@/features/dashboard/hooks/use-comment-form";
 import type { Issue } from "@/types/github/issue";
 import { hasClaudeLabel } from "@/utils/claude-label";
 import styles from "./comment-form.module.css";
 
-export function CommentForm({ issue }: { readonly issue: Issue }): JSX.Element {
-  const view: CommentFormView = useCommentForm(issue.number);
-  const fieldId: string = useId();
-  const formRef: RefObject<HTMLFormElement | null> = useRef<HTMLFormElement>(null);
+export function CommentForm({ issue }: { readonly issue: Issue }) {
+  const view = useCommentForm(issue.number);
+  const fieldId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
 
-  useEffect((): void => {
+  useEffect(() => {
     if (view.scrollRequestKey !== null) {
       formRef.current?.scrollIntoView({ block: "center" });
     }
@@ -26,7 +26,7 @@ export function CommentForm({ issue }: { readonly issue: Issue }): JSX.Element {
     return <p className={styles.notice}>claude 라벨이 없는 이슈라 코멘트를 남겨도 Claude 가 읽지 않아요.</p>;
   }
 
-  function submit(event: FormEvent<HTMLFormElement>): void {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     view.submit();
   }

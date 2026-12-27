@@ -19,10 +19,10 @@ export interface CodeRefView {
 
 export function useCodeRef(branch: string, detail: IssueDetail | null): CodeRefView {
   const [moved, setMoved] = useState<MovedRef | null>(null);
-  const headQuery: UseQueryResult<string | null, Error> = useGetBranchHead(branch, detail === null || detail.issue.state === "open");
-  const loadedRef: string = detail === null ? headQuery.data ?? "" : getIssueCodeRef(detail);
+  const headQuery = useGetBranchHead(branch, detail === null || detail.issue.state === "open");
+  const loadedRef = detail === null ? headQuery.data ?? "" : getIssueCodeRef(detail);
 
-  function moveTo(sha: string): void {
+  function moveTo(sha: string) {
     setMoved({ from: loadedRef, to: sha });
   }
 

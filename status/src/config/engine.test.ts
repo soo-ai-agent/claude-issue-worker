@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { EngineLabel, LABEL_INFOS, ROLES, RoleKey } from "@/config/engine";
 
-const LABELS: string[] = Object.values(EngineLabel);
+const LABELS = Object.values(EngineLabel);
 
 describe("engine", () => {
   it("역할마다 key 가 하나씩 있어요", () => {
@@ -10,7 +10,7 @@ describe("engine", () => {
   });
 
   it("넘겨줌의 라벨과 다음 역할이 모두 있어요", () => {
-    const keys: string[] = ROLES.map((role) => role.key);
+    const keys = ROLES.map((role) => role.key);
     for (const role of ROLES) {
       for (const handoff of role.handoffs) {
         expect(handoff.nextRole === null || keys.includes(handoff.nextRole)).toBe(true);

@@ -6,7 +6,7 @@ import { createIssue } from "@/lib/github/issue";
 import type { Issue } from "@/types/github/issue";
 
 async function sendFixIssue(skill: string): Promise<Issue> {
-  const failureLog: string = await fetchEvalFailures(skill);
+  const failureLog = await fetchEvalFailures(skill);
   if (failureLog === "") {
     throw new Error(`results/${skill}/failures.md 가 없어요`);
   }

@@ -1,12 +1,9 @@
-import type { JSX } from "react";
-
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
-import type { SkillFileChange } from "@/features/skills/types/skill-file-change";
-import { type SkillChangeListView, useSkillChangeList } from "@/features/skills/hooks/use-skill-change-list";
+import { useSkillChangeList } from "@/features/skills/hooks/use-skill-change-list";
 import styles from "./skills-card.module.css";
 
-export function SkillChangeList({ repo, base, head }: { repo: string; base: string; head: string }): JSX.Element {
-  const view: SkillChangeListView = useSkillChangeList(repo, base, head);
+export function SkillChangeList({ repo, base, head }: { repo: string; base: string; head: string }) {
+  const view = useSkillChangeList(repo, base, head);
   if (view.status === "following") {
     return <p>지금은 기본 브랜치를 따라가요. 최신 커밋으로 고정하면 스킬 저장소가 바뀌어도 이 버전을 계속 써요.</p>;
   }
@@ -21,7 +18,7 @@ export function SkillChangeList({ repo, base, head }: { repo: string; base: stri
   }
   return (
     <ul className={styles.dataCode}>
-      {view.changes.map((file: SkillFileChange): JSX.Element => <li key={file.filename}>{file.status} {file.filename}</li>)}
+      {view.changes.map((file) => <li key={file.filename}>{file.status} {file.filename}</li>)}
     </ul>
   );
 }

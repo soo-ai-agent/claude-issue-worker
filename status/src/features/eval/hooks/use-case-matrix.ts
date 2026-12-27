@@ -18,7 +18,7 @@ export interface CaseMatrixView {
 
 export function useCaseMatrix(diffs: readonly CaseDiff[], columns: readonly MatrixColumn[]): CaseMatrixView {
   const [filter, setFilter] = useState<CaseFilter>(CaseFilter.ALL);
-  const gateCount: number = countGateColumns(columns);
+  const gateCount = countGateColumns(columns);
   return {
     filter: filter,
     filterCounts: makeFilterCounts(diffs),

@@ -1,4 +1,4 @@
-import type { ChangeEvent, FormEvent, JSX, KeyboardEvent, RefObject } from "react";
+import type { FormEvent, KeyboardEvent, RefObject } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -11,13 +11,13 @@ export interface DraftComposerProps {
   readonly onSend: () => void;
 }
 
-export function DraftComposer({ conversation, textareaRef, onSend }: DraftComposerProps): JSX.Element {
-  function submit(event: FormEvent<HTMLFormElement>): void {
+export function DraftComposer({ conversation, textareaRef, onSend }: DraftComposerProps) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     onSend();
   }
 
-  function submitByKey(event: KeyboardEvent<HTMLTextAreaElement>): void {
+  function submitByKey(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
       event.currentTarget.form?.requestSubmit();
     }
@@ -36,7 +36,7 @@ export function DraftComposer({ conversation, textareaRef, onSend }: DraftCompos
         aria-label="Claude 에게 보낼 말"
         value={conversation.message}
         placeholder={conversation.turnRows.length === 0 ? "하고 싶은 일을 적어 주세요" : "질문에 답하거나, 초안에서 고칠 점을 적어 주세요"}
-        onChange={(event: ChangeEvent<HTMLTextAreaElement>): void => conversation.changeMessage(event.target.value)}
+        onChange={(event) => conversation.changeMessage(event.target.value)}
         onKeyDown={submitByKey}
       />
       <div className={styles.composerFoot}>

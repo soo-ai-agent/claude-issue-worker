@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { NoValue } from "@/components/ui/no-value";
@@ -12,8 +11,8 @@ import list from "./log-list.module.css";
 import { LogPeriodicIssues } from "./log-periodic-issues";
 import { LogTargetOpenLink } from "./log-target-open-link";
 
-export function LogTargetCell({ item }: { item: LogListItem }): JSX.Element {
-  const target: LogRowTarget | null = item.row.target;
+export function LogTargetCell({ item }: { item: LogListItem }) {
+  const target = item.row.target;
   if (target === null || item.filterSearch === null) {
     if (item.row.isPeriodic) {
       return <LogPeriodicIssues numbers={item.periodicIssues} />;
@@ -25,7 +24,7 @@ export function LogTargetCell({ item }: { item: LogListItem }): JSX.Element {
   }
   if (item.row.issue !== null) {
     const issue: LogRowTarget = { kind: "issue", number: item.row.issue };
-    const issueName: string = item.issueTitle === null ? getTargetLabel(issue) : `${getTargetLabel(issue)} ${item.issueTitle}`;
+    const issueName = item.issueTitle === null ? getTargetLabel(issue) : `${getTargetLabel(issue)} ${item.issueTitle}`;
     return (
       <span className={list.target}>
         <IssueLink number={item.row.issue} title={item.issueTitle} to={item.filterSearch} oneLine label={`${issueName} 로그만 보기`} />

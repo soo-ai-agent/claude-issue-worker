@@ -1,17 +1,15 @@
 import type { UseMutationResult } from "@tanstack/react-query";
-import type { JSX } from "react";
-
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { RepoPicker } from "@/features/skills/components/repo-picker";
 import { SkillsRepositoryCheck } from "@/features/skills/components/skills-repository-check";
-import { type SkillsConnectCardView, useSkillsConnectCard } from "@/features/skills/hooks/use-skills-connect-card";
+import { useSkillsConnectCard } from "@/features/skills/hooks/use-skills-connect-card";
 import type { ConnectCheck } from "@/features/skills/types/connect-check";
 import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 import pickerStyles from "./source-picker.module.css";
 
-function makeCheckText(check: ConnectCheck, repo: string): JSX.Element | string | null {
+function makeCheckText(check: ConnectCheck, repo: string) {
   switch (check.kind) {
     case "none":
       return null;
@@ -56,8 +54,8 @@ interface SkillsConnectCardProps {
   readonly save: UseMutationResult<void, Error, Readonly<Record<string, string>>>;
 }
 
-export function SkillsConnectCard({ values, save }: SkillsConnectCardProps): JSX.Element {
-  const card: SkillsConnectCardView = useSkillsConnectCard(values, save);
+export function SkillsConnectCard({ values, save }: SkillsConnectCardProps) {
+  const card = useSkillsConnectCard(values, save);
   return (
     <section className={styles.card}>
       <h3>연결</h3>
@@ -78,7 +76,7 @@ export function SkillsConnectCard({ values, save }: SkillsConnectCardProps): JSX
         >
           {getFinderLabel(card.isFinding, card.isOff)}
         </Button>
-        {card.isOff ? null : <Button onClick={(): void => card.pick("")}>연결 끊기</Button>}
+        {card.isOff ? null : <Button onClick={() => card.pick("")}>연결 끊기</Button>}
       </div>
       {card.isFinding ? <RepoPicker connected={card.savedRepo} onPick={card.pick} onClose={card.closeFinder} /> : null}
       {/* 알림 자리를 늘 그려 두고 글만 바꿔야 화면 낭독기가 빠짐없이 읽는다 */}

@@ -23,7 +23,7 @@ test("diff 묶음만 줄마다 나누고 글은 그대로 둔다", () => {
   expect(inline.children).toEqual([{ type: "text", value: "+a\n-b\n c\n" }]);
 });
 
-const PATCH: string = [
+const PATCH = [
   "@@ -1,3 +1,4 @@", " const a = 1;", "-const b = 2;", "+const b = 3;", "+const c = 4;", " export { a };",
   "@@ -20,2 +21,3 @@", " x", "+y", "\\ No newline at end of file",
 ].join("\n");

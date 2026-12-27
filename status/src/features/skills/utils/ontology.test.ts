@@ -6,7 +6,7 @@ import type { TermMatch } from "@/features/skills/types/term-match";
 
 import { readAppliesTo, buildOntology, type OntologySkill, parseVocabulary } from "./ontology";
 
-const VOCABULARY: string = `
+const VOCABULARY = `
 version: 1
 terms:
   common: { label: 공통, always: true }
@@ -35,7 +35,7 @@ function skill(group: string, name: string, head: string = ""): OntologySkill {
 }
 
 function ids(matches: readonly TermMatch[]): string[] {
-  return matches.map((match: TermMatch) => match.termId);
+  return matches.map((match) => match.termId);
 }
 
 test("용어집은 모양이 틀린 용어와 값을 버리고 알린다", () => {
@@ -101,7 +101,7 @@ test("맞은 용어의 상위까지 프로젝트 용어가 되고, detect 는 �
 
   const kotlin = buildOntology(vocabulary, [], { ...spring, paths: ["app/src/A.kt", "app/src/B.kt"] }).recommendation.projectTerms;
   expect(ids(kotlin).sort()).toEqual(["backend", "common", "kotlin", "kotlin-spring", "spring"]);
-  expect(kotlin.find((match): boolean => match.termId === "kotlin-spring")).toMatchObject({
+  expect(kotlin.find((match) => match.termId === "kotlin-spring")).toMatchObject({
     reason: MatchReason.DETECTED, evidence: ["org.springframework.boot", "app/src/A.kt", "app/src/B.kt"],
   });
 

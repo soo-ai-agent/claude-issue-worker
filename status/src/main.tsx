@@ -1,12 +1,12 @@
 import "./module-css-order";
 import "./styles.css";
-import { type JSX, StrictMode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
 import { App } from "./app/app";
 
-const rootElement: HTMLElement = document.getElementById("root") as HTMLElement;
-const reactRoot: Root = createRoot(rootElement);
-const root: JSX.Element = (
+const rootElement = document.getElementById("root") as HTMLElement;
+const reactRoot = createRoot(rootElement);
+const root = (
   <StrictMode>
     <App />
   </StrictMode>

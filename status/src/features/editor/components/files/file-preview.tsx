@@ -1,4 +1,4 @@
-import type { JSX, RefObject } from "react";
+import type { RefObject } from "react";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -21,7 +21,7 @@ interface FilePreviewProps {
   readonly parts: FilesParts;
 }
 
-export function FilePreview({sectionRef, view, detail, fold, parts}: FilePreviewProps): JSX.Element {
+export function FilePreview({sectionRef, view, detail, fold, parts}: FilePreviewProps) {
   return (
     <section ref={sectionRef} className={styles.preview} tabIndex={-1} aria-label="파일 내용">
       <div className={styles.tabBar}>

@@ -1,15 +1,12 @@
-import type { JSX } from "react";
-
 import { FileTreeView, type FileTreeViewProps } from "@/features/workspace/components/file-tree-view";
 import { useEntryTree } from "@/features/workspace/hooks/use-entry-tree";
-import type { TreeNode } from "@/features/workspace/utils/file-tree";
 import type { TreeEntry } from "@/types/tree-entry";
 
 interface EntryTreeProps extends Omit<FileTreeViewProps, "nodes"> {
   readonly entries: readonly TreeEntry[];
 }
 
-export function EntryTree({entries, ...rest}: EntryTreeProps): JSX.Element {
-  const nodes: readonly TreeNode[] = useEntryTree(entries);
+export function EntryTree({entries, ...rest}: EntryTreeProps) {
+  const nodes = useEntryTree(entries);
   return <FileTreeView nodes={nodes} {...rest} />;
 }

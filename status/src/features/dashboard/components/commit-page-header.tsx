@@ -1,20 +1,20 @@
-import type { JSX, RefObject } from "react";
+import type { RefObject } from "react";
 
 import { CommitCounts } from "@/features/dashboard/components/commit-counts";
 import type { LoadedCommitView } from "@/features/dashboard/hooks/use-commit-page";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "@/features/dashboard/components/commit-page.module.css";
 
-const GITHUB_FILES_MAX: number = 300;
+const GITHUB_FILES_MAX = 300;
 
 export interface CommitPageHeaderProps {
   readonly view: LoadedCommitView;
   readonly titleRef: RefObject<HTMLHeadingElement | null>;
 }
 
-export function CommitPageHeader({ view, titleRef }: CommitPageHeaderProps): JSX.Element {
-  const shortSha: string = view.commit.sha.slice(0, 7);
-  const time: string = view.commit.commit.committer.date;
+export function CommitPageHeader({ view, titleRef }: CommitPageHeaderProps) {
+  const shortSha = view.commit.sha.slice(0, 7);
+  const time = view.commit.commit.committer.date;
   return (
     <header className={styles.head}>
       <p className={styles.kicker}>

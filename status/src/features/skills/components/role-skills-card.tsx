@@ -1,10 +1,7 @@
-import type { JSX } from "react";
-
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { RoleSkillsSection } from "@/features/skills/components/role-skills-section";
-import { type RoleSkillsCardView, useRoleSkillsCard } from "@/features/skills/hooks/use-role-skills-card";
-import type { RoleSelection } from "@/features/skills/types/role-selection";
+import { useRoleSkillsCard } from "@/features/skills/hooks/use-role-skills-card";
 import type { SkillRow } from "@/features/skills/types/skill-row";
 import styles from "./role-skills.module.css";
 
@@ -15,12 +12,12 @@ function getStatusText(changedCount: number, isSaved: boolean): string {
   return isSaved ? ".github/claude.yml 에 커밋했어요. 다음 실행부터 적용돼요." : "바뀐 것이 없어요.";
 }
 
-export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]; values: Readonly<Record<string, string>> }): JSX.Element {
-  const card: RoleSkillsCardView = useRoleSkillsCard(skills, values);
-  const hasChanges: boolean = card.changedCount > 0;
+export function RoleSkillsCard({ skills, values }: { skills: readonly SkillRow[]; values: Readonly<Record<string, string>> }) {
+  const card = useRoleSkillsCard(skills, values);
+  const hasChanges = card.changedCount > 0;
   return (
     <>
-      {card.roles.map((selection: RoleSelection): JSX.Element => (
+      {card.roles.map((selection) => (
         <RoleSkillsSection key={selection.setting} selection={selection} skills={skills} onToggle={card.toggle} />
       ))}
       <div className={styles.saveBar}>

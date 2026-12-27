@@ -1,13 +1,11 @@
-import type { JSX } from "react";
-
 import { Button } from "@/components/ui/button";
 import { REPOSITORY } from "@/config/dashboard";
 import { RunEvalDialog } from "@/features/eval/components/run-eval-dialog";
-import { type RunEvalDialogButtonView, useRunEvalDialogButton } from "@/features/eval/hooks/use-run-eval-dialog-button";
+import { useRunEvalDialogButton } from "@/features/eval/hooks/use-run-eval-dialog-button";
 import styles from "./eval-board.module.css";
 
-export function RunEvalDialogButton(): JSX.Element {
-  const run: RunEvalDialogButtonView = useRunEvalDialogButton();
+export function RunEvalDialogButton() {
+  const run = useRunEvalDialogButton();
   return (
     <>
       {run.isStarted

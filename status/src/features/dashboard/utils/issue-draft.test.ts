@@ -8,7 +8,7 @@ describe("findDraftInReply", () => {
   });
 
   it("마지막 초안의 제목과 본문을 꺼낸다", () => {
-    const reply: string = "<issue>\n# 옛 제목\n## 목표\n옛\n</issue>\n고쳤어요\n<issue>\n# 새 제목\n## 목표\n새\n\n## 완료 기준\n- [ ] 된다\n</issue>";
+    const reply = "<issue>\n# 옛 제목\n## 목표\n옛\n</issue>\n고쳤어요\n<issue>\n# 새 제목\n## 목표\n새\n\n## 완료 기준\n- [ ] 된다\n</issue>";
     expect(findDraftInReply(reply)).toEqual({ title: "새 제목", body: "## 목표\n새\n\n## 완료 기준\n- [ ] 된다" });
   });
 
@@ -19,7 +19,7 @@ describe("findDraftInReply", () => {
 
 describe("addCurrentDraft", () => {
   it("초안이 있으면 끝에 붙이고, 대화창에는 사람 말만 보인다", () => {
-    const sent: string = addCurrentDraft("완료 기준 하나 더", { title: "제목", body: "## 완료 기준\n- [ ] 된다" });
+    const sent = addCurrentDraft("완료 기준 하나 더", { title: "제목", body: "## 완료 기준\n- [ ] 된다" });
     expect(sent).toContain("<current-issue>\n# 제목\n## 완료 기준");
     expect(removeCurrentDraft(sent)).toBe("완료 기준 하나 더");
   });

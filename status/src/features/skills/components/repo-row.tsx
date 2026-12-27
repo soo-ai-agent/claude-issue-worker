@@ -1,4 +1,4 @@
-import type { JSX, KeyboardEvent, RefCallback } from "react";
+import type { KeyboardEvent, RefCallback } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
@@ -12,10 +12,10 @@ interface RepoRowProps {
   readonly onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }
 
-export function RepoRow({ candidate, buttonRef, onPick, onKeyDown }: RepoRowProps): JSX.Element {
+export function RepoRow({ candidate, buttonRef, onPick, onKeyDown }: RepoRowProps) {
   return (
     <li>
-      <Button ref={buttonRef} className={styles.repoRow} onClick={(): void => onPick(candidate.fullName)} onKeyDown={onKeyDown}>
+      <Button ref={buttonRef} className={styles.repoRow} onClick={() => onPick(candidate.fullName)} onKeyDown={onKeyDown}>
         <span className={styles.repoName}>
           <span className="data">{candidate.fullName}</span>
           {candidate.isConnected ? <span className={styles.tag}>지금 연결됨</span> : null}

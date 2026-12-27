@@ -1,4 +1,4 @@
-import type { JSX, KeyboardEvent, SVGAttributes } from "react";
+import type { SVGAttributes } from "react";
 
 import type { BrainGraphLayout } from "@/features/brain/hooks/use-brain-graph";
 import type { GraphNode } from "@/features/brain/types/graph-node";
@@ -6,7 +6,7 @@ import { getFolderColor, getLabelY, getNodeRadius } from "@/features/brain/utils
 import type { Point } from "@/types/point";
 import styles from "./brain-graph.module.css";
 
-const SMALLEST_HIT_RADIUS: number = 18;
+const SMALLEST_HIT_RADIUS = 18;
 
 interface BrainGraphNodeProps {
   readonly node: GraphNode;
@@ -25,8 +25,8 @@ function makeLinkProps(node: GraphNode, onOpen: (path: string) => void): SVGAttr
     tabIndex: 0,
     role: "link",
     "aria-label": `${node.name} 노트 열기, 링크 ${node.linkCount}개`,
-    onClick: (): void => onOpen(node.id),
-    onKeyDown: (event: KeyboardEvent<SVGGElement>): void => {
+    onClick: () => onOpen(node.id),
+    onKeyDown: (event) => {
       if (event.key === "Enter") {
         onOpen(node.id);
       }
@@ -34,20 +34,20 @@ function makeLinkProps(node: GraphNode, onOpen: (path: string) => void): SVGAttr
   };
 }
 
-export function BrainGraphNode({node, point, layout, activeIds, onActiveChange, onOpen}: BrainGraphNodeProps): JSX.Element {
-  const radius: number = getNodeRadius(node);
-  const isDimmed: boolean = activeIds !== null && !activeIds.has(node.id);
-  const labelledIds: ReadonlySet<string> = activeIds ?? layout.labelledIds;
+export function BrainGraphNode({node, point, layout, activeIds, onActiveChange, onOpen}: BrainGraphNodeProps) {
+  const radius = getNodeRadius(node);
+  const isDimmed = activeIds !== null && !activeIds.has(node.id);
+  const labelledIds = activeIds ?? layout.labelledIds;
   return (
     <g
       className={styles.node}
       data-dimmed={isDimmed ? "true" : undefined}
       data-hub={node.id === layout.hubId ? "true" : undefined}
       {...makeLinkProps(node, onOpen)}
-      onMouseEnter={(): void => onActiveChange(node.id)}
-      onMouseLeave={(): void => onActiveChange(null)}
-      onFocus={(): void => onActiveChange(node.id)}
-      onBlur={(): void => onActiveChange(null)}
+      onMouseEnter={() => onActiveChange(node.id)}
+      onMouseLeave={() => onActiveChange(null)}
+      onFocus={() => onActiveChange(node.id)}
+      onBlur={() => onActiveChange(null)}
     >
       <title>{node.isGhost ? `${node.name} (아직 없는 노트)` : `${node.name} · ${node.id}`}</title>
       <circle className={styles.hit} cx={point.x} cy={point.y} r={Math.max(radius, SMALLEST_HIT_RADIUS)} />

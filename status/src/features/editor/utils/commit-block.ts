@@ -50,7 +50,7 @@ export const LOADING_NEW_CODE: CommitBlock = {
 };
 
 function hasLabel(labels: readonly Label[], ...names: readonly string[]): boolean {
-  return labels.some((label: Label): boolean => names.includes(label.name));
+  return labels.some((label) => names.includes(label.name));
 }
 
 export function findCommitBlock(detail: IssueDetail | null, branchHead: string | null | undefined, codeRef: string): CommitBlock | null {

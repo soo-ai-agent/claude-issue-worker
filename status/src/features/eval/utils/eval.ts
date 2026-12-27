@@ -52,19 +52,19 @@ interface Amount {
 function makeAmount(value: number, unit: MetricUnit): Amount {
   switch (unit) {
     case MetricUnit.PERCENT: {
-      const amount: number = Math.round(value * 1000) / 10;
+      const amount = Math.round(value * 1000) / 10;
       return { amount: amount, text: `${amount}%` };
     }
     case MetricUnit.SCORE: {
-      const amount: number = Math.round(value * 100);
+      const amount = Math.round(value * 100);
       return { amount: amount, text: `${amount}` };
     }
     case MetricUnit.SECONDS: {
-      const amount: number = Math.round(value);
+      const amount = Math.round(value);
       return { amount: amount, text: `${amount}초` };
     }
     case MetricUnit.USD: {
-      const amount: number = Math.round(value * 100) / 100;
+      const amount = Math.round(value * 100) / 100;
       return { amount: amount, text: `$${amount.toFixed(2)}` };
     }
   }
@@ -85,7 +85,7 @@ export function makeDeltaText(now: number | null, before: number | null, unit: M
   if (now === null || before === null) {
     return "";
   }
-  const { amount, text }: Amount = makeAmount(Math.abs(now - before), unit);
+  const { amount, text } = makeAmount(Math.abs(now - before), unit);
   if (amount === 0) {
     return "±0";
   }
@@ -93,7 +93,7 @@ export function makeDeltaText(now: number | null, before: number | null, unit: M
 }
 
 // GitHub 이슈 본문은 65536자까지 받는다
-const ISSUE_BODY_MAX_LENGTH: number = 60000;
+const ISSUE_BODY_MAX_LENGTH = 60000;
 
 export function makePercentText(score: number | null | undefined): string {
   return score === null || score === undefined ? "-" : `${Math.round(score * 100)}%`;
@@ -103,7 +103,7 @@ export function makeChangeText(now: number | null | undefined, before: number | 
   if (now === null || now === undefined || before === null || before === undefined) {
     return "";
   }
-  const points: number = Math.round((now - before) * 100);
+  const points = Math.round((now - before) * 100);
   if (points === 0) {
     return "±0";
   }
@@ -111,7 +111,7 @@ export function makeChangeText(now: number | null | undefined, before: number | 
 }
 
 export function makeFixIssue(skill: string, failureLog: string): NewIssue {
-  const body: string = [
+  const body = [
     `\`.claude/evals/${skill}\` 의 Eval 에서 떨어진 사례를 아래 실패 로그로 보고 \`.claude/skills/${skill}/SKILL.md\` 를 고쳐 주세요.`,
     "이 저장소에 그 파일이 없으면 Eval 은 공유 스킬 저장소의 스킬로 채점했어요. 그때는 공유 스킬 저장소의 같은 경로를 고치고, 이 저장소에 복사본을 만들지 않아요.",
     "",

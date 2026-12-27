@@ -6,9 +6,9 @@ export function useObjectUrl(blob: Blob | null): string | null {
     if (blob === null) {
       return undefined;
     }
-    const objectUrl: string = URL.createObjectURL(blob);
+    const objectUrl = URL.createObjectURL(blob);
     setUrl(objectUrl);
-    return (): void => URL.revokeObjectURL(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
   }, [blob]);
   return url;
 }

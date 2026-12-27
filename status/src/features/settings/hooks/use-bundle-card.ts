@@ -1,4 +1,3 @@
-import type { UseMutationResult } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useExportBundle } from "@/features/settings/hooks/use-export-bundle";
@@ -30,17 +29,17 @@ function makeImportedText(changedPaths: readonly string[] | undefined): string |
 export function useBundleCard(): BundleCardView {
   const [pendingBundle, setPendingBundle] = useState<Bundle | null>(null);
   const [readProblem, setReadProblem] = useState<string | null>(null);
-  const importing: UseMutationResult<readonly string[], Error, Bundle> = useImportBundle();
-  const exporting: UseMutationResult<Bundle, Error, void> = useExportBundle();
+  const importing = useImportBundle();
+  const exporting = useExportBundle();
 
-  function exportSettings(onExported: (bundle: Bundle) => void): void {
+  function exportSettings(onExported: (bundle: Bundle) => void) {
     exporting.mutate(undefined, { onSuccess: onExported });
   }
 
-  async function readFile(file: File): Promise<void> {
+  async function readFile(file: File) {
     try {
       const bundle: Bundle = JSON.parse(await file.text());
-      const problem: string | null = checkBundle(bundle);
+      const problem = checkBundle(bundle);
       setReadProblem(problem);
       setPendingBundle(problem === null ? bundle : null);
     } catch {
@@ -48,11 +47,11 @@ export function useBundleCard(): BundleCardView {
     }
   }
 
-  function cancelImport(): void {
+  function cancelImport() {
     setPendingBundle(null);
   }
 
-  function confirmImport(): void {
+  function confirmImport() {
     if (pendingBundle !== null) {
       importing.mutate(pendingBundle, { onSettled: cancelImport });
     }

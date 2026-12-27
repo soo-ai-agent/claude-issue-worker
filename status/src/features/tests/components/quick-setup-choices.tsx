@@ -1,6 +1,4 @@
-import type { JSX } from "react";
-
-import type { SetupAdvice, SetupOption } from "@/features/tests/utils/tester-setup";
+import type { SetupAdvice } from "@/features/tests/utils/tester-setup";
 import styles from "./quick-setup.module.css";
 
 interface QuickSetupChoicesProps {
@@ -10,17 +8,17 @@ interface QuickSetupChoicesProps {
   readonly onPick: (id: string) => void;
 }
 
-export function QuickSetupChoices({ groupName, advice, pickedId, onPick }: QuickSetupChoicesProps): JSX.Element {
+export function QuickSetupChoices({ groupName, advice, pickedId, onPick }: QuickSetupChoicesProps) {
   return (
     <fieldset className={styles.choices}>
       <legend>어떤 테스트로 확인할까요?</legend>
-      {advice.options.map((option: SetupOption): JSX.Element => (
+      {advice.options.map((option) => (
         <label key={option.id}>
           <input
             type="radio"
             name={groupName}
             checked={option.id === pickedId}
-            onChange={(): void => onPick(option.id)}
+            onChange={() => onPick(option.id)}
           />
           {option.label}
         </label>

@@ -9,7 +9,7 @@ describe("mcp-server", () => {
   });
 
   it("표에는 주소나 명령을 한 줄로 적고, 뺀 서버는 없다", () => {
-    const servers: ReturnType<typeof addMcpServer> = addMcpServer({ docs: { url: "https://a.dev" } }, "files", "npx server");
+    const servers = addMcpServer({ docs: { url: "https://a.dev" } }, "files", "npx server");
     expect(makeMcpServerRows(servers)).toEqual([{ name: "docs", where: "https://a.dev" }, { name: "files", where: "npx server" }]);
     expect(makeMcpServerRows(removeMcpServer(servers, "docs"))).toEqual([{ name: "files", where: "npx server" }]);
   });

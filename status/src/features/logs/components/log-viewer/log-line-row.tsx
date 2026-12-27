@@ -1,4 +1,4 @@
-import { type JSX, memo, type NamedExoticComponent } from "react";
+import { type JSX, memo } from "react";
 
 import type { LogLine } from "@/features/logs/types/log-line";
 import { URL_LINE_PATTERN, getLineKind } from "@/features/logs/utils/sections";
@@ -8,7 +8,7 @@ interface LogLineRowProps {
   readonly line: LogLine;
 }
 
-export const LogLineRow: NamedExoticComponent<LogLineRowProps> = memo(function LogLineRow({ line }: LogLineRowProps): JSX.Element {
+export const LogLineRow = memo(function LogLineRow({ line }: LogLineRowProps): JSX.Element {
   return (
     <div className={styles.line} data-kind={getLineKind(line)}>
       <span className={styles.number} aria-hidden="true">{line.number}</span>

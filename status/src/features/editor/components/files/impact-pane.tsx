@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { RunChecks } from "@/features/editor/components/run-checks";
 import type { WorkbenchView } from "@/features/editor/hooks/use-workbench";
@@ -15,9 +15,9 @@ interface ImpactPaneProps {
   readonly renderImpact: (slot: ImpactSlot) => ReactNode;
 }
 
-export function ImpactPane({view, path, detail, renderImpact}: ImpactPaneProps): JSX.Element {
+export function ImpactPane({view, path, detail, renderImpact}: ImpactPaneProps) {
   const paths: readonly string[] = view.address.isAllEdited && view.draftPaths.length > 0 ? view.draftPaths : [path];
-  const isOnlyThisEdited: boolean = view.draftPaths.length === 1 && view.lists.editedPaths.has(path);
+  const isOnlyThisEdited = view.draftPaths.length === 1 && view.lists.editedPaths.has(path);
   return (
     <>
       {view.draftPaths.length === 0 || isOnlyThisEdited
@@ -26,11 +26,11 @@ export function ImpactPane({view, path, detail, renderImpact}: ImpactPaneProps):
           <fieldset className={styles.scope}>
             <legend>가운데에 둘 파일</legend>
             <label>
-              <input type="radio" name="impact-scope" checked={!view.address.isAllEdited} onChange={(): void => view.address.open(path, CodeView.IMPACT, false)} />
+              <input type="radio" name="impact-scope" checked={!view.address.isAllEdited} onChange={() => view.address.open(path, CodeView.IMPACT, false)} />
               이 파일만
             </label>
             <label>
-              <input type="radio" name="impact-scope" checked={view.address.isAllEdited} onChange={(): void => view.address.open(path, CodeView.IMPACT, true)} />
+              <input type="radio" name="impact-scope" checked={view.address.isAllEdited} onChange={() => view.address.open(path, CodeView.IMPACT, true)} />
               <span>내가 고친 파일 <span className="data">{view.draftPaths.length}</span>개 모두</span>
             </label>
           </fieldset>
@@ -40,9 +40,9 @@ export function ImpactPane({view, path, detail, renderImpact}: ImpactPaneProps):
         isBorrowed: detail === null,
         codeRef: view.codeRef,
         paths: paths,
-        isDirty: paths.some((shown: string): boolean => view.lists.editedPaths.has(shown)),
+        isDirty: paths.some((shown) => view.lists.editedPaths.has(shown)),
         knownPaths: view.lists.knownPaths,
-        getHref: (shown: string): string => getCodePath(view.address.branchParam, shown, null, CodeView.IMPACT),
+        getHref: (shown) => getCodePath(view.address.branchParam, shown, null, CodeView.IMPACT),
         emptyAction: detail?.pullRequest?.state === "open" && view.block === null
           ? <RunChecks pr={detail.pullRequest.number} label="테스터 돌리기" />
           : undefined,

@@ -1,7 +1,4 @@
-import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
-
 import type { SkillsRepository } from "@/features/skills/types/skills-repository";
-import type { SkillsVersions } from "@/features/skills/types/skills-versions";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { useGetSkillsVersions } from "@/features/skills/hooks/use-get-skills-versions";
 import { makeRefSettings } from "@/features/skills/utils/skill-settings";
@@ -21,14 +18,14 @@ export interface SkillsVersionCardView {
 }
 
 export function useSkillsVersionCard(repo: string, pinnedRef: string, skillsRepository: SkillsRepository): SkillsVersionCardView {
-  const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
-  const versionsQuery: UseQueryResult<SkillsVersions, Error> = useGetSkillsVersions(repo);
-  const kind: VersionKind = getVersionKind(pinnedRef, skillsRepository.repository.default_branch, versionsQuery.data?.branches ?? [], versionsQuery.data?.tags ?? []);
-  const followsDefault: boolean = kind === VersionKind.DEFAULT;
-  const isLatest: boolean = followsDefault || pinnedRef === skillsRepository.headSha;
-  const isKindUnknown: boolean = kind === VersionKind.CUSTOM && versionsQuery.isPending;
+  const save = useChangeSettings();
+  const versionsQuery = useGetSkillsVersions(repo);
+  const kind = getVersionKind(pinnedRef, skillsRepository.repository.default_branch, versionsQuery.data?.branches ?? [], versionsQuery.data?.tags ?? []);
+  const followsDefault = kind === VersionKind.DEFAULT;
+  const isLatest = followsDefault || pinnedRef === skillsRepository.headSha;
+  const isKindUnknown = kind === VersionKind.CUSTOM && versionsQuery.isPending;
 
-  function upgrade(onSettled: () => void): void {
+  function upgrade(onSettled: () => void) {
     save.mutate(makeRefSettings(skillsRepository.headSha), { onSettled: onSettled });
   }
 

@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
@@ -6,10 +5,10 @@ import { getSkillPath, TOKEN_PATH } from "@/config/paths";
 import { SharedSkillEditor } from "@/features/skills/components/shared-skill-editor";
 import { SkillNotFound } from "@/features/skills/components/skill-not-found";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
-import { type SkillEditView, useSkillEdit } from "@/features/skills/hooks/use-skill-edit";
+import { useSkillEdit } from "@/features/skills/hooks/use-skill-edit";
 
-export function SkillEdit({ group, name }: { group: string; name: string }): JSX.Element {
-  const edit: SkillEditView = useSkillEdit(group, name);
+export function SkillEdit({ group, name }: { group: string; name: string }) {
+  const edit = useSkillEdit(group, name);
   if (edit.status === "missing") {
     return <SkillNotFound />;
   }

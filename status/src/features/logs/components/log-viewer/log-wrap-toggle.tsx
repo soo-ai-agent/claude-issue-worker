@@ -1,9 +1,9 @@
-import type { ChangeEvent, JSX } from "react";
+import type { ChangeEvent } from "react";
 
 import styles from "@/features/logs/components/logs.module.css";
 
-export function LogWrapToggle({ wrap, onChange }: { wrap: boolean; onChange: (wrap: boolean) => void }): JSX.Element {
-  function handleChange(event: ChangeEvent<HTMLInputElement>): void {
+export function LogWrapToggle({ wrap, onChange }: { wrap: boolean; onChange: (wrap: boolean) => void }) {
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
     onChange(event.target.checked);
   }
 

@@ -1,4 +1,3 @@
-import type { UseMutationResult } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
@@ -20,19 +19,19 @@ export interface RoleSkillsCardView {
 
 export function useRoleSkillsCard(skills: readonly SkillRow[], values: Readonly<Record<string, string>>): RoleSkillsCardView {
   const [edited, setEdited] = useState<Record<string, string[]>>({});
-  const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
-  const changedSettings: Record<string, string> = makeChangedRoleSettings(edited, values);
+  const save = useChangeSettings();
+  const changedSettings = makeChangedRoleSettings(edited, values);
 
-  function toggle(setting: string, skill: string, isOn: boolean): void {
-    const names: string[] = (edited[setting] ?? splitNames(values[setting])).filter((name: string): boolean => name !== skill);
+  function toggle(setting: string, skill: string, isOn: boolean) {
+    const names = (edited[setting] ?? splitNames(values[setting])).filter((name) => name !== skill);
     setEdited({ ...edited, [setting]: isOn ? [...names, skill] : names });
   }
 
-  function reset(): void {
+  function reset() {
     setEdited({});
   }
 
-  function submit(): void {
+  function submit() {
     save.mutate(changedSettings, { onSuccess: reset });
   }
 

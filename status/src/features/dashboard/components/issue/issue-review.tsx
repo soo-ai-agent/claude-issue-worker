@@ -1,16 +1,14 @@
-import type { JSX } from "react";
-
 import { Section } from "@/components/ui/section";
 import { CommentList } from "@/features/dashboard/components/comment-list";
-import { CommentSource, type IssueCommentsView, useIssueComments } from "@/features/dashboard/hooks/use-issue-comments";
+import { CommentSource, useIssueComments } from "@/features/dashboard/hooks/use-issue-comments";
 import { isReviewComment } from "@/features/dashboard/utils/work-rounds";
 
-export function IssueReview({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
-  const view: IssueCommentsView = useIssueComments(issueNumber, CommentSource.PULL_REQUEST, isReviewComment);
+export function IssueReview({ issueNumber }: { readonly issueNumber: number }) {
+  const view = useIssueComments(issueNumber, CommentSource.PULL_REQUEST, isReviewComment);
   if (view.status === "pending") {
     return <></>;
   }
-  const isClosed: boolean = view.issue.state === "closed";
+  const isClosed = view.issue.state === "closed";
   return (
     <Section card={false} divided title="코드 리뷰" hideTitle description="리뷰어가 PR 을 읽고 남긴 결과예요.">
       <CommentList

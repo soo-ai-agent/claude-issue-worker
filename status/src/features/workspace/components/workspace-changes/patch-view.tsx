@@ -1,10 +1,8 @@
-import type { JSX } from "react";
-
-import { getFileStatusLabel, type PatchLine, makePatchLines } from "@/features/workspace/utils/patch";
+import { getFileStatusLabel, makePatchLines } from "@/features/workspace/utils/patch";
 import type { ChangedFile } from "@/types/changed-file";
 import styles from "./workspace-changes.module.css";
 
-export function PatchView({file}: { file: ChangedFile }): JSX.Element {
+export function PatchView({file}: { file: ChangedFile }) {
   return (
     <details className={styles.file} open>
       <summary className={styles.fileHead}>
@@ -17,7 +15,7 @@ export function PatchView({file}: { file: ChangedFile }): JSX.Element {
         ? <p className={styles.noPatch}>글이 아닌 파일이거나 바뀐 양이 너무 커서 내용을 보여 줄 수 없어요.</p>
         : (
           <pre className={styles.patch}>
-            {makePatchLines(file.patch).map((line: PatchLine): JSX.Element => (
+            {makePatchLines(file.patch).map((line) => (
               <span key={line.id} className={styles.line} data-kind={line.kind}>{line.text}{"\n"}</span>
             ))}
           </pre>

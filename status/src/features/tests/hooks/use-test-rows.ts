@@ -1,5 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { useGetTestComments } from "@/features/tests/hooks/use-get-test-comments";
 import { useGetTestRuns } from "@/features/tests/hooks/use-get-test-runs";
 import type { TestRow } from "@/features/tests/types/test-row";
@@ -19,14 +17,14 @@ export type TestRowsView =
   };
 
 const NO_RUNS: readonly WorkflowRun[] = [];
-const NO_COMMENTS: ReadonlyMap<number, readonly Comment[]> = new Map();
+const NO_COMMENTS = new Map<number, readonly Comment[]>();
 
 export function useTestRows(): TestRowsView {
-  const runsQuery: UseQueryResult<readonly WorkflowRun[] | null, Error> = useGetTestRuns();
-  const runs: readonly WorkflowRun[] = runsQuery.data ?? NO_RUNS;
-  const runPrs: number[] = runs.map(findRunPr).filter((pr: number | null): pr is number => pr !== null);
-  const prs: number[] = [...new Set(runPrs)].toSorted((left: number, right: number): number => left - right);
-  const commentsQuery: UseQueryResult<ReadonlyMap<number, readonly Comment[]>, Error> = useGetTestComments(prs, runsQuery.isSuccess && prs.length > 0);
+  const runsQuery = useGetTestRuns();
+  const runs = runsQuery.data ?? NO_RUNS;
+  const runPrs = runs.map(findRunPr).filter((pr) => pr !== null);
+  const prs = [...new Set(runPrs)].toSorted((left, right) => left - right);
+  const commentsQuery = useGetTestComments(prs, runsQuery.isSuccess && prs.length > 0);
 
   if (runsQuery.isPending || (prs.length > 0 && commentsQuery.isPending)) {
     return { status: "pending" };
@@ -40,7 +38,7 @@ export function useTestRows(): TestRowsView {
   if (runsQuery.data === null) {
     return { status: "absent" };
   }
-  const commentsByPr: ReadonlyMap<number, readonly Comment[]> = commentsQuery.data ?? NO_COMMENTS;
+  const commentsByPr = commentsQuery.data ?? NO_COMMENTS;
   return {
     status: "success",
     rows: makeTestRows(runs, commentsByPr),

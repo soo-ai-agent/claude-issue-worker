@@ -1,13 +1,13 @@
-import type { JSX, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { TimelineList } from "@/features/dashboard/components/timeline/timeline-list";
-import { type RepositoryTimelineView, useRepositoryTimeline } from "@/features/dashboard/hooks/use-repository-timeline";
+import { useRepositoryTimeline } from "@/features/dashboard/hooks/use-repository-timeline";
 
-export function RepositoryTimeline({ header }: { readonly header: ReactNode }): JSX.Element {
-  const view: RepositoryTimelineView = useRepositoryTimeline();
+export function RepositoryTimeline({ header }: { readonly header: ReactNode }) {
+  const view = useRepositoryTimeline();
   if (view.status === "pending") {
     return <QueryLoading />;
   }

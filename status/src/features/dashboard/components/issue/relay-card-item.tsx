@@ -1,10 +1,9 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getLogPath } from "@/config/paths";
 import type { RelayCardView } from "@/features/dashboard/types/relay-card-view";
-import { RELAY_STATUS_TEXT, type RelayLine, RelayStatus } from "@/features/dashboard/utils/relay";
+import { RELAY_STATUS_TEXT, RelayStatus } from "@/features/dashboard/utils/relay";
 import { MODULE_TEXT } from "@/features/dashboard/utils/stage";
 import { StatusTone } from "@/types/status-tone";
 import { getRunKey } from "@/utils/log-file";
@@ -22,9 +21,9 @@ const TONE_BY_STATUS: Record<RelayStatus, StatusTone> = {
   [RelayStatus.WAITING]: StatusTone.WAITING,
 };
 
-export function RelayCardItem({ item, round }: { readonly item: RelayCardView; readonly round: number }): JSX.Element {
-  const { card, log }: RelayCardView = item;
-  const roleName: string = MODULE_TEXT[card.role];
+export function RelayCardItem({ item, round }: { readonly item: RelayCardView; readonly round: number }) {
+  const { card, log } = item;
+  const roleName = MODULE_TEXT[card.role];
   return (
     <li className={styles.card} data-status={card.status}>
       <div className={styles.head}>
@@ -32,7 +31,7 @@ export function RelayCardItem({ item, round }: { readonly item: RelayCardView; r
         <StatusBadge tone={TONE_BY_STATUS[card.status]} label={RELAY_STATUS_TEXT[card.status]} />
       </div>
       <p className={styles.caption}>무엇을 처리했나</p>
-      {card.doneLines.map((line: RelayLine): JSX.Element => (
+      {card.doneLines.map((line) => (
         <p key={line.text} className={line.isData ? `data ${styles.line}` : styles.line}>{line.text}</p>
       ))}
       <p className={styles.caption}>어떻게 넘겼나</p>

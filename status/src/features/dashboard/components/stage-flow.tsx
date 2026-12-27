@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { Stage } from "@/features/dashboard/types/stage";
 import type { StageState } from "@/features/dashboard/types/stage-state";
 import { Progress } from "@/features/dashboard/types/progress";
@@ -21,9 +19,9 @@ function findProgressText(stage: Stage, state: StageState): string | null {
 }
 
 function getStepState(stage: Stage, state: StageState): string {
-  const stageIndex: number = FLOW_STAGES.indexOf(stage);
-  const currentIndex: number = FLOW_STAGES.indexOf(state.stage);
-  const isOutsideFlow: boolean = currentIndex === -1;
+  const stageIndex = FLOW_STAGES.indexOf(stage);
+  const currentIndex = FLOW_STAGES.indexOf(state.stage);
+  const isOutsideFlow = currentIndex === -1;
   if (stageIndex === currentIndex) {
     return "current";
   }
@@ -33,10 +31,10 @@ function getStepState(stage: Stage, state: StageState): string {
   return "done";
 }
 
-export function StageFlow({ state, rounds }: { readonly state: StageState; readonly rounds: Partial<Record<Stage, number>> }): JSX.Element {
+export function StageFlow({ state, rounds }: { readonly state: StageState; readonly rounds: Partial<Record<Stage, number>> }) {
   return (
     <ol className={styles.flow}>
-      {FLOW_STAGES.map((stage: Stage, index: number): JSX.Element => (
+      {FLOW_STAGES.map((stage, index) => (
         <li
           key={stage}
           className={styles.step}

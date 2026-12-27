@@ -1,9 +1,8 @@
 import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import type { ConnectedSkillsView } from "@/features/skills/types/connected-skills-view";
-import type { SkillsConnection } from "@/features/skills/types/skills-connection";
 
 export function useConnectedSkills(): ConnectedSkillsView {
-  const connection: SkillsConnection = useSkillsConnection();
+  const connection = useSkillsConnection();
   const { repo, readRef, repository, shared } = connection.source;
 
   if (repo === "") {

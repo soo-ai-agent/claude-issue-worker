@@ -5,7 +5,7 @@ import type { TargetHref } from "@/features/logs/types/target-href";
 
 export function getTargetHref(target: LogRowTarget): TargetHref {
   if (target.kind === "workspace") {
-    const thread: string = target.thread === null ? "" : `?thread=${encodeURIComponent(target.thread)}`;
+    const thread = target.thread === null ? "" : `?thread=${encodeURIComponent(target.thread)}`;
     return { inApp: true, to: `${getWorkspacePath(target.name, "chat")}${thread}` };
   }
   return target.kind === "issue"

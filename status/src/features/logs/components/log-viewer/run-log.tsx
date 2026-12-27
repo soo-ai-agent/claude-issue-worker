@@ -1,13 +1,11 @@
-import { type JSX, useState } from "react";
+import { useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { getRunUrl } from "@/config/dashboard";
-import { MAX_SHOWN_LINES, type RunLogView, useRunLog } from "@/features/logs/hooks/use-run-log";
-import type { LogLine } from "@/features/logs/types/log-line";
-import type { LogSection } from "@/features/logs/types/log-section";
+import { MAX_SHOWN_LINES, useRunLog } from "@/features/logs/hooks/use-run-log";
 import type { LogFile } from "@/types/log-file";
 import styles from "@/features/logs/components/logs.module.css";
 import { LogDownloadButton } from "./log-download-button";
@@ -15,10 +13,10 @@ import { LogLineRow } from "./log-line-row";
 import { LogSectionBlock } from "./log-section-block";
 import { RunLogTools } from "./run-log-tools";
 
-export function RunLog({ file }: { file: LogFile }): JSX.Element {
-  const log: RunLogView = useRunLog(file);
-  const [wrap, setWrap] = useState<boolean>(false);
-  const [allOpen, setAllOpen] = useState<boolean>(true);
+export function RunLog({ file }: { file: LogFile }) {
+  const log = useRunLog(file);
+  const [wrap, setWrap] = useState(false);
+  const [allOpen, setAllOpen] = useState(true);
 
   if (log.status === "pending") {
     return <QueryLoading />;
@@ -27,8 +25,8 @@ export function RunLog({ file }: { file: LogFile }): JSX.Element {
     return <QueryErrorNotice error={log.error} />;
   }
 
-  function toggleAllOpen(): void {
-    setAllOpen((previous: boolean): boolean => !previous);
+  function toggleAllOpen() {
+    setAllOpen((previous) => !previous);
   }
 
   return (
@@ -49,8 +47,8 @@ export function RunLog({ file }: { file: LogFile }): JSX.Element {
         : (
           <div className={styles.lines} data-wrap={wrap ? "true" : undefined} data-split={log.isFiltering ? undefined : "true"}>
             {log.isFiltering
-              ? log.lines.map((line: LogLine): JSX.Element => <LogLineRow key={line.number} line={line} />)
-              : log.sections.map((section: LogSection): JSX.Element => (
+              ? log.lines.map((line) => <LogLineRow key={line.number} line={line} />)
+              : log.sections.map((section) => (
                 <LogSectionBlock key={`${section.lines[0].number}-${allOpen}`} section={section} isOpen={allOpen} />
               ))}
           </div>

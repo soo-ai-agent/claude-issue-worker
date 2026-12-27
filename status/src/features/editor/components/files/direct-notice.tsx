@@ -1,4 +1,4 @@
-import { type JSX, type RefObject, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { REPOSITORY } from "@/config/dashboard";
@@ -11,10 +11,10 @@ interface DirectNoticeProps {
   readonly onDismiss: () => void;
 }
 
-export function DirectNotice({branch, sha, focusOnShow, onDismiss}: DirectNoticeProps): JSX.Element {
-  const sectionRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
-  const focusOnShowRef: RefObject<boolean> = useRef<boolean>(focusOnShow);
-  useEffect((): void => {
+export function DirectNotice({branch, sha, focusOnShow, onDismiss}: DirectNoticeProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const focusOnShowRef = useRef(focusOnShow);
+  useEffect(() => {
     if (focusOnShowRef.current) {
       sectionRef.current?.focus();
     }

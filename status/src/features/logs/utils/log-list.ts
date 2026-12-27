@@ -34,7 +34,7 @@ function readPeriodicIssues(row: LogRow, source: LogListSource): number[] {
   if (row.target !== null || !row.isPeriodic) {
     return [];
   }
-  return readIssueNumbers(row.files.flatMap((file: LogFile): string[] => parseLog(source.getText(file)).lines));
+  return readIssueNumbers(row.files.flatMap((file) => parseLog(source.getText(file)).lines));
 }
 
 function makeListItem(row: LogRow, source: LogListSource): LogListItem {
@@ -43,24 +43,24 @@ function makeListItem(row: LogRow, source: LogListSource): LogListItem {
     issueTitle: row.issue === null ? null : source.findIssueTitle(row.issue),
     filterSearch: makeFilterSearch(row, source),
     periodicIssues: readPeriodicIssues(row, source),
-    results: row.files.map((file: LogFile): LogFileResult => ({ file: file, summaryState: getSummaryState(source.summaries, file) })),
+    results: row.files.map((file): LogFileResult => ({ file: file, summaryState: getSummaryState(source.summaries, file) })),
     canChangeRun: row.run !== null && row.isLatestAttempt && isChangeableRun(row.run),
   };
 }
 
 function makeListDay(day: LogDay, source: LogListSource): LogListDay {
   const unreadRows: LogRow[] = day.label === NO_DAY_LABEL ? day.rows.filter(isUnreadRow) : [];
-  const shownRows: LogRow[] = day.rows.filter((row: LogRow): boolean => !unreadRows.includes(row));
+  const shownRows = day.rows.filter((row) => !unreadRows.includes(row));
   return {
     label: day.label,
-    items: shownRows.map((row: LogRow): LogListItem => makeListItem(row, source)),
+    items: shownRows.map((row) => makeListItem(row, source)),
     unreadRowCount: unreadRows.length,
-    unreadFiles: unreadRows.flatMap((row: LogRow): readonly LogFile[] => row.files),
+    unreadFiles: unreadRows.flatMap((row) => row.files),
   };
 }
 
 export function makeLogListResult(logs: LogList, allRows: readonly LogRow[], shownRows: readonly LogRow[], source: LogListSource): LogListResult {
-  const statuses: RunStatus[] = shownRows.flatMap((row: LogRow): RunStatus | [] => row.state === null ? [] : getRunStatus(row.state));
+  const statuses = shownRows.flatMap((row): RunStatus | [] => row.state === null ? [] : getRunStatus(row.state));
   return {
     status: "success",
     hasNoLogs: logs.files.length === 0,
@@ -68,9 +68,9 @@ export function makeLogListResult(logs: LogList, allRows: readonly LogRow[], sho
     hasTable: allRows.length > 0 || logs.files.length > 0,
     isTruncated: logs.isCut,
     rowCount: shownRows.length,
-    runningCount: statuses.filter((status: RunStatus): boolean => !status.isFinished).length,
-    failedCount: statuses.filter((status: RunStatus): boolean => status.tone === StatusTone.FAILED).length,
-    days: groupRowsByDay(shownRows).map((day: LogDay): LogListDay => makeListDay(day, source)),
+    runningCount: statuses.filter((status) => !status.isFinished).length,
+    failedCount: statuses.filter((status) => status.tone === StatusTone.FAILED).length,
+    days: groupRowsByDay(shownRows).map((day) => makeListDay(day, source)),
     unreadCount: countUnreadFiles(shownRows, source.summaries),
   };
 }

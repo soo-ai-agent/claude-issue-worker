@@ -9,18 +9,18 @@ export interface ChangeAutomation {
 }
 
 export function useChangeAutomation(): ChangeAutomation {
-  const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
+  const queryClient = useQueryClient();
 
-  async function reloadWorkflow(): Promise<void> {
+  async function reloadWorkflow() {
     await queryClient.invalidateQueries({ queryKey: dispatchWorkflowOptions().queryKey });
     await queryClient.invalidateQueries({ queryKey: installCheckOptions().queryKey });
   }
 
-  const enable: UseMutationResult<void, Error, void> = useMutation({
+  const enable = useMutation({
     mutationFn: enableAutomation,
     onSettled: reloadWorkflow,
   });
-  const disable: UseMutationResult<void, Error, void> = useMutation({
+  const disable = useMutation({
     mutationFn: disableAutomation,
     onSettled: reloadWorkflow,
   });

@@ -1,12 +1,10 @@
-import type { JSX } from "react";
-
 import { Section } from "@/components/ui/section";
 import { LoosePullRequestRow } from "@/features/dashboard/components/issue-list/loose-pull-request-row";
 import type { PullRequest } from "@/types/github/pull-request";
 import tableStyles from "@/components/ui/data-table.module.css";
 import styles from "./issue-list.module.css";
 
-export function LoosePullRequests({ pullRequests }: { readonly pullRequests: readonly PullRequest[] }): JSX.Element {
+export function LoosePullRequests({ pullRequests }: { readonly pullRequests: readonly PullRequest[] }) {
   return (
     <div className={styles.below}>
       <Section
@@ -25,7 +23,7 @@ export function LoosePullRequests({ pullRequests }: { readonly pullRequests: rea
               </tr>
             </thead>
             <tbody>
-              {pullRequests.map((pullRequest: PullRequest): JSX.Element => <LoosePullRequestRow key={pullRequest.number} pullRequest={pullRequest} />)}
+              {pullRequests.map((pullRequest) => <LoosePullRequestRow key={pullRequest.number} pullRequest={pullRequest} />)}
             </tbody>
           </table>
         </div>

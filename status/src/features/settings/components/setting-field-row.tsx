@@ -1,4 +1,4 @@
-import { type JSX, useId } from "react";
+import { useId } from "react";
 
 import { SettingInput } from "@/features/settings/components/setting-input";
 import { SettingNotes } from "@/features/settings/components/setting-notes";
@@ -11,21 +11,21 @@ interface SettingFieldRowProps {
   readonly onChange: (name: string, value: string) => void;
 }
 
-export function SettingFieldRow({ row, onChange }: SettingFieldRowProps): JSX.Element {
-  const inputId: string = useId();
-  const notesId: string = `${inputId}-notes`;
-  const hasNotes: boolean = row.field.help !== undefined || row.hasDefaultNote || row.problem !== null;
-  const isCheckbox: boolean = row.field.kind === FieldKind.CHECKBOX;
-  const input: JSX.Element = (
+export function SettingFieldRow({ row, onChange }: SettingFieldRowProps) {
+  const inputId = useId();
+  const notesId = `${inputId}-notes`;
+  const hasNotes = row.field.help !== undefined || row.hasDefaultNote || row.problem !== null;
+  const isCheckbox = row.field.kind === FieldKind.CHECKBOX;
+  const input = (
     <SettingInput
       field={row.field}
       id={inputId}
       value={row.value}
       describedBy={hasNotes ? notesId : undefined}
-      onChange={(value: string): void => onChange(row.field.name, value)}
+      onChange={(value) => onChange(row.field.name, value)}
     />
   );
-  const content: JSX.Element = (
+  const content = (
     <div className={isCheckbox ? styles.checkRow : styles.row}>
       <div className={styles.labelRow}>
         <label className={styles.label} htmlFor={isCheckbox ? undefined : inputId} title={`설정 파일의 이름: ${row.field.name}`}>

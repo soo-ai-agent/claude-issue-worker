@@ -1,8 +1,4 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { useGetSkillText } from "@/features/skills/hooks/use-get-skill-text";
-import type { TextFile } from "@/lib/github/contents";
-
 export type SkillDocumentView =
   | { readonly status: "pending" }
   | { readonly status: "error"; readonly error: Error }
@@ -11,7 +7,7 @@ export type SkillDocumentView =
   | { readonly status: "success"; readonly text: string };
 
 export function useSkillDocument(repo: string, readRef: string, path: string): SkillDocumentView {
-  const textQuery: UseQueryResult<TextFile | null, Error> = useGetSkillText(repo, readRef, path);
+  const textQuery = useGetSkillText(repo, readRef, path);
 
   if (textQuery.isPending) {
     return { status: "pending" };

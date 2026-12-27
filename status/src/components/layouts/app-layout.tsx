@@ -1,4 +1,4 @@
-import { type JSX, type MouseEvent, type RefObject, useRef } from "react";
+import { type MouseEvent, useRef } from "react";
 import { Outlet } from "react-router-dom";
 
 import { MenuLink } from "@/components/layouts/menu-link";
@@ -8,7 +8,6 @@ import { Icon, IconName } from "@/components/ui/icon";
 import { REPOSITORY } from "@/config/dashboard";
 import { AUTOMATION_PATH, BRAIN_PATH, EVAL_PATH, FILES_PATH, HOME_PATH, HOW_PATH, ISSUES_PATH, LOGS_PATH, SETTINGS_PATH, SKILLS_PATH, TESTS_PATH, TIMELINE_PATH, TOKEN_PATH, WORKSPACE_PATH } from "@/config/paths";
 import { useMenuFold } from "@/stores/menu-fold";
-import type { MenuFoldSetting } from "@/stores/use-menu-folded";
 import styles from "./app-layout.module.css";
 
 interface MenuItem {
@@ -33,13 +32,13 @@ const MENU: readonly MenuItem[] = [
   { to: SETTINGS_PATH, label: "설정", icon: IconName.SETTINGS },
 ];
 
-export function AppLayout(): JSX.Element {
-  const { isFolded, toggle }: MenuFoldSetting = useMenuFold();
-  const foldLabel: string = isFolded ? "메뉴 펴기" : "메뉴 접기";
-  const menuRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
-  const mainRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
+export function AppLayout() {
+  const { isFolded, toggle } = useMenuFold();
+  const foldLabel = isFolded ? "메뉴 펴기" : "메뉴 접기";
+  const menuRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
 
-  function focusMain(event: MouseEvent<HTMLAnchorElement>): void {
+  function focusMain(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
     mainRef.current?.focus();
   }
@@ -53,7 +52,7 @@ export function AppLayout(): JSX.Element {
           <span className={styles.repository}>{REPOSITORY}</span>
         </h1>
         <nav ref={menuRef} id="main-menu" className={styles.menu} aria-label="주 메뉴">
-          {MENU.map((item: MenuItem): JSX.Element => (
+          {MENU.map((item) => (
             <MenuLink key={item.to} to={item.to} label={item.label} icon={item.icon} isEnd={item.to === HOME_PATH} menuRef={menuRef} />
           ))}
         </nav>

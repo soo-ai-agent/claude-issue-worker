@@ -13,14 +13,14 @@ const FILTER_LABELS: readonly (readonly [CaseFilter, string])[] = [
   [CaseFilter.FAILED, "실패"],
 ];
 
-const HOTSPOT_LIMIT: number = 3;
+const HOTSPOT_LIMIT = 3;
 
 export function makeFilterCounts(diffs: readonly CaseDiff[]): FilterCount[] {
-  return FILTER_LABELS.map(([filter, label]: readonly [CaseFilter, string]): FilterCount => ({ filter: filter, label: label, count: filterCases(diffs, filter).length }));
+  return FILTER_LABELS.map(([filter, label]): FilterCount => ({ filter: filter, label: label, count: filterCases(diffs, filter).length }));
 }
 
 export function countGateColumns(columns: readonly MatrixColumn[]): number {
-  return columns.filter((column: MatrixColumn): boolean => column.kind === ColumnKind.GATE).length;
+  return columns.filter((column) => column.kind === ColumnKind.GATE).length;
 }
 
 export function getTopHotspots(diffs: readonly CaseDiff[]): Hotspot[] {

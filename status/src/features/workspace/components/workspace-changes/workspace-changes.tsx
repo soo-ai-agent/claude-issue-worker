@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -6,13 +5,12 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getWorkspacePath } from "@/config/paths";
 import { PatchView } from "@/features/workspace/components/workspace-changes/patch-view";
-import { useWorkspaceChanges, type WorkspaceChangesView } from "@/features/workspace/hooks/use-workspace-changes";
-import type { ChangedFile } from "@/types/changed-file";
+import { useWorkspaceChanges } from "@/features/workspace/hooks/use-workspace-changes";
 import type { Workspace } from "@/types/workspace";
 import styles from "./workspace-changes.module.css";
 
-export function WorkspaceChanges({workspace}: { workspace: Workspace }): JSX.Element {
-  const view: WorkspaceChangesView = useWorkspaceChanges(workspace);
+export function WorkspaceChanges({workspace}: { workspace: Workspace }) {
+  const view = useWorkspaceChanges(workspace);
   if (view.status === "error") {
     return <QueryErrorNotice error={view.error} />;
   }
@@ -48,7 +46,7 @@ export function WorkspaceChanges({workspace}: { workspace: Workspace }): JSX.Ele
               <div><dt>더한 줄</dt><dd className={styles.add}>+{view.additions}</dd></div>
               <div><dt>뺀 줄</dt><dd className={styles.remove}>−{view.deletions}</dd></div>
             </dl>
-            {view.files.map((file: ChangedFile): JSX.Element => <PatchView key={file.filename} file={file} />)}
+            {view.files.map((file) => <PatchView key={file.filename} file={file} />)}
           </>
         )}
     </>

@@ -1,10 +1,8 @@
-import type { ChangeEvent, JSX } from "react";
-
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import formStyles from "@/components/ui/form.module.css";
 import type { ChangeWorkspaces } from "@/features/workspace/hooks/use-change-workspaces";
-import { type RegisterWorkspaceForm as RegisterForm, useRegisterWorkspaceForm } from "@/features/workspace/hooks/use-register-workspace-form";
+import { useRegisterWorkspaceForm } from "@/features/workspace/hooks/use-register-workspace-form";
 import { getBranchPlaceholder } from "@/features/workspace/utils/workspace-form";
 import styles from "./register-workspace-form.module.css";
 
@@ -14,8 +12,8 @@ interface RegisterWorkspaceFormProps {
   readonly change: ChangeWorkspaces;
 }
 
-export function RegisterWorkspaceForm({defaultBranch, baseBranch, change}: RegisterWorkspaceFormProps): JSX.Element {
-  const form: RegisterForm = useRegisterWorkspaceForm(defaultBranch, baseBranch, change);
+export function RegisterWorkspaceForm({defaultBranch, baseBranch, change}: RegisterWorkspaceFormProps) {
+  const form = useRegisterWorkspaceForm(defaultBranch, baseBranch, change);
   return (
     <form className={formStyles.form} onSubmit={form.submit} aria-label="작업 등록">
       <label className={formStyles.field}>
@@ -26,7 +24,7 @@ export function RegisterWorkspaceForm({defaultBranch, baseBranch, change}: Regis
           autoComplete="off"
           aria-describedby="workspace-name-hint"
           value={form.name}
-          onChange={(event: ChangeEvent<HTMLInputElement>): void => form.changeName(event.target.value)}
+          onChange={(event) => form.changeName(event.target.value)}
         />
         <small id="workspace-name-hint">영문 소문자, 숫자, - 로 40자까지 지어요.</small>
       </label>
@@ -37,7 +35,7 @@ export function RegisterWorkspaceForm({defaultBranch, baseBranch, change}: Regis
           autoComplete="off"
           aria-describedby="workspace-branch-hint"
           value={form.branch}
-          onChange={(event: ChangeEvent<HTMLInputElement>): void => form.changeBranch(event.target.value)}
+          onChange={(event) => form.changeBranch(event.target.value)}
         />
         <small id="workspace-branch-hint">Claude 가 커밋을 올릴 곳이에요. 기본 브랜치는 쓸 수 없어요.</small>
       </label>
@@ -48,7 +46,7 @@ export function RegisterWorkspaceForm({defaultBranch, baseBranch, change}: Regis
           autoComplete="off"
           aria-describedby="workspace-folder-hint"
           value={form.folder}
-          onChange={(event: ChangeEvent<HTMLInputElement>): void => form.changeFolder(event.target.value)}
+          onChange={(event) => form.changeFolder(event.target.value)}
         />
         <small id="workspace-folder-hint">Claude 가 주로 고칠 폴더예요. 비우면 저장소 전체예요.</small>
       </label>

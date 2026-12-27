@@ -25,7 +25,7 @@ export class BranchRefusedError extends InputError {
   }
 }
 
-export const COMMIT_MUTATION_KEY: readonly string[] = ["commit-files"];
+export const COMMIT_MUTATION_KEY = ["commit-files"];
 
 export interface CommitFileInput {
   readonly path: string;
@@ -48,7 +48,7 @@ function getRefPath(kind: "ref" | "refs", branch: string): string {
 
 async function fetchBranchHead(branch: string): Promise<string | null> {
   try {
-    const ref: { object: { sha: string } } = await api.get(getRefPath("ref", branch));
+    const ref = await api.get<{ object: { sha: string } }>(getRefPath("ref", branch));
     return ref.object.sha;
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
@@ -61,35 +61,35 @@ async function fetchBranchHead(branch: string): Promise<string | null> {
 export function branchHeadOptions(branch: string, isEnabled: boolean) {
   return queryOptions({
     queryKey: ["branch-head", branch],
-    queryFn: (): Promise<string | null> => fetchBranchHead(branch),
+    queryFn: () => fetchBranchHead(branch),
     enabled: isEnabled,
     refetchInterval: RELOAD_INTERVAL_MS,
   });
 }
 
 export async function commitFiles(commit: NewCommit): Promise<string> {
-  const head: string | null = await fetchBranchHead(commit.branch);
+  const head = await fetchBranchHead(commit.branch);
   if (head === null) {
     throw new BranchGoneError();
   }
   if (head !== commit.baseSha) {
     throw new BranchMovedError();
   }
-  const parent: { tree: { sha: string } } = await api.get(`/git/commits/${encodeURIComponent(head)}`);
+  const parent = await api.get<{ tree: { sha: string } }>(`/git/commits/${encodeURIComponent(head)}`);
   const entries: { path: string; mode: string; type: string; sha: string }[] = [];
   // GitHub 은 쓰는 요청을 동시에 여러 개 보내면 막을 수 있어 차례로 보낸다
   for (const file of commit.files) {
-    const blob: { sha: string } = await api.post("/git/blobs", { content: file.text, encoding: "utf-8" });
+    const blob = await api.post<{ sha: string }>("/git/blobs", { content: file.text, encoding: "utf-8" });
     entries.push({ path: file.path, mode: file.mode, type: "blob", sha: blob.sha });
   }
-  const tree: { sha: string } = await api.post("/git/trees", { base_tree: parent.tree.sha, tree: entries });
-  const created: { sha: string } = await api.post("/git/commits", { message: commit.message, tree: tree.sha, parents: [head] });
+  const tree = await api.post<{ sha: string }>("/git/trees", { base_tree: parent.tree.sha, tree: entries });
+  const created = await api.post<{ sha: string }>("/git/commits", { message: commit.message, tree: tree.sha, parents: [head] });
   try {
     await api.patch(getRefPath("refs", commit.branch), { sha: created.sha, force: false });
   } catch (error) {
     // 보호 규칙마다 거절 코드가 달라서, 브랜치의 머리가 옮겨 갔는지를 다시 읽어 까닭을 가린다
     if (error instanceof ApiError && REFUSED_STATUSES.includes(error.status)) {
-      const isHeadSame: boolean = await fetchBranchHead(commit.branch) === head;
+      const isHeadSame = await fetchBranchHead(commit.branch) === head;
       throw isHeadSame ? new BranchRefusedError(error.reason) : new BranchMovedError();
     }
     throw error;

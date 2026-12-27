@@ -1,15 +1,13 @@
-import type { JSX } from "react";
-
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SettingsForm } from "@/features/settings/components/settings-form";
-import { type AgentSettingsView, useAgentSettings } from "@/features/settings/hooks/use-agent-settings";
+import { useAgentSettings } from "@/features/settings/hooks/use-agent-settings";
 import { FieldKind } from "@/features/settings/types/field-kind";
 import type { SettingField } from "@/features/settings/types/setting-field";
 import { MODEL_FIELDS } from "@/features/settings/utils/model-fields";
 
-const NO_AGENTS: JSX.Element = (
+const NO_AGENTS = (
   <EmptyState
     compact
     title=".claude/agents 에 역할 파일이 아직 없어요."
@@ -18,8 +16,8 @@ const NO_AGENTS: JSX.Element = (
 );
 
 function makeAgentFields(agents: readonly string[]): SettingField[] {
-  const options: readonly (readonly [string, string])[] = [["", "역할 없이 (기본)"], ...agents.map((agent: string): readonly [string, string] => [agent, agent])];
-  const hasAgents: boolean = agents.length > 0;
+  const options: readonly (readonly [string, string])[] = [["", "역할 없이 (기본)"], ...agents.map((agent): readonly [string, string] => [agent, agent])];
+  const hasAgents = agents.length > 0;
   return [
     {
       name: "CLAUDE_SUBAGENTS",
@@ -61,8 +59,8 @@ function makeAgentFields(agents: readonly string[]): SettingField[] {
   ];
 }
 
-export function AgentSettings(): JSX.Element {
-  const view: AgentSettingsView = useAgentSettings();
+export function AgentSettings() {
+  const view = useAgentSettings();
   return (
     <>
       <SettingsForm title="모델" fields={MODEL_FIELDS} />

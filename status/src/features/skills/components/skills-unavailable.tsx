@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -7,7 +6,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SKILLS_REPO_PATH } from "@/config/paths";
 import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
 
-export function SkillsUnavailable({ view }: { view: SkillsUnavailableView }): JSX.Element {
+export function SkillsUnavailable({ view }: { view: SkillsUnavailableView }) {
   if (view.status === "pending") {
     return <QueryLoading />;
   }

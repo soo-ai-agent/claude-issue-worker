@@ -1,5 +1,5 @@
-const POSITIVE_INTEGER: RegExp = /^[1-9][0-9]*$/;
-const PLAIN_NUMBER: RegExp = /^\d+(\.\d+)?$/;
+const POSITIVE_INTEGER = /^[1-9][0-9]*$/;
+const PLAIN_NUMBER = /^\d+(\.\d+)?$/;
 
 export function checkPositiveInteger(value: string): string | null {
   return value === "" || POSITIVE_INTEGER.test(value) ? null : "1 이상의 정수로 적어 주세요.";

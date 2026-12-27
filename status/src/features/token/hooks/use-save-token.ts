@@ -1,4 +1,4 @@
-import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 
 import { HOME_PATH } from "@/config/paths";
@@ -11,17 +11,17 @@ export interface SaveToken {
 }
 
 export function useSaveToken(): SaveToken {
-  const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
-  const navigate: ReturnType<typeof useNavigate> = useNavigate();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
-  function handleSuccess(): void {
+  function handleSuccess() {
     queryClient.clear();
     void navigate(HOME_PATH);
   }
 
-  const saving: UseMutationResult<void, Error, string> = useMutation({ mutationFn: saveTokenIfValid, onSuccess: handleSuccess });
+  const saving = useMutation({ mutationFn: saveTokenIfValid, onSuccess: handleSuccess });
 
-  function save(token: string): void {
+  function save(token: string) {
     saving.mutate(token);
   }
 

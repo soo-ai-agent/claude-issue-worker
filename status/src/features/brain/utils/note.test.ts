@@ -5,7 +5,7 @@ import { LinkPartKind } from "@/features/brain/types/link-part-kind";
 
 import { parseCallout, parseNote, splitWikilinks } from "./note";
 
-const TEXT: string = [
+const TEXT = [
   "---",
   "tags:",
   "  - codebase",

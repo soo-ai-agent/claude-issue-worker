@@ -25,10 +25,10 @@ export interface OntologySkill {
   readonly text: string;
 }
 
-const TERM_ID_PATTERN: RegExp = /^[a-z0-9-]+$/;
-const DETECT_KEYS: readonly (keyof DetectRule)[] = ["files", "deps", "ext"];
-const EVIDENCE_LIMIT: number = 3;
-const FRONTMATTER: RegExp = /^---\r?\n([\s\S]*?)\r?\n---/;
+const TERM_ID_PATTERN = /^[a-z0-9-]+$/;
+const DETECT_KEYS: (keyof DetectRule)[] = ["files", "deps", "ext"];
+const EVIDENCE_LIMIT = 3;
+const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -38,7 +38,7 @@ function readStrings(value: unknown, where: string, problems: string[]): string[
   if (value === undefined || value === null) {
     return [];
   }
-  if (!Array.isArray(value) || !value.every((item: unknown): boolean => typeof item === "string")) {
+  if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
     problems.push(`${where} 는 글자 목록이어야 해요.`);
     return [];
   }
@@ -55,10 +55,10 @@ function readDetectRule(value: unknown, id: string, problems: string[]): DetectR
   }
   // 빈 글자는 모든 경로와 빌드 글에 맞아 버리므로 뺀다
   const readNonEmpty = (key: keyof DetectRule): string[] => (
-    readStrings(value[key], `용어 ${id} 의 detect.${key}`, problems).filter((item: string): boolean => item !== "")
+    readStrings(value[key], `용어 ${id} 의 detect.${key}`, problems).filter((item) => item !== "")
   );
   const rule: DetectRule = { files: readNonEmpty("files"), deps: readNonEmpty("deps"), ext: readNonEmpty("ext") };
-  return DETECT_KEYS.some((key: keyof DetectRule): boolean => rule[key].length > 0) ? rule : null;
+  return DETECT_KEYS.some((key) => rule[key].length > 0) ? rule : null;
 }
 
 function readTerm(id: string, value: unknown, problems: string[]): Term | null {
@@ -98,12 +98,12 @@ export function parseVocabulary(text: string): ParsedVocabulary {
     return { vocabulary: { terms: [] }, problems: ["vocabulary.yml 에 terms 가 용어 id 를 키로 둔 모양으로 있어야 해요."] };
   }
   const problems: string[] = [];
-  const terms: Term[] = Object.entries(root.terms).flatMap(([id, value]: [string, unknown]): Term | [] => readTerm(id, value, problems) ?? []);
+  const terms = Object.entries(root.terms).flatMap(([id, value]): Term | [] => readTerm(id, value, problems) ?? []);
   return { vocabulary: { terms: terms }, problems: problems };
 }
 
 export function readAppliesTo(skillMdText: string): string[] | null {
-  const match: RegExpExecArray | null = FRONTMATTER.exec(skillMdText);
+  const match = FRONTMATTER.exec(skillMdText);
   if (match === null) {
     return null;
   }
@@ -117,7 +117,7 @@ export function readAppliesTo(skillMdText: string): string[] | null {
   if (value === undefined || value === null || (Array.isArray(value) && value.length === 0)) {
     return null;
   }
-  if (!Array.isArray(value) || !value.every((item: unknown): boolean => typeof item === "string")) {
+  if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
     throw new Error("applies-to 는 [용어 id, ...] 글자 목록으로 적어요.");
   }
   return value;
@@ -125,13 +125,13 @@ export function readAppliesTo(skillMdText: string): string[] | null {
 
 function findCycles(termById: ReadonlyMap<string, Term>): string[][] {
   const cycles: string[][] = [];
-  const foundCycleKeys: Set<string> = new Set();
-  const doneIds: Set<string> = new Set();
-  function visit(id: string, trail: readonly string[]): void {
-    const cycleStart: number = trail.indexOf(id);
+  const foundCycleKeys = new Set<string>();
+  const doneIds = new Set<string>();
+  function visit(id: string, trail: readonly string[]) {
+    const cycleStart = trail.indexOf(id);
     if (cycleStart >= 0) {
-      const cycle: string[] = trail.slice(cycleStart);
-      const cycleKey: string = cycle.toSorted().join(",");
+      const cycle = trail.slice(cycleStart);
+      const cycleKey = cycle.toSorted().join(",");
       if (!foundCycleKeys.has(cycleKey)) {
         foundCycleKeys.add(cycleKey);
         cycles.push([...cycle, id]);
@@ -155,19 +155,19 @@ function findCycles(termById: ReadonlyMap<string, Term>): string[][] {
 }
 
 function findParentProblems(terms: readonly Term[], termById: ReadonlyMap<string, Term>): string[] {
-  const missing: string[] = terms.flatMap((term: Term): string[] => term.parentIds
-    .filter((parentId: string): boolean => !termById.has(parentId))
-    .map((parentId: string): string => `용어 ${term.id} 의 is-a 에 용어집에 없는 ${parentId} 가 있어요.`));
-  const cycles: string[] = findCycles(termById).map((cycle: string[]): string => `is-a 가 돌아요: ${cycle.join(" → ")}`);
+  const missing = terms.flatMap((term) => term.parentIds
+    .filter((parentId) => !termById.has(parentId))
+    .map((parentId) => `용어 ${term.id} 의 is-a 에 용어집에 없는 ${parentId} 가 있어요.`));
+  const cycles = findCycles(termById).map((cycle) => `is-a 가 돌아요: ${cycle.join(" → ")}`);
   return [...missing, ...cycles];
 }
 
 function findAliasProblems(terms: readonly Term[]): string[] {
   const problems: string[] = [];
-  const termIdByName: Map<string, string> = new Map(terms.map((term: Term): [string, string] => [term.id, term.id]));
+  const termIdByName = new Map(terms.map((term): [string, string] => [term.id, term.id]));
   for (const term of terms) {
     for (const alias of term.aliases) {
-      const ownerId: string = termIdByName.get(alias) ?? term.id;
+      const ownerId = termIdByName.get(alias) ?? term.id;
       if (ownerId !== term.id) {
         problems.push(`용어 ${term.id} 의 alias ${alias} 가 용어 ${ownerId} 의 이름과 겹쳐요.`);
       } else {
@@ -179,14 +179,14 @@ function findAliasProblems(terms: readonly Term[]): string[] {
 }
 
 function findAppliesToProblems(skills: readonly SkillNode[], terms: readonly Term[], termById: ReadonlyMap<string, Term>): string[] {
-  const termIdByAlias: Map<string, string> = new Map(
-    terms.flatMap((term: Term): [string, string][] => term.aliases.map((alias: string): [string, string] => [alias, term.id])),
+  const termIdByAlias = new Map(
+    terms.flatMap((term) => term.aliases.map((alias): [string, string] => [alias, term.id])),
   );
-  return skills.flatMap((skill: SkillNode): string[] => skill.appliesTo
-    .filter((id: string): boolean => !termById.has(id))
-    .map((id: string): string => {
-      const where: string = `스킬 ${skill.group}/${skill.name} 의 applies-to 에`;
-      const termId: string | undefined = termIdByAlias.get(id);
+  return skills.flatMap((skill) => skill.appliesTo
+    .filter((id) => !termById.has(id))
+    .map((id) => {
+      const where = `스킬 ${skill.group}/${skill.name} 의 applies-to 에`;
+      const termId = termIdByAlias.get(id);
       return termId === undefined
         ? `${where} 용어집에 없는 ${id} 가 있어요.`
         : `${where} 다른 이름 ${id} 를 썼어요. 본 이름 ${termId} 를 쓰세요.`;
@@ -194,19 +194,19 @@ function findAppliesToProblems(skills: readonly SkillNode[], terms: readonly Ter
 }
 
 function findGroupProblems(skills: readonly SkillNode[]): string[] {
-  const namesByGroup: Map<string, string[]> = new Map();
+  const namesByGroup = new Map<string, string[]>();
   for (const skill of skills) {
     if (!skill.hasAppliesTo && skill.appliesTo.length === 0) {
       namesByGroup.set(skill.group, [...(namesByGroup.get(skill.group) ?? []), skill.name]);
     }
   }
-  return [...namesByGroup].map(([group, names]: [string, string[]]): string => (
+  return [...namesByGroup].map(([group, names]) => (
     `그룹 ${group} 의 스킬 ${names.join(", ")} 는 applies-to 가 없고 그룹 이름도 용어가 아니에요. 그룹 ${group} 을 용어집에 더하거나 스킬에 applies-to 를 적어 주세요.`
   ));
 }
 
 function findUnreadProblems(skills: readonly OntologySkill[]): string[] {
-  const unreadCount: number = skills.filter((skill: OntologySkill): boolean => skill.text === "").length;
+  const unreadCount = skills.filter((skill) => skill.text === "").length;
   if (unreadCount === 0) {
     return [];
   }
@@ -220,24 +220,24 @@ function getFileName(path: string): string {
 function findEvidence(rule: DetectRule, signals: ProjectSignals): string[] | null {
   const foundByKey: string[][] = [];
   if (rule.files.length > 0) {
-    const paths: string[] = signals.paths.filter((path: string): boolean => rule.files.includes(getFileName(path)));
+    const paths = signals.paths.filter((path) => rule.files.includes(getFileName(path)));
     foundByKey.push(paths.slice(0, EVIDENCE_LIMIT));
   }
   if (rule.deps.length > 0) {
-    foundByKey.push(rule.deps.filter((name: string): boolean => signals.dependencies.includes(name) || signals.buildText.includes(name)));
+    foundByKey.push(rule.deps.filter((name) => signals.dependencies.includes(name) || signals.buildText.includes(name)));
   }
   if (rule.ext.length > 0) {
-    const paths: string[] = signals.paths.filter((path: string): boolean => rule.ext.some((ending: string): boolean => path.endsWith(ending)));
+    const paths = signals.paths.filter((path) => rule.ext.some((ending) => path.endsWith(ending)));
     foundByKey.push(paths.slice(0, EVIDENCE_LIMIT));
   }
-  const isMatched: boolean = foundByKey.length > 0 && foundByKey.every((found: string[]): boolean => found.length > 0);
+  const isMatched = foundByKey.length > 0 && foundByKey.every((found) => found.length > 0);
   return isMatched ? foundByKey.flat() : null;
 }
 
 function addInheritedTerms(matches: readonly TermMatch[], termById: ReadonlyMap<string, Term>): TermMatch[] {
   const allMatches: TermMatch[] = [...matches];
-  const matchedIds: Set<string> = new Set(matches.map((match: TermMatch): string => match.termId));
-  for (let index: number = 0; index < allMatches.length; index += 1) {
+  const matchedIds = new Set(matches.map((match) => match.termId));
+  for (let index = 0; index < allMatches.length; index += 1) {
     const { termId } = allMatches[index];
     for (const parentId of termById.get(termId)?.parentIds ?? []) {
       if (termById.has(parentId) && !matchedIds.has(parentId)) {
@@ -250,11 +250,11 @@ function addInheritedTerms(matches: readonly TermMatch[], termById: ReadonlyMap<
 }
 
 function findProjectTerms(terms: readonly Term[], termById: ReadonlyMap<string, Term>, signals: ProjectSignals): TermMatch[] {
-  const always: TermMatch[] = terms
-    .filter((term: Term): boolean => term.isAlways)
-    .map((term: Term): TermMatch => ({ termId: term.id, reason: MatchReason.ALWAYS, viaTermId: null, evidence: [] }));
-  const detected: TermMatch[] = terms.flatMap((term: Term): TermMatch[] => {
-    const evidence: string[] | null = term.isAlways || term.detect === null ? null : findEvidence(term.detect, signals);
+  const always = terms
+    .filter((term) => term.isAlways)
+    .map((term): TermMatch => ({ termId: term.id, reason: MatchReason.ALWAYS, viaTermId: null, evidence: [] }));
+  const detected = terms.flatMap((term): TermMatch[] => {
+    const evidence = term.isAlways || term.detect === null ? null : findEvidence(term.detect, signals);
     return evidence === null ? [] : [{ termId: term.id, reason: MatchReason.DETECTED, viaTermId: null, evidence: evidence }];
   });
   return addInheritedTerms([...always, ...detected], termById);
@@ -280,25 +280,25 @@ function makeSkillNode(skill: OntologySkill, termById: ReadonlyMap<string, Term>
 }
 
 function makeRecommendation(skills: readonly SkillNode[], projectTerms: readonly TermMatch[]): Recommendation {
-  const projectTermIds: Set<string> = new Set(projectTerms.map((match: TermMatch): string => match.termId));
-  const recommended: RecommendedSkill[] = skills.flatMap((skill: SkillNode): RecommendedSkill[] => {
-    const matchedTermIds: string[] = skill.appliesTo.filter((id: string): boolean => projectTermIds.has(id));
+  const projectTermIds = new Set(projectTerms.map((match) => match.termId));
+  const recommended = skills.flatMap((skill): RecommendedSkill[] => {
+    const matchedTermIds = skill.appliesTo.filter((id) => projectTermIds.has(id));
     return matchedTermIds.length > 0 ? [{ skill: skill, matchedTermIds: matchedTermIds }] : [];
   });
   return {
     projectTerms: projectTerms,
     skills: recommended,
-    unclassified: skills.filter((skill: SkillNode): boolean => skill.appliesTo.length === 0),
-    groups: [...new Set(recommended.map((item: RecommendedSkill): string => item.skill.group))].sort(),
+    unclassified: skills.filter((skill) => skill.appliesTo.length === 0),
+    groups: [...new Set(recommended.map((item) => item.skill.group))].sort(),
   };
 }
 
 // 검사 규칙은 스킬 저장소의 CI, README 「용어집」과 같아야 한다
 export function buildOntology(vocabulary: Vocabulary | null, skills: readonly OntologySkill[], signals: ProjectSignals): Ontology {
   const terms: readonly Term[] = vocabulary?.terms ?? [];
-  const termById: Map<string, Term> = new Map(terms.map((term: Term): [string, Term] => [term.id, term]));
+  const termById = new Map(terms.map((term): [string, Term] => [term.id, term]));
   const unreadableAppliesTo: string[] = [];
-  const nodes: SkillNode[] = skills.map((skill: OntologySkill): SkillNode => makeSkillNode(skill, termById, unreadableAppliesTo));
+  const nodes = skills.map((skill) => makeSkillNode(skill, termById, unreadableAppliesTo));
   if (vocabulary === null) {
     return { vocabulary: null, skills: nodes, problems: [], recommendation: { projectTerms: [], skills: [], unclassified: [], groups: [] } };
   }
@@ -318,7 +318,7 @@ export function buildOntology(vocabulary: Vocabulary | null, skills: readonly On
 }
 
 export function buildOntologyFromInputs(inputs: OntologyInputs, skills: readonly OntologySkill[]): Ontology {
-  const parsed: ParsedVocabulary | null = inputs.vocabularyText === null ? null : parseVocabulary(inputs.vocabularyText);
-  const ontology: Ontology = buildOntology(parsed?.vocabulary ?? null, skills, inputs.signals);
+  const parsed = inputs.vocabularyText === null ? null : parseVocabulary(inputs.vocabularyText);
+  const ontology = buildOntology(parsed?.vocabulary ?? null, skills, inputs.signals);
   return { ...ontology, problems: [...new Set([...(parsed?.problems ?? []), ...ontology.problems])] };
 }

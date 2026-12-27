@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { StatusTone } from "@/types/status-tone";
@@ -13,7 +13,7 @@ interface CheckRowProps {
   readonly label: string;
 }
 
-export function CheckRow({ name, path, detail, isOptional = false, tone, label }: CheckRowProps): JSX.Element {
+export function CheckRow({ name, path, detail, isOptional = false, tone, label }: CheckRowProps) {
   return (
     <li>
       <span className={styles.checkName}>

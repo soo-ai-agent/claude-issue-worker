@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { Section } from "@/components/ui/section";
 import { CaseMatrix } from "@/features/eval/components/case-matrix";
 import { RateBars } from "@/features/eval/components/rate-bars";
@@ -17,7 +15,7 @@ interface CompareCasesTabProps {
   readonly onOpen: (name: string) => void;
 }
 
-export function CompareCasesTab({ diffs, columns, judgeRates, onOpen }: CompareCasesTabProps): JSX.Element {
+export function CompareCasesTab({ diffs, columns, judgeRates, onOpen }: CompareCasesTabProps) {
   return (
     <>
       <Section title="사례 × 채점기" description="사례를 누르면 답과 채점 근거를 봐요.">

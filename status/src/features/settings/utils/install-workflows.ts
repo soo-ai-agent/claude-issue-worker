@@ -28,7 +28,7 @@ const ENGINE_WORKFLOWS: readonly EngineWorkflow[] = [
 ];
 
 function getWorkflowState(workflows: readonly Workflow[], file: string): WorkflowState {
-  const found: Workflow | null = workflows.find((workflow: Workflow): boolean => workflow.path.endsWith(`/${file}`)) ?? null;
+  const found = workflows.find((workflow) => workflow.path.endsWith(`/${file}`)) ?? null;
   if (found === null) {
     return WorkflowState.MISSING;
   }
@@ -36,9 +36,9 @@ function getWorkflowState(workflows: readonly Workflow[], file: string): Workflo
 }
 
 export function makeWorkflowChecks(workflows: readonly Workflow[]): WorkflowCheck[] {
-  return ENGINE_WORKFLOWS.map((workflow: EngineWorkflow): WorkflowCheck => ({ workflow: workflow, state: getWorkflowState(workflows, workflow.file) }));
+  return ENGINE_WORKFLOWS.map((workflow): WorkflowCheck => ({ workflow: workflow, state: getWorkflowState(workflows, workflow.file) }));
 }
 
 export function countUnready(checks: readonly WorkflowCheck[]): number {
-  return checks.filter((check: WorkflowCheck): boolean => check.workflow.isRequired && check.state !== WorkflowState.ON).length;
+  return checks.filter((check) => check.workflow.isRequired && check.state !== WorkflowState.ON).length;
 }

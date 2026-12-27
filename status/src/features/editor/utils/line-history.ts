@@ -4,12 +4,12 @@ import { compareLines } from "@/features/editor/utils/line-diff";
 
 export type LineStamp = LineChange | "editing" | null;
 
-const TONE_MAX: number = 4;
+const TONE_MAX = 4;
 
 export function makeChangesByLine(ranges: readonly LineHistoryRange[], lineCount: number): (LineChange | undefined)[] {
   const changes: (LineChange | undefined)[] = [];
   for (const range of ranges) {
-    for (let line: number = range.startLine; line <= Math.min(range.endLine, lineCount); line += 1) {
+    for (let line = range.startLine; line <= Math.min(range.endLine, lineCount); line += 1) {
       changes[line] = range.change;
     }
   }
@@ -18,7 +18,7 @@ export function makeChangesByLine(ranges: readonly LineHistoryRange[], lineCount
 
 export function makeLineStamps(originalLines: readonly string[], changes: readonly (LineChange | undefined)[], currentLines: readonly string[]): LineStamp[] {
   const stamps: LineStamp[] = [];
-  let originalLine: number = 1;
+  let originalLine = 1;
   for (const line of compareLines(originalLines, currentLines)) {
     if (line.kind === "add") {
       stamps.push("editing");
@@ -45,9 +45,9 @@ function getTone(time: number, sortedTimes: readonly number[]): number {
 }
 
 export function makeToneBySha(ranges: readonly LineHistoryRange[]): Map<string, number> {
-  const times: Set<number> = new Set(ranges.map(getCommitTime));
-  const sortedTimes: number[] = [...times].sort((left: number, right: number): number => left - right);
-  return new Map(ranges.map((range: LineHistoryRange): [string, number] => [range.change.sha, getTone(getCommitTime(range), sortedTimes)]));
+  const times = new Set(ranges.map(getCommitTime));
+  const sortedTimes = [...times].sort((left, right) => left - right);
+  return new Map(ranges.map((range): [string, number] => [range.change.sha, getTone(getCommitTime(range), sortedTimes)]));
 }
 
 function formatTwoDigits(value: number): string {
@@ -55,6 +55,6 @@ function formatTwoDigits(value: number): string {
 }
 
 export function formatStampDay(time: string): string {
-  const date: Date = new Date(time);
+  const date = new Date(time);
   return `${date.getFullYear()}.${formatTwoDigits(date.getMonth() + 1)}.${formatTwoDigits(date.getDate())}`;
 }

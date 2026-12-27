@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -18,7 +17,7 @@ interface SkillDocumentProps {
   readonly editPath?: string;
 }
 
-function SkillDocumentBody({ view, title, editPath }: { view: SkillDocumentView; title: string; editPath: string | undefined }): JSX.Element {
+function SkillDocumentBody({ view, title, editPath }: { view: SkillDocumentView; title: string; editPath: string | undefined }) {
   if (view.status === "pending") {
     return <QueryLoading />;
   }
@@ -38,8 +37,8 @@ function SkillDocumentBody({ view, title, editPath }: { view: SkillDocumentView;
   );
 }
 
-export function SkillDocument({ repo, readRef, path, title, description, editPath }: SkillDocumentProps): JSX.Element {
-  const view: SkillDocumentView = useSkillDocument(repo, readRef, path);
+export function SkillDocument({ repo, readRef, path, title, description, editPath }: SkillDocumentProps) {
+  const view = useSkillDocument(repo, readRef, path);
   return (
     <Section title={title} description={description}>
       <div className={styles.body}>

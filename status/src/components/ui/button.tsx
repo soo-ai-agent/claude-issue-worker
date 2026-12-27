@@ -1,5 +1,5 @@
-import { type ComponentProps, type JSX } from "react";
+import { type ComponentProps } from "react";
 
-export function Button({ type = "button", ...props }: ComponentProps<"button">): JSX.Element {
+export function Button({ type = "button", ...props }: ComponentProps<"button">) {
   return <button type={type} {...props} />;
 }

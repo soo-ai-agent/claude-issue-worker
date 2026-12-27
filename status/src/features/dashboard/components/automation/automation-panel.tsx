@@ -1,4 +1,4 @@
-import { type JSX, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
@@ -11,13 +11,13 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { ISSUES_FLOW_PATH } from "@/config/paths";
 import { DisableAutomationDialog } from "@/features/dashboard/components/automation/disable-automation-dialog";
 import { DispatchRuns } from "@/features/dashboard/components/automation/dispatch-runs";
-import { type AutomationPanelView, useAutomationPanel } from "@/features/dashboard/hooks/use-automation-panel";
+import { useAutomationPanel } from "@/features/dashboard/hooks/use-automation-panel";
 import { StatusTone } from "@/types/status-tone";
 import styles from "./automation-panel.module.css";
 
-export function AutomationPanel(): JSX.Element {
-  const view: AutomationPanelView = useAutomationPanel();
-  const [isConfirming, setIsConfirming] = useState<boolean>(false);
+export function AutomationPanel() {
+  const view = useAutomationPanel();
+  const [isConfirming, setIsConfirming] = useState(false);
   if (view.status === "pending") {
     return <QueryLoading />;
   }
@@ -25,13 +25,13 @@ export function AutomationPanel(): JSX.Element {
     return <QueryErrorNotice error={view.error} />;
   }
 
-  const isChanging: boolean = view.isEnabling || view.isDisabling;
+  const isChanging = view.isEnabling || view.isDisabling;
 
-  function openConfirm(): void {
+  function openConfirm() {
     setIsConfirming(true);
   }
 
-  function closeConfirm(): void {
+  function closeConfirm() {
     setIsConfirming(false);
   }
 
@@ -60,7 +60,7 @@ export function AutomationPanel(): JSX.Element {
       </Section>
       <DispatchRuns runs={view.dispatchRuns} />
       {isConfirming
-        ? <DisableAutomationDialog isDisabling={view.isDisabling} onConfirm={(): void => view.disable(closeConfirm)} onClose={closeConfirm} />
+        ? <DisableAutomationDialog isDisabling={view.isDisabling} onConfirm={() => view.disable(closeConfirm)} onClose={closeConfirm} />
         : null}
     </section>
   );

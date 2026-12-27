@@ -1,12 +1,11 @@
-import { type JSX, type ReactNode, type RefObject, type SyntheticEvent, useRef, useState } from "react";
+import { type ReactNode, type SyntheticEvent, useRef, useState } from "react";
 
 import { CommitListGroup } from "@/features/dashboard/components/issue/commit-list-group";
-import { type CommitListView, useCommitList } from "@/features/dashboard/hooks/use-commit-list";
-import type { CommitGroupView } from "@/features/dashboard/types/commit-group-view";
+import { useCommitList } from "@/features/dashboard/hooks/use-commit-list";
 import styles from "@/features/dashboard/components/issue/issue-commits.module.css";
 
 // issue-commits.module.css 의 미디어쿼리와 같은 폭이어야 한다
-const TWO_COLUMN_QUERY: string = "(min-width: 1181px)";
+const TWO_COLUMN_QUERY = "(min-width: 1181px)";
 
 export interface CommitListProps {
   readonly issueNumber: number;
@@ -14,12 +13,12 @@ export interface CommitListProps {
   readonly children: ReactNode;
 }
 
-export function CommitList({ issueNumber, currentSha, children }: CommitListProps): JSX.Element {
-  const view: CommitListView = useCommitList(issueNumber, currentSha);
-  const listRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
-  const [isListOpen, setIsListOpen] = useState<boolean>((): boolean => window.matchMedia(TWO_COLUMN_QUERY).matches);
+export function CommitList({ issueNumber, currentSha, children }: CommitListProps) {
+  const view = useCommitList(issueNumber, currentSha);
+  const listRef = useRef<HTMLElement>(null);
+  const [isListOpen, setIsListOpen] = useState<boolean>(() => window.matchMedia(TWO_COLUMN_QUERY).matches);
 
-  function changeListOpen(event: SyntheticEvent<HTMLDetailsElement>): void {
+  function changeListOpen(event: SyntheticEvent<HTMLDetailsElement>) {
     setIsListOpen(event.currentTarget.open);
   }
 
@@ -35,7 +34,7 @@ export function CommitList({ issueNumber, currentSha, children }: CommitListProp
             {view.currentOrder === 0 ? null : <span className={styles.now}>지금 <span className="data">{view.currentOrder}</span>번째</span>}
           </summary>
           <p className={styles.hint}>번호는 커밋한 순서예요.</p>
-          {view.groups.map((group: CommitGroupView): JSX.Element => (
+          {view.groups.map((group) => (
             <CommitListGroup key={group.label} issueNumber={issueNumber} group={group} currentSha={currentSha} listRef={listRef} />
           ))}
         </details>

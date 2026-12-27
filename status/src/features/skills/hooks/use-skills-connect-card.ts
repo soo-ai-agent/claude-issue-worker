@@ -58,7 +58,7 @@ function getConnectCheck(isOff: boolean, repositoryQuery: UseQueryResult<SkillsR
   return {
     kind: "found",
     skillCount: entriesQuery.data.length,
-    groupCount: new Set(entriesQuery.data.map((entry: SharedSkillEntry): string => entry.group)).size,
+    groupCount: new Set(entriesQuery.data.map((entry) => entry.group)).size,
   };
 }
 
@@ -95,35 +95,35 @@ function getUnsavedHint(isOff: boolean, isReadable: boolean, hasNoSkills: boolea
 }
 
 export function useSkillsConnectCard(values: Readonly<Record<string, string>>, save: UseMutationResult<void, Error, Readonly<Record<string, string>>>): SkillsConnectCardView {
-  const savedRepo: string = values.CLAUDE_SKILLS_REPO ?? "";
-  const savedRef: string = values.CLAUDE_SKILLS_REF ?? "";
-  const savedGroups: string[] = splitNames(values.CLAUDE_SKILLS_GROUPS);
-  const [repo, setRepo] = useState<string>(savedRepo);
-  const [gitRef, setGitRef] = useState<string>(savedRef);
+  const savedRepo = values.CLAUDE_SKILLS_REPO ?? "";
+  const savedRef = values.CLAUDE_SKILLS_REF ?? "";
+  const savedGroups = splitNames(values.CLAUDE_SKILLS_GROUPS);
+  const [repo, setRepo] = useState(savedRepo);
+  const [gitRef, setGitRef] = useState(savedRef);
   const [groups, setGroups] = useState<string[]>(savedGroups);
-  const [isFinding, setIsFinding] = useState<boolean>(false);
-  const findButtonRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
-  const repositoryQuery: UseQueryResult<SkillsRepository | null, Error> = useGetSkillsRepository(repo);
-  const found: SkillsRepository | null = repositoryQuery.data ?? null;
-  const entriesPlace: EntriesPlace = getEntriesPlace(repo, gitRef, found);
-  const entriesQuery: UseQueryResult<readonly SharedSkillEntry[], Error> = useGetSkillEntries(entriesPlace.repo, entriesPlace.ref);
-  const isOff: boolean = repo === "";
-  const isChanged: boolean = !isSameConnection({ repo: savedRepo, ref: savedRef, groups: savedGroups }, { repo: repo, ref: gitRef, groups: groups });
-  const isReadable: boolean = isOff || found !== null;
-  const changeHint: string | null = isChanged
+  const [isFinding, setIsFinding] = useState(false);
+  const findButtonRef = useRef<HTMLButtonElement>(null);
+  const repositoryQuery = useGetSkillsRepository(repo);
+  const found = repositoryQuery.data ?? null;
+  const entriesPlace = getEntriesPlace(repo, gitRef, found);
+  const entriesQuery = useGetSkillEntries(entriesPlace.repo, entriesPlace.ref);
+  const isOff = repo === "";
+  const isChanged = !isSameConnection({ repo: savedRepo, ref: savedRef, groups: savedGroups }, { repo: repo, ref: gitRef, groups: groups });
+  const isReadable = isOff || found !== null;
+  const changeHint = isChanged
     ? getUnsavedHint(isOff, isReadable, entriesQuery.data?.length === 0)
     : getSavedHint(save.isSuccess, savedRepo);
 
-  function toggleFinder(): void {
+  function toggleFinder() {
     setIsFinding(!isFinding);
   }
 
-  function closeFinder(): void {
+  function closeFinder() {
     setIsFinding(false);
     findButtonRef.current?.focus();
   }
 
-  function pick(picked: string): void {
+  function pick(picked: string) {
     if (picked !== repo) {
       setGitRef(picked === savedRepo ? savedRef : "");
       setGroups(picked === savedRepo ? savedGroups : []);
@@ -132,11 +132,11 @@ export function useSkillsConnectCard(values: Readonly<Record<string, string>>, s
     closeFinder();
   }
 
-  function submit(): void {
+  function submit() {
     save.mutate(makeConnectionSettings(repo, gitRef, groups));
   }
 
-  function saveCreated(): void {
+  function saveCreated() {
     save.mutate(makeConnectionSettings(repo, "", []));
   }
 

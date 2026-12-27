@@ -11,12 +11,11 @@ import { EVAL_BRANCH } from "@/features/eval/utils/workflow";
 import { api } from "@/lib/api-client";
 import { ApiError } from "@/lib/api-error";
 import { getContentsPath, fetchFolder } from "@/lib/github/contents";
-import type { ContentEntry } from "@/types/github/content-entry";
 import type { Repository } from "@/types/github/repository";
 
-export async function runEval(workflow: string): Promise<void> {
-  const repository: Repository = await api.get<Repository>("");
-  await api.trigger<{ ref: string }>(`/actions/workflows/${encodeURIComponent(workflow)}/dispatches`, { ref: repository.default_branch });
+export async function runEval(workflow: string) {
+  const repository = await api.get<Repository>("");
+  await api.trigger(`/actions/workflows/${encodeURIComponent(workflow)}/dispatches`, { ref: repository.default_branch });
 }
 
 // 1MB 를 넘는 파일은 JSON 응답의 content 가 비어 있어 원문(raw)으로 받는다
@@ -31,8 +30,8 @@ async function fetchEvalFile(path: string): Promise<string | null> {
   }
 }
 
-const DEFAULT_MARGIN: number = 0.1;
-const PULL_FILE: RegExp = /^(\d+)\.json$/;
+const DEFAULT_MARGIN = 0.1;
+const PULL_FILE = /^(\d+)\.json$/;
 
 type RawPoint = Partial<EvalPoint> & Pick<EvalPoint, "sha" | "at" | "model" | "judgeModel" | "runs" | "costUsd" | "overall" | "criteria">;
 type RawCase = Partial<EvalCase> & Pick<EvalCase, "name" | "score" | "criteria" | "failures">;
@@ -73,27 +72,27 @@ function makeEvalSummary(raw: RawSummary): EvalSummary {
 }
 
 async function fetchEvalSkills(): Promise<readonly string[]> {
-  const entries: readonly ContentEntry[] = await fetchFolder("results", EVAL_BRANCH);
-  return entries.filter((entry: ContentEntry): boolean => entry.type === "dir").map((entry: ContentEntry): string => entry.name);
+  const entries = await fetchFolder("results", EVAL_BRANCH);
+  return entries.filter((entry) => entry.type === "dir").map((entry) => entry.name);
 }
 
 async function fetchEvalHistory(skill: string): Promise<readonly EvalPoint[]> {
-  const text: string | null = await fetchEvalFile(`results/${skill}/history.json`);
+  const text = await fetchEvalFile(`results/${skill}/history.json`);
   return text === null ? [] : removeRepeatedCommits((JSON.parse(text) as RawPoint[]).map(makeEvalPoint));
 }
 
 async function fetchEvalResult(skill: string, source: EvalSource): Promise<EvalSummary | null> {
-  const text: string | null = await fetchEvalFile(getResultPath(skill, source));
+  const text = await fetchEvalFile(getResultPath(skill, source));
   return text === null ? null : makeEvalSummary(JSON.parse(text));
 }
 
 async function fetchEvalPulls(skill: string): Promise<readonly number[]> {
-  const entries: readonly ContentEntry[] = await fetchFolder(`results/${skill}/pr`, EVAL_BRANCH);
+  const entries = await fetchFolder(`results/${skill}/pr`, EVAL_BRANCH);
   return entries
-    .map((entry: ContentEntry): string | undefined => PULL_FILE.exec(entry.name)?.[1])
-    .filter((number: string | undefined): number is string => number !== undefined)
+    .map((entry) => PULL_FILE.exec(entry.name)?.[1])
+    .filter((number) => number !== undefined)
     .map(Number)
-    .sort((left: number, right: number): number => right - left);
+    .sort((left, right) => right - left);
 }
 
 export async function fetchEvalFailures(skill: string): Promise<string> {
@@ -107,20 +106,20 @@ export function evalSkillsOptions() {
 export function evalHistoryOptions(skill: string) {
   return queryOptions({
     queryKey: ["eval-history", skill],
-    queryFn: (): Promise<readonly EvalPoint[]> => fetchEvalHistory(skill),
+    queryFn: () => fetchEvalHistory(skill),
   });
 }
 
 export function evalPullsOptions(skill: string) {
   return queryOptions({
     queryKey: ["eval-pulls", skill],
-    queryFn: (): Promise<readonly number[]> => fetchEvalPulls(skill),
+    queryFn: () => fetchEvalPulls(skill),
   });
 }
 
 export function evalResultOptions(skill: string, source: EvalSource | null) {
   return queryOptions({
     queryKey: source === null ? ["eval-none"] : ["eval-result", skill, getSourceParam(source)],
-    queryFn: source === null ? skipToken : (): Promise<EvalSummary | null> => fetchEvalResult(skill, source),
+    queryFn: source === null ? skipToken : () => fetchEvalResult(skill, source),
   });
 }

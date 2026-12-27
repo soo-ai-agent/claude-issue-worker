@@ -1,11 +1,11 @@
-import { type QueryClient, type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
+import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { type McpServers, mcpServersOptions, saveMcpServers } from "@/lib/github/setup";
 
 export function useChangeMcpServers(): UseMutationResult<void, Error, McpServers> {
-  const queryClient: QueryClient = useQueryClient();
+  const queryClient = useQueryClient();
 
-  function reloadServers(): Promise<void> {
+  function reloadServers() {
     return queryClient.invalidateQueries({ queryKey: mcpServersOptions().queryKey });
   }
 

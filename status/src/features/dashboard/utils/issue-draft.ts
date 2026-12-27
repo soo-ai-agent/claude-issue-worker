@@ -5,11 +5,11 @@ export interface IssueDraft {
   readonly body: string;
 }
 
-const DRAFT_BLOCK: RegExp = /<issue>\s*#\s+(.+)\n([\s\S]*?)<\/issue>/g;
+const DRAFT_BLOCK = /<issue>\s*#\s+(.+)\n([\s\S]*?)<\/issue>/g;
 
 export function findDraftInReply(reply: string): IssueDraft | null {
   const matches: RegExpMatchArray[] = [...reply.matchAll(DRAFT_BLOCK)];
-  const last: RegExpMatchArray | undefined = matches.at(-1);
+  const last = matches.at(-1);
   if (last === undefined) {
     return null;
   }
@@ -20,7 +20,7 @@ export function removeDraftFromReply(reply: string): string {
   return reply.replace(DRAFT_BLOCK, "").replace(/\n{3,}/g, "\n\n").trim();
 }
 
-const CURRENT_DRAFT_START: string = "\n\n<current-issue>";
+const CURRENT_DRAFT_START = "\n\n<current-issue>";
 
 export function addCurrentDraft(message: string, draft: IssueDraft): string {
   if (draft.title.trim() === "" && draft.body.trim() === "") {
@@ -41,7 +41,7 @@ export interface ReceivedDraft {
 
 export function findLastDraft(turns: readonly Turn[]): ReceivedDraft | null {
   for (const turn of turns.toReversed()) {
-    const draft: IssueDraft | null = findDraftInReply(turn.reply);
+    const draft = findDraftInReply(turn.reply);
     if (draft !== null) {
       return { draft: draft, runId: turn.run, receivedAt: turn.at };
     }

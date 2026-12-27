@@ -1,12 +1,10 @@
-import type { JSX } from "react";
-
-import { type CommandStep, type PathMeaning, readCommandSteps, readPathMeanings } from "@/features/tests/utils/setting-meaning";
+import { readCommandSteps, readPathMeanings } from "@/features/tests/utils/setting-meaning";
 import styles from "./tester-settings-meaning.module.css";
 
-export function TesterSettingsMeaning({ values }: { readonly values: Readonly<Record<string, string | undefined>> }): JSX.Element {
-  const command: string = values.CLAUDE_TEST_COMMAND ?? "";
-  const paths: string = values.CLAUDE_TEST_PATHS ?? "";
-  const captures: string = values.CLAUDE_TEST_CAPTURE_DIR ?? "";
+export function TesterSettingsMeaning({ values }: { readonly values: Readonly<Record<string, string | undefined>> }) {
+  const command = values.CLAUDE_TEST_COMMAND ?? "";
+  const paths = values.CLAUDE_TEST_PATHS ?? "";
+  const captures = values.CLAUDE_TEST_CAPTURE_DIR ?? "";
   return (
     <dl className={styles.meaning}>
       <div>
@@ -18,7 +16,7 @@ export function TesterSettingsMeaning({ values }: { readonly values: Readonly<Re
               <>
                 <p>아래 순서로 돌려요. 모두 오류 없이 끝나야 통과예요.</p>
                 <ol>
-                  {readCommandSteps(command).map((step: CommandStep, index: number): JSX.Element => (
+                  {readCommandSteps(command).map((step, index) => (
                     <li key={`${index}-${step.part}`}>
                       {step.meaning ?? "직접 적은 명령을 돌려요"} <code className="data">{step.part}</code>
                     </li>
@@ -35,7 +33,7 @@ export function TesterSettingsMeaning({ values }: { readonly values: Readonly<Re
             ? <span className={styles.warn}>정해지지 않았어요. 테스터가 일하지 않고 멈춰요.</span>
             : (
               <ul>
-                {readPathMeanings(paths).map(({ pattern, meaning }: PathMeaning): JSX.Element => (
+                {readPathMeanings(paths).map(({ pattern, meaning }) => (
                   <li key={pattern}>{meaning} <code className="data">{pattern}</code></li>
                 ))}
               </ul>

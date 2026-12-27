@@ -1,11 +1,9 @@
-import type { JSX } from "react";
-
 import { useObjectUrl } from "@/features/tests/hooks/use-object-url";
 import type { Capture } from "@/features/tests/types/capture";
 import styles from "./tests.module.css";
 
-export function CaptureFile({ capture }: { readonly capture: Capture }): JSX.Element {
-  const url: string | null = useObjectUrl(capture.loaded?.blob ?? null);
+export function CaptureFile({ capture }: { readonly capture: Capture }) {
+  const url = useObjectUrl(capture.loaded?.blob ?? null);
   return (
     <li>
       <span className="data">{capture.name}</span>

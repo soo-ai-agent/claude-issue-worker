@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import type { SentRequest } from "@/features/editor/types/sent-request";
@@ -7,7 +6,7 @@ import { getRangeLabel } from "@/utils/line-range";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./files.module.css";
 
-export function SentRequests({branch, requests}: { branch: string | null; requests: readonly SentRequest[] }): JSX.Element {
+export function SentRequests({branch, requests}: { branch: string | null; requests: readonly SentRequest[] }) {
   if (requests.length === 0) {
     return <></>;
   }
@@ -15,7 +14,7 @@ export function SentRequests({branch, requests}: { branch: string | null; reques
     <section className={styles.requests} aria-labelledby="sent-requests-title">
       <h3 id="sent-requests-title">보낸 수정 요청 <span className="data">{requests.length}</span>개</h3>
       <ul>
-        {requests.map((request: SentRequest): JSX.Element => (
+        {requests.map((request) => (
           <li key={request.url}>
             <Link className={styles.request} to={getCodePath(branch, request.path, request.range)} state={{ jump: true }}>
               <span className={styles.where}>

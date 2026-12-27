@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { getDaysLeftText, countDaysUntil, getDueDayText, getFullTimeText, getShortTimeText } from "./time";
 
-const NOW: Date = new Date(2026, 11, 19, 16, 30);
+const NOW = new Date(2026, 11, 19, 16, 30);
 
 function localIso(year: number, month: number, day: number, hour: number, minute: number): string {
   return new Date(year, month - 1, day, hour, minute).toISOString();

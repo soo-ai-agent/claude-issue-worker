@@ -1,15 +1,12 @@
 import { useState } from "react";
-
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
-import { type ChangeSharedSkill, useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
+import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
 import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
-import type { ConnectedSkillsView } from "@/features/skills/types/connected-skills-view";
 import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
 import type { SkillPullState } from "@/features/skills/types/skill-pull-state";
 import { checkNewSkillName } from "@/features/skills/utils/shared-skills";
 import { makeCreateChange } from "@/features/skills/utils/skill-settings";
 
-const DEFAULT_GROUP: string = "common";
+const DEFAULT_GROUP = "common";
 
 export interface SharedSkillCreateFormData {
   readonly status: "success";
@@ -31,11 +28,11 @@ export type SharedSkillCreateFormView =
   | SharedSkillCreateFormData;
 
 export function useSharedSkillCreateForm(): SharedSkillCreateFormView {
-  const skills: ConnectedSkillsView = useConnectedSkills();
-  const changing: ChangeSharedSkill = useChangeSharedSkill();
+  const skills = useConnectedSkills();
+  const changing = useChangeSharedSkill();
   const [pickedGroup, setPickedGroup] = useState<string | null>(null);
-  const [name, setName] = useState<string>("");
-  const [description, setDescription] = useState<string>("");
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
 
   if (skills.status !== "success") {
@@ -44,13 +41,13 @@ export function useSharedSkillCreateForm(): SharedSkillCreateFormView {
   if (!skills.connected.canWrite) {
     return { status: "readonly" };
   }
-  const names: string[] = skills.connected.skills.map((skill: SharedSkill): string => skill.name);
-  const found: readonly string[] = [...new Set(skills.connected.skills.map((skill: SharedSkill): string => skill.group))];
+  const names = skills.connected.skills.map((skill) => skill.name);
+  const found: readonly string[] = [...new Set(skills.connected.skills.map((skill) => skill.group))];
   const groups: readonly string[] = found.length === 0 ? [DEFAULT_GROUP] : found;
-  const group: string = pickedGroup ?? groups[0];
+  const group = pickedGroup ?? groups[0];
 
-  const submit: () => void = (): void => {
-    const nameProblem: string | null = checkNewSkillName(name, names);
+  const submit: () => void = () => {
+    const nameProblem = checkNewSkillName(name, names);
     setProblem(nameProblem);
     if (nameProblem === null) {
       changing.openPull(makeCreateChange(skills.connected.repo, group, name, description.trim()));

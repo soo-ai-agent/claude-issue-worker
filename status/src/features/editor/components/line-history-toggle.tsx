@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { Button } from "@/components/ui/button";
 import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
 import type { LineHistoryView } from "@/features/editor/types/line-history-view";
@@ -16,7 +14,7 @@ function getStatusText(ranges: readonly LineHistoryRange[] | undefined): string 
   return "줄 번호 왼쪽이 마지막으로 고친 날짜예요. 짙을수록 최근이고, 날짜를 누르면 아래에 자세히 나와요.";
 }
 
-export function LineHistoryToggle({history}: { history: LineHistoryView }): JSX.Element {
+export function LineHistoryToggle({history}: { history: LineHistoryView }) {
   return (
     <div className={styles.history}>
       <label>

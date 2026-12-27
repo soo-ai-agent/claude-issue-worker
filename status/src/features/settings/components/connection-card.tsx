@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -10,7 +9,7 @@ import { type ConnectionCardView, useConnectionCard } from "@/features/settings/
 import { StatusTone } from "@/types/status-tone";
 import styles from "./settings.module.css";
 
-function getConnectionBadge(view: ConnectionCardView): JSX.Element {
+function getConnectionBadge(view: ConnectionCardView) {
   switch (view.status) {
     case "checking":
       return <StatusBadge tone={StatusTone.WAITING} label="확인 중" />;
@@ -21,8 +20,8 @@ function getConnectionBadge(view: ConnectionCardView): JSX.Element {
   }
 }
 
-export function ConnectionCard(): JSX.Element {
-  const view: ConnectionCardView = useConnectionCard();
+export function ConnectionCard() {
+  const view = useConnectionCard();
   return (
     <Section title="연결 확인">
       <ul className={styles.checks}>

@@ -3,12 +3,12 @@ import type { LogLine } from "@/features/logs/types/log-line";
 import type { LogTarget } from "@/features/logs/types/log-target";
 import type { LogFile } from "@/types/log-file";
 
-const HEADER_START: string = "# claude-log ";
-const DID_START: string = " did=";
-const ANSI_PATTERN: RegExp = /\x1b\[[0-9;?]*[A-Za-z]/g;
+const HEADER_START = "# claude-log ";
+const DID_START = " did=";
+const ANSI_PATTERN = /\x1b\[[0-9;?]*[A-Za-z]/g;
 // ponytail: 낱말로 고르는 어림 규칙이라 오류가 아닌 줄도 오류로 셀 수 있다
-const ERROR_PATTERN: RegExp = /⚠|❌|(?<!\b0개?\s?)실패(?!\s*:?\s*0\b|\s*원인|[가는도]?\s*없)|(?<!\b0 )error|\bfatal\b/i;
-const TABLE_RULE_PATTERN: RegExp = /^\|(\s*:?-{3,}:?\s*\|)+\s*$/;
+const ERROR_PATTERN = /⚠|❌|(?<!\b0개?\s?)실패(?!\s*:?\s*0\b|\s*원인|[가는도]?\s*없)|(?<!\b0 )error|\bfatal\b/i;
+const TABLE_RULE_PATTERN = /^\|(\s*:?-{3,}:?\s*\|)+\s*$/;
 
 export interface RunKey {
   readonly runId: number;
@@ -16,14 +16,14 @@ export interface RunKey {
 }
 
 export function parseRunKey(value: string): RunKey | null {
-  const match: RegExpExecArray | null = /^(\d+)-(\d+)$/.exec(value);
+  const match = /^(\d+)-(\d+)$/.exec(value);
   return match === null ? null : { runId: Number(match[1]), attempt: Number(match[2]) };
 }
 
 export function makeLatestLogMap(files: readonly LogFile[]): Map<number, LogFile> {
-  const latestLogs: Map<number, LogFile> = new Map();
+  const latestLogs = new Map<number, LogFile>();
   for (const file of files) {
-    const old: LogFile | undefined = latestLogs.get(file.runId);
+    const old = latestLogs.get(file.runId);
     if (old === undefined || old.attempt < file.attempt) {
       latestLogs.set(file.runId, file);
     }
@@ -38,24 +38,24 @@ export interface ParsedLog {
 
 // git 과 npm 은 \r 로 같은 줄을 덮어쓰므로 터미널처럼 마지막 글만 남긴다
 function removeOverwrittenText(line: string): string {
-  const trimmed: string = line.replace(/\r+$/, "");
+  const trimmed = line.replace(/\r+$/, "");
   return trimmed.slice(trimmed.lastIndexOf("\r") + 1);
 }
 
 function readHeaderFields(text: string): Record<string, string> {
   return Object.fromEntries(
     text.split(" ")
-      .map((part: string): string[] => [part.slice(0, part.indexOf("=")), part.slice(part.indexOf("=") + 1)])
-      .filter(([key]: string[]): boolean => key !== ""),
+      .map((part): string[] => [part.slice(0, part.indexOf("=")), part.slice(part.indexOf("=") + 1)])
+      .filter(([key]) => key !== ""),
   );
 }
 
 function parseHeaderLine(line: string): LogHeader {
   // 엔진이 쓰는 did 문장에는 빈칸이 있어 머리말 맨 끝에 온다
-  const didIndex: number = line.indexOf(DID_START);
-  const fieldText: string = didIndex === -1 ? line : line.slice(0, didIndex);
-  const doneText: string = didIndex === -1 ? "" : line.slice(didIndex + DID_START.length).trim();
-  const fields: Record<string, string> = readHeaderFields(fieldText.slice(HEADER_START.length));
+  const didIndex = line.indexOf(DID_START);
+  const fieldText = didIndex === -1 ? line : line.slice(0, didIndex);
+  const doneText = didIndex === -1 ? "" : line.slice(didIndex + DID_START.length).trim();
+  const fields = readHeaderFields(fieldText.slice(HEADER_START.length));
   return {
     role: fields.role ?? "",
     runId: Number(fields.run ?? 0),
@@ -70,7 +70,7 @@ function parseHeaderLine(line: string): LogHeader {
 }
 
 export function parseLog(text: string): ParsedLog {
-  const lines: string[] = text.replace(ANSI_PATTERN, "").replace(/\n$/, "").split("\n").map(removeOverwrittenText);
+  const lines = text.replace(ANSI_PATTERN, "").replace(/\n$/, "").split("\n").map(removeOverwrittenText);
   if (!lines[0].startsWith(HEADER_START)) {
     return { header: null, lines: lines };
   }
@@ -87,20 +87,20 @@ export function isErrorLine(line: string): boolean {
 }
 
 export function makeLogLines(lines: readonly string[]): LogLine[] {
-  return lines.map((text: string, index: number): LogLine => {
-    const isTableHead: boolean = text.startsWith("|") && TABLE_RULE_PATTERN.test(lines[index + 1] ?? "");
+  return lines.map((text, index): LogLine => {
+    const isTableHead = text.startsWith("|") && TABLE_RULE_PATTERN.test(lines[index + 1] ?? "");
     return { number: index + 1, text: text, isError: isErrorLine(text) && !isTableHead };
   });
 }
 
 export function filterLines(lines: readonly LogLine[], query: string, errorsOnly: boolean): LogLine[] {
-  const searchText: string = query.trim().toLowerCase();
-  return lines.filter((line: LogLine): boolean =>
+  const searchText = query.trim().toLowerCase();
+  return lines.filter((line) =>
     (!errorsOnly || line.isError) && (searchText === "" || line.text.toLowerCase().includes(searchText)));
 }
 
 export function parseTarget(value: string | null): LogTarget | null {
-  const match: RegExpExecArray | null = value === null ? null : /(issue|pr) ?#(\d+)\s*$/i.exec(value);
+  const match = value === null ? null : /(issue|pr) ?#(\d+)\s*$/i.exec(value);
   if (match === null) {
     return null;
   }
@@ -112,8 +112,8 @@ export function readRunId(text: string | null): number | null {
     return null;
   }
   // 「바뀐 코드」 아래는 저장소의 글이라 다른 실행 주소가 섞일 수 있어 읽지 않는다
-  const ownText: string = text.split("\n## 바뀐 코드\n")[0];
-  const match: RegExpExecArray | null = /claude-run:(\d+)/.exec(ownText) ?? /\/actions\/runs\/(\d+)/.exec(ownText);
+  const ownText = text.split("\n## 바뀐 코드\n")[0];
+  const match = /claude-run:(\d+)/.exec(ownText) ?? /\/actions\/runs\/(\d+)/.exec(ownText);
   return match === null ? null : Number(match[1]);
 }
 
@@ -125,11 +125,11 @@ export function makeSizeText(bytes: number): string {
 }
 
 export function makeSpentTimeText(started: string, finished: string): string {
-  const seconds: number = Math.max(0, Math.round((Date.parse(finished) - Date.parse(started)) / 1000));
-  const minutes: number = Math.floor(seconds / 60);
+  const seconds = Math.max(0, Math.round((Date.parse(finished) - Date.parse(started)) / 1000));
+  const minutes = Math.floor(seconds / 60);
   return minutes === 0 ? `${seconds}초` : `${minutes}분 ${seconds % 60}초`;
 }
 
 export function countErrorLines(lines: readonly LogLine[]): number {
-  return lines.filter((line: LogLine): boolean => line.isError).length;
+  return lines.filter((line) => line.isError).length;
 }

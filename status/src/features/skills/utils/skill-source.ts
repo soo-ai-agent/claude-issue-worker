@@ -5,34 +5,34 @@ import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
 import type { VersionChoice } from "@/features/skills/types/version-choice";
 import { VersionKind } from "@/features/skills/types/version-kind";
 
-const PAGE_SIZE: number = 100;
-const COMMIT_PATTERN: RegExp = /^[0-9a-f]{40}$/;
-const GITHUB_URL_PATTERN: RegExp = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#]+\/[^/?#]+)/i;
+const PAGE_SIZE = 100;
+const COMMIT_PATTERN = /^[0-9a-f]{40}$/;
+const GITHUB_URL_PATTERN = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#]+\/[^/?#]+)/i;
 
 export function sortCandidates(candidates: readonly RepoCandidate[], connected: string): RankedCandidate[] {
-  const seen: Set<string> = new Set();
+  const seen = new Set<string>();
   const ranked: RankedCandidate[] = [];
   for (const candidate of candidates) {
-    const key: string = candidate.fullName.toLowerCase();
+    const key = candidate.fullName.toLowerCase();
     if (seen.has(key)) {
       continue;
     }
     seen.add(key);
-    const isConnected: boolean = key === connected.toLowerCase();
-    const repoName: string = key.slice(key.indexOf("/") + 1);
+    const isConnected = key === connected.toLowerCase();
+    const repoName = key.slice(key.indexOf("/") + 1);
     ranked.push({ ...candidate, isConnected: isConnected, isLikelySkillRepo: isConnected || repoName.includes("skill") });
   }
   return [
-    ...ranked.filter((candidate: RankedCandidate): boolean => candidate.isConnected),
-    ...ranked.filter((candidate: RankedCandidate): boolean => candidate.isLikelySkillRepo && !candidate.isConnected),
-    ...ranked.filter((candidate: RankedCandidate): boolean => !candidate.isLikelySkillRepo),
+    ...ranked.filter((candidate) => candidate.isConnected),
+    ...ranked.filter((candidate) => candidate.isLikelySkillRepo && !candidate.isConnected),
+    ...ranked.filter((candidate) => !candidate.isLikelySkillRepo),
   ];
 }
 
 export function readRepoName(input: string): string {
-  const text: string = input.trim();
-  const url: RegExpExecArray | null = GITHUB_URL_PATTERN.exec(text);
-  const name: string = url === null ? text.replace(/\/+$/, "") : url[1];
+  const text = input.trim();
+  const url = GITHUB_URL_PATTERN.exec(text);
+  const name = url === null ? text.replace(/\/+$/, "") : url[1];
   return name.replace(/\.git$/i, "");
 }
 
@@ -58,13 +58,13 @@ export function shouldSearchMore(receivedCount: number, matchedCount: number): b
 }
 
 export function filterCandidates<T extends RepoCandidate>(candidates: readonly T[], term: string): T[] {
-  const needle: string = term.trim().toLowerCase();
-  return candidates.filter((candidate: T): boolean => candidate.fullName.toLowerCase().includes(needle));
+  const needle = term.trim().toLowerCase();
+  return candidates.filter((candidate) => candidate.fullName.toLowerCase().includes(needle));
 }
 
 // user: 같은 검색 조건을 끼워 넣지 못하게 저장소 이름에 쓰는 글자만 남긴다
 export function cleanSearchTerm(term: string): string {
-  const cleaned: string = term.replace(/[^A-Za-z0-9_.-]/g, "");
+  const cleaned = term.replace(/[^A-Za-z0-9_.-]/g, "");
   return cleaned.length < 2 ? "" : cleaned;
 }
 
@@ -88,10 +88,10 @@ export function makeVersionChoices(input: {
   readonly keep: readonly string[];
 }): VersionChoice[] {
   const isOtherVersion = (name: string): boolean => name !== "" && name !== input.defaultBranch && checkSkillsRef(name) === null;
-  const branches: string[] = [...new Set(input.branches)].filter(isOtherVersion);
-  const tags: string[] = [...new Set(input.tags)].filter((name: string): boolean => isOtherVersion(name) && !branches.includes(name));
-  const kept: VersionChoice[] = [...new Set(input.keep)].flatMap((value: string): VersionChoice[] => {
-    const kind: VersionKind = getVersionKind(value, input.defaultBranch, branches, tags);
+  const branches = [...new Set(input.branches)].filter(isOtherVersion);
+  const tags = [...new Set(input.tags)].filter((name) => isOtherVersion(name) && !branches.includes(name));
+  const kept = [...new Set(input.keep)].flatMap((value): VersionChoice[] => {
+    const kind = getVersionKind(value, input.defaultBranch, branches, tags);
     if (kind !== VersionKind.COMMIT && kind !== VersionKind.CUSTOM) {
       return [];
     }
@@ -100,7 +100,7 @@ export function makeVersionChoices(input: {
   return [
     { kind: VersionKind.DEFAULT, value: "", name: input.defaultBranch },
     ...kept,
-    ...branches.map((name: string): VersionChoice => ({ kind: VersionKind.BRANCH, value: name, name: name })),
-    ...tags.map((name: string): VersionChoice => ({ kind: VersionKind.TAG, value: name, name: name })),
+    ...branches.map((name): VersionChoice => ({ kind: VersionKind.BRANCH, value: name, name: name })),
+    ...tags.map((name): VersionChoice => ({ kind: VersionKind.TAG, value: name, name: name })),
   ];
 }

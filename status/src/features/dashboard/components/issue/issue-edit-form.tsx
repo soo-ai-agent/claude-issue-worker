@@ -1,4 +1,4 @@
-import type { ChangeEvent, JSX } from "react";
+import type { ChangeEvent } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -7,18 +7,17 @@ import { MarkdownEditor } from "@/components/ui/markdown";
 import { Section } from "@/components/ui/section";
 import { EngineLabel } from "@/config/engine";
 import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
-import { type IssueEditForm as IssueEditFormValue, useIssueEditForm } from "@/features/dashboard/hooks/use-issue-edit-form";
+import { useIssueEditForm } from "@/features/dashboard/hooks/use-issue-edit-form";
 import type { Issue } from "@/types/github/issue";
-import type { Label } from "@/types/github/label";
 import styles from "@/components/ui/form.module.css";
 import noteStyles from "./issue-edit.module.css";
 
-export function IssueEditForm({ issue }: { readonly issue: Issue }): JSX.Element {
-  const form: IssueEditFormValue = useIssueEditForm(issue);
-  const isClosed: boolean = issue.state === "closed";
-  const isSentToClaude: boolean = issue.labels.some((label: Label): boolean => label.name === EngineLabel.SENT);
+export function IssueEditForm({ issue }: { readonly issue: Issue }) {
+  const form = useIssueEditForm(issue);
+  const isClosed = issue.state === "closed";
+  const isSentToClaude = issue.labels.some((label) => label.name === EngineLabel.SENT);
 
-  function handleTitleChange(event: ChangeEvent<HTMLInputElement>): void {
+  function handleTitleChange(event: ChangeEvent<HTMLInputElement>) {
     form.changeTitle(event.target.value);
   }
 

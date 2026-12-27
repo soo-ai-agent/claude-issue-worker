@@ -1,14 +1,11 @@
-import type { JSX } from "react";
-
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { RelayRound } from "@/features/dashboard/components/issue/relay-round";
-import { type IssueRelayView, useIssueRelay } from "@/features/dashboard/hooks/use-issue-relay";
+import { useIssueRelay } from "@/features/dashboard/hooks/use-issue-relay";
 import type { LogFinder } from "@/features/dashboard/types/log-finder";
-import type { RelayRoundView } from "@/features/dashboard/types/relay-round-view";
 
-export function IssueRelay({ issueNumber, logFinder }: { readonly issueNumber: number; readonly logFinder: LogFinder }): JSX.Element {
-  const view: IssueRelayView = useIssueRelay(issueNumber, logFinder);
+export function IssueRelay({ issueNumber, logFinder }: { readonly issueNumber: number; readonly logFinder: LogFinder }) {
+  const view = useIssueRelay(issueNumber, logFinder);
   if (view.status === "pending") {
     return <></>;
   }
@@ -22,7 +19,7 @@ export function IssueRelay({ issueNumber, logFinder }: { readonly issueNumber: n
           />
         )
         : null}
-      {view.rounds.map((round: RelayRoundView): JSX.Element => <RelayRound key={round.round} round={round} />)}
+      {view.rounds.map((round) => <RelayRound key={round.round} round={round} />)}
     </Section>
   );
 }

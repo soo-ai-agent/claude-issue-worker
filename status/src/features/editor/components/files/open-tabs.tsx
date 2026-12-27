@@ -1,4 +1,4 @@
-import { type JSX, type RefObject, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { OpenTab } from "@/features/editor/components/files/open-tab";
 import styles from "./files.module.css";
@@ -11,19 +11,19 @@ interface OpenTabsProps {
   readonly onClose: (path: string) => void;
 }
 
-export function OpenTabs({paths, selectedPath, editedPaths, onSelect, onClose}: OpenTabsProps): JSX.Element {
-  const navRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
-  const currentRef: RefObject<HTMLLIElement | null> = useRef<HTMLLIElement>(null);
-  const closedIndexRef: RefObject<number | null> = useRef<number | null>(null);
-  const buttonsRef: RefObject<Map<string, HTMLButtonElement>> = useRef<Map<string, HTMLButtonElement>>(new Map());
+export function OpenTabs({paths, selectedPath, editedPaths, onSelect, onClose}: OpenTabsProps) {
+  const navRef = useRef<HTMLElement>(null);
+  const currentRef = useRef<HTMLLIElement>(null);
+  const closedIndexRef = useRef<number | null>(null);
+  const buttonsRef = useRef<Map<string, HTMLButtonElement>>(new Map());
 
-  useEffect((): void => {
-    const nav: HTMLElement | null = navRef.current;
+  useEffect(() => {
+    const nav = navRef.current;
     if (nav === null || currentRef.current === null) {
       return;
     }
-    const box: DOMRect = nav.getBoundingClientRect();
-    const item: DOMRect = currentRef.current.getBoundingClientRect();
+    const box = nav.getBoundingClientRect();
+    const item = currentRef.current.getBoundingClientRect();
     if (item.left < box.left) {
       nav.scrollLeft += item.left - box.left;
     } else if (item.right > box.right) {
@@ -31,21 +31,21 @@ export function OpenTabs({paths, selectedPath, editedPaths, onSelect, onClose}: 
     }
   }, [selectedPath]);
 
-  useEffect((): void => {
+  useEffect(() => {
     if (closedIndexRef.current === null) {
       return;
     }
-    const nextPath: string | undefined = paths[Math.min(closedIndexRef.current, paths.length - 1)];
+    const nextPath = paths[Math.min(closedIndexRef.current, paths.length - 1)];
     buttonsRef.current.get(nextPath ?? "")?.focus();
     closedIndexRef.current = null;
   }, [paths.length]);
 
-  function closeAt(path: string, index: number): void {
+  function closeAt(path: string, index: number) {
     closedIndexRef.current = index;
     onClose(path);
   }
 
-  function keepButton(path: string, button: HTMLButtonElement | null): void {
+  function keepButton(path: string, button: HTMLButtonElement | null) {
     if (button === null) {
       buttonsRef.current.delete(path);
     } else {
@@ -56,7 +56,7 @@ export function OpenTabs({paths, selectedPath, editedPaths, onSelect, onClose}: 
   return (
     <nav ref={navRef} className={styles.tabs} aria-label="열어 둔 파일">
       <ul>
-        {paths.map((path: string, index: number): JSX.Element => (
+        {paths.map((path, index) => (
           <OpenTab
             key={path}
             path={path}
@@ -64,9 +64,9 @@ export function OpenTabs({paths, selectedPath, editedPaths, onSelect, onClose}: 
             isEdited={editedPaths.has(path)}
             canClose={!editedPaths.has(path) && paths.length > 1}
             itemRef={path === selectedPath ? currentRef : null}
-            buttonRef={(button: HTMLButtonElement | null): void => keepButton(path, button)}
-            onSelect={(): void => onSelect(path)}
-            onClose={(): void => closeAt(path, index)}
+            buttonRef={(button) => keepButton(path, button)}
+            onSelect={() => onSelect(path)}
+            onClose={() => closeAt(path, index)}
           />
         ))}
       </ul>

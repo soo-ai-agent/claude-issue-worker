@@ -1,4 +1,4 @@
-import type { JSX, Ref } from "react";
+import type { Ref } from "react";
 
 import { Button } from "@/components/ui/button";
 import styles from "./files.module.css";
@@ -14,7 +14,7 @@ interface OpenTabProps {
   readonly onClose: () => void;
 }
 
-export function OpenTab({path, isSelected, isEdited, canClose, itemRef, buttonRef, onSelect, onClose}: OpenTabProps): JSX.Element {
+export function OpenTab({path, isSelected, isEdited, canClose, itemRef, buttonRef, onSelect, onClose}: OpenTabProps) {
   return (
     <li ref={itemRef} data-current={isSelected ? "" : undefined}>
       <Button ref={buttonRef} className={styles.tab} title={path} aria-current={isSelected ? "true" : undefined} onClick={onSelect}>

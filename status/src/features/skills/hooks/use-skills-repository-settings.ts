@@ -3,7 +3,6 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import type { SkillsRepository } from "@/features/skills/types/skills-repository";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import type { SkillsConnection } from "@/features/skills/types/skills-connection";
 
 export interface SkillsRepositorySettingsView {
   readonly values: Readonly<Record<string, string>>;
@@ -15,9 +14,9 @@ export interface SkillsRepositorySettingsView {
 }
 
 export function useSkillsRepositorySettings(): SkillsRepositorySettingsView {
-  const connection: SkillsConnection = useSkillsConnection();
+  const connection = useSkillsConnection();
   const { repo, pinnedRef, groups, repository } = connection.source;
-  const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
+  const save = useChangeSettings();
   return {
     values: connection.settings.status === "success" ? connection.settings.data : {},
     connectionKey: `${repo}@${pinnedRef}#${groups.join(",")}`,

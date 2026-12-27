@@ -1,24 +1,24 @@
-import { type ChangeEvent, type ClipboardEvent, type FormEvent, type JSX, useState } from "react";
+import { type ClipboardEvent, type FormEvent, useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { TokenSteps } from "@/features/token/components/token-steps";
-import { type SaveToken, useSaveToken } from "@/features/token/hooks/use-save-token";
+import { useSaveToken } from "@/features/token/hooks/use-save-token";
 import { hasGithubTokenShape } from "@/features/token/utils/key-links";
 import styles from "@/components/ui/form.module.css";
 
-export function TokenForm({ hasToken }: { hasToken: boolean }): JSX.Element {
-  const [token, setToken] = useState<string>("");
-  const saving: SaveToken = useSaveToken();
-  const isWrongShape: boolean = token.trim() !== "" && !hasGithubTokenShape(token);
+export function TokenForm({ hasToken }: { hasToken: boolean }) {
+  const [token, setToken] = useState("");
+  const saving = useSaveToken();
+  const isWrongShape = token.trim() !== "" && !hasGithubTokenShape(token);
 
-  function save(event: FormEvent<HTMLFormElement>): void {
+  function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     saving.save(token.trim());
   }
 
-  function savePasted(event: ClipboardEvent<HTMLInputElement>): void {
-    const pasted: string = event.clipboardData.getData("text");
+  function savePasted(event: ClipboardEvent<HTMLInputElement>) {
+    const pasted = event.clipboardData.getData("text");
     if (hasGithubTokenShape(pasted)) {
       event.preventDefault();
       setToken(pasted.trim());
@@ -37,7 +37,7 @@ export function TokenForm({ hasToken }: { hasToken: boolean }): JSX.Element {
             type="password" required autoComplete="off" value={token} placeholder="github_pat_..."
             aria-describedby="token-help"
             aria-invalid={isWrongShape}
-            onChange={(event: ChangeEvent<HTMLInputElement>): void => setToken(event.target.value)}
+            onChange={(event) => setToken(event.target.value)}
             onPaste={savePasted}
           />
           <small id="token-help">토큰은 이 브라우저에만 저장되고 다른 곳으로 보내지 않아요.</small>

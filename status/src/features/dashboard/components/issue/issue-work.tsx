@@ -1,13 +1,10 @@
-import type { JSX } from "react";
-
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { WorkRoundSection } from "@/features/dashboard/components/work-round-section";
-import { type IssueWorkView, useIssueWork } from "@/features/dashboard/hooks/use-issue-work";
-import type { WorkRound } from "@/features/dashboard/types/work-round";
+import { useIssueWork } from "@/features/dashboard/hooks/use-issue-work";
 
-export function IssueWork({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
-  const view: IssueWorkView = useIssueWork(issueNumber);
+export function IssueWork({ issueNumber }: { readonly issueNumber: number }) {
+  const view = useIssueWork(issueNumber);
   if (view.status === "pending") {
     return <></>;
   }
@@ -21,7 +18,7 @@ export function IssueWork({ issueNumber }: { readonly issueNumber: number }): JS
           />
         )
         : null}
-      {view.rounds.map((round: WorkRound): JSX.Element => <WorkRoundSection key={round.round} round={round} issueNumber={issueNumber} />)}
+      {view.rounds.map((round) => <WorkRoundSection key={round.round} round={round} issueNumber={issueNumber} />)}
     </Section>
   );
 }

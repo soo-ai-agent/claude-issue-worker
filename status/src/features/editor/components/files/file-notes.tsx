@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { NEW_ISSUE_PATH } from "@/config/paths";
@@ -13,7 +12,7 @@ interface FileNotesProps {
   readonly isIssue: boolean;
 }
 
-export function FileNotes({view, range, readOnlyReason, isIssue}: FileNotesProps): JSX.Element {
+export function FileNotes({view, range, readOnlyReason, isIssue}: FileNotesProps) {
   return (
     <>
       {readOnlyReason === null

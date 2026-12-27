@@ -4,7 +4,7 @@ import { buildCodeRequest, CODE_REQUEST_TITLE, getCodeInRange, getSentCodeReques
 
 import type { Comment } from "@/types/github/comment";
 
-const PATCH: string = [
+const PATCH = [
   "@@ -1,3 +1,4 @@",
   " const a = 1;",
   "-const b = 2;",
@@ -61,7 +61,7 @@ test("diff 의 구간을 넘겨 고르면 화면에 없는 줄이 빠진 자리�
 });
 
 test("고른 코드가 40줄을 넘으면 앞뒤 20줄씩만 남기고 몇 줄을 줄였는지 적는다", () => {
-  const lines: string[] = Array.from({ length: 100 }, (_: unknown, index: number) => `줄 ${index + 1}`);
+  const lines = Array.from({ length: 100 }, (_, index) => `줄 ${index + 1}`);
   const excerpt = makeShortCode(lines);
   expect(excerpt.removedLineCount).toBe(60);
   expect(excerpt.lines).toHaveLength(41);
@@ -95,7 +95,7 @@ test("요청 코멘트는 고정 첫 줄, 파일, 줄, 기준 커밋, 고른 코
 });
 
 test("코드와 요청 글이 울타리, 제목 줄, 표식을 흉내 내도 형식이 깨지지 않는다", () => {
-  const body: string = buildCodeRequest({
+  const body = buildCodeRequest({
     path: "docs/a`b.md",
     range: { start: 7, end: 7 },
     baseCommit: "abc1234",
@@ -112,7 +112,7 @@ test("코드와 요청 글이 울타리, 제목 줄, 표식을 흉내 내도 형
 });
 
 test("가장 긴 요청도 엔진이 일꾼에게 넘기는 2000자 안에 든다", () => {
-  const body: string = buildCodeRequest({
+  const body = buildCodeRequest({
     path: `src/${"깊은-폴더/".repeat(10)}file.ts`,
     range: { start: 1000, end: 1999 },
     baseCommit: "abc1234",
@@ -125,7 +125,7 @@ test("가장 긴 요청도 엔진이 일꾼에게 넘기는 2000자 안에 든�
 });
 
 test("파일 경로가 길면 고른 코드를 더 줄여서 요청 글이 잘리지 않게 한다", () => {
-  const body: string = buildCodeRequest({
+  const body = buildCodeRequest({
     path: `${"a/".repeat(400)}x.ts`,
     range: { start: 1, end: 300 },
     baseCommit: "abc1234",
@@ -138,7 +138,7 @@ test("파일 경로가 길면 고른 코드를 더 줄여서 요청 글이 잘�
 });
 
 test("이모지 가운데에서 글을 끊지 않는다", () => {
-  const body: string = buildCodeRequest({
+  const body = buildCodeRequest({
     path: "a.ts", range: { start: 1, end: 1 }, baseCommit: "abc1234", codeLines: [`${"x".repeat(159)}😀뒤`], text: `${"가".repeat(599)}😀뒤`,
   });
   expect(body).toContain(`${"x".repeat(159)}…`);

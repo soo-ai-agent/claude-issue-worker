@@ -1,17 +1,17 @@
-import { type JSX, type RefObject, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
 import { QuickSetupChoices } from "@/features/tests/components/quick-setup-choices";
 import { QuickSetupValues } from "@/features/tests/components/quick-setup-values";
-import { type QuickSetupView, useQuickSetup } from "@/features/tests/hooks/use-quick-setup";
+import { useQuickSetup } from "@/features/tests/hooks/use-quick-setup";
 import { findDefaultOption, getChangedValues, isSameOption, makeSetupStatusText } from "@/features/tests/utils/quick-setup";
-import { type SetupAdvice, type SetupOption, makeSetupAdvice } from "@/features/tests/utils/tester-setup";
+import { type SetupAdvice, makeSetupAdvice } from "@/features/tests/utils/tester-setup";
 import { isTesterWorking } from "@/features/tests/utils/tester-status";
 import type { QuickSetupForm } from "@/types/quick-setup-form";
 import styles from "./quick-setup.module.css";
 
-function makeProjectNote(advice: SetupAdvice, isReadFailed: boolean): JSX.Element {
+function makeProjectNote(advice: SetupAdvice, isReadFailed: boolean) {
   if (advice.project === null) {
     return (
       <p className={styles.lead}>
@@ -38,25 +38,25 @@ function getStatusClass(isDone: boolean, isFilled: boolean): string | undefined 
   return isFilled ? styles.unsaved : undefined;
 }
 
-export function QuickSetup({ form }: { readonly form: QuickSetupForm }): JSX.Element {
-  const titleId: string = useId();
-  const setup: QuickSetupView = useQuickSetup();
+export function QuickSetup({ form }: { readonly form: QuickSetupForm }) {
+  const titleId = useId();
+  const setup = useQuickSetup();
   const [pickedId, setPickedId] = useState<string | null>(null);
-  const statusRef: RefObject<HTMLParagraphElement | null> = useRef<HTMLParagraphElement>(null);
-  const advice: SetupAdvice = setup.status === "pending" ? makeSetupAdvice(null) : setup.advice;
-  const picked: SetupOption | undefined = advice.options.find((option: SetupOption): boolean => option.id === pickedId)
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const advice = setup.status === "pending" ? makeSetupAdvice(null) : setup.advice;
+  const picked = advice.options.find((option) => option.id === pickedId)
     ?? findDefaultOption(advice, form.savedValues);
-  const isDone: boolean = picked !== undefined && isSameOption(picked, form.savedValues);
-  const isFilled: boolean = picked !== undefined && !isDone && isSameOption(picked, form.currentValues);
+  const isDone = picked !== undefined && isSameOption(picked, form.savedValues);
+  const isFilled = picked !== undefined && !isDone && isSameOption(picked, form.currentValues);
 
   // 저장 버튼이 사라지면 포커스가 갈 곳을 잃어 결과 문장으로 옮긴다
-  useEffect((): void => {
+  useEffect(() => {
     if (form.isSaved && isDone && document.activeElement === document.body) {
       statusRef.current?.focus();
     }
   }, [form.isSaved, isDone]);
 
-  function fill(): void {
+  function fill() {
     if (picked !== undefined) {
       form.fillFields(getChangedValues(picked, form.savedValues));
     }
@@ -75,7 +75,7 @@ export function QuickSetup({ form }: { readonly form: QuickSetupForm }): JSX.Ele
     <section className={styles.quick} aria-labelledby={titleId}>
       <h4 id={titleId} className={styles.title}>빠른 설정</h4>
       {makeProjectNote(advice, setup.isReadFailed)}
-      {advice.notes.map((note: string): JSX.Element => <p key={note} className={styles.note}>{note}</p>)}
+      {advice.notes.map((note) => <p key={note} className={styles.note}>{note}</p>)}
       {advice.options.length > 1
         ? <QuickSetupChoices groupName={titleId} advice={advice} pickedId={picked?.id} onPick={setPickedId} />
         : null}

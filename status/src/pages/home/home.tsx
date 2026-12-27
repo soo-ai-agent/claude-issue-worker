@@ -1,11 +1,10 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { NEW_ISSUE_PATH } from "@/config/paths";
 import { HomeBoard } from "@/features/dashboard/components/home/home-board";
 
-export function HomeRoute(): JSX.Element {
+export function HomeRoute() {
   return (
     <HomeBoard
       header={(

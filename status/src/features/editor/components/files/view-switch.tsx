@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { Button } from "@/components/ui/button";
 import type { FileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView } from "@/features/editor/types/code-view";
@@ -17,15 +15,15 @@ interface ViewSwitchProps {
   readonly address: FileAddress;
 }
 
-export function ViewSwitch({file, address}: ViewSwitchProps): JSX.Element {
+export function ViewSwitch({file, address}: ViewSwitchProps) {
   return (
     <div className={styles.views} role="group" aria-label="보는 방식">
-      {Object.values(CodeView).map((option: CodeView): JSX.Element => (
+      {Object.values(CodeView).map((option) => (
         <Button
           key={option}
           aria-pressed={file.view === option}
           disabled={!file.canUse[option]}
-          onClick={(): void => address.open(file.entry.path, option, option === CodeView.IMPACT && address.isAllEdited)}
+          onClick={() => address.open(file.entry.path, option, option === CodeView.IMPACT && address.isAllEdited)}
         >
           {VIEW_LABEL[option]}
         </Button>

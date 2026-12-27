@@ -1,12 +1,10 @@
-import type { JSX } from "react";
-
 import type { VersionChoice } from "@/features/skills/types/version-choice";
 import { VersionKind } from "@/features/skills/types/version-kind";
 import styles from "./source-picker.module.css";
 
-function makeChoiceLabel(choice: VersionChoice, saved: string): JSX.Element {
-  const name: JSX.Element = <span className="data">{choice.name}</span>;
-  const now: string = choice.value === saved ? "지금: " : "";
+function makeChoiceLabel(choice: VersionChoice, saved: string) {
+  const name = <span className="data">{choice.name}</span>;
+  const now = choice.value === saved ? "지금: " : "";
   switch (choice.kind) {
     case VersionKind.DEFAULT:
       return <>늘 최신 ({name})</>;
@@ -29,10 +27,10 @@ interface VersionRadioProps {
   readonly onPick: (value: string) => void;
 }
 
-export function VersionRadio({ choice, radioName, isChecked, saved, hint, onPick }: VersionRadioProps): JSX.Element {
+export function VersionRadio({ choice, radioName, isChecked, saved, hint, onPick }: VersionRadioProps) {
   return (
     <label className={styles.version}>
-      <input type="radio" name={radioName} checked={isChecked} onChange={(): void => onPick(choice.value)} />
+      <input type="radio" name={radioName} checked={isChecked} onChange={() => onPick(choice.value)} />
       <span>
         <span className={styles.versionName}>
           <span>{makeChoiceLabel(choice, saved)}</span>

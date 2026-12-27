@@ -1,5 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { useGetIssueDetail } from "@/features/editor/hooks/use-get-issue-detail";
 import { isNotFound } from "@/lib/error-message";
 import type { IssueDetail } from "@/types/issue-detail";
@@ -11,7 +9,7 @@ export type IssueWorkbenchView =
   | { readonly status: "success"; readonly detail: IssueDetail };
 
 export function useIssueWorkbench(issueNumber: number): IssueWorkbenchView {
-  const detailQuery: UseQueryResult<IssueDetail, Error> = useGetIssueDetail(issueNumber);
+  const detailQuery = useGetIssueDetail(issueNumber);
   if (detailQuery.isPending) {
     return { status: "pending" };
   }

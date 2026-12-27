@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -8,11 +6,10 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { RegisterWorkspaceForm } from "@/features/workspace/components/workspace-list/register-workspace-form";
 import { WorkspaceRow } from "@/features/workspace/components/workspace-list/workspace-row";
-import { useWorkspaceList, type WorkspaceListView } from "@/features/workspace/hooks/use-workspace-list";
-import type { Workspace } from "@/types/workspace";
+import { useWorkspaceList } from "@/features/workspace/hooks/use-workspace-list";
 
-export function WorkspaceList(): JSX.Element {
-  const view: WorkspaceListView = useWorkspaceList();
+export function WorkspaceList() {
+  const view = useWorkspaceList();
   if (view.status === "pending") {
     return <QueryLoading />;
   }
@@ -39,7 +36,7 @@ export function WorkspaceList(): JSX.Element {
                   </tr>
                 </thead>
                 <tbody>
-                  {view.workspaces.map((workspace: Workspace): JSX.Element => <WorkspaceRow key={workspace.name} workspace={workspace} change={view.change} />)}
+                  {view.workspaces.map((workspace) => <WorkspaceRow key={workspace.name} workspace={workspace} change={view.change} />)}
                 </tbody>
               </table>
             </div>

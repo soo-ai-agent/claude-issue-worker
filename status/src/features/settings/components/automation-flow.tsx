@@ -1,8 +1,6 @@
-import type { JSX } from "react";
-
 import styles from "./settings.module.css";
 
-export function AutomationFlow(): JSX.Element {
+export function AutomationFlow() {
   return (
     <section className={styles.note} aria-labelledby="settings-automation-flow">
       <h3 id="settings-automation-flow">이슈가 PR 이 되기까지</h3>

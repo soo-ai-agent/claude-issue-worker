@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Outlet } from "react-router-dom";
 
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
@@ -8,7 +7,7 @@ import { SkillsHeader } from "@/features/skills/components/skills-header";
 import { SkillsSettingsGate } from "@/features/skills/components/skills-settings-gate";
 
 function isListTab(pathname: string): boolean {
-  return !["ontology", "pulls", "repo"].some((tab: string): boolean => pathname.startsWith(`${SKILLS_PATH}/${tab}`));
+  return !["ontology", "pulls", "repo"].some((tab) => pathname.startsWith(`${SKILLS_PATH}/${tab}`));
 }
 
 const ITEMS: readonly SubMenuItem[] = [
@@ -18,7 +17,7 @@ const ITEMS: readonly SubMenuItem[] = [
   { to: `${SKILLS_PATH}/repo`, label: "저장소" },
 ];
 
-export function SkillsLayout(): JSX.Element {
+export function SkillsLayout() {
   return (
     <SkillsConnectionProvider>
       <section>

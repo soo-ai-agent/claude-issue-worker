@@ -1,11 +1,11 @@
 import { EngineLabel } from "@/config/engine";
-import { PENDING_REQUESTS_MAX, type SentCodeRequest, getSentCodeRequests } from "@/features/dashboard/utils/code-request";
+import { PENDING_REQUESTS_MAX, getSentCodeRequests } from "@/features/dashboard/utils/code-request";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { Label } from "@/types/github/label";
 import { hasClaudeLabel } from "@/utils/claude-label";
 
 function hasLabel(labels: readonly Label[], ...names: readonly string[]): boolean {
-  return labels.some((label: Label): boolean => names.includes(label.name));
+  return labels.some((label) => names.includes(label.name));
 }
 
 export function findCodeRequestBlock(detail: IssueDetail): string | null {
@@ -15,7 +15,7 @@ export function findCodeRequestBlock(detail: IssueDetail): string | null {
   if (!hasClaudeLabel(detail.issue)) {
     return "claude 라벨이 없는 이슈라 요청을 남겨도 Claude 가 읽지 않아요.";
   }
-  const waiting: number = getSentCodeRequests(detail.comments).filter((request: SentCodeRequest): boolean => !request.hasStartAfter).length;
+  const waiting = getSentCodeRequests(detail.comments).filter((request) => !request.hasStartAfter).length;
   return waiting >= PENDING_REQUESTS_MAX
     ? `Claude 가 아직 읽지 않은 요청이 ${waiting}개 쌓였어요. 더 쌓이면 오래된 요청이 빠질 수 있어요. Claude 가 다시 시작한 뒤에 더 보내 주세요.`
     : null;

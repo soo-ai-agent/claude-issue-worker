@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Count } from "@/features/impact/components/count";
 import { HopFiles } from "@/features/impact/components/hop-files";
@@ -7,16 +5,15 @@ import { HopTable } from "@/features/impact/components/hop-table";
 import { UnresolvedImports } from "@/features/impact/components/unresolved-imports";
 import type { Impact } from "@/features/impact/types/impact";
 import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
-import type { ImpactGroup } from "@/features/impact/types/impact-group";
-import { type CoverageBadge, COVERAGE_BADGE } from "@/features/impact/utils/coverage-badge";
+import { COVERAGE_BADGE } from "@/features/impact/utils/coverage-badge";
 import { groupByHop } from "@/features/impact/utils/impact";
 import styles from "./impact-section.module.css";
 
-const OPEN_FILE_LIMIT: number = 30;
+const OPEN_FILE_LIMIT = 30;
 
-export function ImpactView({impact, headSha, isOpen}: { impact: Impact; headSha: string; isOpen: boolean }): JSX.Element {
-  const badge: CoverageBadge = COVERAGE_BADGE[impact.coverage];
-  const isCut: boolean = impact.coverage === ImpactCoverage.TRUNCATED || impact.files.length < impact.total;
+export function ImpactView({impact, headSha, isOpen}: { impact: Impact; headSha: string; isOpen: boolean }) {
+  const badge = COVERAGE_BADGE[impact.coverage];
+  const isCut = impact.coverage === ImpactCoverage.TRUNCATED || impact.files.length < impact.total;
   return (
     <div className={styles.stack}>
       <p className={styles.summary}>
@@ -34,7 +31,7 @@ export function ImpactView({impact, headSha, isOpen}: { impact: Impact; headSha:
           <div className={styles.notice}>
             <p>목록에 빠진 파일이 있을 수 있어요.</p>
             {impact.reasons.length > 0
-              ? <ul className={styles.reasons}>{impact.reasons.map((reason: string, index: number): JSX.Element => <li key={index} className="data">{reason}</li>)}</ul>
+              ? <ul className={styles.reasons}>{impact.reasons.map((reason, index) => <li key={index} className="data">{reason}</li>)}</ul>
               : <></>}
             {impact.unresolved.length > 0 ? <UnresolvedImports impact={impact} /> : <></>}
           </div>
@@ -49,7 +46,7 @@ export function ImpactView({impact, headSha, isOpen}: { impact: Impact; headSha:
               : <></>}
             <HopTable hops={impact.hops} />
             <div className={styles.groups}>
-              {groupByHop(impact).map((group: ImpactGroup, index: number): JSX.Element => (
+              {groupByHop(impact).map((group, index) => (
                 <HopFiles key={group.hop.hop} group={group} isOpen={index === 0 && group.files.length <= OPEN_FILE_LIMIT} />
               ))}
             </div>

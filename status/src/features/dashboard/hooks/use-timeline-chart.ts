@@ -10,8 +10,8 @@ import type { TimelineLaneView } from "@/features/dashboard/types/timeline-lane-
 import type { TimelineMarkerView } from "@/features/dashboard/types/timeline-marker-view";
 import { getColumnStart, makeColumnText, getDefaultUnit, groupNearEvents, makeTimelineLanes, getUnitLength } from "@/features/dashboard/utils/timeline-chart";
 
-export const COLUMN_WIDTH_PX: number = 96;
-const MIN_MARKER_GAP_PX: number = 24;
+export const COLUMN_WIDTH_PX = 96;
+const MIN_MARKER_GAP_PX = 24;
 
 export interface TimelineChartView {
   readonly unit: TimeUnit;
@@ -27,14 +27,14 @@ function getEventTime(event: TimelineEvent): number {
 }
 
 export function useTimelineChart(events: readonly TimelineEvent[], cards: readonly IssueCard[]): TimelineChartView {
-  const now: number = Date.now();
-  const firstTime: number = Math.min(...events.map(getEventTime));
-  const lastTime: number = Math.max(...events.map(getEventTime));
-  const [unit, setUnit] = useState<TimeUnit>((): TimeUnit => getDefaultUnit(firstTime, now));
-  const startTime: number = getColumnStart(firstTime, unit);
+  const now = Date.now();
+  const firstTime = Math.min(...events.map(getEventTime));
+  const lastTime = Math.max(...events.map(getEventTime));
+  const [unit, setUnit] = useState<TimeUnit>(() => getDefaultUnit(firstTime, now));
+  const startTime = getColumnStart(firstTime, unit);
   // TODO: 칸 수에 상한이 없다. 기록이 길어 표가 너무 넓어지면 읽는 기간을 자른다
-  const columnCount: number = Math.floor((now - startTime) / getUnitLength(unit)) + 1;
-  const markerGap: number = (getUnitLength(unit) * MIN_MARKER_GAP_PX) / COLUMN_WIDTH_PX;
+  const columnCount = Math.floor((now - startTime) / getUnitLength(unit)) + 1;
+  const markerGap = (getUnitLength(unit) * MIN_MARKER_GAP_PX) / COLUMN_WIDTH_PX;
 
   function getRatio(time: number): number {
     return (time - startTime) / (columnCount * getUnitLength(unit));
@@ -45,19 +45,19 @@ export function useTimelineChart(events: readonly TimelineEvent[], cards: readon
   }
 
   function makeColumn(_: unknown, index: number): TimelineColumn {
-    const time: number = startTime + index * getUnitLength(unit);
+    const time = startTime + index * getUnitLength(unit);
     return { start: time, text: makeColumnText(time, unit), leftPercent: getLeftPercent(time) };
   }
 
   function makeLaneView(lane: TimelineLane): TimelineLaneView {
-    const isRunning: boolean = lane.card !== null && lane.card.state.progress === Progress.RUNNING;
-    const barLeft: string = getLeftPercent(getEventTime(lane.events[0]));
-    const barEnd: string = getLeftPercent(isRunning ? now : getEventTime(lane.events[lane.events.length - 1]));
+    const isRunning = lane.card !== null && lane.card.state.progress === Progress.RUNNING;
+    const barLeft = getLeftPercent(getEventTime(lane.events[0]));
+    const barEnd = getLeftPercent(isRunning ? now : getEventTime(lane.events[lane.events.length - 1]));
     return {
       lane: lane,
       barLeft: barLeft,
       barWidth: `calc(${barEnd} - ${barLeft})`,
-      markers: groupNearEvents(lane.events, markerGap).map((group: TimelineEvent[]): TimelineMarkerView => ({
+      markers: groupNearEvents(lane.events, markerGap).map((group): TimelineMarkerView => ({
         leftPercent: getLeftPercent(getEventTime(group[0])),
         events: group,
       })),

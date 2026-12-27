@@ -16,8 +16,8 @@ export function useOpenPaths(selectedPath: string | null): OpenPaths {
     }
   }
 
-  function remove(path: string): void {
-    setPaths((old: readonly string[]): readonly string[] => old.filter((opened: string): boolean => opened !== path));
+  function remove(path: string) {
+    setPaths((old) => old.filter((opened) => opened !== path));
   }
 
   return { paths: paths, remove: remove };

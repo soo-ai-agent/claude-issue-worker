@@ -6,19 +6,19 @@ import type { LinkPart } from "@/features/brain/types/link-part";
 import { LinkPartKind } from "@/features/brain/types/link-part-kind";
 import type { PropertyValue } from "@/features/brain/types/property-value";
 
-const FRONTMATTER: RegExp = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
-const LIST_ITEM: RegExp = /^\s*-\s+(.*)$/;
-const PROPERTY: RegExp = /^([^\s:#][^:]*):\s*(.*)$/;
-const WIKILINK: RegExp = /!?\[\[([^[\]\n]+?)\]\]/g;
-const CODE_BLOCK: RegExp = /```[\s\S]*?(```|$)/g;
-const INLINE_CODE: RegExp = /`[^`\n]*`/g;
+const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+const LIST_ITEM = /^\s*-\s+(.*)$/;
+const PROPERTY = /^([^\s:#][^:]*):\s*(.*)$/;
+const WIKILINK = /!?\[\[([^[\]\n]+?)\]\]/g;
+const CODE_BLOCK = /```[\s\S]*?(```|$)/g;
+const INLINE_CODE = /`[^`\n]*`/g;
 
 export function getNoteName(path: string): string {
   return (path.split("/").pop() ?? path).replace(/\.md$/i, "");
 }
 
 export function getTopFolder(path: string): string {
-  const segments: string[] = path.split("/").slice(1);
+  const segments = path.split("/").slice(1);
   return segments.length > 1 ? segments[0] : "";
 }
 
@@ -28,7 +28,7 @@ function removeQuotes(value: string): string {
 
 function readPropertyValue(value: string): PropertyValue {
   if (value.startsWith("[") && value.endsWith("]")) {
-    return value.slice(1, -1).split(",").map(removeQuotes).filter((entry: string): boolean => entry !== "");
+    return value.slice(1, -1).split(",").map(removeQuotes).filter((entry) => entry !== "");
   }
   return removeQuotes(value);
 }
@@ -38,17 +38,17 @@ function readProperties(head: string): Record<string, PropertyValue> {
   const properties: Record<string, PropertyValue> = {};
   let openList: string[] | null = null;
   for (const line of head.split(/\r?\n/)) {
-    const item: RegExpMatchArray | null = line.match(LIST_ITEM);
+    const item = line.match(LIST_ITEM);
     if (item !== null && openList !== null) {
       openList.push(removeQuotes(item[1]));
       continue;
     }
-    const pair: RegExpMatchArray | null = line.match(PROPERTY);
+    const pair = line.match(PROPERTY);
     if (pair === null) {
       continue;
     }
-    const key: string = pair[1].trim();
-    const value: string = pair[2].trim();
+    const key = pair[1].trim();
+    const value = pair[2].trim();
     if (value === "") {
       openList = [];
       properties[key] = openList;
@@ -61,7 +61,7 @@ function readProperties(head: string): Record<string, PropertyValue> {
 }
 
 export function parseFrontmatter(text: string): { properties: Record<string, PropertyValue>; body: string } {
-  const match: RegExpMatchArray | null = text.match(FRONTMATTER);
+  const match = text.match(FRONTMATTER);
   if (match === null) {
     return { properties: {}, body: text };
   }
@@ -69,23 +69,23 @@ export function parseFrontmatter(text: string): { properties: Record<string, Pro
 }
 
 function parseWikilink(inner: string): { target: string; label: string } {
-  const [linkText, ...aliasParts]: string[] = inner.split("|");
+  const [linkText, ...aliasParts] = inner.split("|");
   // 마크다운 표 안에서는 링크의 | 를 \| 로 적는다
-  const link: string = linkText.replace(/\\$/, "");
-  const alias: string = aliasParts.join("|").trim();
-  const target: string = getNoteName(link.split(/[#^]/)[0].trim());
+  const link = linkText.replace(/\\$/, "");
+  const alias = aliasParts.join("|").trim();
+  const target = getNoteName(link.split(/[#^]/)[0].trim());
   return { target: target, label: alias !== "" ? alias : link.trim() };
 }
 
 export function splitWikilinks(text: string): LinkPart[] {
   const parts: LinkPart[] = [];
-  let textStart: number = 0;
+  let textStart = 0;
   for (const match of text.matchAll(WIKILINK)) {
-    const { target, label }: { target: string; label: string } = parseWikilink(match[1]);
+    const { target, label } = parseWikilink(match[1]);
     if (target === "") {
       continue;
     }
-    const linkStart: number = match.index ?? 0;
+    const linkStart = match.index ?? 0;
     if (linkStart > textStart) {
       parts.push({ kind: LinkPartKind.TEXT, text: text.slice(textStart, linkStart) });
     }
@@ -104,23 +104,23 @@ function removeCode(body: string): string {
 
 function readTags(properties: Readonly<Record<string, PropertyValue>>): string[] {
   const value: PropertyValue = properties.tags ?? properties.tag ?? [];
-  const names: readonly string[] = typeof value === "string" ? value.split(/[,\s]+/) : value;
-  return names.map((name: string): string => name.replace(/^#/, "")).filter((name: string): boolean => name !== "");
+  const names = typeof value === "string" ? value.split(/[,\s]+/) : value;
+  return names.map((name) => name.replace(/^#/, "")).filter((name) => name !== "");
 }
 
 function readLinkedNames(body: string): string[] {
-  const names: string[] = splitWikilinks(removeCode(body)).flatMap(
-    (part: LinkPart): string[] => (part.kind === LinkPartKind.LINK ? [part.target] : []),
+  const names = splitWikilinks(removeCode(body)).flatMap(
+    (part): string[] => (part.kind === LinkPartKind.LINK ? [part.target] : []),
   );
   return [...new Set(names)];
 }
 
 function countWords(body: string): number {
-  return body.split(/\s+/).filter((word: string): boolean => word !== "").length;
+  return body.split(/\s+/).filter((word) => word !== "").length;
 }
 
 export function parseNote(file: BrainFile): BrainNote {
-  const { properties, body }: { properties: Record<string, PropertyValue>; body: string } = parseFrontmatter(file.text);
+  const { properties, body } = parseFrontmatter(file.text);
   return {
     path: file.path,
     name: getNoteName(file.path),
@@ -132,7 +132,7 @@ export function parseNote(file: BrainFile): BrainNote {
   };
 }
 
-const CALLOUT: RegExp = /^\[!([A-Za-z-]+)\][+-]?[ \t]*([^\n]*)/;
+const CALLOUT = /^\[!([A-Za-z-]+)\][+-]?[ \t]*([^\n]*)/;
 
 const CALLOUT_KINDS: Readonly<Record<string, { label: string; tone: CalloutTone }>> = {
   note: { label: "메모", tone: CalloutTone.INFO },
@@ -162,12 +162,12 @@ const CALLOUT_KINDS: Readonly<Record<string, { label: string; tone: CalloutTone 
 };
 
 export function parseCallout(text: string): { callout: Callout; rest: string } | null {
-  const match: RegExpMatchArray | null = text.match(CALLOUT);
+  const match = text.match(CALLOUT);
   if (match === null) {
     return null;
   }
-  const type: string = match[1].toLowerCase();
-  const kind: { label: string; tone: CalloutTone } = CALLOUT_KINDS[type] ?? CALLOUT_KINDS.note;
+  const type = match[1].toLowerCase();
+  const kind = CALLOUT_KINDS[type] ?? CALLOUT_KINDS.note;
   return {
     callout: { type: type, label: kind.label, tone: kind.tone, title: match[2].trim() },
     rest: text.slice(match[0].length).replace(/^\r?\n/, ""),

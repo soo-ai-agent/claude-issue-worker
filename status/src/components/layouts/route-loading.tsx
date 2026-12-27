@@ -1,5 +1,3 @@
-import { type JSX } from "react";
-
-export function RouteLoading(): JSX.Element {
+export function RouteLoading() {
   return <></>;
 }

@@ -2,7 +2,7 @@ import { RoleKey } from "@/config/engine";
 import type { LogFile } from "@/types/log-file";
 import type { TreeEntry } from "@/types/tree-entry";
 
-const LOG_PATH: RegExp = /^logs\/([a-z]+)\/(\d+)-(\d+)\.log$/;
+const LOG_PATH = /^logs\/([a-z]+)\/(\d+)-(\d+)\.log$/;
 
 export function isRoleKey(value: string): value is RoleKey {
   return (Object.values(RoleKey) as string[]).includes(value);
@@ -13,7 +13,7 @@ export function getRunKey(file: Pick<LogFile, "runId" | "attempt">): string {
 }
 
 function readLogFile(path: string, bytes: number, allPaths: ReadonlySet<string>): LogFile | null {
-  const match: RegExpExecArray | null = LOG_PATH.exec(path);
+  const match = LOG_PATH.exec(path);
   if (match === null || !isRoleKey(match[1])) {
     return null;
   }
@@ -27,10 +27,10 @@ function readLogFile(path: string, bytes: number, allPaths: ReadonlySet<string>)
 }
 
 export function readLogFiles(entries: readonly TreeEntry[]): LogFile[] {
-  const files: TreeEntry[] = entries.filter((entry: TreeEntry): boolean => entry.type === "blob");
-  const paths: Set<string> = new Set(files.map((file: TreeEntry): string => file.path));
+  const files = entries.filter((entry) => entry.type === "blob");
+  const paths = new Set(files.map((file) => file.path));
   return files
-    .map((file: TreeEntry): LogFile | null => readLogFile(file.path, file.size ?? 0, paths))
-    .filter((log: LogFile | null): log is LogFile => log !== null)
-    .sort((left: LogFile, right: LogFile): number => right.runId - left.runId || right.attempt - left.attempt);
+    .map((file) => readLogFile(file.path, file.size ?? 0, paths))
+    .filter((log) => log !== null)
+    .sort((left, right) => right.runId - left.runId || right.attempt - left.attempt);
 }

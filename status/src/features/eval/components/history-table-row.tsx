@@ -1,9 +1,6 @@
-import type { JSX } from "react";
-
 import tableStyles from "@/components/ui/data-table.module.css";
 import { NoValue } from "@/components/ui/no-value";
 import { REPOSITORY } from "@/config/dashboard";
-import type { Criterion } from "@/features/eval/types/criterion";
 import type { EvalPoint } from "@/features/eval/types/eval-point";
 import { CRITERIA, getCriterionScore } from "@/features/eval/utils/compare";
 import { makeChangeText, makePercentText } from "@/features/eval/utils/eval";
@@ -17,16 +14,16 @@ interface HistoryTableRowProps {
   readonly hasCondition: boolean;
 }
 
-export function HistoryTableRow({ point, before, hasCondition }: HistoryTableRowProps): JSX.Element {
+export function HistoryTableRow({ point, before, hasCondition }: HistoryTableRowProps) {
   return (
     <tr>
       <td><a href={`https://github.com/${REPOSITORY}/commit/${point.sha}`}><code>{point.sha.slice(0, 7)}</code></a></td>
       <td className={tableStyles.meta}>
         <time dateTime={point.at} title={getFullTimeText(point.at)}>{getShortTimeText(point.at)}</time>
       </td>
-      {CRITERIA.map((criterion: Criterion): JSX.Element => {
-        const now: number | null = getCriterionScore(point.criteria, criterion);
-        const was: number | null = before === null ? null : getCriterionScore(before.criteria, criterion);
+      {CRITERIA.map((criterion) => {
+        const now = getCriterionScore(point.criteria, criterion);
+        const was = before === null ? null : getCriterionScore(before.criteria, criterion);
         return (
           <td key={criterion} className={styles.num}>
             {now === null ? <NoValue /> : makePercentText(now)}

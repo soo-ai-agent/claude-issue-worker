@@ -1,13 +1,11 @@
-import type { UseQueryResult } from "@tanstack/react-query";
 import { useState } from "react";
 
 import type { SharedSkill } from "@/features/skills/types/shared-skill";
-import { type ChangeSharedSkill, useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
+import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
 import { useGetSkillText } from "@/features/skills/hooks/use-get-skill-text";
 import type { SkillPullState } from "@/features/skills/types/skill-pull-state";
 import { makeUpdateChange } from "@/features/skills/utils/skill-settings";
-import { joinSkillText, type SkillTextParts, splitSkillText } from "@/features/skills/utils/skill-text";
-import type { TextFile } from "@/lib/github/contents";
+import { joinSkillText, splitSkillText } from "@/features/skills/utils/skill-text";
 
 export interface SharedSkillEditorData {
   readonly status: "success";
@@ -28,8 +26,8 @@ export type SharedSkillEditorView =
   | SharedSkillEditorData;
 
 export function useSharedSkillEditor(repo: string, defaultBranch: string, skill: SharedSkill): SharedSkillEditorView {
-  const textQuery: UseQueryResult<TextFile | null, Error> = useGetSkillText(repo, defaultBranch, `${skill.path}/SKILL.md`);
-  const changing: ChangeSharedSkill = useChangeSharedSkill();
+  const textQuery = useGetSkillText(repo, defaultBranch, `${skill.path}/SKILL.md`);
+  const changing = useChangeSharedSkill();
   // 마크다운 미리보기가 머리말을 큰 제목으로 그려서 본문과 따로 고친다
   const [editedHead, setEditedHead] = useState<string | null>(null);
   const [editedBody, setEditedBody] = useState<string | null>(null);
@@ -40,13 +38,13 @@ export function useSharedSkillEditor(repo: string, defaultBranch: string, skill:
   if (textQuery.isLoadingError) {
     return { status: "error", error: textQuery.error };
   }
-  const original: string = textQuery.data?.text ?? "";
-  const parts: SkillTextParts = splitSkillText(original);
-  const head: string = editedHead ?? parts.head;
-  const body: string = editedBody ?? parts.body;
-  const current: string = joinSkillText(head, body);
+  const original = textQuery.data?.text ?? "";
+  const parts = splitSkillText(original);
+  const head = editedHead ?? parts.head;
+  const body = editedBody ?? parts.body;
+  const current = joinSkillText(head, body);
 
-  const submit: () => void = (): void => {
+  const submit: () => void = () => {
     changing.openPull(makeUpdateChange(repo, skill, current));
   };
 

@@ -2,12 +2,12 @@ import type { TestRow } from "@/features/tests/types/test-row";
 import type { Comment } from "@/types/github/comment";
 
 export function getTestedPrs(rows: readonly TestRow[]): number[] {
-  const prs: number[] = rows.map((row: TestRow): number | null => row.pr).filter((pr: number | null): pr is number => pr !== null);
-  return [...new Set(prs)].toSorted((left: number, right: number): number => right - left);
+  const prs = rows.map((row) => row.pr).filter((pr) => pr !== null);
+  return [...new Set(prs)].toSorted((left, right) => right - left);
 }
 
 export function getReportedPrs(commentsByPr: ReadonlyMap<number, readonly Comment[]>): number[] {
   return [...commentsByPr.keys()]
-    .filter((pr: number): boolean => (commentsByPr.get(pr)?.length ?? 0) > 0)
-    .toSorted((left: number, right: number): number => right - left);
+    .filter((pr) => (commentsByPr.get(pr)?.length ?? 0) > 0)
+    .toSorted((left, right) => right - left);
 }

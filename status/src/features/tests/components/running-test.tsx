@@ -1,16 +1,14 @@
-import type { JSX } from "react";
-
 import { StatusBadge } from "@/components/ui/status-badge";
 import { REPOSITORY } from "@/config/dashboard";
 import { useGetJobUrl } from "@/features/tests/hooks/use-get-job-url";
 import type { TestRow } from "@/features/tests/types/test-row";
 import { makeDurationText } from "@/features/tests/utils/tests";
-import { type RunStatus, getRunStatus } from "@/utils/run-status";
+import { getRunStatus } from "@/utils/run-status";
 import styles from "./tests.module.css";
 
-export function RunningTest({ row, now }: { readonly row: TestRow; readonly now: number }): JSX.Element {
-  const jobUrl: string | undefined = useGetJobUrl(row.run.status === "in_progress" ? row.run.id : null);
-  const status: RunStatus = getRunStatus(row.run);
+export function RunningTest({ row, now }: { readonly row: TestRow; readonly now: number }) {
+  const jobUrl = useGetJobUrl(row.run.status === "in_progress" ? row.run.id : null);
+  const status = getRunStatus(row.run);
   return (
     <li className={styles.runningLine}>
       <StatusBadge tone={status.tone} label={status.label} />

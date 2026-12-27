@@ -1,11 +1,10 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { TESTS_PATH } from "@/config/paths";
 import { SettingsForm } from "@/features/settings/components/settings-form";
-import { type ProjectSettingsView, useProjectSettings } from "@/features/settings/hooks/use-project-settings";
+import { useProjectSettings } from "@/features/settings/hooks/use-project-settings";
 import { FieldKind } from "@/features/settings/types/field-kind";
 import type { SettingField } from "@/features/settings/types/setting-field";
 
@@ -50,8 +49,8 @@ const DEV_FIELDS: readonly SettingField[] = [
   },
 ];
 
-export function ProjectSettings(): JSX.Element {
-  const view: ProjectSettingsView = useProjectSettings();
+export function ProjectSettings() {
+  const view = useProjectSettings();
   if (view.status === "pending") {
     return <QueryLoading />;
   }

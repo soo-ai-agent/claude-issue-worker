@@ -1,7 +1,6 @@
-import type { UseQueryResult } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { type CodeRefView, useCodeRef } from "@/features/editor/hooks/use-code-ref";
+import { useCodeRef } from "@/features/editor/hooks/use-code-ref";
 import { type Drafts, useDrafts } from "@/features/editor/hooks/use-drafts";
 import { type FileAddress, useFileAddress } from "@/features/editor/hooks/use-file-address";
 import { type FileLists, useFileLists } from "@/features/editor/hooks/use-file-lists";
@@ -9,7 +8,7 @@ import { useGetCodeTree } from "@/features/editor/hooks/use-get-code-tree";
 import { useGetFileSource } from "@/features/editor/hooks/use-get-file-source";
 import { useGetIssueChangedFiles } from "@/features/editor/hooks/use-get-issue-changed-files";
 import { useIsCommitting } from "@/features/editor/hooks/use-is-committing";
-import { type OpenPaths, useOpenPaths } from "@/features/editor/hooks/use-open-paths";
+import { useOpenPaths } from "@/features/editor/hooks/use-open-paths";
 import { useStableSelect } from "@/features/editor/hooks/use-stable-select";
 import { CodeView } from "@/features/editor/types/code-view";
 import type { FilesParts } from "@/features/editor/types/files-parts";
@@ -18,12 +17,11 @@ import type { SentRequest } from "@/features/editor/types/sent-request";
 import { getCodePath } from "@/features/editor/utils/code-path";
 import { type CommitBlock, findCommitBlock, findReadOnlyReason, LOADING_NEW_CODE } from "@/features/editor/utils/commit-block";
 import { type CommitNotice, getCommitNotice } from "@/features/editor/utils/commit-notice";
-import { type Draft, getDraftPaths, type DraftSet, findEditBlock, type FileSource, updateDraft } from "@/features/editor/utils/drafts";
+import { getDraftPaths, type DraftSet, findEditBlock, updateDraft } from "@/features/editor/utils/drafts";
 import { canShowFile, findFileEntry, findTabAfterClose, getTabPaths } from "@/features/editor/utils/file-list";
 import { CHANGED_FILES_MAX } from "@/lib/github/issue";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { ChangedFile } from "@/types/changed-file";
-import type { CodeTree } from "@/types/code-tree";
 import type { TreeEntry } from "@/types/tree-entry";
 
 const EMPTY_ENTRIES: readonly TreeEntry[] = [];
@@ -65,36 +63,36 @@ export type WorkbenchView =
   };
 
 export function useWorkbench(branch: string, detail: IssueDetail | null, parts: FilesParts): WorkbenchView {
-  const address: FileAddress = useFileAddress();
-  const [showsAll, setShowsAll] = useState<boolean>(false);
-  const [showsHistory, setShowsHistory] = useState<boolean>(false);
-  const draftSet: Drafts = useDrafts(branch);
-  const codeRefView: CodeRefView = useCodeRef(branch, detail);
-  const treeQuery: UseQueryResult<CodeTree, Error> = useGetCodeTree(codeRefView.codeRef);
-  const changesQuery: UseQueryResult<readonly ChangedFile[], Error> = useGetIssueChangedFiles(detail);
-  const entries: readonly TreeEntry[] = treeQuery.data?.tree ?? EMPTY_ENTRIES;
-  const changes: readonly ChangedFile[] = changesQuery.data ?? EMPTY_CHANGES;
-  const draftPaths: string[] = getDraftPaths(draftSet.drafts);
-  const lists: FileLists = useFileLists(entries, changes, draftPaths, showsAll);
-  const selectedPath: string | null = address.path ?? [...lists.changedPaths][0] ?? null;
-  const openPaths: OpenPaths = useOpenPaths(selectedPath);
+  const address = useFileAddress();
+  const [showsAll, setShowsAll] = useState(false);
+  const [showsHistory, setShowsHistory] = useState(false);
+  const draftSet = useDrafts(branch);
+  const codeRefView = useCodeRef(branch, detail);
+  const treeQuery = useGetCodeTree(codeRefView.codeRef);
+  const changesQuery = useGetIssueChangedFiles(detail);
+  const entries = treeQuery.data?.tree ?? EMPTY_ENTRIES;
+  const changes = changesQuery.data ?? EMPTY_CHANGES;
+  const draftPaths = getDraftPaths(draftSet.drafts);
+  const lists = useFileLists(entries, changes, draftPaths, showsAll);
+  const selectedPath = address.path ?? [...lists.changedPaths][0] ?? null;
+  const openPaths = useOpenPaths(selectedPath);
   // 주소는 남이 만든 링크일 수 있어 파일 목록에 있는 경로만 읽는다
-  const selectedEntry: TreeEntry | null = findFileEntry(entries, selectedPath);
-  const canShow: boolean = selectedEntry !== null && canShowFile(selectedEntry);
-  const sourceQuery: UseQueryResult<FileSource, Error> = useGetFileSource(codeRefView.codeRef, canShow ? selectedPath : null);
-  const isCommitting: boolean = useIsCommitting();
-  const selectFromTree: (path: string) => void = useStableSelect(select);
+  const selectedEntry = findFileEntry(entries, selectedPath);
+  const canShow = selectedEntry !== null && canShowFile(selectedEntry);
+  const sourceQuery = useGetFileSource(codeRefView.codeRef, canShow ? selectedPath : null);
+  const isCommitting = useIsCommitting();
+  const selectFromTree = useStableSelect(select);
 
-  function select(path: string): void {
+  function select(path: string) {
     address.open(path, address.view === CodeView.IMPACT ? CodeView.IMPACT : CodeView.CODE, false);
   }
 
-  function toggleHistory(): void {
-    setShowsHistory((shows: boolean): boolean => !shows);
+  function toggleHistory() {
+    setShowsHistory((shows) => !shows);
   }
 
-  function dismissNotice(): void {
-    draftSet.setDrafts((set: DraftSet): DraftSet => ({ ...set, committed: null }));
+  function dismissNotice() {
+    draftSet.setDrafts((set): DraftSet => ({ ...set, committed: null }));
   }
 
   if (detail === null && codeRefView.headQuery.isLoadingError) {
@@ -110,27 +108,27 @@ export function useWorkbench(branch: string, detail: IssueDetail | null, parts: 
     return { status: "error", error: treeQuery.error };
   }
 
-  const block: CommitBlock | null = treeQuery.isPlaceholderData ? LOADING_NEW_CODE : findCommitBlock(detail, codeRefView.headQuery.data, codeRefView.codeRef);
-  const fileEditBlock: string | null = selectedEntry !== null && canShow ? findEditBlock(selectedEntry.mode, sourceQuery.data) : null;
-  const readOnlyReason: string | null = findReadOnlyReason(block, fileEditBlock, isCommitting, sourceQuery.isPlaceholderData);
-  const draft: Draft | null = selectedPath === null ? null : draftSet.drafts.files[selectedPath] ?? null;
-  const impactPath: string = selectedPath !== null && draft !== null ? selectedPath : draftPaths[0] ?? "";
+  const block = treeQuery.isPlaceholderData ? LOADING_NEW_CODE : findCommitBlock(detail, codeRefView.headQuery.data, codeRefView.codeRef);
+  const fileEditBlock = selectedEntry !== null && canShow ? findEditBlock(selectedEntry.mode, sourceQuery.data) : null;
+  const readOnlyReason = findReadOnlyReason(block, fileEditBlock, isCommitting, sourceQuery.isPlaceholderData);
+  const draft = selectedPath === null ? null : draftSet.drafts.files[selectedPath] ?? null;
+  const impactPath = selectedPath !== null && draft !== null ? selectedPath : draftPaths[0] ?? "";
   const canUse: Record<CodeView, boolean> = { [CodeView.CODE]: true, [CodeView.DIFF]: canShow && draft !== null, [CodeView.IMPACT]: true };
-  const reviewedSha: string | null = detail === null ? null : parts.findReviewedSha(detail.pullRequestComments);
-  const unreviewedSha: string | null = detail === null ? null : parts.findUnreviewedSha(detail.pullRequest, detail.pullRequestComments);
-  const tabs: string[] = getTabPaths(openPaths.paths, draftPaths, selectedPath, lists.knownPaths);
+  const reviewedSha = detail === null ? null : parts.findReviewedSha(detail.pullRequestComments);
+  const unreviewedSha = detail === null ? null : parts.findUnreviewedSha(detail.pullRequest, detail.pullRequestComments);
+  const tabs = getTabPaths(openPaths.paths, draftPaths, selectedPath, lists.knownPaths);
 
-  const close: (path: string) => void = (path: string): void => {
+  const close: (path: string) => void = (path: string) => {
     openPaths.remove(path);
-    const next: string | null = findTabAfterClose(tabs, path);
+    const next = findTabAfterClose(tabs, path);
     if (path === selectedPath && next !== null) {
       select(next);
     }
   };
 
-  const edit: (text: string, original: string) => void = (text: string, original: string): void => {
+  const edit: (text: string, original: string) => void = (text: string, original: string) => {
     if (selectedEntry !== null && readOnlyReason === null) {
-      draftSet.setDrafts((set: DraftSet): DraftSet => updateDraft(set, selectedEntry.path, text, original, selectedEntry.sha ?? "", codeRefView.codeRef));
+      draftSet.setDrafts((set) => updateDraft(set, selectedEntry.path, text, original, selectedEntry.sha ?? "", codeRefView.codeRef));
     }
   };
 
@@ -143,7 +141,7 @@ export function useWorkbench(branch: string, detail: IssueDetail | null, parts: 
       view: canUse[address.view] ? address.view : CodeView.CODE,
       canUse: canUse,
       sourceQuery: sourceQuery,
-      change: changes.find((change: ChangedFile): boolean => change.filename === selectedEntry.path) ?? null,
+      change: changes.find((change) => change.filename === selectedEntry.path) ?? null,
       draft: draft,
       readOnlyReason: readOnlyReason,
     };

@@ -1,4 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { REPOSITORY } from "@/config/dashboard";
@@ -9,7 +8,7 @@ import { filterCandidates, sortCandidates, readRepoName, cleanSearchTerm, should
 import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
 import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
 
-const OWNER: string = REPOSITORY.split("/")[0];
+const OWNER = REPOSITORY.split("/")[0];
 
 export interface RepoPickerView {
   readonly isListFailed: boolean;
@@ -38,7 +37,7 @@ function getStatusText(status: PickerStatus): string {
     return "GitHub 에서 저장소 목록을 가져오는 중이에요.";
   }
   if (status.rowCount > 0) {
-    const countText: string = `저장소 ${status.rowCount}개`;
+    const countText = `저장소 ${status.rowCount}개`;
     return status.hasSearchFailed ? `${countText} · 지금은 GitHub 에서 더 찾지 못해 받아 둔 목록만 보여 줘요.` : countText;
   }
   if (status.isSearching) {
@@ -56,22 +55,22 @@ function getStatusText(status: PickerStatus): string {
 }
 
 export function useRepoPicker(connected: string, onPick: (repo: string) => void): RepoPickerView {
-  const [term, setTerm] = useState<string>("");
-  const [typed, setTyped] = useState<string>("");
+  const [term, setTerm] = useState("");
+  const [typed, setTyped] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
-  const candidatesQuery: UseQueryResult<readonly RepoCandidate[], Error> = useGetRepoCandidates(OWNER);
+  const candidatesQuery = useGetRepoCandidates(OWNER);
   const candidates: readonly RepoCandidate[] = candidatesQuery.data ?? [];
-  const listedCount: number = filterCandidates(candidates, term).length;
-  const needsSearch: boolean = !candidatesQuery.isPending && shouldSearchMore(candidates.length, listedCount);
-  const searchTerm: string = needsSearch ? cleanSearchTerm(term) : "";
-  const searchQuery: UseQueryResult<readonly RepoCandidate[], Error> = useSearchRepos(OWNER, searchTerm);
+  const listedCount = filterCandidates(candidates, term).length;
+  const needsSearch = !candidatesQuery.isPending && shouldSearchMore(candidates.length, listedCount);
+  const searchTerm = needsSearch ? cleanSearchTerm(term) : "";
+  const searchQuery = useSearchRepos(OWNER, searchTerm);
   const found: readonly RepoCandidate[] = searchTerm === "" ? [] : searchQuery.data ?? [];
-  const rows: RankedCandidate[] = filterCandidates(sortCandidates([...candidates, ...found], connected), term);
-  const isSearching: boolean = searchTerm !== "" && searchQuery.data === undefined && !searchQuery.isError;
+  const rows = filterCandidates(sortCandidates([...candidates, ...found], connected), term);
+  const isSearching = searchTerm !== "" && searchQuery.data === undefined && !searchQuery.isError;
 
-  function pickTyped(): void {
-    const name: string = readRepoName(typed);
-    const nameProblem: string | null = name === "" ? "저장소 주소를 적어 주세요." : checkSkillsRepository(name);
+  function pickTyped() {
+    const name = readRepoName(typed);
+    const nameProblem = name === "" ? "저장소 주소를 적어 주세요." : checkSkillsRepository(name);
     if (nameProblem !== null) {
       setProblem(`${nameProblem} 예: soo-ai-agent/agent-skills 또는 https://github.com/soo-ai-agent/agent-skills`);
       return;

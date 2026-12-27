@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { NoValue } from "@/components/ui/no-value";
@@ -20,8 +19,8 @@ export interface DraftListRowProps {
   readonly onToggle: (id: string) => void;
 }
 
-export function DraftListRow({ summary, isSelected, onToggle }: DraftListRowProps): JSX.Element {
-  const isAnswering: boolean = summary.state === DraftState.ANSWERING;
+export function DraftListRow({ summary, isSelected, onToggle }: DraftListRowProps) {
+  const isAnswering = summary.state === DraftState.ANSWERING;
   return (
     <tr>
       <td className={styles.check}>
@@ -31,7 +30,7 @@ export function DraftListRow({ summary, isSelected, onToggle }: DraftListRowProp
           checked={isSelected}
           disabled={isAnswering}
           title={isAnswering ? "Claude 가 답하는 중이라 지금은 지울 수 없어요" : undefined}
-          onChange={(): void => onToggle(summary.id)}
+          onChange={() => onToggle(summary.id)}
         />
       </td>
       <td className={tableStyles.wrap}>

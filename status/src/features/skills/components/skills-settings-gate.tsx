@@ -1,12 +1,11 @@
-import type { JSX, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import type { SkillsConnection } from "@/features/skills/types/skills-connection";
 
-export function SkillsSettingsGate({ children }: { children: ReactNode }): JSX.Element {
-  const connection: SkillsConnection = useSkillsConnection();
+export function SkillsSettingsGate({ children }: { children: ReactNode }) {
+  const connection = useSkillsConnection();
   if (connection.settings.status === "pending") {
     return <QueryLoading />;
   }

@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { NEW_ISSUE_PATH } from "@/config/paths";
@@ -9,7 +8,7 @@ interface RefusedNoticeProps {
   readonly isDefault: boolean;
 }
 
-export function RefusedNotice({reason, isDefault}: RefusedNoticeProps): JSX.Element {
+export function RefusedNotice({reason, isDefault}: RefusedNoticeProps) {
   return (
     <p className={styles.blocked} role="status">
       이 코드에 바로 올리지 못하게 막아 둔 규칙(브랜치 보호)이 있을 수 있어요. 자동화 파일(.github/workflows)을 고쳤다면 토큰에 그 권한이 없어서일 수도 있어요.

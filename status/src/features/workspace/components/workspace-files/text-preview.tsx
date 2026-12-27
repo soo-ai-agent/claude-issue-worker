@@ -1,10 +1,8 @@
-import type { JSX } from "react";
-
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownFile } from "@/components/ui/markdown-file";
-import { type TextPreviewView, useTextPreview } from "@/features/workspace/hooks/use-text-preview";
+import { useTextPreview } from "@/features/workspace/hooks/use-text-preview";
 import { isMarkdownPath } from "@/features/workspace/utils/file-tree";
 import { getGitHubFileUrl } from "@/lib/github/contents";
 import styles from "./workspace-files.module.css";
@@ -15,8 +13,8 @@ interface TextPreviewProps {
   readonly size: number | null;
 }
 
-export function TextPreview({branch, path, size}: TextPreviewProps): JSX.Element {
-  const view: TextPreviewView = useTextPreview(branch, path);
+export function TextPreview({branch, path, size}: TextPreviewProps) {
+  const view = useTextPreview(branch, path);
   if (view.status === "pending") {
     return <QueryLoading />;
   }

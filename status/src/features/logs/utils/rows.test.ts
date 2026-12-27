@@ -27,10 +27,10 @@ test("로그를 실행과 잇고, 머리말이 있으면 머리말이 먼저다"
   const header: LogHeader = {
     role: "work", runId: 2, attempt: 1, target: "issue#5", issue: null, status: "failure", started: "2026-12-21T00:59:00Z", finished: "", doneText: null,
   };
-  const rows: LogRow[] = makeLogRows(
+  const rows = makeLogRows(
     [file(RoleKey.WORK, 3), file(RoleKey.WORK, 2), file(RoleKey.TEST, 1)],
     runs,
-    (found: LogFile) => (found.runId === 2 ? header : null),
+    (found) => (found.runId === 2 ? header : null),
     true,
   );
   expect(rows.map((row) => [row.target, row.started, row.state?.conclusion ?? null])).toEqual([
@@ -45,7 +45,7 @@ test("로그를 실행과 잇고, 머리말이 있으면 머리말이 먼저다"
 test("주기 점검은 같은 실행이면 한 줄로 묶고, 묶지 않으면 따로 둔다", () => {
   const files: LogFile[] = [file(RoleKey.CLEANUP, 7), file(RoleKey.DISPATCH, 7), file(RoleKey.WORK, 6), file(RoleKey.WATCH, 7)];
   const runs = new Map([[7, run(7, "claude-dispatch", "2026-12-21T01:00:00Z")]]);
-  const merged: LogRow[] = makeLogRows(files, runs, () => null, true);
+  const merged = makeLogRows(files, runs, () => null, true);
   expect(merged.length).toBe(2);
   expect(merged[0].isPeriodic).toBe(true);
   expect(merged[0].files.map((found) => found.role)).toEqual([RoleKey.DISPATCH, RoleKey.WATCH, RoleKey.CLEANUP]);
@@ -54,7 +54,7 @@ test("주기 점검은 같은 실행이면 한 줄로 묶고, 묶지 않으면 �
 });
 
 test("로컬 날짜로 오늘·어제·날짜를 쓰고, 시각 모르는 줄은 끝에 모은다", () => {
-  const now: Date = new Date(2026, 11, 21, 10, 0);
+  const now = new Date(2026, 11, 21, 10, 0);
   expect(getDayLabel(new Date(2026, 11, 21, 0, 5).toISOString(), now)).toBe("오늘");
   expect(getDayLabel(new Date(2026, 11, 20, 23, 59).toISOString(), now)).toBe("어제");
   expect(getDayLabel(new Date(2026, 11, 19, 12, 0).toISOString(), now)).toBe("12월 19일");
@@ -74,12 +74,12 @@ test("로컬 날짜로 오늘·어제·날짜를 쓰고, 시각 모르는 줄은
 });
 
 test("대상으로 거를 때 대상을 모르는 줄도 읽어 볼 줄에 넣는다", () => {
-  const runs: Map<number, WorkflowRun> = new Map([
+  const runs = new Map<number, WorkflowRun>([
     [1, run(1, "claude-work code issue #9", "2026-12-20T01:00:00Z")],
     [2, run(2, "claude-work code issue #8", "2026-12-20T02:00:00Z")],
   ]);
-  const rows: LogRow[] = makeLogRows([file(RoleKey.WORK, 1), file(RoleKey.WORK, 2), file(RoleKey.WORK, 3)], runs, () => null, false);
-  expect(pickRowsToRead(rows, "issue#9").map((row: LogRow) => row.files[0].runId)).toEqual([1, 3]);
+  const rows = makeLogRows([file(RoleKey.WORK, 1), file(RoleKey.WORK, 2), file(RoleKey.WORK, 3)], runs, () => null, false);
+  expect(pickRowsToRead(rows, "issue#9").map((row) => row.files[0].runId)).toEqual([1, 3]);
   expect(pickRowsToRead(rows, null)).toHaveLength(3);
   expect(rows.map(isUnreadRow)).toEqual([false, false, true]);
 });
@@ -89,7 +89,7 @@ function header(target: string | null, issue: number | null): LogHeader {
 }
 
 test("이슈로 거르면 그 이슈의 PR 로 돈 테스터와 리뷰어 줄도 함께 보인다", () => {
-  const runs: Map<number, WorkflowRun> = new Map([
+  const runs = new Map<number, WorkflowRun>([
     [1, run(1, "claude-work code issue #17", "2026-12-20T01:00:00Z")],
     [2, run(2, "claude-test PR #18", "2026-12-20T02:00:00Z")],
     [3, run(3, "claude-review PR #18", "2026-12-20T03:00:00Z")],
@@ -97,39 +97,39 @@ test("이슈로 거르면 그 이슈의 PR 로 돈 테스터와 리뷰어 줄도
     [5, run(5, "claude-review PR #16", "2026-12-20T05:00:00Z")],
   ]);
   const files: LogFile[] = [file(RoleKey.WORK, 1), file(RoleKey.TEST, 2), file(RoleKey.REVIEW, 3), file(RoleKey.REVIEW, 4), file(RoleKey.REVIEW, 5)];
-  const headers: Map<number, LogHeader> = new Map([[2, header("pr#18", 17)], [4, header("pr#14", null)]]);
-  const rows: LogRow[] = makeLogRows(files, runs, (found: LogFile) => headers.get(found.runId) ?? null, false, (pullNumber: number) => (pullNumber === 18 && 17) || null);
-  expect(rows.map((row: LogRow) => row.issue)).toEqual([17, 17, 17, null, null]);
-  expect(filterRowsByTarget(rows, "issue#17").map((row: LogRow) => row.files[0].runId)).toEqual([1, 2, 3]);
-  expect(filterRowsByTarget(rows, "pr#18").map((row: LogRow) => row.files[0].runId)).toEqual([2, 3]);
-  expect(pickRowsToRead(rows, "issue#17").map((row: LogRow) => row.files[0].runId)).toEqual([1, 2, 3]);
-  expect(pickRowsToRead(rows, "pr#18").map((row: LogRow) => row.files[0].runId)).toEqual([2, 3]);
+  const headers = new Map<number, LogHeader>([[2, header("pr#18", 17)], [4, header("pr#14", null)]]);
+  const rows = makeLogRows(files, runs, (found) => headers.get(found.runId) ?? null, false, (pullNumber) => (pullNumber === 18 && 17) || null);
+  expect(rows.map((row) => row.issue)).toEqual([17, 17, 17, null, null]);
+  expect(filterRowsByTarget(rows, "issue#17").map((row) => row.files[0].runId)).toEqual([1, 2, 3]);
+  expect(filterRowsByTarget(rows, "pr#18").map((row) => row.files[0].runId)).toEqual([2, 3]);
+  expect(pickRowsToRead(rows, "issue#17").map((row) => row.files[0].runId)).toEqual([1, 2, 3]);
+  expect(pickRowsToRead(rows, "pr#18").map((row) => row.files[0].runId)).toEqual([2, 3]);
 });
 
 test("같은 PR 로 돈 줄 하나만 이슈를 알아도 그 PR 의 나머지 줄이 이어진다", () => {
-  const runs: Map<number, WorkflowRun> = new Map([1, 2, 3].map((id: number) => [id, run(id, `claude-review PR #${id === 3 ? 31 : 30}`, "2026-12-20T01:00:00Z")]));
-  const rows: LogRow[] = makeLogRows(
+  const runs = new Map([1, 2, 3].map((id) => [id, run(id, `claude-review PR #${id === 3 ? 31 : 30}`, "2026-12-20T01:00:00Z")]));
+  const rows = makeLogRows(
     [file(RoleKey.REVIEW, 1), file(RoleKey.REVIEW, 2), file(RoleKey.REVIEW, 3)],
     runs,
-    (found: LogFile) => (found.runId === 1 ? header("pr#30", 17) : null),
+    (found) => (found.runId === 1 ? header("pr#30", 17) : null),
     false,
   );
-  expect(rows.map((row: LogRow) => row.issue)).toEqual([17, 17, null]);
+  expect(rows.map((row) => row.issue)).toEqual([17, 17, null]);
 });
 
 test("이슈와 PR 의 번호가 같아도 거르기가 섞이지 않는다", () => {
-  const runs: Map<number, WorkflowRun> = new Map([
+  const runs = new Map<number, WorkflowRun>([
     [1, run(1, "claude-work code issue #14", "2026-12-20T01:00:00Z")],
     [2, run(2, "claude-test PR #15", "2026-12-20T02:00:00Z")],
     [3, run(3, "claude-test PR #14", "2026-12-20T03:00:00Z")],
   ]);
-  const issueByPull: Map<number, number> = new Map([[15, 14], [14, 13]]);
-  const rows: LogRow[] = makeLogRows(
+  const issueByPull = new Map<number, number>([[15, 14], [14, 13]]);
+  const rows = makeLogRows(
     [file(RoleKey.WORK, 1), file(RoleKey.TEST, 2), file(RoleKey.TEST, 3)], runs, () => null, false,
-    (pullNumber: number) => issueByPull.get(pullNumber) ?? null,
+    (pullNumber) => issueByPull.get(pullNumber) ?? null,
   );
-  expect(filterRowsByTarget(rows, "issue#14").map((row: LogRow) => row.files[0].runId)).toEqual([1, 2]);
-  expect(filterRowsByTarget(rows, "pr#14").map((row: LogRow) => row.files[0].runId)).toEqual([3]);
+  expect(filterRowsByTarget(rows, "issue#14").map((row) => row.files[0].runId)).toEqual([1, 2]);
+  expect(filterRowsByTarget(rows, "pr#14").map((row) => row.files[0].runId)).toEqual([3]);
 });
 
 test("로그가 없는 실행도 줄이 되고, 최근 실행부터 로그 줄과 섞인다", () => {
@@ -143,25 +143,25 @@ test("로그가 없는 실행도 줄이 되고, 최근 실행부터 로그 줄�
     { ...workRun(1, "completed"), path: ".github/workflows/ci.yml" },
   ];
   const files: LogFile[] = [file(RoleKey.WORK, 4)];
-  const runRows: LogRow[] = makeRowsWithoutLog(runs, files, true);
-  expect(runRows.map((row: LogRow) => [row.runId, row.role, row.isPeriodic, row.state?.status, row.target, row.files.length])).toEqual([
+  const runRows = makeRowsWithoutLog(runs, files, true);
+  expect(runRows.map((row) => [row.runId, row.role, row.isPeriodic, row.state?.status, row.target, row.files.length])).toEqual([
     [5, RoleKey.WORK, false, "in_progress", { kind: "issue", number: 5 }, 0],
     [3, RoleKey.WORK, false, "completed", { kind: "issue", number: 3 }, 0],
     [2, RoleKey.DISPATCH, true, "completed", { kind: "issue", number: 2 }, 0],
   ]);
   expect(makeRowsWithoutLog(runs, files, false)[2].isPeriodic).toBe(false);
 
-  const logRows: LogRow[] = makeLogRows(files, new Map(runs.map((found: WorkflowRun) => [found.id, found])), () => null, true);
-  expect(mergeRowsByRun(logRows, runRows).map((row: LogRow) => row.key)).toEqual(["run/5", "work/4-1", "run/3", "run/2"]);
+  const logRows = makeLogRows(files, new Map(runs.map((found) => [found.id, found])), () => null, true);
+  expect(mergeRowsByRun(logRows, runRows).map((row) => row.key)).toEqual(["run/5", "work/4-1", "run/3", "run/2"]);
 });
 
 test("다시 돌리는 중인 실행은 마지막 시도 줄에만 지금 상태를 보인다", () => {
   const rerun: WorkflowRun = { ...run(7, "claude-test PR #10", "2026-12-20T01:00:00Z", null), status: "in_progress" };
   const done: LogHeader = { role: "test", runId: 7, attempt: 1, target: "pr#10", issue: null, status: "failure", started: "2026-12-20T00:00:00Z", finished: "", doneText: null };
   const files: LogFile[] = [{ ...file(RoleKey.TEST, 7), attempt: 2 }, file(RoleKey.TEST, 7)];
-  const rows: LogRow[] = makeLogRows(files, new Map([[7, rerun]]), () => done, false);
+  const rows = makeLogRows(files, new Map([[7, rerun]]), () => done, false);
 
-  expect(rows.map((row: LogRow) => [row.isLatestAttempt, row.state?.status, row.state?.conclusion])).toEqual([
+  expect(rows.map((row) => [row.isLatestAttempt, row.state?.status, row.state?.conclusion])).toEqual([
     [true, "in_progress", null],
     [false, "completed", "failure"],
   ]);

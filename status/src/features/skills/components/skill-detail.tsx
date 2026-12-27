@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { Icon, IconName } from "@/components/ui/icon";
@@ -7,11 +6,11 @@ import { SharedSkillDeleteButton } from "@/features/skills/components/shared-ski
 import { SkillDocument } from "@/features/skills/components/skill-document";
 import { SkillNotFound } from "@/features/skills/components/skill-not-found";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
-import { type SkillDetailView, useSkillDetail } from "@/features/skills/hooks/use-skill-detail";
+import { useSkillDetail } from "@/features/skills/hooks/use-skill-detail";
 import styles from "./skill-detail.module.css";
 
-export function SkillDetail({ group, name }: { group: string; name: string }): JSX.Element {
-  const detail: SkillDetailView = useSkillDetail(group, name);
+export function SkillDetail({ group, name }: { group: string; name: string }) {
+  const detail = useSkillDetail(group, name);
   if (detail.status === "missing") {
     return <SkillNotFound />;
   }
@@ -19,7 +18,7 @@ export function SkillDetail({ group, name }: { group: string; name: string }): J
     return <SkillsUnavailable view={detail} />;
   }
   const { connected, skill } = detail;
-  const editPath: string | undefined = connected.canWrite ? getSkillPath(skill.group, skill.name, "edit") : undefined;
+  const editPath = connected.canWrite ? getSkillPath(skill.group, skill.name, "edit") : undefined;
   return (
     <>
       <div className={styles.titleRow}>

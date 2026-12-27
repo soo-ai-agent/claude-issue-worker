@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -9,14 +8,12 @@ import { CatalogDoes } from "@/features/tests/components/catalog-does";
 import { CatalogGroupSection } from "@/features/tests/components/catalog-group-section";
 import { CatalogStepsNote } from "@/features/tests/components/catalog-steps-note";
 import { NoTester } from "@/features/tests/components/no-tester";
-import { type TestCatalogView, useTestCatalog } from "@/features/tests/hooks/use-test-catalog";
-import type { CatalogGroup } from "@/features/tests/types/catalog-group";
-import type { UnmatchedStep } from "@/features/tests/types/unmatched-step";
+import { useTestCatalog } from "@/features/tests/hooks/use-test-catalog";
 import page from "./tests.module.css";
 import styles from "./test-catalog.module.css";
 
-export function TestCatalog(): JSX.Element {
-  const catalog: TestCatalogView = useTestCatalog();
+export function TestCatalog() {
+  const catalog = useTestCatalog();
   if (catalog.status === "pending") {
     return <QueryLoading />;
   }
@@ -66,7 +63,7 @@ export function TestCatalog(): JSX.Element {
         ? <p className={page.muted}>「건너뜀」은 코드에서 꺼 둔 테스트라 돌지 않아요.</p>
         : <></>}
       <CatalogStepsNote note={catalog.stepsNote} />
-      {catalog.groups.map((group: CatalogGroup): JSX.Element => <CatalogGroupSection key={group.title} group={group} />)}
+      {catalog.groups.map((group) => <CatalogGroupSection key={group.title} group={group} />)}
       {catalog.unmatched.length === 0
         ? <></>
         : (
@@ -74,7 +71,7 @@ export function TestCatalog(): JSX.Element {
             <summary>테스트 이름과 맞지 않은 설명 <span className="data-muted">{catalog.unmatched.length}</span>개</summary>
             <p className={page.muted}>테스터가 보고에 적었지만 위 테스트와 이름이 맞지 않아 붙이지 못한 설명이에요.</p>
             <ul className={`${styles.file} ${styles.tests}`}>
-              {catalog.unmatched.map((row: UnmatchedStep, index: number): JSX.Element => (
+              {catalog.unmatched.map((row, index) => (
                 <li key={index} className={styles.test}>
                   <p className={styles.name}>{row.name}</p>
                   <CatalogDoes steps={row.steps} pr={row.pr} />
@@ -89,7 +86,7 @@ export function TestCatalog(): JSX.Element {
           <details className={styles.others}>
             <summary>테스트 이름을 읽지 못한 파일 <span className="data-muted">{catalog.others.length}</span>개</summary>
             <p className={page.muted}>위의 수에는 넣지 않았어요.</p>
-            <ul>{catalog.others.map((path: string): JSX.Element => <li key={path} className={styles.path}>{path}</li>)}</ul>
+            <ul>{catalog.others.map((path) => <li key={path} className={styles.path}>{path}</li>)}</ul>
           </details>
         )}
     </div>

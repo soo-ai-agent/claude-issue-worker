@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { getLogPath } from "@/config/paths";
@@ -13,14 +12,14 @@ interface LogUnreadRowsProps {
   readonly files: readonly LogFile[];
 }
 
-export function LogUnreadRows({ rowCount, files }: LogUnreadRowsProps): JSX.Element {
+export function LogUnreadRows({ rowCount, files }: LogUnreadRowsProps) {
   return (
     <tr>
       <td colSpan={LOG_COLUMN_COUNT}>
         <details className={list.unread}>
           <summary>정보를 읽지 못한 로그 <span className="data">{rowCount}</span>개</summary>
           <span className={list.views}>
-            {files.map((file: LogFile): JSX.Element => (
+            {files.map((file) => (
               <Link key={`${file.role}/${getRunKey(file)}`} to={getLogPath(file.role, getRunKey(file))}>
                 {getRoleName(file.role)} <span className="data">{file.runId}</span>
               </Link>

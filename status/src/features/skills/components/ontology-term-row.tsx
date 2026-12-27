@@ -1,13 +1,11 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import tableStyles from "@/components/ui/data-table.module.css";
 import { getSkillPath } from "@/config/paths";
-import type { SkillNode } from "@/features/skills/types/skill-node";
 import type { OntologyTermRow as TermRow } from "@/features/skills/utils/ontology-drawing";
 import styles from "./ontology-graph.module.css";
 
-export function OntologyTermRow({ row }: { row: TermRow }): JSX.Element {
+export function OntologyTermRow({ row }: { row: TermRow }) {
   return (
     <tr>
       <td>{row.term.label} <code className={tableStyles.meta}>{row.term.id}</code></td>
@@ -18,7 +16,7 @@ export function OntologyTermRow({ row }: { row: TermRow }): JSX.Element {
           ? "-"
           : (
             <ul className={styles.skillLinks}>
-              {row.skills.map((skill: SkillNode): JSX.Element => (
+              {row.skills.map((skill) => (
                 <li key={`${skill.group}/${skill.name}`}><Link to={getSkillPath(skill.group, skill.name)}>{skill.name}</Link></li>
               ))}
             </ul>

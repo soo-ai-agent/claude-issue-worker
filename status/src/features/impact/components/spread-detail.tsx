@@ -1,9 +1,7 @@
-import type { JSX } from "react";
-
 import { HopList } from "@/features/impact/components/hop-list";
 import { HopTable } from "@/features/impact/components/hop-table";
 import { Rings } from "@/features/impact/components/rings";
-import { type HopGroup, MAX_DOTS, type SpreadViewModel } from "@/features/impact/hooks/use-spread-view";
+import { MAX_DOTS, type SpreadViewModel } from "@/features/impact/hooks/use-spread-view";
 import sectionStyles from "./impact-section.module.css";
 import styles from "./file-impact.module.css";
 
@@ -13,7 +11,7 @@ interface SpreadDetailProps {
   readonly getHref: (path: string) => string;
 }
 
-export function SpreadDetail({view, knownPaths, getHref}: SpreadDetailProps): JSX.Element {
+export function SpreadDetail({view, knownPaths, getHref}: SpreadDetailProps) {
   return (
     <>
       <Rings layout={view.layout} summary={view.summary} knownPaths={knownPaths} getHref={getHref} />
@@ -37,7 +35,7 @@ export function SpreadDetail({view, knownPaths, getHref}: SpreadDetailProps): JS
         : <></>}
       <HopTable hops={view.spread.hops} />
       <div className={sectionStyles.groups}>
-        {view.hopGroups.map((group: HopGroup): JSX.Element => (
+        {view.hopGroups.map((group) => (
           <HopList key={group.hop.hop} hop={group.hop} files={group.files} knownPaths={knownPaths} getHref={getHref} />
         ))}
       </div>

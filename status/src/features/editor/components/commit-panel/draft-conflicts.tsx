@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { Button } from "@/components/ui/button";
 import styles from "@/features/editor/components/commit-panel.module.css";
 
@@ -11,7 +9,7 @@ interface DraftConflictsProps {
   readonly onAccept: () => void;
 }
 
-export function DraftConflicts({conflicts, isBaseMoved, base, codeRef, onAccept}: DraftConflictsProps): JSX.Element {
+export function DraftConflicts({conflicts, isBaseMoved, base, codeRef, onAccept}: DraftConflictsProps) {
   if (conflicts.length > 0) {
     return (
       <div className={styles.warning} role="status">
@@ -19,7 +17,7 @@ export function DraftConflicts({conflicts, isBaseMoved, base, codeRef, onAccept}
           <strong>그 사이 바뀐 파일이 있어요.</strong> 내가 고치기 시작한 뒤에 다른 커밋이 이 파일을 고쳤거나 지웠어요.
           이대로 올리면 그 커밋이 바꾼 내용이 내 것으로 덮여요. 「바뀐 곳 보기」에서 지워질 줄(−)을 확인해 주세요.
         </p>
-        <ul>{conflicts.map((path: string): JSX.Element => <li key={path}><code className="data">{path}</code></li>)}</ul>
+        <ul>{conflicts.map((path) => <li key={path}><code className="data">{path}</code></li>)}</ul>
         <Button onClick={onAccept}>확인했어요, 내 수정으로 올릴게요</Button>
       </div>
     );

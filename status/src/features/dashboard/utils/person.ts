@@ -34,8 +34,8 @@ export interface PersonGuideWithReason {
 
 type GuideText = Omit<PersonGuide, "cause">;
 
-const COMMENT_RESTARTS: string = "이슈에 코멘트로 어떻게 할지 알려 줘요. 그러면 일꾼이 다시 시작해요.";
-const MANY_TIMES: string = "여러 번";
+const COMMENT_RESTARTS = "이슈에 코멘트로 어떻게 할지 알려 줘요. 그러면 일꾼이 다시 시작해요.";
+const MANY_TIMES = "여러 번";
 
 const GUIDE_BY_CAUSE: Record<PersonCause, GuideText> = {
   [PersonCause.HALTED]: {
@@ -165,7 +165,7 @@ const TAB_BY_ACTION: Partial<Record<PersonAction, string>> = {
 };
 
 export function findPersonActionPath(action: PersonAction, issueNumber: number): string | null {
-  const tab: string | undefined = TAB_BY_ACTION[action];
+  const tab = TAB_BY_ACTION[action];
   if (tab !== undefined) {
     return getIssuePath(issueNumber, tab);
   }
@@ -211,44 +211,44 @@ const STOP_PATTERNS: readonly (readonly [RegExp, PersonCause])[] = [
   [/끝까지 가지 못했어요|비교하지 못|push 하지 못했어요|올리지 못해/, PersonCause.CHECK_FAILED],
 ];
 
-const WARNING_MARK: RegExp = /^(?:⚠️|\s)+/u;
+const WARNING_MARK = /^(?:⚠️|\s)+/u;
 
 export function findStopGuide(body: string): PersonGuide | null {
-  const firstLine: string = body.split("\n")[0].replace(WARNING_MARK, "");
+  const firstLine = body.split("\n")[0].replace(WARNING_MARK, "");
   for (const [pattern, cause] of STOP_PATTERNS) {
-    const match: RegExpExecArray | null = pattern.exec(firstLine);
+    const match = pattern.exec(firstLine);
     if (match !== null) {
-      const guide: PersonGuide = getGuideByCause(cause);
+      const guide = getGuideByCause(cause);
       return match[1] === undefined ? guide : { ...guide, whatHappened: guide.whatHappened.replace(MANY_TIMES, `${match[1]}번`) };
     }
   }
   return null;
 }
 
-export const RESULT_START: string = "🤖 Claude 실행 결과";
-const QUESTION_START: string = "❓";
-const LIMIT_START: string = "⏸";
+export const RESULT_START = "🤖 Claude 실행 결과";
+const QUESTION_START = "❓";
+const LIMIT_START = "⏸";
 
 export function findGuideWithReason(state: StageState, comments: readonly Comment[]): PersonGuideWithReason | null {
-  const guide: PersonGuide | null = findPersonGuide(state);
+  const guide = findPersonGuide(state);
   if (guide === null) {
     return null;
   }
   if (guide.cause === PersonCause.LIMIT) {
-    const limitComment: Comment | null = comments.findLast((comment: Comment): boolean => comment.body.startsWith(LIMIT_START)) ?? null;
+    const limitComment = comments.findLast((comment) => comment.body.startsWith(LIMIT_START)) ?? null;
     return { guide: guide, reasonComment: limitComment, reason: null };
   }
   const guideWithoutReason: PersonGuideWithReason = { guide: guide, reasonComment: null, reason: null };
   if (guide.cause !== PersonCause.HALTED && guide.cause !== PersonCause.NOT_STARTED) {
     return guideWithoutReason;
   }
-  const lastComment: Comment | undefined = comments.findLast((comment: Comment): boolean =>
+  const lastComment = comments.findLast((comment) =>
     isStopComment(comment) || comment.body.startsWith(QUESTION_START) || comment.body.startsWith(RESULT_START));
   if (lastComment === undefined) {
     return guideWithoutReason;
   }
   if (isStopComment(lastComment)) {
-    const narrowed: PersonGuide = findStopGuide(lastComment.body) ?? guide;
+    const narrowed = findStopGuide(lastComment.body) ?? guide;
     return { guide: narrowed, reasonComment: lastComment, reason: findPersonReason(narrowed.cause, lastComment, comments) };
   }
   if (guide.cause === PersonCause.HALTED) {

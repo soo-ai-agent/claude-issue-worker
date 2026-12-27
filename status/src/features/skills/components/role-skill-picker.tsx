@@ -1,6 +1,4 @@
-import type { ChangeEvent, JSX } from "react";
-
-import { type RoleSkillOption, type RoleSkillPickerView, useRoleSkillPicker } from "@/features/skills/hooks/use-role-skill-picker";
+import { useRoleSkillPicker } from "@/features/skills/hooks/use-role-skill-picker";
 import { getSkillSourceLabel } from "@/features/skills/utils/shared-skills";
 import type { SelectedSkill } from "@/features/skills/types/selected-skill";
 import type { SkillRow } from "@/features/skills/types/skill-row";
@@ -13,8 +11,8 @@ interface RoleSkillPickerProps {
   readonly onToggle: (skill: string, isOn: boolean) => void;
 }
 
-export function RoleSkillPicker({ role, skills, selected, onToggle }: RoleSkillPickerProps): JSX.Element {
-  const picker: RoleSkillPickerView = useRoleSkillPicker(skills, selected);
+export function RoleSkillPicker({ role, skills, selected, onToggle }: RoleSkillPickerProps) {
+  const picker = useRoleSkillPicker(skills, selected);
   return (
     <details className={styles.picker}>
       <summary>스킬 고르기</summary>
@@ -23,18 +21,18 @@ export function RoleSkillPicker({ role, skills, selected, onToggle }: RoleSkillP
         aria-label={`${role}에게 실을 스킬 찾기`}
         placeholder="이름, 설명으로 찾기"
         value={picker.filter}
-        onChange={(event: ChangeEvent<HTMLInputElement>): void => picker.changeFilter(event.target.value)}
+        onChange={(event) => picker.changeFilter(event.target.value)}
       />
       <ul className={styles.options}>
         {picker.options.length === 0 ? <li className={styles.empty}>찾는 스킬이 없어요.</li> : null}
-        {picker.options.map((option: RoleSkillOption): JSX.Element => (
+        {picker.options.map((option) => (
           <li key={option.skill.name}>
             <label className={styles.option}>
               <input
                 type="checkbox"
                 aria-label={`${option.skill.name} 을 ${role}에게 싣기`}
                 checked={option.isSelected}
-                onChange={(event: ChangeEvent<HTMLInputElement>): void => onToggle(option.skill.name, event.target.checked)}
+                onChange={(event) => onToggle(option.skill.name, event.target.checked)}
               />
               <span className={styles.optionName}>{option.skill.name}</span>
               <span className={styles.mark}>{getSkillSourceLabel(option.skill)}</span>

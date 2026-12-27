@@ -1,4 +1,4 @@
-import type { ChangeEvent, JSX } from "react";
+import type { ChangeEvent } from "react";
 
 import { SettingSelect } from "@/features/settings/components/setting-select";
 import { FieldKind } from "@/features/settings/types/field-kind";
@@ -14,21 +14,21 @@ interface SettingInputProps {
   readonly onChange: (value: string) => void;
 }
 
-export function SettingInput({ field, id, value, describedBy, onChange }: SettingInputProps): JSX.Element {
-  function changeText(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>): void {
+export function SettingInput({ field, id, value, describedBy, onChange }: SettingInputProps) {
+  function changeText(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     onChange(event.target.value);
   }
 
   if (field.kind === FieldKind.CHECKBOX) {
-    const checkedValue: string = field.checkedValue ?? "";
-    const uncheckedValue: string = field.uncheckedValue ?? "";
+    const checkedValue = field.checkedValue ?? "";
+    const uncheckedValue = field.uncheckedValue ?? "";
     return (
       <input
         type="checkbox"
         id={id}
         aria-describedby={describedBy}
         checked={value === checkedValue}
-        onChange={(event: ChangeEvent<HTMLInputElement>): void => onChange(event.target.checked ? checkedValue : uncheckedValue)}
+        onChange={(event) => onChange(event.target.checked ? checkedValue : uncheckedValue)}
       />
     );
   }

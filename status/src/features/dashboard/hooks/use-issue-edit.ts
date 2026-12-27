@@ -1,7 +1,4 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import type { IssueDetail } from "@/types/issue-detail";
 import type { Issue } from "@/types/github/issue";
 
 export type IssueEditView =
@@ -9,7 +6,7 @@ export type IssueEditView =
   | { readonly status: "success"; readonly issue: Issue };
 
 export function useIssueEdit(issueNumber: number): IssueEditView {
-  const detailQuery: UseQueryResult<IssueDetail, Error> = useGetIssueDetail(issueNumber);
+  const detailQuery = useGetIssueDetail(issueNumber);
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }

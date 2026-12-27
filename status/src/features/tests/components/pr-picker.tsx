@@ -1,4 +1,4 @@
-import type { ChangeEvent, JSX } from "react";
+import type { ChangeEvent } from "react";
 
 import styles from "./tests.module.css";
 
@@ -8,8 +8,8 @@ interface PrPickerProps {
   readonly onPick: (pr: number) => void;
 }
 
-export function PrPicker({ prs, picked, onPick }: PrPickerProps): JSX.Element {
-  function handleChange(event: ChangeEvent<HTMLSelectElement>): void {
+export function PrPicker({ prs, picked, onPick }: PrPickerProps) {
+  function handleChange(event: ChangeEvent<HTMLSelectElement>) {
     onPick(Number(event.target.value));
   }
 
@@ -17,7 +17,7 @@ export function PrPicker({ prs, picked, onPick }: PrPickerProps): JSX.Element {
     <label className={styles.picker}>
       PR
       <select value={picked ?? ""} onChange={handleChange}>
-        {prs.map((pr: number): JSX.Element => <option key={pr} value={pr}>#{pr}</option>)}
+        {prs.map((pr) => <option key={pr} value={pr}>#{pr}</option>)}
       </select>
     </label>
   );

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { type ParsedTest, type ReportStep, TestKind, makeCatalog, pickCatalogPaths, hasScreenConfig, getTestKind, getRecentPrs, readFileTests } from "@/features/tests/utils/test-catalog";
 
-const JS: string = [
+const JS = [
   "import { test } from \"node:test\";",
   "",
   "test(\"합계를 더한다\", () => {",
@@ -26,7 +26,7 @@ const JS: string = [
   "});",
 ].join("\n");
 
-const PY: string = [
+const PY = [
   "import pytest",
   "",
   "def helper():",
@@ -47,7 +47,7 @@ const PY: string = [
 ].join("\n");
 
 function getTestNames(tests: readonly ParsedTest[]): string[] {
-  return tests.map((test: ParsedTest) => [...test.groups, test.name].join(">") + (test.isSkipped ? " (건너뜀)" : ""));
+  return tests.map((test) => [...test.groups, test.name].join(">") + (test.isSkipped ? " (건너뜀)" : ""));
 }
 
 function makeStep(name: string, steps: string, pr: number = 1): ReportStep {
@@ -60,7 +60,7 @@ function getAttachedSteps(source: string, steps: readonly ReportStep[]): (readon
 
 describe("test-catalog", () => {
   it("테스트 경로에 맞는 코드 파일만 고르고, 많으면 이름이 테스트 파일 꼴인 것부터 상한까지 읽는다", () => {
-    const paths: string[] = ["test/cart.test.js", "test/fixtures/data.json", "e2e/cart.spec.ts", "src/cart.js", "tests/test_cart.py", "test/shot.png", "test/a.d.ts"];
+    const paths = ["test/cart.test.js", "test/fixtures/data.json", "e2e/cart.spec.ts", "src/cart.js", "tests/test_cart.py", "test/shot.png", "test/a.d.ts"];
     expect(pickCatalogPaths(paths, "test/* e2e/* tests/*")).toEqual({ count: 3, paths: ["test/cart.test.js", "e2e/cart.spec.ts", "tests/test_cart.py"] });
     expect(pickCatalogPaths(paths, "")).toEqual({ count: 0, paths: [] });
     expect(pickCatalogPaths(["test/a-helper.js", "test/b.js", "test/z.test.js", "test/conftest.py", "test/test_a.py"], "test/*", 3))
@@ -69,7 +69,7 @@ describe("test-catalog", () => {
 
   it("보고를 읽을 PR 은 최근 것부터 겹치지 않게 상한까지 고른다", () => {
     expect(getRecentPrs([{ pr: 7 }, { pr: null }, { pr: 5 }, { pr: 7 }, { pr: 3 }], 2)).toEqual([7, 5]);
-    expect(getRecentPrs(Array.from({ length: 20 }, (_: unknown, index: number) => ({ pr: index })))).toHaveLength(10);
+    expect(getRecentPrs(Array.from({ length: 20 }, (_, index) => ({ pr: index })))).toHaveLength(10);
   });
 
   it("JS 에서 test, it, describe 의 첫 문자열을 읽고 묶음과 건너뜀을 붙인다", () => {
@@ -83,7 +83,7 @@ describe("test-catalog", () => {
   });
 
   it("Playwright 의 test.describe 는 묶음이고, test.step 과 test.use 는 테스트가 아니다", () => {
-    const source: string = [
+    const source = [
       "test.describe('장바구니', () => {",
       "  test.beforeEach(async () => {});",
       "  test('보인다', async ({ page }) => {",
@@ -102,7 +102,7 @@ describe("test-catalog", () => {
   });
 
   it("코드로 만든 이름은 버리고, 다음 줄로 내린 이름은 읽는다", () => {
-    const source: string = [
+    const source = [
       "test('a' + b, () => {});",
       "test(`합계 ${n} 원`, () => {});",
       "it.each([1, 2])(\"더한다 %i\", () => {});",
@@ -116,7 +116,7 @@ describe("test-catalog", () => {
   });
 
   it("여러 줄 주석과 여러 줄 문자열 안의 test( 는 세지 않는다", () => {
-    const source: string = [
+    const source = [
       "/*",
       "test('블록 주석 안', () => {});",
       "*/",
@@ -132,13 +132,13 @@ describe("test-catalog", () => {
       "test(\"don't\", () => {});",
     ].join("\n");
     expect(getTestNames(readFileTests("a.test.ts", source))).toEqual(["진짜", "don't"]);
-    const python: string = ["'''", "def test_in_string():", "'''", "x = \"\"\"a\"\"\"  # 한 줄짜리", "def test_real():", "    \"\"\"", "    def test_in_doc():", "    \"\"\"", "    pass"].join("\n");
+    const python = ["'''", "def test_in_string():", "'''", "x = \"\"\"a\"\"\"  # 한 줄짜리", "def test_real():", "    \"\"\"", "    def test_in_doc():", "    \"\"\"", "    pass"].join("\n");
     expect(getTestNames(readFileTests("test_a.py", python))).toEqual(["test_real"]);
   });
 
   it("Python 에서 test 로 시작하는 함수를 읽고, class 는 이름과 상관없이 묶음으로 본다", () => {
     expect(getTestNames(readFileTests("tests/test_cart.py", PY))).toEqual(["test_total", "TestCoupon>test_reject", "TestCoupon>test_async", "test_after_class"]);
-    const unittest: string = [
+    const unittest = [
       "class RolesTest(unittest.TestCase):",
       "    def setUp(self):",
       "        pass",
@@ -156,7 +156,7 @@ describe("test-catalog", () => {
   it("Playwright 를 가져오는 줄이 있고 설정 파일이 있는 저장소에서만 화면 테스트로 본다", () => {
     expect(hasScreenConfig(["src/a.ts", "web/playwright.config.ts"])).toBe(true);
     expect(hasScreenConfig(["src/playwright.config.json", "vitest.config.ts"])).toBe(false);
-    const screen: string[] = [
+    const screen = [
       "import { test } from \"@playwright/test\";",
       "import {\n  test,\n} from '@playwright/test';",
       "const { test } = require('@playwright/test');",
@@ -176,7 +176,7 @@ describe("test-catalog", () => {
   });
 
   it("이름이 같은 보고 줄의 「하는 일」을 단계로 나누고, 최근 것을 쓴다", () => {
-    const source: string = "describe('장바구니', () => {\n  it('합계를 더한다', () => {});\n});";
+    const source = "describe('장바구니', () => {\n  it('합계를 더한다', () => {});\n});";
     const catalog = makeCatalog([["a.test.js", source]], [makeStep("합계를 더한다 (실행 못 함)", "화면을 연다 → 합계를 본다", 9), makeStep("합계를 더한다", "예전 설명", 3)], false);
     expect(catalog.files[0].tests[0]).toMatchObject({ steps: ["화면을 연다", "합계를 본다"], pr: 9 });
     expect(catalog.unmatched).toEqual([]);
@@ -185,11 +185,11 @@ describe("test-catalog", () => {
   });
 
   it("이름이 다르면 붙이지 않고 남는 줄로 모은다. 설명을 지어내지 않는다", () => {
-    const names = (texts: readonly string[]): string => texts.map((text: string) => `test(${JSON.stringify(text)}, () => {});`).join("\n");
+    const names = (texts: readonly string[]): string => texts.map((text) => `test(${JSON.stringify(text)}, () => {});`).join("\n");
     const rows: ReportStep[] = [makeStep("add 12", "가"), makeStep("ab c", "나"), makeStep("합계를 낸다 (세금 포함)", "다"), makeStep("???", "라"), makeStep("", "마"), makeStep("기존 테스트 27개", "바", 2), makeStep("기존 테스트 27개", "옛", 1)];
     expect(getAttachedSteps(names(["add: 1+2", "b c", "합계를 낸다", "!!!", "()"]), rows)).toEqual([[], [], [], [], []]);
     const catalog = makeCatalog([["a.test.js", names(["합계를 낸다"])]], rows, false);
-    expect(catalog.unmatched.map((row: ReportStep) => [row.name, row.steps])).toEqual([
+    expect(catalog.unmatched.map((row) => [row.name, row.steps])).toEqual([
       ["add 12", "가"], ["ab c", "나"], ["합계를 낸다 (세금 포함)", "다"], ["???", "라"], ["", "마"], ["기존 테스트 27개", "바"],
     ]);
     expect(getAttachedSteps(names(["합계를 낸다 (세금 포함)"]), rows)).toEqual([["다"]]);
@@ -208,7 +208,7 @@ describe("test-catalog", () => {
   });
 
   it("파일마다 종류, 글, 테스트를 묶는다", () => {
-    const spec: string = "import { test } from '@playwright/test';\ntest('화면이 열린다', async () => {});";
+    const spec = "import { test } from '@playwright/test';\ntest('화면이 열린다', async () => {});";
     const catalog = makeCatalog([["a.test.js", JS], ["e2e/a.spec.js", spec], ["test/helper.js", "export const a = 1;"]], [makeStep("화면이 열린다", "화면을 연다")], true);
     expect(catalog.files.map((file) => [file.path, file.kind, file.tests.length])).toEqual([
       ["a.test.js", TestKind.BASIC, 5], ["e2e/a.spec.js", TestKind.SCREEN, 1], ["test/helper.js", TestKind.BASIC, 0],

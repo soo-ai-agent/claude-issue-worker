@@ -5,16 +5,15 @@ import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS } from "@/config/refresh-interv
 import { useGetWorkspaceRuns } from "@/features/dashboard/hooks/use-get-workspace-runs";
 import { hasAnsweringDraft } from "@/features/dashboard/utils/draft-run";
 import { threadsOptions, type workspaceQueryKeys } from "@/lib/github/workspace";
-import type { WorkflowRun } from "@/types/github/workflow-run";
 import type { Thread } from "@/types/thread";
 
 type DraftThreadsQuery = Query<readonly Thread[], Error, readonly Thread[], ReturnType<typeof workspaceQueryKeys.threads>>;
 
 export function useGetDraftThreads(): UseQueryResult<readonly Thread[], Error> {
-  const runsQuery: UseQueryResult<readonly WorkflowRun[], Error> = useGetWorkspaceRuns();
+  const runsQuery = useGetWorkspaceRuns();
 
   function getInterval(query: DraftThreadsQuery): number {
-    const isAnswering: boolean = hasAnsweringDraft(query.state.data ?? [], runsQuery.data ?? [], Date.now());
+    const isAnswering = hasAnsweringDraft(query.state.data ?? [], runsQuery.data ?? [], Date.now());
     return isAnswering ? RUNNING_INTERVAL_MS : RELOAD_INTERVAL_MS;
   }
 

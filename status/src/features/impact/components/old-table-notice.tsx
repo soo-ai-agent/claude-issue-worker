@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import styles from "./impact-section.module.css";
 
 interface OldTableNoticeProps {
@@ -8,7 +6,7 @@ interface OldTableNoticeProps {
   readonly borrowedPr: number | null;
 }
 
-export function OldTableNotice({tableSha, codeRef, borrowedPr}: OldTableNoticeProps): JSX.Element {
+export function OldTableNotice({tableSha, codeRef, borrowedPr}: OldTableNoticeProps) {
   if (borrowedPr !== null) {
     return (
       <p className={styles.notice}>

@@ -11,7 +11,6 @@ import type { TimelineSource } from "@/types/timeline-source";
 import type { Comment } from "@/types/github/comment";
 import type { Commit } from "@/types/github/commit";
 import type { IssueEvent } from "@/types/github/issue-event";
-import type { PullRequest } from "@/types/github/pull-request";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import { getDayText } from "@/utils/time";
 
@@ -32,8 +31,8 @@ const MEANING_BY_LABEL: Record<string, LabelMeaning> = {
   [EngineLabel.HALTED]: { actor: Actor.ENGINE, text: "멈춤" },
 };
 
-const HEADING_MARK: RegExp = /^#+\s*/;
-const COMMENT_TEXT_MAX_LENGTH: number = 80;
+const HEADING_MARK = /^#+\s*/;
+const COMMENT_TEXT_MAX_LENGTH = 80;
 
 const ACTOR_BY_COMMENT_START: readonly (readonly [string, Actor])[] = [
   ["📝", Actor.WORKER],
@@ -63,7 +62,7 @@ function makeLabelEvents(records: readonly IssueEvent[], number: number): Timeli
     if (record.event !== "labeled" || !("label" in record) || !(record.label.name in MEANING_BY_LABEL)) {
       continue;
     }
-    const meaning: LabelMeaning = MEANING_BY_LABEL[record.label.name];
+    const meaning = MEANING_BY_LABEL[record.label.name];
     events.push({
       time: record.created_at,
       numberText: `#${number}`,
@@ -85,7 +84,7 @@ function getCommentActor(body: string): Actor {
 }
 
 function makeCommentEvent(comment: Comment): TimelineEvent {
-  const number: string = comment.issue_url.slice(comment.issue_url.lastIndexOf("/") + 1);
+  const number = comment.issue_url.slice(comment.issue_url.lastIndexOf("/") + 1);
   return {
     time: comment.created_at,
     numberText: `#${number}`,
@@ -106,10 +105,10 @@ function makeCommitEvent(commit: Commit, issueNumber: number, testRuns: readonly
 }
 
 export function makeIssueTimelineEvents(detail: IssueDetail): TimelineEvent[] {
-  const issueNumber: number = detail.issue.number;
-  const prNumbers: number[] = getPullRequestNumbers(detail.pullRequest);
-  const testRuns: WorkflowRun[] = getIssueTestRuns(detail.runs, issueNumber, prNumbers);
-  const events: TimelineEvent[] = makeLabelEvents(detail.issueEvents, issueNumber);
+  const issueNumber = detail.issue.number;
+  const prNumbers = getPullRequestNumbers(detail.pullRequest);
+  const testRuns = getIssueTestRuns(detail.runs, issueNumber, prNumbers);
+  const events = makeLabelEvents(detail.issueEvents, issueNumber);
   for (const prNumber of prNumbers) {
     events.push(...makeLabelEvents(detail.pullRequestEvents, prNumber));
   }
@@ -141,9 +140,9 @@ export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEv
       });
     }
   }
-  const prNumbers: number[] = source.board.pullRequests.map((pullRequest: PullRequest): number => pullRequest.number);
+  const prNumbers = source.board.pullRequests.map((pullRequest) => pullRequest.number);
   for (const branch of source.branchCommits) {
-    const testRuns: WorkflowRun[] = getIssueTestRuns(source.board.runs, branch.issueNumber, prNumbers);
+    const testRuns = getIssueTestRuns(source.board.runs, branch.issueNumber, prNumbers);
     for (const commit of branch.commits) {
       events.push(makeCommitEvent(commit, branch.issueNumber, testRuns));
     }
@@ -152,9 +151,9 @@ export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEv
 }
 
 export function groupEventsByDay(events: readonly TimelineEvent[]): TimelineDay[] {
-  const newestFirst: TimelineEvent[] = events.toSorted((left: TimelineEvent, right: TimelineEvent): number =>
+  const newestFirst = events.toSorted((left, right) =>
     right.time.localeCompare(left.time));
-  const eventsByDay: Map<string, TimelineEvent[]> = Map.groupBy(newestFirst, (event: TimelineEvent): string => getDayText(event.time));
+  const eventsByDay = Map.groupBy(newestFirst, (event) => getDayText(event.time));
   const days: TimelineDay[] = [];
   for (const [day, dayEvents] of eventsByDay) {
     days.push({ day: day, events: dayEvents });

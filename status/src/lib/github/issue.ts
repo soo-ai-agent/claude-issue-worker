@@ -8,7 +8,6 @@ import { REPOSITORY, getIssueBranch, getRunUrl } from "@/config/dashboard";
 import { JOB_WAIT_INTERVAL_MS, LIVE_INTERVAL_MS, RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { EngineLabel } from "@/config/engine";
 import type { ChangedFile } from "@/types/changed-file";
-import type { CodeTree } from "@/types/code-tree";
 import type { IssueChange } from "@/types/issue-change";
 import type { IssueDetail } from "@/types/issue-detail";
 import type { NewIssue } from "@/types/new-issue";
@@ -38,14 +37,14 @@ function fetchComment(id: number): Promise<Comment> {
 }
 
 async function fetchJobUrl(runId: number): Promise<string> {
-  const list: { jobs: { html_url: string }[] } = await api.get(`/actions/runs/${runId}/jobs`);
+  const list = await api.get<{ jobs: { html_url: string }[] }>(`/actions/runs/${runId}/jobs`);
   return list.jobs[0]?.html_url ?? getRunUrl(runId);
 }
 
 export async function fetchComments(number: number): Promise<Comment[]> {
   const comments: Comment[] = [];
-  for (let page: number = 1; ; page++) {
-    const part: Comment[] = await api.get<Comment[]>(`/issues/${number}/comments?per_page=100&page=${page}`);
+  for (let page = 1; ; page++) {
+    const part = await api.get<Comment[]>(`/issues/${number}/comments?per_page=100&page=${page}`);
     comments.push(...part);
     if (part.length < 100) {
       return comments;
@@ -54,7 +53,7 @@ export async function fetchComments(number: number): Promise<Comment[]> {
 }
 
 async function fetchPersonComments(issueNumber: number, pullRequestNumber: number | null): Promise<PersonComments> {
-  const [comments, pullRequestComments]: [Comment[], Comment[]] = await Promise.all([
+  const [comments, pullRequestComments] = await Promise.all([
     fetchComments(issueNumber),
     pullRequestNumber === null ? [] : fetchComments(pullRequestNumber),
   ]);
@@ -81,8 +80,8 @@ async function fetchPullRequestParts(pullRequestNumber: number): Promise<PullReq
 }
 
 async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail> {
-  const owner: string = REPOSITORY.split("/")[0];
-  const branch: string = getIssueBranch(issueNumber);
+  const owner = REPOSITORY.split("/")[0];
+  const branch = getIssueBranch(issueNumber);
   const [issue, comments, issueEvents, pullRequests, runs, repository] = await Promise.all([
     api.get<Issue>(`/issues/${issueNumber}`),
     fetchComments(issueNumber),
@@ -106,11 +105,11 @@ async function fetchIssueDetail(issueNumber: number): Promise<IssueDetail> {
 }
 
 async function fetchCommitFiles(sha: string): Promise<readonly CommitFile[]> {
-  const detail: CommitDetail = await api.get<CommitDetail>(`/commits/${encodeURIComponent(sha)}`);
+  const detail = await api.get<CommitDetail>(`/commits/${encodeURIComponent(sha)}`);
   return detail.files;
 }
 
-export const CHANGED_FILES_MAX: number = 100;
+export const CHANGED_FILES_MAX = 100;
 
 async function fetchIssueChangedFiles(detail: IssueDetail): Promise<readonly ChangedFile[]> {
   if (detail.pullRequest !== null) {
@@ -122,31 +121,31 @@ async function fetchIssueChangedFiles(detail: IssueDetail): Promise<readonly Cha
   return await fetchChanges("HEAD", getIssueBranch(detail.issue.number)) ?? [];
 }
 
-const CLAUDE_LABEL: string = EngineLabel.CLAUDE;
+const CLAUDE_LABEL = EngineLabel.CLAUDE;
 
 export function createIssue(newIssue: NewIssue): Promise<Issue> {
-  return api.post<Issue, NewIssue & { labels: string[] }>("/issues", { ...newIssue, labels: [CLAUDE_LABEL] });
+  return api.post<Issue>("/issues", { ...newIssue, labels: [CLAUDE_LABEL] });
 }
 
 export function updateIssue(change: IssueChange): Promise<Issue> {
-  return api.patch<Issue, NewIssue>(`/issues/${change.issueNumber}`, { title: change.title, body: change.body });
+  return api.patch<Issue>(`/issues/${change.issueNumber}`, { title: change.title, body: change.body });
 }
 
 export function createComment(issueNumber: number, body: string): Promise<Comment> {
-  return api.post<Comment, { body: string }>(`/issues/${issueNumber}/comments`, { body: body });
+  return api.post<Comment>(`/issues/${issueNumber}/comments`, { body: body });
 }
 
 export function closeIssue(issueNumber: number): Promise<Issue> {
-  return api.patch<Issue, { state: string }>(`/issues/${issueNumber}`, { state: "closed" });
+  return api.patch<Issue>(`/issues/${issueNumber}`, { state: "closed" });
 }
 
 export function jobUrlOptions(runId: number | null) {
   return queryOptions({
     queryKey: issueQueryKeys.jobUrl(runId ?? 0),
-    queryFn: (): Promise<string> => fetchJobUrl(runId ?? 0),
+    queryFn: () => fetchJobUrl(runId ?? 0),
     enabled: runId !== null,
-    refetchInterval: (query): number | false => {
-      const isJobMissing: boolean = runId !== null && query.state.data === getRunUrl(runId);
+    refetchInterval: (query) => {
+      const isJobMissing = runId !== null && query.state.data === getRunUrl(runId);
       return isJobMissing ? JOB_WAIT_INTERVAL_MS : false;
     },
   });
@@ -155,7 +154,7 @@ export function jobUrlOptions(runId: number | null) {
 export function issueDetailOptions(issueNumber: number) {
   return queryOptions({
     queryKey: issueQueryKeys.detail(issueNumber),
-    queryFn: (): Promise<IssueDetail> => fetchIssueDetail(issueNumber),
+    queryFn: () => fetchIssueDetail(issueNumber),
     refetchInterval: RELOAD_INTERVAL_MS,
     staleTime: RELOAD_INTERVAL_MS,
   });
@@ -164,7 +163,7 @@ export function issueDetailOptions(issueNumber: number) {
 export function commitFilesOptions(sha: string) {
   return queryOptions({
     queryKey: issueQueryKeys.commitFiles(sha),
-    queryFn: (): Promise<readonly CommitFile[]> => fetchCommitFiles(sha),
+    queryFn: () => fetchCommitFiles(sha),
     enabled: sha !== "",
     staleTime: Infinity,
   });
@@ -173,7 +172,7 @@ export function commitFilesOptions(sha: string) {
 export function commentOptions(id: number | undefined, isEnabled: boolean) {
   return queryOptions({
     queryKey: issueQueryKeys.comment(id ?? 0),
-    queryFn: (): Promise<Comment> => fetchComment(id ?? 0),
+    queryFn: () => fetchComment(id ?? 0),
     enabled: id !== undefined && isEnabled,
     refetchInterval: LIVE_INTERVAL_MS,
   });
@@ -182,7 +181,7 @@ export function commentOptions(id: number | undefined, isEnabled: boolean) {
 export function codeTreeOptions(ref: string) {
   return queryOptions({
     queryKey: issueQueryKeys.codeTree(ref),
-    queryFn: (): Promise<CodeTree> => fetchTreeAt(ref),
+    queryFn: () => fetchTreeAt(ref),
     staleTime: ref === "HEAD" ? 0 : Infinity,
     enabled: ref !== "",
     // 앞 목록을 지우면 커밋 칸이 사라져, 방금 올린 수정을 비우는 일이 불리지 않는다
@@ -201,7 +200,7 @@ export function issueChangedFilesOptions(detail: IssueDetail | null, ref: string
 export function personCommentsOptions(issueNumber: number, pullRequestNumber: number | null, changedAt: string) {
   return queryOptions({
     queryKey: issueQueryKeys.personComments(issueNumber, changedAt),
-    queryFn: (): Promise<PersonComments> => fetchPersonComments(issueNumber, pullRequestNumber),
+    queryFn: () => fetchPersonComments(issueNumber, pullRequestNumber),
     staleTime: Infinity,
   });
 }

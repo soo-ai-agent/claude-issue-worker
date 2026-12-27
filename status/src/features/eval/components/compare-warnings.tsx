@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import type { Comparison } from "@/features/eval/types/comparison";
 import type { EvalSummary } from "@/features/eval/types/eval-summary";
 import styles from "./eval-board.module.css";
@@ -10,7 +8,7 @@ interface CompareWarningsProps {
   readonly comparison: Comparison;
 }
 
-export function CompareWarnings({ candidate, baseline, comparison }: CompareWarningsProps): JSX.Element {
+export function CompareWarnings({ candidate, baseline, comparison }: CompareWarningsProps) {
   return (
     <>
       {candidate.partial ? <p className={styles.warn}><strong>주의</strong>비용 한도나 인증 문제로 일부만 돈 결과예요.</p> : null}

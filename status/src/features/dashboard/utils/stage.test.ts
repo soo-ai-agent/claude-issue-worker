@@ -25,9 +25,9 @@ function createRun(path: string, displayTitle: string): WorkflowRun {
 }
 
 test("실행 이름 끝의 issue/PR 번호로 이슈의 실행을 가린다", () => {
-  const workRun: WorkflowRun = createRun(".github/workflows/claude-work.yml", "claude-work issue #5");
-  const testRun: WorkflowRun = createRun(".github/workflows/claude-test.yml", "claude-test PR #10");
-  const dispatchRun: WorkflowRun = createRun(".github/workflows/claude-dispatch.yml", "claude-dispatch issue #5");
+  const workRun = createRun(".github/workflows/claude-work.yml", "claude-work issue #5");
+  const testRun = createRun(".github/workflows/claude-test.yml", "claude-test PR #10");
+  const dispatchRun = createRun(".github/workflows/claude-dispatch.yml", "claude-dispatch issue #5");
 
   expect(isRunOfIssue(workRun, 5, [])).toBe(true);
   expect(isRunOfIssue(workRun, 50, [])).toBe(false);
@@ -37,7 +37,7 @@ test("실행 이름 끝의 issue/PR 번호로 이슈의 실행을 가린다", ()
 });
 
 function labels(...names: string[]): Label[] {
-  return names.map((name: string) => ({ name: name }));
+  return names.map((name) => ({ name: name }));
 }
 
 test("사용량 한도 라벨이 있으면 쉬는 중이고, PR 이 없으면 작업 단계로 본다", () => {
@@ -80,7 +80,7 @@ test("작업 라벨이 2시간 넘게 남았으면 사람 확인, 질문에 사�
 });
 
 test("도는 실행은 이 이슈와 그 PR 의 끝나지 않은 역할 실행만 고른다", () => {
-  const done: WorkflowRun = createRun(".github/workflows/claude-work.yml", "claude-work issue #5");
+  const done = createRun(".github/workflows/claude-work.yml", "claude-work issue #5");
   const other: WorkflowRun = { ...createRun(".github/workflows/claude-work.yml", "claude-work issue #6"), status: "in_progress" };
   const review: WorkflowRun = { ...createRun(".github/workflows/claude-review.yml", "claude-review PR #9"), status: "queued" };
   const detail = (runs: WorkflowRun[], pr: boolean): IssueDetail => ({
@@ -104,5 +104,5 @@ test("이슈 목록에 없는 PR 은 일꾼 브랜치의 PR 가운데 카드에 
   const pullRequests: PullRequest[] = [pullRequestOf(10, "claude/issue-5"), pullRequestOf(11, "claude/issue-99"), pullRequestOf(12, "feature/by-hand")];
   const cards = makeIssueCards({ issues: [issue], pullRequests: pullRequests, runs: [], repliedIssueNumbers: [] });
 
-  expect(getPullRequestsWithoutCard(pullRequests, cards).map((pullRequest: PullRequest) => pullRequest.number)).toEqual([11]);
+  expect(getPullRequestsWithoutCard(pullRequests, cards).map((pullRequest) => pullRequest.number)).toEqual([11]);
 });

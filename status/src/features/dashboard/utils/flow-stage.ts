@@ -8,12 +8,12 @@ export interface StageCount {
 }
 
 export function findFlowStage(name: string | undefined): Stage | null {
-  return FLOW_STAGES.find((stage: Stage): boolean => stage === name) ?? null;
+  return FLOW_STAGES.find((stage) => stage === name) ?? null;
 }
 
 export function countIssuesByStage(cards: readonly IssueCard[]): StageCount[] {
-  return FLOW_STAGES.map((stage: Stage): StageCount => ({
+  return FLOW_STAGES.map((stage): StageCount => ({
     stage: stage,
-    count: cards.filter((card: IssueCard): boolean => card.state.stage === stage).length,
+    count: cards.filter((card) => card.state.stage === stage).length,
   }));
 }

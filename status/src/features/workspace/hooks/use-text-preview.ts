@@ -1,5 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { useGetFileText } from "@/features/workspace/hooks/use-get-file-text";
 import { isNotFound } from "@/lib/error-message";
 
@@ -10,7 +8,7 @@ export type TextPreviewView =
   | { readonly status: "success"; readonly text: string };
 
 export function useTextPreview(branch: string, path: string): TextPreviewView {
-  const textQuery: UseQueryResult<string, Error> = useGetFileText(branch, path);
+  const textQuery = useGetFileText(branch, path);
   if (textQuery.isPending) {
     return { status: "pending" };
   }

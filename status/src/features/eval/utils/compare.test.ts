@@ -34,11 +34,11 @@ function makeSummary(cases: readonly EvalCase[], point: Partial<EvalPoint> = {})
   };
 }
 
-const BEFORE: EvalSummary = makeSummary([
+const BEFORE = makeSummary([
   makeEvalCase("detect-bug", [makeGrader("detect-bug", 1), makeGrader("evidence-grounded", 1)], { detect: 1, evidence: 1 }),
   makeEvalCase("fp-clean", [makeGrader("fp-verdict", 0)], { fp: 0 }),
 ]);
-const NOW: EvalSummary = makeSummary([
+const NOW = makeSummary([
   makeEvalCase("detect-bug", [makeGrader("detect-bug", 0, 0), makeGrader("evidence-grounded", 1)], { detect: 0, evidence: 1 }),
   makeEvalCase("fp-clean", [makeGrader("fp-verdict", 1)], { fp: 1 }),
   makeEvalCase("detect-name", [makeGrader("detect-name", 1)], { detect: 1 }),
@@ -104,13 +104,13 @@ test("지표는 기준 결과와 견주고, 기록에 없는 후보는 추이 �
 });
 
 test("같은 커밋을 다시 돌린 기록은 뒤 줄만 남기고, 기본 기준은 최신과 다른 막음이 아닌 커밋이다", () => {
-  const history: EvalPoint[] = removeRepeatedCommits([
+  const history = removeRepeatedCommits([
     makeSummary([], { sha: "a" }),
     makeSummary([], { sha: "b", partial: true }),
     makeSummary([], { sha: "c", overall: 0.5 }),
     makeSummary([], { sha: "c", overall: 0.9 }),
   ]);
-  expect(history.map((point: EvalPoint) => [point.sha, point.overall])).toEqual([["a", 1], ["b", 1], ["c", 0.9]]);
+  expect(history.map((point) => [point.sha, point.overall])).toEqual([["a", 1], ["b", 1], ["c", 0.9]]);
   expect(findPreviousPoint(history)?.sha).toBe("a");
   expect(findPreviousPoint([makeSummary([], { sha: "a" })])).toBeUndefined();
 });

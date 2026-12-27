@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import styles from "./icon.module.css";
 
 export enum IconName {
@@ -42,7 +40,7 @@ const ICON_PATHS: Record<IconName, string> = {
   [IconName.UNFOLD]: "M4 5h16v14H4ZM9 5v14M13.5 9.5 16 12l-2.5 2.5",
 };
 
-export function Icon({ name }: { name: IconName }): JSX.Element {
+export function Icon({ name }: { name: IconName }) {
   return (
     <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
       <path d={ICON_PATHS[name]} />

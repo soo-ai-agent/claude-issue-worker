@@ -21,12 +21,12 @@ export function dispatchWorkflowOptions() {
   });
 }
 
-export function disableAutomation(): Promise<void> {
+export function disableAutomation() {
   return api.put("/actions/workflows/claude-dispatch.yml/disable");
 }
 
-export async function enableAutomation(): Promise<void> {
+export async function enableAutomation() {
   await api.put("/actions/workflows/claude-dispatch.yml/enable");
-  const repository: Repository = await api.get<Repository>("");
-  await api.trigger<{ ref: string }>("/actions/workflows/claude-dispatch.yml/dispatches", { ref: repository.default_branch });
+  const repository = await api.get<Repository>("");
+  await api.trigger("/actions/workflows/claude-dispatch.yml/dispatches", { ref: repository.default_branch });
 }

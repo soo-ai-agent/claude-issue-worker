@@ -9,13 +9,13 @@ import type { Commit } from "@/types/github/commit";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import { isTestComment } from "@/utils/comment-kind";
 
-const PLAN_START: string = "📝";
-const PROMPT_START: string = "🧭";
-const ACTIVITY_START: string = "📡";
-const STOP_START: string = "⚠️";
-const REVIEW_START: string = "## 🔍";
-const CI_FIX_START: string = "## 🛠";
-const FAILED_MARK: string = "❌";
+const PLAN_START = "📝";
+const PROMPT_START = "🧭";
+const ACTIVITY_START = "📡";
+const STOP_START = "⚠️";
+const REVIEW_START = "## 🔍";
+const CI_FIX_START = "## 🛠";
+const FAILED_MARK = "❌";
 
 export function isPlanComment(comment: Comment): boolean {
   return comment.body.startsWith(PLAN_START);
@@ -35,7 +35,7 @@ export function isStopComment(comment: Comment): boolean {
 
 export function mergeAllComments(detail: Pick<IssueDetail, "comments" | "pullRequestComments">): Comment[] {
   const comments: Comment[] = [...detail.comments, ...detail.pullRequestComments];
-  return comments.toSorted((left: Comment, right: Comment): number => left.created_at.localeCompare(right.created_at));
+  return comments.toSorted((left, right) => left.created_at.localeCompare(right.created_at));
 }
 
 export function isReviewComment(comment: Comment): boolean {
@@ -46,17 +46,17 @@ export function countRoundsByStage(comments: readonly Comment[]): Partial<Record
   return {
     [Stage.TEST]: comments.filter(isTestComment).length,
     [Stage.REVIEW]: comments.filter(isReviewComment).length,
-    [Stage.CI]: comments.filter((comment: Comment): boolean => comment.body.startsWith(CI_FIX_START)).length,
+    [Stage.CI]: comments.filter((comment) => comment.body.startsWith(CI_FIX_START)).length,
   };
 }
 
 export function getActivityLines(comment: Comment): string[] {
-  const lines: string[] = comment.body.split("\n")
-    .filter((line: string): boolean => line !== "" && !line.startsWith("````") && !line.startsWith("<!--"));
+  const lines = comment.body.split("\n")
+    .filter((line) => line !== "" && !line.startsWith("````") && !line.startsWith("<!--"));
   return lines.slice(1);
 }
 
-const ACTIVITY_MARK: RegExp = /<!-- claude-run:(\d+) lines:(\d+) -->/;
+const ACTIVITY_MARK = /<!-- claude-run:(\d+) lines:(\d+) -->/;
 
 export interface ActivityMark {
   readonly run: number;
@@ -64,32 +64,32 @@ export interface ActivityMark {
 }
 
 export function findActivityMark(comment: Comment): ActivityMark | null {
-  const match: RegExpExecArray | null = ACTIVITY_MARK.exec(comment.body);
+  const match = ACTIVITY_MARK.exec(comment.body);
   return match === null ? null : { run: Number(match[1]), total: Number(match[2]) };
 }
 
 export function findRunActivity(comments: readonly Comment[], run: WorkflowRun | null): Comment | undefined {
-  const activities: Comment[] = comments.filter(isActivityComment);
+  const activities = comments.filter(isActivityComment);
   if (run === null) {
     return activities.at(-1);
   }
-  return activities.findLast((comment: Comment): boolean => findActivityMark(comment)?.run === run.id)
-    ?? activities.findLast((comment: Comment): boolean => findActivityMark(comment) === null && comment.created_at >= run.run_started_at);
+  return activities.findLast((comment) => findActivityMark(comment)?.run === run.id)
+    ?? activities.findLast((comment) => findActivityMark(comment) === null && comment.created_at >= run.run_started_at);
 }
 
-const FENCE_LINE: RegExp = /^\s*`{3,}.*(\n|$)/gm;
+const FENCE_LINE = /^\s*`{3,}.*(\n|$)/gm;
 
 export function removeFenceLines(body: string): string {
   return body.replace(FENCE_LINE, "");
 }
 
 export function isFailedVerdict(comment: Comment): boolean {
-  const isVerdict: boolean = isTestComment(comment) || isReviewComment(comment);
+  const isVerdict = isTestComment(comment) || isReviewComment(comment);
   return isVerdict && comment.body.split("\n")[0].includes(FAILED_MARK);
 }
 
 export function isTesterCommit(commit: Commit, testRuns: readonly WorkflowRun[]): boolean {
-  const time: string = commit.commit.committer.date;
+  const time = commit.commit.committer.date;
   for (const run of testRuns) {
     if (run.run_started_at <= time && (run.status !== "completed" || time <= run.updated_at)) {
       return true;
@@ -113,10 +113,10 @@ function getTaskState(commits: readonly Commit[], isNextTask: boolean): TaskStat
 }
 
 function makeTasks(taskTexts: readonly string[], commits: readonly Commit[], isWorking: boolean): WorkTask[] {
-  const commitsByTask: Commit[][] = taskTexts.map((_: string, index: number): Commit[] =>
-    commits.filter((commit: Commit): boolean => readTaskNumber(commit.commit.message) === index + 1));
-  const nextTaskIndex: number = commitsByTask.findIndex((taskCommits: Commit[]): boolean => taskCommits.length === 0);
-  return taskTexts.map((text: string, index: number): WorkTask => ({
+  const commitsByTask = taskTexts.map((_, index) =>
+    commits.filter((commit) => readTaskNumber(commit.commit.message) === index + 1));
+  const nextTaskIndex = commitsByTask.findIndex((taskCommits) => taskCommits.length === 0);
+  return taskTexts.map((text, index): WorkTask => ({
     number: index + 1,
     text: text,
     state: getTaskState(commitsByTask[index], isWorking && index === nextTaskIndex),
@@ -135,21 +135,21 @@ export interface WorkRoundSource {
 
 function makeFirstRound(source: WorkRoundSource, commits: readonly Commit[], isLastRound: boolean): WorkRound {
   // 엔진은 다시 착수하면 할 일 번호를 1부터 다시 매기므로 지난 계획의 커밋은 할 일과 짝짓지 않는다.
-  const planCommits: Commit[] = commits.filter((commit: Commit): boolean => isAfterPlan(commit, source.planTime));
-  const tasks: WorkTask[] = makeTasks(source.taskTexts, planCommits, source.isWorkerRunning && isLastRound);
-  const taskCommits: Commit[] = tasks.flatMap((task: WorkTask): readonly Commit[] => task.commits);
-  return { round: 1, tasks: tasks, otherCommits: commits.filter((commit: Commit): boolean => !taskCommits.includes(commit)) };
+  const planCommits = commits.filter((commit) => isAfterPlan(commit, source.planTime));
+  const tasks = makeTasks(source.taskTexts, planCommits, source.isWorkerRunning && isLastRound);
+  const taskCommits = tasks.flatMap((task) => task.commits);
+  return { round: 1, tasks: tasks, otherCommits: commits.filter((commit) => !taskCommits.includes(commit)) };
 }
 
 export function makeWorkRounds(source: WorkRoundSource): WorkRound[] {
-  const failedTimes: string[] = source.pullRequestComments.filter(isFailedVerdict).map((comment: Comment): string => comment.created_at);
-  const lastRound: number = failedTimes.length + 1;
-  const workerCommits: Commit[] = source.commits.filter((commit: Commit): boolean => !isTesterCommit(commit, source.testRuns));
-  const commitsByRound: Map<number, Commit[]> = Map.groupBy(workerCommits, (commit: Commit): number =>
-    failedTimes.filter((time: string): boolean => time < commit.commit.committer.date).length + 1);
+  const failedTimes = source.pullRequestComments.filter(isFailedVerdict).map((comment) => comment.created_at);
+  const lastRound = failedTimes.length + 1;
+  const workerCommits = source.commits.filter((commit) => !isTesterCommit(commit, source.testRuns));
+  const commitsByRound = Map.groupBy(workerCommits, (commit) =>
+    failedTimes.filter((time) => time < commit.commit.committer.date).length + 1);
 
   const rounds: WorkRound[] = [makeFirstRound(source, commitsByRound.get(1) ?? [], lastRound === 1)];
-  for (let round: number = 2; round <= lastRound; round += 1) {
+  for (let round = 2; round <= lastRound; round += 1) {
     const commits: Commit[] = commitsByRound.get(round) ?? [];
     if (commits.length > 0) {
       rounds.push({ round: round, tasks: [], otherCommits: commits });
@@ -159,5 +159,5 @@ export function makeWorkRounds(source: WorkRoundSource): WorkRound[] {
 }
 
 export function countDoneTasks(round: WorkRound): number {
-  return round.tasks.filter((task: WorkTask): boolean => task.state === TaskState.DONE).length;
+  return round.tasks.filter((task) => task.state === TaskState.DONE).length;
 }

@@ -1,4 +1,3 @@
-import type { UseMutationResult } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useStartTest } from "@/features/tests/hooks/use-start-test";
@@ -13,10 +12,10 @@ export interface StartTestFormView {
 }
 
 export function useStartTestForm(): StartTestFormView {
-  const start: UseMutationResult<void, Error, number> = useStartTest();
-  const [pr, setPr] = useState<string>("");
+  const start = useStartTest();
+  const [pr, setPr] = useState("");
 
-  function submit(): void {
+  function submit() {
     start.mutate(Number(pr));
   }
 

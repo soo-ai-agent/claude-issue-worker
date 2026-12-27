@@ -1,14 +1,13 @@
-import { type JSX, useId } from "react";
+import { useId } from "react";
 
 import { Button } from "@/components/ui/button";
-import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
 import type { TimelineMarkerView } from "@/features/dashboard/types/timeline-marker-view";
 import { getClockText } from "@/utils/time";
 import styles from "./timeline-list.module.css";
 
-export function TimelineMarkerGroup({ marker, laneName }: { readonly marker: TimelineMarkerView; readonly laneName: string }): JSX.Element {
-  const popoverId: string = useId();
-  const summary: string = `${getClockText(marker.events[0].time)}부터 기록 ${marker.events.length}개`;
+export function TimelineMarkerGroup({ marker, laneName }: { readonly marker: TimelineMarkerView; readonly laneName: string }) {
+  const popoverId = useId();
+  const summary = `${getClockText(marker.events[0].time)}부터 기록 ${marker.events.length}개`;
   return (
     <>
       <Button className={styles.group} style={{ left: marker.leftPercent }} title={summary} aria-label={`${summary} 보기`} popoverTarget={popoverId}>
@@ -20,7 +19,7 @@ export function TimelineMarkerGroup({ marker, laneName }: { readonly marker: Tim
           <Button popoverTarget={popoverId} popoverTargetAction="hide">닫기</Button>
         </div>
         <ul className={styles.popoverList}>
-          {marker.events.map((event: TimelineEvent): JSX.Element => (
+          {marker.events.map((event) => (
             <li key={`${event.time} ${event.url} ${event.text}`}>
               <a className={styles.popoverItem} href={event.url}>
                 <span className={styles.legendDot} data-actor={event.actor} aria-hidden="true" />

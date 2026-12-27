@@ -1,6 +1,3 @@
-import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
-
-import type { SkillsRepository } from "@/features/skills/types/skills-repository";
 import { useCreateSkillsRepository } from "@/features/skills/hooks/use-create-skills-repository";
 import { useGetSkillsRepository } from "@/features/skills/hooks/use-get-skills-repository";
 
@@ -26,10 +23,10 @@ export type SkillsRepositoryCheckView =
   | SkillsRepositoryFound;
 
 export function useSkillsRepositoryCheck(repo: string): SkillsRepositoryCheckView {
-  const repositoryQuery: UseQueryResult<SkillsRepository | null, Error> = useGetSkillsRepository(repo);
-  const creating: UseMutationResult<void, Error, string> = useCreateSkillsRepository();
+  const repositoryQuery = useGetSkillsRepository(repo);
+  const creating = useCreateSkillsRepository();
 
-  function create(onCreated: () => void, onSettled: () => void): void {
+  function create(onCreated: () => void, onSettled: () => void) {
     creating.mutate(repo, { onSuccess: onCreated, onSettled: onSettled });
   }
 

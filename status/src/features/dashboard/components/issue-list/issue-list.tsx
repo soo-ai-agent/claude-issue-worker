@@ -1,4 +1,4 @@
-import { type JSX, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -8,13 +8,12 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { NEW_ISSUE_PATH } from "@/config/paths";
 import { IssueListRow } from "@/features/dashboard/components/issue-list/issue-list-row";
 import { LoosePullRequests } from "@/features/dashboard/components/issue-list/loose-pull-requests";
-import { type IssueListView, useIssueList } from "@/features/dashboard/hooks/use-issue-list";
-import type { IssueRowView } from "@/features/dashboard/types/issue-row-view";
+import { useIssueList } from "@/features/dashboard/hooks/use-issue-list";
 import type { Issue } from "@/types/github/issue";
 import tableStyles from "@/components/ui/data-table.module.css";
 
-export function IssueList(): JSX.Element {
-  const view: IssueListView = useIssueList();
+export function IssueList() {
+  const view = useIssueList();
   const [closingIssue, setClosingIssue] = useState<Issue | null>(null);
   if (view.status === "pending") {
     return <QueryLoading />;
@@ -23,7 +22,7 @@ export function IssueList(): JSX.Element {
     return <QueryErrorNotice error={view.error} />;
   }
 
-  function closeDialog(): void {
+  function closeDialog() {
     setClosingIssue(null);
   }
 
@@ -46,7 +45,7 @@ export function IssueList(): JSX.Element {
             </tr>
           </thead>
           <tbody>
-            {view.rows.map((row: IssueRowView): JSX.Element => <IssueListRow key={row.card.issue.number} row={row} onClose={setClosingIssue} />)}
+            {view.rows.map((row) => <IssueListRow key={row.card.issue.number} row={row} onClose={setClosingIssue} />)}
           </tbody>
         </table>
         {view.rows.length === 0
@@ -65,7 +64,7 @@ export function IssueList(): JSX.Element {
           confirmLabel="이슈 닫기"
           isPending={view.isClosing}
           onClose={closeDialog}
-          onConfirm={(): void => view.closeIssue(closingIssue.number, closeDialog)}
+          onConfirm={() => view.closeIssue(closingIssue.number, closeDialog)}
         >
           <p>#{closingIssue.number} {closingIssue.title}</p>
           <p>닫으면 자동화가 이 이슈에 새 작업을 시작하지 않고, 열린 PR 은 바로 닫고 브랜치를 지워요. 일꾼이 작업 중이면 끝난 뒤에 닫아요. GitHub 에서 다시 열 수 있어요.</p>

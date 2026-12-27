@@ -1,5 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { getRunUrl } from "@/config/dashboard";
 import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
 import type { DraftTurnRow } from "@/features/dashboard/types/draft-turn-row";
@@ -16,8 +14,8 @@ export interface TurnMessagesView {
 }
 
 export function useTurnMessages(row: DraftTurnRow): TurnMessagesView {
-  const isRunning: boolean = row.turn.state === TurnState.RUNNING && !row.isStopped;
-  const jobUrlQuery: UseQueryResult<string, Error> = useGetJobUrl(isRunning ? row.turn.run : null);
+  const isRunning = row.turn.state === TurnState.RUNNING && !row.isStopped;
+  const jobUrlQuery = useGetJobUrl(isRunning ? row.turn.run : null);
   return {
     prompt: removeCurrentDraft(row.turn.prompt),
     reply: removeDraftFromReply(row.turn.reply),

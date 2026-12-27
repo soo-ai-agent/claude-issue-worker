@@ -1,5 +1,5 @@
-const MINUTE_MS: number = 60_000;
-const DAY_MS: number = 24 * 60 * MINUTE_MS;
+const MINUTE_MS = 60_000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
 
 export function countMinutesSince(time: string): number {
   return Math.max(0, Math.floor((Date.now() - new Date(time).getTime()) / MINUTE_MS));
@@ -22,10 +22,10 @@ function getHourMinute(date: Date): string {
 }
 
 export function getShortTimeText(time: string, now: Date = new Date()): string {
-  const date: Date = new Date(time);
-  const clock: string = getHourMinute(date);
-  const isThisYear: boolean = date.getFullYear() === now.getFullYear();
-  const isToday: boolean = isThisYear && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
+  const date = new Date(time);
+  const clock = getHourMinute(date);
+  const isThisYear = date.getFullYear() === now.getFullYear();
+  const isToday = isThisYear && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
   if (isToday) {
     return clock;
   }
@@ -36,20 +36,20 @@ export function getShortTimeText(time: string, now: Date = new Date()): string {
 }
 
 export function getFullTimeText(time: string): string {
-  const date: Date = new Date(time);
+  const date = new Date(time);
   return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${getHourMinute(date)}`;
 }
 
 // GitHub 은 마감일을 UTC 시각으로 보내므로, 시간대에 따라 하루 밀리지 않게 날짜 부분만 쓴다
 export function countDaysUntil(dueOn: string, now: Date = new Date()): number {
-  const [year, month, day]: number[] = dueOn.slice(0, 10).split("-").map(Number);
-  const due: number = Date.UTC(year, month - 1, day);
-  const today: number = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const [year, month, day] = dueOn.slice(0, 10).split("-").map(Number);
+  const due = Date.UTC(year, month - 1, day);
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.round((due - today) / DAY_MS);
 }
 
 export function getDueDayText(dueOn: string): string {
-  const [, month, day]: number[] = dueOn.slice(0, 10).split("-").map(Number);
+  const [, month, day] = dueOn.slice(0, 10).split("-").map(Number);
   return `${month}월 ${day}일`;
 }
 

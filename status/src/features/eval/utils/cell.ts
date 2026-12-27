@@ -32,8 +32,8 @@ export function makeCellDetailText(column: MatrixColumn, value: number | null, r
 }
 
 export function makeCellTitle(cell: MatrixCell): string {
-  const now: string = makeCellDetailText(cell.column, cell.now, cell.runs);
-  const label: string = getColumnLabel(cell.column);
+  const now = makeCellDetailText(cell.column, cell.now, cell.runs);
+  const label = getColumnLabel(cell.column);
   if (cell.change === CellChange.NEW) {
     return `${label} · ${now} (기준 결과에 없던 칸)`;
   }

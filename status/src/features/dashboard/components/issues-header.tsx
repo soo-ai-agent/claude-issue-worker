@@ -1,20 +1,19 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { DRAFTS_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, NEW_ISSUE_PATH } from "@/config/paths";
-import { type IssuesHeaderView, useIssuesHeader } from "@/features/dashboard/hooks/use-issues-header";
+import { useIssuesHeader } from "@/features/dashboard/hooks/use-issues-header";
 
 function addCount(label: string, count: number): string {
   return count === 0 ? label : `${label} ${count}`;
 }
 
-export function IssuesHeader(): JSX.Element {
-  const view: IssuesHeaderView = useIssuesHeader();
+export function IssuesHeader() {
+  const view = useIssuesHeader();
   const menu: readonly SubMenuItem[] = [
     { to: ISSUES_PATH, label: "목록" },
-    { to: ISSUES_FLOW_PATH, label: "단계별 흐름", isActive: (pathname: string): boolean => pathname.startsWith(ISSUES_FLOW_PATH) },
+    { to: ISSUES_FLOW_PATH, label: "단계별 흐름", isActive: (pathname) => pathname.startsWith(ISSUES_FLOW_PATH) },
     { to: ISSUES_PERSON_PATH, label: addCount("사람 확인 필요", view.personCount) },
     { to: DRAFTS_PATH, label: addCount("초안 대화", view.openDraftCount) },
   ];

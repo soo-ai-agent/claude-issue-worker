@@ -6,7 +6,7 @@ interface HastNode {
   children?: HastNode[];
 }
 
-const HUNK_START: RegExp = /^@@ -\d+(?:,\d+)? \+(\d+)/;
+const HUNK_START = /^@@ -\d+(?:,\d+)? \+(\d+)/;
 
 export type DiffLineKind = "add" | "del" | "hunk" | undefined;
 
@@ -21,10 +21,10 @@ export function getDiffLineKind(line: string): DiffLineKind {
 }
 
 export function readAddedLines(patch: string | undefined): Set<number> {
-  const addedLines: Set<number> = new Set();
-  let lineNumber: number = 0;
+  const addedLines = new Set<number>();
+  let lineNumber = 0;
   for (const text of (patch ?? "").split("\n")) {
-    const kind: DiffLineKind = getDiffLineKind(text);
+    const kind = getDiffLineKind(text);
     if (kind === "hunk") {
       lineNumber = Number(HUNK_START.exec(text)?.[1] ?? 0);
       continue;
@@ -62,7 +62,7 @@ function makeLineNode(line: string): HastNode {
   };
 }
 
-function splitDiffLines(node: HastNode): void {
+function splitDiffLines(node: HastNode) {
   for (const child of node.children ?? []) {
     if (node.tagName === "pre" && isDiffCode(child)) {
       child.children = getNodeText(child).replace(/\n$/, "").split("\n").map(makeLineNode);

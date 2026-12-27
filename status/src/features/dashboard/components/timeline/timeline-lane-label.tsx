@@ -1,16 +1,13 @@
-import type { JSX } from "react";
-
 import { StatusBadge } from "@/components/ui/status-badge";
-import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
 import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import { getLaneName } from "@/features/dashboard/utils/timeline-chart";
 import styles from "./timeline-list.module.css";
 
-export function TimelineLaneLabel({ lane }: { readonly lane: TimelineLane }): JSX.Element {
+export function TimelineLaneLabel({ lane }: { readonly lane: TimelineLane }) {
   if (lane.card === null) {
-    const lastEvent: TimelineEvent = lane.events[lane.events.length - 1];
+    const lastEvent = lane.events[lane.events.length - 1];
     return (
       <span className={styles.label}>
         <span className={styles.key}>{getLaneName(lane)}</span>

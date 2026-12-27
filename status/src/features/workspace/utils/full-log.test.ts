@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { LogKind, readLogEntries } from "./full-log";
 
 test("stream-json 을 터미널처럼 ⏺ 호출과 ⎿ 결과로 바꾼다", () => {
-  const text: string = [
+  const text = [
     JSON.stringify({ type: "system", subtype: "init" }),
     JSON.stringify({ type: "assistant", message: { content: [
       { type: "text", text: "테스트를 돌려 볼게요" },

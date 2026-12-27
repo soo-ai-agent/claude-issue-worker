@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 interface RunEvalDialogProps {
@@ -10,7 +8,7 @@ interface RunEvalDialogProps {
   readonly onClose: () => void;
 }
 
-export function RunEvalDialog({ workflow, isPending, isFailed, onConfirm, onClose }: RunEvalDialogProps): JSX.Element {
+export function RunEvalDialog({ workflow, isPending, isFailed, onConfirm, onClose }: RunEvalDialogProps) {
   return (
     <ConfirmDialog title="기본 브랜치에서 Eval 을 돌릴까요?" confirmLabel="Eval 돌리기" isPending={isPending} onConfirm={onConfirm} onClose={onClose}>
       <p>

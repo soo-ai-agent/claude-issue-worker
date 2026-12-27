@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { NoValue } from "@/components/ui/no-value";
@@ -8,9 +7,8 @@ import { getLogPath } from "@/config/paths";
 import type { LogListItem } from "@/features/logs/types/log-list-item";
 import type { RunChange } from "@/features/logs/types/run-change";
 import { getRoleName } from "@/features/logs/utils/role-name";
-import type { LogFile } from "@/types/log-file";
 import { getRunKey } from "@/utils/log-file";
-import { type RunStatus, getRunStatus } from "@/utils/run-status";
+import { getRunStatus } from "@/utils/run-status";
 import { getClockText, getFullTimeText } from "@/utils/time";
 import styles from "@/components/ui/data-table.module.css";
 import list from "./log-list.module.css";
@@ -25,8 +23,8 @@ interface LogRowViewProps {
   readonly onChangeRun: (change: RunChange) => void;
 }
 
-export function LogRowView({ item, isChanging, onChangeRun }: LogRowViewProps): JSX.Element {
-  const status: RunStatus | null = item.row.state === null ? null : getRunStatus(item.row.state);
+export function LogRowView({ item, isChanging, onChangeRun }: LogRowViewProps) {
+  const status = item.row.state === null ? null : getRunStatus(item.row.state);
   return (
     <tr>
       <td className={styles.meta}>
@@ -40,7 +38,7 @@ export function LogRowView({ item, isChanging, onChangeRun }: LogRowViewProps): 
       <td><LogResultCell item={item} /></td>
       <td className={list.stick}>
         <div className={styles.actions}>
-          {item.row.files.map((file: LogFile): JSX.Element => (
+          {item.row.files.map((file) => (
             <Link key={file.role} to={getLogPath(file.role, getRunKey(file))} aria-label={`${getRoleName(file.role)} ${file.runId} 로그 보기`}>
               {item.row.isPeriodic ? getRoleName(file.role) : "로그"}
             </Link>

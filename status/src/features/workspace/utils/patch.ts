@@ -20,7 +20,7 @@ function getPatchLineKind(line: string): string {
 }
 
 export function makePatchLines(patch: string): PatchLine[] {
-  return patch.split("\n").map((line: string, index: number): PatchLine => ({ id: index, text: line, kind: getPatchLineKind(line) }));
+  return patch.split("\n").map((line, index): PatchLine => ({ id: index, text: line, kind: getPatchLineKind(line) }));
 }
 
 const FILE_STATUS_LABELS: Readonly<Record<string, string>> = {
@@ -37,9 +37,9 @@ export function getFileStatusLabel(status: string): string {
 }
 
 export function countAdditions(files: readonly ChangedFile[]): number {
-  return files.reduce((sum: number, file: ChangedFile): number => sum + file.additions, 0);
+  return files.reduce((sum, file) => sum + file.additions, 0);
 }
 
 export function countDeletions(files: readonly ChangedFile[]): number {
-  return files.reduce((sum: number, file: ChangedFile): number => sum + file.deletions, 0);
+  return files.reduce((sum, file) => sum + file.deletions, 0);
 }

@@ -1,19 +1,19 @@
-import type { ChangeEvent, FormEvent, JSX } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
-import { type StartTestFormView, useStartTestForm } from "@/features/tests/hooks/use-start-test-form";
+import { useStartTestForm } from "@/features/tests/hooks/use-start-test-form";
 import styles from "./tests.module.css";
 
-export function StartTestForm(): JSX.Element {
-  const form: StartTestFormView = useStartTestForm();
+export function StartTestForm() {
+  const form = useStartTestForm();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     form.submit();
   }
 
-  function handleChange(event: ChangeEvent<HTMLInputElement>): void {
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
     form.changePr(event.target.value);
   }
 

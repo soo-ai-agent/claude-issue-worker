@@ -1,1 +1,1 @@
-export const LOG_COLUMN_COUNT: number = 6;
+export const LOG_COLUMN_COUNT = 6;

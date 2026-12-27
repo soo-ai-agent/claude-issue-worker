@@ -3,7 +3,7 @@ import { CodeView } from "@/features/editor/types/code-view";
 import { type LineRange, getRangeParam } from "@/utils/line-range";
 
 export function parseView(value: string | null): CodeView {
-  return Object.values(CodeView).find((view: CodeView): boolean => view === value) ?? CodeView.CODE;
+  return Object.values(CodeView).find((view) => view === value) ?? CodeView.CODE;
 }
 
 export function makeFileParams(path: string, range: LineRange | null, view: CodeView, isAllEdited: boolean): Record<string, string> {

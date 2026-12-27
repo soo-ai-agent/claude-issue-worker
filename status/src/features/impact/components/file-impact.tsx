@@ -1,10 +1,10 @@
-import type { JSX, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SpreadView } from "@/features/impact/components/spread-view";
-import { type FileImpactView, useFileImpact } from "@/features/impact/hooks/use-file-impact";
+import { useFileImpact } from "@/features/impact/hooks/use-file-impact";
 import styles from "./file-impact.module.css";
 
 export interface FileImpactProps {
@@ -18,8 +18,8 @@ export interface FileImpactProps {
   readonly emptyAction?: ReactNode;
 }
 
-export function FileImpact({pr, isBorrowed = false, codeRef, paths, isDirty, knownPaths, getHref, emptyAction}: FileImpactProps): JSX.Element {
-  const view: FileImpactView = useFileImpact(pr);
+export function FileImpact({pr, isBorrowed = false, codeRef, paths, isDirty, knownPaths, getHref, emptyAction}: FileImpactProps) {
+  const view = useFileImpact(pr);
   if (view.status === "no-pr") {
     return (
       <div className={styles.body}>

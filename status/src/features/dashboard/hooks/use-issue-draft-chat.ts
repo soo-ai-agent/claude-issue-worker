@@ -1,4 +1,3 @@
-import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
@@ -13,8 +12,6 @@ import { findUnfinishedDraftRun, isAnsweringDraft, isStoppedDraftTurn, getRunsWi
 import { isOldWorkflowError } from "@/features/dashboard/utils/draft-send-error";
 import { addCurrentDraft } from "@/features/dashboard/utils/issue-draft";
 import type { WorkflowRun } from "@/types/github/workflow-run";
-import type { Message } from "@/types/message";
-import type { Thread } from "@/types/thread";
 import type { Turn } from "@/types/turn";
 import { TurnState } from "@/types/turn-state";
 
@@ -30,36 +27,36 @@ export interface IssueDraftChatView {
 }
 
 export function useIssueDraftChat(threadId: string, isThreadInUrl: boolean, onStarted: () => void): IssueDraftChatView {
-  const [message, setMessage] = useState<string>("");
+  const [message, setMessage] = useState("");
   const [waiting, setWaiting] = useState<SentPrompt | null>(null);
-  const isWaiting: boolean = waiting !== null;
+  const isWaiting = waiting !== null;
 
-  const sending: UseMutationResult<void, Error, Message> = useSendDraftMessage();
-  const runsQuery: UseQueryResult<readonly WorkflowRun[], Error> = useGetWorkspaceRuns();
-  const shouldLoadThread: boolean = isThreadInUrl || sending.isSuccess || isWaiting;
-  const threadQuery: UseQueryResult<Thread | null, Error> = useGetDraftThread(threadId, shouldLoadThread, isWaiting);
+  const sending = useSendDraftMessage();
+  const runsQuery = useGetWorkspaceRuns();
+  const shouldLoadThread = isThreadInUrl || sending.isSuccess || isWaiting;
+  const threadQuery = useGetDraftThread(threadId, shouldLoadThread, isWaiting);
 
   const turns: readonly Turn[] = threadQuery.data?.turns ?? [];
   const runs: readonly WorkflowRun[] = runsQuery.data ?? [];
-  const now: number = Date.now();
-  const lostRuns: WorkflowRun[] = getRunsWithoutReply(runs, threadId, turns, now);
+  const now = Date.now();
+  const lostRuns = getRunsWithoutReply(runs, threadId, turns, now);
   // 그리는 중에 앞 값과 견줘 바꾼다 https://react.dev/reference/react/useState#storing-information-from-previous-renders
   if (waiting !== null && (turns.length > waiting.turnCount || lostRuns.length > waiting.lostRunCount)) {
     setWaiting(null);
   }
 
-  const queuedRun: WorkflowRun | null = isWaiting ? null : findUnfinishedDraftRun(runs, threadId);
-  const isBusy: boolean = isWaiting || queuedRun !== null || isAnsweringDraft(turns, runs, now);
-  const canSend: boolean = message.trim() !== "" && !isBusy && !sending.isPending;
-  const isLoadingThread: boolean = isThreadInUrl && threadQuery.isPending;
-  const hasMessages: boolean = turns.length > 0 || isWaiting || queuedRun !== null || lostRuns.length > 0;
-  const editor: DraftEditorView = useDraftEditor(threadId, turns, isBusy);
+  const queuedRun = isWaiting ? null : findUnfinishedDraftRun(runs, threadId);
+  const isBusy = isWaiting || queuedRun !== null || isAnsweringDraft(turns, runs, now);
+  const canSend = message.trim() !== "" && !isBusy && !sending.isPending;
+  const isLoadingThread = isThreadInUrl && threadQuery.isPending;
+  const hasMessages = turns.length > 0 || isWaiting || queuedRun !== null || lostRuns.length > 0;
+  const editor = useDraftEditor(threadId, turns, isBusy);
 
-  function send(): void {
+  function send() {
     if (!canSend) {
       return;
     }
-    const prompt: string = message.trim();
+    const prompt = message.trim();
     setWaiting({ prompt: prompt, turnCount: turns.length, lostRunCount: lostRuns.length });
     setMessage("");
     if (!isThreadInUrl) {
@@ -71,7 +68,7 @@ export function useIssueDraftChat(threadId: string, isThreadInUrl: boolean, onSt
       prompt: addCurrentDraft(prompt, { title: editor.title, body: editor.body }),
       mode: "issue-draft",
     }, {
-      onError: (): void => {
+      onError: () => {
         setWaiting(null);
         setMessage(prompt);
       },
@@ -80,7 +77,7 @@ export function useIssueDraftChat(threadId: string, isThreadInUrl: boolean, onSt
 
   return {
     conversation: {
-      turnRows: turns.map((turn: Turn): DraftTurnRow => ({ turn: turn, isStopped: isStoppedDraftTurn(turn, runs, now) })),
+      turnRows: turns.map((turn): DraftTurnRow => ({ turn: turn, isStopped: isStoppedDraftTurn(turn, runs, now) })),
       waitingPrompt: waiting?.prompt ?? null,
       isQueued: queuedRun !== null && turns.at(-1)?.state !== TurnState.RUNNING,
       runsWithoutReply: lostRuns,

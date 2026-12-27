@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { StatusBadge } from "@/components/ui/status-badge";
 import { CompareVerdict } from "@/features/eval/components/compare-verdict";
 import { CompareWarnings } from "@/features/eval/components/compare-warnings";
@@ -21,7 +19,7 @@ interface CompareSummaryProps {
   readonly casesTabTo: string | null;
 }
 
-export function CompareSummary({ skill, candidate, candidateSource, baseline, baselineSource, comparison, casesTabTo }: CompareSummaryProps): JSX.Element {
+export function CompareSummary({ skill, candidate, candidateSource, baseline, baselineSource, comparison, casesTabTo }: CompareSummaryProps) {
   return (
     <section className={styles.summary}>
       <div className={styles.summaryLine}>

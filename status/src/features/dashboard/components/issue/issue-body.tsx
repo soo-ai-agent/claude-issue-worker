@@ -1,14 +1,12 @@
-import type { JSX } from "react";
-
 import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownView } from "@/components/ui/markdown";
 import { Section } from "@/components/ui/section";
-import { type IssueBodyView, useIssueBody } from "@/features/dashboard/hooks/use-issue-body";
+import { useIssueBody } from "@/features/dashboard/hooks/use-issue-body";
 import { ChecklistSource } from "@/features/dashboard/types/checklist-source";
 import styles from "./issue-body.module.css";
 
-export function IssueBody({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
-  const view: IssueBodyView = useIssueBody(issueNumber);
+export function IssueBody({ issueNumber }: { readonly issueNumber: number }) {
+  const view = useIssueBody(issueNumber);
   if (view.status === "pending") {
     return <></>;
   }
@@ -44,7 +42,7 @@ export function IssueBody({ issueNumber }: { readonly issueNumber: number }): JS
               )
               : (
                 <ul className={styles.checklist}>
-                  {view.checklist.items.map((item: string): JSX.Element => <li key={item}><MarkdownView text={item} inline /></li>)}
+                  {view.checklist.items.map((item) => <li key={item}><MarkdownView text={item} inline /></li>)}
                 </ul>
               )}
           </Section>

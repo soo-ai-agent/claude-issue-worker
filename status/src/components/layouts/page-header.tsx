@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import styles from "./page-header.module.css";
 
@@ -8,8 +8,8 @@ interface PageHeaderProps {
   readonly children?: ReactNode;
 }
 
-export function PageHeader({ title, description, children }: PageHeaderProps): JSX.Element {
-  const hasActions: boolean = children !== null && children !== undefined && children !== false;
+export function PageHeader({ title, description, children }: PageHeaderProps) {
+  const hasActions = children !== null && children !== undefined && children !== false;
   return (
     <header className={styles.header}>
       <h2>{title}</h2>

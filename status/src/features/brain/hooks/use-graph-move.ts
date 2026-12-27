@@ -3,9 +3,9 @@ import { type PointerEvent, type RefObject, useEffect, useRef, useState } from "
 import { VIEW_HEIGHT, VIEW_WIDTH } from "@/features/brain/hooks/use-brain-graph";
 import type { Point } from "@/types/point";
 
-const MIN_SCALE: number = 0.4;
-const MAX_SCALE: number = 6;
-const ZOOM_STEP: number = 1.15;
+const MIN_SCALE = 0.4;
+const MAX_SCALE = 6;
+const ZOOM_STEP = 1.15;
 
 export interface GraphPosition {
   readonly scale: number;
@@ -26,7 +26,7 @@ export interface GraphMove {
 }
 
 function zoomAtPointer(old: GraphPosition, pointer: Point, zoomRatio: number): GraphPosition {
-  const scale: number = Math.min(MAX_SCALE, Math.max(MIN_SCALE, old.scale * zoomRatio));
+  const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, old.scale * zoomRatio));
   return {
     scale: scale,
     x: pointer.x - ((pointer.x - old.x) * scale) / old.scale,
@@ -35,52 +35,52 @@ function zoomAtPointer(old: GraphPosition, pointer: Point, zoomRatio: number): G
 }
 
 export function useGraphMove(): GraphMove {
-  const svgRef: RefObject<SVGSVGElement | null> = useRef<SVGSVGElement>(null);
-  const dragPointRef: RefObject<Point | null> = useRef<Point | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const dragPointRef = useRef<Point | null>(null);
   const [position, setPosition] = useState<GraphPosition>(START_POSITION);
 
   // React 의 onWheel 은 passive 라 화면 스크롤을 막지 못해 휠 이벤트를 직접 단다
   useEffect(() => {
-    const svg: SVGSVGElement | null = svgRef.current;
+    const svg = svgRef.current;
     if (svg === null) {
       return undefined;
     }
-    const zoom: (event: WheelEvent) => void = (event: WheelEvent): void => {
-      const screenToGraph: DOMMatrix | null = svg.getScreenCTM()?.inverse() ?? null;
+    const zoom: (event: WheelEvent) => void = (event: WheelEvent) => {
+      const screenToGraph = svg.getScreenCTM()?.inverse() ?? null;
       if (screenToGraph === null) {
         return;
       }
       event.preventDefault();
-      const pointer: DOMPoint = new DOMPoint(event.clientX, event.clientY).matrixTransform(screenToGraph);
-      const zoomRatio: number = event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP;
-      setPosition((old: GraphPosition): GraphPosition => zoomAtPointer(old, pointer, zoomRatio));
+      const pointer = new DOMPoint(event.clientX, event.clientY).matrixTransform(screenToGraph);
+      const zoomRatio = event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP;
+      setPosition((old) => zoomAtPointer(old, pointer, zoomRatio));
     };
     svg.addEventListener("wheel", zoom, { passive: false });
-    return (): void => svg.removeEventListener("wheel", zoom);
+    return () => svg.removeEventListener("wheel", zoom);
   }, []);
 
-  function startDrag(event: PointerEvent<SVGRectElement>): void {
+  function startDrag(event: PointerEvent<SVGRectElement>) {
     event.currentTarget.setPointerCapture(event.pointerId);
     dragPointRef.current = { x: event.clientX, y: event.clientY };
   }
 
-  function drag(event: PointerEvent<SVGRectElement>): void {
-    const svg: SVGSVGElement | null = svgRef.current;
+  function drag(event: PointerEvent<SVGRectElement>) {
+    const svg = svgRef.current;
     if (dragPointRef.current === null || svg === null) {
       return;
     }
-    const unitPerPixel: number = Math.max(VIEW_WIDTH / svg.clientWidth, VIEW_HEIGHT / svg.clientHeight);
-    const moveX: number = (event.clientX - dragPointRef.current.x) * unitPerPixel;
-    const moveY: number = (event.clientY - dragPointRef.current.y) * unitPerPixel;
+    const unitPerPixel = Math.max(VIEW_WIDTH / svg.clientWidth, VIEW_HEIGHT / svg.clientHeight);
+    const moveX = (event.clientX - dragPointRef.current.x) * unitPerPixel;
+    const moveY = (event.clientY - dragPointRef.current.y) * unitPerPixel;
     dragPointRef.current = { x: event.clientX, y: event.clientY };
-    setPosition((old: GraphPosition): GraphPosition => ({ ...old, x: old.x + moveX, y: old.y + moveY }));
+    setPosition((old): GraphPosition => ({ ...old, x: old.x + moveX, y: old.y + moveY }));
   }
 
-  function endDrag(): void {
+  function endDrag() {
     dragPointRef.current = null;
   }
 
-  function reset(): void {
+  function reset() {
     setPosition(START_POSITION);
   }
 

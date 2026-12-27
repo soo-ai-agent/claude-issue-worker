@@ -9,7 +9,7 @@ function isChanged(cell: MatrixCell): boolean {
 }
 
 export function getCellsByKind(diff: CaseDiff, kind: ColumnKind): MatrixCell[] {
-  return diff.cells.filter((cell: MatrixCell): boolean => cell.column.kind === kind && cell.now !== null);
+  return diff.cells.filter((cell) => cell.column.kind === kind && cell.now !== null);
 }
 
 export function getChangedCells(diff: CaseDiff): MatrixCell[] {
@@ -20,18 +20,18 @@ export function findCellGrader(diff: CaseDiff, cell: MatrixCell): EvalGrader | n
   if (cell.column.kind !== ColumnKind.GATE) {
     return null;
   }
-  return diff.evalCase.graders.find((grader: EvalGrader): boolean => grader.name === cell.column.name) ?? null;
+  return diff.evalCase.graders.find((grader) => grader.name === cell.column.name) ?? null;
 }
 
 export function getFailedGraders(diff: CaseDiff): EvalGrader[] {
-  const changedNames: Set<string> = new Set(
+  const changedNames = new Set(
     diff.cells
-      .filter((cell: MatrixCell): boolean => cell.column.kind === ColumnKind.GATE && isChanged(cell))
-      .map((cell: MatrixCell): string => cell.column.name),
+      .filter((cell) => cell.column.kind === ColumnKind.GATE && isChanged(cell))
+      .map((cell) => cell.column.name),
   );
-  return diff.evalCase.graders.filter((grader: EvalGrader): boolean => grader.passRate < 1 && !changedNames.has(grader.name));
+  return diff.evalCase.graders.filter((grader) => grader.passRate < 1 && !changedNames.has(grader.name));
 }
 
 export function getRunsBefore(diff: CaseDiff, cell: MatrixCell): number {
-  return diff.before?.graders.find((grader: EvalGrader): boolean => grader.name === cell.column.name)?.runs ?? cell.runs;
+  return diff.before?.graders.find((grader) => grader.name === cell.column.name)?.runs ?? cell.runs;
 }

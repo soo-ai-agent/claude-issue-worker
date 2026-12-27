@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { CheckRow } from "@/features/settings/components/check-row";
 import { type WorkflowCheck, WorkflowState } from "@/features/settings/utils/install-workflows";
 import { StatusTone } from "@/types/status-tone";
@@ -21,7 +19,7 @@ function getWorkflowTone(check: WorkflowCheck): StatusTone {
   }
 }
 
-export function WorkflowRow({ check }: { check: WorkflowCheck }): JSX.Element {
+export function WorkflowRow({ check }: { check: WorkflowCheck }) {
   return (
     <CheckRow
       name={check.workflow.role}

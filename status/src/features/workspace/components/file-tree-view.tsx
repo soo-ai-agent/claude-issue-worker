@@ -1,4 +1,4 @@
-import { type JSX, memo, type NamedExoticComponent, type RefObject } from "react";
+import { type JSX, memo, type RefObject } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { TreeNode } from "@/features/workspace/utils/file-tree";
@@ -14,10 +14,10 @@ export interface FileTreeViewProps {
   readonly currentRef?: RefObject<HTMLButtonElement | null>;
 }
 
-export const FileTreeView: NamedExoticComponent<FileTreeViewProps> = memo(function FileTreeView({nodes, selectedPath, onSelect, markedPaths, editedPaths, expandAll, currentRef}: FileTreeViewProps): JSX.Element {
+export const FileTreeView = memo(function FileTreeView({nodes, selectedPath, onSelect, markedPaths, editedPaths, expandAll, currentRef}: FileTreeViewProps): JSX.Element {
   return (
     <ul className={styles.tree}>
-      {nodes.map((node: TreeNode): JSX.Element => (
+      {nodes.map((node) => (
         <li key={node.path}>
           {node.children === undefined
             ? (
@@ -25,7 +25,7 @@ export const FileTreeView: NamedExoticComponent<FileTreeViewProps> = memo(functi
                 ref={node.path === selectedPath ? currentRef : undefined}
                 className={styles.file}
                 aria-current={node.path === selectedPath ? "true" : undefined}
-                onClick={(): void => onSelect(node.path)}
+                onClick={() => onSelect(node.path)}
               >
                 {node.name}
                 {markedPaths?.has(node.path) ? <span className={styles.mark}>바뀜</span> : <></>}

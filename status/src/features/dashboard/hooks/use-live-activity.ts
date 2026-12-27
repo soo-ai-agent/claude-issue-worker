@@ -1,4 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { getRunUrl } from "@/config/dashboard";
@@ -30,15 +29,15 @@ const LINE_MARKS: readonly LineMark[] = [
 ];
 
 function findLineKind(line: string): string | null {
-  return LINE_MARKS.find((lineMark: LineMark): boolean => line.startsWith(lineMark.mark))?.kind ?? null;
+  return LINE_MARKS.find((lineMark) => line.startsWith(lineMark.mark))?.kind ?? null;
 }
 
 // 엔진은 마지막 줄들만 남기므로, 처음부터 센 번호를 key 로 써야 화면 낭독기가 새 줄만 읽는다
 function makeLineViews(comment: Comment): ActivityLineView[] {
-  const lines: string[] = getActivityLines(comment);
-  const firstLineNumber: number = (findActivityMark(comment)?.total ?? lines.length) - lines.length;
-  return lines.map((line: string, index: number): ActivityLineView => {
-    const text: string = removeActivityMarkdown(line);
+  const lines = getActivityLines(comment);
+  const firstLineNumber = (findActivityMark(comment)?.total ?? lines.length) - lines.length;
+  return lines.map((line, index): ActivityLineView => {
+    const text = removeActivityMarkdown(line);
     return { lineNumber: firstLineNumber + index, text: text, kind: findLineKind(text) };
   });
 }
@@ -55,20 +54,20 @@ function getSecondsAgo(time: string, now: number): number {
 }
 
 export function useLiveActivity(comment: Comment | null, run: WorkflowRun | null): LiveActivityView {
-  const isRunning: boolean = run !== null;
-  const commentQuery: UseQueryResult<Comment, Error> = useGetComment(comment?.id, isRunning);
-  const jobUrlQuery: UseQueryResult<string, Error> = useGetJobUrl(run?.id ?? null);
+  const isRunning = run !== null;
+  const commentQuery = useGetComment(comment?.id, isRunning);
+  const jobUrlQuery = useGetJobUrl(run?.id ?? null);
   const [now, setNow] = useState<number>(Date.now);
 
   useEffect((): (() => void) | undefined => {
     if (!isRunning) {
       return undefined;
     }
-    const timer: number = window.setInterval((): void => setNow(Date.now()), 1000);
-    return (): void => window.clearInterval(timer);
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
   }, [isRunning]);
 
-  const latestComment: Comment | null = pickNewerComment(comment, commentQuery.data);
+  const latestComment = pickNewerComment(comment, commentQuery.data);
   return {
     latestComment: latestComment,
     lines: latestComment === null ? [] : makeLineViews(latestComment),

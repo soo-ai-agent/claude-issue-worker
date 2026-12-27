@@ -1,7 +1,4 @@
-import type { JSX } from "react";
-
 import { Button } from "@/components/ui/button";
-import type { LogListDay } from "@/features/logs/types/log-list-day";
 import type { LogListResult } from "@/features/logs/types/log-list-body";
 import type { RunChange } from "@/features/logs/types/run-change";
 import styles from "@/components/ui/data-table.module.css";
@@ -17,7 +14,7 @@ interface LogTableProps {
   readonly onReadMore: () => void;
 }
 
-export function LogTable({ result, emptyText, isChanging, onChangeRun, onReadMore }: LogTableProps): JSX.Element {
+export function LogTable({ result, emptyText, isChanging, onChangeRun, onReadMore }: LogTableProps) {
   return (
     <div className={styles.scroll}>
       {result.isTruncated
@@ -34,7 +31,7 @@ export function LogTable({ result, emptyText, isChanging, onChangeRun, onReadMor
             <th scope="col"><span className="sr-only">동작</span></th>
           </tr>
         </thead>
-        {result.days.map((day: LogListDay): JSX.Element => (
+        {result.days.map((day) => (
           <LogDayBody key={day.label} day={day} isChanging={isChanging} onChangeRun={onChangeRun} />
         ))}
       </table>

@@ -1,4 +1,3 @@
-import type { UseMutationResult } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useChangeSettings } from "@/features/settings/hooks/use-change-settings";
@@ -21,25 +20,25 @@ export interface SettingsFieldsView {
 
 export function useSettingsFields(fields: readonly SettingField[], values: Readonly<Record<string, string>>): SettingsFieldsView {
   const [edited, setEdited] = useState<Record<string, string>>({});
-  const save: UseMutationResult<void, Error, Readonly<Record<string, string>>> = useChangeSettings();
-  const changes: Record<string, string> = getChangedSettings(edited, values);
-  const rows: SettingRow[] = makeSettingRows(fields, edited, values, changes);
-  const changedCount: number = Object.keys(changes).length;
-  const canSave: boolean = changedCount > 0 && !save.isPending && rows.every((row: SettingRow): boolean => row.problem === null);
+  const save = useChangeSettings();
+  const changes = getChangedSettings(edited, values);
+  const rows = makeSettingRows(fields, edited, values, changes);
+  const changedCount = Object.keys(changes).length;
+  const canSave = changedCount > 0 && !save.isPending && rows.every((row) => row.problem === null);
 
-  function change(name: string, value: string): void {
+  function change(name: string, value: string) {
     setEdited({ ...edited, [name]: value });
   }
 
-  function fill(filled: Readonly<Record<string, string>>): void {
+  function fill(filled: Readonly<Record<string, string>>) {
     setEdited({ ...edited, ...filled });
   }
 
-  function reset(): void {
+  function reset() {
     setEdited({});
   }
 
-  function submit(): void {
+  function submit() {
     // 저장 버튼이 막혀 있어도 입력 칸에서 Enter 를 누르면 폼이 제출된다
     if (canSave) {
       save.mutate(changes, { onSuccess: reset });

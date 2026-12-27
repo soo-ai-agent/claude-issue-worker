@@ -1,16 +1,12 @@
-import type { ChangeEvent, JSX } from "react";
-
 import { EmptyState } from "@/components/ui/empty-state";
-import type { SharedSkill } from "@/features/skills/types/shared-skill";
 import { SharedSkillGroup } from "@/features/skills/components/shared-skill-group";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
-import { type SharedSkillListView, useSharedSkillList } from "@/features/skills/hooks/use-shared-skill-list";
-import type { SkillGroup } from "@/features/skills/utils/shared-skills";
+import { useSharedSkillList } from "@/features/skills/hooks/use-shared-skill-list";
 import { shortenRef } from "@/features/skills/utils/short-ref";
 import skillStyles from "./shared-skills.module.css";
 
-export function SharedSkillList(): JSX.Element {
-  const list: SharedSkillListView = useSharedSkillList();
+export function SharedSkillList() {
+  const list = useSharedSkillList();
   if (list.status !== "success") {
     return <SkillsUnavailable view={list} />;
   }
@@ -30,7 +26,7 @@ export function SharedSkillList(): JSX.Element {
         aria-label="스킬 찾기"
         placeholder="이름, 그룹, 설명으로 찾기"
         value={list.filter}
-        onChange={(event: ChangeEvent<HTMLInputElement>): void => list.changeFilter(event.target.value)}
+        onChange={(event) => list.changeFilter(event.target.value)}
       />
       {list.groups.length === 0
         ? (
@@ -39,7 +35,7 @@ export function SharedSkillList(): JSX.Element {
             : <EmptyState title="찾는 스킬이 없어요." description="다른 이름이나 그룹으로 찾아 보세요." />
         )
         : null}
-      {list.groups.map((group: SkillGroup<SharedSkill>): JSX.Element => (
+      {list.groups.map((group) => (
         <SharedSkillGroup key={`${group.group}:${list.isSearching}`} group={group} localNames={list.localNames} isOpen={list.isSearching} />
       ))}
     </>

@@ -1,11 +1,11 @@
-import { type QueryClient, type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
+import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { saveSettings, settingsFileOptions } from "@/lib/github/settings";
 
 export function useChangeSettings(): UseMutationResult<void, Error, Readonly<Record<string, string>>> {
-  const queryClient: QueryClient = useQueryClient();
+  const queryClient = useQueryClient();
 
-  function reloadSettings(): Promise<void> {
+  function reloadSettings() {
     return queryClient.invalidateQueries({ queryKey: settingsFileOptions().queryKey });
   }
 

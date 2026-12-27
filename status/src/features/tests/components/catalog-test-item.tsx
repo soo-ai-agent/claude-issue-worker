@@ -1,10 +1,8 @@
-import type { JSX } from "react";
-
 import { CatalogDoes } from "@/features/tests/components/catalog-does";
 import type { CatalogTest } from "@/features/tests/utils/test-catalog";
 import styles from "./test-catalog.module.css";
 
-export function CatalogTestItem({ test }: { readonly test: CatalogTest }): JSX.Element {
+export function CatalogTestItem({ test }: { readonly test: CatalogTest }) {
   return (
     <li className={styles.test}>
       <p className={styles.name}>

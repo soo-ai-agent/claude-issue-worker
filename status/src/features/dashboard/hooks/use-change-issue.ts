@@ -11,18 +11,18 @@ export interface ChangeIssue {
 }
 
 export function useChangeIssue(): ChangeIssue {
-  const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
+  const queryClient = useQueryClient();
 
-  async function reloadIssue(issue: Issue): Promise<void> {
+  async function reloadIssue(issue: Issue) {
     await queryClient.invalidateQueries({ queryKey: boardOptions().queryKey });
     await queryClient.invalidateQueries({ queryKey: issueDetailOptions(issue.number).queryKey });
   }
 
-  const update: UseMutationResult<Issue, Error, IssueChange> = useMutation({
+  const update = useMutation({
     mutationFn: updateIssue,
     onSuccess: reloadIssue,
   });
-  const close: UseMutationResult<Issue, Error, number> = useMutation({
+  const close = useMutation({
     mutationFn: closeIssue,
     onSuccess: reloadIssue,
   });

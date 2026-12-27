@@ -1,10 +1,8 @@
-import type { JSX } from "react";
-
 import { IssueEditForm } from "@/features/dashboard/components/issue/issue-edit-form";
-import { type IssueEditView, useIssueEdit } from "@/features/dashboard/hooks/use-issue-edit";
+import { useIssueEdit } from "@/features/dashboard/hooks/use-issue-edit";
 
-export function IssueEdit({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
-  const view: IssueEditView = useIssueEdit(issueNumber);
+export function IssueEdit({ issueNumber }: { readonly issueNumber: number }) {
+  const view = useIssueEdit(issueNumber);
   if (view.status === "pending") {
     return <></>;
   }

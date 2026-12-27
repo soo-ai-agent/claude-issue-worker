@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { MarkdownView } from "@/components/ui/markdown";
@@ -6,7 +5,7 @@ import { getIssuePath } from "@/config/paths";
 import type { PersonReason } from "@/features/dashboard/utils/person-why";
 import styles from "@/features/dashboard/components/person-todo.module.css";
 
-export function PersonWhyView({ reason, issueNumber }: { readonly reason: PersonReason; readonly issueNumber: number }): JSX.Element {
+export function PersonWhyView({ reason, issueNumber }: { readonly reason: PersonReason; readonly issueNumber: number }) {
   return (
     <div className={styles.why}>
       {reason.text === null ? null : <p className={styles.whyText}><MarkdownView text={reason.text} inline /></p>}
@@ -14,7 +13,7 @@ export function PersonWhyView({ reason, issueNumber }: { readonly reason: Person
         <>
           <p className={styles.whyTitle}>{reason.itemsTitle}</p>
           <ul className={styles.whyItems}>
-            {reason.items.map((item: string): JSX.Element => <li key={item}><MarkdownView text={item} inline /></li>)}
+            {reason.items.map((item) => <li key={item}><MarkdownView text={item} inline /></li>)}
           </ul>
         </>
       )}

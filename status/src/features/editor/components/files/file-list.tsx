@@ -1,4 +1,4 @@
-import { type ChangeEvent, type JSX, type ReactNode, type RefObject, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 import type { FileTreeSlot } from "@/features/editor/types/file-tree-slot";
 import type { TreeEntry } from "@/types/tree-entry";
@@ -17,17 +17,17 @@ interface FileListProps {
   readonly renderTree: (slot: FileTreeSlot) => ReactNode;
 }
 
-export function FileList(props: FileListProps): JSX.Element {
-  const listRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
-  const currentRef: RefObject<HTMLButtonElement | null> = useRef<HTMLButtonElement>(null);
+export function FileList(props: FileListProps) {
+  const listRef = useRef<HTMLElement>(null);
+  const currentRef = useRef<HTMLButtonElement>(null);
 
-  useEffect((): void => {
-    const list: HTMLElement | null = listRef.current;
+  useEffect(() => {
+    const list = listRef.current;
     if (list === null || currentRef.current === null) {
       return;
     }
-    const box: DOMRect = list.getBoundingClientRect();
-    const item: DOMRect = currentRef.current.getBoundingClientRect();
+    const box = list.getBoundingClientRect();
+    const item = currentRef.current.getBoundingClientRect();
     if (item.top < box.top || item.bottom > box.bottom) {
       list.scrollTop += item.top - box.top - (list.clientHeight - item.height) / 2;
     }
@@ -39,7 +39,7 @@ export function FileList(props: FileListProps): JSX.Element {
         ? <></>
         : (
           <label className={styles.filter}>
-            <input type="checkbox" checked={props.isOnlyChanged} onChange={(event: ChangeEvent<HTMLInputElement>): void => props.onShowAll(!event.target.checked)} />
+            <input type="checkbox" checked={props.isOnlyChanged} onChange={(event) => props.onShowAll(!event.target.checked)} />
             바뀐 파일만 보기 <span className="data">({props.changedPaths.size}개)</span>
           </label>
         )}

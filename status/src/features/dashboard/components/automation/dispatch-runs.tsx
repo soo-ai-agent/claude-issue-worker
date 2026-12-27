@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
@@ -8,7 +7,7 @@ import { DispatchRunRow } from "@/features/dashboard/components/automation/dispa
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import tableStyles from "@/components/ui/data-table.module.css";
 
-export function DispatchRuns({ runs }: { readonly runs: readonly WorkflowRun[] }): JSX.Element {
+export function DispatchRuns({ runs }: { readonly runs: readonly WorkflowRun[] }) {
   return (
     <Section
       title="최근 착수 실행"
@@ -25,7 +24,7 @@ export function DispatchRuns({ runs }: { readonly runs: readonly WorkflowRun[] }
             </tr>
           </thead>
           <tbody>
-            {runs.map((run: WorkflowRun): JSX.Element => <DispatchRunRow key={run.id} run={run} />)}
+            {runs.map((run) => <DispatchRunRow key={run.id} run={run} />)}
           </tbody>
         </table>
         {runs.length === 0

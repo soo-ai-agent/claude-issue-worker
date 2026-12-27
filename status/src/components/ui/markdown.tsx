@@ -1,4 +1,4 @@
-import { type JSX, lazy, Suspense } from "react";
+import { lazy, Suspense } from "react";
 
 import styles from "./markdown.module.css";
 
@@ -24,7 +24,7 @@ export interface MarkdownViewProps {
   readonly inline?: boolean;
 }
 
-function PlainEditor(props: MarkdownEditorProps): JSX.Element {
+function PlainEditor(props: MarkdownEditorProps) {
   return (
     <textarea
       className={styles.fallback}
@@ -35,23 +35,23 @@ function PlainEditor(props: MarkdownEditorProps): JSX.Element {
       required={props.required}
       style={{ height: props.height ?? 320 }}
       value={props.value}
-      onChange={(event): void => props.onChange(event.target.value)}
+      onChange={(event) => props.onChange(event.target.value)}
     />
   );
 }
 
-function PlainView({ text, inline }: MarkdownViewProps): JSX.Element {
+function PlainView({ text, inline }: MarkdownViewProps) {
   return inline ? <span>{text}</span> : <div className={styles.plain}>{text}</div>;
 }
 
-function EditorLoading({ height }: MarkdownEditorProps): JSX.Element {
+function EditorLoading({ height }: MarkdownEditorProps) {
   return <div className={styles.loading} role="status" style={{ height: height ?? 320 }}>편집기를 불러오는 중이에요.</div>;
 }
 
-export function MarkdownEditor(props: MarkdownEditorProps): JSX.Element {
+export function MarkdownEditor(props: MarkdownEditorProps) {
   return <Suspense fallback={<EditorLoading {...props} />}><EditorImpl {...props} /></Suspense>;
 }
 
-export function MarkdownView(props: MarkdownViewProps): JSX.Element {
+export function MarkdownView(props: MarkdownViewProps) {
   return <Suspense fallback={<PlainView {...props} />}><ViewImpl {...props} /></Suspense>;
 }

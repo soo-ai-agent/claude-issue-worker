@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { KpiSparkline } from "@/features/eval/components/kpi-sparkline";
 import type { Kpi } from "@/features/eval/types/kpi";
 import { MetricUnit } from "@/features/eval/types/metric-unit";
@@ -7,8 +5,8 @@ import { KPI_LABELS, SIGNAL_LABELS, makeDeltaText, makeValueText } from "@/featu
 import { getKpiTone } from "@/features/eval/utils/kpi";
 import styles from "./kpi-cards.module.css";
 
-export function KpiCard({ kpi, marginText }: { readonly kpi: Kpi; readonly marginText: string }): JSX.Element {
-  const delta: string = makeDeltaText(kpi.now, kpi.before, kpi.unit);
+export function KpiCard({ kpi, marginText }: { readonly kpi: Kpi; readonly marginText: string }) {
+  const delta = makeDeltaText(kpi.now, kpi.before, kpi.unit);
   return (
     <li className={styles.card}>
       <span className={styles.label}>{KPI_LABELS[kpi.key].label}</span>

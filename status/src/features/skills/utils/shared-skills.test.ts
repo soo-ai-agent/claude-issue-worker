@@ -4,20 +4,17 @@ import { checkNewSkillName, checkSkillsRef, checkSkillsRepository, filterSkills,
 import { SkillAction } from "@/features/skills/types/skill-action";
 import { SkillSource } from "@/features/skills/types/skill-source";
 import type { SkillRow } from "@/features/skills/types/skill-row";
-import type { RoleSelection } from "@/features/skills/types/role-selection";
-import type { SelectedSkill } from "@/features/skills/types/selected-skill";
-
 test("스킬 저장소는 빈 값이나 owner/name 만 받고, 버전은 경로를 벗어나는 글자를 받지 않는다", () => {
   expect(["", "soo-ai-agent/agent-skills", "a/b.c_d"].map(checkSkillsRepository)).toEqual([null, null, null]);
-  expect(["agent-skills", "a/b/c", "-a/b", "a/..", "a/b?x", "../a"].every((value: string): boolean => checkSkillsRepository(value) !== null)).toBe(true);
+  expect(["agent-skills", "a/b/c", "-a/b", "a/..", "a/b?x", "../a"].every((value) => checkSkillsRepository(value) !== null)).toBe(true);
   expect(["", "main", "v1.2", "release/2026", "0123abcd"].map(checkSkillsRef)).toEqual([null, null, null, null, null]);
-  expect(["a..b", "/main", "main/", "a b", "-x"].every((value: string): boolean => checkSkillsRef(value) !== null)).toBe(true);
+  expect(["a..b", "/main", "main/", "a b", "-x"].every((value) => checkSkillsRef(value) !== null)).toBe(true);
 });
 
 test("새 스킬 이름은 모양이 맞고 모든 그룹에서 겹치지 않아야 한다", () => {
   expect(checkNewSkillName("my-skill", ["other"])).toBeNull();
   expect(checkNewSkillName("other", ["other"])).not.toBeNull();
-  expect(["My", "-a", "a_b", "../x", ""].every((name: string): boolean => checkNewSkillName(name, []) !== null)).toBe(true);
+  expect(["My", "-a", "a_b", "../x", ""].every((name) => checkNewSkillName(name, []) !== null)).toBe(true);
 });
 
 test("스킬 PR 브랜치는 skills/<일>-<이름>-<초> 이다", () => {
@@ -96,8 +93,8 @@ test("주소의 그룹과 이름은 모양이 맞을 때만 찾는다", () => {
 
 test("역할마다 고친 값을 저장된 값보다 먼저 쓰고, 없는 스킬은 row 가 null 이다", () => {
   const row: SkillRow = { name: "react", description: "", source: SkillSource.LOCAL, overridesShared: false };
-  const roles: RoleSelection[] = makeRoleSelections({ CLAUDE_TEST_SKILLS: ["react"] }, { CLAUDE_WORK_SKILLS: "gone", CLAUDE_TEST_SKILLS: "old" }, [row]);
-  expect(roles.map((role: RoleSelection): readonly SelectedSkill[] => role.selected)).toEqual([[{ name: "gone", row: null }], [{ name: "react", row: row }], []]);
+  const roles = makeRoleSelections({ CLAUDE_TEST_SKILLS: ["react"] }, { CLAUDE_WORK_SKILLS: "gone", CLAUDE_TEST_SKILLS: "old" }, [row]);
+  expect(roles.map((role) => role.selected)).toEqual([[{ name: "gone", row: null }], [{ name: "react", row: row }], []]);
 });
 
 test("그룹을 고르지 않았으면 모든 스킬을 남긴다", () => {

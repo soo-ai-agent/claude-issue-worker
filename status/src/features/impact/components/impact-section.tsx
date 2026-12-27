@@ -1,11 +1,9 @@
-import type { JSX } from "react";
-
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { ImpactView } from "@/features/impact/components/impact-view";
-import { type ImpactSectionView, useImpactSection } from "@/features/impact/hooks/use-impact-section";
+import { useImpactSection } from "@/features/impact/hooks/use-impact-section";
 
 interface ImpactSectionProps {
   readonly pr: number;
@@ -13,8 +11,8 @@ interface ImpactSectionProps {
   readonly isOpen: boolean;
 }
 
-export function ImpactSection({pr, headSha, isOpen}: ImpactSectionProps): JSX.Element {
-  const view: ImpactSectionView = useImpactSection(pr, isOpen);
+export function ImpactSection({pr, headSha, isOpen}: ImpactSectionProps) {
+  const view = useImpactSection(pr, isOpen);
   return (
     <Section card={false} divided title="영향 범위" description="이 PR 이 고친 파일을 import 로 가져다 쓰는 파일이에요.">
       {view.status === "pending" ? <QueryLoading /> : <></>}

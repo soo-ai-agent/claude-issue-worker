@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -10,12 +9,11 @@ import { CommandLog } from "@/features/tests/components/command-log";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker } from "@/features/tests/components/pr-picker";
 import { TestReportCard } from "@/features/tests/components/test-report-card";
-import { type TestReportsView, useTestReports } from "@/features/tests/hooks/use-test-reports";
-import type { TestReport } from "@/features/tests/types/test-report";
+import { useTestReports } from "@/features/tests/hooks/use-test-reports";
 import styles from "./tests.module.css";
 
-export function TestReports({ makeTitle }: { readonly makeTitle: (line: string) => string }): JSX.Element {
-  const view: TestReportsView = useTestReports();
+export function TestReports({ makeTitle }: { readonly makeTitle: (line: string) => string }) {
+  const view = useTestReports();
   if (view.status === "pending") {
     return <QueryLoading />;
   }
@@ -41,7 +39,7 @@ export function TestReports({ makeTitle }: { readonly makeTitle: (line: string) 
       </p>
       <CommandLog pr={view.picked} />
       <ul className={styles.list}>
-        {view.reports.map((report: TestReport): JSX.Element => (
+        {view.reports.map((report) => (
           <li key={report.id}>
             <TestReportCard report={report} makeTitle={makeTitle} />
           </li>

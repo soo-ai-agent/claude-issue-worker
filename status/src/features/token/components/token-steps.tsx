@@ -1,10 +1,8 @@
-import type { JSX } from "react";
-
 import { REPOSITORY } from "@/config/dashboard";
 import { getGithubTokenUrl } from "@/features/token/utils/key-links";
 import styles from "@/components/ui/form.module.css";
 
-export function TokenSteps(): JSX.Element {
+export function TokenSteps() {
   return (
     <ol className={styles.steps}>
       <li>

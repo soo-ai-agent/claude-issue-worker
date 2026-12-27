@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import tableStyles from "@/components/ui/data-table.module.css";
@@ -7,7 +6,7 @@ import { RemoveWorkspaceButton } from "@/features/workspace/components/workspace
 import type { ChangeWorkspaces } from "@/features/workspace/hooks/use-change-workspaces";
 import type { Workspace } from "@/types/workspace";
 
-export function WorkspaceRow({workspace, change}: { workspace: Workspace; change: ChangeWorkspaces }): JSX.Element {
+export function WorkspaceRow({workspace, change}: { workspace: Workspace; change: ChangeWorkspaces }) {
   return (
     <tr>
       <td><Link className={tableStyles.title} to={getWorkspacePath(workspace.name, "chat")}>{workspace.name}</Link></td>

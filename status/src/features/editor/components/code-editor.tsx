@@ -1,8 +1,8 @@
-import type { JSX, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { LineHistoryToggle } from "@/features/editor/components/line-history-toggle";
-import { type CodeEditorInput, type CodeEditorView, useCodeEditor } from "@/features/editor/hooks/use-code-editor";
+import { type CodeEditorInput, useCodeEditor } from "@/features/editor/hooks/use-code-editor";
 import { type LineRange, getRangeLabel } from "@/utils/line-range";
 import styles from "./code-editor.module.css";
 import "@fontsource/jetbrains-mono/latin-400.css";
@@ -12,8 +12,8 @@ export interface CodeEditorProps extends CodeEditorInput {
   readonly children?: ReactNode;
 }
 
-export function CodeEditor({onAsk, children, ...input}: CodeEditorProps): JSX.Element {
-  const editor: CodeEditorView = useCodeEditor(input);
+export function CodeEditor({onAsk, children, ...input}: CodeEditorProps) {
+  const editor = useCodeEditor(input);
   return (
     <div>
       <div id={editor.hintId} className={styles.notes}>
@@ -35,7 +35,7 @@ export function CodeEditor({onAsk, children, ...input}: CodeEditorProps): JSX.El
       {input.lineHistory === null ? <></> : <LineHistoryToggle history={input.lineHistory} />}
       {onAsk === null ? <></> : (
         <p className={styles.ask}>
-          <Button ref={editor.askRef} onClick={(): void => onAsk(editor.selectedRange)}>
+          <Button ref={editor.askRef} onClick={() => onAsk(editor.selectedRange)}>
             Claude 에게 {getRangeLabel(editor.selectedRange)} 수정 요청
           </Button>
           <span>

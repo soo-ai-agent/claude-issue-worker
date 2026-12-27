@@ -1,5 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { useGetDispatchWorkflow } from "@/features/dashboard/hooks/use-get-dispatch-workflow";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
@@ -8,14 +6,10 @@ import { Stage } from "@/features/dashboard/types/stage";
 import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import { type StageCount, countIssuesByStage } from "@/features/dashboard/utils/flow-stage";
 import { type HomeHeadline, makeHomeHeadline } from "@/features/dashboard/utils/home";
-import { type NowLine, makeNowLines } from "@/features/dashboard/utils/now";
-import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
+import { makeNowLines } from "@/features/dashboard/utils/now";
 import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
 import { ACTIVE_STAGES, makeIssueCards } from "@/features/dashboard/utils/stage";
-import type { Board } from "@/types/board";
-import type { Workflow } from "@/types/github/workflow";
-
-const RECENT_DONE_COUNT: number = 3;
+const RECENT_DONE_COUNT = 3;
 
 export type HomeBoardView =
   | { readonly status: "pending" }
@@ -34,22 +28,22 @@ export type HomeBoardView =
   };
 
 function filterCardsByStage(cards: readonly IssueCard[], stages: readonly Stage[]): IssueCard[] {
-  return cards.filter((card: IssueCard): boolean => stages.includes(card.state.stage));
+  return cards.filter((card) => stages.includes(card.state.stage));
 }
 
 export function useHomeBoard(): HomeBoardView {
-  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
-  const workflowQuery: UseQueryResult<Workflow, Error> = useGetDispatchWorkflow();
-  const personGuides: ReadonlyMap<number, PersonGuideWithReason> = usePersonGuides();
+  const boardQuery = useGetBoard();
+  const workflowQuery = useGetDispatchWorkflow();
+  const personGuides = usePersonGuides();
   if (boardQuery.isPending) {
     return { status: "pending" };
   }
   if (boardQuery.isLoadingError) {
     return { status: "error", error: boardQuery.error };
   }
-  const cards: IssueCard[] = makeIssueCards(boardQuery.data);
-  const isAutomationOn: boolean | null = workflowQuery.isSuccess ? workflowQuery.data.state === "active" : null;
-  const idleLine: NowLine | null = makeNowLines(cards, boardQuery.data.runs).find((line: NowLine): boolean => line.issueNumber === null) ?? null;
+  const cards = makeIssueCards(boardQuery.data);
+  const isAutomationOn = workflowQuery.isSuccess ? workflowQuery.data.state === "active" : null;
+  const idleLine = makeNowLines(cards, boardQuery.data.runs).find((line) => line.issueNumber === null) ?? null;
   return {
     status: "success",
     isRefetchError: boardQuery.isRefetchError,

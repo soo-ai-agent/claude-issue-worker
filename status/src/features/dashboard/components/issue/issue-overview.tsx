@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
@@ -7,17 +6,17 @@ import { CommentForm } from "@/features/dashboard/components/comment-form";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
 import { StageFlow } from "@/features/dashboard/components/stage-flow";
-import { type IssueOverviewView, useIssueOverview } from "@/features/dashboard/hooks/use-issue-overview";
+import { useIssueOverview } from "@/features/dashboard/hooks/use-issue-overview";
 import styles from "./issue-overview.module.css";
 
-export function IssueOverview({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
-  const view: IssueOverviewView = useIssueOverview(issueNumber);
+export function IssueOverview({ issueNumber }: { readonly issueNumber: number }) {
+  const view = useIssueOverview(issueNumber);
   if (view.status === "pending") {
     return <></>;
   }
-  const isClosed: boolean = view.issue.state === "closed";
-  const canOpenLastActivity: boolean = view.run === null && view.activity !== null && view.openStopLine === null;
-  const activityPath: string = getIssuePath(issueNumber, "activity");
+  const isClosed = view.issue.state === "closed";
+  const canOpenLastActivity = view.run === null && view.activity !== null && view.openStopLine === null;
+  const activityPath = getIssuePath(issueNumber, "activity");
   return (
     <>
       <Section card={false} divided title="진행 상황">

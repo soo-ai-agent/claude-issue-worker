@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -18,8 +17,8 @@ function getCreateButtonHint(editor: DraftEditorView): string {
   return "맡기면 Claude 가 작업, 테스트, 리뷰까지 이어서 해요.";
 }
 
-export function DraftEditorFooter({ editor }: { readonly editor: DraftEditorView }): JSX.Element {
-  const canCreateIssue: boolean = editor.isReady && !editor.isBusy && !editor.isCreatingIssue && editor.createdIssue === null;
+export function DraftEditorFooter({ editor }: { readonly editor: DraftEditorView }) {
+  const canCreateIssue = editor.isReady && !editor.isBusy && !editor.isCreatingIssue && editor.createdIssue === null;
   return (
     <>
       <footer className={styles.panelFoot}>

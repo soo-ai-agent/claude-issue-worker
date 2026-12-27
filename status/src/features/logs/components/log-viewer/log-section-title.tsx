@@ -1,11 +1,9 @@
-import type { JSX } from "react";
-
-import { type SectionTitle, makeSectionTitle } from "@/features/logs/utils/sections";
+import { makeSectionTitle } from "@/features/logs/utils/sections";
 import type { LogSection } from "@/features/logs/types/log-section";
 import styles from "@/features/logs/components/logs.module.css";
 
-export function LogSectionTitle({ section }: { section: LogSection }): JSX.Element {
-  const title: SectionTitle = makeSectionTitle(section);
+export function LogSectionTitle({ section }: { section: LogSection }) {
+  const title = makeSectionTitle(section);
   return (
     <summary>
       {title.stage === null ? null : <span className={styles.stage}>{title.stage} 단계</span>}

@@ -6,15 +6,15 @@ import type { LineHistoryRange } from "@/features/editor/types/line-history-rang
 import { makeChangesByLine, makeLineStamps, makeToneBySha } from "@/features/editor/utils/line-history";
 
 const change = (sha: string, committedAt: string): LineChange => ({ sha: sha, title: "", committedAt: committedAt, author: "", url: "" });
-const OLD: LineChange = change("a", "2025-01-01T00:00:00Z");
-const MID: LineChange = change("b", "2025-06-01T00:00:00Z");
-const NEW: LineChange = change("c", "2026-01-01T00:00:00Z");
+const OLD = change("a", "2025-01-01T00:00:00Z");
+const MID = change("b", "2025-06-01T00:00:00Z");
+const NEW = change("c", "2026-01-01T00:00:00Z");
 const RANGES: readonly LineHistoryRange[] = [
   { startLine: 1, endLine: 2, change: OLD },
   { startLine: 3, endLine: 3, change: NEW },
   { startLine: 4, endLine: 4, change: MID },
 ];
-const ORIGINAL: readonly string[] = ["one", "two", "three", "four", ""];
+const ORIGINAL = ["one", "two", "three", "four", ""];
 
 describe("makeLineStamps", () => {
   it("고치지 않았으면 줄마다 제 기록을 붙이고, 파일 끝의 빈 줄에는 붙이지 않는다", () => {
@@ -27,8 +27,8 @@ describe("makeLineStamps", () => {
   });
 
   it("멀리 떨어진 두 곳을 고쳐도 그 사이의 줄은 제 기록을 지킨다", () => {
-    const original: string[] = Array.from({ length: 5000 }, (_, index: number) => `줄${index}`);
-    const current: string[] = original.map((text: string, index: number) => (index === 0 || index === 4998 ? `${text} 고침` : text));
+    const original = Array.from({ length: 5000 }, (_, index) => `줄${index}`);
+    const current = original.map((text, index) => (index === 0 || index === 4998 ? `${text} 고침` : text));
     const stamps = makeLineStamps(original, makeChangesByLine([{ startLine: 1, endLine: 5000, change: OLD }], original.length), current);
     expect(stamps.filter((stamp) => stamp === "editing")).toHaveLength(2);
     expect([stamps[0], stamps[2500], stamps[4998]]).toEqual(["editing", OLD, "editing"]);
@@ -56,7 +56,7 @@ describe("readLineHistory", () => {
       { startingLine: 4, endingLine: 4, commit: { ...commit, author: { name: "이름", user: null } } },
     ] } } } } };
     const ranges = readLineHistory(body);
-    expect(ranges.map((range: LineHistoryRange) => [range.startLine, range.change.author])).toEqual([[1, "soo"], [4, "이름"]]);
+    expect(ranges.map((range) => [range.startLine, range.change.author])).toEqual([[1, "soo"], [4, "이름"]]);
     expect(ranges[0].change.url.endsWith(`/commit/${"a".repeat(40)}`)).toBe(true);
   });
 

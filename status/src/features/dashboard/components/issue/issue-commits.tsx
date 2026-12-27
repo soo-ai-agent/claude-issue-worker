@@ -1,14 +1,13 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { getIssuePath } from "@/config/paths";
 import { CommitPage } from "@/features/dashboard/components/commit-page";
 import { CommitList } from "@/features/dashboard/components/issue/commit-list";
-import { type IssueCommitsView, useIssueCommits } from "@/features/dashboard/hooks/use-issue-commits";
+import { useIssueCommits } from "@/features/dashboard/hooks/use-issue-commits";
 
-export function IssueCommits({ issueNumber, sha }: { readonly issueNumber: number; readonly sha: string | null }): JSX.Element {
-  const view: IssueCommitsView = useIssueCommits(issueNumber, sha);
+export function IssueCommits({ issueNumber, sha }: { readonly issueNumber: number; readonly sha: string | null }) {
+  const view = useIssueCommits(issueNumber, sha);
   if (view.status === "pending") {
     return <></>;
   }

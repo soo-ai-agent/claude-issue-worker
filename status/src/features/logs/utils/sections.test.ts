@@ -1,19 +1,17 @@
 import { describe, expect, it } from "vitest";
-
-import type { LogLine } from "@/features/logs/types/log-line";
 import { makeLogLines } from "@/features/logs/utils/logs";
 import { splitSections, removeRemoteNotices } from "@/features/logs/utils/sections";
 
 describe("removeRemoteNotices", () => {
   it("remote: 줄은 주소만 남기고 빈 줄과 안내 문구는 빼요", () => {
-    const lines: LogLine[] = removeRemoteNotices(makeLogLines([
+    const lines = removeRemoteNotices(makeLogLines([
       "remote: ",
       "remote: Create a pull request for 'claude/issue-9' on GitHub by visiting:",
       "remote:      https://github.com/o/r/pull/new/claude/issue-9",
       "remote:",
       "To https://github.com/o/r",
     ]));
-    expect(lines.map((line: LogLine) => [line.number, line.text])).toEqual([
+    expect(lines.map((line) => [line.number, line.text])).toEqual([
       [3, "https://github.com/o/r/pull/new/claude/issue-9"],
       [5, "To https://github.com/o/r"],
     ]);

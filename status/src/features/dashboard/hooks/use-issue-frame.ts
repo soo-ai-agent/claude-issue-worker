@@ -1,5 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import { Stage } from "@/features/dashboard/types/stage";
 import type { StageState } from "@/features/dashboard/types/stage-state";
@@ -32,14 +30,14 @@ function getStatusSentence(state: StageState, pullRequest: PullRequest | null): 
 }
 
 export function useIssueFrame(issueNumber: number): IssueFrameView {
-  const detailQuery: UseQueryResult<IssueDetail, Error> = useGetIssueDetail(issueNumber);
+  const detailQuery = useGetIssueDetail(issueNumber);
   if (detailQuery.isPending) {
     return { status: "pending" };
   }
   if (detailQuery.isLoadingError) {
     return { status: "error", error: detailQuery.error };
   }
-  const state: StageState = getDetailStage(detailQuery.data);
+  const state = getDetailStage(detailQuery.data);
   return {
     status: "success",
     detail: detailQuery.data,

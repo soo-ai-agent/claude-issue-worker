@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -7,11 +6,11 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { SKILLS_REPO_PATH } from "@/config/paths";
 import { RoleSkillsCard } from "@/features/skills/components/role-skills-card";
-import { type RoleSkillsView, useRoleSkills } from "@/features/skills/hooks/use-role-skills";
+import { useRoleSkills } from "@/features/skills/hooks/use-role-skills";
 import styles from "./skills-card.module.css";
 
-export function RoleSkills(): JSX.Element {
-  const view: RoleSkillsView = useRoleSkills();
+export function RoleSkills() {
+  const view = useRoleSkills();
   if (view.status === "pending") {
     return <QueryLoading />;
   }

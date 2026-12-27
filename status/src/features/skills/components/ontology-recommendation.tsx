@@ -1,4 +1,4 @@
-import { type JSX, useState } from "react";
+import { useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -7,13 +7,13 @@ import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ProjectTermItem } from "@/features/skills/components/project-term-item";
 import { SkillGroupChips } from "@/features/skills/components/skill-group-chips";
-import { type OntologyRecommendationView, type ProjectTerm, useOntologyRecommendation } from "@/features/skills/hooks/use-ontology-recommendation";
+import { type OntologyRecommendationView, useOntologyRecommendation } from "@/features/skills/hooks/use-ontology-recommendation";
 import type { Recommendation } from "@/features/skills/types/recommendation";
 import type { Vocabulary } from "@/features/skills/types/vocabulary";
 import { StatusTone } from "@/types/status-tone";
 import styles from "./ontology-view.module.css";
 
-function makeApplyAction(view: OntologyRecommendationView, openConfirm: () => void): JSX.Element | undefined {
+function makeApplyAction(view: OntologyRecommendationView, openConfirm: () => void) {
   if (view.buttonState === "hidden") {
     return undefined;
   }
@@ -33,11 +33,11 @@ interface OntologyRecommendationProps {
   readonly currentGroups: readonly string[];
 }
 
-export function OntologyRecommendation({ vocabulary, recommendation, currentGroups }: OntologyRecommendationProps): JSX.Element {
-  const view: OntologyRecommendationView = useOntologyRecommendation(vocabulary, recommendation, currentGroups);
-  const [isConfirming, setIsConfirming] = useState<boolean>(false);
+export function OntologyRecommendation({ vocabulary, recommendation, currentGroups }: OntologyRecommendationProps) {
+  const view = useOntologyRecommendation(vocabulary, recommendation, currentGroups);
+  const [isConfirming, setIsConfirming] = useState(false);
 
-  function closeConfirm(): void {
+  function closeConfirm() {
     setIsConfirming(false);
   }
 
@@ -45,14 +45,14 @@ export function OntologyRecommendation({ vocabulary, recommendation, currentGrou
     <Section
       title="추천"
       description="이 저장소의 파일과 의존성을 보고 맞는 스킬 그룹을 추천해요."
-      actions={makeApplyAction(view, (): void => setIsConfirming(true))}
+      actions={makeApplyAction(view, () => setIsConfirming(true))}
     >
       <h4 className={styles.subTitle}>이 저장소에서 찾은 용어</h4>
       {view.projectTerms.length === 0
         ? <p className={styles.muted}>맞는 용어가 없어요.</p>
         : (
           <ul className={styles.terms}>
-            {view.projectTerms.map((term: ProjectTerm): JSX.Element => <ProjectTermItem key={term.match.termId} term={term} />)}
+            {view.projectTerms.map((term) => <ProjectTermItem key={term.match.termId} term={term} />)}
           </ul>
         )}
       <dl className={styles.groups}>
@@ -78,7 +78,7 @@ export function OntologyRecommendation({ vocabulary, recommendation, currentGrou
             title="추천 그룹으로 바꿀까요?"
             confirmLabel="추천 그룹으로 바꾸기"
             isPending={view.isSaving}
-            onConfirm={(): void => view.apply(closeConfirm)}
+            onConfirm={() => view.apply(closeConfirm)}
             onClose={closeConfirm}
           >
             <p>

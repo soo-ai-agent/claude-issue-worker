@@ -32,41 +32,41 @@ const VERDICT_BY_TITLE: readonly (readonly [string, TestVerdict])[] = [
   ["⚠️ 실행 불가", TestVerdict.BLOCKED],
 ];
 
-const COMMENT_WAIT_MS: number = 2 * 60 * 1000;
+const COMMENT_WAIT_MS = 2 * 60 * 1000;
 
 export function findRunPr(run: WorkflowRun): number | null {
-  const match: RegExpExecArray | null = /PR #(\d+)\s*$/i.exec(run.display_title);
+  const match = /PR #(\d+)\s*$/i.exec(run.display_title);
   return match === null ? null : Number(match[1]);
 }
 
 export function readCommentVerdict(comment: Comment): TestVerdict {
-  const title: string = comment.body.split("\n")[0];
-  return VERDICT_BY_TITLE.find(([text]: readonly [string, TestVerdict]): boolean => title.includes(text))?.[1] ?? TestVerdict.NONE;
+  const title = comment.body.split("\n")[0];
+  return VERDICT_BY_TITLE.find(([text]) => title.includes(text))?.[1] ?? TestVerdict.NONE;
 }
 
 export function readVerdict(word: string): TestVerdict {
-  return Object.values(TestVerdict).find((verdict: TestVerdict): boolean => verdict === word) ?? TestVerdict.NONE;
+  return Object.values(TestVerdict).find((verdict) => verdict === word) ?? TestVerdict.NONE;
 }
 
 // 예전 코멘트에는 claude-run 표시가 없어 생긴 시각으로 짝짓는다
 export function findRunComment(run: WorkflowRun, comments: readonly Comment[]): Comment | undefined {
   // 다시 돌린 실행은 번호가 같아 마지막 코멘트를 본다
-  const marked: Comment | undefined = comments.findLast((comment: Comment): boolean => comment.body.includes(`<!-- claude-run:${run.id} -->`));
+  const marked = comments.findLast((comment) => comment.body.includes(`<!-- claude-run:${run.id} -->`));
   if (marked !== undefined) {
     return marked;
   }
-  const start: number = Date.parse(run.run_started_at);
-  const end: number = run.status === "completed" ? Date.parse(run.updated_at) + COMMENT_WAIT_MS : Infinity;
-  return comments.find((comment: Comment): boolean => {
-    const createdTime: number = Date.parse(comment.created_at);
+  const start = Date.parse(run.run_started_at);
+  const end = run.status === "completed" ? Date.parse(run.updated_at) + COMMENT_WAIT_MS : Infinity;
+  return comments.find((comment) => {
+    const createdTime = Date.parse(comment.created_at);
     return !comment.body.includes("<!-- claude-run:") && createdTime >= start && createdTime <= end;
   });
 }
 
 export function makeTestRows(runs: readonly WorkflowRun[], commentsByPr: ReadonlyMap<number, readonly Comment[]>): TestRow[] {
-  return runs.map((run: WorkflowRun): TestRow => {
-    const pr: number | null = findRunPr(run);
-    const comment: Comment | undefined = pr === null ? undefined : findRunComment(run, commentsByPr.get(pr) ?? []);
+  return runs.map((run): TestRow => {
+    const pr = findRunPr(run);
+    const comment = pr === null ? undefined : findRunComment(run, commentsByPr.get(pr) ?? []);
     return { run: run, pr: pr, comment: comment, verdict: comment === undefined ? TestVerdict.NONE : readCommentVerdict(comment) };
   });
 }
@@ -88,15 +88,15 @@ export function getRunName(row: TestRow): string {
 }
 
 export function makeDurationText(run: WorkflowRun, now: number): string {
-  const end: number = run.status === "completed" ? Date.parse(run.updated_at) : now;
-  const seconds: number = Math.max(0, Math.round((end - Date.parse(run.run_started_at)) / 1000));
-  const minutes: number = Math.floor(seconds / 60);
+  const end = run.status === "completed" ? Date.parse(run.updated_at) : now;
+  const seconds = Math.max(0, Math.round((end - Date.parse(run.run_started_at)) / 1000));
+  const minutes = Math.floor(seconds / 60);
   return minutes === 0 ? `${seconds}초` : `${minutes}분 ${seconds % 60}초`;
 }
 
 // Playwright 는 테스트 이름을 - 로 이은 폴더에 그림을 남긴다
 export function findCaptureTitle(name: string): string | null {
-  const folder: string | undefined = name.split("/").at(-2);
+  const folder = name.split("/").at(-2);
   return folder === undefined || folder === "" ? null : folder.replaceAll("-", " ");
 }
 
@@ -105,34 +105,34 @@ export interface TestStep {
   readonly steps: string;
 }
 
-const TESTS_HEADING: RegExp = /^## 쓴 테스트[ \t]*$/m;
-const NEXT_HEADING: RegExp = /^## /m;
-const TWO_CELL_ROW: RegExp = /^\|(.+)\|(.+)\|\s*$/;
-const TABLE_RULE: RegExp = /^:?-+:?$/;
-const MIN_OVERLAP: number = 6;
+const TESTS_HEADING = /^## 쓴 테스트[ \t]*$/m;
+const NEXT_HEADING = /^## /m;
+const TWO_CELL_ROW = /^\|(.+)\|(.+)\|\s*$/;
+const TABLE_RULE = /^:?-+:?$/;
+const MIN_OVERLAP = 6;
 
 function keepLettersAndDigits(text: string): string {
   return text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 }
 
 function readStepRow(line: string): TestStep[] {
-  const match: RegExpExecArray | null = TWO_CELL_ROW.exec(line);
+  const match = TWO_CELL_ROW.exec(line);
   if (match === null) {
     return [];
   }
-  const name: string = match[1].trim().replace(/^`|`$/g, "");
-  const isHeadRow: boolean = name === "테스트 이름" || TABLE_RULE.test(name);
+  const name = match[1].trim().replace(/^`|`$/g, "");
+  const isHeadRow = name === "테스트 이름" || TABLE_RULE.test(name);
   return isHeadRow ? [] : [{ name: name, steps: match[2].trim() }];
 }
 
 export function readTestSteps(report: string): TestStep[] {
-  const section: string = report.split(TESTS_HEADING)[1]?.split(NEXT_HEADING)[0] ?? "";
+  const section = report.split(TESTS_HEADING)[1]?.split(NEXT_HEADING)[0] ?? "";
   return section.split("\n").flatMap(readStepRow);
 }
 
 function countOverlap(step: TestStep, folder: string): number {
-  const title: string = keepLettersAndDigits(step.name);
-  let length: number = title.length;
+  const title = keepLettersAndDigits(step.name);
+  let length = title.length;
   while (length > 0 && !folder.includes(title.slice(0, length))) {
     length -= 1;
   }
@@ -141,8 +141,8 @@ function countOverlap(step: TestStep, folder: string): number {
 
 // Playwright 가 긴 폴더 이름을 잘라 앞부분이 가장 길게 겹치는 테스트를 고른다
 export function findCaptureStep(name: string, steps: readonly TestStep[]): TestStep | null {
-  const folder: string = keepLettersAndDigits(name.split("/").at(-2) ?? "");
-  const best: TestStep | undefined = steps.toSorted((left: TestStep, right: TestStep): number => countOverlap(right, folder) - countOverlap(left, folder))[0];
+  const folder = keepLettersAndDigits(name.split("/").at(-2) ?? "");
+  const best = steps.toSorted((left, right) => countOverlap(right, folder) - countOverlap(left, folder))[0];
   return best !== undefined && countOverlap(best, folder) >= MIN_OVERLAP ? best : null;
 }
 
@@ -151,7 +151,7 @@ export enum CaptureKind {
   MOBILE = "MOBILE",
 }
 
-const MOBILE_MAX_WIDTH: number = 600;
+const MOBILE_MAX_WIDTH = 600;
 
 const FRAME_MIN_RATIO: Record<CaptureKind, number> = {
   [CaptureKind.WEB]: 1,

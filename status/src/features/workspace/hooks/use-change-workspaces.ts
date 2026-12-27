@@ -9,9 +9,9 @@ export interface ChangeWorkspaces {
 }
 
 export function useChangeWorkspaces(): ChangeWorkspaces {
-  const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
+  const queryClient = useQueryClient();
 
-  function reload(): Promise<void> {
+  function reload() {
     return queryClient.invalidateQueries({ queryKey: workspacesOptions().queryKey });
   }
 

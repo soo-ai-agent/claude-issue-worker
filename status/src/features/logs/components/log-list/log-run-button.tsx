@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { Button } from "@/components/ui/button";
 import type { RunChange } from "@/features/logs/types/run-change";
 import { getRoleName } from "@/features/logs/utils/role-name";
@@ -14,12 +12,12 @@ interface LogRunButtonProps {
   readonly onChangeRun: (change: RunChange) => void;
 }
 
-export function LogRunButton({ run, role, isChanging, onChangeRun }: LogRunButtonProps): JSX.Element {
-  function askRerun(): void {
+export function LogRunButton({ run, role, isChanging, onChangeRun }: LogRunButtonProps) {
+  function askRerun() {
     onChangeRun({ run: run, roleName: getRoleName(role), kind: "rerun" });
   }
 
-  function askCancel(): void {
+  function askCancel() {
     onChangeRun({ run: run, roleName: getRoleName(role), kind: "cancel" });
   }
 

@@ -40,13 +40,13 @@ export function parseDraftSet(text: string | null): DraftSet {
     if (!isObject(value)) {
       return EMPTY_DRAFTS;
     }
-    const { base, files, committed }: Record<string, unknown> = value;
+    const { base, files, committed } = value;
     if (typeof base !== "string" || !isObject(files)) {
       return EMPTY_DRAFTS;
     }
     const drafts: Record<string, Draft> = {};
     for (const [path, stored] of Object.entries(files)) {
-      const draft: Draft | null = readDraft(stored);
+      const draft = readDraft(stored);
       if (draft === null) {
         return EMPTY_DRAFTS;
       }
@@ -64,15 +64,15 @@ export interface FileSource {
 }
 
 const BOM: readonly number[] = [0xef, 0xbb, 0xbf];
-const OLD_MAC_LINE_END: RegExp = /\r(?!\n)/;
-const UNIX_LINE_END: RegExp = /(^|[^\r])\n/;
+const OLD_MAC_LINE_END = /\r(?!\n)/;
+const UNIX_LINE_END = /(^|[^\r])\n/;
 
 export function hasOldMacLineEnd(text: string): boolean {
   return OLD_MAC_LINE_END.test(text);
 }
 
 export function readFileSource(bytes: Uint8Array): FileSource {
-  const text: string = new TextDecoder("utf-8").decode(bytes);
+  const text = new TextDecoder("utf-8").decode(bytes);
   return { text: text, editBlock: findEditBlockByBytes(bytes, text) };
 }
 
@@ -85,7 +85,7 @@ function findEditBlockByBytes(bytes: Uint8Array, text: string): string | null {
   } catch {
     return "글자를 저장한 방식이 UTF-8 이 아니에요(예: EUC-KR). 여기서 고쳐 올리면 한글 같은 글자가 깨져요.";
   }
-  if (BOM.every((byte: number, index: number): boolean => bytes[index] === byte)) {
+  if (BOM.every((byte, index) => bytes[index] === byte)) {
     return "파일 맨 앞에 눈에 보이지 않는 표시(BOM)가 있어요. 여기서 고쳐 올리면 그 표시가 빠져요.";
   }
   if (hasOldMacLineEnd(text) || (text.includes("\r\n") && UNIX_LINE_END.test(text))) {
@@ -94,8 +94,8 @@ function findEditBlockByBytes(bytes: Uint8Array, text: string): string | null {
   return null;
 }
 
-const NORMAL_FILE_MODE: string = "100644";
-const RUNNABLE_FILE_MODE: string = "100755";
+const NORMAL_FILE_MODE = "100644";
+const RUNNABLE_FILE_MODE = "100755";
 
 export function findEditBlockByMode(mode: string | undefined): string | null {
   return mode === NORMAL_FILE_MODE || mode === RUNNABLE_FILE_MODE ? null : "다른 파일을 가리키는 바로 가기(심볼릭 링크)라 여기서 고치면 깨져요.";
@@ -126,13 +126,13 @@ export function updateDraft(set: DraftSet, path: string, text: string, original:
 }
 
 function filterDrafts(set: DraftSet, isKept: (path: string, draft: Draft) => boolean): DraftSet {
-  const kept: [string, Draft][] = Object.entries(set.files).filter(([path, draft]: [string, Draft]): boolean => isKept(path, draft));
+  const kept = Object.entries(set.files).filter(([path, draft]) => isKept(path, draft));
   return { ...set, files: Object.fromEntries(kept) };
 }
 
 // 올리는 사이 더 고친 글이 사라지지 않게, 올린 글과 같은 수정만 지운다
 export function removeUploadedDrafts(set: DraftSet, uploaded: Readonly<Record<string, Draft>>): DraftSet {
-  return filterDrafts(set, (path: string, draft: Draft): boolean => uploaded[path]?.text !== draft.text);
+  return filterDrafts(set, (path, draft) => uploaded[path]?.text !== draft.text);
 }
 
 export function isRepositoryDraftKey(repository: string, key: string): boolean {
@@ -140,25 +140,25 @@ export function isRepositoryDraftKey(repository: string, key: string): boolean {
 }
 
 export function removeDrafts(set: DraftSet, paths: readonly string[]): DraftSet {
-  return filterDrafts(set, (path: string): boolean => !paths.includes(path));
+  return filterDrafts(set, (path) => !paths.includes(path));
 }
 
 function makeShaByPath(entries: readonly TreeEntry[]): Map<string, string | undefined> {
-  return new Map(entries.map((entry: TreeEntry): [string, string | undefined] => [entry.path, entry.sha]));
+  return new Map(entries.map((entry): [string, string | undefined] => [entry.path, entry.sha]));
 }
 
 export function getConflictPaths(set: DraftSet, entries: readonly TreeEntry[]): string[] {
-  const shaByPath: Map<string, string | undefined> = makeShaByPath(entries);
+  const shaByPath = makeShaByPath(entries);
   return Object.entries(set.files)
-    .filter(([path, draft]: [string, Draft]): boolean => shaByPath.get(path) !== draft.blobSha)
-    .map(([path]: [string, Draft]): string => path);
+    .filter(([path, draft]) => shaByPath.get(path) !== draft.blobSha)
+    .map(([path]) => path);
 }
 
 export function moveDraftsToBase(set: DraftSet, entries: readonly TreeEntry[], base: string): DraftSet {
-  const shaByPath: Map<string, string | undefined> = makeShaByPath(entries);
+  const shaByPath = makeShaByPath(entries);
   const files: Record<string, Draft> = {};
   for (const [path, draft] of Object.entries(set.files)) {
-    const sha: string | undefined = shaByPath.get(path);
+    const sha = shaByPath.get(path);
     if (sha !== undefined) {
       files[path] = { text: draft.text, blobSha: sha };
     }
@@ -166,11 +166,11 @@ export function moveDraftsToBase(set: DraftSet, entries: readonly TreeEntry[], b
   return { ...set, base: base, files: files };
 }
 
-export const COMMIT_TITLE_MAX: number = 72;
+export const COMMIT_TITLE_MAX = 72;
 
 export function makeCommitMessage(type: string, title: string, description: string): string {
-  const subject: string = `${type}:${title.replace(/\s+/g, " ").trim()}`;
-  const body: string = description.trim();
+  const subject = `${type}:${title.replace(/\s+/g, " ").trim()}`;
+  const body = description.trim();
   return body === "" ? subject : `${subject}\n\n${body}`;
 }
 

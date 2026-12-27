@@ -1,11 +1,9 @@
-import type { JSX } from "react";
-
 import { MarkdownView } from "@/components/ui/markdown";
 import type { TestReport } from "@/features/tests/types/test-report";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./tests.module.css";
 
-export function TestReportCard({ report, makeTitle }: { readonly report: TestReport; readonly makeTitle: (line: string) => string }): JSX.Element {
+export function TestReportCard({ report, makeTitle }: { readonly report: TestReport; readonly makeTitle: (line: string) => string }) {
   return (
     <article className={styles.reportCard}>
       <header className={styles.reportCardHead}>

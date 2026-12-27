@@ -5,9 +5,9 @@ import { TimeUnit } from "@/features/dashboard/types/time-unit";
 import { Actor } from "@/features/dashboard/types/actor";
 import { getClockText } from "@/utils/time";
 
-const HOUR_MS: number = 3600000;
-const DAY_MS: number = 24 * HOUR_MS;
-const HOUR_UNIT_MAX_SPAN_MS: number = 2 * DAY_MS;
+const HOUR_MS = 3600000;
+const DAY_MS = 24 * HOUR_MS;
+const HOUR_UNIT_MAX_SPAN_MS = 2 * DAY_MS;
 
 export function getUnitLength(unit: TimeUnit): number {
   if (unit === TimeUnit.DAY) {
@@ -24,7 +24,7 @@ export function getDefaultUnit(oldestTime: number, now: number): TimeUnit {
 }
 
 export function getColumnStart(time: number, unit: TimeUnit): number {
-  const date: Date = new Date(time);
+  const date = new Date(time);
   if (unit === TimeUnit.DAY) {
     date.setHours(0, 0, 0, 0);
   } else {
@@ -34,7 +34,7 @@ export function getColumnStart(time: number, unit: TimeUnit): number {
 }
 
 export function makeColumnText(time: number, unit: TimeUnit): string {
-  const date: Date = new Date(time);
+  const date = new Date(time);
   if (unit === TimeUnit.DAY || date.getHours() === 0) {
     return `${date.getMonth() + 1}/${date.getDate()}`;
   }
@@ -54,14 +54,14 @@ function findCardByNumber(cards: readonly IssueCard[], numberText: string): Issu
 }
 
 export function makeTimelineLanes(events: readonly TimelineEvent[], cards: readonly IssueCard[]): TimelineLane[] {
-  const oldestFirst: TimelineEvent[] = events.toSorted((left: TimelineEvent, right: TimelineEvent): number =>
+  const oldestFirst = events.toSorted((left, right) =>
     left.time.localeCompare(right.time));
-  const lanes: Map<string, TimelineLane> = new Map();
+  const lanes = new Map<string, TimelineLane>();
   for (const event of oldestFirst) {
-    const numberText: string = event.numberText === "" ? Actor.ENGINE : event.numberText;
-    const card: IssueCard | null = findCardByNumber(cards, numberText);
-    const key: string = card === null ? numberText : `#${card.issue.number}`;
-    const lane: TimelineLane | undefined = lanes.get(key);
+    const numberText = event.numberText === "" ? Actor.ENGINE : event.numberText;
+    const card = findCardByNumber(cards, numberText);
+    const key = card === null ? numberText : `#${card.issue.number}`;
+    const lane = lanes.get(key);
     if (lane === undefined) {
       lanes.set(key, { key: key, card: card, events: [event] });
     } else {
@@ -71,21 +71,21 @@ export function makeTimelineLanes(events: readonly TimelineEvent[], cards: reado
   return [...lanes.values()];
 }
 
-const PULL_URL: RegExp = /\/pull\/\d+/;
+const PULL_URL = /\/pull\/\d+/;
 
 export function getLaneName(lane: TimelineLane): string {
   if (lane.card !== null || !lane.key.startsWith("#")) {
     return lane.key;
   }
-  const isPullRequest: boolean = lane.events.some((event: TimelineEvent): boolean => PULL_URL.test(event.url));
+  const isPullRequest = lane.events.some((event) => PULL_URL.test(event.url));
   return isPullRequest ? `PR ${lane.key}` : lane.key;
 }
 
 export function groupNearEvents(events: readonly TimelineEvent[], minGapMs: number): TimelineEvent[][] {
   const groups: TimelineEvent[][] = [];
-  let groupStart: number = Number.NEGATIVE_INFINITY;
+  let groupStart = Number.NEGATIVE_INFINITY;
   for (const event of events) {
-    const time: number = new Date(event.time).getTime();
+    const time = new Date(event.time).getTime();
     if (time - groupStart < minGapMs) {
       groups[groups.length - 1].push(event);
     } else {

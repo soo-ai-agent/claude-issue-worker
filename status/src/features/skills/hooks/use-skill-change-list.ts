@@ -1,5 +1,3 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import type { SkillFileChange } from "@/features/skills/types/skill-file-change";
 import { useGetSkillChanges } from "@/features/skills/hooks/use-get-skill-changes";
 
@@ -10,7 +8,7 @@ export type SkillChangeListView =
   | { readonly status: "success"; readonly changes: readonly SkillFileChange[] };
 
 export function useSkillChangeList(repo: string, base: string, head: string): SkillChangeListView {
-  const changesQuery: UseQueryResult<readonly SkillFileChange[], Error> = useGetSkillChanges(repo, base, head);
+  const changesQuery = useGetSkillChanges(repo, base, head);
   if (base === "") {
     return { status: "following" };
   }

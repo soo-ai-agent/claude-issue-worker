@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { NoValue } from "@/components/ui/no-value";
@@ -7,8 +6,8 @@ import { getIssuePath } from "@/config/paths";
 import type { PullRequest } from "@/types/github/pull-request";
 import tableStyles from "@/components/ui/data-table.module.css";
 
-export function LoosePullRequestRow({ pullRequest }: { readonly pullRequest: PullRequest }): JSX.Element {
-  const issueNumber: number | null = findIssueNumber(pullRequest.head.ref);
+export function LoosePullRequestRow({ pullRequest }: { readonly pullRequest: PullRequest }) {
+  const issueNumber = findIssueNumber(pullRequest.head.ref);
   return (
     <tr>
       <td className={tableStyles.number}>#{pullRequest.number}</td>

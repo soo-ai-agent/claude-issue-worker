@@ -19,7 +19,7 @@ test("실행 주소 조각을 읽는다", () => {
 });
 
 test("머리말을 떼어 읽는다", () => {
-  const text: string = [
+  const text = [
     "# claude-log role=work run=42 attempt=1 target=issue#5 status=failure started=2026-01-01T00:00:00Z finished=2026-01-01T00:05:00Z",
     "첫 줄",
     "❌ 실패",

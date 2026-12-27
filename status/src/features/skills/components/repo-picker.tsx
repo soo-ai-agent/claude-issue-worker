@@ -1,10 +1,10 @@
-import { type ChangeEvent, type JSX, type KeyboardEvent, type RefObject, useEffect, useRef } from "react";
+import { type KeyboardEvent, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
 import { TOKEN_PATH } from "@/config/paths";
 import { RepoAddressForm } from "@/features/skills/components/repo-address-form";
 import { RepoList } from "@/features/skills/components/repo-list";
-import { type RepoPickerView, useRepoPicker } from "@/features/skills/hooks/use-repo-picker";
+import { useRepoPicker } from "@/features/skills/hooks/use-repo-picker";
 import styles from "./source-picker.module.css";
 
 interface RepoPickerProps {
@@ -13,17 +13,17 @@ interface RepoPickerProps {
   readonly onClose: () => void;
 }
 
-export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX.Element {
-  const picker: RepoPickerView = useRepoPicker(connected, onPick);
-  const addressInputRef: RefObject<HTMLInputElement | null> = useRef<HTMLInputElement>(null);
+export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {
+  const picker = useRepoPicker(connected, onPick);
+  const addressInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect((): void => {
+  useEffect(() => {
     if (picker.isListFailed) {
       addressInputRef.current?.focus();
     }
   }, [picker.isListFailed]);
 
-  function closeOnEscape(event: KeyboardEvent<HTMLDivElement>): void {
+  function closeOnEscape(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape") {
       onClose();
     }
@@ -47,7 +47,7 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX
                 placeholder="예: skills"
                 value={picker.term}
                 autoFocus
-                onChange={(event: ChangeEvent<HTMLInputElement>): void => picker.changeTerm(event.target.value)}
+                onChange={(event) => picker.changeTerm(event.target.value)}
               />
             </label>
             <p className={styles.status} role="status" aria-live="polite">{picker.statusText}</p>

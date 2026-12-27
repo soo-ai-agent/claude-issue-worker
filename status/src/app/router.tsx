@@ -27,15 +27,15 @@ function requireFlowStage({ params }: LoaderFunctionArgs): null {
 }
 
 function moveTo(path: string): () => Response {
-  return (): Response => redirect(path);
+  return () => redirect(path);
 }
 
 function moveWithQuery(path: string): (args: LoaderFunctionArgs) => Response {
-  return ({ request }: LoaderFunctionArgs): Response => redirect(`${path}${new URL(request.url).search}`);
+  return ({ request }) => redirect(`${path}${new URL(request.url).search}`);
 }
 
 // GitHub Pages 는 하위 주소를 index.html 로 돌려주지 않아 화면 주소를 # 뒤에 둔다
-export const router: ReturnType<typeof createHashRouter> = createHashRouter([
+export const router = createHashRouter([
   {
     path: "/",
     Component: AppLayout,
@@ -70,7 +70,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                     loader: requireIssueNumber,
                     lazy: async () => ({ Component: (await import("@/pages/issues/issue/issue-layout")).IssueLayout }),
                     children: [
-                      { index: true, loader: ({ params }: LoaderFunctionArgs): Response => redirect(getIssuePath(Number(params.issueNumber), "overview")) },
+                      { index: true, loader: ({ params }) => redirect(getIssuePath(Number(params.issueNumber), "overview")) },
                       { path: "overview", lazy: async () => ({ Component: (await import("@/pages/issues/issue/overview")).IssueOverviewRoute }) },
                       { path: "body", lazy: async () => ({ Component: (await import("@/pages/issues/issue/body")).IssueBodyRoute }) },
                       { path: "edit", lazy: async () => ({ Component: (await import("@/pages/issues/issue/edit")).IssueEditRoute }) },
@@ -82,7 +82,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                       { path: "commits/:sha?", lazy: async () => ({ Component: (await import("@/pages/issues/issue/commits")).IssueCommitsRoute }) },
                       {
                         path: "code",
-                        loader: ({ params, request }: LoaderFunctionArgs): Response => redirect(getIssueCodePath(params.issueNumber, new URL(request.url).search)),
+                        loader: ({ params, request }) => redirect(getIssueCodePath(params.issueNumber, new URL(request.url).search)),
                       },
                       { path: "test", lazy: async () => ({ Component: (await import("@/pages/issues/issue/test")).IssueTestRoute }) },
                       { path: "review", lazy: async () => ({ Component: (await import("@/pages/issues/issue/review")).IssueReviewRoute }) },
@@ -138,7 +138,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
                     path: ":workspaceName",
                     lazy: async () => ({ Component: (await import("@/pages/workspace/workspace-layout")).WorkspaceLayout }),
                     children: [
-                      { index: true, loader: ({ params }: LoaderFunctionArgs): Response => redirect(getWorkspacePath(params.workspaceName ?? "", "chat")) },
+                      { index: true, loader: ({ params }) => redirect(getWorkspacePath(params.workspaceName ?? "", "chat")) },
                       { path: "chat", lazy: async () => ({ Component: (await import("@/pages/workspace/chat")).WorkspaceChatRoute }) },
                       { path: "files", lazy: async () => ({ Component: (await import("@/pages/workspace/files")).WorkspaceFilesRoute }) },
                       { path: "changes", lazy: async () => ({ Component: (await import("@/pages/workspace/changes")).WorkspaceChangesRoute }) },
@@ -168,7 +168,7 @@ export const router: ReturnType<typeof createHashRouter> = createHashRouter([
       { path: "board", loader: moveTo(ISSUES_PATH) },
       { path: "board/flow", loader: moveTo(ISSUES_FLOW_PATH) },
       { path: "board/person", loader: moveTo(ISSUES_PERSON_PATH) },
-      { path: "board/issue/:issueNumber/:tab?", loader: ({ params }: LoaderFunctionArgs): Response => redirect(getIssuePath(Number(params.issueNumber), params.tab ?? "overview")) },
+      { path: "board/issue/:issueNumber/:tab?", loader: ({ params }) => redirect(getIssuePath(Number(params.issueNumber), params.tab ?? "overview")) },
       { path: "board/timeline", loader: moveTo(TIMELINE_PATH) },
       { path: "control", loader: moveTo(AUTOMATION_PATH) },
       { path: "control/automation", loader: moveTo(AUTOMATION_PATH) },

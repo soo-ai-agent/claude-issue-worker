@@ -1,4 +1,3 @@
-import type { UseMutationResult } from "@tanstack/react-query";
 import { type Dispatch, type FormEvent, type RefObject, type SetStateAction, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
@@ -53,20 +52,20 @@ export interface CommitForm {
 }
 
 export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
-  const commit: UseMutationResult<string, Error, CommitRequest> = useCommitFiles(input.branch, input.issueNumber);
-  const [isConfirmingUpload, setIsConfirmingUpload] = useState<boolean>(false);
-  const [type, setType] = useState<string>("fix");
-  const [title, setTitle] = useState<string>("");
-  const [description, setDescription] = useState<string>("");
+  const commit = useCommitFiles(input.branch, input.issueNumber);
+  const [isConfirmingUpload, setIsConfirmingUpload] = useState(false);
+  const [type, setType] = useState("fix");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const [revertPath, setRevertPath] = useState<string | null>(null);
-  const panelRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
-  const conflicts: string[] = getConflictPaths(input.drafts, input.entries);
-  const blockedReason: string | null = findUploadBlockReason(input.block, conflicts);
-  const canSubmit: boolean = blockedReason === null && title.trim() !== "";
+  const panelRef = useRef<HTMLElement>(null);
+  const conflicts = getConflictPaths(input.drafts, input.entries);
+  const blockedReason = findUploadBlockReason(input.block, conflicts);
+  const canSubmit = blockedReason === null && title.trim() !== "";
 
   // 확인 창이 떠 있으면 창 밖으로 포커스를 옮길 수 없어, 창이 닫힌 화면부터 그린다
-  function changeDrafts(change: (set: DraftSet) => DraftSet): void {
-    flushSync((): void => {
+  function changeDrafts(change: (set: DraftSet) => DraftSet) {
+    flushSync(() => {
       input.setDrafts(change);
       setRevertPath(null);
     });
@@ -77,7 +76,7 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
     }
   }
 
-  function upload(): void {
+  function upload() {
     if (blockedReason !== null || commit.isPending) {
       return;
     }
@@ -88,8 +87,8 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
       entries: input.entries,
     };
     commit.mutate(request, {
-      onSuccess: (sha: string, sent: CommitRequest): void => {
-        input.setDrafts((set: DraftSet): DraftSet => ({ ...removeUploadedDrafts(set, sent.drafts), committed: sha }));
+      onSuccess: (sha, sent) => {
+        input.setDrafts((set): DraftSet => ({ ...removeUploadedDrafts(set, sent.drafts), committed: sha }));
         setTitle("");
         setDescription("");
         input.onCommitted(sha);
@@ -97,7 +96,7 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
     });
   }
 
-  function submit(event: FormEvent<HTMLFormElement>): void {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canSubmit || commit.isPending) {
       return;
@@ -109,7 +108,7 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
     }
   }
 
-  function confirmUpload(): void {
+  function confirmUpload() {
     setIsConfirmingUpload(false);
     upload();
   }
@@ -119,7 +118,7 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
     paths: getDraftPaths(input.drafts),
     conflicts: conflicts,
     isBaseMoved: input.drafts.base !== input.codeRef,
-    acceptBase: (): void => changeDrafts((set: DraftSet): DraftSet => moveDraftsToBase(set, input.entries, input.codeRef)),
+    acceptBase: () => changeDrafts((set) => moveDraftsToBase(set, input.entries, input.codeRef)),
     form: {
       type: type,
       title: title,
@@ -137,10 +136,10 @@ export function useCommitPanel(input: CommitPanelInput): CommitPanelView {
     },
     revertPath: revertPath,
     askRevert: setRevertPath,
-    cancelRevert: (): void => setRevertPath(null),
-    revert: (path: string): void => changeDrafts((set: DraftSet): DraftSet => removeDrafts(set, [path])),
+    cancelRevert: () => setRevertPath(null),
+    revert: (path) => changeDrafts((set) => removeDrafts(set, [path])),
     isConfirmingUpload: isConfirmingUpload,
-    cancelUpload: (): void => setIsConfirmingUpload(false),
+    cancelUpload: () => setIsConfirmingUpload(false),
     confirmUpload: confirmUpload,
   };
 }

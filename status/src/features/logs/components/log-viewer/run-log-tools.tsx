@@ -1,4 +1,4 @@
-import type { ChangeEvent, JSX } from "react";
+import type { ChangeEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { RunLogResult } from "@/features/logs/hooks/use-run-log";
@@ -13,12 +13,12 @@ interface RunLogToolsProps {
   readonly onToggleAllOpen: () => void;
 }
 
-export function RunLogTools({ log, wrap, allOpen, onWrapChange, onToggleAllOpen }: RunLogToolsProps): JSX.Element {
-  function handleQueryChange(event: ChangeEvent<HTMLInputElement>): void {
+export function RunLogTools({ log, wrap, allOpen, onWrapChange, onToggleAllOpen }: RunLogToolsProps) {
+  function handleQueryChange(event: ChangeEvent<HTMLInputElement>) {
     log.changeQuery(event.target.value);
   }
 
-  function handleErrorsOnlyChange(event: ChangeEvent<HTMLInputElement>): void {
+  function handleErrorsOnlyChange(event: ChangeEvent<HTMLInputElement>) {
     log.changeErrorsOnly(event.target.checked);
   }
 

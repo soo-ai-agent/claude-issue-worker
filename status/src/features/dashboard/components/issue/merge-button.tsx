@@ -1,9 +1,9 @@
-import { type JSX, useState } from "react";
+import { useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { type MergeButtonView, useMergeButton } from "@/features/dashboard/hooks/use-merge-button";
+import { useMergeButton } from "@/features/dashboard/hooks/use-merge-button";
 import type { PullRequest } from "@/types/github/pull-request";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
 
@@ -12,19 +12,19 @@ export interface MergeButtonProps {
   readonly unreviewedSha: string | null;
 }
 
-export function MergeButton({ pullRequest, unreviewedSha }: MergeButtonProps): JSX.Element {
-  const [isConfirming, setIsConfirming] = useState<boolean>(false);
-  const view: MergeButtonView = useMergeButton(pullRequest);
+export function MergeButton({ pullRequest, unreviewedSha }: MergeButtonProps) {
+  const [isConfirming, setIsConfirming] = useState(false);
+  const view = useMergeButton(pullRequest);
 
-  function openDialog(): void {
+  function openDialog() {
     setIsConfirming(true);
   }
 
-  function closeDialog(): void {
+  function closeDialog() {
     setIsConfirming(false);
   }
 
-  function confirm(): void {
+  function confirm() {
     view.merge(closeDialog);
   }
 

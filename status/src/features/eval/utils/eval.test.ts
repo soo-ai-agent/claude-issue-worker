@@ -26,7 +26,7 @@ test("지표 값과 차이를 단위에 맞게 적고, 반올림해 0 이면 ±0
 });
 
 test("고치기 이슈는 스킬만 고치게 하고 실패 로그를 붙인다", () => {
-  const issue: { title: string; body: string } = makeFixIssue("code-reviewer", "## detect-name (67%)");
+  const issue = makeFixIssue("code-reviewer", "## detect-name (67%)");
   expect(issue.body).toContain(".claude/skills/code-reviewer/SKILL.md");
   expect(issue.body).toContain("사례와 채점 기준은 고치지 않아요");
   expect(issue.body).toContain("## 완료 기준\n\n- [ ] ");

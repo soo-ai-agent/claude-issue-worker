@@ -1,4 +1,4 @@
-import type { JSX, KeyboardEvent, MouseEvent, RefCallback } from "react";
+import type { KeyboardEvent, MouseEvent, RefCallback } from "react";
 
 import { Button } from "@/components/ui/button";
 import styles from "@/components/ui/selectable-code.module.css";
@@ -12,7 +12,7 @@ export interface LineNumberButtonProps {
   readonly onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }
 
-export function LineNumberButton({ ref, lineNumber, isPicked, isTabStop, onPick, onKeyDown }: LineNumberButtonProps): JSX.Element {
+export function LineNumberButton({ ref, lineNumber, isPicked, isTabStop, onPick, onKeyDown }: LineNumberButtonProps) {
   return (
     <Button
       ref={ref}
@@ -21,7 +21,7 @@ export function LineNumberButton({ ref, lineNumber, isPicked, isTabStop, onPick,
       tabIndex={isTabStop ? 0 : -1}
       aria-label={`${lineNumber}번째 줄 고르기`}
       aria-pressed={isPicked}
-      onClick={(event: MouseEvent<HTMLButtonElement>): void => onPick(event, lineNumber)}
+      onClick={(event) => onPick(event, lineNumber)}
       onKeyDown={onKeyDown}
     >
       {lineNumber}

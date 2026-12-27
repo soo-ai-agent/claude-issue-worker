@@ -4,14 +4,14 @@ import { TestVerdict } from "@/features/tests/types/test-verdict";
 import { countVerdicts } from "@/features/tests/utils/tests";
 
 export function makeTestsSummary(rows: readonly TestRow[]): TestsSummary {
-  const counts: Record<TestVerdict, number> = countVerdicts(rows);
-  const finishedCount: number = Object.values(counts).reduce((sum: number, count: number): number => sum + count, 0);
-  const judgedCount: number = finishedCount - counts[TestVerdict.NONE];
+  const counts = countVerdicts(rows);
+  const finishedCount = Object.values(counts).reduce((sum, count) => sum + count, 0);
+  const judgedCount = finishedCount - counts[TestVerdict.NONE];
   return {
     counts: counts,
     finishedCount: finishedCount,
     passPercent: judgedCount === 0 ? null : Math.round((counts[TestVerdict.PASSED] / judgedCount) * 100),
-    running: rows.filter((row: TestRow): boolean => row.run.status !== "completed"),
-    lastFinished: rows.find((row: TestRow): boolean => row.run.status === "completed") ?? null,
+    running: rows.filter((row) => row.run.status !== "completed"),
+    lastFinished: rows.find((row) => row.run.status === "completed") ?? null,
   };
 }

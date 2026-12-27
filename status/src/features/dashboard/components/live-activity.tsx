@@ -1,13 +1,12 @@
-import { type JSX, type RefObject, type UIEvent, useLayoutEffect, useRef } from "react";
+import { type UIEvent, useLayoutEffect, useRef } from "react";
 
-import { type LiveActivityView, useLiveActivity } from "@/features/dashboard/hooks/use-live-activity";
-import type { ActivityLineView } from "@/features/dashboard/types/activity-line-view";
+import { useLiveActivity } from "@/features/dashboard/hooks/use-live-activity";
 import type { Comment } from "@/types/github/comment";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./live-activity.module.css";
 
-const NEAR_BOTTOM_PX: number = 24;
+const NEAR_BOTTOM_PX = 24;
 
 export interface LiveActivityProps {
   readonly comment: Comment | null;
@@ -15,14 +14,14 @@ export interface LiveActivityProps {
   readonly label?: string;
 }
 
-export function LiveActivity({ comment, run, label = "활동" }: LiveActivityProps): JSX.Element {
-  const isRunning: boolean = run !== null;
-  const view: LiveActivityView = useLiveActivity(comment, run);
-  const logRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
-  const isAtBottomRef: RefObject<boolean> = useRef<boolean>(true);
+export function LiveActivity({ comment, run, label = "활동" }: LiveActivityProps) {
+  const isRunning = run !== null;
+  const view = useLiveActivity(comment, run);
+  const logRef = useRef<HTMLDivElement>(null);
+  const isAtBottomRef = useRef(true);
 
-  useLayoutEffect((): void => {
-    const log: HTMLDivElement | null = logRef.current;
+  useLayoutEffect(() => {
+    const log = logRef.current;
     if (log !== null && isAtBottomRef.current) {
       log.scrollTop = log.scrollHeight;
     }
@@ -32,7 +31,7 @@ export function LiveActivity({ comment, run, label = "활동" }: LiveActivityPro
     return <></>;
   }
 
-  function saveIsAtBottom(event: UIEvent<HTMLDivElement>): void {
+  function saveIsAtBottom(event: UIEvent<HTMLDivElement>) {
     isAtBottomRef.current = event.currentTarget.scrollHeight - event.currentTarget.scrollTop - event.currentTarget.clientHeight < NEAR_BOTTOM_PX;
   }
 
@@ -54,7 +53,7 @@ export function LiveActivity({ comment, run, label = "활동" }: LiveActivityPro
       <div ref={logRef} className={styles.log} role="log" aria-label={`${label} 기록`} tabIndex={0} onScroll={saveIsAtBottom}>
         {view.lines.length === 0
           ? <div className={styles.muted}>{isRunning ? "막 시작했어요. 곧 한 일이 나와요." : "남은 기록이 없어요."}</div>
-          : view.lines.map((line: ActivityLineView): JSX.Element => (
+          : view.lines.map((line) => (
             <div key={line.lineNumber} className={styles.line} data-kind={line.kind ?? undefined} title={line.text}>{line.text}</div>
           ))}
       </div>

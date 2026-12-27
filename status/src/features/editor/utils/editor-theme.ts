@@ -1,9 +1,8 @@
 import { HighlightStyle } from "@codemirror/language";
-import type { Extension } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 
-export const HIGHLIGHT: HighlightStyle = HighlightStyle.define([
+export const HIGHLIGHT = HighlightStyle.define([
   { tag: [tags.keyword, tags.operatorKeyword, tags.modifier, tags.self, tags.null, tags.bool, tags.atom], color: "var(--ed-keyword)" },
   { tag: [tags.string, tags.special(tags.string), tags.regexp, tags.character], color: "var(--ed-string)" },
   { tag: tags.comment, color: "var(--ed-comment)", fontStyle: "italic" },
@@ -21,7 +20,7 @@ export const HIGHLIGHT: HighlightStyle = HighlightStyle.define([
   { tag: tags.invalid, textDecoration: "underline wavy" },
 ]);
 
-export const THEME: Extension = EditorView.theme({
+export const THEME = EditorView.theme({
   "&": { maxHeight: "max(240px, calc(100dvh - 96px))", backgroundColor: "var(--ed-bg)", color: "var(--ed-fg)", fontSize: "13px" },
   "&.cm-focused": { outline: "none" },
   "&.cm-focused::after": { content: "''", position: "absolute", inset: "0", zIndex: "300", border: "2px solid var(--brand)", pointerEvents: "none" },

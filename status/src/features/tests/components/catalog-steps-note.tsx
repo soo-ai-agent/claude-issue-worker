@@ -1,9 +1,7 @@
-import type { JSX } from "react";
-
 import { StepsNote } from "@/features/tests/types/steps-note";
 import page from "./tests.module.css";
 
-export function CatalogStepsNote({ note }: { readonly note: StepsNote }): JSX.Element {
+export function CatalogStepsNote({ note }: { readonly note: StepsNote }) {
   if (note === StepsNote.PENDING) {
     return <p className={page.muted}>「하는 일」을 읽는 중이에요…</p>;
   }

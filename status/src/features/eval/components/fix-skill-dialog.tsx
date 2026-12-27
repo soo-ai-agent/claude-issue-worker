@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FixFailure } from "@/features/eval/types/fix-failure";
 
@@ -17,7 +15,7 @@ const FAILURE_TEXTS: Readonly<Record<FixFailure, string>> = {
   [FixFailure.NO_LOG]: "기록 브랜치에 실패 로그가 없어 이슈를 만들지 않았어요.",
 };
 
-export function FixSkillDialog({ skill, isBlocked, failure, unlabeledIssueNumber, onConfirm, onClose }: FixSkillDialogProps): JSX.Element {
+export function FixSkillDialog({ skill, isBlocked, failure, unlabeledIssueNumber, onConfirm, onClose }: FixSkillDialogProps) {
   return (
     <ConfirmDialog title={`${skill} 스킬을 고치는 이슈를 만들까요?`} confirmLabel="이슈 만들기" isPending={isBlocked} onConfirm={onConfirm} onClose={onClose}>
       <p>

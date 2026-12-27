@@ -1,21 +1,18 @@
-import { Fragment, type JSX, useState } from "react";
+import { Fragment, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { BrainGraphLegend } from "@/features/brain/components/brain-graph-legend";
 import { BrainGraphNode } from "@/features/brain/components/brain-graph-node";
-import { type BrainGraphLayout, useBrainGraph, VIEW_HEIGHT, VIEW_WIDTH } from "@/features/brain/hooks/use-brain-graph";
-import { type GraphMove, useGraphMove } from "@/features/brain/hooks/use-graph-move";
+import { useBrainGraph, VIEW_HEIGHT, VIEW_WIDTH } from "@/features/brain/hooks/use-brain-graph";
+import { useGraphMove } from "@/features/brain/hooks/use-graph-move";
 import type { BrainGraph } from "@/features/brain/types/brain-graph";
-import type { GraphNode } from "@/features/brain/types/graph-node";
-import type { GraphEdge } from "@/types/graph-edge";
-import type { Point } from "@/types/point";
 import styles from "./brain-graph.module.css";
 
-export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (path: string) => void }): JSX.Element {
-  const move: GraphMove = useGraphMove();
+export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (path: string) => void }) {
+  const move = useGraphMove();
   const [activeId, setActiveId] = useState<string | null>(null);
-  const layout: BrainGraphLayout = useBrainGraph(graph);
-  const activeIds: ReadonlySet<string> | null = activeId === null ? null : layout.neighbours.get(activeId) ?? null;
+  const layout = useBrainGraph(graph);
+  const activeIds = activeId === null ? null : layout.neighbours.get(activeId) ?? null;
 
   return (
     <div className={styles.wrap}>
@@ -36,14 +33,14 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
           onPointerCancel={move.endDrag}
         />
         <g transform={`translate(${move.position.x} ${move.position.y}) scale(${move.position.scale})`}>
-          {graph.edges.map((edge: GraphEdge): JSX.Element => {
-            const key: string = `${edge.source}\n${edge.target}`;
-            const source: Point | undefined = layout.points.get(edge.source);
-            const target: Point | undefined = layout.points.get(edge.target);
+          {graph.edges.map((edge) => {
+            const key = `${edge.source}\n${edge.target}`;
+            const source = layout.points.get(edge.source);
+            const target = layout.points.get(edge.target);
             if (source === undefined || target === undefined) {
               return <Fragment key={key} />;
             }
-            const isActive: boolean = edge.source === activeId || edge.target === activeId;
+            const isActive = edge.source === activeId || edge.target === activeId;
             return (
               <line
                 key={key}
@@ -57,8 +54,8 @@ export function BrainGraphView({graph, onOpen}: { graph: BrainGraph; onOpen: (pa
               />
             );
           })}
-          {graph.nodes.map((node: GraphNode): JSX.Element => {
-            const point: Point | undefined = layout.points.get(node.id);
+          {graph.nodes.map((node) => {
+            const point = layout.points.get(node.id);
             if (point === undefined) {
               return <Fragment key={node.id} />;
             }

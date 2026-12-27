@@ -2,7 +2,7 @@ import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentMore } from "@codemirror/commands";
 import { bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { search, searchKeymap } from "@codemirror/search";
-import { Annotation, type AnnotationType, type ChangeSpec, type Compartment, EditorState, type Extension, type Range, RangeSet, type SelectionRange, type StateEffect, Transaction } from "@codemirror/state";
+import { Annotation, type ChangeSpec, type Compartment, EditorState, type Extension, type Range, RangeSet, Transaction } from "@codemirror/state";
 import { drawSelection, EditorView, GutterMarker, highlightActiveLine, highlightActiveLineGutter, type KeyBinding, keymap, lineNumberMarkers, lineNumbers, type ViewUpdate } from "@codemirror/view";
 
 import { HIGHLIGHT, PHRASES, THEME } from "@/features/editor/utils/editor-theme";
@@ -10,11 +10,11 @@ import type { LineRange } from "@/utils/line-range";
 
 const INSERT_INDENT: KeyBinding = {
   key: "Tab",
-  run: (view: EditorView): boolean => {
+  run: (view) => {
     if (view.state.readOnly) {
       return false;
     }
-    if (view.state.selection.ranges.some((range: SelectionRange): boolean => !range.empty)) {
+    if (view.state.selection.ranges.some((range) => !range.empty)) {
       return indentMore(view);
     }
     view.dispatch(view.state.replaceSelection(view.state.facet(indentUnit)), { scrollIntoView: true, userEvent: "input" });
@@ -47,13 +47,13 @@ class LineMark extends GutterMarker {
     super();
   }
 }
-const MARKED: LineMark = new LineMark("cm-line-mark");
-const PICKED: LineMark = new LineMark("cm-line-picked");
+const MARKED = new LineMark("cm-line-mark");
+const PICKED = new LineMark("cm-line-picked");
 
 export function makeLineMarks(markedLines: ReadonlySet<number>, picked: LineRange | null): Extension {
-  return lineNumberMarkers.compute(["doc"], (state: EditorState): RangeSet<GutterMarker> => {
+  return lineNumberMarkers.compute(["doc"], (state) => {
     const marks: Range<GutterMarker>[] = [];
-    for (let line: number = 1; line <= state.doc.lines; line += 1) {
+    for (let line = 1; line <= state.doc.lines; line += 1) {
       if (markedLines.has(line)) {
         marks.push(MARKED.range(state.doc.line(line).from));
       }
@@ -70,20 +70,20 @@ export function makeReadOnlyExtension(readOnly: boolean): Extension {
   return [EditorState.readOnly.of(readOnly), EditorView.contentAttributes.of(attributes)];
 }
 
-const fromOutside: AnnotationType<boolean> = Annotation.define<boolean>();
+const fromOutside = Annotation.define<boolean>();
 
 export function hasUserEdit(update: ViewUpdate): boolean {
-  return update.docChanged && !update.transactions.some((transaction: Transaction): boolean => transaction.annotation(fromOutside) === true);
+  return update.docChanged && !update.transactions.some((transaction) => transaction.annotation(fromOutside) === true);
 }
 
 function makeSmallestChange(oldText: string, newText: string): ChangeSpec {
-  const shorterLength: number = Math.min(oldText.length, newText.length);
-  let start: number = 0;
+  const shorterLength = Math.min(oldText.length, newText.length);
+  let start = 0;
   while (start < shorterLength && oldText.charCodeAt(start) === newText.charCodeAt(start)) {
     start += 1;
   }
-  let oldEnd: number = oldText.length;
-  let newEnd: number = newText.length;
+  let oldEnd = oldText.length;
+  let newEnd = newText.length;
   while (oldEnd > start && newEnd > start && oldText.charCodeAt(oldEnd - 1) === newText.charCodeAt(newEnd - 1)) {
     oldEnd -= 1;
     newEnd -= 1;
@@ -91,8 +91,8 @@ function makeSmallestChange(oldText: string, newText: string): ChangeSpec {
   return { from: start, to: oldEnd, insert: newText.slice(start, newEnd) };
 }
 
-export function replaceEditorText(view: EditorView, newText: string, undoHistory: Compartment): void {
-  const oldText: string = view.state.doc.toString();
+export function replaceEditorText(view: EditorView, newText: string, undoHistory: Compartment) {
+  const oldText = view.state.doc.toString();
   if (oldText === newText) {
     return;
   }
@@ -105,9 +105,9 @@ export function replaceEditorText(view: EditorView, newText: string, undoHistory
   view.dispatch({ effects: undoHistory.reconfigure(history()) });
 }
 
-export function moveToLine(view: EditorView, line: number, askButton: HTMLButtonElement | null): void {
-  const lineStart: number = view.state.doc.line(line).from;
-  const scrollToLine: StateEffect<unknown> = EditorView.scrollIntoView(lineStart, { y: "center" });
+export function moveToLine(view: EditorView, line: number, askButton: HTMLButtonElement | null) {
+  const lineStart = view.state.doc.line(line).from;
+  const scrollToLine = EditorView.scrollIntoView(lineStart, { y: "center" });
   if (askButton === null) {
     view.focus();
     view.dispatch({ selection: { anchor: lineStart }, effects: scrollToLine });

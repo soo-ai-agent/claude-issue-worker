@@ -1,11 +1,9 @@
-import type { JSX } from "react";
-
 import { LogOutput } from "@/features/workspace/components/log-output";
 import { type LogEntry, LogKind } from "@/features/workspace/utils/full-log";
 import { getEntryTitle } from "@/features/workspace/utils/log-output";
 import styles from "./full-log-view.module.css";
 
-export function LogEntryView({entry, compact}: { entry: LogEntry; compact: boolean }): JSX.Element {
+export function LogEntryView({entry, compact}: { entry: LogEntry; compact: boolean }) {
   if (entry.kind === LogKind.RESULT) {
     return <LogOutput entry={entry} compact={compact} />;
   }

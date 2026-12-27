@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { Button } from "@/components/ui/button";
 import tableStyles from "@/components/ui/data-table.module.css";
 import type { McpServerRow } from "@/features/settings/utils/mcp-server";
@@ -11,7 +9,7 @@ interface McpServerTableProps {
   readonly onRemove: (name: string) => void;
 }
 
-export function McpServerTable({ rows, isSaving, onRemove }: McpServerTableProps): JSX.Element {
+export function McpServerTable({ rows, isSaving, onRemove }: McpServerTableProps) {
   return (
     <div className={tableStyles.scroll}>
       <table className={tableStyles.table}>
@@ -24,13 +22,13 @@ export function McpServerTable({ rows, isSaving, onRemove }: McpServerTableProps
           </tr>
         </thead>
         <tbody>
-          {rows.map((row: McpServerRow): JSX.Element => (
+          {rows.map((row) => (
             <tr key={row.name}>
               <td className={tableStyles.title}>{row.name}</td>
               <td className={`${tableStyles.code} ${styles.serverWhere}`}>{row.where}</td>
               <td>
                 <div className={tableStyles.actions}>
-                  <Button data-variant="danger" aria-label={`${row.name} 서버 빼기`} disabled={isSaving} onClick={(): void => onRemove(row.name)}>
+                  <Button data-variant="danger" aria-label={`${row.name} 서버 빼기`} disabled={isSaving} onClick={() => onRemove(row.name)}>
                     빼기
                   </Button>
                 </div>

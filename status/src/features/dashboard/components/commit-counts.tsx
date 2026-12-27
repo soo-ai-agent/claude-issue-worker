@@ -1,8 +1,6 @@
-import type { JSX } from "react";
-
 import styles from "@/features/dashboard/components/commit-page.module.css";
 
-export function CommitCounts({ additions, deletions }: { readonly additions: number; readonly deletions: number }): JSX.Element {
+export function CommitCounts({ additions, deletions }: { readonly additions: number; readonly deletions: number }) {
   return (
     <span className={styles.counts}>
       <span className={styles.added} aria-label={`${additions}줄 더함`}>+{additions}</span>

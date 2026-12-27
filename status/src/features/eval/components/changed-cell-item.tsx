@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { GraderReason } from "@/features/eval/components/grader-reason";
 import { ColumnKind } from "@/features/eval/types/column-kind";
 import type { EvalGrader } from "@/features/eval/types/eval-grader";
@@ -7,7 +5,7 @@ import type { MatrixCell } from "@/features/eval/types/matrix-cell";
 import { makeCellDetailText, getColumnLabel } from "@/features/eval/utils/cell";
 import styles from "./case-drawer.module.css";
 
-export function ChangedCellItem({ cell, grader }: { readonly cell: MatrixCell; readonly grader: EvalGrader | null }): JSX.Element {
+export function ChangedCellItem({ cell, grader }: { readonly cell: MatrixCell; readonly grader: EvalGrader | null }) {
   return (
     <li>
       <div className={styles.reasonHead}>

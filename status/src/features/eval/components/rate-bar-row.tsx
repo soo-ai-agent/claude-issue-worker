@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import type { MetricUnit } from "@/features/eval/types/metric-unit";
 import type { RateRow } from "@/features/eval/types/rate-row";
 import { makeDeltaText, makeValueText } from "@/features/eval/utils/eval";
@@ -16,8 +14,8 @@ function getBarPercent(value: number): string {
   return `${Math.round(value * 100)}%`;
 }
 
-export function RateBarRow({ row, label, unit, isCodeName }: RateBarRowProps): JSX.Element {
-  const sign: number = row.now === null || row.before === null ? 0 : Math.sign(row.now - row.before);
+export function RateBarRow({ row, label, unit, isCodeName }: RateBarRowProps) {
+  const sign = row.now === null || row.before === null ? 0 : Math.sign(row.now - row.before);
   return (
     <li className={styles.row} tabIndex={0} title={`${label} · 후보 ${makeValueText(row.now, unit)} · 기준 ${makeValueText(row.before, unit)}`}>
       <span className={styles.name} data-kind={isCodeName ? "gate" : "axis"}>{label}</span>

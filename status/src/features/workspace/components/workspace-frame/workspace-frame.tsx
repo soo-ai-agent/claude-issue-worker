@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
@@ -8,7 +8,7 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
 import { WORKSPACE_PATH, getWorkspacePath } from "@/config/paths";
-import { useWorkspaceFrame, type WorkspaceFrameView } from "@/features/workspace/hooks/use-workspace-frame";
+import { useWorkspaceFrame } from "@/features/workspace/hooks/use-workspace-frame";
 import type { Workspace } from "@/types/workspace";
 import styles from "./workspace-frame.module.css";
 
@@ -23,8 +23,8 @@ interface WorkspaceFrameProps {
   readonly children: (workspace: Workspace) => ReactNode;
 }
 
-export function WorkspaceFrame({workspaceName, children}: WorkspaceFrameProps): JSX.Element {
-  const view: WorkspaceFrameView = useWorkspaceFrame(workspaceName);
+export function WorkspaceFrame({workspaceName, children}: WorkspaceFrameProps) {
+  const view = useWorkspaceFrame(workspaceName);
   if (view.status === "pending") {
     return <QueryLoading />;
   }
@@ -43,8 +43,8 @@ export function WorkspaceFrame({workspaceName, children}: WorkspaceFrameProps): 
       </section>
     );
   }
-  const workspace: Workspace = view.workspace;
-  const items: SubMenuItem[] = WORKSPACE_TABS.map(([tab, label]: readonly [string, string]): SubMenuItem => {
+  const workspace = view.workspace;
+  const items = WORKSPACE_TABS.map(([tab, label]): SubMenuItem => {
     return { to: getWorkspacePath(workspace.name, tab), label: label };
   });
   return (

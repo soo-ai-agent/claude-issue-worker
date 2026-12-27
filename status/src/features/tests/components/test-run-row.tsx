@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -8,7 +7,7 @@ import { TESTS_PATH } from "@/config/paths";
 import type { TestRow } from "@/features/tests/types/test-row";
 import { TestVerdict } from "@/features/tests/types/test-verdict";
 import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE, makeDurationText } from "@/features/tests/utils/tests";
-import { type RunStatus, getRunStatus } from "@/utils/run-status";
+import { getRunStatus } from "@/utils/run-status";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import table from "@/components/ui/data-table.module.css";
 import styles from "./tests.module.css";
@@ -21,8 +20,8 @@ interface TestRunRowProps {
   readonly onCancel: (runId: number) => void;
 }
 
-export function TestRunRow({ row, now, isChanging, onRerun, onCancel }: TestRunRowProps): JSX.Element {
-  const status: RunStatus = getRunStatus(row.run);
+export function TestRunRow({ row, now, isChanging, onRerun, onCancel }: TestRunRowProps) {
+  const status = getRunStatus(row.run);
   return (
     <tr>
       <td>{row.pr === null ? <NoValue /> : <span className={table.title}>PR #{row.pr}</span>}</td>
@@ -51,11 +50,11 @@ export function TestRunRow({ row, now, isChanging, onRerun, onCancel }: TestRunR
           <a href={row.run.html_url} target="_blank" rel="noopener noreferrer">GitHub 에서 보기<span className="sr-only"> (새 탭)</span></a>
           {status.isFinished
             ? (
-              <Button disabled={isChanging} onClick={(): void => onRerun(row.run.id)}>
+              <Button disabled={isChanging} onClick={() => onRerun(row.run.id)}>
                 다시 돌리기
               </Button>
             )
-            : <Button data-variant="danger" disabled={isChanging} onClick={(): void => onCancel(row.run.id)}>취소</Button>}
+            : <Button data-variant="danger" disabled={isChanging} onClick={() => onCancel(row.run.id)}>취소</Button>}
         </div>
       </td>
     </tr>

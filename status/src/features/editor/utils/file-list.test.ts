@@ -7,7 +7,7 @@ import type { TreeEntry } from "@/types/tree-entry";
 const ENTRIES: readonly TreeEntry[] = [
   { path: "src", type: "tree" }, { path: "src/a.ts", type: "blob" }, { path: "src/b.ts", type: "blob" }, { path: "docs", type: "tree" },
 ] as TreeEntry[];
-const KNOWN: ReadonlySet<string> = getFilePaths(ENTRIES);
+const KNOWN = getFilePaths(ENTRIES);
 
 it("폴더는 파일 경로에 넣지 않고, 지워진 파일은 바뀐 파일에 넣지 않는다", () => {
   expect([...KNOWN]).toEqual(["src/a.ts", "src/b.ts"]);
@@ -15,7 +15,7 @@ it("폴더는 파일 경로에 넣지 않고, 지워진 파일은 바뀐 파일�
 });
 
 it("고른 파일과 그 파일이 든 폴더만 남긴다", () => {
-  expect(filterEntriesByPath(ENTRIES, new Set(["src/a.ts"])).map((entry: TreeEntry) => entry.path)).toEqual(["src", "src/a.ts"]);
+  expect(filterEntriesByPath(ENTRIES, new Set(["src/a.ts"])).map((entry) => entry.path)).toEqual(["src", "src/a.ts"]);
 });
 
 it("탭은 연 순서대로 겹치지 않게 둔다", () => {

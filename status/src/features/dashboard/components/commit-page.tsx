@@ -1,4 +1,4 @@
-import { type JSX, type RefObject, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -6,20 +6,19 @@ import { CodeRequestGuide } from "@/features/dashboard/components/code-request-g
 import { CommitFileCard } from "@/features/dashboard/components/commit-file-card";
 import { CommitNeighborLink } from "@/features/dashboard/components/commit-neighbor-link";
 import { CommitPageHeader } from "@/features/dashboard/components/commit-page-header";
-import { type CommitPageView, useCommitPage } from "@/features/dashboard/hooks/use-commit-page";
+import { useCommitPage } from "@/features/dashboard/hooks/use-commit-page";
 import type { PickedLines } from "@/features/dashboard/types/picked-lines";
-import type { CommitFile } from "@/types/github/commit-file";
 import type { LineRange } from "@/utils/line-range";
 import styles from "./commit-page.module.css";
 
-export function CommitPage({ issueNumber, sha }: { readonly issueNumber: number; readonly sha: string }): JSX.Element {
-  const view: CommitPageView = useCommitPage(issueNumber, sha);
+export function CommitPage({ issueNumber, sha }: { readonly issueNumber: number; readonly sha: string }) {
+  const view = useCommitPage(issueNumber, sha);
   const [pickedLines, setPickedLines] = useState<PickedLines | null>(null);
-  const articleRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
-  const titleRef: RefObject<HTMLHeadingElement | null> = useRef<HTMLHeadingElement>(null);
-  const shownShaRef: RefObject<string> = useRef<string>(sha);
+  const articleRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const shownShaRef = useRef(sha);
 
-  useEffect((): void => {
+  useEffect(() => {
     if (shownShaRef.current === sha) {
       return;
     }
@@ -28,14 +27,14 @@ export function CommitPage({ issueNumber, sha }: { readonly issueNumber: number;
     titleRef.current?.focus({ preventScroll: true });
   }, [sha]);
 
-  function changeRange(filename: string, range: LineRange | null): void {
+  function changeRange(filename: string, range: LineRange | null) {
     setPickedLines(range === null ? null : { sha: sha, filename: filename, range: range });
   }
 
   if (view.status === "pending") {
     return <></>;
   }
-  const hasFiles: boolean = view.changes.files !== null && view.changes.files.length > 0;
+  const hasFiles = view.changes.files !== null && view.changes.files.length > 0;
   return (
     <article ref={articleRef} className={styles.commit} aria-labelledby="commit-page-title">
       <CommitPageHeader view={view} titleRef={titleRef} />
@@ -51,7 +50,7 @@ export function CommitPage({ issueNumber, sha }: { readonly issueNumber: number;
           </p>
         )
         : null}
-      {view.changes.files?.map((file: CommitFile): JSX.Element => (
+      {view.changes.files?.map((file) => (
         <CommitFileCard
           key={file.filename}
           detail={view.detail}

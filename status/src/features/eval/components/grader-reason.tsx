@@ -1,10 +1,8 @@
-import type { JSX } from "react";
-
 import { MarkdownView } from "@/components/ui/markdown";
 import type { EvalGrader } from "@/features/eval/types/eval-grader";
 import styles from "./case-drawer.module.css";
 
-export function GraderReason({ grader }: { readonly grader: EvalGrader }): JSX.Element {
+export function GraderReason({ grader }: { readonly grader: EvalGrader }) {
   return (
     <>
       {grader.explanation === ""

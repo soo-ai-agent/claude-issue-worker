@@ -1,13 +1,10 @@
-import type { JSX } from "react";
-
-import { type LogSummaryCardView, useLogSummaryCard } from "@/features/logs/hooks/use-log-summary-card";
-import type { LogFact } from "@/features/logs/types/log-fact";
+import { useLogSummaryCard } from "@/features/logs/hooks/use-log-summary-card";
 import type { LogFile } from "@/types/log-file";
 import styles from "@/features/logs/components/logs.module.css";
 import { LogFactValue } from "./log-fact-value";
 
-export function LogSummaryCard({ file }: { file: LogFile }): JSX.Element {
-  const card: LogSummaryCardView | null = useLogSummaryCard(file);
+export function LogSummaryCard({ file }: { file: LogFile }) {
+  const card = useLogSummaryCard(file);
   if (card === null) {
     return <></>;
   }
@@ -22,7 +19,7 @@ export function LogSummaryCard({ file }: { file: LogFile }): JSX.Element {
         ? null
         : (
           <dl className={styles.facts}>
-            {card.summary.facts.map((found: LogFact): JSX.Element => (
+            {card.summary.facts.map((found) => (
               <div key={found.label}>
                 <dt>{found.label}</dt>
                 <dd><span className={styles.tone} data-tone={found.tone} aria-hidden="true" /><span><LogFactValue value={found.value} /></span></dd>

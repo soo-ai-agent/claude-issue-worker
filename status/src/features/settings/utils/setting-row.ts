@@ -19,8 +19,8 @@ function hasDefaultNote(field: SettingField, saved: string): boolean {
 }
 
 export function makeSettingRows(fields: readonly SettingField[], edited: SettingValues, saved: SettingValues, changes: SettingValues): SettingRow[] {
-  return fields.map((field: SettingField): SettingRow => {
-    const savedValue: string = saved[field.name] ?? "";
+  return fields.map((field): SettingRow => {
+    const savedValue = saved[field.name] ?? "";
     return {
       field: field,
       value: edited[field.name] ?? savedValue,

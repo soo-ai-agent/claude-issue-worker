@@ -5,9 +5,9 @@ import { mergePullRequest } from "@/features/dashboard/api/pull-request";
 import type { Merge } from "@/features/dashboard/types/merge";
 
 export function useMergePullRequest(): UseMutationResult<void, Error, Merge> {
-  const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: mergePullRequest,
-    onSettled: (): Promise<void> => queryClient.invalidateQueries({ queryKey: issueQueryKeys.all }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: issueQueryKeys.all }),
   });
 }

@@ -1,10 +1,7 @@
-import type { UseMutationResult } from "@tanstack/react-query";
 import { useState } from "react";
-import { type Location, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
-import type { ToCommentState } from "@/features/dashboard/types/to-comment-state";
-import type { Comment } from "@/types/github/comment";
 
 export interface CommentFormView {
   readonly body: string;
@@ -16,12 +13,12 @@ export interface CommentFormView {
 }
 
 export function useCommentForm(issueNumber: number): CommentFormView {
-  const [body, setBody] = useState<string>("");
-  const creation: UseMutationResult<Comment, Error, string> = useCreateComment(issueNumber);
-  const location: Location<ToCommentState | null> = useLocation();
+  const [body, setBody] = useState("");
+  const creation = useCreateComment(issueNumber);
+  const location = useLocation();
 
-  function submit(): void {
-    creation.mutate(body.trim(), { onSuccess: (): void => setBody("") });
+  function submit() {
+    creation.mutate(body.trim(), { onSuccess: () => setBody("") });
   }
 
   return {

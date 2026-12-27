@@ -1,18 +1,15 @@
-import type { UseQueryResult } from "@tanstack/react-query";
-
 import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import type { Stage } from "@/features/dashboard/types/stage";
 import type { StageState } from "@/features/dashboard/types/stage-state";
 import { RESULT_START, findPersonGuide } from "@/features/dashboard/utils/person";
 import { getDetailStage, findUnfinishedRun } from "@/features/dashboard/utils/stage";
 import { findRunActivity, mergeAllComments, isStopComment, countRoundsByStage } from "@/features/dashboard/utils/work-rounds";
-import type { IssueDetail } from "@/types/issue-detail";
 import type { Comment } from "@/types/github/comment";
 import type { Issue } from "@/types/github/issue";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 
-const CODE_SECTION_START: string = "\n## 바뀐 코드\n";
-const HEADING_MARKS_START: RegExp = /^(?:⚠️|#|\s)+/u;
+const CODE_SECTION_START = "\n## 바뀐 코드\n";
+const HEADING_MARKS_START = /^(?:⚠️|#|\s)+/u;
 
 export type IssueOverviewView =
   | { readonly status: "pending" }
@@ -40,7 +37,7 @@ function findOpenStop(state: StageState, comments: readonly Comment[], lastResul
   if (findPersonGuide(state) !== null) {
     return null;
   }
-  const lastStop: Comment | null = comments.findLast(isStopComment) ?? null;
+  const lastStop = comments.findLast(isStopComment) ?? null;
   if (lastStop === null || lastResult === null) {
     return lastStop;
   }
@@ -48,15 +45,15 @@ function findOpenStop(state: StageState, comments: readonly Comment[], lastResul
 }
 
 export function useIssueOverview(issueNumber: number): IssueOverviewView {
-  const detailQuery: UseQueryResult<IssueDetail, Error> = useGetIssueDetail(issueNumber);
+  const detailQuery = useGetIssueDetail(issueNumber);
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }
-  const state: StageState = getDetailStage(detailQuery.data);
-  const run: WorkflowRun | null = findUnfinishedRun(detailQuery.data);
-  const comments: Comment[] = mergeAllComments(detailQuery.data);
-  const lastResult: Comment | null = comments.findLast((comment: Comment): boolean => comment.body.startsWith(RESULT_START)) ?? null;
-  const openStop: Comment | null = findOpenStop(state, comments, lastResult);
+  const state = getDetailStage(detailQuery.data);
+  const run = findUnfinishedRun(detailQuery.data);
+  const comments = mergeAllComments(detailQuery.data);
+  const lastResult = comments.findLast((comment) => comment.body.startsWith(RESULT_START)) ?? null;
+  const openStop = findOpenStop(state, comments, lastResult);
   return {
     status: "success",
     issue: detailQuery.data.issue,

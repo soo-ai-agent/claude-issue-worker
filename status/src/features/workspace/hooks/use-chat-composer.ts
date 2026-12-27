@@ -1,9 +1,7 @@
-import type { UseMutationResult } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 
 import { useSendMessage } from "@/features/workspace/hooks/use-send-message";
 import { isNotFound } from "@/lib/error-message";
-import type { Message } from "@/types/message";
 import type { Workspace } from "@/types/workspace";
 
 export type SendFailure =
@@ -27,15 +25,15 @@ function getSendFailure(error: Error | null): SendFailure {
 }
 
 export function useChatComposer(workspace: Workspace, threadId: string, onSent: () => void): ChatComposer {
-  const [prompt, setPrompt] = useState<string>("");
-  const send: UseMutationResult<void, Error, Message> = useSendMessage();
+  const [prompt, setPrompt] = useState("");
+  const send = useSendMessage();
 
-  function finish(): void {
+  function finish() {
     setPrompt("");
     onSent();
   }
 
-  function submit(event: FormEvent<HTMLFormElement>): void {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     send.mutate({ workspace: workspace, threadId: threadId, prompt: prompt.trim() }, { onSuccess: finish });
   }

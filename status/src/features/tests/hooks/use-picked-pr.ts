@@ -6,11 +6,11 @@ export interface PickedPr {
 }
 
 export function usePickedPr(prs: readonly number[]): PickedPr {
-  const [searchParams, setSearchParams]: ReturnType<typeof useSearchParams> = useSearchParams();
-  const asked: number = Number(searchParams.get("pr"));
-  const picked: number | null = prs.includes(asked) ? asked : prs[0] ?? null;
+  const [searchParams, setSearchParams] = useSearchParams();
+  const asked = Number(searchParams.get("pr"));
+  const picked = prs.includes(asked) ? asked : prs[0] ?? null;
 
-  function pick(pr: number): void {
+  function pick(pr: number) {
     setSearchParams({ pr: String(pr) }, { replace: true });
   }
 

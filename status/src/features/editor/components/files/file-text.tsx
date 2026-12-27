@@ -1,4 +1,4 @@
-import { type JSX, lazy, type LazyExoticComponent, type ReactNode, Suspense } from "react";
+import { type JSX, lazy, type ReactNode, Suspense } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -9,7 +9,7 @@ import { AskDialog } from "@/features/editor/components/files/ask-dialog";
 import { CannotShow } from "@/features/editor/components/files/cannot-show";
 import { EditorMissing } from "@/features/editor/components/files/editor-missing";
 import { FileNotes } from "@/features/editor/components/files/file-notes";
-import { type FileTextInput, type FileTextView, useFileText } from "@/features/editor/hooks/use-file-text";
+import { type FileTextInput, useFileText } from "@/features/editor/hooks/use-file-text";
 import type { CodeRequestSlot } from "@/features/editor/types/code-request-slot";
 
 interface LoadedEditor {
@@ -25,7 +25,7 @@ async function loadEditor(): Promise<LoadedEditor> {
   }
 }
 
-const CodeEditor: LazyExoticComponent<(props: CodeEditorProps) => JSX.Element> = lazy(loadEditor);
+const CodeEditor = lazy(loadEditor);
 
 interface FileTextProps extends FileTextInput {
   readonly jumpKey: string | undefined;
@@ -33,8 +33,8 @@ interface FileTextProps extends FileTextInput {
   readonly renderRequestForm: (slot: CodeRequestSlot) => ReactNode;
 }
 
-export function FileText({jumpKey, readOnlyReason, renderRequestForm, ...input}: FileTextProps): JSX.Element {
-  const view: FileTextView = useFileText(input);
+export function FileText({jumpKey, readOnlyReason, renderRequestForm, ...input}: FileTextProps) {
+  const view = useFileText(input);
   if (view.status === "pending") {
     return <QueryLoading />;
   }

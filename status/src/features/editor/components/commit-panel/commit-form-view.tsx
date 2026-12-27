@@ -1,4 +1,4 @@
-import { type ChangeEvent, type JSX, useId } from "react";
+import { useId } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -17,15 +17,15 @@ interface CommitFormViewProps {
   readonly isDefault: boolean;
 }
 
-export function CommitFormView({form, fileCount, branch, isDefault}: CommitFormViewProps): JSX.Element {
-  const formId: string = useId();
+export function CommitFormView({form, fileCount, branch, isDefault}: CommitFormViewProps) {
+  const formId = useId();
   return (
     <form className={styles.form} onSubmit={form.submit}>
       <div className={styles.row}>
         <div className={styles.field}>
           <label htmlFor={`${formId}-type`}>커밋 종류</label>
-          <select id={`${formId}-type`} value={form.type} onChange={(event: ChangeEvent<HTMLSelectElement>): void => form.changeType(event.target.value)}>
-            {COMMIT_TYPES.map(([name, label]: readonly [string, string]): JSX.Element => <option key={name} value={name}>{label} ({name})</option>)}
+          <select id={`${formId}-type`} value={form.type} onChange={(event) => form.changeType(event.target.value)}>
+            {COMMIT_TYPES.map(([name, label]) => <option key={name} value={name}>{label} ({name})</option>)}
           </select>
         </div>
         <div className={styles.growField}>
@@ -38,7 +38,7 @@ export function CommitFormView({form, fileCount, branch, isDefault}: CommitFormV
             value={form.title}
             placeholder="예: 빈 장바구니 안내 문구 고침"
             aria-describedby={`${formId}-preview`}
-            onChange={(event: ChangeEvent<HTMLInputElement>): void => form.changeTitle(event.target.value)}
+            onChange={(event) => form.changeTitle(event.target.value)}
           />
         </div>
       </div>
@@ -49,7 +49,7 @@ export function CommitFormView({form, fileCount, branch, isDefault}: CommitFormV
           rows={2}
           value={form.description}
           placeholder="왜 고쳤는지 적어 두면 나중에 읽는 사람이 알기 쉬워요"
-          onChange={(event: ChangeEvent<HTMLTextAreaElement>): void => form.changeDescription(event.target.value)}
+          onChange={(event) => form.changeDescription(event.target.value)}
         />
       </div>
       <p id={`${formId}-preview`} className={styles.note}>

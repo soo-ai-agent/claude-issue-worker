@@ -1,4 +1,4 @@
-import type { ChangeEvent, FormEvent, JSX } from "react";
+import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -7,21 +7,21 @@ import { Button } from "@/components/ui/button";
 import { MarkdownEditor } from "@/components/ui/markdown";
 import type { SharedSkill } from "@/features/skills/types/shared-skill";
 import { SkillPullLink } from "@/features/skills/components/skill-pull-link";
-import { type SharedSkillEditorView, useSharedSkillEditor } from "@/features/skills/hooks/use-shared-skill-editor";
+import { useSharedSkillEditor } from "@/features/skills/hooks/use-shared-skill-editor";
 import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 
-export function SharedSkillEditor({ repo, defaultBranch, skill, backTo }: { repo: string; defaultBranch: string; skill: SharedSkill; backTo: string }): JSX.Element {
-  const editor: SharedSkillEditorView = useSharedSkillEditor(repo, defaultBranch, skill);
+export function SharedSkillEditor({ repo, defaultBranch, skill, backTo }: { repo: string; defaultBranch: string; skill: SharedSkill; backTo: string }) {
+  const editor = useSharedSkillEditor(repo, defaultBranch, skill);
   if (editor.status === "pending") {
     return <QueryLoading />;
   }
   if (editor.status === "error") {
     return <QueryErrorNotice error={editor.error} />;
   }
-  const isBusy: boolean = editor.state.status === "pending" || editor.state.status === "success";
+  const isBusy = editor.state.status === "pending" || editor.state.status === "success";
 
-  const submit: (event: FormEvent<HTMLFormElement>) => void = (event: FormEvent<HTMLFormElement>): void => {
+  const submit: (event: FormEvent<HTMLFormElement>) => void = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     editor.submit();
   };
@@ -41,7 +41,7 @@ export function SharedSkillEditor({ repo, defaultBranch, skill, backTo }: { repo
               rows={Math.min(editor.headLineCount, 12)}
               spellCheck={false}
               value={editor.head}
-              onChange={(event: ChangeEvent<HTMLTextAreaElement>): void => editor.changeHead(event.target.value)}
+              onChange={(event) => editor.changeHead(event.target.value)}
             />
           </label>
         )

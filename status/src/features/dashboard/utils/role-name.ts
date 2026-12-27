@@ -1,5 +1,5 @@
-import { ROLES, type Role, type RoleKey } from "@/config/engine";
+import { ROLES, type RoleKey } from "@/config/engine";
 
 export function getRoleName(key: RoleKey | null): string {
-  return ROLES.find((role: Role): boolean => role.key === key)?.name ?? "사람";
+  return ROLES.find((role) => role.key === key)?.name ?? "사람";
 }

@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Section } from "@/components/ui/section";
@@ -10,13 +8,11 @@ import { CaptureResultHead } from "@/features/tests/components/capture-result-he
 import { CaptureViewer } from "@/features/tests/components/capture-viewer";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker } from "@/features/tests/components/pr-picker";
-import { type TestCapturesView, useTestCaptures } from "@/features/tests/hooks/use-test-captures";
-import type { Capture } from "@/features/tests/types/capture";
-import type { CaptureGroup } from "@/features/tests/types/capture-group";
+import { useTestCaptures } from "@/features/tests/hooks/use-test-captures";
 import styles from "./tests.module.css";
 
-export function TestCaptures(): JSX.Element {
-  const view: TestCapturesView = useTestCaptures();
+export function TestCaptures() {
+  const view = useTestCaptures();
   if (view.status === "pending") {
     return <QueryLoading />;
   }
@@ -37,12 +33,12 @@ export function TestCaptures(): JSX.Element {
       {view.head !== null ? <CaptureResultHead head={view.head} /> : <></>}
       {view.hasNoCapture ? <CaptureGuide hasPr /> : <></>}
       {view.isCapturePending ? <QueryLoading /> : <></>}
-      {view.groups.map((group: CaptureGroup): JSX.Element => <CaptureGroupSection key={group.kind} group={group} onOpen={view.view} />)}
+      {view.groups.map((group) => <CaptureGroupSection key={group.kind} group={group} onOpen={view.view} />)}
       {view.files.length === 0
         ? <></>
         : (
           <Section title={`그리지 못한 파일 ${view.files.length}개`} card={false}>
-            <ul className={styles.captureFiles}>{view.files.map((capture: Capture): JSX.Element => <CaptureFile key={capture.name} capture={capture} />)}</ul>
+            <ul className={styles.captureFiles}>{view.files.map((capture) => <CaptureFile key={capture.name} capture={capture} />)}</ul>
           </Section>
         )}
       {view.viewingIndex === -1

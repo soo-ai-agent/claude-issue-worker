@@ -29,8 +29,8 @@ const BADGE_BY_PROGRESS: Record<Progress, { tone: StatusTone; label: string }> =
   [Progress.WAITING]: { tone: StatusTone.WAITING, label: "기다림" },
 };
 
-const HOUR_MINUTES: number = 60;
-const DAY_MINUTES: number = 24 * HOUR_MINUTES;
+const HOUR_MINUTES = 60;
+const DAY_MINUTES = 24 * HOUR_MINUTES;
 
 export function makeAgoText(minutes: number): string {
   if (minutes < HOUR_MINUTES) {
@@ -43,9 +43,9 @@ export function makeAgoText(minutes: number): string {
 }
 
 function findLastRunTexts(runs: readonly WorkflowRun[]): string[] | null {
-  const lastRun: WorkflowRun | undefined = runs
-    .filter((run: WorkflowRun): boolean => findRunRole(run) !== null && run.status === "completed")
-    .toSorted((left: WorkflowRun, right: WorkflowRun): number => right.updated_at.localeCompare(left.updated_at))[0];
+  const lastRun = runs
+    .filter((run) => findRunRole(run) !== null && run.status === "completed")
+    .toSorted((left, right) => right.updated_at.localeCompare(left.updated_at))[0];
   if (lastRun === undefined) {
     return null;
   }
@@ -55,15 +55,15 @@ function findLastRunTexts(runs: readonly WorkflowRun[]): string[] | null {
     getRunStatus(lastRun).label,
     makeAgoText(countMinutesSince(lastRun.updated_at)),
   ];
-  return texts.filter((text: string | null): text is string => text !== null);
+  return texts.filter((text) => text !== null);
 }
 
 export function makeNowLines(cards: readonly IssueCard[], runs: readonly WorkflowRun[], sentences: ReadonlyMap<number, string> = new Map()): NowLine[] {
-  const open: IssueCard[] = cards
-    .filter((card: IssueCard): boolean => card.state.stage !== Stage.CLOSED)
-    .toSorted((left: IssueCard, right: IssueCard): number => ORDER_BY_PROGRESS[left.state.progress] - ORDER_BY_PROGRESS[right.state.progress]);
+  const open = cards
+    .filter((card) => card.state.stage !== Stage.CLOSED)
+    .toSorted((left, right) => ORDER_BY_PROGRESS[left.state.progress] - ORDER_BY_PROGRESS[right.state.progress]);
   if (open.length > 0) {
-    return open.map((card: IssueCard): NowLine => ({
+    return open.map((card): NowLine => ({
       ...BADGE_BY_PROGRESS[card.state.progress],
       text: `#${card.issue.number} ${card.issue.title} — ${sentences.get(card.issue.number) ?? makeStageSentence(card.state)}`,
       lastRunTexts: null,

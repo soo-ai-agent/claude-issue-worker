@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { getSelectedRange } from "./selection";
 
-const TEXT: Text = Text.of("one\ntwo\nthree\n".split("\n"));
+const TEXT = Text.of("one\ntwo\nthree\n".split("\n"));
 
 describe("getSelectedRange", () => {
   it("고른 글이 없으면 커서가 있는 줄이다", () => {

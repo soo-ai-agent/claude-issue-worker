@@ -1,24 +1,22 @@
-import type { JSX } from "react";
-
 import { Section } from "@/components/ui/section";
 import { CommentForm } from "@/features/dashboard/components/comment-form";
 import { CommentList } from "@/features/dashboard/components/comment-list";
-import { CommentSource, type IssueCommentsView, useIssueComments } from "@/features/dashboard/hooks/use-issue-comments";
+import { CommentSource, useIssueComments } from "@/features/dashboard/hooks/use-issue-comments";
 import { isPlanComment } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github/comment";
 
-const SPEC_START: string = "📋";
+const SPEC_START = "📋";
 
 function isPlanOrSpecComment(comment: Comment): boolean {
   return isPlanComment(comment) || comment.body.startsWith(SPEC_START);
 }
 
-export function IssuePlan({ issueNumber }: { readonly issueNumber: number }): JSX.Element {
-  const view: IssueCommentsView = useIssueComments(issueNumber, CommentSource.ISSUE, isPlanOrSpecComment);
+export function IssuePlan({ issueNumber }: { readonly issueNumber: number }) {
+  const view = useIssueComments(issueNumber, CommentSource.ISSUE, isPlanOrSpecComment);
   if (view.status === "pending") {
     return <></>;
   }
-  const isClosed: boolean = view.issue.state === "closed";
+  const isClosed = view.issue.state === "closed";
   return (
     <>
       <Section card={false} divided title="작업 계획" description={isClosed ? undefined : "의도와 다르면 아래 코멘트로 알려 주세요."}>

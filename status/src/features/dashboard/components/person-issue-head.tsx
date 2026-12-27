@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -8,8 +7,8 @@ import type { PersonGuide } from "@/features/dashboard/utils/person";
 import type { Issue } from "@/types/github/issue";
 import { StatusTone } from "@/types/status-tone";
 
-export function PersonIssueHead({ issue, guide }: { readonly issue: Issue; readonly guide: PersonGuide }): JSX.Element {
-  const isMerge: boolean = guide.cause === PersonCause.MERGE;
+export function PersonIssueHead({ issue, guide }: { readonly issue: Issue; readonly guide: PersonGuide }) {
+  const isMerge = guide.cause === PersonCause.MERGE;
   return (
     <>
       <StatusBadge tone={isMerge ? StatusTone.WAITING : StatusTone.FAILED} label={isMerge ? "병합" : "확인"} />

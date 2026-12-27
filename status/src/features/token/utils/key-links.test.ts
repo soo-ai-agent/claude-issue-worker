@@ -4,7 +4,7 @@ import { getGithubTokenUrl, hasGithubTokenShape } from "./key-links";
 
 describe("getGithubTokenUrl", () => {
   it("소유자와 권한을 채운다", () => {
-    const url: URL = new URL(getGithubTokenUrl("acme/app"));
+    const url = new URL(getGithubTokenUrl("acme/app"));
     expect(url.pathname).toBe("/settings/personal-access-tokens/new");
     expect(url.searchParams.get("target_name")).toBe("acme");
     expect(url.searchParams.get("issues")).toBe("write");

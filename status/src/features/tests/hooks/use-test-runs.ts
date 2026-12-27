@@ -1,7 +1,7 @@
-import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { type TestRowsView, useTestRows } from "@/features/tests/hooks/use-test-rows";
+import { useTestRows } from "@/features/tests/hooks/use-test-rows";
 import type { TestRow } from "@/features/tests/types/test-row";
 import { getRunName } from "@/features/tests/utils/tests";
 import { boardOptions } from "@/lib/github/board";
@@ -35,16 +35,16 @@ export type TestRunsView =
   };
 
 function findRow(rows: readonly TestRow[], runId: number | null): TestRow | null {
-  return rows.find((row: TestRow): boolean => row.run.id === runId) ?? null;
+  return rows.find((row) => row.run.id === runId) ?? null;
 }
 
 export function useTestRuns(): TestRunsView {
-  const tests: TestRowsView = useTestRows();
-  const queryClient: ReturnType<typeof useQueryClient> = useQueryClient();
+  const tests = useTestRows();
+  const queryClient = useQueryClient();
   const [rerunningId, setRerunningId] = useState<number | null>(null);
   const [cancellingId, setCancellingId] = useState<number | null>(null);
 
-  async function reloadRuns(): Promise<void> {
+  async function reloadRuns() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: boardOptions().queryKey }),
       queryClient.invalidateQueries({ queryKey: logRunsOptions().queryKey }),
@@ -52,29 +52,29 @@ export function useTestRuns(): TestRunsView {
     void queryClient.invalidateQueries({ queryKey: testRunsOptions().queryKey });
   }
 
-  const rerun: UseMutationResult<void, Error, TestRow> = useMutation({ mutationFn: (row: TestRow): Promise<void> => rerunRun(row.run.id), onSettled: reloadRuns });
-  const cancel: UseMutationResult<void, Error, TestRow> = useMutation({ mutationFn: (row: TestRow): Promise<void> => cancelRun(row.run.id), onSettled: reloadRuns });
+  const rerun = useMutation({ mutationFn: (row: TestRow) => rerunRun(row.run.id), onSettled: reloadRuns });
+  const cancel = useMutation({ mutationFn: (row: TestRow) => cancelRun(row.run.id), onSettled: reloadRuns });
 
-  function closeRerun(): void {
+  function closeRerun() {
     setRerunningId(null);
   }
 
-  function closeCancel(): void {
+  function closeCancel() {
     setCancellingId(null);
   }
 
   if (tests.status !== "success") {
     return tests;
   }
-  const rerunning: TestRow | null = findRow(tests.rows, rerunningId);
-  const cancelling: TestRow | null = findRow(tests.rows, cancellingId);
+  const rerunning = findRow(tests.rows, rerunningId);
+  const cancelling = findRow(tests.rows, cancellingId);
 
-  const confirmRerun: () => void = (): void => {
+  const confirmRerun: () => void = () => {
     if (rerunning !== null) {
       rerun.mutate(rerunning, { onSettled: closeRerun });
     }
   };
-  const confirmCancel: () => void = (): void => {
+  const confirmCancel: () => void = () => {
     if (cancelling !== null) {
       cancel.mutate(cancelling, { onSettled: closeCancel });
     }

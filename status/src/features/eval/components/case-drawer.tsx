@@ -1,4 +1,4 @@
-import { type JSX, type MouseEvent, type RefObject, type SyntheticEvent, useLayoutEffect, useRef } from "react";
+import { type MouseEvent, type SyntheticEvent, useLayoutEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { CaseCellList } from "@/features/eval/components/case-cell-list";
@@ -19,25 +19,25 @@ interface CaseDrawerProps {
   readonly onClose: () => void;
 }
 
-export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: CaseDrawerProps): JSX.Element {
-  const dialogRef: RefObject<HTMLDialogElement | null> = useRef<HTMLDialogElement>(null);
+export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: CaseDrawerProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   // 화면에서 빠지기 전에 닫아야 브라우저가 창을 연 단추로 포커스를 돌려준다
   useLayoutEffect((): (() => void) | undefined => {
-    const dialog: HTMLDialogElement | null = dialogRef.current;
+    const dialog = dialogRef.current;
     if (dialog === null) {
       return undefined;
     }
     dialog.showModal();
-    return (): void => dialog.close();
+    return () => dialog.close();
   }, []);
 
-  function handleCancel(event: SyntheticEvent<HTMLDialogElement>): void {
+  function handleCancel(event: SyntheticEvent<HTMLDialogElement>) {
     event.preventDefault();
     onClose();
   }
 
-  function closeOnBackdrop(event: MouseEvent<HTMLDialogElement>): void {
+  function closeOnBackdrop(event: MouseEvent<HTMLDialogElement>) {
     if (event.target === event.currentTarget) {
       onClose();
     }
@@ -53,7 +53,7 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
             {diff.evalCase.description === "" ? null : <p className={styles.description}>{diff.evalCase.description}</p>}
             {diff.evalCase.tags.length === 0
               ? null
-              : <ul className={styles.tags}>{diff.evalCase.tags.map((tag: string): JSX.Element => <li key={tag}>{tag}</li>)}</ul>}
+              : <ul className={styles.tags}>{diff.evalCase.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>}
           </div>
           <Button autoFocus onClick={onClose}>닫기</Button>
         </header>

@@ -1,9 +1,8 @@
-import type { JSX } from "react";
-import { type Params, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import { IssueBody } from "@/features/dashboard/components/issue/issue-body";
 
-export function IssueBodyRoute(): JSX.Element {
-  const params: Readonly<Params<string>> = useParams();
+export function IssueBodyRoute() {
+  const params = useParams();
   return <IssueBody issueNumber={Number(params.issueNumber)} />;
 }

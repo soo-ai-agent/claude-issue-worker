@@ -1,11 +1,10 @@
-import { type JSX } from "react";
 import { Link, isRouteErrorResponse, useRouteError } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { HOME_PATH } from "@/config/paths";
 import styles from "@/components/query/query-notice.module.css";
 
-export function RouteError(): JSX.Element {
+export function RouteError() {
   const error: unknown = useRouteError();
   if (error instanceof Error) {
     return <QueryErrorNotice error={error} />;

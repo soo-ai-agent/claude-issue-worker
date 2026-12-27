@@ -1,4 +1,4 @@
-import { type JSX, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { NEW_ISSUE_PATH } from "@/config/paths";
 import { DraftListRow } from "@/features/dashboard/components/drafts/draft-list-row";
 import { RemoveDraftsDialog } from "@/features/dashboard/components/drafts/remove-drafts-dialog";
-import { type DraftFilterCount, type DraftListView, useDraftList } from "@/features/dashboard/hooks/use-draft-list";
-import { DraftFilter, type DraftSummary } from "@/features/dashboard/utils/draft-threads";
+import { useDraftList } from "@/features/dashboard/hooks/use-draft-list";
+import { DraftFilter } from "@/features/dashboard/utils/draft-threads";
 import tableStyles from "@/components/ui/data-table.module.css";
 import styles from "./draft-list.module.css";
 
@@ -25,9 +25,9 @@ const EMPTY_FILTER_TEXT: Record<DraftFilter, string> = {
   [DraftFilter.ALL]: "대화가 없어요.",
 };
 
-export function DraftList(): JSX.Element {
-  const view: DraftListView = useDraftList();
-  const [isConfirming, setIsConfirming] = useState<boolean>(false);
+export function DraftList() {
+  const view = useDraftList();
+  const [isConfirming, setIsConfirming] = useState(false);
   if (view.status === "pending") {
     return <QueryLoading />;
   }
@@ -35,26 +35,26 @@ export function DraftList(): JSX.Element {
     return <QueryErrorNotice error={view.error} />;
   }
 
-  const closeConfirm: () => void = (): void => {
+  const closeConfirm: () => void = () => {
     setIsConfirming(false);
     view.clearRemoveError();
   };
-  const removePicked: () => void = (): void => view.removePicked((): void => setIsConfirming(false));
+  const removePicked: () => void = () => view.removePicked(() => setIsConfirming(false));
 
   return (
     <>
       <RefetchFailure isRefetchError={view.isRefetchError} />
       <div className={styles.toolbar}>
         <div className={styles.filters} role="group" aria-label="대화 상태로 거르기">
-          {view.filterCounts.map((option: DraftFilterCount): JSX.Element => (
-            <Button key={option.filter} aria-pressed={view.filter === option.filter} onClick={(): void => view.changeFilter(option.filter)}>
+          {view.filterCounts.map((option) => (
+            <Button key={option.filter} aria-pressed={view.filter === option.filter} onClick={() => view.changeFilter(option.filter)}>
               {FILTER_TEXT[option.filter]} <span className={styles.count}>{option.count}</span>
             </Button>
           ))}
         </div>
         <div className={styles.bulk}>
           {view.pickedDrafts.length === 0 ? null : <span className={styles.hint}>{view.pickedDrafts.length}개 골랐어요</span>}
-          <Button data-variant="danger" disabled={view.pickedDrafts.length === 0} onClick={(): void => setIsConfirming(true)}>
+          <Button data-variant="danger" disabled={view.pickedDrafts.length === 0} onClick={() => setIsConfirming(true)}>
             고른 대화 지우기
           </Button>
         </div>
@@ -82,7 +82,7 @@ export function DraftList(): JSX.Element {
             </tr>
           </thead>
           <tbody>
-            {view.shownDrafts.map((summary: DraftSummary): JSX.Element => (
+            {view.shownDrafts.map((summary) => (
               <DraftListRow key={summary.id} summary={summary} isSelected={view.selectedIds.has(summary.id)} onToggle={view.toggle} />
             ))}
           </tbody>

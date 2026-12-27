@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
@@ -6,7 +6,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import { CheckTable } from "@/features/dashboard/components/issue/check-table";
 import { MergeButton } from "@/features/dashboard/components/issue/merge-button";
-import { type IssuePullRequestView, useIssuePullRequest } from "@/features/dashboard/hooks/use-issue-pull-request";
+import { useIssuePullRequest } from "@/features/dashboard/hooks/use-issue-pull-request";
 import { PullRequestPhase } from "@/features/dashboard/types/pull-request-phase";
 import type { IssueDetail } from "@/types/issue-detail";
 import { StatusTone } from "@/types/status-tone";
@@ -47,8 +47,8 @@ export interface IssuePullRequestProps {
   readonly renderImpact: (pullRequestNumber: number, headSha: string, isOpen: boolean) => ReactNode;
 }
 
-export function IssuePullRequest({ issueNumber, renderUncheckedNotice, renderImpact }: IssuePullRequestProps): JSX.Element {
-  const view: IssuePullRequestView = useIssuePullRequest(issueNumber);
+export function IssuePullRequest({ issueNumber, renderUncheckedNotice, renderImpact }: IssuePullRequestProps) {
+  const view = useIssuePullRequest(issueNumber);
   if (view.status === "pending") {
     return <></>;
   }
@@ -62,7 +62,7 @@ export function IssuePullRequest({ issueNumber, renderUncheckedNotice, renderImp
       </Section>
     );
   }
-  const isOpen: boolean = view.phase === PullRequestPhase.OPEN;
+  const isOpen = view.phase === PullRequestPhase.OPEN;
   return (
     <>
       <Section card={false} divided title="연결된 PR">

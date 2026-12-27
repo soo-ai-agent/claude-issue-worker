@@ -1,13 +1,9 @@
-import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
-
-import { type ChangeAutomation, useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
+import { useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
 import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { useGetDispatchWorkflow } from "@/features/dashboard/hooks/use-get-dispatch-workflow";
-import type { Board } from "@/types/board";
-import type { Workflow } from "@/types/github/workflow";
 import type { WorkflowRun } from "@/types/github/workflow-run";
 
-const DISPATCH_RUN_COUNT: number = 5;
+const DISPATCH_RUN_COUNT = 5;
 
 export type AutomationPanelView =
   | { readonly status: "pending" }
@@ -30,17 +26,17 @@ function isDispatchRun(run: WorkflowRun): boolean {
 }
 
 export function useAutomationPanel(): AutomationPanelView {
-  const workflowQuery: UseQueryResult<Workflow, Error> = useGetDispatchWorkflow();
-  const boardQuery: UseQueryResult<Board, Error> = useGetBoard();
-  const changeAutomation: ChangeAutomation = useChangeAutomation();
-  const enabling: UseMutationResult<void, Error, void> = changeAutomation.enable;
-  const disabling: UseMutationResult<void, Error, void> = changeAutomation.disable;
+  const workflowQuery = useGetDispatchWorkflow();
+  const boardQuery = useGetBoard();
+  const changeAutomation = useChangeAutomation();
+  const enabling = changeAutomation.enable;
+  const disabling = changeAutomation.disable;
 
-  function enable(): void {
+  function enable() {
     enabling.mutate();
   }
 
-  function disable(onSettled: () => void): void {
+  function disable(onSettled: () => void) {
     disabling.mutate(undefined, { onSettled: onSettled });
   }
 

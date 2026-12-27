@@ -1,7 +1,5 @@
-import type { JSX } from "react";
-
-export function LogFactValue({ value }: { value: string }): JSX.Element {
-  const index: number = value.indexOf(" — ");
+export function LogFactValue({ value }: { value: string }) {
+  const index = value.indexOf(" — ");
   if (index === -1) {
     return <>{value}</>;
   }

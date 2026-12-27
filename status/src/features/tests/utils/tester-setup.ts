@@ -35,20 +35,20 @@ export interface SetupAdvice {
   readonly matchedFiles: readonly string[];
 }
 
-const SKIPPED_FOLDERS: readonly string[] = ["node_modules", ".venv", "venv", "dist", "build"];
-const NODE_FILES: readonly string[] = ["package.json", "package-lock.json", "npm-shrinkwrap.json"];
-const OTHER_NODE_TOOLS: readonly string[] = ["pnpm-lock.yaml", "pnpm-workspace.yaml", "yarn.lock", "bun.lock", "bun.lockb"];
-const PYTHON_FILES: readonly string[] = ["pyproject.toml", "requirements.txt", "setup.py"];
-const PYTEST_FILES: readonly string[] = ["pytest.ini", "conftest.py"];
-const PYTEST_SECTION: RegExp = /^\s*\[tool\.pytest/m;
-const PLAYWRIGHT_CONFIG: RegExp = /^playwright\.config\.[a-z]+$/;
-const UNITTEST_FOLDERS: readonly string[] = ["", "tests", "test"];
-const NEW_TEST_FOLDER: string = "tests";
-const NEW_TEST_PATHS: string = `${NEW_TEST_FOLDER}/*`;
-const NO_TESTS_NOTE: string = `테스트 파일을 찾지 못했어요. 테스터가 ${NEW_TEST_FOLDER} 폴더를 새로 만들어요.`;
-const NO_IGNORE_FILE_CAUTION: string = "이 저장소에 .gitignore 파일이 없어요. 설치한 파일(node_modules 폴더)이 코드에 섞여 올라가면 테스터가 멈춰요. node_modules 를 적은 .gitignore 파일이 먼저 있어야 해요.";
-const PLAYWRIGHT_RUN: string = "npx playwright install --with-deps chromium && npx playwright test";
-const PLAYWRIGHT_CAPTURES: string = "test-results";
+const SKIPPED_FOLDERS = ["node_modules", ".venv", "venv", "dist", "build"];
+const NODE_FILES = ["package.json", "package-lock.json", "npm-shrinkwrap.json"];
+const OTHER_NODE_TOOLS = ["pnpm-lock.yaml", "pnpm-workspace.yaml", "yarn.lock", "bun.lock", "bun.lockb"];
+const PYTHON_FILES = ["pyproject.toml", "requirements.txt", "setup.py"];
+const PYTEST_FILES = ["pytest.ini", "conftest.py"];
+const PYTEST_SECTION = /^\s*\[tool\.pytest/m;
+const PLAYWRIGHT_CONFIG = /^playwright\.config\.[a-z]+$/;
+const UNITTEST_FOLDERS = ["", "tests", "test"];
+const NEW_TEST_FOLDER = "tests";
+const NEW_TEST_PATHS = `${NEW_TEST_FOLDER}/*`;
+const NO_TESTS_NOTE = `테스트 파일을 찾지 못했어요. 테스터가 ${NEW_TEST_FOLDER} 폴더를 새로 만들어요.`;
+const NO_IGNORE_FILE_CAUTION = "이 저장소에 .gitignore 파일이 없어요. 설치한 파일(node_modules 폴더)이 코드에 섞여 올라가면 테스터가 멈춰요. node_modules 를 적은 .gitignore 파일이 먼저 있어야 해요.";
+const PLAYWRIGHT_RUN = "npx playwright install --with-deps chromium && npx playwright test";
+const PLAYWRIGHT_CAPTURES = "test-results";
 
 export function isSameSetting(name: keyof TesterValues, left: string, right: string): boolean {
   if (name === "CLAUDE_TEST_PATHS") {
@@ -91,32 +91,32 @@ interface RepoFacts extends PackageFacts {
 }
 
 function isInSkippedFolder(path: string): boolean {
-  return path.split("/").some((folder: string): boolean => SKIPPED_FOLDERS.includes(folder));
+  return path.split("/").some((folder) => SKIPPED_FOLDERS.includes(folder));
 }
 
 function readRepoFacts(survey: RepoSurvey | null): RepoFacts {
-  const paths: string[] = (survey?.paths ?? []).filter((path: string): boolean => !isInSkippedFolder(path));
-  const manifest: string = survey?.manifest ?? "";
-  const foundTestPaths: string = makeTestPaths(paths);
-  const testPaths: string = foundTestPaths || NEW_TEST_PATHS;
+  const paths = (survey?.paths ?? []).filter((path) => !isInSkippedFolder(path));
+  const manifest = survey?.manifest ?? "";
+  const foundTestPaths = makeTestPaths(paths);
+  const testPaths = foundTestPaths || NEW_TEST_PATHS;
   return {
     ...readPackageFacts(manifest),
     paths: paths,
     manifest: manifest,
     testPaths: testPaths,
     noTestsNotes: survey !== null && foundTestPaths === "" ? [NO_TESTS_NOTE] : [],
-    matchedFiles: paths.filter((path: string): boolean => isInTestPaths(path, testPaths)),
+    matchedFiles: paths.filter((path) => isInTestPaths(path, testPaths)),
   };
 }
 
 function getNpmInstall(paths: readonly string[]): string {
-  const hasLockFile: boolean = paths.includes("package-lock.json") || paths.includes("npm-shrinkwrap.json");
+  const hasLockFile = paths.includes("package-lock.json") || paths.includes("npm-shrinkwrap.json");
   // npm install 이 package-lock.json 을 새로 만들면 테스터가 멈춘다
   return hasLockFile ? "npm ci" : "npm install --no-package-lock";
 }
 
 function makeNodeOption(repo: RepoFacts): SetupOption {
-  const needsIgnoreFile: boolean = repo.hasDependencies && !repo.paths.includes(".gitignore");
+  const needsIgnoreFile = repo.hasDependencies && !repo.paths.includes(".gitignore");
   return {
     id: "node",
     label: "JavaScript/TypeScript — package.json 파일이 있는 프로젝트",
@@ -137,7 +137,7 @@ function makeScreenOption(repo: RepoFacts): SetupOption {
 }
 
 function makeNodeAndScreenOption(repo: RepoFacts): SetupOption {
-  const screen: SetupOption = makeScreenOption(repo);
+  const screen = makeScreenOption(repo);
   return {
     ...screen,
     id: "node-and-screen",
@@ -170,12 +170,12 @@ function makePytestOption(repo: RepoFacts): SetupOption {
 
 // unittest 는 __init__.py 가 없는 하위 폴더로 내려가지 않는다
 function findUnittestFolder(paths: readonly string[]): string | null {
-  const tests: string[] = paths.filter(isPythonTest);
+  const tests = paths.filter(isPythonTest);
   if (tests.length === 0) {
     return NEW_TEST_FOLDER;
   }
-  const folder: string = getFolder(tests[0]);
-  const isEveryTestFound: boolean = tests.every((path: string): boolean => getFolder(path) === folder && getFileName(path).startsWith("test_"));
+  const folder = getFolder(tests[0]);
+  const isEveryTestFound = tests.every((path) => getFolder(path) === folder && getFileName(path).startsWith("test_"));
   return UNITTEST_FOLDERS.includes(folder) && isEveryTestFound ? folder : null;
 }
 
@@ -189,7 +189,7 @@ function getUnittestFolderFlags(folder: string, paths: readonly string[]): strin
 
 // unittest 가 테스트를 다 찾지 못하면 0개를 돌리고 통과로 나온다
 function findUnittestOption(repo: RepoFacts): SetupOption | null {
-  const folder: string | null = findUnittestFolder(repo.paths);
+  const folder = findUnittestFolder(repo.paths);
   if (folder === null) {
     return null;
   }
@@ -207,7 +207,7 @@ function makeUnknownAdvice(repo: RepoFacts, reasons: readonly string[]): SetupAd
     project: null,
     evidence: [],
     notes: [...reasons, ...repo.noTestsNotes],
-    options: options.filter((option: SetupOption | null): option is SetupOption => option !== null),
+    options: options.filter((option) => option !== null),
     matchedFiles: repo.matchedFiles,
   };
 }
@@ -223,18 +223,18 @@ function pickNodeOptions(repo: RepoFacts, hasPlaywright: boolean): SetupOption[]
 }
 
 function makeNodeAdvice(repo: RepoFacts): SetupAdvice {
-  if (OTHER_NODE_TOOLS.some((name: string): boolean => repo.paths.includes(name))) {
+  if (OTHER_NODE_TOOLS.some((name) => repo.paths.includes(name))) {
     return makeUnknownAdvice(repo, ["npm 이 아닌 도구(pnpm, yarn 같은 것)를 쓰는 저장소라 자동으로 고르지 못했어요. 아래 칸에 직접 적어야 할 수 있어요."]);
   }
-  const playwrightConfig: string = repo.paths.find((path: string): boolean => PLAYWRIGHT_CONFIG.test(path)) ?? "";
-  const options: SetupOption[] = pickNodeOptions(repo, playwrightConfig !== "");
+  const playwrightConfig = repo.paths.find((path) => PLAYWRIGHT_CONFIG.test(path)) ?? "";
+  const options = pickNodeOptions(repo, playwrightConfig !== "");
   const scriptNotes: string[] = repo.hasTestScript ? [] : ["package.json 에 test 스크립트가 없어요. 테스트를 돌리는 방법이 아직 정해지지 않았다는 뜻이에요."];
   if (options.length === 0) {
     return makeUnknownAdvice(repo, scriptNotes);
   }
   return {
     project: "JavaScript(Node)",
-    evidence: [...NODE_FILES, playwrightConfig].filter((name: string): boolean => repo.paths.includes(name)),
+    evidence: [...NODE_FILES, playwrightConfig].filter((name) => repo.paths.includes(name)),
     notes: [...scriptNotes, ...repo.noTestsNotes],
     options: options,
     matchedFiles: repo.matchedFiles,
@@ -242,15 +242,15 @@ function makeNodeAdvice(repo: RepoFacts): SetupAdvice {
 }
 
 function makePythonAdvice(repo: RepoFacts): SetupAdvice {
-  const pytestFiles: string[] = [...new Set(repo.paths.map(getFileName).filter((name: string): boolean => PYTEST_FILES.includes(name)))];
-  const usesPytest: boolean = pytestFiles.length > 0 || PYTEST_SECTION.test(repo.manifest);
-  const option: SetupOption | null = usesPytest ? makePytestOption(repo) : findUnittestOption(repo);
+  const pytestFiles: string[] = [...new Set(repo.paths.map(getFileName).filter((name) => PYTEST_FILES.includes(name)))];
+  const usesPytest = pytestFiles.length > 0 || PYTEST_SECTION.test(repo.manifest);
+  const option = usesPytest ? makePytestOption(repo) : findUnittestOption(repo);
   if (option === null) {
     return makeUnknownAdvice(repo, ["파이썬 테스트가 여러 폴더에 있어서 자동으로 고르지 못했어요. 파이썬 기본 도구는 맨 위나 tests 폴더 바로 아래의 테스트만 찾아요."]);
   }
   return {
     project: "Python",
-    evidence: [...PYTHON_FILES.filter((name: string): boolean => repo.paths.includes(name)), ...pytestFiles],
+    evidence: [...PYTHON_FILES.filter((name) => repo.paths.includes(name)), ...pytestFiles],
     notes: repo.noTestsNotes,
     options: [option],
     matchedFiles: repo.matchedFiles,
@@ -259,11 +259,11 @@ function makePythonAdvice(repo: RepoFacts): SetupAdvice {
 
 // 저장소에서 읽은 글을 명령에 끼워 넣으면 남이 쓴 명령이 돌 수 있다
 export function makeSetupAdvice(survey: RepoSurvey | null): SetupAdvice {
-  const repo: RepoFacts = readRepoFacts(survey);
+  const repo = readRepoFacts(survey);
   if (repo.paths.includes("package.json")) {
     return makeNodeAdvice(repo);
   }
-  if (PYTHON_FILES.some((name: string): boolean => repo.paths.includes(name)) || repo.paths.some(isPythonTest)) {
+  if (PYTHON_FILES.some((name) => repo.paths.includes(name)) || repo.paths.some(isPythonTest)) {
     return makePythonAdvice(repo);
   }
   return makeUnknownAdvice(repo, []);

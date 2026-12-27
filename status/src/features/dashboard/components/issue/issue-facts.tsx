@@ -1,14 +1,11 @@
-import type { JSX } from "react";
-
 import { DueDate } from "@/components/ui/due-date";
 import { NoValue } from "@/components/ui/no-value";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 import type { IssueDetail } from "@/types/issue-detail";
-import type { Label } from "@/types/github/label";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
-export function IssueFacts({ detail, isPullRequestTab }: { readonly detail: IssueDetail; readonly isPullRequestTab: boolean }): JSX.Element {
-  const { issue, pullRequest, commits }: IssueDetail = detail;
+export function IssueFacts({ detail, isPullRequestTab }: { readonly detail: IssueDetail; readonly isPullRequestTab: boolean }) {
+  const { issue, pullRequest, commits } = detail;
   return (
     <aside className={styles.side}>
       <dl className={styles.facts}>
@@ -30,7 +27,7 @@ export function IssueFacts({ detail, isPullRequestTab }: { readonly detail: Issu
         <dd>
           {issue.labels.length === 0
             ? <NoValue />
-            : issue.labels.map((label: Label): JSX.Element => <span key={label.name} className={styles.label}>{label.name}</span>)}
+            : issue.labels.map((label) => <span key={label.name} className={styles.label}>{label.name}</span>)}
         </dd>
         <dt>커밋</dt>
         <dd>{commits.length}개</dd>

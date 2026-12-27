@@ -48,8 +48,8 @@ const LANGUAGE_BY_EXTENSION: Readonly<Record<string, CodeLanguage>> = {
 };
 
 export function findLanguage(path: string): CodeLanguage | null {
-  const name: string = path.slice(path.lastIndexOf("/") + 1);
-  const dot: number = name.lastIndexOf(".");
-  const extension: string = name.slice(dot + 1).toLowerCase();
+  const name = path.slice(path.lastIndexOf("/") + 1);
+  const dot = name.lastIndexOf(".");
+  const extension = name.slice(dot + 1).toLowerCase();
   return dot > 0 && Object.hasOwn(LANGUAGE_BY_EXTENSION, extension) ? LANGUAGE_BY_EXTENSION[extension] : null;
 }

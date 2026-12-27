@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { layoutGraph, pickFreeLabels, guessTextWidth } from "./graph-layout";
 
-const IDS: string[] = ["a", "b", "c", "d", "e", "f"];
+const IDS = ["a", "b", "c", "d", "e", "f"];
 const EDGES = [
   { source: "a", target: "b" },
   { source: "b", target: "c" },

@@ -1,5 +1,5 @@
-import type { JSX, ReactNode } from "react";
-import { type Params, useParams } from "react-router-dom";
+import type { ReactNode } from "react";
+import { useParams } from "react-router-dom";
 
 import { IssuePullRequest } from "@/features/dashboard/components/issue/issue-pull-request";
 import { UncheckedNotice } from "@/features/editor/components/unchecked-notice";
@@ -14,7 +14,7 @@ function renderImpact(pullRequestNumber: number, headSha: string, isOpen: boolea
   return <ImpactSection pr={pullRequestNumber} headSha={headSha} isOpen={isOpen} />;
 }
 
-export function IssuePullRequestRoute(): JSX.Element {
-  const params: Readonly<Params<string>> = useParams();
+export function IssuePullRequestRoute() {
+  const params = useParams();
   return <IssuePullRequest issueNumber={Number(params.issueNumber)} renderUncheckedNotice={renderUncheckedNotice} renderImpact={renderImpact} />;
 }

@@ -1,12 +1,9 @@
-import type { JSX } from "react";
-
 import { Count } from "@/features/impact/components/count";
-import type { ImpactFile } from "@/features/impact/types/impact-file";
 import type { ImpactGroup } from "@/features/impact/types/impact-group";
 import styles from "./impact-section.module.css";
 
-export function HopFiles({group, isOpen}: { group: ImpactGroup; isOpen: boolean }): JSX.Element {
-  const isCut: boolean = group.files.length < group.hop.files;
+export function HopFiles({group, isOpen}: { group: ImpactGroup; isOpen: boolean }) {
+  const isCut = group.files.length < group.hop.files;
   return (
     <details className={styles.fold} open={isOpen}>
       <summary>
@@ -17,7 +14,7 @@ export function HopFiles({group, isOpen}: { group: ImpactGroup; isOpen: boolean 
         ? <p className={styles.rest}>이 단계의 파일은 목록에 싣지 않았어요.</p>
         : (
           <ul className={styles.paths}>
-            {group.files.map((file: ImpactFile): JSX.Element => (
+            {group.files.map((file) => (
               <li key={file.path}>
                 <code>{file.path}</code>
                 {file.test ? <span className={styles.test}>테스트</span> : <></>}

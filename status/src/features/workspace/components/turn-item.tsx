@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { MarkdownView } from "@/components/ui/markdown";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getRunUrl } from "@/config/dashboard";
@@ -34,10 +32,10 @@ interface TurnItemProps {
 
 const STOPPED_VIEW: StateView = { tone: StatusTone.FAILED, label: "멈춤" };
 
-export function TurnItem({turn, workspaceName, threadId, isStopped}: TurnItemProps): JSX.Element {
-  const view: StateView = isStopped ? STOPPED_VIEW : STATE_VIEW[turn.state];
-  const isRunning: boolean = turn.state === TurnState.RUNNING && !isStopped;
-  const liveLogUrl: string | undefined = useGetJobUrl(isRunning ? turn.run : null);
+export function TurnItem({turn, workspaceName, threadId, isStopped}: TurnItemProps) {
+  const view = isStopped ? STOPPED_VIEW : STATE_VIEW[turn.state];
+  const isRunning = turn.state === TurnState.RUNNING && !isStopped;
+  const liveLogUrl = useGetJobUrl(isRunning ? turn.run : null);
   return (
     <li className={styles.turn}>
       <div className={styles.prompt}>

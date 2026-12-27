@@ -3,12 +3,12 @@ export interface MarkdownParts {
   readonly body: string;
 }
 
-const FRONTMATTER: RegExp = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
-const PROPERTY_LINE: RegExp = /^([A-Za-z0-9_-]+):\s*(.*)$/;
-const BLOCK_MARK: RegExp = /^[>|][-+]?$/;
+const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+const PROPERTY_LINE = /^([A-Za-z0-9_-]+):\s*(.*)$/;
+const BLOCK_MARK = /^[>|][-+]?$/;
 
 function readPropertyValue(raw: string): string {
-  const trimmed: string = raw.trim();
+  const trimmed = raw.trim();
   if (BLOCK_MARK.test(trimmed)) {
     return "";
   }
@@ -16,17 +16,17 @@ function readPropertyValue(raw: string): string {
 }
 
 export function splitFrontmatter(text: string): MarkdownParts {
-  const match: RegExpExecArray | null = FRONTMATTER.exec(text);
+  const match = FRONTMATTER.exec(text);
   if (match === null) {
     return { properties: [], body: text };
   }
   const properties: [string, string][] = [];
   for (const line of match[1].split(/\r?\n/)) {
-    const pair: RegExpExecArray | null = PROPERTY_LINE.exec(line);
+    const pair = PROPERTY_LINE.exec(line);
     if (pair !== null) {
       properties.push([pair[1], readPropertyValue(pair[2])]);
     } else if (properties.length > 0 && line.trim() !== "") {
-      const last: [string, string] = properties[properties.length - 1];
+      const last = properties[properties.length - 1];
       last[1] = `${last[1]} ${line.trim().replace(/^-\s+/, "")}`.trim();
     }
   }

@@ -1,10 +1,10 @@
-import type { JSX, MouseEvent } from "react";
+import type { MouseEvent } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
 import { PropertyValueView } from "@/features/brain/components/property-value-view";
-import { type NoteBodyView, useNoteView } from "@/features/brain/hooks/use-note-view";
+import { useNoteView } from "@/features/brain/hooks/use-note-view";
 import type { BrainNote } from "@/features/brain/types/brain-note";
 import type { PropertyValue } from "@/features/brain/types/property-value";
 import { getNoteName } from "@/features/brain/utils/note";
@@ -22,12 +22,12 @@ interface NoteViewProps {
 
 const HTML_CLASSES: NoteHtmlClasses = { wikilink: styles.wikilink, ghost: styles.ghost, callout: styles.callout, calloutTitle: styles.calloutTitle };
 
-function NoteProperties({properties}: { properties: readonly [string, PropertyValue][] }): JSX.Element {
+function NoteProperties({properties}: { properties: readonly [string, PropertyValue][] }) {
   return (
     <section className={styles.properties} aria-label="속성">
       <h4>속성</h4>
       <dl>
-        {properties.map(([name, value]: [string, PropertyValue]): JSX.Element => (
+        {properties.map(([name, value]) => (
           <div key={name} className={styles.property}>
             <dt>{name}</dt>
             <dd><PropertyValueView name={name} value={value} /></dd>
@@ -38,7 +38,7 @@ function NoteProperties({properties}: { properties: readonly [string, PropertyVa
   );
 }
 
-function NoteFooter({wordCount, backlinks, onOpen}: { wordCount: number; backlinks: readonly BrainNote[]; onOpen: (path: string) => void }): JSX.Element {
+function NoteFooter({wordCount, backlinks, onOpen}: { wordCount: number; backlinks: readonly BrainNote[]; onOpen: (path: string) => void }) {
   return (
     <footer className={styles.footer}>
       <div className={styles.footerHead}>
@@ -49,9 +49,9 @@ function NoteFooter({wordCount, backlinks, onOpen}: { wordCount: number; backlin
         ? <></>
         : (
           <ul className={styles.backlinks} aria-label="이 노트를 링크한 노트">
-            {backlinks.map((backlink: BrainNote): JSX.Element => (
+            {backlinks.map((backlink) => (
               <li key={backlink.path}>
-                <Button onClick={(): void => onOpen(backlink.path)}>{backlink.name}</Button>
+                <Button onClick={() => onOpen(backlink.path)}>{backlink.name}</Button>
               </li>
             ))}
           </ul>
@@ -60,13 +60,13 @@ function NoteFooter({wordCount, backlinks, onOpen}: { wordCount: number; backlin
   );
 }
 
-export function NoteView({branch, path, note, backlinks, findNotePath, onOpen}: NoteViewProps): JSX.Element {
-  const body: NoteBodyView = useNoteView(branch, path);
-  const properties: [string, PropertyValue][] = Object.entries(note?.properties ?? {});
-  const name: string = getNoteName(path);
+export function NoteView({branch, path, note, backlinks, findNotePath, onOpen}: NoteViewProps) {
+  const body = useNoteView(branch, path);
+  const properties = Object.entries(note?.properties ?? {});
+  const name = getNoteName(path);
 
-  function openLink(event: MouseEvent<HTMLElement>): void {
-    const link: HTMLElement | null = (event.target as HTMLElement).closest("a[data-note]");
+  function openLink(event: MouseEvent<HTMLElement>) {
+    const link = (event.target as HTMLElement).closest<HTMLElement>("a[data-note]");
     if (link?.dataset.note !== undefined) {
       event.preventDefault();
       onOpen(link.dataset.note);

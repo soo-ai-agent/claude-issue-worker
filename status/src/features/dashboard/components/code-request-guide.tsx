@@ -1,10 +1,9 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { NEW_ISSUE_PATH } from "@/config/paths";
 import type { Issue } from "@/types/github/issue";
 
-export function CodeRequestGuide({ issue }: { readonly issue: Issue }): JSX.Element {
+export function CodeRequestGuide({ issue }: { readonly issue: Issue }) {
   if (issue.state !== "open") {
     return (
       <>

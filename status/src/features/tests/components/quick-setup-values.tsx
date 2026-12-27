@@ -1,12 +1,10 @@
-import type { JSX } from "react";
-
 import { getSettingHint } from "@/features/tests/utils/quick-setup";
-import { type SetupOption, TESTER_SETTINGS, type TesterSetting, type TesterValues, isSameSetting } from "@/features/tests/utils/tester-setup";
+import { type SetupOption, TESTER_SETTINGS, type TesterValues, isSameSetting } from "@/features/tests/utils/tester-setup";
 import styles from "./quick-setup.module.css";
 
-const SHOWN_MATCHES: number = 3;
+const SHOWN_MATCHES = 3;
 
-function makeMatchedFilesNote(files: readonly string[]): JSX.Element {
+function makeMatchedFilesNote(files: readonly string[]) {
   return (
     <span className={styles.hint}>
       {files.length === 0 ? "지금은 여기에 맞는 파일이 없어요" : `지금 여기에 맞는 파일 ${files.length}개: `}
@@ -16,7 +14,7 @@ function makeMatchedFilesNote(files: readonly string[]): JSX.Element {
   );
 }
 
-function makeSavedValueNote(name: keyof TesterValues, next: string, saved: string): JSX.Element | null {
+function makeSavedValueNote(name: keyof TesterValues, next: string, saved: string) {
   if (saved === "") {
     return null;
   }
@@ -32,11 +30,11 @@ interface QuickSetupValuesProps {
   readonly savedValues: Readonly<Record<string, string>>;
 }
 
-export function QuickSetupValues({ option, matchedFiles, savedValues }: QuickSetupValuesProps): JSX.Element {
+export function QuickSetupValues({ option, matchedFiles, savedValues }: QuickSetupValuesProps) {
   return (
     <dl className={styles.values}>
-      {TESTER_SETTINGS.map(({ name, label }: TesterSetting): JSX.Element | null => {
-        const next: string | undefined = option.values[name];
+      {TESTER_SETTINGS.map(({ name, label }) => {
+        const next = option.values[name];
         if (next === undefined) {
           return null;
         }

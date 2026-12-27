@@ -1,4 +1,4 @@
-import { type JSX, type RefObject, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { RunChecks } from "@/features/editor/components/run-checks";
@@ -14,10 +14,10 @@ interface UncheckedNoticeProps {
   readonly onDismiss?: () => void;
 }
 
-export function UncheckedNotice({detail, sha, isMine, focusOnShow = false, onDismiss}: UncheckedNoticeProps): JSX.Element {
-  const sectionRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
-  const focusOnShowRef: RefObject<boolean> = useRef<boolean>(focusOnShow);
-  useEffect((): void => {
+export function UncheckedNotice({detail, sha, isMine, focusOnShow = false, onDismiss}: UncheckedNoticeProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const focusOnShowRef = useRef(focusOnShow);
+  useEffect(() => {
     if (focusOnShowRef.current) {
       sectionRef.current?.focus();
     }

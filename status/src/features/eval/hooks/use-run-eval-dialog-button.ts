@@ -1,10 +1,8 @@
-import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useGetSettings } from "@/features/eval/hooks/use-get-settings";
 import { useRunEval } from "@/features/eval/hooks/use-run-eval";
 import { getEvalWorkflow } from "@/features/eval/utils/workflow";
-import type { SettingsFile } from "@/lib/github/settings";
 
 export interface RunEvalDialogButtonView {
   readonly isOpen: boolean;
@@ -18,20 +16,20 @@ export interface RunEvalDialogButtonView {
 }
 
 export function useRunEvalDialogButton(): RunEvalDialogButtonView {
-  const [isOpen, setIsOpen] = useState<boolean>(false);
-  const runEval: UseMutationResult<void, Error, string> = useRunEval();
-  const settingsQuery: UseQueryResult<SettingsFile, Error> = useGetSettings();
-  const workflow: string = getEvalWorkflow(settingsQuery.data?.values ?? {});
+  const [isOpen, setIsOpen] = useState(false);
+  const runEval = useRunEval();
+  const settingsQuery = useGetSettings();
+  const workflow = getEvalWorkflow(settingsQuery.data?.values ?? {});
 
-  function open(): void {
+  function open() {
     setIsOpen(true);
   }
 
-  function close(): void {
+  function close() {
     setIsOpen(false);
   }
 
-  function confirm(): void {
+  function confirm() {
     runEval.mutate(workflow, { onSuccess: close });
   }
 

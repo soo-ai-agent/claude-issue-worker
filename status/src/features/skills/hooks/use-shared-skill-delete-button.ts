@@ -1,5 +1,5 @@
 import type { SharedSkill } from "@/features/skills/types/shared-skill";
-import { type ChangeSharedSkill, useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
+import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
 import type { SkillPullState } from "@/features/skills/types/skill-pull-state";
 import { findRolesUsingSkill } from "@/features/skills/utils/shared-skills";
 import { makeDeleteChange } from "@/features/skills/utils/skill-settings";
@@ -11,9 +11,9 @@ export interface SharedSkillDeleteButtonView {
 }
 
 export function useSharedSkillDeleteButton(repo: string, skill: SharedSkill, values: Readonly<Record<string, string>>): SharedSkillDeleteButtonView {
-  const changing: ChangeSharedSkill = useChangeSharedSkill();
+  const changing = useChangeSharedSkill();
 
-  function remove(onSettled: () => void): void {
+  function remove(onSettled: () => void) {
     changing.openPull(makeDeleteChange(repo, skill), onSettled);
   }
 

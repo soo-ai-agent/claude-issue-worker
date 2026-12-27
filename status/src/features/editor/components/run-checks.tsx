@@ -1,6 +1,3 @@
-import type { UseMutationResult } from "@tanstack/react-query";
-import type { JSX } from "react";
-
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { REPOSITORY } from "@/config/dashboard";
@@ -9,15 +6,15 @@ import { useStartTest } from "@/features/editor/hooks/use-start-test";
 import { isNotFound } from "@/lib/error-message";
 import styles from "./run-checks.module.css";
 
-export function RunChecks({pr, label}: { pr: number; label: string }): JSX.Element {
-  const start: UseMutationResult<void, Error, number> = useStartTest();
-  const hasNoTester: boolean = isNotFound(start.error);
+export function RunChecks({pr, label}: { pr: number; label: string }) {
+  const start = useStartTest();
+  const hasNoTester = isNotFound(start.error);
   return (
     <div className={styles.run}>
       <p className={styles.before}>
         테스터가 이 PR 에 테스트를 더해 돌리고, 통과하면 리뷰로 넘어가요. 자동 병합을 켜 두었다면 병합까지 될 수 있어요.
       </p>
-      <Button disabled={start.isPending || start.isSuccess} onClick={(): void => start.mutate(pr)}>
+      <Button disabled={start.isPending || start.isSuccess} onClick={() => start.mutate(pr)}>
         {start.isPending ? "띄우는 중…" : label}
       </Button>
       {start.isSuccess

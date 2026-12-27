@@ -1,15 +1,15 @@
-import { type ChangeEvent, type JSX, type KeyboardEvent, useId } from "react";
+import { type KeyboardEvent, useId } from "react";
 
 import { Button } from "@/components/ui/button";
 import { VersionRadio } from "@/features/skills/components/version-radio";
 import { VersionRadioGroup } from "@/features/skills/components/version-radio-group";
-import { useVersionPicker, type VersionOption, type VersionOptionGroup, type VersionPickerView } from "@/features/skills/hooks/use-version-picker";
+import { useVersionPicker } from "@/features/skills/hooks/use-version-picker";
 import { VersionKind } from "@/features/skills/types/version-kind";
 import styles from "./source-picker.module.css";
 
-const FOLLOW_HINT: string = "스킬 저장소가 바뀌면 다음 실행부터 따라가요.";
-const PIN_HINT: string = "이 시점으로 고정해요. 스킬 저장소가 바뀌어도 따라가지 않아요.";
-const CUSTOM_HINT: string = "브랜치 이름이면 바뀔 때마다 따라가고, 이름 붙인 시점(태그)이나 커밋 번호면 고정돼요.";
+const FOLLOW_HINT = "스킬 저장소가 바뀌면 다음 실행부터 따라가요.";
+const PIN_HINT = "이 시점으로 고정해요. 스킬 저장소가 바뀌어도 따라가지 않아요.";
+const CUSTOM_HINT = "브랜치 이름이면 바뀔 때마다 따라가고, 이름 붙인 시점(태그)이나 커밋 번호면 고정돼요.";
 const GROUP_TITLES: Readonly<Record<VersionKind.BRANCH | VersionKind.TAG, string>> = {
   [VersionKind.BRANCH]: `따라가는 브랜치. ${FOLLOW_HINT}`,
   [VersionKind.TAG]: `이름 붙인 시점(태그). ${PIN_HINT}`,
@@ -36,11 +36,11 @@ interface VersionPickerProps {
   readonly onChange: (value: string) => void;
 }
 
-export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: VersionPickerProps): JSX.Element {
-  const radioName: string = useId();
-  const picker: VersionPickerView = useVersionPicker(repo, defaultBranch, saved, value, onChange);
+export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: VersionPickerProps) {
+  const radioName = useId();
+  const picker = useVersionPicker(repo, defaultBranch, saved, value, onChange);
 
-  function applyOnEnter(event: KeyboardEvent<HTMLInputElement>): void {
+  function applyOnEnter(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Enter") {
       event.preventDefault();
       picker.applyTyped();
@@ -50,7 +50,7 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
   return (
     <fieldset className={styles.versions}>
       <legend>어느 버전을 쓸까요?</legend>
-      {picker.mainOptions.map((option: VersionOption): JSX.Element => (
+      {picker.mainOptions.map((option) => (
         <VersionRadio
           key={`${option.choice.kind}:${option.choice.value}`}
           choice={option.choice}
@@ -67,7 +67,7 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
       </p>
       <details className={styles.more} open={picker.isOtherChecked}>
         <summary>다른 버전 고르기{picker.otherCount === 0 ? null : <> (<span className="data">{picker.otherCount}개</span>)</>}</summary>
-        {picker.otherGroups.map((group: VersionOptionGroup): JSX.Element => (
+        {picker.otherGroups.map((group) => (
           <VersionRadioGroup key={group.kind} group={group} title={GROUP_TITLES[group.kind]} radioName={radioName} saved={saved} onPick={onChange} />
         ))}
         {picker.unusableCount === 0
@@ -78,7 +78,7 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
             이름이나 커밋 번호(40자)를 알고 있어요
             <input
               value={picker.typed}
-              onChange={(event: ChangeEvent<HTMLInputElement>): void => picker.changeTyped(event.target.value)}
+              onChange={(event) => picker.changeTyped(event.target.value)}
               onKeyDown={applyOnEnter}
             />
           </label>

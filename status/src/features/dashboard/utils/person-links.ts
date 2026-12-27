@@ -4,11 +4,11 @@ import { PERSON_ACTION_TEXT, PersonAction, findPersonActionPath } from "@/featur
 import type { Comment } from "@/types/github/comment";
 
 function makeReasonLinks(path: string, issueNumber: number, reasonComment: Comment | null | undefined): PersonLink[] {
-  const isListScreen: boolean = reasonComment === undefined;
+  const isListScreen = reasonComment === undefined;
   if (isListScreen) {
     return [{ label: PERSON_ACTION_TEXT[PersonAction.REASON], path: path, state: null }];
   }
-  const hasNoReason: boolean = reasonComment === null;
+  const hasNoReason = reasonComment === null;
   if (hasNoReason) {
     return [{ label: "역할별 기록 보기", path: getIssuePath(issueNumber, "relay"), state: null }];
   }
@@ -16,8 +16,8 @@ function makeReasonLinks(path: string, issueNumber: number, reasonComment: Comme
 }
 
 export function makePersonLinks(actions: readonly PersonAction[], issueNumber: number, reasonComment: Comment | null | undefined): PersonLink[] {
-  return actions.flatMap((action: PersonAction): PersonLink[] => {
-    const path: string | null = findPersonActionPath(action, issueNumber);
+  return actions.flatMap((action): PersonLink[] => {
+    const path = findPersonActionPath(action, issueNumber);
     if (path === null) {
       return [];
     }

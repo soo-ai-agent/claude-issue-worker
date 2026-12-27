@@ -1,25 +1,23 @@
-import { type CSSProperties, type JSX, type RefObject, useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ActorLegend } from "@/features/dashboard/components/timeline/actor-legend";
 import { TimelineLaneRow } from "@/features/dashboard/components/timeline/timeline-lane-row";
-import { COLUMN_WIDTH_PX, type TimelineChartView, useTimelineChart } from "@/features/dashboard/hooks/use-timeline-chart";
+import { COLUMN_WIDTH_PX, useTimelineChart } from "@/features/dashboard/hooks/use-timeline-chart";
 import type { IssueCard } from "@/features/dashboard/types/issue-card";
-import type { TimelineColumn } from "@/features/dashboard/types/timeline-column";
 import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
 import { TimeUnit } from "@/features/dashboard/types/time-unit";
-import type { TimelineLaneView } from "@/features/dashboard/types/timeline-lane-view";
 import styles from "./timeline-list.module.css";
 
-const LAST_EVENT_SCREEN_RATIO: number = 0.75;
+const LAST_EVENT_SCREEN_RATIO = 0.75;
 
-export function TimelineChart({ events, cards }: { readonly events: readonly TimelineEvent[]; readonly cards: readonly IssueCard[] }): JSX.Element {
-  const view: TimelineChartView = useTimelineChart(events, cards);
-  const scrollRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
-  const columnCount: number = view.columns.length;
+export function TimelineChart({ events, cards }: { readonly events: readonly TimelineEvent[]; readonly cards: readonly IssueCard[] }) {
+  const view = useTimelineChart(events, cards);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const columnCount = view.columns.length;
 
-  useEffect((): void => {
-    const scroller: HTMLDivElement | null = scrollRef.current;
+  useEffect(() => {
+    const scroller = scrollRef.current;
     if (scroller !== null) {
       scroller.scrollLeft = Math.max(0, view.lastEventRatio * scroller.scrollWidth - scroller.clientWidth * LAST_EVENT_SCREEN_RATIO);
     }
@@ -31,8 +29,8 @@ export function TimelineChart({ events, cards }: { readonly events: readonly Tim
       <div className={styles.toolbar}>
         <ActorLegend />
         <div className={styles.units} role="group" aria-label="시간 단위">
-          {Object.values(TimeUnit).map((option: TimeUnit): JSX.Element => (
-            <Button key={option} className={styles.unitButton} aria-pressed={view.unit === option} onClick={(): void => view.changeUnit(option)}>
+          {Object.values(TimeUnit).map((option) => (
+            <Button key={option} className={styles.unitButton} aria-pressed={view.unit === option} onClick={() => view.changeUnit(option)}>
               {option}
             </Button>
           ))}
@@ -43,12 +41,12 @@ export function TimelineChart({ events, cards }: { readonly events: readonly Tim
           <div className={styles.header}>
             <span className={styles.headerLabel}>이슈·PR</span>
             <div className={styles.axis}>
-              {view.columns.map((column: TimelineColumn): JSX.Element => (
+              {view.columns.map((column) => (
                 <span key={column.start} className={styles.tick} style={{ left: column.leftPercent }}>{column.text}</span>
               ))}
             </div>
           </div>
-          {view.lanes.map((lane: TimelineLaneView): JSX.Element => <TimelineLaneRow key={lane.lane.key} view={lane} nowLeft={view.nowLeft} />)}
+          {view.lanes.map((lane) => <TimelineLaneRow key={lane.lane.key} view={lane} nowLeft={view.nowLeft} />)}
         </div>
       </div>
     </div>

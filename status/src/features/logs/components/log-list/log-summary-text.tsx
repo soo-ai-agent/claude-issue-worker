@@ -1,7 +1,5 @@
-import type { JSX } from "react";
-
 import { NoValue } from "@/components/ui/no-value";
-import type { RowSummary, RowSummaryState } from "@/features/logs/types/row-summary";
+import type { RowSummaryState } from "@/features/logs/types/row-summary";
 import own from "@/features/logs/components/logs.module.css";
 import list from "./log-list.module.css";
 
@@ -10,7 +8,7 @@ interface LogSummaryTextProps {
   readonly withHandoff: boolean;
 }
 
-export function LogSummaryText({ state, withHandoff }: LogSummaryTextProps): JSX.Element {
+export function LogSummaryText({ state, withHandoff }: LogSummaryTextProps) {
   if (state.status === "unread") {
     return <span className={own.hint}>안 읽음</span>;
   }
@@ -20,7 +18,7 @@ export function LogSummaryText({ state, withHandoff }: LogSummaryTextProps): JSX
   if (state.status === "error") {
     return <NoValue />;
   }
-  const { doneText, handoff, fromLog }: RowSummary = state.summary;
+  const { doneText, handoff, fromLog } = state.summary;
   if (doneText !== "") {
     return (
       <span className={list.did}>

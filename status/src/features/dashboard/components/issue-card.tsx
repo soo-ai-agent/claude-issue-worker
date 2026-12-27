@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { getIssuePath } from "@/config/paths";
@@ -13,8 +12,8 @@ const FLAG_TEXT: Partial<Record<Progress, string>> = {
   [Progress.LIMITED]: "한도로 쉼",
 };
 
-export function IssueCard({ card }: { card: IssueCardData }): JSX.Element {
-  const flag: string | undefined = FLAG_TEXT[card.state.progress];
+export function IssueCard({ card }: { card: IssueCardData }) {
+  const flag = FLAG_TEXT[card.state.progress];
   return (
     <Link className={styles.card} to={getIssuePath(card.issue.number, "overview")} data-progress={card.state.progress}>
       <span className={styles.number}>

@@ -1,4 +1,3 @@
-import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -12,14 +11,13 @@ import { NoTester } from "@/features/tests/components/no-tester";
 import { RunningTest } from "@/features/tests/components/running-test";
 import { StartTestForm } from "@/features/tests/components/start-test-form";
 import { TestsHeadline } from "@/features/tests/components/tests-headline";
-import { type TestsOverviewView, useTestsOverview } from "@/features/tests/hooks/use-tests-overview";
-import type { TestRow } from "@/features/tests/types/test-row";
+import { useTestsOverview } from "@/features/tests/hooks/use-tests-overview";
 import { TestVerdict } from "@/features/tests/types/test-verdict";
 import { VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import styles from "./tests.module.css";
 
-export function TestsOverview(): JSX.Element {
-  const overview: TestsOverviewView = useTestsOverview();
+export function TestsOverview() {
+  const overview = useTestsOverview();
   if (overview.status === "pending") {
     return <QueryLoading />;
   }
@@ -40,7 +38,7 @@ export function TestsOverview(): JSX.Element {
         actions={<Link to={`${TESTS_PATH}/runs`}>실행 기록 보기</Link>}
       >
         <div className={styles.stats}>
-          {Object.values(TestVerdict).map((verdict: TestVerdict): JSX.Element => (
+          {Object.values(TestVerdict).map((verdict) => (
             <div key={verdict} className={styles.stat} data-tone={VERDICT_TONE[verdict]}>
               <span>{VERDICT_TEXT[verdict]}</span>
               <strong>{overview.summary.counts[verdict]}</strong>
@@ -58,7 +56,7 @@ export function TestsOverview(): JSX.Element {
       <Section title="지금 도는 테스트">
         {overview.summary.running.length === 0
           ? <EmptyState compact title="지금 도는 테스트가 없어요." />
-          : <ul className={styles.list}>{overview.summary.running.map((row: TestRow): JSX.Element => <RunningTest key={row.run.id} row={row} now={overview.now} />)}</ul>}
+          : <ul className={styles.list}>{overview.summary.running.map((row) => <RunningTest key={row.run.id} row={row} now={overview.now} />)}</ul>}
       </Section>
 
       <Section

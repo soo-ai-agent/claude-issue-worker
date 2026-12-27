@@ -1,5 +1,3 @@
-import type { JSX } from "react";
-
 import { RateBarRow } from "@/features/eval/components/rate-bar-row";
 import type { MetricUnit } from "@/features/eval/types/metric-unit";
 import type { RateRow } from "@/features/eval/types/rate-row";
@@ -12,7 +10,7 @@ interface RateBarsProps {
   readonly isCodeName?: boolean;
 }
 
-export function RateBars({ rows, getLabel, unit, isCodeName = false }: RateBarsProps): JSX.Element {
+export function RateBars({ rows, getLabel, unit, isCodeName = false }: RateBarsProps) {
   return (
     <div>
       <ul className={styles.legend} aria-hidden="true">
@@ -20,7 +18,7 @@ export function RateBars({ rows, getLabel, unit, isCodeName = false }: RateBarsP
         <li><span className={styles.keyBefore} />기준</li>
       </ul>
       <ul className={styles.rows}>
-        {rows.map((row: RateRow): JSX.Element => <RateBarRow key={row.name} row={row} label={getLabel(row.name)} unit={unit} isCodeName={isCodeName} />)}
+        {rows.map((row) => <RateBarRow key={row.name} row={row} label={getLabel(row.name)} unit={unit} isCodeName={isCodeName} />)}
       </ul>
     </div>
   );

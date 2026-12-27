@@ -12,20 +12,20 @@ export interface IssueDraftView {
 }
 
 export function useIssueDraft(): IssueDraftView {
-  const [searchParams, setSearchParams]: ReturnType<typeof useSearchParams> = useSearchParams();
-  const [newThreadId, setNewThreadId] = useState<string>((): string => makeDraftThreadId(Date.now()));
-  const urlThreadId: string | null = readDraftThreadId(searchParams.get("thread"));
-  const threadId: string = urlThreadId ?? newThreadId;
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [newThreadId, setNewThreadId] = useState<string>(() => makeDraftThreadId(Date.now()));
+  const urlThreadId = readDraftThreadId(searchParams.get("thread"));
+  const threadId = urlThreadId ?? newThreadId;
 
-  function saveThreadToUrl(): void {
+  function saveThreadToUrl() {
     setSearchParams({ thread: threadId }, { replace: true });
   }
 
-  function openThread(id: string): void {
+  function openThread(id: string) {
     setSearchParams({ thread: id });
   }
 
-  function startThread(): void {
+  function startThread() {
     setNewThreadId(makeDraftThreadId(Date.now()));
     setSearchParams({});
   }

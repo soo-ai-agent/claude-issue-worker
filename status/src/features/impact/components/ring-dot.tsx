@@ -1,11 +1,9 @@
-import type { JSX } from "react";
-
 import { RingShape } from "@/features/impact/components/ring-shape";
 import type { RingDot } from "@/features/impact/types/ring-dot";
 import { getFileName, makeDotTitle } from "@/features/impact/utils/ring-view";
 import styles from "./file-impact.module.css";
 
-const DOT_RADIUS: number = 6;
+const DOT_RADIUS = 6;
 
 interface RingDotMarkProps {
   readonly dot: RingDot;
@@ -13,8 +11,8 @@ interface RingDotMarkProps {
   readonly href: string | null;
 }
 
-export function RingDotMark({dot, hasLabel, href}: RingDotMarkProps): JSX.Element {
-  const mark: JSX.Element = (
+export function RingDotMark({dot, hasLabel, href}: RingDotMarkProps) {
+  const mark = (
     <>
       <title>{makeDotTitle(dot)}</title>
       <circle className={styles.hit} cx={dot.x} cy={dot.y} r={DOT_RADIUS + 6} />
