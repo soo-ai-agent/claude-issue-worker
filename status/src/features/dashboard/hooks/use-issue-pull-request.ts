@@ -1,4 +1,5 @@
-import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
+import { issueDetailOptions } from "@/lib/github/issue";
+import { useQuery } from "@tanstack/react-query";
 import { findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
 import { getPullRequestPhase } from "@/features/dashboard/utils/pull-request-phase";
 import { PullRequestPhase } from "@/features/dashboard/types";
@@ -22,7 +23,7 @@ export type IssuePullRequestView =
     };
 
 export function useIssuePullRequest(issueNumber: number): IssuePullRequestView {
-  const detailQuery = useGetIssueDetail(issueNumber);
+  const detailQuery = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }

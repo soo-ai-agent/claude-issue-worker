@@ -1,4 +1,5 @@
-import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
+import { boardOptions } from "@/lib/github/board";
+import { useQuery } from "@tanstack/react-query";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { type NowLine, makeNowLines } from "@/features/dashboard/utils/now";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
@@ -19,7 +20,7 @@ function getSentenceByIssue(personGuides: Map<number, PersonGuideWithReason>): M
 }
 
 export function useNowBar(): NowBarView {
-  const boardQuery = useGetBoard();
+  const boardQuery = useQuery(boardOptions());
   const personGuides = usePersonGuides();
   if (!boardQuery.isSuccess) {
     return { lines: [], moreCount: 0 };

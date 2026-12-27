@@ -1,6 +1,7 @@
+import { logFilesOptions } from "@/lib/github/logs";
+import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 
-import { useGetLogs } from "@/features/logs/hooks/use-get-logs";
 import { parseRunKey } from "@/features/logs/utils/logs";
 import { LogViewKind } from "@/features/logs/types";
 import type { LogFile } from "@/types/shared";
@@ -12,7 +13,7 @@ export type LogViewerView =
 
 export function useLogViewer(role: string, runKey: string): LogViewerView {
   const [searchParams] = useSearchParams();
-  const logsQuery = useGetLogs();
+  const logsQuery = useQuery(logFilesOptions());
 
   if (logsQuery.isPending) {
     return { status: "pending" };

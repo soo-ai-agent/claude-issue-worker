@@ -1,4 +1,5 @@
-import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
+import { issueDetailOptions } from "@/lib/github/issue";
+import { useQuery } from "@tanstack/react-query";
 import { RESULT_START, findPersonGuide } from "@/features/dashboard/utils/person";
 import { getDetailStage, findUnfinishedRun } from "@/features/dashboard/utils/stage";
 import {
@@ -51,7 +52,7 @@ function findOpenStop(
 }
 
 export function useIssueOverview(issueNumber: number): IssueOverviewView {
-  const detailQuery = useGetIssueDetail(issueNumber);
+  const detailQuery = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }

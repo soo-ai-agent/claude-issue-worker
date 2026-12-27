@@ -1,11 +1,12 @@
-import { useGetSettings } from "@/features/settings/hooks/use-get-settings";
+import { settingsFileOptions } from "@/lib/github/settings";
+import { useQuery } from "@tanstack/react-query";
 export type SettingsFormView =
   | { status: "pending" }
   | { status: "error"; error: Error }
   | { status: "success"; values: Record<string, string> };
 
 export function useSettingsForm(): SettingsFormView {
-  const settingsQuery = useGetSettings();
+  const settingsQuery = useQuery(settingsFileOptions());
   if (settingsQuery.isPending) {
     return { status: "pending" };
   }

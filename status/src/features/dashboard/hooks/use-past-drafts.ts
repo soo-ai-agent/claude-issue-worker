@@ -1,5 +1,6 @@
+import { workspaceRunsOptions } from "@/lib/github/workspace";
+import { useQuery } from "@tanstack/react-query";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
-import { useGetWorkspaceRuns } from "@/features/dashboard/hooks/use-get-workspace-runs";
 import {
   DraftFilter,
   type DraftSummary,
@@ -16,7 +17,7 @@ export interface PastDraftsView {
 
 export function usePastDrafts(currentThreadId: string): PastDraftsView {
   const threadsQuery = useGetDraftThreads();
-  const runsQuery = useGetWorkspaceRuns();
+  const runsQuery = useQuery(workspaceRunsOptions());
   const allDrafts = makeDraftSummaries(threadsQuery.data ?? [], runsQuery.data ?? [], Date.now());
   const drafts = filterDrafts(allDrafts, DraftFilter.OPEN).filter(
     (summary) => summary.id !== currentThreadId,

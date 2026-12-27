@@ -1,4 +1,5 @@
-import { useGetChecks } from "@/features/dashboard/hooks/use-get-checks";
+import { checksOptions } from "@/features/dashboard/api/pull-request";
+import { useQuery } from "@tanstack/react-query";
 import type { CheckRun } from "@/types/github";
 import { type RunStatus, getRunStatus } from "@/utils/run-status";
 
@@ -13,7 +14,7 @@ export type CheckTableView =
   | { status: "success"; rows: CheckRow[] };
 
 export function useCheckTable(sha: string): CheckTableView {
-  const checksQuery = useGetChecks(sha);
+  const checksQuery = useQuery(checksOptions(sha));
   if (checksQuery.isPending) {
     return { status: "pending" };
   }

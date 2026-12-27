@@ -1,6 +1,7 @@
-import { useGetChanges } from "@/features/workspace/hooks/use-get-changes";
-import { useGetRepository } from "@/features/workspace/hooks/use-get-repository";
-import { useGetSettings } from "@/features/workspace/hooks/use-get-settings";
+import { settingsFileOptions } from "@/lib/github/settings";
+import { repositoryOptions } from "@/lib/github/repository";
+import { changesOptions } from "@/lib/github/workspace";
+import { useQuery } from "@tanstack/react-query";
 import { countAdditions, countDeletions } from "@/features/workspace/utils/patch";
 import type { ChangedFile, Workspace } from "@/types/shared";
 
@@ -17,13 +18,13 @@ export type WorkspaceChangesView =
     };
 
 export function useWorkspaceChanges(workspace: Workspace): WorkspaceChangesView {
-  const repositoryQuery = useGetRepository();
-  const settingsQuery = useGetSettings();
+  const repositoryQuery = useQuery(repositoryOptions());
+  const settingsQuery = useQuery(settingsFileOptions());
   const baseBranch =
     repositoryQuery.data === undefined || settingsQuery.isPending
       ? null
       : settingsQuery.data?.values.CLAUDE_BASE_BRANCH || repositoryQuery.data.default_branch;
-  const changesQuery = useGetChanges(baseBranch, workspace.branch);
+  const changesQuery = useQuery(changesOptions(baseBranch, workspace.branch));
   if (repositoryQuery.isLoadingError) {
     return { status: "error", error: repositoryQuery.error };
   }

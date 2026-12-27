@@ -1,6 +1,7 @@
+import { settingsFileOptions } from "@/lib/github/settings";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { useGetSettings } from "@/features/eval/hooks/use-get-settings";
 import { useRunEval } from "@/features/eval/hooks/use-run-eval";
 import { getEvalWorkflow } from "@/features/eval/utils/workflow";
 
@@ -18,7 +19,7 @@ export interface RunEvalDialogButtonView {
 export function useRunEvalDialogButton(): RunEvalDialogButtonView {
   const [isOpen, setIsOpen] = useState(false);
   const runEval = useRunEval();
-  const settingsQuery = useGetSettings();
+  const settingsQuery = useQuery(settingsFileOptions());
   const workflow = getEvalWorkflow(settingsQuery.data?.values ?? {});
 
   function open() {

@@ -1,4 +1,5 @@
-import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
+import { issueDetailOptions } from "@/lib/github/issue";
+import { useQuery } from "@tanstack/react-query";
 import { readPlanTasks } from "@/features/dashboard/utils/checklist";
 import {
   getPullRequestNumbers,
@@ -12,7 +13,7 @@ export type IssueWorkView =
   { status: "pending" } | { status: "success"; isClosed: boolean; rounds: WorkRound[] };
 
 export function useIssueWork(issueNumber: number): IssueWorkView {
-  const detailQuery = useGetIssueDetail(issueNumber);
+  const detailQuery = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }

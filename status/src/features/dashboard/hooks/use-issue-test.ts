@@ -1,4 +1,5 @@
-import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
+import { issueDetailOptions } from "@/lib/github/issue";
+import { useQuery } from "@tanstack/react-query";
 import { getPullRequestNumbers, getIssueTestRuns } from "@/features/dashboard/utils/stage";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
 import { isTestComment } from "@/utils/comment-kind";
@@ -15,7 +16,7 @@ export type IssueTestView =
     };
 
 export function useIssueTest(issueNumber: number): IssueTestView {
-  const detailQuery = useGetIssueDetail(issueNumber);
+  const detailQuery = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }

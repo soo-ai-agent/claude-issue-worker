@@ -1,4 +1,5 @@
-import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
+import { issueDetailOptions } from "@/lib/github/issue";
+import { useQuery } from "@tanstack/react-query";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import type { IssueDetail } from "@/types/shared";
 import type { Comment, Issue } from "@/types/github";
@@ -26,7 +27,7 @@ export function useIssueComments(
   source: CommentSource,
   isShown: (comment: Comment) => boolean,
 ): IssueCommentsView {
-  const detailQuery = useGetIssueDetail(issueNumber);
+  const detailQuery = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }

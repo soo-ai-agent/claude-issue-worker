@@ -1,5 +1,5 @@
-import { useGetCommitFiles } from "@/features/dashboard/hooks/use-get-commit-files";
-import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
+import { commitFilesOptions, issueDetailOptions } from "@/lib/github/issue";
+import { useQuery } from "@tanstack/react-query";
 import {
   getBodyWithoutTask,
   isBigCommit,
@@ -38,8 +38,8 @@ export interface LoadedCommitView {
 export type CommitPageView = { status: "pending" } | LoadedCommitView;
 
 export function useCommitPage(issueNumber: number, sha: string): CommitPageView {
-  const detailQuery = useGetIssueDetail(issueNumber);
-  const filesQuery = useGetCommitFiles(sha);
+  const detailQuery = useQuery(issueDetailOptions(issueNumber));
+  const filesQuery = useQuery(commitFilesOptions(sha));
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }

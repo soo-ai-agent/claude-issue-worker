@@ -1,8 +1,8 @@
+import { skillEntriesOptions, skillsRepositoryOptions } from "@/features/skills/api/shared-skills";
+import { useQuery } from "@tanstack/react-query";
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { type RefObject, useRef, useState } from "react";
 
-import { useGetSkillEntries } from "@/features/skills/hooks/use-get-skill-entries";
-import { useGetSkillsRepository } from "@/features/skills/hooks/use-get-skills-repository";
 import { splitNames } from "@/features/skills/utils/shared-skills";
 import { makeConnectionSettings } from "@/features/skills/utils/skill-settings";
 import { isSameConnection } from "@/features/skills/utils/skill-source";
@@ -112,10 +112,10 @@ export function useSkillsConnectCard(
   const [groups, setGroups] = useState<string[]>(savedGroups);
   const [isFinding, setIsFinding] = useState(false);
   const findButtonRef = useRef<HTMLButtonElement>(null);
-  const repositoryQuery = useGetSkillsRepository(repo);
+  const repositoryQuery = useQuery(skillsRepositoryOptions(repo));
   const found = repositoryQuery.data ?? null;
   const entriesPlace = getEntriesPlace(repo, gitRef, found);
-  const entriesQuery = useGetSkillEntries(entriesPlace.repo, entriesPlace.ref);
+  const entriesQuery = useQuery(skillEntriesOptions(entriesPlace.repo, entriesPlace.ref));
   const isOff = repo === "";
   const isChanged = !isSameConnection(
     { repo: savedRepo, ref: savedRef, groups: savedGroups },

@@ -2,9 +2,12 @@ import { type Query, type UseQueryResult, useQuery } from "@tanstack/react-query
 
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
 import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS } from "@/config/refresh-interval";
-import { useGetWorkspaceRuns } from "@/features/dashboard/hooks/use-get-workspace-runs";
 import { hasAnsweringDraft } from "@/features/dashboard/utils/draft-run";
-import { threadsOptions, type workspaceQueryKeys } from "@/lib/github/workspace";
+import {
+  threadsOptions,
+  type workspaceQueryKeys,
+  workspaceRunsOptions,
+} from "@/lib/github/workspace";
 import type { Thread } from "@/types/shared";
 
 type DraftThreadsQuery = Query<
@@ -15,7 +18,7 @@ type DraftThreadsQuery = Query<
 >;
 
 export function useGetDraftThreads(): UseQueryResult<Thread[], Error> {
-  const runsQuery = useGetWorkspaceRuns();
+  const runsQuery = useQuery(workspaceRunsOptions());
 
   function getInterval(query: DraftThreadsQuery): number {
     const isAnswering = hasAnsweringDraft(query.state.data ?? [], runsQuery.data ?? [], Date.now());

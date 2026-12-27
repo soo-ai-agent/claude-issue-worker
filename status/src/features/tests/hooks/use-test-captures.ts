@@ -1,8 +1,8 @@
+import { testFileOptions, testResultOptions } from "@/lib/github/tests";
+import { captureOptions } from "@/features/tests/api/captures";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { useGetCaptures } from "@/features/tests/hooks/use-get-captures";
-import { useGetTestFile } from "@/features/tests/hooks/use-get-test-file";
-import { useGetTestResult } from "@/features/tests/hooks/use-get-test-result";
 import { usePickedPr } from "@/features/tests/hooks/use-picked-pr";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
 import {
@@ -45,15 +45,15 @@ export function useTestCaptures(): TestCapturesView {
   const tests = useTestRows();
   const prs = getTestedPrs(tests.status === "success" ? tests.rows : []);
   const pickedPr = usePickedPr(prs);
-  const resultQuery = useGetTestResult(pickedPr.picked);
+  const resultQuery = useQuery(testResultOptions(pickedPr.picked));
   const uploadedAt = resultQuery.data?.at ?? "";
-  const reportQuery = useGetTestFile(
-    resultQuery.data ? pickedPr.picked : null,
-    uploadedAt,
-    "report.md",
+  const reportQuery = useQuery(
+    testFileOptions(resultQuery.data ? pickedPr.picked : null, uploadedAt, "report.md"),
   );
   const names = resultQuery.data?.captures ?? NO_NAMES;
-  const captureQueries = useGetCaptures(pickedPr.picked, uploadedAt, names);
+  const captureQueries = useQueries({
+    queries: names.map((name) => captureOptions(pickedPr.picked, uploadedAt, name)),
+  });
   const [viewing, setViewing] = useState<string | null>(null);
 
   function close() {

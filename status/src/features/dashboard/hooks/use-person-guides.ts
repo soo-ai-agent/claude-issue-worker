@@ -1,6 +1,6 @@
-import { useQueries } from "@tanstack/react-query";
+import { boardOptions } from "@/lib/github/board";
+import { useQueries, useQuery } from "@tanstack/react-query";
 
-import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import {
   getCardsNeedingComments,
@@ -16,7 +16,7 @@ function makeCommentsOptions(card: IssueCard): ReturnType<typeof personCommentsO
 }
 
 export function usePersonGuides(): Map<number, PersonGuideWithReason> {
-  const boardQuery = useGetBoard();
+  const boardQuery = useQuery(boardOptions());
   const cards: IssueCard[] = boardQuery.data === undefined ? [] : makeIssueCards(boardQuery.data);
   const cardsWithUnknownReason = getCardsNeedingComments(cards);
   const commentQueries = useQueries({

@@ -1,7 +1,8 @@
+import { skillTextOptions } from "@/features/skills/api/shared-skills";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
-import { useGetSkillText } from "@/features/skills/hooks/use-get-skill-text";
 import { makeUpdateChange } from "@/features/skills/utils/skill-settings";
 import { joinSkillText, splitSkillText } from "@/features/skills/utils/skill-text";
 import type { SharedSkill, SkillPullState } from "@/features/skills/types";
@@ -27,7 +28,7 @@ export function useSharedSkillEditor(
   defaultBranch: string,
   skill: SharedSkill,
 ): SharedSkillEditorView {
-  const textQuery = useGetSkillText(repo, defaultBranch, `${skill.path}/SKILL.md`);
+  const textQuery = useQuery(skillTextOptions(repo, defaultBranch, `${skill.path}/SKILL.md`));
   const changing = useChangeSharedSkill();
   // 마크다운 미리보기가 머리말을 큰 제목으로 그려서 본문과 따로 고친다
   const [editedHead, setEditedHead] = useState<string | null>(null);

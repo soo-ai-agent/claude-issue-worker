@@ -1,9 +1,8 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
-import { useGetWorkspaceRuns } from "@/features/dashboard/hooks/use-get-workspace-runs";
 import {
   DraftFilter,
   DraftState,
@@ -11,7 +10,7 @@ import {
   filterDrafts,
   makeDraftSummaries,
 } from "@/features/dashboard/utils/draft-threads";
-import { deleteThread, threadsOptions } from "@/lib/github/workspace";
+import { deleteThread, threadsOptions, workspaceRunsOptions } from "@/lib/github/workspace";
 
 export interface DraftFilterCount {
   filter: DraftFilter;
@@ -59,7 +58,7 @@ function removeId(ids: Set<string>, removedId: string): Set<string> {
 export function useDraftList(): DraftListView {
   const queryClient = useQueryClient();
   const threadsQuery = useGetDraftThreads();
-  const runsQuery = useGetWorkspaceRuns();
+  const runsQuery = useQuery(workspaceRunsOptions());
   const [filter, setFilter] = useState<DraftFilter>(DraftFilter.OPEN);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 

@@ -1,6 +1,7 @@
+import { ontologyInputsOptions } from "@/features/skills/api/ontology";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
-import { useGetOntologyInputs } from "@/features/skills/hooks/use-get-ontology-inputs";
 import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import { buildOntologyFromInputs } from "@/features/skills/utils/ontology";
 import type { SkillsUnavailableView, Ontology } from "@/features/skills/types";
@@ -18,7 +19,9 @@ export function useOntologyView(): OntologyViewState {
   const connection = useSkillsConnection();
   const skills = useConnectedSkills();
   const connected = skills.status === "success" ? skills.connected : null;
-  const inputsQuery = useGetOntologyInputs(connected?.repo ?? "", connected?.readRef ?? "");
+  const inputsQuery = useQuery(
+    ontologyInputsOptions(connected?.repo ?? "", connected?.readRef ?? ""),
+  );
   const inputs = inputsQuery.data;
   const sharedSkills = connected?.skills ?? null;
   const ontology = useMemo(

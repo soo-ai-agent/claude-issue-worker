@@ -1,4 +1,5 @@
-import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
+import { boardOptions } from "@/lib/github/board";
+import { useQuery } from "@tanstack/react-query";
 import { FLOW_STAGES, makeIssueCards } from "@/features/dashboard/utils/stage";
 import { type FlowColumnView, Stage, type IssueCard } from "@/features/dashboard/types";
 
@@ -20,7 +21,7 @@ function makeColumn(stage: Stage, cards: IssueCard[]): FlowColumnView {
 }
 
 export function useFlowBoard(): FlowBoardView {
-  const boardQuery = useGetBoard();
+  const boardQuery = useQuery(boardOptions());
   if (boardQuery.isPending) {
     return { status: "pending" };
   }

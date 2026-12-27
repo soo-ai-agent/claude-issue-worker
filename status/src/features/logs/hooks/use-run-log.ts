@@ -1,13 +1,13 @@
+import { useQuery } from "@tanstack/react-query";
 import { useDeferredValue, useMemo, useState } from "react";
 
-import { useGetLogText } from "@/features/logs/hooks/use-get-log-text";
 import { countErrorLines, filterLines, makeLogLines, parseLog } from "@/features/logs/utils/logs";
 import {
   pickLastSections,
   splitSections,
   removeRemoteNotices,
 } from "@/features/logs/utils/sections";
-import { getLogFilePath } from "@/lib/github/logs";
+import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
 import { removeRunnerFolder } from "@/utils/runner-path";
 import type { LogLine, LogSection } from "@/features/logs/types";
 import type { LogFile } from "@/types/shared";
@@ -50,7 +50,7 @@ function parseRunLog(text: string): ParsedRunLog {
 }
 
 export function useRunLog(file: LogFile): RunLogView {
-  const textQuery = useGetLogText(getLogFilePath(file, "log"));
+  const textQuery = useQuery(logTextOptions(getLogFilePath(file, "log")));
   const [query, setQuery] = useState("");
   const [errorsOnly, setErrorsOnly] = useState(false);
   const deferredQuery = useDeferredValue(query);

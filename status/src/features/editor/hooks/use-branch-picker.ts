@@ -1,8 +1,9 @@
+import { boardOptions } from "@/lib/github/board";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 
 import { findIssueNumber } from "@/config/dashboard";
 import { getFilesPath } from "@/config/paths";
-import { useGetBoard } from "@/features/editor/hooks/use-get-board";
 import { type BranchOption, makeBranchOptions } from "@/features/editor/utils/branch-options";
 
 export interface BranchPickerView {
@@ -14,7 +15,7 @@ export interface BranchPickerView {
 
 export function useBranchPicker(defaultBranch: string, branch: string): BranchPickerView {
   const navigate = useNavigate();
-  const boardQuery = useGetBoard();
+  const boardQuery = useQuery(boardOptions());
   const current = branch === defaultBranch ? null : findIssueNumber(branch);
 
   function pick(nextBranch: string) {

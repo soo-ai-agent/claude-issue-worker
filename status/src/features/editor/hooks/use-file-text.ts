@@ -1,7 +1,8 @@
+import { lineHistoryOptions } from "@/features/editor/api/line-history";
+import { useQuery } from "@tanstack/react-query";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
-import { useGetLineHistory } from "@/features/editor/hooks/use-get-line-history";
 import { limitRange, getLinesInRange, splitLines } from "@/features/editor/utils/code-lines";
 import {
   type Draft,
@@ -68,10 +69,12 @@ export function useFileText(input: FileTextInput): FileTextView {
   const addedLines = useMemo(() => readAddedLines(input.change?.patch), [input.change?.patch]);
   const isCurrentText =
     input.sourceQuery.data !== undefined && !input.sourceQuery.isPlaceholderData;
-  const historyQuery = useGetLineHistory(
-    input.codeRef,
-    input.path,
-    input.showsHistory && input.view === CodeView.CODE && isCurrentText,
+  const historyQuery = useQuery(
+    lineHistoryOptions(
+      input.codeRef,
+      input.path,
+      input.showsHistory && input.view === CodeView.CODE && isCurrentText,
+    ),
   );
 
   function openRequest(range: LineRange, focus: RequestFocus) {

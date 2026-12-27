@@ -1,4 +1,5 @@
-import { useGetGitHubTest } from "@/features/settings/hooks/use-get-github-test";
+import { githubTestOptions } from "@/lib/github/setup";
+import { useQuery } from "@tanstack/react-query";
 import type { GitHubTest } from "@/lib/github/setup";
 
 export type ConnectionCardView =
@@ -7,7 +8,7 @@ export type ConnectionCardView =
   | { status: "success"; test: GitHubTest; recheck: () => void };
 
 export function useConnectionCard(): ConnectionCardView {
-  const testQuery = useGetGitHubTest();
+  const testQuery = useQuery(githubTestOptions());
 
   function recheck() {
     void testQuery.refetch();

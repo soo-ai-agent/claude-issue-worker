@@ -1,10 +1,11 @@
-import { useGetRepoSurvey } from "@/features/tests/hooks/use-get-repo-survey";
+import { repoSurveyOptions } from "@/lib/github/tests";
+import { useQuery } from "@tanstack/react-query";
 import { type SetupAdvice, makeSetupAdvice } from "@/features/tests/utils/tester-setup";
 export type QuickSetupView =
   { status: "pending" } | { status: "success"; advice: SetupAdvice; isReadFailed: boolean };
 
 export function useQuickSetup(): QuickSetupView {
-  const surveyQuery = useGetRepoSurvey();
+  const surveyQuery = useQuery(repoSurveyOptions());
   if (surveyQuery.isPending) {
     return { status: "pending" };
   }

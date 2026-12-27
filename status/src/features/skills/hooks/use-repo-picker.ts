@@ -1,7 +1,8 @@
+import { repoCandidatesOptions } from "@/features/skills/api/skill-sources";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { REPOSITORY } from "@/config/dashboard";
-import { useGetRepoCandidates } from "@/features/skills/hooks/use-get-repo-candidates";
 import { useSearchRepos } from "@/features/skills/hooks/use-search-repos";
 import { checkSkillsRepository } from "@/features/skills/utils/shared-skills";
 import {
@@ -65,7 +66,7 @@ export function useRepoPicker(connected: string, onPick: (repo: string) => void)
   const [term, setTerm] = useState("");
   const [typed, setTyped] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
-  const candidatesQuery = useGetRepoCandidates(OWNER);
+  const candidatesQuery = useQuery(repoCandidatesOptions(OWNER));
   const candidates: RepoCandidate[] = candidatesQuery.data ?? [];
   const listedCount = filterCandidates(candidates, term).length;
   const needsSearch =

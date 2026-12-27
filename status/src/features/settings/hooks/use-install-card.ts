@@ -1,4 +1,5 @@
-import { useGetInstallCheck } from "@/features/settings/hooks/use-get-install-check";
+import { installCheckOptions } from "@/lib/github/setup";
+import { useQuery } from "@tanstack/react-query";
 import {
   countUnready,
   type WorkflowCheck,
@@ -18,7 +19,7 @@ export type InstallCardView =
     };
 
 export function useInstallCard(): InstallCardView {
-  const installQuery = useGetInstallCheck();
+  const installQuery = useQuery(installCheckOptions());
 
   function recheck() {
     void installQuery.refetch();

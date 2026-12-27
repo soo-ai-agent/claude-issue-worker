@@ -1,8 +1,8 @@
+import { workspaceRunsOptions } from "@/lib/github/workspace";
 import { type Query, type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 import { LIVE_INTERVAL_MS, RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { draftThreadOptions } from "@/features/dashboard/api/draft-threads";
-import { useGetWorkspaceRuns } from "@/features/dashboard/hooks/use-get-workspace-runs";
 import { isAnsweringDraft } from "@/features/dashboard/utils/draft-run";
 import type { workspaceQueryKeys } from "@/lib/github/workspace";
 import type { Thread } from "@/types/shared";
@@ -19,7 +19,7 @@ export function useGetDraftThread(
   isEnabled: boolean,
   isWaiting: boolean,
 ): UseQueryResult<Thread | null, Error> {
-  const runsQuery = useGetWorkspaceRuns();
+  const runsQuery = useQuery(workspaceRunsOptions());
 
   function getInterval(query: DraftThreadQuery): number {
     const isAnswering = isAnsweringDraft(

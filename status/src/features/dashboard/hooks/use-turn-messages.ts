@@ -1,5 +1,6 @@
+import { jobUrlOptions } from "@/lib/github/issue";
+import { useQuery } from "@tanstack/react-query";
 import { getRunUrl } from "@/config/dashboard";
-import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
 import {
   removeDraftFromReply,
   findDraftInReply,
@@ -19,7 +20,7 @@ export interface TurnMessagesView {
 
 export function useTurnMessages(row: DraftTurnRow): TurnMessagesView {
   const isRunning = row.turn.state === TurnState.RUNNING && !row.isStopped;
-  const jobUrlQuery = useGetJobUrl(isRunning ? row.turn.run : null);
+  const jobUrlQuery = useQuery(jobUrlOptions(isRunning ? row.turn.run : null));
   return {
     prompt: removeCurrentDraft(row.turn.prompt),
     reply: removeDraftFromReply(row.turn.reply),

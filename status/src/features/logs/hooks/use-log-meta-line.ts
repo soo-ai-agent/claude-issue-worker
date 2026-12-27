@@ -1,10 +1,10 @@
-import { useGetLogRuns } from "@/features/logs/hooks/use-get-log-runs";
-import { useGetLogText } from "@/features/logs/hooks/use-get-log-text";
+import { makeRunMap } from "@/features/logs/utils/rows";
+import { useQuery } from "@tanstack/react-query";
 import { useLogIssues } from "@/features/logs/hooks/use-log-issues";
 import { parseHeader, parseTarget } from "@/features/logs/utils/logs";
 import { findBaseIssue } from "@/features/logs/utils/base-issue";
 import { parseRunTarget } from "@/features/logs/utils/log-target";
-import { getLogFilePath } from "@/lib/github/logs";
+import { getLogFilePath, logRunsOptions, logTextOptions } from "@/lib/github/logs";
 import { type RunStatus, getRunStatus } from "@/utils/run-status";
 import type { LogRowTarget } from "@/features/logs/types";
 import type { LogFile } from "@/types/shared";
@@ -19,8 +19,8 @@ export interface LogMetaLineView {
 }
 
 export function useLogMetaLine(file: LogFile): LogMetaLineView {
-  const textQuery = useGetLogText(getLogFilePath(file, "log"));
-  const runsQuery = useGetLogRuns();
+  const textQuery = useQuery(logTextOptions(getLogFilePath(file, "log")));
+  const runsQuery = useQuery({ ...logRunsOptions(), select: makeRunMap });
   const issues = useLogIssues();
 
   const header = textQuery.data === undefined ? null : parseHeader(textQuery.data);

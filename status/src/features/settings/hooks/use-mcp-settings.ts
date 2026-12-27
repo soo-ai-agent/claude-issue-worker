@@ -1,5 +1,6 @@
+import { mcpServersOptions } from "@/lib/github/setup";
+import { useQuery } from "@tanstack/react-query";
 import { useChangeMcpServers } from "@/features/settings/hooks/use-change-mcp-servers";
-import { useGetMcpServers } from "@/features/settings/hooks/use-get-mcp-servers";
 import {
   checkMcpServerName,
   type McpServerRow,
@@ -21,7 +22,7 @@ export type McpSettingsView =
   { status: "pending" } | { status: "error"; error: Error } | McpSettingsData;
 
 export function useMcpSettings(): McpSettingsView {
-  const serversQuery = useGetMcpServers();
+  const serversQuery = useQuery(mcpServersOptions());
   const save = useChangeMcpServers();
 
   if (serversQuery.isPending) {

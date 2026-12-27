@@ -1,4 +1,5 @@
-import { useGetTimeline } from "@/features/dashboard/hooks/use-get-timeline";
+import { timelineOptions } from "@/features/dashboard/api/timeline";
+import { useQuery } from "@tanstack/react-query";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import {
   makeRepositoryTimelineEvents,
@@ -12,7 +13,7 @@ export type RepositoryTimelineView =
   | { status: "success"; isRefetchError: boolean; days: TimelineDay[]; cards: IssueCard[] };
 
 export function useRepositoryTimeline(): RepositoryTimelineView {
-  const timelineQuery = useGetTimeline();
+  const timelineQuery = useQuery(timelineOptions());
   if (timelineQuery.isPending) {
     return { status: "pending" };
   }

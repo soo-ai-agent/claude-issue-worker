@@ -1,9 +1,10 @@
-import { useGetInstallCheck } from "@/features/token/hooks/use-get-install-check";
+import { installCheckOptions } from "@/lib/github/setup";
+import { useQuery } from "@tanstack/react-query";
 export type TokenPermissionView =
   { status: "pending" } | { status: "error" } | { status: "success"; canReadSecrets: boolean };
 
 export function useTokenPermissionBadge(): TokenPermissionView {
-  const installQuery = useGetInstallCheck();
+  const installQuery = useQuery(installCheckOptions());
 
   if (installQuery.isPending) {
     return { status: "pending" };

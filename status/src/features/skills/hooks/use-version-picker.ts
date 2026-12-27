@@ -1,7 +1,8 @@
+import { skillsVersionsOptions } from "@/features/skills/api/skill-sources";
+import { useQuery } from "@tanstack/react-query";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { useGetSkillsVersions } from "@/features/skills/hooks/use-get-skills-versions";
 import { checkSkillsRef } from "@/features/skills/utils/shared-skills";
 import { makeVersionChoices } from "@/features/skills/utils/skill-source";
 import { type SkillsVersions, type VersionChoice, VersionKind } from "@/features/skills/types";
@@ -63,7 +64,7 @@ export function useVersionPicker(
 ): VersionPickerView {
   const [typed, setTyped] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
-  const versionsQuery = useGetSkillsVersions(repo);
+  const versionsQuery = useQuery(skillsVersionsOptions(repo));
   const branches: string[] = versionsQuery.data?.branches ?? [];
   const tags: string[] = versionsQuery.data?.tags ?? [];
   const choices = makeVersionChoices({ defaultBranch, branches, tags, keep: [saved, value] });

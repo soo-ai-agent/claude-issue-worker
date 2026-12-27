@@ -1,10 +1,11 @@
-import { useGetNoteView } from "@/features/brain/hooks/use-get-note-view";
+import { noteViewOptions } from "@/features/brain/api/brain";
+import { useQuery } from "@tanstack/react-query";
 
 export type NoteBodyView =
   { status: "pending" } | { status: "error"; error: Error } | { status: "success"; html: string };
 
 export function useNoteView(branch: string, path: string): NoteBodyView {
-  const viewQuery = useGetNoteView(branch, path);
+  const viewQuery = useQuery(noteViewOptions(branch, path));
   if (viewQuery.isPending) {
     return { status: "pending" };
   }

@@ -1,7 +1,8 @@
+import { localSkillsOptions } from "@/lib/github/setup";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
-import { useGetSkills } from "@/features/skills/hooks/use-get-skills";
 import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import { filterSkills, groupSkills, type SkillGroup } from "@/features/skills/utils/shared-skills";
 import type { SharedSkill, SkillsUnavailableView } from "@/features/skills/types";
@@ -28,7 +29,7 @@ export function useSharedSkillList(): SharedSkillListView {
     connection.settings.status === "success"
       ? (connection.settings.data.CLAUDE_ADD_DIRS ?? "")
       : "";
-  const localQuery = useGetSkills(addDirs);
+  const localQuery = useQuery(localSkillsOptions(addDirs));
   const [filter, setFilter] = useState("");
 
   if (skills.status !== "success") {

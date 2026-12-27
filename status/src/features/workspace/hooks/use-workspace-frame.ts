@@ -1,4 +1,5 @@
-import { useGetWorkspaces } from "@/features/workspace/hooks/use-get-workspaces";
+import { workspacesOptions } from "@/lib/github/workspace";
+import { useQuery } from "@tanstack/react-query";
 import type { Workspace } from "@/types/shared";
 
 export type WorkspaceFrameView =
@@ -8,7 +9,7 @@ export type WorkspaceFrameView =
   | { status: "success"; workspace: Workspace };
 
 export function useWorkspaceFrame(workspaceName: string): WorkspaceFrameView {
-  const workspacesQuery = useGetWorkspaces();
+  const workspacesQuery = useQuery(workspacesOptions());
   if (workspacesQuery.isPending) {
     return { status: "pending" };
   }

@@ -1,5 +1,6 @@
+import { skillsRepositoryOptions } from "@/features/skills/api/shared-skills";
+import { useQuery } from "@tanstack/react-query";
 import { useCreateSkillsRepository } from "@/features/skills/hooks/use-create-skills-repository";
-import { useGetSkillsRepository } from "@/features/skills/hooks/use-get-skills-repository";
 
 export interface SkillsRepositoryMissing {
   status: "missing";
@@ -23,7 +24,7 @@ export type SkillsRepositoryCheckView =
   | SkillsRepositoryFound;
 
 export function useSkillsRepositoryCheck(repo: string): SkillsRepositoryCheckView {
-  const repositoryQuery = useGetSkillsRepository(repo);
+  const repositoryQuery = useQuery(skillsRepositoryOptions(repo));
   const creating = useCreateSkillsRepository();
 
   function create(onCreated: () => void, onSettled: () => void) {

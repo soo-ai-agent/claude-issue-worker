@@ -1,12 +1,12 @@
+import { getIssueCodeRef } from "@/features/editor/utils/code-ref";
+import { fileSourceOptions } from "@/features/editor/api/file-source";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { useCodeRef } from "@/features/editor/hooks/use-code-ref";
 import { type Drafts, useDrafts } from "@/features/editor/hooks/use-drafts";
 import { type FileAddress, useFileAddress } from "@/features/editor/hooks/use-file-address";
 import { type FileLists, useFileLists } from "@/features/editor/hooks/use-file-lists";
-import { useGetCodeTree } from "@/features/editor/hooks/use-get-code-tree";
-import { useGetFileSource } from "@/features/editor/hooks/use-get-file-source";
-import { useGetIssueChangedFiles } from "@/features/editor/hooks/use-get-issue-changed-files";
 import { useIsCommitting } from "@/features/editor/hooks/use-is-committing";
 import { useOpenPaths } from "@/features/editor/hooks/use-open-paths";
 import { useStableSelect } from "@/features/editor/hooks/use-stable-select";
@@ -30,7 +30,7 @@ import {
   findTabAfterClose,
   getTabPaths,
 } from "@/features/editor/utils/file-list";
-import { CHANGED_FILES_MAX } from "@/lib/github/issue";
+import { CHANGED_FILES_MAX, codeTreeOptions, issueChangedFilesOptions } from "@/lib/github/issue";
 import {
   CodeView,
   type FilesParts,
@@ -87,8 +87,10 @@ export function useWorkbench(
   const [showsHistory, setShowsHistory] = useState(false);
   const draftSet = useDrafts(branch);
   const codeRefView = useCodeRef(branch, detail);
-  const treeQuery = useGetCodeTree(codeRefView.codeRef);
-  const changesQuery = useGetIssueChangedFiles(detail);
+  const treeQuery = useQuery(codeTreeOptions(codeRefView.codeRef));
+  const changesQuery = useQuery(
+    issueChangedFilesOptions(detail, detail === null ? "" : getIssueCodeRef(detail)),
+  );
   const entries = treeQuery.data?.tree ?? EMPTY_ENTRIES;
   const changes = changesQuery.data ?? EMPTY_CHANGES;
   const draftPaths = getDraftPaths(draftSet.drafts);
@@ -98,7 +100,9 @@ export function useWorkbench(
   // 주소는 남이 만든 링크일 수 있어 파일 목록에 있는 경로만 읽는다
   const selectedEntry = findFileEntry(entries, selectedPath);
   const canShow = selectedEntry !== null && canShowFile(selectedEntry);
-  const sourceQuery = useGetFileSource(codeRefView.codeRef, canShow ? selectedPath : null);
+  const sourceQuery = useQuery(
+    fileSourceOptions(codeRefView.codeRef, canShow ? selectedPath : null),
+  );
   const isCommitting = useIsCommitting();
   const selectFromTree = useStableSelect(select);
 

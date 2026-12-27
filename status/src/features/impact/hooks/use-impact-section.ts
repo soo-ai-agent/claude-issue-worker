@@ -1,4 +1,5 @@
-import { useGetImpact } from "@/features/impact/hooks/use-get-impact";
+import { impactOptions } from "@/features/impact/api/impact";
+import { useQuery } from "@tanstack/react-query";
 import type { Impact } from "@/features/impact/types";
 
 export type ImpactSectionView =
@@ -8,7 +9,7 @@ export type ImpactSectionView =
   | { status: "success"; impact: Impact };
 
 export function useImpactSection(pr: number, isOpen: boolean): ImpactSectionView {
-  const impactQuery = useGetImpact(pr, isOpen);
+  const impactQuery = useQuery(impactOptions(pr, isOpen));
   if (impactQuery.isPending) {
     return { status: "pending" };
   }

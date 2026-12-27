@@ -1,5 +1,6 @@
+import { boardOptions } from "@/lib/github/board";
+import { useQuery } from "@tanstack/react-query";
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
-import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { makeIssueRow } from "@/features/dashboard/utils/issue-row";
 import { makeIssueCards, getPullRequestsWithoutCard } from "@/features/dashboard/utils/stage";
@@ -20,7 +21,7 @@ export type IssueListView =
     };
 
 export function useIssueList(): IssueListView {
-  const boardQuery = useGetBoard();
+  const boardQuery = useQuery(boardOptions());
   const personGuides = usePersonGuides();
   const changeIssue = useChangeIssue();
   const closing = changeIssue.close;

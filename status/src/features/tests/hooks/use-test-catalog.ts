@@ -1,9 +1,8 @@
+import { settingsFileOptions } from "@/lib/github/settings";
+import { repoSurveyOptions, testReportOptions, testSourcesOptions } from "@/lib/github/tests";
+import { useQuery, useQueries } from "@tanstack/react-query";
 import type { UseQueryResult } from "@tanstack/react-query";
 
-import { useGetRepoSurvey } from "@/features/tests/hooks/use-get-repo-survey";
-import { useGetSettings } from "@/features/tests/hooks/use-get-settings";
-import { useGetTestReports } from "@/features/tests/hooks/use-get-test-reports";
-import { useGetTestSources } from "@/features/tests/hooks/use-get-test-sources";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
 import {
   groupCatalogFiles,
@@ -65,14 +64,16 @@ function getStepsNote(
 
 export function useTestCatalog(): TestCatalogView {
   const tests = useTestRows();
-  const settingsQuery = useGetSettings();
-  const surveyQuery = useGetRepoSurvey();
+  const settingsQuery = useQuery(settingsFileOptions());
+  const surveyQuery = useQuery(repoSurveyOptions());
   const testPaths = settingsQuery.data?.values.CLAUDE_TEST_PATHS ?? "";
   const allPaths = surveyQuery.data?.paths ?? NO_PATHS;
   const picked = pickCatalogPaths(allPaths, testPaths);
   const prs = getRecentPrs(tests.status === "success" ? tests.rows : []);
-  const sourcesQuery = useGetTestSources(picked.paths);
-  const reportQueries = useGetTestReports(prs, picked.paths.length > 0);
+  const sourcesQuery = useQuery(testSourcesOptions(picked.paths));
+  const reportQueries = useQueries({
+    queries: prs.map((pr) => testReportOptions(pr, picked.paths.length > 0)),
+  });
 
   if (
     tests.status === "pending" ||

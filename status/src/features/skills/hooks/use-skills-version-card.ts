@@ -1,5 +1,6 @@
+import { skillsVersionsOptions } from "@/features/skills/api/skill-sources";
+import { useQuery } from "@tanstack/react-query";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
-import { useGetSkillsVersions } from "@/features/skills/hooks/use-get-skills-versions";
 import { makeRefSettings } from "@/features/skills/utils/skill-settings";
 import { getVersionKind } from "@/features/skills/utils/skill-source";
 import { type SkillsRepository, VersionKind } from "@/features/skills/types";
@@ -22,7 +23,7 @@ export function useSkillsVersionCard(
   skillsRepository: SkillsRepository,
 ): SkillsVersionCardView {
   const save = useChangeSettings();
-  const versionsQuery = useGetSkillsVersions(repo);
+  const versionsQuery = useQuery(skillsVersionsOptions(repo));
   const kind = getVersionKind(
     pinnedRef,
     skillsRepository.repository.default_branch,

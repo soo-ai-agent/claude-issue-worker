@@ -1,8 +1,0 @@
-import { type UseQueryResult, useQuery } from "@tanstack/react-query";
-
-import { evalHistoryOptions } from "@/features/eval/api/eval";
-import type { EvalPoint } from "@/features/eval/types";
-
-export function useGetEvalHistory(skill: string): UseQueryResult<EvalPoint[], Error> {
-  return useQuery(evalHistoryOptions(skill));
-}

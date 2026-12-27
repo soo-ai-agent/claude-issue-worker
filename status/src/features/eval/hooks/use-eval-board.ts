@@ -1,6 +1,6 @@
+import { evalSkillsOptions } from "@/features/eval/api/eval";
+import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-
-import { useGetEvalSkills } from "@/features/eval/hooks/use-get-eval-skills";
 
 export type EvalBoardView =
   | { status: "pending" }
@@ -13,7 +13,7 @@ export type EvalBoardView =
     };
 
 export function useEvalBoard(): EvalBoardView {
-  const skillsQuery = useGetEvalSkills();
+  const skillsQuery = useQuery(evalSkillsOptions());
   const [searchParams, setSearchParams] = useSearchParams();
 
   function pickSkill(skill: string) {

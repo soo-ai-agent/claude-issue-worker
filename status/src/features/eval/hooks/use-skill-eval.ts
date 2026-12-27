@@ -1,8 +1,7 @@
+import { evalHistoryOptions, evalPullsOptions, evalResultOptions } from "@/features/eval/api/eval";
+import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 
-import { useGetEvalHistory } from "@/features/eval/hooks/use-get-eval-history";
-import { useGetEvalPulls } from "@/features/eval/hooks/use-get-eval-pulls";
-import { useGetEvalResult } from "@/features/eval/hooks/use-get-eval-result";
 import { readSource, getSourceParam } from "@/features/eval/utils/source";
 import {
   LATEST_SOURCE,
@@ -36,8 +35,8 @@ const NO_HISTORY: EvalPoint[] = [];
 
 export function useSkillEval(skill: string): SkillEvalView {
   const [searchParams, setSearchParams] = useSearchParams();
-  const historyQuery = useGetEvalHistory(skill);
-  const pullsQuery = useGetEvalPulls(skill);
+  const historyQuery = useQuery(evalHistoryOptions(skill));
+  const pullsQuery = useQuery(evalPullsOptions(skill));
   const history = historyQuery.data ?? NO_HISTORY;
   const candidateSource = readSource(searchParams.get("candidate")) ?? LATEST_SOURCE;
   const baselineAsked = searchParams.get("baseline");
@@ -45,8 +44,8 @@ export function useSkillEval(skill: string): SkillEvalView {
     baselineAsked === NO_BASELINE
       ? null
       : (readSource(baselineAsked) ?? findDefaultBaseline(candidateSource, history));
-  const candidateQuery = useGetEvalResult(skill, candidateSource);
-  const baselineQuery = useGetEvalResult(skill, baselineSource);
+  const candidateQuery = useQuery(evalResultOptions(skill, candidateSource));
+  const baselineQuery = useQuery(evalResultOptions(skill, baselineSource));
 
   function chooseCandidate(param: string) {
     const next = new URLSearchParams(searchParams);

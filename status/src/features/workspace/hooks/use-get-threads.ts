@@ -1,15 +1,18 @@
 import { type Query, type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS } from "@/config/refresh-interval";
-import { useGetWorkspaceRuns } from "@/features/workspace/hooks/use-get-workspace-runs";
 import { hasRunningThread } from "@/features/workspace/utils/workspace";
-import { threadsOptions, type workspaceQueryKeys } from "@/lib/github/workspace";
+import {
+  threadsOptions,
+  type workspaceQueryKeys,
+  workspaceRunsOptions,
+} from "@/lib/github/workspace";
 import type { Thread } from "@/types/shared";
 
 type ThreadsQuery = Query<Thread[], Error, Thread[], ReturnType<typeof workspaceQueryKeys.threads>>;
 
 export function useGetThreads(workspaceName: string): UseQueryResult<Thread[], Error> {
-  const runsQuery = useGetWorkspaceRuns();
+  const runsQuery = useQuery(workspaceRunsOptions());
 
   function getReloadInterval(query: ThreadsQuery): number {
     return hasRunningThread(query.state.data ?? [], runsQuery.data ?? [], Date.now())

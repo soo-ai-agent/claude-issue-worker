@@ -1,9 +1,10 @@
+import { workspaceRunsOptions } from "@/lib/github/workspace";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
 import { useDraftEditor } from "@/features/dashboard/hooks/use-draft-editor";
 import { useGetDraftThread } from "@/features/dashboard/hooks/use-get-draft-thread";
-import { useGetWorkspaceRuns } from "@/features/dashboard/hooks/use-get-workspace-runs";
 import { useSendDraftMessage } from "@/features/dashboard/hooks/use-send-draft-message";
 import {
   findUnfinishedDraftRun,
@@ -42,7 +43,7 @@ export function useIssueDraftChat(
   const isWaiting = waiting !== null;
 
   const sending = useSendDraftMessage();
-  const runsQuery = useGetWorkspaceRuns();
+  const runsQuery = useQuery(workspaceRunsOptions());
   const shouldLoadThread = isThreadInUrl || sending.isSuccess || isWaiting;
   const threadQuery = useGetDraftThread(threadId, shouldLoadThread, isWaiting);
 

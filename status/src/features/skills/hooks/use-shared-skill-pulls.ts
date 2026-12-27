@@ -1,5 +1,6 @@
+import { skillPullsOptions } from "@/features/skills/api/shared-skills";
+import { useQuery } from "@tanstack/react-query";
 import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
-import { useGetSkillPulls } from "@/features/skills/hooks/use-get-skill-pulls";
 import type { SkillsUnavailableView } from "@/features/skills/types";
 import type { PullRequest } from "@/types/github";
 
@@ -8,7 +9,9 @@ export type SharedSkillPullsView =
 
 export function useSharedSkillPulls(): SharedSkillPullsView {
   const skills = useConnectedSkills();
-  const pullsQuery = useGetSkillPulls(skills.status === "success" ? skills.connected.repo : "");
+  const pullsQuery = useQuery(
+    skillPullsOptions(skills.status === "success" ? skills.connected.repo : ""),
+  );
 
   if (skills.status !== "success") {
     return skills;

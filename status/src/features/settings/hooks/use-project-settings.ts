@@ -1,11 +1,12 @@
-import { useGetRepository } from "@/features/settings/hooks/use-get-repository";
+import { repositoryOptions } from "@/lib/github/repository";
+import { useQuery } from "@tanstack/react-query";
 export type ProjectSettingsView =
   | { status: "pending" }
   | { status: "error"; error: Error }
   | { status: "success"; defaultBranch: string };
 
 export function useProjectSettings(): ProjectSettingsView {
-  const repositoryQuery = useGetRepository();
+  const repositoryQuery = useQuery(repositoryOptions());
   if (repositoryQuery.isPending) {
     return { status: "pending" };
   }

@@ -1,4 +1,5 @@
-import { useGetFileText } from "@/features/workspace/hooks/use-get-file-text";
+import { fileTextOptions } from "@/lib/github/workspace";
+import { useQuery } from "@tanstack/react-query";
 import { isNotFound } from "@/lib/error-message";
 
 export type TextPreviewView =
@@ -8,7 +9,7 @@ export type TextPreviewView =
   | { status: "success"; text: string };
 
 export function useTextPreview(branch: string, path: string): TextPreviewView {
-  const textQuery = useGetFileText(branch, path);
+  const textQuery = useQuery(fileTextOptions(branch, path));
   if (textQuery.isPending) {
     return { status: "pending" };
   }

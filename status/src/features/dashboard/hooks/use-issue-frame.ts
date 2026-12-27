@@ -1,4 +1,5 @@
-import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
+import { issueDetailOptions } from "@/lib/github/issue";
+import { useQuery } from "@tanstack/react-query";
 import { type PersonGuideWithReason, findGuideWithReason } from "@/features/dashboard/utils/person";
 import { getDetailStage, makeStageSentence } from "@/features/dashboard/utils/stage";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
@@ -29,7 +30,7 @@ function getStatusSentence(state: StageState, pullRequest: PullRequest | null): 
 }
 
 export function useIssueFrame(issueNumber: number): IssueFrameView {
-  const detailQuery = useGetIssueDetail(issueNumber);
+  const detailQuery = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending) {
     return { status: "pending" };
   }

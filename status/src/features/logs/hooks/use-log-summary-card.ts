@@ -1,10 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import { useGetLogText } from "@/features/logs/hooks/use-get-log-text";
 import { getDoneText } from "@/features/logs/utils/did";
 import { parseLog } from "@/features/logs/utils/logs";
 import { makeLogSummary } from "@/features/logs/utils/summary";
-import { getLogFilePath } from "@/lib/github/logs";
+import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
 import type { LogSummary } from "@/features/logs/types";
 import type { LogFile } from "@/types/shared";
 
@@ -14,7 +14,7 @@ export interface LogSummaryCardView {
 }
 
 export function useLogSummaryCard(file: LogFile): LogSummaryCardView | null {
-  const textQuery = useGetLogText(getLogFilePath(file, "log"));
+  const textQuery = useQuery(logTextOptions(getLogFilePath(file, "log")));
   return useMemo((): LogSummaryCardView | null => {
     if (textQuery.data === undefined) {
       return null;

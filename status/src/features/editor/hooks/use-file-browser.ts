@@ -1,7 +1,8 @@
+import { repositoryOptions } from "@/lib/github/repository";
+import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 
 import { findIssueNumber } from "@/config/dashboard";
-import { useGetRepository } from "@/features/editor/hooks/use-get-repository";
 export type FileBrowserView =
   | { status: "pending" }
   | { status: "error"; error: Error }
@@ -15,7 +16,7 @@ export type FileBrowserView =
 
 export function useFileBrowser(): FileBrowserView {
   const [searchParams] = useSearchParams();
-  const repositoryQuery = useGetRepository();
+  const repositoryQuery = useQuery(repositoryOptions());
   if (repositoryQuery.isPending) {
     return { status: "pending" };
   }

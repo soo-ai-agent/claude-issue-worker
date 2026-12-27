@@ -1,5 +1,6 @@
-import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
-import { useGetDispatchWorkflow } from "@/features/dashboard/hooks/use-get-dispatch-workflow";
+import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
+import { boardOptions } from "@/lib/github/board";
+import { useQuery } from "@tanstack/react-query";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { type StageCount, countIssuesByStage } from "@/features/dashboard/utils/flow-stage";
 import { type HomeHeadline, makeHomeHeadline } from "@/features/dashboard/utils/home";
@@ -31,8 +32,8 @@ function filterCardsByStage(cards: IssueCard[], stages: Stage[]): IssueCard[] {
 }
 
 export function useHomeBoard(): HomeBoardView {
-  const boardQuery = useGetBoard();
-  const workflowQuery = useGetDispatchWorkflow();
+  const boardQuery = useQuery(boardOptions());
+  const workflowQuery = useQuery(dispatchWorkflowOptions());
   const personGuides = usePersonGuides();
   if (boardQuery.isPending) {
     return { status: "pending" };

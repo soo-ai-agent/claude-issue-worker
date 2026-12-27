@@ -1,4 +1,5 @@
-import { useGetAgents } from "@/features/settings/hooks/use-get-agents";
+import { agentsOptions } from "@/lib/github/setup";
+import { useQuery } from "@tanstack/react-query";
 
 export type AgentSettingsView =
   | { status: "pending" }
@@ -6,7 +7,7 @@ export type AgentSettingsView =
   | { status: "success"; agents: string[] };
 
 export function useAgentSettings(): AgentSettingsView {
-  const agentsQuery = useGetAgents();
+  const agentsQuery = useQuery(agentsOptions());
   if (agentsQuery.isPending) {
     return { status: "pending" };
   }

@@ -1,5 +1,6 @@
-import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
-import { useGetLogs } from "@/features/dashboard/hooks/use-get-logs";
+import { logFilesOptions } from "@/lib/github/logs";
+import { issueDetailOptions } from "@/lib/github/issue";
+import { useQuery } from "@tanstack/react-query";
 import {
   type RelayCard,
   makeRelayRounds,
@@ -12,8 +13,8 @@ export type IssueRelayView =
   { status: "pending" } | { status: "success"; isClosed: boolean; rounds: RelayRoundView[] };
 
 export function useIssueRelay(issueNumber: number, logFinder: LogFinder): IssueRelayView {
-  const detailQuery = useGetIssueDetail(issueNumber);
-  const logsQuery = useGetLogs();
+  const detailQuery = useQuery(issueDetailOptions(issueNumber));
+  const logsQuery = useQuery(logFilesOptions());
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }

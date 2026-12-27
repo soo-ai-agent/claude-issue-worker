@@ -1,4 +1,5 @@
-import { useGetIssueDetail } from "@/features/editor/hooks/use-get-issue-detail";
+import { issueDetailOptions } from "@/lib/github/issue";
+import { useQuery } from "@tanstack/react-query";
 import { isNotFound } from "@/lib/error-message";
 import type { IssueDetail } from "@/types/shared";
 
@@ -9,7 +10,7 @@ export type IssueWorkbenchView =
   | { status: "success"; detail: IssueDetail };
 
 export function useIssueWorkbench(issueNumber: number): IssueWorkbenchView {
-  const detailQuery = useGetIssueDetail(issueNumber);
+  const detailQuery = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending) {
     return { status: "pending" };
   }

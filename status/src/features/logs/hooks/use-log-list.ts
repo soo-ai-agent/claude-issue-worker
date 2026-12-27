@@ -1,10 +1,7 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery, useQueries } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { type ChangeRun, useChangeRun } from "@/features/logs/hooks/use-change-run";
-import { useGetLogRuns } from "@/features/logs/hooks/use-get-log-runs";
-import { useGetLogTexts } from "@/features/logs/hooks/use-get-log-texts";
-import { useGetLogs } from "@/features/logs/hooks/use-get-logs";
 import { ALL_ROLES, useLogFilter } from "@/features/logs/hooks/use-log-filter";
 import { useLogIssues } from "@/features/logs/hooks/use-log-issues";
 import { makePullIssueMap } from "@/features/logs/utils/base-issue";
@@ -19,9 +16,10 @@ import {
   makeRowsWithoutLog,
   mergeRowsByRun,
   pickRowsToRead,
+  makeRunMap,
 } from "@/features/logs/utils/rows";
 import { pickSummaryFiles } from "@/features/logs/utils/summary";
-import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
+import { getLogFilePath, logTextOptions, logRunsOptions, logFilesOptions } from "@/lib/github/logs";
 import type { LogHeader, LogListBody } from "@/features/logs/types";
 import type { LogFile } from "@/types/shared";
 
@@ -46,8 +44,8 @@ export function useLogList(): LogListView {
   const filter = useLogFilter();
   const queryClient = useQueryClient();
   const issues = useLogIssues();
-  const logsQuery = useGetLogs();
-  const runsQuery = useGetLogRuns();
+  const logsQuery = useQuery(logFilesOptions());
+  const runsQuery = useQuery({ ...logRunsOptions(), select: makeRunMap });
   const changeRun = useChangeRun();
   const [extraSummaryCount, setExtraSummaryCount] = useState(0);
 
@@ -92,7 +90,11 @@ export function useLogList(): LogListView {
     SUMMARY_ROWS + extraSummaryCount,
     PERIODIC_SUMMARY_ROWS + extraSummaryCount,
   );
-  const textQueries = useGetLogTexts(summaryFiles.map((file) => getLogFilePath(file, "log")));
+  const textQueries = useQueries({
+    queries: summaryFiles
+      .map((file) => getLogFilePath(file, "log"))
+      .map((path) => logTextOptions(path)),
+  });
   const source: LogListSource = {
     summaries: makeRowSummaries(summaryFiles, textQueries),
     getText: getCachedText,

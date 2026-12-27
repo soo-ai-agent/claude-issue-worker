@@ -1,8 +1,9 @@
+import { workspaceRunsOptions } from "@/lib/github/workspace";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { useGetThreads } from "@/features/workspace/hooks/use-get-threads";
-import { useGetWorkspaceRuns } from "@/features/workspace/hooks/use-get-workspace-runs";
 import { sortThreads } from "@/features/workspace/utils/threads";
 import {
   findBusyRun,
@@ -53,7 +54,7 @@ export function useWorkspaceChat(workspace: Workspace): WorkspaceChatView {
     return () => window.clearTimeout(timer);
   }, [sentThreadId]);
   const threadsQuery = useGetThreads(workspace.name);
-  const runsQuery = useGetWorkspaceRuns();
+  const runsQuery = useQuery(workspaceRunsOptions());
 
   function selectThread(threadId: string) {
     setSearchParams({ thread: threadId });

@@ -1,6 +1,7 @@
+import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
+import { boardOptions } from "@/lib/github/board";
+import { useQuery } from "@tanstack/react-query";
 import { useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
-import { useGetBoard } from "@/features/dashboard/hooks/use-get-board";
-import { useGetDispatchWorkflow } from "@/features/dashboard/hooks/use-get-dispatch-workflow";
 import type { WorkflowRun } from "@/types/github";
 
 const DISPATCH_RUN_COUNT = 5;
@@ -26,8 +27,8 @@ function isDispatchRun(run: WorkflowRun): boolean {
 }
 
 export function useAutomationPanel(): AutomationPanelView {
-  const workflowQuery = useGetDispatchWorkflow();
-  const boardQuery = useGetBoard();
+  const workflowQuery = useQuery(dispatchWorkflowOptions());
+  const boardQuery = useQuery(boardOptions());
   const changeAutomation = useChangeAutomation();
   const enabling = changeAutomation.enable;
   const disabling = changeAutomation.disable;

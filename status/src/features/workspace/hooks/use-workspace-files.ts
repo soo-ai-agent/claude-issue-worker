@@ -1,6 +1,7 @@
+import { treeOptions } from "@/lib/github/workspace";
+import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 
-import { useGetTree } from "@/features/workspace/hooks/use-get-tree";
 import { buildTree, type TreeNode } from "@/features/workspace/utils/file-tree";
 import type { Workspace } from "@/types/shared";
 
@@ -19,7 +20,7 @@ export type WorkspaceFilesView =
 
 export function useWorkspaceFiles(workspace: Workspace): WorkspaceFilesView {
   const [searchParams, setSearchParams] = useSearchParams();
-  const treeQuery = useGetTree(workspace.branch);
+  const treeQuery = useQuery(treeOptions(workspace.branch));
 
   function select(path: string) {
     setSearchParams({ path });

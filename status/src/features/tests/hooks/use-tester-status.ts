@@ -1,5 +1,6 @@
-import { useGetRepoSurvey } from "@/features/tests/hooks/use-get-repo-survey";
-import { useGetSettings } from "@/features/tests/hooks/use-get-settings";
+import { settingsFileOptions } from "@/lib/github/settings";
+import { repoSurveyOptions } from "@/lib/github/tests";
+import { useQuery } from "@tanstack/react-query";
 import { TEST_WORKFLOW_FILE, getMissingSettingLabels } from "@/features/tests/utils/tester-status";
 export type TesterStatusView =
   | { status: "hidden" }
@@ -10,8 +11,8 @@ export type TesterStatusView =
     };
 
 export function useTesterStatus(): TesterStatusView {
-  const settingsQuery = useGetSettings();
-  const surveyQuery = useGetRepoSurvey();
+  const settingsQuery = useQuery(settingsFileOptions());
+  const surveyQuery = useQuery(repoSurveyOptions());
   if (!settingsQuery.isSuccess) {
     return { status: "hidden" };
   }

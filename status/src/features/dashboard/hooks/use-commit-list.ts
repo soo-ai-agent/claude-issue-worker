@@ -1,7 +1,5 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 
-import { useGetCommitFiles } from "@/features/dashboard/hooks/use-get-commit-files";
-import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
 import {
   type CommitEntry,
   groupCommits,
@@ -9,7 +7,7 @@ import {
   getCommitSubject,
   findTaskNumberText,
 } from "@/features/dashboard/utils/commits";
-import { commitFilesOptions } from "@/lib/github/issue";
+import { commitFilesOptions, issueDetailOptions } from "@/lib/github/issue";
 import type { CommitEntryView, CommitGroupView } from "@/features/dashboard/types";
 
 export type CommitListView =
@@ -23,9 +21,9 @@ export type CommitListView =
 
 export function useCommitList(issueNumber: number, currentSha: string | null): CommitListView {
   const queryClient = useQueryClient();
-  const detailQuery = useGetIssueDetail(issueNumber);
+  const detailQuery = useQuery(issueDetailOptions(issueNumber));
   // 고른 커밋의 파일이 도착했을 때 목록도 다시 그리려고, 결과를 쓰지 않고 구독만 한다
-  useGetCommitFiles(currentSha ?? "");
+  useQuery(commitFilesOptions(currentSha ?? ""));
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }

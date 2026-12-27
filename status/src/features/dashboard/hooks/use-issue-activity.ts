@@ -1,4 +1,5 @@
-import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
+import { issueDetailOptions } from "@/lib/github/issue";
+import { useQuery } from "@tanstack/react-query";
 import {
   mergeAllComments,
   isActivityComment,
@@ -14,7 +15,7 @@ function isActivityOrStopComment(comment: Comment): boolean {
 }
 
 export function useIssueActivity(issueNumber: number): IssueActivityView {
-  const detailQuery = useGetIssueDetail(issueNumber);
+  const detailQuery = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }

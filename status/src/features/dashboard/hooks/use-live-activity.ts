@@ -1,8 +1,8 @@
+import { commentOptions, jobUrlOptions } from "@/lib/github/issue";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { getRunUrl } from "@/config/dashboard";
-import { useGetComment } from "@/features/dashboard/hooks/use-get-comment";
-import { useGetJobUrl } from "@/features/dashboard/hooks/use-get-job-url";
 import { removeActivityMarkdown } from "@/features/dashboard/utils/activity-line";
 import { getActivityLines, findActivityMark } from "@/features/dashboard/utils/work-rounds";
 import type { Comment, WorkflowRun } from "@/types/github";
@@ -62,8 +62,8 @@ export function useLiveActivity(
   run: WorkflowRun | null,
 ): LiveActivityView {
   const isRunning = run !== null;
-  const commentQuery = useGetComment(comment?.id, isRunning);
-  const jobUrlQuery = useGetJobUrl(run?.id ?? null);
+  const commentQuery = useQuery(commentOptions(comment?.id, isRunning));
+  const jobUrlQuery = useQuery(jobUrlOptions(run?.id ?? null));
   const [now, setNow] = useState<number>(Date.now);
 
   useEffect((): (() => void) | undefined => {

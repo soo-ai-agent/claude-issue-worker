@@ -1,7 +1,8 @@
+import { branchHeadOptions } from "@/features/editor/api/commit";
+import { useQuery } from "@tanstack/react-query";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { useGetBranchHead } from "@/features/editor/hooks/use-get-branch-head";
 import { getIssueCodeRef } from "@/features/editor/utils/code-ref";
 import type { IssueDetail } from "@/types/shared";
 
@@ -19,7 +20,9 @@ export interface CodeRefView {
 
 export function useCodeRef(branch: string, detail: IssueDetail | null): CodeRefView {
   const [moved, setMoved] = useState<MovedRef | null>(null);
-  const headQuery = useGetBranchHead(branch, detail === null || detail.issue.state === "open");
+  const headQuery = useQuery(
+    branchHeadOptions(branch, detail === null || detail.issue.state === "open"),
+  );
   const loadedRef = detail === null ? (headQuery.data ?? "") : getIssueCodeRef(detail);
 
   function moveTo(sha: string) {

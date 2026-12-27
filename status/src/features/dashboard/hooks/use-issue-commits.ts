@@ -1,10 +1,11 @@
-import { useGetIssueDetail } from "@/features/dashboard/hooks/use-get-issue-detail";
+import { issueDetailOptions } from "@/lib/github/issue";
+import { useQuery } from "@tanstack/react-query";
 import { findCommit } from "@/features/dashboard/utils/commits";
 export type IssueCommitsView =
   { status: "pending" } | { status: "empty" } | { status: "success"; sha: string | null };
 
 export function useIssueCommits(issueNumber: number, sha: string | null): IssueCommitsView {
-  const detailQuery = useGetIssueDetail(issueNumber);
+  const detailQuery = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending || detailQuery.isLoadingError) {
     return { status: "pending" };
   }

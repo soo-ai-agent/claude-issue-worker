@@ -1,7 +1,8 @@
+import { repositoryOptions } from "@/lib/github/repository";
+import { useQuery } from "@tanstack/react-query";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
-import { useGetRepository } from "@/features/skills/hooks/use-get-repository";
 import { makeGroupsSettings } from "@/features/skills/utils/skill-settings";
 import type { Recommendation, TermMatch, Vocabulary } from "@/features/skills/types";
 import type { Repository } from "@/types/github";
@@ -40,7 +41,7 @@ export function useOntologyRecommendation(
   recommendation: Recommendation,
   currentGroups: string[],
 ): OntologyRecommendationView {
-  const repositoryQuery = useGetRepository();
+  const repositoryQuery = useQuery(repositoryOptions());
   const save = useChangeSettings();
   const labelById = new Map(
     vocabulary.terms.map((term): [string, string] => [term.id, term.label]),

@@ -1,4 +1,5 @@
-import { useGetSkillEntries } from "@/features/skills/hooks/use-get-skill-entries";
+import { skillEntriesOptions } from "@/features/skills/api/shared-skills";
+import { useQuery } from "@tanstack/react-query";
 
 export interface GroupOption {
   name: string;
@@ -17,7 +18,7 @@ export function useSkillsGroupPicker(
   selected: string[],
   onChange: (groups: string[]) => void,
 ): SkillsGroupPickerView {
-  const entriesQuery = useGetSkillEntries(repo, gitRef);
+  const entriesQuery = useQuery(skillEntriesOptions(repo, gitRef));
 
   function toggle(group: string, isOn: boolean) {
     onChange(isOn ? [...selected, group] : selected.filter((name) => name !== group));

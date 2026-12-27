@@ -1,6 +1,7 @@
+import { vaultOptions } from "@/features/brain/api/brain";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import { useGetVault } from "@/features/brain/hooks/use-get-vault";
 import { type NoteSelection, useNoteSelection } from "@/features/brain/hooks/use-note-selection";
 import { parseNote } from "@/features/brain/utils/note";
 import { getBacklinkNotes, countGhosts, getNotePaths } from "@/features/brain/utils/note-list";
@@ -29,7 +30,7 @@ export type BrainVaultView =
 const NO_FILES: BrainVault["files"] = [];
 
 export function useBrainVault(): BrainVaultView {
-  const vaultQuery = useGetVault();
+  const vaultQuery = useQuery(vaultOptions());
   const selection = useNoteSelection();
   const notes = useMemo(
     () => (vaultQuery.data?.files ?? NO_FILES).map(parseNote),

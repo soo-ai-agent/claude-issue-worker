@@ -1,5 +1,6 @@
-import { useGetChecks } from "@/features/dashboard/hooks/use-get-checks";
-import { useGetSettings } from "@/features/dashboard/hooks/use-get-settings";
+import { settingsFileOptions } from "@/lib/github/settings";
+import { checksOptions } from "@/features/dashboard/api/pull-request";
+import { useQuery } from "@tanstack/react-query";
 import { useMergePullRequest } from "@/features/dashboard/hooks/use-merge-pull-request";
 import { findMergeBlock } from "@/features/dashboard/utils/merge-block";
 import type { PullRequest } from "@/types/github";
@@ -13,9 +14,9 @@ export interface MergeButtonView {
 }
 
 export function useMergeButton(pullRequest: PullRequest): MergeButtonView {
-  const settingsQuery = useGetSettings();
+  const settingsQuery = useQuery(settingsFileOptions());
   const mergeMutation = useMergePullRequest();
-  const checksQuery = useGetChecks(pullRequest.head.sha);
+  const checksQuery = useQuery(checksOptions(pullRequest.head.sha));
   const mergeMethod = settingsQuery.data?.values.CLAUDE_MERGE_METHOD ?? "merge";
 
   function merge(onSettled: () => void) {

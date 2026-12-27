@@ -1,5 +1,5 @@
-import { useGetTestComments } from "@/features/tests/hooks/use-get-test-comments";
-import { useGetTestRuns } from "@/features/tests/hooks/use-get-test-runs";
+import { testCommentsOptions, testRunsOptions } from "@/lib/github/tests";
+import { useQuery } from "@tanstack/react-query";
 import { findRunPr, makeTestRows } from "@/features/tests/utils/tests";
 import type { TestRow } from "@/features/tests/types";
 import type { Comment, WorkflowRun } from "@/types/github";
@@ -19,11 +19,14 @@ const NO_RUNS: WorkflowRun[] = [];
 const NO_COMMENTS = new Map<number, Comment[]>();
 
 export function useTestRows(): TestRowsView {
-  const runsQuery = useGetTestRuns();
+  const runsQuery = useQuery(testRunsOptions());
   const runs = runsQuery.data ?? NO_RUNS;
   const runPrs = runs.map(findRunPr).filter((pr) => pr !== null);
   const prs = [...new Set(runPrs)].toSorted((left, right) => left - right);
-  const commentsQuery = useGetTestComments(prs, runsQuery.isSuccess && prs.length > 0);
+  const commentsQuery = useQuery({
+    ...testCommentsOptions(prs),
+    enabled: runsQuery.isSuccess && prs.length > 0,
+  });
 
   if (runsQuery.isPending || (prs.length > 0 && commentsQuery.isPending)) {
     return { status: "pending" };

@@ -1,6 +1,6 @@
+import { sharedSkillsOptions, skillsRepositoryOptions } from "@/features/skills/api/shared-skills";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { useGetSharedSkills } from "@/features/skills/hooks/use-get-shared-skills";
-import { useGetSkillsRepository } from "@/features/skills/hooks/use-get-skills-repository";
 import { makeLoaded } from "@/features/skills/utils/loaded";
 import { splitNames } from "@/features/skills/utils/shared-skills";
 import type { SkillsSource } from "@/features/skills/types";
@@ -9,11 +9,11 @@ export function useSkillsSource(values: Record<string, string>): SkillsSource {
   const repo = values.CLAUDE_SKILLS_REPO ?? "";
   const pinnedRef = values.CLAUDE_SKILLS_REF ?? "";
   const groupsText = values.CLAUDE_SKILLS_GROUPS;
-  const repositoryQuery = useGetSkillsRepository(repo);
+  const repositoryQuery = useQuery(skillsRepositoryOptions(repo));
   const skillsRepository = repositoryQuery.data ?? null;
   const readRef =
     pinnedRef !== "" ? pinnedRef : (skillsRepository?.repository.default_branch ?? "");
-  const sharedQuery = useGetSharedSkills(skillsRepository === null ? "" : repo, readRef);
+  const sharedQuery = useQuery(sharedSkillsOptions(skillsRepository === null ? "" : repo, readRef));
 
   const groups = useMemo(() => splitNames(groupsText), [groupsText]);
   const repository = useMemo(

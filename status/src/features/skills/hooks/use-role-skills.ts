@@ -1,5 +1,6 @@
-import { useGetSettings } from "@/features/skills/hooks/use-get-settings";
-import { useGetSkills } from "@/features/skills/hooks/use-get-skills";
+import { localSkillsOptions } from "@/lib/github/setup";
+import { settingsFileOptions } from "@/lib/github/settings";
+import { useQuery } from "@tanstack/react-query";
 import { useSkillsSource } from "@/features/skills/hooks/use-skills-source";
 import { mergeSkills, pickSkillsInGroups } from "@/features/skills/utils/shared-skills";
 import type { SharedSkill, SkillRow } from "@/features/skills/types";
@@ -19,10 +20,10 @@ export type RoleSkillsView =
 const NO_VALUES: Record<string, string> = {};
 
 export function useRoleSkills(): RoleSkillsView {
-  const settingsQuery = useGetSettings();
+  const settingsQuery = useQuery(settingsFileOptions());
   const values = settingsQuery.data?.values ?? NO_VALUES;
   const addDirs = settingsQuery.data === undefined ? undefined : (values.CLAUDE_ADD_DIRS ?? "");
-  const skillsQuery = useGetSkills(addDirs);
+  const skillsQuery = useQuery(localSkillsOptions(addDirs));
   const source = useSkillsSource(values);
 
   if (settingsQuery.isLoadingError) {
