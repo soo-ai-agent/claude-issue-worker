@@ -9,6 +9,7 @@
 import { Stage } from "@/features/dashboard/types";
 import type { Comment, Commit } from "@/types/github";
 import { CommentStart, isCiFailedComment } from "@/utils/comment-kind";
+import { readReviewFindings } from "@/utils/review-findings";
 
 // ── 카드의 모양 ─────────────────────────────────────
 
@@ -174,31 +175,20 @@ export function makeReviewCard(comment: Comment): RelayCard {
     nextStepText = "수정 요청 → 일꾼에게 다시 고치기";
   }
 
+  const doneLines = [makeDataLine(`판정 ${getVerdict(title)}`)];
+  const findings = readReviewFindings(comment.body.split("\n"));
+  if (findings !== null) {
+    doneLines.push(makeDataLine(`지적 ${findings.length}개`));
+  }
+
   return {
     role: Stage.REVIEW,
     status,
-    doneLines: [
-      makeDataLine(`판정 ${getVerdict(title)}`),
-      makeDataLine(`지적 ${countReviewFindings(comment.body)}개`),
-    ],
+    doneLines,
     nextStepText,
     time: comment.created_at,
     url: comment.html_url,
   };
-}
-
-const FINDINGS_HEADING = /^##\s*지적\s*$/m; // 「## 지적」 줄
-const NEXT_HEADING = /^##\s/m; // 「## 확인하지 못한 것」처럼 다음 절이 시작되는 줄
-const NUMBERED_LINE = /^\s*\d+\.\s/; // 「1. `a.ts:1` 문제」
-
-// 리뷰의 「## 지적」 절에서 번호가 붙은 줄을 센다.
-export function countReviewFindings(body: string): number {
-  const afterHeading = body.split(FINDINGS_HEADING)[1];
-  if (afterHeading === undefined) {
-    return 0;
-  }
-  const findings = afterHeading.split(NEXT_HEADING)[0];
-  return findings.split("\n").filter((line) => NUMBERED_LINE.test(line)).length;
 }
 
 // ── CI 확인 ─────────────────────────────────────────

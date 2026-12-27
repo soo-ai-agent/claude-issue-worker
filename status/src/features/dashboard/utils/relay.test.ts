@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
 import { type RelayRound, type RelaySource, makeRelayRounds, findCardRun } from "./relay";
-import { type RelayCard, RelayStatus, countReviewFindings } from "./relay-card";
+import { type RelayCard, RelayStatus } from "./relay-card";
 import { Stage } from "@/features/dashboard/types";
 import type { Comment, Commit, WorkflowRun } from "@/types/github";
 
@@ -142,12 +142,6 @@ test("질문으로 멈춘 착수와 도는 일꾼 실행을 보여 준다", () =
   );
   expect(summary(rounds)).toEqual([["queue:done", "work:running"]]);
   expect(rounds[0].cards[1].status).toBe(RelayStatus.RUNNING);
-});
-
-test("리뷰 지적 수를 센다", () => {
-  expect(countReviewFindings(REVIEW_FAILED)).toBe(2);
-  expect(countReviewFindings("## 지적\n\n없음")).toBe(0);
-  expect(countReviewFindings("지적 절 없음")).toBe(0);
 });
 
 const START = createComment("🤖 착수했어요", "2026-01-01T00:00:00Z");

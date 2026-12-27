@@ -3,6 +3,7 @@
 import { PersonCause } from "@/features/dashboard/types";
 import type { Comment } from "@/types/github";
 import { isReviewComment, isStopComment, isTestComment } from "@/utils/comment-kind";
+import { isNothing, readReviewFindings } from "@/utils/review-findings";
 
 // ── 까닭의 모양 ─────────────────────────────────────
 
@@ -78,7 +79,7 @@ export function findPersonReason(
     case PersonCause.TEST_BY_PERSON:
       return findTestReason("❌", "통과하지 못한 것", text, reasonComment, comments);
     case PersonCause.REVIEW_ROUNDS:
-      return findReviewReason("지적", "남은 고칠 점", text, reasonComment, comments);
+      return findReviewReason(FINDINGS_TITLE, "남은 고칠 점", text, reasonComment, comments);
     case PersonCause.REVIEW_UNKNOWN: {
       const title = "확인하지 못한 것";
       return findReviewReason(title, title, text, reasonComment, comments);
@@ -123,6 +124,8 @@ function findTestReason(
   return makePersonReason(report, { tab: "test", text, itemsTitle, items });
 }
 
+const FINDINGS_TITLE = "지적";
+
 // 마지막 리뷰의 「## sectionTitle」 절에 적힌 목록을 찾는다.
 function findReviewReason(
   sectionTitle: string,
@@ -135,7 +138,10 @@ function findReviewReason(
   if (report === undefined) {
     return makePersonReason(stopComment, { tab: null, text: stopText, itemsTitle, items: [] });
   }
-  const items = getListItems(getSection(report.body, sectionTitle));
+  let items = getListItems(getSection(report.body, sectionTitle));
+  if (sectionTitle === FINDINGS_TITLE) {
+    items = readReviewFindings(report.body.split("\n")) ?? [];
+  }
   return makePersonReason(report, { tab: "review", text: stopText, itemsTitle, items });
 }
 
@@ -185,14 +191,13 @@ function getSection(body: string, title: string): string {
 }
 
 const LIST_ITEM = /^(?:[-*]|\d+\.)\s+(.+)$/; // 「- 첫째」, 「* 첫째」, 「1. 첫째」
-const NOTHING = /^["“]?없음["”]?\.?$/; // 「없음」, 「"없음".」
 
 // 들여 쓴 줄은 앞 항목에 덧붙인 말이라 뺀다.
 function getListItems(section: string): string[] {
   const items: string[] = [];
   for (const line of section.split("\n")) {
     const item = LIST_ITEM.exec(line)?.[1].trim();
-    if (item !== undefined && !NOTHING.test(item)) {
+    if (item !== undefined && !isNothing(item)) {
       items.push(item);
     }
   }
@@ -222,7 +227,7 @@ function getRowsWithMark(section: string, mark: string): string[] {
 function findFirstSentence(section: string): string | null {
   const lines = section.split("\n").map((line) => line.trim());
   const firstLine = lines.find((line) => line !== "" && !line.startsWith("|"));
-  if (firstLine === undefined || NOTHING.test(firstLine)) {
+  if (firstLine === undefined || isNothing(firstLine)) {
     return null;
   }
   return firstLine;

@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 
 import { makeLogLines } from "./logs";
-import { countFindings } from "./role-summary/reviewer";
 import { LineKind, pickLastSections, getLineKind, splitSections } from "./sections";
 import { getDoneText, readIssueNumbers, makeLogSummary, pickSummaryFiles } from "./summary";
 import { StatusTone } from "@/types/shared";
@@ -108,10 +107,6 @@ test("테스터: 판정, 통과·실패 수, 종료 코드, 테스트 커밋", (
 test("리뷰어: 판정, 지적 수, 넘겨준 곳", () => {
   expect(factsOf("review", REVIEW)).toEqual({ 판정: "APPROVED", 지적: "0개" });
   expect(makeLogSummary("review", REVIEW).handoff).toBe("지켜보기에게 넘겼어요(CI 확인)");
-  expect(
-    countFindings(["## 지적", "- 하나", "  - 하나의 설명", "- 둘", "## 확인하지 못한 것", "- 셋"]),
-  ).toBe(2);
-  expect(countFindings(["VERDICT: APPROVED"])).toBeNull();
 });
 
 test("착수: 새 줄(이유 포함)과 예전 줄을 다 읽는다", () => {
@@ -406,8 +401,8 @@ test("한 일 — 리뷰어: 판정과 리뷰어가 적은 까닭, 고칠 점 �
     getDoneText(null, "review", [
       "VERDICT: CHANGES_REQUESTED",
       "## 지적",
-      "- 하나",
-      "- 둘",
+      "1. 하나",
+      "2. 둘",
       "재작업 트리거됨 (앞선 0회)",
     ]),
   ).toBe("바뀐 코드를 읽고 고칠 점 2개를 찾았어요.");
