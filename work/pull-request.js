@@ -3,7 +3,9 @@ const fs = require("fs");
 
 function printNewPr(title, sourceBranch, targetBranch, bodyFile) {
   const body = fs.readFileSync(bodyFile, "utf8");
-  process.stdout.write(JSON.stringify({ title: title, head: sourceBranch, base: targetBranch, body: body }));
+  process.stdout.write(
+    JSON.stringify({ title: title, head: sourceBranch, base: targetBranch, body: body }),
+  );
 }
 
 function printNewBody(bodyFile) {
