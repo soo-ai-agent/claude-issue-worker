@@ -134,9 +134,9 @@ sequenceDiagram
 | 테스터 | 테스트가 통과했다 | 리뷰어 | `shared/next-role.sh` 의 `start_next_role_after_test` |
 | 테스터 | 테스트가 실패했고, 재작업 상한 안이고, 사람이 push 한 변경이 아니다 | 일꾼(재작업) | `shared/next-role.sh` 의 `ask_worker_to_fix` |
 | 리뷰어 | 고칠 점이 있고, 재작업 상한 안이다 | 일꾼(재작업) | `shared/next-role.sh` 의 `ask_worker_to_fix` |
-| watch | 리뷰를 통과한 PR 의 CI 가 실패했고, CI 고치기 상한 안이다 | 일꾼(재작업) | `watch/watch` |
-| watch | 사용량 한도의 리셋 시각이 지났다 | 멈췄던 그 실행을 다시 | `watch/watch` |
-| watch | 자동 병합으로 스킬이나 평가 사례가 기본 브랜치에 들어갔다 | Eval(기본 브랜치) | `watch/watch` |
+| watch | 리뷰를 통과한 PR 의 CI 가 실패했고, CI 고치기 상한 안이다 | 일꾼(재작업) | `watch/ci.py` |
+| watch | 사용량 한도의 리셋 시각이 지났다 | 멈췄던 그 실행을 다시 | `watch/resume.py` |
+| watch | 자동 병합으로 스킬이나 평가 사례가 기본 브랜치에 들어갔다 | Eval(기본 브랜치) | `watch/merge.py` |
 | 일꾼, 테스터, 리뷰어의 워크플로 | 실행이 끝났다. 성공, 실패, 취소 모두 | 착수. 정리와 watch 가 뒤따라 돈다 | `.github/workflows/` 의 `work.yml`, `test.yml`, `review.yml` |
 | 사람 | 대시보드에서 버튼을 누른다 | 착수, 테스터, Eval, 대화로 작업, 끝난 실행을 다시 | `status/src` |
 

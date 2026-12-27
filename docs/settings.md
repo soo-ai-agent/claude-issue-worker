@@ -123,7 +123,7 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 - 관문 항목: 기본 브랜치로 가지 않음, 리뷰한 커밋이 지금 커밋과 같음, CI 통과, 바뀐 줄과 파일 수, 위험 경로 없음,
   충돌과 보호 규칙 없음(`mergeable_state` 가 `clean`), 오늘 자동 병합 수가 상한 아래.
 - 위험 경로 고정 목록은 CI·`.claude/`·`CLAUDE.md`, 마이그레이션과 SQL, `.env` 와 키 파일, 배포 설정, 의존성 파일과 lock 이다.
-  전체는 [watch/watch](../watch/watch) 의 `RISK_PATHS` 에 있다.
+  전체는 [watch/gate.py](../watch/gate.py) 의 `RISK_PATHS` 에 있다.
 - 기본 브랜치로 가는 PR 은 자동 병합하지 않으므로 `on` 은 `CLAUDE_BASE_BRANCH` 와 함께 쓴다.
 
 ## 일꾼, 테스터, 리뷰어가 함께 쓰는 항목
