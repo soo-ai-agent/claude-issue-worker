@@ -1,14 +1,7 @@
 import { expect, test } from "vitest";
 
-import {
-  type RelayCard,
-  RelayStatus,
-  type RelayRound,
-  type RelaySource,
-  makeRelayRounds,
-  countReviewFindings,
-  findCardRun,
-} from "./relay";
+import { type RelayRound, type RelaySource, makeRelayRounds, findCardRun } from "./relay";
+import { type RelayCard, RelayStatus, countReviewFindings } from "./relay-card";
 import { Stage } from "@/features/dashboard/types";
 import type { Comment, Commit, WorkflowRun } from "@/types/github";
 

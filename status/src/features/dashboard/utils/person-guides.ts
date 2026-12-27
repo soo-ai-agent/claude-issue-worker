@@ -1,32 +1,23 @@
+// 이슈 카드마다 사람에게 보여 줄 안내를 모은다. 홈과 이슈 목록이 함께 쓴다.
+import type { IssueCard, PersonTodoItem } from "@/features/dashboard/types";
 import {
   type PersonGuideWithReason,
-  findPersonGuide,
   findGuideWithReason,
+  findPersonGuide,
+  isCauseInComments,
 } from "@/features/dashboard/utils/person";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import { type PersonTodoItem, type IssueCard, PersonCause } from "@/features/dashboard/types";
 import type { PersonComments } from "@/types/shared";
 
-const NEEDS_COMMENTS: PersonCause[] = [PersonCause.HALTED, PersonCause.NOT_STARTED];
-
+// 까닭을 알려면 코멘트를 받아 와야 하는 카드
 export function getCardsNeedingComments(cards: IssueCard[]): IssueCard[] {
   return cards.filter((card) => {
     const guide = findPersonGuide(card.state);
-    return guide !== null && NEEDS_COMMENTS.includes(guide.cause);
+    return guide !== null && isCauseInComments(guide.cause);
   });
 }
 
-function findCardGuide(
-  card: IssueCard,
-  comments: PersonComments | undefined,
-): PersonGuideWithReason | null {
-  if (comments !== undefined) {
-    return findGuideWithReason(card.state, mergeAllComments(comments));
-  }
-  const guide = findPersonGuide(card.state);
-  return guide === null ? null : { guide, reasonComment: null, reason: null };
-}
-
+// 이슈 번호로 안내를 찾는 표. comments[0] 은 cardsToRead[0] 의 코멘트이고, 아직 못 받았으면 undefined 다.
 export function makePersonGuides(
   cards: IssueCard[],
   cardsToRead: IssueCard[],
@@ -47,12 +38,28 @@ export function makePersonGuides(
   return guides;
 }
 
+// 코멘트를 아직 못 받았으면 라벨만 보고 고른 안내를 먼저 보여 준다.
+function findCardGuide(
+  card: IssueCard,
+  comments: PersonComments | undefined,
+): PersonGuideWithReason | null {
+  if (comments !== undefined) {
+    return findGuideWithReason(card.state, mergeAllComments(comments));
+  }
+  const guide = findPersonGuide(card.state);
+  return guide === null ? null : { guide, reasonComment: null, reason: null };
+}
+
 export function makePersonTodoItems(
   cards: IssueCard[],
   persons: Map<number, PersonGuideWithReason>,
 ): PersonTodoItem[] {
-  return cards.flatMap((card): PersonTodoItem[] => {
-    const person = persons.get(card.issue.number) ?? null;
-    return person === null ? [] : [{ card, person }];
-  });
+  const items: PersonTodoItem[] = [];
+  for (const card of cards) {
+    const person = persons.get(card.issue.number);
+    if (person !== undefined) {
+      items.push({ card, person });
+    }
+  }
+  return items;
 }

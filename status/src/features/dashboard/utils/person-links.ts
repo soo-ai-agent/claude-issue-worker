@@ -1,11 +1,12 @@
+// 사람이 할 일의 버튼을 어디로 가는 링크로 그릴지 정한다.
 import { getIssuePath } from "@/config/paths";
+import type { ToCommentState } from "@/features/dashboard/types";
 import {
   PERSON_ACTION_TEXT,
   PersonAction,
   findPersonActionPath,
 } from "@/features/dashboard/utils/person";
 import type { Comment } from "@/types/github";
-import type { ToCommentState } from "@/features/dashboard/types";
 
 export interface PersonLink {
   label: string;
@@ -13,41 +14,43 @@ export interface PersonLink {
   state: ToCommentState | null;
 }
 
-function makeReasonLinks(
-  path: string,
-  issueNumber: number,
-  reasonComment: Comment | null | undefined,
-): PersonLink[] {
-  const isListScreen = reasonComment === undefined;
-  if (isListScreen) {
-    return [{ label: PERSON_ACTION_TEXT[PersonAction.REASON], path, state: null }];
-  }
-  const hasNoReason = reasonComment === null;
-  if (hasNoReason) {
-    return [{ label: "역할별 기록 보기", path: getIssuePath(issueNumber, "relay"), state: null }];
-  }
-  return [];
-}
-
+// reasonComment: 목록 화면은 undefined, 이슈 화면은 이유가 적힌 코멘트이거나 없으면 null 이다.
 export function makePersonLinks(
   actions: PersonAction[],
   issueNumber: number,
   reasonComment: Comment | null | undefined,
 ): PersonLink[] {
-  return actions.flatMap((action): PersonLink[] => {
-    const path = findPersonActionPath(action, issueNumber);
-    if (path === null) {
-      return [];
+  const links: PersonLink[] = [];
+  for (const action of actions) {
+    const link = findPersonLink(action, issueNumber, reasonComment);
+    if (link !== null) {
+      links.push(link);
     }
-    if (action === PersonAction.REASON) {
-      return makeReasonLinks(path, issueNumber, reasonComment);
+  }
+  return links;
+}
+
+function findPersonLink(
+  action: PersonAction,
+  issueNumber: number,
+  reasonComment: Comment | null | undefined,
+): PersonLink | null {
+  // 이슈 화면에는 이유가 이미 보이므로 「이유 보기」를 뺀다. 이유가 없으면 역할별 기록으로 보낸다.
+  const isIssueScreen = reasonComment !== undefined;
+  if (action === PersonAction.REASON && isIssueScreen) {
+    if (reasonComment !== null) {
+      return null;
     }
-    return [
-      {
-        label: PERSON_ACTION_TEXT[action],
-        path,
-        state: action === PersonAction.COMMENT ? { toComment: true } : null,
-      },
-    ];
-  });
+    return { label: "역할별 기록 보기", path: getIssuePath(issueNumber, "relay"), state: null };
+  }
+
+  const path = findPersonActionPath(action, issueNumber);
+  if (path === null) {
+    return null;
+  }
+  return {
+    label: PERSON_ACTION_TEXT[action],
+    path,
+    state: action === PersonAction.COMMENT ? { toComment: true } : null,
+  };
 }

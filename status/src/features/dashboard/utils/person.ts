@@ -1,9 +1,17 @@
+// 자동 작업이 멈췄을 때 사람에게 보여 줄 안내(무슨 일, 할 일, 버튼)를 고른다.
+// 읽는 차례: 안내의 모양 → 안내 고르기 → 멈춤 코멘트에서 까닭 읽기 → 버튼 → 까닭마다 보여 줄 글
 import { LOGS_PATH, TESTS_PATH, getIssuePath } from "@/config/paths";
+import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
 import { type PersonReason, findPersonReason } from "@/features/dashboard/utils/person-why";
-import { isStopComment } from "@/features/dashboard/utils/work-rounds";
-import { Stage, type StageState, PersonCause, Progress } from "@/features/dashboard/types";
 import type { Comment } from "@/types/github";
+import { CommentStart, isStopComment } from "@/utils/comment-kind";
 
+// 이 이름으로 가져다 쓰는 화면이 있어 함께 내보낸다.
+export const RESULT_START = CommentStart.WORK_REPORT;
+
+// ── 안내의 모양 ─────────────────────────────────────
+
+// 사람이 누를 버튼
 export enum PersonAction {
   REASON = "reason",
   TEST = "test",
@@ -16,6 +24,7 @@ export enum PersonAction {
   RERUN = "rerun",
 }
 
+// 화면에는 whatHappened 가 「무슨 일」, steps 가 「할 일」, actions 가 버튼으로 보인다
 export interface PersonGuide {
   cause: PersonCause;
   whatHappened: string;
@@ -29,12 +38,179 @@ export interface PersonGuideWithReason {
   reason: PersonReason | null;
 }
 
-type GuideText = Omit<PersonGuide, "cause">;
+// ── 안내 고르기 ─────────────────────────────────────
+
+// 단계(라벨)만 보고 고른다. 사람이 할 일이 없으면 null 이다.
+export function findPersonGuide(state: StageState): PersonGuide | null {
+  if (state.progress === Progress.NEEDS_PERSON) {
+    return getGuideByCause(state.cause);
+  }
+  if (state.progress === Progress.LIMITED) {
+    return getGuideByCause(PersonCause.LIMIT);
+  }
+  if (state.progress === Progress.WAITING && state.stage === Stage.MERGE) {
+    return getGuideByCause(PersonCause.MERGE);
+  }
+  return null;
+}
+
+// 코멘트까지 읽어 까닭을 더 좁힌다.
+export function findGuideWithReason(
+  state: StageState,
+  comments: Comment[],
+): PersonGuideWithReason | null {
+  const guide = findPersonGuide(state);
+  if (guide === null) {
+    return null;
+  }
+  const guideOnly = { guide, reasonComment: null, reason: null };
+
+  // 한도 대기는 언제 다시 도는지 적힌 코멘트를 함께 보여 준다.
+  if (guide.cause === PersonCause.LIMIT) {
+    const limitComment = comments.findLast((comment) =>
+      comment.body.startsWith(CommentStart.LIMIT),
+    );
+    return { guide, reasonComment: limitComment ?? null, reason: null };
+  }
+  if (!isCauseInComments(guide.cause)) {
+    return guideOnly;
+  }
+
+  // 멈춤, 질문, 일꾼의 보고 가운데 마지막 것이 지금의 까닭이다.
+  const lastComment = comments.findLast(
+    (comment) =>
+      isStopComment(comment) ||
+      comment.body.startsWith(CommentStart.QUESTION) ||
+      comment.body.startsWith(CommentStart.WORK_REPORT),
+  );
+  if (lastComment === undefined) {
+    return guideOnly;
+  }
+  if (isStopComment(lastComment)) {
+    const stopGuide = findStopGuide(lastComment.body) ?? guide;
+    const reason = findPersonReason(stopGuide.cause, lastComment, comments);
+    return { guide: stopGuide, reasonComment: lastComment, reason };
+  }
+  // 멈춤 라벨이 있는데 마지막 코멘트가 멈춤이 아니면, 앞의 멈춤 코멘트는 지난 일이라 까닭으로 쓰지 않는다.
+  if (guide.cause === PersonCause.HALTED) {
+    return guideOnly;
+  }
+  if (lastComment.body.startsWith(CommentStart.QUESTION)) {
+    const questionGuide = getGuideByCause(PersonCause.QUESTION);
+    return { guide: questionGuide, reasonComment: lastComment, reason: null };
+  }
+  return {
+    guide: getGuideByCause(PersonCause.NO_CHANGE),
+    reasonComment: null,
+    reason: findPersonReason(PersonCause.NO_CHANGE, lastComment, comments),
+  };
+}
+
+// 라벨만으로는 까닭을 알 수 없어 코멘트를 읽어야 하는가
+export function isCauseInComments(cause: PersonCause): boolean {
+  return cause === PersonCause.HALTED || cause === PersonCause.NOT_STARTED;
+}
+
+function getGuideByCause(cause: PersonCause): PersonGuide {
+  return { cause, ...GUIDE_BY_CAUSE[cause] };
+}
+
+// ── 멈춤 코멘트에서 까닭 읽기 ───────────────────────
+
+// 멈춤 코멘트의 첫 줄이 어느 까닭인가. 위에서부터 보고 처음 맞는 줄을 쓴다.
+// 엔진이 남기는 문구와 같아야 한다. 예전 문구도 GitHub 에 남아 있어 함께 읽는다. (\d+) 는 고친 횟수다.
+const STOP_PATTERNS: [RegExp, PersonCause][] = [
+  // 「테스트가 3번 통과하지 못해 멈췄어요」, 예전 「테스트가 3회 실패해」
+  [/^테스트가 (\d+)(?:회 실패|번 통과하지)/, PersonCause.TEST_ROUNDS],
+  // 「리뷰에서 3번 고쳐도 고칠 점이 남아」, 예전 「리뷰 3회 후에도」
+  [/^리뷰(?:에서)? (\d+)(?:회 후에도|번 고쳐도)/, PersonCause.REVIEW_ROUNDS],
+  // 「CI 자동 검사가 2번 고쳐도」, 예전 「CI 가 실패했어요(build). 고치기를 2번 했으니」
+  [/^CI .*?(\d+)번/, PersonCause.CI_ROUNDS],
+  // 「관문은 지났지만 자동으로 병합하지 못했어요」
+  [/^관문/, PersonCause.MERGE_FAILED],
+  // 「테스트를 끝까지 돌리지 못해 통과인지 알 수 없어요」, 예전 「테스터가 통과/실패를 판정하지 못했어요」
+  [/^테스.*(?:판정하지 못했어요|통과인지 알 수 없어요)/, PersonCause.TEST_UNKNOWN],
+  // 「리뷰어가 통과인지 판단하지 못했어요」, 예전 「리뷰어가 판정을 내지 못했어요」
+  [/^리뷰어가 (?:판정을 내지|통과인지 판단하지) 못했어요/, PersonCause.REVIEW_UNKNOWN],
+  // 「테스트가 통과하지 못했어요.」 몇 번인지 없으면 사람이 올린 변경이다
+  [/^테스트가 통과하지 못했어요\./, PersonCause.TEST_BY_PERSON],
+  // 「테스트 설정이 비어 있어」, 예전 「설정(.github/claude.yml)에 CLAUDE_TEST_COMMAND 가 없어」
+  [/^설정\(\.github\/claude\.yml\)에|^테스트 설정이 비어/, PersonCause.SETTINGS_MISSING],
+  // 「일꾼이 고치면 안 되는 파일을 고쳐서」, 예전 「일꾼이 설정 파일을 고쳐 push 하지 않았어요」
+  [/고쳐 push 하지 않았어요|고치면 안 되는 파일/, PersonCause.FORBIDDEN_FILES],
+  // 「일꾼이 테스트를 시작하지 못해」, 예전 「리뷰어를 띄우지 못했어요」
+  [/띄우지 못했어요|시작하지 못/, PersonCause.NEXT_FAILED],
+  // 「작업이 끝까지 가지 못했어요」
+  [/^작업이 끝까지 가지 못했어요/, PersonCause.WORK_FAILED],
+  // 「리뷰가 끝까지 가지 못했어요」, 「바뀐 내용을 비교하지 못해」, 「테스트를 올리지 못해」
+  [/끝까지 가지 못했어요|비교하지 못|push 하지 못했어요|올리지 못해/, PersonCause.CHECK_FAILED],
+];
+
+const WARNING_MARK = /^(?:⚠️|\s)+/u;
+
+export function findStopGuide(body: string): PersonGuide | null {
+  const firstLine = body.split("\n")[0].replace(WARNING_MARK, "");
+  for (const [pattern, cause] of STOP_PATTERNS) {
+    const match = pattern.exec(firstLine);
+    if (match === null) {
+      continue;
+    }
+    const guide = getGuideByCause(cause);
+    const count = match[1];
+    if (count === undefined) {
+      return guide;
+    }
+    return { ...guide, whatHappened: guide.whatHappened.replace(MANY_TIMES, `${count}번`) };
+  }
+  return null;
+}
+
+// ── 버튼 ────────────────────────────────────────────
+
+export const PERSON_ACTION_TEXT: Record<PersonAction, string> = {
+  [PersonAction.REASON]: "이유 보기",
+  [PersonAction.TEST]: "테스트 결과 보기",
+  [PersonAction.REVIEW]: "리뷰 보기",
+  [PersonAction.PR]: "PR 보기",
+  [PersonAction.MERGE]: "PR 보고 병합",
+  [PersonAction.COMMENT]: "코멘트 남기기",
+  [PersonAction.LOGS]: "로그 보기",
+  [PersonAction.SETTINGS]: "테스트 설정 열기",
+  [PersonAction.RERUN]: "테스트와 리뷰 다시 돌리기",
+};
+
+// 이슈 화면의 탭으로 가는 버튼
+const TAB_BY_ACTION: Partial<Record<PersonAction, string>> = {
+  [PersonAction.REASON]: "overview",
+  [PersonAction.TEST]: "test",
+  [PersonAction.REVIEW]: "review",
+  [PersonAction.PR]: "pr",
+  [PersonAction.MERGE]: "pr",
+  [PersonAction.COMMENT]: "overview",
+};
+
+// 가는 곳이 없으면 null 이다. 「다시 돌리기」는 링크가 아니라 그 자리에서 실행하는 버튼이다.
+export function findPersonActionPath(action: PersonAction, issueNumber: number): string | null {
+  const tab = TAB_BY_ACTION[action];
+  if (tab !== undefined) {
+    return getIssuePath(issueNumber, tab);
+  }
+  if (action === PersonAction.LOGS) {
+    return LOGS_PATH;
+  }
+  if (action === PersonAction.SETTINGS) {
+    return `${TESTS_PATH}/settings`;
+  }
+  return null;
+}
+
+// ── 까닭마다 보여 줄 글 ─────────────────────────────
 
 const COMMENT_RESTARTS = "이슈에 코멘트로 어떻게 할지 알려 줘요. 그러면 일꾼이 다시 시작해요.";
+// 몇 번인지 알면 「3번」으로 바꿔 보여 준다
 const MANY_TIMES = "여러 번";
 
-const GUIDE_BY_CAUSE: Record<PersonCause, GuideText> = {
+const GUIDE_BY_CAUSE: Record<PersonCause, Omit<PersonGuide, "cause">> = {
   [PersonCause.HALTED]: {
     whatHappened: "자동 작업이 멈췄어요.",
     steps: ["멈춘 이유를 읽어요.", COMMENT_RESTARTS],
@@ -160,142 +336,3 @@ const GUIDE_BY_CAUSE: Record<PersonCause, GuideText> = {
     actions: [PersonAction.LOGS, PersonAction.RERUN],
   },
 };
-
-export const PERSON_ACTION_TEXT: Record<PersonAction, string> = {
-  [PersonAction.REASON]: "이유 보기",
-  [PersonAction.TEST]: "테스트 결과 보기",
-  [PersonAction.REVIEW]: "리뷰 보기",
-  [PersonAction.PR]: "PR 보기",
-  [PersonAction.MERGE]: "PR 보고 병합",
-  [PersonAction.COMMENT]: "코멘트 남기기",
-  [PersonAction.LOGS]: "로그 보기",
-  [PersonAction.SETTINGS]: "테스트 설정 열기",
-  [PersonAction.RERUN]: "테스트와 리뷰 다시 돌리기",
-};
-
-const TAB_BY_ACTION: Partial<Record<PersonAction, string>> = {
-  [PersonAction.REASON]: "overview",
-  [PersonAction.TEST]: "test",
-  [PersonAction.REVIEW]: "review",
-  [PersonAction.PR]: "pr",
-  [PersonAction.MERGE]: "pr",
-  [PersonAction.COMMENT]: "overview",
-};
-
-export function findPersonActionPath(action: PersonAction, issueNumber: number): string | null {
-  const tab = TAB_BY_ACTION[action];
-  if (tab !== undefined) {
-    return getIssuePath(issueNumber, tab);
-  }
-  if (action === PersonAction.LOGS) {
-    return LOGS_PATH;
-  }
-  if (action === PersonAction.SETTINGS) {
-    return `${TESTS_PATH}/settings`;
-  }
-  return null;
-}
-
-function getGuideByCause(cause: PersonCause): PersonGuide {
-  return { cause, ...GUIDE_BY_CAUSE[cause] };
-}
-
-export function findPersonGuide(state: StageState): PersonGuide | null {
-  if (state.progress === Progress.NEEDS_PERSON) {
-    return getGuideByCause(state.cause);
-  }
-  if (state.progress === Progress.LIMITED) {
-    return getGuideByCause(PersonCause.LIMIT);
-  }
-  if (state.progress === Progress.WAITING && state.stage === Stage.MERGE) {
-    return getGuideByCause(PersonCause.MERGE);
-  }
-  return null;
-}
-
-// 엔진이 남기는 문구와 같아야 한다. 예전 문구도 GitHub 에 남아 있어 함께 읽는다.
-const STOP_PATTERNS: [RegExp, PersonCause][] = [
-  [/^테스트가 (\d+)(?:회 실패|번 통과하지)/, PersonCause.TEST_ROUNDS],
-  [/^리뷰(?:에서)? (\d+)(?:회 후에도|번 고쳐도)/, PersonCause.REVIEW_ROUNDS],
-  [/^CI .*?(\d+)번/, PersonCause.CI_ROUNDS],
-  [/^관문/, PersonCause.MERGE_FAILED],
-  [/^테스.*(?:판정하지 못했어요|통과인지 알 수 없어요)/, PersonCause.TEST_UNKNOWN],
-  [/^리뷰어가 (?:판정을 내지|통과인지 판단하지) 못했어요/, PersonCause.REVIEW_UNKNOWN],
-  [/^테스트가 통과하지 못했어요\./, PersonCause.TEST_BY_PERSON],
-  [/^설정\(\.github\/claude\.yml\)에|^테스트 설정이 비어/, PersonCause.SETTINGS_MISSING],
-  [/고쳐 push 하지 않았어요|고치면 안 되는 파일/, PersonCause.FORBIDDEN_FILES],
-  [/띄우지 못했어요|시작하지 못/, PersonCause.NEXT_FAILED],
-  [/^작업이 끝까지 가지 못했어요/, PersonCause.WORK_FAILED],
-  [/끝까지 가지 못했어요|비교하지 못|push 하지 못했어요|올리지 못해/, PersonCause.CHECK_FAILED],
-];
-
-const WARNING_MARK = /^(?:⚠️|\s)+/u;
-
-export function findStopGuide(body: string): PersonGuide | null {
-  const firstLine = body.split("\n")[0].replace(WARNING_MARK, "");
-  for (const [pattern, cause] of STOP_PATTERNS) {
-    const match = pattern.exec(firstLine);
-    if (match !== null) {
-      const guide = getGuideByCause(cause);
-      return match[1] === undefined
-        ? guide
-        : { ...guide, whatHappened: guide.whatHappened.replace(MANY_TIMES, `${match[1]}번`) };
-    }
-  }
-  return null;
-}
-
-export const RESULT_START = "🤖 Claude 실행 결과";
-const QUESTION_START = "❓";
-const LIMIT_START = "⏸";
-
-export function findGuideWithReason(
-  state: StageState,
-  comments: Comment[],
-): PersonGuideWithReason | null {
-  const guide = findPersonGuide(state);
-  if (guide === null) {
-    return null;
-  }
-  if (guide.cause === PersonCause.LIMIT) {
-    const limitComment =
-      comments.findLast((comment) => comment.body.startsWith(LIMIT_START)) ?? null;
-    return { guide, reasonComment: limitComment, reason: null };
-  }
-  const guideWithoutReason: PersonGuideWithReason = { guide, reasonComment: null, reason: null };
-  if (guide.cause !== PersonCause.HALTED && guide.cause !== PersonCause.NOT_STARTED) {
-    return guideWithoutReason;
-  }
-  const lastComment = comments.findLast(
-    (comment) =>
-      isStopComment(comment) ||
-      comment.body.startsWith(QUESTION_START) ||
-      comment.body.startsWith(RESULT_START),
-  );
-  if (lastComment === undefined) {
-    return guideWithoutReason;
-  }
-  if (isStopComment(lastComment)) {
-    const narrowed = findStopGuide(lastComment.body) ?? guide;
-    return {
-      guide: narrowed,
-      reasonComment: lastComment,
-      reason: findPersonReason(narrowed.cause, lastComment, comments),
-    };
-  }
-  if (guide.cause === PersonCause.HALTED) {
-    return guideWithoutReason;
-  }
-  if (lastComment.body.startsWith(QUESTION_START)) {
-    return {
-      guide: getGuideByCause(PersonCause.QUESTION),
-      reasonComment: lastComment,
-      reason: null,
-    };
-  }
-  return {
-    guide: getGuideByCause(PersonCause.NO_CHANGE),
-    reasonComment: null,
-    reason: findPersonReason(PersonCause.NO_CHANGE, lastComment, comments),
-  };
-}

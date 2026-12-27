@@ -1,12 +1,66 @@
+// 「타임라인」 화면의 사건을 만든다. 라벨, 코멘트, 커밋, 실패한 실행이 저마다 사건 하나가 된다.
+// 읽는 차례: 이슈 하나의 사건 → 저장소 전체의 사건 → 날짜로 묶기 → 라벨, 코멘트, 커밋을 사건으로 바꾸기
 import { REPOSITORY } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
-import { getPullRequestNumbers, getIssueTestRuns } from "@/features/dashboard/utils/stage";
+import { Actor, type TimelineDay, type TimelineEvent } from "@/features/dashboard/types";
+import { getIssueTestRuns, getPullRequestNumbers } from "@/features/dashboard/utils/stage";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
-import { TEST_COMMENT_START } from "@/utils/comment-kind";
-import { getDayText } from "@/utils/time";
-import { type TimelineEvent, type TimelineDay, Actor } from "@/features/dashboard/types";
-import type { IssueDetail, TimelineSource } from "@/types/shared";
 import type { Comment, Commit, IssueEvent, WorkflowRun } from "@/types/github";
+import type { IssueDetail, TimelineSource } from "@/types/shared";
+import { CommentStart } from "@/utils/comment-kind";
+import { getDayText } from "@/utils/time";
+
+export function makeIssueTimelineEvents(detail: IssueDetail): TimelineEvent[] {
+  const issueNumber = detail.issue.number;
+  const prNumbers = getPullRequestNumbers(detail.pullRequest);
+  const testRuns = getIssueTestRuns(detail.runs, issueNumber, prNumbers);
+
+  const events = makeLabelEvents(detail.issueEvents, issueNumber);
+  for (const prNumber of prNumbers) {
+    events.push(...makeLabelEvents(detail.pullRequestEvents, prNumber));
+  }
+  for (const comment of [...detail.comments, ...detail.pullRequestComments]) {
+    events.push(makeCommentEvent(comment));
+  }
+  for (const commit of detail.commits) {
+    events.push(makeCommitEvent(commit, issueNumber, testRuns));
+  }
+  return events;
+}
+
+export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEvent[] {
+  const { board } = source;
+  const prNumbers = board.pullRequests.map((pullRequest) => pullRequest.number);
+
+  const events: TimelineEvent[] = [];
+  for (const record of source.labelEvents) {
+    events.push(...makeLabelEvents([record], record.issue.number));
+  }
+  for (const comment of source.comments) {
+    events.push(makeCommentEvent(comment));
+  }
+  for (const run of board.runs) {
+    if (run.conclusion === "failure") {
+      events.push(makeFailedRunEvent(run));
+    }
+  }
+  for (const { issueNumber, commits } of source.branchCommits) {
+    const testRuns = getIssueTestRuns(board.runs, issueNumber, prNumbers);
+    for (const commit of commits) {
+      events.push(makeCommitEvent(commit, issueNumber, testRuns));
+    }
+  }
+  return events;
+}
+
+// 최근 날짜부터, 하루 안에서도 최근 사건부터 놓는다.
+export function groupEventsByDay(events: TimelineEvent[]): TimelineDay[] {
+  const newestFirst = events.toSorted((left, right) => right.time.localeCompare(left.time));
+  const eventsByDay = Map.groupBy(newestFirst, (event) => getDayText(event.time));
+  return [...eventsByDay].map(([day, dayEvents]) => ({ day, events: dayEvents }));
+}
+
+// ── 라벨 ────────────────────────────────────────────
 
 interface LabelMeaning {
   actor: Actor;
@@ -25,42 +79,17 @@ const MEANING_BY_LABEL: Record<string, LabelMeaning> = {
   [EngineLabel.HALTED]: { actor: Actor.ENGINE, text: "멈춤" },
 };
 
-const HEADING_MARK = /^#+\s*/;
-const COMMENT_TEXT_MAX_LENGTH = 80;
-
-const ACTOR_BY_COMMENT_START: [string, Actor][] = [
-  ["📝", Actor.WORKER],
-  ["📋", Actor.WORKER],
-  ["🧭", Actor.WORKER],
-  ["📡", Actor.WORKER],
-  ["🤖 착수", Actor.DISPATCH],
-  ["❓", Actor.DISPATCH],
-  ["🤖", Actor.WORKER],
-  [TEST_COMMENT_START, Actor.TESTER],
-  ["## 🧪", Actor.ENGINE],
-  ["## 🔍", Actor.REVIEWER],
-  ["⚠️", Actor.ENGINE],
-  ["⏸", Actor.ENGINE],
-  ["▶️", Actor.ENGINE],
-  ["## 🛠", Actor.ENGINE],
-  ["## 🚦", Actor.ENGINE],
-];
-
-function getFirstLine(text: string): string {
-  return text.split("\n")[0];
-}
-
+// 라벨을 붙인 기록만 사건으로 바꾼다. 위의 표에 없는 라벨은 뺀다.
 function makeLabelEvents(records: IssueEvent[], number: number): TimelineEvent[] {
   const events: TimelineEvent[] = [];
   for (const record of records) {
-    if (
-      record.event !== "labeled" ||
-      !("label" in record) ||
-      !(record.label.name in MEANING_BY_LABEL)
-    ) {
+    if (record.event !== "labeled" || !("label" in record)) {
       continue;
     }
     const meaning = MEANING_BY_LABEL[record.label.name];
+    if (meaning === undefined) {
+      continue;
+    }
     events.push({
       time: record.created_at,
       numberText: `#${number}`,
@@ -72,6 +101,42 @@ function makeLabelEvents(records: IssueEvent[], number: number): TimelineEvent[]
   return events;
 }
 
+// ── 코멘트 ──────────────────────────────────────────
+
+const COMMENT_TEXT_MAX_LENGTH = 80;
+
+// 코멘트의 첫머리로 누가 썼는지 안다. 위에서부터 보고 처음 맞는 줄을 쓴다.
+const ACTOR_BY_COMMENT_START: [string, Actor][] = [
+  ["📝", Actor.WORKER],
+  ["📋", Actor.WORKER],
+  ["🧭", Actor.WORKER],
+  ["📡", Actor.WORKER],
+  ["🤖 착수", Actor.DISPATCH],
+  ["❓", Actor.DISPATCH],
+  ["🤖", Actor.WORKER],
+  [CommentStart.TEST, Actor.TESTER],
+  ["## 🧪", Actor.ENGINE],
+  ["## 🔍", Actor.REVIEWER],
+  ["⚠️", Actor.ENGINE],
+  ["⏸", Actor.ENGINE],
+  ["▶️", Actor.ENGINE],
+  ["## 🛠", Actor.ENGINE],
+  ["## 🚦", Actor.ENGINE],
+];
+
+function makeCommentEvent(comment: Comment): TimelineEvent {
+  // 예: 「https://api.github.com/repos/…/issues/31」 → 「31」
+  const number = comment.issue_url.slice(comment.issue_url.lastIndexOf("/") + 1);
+  const title = getFirstLine(comment.body).replace(/^#+\s*/, "");
+  return {
+    time: comment.created_at,
+    numberText: `#${number}`,
+    actor: getCommentActor(comment.body),
+    text: title.slice(0, COMMENT_TEXT_MAX_LENGTH),
+    url: comment.html_url,
+  };
+}
+
 function getCommentActor(body: string): Actor {
   for (const [start, actor] of ACTOR_BY_COMMENT_START) {
     if (body.startsWith(start)) {
@@ -81,16 +146,7 @@ function getCommentActor(body: string): Actor {
   return Actor.PERSON;
 }
 
-function makeCommentEvent(comment: Comment): TimelineEvent {
-  const number = comment.issue_url.slice(comment.issue_url.lastIndexOf("/") + 1);
-  return {
-    time: comment.created_at,
-    numberText: `#${number}`,
-    actor: getCommentActor(comment.body),
-    text: getFirstLine(comment.body).replace(HEADING_MARK, "").slice(0, COMMENT_TEXT_MAX_LENGTH),
-    url: comment.html_url,
-  };
-}
+// ── 커밋과 실패한 실행 ──────────────────────────────
 
 function makeCommitEvent(
   commit: Commit,
@@ -106,58 +162,16 @@ function makeCommitEvent(
   };
 }
 
-export function makeIssueTimelineEvents(detail: IssueDetail): TimelineEvent[] {
-  const issueNumber = detail.issue.number;
-  const prNumbers = getPullRequestNumbers(detail.pullRequest);
-  const testRuns = getIssueTestRuns(detail.runs, issueNumber, prNumbers);
-  const events = makeLabelEvents(detail.issueEvents, issueNumber);
-  for (const prNumber of prNumbers) {
-    events.push(...makeLabelEvents(detail.pullRequestEvents, prNumber));
-  }
-  for (const comment of [...detail.comments, ...detail.pullRequestComments]) {
-    events.push(makeCommentEvent(comment));
-  }
-  for (const commit of detail.commits) {
-    events.push(makeCommitEvent(commit, issueNumber, testRuns));
-  }
-  return events;
+function makeFailedRunEvent(run: WorkflowRun): TimelineEvent {
+  return {
+    time: run.updated_at,
+    numberText: "",
+    actor: Actor.ENGINE,
+    text: `실행 실패: ${run.display_title}`,
+    url: run.html_url,
+  };
 }
 
-export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEvent[] {
-  const events: TimelineEvent[] = [];
-  for (const record of source.labelEvents) {
-    events.push(...makeLabelEvents([record], record.issue.number));
-  }
-  for (const comment of source.comments) {
-    events.push(makeCommentEvent(comment));
-  }
-  for (const run of source.board.runs) {
-    if (run.conclusion === "failure") {
-      events.push({
-        time: run.updated_at,
-        numberText: "",
-        actor: Actor.ENGINE,
-        text: `실행 실패: ${run.display_title}`,
-        url: run.html_url,
-      });
-    }
-  }
-  const prNumbers = source.board.pullRequests.map((pullRequest) => pullRequest.number);
-  for (const branch of source.branchCommits) {
-    const testRuns = getIssueTestRuns(source.board.runs, branch.issueNumber, prNumbers);
-    for (const commit of branch.commits) {
-      events.push(makeCommitEvent(commit, branch.issueNumber, testRuns));
-    }
-  }
-  return events;
-}
-
-export function groupEventsByDay(events: TimelineEvent[]): TimelineDay[] {
-  const newestFirst = events.toSorted((left, right) => right.time.localeCompare(left.time));
-  const eventsByDay = Map.groupBy(newestFirst, (event) => getDayText(event.time));
-  const days: TimelineDay[] = [];
-  for (const [day, dayEvents] of eventsByDay) {
-    days.push({ day, events: dayEvents });
-  }
-  return days;
+function getFirstLine(text: string): string {
+  return text.split("\n")[0];
 }

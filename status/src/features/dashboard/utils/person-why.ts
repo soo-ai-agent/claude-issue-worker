@@ -1,94 +1,33 @@
-import { isReviewComment, isStopComment } from "@/features/dashboard/utils/work-rounds";
-import { isTestComment } from "@/utils/comment-kind";
+// 사람 확인이 필요한 까닭(왜)을 멈춤 코멘트와 역할의 보고에서 뽑는다.
+// 읽는 차례: 까닭의 모양 → 까닭 찾기 → 멈춤 코멘트 읽기 → 보고 읽기
 import { PersonCause } from "@/features/dashboard/types";
 import type { Comment } from "@/types/github";
+import { isReviewComment, isStopComment, isTestComment } from "@/utils/comment-kind";
+
+// ── 까닭의 모양 ─────────────────────────────────────
 
 export interface PersonReason {
   text: string | null;
   itemsTitle: string;
   items: string[];
-  moreCount: number;
-  tab: string | null;
+  moreCount: number; // items 에 다 담지 못하고 남은 수
+  tab: string | null; // 「전체 보기」가 열 이슈 화면의 탭. 없으면 url 로 간다
   url: string;
 }
 
 const MAX_ITEMS = 3;
 const MAX_ITEM_LENGTH = 160;
 
-const WHY_LINE = /^- \*\*왜\*\*: (.+)$/m;
-const SENTENCE_POINTING_ABOVE = /[^.]*바로 위[^.]*\.?/g;
-const VERDICT_NOTE = /\s*\(판정: [A-Z_]*\)/g;
-const LIST_ITEM = /^(?:[-*]|\d+\.)\s+(.+)$/;
-const TABLE_DIVIDER = /^\|[\s:|-]+\|$/;
-const NOTHING = /^["“]?없음["”]?\.?$/;
-const BOLD_MARK = /\*\*/g;
-const HEADING = /^## /m;
-
-const NOT_CHECKED = "➖";
-const NOT_PASSED = "❌";
-
-export function findStopReason(body: string): string | null {
-  const line = WHY_LINE.exec(body)?.[1];
-  if (line === undefined) {
-    return null;
-  }
-  const text = line.replace(SENTENCE_POINTING_ABOVE, "").replace(VERDICT_NOTE, "").trim();
-  return text === "" ? null : text;
+interface ReasonParts {
+  tab: string | null;
+  text: string | null;
+  itemsTitle: string;
+  items: string[];
 }
 
-function getSectionText(body: string, title: string): string {
-  const start = body.indexOf(`## ${title}`);
-  if (start < 0) {
-    return "";
-  }
-  const rest = body.slice(start).split("\n").slice(1).join("\n");
-  const end = rest.search(HEADING);
-  return end < 0 ? rest : rest.slice(0, end);
-}
-
-function getListItems(section: string): string[] {
-  return section
-    .split("\n")
-    .map((line) => LIST_ITEM.exec(line)?.[1].trim())
-    .filter((item) => item !== undefined)
-    .filter((item) => !NOTHING.test(item));
-}
-
-function getRowsWithMark(section: string, mark: string): string[] {
-  return section
-    .split("\n")
-    .filter((line) => line.startsWith("|") && !TABLE_DIVIDER.test(line.trim()))
-    .map((line) =>
-      line
-        .split("|")
-        .slice(1, -1)
-        .map((cell) => cell.trim()),
-    )
-    .filter(([, result = ""]) => result.includes(mark))
-    .map(([criterion, , howChecked = ""]) =>
-      howChecked === "" ? criterion : `${criterion} — ${howChecked}`,
-    );
-}
-
-function findFirstLine(section: string): string | null {
-  const firstLine = section
-    .split("\n")
-    .map((line) => line.trim())
-    .find((line) => line !== "" && !line.startsWith("|"));
-  return firstLine === undefined || NOTHING.test(firstLine) ? null : firstLine;
-}
-
-function cutLongItem(item: string): string {
-  return item.length > MAX_ITEM_LENGTH ? `${item.slice(0, MAX_ITEM_LENGTH)}…` : item;
-}
-
-function makePersonReason(
-  comment: Comment,
-  tab: string | null,
-  text: string | null,
-  itemsTitle: string,
-  items: string[],
-): PersonReason | null {
+// 보여 줄 글도 목록도 없으면 null 이다.
+function makePersonReason(comment: Comment, parts: ReasonParts): PersonReason | null {
+  const { tab, text, itemsTitle, items } = parts;
   if (text === null && items.length === 0) {
     return null;
   }
@@ -102,59 +41,11 @@ function makePersonReason(
   };
 }
 
-const RESULT_SECTION_TITLE = "완료 기준별 결과";
-
-function findTestReason(
-  mark: string,
-  itemsTitle: string,
-  stopText: string | null,
-  stopComment: Comment,
-  comments: Comment[],
-): PersonReason | null {
-  const report = comments.findLast(isTestComment);
-  if (report === undefined) {
-    return makePersonReason(stopComment, null, stopText, itemsTitle, []);
-  }
-  const resultSection = getSectionText(report.body, RESULT_SECTION_TITLE);
-  const rows = getRowsWithMark(resultSection, mark);
-  const isFailedRowMissing = mark === NOT_PASSED && rows.length === 0;
-  const items = isFailedRowMissing ? getListItems(getSectionText(report.body, "실패 원인")) : rows;
-  return makePersonReason(
-    report,
-    "test",
-    stopText ?? findFirstLine(resultSection),
-    itemsTitle,
-    items,
-  );
+function cutLongItem(item: string): string {
+  return item.length > MAX_ITEM_LENGTH ? `${item.slice(0, MAX_ITEM_LENGTH)}…` : item;
 }
 
-function findReviewReason(
-  section: string,
-  itemsTitle: string,
-  stopText: string | null,
-  stopComment: Comment,
-  comments: Comment[],
-): PersonReason | null {
-  const report = comments.findLast(isReviewComment);
-  if (report === undefined) {
-    return makePersonReason(stopComment, null, stopText, itemsTitle, []);
-  }
-  return makePersonReason(
-    report,
-    "review",
-    stopText,
-    itemsTitle,
-    getListItems(getSectionText(report.body, section)),
-  );
-}
-
-const CI_NAMES_IN_OLD_STOP = /\(([^)]+)\)/;
-const FILES_IN_OLD_STOP = /: (.+)$/;
-
-function readOldStopItems(stopComment: Comment, pattern: RegExp, separator: string): string[] {
-  const firstLine = stopComment.body.split("\n")[0];
-  return pattern.exec(firstLine)?.[1].split(separator) ?? [];
-}
+// ── 까닭 찾기 ───────────────────────────────────────
 
 export function findPersonReason(
   cause: PersonCause,
@@ -164,49 +55,175 @@ export function findPersonReason(
   if (reasonComment === null) {
     return null;
   }
+
+  // 바꾼 것 없이 끝났으면 멈춤 코멘트가 없다. 일꾼의 보고에서 못 한 것을 찾는다.
   if (cause === PersonCause.NO_CHANGE) {
-    const undoneItems = getListItems(getSectionText(reasonComment.body, "못 한 것")).map((item) =>
-      item.replace(BOLD_MARK, ""),
-    );
-    return makePersonReason(reasonComment, null, null, "일꾼이 하지 못했다고 적은 것", undoneItems);
+    const undoneItems = getListItems(getSection(reasonComment.body, "못 한 것"));
+    return makePersonReason(reasonComment, {
+      tab: null,
+      text: null,
+      itemsTitle: "일꾼이 하지 못했다고 적은 것",
+      items: undoneItems.map((item) => item.replaceAll("**", "")),
+    });
   }
+
   if (!isStopComment(reasonComment)) {
     return null;
   }
-  const stopText = findStopReason(reasonComment.body);
+  const text = findStopReason(reasonComment.body);
   switch (cause) {
     case PersonCause.TEST_UNKNOWN:
-      return findTestReason(NOT_CHECKED, "확인하지 못한 것", stopText, reasonComment, comments);
+      return findTestReason("➖", "확인하지 못한 것", text, reasonComment, comments);
     case PersonCause.TEST_ROUNDS:
     case PersonCause.TEST_BY_PERSON:
-      return findTestReason(NOT_PASSED, "통과하지 못한 것", stopText, reasonComment, comments);
+      return findTestReason("❌", "통과하지 못한 것", text, reasonComment, comments);
     case PersonCause.REVIEW_ROUNDS:
-      return findReviewReason("지적", "남은 고칠 점", stopText, reasonComment, comments);
-    case PersonCause.REVIEW_UNKNOWN:
-      return findReviewReason(
-        "확인하지 못한 것",
-        "확인하지 못한 것",
-        stopText,
-        reasonComment,
-        comments,
-      );
+      return findReviewReason("지적", "남은 고칠 점", text, reasonComment, comments);
+    case PersonCause.REVIEW_UNKNOWN: {
+      const title = "확인하지 못한 것";
+      return findReviewReason(title, title, text, reasonComment, comments);
+    }
     case PersonCause.CI_ROUNDS:
-      return makePersonReason(
-        reasonComment,
-        "pr",
-        stopText,
-        "통과하지 못한 검사",
-        stopText === null ? readOldStopItems(reasonComment, CI_NAMES_IN_OLD_STOP, ", ") : [],
-      );
+      return makePersonReason(reasonComment, {
+        tab: "pr",
+        text,
+        itemsTitle: "통과하지 못한 검사",
+        items: text === null ? readOldCheckNames(reasonComment) : [],
+      });
     case PersonCause.FORBIDDEN_FILES:
-      return makePersonReason(
-        reasonComment,
-        null,
-        stopText,
-        "손대려던 파일",
-        stopText === null ? readOldStopItems(reasonComment, FILES_IN_OLD_STOP, " ") : [],
-      );
+      return makePersonReason(reasonComment, {
+        tab: null,
+        text,
+        itemsTitle: "손대려던 파일",
+        items: text === null ? readOldFileNames(reasonComment) : [],
+      });
     default:
-      return makePersonReason(reasonComment, null, stopText, "", []);
+      return makePersonReason(reasonComment, { tab: null, text, itemsTitle: "", items: [] });
   }
+}
+
+// 마지막 테스트 보고의 표에서 mark(➖ 확인 못 함, ❌ 실패)가 붙은 완료 기준을 찾는다.
+function findTestReason(
+  mark: string,
+  itemsTitle: string,
+  stopText: string | null,
+  stopComment: Comment,
+  comments: Comment[],
+): PersonReason | null {
+  const report = comments.findLast(isTestComment);
+  if (report === undefined) {
+    return makePersonReason(stopComment, { tab: null, text: stopText, itemsTitle, items: [] });
+  }
+  const resultSection = getSection(report.body, "완료 기준별 결과");
+  let items = getRowsWithMark(resultSection, mark);
+  if (mark === "❌" && items.length === 0) {
+    items = getListItems(getSection(report.body, "실패 원인"));
+  }
+  const text = stopText ?? findFirstSentence(resultSection);
+  return makePersonReason(report, { tab: "test", text, itemsTitle, items });
+}
+
+// 마지막 리뷰의 「## sectionTitle」 절에 적힌 목록을 찾는다.
+function findReviewReason(
+  sectionTitle: string,
+  itemsTitle: string,
+  stopText: string | null,
+  stopComment: Comment,
+  comments: Comment[],
+): PersonReason | null {
+  const report = comments.findLast(isReviewComment);
+  if (report === undefined) {
+    return makePersonReason(stopComment, { tab: null, text: stopText, itemsTitle, items: [] });
+  }
+  const items = getListItems(getSection(report.body, sectionTitle));
+  return makePersonReason(report, { tab: "review", text: stopText, itemsTitle, items });
+}
+
+// ── 멈춤 코멘트 읽기 ────────────────────────────────
+
+const WHY_LINE = /^- \*\*왜\*\*: (.+)$/m; // 「- **왜**: 일꾼이 여러 번 고쳤지만 …」
+const SENTENCE_POINTING_ABOVE = /[^.]*바로 위[^.]*\.?/g; // 「남은 문제는 바로 위 결과에 있어요.」
+const VERDICT_NOTE = /\s*\(판정: [A-Z_]*\)/g; // 「(판정: BLOCKED)」
+
+// 멈춤 코멘트의 「왜」 줄. 화면에서는 뜻이 없는 「바로 위」 문장과 판정 낱말은 뺀다.
+export function findStopReason(body: string): string | null {
+  const whyText = WHY_LINE.exec(body)?.[1];
+  if (whyText === undefined) {
+    return null;
+  }
+  const text = whyText.replace(SENTENCE_POINTING_ABOVE, "").replace(VERDICT_NOTE, "").trim();
+  return text === "" ? null : text;
+}
+
+// 예전 멈춤 코멘트에는 「왜」 줄이 없어서 첫 줄에서 이름을 읽는다.
+// 예: 「⚠️ CI 가 실패했어요(build, lint). …」 → build, lint
+function readOldCheckNames(stopComment: Comment): string[] {
+  const match = /\(([^)]+)\)/.exec(stopComment.body.split("\n")[0]);
+  return match === null ? [] : match[1].split(", ");
+}
+
+// 예: 「⚠️ 일꾼이 설정 파일을 고쳐 push 하지 않았어요: .github/claude.yml」 → .github/claude.yml
+function readOldFileNames(stopComment: Comment): string[] {
+  const match = /: (.+)$/.exec(stopComment.body.split("\n")[0]);
+  return match === null ? [] : match[1].split(" ");
+}
+
+// ── 보고 읽기 ───────────────────────────────────────
+
+// 「## 제목」 다음 줄부터 다음 「## 」 앞까지의 글
+function getSection(body: string, title: string): string {
+  const titleStart = body.indexOf(`## ${title}`);
+  if (titleStart === -1) {
+    return "";
+  }
+  const titleEnd = body.indexOf("\n", titleStart);
+  if (titleEnd === -1) {
+    return "";
+  }
+  const afterTitle = body.slice(titleEnd + 1);
+  return afterTitle.split(/^## /m)[0];
+}
+
+const LIST_ITEM = /^(?:[-*]|\d+\.)\s+(.+)$/; // 「- 첫째」, 「* 첫째」, 「1. 첫째」
+const NOTHING = /^["“]?없음["”]?\.?$/; // 「없음」, 「"없음".」
+
+// 들여 쓴 줄은 앞 항목에 덧붙인 말이라 뺀다.
+function getListItems(section: string): string[] {
+  const items: string[] = [];
+  for (const line of section.split("\n")) {
+    const item = LIST_ITEM.exec(line)?.[1].trim();
+    if (item !== undefined && !NOTHING.test(item)) {
+      items.push(item);
+    }
+  }
+  return items;
+}
+
+const TABLE_DIVIDER = /^\|[\s:|-]+\|$/; // 「|---|---|---|」
+
+// 표의 줄은 「| 완료 기준 | 결과 | 어떻게 확인했나 |」 모양이다. 결과에 mark 가 있는 줄만 고른다.
+function getRowsWithMark(section: string, mark: string): string[] {
+  const rows: string[] = [];
+  for (const line of section.split("\n")) {
+    if (!line.startsWith("|") || TABLE_DIVIDER.test(line.trim())) {
+      continue;
+    }
+    // 줄의 처음과 끝에 있는 | 바깥은 빈칸이라 뺀다.
+    const cells = line.split("|").slice(1, -1);
+    const [criterion, result = "", howChecked = ""] = cells.map((cell) => cell.trim());
+    if (result.includes(mark)) {
+      rows.push(howChecked === "" ? criterion : `${criterion} — ${howChecked}`);
+    }
+  }
+  return rows;
+}
+
+// 표가 아닌 첫 글줄. 예: 「완료 기준 4개 중 3개 통과했어요.」
+function findFirstSentence(section: string): string | null {
+  const lines = section.split("\n").map((line) => line.trim());
+  const firstLine = lines.find((line) => line !== "" && !line.startsWith("|"));
+  if (firstLine === undefined || NOTHING.test(firstLine)) {
+    return null;
+  }
+  return firstLine;
 }
