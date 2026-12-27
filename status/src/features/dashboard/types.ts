@@ -1,7 +1,6 @@
-import type { Commit, WorkflowRun, Issue, PullRequest } from "@/types/github";
-import type { Turn, LogFile } from "@/types/shared";
+import type { Commit, Issue, PullRequest } from "@/types/github";
+import type { Turn } from "@/types/shared";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
-import type { RelayCard } from "@/features/dashboard/utils/relay-card";
 
 // ── 이슈의 단계 ────────────────────────────────
 
@@ -62,23 +61,6 @@ export interface IssueCard {
 
 // ── 홈, 흐름, 이슈 목록 ────────────────────────
 
-export interface FlowColumnView {
-  stage: Stage;
-  totalCount: number;
-  cards: IssueCard[];
-}
-
-export interface IssueRowView {
-  card: IssueCard;
-  sentence: string | null;
-  firstAction: IssueRowAction | null;
-}
-
-export interface IssueRowAction {
-  label: string;
-  path: string;
-}
-
 export interface PersonTodoItem {
   card: IssueCard;
   person: PersonGuideWithReason;
@@ -89,17 +71,6 @@ export interface PersonTodoItem {
 // 링크로 옮겨 갈 때 「코멘트 칸으로 가라」고 알리는 표시
 export interface ToCommentState {
   toComment: true;
-}
-
-export interface IssueChecklist {
-  source: ChecklistSource;
-  items: string[];
-}
-
-export enum ChecklistSource {
-  BODY = "body",
-  COMMENT = "comment",
-  NONE = "none",
 }
 
 // 일꾼의 커밋 한 묶음. 테스트나 리뷰가 실패할 때마다 다음 묶음이 시작된다
@@ -122,57 +93,13 @@ export enum TaskState {
   TODO = "todo",
 }
 
-export interface CommitGroupView {
-  label: string;
-  entries: CommitEntryView[];
-}
-
-export interface CommitEntryView {
-  commit: Commit;
-  order: number;
-  subject: string;
-  taskNumberText: string | null;
-  isBig: boolean;
-}
-
 // ── 이슈 화면: PR ──────────────────────────────
-
-export enum PullRequestPhase {
-  OPEN = "open",
-  MERGED = "merged",
-  CLOSED = "closed",
-}
-
-export interface CommitStatus {
-  id: number;
-  context: string;
-  state: string;
-  target_url: string | null;
-}
 
 export interface Merge {
   number: number;
   // 그사이 새 커밋이 들어오면 GitHub 이 이 값을 보고 409 로 병합을 막는다.
   sha: string;
   method: string;
-}
-
-// ── 이슈 화면: 역할별 처리 기록 ────────────────
-
-export interface RelayRoundView {
-  round: number;
-  cards: RelayCardView[];
-}
-
-export interface RelayCardView {
-  card: RelayCard;
-  log: LogFile | null;
-}
-
-// 카드의 「로그」 링크를 찾는 함수
-export interface LogFinder {
-  getLatestLogByRun: (files: LogFile[]) => Map<number, LogFile>;
-  findRunIdInText: (text: string | null) => number | null;
 }
 
 // ── 타임라인 ───────────────────────────────────
@@ -206,18 +133,6 @@ export interface TimelineLane {
   events: TimelineEvent[];
 }
 
-export interface TimelineLaneView {
-  lane: TimelineLane;
-  barLeft: string;
-  barWidth: string;
-  markers: TimelineMarkerView[];
-}
-
-export interface TimelineMarkerView {
-  leftPercent: string;
-  events: TimelineEvent[];
-}
-
 export enum TimeUnit {
   HOUR = "시간",
   DAY = "일",
@@ -225,42 +140,9 @@ export enum TimeUnit {
 
 // ── 새 이슈 초안 ───────────────────────────────
 
-export interface DraftConversationView {
-  turnRows: DraftTurnRow[];
-  waitingPrompt: string | null;
-  isQueued: boolean;
-  runsWithoutReply: WorkflowRun[];
-  isEmpty: boolean;
-  isBusy: boolean;
-  message: string;
-  changeMessage: (message: string) => void;
-  canSend: boolean;
-  send: () => void;
-  sendError: Error | null;
-  isOldWorkflow: boolean;
-  threadError: Error | null;
-}
-
 export interface DraftTurnRow {
   turn: Turn;
   isStopped: boolean;
-}
-
-export interface DraftEditorView {
-  title: string;
-  changeTitle: (title: string) => void;
-  body: string;
-  changeBody: (body: string) => void;
-  bodyMode: BodyMode;
-  changeBodyMode: (mode: BodyMode) => void;
-  isReady: boolean;
-  checklistCount: number;
-  receivedAt: string | null;
-  isBusy: boolean;
-  isCreatingIssue: boolean;
-  createdIssue: Issue | null;
-  createError: Error | null;
-  createIssue: () => void;
 }
 
 export enum BodyMode {

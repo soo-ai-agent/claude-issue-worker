@@ -2,22 +2,31 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { api } from "@/lib/api-client";
-import type { CommitStatus, Merge } from "@/features/dashboard/types";
+import type { Merge } from "@/features/dashboard/types";
 import type { CheckRun, CheckRunList } from "@/types/github";
 
-export interface CombinedStatus {
-  statuses: CommitStatus[];
+interface CommitStatus {
+  id: number;
+  context: string;
+  state: string;
+  target_url: string | null;
 }
 
-const pullRequestQueryKeys = {
-  checks: (sha: string) => ["checks", sha] as const,
-};
+export function checksOptions(sha: string) {
+  return queryOptions({
+    queryKey: ["checks", sha],
+    queryFn: () => fetchChecks(sha),
+    refetchInterval: RELOAD_INTERVAL_MS,
+  });
+}
 
-function findConclusion(state: string): string | null {
-  if (state === "pending") {
-    return null;
-  }
-  return state === "success" ? "success" : "failure";
+// GitHub 은 검사 결과를 새 방식(check-runs)과 옛 방식(status) 두 곳에 나눠 두므로 둘을 합친다
+async function fetchChecks(sha: string): Promise<CheckRun[]> {
+  const commitPath = `/commits/${encodeURIComponent(sha)}`;
+  const listRequest = api.get<CheckRunList>(`${commitPath}/check-runs?per_page=100`);
+  const combined = await api.get<{ statuses: CommitStatus[] }>(`${commitPath}/status?per_page=100`);
+  const list = await listRequest;
+  return [...list.check_runs, ...combined.statuses.map(makeCheckFromStatus)];
 }
 
 export function makeCheckFromStatus(status: CommitStatus): CheckRun {
@@ -30,22 +39,11 @@ export function makeCheckFromStatus(status: CommitStatus): CheckRun {
   };
 }
 
-async function fetchChecks(sha: string): Promise<CheckRun[]> {
-  const listRequest = api.get<CheckRunList>(
-    `/commits/${encodeURIComponent(sha)}/check-runs?per_page=100`,
-  );
-  const combined = await api.get<CombinedStatus>(
-    `/commits/${encodeURIComponent(sha)}/status?per_page=100`,
-  );
-  return [...(await listRequest).check_runs, ...combined.statuses.map(makeCheckFromStatus)];
-}
-
-export function checksOptions(sha: string) {
-  return queryOptions({
-    queryKey: pullRequestQueryKeys.checks(sha),
-    queryFn: () => fetchChecks(sha),
-    refetchInterval: RELOAD_INTERVAL_MS,
-  });
+function findConclusion(state: string): string | null {
+  if (state === "pending") {
+    return null;
+  }
+  return state === "success" ? "success" : "failure";
 }
 
 export function mergePullRequest(merge: Merge) {

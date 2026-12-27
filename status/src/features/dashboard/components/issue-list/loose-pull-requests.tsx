@@ -1,7 +1,12 @@
-import { Section } from "@/components/ui/section";
-import { LoosePullRequestRow } from "@/features/dashboard/components/issue-list/loose-pull-request-row";
+// 이슈 목록의 어느 이슈와도 이어지지 않은 열린 PR 의 표
+import { Link } from "react-router-dom";
+
 import tableStyles from "@/components/ui/data-table.module.css";
-import styles from "./issue-list.module.css";
+import { NoValue } from "@/components/ui/no-value";
+import { Section } from "@/components/ui/section";
+import { findIssueNumber } from "@/config/dashboard";
+import { getIssuePath } from "@/config/paths";
+import styles from "@/features/dashboard/components/issue-list/issue-list.module.css";
 import type { PullRequest } from "@/types/github";
 
 export function LoosePullRequests({ pullRequests }: { pullRequests: PullRequest[] }) {
@@ -24,12 +29,41 @@ export function LoosePullRequests({ pullRequests }: { pullRequests: PullRequest[
             </thead>
             <tbody>
               {pullRequests.map((pullRequest) => (
-                <LoosePullRequestRow key={pullRequest.number} pullRequest={pullRequest} />
+                <PullRequestRow key={pullRequest.number} pullRequest={pullRequest} />
               ))}
             </tbody>
           </table>
         </div>
       </Section>
     </div>
+  );
+}
+
+function PullRequestRow({ pullRequest }: { pullRequest: PullRequest }) {
+  const issueNumber = findIssueNumber(pullRequest.head.ref);
+  return (
+    <tr>
+      <td className={tableStyles.number}>#{pullRequest.number}</td>
+      <td className={tableStyles.wrap}>
+        <a
+          className={tableStyles.title}
+          href={pullRequest.html_url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {pullRequest.title}
+        </a>
+      </td>
+      <td>
+        {issueNumber === null ? (
+          <NoValue />
+        ) : (
+          <Link to={getIssuePath(issueNumber, "overview")}>이슈 #{issueNumber}</Link>
+        )}
+      </td>
+      <td className={tableStyles.code}>
+        {pullRequest.head.ref} → {pullRequest.base.ref}
+      </td>
+    </tr>
   );
 }

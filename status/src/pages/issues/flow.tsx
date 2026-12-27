@@ -1,5 +1,75 @@
-import { FlowBoard } from "@/features/dashboard/components/flow/flow-board";
+// 「단계별 흐름」 화면. 단계마다 세로 칸을 하나씩 두고, 그 단계에 있는 이슈를 카드로 보여 준다
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+
+import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { QueryLoading } from "@/components/query/query-loading";
+import { RefetchFailure } from "@/components/query/refetch-failure";
+import { ISSUES_PERSON_PATH, getFlowStagePath } from "@/config/paths";
+import styles from "@/features/dashboard/components/flow/flow-board.module.css";
+import { IssueCard } from "@/features/dashboard/components/issue-card";
+import { type IssueCard as IssueCardData, Stage } from "@/features/dashboard/types";
+import { STAGE_TEXT, makeIssueCards } from "@/features/dashboard/utils/stage";
+import { boardOptions } from "@/lib/github/board";
+
+// 「사람 확인 필요」는 닫힘 바로 앞에 둔다
+const COLUMN_STAGES = [
+  Stage.QUEUE,
+  Stage.WORK,
+  Stage.TEST,
+  Stage.REVIEW,
+  Stage.CI,
+  Stage.MERGE,
+  Stage.PERSON,
+  Stage.CLOSED,
+];
+const RECENT_CLOSED_COUNT = 3;
 
 export function FlowRoute() {
-  return <FlowBoard />;
+  const boardQuery = useQuery(boardOptions());
+  if (boardQuery.isPending) {
+    return <QueryLoading />;
+  }
+  if (boardQuery.isLoadingError) {
+    return <QueryErrorNotice error={boardQuery.error} />;
+  }
+  const cards = makeIssueCards(boardQuery.data);
+  return (
+    <>
+      <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
+      <div className={styles.columns}>
+        {COLUMN_STAGES.map((stage) => (
+          <FlowColumn
+            key={stage}
+            stage={stage}
+            cards={cards.filter((card) => card.state.stage === stage)}
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function FlowColumn({ stage, cards }: { stage: Stage; cards: IssueCardData[] }) {
+  // 닫힌 이슈는 많아서 최근 것만 보여 준다
+  const shownCards = stage === Stage.CLOSED ? cards.slice(0, RECENT_CLOSED_COUNT) : cards;
+  return (
+    <section className={styles.column} aria-label={`${STAGE_TEXT[stage]} ${cards.length}개`}>
+      <h3>
+        <Link to={stage === Stage.PERSON ? ISSUES_PERSON_PATH : getFlowStagePath(stage)}>
+          {STAGE_TEXT[stage]}
+        </Link>{" "}
+        <span className={styles.count}>{cards.length}</span>
+      </h3>
+      {cards.length === 0 && <p className={styles.none}>없음</p>}
+      {shownCards.map((card) => (
+        <IssueCard key={card.issue.number} card={card} />
+      ))}
+      {shownCards.length < cards.length && (
+        <Link className={styles.more} to={getFlowStagePath(stage)}>
+          모두 보기 (<span className="data">{cards.length}</span>)
+        </Link>
+      )}
+    </section>
+  );
 }

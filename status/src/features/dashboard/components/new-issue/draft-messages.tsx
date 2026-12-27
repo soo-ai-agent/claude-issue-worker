@@ -1,35 +1,160 @@
-import { ClaudeMessage } from "@/features/dashboard/components/new-issue/claude-message";
-import { TurnMessages } from "@/features/dashboard/components/new-issue/turn-messages";
-import { Typing } from "@/features/dashboard/components/new-issue/typing";
-import { UserMessage } from "@/features/dashboard/components/new-issue/user-message";
-import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
-import type { DraftConversationView } from "@/features/dashboard/types";
+// 주고받은 말풍선들. 끝난 말 다음에, 아직 답이 오지 않은 말과 답 없이 끝난 실행을 붙인다
+import { useQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 
-export function DraftMessages({ conversation }: { conversation: DraftConversationView }) {
+import { MarkdownView } from "@/components/ui/markdown";
+import { getRunUrl } from "@/config/dashboard";
+import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
+import type { DraftTurnRow } from "@/features/dashboard/types";
+import {
+  findDraftInReply,
+  removeCurrentDraft,
+  removeDraftFromReply,
+} from "@/features/dashboard/utils/issue-draft";
+import { jobUrlOptions } from "@/lib/github/issue";
+import type { WorkflowRun } from "@/types/github";
+import { type Turn, TurnState } from "@/types/shared";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
+
+interface DraftMessagesProps {
+  turnRows: DraftTurnRow[];
+  waitingPrompt: string | null;
+  isQueued: boolean;
+  lostRuns: WorkflowRun[];
+}
+
+export function DraftMessages({ turnRows, waitingPrompt, isQueued, lostRuns }: DraftMessagesProps) {
   return (
     <ol className={styles.messages} aria-live="polite">
-      {conversation.turnRows.map((row) => (
-        <TurnMessages key={row.turn.run} row={row} />
+      {turnRows.map((row) => (
+        <TurnMessages key={row.turn.run} turn={row.turn} isStopped={row.isStopped} />
       ))}
-      {conversation.waitingPrompt === null ? null : (
+      {waitingPrompt !== null && (
         <>
-          <UserMessage text={conversation.waitingPrompt} at={null} />
+          <UserMessage text={waitingPrompt} at={null} />
           <ClaudeMessage at={null}>
             <Typing text="Claude 를 깨우는 중이에요. 30초쯤 걸려요." />
           </ClaudeMessage>
         </>
       )}
-      {conversation.isQueued ? (
+      {isQueued && (
         <ClaudeMessage at={null}>
           <Typing text="Claude 가 일어나는 중이에요." />
         </ClaudeMessage>
-      ) : null}
-      {conversation.runsWithoutReply.map((run) => (
+      )}
+      {lostRuns.map((run) => (
         <ClaudeMessage key={run.id} at={null} tone="danger">
           실행이 답을 남기지 못하고 끝났어요. 다시 보내 주세요.{" "}
           <a href={run.html_url}>GitHub 에서 보기</a>
         </ClaudeMessage>
       ))}
     </ol>
+  );
+}
+
+// 내가 한 말 하나와 그에 대한 Claude 의 답
+function TurnMessages({ turn, isStopped }: { turn: Turn; isStopped: boolean }) {
+  return (
+    <>
+      <UserMessage text={removeCurrentDraft(turn.prompt)} at={turn.at} />
+      {isStopped ? (
+        <ClaudeMessage at={null} tone="danger">
+          실행이 중간에 멈췄어요. 다시 보내 주세요.
+        </ClaudeMessage>
+      ) : (
+        <ClaudeAnswer turn={turn} />
+      )}
+    </>
+  );
+}
+
+function ClaudeAnswer({ turn }: { turn: Turn }) {
+  const isRunning = turn.state === TurnState.RUNNING;
+  const jobUrlQuery = useQuery(jobUrlOptions(isRunning ? turn.run : null));
+
+  if (isRunning) {
+    const lastActivity = turn.activity.trim().split("\n").at(-1);
+    return (
+      <ClaudeMessage at={null}>
+        <Typing text="코드를 읽는 중이에요" />
+        {lastActivity !== "" && <code className={styles.activity}>{lastActivity}</code>}
+        <a
+          className={styles.liveLog}
+          href={jobUrlQuery.data ?? getRunUrl(turn.run)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          실시간 로그 보기(새 탭)
+        </a>
+      </ClaudeMessage>
+    );
+  }
+
+  // 답에 든 초안은 오른쪽 칸에 보이므로 말풍선에서는 뺀다
+  const reply = removeDraftFromReply(turn.reply);
+  const hasDraft = findDraftInReply(turn.reply) !== null;
+  return (
+    <ClaudeMessage at={turn.at} tone={turn.state === TurnState.DONE ? undefined : "danger"}>
+      {reply !== "" && <MarkdownView text={reply} compact />}
+      {hasDraft && <span className={styles.draftChip}>오른쪽 초안을 고쳤어요</span>}
+    </ClaudeMessage>
+  );
+}
+
+function UserMessage({ text, at }: { text: string; at: string | null }) {
+  return (
+    <li className={styles.message} data-from="user">
+      <span className={styles.meta}>
+        나<MessageTime at={at} />
+      </span>
+      <div className={styles.bubble}>{text}</div>
+    </li>
+  );
+}
+
+interface ClaudeMessageProps {
+  at: string | null;
+  tone?: "danger";
+  children: ReactNode;
+}
+
+function ClaudeMessage({ at, tone, children }: ClaudeMessageProps) {
+  return (
+    <li className={styles.message} data-from="claude" data-tone={tone}>
+      <span className={styles.meta}>
+        Claude
+        <MessageTime at={at} />
+      </span>
+      <div className={styles.bubble}>{children}</div>
+    </li>
+  );
+}
+
+// 말한 사람 이름 뒤에 붙는 시각. 아직 기록되지 않은 말은 시각이 없다
+function MessageTime({ at }: { at: string | null }) {
+  if (at === null) {
+    return null;
+  }
+  return (
+    <>
+      {" "}
+      ·{" "}
+      <time dateTime={at} title={getFullTimeText(at)}>
+        {getShortTimeText(at)}
+      </time>
+    </>
+  );
+}
+
+function Typing({ text }: { text: string }) {
+  return (
+    <span className={styles.typing}>
+      <span className={styles.dots} aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
+      {text}
+    </span>
   );
 }

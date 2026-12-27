@@ -9,15 +9,45 @@ import { EngineLabel } from "@/config/engine";
 import type { Board, BranchCommits, TimelineSource } from "@/types/shared";
 import type { Comment, Issue, PullRequest, Repository, RepositoryIssueEvent } from "@/types/github";
 
-const timelineQueryKeys = {
-  timeline: ["timeline"] as const,
-};
+export function timelineOptions() {
+  return queryOptions({
+    queryKey: ["timeline"],
+    queryFn: fetchTimeline,
+    refetchInterval: RELOAD_INTERVAL_MS,
+  });
+}
+
+// 기다리는 시간을 줄이려고 요청을 먼저 다 보내 놓고, 답은 필요할 때 하나씩 받는다
+async function fetchTimeline(): Promise<TimelineSource> {
+  const boardRequest = fetchBoard();
+  const labelEventsRequest = api.get<RepositoryIssueEvent[]>("/issues/events?per_page=100");
+  const commentsRequest = api.get<Comment[]>(
+    "/issues/comments?sort=created&direction=desc&per_page=100",
+  );
+  const repositoryRequest = api.get<Repository>("");
+
+  const board = await boardRequest;
+  const repository = await repositoryRequest;
+  const issuesWithBranch = board.issues.filter((issue) => hasBranch(issue, board.pullRequests));
+  const branchCommitsRequests = issuesWithBranch.map((issue) =>
+    fetchIssueBranchCommits(issue, board, repository.default_branch),
+  );
+
+  return {
+    board,
+    labelEvents: await labelEventsRequest,
+    comments: await commentsRequest,
+    branchCommits: await Promise.all(branchCommitsRequests),
+  };
+}
 
 // claude-working 라벨은 일꾼이 끝나면 떨어져, 그 라벨로 고르면 테스트와 리뷰 중인 이슈가 빠진다
 function hasBranch(issue: Issue, pullRequests: PullRequest[]): boolean {
-  const isSent =
-    issue.state === "open" && issue.labels.some((label) => label.name === EngineLabel.SENT);
-  return isSent || findPullRequest(pullRequests, getIssueBranch(issue.number)) !== null;
+  if (findPullRequest(pullRequests, getIssueBranch(issue.number)) !== null) {
+    return true;
+  }
+  const hasSentLabel = issue.labels.some((label) => label.name === EngineLabel.SENT);
+  return issue.state === "open" && hasSentLabel;
 }
 
 async function fetchIssueBranchCommits(
@@ -29,34 +59,4 @@ async function fetchIssueBranchCommits(
   const pullRequest = findPullRequest(board.pullRequests, branch);
   const baseBranch = pullRequest === null ? defaultBranch : pullRequest.base.ref;
   return { issueNumber: issue.number, commits: await fetchBranchCommits(baseBranch, branch) };
-}
-
-async function fetchTimeline(): Promise<TimelineSource> {
-  const boardRequest = fetchBoard();
-  const labelEventsRequest = api.get<RepositoryIssueEvent[]>("/issues/events?per_page=100");
-  const commentsRequest = api.get<Comment[]>(
-    "/issues/comments?sort=created&direction=desc&per_page=100",
-  );
-  const repositoryRequest = api.get<Repository>("");
-
-  const board = await boardRequest;
-  const repository = await repositoryRequest;
-  const branchCommitsRequests = board.issues
-    .filter((issue) => hasBranch(issue, board.pullRequests))
-    .map((issue) => fetchIssueBranchCommits(issue, board, repository.default_branch));
-
-  return {
-    board,
-    labelEvents: await labelEventsRequest,
-    comments: await commentsRequest,
-    branchCommits: await Promise.all(branchCommitsRequests),
-  };
-}
-
-export function timelineOptions() {
-  return queryOptions({
-    queryKey: timelineQueryKeys.timeline,
-    queryFn: fetchTimeline,
-    refetchInterval: RELOAD_INTERVAL_MS,
-  });
 }

@@ -1,27 +1,25 @@
-import { boardOptions } from "@/lib/github/board";
 import { useQueries, useQuery } from "@tanstack/react-query";
 
-import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import {
   getCardsNeedingComments,
   makePersonGuides,
 } from "@/features/dashboard/utils/person-guides";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
+import { boardOptions } from "@/lib/github/board";
 import { personCommentsOptions } from "@/lib/github/issue";
-import type { IssueCard } from "@/features/dashboard/types";
 
-function makeCommentsOptions(card: IssueCard): ReturnType<typeof personCommentsOptions> {
-  const changedAt = `${card.issue.updated_at} ${card.pullRequest?.updated_at ?? ""}`;
-  return personCommentsOptions(card.issue.number, card.pullRequest?.number ?? null, changedAt);
-}
-
-export function usePersonGuides(): Map<number, PersonGuideWithReason> {
+// 사람이 봐야 하는 이슈마다 무슨 일인지와 할 일을 정한다. 라벨만으로 까닭을 모르면 코멘트를 읽는다
+export function usePersonGuides() {
   const boardQuery = useQuery(boardOptions());
-  const cards: IssueCard[] = boardQuery.data === undefined ? [] : makeIssueCards(boardQuery.data);
-  const cardsWithUnknownReason = getCardsNeedingComments(cards);
+  const cards = boardQuery.data === undefined ? [] : makeIssueCards(boardQuery.data);
+  const cardsToRead = getCardsNeedingComments(cards);
   const commentQueries = useQueries({
-    queries: cardsWithUnknownReason.map(makeCommentsOptions),
+    queries: cardsToRead.map(({ issue, pullRequest }) => {
+      // 이슈나 PR 이 바뀌면 이 값도 바뀌어 코멘트를 다시 읽는다
+      const changedAt = `${issue.updated_at} ${pullRequest?.updated_at ?? ""}`;
+      return personCommentsOptions(issue.number, pullRequest?.number ?? null, changedAt);
+    }),
   });
   const comments = commentQueries.map((query) => query.data);
-  return makePersonGuides(cards, cardsWithUnknownReason, comments);
+  return makePersonGuides(cards, cardsToRead, comments);
 }

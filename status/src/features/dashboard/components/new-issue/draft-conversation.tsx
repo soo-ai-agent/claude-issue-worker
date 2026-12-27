@@ -1,12 +1,16 @@
-import { useLayoutEffect, useRef, useState } from "react";
+// 왼쪽 칸. 주고받은 말을 위에, 보낼 말을 적는 칸을 아래에 둔다
+import { type FormEvent, type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
 
+import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
-import { DraftComposer } from "@/features/dashboard/components/new-issue/draft-composer";
 import { DraftMessages } from "@/features/dashboard/components/new-issue/draft-messages";
-import { PastDrafts } from "@/features/dashboard/components/new-issue/past-drafts";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
-import type { DraftConversationView } from "@/features/dashboard/types";
+import { PastDrafts } from "@/features/dashboard/components/new-issue/past-drafts";
+import type { DraftTurnRow } from "@/features/dashboard/types";
+import { ApiError } from "@/lib/api-error";
+import type { WorkflowRun } from "@/types/github";
 
+// 맨 아래에서 이만큼 안에 있으면 맨 아래를 보고 있는 것으로 친다
 const NEAR_BOTTOM_PX = 80;
 const EXAMPLES = [
   "장바구니에 배송비 넣어 주세요",
@@ -14,45 +18,48 @@ const EXAMPLES = [
   "formatPrice 가 소수점 금액을 이상하게 보여 줘요",
 ];
 
-export interface DraftConversationProps {
-  conversation: DraftConversationView;
+interface DraftConversationProps {
   threadId: string;
+  turnRows: DraftTurnRow[];
+  waitingPrompt: string | null;
+  isQueued: boolean;
+  lostRuns: WorkflowRun[];
+  isEmpty: boolean;
+  isBusy: boolean;
+  message: string;
+  onChangeMessage: (message: string) => void;
+  canSend: boolean;
+  onSend: () => void;
+  sendError: Error | null;
+  threadError: Error | null;
   onOpenThread: (threadId: string) => void;
   onStartThread: () => void;
 }
 
-export function DraftConversation({
-  conversation,
-  threadId,
-  onOpenThread,
-  onStartThread,
-}: DraftConversationProps) {
+export function DraftConversation(props: DraftConversationProps) {
+  const { turnRows, waitingPrompt, lostRuns, isEmpty } = props;
   const [isAtBottom, setIsAtBottom] = useState(true);
+  // 화면을 그린 직후에 봐야 해서 같은 값을 ref 에도 둔다
+  const isAtBottomRef = useRef(true);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const isAtBottomRef = useRef(true);
-  const lastTurn = conversation.turnRows.at(-1)?.turn ?? null;
+  const lastTurn = turnRows.at(-1)?.turn;
 
+  // 맨 아래를 보고 있었으면 새 말이 올 때 따라 내려간다
   useLayoutEffect(() => {
     const scroller = scrollRef.current;
     if (scroller !== null && isAtBottomRef.current) {
       scroller.scrollTop = scroller.scrollHeight;
     }
-  }, [
-    conversation.turnRows.length,
-    lastTurn?.state,
-    lastTurn?.activity,
-    conversation.waitingPrompt,
-    conversation.runsWithoutReply.length,
-  ]);
+  }, [turnRows.length, lastTurn?.state, lastTurn?.activity, waitingPrompt, lostRuns.length]);
 
   function saveIsAtBottom() {
     const scroller = scrollRef.current;
     if (scroller === null) {
       return;
     }
-    isAtBottomRef.current =
-      scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < NEAR_BOTTOM_PX;
+    const hiddenBelow = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+    isAtBottomRef.current = hiddenBelow < NEAR_BOTTOM_PX;
     setIsAtBottom(isAtBottomRef.current);
   }
 
@@ -63,14 +70,26 @@ export function DraftConversation({
   }
 
   function send() {
-    if (conversation.canSend) {
+    if (props.canSend) {
+      // 위를 보고 있었어도 방금 보낸 말로 내려간다
       isAtBottomRef.current = true;
-      conversation.send();
+      props.onSend();
+    }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    send();
+  }
+
+  function submitByKey(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.currentTarget.form?.requestSubmit();
     }
   }
 
   function pickExample(example: string) {
-    conversation.changeMessage(example);
+    props.onChangeMessage(example);
     textareaRef.current?.focus();
   }
 
@@ -78,10 +97,10 @@ export function DraftConversation({
     <section className={styles.panel} aria-label="Claude 와 대화">
       <header className={styles.panelHead}>
         <h3>대화</h3>
-        {conversation.isEmpty ? null : <Button onClick={onStartThread}>새 대화 시작</Button>}
+        {!isEmpty && <Button onClick={props.onStartThread}>새 대화 시작</Button>}
       </header>
       <div ref={scrollRef} className={styles.scroll} onScroll={saveIsAtBottom}>
-        {conversation.isEmpty ? (
+        {isEmpty ? (
           <div className={styles.empty}>
             <p className={styles.emptyTitle}>무엇을 맡길까요?</p>
             <div className={styles.examples}>
@@ -95,18 +114,64 @@ export function DraftConversation({
                 </Button>
               ))}
             </div>
-            <PastDrafts currentThreadId={threadId} onOpenThread={onOpenThread} />
+            <PastDrafts currentThreadId={props.threadId} onOpenThread={props.onOpenThread} />
           </div>
         ) : (
-          <DraftMessages conversation={conversation} />
+          <DraftMessages
+            turnRows={turnRows}
+            waitingPrompt={waitingPrompt}
+            isQueued={props.isQueued}
+            lostRuns={lostRuns}
+          />
         )}
       </div>
-      {isAtBottom ? null : (
+      {!isAtBottom && (
         <Button className={styles.toBottom} onClick={scrollToBottom}>
           최신 메시지로 ↓
         </Button>
       )}
-      <DraftComposer conversation={conversation} textareaRef={textareaRef} onSend={send} />
+      <form className={styles.composer} onSubmit={submit}>
+        {props.sendError !== null && <SendError error={props.sendError} />}
+        {props.threadError !== null && <QueryErrorNotice error={props.threadError} />}
+        <textarea
+          ref={textareaRef}
+          rows={2}
+          aria-label="Claude 에게 보낼 말"
+          value={props.message}
+          placeholder={
+            turnRows.length === 0
+              ? "하고 싶은 일을 적어 주세요"
+              : "질문에 답하거나, 초안에서 고칠 점을 적어 주세요"
+          }
+          onChange={(event) => props.onChangeMessage(event.target.value)}
+          onKeyDown={submitByKey}
+        />
+        <div className={styles.composerFoot}>
+          <span className={styles.hint}>
+            {props.isBusy
+              ? "Claude 가 답하는 중이에요. 한 번에 1분쯤 걸려요."
+              : "Ctrl+Enter 로 보내기"}
+          </span>
+          <Button type="submit" data-variant="primary" disabled={!props.canSend}>
+            보내기
+          </Button>
+        </div>
+      </form>
     </section>
+  );
+}
+
+function SendError({ error }: { error: Error }) {
+  // 예전 호출 워크플로에는 mode 입력이 없어 GitHub 이 422 로 거절한다
+  const isOldWorkflow =
+    error instanceof ApiError && error.status === 422 && error.reason.includes("Unexpected inputs");
+  if (!isOldWorkflow) {
+    return <QueryErrorNotice error={error} />;
+  }
+  return (
+    <p role="alert">
+      저장소의 .github/workflows/claude-workspace.yml 이 예전 것이라 mode 입력이 없어요. 엔진
+      template 폴더의 새 파일로 바꿔 주세요.
+    </p>
   );
 }

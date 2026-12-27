@@ -1,32 +1,24 @@
+// 사람이 할 일 하나. 무슨 일인지, 왜 그런지, 무엇을 하면 되는지와 바로 가는 버튼을 보여 준다
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
+import { MarkdownView } from "@/components/ui/markdown";
+import { getIssuePath } from "@/config/paths";
 import { CommentCard } from "@/features/dashboard/components/comment-card";
-import { PersonWhyView } from "@/features/dashboard/components/person-why-view";
+import styles from "@/features/dashboard/components/person-todo.module.css";
 import type { PersonGuide } from "@/features/dashboard/utils/person";
 import { makePersonLinks } from "@/features/dashboard/utils/person-links";
 import type { PersonReason } from "@/features/dashboard/utils/person-why";
-import styles from "./person-todo.module.css";
 import type { Comment } from "@/types/github";
 
-export interface PersonTodoProps {
+interface PersonTodoProps {
   guide: PersonGuide;
   issueNumber: number;
   head: ReactNode;
   reason: PersonReason | null;
+  // 이슈 화면은 까닭을 적은 코멘트를 주고(못 찾았으면 null), 목록 화면은 주지 않는다
   reasonComment?: Comment | null;
   children?: ReactNode;
-}
-
-function makeWhyView(
-  reason: PersonReason | null,
-  reasonComment: Comment | null | undefined,
-  issueNumber: number,
-) {
-  if (reason !== null) {
-    return <PersonWhyView reason={reason} issueNumber={issueNumber} />;
-  }
-  return reasonComment == null ? null : <CommentCard comment={reasonComment} />;
 }
 
 export function PersonTodo({
@@ -35,10 +27,9 @@ export function PersonTodo({
   head,
   reason,
   reasonComment,
-  children,
+  children = null,
 }: PersonTodoProps) {
   const links = makePersonLinks(guide.actions, issueNumber, reasonComment);
-  const why = makeWhyView(reason, reasonComment, issueNumber);
   return (
     <div className={styles.todo}>
       <div className={styles.head}>{head}</div>
@@ -46,10 +37,17 @@ export function PersonTodo({
         <span className={styles.label}>무슨 일</span>
         <p className={styles.what}>{guide.whatHappened}</p>
       </div>
-      {why === null ? null : (
+      {reason !== null && (
         <div className={styles.row}>
           <span className={styles.label}>왜</span>
-          {why}
+          <Reason reason={reason} issueNumber={issueNumber} />
+        </div>
+      )}
+      {/* 까닭을 짧게 뽑지 못했으면 코멘트를 그대로 보여 준다 */}
+      {reason === null && reasonComment && (
+        <div className={styles.row}>
+          <span className={styles.label}>왜</span>
+          <CommentCard comment={reasonComment} />
         </div>
       )}
       <div className={styles.row}>
@@ -60,7 +58,7 @@ export function PersonTodo({
           ))}
         </ol>
       </div>
-      {links.length === 0 && children == null ? null : (
+      {(links.length > 0 || children !== null) && (
         <div className={styles.actions}>
           {links.map((link, index) => (
             <Link
@@ -68,7 +66,7 @@ export function PersonTodo({
               className="button"
               data-variant={index === 0 ? "primary" : undefined}
               to={link.path}
-              state={link.state ?? undefined}
+              state={link.state}
             >
               {link.label}
             </Link>
@@ -76,6 +74,42 @@ export function PersonTodo({
           {children}
         </div>
       )}
+    </div>
+  );
+}
+
+function Reason({ reason, issueNumber }: { reason: PersonReason; issueNumber: number }) {
+  return (
+    <div className={styles.why}>
+      {reason.text !== null && (
+        <p className={styles.whyText}>
+          <MarkdownView text={reason.text} inline />
+        </p>
+      )}
+      {reason.items.length > 0 && (
+        <>
+          <p className={styles.whyTitle}>{reason.itemsTitle}</p>
+          <ul className={styles.whyItems}>
+            {reason.items.map((item) => (
+              <li key={item}>
+                <MarkdownView text={item} inline />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p className={styles.whyMore}>
+        {reason.moreCount > 0 && (
+          <>
+            그 밖에 <span className="data">{reason.moreCount}</span>개 ·{" "}
+          </>
+        )}
+        {reason.tab === null ? (
+          <a href={reason.url}>전체 보기</a>
+        ) : (
+          <Link to={getIssuePath(issueNumber, reason.tab)}>전체 보기</Link>
+        )}
+      </p>
     </div>
   );
 }

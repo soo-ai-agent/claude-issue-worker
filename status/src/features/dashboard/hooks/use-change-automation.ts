@@ -1,4 +1,4 @@
-import { type UseMutationResult, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import {
   disableAutomation,
@@ -7,12 +7,7 @@ import {
 } from "@/features/dashboard/api/automation";
 import { installCheckOptions } from "@/lib/github/setup";
 
-export interface ChangeAutomation {
-  enable: UseMutationResult<void, Error, void>;
-  disable: UseMutationResult<void, Error, void>;
-}
-
-export function useChangeAutomation(): ChangeAutomation {
+export function useChangeAutomation() {
   const queryClient = useQueryClient();
 
   async function reloadWorkflow() {
@@ -20,13 +15,7 @@ export function useChangeAutomation(): ChangeAutomation {
     await queryClient.invalidateQueries({ queryKey: installCheckOptions().queryKey });
   }
 
-  const enable = useMutation({
-    mutationFn: enableAutomation,
-    onSettled: reloadWorkflow,
-  });
-  const disable = useMutation({
-    mutationFn: disableAutomation,
-    onSettled: reloadWorkflow,
-  });
+  const enable = useMutation({ mutationFn: enableAutomation, onSettled: reloadWorkflow });
+  const disable = useMutation({ mutationFn: disableAutomation, onSettled: reloadWorkflow });
   return { enable, disable };
 }
