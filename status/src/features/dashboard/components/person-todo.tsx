@@ -93,9 +93,10 @@ function Reason({ reason, issueNumber }: { reason: PersonReason; issueNumber: nu
   return (
     <div className={styles.why}>
       {reason.text !== null && (
-        <p className={styles.whyText}>
+        // 마크다운은 안에 문단(p)을 그리므로 바깥을 p 로 두면 HTML 규칙에 어긋난다
+        <div className={styles.whyText}>
           <MarkdownView text={reason.text} inline />
-        </p>
+        </div>
       )}
       {reason.items.length > 0 && (
         <>
