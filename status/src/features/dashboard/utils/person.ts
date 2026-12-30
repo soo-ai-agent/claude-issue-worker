@@ -1,10 +1,12 @@
 // 자동 작업이 멈췄을 때 사람에게 보여 줄 안내(무슨 일, 할 일, 버튼)를 고른다.
 // 읽는 차례: 안내의 모양 → 안내 고르기 → 멈춤 코멘트에서 까닭 읽기 → 버튼 → 까닭마다 보여 줄 글
-import { LOGS_PATH, TESTS_PATH, getIssuePath } from "@/config/paths";
+import { TESTS_PATH, getIssueLogsPath, getIssuePath } from "@/config/paths";
 import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
 import { type PersonReason, findPersonReason } from "@/features/dashboard/utils/person-why";
+import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github";
-import { CommentStart, isStopComment } from "@/utils/comment-kind";
+import type { PersonComments } from "@/types/shared";
+import { CommentStart, isReply, isStopComment } from "@/utils/comment-kind";
 
 // ── 안내의 모양 ─────────────────────────────────────
 
@@ -54,13 +56,14 @@ export function findPersonGuide(state: StageState): PersonGuide | null {
 // 코멘트까지 읽어 까닭을 더 좁힌다.
 export function findGuideWithReason(
   state: StageState,
-  comments: Comment[],
+  detail: PersonComments,
 ): PersonGuideWithReason | null {
   const guide = findPersonGuide(state);
   if (guide === null) {
     return null;
   }
   const guideOnly = { guide, reasonComment: null, reason: null };
+  const comments = mergeAllComments(detail);
 
   // 한도 대기는 언제 다시 도는지 적힌 코멘트를 함께 보여 준다.
   if (guide.cause === PersonCause.LIMIT) {
@@ -84,6 +87,14 @@ export function findGuideWithReason(
     return guideOnly;
   }
   if (isStopComment(lastComment)) {
+    // 멈춘 뒤에 사람이 답을 남겼으면 일꾼이 곧 다시 시작한다.
+    // 엔진은 이슈의 코멘트만 답으로 읽으므로 PR 에 단 글은 세지 않는다.
+    const hasReplyAfterStop = detail.comments.some(
+      (comment) => isReply(comment) && comment.created_at > lastComment.created_at,
+    );
+    if (guide.cause === PersonCause.HALTED && hasReplyAfterStop) {
+      return { guide: getGuideByCause(PersonCause.REPLIED), reasonComment: null, reason: null };
+    }
     const stopGuide = findStopGuide(lastComment.body) ?? guide;
     const reason = findPersonReason(stopGuide.cause, lastComment, comments);
     return { guide: stopGuide, reasonComment: lastComment, reason };
@@ -92,9 +103,9 @@ export function findGuideWithReason(
   if (guide.cause === PersonCause.HALTED) {
     return guideOnly;
   }
+  // 질문 코멘트는 늘 같은 글이라 까닭으로 다시 보여 주지 않는다. 답할 틀은 코멘트 칸에 채워 둔다
   if (lastComment.body.startsWith(CommentStart.QUESTION)) {
-    const questionGuide = getGuideByCause(PersonCause.QUESTION);
-    return { guide: questionGuide, reasonComment: lastComment, reason: null };
+    return { guide: getGuideByCause(PersonCause.QUESTION), reasonComment: null, reason: null };
   }
   return {
     guide: getGuideByCause(PersonCause.NO_CHANGE),
@@ -193,7 +204,7 @@ export function findPersonActionPath(action: PersonAction, issueNumber: number):
     return getIssuePath(issueNumber, tab);
   }
   if (action === PersonAction.LOGS) {
-    return LOGS_PATH;
+    return getIssueLogsPath(issueNumber);
   }
   if (action === PersonAction.SETTINGS) {
     return `${TESTS_PATH}/settings`;
@@ -239,17 +250,22 @@ const GUIDE_BY_CAUSE: Record<PersonCause, Omit<PersonGuide, "cause">> = {
     steps: ["할 일은 없어요. 한도가 풀리면 스스로 이어서 해요."],
     actions: [],
   },
+  [PersonCause.REPLIED]: {
+    whatHappened: "답을 남겼어요. 일꾼이 다시 시작하기를 기다려요.",
+    steps: ["할 일은 없어요. 일꾼이 다른 이슈를 작업 중이면 그 일이 끝난 뒤에 시작해요."],
+    actions: [],
+  },
   [PersonCause.QUESTION]: {
     whatHappened: "무엇을 만들면 끝인지 적혀 있지 않아 시작하지 않았어요.",
-    steps: ["질문을 읽어요.", "코멘트로 할 일과 완료 기준을 적어요. 그러면 시작해요."],
+    steps: ["코멘트로 할 일과 완료 기준을 적어요. 그러면 시작해요."],
     actions: [PersonAction.COMMENT],
   },
   [PersonCause.NO_CHANGE]: {
     whatHappened: "일꾼이 바꾼 것 없이 끝냈어요.",
     steps: [
-      "마지막 실행 결과를 읽어요.",
+      "일꾼의 마지막 보고를 읽어요.",
       "더 시킬 일이 있으면 코멘트를 남겨요.",
-      "없으면 이슈 목록에서 이슈를 닫아요.",
+      "없으면 이슈 화면 위쪽의 「이슈 닫기」로 닫아요.",
     ],
     actions: [PersonAction.COMMENT],
   },

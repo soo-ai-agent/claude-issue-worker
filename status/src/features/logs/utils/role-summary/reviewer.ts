@@ -36,7 +36,7 @@ function getReviewerHandoff(lines: string[], verdict: string | null): string {
     return "멈췄어요 — 사람이 봐야 해요";
   }
   if (verdict === "APPROVED") {
-    return "지켜보기에게 넘겼어요(CI 확인)";
+    return "지켜보기에게 넘겼어요(자동 검사)";
   }
   if (lines.some((line) => line.startsWith("테스터가 먼저 돌아요"))) {
     return "테스터가 먼저 돌아요";

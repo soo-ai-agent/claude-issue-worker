@@ -5,6 +5,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { REPOSITORY } from "@/config/dashboard";
 import { EngineWorkflow } from "@/config/engine";
+import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { isNotFound } from "@/lib/error-message";
 import { startTest, testRunsOptions } from "@/lib/github/tests";
 import styles from "./run-checks.module.css";
@@ -29,9 +30,8 @@ export function RunChecks({ pr, label }: { pr: number; label: string }) {
         <p role="status">테스터를 띄웠어요. 곧 이 이슈의 「테스트」 탭에 보여요.</p>
       )}
       {hasNoTester && (
-        <p role="alert">
-          이 저장소에 테스터(<code>{EngineWorkflow.TEST}</code>)가 없거나 토큰에 Actions 쓰기 권한이
-          없어 여기서 띄우지 못했어요. GitHub 의 Actions 에서 리뷰(
+        <EngineMissingNotice>
+          토큰에 Actions 쓰기 권한이 없을 때도 이렇게 돼요. GitHub 의 Actions 에서 리뷰(
           <code>{EngineWorkflow.REVIEW}</code>)를 PR 번호 <span className="data">{pr}</span> 로 직접
           띄울 수 있어요.{" "}
           <a
@@ -41,7 +41,7 @@ export function RunChecks({ pr, label }: { pr: number; label: string }) {
           >
             Actions 열기(새 탭)
           </a>
-        </p>
+        </EngineMissingNotice>
       )}
       {start.isError && !hasNoTester && <QueryErrorNotice error={start.error} />}
     </div>

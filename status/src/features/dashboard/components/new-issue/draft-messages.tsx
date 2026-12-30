@@ -8,7 +8,7 @@ import styles from "@/features/dashboard/components/new-issue/issue-draft.module
 import type { DraftTurnRow } from "@/features/dashboard/types";
 import {
   findDraftInReply,
-  removeCurrentDraft,
+  removeAttachments,
   removeDraftFromReply,
 } from "@/features/dashboard/utils/issue-draft";
 import { jobUrlOptions } from "@/lib/github/issue";
@@ -56,7 +56,7 @@ export function DraftMessages({ turnRows, waitingPrompt, isQueued, lostRuns }: D
 function TurnMessages({ turn, isStopped }: { turn: Turn; isStopped: boolean }) {
   return (
     <>
-      <UserMessage text={removeCurrentDraft(turn.prompt)} at={turn.at} />
+      <UserMessage text={removeAttachments(turn.prompt)} at={turn.at} />
       {isStopped ? (
         <ClaudeMessage at={null} tone="danger">
           실행이 중간에 멈췄어요. 다시 보내 주세요.
@@ -84,19 +84,19 @@ function ClaudeAnswer({ turn }: { turn: Turn }) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          실시간 로그 보기(새 탭)
+          GitHub 에서 실시간 로그 보기(새 탭)
         </a>
       </ClaudeMessage>
     );
   }
 
-  // 답에 든 초안은 오른쪽 칸에 보이므로 말풍선에서는 뺀다
+  // 답에 든 초안은 「이슈 초안」 칸에 보이므로 말풍선에서는 뺀다
   const reply = removeDraftFromReply(turn.reply);
   const hasDraft = findDraftInReply(turn.reply) !== null;
   return (
     <ClaudeMessage at={turn.at} tone={turn.state === TurnState.DONE ? undefined : "danger"}>
       {reply !== "" && <MarkdownView text={reply} compact />}
-      {hasDraft && <span className={styles.draftChip}>오른쪽 초안을 고쳤어요</span>}
+      {hasDraft && <span className={styles.draftChip}>이슈 초안을 고쳤어요</span>}
     </ClaudeMessage>
   );
 }

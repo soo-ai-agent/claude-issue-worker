@@ -90,14 +90,10 @@ export function makeTimelineLanes(events: TimelineEvent[], cards: IssueCard[]): 
   return [...lanes.values()];
 }
 
-// 맞는 예: https://github.com/o/r/pull/7#issuecomment-1
-const PULL_URL = /\/pull\/\d+/;
-
+// 카드가 있는 줄은 이슈의 줄이다. 카드가 없는 번호는 병합됐거나 닫힌 PR 일 수 있어,
+// PR 의 기록이 하나라도 있으면 「PR #10」으로 적는다
 export function getLaneName(lane: TimelineLane): string {
-  if (lane.card !== null || !lane.key.startsWith("#")) {
-    return lane.key;
-  }
-  const isPullRequest = lane.events.some((event) => PULL_URL.test(event.url));
+  const isPullRequest = lane.card === null && lane.events.some((event) => event.isPullRequest);
   return isPullRequest ? `PR ${lane.key}` : lane.key;
 }
 

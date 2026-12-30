@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
 
-import { PersonAction } from "./person";
-import { makePersonLinks } from "./person-links";
+import { PersonAction, findPersonGuide } from "./person";
+import { type PersonLink, findFirstPersonLink, makePersonLinks } from "./person-links";
+import { PersonCause, Progress, Stage } from "@/features/dashboard/types";
 import type { Comment } from "@/types/github";
 
 const ACTIONS: PersonAction[] = [PersonAction.REASON, PersonAction.RERUN, PersonAction.COMMENT];
@@ -30,4 +31,33 @@ test("코멘트 링크만 코멘트 칸으로 간다는 표시를 넘긴다", ()
     false,
     true,
   ]);
+});
+
+function firstLink(cause: PersonCause): PersonLink | null {
+  const guide = findPersonGuide({ progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause });
+  if (guide === null) {
+    throw new Error("사람에게 보여 줄 안내가 없는 상태예요");
+  }
+  return findFirstPersonLink(guide, 7);
+}
+
+test("목록의 버튼은 첫 행동 하나이고, 그 자리에서 누르는 행동이면 이슈 개요로 보낸다", () => {
+  expect(firstLink(PersonCause.TEST_ROUNDS)).toEqual({
+    label: "테스트 결과 보기",
+    path: "/issues/7/test",
+    state: null,
+  });
+  expect(firstLink(PersonCause.QUESTION)).toEqual({
+    label: "코멘트 남기기",
+    path: "/issues/7/overview",
+    state: { toComment: true },
+  });
+  // 첫 행동이 「테스트와 리뷰 다시 돌리기」다
+  expect(firstLink(PersonCause.NEXT_FAILED)).toEqual({
+    label: "할 일 보기",
+    path: "/issues/7/overview",
+    state: null,
+  });
+  // 답을 남기고 기다리는 이슈는 할 일이 없다
+  expect(firstLink(PersonCause.REPLIED)).toBeNull();
 });

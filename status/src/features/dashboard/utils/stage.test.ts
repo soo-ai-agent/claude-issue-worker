@@ -2,12 +2,13 @@ import { expect, test } from "vitest";
 
 import {
   makeIssueCards,
+  getCardsNeedingPerson,
   getPullRequestsWithoutCard,
   isRunOfIssue,
   getIssueStage,
   findUnfinishedRun,
 } from "./stage";
-import { Stage, Progress } from "@/features/dashboard/types";
+import { type IssueCard, PersonCause, Stage, Progress } from "@/features/dashboard/types";
 import type { IssueDetail } from "@/types/shared";
 import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
 
@@ -199,4 +200,21 @@ test("이슈 목록에 없는 PR 은 일꾼 브랜치의 PR 가운데 카드에 
   expect(
     getPullRequestsWithoutCard(pullRequests, cards).map((pullRequest) => pullRequest.number),
   ).toEqual([11]);
+});
+
+test("내가 할 일은 멈춘 이슈를 앞에, 병합만 남은 이슈를 뒤에 두고 한도로 쉬는 이슈는 뺀다", () => {
+  const card = (number: number, state: IssueCard["state"]): IssueCard => ({
+    issue: { number } as Issue,
+    pullRequest: null,
+    state,
+  });
+  const cards = [
+    card(1, { progress: Progress.WAITING, stage: Stage.MERGE }),
+    card(2, { progress: Progress.LIMITED, stage: Stage.MERGE }),
+    card(3, { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.HALTED }),
+    card(4, { progress: Progress.WAITING, stage: Stage.QUEUE }),
+    card(5, { progress: Progress.RUNNING, stage: Stage.WORK, since: "2026-01-01T00:00:00Z" }),
+  ];
+
+  expect(getCardsNeedingPerson(cards).map((item) => item.issue.number)).toEqual([3, 1]);
 });

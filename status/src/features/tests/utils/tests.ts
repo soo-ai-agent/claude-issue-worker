@@ -1,4 +1,9 @@
-import { type TestRow, TestVerdict } from "@/features/tests/types";
+import { type FailedTest, type TestRow, TestVerdict } from "@/features/tests/types";
+import {
+  readFailedTests,
+  readUnmetCriteria,
+  type TestStep,
+} from "@/features/tests/utils/test-report";
 import type { Comment, WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
@@ -11,10 +16,34 @@ export const VERDICT_TEXT: Record<TestVerdict, string> = {
 
 export const VERDICT_HINT: Record<TestVerdict, string> = {
   [TestVerdict.PASSED]: "검사 명령이 성공했어요",
-  [TestVerdict.FAILED]: "테스트가 깨져 일꾼이 고쳐요",
+  [TestVerdict.FAILED]: "일꾼이 고치고, 정한 횟수에 닿으면 멈춰요",
   [TestVerdict.BLOCKED]: "환경 문제로 끝까지 못 돌았어요",
   [TestVerdict.NONE]: "테스터가 결과를 남기지 않았어요",
 };
+
+// 실행 하나의 판정 옆에 붙이는 한 줄. 실패한 테스트의 이름을 알면 그것을, 모르면 통과하지 못한 완료 기준을 적는다
+export function makeVerdictNote(row: TestRow): string {
+  const { verdict, failedTests, unmetCriteria } = row;
+  if (verdict !== TestVerdict.FAILED) {
+    return VERDICT_HINT[verdict];
+  }
+  if (failedTests.length > 0) {
+    return makeNamesNote("실패한 테스트", failedTests);
+  }
+  if (unmetCriteria.length > 0) {
+    return makeNamesNote("통과하지 못한 것", unmetCriteria);
+  }
+  return VERDICT_HINT[verdict];
+}
+
+function makeNamesNote(label: string, failed: FailedTest[]): string {
+  const firstName = failed[0].name;
+  const otherCount = failed.length - 1;
+  if (otherCount === 0) {
+    return `${label}: ${firstName}`;
+  }
+  return `${label}: ${firstName} 외 ${otherCount}개`;
+}
 
 export const VERDICT_TONE: Record<TestVerdict, StatusTone> = {
   [TestVerdict.PASSED]: StatusTone.OK,
@@ -78,12 +107,17 @@ export function findRunComment(run: WorkflowRun, comments: Comment[]): Comment |
 export function makeTestRows(runs: WorkflowRun[], commentsByPr: Map<number, Comment[]>): TestRow[] {
   return runs.map((run) => {
     const pr = findRunPr(run);
-    if (pr === null) {
-      return { run, pr, verdict: TestVerdict.NONE };
+    const comment = pr === null ? undefined : findRunComment(run, commentsByPr.get(pr) ?? []);
+    if (comment === undefined) {
+      return { run, pr, verdict: TestVerdict.NONE, failedTests: [], unmetCriteria: [] };
     }
-    const comment = findRunComment(run, commentsByPr.get(pr) ?? []);
-    const verdict = comment === undefined ? TestVerdict.NONE : readCommentVerdict(comment);
-    return { run, pr, verdict };
+    return {
+      run,
+      pr,
+      verdict: readCommentVerdict(comment),
+      failedTests: readFailedTests(comment.body),
+      unmetCriteria: readUnmetCriteria(comment.body),
+    };
   });
 }
 
@@ -114,42 +148,6 @@ export function makeDurationText(run: WorkflowRun, now: number): string {
   const seconds = Math.max(0, Math.round((end - start) / 1000));
   const minutes = Math.floor(seconds / 60);
   return minutes === 0 ? `${seconds}초` : `${minutes}분 ${seconds % 60}초`;
-}
-
-// 테스터가 보고(report.md)에 적은 테스트 하나와 그 테스트가 하는 일
-export interface TestStep {
-  name: string;
-  steps: string;
-}
-
-const TESTS_HEADING = /^## 쓴 테스트[ \t]*$/m;
-const NEXT_HEADING = /^## /m;
-// 맞는 글의 보기: | 제목이 보인다 | 화면을 연다 → 제목을 본다 |
-const TWO_CELL_ROW = /^\|(.+)\|(.+)\|\s*$/;
-// 표의 제목 줄 밑에 긋는 줄. 맞는 글의 보기: ---, :--:
-const TABLE_LINE = /^:?-+:?$/;
-const OUTER_BACKTICKS = /^`|`$/g;
-
-// 보고의 「쓴 테스트」 표를 읽는다
-export function readTestSteps(report: string): TestStep[] {
-  const afterHeading = report.split(TESTS_HEADING)[1];
-  if (afterHeading === undefined) {
-    return [];
-  }
-  const section = afterHeading.split(NEXT_HEADING)[0];
-  const steps: TestStep[] = [];
-  for (const line of section.split("\n")) {
-    const match = TWO_CELL_ROW.exec(line);
-    if (match === null) {
-      continue;
-    }
-    const name = match[1].trim().replace(OUTER_BACKTICKS, "");
-    const isTableHead = name === "테스트 이름" || TABLE_LINE.test(name);
-    if (!isTableHead) {
-      steps.push({ name, steps: match[2].trim() });
-    }
-  }
-  return steps;
 }
 
 // Playwright 는 테스트 이름을 - 로 이은 폴더에 그림을 남긴다. 예: cart-합계가-보인다/test-finished-1.png

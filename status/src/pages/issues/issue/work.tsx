@@ -1,4 +1,4 @@
-// 이슈의 「작업」 탭. 계획에 적은 할 일마다 어떤 커밋을 올렸는지 회차별로 보여 준다
+// 이슈의 「진행」 탭. 계획에 적은 할 일마다 어떤 커밋을 올렸는지 회차별로 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 

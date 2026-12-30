@@ -36,6 +36,7 @@ export enum PersonCause {
   NOT_STARTED = "not-started",
   MERGE = "merge",
   LIMIT = "limit",
+  REPLIED = "replied",
   QUESTION = "question",
   NO_CHANGE = "no-change",
   TEST_ROUNDS = "test-rounds",
@@ -112,6 +113,8 @@ export enum Actor {
 export interface TimelineEvent {
   time: string;
   numberText: string;
+  // 이슈와 PR 은 번호를 함께 써서, 번호가 PR 의 것인지 따로 적는다
+  isPullRequest: boolean;
   actor: Actor;
   text: string;
   url: string;

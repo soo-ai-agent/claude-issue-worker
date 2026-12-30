@@ -20,7 +20,10 @@
 /* 칸 수 x 칸 너비만큼 넓어지고, 칸이 적으면 화면 너비까지 늘어난다 */
 .grid {
   box-sizing: border-box;
-  width: calc(var(--label-width) + var(--space-3) + var(--track-gap) + var(--column-count) * var(--column-width));
+  width: calc(
+    var(--label-width) + var(--space-3) + var(--track-gap) + var(--column-count) *
+      var(--column-width)
+  );
   min-width: 100%;
 }
 
@@ -107,6 +110,24 @@
   white-space: nowrap;
 }
 
+/* 번호와 제목을 누르면 그 이슈 화면으로 간다. 링크 색이 아니라서 옅은 밑줄로 누를 수 있음을 알린다(로그의 이슈 링크와 같은 밑줄).
+   줄의 높이를 다 써서 누르는 곳을 넓힌다 */
+.issueLink {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--space-2);
+  min-width: 0;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--brand) 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+.issueLink:hover {
+  text-decoration-color: var(--brand-ink);
+}
+
 /* 제목 없는 줄에 붙는 마지막 기록. 제목보다 흐리고 작게 둔다 */
 .lastText {
   flex: 1;
@@ -129,7 +150,8 @@
   margin-right: var(--track-gap);
   margin-left: var(--space-3);
   background:
-    linear-gradient(to right, var(--border) 1px, transparent 1px) 0 0 / calc(100% / var(--column-count)) 100%,
+    linear-gradient(to right, var(--border) 1px, transparent 1px) 0 0 /
+      calc(100% / var(--column-count)) 100%,
     linear-gradient(to left, var(--border) 1px, transparent 1px);
 }
 
@@ -333,13 +355,14 @@
   margin-bottom: var(--space-2);
 }
 
-.popoverList {
+/* 기록의 글 목록. 묶인 점의 창과 이슈의 타임라인 탭이 함께 쓴다 */
+.eventList {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.popoverItem {
+.eventItem {
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
@@ -348,24 +371,29 @@
   font-size: 13px;
 }
 
-.popoverItem .legendDot {
+.eventItem .legendDot {
   flex: none;
 }
 
-.popoverTime {
+.eventTime {
   flex: none;
   color: var(--data-2);
   font-variant-numeric: tabular-nums;
 }
 
-.popoverActor {
+.eventActor {
   flex: none;
   color: var(--ink);
   font-weight: 600;
 }
 
-.popoverText {
+.eventText {
   min-width: 0;
   color: var(--data);
   overflow-wrap: anywhere;
+}
+
+/* 표 아래에 날짜마다 적는 글 목록. 점을 가리킬 수 없는 터치 화면에서도 기록을 읽게 한다 */
+.days {
+  margin-top: var(--space-4);
 }

@@ -6,6 +6,7 @@ import {
   readFileSource,
   type DraftSet,
   getDraftKey,
+  getIssueDraftKey,
   findEditBlockByMode,
   EMPTY_DRAFTS,
   getIndent,
@@ -194,5 +195,12 @@ describe("isRepositoryDraftKey", () => {
     expect(isRepositoryDraftKey("o/r", getDraftKey("o/r", "main"))).toBe(true);
     expect(isRepositoryDraftKey("o/r", getDraftKey("o/r2", "main"))).toBe(false);
     expect(isRepositoryDraftKey("o/r", "claude-dashboard-token:o/r")).toBe(false);
+  });
+
+  it("새 이슈 화면에서 쓰던 글도 함께 고른다", () => {
+    expect(getIssueDraftKey("o/r", null)).toBe("claude-dashboard:drafts:o/r:new-issue:new");
+    expect(getIssueDraftKey("o/r", "new")).toBe("claude-dashboard:drafts:o/r:new-issue:thread:new");
+    expect(isRepositoryDraftKey("o/r", getIssueDraftKey("o/r", "mjk3x1a2"))).toBe(true);
+    expect(isRepositoryDraftKey("o/r", getIssueDraftKey("o/r2", null))).toBe(false);
   });
 });

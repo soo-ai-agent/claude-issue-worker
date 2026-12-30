@@ -13,14 +13,16 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { EngineWorkflow, RoleKey } from "@/config/engine";
-import { ISSUES_FLOW_PATH, LOGS_PATH } from "@/config/paths";
+import { ISSUES_FLOW_PATH, LOGS_PATH, SETTINGS_AUTOMATION_PATH } from "@/config/paths";
 import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
 import styles from "@/features/dashboard/components/automation/automation-panel.module.css";
 import { useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
+import { RunBadge } from "@/features/logs/components/log-list/run-badge";
+import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
+import { isNotFound } from "@/lib/error-message";
 import { boardOptions } from "@/lib/github/board";
 import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
-import { getRunStatus } from "@/utils/run-status";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 const DISPATCH_RUN_COUNT = 5;
@@ -34,11 +36,15 @@ export function AutomationRoute() {
   if (workflowQuery.isPending || boardQuery.isPending) {
     return <QueryLoading />;
   }
-  if (workflowQuery.isLoadingError) {
-    return <QueryErrorNotice error={workflowQuery.error} />;
-  }
+  // 저장소를 읽지 못하는 토큰이면 착수 파일도 404 로 오므로, 저장소를 읽지 못한 것부터 알린다
   if (boardQuery.isLoadingError) {
     return <QueryErrorNotice error={boardQuery.error} />;
+  }
+  if (workflowQuery.isLoadingError && isNotFound(workflowQuery.error)) {
+    return <EngineMissingNotice />;
+  }
+  if (workflowQuery.isLoadingError) {
+    return <QueryErrorNotice error={workflowQuery.error} />;
   }
 
   const isAutomationOn = workflowQuery.data.state === "active";
@@ -57,7 +63,7 @@ export function AutomationRoute() {
 
   return (
     <section>
-      <PageHeader title="자동화">
+      <PageHeader title="자동화" description="이슈를 스스로 찾아 맡는 자동화를 켜고 꺼요.">
         {isAutomationOn ? (
           <Button data-variant="danger" disabled={isChanging} onClick={() => setIsConfirming(true)}>
             {disable.isPending ? "끄는 중…" : "자동화 끄기"}
@@ -96,6 +102,8 @@ function CurrentState({ isAutomationOn }: { isAutomationOn: boolean }) {
       )}
       <p className={styles.more}>
         <Link to={ISSUES_FLOW_PATH}>단계별 흐름 보기</Link>
+        {" · "}
+        <Link to={SETTINGS_AUTOMATION_PATH}>멈추기까지의 실패 횟수, 자동 병합 바꾸기</Link>
       </p>
     </Section>
   );
@@ -113,7 +121,7 @@ function DispatchRuns({ runs }: { runs: WorkflowRun[] }) {
           <thead>
             <tr>
               <th scope="col">시작한 때</th>
-              <th scope="col">상태</th>
+              <th scope="col">실행</th>
               <th scope="col">
                 <span className="sr-only">동작</span>
               </th>
@@ -136,7 +144,6 @@ function DispatchRuns({ runs }: { runs: WorkflowRun[] }) {
 }
 
 function DispatchRunRow({ run }: { run: WorkflowRun }) {
-  const status = getRunStatus(run);
   return (
     <tr>
       <td>
@@ -145,7 +152,7 @@ function DispatchRunRow({ run }: { run: WorkflowRun }) {
         </time>
       </td>
       <td>
-        <StatusBadge tone={status.tone} label={status.label} />
+        <RunBadge run={run} />
       </td>
       <td>
         <div className={tableStyles.actions}>
@@ -180,7 +187,10 @@ function TurnOffDialog({ isPending, onConfirm, onClose }: TurnOffDialogProps) {
         <li>CI 실패 고치기와 병합 관문 확인</li>
         <li>병합된 PR 정리</li>
       </ul>
-      <p>이미 착수한 이슈는 일꾼, 테스터, 리뷰어가 서로를 바로 불러 재작업 상한까지 계속 돌아요.</p>
+      <p>
+        이미 착수한 이슈는 일꾼, 테스터, 리뷰어가 서로를 바로 불러, 설정의 「멈추기까지의 실패
+        횟수」에 닿을 때까지 계속 돌아요.
+      </p>
     </ConfirmDialog>
   );
 }

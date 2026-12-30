@@ -31,7 +31,7 @@ export function makeWatchSummary(lines: string[]): RoleSummary {
 
   const ciResults = readCiResults(lines);
   if (ciResults.length > 0) {
-    facts.push({ label: "CI", value: ciResults.join(", "), tone: getCiTone(ciResults) });
+    facts.push({ label: "자동 검사", value: ciResults.join(", "), tone: getCiTone(ciResults) });
   }
 
   const passedGates = lines.filter((line) => line.includes("관문 ✓")).length;
@@ -84,20 +84,20 @@ function getActionHandoff(action: string): string {
     return `${pullName} 병합함`;
   }
   if (action.includes("고치기 요청")) {
-    return `${pullName} → 일꾼에게(CI 고치기)`;
+    return `${pullName} → 일꾼에게(자동 검사 고치기)`;
   }
   if (action.includes("claude-passed") || action.includes("멈춤")) {
     return `${pullName} → 사람에게(병합 결정)`;
   }
   if (action.includes("다시 돌렸어요")) {
-    return `${pullName} CI 다시 돌림`;
+    return `${pullName} 자동 검사 다시 돌림`;
   }
-  return `${pullName} CI 기다림`;
+  return `${pullName} 자동 검사 기다림`;
 }
 
 function getNoActionHandoff(lines: string[], ciResults: string[]): string {
   if (ciResults.length > 0) {
-    return `CI 확인 · ${ciResults.join(", ")}`;
+    return `자동 검사 · ${ciResults.join(", ")}`;
   }
   const start = findLastMatch(lines, START_PATTERN);
   if (start === null) {
@@ -106,9 +106,9 @@ function getNoActionHandoff(lines: string[], ciResults: string[]): string {
   const limitCount = start[1];
   const ciCount = start[2];
   if (limitCount === "0" && ciCount === "0") {
-    return "CI 대기 없음";
+    return "자동 검사 대기 없음";
   }
-  return `한도 라벨 ${limitCount}건 · CI 대기 ${ciCount}건`;
+  return `한도 라벨 ${limitCount}건 · 자동 검사 대기 ${ciCount}건`;
 }
 
 export function makeWatchDoneText(lines: string[]): string {

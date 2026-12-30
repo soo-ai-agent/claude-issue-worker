@@ -7,10 +7,11 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
 import type { Role } from "@/config/engine";
 import styles from "@/features/logs/components/logs.module.css";
 import { useLogRows } from "@/features/logs/hooks/use-log-rows";
-import { getTargetKey } from "@/features/logs/utils/log-target";
+import { getTargetKey, getTargetLabel, parseRunTarget } from "@/features/logs/utils/log-target";
 import { makeRunMap } from "@/features/logs/utils/rows";
 import { boardOptions } from "@/lib/github/board";
 import { logFilesOptions, logRunsOptions } from "@/lib/github/logs";
@@ -19,13 +20,13 @@ import { getRunStatus } from "@/utils/run-status";
 import listStyles from "./log-list.module.css";
 import { LogTable } from "./log-table";
 import type { LogRow, LogRowTarget, RunChange } from "@/features/logs/types";
+import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
 // 「더 읽기」를 누를 때마다 더 읽는 로그 수
 const MORE_READ_COUNT = 30;
 
-const LOGS_DOCS_URL =
-  "https://github.com/soo-ai-agent/claude-issue-worker/blob/main/docs/flow.md#실행-로그";
+const LOGS_DOCS_URL = `${ENGINE_REPOSITORY_URL}/blob/main/docs/flow.md#실행-로그`;
 
 interface LogListProps {
   // 없으면 모든 역할을 보인다
@@ -130,7 +131,7 @@ function RunCounts({ rows }: { rows: LogRow[] }) {
   return (
     <p className={listStyles.ink} aria-live="polite">
       실행 <span className="data">{rows.length}</span>번 · 도는 중{" "}
-      <span className="data">{runningCount}</span> · 실패{" "}
+      <span className="data">{runningCount}</span> · 실패한 실행{" "}
       <span className="data">{failedCount}</span>
     </p>
   );
@@ -161,6 +162,7 @@ interface RunChangeDialogProps {
 }
 
 function RunChangeDialog({ change, isPending, onConfirm, onClose }: RunChangeDialogProps) {
+  const targetName = getRunTargetName(change.run);
   if (change.kind === "rerun") {
     return (
       <ConfirmDialog
@@ -171,7 +173,8 @@ function RunChangeDialog({ change, isPending, onConfirm, onClose }: RunChangeDia
         onClose={onClose}
       >
         <p>
-          <span className="data">{change.run.display_title}</span> 을 처음부터 다시 해요.
+          <span className="data">{targetName}</span> 의 {change.roleName} 실행을 처음부터 다시
+          돌려요.
         </p>
       </ConfirmDialog>
     );
@@ -185,7 +188,7 @@ function RunChangeDialog({ change, isPending, onConfirm, onClose }: RunChangeDia
       onClose={onClose}
     >
       <p>
-        <span className="data">{change.run.display_title}</span> 에서 하던 일이 멈춰요.
+        <span className="data">{targetName}</span> 에서 하던 일이 멈춰요.
       </p>
       <ul>
         <li>아직 올리지 않은 변경은 사라져요.</li>
@@ -194,4 +197,11 @@ function RunChangeDialog({ change, isPending, onConfirm, onClose }: RunChangeDia
       </ul>
     </ConfirmDialog>
   );
+}
+
+// 확인 창에 적을 대상. 예: 「claude-work code issue #9」 → 「이슈 #9」
+// 실행 이름에서 대상을 읽지 못하면 실행 이름을 그대로 쓴다
+function getRunTargetName(run: WorkflowRun): string {
+  const target = parseRunTarget(run.display_title);
+  return target === null ? run.display_title : getTargetLabel(target);
 }

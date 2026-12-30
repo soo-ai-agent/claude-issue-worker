@@ -5,6 +5,7 @@ import { Link, useOutletContext } from "react-router-dom";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
+import { REPOSITORY } from "@/config/dashboard";
 import { getWorkspacePath } from "@/config/paths";
 import { repositoryOptions } from "@/lib/github/repository";
 import { settingsFileOptions } from "@/lib/github/settings";
@@ -70,6 +71,16 @@ export function WorkspaceChangesRoute() {
         />
       ) : (
         <>
+          <p className={styles.summary}>
+            기준 브랜치에 넣으려면 PR 을 열어 병합해 주세요.{" "}
+            <a
+              href={getNewPullRequestUrl(baseBranch, workspace.branch)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub 에서 PR 열기(새 탭)
+            </a>
+          </p>
           <Totals files={files} />
           {files.map((file) => (
             <FileChange key={file.filename} file={file} />
@@ -146,6 +157,13 @@ function FileChange({ file }: { file: ChangedFile }) {
       )}
     </details>
   );
+}
+
+// 작업 브랜치를 기준 브랜치에 넣는 PR 을 여는 GitHub 화면의 주소
+function getNewPullRequestUrl(baseBranch: string, branch: string): string {
+  const base = encodeURIComponent(baseBranch);
+  const head = encodeURIComponent(branch);
+  return `https://github.com/${REPOSITORY}/compare/${base}...${head}?expand=1`;
 }
 
 function getLineKind(line: string): string {

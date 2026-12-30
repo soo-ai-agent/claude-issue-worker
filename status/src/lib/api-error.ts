@@ -1,11 +1,20 @@
 export class ApiError extends Error {
   status: number;
   reason: string;
+  // 요청 한도가 풀리는 시각. GitHub 이 알려 주지 않았으면 null
+  resetAt: string | null;
 
-  constructor(status: number, method: string, path: string, reason = "") {
+  constructor(
+    status: number,
+    method: string,
+    path: string,
+    reason = "",
+    resetAt: string | null = null,
+  ) {
     super(`${method} ${path} -> ${status}`);
     this.status = status;
     this.reason = reason;
+    this.resetAt = resetAt;
   }
 }
 

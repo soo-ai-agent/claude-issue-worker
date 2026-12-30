@@ -7,16 +7,14 @@ import { DraftMessages } from "@/features/dashboard/components/new-issue/draft-m
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { PastDrafts } from "@/features/dashboard/components/new-issue/past-drafts";
 import type { DraftTurnRow } from "@/features/dashboard/types";
+import { RECOMMEND_REQUEST } from "@/features/dashboard/utils/issue-draft";
+import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { ApiError } from "@/lib/api-error";
+import { isNotFound } from "@/lib/error-message";
 import type { WorkflowRun } from "@/types/github";
 
 // 맨 아래에서 이만큼 안에 있으면 맨 아래를 보고 있는 것으로 친다
 const NEAR_BOTTOM_PX = 80;
-const EXAMPLES = [
-  "장바구니에 배송비 넣어 주세요",
-  "할인율이 0~100 밖이면 에러 나게 해 주세요",
-  "formatPrice 가 소수점 금액을 이상하게 보여 줘요",
-];
 
 interface DraftConversationProps {
   threadId: string;
@@ -28,6 +26,7 @@ interface DraftConversationProps {
   isBusy: boolean;
   message: string;
   onChangeMessage: (message: string) => void;
+  onAskRecommend: () => void;
   canSend: boolean;
   onSend: () => void;
   sendError: Error | null;
@@ -88,10 +87,13 @@ export function DraftConversation(props: DraftConversationProps) {
     }
   }
 
-  function pickExample(example: string) {
-    props.onChangeMessage(example);
+  // 요청 글을 입력 칸에 넣기만 하고 보내지 않는다
+  function fillRecommendRequest() {
+    props.onAskRecommend();
     textareaRef.current?.focus();
   }
+  // 요청 글이 이미 들어 있으면 추천 칩이 할 일이 없다. 다음 행동은 「보내기」다
+  const hasRecommendRequest = props.message.trim().startsWith(RECOMMEND_REQUEST);
 
   return (
     <section className={styles.panel} aria-label="Claude 와 대화">
@@ -103,17 +105,14 @@ export function DraftConversation(props: DraftConversationProps) {
         {isEmpty ? (
           <div className={styles.empty}>
             <p className={styles.emptyTitle}>무엇을 맡길까요?</p>
-            <div className={styles.examples}>
-              {EXAMPLES.map((example) => (
-                <Button
-                  key={example}
-                  className={styles.example}
-                  onClick={() => pickExample(example)}
-                >
-                  {example}
-                </Button>
-              ))}
-            </div>
+            {!hasRecommendRequest && (
+              <Button className={styles.recommend} onClick={fillRecommendRequest}>
+                무엇을 개발하면 좋을지 추천받기
+              </Button>
+            )}
+            <p>
+              보내면 Claude 가 코드와 이슈를 읽고 추천해요. 하나를 골라 초안을 받고 이슈로 맡겨요.
+            </p>
             <PastDrafts currentThreadId={props.threadId} onOpenThread={props.onOpenThread} />
           </div>
         ) : (
@@ -136,6 +135,8 @@ export function DraftConversation(props: DraftConversationProps) {
         <textarea
           ref={textareaRef}
           rows={2}
+          // 추천 주소로 열면 Ctrl+Enter 로 바로 보낼 수 있게 한다. 열 때 한 번만 본다
+          autoFocus={hasRecommendRequest}
           aria-label="Claude 에게 보낼 말"
           value={props.message}
           placeholder={
@@ -149,7 +150,7 @@ export function DraftConversation(props: DraftConversationProps) {
         <div className={styles.composerFoot}>
           <span className={styles.hint}>
             {props.isBusy
-              ? "Claude 가 답하는 중이에요. 한 번에 1분쯤 걸려요."
+              ? "Claude 가 답하는 중이에요. 한 번에 몇 분 걸려요."
               : "Ctrl+Enter 로 보내기"}
           </span>
           <Button type="submit" data-variant="primary" disabled={!props.canSend}>
@@ -162,6 +163,15 @@ export function DraftConversation(props: DraftConversationProps) {
 }
 
 function SendError({ error }: { error: Error }) {
+  // 대화를 돌리는 파일이 없는 저장소에 보내면 GitHub 은 404 로 답한다
+  if (isNotFound(error)) {
+    return (
+      <EngineMissingNotice>
+        새 이슈의 대화는 「대화로 작업」 자동화로 돌아요. 그동안 「이슈 초안」 칸에 직접 써서 맡길
+        수 있어요.
+      </EngineMissingNotice>
+    );
+  }
   // 예전 호출 워크플로에는 mode 입력이 없어 GitHub 이 422 로 거절한다
   const isOldWorkflow =
     error instanceof ApiError && error.status === 422 && error.reason.includes("Unexpected inputs");

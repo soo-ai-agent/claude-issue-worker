@@ -1,10 +1,9 @@
 // 실행을 날짜로 묶어 보여 주는 표. 한 줄이 실행 한 번이다
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { NoValue } from "@/components/ui/no-value";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { getRunUrl } from "@/config/dashboard";
 import { getLogPath } from "@/config/paths";
 import styles from "@/features/logs/components/logs.module.css";
@@ -16,7 +15,9 @@ import { getClockText, getFullTimeText } from "@/utils/time";
 import listStyles from "./log-list.module.css";
 import { LogResultCell } from "./log-result-cell";
 import { LogTargetCell } from "./log-target-cell";
+import { RunBadge } from "./run-badge";
 import type { LogListItem, LogRow, RunChange } from "@/features/logs/types";
+import type { LogFile } from "@/types/shared";
 
 // 머리글의 칸 수와 같아야 한다
 const COLUMN_COUNT = 6;
@@ -54,7 +55,7 @@ export function LogTable({
             <th scope="col">시각</th>
             <th scope="col">역할</th>
             <th scope="col">대상</th>
-            <th scope="col">상태</th>
+            <th scope="col">실행</th>
             <th scope="col">한 일</th>
             <th scope="col">
               <span className="sr-only">동작</span>
@@ -113,7 +114,6 @@ interface RunRowProps {
 
 function RunRow({ item, isChanging, onChangeRun }: RunRowProps) {
   const { row } = item;
-  const status = row.state === null ? null : getRunStatus(row.state);
   return (
     <tr>
       <td className={tableStyles.meta}>
@@ -131,9 +131,7 @@ function RunRow({ item, isChanging, onChangeRun }: RunRowProps) {
       <td>
         <LogTargetCell item={item} />
       </td>
-      <td>
-        {status === null ? <NoValue /> : <StatusBadge tone={status.tone} label={status.label} />}
-      </td>
+      <td>{row.state === null ? <NoValue /> : <RunBadge run={row.state} />}</td>
       <td>
         <LogResultCell item={item} />
       </td>
@@ -162,6 +160,7 @@ function RoleText({ row }: { row: LogRow }) {
 
 // 로그가 없으면 GitHub 의 실행 화면으로 보낸다
 function LogLinks({ row }: { row: LogRow }) {
+  const { search } = useLocation();
   if (row.files.length === 0) {
     return (
       <a
@@ -177,12 +176,19 @@ function LogLinks({ row }: { row: LogRow }) {
   return row.files.map((file) => (
     <Link
       key={file.role}
-      to={getLogPath(file.role, getRunKey(file))}
+      to={getLogLink(file, search)}
       aria-label={`${getRoleName(file.role)} ${file.runId} 로그 보기`}
     >
       {row.isPeriodic ? getRoleName(file.role) : "로그"}
     </Link>
   ));
+}
+
+// 로그 화면의 ← 가 지금 거른 목록으로 돌아오게 거른 조건을 주소에 싣는다. 새 탭으로 열어도 남는다.
+// 예: /logs/work/7-1?back=%3Ftarget%3Dissue%252317
+function getLogLink(file: LogFile, listSearch: string): string {
+  const back = new URLSearchParams({ back: listSearch });
+  return `${getLogPath(file.role, getRunKey(file))}?${back.toString()}`;
 }
 
 interface ChangeRunButtonProps {
@@ -216,6 +222,7 @@ function ChangeRunButton({ row, isChanging, onChangeRun }: ChangeRunButtonProps)
 }
 
 function UnreadRows({ rows }: { rows: LogRow[] }) {
+  const { search } = useLocation();
   const files = rows.flatMap((row) => row.files);
   return (
     <tr>
@@ -226,10 +233,7 @@ function UnreadRows({ rows }: { rows: LogRow[] }) {
           </summary>
           <span className={listStyles.views}>
             {files.map((file) => (
-              <Link
-                key={`${file.role}/${getRunKey(file)}`}
-                to={getLogPath(file.role, getRunKey(file))}
-              >
+              <Link key={`${file.role}/${getRunKey(file)}`} to={getLogLink(file, search)}>
                 {getRoleName(file.role)} <span className="data">{file.runId}</span>
               </Link>
             ))}

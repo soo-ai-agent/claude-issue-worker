@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
+import { LeaveConfirm } from "@/components/ui/leave-confirm";
 import { Section } from "@/components/ui/section";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { filterSkills, makeRoleSelections } from "@/features/skills/utils/shared-skills";
@@ -68,6 +69,7 @@ export function RoleSkillsForm({ skills, values }: RoleSkillsFormProps) {
         </Button>
       </div>
       {save.isError && <QueryErrorNotice error={save.error} />}
+      <LeaveConfirm unsavedCount={changedCount} />
     </>
   );
 }

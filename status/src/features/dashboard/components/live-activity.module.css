@@ -1,6 +1,5 @@
 /* 다크 패널. 활동 기록은 터미널처럼 code-bg 위에 둔다. 화면을 덮지 않게 높이를 묶는다 */
 .activity {
-  margin: var(--space-3) 0 0;
   overflow: hidden;
   border-radius: var(--radius-md);
   background: var(--code-bg);

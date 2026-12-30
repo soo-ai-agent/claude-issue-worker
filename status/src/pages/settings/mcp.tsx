@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
+import { REPOSITORY } from "@/config/dashboard";
 import styles from "@/features/settings/components/settings.module.css";
 import {
   addMcpServer,
@@ -18,6 +19,8 @@ import {
   removeMcpServer,
 } from "@/features/settings/utils/mcp-server";
 import { type McpServers, mcpServersOptions, saveMcpServers } from "@/lib/github/setup";
+
+const SECRETS_URL = `https://github.com/${REPOSITORY}/settings/secrets/actions`;
 
 export function SettingsMcpRoute() {
   const serversQuery = useQuery(mcpServersOptions());
@@ -61,16 +64,27 @@ function McpSettings({ servers }: { servers: McpServers }) {
         <p className={styles.warning} role="note">
           <strong>토큰은 직접 적지 마세요.</strong> 서버 목록은 커밋돼 누구나 볼 수 있어요. 토큰
           자리에는 <code>${"{이름}"}</code> 처럼 적고, 실제 값은 Actions Secret{" "}
-          <code>CLAUDE_MCP_ENV</code> 에 한 줄에 하나씩 <code>이름=값</code> 으로 적어 두세요.
+          <code>CLAUDE_MCP_ENV</code> 에 한 줄에 하나씩 <code>이름=값</code> 으로 적어 두세요.{" "}
+          <a href={SECRETS_URL} target="_blank" rel="noopener noreferrer">
+            GitHub 에서 Secret 넣기<span className="sr-only"> (새 탭)</span>
+          </a>
         </p>
-        {rows.length === 0 ? (
-          <EmptyState
-            title="아직 등록된 MCP 서버가 없어요."
-            description="없어도 엔진은 잘 돌아요."
-          />
-        ) : (
-          <ServerTable rows={rows} isSaving={save.isPending} onRemove={setRemovingName} />
-        )}
+        {/* 빈 상태 칸은 뒤에 형제가 있으면 아래를 띄운다. 늘 그려 두는 알림 자리 때문에 띄우지 않게 따로 감싼다 */}
+        <div>
+          {rows.length === 0 ? (
+            <EmptyState
+              title="아직 등록된 MCP 서버가 없어요."
+              description="없어도 엔진은 잘 돌아요."
+            />
+          ) : (
+            <ServerTable rows={rows} isSaving={save.isPending} onRemove={setRemovingName} />
+          )}
+        </div>
+        {/* 알림 자리를 늘 그려 두고 글만 바꿔야 화면 낭독기가 빠짐없이 읽는다 */}
+        <p role="status" className={styles.done}>
+          {save.isSuccess &&
+            "기본 브랜치의 .mcp.json 에 커밋했어요. 테스터는 다음 실행부터, 일꾼과 「대화로 작업」은 작업 브랜치에 이 커밋이 들어온 뒤부터 바뀐 목록을 읽어요."}
+        </p>
         {save.isError && <QueryErrorNotice error={save.error} />}
       </Section>
       {removingName !== undefined && (
@@ -82,8 +96,8 @@ function McpSettings({ servers }: { servers: McpServers }) {
           onClose={closeConfirm}
         >
           <p>
-            .mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 그다음부터 일꾼, 테스터,
-            「대화로 작업」이 이 서버의 도구를 쓰지 못해요.
+            .mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 테스터는 다음 실행부터, 일꾼과
+            「대화로 작업」은 작업 브랜치에 이 커밋이 들어온 뒤부터 이 서버의 도구를 쓰지 못해요.
           </p>
         </ConfirmDialog>
       )}

@@ -51,7 +51,7 @@ export function IssueRelayRoute() {
       card={false}
       divided
       title="역할별 처리 기록"
-      description="실패나 수정 요청이 나오면 다음 회차로 넘어가요."
+      description="역할마다 한 일과 넘긴 곳을 회차별로 보여요. 실패나 수정 요청이 나오면 다음 회차로 넘어가요."
     >
       {rounds.length === 0 && (
         <EmptyState

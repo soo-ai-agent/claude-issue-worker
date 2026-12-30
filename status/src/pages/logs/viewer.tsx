@@ -14,6 +14,7 @@ import { LogSummaryCard } from "@/features/logs/components/log-viewer/log-summar
 import { RunLog } from "@/features/logs/components/log-viewer/run-log";
 import styles from "@/features/logs/components/logs.module.css";
 import { parseRunKey } from "@/features/logs/utils/logs";
+import { makeNextSearch } from "@/features/logs/utils/next-search";
 import { getRoleName } from "@/features/logs/utils/role-name";
 import { logFilesOptions } from "@/lib/github/logs";
 
@@ -40,17 +41,33 @@ export function LogViewerRoute() {
     return <NoLog />;
   }
 
-  // Claude 와 주고받은 기록(.jsonl)이 있을 때만 그 탭을 보인다
+  // 로그 목록에서 왔으면 그때 거른 조건으로 돌아간다. 목록이 주소의 back 에 조건을 실어 보낸다.
+  // 다른 곳에서 왔으면 이 역할의 목록으로 간다
+  const listSearch = searchParams.get("back");
+  // 주소에서 읽은 값이 로그 목록 밖의 주소가 되지 않게, 조건으로 읽어 다시 적는다. 예: target=issue%2317
+  const backParams = new URLSearchParams(listSearch ?? { role: file.role });
+
+  // Claude 와 주고받은 기록(.jsonl)이 있을 때만 그 탭을 보인다. 탭을 바꿔도 주소의 back 은 남는다
   const isClaudeView = file.hasJsonl && searchParams.get("view") === "claude";
-  const tabs: SubMenuItem[] = [{ to: "?", label: "실행 로그", isActive: () => !isClaudeView }];
+  const tabs: SubMenuItem[] = [
+    {
+      to: makeNextSearch(searchParams, "view", null),
+      label: "실행 로그",
+      isActive: () => !isClaudeView,
+    },
+  ];
   if (file.hasJsonl) {
-    tabs.push({ to: "?view=claude", label: "Claude 대화", isActive: () => isClaudeView });
+    tabs.push({
+      to: makeNextSearch(searchParams, "view", "claude"),
+      label: "Claude 대화",
+      isActive: () => isClaudeView,
+    });
   }
 
   return (
     <section>
       <div className={styles.titleRow}>
-        <BackLink to={`${LOGS_PATH}?role=${file.role}`} />
+        <BackLink to={`${LOGS_PATH}?${backParams.toString()}`} />
         <h2>{getRoleName(file.role)} 로그</h2>
         <span className="data-muted">실행 {file.runId}</span>
       </div>

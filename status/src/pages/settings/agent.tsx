@@ -4,27 +4,35 @@ import { useQuery } from "@tanstack/react-query";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SettingsForm } from "@/features/settings/components/settings-form";
+import { SettingsGroupsForm } from "@/features/settings/components/settings-form";
 import { FieldKind, type SettingField } from "@/features/settings/types";
 import { agentsOptions } from "@/lib/github/setup";
 
 export function SettingsAgentRoute() {
   const agentsQuery = useQuery(agentsOptions());
-  return (
-    <>
-      <SettingsForm title="모델" fields={MODEL_FIELDS} />
-      {agentsQuery.isPending && <QueryLoading />}
-      {agentsQuery.isLoadingError && <QueryErrorNotice error={agentsQuery.error} />}
-      {agentsQuery.data !== undefined && (
-        <SettingsForm
-          title="서브 에이전트"
-          description="큰 일을 다른 역할에게 나눠 맡길지 정해요."
-          notice={agentsQuery.data.length === 0 && <NoAgents />}
-          fields={makeAgentFields(agentsQuery.data)}
-        />
-      )}
-    </>
-  );
+  if (agentsQuery.isPending) {
+    return <QueryLoading />;
+  }
+  const modelGroup = { title: "모델", fields: MODEL_FIELDS };
+  // 역할 파일 목록을 읽지 못해도 모델은 고칠 수 있게 한다
+  if (agentsQuery.isLoadingError) {
+    return (
+      <>
+        <SettingsGroupsForm groups={[modelGroup]} />
+        <QueryErrorNotice error={agentsQuery.error} />
+      </>
+    );
+  }
+  const agents = agentsQuery.data;
+  const agentGroup = {
+    title: "서브 에이전트",
+    description:
+      "큰 일을 서브 에이전트에게 나눠 맡길지, 역할마다 어느 역할 파일(.claude/agents)을 따를지 정해요.",
+    notice: agents.length === 0 && <NoAgents />,
+    fields: makeAgentFields(agents),
+  };
+  // 두 묶음을 한 폼에 넣어 「저장」 한 번에 함께 저장한다
+  return <SettingsGroupsForm groups={[modelGroup, agentGroup]} />;
 }
 
 function NoAgents() {
@@ -32,7 +40,7 @@ function NoAgents() {
     <EmptyState
       compact
       title=".claude/agents 에 역할 파일이 아직 없어요."
-      description="역할 파일을 넣으면 아래에서 역할을 고를 수 있어요."
+      description="역할 파일을 넣으면 아래에서 고를 수 있어요."
     />
   );
 }
@@ -90,10 +98,10 @@ function makeModelField(
   };
 }
 
-// agents 는 저장소의 .claude/agents 폴더에 있는 역할 이름이다
+// agents 는 저장소의 .claude/agents 폴더에 있는 역할 파일의 이름이다
 function makeAgentFields(agents: string[]): SettingField[] {
   const hasAgents = agents.length > 0;
-  const options: [string, string][] = [["", "역할 없이 (기본)"]];
+  const options: [string, string][] = [["", "역할 파일 없이 (기본)"]];
   for (const agent of agents) {
     options.push([agent, agent]);
   }
@@ -110,17 +118,17 @@ function makeAgentFields(agents: string[]): SettingField[] {
     },
     {
       name: "CLAUDE_NODE_AGENTS",
-      label: "일꾼 단계별 역할",
+      label: "일꾼이 따를 역할 파일",
       kind: FieldKind.TEXT,
       placeholder: "예: code=lead fix=lead",
       help: (
         <>
-          「단계=역할」을 띄어쓰기로 이어 적어요. code 는 처음 고칠 때, fix 는 리뷰·테스트 뒤 다시
-          고칠 때예요.
+          처음 고칠 때는 code=파일 이름, 리뷰·테스트 뒤 다시 고칠 때는 fix=파일 이름으로 적어요. 둘
+          다 적을 때는 사이를 띄어요.
           {hasAgents && (
             <>
               {" "}
-              쓸 수 있는 역할: <span className="data">{agents.join(", ")}</span>
+              쓸 수 있는 역할 파일: <span className="data">{agents.join(", ")}</span>
             </>
           )}
         </>
@@ -128,19 +136,19 @@ function makeAgentFields(agents: string[]): SettingField[] {
     },
     {
       name: "CLAUDE_TEST_AGENT",
-      label: "테스터 역할",
+      label: "테스터가 따를 역할 파일",
       kind: FieldKind.SELECT,
       options,
       disabled: !hasAgents,
-      help: hasAgents ? "테스터가 이 역할의 지시를 따라 일해요." : undefined,
+      help: hasAgents ? "테스터가 이 역할 파일의 지시를 따라 일해요." : undefined,
     },
     {
       name: "CLAUDE_REVIEW_AGENT",
-      label: "리뷰어 역할",
+      label: "리뷰어가 따를 역할 파일",
       kind: FieldKind.SELECT,
       options,
       disabled: !hasAgents,
-      help: hasAgents ? "리뷰어가 이 역할의 지시를 따라 PR 을 봐요." : undefined,
+      help: hasAgents ? "리뷰어가 이 역할 파일의 지시를 따라 PR 을 봐요." : undefined,
     },
   ];
 }

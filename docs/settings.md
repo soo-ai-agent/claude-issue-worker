@@ -26,16 +26,26 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 
 ## 하고 싶은 일로 찾기
 
-| 하고 싶은 일                       | 고치는 항목                                                        |
-|------------------------------------|--------------------------------------------------------------------|
-| 일꾼이 특정 역할로 일하게 하기     | `CLAUDE_NODE_AGENTS`                                               |
-| 일꾼, 테스터, 리뷰어에게 스킬 싣기 | `CLAUDE_WORK_SKILLS`, `CLAUDE_TEST_SKILLS`, `CLAUDE_REVIEW_SKILLS` |
-| 테스트 통과를 명령으로 판정하기    | `CLAUDE_TEST_COMMAND`                                              |
-| 리뷰어가 특정 역할로 리뷰하게 하기 | `CLAUDE_REVIEW_AGENT`                                              |
-| 리뷰 규칙 문서를 리뷰어에게 주기   | `CLAUDE_REVIEW_RULES_DIR`                                          |
-| 통과 기준 바꾸기                   | `CLAUDE_REVIEW_BAR`                                                |
-| 일꾼과 테스터가 쓸 명령 허용하기   | `CLAUDE_ALLOWED_TOOLS`                                             |
-| 커밋 메시지 규칙 바꾸기            | `CLAUDE_COMMIT_RULE`                                               |
+| 하고 싶은 일                       | 고치는 항목                                                        | 대시보드에서는                                |
+|------------------------------------|--------------------------------------------------------------------|-----------------------------------------------|
+| 일꾼이 특정 역할로 일하게 하기     | `CLAUDE_NODE_AGENTS`                                               | 설정 > 에이전트                               |
+| 일꾼, 테스터, 리뷰어에게 스킬 싣기 | `CLAUDE_WORK_SKILLS`, `CLAUDE_TEST_SKILLS`, `CLAUDE_REVIEW_SKILLS` | 설정 > 스킬                                   |
+| 테스트 통과를 명령으로 판정하기    | `CLAUDE_TEST_COMMAND`                                              | E2E 테스트 > 설정                             |
+| 리뷰어가 특정 역할로 리뷰하게 하기 | `CLAUDE_REVIEW_AGENT`                                              | 설정 > 에이전트                               |
+| 리뷰 규칙 문서를 리뷰어에게 주기   | `CLAUDE_REVIEW_RULES_DIR`                                          | 없다                                          |
+| 통과 기준 바꾸기                   | `CLAUDE_REVIEW_BAR`                                                | 없다                                          |
+| 일꾼과 테스터가 쓸 명령 허용하기   | `CLAUDE_ALLOWED_TOOLS`                                             | 없다                                          |
+| 커밋 메시지 규칙 바꾸기            | `CLAUDE_COMMIT_RULE`                                               | 없다                                          |
+| 역할마다 모델 고르기               | `CLAUDE_MODEL`, `CLAUDE_WORK_MODEL` 등                             | 설정 > 에이전트                               |
+| 멈추기까지의 실패 횟수 정하기      | `CLAUDE_MAX_ROUNDS`, `CLAUDE_CI_FIX_MAX`                           | 설정 > 이슈 자동화 > 다시 고치기, CI 지켜보기 |
+| 자동 병합을 켜고 상한 정하기       | `CLAUDE_AUTO_MERGE`, `CLAUDE_MERGE_TO_DEFAULT` 등                  | 설정 > 이슈 자동화 > 자동 병합                |
+| 스킬 채점 기준 바꾸기              | `CLAUDE_EVAL_MODEL`, `CLAUDE_EVAL_MARGIN` 등                       | 설정 > 이슈 자동화 > 스킬 채점(Eval)          |
+| MCP 서버 쓰기                      | `.mcp.json`, Secret `CLAUDE_MCP_ENV`                               | 설정 > MCP 서버                               |
+| 공유 스킬 저장소 잇기              | `CLAUDE_SKILLS_REPO`, `CLAUDE_SKILLS_GROUPS`                       | 스킬 > 저장소, 분류                           |
+
+대시보드에서 저장하면 작업 저장소의 `.github/claude.yml` 에(MCP 서버는 `.mcp.json` 에) 커밋된다.
+Secret 은 대시보드가 저장하지 않으므로 GitHub 에서 넣는다. 「없다」인 항목은 설정 파일을 직접 고친다.
+자동화를 켜고 끄는 일은 설정 항목이 아니다. 대시보드의 「자동화」 메뉴에서 한다.
 
 ## 일꾼 항목
 
@@ -85,7 +95,7 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
   설정 파일이 테스트 명령과 테스트 경로를 정하기 때문이다.
 - 테스터가 묻지 않고 쓸 명령은 일꾼 항목의 `CLAUDE_ALLOWED_TOOLS` 를 함께 쓴다.
   적지 않으면 venv, pip, pytest, unittest, npm 설치와 빌드, `npm test`, `npx tsc` 가 허용된다.
-- 테스트 실패로 일꾼을 다시 띄우는 횟수는 리뷰어 항목의 `CLAUDE_MAX_ROUNDS` 를 함께 쓴다. 횟수는 리뷰와 따로 센다.
+- 테스트가 몇 번째 실패에서 멈추는지는 리뷰어 항목의 `CLAUDE_MAX_ROUNDS` 를 함께 쓴다. 횟수는 리뷰와 따로 센다.
 
 ## 리뷰어 항목
 
@@ -96,10 +106,14 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 | `CLAUDE_REVIEW_RULES_DIR` | 리뷰 규칙 문서(`*.md`)가 든 폴더 | `CLAUDE.md` 와 저장소 스킬만으로 본다    |
 | `CLAUDE_REVIEW_BAR`       | 무엇이 통과인지 적은 글          | 고쳐야 할 지적이 한 건이라도 있으면 수정 |
 | `CLAUDE_REVIEW_CONTRACT`  | 판정 형식 문서                   | 엔진의 `review/review-contract.md`       |
-| `CLAUDE_MAX_ROUNDS`       | 일꾼을 다시 띄우는 횟수          | 3                                        |
+| `CLAUDE_MAX_ROUNDS`       | 이 횟수째 실패나 리뷰에서 멈춘다 | 3                                        |
 
 - 설정에 적은 역할 파일이 없으면 리뷰하지 않고 실패로 끝난다.
 - 어떤 역할을 써도 리뷰어는 파일을 고치는 도구와 Bash 없이 실행된다.
+- `CLAUDE_MAX_ROUNDS` 는 일꾼이 다시 고치는 횟수가 아니라 멈추는 차례다. 3 이면 두 번까지 다시 고치고,
+  3번째 테스트 실패나 고칠 점이 남은 3번째 리뷰에서 일꾼을 다시 띄우지 않고 `claude-halted` 로 멈춘다.
+  1 이면 한 번도 다시 고치지 않는다. 테스트 실패와 리뷰를 따로 센다.
+  `CLAUDE_CI_FIX_MAX` 는 다르다. 적은 수만큼 실제로 고친 뒤에 멈춘다.
 - 판정 형식 문서를 직접 쓸 때도 첫 줄은 `VERDICT: APPROVED`, `VERDICT: CHANGES_REQUESTED`, `VERDICT: BLOCKED`
   중 하나여야 한다. 엔진이 이 줄로 다음 일을 정한다.
 
@@ -124,7 +138,10 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
   충돌과 보호 규칙 없음(`mergeable_state` 가 `clean`), 오늘 자동 병합 수가 상한 아래.
 - 위험 경로 고정 목록은 CI·`.claude/`·`CLAUDE.md`, 마이그레이션과 SQL, `.env` 와 키 파일, 배포 설정, 의존성 파일과 lock 이다.
   전체는 [watch/gate.py](../watch/gate.py) 의 `RISK_PATHS` 에 있다.
-- 기본 브랜치로 가는 PR 은 자동 병합하지 않으므로 `on` 은 `CLAUDE_BASE_BRANCH` 와 함께 쓴다.
+- 기본 브랜치로 가는 PR 은 자동 병합하지 않는다. 그래서 `on` 은 `CLAUDE_BASE_BRANCH` 와 함께 쓰거나,
+  `CLAUDE_MERGE_TO_DEFAULT` 를 `"true"` 로 적어 기본 브랜치로 가는 PR 도 병합하게 한다.
+  대시보드에서는 앞의 것이 설정 > 대상 프로젝트의 「개발 브랜치」, 뒤의 것이 설정 > 이슈 자동화 > 자동 병합의
+  「배포 브랜치로 가는 PR 도 자동 병합」이다.
 
 ## 일꾼, 테스터, 리뷰어가 함께 쓰는 항목
 

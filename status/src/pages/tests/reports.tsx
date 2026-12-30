@@ -7,13 +7,16 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownView } from "@/components/ui/markdown";
 import { REPOSITORY } from "@/config/dashboard";
-import { TESTS_PATH } from "@/config/paths";
+import { getIssuePath, TESTS_PATH } from "@/config/paths";
 import { makeCommentTitle } from "@/features/dashboard/utils/comment-title";
+import { makeIssueFinder } from "@/features/logs/utils/base-issue";
+import { FailedTests } from "@/features/tests/components/failed-tests";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker } from "@/features/tests/components/pr-picker";
 import styles from "@/features/tests/components/tests.module.css";
 import { usePickedPr } from "@/features/tests/hooks/use-picked-pr";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
+import { boardOptions } from "@/lib/github/board";
 import { testFileOptions, testResultOptions } from "@/lib/github/tests";
 import type { Comment } from "@/types/github";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
@@ -34,26 +37,47 @@ export function TestReportsRoute() {
 
 function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
   const prs = getReportedPrs(commentsByPr);
-  const { picked, pick } = usePickedPr(prs);
-  if (picked === null) {
+  const { picked, missing, pick } = usePickedPr(prs);
+  const boardQuery = useQuery(boardOptions());
+  // 열린 PR 만 어느 이슈의 것인지 안다. 병합되거나 닫힌 PR 은 PR 번호만 보인다
+  const findIssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
+  const options = prs.map((pr) => ({ pr, issue: findIssueOfPull(pr) }));
+  const testLink = (
+    <Link className="button" to={TESTS_PATH}>
+      PR 테스트하러 가기
+    </Link>
+  );
+
+  if (missing !== null) {
     return (
-      <EmptyState
-        title="아직 테스터가 남긴 결과 보고가 없어요."
-        action={
-          <Link className="button" to={TESTS_PATH}>
-            PR 테스트하러 가기
-          </Link>
-        }
-      />
+      <div className={styles.page}>
+        <PrPicker options={options} picked={null} onPick={pick} />
+        <EmptyState
+          title={`PR #${missing} 의 결과 보고가 아직 없어요.`}
+          description="최근에 테스트한 PR 의 보고만 여기에 나와요. 다른 PR 은 위에서 골라 주세요."
+          action={testLink}
+        />
+      </div>
     );
   }
+  if (picked === null) {
+    return <EmptyState title="아직 테스터가 남긴 결과 보고가 없어요." action={testLink} />;
+  }
   const comments = commentsByPr.get(picked) ?? [];
-  const newestFirst = comments.toReversed();
+  // 마지막 보고만 펼치고 앞선 보고는 접어 둔다. 이슈의 테스트 탭과 같은 모양이다
+  const [latest, ...earlier] = comments.toReversed();
+  const issue = findIssueOfPull(picked);
 
   return (
     <div className={styles.page}>
-      <PrPicker prs={prs} picked={picked} onPick={pick} />
+      <PrPicker options={options} picked={picked} onPick={pick} />
       <p className={styles.muted}>
+        {issue !== null && (
+          <>
+            <Link to={getIssuePath(issue, "test")}>이슈 #{issue}</Link>
+            {" · "}
+          </>
+        )}
         <a
           href={`https://github.com/${REPOSITORY}/pull/${picked}`}
           target="_blank"
@@ -63,13 +87,26 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
         </a>
       </p>
       <CommandLog pr={picked} />
-      <ul className={styles.list}>
-        {newestFirst.map((comment) => (
-          <li key={comment.id}>
-            <ReportCard comment={comment} />
-          </li>
-        ))}
-      </ul>
+      {latest !== undefined && (
+        <>
+          <FailedTests report={latest.body} />
+          <ReportCard comment={latest} />
+        </>
+      )}
+      {earlier.length > 0 && (
+        <details className={styles.earlier}>
+          <summary>
+            앞선 보고 <span className="data">{earlier.length}</span>개
+          </summary>
+          <ul className={styles.list}>
+            {earlier.map((comment) => (
+              <li key={comment.id}>
+                <ReportCard comment={comment} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }

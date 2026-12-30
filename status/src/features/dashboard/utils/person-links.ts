@@ -3,6 +3,7 @@ import { getIssuePath } from "@/config/paths";
 import {
   PERSON_ACTION_TEXT,
   PersonAction,
+  type PersonGuide,
   findPersonActionPath,
 } from "@/features/dashboard/utils/person";
 import type { Comment } from "@/types/github";
@@ -32,6 +33,20 @@ export function makePersonLinks(
     }
   }
   return links;
+}
+
+// 목록에서 할 일 한 건 옆에 두는 버튼 하나. 홈의 「내가 할 일」과 이슈 목록이 함께 쓴다.
+// 할 일이 없다고 알리는 안내면 null 이다
+export function findFirstPersonLink(guide: PersonGuide, issueNumber: number): PersonLink | null {
+  if (guide.actions.length === 0) {
+    return null;
+  }
+  const link = findPersonLink(guide.actions[0], issueNumber, undefined);
+  if (link !== null) {
+    return link;
+  }
+  // 「다시 돌리기」처럼 그 자리에서 누르는 버튼은 이슈 개요의 할 일에 있다
+  return { label: "할 일 보기", path: getIssuePath(issueNumber, "overview"), state: null };
 }
 
 function findPersonLink(

@@ -25,6 +25,11 @@
   color: var(--ink-2);
 }
 
+/* 역할 카드 머리의 링크 줄. 링크 사이의 가운뎃점은 흐리게 둔다 */
+.roleLinks {
+  color: var(--ink-3);
+}
+
 /* 역할 카드: 언제 도는지 한 줄만 보이고, 나머지는 접혀 있다 */
 .trigger {
   max-width: none;
@@ -115,6 +120,13 @@ ol.rowBody {
 }
 
 @media (max-width: 640px) {
+  /* 손가락으로 누르는 링크라 누르는 곳의 높이를 32px 로 넓힌다. 줄의 자리는 그대로 두려고 바깥 여백으로 되돌린다 */
+  .roleLinks a {
+    display: inline-block;
+    margin: -6px 0;
+    padding: 6px 0;
+  }
+
   .rows {
     grid-template-columns: minmax(0, 1fr);
   }

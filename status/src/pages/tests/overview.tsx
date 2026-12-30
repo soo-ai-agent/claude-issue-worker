@@ -12,7 +12,8 @@ import { NoValue } from "@/components/ui/no-value";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getRunUrl, REPOSITORY } from "@/config/dashboard";
-import { TESTS_PATH } from "@/config/paths";
+import { getIssuePath, TESTS_PATH } from "@/config/paths";
+import { makeIssueFinder } from "@/features/logs/utils/base-issue";
 import { NoTester } from "@/features/tests/components/no-tester";
 import styles from "@/features/tests/components/tests.module.css";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
@@ -21,10 +22,12 @@ import {
   countVerdicts,
   getRunName,
   makeDurationText,
+  makeVerdictNote,
   VERDICT_HINT,
   VERDICT_TEXT,
   VERDICT_TONE,
 } from "@/features/tests/utils/tests";
+import { boardOptions } from "@/lib/github/board";
 import { jobUrlOptions } from "@/lib/github/issue";
 import { startTest, testRunsOptions } from "@/lib/github/tests";
 import { getRunStatus } from "@/utils/run-status";
@@ -109,7 +112,7 @@ function Headline({ running, lastFinished }: HeadlineProps) {
       >
         {getShortTimeText(run.run_started_at)}
       </time>
-      <span>— {VERDICT_HINT[verdict]}.</span>
+      <span>— {makeVerdictNote(lastFinished)}.</span>
       {hasReport ? (
         <Link to={`${TESTS_PATH}/reports?pr=${pr}`}>보고 보기</Link>
       ) : (
@@ -161,6 +164,9 @@ function RunningTest({ row, now }: { row: TestRow; now: number }) {
   const status = getRunStatus(run);
   const isStarted = run.status === "in_progress";
   const jobUrlQuery = useQuery(jobUrlOptions(isStarted ? run.id : null));
+  const boardQuery = useQuery(boardOptions());
+  const findIssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
+  const issue = pr === null ? null : findIssueOfPull(pr);
   // 시작하지 않은 실행에는 아직 작업이 없어 실행 화면을 연다
   const logUrl = isStarted ? (jobUrlQuery.data ?? getRunUrl(run.id)) : run.html_url;
 
@@ -178,11 +184,12 @@ function RunningTest({ row, now }: { row: TestRow; now: number }) {
           PR #{pr}
         </a>
       )}
+      {issue !== null && <Link to={getIssuePath(issue, "test")}>이슈 #{issue}</Link>}
       <span className={styles.muted}>
         <span className="data-muted">{makeDurationText(run, now)}</span>째
       </span>
       <a href={logUrl} target="_blank" rel="noopener noreferrer">
-        실시간 로그 보기(새 탭)
+        GitHub 에서 실시간 로그 보기(새 탭)
       </a>
     </li>
   );

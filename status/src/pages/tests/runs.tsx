@@ -1,5 +1,5 @@
 // 「E2E 테스트 › 실행 기록」 화면. 테스터 실행을 표로 보여 주고, 다시 돌리거나 취소한다
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -11,7 +11,9 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { TESTS_PATH } from "@/config/paths";
+import { getIssuePath, TESTS_PATH } from "@/config/paths";
+import { RunBadge } from "@/features/logs/components/log-list/run-badge";
+import { makeIssueFinder } from "@/features/logs/utils/base-issue";
 import { NoTester } from "@/features/tests/components/no-tester";
 import styles from "@/features/tests/components/tests.module.css";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
@@ -19,7 +21,7 @@ import { type TestRow, TestVerdict } from "@/features/tests/types";
 import {
   getRunName,
   makeDurationText,
-  VERDICT_HINT,
+  makeVerdictNote,
   VERDICT_TEXT,
   VERDICT_TONE,
 } from "@/features/tests/utils/tests";
@@ -32,6 +34,7 @@ import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 export function TestRunsRoute() {
   const tests = useTestRows();
+  const boardQuery = useQuery(boardOptions());
   const queryClient = useQueryClient();
   // 「다시 돌리기」나 「취소」를 누른 실행의 번호. 확인 창이 열려 있는 동안만 있다
   const [rerunId, setRerunId] = useState<number>();
@@ -65,6 +68,8 @@ export function TestRunsRoute() {
   }
   const rerunRow = tests.rows.find((row) => row.run.id === rerunId);
   const cancelRow = tests.rows.find((row) => row.run.id === cancelId);
+  // 열린 PR 만 어느 이슈의 것인지 안다. 병합되거나 닫힌 PR 은 PR 번호만 보인다
+  const findIssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
 
   return (
     <div className={styles.page}>
@@ -99,6 +104,7 @@ export function TestRunsRoute() {
               <RunRow
                 key={row.run.id}
                 row={row}
+                issue={row.pr === null ? null : findIssueOfPull(row.pr)}
                 isChanging={rerun.isPending || cancel.isPending}
                 onRerun={setRerunId}
                 onCancel={setCancelId}
@@ -131,7 +137,7 @@ export function TestRunsRoute() {
       )}
       {cancelRow !== undefined && (
         <ConfirmDialog
-          title={`${cancelRow.run.display_title} 실행을 취소할까요?`}
+          title={`${getRunName(cancelRow)} 실행을 취소할까요?`}
           confirmLabel="실행 취소"
           isPending={cancel.isPending}
           onConfirm={() => cancel.mutate(cancelRow, { onSettled: () => setCancelId(undefined) })}
@@ -149,20 +155,32 @@ export function TestRunsRoute() {
 
 interface RunRowProps {
   row: TestRow;
+  // 이 PR 을 낳은 이슈의 번호. 모르면 null
+  issue: number | null;
   isChanging: boolean;
   onRerun: (runId: number) => void;
   onCancel: (runId: number) => void;
 }
 
-function RunRow({ row, isChanging, onRerun, onCancel }: RunRowProps) {
+function RunRow({ row, issue, isChanging, onRerun, onCancel }: RunRowProps) {
   const { run, pr } = row;
   const status = getRunStatus(run);
   return (
     <tr>
-      <td>{pr === null ? <NoValue /> : <span className={tableStyles.title}>PR #{pr}</span>}</td>
-      <td>{status.isFinished ? <Verdict row={row} /> : <NoValue />}</td>
       <td>
-        <StatusBadge tone={status.tone} label={status.label} />
+        {pr === null ? <NoValue /> : <span className={tableStyles.title}>PR #{pr}</span>}{" "}
+        {issue !== null && (
+          <Link className={tableStyles.rowLink} to={getIssuePath(issue, "test")}>
+            이슈 #{issue}
+          </Link>
+        )}
+      </td>
+      {/* 실패한 테스트의 이름이 길어도 오른쪽의 「다시 돌리기」를 밀어내지 않게 줄을 바꾼다 */}
+      <td className={tableStyles.wrap}>
+        {status.isFinished ? <Verdict row={row} /> : <NoValue />}
+      </td>
+      <td>
+        <RunBadge run={run} />
       </td>
       <td className={tableStyles.meta}>
         <time dateTime={run.run_started_at} title={getFullTimeText(run.run_started_at)}>
@@ -204,7 +222,7 @@ function Verdict({ row }: { row: TestRow }) {
         )}
       </div>
       {verdict !== TestVerdict.PASSED && (
-        <small className={styles.verdictHint}>{VERDICT_HINT[verdict]}</small>
+        <small className={styles.verdictHint}>{makeVerdictNote(row)}</small>
       )}
     </>
   );

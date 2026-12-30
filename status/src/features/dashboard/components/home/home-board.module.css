@@ -13,10 +13,16 @@
   box-shadow: var(--shadow-xs);
 }
 
-.headline[data-tone="failed"] { border-left-color: var(--danger); }
-.headline[data-tone="waiting"] { border-left-color: var(--warn); }
+.headline[data-tone="failed"] {
+  border-left-color: var(--danger);
+}
+.headline[data-tone="waiting"] {
+  border-left-color: var(--warn);
+}
 .headline[data-tone="running"],
-.headline[data-tone="ok"] { border-left-color: var(--ok-dot); }
+.headline[data-tone="ok"] {
+  border-left-color: var(--ok-dot);
+}
 
 .headlineText {
   margin: 0;
@@ -25,24 +31,20 @@
   font-weight: 600;
 }
 
-.lastRun {
-  grid-column: 2;
-  margin: 0;
-  color: var(--ink-3);
-  font-size: 0.875rem;
-}
-
 .automation {
-  grid-column: 3;
-  grid-row: 1;
   font-weight: 500;
   white-space: nowrap;
 }
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: var(--space-3);
+@media (max-width: 600px) {
+  /* 좁은 화면에서는 「자동화」 링크를 아랫줄로 내려 한 줄 현황이 폭을 다 쓴다 */
+  .headline {
+    grid-template-columns: auto 1fr;
+  }
+
+  .automation {
+    grid-column: 1 / -1;
+  }
 }
 
 .list {
@@ -58,19 +60,53 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-3);
-  align-items: center;
   padding: 12px var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
 }
 
-/* 다음 차례 순번. 숫자는 순서일 뿐이라 글자 색 */
-.order {
-  min-width: 1.5em;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
+/* 내가 할 일 한 건. 글은 왼쪽에 쌓고 버튼 하나는 오른쪽 위에 둔다. 좁으면 버튼이 글 아래로 내려간다 */
+.todo {
+  align-items: flex-start;
 }
 
-.row > :last-child { margin-left: auto; }
+.todoText {
+  display: grid;
+  flex: 1 1 320px;
+  gap: 2px;
+  min-width: 0;
+}
+
+.todoHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.todoWhat {
+  max-width: none;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.todoMore {
+  max-width: none;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+/* 처리 중 한 줄. 문장은 한 줄에 들어가면 오른쪽 끝에, 꺾이면 제목 아래 왼쪽에 놓인다 */
+.row {
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 맨 아래의 추천 입구. 구획 제목 없이 한 줄로 조용히 둔다 */
+.next {
+  margin: var(--space-4) 0 0;
+  color: var(--ink-2);
+}

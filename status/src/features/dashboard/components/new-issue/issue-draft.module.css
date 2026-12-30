@@ -171,7 +171,9 @@
 }
 
 @keyframes blink {
-  0%, 80%, 100% {
+  0%,
+  80%,
+  100% {
     opacity: 0.25;
   }
 
@@ -222,6 +224,8 @@
 
 .empty p {
   margin: 0;
+  /* 가운데 맞춘 글이 꺾일 때 마지막 줄에 한두 낱말만 남지 않게 한다 */
+  text-wrap: balance;
 }
 
 .emptyTitle {
@@ -230,15 +234,10 @@
   font-weight: 600;
 }
 
-.examples {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+.recommend {
+  /* 이어 할 대화가 길어 넘쳐도 칩이 눌리지 않게 한다 */
+  flex-shrink: 0;
   margin-top: 12px;
-}
-
-.example {
   border-radius: 999px;
   font-size: 13px;
 }
@@ -355,9 +354,15 @@
 
 .bodyHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2, 8px);
+}
+
+/* 본문이 비었을 때만 보이는 단추. 보기 방식 단추 바로 왼쪽에 붙인다 */
+.template {
+  margin-left: auto;
 }
 
 /* 미리 보기와 직접 고치기를 고르는 두 칸 단추. 초안 대화 탭의 보기 고르기와 같은 모양 */

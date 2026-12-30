@@ -26,7 +26,12 @@ export function IssueActivityRoute() {
   const comments = mergeAllComments(detail).filter(isActivityOrStopComment);
   const newestFirst = comments.toReversed();
   return (
-    <Section card={false} divided title="활동 기록" description="최근 것부터 보여요.">
+    <Section
+      card={false}
+      divided
+      title="활동 기록"
+      description="역할이 일하면서 남긴 기록과 멈춘 까닭을 최근 것부터 보여요."
+    >
       {newestFirst.length === 0 && (
         <EmptyState
           title="남은 활동 기록이 없어요."

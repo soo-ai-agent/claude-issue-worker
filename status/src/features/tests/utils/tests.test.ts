@@ -8,10 +8,10 @@ import {
   getFrameRatio,
   isCutInFrame,
   findCaptureStep,
-  readTestSteps,
   makeDurationText,
   findRunPr,
   makeTestRows,
+  makeVerdictNote,
   countVerdicts,
   readCommentVerdict,
 } from "@/features/tests/utils/tests";
@@ -68,6 +68,33 @@ describe("tests", () => {
     expect(countVerdicts(rows)[TestVerdict.PASSED]).toBe(1);
   });
 
+  it("실패한 실행은 보고에 적힌 실패한 테스트의 이름을, 이름이 없으면 통과하지 못한 완료 기준을, 그것도 없으면 판정의 풀이를 알린다", () => {
+    const report = [
+      "## 🧪 Claude 테스트 — ❌ 실패 (1/3)",
+      "## 쓴 테스트",
+      "| 테스트 이름 | 하는 일 | 결과 |",
+      "|---|---|---|",
+      "| 음수 수량을 거부한다 | -1 을 넣는다 → 오류를 본다 | ❌ 실패 — 오류 대신 합계가 나왔어요 |",
+      "| 0 도 거부한다 | 0 을 넣는다 → 오류를 본다 | ❌ 실패 — 합계가 0원이 됐어요 |",
+    ].join("\n");
+    const oldReport = "## 🧪 Claude 테스트 — ❌ 실패 (1/3)\n## 쓴 테스트\n| 이름 | 하는 일 |";
+    const time = "2026-01-01T00:01:00Z";
+    const commentsByPr = new Map([
+      [12, [makeComment(report, time)]],
+      [13, [makeComment(oldReport, time)]],
+    ]);
+    const runs = [makeRun({}), makeRun({ display_title: "claude-test PR #13" })];
+    const [named, unnamed] = makeTestRows(runs, commentsByPr);
+    expect(makeVerdictNote(named)).toBe("실패한 테스트: 음수 수량을 거부한다 외 1개");
+    expect(makeVerdictNote(unnamed)).toBe("일꾼이 고치고, 정한 횟수에 닿으면 멈춰요");
+    const criteriaReport = makeComment(
+      "## 🧪 Claude 테스트 — ❌ 실패 (1/3)\n\n## 완료 기준별 결과\n| 완료 기준 | 결과 | 어떻게 확인했나 |\n|---|---|---|\n| 음수 수량은 거부한다 | ❌ 실패 | 합계가 나왔어요 |\n\n## 쓴 테스트\n| 테스트 이름 | 하는 일 |\n|---|---|\n| 음수 | 넣는다 |",
+      "2026-01-01T00:03:30Z",
+    );
+    const [old] = makeTestRows([makeRun({})], new Map([[12, [criteriaReport]]]));
+    expect(makeVerdictNote(old)).toBe("통과하지 못한 것: 음수 수량은 거부한다");
+  });
+
   it("걸린 시간을 분과 초로 쓴다", () => {
     expect(makeDurationText(makeRun({}), 0)).toBe("3분 20초");
     expect(
@@ -84,24 +111,8 @@ it("캡처 경로의 폴더 이름을 읽기 쉬운 글로 바꾼다", () => {
   expect(findCaptureTitle("result.png")).toBeNull();
 });
 
-const REPORT = [
-  "## 완료 기준별 결과",
-  "| 완료 기준 | 결과 | 어떻게 확인했나 |",
-  "|---|---|---|",
-  "| 글이 보인다 | ✅ 통과 | 확인했어요 |",
-  "## 쓴 테스트",
-  "| 테스트 이름 | 하는 일 |",
-  "|---|---|",
-  "| 장바구니 화면에 담긴 상품의 전체 수량이 보인다 | 화면을 연다 → '담긴 상품: 3개' 글이 보이는지 본다 |",
-  "| `장바구니 화면에 제목과 합계가 보인다` | 화면을 연다 → 제목과 합계가 보이는지 본다 |",
-  "",
-  "- 자세한 내용",
-  "## 실행한 명령과 결과",
-  "| 다른 표 | 값 |",
-].join("\n");
-
-it("보고의 「쓴 테스트」 표에서 테스트가 하는 일을 읽는다", () => {
-  expect(readTestSteps(REPORT)).toEqual([
+it("캡처 폴더 이름으로 어느 테스트의 화면인지 찾는다", () => {
+  const steps = [
     {
       name: "장바구니 화면에 담긴 상품의 전체 수량이 보인다",
       steps: "화면을 연다 → '담긴 상품: 3개' 글이 보이는지 본다",
@@ -110,13 +121,7 @@ it("보고의 「쓴 테스트」 표에서 테스트가 하는 일을 읽는다
       name: "장바구니 화면에 제목과 합계가 보인다",
       steps: "화면을 연다 → 제목과 합계가 보이는지 본다",
     },
-  ]);
-  expect(readTestSteps("## 쓴 테스트\n- 하나를 더했어요\n## 실패 원인\n없음")).toEqual([]);
-  expect(readTestSteps("")).toEqual([]);
-});
-
-it("캡처 폴더 이름으로 어느 테스트의 화면인지 찾는다", () => {
-  const steps = readTestSteps(REPORT);
+  ];
   expect(
     findCaptureStep("cart-장바구니-화면에-제목과-합계가-보인다/test-finished-1.png", steps)?.steps,
   ).toBe("화면을 연다 → 제목과 합계가 보이는지 본다");

@@ -7,7 +7,6 @@ import {
 } from "react-router-dom";
 
 import { RouteError } from "@/components/errors/error-boundaries";
-import { AppLayout } from "@/components/layouts/app-layout";
 import { findIssueNumber } from "@/config/dashboard";
 import {
   AUTOMATION_PATH,
@@ -26,6 +25,7 @@ import {
 } from "@/config/paths";
 import { findFlowStage } from "@/features/dashboard/utils/flow-stage";
 import { requireAuth } from "@/lib/auth";
+import { AppShell } from "@/pages/app-shell/app-shell";
 
 function showNotFound(): never {
   throw new Response(null, { status: 404 });
@@ -434,7 +434,7 @@ const oldAddressRoutes: RouteObject[] = [
 export const router = createHashRouter([
   {
     path: "/",
-    Component: AppLayout,
+    Component: AppShell,
     ErrorBoundary: RouteError,
     HydrateFallback: () => null,
     children: [

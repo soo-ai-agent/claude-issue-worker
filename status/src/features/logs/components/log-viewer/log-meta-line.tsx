@@ -3,9 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
-import { StatusBadge } from "@/components/ui/status-badge";
-import { getIssuePath } from "@/config/paths";
+import { getIssueLogsPath, getIssuePath } from "@/config/paths";
 import { IssueLink } from "@/features/logs/components/issue-link";
+import { RunBadge } from "@/features/logs/components/log-list/run-badge";
 import styles from "@/features/logs/components/logs.module.css";
 import { findBaseIssue, makeIssueFinder } from "@/features/logs/utils/base-issue";
 import { getTargetHref, getTargetLabel, parseRunTarget } from "@/features/logs/utils/log-target";
@@ -13,7 +13,6 @@ import { makeSizeText, parseHeader, parseTarget } from "@/features/logs/utils/lo
 import { makeRunMap } from "@/features/logs/utils/rows";
 import { boardOptions } from "@/lib/github/board";
 import { getLogFilePath, logRunsOptions, logTextOptions } from "@/lib/github/logs";
-import { getRunStatus } from "@/utils/run-status";
 import { getClockText, getFullTimeText } from "@/utils/time";
 import type { LogHeader, LogRowTarget } from "@/features/logs/types";
 import type { WorkflowRun } from "@/types/github";
@@ -37,16 +36,19 @@ export function LogMetaLine({ file }: { file: LogFile }) {
       key: "issue",
       node: <IssueLink number={issueNumber} title={issue?.title} to={path} />,
     });
+    parts.push({
+      key: "issueLogs",
+      node: <Link to={getIssueLogsPath(issueNumber)}>이 이슈의 다른 로그</Link>,
+    });
   }
   // 대상이 이슈면 위의 이슈와 같다
   if (target !== null && target.kind !== "issue") {
     parts.push({ key: "target", node: <TargetLink target={target} /> });
   }
   if (header !== null && header.status !== "") {
-    const status = getRunStatus({ status: "completed", conclusion: header.status });
     parts.push({
       key: "status",
-      node: <StatusBadge tone={status.tone} label={status.label} />,
+      node: <RunBadge run={{ status: "completed", conclusion: header.status }} />,
     });
   }
   if (header !== null && header.started !== "") {

@@ -24,7 +24,7 @@ export function TimelineRoute() {
   const events = makeRepositoryTimelineEvents(timelineQuery.data);
   return (
     <section>
-      <PageHeader title="타임라인" />
+      <PageHeader title="타임라인" description="이슈마다 언제 무슨 일이 있었는지 점으로 보여요." />
       <RefetchFailure isRefetchError={timelineQuery.isRefetchError} />
       <TimelineList
         days={groupEventsByDay(events)}

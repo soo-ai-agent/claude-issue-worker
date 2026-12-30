@@ -1,9 +1,16 @@
 // 「타임라인」 화면의 사건을 만든다. 라벨, 코멘트, 커밋, 실패한 실행이 저마다 사건 하나가 된다.
-// 읽는 차례: 이슈 하나의 사건 → 저장소 전체의 사건 → 날짜로 묶기 → 라벨, 코멘트, 커밋을 사건으로 바꾸기
+// 읽는 차례: 이슈 하나의 사건 → 저장소 전체의 사건 → 날짜로 묶기 → 사건의 key → 라벨, 코멘트, 커밋을 사건으로 바꾸기
 import { REPOSITORY } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
 import { Actor, type TimelineDay, type TimelineEvent } from "@/features/dashboard/types";
-import { getIssueTestRuns, getPullRequestNumbers } from "@/features/dashboard/utils/stage";
+import {
+  findRunRole,
+  findRunTarget,
+  getIssueTestRuns,
+  getPullRequestNumbers,
+  isRunOfIssue,
+  MODULE_TEXT,
+} from "@/features/dashboard/utils/stage";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
 import type { Comment, Commit, IssueEvent, WorkflowRun } from "@/types/github";
 import type { IssueDetail, TimelineSource } from "@/types/shared";
@@ -15,15 +22,20 @@ export function makeIssueTimelineEvents(detail: IssueDetail): TimelineEvent[] {
   const prNumbers = getPullRequestNumbers(detail.pullRequest);
   const testRuns = getIssueTestRuns(detail.runs, issueNumber, prNumbers);
 
-  const events = makeLabelEvents(detail.issueEvents, issueNumber);
+  const events = makeLabelEvents(detail.issueEvents, issueNumber, false);
   for (const prNumber of prNumbers) {
-    events.push(...makeLabelEvents(detail.pullRequestEvents, prNumber));
+    events.push(...makeLabelEvents(detail.pullRequestEvents, prNumber, true));
   }
   for (const comment of [...detail.comments, ...detail.pullRequestComments]) {
     events.push(makeCommentEvent(comment));
   }
   for (const commit of detail.commits) {
     events.push(makeCommitEvent(commit, issueNumber, testRuns));
+  }
+  for (const run of detail.runs) {
+    if (run.conclusion === "failure" && isRunOfIssue(run, issueNumber, prNumbers)) {
+      events.push(makeFailedRunEvent(run));
+    }
   }
   return events;
 }
@@ -34,7 +46,9 @@ export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEv
 
   const events: TimelineEvent[] = [];
   for (const record of source.labelEvents) {
-    events.push(...makeLabelEvents([record], record.issue.number));
+    // GitHub 은 PR 인 이슈에만 pull_request 를 싣는다
+    const isPullRequest = "pull_request" in record.issue;
+    events.push(...makeLabelEvents([record], record.issue.number, isPullRequest));
   }
   for (const comment of source.comments) {
     events.push(makeCommentEvent(comment));
@@ -60,6 +74,11 @@ export function groupEventsByDay(events: TimelineEvent[]): TimelineDay[] {
   return [...eventsByDay].map(([day, dayEvents]) => ({ day, events: dayEvents }));
 }
 
+// 목록에서 사건마다 다른 key 로 쓴다
+export function getEventKey(event: TimelineEvent): string {
+  return `${event.time} ${event.url} ${event.text}`;
+}
+
 // ── 라벨 ────────────────────────────────────────────
 
 interface LabelMeaning {
@@ -73,14 +92,18 @@ const MEANING_BY_LABEL: Record<string, LabelMeaning> = {
   [EngineLabel.TESTING]: { actor: Actor.TESTER, text: "테스트 시작" },
   [EngineLabel.REVIEWING]: { actor: Actor.REVIEWER, text: "리뷰 시작" },
   [EngineLabel.FIXING]: { actor: Actor.WORKER, text: "재작업 시작" },
-  [EngineLabel.CI]: { actor: Actor.REVIEWER, text: "리뷰 통과 — CI 확인" },
+  [EngineLabel.CI]: { actor: Actor.REVIEWER, text: "리뷰 통과 — 자동 검사" },
   [EngineLabel.PASSED]: { actor: Actor.ENGINE, text: "통과" },
   [EngineLabel.LIMIT]: { actor: Actor.ENGINE, text: "사용량 한도로 쉼" },
   [EngineLabel.HALTED]: { actor: Actor.ENGINE, text: "멈춤" },
 };
 
 // 라벨을 붙인 기록만 사건으로 바꾼다. 위의 표에 없는 라벨은 뺀다.
-function makeLabelEvents(records: IssueEvent[], number: number): TimelineEvent[] {
+function makeLabelEvents(
+  records: IssueEvent[],
+  number: number,
+  isPullRequest: boolean,
+): TimelineEvent[] {
   const events: TimelineEvent[] = [];
   for (const record of records) {
     if (record.event !== "labeled" || !("label" in record)) {
@@ -93,6 +116,7 @@ function makeLabelEvents(records: IssueEvent[], number: number): TimelineEvent[]
     events.push({
       time: record.created_at,
       numberText: `#${number}`,
+      isPullRequest,
       actor: meaning.actor,
       text: meaning.text,
       url: `https://github.com/${REPOSITORY}/issues/${number}`,
@@ -124,6 +148,9 @@ const ACTOR_BY_COMMENT_START: [string, Actor][] = [
   ["## 🚦", Actor.ENGINE],
 ];
 
+// PR 에 달린 코멘트의 주소. 맞는 예: https://github.com/o/r/pull/7#issuecomment-1
+const PULL_URL = /\/pull\/\d+/;
+
 function makeCommentEvent(comment: Comment): TimelineEvent {
   // 예: 「https://api.github.com/repos/…/issues/31」 → 「31」
   const number = comment.issue_url.slice(comment.issue_url.lastIndexOf("/") + 1);
@@ -131,6 +158,7 @@ function makeCommentEvent(comment: Comment): TimelineEvent {
   return {
     time: comment.created_at,
     numberText: `#${number}`,
+    isPullRequest: PULL_URL.test(comment.html_url),
     actor: getCommentActor(comment.body),
     text: title.slice(0, COMMENT_TEXT_MAX_LENGTH),
     url: comment.html_url,
@@ -156,18 +184,35 @@ function makeCommitEvent(
   return {
     time: commit.commit.committer.date,
     numberText: `#${issueNumber}`,
+    isPullRequest: false,
     actor: isTesterCommit(commit, testRuns) ? Actor.TESTER : Actor.WORKER,
     text: `커밋: ${getFirstLine(commit.commit.message)}`,
     url: commit.html_url,
   };
 }
 
+// 어느 역할이 어느 이슈나 PR 에서 돌았는지 알면 그 번호와 역할 이름으로 적는다.
+// 모르면(착수처럼 이슈 하나를 두고 돌지 않는 실행) 번호 없이 실행 이름을 그대로 적는다
 function makeFailedRunEvent(run: WorkflowRun): TimelineEvent {
+  const role = findRunRole(run);
+  // 예: 「이슈 #5」, 「PR #10」
+  const target = findRunTarget(run);
+  let numberText = "";
+  let isPullRequest = false;
+  let text = `실행 실패: ${run.display_title}`;
+  if (role !== null && target !== null) {
+    numberText = target.slice(target.indexOf("#"));
+    isPullRequest = target.startsWith("PR");
+    // PR 에서 돈 실행은 글에도 PR 을 남긴다. 이슈의 줄에 섞여 보일 때 이슈에서 돈 실행과 가려 읽는다
+    const prText = isPullRequest ? ` (${target})` : "";
+    text = `실행 실패: ${MODULE_TEXT[role]}${prText}`;
+  }
   return {
     time: run.updated_at,
-    numberText: "",
+    numberText,
+    isPullRequest,
     actor: Actor.ENGINE,
-    text: `실행 실패: ${run.display_title}`,
+    text,
     url: run.html_url,
   };
 }

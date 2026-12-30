@@ -3,12 +3,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
-import noticeStyles from "@/components/query/query-notice.module.css";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { REPOSITORY } from "@/config/dashboard";
+import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { isNotFound } from "@/lib/error-message";
 import { cancelRun } from "@/lib/github/run";
 import { sendMessage, workspaceRunsOptions } from "@/lib/github/workspace";
+import { getWritingKey, loadStoredText, saveStoredText } from "@/lib/storage";
 import styles from "./workspace-chat.module.css";
 import type { WorkflowRun } from "@/types/github";
 import type { Workspace } from "@/types/shared";
@@ -30,14 +32,23 @@ export function ChatComposer({
   isWaitingForRun,
   onSent,
 }: ChatComposerProps) {
-  const [prompt, setPrompt] = useState("");
+  // 「파일」이나 「변경분」 탭을 보고 와도 쓰던 요청이 남게 브라우저에 저장한다
+  const promptKey = getWritingKey(REPOSITORY, `workspace-prompt:${workspace.name}`);
+  const [prompt, setPrompt] = useState(() => loadStoredText(promptKey));
   const queryClient = useQueryClient();
   const send = useMutation({
     mutationFn: sendMessage,
+    // 답이 오기 전에 다른 탭으로 옮겨도 불린다. 보낸 요청이 남아 있다 되살아나면 두 번 보내게 된다
+    onSuccess: () => saveStoredText(promptKey, ""),
     onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceRunsOptions().queryKey }),
   });
   // 워크플로 파일이 없는 저장소에 보내면 GitHub 은 404 로 답한다
   const isWorkflowMissing = isNotFound(send.error);
+
+  function changePrompt(text: string) {
+    setPrompt(text);
+    saveStoredText(promptKey, text);
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,7 +72,7 @@ export function ChatComposer({
         rows={3}
         placeholder="무엇을 할까요? 예: README 에 설치 방법을 적어 줘"
         value={prompt}
-        onChange={(event) => setPrompt(event.target.value)}
+        onChange={(event) => changePrompt(event.target.value)}
       />
       <div className={styles.composerFoot}>
         <span className={styles.hint}>
@@ -76,12 +87,7 @@ export function ChatComposer({
           보내기
         </Button>
       </div>
-      {isWorkflowMissing && (
-        <p className={noticeStyles.error} role="alert">
-          작업 저장소 기본 브랜치에 .github/workflows/claude-workspace.yml 이 없어요. 엔진의
-          template/.github/workflows/claude-workspace.yml 을 복사해 주세요.
-        </p>
-      )}
+      {isWorkflowMissing && <EngineMissingNotice />}
       {send.error !== null && !isWorkflowMissing && <QueryErrorNotice error={send.error} />}
     </form>
   );

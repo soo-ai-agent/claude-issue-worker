@@ -8,6 +8,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
 import { BRAIN_FOLDER } from "@/config/engine";
 import { fetchBrainFolder } from "@/features/brain/api/brain";
 import { BrainGraphView } from "@/features/brain/components/brain-graph";
@@ -30,7 +31,10 @@ export function BrainRoute() {
   const folder = folderQuery.data;
   return (
     <section>
-      <PageHeader title="브레인" description="노트와 노트 사이의 링크를 그래프로 봐요." />
+      <PageHeader
+        title="브레인"
+        description="일꾼이 일을 마칠 때마다 남기는 작업 기록과 설계 결정 노트예요. 다음 일을 시작할 때 먼저 읽어요."
+      />
       {folder.notePaths.length === 0 ? (
         <NoNotes branch={folder.branch} />
       ) : (
@@ -47,7 +51,18 @@ function NoNotes({ branch }: { branch: string }) {
       description={
         <>
           엔진의 <code>template/brain</code> 폴더를 작업 저장소 맨 위에 복사하면 시작할 수 있어요.
+          복사해 두면 일꾼이 작업 기록을 여기에 남겨요.
         </>
+      }
+      action={
+        <a
+          className="button"
+          href={`${ENGINE_REPOSITORY_URL}/tree/main/template/brain`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          복사할 폴더 보기(새 탭)
+        </a>
       }
     />
   );

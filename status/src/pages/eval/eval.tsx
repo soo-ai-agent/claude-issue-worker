@@ -1,11 +1,13 @@
 // Eval 화면. 스킬 하나를 골라 채점 결과를 보고, Eval 을 다시 돌린다
 import { useQuery } from "@tanstack/react-query";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
+import { SETTINGS_AUTOMATION_PATH, SETTINGS_SYSTEM_PATH } from "@/config/paths";
 import { evalSkillsOptions } from "@/features/eval/api/eval";
 import styles from "@/features/eval/components/eval-board.module.css";
 import { RunEvalButton } from "@/features/eval/components/run-eval-button";
@@ -46,6 +48,9 @@ export function EvalRoute() {
             ))}
           </select>
         )}
+        <Link className="button" to={`${SETTINGS_AUTOMATION_PATH}?part=eval`}>
+          채점 설정
+        </Link>
         <RunEvalButton />
       </PageHeader>
       {skill === undefined ? <NoEval /> : <SkillEval key={skill} skill={skill} />}
@@ -60,7 +65,22 @@ function NoEval() {
       description={
         <>
           평가 사례(<code>.claude/evals/&lt;스킬&gt;</code>)가 있으면 「Eval 돌리기」로 채울 수
-          있어요.
+          있어요. Eval 을 돌리는 파일을 저장소에 넣었는지는 설치 점검에서 볼 수 있어요.
+        </>
+      }
+      action={
+        <>
+          <Link className="button" to={SETTINGS_SYSTEM_PATH}>
+            설치 점검 보기
+          </Link>
+          <a
+            className="button"
+            href={`${ENGINE_REPOSITORY_URL}/tree/main/template/.claude/evals/code-reviewer`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            사례 본보기 보기(새 탭)
+          </a>
         </>
       }
     />

@@ -41,7 +41,8 @@
     margin-top: var(--space-3);
   }
 
-  .actions > * {
+  /* 끄기, 지우기 같은 되돌리기 어려운 버튼은 화면 폭만큼 넓히지 않는다. 화면에서 가장 큰 것이 되면 안 된다 */
+  .actions > :not([data-variant="danger"]) {
     flex: 1;
   }
 }

@@ -11,22 +11,25 @@ import {
   ISSUES_PERSON_PATH,
   NEW_ISSUE_PATH,
 } from "@/config/paths";
+import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
 import { Stage } from "@/features/dashboard/types";
-import { getCardsNeedingPerson, makeIssueCards } from "@/features/dashboard/utils/stage";
+import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
+import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 
 export function IssuesLayout() {
   const boardQuery = useQuery(boardOptions());
   const threadsQuery = useGetDraftThreads();
+  const personGuides = usePersonGuides();
 
   let summary = "Claude 에게 맡긴 이슈예요.";
-  let personCount = 0;
+  let todoCount = 0;
   if (boardQuery.data !== undefined) {
     const cards = makeIssueCards(boardQuery.data);
     const closedCount = cards.filter((card) => card.state.stage === Stage.CLOSED).length;
     summary = `열린 이슈 ${cards.length - closedCount}개, 닫힌 이슈 ${closedCount}개예요.`;
-    personCount = getCardsNeedingPerson(cards).length;
+    todoCount = makePersonTodoItems(cards, personGuides).length;
   }
   // 대화는 시작했지만 아직 이슈로 만들지 않은 초안
   const openDrafts = (threadsQuery.data ?? []).filter(
@@ -48,7 +51,7 @@ export function IssuesLayout() {
             label: "단계별 흐름",
             isActive: (pathname) => pathname.startsWith(ISSUES_FLOW_PATH),
           },
-          { to: ISSUES_PERSON_PATH, label: addCount("사람 확인 필요", personCount) },
+          { to: ISSUES_PERSON_PATH, label: addCount("내가 할 일", todoCount) },
           { to: DRAFTS_PATH, label: addCount("초안 대화", openDrafts.length) },
         ]}
       />

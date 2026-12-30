@@ -2,11 +2,13 @@ import { Link, isRouteErrorResponse, useRouteError } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { HOME_PATH } from "@/config/paths";
+import { ApiError } from "@/lib/api-error";
 import styles from "@/components/query/query-notice.module.css";
 
 export function RouteError() {
   const error: unknown = useRouteError();
-  if (error instanceof Error) {
+  // GitHub 요청이 실패한 것만 그 까닭을 알린다. 화면 파일을 받지 못한 것 같은 나머지는 새로 고치게 한다
+  if (error instanceof ApiError) {
     return <QueryErrorNotice error={error} />;
   }
   if (isRouteErrorResponse(error) && error.status === 404) {

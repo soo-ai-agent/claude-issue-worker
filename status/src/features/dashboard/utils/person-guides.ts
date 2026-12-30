@@ -1,12 +1,12 @@
 // 이슈 카드마다 사람에게 보여 줄 안내를 모은다. 홈과 이슈 목록이 함께 쓴다.
-import type { IssueCard, PersonTodoItem } from "@/features/dashboard/types";
+import { type IssueCard, PersonCause, type PersonTodoItem } from "@/features/dashboard/types";
 import {
   type PersonGuideWithReason,
   findGuideWithReason,
   findPersonGuide,
   isCauseInComments,
 } from "@/features/dashboard/utils/person";
-import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
+import { getCardsNeedingPerson } from "@/features/dashboard/utils/stage";
 import type { PersonComments } from "@/types/shared";
 
 // 까닭을 알려면 코멘트를 받아 와야 하는 카드
@@ -44,20 +44,22 @@ function findCardGuide(
   comments: PersonComments | undefined,
 ): PersonGuideWithReason | null {
   if (comments !== undefined) {
-    return findGuideWithReason(card.state, mergeAllComments(comments));
+    return findGuideWithReason(card.state, comments);
   }
   const guide = findPersonGuide(card.state);
   return guide === null ? null : { guide, reasonComment: null, reason: null };
 }
 
+// 「내가 할 일」의 목록. 메뉴, 홈, 이슈의 탭, 「지금」 띠가 모두 이 목록으로 그리고 세어 수와 목록이 같다.
+// 답을 남겨 일꾼이 다시 시작하기를 기다리는 이슈는 사람이 할 일이 없으므로 뺀다
 export function makePersonTodoItems(
   cards: IssueCard[],
   persons: Map<number, PersonGuideWithReason>,
 ): PersonTodoItem[] {
   const items: PersonTodoItem[] = [];
-  for (const card of cards) {
+  for (const card of getCardsNeedingPerson(cards)) {
     const person = persons.get(card.issue.number);
-    if (person !== undefined) {
+    if (person !== undefined && person.guide.cause !== PersonCause.REPLIED) {
       items.push({ card, person });
     }
   }

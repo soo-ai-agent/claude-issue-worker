@@ -1,7 +1,6 @@
 // 이슈 화면의 탭. 위에는 탭 묶음을, 아래에는 고른 묶음에 든 탭을 그린다
 import { SubMenu } from "@/components/layouts/sub-menu";
 import { getIssuePath } from "@/config/paths";
-import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 
 // name 은 주소에 쓰는 이름이다. 예: /issues/31/overview
 const TAB_GROUPS = [
@@ -10,7 +9,6 @@ const TAB_GROUPS = [
     label: "내용",
     tabs: [
       { name: "body", label: "본문" },
-      { name: "edit", label: "고치기" },
       { name: "plan", label: "계획" },
       { name: "prompt", label: "지시문" },
     ],
@@ -19,7 +17,7 @@ const TAB_GROUPS = [
     label: "작업",
     tabs: [
       { name: "relay", label: "역할별" },
-      { name: "work", label: "작업" },
+      { name: "work", label: "진행" },
       { name: "commits", label: "커밋" },
       { name: "code", label: "코드" },
       { name: "activity", label: "활동" },
@@ -37,7 +35,9 @@ const TAB_GROUPS = [
 ];
 
 export function IssueTabs({ issueNumber, tab }: { issueNumber: number; tab: string | undefined }) {
-  const openGroup = TAB_GROUPS.find((group) => group.tabs.some((item) => item.name === tab));
+  // 「고치기」(/issues/31/edit)는 탭이 아니라 제목 줄에서 연다. 고치는 동안에는 「내용 › 본문」을 켜 둔다
+  const shownTab = tab === "edit" ? "body" : tab;
+  const openGroup = TAB_GROUPS.find((group) => group.tabs.some((item) => item.name === shownTab));
   const groupItems = TAB_GROUPS.map((group) => ({
     // 묶음을 누르면 그 묶음의 첫 탭이 열린다
     to: getIssuePath(issueNumber, group.tabs[0].name),
@@ -47,14 +47,14 @@ export function IssueTabs({ issueNumber, tab }: { issueNumber: number; tab: stri
   const tabItems = (openGroup?.tabs ?? []).map((item) => ({
     to: getIssuePath(issueNumber, item.name),
     label: item.label,
-    isActive: () => item.name === tab,
+    isActive: () => item.name === shownTab,
   }));
   return (
-    <div className={styles.tabs}>
+    <>
       <SubMenu items={groupItems} label="이슈 메뉴" />
       {openGroup !== undefined && tabItems.length > 1 && (
         <SubMenu items={tabItems} label={`${openGroup.label} 하위 탭`} level={2} />
       )}
-    </div>
+    </>
   );
 }

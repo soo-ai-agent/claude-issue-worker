@@ -1,3 +1,9 @@
+/* 화살표를 그릴지는 창이 아니라 띠의 폭으로 정한다. 메뉴를 펴면 같은 창에서도 띠가 좁아진다.
+   이슈 화면의 순서 띠(stage-flow)도 이 클래스를 달아 같은 규칙으로 화살표를 그린다 */
+.band {
+  container-type: inline-size;
+}
+
 /* 일곱 단계를 넓은 화면에서는 한 줄, 좁은 화면에서는 네 칸씩 두 줄로 둔다 */
 .steps {
   display: grid;
@@ -6,6 +12,32 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* 일곱 칸이 한 줄에 다 들어갈 때만 칸 사이에 화살표를 그린다. 76px 일곱 칸과 16px 틈 여섯이 628px 다.
+   줄이 꺾이면 둘째 줄 첫 칸의 화살표가 띠 바깥에 뜨므로 그리지 않는다.
+   화살표 뒤의 빈 글은 화면 읽기 프로그램이 읽지 않게 한다. 차례는 목록(ol)이 말한다 */
+@container (min-width: 628px) {
+  .steps {
+    gap: var(--space-3);
+  }
+
+  .steps > li {
+    position: relative;
+  }
+
+  .steps > li + li::before {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--space-3) * -1);
+    width: var(--space-3);
+    color: var(--ink-3);
+    font-size: 12px;
+    line-height: 1;
+    text-align: center;
+    transform: translateY(-50%);
+    content: "→" / "";
+  }
 }
 
 .step {
@@ -39,7 +71,9 @@
 
 /* 지금 단계에 키보드 포커스가 와도 아래 줄과 포커스 고리가 함께 보인다 */
 .step[aria-current="page"]:focus-visible {
-  box-shadow: inset 0 -3px 0 var(--brand), var(--shadow-focus);
+  box-shadow:
+    inset 0 -3px 0 var(--brand),
+    var(--shadow-focus);
 }
 
 .name {

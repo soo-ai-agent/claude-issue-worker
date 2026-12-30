@@ -14,7 +14,7 @@ interface StageStepsProps {
 
 export function StageSteps({ stageCounts, currentStage }: StageStepsProps) {
   return (
-    <nav aria-label="이슈가 지나는 단계">
+    <nav className={styles.band} aria-label="이슈가 지나는 단계">
       <ol className={styles.steps}>
         {stageCounts.map(({ stage, count }) => (
           <li key={stage}>

@@ -15,7 +15,7 @@ import {
   pickCatalogPaths,
   type ReportStep,
 } from "@/features/tests/utils/test-catalog";
-import { readTestSteps } from "@/features/tests/utils/tests";
+import { readTestSteps } from "@/features/tests/utils/test-report";
 import { settingsFileOptions } from "@/lib/github/settings";
 import { repoSurveyOptions, testReportOptions, testSourcesOptions } from "@/lib/github/tests";
 import { CatalogView } from "@/pages/tests/catalog-view";

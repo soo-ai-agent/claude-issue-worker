@@ -16,7 +16,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
-import { getWorkspacePath } from "@/config/paths";
+import { getWorkspacePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { RegisterWorkspaceForm } from "@/features/workspace/components/workspace-list/register-workspace-form";
 import { repositoryOptions } from "@/lib/github/repository";
 import { settingsFileOptions } from "@/lib/github/settings";
@@ -48,8 +48,13 @@ export function WorkspaceListRoute() {
     <section>
       <PageHeader
         title="대화로 작업"
-        description="이슈 없이 Claude 와 대화하며 브랜치에서 바로 고쳐요. PR, 테스트, 리뷰는 없어요."
-      />
+        description="이슈 없이 Claude 와 대화하며 브랜치에서 바로 고쳐요. PR, 테스트, 리뷰는 없어요. 검사까지 맡기려면 새 이슈를 써요."
+      >
+        {/* 이 화면의 주 동작은 아래의 작업 등록이라 보통 모양으로 둔다 */}
+        <Link className="button" to={NEW_ISSUE_PATH}>
+          새 이슈 맡기기
+        </Link>
+      </PageHeader>
       <Section title="등록한 작업" card={false}>
         {workspacesQuery.data.length === 0 ? (
           <EmptyState title="아직 등록한 작업이 없어요." description="아래에서 등록해 주세요." />
@@ -109,8 +114,8 @@ function WorkspaceRow({ workspace, remove }: WorkspaceRowProps) {
       </td>
       <td>
         <div className={tableStyles.actions}>
-          <RemoveButton workspace={workspace} remove={remove} />
           <Link to={getWorkspacePath(workspace.name, "chat")}>대화 열기</Link>
+          <RemoveButton workspace={workspace} remove={remove} />
         </div>
       </td>
     </tr>

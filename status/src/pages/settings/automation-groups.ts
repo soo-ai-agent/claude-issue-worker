@@ -1,4 +1,5 @@
 // 「설정 › 이슈 자동화」 화면의 탭과, 탭마다 들어가는 설정 칸
+import type { AutomationPart } from "@/config/paths";
 import { FieldKind, type SettingField } from "@/features/settings/types";
 import {
   checkNonNegativeNumber,
@@ -9,7 +10,7 @@ import {
 
 interface AutomationGroup {
   // 주소에 적는 이름
-  part: string;
+  part: AutomationPart;
   tab: string;
   title: string;
   description?: string;
@@ -28,11 +29,11 @@ function makeModelOptions(defaultModel: string): [string, string][] {
 const BEFORE_PR_FIELDS: SettingField[] = [
   {
     name: "CLAUDE_MAX_ROUNDS",
-    label: "다시 고치는 횟수",
+    label: "멈추기까지의 실패 횟수",
     kind: FieldKind.NUMBER,
     unit: "회",
     defaultValue: "3",
-    help: "리뷰 지적이나 테스트 실패를 일꾼이 다시 고치는 횟수예요. 리뷰와 테스트를 따로 세고, 다 쓰면 사람에게 넘겨요.",
+    help: "테스트 실패나 리뷰 지적이 이 횟수에 닿으면 멈추고 사람에게 넘겨요. 3이면 두 번까지 다시 고치고 3번째에 멈춰요. 테스트와 리뷰를 따로 세요.",
     check: checkPositiveInteger,
   },
 ];
@@ -65,12 +66,20 @@ const MERGE_FIELDS: SettingField[] = [
     kind: FieldKind.SELECT,
     options: [
       ["", "관찰만 (기본)"],
-      ["off", "끄기 — 관문 없이 통과 라벨만 붙여요"],
-      ["observe", "관찰만 — 관문 결과만 남기고 사람이 병합해요"],
-      ["on", "켜기 — 관문을 모두 지나면 봇이 병합해요"],
-      ["true", "켜기 (예전 값 true)"],
+      ["off", "끄기 — 살피지 않고 바로 사람에게 넘겨요"],
+      ["observe", "관찰만 — 병합 관문의 결과만 남기고 사람이 병합해요"],
+      ["on", "켜기 — 병합 관문을 모두 지나면 봇이 병합해요"],
     ],
-    help: "처음에는 「관찰만」으로 두고 관문 결과를 몇 번 본 뒤 켜는 것을 권해요.",
+    help: "처음에는 「관찰만」으로 두고 결과를 몇 번 본 뒤 켜는 것을 권해요. 개발 브랜치(「대상 프로젝트」 탭)를 따로 정하지 않았으면 아래 「배포 브랜치로 가는 PR 도 자동 병합」도 켜야 봇이 병합해요.",
+  },
+  {
+    name: "CLAUDE_MERGE_TO_DEFAULT",
+    label: "배포 브랜치로 가는 PR 도 자동 병합",
+    kind: FieldKind.CHECKBOX,
+    checkedValue: "true",
+    uncheckedValue: "",
+    help: "켜면 배포 브랜치(저장소의 기본 브랜치)로 가는 PR 도 병합 관문을 모두 지나면 봇이 병합해요. 끄면 사람이 병합해요.",
+    defaultValue: "꺼짐",
   },
   {
     name: "CLAUDE_MERGE_MAX_LINES",
@@ -192,12 +201,13 @@ export const AUTOMATION_GROUPS: AutomationGroup[] = [
     part: "merge",
     tab: "자동 병합",
     title: "자동 병합",
-    description: "CI 를 통과한 PR 을 봇이 병합해도 될지 정해요.",
+    description:
+      "CI 를 통과한 PR 을 봇이 병합해도 될지 정해요. 병합하기 전에 바뀐 양, 고친 경로 같은 조건을 살피는데, 이 검사를 「병합 관문」이라고 해요.",
     fields: MERGE_FIELDS,
   },
   {
     part: "eval",
-    tab: "스킬 채점",
+    tab: "스킬 채점(Eval)",
     title: "스킬 채점(Eval)",
     description: "스킬을 바꾼 PR 의 점수를 매기고, 떨어지면 PR 을 막아요.",
     fields: EVAL_FIELDS,

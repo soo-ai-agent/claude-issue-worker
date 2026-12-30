@@ -1,6 +1,6 @@
-/* 아직 사람이 볼 멈춤 알림. 주의 색 띠로 진행 그림 바로 아래에 둔다 */
+/* 아직 사람이 볼 멈춤 알림. 주의 색 띠로 탭 바로 아래에 둔다 */
 .stop {
-  margin: var(--space-3) 0 0;
+  margin: 0 0 var(--space-3);
   padding: 12px var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--warn-soft);
@@ -13,4 +13,39 @@
   margin: var(--space-3) 0 0;
   color: var(--ink-3);
   font-size: 13px;
+}
+
+/* 일꾼의 마지막 보고. 접어 두고, 접는 줄은 구역 제목과 같은 크기로 쓴다 */
+* + .result {
+  margin-top: var(--space-4);
+}
+
+.result > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-md);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* 접고 펼 수 있음을 알리는 세모. 커밋 목록(issue-commits)과 같은 모양 */
+.result > summary::before {
+  flex: none;
+  color: var(--ink-3);
+  font-size: 10px;
+  content: "▶" / "";
+}
+
+.result[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.result > summary::-webkit-details-marker {
+  display: none;
+}
+
+.result[open] > summary {
+  margin-bottom: var(--space-2);
 }

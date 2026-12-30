@@ -4,6 +4,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { findPullRequest } from "@/lib/github/branch";
 import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
+import { loadToken } from "@/lib/token";
 import { getIssueBranch } from "@/config/dashboard";
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { EngineLabel, EngineWorkflow } from "@/config/engine";
@@ -89,10 +90,22 @@ export async function fetchBoard(): Promise<Board> {
   };
 }
 
+// 저장소가 막혀 토큰을 읽지 못하는 브라우저도 토큰이 없는 것으로 본다
+function hasToken(): boolean {
+  try {
+    return loadToken() !== "";
+  } catch {
+    return false;
+  }
+}
+
 export function boardOptions() {
   return queryOptions({
     queryKey: boardQueryKeys.board,
     queryFn: fetchBoard,
+    // 토큰이 없으면 GitHub 이 401 로 답할 뿐이라 읽지 않는다. 토큰 화면에서도 맨 바깥 틀과 「지금」 띠가 보드를 찾는다.
+    // 값이 아니라 함수로 넘겨, 화면을 다시 그리지 않아도 토큰을 넣은 바로 뒤의 다시 읽기부터 읽게 한다
+    enabled: hasToken,
     refetchInterval: RELOAD_INTERVAL_MS,
   });
 }

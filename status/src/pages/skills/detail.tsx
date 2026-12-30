@@ -131,7 +131,7 @@ function DeleteButton({ repo, skill }: { repo: string; skill: SharedSkill }) {
           </p>
           {usingRoles.length > 0 && (
             <p className={cardStyles.warn}>
-              {usingRoles.join(", ")}에게 늘 싣는 스킬이에요. 역할별 스킬에서도 빼 주세요.
+              {usingRoles.join(", ")}에게 늘 싣는 스킬이에요. 설정 › 스킬에서도 빼 주세요.
             </p>
           )}
         </ConfirmDialog>

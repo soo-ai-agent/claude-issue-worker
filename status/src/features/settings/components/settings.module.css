@@ -67,6 +67,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 늘 그려 두는 알림 자리. 글이 없을 때는 자리를 차지하지 않는다 */
+.done:empty {
+  margin: 0;
+}
+
 .problem {
   color: var(--danger);
   font-size: 13px;
@@ -124,6 +129,15 @@
 
 .row:not(.card .row) {
   margin-top: var(--space-3);
+}
+
+/* 양식 아래의 보조 안내. 다른 메뉴에 있는 설정으로 잇는다 */
+.elsewhere {
+  composes: description;
+  max-width: var(--prose-max);
+  margin: var(--space-4) 0 0;
+  line-height: 1.6;
+  word-break: keep-all;
 }
 
 /* 고칠 칸이 없는 설명 묶음. 카드와 달리 바탕에 얹는다 */

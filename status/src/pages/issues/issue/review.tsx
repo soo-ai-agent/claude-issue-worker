@@ -15,6 +15,9 @@ export function IssueReviewRoute() {
     return null;
   }
   const isClosed = detail.issue.state === "closed";
+  const reviewComments = detail.pullRequestComments.filter(isReviewComment);
+  // 멈춘 까닭은 마지막 결과에 있어서, 그것이 맨 위에 오게 한다
+  const newestFirst = reviewComments.toReversed();
   return (
     <Section
       card={false}
@@ -25,7 +28,7 @@ export function IssueReviewRoute() {
     >
       <CommentList
         compactEmpty
-        comments={detail.pullRequestComments.filter(isReviewComment)}
+        comments={newestFirst}
         emptyTitle={isClosed ? "리뷰 기록 없이 닫힌 이슈예요." : "아직 리뷰 결과가 없어요."}
         emptyDescription={
           isClosed

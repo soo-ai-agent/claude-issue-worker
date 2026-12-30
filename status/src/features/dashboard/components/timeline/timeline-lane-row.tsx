@@ -1,8 +1,11 @@
 // 타임라인 표의 한 줄. 왼쪽에 이슈 이름, 오른쪽에 일한 동안을 나타내는 막대와 기록의 점을 그린다
 import { useId } from "react";
+import { Link, useParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { getIssuePath } from "@/config/paths";
+import { TimelineEventList } from "@/features/dashboard/components/timeline/timeline-event-list";
 import styles from "@/features/dashboard/components/timeline/timeline-list.module.css";
 import { Progress, type TimelineEvent, type TimelineLane } from "@/features/dashboard/types";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
@@ -13,6 +16,7 @@ import {
   getLaneName,
   groupNearEvents,
 } from "@/features/dashboard/utils/timeline-chart";
+import { getEventKey } from "@/features/dashboard/utils/timeline-events";
 import { getClockText } from "@/utils/time";
 
 interface TimelineLaneRowProps {
@@ -63,28 +67,45 @@ export function TimelineLaneRow({ lane, axis, now, minMarkerGapMs }: TimelineLan
   );
 }
 
-function getEventKey(event: TimelineEvent): string {
-  return `${event.time} ${event.url} ${event.text}`;
-}
-
+// 이슈의 줄은 번호와 제목을 누르면 대시보드의 그 이슈 화면으로 간다.
+// 이슈의 「타임라인」 탭에서는 이미 그 이슈 화면이라 링크 없이 글자만 그린다
 function LaneLabel({ lane }: { lane: TimelineLane }) {
-  const lastEvent = lane.events[lane.events.length - 1];
-  return (
-    <span className={styles.label}>
-      <span className={styles.key}>{getLaneName(lane)}</span>
-      {lane.card === null ? (
+  // 지금 열어 둔 이슈의 번호. 저장소 「타임라인」 화면에는 없다
+  const openIssueNumber = useParams().issueNumber;
+  const name = <span className={styles.key}>{getLaneName(lane)}</span>;
+  if (lane.card === null) {
+    const lastEvent = lane.events[lane.events.length - 1];
+    return (
+      <span className={styles.label}>
+        {name}
         <span className={styles.lastText} title={lastEvent.text}>
           {lastEvent.text}
         </span>
-      ) : (
+      </span>
+    );
+  }
+  const { issue, state } = lane.card;
+  const title = <span className={styles.title}>{issue.title}</span>;
+  const isOpenIssue = String(issue.number) === openIssueNumber;
+  return (
+    <span className={styles.label}>
+      {isOpenIssue ? (
         <>
-          <span className={styles.title}>{lane.card.issue.title}</span>
-          <StatusBadge
-            tone={getStageTone(lane.card.state)}
-            label={STAGE_TEXT[lane.card.state.stage]}
-          />
+          {name}
+          {title}
         </>
+      ) : (
+        <Link
+          className={styles.issueLink}
+          to={getIssuePath(issue.number, "overview")}
+          aria-label={`이슈 ${getLaneName(lane)} ${issue.title} 열기`}
+        >
+          {name}
+          {title}
+        </Link>
       )}
+      {/* 이슈 화면에서는 위의 순서 띠가 단계와 상태를 말하므로 배지를 다시 그리지 않는다 */}
+      {!isOpenIssue && <StatusBadge tone={getStageTone(state)} label={STAGE_TEXT[state.stage]} />}
     </span>
   );
 }
@@ -140,18 +161,7 @@ function EventGroupMarker({ events, left, laneName }: EventGroupMarkerProps) {
             닫기
           </Button>
         </div>
-        <ul className={styles.popoverList}>
-          {events.map((event) => (
-            <li key={getEventKey(event)}>
-              <a className={styles.popoverItem} href={event.url}>
-                <span className={styles.legendDot} data-actor={event.actor} aria-hidden="true" />
-                <span className={styles.popoverTime}>{getClockText(event.time)}</span>
-                <span className={styles.popoverActor}>{event.actor}</span>
-                <span className={styles.popoverText}>{event.text}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <TimelineEventList events={events} />
       </div>
     </>
   );

@@ -24,10 +24,10 @@ export const STAGE_TEXT: Record<Stage, string> = {
   [Stage.WORK]: "작업",
   [Stage.TEST]: "테스트",
   [Stage.REVIEW]: "리뷰",
-  [Stage.CI]: "CI 확인",
+  [Stage.CI]: "자동 검사",
   [Stage.MERGE]: "병합 대기",
   [Stage.CLOSED]: "닫힘",
-  [Stage.PERSON]: "사람 확인 필요",
+  [Stage.PERSON]: "사람 확인",
 };
 
 // 그 단계를 맡은 역할의 이름
@@ -36,7 +36,7 @@ export const MODULE_TEXT: Record<Stage, string> = {
   [Stage.WORK]: "일꾼",
   [Stage.TEST]: "테스터",
   [Stage.REVIEW]: "리뷰어",
-  [Stage.CI]: "자동 확인",
+  [Stage.CI]: "지켜보기",
   [Stage.MERGE]: "사람",
   [Stage.CLOSED]: "사람",
   [Stage.PERSON]: "사람",
@@ -48,12 +48,22 @@ export const STAGE_DESCRIPTION: Record<Stage, string> = {
   [Stage.WORK]: "코드를 고쳐 브랜치에 올리고 PR 을 만들어요.",
   [Stage.TEST]: "완료 기준으로 테스트를 쓰고 돌려요. 실패하면 일꾼을 다시 불러요.",
   [Stage.REVIEW]: "완료 기준과 구현을 대조해요. 고칠 곳이 있으면 일꾼을 다시 불러요.",
-  [Stage.CI]: "PR 의 CI 를 봐요. 실패하면 일꾼에게 고치게 하고, 통과하면 병합 관문을 봐요.",
+  [Stage.CI]: "PR 의 자동 검사를 봐요. 실패하면 일꾼에게 고치게 하고, 통과하면 병합 관문을 봐요.",
   [Stage.MERGE]:
     "관문 결과를 보고 사람이 병합하면 이슈가 닫혀요. 자동 병합을 켜면 관문을 지난 PR 은 엔진이 병합해요.",
   [Stage.CLOSED]: "병합되거나 사람이 닫은 이슈예요. 최근 30개까지 보여요.",
   [Stage.PERSON]:
-    "재작업이 상한(.github/claude.yml 의 CLAUDE_MAX_ROUNDS, 기본 3번)을 넘거나 실행이 실패하면 멈추고 사람을 기다려요.",
+    "테스트 실패나 리뷰 지적이 「설정 › 이슈 자동화 › 다시 고치기」에서 정한 횟수(기본 3번)에 닿거나 실행이 실패하면 멈추고 사람을 기다려요.",
+};
+
+// 그 단계가 끝나면 일어나는 일. 엔진의 차례(docs/flow.md 「한눈에 보기」)와 같아야 한다.
+// 사람 차례인 단계와 닫힘은 적지 않는다. 사람 차례에는 할 일 안내(person.ts)가 다음을 말한다.
+export const NEXT_TEXT: Partial<Record<Stage, string>> = {
+  [Stage.QUEUE]: "차례가 오면 일꾼이 코드를 고치기 시작해요. 한 번에 한 이슈만 맡아요.",
+  [Stage.WORK]: "일꾼이 고친 코드를 올리면 테스트(테스터가 없으면 리뷰)로 넘어가요.",
+  [Stage.TEST]: "통과하면 리뷰로 넘어가고, 실패하면 일꾼이 다시 고쳐요.",
+  [Stage.REVIEW]: "통과하면 자동 검사로 넘어가고, 고칠 점이 있으면 일꾼이 다시 고쳐요.",
+  [Stage.CI]: "자동 검사를 통과하면 병합만 남고, 실패하면 일꾼이 다시 고쳐요.",
 };
 
 // 「흐름」 화면에 왼쪽부터 놓는 차례
@@ -66,8 +76,6 @@ export const FLOW_STAGES: Stage[] = [
   Stage.MERGE,
   Stage.CLOSED,
 ];
-
-export const ACTIVE_STAGES: Stage[] = [Stage.WORK, Stage.TEST, Stage.REVIEW];
 
 // ── 이슈가 지금 어느 단계인가 ───────────────────────
 
@@ -173,7 +181,7 @@ export function makeStageSentence(state: StageState): string {
     return guide.whatHappened;
   }
   if (state.stage === Stage.CI) {
-    return "리뷰를 통과했어요. CI 와 병합 관문을 기다려요";
+    return "리뷰를 통과했어요. 자동 검사와 병합 관문을 기다려요";
   }
   if (state.stage === Stage.CLOSED) {
     return "닫혔어요";
@@ -195,8 +203,22 @@ export function makeIssueCards(board: Board): IssueCard[] {
   });
 }
 
+// 통과해서 사람의 병합만 남았는가. 한도로 쉬는 이슈는 진행이 「한도 대기」라 여기에 들지 않는다.
+export function isWaitingForMerge(state: StageState): boolean {
+  return state.progress === Progress.WAITING && state.stage === Stage.MERGE;
+}
+
+// 사람이 나설 차례인가. 「내가 할 일」에 드는 조건(아래 getCardsNeedingPerson)과 같아야 한다.
+export function isPersonTurn(state: StageState): boolean {
+  return state.progress === Progress.NEEDS_PERSON || isWaitingForMerge(state);
+}
+
+// 라벨만 보고 고른 「내가 할 일」 후보. 멈춰서 사람을 기다리는 것을 앞에, 병합만 남은 것을 뒤에 둔다.
+// 화면은 코멘트까지 읽어 답을 남긴 이슈를 뺀 목록(person-guides.ts 의 makePersonTodoItems)으로 센다.
 export function getCardsNeedingPerson(cards: IssueCard[]): IssueCard[] {
-  return cards.filter((card) => card.state.progress === Progress.NEEDS_PERSON);
+  const stoppedCards = cards.filter((card) => card.state.progress === Progress.NEEDS_PERSON);
+  const mergeCards = cards.filter((card) => isWaitingForMerge(card.state));
+  return [...stoppedCards, ...mergeCards];
 }
 
 // 일꾼이 만든 PR 가운데 보드에 이슈 카드가 없는 것
