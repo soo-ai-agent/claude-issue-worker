@@ -11,14 +11,15 @@
 ## 1단계: 엔진 저장소 올리기
 
 1. 이 저장소를 GitHub 공개 저장소 하나로 올린다. 워크플로가 토큰 없이 엔진을 clone 한다.
-2. 파일에 적힌 엔진 주소 `soo-ai-agent/claude-issue-worker` 를 올린 주소로 바꾼다. 바꿀 곳은 두 종류다.
+2. 파일에 적힌 엔진 주소 `soo-ai-agent/claude-issue-worker` 를 올린 주소로 바꾼다. 바꿀 곳은 세 종류다.
    - `.github/workflows/*.yml` 의 `ENGINE_REPOSITORY`. 아홉 파일에 한 줄씩 있다.
    - `template/.github/workflows/*.yml` 의 `uses:` 와 맨 위 주석. 여섯 파일에 있다.
+   - `status/src/config/dashboard.ts` 의 `ENGINE_REPOSITORY_URL`. 대시보드가 넣을 파일과 문서로 가는 링크에 쓴다.
 
    저장소 맨 위에서 아래 명령으로 한 번에 바꾼다. `<소유자>/<저장소>` 자리에 올린 주소를 적는다.
 
    ```bash
-   grep -rl 'soo-ai-agent/claude-issue-worker' .github template \
+   grep -rl 'soo-ai-agent/claude-issue-worker' .github template status/src \
      | xargs perl -pi -e 's#soo-ai-agent/claude-issue-worker#<소유자>/<저장소>#g'
    ```
 
