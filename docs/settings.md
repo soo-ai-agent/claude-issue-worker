@@ -26,16 +26,24 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 
 ## 하고 싶은 일로 찾기
 
-| 하고 싶은 일                       | 고치는 항목                                                        |
-|------------------------------------|--------------------------------------------------------------------|
-| 일꾼이 특정 역할로 일하게 하기     | `CLAUDE_NODE_AGENTS`                                               |
-| 일꾼, 테스터, 리뷰어에게 스킬 싣기 | `CLAUDE_WORK_SKILLS`, `CLAUDE_TEST_SKILLS`, `CLAUDE_REVIEW_SKILLS` |
-| 테스트 통과를 명령으로 판정하기    | `CLAUDE_TEST_COMMAND`                                              |
-| 리뷰어가 특정 역할로 리뷰하게 하기 | `CLAUDE_REVIEW_AGENT`                                              |
-| 리뷰 규칙 문서를 리뷰어에게 주기   | `CLAUDE_REVIEW_RULES_DIR`                                          |
-| 통과 기준 바꾸기                   | `CLAUDE_REVIEW_BAR`                                                |
-| 일꾼과 테스터가 쓸 명령 허용하기   | `CLAUDE_ALLOWED_TOOLS`                                             |
-| 커밋 메시지 규칙 바꾸기            | `CLAUDE_COMMIT_RULE`                                               |
+| 하고 싶은 일                       | 고치는 항목                                                        | 대시보드에서는                                |
+|------------------------------------|--------------------------------------------------------------------|-----------------------------------------------|
+| 일꾼이 특정 역할로 일하게 하기     | `CLAUDE_NODE_AGENTS`                                               | 설정 > 에이전트                               |
+| 일꾼, 테스터, 리뷰어에게 스킬 싣기 | `CLAUDE_WORK_SKILLS`, `CLAUDE_TEST_SKILLS`, `CLAUDE_REVIEW_SKILLS` | 설정 > 스킬                                   |
+| 테스트 통과를 명령으로 판정하기    | `CLAUDE_TEST_COMMAND`                                              | E2E 테스트 > 설정                             |
+| 리뷰어가 특정 역할로 리뷰하게 하기 | `CLAUDE_REVIEW_AGENT`                                              | 설정 > 에이전트                               |
+| 리뷰 규칙 문서를 리뷰어에게 주기   | `CLAUDE_REVIEW_RULES_DIR`                                          | 없다                                          |
+| 통과 기준 바꾸기                   | `CLAUDE_REVIEW_BAR`                                                | 없다                                          |
+| 일꾼과 테스터가 쓸 명령 허용하기   | `CLAUDE_ALLOWED_TOOLS`                                             | 없다                                          |
+| 커밋 메시지 규칙 바꾸기            | `CLAUDE_COMMIT_RULE`                                               | 없다                                          |
+| 역할마다 모델 고르기               | `CLAUDE_MODEL`, `CLAUDE_WORK_MODEL` 등                             | 설정 > 에이전트                               |
+| 다시 고치는 횟수 정하기            | `CLAUDE_MAX_ROUNDS`, `CLAUDE_CI_FIX_MAX`                           | 설정 > 이슈 자동화 > 다시 고치기, CI 지켜보기 |
+| 자동 병합을 켜고 상한 정하기       | `CLAUDE_AUTO_MERGE`, `CLAUDE_MERGE_MAX_LINES` 등                   | 설정 > 이슈 자동화 > 자동 병합                |
+| MCP 서버 쓰기                      | `.mcp.json`, Secret `CLAUDE_MCP_ENV`                               | 설정 > MCP 서버                               |
+| 공유 스킬 저장소 잇기              | `CLAUDE_SKILLS_REPO`, `CLAUDE_SKILLS_GROUPS`                       | 스킬 > 저장소, 분류                           |
+
+대시보드에서 저장하면 작업 저장소의 `.github/claude.yml` 에 커밋된다. 「없다」인 항목은 설정 파일을 직접 고친다.
+자동화를 켜고 끄는 일은 설정 항목이 아니다. 대시보드의 「자동화」 메뉴에서 한다.
 
 ## 일꾼 항목
 
