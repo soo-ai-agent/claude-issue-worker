@@ -14,9 +14,9 @@ ANY_TITLE = re.compile(r"\s*#{1,6}\s")  # 예: "## 할 일"
 DONE_TITLE = re.compile(r"\s*#{1,6}\s*완료\s*기준\s*")  # 예: "## 완료 기준"
 LIST_ITEM = re.compile(r"\s*[-*]\s*(\[.\])?\s*(.*)")  # 예: "- [ ] 버튼이 보인다". 두 번째 묶음이 항목의 글이다
 
-# 사람이 대시보드에서 고른 모델, 노력, 스킬. 일꾼의 shared/request-options.sh 가 읽는다
-# 예: "<!-- claude-options model=opus effort=high -->"
-REQUEST_OPTIONS = re.compile(r"\s*(<!-- claude-options [^\n]*? -->)")
+# 사람이 대시보드에서 고른 모델, 노력, 스킬. 글의 맨 끝에만 온다. 일꾼의 shared/request-options.sh 가 읽는다
+# 예: "<!-- claude-options model=opus effort=high skills=review -->"
+REQUEST_OPTIONS = re.compile(r"\s*<!-- claude-options ([^\n]*?) -->\s*\Z")
 
 MAX_COMMENTS_IN_PROMPT = 10
 # 마지막 착수 뒤에 사람이 단 코멘트는 위 한도와 따로 이만큼까지 싣는다. 워크플로 입력은 6만 5천 자까지라 끝없이 실을 수는 없다
@@ -68,17 +68,41 @@ def text_has_done_checklist(text: str) -> bool:
 def issue_prompt(issue: Issue) -> str:
     """제목, 본문, 최근 대화를 이어 일꾼에게 줄 작업 지시를 만든다. 사람이 고른 모델과 노력은 맨 끝 줄에 둔다."""
     prompt = issue_text(issue)
-    options = last_request_options(issue)
+    options = request_options(issue)
     if options == "":
         return prompt
     return f"{prompt}\n\n{options}"
 
 
-def last_request_options(issue: Issue) -> str:
-    """이슈 본문과 사람의 코멘트 가운데 가장 나중에 고른 것. 고른 적이 없으면 빈 글이다."""
-    texts = [issue.body, *(comment.body for comment in issue.comments if not comment.from_agent)]
-    found = REQUEST_OPTIONS.findall("\n".join(texts))
-    return found[-1] if found else ""
+def request_options(issue: Issue) -> str:
+    """일꾼에게 넘길 「고른 것」 한 줄. 고른 적이 없으면 빈 글이다.
+
+    모델과 노력은 가장 나중에 고른 것이다. 스킬은 이번에 함께 넘기는 요청들이 부른 것을 모두 모은다.
+    """
+    human_texts = [issue.body, *(comment.body for comment in issue.comments if not comment.from_agent)]
+    choices = [choice for text in human_texts for choice in read_request_options(text) if not choice.startswith("skills=")]
+    latest = {choice.split("=")[0]: choice for choice in choices}
+
+    new_comments = comments_after_start(issue.comments)
+    new_texts = [comment.body for comment in new_comments if not comment.from_agent]
+    if len(new_comments) == len(issue.comments):  # 아직 착수하지 않아 본문도 이번 요청이다
+        new_texts.append(issue.body)
+    skills = []
+    for text in new_texts:
+        for choice in read_request_options(text):
+            if choice.startswith("skills="):
+                skills += choice.removeprefix("skills=").split(",")
+
+    parts = list(latest.values())
+    if skills:
+        parts.append(f"skills={','.join(dict.fromkeys(skills))}")
+    return f"<!-- claude-options {' '.join(parts)} -->" if parts else ""
+
+
+def read_request_options(text: str) -> list[str]:
+    """글 끝에 붙은 「고른 것」. 예: ["model=opus", "skills=review"]"""
+    found = REQUEST_OPTIONS.search(text)
+    return found.group(1).split() if found else []
 
 
 def issue_text(issue: Issue) -> str:

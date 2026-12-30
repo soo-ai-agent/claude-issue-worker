@@ -132,6 +132,19 @@ class CommentTest(unittest.TestCase):
         self.assertEqual("<!-- claude-options model=opus effort=high -->", prompt.splitlines()[-1])
         self.assertEqual(1, prompt.count("claude-options"))
 
+    def test_skills_called_in_every_new_comment_are_kept(self):
+        raw = raw_issue(comments=[comment("maintainer", "옛 요청\n\n<!-- claude-options model=opus skills=old -->"),
+                                  comment("github-actions", conversation.START_MARK),
+                                  comment("maintainer", "/review 봐 줘\n\n<!-- claude-options model=haiku skills=review -->"),
+                                  comment("maintainer", "버튼도\n\n<!-- claude-options model=sonnet effort=low -->")])
+        prompt = conversation.issue_prompt(issues.read_issue(raw, can_write))
+        self.assertEqual("<!-- claude-options model=sonnet effort=low skills=review -->", prompt.splitlines()[-1])
+
+    def test_options_written_as_an_example_are_left_alone(self):
+        example = "```\n<!-- claude-options model=haiku -->\n```\n이렇게 적어요"
+        prompt = conversation.issue_prompt(issues.read_issue(raw_issue(comments=[comment("maintainer", example)]), can_write))
+        self.assertTrue(prompt.endswith(example))
+
     def test_human_comments_after_start_are_limited(self):
         count = conversation.MAX_NEW_HUMAN_COMMENTS_IN_PROMPT + 2
         raw = raw_issue(comments=[comment("github-actions", conversation.START_MARK)]

@@ -957,6 +957,19 @@ esac
         self.assertNotIn("--effort", calls)
         self.assertNotIn("--resume", calls)
 
+    def test_다시_고칠_때는_보고에_든_고른_것을_따르지_않는다(self):
+        run = self.run_role("work", "--pr", "7", "--branch", "feat", "--node", "fix", "--prompt",
+                            "보고\n\n<!-- claude-options model=haiku -->", settings='CLAUDE_MODEL: "opus"\n')
+
+        calls = "\n".join(run.claude_calls)
+        self.assertIn("--model opus", calls)
+        self.assertNotIn("--model haiku", calls)
+
+    def test_브랜치에_없는_스킬을_부르면_답에_알리게_한다(self):
+        run = self.workspace(CLAUDE_PROMPT="/gone 해 줘\n\n<!-- claude-options model=default skills=gone -->")
+
+        self.assertIn("스킬 `gone` 는 이 브랜치에 없어", "\n".join(run.claude_calls))
+
     def test_글_가운데에_든_고른_것은_읽지_않는다(self):
         run = self.workspace(CLAUDE_PROMPT="고쳐\n<!-- claude-options model=haiku -->\n끝")
 

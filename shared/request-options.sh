@@ -39,7 +39,14 @@ read_request_options() {
 
 # 고른 스킬의 글은 시스템 지시로 이미 실린다. 요청에 남은 「/이름」이 무엇인지만 알린다
 print_request_skills_note() {
+  local skill_name
   if [ -n "$REQUEST_SKILLS" ]; then
     printf '줄 맨 앞의 `/이름` 은 그 스킬(%s)을 따라 하라는 뜻이다. 뒤에 이어지는 글이 그 스킬에 주는 말이다.\n\n' "$REQUEST_SKILLS"
   fi
+  # 대시보드는 기본 브랜치의 스킬을 보여 주므로, 먼저 갈라진 작업 브랜치에는 그 스킬이 없을 수 있다
+  for skill_name in $(printf '%s' "$REQUEST_SKILLS" | tr ',' ' '); do
+    if [ -z "$(find_skill_file "$skill_name")" ]; then
+      printf '스킬 `%s` 는 이 브랜치에 없어 읽지 못했다. 따르지 못했다고 답에 알린다.\n\n' "$skill_name"
+    fi
+  done
 }

@@ -111,8 +111,11 @@ read_options() {
   if [ -z "$CLAUDE_PROMPT" ]; then
     stop_with_message "작업 지시가 없어요 — --prompt"
   fi
-  read_request_options "$CLAUDE_PROMPT"
-  CLAUDE_PROMPT="$REQUEST_TEXT"
+  # 다시 고칠 때의 지시는 사람이 아니라 리뷰나 테스트의 보고다. 거기서는 고른 것을 읽지 않는다
+  if [ "$CLAUDE_NODE" != "fix" ]; then
+    read_request_options "$CLAUDE_PROMPT"
+    CLAUDE_PROMPT="$REQUEST_TEXT"
+  fi
 }
 
 remember_task_tag_and_issue_number() {
