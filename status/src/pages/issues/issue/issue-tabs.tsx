@@ -1,7 +1,6 @@
 // 이슈 화면의 탭. 위에는 탭 묶음을, 아래에는 고른 묶음에 든 탭을 그린다
 import { SubMenu } from "@/components/layouts/sub-menu";
 import { getIssuePath } from "@/config/paths";
-import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 
 // name 은 주소에 쓰는 이름이다. 예: /issues/31/overview
 const TAB_GROUPS = [
@@ -50,11 +49,11 @@ export function IssueTabs({ issueNumber, tab }: { issueNumber: number; tab: stri
     isActive: () => item.name === tab,
   }));
   return (
-    <div className={styles.tabs}>
+    <>
       <SubMenu items={groupItems} label="이슈 메뉴" />
       {openGroup !== undefined && tabItems.length > 1 && (
         <SubMenu items={tabItems} label={`${openGroup.label} 하위 탭`} level={2} />
       )}
-    </div>
+    </>
   );
 }
