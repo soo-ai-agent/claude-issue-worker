@@ -14,6 +14,14 @@
   align-self: flex-end;
 }
 
+/* 코멘트를 남긴 뒤의 알림. 코드에 남기는 요청 칸(code-request-form)의 알림과 같은 통과 색으로 보인다 */
+.sent {
+  max-width: none;
+  margin: 0;
+  color: var(--ok);
+  font-weight: 500;
+}
+
 /* 안내 줄은 위 구획과 같은 폭의 줄로 나눈다 */
 .notice {
   margin: var(--space-4) 0 0;
