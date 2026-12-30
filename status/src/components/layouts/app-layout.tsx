@@ -1,10 +1,10 @@
 // 모든 화면의 바깥 틀. 왼쪽에 메뉴와 테마 고르기를, 오른쪽에 주소에 맞는 화면을 놓는다
 import { type MouseEvent, type RefObject, useEffect, useRef } from "react";
-import { NavLink, Outlet, useLocation, useMatch } from "react-router-dom";
+import { matchPath, NavLink, Outlet, useLocation, useMatch } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Icon, IconName } from "@/components/ui/icon";
-import { REPOSITORY } from "@/config/dashboard";
+import { findIssueNumber, REPOSITORY } from "@/config/dashboard";
 import {
   AUTOMATION_PATH,
   BRAIN_PATH,
@@ -25,6 +25,9 @@ import { ThemeMode } from "@/lib/theme";
 import { useMenuFold } from "@/stores/menu-fold";
 import { useTheme } from "@/stores/theme";
 import styles from "./app-layout.module.css";
+
+// index.html 의 <title> 과 같은 글이어야 한다. 앱이 뜨기 전에는 그 제목이 보인다
+const PRODUCT_NAME = "Claude 대시보드";
 
 interface MenuItem {
   to: string;
@@ -75,12 +78,13 @@ const MENU: MenuGroup[] = [
 ];
 
 interface AppLayoutProps {
-  // 사람이 할 일의 수. 「홈」 칸 옆에 적는다. 없거나 아직 모르면 0
+  // 사람이 할 일의 수. 「홈」 칸 옆과 브라우저 탭 제목에 적는다. 없거나 아직 모르면 0
   todoCount: number;
 }
 
 export function AppLayout({ todoCount }: AppLayoutProps) {
   const { isFolded, toggle } = useMenuFold();
+  const { pathname } = useLocation();
   const foldLabel = isFolded ? "메뉴 펴기" : "메뉴 접기";
   const menuRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLElement>(null);
@@ -93,12 +97,14 @@ export function AppLayout({ todoCount }: AppLayoutProps) {
 
   return (
     <div className={styles.shell} data-folded={isFolded ? "" : undefined}>
+      {/* 브라우저 탭의 제목. React 가 <head> 로 옮겨 index.html 의 제목 앞에 두므로 이 제목이 보인다 */}
+      <title>{makeTabTitle(pathname, todoCount)}</title>
       <a className={styles.skipLink} href="#main" onClick={focusMain}>
         본문으로 건너뛰기
       </a>
       <header className={styles.header}>
         <h1 className={styles.title}>
-          <span className={styles.product}>Claude 대시보드</span>
+          <span className={styles.product}>{PRODUCT_NAME}</span>
           <span className={styles.repository}>{REPOSITORY}</span>
         </h1>
         <nav ref={menuRef} id="main-menu" className={styles.menu} aria-label="주 메뉴">
@@ -233,4 +239,41 @@ function ThemeSwitch() {
       </div>
     </fieldset>
   );
+}
+
+// 브라우저 탭에 적을 제목. 예: (2) #12 · 이슈 · Claude 대시보드
+function makeTabTitle(pathname: string, todoCount: number): string {
+  let title = PRODUCT_NAME;
+  const menuItem = findMenuItem(pathname);
+  if (menuItem !== undefined) {
+    title = `${menuItem.label} · ${title}`;
+  }
+  const issueNumber = findIssueNumberInPath(pathname);
+  if (issueNumber !== null) {
+    title = `#${issueNumber} · ${title}`;
+  }
+  if (todoCount > 0) {
+    title = `(${todoCount}) ${title}`;
+  }
+  return title;
+}
+
+// 지금 주소가 어느 메뉴 칸의 화면인가. 맞는 칸이 없으면(토큰 화면) undefined
+function findMenuItem(pathname: string): MenuItem | undefined {
+  const items = MENU.flatMap((group) => group.items);
+  return items.find((item) => {
+    // MenuLink 와 같은 규칙. 홈(/)은 주소가 똑같을 때만 맞는다
+    const isEnd = item.to === HOME_PATH;
+    return matchPath({ path: item.to, end: isEnd }, pathname) !== null;
+  });
+}
+
+// 이슈 하나를 연 주소면 그 번호. 예: /issues/12/overview 는 12, /issues/new 는 null
+function findIssueNumberInPath(pathname: string): number | null {
+  const match = matchPath(`${ISSUES_PATH}/:issueNumber/*`, pathname);
+  if (match === null) {
+    return null;
+  }
+  // 라우터(app/router.tsx)가 이슈 번호를 확인할 때와 같은 규칙으로 본다
+  return findIssueNumber(`claude/issue-${match.params.issueNumber}`);
 }
