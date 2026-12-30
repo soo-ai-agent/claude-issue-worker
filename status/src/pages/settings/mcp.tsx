@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
+import { REPOSITORY } from "@/config/dashboard";
 import styles from "@/features/settings/components/settings.module.css";
 import {
   addMcpServer,
@@ -18,6 +19,8 @@ import {
   removeMcpServer,
 } from "@/features/settings/utils/mcp-server";
 import { type McpServers, mcpServersOptions, saveMcpServers } from "@/lib/github/setup";
+
+const SECRETS_URL = `https://github.com/${REPOSITORY}/settings/secrets/actions`;
 
 export function SettingsMcpRoute() {
   const serversQuery = useQuery(mcpServersOptions());
@@ -61,7 +64,10 @@ function McpSettings({ servers }: { servers: McpServers }) {
         <p className={styles.warning} role="note">
           <strong>토큰은 직접 적지 마세요.</strong> 서버 목록은 커밋돼 누구나 볼 수 있어요. 토큰
           자리에는 <code>${"{이름}"}</code> 처럼 적고, 실제 값은 Actions Secret{" "}
-          <code>CLAUDE_MCP_ENV</code> 에 한 줄에 하나씩 <code>이름=값</code> 으로 적어 두세요.
+          <code>CLAUDE_MCP_ENV</code> 에 한 줄에 하나씩 <code>이름=값</code> 으로 적어 두세요.{" "}
+          <a href={SECRETS_URL} target="_blank" rel="noopener noreferrer">
+            GitHub 에서 Secret 넣기<span className="sr-only"> (새 탭)</span>
+          </a>
         </p>
         {rows.length === 0 ? (
           <EmptyState
@@ -70,6 +76,11 @@ function McpSettings({ servers }: { servers: McpServers }) {
           />
         ) : (
           <ServerTable rows={rows} isSaving={save.isPending} onRemove={setRemovingName} />
+        )}
+        {save.isSuccess && (
+          <p role="status" className={styles.done}>
+            .mcp.json 에 커밋했어요. 다음 실행부터 적용돼요.
+          </p>
         )}
         {save.isError && <QueryErrorNotice error={save.error} />}
       </Section>
