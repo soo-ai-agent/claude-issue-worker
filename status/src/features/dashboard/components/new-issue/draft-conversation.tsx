@@ -151,7 +151,7 @@ export function DraftConversation(props: DraftConversationProps) {
         <div className={styles.composerFoot}>
           <span className={styles.hint}>
             {props.isBusy
-              ? "Claude 가 답하는 중이에요. 한 번에 1분쯤 걸려요."
+              ? "Claude 가 답하는 중이에요. 한 번에 몇 분 걸려요."
               : "Ctrl+Enter 로 보내기"}
           </span>
           <Button type="submit" data-variant="primary" disabled={!props.canSend}>

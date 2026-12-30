@@ -126,7 +126,7 @@ export function DraftEditor({
               {hasBody ? (
                 <MarkdownView text={body} />
               ) : (
-                <p className={formStyles.hint}>Claude 가 초안을 쓰는 중이에요.</p>
+                <p className={formStyles.hint}>Claude 가 답하는 중이에요.</p>
               )}
             </div>
           ) : (
