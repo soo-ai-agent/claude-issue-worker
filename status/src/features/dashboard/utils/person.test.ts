@@ -326,7 +326,7 @@ test("버튼은 이미 있는 화면으로 가고, 다시 돌리기는 가는 �
   expect(findPersonActionPath(PersonAction.REASON, 31)).toBe("/issues/31/overview");
   expect(findPersonActionPath(PersonAction.MERGE, 31)).toBe("/issues/31/pr");
   expect(findPersonActionPath(PersonAction.TEST, 31)).toBe("/issues/31/test");
-  expect(findPersonActionPath(PersonAction.LOGS, 31)).toBe("/logs");
+  expect(findPersonActionPath(PersonAction.LOGS, 31)).toBe("/logs?target=issue%2331");
   expect(findPersonActionPath(PersonAction.SETTINGS, 31)).toBe("/tests/settings");
   expect(findPersonActionPath(PersonAction.RERUN, 31)).toBeNull();
 });

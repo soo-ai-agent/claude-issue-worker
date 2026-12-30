@@ -9,7 +9,7 @@ import { DueDate } from "@/components/ui/due-date";
 import { Icon, IconName } from "@/components/ui/icon";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getIssuePath, ISSUES_PATH } from "@/config/paths";
+import { getIssueLogsPath, getIssuePath, ISSUES_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
 import { Stage, type StageState } from "@/features/dashboard/types";
@@ -162,6 +162,10 @@ function IssueFacts({
         </dd>
         <dt>커밋</dt>
         <dd>{commits.length}개</dd>
+        <dt>로그</dt>
+        <dd>
+          <Link to={getIssueLogsPath(issue.number)}>이 이슈의 실행 로그</Link>
+        </dd>
         <dt>만든 때</dt>
         <dd>
           <time dateTime={issue.created_at} title={getFullTimeText(issue.created_at)}>

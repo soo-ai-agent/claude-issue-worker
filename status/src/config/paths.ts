@@ -71,3 +71,10 @@ export function getSkillPath(group: string, name: string, tab: string = ""): str
 export function getLogPath(role: string, runKey: string): string {
   return `${LOGS_PATH}/${role}/${runKey}`;
 }
+
+// 로그 목록을 이슈 하나로 거른 주소. 예: /logs?target=issue%2331
+// target 의 모양(issue#31)은 features/logs/utils/log-target.ts 의 getTargetKey 와 같아야 한다
+export function getIssueLogsPath(issueNumber: number): string {
+  const target = encodeURIComponent(`issue#${issueNumber}`);
+  return `${LOGS_PATH}?target=${target}`;
+}

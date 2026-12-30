@@ -1,6 +1,6 @@
 // 자동 작업이 멈췄을 때 사람에게 보여 줄 안내(무슨 일, 할 일, 버튼)를 고른다.
 // 읽는 차례: 안내의 모양 → 안내 고르기 → 멈춤 코멘트에서 까닭 읽기 → 버튼 → 까닭마다 보여 줄 글
-import { LOGS_PATH, TESTS_PATH, getIssuePath } from "@/config/paths";
+import { TESTS_PATH, getIssueLogsPath, getIssuePath } from "@/config/paths";
 import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
 import { type PersonReason, findPersonReason } from "@/features/dashboard/utils/person-why";
 import type { Comment } from "@/types/github";
@@ -193,7 +193,7 @@ export function findPersonActionPath(action: PersonAction, issueNumber: number):
     return getIssuePath(issueNumber, tab);
   }
   if (action === PersonAction.LOGS) {
-    return LOGS_PATH;
+    return getIssueLogsPath(issueNumber);
   }
   if (action === PersonAction.SETTINGS) {
     return `${TESTS_PATH}/settings`;
