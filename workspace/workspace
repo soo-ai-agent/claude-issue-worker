@@ -30,7 +30,7 @@ run_request_on_branch() {
 
   print_stage "3/3 올리기 — 커밋 push, 대화 기록"
   commit_remaining_changes
-  push_or_cancel
+  push_changes
   finish_turn "$(make_did_sentence)"
 }
 
@@ -182,7 +182,7 @@ commit_remaining_changes() {
   git commit -q -m "chore:남은 변경 정리"
 }
 
-push_or_cancel() {
+push_changes() {
   if [ "$(git rev-parse HEAD)" = "$START_COMMIT" ]; then
     return 0
   fi

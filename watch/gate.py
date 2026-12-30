@@ -96,6 +96,7 @@ def make_gate_checks(pr: dict, file_names: list[str], reviewed: str, merged_coun
     risky = find_risky_files(file_names, settings.get("CLAUDE_MERGE_RISK_PATHS", ""))
     risky_text = ", ".join(risky[:5]) if risky else "없음"
     merge_state = pr["mergeable_state"]
+    # run_gate 는 watch_ci 가 CI 성공을 본 뒤에만 부른다. 여기서는 다시 확인하지 않는다
     ci_passed_before_gate = True
 
     return [

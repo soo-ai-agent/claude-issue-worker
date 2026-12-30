@@ -30,6 +30,7 @@ import { getRepliesAfterStart } from "@/utils/comment-kind";
 import { getRangeLabel, type LineRange } from "@/utils/line-range";
 import styles from "./code-request-form.module.css";
 
+// dispatch/conversation.py 의 같은 이름과 값이 같아야 한다. 넘친 코멘트는 엔진이 읽지 않는다
 const MAX_NEW_HUMAN_COMMENTS_IN_PROMPT = 20;
 
 export type FormFocus = "field" | "up" | "down";

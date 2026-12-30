@@ -57,6 +57,7 @@ def has_skill_change(file_names: list[str]) -> bool:
 
 
 # github.token 으로 병합한 push 는 claude-eval 을 띄우지 않는다
+# 기본 브랜치로 병합했을 때만 부른다. 아니면 예전 스킬의 결과로 latest 를 덮는다
 def start_eval(default_branch: str, settings: dict[str, str]):
     workflow = settings.get("CLAUDE_EVAL_WORKFLOW", "claude-eval.yml")
     try:

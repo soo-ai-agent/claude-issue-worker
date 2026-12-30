@@ -98,16 +98,21 @@ def close_prs_of_closed_issues() -> int:
             print(f"PR #{number}: 이슈 #{issue_number} 가 작업 중이라 건너뜀")
             continue
 
-        close_pr_and_delete_branch(number, pr["head"]["ref"], issue_number)
+        branch = pr["head"]["ref"]
+        close_pr(number, issue_number)
+        delete_branch(branch)
+        print(f"PR #{number}: 이슈 #{issue_number} 가 닫혀 닫고 브랜치 {branch} 를 지웠어요")
     return len(prs)
 
 
-def close_pr_and_delete_branch(number: int, branch: str, issue_number: str):
+def close_pr(number: int, issue_number: str):
     write_comment(number, f"🧹 연결된 이슈 #{issue_number} 가 닫혀 있어 PR 도 닫아요. 변경 내용은 이 PR 에 남아요.")
     call_github_api(f"pulls/{number}", method="PATCH", data={"state": "closed"})
-    call_github_api(f"git/refs/heads/{branch}", method="DELETE")
-    print(f"PR #{number}: 이슈 #{issue_number} 가 닫혀 닫고 브랜치 {branch} 를 지웠어요")
     DID.append(f"이슈가 닫힌 PR #{number} 을 닫았어요.")
+
+
+def delete_branch(branch: str):
+    call_github_api(f"git/refs/heads/{branch}", method="DELETE")
 
 
 # 포크와 사람 브랜치의 PR 은 건드리지 않게 None 을 돌려준다
