@@ -107,7 +107,7 @@ export const ROLES: Role[] = [
     trigger: "일꾼이 PR 을 만들거나 고친 뒤 돌아요.",
     steps: [
       "PR 에 `claude-testing` 을 붙이고, PR 브랜치를 `git checkout` 해 diff 를 읽어요.",
-      "`claude -p` 가 완료 기준으로 테스트를 써요. 테스트 경로 밖은 고치지 못해요.",
+      "`claude -p` 가 완료 기준으로 테스트를 써요. 테스트 경로 밖을 고치면 멈춰요.",
       "설정의 `CLAUDE_TEST_COMMAND` 를 돌려 통과인지 봐요.",
       "`## 🧪` 코멘트를 남기고 결과와 캡처를 `claude-tests` 브랜치에 올려요.",
     ],
@@ -146,7 +146,7 @@ export const ROLES: Role[] = [
   {
     key: RoleKey.WATCH,
     name: "지켜보기",
-    about: "PR 의 자동 검사를 지켜보다 통과하면 병합해요",
+    about: "PR 의 자동 검사를 지켜보다 통과하면 사람에게 넘겨요(자동 병합을 켜면 직접 병합해요)",
     workflow: EngineWorkflow.DISPATCH,
     trigger: "착수 워크플로가 돌 때마다 함께 돌아요. Claude 는 부르지 않아요.",
     steps: [
@@ -278,7 +278,7 @@ export const LABEL_INFOS: LabelInfo[] = [
     label: EngineLabel.CI,
     where: "PR",
     addedBy: "리뷰어",
-    meaning: "리뷰를 통과해 CI 를 기다려요.",
+    meaning: "리뷰를 통과해 자동 검사 결과를 기다려요.",
     personTodo: "기다려요.",
   },
   {
@@ -286,14 +286,14 @@ export const LABEL_INFOS: LabelInfo[] = [
     where: "PR",
     addedBy: "지켜보기",
     meaning: "모두 통과했어요.",
-    personTodo: "관문 결과를 보고 병합해요.",
+    personTodo: "테스트, 리뷰, 자동 검사 결과를 보고 병합해요.",
   },
   {
     label: EngineLabel.HALTED,
     where: "PR",
     addedBy: "일꾼·테스터·리뷰어·지켜보기",
     meaning: "자동으로 더 하지 않고 멈췄어요.",
-    personTodo: "멈춘 이유를 읽고 이슈에 코멘트로 어떻게 할지 알려 줘요.",
+    personTodo: "PR 코멘트에서 멈춘 까닭과 「사람이 할 일」을 읽고 그대로 해요.",
   },
 ];
 
