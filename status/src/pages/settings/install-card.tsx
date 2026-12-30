@@ -126,7 +126,8 @@ export function InstallCard() {
         >
           {restart.isPending ? "돌리는 중…" : runLabel}
         </Button>
-        {dispatchState === WorkflowState.MISSING && (
+        {/* 방금 누른 것이 실패했으면 아래의 빨간 알림이 같은 말을 한다 */}
+        {dispatchState === WorkflowState.MISSING && !restart.isError && (
           <span className={styles.description}>
             자동화를 돌리는 파일(claude-dispatch.yml)이 아직 없어요. 위에서 이 파일의 「넣을 파일
             보기」로 넣은 뒤에 눌러 주세요.
