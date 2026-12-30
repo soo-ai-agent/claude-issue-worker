@@ -39,7 +39,10 @@ interface DraftEditorProps {
   bodyMode: BodyMode;
   onChangeBodyMode: (mode: BodyMode) => void;
   receivedAt: string | null;
+  // 대화를 읽는 중인가. 다 읽기 전에는 이미 이슈로 맡긴 대화인지 모른다
+  isLoading: boolean;
   isBusy: boolean;
+  onRemoveSavedDraft: () => void;
 }
 
 export function DraftEditor({
@@ -52,14 +55,22 @@ export function DraftEditor({
   bodyMode,
   onChangeBodyMode,
   receivedAt,
+  isLoading,
   isBusy,
+  onRemoveSavedDraft,
 }: DraftEditorProps) {
   const checklistCount = readChecklist(body).length;
   const isReady = title.trim() !== "" && checklistCount > 0;
   const isEmpty = title === "" && body === "";
-  // 본문이 비면 미리 볼 것이 없어 고치는 칸을 보인다
   const hasBody = body.trim() !== "";
-  const shownMode = hasBody ? bodyMode : BodyMode.EDIT;
+  let shownMode = bodyMode;
+  if (isBusy) {
+    // Claude 가 답하는 동안 고친 글은 새 초안이 덮는다. 그동안에는 고치지 못하게 보기만 한다
+    shownMode = BodyMode.PREVIEW;
+  } else if (!hasBody) {
+    // 본문이 비면 미리 볼 것이 없어 고치는 칸을 보인다
+    shownMode = BodyMode.EDIT;
+  }
 
   function changeBody(newBody: string) {
     onChangeBody(newBody);
@@ -81,13 +92,14 @@ export function DraftEditor({
           <input
             value={title}
             placeholder="Claude 가 초안을 쓰면 채워져요"
+            disabled={isBusy}
             onChange={(event) => onChangeTitle(event.target.value)}
           />
         </label>
         <div className={`${formStyles.field} ${styles.bodyField}`}>
           <div className={styles.bodyHead}>
             <span id="draft-body-label">본문</span>
-            {!hasBody && (
+            {!hasBody && !isBusy && (
               <Button className={styles.template} onClick={() => changeBody(BODY_TEMPLATE)}>
                 양식 넣기
               </Button>
@@ -97,7 +109,7 @@ export function DraftEditor({
                 <Button
                   key={mode}
                   aria-pressed={shownMode === mode}
-                  disabled={mode === BodyMode.PREVIEW && !hasBody}
+                  disabled={isBusy || (mode === BodyMode.PREVIEW && !hasBody)}
                   onClick={() => onChangeBodyMode(mode)}
                 >
                   {BODY_MODE_TEXT[mode]}
@@ -112,7 +124,11 @@ export function DraftEditor({
               role="region"
               aria-labelledby="draft-body-label"
             >
-              <MarkdownView text={body} />
+              {hasBody ? (
+                <MarkdownView text={body} />
+              ) : (
+                <p className={formStyles.hint}>Claude 가 초안을 쓰는 중이에요.</p>
+              )}
             </div>
           ) : (
             <MarkdownEditor
@@ -132,7 +148,9 @@ export function DraftEditor({
         body={body}
         checklistCount={checklistCount}
         isReady={isReady}
+        isLoading={isLoading}
         isBusy={isBusy}
+        onRemoveSavedDraft={onRemoveSavedDraft}
       />
     </section>
   );
@@ -159,7 +177,9 @@ interface CreateIssueFooterProps {
   body: string;
   checklistCount: number;
   isReady: boolean;
+  isLoading: boolean;
   isBusy: boolean;
+  onRemoveSavedDraft: () => void;
 }
 
 function CreateIssueFooter({
@@ -169,12 +189,15 @@ function CreateIssueFooter({
   body,
   checklistCount,
   isReady,
+  isLoading,
   isBusy,
+  onRemoveSavedDraft,
 }: CreateIssueFooterProps) {
   const queryClient = useQueryClient();
   const creation = useMutation({
     mutationFn: createIssue,
     onSuccess: async (issue) => {
+      onRemoveSavedDraft();
       await queryClient.invalidateQueries({ queryKey: boardOptions().queryKey });
       void markThread(issue);
     },
@@ -182,7 +205,7 @@ function CreateIssueFooter({
   const createdIssue = creation.data;
   // 방금 만든 이슈가 없으면 전에 이 대화로 만든 이슈를 쓴다. 한 대화로 이슈를 두 번 만들지 않는다
   const issueNumber = createdIssue?.number ?? threadIssue;
-  const canCreate = isReady && !isBusy && !creation.isPending;
+  const canCreate = isReady && !isLoading && !isBusy && !creation.isPending;
 
   // ponytail: 대화에 「이슈로 만듦」을 적지 못해도 이슈는 이미 생겼으니 성공으로 둔다.
   // 그때는 이 대화를 다시 열면 맡기기 버튼이 다시 켜진다
@@ -202,7 +225,7 @@ function CreateIssueFooter({
       <>
         <footer className={styles.panelFoot}>
           <span className={styles.hint}>{getCreateHint(title, body, checklistCount, isBusy)}</span>
-          <Link className="button" to={ISSUES_PATH}>
+          <Link className="button" to={ISSUES_PATH} onClick={onRemoveSavedDraft}>
             취소
           </Link>
           <Button
@@ -269,7 +292,7 @@ function getCreateHint(
   isBusy: boolean,
 ): string {
   if (isBusy) {
-    return "Claude 가 초안을 고치는 중이에요. 답을 받은 뒤 맡길 수 있어요.";
+    return "Claude 가 초안을 고치는 중이에요. 답을 받은 뒤 고치거나 맡길 수 있어요.";
   }
   if (title === "" && body === "") {
     return "왼쪽에 하고 싶은 일을 적으면 Claude 가 완료 기준까지 써 줘요. 직접 써도 돼요.";

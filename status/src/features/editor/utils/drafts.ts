@@ -29,6 +29,13 @@ export function getDraftKey(repository: string, branch: string): string {
   return `claude-dashboard:drafts:${repository}:${name}`;
 }
 
+// 「새 이슈」 화면에서 쓰던 글의 열쇠. 위와 같은 머리로 시작해야 토큰을 지울 때 함께 지워진다.
+// 아직 한 마디도 보내지 않은 새 대화는 threadId 가 null 이다
+export function getIssueDraftKey(repository: string, threadId: string | null): string {
+  const name = threadId === null ? "new" : `thread:${threadId}`;
+  return `claude-dashboard:drafts:${repository}:new-issue:${name}`;
+}
+
 export function isRepositoryDraftKey(repository: string, key: string): boolean {
   return key.startsWith(`claude-dashboard:drafts:${repository}:`);
 }
