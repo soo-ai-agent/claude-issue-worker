@@ -48,7 +48,7 @@ export const STAGE_DESCRIPTION: Record<Stage, string> = {
   [Stage.WORK]: "코드를 고쳐 브랜치에 올리고 PR 을 만들어요.",
   [Stage.TEST]: "완료 기준으로 테스트를 쓰고 돌려요. 실패하면 일꾼을 다시 불러요.",
   [Stage.REVIEW]: "완료 기준과 구현을 대조해요. 고칠 곳이 있으면 일꾼을 다시 불러요.",
-  [Stage.CI]: "PR 의 CI 를 봐요. 실패하면 일꾼에게 고치게 하고, 통과하면 병합 관문을 봐요.",
+  [Stage.CI]: "PR 의 자동 검사를 봐요. 실패하면 일꾼에게 고치게 하고, 통과하면 병합 관문을 봐요.",
   [Stage.MERGE]:
     "관문 결과를 보고 사람이 병합하면 이슈가 닫혀요. 자동 병합을 켜면 관문을 지난 PR 은 엔진이 병합해요.",
   [Stage.CLOSED]: "병합되거나 사람이 닫은 이슈예요. 최근 30개까지 보여요.",
@@ -181,7 +181,7 @@ export function makeStageSentence(state: StageState): string {
     return guide.whatHappened;
   }
   if (state.stage === Stage.CI) {
-    return "리뷰를 통과했어요. CI 와 병합 관문을 기다려요";
+    return "리뷰를 통과했어요. 자동 검사와 병합 관문을 기다려요";
   }
   if (state.stage === Stage.CLOSED) {
     return "닫혔어요";
