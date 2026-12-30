@@ -155,7 +155,7 @@ test("착수: 새 줄(이유 포함)과 예전 줄을 다 읽는다", () => {
 });
 
 test("지켜보기: CI, 관문, 마지막 조치", () => {
-  expect(factsOf("watch", ["PR #8 CI success"])).toEqual({ CI: "#8 success" });
+  expect(factsOf("watch", ["PR #8 CI success"])).toEqual({ "자동 검사": "#8 success" });
   expect(makeLogSummary("watch", ["PR #8 CI success"])).toMatchObject({
     handoff: "자동 검사 · #8 success",
     fromLog: false,
@@ -164,15 +164,15 @@ test("지켜보기: CI, 관문, 마지막 조치", () => {
     makeLogSummary("watch", [
       "한도 라벨 0건, CI 대기(claude-ci) 0건을 봐요 — PR 뒤 자동화 on, 자동 병합 observe",
     ]),
-  ).toEqual({ facts: [], handoff: "CI 대기 없음", fromLog: false });
+  ).toEqual({ facts: [], handoff: "자동 검사 대기 없음", fromLog: false });
   expect(
     makeLogSummary("watch", ["한도 라벨 1건, CI 대기(claude-ci) 2건을 봐요 — PR 뒤 자동화 on"])
       .handoff,
-  ).toBe("한도 라벨 1건 · CI 대기 2건");
+  ).toBe("한도 라벨 1건 · 자동 검사 대기 2건");
   expect(
     makeLogSummary("watch", ["PR #9: CI failure — 실패 1", "PR #9: 고치기 요청을 남겼어요"])
       .handoff,
-  ).toBe("PR #9 → 일꾼에게(CI 고치기)");
+  ).toBe("PR #9 → 일꾼에게(자동 검사 고치기)");
   expect(makeLogSummary("watch", ["PR #9: 병합했어요"]).handoff).toBe("PR #9 병합함");
   const gated = [
     "PR #8: CI success — 검사 성공 3 · 대기 0",
@@ -181,7 +181,7 @@ test("지켜보기: CI, 관문, 마지막 조치", () => {
     "PR #8: claude-passed 를 붙여요 — 걸린 항목이 있어 병합는 사람이 해요.",
   ];
   expect(factsOf("watch", gated)).toEqual({
-    CI: "#8 success",
+    "자동 검사": "#8 success",
     관문: "✓ 1 · ✗ 1",
     "마지막 조치": "claude-passed 를 붙여요 — 걸린 항목이 있어 병합는 사람이 해요.",
   });

@@ -1,4 +1,4 @@
-// 이슈의 「PR」 탭. 연결된 PR 과 병합 버튼, 병합 관문의 결과, 영향 범위, CI 검사를 보여 준다
+// 이슈의 「PR」 탭. 연결된 PR 과 병합 버튼, 병합 관문의 결과, 영향 범위, 자동 검사(CI)를 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 
@@ -41,15 +41,15 @@ interface PhaseText {
 const TEXT_BY_PHASE: Record<Phase, PhaseText> = {
   open: {
     badge: { tone: StatusTone.WAITING, label: "열림" },
-    noCiFix: { title: "CI 실패로 고친 기록이 없어요." },
+    noCiFix: { title: "자동 검사 실패로 고친 기록이 없어요." },
     noGate: {
       title: "아직 관문을 보지 않았어요.",
-      description: "리뷰를 통과하고 CI 가 끝나면 살펴봐요.",
+      description: "리뷰를 통과하고 자동 검사가 끝나면 살펴봐요.",
     },
   },
   merged: {
     badge: { tone: StatusTone.DONE, label: "병합됨" },
-    noCiFix: { title: "CI 실패로 고친 기록이 없어요." },
+    noCiFix: { title: "자동 검사 실패로 고친 기록이 없어요." },
     noGate: {
       title: "관문 기록 없이 병합된 PR 이에요.",
       description: "관문이 꺼져 있었거나 관문을 보기 전에 병합됐어요.",
@@ -57,7 +57,7 @@ const TEXT_BY_PHASE: Record<Phase, PhaseText> = {
   },
   closed: {
     badge: { tone: StatusTone.DONE, label: "닫힘" },
-    noCiFix: { title: "CI 실패로 고친 기록 없이 닫힌 PR 이에요." },
+    noCiFix: { title: "자동 검사 실패로 고친 기록 없이 닫힌 PR 이에요." },
     noGate: { title: "관문 기록 없이 닫힌 PR 이에요." },
   },
 };
@@ -100,7 +100,7 @@ export function IssuePullRequestRoute() {
         />
       </Section>
       <ImpactSection pr={pullRequest.number} headSha={headSha} isOpen={phase === "open"} />
-      <Section card={false} divided title="CI" description="PR 에서 돌린 자동 검사예요.">
+      <Section card={false} divided title="자동 검사" description="PR 에서 돌린 검사(CI)예요.">
         <div className={styles.stack}>
           <CheckTable sha={headSha} />
           <CommentList comments={ciFixes} compactEmpty emptyTitle={text.noCiFix.title} />
