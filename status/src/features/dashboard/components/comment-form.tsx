@@ -18,8 +18,10 @@ interface CommentFormProps {
 }
 
 export function CommentForm({ issue, answerTemplate }: CommentFormProps) {
-  // 틀은 칸을 처음 그릴 때만 넣는다. 나중에 넣으면 쓰던 글을 덮는다
-  const [body, setBody] = useState(answerTemplate ?? "");
+  // 사람이 친 글만 기억한다. 치기 전(null)에는 틀을 보여 주므로,
+  // 질문이 칸보다 늦게 와도 틀이 들어가고 쓰던 글은 덮지 않는다
+  const [typed, setTyped] = useState<string | null>(null);
+  const body = typed ?? answerTemplate ?? "";
   const creation = useCreateComment(issue.number);
   const fieldId = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -39,7 +41,7 @@ export function CommentForm({ issue, answerTemplate }: CommentFormProps) {
 
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    creation.mutate(body.trim(), { onSuccess: () => setBody("") });
+    creation.mutate(body.trim(), { onSuccess: () => setTyped("") });
   }
 
   if (issue.state !== "open") {
@@ -73,7 +75,7 @@ export function CommentForm({ issue, answerTemplate }: CommentFormProps) {
           height={180}
           value={body}
           placeholder={answerTemplate ?? "예: 2번 할 일은 빼 주세요"}
-          onChange={setBody}
+          onChange={setTyped}
         />
       </div>
       <Button
