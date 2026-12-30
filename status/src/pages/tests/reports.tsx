@@ -34,18 +34,27 @@ export function TestReportsRoute() {
 
 function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
   const prs = getReportedPrs(commentsByPr);
-  const { picked, pick } = usePickedPr(prs);
-  if (picked === null) {
+  const { picked, missing, pick } = usePickedPr(prs);
+  const testLink = (
+    <Link className="button" to={TESTS_PATH}>
+      PR 테스트하러 가기
+    </Link>
+  );
+
+  if (missing !== null) {
     return (
-      <EmptyState
-        title="아직 테스터가 남긴 결과 보고가 없어요."
-        action={
-          <Link className="button" to={TESTS_PATH}>
-            PR 테스트하러 가기
-          </Link>
-        }
-      />
+      <div className={styles.page}>
+        <PrPicker prs={prs} picked={null} onPick={pick} />
+        <EmptyState
+          title={`PR #${missing} 의 결과 보고가 아직 없어요.`}
+          description="최근에 테스트한 PR 의 보고만 여기에 나와요. 다른 PR 은 위에서 골라 주세요."
+          action={testLink}
+        />
+      </div>
     );
+  }
+  if (picked === null) {
+    return <EmptyState title="아직 테스터가 남긴 결과 보고가 없어요." action={testLink} />;
   }
   const comments = commentsByPr.get(picked) ?? [];
   const newestFirst = comments.toReversed();

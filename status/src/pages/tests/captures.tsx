@@ -46,7 +46,24 @@ function getTestedPrs(rows: TestRow[]): number[] {
 }
 
 function Captures({ prs }: { prs: number[] }) {
-  const { picked, pick } = usePickedPr(prs);
+  const { picked, missing, pick } = usePickedPr(prs);
+
+  if (missing !== null) {
+    return (
+      <div className={styles.page}>
+        <PrPicker prs={prs} picked={null} onPick={pick} />
+        <EmptyState
+          title={`PR #${missing} 의 캡처가 아직 없어요.`}
+          description="최근에 테스트한 PR 의 캡처만 여기에 나와요. 다른 PR 은 위에서 골라 주세요."
+          action={
+            <Link className="button" to={TESTS_PATH}>
+              PR 테스트하러 가기
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
   if (picked === null) {
     return (
       <div className={styles.page}>
