@@ -22,7 +22,8 @@ export function PersonTodoListItem({ item }: { item: PersonTodoItem }) {
   );
 }
 
-function PersonIssueHead({ issue, guide }: { issue: Issue; guide: PersonGuide }) {
+// 종류 배지와 이슈 링크. 홈의 줄인 할 일도 같은 머리를 쓴다
+export function PersonIssueHead({ issue, guide }: { issue: Issue; guide: PersonGuide }) {
   const badge = getBadge(guide.cause);
   return (
     <>

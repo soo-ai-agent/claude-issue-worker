@@ -1,3 +1,6 @@
+import { getIssuePath } from "@/config/paths";
+import type { PersonGuide } from "@/features/dashboard/utils/person";
+import { type PersonLink, makePersonLinks } from "@/features/dashboard/utils/person-links";
 import { MODULE_TEXT, findRunRole, getCardsNeedingPerson } from "@/features/dashboard/utils/stage";
 import { Stage, type IssueCard, Progress } from "@/features/dashboard/types";
 import { WorkflowState, makeWorkflowChecks } from "@/features/settings/utils/install-workflows";
@@ -81,6 +84,20 @@ export function makeHomeHeadline(cards: IssueCard[], isAutomationOn: boolean | n
     label: "쉬는 중",
     text: "맡은 일을 모두 마쳤어요. 새 이슈를 맡겨 보세요.",
   };
+}
+
+// 홈의 「내가 할 일」 한 건에 두는 버튼 하나. 할 일이 없다고 알리는 안내면 null 이다
+export function findFirstTodoLink(guide: PersonGuide, issueNumber: number): PersonLink | null {
+  if (guide.actions.length === 0) {
+    return null;
+  }
+  const firstAction = guide.actions[0];
+  const links = makePersonLinks([firstAction], issueNumber, undefined);
+  if (links.length > 0) {
+    return links[0];
+  }
+  // 「다시 돌리기」처럼 그 자리에서 누르는 버튼은 이슈 개요의 할 일에 있다
+  return { label: "할 일 보기", path: getIssuePath(issueNumber, "overview"), state: null };
 }
 
 // 엔진을 돌리는 데 확실히 빠진 것을 한 문장으로 적는다. 없으면 null 이다.

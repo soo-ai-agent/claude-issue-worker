@@ -17,12 +17,17 @@ import {
 } from "@/config/paths";
 import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
 import styles from "@/features/dashboard/components/home/home-board.module.css";
-import { PersonTodoListItem } from "@/features/dashboard/components/person-todo-list-item";
+import { ReasonItems } from "@/features/dashboard/components/person-todo";
+import { PersonIssueHead } from "@/features/dashboard/components/person-todo-list-item";
 import { StageSteps } from "@/features/dashboard/components/stage-steps";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
-import { type IssueCard, Stage } from "@/features/dashboard/types";
+import { type IssueCard, type PersonTodoItem, Stage } from "@/features/dashboard/types";
 import { countIssuesByStage } from "@/features/dashboard/utils/flow-stage";
-import { findInstallProblem, makeHomeHeadline } from "@/features/dashboard/utils/home";
+import {
+  findFirstTodoLink,
+  findInstallProblem,
+  makeHomeHeadline,
+} from "@/features/dashboard/utils/home";
 import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
 import {
   getCardsNeedingPerson,
@@ -77,9 +82,7 @@ export function HomeRoute() {
         <Section title="내가 할 일" card={false}>
           <ul className={styles.list}>
             {todos.map((item) => (
-              <li key={item.card.issue.number} className={styles.todo}>
-                <PersonTodoListItem item={item} />
-              </li>
+              <HomeTodo key={item.card.issue.number} item={item} />
             ))}
           </ul>
         </Section>
@@ -142,6 +145,36 @@ function InstallNotice({ runs }: { runs: WorkflowRun[] }) {
     <p className={noticeStyles.warning} role="status">
       {problem} <Link to={SETTINGS_SYSTEM_PATH}>설치 점검 열기</Link>
     </p>
+  );
+}
+
+// 내가 할 일 한 건. 홈에서는 무슨 일 한 문장, 통과하지 못한 것의 이름, 버튼 하나만 보인다.
+// 까닭 문장과 할 일 단계는 이슈 화면과 「이슈 › 내가 할 일」이 보여 준다
+function HomeTodo({ item }: { item: PersonTodoItem }) {
+  const { guide, reason } = item.person;
+  const issue = item.card.issue;
+  const link = findFirstTodoLink(guide, issue.number);
+  return (
+    <li className={styles.todo}>
+      <div className={styles.todoText}>
+        <div className={styles.todoHead}>
+          <PersonIssueHead issue={issue} guide={guide} />
+        </div>
+        <p className={styles.todoWhat}>{guide.whatHappened}</p>
+        {reason !== null && <ReasonItems reason={reason} />}
+        {reason !== null && reason.moreCount > 0 && (
+          <p className={styles.todoMore}>
+            그 밖에 <span className="data">{reason.moreCount}</span>개
+          </p>
+        )}
+      </div>
+      {/* 주 버튼은 화면에 「새 이슈」 하나만 둔다 */}
+      {link !== null && (
+        <Link className="button" to={link.path} state={link.state}>
+          {link.label}
+        </Link>
+      )}
+    </li>
   );
 }
 

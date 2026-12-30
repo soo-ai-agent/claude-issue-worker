@@ -113,18 +113,7 @@ function Reason({ reason, issueNumber, isOnOverview }: ReasonProps) {
           <MarkdownView text={reason.text} inline />
         </div>
       )}
-      {reason.items.length > 0 && (
-        <>
-          <p className={styles.whyTitle}>{reason.itemsTitle}</p>
-          <ul className={styles.whyItems}>
-            {reason.items.map((item) => (
-              <li key={item}>
-                <MarkdownView text={item} inline />
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <ReasonItems reason={reason} />
       {(hasMore || hasFullLink) && (
         <p className={styles.whyMore}>
           {hasMore && (
@@ -137,5 +126,24 @@ function Reason({ reason, issueNumber, isOnOverview }: ReasonProps) {
         </p>
       )}
     </div>
+  );
+}
+
+// 통과하지 못한 것, 남은 고칠 점 같은 이름 목록. 홈은 까닭 가운데 이 목록만 보인다
+export function ReasonItems({ reason }: { reason: PersonReason }) {
+  if (reason.items.length === 0) {
+    return null;
+  }
+  return (
+    <>
+      <p className={styles.whyTitle}>{reason.itemsTitle}</p>
+      <ul className={styles.whyItems}>
+        {reason.items.map((item) => (
+          <li key={item}>
+            <MarkdownView text={item} inline />
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

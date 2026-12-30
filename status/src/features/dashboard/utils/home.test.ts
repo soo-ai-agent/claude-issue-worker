@@ -1,7 +1,9 @@
 import { expect, test } from "vitest";
 
-import { findInstallProblem, makeHomeHeadline } from "./home";
+import { findFirstTodoLink, findInstallProblem, makeHomeHeadline } from "./home";
 import { Stage, type IssueCard, PersonCause, Progress } from "@/features/dashboard/types";
+import { findPersonGuide } from "@/features/dashboard/utils/person";
+import type { PersonLink } from "@/features/dashboard/utils/person-links";
 import type { InstallCheck } from "@/lib/github/setup";
 import type { Issue, Workflow, WorkflowRun } from "@/types/github";
 
@@ -50,6 +52,35 @@ test("맡긴 이슈가 하나도 없으면 마쳤다고 하지 않고 첫 이슈
   expect(makeHomeHeadline([CLOSED], true).text).toBe(
     "맡은 일을 모두 마쳤어요. 새 이슈를 맡겨 보세요.",
   );
+});
+
+function firstLink(cause: PersonCause): PersonLink | null {
+  const guide = findPersonGuide({ progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause });
+  if (guide === null) {
+    throw new Error("사람에게 보여 줄 안내가 없는 상태예요");
+  }
+  return findFirstTodoLink(guide, 7);
+}
+
+test("할 일의 버튼은 첫 행동 하나이고, 그 자리에서 누르는 행동이면 이슈 개요로 보낸다", () => {
+  expect(firstLink(PersonCause.TEST_ROUNDS)).toEqual({
+    label: "테스트 결과 보기",
+    path: "/issues/7/test",
+    state: null,
+  });
+  expect(firstLink(PersonCause.QUESTION)).toEqual({
+    label: "코멘트 남기기",
+    path: "/issues/7/overview",
+    state: { toComment: true },
+  });
+  // 첫 행동이 「테스트와 리뷰 다시 돌리기」다
+  expect(firstLink(PersonCause.NEXT_FAILED)).toEqual({
+    label: "할 일 보기",
+    path: "/issues/7/overview",
+    state: null,
+  });
+  // 답을 남기고 기다리는 이슈는 할 일이 없다
+  expect(firstLink(PersonCause.REPLIED)).toBeNull();
 });
 
 function workflow(file: string, state: string): Workflow {
