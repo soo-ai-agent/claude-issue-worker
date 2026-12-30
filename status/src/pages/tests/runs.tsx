@@ -137,7 +137,7 @@ export function TestRunsRoute() {
       )}
       {cancelRow !== undefined && (
         <ConfirmDialog
-          title={`${cancelRow.run.display_title} 실행을 취소할까요?`}
+          title={`${getRunName(cancelRow)} 실행을 취소할까요?`}
           confirmLabel="실행 취소"
           isPending={cancel.isPending}
           onConfirm={() => cancel.mutate(cancelRow, { onSettled: () => setCancelId(undefined) })}
