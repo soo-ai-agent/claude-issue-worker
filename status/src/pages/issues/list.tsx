@@ -175,8 +175,9 @@ function FirstActionLink({ guide, issueNumber }: { guide: PersonGuide; issueNumb
   }
   const action = guide.actions[0];
   const path = findPersonActionPath(action, issueNumber);
+  // 「다시 돌리기」처럼 그 자리에서 누르는 버튼은 개요 탭의 할 일에 있다
   if (path === null) {
-    return null;
+    return <Link to={getIssuePath(issueNumber, "overview")}>할 일 보기</Link>;
   }
   return <Link to={path}>{PERSON_ACTION_TEXT[action]}</Link>;
 }

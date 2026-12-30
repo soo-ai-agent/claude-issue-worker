@@ -6,9 +6,14 @@ import { MarkdownView } from "@/components/ui/markdown";
 import { getIssuePath } from "@/config/paths";
 import { CommentCard } from "@/features/dashboard/components/comment-card";
 import styles from "@/features/dashboard/components/person-todo.module.css";
-import type { PersonGuide } from "@/features/dashboard/utils/person";
+import {
+  PERSON_ACTION_TEXT,
+  PersonAction,
+  type PersonGuide,
+} from "@/features/dashboard/utils/person";
 import { makePersonLinks } from "@/features/dashboard/utils/person-links";
 import type { PersonReason } from "@/features/dashboard/utils/person-why";
+import { RunChecks } from "@/features/editor/components/run-checks";
 import type { Comment } from "@/types/github";
 
 interface PersonTodoProps {
@@ -18,7 +23,8 @@ interface PersonTodoProps {
   reason: PersonReason | null;
   // 이슈 화면은 까닭을 적은 코멘트를 주고(못 찾았으면 null), 목록 화면은 주지 않는다
   reasonComment?: Comment | null;
-  children?: ReactNode;
+  // 열린 PR 의 번호. 열린 PR 이 없으면 null 이고, 그때는 다시 돌릴 것이 없다
+  openPullRequestNumber: number | null;
 }
 
 export function PersonTodo({
@@ -27,9 +33,12 @@ export function PersonTodo({
   head,
   reason,
   reasonComment,
-  children = null,
+  openPullRequestNumber,
 }: PersonTodoProps) {
   const links = makePersonLinks(guide.actions, issueNumber, reasonComment);
+  // 「다시 돌리기」는 다른 화면으로 보내지 않고 이 자리에서 누른다
+  const canRerunChecks =
+    openPullRequestNumber !== null && guide.actions.includes(PersonAction.RERUN);
   return (
     <div className={styles.todo}>
       <div className={styles.head}>{head}</div>
@@ -58,7 +67,7 @@ export function PersonTodo({
           ))}
         </ol>
       </div>
-      {(links.length > 0 || children !== null) && (
+      {(links.length > 0 || canRerunChecks) && (
         <div className={styles.actions}>
           {links.map((link, index) => (
             <Link
@@ -71,7 +80,9 @@ export function PersonTodo({
               {link.label}
             </Link>
           ))}
-          {children}
+          {canRerunChecks && (
+            <RunChecks pr={openPullRequestNumber} label={PERSON_ACTION_TEXT[PersonAction.RERUN]} />
+          )}
         </div>
       )}
     </div>

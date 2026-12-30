@@ -16,6 +16,8 @@ export function PersonTodoListItem({ item }: { item: PersonTodoItem }) {
       issueNumber={item.card.issue.number}
       reason={item.person.reason}
       head={<PersonIssueHead issue={item.card.issue} guide={item.person.guide} />}
+      // 목록의 PR 은 열린 것만 읽어 온 것이다
+      openPullRequestNumber={item.card.pullRequest?.number ?? null}
     />
   );
 }

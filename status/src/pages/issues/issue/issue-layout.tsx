@@ -13,15 +13,10 @@ import { getIssueLogsPath, getIssuePath, ISSUES_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
 import { Stage, type StageState } from "@/features/dashboard/types";
-import {
-  findGuideWithReason,
-  PERSON_ACTION_TEXT,
-  PersonAction,
-} from "@/features/dashboard/utils/person";
+import { findGuideWithReason } from "@/features/dashboard/utils/person";
 import { getDetailStage, makeStageSentence, STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import { RunChecks } from "@/features/editor/components/run-checks";
 import { issueDetailOptions } from "@/lib/github/issue";
 import { IssueTabs } from "@/pages/issues/issue/issue-tabs";
 import type { PullRequest } from "@/types/github";
@@ -89,10 +84,7 @@ function IssueStatus({ detail, tab }: { detail: IssueDetail; tab: string | undef
       </p>
     );
   }
-  const canRerunChecks =
-    pullRequest !== null &&
-    pullRequest.state === "open" &&
-    personTodo.guide.actions.includes(PersonAction.RERUN);
+  const openPullRequest = pullRequest?.state === "open" ? pullRequest : null;
   return (
     <section className={styles.person} aria-label="사람이 할 일">
       <PersonTodo
@@ -101,11 +93,8 @@ function IssueStatus({ detail, tab }: { detail: IssueDetail; tab: string | undef
         head={badge}
         reason={personTodo.reason}
         reasonComment={personTodo.reasonComment}
-      >
-        {canRerunChecks ? (
-          <RunChecks pr={pullRequest.number} label={PERSON_ACTION_TEXT[PersonAction.RERUN]} />
-        ) : null}
-      </PersonTodo>
+        openPullRequestNumber={openPullRequest?.number ?? null}
+      />
     </section>
   );
 }
