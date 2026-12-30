@@ -61,10 +61,10 @@ test("실패한 실행은 그 이슈나 PR 의 번호와 역할 이름으로 적
     createRun("claude-review.yml", "claude-review PR #10", "success"),
   ]);
 
-  expect(summary(makeRepositoryTimelineEvents(source))).toEqual([
-    "#5 실행 실패: 일꾼",
-    "#10 실행 실패: 테스터 (PR #10)",
-  ]);
+  const events = makeRepositoryTimelineEvents(source);
+  expect(summary(events)).toEqual(["#5 실행 실패: 일꾼", "#10 실행 실패: 테스터 (PR #10)"]);
+  // 타임라인의 줄 이름은 글이 아니라 이 표시로 PR 인지 안다
+  expect(events.map((event) => event.isPullRequest)).toEqual([false, true]);
 });
 
 test("어느 이슈의 실행인지 모르면 번호 없이 실행 이름을 그대로 적는다", () => {

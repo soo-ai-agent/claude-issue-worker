@@ -16,10 +16,10 @@ import {
   TimeUnit,
   Actor,
 } from "@/features/dashboard/types";
-import type { Issue, PullRequest, WorkflowRun } from "@/types/github";
+import type { Comment, Issue, PullRequest, WorkflowRun } from "@/types/github";
 
 function event(at: string, numberText: string): TimelineEvent {
-  return { time: at, numberText, actor: Actor.WORKER, text: "", url: "" };
+  return { time: at, numberText, isPullRequest: false, actor: Actor.WORKER, text: "", url: "" };
 }
 
 test("PR 의 기록은 이슈의 줄에 들어가고, 번호 없는 기록은 엔진 줄에 모인다", () => {
@@ -79,48 +79,56 @@ test("기록이 이틀 안이면 시간 단위, 넘으면 일 단위로 연다",
   expect(getDefaultUnit(now - 3 * 24 * 3600000, now)).toBe(TimeUnit.DAY);
 });
 
-test("카드가 없는 번호의 기록이 PR 주소면 줄 이름을 'PR #N' 으로 적는다", () => {
-  const pullComment: TimelineEvent = {
-    ...event("2026-12-18T00:00:00Z", "#7"),
-    url: "https://github.com/o/r/pull/7#issuecomment-1",
-  };
-  const issueComment: TimelineEvent = {
-    ...event("2026-12-18T00:00:00Z", "#8"),
-    url: "https://github.com/o/r/issues/8#issuecomment-2",
-  };
+test("카드가 없는 번호의 줄에 PR 의 기록이 하나라도 있으면 줄 이름을 'PR #N' 으로 적는다", () => {
+  const issueEvent = event("2026-12-18T00:00:00Z", "#7");
+  const pullEvent: TimelineEvent = { ...issueEvent, isPullRequest: true };
 
-  expect(getLaneName({ key: "#7", card: null, events: [pullComment] })).toBe("PR #7");
-  expect(getLaneName({ key: "#8", card: null, events: [issueComment] })).toBe("#8");
-  expect(getLaneName({ key: "엔진", card: null, events: [issueComment] })).toBe("엔진");
+  expect(getLaneName({ key: "#7", card: null, events: [issueEvent, pullEvent] })).toBe("PR #7");
+  expect(getLaneName({ key: "#7", card: null, events: [issueEvent] })).toBe("#7");
+  expect(getLaneName({ key: "엔진", card: null, events: [issueEvent] })).toBe("엔진");
 });
 
-// 줄 이름은 timeline-events.ts 가 적는 글에 기대므로, 손으로 지은 기록이 아니라 그 파일이 만든 기록으로 본다
-test("PR 에서 실패한 실행만 있는 줄도 'PR #N' 으로 적고, 이슈에서 실패한 실행은 번호만 적는다", () => {
-  function failedRun(file: string, title: string): WorkflowRun {
-    return {
-      id: 1,
-      name: "",
-      path: `.github/workflows/${file}`,
-      display_title: title,
-      status: "completed",
-      conclusion: "failure",
-      run_started_at: "2026-12-18T00:00:00Z",
-      updated_at: "2026-12-18T00:05:00Z",
-      html_url: "https://github.com/o/r/actions/runs/1",
-    };
-  }
-  const runs = [
-    failedRun("claude-work.yml", "claude-work code issue #5"),
-    failedRun("claude-test.yml", "claude-test PR #10"),
-  ];
+// 줄 이름은 timeline-events.ts 가 기록에 실은 PR 표시로 정하므로, 그 파일이 만든 기록으로도 본다
+test("실패한 실행, 라벨, 코멘트 가운데 하나만 남은 PR 의 줄도 'PR #N' 으로 적는다", () => {
+  const failedRun: WorkflowRun = {
+    id: 1,
+    name: "",
+    path: ".github/workflows/claude-test.yml",
+    display_title: "claude-test PR #10",
+    status: "completed",
+    conclusion: "failure",
+    run_started_at: "2026-12-18T00:00:00Z",
+    updated_at: "2026-12-18T00:01:00Z",
+    html_url: "https://github.com/o/r/actions/runs/1",
+  };
+  // GitHub 은 PR 인 이슈에만 pull_request 를 싣는다
+  const pullRequestIssue = { number: 11, pull_request: {} };
+  const labeled = { event: "labeled", created_at: "2026-12-18T00:02:00Z" };
+  const comment: Comment = {
+    id: 1,
+    body: "",
+    created_at: "2026-12-18T00:04:00Z",
+    updated_at: "",
+    html_url: "https://github.com/o/r/pull/12#issuecomment-1",
+    issue_url: "https://api.github.com/repos/o/r/issues/12",
+    author_association: "NONE",
+  };
   const events = makeRepositoryTimelineEvents({
-    board: { issues: [], pullRequests: [], runs, repliedIssueNumbers: [] },
-    labelEvents: [],
-    comments: [],
+    board: { issues: [], pullRequests: [], runs: [failedRun], repliedIssueNumbers: [] },
+    labelEvents: [
+      { ...labeled, label: { name: "claude-testing" }, issue: pullRequestIssue },
+      { ...labeled, label: { name: "claude" }, issue: { number: 5 } },
+    ],
+    comments: [comment],
     branchCommits: [],
   });
 
-  expect(makeTimelineLanes(events, []).map(getLaneName)).toEqual(["#5", "PR #10"]);
+  expect(makeTimelineLanes(events, []).map(getLaneName)).toEqual([
+    "PR #10",
+    "PR #11",
+    "#5",
+    "PR #12",
+  ]);
 });
 
 test("가까운 기록은 한 묶음이 되고, 묶음의 첫 기록에서 간격만큼 떨어지면 새 묶음이 된다", () => {

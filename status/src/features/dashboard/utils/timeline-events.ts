@@ -22,9 +22,9 @@ export function makeIssueTimelineEvents(detail: IssueDetail): TimelineEvent[] {
   const prNumbers = getPullRequestNumbers(detail.pullRequest);
   const testRuns = getIssueTestRuns(detail.runs, issueNumber, prNumbers);
 
-  const events = makeLabelEvents(detail.issueEvents, issueNumber);
+  const events = makeLabelEvents(detail.issueEvents, issueNumber, false);
   for (const prNumber of prNumbers) {
-    events.push(...makeLabelEvents(detail.pullRequestEvents, prNumber));
+    events.push(...makeLabelEvents(detail.pullRequestEvents, prNumber, true));
   }
   for (const comment of [...detail.comments, ...detail.pullRequestComments]) {
     events.push(makeCommentEvent(comment));
@@ -46,7 +46,9 @@ export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEv
 
   const events: TimelineEvent[] = [];
   for (const record of source.labelEvents) {
-    events.push(...makeLabelEvents([record], record.issue.number));
+    // GitHub 은 PR 인 이슈에만 pull_request 를 싣는다
+    const isPullRequest = "pull_request" in record.issue;
+    events.push(...makeLabelEvents([record], record.issue.number, isPullRequest));
   }
   for (const comment of source.comments) {
     events.push(makeCommentEvent(comment));
@@ -97,7 +99,11 @@ const MEANING_BY_LABEL: Record<string, LabelMeaning> = {
 };
 
 // 라벨을 붙인 기록만 사건으로 바꾼다. 위의 표에 없는 라벨은 뺀다.
-function makeLabelEvents(records: IssueEvent[], number: number): TimelineEvent[] {
+function makeLabelEvents(
+  records: IssueEvent[],
+  number: number,
+  isPullRequest: boolean,
+): TimelineEvent[] {
   const events: TimelineEvent[] = [];
   for (const record of records) {
     if (record.event !== "labeled" || !("label" in record)) {
@@ -110,6 +116,7 @@ function makeLabelEvents(records: IssueEvent[], number: number): TimelineEvent[]
     events.push({
       time: record.created_at,
       numberText: `#${number}`,
+      isPullRequest,
       actor: meaning.actor,
       text: meaning.text,
       url: `https://github.com/${REPOSITORY}/issues/${number}`,
@@ -141,6 +148,9 @@ const ACTOR_BY_COMMENT_START: [string, Actor][] = [
   ["## 🚦", Actor.ENGINE],
 ];
 
+// PR 에 달린 코멘트의 주소. 맞는 예: https://github.com/o/r/pull/7#issuecomment-1
+const PULL_URL = /\/pull\/\d+/;
+
 function makeCommentEvent(comment: Comment): TimelineEvent {
   // 예: 「https://api.github.com/repos/…/issues/31」 → 「31」
   const number = comment.issue_url.slice(comment.issue_url.lastIndexOf("/") + 1);
@@ -148,6 +158,7 @@ function makeCommentEvent(comment: Comment): TimelineEvent {
   return {
     time: comment.created_at,
     numberText: `#${number}`,
+    isPullRequest: PULL_URL.test(comment.html_url),
     actor: getCommentActor(comment.body),
     text: title.slice(0, COMMENT_TEXT_MAX_LENGTH),
     url: comment.html_url,
@@ -173,6 +184,7 @@ function makeCommitEvent(
   return {
     time: commit.commit.committer.date,
     numberText: `#${issueNumber}`,
+    isPullRequest: false,
     actor: isTesterCommit(commit, testRuns) ? Actor.TESTER : Actor.WORKER,
     text: `커밋: ${getFirstLine(commit.commit.message)}`,
     url: commit.html_url,
@@ -186,14 +198,23 @@ function makeFailedRunEvent(run: WorkflowRun): TimelineEvent {
   // 예: 「이슈 #5」, 「PR #10」
   const target = findRunTarget(run);
   let numberText = "";
+  let isPullRequest = false;
   let text = `실행 실패: ${run.display_title}`;
   if (role !== null && target !== null) {
     numberText = target.slice(target.indexOf("#"));
-    // PR 에서 돈 실행은 글에 PR 을 남긴다. 병합됐거나 닫힌 PR 은 줄 이름이 번호뿐이라 이슈로 읽힌다
-    const prText = target.startsWith("PR") ? ` (${target})` : "";
+    isPullRequest = target.startsWith("PR");
+    // PR 에서 돈 실행은 글에도 PR 을 남긴다. 이슈의 줄에 섞여 보일 때 이슈에서 돈 실행과 가려 읽는다
+    const prText = isPullRequest ? ` (${target})` : "";
     text = `실행 실패: ${MODULE_TEXT[role]}${prText}`;
   }
-  return { time: run.updated_at, numberText, actor: Actor.ENGINE, text, url: run.html_url };
+  return {
+    time: run.updated_at,
+    numberText,
+    isPullRequest,
+    actor: Actor.ENGINE,
+    text,
+    url: run.html_url,
+  };
 }
 
 function getFirstLine(text: string): string {

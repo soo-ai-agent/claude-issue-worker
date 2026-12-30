@@ -24,7 +24,16 @@ const LANE: TimelineLane = {
     pullRequest: null,
     state: { progress: Progress.WAITING, stage: Stage.QUEUE },
   },
-  events: [{ time: TIME, numberText: "#5", actor: Actor.PERSON, text: "이슈를 맡김", url: "" }],
+  events: [
+    {
+      time: TIME,
+      numberText: "#5",
+      isPullRequest: false,
+      actor: Actor.PERSON,
+      text: "이슈를 맡김",
+      url: "",
+    },
+  ],
 };
 
 // 주소 하나에서 이슈 #5 의 줄을 그린다
