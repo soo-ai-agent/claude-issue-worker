@@ -1,4 +1,6 @@
 // 오른쪽 칸. Claude 가 쓴 초안의 제목과 본문을 고친다. 이슈로 맡기는 일은 바닥 줄이 한다
+import { useRef } from "react";
+
 import { Button } from "@/components/ui/button";
 import formStyles from "@/components/ui/form.module.css";
 import { MarkdownEditor, MarkdownView } from "@/components/ui/markdown";
@@ -49,6 +51,7 @@ export function DraftEditor({
   isBusy,
   onRemoveSavedDraft,
 }: DraftEditorProps) {
+  const bodyFieldRef = useRef<HTMLDivElement>(null);
   const checklistCount = readChecklist(body).length;
   const isReady = title.trim() !== "" && checklistCount > 0;
   const isEmpty = title === "" && body === "";
@@ -65,6 +68,12 @@ export function DraftEditor({
   function changeBody(newBody: string) {
     onChangeBody(newBody);
     onChangeBodyMode(BodyMode.EDIT);
+  }
+
+  function insertTemplate() {
+    changeBody(BODY_TEMPLATE);
+    // 누른 버튼이 사라지므로 초점을 본문 편집 칸으로 옮긴다. 본문이 비면 늘 편집 칸이 떠 있다
+    bodyFieldRef.current?.querySelector("textarea")?.focus();
   }
 
   return (
@@ -86,11 +95,11 @@ export function DraftEditor({
             onChange={(event) => onChangeTitle(event.target.value)}
           />
         </label>
-        <div className={`${formStyles.field} ${styles.bodyField}`}>
+        <div ref={bodyFieldRef} className={`${formStyles.field} ${styles.bodyField}`}>
           <div className={styles.bodyHead}>
             <span id="draft-body-label">본문</span>
             {!hasBody && !isBusy && (
-              <Button className={styles.template} onClick={() => changeBody(BODY_TEMPLATE)}>
+              <Button className={styles.template} onClick={insertTemplate}>
                 양식 넣기
               </Button>
             )}
