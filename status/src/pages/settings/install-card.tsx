@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import noticeStyles from "@/components/query/query-notice.module.css";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Section } from "@/components/ui/section";
@@ -21,6 +22,7 @@ import {
   WorkflowState,
 } from "@/features/settings/utils/install-workflows";
 import { getMissingLabels } from "@/features/tests/utils/tester-settings";
+import { isNotFound } from "@/lib/error-message";
 import { settingsFileOptions } from "@/lib/github/settings";
 import { installCheckOptions } from "@/lib/github/setup";
 import { StatusTone } from "@/types/shared";
@@ -133,7 +135,7 @@ export function InstallCard() {
           {restart.isSuccess && "자동화를 한 번 돌렸어요."}
         </span>
       </div>
-      {restart.isError && <QueryErrorNotice error={restart.error} />}
+      {restart.isError && <RestartFailure error={restart.error} />}
       {isConfirmOpen && (
         <ConfirmDialog
           title="자동화를 지금 한 번 돌릴까요?"
@@ -149,6 +151,20 @@ export function InstallCard() {
       )}
     </Section>
   );
+}
+
+// 자동화를 돌리는 파일이 없어서 실패했으면(404) 토큰이 아니라 위의 「없음」 줄을 가리킨다.
+// 점검한 뒤에 파일이 지워졌을 때 온다. 실패하면 점검을 다시 읽으므로 그 줄은 이미 「없음」이다
+function RestartFailure({ error }: { error: Error }) {
+  if (isNotFound(error)) {
+    return (
+      <p className={noticeStyles.error} role="alert">
+        자동화를 돌리는 파일을 찾지 못했어요. 위에서 「없음」으로 나온 줄의 「넣을 파일 보기」로
+        넣어 주세요.
+      </p>
+    );
+  }
+  return <QueryErrorNotice error={error} />;
 }
 
 interface SummaryBadgeProps {
