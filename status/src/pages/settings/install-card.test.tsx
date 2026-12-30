@@ -33,14 +33,13 @@ function renderHtml(install: Partial<InstallCheck>, values?: Record<string, stri
   if (values !== undefined) {
     client.setQueryData(settingsFileOptions().queryKey, { text: "", values });
   }
-  const html = renderToString(
+  return renderToString(
     <QueryClientProvider client={client}>
       <MemoryRouter>
         <InstallCard />
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  return html.replace(/<!--.*?-->/g, "");
 }
 
 describe("InstallCard", () => {
