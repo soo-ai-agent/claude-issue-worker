@@ -14,6 +14,7 @@ import { LogSummaryCard } from "@/features/logs/components/log-viewer/log-summar
 import { RunLog } from "@/features/logs/components/log-viewer/run-log";
 import styles from "@/features/logs/components/logs.module.css";
 import { parseRunKey } from "@/features/logs/utils/logs";
+import { makeNextSearch } from "@/features/logs/utils/next-search";
 import { getRoleName } from "@/features/logs/utils/role-name";
 import { logFilesOptions } from "@/lib/github/logs";
 
@@ -41,21 +42,39 @@ export function LogViewerRoute() {
     return <NoLog />;
   }
 
+  // 로그 목록에서 왔으면 그때 거른 조건으로 돌아간다. 다른 곳에서 왔으면 이 역할의 목록으로 간다.
+  // 목록은 조건을 state 로 실어 보내는데, 탭을 바꾼 뒤에는 state 가 없어 주소의 back 에서 읽는다
+  const stateSearch: unknown = location.state?.listSearch;
+  const listSearch = typeof stateSearch === "string" ? stateSearch : searchParams.get("back");
+  // 주소에서 읽은 값이 로그 목록 밖의 주소가 되지 않게, 조건으로 읽어 다시 적는다. 예: target=issue%2317
+  const backParams = new URLSearchParams(listSearch ?? { role: file.role });
+
+  // 탭 링크는 state 를 싣지 못한다. 돌아갈 목록의 조건을 주소에 적어 탭을 바꿔도 남게 한다
+  const tabParams = new URLSearchParams(searchParams);
+  if (listSearch !== null) {
+    tabParams.set("back", listSearch);
+  }
   // Claude 와 주고받은 기록(.jsonl)이 있을 때만 그 탭을 보인다
   const isClaudeView = file.hasJsonl && searchParams.get("view") === "claude";
-  const tabs: SubMenuItem[] = [{ to: "?", label: "실행 로그", isActive: () => !isClaudeView }];
+  const tabs: SubMenuItem[] = [
+    {
+      to: makeNextSearch(tabParams, "view", null),
+      label: "실행 로그",
+      isActive: () => !isClaudeView,
+    },
+  ];
   if (file.hasJsonl) {
-    tabs.push({ to: "?view=claude", label: "Claude 대화", isActive: () => isClaudeView });
+    tabs.push({
+      to: makeNextSearch(tabParams, "view", "claude"),
+      label: "Claude 대화",
+      isActive: () => isClaudeView,
+    });
   }
-
-  // 로그 목록에서 왔으면 그때 거른 조건으로 돌아간다. 다른 곳에서 왔으면 이 역할의 목록으로 간다
-  const listSearch: unknown = location.state?.listSearch;
-  const backSearch = typeof listSearch === "string" ? listSearch : `?role=${file.role}`;
 
   return (
     <section>
       <div className={styles.titleRow}>
-        <BackLink to={`${LOGS_PATH}${backSearch}`} />
+        <BackLink to={`${LOGS_PATH}?${backParams.toString()}`} />
         <h2>{getRoleName(file.role)} 로그</h2>
         <span className="data-muted">실행 {file.runId}</span>
       </div>
