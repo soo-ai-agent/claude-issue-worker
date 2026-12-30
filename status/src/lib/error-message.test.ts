@@ -28,6 +28,20 @@ test("토큰 탓일 수 있는 실패는 까닭마다 다른 문장과 다음에
   );
 });
 
+test("요청 한도에 닿으면 풀리는 시각을 알리고, 시각을 모르면 길게 걸릴 수 있다고 알린다", () => {
+  // 오늘 안의 시각은 날짜 없이 시각만 적는다
+  const resetTime = new Date();
+  resetTime.setHours(23, 5, 0, 0);
+  const reason = "API rate limit exceeded";
+  const error = new ApiError(403, "GET", "/issues", reason, resetTime.toISOString());
+  expect(getErrorMessage(error)).toBe(
+    "GitHub 요청 한도에 닿았어요. 23:05 에 풀려요. 그 뒤에 다시 해 주세요.",
+  );
+  expect(getErrorMessage(new ApiError(429, "GET", "/issues"))).toBe(
+    "GitHub 요청 한도에 닿았어요. 잠시 뒤 다시 해 주세요. 길게는 한 시간 걸려요.",
+  );
+});
+
 test("없는 대상(404)과 권한 없음(403, 404)을 가려낸다", () => {
   expect(isNotFound(new ApiError(404, "GET", "/contents/a"))).toBe(true);
   expect(isNotFound(new ApiError(403, "GET", "/contents/a"))).toBe(false);

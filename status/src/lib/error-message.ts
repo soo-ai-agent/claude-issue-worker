@@ -1,5 +1,6 @@
 // GitHub 요청이 왜 실패했는지 가려내고, 화면에 보일 문장으로 바꾼다
 import { ApiError, InputError } from "@/lib/api-error";
+import { getShortTimeText } from "@/utils/time";
 
 // 요청은 닿았지만 값이나 상태가 맞지 않아 GitHub 이 받지 않은 것
 const REFUSAL_STATUSES = [405, 409, 422];
@@ -53,7 +54,7 @@ export function getErrorMessage(error: Error): string {
     return "토큰이 끝났거나 맞지 않아요. 새 토큰을 넣어 주세요.";
   }
   if (isRateLimit(error)) {
-    return "GitHub 요청 한도에 닿았어요. 몇 분 뒤 다시 열어 주세요.";
+    return getRateLimitMessage(error.resetAt);
   }
   if (isNotFound(error)) {
     return "찾지 못했어요 (404). 지워졌거나 토큰이 이 저장소를 볼 수 없어요.";
@@ -65,4 +66,11 @@ export function getErrorMessage(error: Error): string {
     return `GitHub 이 거절했어요 (${error.status}): ${error.reason || "이유를 받지 못했어요"}`;
   }
   return `GitHub 이 요청을 처리하지 못했어요 (${error.status}). 잠시 뒤 다시 해 주세요.`;
+}
+
+function getRateLimitMessage(resetAt: string | null): string {
+  if (resetAt === null) {
+    return "GitHub 요청 한도에 닿았어요. 잠시 뒤 다시 해 주세요. 길게는 한 시간 걸려요.";
+  }
+  return `GitHub 요청 한도에 닿았어요. ${getShortTimeText(resetAt)} 에 풀려요. 그 뒤에 다시 해 주세요.`;
 }

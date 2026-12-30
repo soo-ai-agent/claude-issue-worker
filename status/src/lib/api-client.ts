@@ -35,6 +35,29 @@ async function readReason(response: Response): Promise<string> {
   return body.message ?? "";
 }
 
+const SECOND_MS = 1000;
+
+// 1970년부터 센 밀리초를 GitHub 이 주는 시각과 같은 글로 바꾼다. 수가 아니면 null. 예: 2026-12-30T05:00:00.000Z
+function makeTime(ms: number): string | null {
+  const time = new Date(ms);
+  return Number.isNaN(time.getTime()) ? null : time.toISOString();
+}
+
+// 요청 한도가 풀리는 시각. 한도에 닿은 응답이 아니거나 GitHub 이 알려 주지 않았으면 null
+function readResetTime(headers: Headers): string | null {
+  // 한 시간 한도를 다 썼을 때만 x-ratelimit-reset 이 풀리는 시각이다. 1970년부터 센 초로 온다. 예: 1798606800
+  const resetSeconds = headers.get("x-ratelimit-reset");
+  if (headers.get("x-ratelimit-remaining") === "0" && resetSeconds !== null) {
+    return makeTime(Number(resetSeconds) * SECOND_MS);
+  }
+  // 짧은 동안 너무 많이 보내 막혔으면 기다릴 초를 알려 준다. 예: 60
+  const waitSeconds = headers.get("retry-after");
+  if (waitSeconds !== null) {
+    return makeTime(Date.now() + Number(waitSeconds) * SECOND_MS);
+  }
+  return null;
+}
+
 async function send(method: string, path: string, options: SendOptions): Promise<Response> {
   const headers: Record<string, string> = {
     Authorization: `Bearer ${loadToken()}`,
@@ -56,7 +79,9 @@ async function send(method: string, path: string, options: SendOptions): Promise
     throw new ApiError(0, method, path);
   }
   if (!response.ok) {
-    throw new ApiError(response.status, method, path, await readReason(response));
+    const reason = await readReason(response);
+    const resetAt = readResetTime(response.headers);
+    throw new ApiError(response.status, method, path, reason, resetAt);
   }
   return response;
 }
