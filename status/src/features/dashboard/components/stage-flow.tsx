@@ -31,6 +31,8 @@ const STAGE_BY_CAUSE: Partial<Record<PersonCause, Stage>> = {
   [PersonCause.REVIEW_UNKNOWN]: Stage.REVIEW,
   [PersonCause.CI_ROUNDS]: Stage.CI,
   [PersonCause.MERGE_FAILED]: Stage.MERGE,
+  // 사람이 답하면 착수는 어디서 멈췄든 일꾼을 다시 띄운다
+  [PersonCause.REPLIED]: Stage.WORK,
 };
 
 // 단계를 누르면 이 이슈에서 그 단계의 결과를 보여 주는 탭이 열린다
@@ -54,8 +56,7 @@ interface StageFlowProps {
 
 export function StageFlow({ state, cause, issueNumber }: StageFlowProps) {
   const currentStage = findCurrentStage(state, cause);
-  // 병합만 남은 이슈도 사람 차례라 멈춘 이슈와 같은 글과 색으로 알린다
-  const progress = isPersonTurn(state) ? Progress.NEEDS_PERSON : state.progress;
+  const progress = findShownProgress(state, cause);
   return (
     <nav className={`${stepStyles.band} ${styles.flow}`} aria-label="진행 상황">
       <ol className={stepStyles.steps}>
@@ -81,6 +82,15 @@ export function StageFlow({ state, cause, issueNumber }: StageFlowProps) {
       </ol>
     </nav>
   );
+}
+
+function findShownProgress(state: StageState, cause: PersonCause | undefined): Progress {
+  // 답을 남긴 뒤에는 일꾼이 다시 시작하기를 기다리는 중이라 「내가 할 일」이라고 적지 않는다
+  if (cause === PersonCause.REPLIED) {
+    return Progress.WAITING;
+  }
+  // 병합만 남은 이슈도 사람 차례라 멈춘 이슈와 같은 글과 색으로 알린다
+  return isPersonTurn(state) ? Progress.NEEDS_PERSON : state.progress;
 }
 
 // 사람을 기다리며 멈춘 이슈는 멈춘 단계가 지금 단계다. 어디서 멈췄는지 모르면 띠에 없는 「사람 확인 필요」 그대로라

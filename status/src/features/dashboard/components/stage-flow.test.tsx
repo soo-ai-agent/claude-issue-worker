@@ -37,8 +37,10 @@ test("사람을 기다리며 멈춘 이슈는 멈춘 단계를 지금 단계로 
   expect(readCurrentStep(makeStoppedState(PersonCause.NOT_STARTED))).toContain("시작 전");
   // 멈춤 라벨만으로는 어느 단계에서 멈췄는지 알 수 없어 아무 단계도 표시하지 않는다
   expect(readCurrentStep(halted)).toBeNull();
-  // 답을 남긴 뒤에는 일꾼을 기다리는 중이라 「내가 할 일」이라고 적지 않는다
-  expect(readCurrentStep(halted, PersonCause.REPLIED)).toBeNull();
+  // 답을 남긴 뒤에는 일꾼이 다시 시작하기를 기다리는 중이라 「내가 할 일」이라고 적지 않는다
+  const repliedStep = readCurrentStep(halted, PersonCause.REPLIED);
+  expect(repliedStep).toContain("작업");
+  expect(repliedStep).toContain("기다리는 중");
 });
 
 test("지금 칸에는 지금 상태를 적는다. 병합만 남은 이슈는 「내가 할 일」이다", () => {
