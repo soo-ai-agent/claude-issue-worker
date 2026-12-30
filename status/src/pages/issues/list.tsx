@@ -7,12 +7,12 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { DueDate } from "@/components/ui/due-date";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { NEW_ISSUE_PATH, getIssuePath } from "@/config/paths";
+import { CloseIssueDialog } from "@/features/dashboard/components/close-issue-dialog";
 import styles from "@/features/dashboard/components/issue-list/issue-list.module.css";
 import { LoosePullRequests } from "@/features/dashboard/components/issue-list/loose-pull-requests";
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
@@ -180,31 +180,4 @@ function FirstActionLink({ guide, issueNumber }: { guide: PersonGuide; issueNumb
     return <Link to={getIssuePath(issueNumber, "overview")}>할 일 보기</Link>;
   }
   return <Link to={path}>{PERSON_ACTION_TEXT[action]}</Link>;
-}
-
-interface CloseIssueDialogProps {
-  issue: Issue;
-  isPending: boolean;
-  onConfirm: () => void;
-  onClose: () => void;
-}
-
-function CloseIssueDialog({ issue, isPending, onConfirm, onClose }: CloseIssueDialogProps) {
-  return (
-    <ConfirmDialog
-      title="이슈를 닫을까요?"
-      confirmLabel="이슈 닫기"
-      isPending={isPending}
-      onConfirm={onConfirm}
-      onClose={onClose}
-    >
-      <p>
-        #{issue.number} {issue.title}
-      </p>
-      <p>
-        닫으면 자동화가 이 이슈에 새 작업을 시작하지 않고, 열린 PR 은 바로 닫고 브랜치를 지워요.
-        일꾼이 작업 중이면 끝난 뒤에 닫아요. GitHub 에서 다시 열 수 있어요.
-      </p>
-    </ConfirmDialog>
-  );
 }
