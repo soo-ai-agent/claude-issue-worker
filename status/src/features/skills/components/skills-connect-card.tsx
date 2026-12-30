@@ -75,16 +75,7 @@ export function SkillsConnectCard({ values, save }: SkillsConnectCardProps) {
       return getUnsavedHint(isOff, isReadable, entriesQuery.data?.length === 0);
     }
     if (save.isSuccess) {
-      const savedText = "설정 파일(.github/claude.yml)에 저장했어요. 다음 실행부터 적용돼요.";
-      if (saved.repo === "") {
-        return savedText;
-      }
-      return (
-        <>
-          {savedText} 늘 읽게 하려면 <Link to={ROLE_SKILLS_PATH}>설정 › 스킬</Link>에서 역할에
-          실어요.
-        </>
-      );
+      return "설정 파일(.github/claude.yml)에 저장했어요. 다음 실행부터 적용돼요.";
     }
     return saved.repo === "" ? null : "바뀐 것이 없어요.";
   }
