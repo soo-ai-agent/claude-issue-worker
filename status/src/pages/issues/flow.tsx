@@ -64,12 +64,13 @@ interface FlowColumnProps {
 function FlowColumn({ stage, cards, personGuides }: FlowColumnProps) {
   // 닫힌 이슈는 많아서 최근 것만 보여 준다
   const shownCards = stage === Stage.CLOSED ? cards.slice(0, RECENT_CLOSED_COUNT) : cards;
+  // 「사람 확인 필요」는 할 일까지 적어 주는 「내가 할 일」로 보낸다.
+  // 그 목록은 병합 대기도 담아 이 칸의 수보다 많을 수 있다
+  const listPath = stage === Stage.PERSON ? ISSUES_PERSON_PATH : getFlowStagePath(stage);
   return (
     <section className={styles.column} aria-label={`${STAGE_TEXT[stage]} ${cards.length}개`}>
       <h3>
-        <Link to={stage === Stage.PERSON ? ISSUES_PERSON_PATH : getFlowStagePath(stage)}>
-          {STAGE_TEXT[stage]}
-        </Link>{" "}
+        <Link to={listPath}>{STAGE_TEXT[stage]}</Link>{" "}
         <span className={styles.count}>{cards.length}</span>
       </h3>
       {cards.length === 0 && <p className={styles.none}>없음</p>}
