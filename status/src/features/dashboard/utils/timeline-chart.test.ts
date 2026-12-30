@@ -7,6 +7,7 @@ import {
   groupNearEvents,
   makeTimelineLanes,
 } from "./timeline-chart";
+import { makeRepositoryTimelineEvents } from "./timeline-events";
 import {
   Stage,
   type IssueCard,
@@ -15,7 +16,7 @@ import {
   TimeUnit,
   Actor,
 } from "@/features/dashboard/types";
-import type { Issue, PullRequest } from "@/types/github";
+import type { Issue, PullRequest, WorkflowRun } from "@/types/github";
 
 function event(at: string, numberText: string): TimelineEvent {
   return { time: at, numberText, actor: Actor.WORKER, text: "", url: "" };
@@ -91,6 +92,35 @@ test("카드가 없는 번호의 기록이 PR 주소면 줄 이름을 'PR #N' �
   expect(getLaneName({ key: "#7", card: null, events: [pullComment] })).toBe("PR #7");
   expect(getLaneName({ key: "#8", card: null, events: [issueComment] })).toBe("#8");
   expect(getLaneName({ key: "엔진", card: null, events: [issueComment] })).toBe("엔진");
+});
+
+// 줄 이름은 timeline-events.ts 가 적는 글에 기대므로, 손으로 지은 기록이 아니라 그 파일이 만든 기록으로 본다
+test("PR 에서 실패한 실행만 있는 줄도 'PR #N' 으로 적고, 이슈에서 실패한 실행은 번호만 적는다", () => {
+  function failedRun(file: string, title: string): WorkflowRun {
+    return {
+      id: 1,
+      name: "",
+      path: `.github/workflows/${file}`,
+      display_title: title,
+      status: "completed",
+      conclusion: "failure",
+      run_started_at: "2026-12-18T00:00:00Z",
+      updated_at: "2026-12-18T00:05:00Z",
+      html_url: "https://github.com/o/r/actions/runs/1",
+    };
+  }
+  const runs = [
+    failedRun("claude-work.yml", "claude-work code issue #5"),
+    failedRun("claude-test.yml", "claude-test PR #10"),
+  ];
+  const events = makeRepositoryTimelineEvents({
+    board: { issues: [], pullRequests: [], runs, repliedIssueNumbers: [] },
+    labelEvents: [],
+    comments: [],
+    branchCommits: [],
+  });
+
+  expect(makeTimelineLanes(events, []).map(getLaneName)).toEqual(["#5", "PR #10"]);
 });
 
 test("가까운 기록은 한 묶음이 되고, 묶음의 첫 기록에서 간격만큼 떨어지면 새 묶음이 된다", () => {
