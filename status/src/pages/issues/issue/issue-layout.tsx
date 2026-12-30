@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { LABEL_INFOS } from "@/config/engine";
 import { getIssueLogsPath, getIssuePath, ISSUES_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
@@ -163,9 +164,7 @@ function IssueFacts({
         <dd>
           {issue.labels.length === 0 && <NoValue />}
           {issue.labels.map((label) => (
-            <span key={label.name} className={styles.label}>
-              {label.name}
-            </span>
+            <LabelChip key={label.name} name={label.name} />
           ))}
         </dd>
         <dt>커밋</dt>
@@ -188,5 +187,19 @@ function IssueFacts({
         </dd>
       </dl>
     </aside>
+  );
+}
+
+// 엔진이 붙이는 라벨은 이름만 봐서는 뜻을 알기 어려워 뜻을 함께 단다. 사람이 붙인 라벨은 이름만 보인다
+function LabelChip({ name }: { name: string }) {
+  const info = LABEL_INFOS.find((item) => item.label === name);
+  if (info === undefined) {
+    return <span className={styles.label}>{name}</span>;
+  }
+  return (
+    <span className={styles.label} title={info.meaning}>
+      {name}
+      <span className="sr-only"> {info.meaning}</span>
+    </span>
   );
 }
