@@ -1,6 +1,6 @@
-// 이슈의 「PR」 탭. 연결된 PR 과 병합 버튼, 영향 범위, CI 검사, 병합 관문의 결과를 보여 준다
+// 이슈의 「PR」 탭. 연결된 PR 과 병합 버튼, 병합 관문의 결과, 영향 범위, CI 검사를 보여 준다
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -8,6 +8,7 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { getIssuePath } from "@/config/paths";
 import { checksOptions } from "@/features/dashboard/api/pull-request";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
@@ -76,13 +77,7 @@ export function IssuePullRequestRoute() {
   return (
     <>
       <LinkedPullRequest detail={detail} pullRequest={pullRequest} phase={phase} />
-      <ImpactSection pr={pullRequest.number} headSha={headSha} isOpen={phase === "open"} />
-      <Section card={false} divided title="CI" description="PR 에서 돌린 자동 검사예요.">
-        <div className={styles.stack}>
-          <CheckTable sha={headSha} />
-          <CommentList comments={ciFixes} compactEmpty emptyTitle={text.noCiFix.title} />
-        </div>
-      </Section>
+      {/* 병합을 사람에게 넘긴 까닭이 여기 적혀 있어 병합 버튼 바로 아래에 둔다 */}
       <Section
         card={false}
         divided
@@ -95,6 +90,13 @@ export function IssuePullRequestRoute() {
           emptyTitle={text.noGate.title}
           emptyDescription={text.noGate.description}
         />
+      </Section>
+      <ImpactSection pr={pullRequest.number} headSha={headSha} isOpen={phase === "open"} />
+      <Section card={false} divided title="CI" description="PR 에서 돌린 자동 검사예요.">
+        <div className={styles.stack}>
+          <CheckTable sha={headSha} />
+          <CommentList comments={ciFixes} compactEmpty emptyTitle={text.noCiFix.title} />
+        </div>
       </Section>
     </>
   );
@@ -153,6 +155,7 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
         </span>
         {phase === "open" && (
           <div className={styles.action}>
+            <Link to={getIssuePath(detail.issue.number, "commits")}>바뀐 코드 보기</Link>
             <MergeButton pullRequest={pullRequest} isUnreviewed={unreviewedSha !== null} />
           </div>
         )}
