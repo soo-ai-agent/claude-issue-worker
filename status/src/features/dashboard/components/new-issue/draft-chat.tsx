@@ -15,6 +15,7 @@ import {
   isStoppedDraftTurn,
 } from "@/features/dashboard/utils/draft-run";
 import {
+  RECOMMEND_REQUEST,
   addCurrentDraft,
   addIssueList,
   findLastDraft,
@@ -50,6 +51,8 @@ const NO_SAVED_DRAFT: SavedDraft = { message: "", title: "", body: "", runId: 0 
 interface DraftChatProps {
   threadId: string;
   isThreadInUrl: boolean;
+  // 쓰던 글이 없을 때 입력 칸에 넣어 둘 말. 없으면 빈 글
+  firstMessage: string;
   // 새 대화의 첫 말 뒤에 붙여 보낼 이슈 목록. 아직 읽지 못했으면 빈 글
   issueList: string;
   onStarted: () => void;
@@ -60,6 +63,7 @@ interface DraftChatProps {
 export function DraftChat({
   threadId,
   isThreadInUrl,
+  firstMessage,
   issueList,
   onStarted,
   onOpenThread,
@@ -86,7 +90,7 @@ export function DraftChat({
   const isSendingFirst = !isStarted && sending.isPending;
   // 저장해 둔 글은 화면을 열 때 한 번만 읽는다
   const [savedDraft] = useState(() => loadSavedDraft(draftKey));
-  const [message, setMessage] = useState(savedDraft.message);
+  const [message, setMessage] = useState(savedDraft.message || firstMessage);
   const [title, setTitle] = useState(savedDraft.title);
   const [body, setBody] = useState(savedDraft.body);
   const [bodyMode, setBodyMode] = useState(BodyMode.PREVIEW);
@@ -131,13 +135,16 @@ export function DraftChat({
   // 받은 초안 그대로이고 보낼 말도 없으면 지킬 내 글이 없다
   const hasOwnTitle = title !== (received?.draft.title ?? "");
   const hasOwnBody = body !== (received?.draft.body ?? "");
-  const hasOwnText = message !== "" || hasOwnTitle || hasOwnBody;
+  // 넣어 준 추천 요청 글 그대로는 내가 쓴 글이 아니다. 저장하면 다음 새 대화에 되살아난다
+  const ownMessage = message === RECOMMEND_REQUEST ? "" : message;
+  const hasOwnText = ownMessage !== "" || hasOwnTitle || hasOwnBody;
   useEffect(() => {
     if (isSavingStoppedRef.current || isSendingFirst) {
       return;
     }
-    saveDraft(draftKey, hasOwnText ? { message, title, body, runId: draftRunId } : null);
-  }, [draftKey, isSendingFirst, hasOwnText, message, title, body, draftRunId]);
+    const ownDraft = { message: ownMessage, title, body, runId: draftRunId };
+    saveDraft(draftKey, hasOwnText ? ownDraft : null);
+  }, [draftKey, isSendingFirst, hasOwnText, ownMessage, title, body, draftRunId]);
 
   // 기다리는 동안에는 방금 보낸 말의 실행이므로 따로 세지 않는다
   const unfinishedRun = isWaiting ? null : findUnfinishedDraftRun(runs, threadId);

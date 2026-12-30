@@ -224,6 +224,8 @@
 
 .empty p {
   margin: 0;
+  /* 가운데 맞춘 글이 꺾일 때 마지막 줄에 한두 낱말만 남지 않게 한다 */
+  text-wrap: balance;
 }
 
 .emptyTitle {
@@ -232,15 +234,10 @@
   font-weight: 600;
 }
 
-.examples {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+.recommend {
+  /* 이어 할 대화가 길어 넘쳐도 칩이 눌리지 않게 한다 */
+  flex-shrink: 0;
   margin-top: 12px;
-}
-
-.example {
   border-radius: 999px;
   font-size: 13px;
 }

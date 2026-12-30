@@ -25,6 +25,10 @@ const CURRENT_DRAFT_START = "\n\n<current-issue>";
 const ISSUE_LIST_START = "\n\n<repo-issues>";
 const RECENT_CLOSED_COUNT = 10;
 
+// 「새 이슈」의 추천 칩과 추천 주소가 입력 칸에 넣어 주는 말.
+// 엔진이 첫 말의 첫 줄을 대화 제목으로 쓰므로(workspace/thread.js) 한 줄로 둔다
+export const RECOMMEND_REQUEST = "다음에 무엇을 개발하면 좋을지 추천해 주세요.";
+
 // 가장 나중에 받은 초안
 export function findLastDraft(turns: Turn[]): ReceivedDraft | null {
   for (const turn of turns.toReversed()) {

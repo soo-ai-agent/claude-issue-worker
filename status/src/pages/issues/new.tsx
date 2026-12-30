@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/layouts/page-header";
 import { DraftChat } from "@/features/dashboard/components/new-issue/draft-chat";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { makeDraftThreadId, readDraftThreadId } from "@/features/dashboard/utils/draft-run";
-import { makeIssueList } from "@/features/dashboard/utils/issue-draft";
+import { RECOMMEND_REQUEST, makeIssueList } from "@/features/dashboard/utils/issue-draft";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 
@@ -18,6 +18,9 @@ export function NewIssueRoute() {
   const [newThreadId, setNewThreadId] = useState(() => makeDraftThreadId(Date.now()));
   const urlThreadId = readDraftThreadId(searchParams.get("thread"));
   const threadId = urlThreadId ?? newThreadId;
+  // 추천을 부탁하는 말을 입력 칸에 넣은 채로 여는 주소. 예: /issues/new?ask=recommend
+  // 주소로는 글을 받지 않고 정해 둔 이름만 받는다. 열기만 해서는 아무것도 보내지 않는다
+  const isAskingRecommend = searchParams.get("ask") === "recommend";
   // 새 대화의 첫 말에 붙여 보낼 이슈 목록. 「지금」 띠가 이미 읽는 것이라 요청이 늘지 않는다
   const boardQuery = useQuery(boardOptions());
   const personGuides = usePersonGuides();
@@ -50,6 +53,7 @@ export function NewIssueRoute() {
         key={threadId}
         threadId={threadId}
         isThreadInUrl={urlThreadId !== null}
+        firstMessage={isAskingRecommend ? RECOMMEND_REQUEST : ""}
         issueList={issueList}
         onStarted={saveThreadToUrl}
         onOpenThread={openThread}
