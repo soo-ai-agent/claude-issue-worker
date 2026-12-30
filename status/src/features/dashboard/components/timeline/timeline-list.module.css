@@ -355,13 +355,14 @@
   margin-bottom: var(--space-2);
 }
 
-.popoverList {
+/* 기록의 글 목록. 묶인 점의 창과 이슈의 타임라인 탭이 함께 쓴다 */
+.eventList {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.popoverItem {
+.eventItem {
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
@@ -370,24 +371,29 @@
   font-size: 13px;
 }
 
-.popoverItem .legendDot {
+.eventItem .legendDot {
   flex: none;
 }
 
-.popoverTime {
+.eventTime {
   flex: none;
   color: var(--data-2);
   font-variant-numeric: tabular-nums;
 }
 
-.popoverActor {
+.eventActor {
   flex: none;
   color: var(--ink);
   font-weight: 600;
 }
 
-.popoverText {
+.eventText {
   min-width: 0;
   color: var(--data);
   overflow-wrap: anywhere;
+}
+
+/* 표 아래에 날짜마다 적는 글 목록. 점을 가리킬 수 없는 터치 화면에서도 기록을 읽게 한다 */
+.days {
+  margin-top: var(--space-4);
 }

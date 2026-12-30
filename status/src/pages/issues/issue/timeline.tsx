@@ -1,9 +1,11 @@
-// 이슈의 「타임라인」 탭. 이 이슈에서 일어난 일을 시간 차례로 그린다
+// 이슈의 「타임라인」 탭. 이 이슈에서 일어난 일을 시간 차례로 표에 그리고, 아래에 날짜마다 글로 적는다
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
+import { TimelineEventList } from "@/features/dashboard/components/timeline/timeline-event-list";
 import { TimelineList } from "@/features/dashboard/components/timeline/timeline-list";
+import styles from "@/features/dashboard/components/timeline/timeline-list.module.css";
 import { getDetailStage } from "@/features/dashboard/utils/stage";
 import {
   groupEventsByDay,
@@ -30,9 +32,16 @@ export function IssueTimelineRoute() {
       divided
       hideTitle
       title="타임라인"
-      description="점을 가리키면 자세히, 숫자가 적힌 점을 누르면 목록이 나와요."
+      description="점을 가리키면 자세히, 숫자가 적힌 점을 누르면 목록이 나와요. 아래 목록에서 글로 읽을 수 있어요."
     >
       <TimelineList days={days} cards={[card]} />
+      <div className={styles.days}>
+        {days.map((day) => (
+          <Section key={day.day} card={false} headingLevel={4} title={day.day}>
+            <TimelineEventList events={day.events} />
+          </Section>
+        ))}
+      </div>
     </Section>
   );
 }

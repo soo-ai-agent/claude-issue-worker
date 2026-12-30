@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath } from "@/config/paths";
+import { TimelineEventList } from "@/features/dashboard/components/timeline/timeline-event-list";
 import styles from "@/features/dashboard/components/timeline/timeline-list.module.css";
 import { Progress, type TimelineEvent, type TimelineLane } from "@/features/dashboard/types";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
@@ -15,6 +16,7 @@ import {
   getLaneName,
   groupNearEvents,
 } from "@/features/dashboard/utils/timeline-chart";
+import { getEventKey } from "@/features/dashboard/utils/timeline-events";
 import { getClockText } from "@/utils/time";
 
 interface TimelineLaneRowProps {
@@ -63,10 +65,6 @@ export function TimelineLaneRow({ lane, axis, now, minMarkerGapMs }: TimelineLan
       </div>
     </div>
   );
-}
-
-function getEventKey(event: TimelineEvent): string {
-  return `${event.time} ${event.url} ${event.text}`;
 }
 
 // 이슈의 줄은 번호와 제목을 누르면 대시보드의 그 이슈 화면으로 간다
@@ -150,18 +148,7 @@ function EventGroupMarker({ events, left, laneName }: EventGroupMarkerProps) {
             닫기
           </Button>
         </div>
-        <ul className={styles.popoverList}>
-          {events.map((event) => (
-            <li key={getEventKey(event)}>
-              <a className={styles.popoverItem} href={event.url}>
-                <span className={styles.legendDot} data-actor={event.actor} aria-hidden="true" />
-                <span className={styles.popoverTime}>{getClockText(event.time)}</span>
-                <span className={styles.popoverActor}>{event.actor}</span>
-                <span className={styles.popoverText}>{event.text}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <TimelineEventList events={events} />
       </div>
     </>
   );

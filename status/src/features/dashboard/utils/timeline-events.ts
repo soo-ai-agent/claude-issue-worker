@@ -1,5 +1,5 @@
 // 「타임라인」 화면의 사건을 만든다. 라벨, 코멘트, 커밋, 실패한 실행이 저마다 사건 하나가 된다.
-// 읽는 차례: 이슈 하나의 사건 → 저장소 전체의 사건 → 날짜로 묶기 → 라벨, 코멘트, 커밋을 사건으로 바꾸기
+// 읽는 차례: 이슈 하나의 사건 → 저장소 전체의 사건 → 날짜로 묶기 → 사건의 key → 라벨, 코멘트, 커밋을 사건으로 바꾸기
 import { REPOSITORY } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
 import { Actor, type TimelineDay, type TimelineEvent } from "@/features/dashboard/types";
@@ -70,6 +70,11 @@ export function groupEventsByDay(events: TimelineEvent[]): TimelineDay[] {
   const newestFirst = events.toSorted((left, right) => right.time.localeCompare(left.time));
   const eventsByDay = Map.groupBy(newestFirst, (event) => getDayText(event.time));
   return [...eventsByDay].map(([day, dayEvents]) => ({ day, events: dayEvents }));
+}
+
+// 목록에서 사건마다 다른 key 로 쓴다
+export function getEventKey(event: TimelineEvent): string {
+  return `${event.time} ${event.url} ${event.text}`;
 }
 
 // ── 라벨 ────────────────────────────────────────────
