@@ -42,6 +42,16 @@ test("요청 한도에 닿으면 풀리는 시각을 알리고, 시각을 모르
   );
 });
 
+test("요청 한도가 해를 넘겨 풀리면 날짜와 시각을 다 적는다", () => {
+  const nextYear = new Date().getFullYear() + 1;
+  const resetTime = new Date(nextYear, 0, 1, 0, 5);
+  const reason = "API rate limit exceeded";
+  const error = new ApiError(403, "GET", "/issues", reason, resetTime.toISOString());
+  expect(getErrorMessage(error)).toBe(
+    `GitHub 요청 한도에 닿았어요. ${nextYear}년 1월 1일 00:05 에 풀려요. 그 뒤에 다시 해 주세요.`,
+  );
+});
+
 test("없는 대상(404)과 권한 없음(403, 404)을 가려낸다", () => {
   expect(isNotFound(new ApiError(404, "GET", "/contents/a"))).toBe(true);
   expect(isNotFound(new ApiError(403, "GET", "/contents/a"))).toBe(false);
