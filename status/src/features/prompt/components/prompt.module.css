@@ -116,9 +116,10 @@
   list-style: none;
 }
 
-/* 창(dialog)은 넘친 것을 자르므로 목록이 상자 안에 자리를 차지하게 한다 */
-dialog :is(.menu, .skills) {
+.box[data-inline] :is(.menu, .skills) {
   position: static;
+  flex: 1 1 100%;
+  order: 1;
   max-height: 220px;
   border-width: 0 0 1px;
   border-radius: 0;

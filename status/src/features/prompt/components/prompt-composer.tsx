@@ -52,6 +52,8 @@ interface PromptComposerProps {
   fieldRef?: RefObject<HTMLTextAreaElement | null>;
   // 주면 /clear 로 새 대화를 연다
   onClear?: () => void;
+  // 넘친 것을 자르는 상자 안이면 참. 목록이 위로 뜨지 않고 칸 안에 자리를 차지한다
+  isListInline?: boolean;
   // 보내기 버튼 앞에 둘 버튼
   actions?: ReactNode;
 }
@@ -158,12 +160,19 @@ export function PromptComposer(props: PromptComposerProps) {
     const command = readCommand(value);
     const canRun = command !== null && allItems.some((item) => item.command === command.name);
     if (canRun) {
+      // 글이 비면 누른 「보내기」가 꺼지며 초점을 잃는다. 그것을 칸을 떠난 것으로 보지 않게 먼저 옮긴다
+      fieldRef.current?.focus();
       changeTextNow("", 0);
       runCommand(command.name, command.value);
     } else if (props.canSend && value.trim() !== "") {
       setIsSkillsOpen(false);
       props.onSend({ ...choice, skills: calledSkills });
     }
+  }
+
+  function toggleSkills() {
+    setIsMenuClosed(true);
+    setIsSkillsOpen(!isSkillsOpen);
   }
 
   // 칸 밖을 누르거나 옮겨 가면 떠 있는 목록을 닫는다
@@ -176,7 +185,9 @@ export function PromptComposer(props: PromptComposerProps) {
 
   // 코드 수정 요청처럼 Escape 로 닫히는 칸과 창(dialog) 안에서도 떠 있는 목록만 닫는다
   function closeByEscape(event: KeyboardEvent<HTMLFormElement>) {
-    if (event.key === "Escape" && (isMenuOpen || isSkillsOpen)) {
+    const target = event.target as Element;
+    const isInInnerDialog = target.closest("dialog") !== event.currentTarget.closest("dialog");
+    if (event.key === "Escape" && !isInInnerDialog && (isMenuOpen || isSkillsOpen)) {
       event.preventDefault();
       event.stopPropagation();
       setIsMenuClosed(true);
@@ -221,19 +232,9 @@ export function PromptComposer(props: PromptComposerProps) {
       <label className={props.isLabelHidden ? "sr-only" : styles.label} htmlFor={fieldId}>
         {props.label}
       </label>
-      <div className={styles.box}>
+      <div className={styles.box} data-inline={props.isListInline ? "" : undefined}>
         {isMenuOpen && (
           <SlashMenu id={menuId} items={items} activeItem={activeItem} onPick={pickItem} />
-        )}
-        {isSkillsOpen && !isMenuOpen && (
-          <SkillsPanel
-            alwaysNames={alwaysNames}
-            calledNames={calledSkills.filter((name) => !alwaysNames.includes(name))}
-            skills={skills}
-            isPending={isPending}
-            error={error}
-            onCall={callSkill}
-          />
         )}
         <textarea
           ref={fieldRef}
@@ -252,16 +253,27 @@ export function PromptComposer(props: PromptComposerProps) {
           onChange={(event) => changeText(event.target.value, event.target.selectionStart)}
           onSelect={(event) => moveCursor(event.currentTarget.selectionStart)}
           onKeyDown={handleKey}
+          onBlur={() => setIsMenuClosed(true)}
         />
         <div className={styles.foot}>
           <PromptToolbar
             defaultModel={defaultModel}
             usedSkillCount={usedSkillNames.size}
             isSkillsOpen={isSkillsOpen}
-            onToggleSkills={() => setIsSkillsOpen(!isSkillsOpen)}
+            onToggleSkills={toggleSkills}
             modelRef={modelRef}
             effortRef={effortRef}
           />
+          {isSkillsOpen && (
+            <SkillsPanel
+              alwaysNames={alwaysNames}
+              calledNames={calledSkills.filter((name) => !alwaysNames.includes(name))}
+              skills={skills}
+              isPending={isPending}
+              error={error}
+              onCall={callSkill}
+            />
+          )}
           <div className={styles.actions}>
             {props.actions}
             <Button
