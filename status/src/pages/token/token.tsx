@@ -16,7 +16,7 @@ import { HOME_PATH } from "@/config/paths";
 import { clearStoredDrafts } from "@/features/editor/hooks/use-drafts";
 import { getGithubTokenUrl, hasGithubTokenShape } from "@/features/token/utils/key-links";
 import { saveTokenIfValid } from "@/lib/auth";
-import { isNoAccess } from "@/lib/error-message";
+import { canTokenHelp, isNoAccess } from "@/lib/error-message";
 import { installCheckOptions } from "@/lib/github/setup";
 import { loadToken, removeToken } from "@/lib/token";
 import { StatusTone } from "@/types/shared";
@@ -95,6 +95,10 @@ function PermissionBadge() {
     return <StatusBadge tone={StatusTone.IDLE} label="권한 확인 중" />;
   }
   if (installQuery.isError) {
+    // 네트워크나 요청 한도 탓이면 토큰은 멀쩡하므로 새 토큰을 넣으라고 하지 않는다
+    if (!canTokenHelp(installQuery.error)) {
+      return <StatusBadge tone={StatusTone.WAITING} label="권한을 확인하지 못했어요" />;
+    }
     return (
       <StatusBadge
         tone={StatusTone.FAILED}
@@ -122,16 +126,25 @@ function SavedTokenCheck() {
   if (installQuery.isPending) {
     return <QueryLoading label="토큰을 저장했어요. 권한을 확인하는 중이에요…" />;
   }
-  if (installQuery.isSuccess && installQuery.data.hasSecret !== null) {
+  // 확인하지 못한 까닭(네트워크, 요청 한도)을 그대로 알린다. 저장소를 고르지 않은 탓으로 돌리지 않는다
+  if (installQuery.isError) {
+    return (
+      <>
+        <QueryErrorNotice error={installQuery.error} />
+        <p className={noticeStyles.warning} role="status">
+          토큰은 저장했지만 권한을 확인하지 못했어요. <Link to={HOME_PATH}>그래도 홈으로 가기</Link>
+        </p>
+      </>
+    );
+  }
+  if (installQuery.data.hasSecret !== null) {
     return <Navigate to={HOME_PATH} />;
   }
-  const problem = installQuery.isError
-    ? "권한을 확인하지 못했어요."
-    : "Secrets 읽기 권한이 없어요.";
+  // 새 토큰을 넣다 실패해도 이 알림은 남는다. 실패한 토큰이 아니라 저장된 토큰 이야기임을 적는다
   return (
     <p className={noticeStyles.warning} role="status">
-      토큰은 저장했지만 {problem} 위 2번에서 이 저장소를 골랐는지 확인해 주세요. 고르지 않은
-      토큰으로는 이슈를 맡기지 못해요. <Link to={HOME_PATH}>그래도 홈으로 가기</Link>
+      지금 저장된 토큰은 Secrets 읽기 권한이 없어요. 위 2번에서 이 저장소를 골랐는지 확인해 주세요.
+      고르지 않은 토큰으로는 이슈를 맡기지 못해요. <Link to={HOME_PATH}>그래도 홈으로 가기</Link>
     </p>
   );
 }
