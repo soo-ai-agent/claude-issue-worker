@@ -57,6 +57,6 @@ export function makeCellTitle(cell: MatrixCell): string {
   if (cell.change === CellChange.SAME) {
     return `${label} · ${candidate}`;
   }
-  const baseline = makeCellDetailText(cell.column, cell.baseline, cell.runs);
+  const baseline = makeCellDetailText(cell.column, cell.baseline, cell.baselineRuns);
   return `${label} · 기준 ${baseline} → 후보 ${candidate}`;
 }

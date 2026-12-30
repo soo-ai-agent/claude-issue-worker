@@ -1,4 +1,5 @@
 import type { BrainGraph, BrainNote, GraphNode } from "@/features/brain/types";
+import { getNoteName } from "@/features/brain/utils/note";
 import type { GraphEdge } from "@/types/shared";
 
 interface NoteLink {
@@ -85,10 +86,14 @@ function countLinks(edges: GraphEdge[], id: string): number {
 }
 
 // Obsidian 처럼 대소문자를 가리지 않고, 이름이 겹치면 경로가 짧은 노트를 고른다
-export function findNotePath(notes: BrainNote[], name: string): string | undefined {
-  const lowerName = name.toLowerCase();
-  const sameNameNotes = notes.filter((note) => note.name.toLowerCase() === lowerName);
-  const [shortest] = sameNameNotes.toSorted((left, right) => left.path.length - right.path.length);
+export function findNotePath(notes: BrainNote[], target: string): string | undefined {
+  return findShortestPath(notes, target) ?? findShortestPath(notes, getNoteName(target));
+}
+
+function findShortestPath(notes: BrainNote[], target: string): string | undefined {
+  const pathEnd = `/${target}.md`.toLowerCase();
+  const foundNotes = notes.filter((note) => `/${note.path}`.toLowerCase().endsWith(pathEnd));
+  const [shortest] = foundNotes.toSorted((left, right) => left.path.length - right.path.length);
   return shortest?.path;
 }
 

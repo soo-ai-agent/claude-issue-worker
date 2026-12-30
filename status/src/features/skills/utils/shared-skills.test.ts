@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 
 import {
   getNewNameProblem,
@@ -13,16 +13,16 @@ import {
   pickSkillsInGroups,
   makeSkillTemplate,
 } from "./shared-skills";
+import { openSkillPull } from "@/features/skills/api/save-skill-change";
 import { SkillAction, SkillSource } from "@/features/skills/types";
+import { api } from "@/lib/api-client";
 import { getSkillDescription } from "@/lib/github/setup";
 import { splitFrontmatter } from "@/utils/frontmatter";
 
 test("스킬 저장소는 빈 값이나 owner/name 만 받고, 버전은 경로를 벗어나는 글자를 받지 않는다", () => {
-  expect(["", "soo-ai-agent/agent-skills", "a/b.c_d"].map(getRepositoryProblem)).toEqual([
-    null,
-    null,
-    null,
-  ]);
+  expect(
+    ["", "soo-ai-agent/agent-skills", "a/b.c_d", "kim_acme/skills"].map(getRepositoryProblem),
+  ).toEqual([null, null, null, null]);
   expect(
     ["agent-skills", "a/b/c", "-a/b", "a/..", "a/b?x", "../a"].every(
       (value) => getRepositoryProblem(value) !== null,
@@ -52,6 +52,40 @@ test("스킬 PR 브랜치는 skills/<일>-<이름>-<초> 이다", () => {
   expect(makeSkillBranchName(SkillAction.DELETE, "ts-types", new Date(1700000000500))).toBe(
     "skills/delete-ts-types-1700000000",
   );
+});
+
+test("고치는 사이 기본 브랜치의 파일이 바뀌었거나 지워졌으면 브랜치를 만들지 않는다", async () => {
+  const path = "skills/common/a/SKILL.md";
+  const post = vi.spyOn(api, "post").mockResolvedValue({ html_url: "url" });
+  const put = vi.spyOn(api, "put").mockResolvedValue();
+  let baseFiles = [{ path, type: "blob", sha: "new" }];
+  vi.spyOn(api, "get").mockImplementation(async (url: string): Promise<any> => {
+    if (url.includes("/branches/")) {
+      return { commit: { sha: "base" } };
+    }
+    if (url.includes("/git/trees/")) {
+      return { tree: baseFiles };
+    }
+    if (url.includes("/contents/")) {
+      return { content: "", size: 0, sha: "new" };
+    }
+    return { default_branch: "main" };
+  });
+  const change = { repo: "me/skills", action: SkillAction.UPDATE, group: "common", name: "a" };
+
+  function openPull(sha: string) {
+    return openSkillPull({ ...change, files: [{ path, text: "내 글", sha }] });
+  }
+
+  await expect(openPull("old")).rejects.toThrow("기본 브랜치");
+  baseFiles = [];
+  await expect(openPull("new")).rejects.toThrow("기본 브랜치");
+  expect(post).not.toHaveBeenCalled();
+  expect(put).not.toHaveBeenCalled();
+
+  baseFiles = [{ path, type: "blob", sha: "new" }];
+  expect(await openPull("new")).toBe("url");
+  vi.restoreAllMocks();
 });
 
 test("머리말에서 name 과 description 을 읽고, 만든 틀은 다시 읽힌다", () => {

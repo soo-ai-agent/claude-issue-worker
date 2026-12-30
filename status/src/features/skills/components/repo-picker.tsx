@@ -44,8 +44,9 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {
   const isTypingDone = delayedTerm !== "" && delayedTerm === searchTerm;
   const searchQuery = useQuery(repoSearchOptions(OWNER, delayedTerm, isTypingDone));
   const searched = searchTerm === "" ? [] : (searchQuery.data ?? []);
-  const isSearchFailed = searchTerm !== "" && searchQuery.isError;
-  const isSearching = searchTerm !== "" && searchQuery.data === undefined && !searchQuery.isError;
+  const isSearchFailed = searchTerm !== "" && searchQuery.isLoadingError;
+  const isSearching =
+    searchTerm !== "" && searchQuery.data === undefined && !searchQuery.isLoadingError;
 
   const rows = filterCandidates(sortCandidates([...listed, ...searched], connected), term);
   const isNothingFound = !listQuery.isPending && !isSearching && rows.length === 0;
@@ -80,7 +81,7 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {
 
   return (
     <div className={styles.picker} onKeyDown={closeOnEscape}>
-      {listQuery.isError ? (
+      {listQuery.isLoadingError ? (
         <p className={styles.problem} role="alert">
           지금 토큰으로는 저장소 목록을 읽지 못했어요. 아래에 저장소 주소를 직접 적어 주세요. 토큰이
           볼 수 있는 저장소는 <Link to={TOKEN_PATH}>토큰 화면</Link>에서 확인해요.
@@ -104,8 +105,8 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {
         </>
       )}
       <AddressForm
-        isListFailed={listQuery.isError}
-        isOpen={listQuery.isError || isNothingFound}
+        isListFailed={listQuery.isLoadingError}
+        isOpen={listQuery.isLoadingError || isNothingFound}
         onPick={onPick}
       />
     </div>

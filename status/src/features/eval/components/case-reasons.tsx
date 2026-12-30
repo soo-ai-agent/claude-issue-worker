@@ -47,7 +47,7 @@ function ChangedCell({ cell, graders }: { cell: MatrixCell; graders: EvalGrader[
       <div className={styles.reasonHead}>
         {isGrader ? <code>{label}</code> : <strong>{label}</strong>}
         <span className={styles.chip} data-change={cell.change}>
-          {makeCellDetailText(column, cell.baseline, cell.runs)} →{" "}
+          {makeCellDetailText(column, cell.baseline, cell.baselineRuns)} →{" "}
           {makeCellDetailText(column, cell.candidate, cell.runs)}
         </span>
       </div>

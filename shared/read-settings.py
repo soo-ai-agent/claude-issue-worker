@@ -8,7 +8,8 @@ def main():
         settings = read_file(path)
         variables = settings.get("variables") or settings
         for name, value in variables.items():
-            if not name.isidentifier():
+            # 셸은 「이름」 같은 한글 변수 이름을 읽지 못한다
+            if not (name.isascii() and name.isidentifier()):
                 continue
             if isinstance(value, (dict, list)):
                 continue

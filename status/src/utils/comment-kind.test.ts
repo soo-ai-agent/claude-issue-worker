@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { hasPersonReply } from "./comment-kind";
+import { getRepliesAfterStart, hasPersonReply } from "./comment-kind";
 import type { Comment } from "@/types/github";
 
 function createComment(body: string, createdAt: string): Comment {
@@ -29,4 +29,17 @@ test("저장소를 고칠 수 없는 사람의 코멘트는 답으로 세지 않
   const answer = createComment("저도 궁금해요", "2026-01-01T02:00:00Z");
   const outsiderAnswer = { ...answer, author_association: "NONE" };
   expect(hasPersonReply([ask, outsiderAnswer])).toBe(false);
+});
+
+test("마지막 착수나 질문 뒤에 달린 코멘트는 코드 수정 요청이 아니어도 모두 센다", () => {
+  const before = createComment("앞의 답", "2026-01-01T00:00:00Z");
+  const start = createComment("🤖 착수했어요.", "2026-01-01T01:00:00Z");
+  const ask = createComment("❓ 착수 전에 확인할게요. ...", "2026-01-01T02:00:00Z");
+  const request = createComment("✏️ 코드 수정 요청\n\n- 파일: `a.ts`", "2026-01-01T03:00:00Z");
+  const plain = createComment("2번 할 일은 빼 주세요", "2026-01-01T04:00:00Z");
+  const result = createComment("🤖 Claude 실행 결과 ...", "2026-01-01T05:00:00Z");
+  expect(getRepliesAfterStart([start, before, ask, request, result, plain])).toEqual([
+    request,
+    plain,
+  ]);
 });

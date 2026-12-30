@@ -21,7 +21,7 @@ main() {
   fi
 
   # 가리기에 실패하면 가리지 않은 내용을 올리지 않도록 pipefail 로 멈춘다
-  if ! print_role_log | node "$SHARED_DIR/scrub-secrets.js" > "$OUT_DIR/log"; then
+  if ! print_role_log | hide_secrets > "$OUT_DIR/log"; then
     give_up "비밀 값을 가리지 못했어요"
   fi
   if ! upload log "$OUT_DIR/log"; then
@@ -29,7 +29,7 @@ main() {
   fi
 
   if [ -s "$CLAUDE_LOG" ]; then
-    if ! print_last_5mb "$CLAUDE_LOG" | node "$SHARED_DIR/scrub-secrets.js" > "$OUT_DIR/jsonl"; then
+    if ! print_last_5mb "$CLAUDE_LOG" | hide_secrets > "$OUT_DIR/jsonl"; then
       give_up "비밀 값을 가리지 못했어요"
     fi
     if ! upload jsonl "$OUT_DIR/jsonl"; then

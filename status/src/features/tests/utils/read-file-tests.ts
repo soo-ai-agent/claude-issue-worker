@@ -29,7 +29,7 @@ export function readFileTests(path: string, text: string): ParsedTest[] {
 
   lines.forEach((line, index) => {
     const nextLine = lines[index + 1] ?? "";
-    const found = isPython ? findPythonTest(line) : findJsTest(line, nextLine);
+    const found = isPython ? findPythonTest(lines, index) : findJsTest(line, nextLine);
     if (found === null) {
       return;
     }
@@ -87,8 +87,12 @@ function findJsTest(line: string, nextLine: string): FoundLine | null {
 // JS 의 \w 는 영문만 맞아 한글 이름은 \p{L} 로 받는다
 const PYTHON_TEST_DEF = /^(\s*)(?:async\s+)?(def|class)\s+([\p{L}\p{N}_]+)\s*[(:]/u;
 
-function findPythonTest(line: string): FoundLine | null {
-  const match = PYTHON_TEST_DEF.exec(line);
+// 맞는 글의 보기: @pytest.mark.skip(reason="고치는 중")
+//                 @unittest.skip("고치는 중")
+const PYTHON_SKIP_MARK = /^\s*@(?:\w+\.)*skip\b/;
+
+function findPythonTest(lines: string[], index: number): FoundLine | null {
+  const match = PYTHON_TEST_DEF.exec(lines[index]);
   if (match === null) {
     return null;
   }
@@ -98,7 +102,16 @@ function findPythonTest(line: string): FoundLine | null {
   if (!isGroup && !isTest) {
     return null;
   }
-  return { name, indent: indent.length, isGroup, isSkipped: false };
+  return { name, indent: indent.length, isGroup, isSkipped: hasPythonSkipMark(lines, index) };
+}
+
+// ponytail: 조건이 붙은 skipif 와 파일 전체를 끄는 pytestmark 는 건너뜀으로 보지 않는다
+function hasPythonSkipMark(lines: string[], defIndex: number): boolean {
+  // @ 표시는 여러 줄일 수 있어 앞의 def, class 까지 거슬러 찾는다
+  const nearest = lines
+    .slice(0, defIndex)
+    .findLast((line) => PYTHON_SKIP_MARK.test(line) || PYTHON_TEST_DEF.test(line));
+  return nearest !== undefined && PYTHON_SKIP_MARK.test(nearest);
 }
 
 // 맞는 글의 보기: import { test } from "@playwright/test";

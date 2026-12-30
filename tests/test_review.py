@@ -1,6 +1,6 @@
 import unittest
 
-from role_case import BOT, HAS_TYPESCRIPT, REVIEW_COMMENT, TS_CHANGE, TS_FILES, RoleCase
+from role_case import BOT, FAKES, HAS_TYPESCRIPT, REVIEW_COMMENT, TS_CHANGE, TS_FILES, RoleCase
 
 
 class ReviewTest(RoleCase):
@@ -129,6 +129,18 @@ class ReviewTest(RoleCase):
                             CLAUDE_SAYS="VERDICT: CHANGES_REQUESTED")
 
         self.assertEqual(len(run.started("claude-work.yml")), 1)
+
+    def test_앞선_회차를_세지_못하면_일꾼을_띄우지_않고_사람에게_넘긴다(self):
+        path = self.replace_command("curl", f"""#!/bin/bash
+case "$*" in
+  *"--request GET"*issues/17/comments*) exit 22 ;;
+esac
+exec {FAKES}/curl "$@"
+""")
+        run = self.run_role("review", "--pr", "17", CLAUDE_SAYS="VERDICT: CHANGES_REQUESTED", PATH=path)
+
+        self.assertEqual(run.started("claude-work.yml"), [])
+        self.assertTrue(run.labeled("claude-halted"))
 
 
 if __name__ == "__main__":

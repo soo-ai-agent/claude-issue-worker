@@ -6,8 +6,8 @@ import {
   SkillSource,
 } from "@/features/skills/types";
 
-// 예: soo-ai-agent/agent-skills
-const REPOSITORY_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\/[A-Za-z0-9_.-]+$/;
+// 예: soo-ai-agent/agent-skills, kim_acme/skills(기업 관리 계정)
+const REPOSITORY_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?\/[A-Za-z0-9_.-]+$/;
 // 예: main, release/2026, v1.2
 const REF_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
 const GROUP_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;

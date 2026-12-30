@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
 import {
+  getDeltaSign,
   makeChangeText,
   makeDeltaText,
   makeFixIssue,
@@ -28,6 +29,13 @@ test("지표 값과 차이를 단위에 맞게 적고, 반올림해 0 이면 ±0
   expect(makeDeltaText(28, 36, MetricUnit.SECONDS)).toBe("▼8초");
   expect(makeDeltaText(0.631, 0.632, MetricUnit.USD)).toBe("±0");
   expect(makeDeltaText(0.5, null, MetricUnit.PERCENT)).toBe("");
+});
+
+test("반올림해 ±0 인 차이는 오름도 내림도 아니다", () => {
+  expect(getDeltaSign(0.853, 0.851, MetricUnit.SCORE)).toBe(0);
+  expect(getDeltaSign(0.853, 0.851, MetricUnit.PERCENT)).toBe(1);
+  expect(getDeltaSign(0.5, 0.6, MetricUnit.SCORE)).toBe(-1);
+  expect(getDeltaSign(0.5, null, MetricUnit.SCORE)).toBe(0);
 });
 
 test("고치기 이슈는 스킬만 고치게 하고 실패 로그를 붙인다", () => {

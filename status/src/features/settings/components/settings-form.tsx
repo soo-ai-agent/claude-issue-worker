@@ -13,7 +13,7 @@ import { QuickSetup } from "@/features/tests/components/quick-setup";
 import { saveSettings, settingsFileOptions } from "@/lib/github/settings";
 import styles from "./settings-form.module.css";
 
-interface SettingGroup {
+export interface SettingGroup {
   title: string;
   description?: ReactNode;
   notice?: ReactNode;
@@ -89,10 +89,16 @@ function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsPr
     setEditedValues({});
   }
 
+  // 저장하는 사이에 고친 값은 남긴다
+  function clearSavedValues() {
+    const newSavedValues = { ...savedValues, ...changedValues };
+    setEditedValues((now) => getChangedSettings(now, newSavedValues));
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (canSave) {
-      save.mutate(changedValues, { onSuccess: reset });
+      save.mutate(changedValues, { onSuccess: clearSavedValues });
     }
   }
 

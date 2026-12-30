@@ -70,6 +70,7 @@ test("applies-to 는 머리말의 글자 목록이고, 없거나 비면 null 이
   ]);
   expect(readAppliesTo("---\nname: a\napplies-to: []\n---\n")).toBeNull();
   expect(readAppliesTo("---\nname: a\n---\napplies-to: [react]")).toBeNull();
+  expect(readAppliesTo("---\n---\napplies-to: [react]\n---\n")).toBeNull();
   expect(readAppliesTo("본문만")).toBeNull();
   expect(() => readAppliesTo("---\napplies-to: react\n---\n")).toThrow("글자 목록");
   expect(() => readAppliesTo("---\napplies-to: [react, 1]\n---\n")).toThrow("글자 목록");

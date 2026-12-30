@@ -9,7 +9,7 @@ const MODEL_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 // 줄 맨 앞의 「/이름」. 뒤에 / 가 이어지는 파일 경로는 아니다. 예: "/review 이 PR 을 봐 줘"
 const SKILL_CALL = /^\/([A-Za-z0-9_-][A-Za-z0-9_.-]*)(?=\s|$)/gm;
 
-const FOLLOWS_SETTINGS = "default";
+export const FOLLOWS_SETTINGS = "default";
 export const NO_CHOICE: PromptChoice = { model: "", effort: "" };
 
 export function isModelName(text: string): boolean {

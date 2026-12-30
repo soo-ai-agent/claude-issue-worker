@@ -19,6 +19,7 @@ test("채점기 칸은 통과, 실패, 회차 수로, 기준 칸은 등급으로
       baseline: 1,
       change: CellChange.REGRESSED,
       runs: 1,
+      baselineRuns: 1,
     }),
   ).toBe("detect-bug · 기준 통과 → 후보 실패");
   expect(
@@ -28,6 +29,7 @@ test("채점기 칸은 통과, 실패, 회차 수로, 기준 칸은 등급으로
       baseline: 1,
       change: CellChange.SAME,
       runs: 0,
+      baselineRuns: 0,
     }),
   ).toBe("결함 탐지 · 강함 100점");
 });

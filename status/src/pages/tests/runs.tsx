@@ -77,7 +77,7 @@ export function TestRunsRoute() {
       {rerun.isSuccess && (
         <p role="status">
           <span className="data">{getRunName(rerun.variables)}</span> 테스트를 다시 띄웠어요. 몇 초
-          뒤 표 맨 위에 나와요.
+          뒤 표의 「실행」이 바뀌어요.
         </p>
       )}
       {rerun.isError && <QueryErrorNotice error={rerun.error} />}

@@ -50,6 +50,7 @@ def run_gate(pr: dict, settings: dict[str, str], now: datetime):
         return
     if pr.get("mergeable") is None:
         print(f"PR #{number}: GitHub 이 아직 병합 가능 여부를 계산 중 — 다음에 봐요", file=sys.stderr)
+        DID.append(f"PR #{number} 은 GitHub 이 병합할 수 있는지 계산하기를 기다렸어요.")
         return
 
     file_names = [file["filename"] for file in get_all_pages(f"pulls/{number}/files")]

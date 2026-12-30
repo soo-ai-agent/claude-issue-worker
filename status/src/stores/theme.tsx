@@ -1,6 +1,6 @@
 import { createContext, type ReactNode, useContext, useState, useSyncExternalStore } from "react";
 
-import { readStored, removeStored, writeStored } from "@/lib/storage";
+import { loadStoredText, saveStoredText } from "@/lib/storage";
 import { DARK_QUERY, getScreenTheme, ThemeMode } from "@/lib/theme";
 import styles from "./theme.module.css";
 
@@ -20,11 +20,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   function changeMode(newMode: ThemeMode) {
     setMode(newMode);
-    if (newMode === ThemeMode.SYSTEM) {
-      removeStored(THEME_KEY);
-    } else {
-      writeStored(THEME_KEY, newMode);
-    }
+    saveStoredText(THEME_KEY, newMode === ThemeMode.SYSTEM ? "" : newMode);
   }
 
   return (
@@ -45,7 +41,7 @@ export function useTheme(): Theme {
 }
 
 function readSavedMode(): ThemeMode {
-  const saved = readStored(THEME_KEY);
+  const saved = loadStoredText(THEME_KEY);
   if (saved === ThemeMode.LIGHT || saved === ThemeMode.DARK) {
     return saved;
   }

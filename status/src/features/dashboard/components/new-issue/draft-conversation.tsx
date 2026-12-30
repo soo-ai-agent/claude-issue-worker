@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { RefetchFailure } from "@/components/query/refetch-failure";
 import { Button } from "@/components/ui/button";
 import { DRAFTS_PATH } from "@/config/paths";
 import { DraftMessages } from "@/features/dashboard/components/new-issue/draft-messages";
@@ -161,11 +162,15 @@ interface PastDraftsProps {
 function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps) {
   const threadsQuery = useGetDraftThreads();
   const runsQuery = useQuery(workspaceRunsOptions());
-  if (threadsQuery.error !== null) {
+  if (threadsQuery.isLoadingError) {
     return <QueryErrorNotice error={threadsQuery.error} />;
   }
 
-  const allDrafts = makeDraftSummaries(threadsQuery.data ?? [], runsQuery.data ?? [], Date.now());
+  const allDrafts = makeDraftSummaries(
+    threadsQuery.data ?? [],
+    runsQuery.data ?? [],
+    threadsQuery.dataUpdatedAt,
+  );
   const openDrafts = filterDrafts(allDrafts, DraftFilter.OPEN);
   const pastDrafts = openDrafts.filter((draft) => draft.id !== currentThreadId);
   if (pastDrafts.length === 0) {
@@ -177,6 +182,7 @@ function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps) {
         <h4>이어 할 대화</h4>
         <Link to={DRAFTS_PATH}>모두 보기 ({pastDrafts.length})</Link>
       </header>
+      <RefetchFailure isRefetchError={threadsQuery.isRefetchError} />
       <ul>
         {pastDrafts.slice(0, RECENT_DRAFT_COUNT).map((draft) => (
           <li key={draft.id}>

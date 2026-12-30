@@ -159,7 +159,7 @@ export function parseCallout(text: string): { callout: Callout; rest: string } |
     return null;
   }
   const type = match[1].toLowerCase();
-  const kind = CALLOUT_KINDS[type] ?? CALLOUT_KINDS.note;
+  const kind = Object.hasOwn(CALLOUT_KINDS, type) ? CALLOUT_KINDS[type] : CALLOUT_KINDS.note;
   return {
     callout: { label: kind.label, tone: kind.tone, title: match[2].trim() },
     rest: text.slice(match[0].length).replace(/^\r?\n/, ""),

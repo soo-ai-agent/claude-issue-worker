@@ -40,22 +40,24 @@ export function makeHomeHeadline(
     };
   }
 
+  const runningCard = openCards.find((card) => card.state.progress === Progress.RUNNING);
+  if (runningCard !== undefined) {
+    const { state } = runningCard;
+    const isInLine = state.progress === Progress.RUNNING && state.since === null;
+    const runText = isInLine ? "차례를 기다려요" : "돌고 있어요";
+    return {
+      tone: StatusTone.RUNNING,
+      label: "도는 중",
+      text: `#${runningCard.issue.number} 이슈에서 ${ROLE_TEXT[state.stage]} 실행이 ${runText}.`,
+    };
+  }
+
   const isLimited = openCards.some((card) => card.state.progress === Progress.LIMITED);
   if (isLimited) {
     return {
       tone: StatusTone.WAITING,
       label: "한도 대기",
       text: "사용량 한도에 걸려 쉬고 있어요. 한도가 풀리면 스스로 이어서 해요.",
-    };
-  }
-
-  const runningCard = openCards.find((card) => card.state.progress === Progress.RUNNING);
-  if (runningCard !== undefined) {
-    const roleName = ROLE_TEXT[runningCard.state.stage];
-    return {
-      tone: StatusTone.RUNNING,
-      label: "도는 중",
-      text: `#${runningCard.issue.number} 이슈에서 ${roleName} 실행이 돌고 있어요.`,
     };
   }
 

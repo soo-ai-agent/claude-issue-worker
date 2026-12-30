@@ -11,6 +11,9 @@ interface DraftDiffProps {
 
 export function DraftDiff({ path, original, text }: DraftDiffProps) {
   const diff = makeLineDiff(original, text);
+  if (diff.rows.length === 0 && text !== original) {
+    return <p className={styles.summary}>파일 끝의 줄바꿈만 바뀌었어요.</p>;
+  }
   if (diff.rows.length === 0) {
     return (
       <div className={styles.blank}>

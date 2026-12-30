@@ -6,7 +6,7 @@ import { InputError } from "@/lib/api-error";
 import { makeRepositoryUrl } from "@/features/skills/api/shared-skills";
 import { isRepositoryName } from "@/features/skills/utils/shared-skills";
 import { CANDIDATE_PAGE_SIZE } from "@/features/skills/utils/skill-source";
-import type { RepoCandidate } from "@/features/skills/types";
+import type { RepoCandidate, VersionTag } from "@/features/skills/types";
 
 // 예: soo-ai-agent
 const OWNER_PATTERN = /^[A-Za-z0-9_.-]+$/;
@@ -22,7 +22,7 @@ interface RepositoryRow {
 // ponytail: 브랜치와 태그를 100개씩만 읽으므로 그 뒤의 것은 이름을 직접 적어야 한다
 interface SkillsVersions {
   branches: string[];
-  tags: string[];
+  tags: VersionTag[];
 }
 
 export function repoCandidatesOptions(owner: string) {
@@ -95,10 +95,10 @@ async function getSkillsVersions(repo: string): Promise<SkillsVersions> {
   const url = makeRepositoryUrl(repo);
   const [branches, tags] = await Promise.all([
     api.get<{ name: string }[]>(`${url}/branches?per_page=100`),
-    api.get<{ name: string }[]>(`${url}/tags?per_page=100`),
+    api.get<{ name: string; commit: { sha: string } }[]>(`${url}/tags?per_page=100`),
   ]);
   return {
     branches: branches.map((branch) => branch.name),
-    tags: tags.map((tag) => tag.name),
+    tags: tags.map((tag) => ({ name: tag.name, sha: tag.commit.sha })),
   };
 }

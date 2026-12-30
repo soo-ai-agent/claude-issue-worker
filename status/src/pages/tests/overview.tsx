@@ -46,12 +46,15 @@ export function TestsOverviewRoute() {
   }
   const runningRows = tests.rows.filter((row) => row.run.status !== "completed");
   const finishedRows = tests.rows.filter((row) => row.run.status === "completed");
+  const newestFirst = finishedRows.toSorted((left, right) =>
+    right.run.run_started_at.localeCompare(left.run.run_started_at),
+  );
   const now = Date.now();
 
   return (
     <div className={styles.page}>
       <RefetchFailure isRefetchError={tests.isRefetchError} />
-      <Headline running={runningRows[0]} lastFinished={finishedRows[0]} />
+      <Headline running={runningRows[0]} lastFinished={newestFirst[0]} />
       <VerdictCounts finishedRows={finishedRows} />
 
       <Section title="지금 도는 테스트">

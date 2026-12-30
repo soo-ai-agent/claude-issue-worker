@@ -133,5 +133,5 @@ make_dashboard_graph() {
 add_commit_and_hide_secrets() {
   local indent="$1" head_commit
   head_commit=$(git rev-parse HEAD)
-  node "$TEST_DIR/add-commit.js" "$head_commit" "$indent" | node "$SHARED_DIR/scrub-secrets.js"
+  node "$TEST_DIR/add-commit.js" "$head_commit" "$indent" | hide_secrets
 }

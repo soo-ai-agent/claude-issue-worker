@@ -278,6 +278,13 @@ esac
 
         self.assertEqual(len(run.started("claude-work.yml")), 1)
 
+    def test_테스트_로그에_아주_긴_줄이_있어도_결과_코멘트를_올린다(self):
+        settings = 'CLAUDE_TEST_COMMAND: "printf %70000d 1"\nCLAUDE_TEST_PATHS: "tests/*"\n'
+        run = self.run_role("test", "--pr", "17", "--command-only", settings=settings)
+
+        comment = next(call for call in run.calls if call.startswith("POST issues/17/comments") and "## 🧪" in call)
+        self.assertLess(len(comment), 65536)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -39,8 +39,5 @@ function getBadge(cause: PersonCause): { tone: StatusTone; label: string } {
   if (cause === PersonCause.MERGE) {
     return { tone: StatusTone.WAITING, label: "병합 대기" };
   }
-  if (cause === PersonCause.REPLIED) {
-    return { tone: StatusTone.WAITING, label: "기다림" };
-  }
   return { tone: StatusTone.FAILED, label: "사람 확인" };
 }

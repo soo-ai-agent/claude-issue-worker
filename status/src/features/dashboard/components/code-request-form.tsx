@@ -1,4 +1,11 @@
-import { type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
+import {
+  type Dispatch,
+  type KeyboardEvent,
+  type ReactNode,
+  type SetStateAction,
+  useEffect,
+  useRef,
+} from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -9,16 +16,17 @@ import { getFilesPath, getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
 import {
   buildCodeRequest,
-  getSentCodeRequests,
   makeShortCode,
   REQUEST_TEXT_MAX,
 } from "@/features/dashboard/utils/code-request";
 import { getLabelNames } from "@/features/dashboard/utils/stage";
+import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
 import { type PromptOptions, PromptReader } from "@/features/prompt/types";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
 import type { IssueDetail } from "@/types/shared";
 import { hasClaudeLabel } from "@/utils/claude-label";
+import { getRepliesAfterStart } from "@/utils/comment-kind";
 import { getRangeLabel, type LineRange } from "@/utils/line-range";
 import styles from "./code-request-form.module.css";
 
@@ -33,7 +41,7 @@ interface CodeRequestFormProps {
   codeVersion: string;
   lines: string[];
   text: string;
-  onTextChange: (text: string) => void;
+  onTextChange: Dispatch<SetStateAction<string>>;
   focus: FormFocus;
   onGrowUp: (() => void) | null;
   onGrowDown: (() => void) | null;
@@ -83,7 +91,7 @@ export function CodeRequestForm({
     }
   }, [isSent]);
 
-  function send(options: PromptOptions) {
+  async function send(options: PromptOptions) {
     const request = buildCodeRequest({
       path,
       range,
@@ -91,7 +99,13 @@ export function CodeRequestForm({
       codeLines: lines,
       text,
     });
-    creation.mutate(addPromptOptions(request, options), { onSuccess: () => onTextChange("") });
+    onTextChange("");
+    try {
+      await creation.mutateAsync(addPromptOptions(request, options));
+    } catch {
+      // mutate 의 onError 는 보내는 사이에 이 칸이 닫히면 불리지 않아 글을 되돌리지 못한다
+      onTextChange((typedText) => addUnsentText(typedText, text));
+    }
   }
 
   if (isSent) {
@@ -197,10 +211,9 @@ function findBlockReason(detail: IssueDetail): string | undefined {
   if (!hasClaudeLabel(detail.issue)) {
     return "claude 라벨이 없는 이슈라 요청을 남겨도 Claude 가 읽지 않아요.";
   }
-  const requests = getSentCodeRequests(detail.comments);
-  const waitingCount = requests.filter((request) => !request.hasStartAfter).length;
+  const waitingCount = getRepliesAfterStart(detail.comments).length;
   if (waitingCount >= MAX_NEW_HUMAN_COMMENTS_IN_PROMPT) {
-    return `Claude 가 아직 읽지 않은 요청이 ${waitingCount}개 쌓였어요. 더 쌓이면 오래된 요청이 빠질 수 있어요. Claude 가 다시 시작한 뒤에 더 보내 주세요.`;
+    return `Claude 가 아직 읽지 않은 코멘트가 ${waitingCount}개 쌓였어요. 더 쌓이면 오래된 코멘트가 빠질 수 있어요. Claude 가 다시 시작한 뒤에 더 보내 주세요.`;
   }
   return undefined;
 }

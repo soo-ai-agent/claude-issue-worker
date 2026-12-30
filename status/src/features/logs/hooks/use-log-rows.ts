@@ -9,7 +9,7 @@ import {
   isPeriodicRole,
   makeLogRows,
   makeRowsWithoutLog,
-  mergeRowsByRun,
+  mergeRowsByTime,
   pickRowsToRead,
 } from "@/features/logs/utils/rows";
 import { pickSummaryFiles, readIssueNumbers, readLogSummary } from "@/features/logs/utils/summary";
@@ -52,8 +52,9 @@ export function useLogRows(input: LogRowsInput) {
   const rows = filterRowsByTarget(allRows, targetKey);
 
   const rowsToRead = pickRowsToRead(allRows, targetKey);
+  const candidateFiles = rowsToRead.flatMap((row) => row.files);
   const filesToRead = pickSummaryFiles(
-    rowsToRead.flatMap((row) => row.files),
+    candidateFiles,
     READ_COUNT + extraReadCount,
     PERIODIC_READ_COUNT + extraReadCount,
   );
@@ -80,11 +81,10 @@ export function useLogRows(input: LogRowsInput) {
   }
 
   function isChecking(row: LogRow) {
-    const statuses = row.files.map((file) => getSummaryState(file).status);
-    return row.target === null && (statuses.includes("unread") || statuses.includes("pending"));
+    const hasPending = row.files.some((file) => getSummaryState(file).status === "pending");
+    return row.target === null && hasPending;
   }
 
-  const shownFiles = rows.flatMap((row) => row.files);
   return {
     hasAnyRow: allRows.length > 0,
     rows,
@@ -93,7 +93,7 @@ export function useLogRows(input: LogRowsInput) {
       items: day.rows.map(makeItem),
     })),
     checkingCount: targetKey === null ? 0 : rowsToRead.filter(isChecking).length,
-    unreadCount: shownFiles.filter((file) => getSummaryState(file).status === "unread").length,
+    unreadCount: candidateFiles.length - filesToRead.length,
   };
 }
 
@@ -118,7 +118,7 @@ function makeRowsOfShownRoles(
     findIssueOfPull,
   );
   const runRows = makeRowsWithoutLog(runs.values(), files, isAllRoles, findIssueOfPull);
-  return mergeRowsByRun(
+  return mergeRowsByTime(
     logRows,
     runRows.filter((row) => isShownRole(row.role)),
   );

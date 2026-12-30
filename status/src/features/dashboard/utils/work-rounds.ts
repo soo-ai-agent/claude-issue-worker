@@ -20,16 +20,15 @@ export interface WorkRoundSource {
 }
 
 export function makeWorkRounds(source: WorkRoundSource): WorkRound[] {
-  const failedComments = source.pullRequestComments.filter(isFailedVerdict);
-  const failedTimes = failedComments.map((comment) => comment.created_at);
+  const roundEndTimes = getRoundEndTimes(source.pullRequestComments);
   const workerCommits = source.commits.filter((commit) => !isTesterCommit(commit, source.testRuns));
   const commitsByRound = Map.groupBy(workerCommits, (commit) =>
-    getRoundIndex(failedTimes, commit.commit.committer.date),
+    getRoundIndex(roundEndTimes, commit.commit.committer.date),
   );
 
-  const isWorkingOnTasks = source.isWorkerRunning && failedTimes.length === 0;
+  const isWorkingOnTasks = source.isWorkerRunning && roundEndTimes.length === 0;
   const rounds = [makeFirstRound(source, commitsByRound.get(0) ?? [], isWorkingOnTasks)];
-  for (let index = 1; index <= failedTimes.length; index += 1) {
+  for (let index = 1; index <= roundEndTimes.length; index += 1) {
     const commits = commitsByRound.get(index) ?? [];
     if (commits.length > 0) {
       rounds.push({ round: index + 1, tasks: [], otherCommits: commits });
@@ -52,6 +51,13 @@ function makeFirstRound(
   const taskCommits = tasks.flatMap((task) => task.commits);
   const otherCommits = commits.filter((commit) => !taskCommits.includes(commit));
   return { round: 1, tasks, otherCommits };
+}
+
+export function getRoundEndTimes(comments: Comment[]): string[] {
+  const roundEnds = comments.filter(
+    (comment) => isFailedVerdict(comment) || isCiFailedComment(comment),
+  );
+  return roundEnds.map((comment) => comment.created_at);
 }
 
 export function getRoundIndex(roundEndTimes: string[], time: string): number {

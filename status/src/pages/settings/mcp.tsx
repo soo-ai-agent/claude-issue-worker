@@ -17,6 +17,7 @@ import {
   type McpServerRow,
   removeMcpServer,
 } from "@/features/settings/utils/mcp-server";
+import { InputError } from "@/lib/api-error";
 import { type McpServers, mcpServersOptions, saveMcpServers } from "@/lib/github/setup";
 
 const SECRETS_URL = `https://github.com/${REPOSITORY}/settings/secrets/actions`;
@@ -46,11 +47,22 @@ function McpSettings({ servers }: { servers: McpServers }) {
   }
 
   function add(name: string, where: string, onAdded: () => void) {
-    save.mutate(addMcpServer(servers, name, where), { onSuccess: onAdded });
+    save.mutate(
+      (latestServers) => {
+        const problem = checkMcpServerName(name, latestServers);
+        if (problem !== null) {
+          throw new InputError(problem);
+        }
+        return addMcpServer(latestServers, name, where);
+      },
+      { onSuccess: onAdded },
+    );
   }
 
   function remove(name: string) {
-    save.mutate(removeMcpServer(servers, name), { onSettled: closeConfirm });
+    save.mutate((latestServers) => removeMcpServer(latestServers, name), {
+      onSettled: closeConfirm,
+    });
   }
 
   return (
@@ -162,9 +174,10 @@ function AddForm({ servers, isSaving, onAdd }: AddFormProps) {
   const [where, setWhere] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
 
-  function clear() {
-    setName("");
-    setWhere("");
+  // 저장하는 사이에 적은 다음 서버는 남긴다
+  function clearAdded() {
+    setName((now) => (now === name ? "" : now));
+    setWhere((now) => (now === where ? "" : now));
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -172,7 +185,7 @@ function AddForm({ servers, isSaving, onAdd }: AddFormProps) {
     const nameProblem = checkMcpServerName(name, servers);
     setProblem(nameProblem);
     if (nameProblem === null) {
-      onAdd(name, where, clear);
+      onAdd(name, where, clearAdded);
     }
   }
 

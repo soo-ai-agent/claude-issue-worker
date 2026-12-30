@@ -46,7 +46,7 @@ Claude Code 는 저장소 맨 위의 `CLAUDE.md` 를 실행할 때마다 읽는�
 
 `rm -rf node_modules` 처럼 폴더 하나를 지우는 명령과 엔진이 쓰는 `git add`, `git commit`, `git status`,
 `git diff`, `git log`, `npm test` 는 막지 않는다.
-명령 글 안의 낱말로 판단하므로, `grep "DROP TABLE"` 처럼 그 낱말을 찾기만 하는 명령도 막힐 수 있다.
+`git commit` 의 메시지는 보지 않는다. 다른 명령은 글 안의 낱말로 판단하므로, `grep "DROP TABLE"` 처럼 그 낱말을 찾기만 하는 명령도 막힐 수 있다.
 
 `guard-edit.sh` 는 `.github/claude.yml`, `.github/workflows/*`, `.claude/settings.json`,
 `.claude/settings.local.json`, `.claude/hooks/*` 편집을 막는다. Claude 가 안전장치를 스스로 끄지 못하게 하기 위해서다.

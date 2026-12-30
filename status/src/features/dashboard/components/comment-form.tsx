@@ -4,6 +4,7 @@ import { useLocation } from "react-router-dom";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
 import { readChecklist } from "@/features/dashboard/utils/checklist";
+import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
 import { type PromptOptions, PromptReader } from "@/features/prompt/types";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
@@ -36,7 +37,10 @@ export function CommentForm({ issue, answerTemplate }: CommentFormProps) {
   const isTemplateOnly = body.trim() === answerTemplate?.trim();
 
   function send(options: PromptOptions) {
-    creation.mutate(addPromptOptions(body.trim(), options), { onSuccess: () => setTyped("") });
+    setTyped("");
+    creation.mutate(addPromptOptions(body.trim(), options), {
+      onError: () => setTyped((typedText) => addUnsentText(typedText ?? "", body)),
+    });
   }
 
   if (issue.state !== "open") {
@@ -69,7 +73,7 @@ export function CommentForm({ issue, answerTemplate }: CommentFormProps) {
         }
         canSend={!creation.isPending && !isTemplateOnly}
         onSend={send}
-        submitLabel="코멘트 남기기"
+        submitLabel={creation.isPending ? "보내는 중…" : "코멘트 남기기"}
       />
       {creation.isSuccess && (
         <p className={styles.sent} role="status">

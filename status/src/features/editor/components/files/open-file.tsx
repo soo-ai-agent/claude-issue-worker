@@ -11,7 +11,6 @@ import { useFileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView } from "@/features/editor/types";
 import type { CommitBlock } from "@/features/editor/utils/commit-block";
 import {
-  type Draft,
   type DraftSet,
   type FileSource,
   findEditBlock,
@@ -99,7 +98,8 @@ function FileContent({
   const isCommitting = useIsMutating({ mutationKey: COMMIT_MUTATION_KEY }) > 0;
   const { path } = entry;
   const canShow = canShowFile(entry);
-  const draft: Draft | undefined = drafts.files[path];
+  // constructor 같은 파일 이름을 객체에 본래 있는 것으로 잘못 찾지 않게 hasOwn 으로 본다
+  const draft = Object.hasOwn(drafts.files, path) ? drafts.files[path] : undefined;
   const canShowDiff = canShow && draft !== undefined;
   const view = address.view === CodeView.DIFF && !canShowDiff ? CodeView.CODE : address.view;
   const readOnlyReason = findReadOnlyReason();

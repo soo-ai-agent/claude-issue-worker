@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { type Dispatch, type SetStateAction, useLayoutEffect, useRef } from "react";
 
 import { CodeRequestForm, type FormFocus } from "@/features/dashboard/components/code-request-form";
 import { getLinesInRange } from "@/features/editor/utils/code-lines";
@@ -14,7 +14,7 @@ interface AskDialogProps {
   range: LineRange;
   focus: FormFocus;
   text: string;
-  onTextChange: (text: string) => void;
+  onTextChange: Dispatch<SetStateAction<string>>;
   onRangeChange: (range: LineRange, focus: FormFocus) => void;
   onClose: () => void;
 }

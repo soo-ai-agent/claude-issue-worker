@@ -9,6 +9,7 @@ import {
   shouldSearchMore,
   makeVersionChoices,
   getVersionKind,
+  isPinnedToCommit,
   shortenRef,
 } from "./skill-source";
 import { type RepoCandidate, VersionKind } from "@/features/skills/types";
@@ -59,6 +60,19 @@ test("버전 값은 기본 브랜치, 다른 브랜치, 태그, 커밋, 직접 �
     VersionKind.TAG,
     VersionKind.COMMIT,
     VersionKind.CUSTOM,
+  ]);
+});
+
+test("최신 커밋이나 최신 커밋을 가리키는 태그로 고정했으면 최신이다", () => {
+  const tags = [
+    { name: "v1", sha: "old" },
+    { name: "v2", sha: SHA },
+  ];
+  expect([SHA, "v2", "v1", "next"].map((ref) => isPinnedToCommit(ref, SHA, tags))).toEqual([
+    true,
+    true,
+    false,
+    false,
   ]);
 });
 

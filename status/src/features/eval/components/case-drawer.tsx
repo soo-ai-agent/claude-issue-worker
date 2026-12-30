@@ -6,13 +6,7 @@ import { ChangedCells, FailedGraders } from "@/features/eval/components/case-rea
 import { getColumnLabel, makeCellDetailText, makeCellTitle } from "@/features/eval/utils/cell";
 import { makeValueText } from "@/features/eval/utils/eval";
 import styles from "./case-drawer.module.css";
-import {
-  type CaseDiff,
-  CellChange,
-  ColumnKind,
-  type MatrixCell,
-  MetricUnit,
-} from "@/features/eval/types";
+import { type CaseDiff, CellChange, ColumnKind, MetricUnit } from "@/features/eval/types";
 
 interface CaseDrawerProps {
   diff: CaseDiff;
@@ -172,7 +166,7 @@ function CellList({ title, diff, kind }: CellListProps) {
             <span className={styles.cellValues}>
               {cell.baseline === null
                 ? "-"
-                : makeCellDetailText(cell.column, cell.baseline, getBaselineRuns(diff, cell))}
+                : makeCellDetailText(cell.column, cell.baseline, cell.baselineRuns)}
               <span aria-hidden="true"> → </span>
               <span className="sr-only">에서 </span>
               <strong>{makeCellDetailText(cell.column, cell.candidate, cell.runs)}</strong>
@@ -182,9 +176,4 @@ function CellList({ title, diff, kind }: CellListProps) {
       </ul>
     </div>
   );
-}
-
-function getBaselineRuns(diff: CaseDiff, cell: MatrixCell): number {
-  const grader = diff.baselineCase?.graders.find((found) => found.name === cell.column.name);
-  return grader?.runs ?? cell.runs;
 }

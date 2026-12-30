@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 
 import { getLiveFolderEntries, getTextFile } from "@/lib/github/contents";
-import { getThreads } from "./workspace";
+import { changesOptions, getThreads } from "./workspace";
 
 vi.mock("@/lib/github/contents", () => ({ getLiveFolderEntries: vi.fn(), getTextFile: vi.fn() }));
 
@@ -22,4 +22,9 @@ test("sha 가 바뀐 대화 파일만 다시 읽는다", async () => {
   ]);
   await getThreads("web");
   expect(getTextFile).toHaveBeenCalledTimes(2);
+});
+
+test("기준 브랜치가 다르면 변경분을 따로 기억한다", () => {
+  const mainKey = changesOptions("main", "w/web").queryKey;
+  expect(changesOptions("develop", "w/web").queryKey).not.toEqual(mainKey);
 });

@@ -1,7 +1,6 @@
 import { EngineWorkflow } from "@/config/engine";
 import { Stage } from "@/features/dashboard/types";
 import type { PullRequest, WorkflowRun } from "@/types/github";
-import type { IssueDetail } from "@/types/shared";
 
 const STAGE_BY_WORKFLOW_FILE: Record<string, Stage> = {
   [EngineWorkflow.WORK]: Stage.WORK,
@@ -59,10 +58,13 @@ export function getIssueTestRuns(
   );
 }
 
-export function findUnfinishedRun(detail: IssueDetail): WorkflowRun | null {
-  const prNumbers = getPullRequestNumbers(detail.pullRequest);
-  const unfinishedRuns = detail.runs.filter(
-    (run) => run.status !== "completed" && isRunOfIssue(run, detail.issue.number, prNumbers),
+export function findUnfinishedRun(
+  runs: WorkflowRun[],
+  issueNumber: number,
+  prNumbers: number[],
+): WorkflowRun | null {
+  const unfinishedRuns = runs.filter(
+    (run) => run.status !== "completed" && isRunOfIssue(run, issueNumber, prNumbers),
   );
   const activeRun = unfinishedRuns.find((run) => run.status === "in_progress");
   return activeRun ?? unfinishedRuns[0] ?? null;

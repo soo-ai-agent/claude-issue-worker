@@ -53,6 +53,7 @@ read_options() {
       --skills) AGENT_SKILLS="$2" ;;
       *)        stop_with_message "모르는 인자: $1" ;;
     esac
+    stop_if_no_value "$@"
     shift 2
   done
   if [ -z "$PR_NUMBER" ]; then
@@ -142,10 +143,9 @@ print_diff_and_request_and_rules() {
 }
 
 write_review_comment() {
-  local result_text rounds_so_far this_round
+  local result_text rounds_so_far
   rounds_so_far=$(count_reviews)
-  this_round=$((rounds_so_far + 1))
-  result_text="$(get_verdict_text) (${this_round}/$(get_max_rounds))"
+  result_text="$(get_verdict_text)$(get_round_text "$rounds_so_far")"
   write_summary "### ${REVIEW_TITLE} — ${result_text} · PR #${PR_NUMBER}"
   {
     printf '## %s — %s\n\n' "$REVIEW_TITLE" "$result_text"

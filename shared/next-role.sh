@@ -67,9 +67,13 @@ is_tester_first() {
 
 ask_worker_to_fix() {
   local rounds_so_far="$1" fix_request_file="$2" message_at_max_rounds="$3" message_if_start_fails="$4" ask="$5" last_reason="$6"
+  local ask_to_start_again="일꾼이 다시 시작하도록 이 PR 의 이슈에 「다시 해 주세요」라고 코멘트를 남겨 주세요."
   local why="일꾼이 여러 번 고쳤지만 아직 풀리지 않았어요. 남은 문제는 바로 위 결과에 있어요."
   if [ -n "$last_reason" ]; then
     why="일꾼이 여러 번 고쳤지만 아직 풀리지 않았어요. 마지막 결과: ${last_reason}"
+  fi
+  if [ -z "$rounds_so_far" ]; then
+    tell_pr_and_stop "$message_if_start_fails" "PR 의 코멘트를 읽지 못해 지금까지 몇 번 고쳤는지 알 수 없어요." "$ask_to_start_again"
   fi
   if [ "$rounds_so_far" -ge "$(get_max_rounds)" ]; then
     stop_pr "$PR_NUMBER" "$message_at_max_rounds" "$why" "$ask"
@@ -78,8 +82,7 @@ ask_worker_to_fix() {
 
   if ! start_workflow "$WORK_WORKFLOW" "node=fix" "prompt=$(cat "$fix_request_file")" "branch=${SOURCE_BRANCH}" \
     "context_type=pr" "context_number=${PR_NUMBER}"; then
-    tell_pr_and_stop "$message_if_start_fails" "일꾼(${WORK_WORKFLOW})을 띄우지 못했어요." \
-      "일꾼이 다시 시작하도록 이 PR 의 이슈에 「다시 해 주세요」라고 코멘트를 남겨 주세요."
+    tell_pr_and_stop "$message_if_start_fails" "일꾼(${WORK_WORKFLOW})을 띄우지 못했어요." "$ask_to_start_again"
   fi
   set_step_label "$PR_NUMBER" claude-fixing
   echo "재작업 트리거됨 (앞선 ${rounds_so_far}회)"
@@ -93,9 +96,19 @@ get_max_rounds() {
   esac
 }
 
+# 예: 「 (2/3)」. 앞선 회차를 세지 못했으면 틀린 회차를 적지 않고 비운다
+get_round_text() {
+  local rounds_so_far="$1"
+  if [ -n "$rounds_so_far" ]; then
+    printf ' (%s/%s)' "$((rounds_so_far + 1))" "$(get_max_rounds)"
+  fi
+}
+
 count_comments_with_title() {
   local pr_number="$1" title="$2"
-  read_pr_comments "$pr_number"
+  if ! read_pr_comments "$pr_number"; then
+    return 1
+  fi
   node "$SHARED_DIR/count-comments.js" "$title"
 }
 

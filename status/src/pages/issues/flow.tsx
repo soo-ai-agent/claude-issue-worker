@@ -72,7 +72,7 @@ function FlowColumn({ stage, cards, personGuides }: FlowColumnProps) {
         <IssueCard
           key={card.issue.number}
           card={card}
-          sentence={personGuides.get(card.issue.number)?.guide.whatHappened}
+          guide={personGuides.get(card.issue.number)?.guide}
         />
       ))}
       {shownCards.length < cards.length && (

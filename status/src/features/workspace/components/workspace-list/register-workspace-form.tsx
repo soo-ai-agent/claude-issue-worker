@@ -25,6 +25,13 @@ export function RegisterWorkspaceForm({ defaultBranch, baseBranch }: RegisterWor
   });
   const cleanName = name.trim();
 
+  // 등록하는 사이에 적은 다음 작업은 남긴다
+  function clearRegistered() {
+    setName((now) => (now === name ? "" : now));
+    setBranch((now) => (now === branch ? "" : now));
+    setFolder((now) => (now === folder ? "" : now));
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const workspace = {
@@ -35,7 +42,7 @@ export function RegisterWorkspaceForm({ defaultBranch, baseBranch }: RegisterWor
     const foundProblem = findWorkspaceProblem(workspace, defaultBranch, baseBranch);
     setProblem(foundProblem);
     if (foundProblem === null) {
-      register.mutate(workspace, { onSuccess: () => setName("") });
+      register.mutate(workspace, { onSuccess: clearRegistered });
     }
   }
 

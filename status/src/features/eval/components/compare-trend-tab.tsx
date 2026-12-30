@@ -89,16 +89,20 @@ function HistoryTable({ history, hasConditionColumn }: HistoryTableProps) {
       <table className={tableStyles.table} aria-label="회차별 점수">
         <thead>
           <tr>
-            <th>커밋</th>
-            <th>때</th>
+            <th scope="col">커밋</th>
+            <th scope="col">때</th>
             {CRITERIA.map((criterion) => (
-              <th key={criterion} className={styles.num}>
+              <th key={criterion} scope="col" className={styles.num}>
                 {CRITERION_LABELS[criterion]}
               </th>
             ))}
-            <th className={styles.num}>종합 점수</th>
-            {hasConditionColumn && <th>조건</th>}
-            <th className={styles.num}>비용</th>
+            <th scope="col" className={styles.num}>
+              종합 점수
+            </th>
+            {hasConditionColumn && <th scope="col">조건</th>}
+            <th scope="col" className={styles.num}>
+              비용
+            </th>
           </tr>
         </thead>
         <tbody>

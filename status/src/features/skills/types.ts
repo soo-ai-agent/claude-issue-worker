@@ -32,12 +32,19 @@ export enum SkillAction {
   DELETE = "delete",
 }
 
+export interface SkillChangeFile {
+  path: string;
+  text: string;
+  // 고치기 시작할 때의 sha. 새 파일은 null
+  sha: string | null;
+}
+
 export interface SkillChange {
   repo: string;
   action: SkillAction;
   group: string;
   name: string;
-  files: { path: string; text: string }[];
+  files: SkillChangeFile[];
 }
 
 export enum SkillSource {
@@ -81,6 +88,11 @@ export enum VersionKind {
   TAG = "tag",
   COMMIT = "commit",
   CUSTOM = "custom",
+}
+
+export interface VersionTag {
+  name: string;
+  sha: string;
 }
 
 export interface VersionChoice {

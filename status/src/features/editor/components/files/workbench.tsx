@@ -42,7 +42,7 @@ interface WorkbenchProps {
 
 export function Workbench({ branch, detail }: WorkbenchProps) {
   const address = useFileAddress();
-  const { drafts, setDrafts, isSaveFailed } = useDrafts(branch);
+  const { drafts, setDrafts, finishCommit, isSaveFailed } = useDrafts(branch);
   const [isAllFilesShown, setIsAllFilesShown] = useState(false);
   const [isHistoryShown, setIsHistoryShown] = useState(false);
   const [isListFolded, setIsListFolded] = useState(() => loadFolded(LIST_FOLD_KEY));
@@ -146,7 +146,10 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
           setDrafts={setDrafts}
           commitBlock={commitBlock}
           selectedPath={selectedPath}
-          onCommitted={(sha) => setUploaded({ previousRef: loadedRef, sha })}
+          onCommitted={(sha, uploadedDrafts) => {
+            finishCommit(sha, uploadedDrafts);
+            setUploaded({ previousRef: loadedRef, sha });
+          }}
           onLastDraftRemoved={() => previewRef.current?.focus()}
         />
       )}

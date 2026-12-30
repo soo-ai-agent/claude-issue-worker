@@ -48,10 +48,10 @@ export function SkillEval({ skill }: { skill: string }) {
   ) {
     return <QueryLoading />;
   }
-  const error =
-    historyQuery.error ?? pullsQuery.error ?? candidateQuery.error ?? baselineQuery.error;
-  if (error !== null) {
-    return <QueryErrorNotice error={error} />;
+  const queries = [historyQuery, pullsQuery, candidateQuery, baselineQuery];
+  const failedQuery = queries.find((query) => query.isLoadingError);
+  if (failedQuery !== undefined) {
+    return <QueryErrorNotice error={failedQuery.error} />;
   }
 
   const candidate = candidateQuery.data ?? null;

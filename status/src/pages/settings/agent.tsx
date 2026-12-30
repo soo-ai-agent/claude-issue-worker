@@ -4,33 +4,39 @@ import { CLAUDE_MODELS } from "@/config/claude";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SettingsGroupsForm } from "@/features/settings/components/settings-form";
+import {
+  type SettingGroup,
+  SettingsGroupsForm,
+} from "@/features/settings/components/settings-form";
 import { FieldKind, type SettingField } from "@/features/settings/types";
 import { agentsOptions } from "@/lib/github/setup";
 
 export function SettingsAgentRoute() {
   const agentsQuery = useQuery(agentsOptions());
-  if (agentsQuery.isPending) {
+  // 실패한 조회를 다시 받는 동안 isPending 이 되어, 그때 폼을 떼면 고치던 값이 사라진다
+  if (!agentsQuery.isFetched) {
     return <QueryLoading />;
   }
-  const modelGroup = { title: "모델", fields: MODEL_FIELDS };
-  if (agentsQuery.isLoadingError) {
-    return (
-      <>
-        <SettingsGroupsForm groups={[modelGroup]} />
-        <QueryErrorNotice error={agentsQuery.error} />
-      </>
-    );
+  const groups = [MODEL_GROUP];
+  if (agentsQuery.data !== undefined) {
+    groups.push(makeAgentGroup(agentsQuery.data));
   }
-  const agents = agentsQuery.data;
-  const agentGroup = {
+  return (
+    <>
+      <SettingsGroupsForm groups={groups} />
+      {agentsQuery.isLoadingError && <QueryErrorNotice error={agentsQuery.error} />}
+    </>
+  );
+}
+
+function makeAgentGroup(agents: string[]): SettingGroup {
+  return {
     title: "서브 에이전트",
     description:
       "큰 일을 서브 에이전트에게 나눠 맡길지, 역할마다 어느 역할 파일(.claude/agents)을 따를지 정해요.",
     notice: agents.length === 0 && <NoAgents />,
     fields: makeAgentFields(agents),
   };
-  return <SettingsGroupsForm groups={[modelGroup, agentGroup]} />;
 }
 
 function NoAgents() {
@@ -75,6 +81,8 @@ const MODEL_FIELDS = [
     "「대화로 작업」 화면에서 사람과 대화하며 일하는 역할이에요.",
   ),
 ];
+
+const MODEL_GROUP: SettingGroup = { title: "모델", fields: MODEL_FIELDS };
 
 function makeModelField(
   name: string,

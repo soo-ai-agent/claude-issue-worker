@@ -12,7 +12,7 @@ try {
 }
 
 const wipeTargets = new Set(["/", "/*", "~", "~/", "~/*", ".", "./", "./*", "..", "../", "../*", "*",
-  "$HOME", "$HOME/", "$HOME/*", "${HOME}", "${HOME}/", "\"$HOME\"",
+  "$HOME", "$HOME/", "$HOME/*", "${HOME}", "${HOME}/",
   // 체크포인트도 .git 안에 있어서 .git 을 지우면 되돌릴 길이 사라져요
   ".git", "./.git", ".git/"]);
 
@@ -51,12 +51,18 @@ const dangerousPatterns = [
   [/\bchmod\s+(.*\s)?-[a-zA-Z]*R[a-zA-Z]*\s+(.*\s)?0?777\b/, "chmod -R 777 은 모든 파일을 누구나 쓰게 열어요."],
 ];
 
-if (command.split(/&&|\|\||[;|&\n]/).some(isWipingEverything)) {
+// 커밋 메시지에는 "drop table 문구 고침" 처럼 위험한 낱말이 들어도 돼요
+const commitCommand = new RegExp(String.raw`^\s*` + git + String.raw`commit\b`);
+// rm -rf "/" 처럼 따옴표를 쳐도, 줄 끝의 \ 로 줄을 나눠도 같은 명령이에요
+const plainCommand = command.replace(/\\\n/g, " ").replace(/["\x27]/g, "");
+const segments = plainCommand.split(/&&|\|\||[;|&\n]/).filter((segment) => !commitCommand.test(segment));
+
+if (segments.some(isWipingEverything)) {
   console.error("훅이 막았어요: 루트, 홈, 저장소 전체를 지우는 rm -r 은 쓸 수 없어요. 지울 폴더를 콕 집어 주세요.");
   process.exit(2);
 }
 for (const [pattern, reason] of dangerousPatterns) {
-  if (pattern.test(command)) {
+  if (segments.some((segment) => pattern.test(segment))) {
     console.error(`훅이 막았어요: ${reason}`);
     process.exit(2);
   }

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -20,6 +21,7 @@ export function SettingsSkillsRoute() {
   const addDirs = settingsQuery.data === undefined ? undefined : (values.CLAUDE_ADD_DIRS ?? "");
   const localQuery = useQuery(localSkillsOptions(addDirs));
   const { repo, groups, repository, shared } = useReadSkillsConnection(values);
+  const [isSharedReady, setIsSharedReady] = useState(false);
 
   if (settingsQuery.isLoadingError) {
     return <QueryErrorNotice error={settingsQuery.error} />;
@@ -33,8 +35,12 @@ export function SettingsSkillsRoute() {
   const isFound = repository.status === "success" && repository.data !== null;
   const isUnreadable = repository.status === "success" && repository.data === null;
   const isSharedPending = isFound && shared.status === "pending";
-  if (repo !== "" && (repository.status === "pending" || isSharedPending)) {
-    return <QueryLoading />;
+  if (!isSharedReady) {
+    if (repo !== "" && (repository.status === "pending" || isSharedPending)) {
+      return <QueryLoading />;
+    }
+    // 실패한 조회를 다시 받으면 pending 으로 돌아가, 그때 폼을 떼면 고르던 스킬이 사라진다
+    setIsSharedReady(true);
   }
   const sharedSkills = shared.status === "success" ? shared.data : [];
   const skills = mergeSkills(localQuery.data, pickSkillsInGroups(sharedSkills, groups));

@@ -184,10 +184,8 @@ export function getConflictPaths(set: DraftSet, entries: TreeEntry[]): string[] 
 export function moveDraftsToBase(set: DraftSet, entries: TreeEntry[], base: string): DraftSet {
   const files: Record<string, Draft> = {};
   for (const [path, draft] of Object.entries(set.files)) {
-    const blobSha = findBlobSha(entries, path);
-    if (blobSha !== undefined) {
-      files[path] = { text: draft.text, blobSha };
-    }
+    const blobSha = findBlobSha(entries, path) ?? draft.blobSha;
+    files[path] = { text: draft.text, blobSha };
   }
   return { ...set, base, files };
 }

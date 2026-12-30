@@ -4,6 +4,13 @@ stop_with_message() {
   exit 2
 }
 
+stop_if_no_value() {
+  local option="$1"
+  if [ $# -lt 2 ]; then
+    stop_with_message "값이 없어요: $option"
+  fi
+}
+
 stop_if_uncommitted_changes() {
   if [ -z "$(git status --porcelain)" ]; then
     return 0

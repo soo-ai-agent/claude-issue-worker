@@ -32,7 +32,8 @@ export function WorkspaceListRoute() {
     mutationFn: removeWorkspace,
     onSettled: () => queryClient.invalidateQueries({ queryKey: workspacesOptions().queryKey }),
   });
-  if (workspacesQuery.isPending || repositoryQuery.isPending || settingsQuery.isPending) {
+  // 설정을 읽지 못해도 폼은 그린다. 다시 받는 동안 떼면 적던 글이 사라진다
+  if (workspacesQuery.isPending || repositoryQuery.isPending || !settingsQuery.isFetched) {
     return <QueryLoading />;
   }
   if (workspacesQuery.isLoadingError) {

@@ -63,8 +63,12 @@ export function NewSkillRoute() {
       group,
       name,
       files: [
-        { path: `${folder}/SKILL.md`, text: makeSkillTemplate(name, description.trim()) },
-        { path: `${folder}/PURPOSE.md`, text: makePurposeTemplate(name) },
+        {
+          path: `${folder}/SKILL.md`,
+          text: makeSkillTemplate(name, description.trim()),
+          sha: null,
+        },
+        { path: `${folder}/PURPOSE.md`, text: makePurposeTemplate(name), sha: null },
       ],
     });
   }

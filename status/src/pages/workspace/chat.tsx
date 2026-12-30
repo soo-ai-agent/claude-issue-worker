@@ -63,7 +63,8 @@ export function WorkspaceChatRoute() {
   const threadId = searchParams.get("thread") ?? threads[0]?.id ?? firstThreadId;
   const thread = threads.find((item) => item.id === threadId);
   const turns = thread?.turns ?? [];
-  const now = Date.now();
+  // 조회한 내용이 같아도 이 값은 바뀌어, 답 없이 끝난 차례를 다시 살핀다
+  const now = threadsQuery.dataUpdatedAt;
 
   const busyRun = findBusyRun(runs, workspace.name);
   // https://react.dev/reference/react/useState#storing-information-from-previous-renders

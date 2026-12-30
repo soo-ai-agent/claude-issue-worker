@@ -6,13 +6,13 @@ import { CommentForm } from "@/features/dashboard/components/comment-form";
 import styles from "@/features/dashboard/components/issue/issue-overview.module.css";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
 import { PersonCause, type StageState } from "@/features/dashboard/types";
-import { findUnfinishedRun } from "@/features/dashboard/utils/issue-runs";
+import { findUnfinishedRun, getPullRequestNumbers } from "@/features/dashboard/utils/issue-runs";
 import { findGuideWithReason, findPersonGuide } from "@/features/dashboard/utils/person";
 import { getDetailStage } from "@/features/dashboard/utils/stage";
 import { findRunActivity, mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
-import { CommentStart, isReviewComment, isStopComment, isTestComment } from "@/utils/comment-kind";
+import { CommentStart, isRestartOrVerdict, isStopComment } from "@/utils/comment-kind";
 
 const CODE_SECTION_START = "\n## 바뀐 코드\n";
 
@@ -56,7 +56,8 @@ interface NowSectionProps {
 
 function NowSection({ detail, comments }: NowSectionProps) {
   const isClosed = detail.issue.state === "closed";
-  const run = findUnfinishedRun(detail);
+  const prNumbers = getPullRequestNumbers(detail.pullRequest);
+  const run = findUnfinishedRun(detail.runs, detail.issue.number, prNumbers);
   const activity = findRunActivity(comments, run);
   // 「다시 돌리기」는 결과가 달릴 때까지 코멘트를 남기지 않아 실행으로 안다
   const openStop = run === null ? findOpenStop(getDetailStage(detail), comments) : undefined;
@@ -116,9 +117,7 @@ function findOpenStop(state: StageState, comments: Comment[]): Comment | undefin
 }
 
 function isRestartOrResult(comment: Comment): boolean {
-  const isRestart = comment.body.startsWith(CommentStart.DISPATCH);
-  const isWorkReport = comment.body.startsWith(CommentStart.WORK_REPORT);
-  return isRestart || isWorkReport || isTestComment(comment) || isReviewComment(comment);
+  return isRestartOrVerdict(comment) || comment.body.startsWith(CommentStart.WORK_REPORT);
 }
 
 function getFirstLineText(comment: Comment): string {

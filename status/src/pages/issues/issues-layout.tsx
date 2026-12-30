@@ -13,13 +13,20 @@ import {
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
 import { Stage } from "@/features/dashboard/types";
+import {
+  DraftFilter,
+  filterDrafts,
+  makeDraftSummaries,
+} from "@/features/dashboard/utils/draft-threads";
 import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
+import { workspaceRunsOptions } from "@/lib/github/workspace";
 
 export function IssuesLayout() {
   const boardQuery = useQuery(boardOptions());
   const threadsQuery = useGetDraftThreads();
+  const runsQuery = useQuery(workspaceRunsOptions());
   const personGuides = usePersonGuides();
 
   let summary = "Claude 에게 맡긴 이슈예요.";
@@ -30,9 +37,8 @@ export function IssuesLayout() {
     summary = `열린 이슈 ${cards.length - closedCount}개, 닫힌 이슈 ${closedCount}개예요.`;
     todoCount = makePersonTodoItems(cards, personGuides).length;
   }
-  const openDrafts = (threadsQuery.data ?? []).filter(
-    (thread) => thread.turns.length > 0 && thread.issue === undefined,
-  );
+  const allDrafts = makeDraftSummaries(threadsQuery.data ?? [], runsQuery.data ?? [], Date.now());
+  const openDrafts = filterDrafts(allDrafts, DraftFilter.OPEN);
 
   return (
     <>

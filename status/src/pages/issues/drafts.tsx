@@ -65,7 +65,11 @@ export function DraftsRoute() {
     return <QueryErrorNotice error={threadsQuery.error} />;
   }
 
-  const allDrafts = makeDraftSummaries(threadsQuery.data, runsQuery.data ?? [], Date.now());
+  const allDrafts = makeDraftSummaries(
+    threadsQuery.data,
+    runsQuery.data ?? [],
+    threadsQuery.dataUpdatedAt,
+  );
   const shownDrafts = filterDrafts(allDrafts, filter);
   const pickedDrafts = shownDrafts.filter(
     (draft) => pickedIds.includes(draft.id) && canRemoveDraft(draft),

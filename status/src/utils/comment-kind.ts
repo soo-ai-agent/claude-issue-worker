@@ -20,9 +20,14 @@ export enum CommentStart {
 
 const ENGINE_COMMENT_STARTS = [...Object.values(CommentStart), "🤖", "## 🧪"];
 
+// 사람의 답도 ✅ 로 시작할 수 있어 뒤의 말까지 견준다.
+// 예: 「✅ 연결된 PR 이 머지되어 …」, 「✅ PR #7 을 `develop` 브랜치에 …」, 「🧹 연결된 이슈 #5 가 …」
+const ENGINE_CLOSE_COMMENT =
+  /^(?:✅ 연결된 PR 이 머지되어|✅ PR #\d+ 을 `|🧹 연결된 이슈 #\d+ 가)/u;
+
 export function isPersonComment(comment: Comment): boolean {
-  const isEngineComment = ENGINE_COMMENT_STARTS.some((start) => comment.body.startsWith(start));
-  return !isEngineComment;
+  const hasEngineStart = ENGINE_COMMENT_STARTS.some((start) => comment.body.startsWith(start));
+  return !hasEngineStart && !ENGINE_CLOSE_COMMENT.test(comment.body);
 }
 
 // 엔진은 저장소를 고칠 수 있는 사람의 코멘트만 답으로 읽는다
@@ -33,13 +38,18 @@ export function isReply(comment: Comment): boolean {
 }
 
 export function hasPersonReply(comments: Comment[]): boolean {
+  return getRepliesAfterStart(comments).length > 0;
+}
+
+// 엔진도 이 코멘트들을 다음 일꾼에게 넘길 새 요청으로 읽는다
+export function getRepliesAfterStart(comments: Comment[]): Comment[] {
   const lastDispatchIndex = comments.findLastIndex(
     (comment) =>
       comment.body.startsWith(CommentStart.DISPATCH) ||
       comment.body.startsWith(CommentStart.QUESTION),
   );
   const commentsAfterDispatch = comments.slice(lastDispatchIndex + 1);
-  return commentsAfterDispatch.some(isReply);
+  return commentsAfterDispatch.filter(isReply);
 }
 
 export function isPlanComment(comment: Comment): boolean {
@@ -76,6 +86,11 @@ export function isGateComment(comment: Comment): boolean {
 
 export function isStopComment(comment: Comment): boolean {
   return comment.body.startsWith(CommentStart.STOP);
+}
+
+export function isRestartOrVerdict(comment: Comment): boolean {
+  const isRestart = comment.body.startsWith(CommentStart.DISPATCH);
+  return isRestart || isTestComment(comment) || isReviewComment(comment);
 }
 
 // 판정은 첫 줄에 있다. 예: 「## 🧪 Claude 테스트 — ❌ 실패 (1/3)」

@@ -37,7 +37,7 @@ export const workspaceQueryKeys = {
   runs: ["workspace-runs"] as const,
   tree: (branch: string) => ["workspace-tree", branch] as const,
   file: (branch: string, path: string) => ["workspace-file", branch, path] as const,
-  changes: (branch: string) => ["workspace-changes", branch] as const,
+  changes: (base: string, branch: string) => ["workspace-changes", base, branch] as const,
   fullLog: (name: string, threadId: string, run: number) =>
     ["workspace-full-log", name, threadId, run] as const,
 };
@@ -236,7 +236,7 @@ export function fileTextOptions(branch: string, path: string | null) {
 
 export function changesOptions(base: string | null, branch: string) {
   return queryOptions({
-    queryKey: workspaceQueryKeys.changes(branch),
+    queryKey: workspaceQueryKeys.changes(base ?? "", branch),
     queryFn: () => getChanges(base ?? "", branch),
     enabled: base !== null,
   });

@@ -1,7 +1,11 @@
+import contextlib
 import importlib.machinery
 import importlib.util
+import io
+import json
 import sys
 import unittest
+import urllib.error
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
@@ -142,10 +146,6 @@ class GateTest(unittest.TestCase):
         self.assertEqual(count, 1)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class GithubApiUrlTest(unittest.TestCase):
     def test_빈_경로는_끝에_빗금_없이_저장소_주소를_부른다(self):
         seen = []
@@ -170,8 +170,6 @@ class TokenTest(unittest.TestCase):
 
 class DecisionLogTest(unittest.TestCase):
     def test_관문_항목마다_통과_여부와_이유를_남긴다(self):
-        import contextlib
-        import io
         err = io.StringIO()
         with mock.patch.object(gate, "get_all_pages", return_value=[]), \
                 mock.patch.object(gate, "call_github_api", return_value={"default_branch": "main"}), \
@@ -182,3 +180,52 @@ class DecisionLogTest(unittest.TestCase):
         self.assertIn("PR #17: 관문 ✗ 리뷰한 커밋이 지금 커밋과 같음", err.getvalue())
         self.assertIn("PR #17: 관문 ✓ 바뀐 줄 15 ≤ 500", err.getvalue())
         self.assertIn("PR #17: claude-passed 를 붙여요 — 걸린 항목이 있어", err.getvalue())
+
+
+class WatchTest(unittest.TestCase):
+    def run_watch(self, answers):
+        posted = []
+
+        def answer(url, data=None, method="GET", accept=""):
+            path = url.removeprefix(f"{github.REPOSITORY_URL}/")
+            if method != "GET":
+                posted.append((method, path, data))
+            for start, value in answers.items():
+                if path.startswith(start):
+                    if isinstance(value, Exception):
+                        raise value
+                    return json.dumps(value).encode()
+            return b""
+
+        err = io.StringIO()
+        with mock.patch.object(github, "send_request", side_effect=answer), \
+                mock.patch.object(watch, "read_settings", return_value={}), \
+                mock.patch.object(watch, "DID", []) as did, mock.patch.object(gate, "DID", did), \
+                mock.patch.object(resume, "DID", did), contextlib.redirect_stderr(err):
+            self.assertEqual(watch.main(), 0)
+        return posted, err.getvalue().splitlines()[-1]
+
+    CI_PR = {"issues?labels=claude-ci": [{"number": 17, "pull_request": {}}], "pulls/17": pr(mergeable=None),
+             "actions/runs?": {"workflow_runs": []}, f"commits/{SHA}/check-runs": {"check_runs": []},
+             f"commits/{SHA}/status": {"statuses": []}}
+
+    def test_다시_돌리지_못한_것은_사람에게_넘기고_나머지를_이어서_본다(self):
+        refused = urllib.error.HTTPError("", 403, "", {}, None)
+        mark = {"user": BOT, "body": "<!-- claude-resume at=1 run=2 -->"}
+        posted, did = self.run_watch({
+            **self.CI_PR, "issues?labels=claude-limit": [{"number": 5}, {"number": 6}],
+            "issues/5/comments?": [mark], "issues/6/comments?": refused, "actions/runs/2/rerun": refused})
+
+        self.assertIn("⚠️", next(data["body"] for _, path, data in posted if path == "issues/5/comments"))
+        self.assertIn(("DELETE", "issues/5/labels/claude-limit", None), posted)
+        self.assertIn("#6 ", did)
+        self.assertIn("PR #17 ", did)
+
+    def test_병합할_수_있는지_아직_모르는_PR_도_한_일에_적는다(self):
+        _, did = self.run_watch({**self.CI_PR, "issues?labels=claude-limit": []})
+
+        self.assertIn("PR #17 ", did)
+
+
+if __name__ == "__main__":
+    unittest.main()

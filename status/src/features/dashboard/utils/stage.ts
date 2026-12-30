@@ -9,8 +9,8 @@ import {
 } from "@/features/dashboard/types";
 import {
   findRunRole,
+  findUnfinishedRun,
   getPullRequestNumbers,
-  isRunOfIssue,
 } from "@/features/dashboard/utils/issue-runs";
 import { findPersonGuide, isWaitingForMerge } from "@/features/dashboard/utils/person";
 import { findPullRequest } from "@/lib/github/branch";
@@ -84,12 +84,11 @@ export function getIssueStage(
   }
 
   const prNumbers = getPullRequestNumbers(pullRequest);
-  const run = runs.find(
-    (item) => item.status !== "completed" && isRunOfIssue(item, issue.number, prNumbers),
-  );
-  const role = run === undefined ? null : findRunRole(run);
-  if (run !== undefined && role !== null) {
-    return { progress: Progress.RUNNING, stage: role, since: run.run_started_at };
+  const run = findUnfinishedRun(runs, issue.number, prNumbers);
+  const role = run === null ? null : findRunRole(run);
+  if (run !== null && role !== null) {
+    const since = run.status === "in_progress" ? run.run_started_at : null;
+    return { progress: Progress.RUNNING, stage: role, since };
   }
 
   const state = getStageByLabels(issue, pullRequest, hasReply);
@@ -162,6 +161,9 @@ export function getDetailStage(detail: IssueDetail): StageState {
 
 export function makeStageSentence(state: StageState): string {
   if (state.progress === Progress.RUNNING) {
+    if (state.since === null) {
+      return `${ROLE_TEXT[state.stage]} 실행이 차례를 기다려요`;
+    }
     return `${ROLE_TEXT[state.stage]} 실행이 도는 중이에요 (${countMinutesSince(state.since)}분째)`;
   }
   const guide = findPersonGuide(state);

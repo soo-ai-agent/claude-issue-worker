@@ -3,6 +3,7 @@ import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { getRoleRuns } from "@/lib/github/board";
 import { getBranchCommits, getChanges, getTreeAt } from "@/lib/github/branch";
 import { api } from "@/lib/api-client";
+import { getAllPages, getComments } from "@/lib/github/comments";
 import { getRepository } from "@/lib/github/repository";
 import { REPOSITORY, getIssueBranch, getRunUrl } from "@/config/dashboard";
 import {
@@ -42,19 +43,6 @@ async function getJobUrl(runId: number): Promise<string> {
   return list.jobs[0]?.html_url ?? getRunUrl(runId);
 }
 
-export async function getComments(number: number): Promise<Comment[]> {
-  const comments: Comment[] = [];
-  let page = 1;
-  while (true) {
-    const part = await api.get<Comment[]>(`/issues/${number}/comments?per_page=100&page=${page}`);
-    comments.push(...part);
-    if (part.length < 100) {
-      return comments;
-    }
-    page += 1;
-  }
-}
-
 async function getPersonComments(
   issueNumber: number,
   pullRequestNumber: number | null,
@@ -67,7 +55,7 @@ async function getPersonComments(
 }
 
 function getEvents(number: number): Promise<IssueEvent[]> {
-  return api.get<IssueEvent[]>(`/issues/${number}/events?per_page=100`);
+  return getAllPages<IssueEvent>(`/issues/${number}/events`);
 }
 
 type IssueParts = Pick<IssueDetail, "issue" | "comments" | "issueEvents" | "runs">;
@@ -83,7 +71,7 @@ async function getPullRequestParts(pullRequestNumber: number): Promise<PullReque
     getComments(pullRequestNumber),
     getEvents(pullRequestNumber),
     // 병합된 뒤 브랜치를 비교하면 비거나 404 가 나지만 PR 의 커밋은 남는다
-    api.get<Commit[]>(`/pulls/${pullRequestNumber}/commits?per_page=100`),
+    getAllPages<Commit>(`/pulls/${pullRequestNumber}/commits`),
   ]);
   return { pullRequest, pullRequestComments: comments, pullRequestEvents: events, commits };
 }
@@ -200,7 +188,7 @@ export function codeTreeOptions(ref: string) {
     queryFn: () => getTreeAt(ref),
     staleTime: ref === "HEAD" ? 0 : Infinity,
     enabled: ref !== "",
-    // 앞 목록을 지우면 커밋 칸이 사라져, 방금 올린 수정을 비우는 일이 불리지 않는다
+    // 앞 목록을 지우면 새 커밋을 읽는 동안 화면이 모두 사라져 쓰던 커밋 글을 잃는다
     placeholderData: keepPreviousData,
   });
 }

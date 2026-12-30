@@ -9,6 +9,7 @@ import { filterSkills } from "@/features/skills/utils/shared-skills";
 import {
   makeChangedRoleSettings,
   makeRoleSelections,
+  removeSavedEdits,
 } from "@/features/skills/utils/skill-settings";
 import styles from "./role-skills.module.css";
 import { type SelectedSkill, type SkillRow, SkillSource } from "@/features/skills/types";
@@ -27,6 +28,12 @@ export function RoleSkillsForm({ skills, values }: RoleSkillsFormProps) {
 
   function reset() {
     setEdited({});
+  }
+
+  function saveChanges() {
+    save.mutate(changedSettings, {
+      onSuccess: () => setEdited((latest) => removeSavedEdits(latest, edited)),
+    });
   }
 
   function getStatusText() {
@@ -64,7 +71,7 @@ export function RoleSkillsForm({ skills, values }: RoleSkillsFormProps) {
         <Button
           data-variant="primary"
           disabled={!hasChanges || save.isPending}
-          onClick={() => save.mutate(changedSettings, { onSuccess: reset })}
+          onClick={saveChanges}
         >
           저장
         </Button>

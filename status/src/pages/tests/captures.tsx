@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { RefetchFailure } from "@/components/query/refetch-failure";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getRunUrl } from "@/config/dashboard";
@@ -90,11 +91,14 @@ function PrCaptures({ pr }: { pr: number }) {
   if (resultQuery.isPending) {
     return <QueryLoading />;
   }
+  if (resultQuery.isLoadingError) {
+    return <QueryErrorNotice error={resultQuery.error} />;
+  }
   return (
     <>
-      {resultQuery.isError && <QueryErrorNotice error={resultQuery.error} />}
+      <RefetchFailure isRefetchError={resultQuery.isRefetchError} />
       {result !== null && <ResultHead result={result} />}
-      {resultQuery.isSuccess && hasNoCapture && <NoCaptures title="이 PR 에는 볼 캡처가 없어요." />}
+      {hasNoCapture && <NoCaptures title="이 PR 에는 볼 캡처가 없어요." />}
       {result !== null && <CaptureList pr={pr} result={result} />}
     </>
   );

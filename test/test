@@ -66,24 +66,18 @@ read_options() {
   COMMAND_ONLY="${CLAUDE_TEST_COMMAND_ONLY:-false}"
   while [ $# -gt 0 ]; do
     case "$1" in
-      --pr)
-        PR_NUMBER="$2"
-        shift 2
-        ;;
+      --pr)     PR_NUMBER="$2" ;;
+      --agent)  AGENT_ROLE="$2" ;;
+      --skills) AGENT_SKILLS="$2" ;;
       --command-only)
         COMMAND_ONLY=true
         shift
-        ;;
-      --agent)
-        AGENT_ROLE="$2"
-        shift 2
-        ;;
-      --skills)
-        AGENT_SKILLS="$2"
-        shift 2
+        continue
         ;;
       *) stop_with_message "모르는 인자: $1" ;;
     esac
+    stop_if_no_value "$@"
+    shift 2
   done
   # 번호가 기록 브랜치의 폴더 이름(tests/pr-번호)이 된다
   case "$PR_NUMBER" in
@@ -238,7 +232,7 @@ write_test_comment() {
     printf '## %s — %s\n\n' "$TEST_TITLE" "$result_text"
     print_without_verdict_line /tmp/test-report.md
     printf '\n## 테스트 명령\n\n`%s` 종료 코드 %s. 출력의 마지막 50줄:\n\n```text\n%s\n```\n' \
-      "$CLAUDE_TEST_COMMAND" "$TEST_EXIT_CODE" "$(tail -n 50 /tmp/test-command.log)"
+      "$CLAUDE_TEST_COMMAND" "$TEST_EXIT_CODE" "$(print_end_of_test_log)"
     if [ -d /tmp/test-captures ]; then
       printf '\n## 캡처\n\n이 실행의 아티팩트 `test-captures` 에 있어요: %s\n' "$CLAUDE_JOB_URL"
       printf '대시보드의 E2E 테스트 → 캡처에서도 볼 수 있어요.\n'
@@ -251,6 +245,13 @@ write_test_comment() {
   write_comment "$PR_NUMBER" /tmp/test-note.md
 }
 
+# 아주 긴 줄이 있으면 GitHub 의 코멘트 한도(65,536자)를 넘어 결과가 달리지 않는다
+print_end_of_test_log() {
+  tail -n 50 /tmp/test-command.log | node -e '
+    const lines = require("fs").readFileSync(0, "utf8").split("\n");
+    process.stdout.write(lines.map((line) => line.slice(0, 300)).join("\n"));'
+}
+
 get_result_text() {
   case "$VERDICT" in
     PASSED)  echo "✅ 통과" ;;
@@ -258,10 +259,9 @@ get_result_text() {
       if [ "$COMMAND_ONLY" = "true" ]; then
         echo "$TEST_FAILED_TEXT"
       else
-        local rounds_so_far this_round
+        local rounds_so_far
         rounds_so_far=$(count_test_failures)
-        this_round=$((rounds_so_far + 1))
-        echo "${TEST_FAILED_TEXT} (${this_round}/$(get_max_rounds))"
+        echo "${TEST_FAILED_TEXT}$(get_round_text "$rounds_so_far")"
       fi
       ;;
     BLOCKED) echo "⚠️ 실행 불가" ;;

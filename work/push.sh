@@ -16,7 +16,10 @@ push_and_open_pr() {
     return 0
   fi
 
-  push_branch
+  if ! push_branch "$BRANCH"; then
+    cancel_push_after_failure
+    return 0
+  fi
   open_or_update_pr
   if [ -z "$PR_NUMBER" ]; then
     echo "⚠ PR 을 만들지 못했어요 — 리뷰를 띄우지 않아요" >&2
@@ -53,6 +56,12 @@ cancel_push_of_tests() {
     "테스트 파일(${files})을 직접 고칠지, 다른 방법으로 할지 이슈에 코멘트로 알려 주세요."
 }
 
+cancel_push_after_failure() {
+  cancel_push "일꾼이 고친 코드가 작업 브랜치에 올라가지 않아 멈췄어요." \
+    "작업 브랜치(${BRANCH})에 세 번 push 했지만 모두 실패했어요." \
+    "일꾼이 다시 시작하도록 이슈에 「다시 해 주세요」라고 코멘트를 남겨 주세요."
+}
+
 cancel_push() {
   local message="$1" why="$2" what_person_should_do="$3" label=""
   if [ "$CLAUDE_CONTEXT_TYPE" = "pr" ]; then
@@ -61,17 +70,6 @@ cancel_push() {
   stop_pr "$CLAUDE_CONTEXT_NUMBER" "$message" "$why" "$what_person_should_do" "$label"
   say_did "$message"
   CLAUDE_EXIT_CODE=1
-}
-
-push_branch() {
-  local push_count=0
-  until git push -u origin "$BRANCH"; do
-    push_count=$((push_count + 1))
-    if [ "$push_count" -ge 3 ]; then
-      break
-    fi
-    git pull --rebase origin "$BRANCH"
-  done
 }
 
 open_or_update_pr() {

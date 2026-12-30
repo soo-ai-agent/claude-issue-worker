@@ -56,19 +56,24 @@ export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps) {
         <table className={`${tableStyles.table} ${styles.matrix}`}>
           <thead>
             <tr>
-              <th rowSpan={2}>사례</th>
+              <th scope="col" rowSpan={2}>
+                사례
+              </th>
               {graderCount > 0 && (
-                <th colSpan={graderCount} className={styles.group}>
+                <th scope="colgroup" colSpan={graderCount} className={styles.group}>
                   채점기 · 통과/실패
                 </th>
               )}
-              <th colSpan={criterionCount} className={styles.group}>
-                평가 항목 · S 강함 · A 보통 · W 약함
-              </th>
+              {criterionCount > 0 && (
+                <th scope="colgroup" colSpan={criterionCount} className={styles.group}>
+                  평가 항목 · S 강함 · A 보통 · W 약함
+                </th>
+              )}
             </tr>
             <tr>
               {columns.map((column) => (
                 <th
+                  scope="col"
                   key={`${column.kind}:${column.name}`}
                   className={styles.columnHead}
                   data-kind={column.kind}

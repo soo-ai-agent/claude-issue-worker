@@ -222,6 +222,17 @@ test("검사 이름과 파일 이름은 멈춤 코멘트의 「왜」 줄에서 
     items: ["build", "lint"],
     tab: "pr",
   });
+  const matrixNames = "test (18, ubuntu-latest), lint";
+  const matrixCi = comment(
+    `⚠️ CI 가 멈췄어요.\n\n- **왜**: 통과하지 못한 검사가 남았어요(${matrixNames}).`,
+  );
+  const oldMatrixCi = comment(`⚠️ CI 가 실패했어요(${matrixNames}). 이어받아 주세요.`);
+  for (const stop of [matrixCi, oldMatrixCi]) {
+    expect(findPersonReason(PersonCause.CI_ROUNDS, stop, [stop])?.items).toEqual([
+      "test (18, ubuntu-latest)",
+      "lint",
+    ]);
+  }
   const oldCi = comment(
     "⚠️ CI 가 실패했어요(build, lint). 고치기를 2번 했으니 사람이 이어받아 주세요.",
   );

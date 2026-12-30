@@ -19,7 +19,7 @@ export function EvalRoute() {
   if (skillsQuery.isPending) {
     return <QueryLoading />;
   }
-  if (skillsQuery.isError) {
+  if (skillsQuery.isLoadingError) {
     return <QueryErrorNotice error={skillsQuery.error} />;
   }
 

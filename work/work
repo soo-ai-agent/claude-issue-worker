@@ -101,6 +101,7 @@ read_options() {
       --skills) AGENT_SKILLS="$2" ;;
       *)        stop_with_message "모르는 인자: $1" ;;
     esac
+    stop_if_no_value "$@"
     shift 2
   done
 
@@ -339,7 +340,7 @@ print_changed_code() {
   # 비밀 값을 가리지 못하면 싣지 않는다
   local code_diff
   if ! code_diff=$(node "$SHARED_DIR/diff-report.js" "$START_COMMIT" "$COMMIT_MAX_LINES" 2>/dev/null \
-    | node "$SHARED_DIR/scrub-secrets.js"); then
+    | hide_secrets); then
     return 0
   fi
   if [ -n "$code_diff" ]; then

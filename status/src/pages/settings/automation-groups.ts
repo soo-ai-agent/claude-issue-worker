@@ -1,3 +1,4 @@
+import { CLAUDE_MODELS } from "@/config/claude";
 import type { AutomationPart } from "@/config/paths";
 import { FieldKind, type SettingField, type SettingOption } from "@/features/settings/types";
 import {
@@ -18,9 +19,7 @@ interface AutomationGroup {
 function makeModelOptions(defaultModel: string): SettingOption[] {
   return [
     { value: "", label: `${defaultModel} (기본)` },
-    { value: "opus", label: "opus" },
-    { value: "sonnet", label: "sonnet" },
-    { value: "haiku", label: "haiku" },
+    ...CLAUDE_MODELS.map(({ value }) => ({ value, label: value })),
   ];
 }
 

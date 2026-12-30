@@ -1,4 +1,5 @@
 const CRITERIA = { detect: "결함 탐지", fp: "오탐 없음", evidence: "근거 정확성" };
+const ROUNDING_ERROR = 1e-9; // 0.8 - 0.1 은 0.7000000000000001 이다
 
 function isMissing(value) {
   return value === null || value === undefined;
@@ -33,7 +34,7 @@ function listDroppedCriteria(now, before, margin) {
   const problems = [];
   for (const [name, score] of Object.entries(now.criteria)) {
     const oldScore = before.criteria[name];
-    const hasDropped = !isMissing(oldScore) && score < oldScore - margin;
+    const hasDropped = !isMissing(oldScore) && score < oldScore - margin - ROUNDING_ERROR;
     if (hasDropped) {
       const label = CRITERIA[name] ?? name;
       const change = `${formatPercent(oldScore)} → ${formatPercent(score)}`;

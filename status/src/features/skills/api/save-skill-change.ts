@@ -15,7 +15,7 @@ import {
   isSkillPathPart,
   makeSkillBranchName,
 } from "@/features/skills/utils/shared-skills";
-import { SkillAction, type SkillChange } from "@/features/skills/types";
+import { SkillAction, type SkillChange, type SkillChangeFile } from "@/features/skills/types";
 import type { PullRequest, Repository } from "@/types/github";
 
 // 폴더를 벗어나는 / 가 없고 . 으로 시작하지 않는 이름. 예: SKILL.md
@@ -40,6 +40,9 @@ export async function openSkillPull(change: SkillChange): Promise<string> {
   const oldFiles = baseFiles.filter((file) => file.path.startsWith(folder));
   if (change.action === SkillAction.CREATE) {
     checkNameIsFree(change.name, baseFiles);
+  }
+  if (change.action === SkillAction.UPDATE) {
+    checkFilesAreUnchanged(change.files, oldFiles);
   }
   if (change.action === SkillAction.DELETE && oldFiles.length === 0) {
     throw new InputError(`기본 브랜치에 ${folder} 가 없어 지울 파일이 없어요.`);
@@ -103,12 +106,23 @@ function checkSkillName({ action, group, name }: SkillChange) {
   }
 }
 
-function checkFilePaths(files: SkillChange["files"], folder: string) {
+function checkFilePaths(files: SkillChangeFile[], folder: string) {
   for (const file of files) {
     const fileName = file.path.slice(folder.length);
     const isInFolder = file.path.startsWith(folder) && FILE_NAME_PATTERN.test(fileName);
     if (!isInFolder) {
       throw new InputError(`스킬 폴더 밖의 파일이에요: ${file.path}`);
+    }
+  }
+}
+
+function checkFilesAreUnchanged(files: SkillChangeFile[], oldFiles: TreeFile[]) {
+  for (const file of files) {
+    const oldFile = oldFiles.find((found) => found.path === file.path);
+    if (oldFile?.sha !== file.sha) {
+      throw new InputError(
+        `고치는 사이 기본 브랜치의 ${file.path} 가 바뀌거나 지워졌어요. 쓴 글을 복사해 두고, 새로고침한 뒤 다시 고쳐 주세요.`,
+      );
     }
   }
 }
@@ -129,12 +143,7 @@ async function deleteFiles(files: TreeFile[], url: string, branch: string, messa
   }
 }
 
-async function saveFiles(
-  files: SkillChange["files"],
-  url: string,
-  branch: string,
-  message: string,
-) {
+async function saveFiles(files: SkillChangeFile[], url: string, branch: string, message: string) {
   for (const file of files) {
     // 있는 파일을 덮어쓰려면 GitHub 에 지금 파일의 sha 를 함께 보내야 한다
     const oldFile = await getTextFile(file.path, branch, url);

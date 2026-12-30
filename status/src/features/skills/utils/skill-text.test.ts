@@ -20,4 +20,8 @@ describe("joinSkillText", () => {
     expect(joinSkillText("---\nname: a\n---", "본문")).toBe("---\nname: a\n---\n본문");
     expect(joinSkillText("", "본문")).toBe("본문");
   });
+
+  it("본문이 비었으면 머리말 끝에 줄바꿈을 붙이지 않는다", () => {
+    expect(joinSkillText("---\nname: a\n---", "")).toBe("---\nname: a\n---");
+  });
 });

@@ -6,6 +6,7 @@ import {
   makeConnectionSettings,
   makeRoleSelections,
   findRolesUsingSkill,
+  removeSavedEdits,
 } from "./skill-settings";
 import { SkillAction, SkillSource, type SkillRow } from "@/features/skills/types";
 
@@ -51,6 +52,15 @@ describe("makeChangedRoleSettings", () => {
         { TESTER_SKILLS: "a, b", REVIEWER_SKILLS: "a,b" },
       ),
     ).toEqual({ REVIEWER_SKILLS: "a" });
+  });
+});
+
+test("저장을 누른 뒤 더 고친 역할만 남긴다", () => {
+  const sent = { WORKER_SKILLS: ["a"], TESTER_SKILLS: ["b"] };
+  const latest = { ...sent, TESTER_SKILLS: ["b", "c"], REVIEWER_SKILLS: ["d"] };
+  expect(removeSavedEdits(latest, sent)).toEqual({
+    TESTER_SKILLS: ["b", "c"],
+    REVIEWER_SKILLS: ["d"],
   });
 });
 

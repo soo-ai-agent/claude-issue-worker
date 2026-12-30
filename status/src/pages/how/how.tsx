@@ -103,11 +103,11 @@ function LabelDictionary() {
         <table className={`${tableStyles.table} ${styles.labelTable}`}>
           <thead>
             <tr>
-              <th>라벨</th>
-              <th>어디에</th>
-              <th>누가 붙이나</th>
-              <th>뜻</th>
-              <th>사람이 할 일</th>
+              <th scope="col">라벨</th>
+              <th scope="col">어디에</th>
+              <th scope="col">누가 붙이나</th>
+              <th scope="col">뜻</th>
+              <th scope="col">사람이 할 일</th>
             </tr>
           </thead>
           <tbody>

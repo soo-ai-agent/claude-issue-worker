@@ -37,7 +37,7 @@ const TEST_WORKFLOW_URL = `${ENGINE_REPOSITORY_URL}/blob/main/template/${TEST_WO
 function TesterStatus() {
   const settingsQuery = useQuery(settingsFileOptions());
   const surveyQuery = useQuery(repoSurveyOptions());
-  if (!settingsQuery.isSuccess) {
+  if (settingsQuery.data === undefined) {
     return null;
   }
   const missingLabels = getMissingLabels(settingsQuery.data.values);
@@ -88,7 +88,7 @@ function WorkflowGuide({ hasMissingValue }: { hasMissingValue: boolean }) {
 
 function SavedMeaning() {
   const settingsQuery = useQuery(settingsFileOptions());
-  if (!settingsQuery.isSuccess) {
+  if (settingsQuery.data === undefined) {
     return null;
   }
   const { values } = settingsQuery.data;

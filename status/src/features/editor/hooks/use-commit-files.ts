@@ -20,21 +20,26 @@ interface CommitRequest {
   entries: TreeEntry[];
 }
 
-export function useCommitFiles(branch: string, issueNumber: number | null) {
+export function useCommitFiles(
+  branch: string,
+  issueNumber: number | null,
+  onCommitted: (sha: string, uploaded: Record<string, Draft>) => void,
+) {
   const queryClient = useQueryClient();
 
   async function makeCommitFile(path: string, draft: Draft, request: CommitRequest) {
+    const mode = request.entries.find((entry) => entry.path === path)?.mode;
+    if (mode === undefined) {
+      throw makeBlockedError(path, "파일 목록에 없어요.");
+    }
     const original = await queryClient.fetchQuery({
       ...fileSourceOptions(request.baseSha, path),
       staleTime: Infinity,
     });
-    const mode = request.entries.find((entry) => entry.path === path)?.mode;
     // 브라우저에 남은 옛 수정이 파일을 망가뜨리지 않게 올리기 전에 다시 본다
     const editBlock = findEditBlock(mode, original);
-    if (mode === undefined || editBlock !== null) {
-      throw new InputError(
-        `${path} 는 여기서 고쳐 올릴 수 없는 파일이에요. ${editBlock ?? "파일 목록에 없어요."} 이 파일의 수정을 되돌린 뒤 다시 올려 주세요.`,
-      );
+    if (editBlock !== null) {
+      throw makeBlockedError(path, editBlock);
     }
     return { path, text: makeFileText(draft.text, original.text), mode };
   }
@@ -59,5 +64,17 @@ export function useCommitFiles(branch: string, issueNumber: number | null) {
     await Promise.all(reloads);
   }
 
-  return useMutation({ mutationKey: COMMIT_MUTATION_KEY, mutationFn: commit, onSettled: reload });
+  return useMutation({
+    mutationKey: COMMIT_MUTATION_KEY,
+    mutationFn: commit,
+    // mutate 에 넘긴 onSuccess 는 reload 가 끝난 뒤에야 불리고, 화면을 떠나면 불리지 않는다
+    onSuccess: (sha, request) => onCommitted(sha, request.drafts),
+    onSettled: reload,
+  });
+}
+
+function makeBlockedError(path: string, reason: string): InputError {
+  return new InputError(
+    `${path} 는 여기서 고쳐 올릴 수 없는 파일이에요. ${reason} 이 파일의 수정을 되돌린 뒤 다시 올려 주세요.`,
+  );
 }

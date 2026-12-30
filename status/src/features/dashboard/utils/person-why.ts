@@ -154,7 +154,8 @@ function findReviewReason(
 }
 
 function findCheckReason(text: string | null, stopComment: Comment): PersonReason | null {
-  const names = text === null ? readOldCheckNames(stopComment) : readCheckNames(text);
+  // 예전 멈춤 코멘트에는 「왜」 줄이 없어 첫 줄에서 읽는다
+  const names = readCheckNames(text ?? getFirstLine(stopComment.body));
   // 「왜」 문장은 검사 이름 말고 담은 것이 없어, 같은 이름이 두 번 나오지 않게 뺀다
   const textWithoutNames = names.length > 0 ? null : text;
   const itemsTitle = "통과하지 못한 검사";
@@ -185,10 +186,12 @@ export function findStopReason(body: string): string | null {
 }
 
 const NAMES_IN_BRACKETS = /\((.+)\)/; // 「통과하지 못한 검사가 남았어요(build, lint).」 → build, lint
+// 「test (18, ubuntu-latest), lint」 처럼 검사 이름의 괄호 안에도 쉼표가 있다
+const NAME_BORDER = /, (?![^(]*\))/;
 
 function readCheckNames(whyText: string): string[] {
   const names = NAMES_IN_BRACKETS.exec(whyText)?.[1];
-  return names === undefined ? [] : names.split(", ");
+  return names === undefined ? [] : names.split(NAME_BORDER);
 }
 
 const FILES_AFTER_COLON = /^(.+?): (.+)$/; // 「설정 파일을 고쳤어요: a.yml b.yml」
@@ -203,14 +206,7 @@ function splitFileNames(whyText: string): { sentence: string; files: string[] } 
   return { sentence: `${match[1]}.`, files };
 }
 
-// 예전 멈춤 코멘트에는 「왜」 줄이 없어 첫 줄에서 읽는다
-const NAMES_IN_FIRST_BRACKETS = /\(([^)]+)\)/; // 「⚠️ CI 가 실패했어요(build, lint). …」 → build, lint
 const TEXT_AFTER_COLON = /: (.+)$/; // 「⚠️ … push 하지 않았어요: .github/claude.yml」 → .github/claude.yml
-
-function readOldCheckNames(stopComment: Comment): string[] {
-  const match = NAMES_IN_FIRST_BRACKETS.exec(getFirstLine(stopComment.body));
-  return match === null ? [] : match[1].split(", ");
-}
 
 function readOldFileNames(stopComment: Comment): string[] {
   const match = TEXT_AFTER_COLON.exec(getFirstLine(stopComment.body));

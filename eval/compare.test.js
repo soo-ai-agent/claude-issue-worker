@@ -73,6 +73,11 @@ test("같은 조건에서 기준이 여유보다 많이 떨어지면 막는다",
   assert.strictEqual(makeReport(now, before, OPTIONS).problems.length, 1);
   assert.strictEqual(makeReport(before, now, OPTIONS).problems.length, 0);
   assert.strictEqual(makeReport(now, null, OPTIONS).problems.length, 0);
+
+  // 딱 여유만큼 떨어진 것은 막지 않는다. 0.8 - 0.1 은 0.7 보다 조금 크다
+  before.criteria.detect = 0.8;
+  now.criteria.detect = 0.7;
+  assert.strictEqual(makeReport(now, before, OPTIONS).problems.length, 0);
 });
 
 test("조건이 다르면 견주지 않고 알리기만 한다", () => {

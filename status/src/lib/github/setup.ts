@@ -6,10 +6,11 @@ import { getFolderEntries, getTextFile, saveTextFile } from "@/lib/github/conten
 import { getRepository } from "@/lib/github/repository";
 import { SETTINGS_FILE_PATH } from "@/lib/github/settings";
 import { REPOSITORY } from "@/config/dashboard";
+import { splitFrontmatter } from "@/utils/frontmatter";
 import type { ContentEntry, Repository, Workflow } from "@/types/github";
 
 const MCP_PATH = ".mcp.json";
-const BUNDLE_PATHS = [SETTINGS_FILE_PATH, MCP_PATH];
+export const BUNDLE_PATHS = [SETTINGS_FILE_PATH, MCP_PATH];
 
 const setupQueryKeys = {
   install: ["install-check"] as const,
@@ -75,36 +76,10 @@ export interface Skill {
   description: string;
 }
 
-const DESCRIPTION_KEY = "description:";
-// 예: description: >-
-const BLOCK_MARK = /^[>|][+-]?$/;
-
 export function getSkillDescription(text: string): string {
-  if (!text.startsWith("---")) {
-    return "";
-  }
-  const lines = text.split("\n---")[0].split("\n");
-  const keyIndex = lines.findIndex((line) => line.startsWith(DESCRIPTION_KEY));
-  if (keyIndex === -1) {
-    return "";
-  }
-  const value = lines[keyIndex].slice(DESCRIPTION_KEY.length).trim();
-  if (value === "" || BLOCK_MARK.test(value)) {
-    return joinIndentedLines(lines.slice(keyIndex + 1));
-  }
-  // 예: "커밋 규칙" -> 커밋 규칙
-  return value.replace(/^["']|["']$/g, "");
-}
-
-function joinIndentedLines(lines: string[]): string {
-  const indentedLines: string[] = [];
-  for (const line of lines) {
-    if (!line.startsWith(" ")) {
-      break;
-    }
-    indentedLines.push(line.trim());
-  }
-  return indentedLines.join(" ");
+  const { properties } = splitFrontmatter(text);
+  const description = properties.find(([name]) => name === "description");
+  return description === undefined ? "" : description[1];
 }
 
 function getSkillRoots(addDirs: string): string[] {
@@ -160,9 +135,11 @@ async function getMcpServers(): Promise<McpServers> {
   return JSON.parse(file.text).mcpServers ?? {};
 }
 
-export async function saveMcpServers(servers: McpServers) {
+// 저장 바로 앞에 다시 읽어야 그 사이 남이 더한 서버가 지워지지 않는다
+export async function saveMcpServers(change: (servers: McpServers) => McpServers) {
   const file = await getTextFile(MCP_PATH, null);
   const saved = file === null ? {} : JSON.parse(file.text);
+  const servers = change(saved.mcpServers ?? {});
   await saveTextFile({
     path: MCP_PATH,
     text: `${JSON.stringify({ ...saved, mcpServers: servers }, null, 2)}\n`,

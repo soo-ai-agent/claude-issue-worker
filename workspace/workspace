@@ -192,7 +192,7 @@ push_or_cancel() {
     cancel_push "⚠️ 설정 파일($(join_lines "$settings_files"))을 고쳐 push 하지 않았어요. 설정 파일은 사람이 고쳐요."
     return 0
   fi
-  if ! push_commits; then
+  if ! push_branch "$CLAUDE_BRANCH"; then
     cancel_push "⚠️ 브랜치에 push 하지 못했어요."
     return 0
   fi
@@ -205,17 +205,6 @@ cancel_push() {
   git reset -q --hard "$START_COMMIT"
   TURN_STATE=failed
   CLAUDE_EXIT_CODE=1
-}
-
-push_commits() {
-  local push_count=0
-  until git push -q origin "HEAD:refs/heads/${CLAUDE_BRANCH}"; do
-    push_count=$((push_count + 1))
-    if [ "$push_count" -ge 3 ]; then
-      return 1
-    fi
-    git pull -q --rebase origin "$CLAUDE_BRANCH"
-  done
 }
 
 throw_away_changes() {

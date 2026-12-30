@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { buildGraph } from "./graph";
+import { buildGraph, findNotePath } from "./graph";
 import type { BrainNote } from "@/features/brain/types";
 
 function note(path: string, linkedNames: string[]): BrainNote {
@@ -25,4 +25,12 @@ test("이름으로 링크를 찾고, 없는 노트는 유령 노드로, 양쪽 �
 test("같은 노트를 대소문자만 다르게 두 번 링크해도 한 번만 센다", () => {
   const graph = buildGraph([note("brain/Main.md", []), note("brain/ADR.md", ["Main", "main"])]);
   expect(graph.backlinks.get("brain/Main.md")).toEqual(["brain/ADR.md"]);
+});
+
+test("폴더를 적은 링크는 그 폴더의 노트로, 이름만 적거나 폴더가 틀린 링크는 이름으로 잇는다", () => {
+  const notes = [note("brain/Main.md", []), note("brain/ADR/Main.md", [])];
+  expect(findNotePath(notes, "adr/Main")).toBe("brain/ADR/Main.md");
+  expect(findNotePath(notes, "brain/ADR/Main")).toBe("brain/ADR/Main.md");
+  expect(findNotePath(notes, "Main")).toBe("brain/Main.md");
+  expect(findNotePath(notes, "옛 폴더/Main")).toBe("brain/Main.md");
 });

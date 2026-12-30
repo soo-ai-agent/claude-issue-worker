@@ -12,6 +12,8 @@ const CI_RESULT_PATTERN = /^PR #(\d+):? CI (\w+)/;
 const START_PATTERN = /^한도 라벨 (\d+)건, CI 대기\S* (\d+)건을 봐요/;
 // 예: 「PR #9: 고치기 요청을 남겼어요」, 「⚠ PR #9: 병합하지 못했어요(405)」
 const PULL_LINE_PATTERN = /^(?:⚠ )?PR #(\d+)/;
+// 예: 「#17: 한도 리셋 시각 12-20 09:00 전이라 기다려요」. 이슈일 수도 PR 일 수도 있다
+const LIMIT_LINE_PATTERN = /^#(\d+): 한도 리셋/;
 // 예: 「PR #9: 」, 「⚠ PR #9: 」
 const ACTION_START_PATTERN = /^⚠?\s*(PR )?#\d+: /;
 
@@ -76,6 +78,13 @@ function getCiTone(ciResults: string[]): StatusTone {
 }
 
 function getActionHandoff(action: string): string {
+  const limitMatch = LIMIT_LINE_PATTERN.exec(action);
+  if (limitMatch !== null) {
+    const isRestarted = action.includes("다시 돌렸어요");
+    return isRestarted
+      ? `#${limitMatch[1]} 의 멈춘 일을 다시 돌림`
+      : `#${limitMatch[1]} 사용량 한도가 풀리기를 기다림`;
+  }
   const pullMatch = /#(\d+)/.exec(action);
   const pullName = pullMatch === null ? "PR #?" : `PR #${pullMatch[1]}`;
   if (action.includes("병합했어요")) {
@@ -86,9 +95,6 @@ function getActionHandoff(action: string): string {
   }
   if (action.includes("claude-passed") || action.includes("멈춤")) {
     return `${pullName} → 사람에게(병합 결정)`;
-  }
-  if (action.includes("다시 돌렸어요")) {
-    return `${pullName} 자동 검사 다시 돌림`;
   }
   return `${pullName} 자동 검사 기다림`;
 }

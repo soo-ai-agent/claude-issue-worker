@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { findPullRequest } from "@/lib/github/branch";
+import { getComments } from "@/lib/github/comments";
 import { getWorkflowRuns } from "@/lib/github/run";
 import { api } from "@/lib/api-client";
 import { loadToken } from "@/lib/token";
@@ -10,7 +11,7 @@ import { EngineLabel, EngineWorkflow } from "@/config/engine";
 import { hasLabel } from "@/utils/claude-label";
 import { hasPersonReply } from "@/utils/comment-kind";
 import type { Board } from "@/types/shared";
-import type { Comment, Issue, PullRequest, WorkflowRun } from "@/types/github";
+import type { Issue, PullRequest, WorkflowRun } from "@/types/github";
 
 const boardQueryKeys = {
   board: ["board"] as const,
@@ -45,7 +46,7 @@ function isWaitingForReply(issue: Issue, pullRequests: PullRequest[]): boolean {
 }
 
 async function checkPersonReply(issue: Issue): Promise<boolean> {
-  const comments = await api.get<Comment[]>(`/issues/${issue.number}/comments?per_page=100`);
+  const comments = await getComments(issue.number);
   return hasPersonReply(comments);
 }
 
@@ -79,11 +80,7 @@ export async function getBoard(): Promise<Board> {
 }
 
 function hasToken(): boolean {
-  try {
-    return loadToken() !== "";
-  } catch {
-    return false;
-  }
+  return loadToken() !== "";
 }
 
 export function boardOptions() {

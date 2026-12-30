@@ -20,6 +20,7 @@ import {
 } from "@/features/dashboard/utils/relay-card";
 import { getLabelNames } from "@/features/dashboard/utils/stage";
 import {
+  getRoundEndTimes,
   getRoundIndex,
   isTesterCommit,
   mergeAllComments,
@@ -29,7 +30,7 @@ import type { IssueDetail } from "@/types/shared";
 import {
   CommentStart,
   isCiFailedComment,
-  isFailedVerdict,
+  isRestartOrVerdict,
   isReviewComment,
   isStopComment,
   isTestComment,
@@ -59,7 +60,8 @@ interface RunningRole {
 
 export function makeRelaySource(detail: IssueDetail): RelaySource {
   const { issue, pullRequest } = detail;
-  const run = findUnfinishedRun(detail);
+  const prNumbers = getPullRequestNumbers(pullRequest);
+  const run = findUnfinishedRun(detail.runs, issue.number, prNumbers);
   const role = run === null ? null : findRunRole(run);
   const workingLabelEvent = detail.issueEvents.find(
     (event) =>
@@ -68,7 +70,7 @@ export function makeRelaySource(detail: IssueDetail): RelaySource {
   return {
     comments: mergeAllComments(detail),
     commits: detail.commits,
-    testRuns: getIssueTestRuns(detail.runs, issue.number, getPullRequestNumbers(pullRequest)),
+    testRuns: getIssueTestRuns(detail.runs, issue.number, prNumbers),
     running: run === null || role === null ? null : { role, run },
     workingLabelTime: workingLabelEvent?.created_at ?? null,
     prLabels: pullRequest?.state === "open" ? getLabelNames(pullRequest.labels) : [],
@@ -82,18 +84,11 @@ export function makeRelayRounds(source: RelaySource): RelayRound[] {
   const roundEndTimes = getRoundEndTimes(source.comments);
   const recordedCards = makeRecordedCards(source, roundEndTimes);
   const cardsWithRunning = addRunningCards(recordedCards, source);
-  const cardsWithStops = addStops(cardsWithRunning, source.comments, roundEndTimes);
+  const cardsWithStops = addStops(cardsWithRunning, source, roundEndTimes);
 
   const allRounds = cardsWithStops.map((cards, index) => ({ round: index + 1, cards }));
   const rounds = allRounds.filter((round) => round.cards.length > 0);
   return addEndingToLastRound(rounds, source);
-}
-
-function getRoundEndTimes(comments: Comment[]): string[] {
-  const roundEnds = comments.filter(
-    (comment) => isFailedVerdict(comment) || isCiFailedComment(comment),
-  );
-  return roundEnds.map((comment) => comment.created_at);
 }
 
 function makeRecordedCards(source: RelaySource, roundEndTimes: string[]): RelayCard[][] {
@@ -245,14 +240,27 @@ function findStopRole(stop: Comment): Stage | null {
 
 function addStops(
   cardsByRound: RelayCard[][],
-  comments: Comment[],
+  source: RelaySource,
   roundEndTimes: string[],
 ): RelayCard[][] {
+  const openStops = source.comments.filter(
+    (comment) => isStopComment(comment) && !isStopResolved(comment, source),
+  );
   let result = cardsByRound;
-  for (const stop of comments.filter(isStopComment)) {
+  for (const stop of openStops) {
     result = addStop(result, getRoundIndex(roundEndTimes, stop.created_at), stop);
   }
   return result;
+}
+
+// 일꾼은 멈춤 코멘트 바로 뒤에 같은 실행의 보고를 남기므로 보고는 풀린 표시로 보지 않는다
+function isStopResolved(stop: Comment, source: RelaySource): boolean {
+  const { comments, running } = source;
+  if (running !== null && running.run.run_started_at > stop.created_at) {
+    return true;
+  }
+  const commentsAfterStop = comments.slice(comments.indexOf(stop) + 1);
+  return commentsAfterStop.some(isRestartOrVerdict);
 }
 
 function addStop(cardsByRound: RelayCard[][], roundIndex: number, stop: Comment): RelayCard[][] {
@@ -331,7 +339,7 @@ function findPersonCard(source: RelaySource, lastCard: RelayCard): RelayCard | n
   if (source.isClosed) {
     return makePersonCard(RelayStatus.DONE, "이슈를 닫았어요", "끝");
   }
-  if (lastCard.role === Stage.QUEUE) {
+  if (lastCard.role === Stage.QUEUE || source.running !== null) {
     return null;
   }
   if (source.prLabels.includes(EngineLabel.HALTED) || lastCard.status === RelayStatus.HALTED) {

@@ -2,11 +2,13 @@ import { type SetStateAction, useEffect, useRef, useState } from "react";
 
 import { REPOSITORY } from "@/config/dashboard";
 import {
+  type Draft,
   type DraftSet,
   EMPTY_DRAFTS,
   getDraftKey,
   isRepositoryDraftKey,
   parseDraftSet,
+  removeUploadedDrafts,
 } from "@/features/editor/utils/drafts";
 import {
   isStoredEvent,
@@ -30,6 +32,14 @@ export function useDrafts(branch: string) {
   function setDrafts(action: SetStateAction<DraftSet>) {
     hasUnsavedRef.current = true;
     setDraftsState(action);
+  }
+
+  // 올리는 사이 떠난 화면에서는 상태를 바꿔도 저장되지 않아 저장해 둔 수정도 바로 바꾼다
+  function finishCommit(sha: string, uploaded: Record<string, Draft>) {
+    const change = (set: DraftSet) => ({ ...removeUploadedDrafts(set, uploaded), committed: sha });
+    setDrafts(change);
+    saveDrafts(key, change(loadDrafts(key)));
+    sendStoredEvent(key);
   }
 
   useEffect(() => {
@@ -76,7 +86,7 @@ export function useDrafts(branch: string) {
     return () => window.removeEventListener("beforeunload", askBeforeClose);
   }, [hasDrafts]);
 
-  return { drafts, setDrafts, isSaveFailed };
+  return { drafts, setDrafts, finishCommit, isSaveFailed };
 }
 
 export function clearStoredDrafts() {
@@ -85,6 +95,17 @@ export function clearStoredDrafts() {
     draftKeys.forEach(removeStored);
   } catch {
     // 저장소가 막힌 브라우저에는 지울 수정도 없다
+  }
+}
+
+// 브라우저는 storage 이벤트를 다른 탭에만 보내서, 떠났다가 돌아온 화면에는 직접 알린다
+function sendStoredEvent(key: string) {
+  try {
+    const newValue = readStored(key);
+    const storageArea = window.localStorage;
+    window.dispatchEvent(new StorageEvent("storage", { key, newValue, storageArea }));
+  } catch {
+    // 저장소가 막힌 브라우저에는 알릴 수정도 없다
   }
 }
 

@@ -174,6 +174,12 @@ test("지켜보기: CI, 관문, 마지막 조치", () => {
       .handoff,
   ).toBe("PR #9 → 일꾼에게(자동 검사 고치기)");
   expect(makeLogSummary("watch", ["PR #9: 병합했어요"]).handoff).toBe("PR #9 병합함");
+  expect(makeLogSummary("watch", ["#17: 한도 리셋 시각 12-20 09:00 전이라 기다려요"]).handoff).toBe(
+    "#17 사용량 한도가 풀리기를 기다림",
+  );
+  expect(
+    makeLogSummary("watch", ["#17: 한도 리셋 시각이 지나 다시 돌렸어요 — run 5"]).handoff,
+  ).toBe("#17 의 멈춘 일을 다시 돌림");
   const gated = [
     "PR #8: CI success — 검사 성공 3 · 대기 0",
     "PR #8: 관문 ✓ 리뷰 승인",

@@ -176,3 +176,21 @@ test("활동 코멘트는 숨은 표시로 실행과 짝짓고, 표시가 없으
   expect(findRunActivity([old], run(3, "2026-01-01T00:01:00Z"))).toBeUndefined();
   expect(findRunActivity([old], run(3, "2026-01-01T00:00:00Z"))).toBe(old);
 });
+
+test("CI 실패도 회차를 끝내, 고치는 커밋은 다음 회차로 가고 계획의 할 일은 하는 중이 아니다", () => {
+  const rounds = makeWorkRounds(
+    createSource({
+      commits: [
+        createCommit("a", "feat: 첫째\n\n할 일: 1/2", "2026-01-01T01:00:00Z"),
+        createCommit("b", "fix: CI 고침", "2026-01-01T03:00:00Z"),
+      ],
+      taskTexts: ["첫째", "둘째"],
+      pullRequestComments: [createComment("## 🛠 CI 실패 (1/2)", "2026-01-01T02:00:00Z")],
+      isWorkerRunning: true,
+    }),
+  );
+
+  expect(rounds.map((round) => round.round)).toEqual([1, 2]);
+  expect(rounds[0].tasks.map((task) => task.state)).toEqual([TaskState.DONE, TaskState.TODO]);
+  expect(rounds[1].otherCommits.map((commit) => commit.sha)).toEqual(["b"]);
+});

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { RefetchFailure } from "@/components/query/refetch-failure";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TESTS_PATH } from "@/config/paths";
 import { CatalogView } from "@/features/tests/components/catalog-view";
@@ -45,9 +46,14 @@ export function TestCatalogRoute() {
   if (tests.status === "error") {
     return <QueryErrorNotice error={tests.error} />;
   }
-  const readError = settingsQuery.error ?? surveyQuery.error ?? sourcesQuery.error;
-  if (readError !== null) {
-    return <QueryErrorNotice error={readError} />;
+  if (settingsQuery.isLoadingError) {
+    return <QueryErrorNotice error={settingsQuery.error} />;
+  }
+  if (surveyQuery.isLoadingError) {
+    return <QueryErrorNotice error={surveyQuery.error} />;
+  }
+  if (sourcesQuery.isLoadingError) {
+    return <QueryErrorNotice error={sourcesQuery.error} />;
   }
   if (tests.status === "absent") {
     return <NoTester />;
@@ -73,15 +79,21 @@ export function TestCatalogRoute() {
   const texts = sources.filter((source): source is [string, string] => source[1] !== null);
   const missingSources = sources.filter(([, text]) => text === null);
 
+  const readQueries = [settingsQuery, surveyQuery, sourcesQuery];
+  const isRefetchError = tests.isRefetchError || readQueries.some((query) => query.isRefetchError);
+
   return (
-    <CatalogView
-      catalog={makeCatalog(texts, steps, hasScreenConfig(repoPaths))}
-      fileCount={picked.count}
-      triedCount={sources.length}
-      missingPaths={missingSources.map(([path]) => path)}
-      isStepsPending={reportQueries.some((query) => query.isPending)}
-      isStepsFailed={reportQueries.some((query) => query.isError)}
-    />
+    <>
+      <RefetchFailure isRefetchError={isRefetchError} />
+      <CatalogView
+        catalog={makeCatalog(texts, steps, hasScreenConfig(repoPaths))}
+        fileCount={picked.count}
+        triedCount={sources.length}
+        missingPaths={missingSources.map(([path]) => path)}
+        isStepsPending={reportQueries.some((query) => query.isPending)}
+        isStepsFailed={reportQueries.some((query) => query.isLoadingError)}
+      />
+    </>
   );
 }
 

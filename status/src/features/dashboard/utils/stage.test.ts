@@ -5,10 +5,10 @@ import {
   getPersonTodoCandidates,
   getPullRequestsWithoutCard,
   getIssueStage,
+  makeStageSentence,
 } from "./stage";
 import { findUnfinishedRun, isRunOfIssue } from "./issue-runs";
 import { type IssueCard, PersonCause, Stage, Progress } from "@/features/dashboard/types";
-import type { IssueDetail } from "@/types/shared";
 import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
 
 function createRun(path: string, displayTitle: string): WorkflowRun {
@@ -144,21 +144,23 @@ test("도는 실행은 이 이슈와 그 PR 의 끝나지 않은 역할 실행�
     ...createRun(".github/workflows/claude-review.yml", "claude-review PR #9"),
     status: "queued",
   };
-  const detail = (runs: WorkflowRun[], pr: boolean): IssueDetail => ({
-    issue: { number: 5 } as Issue,
-    comments: [],
-    issueEvents: [],
-    pullRequestComments: [],
-    pullRequestEvents: [],
-    commits: [],
-    pullRequest: pr ? ({ number: 9 } as PullRequest) : null,
-    runs,
-  });
-  expect(findUnfinishedRun(detail([done, other, review], true))).toBe(review);
-  expect(findUnfinishedRun(detail([done, other, review], false))).toBeNull();
+  expect(findUnfinishedRun([done, other, review], 5, [9])).toBe(review);
+  expect(findUnfinishedRun([done, other, review], 5, [])).toBeNull();
   const working: WorkflowRun = { ...done, id: 2, status: "in_progress" };
   const waiting: WorkflowRun = { ...done, id: 3, status: "queued" };
-  expect(findUnfinishedRun(detail([waiting, working], false))).toBe(working);
+  expect(findUnfinishedRun([waiting, working], 5, [])).toBe(working);
+});
+
+test("차례를 기다리는 실행은 돈다고 적지 않고, 도는 실행이 함께 있으면 그것을 적는다", () => {
+  const issue = { number: 5, state: "open", labels: [] as Label[] } as Issue;
+  const work = createRun(".github/workflows/claude-work.yml", "claude-work issue #5");
+  const queued: WorkflowRun = { ...work, status: "queued" };
+  const working: WorkflowRun = { ...work, status: "in_progress" };
+
+  const queuedStage = getIssueStage(issue, null, [queued]);
+  expect(makeStageSentence(queuedStage)).toBe("일꾼 실행이 차례를 기다려요");
+  const workingStage = getIssueStage(issue, null, [queued, working]);
+  expect(makeStageSentence(workingStage)).toContain("일꾼 실행이 도는 중이에요");
 });
 
 test("이슈 목록에 없는 PR 은 일꾼 브랜치의 PR 가운데 카드에 묶이지 않은 것만 고른다", () => {

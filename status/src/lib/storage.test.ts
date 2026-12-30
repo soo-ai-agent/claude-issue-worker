@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { isRepositoryDraftKey } from "@/features/editor/utils/drafts";
 import { getWritingKey, loadStoredText, saveStoredText } from "@/lib/storage";
+import { loadToken } from "@/lib/token";
 
 function stubStorage(storage: Partial<Storage>) {
   vi.stubGlobal("window", { localStorage: storage });
@@ -36,6 +37,7 @@ describe("loadStoredText, saveStoredText", () => {
     };
     stubStorage({ getItem: blocked, setItem: blocked, removeItem: blocked });
     expect(loadStoredText("prompt")).toBe("");
+    expect(loadToken()).toBe("");
     expect(() => saveStoredText("prompt", "글")).not.toThrow();
     expect(() => saveStoredText("prompt", "")).not.toThrow();
   });

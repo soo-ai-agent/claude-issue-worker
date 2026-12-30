@@ -55,6 +55,14 @@ export function makeChangedRoleSettings(
   return changed;
 }
 
+export function removeSavedEdits(
+  latest: Record<string, string[]>,
+  sent: Record<string, string[]>,
+): Record<string, string[]> {
+  const unsaved = Object.entries(latest).filter(([setting, names]) => names !== sent[setting]);
+  return Object.fromEntries(unsaved);
+}
+
 export function makeConnectionSettings(
   repo: string,
   ref: string,

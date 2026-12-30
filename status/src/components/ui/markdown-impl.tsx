@@ -25,9 +25,12 @@ export interface MarkdownViewProps {
   inline?: boolean;
 }
 
+// urlTransform 은 source 의 srcset 을 보지 않아, 두면 아무 서버의 그림이나 받는다
+const safeTagNames = (defaultSchema.tagNames ?? []).filter((name) => name !== "source");
+
 const ALLOWED_HTML: SanitizeSchema = {
   ...defaultSchema,
-  tagNames: [...(defaultSchema.tagNames ?? []), "svg", "path"],
+  tagNames: [...safeTagNames, "svg", "path"],
   attributes: {
     ...defaultSchema.attributes,
     div: [...(defaultSchema.attributes?.div ?? []), "className"],

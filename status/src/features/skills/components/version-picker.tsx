@@ -27,7 +27,7 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
   const [problem, setProblem] = useState<string | null>(null);
   const versionsQuery = useQuery(skillsVersionsOptions(repo));
   const branches = versionsQuery.data?.branches ?? [];
-  const tags = versionsQuery.data?.tags ?? [];
+  const tags = (versionsQuery.data?.tags ?? []).map((tag) => tag.name);
   const unusableNames = [...branches, ...tags].filter((name) => !isRefName(name));
 
   const choices = makeVersionChoices({ defaultBranch, branches, tags, keep: [saved, value] });
@@ -91,7 +91,7 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
       {mainChoices.map((choice) => renderRadio(choice, getHint(choice.kind)))}
       <p className={styles.status} role="status">
         {versionsQuery.isPending && "다른 버전을 가져오는 중이에요."}
-        {versionsQuery.isError &&
+        {versionsQuery.isLoadingError &&
           "지금 토큰으로는 다른 버전 목록을 읽지 못했어요. 이름을 알면 아래에 직접 적어 주세요."}
       </p>
       <details className={styles.more} open={foldedChoices.some(isPicked)}>

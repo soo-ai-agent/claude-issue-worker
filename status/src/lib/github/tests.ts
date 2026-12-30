@@ -4,6 +4,7 @@ import { EngineWorkflow } from "@/config/engine";
 import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS, STALE_MS } from "@/config/refresh-interval";
 import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
+import { getComments } from "@/lib/github/comments";
 import {
   RAW_MEDIA_TYPE,
   getContentsPath,
@@ -11,7 +12,6 @@ import {
   getRawText,
   getTextFile,
 } from "@/lib/github/contents";
-import { getComments } from "@/lib/github/issue";
 import { findWorkflowRuns, startWorkflow } from "@/lib/github/run";
 import { isTestComment } from "@/utils/comment-kind";
 import { findManifestPath } from "@/utils/manifest-path";

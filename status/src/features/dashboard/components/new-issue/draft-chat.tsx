@@ -20,6 +20,7 @@ import {
   addIssueList,
   findLastDraft,
 } from "@/features/dashboard/utils/issue-draft";
+import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
 import type { PromptOptions } from "@/features/prompt/types";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { getIssueDraftKey } from "@/features/editor/utils/drafts";
@@ -93,7 +94,8 @@ export function DraftChat({
     },
   });
   const turns = threadQuery.data?.turns ?? [];
-  const now = Date.now();
+  // 조회한 내용이 같아도 이 값은 바뀌어, 답 없이 끝난 차례를 다시 살핀다
+  const now = Math.max(threadQuery.dataUpdatedAt, runsQuery.dataUpdatedAt);
   const lostRuns = getRunsWithoutReply(runs, threadId, turns, now);
 
   // 그리는 중에 앞 값과 견줘 바꾼다 https://react.dev/reference/react/useState#storing-information-from-previous-renders
@@ -176,7 +178,7 @@ export function DraftChat({
         },
         onError: () => {
           setSentPrompt(null);
-          setMessage(prompt);
+          setMessage((typedText) => addUnsentText(typedText, prompt));
         },
       },
     );

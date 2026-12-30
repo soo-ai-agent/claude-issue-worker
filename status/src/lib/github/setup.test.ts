@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 
 import { getTextFile, saveTextFile } from "@/lib/github/contents";
 
-import { getSkillDescription, saveBundle } from "./setup";
+import { getSkillDescription, saveBundle, saveMcpServers } from "./setup";
 
 vi.mock("@/lib/api-client", () => ({ GITHUB_API: "", api: {} }));
 vi.mock("@/lib/github/contents", () => ({
@@ -21,7 +21,19 @@ test("한 줄과 여러 줄 description 을 읽는다", () => {
   expect(getSkillDescription("---\nname: a\ndescription: >-\n  첫 줄\n  둘째 줄\n---\n")).toBe(
     "첫 줄 둘째 줄",
   );
+  expect(getSkillDescription('---\nname: a\ndescription: "첫 줄\n  둘째 줄"\n---\n')).toBe(
+    "첫 줄 둘째 줄",
+  );
   expect(getSkillDescription("# 머리말 없음")).toBe("");
+});
+
+test("MCP 서버를 바꿀 때 방금 읽은 목록을 고쳐 남이 더한 서버를 지우지 않는다", async () => {
+  const saved = { mcpServers: { other: { url: "https://o" } } };
+  vi.mocked(getTextFile).mockResolvedValueOnce({ text: JSON.stringify(saved), sha: "a" });
+  await saveMcpServers((servers) => ({ ...servers, mine: { url: "https://m" } }));
+  const { text } = vi.mocked(saveTextFile).mock.lastCall![0];
+  expect(Object.keys(JSON.parse(text).mcpServers)).toEqual(["other", "mine"]);
+  vi.mocked(saveTextFile).mockClear();
 });
 
 test("묶음을 가져올 때 지금 내용과 같은 파일은 쓰지 않고, 쓴 경로만 돌려준다", async () => {

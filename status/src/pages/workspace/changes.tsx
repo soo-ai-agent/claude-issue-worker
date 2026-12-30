@@ -20,7 +20,7 @@ export function WorkspaceChangesRoute() {
   const repositoryQuery = useQuery(repositoryOptions());
   const settingsQuery = useQuery(settingsFileOptions());
   let baseBranch: string | null = null;
-  if (repositoryQuery.data !== undefined && !settingsQuery.isPending) {
+  if (repositoryQuery.data !== undefined && settingsQuery.isFetched) {
     const defaultBranch = repositoryQuery.data.default_branch;
     baseBranch = getBaseBranch(settingsQuery.data?.values, defaultBranch);
   }

@@ -8,6 +8,7 @@ import {
   makeJudgeRateRows,
   getRegressionHotspots,
 } from "./compare";
+import { makeCellTitle } from "./cell";
 import { findPreviousPoint, removeRepeatedCommits } from "./history";
 import { getSignal, makeKpis } from "./kpi";
 import {
@@ -126,6 +127,15 @@ test("채점기 열을 기준 순서로 두고 사례마다 칸의 회귀와 개
     [ColumnKind.GRADER, "detect-bug", 1],
     [ColumnKind.CRITERION, "detect", 1],
   ]);
+});
+
+test("기준의 통과 횟수는 기준의 반복 횟수로 적는다", () => {
+  const before = { ...makeGrader("detect-bug", 1 / 3), runs: 3 };
+  const now = { ...makeGrader("detect-bug", 1 / 2), runs: 2 };
+  const baseline = makeSummary([makeEvalCase("a", [before], {})], { criteria: {} });
+  const candidate = makeSummary([makeEvalCase("a", [now], {})], { criteria: {} });
+  const [diff] = compareCases(candidate, baseline, makeColumns(candidate, baseline));
+  expect(makeCellTitle(diff.cells[0])).toBe("detect-bug · 기준 1/3 → 후보 1/2");
 });
 
 test("기준 점수 칸은 등급이 바뀔 때만 회귀다", () => {

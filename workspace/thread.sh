@@ -70,7 +70,7 @@ finish_turn() {
 save_full_log() {
   local log_path="contents/logs/${CLAUDE_WORKSPACE}/${CLAUDE_THREAD}/${RUN_ID}.jsonl" attempt
   # 비밀 값을 가리지 못하면 올리지 않는다
-  if ! node "$SHARED_DIR/scrub-secrets.js" < /tmp/claude-log.jsonl > /tmp/claude-log-scrubbed.jsonl; then
+  if ! hide_secrets < /tmp/claude-log.jsonl > /tmp/claude-log-scrubbed.jsonl; then
     echo "⚠ 전체 기록을 남기지 못했어요 — 비밀 값을 가리지 못했어요" >&2
     return 0
   fi

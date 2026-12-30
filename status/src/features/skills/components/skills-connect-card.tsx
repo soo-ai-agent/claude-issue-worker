@@ -1,4 +1,4 @@
-import { type UseMutationResult, useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { type ReactNode, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -8,6 +8,7 @@ import { SETTINGS_PATH } from "@/config/paths";
 import { skillEntriesOptions, skillsRepositoryOptions } from "@/features/skills/api/shared-skills";
 import { RepoPicker } from "@/features/skills/components/repo-picker";
 import { SkillsRepositoryCheck } from "@/features/skills/components/skills-repository-check";
+import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { makeConnectionSettings } from "@/features/skills/utils/skill-settings";
 import { isSameConnection } from "@/features/skills/utils/skill-source";
 import styles from "./skills-card.module.css";
@@ -17,15 +18,10 @@ import type { SharedSkillEntry, SkillConnection, SkillsRepository } from "@/feat
 
 const ROLE_SKILLS_PATH = `${SETTINGS_PATH}/skills`;
 
-interface SkillsConnectCardProps {
-  saved: SkillConnection;
-  save: UseMutationResult<void, Error, Record<string, string>>;
-}
-
-export function SkillsConnectCard({ saved, save }: SkillsConnectCardProps) {
-  const [repo, setRepo] = useState(saved.repo);
-  const [gitRef, setGitRef] = useState(saved.ref);
-  const [groups, setGroups] = useState(saved.groups);
+export function SkillsConnectCard({ saved }: { saved: SkillConnection }) {
+  const save = useChangeSettings();
+  const [edited, setEdited] = useState<SkillConnection | null>(null);
+  const { repo, ref: gitRef, groups } = edited ?? saved;
   const [isFinding, setIsFinding] = useState(false);
   const findButtonRef = useRef<HTMLButtonElement>(null);
   const isOff = repo === "";
@@ -48,12 +44,16 @@ export function SkillsConnectCard({ saved, save }: SkillsConnectCardProps) {
 
   function pickRepo(picked: string) {
     if (picked !== repo) {
-      const isSavedRepo = picked === saved.repo;
-      setGitRef(isSavedRepo ? saved.ref : "");
-      setGroups(isSavedRepo ? saved.groups : []);
+      setEdited(picked === saved.repo ? null : { repo: picked, ref: "", groups: [] });
     }
-    setRepo(picked);
     closeFinder();
+  }
+
+  function saveConnection(ref: string, groupNames: string[]) {
+    save.mutate(makeConnectionSettings(repo, ref, groupNames), {
+      // 저장하는 사이에 더 고친 것은 남긴다
+      onSuccess: () => setEdited((latest) => (latest === edited ? null : latest)),
+    });
   }
 
   function getSaveHint() {
@@ -106,10 +106,10 @@ export function SkillsConnectCard({ saved, save }: SkillsConnectCardProps) {
           repo={repo}
           gitRef={gitRef}
           savedRef={repo === saved.repo ? saved.ref : ""}
-          onRefChange={setGitRef}
+          onRefChange={(ref) => setEdited({ repo, ref, groups })}
           groups={groups}
-          onGroupsChange={setGroups}
-          onCreated={() => save.mutate(makeConnectionSettings(repo, "", []))}
+          onGroupsChange={(names) => setEdited({ repo, ref: gitRef, groups: names })}
+          onCreated={() => saveConnection("", [])}
         />
       )}
       <div className={`${styles.row} ${skillStyles.formActions}`}>
@@ -122,7 +122,7 @@ export function SkillsConnectCard({ saved, save }: SkillsConnectCardProps) {
         <Button
           data-variant="primary"
           disabled={!isChanged || !isReadable || save.isPending}
-          onClick={() => save.mutate(makeConnectionSettings(repo, gitRef, groups))}
+          onClick={() => saveConnection(gitRef, groups)}
         >
           저장
         </Button>

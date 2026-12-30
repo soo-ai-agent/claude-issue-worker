@@ -1,4 +1,4 @@
-import { REPOSITORY } from "@/config/dashboard";
+import { REPOSITORY, getIssueBranch } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
 import { Actor, type TimelineDay, type TimelineEvent } from "@/features/dashboard/types";
 import { getFirstLine } from "@/features/dashboard/utils/comment-title";
@@ -12,9 +12,10 @@ import {
 } from "@/features/dashboard/utils/issue-runs";
 import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
+import { findPullRequest } from "@/lib/github/branch";
 import type { Comment, Commit, IssueEvent, WorkflowRun } from "@/types/github";
 import type { IssueDetail, TimelineSource } from "@/types/shared";
-import { CommentStart } from "@/utils/comment-kind";
+import { CommentStart, isPersonComment } from "@/utils/comment-kind";
 import { getDayText } from "@/utils/time";
 
 export function makeIssueTimelineEvents(detail: IssueDetail): TimelineEvent[] {
@@ -42,7 +43,6 @@ export function makeIssueTimelineEvents(detail: IssueDetail): TimelineEvent[] {
 
 export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEvent[] {
   const { board } = source;
-  const prNumbers = board.pullRequests.map((pullRequest) => pullRequest.number);
 
   const events: TimelineEvent[] = [];
   for (const record of source.labelEvents) {
@@ -59,6 +59,8 @@ export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEv
     }
   }
   for (const { issueNumber, commits } of source.branchCommits) {
+    const pullRequest = findPullRequest(board.pullRequests, getIssueBranch(issueNumber));
+    const prNumbers = getPullRequestNumbers(pullRequest);
     const testRuns = getIssueTestRuns(board.runs, issueNumber, prNumbers);
     for (const commit of commits) {
       events.push(makeCommitEvent(commit, issueNumber, testRuns));
@@ -132,13 +134,7 @@ const ACTOR_BY_COMMENT_START: [string, Actor][] = [
   ["❓", Actor.DISPATCH],
   ["🤖", Actor.WORKER],
   [CommentStart.TEST, Actor.TESTER],
-  ["## 🧪", Actor.ENGINE],
   ["## 🔍", Actor.REVIEWER],
-  ["⚠️", Actor.ENGINE],
-  ["⏸", Actor.ENGINE],
-  ["▶️", Actor.ENGINE],
-  ["## 🛠", Actor.ENGINE],
-  ["## 🚦", Actor.ENGINE],
 ];
 
 // 맞는 예: https://github.com/o/r/pull/7#issuecomment-1
@@ -152,19 +148,19 @@ function makeCommentEvent(comment: Comment): TimelineEvent {
     time: comment.created_at,
     numberText: `#${number}`,
     isPullRequest: PULL_URL.test(comment.html_url),
-    actor: getCommentActor(comment.body),
+    actor: getCommentActor(comment),
     text: title.slice(0, COMMENT_TEXT_MAX_LENGTH),
     url: comment.html_url,
   };
 }
 
-function getCommentActor(body: string): Actor {
+function getCommentActor(comment: Comment): Actor {
   for (const [start, actor] of ACTOR_BY_COMMENT_START) {
-    if (body.startsWith(start)) {
+    if (comment.body.startsWith(start)) {
       return actor;
     }
   }
-  return Actor.PERSON;
+  return isPersonComment(comment) ? Actor.PERSON : Actor.ENGINE;
 }
 
 function makeCommitEvent(

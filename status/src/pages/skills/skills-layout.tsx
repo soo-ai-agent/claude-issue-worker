@@ -49,7 +49,6 @@ export function SkillsLayout() {
 }
 
 function isListTab(pathname: string): boolean {
-  const otherTabs = ["ontology", "pulls", "repo"];
-  const isOtherTab = otherTabs.some((tab) => pathname.startsWith(`${SKILLS_PATH}/${tab}`));
-  return !isOtherTab;
+  const otherTabs = TABS.filter((tab) => tab.isActive === undefined);
+  return otherTabs.every((tab) => tab.to !== pathname);
 }

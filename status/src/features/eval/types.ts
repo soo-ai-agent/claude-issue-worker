@@ -121,6 +121,7 @@ export interface MatrixCell {
   baseline: number | null;
   change: CellChange;
   runs: number;
+  baselineRuns: number;
 }
 
 export interface MatrixColumn {

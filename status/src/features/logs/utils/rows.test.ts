@@ -9,7 +9,7 @@ import {
   groupRowsByDay,
   isUnreadRow,
   makeLogRows,
-  mergeRowsByRun,
+  mergeRowsByTime,
   pickRowsToRead,
   makeRowsWithoutLog,
 } from "./rows";
@@ -268,12 +268,27 @@ test("로그가 없는 실행도 줄이 되고, 최근 실행부터 로그 줄�
     () => null,
     true,
   );
-  expect(mergeRowsByRun(logRows, runRows).map((row) => row.key)).toEqual([
+  expect(mergeRowsByTime(logRows, runRows).map((row) => row.key)).toEqual([
     "run/5",
     "work/4-1",
     "run/3",
     "run/2",
   ]);
+});
+
+test("오늘 다시 돌린 옛 실행은 어제 돈 새 실행보다 위에 온다", () => {
+  const now = new Date(2026, 11, 21, 10, 0);
+  const runs = new Map([
+    [100, run(100, "claude-work issue #1", new Date(2026, 11, 20, 9).toISOString())],
+    [90, run(90, "claude-work issue #2", new Date(2026, 11, 21, 9).toISOString())],
+  ]);
+  const files = [file(RoleKey.WORK, 110), file(RoleKey.WORK, 100), file(RoleKey.WORK, 90)];
+  const rows = mergeRowsByTime(
+    makeLogRows(files, runs, () => null, true),
+    [],
+  );
+  expect(groupRowsByDay(rows, now).map((day) => day.label)).toEqual(["오늘", "어제", NO_DAY_LABEL]);
+  expect(rows.map((row) => row.runId)).toEqual([90, 100, 110]);
 });
 
 test("다시 돌리는 중인 실행은 마지막 시도 줄에만 지금 상태를 보인다", () => {

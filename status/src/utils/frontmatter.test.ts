@@ -16,3 +16,10 @@ test("머리말을 떼어 key, value 로 읽는다", () => {
     ["description", "여러 줄 설명"],
   ]);
 });
+
+test("머리말이 비었으면 본문의 가로줄까지를 머리말로 읽지 않는다", () => {
+  expect(splitFrontmatter("---\n---\nname: 본문\n\n---\n끝")).toEqual({
+    properties: [],
+    body: "name: 본문\n\n---\n끝",
+  });
+});

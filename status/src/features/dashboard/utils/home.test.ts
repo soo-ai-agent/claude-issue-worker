@@ -48,7 +48,9 @@ test("내가 할 일은 멈춘 이슈와 병합만 남은 이슈를 함께 세�
 test("한도로 쉬는 이슈가 있어도 내가 할 일을 먼저 알린다", () => {
   const limited = card(6, { progress: Progress.LIMITED, stage: Stage.WORK });
   expect(makeHomeHeadline([limited, PERSON], [PERSON], true).label).toBe("사람 확인");
-  expect(makeHomeHeadline([limited, RUNNING], [], true).label).toBe("한도 대기");
+  expect(makeHomeHeadline([limited, QUEUED], [], true).label).toBe("한도 대기");
+  // 「지금」 띠(now.ts)와 같은 차례다
+  expect(makeHomeHeadline([limited, RUNNING], [], true).label).toBe("도는 중");
 });
 
 test("맡긴 이슈가 하나도 없으면 마쳤다고 하지 않고 첫 이슈를 맡기라고 한다", () => {

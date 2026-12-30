@@ -39,8 +39,9 @@ export function ChatComposer({
   const queryClient = useQueryClient();
   const send = useMutation({
     mutationFn: sendMessage,
+    onMutate: () => prompt,
     // 답이 오기 전에 다른 탭으로 옮겨도 불린다. 보낸 요청이 남아 있다 되살아나면 두 번 보내게 된다
-    onSuccess: () => saveStoredText(promptKey, ""),
+    onSuccess: (_data, _message, sentText) => clearSentText(sentText),
     onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceRunsOptions().queryKey }),
   });
   const isWorkflowFileMissing = isNotFound(send.error);
@@ -50,14 +51,17 @@ export function ChatComposer({
     saveStoredText(promptKey, text);
   }
 
+  // 보내는 사이에 이어 쓴 글은 남긴다
+  function clearSentText(sentText: string) {
+    setPrompt((now) => (now === sentText ? "" : now));
+    if (loadStoredText(promptKey) === sentText) {
+      saveStoredText(promptKey, "");
+    }
+  }
+
   function submit(options: PromptOptions) {
     const message = { workspace, threadId, prompt: addPromptOptions(prompt.trim(), options) };
-    send.mutate(message, {
-      onSuccess: () => {
-        setPrompt("");
-        onSent();
-      },
-    });
+    send.mutate(message, { onSuccess: onSent });
   }
 
   return (

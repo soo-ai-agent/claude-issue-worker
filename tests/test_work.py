@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from role_case import HAS_TYPESCRIPT, TESTER_SETTINGS, TS_FILES, RoleCase
+from role_case import HAS_TYPESCRIPT, TESTER_SETTINGS, TS_FILES, RoleCase, run_git
 
 
 class WorkTest(RoleCase):
@@ -189,6 +189,38 @@ class WorkTest(RoleCase):
         run = self.work_on_issue(settings='CLAUDE_TEST_COMMAND: "npm test"\n', CLAUDE_WRITES="src/a.ts")
 
         self.assertIn("Bash(npm test:*)", "\n".join(run.claude_calls))
+
+    def test_push_가_끝내_거절되면_이슈에_알리고_테스터를_띄우지_않는다(self):
+        # 도는 동안 올라간 커밋을 Claude 가 amend 하면 pull --rebase 가 충돌한다
+        path = self.replace_command("claude", """#!/bin/bash
+cat > /dev/null
+case "$*" in
+  *acceptEdits*)
+    echo one > a.txt && git add a.txt && git commit -qm one && git push -q origin HEAD:refs/heads/claude/issue-5
+    echo two > a.txt && git commit -qa --amend -m two ;;
+esac
+echo '{"type":"result","result":"끝"}'
+""")
+        run = self.work_on_issue(settings=TESTER_SETTINGS, OPEN_PR="17", PATH=path)
+
+        self.assertEqual(run.status, 1)
+        self.assertEqual(run.started("claude-test.yml"), [])
+        self.assertTrue(any(call.startswith("POST issues/5/comments") and "⚠️ 일꾼" in call for call in run.calls))
+        self.assertEqual(run_git(self.repo, "log", "-1", "--format=%s"), "two")
+
+    def test_이름만_봐서는_비밀인지_모르는_MCP_값도_바뀐_코드에서_가린다(self):
+        run = self.work_on_issue(has_tester=False, files={"src/a.ts": "postgres://u:pw123456@host/db\n"},
+                                 CLAUDE_WRITES="src/a.ts", CLAUDE_MCP_ENV="DB_URL=postgres://u:pw123456@host/db")
+
+        [body] = self.get_result_comments(run)
+        self.assertIn("+changed", body)
+        self.assertNotIn("pw123456", body)
+
+    def test_일꾼이_한글_이름의_테스트_파일을_고쳐도_올리지_않는다(self):
+        run = self.work_on_issue(settings=TESTER_SETTINGS, CLAUDE_WRITES="tests/장바구니.py")
+
+        self.assertEqual(run.status, 1)
+        self.assertNotIn("claude/issue-5", run.remote_files)
 
 
 if __name__ == "__main__":

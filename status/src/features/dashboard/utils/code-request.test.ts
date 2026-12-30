@@ -8,6 +8,7 @@ import {
   parseCodeRequest,
 } from "./code-request";
 import { getCodeInRange, getPickedRange, readPatchRows } from "./code-rows";
+import { addUnsentText } from "./unsent-text";
 import type { Comment } from "@/types/github";
 
 const PATCH = [
@@ -217,4 +218,9 @@ test("이슈 코멘트에서 저장소 사람의 요청만 골라 최근 것부�
     ["둘째", 2, false, "2026-01-01T00:03:00Z"],
     ["첫째", 1, true, "2026-01-01T00:00:00Z"],
   ]);
+});
+
+test("보내지 못한 글을 되돌릴 때 그 사이 새로 쓴 글을 지우지 않는다", () => {
+  expect(addUnsentText("", "보낸 글")).toBe("보낸 글");
+  expect(addUnsentText("새로 쓴 글", "보낸 글")).toBe("보낸 글\n새로 쓴 글");
 });

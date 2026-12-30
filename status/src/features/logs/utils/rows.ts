@@ -172,8 +172,18 @@ export function makeRowsWithoutLog(
   return rows;
 }
 
-export function mergeRowsByRun(logRows: LogRow[], runRows: LogRow[]): LogRow[] {
-  return [...logRows, ...runRows].toSorted((left, right) => right.runId - left.runId);
+export function mergeRowsByTime(logRows: LogRow[], runRows: LogRow[]): LogRow[] {
+  return [...logRows, ...runRows].toSorted(compareNewestFirst);
+}
+
+// 다시 돌린 실행은 번호가 그대로라 시각을 먼저 견준다
+function compareNewestFirst(left: LogRow, right: LogRow): number {
+  const leftTime = left.started ?? "";
+  const rightTime = right.started ?? "";
+  if (leftTime !== rightTime) {
+    return rightTime.localeCompare(leftTime);
+  }
+  return right.runId - left.runId;
 }
 
 export function isUnreadRow(row: LogRow): boolean {

@@ -5,6 +5,7 @@ import {
   type SkillConnection,
   type VersionChoice,
   VersionKind,
+  type VersionTag,
 } from "@/features/skills/types";
 
 export const CANDIDATE_PAGE_SIZE = 100;
@@ -85,6 +86,11 @@ export function getVersionKind(
     return VersionKind.TAG;
   }
   return COMMIT_PATTERN.test(value) ? VersionKind.COMMIT : VersionKind.CUSTOM;
+}
+
+export function isPinnedToCommit(ref: string, sha: string, tags: VersionTag[]): boolean {
+  const pinnedTag = tags.find((tag) => tag.name === ref);
+  return ref === sha || pinnedTag?.sha === sha;
 }
 
 interface VersionInputs {

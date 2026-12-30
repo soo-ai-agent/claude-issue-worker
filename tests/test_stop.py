@@ -111,6 +111,12 @@ class StopTest(RoleCase):
         self.assertTrue(run.labeled("claude-halted"))
         self.assertIn("테스트 명령(false)이 통과하지 못했어요(종료 코드 1).", self.read_why(run))
 
+    def test_옵션에_값이_없으면_끝없이_돌지_않고_멈춘다(self):
+        for role in ("work", "test", "review"):
+            with self.subTest(role=role):
+                self.setUp()
+                self.assertEqual(self.run_role(role, "--pr").status, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

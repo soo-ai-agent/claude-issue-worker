@@ -22,7 +22,12 @@ import {
   type PromptReader,
   type SlashItem,
 } from "@/features/prompt/types";
-import { findCalledSkills, isEffort, isModelName } from "@/features/prompt/utils/prompt-options";
+import {
+  FOLLOWS_SETTINGS,
+  findCalledSkills,
+  isEffort,
+  isModelName,
+} from "@/features/prompt/utils/prompt-options";
 import {
   filterSlashItems,
   findSlashWord,
@@ -136,14 +141,15 @@ export function PromptComposer(props: PromptComposerProps) {
   }
 
   function runCommand(name: CommandName, commandValue: string) {
+    const isDefault = commandValue === FOLLOWS_SETTINGS;
     if (name === CommandName.CLEAR) {
       props.onClear?.();
     } else if (name === CommandName.SKILLS) {
       setIsSkillsOpen(true);
     } else if (name === CommandName.MODEL && isModelName(commandValue)) {
-      changePromptChoice({ model: commandValue === "default" ? "" : commandValue });
-    } else if (name === CommandName.EFFORT && isEffort(commandValue)) {
-      changePromptChoice({ effort: commandValue });
+      changePromptChoice({ model: isDefault ? "" : commandValue });
+    } else if (name === CommandName.EFFORT && (isDefault || isEffort(commandValue))) {
+      changePromptChoice({ effort: isDefault ? "" : commandValue });
     } else {
       nextCursorRef.current = null;
       const selectRef = name === CommandName.MODEL ? modelRef : effortRef;

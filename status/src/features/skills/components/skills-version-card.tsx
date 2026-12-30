@@ -8,7 +8,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { skillChangesOptions } from "@/features/skills/api/shared-skills";
 import { skillsVersionsOptions } from "@/features/skills/api/skill-sources";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
-import { getVersionKind } from "@/features/skills/utils/skill-source";
+import { getVersionKind, isPinnedToCommit } from "@/features/skills/utils/skill-source";
 import styles from "./skills-card.module.css";
 import { type SkillsRepository, VersionKind } from "@/features/skills/types";
 import { StatusTone } from "@/types/shared";
@@ -38,11 +38,12 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
   const defaultBranch = repository.default_branch;
   const branches = versionsQuery.data?.branches ?? [];
   const tags = versionsQuery.data?.tags ?? [];
-  const kind = getVersionKind(pinnedRef, defaultBranch, branches, tags);
+  const tagNames = tags.map((tag) => tag.name);
+  const kind = getVersionKind(pinnedRef, defaultBranch, branches, tagNames);
   const isFollowingDefault = kind === VersionKind.DEFAULT;
   const isFollowingBranch = kind === VersionKind.BRANCH;
-  const isPinnedToLatest = !isFollowingDefault && pinnedRef === headSha;
-  const isKindUnknown = kind === VersionKind.CUSTOM && versionsQuery.isPending;
+  const isPinnedToLatest = !isFollowingDefault && isPinnedToCommit(pinnedRef, headSha, tags);
+  const isKindUnknown = kind === VersionKind.CUSTOM && versionsQuery.data === undefined;
   const isUpgradeOff = isPinnedToLatest || isKindUnknown || headSha === "" || save.isPending;
   const texts = isFollowingDefault ? PIN_TEXTS : UPGRADE_TEXTS;
 
@@ -58,11 +59,13 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
     <section className={styles.card}>
       <div className={styles.cardHead}>
         <h3>저장된 버전</h3>
-        <VersionBadge
-          isFollowingBranch={isFollowingBranch}
-          isLatest={isFollowingDefault || isPinnedToLatest}
-          hasCommits={headSha !== ""}
-        />
+        {!isKindUnknown && (
+          <VersionBadge
+            isFollowingBranch={isFollowingBranch}
+            isLatest={isFollowingDefault || isPinnedToLatest}
+            hasCommits={headSha !== ""}
+          />
+        )}
       </div>
       <dl className={styles.facts}>
         <dt>지금 버전</dt>
@@ -89,6 +92,9 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
             {save.isSuccess && ".github/claude.yml 에 커밋했어요."}
           </span>
         </div>
+      )}
+      {isKindUnknown && versionsQuery.isLoadingError && (
+        <QueryErrorNotice error={versionsQuery.error} />
       )}
       {save.isError && <QueryErrorNotice error={save.error} />}
       {isConfirming && (

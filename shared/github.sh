@@ -31,6 +31,19 @@ set_step_label() {
   fi
 }
 
+push_branch() {
+  local branch="$1" push_count=0
+  until git push -q origin "HEAD:refs/heads/${branch}"; do
+    push_count=$((push_count + 1))
+    if [ "$push_count" -ge 3 ]; then
+      return 1
+    fi
+    if ! git pull -q --rebase origin "$branch"; then
+      git rebase --abort 2>/dev/null
+    fi
+  done
+}
+
 download_contract() {
   if [ -z "$CLAUDE_CONTRACT_PROJECT" ]; then
     return 0

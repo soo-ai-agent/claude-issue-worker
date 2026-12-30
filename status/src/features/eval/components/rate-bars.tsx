@@ -1,4 +1,9 @@
-import { getCriterionLabel, makeDeltaText, makeValueText } from "@/features/eval/utils/eval";
+import {
+  getCriterionLabel,
+  getDeltaSign,
+  makeDeltaText,
+  makeValueText,
+} from "@/features/eval/utils/eval";
 import styles from "./rate-bars.module.css";
 import { ColumnKind, type MetricUnit, type RateRow } from "@/features/eval/types";
 
@@ -61,7 +66,7 @@ function RateBar({ row, unit, isCodeName }: RateBarProps) {
         )}
       </span>
       <span className={styles.value}>{candidateText}</span>
-      <span className={styles.delta} data-sign={getChangeSign(row)}>
+      <span className={styles.delta} data-sign={getDeltaSign(row.candidate, row.baseline, unit)}>
         {makeDeltaText(row.candidate, row.baseline, unit)}
       </span>
     </li>
@@ -70,11 +75,4 @@ function RateBar({ row, unit, isCodeName }: RateBarProps) {
 
 function makeCssPercent(value: number): string {
   return `${Math.round(value * 100)}%`;
-}
-
-function getChangeSign(row: RateRow): number {
-  if (row.candidate === null || row.baseline === null) {
-    return 0;
-  }
-  return Math.sign(row.candidate - row.baseline);
 }

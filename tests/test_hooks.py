@@ -47,7 +47,8 @@ class HooksTest(unittest.TestCase):
                         "git -C . restore .", "git -C . clean --force", "git -C . checkout -f",
                         "git -C . push origin --delete main", "git -C . push origin :main", "git -C . branch -D x",
                         "git -C . update-ref -d refs/claude/checkpoints/1-001", "git -C . stash drop",
-                        "git restore --staged --worktree .", "git branch -d --force x"):
+                        "git restore --staged --worktree .", "git branch -d --force x",
+                        'rm -rf "/"', "rm -rf '.git'", 'git checkout -- "."', "git push \\\n --force"):
             with self.subTest(command=command):
                 done = self.bash(command)
 
@@ -60,7 +61,9 @@ class HooksTest(unittest.TestCase):
                         "git push --force-with-lease", "npm ci && npx tsc --noEmit && npm test",
                         "rm -rf node_modules", "rm -rf ./dist /tmp/agent-run", "rm -f .", "git clean -n",
                         "git checkout -- src/a.ts", "chmod +x run.sh", "git restore --staged .", "git restore src/a.ts",
-                        "git checkout -b fix-foo", "git branch -d done", "git push origin HEAD:refs/heads/x"):
+                        "git checkout -b fix-foo", "git branch -d done", "git push origin HEAD:refs/heads/x",
+                        "git checkout -b fix && git add .", "git restore src/a.ts && git add .",
+                        "git push origin x && rm -f y", 'git commit -m "drop table 문구 고침"'):
             with self.subTest(command=command):
                 self.assertEqual(self.bash(command).returncode, 0)
 

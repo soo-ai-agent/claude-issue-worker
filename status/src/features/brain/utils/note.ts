@@ -1,4 +1,6 @@
 import { type BrainNote, LinkPartKind, type PropertyValue } from "@/features/brain/types";
+import { isBinaryPath } from "@/lib/github/contents";
+import { FRONTMATTER } from "@/utils/frontmatter";
 
 type Properties = Record<string, PropertyValue>;
 
@@ -26,15 +28,12 @@ function getTopFolder(path: string): string {
   return names.length > 2 ? names[1] : "";
 }
 
-// 예: "---\nrepo: storefront-web\n---\n본문"
-const PROPERTIES_BLOCK = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
-
 function splitProperties(text: string): { properties: Properties; body: string } {
-  const match = text.match(PROPERTIES_BLOCK);
+  const match = text.match(FRONTMATTER);
   if (match === null) {
     return { properties: {}, body: text };
   }
-  return { properties: readProperties(match[1]), body: text.slice(match[0].length) };
+  return { properties: readProperties(match[1] ?? ""), body: text.slice(match[0].length) };
 }
 
 // 예: "repo: storefront-web"
@@ -108,7 +107,7 @@ export function splitWikilinks(text: string): LinkPart[] {
   let textStart = 0;
   for (const match of text.matchAll(WIKILINK)) {
     const { target, label } = parseWikilink(match[1]);
-    if (target === "") {
+    if (target === "" || isAttachment(target)) {
       continue;
     }
     if (match.index > textStart) {
@@ -123,12 +122,17 @@ export function splitWikilinks(text: string): LinkPart[] {
   return parts;
 }
 
+// SVG 는 글로 열 수 있어 isBinaryPath 가 고르지 않는다
+function isAttachment(target: string): boolean {
+  return isBinaryPath(target) || target.toLowerCase().endsWith(".svg");
+}
+
 function parseWikilink(inner: string): { target: string; label: string } {
   const [linkText, ...labelParts] = inner.split("|");
   // 마크다운 표 안에서는 링크의 | 를 \| 로 적는다
   const link = linkText.replace(/\\$/, "").trim();
   const label = labelParts.join("|").trim();
   const [pathWithoutHeading] = link.split(/[#^]/);
-  const target = getNoteName(pathWithoutHeading.trim());
+  const target = pathWithoutHeading.trim().replace(MARKDOWN_EXTENSION, "");
   return { target, label: label === "" ? link : label };
 }

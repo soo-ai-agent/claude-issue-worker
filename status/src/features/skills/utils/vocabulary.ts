@@ -2,6 +2,7 @@
 import { parse } from "yaml";
 
 import type { DetectRule, Term, Vocabulary } from "@/features/skills/types";
+import { FRONTMATTER } from "@/utils/frontmatter";
 
 interface ParsedVocabulary {
   vocabulary: Vocabulary;
@@ -9,8 +10,6 @@ interface ParsedVocabulary {
 }
 
 const TERM_ID_PATTERN = /^[a-z0-9-]+$/;
-// 파일 맨 앞에서 --- 줄과 --- 줄 사이에 든 글
-const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---/;
 
 export function parseVocabulary(text: string): ParsedVocabulary {
   let root: unknown;
@@ -105,7 +104,7 @@ export function readAppliesTo(skillMdText: string): string[] | null {
   }
   let head: unknown;
   try {
-    head = parse(frontmatter[1]);
+    head = parse(frontmatter[1] ?? "");
   } catch (error) {
     throw new Error(`앞머리를 YAML 로 읽지 못했어요: ${(error as Error).message}`);
   }

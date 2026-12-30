@@ -19,6 +19,7 @@ import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills
 import { findSkill } from "@/features/skills/utils/shared-skills";
 import { joinSkillText, splitSkillText } from "@/features/skills/utils/skill-text";
 import { type SharedSkill, SkillAction } from "@/features/skills/types";
+import type { TextFile } from "@/lib/github/contents";
 
 const MAX_HEAD_ROWS = 12;
 
@@ -67,6 +68,8 @@ function SkillEditor({ repo, defaultBranch, skill }: SkillEditorProps) {
   const filePath = `${skill.path}/SKILL.md`;
   const textQuery = useQuery(skillTextOptions(repo, defaultBranch, filePath));
   const saving = useChangeSharedSkill();
+  // 고치는 사이 다시 받은 파일로 바뀌면 남의 변경을 모르고 덮으므로, 고치기 시작한 파일을 든다
+  const [startFile, setStartFile] = useState<TextFile>();
   // 마크다운 미리보기가 머리말을 큰 제목으로 그려서 본문과 따로 고친다
   const [editedHead, setEditedHead] = useState<string>();
   const [editedBody, setEditedBody] = useState<string>();
@@ -77,14 +80,39 @@ function SkillEditor({ repo, defaultBranch, skill }: SkillEditorProps) {
   if (textQuery.isLoadingError) {
     return <QueryErrorNotice error={textQuery.error} />;
   }
-  const savedText = textQuery.data === null ? "" : textQuery.data.text;
-  const saved = splitSkillText(savedText);
+  const skillPath = getSkillPath(skill.group, skill.name);
+  const openedFile = startFile ?? textQuery.data;
+  if (openedFile === null) {
+    return (
+      <EmptyState
+        title="기본 브랜치에는 없는 스킬이에요."
+        description="지웠거나 이름을 바꾼 스킬이라 고칠 수 없어요. 지금 쓰는 버전에만 남아 있어요."
+        action={
+          <Link className="button" to={skillPath}>
+            상세로 돌아가기
+          </Link>
+        }
+      />
+    );
+  }
+  const file = openedFile;
+  const saved = splitSkillText(file.text);
   const hasHead = saved.head !== "";
   const headLineCount = saved.head.split("\n").length;
   const head = editedHead ?? saved.head;
   const body = editedBody ?? saved.body;
   const newText = joinSkillText(head, body);
-  const isChanged = newText !== savedText;
+  const isChanged = newText !== file.text;
+
+  function changeHead(text: string) {
+    setStartFile(file);
+    setEditedHead(text);
+  }
+
+  function changeBody(text: string) {
+    setStartFile(file);
+    setEditedBody(text);
+  }
 
   function openPull(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -93,7 +121,7 @@ function SkillEditor({ repo, defaultBranch, skill }: SkillEditorProps) {
       action: SkillAction.UPDATE,
       group: skill.group,
       name: skill.name,
-      files: [{ path: filePath, text: newText }],
+      files: [{ path: filePath, text: newText, sha: file.sha }],
     });
   }
 
@@ -112,19 +140,19 @@ function SkillEditor({ repo, defaultBranch, skill }: SkillEditorProps) {
             rows={Math.min(headLineCount, MAX_HEAD_ROWS)}
             spellCheck={false}
             value={head}
-            onChange={(event) => setEditedHead(event.target.value)}
+            onChange={(event) => changeHead(event.target.value)}
           />
         </label>
       )}
       <MarkdownEditor
         label={hasHead ? "SKILL.md 본문" : "SKILL.md"}
         value={body}
-        onChange={setEditedBody}
+        onChange={changeBody}
         preview="live"
         height={560}
       />
       <div className={`${styles.row} ${skillStyles.formActions}`}>
-        <Link className="button" to={getSkillPath(skill.group, skill.name)}>
+        <Link className="button" to={skillPath}>
           {saving.isSuccess ? "상세로 돌아가기" : "취소"}
         </Link>
         <Button

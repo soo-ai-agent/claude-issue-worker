@@ -26,6 +26,18 @@ const DELTA_SUFFIX: Record<MetricUnit, string> = {
   [MetricUnit.USD]: "",
 };
 
+export function getDeltaSign(
+  candidate: number | null,
+  baseline: number | null,
+  unit: MetricUnit,
+): number {
+  if (candidate === null || baseline === null) {
+    return 0;
+  }
+  const { amount } = makeAmount(Math.abs(candidate - baseline), unit);
+  return amount === 0 ? 0 : Math.sign(candidate - baseline);
+}
+
 export function makeDeltaText(
   candidate: number | null,
   baseline: number | null,
@@ -34,11 +46,12 @@ export function makeDeltaText(
   if (candidate === null || baseline === null) {
     return "";
   }
-  const { amount, text } = makeAmount(Math.abs(candidate - baseline), unit);
-  if (amount === 0) {
+  const sign = getDeltaSign(candidate, baseline, unit);
+  if (sign === 0) {
     return "±0";
   }
-  const arrow = candidate > baseline ? "▲" : "▼";
+  const { text } = makeAmount(Math.abs(candidate - baseline), unit);
+  const arrow = sign > 0 ? "▲" : "▼";
   return `${arrow}${text}${DELTA_SUFFIX[unit]}`;
 }
 

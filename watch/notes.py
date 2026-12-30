@@ -21,13 +21,17 @@ def set_step_label(number: int, new_label: str):
 
 
 def stop_pr(number: int, message: str, why: str, what_person_should_do: str):
+    write_stop_comment(number, message, why, what_person_should_do)
+    set_step_label(number, "claude-halted")
+
+
+def write_stop_comment(number: int, message: str, why: str, what_person_should_do: str):
     write_comment(number, "\n".join([
         f"⚠️ {message}",
         "",
         f"- **왜**: {why}",
         f"- **사람이 할 일**: {what_person_should_do}",
     ]))
-    set_step_label(number, "claude-halted")
 
 
 def is_bot(comment: dict) -> bool:

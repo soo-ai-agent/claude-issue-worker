@@ -135,6 +135,7 @@ function compareCell(
     baseline: previous.value,
     change: getCellChange(column.kind, current.value, previous.value),
     runs: current.runs,
+    baselineRuns: previous.runs,
   };
 }
 

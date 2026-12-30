@@ -1,10 +1,10 @@
 import { REPOSITORY } from "@/config/dashboard";
-import { readStored, removeStored, writeStored } from "@/lib/storage";
+import { loadStoredText, removeStored, writeStored } from "@/lib/storage";
 
 const TOKEN_KEY = `claude-dashboard-token:${REPOSITORY}`;
 
 export function loadToken(): string {
-  return readStored(TOKEN_KEY) ?? "";
+  return loadStoredText(TOKEN_KEY);
 }
 
 export function saveToken(token: string) {
