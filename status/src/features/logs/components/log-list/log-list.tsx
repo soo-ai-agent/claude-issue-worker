@@ -130,7 +130,7 @@ function RunCounts({ rows }: { rows: LogRow[] }) {
   return (
     <p className={listStyles.ink} aria-live="polite">
       실행 <span className="data">{rows.length}</span>번 · 도는 중{" "}
-      <span className="data">{runningCount}</span> · 실패{" "}
+      <span className="data">{runningCount}</span> · 실패한 실행{" "}
       <span className="data">{failedCount}</span>
     </p>
   );

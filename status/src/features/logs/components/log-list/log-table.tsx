@@ -4,7 +4,6 @@ import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { NoValue } from "@/components/ui/no-value";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { getRunUrl } from "@/config/dashboard";
 import { getLogPath } from "@/config/paths";
 import styles from "@/features/logs/components/logs.module.css";
@@ -16,6 +15,7 @@ import { getClockText, getFullTimeText } from "@/utils/time";
 import listStyles from "./log-list.module.css";
 import { LogResultCell } from "./log-result-cell";
 import { LogTargetCell } from "./log-target-cell";
+import { RunBadge } from "./run-badge";
 import type { LogListItem, LogRow, RunChange } from "@/features/logs/types";
 
 // 머리글의 칸 수와 같아야 한다
@@ -54,7 +54,7 @@ export function LogTable({
             <th scope="col">시각</th>
             <th scope="col">역할</th>
             <th scope="col">대상</th>
-            <th scope="col">상태</th>
+            <th scope="col">실행</th>
             <th scope="col">한 일</th>
             <th scope="col">
               <span className="sr-only">동작</span>
@@ -113,7 +113,6 @@ interface RunRowProps {
 
 function RunRow({ item, isChanging, onChangeRun }: RunRowProps) {
   const { row } = item;
-  const status = row.state === null ? null : getRunStatus(row.state);
   return (
     <tr>
       <td className={tableStyles.meta}>
@@ -131,9 +130,7 @@ function RunRow({ item, isChanging, onChangeRun }: RunRowProps) {
       <td>
         <LogTargetCell item={item} />
       </td>
-      <td>
-        {status === null ? <NoValue /> : <StatusBadge tone={status.tone} label={status.label} />}
-      </td>
+      <td>{row.state === null ? <NoValue /> : <RunBadge run={row.state} />}</td>
       <td>
         <LogResultCell item={item} />
       </td>

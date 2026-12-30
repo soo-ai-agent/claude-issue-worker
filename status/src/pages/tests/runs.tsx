@@ -12,6 +12,7 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath, TESTS_PATH } from "@/config/paths";
+import { RunBadge } from "@/features/logs/components/log-list/run-badge";
 import { makeIssueFinder } from "@/features/logs/utils/base-issue";
 import { NoTester } from "@/features/tests/components/no-tester";
 import styles from "@/features/tests/components/tests.module.css";
@@ -176,7 +177,7 @@ function RunRow({ row, issue, isChanging, onRerun, onCancel }: RunRowProps) {
       </td>
       <td>{status.isFinished ? <Verdict row={row} /> : <NoValue />}</td>
       <td>
-        <StatusBadge tone={status.tone} label={status.label} />
+        <RunBadge run={run} />
       </td>
       <td className={tableStyles.meta}>
         <time dateTime={run.run_started_at} title={getFullTimeText(run.run_started_at)}>
