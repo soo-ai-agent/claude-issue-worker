@@ -31,7 +31,8 @@ export function TokenRoute() {
   function remove() {
     removeToken();
     queryClient.clear();
-    // 비공개 저장소의 코드가 함께 쓰는 컴퓨터에 남지 않게, 고치다 만 코드도 지운다
+    // 비공개 저장소의 코드가 함께 쓰는 컴퓨터에 남지 않게,
+    // 고치다 만 코드와 「새 이슈」 화면에서 쓰던 글도 지운다
     clearStoredDrafts();
     setHasToken(false);
     setIsJustSaved(false);
@@ -76,7 +77,10 @@ export function TokenRoute() {
           <p>
             지우면 이 브라우저에서 대시보드를 볼 수 없어요. 토큰을 다시 넣으면 다시 볼 수 있어요.
           </p>
-          <p>「파일」 메뉴에서 고치고 아직 커밋으로 올리지 않은 내용이 있으면 함께 지워져요.</p>
+          <p>
+            「파일」 메뉴에서 고치고 아직 커밋으로 올리지 않은 내용과 「새 이슈」 화면에서 쓰던 글이
+            있으면 함께 지워져요.
+          </p>
         </ConfirmDialog>
       )}
     </section>
