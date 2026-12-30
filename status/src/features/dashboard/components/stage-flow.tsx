@@ -1,4 +1,5 @@
-// 이슈가 지나는 단계를 순서대로 늘어놓고 지금 단계를 표시한다. 칸의 모양은 홈의 「단계별 이슈 수」와 같다
+// 이슈가 지나는 단계를 순서대로 늘어놓고 지금 단계를 표시한다.
+// 칸의 모양과 칸 사이 화살표는 홈의 「이슈가 지나는 순서」(stage-steps)와 같다
 import { Link } from "react-router-dom";
 
 import { getIssuePath } from "@/config/paths";
@@ -56,7 +57,7 @@ export function StageFlow({ state, cause, issueNumber }: StageFlowProps) {
   // 병합만 남은 이슈도 사람 차례라 멈춘 이슈와 같은 글과 색으로 알린다
   const progress = isPersonTurn(state) ? Progress.NEEDS_PERSON : state.progress;
   return (
-    <nav className={styles.flow} aria-label="진행 상황">
+    <nav className={`${stepStyles.band} ${styles.flow}`} aria-label="진행 상황">
       <ol className={stepStyles.steps}>
         {FLOW_STAGES.map((stage) => {
           const isCurrent = stage === currentStage;
