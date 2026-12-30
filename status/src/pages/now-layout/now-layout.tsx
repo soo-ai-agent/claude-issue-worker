@@ -14,7 +14,8 @@ import styles from "@/features/dashboard/components/now-bar.module.css";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { Stage } from "@/features/dashboard/types";
 import { type NowLine, makeNowLine } from "@/features/dashboard/utils/now";
-import { getCardsNeedingPerson, makeIssueCards } from "@/features/dashboard/utils/stage";
+import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
+import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 
 // 이슈 하나를 보는 화면의 주소. 예: /issues/31/overview
@@ -50,7 +51,7 @@ function NowBar() {
   const cards = makeIssueCards(boardQuery.data);
   const openCards = cards.filter((card) => card.state.stage !== Stage.CLOSED);
   const line = makeNowLine(openCards, boardQuery.data.runs, personGuides);
-  const todoCount = getCardsNeedingPerson(cards).length;
+  const todoCount = makePersonTodoItems(cards, personGuides).length;
 
   return (
     <section className={styles.bar} aria-label="지금" aria-live="polite">

@@ -23,16 +23,18 @@ import { ReasonItems } from "@/features/dashboard/components/person-todo";
 import { PersonIssueHead } from "@/features/dashboard/components/person-todo-list-item";
 import { StageSteps } from "@/features/dashboard/components/stage-steps";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
-import { type IssueCard, type PersonTodoItem, Stage } from "@/features/dashboard/types";
+import {
+  type IssueCard,
+  PersonCause,
+  type PersonTodoItem,
+  Stage,
+} from "@/features/dashboard/types";
 import { countIssuesByStage } from "@/features/dashboard/utils/flow-stage";
 import { findInstallProblem, makeHomeHeadline } from "@/features/dashboard/utils/home";
+import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
 import { findFirstPersonLink } from "@/features/dashboard/utils/person-links";
-import {
-  getCardsNeedingPerson,
-  makeIssueCards,
-  makeStageSentence,
-} from "@/features/dashboard/utils/stage";
+import { makeIssueCards, makeStageSentence } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 import { installCheckOptions } from "@/lib/github/setup";
 import type { Issue, WorkflowRun } from "@/types/github";
@@ -54,8 +56,14 @@ export function HomeRoute() {
   // 자동화가 켜졌는지 읽지 못했으면 null
   const isAutomationOn = workflowQuery.isSuccess ? workflowQuery.data.state === "active" : null;
   const cards = makeIssueCards(boardQuery.data);
-  const todos = makePersonTodoItems(getCardsNeedingPerson(cards), personGuides);
-  const activeCards = cards.filter((card) => ENGINE_STAGES.includes(card.state.stage));
+  const todos = makePersonTodoItems(cards, personGuides);
+  const todoCards = todos.map((item) => item.card);
+  const hasTodos = todos.length > 0;
+  // 답을 남겨 일꾼이 다시 시작하기를 기다리는 이슈도 사람이 할 일이 없으므로 여기에 든다
+  const activeCards = cards.filter((card) => {
+    const isReplied = personGuides.get(card.issue.number)?.guide.cause === PersonCause.REPLIED;
+    return isReplied || ENGINE_STAGES.includes(card.state.stage);
+  });
 
   return (
     <section>
@@ -65,10 +73,10 @@ export function HomeRoute() {
         </Link>
       </PageHeader>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
-      <Headline cards={cards} isAutomationOn={isAutomationOn} />
+      <Headline cards={cards} todoCards={todoCards} isAutomationOn={isAutomationOn} />
       <InstallNotice runs={boardQuery.data.runs} />
 
-      {todos.length > 0 && (
+      {hasTodos && (
         <Section title="내가 할 일" card={false}>
           <ul className={styles.list}>
             {todos.map((item) => (
@@ -81,7 +89,7 @@ export function HomeRoute() {
       {/* 이슈가 하나도 없어도 그린다. 처음 온 사람이 순서를 배우는 자리다 */}
       <Section
         title="이슈가 지나는 순서"
-        description={todos.length > 0 ? "멈춘 이슈는 「내가 할 일」에 나와요." : undefined}
+        description={hasTodos ? "멈춘 이슈는 「내가 할 일」에 나와요." : undefined}
         card={false}
       >
         <StageSteps stageCounts={countIssuesByStage(cards)} />
@@ -93,7 +101,7 @@ export function HomeRoute() {
             {activeCards.map((card) => (
               <li key={card.issue.number} className={styles.row}>
                 <IssueLink issue={card.issue} />
-                <span className="data-muted">{makeStageSentence(card.state)}</span>
+                <span className="data-muted">{makeActiveSentence(card, personGuides)}</span>
               </li>
             ))}
           </ul>
@@ -109,12 +117,13 @@ export function HomeRoute() {
 
 interface HeadlineProps {
   cards: IssueCard[];
+  todoCards: IssueCard[];
   isAutomationOn: boolean | null;
 }
 
 // 맨 위 한 줄. 지금 무엇을 하는지와 자동화가 켜졌는지를 알린다
-function Headline({ cards, isAutomationOn }: HeadlineProps) {
-  const headline = makeHomeHeadline(cards, isAutomationOn);
+function Headline({ cards, todoCards, isAutomationOn }: HeadlineProps) {
+  const headline = makeHomeHeadline(cards, todoCards, isAutomationOn);
   return (
     <div className={styles.headline} aria-live="polite" data-tone={headline.tone}>
       <StatusBadge tone={headline.tone} label={headline.label} />
@@ -179,6 +188,18 @@ function HomeTodo({ item }: { item: PersonTodoItem }) {
       )}
     </li>
   );
+}
+
+// 「지금 처리 중」 한 줄의 글. 답을 남긴 이슈는 단계가 「사람 확인」이라 안내의 글을 쓴다
+function makeActiveSentence(
+  card: IssueCard,
+  personGuides: Map<number, PersonGuideWithReason>,
+): string {
+  const guide = personGuides.get(card.issue.number)?.guide;
+  if (guide?.cause === PersonCause.REPLIED) {
+    return guide.whatHappened;
+  }
+  return makeStageSentence(card.state);
 }
 
 function IssueLink({ issue }: { issue: Issue }) {

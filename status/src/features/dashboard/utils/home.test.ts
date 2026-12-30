@@ -24,30 +24,38 @@ const CLOSED = card(4, { progress: Progress.WAITING, stage: Stage.CLOSED });
 const MERGE = card(5, { progress: Progress.WAITING, stage: Stage.MERGE });
 
 test("꺼짐, 사람 확인, 도는 중, 대기, 쉼 순으로 먼저 걸리는 것을 고른다", () => {
-  expect(makeHomeHeadline([QUEUED, RUNNING], false).text).toBe(
+  expect(makeHomeHeadline([QUEUED, RUNNING], [], false).text).toBe(
     "자동화가 꺼져 있어 대기 중인 이슈 1개를 맡지 않아요.",
   );
-  expect(makeHomeHeadline([QUEUED, PERSON, RUNNING], true).label).toBe("사람 확인");
-  expect(makeHomeHeadline([QUEUED, RUNNING], true).text).toBe(
+  expect(makeHomeHeadline([QUEUED, PERSON, RUNNING], [PERSON], true).label).toBe("사람 확인");
+  expect(makeHomeHeadline([QUEUED, RUNNING], [], true).text).toBe(
     "#3 이슈에서 일꾼 실행이 돌고 있어요.",
   );
-  expect(makeHomeHeadline([QUEUED], null).label).toBe("대기");
-  expect(makeHomeHeadline([CLOSED], true).label).toBe("쉬는 중");
+  expect(makeHomeHeadline([QUEUED], [], null).label).toBe("대기");
+  expect(makeHomeHeadline([CLOSED], [], true).label).toBe("쉬는 중");
 });
 
 test("내가 할 일은 멈춘 이슈와 병합만 남은 이슈를 함께 세고, 도는 일이 있어도 먼저 알린다", () => {
-  const both = makeHomeHeadline([PERSON, RUNNING, MERGE], true);
+  const both = makeHomeHeadline([PERSON, RUNNING, MERGE], [PERSON, MERGE], true);
   expect(both.label).toBe("사람 확인");
   expect(both.text).toBe("내가 할 일이 2개 있어요.");
 
-  const mergeOnly = makeHomeHeadline([RUNNING, MERGE], true);
+  const mergeOnly = makeHomeHeadline([RUNNING, MERGE], [MERGE], true);
   expect(mergeOnly.label).toBe("병합 대기");
   expect(mergeOnly.text).toBe("내가 할 일이 1개 있어요.");
 });
 
+test("한도로 쉬는 이슈가 있어도 내가 할 일을 먼저 알린다", () => {
+  const limited = card(6, { progress: Progress.LIMITED, stage: Stage.WORK });
+  expect(makeHomeHeadline([limited, PERSON], [PERSON], true).label).toBe("사람 확인");
+  expect(makeHomeHeadline([limited, RUNNING], [], true).label).toBe("한도 대기");
+});
+
 test("맡긴 이슈가 하나도 없으면 마쳤다고 하지 않고 첫 이슈를 맡기라고 한다", () => {
-  expect(makeHomeHeadline([], true).text).toBe("아직 맡긴 이슈가 없어요. 첫 이슈를 맡겨 보세요.");
-  expect(makeHomeHeadline([CLOSED], true).text).toBe(
+  expect(makeHomeHeadline([], [], true).text).toBe(
+    "아직 맡긴 이슈가 없어요. 첫 이슈를 맡겨 보세요.",
+  );
+  expect(makeHomeHeadline([CLOSED], [], true).text).toBe(
     "맡은 일을 모두 마쳤어요. 새 이슈를 맡겨 보세요.",
   );
 });

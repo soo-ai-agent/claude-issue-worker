@@ -62,6 +62,29 @@ test("사람이 봐야 하는 이슈는 코멘트에서 읽은 까닭을 적는�
   );
 });
 
+test("답을 남겨 일꾼을 기다리는 이슈는 사람 확인이 아니라 기다림으로, 도는 일 뒤에 적는다", () => {
+  const replied = card(5, {
+    progress: Progress.NEEDS_PERSON,
+    stage: Stage.PERSON,
+    cause: PersonCause.HALTED,
+  });
+  const running = card(3, {
+    progress: Progress.RUNNING,
+    stage: Stage.REVIEW,
+    since: new Date().toISOString(),
+  });
+  const guide = {
+    cause: PersonCause.REPLIED,
+    whatHappened: "답을 남겼어요. 일꾼이 다시 시작하기를 기다려요.",
+    steps: [],
+    actions: [],
+  };
+  const guides = new Map([[5, { guide, reasonComment: null, reason: null }]]);
+
+  expect(makeNowLine([replied], [], guides).label).toBe("기다림");
+  expect(makeNowLine([replied, running], [], guides).issueNumber).toBe(3);
+});
+
 test("맡은 이슈가 없으면 쉬는 중과 가장 최근에 끝난 역할 실행을 보인다", () => {
   const line = makeNowLine(
     [],

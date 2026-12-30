@@ -8,7 +8,7 @@ import {
 } from "@/features/dashboard/utils/stage";
 import { getRunStatus } from "@/utils/run-status";
 import { countMinutesSince } from "@/utils/time";
-import { type IssueCard, Progress, type StageState } from "@/features/dashboard/types";
+import { type IssueCard, PersonCause, Progress } from "@/features/dashboard/types";
 import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
@@ -38,8 +38,13 @@ const BADGE_BY_PROGRESS: Record<Progress, NowBadge> = {
 // 병합 대기는 진행으로는 「기다림」이지만 사람이 병합해야 끝나므로 사람 확인 바로 다음에 둔다
 const MERGE_BADGE: NowBadge = { order: 1, tone: StatusTone.WAITING, label: "병합 대기" };
 
-function getNowBadge(state: StageState): NowBadge {
-  return isWaitingForMerge(state) ? MERGE_BADGE : BADGE_BY_PROGRESS[state.progress];
+function getNowBadge(card: IssueCard, personGuides: Map<number, PersonGuideWithReason>): NowBadge {
+  // 답을 남긴 이슈는 라벨로는 멈춤이지만 사람이 할 일이 없다. 「내가 할 일」에서도 뺀다
+  const cause = personGuides.get(card.issue.number)?.guide.cause;
+  if (cause === PersonCause.REPLIED) {
+    return BADGE_BY_PROGRESS[Progress.WAITING];
+  }
+  return isWaitingForMerge(card.state) ? MERGE_BADGE : BADGE_BY_PROGRESS[card.state.progress];
 }
 
 const HOUR_MINUTES = 60;
@@ -56,7 +61,7 @@ export function makeAgoText(minutes: number): string {
 }
 
 // 가장 나중에 끝난 역할 실행을 말로 적는다. 예: ["리뷰어", "PR #4", "성공", "5분 전"]
-export function findLastRunTexts(runs: WorkflowRun[]): string[] | null {
+function findLastRunTexts(runs: WorkflowRun[]): string[] | null {
   const finishedRuns = runs.filter(
     (run) => findRunRole(run) !== null && run.status === "completed",
   );
@@ -94,11 +99,11 @@ export function makeNowLine(
   }
 
   const urgentFirst = openCards.toSorted(
-    (left, right) => getNowBadge(left.state).order - getNowBadge(right.state).order,
+    (left, right) => getNowBadge(left, personGuides).order - getNowBadge(right, personGuides).order,
   );
   const card = urgentFirst[0];
   const { number, title } = card.issue;
-  const badge = getNowBadge(card.state);
+  const badge = getNowBadge(card, personGuides);
   // 사람이 봐야 하는 이슈는 코멘트에서 읽은 까닭을 보여 준다
   const guide = personGuides.get(number)?.guide;
   const sentence = guide?.whatHappened ?? makeStageSentence(card.state);
