@@ -105,8 +105,12 @@ Eval 은 요약, 사례, 추이 하위 탭(`?view=`)으로, 설정의 이슈 자
 
 ## 켜기
 
+엔진을 처음 켜는 순서는 [켜기](../docs/setup.md)에 있고, 아래는 그 4단계다.
+작업 저장소가 공개이거나 Pages 를 쓸 수 있는 요금제일 때 한다.
+
 1. 작업 저장소 Settings > Pages 의 Source 를 "GitHub Actions" 로 바꾼다.
-2. `claude-dispatch.yml` 맨 아래 `status` 잡의 주석을 푼다.
+2. 그다음에 `claude-dispatch.yml` 맨 아래 `status` 잡의 주석을 풀어 기본 브랜치에 올린다.
+   Source 를 바꾸기 전에 `status` 잡이 돌면 그 실행은 실패로 남는다.
 3. `claude-dispatch` 를 한 번 띄운다. 주소는 `https://<소유자>.github.io/<저장소>/` 다.
 4. 페이지의 토큰 메뉴에 토큰을 넣는다.
 
