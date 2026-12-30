@@ -32,7 +32,7 @@ export function IssueTimelineRoute() {
       divided
       hideTitle
       title="타임라인"
-      description="점을 가리키면 자세히, 숫자가 적힌 점을 누르면 목록이 나와요. 아래 목록에서 글로 읽을 수 있어요."
+      description="이 이슈에서 일어난 일을 시간 차례로 보여요. 점을 가리키면 자세히 나오고, 아래 목록에서 글로 읽을 수 있어요."
     >
       <TimelineList days={days} cards={[card]} />
       <div className={styles.days}>

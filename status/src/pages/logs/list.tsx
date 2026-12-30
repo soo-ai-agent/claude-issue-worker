@@ -32,7 +32,7 @@ export function LogListRoute() {
 
   return (
     <section>
-      <PageHeader title="로그" description="역할마다 일한 기록이에요." />
+      <PageHeader title="로그" description="역할이 한 번 돌 때마다 남긴 기록이에요." />
       <SubMenu items={[allMenu, ...roleMenus]} label="역할" />
       {role === undefined ? (
         <p className={styles.hint}>

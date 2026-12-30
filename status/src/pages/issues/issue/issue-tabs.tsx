@@ -19,7 +19,7 @@ const TAB_GROUPS = [
     label: "작업",
     tabs: [
       { name: "relay", label: "역할별" },
-      { name: "work", label: "작업" },
+      { name: "work", label: "진행" },
       { name: "commits", label: "커밋" },
       { name: "code", label: "코드" },
       { name: "activity", label: "활동" },
