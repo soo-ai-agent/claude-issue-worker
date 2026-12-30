@@ -23,6 +23,8 @@ export function IssueTestRoute() {
   const testRuns = getIssueTestRuns(detail.runs, detail.issue.number, prNumbers);
   const testerCommits = detail.commits.filter((commit) => isTesterCommit(commit, testRuns));
   const testComments = detail.pullRequestComments.filter(isTestComment);
+  // 멈춘 까닭은 마지막 결과에 있어서, 그것이 맨 위에 오게 한다
+  const newestFirst = testComments.toReversed();
   // 「E2E 테스트」는 최근 테스트 실행에 든 PR 만 보여 준다. 실행이 없는 PR 로 보내면 다른 PR 이 열린다
   const prNumber = detail.pullRequest?.number;
   const canOpenTests = prNumber !== undefined && testRuns.length > 0;
@@ -33,10 +35,10 @@ export function IssueTestRoute() {
         divided
         title="테스트 결과"
         hideTitle
-        description="테스터가 완료 기준마다 확인한 결과예요."
+        description="테스터가 완료 기준마다 확인한 결과예요. 최근 것부터 보여요."
       >
         <CommentList
-          comments={testComments}
+          comments={newestFirst}
           emptyTitle={isClosed ? "테스트 기록 없이 닫힌 이슈예요." : "아직 테스트 결과가 없어요."}
           emptyDescription={
             isClosed
