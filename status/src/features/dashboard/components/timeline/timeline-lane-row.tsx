@@ -1,8 +1,10 @@
 // 타임라인 표의 한 줄. 왼쪽에 이슈 이름, 오른쪽에 일한 동안을 나타내는 막대와 기록의 점을 그린다
 import { useId } from "react";
+import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/timeline/timeline-list.module.css";
 import { Progress, type TimelineEvent, type TimelineLane } from "@/features/dashboard/types";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
@@ -67,24 +69,32 @@ function getEventKey(event: TimelineEvent): string {
   return `${event.time} ${event.url} ${event.text}`;
 }
 
+// 이슈의 줄은 번호와 제목을 누르면 대시보드의 그 이슈 화면으로 간다
 function LaneLabel({ lane }: { lane: TimelineLane }) {
-  const lastEvent = lane.events[lane.events.length - 1];
-  return (
-    <span className={styles.label}>
-      <span className={styles.key}>{getLaneName(lane)}</span>
-      {lane.card === null ? (
+  const name = <span className={styles.key}>{getLaneName(lane)}</span>;
+  if (lane.card === null) {
+    const lastEvent = lane.events[lane.events.length - 1];
+    return (
+      <span className={styles.label}>
+        {name}
         <span className={styles.lastText} title={lastEvent.text}>
           {lastEvent.text}
         </span>
-      ) : (
-        <>
-          <span className={styles.title}>{lane.card.issue.title}</span>
-          <StatusBadge
-            tone={getStageTone(lane.card.state)}
-            label={STAGE_TEXT[lane.card.state.stage]}
-          />
-        </>
-      )}
+      </span>
+    );
+  }
+  const { issue, state } = lane.card;
+  return (
+    <span className={styles.label}>
+      <Link
+        className={styles.issueLink}
+        to={getIssuePath(issue.number, "overview")}
+        aria-label={`이슈 ${getLaneName(lane)} ${issue.title} 열기`}
+      >
+        {name}
+        <span className={styles.title}>{issue.title}</span>
+      </Link>
+      <StatusBadge tone={getStageTone(state)} label={STAGE_TEXT[state.stage]} />
     </span>
   );
 }
