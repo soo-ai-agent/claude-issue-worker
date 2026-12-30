@@ -14,7 +14,7 @@ import { LABEL_INFOS } from "@/config/engine";
 import { getIssueLogsPath, getIssuePath, ISSUES_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
-import { Stage, type StageState } from "@/features/dashboard/types";
+import { PersonCause, Stage, type StageState } from "@/features/dashboard/types";
 import { findGuideWithReason } from "@/features/dashboard/utils/person";
 import { getDetailStage, makeStageSentence, STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
@@ -86,7 +86,10 @@ function IssueStatus({ detail, tab }: { detail: IssueDetail; tab: string | undef
   const { issue, pullRequest } = detail;
   const state = getDetailStage(detail);
   const personTodo = findGuideWithReason(state, detail);
-  const badge = <StatusBadge tone={getStageTone(state)} label={STAGE_TEXT[state.stage]} />;
+  // 답을 남긴 뒤에는 「할 일은 없어요」라고 알리므로 「사람 확인 필요」라 적지 않는다
+  const isReplied = personTodo?.guide.cause === PersonCause.REPLIED;
+  const badgeLabel = isReplied ? "기다림" : STAGE_TEXT[state.stage];
+  const badge = <StatusBadge tone={getStageTone(state)} label={badgeLabel} />;
   if (personTodo === null) {
     return (
       <p className={styles.verdict}>
