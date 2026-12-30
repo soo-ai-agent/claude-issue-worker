@@ -69,14 +69,17 @@ function McpSettings({ servers }: { servers: McpServers }) {
             GitHub 에서 Secret 넣기<span className="sr-only"> (새 탭)</span>
           </a>
         </p>
-        {rows.length === 0 ? (
-          <EmptyState
-            title="아직 등록된 MCP 서버가 없어요."
-            description="없어도 엔진은 잘 돌아요."
-          />
-        ) : (
-          <ServerTable rows={rows} isSaving={save.isPending} onRemove={setRemovingName} />
-        )}
+        {/* 빈 상태 칸은 뒤에 형제가 있으면 아래를 띄운다. 늘 그려 두는 알림 자리 때문에 띄우지 않게 따로 감싼다 */}
+        <div>
+          {rows.length === 0 ? (
+            <EmptyState
+              title="아직 등록된 MCP 서버가 없어요."
+              description="없어도 엔진은 잘 돌아요."
+            />
+          ) : (
+            <ServerTable rows={rows} isSaving={save.isPending} onRemove={setRemovingName} />
+          )}
+        </div>
         {/* 알림 자리를 늘 그려 두고 글만 바꿔야 화면 낭독기가 빠짐없이 읽는다 */}
         <p role="status" className={styles.done}>
           {save.isSuccess &&
