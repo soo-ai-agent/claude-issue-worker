@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getRunUrl } from "@/config/dashboard";
 import { TESTS_PATH } from "@/config/paths";
+import { makeIssueFinder } from "@/features/logs/utils/base-issue";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker } from "@/features/tests/components/pr-picker";
 import styles from "@/features/tests/components/tests.module.css";
@@ -15,6 +16,7 @@ import { usePickedPr } from "@/features/tests/hooks/use-picked-pr";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
 import type { TestRow } from "@/features/tests/types";
 import { readVerdict, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
+import { boardOptions } from "@/lib/github/board";
 import { testResultOptions } from "@/lib/github/tests";
 import { CaptureList } from "@/pages/tests/capture-list";
 import type { TestResult } from "@/types/shared";
@@ -47,11 +49,15 @@ function getTestedPrs(rows: TestRow[]): number[] {
 
 function Captures({ prs }: { prs: number[] }) {
   const { picked, missing, pick } = usePickedPr(prs);
+  const boardQuery = useQuery(boardOptions());
+  // 열린 PR 만 어느 이슈의 것인지 안다. 병합되거나 닫힌 PR 은 PR 번호만 보인다
+  const findIssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
+  const options = prs.map((pr) => ({ pr, issue: findIssueOfPull(pr) }));
 
   if (missing !== null) {
     return (
       <div className={styles.page}>
-        <PrPicker prs={prs} picked={null} onPick={pick} />
+        <PrPicker options={options} picked={null} onPick={pick} />
         <EmptyState
           title={`PR #${missing} 의 캡처가 아직 없어요.`}
           description="최근에 테스트한 PR 의 캡처만 여기에 나와요. 다른 PR 은 위에서 골라 주세요."
@@ -73,7 +79,7 @@ function Captures({ prs }: { prs: number[] }) {
   }
   return (
     <div className={styles.page}>
-      <PrPicker prs={prs} picked={picked} onPick={pick} />
+      <PrPicker options={options} picked={picked} onPick={pick} />
       <PrCaptures pr={picked} />
     </div>
   );
