@@ -39,7 +39,7 @@ export function SettingsLayout() {
 function SettingsElsewhere() {
   return (
     <p className={styles.elsewhere}>
-      여기에 없는 설정도 있어요. 테스트 명령과 경로는{" "}
+      여기에 없는 설정도 있어요. 검사 명령과 테스트 경로는{" "}
       <Link to={`${TESTS_PATH}/settings`}>E2E 테스트 › 설정</Link>, 공유 스킬 저장소는{" "}
       <Link to={SKILLS_REPO_PATH}>스킬 › 저장소</Link>, 자동화 켜고 끄기는{" "}
       <Link to={AUTOMATION_PATH}>자동화</Link>에 있어요. 리뷰 통과 기준, 허용 명령, 커밋 규칙은{" "}
