@@ -1,4 +1,4 @@
-/* 사람이 할 일을 한 건씩 쌓는다. 홈의 「내가 할 일」과 같은 모양(PersonTodo)을 담는 틀 */
+/* 「이슈 › 내가 할 일」 화면이 할 일을 한 건씩 쌓는 틀. 한 건의 모양은 PersonTodo 가 그린다 */
 .list {
   display: grid;
   gap: var(--space-2);

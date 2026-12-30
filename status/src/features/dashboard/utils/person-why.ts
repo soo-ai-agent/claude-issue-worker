@@ -60,7 +60,7 @@ export function findPersonReason(
   }
 
   // 바꾼 것 없이 끝났으면 멈춤 코멘트가 없다. 일꾼의 보고에서 못 한 것을 찾는다.
-  // 그 보고는 개요 탭의 「마지막 실행 결과」에 통째로 있다.
+  // 그 보고는 개요 탭의 「일꾼의 마지막 보고」에 통째로 있다.
   if (cause === PersonCause.NO_CHANGE) {
     const undoneItems = getListItems(getSection(reasonComment.body, "못 한 것"));
     return makePersonReason({

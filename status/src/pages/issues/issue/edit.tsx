@@ -1,4 +1,5 @@
-// 이슈의 「고치기」 탭. 제목과 본문을 고쳐 GitHub 에 저장한다. 고치다 만 글은 브라우저에 지켜 둔다
+// 이슈의 「고치기」 화면. 탭이 아니라 이슈 제목 줄의 「고치기」로 연다.
+// 제목과 본문을 고쳐 GitHub 에 저장한다. 고치다 만 글은 브라우저에 지켜 둔다
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
