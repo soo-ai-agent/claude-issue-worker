@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
-import { NEW_SKILL_PATH, SKILLS_PATH } from "@/config/paths";
+import { NEW_SKILL_PATH, SETTINGS_PATH, SKILLS_PATH } from "@/config/paths";
 import {
   SkillsConnectionContext,
   useReadSkillsConnection,
@@ -31,6 +31,9 @@ export function SkillsLayout() {
     <SkillsConnectionContext.Provider value={connection}>
       <section>
         <PageHeader title="스킬" description="여러 저장소가 함께 쓰는 공유 스킬이에요.">
+          <Link className="button" to={`${SETTINGS_PATH}/skills`}>
+            역할에 싣기
+          </Link>
           {canWrite && (
             <Link className="button" data-variant="primary" to={NEW_SKILL_PATH}>
               새 스킬

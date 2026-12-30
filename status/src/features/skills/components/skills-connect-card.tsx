@@ -1,9 +1,11 @@
 // 「저장소」 화면의 연결 카드. 스킬 저장소와 버전, 그룹을 골라 설정 파일에 저장한다
 import { type UseMutationResult, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { type ReactNode, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
+import { SETTINGS_PATH } from "@/config/paths";
 import { skillEntriesOptions, skillsRepositoryOptions } from "@/features/skills/api/shared-skills";
 import { RepoPicker } from "@/features/skills/components/repo-picker";
 import { SkillsRepositoryCheck } from "@/features/skills/components/skills-repository-check";
@@ -14,6 +16,9 @@ import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 import pickerStyles from "./source-picker.module.css";
 import type { SharedSkillEntry, SkillsRepository } from "@/features/skills/types";
+
+// 역할마다 늘 읽을 스킬을 고르는 화면
+const ROLE_SKILLS_PATH = `${SETTINGS_PATH}/skills`;
 
 interface SkillsConnectCardProps {
   values: Record<string, string>;
@@ -70,7 +75,16 @@ export function SkillsConnectCard({ values, save }: SkillsConnectCardProps) {
       return getUnsavedHint(isOff, isReadable, entriesQuery.data?.length === 0);
     }
     if (save.isSuccess) {
-      return "설정 파일(.github/claude.yml)에 저장했어요. 다음 실행부터 적용돼요.";
+      const savedText = "설정 파일(.github/claude.yml)에 저장했어요. 다음 실행부터 적용돼요.";
+      if (saved.repo === "") {
+        return savedText;
+      }
+      return (
+        <>
+          {savedText} 늘 읽게 하려면 <Link to={ROLE_SKILLS_PATH}>설정 › 스킬</Link>에서 역할에
+          실어요.
+        </>
+      );
     }
     return saved.repo === "" ? null : "바뀐 것이 없어요.";
   }
@@ -78,7 +92,10 @@ export function SkillsConnectCard({ values, save }: SkillsConnectCardProps) {
   return (
     <section className={styles.card}>
       <h3>연결</h3>
-      <p className={styles.intro}>Claude 가 일할 때마다 이 저장소의 스킬을 함께 읽어요.</p>
+      <p className={styles.intro}>
+        연결하면 Claude 가 일할 때마다 이 저장소의 스킬을 받아 와요. 늘 읽게 하려면{" "}
+        <Link to={ROLE_SKILLS_PATH}>설정 › 스킬</Link>에서 역할에 실어요.
+      </p>
       <div className={pickerStyles.chosen}>
         <p className={pickerStyles.chosenName}>
           {isOff ? (
