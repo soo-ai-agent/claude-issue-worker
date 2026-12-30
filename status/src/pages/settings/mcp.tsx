@@ -77,11 +77,11 @@ function McpSettings({ servers }: { servers: McpServers }) {
         ) : (
           <ServerTable rows={rows} isSaving={save.isPending} onRemove={setRemovingName} />
         )}
-        {save.isSuccess && (
-          <p role="status" className={styles.done}>
-            .mcp.json 에 커밋했어요. 다음 실행부터 적용돼요.
-          </p>
-        )}
+        {/* 알림 자리를 늘 그려 두고 글만 바꿔야 화면 낭독기가 빠짐없이 읽는다 */}
+        <p role="status" className={styles.done}>
+          {save.isSuccess &&
+            "기본 브랜치의 .mcp.json 에 커밋했어요. 일꾼과 테스터는 다음 실행부터, 이미 만든 「대화로 작업」 브랜치는 기본 브랜치를 병합한 뒤부터 써요."}
+        </p>
         {save.isError && <QueryErrorNotice error={save.error} />}
       </Section>
       {removingName !== undefined && (
@@ -93,8 +93,9 @@ function McpSettings({ servers }: { servers: McpServers }) {
           onClose={closeConfirm}
         >
           <p>
-            .mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 그다음부터 일꾼, 테스터,
-            「대화로 작업」이 이 서버의 도구를 쓰지 못해요.
+            .mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 일꾼과 테스터는 다음 실행부터,
+            이미 만든 「대화로 작업」 브랜치는 기본 브랜치를 병합한 뒤부터 이 서버의 도구를 쓰지
+            못해요.
           </p>
         </ConfirmDialog>
       )}

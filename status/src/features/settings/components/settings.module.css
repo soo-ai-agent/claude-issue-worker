@@ -67,6 +67,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 늘 그려 두는 알림 자리. 글이 없을 때는 자리를 차지하지 않는다 */
+.done:empty {
+  margin: 0;
+}
+
 .problem {
   color: var(--danger);
   font-size: 13px;
