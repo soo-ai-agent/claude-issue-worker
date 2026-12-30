@@ -43,7 +43,8 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 | MCP 서버 쓰기                      | `.mcp.json`, Secret `CLAUDE_MCP_ENV`                               | 설정 > MCP 서버                               |
 | 공유 스킬 저장소 잇기              | `CLAUDE_SKILLS_REPO`, `CLAUDE_SKILLS_GROUPS`                       | 스킬 > 저장소, 분류                           |
 
-대시보드에서 저장하면 작업 저장소의 `.github/claude.yml` 에 커밋된다. 「없다」인 항목은 설정 파일을 직접 고친다.
+대시보드에서 저장하면 작업 저장소의 `.github/claude.yml` 에(MCP 서버는 `.mcp.json` 에) 커밋된다.
+Secret 은 대시보드가 저장하지 않으므로 GitHub 에서 넣는다. 「없다」인 항목은 설정 파일을 직접 고친다.
 자동화를 켜고 끄는 일은 설정 항목이 아니다. 대시보드의 「자동화」 메뉴에서 한다.
 
 ## 일꾼 항목
