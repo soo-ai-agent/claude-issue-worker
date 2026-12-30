@@ -154,7 +154,7 @@ function getCreateHint(
     return "Claude 가 초안을 고치는 중이에요. 답을 받은 뒤 고치거나 맡길 수 있어요.";
   }
   if (title === "" && body === "") {
-    return "왼쪽에 하고 싶은 일을 적으면 Claude 가 완료 기준까지 써 줘요. 직접 써도 돼요.";
+    return "「대화」 칸에 하고 싶은 일을 적으면 Claude 가 완료 기준까지 써 줘요. 직접 써도 돼요.";
   }
   if (checklistCount === 0) {
     return "본문에 '## 완료 기준' 아래 '- 항목' 이 1개 이상 있어야 맡길 수 있어요.";

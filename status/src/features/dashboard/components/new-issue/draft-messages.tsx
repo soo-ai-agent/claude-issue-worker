@@ -90,13 +90,13 @@ function ClaudeAnswer({ turn }: { turn: Turn }) {
     );
   }
 
-  // 답에 든 초안은 오른쪽 칸에 보이므로 말풍선에서는 뺀다
+  // 답에 든 초안은 「이슈 초안」 칸에 보이므로 말풍선에서는 뺀다
   const reply = removeDraftFromReply(turn.reply);
   const hasDraft = findDraftInReply(turn.reply) !== null;
   return (
     <ClaudeMessage at={turn.at} tone={turn.state === TurnState.DONE ? undefined : "danger"}>
       {reply !== "" && <MarkdownView text={reply} compact />}
-      {hasDraft && <span className={styles.draftChip}>오른쪽 초안을 고쳤어요</span>}
+      {hasDraft && <span className={styles.draftChip}>이슈 초안을 고쳤어요</span>}
     </ClaudeMessage>
   );
 }
