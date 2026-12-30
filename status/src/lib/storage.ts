@@ -19,8 +19,8 @@ export function isStoredEvent(event: StorageEvent, key: string): boolean {
   return event.storageArea === window.localStorage && event.key === key;
 }
 
-// 쓰던 글을 저장하는 열쇠. 「파일」 화면의 수정(features/editor/utils/drafts.ts)과 같은 머리로 시작해야
-// 토큰을 지울 때 함께 지워진다. 예: claude-dashboard:drafts:owner/repo:issue-edit:12
+// 쓰던 글을 저장하는 열쇠. 이 저장소의 열쇠는 모두 같은 머리로 시작하고, 토큰을 지울 때 그 머리로 찾아 지운다.
+// 예: claude-dashboard:drafts:owner/repo:issue-edit:12
 export function getWritingKey(repository: string, name: string): string {
   return `claude-dashboard:drafts:${repository}:${name}`;
 }

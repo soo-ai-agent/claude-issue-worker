@@ -1,5 +1,6 @@
 // 아직 커밋으로 올리지 않은 수정(draft)을 다루는 계산
 import { findIssueNumber } from "@/config/dashboard";
+import { getWritingKey } from "@/lib/storage";
 import type { TreeEntry } from "@/types/shared";
 
 export interface Draft {
@@ -26,18 +27,18 @@ export function getDraftPaths(set: DraftSet): string[] {
 export function getDraftKey(repository: string, branch: string): string {
   const issueNumber = findIssueNumber(branch);
   const name = issueNumber === null ? `branch:${branch}` : String(issueNumber);
-  return `claude-dashboard:drafts:${repository}:${name}`;
+  return getWritingKey(repository, name);
 }
 
-// 「새 이슈」 화면에서 쓰던 글의 열쇠. 위와 같은 머리로 시작해야 토큰을 지울 때 함께 지워진다.
-// 아직 한 마디도 보내지 않은 새 대화는 threadId 가 null 이다
+// 「새 이슈」 화면에서 쓰던 글의 열쇠. 아직 한 마디도 보내지 않은 새 대화는 threadId 가 null 이다
 export function getIssueDraftKey(repository: string, threadId: string | null): string {
   const name = threadId === null ? "new" : `thread:${threadId}`;
-  return `claude-dashboard:drafts:${repository}:new-issue:${name}`;
+  return getWritingKey(repository, `new-issue:${name}`);
 }
 
+// 토큰을 지울 때 이 저장소의 쓰던 글을 모두 찾는 데 쓴다. 이름이 빈 열쇠가 이 저장소 열쇠의 머리다
 export function isRepositoryDraftKey(repository: string, key: string): boolean {
-  return key.startsWith(`claude-dashboard:drafts:${repository}:`);
+  return key.startsWith(getWritingKey(repository, ""));
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
