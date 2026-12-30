@@ -49,7 +49,11 @@ export function PersonTodo({
       {reason !== null && (
         <div className={styles.row}>
           <span className={styles.label}>왜</span>
-          <Reason reason={reason} issueNumber={issueNumber} />
+          <Reason
+            reason={reason}
+            issueNumber={issueNumber}
+            isOnOverview={reasonComment !== undefined}
+          />
         </div>
       )}
       {/* 까닭을 짧게 뽑지 못했으면 코멘트를 그대로 보여 준다 */}
@@ -89,7 +93,17 @@ export function PersonTodo({
   );
 }
 
-function Reason({ reason, issueNumber }: { reason: PersonReason; issueNumber: number }) {
+interface ReasonProps {
+  reason: PersonReason;
+  issueNumber: number;
+  // 이슈 화면의 개요 탭에 그리는가. 이슈 화면은 할 일을 개요 탭에서만 펼친다
+  isOnOverview: boolean;
+}
+
+function Reason({ reason, issueNumber, isOnOverview }: ReasonProps) {
+  const hasMore = reason.moreCount > 0;
+  // 개요 탭에서 개요 탭으로 가는 「전체 보기」는 눌러도 화면이 그대로라 그리지 않는다
+  const hasFullLink = !isOnOverview || reason.tab !== "overview";
   return (
     <div className={styles.why}>
       {reason.text !== null && (
@@ -110,14 +124,17 @@ function Reason({ reason, issueNumber }: { reason: PersonReason; issueNumber: nu
           </ul>
         </>
       )}
-      <p className={styles.whyMore}>
-        {reason.moreCount > 0 && (
-          <>
-            그 밖에 <span className="data">{reason.moreCount}</span>개 ·{" "}
-          </>
-        )}
-        <Link to={getIssuePath(issueNumber, reason.tab)}>전체 보기</Link>
-      </p>
+      {(hasMore || hasFullLink) && (
+        <p className={styles.whyMore}>
+          {hasMore && (
+            <>
+              그 밖에 <span className="data">{reason.moreCount}</span>개
+            </>
+          )}
+          {hasMore && hasFullLink && " · "}
+          {hasFullLink && <Link to={getIssuePath(issueNumber, reason.tab)}>전체 보기</Link>}
+        </p>
+      )}
     </div>
   );
 }
