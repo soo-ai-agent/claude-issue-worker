@@ -20,6 +20,8 @@ interface SubMenuProps {
 export function SubMenu({ items, label = "하위 메뉴", level = 1 }: SubMenuProps) {
   const { pathname, search } = useLocation();
   const menuRef = useRef<HTMLElement>(null);
+  // 탭 이름에 수가 늦게 붙어 넓어지면 지금 탭이 잘리므로, 이름이 바뀔 때도 다시 넘긴다
+  const labelsText = items.map((item) => item.label).join("|");
 
   // 탭이 옆으로 넘치는 좁은 화면에서, 지금 탭이 가운데 보이게 넘긴다. 로그처럼 주소의 ? 뒤만 바뀌는 탭도 있다
   useEffect(() => {
@@ -32,7 +34,7 @@ export function SubMenu({ items, label = "하위 메뉴", level = 1 }: SubMenuPr
     const currentBox = current.getBoundingClientRect();
     const emptyWidth = menuBox.width - currentBox.width;
     menu.scrollLeft += currentBox.left - menuBox.left - emptyWidth / 2;
-  }, [pathname, search]);
+  }, [pathname, search, labelsText]);
 
   return (
     <nav ref={menuRef} className={styles.subMenu} aria-label={label} data-level={level}>
