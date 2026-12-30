@@ -1,4 +1,5 @@
 // 코드 수정 요청을 이슈 코멘트로 쓰고, 코멘트에서 다시 읽는다
+import { readPromptOptions } from "@/features/prompt/utils/prompt-options";
 import type { Comment } from "@/types/github";
 import type { LineRange } from "@/utils/line-range";
 
@@ -163,7 +164,8 @@ interface ParsedCodeRequest {
 
 // buildCodeRequest 가 쓴 모양이 아니면 null
 export function parseCodeRequest(body: string): ParsedCodeRequest | null {
-  const lines = body.replaceAll("\r\n", "\n").split("\n");
+  const { text } = readPromptOptions(body.replaceAll("\r\n", "\n"));
+  const lines = text.split("\n");
   if (lines[0] !== CODE_REQUEST_TITLE) {
     return null;
   }

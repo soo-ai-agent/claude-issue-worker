@@ -35,7 +35,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-
 .threadList {
   display: flex;
   flex-direction: column;
@@ -67,11 +66,15 @@
 .threadButton[aria-current] {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: inset 3px 0 0 var(--brand), var(--shadow-xs);
+  box-shadow:
+    inset 3px 0 0 var(--brand),
+    var(--shadow-xs);
 }
 
 .threadButton[aria-current]:focus-visible {
-  box-shadow: inset 3px 0 0 var(--brand), var(--shadow-focus);
+  box-shadow:
+    inset 3px 0 0 var(--brand),
+    var(--shadow-focus);
 }
 
 .threadTitle {
@@ -136,28 +139,6 @@
   box-shadow: var(--shadow-xs);
 }
 
-.composer textarea {
-  width: 100%;
-  box-sizing: border-box;
-  resize: vertical;
-}
-
-.composerFoot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2);
-}
-
-.hint {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-
 @media (max-width: 800px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
@@ -195,16 +176,5 @@
 
   .threadButton[aria-current] {
     border-color: var(--brand-line);
-  }
-}
-
-@media (max-width: 600px) {
-  .hint {
-    flex: 1 1 100%;
-  }
-
-  .composerFoot > button {
-    flex: 1;
-    min-height: 44px;
   }
 }

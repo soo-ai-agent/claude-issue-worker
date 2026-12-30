@@ -23,6 +23,7 @@ import "@/features/eval/components/rubric-radar.module.css";
 import "@/features/eval/components/trend-chart.module.css";
 import "@/features/eval/components/eval-board.module.css";
 import "@/components/ui/icon.module.css";
+import "@/features/prompt/components/prompt.module.css";
 import "@/features/dashboard/components/code-request-form.module.css";
 import "@/features/editor/components/run-checks.module.css";
 import "@/features/editor/components/commit-panel.module.css";

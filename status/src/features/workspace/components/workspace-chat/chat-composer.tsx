@@ -1,11 +1,14 @@
 // 요청을 적어 보내는 칸. 도는 실행이 있으면 보내기를 막고 멈추기 버튼을 보여 준다
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { REPOSITORY } from "@/config/dashboard";
+import { PromptComposer } from "@/features/prompt/components/prompt-composer";
+import { type PromptOptions, PromptReader } from "@/features/prompt/types";
+import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { isNotFound } from "@/lib/error-message";
 import { cancelRun } from "@/lib/github/run";
@@ -23,6 +26,7 @@ interface ChatComposerProps {
   // 보냈는데 실행이 아직 목록에 뜨지 않았다
   isWaitingForRun: boolean;
   onSent: () => void;
+  onStartThread: () => void;
 }
 
 export function ChatComposer({
@@ -31,6 +35,7 @@ export function ChatComposer({
   busyRun,
   isWaitingForRun,
   onSent,
+  onStartThread,
 }: ChatComposerProps) {
   // 「파일」이나 「변경분」 탭을 보고 와도 쓰던 요청이 남게 브라우저에 저장한다
   const promptKey = getWritingKey(REPOSITORY, `workspace-prompt:${workspace.name}`);
@@ -50,9 +55,8 @@ export function ChatComposer({
     saveStoredText(promptKey, text);
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const message = { workspace, threadId, prompt: prompt.trim() };
+  function submit(options: PromptOptions) {
+    const message = { workspace, threadId, prompt: addPromptOptions(prompt.trim(), options) };
     send.mutate(message, {
       onSuccess: () => {
         setPrompt("");
@@ -62,34 +66,23 @@ export function ChatComposer({
   }
 
   return (
-    <form className={styles.composer} onSubmit={submit}>
-      <label className="sr-only" htmlFor="workspace-prompt">
-        요청
-      </label>
-      <textarea
-        id="workspace-prompt"
-        required
-        rows={3}
+    <div className={styles.composer}>
+      <PromptComposer
+        reader={PromptReader.CHAT}
+        label="요청"
+        isLabelHidden
         placeholder="무엇을 할까요? 예: README 에 설치 방법을 적어 줘"
         value={prompt}
-        onChange={(event) => changePrompt(event.target.value)}
+        onChange={changePrompt}
+        hint={<Hint busyRun={busyRun} isWaitingForRun={isWaitingForRun} />}
+        canSend={busyRun === null && !isWaitingForRun && !send.isPending}
+        onSend={submit}
+        onClear={onStartThread}
+        actions={busyRun !== null && <StopRunButton run={busyRun} />}
       />
-      <div className={styles.composerFoot}>
-        <span className={styles.hint}>
-          <Hint busyRun={busyRun} isWaitingForRun={isWaitingForRun} />
-        </span>
-        {busyRun !== null && <StopRunButton run={busyRun} />}
-        <Button
-          type="submit"
-          data-variant="primary"
-          disabled={busyRun !== null || isWaitingForRun || send.isPending}
-        >
-          보내기
-        </Button>
-      </div>
       {isWorkflowMissing && <EngineMissingNotice />}
       {send.error !== null && !isWorkflowMissing && <QueryErrorNotice error={send.error} />}
-    </form>
+    </div>
   );
 }
 
@@ -106,7 +99,9 @@ function Hint({ busyRun, isWaitingForRun }: HintProps) {
       </>
     );
   }
-  return isWaitingForRun ? "실행이 시작되기를 기다려요." : "한 번에 몇 분 걸려요.";
+  return isWaitingForRun
+    ? "실행이 시작되기를 기다려요."
+    : "/ 로 명령과 스킬 · 한 번에 몇 분 걸려요.";
 }
 
 function StopRunButton({ run }: { run: WorkflowRun }) {

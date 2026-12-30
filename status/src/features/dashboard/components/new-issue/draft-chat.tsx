@@ -20,6 +20,8 @@ import {
   addIssueList,
   findLastDraft,
 } from "@/features/dashboard/utils/issue-draft";
+import type { PromptOptions } from "@/features/prompt/types";
+import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { getIssueDraftKey } from "@/features/editor/utils/drafts";
 import {
   fetchThreadById,
@@ -166,18 +168,19 @@ export function DraftChat({
   const isLoadingThread = isThreadInUrl && threadQuery.isPending;
   const hasMessages = turns.length > 0 || isWaiting || hasUnfinishedRun || lostRuns.length > 0;
 
-  function send() {
+  function send(options: PromptOptions) {
     const prompt = message.trim();
     // 이슈 목록은 새 대화의 첫 말에만 붙인다. 뒤 차례에는 엔진이 앞선 대화를 다시 넣어 준다
     const firstTurnIssueList = turns.length === 0 ? issueList : "";
     const promptWithIssues = addIssueList(prompt, firstTurnIssueList);
+    const promptWithDraft = addCurrentDraft(promptWithIssues, { title, body });
     setSentPrompt({ prompt, turnCount: turns.length, lostRunCount: lostRuns.length });
     setMessage("");
     sending.mutate(
       {
         workspace: { name: ISSUE_DRAFT_WORKSPACE, branch: `claude-draft/${threadId}`, folder: "" },
         threadId,
-        prompt: addCurrentDraft(promptWithIssues, { title, body }),
+        prompt: addPromptOptions(promptWithDraft, options),
         mode: "issue-draft",
       },
       {

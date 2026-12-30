@@ -324,17 +324,10 @@
   background: var(--surface);
 }
 
-.composer textarea {
-  min-height: 60px;
-  max-height: 200px;
-  resize: none;
-  field-sizing: content;
-}
-
-.composerFoot {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2, 8px);
+/* 이슈를 맡을 일꾼의 모델과 노력 */
+.workerChoice {
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
 }
 
 /* 초안 */

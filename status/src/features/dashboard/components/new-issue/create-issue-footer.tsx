@@ -1,5 +1,6 @@
 // 초안 칸의 바닥 줄. 초안을 이슈로 맡기고, 맡긴 뒤에는 다음에 할 일을 보여 준다
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -7,6 +8,10 @@ import { Button } from "@/components/ui/button";
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
 import { ISSUES_PATH, TOKEN_PATH, getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
+import { PromptToolbar } from "@/features/prompt/components/prompt-toolbar";
+import { usePromptChoice } from "@/features/prompt/hooks/use-prompt-choice";
+import { PromptReader } from "@/features/prompt/types";
+import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { boardOptions } from "@/lib/github/board";
 import { createIssue } from "@/lib/github/issue";
 import { saveThreadIssue, threadsOptions, workspaceQueryKeys } from "@/lib/github/workspace";
@@ -38,6 +43,8 @@ export function CreateIssueFooter({
   onRemoveSavedDraft,
 }: CreateIssueFooterProps) {
   const queryClient = useQueryClient();
+  const choice = usePromptChoice();
+  const [isSkillsOpen, setIsSkillsOpen] = useState(false);
   const creation = useMutation({
     mutationFn: createIssue,
     onSuccess: async (issue) => {
@@ -79,19 +86,30 @@ export function CreateIssueFooter({
     });
   }
 
+  function create() {
+    creation.mutate({
+      title: title.trim(),
+      body: addPromptOptions(body, { ...choice, skills: [] }),
+    });
+  }
+
   if (issueNumber === null) {
     return (
       <>
+        <div className={styles.workerChoice}>
+          <PromptToolbar
+            reader={PromptReader.WORKER}
+            calledSkills={[]}
+            isSkillsOpen={isSkillsOpen}
+            onToggleSkills={setIsSkillsOpen}
+          />
+        </div>
         <footer className={styles.panelFoot}>
           <span className={styles.hint}>{getCreateHint(title, body, checklistCount, isBusy)}</span>
           <Link className="button" to={ISSUES_PATH} onClick={onRemoveSavedDraft}>
             취소
           </Link>
-          <Button
-            data-variant="primary"
-            disabled={!canCreate}
-            onClick={() => creation.mutate({ title: title.trim(), body })}
-          >
+          <Button data-variant="primary" disabled={!canCreate} onClick={create}>
             이슈로 맡기기
           </Button>
         </footer>

@@ -1,0 +1,266 @@
+// Claude 에게 보낼 글을 적는 칸. 대시보드에서 프롬프트를 받는 곳은 모두 이 조각을 쓴다.
+// 모델과 노력 고르기, 스킬 보기, / 명령, Ctrl+Enter 로 보내기가 여기에 있다
+import {
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+
+import { Button } from "@/components/ui/button";
+import { PromptToolbar } from "@/features/prompt/components/prompt-toolbar";
+import { usePromptSkills } from "@/features/prompt/hooks/use-prompt-skills";
+import {
+  CommandName,
+  type PromptOptions,
+  type PromptReader,
+  type SlashItem,
+} from "@/features/prompt/types";
+import { findCalledSkills, isEffort, isModelName } from "@/features/prompt/utils/prompt-options";
+import {
+  filterSlashItems,
+  findSlashWord,
+  makeSlashItems,
+  readCommand,
+  replaceSlashWord,
+} from "@/features/prompt/utils/slash";
+import { changePromptChoice, usePromptChoice } from "@/features/prompt/hooks/use-prompt-choice";
+import styles from "./prompt.module.css";
+
+interface PromptComposerProps {
+  reader: PromptReader;
+  label: string;
+  isLabelHidden?: boolean;
+  value: string;
+  onChange: (value: string) => void;
+  // 빈 글이 아니어도 보낼 수 없으면 거짓. 예: Claude 가 답하는 중
+  canSend: boolean;
+  onSend: (options: PromptOptions) => void;
+  submitLabel?: string;
+  placeholder: string;
+  hint?: ReactNode;
+  rows?: number;
+  maxLength?: number;
+  autoFocus?: boolean;
+  fieldRef?: RefObject<HTMLTextAreaElement | null>;
+  // 주면 /clear 로 새 대화를 연다
+  onClear?: () => void;
+  // 보내기 버튼 앞에 둘 버튼
+  actions?: ReactNode;
+}
+
+export function PromptComposer(props: PromptComposerProps) {
+  const { value, onChange } = props;
+  const fieldId = useId();
+  const menuId = `${fieldId}-menu`;
+  const ownFieldRef = useRef<HTMLTextAreaElement>(null);
+  const fieldRef = props.fieldRef ?? ownFieldRef;
+  const modelRef = useRef<HTMLSelectElement>(null);
+  const effortRef = useRef<HTMLSelectElement>(null);
+  // 글을 바꾼 뒤 옮길 커서 자리
+  const nextCursorRef = useRef<number | null>(null);
+
+  const [cursor, setCursor] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isMenuClosed, setIsMenuClosed] = useState(false);
+  const [isSkillsOpen, setIsSkillsOpen] = useState(false);
+  const choice = usePromptChoice();
+
+  const hasSlash = /^\//m.test(value);
+  const { skills } = usePromptSkills(props.reader, hasSlash || isSkillsOpen);
+  const calledSkills = findCalledSkills(
+    value,
+    skills.map((skill) => skill.name),
+  );
+  const slashWord = findSlashWord(value, cursor);
+  const allItems = makeSlashItems(skills, props.onClear !== undefined);
+  const items = slashWord === null ? [] : filterSlashItems(allItems, slashWord);
+  const isMenuOpen = items.length > 0 && !isMenuClosed;
+  const activeItem = items[Math.min(activeIndex, items.length - 1)];
+
+  useLayoutEffect(() => {
+    if (nextCursorRef.current !== null) {
+      fieldRef.current?.focus();
+      fieldRef.current?.setSelectionRange(nextCursorRef.current, nextCursorRef.current);
+      nextCursorRef.current = null;
+    }
+  });
+
+  function changeText(text: string, newCursor: number) {
+    setCursor(newCursor);
+    setActiveIndex(0);
+    setIsMenuClosed(false);
+    onChange(text);
+  }
+
+  function pickItem(item: SlashItem) {
+    const replacement = item.command === null ? `/${item.name} ` : "";
+    const changed = replaceSlashWord(value, cursor, replacement);
+    nextCursorRef.current = changed.cursor;
+    changeText(changed.text, changed.cursor);
+    if (item.command !== null) {
+      runCommand(item.command, "");
+    }
+  }
+
+  function callSkill(name: string) {
+    const start = `/${name} `;
+    nextCursorRef.current = start.length + value.length;
+    changeText(start + value, nextCursorRef.current);
+  }
+
+  // 값을 함께 적었으면 바로 고르고, 아니면 고르는 칸으로 옮긴다
+  function runCommand(name: CommandName, commandValue: string) {
+    if (name === CommandName.CLEAR) {
+      props.onClear?.();
+    } else if (name === CommandName.SKILLS) {
+      setIsSkillsOpen(true);
+    } else if (name === CommandName.MODEL && isModelName(commandValue)) {
+      changePromptChoice({ model: commandValue === "default" ? "" : commandValue });
+    } else if (name === CommandName.EFFORT && isEffort(commandValue)) {
+      changePromptChoice({ effort: commandValue });
+    } else {
+      nextCursorRef.current = null;
+      (name === CommandName.MODEL ? modelRef : effortRef).current?.focus();
+    }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const command = readCommand(value);
+    const canRun = command !== null && allItems.some((item) => item.command === command.name);
+    if (canRun) {
+      changeText("", 0);
+      runCommand(command.name, command.value);
+    } else if (props.canSend && value.trim() !== "") {
+      setIsSkillsOpen(false);
+      props.onSend({ ...choice, skills: calledSkills });
+    }
+  }
+
+  function handleKey(event: KeyboardEvent<HTMLTextAreaElement>) {
+    // 한글을 조합하는 중의 Enter 는 글자를 마치는 키다
+    if (event.nativeEvent.isComposing) {
+      return;
+    }
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      event.currentTarget.form?.requestSubmit();
+      return;
+    }
+    if (!isMenuOpen) {
+      return;
+    }
+    const activeNow = Math.min(activeIndex, items.length - 1);
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveIndex((activeNow + 1) % items.length);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveIndex((activeNow - 1 + items.length) % items.length);
+    } else if (event.key === "Tab" || (event.key === "Enter" && !event.shiftKey)) {
+      event.preventDefault();
+      pickItem(activeItem);
+    } else if (event.key === "Escape") {
+      // 코드 수정 요청처럼 Escape 로 닫히는 칸 안에서도 목록만 닫는다
+      event.stopPropagation();
+      setIsMenuClosed(true);
+    }
+  }
+
+  return (
+    <form className={styles.composer} onSubmit={submit}>
+      <label className={props.isLabelHidden ? "sr-only" : styles.label} htmlFor={fieldId}>
+        {props.label}
+      </label>
+      <div className={styles.fieldBox}>
+        {isMenuOpen && (
+          <SlashMenu id={menuId} items={items} activeItem={activeItem} onPick={pickItem} />
+        )}
+        <textarea
+          ref={fieldRef}
+          id={fieldId}
+          rows={props.rows ?? 3}
+          maxLength={props.maxLength}
+          autoFocus={props.autoFocus}
+          placeholder={props.placeholder}
+          value={value}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={isMenuOpen}
+          aria-controls={isMenuOpen ? menuId : undefined}
+          aria-activedescendant={isMenuOpen ? getItemId(menuId, activeItem) : undefined}
+          aria-describedby={`${fieldId}-hint`}
+          onChange={(event) => changeText(event.target.value, event.target.selectionStart)}
+          onSelect={(event) => setCursor(event.currentTarget.selectionStart)}
+          onKeyDown={handleKey}
+          onBlur={() => setIsMenuClosed(true)}
+        />
+      </div>
+      <PromptToolbar
+        reader={props.reader}
+        calledSkills={calledSkills}
+        isSkillsOpen={isSkillsOpen}
+        onToggleSkills={setIsSkillsOpen}
+        onCallSkill={callSkill}
+        modelRef={modelRef}
+        effortRef={effortRef}
+      />
+      <div className={styles.foot}>
+        <span id={`${fieldId}-hint`} className={styles.hint}>
+          {props.hint ?? "/ 로 명령과 스킬 · Ctrl+Enter 로 보내기"}
+        </span>
+        {props.actions}
+        <Button
+          type="submit"
+          data-variant="primary"
+          disabled={!props.canSend || value.trim() === ""}
+        >
+          {props.submitLabel ?? "보내기"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+interface SlashMenuProps {
+  id: string;
+  items: SlashItem[];
+  activeItem: SlashItem;
+  onPick: (item: SlashItem) => void;
+}
+
+function SlashMenu({ id, items, activeItem, onPick }: SlashMenuProps) {
+  return (
+    <ul id={id} className={styles.menu} role="listbox" aria-label="명령과 스킬">
+      {items.map((item) => (
+        <li
+          key={getItemId(id, item)}
+          ref={item === activeItem ? scrollIntoMenu : undefined}
+          id={getItemId(id, item)}
+          role="option"
+          aria-selected={item === activeItem}
+          // 누르는 동안 글 칸이 초점을 잃으면 목록이 먼저 닫힌다
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => onPick(item)}
+        >
+          <span className={styles.skillName}>/{item.name}</span>
+          <span className={styles.skillText}>{item.description}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function scrollIntoMenu(line: HTMLLIElement | null) {
+  line?.scrollIntoView({ block: "nearest" });
+}
+
+// 명령과 이름이 같은 스킬이 있을 수 있다
+function getItemId(menuId: string, item: SlashItem): string {
+  return `${menuId}-${item.command === null ? "skill" : "command"}-${item.name}`;
+}
