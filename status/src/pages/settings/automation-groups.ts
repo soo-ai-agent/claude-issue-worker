@@ -28,11 +28,11 @@ function makeModelOptions(defaultModel: string): [string, string][] {
 const BEFORE_PR_FIELDS: SettingField[] = [
   {
     name: "CLAUDE_MAX_ROUNDS",
-    label: "다시 고치는 횟수",
+    label: "멈추기까지의 실패 횟수",
     kind: FieldKind.NUMBER,
     unit: "회",
     defaultValue: "3",
-    help: "리뷰 지적이나 테스트 실패를 일꾼이 다시 고치는 횟수예요. 리뷰와 테스트를 따로 세고, 다 쓰면 사람에게 넘겨요.",
+    help: "테스트 실패나 리뷰 지적이 이 횟수에 닿으면 멈추고 사람에게 넘겨요. 3이면 두 번까지 다시 고치고 3번째에 멈춰요. 테스트와 리뷰를 따로 세요.",
     check: checkPositiveInteger,
   },
 ];
