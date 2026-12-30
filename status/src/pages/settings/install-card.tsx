@@ -11,7 +11,7 @@ import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ENGINE_REPOSITORY_URL, REPOSITORY } from "@/config/dashboard";
 import { EngineWorkflow } from "@/config/engine";
-import { NEW_ISSUE_PATH, TOKEN_PATH } from "@/config/paths";
+import { NEW_ISSUE_PATH, TESTS_PATH, TOKEN_PATH } from "@/config/paths";
 import { useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
 import styles from "@/features/settings/components/settings.module.css";
 import {
@@ -20,6 +20,8 @@ import {
   type WorkflowCheck,
   WorkflowState,
 } from "@/features/settings/utils/install-workflows";
+import { getMissingLabels } from "@/features/tests/utils/tester-settings";
+import { settingsFileOptions } from "@/lib/github/settings";
 import { installCheckOptions } from "@/lib/github/setup";
 import { StatusTone } from "@/types/shared";
 
@@ -27,6 +29,7 @@ const REPOSITORY_URL = `https://github.com/${REPOSITORY}`;
 
 export function InstallCard() {
   const installQuery = useQuery(installCheckOptions());
+  const settingsQuery = useQuery(settingsFileOptions());
   const { enable: restart } = useChangeAutomation();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
@@ -38,6 +41,11 @@ export function InstallCard() {
     restart.mutate(undefined, { onSettled: closeConfirm });
   }
 
+  function recheck() {
+    void installQuery.refetch();
+    void settingsQuery.refetch();
+  }
+
   if (installQuery.isPending) {
     return <QueryLoading />;
   }
@@ -47,6 +55,7 @@ export function InstallCard() {
   const { workflows, hasSettings, hasLabel, hasSecret } = installQuery.data;
   const workflowChecks = makeWorkflowChecks(workflows);
   const unreadyCount = countUnready(workflowChecks);
+  const emptyTesterLabels = findEmptyTesterLabels(workflowChecks, settingsQuery.data?.values);
   const dispatchState = findState(workflowChecks, EngineWorkflow.DISPATCH);
   const runLabel = getRunLabel(dispatchState);
 
@@ -54,11 +63,21 @@ export function InstallCard() {
     <Section
       title="설치 점검"
       description="「선택」은 그 기능을 쓸 때만 있으면 돼요."
-      actions={<SummaryBadge unreadyCount={unreadyCount} hasSecret={hasSecret} />}
+      actions={
+        <SummaryBadge
+          unreadyCount={unreadyCount}
+          hasSecret={hasSecret}
+          hasEmptyTesterSetting={emptyTesterLabels.length > 0}
+        />
+      }
     >
       <ul className={styles.checks}>
         {workflowChecks.map((check) => (
-          <WorkflowRow key={check.workflow.file} check={check} />
+          <WorkflowRow
+            key={check.workflow.file}
+            check={check}
+            emptyTesterLabels={emptyTesterLabels}
+          />
         ))}
         <CheckRow
           name="설정 파일"
@@ -96,7 +115,7 @@ export function InstallCard() {
         />
       </ul>
       <div className={styles.row}>
-        <Button onClick={() => void installQuery.refetch()}>다시 점검</Button>
+        <Button onClick={recheck}>다시 점검</Button>
         <Button
           data-variant={dispatchState === WorkflowState.OFF ? "primary" : undefined}
           // 자동화를 돌리는 파일이 없으면 눌러도 실패만 한다
@@ -135,9 +154,10 @@ export function InstallCard() {
 interface SummaryBadgeProps {
   unreadyCount: number;
   hasSecret: boolean | null;
+  hasEmptyTesterSetting: boolean;
 }
 
-function SummaryBadge({ unreadyCount, hasSecret }: SummaryBadgeProps) {
+function SummaryBadge({ unreadyCount, hasSecret, hasEmptyTesterSetting }: SummaryBadgeProps) {
   if (unreadyCount > 0) {
     return (
       <StatusBadge
@@ -148,6 +168,9 @@ function SummaryBadge({ unreadyCount, hasSecret }: SummaryBadgeProps) {
   }
   if (hasSecret === false) {
     return <StatusBadge tone={StatusTone.WAITING} label="로그인 키를 확인해 주세요" />;
+  }
+  if (hasEmptyTesterSetting) {
+    return <StatusBadge tone={StatusTone.WAITING} label="테스터 설정을 채워 주세요" />;
   }
   if (hasSecret === null) {
     return <StatusBadge tone={StatusTone.IDLE} label="로그인 키는 확인 못 함" />;
@@ -161,8 +184,30 @@ const WORKFLOW_LABELS: Record<WorkflowState, string> = {
   [WorkflowState.MISSING]: "없음",
 };
 
-function WorkflowRow({ check }: { check: WorkflowCheck }) {
+interface WorkflowRowProps {
+  check: WorkflowCheck;
+  // 테스터 줄만 쓴다
+  emptyTesterLabels: string[];
+}
+
+function WorkflowRow({ check, emptyTesterLabels }: WorkflowRowProps) {
   const { file, role, detail, isRequired } = check.workflow;
+  if (file === EngineWorkflow.TEST && emptyTesterLabels.length > 0) {
+    return (
+      <CheckRow
+        name={role}
+        detail={
+          <>
+            이대로면 PR 이 올라와도 테스터가 테스트하지 못하고 멈춰요.{" "}
+            <Link to={`${TESTS_PATH}/settings`}>빠른 설정으로 채우기</Link>
+          </>
+        }
+        isOptional={!isRequired}
+        tone={StatusTone.WAITING}
+        label={`${emptyTesterLabels.join("·")} 비어 있음`}
+      />
+    );
+  }
   return (
     <CheckRow
       name={role}
@@ -286,6 +331,21 @@ function NewTabLink({ href, children }: { href: string; children: ReactNode }) {
 function findState(checks: WorkflowCheck[], file: EngineWorkflow): WorkflowState {
   const found = checks.find((check) => check.workflow.file === file);
   return found === undefined ? WorkflowState.MISSING : found.state;
+}
+
+// 테스터가 켜져 있는데 꼭 적어야 하는 설정이 비어 있으면 첫 PR 에서 테스터가 멈춘다. 그 설정의 이름을 돌려준다
+function findEmptyTesterLabels(
+  checks: WorkflowCheck[],
+  values: Record<string, string> | undefined,
+): string[] {
+  // 설정 파일을 받는 중이거나 읽지 못했으면 비었다고 하지 않는다
+  if (values === undefined) {
+    return [];
+  }
+  if (findState(checks, EngineWorkflow.TEST) !== WorkflowState.ON) {
+    return [];
+  }
+  return getMissingLabels(values);
 }
 
 // 자동화가 꺼져 있을 때는 「자동화」 화면의 버튼과 같은 말을 쓴다
