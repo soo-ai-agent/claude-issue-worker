@@ -13,10 +13,16 @@
   box-shadow: var(--shadow-xs);
 }
 
-.headline[data-tone="failed"] { border-left-color: var(--danger); }
-.headline[data-tone="waiting"] { border-left-color: var(--warn); }
+.headline[data-tone="failed"] {
+  border-left-color: var(--danger);
+}
+.headline[data-tone="waiting"] {
+  border-left-color: var(--warn);
+}
 .headline[data-tone="running"],
-.headline[data-tone="ok"] { border-left-color: var(--ok-dot); }
+.headline[data-tone="ok"] {
+  border-left-color: var(--ok-dot);
+}
 
 .headlineText {
   margin: 0;
@@ -37,6 +43,18 @@
   grid-row: 1;
   font-weight: 500;
   white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  /* 좁은 화면에서는 「자동화」 링크를 아랫줄로 내려 한 줄 현황이 폭을 다 쓴다 */
+  .headline {
+    grid-template-columns: auto 1fr;
+  }
+
+  .automation {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
 }
 
 .cards {
@@ -73,4 +91,6 @@
   text-align: center;
 }
 
-.row > :last-child { margin-left: auto; }
+.row > :last-child {
+  margin-left: auto;
+}
