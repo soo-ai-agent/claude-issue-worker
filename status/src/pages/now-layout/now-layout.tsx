@@ -12,17 +12,23 @@ import { boardOptions } from "@/lib/github/board";
 
 const MAX_LINES = 3;
 
+// 이슈 하나를 보는 화면의 주소. 예: /issues/31/overview
+const ONE_ISSUE_PATH = /^\/issues\/\d+(\/|$)/;
+
 export function NowLayout() {
-  const isHome = useLocation().pathname === HOME_PATH;
+  const { pathname } = useLocation();
+  const isHome = pathname === HOME_PATH;
+  const isOneIssue = ONE_ISSUE_PATH.test(pathname);
   return (
     <>
-      {!isHome && <NowBar />}
+      {!isHome && !isOneIssue && <NowBar />}
       <Outlet />
     </>
   );
 }
 
-// 화면마다 맨 위에 붙는 「지금」 띠. 홈은 같은 내용을 더 자세히 보여 주므로 붙이지 않는다
+// 화면마다 맨 위에 붙는 「지금」 띠. 홈은 같은 내용을 더 자세히 보여 주므로 붙이지 않는다.
+// 이슈 화면도 맨 위에서 그 이슈의 지금을 더 자세히 보여 주므로 붙이지 않는다
 function NowBar() {
   const boardQuery = useQuery(boardOptions());
   const personGuides = usePersonGuides();
