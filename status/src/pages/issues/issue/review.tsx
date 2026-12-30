@@ -24,7 +24,7 @@ export function IssueReviewRoute() {
       divided
       title="코드 리뷰"
       hideTitle
-      description="리뷰어가 PR 을 읽고 남긴 결과예요. 최근 것부터 보여요."
+      description="리뷰어가 PR 을 읽고 남긴 결과예요."
     >
       <CommentList
         compactEmpty
