@@ -1,6 +1,8 @@
 // 사람 확인이 필요한 까닭(왜)을 멈춤 코멘트와 역할의 보고에서 뽑는다.
 // 읽는 차례: 까닭의 모양 → 까닭 찾기 → 멈춤 코멘트 읽기 → 보고 읽기
 import { PersonCause } from "@/features/dashboard/types";
+import type { FailedTest } from "@/features/tests/types";
+import { readFailedTests } from "@/features/tests/utils/test-report";
 import type { Comment } from "@/types/github";
 import { isReviewComment, isStopComment, isTestComment } from "@/utils/comment-kind";
 import { isNothing, readReviewFindings } from "@/utils/review-findings";
@@ -105,6 +107,7 @@ export function findPersonReason(
 }
 
 // 마지막 테스트 보고의 표에서 mark(➖ 확인 못 함, ❌ 실패)가 붙은 완료 기준을 찾는다.
+// 실패한 테스트의 이름이 보고에 적혀 있으면 완료 기준 대신 그 이름을 보여 준다.
 function findTestReason(
   mark: string,
   itemsTitle: string,
@@ -116,12 +119,21 @@ function findTestReason(
     return makePersonReason({ tab: STOP_TAB, text: stopText, itemsTitle, items: [] });
   }
   const resultSection = getSection(report.body, "완료 기준별 결과");
+  const text = stopText ?? findFirstSentence(resultSection);
+  const failedTests = mark === "❌" ? readFailedTests(report.body) : [];
+  if (failedTests.length > 0) {
+    const items = failedTests.map(makeFailedTestLine);
+    return makePersonReason({ tab: "test", text, itemsTitle: "실패한 테스트", items });
+  }
   let items = getRowsWithMark(resultSection, mark);
   if (mark === "❌" && items.length === 0) {
     items = getListItems(getSection(report.body, "실패 원인"));
   }
-  const text = stopText ?? findFirstSentence(resultSection);
   return makePersonReason({ tab: "test", text, itemsTitle, items });
+}
+
+function makeFailedTestLine(test: FailedTest): string {
+  return test.why === "" ? test.name : `${test.name} — ${test.why}`;
 }
 
 const FINDINGS_TITLE = "지적";
