@@ -60,9 +60,23 @@ export function DraftChat({
 }: DraftChatProps) {
   const [sentPrompt, setSentPrompt] = useState<SentPrompt | null>(null);
   const isWaiting = sentPrompt !== null;
-  // 첫 말을 보내면 주소에 대화가 적히기 전에도 그 대화의 글로 저장한다
-  const isStarted = isThreadInUrl || isWaiting;
+  const queryClient = useQueryClient();
+  const sending = useMutation({
+    mutationFn: sendMessage,
+    // 화면을 떠난 뒤에도 불린다. 보낸 첫 말이 새 대화의 글로 남아 있으면 다음 새 대화에 되살아난다
+    onSuccess: () => {
+      if (!isThreadInUrl) {
+        saveDraft(getIssueDraftKey(REPOSITORY, null), null);
+      }
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceRunsOptions().queryKey }),
+  });
+  // 첫 말이 보내진 뒤에야 그 대화의 글로 저장한다. 보내지 못한 대화는 GitHub 에 없어 다시 열 길이 없다.
+  // 그때까지 쓴 글은 새 대화의 글로 남겨 「새 이슈」에 되살린다
+  const isStarted = isThreadInUrl || sending.isSuccess;
   const draftKey = getIssueDraftKey(REPOSITORY, isStarted ? threadId : null);
+  // 첫 말을 보내는 동안에는 저장을 쉰다. 보내기가 끝나야 이 글이 어느 쪽 대화의 글인지 안다
+  const isSendingFirst = !isStarted && sending.isPending;
   // 저장해 둔 글은 화면을 열 때 한 번만 읽는다
   const [savedDraft] = useState(() => loadSavedDraft(draftKey));
   const [message, setMessage] = useState(savedDraft.message);
@@ -74,11 +88,6 @@ export function DraftChat({
   // 취소했거나 이슈로 맡긴 뒤에는 쓰던 글을 더 저장하지 않는다
   const isSavingStoppedRef = useRef(false);
 
-  const queryClient = useQueryClient();
-  const sending = useMutation({
-    mutationFn: sendMessage,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceRunsOptions().queryKey }),
-  });
   const runsQuery = useQuery(workspaceRunsOptions());
   const runs = runsQuery.data ?? [];
   const threadQuery = useQuery({
@@ -117,11 +126,11 @@ export function DraftChat({
   const hasOwnBody = body !== (received?.draft.body ?? "");
   const hasOwnText = message !== "" || hasOwnTitle || hasOwnBody;
   useEffect(() => {
-    if (isSavingStoppedRef.current) {
+    if (isSavingStoppedRef.current || isSendingFirst) {
       return;
     }
     saveDraft(draftKey, hasOwnText ? { message, title, body, runId: draftRunId } : null);
-  }, [draftKey, hasOwnText, message, title, body, draftRunId]);
+  }, [draftKey, isSendingFirst, hasOwnText, message, title, body, draftRunId]);
 
   // 기다리는 동안에는 방금 보낸 말의 실행이므로 따로 세지 않는다
   const unfinishedRun = isWaiting ? null : findUnfinishedDraftRun(runs, threadId);
@@ -135,11 +144,6 @@ export function DraftChat({
     const prompt = message.trim();
     setSentPrompt({ prompt, turnCount: turns.length, lostRunCount: lostRuns.length });
     setMessage("");
-    if (!isThreadInUrl) {
-      // 새 대화의 글로 저장해 둔 것을 지운다. 남겨 두면 다음 새 대화에 되살아난다
-      saveDraft(draftKey, null);
-      onStarted();
-    }
     sending.mutate(
       {
         workspace: { name: ISSUE_DRAFT_WORKSPACE, branch: `claude-draft/${threadId}`, folder: "" },
@@ -148,6 +152,12 @@ export function DraftChat({
         mode: "issue-draft",
       },
       {
+        // 화면을 떠난 뒤에는 불리지 않는다. 그때 주소를 바꾸면 보고 있는 다른 화면의 주소가 바뀐다
+        onSuccess: () => {
+          if (!isThreadInUrl) {
+            onStarted();
+          }
+        },
         // 보내지 못하면 쓰던 글을 입력 칸에 되돌려 준다
         onError: () => {
           setSentPrompt(null);
