@@ -7,6 +7,14 @@
   scrollbar-width: none;
 }
 
+/* 스크롤바를 숨겼으므로 오른쪽 끝을 흐려 옆으로 더 넘길 탭이 있다는 것을 알린다. 꾸밈이 아니라 쓰임새 있는 흐림이다.
+   옆 메뉴가 있는 넓이에서도 창이 1000px 보다 좁으면 로그의 탭 9칸이 넘친다 */
+@media (max-width: 1000px) {
+  .subMenu {
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  }
+}
+
 .link {
   position: relative;
   display: inline-flex;
@@ -19,7 +27,9 @@
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none !important;
-  transition: background-color 120ms, color 120ms;
+  transition:
+    background-color 120ms,
+    color 120ms;
 }
 
 .link:hover {

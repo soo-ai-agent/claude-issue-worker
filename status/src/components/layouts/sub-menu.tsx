@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
 import styles from "./sub-menu.module.css";
@@ -17,9 +18,24 @@ interface SubMenuProps {
 
 // 화면 안의 탭 메뉴
 export function SubMenu({ items, label = "하위 메뉴", level = 1 }: SubMenuProps) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const menuRef = useRef<HTMLElement>(null);
+
+  // 탭이 옆으로 넘치는 좁은 화면에서, 지금 탭이 가운데 보이게 넘긴다. 로그처럼 주소의 ? 뒤만 바뀌는 탭도 있다
+  useEffect(() => {
+    const menu = menuRef.current;
+    const current = menu?.querySelector('[aria-current="page"]');
+    if (!menu || !current) {
+      return;
+    }
+    const menuBox = menu.getBoundingClientRect();
+    const currentBox = current.getBoundingClientRect();
+    const emptyWidth = menuBox.width - currentBox.width;
+    menu.scrollLeft += currentBox.left - menuBox.left - emptyWidth / 2;
+  }, [pathname, search]);
+
   return (
-    <nav className={styles.subMenu} aria-label={label} data-level={level}>
+    <nav ref={menuRef} className={styles.subMenu} aria-label={label} data-level={level}>
       {items.map((item) => {
         if (item.isActive === undefined) {
           return (
