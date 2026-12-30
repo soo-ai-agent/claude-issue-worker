@@ -109,7 +109,7 @@ function IssueStatus({ detail, tab }: { detail: IssueDetail; tab: string | undef
   }
   const openPullRequest = pullRequest?.state === "open" ? pullRequest : null;
   return (
-    <section className={styles.person} aria-label="사람이 할 일">
+    <section className={styles.person} aria-label="내가 할 일">
       <PersonTodo
         guide={personTodo.guide}
         issueNumber={issue.number}
