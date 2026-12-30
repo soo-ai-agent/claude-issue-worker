@@ -52,7 +52,7 @@ const ENGINE_WORKFLOWS: EngineWorkflow[] = [
   },
   {
     file: "claude-eval.yml",
-    role: "스킬 채점",
+    role: "스킬 채점(Eval)",
     detail: "스킬을 바꾼 PR 의 점수를 매겨요.",
     isRequired: false,
   },

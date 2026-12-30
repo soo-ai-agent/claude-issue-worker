@@ -206,7 +206,7 @@ export const AUTOMATION_GROUPS: AutomationGroup[] = [
   },
   {
     part: "eval",
-    tab: "스킬 채점",
+    tab: "스킬 채점(Eval)",
     title: "스킬 채점(Eval)",
     description: "스킬을 바꾼 PR 의 점수를 매기고, 떨어지면 PR 을 막아요.",
     fields: EVAL_FIELDS,
