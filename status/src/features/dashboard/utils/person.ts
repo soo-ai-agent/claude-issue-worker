@@ -6,7 +6,7 @@ import { type PersonReason, findPersonReason } from "@/features/dashboard/utils/
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github";
 import type { PersonComments } from "@/types/shared";
-import { CommentStart, isPersonComment, isStopComment } from "@/utils/comment-kind";
+import { CommentStart, isReply, isStopComment } from "@/utils/comment-kind";
 
 // ── 안내의 모양 ─────────────────────────────────────
 
@@ -112,14 +112,6 @@ export function findGuideWithReason(
     reasonComment: null,
     reason: findPersonReason(PersonCause.NO_CHANGE, lastComment, comments),
   };
-}
-
-// 엔진은 저장소를 고칠 수 있는 사람의 코멘트만 답으로 읽는다.
-// 그 밖의 사람이나 다른 봇이 단 글에는 다시 시작하지 않는다.
-const WRITER_ASSOCIATIONS = ["OWNER", "MEMBER", "COLLABORATOR"];
-
-function isReply(comment: Comment): boolean {
-  return isPersonComment(comment) && WRITER_ASSOCIATIONS.includes(comment.author_association);
 }
 
 // 라벨만으로는 까닭을 알 수 없어 코멘트를 읽어야 하는가

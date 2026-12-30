@@ -39,7 +39,15 @@ export function isPersonComment(comment: Comment): boolean {
   return !isEngineComment;
 }
 
-// 마지막 착수나 질문 뒤에 사람이 코멘트를 남겼는가
+// 엔진은 저장소를 고칠 수 있는 사람의 코멘트만 답으로 읽는다.
+// 그 밖의 사람이나 다른 봇이 단 글에는 다시 시작하지 않는다.
+const WRITER_ASSOCIATIONS = ["OWNER", "MEMBER", "COLLABORATOR"];
+
+export function isReply(comment: Comment): boolean {
+  return isPersonComment(comment) && WRITER_ASSOCIATIONS.includes(comment.author_association);
+}
+
+// 마지막 착수나 질문 뒤에 답이 달렸는가
 export function hasPersonReply(comments: Comment[]): boolean {
   const lastDispatchIndex = comments.findLastIndex(
     (comment) =>
@@ -47,7 +55,7 @@ export function hasPersonReply(comments: Comment[]): boolean {
       comment.body.startsWith(CommentStart.QUESTION),
   );
   const commentsAfterDispatch = comments.slice(lastDispatchIndex + 1);
-  return commentsAfterDispatch.some(isPersonComment);
+  return commentsAfterDispatch.some(isReply);
 }
 
 export function isPlanComment(comment: Comment): boolean {
