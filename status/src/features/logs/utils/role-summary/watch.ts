@@ -97,7 +97,7 @@ function getActionHandoff(action: string): string {
 
 function getNoActionHandoff(lines: string[], ciResults: string[]): string {
   if (ciResults.length > 0) {
-    return `CI 확인 · ${ciResults.join(", ")}`;
+    return `자동 검사 · ${ciResults.join(", ")}`;
   }
   const start = findLastMatch(lines, START_PATTERN);
   if (start === null) {

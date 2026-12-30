@@ -119,7 +119,7 @@ test("테스터: 테스트 명령을 돌리기 전에 멈췄으면 판정이 없
 
 test("리뷰어: 판정, 지적 수, 넘겨준 곳", () => {
   expect(factsOf("review", REVIEW)).toEqual({ 판정: "APPROVED", 지적: "0개" });
-  expect(makeLogSummary("review", REVIEW).handoff).toBe("지켜보기에게 넘겼어요(CI 확인)");
+  expect(makeLogSummary("review", REVIEW).handoff).toBe("지켜보기에게 넘겼어요(자동 검사)");
 });
 
 test("착수: 새 줄(이유 포함)과 예전 줄을 다 읽는다", () => {
@@ -157,7 +157,7 @@ test("착수: 새 줄(이유 포함)과 예전 줄을 다 읽는다", () => {
 test("지켜보기: CI, 관문, 마지막 조치", () => {
   expect(factsOf("watch", ["PR #8 CI success"])).toEqual({ CI: "#8 success" });
   expect(makeLogSummary("watch", ["PR #8 CI success"])).toMatchObject({
-    handoff: "CI 확인 · #8 success",
+    handoff: "자동 검사 · #8 success",
     fromLog: false,
   });
   expect(

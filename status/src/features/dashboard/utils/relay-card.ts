@@ -169,7 +169,7 @@ export function makeReviewCard(comment: Comment): RelayCard {
   let nextStepText = "멈춤 → 사람 확인";
   if (title.includes("✅")) {
     status = RelayStatus.PASSED;
-    nextStepText = "통과 → CI 확인으로";
+    nextStepText = "통과 → 자동 검사로";
   } else if (title.includes("❌")) {
     status = RelayStatus.CHANGES;
     nextStepText = "수정 요청 → 일꾼에게 다시 고치기";
@@ -191,7 +191,7 @@ export function makeReviewCard(comment: Comment): RelayCard {
   };
 }
 
-// ── CI 확인 ─────────────────────────────────────────
+// ── 자동 검사 ───────────────────────────────────────
 
 const CI_LOG_HEADING = /^### /m; // 「### build 로그 끝」
 const FAILED_CHECK_LINE = /^- .+: /gm; // 「- build: https://…」

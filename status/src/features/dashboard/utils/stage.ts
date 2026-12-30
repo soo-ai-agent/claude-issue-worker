@@ -24,7 +24,7 @@ export const STAGE_TEXT: Record<Stage, string> = {
   [Stage.WORK]: "작업",
   [Stage.TEST]: "테스트",
   [Stage.REVIEW]: "리뷰",
-  [Stage.CI]: "CI 확인",
+  [Stage.CI]: "자동 검사",
   [Stage.MERGE]: "병합 대기",
   [Stage.CLOSED]: "닫힘",
   [Stage.PERSON]: "사람 확인 필요",

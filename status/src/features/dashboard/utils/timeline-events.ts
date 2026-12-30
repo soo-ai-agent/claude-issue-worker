@@ -90,7 +90,7 @@ const MEANING_BY_LABEL: Record<string, LabelMeaning> = {
   [EngineLabel.TESTING]: { actor: Actor.TESTER, text: "테스트 시작" },
   [EngineLabel.REVIEWING]: { actor: Actor.REVIEWER, text: "리뷰 시작" },
   [EngineLabel.FIXING]: { actor: Actor.WORKER, text: "재작업 시작" },
-  [EngineLabel.CI]: { actor: Actor.REVIEWER, text: "리뷰 통과 — CI 확인" },
+  [EngineLabel.CI]: { actor: Actor.REVIEWER, text: "리뷰 통과 — 자동 검사" },
   [EngineLabel.PASSED]: { actor: Actor.ENGINE, text: "통과" },
   [EngineLabel.LIMIT]: { actor: Actor.ENGINE, text: "사용량 한도로 쉼" },
   [EngineLabel.HALTED]: { actor: Actor.ENGINE, text: "멈춤" },
