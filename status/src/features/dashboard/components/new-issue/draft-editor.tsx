@@ -25,6 +25,9 @@ const BODY_MODE_TEXT: Record<BodyMode, string> = {
   [BodyMode.EDIT]: "직접 고치기",
 };
 
+// 직접 쓰는 사람에게 넣어 주는 뼈대. Claude 가 초안에 꼭 쓰는 두 절이고, 빈 항목은 완료 기준으로 세지 않는다
+const BODY_TEMPLATE = "## 목표\n\n\n## 완료 기준\n\n- [ ] ";
+
 interface DraftEditorProps {
   threadId: string;
   // 이 대화로 이미 만든 이슈의 번호. 없으면 null
@@ -84,6 +87,11 @@ export function DraftEditor({
         <div className={`${formStyles.field} ${styles.bodyField}`}>
           <div className={styles.bodyHead}>
             <span id="draft-body-label">본문</span>
+            {!hasBody && (
+              <Button className={styles.template} onClick={() => changeBody(BODY_TEMPLATE)}>
+                양식 넣기
+              </Button>
+            )}
             <div className={styles.modes} role="group" aria-label="본문 보기 방식">
               {Object.values(BodyMode).map((mode) => (
                 <Button
@@ -122,6 +130,7 @@ export function DraftEditor({
         threadIssue={threadIssue}
         title={title}
         body={body}
+        checklistCount={checklistCount}
         isReady={isReady}
         isBusy={isBusy}
       />
@@ -148,6 +157,7 @@ interface CreateIssueFooterProps {
   threadIssue: number | null;
   title: string;
   body: string;
+  checklistCount: number;
   isReady: boolean;
   isBusy: boolean;
 }
@@ -157,6 +167,7 @@ function CreateIssueFooter({
   threadIssue,
   title,
   body,
+  checklistCount,
   isReady,
   isBusy,
 }: CreateIssueFooterProps) {
@@ -190,7 +201,7 @@ function CreateIssueFooter({
     return (
       <>
         <footer className={styles.panelFoot}>
-          <span className={styles.hint}>{getCreateHint(isReady, isBusy)}</span>
+          <span className={styles.hint}>{getCreateHint(title, body, checklistCount, isBusy)}</span>
           <Link className="button" to={ISSUES_PATH}>
             취소
           </Link>
@@ -251,12 +262,23 @@ function focusNotice(notice: HTMLElement | null) {
   notice?.focus();
 }
 
-function getCreateHint(isReady: boolean, isBusy: boolean): string {
+function getCreateHint(
+  title: string,
+  body: string,
+  checklistCount: number,
+  isBusy: boolean,
+): string {
   if (isBusy) {
     return "Claude 가 초안을 고치는 중이에요. 답을 받은 뒤 맡길 수 있어요.";
   }
-  if (!isReady) {
+  if (title === "" && body === "") {
+    return "왼쪽에 하고 싶은 일을 적으면 Claude 가 완료 기준까지 써 줘요. 직접 써도 돼요.";
+  }
+  if (checklistCount === 0) {
     return "본문에 '## 완료 기준' 아래 '- 항목' 이 1개 이상 있어야 맡길 수 있어요.";
+  }
+  if (title.trim() === "") {
+    return "제목을 적어야 맡길 수 있어요.";
   }
   return "맡기면 Claude 가 작업, 테스트, 리뷰까지 이어서 해요.";
 }
