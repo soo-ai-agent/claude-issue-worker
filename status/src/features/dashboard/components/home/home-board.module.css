@@ -31,16 +31,7 @@
   font-weight: 600;
 }
 
-.lastRun {
-  grid-column: 2;
-  margin: 0;
-  color: var(--ink-3);
-  font-size: 0.875rem;
-}
-
 .automation {
-  grid-column: 3;
-  grid-row: 1;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -53,14 +44,7 @@
 
   .automation {
     grid-column: 1 / -1;
-    grid-row: auto;
   }
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: var(--space-3);
 }
 
 .list {
@@ -83,14 +67,7 @@
   background: var(--surface);
 }
 
-/* 다음 차례 순번. 숫자는 순서일 뿐이라 글자 색 */
-.order {
-  min-width: 1.5em;
-  color: var(--ink-3);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
-.row > :last-child {
-  margin-left: auto;
+/* 처리 중 한 줄. 문장은 한 줄에 들어가면 오른쪽 끝에, 꺾이면 제목 아래 왼쪽에 놓인다 */
+.row {
+  justify-content: space-between;
 }
