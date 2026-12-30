@@ -104,7 +104,8 @@ function LaneLabel({ lane }: { lane: TimelineLane }) {
           {title}
         </Link>
       )}
-      <StatusBadge tone={getStageTone(state)} label={STAGE_TEXT[state.stage]} />
+      {/* 이슈 화면에서는 위의 순서 띠가 단계와 상태를 말하므로 배지를 다시 그리지 않는다 */}
+      {!isOpenIssue && <StatusBadge tone={getStageTone(state)} label={STAGE_TEXT[state.stage]} />}
     </span>
   );
 }

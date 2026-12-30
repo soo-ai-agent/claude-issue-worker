@@ -64,4 +64,7 @@ test("이슈 이름은 그 이슈 화면으로 가는 링크이고, 이미 그 �
   const openIssue = renderLane("/issues/5/timeline");
   expect(openIssue).not.toContain('href="/issues/5/overview"');
   expect(openIssue).toContain("배송비 넣기");
+  // 이슈 화면은 띠가 단계를 말하므로 단계 배지는 다른 화면에서만 그린다
+  expect(openIssue).not.toContain("시작 전");
+  expect(renderLane("/timeline")).toContain("시작 전");
 });
