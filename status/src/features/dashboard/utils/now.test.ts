@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
 import { makeAgoText, makeNowLines } from "./now";
-import { Stage, type IssueCard, Progress } from "@/features/dashboard/types";
+import { Stage, type IssueCard, PersonCause, Progress } from "@/features/dashboard/types";
 import type { Issue, WorkflowRun } from "@/types/github";
 
 function card(number: number, state: IssueCard["state"]): IssueCard {
@@ -18,17 +18,20 @@ function run(path: string, title: string, updatedAt: string): WorkflowRun {
   } as WorkflowRun;
 }
 
-test("열린 이슈를 도는 중, 사람 확인, 기다림 순으로 보이고 닫힌 이슈는 뺀다", () => {
+test("열린 이슈를 사람 확인, 병합 대기, 도는 중, 기다림 순으로 보이고 닫힌 이슈는 뺀다", () => {
   const lines = makeNowLines(
     [
       card(1, { progress: Progress.WAITING, stage: Stage.TEST }),
       card(2, { progress: Progress.WAITING, stage: Stage.CLOSED }),
       card(3, { progress: Progress.RUNNING, stage: Stage.REVIEW, since: new Date().toISOString() }),
+      card(4, { progress: Progress.WAITING, stage: Stage.MERGE }),
+      card(5, { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.HALTED }),
     ],
     [],
   );
-  expect(lines.map((line) => line.issueNumber)).toEqual([3, 1]);
-  expect(lines[0].text).toContain("리뷰어 실행이 도는 중");
+  expect(lines.map((line) => line.issueNumber)).toEqual([5, 4, 3, 1]);
+  expect(lines.map((line) => line.label)).toEqual(["사람 확인", "병합 대기", "도는 중", "기다림"]);
+  expect(lines[2].text).toContain("리뷰어 실행이 도는 중");
 });
 
 test("맡은 이슈가 없으면 쉬는 중과 가장 최근에 끝난 역할 실행을 보인다", () => {

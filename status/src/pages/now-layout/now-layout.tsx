@@ -2,12 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useLocation } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/status-badge";
-import { HOME_PATH, getIssuePath } from "@/config/paths";
+import { HOME_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, getIssuePath } from "@/config/paths";
 import { LastRunParts } from "@/features/dashboard/components/last-run-parts";
 import styles from "@/features/dashboard/components/now-bar.module.css";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { type NowLine, makeNowLines } from "@/features/dashboard/utils/now";
-import { makeIssueCards } from "@/features/dashboard/utils/stage";
+import { getCardsNeedingPerson, makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 
 const MAX_LINES = 3;
@@ -35,8 +35,12 @@ function NowBar() {
   for (const [issueNumber, person] of personGuides) {
     sentences.set(issueNumber, person.guide.whatHappened);
   }
-  const lines = makeNowLines(makeIssueCards(boardQuery.data), boardQuery.data.runs, sentences);
-  const moreCount = lines.length - MAX_LINES;
+  const cards = makeIssueCards(boardQuery.data);
+  const lines = makeNowLines(cards, boardQuery.data.runs, sentences);
+  const todoCount = getCardsNeedingPerson(cards).length;
+  // 줄이 둘 이상이면 줄마다 열린 이슈 하나다. 열린 이슈가 없을 때만 「쉬는 중」 한 줄이 온다
+  const hasManyIssues = lines.length > 1;
+  const isAllShownWhenWide = lines.length <= MAX_LINES;
 
   return (
     <section className={styles.bar} aria-label="지금" aria-live="polite">
@@ -48,7 +52,17 @@ function NowBar() {
             <NowText line={line} />
           </li>
         ))}
-        {moreCount > 0 && <li className={styles.more}>그 밖에 {moreCount}개 더 있어요.</li>}
+        {hasManyIssues && (
+          // 좁은 화면은 첫 줄만 보여 주므로, 줄이 다 보이는 넓은 화면에서만 CSS 로 감춘다
+          <li className={styles.more} data-wide-hidden={isAllShownWhenWide ? "" : undefined}>
+            {todoCount > 0 && (
+              <>
+                <Link to={ISSUES_PERSON_PATH}>내가 할 일 {todoCount}개</Link> ·{" "}
+              </>
+            )}
+            <Link to={ISSUES_PATH}>열린 이슈 {lines.length}개 모두 보기</Link>
+          </li>
+        )}
       </ul>
     </section>
   );

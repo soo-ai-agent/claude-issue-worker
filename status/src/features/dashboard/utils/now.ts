@@ -1,12 +1,13 @@
 import {
   MODULE_TEXT,
   findRunRole,
+  isWaitingForMerge,
   makeStageSentence,
   findRunTarget,
 } from "@/features/dashboard/utils/stage";
 import { getRunStatus } from "@/utils/run-status";
 import { countMinutesSince } from "@/utils/time";
-import { Stage, type IssueCard, Progress } from "@/features/dashboard/types";
+import { Stage, type IssueCard, Progress, type StageState } from "@/features/dashboard/types";
 import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
@@ -18,19 +19,27 @@ export interface NowLine {
   issueNumber: number | null;
 }
 
-const ORDER_BY_PROGRESS: Record<Progress, number> = {
-  [Progress.RUNNING]: 0,
-  [Progress.NEEDS_PERSON]: 1,
-  [Progress.LIMITED]: 2,
-  [Progress.WAITING]: 3,
+// 줄 앞의 배지와 줄의 차례. order 가 작을수록 위에 온다
+interface NowBadge {
+  order: number;
+  tone: StatusTone;
+  label: string;
+}
+
+// 사람이 할 일을 도는 일보다 위에 둔다. 홈의 한 줄 현황과 같은 차례다
+const BADGE_BY_PROGRESS: Record<Progress, NowBadge> = {
+  [Progress.NEEDS_PERSON]: { order: 0, tone: StatusTone.FAILED, label: "사람 확인" },
+  [Progress.RUNNING]: { order: 2, tone: StatusTone.RUNNING, label: "도는 중" },
+  [Progress.LIMITED]: { order: 3, tone: StatusTone.WAITING, label: "한도 대기" },
+  [Progress.WAITING]: { order: 4, tone: StatusTone.WAITING, label: "기다림" },
 };
 
-const BADGE_BY_PROGRESS: Record<Progress, { tone: StatusTone; label: string }> = {
-  [Progress.RUNNING]: { tone: StatusTone.RUNNING, label: "도는 중" },
-  [Progress.NEEDS_PERSON]: { tone: StatusTone.FAILED, label: "사람 확인" },
-  [Progress.LIMITED]: { tone: StatusTone.WAITING, label: "한도 대기" },
-  [Progress.WAITING]: { tone: StatusTone.WAITING, label: "기다림" },
-};
+// 병합 대기는 진행으로는 「기다림」이지만 사람이 병합해야 끝나므로 사람 확인 바로 다음에 둔다
+const MERGE_BADGE: NowBadge = { order: 1, tone: StatusTone.WAITING, label: "병합 대기" };
+
+function getNowBadge(state: StageState): NowBadge {
+  return isWaitingForMerge(state) ? MERGE_BADGE : BADGE_BY_PROGRESS[state.progress];
+}
 
 const HOUR_MINUTES = 60;
 const DAY_MINUTES = 24 * HOUR_MINUTES;
@@ -87,12 +96,11 @@ export function makeNowLines(
   }
 
   const urgentFirst = openCards.toSorted(
-    (left, right) =>
-      ORDER_BY_PROGRESS[left.state.progress] - ORDER_BY_PROGRESS[right.state.progress],
+    (left, right) => getNowBadge(left.state).order - getNowBadge(right.state).order,
   );
   return urgentFirst.map((card) => {
     const { number, title } = card.issue;
-    const badge = BADGE_BY_PROGRESS[card.state.progress];
+    const badge = getNowBadge(card.state);
     const sentence = sentences.get(number) ?? makeStageSentence(card.state);
     return {
       tone: badge.tone,
