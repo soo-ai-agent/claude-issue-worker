@@ -8,7 +8,7 @@ import formStyles from "@/components/ui/form.module.css";
 import { MarkdownEditor, MarkdownView } from "@/components/ui/markdown";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
-import { ISSUES_PATH, getIssuePath } from "@/config/paths";
+import { ISSUES_PATH, TOKEN_PATH, getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { BodyMode } from "@/features/dashboard/types";
 import { readChecklist } from "@/features/dashboard/utils/checklist";
@@ -27,6 +27,8 @@ const BODY_MODE_TEXT: Record<BodyMode, string> = {
 
 interface DraftEditorProps {
   threadId: string;
+  // 이 대화로 이미 만든 이슈의 번호. 없으면 null
+  threadIssue: number | null;
   title: string;
   onChangeTitle: (title: string) => void;
   body: string;
@@ -39,6 +41,7 @@ interface DraftEditorProps {
 
 export function DraftEditor({
   threadId,
+  threadIssue,
   title,
   onChangeTitle,
   body,
@@ -116,6 +119,7 @@ export function DraftEditor({
       </div>
       <CreateIssueFooter
         threadId={threadId}
+        threadIssue={threadIssue}
         title={title}
         body={body}
         isReady={isReady}
@@ -141,13 +145,21 @@ function getStatusText(
 
 interface CreateIssueFooterProps {
   threadId: string;
+  threadIssue: number | null;
   title: string;
   body: string;
   isReady: boolean;
   isBusy: boolean;
 }
 
-function CreateIssueFooter({ threadId, title, body, isReady, isBusy }: CreateIssueFooterProps) {
+function CreateIssueFooter({
+  threadId,
+  threadIssue,
+  title,
+  body,
+  isReady,
+  isBusy,
+}: CreateIssueFooterProps) {
   const queryClient = useQueryClient();
   const creation = useMutation({
     mutationFn: createIssue,
@@ -157,9 +169,12 @@ function CreateIssueFooter({ threadId, title, body, isReady, isBusy }: CreateIss
     },
   });
   const createdIssue = creation.data;
-  const canCreate = isReady && !isBusy && !creation.isPending && createdIssue === undefined;
+  // 방금 만든 이슈가 없으면 전에 이 대화로 만든 이슈를 쓴다. 한 대화로 이슈를 두 번 만들지 않는다
+  const issueNumber = createdIssue?.number ?? threadIssue;
+  const canCreate = isReady && !isBusy && !creation.isPending;
 
-  // ponytail: 대화에 「이슈로 만듦」을 적지 못해도 이슈는 이미 생겼으니 성공으로 둔다
+  // ponytail: 대화에 「이슈로 만듦」을 적지 못해도 이슈는 이미 생겼으니 성공으로 둔다.
+  // 그때는 이 대화를 다시 열면 맡기기 버튼이 다시 켜진다
   async function markThread(issue: Issue) {
     try {
       await saveThreadIssue(ISSUE_DRAFT_WORKSPACE, threadId, issue.number);
@@ -171,38 +186,69 @@ function CreateIssueFooter({ threadId, title, body, isReady, isBusy }: CreateIss
     });
   }
 
-  return (
-    <>
-      <footer className={styles.panelFoot}>
-        {createdIssue === undefined ? (
+  if (issueNumber === null) {
+    return (
+      <>
+        <footer className={styles.panelFoot}>
           <span className={styles.hint}>{getCreateHint(isReady, isBusy)}</span>
-        ) : (
-          <span className={styles.hint} role="status">
-            <Link to={getIssuePath(createdIssue.number, "overview")}>
-              #<span className="data">{createdIssue.number}</span> 이슈
-            </Link>
-            를 만들었어요.
+          <Link className="button" to={ISSUES_PATH}>
+            취소
+          </Link>
+          <Button
+            data-variant="primary"
+            disabled={!canCreate}
+            onClick={() => creation.mutate({ title: title.trim(), body })}
+          >
+            이슈로 맡기기
+          </Button>
+        </footer>
+        {creation.error !== null && <QueryErrorNotice error={creation.error} />}
+      </>
+    );
+  }
+  if (createdIssue !== undefined && !hasClaudeLabel(createdIssue)) {
+    return (
+      <>
+        <footer className={styles.panelFoot}>
+          <span ref={focusNotice} className={styles.hint} tabIndex={-1} role="status">
+            #<span className="data">{issueNumber}</span> 이슈를 만들었지만 Claude 가 맡지 않아요.
           </span>
-        )}
-        <Link className="button" to={ISSUES_PATH}>
-          취소
-        </Link>
-        <Button
-          data-variant="primary"
-          disabled={!canCreate}
-          onClick={() => creation.mutate({ title: title.trim(), body })}
-        >
-          {createdIssue === undefined ? "이슈로 맡기기" : "맡겼어요"}
-        </Button>
-      </footer>
-      {creation.error !== null && <QueryErrorNotice error={creation.error} />}
-      {createdIssue !== undefined && !hasClaudeLabel(createdIssue) && (
+          <Link className="button" data-variant="primary" to={TOKEN_PATH}>
+            토큰 바꾸기
+          </Link>
+        </footer>
         <p role="alert">
-          토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. Claude 가 이 이슈를 맡지 않아요.
+          토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. 쓰기 권한이 있는 토큰으로 바꾼 뒤 GitHub
+          에서 claude 라벨을 붙여 주세요.{" "}
+          <a href={createdIssue.html_url} target="_blank" rel="noopener noreferrer">
+            GitHub 에서 이슈 열기(새 탭)
+          </a>
         </p>
-      )}
-    </>
+      </>
+    );
+  }
+  const isJustCreated = createdIssue !== undefined;
+  return (
+    <footer className={styles.panelFoot}>
+      <span
+        ref={isJustCreated ? focusNotice : undefined}
+        className={styles.hint}
+        tabIndex={-1}
+        role="status"
+      >
+        #<span className="data">{issueNumber}</span> 이슈로 맡겼어요.{" "}
+        {isJustCreated ? "차례가 오면 Claude 가 시작해요." : "다른 일은 새 대화로 시작해 주세요."}
+      </span>
+      <Link className="button" data-variant="primary" to={getIssuePath(issueNumber, "overview")}>
+        진행 상황 보기
+      </Link>
+    </footer>
   );
+}
+
+// 맡기기 버튼이 사라지므로 초점을 결과 알림으로 옮긴다
+function focusNotice(notice: HTMLElement | null) {
+  notice?.focus();
 }
 
 function getCreateHint(isReady: boolean, isBusy: boolean): string {

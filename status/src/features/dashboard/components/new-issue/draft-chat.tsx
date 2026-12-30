@@ -145,6 +145,7 @@ export function DraftChat({
       />
       <DraftEditor
         threadId={threadId}
+        threadIssue={threadQuery.data?.issue ?? null}
         title={title}
         onChangeTitle={setTitle}
         body={body}
