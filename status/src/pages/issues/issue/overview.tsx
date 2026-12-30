@@ -9,8 +9,8 @@ import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-overview.module.css";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
 import { StageFlow } from "@/features/dashboard/components/stage-flow";
-import type { StageState } from "@/features/dashboard/types";
-import { findPersonGuide } from "@/features/dashboard/utils/person";
+import { PersonCause, type StageState } from "@/features/dashboard/types";
+import { findGuideWithReason, findPersonGuide } from "@/features/dashboard/utils/person";
 import { findUnfinishedRun, getDetailStage } from "@/features/dashboard/utils/stage";
 import {
   countRoundsByStage,
@@ -27,6 +27,9 @@ const CODE_SECTION_START = "\n## 바뀐 코드\n";
 // 예: "## ⚠️ 작업을 멈췄어요" 의 앞부분 "## ⚠️ "
 const MARKS_AT_START = /^(?:⚠️|#|\s)+/u;
 
+// 완료 기준을 묻는 질문에 답할 때 채울 틀. 엔진이 질문 코멘트에 적는 틀(dispatch/dispatch 의 QUESTION_COMMENT)과 같아야 한다
+const ANSWER_TEMPLATE = "## 할 일\n- \n\n## 완료 기준\n- [ ] \n";
+
 export function IssueOverviewRoute() {
   const issueNumber = Number(useParams().issueNumber);
   const { data: detail } = useQuery(issueDetailOptions(issueNumber));
@@ -38,11 +41,16 @@ export function IssueOverviewRoute() {
   const lastResult = comments.findLast((comment) =>
     comment.body.startsWith(CommentStart.WORK_REPORT),
   );
+  const personTodo = findGuideWithReason(getDetailStage(detail), detail);
+  const isQuestionAsked = personTodo?.guide.cause === PersonCause.QUESTION;
   return (
     <>
       <ProgressSection detail={detail} comments={comments} lastResult={lastResult} />
       <ResultSection detail={detail} lastResult={lastResult} />
-      <CommentForm issue={detail.issue} />
+      <CommentForm
+        issue={detail.issue}
+        answerTemplate={isQuestionAsked ? ANSWER_TEMPLATE : undefined}
+      />
     </>
   );
 }

@@ -6,12 +6,20 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { MarkdownEditor } from "@/components/ui/markdown";
 import { useCreateComment } from "@/features/dashboard/hooks/use-create-comment";
+import { readChecklist } from "@/features/dashboard/utils/checklist";
 import type { Issue } from "@/types/github";
 import { hasClaudeLabel } from "@/utils/claude-label";
 import styles from "./comment-form.module.css";
 
-export function CommentForm({ issue }: { issue: Issue }) {
-  const [body, setBody] = useState("");
+interface CommentFormProps {
+  issue: Issue;
+  // 완료 기준을 묻는 질문에 답할 차례일 때만 준다. 답에 채울 틀이다
+  answerTemplate?: string;
+}
+
+export function CommentForm({ issue, answerTemplate }: CommentFormProps) {
+  // 틀은 칸을 처음 그릴 때만 넣는다. 나중에 넣으면 쓰던 글을 덮는다
+  const [body, setBody] = useState(answerTemplate ?? "");
   const creation = useCreateComment(issue.number);
   const fieldId = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -24,6 +32,10 @@ export function CommentForm({ issue }: { issue: Issue }) {
       formRef.current?.scrollIntoView({ block: "center" });
     }
   }, [scrollRequestKey]);
+
+  // 질문에 답할 때 완료 기준이 없으면 Claude 가 같은 질문을 다시 한다
+  const needsChecklist = answerTemplate !== undefined && readChecklist(body).length === 0;
+  const hasNothingWritten = body.trim() === "" || body.trim() === answerTemplate?.trim();
 
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,7 +61,9 @@ export function CommentForm({ issue }: { issue: Issue }) {
       <div className={styles.field}>
         <label htmlFor={fieldId}>코멘트</label>
         <span id={`${fieldId}-hint`} className={styles.hint}>
-          코멘트를 남기면 Claude 가 읽고 이어서 일해요.
+          {needsChecklist
+            ? "'## 완료 기준' 아래 '- 항목' 이 1개 이상 있어야 Claude 가 일을 시작해요."
+            : "코멘트를 남기면 Claude 가 읽고 이어서 일해요."}
         </span>
         <MarkdownEditor
           id={fieldId}
@@ -58,14 +72,14 @@ export function CommentForm({ issue }: { issue: Issue }) {
           required
           height={180}
           value={body}
-          placeholder="예: 2번 할 일은 빼 주세요"
+          placeholder={answerTemplate ?? "예: 2번 할 일은 빼 주세요"}
           onChange={setBody}
         />
       </div>
       <Button
         type="submit"
         data-variant="primary"
-        disabled={creation.isPending || body.trim() === ""}
+        disabled={creation.isPending || hasNothingWritten}
       >
         코멘트 남기기
       </Button>
