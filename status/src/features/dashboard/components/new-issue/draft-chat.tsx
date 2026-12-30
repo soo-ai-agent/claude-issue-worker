@@ -72,20 +72,30 @@ export function DraftChat({
   const [sentPrompt, setSentPrompt] = useState<SentPrompt | null>(null);
   const isWaiting = sentPrompt !== null;
   const queryClient = useQueryClient();
+  const newDraftKey = getIssueDraftKey(REPOSITORY, null);
   const sending = useMutation({
     mutationFn: sendMessage,
-    // 화면을 떠난 뒤에도 불린다. 보낸 첫 말이 새 대화의 글로 남아 있으면 다음 새 대화에 되살아난다
-    onSuccess: () => {
-      if (!isThreadInUrl) {
-        saveDraft(getIssueDraftKey(REPOSITORY, null), null);
+    // 첫 말을 보내는 순간에 새 대화의 글을 비운다. 남겨 두면 보내는 사이에 연 새 대화에 되살아난다
+    onMutate: () => {
+      if (isStarted) {
+        return "";
+      }
+      const sentText = loadStoredText(newDraftKey);
+      saveStoredText(newDraftKey, "");
+      return sentText;
+    },
+    // 화면을 떠난 뒤에도 불린다. 보내지 못한 글을 되돌려 두되, 그 사이 새로 쓴 글이 있으면 덮지 않는다
+    onError: (_error, _variables, sentText) => {
+      if (sentText !== undefined && loadStoredText(newDraftKey) === "") {
+        saveStoredText(newDraftKey, sentText);
       }
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceRunsOptions().queryKey }),
   });
   // 첫 말이 보내진 뒤에야 그 대화의 글로 저장한다. 보내지 못한 대화는 GitHub 에 없어 다시 열 길이 없다.
-  // 그때까지 쓴 글은 새 대화의 글로 남겨 「새 이슈」에 되살린다
+  // 보내지 못한 글은 새 대화의 글로 되돌려 「새 이슈」에 되살린다
   const isStarted = isThreadInUrl || sending.isSuccess;
-  const draftKey = getIssueDraftKey(REPOSITORY, isStarted ? threadId : null);
+  const draftKey = isStarted ? getIssueDraftKey(REPOSITORY, threadId) : newDraftKey;
   // 첫 말을 보내는 동안에는 저장을 쉰다. 보내기가 끝나야 이 글이 어느 쪽 대화의 글인지 안다
   const isSendingFirst = !isStarted && sending.isPending;
   // 저장해 둔 글은 화면을 열 때 한 번만 읽는다
