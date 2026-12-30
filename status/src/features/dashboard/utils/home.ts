@@ -1,5 +1,8 @@
-import { MODULE_TEXT, getCardsNeedingPerson } from "@/features/dashboard/utils/stage";
+import { MODULE_TEXT, findRunRole, getCardsNeedingPerson } from "@/features/dashboard/utils/stage";
 import { Stage, type IssueCard, Progress } from "@/features/dashboard/types";
+import { WorkflowState, makeWorkflowChecks } from "@/features/settings/utils/install-workflows";
+import type { InstallCheck } from "@/lib/github/setup";
+import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
 export interface HomeHeadline {
@@ -65,9 +68,36 @@ export function makeHomeHeadline(cards: IssueCard[], isAutomationOn: boolean | n
   if (openCards.length > 0) {
     return { tone: StatusTone.WAITING, label: "기다림", text: "다음 실행을 기다려요." };
   }
+  // 닫힌 이슈도 없으면 아직 아무것도 맡기지 않은 저장소다
+  if (cards.length === 0) {
+    return {
+      tone: StatusTone.IDLE,
+      label: "쉬는 중",
+      text: "아직 맡긴 이슈가 없어요. 첫 이슈를 맡겨 보세요.",
+    };
+  }
   return {
     tone: StatusTone.OK,
     label: "쉬는 중",
     text: "맡은 일을 모두 마쳤어요. 새 이슈를 맡겨 보세요.",
   };
+}
+
+// 엔진을 돌리는 데 확실히 빠진 것을 한 문장으로 적는다. 없으면 null 이다.
+// 꺼진 것은 세지 않는다. 사람이 자동화를 일부러 끈 것일 수 있고, 그때는 한 줄 현황이 「꺼짐」으로 알린다
+export function findInstallProblem(install: InstallCheck, runs: WorkflowRun[]): string | null {
+  const checks = makeWorkflowChecks(install.workflows);
+  const missingChecks = checks.filter(
+    (check) => check.workflow.isRequired && check.state === WorkflowState.MISSING,
+  );
+  if (missingChecks.length > 0) {
+    return `엔진을 돌리는 데 꼭 필요한 파일 ${missingChecks.length}개가 없어요.`;
+  }
+  // 조직 Secret 으로 넣은 로그인 키는 저장소에서 보이지 않는다.
+  // 그래서 로그인 키를 쓰는 역할(일꾼, 테스터, 리뷰어)이 한 번도 돌지 않았을 때만 묻는다
+  const hasRoleRun = runs.some((run) => findRunRole(run) !== null);
+  if (install.hasSecret === false && !hasRoleRun) {
+    return "Claude 로그인 키가 이 저장소에 보이지 않아요. 넣었는지 확인해 주세요.";
+  }
+  return null;
 }
