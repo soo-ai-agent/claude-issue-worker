@@ -5,7 +5,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import formStyles from "@/components/ui/form.module.css";
 import { findWorkspaceProblem } from "@/features/workspace/utils/workspace";
-import { registerWorkspace, workspacesOptions } from "@/lib/github/workspace";
+import { addWorkspace, workspacesOptions } from "@/lib/github/workspace";
 import styles from "./register-workspace-form.module.css";
 
 interface RegisterWorkspaceFormProps {
@@ -20,7 +20,7 @@ export function RegisterWorkspaceForm({ defaultBranch, baseBranch }: RegisterWor
   const [problem, setProblem] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const register = useMutation({
-    mutationFn: registerWorkspace,
+    mutationFn: addWorkspace,
     onSettled: () => queryClient.invalidateQueries({ queryKey: workspacesOptions().queryKey }),
   });
   const cleanName = name.trim();

@@ -1,9 +1,9 @@
 import { InputError } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
-import { fetchTextFile, getContentsPath, saveTextFile } from "@/lib/github/contents";
+import { getTextFile, getContentsPath, saveTextFile } from "@/lib/github/contents";
 import {
-  fetchHeadSha,
-  fetchTreeFiles,
+  getHeadSha,
+  getTreeFiles,
   makeRepositoryUrl,
   type TreeFile,
 } from "@/features/skills/api/shared-skills";
@@ -27,7 +27,7 @@ const ACTION_LABELS: Record<SkillAction, string> = {
   [SkillAction.DELETE]: "지우기",
 };
 
-export async function saveSkillChange(change: SkillChange): Promise<string> {
+export async function openSkillPull(change: SkillChange): Promise<string> {
   checkSkillName(change);
   const url = makeRepositoryUrl(change.repo);
   const repository = await api.get<Repository>(url);
@@ -35,13 +35,13 @@ export async function saveSkillChange(change: SkillChange): Promise<string> {
   checkFilePaths(change.files, folder);
 
   const baseBranch = repository.default_branch;
-  const baseSha = await fetchHeadSha(url, baseBranch);
+  const baseSha = await getHeadSha(url, baseBranch);
   if (baseSha === "") {
     throw new InputError(
       `스킬 저장소의 기본 브랜치 ${baseBranch} 에 커밋이 없어 PR 을 열 수 없어요.`,
     );
   }
-  const baseFiles = await fetchTreeFiles(url, baseSha);
+  const baseFiles = await getTreeFiles(url, baseSha);
   if (change.action === SkillAction.CREATE) {
     checkNameIsFree(change.name, baseFiles);
   }
@@ -115,7 +115,7 @@ async function saveFiles(
 ) {
   for (const file of files) {
     // 있는 파일을 덮어쓰려면 GitHub 에 지금 파일의 sha 를 함께 보내야 한다
-    const oldFile = await fetchTextFile(file.path, branch, url);
+    const oldFile = await getTextFile(file.path, branch, url);
     await saveTextFile({
       path: file.path,
       text: file.text,

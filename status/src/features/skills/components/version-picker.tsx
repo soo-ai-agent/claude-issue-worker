@@ -4,7 +4,7 @@ import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { skillsVersionsOptions } from "@/features/skills/api/skill-sources";
 import { VersionRadio } from "@/features/skills/components/version-radio";
-import { checkSkillsRef } from "@/features/skills/utils/shared-skills";
+import { getRefProblem } from "@/features/skills/utils/shared-skills";
 import { makeVersionChoices } from "@/features/skills/utils/skill-source";
 import styles from "./source-picker.module.css";
 import { type VersionChoice, VersionKind } from "@/features/skills/types";
@@ -29,7 +29,7 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
   const versionsQuery = useQuery(skillsVersionsOptions(repo));
   const branches = versionsQuery.data?.branches ?? [];
   const tags = versionsQuery.data?.tags ?? [];
-  const unusableNames = [...branches, ...tags].filter((name) => checkSkillsRef(name) !== null);
+  const unusableNames = [...branches, ...tags].filter((name) => getRefProblem(name) !== null);
 
   const choices = makeVersionChoices({ defaultBranch, branches, tags, keep: [saved, value] });
   const branchChoices = choices.filter((choice) => choice.kind === VersionKind.BRANCH);
@@ -56,7 +56,7 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
 
   function applyTyped() {
     const name = typed.trim();
-    if (name === "" || checkSkillsRef(name) !== null) {
+    if (name === "" || getRefProblem(name) !== null) {
       setProblem("영문, 숫자, . _ / - 로 된 이름이나 커밋 번호(40자)를 적어 주세요.");
       return;
     }

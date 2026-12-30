@@ -7,7 +7,7 @@ import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
 import { ISSUES_PATH, TOKEN_PATH, getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { usePromptChoice } from "@/features/prompt/hooks/use-prompt-choice";
-import { addPromptOptions, describeOptions } from "@/features/prompt/utils/prompt-options";
+import { addPromptOptions, makeOptionsText } from "@/features/prompt/utils/prompt-options";
 import { boardOptions } from "@/lib/github/board";
 import { createIssue } from "@/lib/github/issue";
 import { saveThreadIssue, threadsOptions, workspaceQueryKeys } from "@/lib/github/workspace";
@@ -80,7 +80,7 @@ export function CreateIssueFooter({
   }
 
   const options = { ...choice, skills: [] };
-  const choiceText = describeOptions(options);
+  const choiceText = makeOptionsText(options);
 
   function create() {
     creation.mutate({ title: title.trim(), body: addPromptOptions(body, options) });

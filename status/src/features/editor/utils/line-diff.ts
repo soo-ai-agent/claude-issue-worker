@@ -21,7 +21,7 @@ const NEAR_LINE_COUNT = 3;
 const SIGN: Record<ComparedLine["kind"], string> = { add: "+", del: "-", ctx: " " };
 
 export function makeLineDiff(before: string, after: string): LineDiff {
-  const lines = compareLines(splitDiffLines(before), splitDiffLines(after));
+  const lines = compareLines(listLines(before), listLines(after));
   return {
     rows: makeDiffRows(lines),
     added: lines.filter((line) => line.kind === "add").length,
@@ -29,7 +29,7 @@ export function makeLineDiff(before: string, after: string): LineDiff {
   };
 }
 
-function splitDiffLines(text: string): string[] {
+function listLines(text: string): string[] {
   return text === "" ? [] : splitLines(text);
 }
 

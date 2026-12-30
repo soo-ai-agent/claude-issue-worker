@@ -74,7 +74,7 @@ export function useCodeEditor({
   });
 
   // 한글을 조합하는 동안 글을 덮으면 치던 글자가 깨진다
-  function syncValue() {
+  function updateEditorText() {
     const view = viewRef.current;
     if (view !== null && valueRef.current !== lastSentTextRef.current && !view.composing) {
       lastSentTextRef.current = valueRef.current;
@@ -115,7 +115,7 @@ export function useCodeEditor({
           // 조합이 끝난 바로 뒤에는 CodeMirror 가 글을 정리하고 있어 조금 기다린다
           EditorView.domEventHandlers({
             compositionend: () => {
-              window.setTimeout(syncValue, 100);
+              window.setTimeout(updateEditorText, 100);
             },
           }),
           READ_ONLY_SLOT.of(makeReadOnlyExtension(readOnly)),
@@ -152,7 +152,7 @@ export function useCodeEditor({
     // 의존성에 값을 넣으면 편집 칸을 새로 만들어 커서와 되돌리기 기록을 잃는다
   }, []);
 
-  useEffect(syncValue, [value, readOnly]);
+  useEffect(updateEditorText, [value, readOnly]);
 
   useEffect(() => {
     viewRef.current?.dispatch({
@@ -201,7 +201,7 @@ export function useCodeEditor({
     return () => window.clearTimeout(timer);
   }, [isLeaving]);
 
-  function announceLeaving(event: KeyboardEvent<HTMLDivElement>) {
+  function checkLeaveKey(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape") {
       const isInText =
         event.target instanceof Element && event.target.closest(".cm-content") !== null;
@@ -220,7 +220,7 @@ export function useCodeEditor({
     cursor,
     languageLabel: language !== null && isColored ? LANGUAGE_LABEL[language] : "일반 글",
     isLeaving,
-    announceLeaving,
+    checkLeaveKey,
     stopLeaving: () => setIsLeaving(false),
   };
 }

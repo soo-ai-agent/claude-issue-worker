@@ -4,7 +4,7 @@ import { BRAIN_FOLDER } from "@/config/engine";
 import { GraphCanvas } from "@/features/brain/components/graph-canvas";
 import { findHubId, findLinkedIds } from "@/features/brain/utils/graph";
 import { getLabelY, getNodeRadius, pickLabelledIds } from "@/features/brain/utils/graph-labels";
-import { fitToView, layoutGraph } from "@/features/brain/utils/graph-layout";
+import { fitToView, makeGraphLayout } from "@/features/brain/utils/graph-layout";
 import styles from "./brain-graph.module.css";
 import type { BrainGraph, GraphNode } from "@/features/brain/types";
 import type { GraphEdge, Point } from "@/types/shared";
@@ -23,7 +23,7 @@ export function BrainGraphView({
   const [activeId, setActiveId] = useState<string>();
   const points = useMemo(() => {
     const ids = graph.nodes.map((node) => node.id);
-    return fitToView(layoutGraph(ids, graph.edges));
+    return fitToView(makeGraphLayout(ids, graph.edges));
   }, [graph]);
 
   const hubId = findHubId(graph.nodes);

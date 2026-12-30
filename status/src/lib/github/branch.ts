@@ -6,7 +6,7 @@ interface Comparison {
   commits: Commit[];
 }
 
-export async function fetchBranchCommits(baseBranch: string, branch: string): Promise<Commit[]> {
+export async function getBranchCommits(baseBranch: string, branch: string): Promise<Commit[]> {
   const comparePath = `/compare/${encodeURIComponent(baseBranch)}...${encodeURIComponent(branch)}`;
   const comparison = await getOrNull(api.get<Comparison>(comparePath), [404]);
   return comparison === null ? [] : comparison.commits;

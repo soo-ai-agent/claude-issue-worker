@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
 import { BRAIN_FOLDER } from "@/config/engine";
-import { fetchBrainFolder } from "@/features/brain/api/brain";
+import { getBrainFolder } from "@/features/brain/api/brain";
 import { BrainGraphView } from "@/features/brain/components/brain-graph";
 import { NoteView } from "@/features/brain/components/note-view";
 import { buildGraph } from "@/features/brain/utils/graph";
@@ -20,7 +20,7 @@ import styles from "@/features/brain/components/brain-vault.module.css";
 import type { BrainFolder } from "@/features/brain/types";
 
 export function BrainRoute() {
-  const folderQuery = useQuery({ queryKey: ["brain-vault"], queryFn: fetchBrainFolder });
+  const folderQuery = useQuery({ queryKey: ["brain-vault"], queryFn: getBrainFolder });
   if (folderQuery.isPending) {
     return <QueryLoading />;
   }

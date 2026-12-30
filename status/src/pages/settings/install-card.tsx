@@ -42,7 +42,7 @@ export function InstallCard() {
     restart.mutate(undefined, { onSettled: closeConfirm });
   }
 
-  function recheck() {
+  function checkAgain() {
     void installQuery.refetch();
     void settingsQuery.refetch();
   }
@@ -116,7 +116,7 @@ export function InstallCard() {
         />
       </ul>
       <div className={styles.row}>
-        <Button onClick={recheck}>다시 점검</Button>
+        <Button onClick={checkAgain}>다시 점검</Button>
         <Button
           data-variant={dispatchState === WorkflowState.OFF ? "primary" : undefined}
           disabled={restart.isPending || dispatchState === WorkflowState.MISSING}

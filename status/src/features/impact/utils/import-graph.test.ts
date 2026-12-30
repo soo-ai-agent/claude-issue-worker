@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { parseImportGraph, readImportGraph } from "@/features/impact/utils/import-graph";
-import { layoutRings, moveAnglesApart } from "@/features/impact/utils/ring-layout";
+import { makeRingLayout, moveAnglesApart } from "@/features/impact/utils/ring-layout";
 import { makeSpread } from "@/features/impact/utils/spread";
 import { ImpactCoverage, type ImportGraph, type RingDot } from "@/features/impact/types";
 
@@ -166,11 +166,11 @@ describe("makeSpread", () => {
   });
 });
 
-describe("layoutRings", () => {
+describe("makeRingLayout", () => {
   const distance = (dot: RingDot): number => Math.round(Math.hypot(dot.x, dot.y));
 
   it("출발 파일을 가운데, 단계마다 바깥 원에 놓고 거쳐 온 파일과 선으로 잇는다", () => {
-    const layout = layoutRings(makeSpread(graph(), ["a.ts"]), 100);
+    const layout = makeRingLayout(makeSpread(graph(), ["a.ts"]), 100);
     expect(layout.dots.map((dot) => [dot.path, dot.hop, distance(dot)])).toEqual([
       ["a.ts", 0, 0],
       ["b.ts", 1, 70],
@@ -190,16 +190,16 @@ describe("layoutRings", () => {
   });
 
   it("출발 파일이 여럿이면 가운데 작은 원에 둘러 놓는다", () => {
-    const layout = layoutRings(makeSpread(graph(), ["a.ts", "style.css"]), 100);
+    const layout = makeRingLayout(makeSpread(graph(), ["a.ts", "style.css"]), 100);
     expect(layout.dots.filter((dot) => dot.hop === 0).map(distance)).toEqual([48, 48]);
   });
 
   it("한도를 넘는 점은 가까운 단계부터 그리고 남은 수를 센다", () => {
-    const layout = layoutRings(makeSpread(graph(), ["a.ts"]), 2);
+    const layout = makeRingLayout(makeSpread(graph(), ["a.ts"]), 2);
     expect(layout.dots.map((dot) => dot.path)).toEqual(["a.ts", "b.ts", "c.ts"]);
     expect([layout.omittedCount, layout.rings.length, layout.lines.length]).toEqual([1, 1, 2]);
     expect(layout.firstOmittedHop).toEqual({ hop: 2, isPartial: false });
-    expect(layoutRings(makeSpread(graph(), ["a.ts"]), 1).firstOmittedHop).toEqual({
+    expect(makeRingLayout(makeSpread(graph(), ["a.ts"]), 1).firstOmittedHop).toEqual({
       hop: 1,
       isPartial: true,
     });
@@ -222,7 +222,7 @@ describe("layoutRings", () => {
       importers: names.map((name): number[] => importersByName[name] ?? []),
       tests: [],
     });
-    const layout = layoutRings(makeSpread(fan, ["a.ts"]), 100);
+    const layout = makeRingLayout(makeSpread(fan, ["a.ts"]), 100);
     const angle = (path: string): number => {
       const dot = layout.dots.find((item) => item.path === path) as RingDot;
       return Math.atan2(dot.y, dot.x);
@@ -264,7 +264,7 @@ describe("moveAnglesApart", () => {
     });
     const spread = makeSpread(wide, ["f0000.ts"]);
     expect(spread.total).toBe(size - 1);
-    const layout = layoutRings(spread, 200);
+    const layout = makeRingLayout(spread, 200);
     expect([layout.dots.length, layout.omittedCount]).toEqual([201, size - 1 - 200]);
     const [first, second] = layout.dots.slice(1);
     expect(Math.hypot(first.x - second.x, first.y - second.y)).toBeGreaterThanOrEqual(15.9);

@@ -4,7 +4,7 @@ import { removeRepeatedCommits } from "@/features/eval/utils/history";
 import { getResultPath, getSourceParam } from "@/features/eval/utils/source";
 import { api } from "@/lib/api-client";
 import { ApiError } from "@/lib/api-error";
-import { fetchFolder, getContentsPath } from "@/lib/github/contents";
+import { getFolderEntries, getContentsPath } from "@/lib/github/contents";
 import type { EvalCase, EvalPoint, EvalSource, EvalSummary } from "@/features/eval/types";
 import type { Repository } from "@/types/github";
 
@@ -15,17 +15,17 @@ const PULL_FILE = /^(\d+)\.json$/;
 
 export async function runEval(workflow: string) {
   const repository = await api.get<Repository>("");
-  await api.trigger(`/actions/workflows/${encodeURIComponent(workflow)}/dispatches`, {
+  await api.postOnly(`/actions/workflows/${encodeURIComponent(workflow)}/dispatches`, {
     ref: repository.default_branch,
   });
 }
 
 export function evalSkillsOptions() {
-  return queryOptions({ queryKey: ["eval-skills"], queryFn: fetchEvalSkills });
+  return queryOptions({ queryKey: ["eval-skills"], queryFn: getEvalSkills });
 }
 
-async function fetchEvalSkills(): Promise<string[]> {
-  const entries = await fetchFolder("results", EVAL_BRANCH);
+async function getEvalSkills(): Promise<string[]> {
+  const entries = await getFolderEntries("results", EVAL_BRANCH);
   const folders = entries.filter((entry) => entry.type === "dir");
   return folders.map((folder) => folder.name);
 }
@@ -33,12 +33,12 @@ async function fetchEvalSkills(): Promise<string[]> {
 export function evalHistoryOptions(skill: string) {
   return queryOptions({
     queryKey: ["eval-history", skill],
-    queryFn: () => fetchEvalHistory(skill),
+    queryFn: () => getEvalHistory(skill),
   });
 }
 
-async function fetchEvalHistory(skill: string): Promise<EvalPoint[]> {
-  const text = await fetchEvalFile(`results/${skill}/history.json`);
+async function getEvalHistory(skill: string): Promise<EvalPoint[]> {
+  const text = await getEvalFile(`results/${skill}/history.json`);
   if (text === null) {
     return [];
   }
@@ -49,12 +49,12 @@ async function fetchEvalHistory(skill: string): Promise<EvalPoint[]> {
 export function evalPullsOptions(skill: string) {
   return queryOptions({
     queryKey: ["eval-pulls", skill],
-    queryFn: () => fetchEvalPulls(skill),
+    queryFn: () => getEvalPulls(skill),
   });
 }
 
-async function fetchEvalPulls(skill: string): Promise<number[]> {
-  const entries = await fetchFolder(`results/${skill}/pr`, EVAL_BRANCH);
+async function getEvalPulls(skill: string): Promise<number[]> {
+  const entries = await getFolderEntries(`results/${skill}/pr`, EVAL_BRANCH);
   const pullNumbers: number[] = [];
   for (const entry of entries) {
     const match = PULL_FILE.exec(entry.name);
@@ -68,22 +68,22 @@ async function fetchEvalPulls(skill: string): Promise<number[]> {
 export function evalResultOptions(skill: string, source: EvalSource | null) {
   return queryOptions({
     queryKey: source === null ? ["eval-none"] : ["eval-result", skill, getSourceParam(source)],
-    queryFn: source === null ? skipToken : () => fetchEvalResult(skill, source),
+    queryFn: source === null ? skipToken : () => getEvalResult(skill, source),
   });
 }
 
-async function fetchEvalResult(skill: string, source: EvalSource): Promise<EvalSummary | null> {
-  const text = await fetchEvalFile(getResultPath(skill, source));
+async function getEvalResult(skill: string, source: EvalSource): Promise<EvalSummary | null> {
+  const text = await getEvalFile(getResultPath(skill, source));
   return text === null ? null : makeEvalSummary(JSON.parse(text));
 }
 
-export async function fetchEvalFailures(skill: string): Promise<string> {
-  const text = await fetchEvalFile(`results/${skill}/failures.md`);
+export async function getEvalFailures(skill: string): Promise<string> {
+  const text = await getEvalFile(`results/${skill}/failures.md`);
   return text ?? "";
 }
 
 // 1MB 를 넘는 파일은 JSON 응답의 content 가 비어 있어 원문(raw)으로 받는다
-async function fetchEvalFile(path: string): Promise<string | null> {
+async function getEvalFile(path: string): Promise<string | null> {
   try {
     return await api.getText(getContentsPath(path, EVAL_BRANCH), "application/vnd.github.raw");
   } catch (error) {

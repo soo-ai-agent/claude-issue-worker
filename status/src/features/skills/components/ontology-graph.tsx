@@ -10,7 +10,7 @@ import {
   type OntologyTermRow,
 } from "@/features/skills/utils/ontology-drawing";
 import { buildOntologyGraph, EdgeKind } from "@/features/skills/utils/ontology-graph";
-import { layoutOntology } from "@/features/skills/utils/ontology-layout";
+import { makeOntologyLayout } from "@/features/skills/utils/ontology-layout";
 import styles from "./ontology-graph.module.css";
 import type { Recommendation, SkillNode, Vocabulary } from "@/features/skills/types";
 
@@ -32,7 +32,7 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
   const drawing = useMemo(() => {
     const recommended = recommendation.skills;
     const graph = buildOntologyGraph(vocabulary, skills, projectTermIds, recommended, termsOnly);
-    return makeOntologyDrawing(graph, layoutOntology(graph));
+    return makeOntologyDrawing(graph, makeOntologyLayout(graph));
   }, [vocabulary, skills, projectTermIds, recommendation, termsOnly]);
 
   const nodeCount = termsOnly ? vocabulary.terms.length : vocabulary.terms.length + skills.length;

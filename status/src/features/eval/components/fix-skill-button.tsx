@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { getIssuePath } from "@/config/paths";
-import { fetchEvalFailures } from "@/features/eval/api/eval";
+import { getEvalFailures } from "@/features/eval/api/eval";
 import { makeFixIssue } from "@/features/eval/utils/eval";
 import { ApiError } from "@/lib/api-error";
 import { createIssue } from "@/lib/github/issue";
@@ -56,7 +56,7 @@ export function FixSkillButton({ skill }: { skill: string }) {
 }
 
 async function createFixIssue(skill: string): Promise<Issue> {
-  const failureLog = await fetchEvalFailures(skill);
+  const failureLog = await getEvalFailures(skill);
   if (failureLog === "") {
     throw new Error(`results/${skill}/failures.md 가 없어요`);
   }

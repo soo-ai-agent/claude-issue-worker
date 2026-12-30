@@ -7,7 +7,7 @@ import { REPOSITORY } from "@/config/dashboard";
 import { TOKEN_PATH } from "@/config/paths";
 import { repoCandidatesOptions, repoSearchOptions } from "@/features/skills/api/skill-sources";
 import { RepoList } from "@/features/skills/components/repo-list";
-import { checkSkillsRepository } from "@/features/skills/utils/shared-skills";
+import { getRepositoryProblem } from "@/features/skills/utils/shared-skills";
 import {
   cleanSearchTerm,
   filterCandidates,
@@ -131,7 +131,7 @@ function AddressForm({ isListFailed, isOpen, onPick }: AddressFormProps) {
   function pickAddress(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const repo = readRepoName(address);
-    const repoProblem = repo === "" ? "저장소 주소를 적어 주세요." : checkSkillsRepository(repo);
+    const repoProblem = repo === "" ? "저장소 주소를 적어 주세요." : getRepositoryProblem(repo);
     if (repoProblem === null) {
       setProblem(null);
       onPick(repo);

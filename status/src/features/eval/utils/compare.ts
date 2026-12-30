@@ -42,10 +42,10 @@ export function getGrade(score: number): Grade {
 
 export function getAverage(values: (number | null)[]): number | null {
   const numbers = values.filter((value) => value !== null);
-  return numbers.length === 0 ? null : addAll(numbers) / numbers.length;
+  return numbers.length === 0 ? null : sumNumbers(numbers) / numbers.length;
 }
 
-function addAll(values: number[]): number {
+function sumNumbers(values: number[]): number {
   return values.reduce((sum, value) => sum + value, 0);
 }
 
@@ -225,7 +225,7 @@ export function makeJudgeRateRows(now: EvalSummary, before: EvalSummary | null):
 
 function getJudgeRate(summary: EvalSummary | null, criterion: string): number | null {
   const graders = getAllGraders(summary).filter((grader) => grader.criterion === criterion);
-  const judged = addAll(graders.map((grader) => grader.judged));
-  const unanimous = addAll(graders.map((grader) => grader.unanimous));
+  const judged = sumNumbers(graders.map((grader) => grader.judged));
+  const unanimous = sumNumbers(graders.map((grader) => grader.unanimous));
   return judged === 0 ? null : unanimous / judged;
 }

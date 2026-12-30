@@ -72,7 +72,7 @@ export function SelectableCode({
     numberButtonsRef.current.get(startIndex)?.focus();
   }
 
-  function makeGrowHandler(newRange: LineRange, pressedButton: FormFocus) {
+  function makeRangeChange(newRange: LineRange, pressedButton: FormFocus) {
     if (!hasRange(rows, newRange)) {
       return null;
     }
@@ -130,8 +130,8 @@ export function SelectableCode({
                 text={requestText}
                 onTextChange={setRequestText}
                 focus={formFocus}
-                onGrowUp={makeGrowHandler({ ...foundRange, start: foundRange.start - 1 }, "up")}
-                onGrowDown={makeGrowHandler({ ...foundRange, end: foundRange.end + 1 }, "down")}
+                onGrowUp={makeRangeChange({ ...foundRange, start: foundRange.start - 1 }, "up")}
+                onGrowDown={makeRangeChange({ ...foundRange, end: foundRange.end + 1 }, "down")}
                 onClose={closeForm}
               />
             )}

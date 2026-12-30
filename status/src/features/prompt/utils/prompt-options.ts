@@ -62,7 +62,7 @@ export function findCalledSkills(text: string, skillNames: string[] | null): str
     : uniqueNames.filter((name) => skillNames.includes(name));
 }
 
-export function describeOptions(options: PromptOptions): string {
+export function makeOptionsText(options: PromptOptions): string {
   const parts = options.skills.map((skill) => `/${skill}`);
   const effort = CLAUDE_EFFORTS.find((item) => item.value === options.effort);
   if (effort !== undefined) {

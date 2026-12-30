@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { fetchCapture, testQueryKeys } from "@/lib/github/tests";
+import { getCapture, testQueryKeys } from "@/lib/github/tests";
 
 export interface ImageSize {
   width: number;
@@ -35,7 +35,7 @@ const FILE_TYPES: Record<string, string> = {
 };
 
 async function readCapture(pr: number, name: string): Promise<LoadedCapture> {
-  const file = await fetchCapture(pr, name);
+  const file = await getCapture(pr, name);
   const extension = name.split(".").at(-1) ?? "";
   const type = FILE_TYPES[extension.toLowerCase()];
   const blob = type === undefined ? file : new Blob([file], { type });

@@ -86,7 +86,7 @@ function RoleSection({ role, skills, selected, onChange }: RoleSectionProps) {
     onChange(selectedNames.filter((selectedName) => selectedName !== name));
   }
 
-  function toggleSkill(name: string, isOn: boolean) {
+  function changeSkill(name: string, isOn: boolean) {
     if (isOn) {
       onChange([...selectedNames, name]);
     } else {
@@ -134,7 +134,7 @@ function RoleSection({ role, skills, selected, onChange }: RoleSectionProps) {
           role={role}
           skills={skills}
           selectedNames={selectedNames}
-          onToggle={toggleSkill}
+          onToggle={changeSkill}
         />
       </div>
     </Section>

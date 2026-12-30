@@ -6,11 +6,11 @@ import { api } from "@/lib/api-client";
 import {
   RAW_MEDIA_TYPE,
   getContentsPath,
-  fetchFolder,
-  fetchRawText,
-  fetchTextFile,
+  getFolderEntries,
+  getRawText,
+  getTextFile,
 } from "@/lib/github/contents";
-import { fetchComments } from "@/lib/github/issue";
+import { getComments } from "@/lib/github/issue";
 import { isTestComment } from "@/utils/comment-kind";
 import { findManifestPath } from "@/utils/manifest-path";
 import { readBase64Text } from "@/utils/base64";
@@ -48,7 +48,7 @@ export const testQueryKeys = {
   catalogSteps: (pr: number) => ["test-catalog-steps", pr] as const,
 };
 
-export async function fetchRepoSurvey(): Promise<RepoSurvey | null> {
+export async function getRepoSurvey(): Promise<RepoSurvey | null> {
   const found = await getOrNull(api.get<CodeTree>("/git/trees/HEAD?recursive=1"), [404, 409]);
   if (found === null || found.truncated) {
     return null;
@@ -59,11 +59,11 @@ export async function fetchRepoSurvey(): Promise<RepoSurvey | null> {
   if (manifestPath === null) {
     return { paths, manifest: null };
   }
-  const manifest = await fetchTextFile(manifestPath, null);
+  const manifest = await getTextFile(manifestPath, null);
   return { paths, manifest: manifest === null ? null : manifest.text };
 }
 
-async function fetchTestRuns(): Promise<WorkflowRun[] | null> {
+async function getTestRuns(): Promise<WorkflowRun[] | null> {
   const list = await getOrNull(
     api.get<WorkflowRunList>(`${TEST_WORKFLOW_PATH}/runs?per_page=${RUN_COUNT}`),
     [404],
@@ -71,8 +71,8 @@ async function fetchTestRuns(): Promise<WorkflowRun[] | null> {
   return list === null ? null : list.workflow_runs;
 }
 
-async function fetchTestComments(prs: number[]): Promise<Map<number, Comment[]>> {
-  const lists = await Promise.all(prs.map((pr) => fetchComments(pr)));
+async function getTestComments(prs: number[]): Promise<Map<number, Comment[]>> {
+  const lists = await Promise.all(prs.map((pr) => getComments(pr)));
   const commentsByPr = new Map<number, Comment[]>();
   prs.forEach((pr, index) => {
     commentsByPr.set(pr, lists[index].filter(isTestComment));
@@ -84,18 +84,18 @@ function getResultPath(pr: number, name: string): string {
   return `${RESULT_FOLDER}/pr-${pr}/${name}`;
 }
 
-async function fetchTestResult(pr: number): Promise<TestResult | null> {
-  const file = await fetchTextFile(getResultPath(pr, "result.json"), RESULT_BRANCH);
+async function getTestResult(pr: number): Promise<TestResult | null> {
+  const file = await getTextFile(getResultPath(pr, "result.json"), RESULT_BRANCH);
   return file === null ? null : JSON.parse(file.text);
 }
 
-export async function fetchTestFile(pr: number, name: string): Promise<string | null> {
-  const file = await fetchTextFile(getResultPath(pr, name), RESULT_BRANCH);
+export async function getTestFile(pr: number, name: string): Promise<string | null> {
+  const file = await getTextFile(getResultPath(pr, name), RESULT_BRANCH);
   return file === null ? null : file.text;
 }
 
-export function fetchTestGraph(pr: number): Promise<string | null> {
-  return getOrNull(fetchRawText(getResultPath(pr, "graph.json"), RESULT_BRANCH), [404]);
+export function getTestGraph(pr: number): Promise<string | null> {
+  return getOrNull(getRawText(getResultPath(pr, "graph.json"), RESULT_BRANCH), [404]);
 }
 
 export function findLatestPr(names: string[]): number | null {
@@ -114,14 +114,14 @@ export function findLatestPr(names: string[]): number | null {
 }
 
 // ponytail: 결과가 가장 늦게 올라온 PR 이 아니라 번호가 가장 큰 PR 을 고른다
-export async function fetchLatestTestedPr(): Promise<number | null> {
-  const entries = await fetchFolder(RESULT_FOLDER, RESULT_BRANCH);
+export async function getLatestTestedPr(): Promise<number | null> {
+  const entries = await getFolderEntries(RESULT_FOLDER, RESULT_BRANCH);
   return findLatestPr(entries.map((entry) => entry.name));
 }
 
 type FileResult = PromiseSettledResult<FileContent>;
 
-async function fetchFileResults(paths: string[]): Promise<FileResult[]> {
+async function getFileResults(paths: string[]): Promise<FileResult[]> {
   const results: FileResult[] = [];
   for (let start = 0; start < paths.length; start += SOURCES_AT_ONCE) {
     const somePaths = paths.slice(start, start + SOURCES_AT_ONCE);
@@ -144,8 +144,8 @@ function readResultText(result: FileResult): string | null {
   return isTooBig ? null : readBase64Text(result.value.content);
 }
 
-async function fetchTestSources(paths: string[]): Promise<[string, string | null][]> {
-  const results = await fetchFileResults(paths);
+async function getTestSources(paths: string[]): Promise<[string, string | null][]> {
+  const results = await getFileResults(paths);
   const texts = results.map(readResultText);
   const lastFailure = results.findLast(isFailure);
   if (lastFailure !== undefined && texts.every((text) => text === null)) {
@@ -154,7 +154,7 @@ async function fetchTestSources(paths: string[]): Promise<[string, string | null
   return paths.map((path, index) => [path, texts[index]]);
 }
 
-export function fetchCapture(pr: number, name: string): Promise<Blob> {
+export function getCapture(pr: number, name: string): Promise<Blob> {
   return api.getBlob(
     getContentsPath(getResultPath(pr, `captures/${name}`), RESULT_BRANCH),
     RAW_MEDIA_TYPE,
@@ -163,7 +163,7 @@ export function fetchCapture(pr: number, name: string): Promise<Blob> {
 
 export async function startTest(pr: number) {
   const repository = await api.get<Repository>("");
-  await api.trigger(`${TEST_WORKFLOW_PATH}/dispatches`, {
+  await api.postOnly(`${TEST_WORKFLOW_PATH}/dispatches`, {
     ref: repository.default_branch,
     inputs: { pr_number: String(pr) },
   });
@@ -172,7 +172,7 @@ export async function startTest(pr: number) {
 export function testRunsOptions() {
   return queryOptions({
     queryKey: testQueryKeys.runs,
-    queryFn: fetchTestRuns,
+    queryFn: getTestRuns,
     refetchInterval: (query) => {
       const runs = query.state.data ?? [];
       const isRunning = runs.some((run) => run.status !== "completed");
@@ -184,7 +184,7 @@ export function testRunsOptions() {
 export function testCommentsOptions(prs: number[]) {
   return queryOptions({
     queryKey: testQueryKeys.comments(prs),
-    queryFn: () => fetchTestComments(prs),
+    queryFn: () => getTestComments(prs),
     refetchInterval: RELOAD_INTERVAL_MS,
     placeholderData: (previous) => previous,
   });
@@ -193,7 +193,7 @@ export function testCommentsOptions(prs: number[]) {
 export function testResultOptions(pr: number | null) {
   return queryOptions({
     queryKey: testQueryKeys.result(pr ?? 0),
-    queryFn: () => fetchTestResult(pr ?? 0),
+    queryFn: () => getTestResult(pr ?? 0),
     enabled: pr !== null,
     refetchInterval: RELOAD_INTERVAL_MS,
   });
@@ -202,7 +202,7 @@ export function testResultOptions(pr: number | null) {
 export function testFileOptions(pr: number | null, uploadedAt: string, name: string) {
   return queryOptions({
     queryKey: testQueryKeys.file(pr ?? 0, uploadedAt, name),
-    queryFn: () => fetchTestFile(pr ?? 0, name),
+    queryFn: () => getTestFile(pr ?? 0, name),
     enabled: pr !== null,
     staleTime: Infinity,
   });
@@ -211,7 +211,7 @@ export function testFileOptions(pr: number | null, uploadedAt: string, name: str
 export function repoSurveyOptions() {
   return queryOptions({
     queryKey: testQueryKeys.survey,
-    queryFn: fetchRepoSurvey,
+    queryFn: getRepoSurvey,
     staleTime: STALE_MS.repoSurvey,
   });
 }
@@ -219,7 +219,7 @@ export function repoSurveyOptions() {
 export function testSourcesOptions(paths: string[]) {
   return queryOptions({
     queryKey: testQueryKeys.catalogFiles(paths),
-    queryFn: () => fetchTestSources(paths),
+    queryFn: () => getTestSources(paths),
     enabled: paths.length > 0,
     staleTime: STALE_MS.testCatalog,
     refetchOnWindowFocus: false,
@@ -230,7 +230,7 @@ export function testSourcesOptions(paths: string[]) {
 export function testReportOptions(pr: number, isEnabled: boolean) {
   return queryOptions({
     queryKey: testQueryKeys.catalogSteps(pr),
-    queryFn: () => fetchTestFile(pr, "report.md"),
+    queryFn: () => getTestFile(pr, "report.md"),
     enabled: isEnabled,
     staleTime: STALE_MS.testCatalog,
     refetchOnWindowFocus: false,

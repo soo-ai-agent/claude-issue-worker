@@ -57,7 +57,7 @@ export function CodeEditor({ canAsk, onAsk, children, ...input }: CodeEditorProp
       <div
         ref={editor.frameRef}
         className={styles.frame}
-        onKeyDown={editor.announceLeaving}
+        onKeyDown={editor.checkLeaveKey}
         onBlur={editor.stopLeaving}
       />
       <p className={styles.status}>

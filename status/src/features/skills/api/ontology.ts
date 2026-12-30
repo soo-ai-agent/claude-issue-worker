@@ -1,8 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { fetchTextFile } from "@/lib/github/contents";
-import { fetchRepository } from "@/lib/github/repository";
-import { fetchSkillText, fetchTreeFiles } from "@/features/skills/api/shared-skills";
+import { getTextFile } from "@/lib/github/contents";
+import { getRepository } from "@/lib/github/repository";
+import { getSkillFile, getTreeFiles } from "@/features/skills/api/shared-skills";
 import { getFileName } from "@/features/skills/utils/ontology";
 import type { OntologyInputs, ProjectSignals } from "@/features/skills/types";
 
@@ -19,28 +19,28 @@ const FILE_LIMIT = 10;
 export function ontologyInputsOptions(repo: string, ref: string) {
   return queryOptions({
     queryKey: ["shared-skills", repo, "ontology", ref],
-    queryFn: () => fetchOntologyInputs(repo, ref),
+    queryFn: () => getOntologyInputs(repo, ref),
     enabled: repo !== "" && ref !== "",
   });
 }
 
-async function fetchOntologyInputs(repo: string, ref: string): Promise<OntologyInputs> {
+async function getOntologyInputs(repo: string, ref: string): Promise<OntologyInputs> {
   const [vocabularyFile, signals] = await Promise.all([
-    fetchSkillText(repo, ref, "vocabulary.yml"),
-    fetchProjectSignals(),
+    getSkillFile(repo, ref, "vocabulary.yml"),
+    getProjectSignals(),
   ]);
   return { vocabularyText: vocabularyFile === null ? null : vocabularyFile.text, signals };
 }
 
-async function fetchProjectSignals(): Promise<ProjectSignals> {
-  const repository = await fetchRepository();
+async function getProjectSignals(): Promise<ProjectSignals> {
+  const repository = await getRepository();
   const branch = repository.default_branch;
   // ponytail: 트리가 아주 크면 GitHub 이 잘라서(truncated) 주므로 잘린 파일은 보지 못한다
-  const files = await fetchTreeFiles("", branch);
+  const files = await getTreeFiles("", branch);
   const paths = files.map((file) => file.path);
   const [manifestTexts, buildTexts] = await Promise.all([
-    fetchFileTexts(pickShallowFiles(paths, ["package.json"]), branch),
-    fetchFileTexts(pickShallowFiles(paths, BUILD_FILES), branch),
+    getFileTexts(pickShallowFiles(paths, ["package.json"]), branch),
+    getFileTexts(pickShallowFiles(paths, BUILD_FILES), branch),
   ]);
   const dependencies = manifestTexts.flatMap(readDependencyNames);
   return {
@@ -67,10 +67,10 @@ function compareDepth(left: string, right: string): number {
   return left.localeCompare(right);
 }
 
-function fetchFileTexts(paths: string[], branch: string): Promise<string[]> {
+function getFileTexts(paths: string[], branch: string): Promise<string[]> {
   return Promise.all(
     paths.map(async (path) => {
-      const file = await fetchTextFile(path, branch);
+      const file = await getTextFile(path, branch);
       return file === null ? "" : file.text;
     }),
   );

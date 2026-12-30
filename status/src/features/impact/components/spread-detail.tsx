@@ -2,7 +2,7 @@ import { HopTable } from "@/features/impact/components/hop-table";
 import { PathItem } from "@/features/impact/components/path-item";
 import { Rings } from "@/features/impact/components/rings";
 import type { ImpactHop, Spread, SpreadFile } from "@/features/impact/types";
-import { layoutRings } from "@/features/impact/utils/ring-layout";
+import { makeRingLayout } from "@/features/impact/utils/ring-layout";
 import styles from "./file-impact.module.css";
 import sectionStyles from "./impact-section.module.css";
 
@@ -25,7 +25,7 @@ export function SpreadDetail({
   knownPaths,
   getHref,
 }: SpreadDetailProps) {
-  const layout = layoutRings(spread, MAX_DOTS);
+  const layout = makeRingLayout(spread, MAX_DOTS);
   const { firstOmittedHop } = layout;
   const oldTableNote = isOldTable ? " 지금 코드와 다를 수 있어요." : "";
   return (

@@ -10,7 +10,7 @@ import { HopTable } from "@/features/impact/components/hop-table";
 import { type Impact, ImpactCoverage, type ImpactGroup } from "@/features/impact/types";
 import { COVERAGE_BADGE } from "@/features/impact/utils/coverage-badge";
 import { groupByHop, parseImpact } from "@/features/impact/utils/impact";
-import { fetchTestFile, testQueryKeys } from "@/lib/github/tests";
+import { getTestFile, testQueryKeys } from "@/lib/github/tests";
 import styles from "./impact-section.module.css";
 
 const OPEN_FILE_LIMIT = 30;
@@ -24,7 +24,7 @@ interface ImpactSectionProps {
 export function ImpactSection({ pr, headSha, isOpen }: ImpactSectionProps) {
   const impactQuery = useQuery({
     queryKey: testQueryKeys.impact(pr),
-    queryFn: () => fetchImpact(pr),
+    queryFn: () => getImpact(pr),
     refetchInterval: isOpen ? RELOAD_INTERVAL_MS : false,
   });
   const impact = impactQuery.data;
@@ -55,8 +55,8 @@ export function ImpactSection({ pr, headSha, isOpen }: ImpactSectionProps) {
   );
 }
 
-async function fetchImpact(pr: number) {
-  const text = await fetchTestFile(pr, "impact.json");
+async function getImpact(pr: number) {
+  const text = await getTestFile(pr, "impact.json");
   return text === null ? null : parseImpact(text);
 }
 

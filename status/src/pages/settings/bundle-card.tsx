@@ -11,8 +11,8 @@ import { checkBundle } from "@/features/settings/utils/bundle-check";
 import { settingsFileOptions } from "@/lib/github/settings";
 import {
   type Bundle,
-  exportBundle,
-  importBundle,
+  getBundle,
+  saveBundle,
   installCheckOptions,
   mcpServersOptions,
 } from "@/lib/github/setup";
@@ -24,8 +24,8 @@ export function BundleCard() {
   const [pickedBundle, setPickedBundle] = useState<Bundle>();
   const [readProblem, setReadProblem] = useState<string | null>(null);
 
-  const exporting = useMutation({ mutationFn: exportBundle });
-  const importing = useMutation({ mutationFn: importBundle, onSettled: reloadImported });
+  const exporting = useMutation({ mutationFn: getBundle });
+  const importing = useMutation({ mutationFn: saveBundle, onSettled: reloadImported });
 
   async function reloadImported() {
     await queryClient.invalidateQueries({ queryKey: settingsFileOptions().queryKey });

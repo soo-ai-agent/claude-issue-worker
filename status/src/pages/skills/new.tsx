@@ -11,7 +11,7 @@ import skillStyles from "@/features/skills/components/shared-skills.module.css";
 import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
 import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import {
-  checkNewSkillName,
+  getNewNameProblem,
   makePurposeTemplate,
   makeSkillTemplate,
 } from "@/features/skills/utils/shared-skills";
@@ -51,7 +51,7 @@ export function NewSkillRoute() {
   function openPull(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const usedNames = skills.map((skill) => skill.name);
-    const problem = checkNewSkillName(name, usedNames);
+    const problem = getNewNameProblem(name, usedNames);
     setNameProblem(problem);
     if (problem !== null) {
       return;

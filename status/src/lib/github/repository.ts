@@ -7,10 +7,10 @@ const repositoryQueryKeys = {
   repository: ["repository"] as const,
 };
 
-export function fetchRepository(): Promise<Repository> {
+export function getRepository(): Promise<Repository> {
   return api.get<Repository>("");
 }
 
 export function repositoryOptions() {
-  return queryOptions({ queryKey: repositoryQueryKeys.repository, queryFn: fetchRepository });
+  return queryOptions({ queryKey: repositoryQueryKeys.repository, queryFn: getRepository });
 }

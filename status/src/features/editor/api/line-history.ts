@@ -23,13 +23,13 @@ const SHA = /^[0-9a-f]{40,64}$/;
 export function lineHistoryOptions(ref: string, path: string, isEnabled: boolean) {
   return queryOptions({
     queryKey: ["line-history", ref, path],
-    queryFn: () => fetchLineHistory(ref, path),
+    queryFn: () => getLineHistory(ref, path),
     enabled: isEnabled,
     staleTime: ref === "HEAD" ? 0 : Infinity,
   });
 }
 
-async function fetchLineHistory(ref: string, path: string): Promise<LineHistoryRange[]> {
+async function getLineHistory(ref: string, path: string): Promise<LineHistoryRange[]> {
   const [owner, name] = REPOSITORY.split("/");
   const body = await api.post<unknown>(`${GITHUB_API}/graphql`, {
     query: QUERY,

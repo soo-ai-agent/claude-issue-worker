@@ -20,7 +20,7 @@ export async function saveTokenIfValid(token: string) {
   }
 }
 
-export function requireAuth(): Response | null {
+export function checkToken(): Response | null {
   if (loadToken() === "") {
     return redirect(TOKEN_PATH);
   }

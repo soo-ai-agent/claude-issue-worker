@@ -36,13 +36,13 @@ export function useLogRows(input: LogRowsInput) {
   const queryClient = useQueryClient();
   const boardQuery = useQuery(boardOptions());
 
-  function getReadText(file: LogFile): string {
+  function getLoadedText(file: LogFile): string {
     const options = logTextOptions(getLogFilePath(file, "log"));
     return queryClient.getQueryData(options.queryKey) ?? "";
   }
 
   const findIssueOnBoard = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
-  const issueByPull = makePullIssueMap(files, getReadText);
+  const issueByPull = makePullIssueMap(files, getLoadedText);
 
   function findIssueOfPull(pullNumber: number) {
     return findIssueOnBoard(pullNumber) ?? issueByPull.get(pullNumber) ?? null;
@@ -59,7 +59,7 @@ export function useLogRows(input: LogRowsInput) {
   const logRows = makeLogRows(
     files.filter((file) => isShownRole(file.role)),
     runs,
-    (file) => parseHeader(getReadText(file)),
+    (file) => parseHeader(getLoadedText(file)),
     isAllRoles,
     findIssueOfPull,
   );
@@ -102,7 +102,7 @@ export function useLogRows(input: LogRowsInput) {
     if (!row.isPeriodic || row.target !== null) {
       return [];
     }
-    return readIssueNumbers(row.files.flatMap((file) => parseLog(getReadText(file)).lines));
+    return readIssueNumbers(row.files.flatMap((file) => parseLog(getLoadedText(file)).lines));
   }
 
   function isChecking(row: LogRow) {

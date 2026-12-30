@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { getOrNull } from "@/lib/api-error";
 import { GITHUB_API, api } from "@/lib/api-client";
-import { fetchFolder, fetchTextFile, saveTextFile } from "@/lib/github/contents";
+import { getFolderEntries, getTextFile, saveTextFile } from "@/lib/github/contents";
 import { SETTINGS_FILE_PATH } from "@/lib/github/settings";
 import { REPOSITORY } from "@/config/dashboard";
 import type { ContentEntry, Repository, Workflow } from "@/types/github";
@@ -34,9 +34,9 @@ function hasClaudeToken(secrets: SecretList): boolean {
   return secrets.secrets.some((secret) => secret.name === "CLAUDE_CODE_OAUTH_TOKEN");
 }
 
-async function fetchInstallCheck(): Promise<InstallCheck> {
+async function getInstallCheck(): Promise<InstallCheck> {
   const workflowsRequest = api.get<{ workflows: Workflow[] }>("/actions/workflows?per_page=100");
-  const settingsRequest = fetchTextFile(SETTINGS_FILE_PATH, null);
+  const settingsRequest = getTextFile(SETTINGS_FILE_PATH, null);
   const labelRequest = getOrNull(api.get<unknown>("/labels/claude"), [403, 404]);
   const secretsRequest = getOrNull(
     api.get<SecretList>("/actions/secrets?per_page=100"),
@@ -57,7 +57,7 @@ export interface GitHubTest {
   limit: number;
 }
 
-async function fetchGitHubTest(): Promise<GitHubTest> {
+async function getGitHubTest(): Promise<GitHubTest> {
   const repository = await api.get<Repository>("");
   const { rate } = await api.get<{ rate: { remaining: number; limit: number } }>(
     `${GITHUB_API}/rate_limit`,
@@ -65,8 +65,8 @@ async function fetchGitHubTest(): Promise<GitHubTest> {
   return { repository, remaining: rate.remaining, limit: rate.limit };
 }
 
-async function fetchAgents(): Promise<string[]> {
-  const entries = await fetchFolder(".claude/agents", null);
+async function getAgents(): Promise<string[]> {
+  const entries = await getFolderEntries(".claude/agents", null);
   const files = entries.filter((entry) => entry.type === "file" && entry.name.endsWith(".md"));
   return files.map((file) => file.name.replace(/\.md$/, ""));
 }
@@ -120,8 +120,10 @@ function getSkillRoots(addDirs: string): string[] {
   return roots;
 }
 
-async function fetchSkillFolders(addDirs: string): Promise<ContentEntry[]> {
-  const lists = await Promise.all(getSkillRoots(addDirs).map((root) => fetchFolder(root, null)));
+async function getSkillFolders(addDirs: string): Promise<ContentEntry[]> {
+  const lists = await Promise.all(
+    getSkillRoots(addDirs).map((root) => getFolderEntries(root, null)),
+  );
   const folders: ContentEntry[] = [];
   for (const entry of lists.flat()) {
     const isFound = folders.some((folder) => folder.name === entry.name);
@@ -132,14 +134,14 @@ async function fetchSkillFolders(addDirs: string): Promise<ContentEntry[]> {
   return folders;
 }
 
-async function fetchSkill(folder: ContentEntry): Promise<Skill> {
-  const file = await fetchTextFile(`${folder.path}/SKILL.md`, null);
+async function getSkill(folder: ContentEntry): Promise<Skill> {
+  const file = await getTextFile(`${folder.path}/SKILL.md`, null);
   return { name: folder.name, description: file === null ? "" : getSkillDescription(file.text) };
 }
 
-async function fetchSkills(addDirs: string): Promise<Skill[]> {
-  const folders = await fetchSkillFolders(addDirs);
-  return Promise.all(folders.map(fetchSkill));
+async function getSkills(addDirs: string): Promise<Skill[]> {
+  const folders = await getSkillFolders(addDirs);
+  return Promise.all(folders.map(getSkill));
 }
 
 export interface McpServer {
@@ -151,8 +153,8 @@ export interface McpServer {
 
 export type McpServers = Record<string, McpServer>;
 
-async function fetchMcpServers(): Promise<McpServers> {
-  const file = await fetchTextFile(MCP_PATH, null);
+async function getMcpServers(): Promise<McpServers> {
+  const file = await getTextFile(MCP_PATH, null);
   if (file === null) {
     return {};
   }
@@ -160,7 +162,7 @@ async function fetchMcpServers(): Promise<McpServers> {
 }
 
 export async function saveMcpServers(servers: McpServers) {
-  const file = await fetchTextFile(MCP_PATH, null);
+  const file = await getTextFile(MCP_PATH, null);
   const saved = file === null ? {} : JSON.parse(file.text);
   await saveTextFile({
     path: MCP_PATH,
@@ -176,8 +178,8 @@ export interface Bundle {
   files: Record<string, string | null>;
 }
 
-export async function exportBundle(): Promise<Bundle> {
-  const savedFiles = await Promise.all(BUNDLE_PATHS.map((path) => fetchTextFile(path, null)));
+export async function getBundle(): Promise<Bundle> {
+  const savedFiles = await Promise.all(BUNDLE_PATHS.map((path) => getTextFile(path, null)));
   const files: Bundle["files"] = {};
   BUNDLE_PATHS.forEach((path, index) => {
     files[path] = savedFiles[index]?.text ?? null;
@@ -185,14 +187,14 @@ export async function exportBundle(): Promise<Bundle> {
   return { repository: REPOSITORY, files };
 }
 
-export async function importBundle(bundle: Bundle): Promise<string[]> {
+export async function saveBundle(bundle: Bundle): Promise<string[]> {
   const written: string[] = [];
   for (const path of BUNDLE_PATHS) {
     const text = bundle.files[path];
     if (text === null || text === undefined) {
       continue;
     }
-    const file = await fetchTextFile(path, null);
+    const file = await getTextFile(path, null);
     if (file?.text === text) {
       continue;
     }
@@ -209,29 +211,29 @@ export async function importBundle(bundle: Bundle): Promise<string[]> {
 }
 
 export function installCheckOptions() {
-  return queryOptions({ queryKey: setupQueryKeys.install, queryFn: fetchInstallCheck });
+  return queryOptions({ queryKey: setupQueryKeys.install, queryFn: getInstallCheck });
 }
 
 export function agentsOptions() {
-  return queryOptions({ queryKey: setupQueryKeys.agents, queryFn: fetchAgents });
+  return queryOptions({ queryKey: setupQueryKeys.agents, queryFn: getAgents });
 }
 
 export function localSkillsOptions(addDirs: string | undefined) {
   return queryOptions({
     queryKey: setupQueryKeys.skills(addDirs ?? ""),
-    queryFn: () => fetchSkills(addDirs ?? ""),
+    queryFn: () => getSkills(addDirs ?? ""),
     enabled: addDirs !== undefined,
   });
 }
 
 export function mcpServersOptions() {
-  return queryOptions({ queryKey: setupQueryKeys.mcp, queryFn: fetchMcpServers });
+  return queryOptions({ queryKey: setupQueryKeys.mcp, queryFn: getMcpServers });
 }
 
 export function githubTestOptions() {
   return queryOptions({
     queryKey: setupQueryKeys.githubTest,
-    queryFn: fetchGitHubTest,
+    queryFn: getGitHubTest,
     gcTime: 0,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,

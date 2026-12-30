@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
 import { buildOntologyGraph, EdgeKind } from "./ontology-graph";
-import { layoutOntology, SKILL_RADIUS } from "./ontology-layout";
+import { makeOntologyLayout, SKILL_RADIUS } from "./ontology-layout";
 import type { SkillNode, Term, Vocabulary } from "@/features/skills/types";
 
 function term(id: string, parentIds: string[] = []): Term {
@@ -66,7 +66,9 @@ test("층 배치는 하위 용어를 상위보다 아래에 두고, 같은 층 �
   const skills = Array.from({ length: 12 }, (_, index) =>
     skill("kotlin", `s${index}`, ["kotlin-spring"], true),
   );
-  const { points } = layoutOntology(buildOntologyGraph(vocabulary, skills, new Set(), [], false));
+  const { points } = makeOntologyLayout(
+    buildOntologyGraph(vocabulary, skills, new Set(), [], false),
+  );
   const at = (id: string) => points.get(`term:${id}`)!;
   expect(at("spring").y).toBeGreaterThan(at("backend").y);
   expect(at("kotlin-spring").y).toBeGreaterThan(at("spring").y);
@@ -79,7 +81,7 @@ test("용어 이름은 스킬 고리 바깥 아래에 적고, 고리의 맨 위�
   const skills = Array.from({ length: 5 }, (_, index) =>
     skill("kotlin", `s${index}`, ["spring"], true),
   );
-  const { points, labelY } = layoutOntology(
+  const { points, labelY } = makeOntologyLayout(
     buildOntologyGraph(vocabulary, skills, new Set(), [], false),
   );
   const center = points.get("term:spring")!;
@@ -95,7 +97,9 @@ test("스킬이 많은 고리에서도 스킬 점이 용어끼리 잇는 세로�
     const skills = Array.from({ length: count }, (_, index) =>
       skill("kotlin", `s${index}`, ["spring"], true),
     );
-    const { points } = layoutOntology(buildOntologyGraph(vocabulary, skills, new Set(), [], false));
+    const { points } = makeOntologyLayout(
+      buildOntologyGraph(vocabulary, skills, new Set(), [], false),
+    );
     const center = points.get("term:spring")!;
     const ring = skills.map((item) => points.get(`skill:kotlin/${item.name}`)!);
     expect(Math.min(...ring.map((point) => Math.abs(point.x - center.x)))).toBeGreaterThan(

@@ -2,7 +2,7 @@ export function getFileName(path: string): string {
   return path.slice(path.lastIndexOf("/") + 1);
 }
 
-export function getFolder(path: string): string {
+export function getFolderPath(path: string): string {
   const lastSlash = path.lastIndexOf("/");
   return lastSlash === -1 ? "" : path.slice(0, lastSlash);
 }

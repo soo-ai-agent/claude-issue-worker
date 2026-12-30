@@ -137,7 +137,7 @@ function GroupPicker({ repo, gitRef, selected, onChange }: GroupPickerProps) {
     return null;
   }
 
-  function toggle(group: string, isOn: boolean) {
+  function changeGroup(group: string, isOn: boolean) {
     if (isOn) {
       onChange([...selected, group]);
     } else {
@@ -153,7 +153,7 @@ function GroupPicker({ repo, gitRef, selected, onChange }: GroupPickerProps) {
           <input
             type="checkbox"
             checked={selected.includes(group)}
-            onChange={(event) => toggle(group, event.target.checked)}
+            onChange={(event) => changeGroup(group, event.target.checked)}
           />
           <span className="data">{group}</span>
           {!foundGroups.includes(group) && (

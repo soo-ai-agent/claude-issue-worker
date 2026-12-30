@@ -24,7 +24,7 @@ interface SkillsVersions {
 export function repoCandidatesOptions(owner: string) {
   return queryOptions({
     queryKey: ["skill-sources", "candidates", owner],
-    queryFn: () => fetchRepoCandidates(owner),
+    queryFn: () => getRepoCandidates(owner),
     staleTime: STALE_MS.repoCandidates,
   });
 }
@@ -41,13 +41,13 @@ export function repoSearchOptions(owner: string, term: string, isEnabled: boolea
 export function skillsVersionsOptions(repo: string) {
   return queryOptions({
     queryKey: ["skill-sources", "versions", repo],
-    queryFn: () => fetchSkillsVersions(repo),
+    queryFn: () => getSkillsVersions(repo),
     enabled: repo !== "",
     staleTime: STALE_MS.skillVersions,
   });
 }
 
-async function fetchRepoCandidates(owner: string): Promise<RepoCandidate[]> {
+async function getRepoCandidates(owner: string): Promise<RepoCandidate[]> {
   const listQuery = "sort=pushed&per_page=100";
   const [mine, owners] = await Promise.allSettled([
     api.get<RepositoryRow[]>(`${GITHUB_API}/user/repos?${listQuery}`),
@@ -87,7 +87,7 @@ function makeCandidates(rows: RepositoryRow[]): RepoCandidate[] {
   }));
 }
 
-async function fetchSkillsVersions(repo: string): Promise<SkillsVersions> {
+async function getSkillsVersions(repo: string): Promise<SkillsVersions> {
   const url = makeRepositoryUrl(repo);
   const [branches, tags] = await Promise.all([
     api.get<{ name: string }[]>(`${url}/branches?per_page=100`),

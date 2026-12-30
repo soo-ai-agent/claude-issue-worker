@@ -50,7 +50,7 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
     setIsConfirming(false);
   }
 
-  function upgrade() {
+  function saveLatestVersion() {
     save.mutate({ CLAUDE_SKILLS_REF: headSha }, { onSettled: closeConfirm });
   }
 
@@ -97,7 +97,7 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
           confirmLabel={texts.confirmLabel}
           isPending={save.isPending}
           onClose={closeConfirm}
-          onConfirm={upgrade}
+          onConfirm={saveLatestVersion}
         >
           {followsDefault ? (
             <p>

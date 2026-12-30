@@ -36,13 +36,13 @@ interface NewCommit {
 export function branchHeadOptions(branch: string, isEnabled: boolean) {
   return queryOptions({
     queryKey: ["branch-head", branch],
-    queryFn: () => fetchBranchHead(branch),
+    queryFn: () => getBranchHead(branch),
     enabled: isEnabled,
     refetchInterval: RELOAD_INTERVAL_MS,
   });
 }
 
-async function fetchBranchHead(branch: string): Promise<string | null> {
+async function getBranchHead(branch: string): Promise<string | null> {
   try {
     const ref = await api.get<{ object: { sha: string } }>(
       `/git/ref/heads/${encodeBranch(branch)}`,
@@ -61,7 +61,7 @@ function encodeBranch(branch: string): string {
 }
 
 export async function commitFiles({ branch, baseSha, message, files }: NewCommit): Promise<string> {
-  const head = await fetchBranchHead(branch);
+  const head = await getBranchHead(branch);
   if (head === null) {
     throw new InputError(BRANCH_GONE);
   }
@@ -109,7 +109,7 @@ async function moveBranch(branch: string, oldHead: string, newHead: string) {
       throw error;
     }
     // 보호 규칙마다 거절 코드가 달라서, 브랜치의 머리가 옮겨 갔는지를 다시 읽어 까닭을 가린다
-    const currentHead = await fetchBranchHead(branch);
+    const currentHead = await getBranchHead(branch);
     if (currentHead === oldHead) {
       throw new BranchRefusedError(error.reason);
     }

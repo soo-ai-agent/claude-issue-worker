@@ -23,7 +23,7 @@ import type { PromptOptions } from "@/features/prompt/types";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { getIssueDraftKey } from "@/features/editor/utils/drafts";
 import {
-  fetchThreadById,
+  getThreadById,
   sendMessage,
   workspaceQueryKeys,
   workspaceRunsOptions,
@@ -107,7 +107,7 @@ export function DraftChat({
   const runs = runsQuery.data ?? [];
   const threadQuery = useQuery({
     queryKey: workspaceQueryKeys.thread(ISSUE_DRAFT_WORKSPACE, threadId),
-    queryFn: () => fetchThreadById(ISSUE_DRAFT_WORKSPACE, threadId),
+    queryFn: () => getThreadById(ISSUE_DRAFT_WORKSPACE, threadId),
     enabled: isThreadInUrl || isWaiting || sending.isSuccess,
     refetchInterval: (query) => {
       const isAnswering = isAnsweringDraft(query.state.data?.turns ?? [], runs, Date.now());

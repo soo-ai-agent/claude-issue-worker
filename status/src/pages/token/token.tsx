@@ -26,7 +26,7 @@ export function TokenRoute() {
   const [isJustSaved, setIsJustSaved] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-  function remove() {
+  function clearSavedData() {
     removeToken();
     // clear 는 떠 있는 화면에 알리지 않아 옛 자료가 남으므로 먼저 reset 한다
     for (const query of queryClient.getQueryCache().getAll()) {
@@ -73,7 +73,7 @@ export function TokenRoute() {
           confirmLabel="토큰 지우기"
           isPending={false}
           onClose={() => setIsConfirmOpen(false)}
-          onConfirm={remove}
+          onConfirm={clearSavedData}
         >
           <p>
             지우면 이 브라우저에서 대시보드를 볼 수 없어요. 토큰을 다시 넣으면 다시 볼 수 있어요.

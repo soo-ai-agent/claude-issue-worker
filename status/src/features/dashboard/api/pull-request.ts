@@ -19,13 +19,13 @@ interface CommitStatus {
 export function checksOptions(sha: string) {
   return queryOptions({
     queryKey: ["checks", sha],
-    queryFn: () => fetchChecks(sha),
+    queryFn: () => getChecks(sha),
     refetchInterval: RELOAD_INTERVAL_MS,
   });
 }
 
 // GitHub 은 검사 결과를 새 방식(check-runs)과 옛 방식(status) 두 곳에 나눠 둔다
-async function fetchChecks(sha: string): Promise<CheckRun[]> {
+async function getChecks(sha: string): Promise<CheckRun[]> {
   const commitPath = `/commits/${encodeURIComponent(sha)}`;
   const listRequest = api.get<CheckRunList>(`${commitPath}/check-runs?per_page=100`);
   const combined = await api.get<{ statuses: CommitStatus[] }>(`${commitPath}/status?per_page=100`);

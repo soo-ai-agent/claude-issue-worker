@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { getOrNull, InputError } from "@/lib/api-error";
 import { api, GITHUB_API } from "@/lib/api-client";
-import { fetchTextFile, type TextFile } from "@/lib/github/contents";
+import { getTextFile, type TextFile } from "@/lib/github/contents";
 import {
   findSkillEntries,
   isRepositoryName,
@@ -29,7 +29,7 @@ interface SkillTextsAnswer {
 export function skillsRepositoryOptions(repo: string) {
   return queryOptions({
     queryKey: ["shared-skills", repo, "repository"],
-    queryFn: () => fetchSkillsRepository(repo),
+    queryFn: () => getSkillsRepository(repo),
     enabled: repo !== "",
   });
 }
@@ -37,7 +37,7 @@ export function skillsRepositoryOptions(repo: string) {
 export function skillEntriesOptions(repo: string, ref: string) {
   return queryOptions({
     queryKey: ["shared-skills", repo, "entries", ref],
-    queryFn: () => fetchSkillEntries(repo, ref),
+    queryFn: () => getSkillEntries(repo, ref),
     enabled: repo !== "" && ref !== "",
   });
 }
@@ -45,7 +45,7 @@ export function skillEntriesOptions(repo: string, ref: string) {
 export function sharedSkillsOptions(repo: string, ref: string) {
   return queryOptions({
     queryKey: ["shared-skills", repo, "list", ref],
-    queryFn: () => fetchSharedSkills(repo, ref),
+    queryFn: () => getSharedSkills(repo, ref),
     enabled: repo !== "" && ref !== "",
   });
 }
@@ -53,14 +53,14 @@ export function sharedSkillsOptions(repo: string, ref: string) {
 export function skillTextOptions(repo: string, ref: string, path: string) {
   return queryOptions({
     queryKey: ["shared-skills", repo, "text", ref, path],
-    queryFn: () => fetchSkillText(repo, ref, path),
+    queryFn: () => getSkillFile(repo, ref, path),
   });
 }
 
 export function skillChangesOptions(repo: string, base: string, head: string) {
   return queryOptions({
     queryKey: ["shared-skills", repo, "changes", base, head],
-    queryFn: () => fetchSkillChanges(repo, base, head),
+    queryFn: () => getSkillChanges(repo, base, head),
     enabled: base !== "" && head !== "" && base !== head,
   });
 }
@@ -68,7 +68,7 @@ export function skillChangesOptions(repo: string, base: string, head: string) {
 export function skillPullsOptions(repo: string) {
   return queryOptions({
     queryKey: ["shared-skills", repo, "pulls"],
-    queryFn: () => fetchSkillPulls(repo),
+    queryFn: () => getSkillPulls(repo),
     enabled: repo !== "",
   });
 }
@@ -82,17 +82,17 @@ export function makeRepositoryUrl(repo: string): string {
   return `${GITHUB_API}/repos/${repo}`;
 }
 
-async function fetchSkillsRepository(repo: string): Promise<SkillsRepository | null> {
+async function getSkillsRepository(repo: string): Promise<SkillsRepository | null> {
   const url = makeRepositoryUrl(repo);
   const repository = await getOrNull(api.get<Repository>(url), [404]);
   if (repository === null) {
     return null;
   }
-  return { repository, headSha: await fetchHeadSha(url, repository.default_branch) };
+  return { repository, headSha: await getHeadSha(url, repository.default_branch) };
 }
 
 // 커밋이 하나도 없는 빈 저장소면 GitHub 이 404 로 답한다
-export async function fetchHeadSha(url: string, branch: string): Promise<string> {
+export async function getHeadSha(url: string, branch: string): Promise<string> {
   const branchPath = branch.split("/").map(encodeURIComponent).join("/");
   const found = await getOrNull(
     api.get<{ commit: { sha: string } }>(`${url}/branches/${branchPath}`),
@@ -102,7 +102,7 @@ export async function fetchHeadSha(url: string, branch: string): Promise<string>
 }
 
 // 빈 저장소면 GitHub 이 404 나 409 로 답한다
-export async function fetchTreeFiles(url: string, ref: string): Promise<TreeFile[]> {
+export async function getTreeFiles(url: string, ref: string): Promise<TreeFile[]> {
   const tree = await getOrNull(
     api.get<{ tree: TreeFile[] }>(`${url}/git/trees/${encodeURIComponent(ref)}?recursive=1`),
     [404, 409],
@@ -113,24 +113,24 @@ export async function fetchTreeFiles(url: string, ref: string): Promise<TreeFile
   return tree.tree.filter((entry) => entry.type === "blob");
 }
 
-async function fetchSkillEntries(repo: string, ref: string): Promise<SharedSkillEntry[]> {
-  const files = await fetchTreeFiles(makeRepositoryUrl(repo), ref);
+async function getSkillEntries(repo: string, ref: string): Promise<SharedSkillEntry[]> {
+  const files = await getTreeFiles(makeRepositoryUrl(repo), ref);
   return findSkillEntries(files.map((file) => file.path));
 }
 
-async function fetchSharedSkills(repo: string, ref: string): Promise<SharedSkill[]> {
-  const entries = await fetchSkillEntries(repo, ref);
+async function getSharedSkills(repo: string, ref: string): Promise<SharedSkill[]> {
+  const entries = await getSkillEntries(repo, ref);
   if (entries.length === 0) {
     return [];
   }
-  const texts = await fetchSkillTexts(repo, ref, entries);
+  const texts = await getSkillTexts(repo, ref, entries);
   return entries.map((entry, index) => {
     const text = texts[index];
     return { ...entry, text, description: readNameAndDescription(text).description };
   });
 }
 
-async function fetchSkillTexts(
+async function getSkillTexts(
   repo: string,
   ref: string,
   entries: SharedSkillEntry[],
@@ -158,11 +158,11 @@ async function fetchSkillTexts(
   return aliases.map((alias) => files?.[alias]?.text ?? "");
 }
 
-export function fetchSkillText(repo: string, ref: string, path: string): Promise<TextFile | null> {
-  return fetchTextFile(path, ref, makeRepositoryUrl(repo));
+export function getSkillFile(repo: string, ref: string, path: string): Promise<TextFile | null> {
+  return getTextFile(path, ref, makeRepositoryUrl(repo));
 }
 
-async function fetchSkillChanges(
+async function getSkillChanges(
   repo: string,
   base: string,
   head: string,
@@ -175,7 +175,7 @@ async function fetchSkillChanges(
   return files.filter((file) => file.filename.startsWith("skills/"));
 }
 
-async function fetchSkillPulls(repo: string): Promise<PullRequest[]> {
+async function getSkillPulls(repo: string): Promise<PullRequest[]> {
   const pulls = await api.get<PullRequest[]>(
     `${makeRepositoryUrl(repo)}/pulls?state=open&per_page=100`,
   );

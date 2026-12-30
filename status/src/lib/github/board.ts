@@ -21,16 +21,16 @@ const ROLE_RUN_COUNT = 50;
 const ROLE_WORKFLOW_FILES = [EngineWorkflow.WORK, EngineWorkflow.TEST, EngineWorkflow.REVIEW];
 const DISPATCH_RUN_COUNT = 10;
 
-export async function fetchWorkflowRuns(file: string, count: number): Promise<WorkflowRun[]> {
+export async function getWorkflowRuns(file: string, count: number): Promise<WorkflowRun[]> {
   const runsPath = `/actions/workflows/${encodeURIComponent(file)}/runs?per_page=${count}`;
   const list = await getOrNull(api.get<WorkflowRunList>(runsPath), [404]);
   return list === null ? [] : list.workflow_runs;
 }
 
-export async function fetchRoleRuns(): Promise<WorkflowRun[]> {
+export async function getRoleRuns(): Promise<WorkflowRun[]> {
   const requests = [
-    ...ROLE_WORKFLOW_FILES.map((file) => fetchWorkflowRuns(file, ROLE_RUN_COUNT)),
-    fetchWorkflowRuns(EngineWorkflow.DISPATCH, DISPATCH_RUN_COUNT),
+    ...ROLE_WORKFLOW_FILES.map((file) => getWorkflowRuns(file, ROLE_RUN_COUNT)),
+    getWorkflowRuns(EngineWorkflow.DISPATCH, DISPATCH_RUN_COUNT),
   ];
   const lists = await Promise.all(requests);
   return lists
@@ -53,29 +53,29 @@ function isWaitingForReply(issue: Issue, pullRequests: PullRequest[]): boolean {
   return findPullRequest(pullRequests, getIssueBranch(issue.number)) === null;
 }
 
-async function fetchHasPersonReply(issue: Issue): Promise<boolean> {
+async function checkPersonReply(issue: Issue): Promise<boolean> {
   const comments = await api.get<Comment[]>(`/issues/${issue.number}/comments?per_page=100`);
   return hasPersonReply(comments);
 }
 
-async function fetchRepliedIssueNumbers(
+async function getRepliedIssueNumbers(
   issues: Issue[],
   pullRequests: PullRequest[],
 ): Promise<number[]> {
   const waitingIssues = issues.filter((issue) => isWaitingForReply(issue, pullRequests));
-  const hasReplies = await Promise.all(waitingIssues.map(fetchHasPersonReply));
+  const hasReplies = await Promise.all(waitingIssues.map(checkPersonReply));
   const repliedIssues = waitingIssues.filter((_issue, index) => hasReplies[index]);
   return repliedIssues.map((issue) => issue.number);
 }
 
-export async function fetchBoard(): Promise<Board> {
+export async function getBoard(): Promise<Board> {
   const [open, closed, pullRequests, runs] = await Promise.all([
     api.get<Issue[]>("/issues?labels=claude&state=open&sort=created&direction=asc&per_page=100"),
     api.get<Issue[]>(
       `/issues?labels=claude&state=closed&sort=updated&direction=desc&per_page=${CLOSED_ISSUE_COUNT}`,
     ),
     api.get<PullRequest[]>("/pulls?state=open&per_page=100"),
-    fetchRoleRuns(),
+    getRoleRuns(),
   ]);
   // GitHub 은 이슈 목록에 PR 도 섞어 준다
   const issues = [...open, ...closed].filter((issue) => !("pull_request" in issue));
@@ -83,7 +83,7 @@ export async function fetchBoard(): Promise<Board> {
     issues,
     pullRequests,
     runs,
-    repliedIssueNumbers: await fetchRepliedIssueNumbers(issues, pullRequests),
+    repliedIssueNumbers: await getRepliedIssueNumbers(issues, pullRequests),
   };
 }
 
@@ -98,7 +98,7 @@ function hasToken(): boolean {
 export function boardOptions() {
   return queryOptions({
     queryKey: boardQueryKeys.board,
-    queryFn: fetchBoard,
+    queryFn: getBoard,
     // 값이 아니라 함수로 넘겨야, 화면을 다시 그리지 않아도 방금 넣은 토큰으로 읽는다
     enabled: hasToken,
     refetchInterval: RELOAD_INTERVAL_MS,

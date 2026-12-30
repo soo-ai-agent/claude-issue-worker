@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { STALE_MS } from "@/config/refresh-interval";
 import { SpreadView } from "@/features/impact/components/spread-view";
 import { parseImportGraph } from "@/features/impact/utils/import-graph";
-import { fetchLatestTestedPr, fetchTestGraph, testQueryKeys } from "@/lib/github/tests";
+import { getLatestTestedPr, getTestGraph, testQueryKeys } from "@/lib/github/tests";
 import styles from "./file-impact.module.css";
 
 interface FileImpactProps {
@@ -24,7 +24,7 @@ interface FileImpactProps {
 export function BorrowedImpact(props: Omit<FileImpactProps, "pr" | "isBorrowed">) {
   const latestPrQuery = useQuery({
     queryKey: testQueryKeys.latestPr,
-    queryFn: fetchLatestTestedPr,
+    queryFn: getLatestTestedPr,
     staleTime: STALE_MS.latestTestedPr,
   });
   if (latestPrQuery.isPending) {
@@ -48,7 +48,7 @@ export function FileImpact({
 }: FileImpactProps) {
   const graphQuery = useQuery({
     queryKey: testQueryKeys.graph(pr ?? 0),
-    queryFn: () => fetchImportGraph(pr ?? 0),
+    queryFn: () => getImportGraph(pr ?? 0),
     enabled: pr !== null,
     staleTime: STALE_MS.importGraph,
   });
@@ -132,7 +132,7 @@ export function FileImpact({
   );
 }
 
-async function fetchImportGraph(pr: number) {
-  const text = await fetchTestGraph(pr);
+async function getImportGraph(pr: number) {
+  const text = await getTestGraph(pr);
   return text === null ? null : parseImportGraph(text);
 }

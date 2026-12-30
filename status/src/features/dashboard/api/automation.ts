@@ -22,5 +22,5 @@ export function disableAutomation() {
 export async function enableAutomation() {
   await api.put(`${DISPATCH_WORKFLOW_PATH}/enable`);
   const repository = await api.get<Repository>("");
-  await api.trigger(`${DISPATCH_WORKFLOW_PATH}/dispatches`, { ref: repository.default_branch });
+  await api.postOnly(`${DISPATCH_WORKFLOW_PATH}/dispatches`, { ref: repository.default_branch });
 }

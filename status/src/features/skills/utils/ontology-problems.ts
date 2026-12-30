@@ -22,7 +22,7 @@ function findCycles(termById: Map<string, Term>): string[][] {
   const cycles: string[][] = [];
   const checkedIds = new Set<string>();
 
-  function climb(id: string, trail: string[]) {
+  function checkParents(id: string, trail: string[]) {
     if (trail.includes(id)) {
       const cycleStart = trail.indexOf(id);
       cycles.push([...trail.slice(cycleStart), id]);
@@ -34,14 +34,14 @@ function findCycles(termById: Map<string, Term>): string[][] {
     const parentIds = new Set(termById.get(id)?.parentIds);
     for (const parentId of parentIds) {
       if (termById.has(parentId)) {
-        climb(parentId, [...trail, id]);
+        checkParents(parentId, [...trail, id]);
       }
     }
     checkedIds.add(id);
   }
 
   for (const id of termById.keys()) {
-    climb(id, []);
+    checkParents(id, []);
   }
   return cycles;
 }

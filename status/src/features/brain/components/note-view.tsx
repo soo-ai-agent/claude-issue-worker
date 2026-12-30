@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getFilesPath } from "@/config/paths";
 import { getNoteName } from "@/features/brain/utils/note";
 import { makeNoteHtml } from "@/features/brain/utils/note-html";
-import { fetchFileView } from "@/lib/github/workspace";
+import { getFileView } from "@/lib/github/workspace";
 import styles from "./note-view.module.css";
 import type { BrainNote, PropertyValue } from "@/features/brain/types";
 
@@ -23,7 +23,7 @@ interface NoteViewProps {
 export function NoteView({ branch, path, notes, backlinks, onOpen }: NoteViewProps) {
   const bodyQuery = useQuery({
     queryKey: ["brain-note", branch, path],
-    queryFn: () => fetchFileView(branch, path),
+    queryFn: () => getFileView(branch, path),
   });
   const name = getNoteName(path);
   const note = notes.find((item) => item.path === path);

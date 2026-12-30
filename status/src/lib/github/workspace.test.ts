@@ -1,25 +1,25 @@
 import { expect, test, vi } from "vitest";
 
-import { fetchLiveFolder, fetchTextFile } from "@/lib/github/contents";
-import { fetchThreads } from "./workspace";
+import { getLiveFolderEntries, getTextFile } from "@/lib/github/contents";
+import { getThreads } from "./workspace";
 
-vi.mock("@/lib/github/contents", () => ({ fetchLiveFolder: vi.fn(), fetchTextFile: vi.fn() }));
+vi.mock("@/lib/github/contents", () => ({ getLiveFolderEntries: vi.fn(), getTextFile: vi.fn() }));
 
 test("sha 가 바뀐 대화 파일만 다시 읽는다", async () => {
   const text = JSON.stringify({ title: "제목", turns: [] });
-  vi.mocked(fetchTextFile).mockResolvedValue({ text, sha: "a" });
-  vi.mocked(fetchLiveFolder).mockResolvedValue([
+  vi.mocked(getTextFile).mockResolvedValue({ text, sha: "a" });
+  vi.mocked(getLiveFolderEntries).mockResolvedValue([
     { name: "t.json", path: "threads/web/t.json", type: "file", sha: "a" },
   ]);
 
-  await fetchThreads("web");
-  const threads = await fetchThreads("web");
+  await getThreads("web");
+  const threads = await getThreads("web");
   expect(threads.map((thread) => thread.id)).toEqual(["t"]);
-  expect(fetchTextFile).toHaveBeenCalledTimes(1);
+  expect(getTextFile).toHaveBeenCalledTimes(1);
 
-  vi.mocked(fetchLiveFolder).mockResolvedValue([
+  vi.mocked(getLiveFolderEntries).mockResolvedValue([
     { name: "t.json", path: "threads/web/t.json", type: "file", sha: "b" },
   ]);
-  await fetchThreads("web");
-  expect(fetchTextFile).toHaveBeenCalledTimes(2);
+  await getThreads("web");
+  expect(getTextFile).toHaveBeenCalledTimes(2);
 });

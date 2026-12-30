@@ -1,5 +1,5 @@
 import { api, GITHUB_API } from "@/lib/api-client";
-import { fetchTextFile, saveTextFile } from "@/lib/github/contents";
+import { getTextFile, saveTextFile } from "@/lib/github/contents";
 import { makeRepositoryUrl } from "@/features/skills/api/shared-skills";
 import { makePurposeTemplate, makeSkillTemplate } from "@/features/skills/utils/shared-skills";
 
@@ -34,7 +34,7 @@ export async function createSkillsRepository(repo: string) {
   });
 
   // auto_init 이 README 를 이미 만들어 두므로 그 sha 를 보내야 덮어쓸 수 있다
-  const readme = await fetchTextFile("README.md", null, url);
+  const readme = await getTextFile("README.md", null, url);
   const readmeSha = readme === null ? null : readme.sha;
   const exampleText = makeSkillTemplate("example", "예시 스킬. 이 폴더를 본떠 새 스킬을 만들어요.");
   await addFile(url, "README.md", README, readmeSha);

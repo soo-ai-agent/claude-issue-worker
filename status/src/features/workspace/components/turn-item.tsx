@@ -10,7 +10,7 @@ import { jobUrlOptions } from "@/lib/github/issue";
 import { fullLogOptions } from "@/lib/github/workspace";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import logStyles from "./full-log-view.module.css";
-import { describeOptions, readPromptOptions } from "@/features/prompt/utils/prompt-options";
+import { makeOptionsText, readPromptOptions } from "@/features/prompt/utils/prompt-options";
 import styles from "./turn-item.module.css";
 import { StatusTone, type Turn, type TurnCommit, TurnState } from "@/types/shared";
 
@@ -39,7 +39,7 @@ export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemP
   const badge = isStopped ? STOPPED_BADGE : STATE_BADGES[turn.state];
   const isRunning = turn.state === TurnState.RUNNING && !isStopped;
   const sent = readPromptOptions(turn.prompt);
-  const choice = describeOptions(sent.options);
+  const choice = makeOptionsText(sent.options);
   const hasReply = turn.state !== TurnState.RUNNING && turn.reply.trim() !== "";
   const jobUrlQuery = useQuery(jobUrlOptions(isRunning ? turn.run : null));
   const runUrl = jobUrlQuery.data ?? getRunUrl(turn.run);

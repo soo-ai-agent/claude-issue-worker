@@ -14,7 +14,7 @@ const RING_STEP = 70;
 const DOT_SPACING = 16;
 const PADDING = 40;
 
-export function layoutRings(spread: Spread, maxDots: number): RingLayout {
+export function makeRingLayout(spread: Spread, maxDots: number): RingLayout {
   const drawnFiles = spread.files.slice(0, maxDots);
   const dots: RingDot[] = [];
   const rings: Ring[] = [];

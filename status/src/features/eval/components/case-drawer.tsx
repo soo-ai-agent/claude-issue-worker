@@ -35,7 +35,7 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
     return () => dialog.close();
   }, []);
 
-  function handleCancel(event: SyntheticEvent<HTMLDialogElement>) {
+  function closeOnCancel(event: SyntheticEvent<HTMLDialogElement>) {
     event.preventDefault();
     onClose();
   }
@@ -52,7 +52,7 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
       ref={dialogRef}
       className={styles.drawer}
       aria-labelledby="case-drawer-title"
-      onCancel={handleCancel}
+      onCancel={closeOnCancel}
       onClick={closeOnBackdrop}
     >
       <div className={styles.body}>

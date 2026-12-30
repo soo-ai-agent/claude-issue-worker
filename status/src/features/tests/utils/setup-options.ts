@@ -1,4 +1,4 @@
-import { getFileName, getFolder, isPythonTest } from "@/features/tests/utils/test-paths";
+import { getFileName, getFolderPath, isPythonTest } from "@/features/tests/utils/test-paths";
 import type { TesterValues } from "@/features/tests/utils/tester-settings";
 
 export interface SetupOption {
@@ -113,9 +113,9 @@ function findUnittestFolder(paths: string[]): string | null {
   if (tests.length === 0) {
     return NEW_TEST_FOLDER;
   }
-  const folder = getFolder(tests[0]);
+  const folder = getFolderPath(tests[0]);
   const isEveryTestFound = tests.every(
-    (path) => getFolder(path) === folder && getFileName(path).startsWith("test_"),
+    (path) => getFolderPath(path) === folder && getFileName(path).startsWith("test_"),
   );
   const isKnownFolder = ["", "tests", "test"].includes(folder);
   return isKnownFolder && isEveryTestFound ? folder : null;

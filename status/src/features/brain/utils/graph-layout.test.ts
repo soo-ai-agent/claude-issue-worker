@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
 import { pickFreeLabels, guessTextWidth } from "./graph-labels";
-import { layoutGraph } from "./graph-layout";
+import { makeGraphLayout } from "./graph-layout";
 
 const IDS = ["a", "b", "c", "d", "e", "f"];
 const EDGES = [
@@ -22,13 +22,13 @@ function distance(
 }
 
 test("이은 노드는 잇지 않은 노드보다 가깝고, 같은 입력은 같은 자리를 낸다", () => {
-  const points = layoutGraph(IDS, EDGES);
+  const points = makeGraphLayout(IDS, EDGES);
   for (const point of points.values()) {
     expect(Number.isFinite(point.x) && Number.isFinite(point.y)).toBe(true);
   }
   expect(distance(points, "a", "b")).toBeLessThan(distance(points, "a", "d"));
   expect(distance(points, "d", "e")).toBeLessThan(distance(points, "d", "f"));
-  expect(layoutGraph(IDS, EDGES)).toEqual(points);
+  expect(makeGraphLayout(IDS, EDGES)).toEqual(points);
 });
 
 test("한글은 글자 크기만큼, 영문과 숫자는 그 0.6배로 너비를 어림한다", () => {

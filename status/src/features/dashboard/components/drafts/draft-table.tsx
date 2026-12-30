@@ -44,11 +44,11 @@ export function DraftTable({ drafts, selectedIds, onSelect, emptyMessage }: Draf
   const isAllSelected =
     removableIds.length > 0 && removableIds.every((id) => selectedIds.includes(id));
 
-  function toggleAll() {
+  function switchAllPicks() {
     onSelect(isAllSelected ? [] : removableIds);
   }
 
-  function toggle(id: string) {
+  function switchPick(id: string) {
     if (selectedIds.includes(id)) {
       onSelect(selectedIds.filter((selectedId) => selectedId !== id));
     } else {
@@ -67,7 +67,7 @@ export function DraftTable({ drafts, selectedIds, onSelect, emptyMessage }: Draf
                 aria-label="보이는 대화 모두 고르기"
                 checked={isAllSelected}
                 disabled={removableIds.length === 0}
-                onChange={toggleAll}
+                onChange={switchAllPicks}
               />
             </th>
             <th scope="col">제목</th>
@@ -86,7 +86,7 @@ export function DraftTable({ drafts, selectedIds, onSelect, emptyMessage }: Draf
               key={draft.id}
               draft={draft}
               isSelected={selectedIds.includes(draft.id)}
-              onToggle={() => toggle(draft.id)}
+              onToggle={() => switchPick(draft.id)}
             />
           ))}
         </tbody>

@@ -116,7 +116,7 @@ function getStageByLabels(
 ): StageState {
   const prLabels = getLabelNames(pullRequest?.labels ?? []);
   if (prLabels.includes(EngineLabel.HALTED)) {
-    return makeNeedsPerson(PersonCause.HALTED);
+    return makePersonState(PersonCause.HALTED);
   }
   for (const [label, stage] of STAGE_BY_PULL_REQUEST_LABEL) {
     if (prLabels.includes(label)) {
@@ -128,7 +128,7 @@ function getStageByLabels(
   if (issueLabels.includes(EngineLabel.WORKING)) {
     // GitHub 은 라벨을 붙일 때도 updated_at 을 바꾸므로 라벨은 적어도 이만큼 오래됐다.
     if (countMinutesSince(issue.updated_at) > WORKING_MAX_MINUTES) {
-      return makeNeedsPerson(PersonCause.WORKING_TOO_LONG);
+      return makePersonState(PersonCause.WORKING_TOO_LONG);
     }
     return { progress: Progress.WAITING, stage: Stage.WORK };
   }
@@ -136,12 +136,12 @@ function getStageByLabels(
     return { progress: Progress.WAITING, stage: Stage.TEST };
   }
   if (issueLabels.includes(EngineLabel.SENT) && !hasHumanReply) {
-    return makeNeedsPerson(PersonCause.NOT_STARTED);
+    return makePersonState(PersonCause.NOT_STARTED);
   }
   return { progress: Progress.WAITING, stage: Stage.QUEUE };
 }
 
-function makeNeedsPerson(cause: PersonCause): StageState {
+function makePersonState(cause: PersonCause): StageState {
   return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause };
 }
 

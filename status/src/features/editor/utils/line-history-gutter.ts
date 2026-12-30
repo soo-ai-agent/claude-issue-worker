@@ -88,7 +88,7 @@ class StampMarker extends GutterMarker {
     }
     const { title, committedAt, author } = this.stamp;
     const day = document.createElement("span");
-    day.textContent = formatStampDay(committedAt);
+    day.textContent = getStampDayText(committedAt);
     box.append(day, makeElement("span", author, "cm-line-stamp-author"));
     const authorText = author === "" ? "알 수 없음" : author;
     box.title = `${title}\n${getFullTimeText(committedAt)} · 고친 사람 ${authorText}`;
@@ -96,7 +96,7 @@ class StampMarker extends GutterMarker {
   }
 }
 
-function formatStampDay(time: string): string {
+function getStampDayText(time: string): string {
   const date = new Date(time);
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");

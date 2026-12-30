@@ -113,7 +113,7 @@ export const api = {
     return response.json();
   },
 
-  async trigger(path: string, data: unknown) {
+  async postOnly(path: string, data: unknown) {
     await send("POST", path, { ...BASIC_OPTIONS, body: JSON.stringify(data) });
   },
 

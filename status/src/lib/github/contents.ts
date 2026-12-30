@@ -47,12 +47,12 @@ export function isBinaryPath(path: string): boolean {
 export const RAW_MEDIA_TYPE = "application/vnd.github.raw";
 
 // 글로 받으면 브라우저가 UTF-8 이 아닌 글자를 바꾸고 BOM 을 떼서, 고쳐 올릴 때 파일이 망가진다
-export async function fetchFileBytes(path: string, ref: string): Promise<Uint8Array> {
+export async function getFileBytes(path: string, ref: string): Promise<Uint8Array> {
   const blob = await api.getBlob(getContentsPath(path, ref), RAW_MEDIA_TYPE);
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-export function fetchRawText(path: string, ref: string): Promise<string> {
+export function getRawText(path: string, ref: string): Promise<string> {
   return api.getText(getContentsPath(path, ref), RAW_MEDIA_TYPE);
 }
 
@@ -70,7 +70,7 @@ async function readTextFile(request: Promise<FileContent>): Promise<TextFile | n
   return { text: readBase64Text(file.content), sha: file.sha };
 }
 
-export async function fetchTextFile(
+export async function getTextFile(
   path: string,
   ref: string | null,
   repositoryApiUrl: string = "",
@@ -78,7 +78,7 @@ export async function fetchTextFile(
   return readTextFile(api.get<FileContent>(getContentsPath(path, ref, repositoryApiUrl)));
 }
 
-export async function fetchLiveTextFile(path: string, ref: string): Promise<TextFile | null> {
+export async function getLiveTextFile(path: string, ref: string): Promise<TextFile | null> {
   return readTextFile(api.getLive<FileContent>(getContentsPath(path, ref)));
 }
 
@@ -89,11 +89,11 @@ async function readFolder(request: Promise<FolderContent>): Promise<ContentEntry
   return Array.isArray(content) ? content : [];
 }
 
-export async function fetchFolder(path: string, ref: string | null): Promise<ContentEntry[]> {
+export async function getFolderEntries(path: string, ref: string | null): Promise<ContentEntry[]> {
   return readFolder(api.get<FolderContent>(getContentsPath(path, ref)));
 }
 
-export async function fetchLiveFolder(path: string, ref: string): Promise<ContentEntry[]> {
+export async function getLiveFolderEntries(path: string, ref: string): Promise<ContentEntry[]> {
   return readFolder(api.getLive<FolderContent>(getContentsPath(path, ref)));
 }
 

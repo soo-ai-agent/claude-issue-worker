@@ -30,14 +30,14 @@ export function isRepositoryName(value: string): boolean {
   return REPOSITORY_PATTERN.test(value) && !isDotName;
 }
 
-export function checkSkillsRepository(value: string): string | null {
+export function getRepositoryProblem(value: string): string | null {
   if (value === "" || isRepositoryName(value)) {
     return null;
   }
   return "소유자/저장소 모양으로 적어 주세요.";
 }
 
-export function checkSkillsRef(value: string): string | null {
+export function getRefProblem(value: string): string | null {
   const isSafe = REF_PATTERN.test(value) && !value.includes("..") && !value.endsWith("/");
   if (value === "" || isSafe) {
     return null;
@@ -63,7 +63,7 @@ export function isLoadedSkillName(value: string): boolean {
   return isSkillPathPart(value) && !value.startsWith(".");
 }
 
-export function checkNewSkillName(name: string, names: string[]): string | null {
+export function getNewNameProblem(name: string, names: string[]): string | null {
   if (!isSkillName(name)) {
     return "이름은 영문 소문자, 숫자, - 로 짓고 영문 소문자나 숫자로 시작해 주세요.";
   }

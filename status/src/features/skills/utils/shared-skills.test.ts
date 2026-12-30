@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 
 import {
-  checkNewSkillName,
-  checkSkillsRef,
-  checkSkillsRepository,
+  getNewNameProblem,
+  getRefProblem,
+  getRepositoryProblem,
   filterSkills,
   findSkill,
   readNameAndDescription,
@@ -19,17 +19,17 @@ import {
 import { SkillAction, SkillSource, type SkillRow } from "@/features/skills/types";
 
 test("스킬 저장소는 빈 값이나 owner/name 만 받고, 버전은 경로를 벗어나는 글자를 받지 않는다", () => {
-  expect(["", "soo-ai-agent/agent-skills", "a/b.c_d"].map(checkSkillsRepository)).toEqual([
+  expect(["", "soo-ai-agent/agent-skills", "a/b.c_d"].map(getRepositoryProblem)).toEqual([
     null,
     null,
     null,
   ]);
   expect(
     ["agent-skills", "a/b/c", "-a/b", "a/..", "a/b?x", "../a"].every(
-      (value) => checkSkillsRepository(value) !== null,
+      (value) => getRepositoryProblem(value) !== null,
     ),
   ).toBe(true);
-  expect(["", "main", "v1.2", "release/2026", "0123abcd"].map(checkSkillsRef)).toEqual([
+  expect(["", "main", "v1.2", "release/2026", "0123abcd"].map(getRefProblem)).toEqual([
     null,
     null,
     null,
@@ -37,15 +37,15 @@ test("스킬 저장소는 빈 값이나 owner/name 만 받고, 버전은 경로�
     null,
   ]);
   expect(
-    ["a..b", "/main", "main/", "a b", "-x"].every((value) => checkSkillsRef(value) !== null),
+    ["a..b", "/main", "main/", "a b", "-x"].every((value) => getRefProblem(value) !== null),
   ).toBe(true);
 });
 
 test("새 스킬 이름은 모양이 맞고 모든 그룹에서 겹치지 않아야 한다", () => {
-  expect(checkNewSkillName("my-skill", ["other"])).toBeNull();
-  expect(checkNewSkillName("other", ["other"])).not.toBeNull();
+  expect(getNewNameProblem("my-skill", ["other"])).toBeNull();
+  expect(getNewNameProblem("other", ["other"])).not.toBeNull();
   expect(
-    ["My", "-a", "a_b", "../x", ""].every((name) => checkNewSkillName(name, []) !== null),
+    ["My", "-a", "a_b", "../x", ""].every((name) => getNewNameProblem(name, []) !== null),
   ).toBe(true);
 });
 

@@ -38,7 +38,7 @@ interface TermPlaces {
 }
 
 // ponytail: 층 안 순서를 한 번만 정렬해 용어가 수십 개를 넘으면 선이 많이 엇갈릴 수 있다
-export function layoutOntology(graph: OntologyGraphData): OntologyLayout {
+export function makeOntologyLayout(graph: OntologyGraphData): OntologyLayout {
   const rings = makeTermRings(graph);
   const { points, width, height } = placeTerms(groupByDepth(rings));
   const labelY = new Map<string, number>();

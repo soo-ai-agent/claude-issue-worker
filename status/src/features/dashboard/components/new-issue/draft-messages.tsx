@@ -10,7 +10,7 @@ import {
   removeAttachments,
   removeDraftFromReply,
 } from "@/features/dashboard/utils/issue-draft";
-import { describeOptions, readPromptOptions } from "@/features/prompt/utils/prompt-options";
+import { makeOptionsText, readPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { jobUrlOptions } from "@/lib/github/issue";
 import type { WorkflowRun } from "@/types/github";
 import { type Turn, TurnState } from "@/types/shared";
@@ -58,7 +58,7 @@ function TurnMessages({ turn, isStopped }: { turn: Turn; isStopped: boolean }) {
       <UserMessage
         text={removeAttachments(turn.prompt)}
         at={turn.at}
-        choice={describeOptions(readPromptOptions(turn.prompt).options)}
+        choice={makeOptionsText(readPromptOptions(turn.prompt).options)}
       />
       {isStopped ? (
         <ClaudeMessage at={null} tone="danger">

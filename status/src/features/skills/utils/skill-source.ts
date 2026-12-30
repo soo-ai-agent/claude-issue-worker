@@ -1,4 +1,4 @@
-import { checkSkillsRef, hasSameNames } from "@/features/skills/utils/shared-skills";
+import { getRefProblem, hasSameNames } from "@/features/skills/utils/shared-skills";
 import {
   type RankedCandidate,
   type RepoCandidate,
@@ -101,7 +101,7 @@ export function makeVersionChoices(inputs: VersionInputs): VersionChoice[] {
   const { defaultBranch, keep } = inputs;
 
   function isOtherVersion(name: string) {
-    return name !== "" && name !== defaultBranch && checkSkillsRef(name) === null;
+    return name !== "" && name !== defaultBranch && getRefProblem(name) === null;
   }
 
   const branches = [...new Set(inputs.branches)].filter(isOtherVersion);

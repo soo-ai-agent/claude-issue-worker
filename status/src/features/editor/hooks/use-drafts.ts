@@ -39,7 +39,7 @@ export function useDrafts(branch: string) {
     }
     const timer = window.setTimeout(() => {
       hasUnsavedRef.current = false;
-      setIsSaveFailed(!trySave(key, drafts));
+      setIsSaveFailed(!saveDrafts(key, drafts));
     }, SAVE_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [key, drafts]);
@@ -48,7 +48,7 @@ export function useDrafts(branch: string) {
     function saveNow() {
       if (hasUnsavedRef.current) {
         hasUnsavedRef.current = false;
-        trySave(key, latestDraftsRef.current);
+        saveDrafts(key, latestDraftsRef.current);
       }
     }
     function takeOtherTabDrafts(event: StorageEvent) {
@@ -96,7 +96,7 @@ function loadDrafts(key: string): DraftSet {
   }
 }
 
-function trySave(key: string, set: DraftSet): boolean {
+function saveDrafts(key: string, set: DraftSet): boolean {
   const isEmpty = Object.keys(set.files).length === 0 && set.committed === null;
   try {
     if (isEmpty) {

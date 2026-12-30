@@ -26,7 +26,7 @@ interface LinkedPair {
 }
 
 // ponytail: 노드 쌍을 모두 비교해 자리를 정하므로 노드가 300개를 넘으면 느려진다
-export function layoutGraph(ids: string[], edges: GraphEdge[]): Map<string, Point> {
+export function makeGraphLayout(ids: string[], edges: GraphEdge[]): Map<string, Point> {
   const spread = LINKED_DISTANCE * Math.sqrt(ids.length + 1);
   const nodes = ids.map((id) => makeStartNode(id, spread));
   const linkedPairs = findLinkedPairs(nodes, edges);
