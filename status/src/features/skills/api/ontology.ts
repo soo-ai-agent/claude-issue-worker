@@ -1,4 +1,3 @@
-// 「분류」 화면의 재료를 읽는다. 스킬 저장소의 용어집과, 작업 저장소가 무엇으로 만들어졌는지 알려 주는 파일들이다
 import { queryOptions } from "@tanstack/react-query";
 
 import { fetchTextFile } from "@/lib/github/contents";
@@ -36,7 +35,6 @@ async function fetchOntologyInputs(repo: string, ref: string): Promise<OntologyI
 async function fetchProjectSignals(): Promise<ProjectSignals> {
   const repository = await fetchRepository();
   const branch = repository.default_branch;
-  // 주소를 비우면 작업 저장소를 읽는다
   // ponytail: 트리가 아주 크면 GitHub 이 잘라서(truncated) 주므로 잘린 파일은 보지 못한다
   const files = await fetchTreeFiles("", branch);
   const paths = files.map((file) => file.path);
@@ -52,7 +50,6 @@ async function fetchProjectSignals(): Promise<ProjectSignals> {
   };
 }
 
-// 이름이 맞는 파일 가운데 맨 위에 가까운 것부터 몇 개만 고른다
 function pickShallowFiles(paths: string[], names: string[]): string[] {
   const found = paths.filter((path) => {
     const isInstalled = path.split("/").includes("node_modules");
@@ -88,7 +85,6 @@ function readDependencyNames(packageJson: string): string[] {
   }
 }
 
-// package.json 을 잘못 적어 이름 묶음이 아닌 값이 들었으면 빈 목록으로 본다
 function getKeys(value: unknown): string[] {
   return typeof value === "object" && value !== null ? Object.keys(value) : [];
 }

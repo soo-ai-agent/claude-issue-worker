@@ -1,4 +1,3 @@
-// 바뀐 코드를 줄 번호와 함께 보여 준다. 줄 번호를 눌러 줄을 고르면 그 아래에 수정 요청 칸이 열린다
 import { Fragment, type KeyboardEvent, type MouseEvent, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -27,16 +26,14 @@ export function SelectableCode({
   range,
   onRangeChange,
 }: SelectableCodeProps) {
-  // 줄을 바꿔 고르면 요청 칸이 새로 열리므로, 쓰던 글은 여기서 지킨다
+  // 줄을 바꿔 고르면 요청 칸이 새로 열리므로 쓰던 글을 여기서 지킨다
   const [requestText, setRequestText] = useState("");
   const [formFocus, setFormFocus] = useState<FormFocus>("field");
-  // 줄 번호 버튼을 rows 의 차례로 찾는다. 화살표 키로 옮기거나 요청 칸을 닫을 때 초점을 준다
   const numberButtonsRef = useRef(new Map<number, HTMLButtonElement>());
 
   const canPick = detail.issue.state === "open";
   const isRangeFound = range !== null && hasRange(rows, range);
   const foundRange = isRangeFound ? range : null;
-  // Tab 키는 줄 번호 하나에만 멈춘다. 나머지 줄은 화살표 키로 옮긴다
   const firstLine = rows.find((row) => row.lineNumber !== null)?.lineNumber;
   const tabStopLine = foundRange?.start ?? firstLine;
 
@@ -58,7 +55,6 @@ export function SelectableCode({
     if (step === 0) {
       return;
     }
-    // 지운 줄처럼 번호가 없는 줄은 건너뛴다
     let nextIndex = index + step;
     while (rows[nextIndex]?.lineNumber === null) {
       nextIndex += step;
@@ -76,7 +72,6 @@ export function SelectableCode({
     numberButtonsRef.current.get(startIndex)?.focus();
   }
 
-  // 넓힐 줄이 화면에 없으면 null 을 주어 넓히기 버튼을 끈다
   function makeGrowHandler(newRange: LineRange, pressedButton: FormFocus) {
     if (!hasRange(rows, newRange)) {
       return null;

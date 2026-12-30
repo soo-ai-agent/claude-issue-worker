@@ -1,4 +1,3 @@
-// 실행 한 번의 로그를 보여 주는 화면. 주소의 예: /logs/work/50753379357-1
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
@@ -41,13 +40,10 @@ export function LogViewerRoute() {
     return <NoLog />;
   }
 
-  // 로그 목록에서 왔으면 그때 거른 조건으로 돌아간다. 목록이 주소의 back 에 조건을 실어 보낸다.
-  // 다른 곳에서 왔으면 이 역할의 목록으로 간다
   const listSearch = searchParams.get("back");
-  // 주소에서 읽은 값이 로그 목록 밖의 주소가 되지 않게, 조건으로 읽어 다시 적는다. 예: target=issue%2317
+  // 주소에서 읽은 값이 로그 목록 밖의 주소가 되지 않게, 조건으로 읽어 다시 적는다
   const backParams = new URLSearchParams(listSearch ?? { role: file.role });
 
-  // Claude 와 주고받은 기록(.jsonl)이 있을 때만 그 탭을 보인다. 탭을 바꿔도 주소의 back 은 남는다
   const isClaudeView = file.hasJsonl && searchParams.get("view") === "claude";
   const tabs: SubMenuItem[] = [
     {

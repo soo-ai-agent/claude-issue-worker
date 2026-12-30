@@ -1,5 +1,3 @@
-// 「홈」 화면. 지금 상태, 내가 할 일, 이슈가 지나는 순서, 처리 중인 일을 차례로 보여 주고
-// 맨 아래에 다음에 개발할 것을 추천받는 입구를 둔다
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
@@ -39,7 +37,6 @@ import { boardOptions } from "@/lib/github/board";
 import { installCheckOptions } from "@/lib/github/setup";
 import type { Issue, WorkflowRun } from "@/types/github";
 
-// 엔진이 맡아 굴리는 단계. 이 단계의 이슈는 사람이 할 일이 없다
 const ENGINE_STAGES = [Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI];
 
 export function HomeRoute() {
@@ -53,13 +50,11 @@ export function HomeRoute() {
     return <QueryErrorNotice error={boardQuery.error} />;
   }
 
-  // 자동화가 켜졌는지 읽지 못했으면 null
   const isAutomationOn = workflowQuery.isSuccess ? workflowQuery.data.state === "active" : null;
   const cards = makeIssueCards(boardQuery.data);
   const todos = makePersonTodoItems(cards, personGuides);
   const todoCards = todos.map((item) => item.card);
   const hasTodos = todos.length > 0;
-  // 답을 남겨 일꾼이 다시 시작하기를 기다리는 이슈도 사람이 할 일이 없으므로 여기에 든다
   const activeCards = cards.filter((card) => {
     const isReplied = personGuides.get(card.issue.number)?.guide.cause === PersonCause.REPLIED;
     return isReplied || ENGINE_STAGES.includes(card.state.stage);
@@ -86,7 +81,6 @@ export function HomeRoute() {
         </Section>
       )}
 
-      {/* 이슈가 하나도 없어도 그린다. 처음 온 사람이 순서를 배우는 자리다 */}
       <Section
         title="이슈가 지나는 순서"
         description={hasTodos ? "멈춘 이슈는 「내가 할 일」에 나와요." : undefined}
@@ -121,7 +115,6 @@ interface HeadlineProps {
   isAutomationOn: boolean | null;
 }
 
-// 맨 위 한 줄. 지금 무엇을 하는지와 자동화가 켜졌는지를 알린다
 function Headline({ cards, todoCards, isAutomationOn }: HeadlineProps) {
   const headline = makeHomeHeadline(cards, todoCards, isAutomationOn);
   return (
@@ -142,8 +135,6 @@ function getAutomationText(isAutomationOn: boolean | null): string {
   return isAutomationOn ? "켜짐" : "꺼짐 · 켜러 가기";
 }
 
-// 엔진을 돌리는 데 확실히 빠진 것이 있을 때만 한 줄로 알린다.
-// 받는 중이거나 읽지 못했을 때는 그리지 않는다. 읽지 못한 까닭은 설치 점검 화면이 알려 준다
 function InstallNotice({ runs }: { runs: WorkflowRun[] }) {
   const installQuery = useQuery(installCheckOptions());
   if (!installQuery.isSuccess) {
@@ -160,8 +151,6 @@ function InstallNotice({ runs }: { runs: WorkflowRun[] }) {
   );
 }
 
-// 내가 할 일 한 건. 홈에서는 무슨 일 한 문장, 통과하지 못한 것의 이름, 버튼 하나만 보인다.
-// 까닭 문장과 할 일 단계는 이슈 화면과 「이슈 › 내가 할 일」이 보여 준다
 function HomeTodo({ item }: { item: PersonTodoItem }) {
   const { guide, reason } = item.person;
   const issue = item.card.issue;
@@ -180,7 +169,6 @@ function HomeTodo({ item }: { item: PersonTodoItem }) {
           </p>
         )}
       </div>
-      {/* 주 버튼은 화면에 「새 이슈」 하나만 둔다 */}
       {link !== null && (
         <Link className="button" to={link.path} state={link.state}>
           {link.label}
@@ -190,7 +178,6 @@ function HomeTodo({ item }: { item: PersonTodoItem }) {
   );
 }
 
-// 「지금 처리 중」 한 줄의 글. 답을 남긴 이슈는 단계가 「사람 확인」이라 안내의 글을 쓴다
 function makeActiveSentence(
   card: IssueCard,
   personGuides: Map<number, PersonGuideWithReason>,

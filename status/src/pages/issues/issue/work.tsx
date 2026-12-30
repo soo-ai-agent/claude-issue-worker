@@ -1,4 +1,3 @@
-// 이슈의 「진행」 탭. 계획에 적은 할 일마다 어떤 커밋을 올렸는지 회차별로 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 
@@ -37,7 +36,6 @@ const TASK_STATE_TEXT: Record<TaskState, string> = {
 export function IssueWorkRoute() {
   const issueNumber = Number(useParams().issueNumber);
   const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  // 받는 중과 실패는 탭을 감싼 IssueLayout 이 그린다
   if (detail === undefined) {
     return null;
   }
@@ -61,7 +59,6 @@ export function IssueWorkRoute() {
 function getWorkRounds(detail: IssueDetail): WorkRound[] {
   const state = getDetailStage(detail);
   const prNumbers = getPullRequestNumbers(detail.pullRequest);
-  // 다시 착수하면 계획도 다시 적으므로 마지막 계획만 본다
   const lastPlan = detail.comments.findLast(isPlanComment);
   return makeWorkRounds({
     commits: detail.commits,
@@ -73,7 +70,6 @@ function getWorkRounds(detail: IssueDetail): WorkRound[] {
   });
 }
 
-// 한 회차. 할 일 목록을 먼저, 할 일 번호가 없는 커밋을 그 아래에 둔다
 function RoundSection({ round, issueNumber }: { round: WorkRound; issueNumber: number }) {
   return (
     <section className={styles.round}>

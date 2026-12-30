@@ -1,4 +1,3 @@
-// 요청을 적어 보내는 칸. 도는 실행이 있으면 보내기를 막고 멈추기 버튼을 보여 준다
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -21,9 +20,7 @@ import type { Workspace } from "@/types/shared";
 interface ChatComposerProps {
   workspace: Workspace;
   threadId: string;
-  // 이 작업에서 아직 끝나지 않은 실행
   busyRun: WorkflowRun | null;
-  // 보냈는데 실행이 아직 목록에 뜨지 않았다
   isWaitingForRun: boolean;
   onSent: () => void;
   onStartThread: () => void;
@@ -37,7 +34,6 @@ export function ChatComposer({
   onSent,
   onStartThread,
 }: ChatComposerProps) {
-  // 「파일」이나 「변경분」 탭을 보고 와도 쓰던 요청이 남게 브라우저에 저장한다
   const promptKey = getWritingKey(REPOSITORY, `workspace-prompt:${workspace.name}`);
   const [prompt, setPrompt] = useState(() => loadStoredText(promptKey));
   const queryClient = useQueryClient();

@@ -1,4 +1,3 @@
-// 「E2E 테스트 › 결과 보고」 화면. 고른 PR 에 테스터가 남긴 보고 코멘트를 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
@@ -39,7 +38,6 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
   const prs = getReportedPrs(commentsByPr);
   const { picked, missing, pick } = usePickedPr(prs);
   const boardQuery = useQuery(boardOptions());
-  // 열린 PR 만 어느 이슈의 것인지 안다. 병합되거나 닫힌 PR 은 PR 번호만 보인다
   const findIssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
   const options = prs.map((pr) => ({ pr, issue: findIssueOfPull(pr) }));
   const testLink = (
@@ -64,7 +62,6 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
     return <EmptyState title="아직 테스터가 남긴 결과 보고가 없어요." action={testLink} />;
   }
   const comments = commentsByPr.get(picked) ?? [];
-  // 마지막 보고만 펼치고 앞선 보고는 접어 둔다. 이슈의 테스트 탭과 같은 모양이다
   const [latest, ...earlier] = comments.toReversed();
   const issue = findIssueOfPull(picked);
 
@@ -111,7 +108,6 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
   );
 }
 
-// 보고 코멘트가 있는 PR 번호. 큰 번호부터
 function getReportedPrs(commentsByPr: Map<number, Comment[]>): number[] {
   const prs: number[] = [];
   for (const [pr, comments] of commentsByPr) {
@@ -122,7 +118,6 @@ function getReportedPrs(commentsByPr: Map<number, Comment[]>): number[] {
   return prs.sort((left, right) => right - left);
 }
 
-// 마지막 실행에서 검사 명령이 낸 글. 읽지 못하면 그리지 않는다
 function CommandLog({ pr }: { pr: number }) {
   const resultQuery = useQuery(testResultOptions(pr));
   const result = resultQuery.data ?? null;
@@ -141,7 +136,6 @@ function CommandLog({ pr }: { pr: number }) {
 }
 
 function ReportCard({ comment }: { comment: Comment }) {
-  // 코멘트의 첫 줄이 제목이고 나머지가 본문이다
   const [firstLine, ...restLines] = comment.body.trim().split("\n");
   const body = restLines.join("\n").trim();
   return (

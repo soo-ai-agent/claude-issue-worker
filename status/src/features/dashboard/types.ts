@@ -2,8 +2,6 @@ import type { Commit, Issue, PullRequest } from "@/types/github";
 import type { Turn } from "@/types/shared";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 
-// ── 이슈의 단계 ────────────────────────────────
-
 export enum Stage {
   QUEUE = "queue",
   WORK = "work",
@@ -15,7 +13,6 @@ export enum Stage {
   PERSON = "person",
 }
 
-// 그 단계가 지금 어떤 상태인가
 export enum Progress {
   RUNNING = "running",
   WAITING = "waiting",
@@ -29,7 +26,6 @@ export type StageState =
   | { progress: Progress.LIMITED; stage: Stage }
   | { progress: Progress.NEEDS_PERSON; stage: Stage.PERSON; cause: PersonCause };
 
-// 사람 확인이 필요한 까닭. 보여 줄 글은 utils/person.ts 에 있다
 export enum PersonCause {
   HALTED = "halted",
   WORKING_TOO_LONG = "stale",
@@ -53,23 +49,17 @@ export enum PersonCause {
   CHECK_FAILED = "check-failed",
 }
 
-// 이슈 하나와 그 PR, 그리고 지금 단계
 export interface IssueCard {
   issue: Issue;
   pullRequest: PullRequest | null;
   state: StageState;
 }
 
-// ── 홈, 흐름, 이슈 목록 ────────────────────────
-
 export interface PersonTodoItem {
   card: IssueCard;
   person: PersonGuideWithReason;
 }
 
-// ── 이슈 화면: 할 일과 커밋 ────────────────────
-
-// 일꾼의 커밋 한 묶음. 테스트나 리뷰가 실패할 때마다 다음 묶음이 시작된다
 export interface WorkRound {
   round: number;
   tasks: WorkTask[];
@@ -89,8 +79,6 @@ export enum TaskState {
   TODO = "todo",
 }
 
-// ── 이슈 화면: PR ──────────────────────────────
-
 export interface Merge {
   number: number;
   // 그사이 새 커밋이 들어오면 GitHub 이 이 값을 보고 409 로 병합을 막는다.
@@ -98,9 +86,6 @@ export interface Merge {
   method: string;
 }
 
-// ── 타임라인 ───────────────────────────────────
-
-// 그 일을 한 쪽
 export enum Actor {
   PERSON = "사람",
   DISPATCH = "착수",
@@ -113,7 +98,6 @@ export enum Actor {
 export interface TimelineEvent {
   time: string;
   numberText: string;
-  // 이슈와 PR 은 번호를 함께 써서, 번호가 PR 의 것인지 따로 적는다
   isPullRequest: boolean;
   actor: Actor;
   text: string;
@@ -135,8 +119,6 @@ export enum TimeUnit {
   HOUR = "시간",
   DAY = "일",
 }
-
-// ── 새 이슈 초안 ───────────────────────────────
 
 export interface DraftTurnRow {
   turn: Turn;

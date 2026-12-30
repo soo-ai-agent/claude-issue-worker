@@ -1,5 +1,3 @@
-// /tmp/pr-comments.json 에 모은 코멘트에서 앞선 회차의 지적을 뽑아, 일꾼의 지시문에 실을 글로 출력한다
-// 쓰기: print-earlier-fix-requests.js <지적 코멘트의 제목>...
 const fs = require("fs");
 
 const titles = process.argv.slice(2);
@@ -10,7 +8,7 @@ function isFixRequest(comment) {
 }
 
 const fixRequests = comments.filter(isFixRequest);
-// 마지막 지적은 이번에 고칠 일이라 뺀다. 지시문의 「작업」에 이미 들어 있다
+// 마지막 지적은 지시문의 「작업」에 이미 들어 있다
 const earlierRequests = fixRequests.slice(0, -1);
 
 if (earlierRequests.length > 0) {
@@ -20,7 +18,7 @@ if (earlierRequests.length > 0) {
   );
 }
 earlierRequests.forEach((request, index) => {
-  // 지적 글의 제목(## )이 지시문의 제목과 섞이지 않게 두 단계 낮춘다
+  // 지적 글의 제목이 지시문의 제목과 섞이지 않게 한다
   const textWithSmallerTitles = request.body.replace(/^## /gm, "#### ");
   console.log(`### ${index + 1}회차\n`);
   console.log(`${textWithSmallerTitles}\n`);

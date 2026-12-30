@@ -1,5 +1,4 @@
 #!/bin/bash
-# claude plugin eval: --json 경로에 EVAL_PASS(1 이면 통과, 0 이면 실패)로 채점한 결과를 쓴다
 if [ "$1 $2" = "plugin eval" ]; then
   echo "$*" >> "$SIM/claude-calls"
   json_path=$(printf '%s\n' "$@" | grep -A1 -x -- '--json' | tail -n1)
@@ -28,7 +27,6 @@ for file in ${CLAUDE_WRITES:-}; do
   mkdir -p "$(dirname "$file")"
   echo changed >> "$file"
 done
-# CLAUDE_CRASH: 대화를 만들기 전에 죽는다(결과 줄도 session_id 도 없다)
 if [ -n "${CLAUDE_CRASH:-}" ]; then
   exit 1
 fi
@@ -36,8 +34,6 @@ if [ -n "${CLAUDE_SLEEP:-}" ]; then
   printf '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"npm test"}}]}}\n'
   sleep "$CLAUDE_SLEEP"
 fi
-# 판정을 다시 묻는 실행(--resume)에는 CLAUDE_SAYS_AGAIN 으로 답한다. 없으면 같은 답을 되풀이한다.
-# CLAUDE_LIMIT_AGAIN_AT 을 주면 다시 묻는 실행만 한도에 걸린다
 case "$*" in
   *" --resume sim-session "*)
     [ -z "${CLAUDE_SAYS_AGAIN+x}" ] || CLAUDE_SAYS="$CLAUDE_SAYS_AGAIN"

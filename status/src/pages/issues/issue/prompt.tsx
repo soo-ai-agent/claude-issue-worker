@@ -1,4 +1,3 @@
-// 이슈의 「지시문」 탭. 엔진이 역할마다 실제로 건넨 지시문을 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 
@@ -11,7 +10,6 @@ import { isPromptComment } from "@/utils/comment-kind";
 export function IssuePromptRoute() {
   const issueNumber = Number(useParams().issueNumber);
   const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  // 받는 중과 실패는 탭을 감싼 IssueLayout 이 그린다
   if (detail === undefined) {
     return null;
   }

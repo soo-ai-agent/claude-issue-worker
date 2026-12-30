@@ -30,7 +30,7 @@ with open(sim / "calls", "a") as calls:
     calls.write(f"{method} {path} {data}\n")
 
 if "/tarball" in path:
-    # 공유 스킬 저장소: $SIM/skills-repo 를 GitHub 처럼 맨 위 폴더 하나로 감싼 tarball 로 준다
+    # GitHub 의 tarball 은 맨 위 폴더 하나로 감싸여 있다
     if not (sim / "skills-repo").is_dir():
         sys.exit(22)
     with tarfile.open(output, "w:gz") as tarball:
@@ -52,7 +52,6 @@ elif method == "GET" and path.startswith("contents/threads/") and (sim / "large-
 elif method == "GET" and path == "git/blobs/big":
     print(json.dumps({"sha": "big", "content": base64.b64encode((sim / "large-thread.json").read_bytes()).decode()}))
 elif method == "GET" and path.startswith("pulls?"):
-    # OPEN_PR 를 주면 그 브랜치에 열린 PR 이 이미 있는 것으로 답한다
     print(json.dumps([{"number": int(os.environ["OPEN_PR"])}]) if os.environ.get("OPEN_PR") else "[]")
 elif method == "POST" and path == "pulls":
     print('{"number": 17}')

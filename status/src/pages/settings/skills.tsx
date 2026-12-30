@@ -1,4 +1,3 @@
-// 「설정 › 스킬」 화면. 역할(일꾼, 테스터, 리뷰어)마다 늘 읽을 스킬을 고른다
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
@@ -17,7 +16,7 @@ import styles from "@/features/skills/components/skills-card.module.css";
 export function SettingsSkillsRoute() {
   const settingsQuery = useQuery(settingsFileOptions());
   const values = settingsQuery.data?.values ?? {};
-  // 설정을 받기 전에는 undefined 를 넘겨 로컬 스킬을 아직 묻지 않는다
+  // undefined 를 넘기면 로컬 스킬을 아직 묻지 않는다
   const addDirs = settingsQuery.data === undefined ? undefined : (values.CLAUDE_ADD_DIRS ?? "");
   const localQuery = useQuery(localSkillsOptions(addDirs));
   const { repo, groups, repository, shared } = useReadSkillsConnection(values);
@@ -37,7 +36,6 @@ export function SettingsSkillsRoute() {
   if (repo !== "" && (repository.status === "pending" || isSharedPending)) {
     return <QueryLoading />;
   }
-  // 공유 스킬을 읽지 못해도 로컬 스킬은 고를 수 있게 한다
   const sharedSkills = shared.status === "success" ? shared.data : [];
   const skills = mergeSkills(localQuery.data, pickSkillsInGroups(sharedSkills, groups));
 

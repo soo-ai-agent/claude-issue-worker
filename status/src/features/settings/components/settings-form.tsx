@@ -1,5 +1,3 @@
-// 설정 칸 묶음과 「저장」 버튼. 한 화면에 묶음이 여럿이어도 폼과 「저장」은 하나다.
-// 설정 화면과 E2E 테스트 설정 화면이 함께 쓴다
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, type ReactNode, useState } from "react";
 
@@ -16,7 +14,6 @@ import { QuickSetup } from "@/features/tests/components/quick-setup";
 import { saveSettings, settingsFileOptions } from "@/lib/github/settings";
 import styles from "./settings-form.module.css";
 
-// 제목 아래에 칸을 모은 묶음 하나
 interface SettingGroup {
   title: string;
   description?: ReactNode;
@@ -28,7 +25,6 @@ interface SettingsFormProps extends SettingGroup {
   hasQuickSetup?: boolean;
 }
 
-// 묶음이 하나인 화면의 폼
 export function SettingsForm({
   title,
   description,
@@ -45,7 +41,7 @@ interface SettingsGroupsFormProps {
   hasQuickSetup?: boolean;
 }
 
-// 묶음이 여럿인 화면의 폼. 묶음마다 폼을 따로 두면 한 묶음만 저장되고 나머지는 남는다
+// 묶음마다 폼을 따로 두면 한 묶음만 저장되고 나머지는 남는다
 export function SettingsGroupsForm({ groups, hasQuickSetup = false }: SettingsGroupsFormProps) {
   const settingsQuery = useQuery(settingsFileOptions());
   if (settingsQuery.isPending) {
@@ -71,7 +67,6 @@ interface SettingsFieldsProps {
 
 function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsProps) {
   const queryClient = useQueryClient();
-  // 사람이 고친 칸의 값. 고치지 않은 칸은 들어 있지 않다
   const [editedValues, setEditedValues] = useState<Record<string, string>>({});
   const save = useMutation({
     mutationFn: saveSettings,
@@ -85,7 +80,6 @@ function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsPr
   const hasProblem = rows.some((row) => row.problem !== null);
   const canSave = changedCount > 0 && !hasProblem && !save.isPending;
   const formLabel = groups.map((group) => group.title).join(", ");
-  // 묶음이 하나면 저장 줄을 그 카드 안에, 여럿이면 카드들 아래에 둔다
   const isOneGroup = groups.length === 1;
 
   function changeValue(name: string, value: string) {

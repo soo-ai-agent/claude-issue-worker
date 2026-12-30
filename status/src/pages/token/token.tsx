@@ -1,4 +1,3 @@
-// 「토큰」 화면. 대시보드가 GitHub 저장소를 읽고 쓸 때 쓰는 토큰을 넣고, 바꾸고, 지운다
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ClipboardEvent, type FormEvent, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
@@ -24,20 +23,17 @@ import { StatusTone } from "@/types/shared";
 export function TokenRoute() {
   const queryClient = useQueryClient();
   const [hasToken, setHasToken] = useState(() => loadToken() !== "");
-  // 이 화면에서 방금 새 토큰을 저장했나
   const [isJustSaved, setIsJustSaved] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   function remove() {
     removeToken();
-    // clear 는 떠 있는 화면에 알리지 않아, 메뉴의 할 일 수와 탭 제목의 수가 다음 읽기까지 남는다.
-    // 지우기 전에 조회마다 비웠다고 알린다
+    // clear 는 떠 있는 화면에 알리지 않아 옛 자료가 남으므로 먼저 reset 한다
     for (const query of queryClient.getQueryCache().getAll()) {
       query.reset();
     }
     queryClient.clear();
-    // 비공개 저장소의 코드가 함께 쓰는 컴퓨터에 남지 않게,
-    // 고치다 만 코드와 쓰던 글(새 이슈, 「대화로 작업」의 요청, 이슈 「고치기」)도 지운다
+    // 함께 쓰는 컴퓨터에 비공개 저장소의 코드가 남지 않게 한다
     clearStoredDrafts();
     setHasToken(false);
     setIsJustSaved(false);
@@ -92,7 +88,6 @@ export function TokenRoute() {
   );
 }
 
-// 저장된 토큰으로 Secrets 를 읽을 수 있는지 알려 준다
 function PermissionBadge() {
   const installQuery = useQuery(installCheckOptions());
 
@@ -100,7 +95,6 @@ function PermissionBadge() {
     return <StatusBadge tone={StatusTone.IDLE} label="권한 확인 중" />;
   }
   if (installQuery.isError) {
-    // 네트워크나 요청 한도 탓이면 토큰은 멀쩡하므로 새 토큰을 넣으라고 하지 않는다
     if (!canTokenHelp(installQuery.error)) {
       return <StatusBadge tone={StatusTone.WAITING} label="권한을 확인하지 못했어요" />;
     }
@@ -111,7 +105,7 @@ function PermissionBadge() {
       />
     );
   }
-  // 토큰에 Secrets 권한이 없으면 GitHub 이 Secret 이 있는지 알려 주지 않아 null 이 온다
+  // 토큰에 Secrets 권한이 없으면 GitHub 이 알려 주지 않아 null 이 온다
   if (installQuery.data.hasSecret === null) {
     return (
       <StatusBadge
@@ -123,17 +117,14 @@ function PermissionBadge() {
   return <StatusBadge tone={StatusTone.OK} label="Secrets 읽기 권한 있음" />;
 }
 
-// 방금 저장한 토큰으로 Secrets 를 읽을 수 있으면 홈으로 보내고, 읽지 못하면 이 화면에 머물러 알린다.
-// 저장할 때는 저장소가 읽히는지만 봐서, 저장소를 고르지 않아 읽기만 되는 토큰도 저장되기 때문이다
+// 저장할 때는 저장소가 읽히는지만 봐서, Secrets 권한이 없는 토큰도 저장된다
 function SavedTokenCheck() {
   const installQuery = useQuery(installCheckOptions());
 
   if (installQuery.isPending) {
     return <QueryLoading label="토큰을 저장했어요. 권한을 확인하는 중이에요…" />;
   }
-  // 확인하지 못한 까닭(네트워크, 요청 한도)을 그대로 알린다. 저장소를 고르지 않은 탓으로 돌리지 않는다
   if (installQuery.isError) {
-    // 권한이 없다고 확인된 실패(401, 403)를 「확인하지 못했어요」라고 적으면 위의 알림과 어긋난다
     const checkText = canTokenHelp(installQuery.error)
       ? "저장한 토큰에 권한이 모자라요. 위 1번으로 새 토큰을 만들어 주세요."
       : "토큰은 저장했지만 권한을 확인하지 못했어요.";
@@ -149,7 +140,6 @@ function SavedTokenCheck() {
   if (installQuery.data.hasSecret !== null) {
     return <Navigate to={HOME_PATH} />;
   }
-  // 새 토큰을 넣다 실패해도 이 알림은 남는다. 실패한 토큰이 아니라 저장된 토큰 이야기임을 적는다
   return (
     <p className={noticeStyles.warning} role="status">
       지금 저장된 토큰은 Secrets 읽기 권한이 없어요. 위 2번에서 이 저장소를 골랐는지 확인해 주세요.
@@ -171,9 +161,8 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps) {
   const save = useMutation({
     mutationFn: saveTokenIfValid,
     onSuccess: () => {
-      // 옛 토큰으로 읽어 둔 것을 비우고, 이 화면에 보이는 것은 새 토큰으로 다시 읽는다
       void queryClient.resetQueries();
-      // 권한이 모자라면 이 화면에 머무르므로, 저장한 토큰을 입력 칸에 남겨 두지 않는다
+      // 권한이 모자라면 이 화면에 머무르므로 저장한 토큰을 입력 칸에서 지운다
       setToken("");
       onSaved();
     },
@@ -184,7 +173,6 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps) {
     save.mutate(token.trim());
   }
 
-  // 토큰을 붙여 넣으면 버튼을 누르지 않아도 바로 저장한다
   function savePasted(event: ClipboardEvent<HTMLInputElement>) {
     const pasted = event.clipboardData.getData("text");
     if (hasGithubTokenShape(pasted)) {

@@ -1,7 +1,5 @@
 #!/bin/bash
-# PreToolUse(Bash): 되돌릴 수 없는 명령을 막아요. 종료 코드 2 와 stderr 의 이유를 Claude 가 받아요.
-# 엔진이 CI 에서 Claude 를 돌릴 때도 이 훅이 걸려요. 평소 명령(git add/commit/diff, npm test,
-# rm -rf node_modules 같은 폴더 하나 지우기)은 막지 않아요.
+# 종료 코드 2 로 끝나면 Claude Code 가 명령을 막고 stderr 의 이유를 Claude 에게 넘겨요
 
 node -e '
 const fs = require("fs");
@@ -13,7 +11,6 @@ try {
   process.exit(0);
 }
 
-// 저장소 전체나 홈, 루트를 날리는 대상만 막아요. 그 아래 폴더 하나는 지워도 돼요
 const wipeTargets = new Set(["/", "/*", "~", "~/", "~/*", ".", "./", "./*", "..", "../", "../*", "*",
   "$HOME", "$HOME/", "$HOME/*", "${HOME}", "${HOME}/", "\"$HOME\"",
   // 체크포인트도 .git 안에 있어서 .git 을 지우면 되돌릴 길이 사라져요

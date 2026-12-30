@@ -1,4 +1,3 @@
-// 이 파일이 하는 일: Claude 실행 기록에서 사용량 한도에 걸렸는지 보고, 걸렸으면 한도가 풀리는 시각(초)을 찍는다
 const fs = require("fs");
 
 const LOG_FILE = "/tmp/claude-log.jsonl";
@@ -39,7 +38,6 @@ function isLimitRejection(event) {
   return event.type === "rate_limit_event" && Boolean(info) && info.status === "rejected";
 }
 
-// 한도에 걸리지 않았으면 null 을 돌려준다
 function findResetTime(events, now) {
   const unknownResetTime = now + UNKNOWN_RESET_WAIT_SECONDS;
 

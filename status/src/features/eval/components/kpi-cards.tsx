@@ -1,4 +1,3 @@
-// 요약 탭의 숫자 카드. 지금 값, 기준과의 차이, 회차별 작은 그래프를 보인다
 import {
   RATIO_RANGE,
   getValueRange,
@@ -24,7 +23,6 @@ const SIGNAL_LABELS: Record<Signal, string> = {
 };
 
 export function KpiCards({ kpis, margin }: { kpis: Kpi[]; margin: number }) {
-  // 예: 「±10」
   const marginText = `±${Math.round(margin * 100)}`;
   return (
     <div>
@@ -87,7 +85,6 @@ const SPARK_WIDTH = 120;
 const SPARK_HEIGHT = 32;
 const SPARK_INSET = 4;
 
-// 회차별 값을 잇는 작은 선. 값이 둘은 있어야 선이 된다
 function Sparkline({ kpi }: { kpi: Kpi }) {
   const values = kpi.trend.filter((value) => value !== null);
   if (values.length < 2) {

@@ -1,4 +1,3 @@
-// 「빠른 설정」. 저장소에 맞는 테스트 설정을 추천하고, 누르면 아래 칸을 채운 뒤 저장까지 잇는다
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -56,7 +55,6 @@ interface AdviceProps {
   advice: SetupAdvice;
   isReadFailed: boolean;
   form: QuickSetupForm;
-  // 라디오 버튼을 한 묶음으로 잇는 이름
   groupName: string;
 }
 
@@ -67,7 +65,6 @@ function Advice({ advice, isReadFailed, form, groupName }: AdviceProps) {
     advice.options.find((option) => option.id === pickedId) ??
     findDefaultOption(advice, form.savedValues);
 
-  // 고른 추천을 저장까지 마쳤다 → 채우기만 하고 저장하지 않았다 → 아직 채우지 않았다
   const isDone = picked !== undefined && isSameOption(picked, form.savedValues);
   const isFilled = picked !== undefined && !isDone && isSameOption(picked, form.currentValues);
   const canFill = picked !== undefined && !isDone && !isFilled;
@@ -211,7 +208,6 @@ function Choices({ groupName, advice, pickedId, onPick }: ChoicesProps) {
   );
 }
 
-// 사람이 고르기 전에 골라 둘 추천. 어떤 프로젝트인지 모르면 골라 두지 않는다
 function findDefaultOption(
   advice: SetupAdvice,
   savedValues: Record<string, string>,
@@ -227,7 +223,6 @@ function isSameOption(option: SetupOption, values: Record<string, string>): bool
   return Object.keys(getChangedValues(option, values)).length === 0;
 }
 
-// 추천 값 가운데 values 에 적힌 것과 다른 것만 남긴다
 function getChangedValues(
   option: SetupOption,
   values: Record<string, string>,

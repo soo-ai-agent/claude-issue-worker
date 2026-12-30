@@ -1,4 +1,3 @@
-/* 좁은 화면에서도 거르기 단추가 한 줄로 남고, 넘치면 옆으로 민다 */
 .tabs {
   display: flex;
   gap: var(--space-1);
@@ -38,7 +37,6 @@
   color: var(--ink-2) !important;
 }
 
-/* 이름을 낱말 중간에서 끊지 않는다. 표가 넓어지면 옆으로 민다 */
 .columnHead {
   min-width: 88px;
   max-width: 120px;
@@ -68,7 +66,6 @@
   background: var(--surface-sunken);
 }
 
-/* 사례 이름 열은 옆으로 밀어도 남는다 */
 .matrix thead tr:first-child th:first-child,
 .caseHead {
   position: sticky;
@@ -132,7 +129,6 @@
   color: var(--data) !important;
 }
 
-/* 통과는 초록 글자, 실패는 빨간 바탕. 글자도 함께 바뀐다 */
 .cell[data-value="1"] {
   color: var(--ok) !important;
   font-weight: 500;
@@ -163,7 +159,6 @@
   font-size: 11px;
 }
 
-/* 빈 칸의 점은 내용이 아니라 자리만 알린다 */
 .none {
   color: var(--line-strong);
 }

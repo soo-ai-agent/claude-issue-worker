@@ -1,4 +1,3 @@
-// 이슈에 코멘트를 남기는 칸
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 
@@ -14,19 +13,17 @@ import styles from "./comment-form.module.css";
 
 interface CommentFormProps {
   issue: Issue;
-  // 완료 기준을 묻는 질문에 답할 차례일 때만 준다. 답에 채울 틀이다
   answerTemplate?: string;
 }
 
 export function CommentForm({ issue, answerTemplate }: CommentFormProps) {
-  // 사람이 친 글만 기억한다. 치기 전(null)에는 틀을 보여 주므로,
-  // 질문이 칸보다 늦게 와도 틀이 들어가고 쓰던 글은 덮지 않는다
+  // 틀을 상태에 넣으면 질문이 늦게 왔을 때 틀이 빠지거나 쓰던 글을 덮는다
   const [typed, setTyped] = useState<string | null>(null);
   const body = typed ?? answerTemplate ?? "";
   const creation = useCreateComment(issue.number);
   const formRef = useRef<HTMLDivElement>(null);
 
-  // 「코멘트 남기기」 링크로 왔으면 이 칸이 보이게 화면을 내린다. 같은 링크를 또 눌러도 key 가 바뀌어 다시 내려간다
+  // 같은 링크를 또 눌러도 location.key 는 바뀐다
   const location = useLocation();
   const scrollRequestKey = location.state?.toComment === true ? location.key : undefined;
   useEffect(() => {
@@ -35,7 +32,6 @@ export function CommentForm({ issue, answerTemplate }: CommentFormProps) {
     }
   }, [scrollRequestKey]);
 
-  // 질문에 답할 때 완료 기준이 없으면 Claude 가 같은 질문을 다시 한다
   const needsChecklist = answerTemplate !== undefined && readChecklist(body).length === 0;
   const isTemplateOnly = body.trim() === answerTemplate?.trim();
 

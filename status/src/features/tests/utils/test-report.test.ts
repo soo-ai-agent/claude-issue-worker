@@ -6,7 +6,6 @@ import {
   readUnmetCriteria,
 } from "@/features/tests/utils/test-report";
 
-// 결과 칸이 없는 옛 보고
 const OLD_REPORT = [
   "## 완료 기준별 결과",
   "| 완료 기준 | 결과 | 어떻게 확인했나 |",

@@ -88,7 +88,6 @@ test("카드가 없는 번호의 줄에 PR 의 기록이 하나라도 있으면 
   expect(getLaneName({ key: "엔진", card: null, events: [issueEvent] })).toBe("엔진");
 });
 
-// 줄 이름은 timeline-events.ts 가 기록에 실은 PR 표시로 정하므로, 그 파일이 만든 기록으로도 본다
 test("실패한 실행, 라벨, 코멘트 가운데 하나만 남은 PR 의 줄도 'PR #N' 으로 적는다", () => {
   const failedRun: WorkflowRun = {
     id: 1,
@@ -101,7 +100,6 @@ test("실패한 실행, 라벨, 코멘트 가운데 하나만 남은 PR 의 줄�
     updated_at: "2026-12-18T00:01:00Z",
     html_url: "https://github.com/o/r/actions/runs/1",
   };
-  // GitHub 은 PR 인 이슈에만 pull_request 를 싣는다
   const pullRequestIssue = { number: 11, pull_request: {} };
   const labeled = { event: "labeled", created_at: "2026-12-18T00:02:00Z" };
   const comment: Comment = {

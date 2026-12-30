@@ -1,4 +1,3 @@
-// 초안 대화의 표. 줄마다 고르는 칸이 있고, 맨 위 칸은 보이는 대화를 모두 고르거나 푼다
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 

@@ -1,4 +1,3 @@
-// 테스터가 낸 import 표(누가 누구를 가져다 쓰는지)를 읽는다. 모양이 하나라도 다르면 통째로 버린다
 import type { ImportGraph } from "@/features/impact/types";
 
 // 아래 한도는 엔진(shared/impact 의 graph.js, files.js)과 같아야 두 결과가 어긋나지 않는다
@@ -95,7 +94,6 @@ function isFilePath(value: unknown): boolean {
   return typeof value === "string" && value !== "" && value.length <= MAX_PATH_LENGTH;
 }
 
-// 표는 파일을 이름 대신 files 목록의 몇 번째인지(index)로 적는다
 function isIndex(value: unknown, fileCount: number): boolean {
   return isCount(value) && value < fileCount;
 }
@@ -109,7 +107,6 @@ function isIndexList(value: unknown, fileCount: number): value is number[] {
   );
 }
 
-// 파일마다 그 파일을 가져다 쓰는 파일의 목록. 예: [[2, 3], [], [1]]
 function isImporterTable(value: unknown, fileCount: number): value is number[][] {
   return (
     Array.isArray(value) &&
@@ -118,7 +115,6 @@ function isImporterTable(value: unknown, fileCount: number): value is number[][]
   );
 }
 
-// 파일과 그 파일에서 풀지 못한 import 의 수. 예: [[1, 2], [3, 1]]
 function isUnresolvedTable(value: unknown, fileCount: number): value is [number, number][] {
   return (
     Array.isArray(value) &&

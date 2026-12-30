@@ -1,4 +1,3 @@
-// 「설정 옮기기」 카드. 설정 파일과 MCP 서버 목록을 한 파일로 내려받고, 그 파일을 가져온다
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ChangeEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -20,10 +19,8 @@ import {
 
 export function BundleCard() {
   const queryClient = useQueryClient();
-  // 내려받을 파일. 받는 순간에만 있다
   const [downloadFile, setDownloadFile] = useState<{ url: string; name: string }>();
   const downloadLinkRef = useRef<HTMLAnchorElement>(null);
-  // 고른 파일에서 읽은 설정. 가져올지 묻는 동안만 있다
   const [pickedBundle, setPickedBundle] = useState<Bundle>();
   const [readProblem, setReadProblem] = useState<string | null>(null);
 

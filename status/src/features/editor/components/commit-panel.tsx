@@ -1,4 +1,3 @@
-// 내가 고친 파일의 목록과 커밋을 올리는 칸. 고친 파일이 있을 때만 보인다
 import { type Dispatch, type SetStateAction, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
@@ -22,7 +21,6 @@ import styles from "./commit-panel.module.css";
 
 interface CommitPanelProps {
   branch: string;
-  // 기본 코드를 고칠 때는 null 이다
   issueNumber: number | null;
   codeRef: string;
   entries: TreeEntry[];
@@ -52,7 +50,6 @@ export function CommitPanel({
   const titleId = useId();
   const draftPaths = getDraftPaths(drafts);
   const conflictPaths = getConflictPaths(drafts, entries);
-  // 보던 파일을 고쳤으면 그 파일의, 아니면 첫 파일의 영향 범위로 간다
   const isSelectedEdited = selectedPath !== null && draftPaths.includes(selectedPath);
   const impactPath = isSelectedEdited ? selectedPath : draftPaths[0];
 
@@ -152,13 +149,11 @@ function findBlockedReason(commitBlock: CommitBlock | null, conflictPaths: strin
 
 interface NewCommitNoticeProps {
   conflictPaths: string[];
-  // 고치기 시작했을 때의 커밋
   base: string;
   codeRef: string;
   onAccept: () => void;
 }
 
-// 고치는 사이 다른 커밋이 올라왔으면 알린다
 function NewCommitNotice({ conflictPaths, base, codeRef, onAccept }: NewCommitNoticeProps) {
   if (conflictPaths.length > 0) {
     return (

@@ -1,4 +1,3 @@
-// 이슈의 「계획」 탭. 일꾼이 일하기 전에 적은 계획과 코멘트 칸을 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
 
@@ -14,7 +13,6 @@ const SPEC_START = "📋";
 export function IssuePlanRoute() {
   const issueNumber = Number(useParams().issueNumber);
   const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  // 받는 중과 실패는 탭을 감싼 IssueLayout 이 그린다
   if (detail === undefined) {
     return null;
   }

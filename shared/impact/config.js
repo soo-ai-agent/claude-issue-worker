@@ -1,4 +1,3 @@
-// 이 파일이 하는 일: import 를 푸는 데 필요한 설정(tsconfig.json, jsconfig.json, package.json)을 읽는다
 const fs = require("fs");
 const path = require("path");
 const { getRelativePath, isInsidePath } = require("./files");
@@ -6,7 +5,7 @@ const { ts } = require("./typescript");
 
 const MAX_CONFIG_BYTES = 1024 * 1024;
 
-// typescript 의 오류 번호. 둘 다 「컴파일할 파일이 없다」는 뜻이라 import 를 푸는 데는 지장이 없다
+// typescript 의 오류 번호. 「컴파일할 파일이 없다」는 뜻이라 import 를 푸는 데는 지장이 없다
 const EMPTY_FILES_ERROR = 18002;
 const NO_INPUTS_ERROR = 18003;
 const HARMLESS_CONFIG_ERRORS = [EMPTY_FILES_ERROR, NO_INPUTS_ERROR];
@@ -19,7 +18,6 @@ const DEPENDENCY_FIELDS = [
 ];
 const LOCAL_DEPENDENCY = /^(file|link|workspace|portal):/; // file:./ui, workspace:*
 
-// 한 번 구한 답을 적어 두고, 같은 것을 다시 물으면 적어 둔 답을 준다
 function cacheResults(makeResult) {
   const results = new Map();
   return (key) => {
@@ -34,7 +32,6 @@ function keepName(name) {
   return name;
 }
 
-// typescript 는 파일을 읽을 때 여기 적힌 함수만 부른다.
 // ts.sys 는 심볼릭 링크를 따라 저장소 밖 파일까지 읽으므로 컴파일러에 그대로 넘기지 않는다
 function makeSafeHost(root) {
   const isInsideDir = cacheResults((dir) => {
@@ -78,7 +75,6 @@ function makeSafeHost(root) {
 
   const isCaseSensitive = ts.sys.useCaseSensitiveFileNames;
 
-  // tsconfig 의 include, exclude 에 맞는 파일을 찾는다
   function readDirectory(dir, extensions, excludes, includes, depth) {
     return ts.matchFiles(
       dir,
@@ -115,7 +111,6 @@ function makeConfig(root, { dir, options, files, references }) {
     files: new Set(files),
     references,
     lookup: makeModuleLookup(root, options),
-    // .d.ts 와 짝이 되는 구현 파일(.js)을 찾을 때 쓴다
     implementationLookup: makeModuleLookup(root, {
       ...options,
       allowJs: true,
@@ -152,7 +147,6 @@ function makeConfigReader(root, files, host) {
     });
   });
 
-  // 같은 폴더부터 위로 올라가며 처음 만나는 설정을 쓴다
   const getNearestConfig = cacheResults((dir) => {
     const candidates = [
       path.posix.join(dir, "tsconfig.json"),
@@ -208,7 +202,6 @@ function makePackageReader(root, files) {
   const packageNames = [...packages.values()].map((packageJson) => packageJson.name);
   const workspaceNames = new Set(packageNames.filter(Boolean));
 
-  // 이 폴더에서 쓸 수 있는 외부 라이브러리 이름. 위 폴더의 package.json 에 적힌 것도 쓸 수 있다
   const getDependencies = cacheResults((dir) => {
     const parentNames = dir === "." ? [] : getDependencies(path.posix.dirname(dir));
     const names = new Set(parentNames);

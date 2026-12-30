@@ -1,4 +1,3 @@
-// 견준 결론. 통과인지 검토가 필요한지, 어느 사례가 떨어졌는지, 왜 견주지 못했는지 알린다
 import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -22,7 +21,6 @@ interface CompareSummaryProps {
   baselineLabel: string;
   canCompare: boolean;
   diffs: CaseDiff[];
-  // 사례 탭을 보고 있으면 없다
   casesTabTo: string | null;
 }
 
@@ -43,7 +41,6 @@ export function CompareSummary({
   // 실패 로그는 기본 브랜치의 최신 결과에만 있다
   const isLatest = candidateSource.kind === EvalSourceKind.LATEST;
   const hasFailure = candidate.cases.some((evalCase) => evalCase.failures.length > 0);
-  // 최신 결과는 위의 선택 상자에 커밋이 안 보여서 여기에 적는다
   const isBaselineLatest = baselineSource?.kind === EvalSourceKind.LATEST;
 
   return (

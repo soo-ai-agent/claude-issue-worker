@@ -1,4 +1,3 @@
-// 이슈 댓글로 Claude 에게 보낸 코드 수정 요청의 목록. 누르면 그 줄로 간다
 import { Link } from "react-router-dom";
 
 import { getSentCodeRequests } from "@/features/dashboard/utils/code-request";

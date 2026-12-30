@@ -1,4 +1,3 @@
-// PR 화면의 「영향 범위」. 엔진의 테스터가 계산해 둔 표(impact.json)를 보여 준다
 import { useQuery } from "@tanstack/react-query";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -18,7 +17,6 @@ const OPEN_FILE_LIMIT = 30;
 
 interface ImpactSectionProps {
   pr: number;
-  // PR 의 마지막 커밋
   headSha: string;
   isOpen: boolean;
 }
@@ -170,7 +168,6 @@ function ImpactFiles({ impact }: { impact: Impact }) {
   );
 }
 
-// 한 단계의 파일 목록
 function HopFiles({ group, isOpen }: { group: ImpactGroup; isOpen: boolean }) {
   const { hop, files } = group;
   return (

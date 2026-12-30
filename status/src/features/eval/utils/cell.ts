@@ -1,4 +1,3 @@
-// 사례 표의 칸 하나를 글로 적는다
 import { getGrade } from "@/features/eval/utils/compare";
 import { getCriterionLabel } from "@/features/eval/utils/eval";
 import {
@@ -19,7 +18,6 @@ export function getColumnLabel(column: MatrixColumn): string {
   return column.kind === ColumnKind.AXIS ? getCriterionLabel(column.name) : column.name;
 }
 
-// 표에 적는 짧은 글. 예: 「통과」, 「2/3」, 「S」
 export function makeCellText(column: MatrixColumn, value: number | null, runs: number): string {
   if (value === null) {
     return "";
@@ -36,7 +34,6 @@ export function makeCellText(column: MatrixColumn, value: number | null, runs: n
   return `${Math.round(value * runs)}/${runs}`;
 }
 
-// 옆 창에 적는 긴 글. 예: 「통과」, 「2/3」, 「강함 85점」
 export function makeCellDetailText(
   column: MatrixColumn,
   value: number | null,
@@ -51,7 +48,6 @@ export function makeCellDetailText(
   return makeCellText(column, value, runs);
 }
 
-// 마우스를 올리면 보이는 글. 예: 「detect-bug · 기준 통과 → 후보 실패」
 export function makeCellTitle(cell: MatrixCell): string {
   const label = getColumnLabel(cell.column);
   const now = makeCellDetailText(cell.column, cell.now, cell.runs);

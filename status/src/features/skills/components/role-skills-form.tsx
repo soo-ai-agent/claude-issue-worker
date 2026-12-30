@@ -1,4 +1,3 @@
-// 역할마다 스킬을 고르고 한꺼번에 설정 파일에 저장한다
 import { useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -17,7 +16,6 @@ interface RoleSkillsFormProps {
 }
 
 export function RoleSkillsForm({ skills, values }: RoleSkillsFormProps) {
-  // 고치고 아직 저장하지 않은 것. 예: { CLAUDE_WORK_SKILLS: ["commit", "react"] }
   const [edited, setEdited] = useState<Record<string, string[]>>({});
   const save = useChangeSettings();
   const changedSettings = makeChangedRoleSettings(edited, values);
@@ -185,7 +183,6 @@ function SkillPicker({ role, skills, selectedNames, onToggle }: SkillPickerProps
   );
 }
 
-// 고른 스킬이 지금 목록에 없으면 row 가 null 이다
 function getSourceLabel(row: SkillRow | null): string {
   if (row === null) {
     return "찾지 못함";

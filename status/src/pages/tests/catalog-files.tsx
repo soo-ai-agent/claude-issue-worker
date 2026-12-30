@@ -1,4 +1,3 @@
-// 테스트 파일을 화면 테스트와 기본 테스트로 나누고, 파일마다 테스트 이름과 「하는 일」을 늘어놓는다
 import { Link } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
@@ -10,7 +9,6 @@ import type { CatalogFile, CatalogTest } from "@/features/tests/utils/test-catal
 export function FileGroups({ files }: { files: CatalogFile[] }) {
   const screenFiles = files.filter((file) => file.kind === TestKind.SCREEN);
   const basicFiles = files.filter((file) => file.kind === TestKind.BASIC);
-  // 한 가지뿐이면 나누지 않는다
   if (screenFiles.length === 0) {
     return <FileGroup title="테스트 파일" files={basicFiles} />;
   }
@@ -63,7 +61,6 @@ function FileGroup({ title, description, hasCaptureLink = false, files }: FileGr
   );
 }
 
-// 테스트가 이보다 많은 파일은 접어 둔다
 const OPEN_LIMIT = 10;
 
 function FileCard({ file }: { file: CatalogFile }) {

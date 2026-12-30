@@ -1,4 +1,3 @@
-// 표의 「한 일」 칸
 import { NoValue } from "@/components/ui/no-value";
 import styles from "@/features/logs/components/logs.module.css";
 import { getRoleName } from "@/features/logs/utils/role-name";
@@ -40,7 +39,6 @@ function SummaryStateText({ state, showHandoff }: { state: SummaryState; showHan
   return <SummaryText summary={state.summary} showHandoff={showHandoff} />;
 }
 
-// 한 일을 알면 한 일을, 모르면 결과 한 줄을 보인다
 function SummaryText({ summary, showHandoff }: { summary: LogSummary; showHandoff: boolean }) {
   const { doneText, handoff, fromLog } = summary;
   if (doneText !== "") {
@@ -58,7 +56,6 @@ function SummaryText({ summary, showHandoff }: { summary: LogSummary; showHandof
   if (handoff === "") {
     return <NoValue />;
   }
-  // 로그에서 그대로 옮긴 줄은 자료 글꼴(data)로 쓴다
   const className = fromLog ? `data ${styles.resultCell}` : styles.resultCell;
   return (
     <span className={className} title={handoff}>

@@ -1,4 +1,3 @@
-// 로그 글 하나를 읽어 「한 일」과 「결과」를 뽑는다. 역할마다 찍는 줄이 달라 뽑는 법은 role-summary/ 에 역할별로 둔다
 import { RoleKey } from "@/config/engine";
 import { parseLog } from "@/features/logs/utils/logs";
 import {
@@ -59,7 +58,7 @@ function makeRoleSummary(role: string, lines: string[]): RoleSummary {
   }
 }
 
-// 엔진이 머리말에 did= 를 남기기 전의 옛 로그만 본문에서 문장을 만든다
+// 옛 로그의 머리말에는 did= 가 없다
 export function getDoneText(header: LogHeader | null, role: string, lines: string[]): string {
   return header?.doneText ?? makeRoleDoneText(role, lines);
 }
@@ -90,7 +89,6 @@ function makeRoleDoneText(role: string, lines: string[]): string {
 // 예: 「issue #17: 착수해요」, 「PR #9: 이슈 #3 가 닫혀 닫고 브랜치 claude/issue-3 를 지웠어요」
 const ISSUE_NUMBER_PATTERN = /(?:^issue|이슈) #(\d+)/;
 
-// 주기 점검이 손댄 이슈 번호를 작은 것부터 돌려준다. 보고 넘어가기만 한 이슈는 뺀다
 export function readIssueNumbers(lines: string[]): number[] {
   const handledLines = lines.filter(
     (line) => !line.includes("건너뜀") && !line.includes("그대로 둬요"),
@@ -99,7 +97,7 @@ export function readIssueNumbers(lines: string[]): number[] {
   return [...new Set(numbers)].sort((left, right) => left - right);
 }
 
-// 먼저 읽을 로그를 고른다. 주기 점검은 자주 돌아 다른 역할의 자리를 다 차지하므로 따로 센다
+// 주기 점검은 자주 돌아 다른 역할의 자리를 다 차지하므로 따로 센다
 export function pickSummaryFiles<T extends { role: string }>(
   files: T[],
   max: number,

@@ -186,7 +186,6 @@ class RolesTest(unittest.TestCase):
 
     @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
     def test_테스터가_Claude_를_부르지_않아도_영향_범위를_계산해_기록_브랜치에_올린다(self):
-        # 사람이 push 한 변경에서 앞선 실행의 impact.json 이 폴더째 지워진 채로 남지 않는다
         run = self.run_role("test", "--pr", "17", "--command-only", settings=TESTER_SETTINGS, files=TS_FILES,
                             feat_files=TS_CHANGE)
 
@@ -298,7 +297,6 @@ class RolesTest(unittest.TestCase):
         files = run.remote_files["claude-tests"]
         for name in ("result.json", "report.md", "command.log", "captures/m/home.png"):
             self.assertIn(f"tests/pr-17/{name}", files)
-        # 그림이 아닌 파일은 대시보드에 올리지 않는다. PR 의 파일도 따라 올라가지 않는다
         self.assertNotIn("tests/pr-17/captures/a.txt", files)
         self.assertNotIn("app.txt", files)
         result = json.loads(subprocess.run(
@@ -308,7 +306,6 @@ class RolesTest(unittest.TestCase):
                          (88, 17, "PASSED", ["m/home.png"]))
         test_comment = [call for call in run.calls if call.startswith("POST issues/17/comments") and "🧪" in call][-1]
         self.assertIn("<!-- claude-run:88 -->", test_comment)
-        # 출력이 브랜치에 올라가므로 검사 명령은 MCP 비밀을 받지 못한다
         log = subprocess.run(["git", "-C", str(self.sim / "origin.git"), "show", "claude-tests:tests/pr-17/command.log"],
                              capture_output=True, text=True, check=True).stdout
         self.assertIn("[]", log)
@@ -322,8 +319,6 @@ class RolesTest(unittest.TestCase):
 
     @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
     def test_테스터는_Claude_가_돌기_전에_계산한_영향_범위를_올릴_때의_머리_커밋과_함께_기록_브랜치에_올린다(self):
-        # 테스터 Claude 가 /tmp/impact.json 을 써도 올라가는 것은 엔진이 먼저 계산해 둔 내용이다.
-        # Claude 가 테스트를 써서 커밋이 하나 늘었으므로 sha 는 계산할 때가 아니라 push 한 머리 커밋이다
         run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, files=TS_FILES, feat_files=TS_CHANGE,
                             CLAUDE_SAYS="VERDICT: PASSED", CLAUDE_WRITES="/tmp/impact.json tests/x.test.ts")
 
@@ -340,7 +335,6 @@ class RolesTest(unittest.TestCase):
 
     @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
     def test_테스터는_저장소_전체의_import_표를_테스트를_쓴_뒤의_머리_커밋과_함께_기록_브랜치에_올린다(self):
-        # 대시보드의 「코드」 탭이 이 표로 아무 파일의 영향 범위를 그린다. 테스터가 쓴 테스트도 표에 든다
         run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS, files=TS_FILES, feat_files=TS_CHANGE,
                             CLAUDE_SAYS="VERDICT: PASSED", CLAUDE_WRITES="tests/x.test.ts")
 
@@ -369,7 +363,6 @@ class RolesTest(unittest.TestCase):
 
     @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
     def test_영향_범위를_못_써도_테스트_결과는_기록_브랜치에_올린다(self):
-        # 영향 범위의 비밀 지우기 단계에서만 실패하는 가짜 node
         broken = self.sim / "broken"
         broken.mkdir()
         (broken / "node").write_text(f"""#!/bin/bash
@@ -390,7 +383,6 @@ esac
         self.assertNotIn("tests/pr-17/impact.json", run.remote_files["claude-tests"])
 
     def test_영향_범위를_계산하지_않았으면_기록_브랜치에_올리지_않는다(self):
-        # 이전 실행이 남긴 /tmp/impact.json 은 올라가지 않는다
         cases = ({}, {"files": TS_FILES, "feat_files": {"NOTES.md": "메모\n"}})
         for options in cases:
             with self.subTest(options=options):
@@ -421,7 +413,6 @@ esac
         original = self.run_role
 
         def run_with_log_branch(*args, **kwargs):
-            # 역할을 돌리기 전에 원격에 기록 브랜치를 넣는다
             subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(self.sim / "origin.git")], check=True)
             subprocess.run(git + ["push", "-q", str(self.sim / "origin.git"), "claude-tests"], check=True)
             return original(*args, **kwargs)
@@ -432,7 +423,6 @@ esac
         self.assertIn("tests/pr-3/result.json", files)
         self.assertIn("tests/pr-17/result.json", files)
         self.assertNotIn("tests/pr-17/old.png", files)
-        # 지난 캡처가 기록에 쌓이지 않게 부모 없는 커밋 하나다
         count = subprocess.run(["git", "-C", str(self.sim / "origin.git"), "rev-list", "--count", "claude-tests"],
                                capture_output=True, text=True, check=True).stdout.strip()
         self.assertEqual(count, "1")
@@ -478,7 +468,6 @@ esac
                             CLAUDE_MCP_ENV="MCP_TOKEN=abc\nbad line\n")
 
         self.assertIn("MCP_TOKEN=abc", (self.sim / "claude-env").read_text())
-        # 검사 명령의 출력은 브랜치에 올라가므로 비밀을 받지 못한다
         self.assertEqual(len(run.started("claude-review.yml")), 1)
 
     def skills_repo(self, files):
@@ -539,7 +528,6 @@ esac
 
         again = [call for call in run.claude_calls if " --resume sim-session " in call]
         self.assertEqual(len(again), 1)
-        # 다시 물을 때는 고치는 도구를 막는다
         self.assertIn("--disallowedTools Agent,Bash,Edit,Write,MultiEdit,NotebookEdit", again[0])
         self.assertIn("VERDICT: PASSED", again[0])
         self.assertEqual(len(run.started("claude-review.yml")), 1)
@@ -553,7 +541,6 @@ esac
         self.assertEqual(len([call for call in run.claude_calls if " --resume sim-session " in call]), 1)
         self.assertTrue(run.labeled("claude-halted"))
         self.assertEqual(run.started("claude-review.yml"), [])
-        # 판정이 없는 둘째 답으로 첫 보고를 덮어쓰지 않는다
         comments = [call for call in run.calls if call.startswith("POST issues/17/comments")]
         self.assertTrue(any("첫 보고: 21개 통과" in call for call in comments))
         self.assertFalse(any("둘째 답" in call for call in comments))
@@ -602,7 +589,7 @@ esac
         for role, run in (("test", self.run_role("test", "--pr", "17", settings=settings, CLAUDE_SAYS="VERDICT: PASSED")),):
             with self.subTest(role=role):
                 calls = "\n".join(run.claude_calls)
-                # 전체와 토막 둘 다 허용한다. Claude Code 는 토막마다 따로 허락받는다
+                # Claude Code 는 이어 붙인 명령을 토막마다 따로 허락받는다
                 self.assertIn(",Bash(true:*)", calls)
                 self.assertIn(",Bash(mkdir -p out:*)", calls)
                 # 쉼표가 든 토막은 allowedTools 의 항목을 깨뜨리므로 뺀다
@@ -617,7 +604,7 @@ esac
 
         patches = [call for call in run.calls if call.startswith("PATCH pulls/17 ")]
         self.assertEqual(len(patches), 1)
-        # 리뷰어와 테스터는 PR 본문에서 요청을 읽는다. 사람이 뒤에 단 요청이 거기 있어야 한다
+        # 리뷰어와 테스터는 PR 본문에서 요청을 읽는다
         self.assertIn("구분선을 넣어 주세요", patches[0])
         self.assertIn("고쳤어요", patches[0])
         self.assertEqual([call for call in run.calls if call.startswith("POST pulls ")], [])
@@ -633,16 +620,12 @@ esac
         result_comments = [call for call in run.calls if call.startswith("POST issues/5/comments") and "실행 결과" in call]
         self.assertEqual(len(result_comments), 1)
         self.assertIn("한 일을 적은 보고", result_comments[0])
-        # 보고 뒤에 엔진이 뽑은 실제 변경이 붙는다
         self.assertIn("## 바뀐 코드", result_comments[0])
         self.assertIn("<code>src/a.ts</code> +2 −0", result_comments[0])
-        # 커밋 하나씩 싣는다
         self.assertIn("커밋 1개, 파일 1개, +2 −0.", result_comments[0])
         self.assertIn("#### 1. 남은 변경 정리", result_comments[0])
-        # 일꾼에게 준 커밋 크기 기준과 보고의 기준이 같은 값이다
         self.assertIn("커밋 하나의 코드 변경은 200줄", "\n".join(run.claude_calls))
         self.assertIn("+changed", result_comments[0])
-        # PR 본문에는 넣지 않는다
         self.assertFalse(any("바뀐 코드" in call for call in run.calls if call.startswith("POST pulls")))
 
     def result_comment_bodies(self, run):
@@ -756,7 +739,7 @@ esac
 
         self.assertEqual(run.started("claude-work.yml"), [])
         self.assertTrue(run.labeled("claude-halted"))
-        # 멈춤 코멘트는 무슨 일 / 왜 / 사람이 할 일 순서로 남긴다. 첫 줄의 ⚠️ 와 첫 낱말은 대시보드가 읽는 표식이다
+        # 첫 줄의 ⚠️ 와 첫 낱말은 대시보드가 읽는 표식이다
         stop = next(call for call in run.calls if call.startswith("POST issues/17/comments") and "⚠️ 리뷰" in call)
         self.assertLess(stop.index("멈췄어요"), stop.index("**왜**"))
         self.assertLess(stop.index("**왜**"), stop.index("**사람이 할 일**"))
@@ -773,7 +756,6 @@ esac
         self.assertTrue(run.labeled("claude-halted"))
         self.assertIn(reason, self.why_of_stop(run))
         self.assertNotIn("바로 위", self.why_of_stop(run))
-        # 까닭 줄은 판정 줄처럼 엔진이 읽는 줄이라 결과 코멘트에는 싣지 않는다
         report = next(call for call in run.calls if call.startswith("POST issues/17/comments") and "## 🧪" in call)
         self.assertNotIn("REASON:", report)
         self.assertIn("완료 기준별 결과", report)
@@ -792,7 +774,6 @@ esac
         run = self.run_role("test", "--pr", "17", settings=TESTER_SETTINGS,
                             CLAUDE_SAYS=f"VERDICT: BLOCKED\nREASON: 못 돌렸어요.\nASK: {ask}\n\n## 완료 기준별 결과")
         self.assertIn(ask, self.ask_of_stop(run))
-        # 부탁 줄도 엔진이 읽는 줄이라 결과 코멘트에는 싣지 않는다
         report = next(call for call in run.calls if call.startswith("POST issues/17/comments") and "## 🧪" in call)
         self.assertNotIn("ASK:", report)
 
@@ -1130,7 +1111,6 @@ esac
                 puts[path] = base64.b64decode(body["content"]).decode()
         self.assertEqual(sorted(puts), ["contents/logs/work/123-2.jsonl", "contents/logs/work/123-2.log"])
         log = puts["contents/logs/work/123-2.log"]
-        # 역할이 마지막에 찍은 「한 일: 」 줄은 머리말 맨 끝의 did= 칸에 실린다
         self.assertRegex(log.splitlines()[0], r"^# claude-log role=work run=123 attempt=2 target=issue#5 issue=5 status=success "
                                               r"started=\S+Z finished=\S+Z did=파일 1개를 고쳐 커밋 1개를 만들었어요\. PR #\d+ 을 열었어요\.$")
         self.assertIn("토큰 *** 과 ***", log)
@@ -1152,7 +1132,6 @@ esac
             return base64.b64decode(json.loads(put.split(" ", 2)[2])["content"]).decode().splitlines()[0]
 
         self.assertIn(" target=pr#18 issue=5 status=", header(CLAUDE_PR_NUMBER="18"))
-        # 일꾼 브랜치가 아니거나 PR 을 못 읽으면 칸을 빼고 로그는 그대로 남긴다
         for ref in ("feat/claude/issue-5", "claude/issue-5abc", "claude/issue-5/extra", "claude/issue-0", "claude/issue-007",
                     "claude/issue-99999999999999999999999"):
             self.assertIn(" target=pr#18 status=", header(CLAUDE_PR_NUMBER="18", PR_HEAD_REF=ref), ref)
@@ -1161,12 +1140,10 @@ esac
         for body in ("{", '{"title": "t"}', '{"head": {"ref": "claude/issue-5", "repo": null}}'):
             self.assertIn(" target=pr#18 status=", header(CLAUDE_PR_NUMBER="18", PR_BODY=body), body)
         self.assertIn(" target=pr#99 status=", header(CLAUDE_PR_NUMBER="99"))
-        # 번호가 숫자가 아니면 PR 을 읽지 않는다
         self.assertIn(" target=pr#18 x status=", header(CLAUDE_PR_NUMBER="18 x"))
         self.assertNotIn("GET pulls/", (self.sim / "calls").read_text())
         self.assertIn(" target=issue#0 status=", header(CLAUDE_CONTEXT_NUMBER="0"))
         self.assertIn(" target=- status=", header())
-        # 역할이 한 일을 찍지 않았으면 did= 칸을 뺀다
         self.assertRegex(header(), r" finished=\S+Z$")
 
     def test_5MB_를_넘는_로그는_잘린_첫_줄을_버리고_메모는_log_에만_적는다(self):

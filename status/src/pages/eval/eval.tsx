@@ -1,4 +1,3 @@
-// Eval 화면. 스킬 하나를 골라 채점 결과를 보고, Eval 을 다시 돌린다
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 

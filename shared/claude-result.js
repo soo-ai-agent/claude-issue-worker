@@ -1,4 +1,3 @@
-// 이 파일이 하는 일: Claude 실행 기록에서 마지막 결과 보고를 꺼내 찍는다
 const fs = require("fs");
 
 const LOG_FILE = "/tmp/claude-log.jsonl";

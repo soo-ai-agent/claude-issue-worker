@@ -7,7 +7,6 @@ import styles from "@/components/query/query-notice.module.css";
 
 export function RouteError() {
   const error: unknown = useRouteError();
-  // GitHub 요청이 실패한 것만 그 까닭을 알린다. 화면 파일을 받지 못한 것 같은 나머지는 새로 고치게 한다
   if (error instanceof ApiError) {
     return <QueryErrorNotice error={error} />;
   }

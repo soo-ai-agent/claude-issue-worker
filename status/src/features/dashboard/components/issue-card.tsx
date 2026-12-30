@@ -1,4 +1,3 @@
-// 이슈 하나를 번호, 제목, 지금 하는 일로 줄여 보여 주는 카드
 import { Link } from "react-router-dom";
 
 import { getIssuePath } from "@/config/paths";
@@ -8,7 +7,6 @@ import { makeStageSentence } from "@/features/dashboard/utils/stage";
 
 interface IssueCardProps {
   card: IssueCardData;
-  // 코멘트까지 읽어 고른 「무슨 일」 문장. 없으면 라벨만 보고 문장을 만든다
   sentence?: string;
 }
 

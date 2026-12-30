@@ -1,4 +1,3 @@
-// 「실패 로그로 Skill 고치기」 단추와 확인 창. 실패 로그를 붙인 이슈를 만들어 Claude 에게 맡긴다
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -18,7 +17,6 @@ export function FixSkillButton({ skill }: { skill: string }) {
   const createFix = useMutation({ mutationFn: createFixIssue });
   const [isOpen, setIsOpen] = useState(false);
 
-  // 라벨이 빠진 이슈면 옮겨 가지 않고 창에 알린다
   function openIssue(issue: Issue) {
     if (hasClaudeLabel(issue)) {
       void navigate(getIssuePath(issue.number, "overview"));
@@ -34,7 +32,7 @@ export function FixSkillButton({ skill }: { skill: string }) {
         <ConfirmDialog
           title={`${skill} 스킬을 고치는 이슈를 만들까요?`}
           confirmLabel="이슈 만들기"
-          // 만든 뒤에도 막아 두어 같은 이슈를 두 번 만들지 않는다
+          // 같은 이슈를 두 번 만들지 않게 만든 뒤에도 막아 둔다
           isPending={createFix.isPending || createFix.isSuccess}
           onConfirm={() => createFix.mutate(skill, { onSuccess: openIssue })}
           onClose={() => setIsOpen(false)}
@@ -65,7 +63,7 @@ async function createFixIssue(skill: string): Promise<Issue> {
   return createIssue(makeFixIssue(skill, failureLog));
 }
 
-// GitHub 요청이 실패하면 ApiError 다. 다른 오류는 위에서 던진 「실패 로그가 없다」뿐이다
+// ApiError 가 아닌 오류는 위에서 던진 「실패 로그가 없다」뿐이다
 function getFailureText(error: Error): string {
   if (error instanceof ApiError) {
     return "이슈를 만들지 못했어요. 토큰 권한을 확인해 주세요.";

@@ -1,4 +1,3 @@
-// 그래프를 그리는 칸. 휠로 확대하고, 빈 곳을 끌어 옮긴다
 import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -27,7 +26,6 @@ interface GraphCanvasProps {
 export function GraphCanvas({ label, legend, children }: GraphCanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [position, setPosition] = useState(START_POSITION);
-  // 끄는 동안에만 마지막 포인터 자리가 들어 있다
   const dragPointRef = useRef<Point>(undefined);
   const hasMouse = window.matchMedia("(pointer: fine)").matches;
 
@@ -61,7 +59,6 @@ export function GraphCanvas({ label, legend, children }: GraphCanvasProps) {
     if (dragPointRef.current === undefined || svg === null) {
       return;
     }
-    // 화면의 1픽셀이 그래프에서는 얼마인지. 그래프는 칸 크기에 맞춰 늘거나 줄어 있다
     const unitPerPixel = Math.max(VIEW_WIDTH / svg.clientWidth, VIEW_HEIGHT / svg.clientHeight);
     const moveX = (event.clientX - dragPointRef.current.x) * unitPerPixel;
     const moveY = (event.clientY - dragPointRef.current.y) * unitPerPixel;
@@ -109,7 +106,6 @@ export function GraphCanvas({ label, legend, children }: GraphCanvasProps) {
   );
 }
 
-// 포인터가 가리키던 곳은 제자리에 두고 그 둘레를 키우거나 줄인다
 function zoomAtPointer(old: GraphPosition, pointer: Point, zoomRatio: number): GraphPosition {
   const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, old.scale * zoomRatio));
   return {

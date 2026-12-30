@@ -1,4 +1,3 @@
-// 고른 파일의 영향 범위. 요약과 주의할 점을 위에, 그림과 단계별 목록을 아래에 둔다
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PathItem } from "@/features/impact/components/path-item";
 import { SpreadDetail } from "@/features/impact/components/spread-detail";
@@ -10,7 +9,6 @@ import sectionStyles from "./impact-section.module.css";
 
 interface SpreadViewProps {
   graph: ImportGraph;
-  // 다른 PR 의 표를 빌려 쓰면 그 PR 의 번호
   borrowedPr: number | null;
   codeRef: string;
   paths: string[];
@@ -29,7 +27,6 @@ export function SpreadView({
   getHref,
 }: SpreadViewProps) {
   const spread = makeSpread(graph, paths);
-  // 표에 있는 파일이 하나도 없으면 영향 범위를 알 수 없다
   const isAllUnknown = spread.starts.length === 0;
   const isOldTable = graph.sha !== codeRef || isDirty || borrowedPr !== null;
   return (
@@ -90,7 +87,6 @@ interface SpreadSummaryProps {
 }
 
 function SpreadSummary({ spread, isAllUnknown, isOldTable }: SpreadSummaryProps) {
-  // 옛 표로 계산했으면 다 찾았어도 빠진 것이 있을 수 있다
   const badge = COVERAGE_BADGE[isOldTable ? ImpactCoverage.PARTIAL : spread.coverage];
   if (isAllUnknown && spread.docs.length === spread.unknown.length) {
     return (

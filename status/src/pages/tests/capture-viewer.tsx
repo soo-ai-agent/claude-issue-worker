@@ -1,4 +1,3 @@
-// 캡처를 창에서 크게 본다. 앞뒤 그림으로 넘기고, 크기를 바꾼다
 import {
   type KeyboardEvent,
   type SyntheticEvent,
@@ -27,11 +26,9 @@ interface CaptureViewerProps {
   onClose: () => void;
 }
 
-// 「더 크게」를 한 번 누를 때마다 커지는 배율
 const ZOOM_STEP = 1.25;
 const ZOOM_MIN = 0.1;
 const ZOOM_MAX = 4;
-// 높이가 폭의 이 배수를 넘으면 긴 그림이다
 const LONG_RATIO = 2.5;
 
 export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerProps) {
@@ -39,7 +36,6 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
   const imageRef = useRef<HTMLImageElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  // 그림의 배율. 1 이 실제 크기이고, null 이면 화면에 맞춘다
   const [zoom, setZoom] = useState<number | null>(null);
   const image = images[index];
   const url = useObjectUrl(image.blob);
@@ -65,7 +61,6 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
     setZoom(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, newZoom)));
   }
 
-  // 지금 보이는 배율. 화면에 맞춘 그림은 그려진 폭을 재서 안다
   function getShownZoom(): number {
     if (zoom !== null) {
       return zoom;
@@ -74,7 +69,6 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
     return shownImage === null ? 1 : shownImage.getBoundingClientRect().width / image.width;
   }
 
-  // 긴 그림은 폭만 맞추고 아래로 내려 보게 한다
   function getStageFit(): string | undefined {
     if (zoom !== null) {
       return undefined;
@@ -88,7 +82,6 @@ export function CaptureViewer({ images, index, onMove, onClose }: CaptureViewerP
   }
 
   function moveByArrowKey(event: KeyboardEvent<HTMLDialogElement>) {
-    // 크게 본 그림 위에서는 방향키가 그림을 움직인다
     const isScrolling = zoom !== null && event.target === stageRef.current;
     if (isScrolling) {
       return;

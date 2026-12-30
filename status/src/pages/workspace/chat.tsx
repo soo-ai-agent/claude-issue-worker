@@ -1,4 +1,3 @@
-// 작업의 「대화」 탭. 왼쪽에는 지난 대화 목록을, 오른쪽에는 고른 대화와 요청을 적는 칸을 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useSearchParams, useOutletContext } from "react-router-dom";
@@ -28,10 +27,9 @@ const SEND_WAIT_MS = 60 * 1000;
 
 export function WorkspaceChatRoute() {
   const workspace = useOutletContext<Workspace>();
-  // 고른 대화는 주소에 적는다. 예: /workspace/web/chat?thread=mxuh1sgk
   const [searchParams, setSearchParams] = useSearchParams();
   const [firstThreadId] = useState(makeThreadId);
-  // GitHub 은 실행이 목록에 뜨기 전에 보내기 응답을 주므로 두 번 보내지 않게 기억해 둔다
+  // GitHub 은 실행이 목록에 뜨기 전에 답하므로, 두 번 보내지 않게 기억해 둔다
   const [sentThreadId, setSentThreadId] = useState<string | null>(null);
   const runsQuery = useQuery(workspaceRunsOptions());
   const threadsQuery = useQuery({
@@ -42,7 +40,6 @@ export function WorkspaceChatRoute() {
     },
   });
 
-  // 실행이 끝내 뜨지 않으면 다시 보낼 수 있게 잊는다
   useEffect(() => {
     if (sentThreadId === null) {
       return;
@@ -63,7 +60,6 @@ export function WorkspaceChatRoute() {
 
   const runs = runsQuery.data;
   const threads = sortThreads(threadsQuery.data);
-  // 주소에 대화가 없으면 가장 최근 대화를, 그것도 없으면 새 대화를 연다
   const threadId = searchParams.get("thread") ?? threads[0]?.id ?? firstThreadId;
   const thread = threads.find((item) => item.id === threadId);
   const turns = thread?.turns ?? [];
@@ -129,7 +125,7 @@ export function WorkspaceChatRoute() {
           <p className={styles.empty}>보냈어요. 실행이 시작되면 요청이 여기에 보여요.</p>
         )}
         <ChatComposer
-          // 주소만 바꿔 다른 작업으로 가도 앞 작업의 요청 글이 남지 않게, 작업마다 새로 그린다
+          // key 가 없으면 다른 작업으로 옮겨도 앞 작업의 요청 글이 남는다
           key={workspace.name}
           workspace={workspace}
           threadId={threadId}
@@ -189,7 +185,6 @@ function ThreadList({ threads, threadId, onSelect, onStart }: ThreadListProps) {
   );
 }
 
-// 마지막으로 말을 나눈 대화가 맨 위에 온다
 function sortThreads(threads: Thread[]): Thread[] {
   return threads.toSorted((left, right) =>
     getLastTurnTime(right).localeCompare(getLastTurnTime(left)),
@@ -200,7 +195,6 @@ function getLastTurnTime(thread: Thread): string {
   return thread.turns.at(-1)?.at ?? "";
 }
 
-// 대화 번호는 만든 시각을 숫자와 영문 소문자로 짧게 적은 것이다. 예: mxuh1sgk
 function makeThreadId(): string {
   return Date.now().toString(36);
 }

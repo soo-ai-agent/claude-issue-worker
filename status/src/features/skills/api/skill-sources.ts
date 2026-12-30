@@ -1,4 +1,3 @@
-// 스킬 저장소로 고를 수 있는 저장소와, 그 저장소의 브랜치와 태그를 읽는다
 import { queryOptions } from "@tanstack/react-query";
 
 import { STALE_MS } from "@/config/refresh-interval";
@@ -48,7 +47,6 @@ export function skillsVersionsOptions(repo: string) {
   });
 }
 
-// 내가 볼 수 있는 저장소와 주인의 공개 저장소를 함께 읽는다. 한쪽만 실패하면 읽은 쪽만 쓴다
 async function fetchRepoCandidates(owner: string): Promise<RepoCandidate[]> {
   const listQuery = "sort=pushed&per_page=100";
   const [mine, owners] = await Promise.allSettled([

@@ -1,4 +1,3 @@
-// 이 파일이 하는 일: 찾은 영향 범위를 사람과 Claude 가 읽을 글로, 대시보드가 읽을 JSON 으로 바꾼다
 const { isUnsafeText } = require("./files");
 
 const COVERAGE_LABEL = {
@@ -41,7 +40,7 @@ function makeUnresolvedLine(item) {
   return `- ${from} → ${spec}`;
 }
 
-// 첫 줄은 shared/lib.sh 가, 둘째 줄(상태)은 일꾼 Claude 가 읽고 할 일을 정하므로 자리와 글자를 바꾸지 않는다
+// 첫 줄은 shared/pull-request.sh 가, 둘째 줄은 일꾼 Claude 가 읽으므로 자리와 글자를 바꾸지 않는다
 function formatImpact(result) {
   const lines = [makeSummaryLine(result), `상태: ${result.coverage}`];
   if (result.reasons.length > 0) {

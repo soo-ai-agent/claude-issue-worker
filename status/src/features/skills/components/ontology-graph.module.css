@@ -13,7 +13,6 @@
   font-size: 13px;
 }
 
-/* 그림 폭의 아래 끝(min-width)은 배치가 정한 값이라 컴포넌트가 인라인으로 준다. 그보다 좁은 화면에서는 이 상자를 옆으로 민다 */
 .scroll {
   overflow-x: auto;
 }
@@ -24,7 +23,6 @@
   height: auto;
 }
 
-/* 이 저장소와 상관없는 선과 점은 흐리게 두고, 맞는 것만 brand 색으로 밝힌다 */
 .edge {
   stroke: var(--line-strong);
   stroke-opacity: 0.35;
@@ -58,7 +56,7 @@
   fill-opacity: 1;
 }
 
-/* 점과 이름을 따로 흐리게 한다. 묶음(g)째 흐리게 하면 이름 둘레의 바탕색 테두리도 비쳐서 지나가는 선이 글자를 가린다 */
+/* 묶음(g)째 흐리게 하면 이름 둘레의 바탕색 테두리도 비쳐서 지나가는 선이 글자를 가린다 */
 .node .dot {
   opacity: 0.4;
 }
@@ -85,7 +83,6 @@
   stroke-width: 2;
 }
 
-/* 작은 점도 누르기 쉽게 점 둘레에 보이지 않는 넓은 원을 둔다 */
 .hit {
   fill: transparent;
 }
@@ -100,7 +97,6 @@
   fill: var(--brand);
 }
 
-/* 용어 이름은 용어집에서 읽은 값이라 데이터 색 */
 .label {
   fill: var(--data);
   font-size: 12px;
@@ -178,7 +174,6 @@
   border-top: 1px dashed var(--line-strong);
 }
 
-/* 실선 끝에 화살촉을 달아 상위 용어 쪽을 알린다 */
 .line[data-kind="is-a"] {
   position: relative;
 }
@@ -205,7 +200,6 @@
   padding: 0 var(--space-3) 12px;
 }
 
-/* 표가 옆으로 밀리는 좁은 화면에서도 스킬 이름이 한 줄에 둘셋은 들어가게 칸 폭을 잡는다 */
 .skillLinks {
   display: flex;
   min-width: 360px;

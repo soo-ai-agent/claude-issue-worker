@@ -1,4 +1,3 @@
-// 엔진 파일을 찾지 못해 기능이 돌지 못할 때 보이는 알림. 무엇이 빠졌는지 보여 주는 설치 점검으로 보낸다
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -6,7 +5,6 @@ import styles from "@/components/query/query-notice.module.css";
 import { SETTINGS_SYSTEM_PATH } from "@/config/paths";
 
 interface EngineMissingNoticeProps {
-  // 알림 뒤에 붙이는 덧말. 예: 그동안 쓸 수 있는 다른 길
   children?: ReactNode;
 }
 

@@ -1,4 +1,3 @@
-// GitHub 토큰을 이 브라우저에만 저장한다. 저장소마다 따로 둔다
 import { REPOSITORY } from "@/config/dashboard";
 import { readStored, removeStored, writeStored } from "@/lib/storage";
 

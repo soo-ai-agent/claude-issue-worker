@@ -1,4 +1,3 @@
-// 평가 항목별 점수를 그린 방사형 차트. 항목이 셋보다 적으면 도형이 안 되어 막대로 보인다
 import { RateBars } from "@/features/eval/components/rate-bars";
 import { type Point, getRadarPoint, makeRadarPolygon } from "@/features/eval/utils/chart";
 import { getCriterionLabel, makeValueText } from "@/features/eval/utils/eval";
@@ -6,7 +5,6 @@ import styles from "./rubric-radar.module.css";
 import { MetricUnit, type RateRow } from "@/features/eval/types";
 
 const MIN_AXES = 3;
-// 25점, 50점, 75점, 100점 자리의 눈금
 const RINGS = [0.25, 0.5, 0.75, 1];
 
 const WIDTH = 320;
@@ -95,7 +93,6 @@ interface AxisScoreProps {
   hasBaseline: boolean;
 }
 
-// 축 하나의 점과 그 옆의 이름, 점수
 function AxisScore({ axis, index, count, hasBaseline }: AxisScoreProps) {
   const name = getCriterionLabel(axis.name);
   const nowText = makeValueText(axis.now, MetricUnit.SCORE);
@@ -147,7 +144,6 @@ function AxisScore({ axis, index, count, hasBaseline }: AxisScoreProps) {
   );
 }
 
-// 기준보다 몇 점 떨어졌는지. 오르거나 견줄 점수가 없으면 0
 function getDroppedPoints(axis: RateRow): number {
   if (axis.now === null || axis.before === null) {
     return 0;
@@ -159,7 +155,6 @@ function getDroppedPoints(axis: RateRow): number {
 function getLabelPoint(index: number, count: number): Point {
   const point = getRadarPoint(index, count, 1, CENTER, RADIUS + LABEL_GAP);
   const isAboveChart = point.y < CENTER.y - RADIUS;
-  // 맨 위의 이름은 두 줄이라 도형에 닿지 않게 한 줄만큼 올린다
   return isAboveChart ? { x: point.x, y: point.y - LINE_HEIGHT } : point;
 }
 
@@ -170,12 +165,10 @@ function getLabelAnchor(label: Point): "start" | "middle" | "end" {
   return label.x > CENTER.x ? "start" : "end";
 }
 
-// 도형의 왼쪽이나 오른쪽에 놓인 이름인지. 옆은 자리가 좁아 기준 점수를 다음 줄에 적는다
 function isSideLabel(label: Point): boolean {
   return Math.abs(label.x - CENTER.x) >= 1;
 }
 
-// 가장 아래에 놓인 글이 잘리지 않을 높이
 function getChartHeight(count: number, hasBaseline: boolean): number {
   let lowestY = 0;
   for (let index = 0; index < count; index += 1) {

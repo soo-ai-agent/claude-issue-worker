@@ -1,6 +1,3 @@
-// 이 파일이 하는 일: 이번 작업의 커밋을 하나씩 읽어, 이슈 코멘트에 붙일 「바뀐 코드」 절을 찍는다
-//
-//   node diff-report.js <시작 커밋 sha> [커밋 하나에 둘 코드 줄 수의 기준]
 const {
   countLines,
   listChangedCommits,
@@ -14,7 +11,6 @@ const MAX_TOTAL_CHARS = 30000;
 
 const NO_TYPE = "type 없음";
 
-// 이 순서로 싣는다
 const COMMIT_TYPES = [
   { type: "feat", label: "기능 추가" },
   { type: "fix", label: "버그 수정" },
@@ -36,13 +32,13 @@ const BACKTICKS = /`+/g; // "`", "```"
 const COMMIT_SHA = /^[0-9a-f]{40}$/;
 const LINE_LIMIT = /^[1-9]\d{0,5}$/; // "200"
 
-// 커밋 제목과 파일 이름이 마크다운이나 HTML 로 읽히지 않고 글자 그대로 보이게 한다: "<" → "&#60;"
+// 커밋 제목과 파일 이름이 마크다운이나 HTML 로 읽히지 않게 한다: "<" → "&#60;"
 function escapeText(text) {
   const oneLine = text.replace(CONTROL_CHARS, "?");
   return oneLine.replace(MARKDOWN_CHARS, (char) => `&#${char.charCodeAt(0)};`);
 }
 
-// 코드 안의 백틱이 코드 칸을 닫지 못하게, 안에 든 가장 긴 백틱보다 하나 더 길게 만든다
+// 코드 안의 백틱이 코드 칸을 닫지 못하게, 안에 든 가장 긴 백틱보다 길게 만든다
 function makeFence(body) {
   const lengths = (body.match(BACKTICKS) ?? []).map((backticks) => backticks.length);
   const longest = Math.max(3, ...lengths);
@@ -127,7 +123,6 @@ function makeCommitHead(commit, maxCommitLines) {
   return lines.join("\n");
 }
 
-// 한도에 맞게 앞부분만 남긴다. 줄 가운데에서 자르지 않으므로, 첫 줄부터 한도를 넘으면 "" 가 된다
 function cutDiff(diff, maxChars) {
   const firstLines = diff.split("\n").slice(0, MAX_FILE_LINES).join("\n");
   if (firstLines.length <= maxChars) {
@@ -137,7 +132,6 @@ function cutDiff(diff, maxChars) {
   return firstLines.slice(0, Math.max(0, lastLineEnd));
 }
 
-// 한 줄도 실을 수 없으면 "" 를 돌려준다
 function makeFileSection(commit, file, maxChars) {
   const open = commit.isBig || file.isDocument ? "" : " open";
   const count = file.isBinary ? "바이너리" : formatLineCounts([file]);

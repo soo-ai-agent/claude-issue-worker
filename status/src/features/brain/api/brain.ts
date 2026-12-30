@@ -1,4 +1,3 @@
-// GitHub 의 작업 저장소에서 brain/ 폴더에 있는 노트를 읽어 온다
 import { BRAIN_FOLDER } from "@/config/engine";
 import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
@@ -57,7 +56,6 @@ async function fetchNote(entry: BrainEntry): Promise<BrainNote> {
   return parseNote({ path: entry.path, text: await fetchText(entry.sha) });
 }
 
-// sha 는 파일 내용으로 만든 번호라, 번호가 같으면 전에 받은 글을 그대로 쓴다
 const textBySha = new Map<string, string>();
 
 async function fetchText(sha: string): Promise<string> {

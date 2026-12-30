@@ -1,4 +1,3 @@
-// 커밋이 바꾼 파일 하나. 파일 이름과 바뀐 줄 수, 바뀐 코드를 보여 준다
 import { Link } from "react-router-dom";
 
 import { getIssueBranch } from "@/config/dashboard";
@@ -21,7 +20,6 @@ interface CommitFileProps {
   detail: IssueDetail;
   commit: Commit;
   file: CommitFile;
-  // 이 파일에서 고른 줄. 고르지 않았으면 null
   range: LineRange | null;
   onRangeChange: (range: LineRange | null) => void;
 }

@@ -1,4 +1,3 @@
-// 고친 파일을 GitHub 의 브랜치에 커밋으로 올린다
 import { queryOptions } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
@@ -11,7 +10,6 @@ const BRANCH_MOVED =
   "그 사이 코드가 바뀌었어요. 다른 커밋이 먼저 올라와서 내 커밋을 올리지 않았어요. 내 수정은 그대로 남아 있어요.";
 
 export class BranchRefusedError extends InputError {
-  // GitHub 이 알려 준 거절 이유
   reason: string;
 
   constructor(reason: string) {
@@ -30,7 +28,6 @@ export interface CommitFileInput {
 
 interface NewCommit {
   branch: string;
-  // 고치기 시작했을 때의 커밋. 브랜치가 그 뒤로 움직였으면 올리지 않는다
   baseSha: string;
   message: string;
   files: CommitFileInput[];
@@ -45,7 +42,6 @@ export function branchHeadOptions(branch: string, isEnabled: boolean) {
   });
 }
 
-// 브랜치의 마지막 커밋. 브랜치가 없으면 null 이다
 async function fetchBranchHead(branch: string): Promise<string | null> {
   try {
     const ref = await api.get<{ object: { sha: string } }>(
@@ -64,7 +60,6 @@ function encodeBranch(branch: string): string {
   return branch.split("/").map(encodeURIComponent).join("/");
 }
 
-// 올린 커밋의 번호를 돌려준다
 export async function commitFiles({ branch, baseSha, message, files }: NewCommit): Promise<string> {
   const head = await fetchBranchHead(branch);
   if (head === null) {
@@ -83,7 +78,6 @@ export async function commitFiles({ branch, baseSha, message, files }: NewCommit
   return commit.sha;
 }
 
-// head 커밋의 파일 목록에서 고친 파일만 바꾼 새 목록을 만든다
 async function createTree(head: string, files: CommitFileInput[]): Promise<string> {
   const headCommit = await api.get<{ tree: { sha: string } }>(
     `/git/commits/${encodeURIComponent(head)}`,
@@ -106,7 +100,7 @@ async function createTree(head: string, files: CommitFileInput[]): Promise<strin
 
 const REFUSED_STATUSES = [403, 409, 422];
 
-// 브랜치가 새 커밋을 가리키게 한다. force 를 쓰지 않아 남의 커밋을 덮지 않는다
+// force 를 켜면 그 사이 올라온 남의 커밋을 덮는다
 async function moveBranch(branch: string, oldHead: string, newHead: string) {
   try {
     await api.patch(`/git/refs/heads/${encodeBranch(branch)}`, { sha: newHead, force: false });

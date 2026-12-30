@@ -7,7 +7,6 @@ export interface RunStatus {
   isFinished: boolean;
 }
 
-// GitHub 실행의 상태를 화면에 보일 색과 말로 바꾼다
 export function getRunStatus(run: Pick<WorkflowRun, "status" | "conclusion">): RunStatus {
   if (run.status === "in_progress") {
     return { tone: StatusTone.RUNNING, label: "도는 중", isFinished: false };

@@ -1,4 +1,3 @@
-// 로그 제목 아래의 한 줄. 이슈, 대상, 상태, 시각, 시도 수, 크기를 가운뎃점으로 잇는다
 import { useQuery } from "@tanstack/react-query";
 import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -41,7 +40,6 @@ export function LogMetaLine({ file }: { file: LogFile }) {
       node: <Link to={getIssueLogsPath(issueNumber)}>이 이슈의 다른 로그</Link>,
     });
   }
-  // 대상이 이슈면 위의 이슈와 같다
   if (target !== null && target.kind !== "issue") {
     parts.push({ key: "target", node: <TargetLink target={target} /> });
   }
@@ -82,7 +80,6 @@ export function LogMetaLine({ file }: { file: LogFile }) {
   );
 }
 
-// 머리말에 대상이 없으면 GitHub 실행의 이름에서 찾는다
 function findTarget(header: LogHeader | null, run: WorkflowRun | undefined): LogRowTarget | null {
   const headerTarget = header === null ? null : parseTarget(header.target);
   if (headerTarget !== null) {
@@ -97,7 +94,6 @@ function TargetLink({ target }: { target: LogRowTarget }) {
   return href.inApp ? <Link to={href.to}>{label}</Link> : <a href={href.to}>{label}</a>;
 }
 
-// 예: 「14:03 → 14:08 (5분 0초)」
 function RunTime({ header }: { header: LogHeader }) {
   const { started, finished } = header;
   let finishedText = "";

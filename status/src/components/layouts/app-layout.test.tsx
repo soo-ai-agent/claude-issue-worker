@@ -6,7 +6,7 @@ import { AppLayout } from "@/components/layouts/app-layout";
 import { ThemeMode } from "@/lib/theme";
 import { MenuFoldProvider } from "@/stores/menu-fold";
 
-// ThemeProvider 는 브라우저의 어두운 화면 설정을 읽어 서버 그리기로는 그릴 수 없다
+// ThemeProvider 는 matchMedia 를 읽어 서버 그리기로는 그릴 수 없다
 vi.mock("@/stores/theme", () => ({
   useTheme: () => ({ mode: ThemeMode.SYSTEM, setMode: () => {} }),
 }));
@@ -32,9 +32,7 @@ describe("AppLayout", () => {
     expect(renderHtml("/issues/12/overview", 2)).toContain(
       "<title>(2) #12 · 이슈 · Claude 대시보드</title>",
     );
-    // /issues/new 의 new 는 이슈 번호가 아니다
     expect(renderHtml("/issues/new", 0)).toContain("<title>이슈 · Claude 대시보드</title>");
-    // 메뉴에 없는 화면(토큰)은 index.html 의 제목과 같다
     expect(renderHtml("/token", 0)).toContain("<title>Claude 대시보드</title>");
   });
 

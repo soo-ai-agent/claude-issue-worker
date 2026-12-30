@@ -13,7 +13,7 @@ os.environ.setdefault("GITHUB_TOKEN", "test-token")
 CLEANUP = Path(__file__).resolve().parent.parent / "cleanup"
 sys.path.insert(0, str(CLEANUP.parent.parent / "shared"))
 
-import github  # noqa: E402  sys.path 에 shared 폴더를 넣은 뒤에야 import 할 수 있음
+import github  # noqa: E402
 
 loader = importlib.machinery.SourceFileLoader("cleanup", str(CLEANUP))
 cleanup = importlib.util.module_from_spec(importlib.util.spec_from_loader("cleanup", loader))

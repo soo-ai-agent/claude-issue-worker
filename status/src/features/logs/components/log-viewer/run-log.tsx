@@ -1,4 +1,3 @@
-// 「실행 로그」 탭. 역할이 찍은 출력을 구획으로 나눠 보여 주고, 찾기와 「오류만 보기」로 거른다
 import { useQuery } from "@tanstack/react-query";
 import { memo, useDeferredValue, useMemo, useState } from "react";
 
@@ -35,7 +34,6 @@ export function RunLog({ file }: { file: LogFile }) {
   const [wrap, setWrap] = useState(false);
   const [allOpen, setAllOpen] = useState(true);
 
-  // 줄이 많아 글을 칠 때마다 바로 거르면 입력이 밀린다
   const deferredSearch = useDeferredValue(search);
   const text = textQuery.data ?? "";
   const allLines = useMemo(() => readLines(text), [text]);
@@ -56,7 +54,6 @@ export function RunLog({ file }: { file: LogFile }) {
     return <QueryErrorNotice error={textQuery.error} />;
   }
 
-  // 거르는 중에는 구획 없이 맞는 줄만 이어서 보인다
   const isFiltering = deferredSearch.trim() !== "" || errorsOnly;
 
   return (
@@ -127,7 +124,7 @@ export function RunLog({ file }: { file: LogFile }) {
                 .slice(-MAX_SHOWN_LINES)
                 .map((line) => <LineRow key={line.number} line={line} />)
             : sections.map((section) => (
-                // allOpen 을 key 에 넣어, 「모두 접기」를 누르면 하나씩 여닫은 구획도 새로 그린다
+                // key 에 allOpen 이 있어야 「모두 접기」가 하나씩 여닫은 구획까지 접는다
                 <SectionBlock
                   key={`${section.lines[0].number}-${allOpen}`}
                   section={section}
@@ -167,7 +164,6 @@ function SectionBlock({ section, isOpen }: { section: LogSection; isOpen: boolea
   );
 }
 
-// 줄이 수천 개라 바뀌지 않은 줄은 다시 그리지 않는다
 const LineRow = memo(function LineRow({ line }: { line: LogLine }) {
   const isUrl = URL_LINE_PATTERN.test(line.text);
   return (

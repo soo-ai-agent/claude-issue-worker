@@ -1,4 +1,3 @@
-// 「대화로 작업」 화면. 등록한 작업의 목록과, 새 작업을 등록하는 칸을 보여 준다
 import {
   type UseMutationResult,
   useMutation,
@@ -42,7 +41,6 @@ export function WorkspaceListRoute() {
     return <QueryErrorNotice error={repositoryQuery.error} />;
   }
   const defaultBranch = repositoryQuery.data.default_branch;
-  // 설정에 기준 브랜치가 없거나 설정을 읽지 못하면 기본 브랜치를 쓴다
   const baseBranch = settingsQuery.data?.values.CLAUDE_BASE_BRANCH || defaultBranch;
   return (
     <section>
@@ -50,7 +48,6 @@ export function WorkspaceListRoute() {
         title="대화로 작업"
         description="이슈 없이 Claude 와 대화하며 브랜치에서 바로 고쳐요. PR, 테스트, 리뷰는 없어요. 검사까지 맡기려면 새 이슈를 써요."
       >
-        {/* 이 화면의 주 동작은 아래의 작업 등록이라 보통 모양으로 둔다 */}
         <Link className="button" to={NEW_ISSUE_PATH}>
           새 이슈 맡기기
         </Link>
@@ -90,7 +87,6 @@ export function WorkspaceListRoute() {
 
 interface WorkspaceRowProps {
   workspace: Workspace;
-  // 하나를 빼는 동안 다른 줄의 버튼도 막으려고 목록이 가진 것을 함께 쓴다
   remove: UseMutationResult<void, Error, string>;
 }
 

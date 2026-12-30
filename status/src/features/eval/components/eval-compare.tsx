@@ -1,4 +1,3 @@
-// 후보와 기준을 견준 결과. 위에는 결론을, 아래에는 요약, 사례, 추이 탭을 보인다
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
@@ -46,7 +45,6 @@ export function EvalCompare({
   const askedTab = searchParams.get("view");
   const tab = TABS.find((found) => found.name === askedTab)?.name ?? "summary";
 
-  // 둘 다 끝까지 돌았고 조건이 같을 때만 견준다. 아니면 후보만 보여 준다
   const canCompare = baseline !== null && isComparable(candidate, baseline);
   const comparedBaseline = canCompare ? baseline : null;
   const columns = makeColumns(candidate, comparedBaseline);

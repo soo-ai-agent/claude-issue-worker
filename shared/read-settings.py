@@ -16,7 +16,7 @@ def main():
             print_export(name, value)
 
 
-# BaseLoader 는 on, true, 3 같은 맨 값도 적힌 글 그대로 읽는다(safe_load 는 True 로 바꿔 "on" 비교가 어긋난다)
+# safe_load 는 on 을 True 로 바꿔 "on" 비교가 어긋난다
 def read_file(path):
     try:
         with open(path) as file:
@@ -29,7 +29,6 @@ def read_file(path):
     return settings
 
 
-# 이미 있는 환경변수는 덮지 않는다. 워크플로가 넘긴 값과 먼저 읽은 설정 파일이 이긴다
 def print_export(name, value):
     # 셸의 작은따옴표 글 안에서는 ' 를 '\'' 로 적는다
     safe_value = str(value).replace("'", "'\\''")

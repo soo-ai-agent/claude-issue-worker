@@ -1,4 +1,3 @@
-// 「스킬 › 검토 중인 PR」 화면. 이 대시보드에서 올린 스킬 PR 가운데 아직 열린 것을 보인다
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 

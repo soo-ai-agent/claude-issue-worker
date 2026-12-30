@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// 이 파일이 하는 일: 표준 입력으로 받은 글에서 토큰, 키, 비밀번호 같은 비밀 값을 *** 로 바꿔 내보낸다
 const fs = require("fs");
 
 const MASK = "***";
@@ -8,7 +7,6 @@ const SECRET_NAME = /TOKEN|KEY|SECRET|PASSWORD|PAT|CREDENTIAL/i; // GITHUB_TOKEN
 const PATH_WORD = /PATHS?/gi; // PATH, CLAUDE_TEST_PATHS
 const MIN_SECRET_LENGTH = 8;
 
-// 환경변수에 없어도 생김새로 알아보는 비밀 값
 const TOKEN_PATTERNS = [
   // GitHub 토큰: ghp_abc123..., ghs_abc123...
   [/gh[pousr]_[A-Za-z0-9]{20,}/g, MASK],
@@ -31,7 +29,6 @@ function isSecretName(name) {
   return SECRET_NAME.test(nameWithoutPath);
 }
 
-// CLAUDE_MCP_ENV 는 한 줄에 하나씩 「이름=값」이 적힌 글이다
 function listMcpValues(mcpEnv) {
   const values = [];
   for (const line of mcpEnv.split("\n")) {

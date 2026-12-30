@@ -1,4 +1,3 @@
-// 로그 목록. 받는 중과 실패를 알리고, 실행마다 한 줄씩 표로 보여 주고, 실행을 다시 돌리거나 취소한다
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -23,13 +22,11 @@ import type { LogRow, LogRowTarget, RunChange } from "@/features/logs/types";
 import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
-// 「더 읽기」를 누를 때마다 더 읽는 로그 수
 const MORE_READ_COUNT = 30;
 
 const LOGS_DOCS_URL = `${ENGINE_REPOSITORY_URL}/blob/main/docs/flow.md#실행-로그`;
 
 interface LogListProps {
-  // 없으면 모든 역할을 보인다
   role: Role | undefined;
   showPeriodic: boolean;
   target: LogRowTarget | null;
@@ -41,7 +38,6 @@ export function LogList({ role, showPeriodic, target }: LogListProps) {
   const runsQuery = useQuery({ ...logRunsOptions(), select: makeRunMap });
   const rerun = useMutation({ mutationFn: rerunRun, onSettled: reloadRuns });
   const cancel = useMutation({ mutationFn: cancelRun, onSettled: reloadRuns });
-  // 다시 돌릴지 취소할지 묻는 창을 띄운 실행
   const [runChange, setRunChange] = useState<RunChange | null>(null);
   const [extraReadCount, setExtraReadCount] = useState(0);
 
@@ -199,8 +195,6 @@ function RunChangeDialog({ change, isPending, onConfirm, onClose }: RunChangeDia
   );
 }
 
-// 확인 창에 적을 대상. 예: 「claude-work code issue #9」 → 「이슈 #9」
-// 실행 이름에서 대상을 읽지 못하면 실행 이름을 그대로 쓴다
 function getRunTargetName(run: WorkflowRun): string {
   const target = parseRunTarget(run.display_title);
   return target === null ? run.display_title : getTargetLabel(target);

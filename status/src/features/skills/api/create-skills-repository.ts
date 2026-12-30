@@ -1,4 +1,3 @@
-// 새 스킬 저장소를 만들고, 설명 글과 예시 스킬을 넣어 둔다
 import { api, GITHUB_API } from "@/lib/api-client";
 import { fetchTextFile, saveTextFile } from "@/lib/github/contents";
 import { makeRepositoryUrl } from "@/features/skills/api/shared-skills";

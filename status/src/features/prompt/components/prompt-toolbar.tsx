@@ -1,4 +1,3 @@
-// 프롬프트 칸의 아랫줄에서 모델과 노력을 고르고 스킬 목록을 여닫는다
 import type { Ref } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -7,9 +6,7 @@ import { changePromptChoice, usePromptChoice } from "@/features/prompt/hooks/use
 import styles from "./prompt.module.css";
 
 interface PromptToolbarProps {
-  // 설정에 적은 모델. 적지 않았으면 빈 글
   defaultModel: string;
-  // 이번 요청에서 읽을 스킬의 수
   usedSkillCount: number;
   isSkillsOpen: boolean;
   onToggleSkills: () => void;
@@ -17,7 +14,6 @@ interface PromptToolbarProps {
   effortRef: Ref<HTMLSelectElement>;
 }
 
-// 고르는 칸은 이름표 없이 고른 것만 보이므로, 고를 것의 글에 무엇인지를 함께 적는다. 예: 「노력 높음」
 export function PromptToolbar({
   defaultModel,
   usedSkillCount,

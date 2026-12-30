@@ -1,5 +1,3 @@
-// 자동 작업이 멈췄을 때 사람에게 보여 줄 안내(무슨 일, 할 일, 버튼)를 고른다.
-// 읽는 차례: 안내의 모양 → 안내 고르기 → 멈춤 코멘트에서 까닭 읽기 → 버튼 → 까닭마다 보여 줄 글
 import { TESTS_PATH, getIssueLogsPath, getIssuePath } from "@/config/paths";
 import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
 import { type PersonReason, findPersonReason } from "@/features/dashboard/utils/person-why";
@@ -8,9 +6,6 @@ import type { Comment } from "@/types/github";
 import type { PersonComments } from "@/types/shared";
 import { CommentStart, isReply, isStopComment } from "@/utils/comment-kind";
 
-// ── 안내의 모양 ─────────────────────────────────────
-
-// 사람이 누를 버튼
 export enum PersonAction {
   REASON = "reason",
   TEST = "test",
@@ -23,7 +18,6 @@ export enum PersonAction {
   RERUN = "rerun",
 }
 
-// 화면에는 whatHappened 가 「무슨 일」, steps 가 「할 일」, actions 가 버튼으로 보인다
 export interface PersonGuide {
   cause: PersonCause;
   whatHappened: string;
@@ -37,9 +31,6 @@ export interface PersonGuideWithReason {
   reason: PersonReason | null;
 }
 
-// ── 안내 고르기 ─────────────────────────────────────
-
-// 단계(라벨)만 보고 고른다. 사람이 할 일이 없으면 null 이다.
 export function findPersonGuide(state: StageState): PersonGuide | null {
   if (state.progress === Progress.NEEDS_PERSON) {
     return getGuideByCause(state.cause);
@@ -53,7 +44,6 @@ export function findPersonGuide(state: StageState): PersonGuide | null {
   return null;
 }
 
-// 코멘트까지 읽어 까닭을 더 좁힌다.
 export function findGuideWithReason(
   state: StageState,
   detail: PersonComments,
@@ -65,7 +55,6 @@ export function findGuideWithReason(
   const guideOnly = { guide, reasonComment: null, reason: null };
   const comments = mergeAllComments(detail);
 
-  // 한도 대기는 언제 다시 도는지 적힌 코멘트를 함께 보여 준다.
   if (guide.cause === PersonCause.LIMIT) {
     const limitComment = comments.findLast((comment) =>
       comment.body.startsWith(CommentStart.LIMIT),
@@ -76,7 +65,6 @@ export function findGuideWithReason(
     return guideOnly;
   }
 
-  // 멈춤, 질문, 일꾼의 보고 가운데 마지막 것이 지금의 까닭이다.
   const lastComment = comments.findLast(
     (comment) =>
       isStopComment(comment) ||
@@ -87,7 +75,6 @@ export function findGuideWithReason(
     return guideOnly;
   }
   if (isStopComment(lastComment)) {
-    // 멈춘 뒤에 사람이 답을 남겼으면 일꾼이 곧 다시 시작한다.
     // 엔진은 이슈의 코멘트만 답으로 읽으므로 PR 에 단 글은 세지 않는다.
     const hasReplyAfterStop = detail.comments.some(
       (comment) => isReply(comment) && comment.created_at > lastComment.created_at,
@@ -99,11 +86,10 @@ export function findGuideWithReason(
     const reason = findPersonReason(stopGuide.cause, lastComment, comments);
     return { guide: stopGuide, reasonComment: lastComment, reason };
   }
-  // 멈춤 라벨이 있는데 마지막 코멘트가 멈춤이 아니면, 앞의 멈춤 코멘트는 지난 일이라 까닭으로 쓰지 않는다.
+  // 마지막 코멘트가 멈춤이 아니면 앞의 멈춤 코멘트는 지난 일이라 까닭으로 쓰지 않는다
   if (guide.cause === PersonCause.HALTED) {
     return guideOnly;
   }
-  // 질문 코멘트는 늘 같은 글이라 까닭으로 다시 보여 주지 않는다. 답할 틀은 코멘트 칸에 채워 둔다
   if (lastComment.body.startsWith(CommentStart.QUESTION)) {
     return { guide: getGuideByCause(PersonCause.QUESTION), reasonComment: null, reason: null };
   }
@@ -114,7 +100,6 @@ export function findGuideWithReason(
   };
 }
 
-// 라벨만으로는 까닭을 알 수 없어 코멘트를 읽어야 하는가
 export function isCauseInComments(cause: PersonCause): boolean {
   return cause === PersonCause.HALTED || cause === PersonCause.NOT_STARTED;
 }
@@ -123,10 +108,8 @@ function getGuideByCause(cause: PersonCause): PersonGuide {
   return { cause, ...GUIDE_BY_CAUSE[cause] };
 }
 
-// ── 멈춤 코멘트에서 까닭 읽기 ───────────────────────
-
-// 멈춤 코멘트의 첫 줄이 어느 까닭인가. 위에서부터 보고 처음 맞는 줄을 쓴다.
-// 엔진이 남기는 문구와 같아야 한다. 예전 문구도 GitHub 에 남아 있어 함께 읽는다. (\d+) 는 고친 횟수다.
+// 엔진이 남기는 문구와 같아야 한다. 예전 문구도 GitHub 에 남아 있어 함께 읽는다.
+// 위에서부터 처음 맞는 줄을 쓰므로 차례를 바꾸지 않는다
 const STOP_PATTERNS: [RegExp, PersonCause][] = [
   // 「테스트가 3번 통과하지 못해 멈췄어요」, 예전 「테스트가 3회 실패해」
   [/^테스트가 (\d+)(?:회 실패|번 통과하지)/, PersonCause.TEST_ROUNDS],
@@ -173,8 +156,6 @@ export function findStopGuide(body: string): PersonGuide | null {
   return null;
 }
 
-// ── 버튼 ────────────────────────────────────────────
-
 export const PERSON_ACTION_TEXT: Record<PersonAction, string> = {
   [PersonAction.REASON]: "이유 보기",
   [PersonAction.TEST]: "테스트 결과 보기",
@@ -187,7 +168,6 @@ export const PERSON_ACTION_TEXT: Record<PersonAction, string> = {
   [PersonAction.RERUN]: "테스트와 리뷰 다시 돌리기",
 };
 
-// 이슈 화면의 탭으로 가는 버튼
 const TAB_BY_ACTION: Partial<Record<PersonAction, string>> = {
   [PersonAction.REASON]: "overview",
   [PersonAction.TEST]: "test",
@@ -197,7 +177,6 @@ const TAB_BY_ACTION: Partial<Record<PersonAction, string>> = {
   [PersonAction.COMMENT]: "overview",
 };
 
-// 가는 곳이 없으면 null 이다. 「다시 돌리기」는 링크가 아니라 그 자리에서 실행하는 버튼이다.
 export function findPersonActionPath(action: PersonAction, issueNumber: number): string | null {
   const tab = TAB_BY_ACTION[action];
   if (tab !== undefined) {
@@ -212,10 +191,7 @@ export function findPersonActionPath(action: PersonAction, issueNumber: number):
   return null;
 }
 
-// ── 까닭마다 보여 줄 글 ─────────────────────────────
-
 const COMMENT_RESTARTS = "이슈에 코멘트로 어떻게 할지 알려 줘요. 그러면 일꾼이 다시 시작해요.";
-// 몇 번인지 알면 「3번」으로 바꿔 보여 준다
 const MANY_TIMES = "여러 번";
 
 const GUIDE_BY_CAUSE: Record<PersonCause, Omit<PersonGuide, "cause">> = {

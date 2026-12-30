@@ -1,4 +1,3 @@
-// 파일에서 고른 줄의 범위. 주소에는 7 또는 3-9 처럼 적는다
 export interface LineRange {
   start: number;
   end: number;

@@ -1,4 +1,3 @@
-// 새 작업을 등록하는 칸. 이름만 적으면 브랜치는 workspace/이름 으로 정해진다
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 
@@ -18,7 +17,6 @@ export function RegisterWorkspaceForm({ defaultBranch, baseBranch }: RegisterWor
   const [name, setName] = useState("");
   const [branch, setBranch] = useState("");
   const [folder, setFolder] = useState("");
-  // 적은 값에 문제가 있으면 등록하지 않고 까닭을 보인다
   const [problem, setProblem] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const register = useMutation({

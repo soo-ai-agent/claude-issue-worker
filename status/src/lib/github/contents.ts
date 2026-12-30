@@ -1,4 +1,3 @@
-// 저장소의 파일과 폴더를 읽고 쓴다
 import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
 import { REPOSITORY } from "@/config/dashboard";
@@ -7,7 +6,6 @@ import type { ContentEntry, FileContent } from "@/types/github";
 
 export interface TextFile {
   text: string;
-  // 파일 내용의 번호. 저장할 때 함께 보내면, 그 사이 남이 고친 파일을 덮지 않고 거절한다
   sha: string;
 }
 
@@ -29,7 +27,6 @@ export function getContentsPath(
   ref: string | null,
   repositoryApiUrl: string = "",
 ): string {
-  // ref 는 브랜치 이름이나 커밋 번호다. 없으면 기본 브랜치에서 읽는다
   const query = ref === null ? "" : `?ref=${encodeURIComponent(ref)}`;
   return `${repositoryApiUrl}/contents/${encodePath(path)}${query}`;
 }
@@ -38,7 +35,7 @@ export function getGitHubFileUrl(ref: string, path: string): string {
   return `https://github.com/${REPOSITORY}/blob/${encodePath(ref)}/${encodePath(path)}`;
 }
 
-// 글이 아닌 파일의 확장자. 예: logo.png
+// 예: logo.png
 const BINARY_PATTERN =
   /\.(png|jpe?g|gif|webp|ico|bmp|pdf|zip|gz|tar|woff2?|ttf|otf|eot|mp3|mp4|mov|webm|wasm|jar)$/i;
 

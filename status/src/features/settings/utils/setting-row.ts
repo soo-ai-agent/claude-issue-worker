@@ -2,7 +2,6 @@ import { FieldKind, type SettingField } from "@/features/settings/types";
 
 type SettingValues = Record<string, string>;
 
-// 설정 칸 하나를 그리는 데 필요한 것
 export interface SettingRow {
   field: SettingField;
   value: string;
@@ -31,7 +30,6 @@ export function makeSettingRows(
   });
 }
 
-// 비어 있는 칸은 기본값이 칸 안의 흐린 글로 보인다. 그렇지 않은 칸에만 기본값을 따로 적는다
 function hasDefaultNote(field: SettingField, savedValue: string): boolean {
   if (field.defaultValue === undefined) {
     return false;

@@ -1,4 +1,3 @@
-// Eval 화면에서 함께 쓰는 이름표와, 숫자를 글로 바꾸는 함수
 import { Criterion, MetricUnit } from "@/features/eval/types";
 import type { NewIssue } from "@/types/shared";
 
@@ -12,12 +11,10 @@ export function getCriterionLabel(criterion: string): string {
   return CRITERION_LABELS[criterion as Criterion] ?? criterion;
 }
 
-// 0 에서 1 사이의 값으로 적힌 지표인지
 export function isRatio(unit: MetricUnit): boolean {
   return unit === MetricUnit.PERCENT || unit === MetricUnit.SCORE;
 }
 
-// 예: 「83.3%」, 「57」, 「28초」, 「$0.63」
 export function makeValueText(value: number | null, unit: MetricUnit): string {
   return value === null ? "-" : makeAmount(value, unit).text;
 }
@@ -29,7 +26,6 @@ const DELTA_SUFFIX: Record<MetricUnit, string> = {
   [MetricUnit.USD]: "",
 };
 
-// 예: 「▲33.3%p」, 「▼10점」, 「±0」
 export function makeDeltaText(now: number | null, before: number | null, unit: MetricUnit): string {
   if (now === null || before === null) {
     return "";
@@ -43,7 +39,6 @@ export function makeDeltaText(now: number | null, before: number | null, unit: M
 }
 
 interface Amount {
-  // 단위에 맞게 반올림한 수
   amount: number;
   text: string;
 }
@@ -69,12 +64,10 @@ function makeAmount(value: number, unit: MetricUnit): Amount {
   }
 }
 
-// 예: 「93%」
 export function makePercentText(score: number | null): string {
   return score === null ? "-" : `${Math.round(score * 100)}%`;
 }
 
-// 예: 「-10%p」, 「±0」
 export function makeChangeText(now: number | null, before: number | null | undefined): string {
   if (now === null || before === null || before === undefined) {
     return "";

@@ -1,4 +1,3 @@
-// 엔진이 claude-logs 브랜치에 올린 실행 로그를 읽는다
 import { queryOptions } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS, STALE_MS } from "@/config/refresh-interval";
@@ -71,7 +70,6 @@ export function logRunsOptions() {
     queryKey: logsQueryKeys.runs,
     queryFn: fetchLogRuns,
     staleTime: STALE_MS.logs,
-    // 아직 도는 실행이 있으면 더 자주 다시 받는다
     refetchInterval: (query) => {
       const runs = query.state.data ?? [];
       const isRunning = runs.some((run) => run.status !== "completed");

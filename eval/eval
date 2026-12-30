@@ -1,10 +1,4 @@
 #!/bin/bash
-# 이 파일이 하는 일: 스킬 하나를 평가 사례로 돌려 기준별 점수를 내고, 기본 브랜치의 마지막 결과와 견준다.
-#   스킬: .claude/skills/<스킬>, 사례: .claude/evals/<스킬>. 떨어졌으면 종료 코드 1 로 PR 을 막는다.
-#   로컬에 없으면 공유 스킬 저장소의 스킬과 그 저장소의 evals/<스킬> 사례를 쓴다. 로컬이 먼저다.
-#   --list: 사례가 있는 스킬 이름을 한 줄에 하나씩 쓰고 끝낸다(워크플로가 돌릴 스킬을 고를 때)
-# main 이 할 일의 순서다. 그 아래 함수는 main 이 부르는 차례대로 놓여 있다.
-# ${가:-나} 는 「가 가 비어 있으면 나」라는 뜻이다.
 set -o pipefail
 EVAL_DIR=$(dirname "$0")
 . "$EVAL_DIR/../shared/lib.sh"
@@ -36,11 +30,8 @@ main() {
   exit "$COMPARE_EXIT_CODE"
 }
 
-# ── 스킬과 사례 찾기 ──────────────────────────────────
-
 list_skills() {
   local dir skill
-  # 맞는 폴더가 없으면 아래 for 를 한 번도 돌지 않게 한다
   shopt -s nullglob
   for dir in .claude/evals/*/ "${SHARED_SKILLS_SOURCE_DIR}"/evals/*/; do
     skill=$(basename "$dir")
@@ -50,7 +41,7 @@ list_skills() {
   done | sort -u
 }
 
-# 스킬의 사례 폴더. 공유 사례는 이 프로젝트가 이은 공유 스킬(CLAUDE_SKILLS_GROUPS)의 것만 쓴다
+# 이 프로젝트가 잇지 않은 공유 스킬(CLAUDE_SKILLS_GROUPS)의 사례는 쓰지 않는다
 cases_dir_of() {
   local skill="$1"
   local shared_skill_dir="${SHARED_SKILLS_DIR}/.claude/skills/${skill}"
@@ -72,8 +63,6 @@ skill_dir_of() {
   fi
 }
 
-# ── 시작 ──────────────────────────────────────────────
-
 # export 한 값은 compare.js 가 읽는다
 read_eval_settings() {
   read_settings
@@ -82,7 +71,6 @@ read_eval_settings() {
   SKILL_DIR=$(skill_dir_of "$SKILL")
   CASES_DIR=$(cases_dir_of "$SKILL")
   export CASES_DIR
-  # 전후를 견주려면 이 셋이 같아야 한다. 설정 파일에서 고정한다
   export MODEL="${CLAUDE_EVAL_MODEL:-sonnet}"
   export JUDGE_MODEL="${CLAUDE_EVAL_JUDGE_MODEL:-haiku}"
   export RUNS="${CLAUDE_EVAL_RUNS:-3}"
@@ -101,9 +89,7 @@ stop_if_no_skill_or_cases() {
   fi
 }
 
-# ── 평가 돌리기 ───────────────────────────────────────
-
-# claude plugin eval 은 플러그인 단위로 돈다. 스킬과 사례를 임시 플러그인으로 감싼다
+# claude plugin eval 은 플러그인 단위로 돌아 스킬과 사례를 임시 플러그인으로 감싼다
 build_plugin() {
   rm -rf "$OUT"
   mkdir -p "$OUT/plugin/.claude-plugin" "$OUT/plugin/skills"
@@ -137,18 +123,14 @@ run_eval() {
   fi
 }
 
-# ── 이전 결과와 견주기 ────────────────────────────────
-
 compare_with_baseline() {
   node "$EVAL_DIR/compare.js" summary "$OUT/result.json" > "$OUT/summary.json"
   load_baseline
-  # 점수가 떨어졌으면 실패로 끝난다
   node "$EVAL_DIR/compare.js" report "$OUT/summary.json" "$OUT/baseline.json" > "$OUT/report.md"
   COMPARE_EXIT_CODE=$?
   node "$EVAL_DIR/compare.js" failures "$OUT/summary.json" > "$OUT/failures.md"
 }
 
-# 견줄 결과: EVAL_BASELINE 파일(직접 돌린 전후 비교), 아니면 기록 브랜치의 마지막 기본 브랜치 결과. 없으면 빈 파일이다
 load_baseline() {
   : > "$OUT/baseline.json"
   if [ -n "$EVAL_BASELINE" ]; then
@@ -163,9 +145,8 @@ load_baseline() {
   fi
 }
 
-# 사례까지 고친 PR 은 같은 시험으로 견준 것이 아니다. 스킬이 사례에 맞춰 점수를 올린 것인지 사람이 보게 알린다
 note_changed_cases() {
-  # 공유 사례는 작업 저장소 밖이라 PR 의 변경분으로 볼 수 없다. CLAUDE_SKILLS_REF 를 올릴 때 바뀐다
+  # 공유 사례는 작업 저장소 밖이라 PR 의 변경분으로 볼 수 없다
   if [[ "$CASES_DIR" != .claude/* ]]; then
     return 0
   fi
@@ -180,8 +161,6 @@ note_changed_cases() {
   fi
 }
 
-# ── 결과 남기기 ───────────────────────────────────────
-
 publish_report() {
   if [ -n "$GITHUB_STEP_SUMMARY" ]; then
     cat "$OUT/report.md" >> "$GITHUB_STEP_SUMMARY"
@@ -194,7 +173,6 @@ publish_report() {
   fi
 }
 
-# 기본 브랜치의 결과를 기록 브랜치에 쌓는다. 대시보드가 점수 추이를 그리고, 다음 PR 이 이 결과와 견준다
 save_result() {
   if ! push_result "chore:${SKILL} Eval 결과 ${SHA:0:7}" copy_main_result; then
     echo "⚠ Eval 결과를 기록 브랜치에 남기지 못했어요" >&2
@@ -210,7 +188,6 @@ copy_main_result() {
   node "$EVAL_DIR/history.js" "$dir/history.json" "$OUT/summary.json"
 }
 
-# PR 의 결과는 따로 둔다. 대시보드가 기본 브랜치 결과(기준)와 PR 결과(후보)를 나란히 견준다. 추이와 다음 PR 의 기준은 바꾸지 않는다
 save_pr_result() {
   case "$CLAUDE_PR_NUMBER" in
     '' | *[!0-9]*)
@@ -229,8 +206,7 @@ copy_pr_result() {
   cp "$OUT/summary.json" "$dir/${CLAUDE_PR_NUMBER}.json"
 }
 
-# 쓰기: push_result <커밋 메시지> <파일을 놓는 함수의 이름>
-# 기록 브랜치를 받아 파일을 놓고 올린다. 다른 실행과 엇갈려 push 가 거절되면 다시 받아 세 번까지 해 본다
+# 다른 실행과 엇갈려 push 가 거절될 수 있어 다시 받아 해 본다
 push_result() {
   local message="$1" copy_result="$2" attempt
   for attempt in 1 2 3; do
@@ -246,7 +222,6 @@ push_result() {
   return 1
 }
 
-# 기록 브랜치를 LOG_DIR 폴더에 따로 펼친다. 작업 저장소의 지금 폴더는 그대로 둔다
 open_log_branch() {
   rm -rf "$LOG_DIR"
   if git fetch -q origin "$LOG_BRANCH" 2>/dev/null; then
@@ -254,7 +229,6 @@ open_log_branch() {
     return 0
   fi
 
-  # 브랜치가 아직 없다. 작업 코드와 섞이지 않는 빈 브랜치로 시작한다
   git worktree add -q -f --detach "$LOG_DIR"
   git -C "$LOG_DIR" checkout -q --orphan "$LOG_BRANCH"
   git -C "$LOG_DIR" rm -rqf .

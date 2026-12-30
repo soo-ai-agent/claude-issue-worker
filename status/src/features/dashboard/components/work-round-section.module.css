@@ -43,7 +43,6 @@
   border-left-color: var(--brand);
 }
 
-/* 번호, 할 일 글, 상태 칩 순서. 칩은 오른쪽 끝에 맞춰 눈으로 훑기 쉽게 한다 */
 .taskTitle {
   display: flex;
   align-items: flex-start;
@@ -66,7 +65,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 할 일 글은 한 줄 마크다운(inline)이라 글자 크기를 이 칸에서 물려받는다 */
 .taskText {
   flex: 1;
   min-width: 0;
@@ -75,7 +73,6 @@
   line-height: 1.6;
 }
 
-/* 할 일 상태는 색 있는 칩과 글자로 함께 알린다 */
 .taskState {
   flex: none;
   padding: 1px 8px;

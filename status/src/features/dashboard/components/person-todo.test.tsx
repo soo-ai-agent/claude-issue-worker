@@ -27,7 +27,6 @@ function findTodo(state: StageState, comments: Comment[]): PersonGuideWithReason
   return todo;
 }
 
-// 이슈 화면은 reasonComment 를 주고(없으면 null), 목록 화면은 주지 않는다
 function renderTodo(todo: PersonGuideWithReason, reasonComment?: Comment | null): string {
   return renderToString(
     <MemoryRouter>
@@ -43,7 +42,7 @@ function renderTodo(todo: PersonGuideWithReason, reasonComment?: Comment | null)
   );
 }
 
-// 안이 빈 div. 예: 「<div class="head"></div>」
+// 예: 「<div class="head"></div>」
 const EMPTY_DIV = /<div[^>]*><\/div>/;
 
 test("머리로 null 을 받으면 빈 머리 줄을 그리지 않는다", () => {
@@ -63,7 +62,6 @@ test("개요 탭으로 가는 「전체 보기」는 목록에서만 그리고, 
   expect(onList).toContain('href="/issues/7/overview"');
   expect(onList).toContain("전체 보기");
 
-  // 남은 수는 그대로 적고, 수와 링크 사이의 가운뎃점은 링크와 함께 뺀다
   const onOverview = renderTodo(todo, todo.reasonComment);
   expect(onOverview).toContain("그 밖에");
   expect(onOverview).not.toContain("전체 보기");

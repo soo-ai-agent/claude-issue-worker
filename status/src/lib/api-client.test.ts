@@ -11,7 +11,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-// GitHub 이 이 헤더를 달아 403 으로 답했을 때 api 가 던지는 오류
 async function getFailure(headers: Record<string, string>): Promise<ApiError> {
   vi.stubGlobal("fetch", () => Promise.resolve(new Response("{}", { status: 403, headers })));
   try {

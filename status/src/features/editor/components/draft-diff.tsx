@@ -1,4 +1,3 @@
-// 내가 바꾼 줄과 그 둘레의 줄. 더한 줄은 +, 뺀 줄은 - 로 시작한다
 import codeStyles from "@/components/ui/selectable-code.module.css";
 import { EmptyState } from "@/components/ui/empty-state";
 import { makeLineDiff } from "@/features/editor/utils/line-diff";

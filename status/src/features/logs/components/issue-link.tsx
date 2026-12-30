@@ -7,7 +7,6 @@ interface IssueLinkProps {
   title: string | undefined;
   to: string;
   label?: string;
-  // 제목이 길면 한 줄로 자르고, 마우스를 올리면 다 보여 준다
   oneLine?: boolean;
 }
 

@@ -1,4 +1,3 @@
-// 사람이 할 일 하나. 무슨 일인지, 왜 그런지, 무엇을 하면 되는지와 바로 가는 버튼을 보여 준다
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -19,12 +18,10 @@ import type { Comment } from "@/types/github";
 interface PersonTodoProps {
   guide: PersonGuide;
   issueNumber: number;
-  // 배지와 이슈 링크. 화면이 머리를 따로 그리면 null 을 준다
   head: ReactNode;
   reason: PersonReason | null;
   // 이슈 화면은 까닭을 적은 코멘트를 주고(못 찾았으면 null), 목록 화면은 주지 않는다
   reasonComment?: Comment | null;
-  // 열린 PR 의 번호. 열린 PR 이 없으면 null 이고, 그때는 다시 돌릴 것이 없다
   openPullRequestNumber: number | null;
 }
 
@@ -37,7 +34,6 @@ export function PersonTodo({
   openPullRequestNumber,
 }: PersonTodoProps) {
   const links = makePersonLinks(guide.actions, issueNumber, reasonComment);
-  // 「다시 돌리기」는 다른 화면으로 보내지 않고 이 자리에서 누른다
   const canRerunChecks =
     openPullRequestNumber !== null && guide.actions.includes(PersonAction.RERUN);
   return (
@@ -57,7 +53,6 @@ export function PersonTodo({
           />
         </div>
       )}
-      {/* 까닭을 짧게 뽑지 못했으면 코멘트를 그대로 보여 준다 */}
       {reason === null && reasonComment && (
         <div className={styles.row}>
           <span className={styles.label}>왜</span>
@@ -97,18 +92,16 @@ export function PersonTodo({
 interface ReasonProps {
   reason: PersonReason;
   issueNumber: number;
-  // 이슈 화면의 개요 탭에 그리는가. 이슈 화면은 할 일을 개요 탭에서만 펼친다
   isOnOverview: boolean;
 }
 
 function Reason({ reason, issueNumber, isOnOverview }: ReasonProps) {
   const hasMore = reason.moreCount > 0;
-  // 개요 탭에서 개요 탭으로 가는 「전체 보기」는 눌러도 화면이 그대로라 그리지 않는다
   const hasFullLink = !isOnOverview || reason.tab !== "overview";
   return (
     <div className={styles.why}>
       {reason.text !== null && (
-        // 마크다운은 안에 문단(p)을 그리므로 바깥을 p 로 두면 HTML 규칙에 어긋난다
+        // 마크다운이 안에 p 를 그려서 바깥을 p 로 두면 HTML 규칙에 어긋난다
         <div className={styles.whyText}>
           <MarkdownView text={reason.text} inline />
         </div>
@@ -129,7 +122,6 @@ function Reason({ reason, issueNumber, isOnOverview }: ReasonProps) {
   );
 }
 
-// 통과하지 못한 것, 남은 고칠 점 같은 이름 목록. 홈은 까닭 가운데 이 목록만 보인다
 export function ReasonItems({ reason }: { reason: PersonReason }) {
   if (reason.items.length === 0) {
     return null;

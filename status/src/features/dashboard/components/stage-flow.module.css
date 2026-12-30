@@ -1,16 +1,12 @@
-/* 이슈 화면의 순서 띠. 칸의 모양과 칸 사이 화살표는 홈의 「이슈가 지나는 순서」(stage-steps.module.css)를
-   그대로 쓰고, 여기에는 이슈 화면에만 있는 것을 둔다: 지금 단계의 이름과, 이슈 수 자리에 적는 지금 상태 */
 .flow {
   margin: 0 0 var(--space-3);
 }
 
-/* 지금 단계의 이름. 홈 띠에서 지금 보는 단계의 이름과 같은 값으로 굵게 쓴다 */
 [aria-current="step"] > .name {
   color: var(--ink);
   font-weight: 700;
 }
 
-/* 지금 상태는 지금 칸에만 적는다. 다른 칸도 홈의 칸과 키가 같게 숫자 줄만큼 자리를 잡아 둔다 */
 .note {
   min-height: 24px;
   color: var(--ink-2);
@@ -20,7 +16,6 @@
   white-space: nowrap;
 }
 
-/* 뜻은 글(도는 중, 내가 할 일)이 전하고 색은 돕기만 한다 */
 [data-progress="running"] > .note {
   color: var(--ok);
 }

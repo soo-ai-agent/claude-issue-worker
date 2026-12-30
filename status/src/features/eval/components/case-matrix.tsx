@@ -1,4 +1,3 @@
-// 사례(줄)와 채점 칸(열)을 엮은 표. 사례를 누르면 그 사례의 답과 채점 근거를 연다
 import { type MouseEvent, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -98,7 +97,6 @@ function CaseRow({ diff, onOpen }: { diff: CaseDiff; onOpen: (name: string) => v
     onOpen(diff.evalCase.name);
   }
 
-  // 단추를 누르면 줄의 onClick 까지 두 번 불리지 않게 막는다
   function openByButton(event: MouseEvent<HTMLButtonElement>) {
     event.stopPropagation();
     open();

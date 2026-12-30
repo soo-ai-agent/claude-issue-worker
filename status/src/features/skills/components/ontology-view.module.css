@@ -30,7 +30,6 @@
   gap: 6px;
 }
 
-/* 용어와 그룹 이름은 읽은 값이라 칩 안 글자는 데이터 색 */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -64,7 +63,6 @@
   margin: 0;
 }
 
-/* 좁은 화면에서는 이름을 위, 그룹 이름표를 아래에 둔다. 나란히 두면 이름표 칸이 좁아 이름표가 세로로 쌓이고 글자가 꺾인다 */
 @media (max-width: 800px) {
   .groups {
     grid-template-columns: 1fr;
@@ -93,7 +91,6 @@
   line-height: 1.6;
 }
 
-/* 용어 이름은 데이터 색. 아래 클래스들을 한 이름으로 묶은 것 */
 .termChip {
   composes: chip;
   composes: data from global;

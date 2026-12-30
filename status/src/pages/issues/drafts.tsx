@@ -1,4 +1,3 @@
-// 「초안 대화」 화면. 새 이슈를 만들려고 Claude 와 나눈 대화를 표로 보여 주고, 골라서 지운다
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -40,7 +39,6 @@ export function DraftsRoute() {
   const runsQuery = useQuery(workspaceRunsOptions());
   const [filter, setFilter] = useState(DraftFilter.OPEN);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  // 지울지 다시 묻는 창이 떠 있나
   const [isConfirming, setIsConfirming] = useState(false);
 
   const removal = useMutation({
@@ -69,7 +67,6 @@ export function DraftsRoute() {
 
   const allDrafts = makeDraftSummaries(threadsQuery.data, runsQuery.data ?? [], Date.now());
   const shownDrafts = filterDrafts(allDrafts, filter);
-  // 고른 뒤에 답하기 시작한 대화는 지울 수 없으므로 뺀다
   const pickedDrafts = shownDrafts.filter(
     (draft) => selectedIds.includes(draft.id) && canRemoveDraft(draft),
   );

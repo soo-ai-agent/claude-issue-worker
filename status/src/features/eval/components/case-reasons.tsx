@@ -1,4 +1,3 @@
-// 옆 창의 채점 근거. 기준과 달라진 칸과, 달라지지는 않았지만 통과하지 못한 채점기를 보인다
 import { MarkdownView } from "@/components/ui/markdown";
 import { getColumnLabel, makeCellDetailText, makeCellText } from "@/features/eval/utils/cell";
 import styles from "./case-drawer.module.css";
@@ -64,7 +63,6 @@ function ChangedCell({ cell, graders }: { cell: MatrixCell; graders: EvalGrader[
 }
 
 export function FailedGraders({ diff }: { diff: CaseDiff }) {
-  // 바뀐 칸에 이미 나온 채점기는 뺀다
   const changedNames = getChangedCells(diff)
     .filter((cell) => cell.column.kind === ColumnKind.GATE)
     .map((cell) => cell.column.name);
@@ -94,7 +92,6 @@ export function FailedGraders({ diff }: { diff: CaseDiff }) {
   );
 }
 
-// 예: 「실패」, 「2/3」
 function makePassText(grader: EvalGrader): string {
   const column = { kind: ColumnKind.GATE, name: grader.name, criterion: grader.criterion };
   return makeCellText(column, grader.passRate, grader.runs);

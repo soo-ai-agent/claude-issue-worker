@@ -1,4 +1,3 @@
-// 이슈의 「PR」 탭. 연결된 PR 과 병합 버튼, 병합 관문의 결과, 영향 범위, 자동 검사(CI)를 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 
@@ -26,14 +25,12 @@ import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 const CI_FIX_START = "## 🛠";
 const GATE_START = "## 🚦";
-// 「설정 › 이슈 자동화 › 자동 병합」 탭
 const AUTO_MERGE_SETTINGS_PATH = `${SETTINGS_AUTOMATION_PATH}?part=merge`;
 
 type Phase = "open" | "merged" | "closed";
 
 interface PhaseText {
   badge: { tone: StatusTone; label: string };
-  // 기록이 없을 때 적는 글
   noCiFix: { title: string };
   noGate: { title: string; description?: string };
 }
@@ -65,7 +62,6 @@ const TEXT_BY_PHASE: Record<Phase, PhaseText> = {
 export function IssuePullRequestRoute() {
   const issueNumber = Number(useParams().issueNumber);
   const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  // 받는 중과 실패는 탭을 감싼 IssueLayout 이 그린다
   if (detail === undefined) {
     return null;
   }
@@ -78,13 +74,11 @@ export function IssuePullRequestRoute() {
   const headSha = pullRequest.head.sha;
   const ciFixes = pullRequestComments.filter((comment) => comment.body.startsWith(CI_FIX_START));
   const gates = pullRequestComments.filter((comment) => comment.body.startsWith(GATE_START));
-  // 관문을 봤는데도 아직 병합되지 않았으면, 봇이 병합하게 바꾸는 설정으로 가는 길을 둔다
   const isLeftToPerson = phase === "open" && gates.length > 0;
   const mergeSettingsLink = <Link to={AUTO_MERGE_SETTINGS_PATH}>자동 병합 설정 보기</Link>;
   return (
     <>
       <LinkedPullRequest detail={detail} pullRequest={pullRequest} phase={phase} />
-      {/* 병합을 사람에게 넘긴 까닭이 여기 적혀 있어 병합 버튼 바로 아래에 둔다 */}
       <Section
         card={false}
         divided
@@ -143,11 +137,10 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
   const mergedAt = pullRequest.merged_at;
   const unreviewedSha = findUnreviewedSha(pullRequest, detail.pullRequestComments);
   const closing = useChangeIssue().close;
-  // 착수 뒤에 사람이 남긴 코멘트가 있으면 Claude 가 이어서 일할 이슈라 병합해도 닫지 않는다
+  // 착수 뒤에 사람이 남긴 코멘트가 있으면 Claude 가 이어서 일할 이슈다
   const closesIssue = detail.issue.state === "open" && !hasPersonReply(detail.comments);
 
-  // 기본 브랜치가 아닌 곳에 병합하면 GitHub 이 이슈를 닫아 주지 않는다.
-  // 열어 두면 정리가 닫을 때까지 끝난 이슈가 사람이 할 일로 다시 뜬다.
+  // 기본 브랜치가 아닌 곳에 병합하면 GitHub 이 이슈를 닫아 주지 않는다
   function closeMergedIssue() {
     if (closesIssue) {
       closing.mutate(detail.issue.number);
@@ -185,7 +178,6 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
           </div>
         )}
       </div>
-      {/* 닫기 요청은 실패해도 GitHub 이 병합을 보고 이슈를 스스로 닫았으면 알리지 않는다 */}
       {closing.isError && detail.issue.state === "open" && (
         <>
           <p role="alert">
@@ -203,7 +195,6 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
   );
 }
 
-// 커밋 하나에서 돌린 CI 검사와 그 결과
 function CheckTable({ sha }: { sha: string }) {
   const checksQuery = useQuery(checksOptions(sha));
   if (checksQuery.isPending) {

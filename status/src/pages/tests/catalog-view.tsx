@@ -1,4 +1,3 @@
-// 테스트 목록의 몸통. 몇 개를 읽었는지 적고, 테스트 파일과 짝을 찾지 못한 것을 늘어놓는다
 import catalogStyles from "@/features/tests/components/test-catalog.module.css";
 import styles from "@/features/tests/components/tests.module.css";
 import { type Catalog, type ReportStep, splitSteps } from "@/features/tests/utils/test-catalog";
@@ -6,9 +5,7 @@ import { FileGroups, Steps } from "@/pages/tests/catalog-files";
 
 interface CatalogViewProps {
   catalog: Catalog;
-  // 테스트 경로에 맞는 파일의 수
   fileCount: number;
-  // 그 가운데 읽어 본 파일의 수. 파일이 많으면 상한까지만 읽는다
   triedCount: number;
   missingPaths: string[];
   isStepsPending: boolean;
@@ -90,7 +87,6 @@ interface StepsNoteProps {
   hasSteps: boolean;
 }
 
-// 「하는 일」이 왜 안 보이는지 알려 준다
 function StepsNote({ isPending, isFailed, hasSteps }: StepsNoteProps) {
   if (isPending) {
     return <p className={styles.muted}>「하는 일」을 읽는 중이에요…</p>;
@@ -112,7 +108,6 @@ function StepsNote({ isPending, isFailed, hasSteps }: StepsNoteProps) {
   return null;
 }
 
-// 보고에는 있지만 어느 테스트의 것인지 찾지 못한 설명
 function UnmatchedSteps({ steps }: { steps: ReportStep[] }) {
   return (
     <details className={catalogStyles.others}>

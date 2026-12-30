@@ -1,4 +1,3 @@
-// 설정 칸 하나. 이름, 입력 칸, 도움말과 고칠 점을 그린다
 import { useId } from "react";
 
 import { FieldKind, type SettingField } from "@/features/settings/types";
@@ -31,7 +30,6 @@ export function SettingFieldRow({ row, onChange }: SettingFieldRowProps) {
       <div className={styles.labelRow}>
         <label
           className={styles.label}
-          // 체크 상자는 이름표 안에 들어 있어 따로 잇지 않는다
           htmlFor={isCheckbox ? undefined : inputId}
           title={`설정 파일의 이름: ${field.name}`}
         >

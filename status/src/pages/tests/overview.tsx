@@ -1,4 +1,3 @@
-// 「E2E 테스트 › 개요」 화면. 마지막 테스트의 결과, 판정마다의 수, 지금 도는 테스트를 보여 주고 새로 돌린다
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
@@ -44,7 +43,6 @@ export function TestsOverviewRoute() {
   if (tests.status === "absent") {
     return <NoTester />;
   }
-  // rows 는 최근 실행부터 들어 있다
   const runningRows = tests.rows.filter((row) => row.run.status !== "completed");
   const finishedRows = tests.rows.filter((row) => row.run.status === "completed");
   const now = Date.now();
@@ -83,7 +81,6 @@ interface HeadlineProps {
   lastFinished: TestRow | undefined;
 }
 
-// 맨 위의 한 줄. 도는 테스트가 있으면 그것을, 없으면 마지막 테스트의 결과를 알린다
 function Headline({ running, lastFinished }: HeadlineProps) {
   if (running !== undefined) {
     return (
@@ -126,7 +123,6 @@ function Headline({ running, lastFinished }: HeadlineProps) {
 
 function VerdictCounts({ finishedRows }: { finishedRows: TestRow[] }) {
   const counts = countVerdicts(finishedRows);
-  // 판정이 없는 실행은 통과율에 넣지 않는다
   const judgedCount = finishedRows.length - counts[TestVerdict.NONE];
   const passPercent = Math.round((counts[TestVerdict.PASSED] / judgedCount) * 100);
 
@@ -167,7 +163,6 @@ function RunningTest({ row, now }: { row: TestRow; now: number }) {
   const boardQuery = useQuery(boardOptions());
   const findIssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
   const issue = pr === null ? null : findIssueOfPull(pr);
-  // 시작하지 않은 실행에는 아직 작업이 없어 실행 화면을 연다
   const logUrl = isStarted ? (jobUrlQuery.data ?? getRunUrl(run.id)) : run.html_url;
 
   return (

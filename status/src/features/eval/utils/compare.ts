@@ -1,5 +1,3 @@
-// 후보(now)와 기준(before) 두 결과를 사례와 채점 칸마다 견준다
-// 칸(column)은 둘로 나뉜다. gate 는 통과나 실패를 매기는 채점기, axis 는 점수를 매기는 평가 항목이다
 import {
   CaseFilter,
   CellChange,
@@ -22,7 +20,6 @@ export const CRITERIA: Criterion[] = [
   Criterion.EVIDENCE,
 ];
 
-// 0.1 + 0.2 처럼 소수 계산에서 생기는 아주 작은 차이는 같은 값으로 본다
 export const ROUNDING_ERROR = 1e-9;
 const STRONG_FROM = 0.8;
 const ADEQUATE_FROM = 0.5;
@@ -43,7 +40,6 @@ export function getGrade(score: number): Grade {
   return score >= ADEQUATE_FROM ? Grade.ADEQUATE : Grade.WEAK;
 }
 
-// 값이 없는 것(null)은 빼고 평균을 낸다. 남은 값이 없으면 null
 export function getAverage(values: (number | null)[]): number | null {
   const numbers = values.filter((value) => value !== null);
   return numbers.length === 0 ? null : addAll(numbers) / numbers.length;
@@ -53,7 +49,6 @@ function addAll(values: number[]): number {
   return values.reduce((sum, value) => sum + value, 0);
 }
 
-// 표의 열. 앞에는 채점기가 평가 항목 순서로, 뒤에는 점수가 있는 평가 항목이 온다
 export function makeColumns(now: EvalSummary, before: EvalSummary | null): MatrixColumn[] {
   const gateColumns = makeGateColumns([...getAllGraders(now), ...getAllGraders(before)]);
   const scoredCriteria = CRITERIA.filter(
@@ -75,7 +70,6 @@ function getAllGraders(summary: EvalSummary | null): EvalGrader[] {
 }
 
 function makeGateColumns(graders: EvalGrader[]): MatrixColumn[] {
-  // 같은 채점기가 여러 사례에 나오므로 이름마다 하나만 남긴다
   const criterionByName = new Map<string, string>();
   for (const grader of graders) {
     criterionByName.set(grader.name, grader.criterion);
@@ -90,7 +84,6 @@ function makeGateColumns(graders: EvalGrader[]): MatrixColumn[] {
   });
 }
 
-// 모르는 평가 항목은 맨 뒤에 둔다
 function getCriterionOrder(criterion: string): number {
   const index = CRITERIA.indexOf(criterion as Criterion);
   return index === -1 ? CRITERIA.length : index;
@@ -187,11 +180,9 @@ export function filterCases(diffs: CaseDiff[], filter: CaseFilter): CaseDiff[] {
 
 interface Hotspot {
   column: MatrixColumn;
-  // 이 열에서 나빠진 칸의 수
   count: number;
 }
 
-// 나빠진 칸이 많은 열부터 돌려준다
 export function getRegressionHotspots(diffs: CaseDiff[]): Hotspot[] {
   const hotspotByColumn = new Map<string, Hotspot>();
   for (const cell of diffs.flatMap((diff) => diff.cells)) {
@@ -205,7 +196,6 @@ export function getRegressionHotspots(diffs: CaseDiff[]): Hotspot[] {
   return [...hotspotByColumn.values()].sort((left, right) => right.count - left.count);
 }
 
-// 채점기마다 모든 사례의 통과율을 평균한다
 export function makeGateRateRows(
   now: EvalSummary,
   before: EvalSummary | null,
@@ -224,7 +214,6 @@ function getGateRate(summary: EvalSummary | null, name: string): number | null {
   return getAverage(graders.map((grader) => grader.passRate));
 }
 
-// 평가 항목마다, 여러 번 채점했을 때 판정이 모두 같았던 비율을 낸다
 export function makeJudgeRateRows(now: EvalSummary, before: EvalSummary | null): RateRow[] {
   const rows = CRITERIA.map((criterion) => ({
     name: criterion,

@@ -1,4 +1,3 @@
-// 「브레인」 화면. 작업 저장소의 brain/ 폴더에 있는 노트를 읽어, 노트끼리 이어진 그래프와 노트 본문을 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -68,9 +67,7 @@ function NoNotes({ branch }: { branch: string }) {
   );
 }
 
-// 왼쪽에는 노트 목록을, 오른쪽에는 그래프나 연 노트를 그린다
 function Notes({ folder }: { folder: BrainFolder }) {
-  // 연 노트의 경로는 주소에 적는다. 예: /brain?note=brain/Main.md
   const [searchParams, setSearchParams] = useSearchParams();
   const openPath = searchParams.get("note");
   const graph = useMemo(() => buildGraph(folder.notes), [folder.notes]);
@@ -128,7 +125,6 @@ interface NoteListProps {
   onOpen: (path: string) => void;
 }
 
-// 평소에는 폴더 모양으로, 낱말을 적으면 이름이 맞는 노트만 보인다
 function NoteList({ folder, openPath, onOpen }: NoteListProps) {
   const [search, setSearch] = useState("");
   const keyword = search.trim().toLowerCase();
@@ -183,7 +179,6 @@ function NoteList({ folder, openPath, onOpen }: NoteListProps) {
 interface OpenNoteProps {
   folder: BrainFolder;
   path: string;
-  // 이 노트를 가리키는 노트들의 경로
   backlinks: string[];
   onOpen: (path: string) => void;
   onClose: () => void;

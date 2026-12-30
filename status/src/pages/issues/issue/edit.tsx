@@ -1,5 +1,3 @@
-// 이슈의 「고치기」 화면. 탭이 아니라 이슈 제목 줄의 「고치기」로 연다.
-// 제목과 본문을 고쳐 GitHub 에 저장한다. 고치다 만 글은 브라우저에 지켜 둔다
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -22,7 +20,6 @@ import type { Issue } from "@/types/github";
 export function IssueEditRoute() {
   const issueNumber = Number(useParams().issueNumber);
   const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  // 받는 중과 실패는 탭을 감싼 IssueLayout 이 그린다
   if (detail === undefined) {
     return null;
   }
@@ -34,19 +31,16 @@ function EditForm({ issue }: { issue: Issue }) {
   const navigate = useNavigate();
   const { update } = useChangeIssue();
   const draftKey = getWritingKey(REPOSITORY, `issue-edit:${issue.number}`);
-  // 고치기 시작했을 때 이슈의 제목과 본문. 화면을 열어 둔 사이 이슈를 다시 읽어도 처음 값을 쓴다
+  // 화면을 열어 둔 사이 이슈를 다시 읽어도 고치기 시작했을 때의 값을 쓴다
   const [startTitle] = useState(issue.title);
   const [startBody] = useState(() => readPromptOptions(issue.body ?? "").text);
-  // 맡길 때 고른 모델과 노력이 적힌 숨은 끝 줄. 편집 칸에는 보이지 않고 저장할 때 그대로 다시 붙인다
   const [optionsLine] = useState((issue.body ?? "").slice(startBody.length));
-  // 지켜 둔 글은 화면을 열 때 한 번만 읽는다
   const [storedDraft] = useState(() => loadEditDraft(draftKey));
-  // 그 사이 이슈가 바뀌었으면 지켜 둔 글을 바로 쓰지 않는다. 저장하면 바뀐 이슈를 덮어쓰기 때문이다
+  // 그 사이 이슈가 바뀌었는데 지켜 둔 글을 저장하면 바뀐 이슈를 덮어쓴다
   const isIssueSame = storedDraft?.startTitle === startTitle && storedDraft.startBody === startBody;
   const openedDraft = isIssueSame ? storedDraft : null;
   const [title, setTitle] = useState(openedDraft?.title ?? startTitle);
   const [body, setBody] = useState(openedDraft?.body ?? startBody);
-  // 쓰지 않고 남겨 둔 글. 불러오거나 새로 고치기 시작하면 없어진다
   const [leftDraft, setLeftDraft] = useState(isIssueSame ? null : storedDraft);
   const isClosed = issue.state === "closed";
   const isSentToClaude = issue.labels.some((label) => label.name === EngineLabel.SENT);
@@ -146,16 +140,13 @@ function EditForm({ issue }: { issue: Issue }) {
   );
 }
 
-// 고치다 만 제목과 본문. 다른 탭을 보고 와도 이어 쓰게 브라우저에 지켜 둔다
 interface EditDraft {
   title: string;
   body: string;
-  // 고치기 시작했을 때 이슈의 제목과 본문. 그 사이 이슈가 바뀌었으면 이 글을 바로 쓰지 않는다
   startTitle: string;
   startBody: string;
 }
 
-// 지켜 둔 글이 없거나 깨졌으면 null 을 돌려준다
 function loadEditDraft(key: string): EditDraft | null {
   const text = loadStoredText(key);
   if (text === "") {
@@ -165,13 +156,11 @@ function loadEditDraft(key: string): EditDraft | null {
   try {
     draft = JSON.parse(text);
   } catch {
-    // 지켜 둔 글이 깨졌으면 쓰지 않는다
     return null;
   }
   return isEditDraft(draft) ? draft : null;
 }
 
-// 브라우저에 저장한 글의 모양이 하나라도 다르면 쓰지 않는다
 function isEditDraft(value: unknown): value is EditDraft {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -183,7 +172,6 @@ function isEditDraft(value: unknown): value is EditDraft {
   return hasTitle && hasBody && hasStartTitle && hasStartBody;
 }
 
-// 처음 그대로면 지킬 글이 없어 지켜 둔 것을 지운다
 function saveEditDraft(key: string, draft: EditDraft) {
   const isChanged = draft.title !== draft.startTitle || draft.body !== draft.startBody;
   saveStoredText(key, isChanged ? JSON.stringify(draft) : "");

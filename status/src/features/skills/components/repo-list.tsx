@@ -1,4 +1,3 @@
-// 고를 수 있는 저장소 목록. 위아래 화살표로 줄 사이를 옮겨 다닐 수 있다
 import { type KeyboardEvent, type Ref, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -12,7 +11,6 @@ interface RepoListProps {
 }
 
 export function RepoList({ rows, onPick }: RepoListProps) {
-  // 줄마다 그 버튼. 화살표로 옮겨 갈 때 초점을 준다
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
 
   function moveFocus(event: KeyboardEvent<HTMLButtonElement>, index: number) {

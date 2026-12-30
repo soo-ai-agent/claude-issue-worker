@@ -1,4 +1,3 @@
-// 「설정 › 에이전트」 화면. 역할마다 쓸 모델과, 일을 나눠 맡길 서브 에이전트를 정한다
 import { useQuery } from "@tanstack/react-query";
 
 import { CLAUDE_MODELS } from "@/config/claude";
@@ -15,7 +14,6 @@ export function SettingsAgentRoute() {
     return <QueryLoading />;
   }
   const modelGroup = { title: "모델", fields: MODEL_FIELDS };
-  // 역할 파일 목록을 읽지 못해도 모델은 고칠 수 있게 한다
   if (agentsQuery.isLoadingError) {
     return (
       <>
@@ -32,7 +30,6 @@ export function SettingsAgentRoute() {
     notice: agents.length === 0 && <NoAgents />,
     fields: makeAgentFields(agents),
   };
-  // 두 묶음을 한 폼에 넣어 「저장」 한 번에 함께 저장한다
   return <SettingsGroupsForm groups={[modelGroup, agentGroup]} />;
 }
 
@@ -100,7 +97,6 @@ function makeModelField(
   };
 }
 
-// agents 는 저장소의 .claude/agents 폴더에 있는 역할 파일의 이름이다
 function makeAgentFields(agents: string[]): SettingField[] {
   const hasAgents = agents.length > 0;
   const options: [string, string][] = [["", "역할 파일 없이 (기본)"]];

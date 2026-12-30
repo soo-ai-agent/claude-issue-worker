@@ -5,10 +5,9 @@ from github import add_labels, github_api, is_bot_login
 
 LIMIT_LABEL = "claude-limit"
 CI_LABEL = "claude-ci"
-# PR 에는 이 가운데 하나만 붙는다
 STEP_LABELS = ("claude-testing", "claude-reviewing", "claude-fixing", CI_LABEL, "claude-passed", "claude-halted")
 
-DID = []  # 한 일을 쉬운 문장으로 모은다. 로그 머리말에 실려 대시보드의 로그 목록에 보인다
+DID = []
 
 
 def set_step_label(number: int, new_label: str):

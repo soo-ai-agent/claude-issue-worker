@@ -1,4 +1,3 @@
-// 「Claude 대화」 탭. Claude 와 주고받은 기록(.jsonl)을 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 

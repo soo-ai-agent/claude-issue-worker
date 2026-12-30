@@ -20,7 +20,6 @@ const REQUIRED_WORKFLOWS = [
 
 const TESTER_ON = makeWorkflow("claude-test.yml", "active");
 
-// values 가 없으면 설정 파일을 아직 받지 못한 것이다
 function renderHtml(install: Partial<InstallCheck>, values?: Record<string, string>): string {
   const client = new QueryClient();
   client.setQueryData(installCheckOptions().queryKey, {
@@ -53,10 +52,8 @@ describe("InstallCard", () => {
 
     const filled = { CLAUDE_TEST_COMMAND: "npm test", CLAUDE_TEST_PATHS: "*.test.ts" };
     expect(renderHtml({ workflows }, filled)).toContain("엔진이 돌 준비가 됐어요");
-    // 설정 파일을 받지 못했거나 테스터 파일이 없으면 비었다고 하지 않는다
     expect(renderHtml({ workflows })).toContain("엔진이 돌 준비가 됐어요");
     expect(renderHtml({}, {})).toContain("엔진이 돌 준비가 됐어요");
-    // 로그인 키가 없는 것을 먼저 알린다
     expect(renderHtml({ workflows, hasSecret: false }, {})).toContain("로그인 키를 확인해 주세요");
     expect(renderHtml({ workflows, hasSecret: null }, {})).toContain("테스터 설정을 채워 주세요");
   });

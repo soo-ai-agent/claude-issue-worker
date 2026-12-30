@@ -13,7 +13,7 @@ import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
-# github.py 는 shared/ 에 있다. 아래 import 보다 먼저 와야 한다
+# 아래 github import 보다 먼저 와야 한다
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 
 from github import (REPOSITORY, WORKING_LABEL, all_pages, check_env, github_api, is_still_working,
@@ -33,7 +33,7 @@ query($owner: String!, $repo: String!, $number: Int!) {
 }
 """
 
-DID = []  # 정리한 것을 쉬운 문장으로 모은다. 로그 머리말에 실려 대시보드의 로그 목록에 보인다
+DID = []
 
 
 def main():

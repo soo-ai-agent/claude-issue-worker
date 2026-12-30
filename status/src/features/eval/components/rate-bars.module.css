@@ -85,7 +85,6 @@
   background: var(--candidate);
 }
 
-/* 기준 눈금은 범례와 같은 색으로, 막대 위에서도 보이게 바탕색 테를 두른다 */
 .tick {
   position: absolute;
   top: -4px;
@@ -121,7 +120,6 @@
   font-weight: 600;
 }
 
-/* 좁은 화면에서는 이름을 한 줄 위에 따로 두어 잘리지 않게 한다 */
 @media (max-width: 720px) {
   .row {
     grid-template-columns: 1fr 52px 72px;

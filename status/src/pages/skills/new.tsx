@@ -1,4 +1,3 @@
-// 「새 스킬」 화면. 그룹, 이름, 설명을 적으면 스킬의 틀을 만들어 PR 로 올린다
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -18,13 +17,11 @@ import {
 } from "@/features/skills/utils/shared-skills";
 import { SkillAction } from "@/features/skills/types";
 
-// 저장소에 스킬이 하나도 없을 때 쓰는 그룹
 const DEFAULT_GROUP = "common";
 
 export function NewSkillRoute() {
   const connected = useConnectedSkills();
   const saving = useChangeSharedSkill();
-  // 고르기 전에는 첫 그룹을 쓴다
   const [pickedGroup, setPickedGroup] = useState<string>();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");

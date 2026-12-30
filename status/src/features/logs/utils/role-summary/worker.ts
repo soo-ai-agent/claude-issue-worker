@@ -1,4 +1,3 @@
-// 일꾼(이슈대로 코드를 고쳐 PR 로 올리는 역할)의 로그에서 요약을 뽑는다
 import {
   type RoleSummary,
   findLastValue,
@@ -15,7 +14,7 @@ import { StatusTone } from "@/types/shared";
 const PLAN_STAGE_PATTERN = /^── (\d+\/\d+ )?계획/;
 // 예: 「PR #8 생성됨 (claude/issue-7 → main)」
 const CREATED_PULL_PATTERN = /^PR #(\d+) 생성됨/;
-// git push 가 되면 찍히는 줄. 예: 「To https://github.com/soo-ai-agent/agent-skills」
+// 예: 「To https://github.com/soo-ai-agent/agent-skills」
 const PUSH_PATTERN = /^To https?:\/\//;
 // 예: 「→ Edit  src/cart.js」
 const CHANGED_FILE_PATTERN = /^→ (?:Edit|Write)\s+(\S+)/;

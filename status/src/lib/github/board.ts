@@ -1,4 +1,3 @@
-// 이슈, PR, 실행을 한꺼번에 읽는다. 여러 화면이 이 하나를 나눠 쓴다
 import { queryOptions } from "@tanstack/react-query";
 
 import { findPullRequest } from "@/lib/github/branch";
@@ -43,7 +42,6 @@ function hasLabel(issue: Issue, name: string): boolean {
   return issue.labels.some((label) => label.name === name);
 }
 
-// 착수가 질문을 남기고 사람의 답을 기다리는 이슈인지
 function isWaitingForReply(issue: Issue, pullRequests: PullRequest[]): boolean {
   if (issue.state !== "open") {
     return false;
@@ -60,7 +58,6 @@ async function fetchHasPersonReply(issue: Issue): Promise<boolean> {
   return hasPersonReply(comments);
 }
 
-// 질문에 사람이 답을 단 이슈의 번호
 async function fetchRepliedIssueNumbers(
   issues: Issue[],
   pullRequests: PullRequest[],
@@ -90,7 +87,6 @@ export async function fetchBoard(): Promise<Board> {
   };
 }
 
-// 저장소가 막혀 토큰을 읽지 못하는 브라우저도 토큰이 없는 것으로 본다
 function hasToken(): boolean {
   try {
     return loadToken() !== "";
@@ -103,8 +99,7 @@ export function boardOptions() {
   return queryOptions({
     queryKey: boardQueryKeys.board,
     queryFn: fetchBoard,
-    // 토큰이 없으면 GitHub 이 401 로 답할 뿐이라 읽지 않는다. 토큰 화면에서도 맨 바깥 틀과 「지금」 띠가 보드를 찾는다.
-    // 값이 아니라 함수로 넘겨, 화면을 다시 그리지 않아도 토큰을 넣은 바로 뒤의 다시 읽기부터 읽게 한다
+    // 값이 아니라 함수로 넘겨야, 화면을 다시 그리지 않아도 방금 넣은 토큰으로 읽는다
     enabled: hasToken,
     refetchInterval: RELOAD_INTERVAL_MS,
   });

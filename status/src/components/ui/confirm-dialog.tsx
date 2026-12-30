@@ -12,7 +12,6 @@ interface ConfirmDialogProps {
   children: ReactNode;
 }
 
-// 되돌리기 어려운 일을 하기 전에 한 번 더 묻는 창
 export function ConfirmDialog(props: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();

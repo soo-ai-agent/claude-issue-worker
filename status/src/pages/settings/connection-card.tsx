@@ -1,4 +1,3 @@
-// 「연결 확인」 카드. GitHub 에 요청을 한 번 보내, 닿는지와 쓸 수 있는지 알려 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 

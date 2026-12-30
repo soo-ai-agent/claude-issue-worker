@@ -1,4 +1,3 @@
-// 표의 「대상」 칸. 이름을 누르면 그 대상의 로그만 거르고, ↗ 를 누르면 대상을 연다
 import { Link, useSearchParams } from "react-router-dom";
 
 import { NoValue } from "@/components/ui/no-value";
@@ -33,7 +32,6 @@ export function LogTargetCell({ item }: { item: LogListItem }) {
     );
   }
 
-  // PR 로 돈 실행도 그 PR 이 시작된 이슈로 묶어 보인다
   const issue: LogRowTarget = { kind: "issue", number: row.issue };
   const issueLabel = getTargetLabel(issue);
   const issueName = issueTitle === undefined ? issueLabel : `${issueLabel} ${issueTitle}`;

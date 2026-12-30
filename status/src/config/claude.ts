@@ -1,4 +1,4 @@
-// Claude 에게 줄 수 있는 모델과 노력. claude CLI 의 --model, --effort 가 받는 값이다
+// claude CLI 의 --model, --effort 가 받는 값이다
 export const CLAUDE_MODELS = [
   { value: "fable", name: "Fable", help: "가장 똑똑해요 (가장 비싸요)" },
   { value: "opus", name: "Opus", help: "꼼꼼해요 (느리고 비싸요)" },
@@ -14,5 +14,5 @@ export const CLAUDE_EFFORTS = [
   { value: "max", name: "최대", help: "가장 오래 생각해요 (가장 많이 써요)" },
 ];
 
-// 엔진이 모든 역할에 늘 붙이는 스킬. 엔진의 shared/skills.sh 에 있는 REQUIRED_SKILLS 와 같아야 한다
+// 엔진의 shared/skills.sh 에 있는 REQUIRED_SKILLS 와 같아야 한다
 export const REQUIRED_SKILLS = ["markdown-style"];

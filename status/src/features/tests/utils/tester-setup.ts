@@ -1,4 +1,3 @@
-// 저장소의 파일 목록을 보고 어떤 프로젝트인지 알아내, 「빠른 설정」에 추천할 것을 정한다
 import {
   findUnittestOption,
   makeNodeAndScreenOption,
@@ -18,12 +17,9 @@ import {
 import type { RepoSurvey } from "@/types/shared";
 
 export interface SetupAdvice {
-  // 어떤 프로젝트인지. 알아내지 못하면 null
   project: string | null;
-  // 그렇게 본 까닭이 된 파일
   evidence: string[];
   notes: string[];
-  // 추천하는 설정. 맨 앞이 가장 알맞은 것이다
   options: SetupOption[];
   matchedFiles: string[];
 }
@@ -38,7 +34,7 @@ const OTHER_NODE_TOOLS = [
 ];
 const PYTHON_FILES = ["pyproject.toml", "requirements.txt", "setup.py"];
 const PYTEST_FILES = ["pytest.ini", "conftest.py"];
-// pyproject.toml 에서 pytest 설정이 시작하는 줄. 맞는 글의 보기: [tool.pytest.ini_options]
+// 맞는 글의 보기: [tool.pytest.ini_options]
 const PYTEST_SECTION = /^\s*\[tool\.pytest/m;
 // 맞는 글의 보기: playwright.config.ts
 const PLAYWRIGHT_CONFIG = /^playwright\.config\.[a-z]+$/;
@@ -120,7 +116,6 @@ function makePythonAdvice(repo: RepoFacts): SetupAdvice {
   };
 }
 
-// 어떤 프로젝트인지 모르면 사람이 고르게 모두 보여 준다
 function makeUnknownAdvice(repo: RepoFacts, reasons: string[]): SetupAdvice {
   const options = [
     makeNodeOption(repo),
@@ -165,7 +160,6 @@ function readRepoFacts(survey: RepoSurvey | null): RepoFacts {
   };
 }
 
-// package.json 가운데 여기서 보는 칸
 interface PackageFile {
   scripts?: { test?: unknown };
   dependencies?: object;

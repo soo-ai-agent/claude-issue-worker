@@ -6,7 +6,6 @@ import { Stage, type StageState, PersonCause, Progress } from "@/features/dashbo
 import type { Comment } from "@/types/github";
 import type { PersonComments } from "@/types/shared";
 
-// 모두 이슈에 달린 코멘트로 넘긴다
 function onIssue(comments: Comment[]): PersonComments {
   return { comments, pullRequestComments: [] };
 }

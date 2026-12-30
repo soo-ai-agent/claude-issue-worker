@@ -1,4 +1,3 @@
-// GitHub 이 만들어 준 노트 본문 HTML 을 이 화면에 맞게 고친다
 import { getBrainNotePath } from "@/config/paths";
 import styles from "@/features/brain/components/note-view.module.css";
 import { findNotePath } from "@/features/brain/utils/graph";
@@ -24,7 +23,6 @@ function getContent(page: Document): Element {
   return page.body.querySelector("article") ?? page.body;
 }
 
-// 속성은 화면이 따로 그리므로 본문에서는 뺀다
 function removeProperties(page: Document, hasProperties: boolean) {
   page.body
     .querySelectorAll("table[data-table-type='yaml-metadata']")
@@ -37,7 +35,6 @@ function removeProperties(page: Document, hasProperties: boolean) {
   }
 }
 
-// 노트 이름은 화면이 따로 그리므로 본문 첫 제목이 이름과 같으면 뺀다
 function removeTitle(page: Document, noteName: string) {
   const first = getContent(page).firstElementChild;
   if (first?.matches(".markdown-heading, h1") && first.textContent?.trim() === noteName) {
@@ -45,7 +42,6 @@ function removeTitle(page: Document, noteName: string) {
   }
 }
 
-// 본문에 글자로 남은 [[노트 이름]] 을 그 노트를 여는 링크로 바꾼다
 // 노트에 쓴 태그가 실행되지 않게, HTML 로 끼워 넣지 않고 글자 노드만 나눠 바꾼다
 function changeWikilinksToLinks(page: Document, notes: BrainNote[]) {
   for (const text of findWikilinkTexts(page)) {
@@ -88,7 +84,6 @@ function makeWikilink(label: string, path: string | undefined): HTMLElement {
   return link;
 }
 
-// 콜아웃은 색 띠를 두른 알림 글이다. Obsidian 에서는 인용(>) 첫 줄에 [!종류] 를 적어 만든다
 function changeQuoteToCallout(quote: Element) {
   const paragraph = quote.firstElementChild;
   const text = paragraph?.firstChild;

@@ -1,5 +1,3 @@
-# 환경변수와 작업 저장소의 설정 파일(.github/claude.yml)을 읽는다. 비밀 값을 Claude 에만 넘기는 일도 여기서 한다
-
 check_env() {
   local name
   for name in "$@"; do
@@ -9,7 +7,6 @@ check_env() {
   done
 }
 
-# 설정 파일의 값을 환경변수로 내보낸다. 이미 있는 환경변수는 그대로 둔다
 read_settings() {
   local settings_script=/tmp/agent-settings.sh
   # shellcheck disable=SC2086
@@ -29,8 +26,7 @@ settings_file_paths() {
   fi
 }
 
-# 테스터와 리뷰어는 PR 브랜치를 꺼내 둔다. 설정 파일과 .mcp.json 은 기본 브랜치의 것을 읽게 해서
-# 대시보드에서 바꾼 설정이 열린 PR 에도 바로 들고, PR 이 제 테스트 명령이나 리뷰 설정을 고쳐 쓰지 못하게 한다
+# PR 이 제 테스트 명령이나 리뷰 설정을 고쳐 쓰지 못하게 기본 브랜치의 설정을 읽는다
 use_default_branch_settings() {
   local ref="origin/$CLAUDE_DEFAULT_BRANCH" path settings_copy index=0
   git fetch -q origin "$CLAUDE_DEFAULT_BRANCH" 2>/dev/null
@@ -51,7 +47,6 @@ use_default_branch_settings() {
   copy_file_from_branch "$ref" .mcp.json "$MCP_CONFIG"
 }
 
-# 브랜치에 그 파일이 없으면 사본도 지운다. 앞선 실행이 남긴 사본을 읽지 않게 한다
 copy_file_from_branch() {
   local ref="$1" path="$2" copy="$3"
   if ! git show "$ref:$path" > "$copy" 2>/dev/null; then
@@ -62,7 +57,7 @@ copy_file_from_branch() {
 # 맞는 이름: FIGMA_TOKEN
 VARIABLE_NAME_PATTERN='^[A-Za-z_][A-Za-z0-9_]*$'
 
-# 워크플로가 넘긴 비밀 CLAUDE_MCP_ENV(한 줄에 이름=값)를 내보내 .mcp.json 의 ${이름} 이 풀리게 한다
+# 여기서 내보내야 .mcp.json 의 ${이름} 이 풀린다
 export_mcp_env() {
   local line mcp_env_name
   while IFS= read -r line; do
@@ -76,7 +71,7 @@ export_mcp_env() {
   unset CLAUDE_MCP_ENV
 }
 
-# 대상 저장소의 글을 다루는 명령을 엔진의 비밀 없이 돌린다(테스트 명령, 영향 범위 계산)
+# 대상 저장소의 코드를 돌리는 명령에는 엔진의 비밀 값을 넘기지 않는다
 without_secrets() {
   local secrets=(-u GITHUB_TOKEN -u CLAUDE_CODE_OAUTH_TOKEN -u CLAUDE_SKILLS_TOKEN -u CLAUDE_MCP_ENV) name
   for name in ${MCP_ENV_NAMES:-}; do

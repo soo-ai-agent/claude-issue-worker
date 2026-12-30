@@ -20,7 +20,7 @@ async function fetchSettingsFile(): Promise<SettingsFile> {
   return { text, values: parseSettings(text) };
 }
 
-// 화면을 연 뒤 다른 사람이 고친 값을 덮지 않게 저장 바로 앞에 다시 읽는다
+// 저장 바로 앞에 다시 읽어야 그 사이 다른 사람이 고친 값을 덮지 않는다
 export async function saveSettings(changes: Record<string, string>) {
   const file = await fetchTextFile(SETTINGS_FILE_PATH, null);
   await saveTextFile({

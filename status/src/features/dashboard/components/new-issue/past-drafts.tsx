@@ -1,4 +1,3 @@
-// 새 대화를 열었을 때 보이는, 아직 이슈로 만들지 않은 지난 대화 몇 개
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 

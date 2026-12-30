@@ -1,4 +1,3 @@
-// 커밋의 종류, 제목, 설명을 적어 고친 파일을 올리는 칸
 import { type Dispatch, type FormEvent, type SetStateAction, useId, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -27,7 +26,6 @@ interface CommitFormProps {
   entries: TreeEntry[];
   drafts: DraftSet;
   setDrafts: Dispatch<SetStateAction<DraftSet>>;
-  // 지금 올릴 수 없는 까닭. 올릴 수 있으면 null 이다
   blockedReason: string | null;
   onCommitted: (sha: string) => void;
 }
@@ -194,7 +192,6 @@ export function CommitForm({
   );
 }
 
-// GitHub 이 올리기를 거절했을 때 짐작되는 까닭과 다음에 할 일
 function RefusedNotice({ reason, isDefault }: { reason: string; isDefault: boolean }) {
   return (
     <p className={styles.blocked} role="status">

@@ -18,7 +18,6 @@ export interface WorkflowCheck {
   state: WorkflowState;
 }
 
-// 엔진이 쓰는 워크플로 파일. 작업 저장소의 .github/workflows 에 있어야 한다
 const ENGINE_WORKFLOWS: EngineWorkflow[] = [
   {
     file: "claude-dispatch.yml",
@@ -74,7 +73,6 @@ function getWorkflowState(workflows: Workflow[], file: string): WorkflowState {
   return found.state === "active" ? WorkflowState.ON : WorkflowState.OFF;
 }
 
-// 꼭 필요한데 켜져 있지 않은 워크플로의 수
 export function countUnready(checks: WorkflowCheck[]): number {
   const unready = checks.filter(
     (check) => check.workflow.isRequired && check.state !== WorkflowState.ON,

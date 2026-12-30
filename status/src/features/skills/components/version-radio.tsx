@@ -5,13 +5,11 @@ interface VersionRadioProps {
   choice: VersionChoice;
   radioName: string;
   isChecked: boolean;
-  // 설정에 저장된 버전인지
   isSaved: boolean;
   hint: string | null;
   onPick: (value: string) => void;
 }
 
-// 버전 하나를 고르는 줄
 export function VersionRadio({
   choice,
   radioName,

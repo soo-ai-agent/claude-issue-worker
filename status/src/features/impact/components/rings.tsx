@@ -1,4 +1,3 @@
-// 영향 범위 그림. 가운데의 네모가 고치는 파일이고, 바깥 원일수록 여러 파일을 거쳐 닿는 파일이다
 import type { RingDot, RingLayout } from "@/features/impact/types";
 import styles from "./file-impact.module.css";
 
@@ -15,7 +14,6 @@ interface RingsProps {
 
 export function Rings({ layout, label, knownPaths, getHref }: RingsProps) {
   const size = 2 * layout.halfSize;
-  // 점이 많으면 이름이 겹쳐서, 고치는 파일의 이름만 적는다
   const hasLabels = layout.dots.length <= MAX_LABELS;
   return (
     <div
@@ -68,7 +66,6 @@ export function Rings({ layout, label, knownPaths, getHref }: RingsProps) {
 interface DotProps {
   dot: RingDot;
   hasLabel: boolean;
-  // 지금 코드에 없는 파일이면 링크가 아니라서 undefined 다
   href: string | undefined;
 }
 
@@ -103,7 +100,6 @@ function Dot({ dot, hasLabel, href }: DotProps) {
   );
 }
 
-// 고치는 파일은 네모, 테스트는 세모, 나머지는 동그라미다
 function DotShape({ dot }: { dot: RingDot }) {
   if (dot.hop === 0) {
     const halfSide = DOT_RADIUS + 2;

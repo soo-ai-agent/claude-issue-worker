@@ -3,7 +3,6 @@ import { NoValue } from "@/components/ui/no-value";
 import { splitFrontmatter } from "@/utils/frontmatter";
 import styles from "./markdown-file.module.css";
 
-// 마크다운 파일 하나. 맨 앞에 적은 속성(--- 사이의 이름: 값)은 표로, 나머지는 글로 보여 준다
 export function MarkdownFile({ text }: { text: string }) {
   const { properties, body } = splitFrontmatter(text);
   return (

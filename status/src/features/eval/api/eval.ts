@@ -1,4 +1,3 @@
-// 엔진이 채점 결과를 쌓는 기록 브랜치(claude-eval)를 읽는다. 결과는 results/<스킬>/ 아래의 JSON 파일이다
 import { queryOptions, skipToken } from "@tanstack/react-query";
 
 import { removeRepeatedCommits } from "@/features/eval/utils/history";
@@ -95,7 +94,7 @@ async function fetchEvalFile(path: string): Promise<string | null> {
   }
 }
 
-// 예전에 쌓인 결과 파일에는 나중에 생긴 지표가 없다. 처음부터 있던 것만 꼭 있다고 적는다
+// 예전에 쌓인 결과 파일에는 나중에 생긴 지표가 없다
 type RawPoint = Partial<EvalPoint> &
   Pick<
     EvalPoint,
@@ -104,7 +103,6 @@ type RawPoint = Partial<EvalPoint> &
 type RawCase = Partial<EvalCase> & Pick<EvalCase, "name" | "score" | "criteria" | "failures">;
 type RawSummary = RawPoint & Partial<EvalSummary> & { skill: string; cases: RawCase[] };
 
-// 아래 셋은 파일에 없는 값을 빈 값으로 채운다
 function makeEvalPoint(raw: RawPoint): EvalPoint {
   return {
     ...raw,

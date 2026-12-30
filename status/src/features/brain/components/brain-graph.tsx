@@ -1,4 +1,3 @@
-// 노트 그래프를 그린다. 점은 노트, 선은 노트 사이의 링크, 색은 노트가 든 폴더다
 import { type KeyboardEvent, useMemo, useState } from "react";
 
 import { BRAIN_FOLDER } from "@/config/engine";
@@ -21,9 +20,7 @@ export function BrainGraphView({
   graph: BrainGraph;
   onOpen: (path: string) => void;
 }) {
-  // 마우스나 키보드로 가리키고 있는 점
   const [activeId, setActiveId] = useState<string>();
-  // 자리 계산은 오래 걸려서 그래프가 바뀔 때만 다시 한다
   const points = useMemo(() => {
     const ids = graph.nodes.map((node) => node.id);
     return fitToView(layoutGraph(ids, graph.edges));
@@ -32,7 +29,6 @@ export function BrainGraphView({
   const hubId = findHubId(graph.nodes);
   const folders = getFolders(graph.nodes);
   const activeIds = findLinkedIds(graph, activeId);
-  // 가리키는 점이 있으면 그 둘레의 이름만, 없으면 링크가 많은 노트의 이름을 보인다
   const labelledIds = activeIds ?? pickLabelledIds(graph.nodes, points, hubId);
 
   return (
@@ -135,7 +131,6 @@ function GraphDot({
       className={styles.node}
       data-dimmed={isDimmed ? "true" : undefined}
       data-hub={isHub ? "true" : undefined}
-      // 아직 없는 노트는 열 수 없으므로 링크로 만들지 않는다
       {...(node.isGhost ? {} : linkProps)}
       onMouseEnter={() => onActiveChange(node.id)}
       onMouseLeave={() => onActiveChange(undefined)}

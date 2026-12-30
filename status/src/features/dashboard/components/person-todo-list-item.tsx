@@ -1,4 +1,3 @@
-// 사람이 할 일 목록의 한 줄. 어느 이슈인지와 할 일을 함께 보여 준다
 import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -22,7 +21,6 @@ export function PersonTodoListItem({ item }: { item: PersonTodoItem }) {
   );
 }
 
-// 종류 배지와 이슈 링크. 홈의 줄인 할 일도 같은 머리를 쓴다
 export function PersonIssueHead({ issue, guide }: { issue: Issue; guide: PersonGuide }) {
   const badge = getBadge(guide.cause);
   return (
@@ -39,7 +37,6 @@ function getBadge(cause: PersonCause): { tone: StatusTone; label: string } {
   if (cause === PersonCause.MERGE) {
     return { tone: StatusTone.WAITING, label: "병합 대기" };
   }
-  // 답을 남긴 뒤에는 「할 일은 없어요」라고 알리므로 「사람 확인」이라 적지 않는다
   if (cause === PersonCause.REPLIED) {
     return { tone: StatusTone.WAITING, label: "기다림" };
   }

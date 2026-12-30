@@ -1,4 +1,3 @@
-// 대시보드의 맨 바깥. 모든 화면이 함께 쓰는 것(테마, 메뉴 접기, 받은 자료 보관)으로 감싸고 주소에 맞는 화면을 그린다
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "react-router-dom";
 
@@ -12,7 +11,6 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false } },
 });
 
-// GitHub 이 거절한 것은 화면이 알려 주므로, 그 밖의 뜻밖의 오류만 브라우저 콘솔에 남긴다
 function printUnknownError(error: Error) {
   if (!(error instanceof ApiError)) {
     console.error(error);

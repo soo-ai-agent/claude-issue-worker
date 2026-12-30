@@ -1,4 +1,3 @@
-// 편집기(CodeMirror)의 설정과, 편집기의 글과 커서를 옮기는 함수
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentMore } from "@codemirror/commands";
 import {
@@ -36,7 +35,6 @@ import type { LineRange } from "@/utils/line-range";
 
 const UNDO_HISTORY_SLOT = new Compartment();
 
-// Tab 은 고른 글이 있으면 그 줄을 들여 쓰고, 없으면 커서 자리에 들여쓰기를 넣는다
 const INSERT_INDENT: KeyBinding = {
   key: "Tab",
   run: (view) => {
@@ -89,7 +87,6 @@ class LineMark extends GutterMarker {
 const MARKED = new LineMark("cm-line-mark");
 const PICKED = new LineMark("cm-line-picked");
 
-// 줄 번호에 색을 칠한다. markedLines 는 이 이슈에서 바뀐 줄, picked 는 주소가 가리키는 줄이다
 export function makeLineMarks(markedLines: Set<number>, picked: LineRange | null): Extension {
   return lineNumberMarkers.compute(["doc"], (state) => {
     const marks: Range<GutterMarker>[] = [];
@@ -116,7 +113,6 @@ export function makeReadOnlyExtension(readOnly: boolean): Extension {
   return [EditorState.readOnly.of(readOnly), EditorView.contentAttributes.of(attributes)];
 }
 
-// 사람이 친 것이 아니라 화면이 넣은 글에 붙이는 표시
 const fromOutside = Annotation.define<boolean>();
 
 export function hasUserEdit(update: ViewUpdate): boolean {
@@ -126,7 +122,7 @@ export function hasUserEdit(update: ViewUpdate): boolean {
   return update.docChanged && !isFromOutside;
 }
 
-// 앞뒤의 같은 글자는 두고 달라진 가운데만 바꾼다. 통째로 바꾸면 커서가 제자리를 잃는다
+// 글을 통째로 바꾸면 커서가 제자리를 잃는다
 function makeSmallestChange(oldText: string, newText: string): ChangeSpec {
   const shorterLength = Math.min(oldText.length, newText.length);
   let start = 0;
@@ -160,7 +156,6 @@ export function replaceEditorText(view: EditorView, newText: string) {
   view.dispatch({ effects: UNDO_HISTORY_SLOT.reconfigure(history()) });
 }
 
-// 줄로 간다. 요청 버튼이 있으면 바로 요청할 수 있게 포커스는 버튼에 둔다
 export function moveToLine(view: EditorView, line: number, askButton: HTMLButtonElement | null) {
   const lineStart = view.state.doc.line(line).from;
   const scrollToLine = EditorView.scrollIntoView(lineStart, { y: "center" });

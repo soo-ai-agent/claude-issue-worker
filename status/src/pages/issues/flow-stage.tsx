@@ -1,4 +1,3 @@
-// 「단계별 흐름」에서 단계 하나를 골라 들어온 화면. 단계의 설명과 그 단계에 있는 이슈를 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 

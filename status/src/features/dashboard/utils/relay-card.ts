@@ -1,17 +1,7 @@
-// 이슈의 「역할별 처리 기록」에 그리는 카드 한 장. 역할이 남긴 코멘트를 읽어 카드로 바꾼다.
-//
-//   테스터 [실패]
-//   무엇을 처리했나   결과 ❌ 실패 (1/3)
-//                     테스트 커밋 2개 · 종료 코드 1
-//   어떻게 넘겼나     실패 → 일꾼에게 다시 고치기
-//
-// 읽는 차례: 카드의 모양 → 착수 → 일꾼 → 테스터 → 리뷰어 → CI 의 카드. 카드를 놓는 차례는 relay.ts 가 정한다.
 import { Stage } from "@/features/dashboard/types";
 import type { Comment, Commit } from "@/types/github";
 import { CommentStart, isCiFailedComment } from "@/utils/comment-kind";
 import { readReviewFindings } from "@/utils/review-findings";
-
-// ── 카드의 모양 ─────────────────────────────────────
 
 export enum RelayStatus {
   PASSED = "passed",
@@ -38,8 +28,8 @@ export const RELAY_STATUS_TEXT: Record<RelayStatus, string> = {
 export interface RelayCard {
   role: Stage;
   status: RelayStatus;
-  doneLines: RelayLine[]; // 「무엇을 처리했나」
-  nextStepText: string; // 「어떻게 넘겼나」
+  doneLines: RelayLine[];
+  nextStepText: string;
   time: string | null;
   url: string | null;
 }
@@ -58,9 +48,6 @@ export function makePlainLine(text: string): RelayLine {
   return { text, isData: false };
 }
 
-// ── 착수 ────────────────────────────────────────────
-
-// 착수 코멘트가 없어도 작업 라벨이 붙었으면 착수한 것이다.
 export function findQueueCard(
   comments: Comment[],
   workingLabelTime: string | null,
@@ -93,8 +80,6 @@ export function findQueueCard(
   };
 }
 
-// ── 일꾼 ────────────────────────────────────────────
-
 export function makeWorkCard(
   commits: Commit[],
   report: Comment | undefined,
@@ -115,9 +100,7 @@ export function makeWorkCard(
   };
 }
 
-// ── 테스터 ──────────────────────────────────────────
-
-// 엔진이 고치게 한 횟수. 예: 「(1/3)」. 사람이 올린 변경의 테스트에는 없다
+// 예: 「(1/3)」. 사람이 올린 변경의 테스트에는 없다
 const ROUND_COUNT = /\(\d+\/\d+\)/;
 
 // 테스터가 쓴 보고에도 「종료 코드」가 나오므로 엔진이 쓴 줄만 읽는다.
@@ -160,8 +143,6 @@ export function makeTestCard(comment: Comment, testerCommitCount: number): Relay
   };
 }
 
-// ── 리뷰어 ──────────────────────────────────────────
-
 export function makeReviewCard(comment: Comment): RelayCard {
   const title = getFirstLine(comment.body);
 
@@ -191,17 +172,14 @@ export function makeReviewCard(comment: Comment): RelayCard {
   };
 }
 
-// ── 자동 검사 ───────────────────────────────────────
-
 const CI_LOG_HEADING = /^### /m; // 「### build 로그 끝」
 const FAILED_CHECK_LINE = /^- .+: /gm; // 「- build: https://…」
 const PASSED_GATE_LINE = /^- ✅/gm; // 「- ✅ 바뀐 줄 120 ≤ 500」
 const BLOCKED_GATE_LINE = /^- ❌/gm;
 
-// CI 가 실패하면 실패한 검사를, 통과하면 병합 관문의 결과를 적는다.
 export function makeCiCard(comment: Comment): RelayCard {
   if (isCiFailedComment(comment)) {
-    // 실패한 검사의 목록 뒤에 로그가 붙어 있다. 로그 안의 줄은 세지 않는다.
+    // 목록 뒤에 붙은 로그에도 같은 모양의 줄이 있을 수 있다
     const checkList = comment.body.split(CI_LOG_HEADING)[0];
     const failedCount = countMatches(checkList, FAILED_CHECK_LINE);
     const failedText = `실패한 검사 ${failedCount}개`;
@@ -231,13 +209,10 @@ export function makeCiCard(comment: Comment): RelayCard {
   };
 }
 
-// ── 글 읽기 ─────────────────────────────────────────
-
 export function getFirstLine(text: string): string {
   return text.split("\n")[0];
 }
 
-// 첫 줄에서 판정만 꺼낸다. 예: 「## 🧪 Claude 테스트 — ❌ 실패 (1/3)」 → 「❌ 실패 (1/3)」
 function getVerdict(title: string): string {
   const dashIndex = title.indexOf("—");
   if (dashIndex === -1) {

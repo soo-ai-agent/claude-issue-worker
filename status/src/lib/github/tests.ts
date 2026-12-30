@@ -1,4 +1,3 @@
-// 테스터가 claude-tests 브랜치에 올린 결과와, 저장소에 있는 테스트 파일을 읽는다
 import { queryOptions } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS, STALE_MS } from "@/config/refresh-interval";
@@ -27,7 +26,7 @@ import type {
 const TEST_WORKFLOW_PATH = "/actions/workflows/claude-test.yml";
 const RESULT_BRANCH = "claude-tests";
 const RESULT_FOLDER = "tests";
-// PR 하나의 결과 폴더. 예: pr-28
+// 예: pr-28
 const PR_FOLDER_NAME = /^pr-([1-9]\d{0,8})$/;
 const RUN_COUNT = 50;
 // GitHub 은 한꺼번에 많은 요청을 보내면 막으므로 나눠 읽는다
@@ -49,7 +48,6 @@ export const testQueryKeys = {
   catalogSteps: (pr: number) => ["test-catalog-steps", pr] as const,
 };
 
-// 저장소에 어떤 파일이 있는지. 목록이 너무 커서 잘렸거나 커밋이 없으면 null
 export async function fetchRepoSurvey(): Promise<RepoSurvey | null> {
   const found = await getOrNull(api.get<CodeTree>("/git/trees/HEAD?recursive=1"), [404, 409]);
   if (found === null || found.truncated) {
@@ -141,12 +139,11 @@ function readResultText(result: FileResult): string | null {
   if (isFailure(result)) {
     return null;
   }
-  // GitHub 는 1MB 를 넘는 파일의 content 를 비워 보낸다
+  // GitHub 은 1MB 를 넘는 파일의 content 를 비워 보낸다
   const isTooBig = result.value.content === "" && result.value.size !== 0;
   return isTooBig ? null : readBase64Text(result.value.content);
 }
 
-// [파일 경로, 내용]의 목록. 읽지 못한 파일의 내용은 null 이고, 하나도 읽지 못했으면 실패로 던진다
 async function fetchTestSources(paths: string[]): Promise<[string, string | null][]> {
   const results = await fetchFileResults(paths);
   const texts = results.map(readResultText);
@@ -176,7 +173,6 @@ export function testRunsOptions() {
   return queryOptions({
     queryKey: testQueryKeys.runs,
     queryFn: fetchTestRuns,
-    // 아직 도는 실행이 있으면 더 자주 다시 받는다
     refetchInterval: (query) => {
       const runs = query.state.data ?? [];
       const isRunning = runs.some((run) => run.status !== "completed");

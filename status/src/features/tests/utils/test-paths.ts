@@ -1,5 +1,3 @@
-// 「테스트 경로」 설정을 다룬다. 띄어쓰기로 나눈 무늬 여러 개다. 예: tests/* *.test.*
-
 export function getFileName(path: string): string {
   return path.slice(path.lastIndexOf("/") + 1);
 }
@@ -64,7 +62,6 @@ function pickPatterns(rules: PatternRule[], paths: string[]): string[] {
   return usedRules.map((rule) => rule.pattern);
 }
 
-// 저장소에 있는 테스트 파일이 모두 맞는 「테스트 경로」를 만든다. 테스트가 없으면 빈 글이다
 export function makeTestPaths(paths: string[]): string {
   const tests = paths.filter(isTestFile);
   const folderPatterns = pickPatterns(FOLDER_RULES, tests);
@@ -75,7 +72,6 @@ export function makeTestPaths(paths: string[]): string {
   return [...folderPatterns, ...filePatterns].join(" ");
 }
 
-// 무늬의 차례와 * 의 개수는 달라도 같은 것으로 본다
 export function isSameTestPaths(left: string, right: string): boolean {
   return sortPatterns(left) === sortPatterns(right);
 }

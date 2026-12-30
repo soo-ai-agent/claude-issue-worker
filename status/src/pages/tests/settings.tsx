@@ -1,4 +1,3 @@
-// 「E2E 테스트 › 설정」 화면. 테스터를 켜는 데 필요한 값을 정하고, 지금 값이 무슨 뜻인지 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
@@ -35,7 +34,6 @@ export function TestSettingsRoute() {
 const TEST_WORKFLOW_FILE = ".github/workflows/claude-test.yml";
 const TEST_WORKFLOW_URL = `${ENGINE_REPOSITORY_URL}/blob/main/template/${TEST_WORKFLOW_FILE}`;
 
-// 테스터가 켜져 있는지, 꺼져 있으면 무엇이 빠졌는지 알려 준다
 function TesterStatus() {
   const settingsQuery = useQuery(settingsFileOptions());
   const surveyQuery = useQuery(repoSurveyOptions());
@@ -43,7 +41,6 @@ function TesterStatus() {
     return null;
   }
   const missingLabels = getMissingLabels(settingsQuery.data.values);
-  // 저장소의 파일 목록을 읽지 못했으면 빠졌다고 하지 않는다
   const paths = surveyQuery.data?.paths;
   const isWorkflowMissing = paths !== undefined && !paths.includes(TEST_WORKFLOW_FILE);
   const isOn = missingLabels.length === 0 && !isWorkflowMissing;
@@ -68,7 +65,6 @@ function getStatusText(missingLabels: string[]): string {
   if (missingLabels.length === 0) {
     return "PR 이 올라오면 리뷰 전에 테스터가 먼저 확인해요.";
   }
-  // 앞말에 받침이 없으면 「가」, 있으면 「이」를 쓴다
   const particle = missingLabels.at(-1) === "테스트 경로" ? "가" : "이";
   return `${missingLabels.join("과 ")}${particle} 비어 있어요. 아래 「빠른 설정」으로 채울 수 있어요.`;
 }
@@ -90,7 +86,6 @@ function WorkflowGuide({ hasMissingValue }: { hasMissingValue: boolean }) {
   );
 }
 
-// 저장된 설정 세 가지가 무슨 뜻인지 풀어 쓴다
 function SavedMeaning() {
   const settingsQuery = useQuery(settingsFileOptions());
   if (!settingsQuery.isSuccess) {

@@ -1,4 +1,3 @@
-// 편집 칸의 줄 번호 왼쪽에 줄마다 고친 때를 붙이고, 커서가 있는 줄의 기록을 아래에 자세히 적는다
 import { type EditorState, type Extension, Facet } from "@codemirror/state";
 import { type EditorView, gutter, GutterMarker, type Panel, showPanel } from "@codemirror/view";
 
@@ -97,7 +96,6 @@ class StampMarker extends GutterMarker {
   }
 }
 
-// 예: 2026.01.05
 function formatStampDay(time: string): string {
   const date = new Date(time);
   const month = String(date.getMonth() + 1).padStart(2, "0");

@@ -1,4 +1,3 @@
-// 사례 하나를 자세히 보는 옆 창. 기준과 후보의 답, 칸마다의 결과, 채점 근거를 보인다
 import { type MouseEvent, type SyntheticEvent, useLayoutEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -185,7 +184,6 @@ function CellList({ title, diff, kind }: CellListProps) {
   );
 }
 
-// 기준을 채점할 때의 반복 횟수. 모르면 후보의 횟수를 쓴다
 function getBeforeRuns(diff: CaseDiff, cell: MatrixCell): number {
   const grader = diff.before?.graders.find((found) => found.name === cell.column.name);
   return grader?.runs ?? cell.runs;

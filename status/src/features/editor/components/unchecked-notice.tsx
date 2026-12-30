@@ -1,4 +1,3 @@
-// 테스트와 리뷰를 거치지 않은 커밋이 작업 브랜치에 있다고 알린다
 import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -10,7 +9,6 @@ import styles from "./commit-panel.module.css";
 interface UncheckedNoticeProps {
   detail: IssueDetail;
   sha: string;
-  // 이 화면에서 내가 올린 커밋인지
   isMine: boolean;
   focusOnShow?: boolean;
   onDismiss?: () => void;

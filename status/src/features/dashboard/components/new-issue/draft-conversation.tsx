@@ -1,4 +1,3 @@
-// 왼쪽 칸. 주고받은 말을 위에, 보낼 말을 적는 칸을 아래에 둔다
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -15,7 +14,6 @@ import { ApiError } from "@/lib/api-error";
 import { isNotFound } from "@/lib/error-message";
 import type { WorkflowRun } from "@/types/github";
 
-// 맨 아래에서 이만큼 안에 있으면 맨 아래를 보고 있는 것으로 친다
 const NEAR_BOTTOM_PX = 80;
 
 interface DraftConversationProps {
@@ -40,13 +38,12 @@ interface DraftConversationProps {
 export function DraftConversation(props: DraftConversationProps) {
   const { turnRows, waitingPrompt, lostRuns, isEmpty } = props;
   const [isAtBottom, setIsAtBottom] = useState(true);
-  // 화면을 그린 직후에 봐야 해서 같은 값을 ref 에도 둔다
+  // 효과가 상태를 보게 하면 맨 아래 가까이 갈 때마다 끌려 내려가서 ref 에도 둔다
   const isAtBottomRef = useRef(true);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const lastTurn = turnRows.at(-1)?.turn;
 
-  // 맨 아래를 보고 있었으면 새 말이 올 때 따라 내려간다
   useLayoutEffect(() => {
     const scroller = scrollRef.current;
     if (scroller !== null && isAtBottomRef.current) {
@@ -71,17 +68,14 @@ export function DraftConversation(props: DraftConversationProps) {
   }
 
   function send(options: PromptOptions) {
-    // 위를 보고 있었어도 방금 보낸 말로 내려간다
     isAtBottomRef.current = true;
     props.onSend(options);
   }
 
-  // 요청 글을 입력 칸에 넣기만 하고 보내지 않는다
   function fillRecommendRequest() {
     props.onAskRecommend();
     textareaRef.current?.focus();
   }
-  // 요청 글이 이미 들어 있으면 추천 칩이 할 일이 없다. 다음 행동은 「보내기」다
   const hasRecommendRequest = props.message.trim().startsWith(RECOMMEND_REQUEST);
 
   return (
@@ -125,7 +119,6 @@ export function DraftConversation(props: DraftConversationProps) {
           reader={PromptReader.CHAT}
           fieldRef={textareaRef}
           rows={2}
-          // 추천 주소로 열면 Ctrl+Enter 로 바로 보낼 수 있게 한다. 열 때 한 번만 본다
           autoFocus={hasRecommendRequest}
           label="Claude 에게 보낼 말"
           isLabelHidden
@@ -139,7 +132,6 @@ export function DraftConversation(props: DraftConversationProps) {
           hint={props.isBusy ? "Claude 가 답하는 중이에요. 한 번에 몇 분 걸려요." : undefined}
           canSend={props.canSend}
           onSend={send}
-          // 아직 한 마디도 없으면 이미 새 대화라 글만 비운다
           onClear={isEmpty ? doNothing : props.onStartThread}
         />
       </div>

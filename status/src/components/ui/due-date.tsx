@@ -8,7 +8,6 @@ interface DueDateProps {
   isOpen: boolean;
 }
 
-// 이슈의 마일스톤 이름과 마감일. 예: v1.2 3월 5일 D-3
 export function DueDate({ milestone, isOpen }: DueDateProps) {
   if (milestone === null || milestone === undefined) {
     return <NoValue />;
@@ -23,7 +22,6 @@ export function DueDate({ milestone, isOpen }: DueDateProps) {
   );
 }
 
-// 닫힌 이슈에는 며칠 남았는지 적지 않는다
 function DueDay({ dueOn, isOpen }: { dueOn: string; isOpen: boolean }) {
   const daysLeft = countDaysUntil(dueOn);
   return (

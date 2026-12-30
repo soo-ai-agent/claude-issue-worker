@@ -1,4 +1,3 @@
-// 이슈 목록의 어느 이슈와도 이어지지 않은 열린 PR 의 표
 import { Link } from "react-router-dom";
 
 import tableStyles from "@/components/ui/data-table.module.css";

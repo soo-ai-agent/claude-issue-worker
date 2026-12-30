@@ -1,4 +1,3 @@
-// 이 파일이 하는 일: Claude 의 출력(stream-json)을 받아, 한 일을 한 줄씩 짧게 찍는다
 const readline = require("readline");
 const { hasFailedSubtype, isFailedResult } = require("./claude-limit");
 

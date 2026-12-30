@@ -1,4 +1,3 @@
-// 이슈 화면들의 공통 머리. 제목, 이슈 수, 「새 이슈」 버튼과 하위 메뉴를 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet } from "react-router-dom";
 
@@ -31,7 +30,6 @@ export function IssuesLayout() {
     summary = `열린 이슈 ${cards.length - closedCount}개, 닫힌 이슈 ${closedCount}개예요.`;
     todoCount = makePersonTodoItems(cards, personGuides).length;
   }
-  // 대화는 시작했지만 아직 이슈로 만들지 않은 초안
   const openDrafts = (threadsQuery.data ?? []).filter(
     (thread) => thread.turns.length > 0 && thread.issue === undefined,
   );

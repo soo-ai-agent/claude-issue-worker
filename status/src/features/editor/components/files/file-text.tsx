@@ -1,4 +1,3 @@
-// 연 파일의 글. 고치는 칸(코드)이나, 내가 바꾼 줄만 모은 것(바뀐 곳)을 보여 준다
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { type ComponentType, lazy, Suspense, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -31,7 +30,6 @@ import styles from "./files.module.css";
 const FILE_MAX_LINES = 5000;
 const NO_LINES = new Set<number>();
 
-// 편집 칸은 커서 이 화면을 열 때 따로 받는다
 const CodeEditor = lazy(async (): Promise<{ default: ComponentType<CodeEditorProps> }> => {
   try {
     return { default: (await import("@/features/editor/components/code-editor")).CodeEditor };
@@ -46,7 +44,6 @@ interface FileTextProps {
   codeRef: string;
   path: string;
   sourceQuery: UseQueryResult<FileSource>;
-  // 이 이슈에서 바뀐 곳을 GitHub 이 diff 로 적은 글
   patch: string | undefined;
   view: CodeView;
   draft: Draft | undefined;
@@ -70,12 +67,10 @@ export function FileText({
   onToggleHistory,
 }: FileTextProps) {
   const { range: linkedRange, jumpKey } = useFileAddress();
-  // Claude 에게 고쳐 달라고 고른 줄. 값이 있으면 요청 창이 떠 있다
   const [askedRange, setAskedRange] = useState<LineRange | null>(null);
   const [askText, setAskText] = useState("");
   const [askFocus, setAskFocus] = useState<GrowFocus>("field");
   const addedLines = useMemo(() => readAddedLines(patch), [patch]);
-  // 새 커밋의 글을 받는 동안에는 앞 커밋의 글이 대신 들어 있다
   const isCurrentText = sourceQuery.data !== undefined && !sourceQuery.isPlaceholderData;
   const needsHistory = showsHistory && view === CodeView.CODE && isCurrentText;
   const historyQuery = useQuery(lineHistoryOptions(codeRef, path, needsHistory));

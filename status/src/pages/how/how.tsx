@@ -1,4 +1,3 @@
-// 「동작 방식」 화면. 이슈 하나가 거치는 단계와 역할,, 역할이 붙이는 라벨의 뜻을 설명한다
 import { Link } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
@@ -20,7 +19,6 @@ import { Stage } from "@/features/dashboard/types";
 import { MODULE_TEXT, STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { StatusTone } from "@/types/shared";
 
-// 홈과 이슈 화면의 순서 띠와 같은 단계 이름에 그 단계를 맡은 역할을 붙인다. 예: 「작업 · 일꾼」
 const ROLE_STAGES = [Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI];
 const ROLE_STEPS = ROLE_STAGES.map((stage) => `${STAGE_TEXT[stage]} · ${MODULE_TEXT[stage]}`);
 const FLOW_STEPS = [
@@ -45,11 +43,8 @@ const TONE_BY_LABEL: Record<EngineLabel, StatusTone> = {
 };
 
 const AGENT_SETTINGS = { label: "설정", to: `${SETTINGS_PATH}/agent` };
-// 착수와 정리는 지켜보기와 한 파일로 돌아, 「자동화」에서 셋이 함께 켜지고 꺼진다.
-// 지켜보기만 끄는 칸(「PR 뒤 자동화 켜기」)은 설정의 「CI 지켜보기」 탭에 있다
 const ON_OFF = { label: "켜고 끄기", to: AUTOMATION_PATH };
 
-// 역할마다 사람이 손댈 수 있는 곳
 const ROLE_PLACES: Record<RoleKey, { label: string; to: string }> = {
   [RoleKey.DISPATCH]: ON_OFF,
   [RoleKey.WORK]: AGENT_SETTINGS,
@@ -167,7 +162,6 @@ function RoleCard({ role }: { role: Role }) {
   );
 }
 
-// 역할 카드 머리의 링크 둘. 카드마다 글자가 같아, 화면 읽기 프로그램에는 역할 이름을 붙여 읽어 준다
 function RoleLinks({ role }: { role: Role }) {
   const place = ROLE_PLACES[role.key];
   return (
@@ -183,7 +177,6 @@ function RoleLinks({ role }: { role: Role }) {
   );
 }
 
-// 「이럴 때 → 이 라벨을 붙이고 → 이 역할에게」 한 줄
 function HandoffRow({ handoff }: { handoff: Handoff }) {
   return (
     <li className={styles.handoff}>
@@ -201,14 +194,12 @@ function HandoffRow({ handoff }: { handoff: Handoff }) {
   );
 }
 
-// 백틱(`)으로 감싼 곳을 코드 모양으로 보여 준다. 예: "`claude` 라벨을 붙이면"
 function TextWithCode({ text }: { text: string }) {
-  // 백틱으로 자르면 짝수 번째는 바깥 글이고 홀수 번째는 감싼 글이다
+  // 백틱으로 자르면 홀수 번째가 감싼 글이다
   const parts = text.split("`");
   return parts.map((part, index) => (index % 2 === 1 ? <code key={index}>{part}</code> : part));
 }
 
-// 다음 역할이 없으면(null) 사람이 이어받는다
 function getRoleName(key: RoleKey | null): string {
   const role = ROLES.find((item) => item.key === key);
   return role?.name ?? "사람";

@@ -1,4 +1,3 @@
-// 테스터를 띄우는 버튼. 통과하면 리뷰까지 이어진다
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";

@@ -1,4 +1,3 @@
-// 「스킬 고치기」 화면. 기본 브랜치의 SKILL.md 를 고쳐 PR 로 올린다
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -68,7 +67,7 @@ function SkillEditor({ repo, defaultBranch, skill }: SkillEditorProps) {
   const filePath = `${skill.path}/SKILL.md`;
   const textQuery = useQuery(skillTextOptions(repo, defaultBranch, filePath));
   const saving = useChangeSharedSkill();
-  // 마크다운 미리보기가 머리말을 큰 제목으로 그려서 본문과 따로 고친다. 고치기 전에는 undefined 다
+  // 마크다운 미리보기가 머리말을 큰 제목으로 그려서 본문과 따로 고친다
   const [editedHead, setEditedHead] = useState<string>();
   const [editedBody, setEditedBody] = useState<string>();
 

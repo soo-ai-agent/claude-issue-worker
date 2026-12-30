@@ -1,4 +1,3 @@
-// 고른 코드를 어떻게 고칠지 적어 Claude 에게 보내는 칸. 이슈에 코멘트로 남긴다
 import { type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
@@ -22,10 +21,9 @@ import { hasClaudeLabel } from "@/utils/claude-label";
 import { getRangeLabel, type LineRange } from "@/utils/line-range";
 import styles from "./code-request-form.module.css";
 
-// 엔진(dispatch/conversation.py)은 마지막 착수 뒤의 사람 코멘트를 20개까지만 일꾼에게 넘긴다.
+// 엔진(dispatch/conversation.py)이 일꾼에게 넘기는 사람 코멘트 수와 같아야 한다
 const PENDING_REQUESTS_MAX = 20;
 
-// 칸이 열릴 때 초점을 받을 곳. 글 칸, 윗줄까지 넓히기 버튼, 아랫줄까지 넓히기 버튼
 export type FormFocus = "field" | "up" | "down";
 
 interface CodeRequestFormProps {
@@ -37,7 +35,6 @@ interface CodeRequestFormProps {
   text: string;
   onTextChange: (text: string) => void;
   focus: FormFocus;
-  // 더 넓힐 수 없으면 null
   onGrowUp: (() => void) | null;
   onGrowDown: (() => void) | null;
   onClose: () => void;
@@ -68,7 +65,6 @@ export function CodeRequestForm({
   const downRef = useRef<HTMLButtonElement>(null);
   const firstFocusRef = useRef(focus);
 
-  // 칸이 열릴 때와 요청을 보낸 뒤에만 초점을 옮긴다. 안내 글이 떠 있으면 안내 글이 먼저다
   useEffect(() => {
     let growButton: HTMLButtonElement | null = null;
     if (firstFocusRef.current === "up") {
@@ -180,7 +176,6 @@ export function CodeRequestForm({
   );
 }
 
-// 요청 칸의 테두리. 안에서 Escape 를 누르면 닫힌다
 function RequestBox({ onClose, children }: { onClose: () => void; children: ReactNode }) {
   function closeOnEscape(event: KeyboardEvent) {
     if (event.key === "Escape") {
@@ -195,7 +190,6 @@ function RequestBox({ onClose, children }: { onClose: () => void; children: Reac
   );
 }
 
-// 요청을 보내도 Claude 가 읽지 않을 때 그 까닭. 보낼 수 있으면 undefined
 function findBlockReason(detail: IssueDetail): string | undefined {
   if (detail.issue.state !== "open") {
     return "닫힌 이슈라 요청을 보내도 Claude 가 읽지 않아요.";
@@ -211,7 +205,6 @@ function findBlockReason(detail: IssueDetail): string | undefined {
   return undefined;
 }
 
-// 요청을 보낸 뒤 Claude 가 언제 고치기 시작하는지
 function getNextStepText(detail: IssueDetail): string {
   const issueLabels = detail.issue.labels.map((label) => label.name);
   const pullRequestLabels = (detail.pullRequest?.labels ?? []).map((label) => label.name);

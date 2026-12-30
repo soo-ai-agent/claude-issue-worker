@@ -12,7 +12,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-# github.py 는 shared/ 에 있다. 아래 import 보다 먼저 와야 한다
+# 아래 github import 보다 먼저 와야 한다
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 
 import github
@@ -23,7 +23,6 @@ from notes import CI_LABEL, DID, LIMIT_LABEL, set_step_label
 from resume import resume_if_reset
 from settings import read_settings, setting_time_zone
 
-# 이 프로그램이 보내는 모든 요청에서, 다른 주소로 넘겨지면 토큰을 뗀다
 github.OPENER = urllib.request.build_opener(github.DropAuthOnRedirect)
 
 
@@ -47,7 +46,6 @@ def main() -> int:
             continue
         number = item["number"]
         if after_pr == "off":
-            # CI 도 관문도 보지 않고 사람에게 넘긴다
             print(f"PR #{number}: PR 뒤 자동화(CLAUDE_AFTER_PR) 가 꺼져 CI 를 보지 않고 claude-passed 를 붙여요",
                   file=sys.stderr)
             set_step_label(number, "claude-passed")

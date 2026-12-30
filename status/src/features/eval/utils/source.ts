@@ -1,10 +1,8 @@
-// 견줄 결과를 고르는 값. 기본 브랜치의 최신 결과, 어느 커밋의 결과, 어느 PR 의 결과 가운데 하나다
-// 주소에는 「latest」, 「50bbf2f」, 「pr-12」로 적는다
 import { type EvalSource, EvalSourceKind } from "@/features/eval/types";
 
 const LATEST_PARAM = "latest";
 const PULL_PARAM = /^pr-(\d+)$/;
-// 주소창의 값이 파일 경로가 되므로 커밋은 16진수만 받는다
+// 주소창의 값이 파일 경로가 되므로 커밋은 16진수만 받는다. 예: 50bbf2f
 const COMMIT_PARAM = /^[0-9a-f]{7,40}$/;
 
 export function readSource(param: string | null): EvalSource | null {

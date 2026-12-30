@@ -1,4 +1,3 @@
-// /tmp/pr.json 에 받아 둔 PR 에서 값 하나를 꺼내 출력한다. 쓰기: read-pull-request.js <아래 fields 의 이름>
 const fs = require("fs");
 
 const fieldName = process.argv[2];

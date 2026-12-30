@@ -1,4 +1,3 @@
-// 착수(맡을 이슈를 골라 일꾼에게 맡기는 역할)의 로그에서 요약을 뽑는다
 import {
   type RoleSummary,
   findLastMatch,
@@ -11,7 +10,7 @@ import { StatusTone } from "@/types/shared";
 
 // 예: 「issue #7: 착수해요」, 옛 로그는 「issue #7 착수」
 const STARTED_ISSUE_PATTERN = /^issue #(\d+):? 착수/;
-// 끝에 찍는 합계. 예: 「검사 3건, 착수 1건, 질문 1건」
+// 예: 「검사 3건, 착수 1건, 질문 1건」
 const TOTAL_PATTERN = /^검사 (\d+)건, 착수 (\d+)건, 질문 (\d+)건/;
 const CHECKED_COUNT_PATTERN = /^검사 (\d+)건/;
 // 예: 「claude 라벨이 붙은 열린 이슈 0개를 봐요」
@@ -25,7 +24,7 @@ const MAX_LISTED_ISSUES = 2;
 export function makeDispatchSummary(lines: string[]): RoleSummary {
   const total = findLastMatch(lines, TOTAL_PATTERN);
   const startedIssues = readValues(lines, STARTED_ISSUE_PATTERN);
-  // 옛 로그처럼 합계 줄이 없으면 줄을 하나씩 센다
+  // 옛 로그에는 합계 줄이 없다
   const startedCount = total === null ? startedIssues.length : Number(total[2]);
   const askedCount = total === null ? countAsked(lines) : Number(total[3]);
   const skippedCount = lines.filter((line) => SKIPPED_PATTERN.test(line)).length;

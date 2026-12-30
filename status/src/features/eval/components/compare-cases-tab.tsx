@@ -1,4 +1,3 @@
-// 「사례」 탭. 사례와 채점기를 엮은 표와, 채점이 얼마나 한결같은지 보인다
 import { Section } from "@/components/ui/section";
 import { CaseMatrix } from "@/features/eval/components/case-matrix";
 import { RateBars } from "@/features/eval/components/rate-bars";
@@ -16,7 +15,6 @@ const MAX_HOTSPOTS = 3;
 
 interface CompareCasesTabProps {
   candidate: EvalSummary;
-  // 견줄 수 없으면 null
   baseline: EvalSummary | null;
   columns: MatrixColumn[];
   diffs: CaseDiff[];

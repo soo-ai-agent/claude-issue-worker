@@ -1,4 +1,3 @@
-// 대화 한 차례. 사람이 보낸 요청 아래에 Claude 의 답, 올린 커밋, 실행 기록을 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -33,7 +32,6 @@ interface TurnItemProps {
   turn: Turn;
   workspaceName: string;
   threadId: string;
-  // 기록에는 「하는 중」인데 실행은 이미 끝난 차례
   isStopped: boolean;
 }
 
@@ -43,7 +41,6 @@ export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemP
   const sent = readPromptOptions(turn.prompt);
   const choice = describeOptions(sent.options);
   const hasReply = turn.state !== TurnState.RUNNING && turn.reply.trim() !== "";
-  // 하는 중에는 로그가 바로 보이는 주소를 물어 두고, 아직 모르면 실행 주소를 쓴다
   const jobUrlQuery = useQuery(jobUrlOptions(isRunning ? turn.run : null));
   const runUrl = jobUrlQuery.data ?? getRunUrl(turn.run);
   return (
@@ -115,7 +112,6 @@ interface FullLogProps {
   run: number;
 }
 
-// 기록은 펼쳤을 때 처음 받는다
 function FullLog({ workspaceName, threadId, run }: FullLogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const logQuery = useQuery(fullLogOptions(workspaceName, threadId, run, isOpen));

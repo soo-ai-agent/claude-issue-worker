@@ -30,7 +30,6 @@
   font-size: 14px;
 }
 
-/* 까닭이 잘리지 않게 줄을 바꿔 주되, 띠가 화면을 덮지 않게 세 줄까지만 보인다 */
 .line > :last-child {
   display: -webkit-box;
   overflow: hidden;
@@ -45,7 +44,6 @@
 }
 
 @media (max-width: 600px) {
-  /* 손가락으로 누르는 링크라 높이를 32px 로 맞춘다 */
   .more a {
     display: inline-block;
     padding: 6px 0;

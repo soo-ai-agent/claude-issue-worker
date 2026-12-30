@@ -1,7 +1,5 @@
-// 보고에서 엔진이 읽는 한 줄(`이름: 값`)의 값을 출력한다. 쓰기: read-report-line.js <이름> <보고 파일>
 const fs = require("fs");
 
-// 멈춤 코멘트의 한 줄에 넣을 만큼만 낸다
 const MAX_LENGTH = 300;
 
 const name = process.argv[2];

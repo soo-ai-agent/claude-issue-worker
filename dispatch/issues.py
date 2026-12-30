@@ -45,8 +45,8 @@ query($owner: String!, $repo: String!, $number: Int!) {
 class Comment:
     """읽어도 되는 코멘트 하나."""
 
-    login: str  # 마지막으로 쓴 계정
-    from_agent: bool  # 엔진이 쓴 코멘트인지
+    login: str
+    from_agent: bool
     body: str
 
 
@@ -55,11 +55,11 @@ class Issue:
     """읽기 규칙을 통과한 글만 담은 이슈."""
 
     number: int
-    title: str  # 마지막으로 쓴 사람에게 쓰기 권한이 없으면 빈 글
-    body: str  # 마지막으로 쓴 사람에게 쓰기 권한이 없으면 빈 글
+    title: str
+    body: str
     labels: tuple[str, ...]
-    comments: tuple[Comment, ...]  # 오래된 순
-    working_since: datetime | None  # 작업 중 라벨이 마지막으로 붙은 시각. 라벨이 없거나 붙인 사람을 믿을 수 없으면 None
+    comments: tuple[Comment, ...]
+    working_since: datetime | None
 
 
 def download_issue(number: int) -> dict:

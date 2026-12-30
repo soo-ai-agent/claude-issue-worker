@@ -1,4 +1,3 @@
-// 「대화로 작업」의 자료. 작업 목록, 대화, 전체 기록은 모두 claude-workspace 브랜치에 있다
 import { queryOptions } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
@@ -53,7 +52,6 @@ async function hasBranch(branch: string): Promise<boolean> {
   return found !== null;
 }
 
-// 다른 브랜치와 이어지지 않는 빈 브랜치를 만들고, 작업 목록 파일 하나를 넣는다
 async function createLogBranch(text: string) {
   const tree = await api.post<{ sha: string }>("/git/trees", {
     tree: [{ path: WORKSPACES_PATH, mode: "100644", type: "blob", content: text }],
@@ -69,7 +67,7 @@ async function createLogBranch(text: string) {
   });
 }
 
-// 저장 바로 앞에 목록을 다시 읽고 change 로 고친다. 그래야 그 사이 남이 등록한 작업이 지워지지 않는다
+// 저장 바로 앞에 다시 읽어야 그 사이 남이 등록한 작업이 지워지지 않는다
 async function saveWorkspaces(change: (list: Workspace[]) => Workspace[]) {
   if (!(await hasBranch(WORKSPACE_LOG_BRANCH))) {
     await createLogBranch(JSON.stringify(change([]), null, 2));
@@ -87,7 +85,6 @@ async function saveWorkspaces(change: (list: Workspace[]) => Workspace[]) {
 }
 
 export function registerWorkspace(workspace: Workspace) {
-  // 이름이 같은 작업이 있으면 새 것으로 바꾼다
   return saveWorkspaces((list) => {
     const others = list.filter((old) => old.name !== workspace.name);
     return [...others, workspace];
@@ -106,7 +103,6 @@ function readThread(file: TextFile, id: string): Thread {
   return { ...JSON.parse(file.text), id };
 }
 
-// 대화 파일 경로 -> 전에 읽은 것. 바뀌지 않은 대화를 또 읽지 않는다
 const threadCache = new Map<string, { sha: string; thread: Thread }>();
 
 async function fetchThread(entry: ContentEntry): Promise<Thread | null> {
@@ -119,7 +115,7 @@ async function fetchThread(entry: ContentEntry): Promise<Thread | null> {
     return null;
   }
   const thread = readThread(file, entry.name.replace(/\.json$/, ""));
-  // 목록을 읽은 뒤 파일이 또 바뀌었을 수 있어, 목록이 아니라 읽은 파일의 sha 로 기억한다
+  // 목록을 읽은 뒤 파일이 또 바뀌었을 수 있어, 읽은 파일의 sha 로 기억한다
   threadCache.set(entry.path, { sha: file.sha, thread });
   return thread;
 }
@@ -184,7 +180,7 @@ export async function sendMessage(message: Message) {
       folder: message.workspace.folder,
       thread: message.threadId,
       prompt: message.prompt,
-      // 예전 호출 워크플로에는 mode 입력이 없어, 모르는 입력을 GitHub 이 거절하지 않게 쓸 때만 보낸다
+      // 예전 호출 워크플로에는 mode 입력이 없어 GitHub 이 거절하므로, 쓸 때만 보낸다
       // undefined 인 값은 보내는 JSON 에서 빠진다
       mode: message.mode,
     },
@@ -207,14 +203,12 @@ async function fetchTreeEntries(branch: string): Promise<TreeEntry[]> {
   return found === null ? [] : found.tree;
 }
 
-// 마크다운은 GitHub 이 그려 준 HTML 로, 나머지는 원문으로 받는다
 export function fetchFileView(branch: string, path: string): Promise<string> {
   const isMarkdown = /\.(md|markdown)$/i.test(path);
   const mediaType = isMarkdown ? "application/vnd.github.html" : RAW_MEDIA_TYPE;
   return api.getText(getContentsPath(path, branch), mediaType);
 }
 
-// 작업 브랜치가 아직 없으면 null 을 준다
 // GitHub 의 compare 는 기준 브랜치가 없거나 공통 조상이 없어도 404 를 낸다
 export async function fetchChanges(base: string, branch: string): Promise<ChangedFile[] | null> {
   try {

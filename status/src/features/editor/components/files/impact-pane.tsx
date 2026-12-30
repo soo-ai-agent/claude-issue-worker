@@ -1,4 +1,3 @@
-// 연 파일(또는 내가 고친 파일 모두)을 바꾸면 영향을 받는 파일
 import { RunChecks } from "@/features/editor/components/run-checks";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView } from "@/features/editor/types";

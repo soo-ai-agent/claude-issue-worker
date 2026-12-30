@@ -1,4 +1,3 @@
-// 「저장소」 화면의 버전 카드. 저장된 버전과 최신 커밋을 견줘 보이고, 최신으로 올리거나 고정한다
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -14,7 +13,6 @@ import styles from "./skills-card.module.css";
 import { type SkillsRepository, VersionKind } from "@/features/skills/types";
 import { StatusTone } from "@/types/shared";
 
-// 기본 브랜치를 따라가고 있으면 고정하고, 아니면 최신으로 올린다. 하는 일은 같고 부르는 말만 다르다
 const PIN_TEXTS = {
   button: "최신 커밋으로 고정하기",
   confirmTitle: "스킬을 최신 커밋으로 고정할까요?",
@@ -28,7 +26,6 @@ const UPGRADE_TEXTS = {
 
 interface SkillsVersionCardProps {
   repo: string;
-  // 설정에 적은 버전. 빈 글자면 기본 브랜치를 따라간다
   pinnedRef: string;
   skillsRepository: SkillsRepository;
 }
@@ -45,7 +42,6 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
   const followsDefault = kind === VersionKind.DEFAULT;
   const followsBranch = kind === VersionKind.BRANCH;
   const isPinnedToLatest = !followsDefault && pinnedRef === headSha;
-  // 목록을 받기 전에는 적힌 이름이 브랜치인지 태그인지 모른다
   const isKindUnknown = kind === VersionKind.CUSTOM && versionsQuery.isPending;
   const isUpgradeOff = isPinnedToLatest || isKindUnknown || headSha === "" || save.isPending;
   const texts = followsDefault ? PIN_TEXTS : UPGRADE_TEXTS;
@@ -147,7 +143,6 @@ function getVersionText(kind: VersionKind, pinnedRef: string, defaultBranch: str
   return kind === VersionKind.COMMIT ? pinnedRef.slice(0, 7) : pinnedRef;
 }
 
-// 지금 버전과 최신 사이에 바뀐 스킬 파일
 function ChangeList({ repo, base, head }: { repo: string; base: string; head: string }) {
   const changesQuery = useQuery(skillChangesOptions(repo, base, head));
   if (changesQuery.isPending) {

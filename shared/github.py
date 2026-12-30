@@ -33,8 +33,8 @@ class DropAuthOnRedirect(urllib.request.HTTPRedirectHandler):
         return new_request
 
 
-# 모든 요청이 이 연결로 나간다. 잡 로그를 받는 watch 는 시작할 때 이것을 DropAuthOnRedirect 를 넣은 연결로 바꾼다.
-# 착수와 정리는 보통 연결을 쓴다. 바꾸면 이름이 바뀐 저장소의 새 주소로 넘겨질 때 토큰이 빠져 결과가 달라진다
+# watch 만 이것을 DropAuthOnRedirect 를 넣은 연결로 바꾼다.
+# 늘 바꾸면 이름이 바뀐 저장소의 새 주소로 넘겨질 때 토큰이 빠진다
 OPENER = urllib.request.build_opener()
 
 

@@ -1,4 +1,3 @@
-// 고친 파일들을 커밋 하나로 올린다
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import {
@@ -24,7 +23,6 @@ interface CommitRequest {
 export function useCommitFiles(branch: string, issueNumber: number | null) {
   const queryClient = useQueryClient();
 
-  // 원본을 읽어, 줄 끝을 나타내는 방식을 원본과 같게 되돌린다
   async function makeCommitFile(path: string, draft: Draft, request: CommitRequest) {
     const original = await queryClient.fetchQuery({
       ...fileSourceOptions(request.baseSha, path),
@@ -49,7 +47,6 @@ export function useCommitFiles(branch: string, issueNumber: number | null) {
     return commitFiles({ branch, baseSha: request.baseSha, message: request.message, files });
   }
 
-  // 올리지 못했을 때도 그 사이 바뀐 것이 있을 수 있어 다시 읽는다
   async function reload() {
     const reloads = [
       queryClient.invalidateQueries({ queryKey: branchHeadOptions(branch, true).queryKey }),

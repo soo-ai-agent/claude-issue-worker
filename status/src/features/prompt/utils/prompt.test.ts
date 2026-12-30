@@ -17,7 +17,6 @@ import {
 test("고른 것을 붙인 글을 다시 읽으면 글과 고른 것으로 나뉜다", () => {
   const options = { model: "opus", effort: "", skills: ["review", "commit"] };
   const sent = addPromptOptions("고쳐 줘", options);
-  // 엔진(shared/request-options.sh)이 읽는 모양이다
   expect(sent).toBe(
     "고쳐 줘\n\n<!-- claude-options model=opus effort=default skills=review,commit -->",
   );

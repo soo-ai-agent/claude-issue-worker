@@ -1,4 +1,3 @@
-// 실행이 어느 이슈에서 시작한 일인지 찾는다. PR 을 두고 돈 실행도 그 PR 을 낳은 이슈로 묶는다
 import { REPOSITORY, findIssueNumber } from "@/config/dashboard";
 import { RoleKey } from "@/config/engine";
 import { parseHeader } from "@/features/logs/utils/logs";
@@ -23,7 +22,6 @@ export function findBaseIssue(
   return findIssueOfPull(target.number) ?? header?.issue ?? null;
 }
 
-// PR 의 브랜치 이름(claude/issue-17)에서 이슈 번호를 읽는 함수를 만든다
 export function makeIssueFinder(
   pullRequests: PullRequest[],
   repository: string = REPOSITORY,
@@ -39,7 +37,6 @@ export function makeIssueFinder(
   };
 }
 
-// 일꾼의 로그를 읽어 PR 번호마다 이슈 번호를 적은 표를 만든다. 보드에 없는 PR 의 이슈를 찾을 때 쓴다
 export function makePullIssueMap(
   files: LogFile[],
   getText: (file: LogFile) => string,

@@ -1,4 +1,3 @@
-// 「내가 할 일」 화면. 멈춰서 사람을 기다리는 이슈와 병합만 남은 이슈마다 무슨 일인지와 할 일을 보여 준다
 import { useQuery } from "@tanstack/react-query";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";

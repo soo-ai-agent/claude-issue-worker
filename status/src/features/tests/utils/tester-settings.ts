@@ -1,4 +1,3 @@
-// 테스터가 읽는 설정 세 가지. 앞의 둘이 비어 있으면 테스터가 일하지 않는다
 import { isSameTestPaths } from "@/features/tests/utils/test-paths";
 
 export interface TesterValues {
@@ -26,7 +25,6 @@ export function isSameSetting(name: keyof TesterValues, left: string, right: str
   return left.trim() === right.trim();
 }
 
-// 꼭 적어야 하는데 비어 있는 설정의 이름
 export function getMissingLabels(values: Record<string, string>): string[] {
   const missing = TESTER_SETTINGS.filter(({ name, isRequired }) => isRequired && !values[name]);
   return missing.map((setting) => setting.label);

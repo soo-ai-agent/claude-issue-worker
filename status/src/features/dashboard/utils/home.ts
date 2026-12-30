@@ -11,8 +11,6 @@ export interface HomeHeadline {
   text: string;
 }
 
-// 홈 맨 위의 한 줄. 위에서부터 먼저 맞는 것 하나를 고른다.
-// todoCards 는 아래 「내가 할 일」 목록에 그리는 카드다. 같은 수를 적으려고 받는다
 export function makeHomeHeadline(
   cards: IssueCard[],
   todoCards: IssueCard[],
@@ -32,9 +30,7 @@ export function makeHomeHeadline(
     };
   }
 
-  // 사람이 할 일을 한도 대기보다 먼저 알린다. 「지금」 띠와 같은 차례다
   if (todoCards.length > 0) {
-    // 병합만 남았으면 멈춘 것이 아니므로 배지를 달리한다
     const hasStoppedCard = todoCards.some((card) => card.state.progress === Progress.NEEDS_PERSON);
     return {
       tone: hasStoppedCard ? StatusTone.FAILED : StatusTone.WAITING,
@@ -72,7 +68,6 @@ export function makeHomeHeadline(
   if (openCards.length > 0) {
     return { tone: StatusTone.WAITING, label: "기다림", text: "다음 실행을 기다려요." };
   }
-  // 닫힌 이슈도 없으면 아직 아무것도 맡기지 않은 저장소다
   if (cards.length === 0) {
     return {
       tone: StatusTone.IDLE,
@@ -87,8 +82,7 @@ export function makeHomeHeadline(
   };
 }
 
-// 엔진을 돌리는 데 확실히 빠진 것을 한 문장으로 적는다. 없으면 null 이다.
-// 꺼진 것은 세지 않는다. 사람이 자동화를 일부러 끈 것일 수 있고, 그때는 한 줄 현황이 「꺼짐」으로 알린다
+// 꺼진 워크플로는 사람이 일부러 끈 것일 수 있어 세지 않는다
 export function findInstallProblem(install: InstallCheck, runs: WorkflowRun[]): string | null {
   const checks = makeWorkflowChecks(install.workflows);
   const missingChecks = checks.filter(
@@ -98,7 +92,7 @@ export function findInstallProblem(install: InstallCheck, runs: WorkflowRun[]): 
     return `엔진을 돌리는 데 꼭 필요한 파일 ${missingChecks.length}개가 없어요.`;
   }
   // 조직 Secret 으로 넣은 로그인 키는 저장소에서 보이지 않는다.
-  // 그래서 로그인 키를 쓰는 역할(일꾼, 테스터, 리뷰어)이 한 번도 돌지 않았을 때만 묻는다
+  // 그래서 로그인 키를 쓰는 역할이 한 번도 돌지 않았을 때만 묻는다
   const hasRoleRun = runs.some((run) => findRunRole(run) !== null);
   if (install.hasSecret === false && !hasRoleRun) {
     return "Claude 로그인 키가 이 저장소에 보이지 않아요. 넣었는지 확인해 주세요.";

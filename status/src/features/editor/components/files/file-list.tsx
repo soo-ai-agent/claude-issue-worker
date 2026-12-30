@@ -1,4 +1,3 @@
-// 왼쪽의 파일 목록. 이슈의 코드면 바뀐 파일만 먼저 보여 준다
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
@@ -48,7 +47,6 @@ export function FileList({
   });
   const selectFile = useCallback((path: string) => onSelectRef.current(path), []);
 
-  // 고른 파일이 목록 밖에 있으면 가운데로 오게 굴린다
   useEffect(() => {
     const list = listRef.current;
     if (list === null || selectedButtonRef.current === null) {

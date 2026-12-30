@@ -1,4 +1,3 @@
-// 「분류」 화면의 그래프. 용어와 스킬이 어떻게 이어졌는지 그림과 표로 보인다
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -15,7 +14,6 @@ import { layoutOntology } from "@/features/skills/utils/ontology-layout";
 import styles from "./ontology-graph.module.css";
 import type { Recommendation, SkillNode, Vocabulary } from "@/features/skills/types";
 
-// 점이 이보다 많으면 그림 없이 표만 보인다
 const MAX_NODES = 300;
 
 interface OntologyGraphProps {
@@ -31,7 +29,6 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
     () => new Set(recommendation.projectTerms.map((match) => match.termId)),
     [recommendation],
   );
-  // 자리 계산은 오래 걸려서 재료가 바뀔 때만 다시 한다
   const drawing = useMemo(() => {
     const recommended = recommendation.skills;
     const graph = buildOntologyGraph(vocabulary, skills, projectTermIds, recommended, termsOnly);

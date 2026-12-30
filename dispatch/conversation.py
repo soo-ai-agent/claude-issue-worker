@@ -12,14 +12,14 @@ QUESTION_MARK = "❓ 착수 전에 확인할게요"
 
 ANY_TITLE = re.compile(r"\s*#{1,6}\s")  # 예: "## 할 일"
 DONE_TITLE = re.compile(r"\s*#{1,6}\s*완료\s*기준\s*")  # 예: "## 완료 기준"
-LIST_ITEM = re.compile(r"\s*[-*]\s*(\[.\])?\s*(.*)")  # 예: "- [ ] 버튼이 보인다". 두 번째 묶음이 항목의 글이다
+LIST_ITEM = re.compile(r"\s*[-*]\s*(\[.\])?\s*(.*)")  # 예: "- [ ] 버튼이 보인다"
 
-# 사람이 대시보드에서 고른 모델, 노력, 스킬. 글의 맨 끝에만 온다. 일꾼의 shared/request-options.sh 가 읽는다
+# 대시보드와 일꾼의 shared/request-options.sh 가 같은 형식을 쓴다. 글의 맨 끝에만 온다
 # 예: "<!-- claude-options model=opus effort=high skills=review -->"
 REQUEST_OPTIONS = re.compile(r"\s*<!-- claude-options ([^\n]*?) -->\s*\Z")
 
 MAX_COMMENTS_IN_PROMPT = 10
-# 마지막 착수 뒤에 사람이 단 코멘트는 위 한도와 따로 이만큼까지 싣는다. 워크플로 입력은 6만 5천 자까지라 끝없이 실을 수는 없다
+# 워크플로 입력은 6만 5천 자까지다
 MAX_NEW_HUMAN_COMMENTS_IN_PROMPT = 20
 MAX_COMMENT_LENGTH = 2000
 
@@ -132,7 +132,7 @@ def comments_for_prompt(comments: tuple[Comment, ...]) -> list[Comment]:
 
     chosen = []
     for comment in comments:
-        # 같은 글이 두 번 달렸을 수 있어 글이 같은지가 아니라 그 코멘트 자체인지로 가린다
+        # 같은 글이 두 번 달렸을 수 있어 == 대신 is 로 견준다
         if any(comment is kept for kept in (*recent_comments, *human_requests)):
             chosen.append(comment)
     return chosen

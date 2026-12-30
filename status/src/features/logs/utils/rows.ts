@@ -1,4 +1,3 @@
-// 로그 목록의 줄을 만든다. 한 줄은 실행 한 번이고, 로그 파일과 GitHub 의 실행 기록을 합쳐 만든다
 import { EngineWorkflow, ROLES, RoleKey } from "@/config/engine";
 import { findBaseIssue } from "@/features/logs/utils/base-issue";
 import { getTargetKey, parseRunTarget } from "@/features/logs/utils/log-target";
@@ -14,9 +13,7 @@ import type {
 import type { WorkflowRun } from "@/types/github";
 import type { LogFile } from "@/types/shared";
 
-// 사람이 부르지 않아도 주기마다 도는 역할. 화면에서는 「주기 점검」이라고 부른다
 const PERIODIC_ROLES: string[] = [RoleKey.DISPATCH, RoleKey.WATCH, RoleKey.CLEANUP];
-// 화면에서 다시 돌리거나 취소할 수 있는 실행
 const CHANGEABLE_WORKFLOWS: string[] = [
   EngineWorkflow.WORK,
   EngineWorkflow.TEST,
@@ -34,7 +31,6 @@ export function isChangeableRun(run: WorkflowRun): boolean {
   return CHANGEABLE_WORKFLOWS.includes(fileName);
 }
 
-// 실행 번호로 실행을 찾는 표
 export function makeRunMap(runs: WorkflowRun[]): Map<number, WorkflowRun> {
   const runById = new Map<number, WorkflowRun>();
   for (const run of runs) {
@@ -43,7 +39,6 @@ export function makeRunMap(runs: WorkflowRun[]): Map<number, WorkflowRun> {
   return runById;
 }
 
-// 로그가 있는 실행의 줄. mergePeriodic 이면 한 실행에서 함께 돈 착수, 지켜보기, 정리를 한 줄로 묶는다
 export function makeLogRows(
   files: LogFile[],
   runs: Map<number, WorkflowRun>,
@@ -120,7 +115,6 @@ function findHeaderState(headers: LogHeader[]): LogRunState | null {
   return { status: "completed", conclusion: headers[0].status };
 }
 
-// 같은 PR 로 돈 줄 가운데 하나라도 이슈를 알면 나머지 줄에도 그 이슈를 적는다
 function fillIssueByPull(rows: LogRow[]): LogRow[] {
   const issueByPull = new Map<number, number>();
   for (const row of rows) {
@@ -136,7 +130,6 @@ function fillIssueByPull(rows: LogRow[]): LogRow[] {
   });
 }
 
-// 아직 로그가 올라오지 않은 실행의 줄
 export function makeRowsWithoutLog(
   runs: Iterable<WorkflowRun>,
   files: LogFile[],
@@ -168,7 +161,6 @@ export function makeRowsWithoutLog(
   return rows;
 }
 
-// 번호가 큰 실행이 나중에 돈 실행이라 위로 온다
 export function mergeRowsByRun(logRows: LogRow[], runRows: LogRow[]): LogRow[] {
   return [...logRows, ...runRows].toSorted((left, right) => right.runId - left.runId);
 }
@@ -184,7 +176,7 @@ export function filterRowsByTarget(rows: LogRow[], targetKey: string | null): Lo
   return rows.filter((row) => isRowOfTarget(row, targetKey));
 }
 
-// 로그를 읽어 볼 줄. 대상을 모르는 줄은 읽어 봐야 그 대상의 줄인지 알 수 있어 함께 넣는다
+// 대상을 모르는 줄은 읽어 봐야 그 대상의 줄인지 알 수 있어 함께 넣는다
 export function pickRowsToRead(rows: LogRow[], targetKey: string | null): LogRow[] {
   if (targetKey === null) {
     return rows;
@@ -204,7 +196,6 @@ interface LogDay {
   rows: LogRow[];
 }
 
-// 「오늘」, 「어제」처럼 날짜마다 묶고, 시각을 모르는 줄은 끝에 모은다
 export function groupRowsByDay(rows: LogRow[], now: Date = new Date()): LogDay[] {
   const rowsByLabel = new Map<string, LogRow[]>();
   const noTimeRows: LogRow[] = [];

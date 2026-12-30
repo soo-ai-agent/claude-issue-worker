@@ -1,4 +1,3 @@
-// 「설정 › 대상 프로젝트」 화면. 일꾼이 일하는 브랜치와 병합 방식, 개발 방식을 정한다
 import { useQuery } from "@tanstack/react-query";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -20,7 +19,6 @@ export function SettingsProjectRoute() {
     fields: makeBranchFields(repositoryQuery.data.default_branch),
   };
   const devGroup = { title: "일꾼이 일하는 순서", fields: DEV_FIELDS };
-  // 두 묶음을 한 폼에 넣어 「저장」 한 번에 함께 저장한다
   return <SettingsGroupsForm groups={[branchGroup, devGroup]} />;
 }
 

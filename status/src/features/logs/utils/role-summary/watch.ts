@@ -1,4 +1,3 @@
-// 지켜보기(PR 의 자동 검사(CI)가 끝나기를 기다려 병합하거나 넘기는 역할)의 로그에서 요약을 뽑는다
 import {
   type RoleSummary,
   findLastMatch,
@@ -13,7 +12,7 @@ const CI_RESULT_PATTERN = /^PR #(\d+):? CI (\w+)/;
 const START_PATTERN = /^한도 라벨 (\d+)건, CI 대기\S* (\d+)건을 봐요/;
 // 예: 「PR #9: 고치기 요청을 남겼어요」, 「⚠ PR #9: 병합하지 못했어요(405)」
 const PULL_LINE_PATTERN = /^(?:⚠ )?PR #(\d+)/;
-// 조치만 남기려고 지우는 앞부분. 예: 「PR #9: 」, 「⚠ PR #9: 」
+// 예: 「PR #9: 」, 「⚠ PR #9: 」
 const ACTION_START_PATTERN = /^⚠?\s*(PR )?#\d+: /;
 
 const ACTION_WORDS = [
@@ -57,7 +56,6 @@ export function makeWatchSummary(lines: string[]): RoleSummary {
   return { facts, handoff: getActionHandoff(lastAction) };
 }
 
-// 예: ["#8 success", "#9 failure"]
 function readCiResults(lines: string[]): string[] {
   const results: string[] = [];
   for (const line of lines) {
@@ -112,7 +110,6 @@ function getNoActionHandoff(lines: string[], ciResults: string[]): string {
 }
 
 export function makeWatchDoneText(lines: string[]): string {
-  // PR 하나에 여러 조치를 했으면 마지막 것만 남긴다
   const sentenceByPull = new Map<string, string>();
   for (const line of lines) {
     const pullMatch = PULL_LINE_PATTERN.exec(line);

@@ -1,4 +1,3 @@
-// 「파일」 화면의 「영향 범위」. 테스터가 PR 을 검사할 때 만든 import 표로 고른 파일의 영향을 계산한다
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
@@ -12,21 +11,16 @@ import { fetchLatestTestedPr, fetchTestGraph, testQueryKeys } from "@/lib/github
 import styles from "./file-impact.module.css";
 
 interface FileImpactProps {
-  // 표를 읽을 PR. 아직 없으면 null 이다
   pr: number | null;
   isBorrowed?: boolean;
   codeRef: string;
-  // 가운데에 둘 파일
   paths: string[];
-  // 그 파일에 올리지 않은 수정이 있는지
   isDirty: boolean;
   knownPaths: Set<string>;
   getHref: (path: string) => string;
-  // 표가 없을 때 보여 줄 버튼
   emptyAction?: ReactNode;
 }
 
-// 기본 코드에는 PR 이 없어, 마지막으로 검사한 PR 의 표를 빌려 쓴다
 export function BorrowedImpact(props: Omit<FileImpactProps, "pr" | "isBorrowed">) {
   const latestPrQuery = useQuery({
     queryKey: testQueryKeys.latestPr,

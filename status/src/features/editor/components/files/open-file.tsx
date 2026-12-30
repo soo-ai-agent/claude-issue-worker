@@ -1,4 +1,3 @@
-// 연 파일. 이름 줄과 보는 방식을 고르는 버튼 아래에 코드, 바뀐 곳, 영향 범위 가운데 하나를 보여 준다
 import { useIsMutating, type UseQueryResult } from "@tanstack/react-query";
 import type { Dispatch, SetStateAction } from "react";
 
@@ -34,10 +33,8 @@ interface OpenFileProps {
   detail: IssueDetail | null;
   codeRef: string;
   path: string;
-  // 파일 목록에 없는 경로면 null 이다
   entry: TreeEntry | null;
   sourceQuery: UseQueryResult<FileSource>;
-  // 이 이슈에서 바뀐 파일들
   changes: ChangedFile[];
   knownPaths: Set<string>;
   drafts: DraftSet;

@@ -1,5 +1,3 @@
-/* 스킬 화면의 카드, 버튼 줄, 안내 띠. 설정 화면의 것(settings.module.css)과 모양이 같다 */
-/* 카드 밖 소개 글. 읽기 폭으로 묶는다 */
 .intro {
   max-width: var(--prose-max);
   line-height: 1.6;
@@ -33,7 +31,6 @@
   margin-top: var(--space-2);
 }
 
-/* 카드 머리. 제목 옆에 상태 표시를 둔다 */
 .cardHead {
   display: flex;
   flex-wrap: wrap;
@@ -57,7 +54,6 @@
   gap: var(--space-2);
 }
 
-/* 버튼 줄 아래 설명은 버튼과 떨어뜨려 따로 읽히게 한다 */
 .card .row + p,
 .card .row + .description {
   margin-top: var(--space-3);
@@ -70,7 +66,6 @@
   align-items: end;
 }
 
-/* 폼 자체가 카드일 때 카드의 위 여백이 격자 줄을 어긋나게 하지 않게 한다 */
 .card.form > * + * {
   margin-top: 0;
 }
@@ -95,7 +90,6 @@
   margin-top: var(--space-3);
 }
 
-/* 이름과 값을 나란히 놓는 짧은 표 */
 .facts {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -121,7 +115,6 @@
   }
 }
 
-/* 폼 아래 칸마다의 도움말 */
 .formHelp {
   display: flex;
   flex-direction: column;
@@ -134,13 +127,11 @@
   word-break: keep-all;
 }
 
-/* Section 카드 안에서 버튼 줄 아래 설명을 버튼과 떨어뜨린다 */
 .row + .description,
 .row + p {
   margin: var(--space-3) 0 0;
 }
 
-/* 꼭 읽어야 할 주의 안내. 이슈 고치기 화면의 안내 띠와 같은 꼴이에요 */
 .warning {
   max-width: var(--prose-max);
   margin: 0 0 var(--space-3);
@@ -166,7 +157,6 @@
   font-size: 12.5px;
 }
 
-/* 스킬 출처 설명과 저장소 연결 링크. 아래 역할 구획과 띄운다 */
 .sources {
   display: flex;
   flex-direction: column;
@@ -182,7 +172,6 @@
   margin: 0;
 }
 
-/* 데이터 색 코드 목록. 아래 클래스들을 한 이름으로 묶은 것 */
 .dataCode {
   composes: code;
   composes: data from global;

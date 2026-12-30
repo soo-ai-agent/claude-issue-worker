@@ -1,4 +1,3 @@
-// 코드 수정 요청을 이슈 코멘트로 쓰고, 코멘트에서 다시 읽는다
 import { readPromptOptions } from "@/features/prompt/utils/prompt-options";
 import type { Comment } from "@/types/github";
 import type { LineRange } from "@/utils/line-range";
@@ -59,7 +58,6 @@ interface ShortCode {
   removedLineCount: number;
 }
 
-// 긴 코드는 앞뒤만 남기고 가운데를 줄인다
 export function makeShortCode(
   lines: string[],
   maxLength: number = SHORT_CODE_MAX_LENGTH,
@@ -130,7 +128,6 @@ interface SentCodeRequest {
 const TRUSTED_ASSOCIATIONS = ["OWNER", "MEMBER", "COLLABORATOR"];
 const START_COMMENT_START = "🤖 착수했어요";
 
-// 코멘트에서 보낸 요청만 골라 최근 것부터 돌려준다
 export function getSentCodeRequests(comments: Comment[]): SentCodeRequest[] {
   const lastStartIndex = comments.findLastIndex((comment) =>
     comment.body.startsWith(START_COMMENT_START),
@@ -162,7 +159,6 @@ interface ParsedCodeRequest {
   text: string;
 }
 
-// buildCodeRequest 가 쓴 모양이 아니면 null
 export function parseCodeRequest(body: string): ParsedCodeRequest | null {
   const { text } = readPromptOptions(body.replaceAll("\r\n", "\n"));
   const lines = text.split("\n");

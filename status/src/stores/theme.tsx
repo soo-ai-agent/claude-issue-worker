@@ -1,4 +1,3 @@
-// 고른 화면 테마(시스템, 밝게, 어둡게)를 기억하고, 화면 전체에 그 색을 입힌다
 import { createContext, type ReactNode, useContext, useState, useSyncExternalStore } from "react";
 
 import { readStored, removeStored, writeStored } from "@/lib/storage";
@@ -16,7 +15,6 @@ const ThemeContext = createContext<Theme | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState(readSavedMode);
-  // 컴퓨터의 어두운 화면 설정. 화면을 보는 동안 바뀌면 바로 따라간다
   const prefersDark = useSyncExternalStore(watchDarkPreference, readDarkPreference);
   const theme = getScreenTheme(mode, prefersDark);
 

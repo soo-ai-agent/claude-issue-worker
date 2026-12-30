@@ -1,4 +1,3 @@
-// 「스킬 › 목록」 화면. 연결한 스킬 저장소의 스킬을 그룹마다 접어 보인다
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -19,7 +18,6 @@ import { StatusTone } from "@/types/shared";
 export function SkillListRoute() {
   const { values } = useSkillsConnection();
   const connected = useConnectedSkills();
-  // 작업 저장소에 든 스킬. 이름이 같은 공유 스킬은 이것에 덮여 쓰이지 않는다고 알린다
   const localQuery = useQuery(localSkillsOptions(values.CLAUDE_ADD_DIRS ?? ""));
   const [filter, setFilter] = useState("");
 

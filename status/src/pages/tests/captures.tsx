@@ -1,4 +1,3 @@
-// 「E2E 테스트 › 캡처」 화면. 고른 PR 의 화면 테스트가 남긴 그림을 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
@@ -36,7 +35,6 @@ export function TestCapturesRoute() {
   return <Captures prs={getTestedPrs(tests.rows)} />;
 }
 
-// 테스트한 PR 번호. 겹치지 않게, 큰 번호부터
 function getTestedPrs(rows: TestRow[]): number[] {
   const prs = new Set<number>();
   for (const row of rows) {
@@ -50,7 +48,6 @@ function getTestedPrs(rows: TestRow[]): number[] {
 function Captures({ prs }: { prs: number[] }) {
   const { picked, missing, pick } = usePickedPr(prs);
   const boardQuery = useQuery(boardOptions());
-  // 열린 PR 만 어느 이슈의 것인지 안다. 병합되거나 닫힌 PR 은 PR 번호만 보인다
   const findIssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
   const options = prs.map((pr) => ({ pr, issue: findIssueOfPull(pr) }));
 
@@ -87,7 +84,6 @@ function Captures({ prs }: { prs: number[] }) {
 
 function PrCaptures({ pr }: { pr: number }) {
   const resultQuery = useQuery(testResultOptions(pr));
-  // 결과 파일이 없는 PR 이면 null 이 온다
   const result = resultQuery.data ?? null;
   const hasNoCapture = result === null || result.captures.length === 0;
 

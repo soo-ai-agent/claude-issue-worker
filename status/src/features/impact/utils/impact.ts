@@ -1,4 +1,3 @@
-// 테스터가 낸 영향 범위 표(impact.json)를 읽는다. 모양이 하나라도 다르면 표를 통째로 버린다
 import {
   type Impact,
   ImpactCoverage,
@@ -118,7 +117,6 @@ function isUnresolved(value: unknown): value is ImpactUnresolved {
   return isObject(value) && isText(value.from) && isText(value.spec);
 }
 
-// 파일을 단계별로 묶는다. 목록에 싣지 않은 단계도 빈 묶음으로 남긴다
 export function groupByHop(impact: Impact): ImpactGroup[] {
   return impact.hops.map((hop) => ({
     hop,

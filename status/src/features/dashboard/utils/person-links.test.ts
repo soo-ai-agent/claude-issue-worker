@@ -52,12 +52,10 @@ test("목록의 버튼은 첫 행동 하나이고, 그 자리에서 누르는 �
     path: "/issues/7/overview",
     state: { toComment: true },
   });
-  // 첫 행동이 「테스트와 리뷰 다시 돌리기」다
   expect(firstLink(PersonCause.NEXT_FAILED)).toEqual({
     label: "할 일 보기",
     path: "/issues/7/overview",
     state: null,
   });
-  // 답을 남기고 기다리는 이슈는 할 일이 없다
   expect(firstLink(PersonCause.REPLIED)).toBeNull();
 });

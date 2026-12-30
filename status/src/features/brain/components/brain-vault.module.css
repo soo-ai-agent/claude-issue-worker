@@ -29,7 +29,6 @@
   min-width: 0;
 }
 
-/* 노트를 연 뒤 그래프로 돌아가는 버튼. 노트 바로 위에 두어 두 화면의 높이가 같게 한다 */
 .toolbar {
   display: flex;
   justify-content: flex-start;
@@ -90,8 +89,6 @@
   color: var(--data-2);
 }
 
-/* 색만으로 알리지 않게 왼쪽 띠와 "주의" 글자를 함께 둔다 */
-/* 머리글 아래 한 줄 현황. 읽은 브랜치와 노트·링크 수 */
 .summary {
   margin: 0 0 var(--space-3);
   font-size: 14px;
@@ -125,7 +122,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* 좁은 화면에서는 그래프나 노트를 먼저 보이고 목록을 그 아래에 둔다 */
   .main {
     order: -1;
   }

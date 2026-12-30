@@ -1,4 +1,3 @@
-// 「Eval 돌리기」 단추와 확인 창. 설정에 적힌 워크플로를 기본 브랜치에서 띄운다
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";

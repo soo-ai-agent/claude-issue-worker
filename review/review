@@ -1,7 +1,4 @@
 #!/bin/bash
-# 이 파일이 하는 일: PR 의 바뀐 부분을 Claude 에게 읽혀 리뷰를 코멘트로 남기고, 판정에 따라 다음 역할로 넘긴다.
-# main 이 할 일의 순서다. 그 아래 함수는 main 이 부르는 차례대로 놓여 있다.
-# ${가:-나} 는 「가 가 비어 있으면 나」라는 뜻이다.
 set -o pipefail
 REVIEW_DIR=$(dirname "$0")
 . "$REVIEW_DIR/../shared/lib.sh"
@@ -32,8 +29,6 @@ main() {
   say_did "$(did_sentence)"
   act_on_verdict
 }
-
-# ── 시작 ──────────────────────────────────────────────
 
 read_review_settings() {
   check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN CLAUDE_DEFAULT_BRANCH
@@ -71,8 +66,6 @@ read_options() {
   fi
 }
 
-# ── 1/3 준비 ──────────────────────────────────────────
-
 exit_if_tester_runs_first() {
   if tester_runs_first; then
     echo "테스터가 먼저 돌아요 — 통과하면 테스터가 리뷰어를 띄워요"
@@ -87,7 +80,6 @@ exit_if_nothing_changed() {
   fi
 }
 
-# 리뷰 규칙 폴더의 글을 /tmp/rules.md 하나로 모은다. CLAUDE.md 가 @경로 로 이미 실은 규칙은 뺀다
 join_rule_files() {
   local rule_files="" already_imported rule_file
   if [ -n "$CLAUDE_REVIEW_RULES_DIR" ]; then
@@ -111,9 +103,6 @@ join_rule_files() {
   fi
 }
 
-# ── 2/3 검토 ──────────────────────────────────────────
-
-# Claude 에게 줄 지시문을 /tmp/prompt.txt 에 쓴다. 스펙, 테스터, 영향 범위의 글은 있을 때만 끼운다
 write_prompt() {
   local specs_note="" tester_note="" impact_note="" line_break=$'\n'
   if [ -d specs ]; then
@@ -152,8 +141,6 @@ print_diff_and_request_and_rules() {
   cat /tmp/rules.md
 }
 
-# ── 3/3 판정 올리기 ───────────────────────────────────
-
 write_review_comment() {
   local result_text rounds_so_far this_round
   rounds_so_far=$(count_reviews)
@@ -186,7 +173,6 @@ count_reviews() {
   count_comments_with_title "$PR_NUMBER" "$REVIEW_TITLE"
 }
 
-# 이 실행에서 한 일 한 문장. 리뷰어가 적은 까닭 줄이 있으면 뒤에 붙인다
 did_sentence() {
   local did
   case "$VERDICT" in

@@ -5,7 +5,6 @@ import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS } from "@/config/refresh-interv
 import { hasAnsweringDraft } from "@/features/dashboard/utils/draft-run";
 import { threadsOptions, workspaceRunsOptions } from "@/lib/github/workspace";
 
-// 초안 대화를 모두 읽는다. Claude 가 답하는 대화가 있으면 더 자주 읽는다
 export function useGetDraftThreads() {
   const runsQuery = useQuery(workspaceRunsOptions());
   return useQuery({

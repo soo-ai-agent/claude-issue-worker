@@ -1,4 +1,3 @@
-// 고친 파일에서 시작해, 그것을 가져다 쓰는 파일을 한 단계씩 바깥으로 따라간다
 import {
   ImpactCoverage,
   type ImpactHop,
@@ -76,7 +75,6 @@ function findFilesByHop(graph: ImportGraph, startIndexes: number[]): SpreadFile[
   return filesByHop;
 }
 
-// 아직 보지 않은 파일 가운데 indexes 의 파일을 가져다 쓰는 것과, 어느 파일을 거쳐 닿았는지(via)
 function findImporters(graph: ImportGraph, indexes: number[], seen: Set<number>) {
   const viaByIndex = new Map<number, number>();
   for (const index of indexes) {
@@ -101,7 +99,6 @@ function countTests(files: SpreadFile[]): number {
   return files.filter((file) => file.test).length;
 }
 
-// 고친 파일 때문에 영향 범위가 빠졌을 수 있는 까닭
 function findPathReasons(graph: ImportGraph, startPaths: string[], unknownPaths: string[]) {
   const globalPaths = new Set([...graph.ambient].map((index) => graph.files[index]));
   const unknownCode = unknownPaths.filter((path) => CODE_FILE.test(path));
@@ -137,7 +134,6 @@ function findPathReasons(graph: ImportGraph, startPaths: string[], unknownPaths:
   return reasons;
 }
 
-// 표를 온전히 만들지 못해 영향 범위가 빠졌을 수 있는 까닭
 function findTableReasons(graph: ImportGraph, reachedPaths: Set<string>) {
   const unresolvedCount = countUnresolved(graph, reachedPaths);
   const reasons: string[] = [];

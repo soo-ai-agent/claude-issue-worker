@@ -1,13 +1,5 @@
 #!/usr/bin/env node
-// 이 파일이 하는 일: 바뀐 파일을 import 하는 파일을 찾아 알려 주는 명령이다
-//
-// shared/impact 폴더의 파일을 이 차례로 읽으면 된다
-//   files.js(파일 목록) → config.js(tsconfig, package.json) → resolve.js(import 한 줄이 가리키는 파일)
-//   → scan.js(저장소 전체) → find.js(영향을 받는 파일) → report.js(글과 JSON), graph.js(대시보드의 표)
-//
 // 일꾼 Claude 가 승인 없이 아무 파일이나 덮지 못하게, 출력 파일은 인자가 아닌 환경변수로만 받는다
-//   IMPACT_JSON_FILE: 영향 범위를 JSON 으로도 쓸 파일
-//   IMPACT_GRAPH_FILE: 저장소 전체의 import 표를 쓸 파일. 경로를 하나도 주지 않았을 때만 쓴다
 const fs = require("fs");
 const { findImpact } = require("./impact/find");
 const { makeImportGraph } = require("./impact/graph");
@@ -15,7 +7,7 @@ const { formatImpact, makeImpactJson } = require("./impact/report");
 
 const EXIT_OK = 0;
 const EXIT_FAILED = 1;
-const EXIT_UNSUPPORTED = 2; // JS/TS 저장소가 아니거나 쓸 수 있는 typescript 가 없다
+const EXIT_UNSUPPORTED = 2;
 
 const ONLY_DIGITS = /^\d+$/; // "200"
 
@@ -96,7 +88,6 @@ function main(argv) {
   if (!result) {
     return EXIT_UNSUPPORTED;
   }
-  // 경로를 주지 않으면 이 저장소에서 쓸 수 있는지만 종료 코드로 답한다
   if (!isImpactAsked) {
     return EXIT_OK;
   }

@@ -1,4 +1,3 @@
-// 용어집과 스킬을 그래프로 바꾼다. 점은 용어와 스킬, 선은 「상위 용어」 와 「스킬이 맞는 용어」 다
 import type { RecommendedSkill, SkillNode, Term, Vocabulary } from "@/features/skills/types";
 import type { GraphEdge } from "@/types/shared";
 
@@ -8,11 +7,8 @@ export enum NodeKind {
 }
 
 export enum EdgeKind {
-  // 용어에서 그 상위 용어로 가는 선
   IS_A = "is-a",
-  // 스킬에서 스킬이 적은 용어로 가는 선
   APPLIES_TO = "applies-to",
-  // 스킬이 용어를 적지 않아 그룹 이름의 용어로 대신 이은 선
   GROUP = "group",
 }
 
@@ -21,7 +17,6 @@ export interface OntologyGraphNode {
   kind: NodeKind;
   label: string;
   title: string;
-  // 이 저장소에 맞는 용어나 추천 스킬이면 참이다
   isMatched: boolean;
   skill: SkillNode | null;
 }
@@ -48,7 +43,6 @@ export function buildOntologyGraph(
   const termIds = vocabulary.terms.map((term) => term.id);
   const recommendedNames = recommended.map((item) => getFullName(item.skill));
 
-  // 용어집에 없는 용어로는 선을 긋지 않고, 같은 용어가 두 번 적혀도 선은 하나만 긋는다
   function pickKnownTermIds(ids: string[]) {
     const uniqueIds = [...new Set(ids)];
     return uniqueIds.filter((id) => termIds.includes(id));

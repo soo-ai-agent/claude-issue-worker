@@ -1,6 +1,3 @@
-// 이 파일이 하는 일: 저장소 전체의 import 표를 만든다. 대시보드가 이 표로 어느 파일이든 영향 범위를 그린다
-//
-// 표를 작게 하려고 파일을 이름 대신 files 목록의 번호로 적는다
 const { countUnparsedFiles, isTest, isUnsafeText } = require("./files");
 const { scanImports } = require("./scan");
 const { ts } = require("./typescript");
@@ -31,9 +28,9 @@ function makeImportGraph(folder, { maxFiles = GRAPH_MAX_FILES, maxEdges = GRAPH_
     return { version: 1, tooLarge: true, ...counts };
   }
 
+  // 표를 작게 하려고 파일을 이름 대신 files 목록의 번호로 적는다
   const numbers = new Map(files.map((file, number) => [file, number]));
 
-  // files 에 없는 이름(이름이 위험해서 뺀 파일)은 번호가 없으므로 버린다
   function listNumbers(names) {
     const known = [...names].filter((name) => numbers.has(name));
     return known.map((name) => numbers.get(name)).sort((left, right) => left - right);

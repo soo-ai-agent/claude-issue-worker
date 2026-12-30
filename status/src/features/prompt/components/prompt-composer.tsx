@@ -1,5 +1,3 @@
-// Claude 에게 보낼 글을 적는 칸. 대시보드에서 프롬프트를 받는 곳은 모두 이 조각을 쓴다.
-// 모델과 노력 고르기, 스킬 보기, / 명령, Ctrl+Enter 로 보내기가 여기에 있다
 import {
   type FocusEvent,
   type FormEvent,
@@ -40,7 +38,6 @@ interface PromptComposerProps {
   isLabelHidden?: boolean;
   value: string;
   onChange: (value: string) => void;
-  // 빈 글이 아니어도 보낼 수 없으면 거짓. 예: Claude 가 답하는 중
   canSend: boolean;
   onSend: (options: PromptOptions) => void;
   submitLabel?: string;
@@ -50,11 +47,9 @@ interface PromptComposerProps {
   maxLength?: number;
   autoFocus?: boolean;
   fieldRef?: RefObject<HTMLTextAreaElement | null>;
-  // 주면 /clear 로 새 대화를 연다
   onClear?: () => void;
-  // 넘친 것을 자르는 상자 안이면 참. 목록이 위로 뜨지 않고 칸 안에 자리를 차지한다
+  // 넘친 것을 자르는 상자 안이면 참. 위로 뜬 목록은 잘려서 보이지 않는다
   isListInline?: boolean;
-  // 보내기 버튼 앞에 둘 버튼
   actions?: ReactNode;
 }
 
@@ -66,7 +61,6 @@ export function PromptComposer(props: PromptComposerProps) {
   const fieldRef = props.fieldRef ?? ownFieldRef;
   const modelRef = useRef<HTMLSelectElement>(null);
   const effortRef = useRef<HTMLSelectElement>(null);
-  // 글을 바꾼 뒤 옮길 커서 자리
   const nextCursorRef = useRef<number | null>(null);
 
   const [cursor, setCursor] = useState(0);
@@ -107,7 +101,7 @@ export function PromptComposer(props: PromptComposerProps) {
     onChange(text);
   }
 
-  // /clear 는 이 칸을 새로 그린다. 명령을 뺀 글이 그 전에 저장되게 바로 그린다
+  // /clear 는 이 칸을 새로 그려서, 명령을 뺀 글을 그 전에 저장해야 한다
   function changeTextNow(text: string, newCursor: number) {
     flushSync(() => changeText(text, newCursor));
   }
@@ -124,7 +118,7 @@ export function PromptComposer(props: PromptComposerProps) {
     }
   }
 
-  // 글을 치지 않고 커서만 옮겼으면 목록이 화살표와 Enter 를 가로채지 않게 닫아 둔다
+  // 커서만 옮겼을 때 목록이 떠 있으면 화살표와 Enter 를 가로챈다
   function moveCursor(newCursor: number) {
     if (newCursor !== cursor) {
       setCursor(newCursor);
@@ -133,13 +127,12 @@ export function PromptComposer(props: PromptComposerProps) {
   }
 
   function callSkill(name: string) {
-    // 줄 맨 앞에 있어야 부른 것으로 센다. 여럿을 눌러도 한 줄에 하나씩 놓인다
+    // 줄 맨 앞에 있어야 부른 것으로 센다
     const start = `/${name}\n`;
     nextCursorRef.current = start.length + value.length;
     changeText(start + value, nextCursorRef.current);
   }
 
-  // 값을 함께 적었으면 바로 고르고, 아니면 고르는 칸으로 옮긴다
   function runCommand(name: CommandName, commandValue: string) {
     if (name === CommandName.CLEAR) {
       props.onClear?.();
@@ -160,7 +153,7 @@ export function PromptComposer(props: PromptComposerProps) {
     const command = readCommand(value);
     const canRun = command !== null && allItems.some((item) => item.command === command.name);
     if (canRun) {
-      // 글이 비면 누른 「보내기」가 꺼지며 초점을 잃는다. 그것을 칸을 떠난 것으로 보지 않게 먼저 옮긴다
+      // 글이 비면 누른 「보내기」가 꺼지며 초점을 잃어 칸을 떠난 것으로 보인다
       fieldRef.current?.focus();
       changeTextNow("", 0);
       runCommand(command.name, command.value);
@@ -175,7 +168,6 @@ export function PromptComposer(props: PromptComposerProps) {
     setIsSkillsOpen(!isSkillsOpen);
   }
 
-  // 칸 밖을 누르거나 옮겨 가면 떠 있는 목록을 닫는다
   function closeWhenLeft(event: FocusEvent<HTMLFormElement>) {
     if (!event.currentTarget.contains(event.relatedTarget)) {
       setIsMenuClosed(true);
@@ -183,7 +175,7 @@ export function PromptComposer(props: PromptComposerProps) {
     }
   }
 
-  // 코드 수정 요청처럼 Escape 로 닫히는 칸과 창(dialog) 안에서도 떠 있는 목록만 닫는다
+  // Escape 로 닫히는 칸이나 창(dialog) 안에서는 떠 있는 목록만 닫는다
   function closeByEscape(event: KeyboardEvent<HTMLFormElement>) {
     const target = event.target as Element;
     const isInInnerDialog = target.closest("dialog") !== event.currentTarget.closest("dialog");

@@ -1,4 +1,3 @@
-// 「설정 › 이슈 자동화」 화면의 탭과, 탭마다 들어가는 설정 칸
 import type { AutomationPart } from "@/config/paths";
 import { FieldKind, type SettingField } from "@/features/settings/types";
 import {
@@ -9,7 +8,6 @@ import {
 } from "@/features/settings/utils/setting-checks";
 
 interface AutomationGroup {
-  // 주소에 적는 이름
   part: AutomationPart;
   tab: string;
   title: string;

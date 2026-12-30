@@ -1,10 +1,8 @@
 import { EngineLabel } from "@/config/engine";
 import type { IssueDetail } from "@/types/shared";
 
-// 커밋을 올릴 수 없는 까닭
 export interface CommitBlock {
   reason: string;
-  // 기다려도 풀리지 않으면 참이다. 이때는 고치지도 못하게 한다
   isLasting: boolean;
 }
 
@@ -98,7 +96,6 @@ function findIssueBlock(
   return null;
 }
 
-// 내가 올린 커밋이 아직 마지막 커밋이고, 리뷰어가 그것을 보지 않았는지.
 // 엔진은 사람이 올린 커밋을 검사하지 않고, PR 의 통과 라벨도 그대로 둔다
 export function isUnchecked(
   committed: string | null,

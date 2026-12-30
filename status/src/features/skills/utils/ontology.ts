@@ -1,4 +1,3 @@
-// 용어집으로 스킬을 분류하고, 작업 저장소의 파일과 의존성을 보고 맞는 스킬을 추천한다
 import {
   findAliasProblems,
   findAppliesToProblems,
@@ -22,14 +21,12 @@ import {
 } from "@/features/skills/types";
 
 interface Ontology {
-  // 스킬 저장소에 용어집이 없으면 null 이다
   vocabulary: Vocabulary | null;
   skills: SkillNode[];
   problems: string[];
   recommendation: Recommendation;
 }
 
-// 까닭 하나에 보여 줄 파일 수
 const EVIDENCE_LIMIT = 3;
 
 export function buildOntologyFromInputs(inputs: OntologyInputs, skills: SharedSkill[]): Ontology {
@@ -74,7 +71,6 @@ export function buildOntology(
   };
 }
 
-// 스킬마다 어느 용어에 맞는지 정한다. 머리말에 적은 용어를 쓰고, 적지 않았으면 같은 이름의 그룹 용어를 쓴다
 function makeSkillNode(
   skill: SharedSkill,
   termById: Map<string, Term>,
@@ -100,7 +96,6 @@ function makeSkillNode(
   };
 }
 
-// 작업 저장소에 맞는 용어를 찾는다. 늘 붙는 용어, 파일이나 의존성에서 찾은 용어, 그 상위 용어 차례다
 function findProjectTerms(
   terms: Term[],
   termById: Map<string, Term>,
@@ -121,7 +116,6 @@ function findProjectTerms(
   return addParentTerms([...always, ...detected], termById);
 }
 
-// 용어의 찾는 규칙이 이 저장소에 맞으면 근거를 돌려준다. 규칙에 적은 종류(files, deps, ext)가 모두 하나씩은 맞아야 하고, 아니면 null 이다
 function findEvidence(rule: DetectRule, signals: ProjectSignals): string[] | null {
   const files = signals.paths.filter((path) => rule.files.includes(getFileName(path)));
   if (rule.files.length > 0 && files.length === 0) {
@@ -144,7 +138,6 @@ export function getFileName(path: string): string {
   return path.slice(path.lastIndexOf("/") + 1);
 }
 
-// 찾은 용어의 상위 용어와 그 위의 용어까지 모두 더한다
 function addParentTerms(matches: TermMatch[], termById: Map<string, Term>): TermMatch[] {
   const allMatches = [...matches];
   const addedIds = new Set(matches.map((match) => match.termId));

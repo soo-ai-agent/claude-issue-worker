@@ -14,7 +14,7 @@ loader = importlib.machinery.SourceFileLoader("watch", str(WATCH))
 watch = importlib.util.module_from_spec(importlib.util.spec_from_loader("watch", loader))
 loader.exec_module(watch)
 
-import ci  # noqa: E402  watch 를 부른 뒤에야 shared/ 의 github 을 찾을 수 있음
+import ci  # noqa: E402
 import gate  # noqa: E402
 import github  # noqa: E402
 import merge  # noqa: E402

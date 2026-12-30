@@ -52,14 +52,11 @@ jobs:
           git config user.name "Claude"
           git config user.email "claude@anthropic.com"
       - name: Eval
-        # 사례가 있는 스킬마다 돌리고, 하나라도 떨어졌으면 실패해요
         run: |
           set -o pipefail
           date -u +%FT%TZ > /tmp/role-started
           {
             failed=0
-            # 로컬 .claude/evals/<스킬> 과 공유 스킬 저장소의 evals/<스킬> (이 프로젝트가 이은 스킬만)
-            # 목록을 못 만들면(공유 스킬 저장소를 못 받음 등) 조용히 넘어가지 않고 실패해요
             skills=$(/tmp/engine/eval/eval --list) || exit 1
             if [ -z "$skills" ]; then
               echo "::notice::평가 사례가 없어요(.claude/evals/<스킬> 이나 공유 스킬 저장소의 evals/<스킬>). 채점할 스킬이 없어 끝내요."
@@ -80,7 +77,6 @@ jobs:
           retention-days: 30
       - name: 로그 남기기
         if: always()
-        # 저장이 멈추거나 실패해도 잡의 결과를 바꾸지 않아요
         timeout-minutes: 2
         continue-on-error: true
         env:

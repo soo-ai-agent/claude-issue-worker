@@ -9,7 +9,6 @@ export interface ImageSize {
 
 interface LoadedCapture {
   blob: Blob;
-  // 그림으로 열리지 않는 파일이면 null
   size: ImageSize | null;
 }
 
@@ -22,8 +21,7 @@ export function captureOptions(pr: number, uploadedAt: string, name: string) {
   });
 }
 
-// GitHub 이 주는 형식(application/vnd.github.raw)으로는 새 탭에서 열리지 않고 내려받아져서,
-// 파일 이름을 보고 형식을 다시 정한다
+// GitHub 이 주는 형식(application/vnd.github.raw)이면 새 탭에서 열리지 않고 내려받아진다
 const FILE_TYPES: Record<string, string> = {
   png: "image/png",
   jpg: "image/jpeg",

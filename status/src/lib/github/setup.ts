@@ -1,4 +1,3 @@
-// 설정 화면이 쓰는 것. 설치 확인, 스킬과 에이전트 목록, MCP 서버, 설정 묶음 주고받기
 import { queryOptions } from "@tanstack/react-query";
 
 import { getOrNull } from "@/lib/api-error";
@@ -23,7 +22,7 @@ export interface InstallCheck {
   workflows: Workflow[];
   hasSettings: boolean;
   hasLabel: boolean;
-  // 비밀값 목록을 볼 권한이 없으면 null
+  // Secrets 를 볼 권한이 없으면 GitHub 이 있는지 알려 주지 않아 null 이다
   hasSecret: boolean | null;
 }
 
@@ -78,10 +77,9 @@ export interface Skill {
 }
 
 const DESCRIPTION_KEY = "description:";
-// 값을 다음 줄부터 적는다는 표시. 예: description: >-
+// 예: description: >-
 const BLOCK_MARK = /^[>|][+-]?$/;
 
-// SKILL.md 맨 앞의 --- 사이에 적은 description 값
 export function getSkillDescription(text: string): string {
   if (!text.startsWith("---")) {
     return "";
@@ -95,11 +93,10 @@ export function getSkillDescription(text: string): string {
   if (value === "" || BLOCK_MARK.test(value)) {
     return joinIndentedLines(lines.slice(keyIndex + 1));
   }
-  // 앞뒤 따옴표를 뗀다
+  // 예: "커밋 규칙" -> 커밋 규칙
   return value.replace(/^["']|["']$/g, "");
 }
 
-// 들여 쓴 줄이 끝날 때까지 이어 붙인다
 function joinIndentedLines(lines: string[]): string {
   const indentedLines: string[] = [];
   for (const line of lines) {
@@ -111,12 +108,11 @@ function joinIndentedLines(lines: string[]): string {
   return indentedLines.join(" ");
 }
 
-// 설정에 빈칸으로 나눠 적은 폴더마다 스킬 폴더가 하나씩 더 있다. 예: "./apps/web/ packages"
 function getSkillRoots(addDirs: string): string[] {
   const roots = [".claude/skills"];
   for (const dir of addDirs.split(/\s+/)) {
     if (dir !== "") {
-      // 앞의 ./ 와 뒤의 / 를 뗀다. 예: "./apps/web/" -> "apps/web"
+      // 예: ./apps/web/ -> apps/web
       const cleanDir = dir.replace(/^\.\/|\/+$/g, "");
       roots.push(`${cleanDir}/.claude/skills`);
     }
@@ -128,7 +124,6 @@ async function fetchSkillFolders(addDirs: string): Promise<ContentEntry[]> {
   const lists = await Promise.all(getSkillRoots(addDirs).map((root) => fetchFolder(root, null)));
   const folders: ContentEntry[] = [];
   for (const entry of lists.flat()) {
-    // 이름이 같은 스킬이 여럿이면 먼저 찾은 것만 남긴다
     const isFound = folders.some((folder) => folder.name === entry.name);
     if (entry.type === "dir" && !isFound) {
       folders.push(entry);
@@ -166,7 +161,6 @@ async function fetchMcpServers(): Promise<McpServers> {
 
 export async function saveMcpServers(servers: McpServers) {
   const file = await fetchTextFile(MCP_PATH, null);
-  // 서버 말고 파일에 적힌 다른 값은 그대로 둔다
   const saved = file === null ? {} : JSON.parse(file.text);
   await saveTextFile({
     path: MCP_PATH,
@@ -179,7 +173,6 @@ export async function saveMcpServers(servers: McpServers) {
 
 export interface Bundle {
   repository: string;
-  // 파일 경로 -> 내용. 저장소에 없는 파일은 null
   files: Record<string, string | null>;
 }
 
@@ -192,7 +185,6 @@ export async function exportBundle(): Promise<Bundle> {
   return { repository: REPOSITORY, files };
 }
 
-// 내용이 달라 새로 쓴 파일의 경로를 돌려준다
 export async function importBundle(bundle: Bundle): Promise<string[]> {
   const written: string[] = [];
   for (const path of BUNDLE_PATHS) {

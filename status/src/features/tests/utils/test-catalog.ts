@@ -1,4 +1,3 @@
-// 저장소의 테스트 파일을 골라 테스트 목록을 만들고, 테스터가 보고에 적은 「하는 일」을 붙인다
 import {
   getTestKind,
   isPythonFile,
@@ -20,13 +19,10 @@ const TEST_FILE_NAME = /(?:\.(?:test|spec)\.[cm]?[jt]sx?|(?:^|\/)test_[^/]*\.py|
 const SCREEN_CONFIG = /(?:^|\/)playwright\.config\.[cm]?[jt]s$/;
 
 interface PickedPaths {
-  // 테스트 경로에 맞는 파일의 수
   count: number;
-  // 그 가운데 읽을 파일
   paths: string[];
 }
 
-// 테스트 경로에 맞는 코드 파일을 고른다. 많으면 이름이 테스트 파일 꼴인 것부터 상한까지 고른다
 export function pickCatalogPaths(
   paths: string[],
   testPaths: string,
@@ -39,7 +35,6 @@ export function pickCatalogPaths(
   return { count: matched.length, paths: [...testNamed, ...others].slice(0, limit) };
 }
 
-// 보고를 읽을 PR 을 고른다. 최근 것부터 겹치지 않게 상한까지
 export function getRecentPrs(
   rows: { pr: number | null }[],
   limit: number = CATALOG_REPORT_LIMIT,
@@ -57,13 +52,11 @@ export function hasScreenConfig(paths: string[]): boolean {
   return paths.some((path) => SCREEN_CONFIG.test(path));
 }
 
-// 보고에 적힌 테스트 하나와 그 보고가 달린 PR
 export interface ReportStep extends TestStep {
   pr: number;
 }
 
 export interface CatalogTest extends ParsedTest {
-  // 보고에 적힌 「하는 일」과 그 보고가 달린 PR. 적힌 것이 없으면 비어 있다
   steps: string[];
   pr: number | null;
 }
@@ -77,11 +70,9 @@ export interface CatalogFile {
 
 export interface Catalog {
   files: CatalogFile[];
-  // 어느 테스트의 설명인지 찾지 못한 것
   unmatched: ReportStep[];
 }
 
-// texts 는 [파일 경로, 파일의 글] 이다
 export function makeCatalog(
   texts: [string, string][],
   steps: ReportStep[],
@@ -99,7 +90,7 @@ export function makeCatalog(
 }
 
 const NAME_JOINERS = [" › ", " > ", " "];
-// 테스터가 이름 뒤에 붙이는 결과. 맞는 글의 보기: " (통과)"
+// 맞는 글의 보기: " (통과)"
 const RESULT_NOTE = /\s*\((?:실행 못 함|통과|실패)\)$/;
 const SPACES = /\s+/g;
 
@@ -107,7 +98,6 @@ function removeExtraSpaces(text: string): string {
   return text.trim().replace(SPACES, " ");
 }
 
-// 테스터가 보고에 이 테스트를 적을 때 쓸 만한 이름. 예: 합계를 더한다, 장바구니 › 합계를 더한다
 function getPossibleNames(test: ParsedTest): string[] {
   const names = new Set([removeExtraSpaces(test.name)]);
   for (const joiner of NAME_JOINERS) {
@@ -148,7 +138,6 @@ function addSteps(test: ParsedTest, steps: ReportStep[], uniqueNames: Set<string
   return { ...test, steps: splitSteps(found), pr: found.pr };
 }
 
-// 이름이 같은 설명이 여럿이면 앞의 것(최근 PR)만 남긴다
 function getUnmatchedSteps(steps: ReportStep[], uniqueNames: Set<string>): ReportStep[] {
   const unmatched = new Map<string, ReportStep>();
   for (const step of steps) {
@@ -160,7 +149,6 @@ function getUnmatchedSteps(steps: ReportStep[], uniqueNames: Set<string>): Repor
   return [...unmatched.values()];
 }
 
-// 「화면을 연다 → 합계를 본다」를 단계마다 나눈다
 export function splitSteps(step: TestStep): string[] {
   const parts = step.steps.split("→").map((part) => part.trim());
   return parts.filter((part) => part !== "");

@@ -1,4 +1,3 @@
-// 이슈 하나와 거기 딸린 PR, 코멘트, 커밋을 읽고, 이슈를 만들고 고친다
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
 import { fetchRoleRuns } from "@/lib/github/board";
@@ -48,7 +47,6 @@ function fetchComment(id: number): Promise<Comment> {
 
 async function fetchJobUrl(runId: number): Promise<string> {
   const list = await api.get<{ jobs: { html_url: string }[] }>(`/actions/runs/${runId}/jobs`);
-  // 잡이 아직 없으면 실행 주소를 대신 준다
   return list.jobs[0]?.html_url ?? getRunUrl(runId);
 }
 
@@ -58,7 +56,6 @@ export async function fetchComments(number: number): Promise<Comment[]> {
   while (true) {
     const part = await api.get<Comment[]>(`/issues/${number}/comments?per_page=100&page=${page}`);
     comments.push(...part);
-    // 한 쪽에 100개씩 오므로, 다 차지 않은 쪽이 마지막이다
     if (part.length < 100) {
       return comments;
     }

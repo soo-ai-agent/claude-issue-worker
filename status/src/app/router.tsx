@@ -1,4 +1,3 @@
-// 주소마다 어느 화면을 보일지 정한다. 화면 파일은 그 주소를 처음 열 때 받는다
 import {
   createHashRouter,
   type LoaderFunctionArgs,
@@ -45,12 +44,10 @@ function requireFlowStage({ params }: LoaderFunctionArgs): null {
   return null;
 }
 
-// 들어오면 바로 다른 주소로 보낸다
 function moveTo(path: string): () => Response {
   return () => redirect(path);
 }
 
-// 주소 뒤의 ? 부분을 그대로 달아 보낸다
 function moveWithQuery(path: string): (args: LoaderFunctionArgs) => Response {
   return ({ request }) => {
     const query = new URL(request.url).search;
@@ -58,7 +55,6 @@ function moveWithQuery(path: string): (args: LoaderFunctionArgs) => Response {
   };
 }
 
-// 이슈 하나를 여는 화면. 탭마다 주소가 있다
 const oneIssueRoutes: RouteObject = {
   path: ":issueNumber",
   loader: requireIssueNumber,
@@ -410,7 +406,6 @@ const settingsRoutes: RouteObject = {
   ],
 };
 
-// 예전 주소로 들어온 사람을 새 주소로 보낸다
 const oldAddressRoutes: RouteObject[] = [
   { path: "board", loader: moveTo(ISSUES_PATH) },
   { path: "board/flow", loader: moveTo(ISSUES_FLOW_PATH) },

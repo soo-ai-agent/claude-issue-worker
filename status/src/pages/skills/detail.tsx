@@ -1,4 +1,3 @@
-// 스킬 하나를 보는 화면. SKILL.md 와 PURPOSE.md 를 보이고, 쓰기 권한이 있으면 고치거나 지울 수 있다
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -92,7 +91,6 @@ export function SkillDetailRoute() {
   );
 }
 
-// 바로 지우지 않고, 스킬 폴더의 파일을 지우는 PR 을 올린다
 function DeleteButton({ repo, skill }: { repo: string; skill: SharedSkill }) {
   const { values } = useSkillsConnection();
   const saving = useChangeSharedSkill();
@@ -145,7 +143,6 @@ interface SkillFileProps {
   readRef: string;
   folder: string;
   fileName: string;
-  // 고칠 권한이 없으면 undefined 다
   editPath: string | undefined;
 }
 

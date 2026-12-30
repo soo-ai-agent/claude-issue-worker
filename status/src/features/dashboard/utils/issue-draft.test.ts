@@ -67,7 +67,6 @@ describe("makeIssueList", () => {
       card(17, { progress: Progress.WAITING, stage: Stage.QUEUE }),
       ...closedCards,
     ];
-    // 코멘트에서 읽은 까닭이 있는 이슈는 그 문장을 쓴다
     const guide = {
       cause: PersonCause.TEST_ROUNDS,
       whatHappened: "테스트가 3번 통과하지 못해 멈췄어요.",

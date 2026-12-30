@@ -1,4 +1,3 @@
-// 그래프와 점의 자리를 합쳐 그림에 그릴 선과 점으로 바꾸고, 같은 내용을 표의 줄로도 만든다
 import {
   EdgeKind,
   NodeKind,
@@ -14,7 +13,6 @@ import {
 import type { SkillNode, Term, Vocabulary } from "@/features/skills/types";
 import type { Point } from "@/types/shared";
 
-// 화살표 끝과 용어 점 사이의 틈
 const ARROW_GAP = 1;
 
 interface OntologyLine {
@@ -61,14 +59,12 @@ export function makeOntologyDrawing(
   return { lines, dots, width: layout.width, height: layout.height };
 }
 
-// 상위 용어로 가는 선은 끝에 화살표가 있어서, 점에 가리지 않게 점의 테두리에서 멈춘다
 function getLineEnd(edge: OntologyGraphEdge, start: Point, target: OntologyDot): Point {
   const end = target.point;
   if (edge.kind !== EdgeKind.IS_A) {
     return end;
   }
   const cutLength = target.radius + ARROW_GAP;
-  // 두 점이 겹치면 길이가 0 이라 나눌 수 없으므로 1 로 본다
   const length = Math.hypot(end.x - start.x, end.y - start.y) || 1;
   return {
     x: end.x - ((end.x - start.x) / length) * cutLength,

@@ -16,7 +16,6 @@ function comment(body: string, createdAt: string = "2026-01-01T00:00:00Z"): Comm
   return { body, created_at: createdAt, author_association: "OWNER" } as Comment;
 }
 
-// 모두 이슈에 달린 코멘트로 넘긴다
 function onIssue(comments: Comment[]): PersonComments {
   return { comments, pullRequestComments: [] };
 }
@@ -291,7 +290,6 @@ test("PR 없이 멈춘 이슈는 질문, 실패, 바꾼 것 없음을 마지막 
   const question = comment(
     "❓ 착수 전에 확인할게요. 무엇을 만들면 끝인지(완료 기준)가 없어 착수하지 않았어요.",
   );
-  // 질문 코멘트는 늘 같은 글이라 까닭으로 보여 주지 않는다
   expect(findGuideWithReason(NOT_STARTED, onIssue([question]))).toMatchObject({
     guide: {
       cause: PersonCause.QUESTION,
@@ -336,7 +334,6 @@ test("병합 대기에는 이유 코멘트가 없고, 한도 대기는 다시 �
 test("멈춘 뒤 이슈에 사람이 답을 남겼으면 할 일 없이 기다린다고 알린다", () => {
   const stop = comment("⚠️ 테스트가 3번 통과하지 못해 멈췄어요.", "2026-01-01T02:00:00Z");
   const reply = comment("2번 할 일은 빼 주세요", "2026-01-01T03:00:00Z");
-  // 다시 하다 멈추면 멈춤 코멘트는 PR 에, 사람의 답은 이슈에 달린다
   const replied = findGuideWithReason(HALTED, { comments: [reply], pullRequestComments: [stop] });
   expect(replied).toEqual({
     guide: {

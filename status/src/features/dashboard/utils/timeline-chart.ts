@@ -11,7 +11,6 @@ const HOUR_MS = 3600000;
 const DAY_MS = 24 * HOUR_MS;
 const HOUR_UNIT_MAX_SPAN_MS = 2 * DAY_MS;
 
-// 표의 가로축. startTime 이 왼쪽 끝이고, 칸 하나가 unitLength 만큼의 시간이다
 export interface TimeAxis {
   startTime: number;
   unitLength: number;
@@ -26,7 +25,6 @@ export function makeTimeAxis(firstTime: number, now: number, unit: TimeUnit): Ti
   return { startTime, unitLength, columnCount };
 }
 
-// 시각이 가로축의 어디쯤인가. 왼쪽 끝이 0, 오른쪽 끝이 1 이다
 export function getAxisRatio(axis: TimeAxis, time: number): number {
   return (time - axis.startTime) / (axis.columnCount * axis.unitLength);
 }
@@ -60,7 +58,6 @@ export function makeColumnText(time: number, unit: TimeUnit): string {
   return getClockText(date.toISOString());
 }
 
-// 기록에 적힌 "#5" 가 이슈 번호일 수도, 그 이슈의 PR 번호일 수도 있다
 function findCardByNumber(cards: IssueCard[], numberText: string): IssueCard | null {
   for (const card of cards) {
     const isIssue = `#${card.issue.number}` === numberText;
@@ -72,7 +69,6 @@ function findCardByNumber(cards: IssueCard[], numberText: string): IssueCard | n
   return null;
 }
 
-// 기록을 이슈마다 한 줄로 모은다. 번호가 없는 기록은 「엔진」 줄에 모은다
 export function makeTimelineLanes(events: TimelineEvent[], cards: IssueCard[]): TimelineLane[] {
   const oldestFirst = events.toSorted((left, right) => left.time.localeCompare(right.time));
   const lanes = new Map<string, TimelineLane>();
@@ -90,14 +86,12 @@ export function makeTimelineLanes(events: TimelineEvent[], cards: IssueCard[]): 
   return [...lanes.values()];
 }
 
-// 카드가 있는 줄은 이슈의 줄이다. 카드가 없는 번호는 병합됐거나 닫힌 PR 일 수 있어,
-// PR 의 기록이 하나라도 있으면 「PR #10」으로 적는다
+// 카드가 없는 번호는 병합됐거나 닫힌 PR 일 수 있다
 export function getLaneName(lane: TimelineLane): string {
   const isPullRequest = lane.card === null && lane.events.some((event) => event.isPullRequest);
   return isPullRequest ? `PR ${lane.key}` : lane.key;
 }
 
-// 점이 겹치지 않게, 묶음의 첫 기록에서 minGapMs 안에 있는 기록을 한 묶음으로 만든다
 export function groupNearEvents(events: TimelineEvent[], minGapMs: number): TimelineEvent[][] {
   const groups: TimelineEvent[][] = [];
   let groupStart = Number.NEGATIVE_INFINITY;

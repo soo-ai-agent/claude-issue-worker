@@ -1,4 +1,3 @@
-// 스킬 저장소에서 스킬 목록, 스킬 글, 바뀐 파일, 열린 PR 을 읽는다
 import { queryOptions } from "@tanstack/react-query";
 
 import { getOrNull, InputError } from "@/lib/api-error";
@@ -83,7 +82,6 @@ export function makeRepositoryUrl(repo: string): string {
   return `${GITHUB_API}/repos/${repo}`;
 }
 
-// 저장소가 없거나 볼 수 없으면 null 이다
 async function fetchSkillsRepository(repo: string): Promise<SkillsRepository | null> {
   const url = makeRepositoryUrl(repo);
   const repository = await getOrNull(api.get<Repository>(url), [404]);
@@ -93,7 +91,7 @@ async function fetchSkillsRepository(repo: string): Promise<SkillsRepository | n
   return { repository, headSha: await fetchHeadSha(url, repository.default_branch) };
 }
 
-// 브랜치의 마지막 커밋 번호. 커밋이 하나도 없는 빈 저장소면 빈 글자다
+// 커밋이 하나도 없는 빈 저장소면 GitHub 이 404 로 답한다
 export async function fetchHeadSha(url: string, branch: string): Promise<string> {
   const branchPath = branch.split("/").map(encodeURIComponent).join("/");
   const found = await getOrNull(
@@ -103,7 +101,7 @@ export async function fetchHeadSha(url: string, branch: string): Promise<string>
   return found === null ? "" : found.commit.sha;
 }
 
-// 저장소의 모든 파일. 빈 저장소는 GitHub 이 404 나 409 로 답하므로 빈 목록으로 본다
+// 빈 저장소면 GitHub 이 404 나 409 로 답한다
 export async function fetchTreeFiles(url: string, ref: string): Promise<TreeFile[]> {
   const tree = await getOrNull(
     api.get<{ tree: TreeFile[] }>(`${url}/git/trees/${encodeURIComponent(ref)}?recursive=1`),
@@ -132,7 +130,6 @@ async function fetchSharedSkills(repo: string, ref: string): Promise<SharedSkill
   });
 }
 
-// 모든 스킬의 SKILL.md 를 요청 하나로 읽는다. 스킬마다 e0, e1, … 이라는 이름으로 묻고 같은 이름으로 답을 받는다
 async function fetchSkillTexts(
   repo: string,
   ref: string,

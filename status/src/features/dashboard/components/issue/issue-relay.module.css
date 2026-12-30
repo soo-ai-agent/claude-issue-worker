@@ -10,7 +10,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 역할 카드를 왼쪽에서 오른쪽으로 잇는다. 넘치면 다음 줄로 내린다 (옆으로 밀면 뒤 카드가 가려진다) */
 .relay {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -31,7 +30,6 @@
   word-break: keep-all;
 }
 
-/* 카드 사이의 넘겨줌 화살표 */
 .card + .card::before {
   content: "→" / "";
   position: absolute;

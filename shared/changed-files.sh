@@ -1,5 +1,3 @@
-# 커밋이 고친 파일을 테스트 파일, 설정 파일, 그 밖의 파일로 가른다. 역할마다 고치면 안 되는 파일이 다르다
-
 changed_test_files() {
   local start_commit="$1" file
   git diff --name-only "$start_commit" HEAD | while IFS= read -r file; do
@@ -24,7 +22,7 @@ changed_settings_files() {
   git diff --name-only "$start_commit" HEAD -- $(settings_file_paths)
 }
 
-# 설정의 CLAUDE_TEST_PATHS 는 빈칸으로 나눈 파일 꼴이다. 예: tests/* *.test.js
+# CLAUDE_TEST_PATHS 의 예: tests/* *.test.js
 is_test_file() {
   local file="$1" test_path
   local -a test_paths

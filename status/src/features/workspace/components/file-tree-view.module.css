@@ -12,11 +12,9 @@
 .file {
   display: flex;
   align-items: center;
-  /* 공용 버튼은 글을 가운데 두므로 나무에서는 왼쪽으로 붙인다 */
   justify-content: flex-start;
   gap: var(--space-1);
   width: 100%;
-  /* 공용 버튼의 고정 높이와 한 줄 글을 풀어 긴 이름이 줄을 바꿔 다 보이게 한다 */
   height: auto;
   min-height: 32px;
   padding: 4px 8px;
@@ -41,7 +39,6 @@
   display: none;
 }
 
-/* 펼침 표시: 닫히면 ▸, 열리면 아래로 돌린다 */
 .folder::before {
   content: "▸";
   flex: none;
@@ -54,7 +51,6 @@ details[open] > .folder::before {
   transform: rotate(90deg);
 }
 
-/* 파일 이름이 폴더 이름과 같은 자리에서 시작하게 한다 */
 .file {
   padding-left: 24px;
   font-weight: 400;
@@ -73,7 +69,9 @@ details[open] > .folder::before {
 }
 
 .file[aria-current]:focus-visible {
-  box-shadow: inset 3px 0 0 var(--brand), var(--shadow-focus);
+  box-shadow:
+    inset 3px 0 0 var(--brand),
+    var(--shadow-focus);
 }
 
 .folder:focus-visible {
@@ -95,7 +93,6 @@ details[open] > .folder::before {
   }
 }
 
-/* 이 이슈에서 바뀐 파일. 이름 뒤에 작은 딱지로 알린다 */
 .mark {
   flex: none;
   margin-left: auto;
@@ -108,7 +105,6 @@ details[open] > .folder::before {
   line-height: 18px;
 }
 
-/* 아직 올리지 않은 내 수정이 있는 파일. 글자와 다른 색으로 「바뀜」과 가른다 */
 .mark[data-kind="edited"] {
   background: var(--warn-soft);
   color: var(--warn);

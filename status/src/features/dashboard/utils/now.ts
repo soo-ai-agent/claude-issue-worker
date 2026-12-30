@@ -20,14 +20,12 @@ export interface NowLine {
   issueNumber: number | null;
 }
 
-// 줄 앞의 배지와 급한 차례. order 가 작을수록 급하다
 interface NowBadge {
   order: number;
   tone: StatusTone;
   label: string;
 }
 
-// 사람이 할 일을 도는 일보다 먼저 알린다. 홈의 한 줄 현황과 같은 차례다
 const BADGE_BY_PROGRESS: Record<Progress, NowBadge> = {
   [Progress.NEEDS_PERSON]: { order: 0, tone: StatusTone.FAILED, label: "사람 확인" },
   [Progress.RUNNING]: { order: 2, tone: StatusTone.RUNNING, label: "도는 중" },
@@ -35,11 +33,9 @@ const BADGE_BY_PROGRESS: Record<Progress, NowBadge> = {
   [Progress.WAITING]: { order: 4, tone: StatusTone.WAITING, label: "기다림" },
 };
 
-// 병합 대기는 진행으로는 「기다림」이지만 사람이 병합해야 끝나므로 사람 확인 바로 다음에 둔다
 const MERGE_BADGE: NowBadge = { order: 1, tone: StatusTone.WAITING, label: "병합 대기" };
 
 function getNowBadge(card: IssueCard, personGuides: Map<number, PersonGuideWithReason>): NowBadge {
-  // 답을 남긴 이슈는 라벨로는 멈춤이지만 사람이 할 일이 없다. 「내가 할 일」에서도 뺀다
   const cause = personGuides.get(card.issue.number)?.guide.cause;
   if (cause === PersonCause.REPLIED) {
     return BADGE_BY_PROGRESS[Progress.WAITING];
@@ -60,7 +56,6 @@ export function makeAgoText(minutes: number): string {
   return `${Math.floor(minutes / DAY_MINUTES)}일 전`;
 }
 
-// 가장 나중에 끝난 역할 실행을 말로 적는다. 예: ["리뷰어", "PR #4", "성공", "5분 전"]
 function findLastRunTexts(runs: WorkflowRun[]): string[] | null {
   const finishedRuns = runs.filter(
     (run) => findRunRole(run) !== null && run.status === "completed",
@@ -82,7 +77,6 @@ function findLastRunTexts(runs: WorkflowRun[]): string[] | null {
   return texts.filter((text) => text !== null);
 }
 
-// 열린 이슈 가운데 가장 급한 하나를 한 줄로 적는다. 열린 이슈가 없으면 「쉬는 중」 한 줄이다
 export function makeNowLine(
   openCards: IssueCard[],
   runs: WorkflowRun[],
@@ -104,7 +98,6 @@ export function makeNowLine(
   const card = urgentFirst[0];
   const { number, title } = card.issue;
   const badge = getNowBadge(card, personGuides);
-  // 사람이 봐야 하는 이슈는 코멘트에서 읽은 까닭을 보여 준다
   const guide = personGuides.get(number)?.guide;
   const sentence = guide?.whatHappened ?? makeStageSentence(card.state);
   return {

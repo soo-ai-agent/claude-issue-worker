@@ -1,4 +1,3 @@
-// 스킬을 만들거나 고치거나 지우는 PR 을 연다. 기본 브랜치에는 바로 쓰지 않는다
 import { InputError } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
 import { fetchTextFile, getContentsPath, saveTextFile } from "@/lib/github/contents";
@@ -28,7 +27,6 @@ const ACTION_LABELS: Record<SkillAction, string> = {
   [SkillAction.DELETE]: "지우기",
 };
 
-// 연 PR 의 주소를 돌려준다
 export async function saveSkillChange(change: SkillChange): Promise<string> {
   checkSkillName(change);
   const url = makeRepositoryUrl(change.repo);
@@ -74,7 +72,6 @@ export async function saveSkillChange(change: SkillChange): Promise<string> {
   return pull.html_url;
 }
 
-// 새로 짓는 이름은 엄하게 보고, 이미 있는 스킬은 엔진이 싣는 이름이면 받는다
 function checkSkillName({ action, group, name }: SkillChange) {
   const isGoodNewName = isGroupName(group) && isSkillName(name);
   const isGoodOldName = isSkillPathPart(group) && isLoadedSkillName(name);

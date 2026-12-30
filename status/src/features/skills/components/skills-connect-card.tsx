@@ -1,4 +1,3 @@
-// 「저장소」 화면의 연결 카드. 스킬 저장소와 버전, 그룹을 골라 설정 파일에 저장한다
 import { type UseMutationResult, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { type ReactNode, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -17,7 +16,6 @@ import skillStyles from "./shared-skills.module.css";
 import pickerStyles from "./source-picker.module.css";
 import type { SharedSkillEntry, SkillsRepository } from "@/features/skills/types";
 
-// 역할마다 늘 읽을 스킬을 고르는 화면
 const ROLE_SKILLS_PATH = `${SETTINGS_PATH}/skills`;
 
 interface SkillsConnectCardProps {
@@ -31,7 +29,6 @@ export function SkillsConnectCard({ values, save }: SkillsConnectCardProps) {
     ref: values.CLAUDE_SKILLS_REF ?? "",
     groups: splitNames(values.CLAUDE_SKILLS_GROUPS),
   };
-  // 저장하기 전에 고르고 있는 값. 저장소가 빈 글자면 연결하지 않은 것이다
   const [repo, setRepo] = useState(saved.repo);
   const [gitRef, setGitRef] = useState(saved.ref);
   const [groups, setGroups] = useState(saved.groups);
@@ -41,7 +38,6 @@ export function SkillsConnectCard({ values, save }: SkillsConnectCardProps) {
 
   const repositoryQuery = useQuery(skillsRepositoryOptions(repo));
   const found = repositoryQuery.data;
-  // 볼 수 없거나 빈 저장소면 이름을 비워 스킬을 묻지 않는다
   const readableRepo = found && found.headSha !== "" ? repo : "";
   const defaultBranch = found?.repository.default_branch ?? "";
   const readRef = gitRef === "" ? defaultBranch : gitRef;
@@ -56,7 +52,6 @@ export function SkillsConnectCard({ values, save }: SkillsConnectCardProps) {
     findButtonRef.current?.focus();
   }
 
-  // 저장된 저장소를 다시 고르면 저장된 버전과 그룹도 되살린다
   function pickRepo(picked: string) {
     if (picked !== repo) {
       const isSavedRepo = picked === saved.repo;
@@ -168,13 +163,11 @@ interface CheckMessage {
   isWarning: boolean;
 }
 
-// 고른 저장소를 읽을 수 있는지, 그 안에 스킬이 있는지 알리는 글
 function makeCheckMessage(
   repo: string,
   repositoryQuery: UseQueryResult<SkillsRepository | null, Error>,
   entriesQuery: UseQueryResult<SharedSkillEntry[], Error>,
 ): CheckMessage {
-  // 읽다가 난 오류는 SkillsRepositoryCheck 가 알린다
   if (repo === "" || repositoryQuery.isLoadingError) {
     return { text: null, isWarning: false };
   }

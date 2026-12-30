@@ -1,5 +1,3 @@
-// 이슈 본문, 계획 코멘트, 커밋 메시지에서 완료 기준과 할 일을 읽는다
-
 // 예: "## 완료 기준"
 const HEADING_LINE = /^\s*#{1,6}\s/;
 const HEADING_MARK = /^\s*#{1,6}\s*/;
@@ -18,7 +16,6 @@ export function readPlanTasks(planBody: string): string[] {
   return readItems(getSectionLines(planBody, "할 일"), NUMBERED_ITEM);
 }
 
-// title 이 제목인 절의 줄만 모은다. 다음 제목이 나오면 끝난다
 function getSectionLines(text: string, title: string): string[] {
   const lines: string[] = [];
   let isInSection = false;
@@ -43,12 +40,10 @@ function readItems(lines: string[], itemPattern: RegExp): string[] {
   return items;
 }
 
-// 첫 줄인 제목을 뺀 나머지
 export function getCommitBody(message: string): string {
   return message.split("\n").slice(1).join("\n");
 }
 
-// 커밋이 몇 번 할 일인지. 적혀 있지 않으면 0
 export function readTaskNumber(message: string): number {
   const match = TASK_LINE.exec(getCommitBody(message));
   return match === null ? 0 : Number(match[1]);

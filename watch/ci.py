@@ -18,7 +18,7 @@ LOG_LINE_MAX_LENGTH = 300
 def watch_ci(number: int, settings: dict[str, str], now: datetime):
     pr = github_api(f"pulls/{number}")
     sha = pr["head"]["sha"]
-    # GitHub 의 CI 결과는 두 군데에 있다. Actions 는 검사(checks)에, 바깥 CI 는 커밋 상태(statuses)에도 남긴다
+    # Actions 는 검사(checks)에, 바깥 CI 는 커밋 상태(statuses)에도 결과를 남긴다
     checks = read_ci_checks(sha)
     statuses = github_api(f"commits/{sha}/status")["statuses"]
     result, failed = ci_result(checks, statuses)

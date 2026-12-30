@@ -1,4 +1,3 @@
-/* 대화와 초안을 나란히. 두 칸 모두 화면 높이에 맞추고 안에서만 스크롤한다 */
 .layout {
   --panel-height: max(520px, calc(100vh - 210px));
   display: grid;
@@ -52,7 +51,6 @@
   line-height: 18px;
 }
 
-/* 대화 */
 .scroll {
   flex: 1;
   min-height: 0;
@@ -207,12 +205,11 @@
   box-shadow: var(--shadow-md);
 }
 
-/* 빈 대화 */
 .empty {
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* 이어 할 대화가 길어 넘치면 위가 잘리지 않게 한다 */
+  /* safe 가 없으면 넘칠 때 위가 잘려 스크롤로도 닿지 않는다 */
   justify-content: safe center;
   gap: 6px;
   height: 100%;
@@ -224,7 +221,6 @@
 
 .empty p {
   margin: 0;
-  /* 가운데 맞춘 글이 꺾일 때 마지막 줄에 한두 낱말만 남지 않게 한다 */
   text-wrap: balance;
 }
 
@@ -235,14 +231,12 @@
 }
 
 .recommend {
-  /* 이어 할 대화가 길어 넘쳐도 칩이 눌리지 않게 한다 */
   flex-shrink: 0;
   margin-top: 12px;
   border-radius: 999px;
   font-size: 13px;
 }
 
-/* 이어 할 대화. 빈 화면 아래에 목록으로 둔다 */
 .past {
   width: min(100%, 460px);
   margin-top: 24px;
@@ -314,7 +308,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 입력 */
 .composer {
   display: flex;
   flex-direction: column;
@@ -324,7 +317,6 @@
   background: var(--surface);
 }
 
-/* 초안 */
 .draft {
   display: flex;
   flex: 1;
@@ -347,12 +339,10 @@
   gap: var(--space-2, 8px);
 }
 
-/* 본문이 비었을 때만 보이는 단추. 보기 방식 단추 바로 왼쪽에 붙인다 */
 .template {
   margin-left: auto;
 }
 
-/* 미리 보기와 직접 고치기를 고르는 두 칸 단추. 초안 대화 탭의 보기 고르기와 같은 모양 */
 .modes {
   display: flex;
   gap: 4px;
@@ -378,7 +368,6 @@
   font-weight: 600;
 }
 
-/* 그려 본 본문. 편집기와 같은 자리를 차지하고 안에서만 스크롤한다 */
 .preview {
   box-sizing: border-box;
   padding: 12px 16px;
@@ -389,7 +378,6 @@
   overscroll-behavior: contain;
 }
 
-/* 편집기가 남은 높이를 다 쓰게 한다 */
 .bodyField > :last-child {
   flex: 1;
   min-height: 240px;
@@ -412,7 +400,7 @@
     min-height: 360px;
   }
 
-  /* 칸 높이가 정해지지 않으면 편집기의 100% 가 풀려 도구 줄만 남는다. 편집기일 때는 늘어나지 않게 하고 높이를 못 박는다 */
+  /* 칸 높이가 정해지지 않으면 편집기의 100% 가 풀려 도구 줄만 남는다 */
   .bodyField > :last-child:not(.preview) {
     flex: none;
     height: 360px;

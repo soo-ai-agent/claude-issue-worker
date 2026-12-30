@@ -1,4 +1,3 @@
-// 마지막 커밋이 테스트와 리뷰를 거치지 않았으면 알린다
 import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -12,7 +11,6 @@ import styles from "./files.module.css";
 interface CommitNoticeProps {
   branch: string;
   detail: IssueDetail | null;
-  // 이 화면에서 마지막으로 올린 커밋
   committed: string | null;
   codeRef: string;
   focusOnShow: boolean;
@@ -65,7 +63,6 @@ interface DirectNoticeProps {
   onDismiss: () => void;
 }
 
-// 기본 코드에 바로 올린 커밋을 알린다
 function DirectNotice({ branch, sha, focusOnShow, onDismiss }: DirectNoticeProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const focusOnShowRef = useRef(focusOnShow);

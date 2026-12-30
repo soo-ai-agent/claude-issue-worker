@@ -26,7 +26,6 @@
   box-shadow: var(--shadow-xs);
 }
 
-/* 고른 파일의 경로와 GitHub 으로 가는 링크를 한 줄에 둔다 */
 .previewHead {
   display: flex;
   flex-wrap: wrap;

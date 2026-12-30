@@ -1,5 +1,3 @@
-# Claude 가 받은 지시문과 지금 하는 일을 이슈나 PR 의 코멘트로 보여 준다
-
 ACTIVITY_INTERVAL_SECONDS="${ACTIVITY_INTERVAL_SECONDS:-10}"
 ACTIVITY_LINES=40
 
@@ -18,7 +16,6 @@ write_prompt_comment() {
   fi
 }
 
-# 활동 코멘트를 하나 만들고, finish_activity_comment 를 부를 때까지 뒤에서 고쳐 쓴다
 start_activity_comment() {
   local issue_or_pr_number="$1"
   ACTIVITY_ROLE_NAME="$2"
@@ -40,8 +37,7 @@ start_activity_comment() {
   ACTIVITY_PROCESS=$!
 }
 
-# Claude 의 stream-json 출력을 받아, 한 일을 한 줄씩 잡 로그와 /tmp/claude-activity.txt 에 남긴다
-# /tmp/claude-log.jsonl 은 이번 실행만(한도, 결과 판정용), /tmp/claude-log-all.jsonl 은 잡의 모든 실행을 이어 쌓는다(save-run-log 용)
+# claude-log.jsonl 은 이번 실행만(한도, 결과 판정용), claude-log-all.jsonl 은 잡의 모든 실행(save-run-log 용)이다
 show_claude_activity() {
   tee /tmp/claude-log.jsonl \
     | tee -a /tmp/claude-log-all.jsonl \
@@ -52,7 +48,7 @@ show_claude_activity() {
 update_activity_comment_until_finished() {
   local shown_line_count=0 line_count waited_seconds=0
   until [ -f /tmp/activity-finished ]; do
-    # 프로그램이 중간에 멈추면 finish_activity_comment 가 불리지 않는다
+    # 프로그램이 중간에 죽으면 finish_activity_comment 가 불리지 않는다
     if ! kill -0 $$ 2>/dev/null; then
       break
     fi
@@ -84,7 +80,7 @@ write_activity_note() {
       "$ACTIVITY_ROLE_NAME" "$ACTIVITY_INTERVAL_SECONDS" "$ACTIVITY_LINES"
     tail -n "$ACTIVITY_LINES" /tmp/claude-activity.txt
     printf '````\n'
-    # 대시보드가 이 코멘트를 실행과 짝짓고, 창이 밀려도 새 줄만 더하게 하는 숨은 표시
+    # 대시보드가 이 숨은 표시로 코멘트를 실행과 짝짓고 새 줄만 더한다
     if [ -n "$GITHUB_RUN_ID" ]; then
       printf '<!-- claude-run:%s lines:%s -->\n' "$GITHUB_RUN_ID" "$(wc -l < /tmp/claude-activity.txt | tr -d ' ')"
     fi

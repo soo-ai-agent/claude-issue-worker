@@ -25,7 +25,6 @@
 
 .number {
   display: flex;
-  /* 좁은 열에서는 번호를 쪼개지 않고 표시를 아랫줄로 내린다 */
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
@@ -35,7 +34,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 진행 상태는 점과 아래 문장이 함께 말한다 */
 .number::before {
   width: 6px;
   height: 6px;

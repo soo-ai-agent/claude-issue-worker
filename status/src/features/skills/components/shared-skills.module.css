@@ -10,7 +10,6 @@
   gap: 6px;
 }
 
-/* 목록 위 한 줄. 저장소 정보는 왼쪽, 찾기와 새 스킬은 오른쪽 */
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -27,7 +26,6 @@
   font-size: 13px;
 }
 
-/* 저장소 이름과 커밋은 데이터다 */
 .meta code {
   color: var(--data);
   font-family: var(--font-mono);
@@ -48,7 +46,6 @@
   margin: 0 0 var(--space-3);
 }
 
-/* 그룹 하나. 접은 채로 이름과 개수만 보인다 */
 .groupBox {
   max-width: var(--content-max);
   margin-bottom: var(--space-2);
@@ -79,7 +76,6 @@
   display: none;
 }
 
-/* 접힘 표시. 펼치면 아래를 본다 */
 .groupTitle::before {
   flex: none;
   width: 7px;
@@ -124,7 +120,6 @@
   border-top: 1px solid var(--line);
 }
 
-/* 스킬 한 줄. 이름 칸 너비를 맞춰 설명이 같은 자리에서 시작한다 */
 .row {
   display: grid;
   grid-template-columns: minmax(160px, 220px) minmax(0, 1fr) auto;
@@ -152,7 +147,6 @@
   border-radius: var(--radius-sm);
 }
 
-/* 스킬·PR 이름과 설명, 브랜치는 읽어 온 데이터다 */
 .name {
   min-width: 0;
   color: var(--data);
@@ -171,12 +165,10 @@
   white-space: nowrap;
 }
 
-/* 설명이 없을 때의 안내는 데이터가 아니라 화면 문구 색으로 둔다 */
 .summaryEmpty {
   color: var(--ink-3);
 }
 
-/* 검토 중인 PR 한 줄. 상태, 제목과 브랜치, 열기 표시 */
 .pullRow {
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
@@ -229,7 +221,6 @@
   }
 }
 
-/* 고치기·새 스킬 아래 동작 줄. 설정 폼처럼 오른쪽에 두고 위에 선을 긋는다 */
 .formActions {
   display: flex;
   flex-wrap: wrap;
@@ -241,7 +232,6 @@
   border-top: 1px solid var(--line);
 }
 
-/* 누를 수 없는 상자 머리 */
 .staticTitle {
   cursor: default;
 }
@@ -254,22 +244,18 @@
   display: none;
 }
 
-/* 누를 수 없는 묶음 제목. 아래 클래스들을 한 이름으로 묶은 것 */
 .staticGroupTitle {
   composes: groupTitle staticTitle;
 }
 
-/* PR 한 줄. 아래 클래스들을 한 이름으로 묶은 것 */
 .pullLinkRow {
   composes: row pullRow;
 }
 
-/* 설명이 없다는 안내. 아래 클래스들을 한 이름으로 묶은 것 */
 .emptySummary {
   composes: summary summaryEmpty;
 }
 
-/* 스킬 고치기의 머리말 칸. 파일에서 읽은 글이라 데이터 색, 줄이 맞게 고정폭 */
 .frontmatter {
   color: var(--data);
   font-family: var(--font-mono);

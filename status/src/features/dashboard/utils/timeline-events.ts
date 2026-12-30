@@ -1,5 +1,3 @@
-// 「타임라인」 화면의 사건을 만든다. 라벨, 코멘트, 커밋, 실패한 실행이 저마다 사건 하나가 된다.
-// 읽는 차례: 이슈 하나의 사건 → 저장소 전체의 사건 → 날짜로 묶기 → 사건의 key → 라벨, 코멘트, 커밋을 사건으로 바꾸기
 import { REPOSITORY } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
 import { Actor, type TimelineDay, type TimelineEvent } from "@/features/dashboard/types";
@@ -67,19 +65,15 @@ export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEv
   return events;
 }
 
-// 최근 날짜부터, 하루 안에서도 최근 사건부터 놓는다.
 export function groupEventsByDay(events: TimelineEvent[]): TimelineDay[] {
   const newestFirst = events.toSorted((left, right) => right.time.localeCompare(left.time));
   const eventsByDay = Map.groupBy(newestFirst, (event) => getDayText(event.time));
   return [...eventsByDay].map(([day, dayEvents]) => ({ day, events: dayEvents }));
 }
 
-// 목록에서 사건마다 다른 key 로 쓴다
 export function getEventKey(event: TimelineEvent): string {
   return `${event.time} ${event.url} ${event.text}`;
 }
-
-// ── 라벨 ────────────────────────────────────────────
 
 interface LabelMeaning {
   actor: Actor;
@@ -98,7 +92,6 @@ const MEANING_BY_LABEL: Record<string, LabelMeaning> = {
   [EngineLabel.HALTED]: { actor: Actor.ENGINE, text: "멈춤" },
 };
 
-// 라벨을 붙인 기록만 사건으로 바꾼다. 위의 표에 없는 라벨은 뺀다.
 function makeLabelEvents(
   records: IssueEvent[],
   number: number,
@@ -125,11 +118,9 @@ function makeLabelEvents(
   return events;
 }
 
-// ── 코멘트 ──────────────────────────────────────────
-
 const COMMENT_TEXT_MAX_LENGTH = 80;
 
-// 코멘트의 첫머리로 누가 썼는지 안다. 위에서부터 보고 처음 맞는 줄을 쓴다.
+// 위에서부터 처음 맞는 줄을 쓰므로 「🤖 착수」가 「🤖」보다 앞에 있어야 한다
 const ACTOR_BY_COMMENT_START: [string, Actor][] = [
   ["📝", Actor.WORKER],
   ["📋", Actor.WORKER],
@@ -148,11 +139,10 @@ const ACTOR_BY_COMMENT_START: [string, Actor][] = [
   ["## 🚦", Actor.ENGINE],
 ];
 
-// PR 에 달린 코멘트의 주소. 맞는 예: https://github.com/o/r/pull/7#issuecomment-1
+// 맞는 예: https://github.com/o/r/pull/7#issuecomment-1
 const PULL_URL = /\/pull\/\d+/;
 
 function makeCommentEvent(comment: Comment): TimelineEvent {
-  // 예: 「https://api.github.com/repos/…/issues/31」 → 「31」
   const number = comment.issue_url.slice(comment.issue_url.lastIndexOf("/") + 1);
   const title = getFirstLine(comment.body).replace(/^#+\s*/, "");
   return {
@@ -174,8 +164,6 @@ function getCommentActor(body: string): Actor {
   return Actor.PERSON;
 }
 
-// ── 커밋과 실패한 실행 ──────────────────────────────
-
 function makeCommitEvent(
   commit: Commit,
   issueNumber: number,
@@ -191,8 +179,6 @@ function makeCommitEvent(
   };
 }
 
-// 어느 역할이 어느 이슈나 PR 에서 돌았는지 알면 그 번호와 역할 이름으로 적는다.
-// 모르면(착수처럼 이슈 하나를 두고 돌지 않는 실행) 번호 없이 실행 이름을 그대로 적는다
 function makeFailedRunEvent(run: WorkflowRun): TimelineEvent {
   const role = findRunRole(run);
   // 예: 「이슈 #5」, 「PR #10」
@@ -203,7 +189,6 @@ function makeFailedRunEvent(run: WorkflowRun): TimelineEvent {
   if (role !== null && target !== null) {
     numberText = target.slice(target.indexOf("#"));
     isPullRequest = target.startsWith("PR");
-    // PR 에서 돈 실행은 글에도 PR 을 남긴다. 이슈의 줄에 섞여 보일 때 이슈에서 돈 실행과 가려 읽는다
     const prText = isPullRequest ? ` (${target})` : "";
     text = `실행 실패: ${MODULE_TEXT[role]}${prText}`;
   }

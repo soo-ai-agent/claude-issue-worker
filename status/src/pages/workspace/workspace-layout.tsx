@@ -1,4 +1,3 @@
-// 작업 하나를 여는 화면의 틀. 작업 이름과 탭을 보여 주고, 그 아래에 고른 탭의 화면을 끼운다
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useParams } from "react-router-dom";
 
@@ -48,7 +47,6 @@ export function WorkspaceLayout() {
           { to: getWorkspacePath(workspace.name, "changes"), label: "변경분" },
         ]}
       />
-      {/* 탭 화면은 이 작업을 useOutletContext 로 꺼내 쓴다 */}
       <Outlet context={workspace} />
     </>
   );

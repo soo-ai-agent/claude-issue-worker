@@ -1,4 +1,3 @@
-// 주고받은 말풍선들. 끝난 말 다음에, 아직 답이 오지 않은 말과 답 없이 끝난 실행을 붙인다
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
@@ -53,7 +52,6 @@ export function DraftMessages({ turnRows, waitingPrompt, isQueued, lostRuns }: D
   );
 }
 
-// 내가 한 말 하나와 그에 대한 Claude 의 답
 function TurnMessages({ turn, isStopped }: { turn: Turn; isStopped: boolean }) {
   return (
     <>
@@ -95,7 +93,6 @@ function ClaudeAnswer({ turn }: { turn: Turn }) {
     );
   }
 
-  // 답에 든 초안은 「이슈 초안」 칸에 보이므로 말풍선에서는 뺀다
   const reply = removeDraftFromReply(turn.reply);
   const hasDraft = findDraftInReply(turn.reply) !== null;
   return (
@@ -109,7 +106,6 @@ function ClaudeAnswer({ turn }: { turn: Turn }) {
 interface UserMessageProps {
   text: string;
   at: string | null;
-  // 그 말에 고른 모델과 노력, 스킬. 고르지 않았으면 빈 글
   choice: string;
 }
 
@@ -143,7 +139,6 @@ function ClaudeMessage({ at, tone, children }: ClaudeMessageProps) {
   );
 }
 
-// 말한 사람 이름 뒤에 붙는 시각. 아직 기록되지 않은 말은 시각이 없다
 function MessageTime({ at }: { at: string | null }) {
   if (at === null) {
     return null;

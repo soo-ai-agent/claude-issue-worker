@@ -1,19 +1,15 @@
-// 아직 커밋으로 올리지 않은 수정(draft)을 다루는 계산
 import { findIssueNumber } from "@/config/dashboard";
 import { getWritingKey } from "@/lib/storage";
 import type { TreeEntry } from "@/types/shared";
 
 export interface Draft {
   text: string;
-  // 고치기 시작했을 때 그 파일의 내용 번호. 달라졌으면 그 사이 누가 그 파일을 고친 것이다
   blobSha: string;
 }
 
 export interface DraftSet {
-  // 고치기 시작했을 때의 커밋
   base: string;
   files: Record<string, Draft>;
-  // 이 화면에서 마지막으로 올린 커밋
   committed: string | null;
 }
 
@@ -30,13 +26,11 @@ export function getDraftKey(repository: string, branch: string): string {
   return getWritingKey(repository, name);
 }
 
-// 「새 이슈」 화면에서 쓰던 글의 열쇠. 아직 한 마디도 보내지 않은 새 대화는 threadId 가 null 이다
 export function getIssueDraftKey(repository: string, threadId: string | null): string {
   const name = threadId === null ? "new" : `thread:${threadId}`;
   return getWritingKey(repository, `new-issue:${name}`);
 }
 
-// 토큰을 지울 때 이 저장소의 쓰던 글을 모두 찾는 데 쓴다. 이름이 빈 열쇠가 이 저장소 열쇠의 머리다
 export function isRepositoryDraftKey(repository: string, key: string): boolean {
   return key.startsWith(getWritingKey(repository, ""));
 }
@@ -49,7 +43,6 @@ function isDraft(value: unknown): value is Draft {
   return isObject(value) && typeof value.text === "string" && typeof value.blobSha === "string";
 }
 
-// 브라우저에 저장한 글을 읽는다. 모양이 하나라도 다르면 모두 버린다
 export function parseDraftSet(text: string | null): DraftSet {
   let value: unknown;
   try {
@@ -73,15 +66,13 @@ export function parseDraftSet(text: string | null): DraftSet {
 
 export interface FileSource {
   text: string;
-  // 여기서 고쳐 올리면 파일이 망가지는 까닭. 고쳐도 되면 null 이다
   editBlock: string | null;
 }
 
-// 파일 맨 앞에 붙는, 눈에 보이지 않는 표시
 const BOM = [0xef, 0xbb, 0xbf];
-// 옛 맥의 줄 끝. "\n" 이 뒤따르지 않는 "\r" 이다. 예: "a\rb"
+// 예: "a\rb"
 const OLD_MAC_LINE_END = /\r(?!\n)/;
-// 유닉스의 줄 끝. 앞에 "\r" 이 없는 "\n" 이다. 예: "a\nb"
+// 예: "a\nb"
 const UNIX_LINE_END = /(^|[^\r])\n/;
 
 export function hasOldMacLineEnd(text: string): boolean {
@@ -141,7 +132,6 @@ export function makeEditorText(original: string): string {
   return original.replace(/\r\n?/g, "\n");
 }
 
-// 올릴 때는 줄 끝을 원본과 같게 되돌린다
 export function makeFileText(text: string, original: string): string {
   return original.includes("\r\n") ? text.replaceAll("\n", "\r\n") : text;
 }
@@ -155,7 +145,6 @@ export function updateDraft(
   base: string,
 ): DraftSet {
   const others = removeDrafts(set, [path]);
-  // 고친 글이 원본과 같아졌으면 수정이 없는 것이다
   if (text === makeEditorText(original)) {
     return others;
   }
@@ -187,13 +176,11 @@ function findBlobSha(entries: TreeEntry[], path: string): string | undefined {
   return entries.find((entry) => entry.path === path)?.sha;
 }
 
-// 고치기 시작한 뒤에 다른 커밋이 고쳤거나 지운 파일
 export function getConflictPaths(set: DraftSet, entries: TreeEntry[]): string[] {
   const paths = Object.keys(set.files);
   return paths.filter((path) => findBlobSha(entries, path) !== set.files[path].blobSha);
 }
 
-// 내 수정을 새 커밋 위의 수정으로 옮긴다. 새 커밋에서 지워진 파일의 수정은 버린다
 export function moveDraftsToBase(set: DraftSet, entries: TreeEntry[], base: string): DraftSet {
   const files: Record<string, Draft> = {};
   for (const [path, draft] of Object.entries(set.files)) {
@@ -212,7 +199,6 @@ export function makeCommitMessage(type: string, title: string, description: stri
   return body === "" ? subject : `${subject}\n\n${body}`;
 }
 
-// 탭으로 시작하는 줄이 하나라도 있으면 탭으로 들여 쓴다
 export function getIndent(text: string): string {
   return /^\t/m.test(text) ? "\t" : "  ";
 }

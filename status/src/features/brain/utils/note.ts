@@ -1,5 +1,3 @@
-// 노트 파일의 글을 읽어 이름, 속성, 링크로 나눈다
-
 import { type BrainNote, LinkPartKind, type PropertyValue } from "@/features/brain/types";
 
 type Properties = Record<string, PropertyValue>;
@@ -17,19 +15,17 @@ export function parseNote(file: { path: string; text: string }): BrainNote {
   };
 }
 
-// brain/ADR/ADR-001.md -> ADR-001
 export function getNoteName(path: string): string {
   const fileName = path.slice(path.lastIndexOf("/") + 1);
   return fileName.replace(/\.md$/i, "");
 }
 
-// brain/ADR/ADR-001.md -> ADR, brain/Main.md -> 빈 글
 function getTopFolder(path: string): string {
   const names = path.split("/");
   return names.length > 2 ? names[1] : "";
 }
 
-// 노트 맨 앞에서 --- 두 줄 사이에 적은 것이 속성이고, 그 뒤가 본문이다
+// 예: "---\nrepo: storefront-web\n---\n본문"
 const PROPERTIES_BLOCK = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
 
 function splitProperties(text: string): { properties: Properties; body: string } {
@@ -40,9 +36,9 @@ function splitProperties(text: string): { properties: Properties; body: string }
   return { properties: readProperties(match[1]), body: text.slice(match[0].length) };
 }
 
-// 속성 한 줄. 예: "repo: storefront-web"
+// 예: "repo: storefront-web"
 const PROPERTY = /^([^\s:#][^:]*):\s*(.*)$/;
-// 속성 이름 아래에 이어지는 목록 한 줄. 예: "  - hub"
+// 예: "  - hub"
 const LIST_ITEM = /^\s*-\s+(.*)$/;
 
 // ponytail: Obsidian 속성 창이 쓰는 모양만 읽으므로 여러 줄 글이나 겹친 YAML 은 읽지 못한다
@@ -83,7 +79,6 @@ function readPropertyValue(value: string): PropertyValue {
   return removeQuotes(value);
 }
 
-// 글을 감싼 " " 나 ' ' 를 뗀다
 function removeQuotes(value: string): string {
   return value.trim().replace(/^(["'])(.*)\1$/, "$2");
 }
@@ -98,7 +93,6 @@ function readTags(properties: Properties): string[] {
 const CODE_BLOCK = /```[\s\S]*?(```|$)/g;
 const INLINE_CODE = /`[^`\n]*`/g;
 
-// 코드 안에 적은 [[ ]] 는 링크로 세지 않는다
 function readLinkedNames(body: string): string[] {
   const bodyWithoutCode = body.replace(CODE_BLOCK, "").replace(INLINE_CODE, "");
   const names = new Set<string>();
@@ -114,10 +108,9 @@ type LinkPart =
   | { kind: LinkPartKind.TEXT; text: string }
   | { kind: LinkPartKind.LINK; target: string; label: string };
 
-// 다른 노트로 가는 링크. 예: [[주문]], [[주문#흐름]], [[주문|주문 흐름]]
+// 예: [[주문]], [[주문#흐름]], [[주문|주문 흐름]]
 const WIKILINK = /!?\[\[([^[\]\n]+?)\]\]/g;
 
-// "앞 [[주문]] 뒤" -> 글 "앞 ", 링크 "주문", 글 " 뒤"
 export function splitWikilinks(text: string): LinkPart[] {
   const parts: LinkPart[] = [];
   let textStart = 0;
@@ -138,7 +131,6 @@ export function splitWikilinks(text: string): LinkPart[] {
   return parts;
 }
 
-// "주문#흐름|주문 흐름" -> 가리키는 노트 "주문", 보일 글 "주문 흐름"
 function parseWikilink(inner: string): { target: string; label: string } {
   const [linkText, ...labelParts] = inner.split("|");
   // 마크다운 표 안에서는 링크의 | 를 \| 로 적는다

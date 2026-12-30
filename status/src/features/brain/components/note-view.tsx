@@ -1,4 +1,3 @@
-// 노트 하나를 보여 준다. 위부터 이름, 속성, 본문, 이 노트를 가리키는 노트다
 import { useQuery } from "@tanstack/react-query";
 import type { MouseEvent } from "react";
 import { Link } from "react-router-dom";
@@ -17,7 +16,6 @@ interface NoteViewProps {
   branch: string;
   path: string;
   notes: BrainNote[];
-  // 이 노트를 가리키는 노트들의 경로
   backlinks: string[];
   onOpen: (path: string) => void;
 }
@@ -28,7 +26,6 @@ export function NoteView({ branch, path, notes, backlinks, onOpen }: NoteViewPro
     queryFn: () => fetchFileView(branch, path),
   });
   const name = getNoteName(path);
-  // 노트가 너무 많아 앞의 몇백 개만 읽었으면 여기에 없을 수 있다. 그때는 본문만 보인다
   const note = notes.find((item) => item.path === path);
   const properties = Object.entries(note?.properties ?? {});
 
@@ -46,7 +43,6 @@ export function NoteView({ branch, path, notes, backlinks, onOpen }: NoteViewPro
       <p className={styles.path}>
         {path}
         {" · "}
-        {/* 브레인은 기본 브랜치를 읽고, 「파일」도 브랜치를 적지 않으면 기본 브랜치를 연다 */}
         <Link to={getFilesPath(null, { path })}>파일에서 고치기</Link>
       </p>
       {properties.length > 0 && <Properties properties={properties} />}

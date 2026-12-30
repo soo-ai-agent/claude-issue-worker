@@ -1,4 +1,3 @@
-// 「E2E 테스트 › 실행 기록」 화면. 테스터 실행을 표로 보여 주고, 다시 돌리거나 취소한다
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -36,7 +35,6 @@ export function TestRunsRoute() {
   const tests = useTestRows();
   const boardQuery = useQuery(boardOptions());
   const queryClient = useQueryClient();
-  // 「다시 돌리기」나 「취소」를 누른 실행의 번호. 확인 창이 열려 있는 동안만 있다
   const [rerunId, setRerunId] = useState<number>();
   const [cancelId, setCancelId] = useState<number>();
 
@@ -68,7 +66,6 @@ export function TestRunsRoute() {
   }
   const rerunRow = tests.rows.find((row) => row.run.id === rerunId);
   const cancelRow = tests.rows.find((row) => row.run.id === cancelId);
-  // 열린 PR 만 어느 이슈의 것인지 안다. 병합되거나 닫힌 PR 은 PR 번호만 보인다
   const findIssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
 
   return (
@@ -155,7 +152,6 @@ export function TestRunsRoute() {
 
 interface RunRowProps {
   row: TestRow;
-  // 이 PR 을 낳은 이슈의 번호. 모르면 null
   issue: number | null;
   isChanging: boolean;
   onRerun: (runId: number) => void;
@@ -175,7 +171,6 @@ function RunRow({ row, issue, isChanging, onRerun, onCancel }: RunRowProps) {
           </Link>
         )}
       </td>
-      {/* 실패한 테스트의 이름이 길어도 오른쪽의 「다시 돌리기」를 밀어내지 않게 줄을 바꾼다 */}
       <td className={tableStyles.wrap}>
         {status.isFinished ? <Verdict row={row} /> : <NoValue />}
       </td>

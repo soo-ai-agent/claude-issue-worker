@@ -1,4 +1,3 @@
-// 그래프의 점을 어디에 둘지 정한다. 상위 용어를 위층에 두고, 스킬은 맞는 용어를 둘러싼 고리에 늘어놓는다
 import { EdgeKind, NodeKind, type OntologyGraphData } from "@/features/skills/utils/ontology-graph";
 import type { Point } from "@/types/shared";
 
@@ -10,20 +9,16 @@ const ROW_GAP = 70;
 const COLUMN_GAP = 36;
 const LABEL_GAP = 14;
 
-// 스킬이 없는 용어의 고리 크기. 이름을 적을 자리만큼 둔다
 const EMPTY_RING_RADIUS = TERM_RADIUS + 16;
 const SMALLEST_RING_RADIUS = 30;
 const RING_SPACE_PER_SKILL = 13;
-// 용어끼리 잇는 세로선이 지나게 고리의 맨 위와 맨 아래에 비우는 너비의 반
 const RING_LINE_GAP = SKILL_RADIUS + 2;
 const RING_TOP_ANGLE = -Math.PI / 2;
 const RING_BOTTOM_ANGLE = Math.PI / 2;
 const FIRST_SKILL_SHIFT = 0.25;
 
 export interface OntologyLayout {
-  // 용어와 스킬 점의 자리
   points: Map<string, Point>;
-  // 용어 이름을 적을 높이
   labelY: Map<string, number>;
   width: number;
   height: number;
@@ -65,7 +60,6 @@ export function layoutOntology(graph: OntologyGraphData): OntologyLayout {
 }
 
 function makeTermRings(graph: OntologyGraphData): TermRing[] {
-  // 스킬이 용어 여럿에 맞아도 점은 하나라서, 처음 적힌 용어의 고리에만 둔다
   const termIdBySkillId = new Map<string, string>();
   for (const edge of graph.edges) {
     if (edge.kind !== EdgeKind.IS_A && !termIdBySkillId.has(edge.source)) {
@@ -95,7 +89,6 @@ function getRingRadius(skillCount: number): number {
   return Math.max(SMALLEST_RING_RADIUS, circumference / (2 * Math.PI));
 }
 
-// 상위 용어가 없는 용어를 0 층에, 나머지는 가장 아래에 있는 상위 용어의 바로 아래층에 둔다
 function groupByDepth(rings: TermRing[]): TermRing[][] {
   const ringById = new Map(rings.map((ring) => [ring.id, ring]));
   const depthById = new Map<string, number>();
@@ -125,7 +118,6 @@ function groupByDepth(rings: TermRing[]): TermRing[][] {
   return rows.filter((row) => row !== undefined);
 }
 
-// 위층부터 한 층씩 놓는다. 층 안에서는 상위 용어 바로 아래에 두되, 옆 용어와 겹치면 오른쪽으로 민다
 function placeTerms(rows: TermRing[][]): TermPlaces {
   const points = new Map<string, Point>();
   let width = 2 * PADDING;
@@ -147,7 +139,6 @@ function placeTerms(rows: TermRing[][]): TermPlaces {
   return { points, width, height: y - ROW_GAP + PADDING };
 }
 
-// 상위 용어들의 한가운데. 상위 용어가 없으면 0 이다
 function getParentCenterX(ring: TermRing, points: Map<string, Point>): number {
   let sum = 0;
   let count = 0;
@@ -161,7 +152,6 @@ function getParentCenterX(ring: TermRing, points: Map<string, Point>): number {
   return count === 0 ? 0 : sum / count;
 }
 
-// 스킬의 앞 반은 고리의 오른쪽에 위에서 아래로, 뒤 반은 왼쪽에 아래에서 위로 놓는다
 function getSkillAngle(ring: TermRing, index: number): number {
   const gap = Math.asin(RING_LINE_GAP / ring.radius);
   const halfRing = Math.PI - 2 * gap;

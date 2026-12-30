@@ -22,7 +22,7 @@ GATE_TITLE = "## 🚦 병합 관문"
 # 줄 머리에서만 읽는다. 일꾼 보고에 붙는 diff 의 줄은 +, -, 빈칸으로 시작해 표시가 되지 못한다
 REVIEW_MARK = re.compile(r"^<!-- claude-review sha=([0-9a-f]{40}) -->", re.M)
 
-# 사람이 봐야 하는 경로. fnmatch 의 * 는 / 도 넘는다. CLAUDE_MERGE_RISK_PATHS 로 더한다
+# fnmatch 의 * 는 / 도 넘는다
 RISK_PATHS = (
     ".github/*", ".claude/*", "CLAUDE.md", "*/CLAUDE.md", "AGENTS.md",
     "*migration*", "*.sql", ".env*", "*/.env*", "*.pem", "*.key", "*secret*", "*credential*",
@@ -93,7 +93,6 @@ def gate_checks(pr: dict, file_names: list[str], reviewed: str, merged_count: in
     max_lines = setting_number(settings, "CLAUDE_MERGE_MAX_LINES", 500)
     max_files = setting_number(settings, "CLAUDE_MERGE_MAX_FILES", 30)
     daily_cap = setting_number(settings, "CLAUDE_MERGE_DAILY_CAP", 10)
-    # 배포 브랜치(기본 브랜치)로도 자동 병합하겠다고 적으면 첫 항목은 늘 지난다
     default_branch_allowed = settings.get("CLAUDE_MERGE_TO_DEFAULT", "false") == "true"
 
     target_branch = pr["base"]["ref"]

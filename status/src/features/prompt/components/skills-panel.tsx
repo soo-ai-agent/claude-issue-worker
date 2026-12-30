@@ -1,4 +1,3 @@
-// 이번 요청에서 읽는 스킬과 부를 수 있는 스킬의 목록. 프롬프트 칸 위에 뜬다
 import { type ReactNode, useId } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -70,7 +69,6 @@ interface SkillLineProps {
 
 function SkillLine({ name, skills, onCall }: SkillLineProps) {
   const textId = useId();
-  // 목록을 아직 읽지 않았거나 엔진에만 든 스킬은 풀이가 없다
   const description = skills.find((skill) => skill.name === name)?.description;
   const line = (
     <>

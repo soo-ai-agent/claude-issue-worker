@@ -1,4 +1,3 @@
-// PR 을 병합하는 버튼. 막힌 까닭이 있으면 누를 수 없고, 누르면 한 번 더 묻는다
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -14,9 +13,7 @@ import type { PullRequest } from "@/types/github";
 
 interface MergeButtonProps {
   pullRequest: PullRequest;
-  // 마지막 커밋이 리뷰 뒤에 올라와 아무도 확인하지 않았는지
   isUnreviewed: boolean;
-  // 병합한 뒤 이슈도 닫는지. 다시 묻는 창에서 미리 알린다
   closesIssue: boolean;
   onMerged: () => void;
 }
@@ -33,7 +30,7 @@ export function MergeButton({
   const checksQuery = useQuery(checksOptions(head.sha));
   const merging = useMutation({
     mutationFn: mergePullRequest,
-    // 병합된 PR 에는 이 버튼을 그리지 않는다. 버튼이 화면에서 빠진 뒤에도 불리도록 여기서 알린다
+    // 병합되면 이 버튼이 화면에서 빠져, mutate 에 넘긴 onSuccess 는 불리지 않는다
     onSuccess: () => onMerged(),
     onSettled: () => queryClient.invalidateQueries({ queryKey: issueQueryKeys.all }),
   });

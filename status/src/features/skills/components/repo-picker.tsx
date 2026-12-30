@@ -1,4 +1,3 @@
-// 스킬 저장소로 쓸 저장소를 찾는 창. 이름으로 찾아 고르거나 주소를 직접 적는다
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -33,7 +32,6 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {
   const listQuery = useQuery(repoCandidatesOptions(OWNER));
   const listed = listQuery.data ?? [];
 
-  // 받아 둔 목록에서 찾지 못할 때만 GitHub 에서 더 찾는다. 찾지 않을 때는 빈 글자다
   const listedCount = filterCandidates(listed, term).length;
   const needsSearch = !listQuery.isPending && shouldSearchMore(listed.length, listedCount);
   const searchTerm = needsSearch ? cleanSearchTerm(term) : "";
@@ -119,13 +117,11 @@ interface AddressFormProps {
   onPick: (repo: string) => void;
 }
 
-// 저장소 주소나 소유자/저장소를 직접 적는 자리
 function AddressForm({ isListFailed, isOpen, onPick }: AddressFormProps) {
   const [address, setAddress] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // 목록을 읽지 못하면 주소를 적는 수밖에 없으므로 바로 적을 수 있게 한다
   useEffect(() => {
     if (isListFailed) {
       inputRef.current?.focus();

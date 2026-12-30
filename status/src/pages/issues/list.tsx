@@ -1,4 +1,3 @@
-// 이슈 「목록」 화면. 이슈를 표로 보여 주고, 표에서 바로 닫을 수 있다
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -35,7 +34,6 @@ export function IssueListRoute() {
   const boardQuery = useQuery(boardOptions());
   const personGuides = usePersonGuides();
   const closing = useChangeIssue().close;
-  // 닫을지 다시 묻고 있는 이슈
   const [askedIssue, setAskedIssue] = useState<Issue | null>(null);
   if (boardQuery.isPending) {
     return <QueryLoading />;
@@ -106,7 +104,6 @@ export function IssueListRoute() {
 
 interface IssueRowProps {
   card: IssueCard;
-  // 사람이 할 일이 있는 이슈만 있다
   guide: PersonGuide | undefined;
   onClose: () => void;
 }
@@ -165,7 +162,6 @@ function PullRequestLink({ pullRequest }: { pullRequest: PullRequest | null }) {
   );
 }
 
-// 사람이 할 일 가운데 첫 번째로 가는 링크. 예: 「테스트 결과 보기」
 function FirstActionLink({ guide, issueNumber }: { guide: PersonGuide; issueNumber: number }) {
   const link = findFirstPersonLink(guide, issueNumber);
   if (link === null) {

@@ -1,4 +1,3 @@
-// 역할이 한 일을 한 줄씩 보여 주는 기록 칸. 실행이 도는 동안에는 새 줄이 저절로 늘어난다
 import { useQuery } from "@tanstack/react-query";
 import { type UIEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 
@@ -10,13 +9,11 @@ import { commentOptions, jobUrlOptions } from "@/lib/github/issue";
 import type { Comment, WorkflowRun } from "@/types/github";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
-// 맨 아래에서 이만큼 안에 있으면 맨 아래를 보고 있는 것으로 친다
 const NEAR_BOTTOM_PX = 24;
 const KIND_BY_FIRST_MARK = { "⚠": "warn", "✅": "done", "❌": "fail", "💬": "say" };
 
 interface LiveActivityProps {
   comment: Comment | null;
-  // 지금 도는 실행. 끝난 기록을 볼 때는 null
   run: WorkflowRun | null;
   label?: string;
 }
@@ -71,7 +68,6 @@ export function LiveActivity({ comment, run, label = "활동" }: LiveActivityPro
   );
 }
 
-// 화면이 준 코멘트와 방금 다시 읽은 같은 코멘트 가운데 나중에 바뀐 것을 고른다
 function pickNewerComment(comment: Comment | null, reloaded: Comment | undefined): Comment | null {
   if (comment === null || reloaded === undefined || reloaded.id !== comment.id) {
     return comment;
@@ -101,7 +97,6 @@ function ActivityLog({ comment, label, isRunning }: ActivityLogProps) {
   const logRef = useRef<HTMLDivElement>(null);
   const isAtBottomRef = useRef(true);
 
-  // 맨 아래를 보고 있었으면 새 줄이 올 때 따라 내려간다
   useLayoutEffect(() => {
     const log = logRef.current;
     if (log !== null && isAtBottomRef.current) {
@@ -116,7 +111,7 @@ function ActivityLog({ comment, label, isRunning }: ActivityLogProps) {
   }
 
   const lines = comment === null ? [] : getActivityLines(comment);
-  // 엔진은 마지막 줄들만 남긴다. 처음부터 센 번호를 key 로 써야 화면 낭독기가 새 줄만 읽는다
+  // 엔진이 앞줄을 지우므로 index 만 key 로 쓰면 화면 낭독기가 읽은 줄을 또 읽는다
   const totalCount = comment === null ? 0 : (findActivityMark(comment)?.total ?? lines.length);
   const removedCount = totalCount - lines.length;
 

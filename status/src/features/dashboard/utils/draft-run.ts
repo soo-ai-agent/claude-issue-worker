@@ -3,13 +3,11 @@ import { STUCK_TURN_MS, WAIT_AFTER_FINISH_MS } from "@/config/refresh-interval";
 import type { WorkflowRun } from "@/types/github";
 import { type Thread, type Turn, TurnState } from "@/types/shared";
 
-// 이 대화가 맡긴 실행 가운데 아직 끝나지 않은 것
 export function findUnfinishedDraftRun(runs: WorkflowRun[], threadId: string): WorkflowRun | null {
   const draftRuns = runs.filter((run) => isRunOfDraft(run, threadId));
   return draftRuns.find((run) => run.status !== "completed") ?? null;
 }
 
-// 끝났는데도 대화에 아무 말도 남기지 못한 실행들
 export function getRunsWithoutReply(
   runs: WorkflowRun[],
   threadId: string,
@@ -35,7 +33,6 @@ export function isAnsweringDraft(turns: Turn[], runs: WorkflowRun[], now: number
   return !isStoppedDraftTurn(lastTurn, runs, now);
 }
 
-// 기록에는 「하는 중」이지만 실제로는 실행이 멈춘 말인가
 export function isStoppedDraftTurn(turn: Turn, runs: WorkflowRun[], now: number): boolean {
   if (turn.state !== TurnState.RUNNING) {
     return false;
@@ -51,12 +48,11 @@ function isRunOfDraft(run: WorkflowRun, threadId: string): boolean {
   return run.display_title === `claude-workspace ${ISSUE_DRAFT_WORKSPACE}/${threadId}`;
 }
 
-// 실행이 끝나도 답이 기록에 적히기까지 조금 걸려서, 그만큼 기다렸는지 본다
+// 실행이 끝나도 답이 기록에 적히기까지 조금 걸린다
 function isFinishWaitOver(run: WorkflowRun, now: number): boolean {
   return run.status === "completed" && now - Date.parse(run.updated_at) > WAIT_AFTER_FINISH_MS;
 }
 
-// 시각을 0~9, a~z 로 줄여 적는다. 예: mjk3x1a2
 export function makeDraftThreadId(now: number): string {
   return now.toString(36);
 }

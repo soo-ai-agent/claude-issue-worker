@@ -1,4 +1,3 @@
-// 편집기(CodeMirror)를 화면에 붙이고, 화면이 넘긴 값(글, 읽기 전용, 표시할 줄)이 바뀌면 편집기에 알린다
 import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView, type ViewUpdate } from "@codemirror/view";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
@@ -25,7 +24,6 @@ import type { LineRange } from "@/utils/line-range";
 // CodeMirror 가 Esc 뒤에 Tab 을 잡지 않는 시간과 같아야 한다
 const LEAVE_MS = 2000;
 
-// 편집기를 새로 만들지 않고 나중에 갈아 끼우는 설정의 자리
 const READ_ONLY_SLOT = new Compartment();
 const LINE_MARKS_SLOT = new Compartment();
 const LANGUAGE_SLOT = new Compartment();
@@ -38,11 +36,8 @@ export interface CodeEditorInput {
   indent: string;
   onChange: (value: string) => void;
   readOnly: boolean;
-  // 이 이슈에서 바뀐 줄
   markedLines: Set<number>;
-  // 주소가 가리키는 줄
   picked: LineRange | null;
-  // 값이 달라질 때마다 picked 로 간다
   jumpKey: string | undefined;
   lineHistory: LineHistoryView | null;
 }
@@ -72,14 +67,13 @@ export function useCodeEditor({
   // 편집기는 처음 한 번만 만들어서, 그 안의 함수가 가장 최근 값을 보려면 ref 로 읽어야 한다
   const onChangeRef = useRef(onChange);
   const valueRef = useRef(value);
-  // 편집기와 마지막으로 주고받은 글. value 가 이것과 다르면 바깥에서 글을 바꾼 것이다
   const lastSentTextRef = useRef(value);
   useEffect(() => {
     onChangeRef.current = onChange;
     valueRef.current = value;
   });
 
-  // 바깥에서 바꾼 글을 편집기에 넣는다. 한글을 조합하는 동안 글을 덮으면 치던 글자가 깨진다
+  // 한글을 조합하는 동안 글을 덮으면 치던 글자가 깨진다
   function syncValue() {
     const view = viewRef.current;
     if (view !== null && valueRef.current !== lastSentTextRef.current && !view.composing) {
@@ -185,7 +179,6 @@ export function useCodeEditor({
     });
   }, [historyRanges, historyOriginal]);
 
-  // 줄로 바로 가는 링크를 눌렀으면 그 줄로, 그 줄이 없으면 편집 칸의 맨 위로 간다
   useEffect(() => {
     const view = viewRef.current;
     if (jumpKey === undefined || view === null) {
@@ -199,7 +192,6 @@ export function useCodeEditor({
     setSelectedRange({ start: pickedStart, end: pickedEnd });
   }, [jumpKey, pickedStart, pickedEnd]);
 
-  // Esc 를 누른 뒤 2초 동안은 Tab 이 들여쓰기가 아니라 편집 칸에서 나가는 키가 된다
   const [isLeaving, setIsLeaving] = useState(false);
   useEffect(() => {
     if (!isLeaving) {

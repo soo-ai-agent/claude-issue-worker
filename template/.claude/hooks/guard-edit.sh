@@ -1,6 +1,4 @@
 #!/bin/bash
-# PreToolUse(Edit|Write|MultiEdit): 엔진과 훅의 설정 파일은 사람만 고치게 막고,
-# 고치기 직전 작업 트리를 체크포인트 ref 로 남겨 언제든 restore.sh 로 되돌릴 수 있게 해요.
 
 project_dir="${CLAUDE_PROJECT_DIR:-$(pwd)}"
 input=$(cat)

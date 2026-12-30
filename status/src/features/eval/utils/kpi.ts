@@ -1,4 +1,3 @@
-// 요약 탭의 숫자 카드에 넣을 지표를 만든다
 import {
   CRITERIA,
   ROUNDING_ERROR,
@@ -69,7 +68,6 @@ export function makeKpis(
   history: EvalPoint[],
 ): Kpi[] {
   const points = makeTrendPoints(history, now);
-  // 한 번만 돌렸고 견줄 기록도 없으면 차이가 우연인지 알 수 없다
   const canTellNoise = now.runs > 1 || history.length > 1;
   return KPI_SPECS.map((spec) => {
     const nowValue = spec.getValue(now);
@@ -88,7 +86,6 @@ export function makeKpis(
   });
 }
 
-// 차이가 여유(margin) 안이면 우연히 흔들린 것으로, 넘으면 정말 달라진 것으로 본다
 export function getSignal(
   now: number | null,
   before: number | null,

@@ -23,7 +23,6 @@ const FAILED_TEST_REPORT = [
 const STOP = "⚠️ 테스트가 3번 통과하지 못해 멈췄어요.";
 const STOP_NOTE = "사람이 확인해야 할 일이 있어요.";
 
-// 이슈 #7 의 개요 화면을 그린다. 코멘트는 적은 차례대로 한 시간씩 늦게 달린 것으로 본다
 function renderIssue(labels: string[], bodies: string[]): string {
   const comments = bodies.map((body, index): Comment => {
     const time = `2026-01-01T0${index}:00:00Z`;
@@ -75,7 +74,6 @@ test("테스트 실패로 다시 고치는 이슈는 실패한 테스트의 이�
   const html = renderIssue(["claude", "claude-working"], [FAILED_TEST_REPORT]);
   expect(html).toContain("일꾼이 다시 고쳐요. 실패한 테스트: 음수 수량을 거부한다 외 1개.");
 
-  // 이름이 없는 옛 보고는 까닭만 적는다
   const oldReport = renderIssue(["claude", "claude-working"], ["## 🧪 Claude 테스트 — ❌ 실패"]);
   expect(oldReport).toContain("일꾼이 다시 고쳐요.");
   expect(oldReport).not.toContain("실패한 테스트:");
@@ -94,6 +92,5 @@ test("멈춘 뒤에 다시 착수했거나 새 결과가 나왔으면 멈췄다�
   expect(renderIssue(working, [STOP])).toContain(STOP_NOTE);
   expect(renderIssue(working, [STOP, "🤖 착수했어요"])).not.toContain(STOP_NOTE);
   expect(renderIssue(working, [STOP, "## 🧪 Claude 테스트 — ✅ 통과"])).not.toContain(STOP_NOTE);
-  // 사람이 남긴 글만으로는 풀리지 않는다
   expect(renderIssue(working, ["🤖 착수했어요", STOP, "확인했어요"])).toContain(STOP_NOTE);
 });

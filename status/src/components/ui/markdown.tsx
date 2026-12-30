@@ -1,4 +1,3 @@
-// 마크다운 보기와 편집기. 라이브러리가 커서 처음 쓸 때 따로 받고, 받지 못하면 꾸미지 않은 글로 보여 준다
 import { lazy, Suspense } from "react";
 
 import styles from "./markdown.module.css";

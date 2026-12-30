@@ -13,7 +13,7 @@ os.environ.setdefault("GITHUB_TOKEN", "test-token")
 ROLE = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROLE), str(ROLE.parent / "shared")]
 
-import conversation  # noqa: E402  sys.path 에 두 폴더를 넣은 뒤에야 import 할 수 있음
+import conversation  # noqa: E402
 import github  # noqa: E402
 import issues  # noqa: E402
 
@@ -99,7 +99,6 @@ class CommentTest(unittest.TestCase):
         self.assertIn("색은 파랑", prompt)
 
     def test_code_request_reaches_worker_only_from_writer(self):
-        # 대시보드의 「코드에 수정 요청」 코멘트. 형식이 같아도 쓰기 권한이 없는 사람의 것은 넘기지 않는다
         def request(text):
             return f"✏️ 코드 수정 요청\n\n- 파일: `src/a.ts`\n- 줄: 3~4\n- 기준 커밋: `abc1234`\n\n고른 코드:\n\n````\nx\n````\n\n요청:\n\n{text}"
         raw = raw_issue(comments=[comment("github-actions", conversation.START_MARK),
@@ -111,7 +110,6 @@ class CommentTest(unittest.TestCase):
         self.assertTrue(conversation.human_replied(issue.comments))
 
     def test_human_comments_after_start_are_not_pushed_out_by_agent_comments(self):
-        # 일꾼이 도는 동안 사람이 요청 7개를 남기고, 그 뒤에 에이전트 코멘트 4개가 달려도 요청은 모두 넘긴다
         raw = raw_issue(comments=[comment("maintainer", "착수 전의 옛 글"), comment("github-actions", conversation.START_MARK)]
                         + [comment("maintainer", f"요청{number}번") for number in range(1, 8)]
                         + [comment("github-actions", f"에이전트 글 {number}") for number in range(4)])
@@ -122,7 +120,6 @@ class CommentTest(unittest.TestCase):
         self.assertNotIn("착수 전의 옛 글", prompt)
 
     def test_last_options_picked_by_writer_are_the_last_line(self):
-        # 긴 코멘트는 앞부분만 싣지만, 맨 끝에 붙은 「고른 모델」은 잃지 않는다. 남이 붙인 것은 따르지 않는다
         long_text = "가" * (conversation.MAX_COMMENT_LENGTH + 10)
         raw = raw_issue(comments=[comment("maintainer", "먼저\n\n<!-- claude-options model=haiku -->"),
                                   comment("maintainer", f"{long_text}\n\n<!-- claude-options model=opus effort=high -->"),

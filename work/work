@@ -1,9 +1,5 @@
 #!/bin/bash
-# 이 파일이 하는 일: 작업 지시를 받아 Claude 에게 코드를 고치게 하고, 고친 것을 PR 로 올린다.
-# main 이 할 일의 순서다. 그 아래 함수는 main 이 부르는 차례대로 놓여 있다.
-# ${가:-나} 는 「가 가 비어 있으면 나」라는 뜻이다.
-
-# 복사한 것을 돌린다. 그래야 git 이 작업 브랜치로 옮겨도 도는 중인 이 파일이 바뀌지 않고,
+# 사본을 돌린다. git 이 작업 브랜치로 옮겨도 도는 중인 이 파일이 바뀌지 않고,
 # Claude 에게 허락한 명령(node /tmp/agent-run/shared/impact.js)의 주소가 늘 같다
 if [ "$RUNNING_FROM_COPY" != "1" ]; then
   work_dir=$(dirname "$0")
@@ -57,8 +53,6 @@ main() {
   exit "$CLAUDE_EXIT_CODE"
 }
 
-# ── 시작 ──────────────────────────────────────────────
-
 read_work_settings() {
   check_env GITHUB_API_URL GITHUB_REPOSITORY GITHUB_TOKEN CLAUDE_DEFAULT_BRANCH
   read_settings
@@ -67,7 +61,6 @@ read_work_settings() {
   BASE_BRANCH="${CLAUDE_BASE_BRANCH:-$CLAUDE_DEFAULT_BRANCH}"
   REPORT_MAX_LENGTH="${REPORT_MAX_LENGTH:-20000}"
   PUSH_INTERVAL_SECONDS=10
-  # 커밋 하나의 코드 변경(더한 줄 + 뺀 줄) 기준. 프롬프트와 보고의 「바뀐 코드」 표시가 같은 값을 쓴다
   COMMIT_MAX_LINES=200
 
   COMMIT_RULE="$CLAUDE_COMMIT_RULE"
@@ -111,7 +104,7 @@ read_options() {
   if [ -z "$CLAUDE_PROMPT" ]; then
     stop_with_message "작업 지시가 없어요 — --prompt"
   fi
-  # 다시 고칠 때의 지시는 사람이 아니라 리뷰나 테스트의 보고다. 거기서는 고른 것을 읽지 않는다
+  # 다시 고칠 때의 지시는 사람이 아니라 리뷰나 테스트의 보고라, 거기서는 고른 것을 읽지 않는다
   if [ "$CLAUDE_NODE" != "fix" ]; then
     read_request_options "$CLAUDE_PROMPT"
     CLAUDE_PROMPT="$REQUEST_TEXT"
@@ -137,8 +130,6 @@ remove_working_label() {
   github_api DELETE "issues/${ISSUE_NUMBER}/labels/claude-working" >/dev/null
 }
 
-# ── 1/4 준비: 역할과 작업 브랜치 ──────────────────────
-
 choose_role() {
   NODE="${CLAUDE_NODE:-code}"
   AGENT_SKILLS="${AGENT_SKILLS:-$CLAUDE_WORK_SKILLS}"
@@ -155,7 +146,7 @@ choose_role() {
   fi
 }
 
-# 설정 CLAUDE_NODE_AGENTS 에서 이 노드의 역할을 찾는다. 예: 「code=lead fix=fixer」 에서 fix 의 역할은 fixer
+# CLAUDE_NODE_AGENTS 의 예: code=lead fix=fixer
 role_of_node() {
   local node_and_role role=""
   for node_and_role in $CLAUDE_NODE_AGENTS; do
@@ -211,9 +202,6 @@ move_to_base_branch() {
   fi
 }
 
-# ── 1/4 준비: 지시문 ──────────────────────────────────
-
-# Claude 에게 줄 지시문을 /tmp/prompt.txt 에 쓴다. 이 작업에 맞는 조각만 차례로 이어 붙인다
 write_prompt() {
   read_task_text
   read_node_instruction
@@ -253,14 +241,12 @@ write_prompt() {
   } > /tmp/prompt.txt
 }
 
-# 지시문 조각 하나와 빈 줄 하나
 print_prompt_part() {
   local file_name="$1"
   cat "$WORK_DIR/$file_name"
   echo
 }
 
-# 「@specs/search.md」처럼 @ 로 시작하면 그 파일의 글이 작업 지시다
 read_task_text() {
   TASK_TEXT="$CLAUDE_PROMPT"
   if [[ "$CLAUDE_PROMPT" != @* ]]; then
@@ -276,7 +262,6 @@ read_task_text() {
   echo "작업 명세: $spec_file"
 }
 
-# 노드마다 맨 앞에 붙는 지시. 노드가 code 면 설정의 CLAUDE_NODE_CODE 다
 read_node_instruction() {
   if [ "$NODE" = "fix" ]; then
     NODE_INSTRUCTION="$FIX_INSTRUCTION"
@@ -287,12 +272,10 @@ read_node_instruction() {
   NODE_INSTRUCTION=$(printenv "CLAUDE_NODE_${node_in_capitals}")
 }
 
-# 대시보드의 「코드에 수정 요청」이 남긴 코멘트다. 착수(dispatch)가 쓰기 권한자의 코멘트만 이슈 대화로 넘긴다
+# 대시보드의 「코드에 수정 요청」이 코멘트에 쓰는 글과 같아야 한다
 has_code_request() {
   printf '%s' "$TASK_TEXT" | grep -qF '✏️ 코드 수정 요청'
 }
-
-# ── 2/4 계획 ──────────────────────────────────────────
 
 make_plan() {
   write_plan_prompt
@@ -336,9 +319,6 @@ add_plan_to_prompt() {
   } >> /tmp/prompt.txt
 }
 
-# ── 3/4 구현 ──────────────────────────────────────────
-
-# JS/TS 저장소가 아니거나 계산할 수 없으면 impact.js 가 실패로 끝난다. 그때는 이 명령을 알리지 않는다
 print_impact_instruction() {
   if ! without_secrets timeout 60 node "$SHARED_DIR/impact.js" >/dev/null 2>&1; then
     return 0
@@ -372,7 +352,6 @@ run_claude() {
   REPORT=$(node "$WORK_DIR/cut-report.js" /tmp/claude-out.txt "$REPORT_MAX_LENGTH")
 }
 
-# 묻지 않고 쓰게 할 명령. 쉼표로 잇는다
 allowed_tools() {
   local tools="Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git -C:*)"
   tools="$tools,Bash(node /tmp/agent-run/shared/impact.js:*)"
@@ -383,7 +362,6 @@ allowed_tools() {
     tools="$tools,Bash(npm ci:*),Bash(npm install:*),Bash(npm run build:*),Bash(npx tsc:*)"
     tools="$tools,Bash(python3 -m py_compile:*),Bash(python3 -m compileall:*)"
   fi
-  # 설정한 테스트 명령은 묻지 않고 돌린다. 없으면 실행마다 승인 대기로 막혀 턴을 버린다
   tools="$tools$(test_command_tools)"
   tools="$tools$(mcp_allowed_tools)"
   printf '%s' "$tools"
@@ -392,7 +370,6 @@ allowed_tools() {
 push_commits_until_claude_finishes() {
   local pushed_commit="$START_COMMIT" new_commit waited_seconds=0
   until [ -f /tmp/claude-finished ]; do
-    # 1초씩 기다린다: Claude 가 끝나면 바로 빠져나가야 한다
     sleep 1
     waited_seconds=$((waited_seconds + 1))
     if [ "$waited_seconds" -lt "$PUSH_INTERVAL_SECONDS" ]; then
@@ -422,7 +399,6 @@ has_files_work_must_not_push() {
   [ -n "$files" ]
 }
 
-# 테스터가 있으면 테스트 파일은 테스터만 고친다. 일꾼이 고친 테스트 파일을 낸다
 changed_files_of_tester() {
   if has_tester; then
     changed_test_files "$START_COMMIT"
@@ -433,9 +409,7 @@ claude_said_login_is_needed() {
   grep -qiE 'not logged in|please run /login|invalid api key|authentication' /tmp/claude-out.txt 2>/dev/null
 }
 
-# ── 4/4 올리기: 남은 변경 ─────────────────────────────
-
-# Claude 가 쓴 명세(.claude-spec.md)는 커밋하지 않고 이슈 코멘트로 옮긴다. PR 본문도 /tmp/claude-spec.md 를 싣는다
+# 남은 변경을 커밋하기 전에 옮겨야 명세가 커밋되지 않는다
 move_spec_to_issue() {
   rm -f /tmp/claude-spec.md
   if [ ! -f .claude-spec.md ]; then
@@ -461,8 +435,6 @@ commit_remaining_changes() {
   git add -A
   git commit -m "${TASK_TAG}남은 변경 정리"
 }
-
-# ── 4/4 올리기: push 와 PR ────────────────────────────
 
 push_and_open_pr() {
   if [ "$(git rev-parse HEAD)" = "$START_COMMIT" ]; then
@@ -540,7 +512,6 @@ push_branch() {
   done
 }
 
-# 만들지 못하면 PR_NUMBER 가 빈 값이다
 open_or_update_pr() {
   PR_NUMBER=$(open_pr_number)
   if [ -n "$PR_NUMBER" ]; then
@@ -558,17 +529,13 @@ open_or_update_pr() {
   fi
 }
 
-# 이 브랜치로 이미 열린 PR 의 번호. 없으면 빈 값이다
 open_pr_number() {
-  # 예: soo/my-app 의 주인은 soo
   local repository_owner="${GITHUB_REPOSITORY%%/*}"
   github_api GET "pulls?head=${repository_owner}:${BRANCH}&state=open" > /tmp/open-prs.json
   node "$WORK_DIR/pull-request.js" first-number /tmp/open-prs.json
 }
 
-# 이슈에서 다시 착수하면 사람이 그 뒤에 단 요청(코드 수정 요청 따위)이 명세에 들어 있다.
-# 이미 열린 PR 의 본문을 새로 써야 테스터와 리뷰어가 그 요청을 보고, 요청대로 고친 것을 「명세에 없는 변경」으로 지적하지 않는다.
-# 재작업(PR 에서 온 실행)은 명세가 그대로라 고치지 않는다. 못 고쳐도 작업은 계속한다
+# 본문의 명세에 새 요청이 없으면 리뷰어가 요청대로 고친 것을 「명세에 없는 변경」으로 지적한다
 update_pr_body() {
   write_pr_body
   node "$WORK_DIR/pull-request.js" new-body /tmp/pr-body.md > /tmp/pr-change.json
@@ -577,7 +544,6 @@ update_pr_body() {
   fi
 }
 
-# PR 을 만들고 번호를 낸다. 만들지 못하면 GitHub 의 답을 stderr 에 적고 빈 값을 낸다
 create_pr() {
   write_pr_body
   node "$WORK_DIR/pull-request.js" new-pr "$(pr_title)" "$BRANCH" "$BASE_BRANCH" /tmp/pr-body.md > /tmp/new-pr.json
@@ -599,7 +565,7 @@ write_pr_body() {
   } > /tmp/pr-body.md
 }
 
-# 작업 지시의 첫 줄이 제목이다. 예: 「# 로그인 고치기」 → 「로그인 고치기」
+# 예: 「# 로그인 고치기」 → 「로그인 고치기」
 pr_title() {
   local title
   title=$(printf '%s' "$TASK_TEXT" | head -n 1 | sed 's/^#* *//')
@@ -608,7 +574,6 @@ pr_title() {
   printf '%s' "${TASK_TAG}${title:-Claude 자동 변경}"
 }
 
-# 한 일 문장의 앞부분. 예: 「파일 3개를 고쳐 커밋 2개를 만들었어요.」 수정 노드는 무엇을 고쳤는지도 적는다
 changed_did() {
   local files commits what="파일"
   files=$(git diff --name-only "$START_COMMIT" HEAD | wc -l)
@@ -627,8 +592,6 @@ start_next_role() {
   fi
 }
 
-# ── 4/4 올리기: 결과 코멘트 ───────────────────────────
-
 write_result_comment() {
   if [ -z "$CLAUDE_CONTEXT_NUMBER" ]; then
     return 0
@@ -639,15 +602,14 @@ write_result_comment() {
     print_changed_code
   } > /tmp/note.md
 
-  # 바뀐 코드까지 실으면 길어서 코멘트가 거절될 수 있다. 그때는 보고만 올린다
+  # 바뀐 코드까지 실으면 길어서 코멘트가 거절될 수 있다
   if ! write_comment "$CLAUDE_CONTEXT_NUMBER" /tmp/note.md; then
     write_comment "$CLAUDE_CONTEXT_NUMBER" /tmp/note-report.md
   fi
 }
 
-# 보고 뒤에 붙일 실제로 바뀐 코드. PR 본문에는 넣지 않는다: PR 에는 Files 탭이 있다
 print_changed_code() {
-  # 브랜치에 올린 변경만 싣는다: push 를 취소한 변경(설정, 테스트 파일)은 코멘트로도 내보내지 않는다
+  # push 를 취소한 변경(설정, 테스트 파일)은 코멘트로도 내보내지 않는다
   local my_commit pushed_commit
   my_commit=$(git rev-parse HEAD)
   pushed_commit=$(git rev-parse -q --verify "refs/remotes/origin/$BRANCH")
@@ -655,7 +617,7 @@ print_changed_code() {
     return 0
   fi
 
-  # 저장소 글이라 비밀 값을 가린다. 뽑거나 가리지 못하면 싣지 않는다
+  # 비밀 값을 가리지 못하면 싣지 않는다
   local code_diff
   if ! code_diff=$(node "$SHARED_DIR/diff-report.js" "$START_COMMIT" "$COMMIT_MAX_LINES" 2>/dev/null \
     | node "$SHARED_DIR/scrub-secrets.js"); then

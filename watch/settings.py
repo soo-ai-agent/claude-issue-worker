@@ -17,7 +17,7 @@ def read_settings() -> dict[str, str]:
     for path in reversed(paths):
         try:
             values = read_settings_file(path)
-        except Exception as error:  # 설정을 못 읽어도 지켜보기는 기본값으로 돈다
+        except Exception as error:
             print(f"설정 파일을 읽지 못했어요({path}) — 엔진 기본값으로 돌아요: {error}", file=sys.stderr)
             continue
         for name, value in values.items():

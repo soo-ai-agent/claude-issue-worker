@@ -1,5 +1,3 @@
-# GitHub 에 요청을 보낸다. 코멘트, 단계 라벨, 계약 문서 받기
-
 github_api() {
   local method="$1" path="$2"
   shift 2
@@ -21,7 +19,6 @@ write_comment() {
 
 STEP_LABELS="claude-testing claude-reviewing claude-fixing claude-ci claude-passed claude-halted"
 
-# PR 에는 단계 라벨을 하나만 남긴다
 set_step_label() {
   local pr_number="$1" new_label="$2" old_label
   for old_label in $STEP_LABELS; do
@@ -34,7 +31,6 @@ set_step_label() {
   fi
 }
 
-# 여러 저장소가 함께 지키는 계약 문서를 다른 저장소(CLAUDE_CONTRACT_PROJECT)에서 받는다
 download_contract() {
   if [ -z "$CLAUDE_CONTRACT_PROJECT" ]; then
     return 0

@@ -1,14 +1,12 @@
-// 로그 파일의 글을 읽는다. 첫 줄은 엔진이 붙인 머리말이고 그 아래가 역할이 찍은 출력이다
-// 머리말의 예: 「# claude-log role=work run=42 attempt=1 target=issue#5 status=success started=… finished=… did=…」
 import type { LogHeader, LogLine, LogTarget } from "@/features/logs/types";
 import type { LogFile } from "@/types/shared";
 
 const HEADER_START = "# claude-log ";
 const DID_START = " did=";
-// 터미널의 색 코드. 예: 「\x1b[32m」
+// 예: 「\x1b[32m」
 const ANSI_PATTERN = /\x1b\[[0-9;?]*[A-Za-z]/g;
 const ISSUE_NUMBER_PATTERN = /^[1-9]\d{0,8}$/;
-// 마크다운 표의 둘째 줄. 예: 「|---|---:|」
+// 예: 「|---|---:|」
 const TABLE_RULE_PATTERN = /^\|(\s*:?-{3,}:?\s*\|)+\s*$/;
 
 // ponytail: 낱말로 고르는 어림 규칙이라 오류가 아닌 줄도 오류로 셀 수 있다
@@ -27,7 +25,7 @@ interface RunKey {
   attempt: number;
 }
 
-// 주소의 「123-2」를 실행 번호 123, 둘째 시도로 읽는다
+// 예: 「123-2」
 export function parseRunKey(value: string): RunKey | null {
   const match = /^(\d+)-(\d+)$/.exec(value);
   return match === null ? null : { runId: Number(match[1]), attempt: Number(match[2]) };
@@ -71,7 +69,8 @@ function removeOverwrittenText(line: string): string {
 }
 
 function parseHeaderLine(line: string): LogHeader {
-  // 엔진이 쓰는 did 문장에는 빈칸이 있어 머리말 맨 끝에 온다
+  // did 문장에는 빈칸이 있어 머리말 맨 끝에 온다
+  // 예: 「# claude-log role=work run=42 attempt=1 target=issue#5 status=success started=… finished=… did=…」
   let fieldText = line;
   let doneText = "";
   const didIndex = line.indexOf(DID_START);
@@ -95,7 +94,6 @@ function parseHeaderLine(line: string): LogHeader {
   };
 }
 
-// 「role=work run=42」를 { role: "work", run: "42" } 로 바꾼다
 function readHeaderFields(text: string): Partial<Record<string, string>> {
   const fields: Partial<Record<string, string>> = {};
   for (const part of text.split(" ")) {
@@ -138,7 +136,7 @@ export function filterLines(lines: LogLine[], query: string, errorsOnly: boolean
   });
 }
 
-// 「issue#5」, 「Claude test PR #10」 끝의 이슈나 PR 을 읽는다
+// 예: 「issue#5」, 「Claude test PR #10」
 export function parseTarget(value: string | null): LogTarget | null {
   const match = /(issue|pr) ?#(\d+)\s*$/i.exec(value ?? "");
   if (match === null) {
@@ -148,7 +146,7 @@ export function parseTarget(value: string | null): LogTarget | null {
   return { kind, number: Number(match[2]) };
 }
 
-// 코멘트에서 그것을 남긴 실행의 번호를 읽는다. 예: 「<!-- claude-run:77 -->」, 「…/actions/runs/88」
+// 예: 「<!-- claude-run:77 -->」, 「…/actions/runs/88」
 export function readRunId(text: string | null): number | null {
   if (text === null) {
     return null;

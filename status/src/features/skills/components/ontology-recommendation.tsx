@@ -1,4 +1,3 @@
-// 「분류」 화면의 추천. 이 저장소에 맞는 스킬 그룹을 보이고, 누르면 설정을 추천 그룹으로 바꾼다
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -140,7 +139,6 @@ function ApplyAction({ isChecking, canWrite, isSaving, onClick }: ApplyActionPro
   );
 }
 
-// 이 용어가 왜 맞는지 한 줄로 알린다
 function MatchReasonText({ match, terms }: { match: TermMatch; terms: Term[] }) {
   if (match.reason === MatchReason.ALWAYS) {
     return "늘 붙어요";

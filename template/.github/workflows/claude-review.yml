@@ -1,9 +1,7 @@
-# 리뷰 — 일꾼이나 테스터가 이 워크플로를 띄워요.
-#   파일 이름을 바꾸면 엔진이 찾지 못해요 (일꾼이 claude-review.yml 을 부릅니다).
-#   엔진 저장소 주소(soo-ai-agent/claude-issue-worker)는 실제 GitHub 주소로 바꿔요.
+# 파일 이름을 바꾸면 엔진이 찾지 못해요.
+# 엔진 저장소 주소(soo-ai-agent/claude-issue-worker)는 실제 GitHub 주소로 바꿔요.
 
 name: claude-review
-# Actions 목록에서 어느 PR 의 실행인지 보이게 해요
 run-name: "claude-review PR #${{ inputs.pr_number }}"
 
 on:

@@ -1,4 +1,3 @@
-// 「요약」 탭. 숫자 카드, 평가 항목별 점수, 채점기별 통과율을 보인다
 import { Section } from "@/components/ui/section";
 import { KpiCards } from "@/features/eval/components/kpi-cards";
 import { RateBars } from "@/features/eval/components/rate-bars";
@@ -15,14 +14,12 @@ import {
   type RateRow,
 } from "@/features/eval/types";
 
-// 예: 「detect = 결함 탐지, fp = 오탐 없음」
 const CRITERIA_TEXT = CRITERIA.map(
   (criterion) => `${criterion} = ${CRITERION_LABELS[criterion]}`,
 ).join(", ");
 
 interface CompareSummaryTabProps {
   candidate: EvalSummary;
-  // 견줄 수 없으면 null
   baseline: EvalSummary | null;
   columns: MatrixColumn[];
   history: EvalPoint[];

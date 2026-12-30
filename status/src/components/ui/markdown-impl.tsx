@@ -1,4 +1,3 @@
-// 마크다운을 실제로 그리는 곳. 남이 쓴 글도 그리므로 위험한 HTML 을 거른다
 import MDEditor from "@uiw/react-md-editor/nohighlight";
 import type { ComponentProps, MouseEvent } from "react";
 import rehypeRaw from "rehype-raw";
@@ -31,7 +30,7 @@ const SAFE_PREVIEW: PreviewOptions = {
     if (type !== "rehype") {
       return plugins;
     }
-    // 믿을 수 없는 HTML 을 먼저 거르고 나머지를 달아야, 공격은 막고 뒤에서 붙인 것은 지워지지 않는다
+    // 믿을 수 없는 HTML 을 먼저 걸러야, 공격은 막고 뒤의 플러그인이 붙인 것은 지워지지 않는다
     return [rehypeRaw, [rehypeSanitize, ALLOWED_HTML], rehypeDiffLines, ...plugins];
   },
   urlTransform: getSafeUrl,
@@ -61,7 +60,6 @@ export function MarkdownViewImpl({ text, compact, inline }: MarkdownViewProps) {
 }
 
 export default function MarkdownEditorImpl(props: MarkdownEditorProps) {
-  // 편집기의 미리 보기 칸에서 누른 링크만 새 탭으로 연다
   function openPreviewLink(event: MouseEvent<HTMLElement>) {
     const isInPreview = (event.target as Element).closest(".w-md-editor-preview") !== null;
     if (isInPreview) {

@@ -1,4 +1,3 @@
-// 스킬 저장소의 어느 버전을 쓸지 고른다. 기본 브랜치, 다른 브랜치, 태그, 커밋 번호 가운데 하나다
 import { useQuery } from "@tanstack/react-query";
 import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
 
@@ -35,7 +34,6 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
   const choices = makeVersionChoices({ defaultBranch, branches, tags, keep: [saved, value] });
   const branchChoices = choices.filter((choice) => choice.kind === VersionKind.BRANCH);
   const tagChoices = choices.filter((choice) => choice.kind === VersionKind.TAG);
-  // 브랜치와 태그는 많아서 「다른 버전 고르기」 안에 접어 둔다
   const foldedChoices = [...branchChoices, ...tagChoices];
   const mainChoices = choices.filter((choice) => !foldedChoices.includes(choice));
 
@@ -53,7 +51,6 @@ export function VersionPicker({ repo, defaultBranch, saved, value, onChange }: V
     if (kind === VersionKind.COMMIT) {
       return PIN_HINT;
     }
-    // 목록을 받기 전에는 브랜치나 태그도 직접 적은 이름으로 보이므로 설명하지 않는다
     return versionsQuery.isPending ? null : CUSTOM_HINT;
   }
 
