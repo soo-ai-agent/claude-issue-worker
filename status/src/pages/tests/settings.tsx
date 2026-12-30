@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
 import { SETTINGS_SYSTEM_PATH } from "@/config/paths";
 import { SettingsForm } from "@/features/settings/components/settings-form";
 import { TEST_CAPTURE_FIELD, TEST_COMMAND_FIELDS } from "@/features/settings/utils/test-fields";
@@ -32,7 +33,7 @@ export function TestSettingsRoute() {
 }
 
 const TEST_WORKFLOW_FILE = ".github/workflows/claude-test.yml";
-const TEST_WORKFLOW_URL = `https://github.com/soo-ai-agent/claude-issue-worker/blob/main/template/${TEST_WORKFLOW_FILE}`;
+const TEST_WORKFLOW_URL = `${ENGINE_REPOSITORY_URL}/blob/main/template/${TEST_WORKFLOW_FILE}`;
 
 // 테스터가 켜져 있는지, 꺼져 있으면 무엇이 빠졌는지 알려 준다
 function TesterStatus() {

@@ -7,6 +7,7 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
 import type { Role } from "@/config/engine";
 import styles from "@/features/logs/components/logs.module.css";
 import { useLogRows } from "@/features/logs/hooks/use-log-rows";
@@ -24,8 +25,7 @@ import { StatusTone } from "@/types/shared";
 // 「더 읽기」를 누를 때마다 더 읽는 로그 수
 const MORE_READ_COUNT = 30;
 
-const LOGS_DOCS_URL =
-  "https://github.com/soo-ai-agent/claude-issue-worker/blob/main/docs/flow.md#실행-로그";
+const LOGS_DOCS_URL = `${ENGINE_REPOSITORY_URL}/blob/main/docs/flow.md#실행-로그`;
 
 interface LogListProps {
   // 없으면 모든 역할을 보인다
