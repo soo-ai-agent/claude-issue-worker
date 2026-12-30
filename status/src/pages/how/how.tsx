@@ -1,17 +1,20 @@
 // 「동작 방식」 화면. 이슈 하나가 거치는 역할과, 역할이 붙이는 라벨의 뜻을 설명한다
+import { Link } from "react-router-dom";
+
 import { PageHeader } from "@/components/layouts/page-header";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
+import { EngineLabel, type Handoff, LABEL_INFOS, ROLES, type Role, RoleKey } from "@/config/engine";
 import {
-  EngineLabel,
-  type Handoff,
-  LABEL_INFOS,
-  ROLES,
-  type Role,
-  type RoleKey,
-} from "@/config/engine";
+  AUTOMATION_PATH,
+  LOGS_PATH,
+  SETTINGS_AUTOMATION_PATH,
+  SETTINGS_PATH,
+  SETTINGS_SYSTEM_PATH,
+  TESTS_PATH,
+} from "@/config/paths";
 import styles from "@/features/dashboard/components/how/how.module.css";
 import { StatusTone } from "@/types/shared";
 
@@ -30,6 +33,23 @@ const TONE_BY_LABEL: Record<EngineLabel, StatusTone> = {
   [EngineLabel.CI]: StatusTone.IDLE,
   [EngineLabel.PASSED]: StatusTone.OK,
   [EngineLabel.HALTED]: StatusTone.FAILED,
+};
+
+const AGENT_SETTINGS = { label: "설정", to: `${SETTINGS_PATH}/agent` };
+// 착수와 정리는 지켜보기와 한 파일로 돌아, 「자동화」에서 셋이 함께 켜지고 꺼진다.
+// 지켜보기만 끄는 칸(「PR 뒤 자동화 켜기」)은 설정의 「CI 지켜보기」 탭에 있다
+const ON_OFF = { label: "켜고 끄기", to: AUTOMATION_PATH };
+
+// 역할마다 사람이 손댈 수 있는 곳
+const ROLE_PLACES: Record<RoleKey, { label: string; to: string }> = {
+  [RoleKey.DISPATCH]: ON_OFF,
+  [RoleKey.WORK]: AGENT_SETTINGS,
+  [RoleKey.TEST]: { label: "설정", to: `${TESTS_PATH}/settings` },
+  [RoleKey.REVIEW]: AGENT_SETTINGS,
+  [RoleKey.WATCH]: { label: "설정", to: `${SETTINGS_AUTOMATION_PATH}?part=ci` },
+  [RoleKey.CLEANUP]: ON_OFF,
+  [RoleKey.EVAL]: { label: "설정", to: `${SETTINGS_AUTOMATION_PATH}?part=eval` },
+  [RoleKey.WORKSPACE]: AGENT_SETTINGS,
 };
 
 export function HowRoute() {
@@ -61,6 +81,8 @@ function RoleFlow() {
         <a href={FLOW_DOCS_URL} target="_blank" rel="noopener noreferrer">
           전체 흐름을 그림으로 보기(새 탭)
         </a>
+        {" · "}
+        <Link to={SETTINGS_SYSTEM_PATH}>이 저장소에 설치된 역할 보기</Link>
       </p>
     </Section>
   );
@@ -102,17 +124,13 @@ function LabelDictionary() {
 
 function RoleCard({ role }: { role: Role }) {
   return (
-    <Section title={role.name} id={role.key}>
+    <Section title={role.name} id={role.key} actions={<RoleLinks role={role} />}>
       <p className={styles.trigger}>
         <TextWithCode text={role.trigger} />
       </p>
       <details className={styles.detail}>
         <summary>하는 일 자세히</summary>
         <div className={styles.rows}>
-          <h4 className={styles.rowTitle}>워크플로</h4>
-          <p className={styles.rowBody}>
-            <code>{role.workflow}</code>
-          </p>
           <h4 className={styles.rowTitle}>하는 일</h4>
           <ol className={styles.rowBody}>
             {role.steps.map((step) => (
@@ -134,6 +152,22 @@ function RoleCard({ role }: { role: Role }) {
         </div>
       </details>
     </Section>
+  );
+}
+
+// 역할 카드 머리의 링크 둘. 카드마다 글자가 같아, 화면 읽기 프로그램에는 역할 이름을 붙여 읽어 준다
+function RoleLinks({ role }: { role: Role }) {
+  const place = ROLE_PLACES[role.key];
+  return (
+    <span className={styles.roleLinks}>
+      <Link to={place.to} aria-label={`${role.name} ${place.label}`}>
+        {place.label}
+      </Link>
+      {" · "}
+      <Link to={`${LOGS_PATH}?role=${role.key}`} aria-label={`${role.name} 로그`}>
+        로그
+      </Link>
+    </span>
   );
 }
 
