@@ -1,6 +1,7 @@
 // Claude 에게 보낼 글을 적는 칸. 대시보드에서 프롬프트를 받는 곳은 모두 이 조각을 쓴다.
 // 모델과 노력 고르기, 스킬 보기, / 명령, Ctrl+Enter 로 보내기가 여기에 있다
 import {
+  type FocusEvent,
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
@@ -14,6 +15,7 @@ import { flushSync } from "react-dom";
 
 import { Button } from "@/components/ui/button";
 import { PromptToolbar } from "@/features/prompt/components/prompt-toolbar";
+import { SkillsPanel } from "@/features/prompt/components/skills-panel";
 import { usePromptSkills } from "@/features/prompt/hooks/use-prompt-skills";
 import {
   CommandName,
@@ -50,6 +52,8 @@ interface PromptComposerProps {
   fieldRef?: RefObject<HTMLTextAreaElement | null>;
   // 주면 /clear 로 새 대화를 연다
   onClear?: () => void;
+  // 넘친 것을 자르는 상자 안이면 참. 목록이 위로 뜨지 않고 칸 안에 자리를 차지한다
+  isListInline?: boolean;
   // 보내기 버튼 앞에 둘 버튼
   actions?: ReactNode;
 }
@@ -72,12 +76,16 @@ export function PromptComposer(props: PromptComposerProps) {
   const choice = usePromptChoice();
 
   const hasSlash = /^\//m.test(value);
-  const { skills, isPending, error } = usePromptSkills(props.reader, hasSlash || isSkillsOpen);
+  const { defaultModel, alwaysNames, skills, isPending, error } = usePromptSkills(
+    props.reader,
+    hasSlash || isSkillsOpen,
+  );
   const isListKnown = !isPending && error === null;
   const calledSkills = findCalledSkills(
     value,
     isListKnown ? skills.map((skill) => skill.name) : null,
   );
+  const usedSkillNames = new Set([...alwaysNames, ...calledSkills]);
   const slashWord = findSlashWord(value, cursor);
   const allItems = makeSlashItems(skills, props.onClear !== undefined);
   const items = slashWord === null ? [] : filterSlashItems(allItems, slashWord);
@@ -152,11 +160,39 @@ export function PromptComposer(props: PromptComposerProps) {
     const command = readCommand(value);
     const canRun = command !== null && allItems.some((item) => item.command === command.name);
     if (canRun) {
+      // 글이 비면 누른 「보내기」가 꺼지며 초점을 잃는다. 그것을 칸을 떠난 것으로 보지 않게 먼저 옮긴다
+      fieldRef.current?.focus();
       changeTextNow("", 0);
       runCommand(command.name, command.value);
     } else if (props.canSend && value.trim() !== "") {
       setIsSkillsOpen(false);
       props.onSend({ ...choice, skills: calledSkills });
+    }
+  }
+
+  function toggleSkills() {
+    setIsMenuClosed(true);
+    setIsSkillsOpen(!isSkillsOpen);
+  }
+
+  // 칸 밖을 누르거나 옮겨 가면 떠 있는 목록을 닫는다
+  function closeWhenLeft(event: FocusEvent<HTMLFormElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setIsMenuClosed(true);
+      setIsSkillsOpen(false);
+    }
+  }
+
+  // 코드 수정 요청처럼 Escape 로 닫히는 칸과 창(dialog) 안에서도 떠 있는 목록만 닫는다
+  function closeByEscape(event: KeyboardEvent<HTMLFormElement>) {
+    const target = event.target as Element;
+    const isInInnerDialog = target.closest("dialog") !== event.currentTarget.closest("dialog");
+    if (event.key === "Escape" && !isInInnerDialog && (isMenuOpen || isSkillsOpen)) {
+      event.preventDefault();
+      event.stopPropagation();
+      setIsMenuClosed(true);
+      setIsSkillsOpen(false);
+      fieldRef.current?.focus();
     }
   }
 
@@ -183,20 +219,20 @@ export function PromptComposer(props: PromptComposerProps) {
     } else if (event.key === "Tab" || (event.key === "Enter" && !event.shiftKey)) {
       event.preventDefault();
       pickItem(activeItem);
-    } else if (event.key === "Escape") {
-      // 코드 수정 요청처럼 Escape 로 닫히는 칸과 창(dialog) 안에서도 목록만 닫는다
-      event.preventDefault();
-      event.stopPropagation();
-      setIsMenuClosed(true);
     }
   }
 
   return (
-    <form className={styles.composer} onSubmit={submit}>
+    <form
+      className={styles.composer}
+      onSubmit={submit}
+      onBlur={closeWhenLeft}
+      onKeyDown={closeByEscape}
+    >
       <label className={props.isLabelHidden ? "sr-only" : styles.label} htmlFor={fieldId}>
         {props.label}
       </label>
-      <div className={styles.fieldBox}>
+      <div className={styles.box} data-inline={props.isListInline ? "" : undefined}>
         {isMenuOpen && (
           <SlashMenu id={menuId} items={items} activeItem={activeItem} onPick={pickItem} />
         )}
@@ -219,29 +255,40 @@ export function PromptComposer(props: PromptComposerProps) {
           onKeyDown={handleKey}
           onBlur={() => setIsMenuClosed(true)}
         />
+        <div className={styles.foot}>
+          <PromptToolbar
+            defaultModel={defaultModel}
+            usedSkillCount={usedSkillNames.size}
+            isSkillsOpen={isSkillsOpen}
+            onToggleSkills={toggleSkills}
+            modelRef={modelRef}
+            effortRef={effortRef}
+          />
+          {isSkillsOpen && (
+            <SkillsPanel
+              alwaysNames={alwaysNames}
+              calledNames={calledSkills.filter((name) => !alwaysNames.includes(name))}
+              skills={skills}
+              isPending={isPending}
+              error={error}
+              onCall={callSkill}
+            />
+          )}
+          <div className={styles.actions}>
+            {props.actions}
+            <Button
+              type="submit"
+              data-variant="primary"
+              disabled={!props.canSend || value.trim() === ""}
+            >
+              {props.submitLabel ?? "보내기"}
+            </Button>
+          </div>
+        </div>
       </div>
-      <PromptToolbar
-        reader={props.reader}
-        calledSkills={calledSkills}
-        isSkillsOpen={isSkillsOpen}
-        onToggleSkills={setIsSkillsOpen}
-        onCallSkill={callSkill}
-        modelRef={modelRef}
-        effortRef={effortRef}
-      />
-      <div className={styles.foot}>
-        <span id={`${fieldId}-hint`} className={styles.hint}>
-          {props.hint ?? "/ 로 명령과 스킬 · Ctrl+Enter 로 보내기"}
-        </span>
-        {props.actions}
-        <Button
-          type="submit"
-          data-variant="primary"
-          disabled={!props.canSend || value.trim() === ""}
-        >
-          {props.submitLabel ?? "보내기"}
-        </Button>
-      </div>
+      <p id={`${fieldId}-hint`} className={styles.hint}>
+        {props.hint ?? "/ 로 명령과 스킬 · Ctrl+Enter 로 보내기"}
+      </p>
     </form>
   );
 }
@@ -261,14 +308,15 @@ function SlashMenu({ id, items, activeItem, onPick }: SlashMenuProps) {
           key={getItemId(id, item)}
           ref={item === activeItem ? scrollIntoMenu : undefined}
           id={getItemId(id, item)}
+          className={styles.item}
           role="option"
           aria-selected={item === activeItem}
           // 누르는 동안 글 칸이 초점을 잃으면 목록이 먼저 닫힌다
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => onPick(item)}
         >
-          <span className={styles.skillName}>/{item.name}</span>
-          <span className={styles.skillText}>{item.description}</span>
+          <span className={styles.itemName}>/{item.name}</span>
+          <span className={styles.itemText}>{item.description}</span>
         </li>
       ))}
     </ul>

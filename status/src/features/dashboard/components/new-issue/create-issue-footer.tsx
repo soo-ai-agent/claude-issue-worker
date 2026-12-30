@@ -1,6 +1,5 @@
 // 초안 칸의 바닥 줄. 초안을 이슈로 맡기고, 맡긴 뒤에는 다음에 할 일을 보여 준다
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -8,10 +7,8 @@ import { Button } from "@/components/ui/button";
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
 import { ISSUES_PATH, TOKEN_PATH, getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
-import { PromptToolbar } from "@/features/prompt/components/prompt-toolbar";
 import { usePromptChoice } from "@/features/prompt/hooks/use-prompt-choice";
-import { PromptReader } from "@/features/prompt/types";
-import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
+import { addPromptOptions, describeOptions } from "@/features/prompt/utils/prompt-options";
 import { boardOptions } from "@/lib/github/board";
 import { createIssue } from "@/lib/github/issue";
 import { saveThreadIssue, threadsOptions, workspaceQueryKeys } from "@/lib/github/workspace";
@@ -44,7 +41,6 @@ export function CreateIssueFooter({
 }: CreateIssueFooterProps) {
   const queryClient = useQueryClient();
   const choice = usePromptChoice();
-  const [isSkillsOpen, setIsSkillsOpen] = useState(false);
   const creation = useMutation({
     mutationFn: createIssue,
     onSuccess: async (issue) => {
@@ -86,26 +82,22 @@ export function CreateIssueFooter({
     });
   }
 
+  // 일꾼도 「대화」 칸에서 고른 모델과 노력으로 일한다
+  const options = { ...choice, skills: [] };
+  const choiceText = describeOptions(options);
+
   function create() {
-    creation.mutate({
-      title: title.trim(),
-      body: addPromptOptions(body, { ...choice, skills: [] }),
-    });
+    creation.mutate({ title: title.trim(), body: addPromptOptions(body, options) });
   }
 
   if (issueNumber === null) {
     return (
       <>
-        <div className={styles.workerChoice}>
-          <PromptToolbar
-            reader={PromptReader.WORKER}
-            calledSkills={[]}
-            isSkillsOpen={isSkillsOpen}
-            onToggleSkills={setIsSkillsOpen}
-          />
-        </div>
         <footer className={styles.panelFoot}>
-          <span className={styles.hint}>{getCreateHint(title, body, checklistCount, isBusy)}</span>
+          <span className={styles.hint}>
+            {getCreateHint(title, body, checklistCount, isBusy)}
+            {canCreate && choiceText !== "" && ` (${choiceText})`}
+          </span>
           <Link className="button" to={ISSUES_PATH} onClick={onRemoveSavedDraft}>
             취소
           </Link>

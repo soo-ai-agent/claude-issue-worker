@@ -161,6 +161,7 @@ export function CodeRequestForm({
         )}
         <PromptComposer
           reader={PromptReader.WORKER}
+          isListInline
           fieldRef={fieldRef}
           label="어떻게 고치면 좋을까요?"
           maxLength={REQUEST_TEXT_MAX}
