@@ -14,7 +14,7 @@ import { findRunActivity, mergeAllComments } from "@/features/dashboard/utils/wo
 import { issueDetailOptions } from "@/lib/github/issue";
 import type { Comment } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
-import { isStopComment, CommentStart } from "@/utils/comment-kind";
+import { CommentStart, isReviewComment, isStopComment, isTestComment } from "@/utils/comment-kind";
 
 const CODE_SECTION_START = "\n## 바뀐 코드\n";
 
@@ -41,7 +41,7 @@ export function IssueOverviewRoute() {
   const isResultOpen = detail.issue.state === "closed" || cause === PersonCause.NO_CHANGE;
   return (
     <>
-      <NowSection detail={detail} comments={comments} lastResult={lastResult} />
+      <NowSection detail={detail} comments={comments} />
       {lastResult !== undefined && (
         <LastResult issueNumber={issueNumber} lastResult={lastResult} isOpen={isResultOpen} />
       )}
@@ -56,15 +56,15 @@ export function IssueOverviewRoute() {
 interface NowSectionProps {
   detail: IssueDetail;
   comments: Comment[];
-  lastResult: Comment | undefined;
 }
 
 // 도는 중이면 실시간 활동, 멈췄으면 멈춘 까닭. 둘 다 아니면 그릴 것이 없다
-function NowSection({ detail, comments, lastResult }: NowSectionProps) {
+function NowSection({ detail, comments }: NowSectionProps) {
   const isClosed = detail.issue.state === "closed";
   const run = findUnfinishedRun(detail);
   const activity = findRunActivity(comments, run);
-  const openStop = findOpenStop(getDetailStage(detail), comments, lastResult);
+  // 실행이 도는 중이면 멈춘 것이 아니다. 「다시 돌리기」는 결과가 달릴 때까지 코멘트를 남기지 않아 실행으로 안다
+  const openStop = run === null ? findOpenStop(getDetailStage(detail), comments) : undefined;
   if (run === null && openStop === undefined) {
     return null;
   }
@@ -110,21 +110,25 @@ function LastResult({ issueNumber, lastResult, isOpen }: LastResultProps) {
   );
 }
 
-// 멈췄다는 코멘트 가운데 아직 풀리지 않은 것. 그 뒤에 새 결과가 나왔으면 풀린 것이다
-function findOpenStop(
-  state: StageState,
-  comments: Comment[],
-  lastResult: Comment | undefined,
-): Comment | undefined {
+// 멈췄다는 코멘트 가운데 아직 풀리지 않은 것. 그 뒤에 다시 착수했거나 새 결과가 나왔으면 풀린 것이다
+function findOpenStop(state: StageState, comments: Comment[]): Comment | undefined {
   // 사람이 할 일이 정해졌으면 IssueLayout 이 탭 위에 따로 보여 준다
   if (findPersonGuide(state) !== null) {
     return undefined;
   }
-  const lastStop = comments.findLast(isStopComment);
-  if (lastStop === undefined || lastResult === undefined) {
-    return lastStop;
+  const lastStopIndex = comments.findLastIndex(isStopComment);
+  if (lastStopIndex === -1) {
+    return undefined;
   }
-  return lastStop.created_at > lastResult.created_at ? lastStop : undefined;
+  const commentsAfterStop = comments.slice(lastStopIndex + 1);
+  const isResolved = commentsAfterStop.some(isRestartOrResult);
+  return isResolved ? undefined : comments[lastStopIndex];
+}
+
+function isRestartOrResult(comment: Comment): boolean {
+  const isRestart = comment.body.startsWith(CommentStart.DISPATCH);
+  const isWorkReport = comment.body.startsWith(CommentStart.WORK_REPORT);
+  return isRestart || isWorkReport || isTestComment(comment) || isReviewComment(comment);
 }
 
 function getFirstLineText(comment: Comment): string {

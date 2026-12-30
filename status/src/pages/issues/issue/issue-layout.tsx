@@ -19,7 +19,7 @@ import styles from "@/features/dashboard/components/issue/issue-frame.module.css
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
 import { StageFlow } from "@/features/dashboard/components/stage-flow";
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
-import { Progress, Stage, type StageState } from "@/features/dashboard/types";
+import { Stage, type StageState } from "@/features/dashboard/types";
 import {
   PERSON_ACTION_TEXT,
   PersonAction,
@@ -28,13 +28,16 @@ import {
   findPersonActionPath,
 } from "@/features/dashboard/utils/person";
 import { makePersonLinks } from "@/features/dashboard/utils/person-links";
-import { getDetailStage, makeStageSentence, NEXT_TEXT } from "@/features/dashboard/utils/stage";
+import { getDetailStage, NEXT_TEXT } from "@/features/dashboard/utils/stage";
 import { findRefixStage, mergeAllComments } from "@/features/dashboard/utils/work-rounds";
+import { readFailedTests } from "@/features/tests/utils/test-report";
 import { isNotFound } from "@/lib/error-message";
 import { issueDetailOptions } from "@/lib/github/issue";
 import { IssueTabs } from "@/pages/issues/issue/issue-tabs";
-import type { Issue } from "@/types/github";
+import type { Comment, Issue } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
+import { hasClaudeLabel } from "@/utils/claude-label";
+import { isTestComment } from "@/utils/comment-kind";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 export function IssueLayout() {
@@ -149,6 +152,8 @@ interface NowAndNextProps {
 function NowAndNext({ detail, state, pathname }: NowAndNextProps) {
   const now = findNowLine(state, detail);
   const nextText = NEXT_TEXT[state.stage];
+  // 착수는 claude 라벨이 붙은 이슈만 읽는다. 라벨이 없으면 기다려도 시작하지 않는다
+  const isLeftOut = state.stage === Stage.QUEUE && !hasClaudeLabel(detail.issue);
   if (now === null && nextText === undefined) {
     return null;
   }
@@ -169,7 +174,16 @@ function NowAndNext({ detail, state, pathname }: NowAndNextProps) {
           </dd>
         </div>
       )}
-      {nextText !== undefined && (
+      {isLeftOut && (
+        <div>
+          <dt>다음</dt>
+          <dd>
+            claude 라벨이 없어 자동화가 맡지 않아요. <a href={detail.issue.html_url}>GitHub</a> 에서
+            claude 라벨을 붙여 주세요.
+          </dd>
+        </div>
+      )}
+      {!isLeftOut && nextText !== undefined && (
         <div>
           <dt>다음</dt>
           <dd>
@@ -341,18 +355,18 @@ const REFIX_LINES: Partial<Record<Stage, NowLine>> = {
   [Stage.CI]: { text: "자동 검사가 실패해 일꾼이 다시 고쳐요.", action: PersonAction.PR },
 };
 
-// 「지금」 줄에 적을 글. 띠가 이미 말한 것(어느 단계에서 기다리는 중)은 다시 적지 않아 null 이다
+// 「지금」 줄에 적을 글. 띠가 이미 말한 것(어느 단계에서 도는 중, 기다리는 중)은 다시 적지 않아 null 이다
 function findNowLine(state: StageState, detail: IssueDetail): NowLine | null {
   if (state.stage === Stage.WORK) {
-    const refixStage = findRefixStage(mergeAllComments(detail));
+    const comments = mergeAllComments(detail);
+    const refixStage = findRefixStage(comments);
     const refixLine = refixStage === null ? undefined : REFIX_LINES[refixStage];
+    if (refixLine !== undefined && refixStage === Stage.TEST) {
+      return { ...refixLine, text: `${refixLine.text}${makeFailedTestNote(comments)}` };
+    }
     if (refixLine !== undefined) {
       return refixLine;
     }
-  }
-  // 어느 역할이 몇 분째 도는지
-  if (state.progress === Progress.RUNNING) {
-    return { text: makeStageSentence(state) };
   }
   // 닫힌 이슈는 PR 이 병합됐는지
   const { pullRequest } = detail;
@@ -363,6 +377,22 @@ function findNowLine(state: StageState, detail: IssueDetail): NowLine | null {
     return { text: `PR #${pullRequest.number} 은 병합되지 않았어요` };
   }
   return { text: `PR #${pullRequest.number} 병합됨` };
+}
+
+// 마지막 테스트 보고에 실패한 테스트의 이름이 있으면 「지금」 줄 뒤에 붙일 글. 예: 「 실패한 테스트: 음수 수량을 거부한다 외 1개.」
+// 글의 꼴은 테스트 화면(tests.ts 의 makeVerdictNote)과 같게 둔다. 이름이 없는 옛 보고에서는 빈 글이다
+function makeFailedTestNote(comments: Comment[]): string {
+  const report = comments.findLast(isTestComment);
+  const failedTests = report === undefined ? [] : readFailedTests(report.body);
+  if (failedTests.length === 0) {
+    return "";
+  }
+  const firstName = failedTests[0].name;
+  const otherCount = failedTests.length - 1;
+  if (otherCount === 0) {
+    return ` 실패한 테스트: ${firstName}.`;
+  }
+  return ` 실패한 테스트: ${firstName} 외 ${otherCount}개.`;
 }
 
 // 지금 탭 말고 다른 곳에 누를 것이 있는가. 병합 대기의 PR 탭처럼 할 일이 지금 탭에 있거나,
