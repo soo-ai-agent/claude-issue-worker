@@ -82,7 +82,7 @@ function WorkflowGuide({ hasMissingValue }: { hasMissingValue: boolean }) {
       테스터를 돌리는 파일(<code>claude-test.yml</code>)을 이 저장소의{" "}
       <code>.github/workflows</code> 폴더에 넣어요.{" "}
       <a href={TEST_WORKFLOW_URL} target="_blank" rel="noreferrer">
-        넣을 파일 보기
+        넣을 파일 보기(새 탭)
       </a>
       {" · "}
       <Link to={SETTINGS_SYSTEM_PATH}>무엇이 빠졌는지 점검하기</Link>
