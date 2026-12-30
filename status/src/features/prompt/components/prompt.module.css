@@ -41,6 +41,12 @@
   list-style: none;
 }
 
+/* 창(dialog)은 넘친 것을 자르므로 목록이 창 안에 자리를 차지하게 한다 */
+dialog .menu {
+  position: static;
+  margin-bottom: 4px;
+}
+
 .menu li {
   display: flex;
   align-items: baseline;

@@ -28,6 +28,7 @@ test("고른 것을 붙인 글을 다시 읽으면 글과 고른 것으로 나�
 test("줄 맨 앞에 적은 있는 스킬만 부른 것으로 센다", () => {
   const text = "/review 봐 줘\n/tmp/a 를 지워\n가운데 /commit\n/없음\n/review";
   expect(findCalledSkills(text, ["review", "commit", "tmp"])).toEqual(["review"]);
+  expect(findCalledSkills("/a\n/b\n고쳐 줘", null)).toEqual(["a", "b"]);
 });
 
 test("고른 것을 한 줄로 적는다", () => {

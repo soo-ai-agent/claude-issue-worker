@@ -55,11 +55,13 @@ export function readPromptOptions(sent: string): { text: string; options: Prompt
   };
 }
 
-// 글에서 부른 스킬. 있는 스킬만 센다
-export function findCalledSkills(text: string, skillNames: string[]): string[] {
+// 글에서 부른 스킬. 있는 스킬만 세되, 목록을 아직 모르면(null) 적은 대로 센다. 없는 스킬은 엔진이 거른다
+export function findCalledSkills(text: string, skillNames: string[] | null): string[] {
   const calledNames = [...text.matchAll(SKILL_CALL)].map((match) => match[1]);
   const uniqueNames = [...new Set(calledNames)];
-  return uniqueNames.filter((name) => skillNames.includes(name));
+  return skillNames === null
+    ? uniqueNames
+    : uniqueNames.filter((name) => skillNames.includes(name));
 }
 
 // 보낸 말 곁에 적을 글. 예: "opus · 노력 높음 · /review". 고른 것이 없으면 빈 글

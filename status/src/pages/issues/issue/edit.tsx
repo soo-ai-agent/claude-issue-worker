@@ -14,6 +14,7 @@ import { EngineLabel } from "@/config/engine";
 import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import noteStyles from "@/features/dashboard/components/issue/issue-edit.module.css";
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
+import { readPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { issueDetailOptions } from "@/lib/github/issue";
 import { getWritingKey, loadStoredText, saveStoredText } from "@/lib/storage";
 import type { Issue } from "@/types/github";
@@ -35,7 +36,9 @@ function EditForm({ issue }: { issue: Issue }) {
   const draftKey = getWritingKey(REPOSITORY, `issue-edit:${issue.number}`);
   // 고치기 시작했을 때 이슈의 제목과 본문. 화면을 열어 둔 사이 이슈를 다시 읽어도 처음 값을 쓴다
   const [startTitle] = useState(issue.title);
-  const [startBody] = useState(issue.body ?? "");
+  const [startBody] = useState(() => readPromptOptions(issue.body ?? "").text);
+  // 맡길 때 고른 모델과 노력이 적힌 숨은 끝 줄. 편집 칸에는 보이지 않고 저장할 때 그대로 다시 붙인다
+  const [optionsLine] = useState((issue.body ?? "").slice(startBody.length));
   // 지켜 둔 글은 화면을 열 때 한 번만 읽는다
   const [storedDraft] = useState(() => loadEditDraft(draftKey));
   // 그 사이 이슈가 바뀌었으면 지켜 둔 글을 바로 쓰지 않는다. 저장하면 바뀐 이슈를 덮어쓰기 때문이다
@@ -74,7 +77,7 @@ function EditForm({ issue }: { issue: Issue }) {
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     update.mutate(
-      { issueNumber: issue.number, title: title.trim(), body },
+      { issueNumber: issue.number, title: title.trim(), body: body + optionsLine },
       {
         onSuccess: () => {
           removeEditDraft();

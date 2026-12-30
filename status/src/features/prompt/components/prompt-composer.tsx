@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 
 import { Button } from "@/components/ui/button";
 import { PromptToolbar } from "@/features/prompt/components/prompt-toolbar";
@@ -71,10 +72,11 @@ export function PromptComposer(props: PromptComposerProps) {
   const choice = usePromptChoice();
 
   const hasSlash = /^\//m.test(value);
-  const { skills } = usePromptSkills(props.reader, hasSlash || isSkillsOpen);
+  const { skills, isPending, error } = usePromptSkills(props.reader, hasSlash || isSkillsOpen);
+  const isListKnown = !isPending && error === null;
   const calledSkills = findCalledSkills(
     value,
-    skills.map((skill) => skill.name),
+    isListKnown ? skills.map((skill) => skill.name) : null,
   );
   const slashWord = findSlashWord(value, cursor);
   const allItems = makeSlashItems(skills, props.onClear !== undefined);
@@ -97,18 +99,34 @@ export function PromptComposer(props: PromptComposerProps) {
     onChange(text);
   }
 
+  // /clear 는 이 칸을 새로 그린다. 명령을 뺀 글이 그 전에 저장되게 바로 그린다
+  function changeTextNow(text: string, newCursor: number) {
+    flushSync(() => changeText(text, newCursor));
+  }
+
   function pickItem(item: SlashItem) {
     const replacement = item.command === null ? `/${item.name} ` : "";
     const changed = replaceSlashWord(value, cursor, replacement);
     nextCursorRef.current = changed.cursor;
-    changeText(changed.text, changed.cursor);
-    if (item.command !== null) {
+    if (item.command === null) {
+      changeText(changed.text, changed.cursor);
+    } else {
+      changeTextNow(changed.text, changed.cursor);
       runCommand(item.command, "");
     }
   }
 
+  // 글을 치지 않고 커서만 옮겼으면 목록이 화살표와 Enter 를 가로채지 않게 닫아 둔다
+  function moveCursor(newCursor: number) {
+    if (newCursor !== cursor) {
+      setCursor(newCursor);
+      setIsMenuClosed(true);
+    }
+  }
+
   function callSkill(name: string) {
-    const start = `/${name} `;
+    // 줄 맨 앞에 있어야 부른 것으로 센다. 여럿을 눌러도 한 줄에 하나씩 놓인다
+    const start = `/${name}\n`;
     nextCursorRef.current = start.length + value.length;
     changeText(start + value, nextCursorRef.current);
   }
@@ -134,7 +152,7 @@ export function PromptComposer(props: PromptComposerProps) {
     const command = readCommand(value);
     const canRun = command !== null && allItems.some((item) => item.command === command.name);
     if (canRun) {
-      changeText("", 0);
+      changeTextNow("", 0);
       runCommand(command.name, command.value);
     } else if (props.canSend && value.trim() !== "") {
       setIsSkillsOpen(false);
@@ -166,7 +184,8 @@ export function PromptComposer(props: PromptComposerProps) {
       event.preventDefault();
       pickItem(activeItem);
     } else if (event.key === "Escape") {
-      // 코드 수정 요청처럼 Escape 로 닫히는 칸 안에서도 목록만 닫는다
+      // 코드 수정 요청처럼 Escape 로 닫히는 칸과 창(dialog) 안에서도 목록만 닫는다
+      event.preventDefault();
       event.stopPropagation();
       setIsMenuClosed(true);
     }
@@ -196,7 +215,7 @@ export function PromptComposer(props: PromptComposerProps) {
           aria-activedescendant={isMenuOpen ? getItemId(menuId, activeItem) : undefined}
           aria-describedby={`${fieldId}-hint`}
           onChange={(event) => changeText(event.target.value, event.target.selectionStart)}
-          onSelect={(event) => setCursor(event.currentTarget.selectionStart)}
+          onSelect={(event) => moveCursor(event.currentTarget.selectionStart)}
           onKeyDown={handleKey}
           onBlur={() => setIsMenuClosed(true)}
         />

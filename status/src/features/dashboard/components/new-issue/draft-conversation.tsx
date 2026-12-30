@@ -139,12 +139,15 @@ export function DraftConversation(props: DraftConversationProps) {
           hint={props.isBusy ? "Claude 가 답하는 중이에요. 한 번에 몇 분 걸려요." : undefined}
           canSend={props.canSend}
           onSend={send}
-          onClear={props.onStartThread}
+          // 아직 한 마디도 없으면 이미 새 대화라 글만 비운다
+          onClear={isEmpty ? doNothing : props.onStartThread}
         />
       </div>
     </section>
   );
 }
+
+function doNothing() {}
 
 function SendError({ error }: { error: Error }) {
   // 대화를 돌리는 파일이 없는 저장소에 보내면 GitHub 은 404 로 답한다
