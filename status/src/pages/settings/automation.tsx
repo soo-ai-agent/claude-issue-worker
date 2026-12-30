@@ -2,7 +2,6 @@
 import { Link, useSearchParams } from "react-router-dom";
 
 import { SubMenu } from "@/components/layouts/sub-menu";
-import { AUTOMATION_PATH } from "@/config/paths";
 import { SettingsForm } from "@/features/settings/components/settings-form";
 import styles from "@/features/settings/components/settings.module.css";
 import { AUTOMATION_GROUPS } from "@/pages/settings/automation-groups";
@@ -60,9 +59,6 @@ function AutomationFlow() {
         </li>
       </ol>
       <p>계획이 생각과 다르면 이슈에 코멘트로 알려 주세요. 다음 차례에 반영해요.</p>
-      <p>
-        켜고 끄기는 <Link to={AUTOMATION_PATH}>자동화 메뉴</Link>에서 해요.
-      </p>
     </section>
   );
 }
