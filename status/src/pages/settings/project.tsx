@@ -69,19 +69,5 @@ function makeBranchFields(defaultBranch: string): SettingField[] {
         ["rebase", "rebase — 커밋을 한 줄로 이어 붙여요"],
       ],
     },
-    {
-      name: "CLAUDE_MERGE_TO_DEFAULT",
-      label: "배포 브랜치로 가는 PR 도 자동 병합",
-      kind: FieldKind.CHECKBOX,
-      checkedValue: "true",
-      uncheckedValue: "",
-      help: (
-        <>
-          켜면 <span className="data">{defaultBranch}</span> 로 가는 PR 도 병합 관문을 모두 지나면
-          봇이 병합해요. 끄면 사람이 병합해요.
-        </>
-      ),
-      defaultValue: "꺼짐",
-    },
   ];
 }
