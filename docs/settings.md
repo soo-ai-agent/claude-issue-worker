@@ -37,8 +37,9 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 | 일꾼과 테스터가 쓸 명령 허용하기   | `CLAUDE_ALLOWED_TOOLS`                                             | 없다                                          |
 | 커밋 메시지 규칙 바꾸기            | `CLAUDE_COMMIT_RULE`                                               | 없다                                          |
 | 역할마다 모델 고르기               | `CLAUDE_MODEL`, `CLAUDE_WORK_MODEL` 등                             | 설정 > 에이전트                               |
-| 다시 고치는 횟수 정하기            | `CLAUDE_MAX_ROUNDS`, `CLAUDE_CI_FIX_MAX`                           | 설정 > 이슈 자동화 > 다시 고치기, CI 지켜보기 |
-| 자동 병합을 켜고 상한 정하기       | `CLAUDE_AUTO_MERGE`, `CLAUDE_MERGE_MAX_LINES` 등                   | 설정 > 이슈 자동화 > 자동 병합                |
+| 멈추기까지의 실패 횟수 정하기      | `CLAUDE_MAX_ROUNDS`, `CLAUDE_CI_FIX_MAX`                           | 설정 > 이슈 자동화 > 다시 고치기, CI 지켜보기 |
+| 자동 병합을 켜고 상한 정하기       | `CLAUDE_AUTO_MERGE`, `CLAUDE_MERGE_TO_DEFAULT` 등                  | 설정 > 이슈 자동화 > 자동 병합                |
+| 스킬 채점 기준 바꾸기              | `CLAUDE_EVAL_MODEL`, `CLAUDE_EVAL_MARGIN` 등                       | 설정 > 이슈 자동화 > 스킬 채점(Eval)          |
 | MCP 서버 쓰기                      | `.mcp.json`, Secret `CLAUDE_MCP_ENV`                               | 설정 > MCP 서버                               |
 | 공유 스킬 저장소 잇기              | `CLAUDE_SKILLS_REPO`, `CLAUDE_SKILLS_GROUPS`                       | 스킬 > 저장소, 분류                           |
 
@@ -136,7 +137,10 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
   충돌과 보호 규칙 없음(`mergeable_state` 가 `clean`), 오늘 자동 병합 수가 상한 아래.
 - 위험 경로 고정 목록은 CI·`.claude/`·`CLAUDE.md`, 마이그레이션과 SQL, `.env` 와 키 파일, 배포 설정, 의존성 파일과 lock 이다.
   전체는 [watch/gate.py](../watch/gate.py) 의 `RISK_PATHS` 에 있다.
-- 기본 브랜치로 가는 PR 은 자동 병합하지 않으므로 `on` 은 `CLAUDE_BASE_BRANCH` 와 함께 쓴다.
+- 기본 브랜치로 가는 PR 은 자동 병합하지 않는다. 그래서 `on` 은 `CLAUDE_BASE_BRANCH` 와 함께 쓰거나,
+  `CLAUDE_MERGE_TO_DEFAULT` 를 `"true"` 로 적어 기본 브랜치로 가는 PR 도 병합하게 한다.
+  대시보드에서는 앞의 것이 설정 > 대상 프로젝트의 「개발 브랜치」, 뒤의 것이 설정 > 이슈 자동화 > 자동 병합의
+  「배포 브랜치로 가는 PR 도 자동 병합」이다.
 
 ## 일꾼, 테스터, 리뷰어가 함께 쓰는 항목
 
