@@ -81,7 +81,8 @@ CLAUDE_REVIEW_SKILLS: "code-reviewer"
 # CLAUDE_REVIEW_CONTRACT: "docs/review-contract.md"
 
 
-# 리뷰 지적이나 테스트 실패로 일꾼을 다시 띄우는 횟수. 리뷰와 테스트를 따로 세요. 비우면 3 이에요.
+# 테스트 실패나 리뷰가 이 횟수에 닿으면 일꾼을 다시 띄우지 않고 멈춰요. 리뷰와 테스트를 따로 세요.
+# 3 이면 두 번까지 다시 고치고 3번째에 사람에게 넘겨요. 비우면 3 이에요.
 # CLAUDE_MAX_ROUNDS: "3"
 
 # ── 지켜보기 (watch) ────────────────────────────────

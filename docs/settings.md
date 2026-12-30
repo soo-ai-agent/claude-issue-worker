@@ -85,7 +85,7 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
   설정 파일이 테스트 명령과 테스트 경로를 정하기 때문이다.
 - 테스터가 묻지 않고 쓸 명령은 일꾼 항목의 `CLAUDE_ALLOWED_TOOLS` 를 함께 쓴다.
   적지 않으면 venv, pip, pytest, unittest, npm 설치와 빌드, `npm test`, `npx tsc` 가 허용된다.
-- 테스트 실패로 일꾼을 다시 띄우는 횟수는 리뷰어 항목의 `CLAUDE_MAX_ROUNDS` 를 함께 쓴다. 횟수는 리뷰와 따로 센다.
+- 테스트가 몇 번째 실패에서 멈추는지는 리뷰어 항목의 `CLAUDE_MAX_ROUNDS` 를 함께 쓴다. 횟수는 리뷰와 따로 센다.
 
 ## 리뷰어 항목
 
@@ -96,10 +96,14 @@ CLAUDE_REVIEW_RULES_DIR: "docs/code-review"     # 리뷰 규칙 문서 폴더
 | `CLAUDE_REVIEW_RULES_DIR` | 리뷰 규칙 문서(`*.md`)가 든 폴더 | `CLAUDE.md` 와 저장소 스킬만으로 본다    |
 | `CLAUDE_REVIEW_BAR`       | 무엇이 통과인지 적은 글          | 고쳐야 할 지적이 한 건이라도 있으면 수정 |
 | `CLAUDE_REVIEW_CONTRACT`  | 판정 형식 문서                   | 엔진의 `review/review-contract.md`       |
-| `CLAUDE_MAX_ROUNDS`       | 일꾼을 다시 띄우는 횟수          | 3                                        |
+| `CLAUDE_MAX_ROUNDS`       | 이 횟수째 실패나 리뷰에서 멈춘다 | 3                                        |
 
 - 설정에 적은 역할 파일이 없으면 리뷰하지 않고 실패로 끝난다.
 - 어떤 역할을 써도 리뷰어는 파일을 고치는 도구와 Bash 없이 실행된다.
+- `CLAUDE_MAX_ROUNDS` 는 일꾼이 다시 고치는 횟수가 아니라 멈추는 차례다. 3 이면 두 번까지 다시 고치고,
+  3번째 테스트 실패나 고칠 점이 남은 3번째 리뷰에서 일꾼을 다시 띄우지 않고 `claude-halted` 로 멈춘다.
+  1 이면 한 번도 다시 고치지 않는다. 테스트 실패와 리뷰를 따로 센다.
+  `CLAUDE_CI_FIX_MAX` 는 다르다. 적은 수만큼 실제로 고친 뒤에 멈춘다.
 - 판정 형식 문서를 직접 쓸 때도 첫 줄은 `VERDICT: APPROVED`, `VERDICT: CHANGES_REQUESTED`, `VERDICT: BLOCKED`
   중 하나여야 한다. 엔진이 이 줄로 다음 일을 정한다.
 
