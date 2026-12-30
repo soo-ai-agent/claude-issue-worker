@@ -33,17 +33,10 @@ export function isRefusal(error: Error): boolean {
   return error instanceof ApiError && REFUSAL_STATUSES.includes(error.status);
 }
 
-// 보는 사람 탓이 아니라 GitHub 쪽에서 난 실패인지
-export function isServerFailure(error: Error): boolean {
-  if (!(error instanceof ApiError)) {
-    return false;
-  }
-  // 0 은 GitHub 에 닿지 못한 것이고, 401 은 토큰이 맞지 않은 것이다
-  if (error.status === 0 || error.status === 401) {
-    return false;
-  }
-  const hasOtherCause = isRateLimit(error) || isNoAccess(error) || isRefusal(error);
-  return !hasOtherCause;
+// 토큰을 다시 넣으면 나을 수 있는 실패인지. 토큰을 GitHub 이 받지 않았거나(401) 권한이 모자랄 때다
+export function canTokenHelp(error: Error): boolean {
+  const isTokenRefused = error instanceof ApiError && error.status === 401;
+  return isTokenRefused || isNoAccess(error);
 }
 
 export function getErrorMessage(error: Error): string {

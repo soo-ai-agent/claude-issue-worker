@@ -1,12 +1,6 @@
 import { expect, test } from "vitest";
 
-import {
-  getErrorMessage,
-  isNoAccess,
-  isNotFound,
-  isRefusal,
-  isServerFailure,
-} from "./error-message";
+import { canTokenHelp, getErrorMessage, isNoAccess, isNotFound, isRefusal } from "./error-message";
 
 import { ApiError, InputError } from "@/lib/api-error";
 
@@ -19,6 +13,7 @@ test("보내기 전에 멈춘 값 오류는 그 문장을 그대로 보이고 �
   const error = new InputError("스킬 저장소 이름이 잘못됐어요: a/b/c.");
   expect(getErrorMessage(error)).toBe("스킬 저장소 이름이 잘못됐어요: a/b/c.");
   expect(isRefusal(error)).toBe(true);
+  expect(canTokenHelp(error)).toBe(false);
 });
 
 test("없는 대상(404)과 권한 없음(403, 404)을 가려낸다", () => {
@@ -39,10 +34,16 @@ test("GitHub 쪽 실패(5xx)는 읽기와 쓰기에 다 맞는 문장을 쓰고 
   expect(getErrorMessage(error)).toBe(
     "GitHub 이 요청을 처리하지 못했어요 (502). 잠시 뒤 다시 해 주세요.",
   );
-  expect(isServerFailure(error)).toBe(true);
-  expect(isServerFailure(new ApiError(401, "GET", ""))).toBe(false);
-  expect(isServerFailure(new ApiError(404, "GET", "/issues/9"))).toBe(false);
-  expect(isServerFailure(new ApiError(422, "POST", "/issues"))).toBe(false);
-  expect(isServerFailure(new ApiError(0, "GET", ""))).toBe(false);
-  expect(isServerFailure(new Error("다른 오류"))).toBe(false);
+  expect(canTokenHelp(error)).toBe(false);
+});
+
+test("토큰을 받지 않았거나 권한이 모자랄 때만 토큰을 다시 넣으라고 한다", () => {
+  expect(canTokenHelp(new ApiError(401, "GET", ""))).toBe(true);
+  expect(canTokenHelp(new ApiError(403, "PUT", "/contents/a"))).toBe(true);
+  expect(canTokenHelp(new ApiError(404, "GET", "/issues/9"))).toBe(true);
+  // 네트워크가 끊겼거나, 한도에 닿았거나, 값이 틀렸거나, 화면을 그리다 난 오류는 토큰과 상관없다
+  expect(canTokenHelp(new ApiError(0, "GET", ""))).toBe(false);
+  expect(canTokenHelp(new ApiError(403, "GET", "/issues", "API rate limit exceeded"))).toBe(false);
+  expect(canTokenHelp(new ApiError(422, "POST", "/issues"))).toBe(false);
+  expect(canTokenHelp(new Error("다른 오류"))).toBe(false);
 });
