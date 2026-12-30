@@ -128,7 +128,8 @@ export function InstallCard() {
         </Button>
         {dispatchState === WorkflowState.MISSING && (
           <span className={styles.description}>
-            자동화를 돌리는 파일이 아직 없어요. 위의 「넣을 파일 보기」로 넣은 뒤에 눌러 주세요.
+            자동화를 돌리는 파일(claude-dispatch.yml)이 아직 없어요. 위에서 이 파일의 「넣을 파일
+            보기」로 넣은 뒤에 눌러 주세요.
           </span>
         )}
         <span role="status" className={styles.done}>
@@ -159,8 +160,8 @@ function RestartFailure({ error }: { error: Error }) {
   if (isNotFound(error)) {
     return (
       <p className={noticeStyles.error} role="alert">
-        자동화를 돌리는 파일을 찾지 못했어요. 위에서 「없음」으로 나온 줄의 「넣을 파일 보기」로
-        넣어 주세요.
+        자동화를 돌리는 파일(claude-dispatch.yml)을 찾지 못했어요. 위에서 이 파일의 「넣을 파일
+        보기」로 넣어 주세요.
       </p>
     );
   }
