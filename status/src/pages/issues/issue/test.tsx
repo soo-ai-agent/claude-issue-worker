@@ -1,9 +1,9 @@
-// 이슈의 「테스트」 탭. 테스터가 남긴 결과와, 테스터가 올린 커밋으로 가는 링크를 보여 준다
+// 이슈의 「테스트」 탭. 테스터가 남긴 결과와, 테스터가 올린 커밋과 화면 캡처로 가는 링크를 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
-import { getIssuePath } from "@/config/paths";
+import { getIssuePath, TESTS_PATH } from "@/config/paths";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-test.module.css";
 import { getIssueTestRuns, getPullRequestNumbers } from "@/features/dashboard/utils/stage";
@@ -22,6 +22,10 @@ export function IssueTestRoute() {
   const prNumbers = getPullRequestNumbers(detail.pullRequest);
   const testRuns = getIssueTestRuns(detail.runs, detail.issue.number, prNumbers);
   const testerCommits = detail.commits.filter((commit) => isTesterCommit(commit, testRuns));
+  const testComments = detail.pullRequestComments.filter(isTestComment);
+  // 「E2E 테스트」는 최근 테스트 실행에 든 PR 만 보여 준다. 실행이 없는 PR 로 보내면 다른 PR 이 열린다
+  const prNumber = detail.pullRequest?.number;
+  const canOpenTests = prNumber !== undefined && testRuns.length > 0;
   return (
     <>
       <Section
@@ -32,7 +36,7 @@ export function IssueTestRoute() {
         description="테스터가 완료 기준마다 확인한 결과예요."
       >
         <CommentList
-          comments={detail.pullRequestComments.filter(isTestComment)}
+          comments={testComments}
           emptyTitle={isClosed ? "테스트 기록 없이 닫힌 이슈예요." : "아직 테스트 결과가 없어요."}
           emptyDescription={
             isClosed
@@ -47,6 +51,17 @@ export function IssueTestRoute() {
           <Link to={getIssuePath(issueNumber, `commits/${testerCommits[0].sha}`)}>
             커밋 탭에서 보기
           </Link>
+        </p>
+      )}
+      {canOpenTests && (
+        <p className={styles.more}>
+          E2E 테스트에서 <Link to={`${TESTS_PATH}/captures?pr=${prNumber}`}>화면 캡처 보기</Link>
+          {testComments.length > 0 && (
+            <>
+              {" · "}
+              <Link to={`${TESTS_PATH}/reports?pr=${prNumber}`}>검사 명령 출력 보기</Link>
+            </>
+          )}
         </p>
       )}
     </>
