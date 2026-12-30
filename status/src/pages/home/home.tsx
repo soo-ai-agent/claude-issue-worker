@@ -13,6 +13,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import {
   AUTOMATION_PATH,
   NEW_ISSUE_PATH,
+  RECOMMEND_ISSUE_PATH,
   SETTINGS_SYSTEM_PATH,
   getIssuePath,
 } from "@/config/paths";
@@ -100,8 +101,7 @@ export function HomeRoute() {
       )}
 
       <p className={styles.next}>
-        다음에 무엇을 개발할까요?{" "}
-        <Link to={`${NEW_ISSUE_PATH}?ask=recommend`}>Claude 에게 추천받기</Link>
+        다음에 무엇을 개발할까요? <Link to={RECOMMEND_ISSUE_PATH}>Claude 에게 추천받기</Link>
       </p>
     </section>
   );

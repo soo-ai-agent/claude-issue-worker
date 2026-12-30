@@ -4,6 +4,9 @@ import { findIssueNumber } from "@/config/dashboard";
 export const HOME_PATH = "/";
 export const ISSUES_PATH = "/issues";
 export const NEW_ISSUE_PATH = "/issues/new";
+// 추천을 부탁하는 말을 입력 칸에 넣은 채로 여는 「새 이슈」 주소.
+// ask=recommend 는 받는 쪽(pages/issues/new.tsx)이 읽는 이름과 같아야 한다
+export const RECOMMEND_ISSUE_PATH = `${NEW_ISSUE_PATH}?ask=recommend`;
 export const DRAFTS_PATH = "/issues/drafts";
 export const ISSUES_FLOW_PATH = "/issues/flow";
 export const ISSUES_PERSON_PATH = "/issues/person";
