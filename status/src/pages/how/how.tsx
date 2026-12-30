@@ -16,6 +16,9 @@ import { StatusTone } from "@/types/shared";
 
 const FLOW_STEPS = ["착수", "일꾼", "테스터", "리뷰어", "지켜보기", "병합(사람 또는 자동)"];
 
+const FLOW_DOCS_URL =
+  "https://github.com/soo-ai-agent/claude-issue-worker/blob/main/docs/flow.md#한눈에-보기";
+
 const TONE_BY_LABEL: Record<EngineLabel, StatusTone> = {
   [EngineLabel.CLAUDE]: StatusTone.IDLE,
   [EngineLabel.SENT]: StatusTone.IDLE,
@@ -53,6 +56,11 @@ function RoleFlow() {
       <p className={styles.flowNote}>
         기본 설정에서 테스트 실패와 리뷰 지적은 각각 3번째 판정에서 멈추고, CI 실패는 2번까지
         고쳐요. 멈추면 사람을 기다려요.
+      </p>
+      <p className={styles.flowNote}>
+        <a href={FLOW_DOCS_URL} target="_blank" rel="noopener noreferrer">
+          전체 흐름을 그림으로 보기(새 탭)
+        </a>
       </p>
     </Section>
   );
