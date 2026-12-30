@@ -173,7 +173,8 @@ function RunChangeDialog({ change, isPending, onConfirm, onClose }: RunChangeDia
         onClose={onClose}
       >
         <p>
-          <span className="data">{targetName}</span> 을 처음부터 다시 해요.
+          <span className="data">{targetName}</span> 의 {change.roleName} 실행을 처음부터 다시
+          돌려요.
         </p>
       </ConfirmDialog>
     );
