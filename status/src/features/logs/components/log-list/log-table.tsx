@@ -17,6 +17,7 @@ import { LogResultCell } from "./log-result-cell";
 import { LogTargetCell } from "./log-target-cell";
 import { RunBadge } from "./run-badge";
 import type { LogListItem, LogRow, RunChange } from "@/features/logs/types";
+import type { LogFile } from "@/types/shared";
 
 // 머리글의 칸 수와 같아야 한다
 const COLUMN_COUNT = 6;
@@ -175,14 +176,19 @@ function LogLinks({ row }: { row: LogRow }) {
   return row.files.map((file) => (
     <Link
       key={file.role}
-      to={getLogPath(file.role, getRunKey(file))}
-      // 로그 화면의 ← 가 지금 거른 목록으로 돌아오게 거른 조건을 실어 보낸다
-      state={{ listSearch: search }}
+      to={getLogLink(file, search)}
       aria-label={`${getRoleName(file.role)} ${file.runId} 로그 보기`}
     >
       {row.isPeriodic ? getRoleName(file.role) : "로그"}
     </Link>
   ));
+}
+
+// 로그 화면의 ← 가 지금 거른 목록으로 돌아오게 거른 조건을 주소에 싣는다. 새 탭으로 열어도 남는다.
+// 예: /logs/work/7-1?back=%3Ftarget%3Dissue%252317
+function getLogLink(file: LogFile, listSearch: string): string {
+  const back = new URLSearchParams({ back: listSearch });
+  return `${getLogPath(file.role, getRunKey(file))}?${back.toString()}`;
 }
 
 interface ChangeRunButtonProps {
@@ -227,11 +233,7 @@ function UnreadRows({ rows }: { rows: LogRow[] }) {
           </summary>
           <span className={listStyles.views}>
             {files.map((file) => (
-              <Link
-                key={`${file.role}/${getRunKey(file)}`}
-                to={getLogPath(file.role, getRunKey(file))}
-                state={{ listSearch: search }}
-              >
+              <Link key={`${file.role}/${getRunKey(file)}`} to={getLogLink(file, search)}>
                 {getRoleName(file.role)} <span className="data">{file.runId}</span>
               </Link>
             ))}
