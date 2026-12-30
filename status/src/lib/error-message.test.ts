@@ -16,6 +16,18 @@ test("보내기 전에 멈춘 값 오류는 그 문장을 그대로 보이고 �
   expect(canTokenHelp(error)).toBe(false);
 });
 
+test("토큰 탓일 수 있는 실패는 까닭마다 다른 문장과 다음에 할 일을 알린다", () => {
+  expect(getErrorMessage(new ApiError(401, "GET", ""))).toBe(
+    "토큰이 끝났거나 맞지 않아요. 새 토큰을 넣어 주세요.",
+  );
+  expect(getErrorMessage(new ApiError(403, "PUT", "/contents/a"))).toBe(
+    "토큰에 이 일을 할 권한이 없어요 (403). 토큰 화면의 「토큰에 담는 권한」을 확인해 주세요.",
+  );
+  expect(getErrorMessage(new ApiError(404, "GET", "/issues/9"))).toBe(
+    "찾지 못했어요 (404). 지워졌거나 토큰이 이 저장소를 볼 수 없어요.",
+  );
+});
+
 test("없는 대상(404)과 권한 없음(403, 404)을 가려낸다", () => {
   expect(isNotFound(new ApiError(404, "GET", "/contents/a"))).toBe(true);
   expect(isNotFound(new ApiError(403, "GET", "/contents/a"))).toBe(false);

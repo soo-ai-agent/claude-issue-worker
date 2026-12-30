@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import noticeStyles from "@/components/query/query-notice.module.css";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import styles from "@/components/ui/form.module.css";
@@ -14,6 +15,7 @@ import { HOME_PATH } from "@/config/paths";
 import { clearStoredDrafts } from "@/features/editor/hooks/use-drafts";
 import { getGithubTokenUrl, hasGithubTokenShape } from "@/features/token/utils/key-links";
 import { saveTokenIfValid } from "@/lib/auth";
+import { isNoAccess } from "@/lib/error-message";
 import { installCheckOptions } from "@/lib/github/setup";
 import { loadToken, removeToken } from "@/lib/token";
 import { StatusTone } from "@/types/shared";
@@ -150,7 +152,7 @@ function TokenForm({ hasToken }: { hasToken: boolean }) {
           />
           <small id="token-help">토큰은 이 브라우저에만 저장되고 다른 곳으로 보내지 않아요.</small>
         </label>
-        <details>
+        <details open={hasToken}>
           <summary>토큰에 담는 권한</summary>
           <span className={styles.permissions}>
             Actions · Contents · Issues · Pull requests 쓰기, Secrets 읽기
@@ -171,6 +173,11 @@ function TokenForm({ hasToken }: { hasToken: boolean }) {
         </div>
       </form>
       {save.isError && <QueryErrorNotice error={save.error} />}
+      {isNoAccess(save.error) && (
+        <p className={noticeStyles.warning} role="status">
+          이 토큰은 저장하지 않았어요. 위 2번에서 이 저장소를 골랐는지 확인해 주세요.
+        </p>
+      )}
     </>
   );
 }

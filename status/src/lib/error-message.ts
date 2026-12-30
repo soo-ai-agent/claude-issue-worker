@@ -50,13 +50,16 @@ export function getErrorMessage(error: Error): string {
     return "GitHub 에 닿지 못했어요. 네트워크를 확인해 주세요.";
   }
   if (error.status === 401) {
-    return "토큰이 맞지 않아요.";
+    return "토큰이 끝났거나 맞지 않아요. 새 토큰을 넣어 주세요.";
   }
   if (isRateLimit(error)) {
     return "GitHub 요청 한도에 닿았어요. 몇 분 뒤 다시 열어 주세요.";
   }
+  if (isNotFound(error)) {
+    return "찾지 못했어요 (404). 지워졌거나 토큰이 이 저장소를 볼 수 없어요.";
+  }
   if (isNoAccess(error)) {
-    return `토큰에 권한이 없거나 대상이 없어요 (${error.status}).`;
+    return `토큰에 이 일을 할 권한이 없어요 (${error.status}). 토큰 화면의 「토큰에 담는 권한」을 확인해 주세요.`;
   }
   if (isRefusal(error)) {
     return `GitHub 이 거절했어요 (${error.status}): ${error.reason || "이유를 받지 못했어요"}`;

@@ -19,7 +19,9 @@
   text-decoration: underline;
 }
 
-.refetchFailure {
+/* 실패는 아니지만 알아야 하는 것을 알리는 한 줄 */
+.refetchFailure,
+.warning {
   max-width: none;
   margin: 0 0 var(--space-3);
   padding: var(--space-2) 12px;
