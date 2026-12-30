@@ -9,8 +9,9 @@ import { ISSUES_PATH, TOKEN_PATH, getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { boardOptions } from "@/lib/github/board";
 import { createIssue } from "@/lib/github/issue";
-import { saveThreadIssue, threadsOptions } from "@/lib/github/workspace";
+import { saveThreadIssue, threadsOptions, workspaceQueryKeys } from "@/lib/github/workspace";
 import type { Issue } from "@/types/github";
+import type { Thread } from "@/types/shared";
 import { hasClaudeLabel } from "@/utils/claude-label";
 
 interface CreateIssueFooterProps {
@@ -41,6 +42,7 @@ export function CreateIssueFooter({
     mutationFn: createIssue,
     onSuccess: async (issue) => {
       onRemoveSavedDraft();
+      saveIssueToThreadCache(issue.number);
       await queryClient.invalidateQueries({ queryKey: boardOptions().queryKey });
       void markThread(issue);
     },
@@ -50,6 +52,18 @@ export function CreateIssueFooter({
   const issueNumber = createdIssue?.number ?? threadIssue;
   const canCreate = isReady && !isLoading && !isBusy && !creation.isPending;
 
+  // 읽어 둔 대화에 이슈 번호를 바로 적는다. 다시 읽기를 기다리면 그 사이에 떠났다 돌아왔을 때
+  // 맡기기가 켜져 있다. 한 마디도 보내지 않은 대화는 읽어 둔 것이 없어 그대로 둔다
+  function saveIssueToThreadCache(issueNumber: number) {
+    const threadKey = workspaceQueryKeys.thread(ISSUE_DRAFT_WORKSPACE, threadId);
+    queryClient.setQueryData<Thread | null>(threadKey, (thread) => {
+      if (thread === undefined || thread === null) {
+        return thread;
+      }
+      return { ...thread, issue: issueNumber };
+    });
+  }
+
   // ponytail: 대화에 「이슈로 만듦」을 적지 못해도 이슈는 이미 생겼으니 성공으로 둔다.
   // 그때는 이 대화를 다시 열면 맡기기 버튼이 다시 켜진다
   async function markThread(issue: Issue) {
@@ -58,6 +72,8 @@ export function CreateIssueFooter({
     } catch {
       return;
     }
+    // 대화 파일에 적기 전에 다시 읽은 옛 대화가 번호를 덮었을 수 있어 한 번 더 적는다
+    saveIssueToThreadCache(issue.number);
     await queryClient.invalidateQueries({
       queryKey: threadsOptions(ISSUE_DRAFT_WORKSPACE).queryKey,
     });
