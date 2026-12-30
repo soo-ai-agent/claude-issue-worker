@@ -1,4 +1,5 @@
-// 「홈」 화면. 지금 상태, 이슈가 지나는 순서, 내가 할 일, 처리 중인 일을 차례로 보여 준다
+// 「홈」 화면. 지금 상태, 이슈가 지나는 순서, 내가 할 일, 처리 중인 일을 차례로 보여 주고
+// 맨 아래에 다음에 개발할 것을 추천받는 입구를 둔다
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
@@ -100,6 +101,11 @@ export function HomeRoute() {
           </ul>
         </Section>
       )}
+
+      <p className={styles.next}>
+        다음에 무엇을 개발할까요?{" "}
+        <Link to={`${NEW_ISSUE_PATH}?ask=recommend`}>Claude 에게 추천받기</Link>
+      </p>
     </section>
   );
 }

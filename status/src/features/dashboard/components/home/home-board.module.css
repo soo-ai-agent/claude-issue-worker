@@ -104,3 +104,9 @@
   align-items: center;
   justify-content: space-between;
 }
+
+/* 맨 아래의 추천 입구. 구획 제목 없이 한 줄로 조용히 둔다 */
+.next {
+  margin: var(--space-4) 0 0;
+  color: var(--ink-2);
+}
