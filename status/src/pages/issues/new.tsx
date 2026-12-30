@@ -1,10 +1,15 @@
 // 「새 이슈」 화면. Claude 와 이야기하며 이슈 초안을 만들고, 다 되면 이슈로 맡긴다
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { DraftChat } from "@/features/dashboard/components/new-issue/draft-chat";
+import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { makeDraftThreadId, readDraftThreadId } from "@/features/dashboard/utils/draft-run";
+import { makeIssueList } from "@/features/dashboard/utils/issue-draft";
+import { makeIssueCards } from "@/features/dashboard/utils/stage";
+import { boardOptions } from "@/lib/github/board";
 
 export function NewIssueRoute() {
   // 대화의 id 는 주소에 적는다. 예: /issues/new?thread=mjk3x1a2
@@ -13,6 +18,14 @@ export function NewIssueRoute() {
   const [newThreadId, setNewThreadId] = useState(() => makeDraftThreadId(Date.now()));
   const urlThreadId = readDraftThreadId(searchParams.get("thread"));
   const threadId = urlThreadId ?? newThreadId;
+  // 새 대화의 첫 말에 붙여 보낼 이슈 목록. 「지금」 띠가 이미 읽는 것이라 요청이 늘지 않는다
+  const boardQuery = useQuery(boardOptions());
+  const personGuides = usePersonGuides();
+  // 보드를 아직 읽지 못했으면 목록 없이 보낸다
+  let issueList = "";
+  if (boardQuery.data !== undefined) {
+    issueList = makeIssueList(makeIssueCards(boardQuery.data), personGuides);
+  }
 
   function saveThreadToUrl() {
     setSearchParams({ thread: threadId }, { replace: true });
@@ -37,6 +50,7 @@ export function NewIssueRoute() {
         key={threadId}
         threadId={threadId}
         isThreadInUrl={urlThreadId !== null}
+        issueList={issueList}
         onStarted={saveThreadToUrl}
         onOpenThread={openThread}
         onStartThread={startThread}

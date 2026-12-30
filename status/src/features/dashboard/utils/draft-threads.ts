@@ -1,7 +1,7 @@
 import { NEW_ISSUE_PATH } from "@/config/paths";
 import { readChecklist } from "@/features/dashboard/utils/checklist";
 import { findUnfinishedDraftRun, isAnsweringDraft } from "@/features/dashboard/utils/draft-run";
-import { findLastDraft, removeCurrentDraft } from "@/features/dashboard/utils/issue-draft";
+import { findLastDraft, removeAttachments } from "@/features/dashboard/utils/issue-draft";
 import type { WorkflowRun } from "@/types/github";
 import { type Thread, TurnState } from "@/types/shared";
 
@@ -58,7 +58,7 @@ function makeDraftSummary(thread: Thread, runs: WorkflowRun[], now: number): Dra
   const draft = findLastDraft(thread.turns)?.draft;
   const checklistCount = draft === undefined ? 0 : readChecklist(draft.body).length;
   // 초안의 제목, 대화의 제목, 처음 한 말 가운데 먼저 있는 것을 이름으로 쓴다
-  const threadTitle = thread.title || removeCurrentDraft(firstTurn.prompt);
+  const threadTitle = thread.title || removeAttachments(firstTurn.prompt);
   return {
     id: thread.id,
     label: draft?.title ?? threadTitle,

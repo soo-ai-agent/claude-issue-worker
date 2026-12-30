@@ -3,9 +3,17 @@ import { describe, expect, it } from "vitest";
 import {
   removeDraftFromReply,
   findDraftInReply,
-  removeCurrentDraft,
+  removeAttachments,
   addCurrentDraft,
+  addIssueList,
+  makeIssueList,
 } from "./issue-draft";
+import { type IssueCard, PersonCause, Progress, Stage } from "@/features/dashboard/types";
+import type { Issue } from "@/types/github";
+
+function card(number: number, state: IssueCard["state"]): IssueCard {
+  return { issue: { number, title: `이슈${number}` } as Issue, pullRequest: null, state };
+}
 
 describe("findDraftInReply", () => {
   it("블록이 없으면 null", () => {
@@ -35,10 +43,67 @@ describe("addCurrentDraft", () => {
       body: "## 완료 기준\n- [ ] 된다",
     });
     expect(sent).toContain("<current-issue>\n# 제목\n## 완료 기준");
-    expect(removeCurrentDraft(sent)).toBe("완료 기준 하나 더");
+    expect(removeAttachments(sent)).toBe("완료 기준 하나 더");
   });
 
   it("초안이 비었으면 그대로 보낸다", () => {
     expect(addCurrentDraft("배송비", { title: "", body: " " })).toBe("배송비");
+  });
+});
+
+describe("makeIssueList", () => {
+  const CLOSED: IssueCard["state"] = { progress: Progress.WAITING, stage: Stage.CLOSED };
+  const HALTED: IssueCard["state"] = {
+    progress: Progress.NEEDS_PERSON,
+    stage: Stage.PERSON,
+    cause: PersonCause.HALTED,
+  };
+
+  it("열린 이슈는 모두 지금 상태와 함께, 닫힌 이슈는 제목만 10개까지 적는다", () => {
+    const closedCards = Array.from({ length: 12 }, (_none, index) => card(100 + index, CLOSED));
+    const cards = [
+      card(11, HALTED),
+      card(12, HALTED),
+      card(17, { progress: Progress.WAITING, stage: Stage.QUEUE }),
+      ...closedCards,
+    ];
+    // 코멘트에서 읽은 까닭이 있는 이슈는 그 문장을 쓴다
+    const guide = {
+      cause: PersonCause.TEST_ROUNDS,
+      whatHappened: "테스트가 3번 통과하지 못해 멈췄어요.",
+      steps: [],
+      actions: [],
+    };
+    const personGuides = new Map([[11, { guide, reasonComment: null, reason: null }]]);
+
+    const lines = makeIssueList(cards, personGuides).split("\n");
+
+    expect(lines.slice(0, 5)).toEqual([
+      "열린 이슈:",
+      "- #11 이슈11 — 테스트가 3번 통과하지 못해 멈췄어요.",
+      "- #12 이슈12 — 자동 작업이 멈췄어요.",
+      "- #17 이슈17 — 착수를 기다려요",
+      "최근 닫힌 이슈:",
+    ]);
+    expect(lines.slice(5)).toHaveLength(10);
+    expect(lines[5]).toBe("- #100 이슈100");
+  });
+
+  it("이슈가 없는 쪽은 없음이라고 적는다", () => {
+    expect(makeIssueList([], new Map())).toBe("열린 이슈:\n- 없음\n최근 닫힌 이슈:\n- 없음");
+  });
+});
+
+describe("addIssueList", () => {
+  it("이슈 목록과 초안을 함께 붙여도 대화창에는 사람 말만 보인다", () => {
+    const withIssues = addIssueList("추천해 주세요", "열린 이슈:\n- 없음");
+    const sent = addCurrentDraft(withIssues, { title: "제목", body: "본문" });
+    expect(sent).toContain("추천해 주세요\n\n<repo-issues>\n열린 이슈:\n- 없음\n</repo-issues>");
+    expect(removeAttachments(sent)).toBe("추천해 주세요");
+    expect(removeAttachments(withIssues)).toBe("추천해 주세요");
+  });
+
+  it("이슈 목록이 비었으면 그대로 보낸다", () => {
+    expect(addIssueList("배송비", "")).toBe("배송비");
   });
 });

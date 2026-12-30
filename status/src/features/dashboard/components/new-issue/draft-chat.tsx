@@ -14,7 +14,11 @@ import {
   isAnsweringDraft,
   isStoppedDraftTurn,
 } from "@/features/dashboard/utils/draft-run";
-import { addCurrentDraft, findLastDraft } from "@/features/dashboard/utils/issue-draft";
+import {
+  addCurrentDraft,
+  addIssueList,
+  findLastDraft,
+} from "@/features/dashboard/utils/issue-draft";
 import { getIssueDraftKey } from "@/features/editor/utils/drafts";
 import {
   fetchThreadById,
@@ -46,6 +50,8 @@ const NO_SAVED_DRAFT: SavedDraft = { message: "", title: "", body: "", runId: 0 
 interface DraftChatProps {
   threadId: string;
   isThreadInUrl: boolean;
+  // 새 대화의 첫 말 뒤에 붙여 보낼 이슈 목록. 아직 읽지 못했으면 빈 글
+  issueList: string;
   onStarted: () => void;
   onOpenThread: (threadId: string) => void;
   onStartThread: () => void;
@@ -54,6 +60,7 @@ interface DraftChatProps {
 export function DraftChat({
   threadId,
   isThreadInUrl,
+  issueList,
   onStarted,
   onOpenThread,
   onStartThread,
@@ -142,13 +149,16 @@ export function DraftChat({
 
   function send() {
     const prompt = message.trim();
+    // 이슈 목록은 새 대화의 첫 말에만 붙인다. 뒤 차례에는 엔진이 앞선 대화를 다시 넣어 준다
+    const firstTurnIssueList = turns.length === 0 ? issueList : "";
+    const promptWithIssues = addIssueList(prompt, firstTurnIssueList);
     setSentPrompt({ prompt, turnCount: turns.length, lostRunCount: lostRuns.length });
     setMessage("");
     sending.mutate(
       {
         workspace: { name: ISSUE_DRAFT_WORKSPACE, branch: `claude-draft/${threadId}`, folder: "" },
         threadId,
-        prompt: addCurrentDraft(prompt, { title, body }),
+        prompt: addCurrentDraft(promptWithIssues, { title, body }),
         mode: "issue-draft",
       },
       {

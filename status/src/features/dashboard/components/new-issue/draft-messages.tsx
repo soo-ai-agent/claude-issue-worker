@@ -8,7 +8,7 @@ import styles from "@/features/dashboard/components/new-issue/issue-draft.module
 import type { DraftTurnRow } from "@/features/dashboard/types";
 import {
   findDraftInReply,
-  removeCurrentDraft,
+  removeAttachments,
   removeDraftFromReply,
 } from "@/features/dashboard/utils/issue-draft";
 import { jobUrlOptions } from "@/lib/github/issue";
@@ -56,7 +56,7 @@ export function DraftMessages({ turnRows, waitingPrompt, isQueued, lostRuns }: D
 function TurnMessages({ turn, isStopped }: { turn: Turn; isStopped: boolean }) {
   return (
     <>
-      <UserMessage text={removeCurrentDraft(turn.prompt)} at={turn.at} />
+      <UserMessage text={removeAttachments(turn.prompt)} at={turn.at} />
       {isStopped ? (
         <ClaudeMessage at={null} tone="danger">
           실행이 중간에 멈췄어요. 다시 보내 주세요.
