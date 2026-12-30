@@ -51,11 +51,17 @@ const dangerousPatterns = [
   [/\bchmod\s+(.*\s)?-[a-zA-Z]*R[a-zA-Z]*\s+(.*\s)?0?777\b/, "chmod -R 777 은 모든 파일을 누구나 쓰게 열어요."],
 ];
 
-// 커밋 메시지에는 "drop table 문구 고침" 처럼 위험한 낱말이 들어도 돼요
+// 커밋 메시지에는 "drop table 문구 고침" 처럼 위험한 낱말이 들어도 돼요. $( ) 는 메시지 안에서도 실행돼요
 const commitCommand = new RegExp(String.raw`^\s*` + git + String.raw`commit\b`);
 // rm -rf "/" 처럼 따옴표를 쳐도, 줄 끝의 \ 로 줄을 나눠도 같은 명령이에요
-const plainCommand = command.replace(/\\\n/g, " ").replace(/["\x27]/g, "");
-const segments = plainCommand.split(/&&|\|\||[;|&\n]/).filter((segment) => !commitCommand.test(segment));
+const joinedCommand = command.replace(/\\\n/g, " ");
+// 예: 2>&1, &>. 여기 든 & 는 명령을 나누지 않아요
+const redirect = /\d*>&\d+|&>/g;
+// 예: "/", \x27.git\x27. 빈칸이 든 따옴표는 찾을 글이나 코멘트라서 벗기지 않아요
+const quotedWord = /(["\x27])([^\s;|&"\x27]*)\1/g;
+const plainCommand = joinedCommand.replace(redirect, " ").replace(quotedWord, "$2");
+const segments = plainCommand.split(/&&|\|\||[;|&\n]/)
+  .filter((segment) => !commitCommand.test(segment) || /\$\(|`/.test(segment));
 
 if (segments.some(isWipingEverything)) {
   console.error("훅이 막았어요: 루트, 홈, 저장소 전체를 지우는 rm -r 은 쓸 수 없어요. 지울 폴더를 콕 집어 주세요.");

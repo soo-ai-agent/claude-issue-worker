@@ -221,6 +221,14 @@ class WatchTest(unittest.TestCase):
         self.assertIn("#6 ", did)
         self.assertIn("PR #17 ", did)
 
+    def test_서버_오류로_다시_돌리지_못하면_한도_라벨을_남겨_다음에_다시_한다(self):
+        mark = {"user": BOT, "body": "<!-- claude-resume at=1 run=2 -->"}
+        posted, _ = self.run_watch({
+            **self.CI_PR, "issues?labels=claude-limit": [{"number": 5}], "issues/5/comments?": [mark],
+            "actions/runs/2/rerun": urllib.error.HTTPError("", 502, "", {}, None)})
+
+        self.assertNotIn(("DELETE", "issues/5/labels/claude-limit", None), posted)
+
     def test_병합할_수_있는지_아직_모르는_PR_도_한_일에_적는다(self):
         _, did = self.run_watch({**self.CI_PR, "issues?labels=claude-limit": []})
 

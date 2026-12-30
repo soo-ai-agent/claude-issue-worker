@@ -31,7 +31,10 @@ def resume_if_reset(item: dict, now: datetime, time_zone: ZoneInfo):
     try:
         call_github_api(f"actions/runs/{run_id}/rerun", method="POST")
     except urllib.error.HTTPError as error:
-        hand_to_person(item, run_id, error.code)
+        # 잠깐의 서버 오류나 요청 한도면 라벨을 남겨 다음 지켜보기 때 다시 돌린다
+        if error.code >= 500 or error.code == 429:
+            raise
+        stop_resume(item, run_id, error.code)
         return
     call_github_api(f"issues/{number}/labels/{LIMIT_LABEL}", method="DELETE")
     write_comment(number, f"▶️ 사용량 한도가 풀려 멈췄던 실행을 다시 돌려요 — 실행 {run_id}")
@@ -39,7 +42,7 @@ def resume_if_reset(item: dict, now: datetime, time_zone: ZoneInfo):
     DID.append(f"사용량 한도로 멈췄던 #{number} 의 일을 다시 돌렸어요.")
 
 
-def hand_to_person(item: dict, run_id: int, error_code: int):
+def stop_resume(item: dict, run_id: int, error_code: int):
     number = item["number"]
     print(f"⚠ #{number}: run {run_id} 을 다시 돌리지 못했어요({error_code}) — 사람에게 넘겨요", file=sys.stderr)
     write_stop_comment(number, "사용량 한도가 풀렸지만 멈췄던 실행을 다시 돌리지 못했어요.",

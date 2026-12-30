@@ -45,7 +45,7 @@ export function HomeRoute() {
     return <QueryErrorNotice error={boardQuery.error} />;
   }
 
-  const isAutomationOn = workflowQuery.isSuccess ? workflowQuery.data.state === "active" : null;
+  const isAutomationOn = workflowQuery.data ? workflowQuery.data.state === "active" : null;
   const cards = makeIssueCards(boardQuery.data);
   const todos = makePersonTodoItems(cards, personGuides);
   const todoCards = todos.map((item) => item.card);
@@ -132,7 +132,7 @@ function getAutomationText(isAutomationOn: boolean | null): string {
 
 function InstallNotice({ runs }: { runs: WorkflowRun[] }) {
   const installQuery = useQuery(installCheckOptions());
-  if (!installQuery.isSuccess) {
+  if (installQuery.data === undefined) {
     return null;
   }
   const problem = findInstallProblem(installQuery.data, runs);

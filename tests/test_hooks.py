@@ -40,7 +40,7 @@ class HooksTest(unittest.TestCase):
 
     def test_되돌릴_수_없는_명령은_막는다(self):
         for command in ("rm -rf /", "rm -rf ~", "rm -fr .", "sudo rm -r --force /*", "cd x && rm -rf ..",
-                        "rm -rf $HOME", "git push --force origin main", "git push -f", "git reset --hard HEAD~1",
+                        "rm -rf $HOME", "git push --force origin main", "git push -f", "git push origin x 2>&1 --force", 'git commit -m "$(git reset --hard)"', "git reset --hard HEAD~1",
                         "git clean -fd", "git checkout -- .", "psql -c 'drop table users'",
                         "mysql -e 'DROP DATABASE app'", "chmod -R 777 .", "git push -uf origin x",
                         "git push origin +main", "git -C sub reset --hard", "rm -rf .git", "git -C . checkout .",
@@ -63,7 +63,8 @@ class HooksTest(unittest.TestCase):
                         "git checkout -- src/a.ts", "chmod +x run.sh", "git restore --staged .", "git restore src/a.ts",
                         "git checkout -b fix-foo", "git branch -d done", "git push origin HEAD:refs/heads/x",
                         "git checkout -b fix && git add .", "git restore src/a.ts && git add .",
-                        "git push origin x && rm -f y", 'git commit -m "drop table 문구 고침"'):
+                        "git push origin x && rm -f y", 'git commit -m "drop table 문구 고침"',
+                        'grep -rn "git checkout ." docs', 'echo "a; rm -rf /"'):
             with self.subTest(command=command):
                 self.assertEqual(self.bash(command).returncode, 0)
 

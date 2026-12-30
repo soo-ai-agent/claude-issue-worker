@@ -1,5 +1,7 @@
 import { isMap, isScalar, parseDocument } from "yaml";
 
+import { InputError } from "@/lib/api-error";
+
 interface FileItem {
   name: string;
   value: string;
@@ -10,20 +12,28 @@ interface FileItem {
 
 function readItems(text: string): FileItem[] {
   // 엔진(yaml.BaseLoader)처럼 on, 3 도 글자로 읽고 같은 이름이 두 번 있어도 받아들인다
-  const { contents } = parseDocument(text, { schema: "failsafe", uniqueKeys: false });
+  const { contents, errors } = parseDocument(text, { schema: "failsafe", uniqueKeys: false });
+  if (errors.length > 0) {
+    const line = errors[0].linePos?.[0].line ?? 1;
+    throw new InputError(
+      `설정 파일의 ${line}번째 줄을 읽지 못했어요. 파일에서 그 줄의 값을 큰따옴표로 감싸 주세요. 예: 이름: "값"`,
+    );
+  }
   if (!isMap(contents)) {
     return [];
   }
   const items: FileItem[] = [];
   for (const { key, value } of contents.items) {
     if (isScalar(key) && isScalar(value)) {
-      const [, valueEnd, end] = value.range;
+      const [valueStart, valueEnd, itemEnd] = value.range;
+      const isBlank = valueStart === valueEnd;
       items.push({
         name: String(key.value),
         value: String(value.value),
         start: key.range[0],
         valueEnd,
-        end,
+        // yaml 은 빈 값 다음 줄의 주석까지 그 항목으로 본다
+        end: isBlank ? getLineEnd(text, valueEnd) : itemEnd,
       });
     }
   }
@@ -57,6 +67,11 @@ function writeSetting(text: string, name: string, value: string): string {
   const gap = getGapAfterValue(text, lastItem.valueEnd);
   const after = text.slice(lastItem.valueEnd);
   return `${before}${name}: ${JSON.stringify(value)}${gap}${after}`;
+}
+
+function getLineEnd(text: string, from: number): number {
+  const lineBreak = text.indexOf("\n", from);
+  return lineBreak === -1 ? text.length : lineBreak + 1;
 }
 
 function closeLastLine(text: string): string {

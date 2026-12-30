@@ -73,3 +73,14 @@ test("같은 이름이 두 번 있으면 한 줄만 남겨 저장한 값이 그�
     CLAUDE_TEST_COMMAND: "npm test",
   });
 });
+
+test("빈 값을 지워도 다음 줄의 주석은 남긴다", () => {
+  const text = "A:\n# B 는 이렇게 쓴다\nB: 1\n";
+  expect(writeSettings(text, { A: "" })).toBe("# B 는 이렇게 쓴다\nB: 1\n");
+});
+
+test("엔진이 읽지 못하는 파일은 줄 번호를 알리고, 덧붙여 저장하지 않는다", () => {
+  const text = "A: 1\nCLAUDE_REVIEW_BAR: 규칙: 시험이 있다\n";
+  expect(() => parseSettings(text)).toThrow("2번째 줄");
+  expect(() => writeSettings(text, { CLAUDE_REVIEW_BAR: "x" })).toThrow("2번째 줄");
+});

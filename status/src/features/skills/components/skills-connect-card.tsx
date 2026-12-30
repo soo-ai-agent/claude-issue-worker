@@ -20,8 +20,8 @@ const ROLE_SKILLS_PATH = `${SETTINGS_PATH}/skills`;
 
 export function SkillsConnectCard({ saved }: { saved: SkillConnection }) {
   const save = useChangeSettings();
-  const [edited, setEdited] = useState<SkillConnection | null>(null);
-  const { repo, ref: gitRef, groups } = edited ?? saved;
+  const [edited, setEdited] = useState<Partial<SkillConnection>>({});
+  const { repo, ref: gitRef, groups } = { ...saved, ...edited };
   const [isFinding, setIsFinding] = useState(false);
   const findButtonRef = useRef<HTMLButtonElement>(null);
   const isOff = repo === "";
@@ -44,7 +44,7 @@ export function SkillsConnectCard({ saved }: { saved: SkillConnection }) {
 
   function pickRepo(picked: string) {
     if (picked !== repo) {
-      setEdited(picked === saved.repo ? null : { repo: picked, ref: "", groups: [] });
+      setEdited(picked === saved.repo ? {} : { repo: picked, ref: "", groups: [] });
     }
     closeFinder();
   }
@@ -52,7 +52,7 @@ export function SkillsConnectCard({ saved }: { saved: SkillConnection }) {
   function saveConnection(ref: string, groupNames: string[]) {
     save.mutate(makeConnectionSettings(repo, ref, groupNames), {
       // 저장하는 사이에 더 고친 것은 남긴다
-      onSuccess: () => setEdited((latest) => (latest === edited ? null : latest)),
+      onSuccess: () => setEdited((latest) => (latest === edited ? {} : latest)),
     });
   }
 
@@ -106,9 +106,9 @@ export function SkillsConnectCard({ saved }: { saved: SkillConnection }) {
           repo={repo}
           gitRef={gitRef}
           savedRef={repo === saved.repo ? saved.ref : ""}
-          onRefChange={(ref) => setEdited({ repo, ref, groups })}
+          onRefChange={(ref) => setEdited({ ...edited, ref })}
           groups={groups}
-          onGroupsChange={(names) => setEdited({ repo, ref: gitRef, groups: names })}
+          onGroupsChange={(names) => setEdited({ ...edited, groups: names })}
           onCreated={() => saveConnection("", [])}
         />
       )}

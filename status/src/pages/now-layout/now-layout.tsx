@@ -39,7 +39,7 @@ export function NowLayout() {
 function NowBar() {
   const boardQuery = useQuery(boardOptions());
   const personGuides = usePersonGuides();
-  if (!boardQuery.isSuccess) {
+  if (boardQuery.data === undefined) {
     return null;
   }
 

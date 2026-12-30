@@ -5,6 +5,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { REPOSITORY } from "@/config/dashboard";
+import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
 import { type PromptOptions, PromptReader } from "@/features/prompt/types";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
@@ -39,9 +40,11 @@ export function ChatComposer({
   const queryClient = useQueryClient();
   const send = useMutation({
     mutationFn: sendMessage,
-    onMutate: () => prompt,
-    // 답이 오기 전에 다른 탭으로 옮겨도 불린다. 보낸 요청이 남아 있다 되살아나면 두 번 보내게 된다
-    onSuccess: (_data, _message, sentText) => clearSentText(sentText),
+    onMutate: () => {
+      changePrompt("");
+      return prompt;
+    },
+    onError: (_error, _message, sentText) => restorePrompt(sentText ?? ""),
     onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceRunsOptions().queryKey }),
   });
   const isWorkflowFileMissing = isNotFound(send.error);
@@ -51,12 +54,10 @@ export function ChatComposer({
     saveStoredText(promptKey, text);
   }
 
-  // 보내는 사이에 이어 쓴 글은 남긴다
-  function clearSentText(sentText: string) {
-    setPrompt((now) => (now === sentText ? "" : now));
-    if (loadStoredText(promptKey) === sentText) {
-      saveStoredText(promptKey, "");
-    }
+  // 다른 탭으로 옮긴 뒤에 실패해도 불려, 저장해 둔 글도 함께 되돌린다
+  function restorePrompt(sentText: string) {
+    setPrompt((typedText) => addUnsentText(typedText, sentText));
+    saveStoredText(promptKey, addUnsentText(loadStoredText(promptKey), sentText));
   }
 
   function submit(options: PromptOptions) {
@@ -73,7 +74,7 @@ export function ChatComposer({
         placeholder="무엇을 할까요? 예: README 에 설치 방법을 적어 줘"
         value={prompt}
         onChange={changePrompt}
-        hint={<Hint busyRun={busyRun} isWaitingForRun={isWaitingForRun} />}
+        hint={<Hint busyRun={busyRun} isWaitingForRun={isWaitingForRun || send.isPending} />}
         canSend={busyRun === null && !isWaitingForRun && !send.isPending}
         onSend={submit}
         onClear={onStartThread}
