@@ -27,7 +27,7 @@ export const STAGE_TEXT: Record<Stage, string> = {
   [Stage.CI]: "자동 검사",
   [Stage.MERGE]: "병합 대기",
   [Stage.CLOSED]: "닫힘",
-  [Stage.PERSON]: "사람 확인 필요",
+  [Stage.PERSON]: "사람 확인",
 };
 
 // 그 단계를 맡은 역할의 이름
@@ -60,7 +60,7 @@ export const STAGE_DESCRIPTION: Record<Stage, string> = {
 // 사람 차례인 단계와 닫힘은 적지 않는다. 사람 차례에는 할 일 안내(person.ts)가 다음을 말한다.
 export const NEXT_TEXT: Partial<Record<Stage, string>> = {
   [Stage.QUEUE]: "차례가 오면 일꾼이 코드를 고치기 시작해요. 한 번에 한 이슈만 맡아요.",
-  [Stage.WORK]: "일꾼이 고친 코드를 올리면 테스트로 넘어가요.",
+  [Stage.WORK]: "일꾼이 고친 코드를 올리면 테스트(테스터가 없으면 리뷰)로 넘어가요.",
   [Stage.TEST]: "통과하면 리뷰로 넘어가고, 실패하면 일꾼이 다시 고쳐요.",
   [Stage.REVIEW]: "통과하면 자동 검사로 넘어가고, 고칠 점이 있으면 일꾼이 다시 고쳐요.",
   [Stage.CI]: "자동 검사를 통과하면 병합만 남고, 실패하면 일꾼이 다시 고쳐요.",
@@ -213,8 +213,8 @@ export function isPersonTurn(state: StageState): boolean {
   return state.progress === Progress.NEEDS_PERSON || isWaitingForMerge(state);
 }
 
-// 「내가 할 일」에 드는 카드. 멈춰서 사람을 기다리는 것을 앞에, 병합만 남은 것을 뒤에 둔다.
-// 홈, 이슈의 「내가 할 일」 탭, 「지금」 띠가 모두 이 함수로 세어 같은 수를 보여 준다.
+// 라벨만 보고 고른 「내가 할 일」 후보. 멈춰서 사람을 기다리는 것을 앞에, 병합만 남은 것을 뒤에 둔다.
+// 화면은 코멘트까지 읽어 답을 남긴 이슈를 뺀 목록(person-guides.ts 의 makePersonTodoItems)으로 센다.
 export function getCardsNeedingPerson(cards: IssueCard[]): IssueCard[] {
   const stoppedCards = cards.filter((card) => card.state.progress === Progress.NEEDS_PERSON);
   const mergeCards = cards.filter((card) => isWaitingForMerge(card.state));
