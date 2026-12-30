@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { TESTS_PATH } from "@/config/paths";
-import { SettingsForm } from "@/features/settings/components/settings-form";
+import { SettingsGroupsForm } from "@/features/settings/components/settings-form";
 import { FieldKind, type SettingField } from "@/features/settings/types";
 import { repositoryOptions } from "@/lib/github/repository";
 
@@ -17,24 +17,22 @@ export function SettingsProjectRoute() {
   if (repositoryQuery.isLoadingError) {
     return <QueryErrorNotice error={repositoryQuery.error} />;
   }
-  return (
-    <>
-      <SettingsForm
-        title="브랜치와 병합"
-        fields={makeBranchFields(repositoryQuery.data.default_branch)}
-      />
-      <SettingsForm
-        title="일꾼이 일하는 순서"
-        description={
-          <>
-            검사 명령과 테스트 경로는 <Link to={`${TESTS_PATH}/settings`}>E2E 테스트 › 설정</Link>
-            에서 정해요.
-          </>
-        }
-        fields={DEV_FIELDS}
-      />
-    </>
-  );
+  const branchGroup = {
+    title: "브랜치와 병합",
+    fields: makeBranchFields(repositoryQuery.data.default_branch),
+  };
+  const devGroup = {
+    title: "일꾼이 일하는 순서",
+    description: (
+      <>
+        검사 명령과 테스트 경로는 <Link to={`${TESTS_PATH}/settings`}>E2E 테스트 › 설정</Link>
+        에서 정해요.
+      </>
+    ),
+    fields: DEV_FIELDS,
+  };
+  // 두 묶음을 한 폼에 넣어 「저장」 한 번에 함께 저장한다
+  return <SettingsGroupsForm groups={[branchGroup, devGroup]} />;
 }
 
 const DEV_FIELDS: SettingField[] = [

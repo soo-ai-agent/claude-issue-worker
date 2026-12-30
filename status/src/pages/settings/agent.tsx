@@ -4,27 +4,34 @@ import { useQuery } from "@tanstack/react-query";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SettingsForm } from "@/features/settings/components/settings-form";
+import { SettingsGroupsForm } from "@/features/settings/components/settings-form";
 import { FieldKind, type SettingField } from "@/features/settings/types";
 import { agentsOptions } from "@/lib/github/setup";
 
 export function SettingsAgentRoute() {
   const agentsQuery = useQuery(agentsOptions());
-  return (
-    <>
-      <SettingsForm title="모델" fields={MODEL_FIELDS} />
-      {agentsQuery.isPending && <QueryLoading />}
-      {agentsQuery.isLoadingError && <QueryErrorNotice error={agentsQuery.error} />}
-      {agentsQuery.data !== undefined && (
-        <SettingsForm
-          title="서브 에이전트"
-          description="큰 일을 다른 역할에게 나눠 맡길지 정해요."
-          notice={agentsQuery.data.length === 0 && <NoAgents />}
-          fields={makeAgentFields(agentsQuery.data)}
-        />
-      )}
-    </>
-  );
+  if (agentsQuery.isPending) {
+    return <QueryLoading />;
+  }
+  const modelGroup = { title: "모델", fields: MODEL_FIELDS };
+  // 역할 파일 목록을 읽지 못해도 모델은 고칠 수 있게 한다
+  if (agentsQuery.isLoadingError) {
+    return (
+      <>
+        <SettingsGroupsForm groups={[modelGroup]} />
+        <QueryErrorNotice error={agentsQuery.error} />
+      </>
+    );
+  }
+  const agents = agentsQuery.data;
+  const agentGroup = {
+    title: "서브 에이전트",
+    description: "큰 일을 다른 역할에게 나눠 맡길지 정해요.",
+    notice: agents.length === 0 && <NoAgents />,
+    fields: makeAgentFields(agents),
+  };
+  // 두 묶음을 한 폼에 넣어 「저장」 한 번에 함께 저장한다
+  return <SettingsGroupsForm groups={[modelGroup, agentGroup]} />;
 }
 
 function NoAgents() {
