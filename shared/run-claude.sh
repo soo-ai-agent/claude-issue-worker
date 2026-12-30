@@ -13,6 +13,7 @@ run_claude_cli() {
 
 claude_options() {
   local options="" extra_folder mcp_config="${MCP_CONFIG:-.mcp.json}"
+  local model="${REQUEST_MODEL:-$AGENT_MODEL}"
   for extra_folder in $CLAUDE_ADD_DIRS; do
     if [ -d "$extra_folder" ]; then
       options="$options --add-dir $extra_folder"
@@ -21,12 +22,15 @@ claude_options() {
   if [ -n "$AGENT_ROLE" ]; then
     options="$options --agent $AGENT_ROLE"
   fi
-  options="$options --append-system-prompt-file $(join_skill_files "$AGENT_SKILLS,$REQUIRED_SKILLS")"
+  options="$options --append-system-prompt-file $(join_skill_files "$AGENT_SKILLS,$REQUEST_SKILLS,$REQUIRED_SKILLS")"
   if [ -n "$CLAUDE_MAX_TURNS" ]; then
     options="$options --max-turns $CLAUDE_MAX_TURNS"
   fi
-  if [ -n "$AGENT_MODEL" ]; then
-    options="$options --model $AGENT_MODEL"
+  if [ -n "$model" ]; then
+    options="$options --model $model"
+  fi
+  if [ -n "$REQUEST_EFFORT" ]; then
+    options="$options --effort $REQUEST_EFFORT"
   fi
   if [ -f "$mcp_config" ]; then
     options="$options --mcp-config $mcp_config"

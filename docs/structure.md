@@ -33,6 +33,7 @@
 | `changed-files.sh` | 커밋이 고친 파일을 테스트 파일, 설정 파일, 그 밖의 파일로 가른다                         |
 | `pull-request.sh`  | PR 의 요청, 바뀐 부분(diff), 영향 범위를 모아 테스터와 리뷰어의 Claude 에게 줄 자료를 만든다 |
 | `activity.sh`      | Claude 가 받은 지시문과 지금 하는 일을 코멘트로 보여 준다                                |
+| `request-options.sh` | 이번 요청에서만 고른 모델, 노력, 스킬을 글의 끝 줄에서 읽는다                         |
 | `run-claude.sh`    | Claude 를 돌린다. 넘기는 설정, 쓸 수 있는 도구, 사용량 한도                              |
 | `verdict.sh`       | Claude 의 보고에서 판정, 까닭, 사람에게 할 부탁을 꺼낸다                                 |
 

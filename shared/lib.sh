@@ -11,5 +11,6 @@ SHARED_DIR=$(dirname "${BASH_SOURCE[0]}")
 . "$SHARED_DIR/changed-files.sh"
 . "$SHARED_DIR/pull-request.sh"
 . "$SHARED_DIR/activity.sh"
+. "$SHARED_DIR/request-options.sh"
 . "$SHARED_DIR/run-claude.sh"
 . "$SHARED_DIR/verdict.sh"

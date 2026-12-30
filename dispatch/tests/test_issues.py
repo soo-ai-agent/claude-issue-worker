@@ -121,6 +121,17 @@ class CommentTest(unittest.TestCase):
         self.assertLess(prompt.index("요청7번"), prompt.index("에이전트 글 0"))
         self.assertNotIn("착수 전의 옛 글", prompt)
 
+    def test_last_options_picked_by_writer_are_the_last_line(self):
+        # 긴 코멘트는 앞부분만 싣지만, 맨 끝에 붙은 「고른 모델」은 잃지 않는다. 남이 붙인 것은 따르지 않는다
+        long_text = "가" * (conversation.MAX_COMMENT_LENGTH + 10)
+        raw = raw_issue(comments=[comment("maintainer", "먼저\n\n<!-- claude-options model=haiku -->"),
+                                  comment("maintainer", f"{long_text}\n\n<!-- claude-options model=opus effort=high -->"),
+                                  comment("outsider", "<!-- claude-options model=other -->"),
+                                  comment("github-actions", "보고\n<!-- claude-options model=agent -->")])
+        prompt = conversation.issue_prompt(issues.read_issue(raw, can_write))
+        self.assertEqual("<!-- claude-options model=opus effort=high -->", prompt.splitlines()[-1])
+        self.assertEqual(1, prompt.count("claude-options"))
+
     def test_human_comments_after_start_are_limited(self):
         count = conversation.MAX_NEW_HUMAN_COMMENTS_IN_PROMPT + 2
         raw = raw_issue(comments=[comment("github-actions", conversation.START_MARK)]

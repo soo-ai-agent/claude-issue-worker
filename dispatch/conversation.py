@@ -14,6 +14,10 @@ ANY_TITLE = re.compile(r"\s*#{1,6}\s")  # 예: "## 할 일"
 DONE_TITLE = re.compile(r"\s*#{1,6}\s*완료\s*기준\s*")  # 예: "## 완료 기준"
 LIST_ITEM = re.compile(r"\s*[-*]\s*(\[.\])?\s*(.*)")  # 예: "- [ ] 버튼이 보인다". 두 번째 묶음이 항목의 글이다
 
+# 사람이 대시보드에서 고른 모델, 노력, 스킬. 일꾼의 shared/request-options.sh 가 읽는다
+# 예: "<!-- claude-options model=opus effort=high -->"
+REQUEST_OPTIONS = re.compile(r"\s*(<!-- claude-options [^\n]*? -->)")
+
 MAX_COMMENTS_IN_PROMPT = 10
 # 마지막 착수 뒤에 사람이 단 코멘트는 위 한도와 따로 이만큼까지 싣는다. 워크플로 입력은 6만 5천 자까지라 끝없이 실을 수는 없다
 MAX_NEW_HUMAN_COMMENTS_IN_PROMPT = 20
@@ -62,15 +66,34 @@ def text_has_done_checklist(text: str) -> bool:
 
 
 def issue_prompt(issue: Issue) -> str:
-    """제목, 본문, 최근 대화를 이어 일꾼에게 줄 작업 지시를 만든다."""
-    prompt = f"{issue.title}\n\n{issue.body}".strip()
+    """제목, 본문, 최근 대화를 이어 일꾼에게 줄 작업 지시를 만든다. 사람이 고른 모델과 노력은 맨 끝 줄에 둔다."""
+    prompt = issue_text(issue)
+    options = last_request_options(issue)
+    if options == "":
+        return prompt
+    return f"{prompt}\n\n{options}"
+
+
+def last_request_options(issue: Issue) -> str:
+    """이슈 본문과 사람의 코멘트 가운데 가장 나중에 고른 것. 고른 적이 없으면 빈 글이다."""
+    texts = [issue.body, *(comment.body for comment in issue.comments if not comment.from_agent)]
+    found = REQUEST_OPTIONS.findall("\n".join(texts))
+    return found[-1] if found else ""
+
+
+def issue_text(issue: Issue) -> str:
+    prompt = f"{issue.title}\n\n{remove_request_options(issue.body)}".strip()
     if not issue.comments:
         return prompt
     lines = ["", "", "## 이슈 대화 (오래된 순, 아래가 최신)", ""]
     for comment in comments_for_prompt(issue.comments):
         who = "에이전트" if comment.from_agent else f"사람({comment.login})"
-        lines += [f"**{who}**:", comment.body[:MAX_COMMENT_LENGTH], ""]
+        lines += [f"**{who}**:", remove_request_options(comment.body)[:MAX_COMMENT_LENGTH], ""]
     return prompt + "\n".join(lines).rstrip()
+
+
+def remove_request_options(text: str) -> str:
+    return REQUEST_OPTIONS.sub("", text)
 
 
 def comments_for_prompt(comments: tuple[Comment, ...]) -> list[Comment]:

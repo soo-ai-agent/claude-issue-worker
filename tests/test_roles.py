@@ -936,6 +936,32 @@ esac
         self.assertIn("--model opus", calls)
         self.assertNotIn("--disallowedTools Agent", calls)
 
+    def test_요청에서_고른_모델과_노력과_스킬이_설정을_이긴다(self):
+        prompt = "/review 버튼을 봐 줘\n\n<!-- claude-options model=sonnet effort=high skills=review -->"
+        files = {".claude/skills/review/SKILL.md": "리뷰 스킬 글"}
+        run = self.workspace(settings='CLAUDE_MODEL: "opus"\n', files=files, CLAUDE_PROMPT=prompt)
+
+        calls = "\n".join(run.claude_calls)
+        self.assertIn("--model sonnet --effort high", calls)
+        self.assertNotIn("--model opus", calls)
+        self.assertIn("리뷰 스킬 글", Path("/tmp/agent-skills.md").read_text())
+        self.assertIn("/review 버튼을 봐 줘", calls)
+        self.assertNotIn("claude-options", calls)
+
+    def test_요청에서_고른_값이_이상하면_설정대로_돈다(self):
+        prompt = "고쳐\n\n<!-- claude-options model=$(id) effort=--resume skills=../../etc -->"
+        run = self.workspace(settings='CLAUDE_MODEL: "opus"\n', CLAUDE_PROMPT=prompt)
+
+        calls = "\n".join(run.claude_calls)
+        self.assertIn("--model opus", calls)
+        self.assertNotIn("--effort", calls)
+        self.assertNotIn("--resume", calls)
+
+    def test_글_가운데에_든_고른_것은_읽지_않는다(self):
+        run = self.workspace(CLAUDE_PROMPT="고쳐\n<!-- claude-options model=haiku -->\n끝")
+
+        self.assertNotIn("--model", "\n".join(run.claude_calls))
+
     def test_설정한_테스트_명령은_일꾼이_묻지_않고_돌린다(self):
         run = self.work_on_issue(settings='CLAUDE_TEST_COMMAND: "npm test"\n', CLAUDE_WRITES="src/a.ts")
 
