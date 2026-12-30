@@ -24,12 +24,9 @@ import { StageSteps } from "@/features/dashboard/components/stage-steps";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { type IssueCard, type PersonTodoItem, Stage } from "@/features/dashboard/types";
 import { countIssuesByStage } from "@/features/dashboard/utils/flow-stage";
-import {
-  findFirstTodoLink,
-  findInstallProblem,
-  makeHomeHeadline,
-} from "@/features/dashboard/utils/home";
+import { findInstallProblem, makeHomeHeadline } from "@/features/dashboard/utils/home";
 import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
+import { findFirstPersonLink } from "@/features/dashboard/utils/person-links";
 import {
   getCardsNeedingPerson,
   makeIssueCards,
@@ -159,7 +156,7 @@ function InstallNotice({ runs }: { runs: WorkflowRun[] }) {
 function HomeTodo({ item }: { item: PersonTodoItem }) {
   const { guide, reason } = item.person;
   const issue = item.card.issue;
-  const link = findFirstTodoLink(guide, issue.number);
+  const link = findFirstPersonLink(guide, issue.number);
   return (
     <li className={styles.todo}>
       <div className={styles.todoText}>

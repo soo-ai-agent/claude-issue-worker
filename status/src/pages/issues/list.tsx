@@ -18,11 +18,8 @@ import { LoosePullRequests } from "@/features/dashboard/components/issue-list/lo
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { type IssueCard, Stage } from "@/features/dashboard/types";
-import {
-  PERSON_ACTION_TEXT,
-  type PersonGuide,
-  findPersonActionPath,
-} from "@/features/dashboard/utils/person";
+import type { PersonGuide } from "@/features/dashboard/utils/person";
+import { findFirstPersonLink } from "@/features/dashboard/utils/person-links";
 import {
   STAGE_TEXT,
   getPullRequestsWithoutCard,
@@ -170,14 +167,13 @@ function PullRequestLink({ pullRequest }: { pullRequest: PullRequest | null }) {
 
 // 사람이 할 일 가운데 첫 번째로 가는 링크. 예: 「테스트 결과 보기」
 function FirstActionLink({ guide, issueNumber }: { guide: PersonGuide; issueNumber: number }) {
-  if (guide.actions.length === 0) {
+  const link = findFirstPersonLink(guide, issueNumber);
+  if (link === null) {
     return null;
   }
-  const action = guide.actions[0];
-  const path = findPersonActionPath(action, issueNumber);
-  // 「다시 돌리기」처럼 그 자리에서 누르는 버튼은 개요 탭의 할 일에 있다
-  if (path === null) {
-    return <Link to={getIssuePath(issueNumber, "overview")}>할 일 보기</Link>;
-  }
-  return <Link to={path}>{PERSON_ACTION_TEXT[action]}</Link>;
+  return (
+    <Link to={link.path} state={link.state}>
+      {link.label}
+    </Link>
+  );
 }
