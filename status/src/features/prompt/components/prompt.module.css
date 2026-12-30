@@ -211,9 +211,23 @@ dialog :is(.menu, .skills) {
     min-height: 40px;
   }
 
+  /* 보내기 버튼이 같은 줄에 남게 고르는 칸이 줄어든다 */
+  .toolbar {
+    flex: 1 1 200px;
+  }
+
   .toolbar :is(select, button) {
-    max-width: 130px;
+    min-width: 0;
     padding: 0 6px;
+  }
+
+  /* 화살표를 빼야 고른 이름이 잘리지 않는다 */
+  .toolbar select {
+    appearance: none;
+  }
+
+  .toolbar button {
+    flex: none;
   }
 
   /* 휴대폰 브라우저는 16px 보다 작은 칸에 초점을 두면 화면을 키운다 */

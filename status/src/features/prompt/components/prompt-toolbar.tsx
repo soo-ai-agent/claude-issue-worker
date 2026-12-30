@@ -37,7 +37,7 @@ export function PromptToolbar({
         value={model}
         onChange={(event) => changePromptChoice({ model: event.target.value })}
       >
-        <option value="">기본 모델{defaultModel !== "" && ` (${defaultModel})`}</option>
+        <option value="">{defaultModel === "" ? "기본 모델" : `${defaultModel} (기본)`}</option>
         {CLAUDE_MODELS.map((item) => (
           <option key={item.value} value={item.value} title={item.help}>
             {item.name}
