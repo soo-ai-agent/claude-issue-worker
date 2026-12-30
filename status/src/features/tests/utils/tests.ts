@@ -1,4 +1,5 @@
 import { type TestRow, TestVerdict } from "@/features/tests/types";
+import type { TestStep } from "@/features/tests/utils/test-report";
 import type { Comment, WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
@@ -114,42 +115,6 @@ export function makeDurationText(run: WorkflowRun, now: number): string {
   const seconds = Math.max(0, Math.round((end - start) / 1000));
   const minutes = Math.floor(seconds / 60);
   return minutes === 0 ? `${seconds}초` : `${minutes}분 ${seconds % 60}초`;
-}
-
-// 테스터가 보고(report.md)에 적은 테스트 하나와 그 테스트가 하는 일
-export interface TestStep {
-  name: string;
-  steps: string;
-}
-
-const TESTS_HEADING = /^## 쓴 테스트[ \t]*$/m;
-const NEXT_HEADING = /^## /m;
-// 맞는 글의 보기: | 제목이 보인다 | 화면을 연다 → 제목을 본다 |
-const TWO_CELL_ROW = /^\|(.+)\|(.+)\|\s*$/;
-// 표의 제목 줄 밑에 긋는 줄. 맞는 글의 보기: ---, :--:
-const TABLE_LINE = /^:?-+:?$/;
-const OUTER_BACKTICKS = /^`|`$/g;
-
-// 보고의 「쓴 테스트」 표를 읽는다
-export function readTestSteps(report: string): TestStep[] {
-  const afterHeading = report.split(TESTS_HEADING)[1];
-  if (afterHeading === undefined) {
-    return [];
-  }
-  const section = afterHeading.split(NEXT_HEADING)[0];
-  const steps: TestStep[] = [];
-  for (const line of section.split("\n")) {
-    const match = TWO_CELL_ROW.exec(line);
-    if (match === null) {
-      continue;
-    }
-    const name = match[1].trim().replace(OUTER_BACKTICKS, "");
-    const isTableHead = name === "테스트 이름" || TABLE_LINE.test(name);
-    if (!isTableHead) {
-      steps.push({ name, steps: match[2].trim() });
-    }
-  }
-  return steps;
 }
 
 // Playwright 는 테스트 이름을 - 로 이은 폴더에 그림을 남긴다. 예: cart-합계가-보인다/test-finished-1.png

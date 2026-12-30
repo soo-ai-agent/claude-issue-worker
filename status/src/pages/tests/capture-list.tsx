@@ -14,9 +14,8 @@ import {
   getCaptureKind,
   getFrameRatio,
   isCutInFrame,
-  readTestSteps,
-  type TestStep,
 } from "@/features/tests/utils/tests";
+import { readTestSteps, type TestStep } from "@/features/tests/utils/test-report";
 import { testFileOptions } from "@/lib/github/tests";
 import { CaptureViewer, type ViewerImage } from "@/pages/tests/capture-viewer";
 import { captureOptions, type ImageSize } from "@/pages/tests/read-capture";

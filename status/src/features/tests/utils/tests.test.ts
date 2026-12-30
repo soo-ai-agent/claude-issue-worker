@@ -8,7 +8,6 @@ import {
   getFrameRatio,
   isCutInFrame,
   findCaptureStep,
-  readTestSteps,
   makeDurationText,
   findRunPr,
   makeTestRows,
@@ -84,24 +83,8 @@ it("캡처 경로의 폴더 이름을 읽기 쉬운 글로 바꾼다", () => {
   expect(findCaptureTitle("result.png")).toBeNull();
 });
 
-const REPORT = [
-  "## 완료 기준별 결과",
-  "| 완료 기준 | 결과 | 어떻게 확인했나 |",
-  "|---|---|---|",
-  "| 글이 보인다 | ✅ 통과 | 확인했어요 |",
-  "## 쓴 테스트",
-  "| 테스트 이름 | 하는 일 |",
-  "|---|---|",
-  "| 장바구니 화면에 담긴 상품의 전체 수량이 보인다 | 화면을 연다 → '담긴 상품: 3개' 글이 보이는지 본다 |",
-  "| `장바구니 화면에 제목과 합계가 보인다` | 화면을 연다 → 제목과 합계가 보이는지 본다 |",
-  "",
-  "- 자세한 내용",
-  "## 실행한 명령과 결과",
-  "| 다른 표 | 값 |",
-].join("\n");
-
-it("보고의 「쓴 테스트」 표에서 테스트가 하는 일을 읽는다", () => {
-  expect(readTestSteps(REPORT)).toEqual([
+it("캡처 폴더 이름으로 어느 테스트의 화면인지 찾는다", () => {
+  const steps = [
     {
       name: "장바구니 화면에 담긴 상품의 전체 수량이 보인다",
       steps: "화면을 연다 → '담긴 상품: 3개' 글이 보이는지 본다",
@@ -110,13 +93,7 @@ it("보고의 「쓴 테스트」 표에서 테스트가 하는 일을 읽는다
       name: "장바구니 화면에 제목과 합계가 보인다",
       steps: "화면을 연다 → 제목과 합계가 보이는지 본다",
     },
-  ]);
-  expect(readTestSteps("## 쓴 테스트\n- 하나를 더했어요\n## 실패 원인\n없음")).toEqual([]);
-  expect(readTestSteps("")).toEqual([]);
-});
-
-it("캡처 폴더 이름으로 어느 테스트의 화면인지 찾는다", () => {
-  const steps = readTestSteps(REPORT);
+  ];
   expect(
     findCaptureStep("cart-장바구니-화면에-제목과-합계가-보인다/test-finished-1.png", steps)?.steps,
   ).toBe("화면을 연다 → 제목과 합계가 보이는지 본다");

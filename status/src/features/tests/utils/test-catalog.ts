@@ -7,7 +7,7 @@ import {
   type TestKind,
 } from "@/features/tests/utils/read-file-tests";
 import { isInTestPaths } from "@/features/tests/utils/test-paths";
-import type { TestStep } from "@/features/tests/utils/tests";
+import type { TestStep } from "@/features/tests/utils/test-report";
 
 const CATALOG_FILE_LIMIT = 30;
 const CATALOG_REPORT_LIMIT = 10;
