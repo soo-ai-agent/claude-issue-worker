@@ -291,12 +291,14 @@ test("PR 없이 멈춘 이슈는 질문, 실패, 바꾼 것 없음을 마지막 
   const question = comment(
     "❓ 착수 전에 확인할게요. 무엇을 만들면 끝인지(완료 기준)가 없어 착수하지 않았어요.",
   );
+  // 질문 코멘트는 늘 같은 글이라 까닭으로 보여 주지 않는다
   expect(findGuideWithReason(NOT_STARTED, onIssue([question]))).toMatchObject({
     guide: {
       cause: PersonCause.QUESTION,
       whatHappened: "무엇을 만들면 끝인지 적혀 있지 않아 시작하지 않았어요.",
+      steps: ["코멘트로 할 일과 완료 기준을 적어요. 그러면 시작해요."],
     },
-    reasonComment: question,
+    reasonComment: null,
   });
   const failed = comment(
     "⚠️ 작업이 끝까지 가지 못했어요.\n\n- **왜**: 실행이 도중에 끊겼어요(잡 상태: failure).",

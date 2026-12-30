@@ -103,9 +103,9 @@ export function findGuideWithReason(
   if (guide.cause === PersonCause.HALTED) {
     return guideOnly;
   }
+  // 질문 코멘트는 늘 같은 글이라 까닭으로 다시 보여 주지 않는다. 답할 틀은 코멘트 칸에 채워 둔다
   if (lastComment.body.startsWith(CommentStart.QUESTION)) {
-    const questionGuide = getGuideByCause(PersonCause.QUESTION);
-    return { guide: questionGuide, reasonComment: lastComment, reason: null };
+    return { guide: getGuideByCause(PersonCause.QUESTION), reasonComment: null, reason: null };
   }
   return {
     guide: getGuideByCause(PersonCause.NO_CHANGE),
@@ -265,7 +265,7 @@ const GUIDE_BY_CAUSE: Record<PersonCause, Omit<PersonGuide, "cause">> = {
   },
   [PersonCause.QUESTION]: {
     whatHappened: "무엇을 만들면 끝인지 적혀 있지 않아 시작하지 않았어요.",
-    steps: ["질문을 읽어요.", "코멘트로 할 일과 완료 기준을 적어요. 그러면 시작해요."],
+    steps: ["코멘트로 할 일과 완료 기준을 적어요. 그러면 시작해요."],
     actions: [PersonAction.COMMENT],
   },
   [PersonCause.NO_CHANGE]: {
