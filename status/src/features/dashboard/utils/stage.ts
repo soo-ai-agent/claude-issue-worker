@@ -56,6 +56,16 @@ export const STAGE_DESCRIPTION: Record<Stage, string> = {
     "테스트 실패나 리뷰 지적이 「설정 › 이슈 자동화 › 다시 고치기」에서 정한 횟수(기본 3번)에 닿거나 실행이 실패하면 멈추고 사람을 기다려요.",
 };
 
+// 그 단계가 끝나면 일어나는 일. 엔진의 차례(docs/flow.md 「한눈에 보기」)와 같아야 한다.
+// 사람 차례인 단계와 닫힘은 적지 않는다. 사람 차례에는 할 일 안내(person.ts)가 다음을 말한다.
+export const NEXT_TEXT: Partial<Record<Stage, string>> = {
+  [Stage.QUEUE]: "차례가 오면 일꾼이 코드를 고치기 시작해요. 한 번에 한 이슈만 맡아요.",
+  [Stage.WORK]: "일꾼이 고친 코드를 올리면 테스트로 넘어가요.",
+  [Stage.TEST]: "통과하면 리뷰로 넘어가고, 실패하면 일꾼이 다시 고쳐요.",
+  [Stage.REVIEW]: "통과하면 자동 검사로 넘어가고, 고칠 점이 있으면 일꾼이 다시 고쳐요.",
+  [Stage.CI]: "자동 검사를 통과하면 병합만 남고, 실패하면 일꾼이 다시 고쳐요.",
+};
+
 // 「흐름」 화면에 왼쪽부터 놓는 차례
 export const FLOW_STAGES: Stage[] = [
   Stage.QUEUE,
@@ -198,6 +208,11 @@ export function makeIssueCards(board: Board): IssueCard[] {
 // 통과해서 사람의 병합만 남았는가. 한도로 쉬는 이슈는 진행이 「한도 대기」라 여기에 들지 않는다.
 export function isWaitingForMerge(state: StageState): boolean {
   return state.progress === Progress.WAITING && state.stage === Stage.MERGE;
+}
+
+// 사람이 나설 차례인가. 「내가 할 일」에 드는 조건(아래 getCardsNeedingPerson)과 같아야 한다.
+export function isPersonTurn(state: StageState): boolean {
+  return state.progress === Progress.NEEDS_PERSON || isWaitingForMerge(state);
 }
 
 // 「내가 할 일」에 드는 카드. 멈춰서 사람을 기다리는 것을 앞에, 병합만 남은 것을 뒤에 둔다.

@@ -30,19 +30,37 @@
   text-decoration: underline;
 }
 
-/* 제목 바로 아래 한 줄 판정. 배지와 문장으로 지금 상태를 먼저 읽게 한다 */
-.verdict {
+/* 순서 띠 아래의 「지금 / 다음」 줄. 조용한 이름표를 왼쪽에, 글을 오른쪽에 둔다.
+   두 글자 이름표라 좁은 화면에서도 글 옆에 둔다 */
+.status {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  flex-direction: column;
+  gap: 2px;
   margin: 0 0 var(--space-3);
   color: var(--ink-2);
   font-size: 14px;
   word-break: keep-all;
 }
 
-/* 사람이 할 일 카드. 제목 바로 아래, 탭보다 위에 둔다. 왼쪽 띠는 돕기만 하고 뜻은 배지와 글이 전한다 */
+.status > div {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.status dt {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+/* 대시보드가 적은 문장이라 데이터 색(dd 의 기본색)을 쓰지 않는다 */
+.status dd {
+  margin: 0;
+  color: inherit;
+}
+
+/* 사람이 할 일 카드. 순서 띠 바로 아래, 탭보다 위에 둔다. 왼쪽 띠는 돕기만 하고 뜻은 글이 전한다 */
 .person {
   margin: 0 0 var(--space-3);
   padding: var(--space-3) var(--space-4);

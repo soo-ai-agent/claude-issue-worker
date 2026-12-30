@@ -1,12 +1,16 @@
-// 이슈가 지나는 단계를 순서대로 늘어놓고, 끝난 단계와 지금 단계를 표시한다
+// 이슈가 지나는 단계를 순서대로 늘어놓고 지금 단계를 표시한다. 칸의 모양은 홈의 「단계별 이슈 수」와 같다
+import { Link } from "react-router-dom";
+
+import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/stage-flow.module.css";
+import stepStyles from "@/features/dashboard/components/stage-steps.module.css";
 import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
-import { FLOW_STAGES, MODULE_TEXT, STAGE_TEXT } from "@/features/dashboard/utils/stage";
+import { FLOW_STAGES, STAGE_TEXT, isPersonTurn } from "@/features/dashboard/utils/stage";
 
 const PROGRESS_TEXT: Record<Progress, string> = {
   [Progress.RUNNING]: "도는 중",
   [Progress.WAITING]: "기다리는 중",
-  [Progress.NEEDS_PERSON]: "사람 확인",
+  [Progress.NEEDS_PERSON]: "내가 할 일",
   [Progress.LIMITED]: "한도로 쉼",
 };
 
@@ -28,66 +32,62 @@ const STAGE_BY_CAUSE: Partial<Record<PersonCause, Stage>> = {
   [PersonCause.MERGE_FAILED]: Stage.MERGE,
 };
 
+// 단계를 누르면 이 이슈에서 그 단계의 결과를 보여 주는 탭이 열린다
+const TAB_BY_STAGE: Record<Stage, string> = {
+  [Stage.QUEUE]: "body",
+  [Stage.WORK]: "work",
+  [Stage.TEST]: "test",
+  [Stage.REVIEW]: "review",
+  [Stage.CI]: "pr",
+  [Stage.MERGE]: "pr",
+  [Stage.CLOSED]: "pr",
+  [Stage.PERSON]: "overview",
+};
+
 interface StageFlowProps {
   state: StageState;
   // 코멘트까지 읽어 좁힌 멈춘 까닭. 없으면 라벨만 본 까닭(state.cause)으로 멈춘 단계를 찾는다
   cause?: PersonCause;
-  // 단계마다 몇 번 돌았나
-  rounds: Partial<Record<Stage, number>>;
+  issueNumber: number;
 }
 
-export function StageFlow({ state, cause, rounds }: StageFlowProps) {
+export function StageFlow({ state, cause, issueNumber }: StageFlowProps) {
   const currentStage = findCurrentStage(state, cause);
+  // 병합만 남은 이슈도 사람 차례라 멈춘 이슈와 같은 글과 색으로 알린다
+  const progress = isPersonTurn(state) ? Progress.NEEDS_PERSON : state.progress;
   return (
-    <ol className={styles.flow}>
-      {FLOW_STAGES.map((stage, index) => {
-        const isCurrent = stage === currentStage;
-        const roundCount = rounds[stage] ?? 0;
-        return (
-          <li
-            key={stage}
-            className={styles.step}
-            data-state={getStepState(stage, currentStage)}
-            data-progress={state.progress}
-            aria-current={isCurrent ? "step" : "false"}
-          >
-            <span className={styles.number} aria-hidden="true">
-              {index + 1}
-            </span>
-            <span className={styles.text}>
-              <span className={styles.stage}>{STAGE_TEXT[stage]}</span>
-              <span className={styles.module}>
-                {MODULE_TEXT[stage]}
-                {roundCount > 0 && (
-                  <>
-                    {" "}
-                    · <span className="data-muted">{roundCount}회</span>
-                  </>
-                )}
-                {isCurrent && stage !== Stage.CLOSED && ` · ${PROGRESS_TEXT[state.progress]}`}
-              </span>
-            </span>
-          </li>
-        );
-      })}
-    </ol>
+    <nav className={styles.flow} aria-label="진행 상황">
+      <ol className={stepStyles.steps}>
+        {FLOW_STAGES.map((stage) => {
+          const isCurrent = stage === currentStage;
+          // 닫힌 이슈는 「닫힘」이라는 이름이 곧 상태라 더 적지 않는다
+          const hasNote = isCurrent && stage !== Stage.CLOSED;
+          return (
+            <li key={stage}>
+              <Link
+                className={stepStyles.step}
+                to={getIssuePath(issueNumber, TAB_BY_STAGE[stage])}
+                data-busy={isCurrent}
+                data-progress={isCurrent ? progress : undefined}
+                aria-current={isCurrent ? "step" : undefined}
+              >
+                <span className={`${stepStyles.name} ${styles.name}`}>{STAGE_TEXT[stage]} </span>
+                <span className={styles.note}>{hasNote && PROGRESS_TEXT[progress]}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }
 
-// 사람을 기다리며 멈춘 이슈는 멈춘 단계가 지금 단계다. 어디서 멈췄는지 모르면 「사람 확인 필요」 그대로다
+// 사람을 기다리며 멈춘 이슈는 멈춘 단계가 지금 단계다. 어디서 멈췄는지 모르면 띠에 없는 「사람 확인 필요」 그대로라
+// 아무 칸도 표시하지 않는다. 그때는 띠 아래의 할 일 안내가 무슨 일인지 말한다
 function findCurrentStage(state: StageState, cause: PersonCause | undefined): Stage {
   if (state.progress !== Progress.NEEDS_PERSON) {
     return state.stage;
   }
   const haltedStage = STAGE_BY_CAUSE[cause ?? state.cause];
   return haltedStage ?? state.stage;
-}
-
-function getStepState(stage: Stage, currentStage: Stage): string {
-  if (stage === currentStage) {
-    return "current";
-  }
-  // 「사람 확인 필요」는 이 줄에 없는 단계라 -1 이 되고, 그러면 끝난 단계가 하나도 없는 것으로 보인다
-  const currentIndex = FLOW_STAGES.indexOf(currentStage);
-  return FLOW_STAGES.indexOf(stage) < currentIndex ? "done" : "todo";
 }

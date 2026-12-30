@@ -1,4 +1,4 @@
-// 이슈 화면의 틀. 제목, 지금 상태, 탭, 오른쪽 정보 칸을 그리고 가운데에 고른 탭을 넣는다
+// 이슈 화면의 틀. 제목, 순서 띠, 지금과 다음, 탭, 오른쪽 정보 칸을 그리고 가운데에 고른 탭을 넣는다
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, Outlet, useLocation, useParams } from "react-router-dom";
@@ -12,28 +12,36 @@ import { DueDate } from "@/components/ui/due-date";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
 import { NoValue } from "@/components/ui/no-value";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { LABEL_INFOS } from "@/config/engine";
 import { getIssueLogsPath, getIssuePath, ISSUES_PATH } from "@/config/paths";
 import { CloseIssueDialog } from "@/features/dashboard/components/close-issue-dialog";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
+import { StageFlow } from "@/features/dashboard/components/stage-flow";
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
-import { PersonCause, Stage, type StageState } from "@/features/dashboard/types";
-import { findGuideWithReason } from "@/features/dashboard/utils/person";
-import { getDetailStage, makeStageSentence, STAGE_TEXT } from "@/features/dashboard/utils/stage";
-import { getStageTone } from "@/features/dashboard/utils/status-tone";
+import { Progress, Stage, type StageState } from "@/features/dashboard/types";
+import {
+  PERSON_ACTION_TEXT,
+  PersonAction,
+  type PersonGuideWithReason,
+  findGuideWithReason,
+  findPersonActionPath,
+} from "@/features/dashboard/utils/person";
+import { makePersonLinks } from "@/features/dashboard/utils/person-links";
+import { getDetailStage, makeStageSentence, NEXT_TEXT } from "@/features/dashboard/utils/stage";
+import { findRefixStage, mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import { isNotFound } from "@/lib/error-message";
 import { issueDetailOptions } from "@/lib/github/issue";
 import { IssueTabs } from "@/pages/issues/issue/issue-tabs";
-import type { Issue, PullRequest } from "@/types/github";
+import type { Issue } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 export function IssueLayout() {
   const issueNumber = Number(useParams().issueNumber);
+  const { pathname } = useLocation();
   // 예: /issues/31/commits/6c93fac 에서 "commits"
-  const tab = useLocation().pathname.split("/")[3];
+  const tab = pathname.split("/")[3];
   const detailQuery = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending) {
     return <QueryLoading />;
@@ -60,13 +68,21 @@ export function IssueLayout() {
     return <QueryErrorNotice error={detailQuery.error} />;
   }
   const detail = detailQuery.data;
+  const state = getDetailStage(detail);
+  const personTodo = findGuideWithReason(state, detail);
   // 커밋 탭은 코드가 넓어 오른쪽 정보 칸을 빼고 넓게 쓴다
   const isCommitTab = tab === "commits";
   return (
     <>
       {/* key 를 빼면 앞 이슈에서 닫지 못했다는 알림이 옮겨 간 이슈에 남는다 */}
       <IssueTitleRow key={detail.issue.number} issue={detail.issue} />
-      <IssueStatus detail={detail} tab={tab} />
+      {/* 어느 탭에서나 순서와 지금 단계가 보이게 탭 위에 둔다 */}
+      <StageFlow state={state} cause={personTodo?.guide.cause} issueNumber={issueNumber} />
+      {personTodo === null ? (
+        <NowAndNext detail={detail} state={state} pathname={pathname} />
+      ) : (
+        <IssueTodo detail={detail} personTodo={personTodo} pathname={pathname} tab={tab} />
+      )}
       <IssueTabs issueNumber={issueNumber} tab={tab} />
       <RefetchFailure isRefetchError={detailQuery.isRefetchError} />
       <div className={styles.columns} data-wide={isCommitTab ? "" : undefined}>
@@ -123,54 +139,114 @@ function IssueTitleRow({ issue }: { issue: Issue }) {
   );
 }
 
-// 지금 상태를 한 줄로 보여 준다. 사람이 할 일이 있으면 개요 탭에서만 할 일까지 펼친다
-function IssueStatus({ detail, tab }: { detail: IssueDetail; tab: string | undefined }) {
-  const { issue, pullRequest } = detail;
-  const state = getDetailStage(detail);
-  const personTodo = findGuideWithReason(state, detail);
-  // 답을 남긴 뒤에는 「할 일은 없어요」라고 알리므로 「사람 확인 필요」라 적지 않는다
-  const isReplied = personTodo?.guide.cause === PersonCause.REPLIED;
-  const badgeLabel = isReplied ? "기다림" : STAGE_TEXT[state.stage];
-  const badge = <StatusBadge tone={getStageTone(state)} label={badgeLabel} />;
-  if (personTodo === null) {
-    return (
-      <p className={styles.verdict}>
-        {badge}
-        <span>{getStatusSentence(state, pullRequest)}</span>
-      </p>
-    );
+interface NowAndNextProps {
+  detail: IssueDetail;
+  state: StageState;
+  pathname: string;
+}
+
+// 사람이 할 일이 없는 이슈. 띠 아래에 지금 일어나는 일과 다음에 일어날 일을 한 줄씩 적는다
+function NowAndNext({ detail, state, pathname }: NowAndNextProps) {
+  const now = findNowLine(state, detail);
+  const nextText = NEXT_TEXT[state.stage];
+  if (now === null && nextText === undefined) {
+    return null;
   }
+  return (
+    <dl className={styles.status}>
+      {now !== null && (
+        <div>
+          <dt>지금</dt>
+          <dd>
+            {now.text}
+            {now.action !== undefined && (
+              <ResultLink
+                action={now.action}
+                issueNumber={detail.issue.number}
+                pathname={pathname}
+              />
+            )}
+          </dd>
+        </div>
+      )}
+      {nextText !== undefined && (
+        <div>
+          <dt>다음</dt>
+          <dd>
+            {nextText}
+            {/* 착수 전에는 자동화가 꺼져 있을 수도 있어 할 일이 없다고 말하지 않는다 */}
+            {state.stage !== Stage.QUEUE && " 지금 할 일은 없어요."}
+          </dd>
+        </div>
+      )}
+    </dl>
+  );
+}
+
+interface ResultLinkProps {
+  action: PersonAction;
+  issueNumber: number;
+  pathname: string;
+}
+
+// 「지금」 줄 끝에 붙는, 결과를 보여 주는 탭으로 가는 링크. 할 일의 버튼과 같은 글, 같은 주소를 쓴다
+function ResultLink({ action, issueNumber, pathname }: ResultLinkProps) {
+  const path = findPersonActionPath(action, issueNumber);
+  // 지금 탭으로 가는 링크는 눌러도 화면이 그대로라 그리지 않는다
+  if (path === null || path === pathname) {
+    return null;
+  }
+  return (
+    <>
+      {" "}
+      <Link to={path}>{PERSON_ACTION_TEXT[action]}</Link>
+    </>
+  );
+}
+
+interface IssueTodoProps {
+  detail: IssueDetail;
+  personTodo: PersonGuideWithReason;
+  pathname: string;
+  tab: string | undefined;
+}
+
+// 사람이 할 일이 있는 이슈. 개요 탭에서만 할 일까지 펼치고, 다른 탭에서는 무슨 일인지만 한 줄로 적는다
+function IssueTodo({ detail, personTodo, pathname, tab }: IssueTodoProps) {
+  const { issue, pullRequest } = detail;
+  const { guide } = personTodo;
   if (tab !== "overview") {
     return (
-      <p className={styles.verdict}>
-        {badge}
-        <span>{personTodo.guide.whatHappened}</span>
-        <Link to={getIssuePath(issue.number, "overview")}>할 일 보기</Link>
-      </p>
+      <dl className={styles.status}>
+        <div>
+          <dt>지금</dt>
+          <dd>
+            {guide.whatHappened}
+            {hasTodoElsewhere(personTodo, issue.number, pathname) && (
+              <>
+                {" "}
+                <Link to={getIssuePath(issue.number, "overview")}>할 일 보기</Link>
+              </>
+            )}
+          </dd>
+        </div>
+      </dl>
     );
   }
   const openPullRequest = pullRequest?.state === "open" ? pullRequest : null;
   return (
     <section className={styles.person} aria-label="내가 할 일">
+      {/* 단계와 상태는 띠의 지금 칸이 말하므로 카드 머리에 배지를 두지 않는다 */}
       <PersonTodo
-        guide={personTodo.guide}
+        guide={guide}
         issueNumber={issue.number}
-        head={badge}
+        head={null}
         reason={personTodo.reason}
         reasonComment={personTodo.reasonComment}
         openPullRequestNumber={openPullRequest?.number ?? null}
       />
     </section>
   );
-}
-
-function getStatusSentence(state: StageState, pullRequest: PullRequest | null): string {
-  if (state.stage !== Stage.CLOSED || pullRequest === null) {
-    return makeStageSentence(state);
-  }
-  return pullRequest.merged_at === null
-    ? `PR #${pullRequest.number} 은 병합되지 않았어요`
-    : `PR #${pullRequest.number} 병합됨`;
 }
 
 // 오른쪽 정보 칸
@@ -247,4 +323,58 @@ function LabelChip({ name }: { name: string }) {
       <span className="sr-only"> {info.meaning}</span>
     </span>
   );
+}
+
+interface NowLine {
+  text: string;
+  // 그 일의 결과를 보여 주는 탭으로 가는 버튼
+  action?: PersonAction;
+}
+
+// 일꾼이 되돌아와 다시 고치는 까닭. 처음 작업과 띠가 똑같이 보여서 「지금」 줄에 적는다
+const REFIX_LINES: Partial<Record<Stage, NowLine>> = {
+  [Stage.TEST]: { text: "테스트를 통과하지 못해 일꾼이 다시 고쳐요.", action: PersonAction.TEST },
+  [Stage.REVIEW]: {
+    text: "리뷰에서 고칠 점이 나와 일꾼이 다시 고쳐요.",
+    action: PersonAction.REVIEW,
+  },
+  [Stage.CI]: { text: "자동 검사가 실패해 일꾼이 다시 고쳐요.", action: PersonAction.PR },
+};
+
+// 「지금」 줄에 적을 글. 띠가 이미 말한 것(어느 단계에서 기다리는 중)은 다시 적지 않아 null 이다
+function findNowLine(state: StageState, detail: IssueDetail): NowLine | null {
+  if (state.stage === Stage.WORK) {
+    const refixStage = findRefixStage(mergeAllComments(detail));
+    const refixLine = refixStage === null ? undefined : REFIX_LINES[refixStage];
+    if (refixLine !== undefined) {
+      return refixLine;
+    }
+  }
+  // 어느 역할이 몇 분째 도는지
+  if (state.progress === Progress.RUNNING) {
+    return { text: makeStageSentence(state) };
+  }
+  // 닫힌 이슈는 PR 이 병합됐는지
+  const { pullRequest } = detail;
+  if (state.stage !== Stage.CLOSED || pullRequest === null) {
+    return null;
+  }
+  if (pullRequest.merged_at === null) {
+    return { text: `PR #${pullRequest.number} 은 병합되지 않았어요` };
+  }
+  return { text: `PR #${pullRequest.number} 병합됨` };
+}
+
+// 지금 탭 말고 다른 곳에 누를 것이 있는가. 병합 대기의 PR 탭처럼 할 일이 지금 탭에 있거나,
+// 한도로 쉴 때처럼 할 일이 없으면 「할 일 보기」로 개요에 보내지 않는다
+function hasTodoElsewhere(
+  personTodo: PersonGuideWithReason,
+  issueNumber: number,
+  pathname: string,
+): boolean {
+  const { guide, reasonComment } = personTodo;
+  const links = makePersonLinks(guide.actions, issueNumber, reasonComment);
+  const hasLinkToOtherPlace = links.some((link) => link.path !== pathname);
+  // 「다시 돌리기」는 링크가 아니라 개요 탭의 할 일에서 누르는 버튼이다
+  return hasLinkToOtherPlace || guide.actions.includes(PersonAction.RERUN);
 }

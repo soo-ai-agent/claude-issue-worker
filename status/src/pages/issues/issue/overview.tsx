@@ -1,4 +1,4 @@
-// 이슈의 「개요」 탭. 지금 어느 단계인지, 마지막 실행 결과, 코멘트 칸을 보여 준다
+// 이슈의 「개요」 탭. 지금 하는 일, 마지막 실행 결과, 코멘트 칸을 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 
@@ -8,15 +8,10 @@ import { CommentForm } from "@/features/dashboard/components/comment-form";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-overview.module.css";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
-import { StageFlow } from "@/features/dashboard/components/stage-flow";
 import { PersonCause, type StageState } from "@/features/dashboard/types";
 import { findGuideWithReason, findPersonGuide } from "@/features/dashboard/utils/person";
 import { findUnfinishedRun, getDetailStage } from "@/features/dashboard/utils/stage";
-import {
-  countRoundsByStage,
-  findRunActivity,
-  mergeAllComments,
-} from "@/features/dashboard/utils/work-rounds";
+import { findRunActivity, mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import { issueDetailOptions } from "@/lib/github/issue";
 import type { Comment } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
@@ -45,7 +40,7 @@ export function IssueOverviewRoute() {
   const isQuestionAsked = personTodo?.guide.cause === PersonCause.QUESTION;
   return (
     <>
-      <ProgressSection detail={detail} comments={comments} lastResult={lastResult} />
+      <NowSection detail={detail} comments={comments} lastResult={lastResult} />
       <ResultSection detail={detail} lastResult={lastResult} />
       <CommentForm
         issue={detail.issue}
@@ -55,44 +50,36 @@ export function IssueOverviewRoute() {
   );
 }
 
-interface ProgressSectionProps {
+interface NowSectionProps {
   detail: IssueDetail;
   comments: Comment[];
   lastResult: Comment | undefined;
 }
 
-// 단계 그림과, 도는 중이면 실시간 활동, 멈췄으면 멈춘 까닭
-function ProgressSection({ detail, comments, lastResult }: ProgressSectionProps) {
+// 도는 중이면 실시간 활동, 멈췄으면 멈춘 까닭. 둘 다 아니면 그릴 것이 없다
+function NowSection({ detail, comments, lastResult }: NowSectionProps) {
   const isClosed = detail.issue.state === "closed";
-  const activityPath = getIssuePath(detail.issue.number, "activity");
-  const state = getDetailStage(detail);
   const run = findUnfinishedRun(detail);
   const activity = findRunActivity(comments, run);
-  const openStop = findOpenStop(state, comments, lastResult);
-  const canOpenLastActivity = run === null && activity !== undefined && openStop === undefined;
+  const openStop = findOpenStop(getDetailStage(detail), comments, lastResult);
+  if (run === null && openStop === undefined) {
+    return null;
+  }
   return (
-    <Section card={false} divided title="진행 상황">
-      <StageFlow
-        state={state}
-        cause={findGuideWithReason(state, detail)?.guide.cause}
-        rounds={countRoundsByStage(comments)}
-      />
+    <>
+      {/* 화면에는 안 보이는 구역 제목. 실시간 활동의 작은 제목(h4) 앞에 있어야 제목 차례가 건너뛰지 않는다 */}
+      <h3 className="sr-only">지금 하는 일</h3>
       {openStop !== undefined && (
         <p className={styles.stop} role="note">
           <strong>
             {isClosed ? "닫히기 전 남은 확인 요청이 있어요." : "사람이 확인해야 할 일이 있어요."}
           </strong>{" "}
           <span className="data">{getFirstLineText(openStop)}</span>{" "}
-          <Link to={activityPath}>자세히 보기</Link>
+          <Link to={getIssuePath(detail.issue.number, "activity")}>자세히 보기</Link>
         </p>
       )}
       {run !== null && <LiveActivity comment={activity ?? null} run={run} />}
-      {canOpenLastActivity && (
-        <p className={styles.more}>
-          <Link to={activityPath}>마지막 활동 보기</Link>
-        </p>
-      )}
-    </Section>
+    </>
   );
 }
 

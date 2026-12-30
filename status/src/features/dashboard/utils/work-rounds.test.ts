@@ -4,8 +4,8 @@ import {
   type WorkRoundSource,
   getActivityLines,
   findActivityMark,
+  findRefixStage,
   findRunActivity,
-  countRoundsByStage,
   makeWorkRounds,
 } from "./work-rounds";
 import { Stage, TaskState } from "@/features/dashboard/types";
@@ -101,19 +101,21 @@ test("일꾼이 도는 동안 마지막 회차의 다음 할 일을 하는 중�
   ]);
 });
 
-test("roundsByStage 는 테스트, 리뷰, CI 고치기 코멘트를 단계마다 센다", () => {
-  const comments: Comment[] = [
-    createComment("## 🧪 Claude 테스트 — ❌ 실패", "2026-12-18T01:00:00Z"),
-    createComment("## 🔍 Claude 코드 리뷰 — ✅ 통과", "2026-12-18T02:00:00Z"),
-    createComment("## 🛠 CI 실패 (1/2)", "2026-12-18T03:00:00Z"),
-    createComment("## 🛠 CI 실패 (2/2)", "2026-12-18T04:00:00Z"),
-  ];
+test("일꾼이 다시 고치는 까닭은 테스트, 리뷰, CI 가운데 마지막 결과가 실패인 단계다", () => {
+  const failedTest = createComment("## 🧪 Claude 테스트 — ❌ 실패 (1/3)", "2026-12-18T01:00:00Z");
+  const passedTest = createComment("## 🧪 Claude 테스트 — ✅ 통과", "2026-12-18T02:00:00Z");
+  const failedReview = createComment(
+    "## 🔍 Claude 코드 리뷰 — ❌ 수정 요청",
+    "2026-12-18T03:00:00Z",
+  );
+  const passedReview = createComment("## 🔍 Claude 코드 리뷰 — ✅ 통과", "2026-12-18T04:00:00Z");
+  const failedCi = createComment("## 🛠 CI 실패 (1/2)", "2026-12-18T05:00:00Z");
 
-  expect(countRoundsByStage(comments)).toEqual({
-    [Stage.TEST]: 1,
-    [Stage.REVIEW]: 1,
-    [Stage.CI]: 2,
-  });
+  expect(findRefixStage([])).toBeNull();
+  expect(findRefixStage([failedTest])).toBe(Stage.TEST);
+  expect(findRefixStage([failedTest, passedTest])).toBeNull();
+  expect(findRefixStage([failedTest, passedTest, failedReview])).toBe(Stage.REVIEW);
+  expect(findRefixStage([passedTest, passedReview, failedCi])).toBe(Stage.CI);
 });
 
 test("다시 착수해 새 계획이 올라오면 그 앞의 커밋은 새 할 일과 짝짓지 않는다", () => {
@@ -129,12 +131,12 @@ test("다시 착수해 새 계획이 올라오면 그 앞의 커밋은 새 할 �
   expect(rounds[0].otherCommits.map((commit) => commit.sha)).toEqual(["old"]);
 });
 
-test("Eval 보고는 테스트 회차로 세지 않는다", () => {
+test("Eval 보고는 테스트 결과로 보지 않는다", () => {
   const comments: Comment[] = [
     createComment("## 🧪 Claude 테스트 — ✅ 통과", "2026-01-01T01:00:00Z"),
-    createComment("## 🧪 Eval — my-skill", "2026-01-01T02:00:00Z"),
+    createComment("## 🧪 Eval — my-skill ❌", "2026-01-01T02:00:00Z"),
   ];
-  expect(countRoundsByStage(comments)[Stage.TEST]).toBe(1);
+  expect(findRefixStage(comments)).toBeNull();
 });
 
 test("활동 코멘트에서 첫 줄과 펜스를 빼고 기록 줄만 읽는다", () => {

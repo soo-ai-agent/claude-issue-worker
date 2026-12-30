@@ -95,13 +95,22 @@ export function countDoneTasks(round: WorkRound): number {
   return round.tasks.filter((task) => task.state === TaskState.DONE).length;
 }
 
-// 테스트, 리뷰, CI 를 몇 번째 하고 있는지 센다.
-export function countRoundsByStage(comments: Comment[]): Partial<Record<Stage, number>> {
-  return {
-    [Stage.TEST]: comments.filter(isTestComment).length,
-    [Stage.REVIEW]: comments.filter(isReviewComment).length,
-    [Stage.CI]: comments.filter(isCiFailedComment).length,
-  };
+// 일꾼이 어느 단계에서 되돌아와 다시 고치는가. 테스트, 리뷰, CI 의 결과 가운데 마지막 것이 실패일 때 그 단계다.
+// 마지막 결과가 통과이거나 아직 결과가 없으면 null 이다.
+export function findRefixStage(comments: Comment[]): Stage | null {
+  const lastResult = comments.findLast(
+    (comment) => isTestComment(comment) || isReviewComment(comment) || isCiFailedComment(comment),
+  );
+  if (lastResult === undefined) {
+    return null;
+  }
+  if (isCiFailedComment(lastResult)) {
+    return Stage.CI;
+  }
+  if (!isFailedVerdict(lastResult)) {
+    return null;
+  }
+  return isTestComment(lastResult) ? Stage.TEST : Stage.REVIEW;
 }
 
 // 이슈와 PR 의 코멘트를 시간 순서로 합친다.
