@@ -185,7 +185,8 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
           </div>
         )}
       </div>
-      {closing.isError && (
+      {/* 닫기 요청은 실패해도 GitHub 이 병합을 보고 이슈를 스스로 닫았으면 알리지 않는다 */}
+      {closing.isError && detail.issue.state === "open" && (
         <>
           <p role="alert">병합은 됐지만 이슈를 닫지 못했어요. 이슈 목록에서 직접 닫을 수 있어요.</p>
           <QueryErrorNotice error={closing.error} />
