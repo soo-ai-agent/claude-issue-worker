@@ -271,7 +271,7 @@ const GUIDE_BY_CAUSE: Record<PersonCause, Omit<PersonGuide, "cause">> = {
   [PersonCause.NO_CHANGE]: {
     whatHappened: "일꾼이 바꾼 것 없이 끝냈어요.",
     steps: [
-      "마지막 실행 결과를 읽어요.",
+      "일꾼의 마지막 보고를 읽어요.",
       "더 시킬 일이 있으면 코멘트를 남겨요.",
       "없으면 이슈 화면 위쪽의 「이슈 닫기」로 닫아요.",
     ],

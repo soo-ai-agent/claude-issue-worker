@@ -1,11 +1,10 @@
-// 이슈의 「개요」 탭. 지금 하는 일, 마지막 실행 결과, 코멘트 칸을 보여 준다
+// 이슈의 「개요」 탭. 지금 하는 일, 일꾼의 마지막 보고, 코멘트 칸을 보여 준다
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 
-import { Section } from "@/components/ui/section";
 import { getIssuePath } from "@/config/paths";
+import { CommentCard } from "@/features/dashboard/components/comment-card";
 import { CommentForm } from "@/features/dashboard/components/comment-form";
-import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-overview.module.css";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
 import { PersonCause, type StageState } from "@/features/dashboard/types";
@@ -37,15 +36,22 @@ export function IssueOverviewRoute() {
     comment.body.startsWith(CommentStart.WORK_REPORT),
   );
   const personTodo = findGuideWithReason(getDetailStage(detail), detail);
-  const isQuestionAsked = personTodo?.guide.cause === PersonCause.QUESTION;
+  const cause = personTodo?.guide.cause;
+  // 닫힌 이슈와, 할 일이 그 보고를 읽으라고 하는 이슈는 보고를 펼쳐 둔다
+  const isResultOpen = detail.issue.state === "closed" || cause === PersonCause.NO_CHANGE;
   return (
     <>
       <NowSection detail={detail} comments={comments} lastResult={lastResult} />
-      <ResultSection detail={detail} lastResult={lastResult} />
-      <CommentForm
-        issue={detail.issue}
-        answerTemplate={isQuestionAsked ? ANSWER_TEMPLATE : undefined}
-      />
+      {lastResult !== undefined && (
+        <LastResult issueNumber={issueNumber} lastResult={lastResult} isOpen={isResultOpen} />
+      )}
+      {/* 감싼 칸은 코멘트 칸이 탭 바로 아래에 혼자 있을 때 위쪽과 나누는 줄을 지운다 */}
+      <div className={styles.comment}>
+        <CommentForm
+          issue={detail.issue}
+          answerTemplate={cause === PersonCause.QUESTION ? ANSWER_TEMPLATE : undefined}
+        />
+      </div>
     </>
   );
 }
@@ -83,35 +89,27 @@ function NowSection({ detail, comments, lastResult }: NowSectionProps) {
   );
 }
 
-interface ResultSectionProps {
-  detail: IssueDetail;
-  lastResult: Comment | undefined;
+interface LastResultProps {
+  issueNumber: number;
+  lastResult: Comment;
+  isOpen: boolean;
 }
 
-function ResultSection({ detail, lastResult }: ResultSectionProps) {
-  const isClosed = detail.issue.state === "closed";
-  const hasCode = lastResult !== undefined && lastResult.body.includes(CODE_SECTION_START);
+// 일꾼의 마지막 보고. 다음 행동에 꼭 필요한 글이 아니라 접어 둔다
+function LastResult({ issueNumber, lastResult, isOpen }: LastResultProps) {
+  const hasCode = lastResult.body.includes(CODE_SECTION_START);
   // 보고 끝의 「바뀐 코드」 는 길어서 빼고, 대신 커밋 탭으로 가는 링크를 둔다
-  const shownResults =
-    lastResult === undefined
-      ? []
-      : [{ ...lastResult, body: lastResult.body.split(CODE_SECTION_START)[0] }];
+  const shownResult = { ...lastResult, body: lastResult.body.split(CODE_SECTION_START)[0] };
   return (
-    <Section card={false} divided title="마지막 실행 결과">
-      <CommentList
-        comments={shownResults}
-        compactEmpty
-        emptyTitle={
-          isClosed ? "실행 결과 보고 없이 닫힌 이슈예요." : "아직 실행 결과 보고가 없어요."
-        }
-        emptyDescription={isClosed ? undefined : "일꾼이 일을 마치면 보고를 남겨요."}
-      />
+    <details className={styles.result} open={isOpen}>
+      <summary>일꾼의 마지막 보고</summary>
+      <CommentCard comment={shownResult} />
       {hasCode && (
         <p className={styles.more}>
-          <Link to={getIssuePath(detail.issue.number, "commits")}>바뀐 코드 보기</Link>
+          <Link to={getIssuePath(issueNumber, "commits")}>바뀐 코드 보기</Link>
         </p>
       )}
-    </Section>
+    </details>
   );
 }
 
