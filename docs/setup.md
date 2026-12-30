@@ -9,23 +9,42 @@
 
 ## 1단계: 엔진 저장소 올리기
 
-1. 이 폴더(`engine/`)를 GitHub 공개 저장소 하나로 올린다. 워크플로가 토큰 없이 엔진을 clone 한다.
-2. `OWNER/engine` 을 올린 주소로 바꾼다. 바꿀 곳은 두 군데다.
-   - `.github/workflows/*.yml` 의 `ENGINE_REPOSITORY`
-   - `template/.github/workflows/*.yml` 의 `uses:`
+1. 이 저장소를 GitHub 공개 저장소 하나로 올린다. 워크플로가 토큰 없이 엔진을 clone 한다.
+2. 파일에 적힌 엔진 주소 `soo-ai-agent/claude-issue-worker` 를 올린 주소로 바꾼다. 바꿀 곳은 두 종류다.
+   - `.github/workflows/*.yml` 의 `ENGINE_REPOSITORY`. 아홉 파일에 한 줄씩 있다.
+   - `template/.github/workflows/*.yml` 의 `uses:` 와 맨 위 주석. 여섯 파일에 있다.
+
+   저장소 맨 위에서 아래 명령으로 한 번에 바꾼다. `<소유자>/<저장소>` 자리에 올린 주소를 적는다.
+
+   ```bash
+   grep -rl 'soo-ai-agent/claude-issue-worker' .github template \
+     | xargs perl -pi -e 's#soo-ai-agent/claude-issue-worker#<소유자>/<저장소>#g'
+   ```
 
 한 번만 하면 된다. 작업 저장소가 늘어도 엔진 저장소는 하나다.
 
 ## 2단계: 작업 저장소에 파일 복사하기
 
 `template/.github/`, `template/.claude/`, `template/CLAUDE.md` 를 작업 저장소 맨 위에 복사하고 기본 브랜치에 올린다.
+`template/brain/` 은 선택이다. 대시보드의 「브레인」 메뉴와 일꾼의 개발일지를 쓰려면 함께 복사한다.
+
+통째로 복사하면 선택인 워크플로 셋(테스터, 대화로 작업, Eval)도 함께 들어간다. 쓰지 않을 것은 복사하지 않는다.
+
+테스터를 쓰지 않으려면 `claude-test.yml` 을 복사하지 않는다. 그러면 일꾼이 올린 PR 은 바로 리뷰된다.
+테스터를 쓰면 `.github/claude.yml` 의 `CLAUDE_TEST_COMMAND` 에 그 저장소의 타입 검사와 테스트 명령을 꼭 적는다.
+`CLAUDE_TEST_PATHS` 에는 테스트 파일의 경로 패턴을 적는다. 둘 중 하나라도 없으면 테스터가 테스트하지 않고 멈춘다.
+
+Eval 을 쓰면 `claude-eval.yml` 의 `branches: [main]` 을 작업 저장소의 기본 브랜치 이름으로 바꾼다.
 
 | 파일                                        | 하는 일                                                                     |
 |---------------------------------------------|-----------------------------------------------------------------------------|
-| `.github/workflows/claude-dispatch.yml`     | 이슈가 바뀌거나 역할이 끝날 때 착수하고 정리한다                            |
-| `.github/workflows/claude-work.yml`         | 착수, 테스터, 리뷰어가 띄울 때 코드를 고친다                                |
+| `.github/workflows/claude-dispatch.yml`     | 이슈가 바뀌거나 역할이 끝날 때 착수하고 정리한다. 필수                      |
+| `.github/workflows/claude-work.yml`         | 착수, 테스터, 리뷰어가 띄울 때 코드를 고친다. 필수                          |
 | `.github/workflows/claude-test.yml`         | 일꾼이 PR 을 올리면 테스트를 쓰고 돌린다. 선택                              |
-| `.github/workflows/claude-review.yml`       | PR 이 테스트를 통과하거나 사람이 PR 을 올리면 리뷰한다                      |
+| `.github/workflows/claude-review.yml`       | PR 이 테스트를 통과하면(테스터가 없으면 PR 이 올라오면) 리뷰한다. 필수      |
+| `.github/workflows/claude-workspace.yml`    | 대시보드의 「대화로 작업」과 「새 이슈」의 초안 대화가 띄운다. 선택         |
+| `.github/workflows/claude-eval.yml`         | 스킬이나 평가 사례를 고치면 스킬을 채점한다. 「Eval」 메뉴가 읽는다. 선택   |
+| `.github/ISSUE_TEMPLATE/claude-task.yml`    | GitHub 에서 새 이슈를 만들 때 쓰는 양식. `claude` 라벨이 붙는다. 선택       |
 | `.github/claude.yml`                        | 역할, 스킬, 리뷰 기준 설정. 전부 선택이다                                   |
 | `.claude/skills/claude-issue/SKILL.md`      | 요구사항을 GitHub 이슈로 올리는 로컬 스킬. 선택                             |
 | `.claude/skills/minimal-tests/SKILL.md`     | 테스터가 테스트를 쓰는 기준. `claude.yml` 의 `CLAUDE_TEST_SKILLS` 가 싣는다 |
@@ -34,8 +53,10 @@
 | `.claude/skills/commit-convention/SKILL.md` | 커밋 메시지 형식과 커밋 단위. 선택                                          |
 | `.claude/skills/commit-splitting/`          | 섞인 변경을 역할별 커밋으로 나누는 절차. 선택                               |
 | `.claude/skills/markdown-style/SKILL.md`    | Markdown 파일의 줄 길이, 표, 목록 형식. 선택                                |
+| `.claude/evals/code-reviewer/`              | `code-reviewer` 스킬을 채점할 평가 사례. Eval 을 쓸 때만 쓰인다. 선택       |
 | `.claude/settings.json`, `.claude/hooks/`   | 위험한 명령과 설정 파일 편집을 막고 편집마다 체크포인트를 남기는 훅. 선택   |
 | `CLAUDE.md`                                 | 프로젝트 기억. `<채우기>` 를 저장소에 맞게 고친다. 선택                     |
+| `brain/`                                    | 설계 결정과 개발일지 노트. 대시보드의 「브레인」 메뉴가 보여 준다. 선택     |
 
 `claude-issue` 는 로컬 Claude Code 가 쓰는 스킬이다. Claude Code 에 "이 요구사항을 GitHub 이슈로 올려줘" 라고 하면:
 
@@ -47,10 +68,6 @@
 `gh` CLI 로그인(`gh auth login`)과 작업 저장소 쓰기 권한이 필요하다.
 
 워크플로 파일 이름은 바꾸지 않는다. 엔진이 이 이름으로 워크플로를 띄운다.
-
-테스터를 쓰지 않으려면 `claude-test.yml` 을 복사하지 않는다. 그러면 일꾼이 올린 PR 은 바로 리뷰된다.
-테스터를 쓰면 `.github/claude.yml` 의 `CLAUDE_TEST_COMMAND` 에 그 저장소의 타입 검사와 테스트 명령을 꼭 적는다.
-`CLAUDE_TEST_PATHS` 에는 테스트 파일의 경로 패턴을 적는다. 둘 중 하나라도 없으면 테스터가 테스트하지 않고 멈춘다.
 
 ## 3단계: GitHub 웹에서 설정하기
 
