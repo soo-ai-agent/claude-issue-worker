@@ -84,7 +84,7 @@ function ClaudeAnswer({ turn }: { turn: Turn }) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          실시간 로그 보기(새 탭)
+          GitHub 에서 실시간 로그 보기(새 탭)
         </a>
       </ClaudeMessage>
     );

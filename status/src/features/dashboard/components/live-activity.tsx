@@ -63,7 +63,7 @@ export function LiveActivity({ comment, run, label = "활동" }: LiveActivityPro
         <p className={styles.footer}>
           10초쯤 늦게 보여요.{" "}
           <a href={jobUrlQuery.data ?? getRunUrl(run.id)} target="_blank" rel="noopener noreferrer">
-            실시간 로그 보기(새 탭)
+            GitHub 에서 실시간 로그 보기(새 탭)
           </a>
         </p>
       )}
