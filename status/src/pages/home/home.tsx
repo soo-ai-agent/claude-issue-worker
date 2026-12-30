@@ -23,7 +23,11 @@ import { countIssuesByStage } from "@/features/dashboard/utils/flow-stage";
 import { makeHomeHeadline } from "@/features/dashboard/utils/home";
 import { findLastRunTexts } from "@/features/dashboard/utils/now";
 import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
-import { ACTIVE_STAGES, makeIssueCards } from "@/features/dashboard/utils/stage";
+import {
+  ACTIVE_STAGES,
+  getCardsNeedingPerson,
+  makeIssueCards,
+} from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 import type { Issue, WorkflowRun } from "@/types/github";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
@@ -44,8 +48,7 @@ export function HomeRoute() {
   // 자동화가 켜졌는지 읽지 못했으면 null
   const isAutomationOn = workflowQuery.isSuccess ? workflowQuery.data.state === "active" : null;
   const cards = makeIssueCards(boardQuery.data);
-  const personCards = pickCards(cards, [Stage.PERSON, Stage.MERGE]);
-  const todos = makePersonTodoItems(personCards, personGuides);
+  const todos = makePersonTodoItems(getCardsNeedingPerson(cards), personGuides);
   const activeCards = pickCards(cards, ACTIVE_STAGES);
   const waitingCards = pickCards(cards, [Stage.QUEUE]);
   const doneCards = pickCards(cards, [Stage.CLOSED]).slice(0, RECENT_DONE_COUNT);

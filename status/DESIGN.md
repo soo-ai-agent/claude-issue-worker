@@ -267,6 +267,7 @@ Required.
 |---|---|
 | automation | 자동화 |
 | issue | 이슈 |
+| my to-dos | 내가 할 일 |
 | reviewer | 리뷰어 |
 | tester | 테스터 |
 | token | 토큰 |
@@ -291,6 +292,10 @@ Required.
   모양은 `PersonTodo` 컴포넌트에서 가져온다. 화면에 문장을 따로 적지 않는다.
 - 새 까닭이 생기면 표에 한 줄을 더하고 `person.test.ts` 에 기대 문장을 더한다.
 - 색만으로 뜻을 전하지 않는다. 배지 글자와 이름표(무슨 일, 왜, 할 일)를 함께 둔다.
+- 사람이 해야 하는 일의 목록은 어느 화면에서나 「내가 할 일」이라고 부른다. 멈춘 이슈(배지 「사람 확인」)와
+  병합만 남은 이슈(배지 「병합 대기」)를 함께 세고, 한도로 쉬는 이슈는 세지 않는다.
+  세는 곳은 `src/features/dashboard/utils/stage.ts` 의 `getCardsNeedingPerson` 하나다.
+  「사람 확인 필요」는 단계의 이름이라 단계를 말할 때만 쓴다.
 
 <!-- design-md:section governance -->
 ## 7. Governance

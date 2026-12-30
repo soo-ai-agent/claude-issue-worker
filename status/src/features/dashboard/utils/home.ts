@@ -1,4 +1,4 @@
-import { MODULE_TEXT } from "@/features/dashboard/utils/stage";
+import { MODULE_TEXT, getCardsNeedingPerson } from "@/features/dashboard/utils/stage";
 import { Stage, type IssueCard, Progress } from "@/features/dashboard/types";
 import { StatusTone } from "@/types/shared";
 
@@ -33,12 +33,15 @@ export function makeHomeHeadline(cards: IssueCard[], isAutomationOn: boolean | n
     };
   }
 
-  const personCards = openCards.filter((card) => card.state.progress === Progress.NEEDS_PERSON);
-  if (personCards.length > 0) {
+  // 아래 「내가 할 일」 목록과 같은 수를 적는다
+  const todoCards = getCardsNeedingPerson(openCards);
+  if (todoCards.length > 0) {
+    // 병합만 남았으면 멈춘 것이 아니므로 배지를 달리한다
+    const hasStoppedCard = todoCards.some((card) => card.state.progress === Progress.NEEDS_PERSON);
     return {
-      tone: StatusTone.FAILED,
-      label: "사람 확인",
-      text: `사람 확인이 필요한 이슈가 ${personCards.length}개 있어요.`,
+      tone: hasStoppedCard ? StatusTone.FAILED : StatusTone.WAITING,
+      label: hasStoppedCard ? "사람 확인" : "병합 대기",
+      text: `내가 할 일이 ${todoCards.length}개 있어요.`,
     };
   }
 
@@ -52,10 +55,6 @@ export function makeHomeHeadline(cards: IssueCard[], isAutomationOn: boolean | n
     };
   }
 
-  const isWaitingMerge = openCards.some((card) => card.state.stage === Stage.MERGE);
-  if (isWaitingMerge) {
-    return { tone: StatusTone.WAITING, label: "병합 대기", text: "통과한 PR 이 병합을 기다려요." };
-  }
   if (queuedCount > 0) {
     return {
       tone: StatusTone.WAITING,

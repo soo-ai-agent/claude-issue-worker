@@ -28,7 +28,7 @@ function PersonIssueHead({ issue, guide }: { issue: Issue; guide: PersonGuide })
     <>
       <StatusBadge
         tone={isMerge ? StatusTone.WAITING : StatusTone.FAILED}
-        label={isMerge ? "병합" : "확인"}
+        label={isMerge ? "병합 대기" : "사람 확인"}
       />
       <Link to={getIssuePath(issue.number, "overview")}>
         #{issue.number} <span className="data">{issue.title}</span>

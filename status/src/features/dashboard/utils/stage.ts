@@ -195,8 +195,17 @@ export function makeIssueCards(board: Board): IssueCard[] {
   });
 }
 
+// 통과해서 사람의 병합만 남았는가. 한도로 쉬는 이슈는 진행이 「한도 대기」라 여기에 들지 않는다.
+export function isWaitingForMerge(state: StageState): boolean {
+  return state.progress === Progress.WAITING && state.stage === Stage.MERGE;
+}
+
+// 「내가 할 일」에 드는 카드. 멈춰서 사람을 기다리는 것을 앞에, 병합만 남은 것을 뒤에 둔다.
+// 홈, 이슈의 「내가 할 일」 탭, 「지금」 띠가 모두 이 함수로 세어 같은 수를 보여 준다.
 export function getCardsNeedingPerson(cards: IssueCard[]): IssueCard[] {
-  return cards.filter((card) => card.state.progress === Progress.NEEDS_PERSON);
+  const stoppedCards = cards.filter((card) => card.state.progress === Progress.NEEDS_PERSON);
+  const mergeCards = cards.filter((card) => isWaitingForMerge(card.state));
+  return [...stoppedCards, ...mergeCards];
 }
 
 // 일꾼이 만든 PR 가운데 보드에 이슈 카드가 없는 것

@@ -20,6 +20,7 @@ const RUNNING = card(3, {
   since: "2026-12-21T00:00:00Z",
 });
 const CLOSED = card(4, { progress: Progress.WAITING, stage: Stage.CLOSED });
+const MERGE = card(5, { progress: Progress.WAITING, stage: Stage.MERGE });
 
 test("꺼짐, 사람 확인, 도는 중, 대기, 쉼 순으로 먼저 걸리는 것을 고른다", () => {
   expect(makeHomeHeadline([QUEUED, RUNNING], false).text).toBe(
@@ -31,4 +32,14 @@ test("꺼짐, 사람 확인, 도는 중, 대기, 쉼 순으로 먼저 걸리는 
   );
   expect(makeHomeHeadline([QUEUED], null).label).toBe("대기");
   expect(makeHomeHeadline([CLOSED], true).label).toBe("쉬는 중");
+});
+
+test("내가 할 일은 멈춘 이슈와 병합만 남은 이슈를 함께 세고, 도는 일이 있어도 먼저 알린다", () => {
+  const both = makeHomeHeadline([PERSON, RUNNING, MERGE], true);
+  expect(both.label).toBe("사람 확인");
+  expect(both.text).toBe("내가 할 일이 2개 있어요.");
+
+  const mergeOnly = makeHomeHeadline([RUNNING, MERGE], true);
+  expect(mergeOnly.label).toBe("병합 대기");
+  expect(mergeOnly.text).toBe("내가 할 일이 1개 있어요.");
 });

@@ -1,4 +1,4 @@
-// 「사람 확인 필요」 화면. 멈춰서 사람을 기다리는 이슈마다 무슨 일인지와 할 일을 보여 준다
+// 「내가 할 일」 화면. 멈춰서 사람을 기다리는 이슈와 병합만 남은 이슈마다 무슨 일인지와 할 일을 보여 준다
 import { useQuery } from "@tanstack/react-query";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -28,9 +28,12 @@ export function PersonRoute() {
     <section>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
       {cards.length === 0 ? (
-        <EmptyState title="지금은 사람이 확인할 이슈가 없어요." />
+        <EmptyState
+          title="지금은 내가 할 일이 없어요."
+          description="멈춰서 사람을 기다리는 이슈와 병합만 남은 이슈가 여기에 모여요."
+        />
       ) : (
-        <ul className={styles.list} aria-label="사람 확인이 필요한 이슈">
+        <ul className={styles.list} aria-label="내가 할 일">
           {todos.map((item) => (
             <li key={item.card.issue.number} className={styles.item}>
               <PersonTodoListItem item={item} />
