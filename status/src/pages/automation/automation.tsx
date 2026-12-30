@@ -13,7 +13,7 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { EngineWorkflow, RoleKey } from "@/config/engine";
-import { ISSUES_FLOW_PATH, LOGS_PATH } from "@/config/paths";
+import { ISSUES_FLOW_PATH, LOGS_PATH, SETTINGS_PATH } from "@/config/paths";
 import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
 import styles from "@/features/dashboard/components/automation/automation-panel.module.css";
 import { useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
@@ -26,6 +26,8 @@ import { getRunStatus } from "@/utils/run-status";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 const DISPATCH_RUN_COUNT = 5;
+// 「설정 › 이슈 자동화」 화면의 주소
+const AUTOMATION_SETTINGS_PATH = `${SETTINGS_PATH}/automation`;
 
 export function AutomationRoute() {
   const workflowQuery = useQuery(dispatchWorkflowOptions());
@@ -102,6 +104,8 @@ function CurrentState({ isAutomationOn }: { isAutomationOn: boolean }) {
       )}
       <p className={styles.more}>
         <Link to={ISSUES_FLOW_PATH}>단계별 흐름 보기</Link>
+        {" · "}
+        <Link to={AUTOMATION_SETTINGS_PATH}>다시 고치는 횟수, 자동 병합 바꾸기</Link>
       </p>
     </Section>
   );
