@@ -1,4 +1,4 @@
-// 「실행」 칸의 배지. 실행이 끝까지 돌았는지만 알린다. 로그 목록과 테스트 실행 기록이 함께 쓴다
+// 실행의 배지. 실행이 끝까지 돌았는지만 알린다. 로그 목록, 로그 화면, 테스트 실행 기록이 함께 쓴다
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getRunStatus } from "@/utils/run-status";
 import type { LogRunState } from "@/features/logs/types";
