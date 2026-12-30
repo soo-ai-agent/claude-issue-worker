@@ -1,4 +1,4 @@
-// 「홈」 화면. 지금 상태, 이슈가 지나는 순서, 내가 할 일, 처리 중인 일을 차례로 보여 주고
+// 「홈」 화면. 지금 상태, 내가 할 일, 이슈가 지나는 순서, 처리 중인 일을 차례로 보여 주고
 // 맨 아래에 다음에 개발할 것을 추천받는 입구를 둔다
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -68,15 +68,6 @@ export function HomeRoute() {
       <Headline cards={cards} isAutomationOn={isAutomationOn} />
       <InstallNotice runs={boardQuery.data.runs} />
 
-      {/* 이슈가 하나도 없어도 그린다. 처음 온 사람이 순서를 배우는 자리다 */}
-      <Section
-        title="이슈가 지나는 순서"
-        description="멈춘 이슈는 「내가 할 일」에 나와요."
-        card={false}
-      >
-        <StageSteps stageCounts={countIssuesByStage(cards)} />
-      </Section>
-
       {todos.length > 0 && (
         <Section title="내가 할 일" card={false}>
           <ul className={styles.list}>
@@ -86,6 +77,15 @@ export function HomeRoute() {
           </ul>
         </Section>
       )}
+
+      {/* 이슈가 하나도 없어도 그린다. 처음 온 사람이 순서를 배우는 자리다 */}
+      <Section
+        title="이슈가 지나는 순서"
+        description={todos.length > 0 ? "멈춘 이슈는 「내가 할 일」에 나와요." : undefined}
+        card={false}
+      >
+        <StageSteps stageCounts={countIssuesByStage(cards)} />
+      </Section>
 
       {activeCards.length > 0 && (
         <Section title="지금 처리 중" card={false}>
