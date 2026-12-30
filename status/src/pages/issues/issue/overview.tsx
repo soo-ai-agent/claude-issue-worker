@@ -72,7 +72,11 @@ function ProgressSection({ detail, comments, lastResult }: ProgressSectionProps)
   const canOpenLastActivity = run === null && activity !== undefined && openStop === undefined;
   return (
     <Section card={false} divided title="진행 상황">
-      <StageFlow state={state} rounds={countRoundsByStage(comments)} />
+      <StageFlow
+        state={state}
+        cause={findGuideWithReason(state, detail)?.guide.cause}
+        rounds={countRoundsByStage(comments)}
+      />
       {openStop !== undefined && (
         <p className={styles.stop} role="note">
           <strong>
