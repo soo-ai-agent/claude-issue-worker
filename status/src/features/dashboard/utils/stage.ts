@@ -36,7 +36,7 @@ export const MODULE_TEXT: Record<Stage, string> = {
   [Stage.WORK]: "일꾼",
   [Stage.TEST]: "테스터",
   [Stage.REVIEW]: "리뷰어",
-  [Stage.CI]: "자동 확인",
+  [Stage.CI]: "지켜보기",
   [Stage.MERGE]: "사람",
   [Stage.CLOSED]: "사람",
   [Stage.PERSON]: "사람",
