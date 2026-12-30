@@ -4,16 +4,11 @@ import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getIssuePath, LOGS_PATH } from "@/config/paths";
+import { getIssueLogsPath, getIssuePath } from "@/config/paths";
 import { IssueLink } from "@/features/logs/components/issue-link";
 import styles from "@/features/logs/components/logs.module.css";
 import { findBaseIssue, makeIssueFinder } from "@/features/logs/utils/base-issue";
-import {
-  getTargetHref,
-  getTargetKey,
-  getTargetLabel,
-  parseRunTarget,
-} from "@/features/logs/utils/log-target";
+import { getTargetHref, getTargetLabel, parseRunTarget } from "@/features/logs/utils/log-target";
 import { makeSizeText, parseHeader, parseTarget } from "@/features/logs/utils/logs";
 import { makeRunMap } from "@/features/logs/utils/rows";
 import { boardOptions } from "@/lib/github/board";
@@ -42,13 +37,9 @@ export function LogMetaLine({ file }: { file: LogFile }) {
       key: "issue",
       node: <IssueLink number={issueNumber} title={issue?.title} to={path} />,
     });
-    // 로그 목록을 이 이슈로 거른 주소. 예: /logs?target=issue%2317
-    const issueSearch = new URLSearchParams({
-      target: getTargetKey({ kind: "issue", number: issueNumber }),
-    });
     parts.push({
       key: "issueLogs",
-      node: <Link to={`${LOGS_PATH}?${issueSearch.toString()}`}>이 이슈의 다른 로그</Link>,
+      node: <Link to={getIssueLogsPath(issueNumber)}>이 이슈의 다른 로그</Link>,
     });
   }
   // 대상이 이슈면 위의 이슈와 같다
