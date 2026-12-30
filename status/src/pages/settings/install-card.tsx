@@ -80,6 +80,20 @@ export function InstallCard() {
           label={hasLabel ? "있음" : "없음"}
         />
         <SecretRow hasSecret={hasSecret} />
+        <CheckRow
+          name="PR 열기 허용"
+          detail={
+            <>
+              일꾼이 PR 을 열려면 GitHub 설정의 「Allow GitHub Actions to create and approve pull
+              requests」가 켜져 있어야 해요. 대시보드가 읽을 수 없는 설정이라 직접 확인해 주세요.{" "}
+              <NewTabLink href={`${REPOSITORY_URL}/settings/actions`}>
+                GitHub 에서 확인하기
+              </NewTabLink>
+            </>
+          }
+          tone={StatusTone.IDLE}
+          label="직접 확인"
+        />
       </ul>
       <div className={styles.row}>
         <Button onClick={() => void installQuery.refetch()}>다시 점검</Button>
