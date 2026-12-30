@@ -26,6 +26,7 @@ interface DraftConversationProps {
   isBusy: boolean;
   message: string;
   onChangeMessage: (message: string) => void;
+  onAskRecommend: () => void;
   canSend: boolean;
   onSend: () => void;
   sendError: Error | null;
@@ -86,16 +87,13 @@ export function DraftConversation(props: DraftConversationProps) {
     }
   }
 
-  // 요청 글을 입력 칸에 넣기만 하고 보내지 않는다. 쓰던 글은 지우지 않고 요청 글 아래에 남긴다
+  // 요청 글을 입력 칸에 넣기만 하고 보내지 않는다
   function fillRecommendRequest() {
-    const ownText = props.message.trim();
-    if (ownText === "") {
-      props.onChangeMessage(RECOMMEND_REQUEST);
-    } else if (!ownText.startsWith(RECOMMEND_REQUEST)) {
-      props.onChangeMessage(`${RECOMMEND_REQUEST}\n${ownText}`);
-    }
+    props.onAskRecommend();
     textareaRef.current?.focus();
   }
+  // 요청 글이 이미 들어 있으면 추천 칩이 할 일이 없다. 다음 행동은 「보내기」다
+  const hasRecommendRequest = props.message.trim().startsWith(RECOMMEND_REQUEST);
 
   return (
     <section className={styles.panel} aria-label="Claude 와 대화">
@@ -107,9 +105,11 @@ export function DraftConversation(props: DraftConversationProps) {
         {isEmpty ? (
           <div className={styles.empty}>
             <p className={styles.emptyTitle}>무엇을 맡길까요?</p>
-            <Button className={styles.recommend} onClick={fillRecommendRequest}>
-              무엇을 개발하면 좋을지 추천받기
-            </Button>
+            {!hasRecommendRequest && (
+              <Button className={styles.recommend} onClick={fillRecommendRequest}>
+                무엇을 개발하면 좋을지 추천받기
+              </Button>
+            )}
             <p>
               보내면 Claude 가 코드와 이슈를 읽고 추천해요. 하나를 골라 초안을 받고 이슈로 맡겨요.
             </p>
@@ -135,6 +135,8 @@ export function DraftConversation(props: DraftConversationProps) {
         <textarea
           ref={textareaRef}
           rows={2}
+          // 추천 주소로 열면 Ctrl+Enter 로 바로 보낼 수 있게 한다. 열 때 한 번만 본다
+          autoFocus={hasRecommendRequest}
           aria-label="Claude 에게 보낼 말"
           value={props.message}
           placeholder={

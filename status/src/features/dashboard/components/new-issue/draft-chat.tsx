@@ -51,8 +51,8 @@ const NO_SAVED_DRAFT: SavedDraft = { message: "", title: "", body: "", runId: 0 
 interface DraftChatProps {
   threadId: string;
   isThreadInUrl: boolean;
-  // 쓰던 글이 없을 때 입력 칸에 넣어 둘 말. 없으면 빈 글
-  firstMessage: string;
+  // 추천을 부탁하는 말을 입력 칸에 넣은 채로 여나
+  isAskingRecommend: boolean;
   // 새 대화의 첫 말 뒤에 붙여 보낼 이슈 목록. 아직 읽지 못했으면 빈 글
   issueList: string;
   onStarted: () => void;
@@ -63,7 +63,7 @@ interface DraftChatProps {
 export function DraftChat({
   threadId,
   isThreadInUrl,
-  firstMessage,
+  isAskingRecommend,
   issueList,
   onStarted,
   onOpenThread,
@@ -100,7 +100,9 @@ export function DraftChat({
   const isSendingFirst = !isStarted && sending.isPending;
   // 저장해 둔 글은 화면을 열 때 한 번만 읽는다
   const [savedDraft] = useState(() => loadSavedDraft(draftKey));
-  const [message, setMessage] = useState(savedDraft.message || firstMessage);
+  const [message, setMessage] = useState(
+    isAskingRecommend ? addRecommendRequest(savedDraft.message) : savedDraft.message,
+  );
   const [title, setTitle] = useState(savedDraft.title);
   const [body, setBody] = useState(savedDraft.body);
   const [bodyMode, setBodyMode] = useState(BodyMode.PREVIEW);
@@ -213,6 +215,7 @@ export function DraftChat({
         isBusy={isBusy}
         message={message}
         onChangeMessage={setMessage}
+        onAskRecommend={() => setMessage(addRecommendRequest(message))}
         canSend={canSend}
         onSend={send}
         sendError={sending.error}
@@ -236,6 +239,18 @@ export function DraftChat({
       />
     </div>
   );
+}
+
+// 쓰던 글은 지우지 않고 추천 요청 글 아래에 남긴다. 이미 요청 글로 시작하면 그대로 둔다
+function addRecommendRequest(message: string): string {
+  const ownText = message.trim();
+  if (ownText === "") {
+    return RECOMMEND_REQUEST;
+  }
+  if (ownText.startsWith(RECOMMEND_REQUEST)) {
+    return message;
+  }
+  return `${RECOMMEND_REQUEST}\n${ownText}`;
 }
 
 function loadSavedDraft(key: string): SavedDraft {

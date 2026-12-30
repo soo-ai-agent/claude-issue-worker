@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/layouts/page-header";
 import { DraftChat } from "@/features/dashboard/components/new-issue/draft-chat";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { makeDraftThreadId, readDraftThreadId } from "@/features/dashboard/utils/draft-run";
-import { RECOMMEND_REQUEST, makeIssueList } from "@/features/dashboard/utils/issue-draft";
+import { makeIssueList } from "@/features/dashboard/utils/issue-draft";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 
@@ -53,7 +53,7 @@ export function NewIssueRoute() {
         key={threadId}
         threadId={threadId}
         isThreadInUrl={urlThreadId !== null}
-        firstMessage={isAskingRecommend ? RECOMMEND_REQUEST : ""}
+        isAskingRecommend={isAskingRecommend}
         issueList={issueList}
         onStarted={saveThreadToUrl}
         onOpenThread={openThread}
