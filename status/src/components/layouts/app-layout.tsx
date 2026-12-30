@@ -74,7 +74,12 @@ const MENU: MenuGroup[] = [
   },
 ];
 
-export function AppLayout() {
+interface AppLayoutProps {
+  // 사람이 할 일의 수. 「홈」 칸 옆에 적는다. 없거나 아직 모르면 0
+  todoCount: number;
+}
+
+export function AppLayout({ todoCount }: AppLayoutProps) {
   const { isFolded, toggle } = useMenuFold();
   const foldLabel = isFolded ? "메뉴 펴기" : "메뉴 접기";
   const menuRef = useRef<HTMLElement>(null);
@@ -109,16 +114,21 @@ export function AppLayout() {
                   {group.label}
                 </span>
               )}
-              {group.items.map((item) => (
-                <MenuLink
-                  key={item.to}
-                  to={item.to}
-                  label={item.label}
-                  icon={item.icon}
-                  isEnd={item.to === HOME_PATH}
-                  menuRef={menuRef}
-                />
-              ))}
+              {group.items.map((item) => {
+                const isHome = item.to === HOME_PATH;
+                return (
+                  <MenuLink
+                    key={item.to}
+                    to={item.to}
+                    label={item.label}
+                    icon={item.icon}
+                    isEnd={isHome}
+                    // 할 일 수는 「홈」에 단다. 누르면 그 일들이 「내가 할 일」로 맨 위에 나온다
+                    todoCount={isHome ? todoCount : 0}
+                    menuRef={menuRef}
+                  />
+                );
+              })}
             </div>
           ))}
         </nav>
@@ -150,10 +160,12 @@ interface MenuLinkProps {
   icon: IconName;
   // true 면 주소가 똑같을 때만 지금 화면으로 본다. 홈(/)은 모든 주소의 앞부분이라 이것이 필요하다
   isEnd?: boolean;
+  // 이 칸에 들어가면 보이는 사람이 할 일의 수. 0 이면 그리지 않는다
+  todoCount?: number;
   menuRef?: RefObject<HTMLElement | null>;
 }
 
-function MenuLink({ to, label, icon, isEnd = false, menuRef }: MenuLinkProps) {
+function MenuLink({ to, label, icon, isEnd = false, todoCount = 0, menuRef }: MenuLinkProps) {
   const { isFolded } = useMenuFold();
   const linkRef = useRef<HTMLAnchorElement>(null);
   const { pathname } = useLocation();
@@ -181,6 +193,15 @@ function MenuLink({ to, label, icon, isEnd = false, menuRef }: MenuLinkProps) {
     >
       <Icon name={icon} />
       <span className={styles.menuText}>{label}</span>
+      {todoCount > 0 && (
+        <>
+          {/* 접힌 띠에서도 보이게 숫자는 이름(.menuText) 밖에 그린다. 화면 낭독기는 숫자 대신 뒤의 글을 읽는다 */}
+          <span className={styles.menuCount} aria-hidden="true">
+            {todoCount}
+          </span>
+          <span className="sr-only"> 할 일 {todoCount}개</span>
+        </>
+      )}
     </NavLink>
   );
 }

@@ -151,6 +151,22 @@
   color: var(--brand);
 }
 
+/* 메뉴 칸 오른쪽 끝의 할 일 수. 눈으로 보는 숫자이고, 화면 낭독기는 칸 이름 뒤의 글을 읽는다 */
+.menuCount {
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+
 /* 화면 테마. 세 칸짜리 고르기로, 고른 칸만 바탕을 칠한다 */
 .theme {
   margin: 0 0 8px;
@@ -281,6 +297,23 @@
   .shell[data-folded] .menuLink,
   .shell[data-folded] .foldButton {
     padding: 0 8px;
+  }
+
+  /* 접힌 띠에는 이름 옆자리가 없어, 할 일 수를 아이콘의 오른쪽 위 모서리에 작게 겹쳐 놓는다 */
+  .shell[data-folded] .menuLink {
+    position: relative;
+  }
+
+  .shell[data-folded] .menuCount {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 16px;
   }
 
   /* 낮은 창에서 띠가 밀릴 때 스크롤바가 누르는 칸을 좁히지 않게 한다. 휠과 키보드로는 그대로 밀린다 */
