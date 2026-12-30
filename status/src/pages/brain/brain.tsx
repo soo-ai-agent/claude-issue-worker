@@ -61,7 +61,7 @@ function NoNotes({ branch }: { branch: string }) {
           target="_blank"
           rel="noreferrer"
         >
-          복사할 폴더 보기
+          복사할 폴더 보기(새 탭)
         </a>
       }
     />

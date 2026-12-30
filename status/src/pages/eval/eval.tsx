@@ -79,7 +79,7 @@ function NoEval() {
             target="_blank"
             rel="noreferrer"
           >
-            사례 본보기 보기
+            사례 본보기 보기(새 탭)
           </a>
         </>
       }
