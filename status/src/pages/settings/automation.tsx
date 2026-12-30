@@ -28,7 +28,7 @@ export function SettingsAutomationRoute() {
         <AutomationFlow />
       ) : (
         <SettingsForm
-          // 탭을 바꾸면 고치다 만 값을 버리고 새로 그린다
+          // 탭을 바꾸면 새로 그린다. 고치다 만 값이 있으면 폼이 먼저 묻고 나서 버린다
           key={openGroup.part}
           title={openGroup.title}
           description={openGroup.description}
