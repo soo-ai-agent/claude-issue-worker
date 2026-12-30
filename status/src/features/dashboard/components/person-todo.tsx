@@ -19,6 +19,7 @@ import type { Comment } from "@/types/github";
 interface PersonTodoProps {
   guide: PersonGuide;
   issueNumber: number;
+  // 배지와 이슈 링크. 화면이 머리를 따로 그리면 null 을 준다
   head: ReactNode;
   reason: PersonReason | null;
   // 이슈 화면은 까닭을 적은 코멘트를 주고(못 찾았으면 null), 목록 화면은 주지 않는다
@@ -41,7 +42,7 @@ export function PersonTodo({
     openPullRequestNumber !== null && guide.actions.includes(PersonAction.RERUN);
   return (
     <div className={styles.todo}>
-      <div className={styles.head}>{head}</div>
+      {head !== null && <div className={styles.head}>{head}</div>}
       <div className={styles.row}>
         <span className={styles.label}>무슨 일</span>
         <p className={styles.what}>{guide.whatHappened}</p>

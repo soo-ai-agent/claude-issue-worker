@@ -43,6 +43,13 @@ function renderTodo(todo: PersonGuideWithReason, reasonComment?: Comment | null)
   );
 }
 
+// 안이 빈 div. 예: 「<div class="head"></div>」
+const EMPTY_DIV = /<div[^>]*><\/div>/;
+
+test("머리로 null 을 받으면 빈 머리 줄을 그리지 않는다", () => {
+  expect(renderTodo(findTodo(HALTED, []))).not.toMatch(EMPTY_DIV);
+});
+
 test("개요 탭으로 가는 「전체 보기」는 목록에서만 그리고, 이슈의 개요 탭에서는 그리지 않는다", () => {
   const undone = ["- 첫째", "- 둘째", "- 셋째", "- 넷째"].join("\n");
   const report = comment(
