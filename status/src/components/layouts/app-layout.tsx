@@ -32,20 +32,46 @@ interface MenuItem {
   icon: IconName;
 }
 
-const MENU: MenuItem[] = [
-  { to: HOME_PATH, label: "홈", icon: IconName.HOME },
-  { to: ISSUES_PATH, label: "이슈", icon: IconName.ISSUES },
-  { to: LOGS_PATH, label: "로그", icon: IconName.LOGS },
-  { to: TIMELINE_PATH, label: "타임라인", icon: IconName.TIMELINE },
-  { to: FILES_PATH, label: "파일", icon: IconName.FILES },
-  { to: WORKSPACE_PATH, label: "대화로 작업", icon: IconName.WORKSPACE },
-  { to: BRAIN_PATH, label: "브레인", icon: IconName.BRAIN },
-  { to: EVAL_PATH, label: "Eval", icon: IconName.EVAL },
-  { to: TESTS_PATH, label: "E2E 테스트", icon: IconName.TESTS },
-  { to: SKILLS_PATH, label: "스킬", icon: IconName.SKILLS },
-  { to: AUTOMATION_PATH, label: "자동화", icon: IconName.AUTOMATION },
-  { to: HOW_PATH, label: "동작 방식", icon: IconName.HOW },
-  { to: SETTINGS_PATH, label: "설정", icon: IconName.SETTINGS },
+interface MenuGroup {
+  // 화면 낭독기가 읽는 묶음 이름. 맨 위 묶음의 이름은 화면에 적지 않는다
+  label: string;
+  items: MenuItem[];
+}
+
+const MENU: MenuGroup[] = [
+  {
+    label: "작업",
+    items: [
+      { to: HOME_PATH, label: "홈", icon: IconName.HOME },
+      { to: ISSUES_PATH, label: "이슈", icon: IconName.ISSUES },
+      { to: WORKSPACE_PATH, label: "대화로 작업", icon: IconName.WORKSPACE },
+      { to: FILES_PATH, label: "파일", icon: IconName.FILES },
+    ],
+  },
+  {
+    label: "기록",
+    items: [
+      { to: LOGS_PATH, label: "로그", icon: IconName.LOGS },
+      { to: TIMELINE_PATH, label: "타임라인", icon: IconName.TIMELINE },
+    ],
+  },
+  {
+    label: "품질과 지식",
+    items: [
+      { to: TESTS_PATH, label: "E2E 테스트", icon: IconName.TESTS },
+      { to: EVAL_PATH, label: "Eval", icon: IconName.EVAL },
+      { to: SKILLS_PATH, label: "스킬", icon: IconName.SKILLS },
+      { to: BRAIN_PATH, label: "브레인", icon: IconName.BRAIN },
+    ],
+  },
+  {
+    label: "관리",
+    items: [
+      { to: AUTOMATION_PATH, label: "자동화", icon: IconName.AUTOMATION },
+      { to: SETTINGS_PATH, label: "설정", icon: IconName.SETTINGS },
+      { to: HOW_PATH, label: "동작 방식", icon: IconName.HOW },
+    ],
+  },
 ];
 
 export function AppLayout() {
@@ -71,15 +97,29 @@ export function AppLayout() {
           <span className={styles.repository}>{REPOSITORY}</span>
         </h1>
         <nav ref={menuRef} id="main-menu" className={styles.menu} aria-label="주 메뉴">
-          {MENU.map((item) => (
-            <MenuLink
-              key={item.to}
-              to={item.to}
-              label={item.label}
-              icon={item.icon}
-              isEnd={item.to === HOME_PATH}
-              menuRef={menuRef}
-            />
+          {MENU.map((group, index) => (
+            <div
+              key={group.label}
+              className={styles.menuGroup}
+              role="group"
+              aria-label={group.label}
+            >
+              {index > 0 && (
+                <span className={styles.groupLabel} aria-hidden="true">
+                  {group.label}
+                </span>
+              )}
+              {group.items.map((item) => (
+                <MenuLink
+                  key={item.to}
+                  to={item.to}
+                  label={item.label}
+                  icon={item.icon}
+                  isEnd={item.to === HOME_PATH}
+                  menuRef={menuRef}
+                />
+              ))}
+            </div>
           ))}
         </nav>
         <div className={styles.bottom}>
