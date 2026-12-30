@@ -3,7 +3,14 @@
 import { REPOSITORY } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
 import { Actor, type TimelineDay, type TimelineEvent } from "@/features/dashboard/types";
-import { getIssueTestRuns, getPullRequestNumbers } from "@/features/dashboard/utils/stage";
+import {
+  findRunRole,
+  findRunTarget,
+  getIssueTestRuns,
+  getPullRequestNumbers,
+  isRunOfIssue,
+  MODULE_TEXT,
+} from "@/features/dashboard/utils/stage";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
 import type { Comment, Commit, IssueEvent, WorkflowRun } from "@/types/github";
 import type { IssueDetail, TimelineSource } from "@/types/shared";
@@ -24,6 +31,11 @@ export function makeIssueTimelineEvents(detail: IssueDetail): TimelineEvent[] {
   }
   for (const commit of detail.commits) {
     events.push(makeCommitEvent(commit, issueNumber, testRuns));
+  }
+  for (const run of detail.runs) {
+    if (run.conclusion === "failure" && isRunOfIssue(run, issueNumber, prNumbers)) {
+      events.push(makeFailedRunEvent(run));
+    }
   }
   return events;
 }
@@ -162,14 +174,19 @@ function makeCommitEvent(
   };
 }
 
+// 어느 역할이 어느 이슈나 PR 에서 돌았는지 알면 그 번호와 역할 이름으로 적는다.
+// 모르면(착수처럼 이슈 하나를 두고 돌지 않는 실행) 번호 없이 실행 이름을 그대로 적는다
 function makeFailedRunEvent(run: WorkflowRun): TimelineEvent {
-  return {
-    time: run.updated_at,
-    numberText: "",
-    actor: Actor.ENGINE,
-    text: `실행 실패: ${run.display_title}`,
-    url: run.html_url,
-  };
+  const role = findRunRole(run);
+  // 예: 「이슈 #5」, 「PR #10」
+  const target = findRunTarget(run);
+  let numberText = "";
+  let text = `실행 실패: ${run.display_title}`;
+  if (role !== null && target !== null) {
+    numberText = target.slice(target.indexOf("#"));
+    text = `실행 실패: ${MODULE_TEXT[role]}`;
+  }
+  return { time: run.updated_at, numberText, actor: Actor.ENGINE, text, url: run.html_url };
 }
 
 function getFirstLine(text: string): string {
