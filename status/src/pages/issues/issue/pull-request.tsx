@@ -8,7 +8,7 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getIssuePath } from "@/config/paths";
+import { getIssuePath, SETTINGS_AUTOMATION_PATH } from "@/config/paths";
 import { checksOptions } from "@/features/dashboard/api/pull-request";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
@@ -26,6 +26,8 @@ import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 const CI_FIX_START = "## 🛠";
 const GATE_START = "## 🚦";
+// 「설정 › 이슈 자동화 › 자동 병합」 탭
+const AUTO_MERGE_SETTINGS_PATH = `${SETTINGS_AUTOMATION_PATH}?part=merge`;
 
 type Phase = "open" | "merged" | "closed";
 
@@ -76,6 +78,9 @@ export function IssuePullRequestRoute() {
   const headSha = pullRequest.head.sha;
   const ciFixes = pullRequestComments.filter((comment) => comment.body.startsWith(CI_FIX_START));
   const gates = pullRequestComments.filter((comment) => comment.body.startsWith(GATE_START));
+  // 관문을 봤는데도 아직 병합되지 않았으면, 봇이 병합하게 바꾸는 설정으로 가는 길을 둔다
+  const isLeftToPerson = phase === "open" && gates.length > 0;
+  const mergeSettingsLink = <Link to={AUTO_MERGE_SETTINGS_PATH}>자동 병합 설정 보기</Link>;
   return (
     <>
       <LinkedPullRequest detail={detail} pullRequest={pullRequest} phase={phase} />
@@ -85,6 +90,7 @@ export function IssuePullRequestRoute() {
         divided
         title="병합 관문"
         description="병합해도 되는지 마지막으로 살핀 결과예요."
+        actions={isLeftToPerson ? mergeSettingsLink : undefined}
       >
         <CommentList
           comments={gates}
