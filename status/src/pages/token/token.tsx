@@ -133,11 +133,15 @@ function SavedTokenCheck() {
   }
   // 확인하지 못한 까닭(네트워크, 요청 한도)을 그대로 알린다. 저장소를 고르지 않은 탓으로 돌리지 않는다
   if (installQuery.isError) {
+    // 권한이 없다고 확인된 실패(401, 403)를 「확인하지 못했어요」라고 적으면 위의 알림과 어긋난다
+    const checkText = canTokenHelp(installQuery.error)
+      ? "저장한 토큰에 권한이 모자라요. 위 1번으로 새 토큰을 만들어 주세요."
+      : "토큰은 저장했지만 권한을 확인하지 못했어요.";
     return (
       <>
         <QueryErrorNotice error={installQuery.error} />
         <p className={noticeStyles.warning} role="status">
-          토큰은 저장했지만 권한을 확인하지 못했어요. <Link to={HOME_PATH}>그래도 홈으로 가기</Link>
+          {checkText} <Link to={HOME_PATH}>그래도 홈으로 가기</Link>
         </p>
       </>
     );
