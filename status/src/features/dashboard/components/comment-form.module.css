@@ -30,6 +30,14 @@
   color: var(--ink-2);
 }
 
+/* 탭 바로 아래에 혼자 있으면 나눌 위 내용이 없어 그 줄과 여백을 지운다 */
+.form:first-child,
+.notice:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .field {
   display: flex;
   flex-direction: column;

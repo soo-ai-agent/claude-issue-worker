@@ -45,13 +45,10 @@ export function IssueOverviewRoute() {
       {lastResult !== undefined && (
         <LastResult issueNumber={issueNumber} lastResult={lastResult} isOpen={isResultOpen} />
       )}
-      {/* 감싼 칸은 코멘트 칸이 탭 바로 아래에 혼자 있을 때 위쪽과 나누는 줄을 지운다 */}
-      <div className={styles.comment}>
-        <CommentForm
-          issue={detail.issue}
-          answerTemplate={cause === PersonCause.QUESTION ? ANSWER_TEMPLATE : undefined}
-        />
-      </div>
+      <CommentForm
+        issue={detail.issue}
+        answerTemplate={cause === PersonCause.QUESTION ? ANSWER_TEMPLATE : undefined}
+      />
     </>
   );
 }

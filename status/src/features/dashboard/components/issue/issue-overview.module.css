@@ -49,10 +49,3 @@
 .result[open] > summary {
   margin-bottom: var(--space-2);
 }
-
-/* 코멘트 칸은 위 구역과 줄로 나뉜다. 위에 아무것도 없으면 나눌 것이 없어 그 줄과 여백을 지운다 */
-.comment:first-child > * {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
-}
