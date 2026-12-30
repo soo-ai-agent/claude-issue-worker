@@ -36,7 +36,7 @@ export function buildOntologyGraph(
   skills: SkillNode[],
   projectTermIds: Set<string>,
   recommended: RecommendedSkill[],
-  termsOnly: boolean,
+  isTermsOnly: boolean,
 ): OntologyGraphData {
   const nodes: OntologyGraphNode[] = [];
   const edges: OntologyGraphEdge[] = [];
@@ -60,7 +60,7 @@ export function buildOntologyGraph(
       });
     }
   }
-  if (termsOnly) {
+  if (isTermsOnly) {
     return { nodes, edges };
   }
 

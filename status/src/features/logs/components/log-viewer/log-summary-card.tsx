@@ -26,7 +26,7 @@ export function LogSummaryCard({ file }: { file: LogFile }) {
       )}
       <p className={styles.handoff}>
         <span className={styles.handoffLabel}>결과</span>
-        <span className={summary.fromLog ? "data" : undefined}>
+        <span className={summary.isLastLogLine ? "data" : undefined}>
           {summary.handoff === "" ? "남긴 줄이 없어요" : summary.handoff}
         </span>
       </p>

@@ -11,18 +11,18 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { TimeText } from "@/components/ui/time-text";
 import { EngineWorkflow, RoleKey } from "@/config/engine";
 import { ISSUES_FLOW_PATH, LOGS_PATH, SETTINGS_AUTOMATION_PATH } from "@/config/paths";
 import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
 import styles from "@/features/dashboard/components/automation/automation-panel.module.css";
 import { useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
-import { RunBadge } from "@/features/logs/components/log-list/run-badge";
+import { RunBadge } from "@/features/logs/components/run-badge";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { isNotFound } from "@/lib/error-message";
 import { boardOptions } from "@/lib/github/board";
 import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
-import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 const DISPATCH_RUN_COUNT = 5;
 
@@ -145,9 +145,7 @@ function DispatchRunRow({ run }: { run: WorkflowRun }) {
   return (
     <tr>
       <td>
-        <time dateTime={run.run_started_at} title={getFullTimeText(run.run_started_at)}>
-          {getShortTimeText(run.run_started_at)}
-        </time>
+        <TimeText time={run.run_started_at} />
       </td>
       <td>
         <RunBadge run={run} />

@@ -1,11 +1,12 @@
-import { MODULE_TEXT, findRunRole } from "@/features/dashboard/utils/stage";
+import { findRunRole } from "@/features/dashboard/utils/issue-runs";
+import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { Stage, type IssueCard, Progress } from "@/features/dashboard/types";
 import { WorkflowState, makeWorkflowChecks } from "@/features/settings/utils/install-workflows";
 import type { InstallCheck } from "@/lib/github/setup";
 import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
-export interface HomeHeadline {
+interface HomeHeadline {
   tone: StatusTone;
   label: string;
   text: string;
@@ -50,7 +51,7 @@ export function makeHomeHeadline(
 
   const runningCard = openCards.find((card) => card.state.progress === Progress.RUNNING);
   if (runningCard !== undefined) {
-    const roleName = MODULE_TEXT[runningCard.state.stage];
+    const roleName = ROLE_TEXT[runningCard.state.stage];
     return {
       tone: StatusTone.RUNNING,
       label: "도는 중",

@@ -5,8 +5,11 @@ import { Button } from "@/components/ui/button";
 import { LeaveConfirm } from "@/components/ui/leave-confirm";
 import { Section } from "@/components/ui/section";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
-import { filterSkills, makeRoleSelections } from "@/features/skills/utils/shared-skills";
-import { makeChangedRoleSettings } from "@/features/skills/utils/skill-settings";
+import { filterSkills } from "@/features/skills/utils/shared-skills";
+import {
+  makeChangedRoleSettings,
+  makeRoleSelections,
+} from "@/features/skills/utils/skill-settings";
 import styles from "./role-skills.module.css";
 import { type SelectedSkill, type SkillRow, SkillSource } from "@/features/skills/types";
 
@@ -190,5 +193,5 @@ function getSourceLabel(row: SkillRow | null): string {
   if (row.source === SkillSource.SHARED) {
     return "공유";
   }
-  return row.overridesShared ? "로컬 · 공유 대신" : "로컬";
+  return row.isReplacingShared ? "로컬 · 공유 대신" : "로컬";
 }

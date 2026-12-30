@@ -1,4 +1,4 @@
-final_verdict() {
+get_final_verdict() {
   local report_file="$1" test_exit_code="$2"
   if [ "$test_exit_code" != "0" ]; then
     echo FAILED

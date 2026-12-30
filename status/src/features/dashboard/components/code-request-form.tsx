@@ -13,6 +13,7 @@ import {
   makeShortCode,
   REQUEST_TEXT_MAX,
 } from "@/features/dashboard/utils/code-request";
+import { getLabelNames } from "@/features/dashboard/utils/stage";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
 import { type PromptOptions, PromptReader } from "@/features/prompt/types";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
@@ -21,8 +22,7 @@ import { hasClaudeLabel } from "@/utils/claude-label";
 import { getRangeLabel, type LineRange } from "@/utils/line-range";
 import styles from "./code-request-form.module.css";
 
-// 엔진(dispatch/conversation.py)이 일꾼에게 넘기는 사람 코멘트 수와 같아야 한다
-const PENDING_REQUESTS_MAX = 20;
+const MAX_NEW_HUMAN_COMMENTS_IN_PROMPT = 20;
 
 export type FormFocus = "field" | "up" | "down";
 
@@ -157,7 +157,7 @@ export function CodeRequestForm({
         )}
         <PromptComposer
           reader={PromptReader.WORKER}
-          isListInline
+          isInsideClippingBox
           fieldRef={fieldRef}
           label="어떻게 고치면 좋을까요?"
           maxLength={REQUEST_TEXT_MAX}
@@ -199,15 +199,15 @@ function findBlockReason(detail: IssueDetail): string | undefined {
   }
   const requests = getSentCodeRequests(detail.comments);
   const waitingCount = requests.filter((request) => !request.hasStartAfter).length;
-  if (waitingCount >= PENDING_REQUESTS_MAX) {
+  if (waitingCount >= MAX_NEW_HUMAN_COMMENTS_IN_PROMPT) {
     return `Claude 가 아직 읽지 않은 요청이 ${waitingCount}개 쌓였어요. 더 쌓이면 오래된 요청이 빠질 수 있어요. Claude 가 다시 시작한 뒤에 더 보내 주세요.`;
   }
   return undefined;
 }
 
 function getNextStepText(detail: IssueDetail): string {
-  const issueLabels = detail.issue.labels.map((label) => label.name);
-  const pullRequestLabels = (detail.pullRequest?.labels ?? []).map((label) => label.name);
+  const issueLabels = getLabelNames(detail.issue.labels);
+  const pullRequestLabels = getLabelNames(detail.pullRequest?.labels ?? []);
   if (issueLabels.includes(EngineLabel.WORKING)) {
     return "Claude 가 지금 하는 작업을 마친 뒤에 다시 시작해서 고쳐요.";
   }

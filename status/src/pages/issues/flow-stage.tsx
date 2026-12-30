@@ -12,7 +12,7 @@ import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { StageSteps } from "@/features/dashboard/components/stage-steps";
 import { countIssuesByStage, findFlowStage } from "@/features/dashboard/utils/flow-stage";
 import {
-  MODULE_TEXT,
+  ROLE_TEXT,
   STAGE_DESCRIPTION,
   STAGE_TEXT,
   makeIssueCards,
@@ -43,7 +43,7 @@ export function FlowStageRoute() {
       <div className={styles.body}>
         <Section
           title={`${STAGE_TEXT[stage]} 단계`}
-          description={<>담당: {MODULE_TEXT[stage]}</>}
+          description={<>담당: {ROLE_TEXT[stage]}</>}
           actions={<Link to={ISSUES_FLOW_PATH}>모든 단계 보기</Link>}
         >
           <p className={styles.about}>{STAGE_DESCRIPTION[stage]}</p>

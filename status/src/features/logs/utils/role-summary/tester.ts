@@ -5,6 +5,7 @@ import {
   findLastValue,
   getLastLine,
 } from "@/features/logs/utils/role-summary/shared";
+import { COMMIT_RANGE_PATTERN } from "@/features/logs/utils/sections";
 import type { LogFact } from "@/features/logs/types";
 import { StatusTone } from "@/types/shared";
 
@@ -15,8 +16,6 @@ const FAIL_COUNT_PATTERN = /^ℹ fail (\d+)/;
 const EXIT_CODE_PATTERN = /테스트 명령 종료 코드: (\d+)$/;
 // 예: 「- 커밋: `6dd616d test: getItemCount 완료 기준 테스트 추가`」
 const REPORT_COMMIT_PATTERN = /^- 커밋: `?([^`]+)`?/;
-// 예: 「   d35ca74..6dd616d  claude/issue-7 -> claude/issue-7」
-const PUSHED_HASH_PATTERN = /^\s+[0-9a-f]{7,}\.\.([0-9a-f]{7,})\s/;
 
 export function makeTesterSummary(lines: string[]): RoleSummary {
   const facts: LogFact[] = [];
@@ -45,7 +44,7 @@ export function makeTesterSummary(lines: string[]): RoleSummary {
   }
 
   const commit =
-    findLastValue(lines, REPORT_COMMIT_PATTERN) ?? findLastValue(lines, PUSHED_HASH_PATTERN);
+    findLastValue(lines, REPORT_COMMIT_PATTERN) ?? findLastValue(lines, COMMIT_RANGE_PATTERN);
   if (commit === null) {
     facts.push({ label: "테스트 커밋", value: "없음", tone: StatusTone.IDLE });
   } else {

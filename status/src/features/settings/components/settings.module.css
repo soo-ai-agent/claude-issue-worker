@@ -83,6 +83,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 .form {
@@ -92,15 +93,10 @@
   align-items: end;
 }
 
-.formWithButton {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
-}
-
 .mcpForm {
   grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) auto;
 }
 
-.formWithButton > button,
 .mcpForm > button {
   justify-self: start;
 }
@@ -119,10 +115,6 @@
 .description {
   font-size: 13px;
   color: var(--ink-2);
-}
-
-.row:not(.card .row) {
-  margin-top: var(--space-3);
 }
 
 .elsewhere {
@@ -211,7 +203,6 @@
 }
 
 @media (max-width: 600px) {
-  .formWithButton,
   .mcpForm {
     grid-template-columns: minmax(0, 1fr);
   }

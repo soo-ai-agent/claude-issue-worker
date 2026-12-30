@@ -1,9 +1,9 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
 import { getRoleRuns } from "@/lib/github/board";
-import { getBranchCommits } from "@/lib/github/branch";
+import { getBranchCommits, getChanges, getTreeAt } from "@/lib/github/branch";
 import { api } from "@/lib/api-client";
-import { getChanges, getTreeAt } from "@/lib/github/workspace";
+import { getRepository } from "@/lib/github/repository";
 import { REPOSITORY, getIssueBranch, getRunUrl } from "@/config/dashboard";
 import {
   JOB_WAIT_INTERVAL_MS,
@@ -12,15 +12,7 @@ import {
 } from "@/config/refresh-interval";
 import { EngineLabel } from "@/config/engine";
 import type { ChangedFile, IssueDetail, NewIssue, PersonComments } from "@/types/shared";
-import type {
-  Comment,
-  Commit,
-  CommitFile,
-  Issue,
-  IssueEvent,
-  PullRequest,
-  Repository,
-} from "@/types/github";
+import type { Comment, Commit, Issue, IssueEvent, PullRequest } from "@/types/github";
 
 interface IssueChange {
   issueNumber: number;
@@ -107,7 +99,7 @@ async function getIssueDetail(issueNumber: number): Promise<IssueDetail> {
       `/pulls?head=${owner}:${encodeURIComponent(branch)}&state=all&per_page=1`,
     ),
     getRoleRuns(),
-    api.get<Repository>(""),
+    getRepository(),
   ]);
   const issueParts: IssueParts = { issue, comments, issueEvents, runs };
 
@@ -124,8 +116,8 @@ async function getIssueDetail(issueNumber: number): Promise<IssueDetail> {
   return { ...issueParts, ...pullRequestParts };
 }
 
-async function getCommitFiles(sha: string): Promise<CommitFile[]> {
-  const commit = await api.get<{ files: CommitFile[] }>(`/commits/${encodeURIComponent(sha)}`);
+async function getCommitFiles(sha: string): Promise<ChangedFile[]> {
+  const commit = await api.get<{ files: ChangedFile[] }>(`/commits/${encodeURIComponent(sha)}`);
   return commit.files;
 }
 

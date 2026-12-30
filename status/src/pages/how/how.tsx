@@ -16,11 +16,11 @@ import {
 } from "@/config/paths";
 import styles from "@/features/dashboard/components/how/how.module.css";
 import { Stage } from "@/features/dashboard/types";
-import { MODULE_TEXT, STAGE_TEXT } from "@/features/dashboard/utils/stage";
+import { ROLE_TEXT, STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { StatusTone } from "@/types/shared";
 
 const ROLE_STAGES = [Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI];
-const ROLE_STEPS = ROLE_STAGES.map((stage) => `${STAGE_TEXT[stage]} · ${MODULE_TEXT[stage]}`);
+const ROLE_STEPS = ROLE_STAGES.map((stage) => `${STAGE_TEXT[stage]} · ${ROLE_TEXT[stage]}`);
 const FLOW_STEPS = [
   ...ROLE_STEPS,
   `${STAGE_TEXT[Stage.MERGE]} · 사람 또는 자동`,
@@ -195,9 +195,11 @@ function HandoffRow({ handoff }: { handoff: Handoff }) {
 }
 
 function TextWithCode({ text }: { text: string }) {
-  // 백틱으로 자르면 홀수 번째가 감싼 글이다
   const parts = text.split("`");
-  return parts.map((part, index) => (index % 2 === 1 ? <code key={index}>{part}</code> : part));
+  return parts.map((part, index) => {
+    const isCode = index % 2 === 1;
+    return isCode ? <code key={index}>{part}</code> : part;
+  });
 }
 
 function getRoleName(key: RoleKey | null): string {

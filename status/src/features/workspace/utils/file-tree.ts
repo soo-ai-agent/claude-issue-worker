@@ -12,7 +12,7 @@ export function buildTree(entries: TreeEntry[], folder: string): TreeNode[] {
   const topNodes: TreeNode[] = [];
   const childrenByFolder = new Map([["", topNodes]]);
   for (const entry of entries) {
-    if (!entry.path.startsWith(folderStart) || entry.path === folderStart) {
+    if (!entry.path.startsWith(folderStart)) {
       continue;
     }
     const pathInFolder = entry.path.slice(folderStart.length);

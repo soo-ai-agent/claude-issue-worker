@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseImportGraph, readImportGraph } from "@/features/impact/utils/import-graph";
+import { parseImportGraph } from "@/features/impact/utils/import-graph";
 import { makeRingLayout, moveAnglesApart } from "@/features/impact/utils/ring-layout";
 import { makeSpread } from "@/features/impact/utils/spread";
 import { ImpactCoverage, type ImportGraph, type RingDot } from "@/features/impact/types";
@@ -25,6 +25,7 @@ function json(over: Record<string, unknown> = {}): Record<string, unknown> {
     ...over,
   };
 }
+const readImportGraph = (value: unknown) => parseImportGraph(JSON.stringify(value));
 const graph = (over: Record<string, unknown> = {}): ImportGraph =>
   readImportGraph(json(over)) as ImportGraph;
 

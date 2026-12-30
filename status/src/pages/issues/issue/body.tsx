@@ -1,21 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownView } from "@/components/ui/markdown";
 import { Section } from "@/components/ui/section";
 import styles from "@/features/dashboard/components/issue/issue-body.module.css";
 import { readChecklist } from "@/features/dashboard/utils/checklist";
-import { issueDetailOptions } from "@/lib/github/issue";
 import type { Comment } from "@/types/github";
+import type { IssueDetail } from "@/types/shared";
 import { isPersonComment } from "@/utils/comment-kind";
 
 export function IssueBodyRoute() {
-  const issueNumber = Number(useParams().issueNumber);
-  const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  if (detail === undefined) {
-    return null;
-  }
+  const detail = useOutletContext<IssueDetail>();
   const isClosed = detail.issue.state === "closed";
   const body = (detail.issue.body ?? "").trim();
   const hasChecklistInBody = readChecklist(body).length > 0;

@@ -55,7 +55,7 @@ function listSecretValues(env) {
   return longValues.sort((left, right) => right.length - left.length);
 }
 
-function scrub(text, env) {
+function hideSecrets(text, env) {
   let result = text;
   for (const value of listSecretValues(env)) {
     result = result.split(value).join(MASK);
@@ -66,9 +66,9 @@ function scrub(text, env) {
   return result;
 }
 
-module.exports = { scrub };
+module.exports = { hideSecrets };
 
 if (require.main === module) {
   const text = fs.readFileSync(0, "utf8");
-  process.stdout.write(scrub(text, process.env));
+  process.stdout.write(hideSecrets(text, process.env));
 }

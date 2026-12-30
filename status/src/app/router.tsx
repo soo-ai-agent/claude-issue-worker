@@ -6,7 +6,7 @@ import {
 } from "react-router-dom";
 
 import { RouteError } from "@/components/errors/error-boundaries";
-import { findIssueNumber } from "@/config/dashboard";
+import { parseIssueNumber } from "@/config/dashboard";
 import {
   AUTOMATION_PATH,
   ISSUES_FLOW_PATH,
@@ -31,7 +31,7 @@ function showNotFound(): never {
 }
 
 function checkIssueNumber({ params }: LoaderFunctionArgs): null {
-  if (findIssueNumber(`claude/issue-${params.issueNumber}`) === null) {
+  if (parseIssueNumber(params.issueNumber) === null) {
     showNotFound();
   }
   return null;

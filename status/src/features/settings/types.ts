@@ -7,17 +7,20 @@ export enum FieldKind {
   CHECKBOX = "checkbox",
 }
 
+export interface SettingOption {
+  value: string;
+  label: string;
+}
+
 export interface SettingField {
   name: string;
   label: string;
   kind: FieldKind;
   help?: ReactNode;
   placeholder?: string;
-  // 엔진이 쓰는 기본값을 보여 주기만 한다. 여기를 바꿔도 엔진은 그대로다
-  defaultValue?: string;
+  engineDefaultText?: string;
   unit?: string;
-  // [저장하는 값, 보이는 글]
-  options?: [string, string][];
+  options?: SettingOption[];
   disabled?: boolean;
   checkedValue?: string;
   uncheckedValue?: string;

@@ -18,7 +18,7 @@ import {
 interface KpiSpec {
   key: KpiKey;
   unit: MetricUnit;
-  higherIsBetter: boolean;
+  isHigherBetter: boolean;
   getValue: (point: EvalPoint) => number | null;
 }
 
@@ -26,75 +26,75 @@ const KPI_SPECS: KpiSpec[] = [
   {
     key: KpiKey.ALL_GATES_PASS,
     unit: MetricUnit.PERCENT,
-    higherIsBetter: true,
+    isHigherBetter: true,
     getValue: (point) => point.allGatesPass,
   },
   {
     key: KpiKey.GATE_PASS_RATE,
     unit: MetricUnit.PERCENT,
-    higherIsBetter: true,
+    isHigherBetter: true,
     getValue: (point) => point.gatePassRate,
   },
   {
-    key: KpiKey.AXIS_SCORE,
+    key: KpiKey.CRITERION_SCORE,
     unit: MetricUnit.SCORE,
-    higherIsBetter: true,
+    isHigherBetter: true,
     getValue: (point) =>
       getAverage(CRITERIA.map((criterion) => getCriterionScore(point.criteria, criterion))),
   },
   {
     key: KpiKey.JUDGE_REPRO,
     unit: MetricUnit.PERCENT,
-    higherIsBetter: true,
+    isHigherBetter: true,
     getValue: (point) => point.judgeRepro,
   },
   {
     key: KpiKey.LATENCY,
     unit: MetricUnit.SECONDS,
-    higherIsBetter: false,
+    isHigherBetter: false,
     getValue: (point) => point.latencyP50,
   },
   {
     key: KpiKey.COST,
     unit: MetricUnit.USD,
-    higherIsBetter: false,
+    isHigherBetter: false,
     getValue: (point) => point.costUsd,
   },
 ];
 
 export function makeKpis(
-  now: EvalSummary,
-  before: EvalSummary | null,
+  candidate: EvalSummary,
+  baseline: EvalSummary | null,
   history: EvalPoint[],
 ): Kpi[] {
-  const points = makeTrendPoints(history, now);
-  const canTellNoise = now.runs > 1 || history.length > 1;
+  const points = makeTrendPoints(history, candidate);
+  const canTellNoise = candidate.runs > 1 || history.length > 1;
   return KPI_SPECS.map((spec) => {
-    const nowValue = spec.getValue(now);
-    const beforeValue = before === null ? null : spec.getValue(before);
+    const candidateValue = spec.getValue(candidate);
+    const baselineValue = baseline === null ? null : spec.getValue(baseline);
     return {
       key: spec.key,
-      now: nowValue,
-      before: beforeValue,
+      candidate: candidateValue,
+      baseline: baselineValue,
       unit: spec.unit,
-      higherIsBetter: spec.higherIsBetter,
+      isHigherBetter: spec.isHigherBetter,
       trend: points.map((point) => spec.getValue(point)),
       signal: isRatio(spec.unit)
-        ? getSignal(nowValue, beforeValue, now.margin, canTellNoise)
+        ? getSignal(candidateValue, baselineValue, candidate.margin, canTellNoise)
         : null,
     };
   });
 }
 
 export function getSignal(
-  now: number | null,
-  before: number | null,
+  candidate: number | null,
+  baseline: number | null,
   margin: number,
   canTellNoise: boolean,
 ): Signal | null {
-  if (now === null || before === null || !canTellNoise) {
+  if (candidate === null || baseline === null || !canTellNoise) {
     return null;
   }
-  const isWithinMargin = Math.abs(now - before) <= margin + ROUNDING_ERROR;
+  const isWithinMargin = Math.abs(candidate - baseline) <= margin + ROUNDING_ERROR;
   return isWithinMargin ? Signal.NOISE : Signal.SIGNAL;
 }

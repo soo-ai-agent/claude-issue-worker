@@ -1,6 +1,7 @@
 import { COMMIT_MAX_LINES, COMMIT_TYPES, NO_COMMIT_TYPE } from "@/config/engine";
 import { getCommitBody, TASK_LINE } from "@/features/dashboard/utils/checklist";
-import type { Commit, CommitFile } from "@/types/github";
+import type { Commit } from "@/types/github";
+import type { ChangedFile } from "@/types/shared";
 
 const DOC_FILE_NAME = /\.(md|txt)$/i;
 // 예: "feat: 제목", "fix(api): 제목", "refactor!: 제목" 에서 앞의 영어 낱말
@@ -57,7 +58,7 @@ export function groupCommits(commits: Commit[]): CommitGroup[] {
   return groups;
 }
 
-export function isBigCommit(files: CommitFile[]): boolean {
+export function isBigCommit(files: ChangedFile[]): boolean {
   let changedLineCount = 0;
   for (const file of files) {
     if (!DOC_FILE_NAME.test(file.filename)) {
@@ -67,7 +68,7 @@ export function isBigCommit(files: CommitFile[]): boolean {
   return changedLineCount > COMMIT_MAX_LINES;
 }
 
-export function hasNoChangedLines(file: CommitFile): boolean {
+export function hasNoChangedLines(file: ChangedFile): boolean {
   return file.patch === undefined && file.additions + file.deletions === 0;
 }
 

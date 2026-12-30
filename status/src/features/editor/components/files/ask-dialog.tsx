@@ -1,12 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
 
-import { CodeRequestForm } from "@/features/dashboard/components/code-request-form";
+import { CodeRequestForm, type FormFocus } from "@/features/dashboard/components/code-request-form";
 import { getLinesInRange } from "@/features/editor/utils/code-lines";
 import type { IssueDetail } from "@/types/shared";
 import { getRangeParam, type LineRange } from "@/utils/line-range";
 import styles from "./files.module.css";
-
-export type GrowFocus = "field" | "up" | "down";
 
 interface AskDialogProps {
   detail: IssueDetail;
@@ -14,10 +12,10 @@ interface AskDialogProps {
   path: string;
   lines: string[];
   range: LineRange;
-  focus: GrowFocus;
+  focus: FormFocus;
   text: string;
   onTextChange: (text: string) => void;
-  onRangeChange: (range: LineRange, focus: GrowFocus) => void;
+  onRangeChange: (range: LineRange, focus: FormFocus) => void;
   onClose: () => void;
 }
 

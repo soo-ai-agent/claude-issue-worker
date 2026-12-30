@@ -105,12 +105,12 @@ function findProjectTerms(
   const detected: TermMatch[] = [];
   for (const term of terms) {
     if (term.isAlways) {
-      always.push({ termId: term.id, reason: MatchReason.ALWAYS, viaTermId: null, evidence: [] });
+      always.push({ termId: term.id, reason: MatchReason.ALWAYS });
       continue;
     }
     const evidence = term.detect === null ? null : findEvidence(term.detect, signals);
     if (evidence !== null) {
-      detected.push({ termId: term.id, reason: MatchReason.DETECTED, viaTermId: null, evidence });
+      detected.push({ termId: term.id, reason: MatchReason.DETECTED, evidence });
     }
   }
   return addParentTerms([...always, ...detected], termById);
@@ -141,20 +141,17 @@ export function getFileName(path: string): string {
 function addParentTerms(matches: TermMatch[], termById: Map<string, Term>): TermMatch[] {
   const allMatches = [...matches];
   const addedIds = new Set(matches.map((match) => match.termId));
-  // 뒤에 더한 상위 용어도 이 반복이 이어서 돌아 그 위까지 올라간다
-  for (const { termId } of allMatches) {
+  const waitingIds = [...addedIds];
+  while (waitingIds.length > 0) {
+    const termId = waitingIds.shift()!;
     const parentIds = termById.get(termId)?.parentIds ?? [];
     for (const parentId of parentIds) {
       if (!termById.has(parentId) || addedIds.has(parentId)) {
         continue;
       }
       addedIds.add(parentId);
-      allMatches.push({
-        termId: parentId,
-        reason: MatchReason.INHERITED,
-        viaTermId: termId,
-        evidence: [],
-      });
+      waitingIds.push(parentId);
+      allMatches.push({ termId: parentId, reason: MatchReason.INHERITED, viaTermId: termId });
     }
   }
   return allMatches;

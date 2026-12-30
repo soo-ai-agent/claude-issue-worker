@@ -6,7 +6,7 @@ import {
   type TestKind,
 } from "@/features/tests/utils/read-file-tests";
 import { isInTestPaths } from "@/features/tests/utils/test-paths";
-import type { TestStep } from "@/features/tests/utils/test-report";
+import { readTestSteps, type TestStep } from "@/features/tests/utils/test-report";
 
 const CATALOG_FILE_LIMIT = 30;
 const CATALOG_REPORT_LIMIT = 10;
@@ -54,6 +54,10 @@ export function hasScreenConfig(paths: string[]): boolean {
 
 export interface ReportStep extends TestStep {
   pr: number;
+}
+
+export function makeReportSteps(prs: number[], reports: string[]): ReportStep[] {
+  return prs.flatMap((pr, index) => readTestSteps(reports[index]).map((step) => ({ ...step, pr })));
 }
 
 export interface CatalogTest extends ParsedTest {

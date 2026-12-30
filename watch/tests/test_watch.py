@@ -1,4 +1,3 @@
-"""지켜보기의 판정 검사. 네트워크 없이 돕니다: python3 -m unittest discover -s watch/tests"""
 import importlib.machinery
 import importlib.util
 import sys
@@ -33,26 +32,26 @@ def pr(**changes):
 
 
 def failed_items(**changes):
-    checks = gate.gate_checks(pr(**changes), ["src/a.ts"], SHA, 0, "main", {})
+    checks = gate.make_gate_checks(pr(**changes), ["src/a.ts"], SHA, 0, "main", {})
     return [text for text, ok in checks if not ok]
 
 
 class IssueOfBranchTest(unittest.TestCase):
     def test_일꾼_브랜치에서_이슈_번호를_읽는다(self):
-        self.assertEqual(merge.issue_number_of(pr()), 5)
+        self.assertEqual(merge.read_issue_number(pr()), 5)
 
     def test_일꾼_브랜치가_아니면_이슈가_없다(self):
-        self.assertIsNone(merge.issue_number_of(pr(head={"sha": SHA, "ref": "feature/x"})))
+        self.assertIsNone(merge.read_issue_number(pr(head={"sha": SHA, "ref": "feature/x"})))
 
     def test_개발_브랜치로_병합하면_이슈에_알리고_닫는다(self):
         calls = []
-        original = (merge.write_comment, merge.github_api)
+        original = (merge.write_comment, merge.call_github_api)
         merge.write_comment = lambda number, body: calls.append(("comment", number, body))
-        merge.github_api = lambda path, method="GET", data=None: calls.append((method, path, data))
+        merge.call_github_api = lambda path, method="GET", data=None: calls.append((method, path, data))
         try:
             merge.close_issue_merged_to(pr(), "develop", "main")
         finally:
-            merge.write_comment, merge.github_api = original
+            merge.write_comment, merge.call_github_api = original
         self.assertEqual(calls[0][:2], ("comment", 5))
         self.assertIn("develop", calls[0][2])
         self.assertEqual(calls[1], ("PATCH", "issues/5", {"state": "closed", "state_reason": "completed"}))
@@ -62,17 +61,17 @@ class ResumeMarkTest(unittest.TestCase):
     def test_엔진이_남긴_마지막_표시를_쓴다(self):
         comments = [{"user": BOT, "body": "<!-- claude-resume at=1 run=2 -->"},
                     {"user": BOT, "body": "<!-- claude-resume at=3 run=4 -->"}]
-        self.assertEqual(resume.resume_mark(comments), (3, 4))
+        self.assertEqual(resume.find_resume_mark(comments), (3, 4))
 
     def test_diff_줄_안의_표시는_읽지_않는다(self):
         comments = [{"user": BOT, "body": "멈췄어요\n<!-- claude-resume at=1 run=2 -->\n"},
                     {"user": BOT, "body": "## 바뀐 코드\n+<!-- claude-resume at=3 run=4 -->\n <!-- claude-review sha=" + "a" * 40 + " -->"}]
-        self.assertEqual(resume.resume_mark(comments), (1, 2))
-        self.assertEqual(gate.reviewed_sha(comments), "")
+        self.assertEqual(resume.find_resume_mark(comments), (1, 2))
+        self.assertEqual(gate.find_reviewed_sha(comments), "")
 
     def test_사람이_쓴_표시는_믿지_않는다(self):
         comments = [{"user": PERSON, "body": "<!-- claude-resume at=1 run=999 -->"}]
-        self.assertIsNone(resume.resume_mark(comments))
+        self.assertIsNone(resume.find_resume_mark(comments))
 
 
 class CiResultTest(unittest.TestCase):
@@ -80,30 +79,30 @@ class CiResultTest(unittest.TestCase):
         checks = [{"name": "a", "status": "completed", "conclusion": "success"},
                   {"name": "b", "status": "in_progress", "conclusion": None},
                   {"name": "c", "status": "completed", "conclusion": "failure"}]
-        result, failed = ci.ci_result(checks, [])
+        result, failed = ci.get_ci_result(checks, [])
         self.assertEqual((result, [check["name"] for check in failed]), ("failure", ["c"]))
 
     def test_도는_검사가_있으면_기다린다(self):
         checks = [{"name": "a", "status": "queued", "conclusion": None}]
-        self.assertEqual(ci.ci_result(checks, [])[0], "pending")
-        self.assertEqual(ci.ci_result([], [{"context": "x", "state": "pending"}])[0], "pending")
+        self.assertEqual(ci.get_ci_result(checks, [])[0], "pending")
+        self.assertEqual(ci.get_ci_result([], [{"context": "x", "state": "pending"}])[0], "pending")
 
     def test_검사가_없으면_통과(self):
-        self.assertEqual(ci.ci_result([], []), ("success", []))
+        self.assertEqual(ci.get_ci_result([], []), ("success", []))
 
     def test_커밋_상태의_실패도_실패(self):
-        self.assertEqual(ci.ci_result([], [{"context": "ci/x", "state": "error"}])[0], "failure")
+        self.assertEqual(ci.get_ci_result([], [{"context": "ci/x", "state": "error"}])[0], "failure")
 
 
 class GateTest(unittest.TestCase):
     def test_모드(self):
-        self.assertEqual(gate.merge_mode("true"), gate.Mode.ON)
-        self.assertEqual(gate.merge_mode("ON"), gate.Mode.ON)
-        self.assertEqual(gate.merge_mode("false"), gate.Mode.OFF)
-        self.assertEqual(gate.merge_mode(""), gate.Mode.OBSERVE)
+        self.assertEqual(gate.read_merge_mode("true"), gate.Mode.ON)
+        self.assertEqual(gate.read_merge_mode("ON"), gate.Mode.ON)
+        self.assertEqual(gate.read_merge_mode("false"), gate.Mode.OFF)
+        self.assertEqual(gate.read_merge_mode(""), gate.Mode.OBSERVE)
 
     def test_시간대_이름이_틀리면_기본_시간대로_돈다(self):
-        self.assertEqual(str(settings.setting_time_zone({"CLAUDE_TIME_ZONE": "Seoul"})), "Asia/Seoul")
+        self.assertEqual(str(settings.read_time_zone_setting({"CLAUDE_TIME_ZONE": "Seoul"})), "Asia/Seoul")
 
     def test_조건을_모두_지나면_걸린_항목이_없다(self):
         self.assertEqual(failed_items(), [])
@@ -112,7 +111,7 @@ class GateTest(unittest.TestCase):
         self.assertEqual(len(failed_items(base={"ref": "main"})), 1)
 
     def test_배포_브랜치로도_병합하겠다고_적으면_기본_브랜치도_지난다(self):
-        checks = gate.gate_checks(pr(base={"ref": "main"}), [], SHA, 0, "main", {"CLAUDE_MERGE_TO_DEFAULT": "true"})
+        checks = gate.make_gate_checks(pr(base={"ref": "main"}), [], SHA, 0, "main", {"CLAUDE_MERGE_TO_DEFAULT": "true"})
         self.assertTrue(all(ok for _, ok in checks))
 
     def test_리뷰_뒤에_커밋이_들어오면_걸린다(self):
@@ -125,11 +124,11 @@ class GateTest(unittest.TestCase):
 
     def test_위험_경로(self):
         names = ["src/a.ts", ".github/workflows/ci.yml", "db/migrations/1.sql", "web/package-lock.json", "app/.env.local"]
-        self.assertEqual(gate.risky_files(names, ""), names[1:])
-        self.assertEqual(gate.risky_files(["scripts/deploy.sh"], "scripts/*"), ["scripts/deploy.sh"])
+        self.assertEqual(gate.find_risky_files(names, ""), names[1:])
+        self.assertEqual(gate.find_risky_files(["scripts/deploy.sh"], "scripts/*"), ["scripts/deploy.sh"])
 
     def test_하루_상한(self):
-        checks = gate.gate_checks(pr(), [], SHA, 10, "main", {"CLAUDE_MERGE_DAILY_CAP": "10"})
+        checks = gate.make_gate_checks(pr(), [], SHA, 10, "main", {"CLAUDE_MERGE_DAILY_CAP": "10"})
         self.assertEqual(len([text for text, ok in checks if not ok]), 1)
 
     def test_오늘_엔진이_병합한_PR_만_센다(self):
@@ -138,8 +137,8 @@ class GateTest(unittest.TestCase):
                   {"number": 3, "merged_at": "2026-12-26T14:59:59Z"}, {"number": 4, "merged_at": None}]
         merged_by = {"pulls/1": BOT, "pulls/2": PERSON}
         answer = lambda path: closed if path.startswith("pulls?") else {"merged_by": merged_by[path]}
-        with mock.patch.object(gate, "github_api", side_effect=answer):
-            count = gate.merged_today(datetime(2026, 12, 27, 4, tzinfo=timezone.utc), ZoneInfo("Asia/Seoul"))
+        with mock.patch.object(gate, "call_github_api", side_effect=answer):
+            count = gate.count_merged_today(datetime(2026, 12, 27, 4, tzinfo=timezone.utc), ZoneInfo("Asia/Seoul"))
         self.assertEqual(count, 1)
 
 
@@ -158,7 +157,7 @@ class GithubApiUrlTest(unittest.TestCase):
 
         original, github.OPENER = github.OPENER, Opener()
         try:
-            self.assertEqual(github.github_api("")["default_branch"], "main")
+            self.assertEqual(github.call_github_api("")["default_branch"], "main")
         finally:
             github.OPENER = original
         self.assertFalse(seen[0].endswith("/"), seen[0])
@@ -174,9 +173,9 @@ class DecisionLogTest(unittest.TestCase):
         import contextlib
         import io
         err = io.StringIO()
-        with mock.patch.object(gate, "all_pages", return_value=[]), \
-                mock.patch.object(gate, "github_api", return_value={"default_branch": "main"}), \
-                mock.patch.object(gate, "merged_today", return_value=0), \
+        with mock.patch.object(gate, "get_all_pages", return_value=[]), \
+                mock.patch.object(gate, "call_github_api", return_value={"default_branch": "main"}), \
+                mock.patch.object(gate, "count_merged_today", return_value=0), \
                 mock.patch.object(gate, "write_comment"), mock.patch.object(gate, "set_step_label"), \
                 contextlib.redirect_stderr(err):
             gate.run_gate(pr(mergeable=True), {}, datetime.now(timezone.utc))

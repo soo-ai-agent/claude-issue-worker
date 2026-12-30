@@ -1,3 +1,5 @@
+export const NO_RESPONSE_STATUS = 0;
+
 export class ApiError extends Error {
   status: number;
   reason: string;

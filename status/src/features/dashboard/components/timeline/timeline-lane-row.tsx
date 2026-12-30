@@ -81,25 +81,25 @@ function LaneLabel({ lane }: { lane: TimelineLane }) {
   }
   const { issue, state } = lane.card;
   const title = <span className={styles.title}>{issue.title}</span>;
-  const isOpenIssue = String(issue.number) === openIssueNumber;
+  if (String(issue.number) === openIssueNumber) {
+    return (
+      <span className={styles.label}>
+        {name}
+        {title}
+      </span>
+    );
+  }
   return (
     <span className={styles.label}>
-      {isOpenIssue ? (
-        <>
-          {name}
-          {title}
-        </>
-      ) : (
-        <Link
-          className={styles.issueLink}
-          to={getIssuePath(issue.number, "overview")}
-          aria-label={`이슈 ${getLaneName(lane)} ${issue.title} 열기`}
-        >
-          {name}
-          {title}
-        </Link>
-      )}
-      {!isOpenIssue && <StatusBadge tone={getStageTone(state)} label={STAGE_TEXT[state.stage]} />}
+      <Link
+        className={styles.issueLink}
+        to={getIssuePath(issue.number, "overview")}
+        aria-label={`이슈 ${getLaneName(lane)} ${issue.title} 열기`}
+      >
+        {name}
+        {title}
+      </Link>
+      <StatusBadge tone={getStageTone(state)} label={STAGE_TEXT[state.stage]} />
     </span>
   );
 }

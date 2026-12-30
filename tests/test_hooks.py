@@ -1,7 +1,3 @@
-"""template/.claude/hooks/ 의 훅을 임시 git 저장소에서 Claude Code 처럼 JSON 을 넣어 돌려 보는 검사.
-
-python3 -m unittest tests.test_hooks
-"""
 import json
 import os
 import shutil

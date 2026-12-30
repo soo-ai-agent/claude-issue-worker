@@ -1,6 +1,5 @@
 import { EmptyState } from "@/components/ui/empty-state";
 import {
-  type Point,
   RATIO_RANGE,
   makeLinePath,
   makeLinePoints,
@@ -11,6 +10,7 @@ import { CRITERION_LABELS, makeValueText } from "@/features/eval/utils/eval";
 import { getFullTimeText } from "@/utils/time";
 import styles from "./trend-chart.module.css";
 import { type EvalPoint, MetricUnit } from "@/features/eval/types";
+import type { Point } from "@/types/shared";
 
 const WIDTH = 520;
 const HEIGHT = 200;
@@ -44,9 +44,7 @@ export function TrendChart({ points }: { points: EvalPoint[] }) {
     lines.map((line) => line.end?.y ?? HEIGHT),
     LABEL_GAP,
   );
-  const gap = (PLOT_WIDTH - INSET * 2) / (points.length - 1);
-  const xs = points.map((_point, index) => INSET + gap * index);
-  const columnWidth = xs[1] - xs[0];
+  const columnWidth = (PLOT_WIDTH - INSET * 2) / (points.length - 1);
   return (
     <figure className={styles.figure}>
       <ul className={styles.legend} aria-hidden="true">
@@ -77,36 +75,16 @@ export function TrendChart({ points }: { points: EvalPoint[] }) {
         {lines.map((line, index) => (
           <LineEnd key={line.key} line={line} labelY={labelYs[index]} />
         ))}
-        {points.map((point, index) => {
-          const x = xs[index];
-          return (
-            <g key={`${point.sha}-${index}`} className={styles.column}>
-              <rect
-                className={styles.hit}
-                x={x - columnWidth / 2}
-                y={0}
-                width={columnWidth}
-                height={HEIGHT}
-              />
-              <line className={styles.crosshair} x1={x} x2={x} y1={INSET} y2={HEIGHT - INSET} />
-              <title>{makePointTitle(point, lines, index)}</title>
-            </g>
-          );
-        })}
-        {points.map(
-          (point, index) =>
-            hasCommitLabel(index, points.length) && (
-              <text
-                key={`${point.sha}-${index}-x`}
-                className={styles.tick}
-                x={xs[index]}
-                y={HEIGHT + 16}
-                textAnchor={getCommitLabelAnchor(index, points.length)}
-              >
-                {point.sha.slice(0, 7)}
-              </text>
-            ),
-        )}
+        {points.map((point, index) => (
+          <TrendColumn
+            key={`${point.sha}-${index}`}
+            commit={point.sha.slice(0, 7)}
+            title={makePointTitle(point, lines, index)}
+            index={index}
+            count={points.length}
+            width={columnWidth}
+          />
+        ))}
       </svg>
     </figure>
   );
@@ -158,6 +136,37 @@ function LineEnd({ line, labelY }: { line: TrendLine; labelY: number }) {
         <tspan className={styles.endValue}>{makeValueText(lastValue, MetricUnit.PERCENT)}</tspan>
       </text>
     </g>
+  );
+}
+
+interface TrendColumnProps {
+  commit: string;
+  title: string;
+  index: number;
+  count: number;
+  width: number;
+}
+
+function TrendColumn({ commit, title, index, count, width }: TrendColumnProps) {
+  const x = INSET + width * index;
+  return (
+    <>
+      <g className={styles.column}>
+        <rect className={styles.hit} x={x - width / 2} y={0} width={width} height={HEIGHT} />
+        <line className={styles.crosshair} x1={x} x2={x} y1={INSET} y2={HEIGHT - INSET} />
+        <title>{title}</title>
+      </g>
+      {hasCommitLabel(index, count) && (
+        <text
+          className={styles.tick}
+          x={x}
+          y={HEIGHT + 16}
+          textAnchor={getCommitLabelAnchor(index, count)}
+        >
+          {commit}
+        </text>
+      )}
+    </>
   );
 }
 

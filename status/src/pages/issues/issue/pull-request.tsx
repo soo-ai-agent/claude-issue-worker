@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -7,7 +7,8 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getIssuePath, SETTINGS_AUTOMATION_PATH } from "@/config/paths";
+import { TimeText } from "@/components/ui/time-text";
+import { getAutomationSettingsPath, getIssuePath } from "@/config/paths";
 import { checksOptions } from "@/features/dashboard/api/pull-request";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
@@ -15,17 +16,11 @@ import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
 import { UncheckedNotice } from "@/features/editor/components/unchecked-notice";
 import { ImpactSection } from "@/features/impact/components/impact-section";
-import { issueDetailOptions } from "@/lib/github/issue";
 import { MergeButton } from "@/pages/issues/issue/merge-button";
 import type { PullRequest } from "@/types/github";
 import { type IssueDetail, StatusTone } from "@/types/shared";
-import { hasPersonReply } from "@/utils/comment-kind";
+import { hasPersonReply, isCiFailedComment, isGateComment } from "@/utils/comment-kind";
 import { getRunStatus } from "@/utils/run-status";
-import { getFullTimeText, getShortTimeText } from "@/utils/time";
-
-const CI_FIX_START = "## 🛠";
-const GATE_START = "## 🚦";
-const AUTO_MERGE_SETTINGS_PATH = `${SETTINGS_AUTOMATION_PATH}?part=merge`;
 
 type Phase = "open" | "merged" | "closed";
 
@@ -60,11 +55,7 @@ const TEXT_BY_PHASE: Record<Phase, PhaseText> = {
 };
 
 export function IssuePullRequestRoute() {
-  const issueNumber = Number(useParams().issueNumber);
-  const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  if (detail === undefined) {
-    return null;
-  }
+  const detail = useOutletContext<IssueDetail>();
   const { pullRequest, pullRequestComments } = detail;
   if (pullRequest === null) {
     return <NoPullRequest isClosed={detail.issue.state === "closed"} />;
@@ -72,10 +63,12 @@ export function IssuePullRequestRoute() {
   const phase = getPhase(pullRequest);
   const text = TEXT_BY_PHASE[phase];
   const headSha = pullRequest.head.sha;
-  const ciFixes = pullRequestComments.filter((comment) => comment.body.startsWith(CI_FIX_START));
-  const gates = pullRequestComments.filter((comment) => comment.body.startsWith(GATE_START));
+  const ciFixes = pullRequestComments.filter(isCiFailedComment);
+  const gates = pullRequestComments.filter(isGateComment);
   const isLeftToPerson = phase === "open" && gates.length > 0;
-  const mergeSettingsLink = <Link to={AUTO_MERGE_SETTINGS_PATH}>자동 병합 설정 보기</Link>;
+  const mergeSettingsLink = (
+    <Link to={getAutomationSettingsPath("merge")}>자동 병합 설정 보기</Link>
+  );
   return (
     <>
       <LinkedPullRequest detail={detail} pullRequest={pullRequest} phase={phase} />
@@ -138,11 +131,11 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
   const unreviewedSha = findUnreviewedSha(pullRequest, detail.pullRequestComments);
   const closing = useChangeIssue().close;
   // 착수 뒤에 사람이 남긴 코멘트가 있으면 Claude 가 이어서 일할 이슈다
-  const closesIssue = detail.issue.state === "open" && !hasPersonReply(detail.comments);
+  const isIssueClosedToo = detail.issue.state === "open" && !hasPersonReply(detail.comments);
 
   // 기본 브랜치가 아닌 곳에 병합하면 GitHub 이 이슈를 닫아 주지 않는다
   function closeMergedIssue() {
-    if (closesIssue) {
+    if (isIssueClosedToo) {
       closing.mutate(detail.issue.number);
     }
   }
@@ -159,9 +152,7 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
           {mergedAt !== null && (
             <span className={styles.merged}>
               {" · "}
-              <time dateTime={mergedAt} title={getFullTimeText(mergedAt)}>
-                {getShortTimeText(mergedAt)}
-              </time>
+              <TimeText time={mergedAt} />
               {" 병합"}
             </span>
           )}
@@ -172,7 +163,7 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
             <MergeButton
               pullRequest={pullRequest}
               isUnreviewed={unreviewedSha !== null}
-              closesIssue={closesIssue}
+              isIssueClosedToo={isIssueClosedToo}
               onMerged={closeMergedIssue}
             />
           </div>

@@ -1,9 +1,8 @@
-import { useEffect, useRef } from "react";
-
 import { Button } from "@/components/ui/button";
 import { REPOSITORY } from "@/config/dashboard";
 import { findReviewedSha, findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
 import { UncheckedNotice } from "@/features/editor/components/unchecked-notice";
+import { useFocusOnShow } from "@/features/editor/hooks/use-focus-on-show";
 import { isUnchecked } from "@/features/editor/utils/commit-block";
 import type { IssueDetail } from "@/types/shared";
 import styles from "./files.module.css";
@@ -13,7 +12,7 @@ interface CommitNoticeProps {
   detail: IssueDetail | null;
   committed: string | null;
   codeRef: string;
-  focusOnShow: boolean;
+  isFocusedOnShow: boolean;
   onDismiss: () => void;
 }
 
@@ -22,7 +21,7 @@ export function CommitNotice({
   detail,
   committed,
   codeRef,
-  focusOnShow,
+  isFocusedOnShow,
   onDismiss,
 }: CommitNoticeProps) {
   if (detail === null) {
@@ -30,20 +29,20 @@ export function CommitNotice({
       <DirectNotice
         branch={branch}
         sha={committed}
-        focusOnShow={focusOnShow}
+        isFocusedOnShow={isFocusedOnShow}
         onDismiss={onDismiss}
       />
     ) : null;
   }
 
   const reviewedSha = findReviewedSha(detail.pullRequestComments);
-  if (committed !== null && isUnchecked(committed, codeRef, reviewedSha)) {
+  if (isUnchecked(committed, codeRef, reviewedSha)) {
     return (
       <UncheckedNotice
         detail={detail}
         sha={committed}
         isMine
-        focusOnShow={focusOnShow}
+        isFocusedOnShow={isFocusedOnShow}
         onDismiss={onDismiss}
       />
     );
@@ -59,18 +58,12 @@ export function CommitNotice({
 interface DirectNoticeProps {
   branch: string;
   sha: string;
-  focusOnShow: boolean;
+  isFocusedOnShow: boolean;
   onDismiss: () => void;
 }
 
-function DirectNotice({ branch, sha, focusOnShow, onDismiss }: DirectNoticeProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const focusOnShowRef = useRef(focusOnShow);
-  useEffect(() => {
-    if (focusOnShowRef.current) {
-      sectionRef.current?.focus();
-    }
-  }, []);
+function DirectNotice({ branch, sha, isFocusedOnShow, onDismiss }: DirectNoticeProps) {
+  const sectionRef = useFocusOnShow(isFocusedOnShow);
   return (
     <section
       ref={sectionRef}

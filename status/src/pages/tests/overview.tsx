@@ -10,9 +10,10 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { NoValue } from "@/components/ui/no-value";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getRunUrl, REPOSITORY } from "@/config/dashboard";
+import { getRunUrl } from "@/config/dashboard";
 import { getIssuePath, TESTS_PATH } from "@/config/paths";
 import { makeIssueFinder } from "@/features/logs/utils/base-issue";
+import { getPullUrl } from "@/features/logs/utils/log-target";
 import { NoTester } from "@/features/tests/components/no-tester";
 import styles from "@/features/tests/components/tests.module.css";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
@@ -171,11 +172,7 @@ function RunningTest({ row, now }: { row: TestRow; now: number }) {
       {pr === null ? (
         <span className="data">{run.display_title}</span>
       ) : (
-        <a
-          href={`https://github.com/${REPOSITORY}/pull/${pr}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a href={getPullUrl(pr)} target="_blank" rel="noopener noreferrer">
           PR #{pr}
         </a>
       )}

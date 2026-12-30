@@ -62,7 +62,7 @@ function SettingNotes({ row, id }: { row: SettingRow; id: string }) {
         <span className={styles.default}>
           기본값{" "}
           <strong>
-            {field.defaultValue}
+            {field.engineDefaultText}
             {field.unit}
           </strong>
         </span>
@@ -101,7 +101,7 @@ function SettingInput({ field, id, value, describedBy, onChange }: SettingInputP
 
   if (field.kind === FieldKind.SELECT) {
     const options = field.options ?? [];
-    const isInOptions = options.some(([optionValue]) => optionValue === value);
+    const isInOptions = options.some((option) => option.value === value);
     return (
       <select
         className={styles.select}
@@ -112,9 +112,9 @@ function SettingInput({ field, id, value, describedBy, onChange }: SettingInputP
         onChange={(event) => onChange(event.target.value)}
       >
         {!isInOptions && <option value={value}>{value} (파일에 적힌 값)</option>}
-        {options.map(([optionValue, text]) => (
-          <option key={optionValue} value={optionValue}>
-            {text}
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </select>

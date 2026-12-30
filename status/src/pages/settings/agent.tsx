@@ -87,11 +87,11 @@ function makeModelField(
     label,
     kind: FieldKind.SELECT,
     options: [
-      ["", emptyText],
-      ...CLAUDE_MODELS.map((model): [string, string] => [
-        model.value,
-        `${model.name} — ${model.help}`,
-      ]),
+      { value: "", label: emptyText },
+      ...CLAUDE_MODELS.map((model) => ({
+        value: model.value,
+        label: `${model.name} — ${model.help}`,
+      })),
     ],
     help,
   };
@@ -99,10 +99,8 @@ function makeModelField(
 
 function makeAgentFields(agents: string[]): SettingField[] {
   const hasAgents = agents.length > 0;
-  const options: [string, string][] = [["", "역할 파일 없이 (기본)"]];
-  for (const agent of agents) {
-    options.push([agent, agent]);
-  }
+  const agentOptions = agents.map((agent) => ({ value: agent, label: agent }));
+  const options = [{ value: "", label: "역할 파일 없이 (기본)" }, ...agentOptions];
 
   return [
     {
@@ -112,7 +110,7 @@ function makeAgentFields(agents: string[]): SettingField[] {
       checkedValue: "on",
       uncheckedValue: "",
       help: "켜면 일꾼, 테스터, 「대화로 작업」이 일을 나눠 맡겨요.",
-      defaultValue: "꺼짐",
+      engineDefaultText: "꺼짐",
     },
     {
       name: "CLAUDE_NODE_AGENTS",

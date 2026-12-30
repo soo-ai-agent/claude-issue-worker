@@ -6,11 +6,14 @@ import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { REPOSITORY } from "@/config/dashboard";
 import { getWorkspacePath } from "@/config/paths";
+import { NoBranch } from "@/features/workspace/components/no-branch";
+import { getBaseBranch } from "@/features/workspace/utils/workspace";
 import { repositoryOptions } from "@/lib/github/repository";
 import { settingsFileOptions } from "@/lib/github/settings";
 import { changesOptions } from "@/lib/github/workspace";
 import styles from "@/features/workspace/components/workspace-changes/workspace-changes.module.css";
 import type { ChangedFile, Workspace } from "@/types/shared";
+import { getDiffLineKind } from "@/utils/diff-lines";
 
 export function WorkspaceChangesRoute() {
   const workspace = useOutletContext<Workspace>();
@@ -18,8 +21,8 @@ export function WorkspaceChangesRoute() {
   const settingsQuery = useQuery(settingsFileOptions());
   let baseBranch: string | null = null;
   if (repositoryQuery.data !== undefined && !settingsQuery.isPending) {
-    baseBranch =
-      settingsQuery.data?.values.CLAUDE_BASE_BRANCH || repositoryQuery.data.default_branch;
+    const defaultBranch = repositoryQuery.data.default_branch;
+    baseBranch = getBaseBranch(settingsQuery.data?.values, defaultBranch);
   }
   const changesQuery = useQuery(changesOptions(baseBranch, workspace.branch));
 
@@ -34,21 +37,7 @@ export function WorkspaceChangesRoute() {
   }
   const files = changesQuery.data;
   if (files === null) {
-    return (
-      <EmptyState
-        title="아직 브랜치가 없어요."
-        description="Claude 가 첫 요청을 받을 때 만들어요."
-        action={
-          <Link
-            className="button"
-            data-variant="primary"
-            to={getWorkspacePath(workspace.name, "chat")}
-          >
-            대화 열기
-          </Link>
-        }
-      />
-    );
+    return <NoBranch workspaceName={workspace.name} />;
   }
   return (
     <>
@@ -143,7 +132,7 @@ function FileChange({ file }: { file: ChangedFile }) {
       ) : (
         <pre className={styles.patch}>
           {file.patch.split("\n").map((line, index) => (
-            <span key={index} className={styles.line} data-kind={getLineKind(line)}>
+            <span key={index} className={styles.line} data-kind={getDiffLineKind(line)}>
               {line}
               {"\n"}
             </span>
@@ -158,17 +147,4 @@ function getNewPullRequestUrl(baseBranch: string, branch: string): string {
   const base = encodeURIComponent(baseBranch);
   const head = encodeURIComponent(branch);
   return `https://github.com/${REPOSITORY}/compare/${base}...${head}?expand=1`;
-}
-
-function getLineKind(line: string): string {
-  if (line.startsWith("@@")) {
-    return "hunk";
-  }
-  if (line.startsWith("+")) {
-    return "add";
-  }
-  if (line.startsWith("-")) {
-    return "remove";
-  }
-  return "same";
 }

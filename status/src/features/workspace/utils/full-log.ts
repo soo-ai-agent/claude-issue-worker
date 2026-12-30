@@ -40,39 +40,53 @@ interface ToolCall {
 export function readLogEntries(text: string): LogEntry[] {
   const entries: LogEntry[] = [];
   const toolCalls = new Map<string, ToolCall>();
+
+  function addSaid(part: LogPart) {
+    const said = part.text ?? "";
+    if (said.trim() !== "") {
+      entries.push(makeEntry(LogKind.SAY, said));
+    }
+  }
+
+  function addToolCall(part: LogPart) {
+    const entry = makeToolEntry(part);
+    toolCalls.set(part.id ?? "", { name: part.name ?? "", entry });
+    entries.push(entry);
+  }
+
+  function addToolResult(part: LogPart) {
+    const call = toolCalls.get(part.tool_use_id ?? "");
+    const entry = makeResultEntry(part, call?.name ?? "");
+    if (entry !== null) {
+      // 도구를 한꺼번에 부르면 결과가 뒤에 몰려 온다
+      const index = call === undefined ? entries.length : entries.indexOf(call.entry) + 1;
+      entries.splice(index, 0, entry);
+    }
+  }
+
   for (const event of readLogEvents(text)) {
     if (event.type === "result") {
       entries.push(makeEndEntry(event));
       continue;
     }
-    const parts = event.message?.content;
-    if (!Array.isArray(parts)) {
-      continue;
-    }
-    for (const part of parts) {
+    for (const part of getMessageParts(event)) {
       if (event.type === "assistant" && part.type === "text") {
-        const said = part.text ?? "";
-        if (said.trim() !== "") {
-          entries.push(makeEntry(LogKind.SAY, said));
-        }
+        addSaid(part);
       }
       if (event.type === "assistant" && part.type === "tool_use") {
-        const entry = makeToolEntry(part);
-        toolCalls.set(part.id ?? "", { name: part.name ?? "", entry });
-        entries.push(entry);
+        addToolCall(part);
       }
       if (event.type === "user" && part.type === "tool_result") {
-        const call = toolCalls.get(part.tool_use_id ?? "");
-        const entry = makeResultEntry(part, call?.name ?? "");
-        if (entry !== null) {
-          // 도구를 한꺼번에 부르면 결과가 뒤에 몰려 온다
-          const index = call === undefined ? entries.length : entries.indexOf(call.entry) + 1;
-          entries.splice(index, 0, entry);
-        }
+        addToolResult(part);
       }
     }
   }
   return entries;
+}
+
+function getMessageParts(event: LogEvent): LogPart[] {
+  const content = event.message?.content;
+  return Array.isArray(content) ? content : [];
 }
 
 function readLogEvents(text: string): LogEvent[] {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { groupByHop, readImpact, parseImpact } from "@/features/impact/utils/impact";
+import { groupByHop, parseImpact } from "@/features/impact/utils/impact";
 import { ImpactCoverage } from "@/features/impact/types";
 
 function json(over: Record<string, unknown> = {}): Record<string, unknown> {
@@ -27,6 +27,8 @@ function json(over: Record<string, unknown> = {}): Record<string, unknown> {
     ...over,
   };
 }
+
+const readImpact = (value: unknown) => parseImpact(JSON.stringify(value));
 
 describe("impact", () => {
   it("약속한 형식이면 읽는다", () => {

@@ -11,7 +11,7 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath, TESTS_PATH } from "@/config/paths";
-import { RunBadge } from "@/features/logs/components/log-list/run-badge";
+import { RunBadge } from "@/features/logs/components/run-badge";
 import { makeIssueFinder } from "@/features/logs/utils/base-issue";
 import { NoTester } from "@/features/tests/components/no-tester";
 import styles from "@/features/tests/components/tests.module.css";

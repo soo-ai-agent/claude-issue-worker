@@ -1,15 +1,18 @@
-import { getRefProblem, hasSameNames } from "@/features/skills/utils/shared-skills";
+import { hasSameNames, isRefName } from "@/features/skills/utils/shared-skills";
 import {
   type RankedCandidate,
   type RepoCandidate,
+  type SkillConnection,
   type VersionChoice,
   VersionKind,
 } from "@/features/skills/types";
 
-const PAGE_SIZE = 100;
+export const CANDIDATE_PAGE_SIZE = 100;
 const COMMIT_PATTERN = /^[0-9a-f]{40}$/;
 // 예: https://github.com/soo-ai-agent/agent-skills
 const GITHUB_URL_PATTERN = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#]+\/[^/?#]+)/i;
+// 예: 빈칸, :
+const NOT_REPO_NAME_LETTERS = /[^A-Za-z0-9_.-]/g;
 
 export function sortCandidates(candidates: RepoCandidate[], connected: string): RankedCandidate[] {
   const connectedRows: RankedCandidate[] = [];
@@ -40,12 +43,12 @@ export function filterCandidates<T extends RepoCandidate>(candidates: T[], term:
 }
 
 export function shouldSearchMore(receivedCount: number, matchedCount: number): boolean {
-  return matchedCount === 0 || receivedCount >= PAGE_SIZE;
+  return matchedCount === 0 || receivedCount >= CANDIDATE_PAGE_SIZE;
 }
 
 // user: 같은 검색 조건을 끼워 넣지 못하게 저장소 이름에 쓰는 글자만 남긴다
 export function cleanSearchTerm(term: string): string {
-  const cleaned = term.replace(/[^A-Za-z0-9_.-]/g, "");
+  const cleaned = term.replace(NOT_REPO_NAME_LETTERS, "");
   return cleaned.length < 2 ? "" : cleaned;
 }
 
@@ -54,12 +57,6 @@ export function readRepoName(input: string): string {
   const url = GITHUB_URL_PATTERN.exec(text);
   const name = url === null ? text.replace(/\/+$/, "") : url[1];
   return name.replace(/\.git$/i, "");
-}
-
-interface SkillConnection {
-  repo: string;
-  ref: string;
-  groups: string[];
 }
 
 export function isSameConnection(saved: SkillConnection, picked: SkillConnection): boolean {
@@ -101,7 +98,7 @@ export function makeVersionChoices(inputs: VersionInputs): VersionChoice[] {
   const { defaultBranch, keep } = inputs;
 
   function isOtherVersion(name: string) {
-    return name !== "" && name !== defaultBranch && getRefProblem(name) === null;
+    return name !== defaultBranch && isRefName(name);
   }
 
   const branches = [...new Set(inputs.branches)].filter(isOtherVersion);

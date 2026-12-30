@@ -41,8 +41,12 @@ export function getTargetLabel(target: LogRowTarget): string {
   return target.kind === "issue" ? `이슈 #${target.number}` : `PR #${target.number}`;
 }
 
+export function getPullUrl(pullNumber: number): string {
+  return `https://github.com/${REPOSITORY}/pull/${pullNumber}`;
+}
+
 interface TargetHref {
-  inApp: boolean;
+  isInApp: boolean;
   to: string;
 }
 
@@ -50,10 +54,10 @@ export function getTargetHref(target: LogRowTarget): TargetHref {
   if (target.kind === "workspace") {
     const chatPath = getWorkspacePath(target.name, "chat");
     const search = target.thread === null ? "" : `?thread=${encodeURIComponent(target.thread)}`;
-    return { inApp: true, to: `${chatPath}${search}` };
+    return { isInApp: true, to: `${chatPath}${search}` };
   }
   if (target.kind === "issue") {
-    return { inApp: true, to: getIssuePath(target.number, "overview") };
+    return { isInApp: true, to: getIssuePath(target.number, "overview") };
   }
-  return { inApp: false, to: `https://github.com/${REPOSITORY}/pull/${target.number}` };
+  return { isInApp: false, to: getPullUrl(target.number) };
 }

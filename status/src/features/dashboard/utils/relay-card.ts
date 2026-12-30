@@ -1,4 +1,6 @@
 import { Stage } from "@/features/dashboard/types";
+import { HEADING_MARK, getFirstLine } from "@/features/dashboard/utils/comment-title";
+import { getCommitSubject } from "@/features/dashboard/utils/commits";
 import type { Comment, Commit } from "@/types/github";
 import { CommentStart, isCiFailedComment } from "@/utils/comment-kind";
 import { readReviewFindings } from "@/utils/review-findings";
@@ -34,18 +36,17 @@ export interface RelayCard {
   url: string | null;
 }
 
-// isData: 기록에서 읽은 값이면 true, 화면이 붙인 설명이면 false. 글꼴이 다르다
-export interface RelayLine {
+interface RelayLine {
   text: string;
-  isData: boolean;
+  isFromRecord: boolean;
 }
 
 export function makeDataLine(text: string): RelayLine {
-  return { text, isData: true };
+  return { text, isFromRecord: true };
 }
 
 export function makePlainLine(text: string): RelayLine {
-  return { text, isData: false };
+  return { text, isFromRecord: false };
 }
 
 export function findQueueCard(
@@ -88,7 +89,7 @@ export function makeWorkCard(
   const lastCommit = commits.at(-1);
   const doneLines = [makeDataLine(`커밋 ${commits.length}개`)];
   if (lastCommit !== undefined) {
-    doneLines.push(makeDataLine(getFirstLine(lastCommit.commit.message)));
+    doneLines.push(makeDataLine(getCommitSubject(lastCommit)));
   }
   return {
     role: Stage.WORK,
@@ -209,14 +210,10 @@ export function makeCiCard(comment: Comment): RelayCard {
   };
 }
 
-export function getFirstLine(text: string): string {
-  return text.split("\n")[0];
-}
-
 function getVerdict(title: string): string {
   const dashIndex = title.indexOf("—");
   if (dashIndex === -1) {
-    return title.replace(/^#+\s*/, "");
+    return title.replace(HEADING_MARK, "");
   }
   return title.slice(dashIndex + 1).trim();
 }

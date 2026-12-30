@@ -1,3 +1,4 @@
+import { makeSpentTimeText } from "@/features/logs/utils/logs";
 import { type FailedTest, type TestRow, TestVerdict } from "@/features/tests/types";
 import {
   readFailedTests,
@@ -60,8 +61,7 @@ const VERDICT_BY_TITLE: [string, TestVerdict][] = [
 
 // 맞는 글의 보기: claude-test PR #12
 const RUN_TITLE_PR = /PR #(\d+)\s*$/i;
-// 실행이 끝난 뒤에도 코멘트가 이만큼 늦게 달릴 수 있다
-const COMMENT_WAIT_MS = 2 * 60 * 1000;
+const MAX_COMMENT_DELAY_MS = 2 * 60 * 1000;
 
 export function findRunPr(run: WorkflowRun): number | null {
   const match = RUN_TITLE_PR.exec(run.display_title);
@@ -88,12 +88,13 @@ export function findRunComment(run: WorkflowRun, comments: Comment[]): Comment |
   const marked = comments.findLast((comment) =>
     comment.body.includes(`<!-- claude-run:${run.id} -->`),
   );
-  if (marked !== undefined) {
-    return marked;
-  }
-  // 예전 코멘트에는 claude-run 표시가 없어 생긴 시각으로 짝짓는다
+  return marked ?? findOldCommentByTime(run, comments);
+}
+
+function findOldCommentByTime(run: WorkflowRun, comments: Comment[]): Comment | undefined {
   const start = Date.parse(run.run_started_at);
-  const end = run.status === "completed" ? Date.parse(run.updated_at) + COMMENT_WAIT_MS : Infinity;
+  const end =
+    run.status === "completed" ? Date.parse(run.updated_at) + MAX_COMMENT_DELAY_MS : Infinity;
   return comments.find((comment) => {
     const hasMark = comment.body.includes("<!-- claude-run:");
     const createdTime = Date.parse(comment.created_at);
@@ -140,9 +141,7 @@ export function getRunName(row: TestRow): string {
 export function makeDurationText(run: WorkflowRun, now: number): string {
   const start = Date.parse(run.run_started_at);
   const end = run.status === "completed" ? Date.parse(run.updated_at) : now;
-  const seconds = Math.max(0, Math.round((end - start) / 1000));
-  const minutes = Math.floor(seconds / 60);
-  return minutes === 0 ? `${seconds}초` : `${minutes}분 ${seconds % 60}초`;
+  return makeSpentTimeText(start, end);
 }
 
 // Playwright 는 테스트 이름을 - 로 이은 폴더에 그림을 남긴다. 예: cart-합계가-보인다/test-finished-1.png

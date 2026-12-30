@@ -21,16 +21,11 @@ import { ReasonItems } from "@/features/dashboard/components/person-todo";
 import { PersonIssueHead } from "@/features/dashboard/components/person-todo-list-item";
 import { StageSteps } from "@/features/dashboard/components/stage-steps";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
-import {
-  type IssueCard,
-  PersonCause,
-  type PersonTodoItem,
-  Stage,
-} from "@/features/dashboard/types";
+import { type IssueCard, PersonCause, Stage } from "@/features/dashboard/types";
 import { countIssuesByStage } from "@/features/dashboard/utils/flow-stage";
 import { findInstallProblem, makeHomeHeadline } from "@/features/dashboard/utils/home";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
-import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
+import { type PersonTodoItem, makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
 import { findFirstPersonLink } from "@/features/dashboard/utils/person-links";
 import { makeIssueCards, makeStageSentence } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";

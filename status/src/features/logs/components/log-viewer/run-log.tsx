@@ -18,9 +18,10 @@ import {
   splitSections,
 } from "@/features/logs/utils/sections";
 import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
+import { getRunKey } from "@/utils/log-file";
 import { removeRunnerFolder } from "@/utils/runner-path";
 import { LogDownloadButton } from "./log-download-button";
-import { LogWrapToggle } from "./log-wrap-toggle";
+import { LogToggle } from "./log-toggle";
 import type { LogLine, LogSection } from "@/features/logs/types";
 import type { LogFile } from "@/types/shared";
 
@@ -30,9 +31,9 @@ const MAX_SHOWN_LINES = 3000;
 export function RunLog({ file }: { file: LogFile }) {
   const textQuery = useQuery(logTextOptions(getLogFilePath(file, "log")));
   const [search, setSearch] = useState("");
-  const [errorsOnly, setErrorsOnly] = useState(false);
-  const [wrap, setWrap] = useState(false);
-  const [allOpen, setAllOpen] = useState(true);
+  const [isOnlyErrors, setIsOnlyErrors] = useState(false);
+  const [isWrapped, setIsWrapped] = useState(false);
+  const [isAllOpen, setIsAllOpen] = useState(true);
 
   const deferredSearch = useDeferredValue(search);
   const text = textQuery.data ?? "";
@@ -43,8 +44,8 @@ export function RunLog({ file }: { file: LogFile }) {
     [allLines],
   );
   const foundLines = useMemo(
-    () => filterLines(allLines, deferredSearch, errorsOnly),
-    [allLines, deferredSearch, errorsOnly],
+    () => filterLines(allLines, deferredSearch, isOnlyErrors),
+    [allLines, deferredSearch, isOnlyErrors],
   );
 
   if (textQuery.isPending) {
@@ -54,7 +55,7 @@ export function RunLog({ file }: { file: LogFile }) {
     return <QueryErrorNotice error={textQuery.error} />;
   }
 
-  const isFiltering = deferredSearch.trim() !== "" || errorsOnly;
+  const isFiltering = deferredSearch.trim() !== "" || isOnlyErrors;
 
   return (
     <Section
@@ -71,7 +72,7 @@ export function RunLog({ file }: { file: LogFile }) {
           >
             GitHub 에서 보기<span className="sr-only"> (새 탭)</span>
           </a>
-          <LogDownloadButton name={`${file.role}-${file.runId}-${file.attempt}.log`} text={text} />
+          <LogDownloadButton name={`${file.role}-${getRunKey(file)}.log`} text={text} />
         </>
       }
     >
@@ -86,53 +87,27 @@ export function RunLog({ file }: { file: LogFile }) {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
-        <label className={styles.toggle}>
-          <input
-            type="checkbox"
-            checked={errorsOnly}
-            onChange={(event) => setErrorsOnly(event.target.checked)}
-          />
-          오류만 보기
-        </label>
-        <LogWrapToggle wrap={wrap} onChange={setWrap} />
+        <LogToggle label="오류만 보기" isOn={isOnlyErrors} onChange={setIsOnlyErrors} />
+        <LogToggle label="긴 줄 펼치기" isOn={isWrapped} onChange={setIsWrapped} />
         <span className={styles.count} aria-live="polite">
           <span className="data">{foundLines.length}</span>/
           <span className="data">{allLines.length}</span>줄 · 오류{" "}
           <span className="data">{errorCount}</span>줄
         </span>
         {!isFiltering && sections.length > 1 && (
-          <Button className={styles.foldAll} onClick={() => setAllOpen(!allOpen)}>
-            {allOpen ? "모두 접기" : "모두 펼치기"}
+          <Button className={styles.foldAll} onClick={() => setIsAllOpen(!isAllOpen)}>
+            {isAllOpen ? "모두 접기" : "모두 펼치기"}
           </Button>
         )}
       </div>
 
-      {foundLines.length === 0 ? (
-        <EmptyState
-          compact
-          title="맞는 줄이 없어요."
-          description="찾을 말을 바꾸거나 「오류만 보기」를 꺼 보세요."
-        />
-      ) : (
-        <div
-          className={styles.lines}
-          data-wrap={wrap ? "true" : undefined}
-          data-split={isFiltering ? undefined : "true"}
-        >
-          {isFiltering
-            ? foundLines
-                .slice(-MAX_SHOWN_LINES)
-                .map((line) => <LineRow key={line.number} line={line} />)
-            : sections.map((section) => (
-                // key 에 allOpen 이 있어야 「모두 접기」가 하나씩 여닫은 구획까지 접는다
-                <SectionBlock
-                  key={`${section.lines[0].number}-${allOpen}`}
-                  section={section}
-                  isOpen={allOpen}
-                />
-              ))}
-        </div>
-      )}
+      <LogLines
+        foundLines={foundLines}
+        sections={sections}
+        isFiltering={isFiltering}
+        isAllOpen={isAllOpen}
+        isWrapped={isWrapped}
+      />
       {foundLines.length > MAX_SHOWN_LINES && (
         <p className={styles.note}>
           마지막 {MAX_SHOWN_LINES}줄만 보여요. 앞부분은 찾기로 좁히거나 다운로드해서 보세요.
@@ -145,6 +120,48 @@ export function RunLog({ file }: { file: LogFile }) {
 function readLines(text: string): LogLine[] {
   const texts = parseLog(text).lines.map((line) => removeRunnerFolder(line));
   return removeRemoteNotices(makeLogLines(texts));
+}
+
+interface LogLinesProps {
+  foundLines: LogLine[];
+  sections: LogSection[];
+  isFiltering: boolean;
+  isAllOpen: boolean;
+  isWrapped: boolean;
+}
+
+function LogLines({ foundLines, sections, isFiltering, isAllOpen, isWrapped }: LogLinesProps) {
+  if (foundLines.length === 0) {
+    return (
+      <EmptyState
+        compact
+        title="맞는 줄이 없어요."
+        description="찾을 말을 바꾸거나 「오류만 보기」를 꺼 보세요."
+      />
+    );
+  }
+  const wrapMark = isWrapped ? "true" : undefined;
+  if (isFiltering) {
+    return (
+      <div className={styles.lines} data-wrap={wrapMark}>
+        {foundLines.slice(-MAX_SHOWN_LINES).map((line) => (
+          <LineRow key={line.number} line={line} />
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className={styles.lines} data-wrap={wrapMark} data-split="true">
+      {sections.map((section) => (
+        // key 에 isAllOpen 이 있어야 「모두 접기」가 하나씩 여닫은 구획까지 접는다
+        <SectionBlock
+          key={`${section.lines[0].number}-${isAllOpen}`}
+          section={section}
+          isOpen={isAllOpen}
+        />
+      ))}
+    </div>
+  );
 }
 
 function SectionBlock({ section, isOpen }: { section: LogSection; isOpen: boolean }) {

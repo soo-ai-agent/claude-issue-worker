@@ -232,7 +232,7 @@
   color: var(--ink-2);
 }
 
-.cells li[data-kind="gate"] .cellName {
+.cells li[data-kind="grader"] .cellName {
   color: var(--data);
   font-family: var(--font-mono);
 }

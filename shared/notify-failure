@@ -30,7 +30,7 @@ tell_work_failed() {
     set_step_label "$number" claude-halted
   else
     ask="끊긴 작업이 다시 시작하도록 이 이슈에 「다시 해 주세요」라고 코멘트를 남겨 주세요."
-    github_api DELETE "issues/${number}/labels/claude-working" >/dev/null
+    call_github_api DELETE "issues/${number}/labels/claude-working" >/dev/null
   fi
   write_failure_comment "$number" "작업이 끝까지 가지 못했어요." "$ask"
   echo "실패 알림 남김: #${number}" >&2
@@ -59,7 +59,7 @@ write_failure_comment() {
 print_failure_reason() {
   local failed_steps=""
   if [ -n "$GITHUB_RUN_ID" ]; then
-    failed_steps=$(github_api GET "actions/runs/${GITHUB_RUN_ID}/jobs" \
+    failed_steps=$(call_github_api GET "actions/runs/${GITHUB_RUN_ID}/jobs" \
       | node "$SHARED_DIR/print-failed-steps.js" 2>/dev/null)
   fi
   if [ -n "$failed_steps" ]; then

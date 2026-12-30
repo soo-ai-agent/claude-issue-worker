@@ -40,15 +40,15 @@ function getChangedCells(diff: CaseDiff): MatrixCell[] {
 function ChangedCell({ cell, graders }: { cell: MatrixCell; graders: EvalGrader[] }) {
   const { column } = cell;
   const label = getColumnLabel(column);
-  const isGate = column.kind === ColumnKind.GATE;
-  const grader = isGate ? graders.find((found) => found.name === column.name) : undefined;
+  const isGrader = column.kind === ColumnKind.GRADER;
+  const grader = isGrader ? graders.find((found) => found.name === column.name) : undefined;
   return (
     <li>
       <div className={styles.reasonHead}>
-        {isGate ? <code>{label}</code> : <strong>{label}</strong>}
+        {isGrader ? <code>{label}</code> : <strong>{label}</strong>}
         <span className={styles.chip} data-change={cell.change}>
-          {makeCellDetailText(column, cell.before, cell.runs)} →{" "}
-          {makeCellDetailText(column, cell.now, cell.runs)}
+          {makeCellDetailText(column, cell.baseline, cell.runs)} →{" "}
+          {makeCellDetailText(column, cell.candidate, cell.runs)}
         </span>
       </div>
       {grader === undefined ? (
@@ -63,9 +63,9 @@ function ChangedCell({ cell, graders }: { cell: MatrixCell; graders: EvalGrader[
 }
 
 export function FailedGraders({ diff }: { diff: CaseDiff }) {
-  const changedNames = getChangedCells(diff)
-    .filter((cell) => cell.column.kind === ColumnKind.GATE)
-    .map((cell) => cell.column.name);
+  const changedCells = getChangedCells(diff);
+  const changedGraderCells = changedCells.filter((cell) => cell.column.kind === ColumnKind.GRADER);
+  const changedNames = changedGraderCells.map((cell) => cell.column.name);
   const failedGraders = diff.evalCase.graders.filter(
     (grader) => grader.passRate < 1 && !changedNames.includes(grader.name),
   );
@@ -93,7 +93,7 @@ export function FailedGraders({ diff }: { diff: CaseDiff }) {
 }
 
 function makePassText(grader: EvalGrader): string {
-  const column = { kind: ColumnKind.GATE, name: grader.name, criterion: grader.criterion };
+  const column = { kind: ColumnKind.GRADER, name: grader.name, criterion: grader.criterion };
   return makeCellText(column, grader.passRate, grader.runs);
 }
 

@@ -1,12 +1,7 @@
 import { expect, test } from "vitest";
 
-import {
-  PersonAction,
-  findStopGuide,
-  findPersonActionPath,
-  findPersonGuide,
-  findGuideWithReason,
-} from "./person";
+import { findPersonActionPath, findPersonGuide, findGuideWithReason } from "./person";
+import { PersonAction, findStopGuide } from "./person-guide-text";
 import { makeStageSentence } from "./stage";
 import { Stage, type StageState, PersonCause, Progress } from "@/features/dashboard/types";
 import type { Comment } from "@/types/github";

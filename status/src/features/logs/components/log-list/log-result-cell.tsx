@@ -12,21 +12,27 @@ export function LogResultCell({ item }: { item: LogListItem }) {
     return <span className={styles.hint}>{isFinished ? "로그 없음" : "끝나면 올라와요"}</span>;
   }
   if (!row.isPeriodic) {
-    return <SummaryStateText state={results[0].summaryState} showHandoff />;
+    return <SummaryStateText state={results[0].summaryState} isHandoffShown />;
   }
   return (
     <ul className={listStyles.periodicResults}>
       {results.map(({ file, summaryState }) => (
         <li key={file.role}>
           <span className={listStyles.periodicRole}>{getRoleName(file.role)}</span>{" "}
-          <SummaryStateText state={summaryState} showHandoff={false} />
+          <SummaryStateText state={summaryState} isHandoffShown={false} />
         </li>
       ))}
     </ul>
   );
 }
 
-function SummaryStateText({ state, showHandoff }: { state: SummaryState; showHandoff: boolean }) {
+function SummaryStateText({
+  state,
+  isHandoffShown,
+}: {
+  state: SummaryState;
+  isHandoffShown: boolean;
+}) {
   if (state.status === "unread") {
     return <span className={styles.hint}>안 읽음</span>;
   }
@@ -36,18 +42,24 @@ function SummaryStateText({ state, showHandoff }: { state: SummaryState; showHan
   if (state.status === "error") {
     return <NoValue />;
   }
-  return <SummaryText summary={state.summary} showHandoff={showHandoff} />;
+  return <SummaryText summary={state.summary} isHandoffShown={isHandoffShown} />;
 }
 
-function SummaryText({ summary, showHandoff }: { summary: LogSummary; showHandoff: boolean }) {
-  const { doneText, handoff, fromLog } = summary;
+function SummaryText({
+  summary,
+  isHandoffShown,
+}: {
+  summary: LogSummary;
+  isHandoffShown: boolean;
+}) {
+  const { doneText, handoff, isLastLogLine } = summary;
   if (doneText !== "") {
     return (
       <span className={listStyles.did}>
         <span className={listStyles.didText} title={doneText}>
           {doneText}
         </span>
-        {showHandoff && handoff !== "" && !fromLog && (
+        {isHandoffShown && handoff !== "" && !isLastLogLine && (
           <span className={listStyles.handoff}>{handoff}</span>
         )}
       </span>
@@ -56,7 +68,7 @@ function SummaryText({ summary, showHandoff }: { summary: LogSummary; showHandof
   if (handoff === "") {
     return <NoValue />;
   }
-  const className = fromLog ? `data ${styles.resultCell}` : styles.resultCell;
+  const className = isLastLogLine ? `data ${styles.resultCell}` : styles.resultCell;
   return (
     <span className={className} title={handoff}>
       {handoff}

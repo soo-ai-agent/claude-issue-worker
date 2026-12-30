@@ -1,15 +1,16 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { findPullRequest } from "@/lib/github/branch";
-import { getOrNull } from "@/lib/api-error";
+import { getWorkflowRuns } from "@/lib/github/run";
 import { api } from "@/lib/api-client";
 import { loadToken } from "@/lib/token";
 import { getIssueBranch } from "@/config/dashboard";
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { EngineLabel, EngineWorkflow } from "@/config/engine";
+import { hasLabel } from "@/utils/claude-label";
 import { hasPersonReply } from "@/utils/comment-kind";
 import type { Board } from "@/types/shared";
-import type { Comment, Issue, PullRequest, WorkflowRun, WorkflowRunList } from "@/types/github";
+import type { Comment, Issue, PullRequest, WorkflowRun } from "@/types/github";
 
 const boardQueryKeys = {
   board: ["board"] as const,
@@ -18,28 +19,18 @@ const boardQueryKeys = {
 const CLOSED_ISSUE_COUNT = 30;
 const ROLE_RUN_COUNT = 50;
 // 착수가 10분마다 돌아 전체 실행 목록을 채우므로, 역할마다 따로 읽어야 역할 실행이 빠지지 않는다
-const ROLE_WORKFLOW_FILES = [EngineWorkflow.WORK, EngineWorkflow.TEST, EngineWorkflow.REVIEW];
+const ROLE_WORKFLOWS = [EngineWorkflow.WORK, EngineWorkflow.TEST, EngineWorkflow.REVIEW];
 const DISPATCH_RUN_COUNT = 10;
-
-export async function getWorkflowRuns(file: string, count: number): Promise<WorkflowRun[]> {
-  const runsPath = `/actions/workflows/${encodeURIComponent(file)}/runs?per_page=${count}`;
-  const list = await getOrNull(api.get<WorkflowRunList>(runsPath), [404]);
-  return list === null ? [] : list.workflow_runs;
-}
 
 export async function getRoleRuns(): Promise<WorkflowRun[]> {
   const requests = [
-    ...ROLE_WORKFLOW_FILES.map((file) => getWorkflowRuns(file, ROLE_RUN_COUNT)),
+    ...ROLE_WORKFLOWS.map((workflow) => getWorkflowRuns(workflow, ROLE_RUN_COUNT)),
     getWorkflowRuns(EngineWorkflow.DISPATCH, DISPATCH_RUN_COUNT),
   ];
   const lists = await Promise.all(requests);
   return lists
     .flat()
     .toSorted((left, right) => right.run_started_at.localeCompare(left.run_started_at));
-}
-
-function hasLabel(issue: Issue, name: string): boolean {
-  return issue.labels.some((label) => label.name === name);
 }
 
 function isWaitingForReply(issue: Issue, pullRequests: PullRequest[]): boolean {

@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { getRunUrl } from "@/config/dashboard";
 import { TESTS_PATH } from "@/config/paths";
 import { makeIssueFinder } from "@/features/logs/utils/base-issue";
+import { CaptureList } from "@/features/tests/components/capture-list";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker } from "@/features/tests/components/pr-picker";
 import styles from "@/features/tests/components/tests.module.css";
@@ -17,7 +18,6 @@ import type { TestRow } from "@/features/tests/types";
 import { readVerdict, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import { boardOptions } from "@/lib/github/board";
 import { testResultOptions } from "@/lib/github/tests";
-import { CaptureList } from "@/pages/tests/capture-list";
 import type { TestResult } from "@/types/shared";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 

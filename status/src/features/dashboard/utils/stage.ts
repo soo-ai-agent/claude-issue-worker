@@ -1,5 +1,5 @@
 import { getIssueBranch } from "@/config/dashboard";
-import { EngineLabel, EngineWorkflow } from "@/config/engine";
+import { EngineLabel } from "@/config/engine";
 import {
   type IssueCard,
   PersonCause,
@@ -7,7 +7,12 @@ import {
   Stage,
   type StageState,
 } from "@/features/dashboard/types";
-import { findPersonGuide } from "@/features/dashboard/utils/person";
+import {
+  findRunRole,
+  getPullRequestNumbers,
+  isRunOfIssue,
+} from "@/features/dashboard/utils/issue-runs";
+import { findPersonGuide, isWaitingForMerge } from "@/features/dashboard/utils/person";
 import { findPullRequest } from "@/lib/github/branch";
 import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
 import type { Board, IssueDetail } from "@/types/shared";
@@ -25,7 +30,7 @@ export const STAGE_TEXT: Record<Stage, string> = {
   [Stage.PERSON]: "사람 확인",
 };
 
-export const MODULE_TEXT: Record<Stage, string> = {
+export const ROLE_TEXT: Record<Stage, string> = {
   [Stage.QUEUE]: "착수",
   [Stage.WORK]: "일꾼",
   [Stage.TEST]: "테스터",
@@ -72,7 +77,7 @@ export function getIssueStage(
   issue: Issue,
   pullRequest: PullRequest | null,
   runs: WorkflowRun[],
-  hasHumanReply: boolean = false,
+  hasReply: boolean = false,
 ): StageState {
   if (issue.state === "closed") {
     return { progress: Progress.WAITING, stage: Stage.CLOSED };
@@ -82,12 +87,12 @@ export function getIssueStage(
   const run = runs.find(
     (item) => item.status !== "completed" && isRunOfIssue(item, issue.number, prNumbers),
   );
-  if (run !== undefined) {
-    const stage = STAGE_BY_WORKFLOW_FILE[getWorkflowFile(run)];
-    return { progress: Progress.RUNNING, stage, since: run.run_started_at };
+  const role = run === undefined ? null : findRunRole(run);
+  if (run !== undefined && role !== null) {
+    return { progress: Progress.RUNNING, stage: role, since: run.run_started_at };
   }
 
-  const state = getStageByLabels(issue, pullRequest, hasHumanReply);
+  const state = getStageByLabels(issue, pullRequest, hasReply);
   const allLabels = [...getLabelNames(issue.labels), ...getLabelNames(pullRequest?.labels ?? [])];
   if (!allLabels.includes(EngineLabel.LIMIT)) {
     return state;
@@ -112,7 +117,7 @@ const WORKING_MAX_MINUTES = 120;
 function getStageByLabels(
   issue: Issue,
   pullRequest: PullRequest | null,
-  hasHumanReply: boolean,
+  hasReply: boolean,
 ): StageState {
   const prLabels = getLabelNames(pullRequest?.labels ?? []);
   if (prLabels.includes(EngineLabel.HALTED)) {
@@ -135,7 +140,7 @@ function getStageByLabels(
   if (pullRequest !== null) {
     return { progress: Progress.WAITING, stage: Stage.TEST };
   }
-  if (issueLabels.includes(EngineLabel.SENT) && !hasHumanReply) {
+  if (issueLabels.includes(EngineLabel.SENT) && !hasReply) {
     return makePersonState(PersonCause.NOT_STARTED);
   }
   return { progress: Progress.WAITING, stage: Stage.QUEUE };
@@ -151,13 +156,13 @@ export function getLabelNames(labels: Label[]): string[] {
 
 export function getDetailStage(detail: IssueDetail): StageState {
   const openPullRequest = detail.pullRequest?.state === "open" ? detail.pullRequest : null;
-  const hasHumanReply = hasPersonReply(detail.comments);
-  return getIssueStage(detail.issue, openPullRequest, detail.runs, hasHumanReply);
+  const hasReply = hasPersonReply(detail.comments);
+  return getIssueStage(detail.issue, openPullRequest, detail.runs, hasReply);
 }
 
 export function makeStageSentence(state: StageState): string {
   if (state.progress === Progress.RUNNING) {
-    return `${MODULE_TEXT[state.stage]} 실행이 도는 중이에요 (${countMinutesSince(state.since)}분째)`;
+    return `${ROLE_TEXT[state.stage]} 실행이 도는 중이에요 (${countMinutesSince(state.since)}분째)`;
   }
   const guide = findPersonGuide(state);
   if (guide !== null) {
@@ -178,25 +183,20 @@ export function makeStageSentence(state: StageState): string {
 export function makeIssueCards(board: Board): IssueCard[] {
   return board.issues.map((issue) => {
     const pullRequest = findPullRequest(board.pullRequests, getIssueBranch(issue.number));
-    const hasHumanReply = board.repliedIssueNumbers.includes(issue.number);
-    const state = getIssueStage(issue, pullRequest, board.runs, hasHumanReply);
+    const hasReply = board.repliedIssueNumbers.includes(issue.number);
+    const state = getIssueStage(issue, pullRequest, board.runs, hasReply);
     return { issue, pullRequest, state };
   });
 }
 
-export function isWaitingForMerge(state: StageState): boolean {
-  return state.progress === Progress.WAITING && state.stage === Stage.MERGE;
-}
-
-// 「내가 할 일」에 드는 조건(아래 getCardsNeedingPerson)과 같아야 한다
 export function isPersonTurn(state: StageState): boolean {
   return state.progress === Progress.NEEDS_PERSON || isWaitingForMerge(state);
 }
 
-// 라벨만 본 후보다. 화면의 수는 답을 남긴 이슈를 뺀 makePersonTodoItems(person-guides.ts)로 센다
-export function getCardsNeedingPerson(cards: IssueCard[]): IssueCard[] {
-  const stoppedCards = cards.filter((card) => card.state.progress === Progress.NEEDS_PERSON);
-  const mergeCards = cards.filter((card) => isWaitingForMerge(card.state));
+export function getPersonTodoCandidates(cards: IssueCard[]): IssueCard[] {
+  const candidates = cards.filter((card) => isPersonTurn(card.state));
+  const stoppedCards = candidates.filter((card) => !isWaitingForMerge(card.state));
+  const mergeCards = candidates.filter((card) => isWaitingForMerge(card.state));
   return [...stoppedCards, ...mergeCards];
 }
 
@@ -209,66 +209,4 @@ export function getPullRequestsWithoutCard(
     const isWorkerBranch = pullRequest.head.ref.startsWith("claude/issue-");
     return isWorkerBranch && !numbersWithCard.includes(pullRequest.number);
   });
-}
-
-const STAGE_BY_WORKFLOW_FILE: Record<string, Stage> = {
-  [EngineWorkflow.WORK]: Stage.WORK,
-  [EngineWorkflow.TEST]: Stage.TEST,
-  [EngineWorkflow.REVIEW]: Stage.REVIEW,
-};
-
-function getWorkflowFile(run: WorkflowRun): string {
-  return run.path.slice(run.path.lastIndexOf("/") + 1);
-}
-
-export function findRunRole(run: WorkflowRun): Stage | null {
-  return STAGE_BY_WORKFLOW_FILE[getWorkflowFile(run)] ?? null;
-}
-
-// 예: 「claude-work code issue #5」, 「claude-test PR #10」
-const RUN_TARGET = /(issue|pr) #(\d+)\s*$/i;
-
-export function findRunTarget(run: WorkflowRun): string | null {
-  const match = RUN_TARGET.exec(run.display_title);
-  if (match === null) {
-    return null;
-  }
-  const [, kind, number] = match;
-  return kind.toLowerCase() === "issue" ? `이슈 #${number}` : `PR #${number}`;
-}
-
-export function isRunOfIssue(run: WorkflowRun, issueNumber: number, prNumbers: number[]): boolean {
-  const match = RUN_TARGET.exec(run.display_title);
-  if (match === null || findRunRole(run) === null) {
-    return false;
-  }
-  const [, kind, numberText] = match;
-  const number = Number(numberText);
-  if (kind.toLowerCase() === "issue") {
-    return number === issueNumber;
-  }
-  return prNumbers.includes(number);
-}
-
-export function getPullRequestNumbers(pullRequest: PullRequest | null): number[] {
-  return pullRequest === null ? [] : [pullRequest.number];
-}
-
-export function getIssueTestRuns(
-  runs: WorkflowRun[],
-  issueNumber: number,
-  prNumbers: number[],
-): WorkflowRun[] {
-  return runs.filter(
-    (run) => findRunRole(run) === Stage.TEST && isRunOfIssue(run, issueNumber, prNumbers),
-  );
-}
-
-export function findUnfinishedRun(detail: IssueDetail): WorkflowRun | null {
-  const prNumbers = getPullRequestNumbers(detail.pullRequest);
-  const unfinishedRuns = detail.runs.filter(
-    (run) => run.status !== "completed" && isRunOfIssue(run, detail.issue.number, prNumbers),
-  );
-  const activeRun = unfinishedRuns.find((run) => run.status === "in_progress");
-  return activeRun ?? unfinishedRuns[0] ?? null;
 }

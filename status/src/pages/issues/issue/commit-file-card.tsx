@@ -6,8 +6,8 @@ import styles from "@/features/dashboard/components/commit-page.module.css";
 import { readPatchRows } from "@/features/dashboard/utils/code-rows";
 import { hasNoChangedLines } from "@/features/dashboard/utils/commits";
 import { SelectableCode } from "@/pages/issues/issue/selectable-code";
-import type { Commit, CommitFile } from "@/types/github";
-import type { IssueDetail } from "@/types/shared";
+import type { Commit } from "@/types/github";
+import type { ChangedFile, IssueDetail } from "@/types/shared";
 import type { LineRange } from "@/utils/line-range";
 
 const FILE_STATUS_TEXT: Record<string, string> = {
@@ -19,7 +19,7 @@ const FILE_STATUS_TEXT: Record<string, string> = {
 interface CommitFileProps {
   detail: IssueDetail;
   commit: Commit;
-  file: CommitFile;
+  file: ChangedFile;
   range: LineRange | null;
   onRangeChange: (range: LineRange | null) => void;
 }

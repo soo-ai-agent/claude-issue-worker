@@ -6,6 +6,7 @@ import { LIVE_INTERVAL_MS, RELOAD_INTERVAL_MS } from "@/config/refresh-interval"
 import { DraftConversation } from "@/features/dashboard/components/new-issue/draft-conversation";
 import { DraftEditor } from "@/features/dashboard/components/new-issue/draft-editor";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
+import { loadSavedDraft, saveDraft } from "@/features/dashboard/components/new-issue/saved-draft";
 import { BodyMode } from "@/features/dashboard/types";
 import {
   findUnfinishedDraftRun,
@@ -37,15 +38,6 @@ interface SentPrompt {
   lostRunCount: number;
 }
 
-interface SavedDraft {
-  message: string;
-  title: string;
-  body: string;
-  runId: number;
-}
-
-const NO_SAVED_DRAFT: SavedDraft = { message: "", title: "", body: "", runId: 0 };
-
 interface DraftChatProps {
   threadId: string;
   isThreadInUrl: boolean;
@@ -71,28 +63,14 @@ export function DraftChat({
   const newDraftKey = getIssueDraftKey(REPOSITORY, null);
   const sending = useMutation({
     mutationFn: sendMessage,
-    // 남겨 두면 보내는 사이에 연 새 대화에 되살아난다
-    onMutate: () => {
-      if (isStarted) {
-        return "";
-      }
-      const sentText = loadStoredText(newDraftKey);
-      saveStoredText(newDraftKey, "");
-      return sentText;
-    },
-    // 화면을 떠난 뒤에도 불린다. 그 사이 새로 쓴 글이 있으면 덮지 않는다
-    onError: (_error, _variables, sentText) => {
-      if (sentText !== undefined && loadStoredText(newDraftKey) === "") {
-        saveStoredText(newDraftKey, sentText);
-      }
-    },
+    onMutate: takeNewDraftText,
+    onError: restoreNewDraftText,
     onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceRunsOptions().queryKey }),
   });
   // 보내지 못한 대화는 GitHub 에 없어 다시 열 수 없다. 그 글은 새 대화의 글로 남긴다
   const isStarted = isThreadInUrl || sending.isSuccess;
   const draftKey = isStarted ? getIssueDraftKey(REPOSITORY, threadId) : newDraftKey;
-  // 보내기가 끝나야 이 글이 어느 쪽 대화의 글인지 안다
-  const isSendingFirst = !isStarted && sending.isPending;
+  const isDraftKeyUnknown = !isStarted && sending.isPending;
   const [savedDraft] = useState(() => loadSavedDraft(draftKey));
   const [message, setMessage] = useState(
     isAskingRecommend ? addRecommendRequest(savedDraft.message) : savedDraft.message,
@@ -140,12 +118,12 @@ export function DraftChat({
   const ownMessage = message === RECOMMEND_REQUEST ? "" : message;
   const hasOwnText = ownMessage !== "" || hasOwnTitle || hasOwnBody;
   useEffect(() => {
-    if (isSavingStoppedRef.current || isSendingFirst) {
+    if (isSavingStoppedRef.current || isDraftKeyUnknown) {
       return;
     }
     const ownDraft = { message: ownMessage, title, body, runId: draftRunId };
     saveDraft(draftKey, hasOwnText ? ownDraft : null);
-  }, [draftKey, isSendingFirst, hasOwnText, ownMessage, title, body, draftRunId]);
+  }, [draftKey, isDraftKeyUnknown, hasOwnText, ownMessage, title, body, draftRunId]);
 
   const unfinishedRun = isWaiting ? null : findUnfinishedDraftRun(runs, threadId);
   const hasUnfinishedRun = unfinishedRun !== null;
@@ -154,19 +132,39 @@ export function DraftChat({
   const isLoadingThread = isThreadInUrl && threadQuery.isPending;
   const hasMessages = turns.length > 0 || isWaiting || hasUnfinishedRun || lostRuns.length > 0;
 
-  function send(options: PromptOptions) {
-    const prompt = message.trim();
+  // 남겨 두면 보내는 사이에 연 새 대화에 되살아난다
+  function takeNewDraftText(): string {
+    if (isStarted) {
+      return "";
+    }
+    const sentText = loadStoredText(newDraftKey);
+    saveStoredText(newDraftKey, "");
+    return sentText;
+  }
+
+  // 화면을 떠난 뒤에도 불린다. 그 사이 새로 쓴 글이 있으면 덮지 않는다
+  function restoreNewDraftText(_error: Error, _variables: unknown, sentText: string | undefined) {
+    if (sentText !== undefined && loadStoredText(newDraftKey) === "") {
+      saveStoredText(newDraftKey, sentText);
+    }
+  }
+
+  function addContext(prompt: string): string {
     // 뒤 차례에는 엔진이 앞선 대화를 다시 넣어 준다
     const firstTurnIssueList = turns.length === 0 ? issueList : "";
     const promptWithIssues = addIssueList(prompt, firstTurnIssueList);
-    const promptWithDraft = addCurrentDraft(promptWithIssues, { title, body });
+    return addCurrentDraft(promptWithIssues, { title, body });
+  }
+
+  function send(options: PromptOptions) {
+    const prompt = message.trim();
     setSentPrompt({ prompt, turnCount: turns.length, lostRunCount: lostRuns.length });
     setMessage("");
     sending.mutate(
       {
         workspace: { name: ISSUE_DRAFT_WORKSPACE, branch: `claude-draft/${threadId}`, folder: "" },
         threadId,
-        prompt: addPromptOptions(promptWithDraft, options),
+        prompt: addPromptOptions(addContext(prompt), options),
         mode: "issue-draft",
       },
       {
@@ -237,29 +235,4 @@ function addRecommendRequest(message: string): string {
     return message;
   }
   return `${RECOMMEND_REQUEST}\n${ownText}`;
-}
-
-function loadSavedDraft(key: string): SavedDraft {
-  let saved: unknown;
-  try {
-    saved = JSON.parse(loadStoredText(key) || "null");
-  } catch {
-    return NO_SAVED_DRAFT;
-  }
-  return isSavedDraft(saved) ? saved : NO_SAVED_DRAFT;
-}
-
-function isSavedDraft(value: unknown): value is SavedDraft {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const hasMessage = "message" in value && typeof value.message === "string";
-  const hasTitle = "title" in value && typeof value.title === "string";
-  const hasBody = "body" in value && typeof value.body === "string";
-  const hasRunId = "runId" in value && typeof value.runId === "number";
-  return hasMessage && hasTitle && hasBody && hasRunId;
-}
-
-function saveDraft(key: string, draft: SavedDraft | null) {
-  saveStoredText(key, draft === null ? "" : JSON.stringify(draft));
 }

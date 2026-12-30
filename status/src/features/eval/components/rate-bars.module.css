@@ -14,14 +14,14 @@
   gap: var(--space-1);
 }
 
-.keyNow {
+.keyCandidate {
   width: 12px;
   height: 8px;
   border-radius: 2px;
   background: var(--candidate);
 }
 
-.keyBefore {
+.keyBaseline {
   width: 2px;
   height: 14px;
   background: var(--ink-3);
@@ -60,7 +60,7 @@
   white-space: nowrap;
 }
 
-.name[data-kind="gate"] {
+.name[data-kind="grader"] {
   color: var(--data);
   font-family: var(--font-mono);
   font-size: 12px;

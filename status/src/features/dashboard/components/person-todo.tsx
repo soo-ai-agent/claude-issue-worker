@@ -5,12 +5,9 @@ import { MarkdownView } from "@/components/ui/markdown";
 import { getIssuePath } from "@/config/paths";
 import { CommentCard } from "@/features/dashboard/components/comment-card";
 import styles from "@/features/dashboard/components/person-todo.module.css";
-import {
-  PERSON_ACTION_TEXT,
-  PersonAction,
-  type PersonGuide,
-} from "@/features/dashboard/utils/person";
-import { makePersonLinks } from "@/features/dashboard/utils/person-links";
+import { PERSON_ACTION_TEXT } from "@/features/dashboard/utils/person";
+import { PersonAction, type PersonGuide } from "@/features/dashboard/utils/person-guide-text";
+import { makeIssuePersonLinks, makePersonLinks } from "@/features/dashboard/utils/person-links";
 import type { PersonReason } from "@/features/dashboard/utils/person-why";
 import { RunChecks } from "@/features/editor/components/run-checks";
 import type { Comment } from "@/types/github";
@@ -20,8 +17,8 @@ interface PersonTodoProps {
   issueNumber: number;
   head: ReactNode;
   reason: PersonReason | null;
-  // 이슈 화면은 까닭을 적은 코멘트를 주고(못 찾았으면 null), 목록 화면은 주지 않는다
-  reasonComment?: Comment | null;
+  reasonComment: Comment | null;
+  isOnOverview: boolean;
   openPullRequestNumber: number | null;
 }
 
@@ -31,9 +28,12 @@ export function PersonTodo({
   head,
   reason,
   reasonComment,
+  isOnOverview,
   openPullRequestNumber,
 }: PersonTodoProps) {
-  const links = makePersonLinks(guide.actions, issueNumber, reasonComment);
+  const links = isOnOverview
+    ? makeIssuePersonLinks(guide.actions, issueNumber, reasonComment)
+    : makePersonLinks(guide.actions, issueNumber);
   const canRerunChecks =
     openPullRequestNumber !== null && guide.actions.includes(PersonAction.RERUN);
   return (
@@ -46,14 +46,10 @@ export function PersonTodo({
       {reason !== null && (
         <div className={styles.row}>
           <span className={styles.label}>왜</span>
-          <Reason
-            reason={reason}
-            issueNumber={issueNumber}
-            isOnOverview={reasonComment !== undefined}
-          />
+          <Reason reason={reason} issueNumber={issueNumber} isOnOverview={isOnOverview} />
         </div>
       )}
-      {reason === null && reasonComment && (
+      {reason === null && reasonComment !== null && (
         <div className={styles.row}>
           <span className={styles.label}>왜</span>
           <CommentCard comment={reasonComment} />

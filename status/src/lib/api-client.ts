@@ -1,4 +1,4 @@
-import { ApiError } from "@/lib/api-error";
+import { ApiError, NO_RESPONSE_STATUS } from "@/lib/api-error";
 import { REPOSITORY } from "@/config/dashboard";
 import { loadToken } from "@/lib/token";
 
@@ -70,8 +70,7 @@ async function send(method: string, path: string, options: SendOptions): Promise
       body: options.body,
     });
   } catch {
-    // 네트워크가 끊기면 응답이 없어 상태를 0 으로 적는다
-    throw new ApiError(0, method, path);
+    throw new ApiError(NO_RESPONSE_STATUS, method, path);
   }
   if (!response.ok) {
     const reason = await readReason(response);

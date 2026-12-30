@@ -1,4 +1,5 @@
 import {
+  type FileIndex,
   ImpactCoverage,
   type ImpactHop,
   type ImportGraph,
@@ -15,11 +16,11 @@ const DOCUMENT_FILE = /\.(md|txt)$/i;
 const CONFIG_FILE = /(^|\/)(tsconfig[^/]*\.json|jsconfig\.json|package\.json)$/;
 
 export function makeSpread(graph: ImportGraph, paths: string[]): Spread {
-  const indexByPath = new Map<string, number>();
+  const indexByPath = new Map<string, FileIndex>();
   graph.files.forEach((path, index) => indexByPath.set(path, index));
 
   const startPaths: string[] = [];
-  const startIndexes: number[] = [];
+  const startIndexes: FileIndex[] = [];
   const unknownPaths: string[] = [];
   for (const path of new Set(paths)) {
     const index = indexByPath.get(path);
@@ -51,7 +52,7 @@ export function makeSpread(graph: ImportGraph, paths: string[]): Spread {
   };
 }
 
-function findFilesByHop(graph: ImportGraph, startIndexes: number[]): SpreadFile[][] {
+function findFilesByHop(graph: ImportGraph, startIndexes: FileIndex[]): SpreadFile[][] {
   const filesByHop: SpreadFile[][] = [];
   const seen = new Set(startIndexes);
   let viaByIndex = findImporters(graph, startIndexes, seen);
@@ -75,8 +76,8 @@ function findFilesByHop(graph: ImportGraph, startIndexes: number[]): SpreadFile[
   return filesByHop;
 }
 
-function findImporters(graph: ImportGraph, indexes: number[], seen: Set<number>) {
-  const viaByIndex = new Map<number, number>();
+function findImporters(graph: ImportGraph, indexes: FileIndex[], seen: Set<FileIndex>) {
+  const viaByIndex = new Map<FileIndex, FileIndex>();
   for (const index of indexes) {
     for (const importer of graph.importers[index]) {
       if (!seen.has(importer) && !viaByIndex.has(importer)) {

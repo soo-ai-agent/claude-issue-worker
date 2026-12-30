@@ -2,7 +2,6 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { api } from "@/lib/api-client";
-import type { Merge } from "@/features/dashboard/types";
 import type { CheckRun } from "@/types/github";
 
 interface CheckRunList {
@@ -27,9 +26,10 @@ export function checksOptions(sha: string) {
 // GitHub 은 검사 결과를 새 방식(check-runs)과 옛 방식(status) 두 곳에 나눠 둔다
 async function getChecks(sha: string): Promise<CheckRun[]> {
   const commitPath = `/commits/${encodeURIComponent(sha)}`;
-  const listRequest = api.get<CheckRunList>(`${commitPath}/check-runs?per_page=100`);
-  const combined = await api.get<{ statuses: CommitStatus[] }>(`${commitPath}/status?per_page=100`);
-  const list = await listRequest;
+  const [list, combined] = await Promise.all([
+    api.get<CheckRunList>(`${commitPath}/check-runs?per_page=100`),
+    api.get<{ statuses: CommitStatus[] }>(`${commitPath}/status?per_page=100`),
+  ]);
   return [...list.check_runs, ...combined.statuses.map(makeCheckFromStatus)];
 }
 
@@ -48,6 +48,13 @@ function findConclusion(state: string): string | null {
     return null;
   }
   return state === "success" ? "success" : "failure";
+}
+
+interface Merge {
+  number: number;
+  // 그사이 새 커밋이 들어오면 GitHub 이 이 값을 보고 409 로 병합을 막는다.
+  sha: string;
+  method: string;
 }
 
 export function mergePullRequest(merge: Merge) {

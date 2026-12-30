@@ -24,18 +24,19 @@ interface OntologyGraphProps {
 
 export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGraphProps) {
   const navigate = useNavigate();
-  const [termsOnly, setTermsOnly] = useState(false);
+  const [isTermsOnly, setIsTermsOnly] = useState(false);
   const projectTermIds = useMemo(
     () => new Set(recommendation.projectTerms.map((match) => match.termId)),
     [recommendation],
   );
   const drawing = useMemo(() => {
     const recommended = recommendation.skills;
-    const graph = buildOntologyGraph(vocabulary, skills, projectTermIds, recommended, termsOnly);
+    const graph = buildOntologyGraph(vocabulary, skills, projectTermIds, recommended, isTermsOnly);
     return makeOntologyDrawing(graph, makeOntologyLayout(graph));
-  }, [vocabulary, skills, projectTermIds, recommendation, termsOnly]);
+  }, [vocabulary, skills, projectTermIds, recommendation, isTermsOnly]);
 
-  const nodeCount = termsOnly ? vocabulary.terms.length : vocabulary.terms.length + skills.length;
+  const skillCount = isTermsOnly ? 0 : skills.length;
+  const nodeCount = vocabulary.terms.length + skillCount;
   const summary =
     `분류 그래프 — 용어 ${vocabulary.terms.length}개 중 이 저장소에 맞는 용어 ${projectTermIds.size}개, ` +
     `스킬 ${skills.length}개 중 추천 스킬 ${recommendation.skills.length}개`;
@@ -49,7 +50,7 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
       {nodeCount > MAX_NODES ? (
         <p className={styles.tooLarge}>
           점이 <span className="data">{nodeCount}개</span>로 많아 그래프를 그리지 않아요.
-          {termsOnly ? " 아래 표로 보세요." : " 용어만 보기를 켜거나 아래 표로 보세요."}
+          {isTermsOnly ? " 아래 표로 보세요." : " 용어만 보기를 켜거나 아래 표로 보세요."}
         </p>
       ) : (
         <OntologyPicture drawing={drawing} summary={summary} onOpenSkill={openSkill} />
@@ -60,8 +61,8 @@ export function OntologyGraph({ vocabulary, skills, recommendation }: OntologyGr
           <label className={styles.toggle}>
             <input
               type="checkbox"
-              checked={termsOnly}
-              onChange={(event) => setTermsOnly(event.target.checked)}
+              checked={isTermsOnly}
+              onChange={(event) => setIsTermsOnly(event.target.checked)}
             />
             용어만 보기
           </label>

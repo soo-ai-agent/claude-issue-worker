@@ -43,8 +43,7 @@ export function ChatComposer({
     onSuccess: () => saveStoredText(promptKey, ""),
     onSettled: () => queryClient.invalidateQueries({ queryKey: workspaceRunsOptions().queryKey }),
   });
-  // 워크플로 파일이 없는 저장소에 보내면 GitHub 은 404 로 답한다
-  const isWorkflowMissing = isNotFound(send.error);
+  const isWorkflowFileMissing = isNotFound(send.error);
 
   function changePrompt(text: string) {
     setPrompt(text);
@@ -76,8 +75,8 @@ export function ChatComposer({
         onClear={onStartThread}
         actions={busyRun !== null && <StopRunButton run={busyRun} />}
       />
-      {isWorkflowMissing && <EngineMissingNotice />}
-      {send.error !== null && !isWorkflowMissing && <QueryErrorNotice error={send.error} />}
+      {isWorkflowFileMissing && <EngineMissingNotice />}
+      {send.error !== null && !isWorkflowFileMissing && <QueryErrorNotice error={send.error} />}
     </div>
   );
 }

@@ -28,8 +28,7 @@ export interface LogSection {
 export interface LogSummary {
   doneText: string;
   handoff: string;
-  // handoff 가 로그의 마지막 줄을 그대로 옮긴 글이면 true
-  fromLog: boolean;
+  isLastLogLine: boolean;
   facts: LogFact[];
 }
 

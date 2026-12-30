@@ -21,9 +21,6 @@ import {
 } from "@/features/editor/utils/selection";
 import type { LineRange } from "@/utils/line-range";
 
-// CodeMirror 가 Esc 뒤에 Tab 을 잡지 않는 시간과 같아야 한다
-const LEAVE_MS = 2000;
-
 const READ_ONLY_SLOT = new Compartment();
 const LINE_MARKS_SLOT = new Compartment();
 const LANGUAGE_SLOT = new Compartment();
@@ -63,6 +60,7 @@ export function useCodeEditor({
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
   const [isColored, setIsColored] = useState(false);
   const language = findLanguage(path);
+  const tabLeave = useTabLeave(readOnly);
 
   // 편집기는 처음 한 번만 만들어서, 그 안의 함수가 가장 최근 값을 보려면 ref 로 읽어야 한다
   const onChangeRef = useRef(onChange);
@@ -82,11 +80,14 @@ export function useCodeEditor({
     }
   }
 
-  function handleUpdate(update: ViewUpdate) {
+  function sendUserEdit(update: ViewUpdate) {
     if (hasUserEdit(update)) {
       lastSentTextRef.current = update.state.doc.toString();
       onChangeRef.current(lastSentTextRef.current);
     }
+  }
+
+  function saveSelection(update: ViewUpdate) {
     if (update.docChanged || update.selectionSet) {
       const { from, to } = update.state.selection.main;
       const newRange = getSelectedRange(update.state.doc, from, to);
@@ -96,12 +97,9 @@ export function useCodeEditor({
     }
   }
 
-  useEffect(() => {
-    if (frameRef.current === null) {
-      return;
-    }
-    const view = new EditorView({
-      parent: frameRef.current,
+  function makeEditorView(parent: HTMLElement): EditorView {
+    return new EditorView({
+      parent,
       state: EditorState.create({
         doc: valueRef.current,
         extensions: [
@@ -111,7 +109,8 @@ export function useCodeEditor({
             "aria-label": label,
             "aria-describedby": `${hintId} ${keysId}`,
           }),
-          EditorView.updateListener.of(handleUpdate),
+          EditorView.updateListener.of(sendUserEdit),
+          EditorView.updateListener.of(saveSelection),
           // 조합이 끝난 바로 뒤에는 CodeMirror 가 글을 정리하고 있어 조금 기다린다
           EditorView.domEventHandlers({
             compositionend: () => {
@@ -124,28 +123,32 @@ export function useCodeEditor({
         ],
       }),
     });
+  }
+
+  async function loadColors(view: EditorView) {
+    if (language === null) {
+      return;
+    }
+    try {
+      const support = await loadLanguage(language);
+      if (viewRef.current === view) {
+        view.dispatch({ effects: LANGUAGE_SLOT.reconfigure(support) });
+        setIsColored(true);
+      }
+    } catch {
+      // 색칠 도구를 받지 못해도 글은 고칠 수 있다
+    }
+  }
+
+  useEffect(() => {
+    if (frameRef.current === null) {
+      return;
+    }
+    const view = makeEditorView(frameRef.current);
     viewRef.current = view;
     lastSentTextRef.current = valueRef.current;
-
-    let isRemoved = false;
-    async function colorText() {
-      if (language === null) {
-        return;
-      }
-      try {
-        const support = await loadLanguage(language);
-        if (!isRemoved) {
-          view.dispatch({ effects: LANGUAGE_SLOT.reconfigure(support) });
-          setIsColored(true);
-        }
-      } catch {
-        // 색칠 도구를 받지 못해도 글은 고칠 수 있다
-      }
-    }
-    void colorText();
-
+    void loadColors(view);
     return () => {
-      isRemoved = true;
       view.destroy();
       viewRef.current = null;
     };
@@ -192,6 +195,22 @@ export function useCodeEditor({
     setSelectedRange({ start: pickedStart, end: pickedEnd });
   }, [jumpKey, pickedStart, pickedEnd]);
 
+  return {
+    frameRef,
+    askRef,
+    hintId,
+    keysId,
+    selectedRange,
+    cursor,
+    languageLabel: language !== null && isColored ? LANGUAGE_LABEL[language] : "일반 글",
+    ...tabLeave,
+  };
+}
+
+// CodeMirror 가 Esc 뒤에 Tab 을 잡지 않는 시간과 같아야 한다
+const LEAVE_MS = 2000;
+
+function useTabLeave(readOnly: boolean) {
   const [isLeaving, setIsLeaving] = useState(false);
   useEffect(() => {
     if (!isLeaving) {
@@ -211,16 +230,5 @@ export function useCodeEditor({
     }
   }
 
-  return {
-    frameRef,
-    askRef,
-    hintId,
-    keysId,
-    selectedRange,
-    cursor,
-    languageLabel: language !== null && isColored ? LANGUAGE_LABEL[language] : "일반 글",
-    isLeaving,
-    checkLeaveKey,
-    stopLeaving: () => setIsLeaving(false),
-  };
+  return { isLeaving, checkLeaveKey, stopLeaving: () => setIsLeaving(false) };
 }

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
+import { ASK_PARAM, ASK_RECOMMEND } from "@/config/paths";
 import { DraftChat } from "@/features/dashboard/components/new-issue/draft-chat";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { makeDraftThreadId, readDraftThreadId } from "@/features/dashboard/utils/draft-run";
@@ -16,7 +17,7 @@ export function NewIssueRoute() {
   const urlThreadId = readDraftThreadId(searchParams.get("thread"));
   const threadId = urlThreadId ?? newThreadId;
   // 주소로는 글을 받지 않고 정해 둔 이름만 받는다
-  const isAskingRecommend = searchParams.get("ask") === "recommend";
+  const isAskingRecommend = searchParams.get(ASK_PARAM) === ASK_RECOMMEND;
   const boardQuery = useQuery(boardOptions());
   const personGuides = usePersonGuides();
   let issueList = "";

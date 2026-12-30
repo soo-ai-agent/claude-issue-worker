@@ -48,12 +48,14 @@ function makeStartNode(id: string, spread: number): MovingNode {
   return { id, x: Math.cos(angle) * distance, y: Math.sin(angle) * distance, forceX: 0, forceY: 0 };
 }
 
-// FNV-1a 해시. 두 숫자는 그 방식이 정한 값이다
+const FNV_OFFSET_BASIS = 2166136261;
+const FNV_PRIME = 16777619;
+
 function getTextHash(text: string): number {
-  let hash = 2166136261;
+  let hash = FNV_OFFSET_BASIS;
   for (let index = 0; index < text.length; index += 1) {
     hash ^= text.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
+    hash = Math.imul(hash, FNV_PRIME);
   }
   return hash >>> 0;
 }

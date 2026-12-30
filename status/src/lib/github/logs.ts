@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS, STALE_MS } from "@/config/refresh-interval";
 import { getOrNull } from "@/lib/api-error";
-import { getWorkflowRuns } from "@/lib/github/board";
+import { getWorkflowRuns } from "@/lib/github/run";
 import { api } from "@/lib/api-client";
 import { getRawText } from "@/lib/github/contents";
 import { EngineWorkflow } from "@/config/engine";
@@ -43,8 +43,10 @@ function getLogText(path: string): Promise<string> {
 }
 
 async function getLogRuns(): Promise<WorkflowRun[]> {
-  const files = Object.values(EngineWorkflow);
-  const lists = await Promise.all(files.map((file) => getWorkflowRuns(file, LOG_RUN_COUNT)));
+  const requests = Object.values(EngineWorkflow).map((workflow) =>
+    getWorkflowRuns(workflow, LOG_RUN_COUNT),
+  );
+  const lists = await Promise.all(requests);
   return lists.flat();
 }
 

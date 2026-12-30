@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import { EngineWorkflow } from "@/config/engine";
 import { RELOAD_INTERVAL_MS, RUNNING_INTERVAL_MS, STALE_MS } from "@/config/refresh-interval";
 import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
@@ -11,19 +12,13 @@ import {
   getTextFile,
 } from "@/lib/github/contents";
 import { getComments } from "@/lib/github/issue";
+import { findWorkflowRuns, startWorkflow } from "@/lib/github/run";
 import { isTestComment } from "@/utils/comment-kind";
 import { findManifestPath } from "@/utils/manifest-path";
 import { readBase64Text } from "@/utils/base64";
 import type { CodeTree, RepoSurvey, TestResult } from "@/types/shared";
-import type {
-  Comment,
-  FileContent,
-  Repository,
-  WorkflowRun,
-  WorkflowRunList,
-} from "@/types/github";
+import type { Comment, FileContent } from "@/types/github";
 
-const TEST_WORKFLOW_PATH = "/actions/workflows/claude-test.yml";
 const RESULT_BRANCH = "claude-tests";
 const RESULT_FOLDER = "tests";
 // 예: pr-28
@@ -61,14 +56,6 @@ export async function getRepoSurvey(): Promise<RepoSurvey | null> {
   }
   const manifest = await getTextFile(manifestPath, null);
   return { paths, manifest: manifest === null ? null : manifest.text };
-}
-
-async function getTestRuns(): Promise<WorkflowRun[] | null> {
-  const list = await getOrNull(
-    api.get<WorkflowRunList>(`${TEST_WORKFLOW_PATH}/runs?per_page=${RUN_COUNT}`),
-    [404],
-  );
-  return list === null ? null : list.workflow_runs;
 }
 
 async function getTestComments(prs: number[]): Promise<Map<number, Comment[]>> {
@@ -161,18 +148,14 @@ export function getCapture(pr: number, name: string): Promise<Blob> {
   );
 }
 
-export async function startTest(pr: number) {
-  const repository = await api.get<Repository>("");
-  await api.postOnly(`${TEST_WORKFLOW_PATH}/dispatches`, {
-    ref: repository.default_branch,
-    inputs: { pr_number: String(pr) },
-  });
+export function startTest(pr: number) {
+  return startWorkflow(EngineWorkflow.TEST, { pr_number: String(pr) });
 }
 
 export function testRunsOptions() {
   return queryOptions({
     queryKey: testQueryKeys.runs,
-    queryFn: getTestRuns,
+    queryFn: () => findWorkflowRuns(EngineWorkflow.TEST, RUN_COUNT),
     refetchInterval: (query) => {
       const runs = query.state.data ?? [];
       const isRunning = runs.some((run) => run.status !== "completed");

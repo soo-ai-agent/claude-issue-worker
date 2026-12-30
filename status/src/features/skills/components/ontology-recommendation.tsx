@@ -150,9 +150,6 @@ function MatchReasonText({ match, terms }: { match: TermMatch; terms: Term[] }) 
       </>
     );
   }
-  if (match.viaTermId === null) {
-    return "상위 용어예요";
-  }
   return (
     <>
       <span className="data">{getLabel(terms, match.viaTermId)}</span> 의 상위 용어

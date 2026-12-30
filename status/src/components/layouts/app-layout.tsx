@@ -1,9 +1,9 @@
-import { type MouseEvent, type RefObject, useEffect, useRef } from "react";
-import { matchPath, NavLink, Outlet, useLocation, useMatch } from "react-router-dom";
+import { type MouseEvent, useEffect, useRef } from "react";
+import { matchPath, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Icon, IconName } from "@/components/ui/icon";
-import { findIssueNumber, REPOSITORY } from "@/config/dashboard";
+import { parseIssueNumber, REPOSITORY } from "@/config/dashboard";
 import {
   AUTOMATION_PATH,
   BRAIN_PATH,
@@ -24,6 +24,7 @@ import { ThemeMode } from "@/lib/theme";
 import { useMenuFold } from "@/stores/menu-fold";
 import { useTheme } from "@/stores/theme";
 import styles from "./app-layout.module.css";
+import { scrollToCurrentLink } from "./scroll-to-current-link";
 
 // index.html 의 <title> 과 같은 글이어야 한다
 const PRODUCT_NAME = "Claude 대시보드";
@@ -86,6 +87,8 @@ export function AppLayout({ todoCount }: AppLayoutProps) {
   const menuRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLElement>(null);
 
+  useEffect(() => scrollToCurrentLink(menuRef.current), [pathname]);
+
   // 주소가 # 뒤에 있어서 #main 으로 옮기면 화면 주소가 바뀐다
   function focusMain(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
@@ -127,7 +130,6 @@ export function AppLayout({ todoCount }: AppLayoutProps) {
                     icon={item.icon}
                     isEnd={isHome}
                     todoCount={isHome ? todoCount : 0}
-                    menuRef={menuRef}
                   />
                 );
               })}
@@ -162,34 +164,12 @@ interface MenuLinkProps {
   icon: IconName;
   isEnd?: boolean;
   todoCount?: number;
-  menuRef?: RefObject<HTMLElement | null>;
 }
 
-function MenuLink({ to, label, icon, isEnd = false, todoCount = 0, menuRef }: MenuLinkProps) {
+function MenuLink({ to, label, icon, isEnd = false, todoCount = 0 }: MenuLinkProps) {
   const { isFolded } = useMenuFold();
-  const linkRef = useRef<HTMLAnchorElement>(null);
-  const { pathname } = useLocation();
-  const isCurrent = useMatch({ path: to, end: isEnd }) !== null;
-
-  useEffect(() => {
-    const menu = menuRef?.current;
-    const link = linkRef.current;
-    if (!isCurrent || !menu || !link) {
-      return;
-    }
-    const menuBox = menu.getBoundingClientRect();
-    const linkBox = link.getBoundingClientRect();
-    menu.scrollLeft += linkBox.left - menuBox.left - (menuBox.width - linkBox.width) / 2;
-  }, [isCurrent, pathname, menuRef]);
-
   return (
-    <NavLink
-      ref={linkRef}
-      className={styles.menuLink}
-      to={to}
-      end={isEnd}
-      title={isFolded ? label : undefined}
-    >
+    <NavLink className={styles.menuLink} to={to} end={isEnd} title={isFolded ? label : undefined}>
       <Icon name={icon} />
       <span className={styles.menuText}>{label}</span>
       {todoCount > 0 && (
@@ -260,9 +240,5 @@ function findMenuItem(pathname: string): MenuItem | undefined {
 
 function findIssueNumberInPath(pathname: string): number | null {
   const match = matchPath(`${ISSUES_PATH}/:issueNumber/*`, pathname);
-  if (match === null) {
-    return null;
-  }
-  // 이슈 번호로 볼 수 있는지는 라우터(app/router.tsx)와 같은 함수로 확인한다
-  return findIssueNumber(`claude/issue-${match.params.issueNumber}`);
+  return parseIssueNumber(match?.params.issueNumber);
 }

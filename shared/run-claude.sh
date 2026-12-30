@@ -3,11 +3,11 @@ run_claude_cli() {
   local prompt="$1"
   shift
   # shellcheck disable=SC2046
-  claude -p "$prompt" $(claude_options) "$@" --output-format stream-json --verbose \
+  claude -p "$prompt" $(make_claude_options) "$@" --output-format stream-json --verbose \
     | show_claude_activity
 }
 
-claude_options() {
+make_claude_options() {
   local options="" extra_folder mcp_config="${MCP_CONFIG:-.mcp.json}"
   local model="${REQUEST_MODEL:-$AGENT_MODEL}"
   for extra_folder in $CLAUDE_ADD_DIRS; do
@@ -34,9 +34,12 @@ claude_options() {
   echo "$options"
 }
 
+COMMIT_TOOLS="Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*)"
+INSTALL_AND_BUILD_TOOLS="Bash(python3 -m venv:*),Bash(.venv/bin/pip:*),Bash(.venv/bin/python:*)"
+INSTALL_AND_BUILD_TOOLS="$INSTALL_AND_BUILD_TOOLS,Bash(npm ci:*),Bash(npm install:*),Bash(npm run build:*),Bash(npx tsc:*)"
 READ_ONLY_BLOCKED_TOOLS="Agent,Bash,Edit,Write,MultiEdit,NotebookEdit"
 
-blocked_tools() {
+list_blocked_tools() {
   if [ "$CLAUDE_SUBAGENTS" = "on" ]; then
     echo "NotebookEdit"
   else
@@ -44,14 +47,14 @@ blocked_tools() {
   fi
 }
 
-test_command_tools() {
+list_test_command_tools() {
   if [ -z "$CLAUDE_TEST_COMMAND" ]; then
     return 0
   fi
   node "$SHARED_DIR/print-test-command-tools.js" "$CLAUDE_TEST_COMMAND"
 }
 
-mcp_allowed_tools() {
+list_mcp_tools() {
   local mcp_config="${MCP_CONFIG:-.mcp.json}"
   if [ ! -f "$mcp_config" ]; then
     return 0
@@ -59,7 +62,7 @@ mcp_allowed_tools() {
   node "$SHARED_DIR/print-mcp-tools.js" "$mcp_config"
 }
 
-role_file_is_missing() {
+is_role_file_missing() {
   if [ -z "$AGENT_ROLE" ]; then
     return 1
   fi
@@ -70,7 +73,7 @@ role_file_is_missing() {
 }
 
 stop_if_role_file_is_missing() {
-  if role_file_is_missing; then
+  if is_role_file_missing; then
     stop_with_message "역할 파일 없음: .claude/agents/${AGENT_ROLE}.md"
   fi
 }
@@ -83,7 +86,7 @@ stop_if_usage_limit() {
   if [ -z "$reset_epoch" ]; then
     return 0
   fi
-  reset_text=$(TZ="${CLAUDE_TIME_ZONE:-Asia/Seoul}" date -d "@${reset_epoch}" '+%m/%d %H:%M')
+  reset_text=$(make_reset_text "$reset_epoch")
   echo "사용량 한도 — ${reset_text} 뒤 다시 돌아요" >&2
   write_summary "⏸ 사용량 한도 — ${reset_text} 뒤 다시 돌아요"
   if [ -z "$issue_or_pr_number" ] || [ -z "$GITHUB_RUN_ID" ]; then
@@ -93,6 +96,11 @@ stop_if_usage_limit() {
   printf '⏸ 사용량 한도에 걸려 멈췄어요. %s 뒤 이 실행을 다시 돌려요.\n<!-- claude-resume at=%s run=%s -->\n' \
     "$reset_text" "$reset_epoch" "$GITHUB_RUN_ID" > /tmp/limit-comment.md
   write_comment "$issue_or_pr_number" /tmp/limit-comment.md
-  github_api POST "issues/${issue_or_pr_number}/labels" --data "{\"labels\":[\"${LIMIT_LABEL}\"]}" >/dev/null
+  call_github_api POST "issues/${issue_or_pr_number}/labels" --data "{\"labels\":[\"${LIMIT_LABEL}\"]}" >/dev/null
   exit 0
+}
+
+make_reset_text() {
+  local reset_epoch="$1"
+  TZ="${CLAUDE_TIME_ZONE:-Asia/Seoul}" date -d "@${reset_epoch}" '+%m/%d %H:%M'
 }

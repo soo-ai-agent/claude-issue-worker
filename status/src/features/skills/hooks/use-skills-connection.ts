@@ -42,17 +42,7 @@ export function useReadSkillsConnection(values: Record<string, string>): SkillsC
     pinnedRef,
     readRef,
     groups: splitNames(values.CLAUDE_SKILLS_GROUPS),
-    repository: makeLoaded(
-      repositoryQuery.isPending,
-      repositoryQuery.isLoadingError,
-      repositoryQuery.error,
-      repositoryQuery.data,
-    ),
-    shared: makeLoaded(
-      sharedQuery.isPending,
-      sharedQuery.isLoadingError,
-      sharedQuery.error,
-      sharedQuery.data,
-    ),
+    repository: makeLoaded(repositoryQuery),
+    shared: makeLoaded(sharedQuery),
   };
 }

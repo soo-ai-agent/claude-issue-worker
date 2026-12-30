@@ -15,7 +15,7 @@ interface FileImpactProps {
   isBorrowed?: boolean;
   codeRef: string;
   paths: string[];
-  isDirty: boolean;
+  hasDraft: boolean;
   knownPaths: Set<string>;
   getHref: (path: string) => string;
   emptyAction?: ReactNode;
@@ -41,7 +41,7 @@ export function FileImpact({
   isBorrowed = false,
   codeRef,
   paths,
-  isDirty,
+  hasDraft,
   knownPaths,
   getHref,
   emptyAction,
@@ -53,19 +53,7 @@ export function FileImpact({
     staleTime: STALE_MS.importGraph,
   });
   if (pr === null) {
-    return (
-      <div className={styles.body}>
-        <EmptyState
-          compact
-          title="아직 영향 범위 표가 없어요."
-          description={
-            isBorrowed
-              ? "테스터가 PR 을 테스트할 때 만들어요."
-              : "테스터가 PR 을 테스트할 때 만들어요. 이 이슈에는 아직 PR 이 없어요."
-          }
-        />
-      </div>
-    );
+    return <NoGraph pr={pr} isBorrowed={isBorrowed} action={emptyAction} />;
   }
   if (graphQuery.isPending) {
     return (
@@ -83,25 +71,7 @@ export function FileImpact({
   }
   const graph = graphQuery.data;
   if (graph === null) {
-    return (
-      <div className={styles.body}>
-        <EmptyState
-          compact
-          title="아직 영향 범위 표가 없어요."
-          description={
-            isBorrowed ? (
-              <>
-                PR <span className="data">#{pr}</span> 에 표가 없어요. 테스터가 PR 을 테스트할 때
-                만들고, JS/TS 코드가 없으면 생기지 않아요.
-              </>
-            ) : (
-              "테스터가 이 PR 을 테스트할 때 만들어요. JS/TS 코드가 없으면 생기지 않아요."
-            )
-          }
-          action={emptyAction}
-        />
-      </div>
-    );
+    return <NoGraph pr={pr} isBorrowed={isBorrowed} action={emptyAction} />;
   }
   if (graph.tooLarge) {
     return (
@@ -125,7 +95,7 @@ export function FileImpact({
       borrowedPr={isBorrowed ? pr : null}
       codeRef={codeRef}
       paths={paths}
-      isDirty={isDirty}
+      hasDraft={hasDraft}
       knownPaths={knownPaths}
       getHref={getHref}
     />
@@ -135,4 +105,41 @@ export function FileImpact({
 async function getImportGraph(pr: number) {
   const text = await getTestGraph(pr);
   return text === null ? null : parseImportGraph(text);
+}
+
+interface NoGraphProps {
+  pr: number | null;
+  isBorrowed: boolean;
+  action: ReactNode;
+}
+
+function NoGraph({ pr, isBorrowed, action }: NoGraphProps) {
+  return (
+    <div className={styles.body}>
+      <EmptyState
+        compact
+        title="아직 영향 범위 표가 없어요."
+        description={getNoGraphReason(pr, isBorrowed)}
+        action={action}
+      />
+    </div>
+  );
+}
+
+function getNoGraphReason(pr: number | null, isBorrowed: boolean): ReactNode {
+  if (pr === null && isBorrowed) {
+    return "테스터가 PR 을 테스트할 때 만들어요.";
+  }
+  if (pr === null) {
+    return "테스터가 PR 을 테스트할 때 만들어요. 이 이슈에는 아직 PR 이 없어요.";
+  }
+  if (isBorrowed) {
+    return (
+      <>
+        PR <span className="data">#{pr}</span> 에 표가 없어요. 테스터가 PR 을 테스트할 때 만들고,
+        JS/TS 코드가 없으면 생기지 않아요.
+      </>
+    );
+  }
+  return "테스터가 이 PR 을 테스트할 때 만들어요. JS/TS 코드가 없으면 생기지 않아요.";
 }

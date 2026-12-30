@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
+import { TimeText } from "@/components/ui/time-text";
 import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/commit-page.module.css";
 import {
@@ -16,10 +17,9 @@ import {
 } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
 import { CommitCounts, CommitFileCard } from "@/pages/issues/issue/commit-file-card";
-import type { Commit, CommitFile } from "@/types/github";
-import type { IssueDetail } from "@/types/shared";
+import type { Commit } from "@/types/github";
+import type { ChangedFile, IssueDetail } from "@/types/shared";
 import type { LineRange } from "@/utils/line-range";
-import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 // GitHub 은 커밋 하나의 파일을 300개까지만 돌려준다
 const GITHUB_FILES_MAX = 300;
@@ -96,7 +96,7 @@ export function CommitPage({ detail, commit }: { detail: IssueDetail; commit: Co
 interface CommitHeaderProps {
   commit: Commit;
   order: number;
-  files: CommitFile[] | undefined;
+  files: ChangedFile[] | undefined;
   titleRef: RefObject<HTMLHeadingElement | null>;
 }
 
@@ -104,7 +104,6 @@ function CommitHeader({ commit, order, files, titleRef }: CommitHeaderProps) {
   const subject = getCommitSubject(commit);
   const taskNumberText = findTaskNumberText(commit.commit.message);
   const shortSha = commit.sha.slice(0, 7);
-  const time = commit.commit.committer.date;
   return (
     <header className={styles.head}>
       <p className={styles.kicker}>
@@ -140,9 +139,7 @@ function CommitHeader({ commit, order, files, titleRef }: CommitHeaderProps) {
             />
           </>
         )}
-        <time className="data" dateTime={time} title={getFullTimeText(time)}>
-          {getShortTimeText(time)}
-        </time>
+        <TimeText className="data" time={commit.commit.committer.date} />
       </p>
       {files !== undefined && isBigCommit(files) && (
         <p className={styles.big} role="note">

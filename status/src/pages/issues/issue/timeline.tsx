@@ -1,5 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
 import { TimelineEventList } from "@/features/dashboard/components/timeline/timeline-event-list";
@@ -10,14 +9,10 @@ import {
   groupEventsByDay,
   makeIssueTimelineEvents,
 } from "@/features/dashboard/utils/timeline-events";
-import { issueDetailOptions } from "@/lib/github/issue";
+import type { IssueDetail } from "@/types/shared";
 
 export function IssueTimelineRoute() {
-  const issueNumber = Number(useParams().issueNumber);
-  const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  if (detail === undefined) {
-    return null;
-  }
+  const detail = useOutletContext<IssueDetail>();
   const days = groupEventsByDay(makeIssueTimelineEvents(detail));
   const card = {
     issue: detail.issue,

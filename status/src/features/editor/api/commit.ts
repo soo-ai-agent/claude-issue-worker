@@ -3,6 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { api } from "@/lib/api-client";
 import { ApiError, InputError } from "@/lib/api-error";
+import { encodePath } from "@/lib/github/contents";
 
 const BRANCH_GONE =
   "작업 브랜치가 없어져서 올리지 못했어요. PR 이 병합됐거나 이슈가 닫혀 브랜치가 지워졌어요. 내 수정은 그대로 남아 있어요.";
@@ -44,9 +45,7 @@ export function branchHeadOptions(branch: string, isEnabled: boolean) {
 
 async function getBranchHead(branch: string): Promise<string | null> {
   try {
-    const ref = await api.get<{ object: { sha: string } }>(
-      `/git/ref/heads/${encodeBranch(branch)}`,
-    );
+    const ref = await api.get<{ object: { sha: string } }>(`/git/ref/heads/${encodePath(branch)}`);
     return ref.object.sha;
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
@@ -54,10 +53,6 @@ async function getBranchHead(branch: string): Promise<string | null> {
     }
     throw error;
   }
-}
-
-function encodeBranch(branch: string): string {
-  return branch.split("/").map(encodeURIComponent).join("/");
 }
 
 export async function commitFiles({ branch, baseSha, message, files }: NewCommit): Promise<string> {
@@ -103,7 +98,7 @@ const REFUSED_STATUSES = [403, 409, 422];
 // force 를 켜면 그 사이 올라온 남의 커밋을 덮는다
 async function moveBranch(branch: string, oldHead: string, newHead: string) {
   try {
-    await api.patch(`/git/refs/heads/${encodeBranch(branch)}`, { sha: newHead, force: false });
+    await api.patch(`/git/refs/heads/${encodePath(branch)}`, { sha: newHead, force: false });
   } catch (error) {
     if (!(error instanceof ApiError) || !REFUSED_STATUSES.includes(error.status)) {
       throw error;

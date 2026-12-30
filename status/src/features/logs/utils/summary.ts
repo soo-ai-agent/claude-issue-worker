@@ -36,7 +36,7 @@ export function readLogSummary(text: string, fileRole: RoleKey): LogSummary {
 
 export function makeLogSummary(role: string, lines: string[]): Omit<LogSummary, "doneText"> {
   const { facts, handoff } = makeRoleSummary(role, lines);
-  return { facts, handoff, fromLog: handoff !== "" && handoff === getLastLine(lines) };
+  return { facts, handoff, isLastLogLine: handoff !== "" && handoff === getLastLine(lines) };
 }
 
 function makeRoleSummary(role: string, lines: string[]): RoleSummary {
@@ -58,12 +58,11 @@ function makeRoleSummary(role: string, lines: string[]): RoleSummary {
   }
 }
 
-// 옛 로그의 머리말에는 did= 가 없다
 export function getDoneText(header: LogHeader | null, role: string, lines: string[]): string {
-  return header?.doneText ?? makeRoleDoneText(role, lines);
+  return header?.doneText ?? makeDoneTextFromOldLog(role, lines);
 }
 
-function makeRoleDoneText(role: string, lines: string[]): string {
+function makeDoneTextFromOldLog(role: string, lines: string[]): string {
   switch (role) {
     case RoleKey.WORK:
       return makeWorkerDoneText(lines);

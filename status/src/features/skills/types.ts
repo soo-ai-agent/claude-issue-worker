@@ -1,7 +1,9 @@
 import type { Repository } from "@/types/github";
 
 export type Loaded<T> =
-  { status: "pending" } | { status: "error"; error: Error } | { status: "success"; data: T };
+  | { status: "pending" }
+  | { status: "error"; error: Error }
+  | { status: "success"; data: T };
 
 export type SkillsUnavailableView =
   | { status: "pending" }
@@ -47,12 +49,18 @@ export interface SkillRow {
   name: string;
   description: string;
   source: SkillSource;
-  overridesShared: boolean;
+  isReplacingShared: boolean;
 }
 
 export interface SelectedSkill {
   name: string;
   row: SkillRow | null;
+}
+
+export interface SkillConnection {
+  repo: string;
+  ref: string;
+  groups: string[];
 }
 
 export interface RepoCandidate {
@@ -127,12 +135,10 @@ export enum MatchReason {
   INHERITED = "inherited",
 }
 
-export interface TermMatch {
-  termId: string;
-  reason: MatchReason;
-  viaTermId: string | null;
-  evidence: string[];
-}
+export type TermMatch =
+  | { termId: string; reason: MatchReason.ALWAYS }
+  | { termId: string; reason: MatchReason.DETECTED; evidence: string[] }
+  | { termId: string; reason: MatchReason.INHERITED; viaTermId: string };
 
 export interface RecommendedSkill {
   skill: SkillNode;

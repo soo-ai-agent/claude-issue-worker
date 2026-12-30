@@ -1,4 +1,3 @@
-"""설정 파일을 읽어 셸이 불러올 `export 이름='값'` 줄로 바꿔 출력한다. 쓰기: read-settings.py <설정 파일>..."""
 import sys
 
 import yaml

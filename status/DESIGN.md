@@ -291,14 +291,14 @@ Required.
   까닭은 `utils/person-why.ts` 가 엔진의 멈춤 코멘트와 역할의 결과 보고에서 뽑는다. 뽑지 못한 이슈 화면만 코멘트 원문을 보여 준다.
 - 목록 화면도 같은 까닭을 쓴다. 사람 확인이 필요한 이슈에 한해 코멘트를 읽고(`usePersonGuides`), 읽는 동안에는 라벨만 본 문장을 보여 준다.
 - 할 일은 1~3단계로 쓰고, 그 일을 하는 버튼을 바로 옆에 둔다. 이미 있는 화면과 동작으로 보낸다.
-- 모든 화면이 같은 말을 쓴다. 문장과 버튼은 `src/features/dashboard/utils/person.ts` 의 표 한 곳에서,
+- 모든 화면이 같은 말을 쓴다. 문장과 버튼은 `src/features/dashboard/utils/person-guide-text.ts` 의 표 한 곳에서,
   세 가지를 다 보이는 모양은 `PersonTodo` 컴포넌트에서 가져온다. 화면에 문장을 따로 적지 않는다.
 - 새 까닭이 생기면 표에 한 줄을 더하고 `person.test.ts` 에 기대 문장을 더한다.
 - 색만으로 뜻을 전하지 않는다. 배지 글자와 이름표(무슨 일, 왜, 할 일)를 함께 둔다.
   이슈 화면의 카드에는 머리 배지가 없다. 순서 띠의 지금 칸이 「내가 할 일」이라고 적는다.
 - 사람이 해야 하는 일의 목록은 어느 화면에서나 「내가 할 일」이라고 부른다. 멈춘 이슈(배지 「사람 확인」)와
   병합만 남은 이슈(배지 「병합 대기」)를 함께 세고, 한도로 쉬는 이슈는 세지 않는다.
-  세는 곳은 `src/features/dashboard/utils/stage.ts` 의 `getCardsNeedingPerson` 하나다.
+  세는 곳은 `src/features/dashboard/utils/stage.ts` 의 `getPersonTodoCandidates` 하나다.
   「사람 확인 필요」는 단계의 이름이라 단계를 말할 때만 쓴다.
 
 <!-- design-md:section governance -->

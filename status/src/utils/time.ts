@@ -49,6 +49,11 @@ export function getFullTimeText(time: string): string {
   return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${getHourMinute(date)}`;
 }
 
+export function getTimeTextWithClock(time: string): string {
+  const isThisYear = new Date(time).getFullYear() === new Date().getFullYear();
+  return isThisYear ? getShortTimeText(time) : getFullTimeText(time);
+}
+
 // GitHub 은 마감일을 UTC 시각으로 보내므로, 시간대에 따라 하루 밀리지 않게 날짜 부분만 쓴다
 export function countDaysUntil(dueOn: string, now: Date = new Date()): number {
   const [year, month, day] = dueOn.slice(0, 10).split("-").map(Number);

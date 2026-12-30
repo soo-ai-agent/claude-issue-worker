@@ -1,5 +1,6 @@
 .chart {
-  --label-width: clamp(200px, 24%, 300px);
+  --label-width-max: 300px;
+  --label-width: clamp(200px, 24%, var(--label-width-max));
   --track-gap: var(--space-4);
 
   margin-top: var(--space-2);
@@ -7,8 +8,7 @@
 
 .scroll {
   overflow-x: auto;
-  /* --label-width 의 최댓값. 옮겨 간 점이 왼쪽에 붙은 이슈 칸에 가리지 않게 한다 */
-  scroll-padding-left: 300px;
+  scroll-padding-left: var(--label-width-max);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -179,10 +179,6 @@
 
 .bar[data-tone="waiting"] {
   --tone: var(--warning);
-}
-
-.bar[data-tone="failed"] {
-  --tone: var(--danger);
 }
 
 .marker {

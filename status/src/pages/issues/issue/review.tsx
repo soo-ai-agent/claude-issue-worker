@@ -1,17 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
 import { CommentList } from "@/features/dashboard/components/comment-list";
-import { issueDetailOptions } from "@/lib/github/issue";
+import type { IssueDetail } from "@/types/shared";
 import { isReviewComment } from "@/utils/comment-kind";
 
 export function IssueReviewRoute() {
-  const issueNumber = Number(useParams().issueNumber);
-  const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  if (detail === undefined) {
-    return null;
-  }
+  const detail = useOutletContext<IssueDetail>();
   const isClosed = detail.issue.state === "closed";
   const reviewComments = detail.pullRequestComments.filter(isReviewComment);
   const newestFirst = reviewComments.toReversed();

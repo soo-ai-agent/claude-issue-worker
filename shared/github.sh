@@ -1,4 +1,4 @@
-github_api() {
+call_github_api() {
   local method="$1" path="$2"
   shift 2
   curl -s --fail-with-body --request "$method" \
@@ -14,7 +14,7 @@ print_comment_json() {
 write_comment() {
   local issue_or_pr_number="$1" text_file="$2"
   print_comment_json "$text_file" \
-    | github_api POST "issues/${issue_or_pr_number}/comments" --data-binary @- >/dev/null
+    | call_github_api POST "issues/${issue_or_pr_number}/comments" --data-binary @- >/dev/null
 }
 
 STEP_LABELS="claude-testing claude-reviewing claude-fixing claude-ci claude-passed claude-halted"
@@ -23,10 +23,10 @@ set_step_label() {
   local pr_number="$1" new_label="$2" old_label
   for old_label in $STEP_LABELS; do
     if [ "$old_label" != "$new_label" ]; then
-      github_api DELETE "issues/${pr_number}/labels/${old_label}" >/dev/null 2>&1
+      call_github_api DELETE "issues/${pr_number}/labels/${old_label}" >/dev/null 2>&1
     fi
   done
-  if ! github_api POST "issues/${pr_number}/labels" --data "{\"labels\":[\"${new_label}\"]}" >/dev/null; then
+  if ! call_github_api POST "issues/${pr_number}/labels" --data "{\"labels\":[\"${new_label}\"]}" >/dev/null; then
     echo "⚠ 단계 라벨을 붙이지 못했어요 — ${new_label}" >&2
   fi
 }

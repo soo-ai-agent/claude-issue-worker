@@ -51,7 +51,7 @@
   vertical-align: bottom !important;
 }
 
-.columnHead[data-kind="axis"] {
+.columnHead[data-kind="criterion"] {
   font-family: var(--font-sans);
 }
 

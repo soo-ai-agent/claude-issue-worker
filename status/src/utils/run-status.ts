@@ -1,7 +1,7 @@
 import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
-export interface RunStatus {
+interface RunStatus {
   tone: StatusTone;
   label: string;
   isFinished: boolean;

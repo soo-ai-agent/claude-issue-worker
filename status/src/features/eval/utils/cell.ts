@@ -15,14 +15,14 @@ const GRADE_LABELS: Record<Grade, string> = {
 };
 
 export function getColumnLabel(column: MatrixColumn): string {
-  return column.kind === ColumnKind.AXIS ? getCriterionLabel(column.name) : column.name;
+  return column.kind === ColumnKind.CRITERION ? getCriterionLabel(column.name) : column.name;
 }
 
 export function makeCellText(column: MatrixColumn, value: number | null, runs: number): string {
   if (value === null) {
     return "";
   }
-  if (column.kind === ColumnKind.AXIS) {
+  if (column.kind === ColumnKind.CRITERION) {
     return getGrade(value);
   }
   if (value === 1) {
@@ -42,7 +42,7 @@ export function makeCellDetailText(
   if (value === null) {
     return "없음";
   }
-  if (column.kind === ColumnKind.AXIS) {
+  if (column.kind === ColumnKind.CRITERION) {
     return `${GRADE_LABELS[getGrade(value)]} ${Math.round(value * 100)}점`;
   }
   return makeCellText(column, value, runs);
@@ -50,13 +50,13 @@ export function makeCellDetailText(
 
 export function makeCellTitle(cell: MatrixCell): string {
   const label = getColumnLabel(cell.column);
-  const now = makeCellDetailText(cell.column, cell.now, cell.runs);
+  const candidate = makeCellDetailText(cell.column, cell.candidate, cell.runs);
   if (cell.change === CellChange.NEW) {
-    return `${label} · ${now} (기준 결과에 없던 칸)`;
+    return `${label} · ${candidate} (기준 결과에 없던 칸)`;
   }
   if (cell.change === CellChange.SAME) {
-    return `${label} · ${now}`;
+    return `${label} · ${candidate}`;
   }
-  const before = makeCellDetailText(cell.column, cell.before, cell.runs);
-  return `${label} · 기준 ${before} → 후보 ${now}`;
+  const baseline = makeCellDetailText(cell.column, cell.baseline, cell.runs);
+  return `${label} · 기준 ${baseline} → 후보 ${candidate}`;
 }

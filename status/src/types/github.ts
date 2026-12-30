@@ -20,15 +20,6 @@ export interface Comment {
   author_association: string;
 }
 
-export interface CommitFile {
-  filename: string;
-  additions: number;
-  deletions: number;
-  status: string;
-  previous_filename?: string;
-  patch?: string;
-}
-
 export interface Commit {
   sha: string;
   html_url: string;

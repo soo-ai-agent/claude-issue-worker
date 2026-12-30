@@ -14,14 +14,14 @@ import type { PullRequest } from "@/types/github";
 interface MergeButtonProps {
   pullRequest: PullRequest;
   isUnreviewed: boolean;
-  closesIssue: boolean;
+  isIssueClosedToo: boolean;
   onMerged: () => void;
 }
 
 export function MergeButton({
   pullRequest,
   isUnreviewed,
-  closesIssue,
+  isIssueClosedToo,
   onMerged,
 }: MergeButtonProps) {
   const { head, base } = pullRequest;
@@ -68,7 +68,7 @@ export function MergeButton({
             {head.ref} 의 {head.sha.slice(0, 7)} 를 {base.ref} 에 {method} 방식으로 넣어요. 그사이
             새 커밋이 들어왔으면 GitHub 이 거절해요.
           </p>
-          {closesIssue && <p>병합하면 이 이슈도 닫아요.</p>}
+          {isIssueClosedToo && <p>병합하면 이 이슈도 닫아요.</p>}
           {isUnreviewed && (
             <p>
               <strong>이 커밋은 리뷰 뒤에 올라와서 테스트와 리뷰를 거치지 않았어요.</strong>{" "}

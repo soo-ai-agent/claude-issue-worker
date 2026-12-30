@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""착수. claude 라벨이 붙은 열린 이슈를 번호가 작은 것부터 하나씩 일꾼에게 넘긴다.
-
-한 번에 한 이슈만 작업한다. 작업 중인 이슈가 있으면 새로 착수하지 않고,
-일꾼이 PR 을 만들고 작업 중 라벨을 떼면 다음 확인 때 다음 이슈를 착수한다.
-
-라벨:
-    claude          사람이 붙인다. 이 이슈를 Claude 에게 맡긴다는 뜻이다.
-    claude-sent     이 프로그램이 붙인다. 같은 이슈를 두 번 착수하지 않게 한다.
-    claude-working  착수할 때 이 프로그램이 붙이고 일꾼이 끝날 때 뗀다.
-
-main() 이 이슈 하나를 보는 순서 전부다: 건너뛸지, 질문할지, 착수할지.
-"""
 import os
 import sys
 from datetime import datetime, timezone
@@ -19,8 +7,8 @@ from pathlib import Path
 # 아래 import 보다 먼저 와야 한다
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 
-from conversation import QUESTION_MARK, START_MARK, has_done_checklist, human_replied, issue_prompt
-from github import WORKING_LABEL, add_labels, all_pages, check_env, github_api, write_comment
+from conversation import QUESTION_MARK, START_MARK, has_done_checklist, has_human_reply, make_issue_prompt
+from github import WORKING_LABEL, add_labels, call_github_api, check_env, get_all_pages, write_comment
 from issues import CLAUDE_LABEL, Issue, can_write, download_issue, is_working, read_issue
 
 WORK_WORKFLOW = os.environ.get("CLAUDE_WORK_WORKFLOW", "claude-work.yml")
@@ -47,17 +35,17 @@ def main() -> int:
     issues = read_claude_issues()
     busy_reason = find_busy_reason(issues)
     started_numbers = []
-    asked = 0
+    asked_count = 0
 
     for issue in issues:
         already_sent = SENT_LABEL in issue.labels
-        if already_sent and not human_replied(issue.comments):
+        if already_sent and not has_human_reply(issue.comments):
             print(f"issue #{issue.number}: 건너뜀 — 이미 착수했고 사람 답이 없어요", file=sys.stderr)
             continue
 
         if not has_done_checklist(issue):
             ask_done_checklist(issue)
-            asked += 1
+            asked_count += 1
             print(f"issue #{issue.number}: 건너뜀 — 완료 기준이 없어 질문했어요", file=sys.stderr)
             continue
 
@@ -70,14 +58,13 @@ def main() -> int:
         started_numbers.append(issue.number)
         print(f"issue #{issue.number}: 착수해요", file=sys.stderr)
 
-    print(f"검사 {len(issues)}건, 착수 {len(started_numbers)}건, 질문 {asked}건", file=sys.stderr)
-    print(f"한 일: {did_sentence(started_numbers, asked, len(issues))}", file=sys.stderr)
+    print(f"검사 {len(issues)}건, 착수 {len(started_numbers)}건, 질문 {asked_count}건", file=sys.stderr)
+    print(f"한 일: {make_did_sentence(started_numbers, asked_count, len(issues))}", file=sys.stderr)
     return 0
 
 
 def read_claude_issues() -> list[Issue]:
-    """쓰기 권한자가 claude 라벨을 붙인 열린 이슈를 번호가 작은 순으로 읽는다."""
-    items = all_pages(f"issues?labels={CLAUDE_LABEL}&state=open&sort=created&direction=asc")
+    items = get_all_pages(f"issues?labels={CLAUDE_LABEL}&state=open&sort=created&direction=asc")
     # 이슈 목록 API 는 PR 도 함께 돌려준다
     numbers = [item["number"] for item in items if "pull_request" not in item]
     print(f"claude 라벨이 붙은 열린 이슈 {len(numbers)}개를 봐요", file=sys.stderr)
@@ -93,9 +80,8 @@ def read_claude_issues() -> list[Issue]:
 
 
 def find_busy_reason(issues: list[Issue]) -> str:
-    """지금 새로 착수하지 않을 이유를 돌려준다. 일꾼이 놀고 있으면 빈 글이다."""
     now = datetime.now(timezone.utc)
-    limited_items = github_api(f"issues?labels={LIMIT_LABEL}&state=open&per_page=1")
+    limited_items = call_github_api(f"issues?labels={LIMIT_LABEL}&state=open&per_page=1")
 
     working_numbers = [issue.number for issue in issues if is_working(issue, now)]
     if working_numbers:
@@ -112,37 +98,31 @@ def ask_done_checklist(issue: Issue):
 
 
 def start_work(issue: Issue):
-    """일꾼 워크플로를 띄우고 이슈에 착수 표시를 남긴다."""
     inputs = {
-        "prompt": issue_prompt(issue),
+        "prompt": make_issue_prompt(issue),
         "context_type": "issue",
         "context_number": str(issue.number),
         "branch": f"claude/issue-{issue.number}",
     }
-    default_branch = github_api("")["default_branch"]
-    github_api(f"actions/workflows/{WORK_WORKFLOW}/dispatches", method="POST",
-               data={"ref": default_branch, "inputs": inputs})
+    default_branch = call_github_api("")["default_branch"]
+    call_github_api(f"actions/workflows/{WORK_WORKFLOW}/dispatches", method="POST",
+                    data={"ref": default_branch, "inputs": inputs})
     add_labels(issue.number, [SENT_LABEL, WORKING_LABEL])
     write_comment(issue.number, START_COMMENT)
 
 
-def did_sentence(started: list[int], asked: int, seen: int) -> str:
-    """이 실행에서 한 일을 쉬운 한 문장으로 만든다. 로그 머리말에 실려 대시보드의 로그 목록에 보인다.
-
-    started 는 맡긴 이슈 번호, asked 는 완료 기준을 물은 이슈 수, seen 은 살펴본 이슈 수다.
-    예: 「이슈 #35 를 일꾼에게 맡겼어요.」
-    """
+def make_did_sentence(started_numbers: list[int], asked_count: int, issue_count: int) -> str:
     sentences = []
-    if started:
-        numbers = ", ".join(f"#{number}" for number in started)
+    if started_numbers:
+        numbers = ", ".join(f"#{number}" for number in started_numbers)
         sentences.append(f"이슈 {numbers} 를 일꾼에게 맡겼어요.")
-    if asked:
-        sentences.append(f"이슈 {asked}개에 완료 기준을 물었어요.")
+    if asked_count:
+        sentences.append(f"이슈 {asked_count}개에 완료 기준을 물었어요.")
     if sentences:
         return " ".join(sentences)
-    if seen == 0:
+    if issue_count == 0:
         return "맡길 이슈가 없었어요."
-    return f"이슈 {seen}개를 살펴봤지만 새로 맡길 것은 없었어요."
+    return f"이슈 {issue_count}개를 살펴봤지만 새로 맡길 것은 없었어요."
 
 
 if __name__ == "__main__":

@@ -27,18 +27,8 @@ export function makeWorkRounds(source: WorkRoundSource): WorkRound[] {
     getRoundIndex(failedTimes, commit.commit.committer.date),
   );
 
-  // 엔진은 다시 착수하면 할 일 번호를 1부터 다시 매기므로 지난 계획의 커밋은 짝짓지 않는다
-  const { planTime } = source;
-  const firstCommits = commitsByRound.get(0) ?? [];
-  const planCommits = firstCommits.filter(
-    (commit) => planTime === null || planTime <= commit.commit.committer.date,
-  );
   const isWorkingOnTasks = source.isWorkerRunning && failedTimes.length === 0;
-  const tasks = makeTasks(source.taskTexts, planCommits, isWorkingOnTasks);
-  const taskCommits = tasks.flatMap((task) => task.commits);
-  const otherCommits = firstCommits.filter((commit) => !taskCommits.includes(commit));
-
-  const rounds: WorkRound[] = [{ round: 1, tasks, otherCommits }];
+  const rounds = [makeFirstRound(source, commitsByRound.get(0) ?? [], isWorkingOnTasks)];
   for (let index = 1; index <= failedTimes.length; index += 1) {
     const commits = commitsByRound.get(index) ?? [];
     if (commits.length > 0) {
@@ -46,6 +36,22 @@ export function makeWorkRounds(source: WorkRoundSource): WorkRound[] {
     }
   }
   return rounds;
+}
+
+function makeFirstRound(
+  source: WorkRoundSource,
+  commits: Commit[],
+  isWorkingOnTasks: boolean,
+): WorkRound {
+  // 엔진은 다시 착수하면 할 일 번호를 1부터 다시 매기므로 지난 계획의 커밋은 짝짓지 않는다
+  const { planTime } = source;
+  const planCommits = commits.filter(
+    (commit) => planTime === null || planTime <= commit.commit.committer.date,
+  );
+  const tasks = makeTasks(source.taskTexts, planCommits, isWorkingOnTasks);
+  const taskCommits = tasks.flatMap((task) => task.commits);
+  const otherCommits = commits.filter((commit) => !taskCommits.includes(commit));
+  return { round: 1, tasks, otherCommits };
 }
 
 export function getRoundIndex(roundEndTimes: string[], time: string): number {
@@ -123,7 +129,7 @@ export function findRunActivity(comments: Comment[], run: WorkflowRun | null): C
   );
 }
 
-export interface ActivityMark {
+interface ActivityMark {
   run: number;
   total: number;
 }

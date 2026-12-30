@@ -39,21 +39,7 @@ export function LiveActivity({ comment, run, label = "활동" }: LiveActivityPro
           <span className={styles.ended}>끝남</span>
         )}
         {label}
-        {latestComment === null ? (
-          <span className={styles.when}>첫 기록을 기다리는 중</span>
-        ) : (
-          <a
-            className={styles.when}
-            href={latestComment.html_url}
-            title={`${getFullTimeText(latestComment.updated_at)} · GitHub 에서 보기`}
-          >
-            {isRunning ? (
-              <SecondsAgo time={latestComment.updated_at} />
-            ) : (
-              getShortTimeText(latestComment.updated_at)
-            )}
-          </a>
-        )}
+        <LastChange comment={latestComment} isRunning={isRunning} />
       </h4>
       <ActivityLog comment={latestComment} label={label} isRunning={isRunning} />
       {isRunning && (
@@ -73,6 +59,22 @@ function pickNewerComment(comment: Comment | null, reloaded: Comment | undefined
     return comment;
   }
   return reloaded.updated_at > comment.updated_at ? reloaded : comment;
+}
+
+function LastChange({ comment, isRunning }: { comment: Comment | null; isRunning: boolean }) {
+  if (comment === null) {
+    return <span className={styles.when}>첫 기록을 기다리는 중</span>;
+  }
+  const time = comment.updated_at;
+  return (
+    <a
+      className={styles.when}
+      href={comment.html_url}
+      title={`${getFullTimeText(time)} · GitHub 에서 보기`}
+    >
+      {isRunning ? <SecondsAgo time={time} /> : getShortTimeText(time)}
+    </a>
+  );
 }
 
 function SecondsAgo({ time }: { time: string }) {

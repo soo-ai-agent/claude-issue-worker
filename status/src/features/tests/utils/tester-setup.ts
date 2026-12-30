@@ -99,8 +99,8 @@ function pickNodeOptions(repo: RepoFacts, hasPlaywright: boolean): SetupOption[]
 function makePythonAdvice(repo: RepoFacts): SetupAdvice {
   const fileNames = new Set(repo.paths.map(getFileName));
   const pytestFiles = [...fileNames].filter((name) => PYTEST_FILES.includes(name));
-  const usesPytest = pytestFiles.length > 0 || PYTEST_SECTION.test(repo.manifest);
-  const option = usesPytest ? makePytestOption(repo) : findUnittestOption(repo);
+  const hasPytest = pytestFiles.length > 0 || PYTEST_SECTION.test(repo.manifest);
+  const option = hasPytest ? makePytestOption(repo) : findUnittestOption(repo);
   if (option === null) {
     return makeUnknownAdvice(repo, [
       "파이썬 테스트가 여러 폴더에 있어서 자동으로 고르지 못했어요. 파이썬 기본 도구는 맨 위나 tests 폴더 바로 아래의 테스트만 찾아요.",

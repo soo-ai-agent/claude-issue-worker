@@ -4,11 +4,16 @@ import { Link } from "react-router-dom";
 
 import { getIssueLogsPath, getIssuePath } from "@/config/paths";
 import { IssueLink } from "@/features/logs/components/issue-link";
-import { RunBadge } from "@/features/logs/components/log-list/run-badge";
+import { RunBadge } from "@/features/logs/components/run-badge";
 import styles from "@/features/logs/components/logs.module.css";
 import { findBaseIssue, makeIssueFinder } from "@/features/logs/utils/base-issue";
 import { getTargetHref, getTargetLabel, parseRunTarget } from "@/features/logs/utils/log-target";
-import { makeSizeText, parseHeader, parseTarget } from "@/features/logs/utils/logs";
+import {
+  makeSizeText,
+  makeSpentTimeText,
+  parseHeader,
+  parseTarget,
+} from "@/features/logs/utils/logs";
 import { makeRunMap } from "@/features/logs/utils/rows";
 import { boardOptions } from "@/lib/github/board";
 import { getLogFilePath, logRunsOptions, logTextOptions } from "@/lib/github/logs";
@@ -91,14 +96,14 @@ function findTarget(header: LogHeader | null, run: WorkflowRun | undefined): Log
 function TargetLink({ target }: { target: LogRowTarget }) {
   const href = getTargetHref(target);
   const label = getTargetLabel(target);
-  return href.inApp ? <Link to={href.to}>{label}</Link> : <a href={href.to}>{label}</a>;
+  return href.isInApp ? <Link to={href.to}>{label}</Link> : <a href={href.to}>{label}</a>;
 }
 
 function RunTime({ header }: { header: LogHeader }) {
   const { started, finished } = header;
   let finishedText = "";
   if (finished !== "") {
-    finishedText = ` → ${getClockText(finished)} (${makeSpentTimeText(started, finished)})`;
+    finishedText = ` → ${getClockText(finished)} (${makeSpentTimeText(Date.parse(started), Date.parse(finished))})`;
   }
   return (
     <span className="data" title={getFullTimeText(started)}>
@@ -106,11 +111,4 @@ function RunTime({ header }: { header: LogHeader }) {
       {finishedText}
     </span>
   );
-}
-
-function makeSpentTimeText(started: string, finished: string): string {
-  const milliseconds = Date.parse(finished) - Date.parse(started);
-  const seconds = Math.max(0, Math.round(milliseconds / 1000));
-  const minutes = Math.floor(seconds / 60);
-  return minutes === 0 ? `${seconds}초` : `${minutes}분 ${seconds % 60}초`;
 }

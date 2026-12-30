@@ -21,6 +21,10 @@ export function makeSlashItems(
   return [...commands, ...skillItems];
 }
 
+export function hasSlashLine(text: string): boolean {
+  return /^\//m.test(text);
+}
+
 export function findSlashWord(text: string, cursor: number): string | null {
   return SLASH_BEFORE_CURSOR.exec(text.slice(0, cursor))?.[1] ?? null;
 }

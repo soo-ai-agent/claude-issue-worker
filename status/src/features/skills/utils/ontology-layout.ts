@@ -108,13 +108,12 @@ function groupByDepth(rings: TermRing[]): TermRing[][] {
     return depth;
   }
 
-  const rows: TermRing[][] = [];
+  const rows: (TermRing[] | undefined)[] = [];
   for (const ring of rings) {
     const depth = getDepth(ring.id);
     const row = rows[depth] ?? [];
     rows[depth] = [...row, ring];
   }
-  // 상위 용어가 돌면 비는 층이 생길 수 있다
   return rows.filter((row) => row !== undefined);
 }
 

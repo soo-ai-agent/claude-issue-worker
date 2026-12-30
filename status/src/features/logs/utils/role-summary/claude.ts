@@ -19,6 +19,9 @@ const EVAL_SKILL_PATTERN = /^## 🧪 Eval — (\S+)/;
 // 예: 「| **전체** | 80% | **90%** | +10%p |」 → 90%
 const EVAL_TOTAL_SCORE_PATTERN = /^\| \*\*전체\*\* \| [^|]+ \| \*\*([^*]+)\*\*/;
 
+const MARKDOWN_MARKS = /[`*#]/g;
+const SPACES = /\s+/g;
+
 const MAX_SAID_LENGTH = 28;
 
 export function makeClaudeSummary(lines: string[]): RoleSummary {
@@ -51,8 +54,8 @@ export function makeClaudeSummary(lines: string[]): RoleSummary {
 }
 
 function makeShortText(text: string): string {
-  const withoutMarks = text.replace(/[`*#]/g, "");
-  const oneLine = withoutMarks.replace(/\s+/g, " ");
+  const withoutMarks = text.replace(MARKDOWN_MARKS, "");
+  const oneLine = withoutMarks.replace(SPACES, " ");
   const plain = oneLine.replace(/…$/, "").trim();
   if (plain.length <= MAX_SAID_LENGTH) {
     return plain;

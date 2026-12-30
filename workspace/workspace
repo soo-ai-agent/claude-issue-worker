@@ -3,49 +3,50 @@ set -o pipefail
 WORKSPACE_DIR=$(dirname "$0")
 . "$WORKSPACE_DIR/../shared/lib.sh"
 . "$WORKSPACE_DIR/../shared/fill-prompt.sh"
+. "$WORKSPACE_DIR/thread.sh"
 
 main() {
   read_workspace_settings
   if [ "$CLAUDE_MODE" = "issue-draft" ]; then
     talk_about_issue_draft
   else
-    do_request_on_branch
+    run_request_on_branch
   fi
   exit "$CLAUDE_EXIT_CODE"
 }
 
-do_request_on_branch() {
-  stage "1/3 준비 — 작업 브랜치와 지시문"
+run_request_on_branch() {
+  print_stage "1/3 준비 — 작업 브랜치와 지시문"
   stop_if_uncommitted_changes
   switch_to_workspace_branch
   start_turn
   write_prompt
 
-  stage "2/3 처리 — Claude 가 요청을 처리해요"
+  print_stage "2/3 처리 — Claude 가 요청을 처리해요"
   run_claude \
     --permission-mode acceptEdits \
-    --allowedTools "$(allowed_tools)" \
-    --disallowedTools "$(blocked_tools)"
+    --allowedTools "$(list_allowed_tools)" \
+    --disallowedTools "$(list_blocked_tools)"
 
-  stage "3/3 올리기 — 커밋 push, 대화 기록"
+  print_stage "3/3 올리기 — 커밋 push, 대화 기록"
   commit_remaining_changes
-  push_or_refuse
-  finish_turn "$(did_sentence)"
+  push_or_cancel
+  finish_turn "$(make_did_sentence)"
 }
 
 talk_about_issue_draft() {
-  stage "1/3 준비 — 작업 브랜치와 지시문"
+  print_stage "1/3 준비 — 작업 브랜치와 지시문"
   stop_if_uncommitted_changes
   start_turn
   write_draft_prompt
 
-  stage "2/3 처리 — Claude 가 요청을 처리해요"
+  print_stage "2/3 처리 — Claude 가 요청을 처리해요"
   run_claude \
     --permission-mode default \
     --allowedTools "Read,Glob,Grep,Bash(ls:*),Bash(git log:*)" \
-    --disallowedTools "$(blocked_tools),Edit,Write,NotebookEdit"
+    --disallowedTools "$(list_blocked_tools),Edit,Write,NotebookEdit"
 
-  stage "3/3 정리 — 변경 버리기, 대화 기록"
+  print_stage "3/3 정리 — 변경 버리기, 대화 기록"
   throw_away_changes
   finish_turn "대화로 이슈 초안을 다듬었어요."
 }
@@ -83,66 +84,6 @@ switch_to_workspace_branch() {
   if ! git checkout -q -B "$CLAUDE_BRANCH" "origin/$BASE_BRANCH"; then
     stop_with_message "브랜치를 만들지 못했어요: $CLAUDE_BRANCH"
   fi
-}
-
-start_turn() {
-  START_COMMIT=$(git rev-parse HEAD)
-  PUSHED=""
-  save_turn running "" ""
-  trap save_stopped_turn INT TERM
-}
-
-# 다른 실행과 동시에 고치면 409 가 난다
-save_turn() {
-  local state="$1" reply="$2" activity="$3" attempt
-  for attempt in 1 2 3; do
-    read_thread_file
-    if node "$WORKSPACE_DIR/thread.js" put /tmp/thread-file.json "$state" "$reply" "$activity" "$(commit_list)" \
-      | github_api PUT "contents/${THREAD_PATH}" --data-binary @- >/dev/null; then
-      return 0
-    fi
-    sleep "$attempt"
-  done
-  echo "⚠ 대화 기록을 남기지 못했어요 — ${THREAD_PATH}" >&2
-}
-
-# GitHub 는 1MB 를 넘는 파일의 content 를 비워 보내므로, 같은 모양으로 오는 blob 으로 다시 읽는다
-read_thread_file() {
-  local large_file_sha
-  download_or_empty "contents/${THREAD_PATH}?ref=${LOG_BRANCH}" /tmp/thread-file.json
-  large_file_sha=$(node "$WORKSPACE_DIR/thread.js" large-file-sha /tmp/thread-file.json)
-  if [ -n "$large_file_sha" ]; then
-    download_or_empty "git/blobs/${large_file_sha}" /tmp/thread-file.json
-  fi
-}
-
-download_or_empty() {
-  local path="$1" file="$2"
-  if ! github_api GET "$path" > "$file" 2>/dev/null; then
-    : > "$file"
-  fi
-}
-
-commit_list() {
-  if [ -z "$START_COMMIT" ] || [ "$(git rev-parse HEAD)" = "$START_COMMIT" ]; then
-    return 0
-  fi
-  git log --format='%H %s' "${START_COMMIT}..HEAD"
-}
-
-# 취소된 실행은 러너가 곧 강제로 끄므로 짧게 끝내야 한다
-save_stopped_turn() {
-  touch /tmp/workspace-finished
-  # push 전에 멈춘 차례의 커밋은 원격에 없으므로 기록에 싣지 않는다
-  if [ -z "$PUSHED" ]; then
-    START_COMMIT=""
-  fi
-  save_turn failed "⏹ 실행이 중간에 멈췄어요." "$(last_activity)"
-  exit 1
-}
-
-last_activity() {
-  tail -n "$ACTIVITY_LINES" /tmp/claude-activity.txt 2>/dev/null
 }
 
 write_prompt() {
@@ -194,17 +135,15 @@ run_claude() {
   answer_usage_limit
 }
 
-allowed_tools() {
-  local tools="Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*)"
+list_allowed_tools() {
+  local tools="$COMMIT_TOOLS,Bash(git log:*)"
   local tools_in_settings="${CLAUDE_WORKSPACE_TOOLS:-$CLAUDE_ALLOWED_TOOLS}"
   if [ -n "$tools_in_settings" ]; then
     tools="$tools,$tools_in_settings"
   else
-    tools="$tools,Bash(python3 -m venv:*),Bash(.venv/bin/pip:*),Bash(.venv/bin/python:*)"
-    tools="$tools,Bash(npm ci:*),Bash(npm install:*),Bash(npm run build:*),Bash(npm test:*),Bash(npx tsc:*)"
-    tools="$tools,Bash(ls:*),Bash(cat:*),Bash(grep:*)"
+    tools="$tools,$INSTALL_AND_BUILD_TOOLS,Bash(npm test:*),Bash(ls:*),Bash(cat:*),Bash(grep:*)"
   fi
-  tools="$tools$(mcp_allowed_tools)"
+  tools="$tools$(list_mcp_tools)"
   printf '%s' "$tools"
 }
 
@@ -212,7 +151,7 @@ save_activity_until_finished() {
   local saved="" now
   until [ -f /tmp/workspace-finished ]; do
     sleep "$ACTIVITY_INTERVAL_SECONDS"
-    now=$(last_activity)
+    now=$(read_last_activity)
     if [ -z "$now" ] || [ "$now" = "$saved" ]; then
       continue
     fi
@@ -231,7 +170,7 @@ answer_usage_limit() {
     return 0
   fi
   TURN_STATE=limited
-  reset_text=$(TZ="${CLAUDE_TIME_ZONE:-Asia/Seoul}" date -d "@${reset_epoch}" '+%m/%d %H:%M')
+  reset_text=$(make_reset_text "$reset_epoch")
   printf '⏸ 사용량 한도에 걸렸어요. %s 뒤에 다시 보내 주세요.\n' "$reset_text" > /tmp/claude-out.txt
 }
 
@@ -243,24 +182,24 @@ commit_remaining_changes() {
   git commit -q -m "chore:남은 변경 정리"
 }
 
-push_or_refuse() {
+push_or_cancel() {
   if [ "$(git rev-parse HEAD)" = "$START_COMMIT" ]; then
     return 0
   fi
   local settings_files
-  settings_files=$(changed_settings_files "$START_COMMIT")
+  settings_files=$(list_changed_settings_files "$START_COMMIT")
   if [ -n "$settings_files" ]; then
-    refuse_push "⚠️ 설정 파일($(in_one_line "$settings_files"))을 고쳐 push 하지 않았어요. 설정 파일은 사람이 고쳐요."
+    cancel_push "⚠️ 설정 파일($(join_lines "$settings_files"))을 고쳐 push 하지 않았어요. 설정 파일은 사람이 고쳐요."
     return 0
   fi
   if ! push_commits; then
-    refuse_push "⚠️ 브랜치에 push 하지 못했어요."
+    cancel_push "⚠️ 브랜치에 push 하지 못했어요."
     return 0
   fi
   PUSHED=yes
 }
 
-refuse_push() {
+cancel_push() {
   local why="$1"
   printf '\n\n%s\n' "$why" >> /tmp/claude-out.txt
   git reset -q --hard "$START_COMMIT"
@@ -284,41 +223,14 @@ throw_away_changes() {
   START_COMMIT=""
 }
 
-did_sentence() {
+make_did_sentence() {
   local commits
-  commits=$(commit_list | wc -l)
+  commits=$(list_commits | wc -l)
   if [ "$commits" -gt 0 ]; then
     printf '대화에서 부탁받은 대로 고쳐 커밋 %d개를 만들었어요.\n' "$commits"
   else
     echo "대화에 답했고 코드는 바꾸지 않았어요."
   fi
-}
-
-finish_turn() {
-  local did="$1"
-  say_did "$did"
-  # 끝난 차례에는 늘 기록이 있게 마지막 save_turn 보다 먼저 올린다
-  save_full_log
-  save_turn "$TURN_STATE" "$(cat /tmp/claude-out.txt)" "$(last_activity)"
-}
-
-# 다른 작업 공간과 동시에 쓰면 409 가 난다
-save_full_log() {
-  local log_path="contents/logs/${CLAUDE_WORKSPACE}/${CLAUDE_THREAD}/${RUN_ID}.jsonl" attempt
-  # 비밀 값을 가리지 못하면 올리지 않는다
-  if ! node "$SHARED_DIR/scrub-secrets.js" < /tmp/claude-log.jsonl > /tmp/claude-log-scrubbed.jsonl; then
-    echo "⚠ 전체 기록을 남기지 못했어요 — 비밀 값을 가리지 못했어요" >&2
-    return 0
-  fi
-  for attempt in 1 2 3; do
-    download_or_empty "${log_path}?ref=${LOG_BRANCH}" /tmp/log-file.json
-    if node "$WORKSPACE_DIR/thread.js" log /tmp/claude-log-scrubbed.jsonl /tmp/log-file.json \
-      | github_api PUT "$log_path" --data-binary @- >/dev/null; then
-      return 0
-    fi
-    sleep "$attempt"
-  done
-  echo "⚠ 전체 기록을 남기지 못했어요" >&2
 }
 
 main

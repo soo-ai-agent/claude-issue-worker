@@ -42,8 +42,11 @@ const COMMAND_MEANINGS: CommandMeaning[] = [
   { command: /^mkdir\b/, meaning: "결과를 담을 폴더를 만들어요" },
 ];
 
+// 맞는 글의 보기: npm ci && npm test
+const COMMAND_JOINER = /&&|;/;
+
 export function readCommandSteps(command: string): CommandStep[] {
-  const parts = command.split(/&&|;/).map((part) => part.trim());
+  const parts = command.split(COMMAND_JOINER).map((part) => part.trim());
   const commands = parts.filter((part) => part !== "");
   return commands.map((part) => ({ part, meaning: findCommandMeaning(part) }));
 }

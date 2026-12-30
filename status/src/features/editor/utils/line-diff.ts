@@ -107,25 +107,27 @@ function countSameEnd(before: string[], after: string[], maxCount: number): numb
   return count;
 }
 
-// Myers 의 O(ND) 방식. left 를 가로, right 를 세로로 놓은 판에서 diagonal 은 대각선의 번호(가로 - 세로)이고,
-// farthestLeft 는 대각선마다 가장 멀리 간 가로 위치다
-
 // ponytail: 메모리가 고친 줄 수의 제곱으로 늘어, 이보다 많이 고치면 모두 바뀐 것으로 본다
 const MAX_EDITS = 2000;
 
+// Myers 의 O(ND) 방식
 function findShortestEdit(left: string[], right: string[]): ComparedLine[] | null {
   const maxEdits = Math.min(left.length + right.length, MAX_EDITS);
-  // 대각선 번호는 음수일 수 있어 배열의 가운데를 0번으로 쓴다
-  const center = maxEdits + 1;
-  const farthestLeft = new Int32Array(2 * center + 1);
+  const zeroDiagonalIndex = maxEdits + 1;
+  const farthestLeftByDiagonal = new Int32Array(2 * zeroDiagonalIndex + 1);
   const steps: Int32Array[] = [];
   for (let editCount = 0; editCount <= maxEdits; editCount += 1) {
-    steps.push(farthestLeft.slice(center - editCount - 1, center + editCount + 2));
+    steps.push(
+      farthestLeftByDiagonal.slice(
+        zeroDiagonalIndex - editCount - 1,
+        zeroDiagonalIndex + editCount + 2,
+      ),
+    );
     for (let diagonal = -editCount; diagonal <= editCount; diagonal += 2) {
-      const isAdding = isAddingStep(farthestLeft, center, diagonal, editCount);
+      const isAdding = isAddingStep(farthestLeftByDiagonal, zeroDiagonalIndex, diagonal, editCount);
       let leftIndex = isAdding
-        ? farthestLeft[center + diagonal + 1]
-        : farthestLeft[center + diagonal - 1] + 1;
+        ? farthestLeftByDiagonal[zeroDiagonalIndex + diagonal + 1]
+        : farthestLeftByDiagonal[zeroDiagonalIndex + diagonal - 1] + 1;
       let rightIndex = leftIndex - diagonal;
       while (
         leftIndex < left.length &&
@@ -135,7 +137,7 @@ function findShortestEdit(left: string[], right: string[]): ComparedLine[] | nul
         leftIndex += 1;
         rightIndex += 1;
       }
-      farthestLeft[center + diagonal] = leftIndex;
+      farthestLeftByDiagonal[zeroDiagonalIndex + diagonal] = leftIndex;
       if (leftIndex >= left.length && rightIndex >= right.length) {
         return makeLinesFromSteps(left, right, steps);
       }
@@ -145,8 +147,8 @@ function findShortestEdit(left: string[], right: string[]): ComparedLine[] | nul
 }
 
 function isAddingStep(
-  farthestLeft: Int32Array,
-  center: number,
+  farthestLeftByDiagonal: Int32Array,
+  zeroDiagonalIndex: number,
   diagonal: number,
   editCount: number,
 ): boolean {
@@ -156,7 +158,10 @@ function isAddingStep(
   if (diagonal === editCount) {
     return false;
   }
-  return farthestLeft[center + diagonal - 1] < farthestLeft[center + diagonal + 1];
+  return (
+    farthestLeftByDiagonal[zeroDiagonalIndex + diagonal - 1] <
+    farthestLeftByDiagonal[zeroDiagonalIndex + diagonal + 1]
+  );
 }
 
 function makeLinesFromSteps(left: string[], right: string[], steps: Int32Array[]): ComparedLine[] {
@@ -164,12 +169,12 @@ function makeLinesFromSteps(left: string[], right: string[], steps: Int32Array[]
   let leftIndex = left.length;
   let rightIndex = right.length;
   for (let editCount = steps.length - 1; editCount > 0; editCount -= 1) {
-    const farthestLeft = steps[editCount];
-    const center = editCount + 1;
+    const farthestLeftByDiagonal = steps[editCount];
+    const zeroDiagonalIndex = editCount + 1;
     const diagonal = leftIndex - rightIndex;
-    const isAdding = isAddingStep(farthestLeft, center, diagonal, editCount);
+    const isAdding = isAddingStep(farthestLeftByDiagonal, zeroDiagonalIndex, diagonal, editCount);
     const previousDiagonal = isAdding ? diagonal + 1 : diagonal - 1;
-    const previousLeft = farthestLeft[center + previousDiagonal];
+    const previousLeft = farthestLeftByDiagonal[zeroDiagonalIndex + previousDiagonal];
     const previousRight = previousLeft - previousDiagonal;
     const sameStart = isAdding ? previousLeft : previousLeft + 1;
     while (leftIndex > sameStart) {

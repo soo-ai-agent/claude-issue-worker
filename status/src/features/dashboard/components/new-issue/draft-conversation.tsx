@@ -1,20 +1,32 @@
+import { useQuery } from "@tanstack/react-query";
 import { useLayoutEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
+import { DRAFTS_PATH } from "@/config/paths";
 import { DraftMessages } from "@/features/dashboard/components/new-issue/draft-messages";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
-import { PastDrafts } from "@/features/dashboard/components/new-issue/past-drafts";
+import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
 import type { DraftTurnRow } from "@/features/dashboard/types";
+import {
+  DRAFT_STATE_TEXT,
+  DraftFilter,
+  filterDrafts,
+  makeDraftSummaries,
+} from "@/features/dashboard/utils/draft-threads";
 import { RECOMMEND_REQUEST } from "@/features/dashboard/utils/issue-draft";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
 import { type PromptOptions, PromptReader } from "@/features/prompt/types";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { ApiError } from "@/lib/api-error";
 import { isNotFound } from "@/lib/error-message";
+import { workspaceRunsOptions } from "@/lib/github/workspace";
 import type { WorkflowRun } from "@/types/github";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 const NEAR_BOTTOM_PX = 80;
+const RECENT_DRAFT_COUNT = 5;
 
 interface DraftConversationProps {
   threadId: string;
@@ -140,6 +152,54 @@ export function DraftConversation(props: DraftConversationProps) {
 }
 
 function doNothing() {}
+
+interface PastDraftsProps {
+  currentThreadId: string;
+  onOpenThread: (threadId: string) => void;
+}
+
+function PastDrafts({ currentThreadId, onOpenThread }: PastDraftsProps) {
+  const threadsQuery = useGetDraftThreads();
+  const runsQuery = useQuery(workspaceRunsOptions());
+  if (threadsQuery.error !== null) {
+    return <QueryErrorNotice error={threadsQuery.error} />;
+  }
+
+  const allDrafts = makeDraftSummaries(threadsQuery.data ?? [], runsQuery.data ?? [], Date.now());
+  const openDrafts = filterDrafts(allDrafts, DraftFilter.OPEN);
+  const pastDrafts = openDrafts.filter((draft) => draft.id !== currentThreadId);
+  if (pastDrafts.length === 0) {
+    return null;
+  }
+  return (
+    <section className={styles.past} aria-label="이어 할 대화">
+      <header className={styles.pastHead}>
+        <h4>이어 할 대화</h4>
+        <Link to={DRAFTS_PATH}>모두 보기 ({pastDrafts.length})</Link>
+      </header>
+      <ul>
+        {pastDrafts.slice(0, RECENT_DRAFT_COUNT).map((draft) => (
+          <li key={draft.id}>
+            <Button className={styles.pastOpen} onClick={() => onOpenThread(draft.id)}>
+              <strong>{draft.label}</strong>
+              <span>
+                {DRAFT_STATE_TEXT[draft.state]} ·{" "}
+                <span className="data-muted">{draft.turnCount}</span>번 주고받음 ·{" "}
+                <time
+                  className="data-muted"
+                  dateTime={draft.lastAt}
+                  title={getFullTimeText(draft.lastAt)}
+                >
+                  {getShortTimeText(draft.lastAt)}
+                </time>
+              </span>
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 function SendError({ error }: { error: Error }) {
   // 대화를 돌리는 파일이 없는 저장소에 보내면 GitHub 은 404 로 답한다

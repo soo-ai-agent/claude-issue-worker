@@ -1,21 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
 import { CommentForm } from "@/features/dashboard/components/comment-form";
 import { CommentList } from "@/features/dashboard/components/comment-list";
-import { issueDetailOptions } from "@/lib/github/issue";
 import type { Comment } from "@/types/github";
-import { isPlanComment } from "@/utils/comment-kind";
-
-const SPEC_START = "📋";
+import type { IssueDetail } from "@/types/shared";
+import { isPlanComment, isSpecComment } from "@/utils/comment-kind";
 
 export function IssuePlanRoute() {
-  const issueNumber = Number(useParams().issueNumber);
-  const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  if (detail === undefined) {
-    return null;
-  }
+  const detail = useOutletContext<IssueDetail>();
   const isClosed = detail.issue.state === "closed";
   return (
     <>
@@ -37,5 +30,5 @@ export function IssuePlanRoute() {
 }
 
 function isPlanOrSpecComment(comment: Comment): boolean {
-  return isPlanComment(comment) || comment.body.startsWith(SPEC_START);
+  return isPlanComment(comment) || isSpecComment(comment);
 }

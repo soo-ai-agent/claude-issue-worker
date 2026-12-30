@@ -18,7 +18,7 @@ interface SavedText {
   repositoryApiUrl?: string;
 }
 
-function encodePath(path: string): string {
+export function encodePath(path: string): string {
   return path.split("/").map(encodeURIComponent).join("/");
 }
 
@@ -98,11 +98,15 @@ export async function getLiveFolderEntries(path: string, ref: string): Promise<C
 }
 
 export function saveTextFile(saved: SavedText) {
-  return api.put(getContentsPath(saved.path, null, saved.repositoryApiUrl), {
+  const data: Record<string, string> = {
     message: saved.message,
     content: makeBase64Text(saved.text),
-    // undefined 인 값은 보내는 JSON 에서 빠진다
-    sha: saved.sha ?? undefined,
-    branch: saved.branch ?? undefined,
-  });
+  };
+  if (saved.sha !== null) {
+    data.sha = saved.sha;
+  }
+  if (saved.branch !== null) {
+    data.branch = saved.branch;
+  }
+  return api.put(getContentsPath(saved.path, null, saved.repositoryApiUrl), data);
 }

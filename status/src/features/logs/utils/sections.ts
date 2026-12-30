@@ -25,7 +25,7 @@ const GIT_LINE_STARTS = [
   " * [new",
 ];
 // 예: 「   0c8f190..d35ca74  claude/issue-7 -> claude/issue-7」
-const COMMIT_RANGE_PATTERN = /^\s+[0-9a-f]{7,}\.\.[0-9a-f]{7,}\s/;
+export const COMMIT_RANGE_PATTERN = /^\s+[0-9a-f]{7,}\.\.([0-9a-f]{7,})\s/;
 const TEST_LINE_STARTS = ["✔", "ℹ", "> ", "테스트 명령 종료 코드"];
 // 예: 「2/4 계획 — 무엇을 어떻게 고칠지 정해요」
 const STAGE_PATTERN = /^(\d+)\/(\d+)\s/;
@@ -171,9 +171,9 @@ function startClaudeCall(sections: OpenSection[], line: LogLine, callCount: numb
     return;
   }
 
-  // 단계 줄이 없던 옛 일꾼 로그는 계획 바로 다음 호출이 구현이다
   const hasPlan = sections.some((section) => section.title.startsWith("계획"));
-  const title = callCount === 2 && hasPlan ? `구현 · ${callTitle}` : callTitle;
+  const isOldWorkerImplementCall = callCount === 2 && hasPlan;
+  const title = isOldWorkerImplementCall ? `구현 · ${callTitle}` : callTitle;
   sections.push({ title, lines: [line], blockKind });
 }
 

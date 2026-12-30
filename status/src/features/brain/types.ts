@@ -18,7 +18,6 @@ export interface BrainNote {
   name: string;
   folder: string;
   properties: Record<string, PropertyValue>;
-  tags: string[];
   linkedNames: string[];
   wordCount: number;
 }

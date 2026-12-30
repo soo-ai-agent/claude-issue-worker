@@ -4,7 +4,7 @@ import { type EditorView, gutter, GutterMarker, type Panel, showPanel } from "@c
 import type { LineChange, LineHistoryRange } from "@/features/editor/types";
 import {
   type LineStamp,
-  makeChangesByLine,
+  makeChangeByLine,
   makeLineStamps,
   makeToneBySha,
 } from "@/features/editor/utils/line-history";
@@ -15,7 +15,7 @@ export function makeLineHistoryGutter(original: string, ranges: LineHistoryRange
     return [];
   }
   const originalLines = original.split("\n");
-  const changesByLine = makeChangesByLine(ranges, originalLines.length);
+  const changeByLine = makeChangeByLine(ranges, originalLines.length);
   const toneBySha = makeToneBySha(ranges);
   const editingMarker = new StampMarker("editing", 0);
   const markerByChange = new Map<LineChange, StampMarker>();
@@ -32,7 +32,7 @@ export function makeLineHistoryGutter(original: string, ranges: LineHistoryRange
 
   return [
     lineStamps.compute(["doc"], (state) =>
-      makeLineStamps(originalLines, changesByLine, state.doc.toJSON()),
+      makeLineStamps(originalLines, changeByLine, state.doc.toJSON()),
     ),
     showPanel.of(makeDetailPanel),
     gutter({

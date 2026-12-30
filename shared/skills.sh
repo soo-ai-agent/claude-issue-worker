@@ -57,7 +57,7 @@ remove_links_to_outside() {
 
 link_shared_skills() {
   local repo="$CLAUDE_SKILLS_REPO" group skill_dir skill_name linked="" skipped=""
-  for group in $(shared_skill_groups); do
+  for group in $(list_shared_skill_groups); do
     if [[ ! "$group" =~ $SKILL_GROUP_PATTERN || "$group" == . || "$group" == .. \
       || ! -d "$SHARED_SKILLS_SOURCE_DIR/skills/$group" ]]; then
       stop_with_message "공유 스킬 저장소(${repo})에 없는 그룹이에요: $group — CLAUDE_SKILLS_GROUPS 를 확인해 주세요"
@@ -82,7 +82,7 @@ link_shared_skills() {
   fi
 }
 
-shared_skill_groups() {
+list_shared_skill_groups() {
   local groups
   groups=$(printf '%s' "${CLAUDE_SKILLS_GROUPS:-}" | tr ',' ' ')
   if [ -n "${groups// /}" ]; then

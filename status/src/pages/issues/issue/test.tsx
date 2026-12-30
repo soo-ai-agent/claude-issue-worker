@@ -1,23 +1,18 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
 import { getIssuePath, TESTS_PATH } from "@/config/paths";
 import { CommentCard } from "@/features/dashboard/components/comment-card";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-test.module.css";
-import { getIssueTestRuns, getPullRequestNumbers } from "@/features/dashboard/utils/stage";
+import { getIssueTestRuns, getPullRequestNumbers } from "@/features/dashboard/utils/issue-runs";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
 import { FailedTests } from "@/features/tests/components/failed-tests";
-import { issueDetailOptions } from "@/lib/github/issue";
+import type { IssueDetail } from "@/types/shared";
 import { isTestComment } from "@/utils/comment-kind";
 
 export function IssueTestRoute() {
-  const issueNumber = Number(useParams().issueNumber);
-  const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  if (detail === undefined) {
-    return null;
-  }
+  const detail = useOutletContext<IssueDetail>();
   const isClosed = detail.issue.state === "closed";
   const prNumbers = getPullRequestNumbers(detail.pullRequest);
   const testRuns = getIssueTestRuns(detail.runs, detail.issue.number, prNumbers);
@@ -65,7 +60,7 @@ export function IssueTestRoute() {
       {testerCommits.length > 0 && (
         <p className={styles.more}>
           테스터가 올린 커밋 <span className="data">{testerCommits.length}</span>개는{" "}
-          <Link to={getIssuePath(issueNumber, `commits/${testerCommits[0].sha}`)}>
+          <Link to={getIssuePath(detail.issue.number, `commits/${testerCommits[0].sha}`)}>
             커밋 탭에서 보기
           </Link>
         </p>

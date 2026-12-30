@@ -10,7 +10,8 @@ import {
   findTaskNumberText,
   getCommitTypeLabel,
 } from "./commits";
-import type { Commit, CommitFile } from "@/types/github";
+import type { Commit } from "@/types/github";
+import type { ChangedFile } from "@/types/shared";
 
 function createCommit(sha: string, message: string): Commit {
   return {
@@ -20,7 +21,7 @@ function createCommit(sha: string, message: string): Commit {
   };
 }
 
-function createFile(filename: string, additions: number, deletions: number): CommitFile {
+function createFile(filename: string, additions: number, deletions: number): ChangedFile {
   return { filename, additions, deletions, status: "modified" };
 }
 

@@ -5,12 +5,13 @@ TEST_DIR=$(dirname "$0")
 . "$TEST_DIR/../shared/next-role.sh"
 . "$TEST_DIR/../shared/fill-prompt.sh"
 . "$TEST_DIR/lib.sh"
+. "$TEST_DIR/dashboard.sh"
 
 main() {
   read_test_settings
   read_options "$@"
 
-  stage "1/4 준비 — PR 브랜치와 바뀐 부분"
+  print_stage "1/4 준비 — PR 브랜치와 바뀐 부분"
   read_pr 테스트
   stop_if_uncommitted_changes
   check_out_pr_branch
@@ -23,10 +24,10 @@ main() {
   save_impact "$TARGET_BRANCH"
 
   if [ "$COMMAND_ONLY" = "true" ]; then
-    stage "2/4 테스트 쓰기 — 사람이 push 한 변경이라 건너뛰어요"
+    print_stage "2/4 테스트 쓰기 — 사람이 push 한 변경이라 건너뛰어요"
     printf 'VERDICT: PASSED\n\n사람이 push 한 변경이라 테스트를 쓰지 않고 테스트 명령만 돌렸어요.\n' > /tmp/test-report.md
   else
-    stage "2/4 테스트 쓰기 — Claude 가 완료 기준을 테스트로 옮겨요"
+    print_stage "2/4 테스트 쓰기 — Claude 가 완료 기준을 테스트로 옮겨요"
     stop_if_no_test_paths
     write_prompt
     run_claude
@@ -34,16 +35,16 @@ main() {
     stop_if_tester_changed_other_files
   fi
 
-  stage "3/4 테스트 돌리기 — 테스트 명령을 실행해요"
+  print_stage "3/4 테스트 돌리기 — 테스트 명령을 실행해요"
   run_test_command
   keep_captures
-  VERDICT=$(final_verdict /tmp/test-report.md "$TEST_EXIT_CODE")
+  VERDICT=$(get_final_verdict /tmp/test-report.md "$TEST_EXIT_CODE")
 
-  stage "4/4 결과 올리기 — 테스트 push, 코멘트, 다음 역할"
+  print_stage "4/4 결과 올리기 — 테스트 push, 코멘트, 다음 역할"
   push_tests
   write_test_comment
   publish_for_dashboard
-  say_did "$(did_sentence)"
+  say_did "$(make_did_sentence)"
   act_on_verdict
 }
 
@@ -146,8 +147,8 @@ run_claude() {
   if ! print_diff_and_request \
     | run_claude_cli "$(cat /tmp/prompt.txt)" \
       --permission-mode acceptEdits \
-      --allowedTools "$(allowed_tools)" \
-      --disallowedTools "$(blocked_tools)"; then
+      --allowedTools "$(list_allowed_tools)" \
+      --disallowedTools "$(list_blocked_tools)"; then
     echo "⚠ Claude 가 실패로 끝났어요 — 판정 줄이 없으면 사람에게 넘깁니다" >&2
   fi
   finish_activity_comment
@@ -157,19 +158,17 @@ run_claude() {
   cat /tmp/test-report.md
 }
 
-allowed_tools() {
-  local tools="Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*)"
+list_allowed_tools() {
+  local tools="$COMMIT_TOOLS"
   if [ -n "$CLAUDE_ALLOWED_TOOLS" ]; then
     tools="$tools,$CLAUDE_ALLOWED_TOOLS"
   else
-    tools="$tools,Bash(python3 -m venv:*),Bash(.venv/bin/pip:*),Bash(.venv/bin/python:*)"
-    tools="$tools,Bash(python3 -m unittest:*),Bash(python3 -m pytest:*)"
-    tools="$tools,Bash(npm ci:*),Bash(npm install:*),Bash(npm run build:*)"
-    tools="$tools,Bash(npm test:*),Bash(npm run test:*),Bash(npx tsc:*)"
+    tools="$tools,$INSTALL_AND_BUILD_TOOLS"
+    tools="$tools,Bash(python3 -m unittest:*),Bash(python3 -m pytest:*),Bash(npm test:*),Bash(npm run test:*)"
   fi
   # 허용하지 않으면 실행마다 승인 대기로 막혀 턴을 버린다
-  tools="$tools$(test_command_tools)"
-  tools="$tools$(mcp_allowed_tools)"
+  tools="$tools$(list_test_command_tools)"
+  tools="$tools$(list_mcp_tools)"
   printf '%s' "$tools"
 }
 
@@ -183,17 +182,17 @@ commit_remaining_changes() {
 
 stop_if_tester_changed_other_files() {
   local settings_files other_files
-  settings_files=$(changed_settings_files "$START_COMMIT")
+  settings_files=$(list_changed_settings_files "$START_COMMIT")
   if [ -n "$settings_files" ]; then
-    settings_files=$(in_one_line "$settings_files")
+    settings_files=$(join_lines "$settings_files")
     tell_pr_and_stop "테스터가 고치면 안 되는 파일을 고쳐서 올리지 않았어요." \
       "설정 파일을 고쳤어요: ${settings_files}" \
       "설정 파일(${settings_files})을 직접 고칠지, 그대로 두고 테스트를 다시 돌릴지 정해 주세요."
   fi
 
-  other_files=$(changed_other_files "$START_COMMIT")
+  other_files=$(list_changed_other_files "$START_COMMIT")
   if [ -n "$other_files" ]; then
-    other_files=$(in_one_line "$other_files")
+    other_files=$(join_lines "$other_files")
     tell_pr_and_stop "테스터가 고치면 안 되는 파일을 고쳐서 올리지 않았어요." \
       "테스트 파일(${CLAUDE_TEST_PATHS})이 아닌 파일을 고쳤어요: ${other_files}" \
       "${other_files} 파일을 직접 고칠지, 다른 방법으로 할지 이 PR 의 이슈에 코멘트로 알려 주세요."
@@ -202,7 +201,7 @@ stop_if_tester_changed_other_files() {
 
 run_test_command() {
   # 출력이 브랜치에 올라가므로 MCP 비밀도 검사 명령에 넘기지 않는다
-  without_secrets bash -c "$CLAUDE_TEST_COMMAND" 2>&1 | tee /tmp/test-command.log
+  run_without_secrets bash -c "$CLAUDE_TEST_COMMAND" 2>&1 | tee /tmp/test-command.log
   TEST_EXIT_CODE=$?
   echo "테스트 명령 종료 코드: ${TEST_EXIT_CODE}"
 }
@@ -233,7 +232,7 @@ push_tests() {
 
 write_test_comment() {
   local result_text
-  result_text=$(result_in_words)
+  result_text=$(get_result_text)
   write_summary "### ${TEST_TITLE} — ${result_text} · PR #${PR_NUMBER}"
   {
     printf '## %s — %s\n\n' "$TEST_TITLE" "$result_text"
@@ -252,7 +251,7 @@ write_test_comment() {
   write_comment "$PR_NUMBER" /tmp/test-note.md
 }
 
-result_in_words() {
+get_result_text() {
   case "$VERDICT" in
     PASSED)  echo "✅ 통과" ;;
     FAILED)
@@ -262,7 +261,7 @@ result_in_words() {
         local rounds_so_far this_round
         rounds_so_far=$(count_test_failures)
         this_round=$((rounds_so_far + 1))
-        echo "${TEST_FAILED_TEXT} (${this_round}/$(max_rounds))"
+        echo "${TEST_FAILED_TEXT} (${this_round}/$(get_max_rounds))"
       fi
       ;;
     BLOCKED) echo "⚠️ 실행 불가" ;;
@@ -274,152 +273,14 @@ count_test_failures() {
   count_comments_with_title "$PR_NUMBER" "$TEST_FAILED_TITLE"
 }
 
-# 대시보드는 브라우저에서 Actions 아티팩트(zip)를 열 수 없어 전용 브랜치에 올린다.
-# 캡처가 기록에 쌓여 저장소가 커지지 않게 브랜치는 늘 부모 없는 커밋 하나로 갈아 끼운다
-# ponytail: 닫힌 PR 의 폴더는 지우지 않는다. 브랜치가 커지면 열린 PR 만 남기게
-DASHBOARD_BRANCH=claude-tests
-DASHBOARD_DIR=/tmp/dashboard-log
-CAPTURE_MAX_FILES=40
-CAPTURE_MAX_BYTES=2000000
-
-publish_for_dashboard() {
-  local folder="tests/pr-${PR_NUMBER}" try
-  for try in 1 2 3; do
-    if push_dashboard_folder "$folder"; then
-      echo "대시보드에 테스트 결과를 올렸어요: ${DASHBOARD_BRANCH}/${folder}"
-      git worktree remove --force "$DASHBOARD_DIR"
-      return 0
-    fi
-    # 다른 테스터가 그사이 같은 브랜치에 썼을 수 있어 다시 받아 처음부터 쓴다
-    sleep "$try"
-  done
-  git worktree remove --force "$DASHBOARD_DIR" 2>/dev/null
-  echo "⚠ 대시보드에 테스트 결과를 올리지 못했어요 — 테스트는 계속"
-}
-
-push_dashboard_folder() {
-  local folder="$1" files commit
-  if ! open_dashboard_branch; then
-    return 1
-  fi
-  if ! write_dashboard_folder "${DASHBOARD_DIR}/${folder}"; then
-    return 1
-  fi
-
-  if ! git -C "$DASHBOARD_DIR" add -A .; then
-    return 1
-  fi
-  files=$(git -C "$DASHBOARD_DIR" write-tree)
-  if ! commit=$(git -C "$DASHBOARD_DIR" commit-tree "$files" -m "test:PR #${PR_NUMBER} 테스트 결과"); then
-    return 1
-  fi
-  git -C "$DASHBOARD_DIR" push -q "--force-with-lease=refs/heads/${DASHBOARD_BRANCH}:${DASHBOARD_LEASE}" \
-    origin "${commit}:refs/heads/${DASHBOARD_BRANCH}"
-}
-
-open_dashboard_branch() {
-  git worktree remove --force "$DASHBOARD_DIR" 2>/dev/null
-  rm -rf "$DASHBOARD_DIR"
-  git worktree prune
-  if git fetch -q origin "+refs/heads/${DASHBOARD_BRANCH}:refs/remotes/origin/${DASHBOARD_BRANCH}" 2>/dev/null; then
-    DASHBOARD_LEASE=$(git rev-parse "origin/${DASHBOARD_BRANCH}")
-    git worktree add -q --detach "$DASHBOARD_DIR" "origin/${DASHBOARD_BRANCH}"
-    return $?
-  fi
-
-  # 빈 값이면 그사이 누가 브랜치를 만들었을 때 push 가 거절된다
-  DASHBOARD_LEASE=""
-  if ! git worktree add -q --detach "$DASHBOARD_DIR" HEAD; then
-    return 1
-  fi
-  git -C "$DASHBOARD_DIR" rm -rqf .
-}
-
-write_dashboard_folder() {
-  local folder="$1"
-  rm -rf "${folder:?}"
-  mkdir -p "$folder"
-  print_without_verdict_line /tmp/test-report.md > "$folder/report.md"
-  tail -n 400 /tmp/test-command.log > "$folder/command.log" 2>/dev/null
-  copy_dashboard_captures "$folder/captures"
-  if ! node "$TEST_DIR/write-result.js" "$folder/result.json" "$GITHUB_RUN_ID" "$PR_NUMBER" "$VERDICT" \
-    "$TEST_EXIT_CODE" "$CLAUDE_TEST_COMMAND" "$folder/captures"; then
-    return 1
-  fi
-  write_dashboard_impact "$folder/impact.json"
-  write_dashboard_graph "$folder/graph.json"
-}
-
-copy_dashboard_captures() {
-  local target="$1" file relative count=0
-  if [ ! -d /tmp/test-captures ]; then
-    return 0
-  fi
-  find /tmp/test-captures -type f \
-    \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.webp' \) \
-    | sort > /tmp/capture-files.txt
-  while IFS= read -r file; do
-    if [ "$count" -ge "$CAPTURE_MAX_FILES" ]; then
-      echo "캡처가 ${CAPTURE_MAX_FILES}개를 넘어 나머지는 대시보드에 올리지 않아요"
-      break
-    fi
-    if [ "$(wc -c < "$file")" -gt "$CAPTURE_MAX_BYTES" ]; then
-      continue
-    fi
-    relative="${file#/tmp/test-captures/}"
-    mkdir -p "${target}/$(dirname "$relative")"
-    cp "$file" "${target}/${relative}"
-    count=$((count + 1))
-  done < /tmp/capture-files.txt
-}
-
-# IMPACT_JSON 은 Claude 실행 전에 채운 변수다. /tmp/impact.json 은 Claude 가 바꿀 수 있어 쓰지 않는다
-write_dashboard_impact() {
-  local file="$1"
-  if [ -z "$IMPACT_JSON" ]; then
-    return 0
-  fi
-  if ! printf '%s\n' "$IMPACT_JSON" | add_commit_and_hide_secrets 2 > "$file"; then
-    rm -f "$file"
-    echo "⚠ 영향 범위를 대시보드에 올리지 못했어요 — 테스트 결과는 계속 올려요"
-  fi
-}
-
-# 테스터가 쓴 테스트도 표에 들도록 save_impact 때가 아니라 올릴 때 계산한다
-write_dashboard_graph() {
-  local file="$1" table_file
-  if ! table_file=$(mktemp); then
-    return 0
-  fi
-  if ! make_dashboard_graph "$table_file" "$file"; then
-    rm -f "$file"
-    echo "영향 범위 표(graph.json)는 올리지 않았어요 — JS/TS 저장소가 아니거나 계산하지 못했어요 — 테스트 결과는 계속 올려요"
-  fi
-  rm -f "$table_file"
-}
-
-make_dashboard_graph() {
-  local table_file="$1" file="$2"
-  if ! without_secrets env "IMPACT_GRAPH_FILE=$table_file" timeout 60 node "$SHARED_DIR/impact.js" 2>/dev/null; then
-    return 1
-  fi
-  add_commit_and_hide_secrets 0 < "$table_file" > "$file"
-}
-
-add_commit_and_hide_secrets() {
-  local indent="$1" head_commit
-  head_commit=$(git rev-parse HEAD)
-  node "$TEST_DIR/add-commit.js" "$head_commit" "$indent" | node "$SHARED_DIR/scrub-secrets.js"
-}
-
-did_sentence() {
+make_did_sentence() {
   local wrote="테스트를 쓰고"
   if [ "$COMMAND_ONLY" = "true" ]; then
     wrote="테스트를"
   fi
   case "$VERDICT" in
     PASSED) echo "${wrote} 돌려 통과시켰어요. $(read_reason /tmp/test-report.md)" ;;
-    FAILED) echo "${wrote} 돌렸는데 통과하지 못했어요. $(failure_reason)" ;;
+    FAILED) echo "${wrote} 돌렸는데 통과하지 못했어요. $(get_failure_reason)" ;;
     *)      echo "테스트를 끝까지 돌리지 못했어요. $(read_reason /tmp/test-report.md)" ;;
   esac
 }
@@ -441,8 +302,8 @@ act_on_verdict() {
       ;;
     *)
       tell_pr_and_stop "테스트를 끝까지 돌리지 못해 통과인지 알 수 없어요." \
-        "$(reason_or /tmp/test-report.md "테스터가 일부를 확인하지 못했어요(판정: ${VERDICT}). 무엇을 못 했는지는 바로 위 테스트 결과에 있어요.")" \
-        "$(ask_or /tmp/test-report.md "테스트가 확인하지 못한 완료 기준이 맞게 되는지 직접 해 보고, 되면 이 PR 을 병합해 주세요.")"
+        "$(get_reason_or /tmp/test-report.md "테스터가 일부를 확인하지 못했어요(판정: ${VERDICT}). 무엇을 못 했는지는 바로 위 테스트 결과에 있어요.")" \
+        "$(get_ask_or /tmp/test-report.md "테스트가 확인하지 못한 완료 기준이 맞게 되는지 직접 해 보고, 되면 이 PR 을 병합해 주세요.")"
       ;;
   esac
 }
@@ -457,8 +318,8 @@ start_reviewer() {
 }
 
 leave_to_author() {
-  halt_pr "$PR_NUMBER" "테스트가 통과하지 못했어요." \
-    "$(failure_reason) 사람이 직접 올린 변경이라 일꾼을 다시 부르지 않았어요." \
+  stop_pr "$PR_NUMBER" "테스트가 통과하지 못했어요." \
+    "$(get_failure_reason) 사람이 직접 올린 변경이라 일꾼을 다시 부르지 않았어요." \
     "직접 올린 코드를 테스트 명령(${CLAUDE_TEST_COMMAND})이 통과하도록 고쳐서 다시 올려 주세요."
   echo "실패 — 사람이 push 한 변경이라 재작업을 띄우지 않아요"
 }
@@ -469,11 +330,11 @@ ask_fix_after_failed_test() {
   ask_worker_to_fix "$rounds" /tmp/test-note.md \
     "테스트가 ${rounds}번 통과하지 못해 멈췄어요." \
     "테스트가 통과하지 못했는데 일꾼을 다시 시작하지 못했어요." \
-    "$(failure_ask)" \
-    "$(failure_reason)"
+    "$(get_failure_ask)" \
+    "$(get_failure_reason)"
 }
 
-failure_reason() {
+get_failure_reason() {
   if [ "$(read_verdict /tmp/test-report.md)" = "FAILED" ]; then
     read_reason /tmp/test-report.md
   else
@@ -482,10 +343,10 @@ failure_reason() {
 }
 
 # 다른 판정의 부탁(예: 되면 병합)은 실패한 PR 에 맞지 않는다
-failure_ask() {
+get_failure_ask() {
   local ask="통과하지 못한 테스트에서 어떤 결과가 맞는지 이 PR 의 이슈에 코멘트로 알려 주세요."
   if [ "$(read_verdict /tmp/test-report.md)" = "FAILED" ]; then
-    ask_or /tmp/test-report.md "$ask"
+    get_ask_or /tmp/test-report.md "$ask"
   else
     printf '%s' "$ask"
   fi

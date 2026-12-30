@@ -10,7 +10,7 @@ check_env() {
 read_settings() {
   local settings_script=/tmp/agent-settings.sh
   # shellcheck disable=SC2086
-  if ! python3 "$SHARED_DIR/read-settings.py" ${SETTINGS_FILES:-$(settings_file_paths)} > "$settings_script"; then
+  if ! python3 "$SHARED_DIR/read-settings.py" ${SETTINGS_FILES:-$(list_settings_files)} > "$settings_script"; then
     stop_with_message "설정 파일을 읽지 못했어요 — YAML 문법과 PyYAML 설치를 확인하세요"
   fi
   . "$settings_script"
@@ -18,7 +18,7 @@ read_settings() {
   fetch_shared_skills
 }
 
-settings_file_paths() {
+list_settings_files() {
   if [ -n "$CLAUDE_SETTINGS" ]; then
     echo "$CLAUDE_SETTINGS"
   else
@@ -36,7 +36,7 @@ use_default_branch_settings() {
   fi
 
   SETTINGS_FILES=""
-  for path in $(settings_file_paths); do
+  for path in $(list_settings_files); do
     index=$((index + 1))
     settings_copy="/tmp/default-settings-$index.yml"
     copy_file_from_branch "$ref" "$path" "$settings_copy"
@@ -72,7 +72,7 @@ export_mcp_env() {
 }
 
 # 대상 저장소의 코드를 돌리는 명령에는 엔진의 비밀 값을 넘기지 않는다
-without_secrets() {
+run_without_secrets() {
   local secrets=(-u GITHUB_TOKEN -u CLAUDE_CODE_OAUTH_TOKEN -u CLAUDE_SKILLS_TOKEN -u CLAUDE_MCP_ENV) name
   for name in ${MCP_ENV_NAMES:-}; do
     secrets+=(-u "$name")

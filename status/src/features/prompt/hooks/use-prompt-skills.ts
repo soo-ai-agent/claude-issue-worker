@@ -36,15 +36,17 @@ export function usePromptSkills(reader: PromptReader, isListNeeded: boolean): Pr
   const isSharedPending =
     repo !== "" &&
     (repository.status === "pending" || (isRepositoryFound && shared.status === "pending"));
-  const sharedError = [repository, shared].find((loaded) => loaded.status === "error");
+  const failedLoad = [repository, shared].find((loaded) => loaded.status === "error");
 
   const setting = SETTINGS[reader];
   const settingNames = setting.skills === null ? [] : splitNames(values[setting.skills]);
-  return {
-    defaultModel: values[setting.model] || values.CLAUDE_MODEL || "",
-    alwaysNames: [...new Set([...settingNames, ...REQUIRED_SKILLS])],
-    skills: mergeSkills(localQuery.data ?? [], pickSkillsInGroups(sharedSkills, groups)),
-    isPending: isListNeeded && !settingsQuery.isError && (localQuery.isPending || isSharedPending),
-    error: settingsQuery.error ?? localQuery.error ?? sharedError?.error ?? null,
-  };
+  const defaultModel = values[setting.model] || values.CLAUDE_MODEL || "";
+  const alwaysNames = [...new Set([...settingNames, ...REQUIRED_SKILLS])];
+
+  const pickedSkills = pickSkillsInGroups(sharedSkills, groups);
+  const skills = mergeSkills(localQuery.data ?? [], pickedSkills);
+  const isListPending = localQuery.isPending || isSharedPending;
+  const isPending = isListNeeded && !settingsQuery.isError && isListPending;
+  const error = settingsQuery.error ?? localQuery.error ?? failedLoad?.error ?? null;
+  return { defaultModel, alwaysNames, skills, isPending, error };
 }

@@ -15,8 +15,8 @@ const ThemeContext = createContext<Theme | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState(readSavedMode);
-  const prefersDark = useSyncExternalStore(watchDarkPreference, readDarkPreference);
-  const theme = getScreenTheme(mode, prefersDark);
+  const isSystemDark = useSyncExternalStore(watchDarkPreference, readDarkPreference);
+  const theme = getScreenTheme(mode, isSystemDark);
 
   function changeMode(newMode: ThemeMode) {
     setMode(newMode);

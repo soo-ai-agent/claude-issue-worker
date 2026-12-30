@@ -21,8 +21,8 @@ import { SkillsUnavailable } from "@/features/skills/components/skills-unavailab
 import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
 import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import { findRolesUsingSkill, findSkill } from "@/features/skills/utils/shared-skills";
-import { makeDeleteChange } from "@/features/skills/utils/skill-settings";
+import { findSkill } from "@/features/skills/utils/shared-skills";
+import { findRolesUsingSkill, makeDeleteChange } from "@/features/skills/utils/skill-settings";
 import type { SharedSkill } from "@/features/skills/types";
 
 export function SkillDetailRoute() {

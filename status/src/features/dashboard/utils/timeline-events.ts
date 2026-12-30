@@ -1,14 +1,16 @@
 import { REPOSITORY } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
 import { Actor, type TimelineDay, type TimelineEvent } from "@/features/dashboard/types";
+import { getFirstLine } from "@/features/dashboard/utils/comment-title";
+import { getCommitSubject } from "@/features/dashboard/utils/commits";
 import {
   findRunRole,
   findRunTarget,
   getIssueTestRuns,
   getPullRequestNumbers,
   isRunOfIssue,
-  MODULE_TEXT,
-} from "@/features/dashboard/utils/stage";
+} from "@/features/dashboard/utils/issue-runs";
+import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
 import type { Comment, Commit, IssueEvent, WorkflowRun } from "@/types/github";
 import type { IssueDetail, TimelineSource } from "@/types/shared";
@@ -141,10 +143,11 @@ const ACTOR_BY_COMMENT_START: [string, Actor][] = [
 
 // 맞는 예: https://github.com/o/r/pull/7#issuecomment-1
 const PULL_URL = /\/pull\/\d+/;
+const LEADING_HASHES = /^#+\s*/;
 
 function makeCommentEvent(comment: Comment): TimelineEvent {
   const number = comment.issue_url.slice(comment.issue_url.lastIndexOf("/") + 1);
-  const title = getFirstLine(comment.body).replace(/^#+\s*/, "");
+  const title = getFirstLine(comment.body).replace(LEADING_HASHES, "");
   return {
     time: comment.created_at,
     numberText: `#${number}`,
@@ -174,23 +177,22 @@ function makeCommitEvent(
     numberText: `#${issueNumber}`,
     isPullRequest: false,
     actor: isTesterCommit(commit, testRuns) ? Actor.TESTER : Actor.WORKER,
-    text: `커밋: ${getFirstLine(commit.commit.message)}`,
+    text: `커밋: ${getCommitSubject(commit)}`,
     url: commit.html_url,
   };
 }
 
 function makeFailedRunEvent(run: WorkflowRun): TimelineEvent {
   const role = findRunRole(run);
-  // 예: 「이슈 #5」, 「PR #10」
   const target = findRunTarget(run);
   let numberText = "";
   let isPullRequest = false;
   let text = `실행 실패: ${run.display_title}`;
   if (role !== null && target !== null) {
-    numberText = target.slice(target.indexOf("#"));
-    isPullRequest = target.startsWith("PR");
-    const prText = isPullRequest ? ` (${target})` : "";
-    text = `실행 실패: ${MODULE_TEXT[role]}${prText}`;
+    numberText = `#${target.number}`;
+    isPullRequest = target.isPullRequest;
+    const prText = isPullRequest ? ` (PR ${numberText})` : "";
+    text = `실행 실패: ${ROLE_TEXT[role]}${prText}`;
   }
   return {
     time: run.updated_at,
@@ -200,8 +202,4 @@ function makeFailedRunEvent(run: WorkflowRun): TimelineEvent {
     text,
     url: run.html_url,
   };
-}
-
-function getFirstLine(text: string): string {
-  return text.split("\n")[0];
 }

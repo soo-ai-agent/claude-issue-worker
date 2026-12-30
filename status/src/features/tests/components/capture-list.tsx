@@ -4,6 +4,8 @@ import { useState } from "react";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
+import { captureOptions, type ImageSize } from "@/features/tests/api/read-capture";
+import { CaptureViewer, type ViewerImage } from "@/features/tests/components/capture-viewer";
 import styles from "@/features/tests/components/tests.module.css";
 import { useObjectUrl } from "@/features/tests/hooks/use-object-url";
 import {
@@ -16,8 +18,6 @@ import {
 } from "@/features/tests/utils/tests";
 import { readTestSteps, type TestStep } from "@/features/tests/utils/test-report";
 import { testFileOptions } from "@/lib/github/tests";
-import { CaptureViewer, type ViewerImage } from "@/pages/tests/capture-viewer";
-import { captureOptions, type ImageSize } from "@/pages/tests/read-capture";
 import type { TestResult } from "@/types/shared";
 
 interface Shot extends ViewerImage {

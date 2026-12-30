@@ -13,7 +13,7 @@ start_workflow() {
   local workflow_file="$1"
   shift
   node "$SHARED_DIR/print-workflow-request.js" "${WORKFLOW_REF:-$CLAUDE_DEFAULT_BRANCH}" "$@" \
-    | github_api POST "actions/workflows/${workflow_file}/dispatches" --data-binary @- >/dev/null
+    | call_github_api POST "actions/workflows/${workflow_file}/dispatches" --data-binary @- >/dev/null
 }
 
 has_tester() {
@@ -58,7 +58,7 @@ start_next_role_after_test() {
 }
 
 # 사람이 올린 PR 에는 pull_request 이벤트로 테스터와 리뷰어가 함께 뜬다. 그때 리뷰어는 물러난다
-tester_runs_first() {
+is_tester_first() {
   if [ "$CLAUDE_EVENT_NAME" != "pull_request" ]; then
     return 1
   fi
@@ -71,8 +71,8 @@ ask_worker_to_fix() {
   if [ -n "$last_reason" ]; then
     why="일꾼이 여러 번 고쳤지만 아직 풀리지 않았어요. 마지막 결과: ${last_reason}"
   fi
-  if [ "$rounds_so_far" -ge "$(max_rounds)" ]; then
-    halt_pr "$PR_NUMBER" "$message_at_max_rounds" "$why" "$ask"
+  if [ "$rounds_so_far" -ge "$(get_max_rounds)" ]; then
+    stop_pr "$PR_NUMBER" "$message_at_max_rounds" "$why" "$ask"
     return 0
   fi
 
@@ -86,7 +86,7 @@ ask_worker_to_fix() {
 }
 
 # 대시보드 검사와 같은 조건이다. 숫자가 아닌 값으로 [ -ge ] 가 실패하면 재작업이 끝없이 돈다
-max_rounds() {
+get_max_rounds() {
   case "$CLAUDE_MAX_ROUNDS" in
     '' | *[!0-9]* | 0*) echo 3 ;;
     *) echo "$CLAUDE_MAX_ROUNDS" ;;
@@ -111,7 +111,7 @@ read_pr_comments() {
   local pr_number="$1" page=1 comments_in_page
   echo '[]' > /tmp/pr-comments.json
   while true; do
-    if ! github_api GET "issues/${pr_number}/comments?per_page=100&page=${page}" > /tmp/pr-comments-page.json; then
+    if ! call_github_api GET "issues/${pr_number}/comments?per_page=100&page=${page}" > /tmp/pr-comments-page.json; then
       return 1
     fi
     if ! comments_in_page=$(node "$SHARED_DIR/add-comments-page.js"); then

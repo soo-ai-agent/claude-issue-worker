@@ -8,8 +8,7 @@ import { LeaveConfirm } from "@/components/ui/leave-confirm";
 import { Section } from "@/components/ui/section";
 import { SettingFieldRow } from "@/features/settings/components/setting-field-row";
 import type { SettingField } from "@/features/settings/types";
-import { getChangedSettings } from "@/features/settings/utils/setting-changes";
-import { makeSettingRows } from "@/features/settings/utils/setting-row";
+import { getChangedSettings, makeSettingRows } from "@/features/settings/utils/setting-row";
 import { QuickSetup } from "@/features/tests/components/quick-setup";
 import { saveSettings, settingsFileOptions } from "@/lib/github/settings";
 import styles from "./settings-form.module.css";
@@ -92,7 +91,6 @@ function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsPr
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // 저장 버튼이 막혀 있어도 입력 칸에서 Enter 를 누르면 폼이 제출된다
     if (canSave) {
       save.mutate(changedValues, { onSuccess: reset });
     }

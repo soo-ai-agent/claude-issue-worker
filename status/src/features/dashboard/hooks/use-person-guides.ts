@@ -7,6 +7,7 @@ import {
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 import { personCommentsOptions } from "@/lib/github/issue";
+import type { PersonComments } from "@/types/shared";
 
 export function usePersonGuides() {
   const boardQuery = useQuery(boardOptions());
@@ -18,6 +19,12 @@ export function usePersonGuides() {
       return personCommentsOptions(issue.number, pullRequest?.number ?? null, changedAt);
     }),
   });
-  const comments = commentQueries.map((query) => query.data);
-  return makePersonGuides(cards, cardsToRead, comments);
+  const commentsByIssue = new Map<number, PersonComments>();
+  for (const [index, card] of cardsToRead.entries()) {
+    const comments = commentQueries[index].data;
+    if (comments !== undefined) {
+      commentsByIssue.set(card.issue.number, comments);
+    }
+  }
+  return makePersonGuides(cards, commentsByIssue);
 }

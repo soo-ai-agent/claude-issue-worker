@@ -1,4 +1,4 @@
-changed_test_files() {
+list_changed_test_files() {
   local start_commit="$1" file
   git diff --name-only "$start_commit" HEAD | while IFS= read -r file; do
     if is_test_file "$file"; then
@@ -7,7 +7,7 @@ changed_test_files() {
   done
 }
 
-changed_other_files() {
+list_changed_other_files() {
   local start_commit="$1" file
   git diff --name-only "$start_commit" HEAD | while IFS= read -r file; do
     if ! is_test_file "$file"; then
@@ -16,10 +16,10 @@ changed_other_files() {
   done
 }
 
-changed_settings_files() {
+list_changed_settings_files() {
   local start_commit="$1"
   # shellcheck disable=SC2086
-  git diff --name-only "$start_commit" HEAD -- $(settings_file_paths)
+  git diff --name-only "$start_commit" HEAD -- $(list_settings_files)
 }
 
 # CLAUDE_TEST_PATHS 의 예: tests/* *.test.js
@@ -36,7 +36,7 @@ is_test_file() {
   return 1
 }
 
-in_one_line() {
+join_lines() {
   local lines="$1"
   printf '%s' "$lines" | tr '\n' ' '
 }

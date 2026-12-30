@@ -43,8 +43,8 @@ interface WorkbenchProps {
 export function Workbench({ branch, detail }: WorkbenchProps) {
   const address = useFileAddress();
   const { drafts, setDrafts, isSaveFailed } = useDrafts(branch);
-  const [showsAllFiles, setShowsAllFiles] = useState(false);
-  const [showsHistory, setShowsHistory] = useState(false);
+  const [isAllFilesShown, setIsAllFilesShown] = useState(false);
+  const [isHistoryShown, setIsHistoryShown] = useState(false);
   const [isListFolded, setIsListFolded] = useState(() => loadFolded(LIST_FOLD_KEY));
   const previewRef = useRef<HTMLElement>(null);
 
@@ -133,7 +133,7 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
         detail={detail}
         committed={drafts.committed}
         codeRef={codeRef}
-        focusOnShow={uploaded !== undefined}
+        isFocusedOnShow={uploaded !== undefined}
         onDismiss={() => setDrafts((set) => ({ ...set, committed: null }))}
       />
       {draftPaths.length > 0 && (
@@ -156,10 +156,10 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
           changedPaths={changedPaths}
           draftPaths={draftPaths}
           selectedPath={selectedPath}
-          showsAll={showsAllFiles}
+          isAllFilesShown={isAllFilesShown}
           isFolded={isListFolded}
           onSelect={openFile}
-          onShowsAllChange={setShowsAllFiles}
+          onAllFilesShownChange={setIsAllFilesShown}
         />
         <section ref={previewRef} className={styles.preview} tabIndex={-1} aria-label="파일 내용">
           <TabBar
@@ -185,8 +185,8 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
               drafts={drafts}
               setDrafts={setDrafts}
               commitBlock={commitBlock}
-              showsHistory={showsHistory}
-              onToggleHistory={() => setShowsHistory(!showsHistory)}
+              isHistoryShown={isHistoryShown}
+              onToggleHistory={() => setIsHistoryShown(!isHistoryShown)}
             />
           )}
         </section>

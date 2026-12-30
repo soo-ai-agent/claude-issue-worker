@@ -37,7 +37,7 @@ export function CompareSummary({
   casesTabTo,
 }: CompareSummaryProps) {
   const regressionCount = countRegressions(diffs);
-  const needsReview = regressionCount > 0 || candidate.partial;
+  const isReviewNeeded = regressionCount > 0 || candidate.partial;
   // 실패 로그는 기본 브랜치의 최신 결과에만 있다
   const isLatest = candidateSource.kind === EvalSourceKind.LATEST;
   const hasFailure = candidate.cases.some((evalCase) => evalCase.failures.length > 0);
@@ -62,8 +62,8 @@ export function CompareSummary({
           </h3>
           <div className={styles.summaryMeta}>
             <StatusBadge
-              tone={needsReview ? StatusTone.FAILED : StatusTone.OK}
-              label={needsReview ? `검토 필요 · 회귀 ${regressionCount}` : "통과"}
+              tone={isReviewNeeded ? StatusTone.FAILED : StatusTone.OK}
+              label={isReviewNeeded ? `검토 필요 · 회귀 ${regressionCount}` : "통과"}
             />
             <span className={styles.condition}>
               {candidate.model} · 채점 {candidate.judgeModel} · 사례당 {candidate.runs}회

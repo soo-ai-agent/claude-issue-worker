@@ -76,26 +76,26 @@ export function CaseDrawer({ diff, baselineLabel, candidateLabel, onClose }: Cas
             닫기
           </Button>
         </header>
-        {diff.before === null && (
+        {diff.baselineCase === null && (
           <p className={styles.banner} data-change={CellChange.NEW}>
             기준 결과에 없던 사례예요
           </p>
         )}
         <Counters diff={diff} />
         <div className={styles.outputs}>
-          <CaseOutput label={`기준 ${baselineLabel}의 답`} text={diff.before?.output ?? ""} />
+          <CaseOutput label={`기준 ${baselineLabel}의 답`} text={diff.baselineCase?.output ?? ""} />
           <CaseOutput label={`후보 ${candidateLabel}의 답`} text={evalCase.output} />
         </div>
         <div className={styles.lists}>
           <CellList
             title={`채점기 결과 · ${baselineLabel} → ${candidateLabel}`}
             diff={diff}
-            kind={ColumnKind.GATE}
+            kind={ColumnKind.GRADER}
           />
           <CellList
             title={`항목별 등급 · ${baselineLabel} → ${candidateLabel}`}
             diff={diff}
-            kind={ColumnKind.AXIS}
+            kind={ColumnKind.CRITERION}
           />
         </div>
         <ChangedCells diff={diff} />
@@ -111,12 +111,12 @@ function Counters({ diff }: { diff: CaseDiff }) {
       <div>
         <dt>채점 통과</dt>
         <dd>
-          {diff.gatesPassed}/{diff.gatesTotal}
+          {diff.passedGraderCount}/{diff.graderCount}
         </dd>
       </div>
       <div>
         <dt>항목 평균</dt>
-        <dd>{makeValueText(diff.axisMean, MetricUnit.SCORE)}</dd>
+        <dd>{makeValueText(diff.criterionAverage, MetricUnit.SCORE)}</dd>
       </div>
       <div>
         <dt>회귀</dt>
@@ -156,7 +156,7 @@ interface CellListProps {
 }
 
 function CellList({ title, diff, kind }: CellListProps) {
-  const cells = diff.cells.filter((cell) => cell.column.kind === kind && cell.now !== null);
+  const cells = diff.cells.filter((cell) => cell.column.kind === kind && cell.candidate !== null);
   return (
     <div>
       <h4>{title}</h4>
@@ -170,12 +170,12 @@ function CellList({ title, diff, kind }: CellListProps) {
           >
             <span className={styles.cellName}>{getColumnLabel(cell.column)}</span>
             <span className={styles.cellValues}>
-              {cell.before === null
+              {cell.baseline === null
                 ? "-"
-                : makeCellDetailText(cell.column, cell.before, getBeforeRuns(diff, cell))}
+                : makeCellDetailText(cell.column, cell.baseline, getBaselineRuns(diff, cell))}
               <span aria-hidden="true"> → </span>
               <span className="sr-only">에서 </span>
-              <strong>{makeCellDetailText(cell.column, cell.now, cell.runs)}</strong>
+              <strong>{makeCellDetailText(cell.column, cell.candidate, cell.runs)}</strong>
             </span>
           </li>
         ))}
@@ -184,7 +184,7 @@ function CellList({ title, diff, kind }: CellListProps) {
   );
 }
 
-function getBeforeRuns(diff: CaseDiff, cell: MatrixCell): number {
-  const grader = diff.before?.graders.find((found) => found.name === cell.column.name);
+function getBaselineRuns(diff: CaseDiff, cell: MatrixCell): number {
+  const grader = diff.baselineCase?.graders.find((found) => found.name === cell.column.name);
   return grader?.runs ?? cell.runs;
 }

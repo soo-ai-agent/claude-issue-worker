@@ -1,12 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent, type Ref, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { REPOSITORY } from "@/config/dashboard";
 import { TOKEN_PATH } from "@/config/paths";
 import { repoCandidatesOptions, repoSearchOptions } from "@/features/skills/api/skill-sources";
-import { RepoList } from "@/features/skills/components/repo-list";
 import { getRepositoryProblem } from "@/features/skills/utils/shared-skills";
 import {
   cleanSearchTerm,
@@ -15,7 +14,9 @@ import {
   shouldSearchMore,
   sortCandidates,
 } from "@/features/skills/utils/skill-source";
+import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./source-picker.module.css";
+import type { RankedCandidate } from "@/features/skills/types";
 
 const OWNER = REPOSITORY.split("/")[0];
 // GitHub 검색은 1분에 30번까지라 입력을 멈춘 뒤에만 보낸다
@@ -33,8 +34,8 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {
   const listed = listQuery.data ?? [];
 
   const listedCount = filterCandidates(listed, term).length;
-  const needsSearch = !listQuery.isPending && shouldSearchMore(listed.length, listedCount);
-  const searchTerm = needsSearch ? cleanSearchTerm(term) : "";
+  const isSearchNeeded = !listQuery.isPending && shouldSearchMore(listed.length, listedCount);
+  const searchTerm = isSearchNeeded ? cleanSearchTerm(term) : "";
   const [delayedTerm, setDelayedTerm] = useState("");
   useEffect(() => {
     const timer = window.setTimeout(() => setDelayedTerm(searchTerm), SEARCH_DELAY_MS);
@@ -108,6 +109,86 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {
         onPick={onPick}
       />
     </div>
+  );
+}
+
+interface RepoListProps {
+  rows: RankedCandidate[];
+  onPick: (repo: string) => void;
+}
+
+function RepoList({ rows, onPick }: RepoListProps) {
+  const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
+
+  function moveFocus(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+      return;
+    }
+    const nextIndex = event.key === "ArrowDown" ? index + 1 : index - 1;
+    const nextButton = buttonsRef.current[nextIndex];
+    if (nextButton) {
+      event.preventDefault();
+      nextButton.focus();
+    }
+  }
+
+  return (
+    <ul className={styles.repos} aria-label="고를 수 있는 저장소">
+      {rows.map((candidate, index) => (
+        <li key={candidate.fullName}>
+          <RepoButton
+            candidate={candidate}
+            buttonRef={(button) => {
+              buttonsRef.current[index] = button;
+            }}
+            onPick={onPick}
+            onKeyDown={(event) => moveFocus(event, index)}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+interface RepoButtonProps {
+  candidate: RankedCandidate;
+  buttonRef: Ref<HTMLButtonElement>;
+  onPick: (repo: string) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
+}
+
+function RepoButton({ candidate, buttonRef, onPick, onKeyDown }: RepoButtonProps) {
+  const { fullName, description, isPrivate, updatedAt, isConnected, isLikelySkillRepo } = candidate;
+  return (
+    <Button
+      ref={buttonRef}
+      className={styles.repoRow}
+      onClick={() => onPick(fullName)}
+      onKeyDown={onKeyDown}
+    >
+      <span className={styles.repoName}>
+        <span className="data">{fullName}</span>
+        {isConnected && <span className={styles.tag}>지금 연결됨</span>}
+        {isLikelySkillRepo && !isConnected && (
+          <span className={styles.tag}>스킬 저장소로 보여요</span>
+        )}
+      </span>
+      <span className={styles.repoMeta}>
+        {isPrivate ? "비공개" : "공개"}
+        {updatedAt !== "" && (
+          <>
+            {" "}
+            · 마지막으로 고친 때{" "}
+            <time className="data" dateTime={updatedAt} title={getFullTimeText(updatedAt)}>
+              {getShortTimeText(updatedAt)}
+            </time>
+          </>
+        )}
+      </span>
+      <span className={styles.repoSummary} data-empty={description === ""}>
+        {description === "" ? "설명이 없어요" : description}
+      </span>
+    </Button>
   );
 }
 

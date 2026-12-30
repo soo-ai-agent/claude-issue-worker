@@ -3,6 +3,7 @@ import type { GraphNode } from "@/features/brain/types";
 import type { Point } from "@/types/shared";
 
 const MAX_LABELS = 15;
+const LAST_NARROW_LETTER = "\u2e7f";
 
 interface LabelBox {
   id: string;
@@ -50,8 +51,7 @@ export function getLabelY(node: GraphNode, point: Point): number {
 export function guessTextWidth(text: string, fontSize: number): number {
   let width = 0;
   for (const letter of text) {
-    // "\u2e7f" 까지는 영문처럼 폭이 좁고, 그 뒤의 한글과 한자는 넓다
-    const isNarrowLetter = letter <= "\u2e7f";
+    const isNarrowLetter = letter <= LAST_NARROW_LETTER;
     width += isNarrowLetter ? fontSize * 0.6 : fontSize;
   }
   return width;

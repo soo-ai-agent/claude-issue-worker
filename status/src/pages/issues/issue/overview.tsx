@@ -1,5 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 
 import { getIssuePath } from "@/config/paths";
 import { CommentCard } from "@/features/dashboard/components/comment-card";
@@ -7,10 +6,10 @@ import { CommentForm } from "@/features/dashboard/components/comment-form";
 import styles from "@/features/dashboard/components/issue/issue-overview.module.css";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
 import { PersonCause, type StageState } from "@/features/dashboard/types";
+import { findUnfinishedRun } from "@/features/dashboard/utils/issue-runs";
 import { findGuideWithReason, findPersonGuide } from "@/features/dashboard/utils/person";
-import { findUnfinishedRun, getDetailStage } from "@/features/dashboard/utils/stage";
+import { getDetailStage } from "@/features/dashboard/utils/stage";
 import { findRunActivity, mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import { issueDetailOptions } from "@/lib/github/issue";
 import type { Comment } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
 import { CommentStart, isReviewComment, isStopComment, isTestComment } from "@/utils/comment-kind";
@@ -24,11 +23,7 @@ const MARKS_AT_START = /^(?:⚠️|#|\s)+/u;
 const ANSWER_TEMPLATE = "## 할 일\n- \n\n## 완료 기준\n- [ ] \n";
 
 export function IssueOverviewRoute() {
-  const issueNumber = Number(useParams().issueNumber);
-  const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  if (detail === undefined) {
-    return null;
-  }
+  const detail = useOutletContext<IssueDetail>();
   const comments = mergeAllComments(detail);
   const lastResult = comments.findLast((comment) =>
     comment.body.startsWith(CommentStart.WORK_REPORT),
@@ -40,7 +35,11 @@ export function IssueOverviewRoute() {
     <>
       <NowSection detail={detail} comments={comments} />
       {lastResult !== undefined && (
-        <LastResult issueNumber={issueNumber} lastResult={lastResult} isOpen={isResultOpen} />
+        <LastResult
+          issueNumber={detail.issue.number}
+          lastResult={lastResult}
+          isOpen={isResultOpen}
+        />
       )}
       <CommentForm
         issue={detail.issue}

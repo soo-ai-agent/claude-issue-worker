@@ -1,8 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import { EngineWorkflow } from "@/config/engine";
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
-import { ApiError, getOrNull } from "@/lib/api-error";
+import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
+import { getChanges, getTreeAt, hasBranch } from "@/lib/github/branch";
 import {
   RAW_MEDIA_TYPE,
   getContentsPath,
@@ -13,8 +15,9 @@ import {
   saveTextFile,
   type TextFile,
 } from "@/lib/github/contents";
-import type { ChangedFile, CodeTree, Thread, TreeEntry, Workspace } from "@/types/shared";
-import type { ContentEntry, Repository, WorkflowRun, WorkflowRunList } from "@/types/github";
+import { getWorkflowRuns, startWorkflow } from "@/lib/github/run";
+import type { CodeTree, Thread, TreeEntry, Workspace } from "@/types/shared";
+import type { ContentEntry } from "@/types/github";
 
 interface Message {
   workspace: Workspace;
@@ -25,7 +28,7 @@ interface Message {
 
 export const WORKSPACE_LOG_BRANCH = "claude-workspace";
 const WORKSPACES_PATH = "workspaces.json";
-const WORKFLOW_PATH = "/actions/workflows/claude-workspace.yml";
+const WORKSPACE_RUN_COUNT = 30;
 
 export const workspaceQueryKeys = {
   list: ["workspaces"] as const,
@@ -45,11 +48,6 @@ function readWorkspaces(file: TextFile | null): Workspace[] {
 
 async function getWorkspaces(): Promise<Workspace[]> {
   return readWorkspaces(await getTextFile(WORKSPACES_PATH, WORKSPACE_LOG_BRANCH));
-}
-
-async function hasBranch(branch: string): Promise<boolean> {
-  const found = await getOrNull(api.get<object>(`/branches/${encodeURIComponent(branch)}`), [404]);
-  return found !== null;
 }
 
 async function createLogBranch(text: string) {
@@ -159,36 +157,22 @@ export async function getThreads(name: string): Promise<Thread[]> {
   return threads.filter((thread) => thread !== null);
 }
 
-async function getWorkspaceRuns(): Promise<WorkflowRun[]> {
-  const list = await getOrNull(
-    api.get<WorkflowRunList>(`${WORKFLOW_PATH}/runs?per_page=30`),
-    [404],
-  );
-  return list === null ? [] : list.workflow_runs;
-}
-
 export async function sendMessage(message: Message) {
   if (!(await hasBranch(WORKSPACE_LOG_BRANCH))) {
     await createLogBranch("[]");
   }
-  const repository = await api.get<Repository>("");
-  await api.postOnly(`${WORKFLOW_PATH}/dispatches`, {
-    ref: repository.default_branch,
-    inputs: {
-      workspace: message.workspace.name,
-      branch: message.workspace.branch,
-      folder: message.workspace.folder,
-      thread: message.threadId,
-      prompt: message.prompt,
-      // 예전 호출 워크플로에는 mode 입력이 없어 GitHub 이 거절하므로, 쓸 때만 보낸다
-      // undefined 인 값은 보내는 JSON 에서 빠진다
-      mode: message.mode,
-    },
-  });
-}
-
-export function getTreeAt(ref: string): Promise<CodeTree> {
-  return api.get<CodeTree>(`/git/trees/${encodeURIComponent(ref)}?recursive=1`);
+  const inputs: Record<string, string> = {
+    workspace: message.workspace.name,
+    branch: message.workspace.branch,
+    folder: message.workspace.folder,
+    thread: message.threadId,
+    prompt: message.prompt,
+  };
+  // 예전 호출 워크플로에는 mode 입력이 없어, 쓰지 않을 때도 보내면 GitHub 이 거절한다
+  if (message.mode !== undefined) {
+    inputs.mode = message.mode;
+  }
+  await startWorkflow(EngineWorkflow.WORKSPACE, inputs);
 }
 
 async function getBranchTree(branch: string): Promise<CodeTree> {
@@ -209,22 +193,6 @@ export function getFileView(branch: string, path: string): Promise<string> {
   return api.getText(getContentsPath(path, branch), mediaType);
 }
 
-// GitHub 의 compare 는 기준 브랜치가 없거나 공통 조상이 없어도 404 를 낸다
-export async function getChanges(base: string, branch: string): Promise<ChangedFile[] | null> {
-  try {
-    const comparison = await api.get<{ files?: ChangedFile[] }>(
-      `/compare/${encodeURIComponent(base)}...${encodeURIComponent(branch)}`,
-    );
-    return comparison.files ?? [];
-  } catch (error) {
-    const isMissing = error instanceof ApiError && error.status === 404;
-    if (isMissing && !(await hasBranch(branch))) {
-      return null;
-    }
-    throw error;
-  }
-}
-
 function getFullLog(name: string, threadId: string, run: number): Promise<string | null> {
   return getOrNull(
     getRawText(`logs/${name}/${threadId}/${run}.jsonl`, WORKSPACE_LOG_BRANCH),
@@ -239,7 +207,7 @@ export function workspacesOptions() {
 export function workspaceRunsOptions() {
   return queryOptions({
     queryKey: workspaceQueryKeys.runs,
-    queryFn: getWorkspaceRuns,
+    queryFn: () => getWorkflowRuns(EngineWorkflow.WORKSPACE, WORKSPACE_RUN_COUNT),
     refetchInterval: RELOAD_INTERVAL_MS,
   });
 }

@@ -1,6 +1,5 @@
 import type { Commit, Issue, PullRequest } from "@/types/github";
 import type { Turn } from "@/types/shared";
-import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 
 export enum Stage {
   QUEUE = "queue",
@@ -55,11 +54,6 @@ export interface IssueCard {
   state: StageState;
 }
 
-export interface PersonTodoItem {
-  card: IssueCard;
-  person: PersonGuideWithReason;
-}
-
 export interface WorkRound {
   round: number;
   tasks: WorkTask[];
@@ -77,13 +71,6 @@ export enum TaskState {
   DONE = "done",
   DOING = "doing",
   TODO = "todo",
-}
-
-export interface Merge {
-  number: number;
-  // 그사이 새 커밋이 들어오면 GitHub 이 이 값을 보고 409 로 병합을 막는다.
-  sha: string;
-  method: string;
 }
 
 export enum Actor {

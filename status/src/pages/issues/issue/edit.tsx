@@ -1,6 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useOutletContext } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -13,16 +12,13 @@ import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import noteStyles from "@/features/dashboard/components/issue/issue-edit.module.css";
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { readPromptOptions } from "@/features/prompt/utils/prompt-options";
-import { issueDetailOptions } from "@/lib/github/issue";
 import { getWritingKey, loadStoredText, saveStoredText } from "@/lib/storage";
 import type { Issue } from "@/types/github";
+import type { IssueDetail } from "@/types/shared";
+import { hasLabel } from "@/utils/claude-label";
 
 export function IssueEditRoute() {
-  const issueNumber = Number(useParams().issueNumber);
-  const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  if (detail === undefined) {
-    return null;
-  }
+  const detail = useOutletContext<IssueDetail>();
   // key 를 빼면 고치던 글이 옮겨 간 다른 이슈에 저장될 수 있다
   return <EditForm key={detail.issue.number} issue={detail.issue} />;
 }
@@ -43,7 +39,7 @@ function EditForm({ issue }: { issue: Issue }) {
   const [body, setBody] = useState(openedDraft?.body ?? startBody);
   const [leftDraft, setLeftDraft] = useState(isIssueSame ? null : storedDraft);
   const isClosed = issue.state === "closed";
-  const isSentToClaude = issue.labels.some((label) => label.name === EngineLabel.SENT);
+  const isSentToClaude = hasLabel(issue, EngineLabel.SENT);
 
   function changeTitle(nextTitle: string) {
     setTitle(nextTitle);

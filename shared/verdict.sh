@@ -11,7 +11,7 @@ read_reason() {
   read_report_line REASON "$report_file"
 }
 
-reason_or() {
+get_reason_or() {
   local report_file="$1" sentence_without_reason="$2" reason
   reason=$(read_reason "$report_file")
   if [ -n "$reason" ]; then
@@ -21,7 +21,7 @@ reason_or() {
   fi
 }
 
-ask_or() {
+get_ask_or() {
   local report_file="$1" sentence_without_ask="$2" ask
   ask=$(read_report_line ASK "$report_file")
   case "$ask" in
@@ -48,7 +48,7 @@ ask_verdict_again() {
   if [ -n "$(read_verdict "$report_file")" ]; then
     return 0
   fi
-  session_id=$(last_session_id)
+  session_id=$(read_last_session_id)
   if [ -z "$session_id" ]; then
     return 0
   fi
@@ -65,7 +65,7 @@ ask_verdict_again() {
   fi
 }
 
-last_session_id() {
+read_last_session_id() {
   # 찾는 글: "session_id":"3f2a-91c"
   sed -n 's/.*"session_id":"\([A-Za-z0-9_-]*\)".*/\1/p' /tmp/claude-log.jsonl | head -n 1
 }

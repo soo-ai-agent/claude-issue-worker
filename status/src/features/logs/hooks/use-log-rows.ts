@@ -15,7 +15,7 @@ import {
 import { pickSummaryFiles, readIssueNumbers, readLogSummary } from "@/features/logs/utils/summary";
 import { boardOptions } from "@/lib/github/board";
 import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
-import type { LogListItem, LogRow, SummaryState } from "@/features/logs/types";
+import type { IssueOfPull, LogListItem, LogRow, SummaryState } from "@/features/logs/types";
 import type { WorkflowRun } from "@/types/github";
 import type { LogFile } from "@/types/shared";
 
@@ -26,13 +26,13 @@ interface LogRowsInput {
   files: LogFile[];
   runs: Map<number, WorkflowRun>;
   role: Role | undefined;
-  showPeriodic: boolean;
+  isPeriodicShown: boolean;
   targetKey: string | null;
   extraReadCount: number;
 }
 
 export function useLogRows(input: LogRowsInput) {
-  const { files, runs, role, showPeriodic, targetKey, extraReadCount } = input;
+  const { files, targetKey, extraReadCount } = input;
   const queryClient = useQueryClient();
   const boardQuery = useQuery(boardOptions());
 
@@ -48,26 +48,7 @@ export function useLogRows(input: LogRowsInput) {
     return findIssueOnBoard(pullNumber) ?? issueByPull.get(pullNumber) ?? null;
   }
 
-  function isShownRole(roleKey: string) {
-    if (role !== undefined) {
-      return roleKey === role.key;
-    }
-    return showPeriodic || !isPeriodicRole(roleKey);
-  }
-
-  const isAllRoles = role === undefined;
-  const logRows = makeLogRows(
-    files.filter((file) => isShownRole(file.role)),
-    runs,
-    (file) => parseHeader(getLoadedText(file)),
-    isAllRoles,
-    findIssueOfPull,
-  );
-  const runRows = makeRowsWithoutLog(runs.values(), files, isAllRoles, findIssueOfPull);
-  const allRows = mergeRowsByRun(
-    logRows,
-    runRows.filter((row) => isShownRole(row.role)),
-  );
+  const allRows = makeRowsOfShownRoles(input, getLoadedText, findIssueOfPull);
   const rows = filterRowsByTarget(allRows, targetKey);
 
   const rowsToRead = pickRowsToRead(allRows, targetKey);
@@ -93,16 +74,9 @@ export function useLogRows(input: LogRowsInput) {
     return {
       row,
       issueTitle: issue?.title,
-      periodicIssues: readPeriodicIssues(row),
+      periodicIssues: readPeriodicIssues(row, getLoadedText),
       results: row.files.map((file) => ({ file, summaryState: getSummaryState(file) })),
     };
-  }
-
-  function readPeriodicIssues(row: LogRow) {
-    if (!row.isPeriodic || row.target !== null) {
-      return [];
-    }
-    return readIssueNumbers(row.files.flatMap((file) => parseLog(getLoadedText(file)).lines));
   }
 
   function isChecking(row: LogRow) {
@@ -121,6 +95,40 @@ export function useLogRows(input: LogRowsInput) {
     checkingCount: targetKey === null ? 0 : rowsToRead.filter(isChecking).length,
     unreadCount: shownFiles.filter((file) => getSummaryState(file).status === "unread").length,
   };
+}
+
+function makeRowsOfShownRoles(
+  { files, runs, role, isPeriodicShown }: LogRowsInput,
+  getText: (file: LogFile) => string,
+  findIssueOfPull: IssueOfPull,
+): LogRow[] {
+  function isShownRole(roleKey: string) {
+    if (role !== undefined) {
+      return roleKey === role.key;
+    }
+    return isPeriodicShown || !isPeriodicRole(roleKey);
+  }
+
+  const isAllRoles = role === undefined;
+  const logRows = makeLogRows(
+    files.filter((file) => isShownRole(file.role)),
+    runs,
+    (file) => parseHeader(getText(file)),
+    isAllRoles,
+    findIssueOfPull,
+  );
+  const runRows = makeRowsWithoutLog(runs.values(), files, isAllRoles, findIssueOfPull);
+  return mergeRowsByRun(
+    logRows,
+    runRows.filter((row) => isShownRole(row.role)),
+  );
+}
+
+function readPeriodicIssues(row: LogRow, getText: (file: LogFile) => string): number[] {
+  if (!row.isPeriodic || row.target !== null) {
+    return [];
+  }
+  return readIssueNumbers(row.files.flatMap((file) => parseLog(getText(file)).lines));
 }
 
 function makeSummaryState(

@@ -1,37 +1,8 @@
-const fs = require("fs");
+const { readEvents, findLastResult, isFailedResult } = require("./claude-events");
 
-const LOG_FILE = "/tmp/claude-log.jsonl";
 const LIMIT_TEXT = /usage limit|hit your .*limit|limit reached|rate_limit/i; // "Claude AI usage limit reached"
 const EPOCH_IN_TEXT = /\|(\d{10})\b/; // "usage limit reached|1766102400" 의 1766102400
 const UNKNOWN_RESET_WAIT_SECONDS = 60 * 60;
-
-function readLines() {
-  try {
-    return fs.readFileSync(LOG_FILE, "utf8").split("\n");
-  } catch (error) {
-    return [];
-  }
-}
-
-function readEvents() {
-  const events = [];
-  for (const line of readLines()) {
-    try {
-      events.push(JSON.parse(line));
-    } catch (error) {
-      // 빈 줄과 쓰다 만 줄은 건너뛴다
-    }
-  }
-  return events;
-}
-
-function hasFailedSubtype(event) {
-  return Boolean(event.subtype) && event.subtype !== "success";
-}
-
-function isFailedResult(event) {
-  return Boolean(event.is_error) || hasFailedSubtype(event);
-}
 
 function isLimitRejection(event) {
   const info = event.rate_limit_info;
@@ -46,7 +17,7 @@ function findResetTime(events, now) {
     return Number(lastRejection.rate_limit_info.resetsAt) || unknownResetTime;
   }
 
-  const lastResult = events.filter((event) => event.type === "result").at(-1);
+  const lastResult = findLastResult(events);
   if (!lastResult || !isFailedResult(lastResult)) {
     return null;
   }
@@ -58,12 +29,8 @@ function findResetTime(events, now) {
   return epoch ? Number(epoch[1]) : unknownResetTime;
 }
 
-module.exports = { hasFailedSubtype, isFailedResult };
-
-if (require.main === module) {
-  const now = Math.floor(Date.now() / 1000);
-  const resetTime = findResetTime(readEvents(), now);
-  if (resetTime !== null) {
-    process.stdout.write(String(resetTime));
-  }
+const now = Math.floor(Date.now() / 1000);
+const resetTime = findResetTime(readEvents(), now);
+if (resetTime !== null) {
+  process.stdout.write(String(resetTime));
 }

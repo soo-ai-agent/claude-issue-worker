@@ -112,18 +112,7 @@ export function DraftEditor({
             </div>
           </div>
           {shownMode === BodyMode.PREVIEW ? (
-            <div
-              className={styles.preview}
-              tabIndex={0}
-              role="region"
-              aria-labelledby="draft-body-label"
-            >
-              {hasBody ? (
-                <MarkdownView text={body} />
-              ) : (
-                <p className={formStyles.hint}>Claude 가 답하는 중이에요.</p>
-              )}
-            </div>
+            <DraftPreview body={body} />
           ) : (
             <MarkdownEditor
               label="이슈 본문"
@@ -147,6 +136,18 @@ export function DraftEditor({
         onRemoveSavedDraft={onRemoveSavedDraft}
       />
     </section>
+  );
+}
+
+function DraftPreview({ body }: { body: string }) {
+  return (
+    <div className={styles.preview} tabIndex={0} role="region" aria-labelledby="draft-body-label">
+      {body.trim() === "" ? (
+        <p className={formStyles.hint}>Claude 가 답하는 중이에요.</p>
+      ) : (
+        <MarkdownView text={body} />
+      )}
+    </div>
   );
 }
 

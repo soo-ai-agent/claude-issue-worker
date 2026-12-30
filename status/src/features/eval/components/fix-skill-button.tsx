@@ -7,7 +7,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { getIssuePath } from "@/config/paths";
 import { getEvalFailures } from "@/features/eval/api/eval";
 import { makeFixIssue } from "@/features/eval/utils/eval";
-import { ApiError } from "@/lib/api-error";
+import { InputError } from "@/lib/api-error";
 import { createIssue } from "@/lib/github/issue";
 import { hasClaudeLabel } from "@/utils/claude-label";
 import type { Issue } from "@/types/github";
@@ -16,6 +16,7 @@ export function FixSkillButton({ skill }: { skill: string }) {
   const navigate = useNavigate();
   const createFix = useMutation({ mutationFn: createFixIssue });
   const [isOpen, setIsOpen] = useState(false);
+  const isCreatingOrCreated = createFix.isPending || createFix.isSuccess;
 
   function openIssue(issue: Issue) {
     if (hasClaudeLabel(issue)) {
@@ -32,8 +33,7 @@ export function FixSkillButton({ skill }: { skill: string }) {
         <ConfirmDialog
           title={`${skill} 스킬을 고치는 이슈를 만들까요?`}
           confirmLabel="이슈 만들기"
-          // 같은 이슈를 두 번 만들지 않게 만든 뒤에도 막아 둔다
-          isPending={createFix.isPending || createFix.isSuccess}
+          isPending={isCreatingOrCreated}
           onConfirm={() => createFix.mutate(skill, { onSuccess: openIssue })}
           onClose={() => setIsOpen(false)}
         >
@@ -58,15 +58,14 @@ export function FixSkillButton({ skill }: { skill: string }) {
 async function createFixIssue(skill: string): Promise<Issue> {
   const failureLog = await getEvalFailures(skill);
   if (failureLog === "") {
-    throw new Error(`results/${skill}/failures.md 가 없어요`);
+    throw new InputError("기록 브랜치에 실패 로그가 없어 이슈를 만들지 않았어요.");
   }
   return createIssue(makeFixIssue(skill, failureLog));
 }
 
-// ApiError 가 아닌 오류는 위에서 던진 「실패 로그가 없다」뿐이다
 function getFailureText(error: Error): string {
-  if (error instanceof ApiError) {
-    return "이슈를 만들지 못했어요. 토큰 권한을 확인해 주세요.";
+  if (error instanceof InputError) {
+    return error.message;
   }
-  return "기록 브랜치에 실패 로그가 없어 이슈를 만들지 않았어요.";
+  return "이슈를 만들지 못했어요. 토큰 권한을 확인해 주세요.";
 }

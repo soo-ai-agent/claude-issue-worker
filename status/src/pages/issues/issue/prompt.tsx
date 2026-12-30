@@ -1,18 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { useOutletContext } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import { issueDetailOptions } from "@/lib/github/issue";
+import type { IssueDetail } from "@/types/shared";
 import { isPromptComment } from "@/utils/comment-kind";
 
 export function IssuePromptRoute() {
-  const issueNumber = Number(useParams().issueNumber);
-  const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  if (detail === undefined) {
-    return null;
-  }
+  const detail = useOutletContext<IssueDetail>();
   const isClosed = detail.issue.state === "closed";
   return (
     <Section

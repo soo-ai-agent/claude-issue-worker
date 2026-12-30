@@ -6,7 +6,7 @@ import type { PullRequest } from "@/types/github";
 import type { LogFile } from "@/types/shared";
 
 // 예: 「PR #18 생성됨 (claude/issue-17 → main)」
-const CREATED_PULL_PATTERN = /^PR #([1-9]\d{0,8}) 생성됨 \((\S+) →/m;
+export const CREATED_PULL_PATTERN = /^PR #([1-9]\d{0,8}) 생성됨 \((\S+) →/m;
 
 export function findBaseIssue(
   header: LogHeader | null,

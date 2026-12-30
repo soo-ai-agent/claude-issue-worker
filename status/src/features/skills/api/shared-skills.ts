@@ -2,11 +2,12 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { getOrNull, InputError } from "@/lib/api-error";
 import { api, GITHUB_API } from "@/lib/api-client";
-import { getTextFile, type TextFile } from "@/lib/github/contents";
+import { encodePath, getTextFile, type TextFile } from "@/lib/github/contents";
+import { getSkillDescription } from "@/lib/github/setup";
 import {
   findSkillEntries,
   isRepositoryName,
-  readNameAndDescription,
+  SKILL_BRANCH_PREFIX,
 } from "@/features/skills/utils/shared-skills";
 import type { SharedSkill, SharedSkillEntry, SkillsRepository } from "@/features/skills/types";
 import type { PullRequest, Repository } from "@/types/github";
@@ -93,9 +94,8 @@ async function getSkillsRepository(repo: string): Promise<SkillsRepository | nul
 
 // 커밋이 하나도 없는 빈 저장소면 GitHub 이 404 로 답한다
 export async function getHeadSha(url: string, branch: string): Promise<string> {
-  const branchPath = branch.split("/").map(encodeURIComponent).join("/");
   const found = await getOrNull(
-    api.get<{ commit: { sha: string } }>(`${url}/branches/${branchPath}`),
+    api.get<{ commit: { sha: string } }>(`${url}/branches/${encodePath(branch)}`),
     [404],
   );
   return found === null ? "" : found.commit.sha;
@@ -126,7 +126,7 @@ async function getSharedSkills(repo: string, ref: string): Promise<SharedSkill[]
   const texts = await getSkillTexts(repo, ref, entries);
   return entries.map((entry, index) => {
     const text = texts[index];
-    return { ...entry, text, description: readNameAndDescription(text).description };
+    return { ...entry, text, description: getSkillDescription(text) };
   });
 }
 
@@ -141,14 +141,7 @@ async function getSkillTexts(
   entries.forEach((entry, index) => {
     variables[aliases[index]] = `${ref}:${entry.path}/SKILL.md`;
   });
-
-  const parameters = aliases.map((alias) => `$${alias}: String!`);
-  const fields = aliases.map(
-    (alias) => `${alias}: object(expression: $${alias}) { ... on Blob { text } }`,
-  );
-  const query = `query($owner: String!, $name: String!, ${parameters.join(", ")}) {
-    repository(owner: $owner, name: $name) { ${fields.join(" ")} }
-  }`;
+  const query = makeSkillTextsQuery(aliases);
 
   // ponytail: 토큰 권한이나 네트워크로 GraphQL 이 막히면 설명 없이 목록만 보여 준다
   const answer = await api
@@ -156,6 +149,16 @@ async function getSkillTexts(
     .catch(() => null);
   const files = answer?.data?.repository;
   return aliases.map((alias) => files?.[alias]?.text ?? "");
+}
+
+function makeSkillTextsQuery(aliases: string[]): string {
+  const parameters = aliases.map((alias) => `$${alias}: String!`);
+  const fields = aliases.map(
+    (alias) => `${alias}: object(expression: $${alias}) { ... on Blob { text } }`,
+  );
+  return `query($owner: String!, $name: String!, ${parameters.join(", ")}) {
+    repository(owner: $owner, name: $name) { ${fields.join(" ")} }
+  }`;
 }
 
 export function getSkillFile(repo: string, ref: string, path: string): Promise<TextFile | null> {
@@ -179,6 +182,5 @@ async function getSkillPulls(repo: string): Promise<PullRequest[]> {
   const pulls = await api.get<PullRequest[]>(
     `${makeRepositoryUrl(repo)}/pulls?state=open&per_page=100`,
   );
-  // 이 대시보드가 여는 브랜치는 skills/ 로 시작한다
-  return pulls.filter((pull) => pull.head.ref.startsWith("skills/"));
+  return pulls.filter((pull) => pull.head.ref.startsWith(SKILL_BRANCH_PREFIX));
 }

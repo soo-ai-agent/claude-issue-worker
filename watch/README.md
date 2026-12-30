@@ -29,7 +29,7 @@
 | `gate.py`                        | 자동으로 병합해도 되는지 병합 관문을 본다                    |
 | `merge.py`                       | 병합하고 이슈를 닫는다                                       |
 | `settings.py`                    | 작업 저장소의 설정을 읽는다                                  |
-| `notes.py`                       | 라벨을 붙이고 떼는 일과 이번에 한 일의 기록                  |
+| `notes.py`                       | 라벨, 멈춤 코멘트, 이번에 한 일의 기록                       |
 | `../shared/github.py`            | GitHub 에 요청을 보낸다                                      |
 | `tests/test_watch.py`            | 판정 검사                                                    |
 | `../.github/workflows/watch.yml` | 프로그램을 GitHub Actions 에서 돌린다                        |

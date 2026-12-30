@@ -1,8 +1,9 @@
 import { BRAIN_FOLDER } from "@/config/engine";
 import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
+import { encodePath } from "@/lib/github/contents";
 import { getRepository } from "@/lib/github/repository";
-import { parseNote } from "@/features/brain/utils/note";
+import { MARKDOWN_EXTENSION, parseNote } from "@/features/brain/utils/note";
 import { readBase64Text } from "@/utils/base64";
 import type { BrainEntry, BrainFolder, BrainNote } from "@/features/brain/types";
 
@@ -22,8 +23,7 @@ export async function getBrainFolder(): Promise<BrainFolder> {
 }
 
 async function getEntries(branch: string): Promise<BrainEntry[]> {
-  const branchInUrl = branch.split("/").map(encodeURIComponent).join("/");
-  const request = api.get<{ tree: BrainEntry[] }>(`/git/trees/${branchInUrl}?recursive=1`);
+  const request = api.get<{ tree: BrainEntry[] }>(`/git/trees/${encodePath(branch)}?recursive=1`);
   // 커밋이 하나도 없는 저장소의 파일 목록을 물으면 GitHub 은 404 나 409 로 답한다
   const answer = await getOrNull(request, [404, 409]);
   if (answer === null) {
@@ -39,7 +39,7 @@ function isNoteOrFolder(entry: BrainEntry): boolean {
     return false;
   }
   const isFolder = entry.type === "tree";
-  const isNote = entry.type === "blob" && /\.md$/i.test(entry.path);
+  const isNote = entry.type === "blob" && MARKDOWN_EXTENSION.test(entry.path);
   return isFolder || isNote;
 }
 
@@ -47,13 +47,15 @@ async function getNotes(entries: BrainEntry[]): Promise<BrainNote[]> {
   const notes: BrainNote[] = [];
   for (let start = 0; start < entries.length; start += PARALLEL_READS) {
     const group = entries.slice(start, start + PARALLEL_READS);
-    notes.push(...(await Promise.all(group.map(getNote))));
+    const groupNotes = await Promise.all(group.map(getNote));
+    notes.push(...groupNotes);
   }
   return notes;
 }
 
 async function getNote(entry: BrainEntry): Promise<BrainNote> {
-  return parseNote({ path: entry.path, text: await getText(entry.sha) });
+  const text = await getText(entry.sha);
+  return parseNote({ path: entry.path, text });
 }
 
 const textBySha = new Map<string, string>();

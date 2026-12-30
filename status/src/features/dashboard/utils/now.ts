@@ -1,11 +1,7 @@
-import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
-import {
-  MODULE_TEXT,
-  findRunRole,
-  isWaitingForMerge,
-  makeStageSentence,
-  findRunTarget,
-} from "@/features/dashboard/utils/stage";
+import { findRunRole, findRunTarget } from "@/features/dashboard/utils/issue-runs";
+import { type PersonGuideWithReason, isWaitingForMerge } from "@/features/dashboard/utils/person";
+import { getCardSentence } from "@/features/dashboard/utils/person-guides";
+import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { getRunStatus } from "@/utils/run-status";
 import { countMinutesSince } from "@/utils/time";
 import { type IssueCard, PersonCause, Progress } from "@/features/dashboard/types";
@@ -60,21 +56,22 @@ function findLastRunTexts(runs: WorkflowRun[]): string[] | null {
   const finishedRuns = runs.filter(
     (run) => findRunRole(run) !== null && run.status === "completed",
   );
-  if (finishedRuns.length === 0) {
-    return null;
-  }
   const newestFirst = finishedRuns.toSorted((left, right) =>
     right.updated_at.localeCompare(left.updated_at),
   );
-  const lastRun = newestFirst[0];
-  const role = findRunRole(lastRun);
-  const texts = [
-    role === null ? null : MODULE_TEXT[role],
-    findRunTarget(lastRun),
-    getRunStatus(lastRun).label,
-    makeAgoText(countMinutesSince(lastRun.updated_at)),
-  ];
-  return texts.filter((text) => text !== null);
+  const lastRun = newestFirst.at(0);
+  const role = lastRun === undefined ? null : findRunRole(lastRun);
+  if (lastRun === undefined || role === null) {
+    return null;
+  }
+
+  const texts = [ROLE_TEXT[role]];
+  const target = findRunTarget(lastRun);
+  if (target !== null) {
+    texts.push(`${target.isPullRequest ? "PR" : "이슈"} #${target.number}`);
+  }
+  texts.push(getRunStatus(lastRun).label, makeAgoText(countMinutesSince(lastRun.updated_at)));
+  return texts;
 }
 
 export function makeNowLine(
@@ -98,12 +95,10 @@ export function makeNowLine(
   const card = urgentFirst[0];
   const { number, title } = card.issue;
   const badge = getNowBadge(card, personGuides);
-  const guide = personGuides.get(number)?.guide;
-  const sentence = guide?.whatHappened ?? makeStageSentence(card.state);
   return {
     tone: badge.tone,
     label: badge.label,
-    text: `#${number} ${title} — ${sentence}`,
+    text: `#${number} ${title} — ${getCardSentence(card, personGuides)}`,
     lastRunTexts: null,
     issueNumber: number,
   };

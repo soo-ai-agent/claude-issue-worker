@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
+import { scrollToCurrentLink } from "./scroll-to-current-link";
 import styles from "./sub-menu.module.css";
 
 export interface SubMenuItem {
@@ -21,17 +22,7 @@ export function SubMenu({ items, label = "하위 메뉴", level = 1 }: SubMenuPr
   // 이름에 수가 늦게 붙으면 탭이 넓어져 지금 탭이 잘리므로, 이름이 바뀔 때도 다시 넘긴다
   const labelsText = items.map((item) => item.label).join("|");
 
-  useEffect(() => {
-    const menu = menuRef.current;
-    const current = menu?.querySelector('[aria-current="page"]');
-    if (!menu || !current) {
-      return;
-    }
-    const menuBox = menu.getBoundingClientRect();
-    const currentBox = current.getBoundingClientRect();
-    const emptyWidth = menuBox.width - currentBox.width;
-    menu.scrollLeft += currentBox.left - menuBox.left - emptyWidth / 2;
-  }, [pathname, search, labelsText]);
+  useEffect(() => scrollToCurrentLink(menuRef.current), [pathname, search, labelsText]);
 
   return (
     <nav ref={menuRef} className={styles.subMenu} aria-label={label} data-level={level}>

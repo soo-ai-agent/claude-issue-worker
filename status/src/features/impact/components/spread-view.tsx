@@ -12,7 +12,7 @@ interface SpreadViewProps {
   borrowedPr: number | null;
   codeRef: string;
   paths: string[];
-  isDirty: boolean;
+  hasDraft: boolean;
   knownPaths: Set<string>;
   getHref: (path: string) => string;
 }
@@ -22,13 +22,13 @@ export function SpreadView({
   borrowedPr,
   codeRef,
   paths,
-  isDirty,
+  hasDraft,
   knownPaths,
   getHref,
 }: SpreadViewProps) {
   const spread = makeSpread(graph, paths);
   const isAllUnknown = spread.starts.length === 0;
-  const isOldTable = graph.sha !== codeRef || isDirty || borrowedPr !== null;
+  const isOldTable = graph.sha !== codeRef || hasDraft || borrowedPr !== null;
   return (
     <div className={`${sectionStyles.stack} ${styles.body}`}>
       {paths.length > 1 && (
@@ -47,7 +47,7 @@ export function SpreadView({
       )}
       <SpreadSummary spread={spread} isAllUnknown={isAllUnknown} isOldTable={isOldTable} />
       <OldTableNotice tableSha={graph.sha} codeRef={codeRef} borrowedPr={borrowedPr} />
-      {isDirty && <p className={sectionStyles.notice}>내가 고치는 중인 내용은 이 표에 없어요.</p>}
+      {hasDraft && <p className={sectionStyles.notice}>내가 고치는 중인 내용은 이 표에 없어요.</p>}
       {spread.coverage === ImpactCoverage.PARTIAL && (
         <div className={sectionStyles.notice}>
           <p>{isAllUnknown ? "알 수 없는 까닭이에요." : "여기에 빠진 파일이 있을 수 있어요."}</p>

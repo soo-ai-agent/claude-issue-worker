@@ -3,6 +3,13 @@ import { WAIT_AFTER_FINISH_MS, STUCK_TURN_MS } from "@/config/refresh-interval";
 import { type Thread, type Turn, TurnState, type Workspace } from "@/types/shared";
 import type { WorkflowRun } from "@/types/github";
 
+export function getBaseBranch(
+  settings: Record<string, string> | undefined,
+  defaultBranch: string,
+): string {
+  return settings?.CLAUDE_BASE_BRANCH || defaultBranch;
+}
+
 // 실행 이름과 기록 폴더 경로에 그대로 들어가므로 다른 글자를 받지 않는다. 예: web, my-app-2
 const NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
@@ -13,9 +20,6 @@ export function findWorkspaceProblem(
 ): string | null {
   if (!NAME_PATTERN.test(workspace.name)) {
     return "이름은 영문 소문자, 숫자, - 로 40자 안에서 지어 주세요.";
-  }
-  if (workspace.branch.trim() === "") {
-    return "브랜치를 적어 주세요.";
   }
   if (workspace.branch === defaultBranch) {
     return `기본 브랜치(${defaultBranch})에는 Claude 가 바로 커밋하지 않아요. 다른 브랜치를 적어 주세요.`;

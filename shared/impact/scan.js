@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const { makeConfigReader, makePackageReader, makeSafeHost } = require("./config");
 const { CODE_FILE, DECLARATION_FILE, listFiles } = require("./files");
-const { findListedFile, resolveImport } = require("./resolve");
+const { findListedFile, findImportTargets } = require("./resolve");
 const { isSupported, ts } = require("./typescript");
 
 // import("./cart"), require("./cart")
@@ -35,7 +35,7 @@ function listImports(repo, file, text) {
 
   const imports = [];
   for (const spec of specs) {
-    for (const target of resolveImport(repo, spec, file, config)) {
+    for (const target of findImportTargets(repo, spec, file, config)) {
       imports.push({ spec, target });
     }
   }

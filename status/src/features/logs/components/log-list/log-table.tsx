@@ -6,6 +6,7 @@ import { NoValue } from "@/components/ui/no-value";
 import { getRunUrl } from "@/config/dashboard";
 import { getLogPath } from "@/config/paths";
 import styles from "@/features/logs/components/logs.module.css";
+import { RunBadge } from "@/features/logs/components/run-badge";
 import { getRoleName } from "@/features/logs/utils/role-name";
 import { isChangeableRun, isUnreadRow } from "@/features/logs/utils/rows";
 import { getRunKey } from "@/utils/log-file";
@@ -14,7 +15,6 @@ import { getClockText, getFullTimeText } from "@/utils/time";
 import listStyles from "./log-list.module.css";
 import { LogResultCell } from "./log-result-cell";
 import { LogTargetCell } from "./log-target-cell";
-import { RunBadge } from "./run-badge";
 import type { LogListItem, LogRow, RunChange } from "@/features/logs/types";
 import type { LogFile } from "@/types/shared";
 

@@ -1,6 +1,6 @@
 import { getCriterionLabel, makeDeltaText, makeValueText } from "@/features/eval/utils/eval";
 import styles from "./rate-bars.module.css";
-import type { MetricUnit, RateRow } from "@/features/eval/types";
+import { ColumnKind, type MetricUnit, type RateRow } from "@/features/eval/types";
 
 interface RateBarsProps {
   rows: RateRow[];
@@ -13,11 +13,11 @@ export function RateBars({ rows, unit, isCodeName = false }: RateBarsProps) {
     <div>
       <ul className={styles.legend} aria-hidden="true">
         <li>
-          <span className={styles.keyNow} />
+          <span className={styles.keyCandidate} />
           후보
         </li>
         <li>
-          <span className={styles.keyBefore} />
+          <span className={styles.keyBaseline} />
           기준
         </li>
       </ul>
@@ -38,28 +38,31 @@ interface RateBarProps {
 
 function RateBar({ row, unit, isCodeName }: RateBarProps) {
   const label = isCodeName ? row.name : getCriterionLabel(row.name);
-  const nowText = makeValueText(row.now, unit);
-  const beforeText = makeValueText(row.before, unit);
+  const candidateText = makeValueText(row.candidate, unit);
+  const baselineText = makeValueText(row.baseline, unit);
   return (
     <li
       className={styles.row}
       tabIndex={0}
-      title={`${label} · 후보 ${nowText} · 기준 ${beforeText}`}
+      title={`${label} · 후보 ${candidateText} · 기준 ${baselineText}`}
     >
-      <span className={styles.name} data-kind={isCodeName ? "gate" : "axis"}>
+      <span
+        className={styles.name}
+        data-kind={isCodeName ? ColumnKind.GRADER : ColumnKind.CRITERION}
+      >
         {label}
       </span>
       <span className={styles.track}>
-        {row.now !== null && (
-          <span className={styles.bar} style={{ width: makeCssPercent(row.now) }} />
+        {row.candidate !== null && (
+          <span className={styles.bar} style={{ width: makeCssPercent(row.candidate) }} />
         )}
-        {row.before !== null && (
-          <span className={styles.tick} style={{ left: makeCssPercent(row.before) }} />
+        {row.baseline !== null && (
+          <span className={styles.tick} style={{ left: makeCssPercent(row.baseline) }} />
         )}
       </span>
-      <span className={styles.value}>{nowText}</span>
+      <span className={styles.value}>{candidateText}</span>
       <span className={styles.delta} data-sign={getChangeSign(row)}>
-        {makeDeltaText(row.now, row.before, unit)}
+        {makeDeltaText(row.candidate, row.baseline, unit)}
       </span>
     </li>
   );
@@ -70,8 +73,8 @@ function makeCssPercent(value: number): string {
 }
 
 function getChangeSign(row: RateRow): number {
-  if (row.now === null || row.before === null) {
+  if (row.candidate === null || row.baseline === null) {
     return 0;
   }
-  return Math.sign(row.now - row.before);
+  return Math.sign(row.candidate - row.baseline);
 }

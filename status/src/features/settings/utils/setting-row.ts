@@ -10,6 +10,17 @@ export interface SettingRow {
   isOpen: boolean;
 }
 
+export function getChangedSettings(edited: SettingValues, saved: SettingValues): SettingValues {
+  const changes: SettingValues = {};
+  for (const [name, value] of Object.entries(edited)) {
+    const savedValue = saved[name] ?? "";
+    if (value !== savedValue) {
+      changes[name] = value;
+    }
+  }
+  return changes;
+}
+
 export function makeSettingRows(
   fields: SettingField[],
   edited: SettingValues,
@@ -31,7 +42,7 @@ export function makeSettingRows(
 }
 
 function hasDefaultNote(field: SettingField, savedValue: string): boolean {
-  if (field.defaultValue === undefined) {
+  if (field.engineDefaultText === undefined) {
     return false;
   }
   return field.kind === FieldKind.CHECKBOX || field.placeholder !== undefined || savedValue !== "";
@@ -45,8 +56,8 @@ export function getPlaceholder(field: SettingField): string | undefined {
   if (field.placeholder !== undefined) {
     return field.placeholder;
   }
-  if (field.defaultValue !== undefined) {
-    return `기본 ${field.defaultValue}`;
+  if (field.engineDefaultText !== undefined) {
+    return `기본 ${field.engineDefaultText}`;
   }
   return undefined;
 }

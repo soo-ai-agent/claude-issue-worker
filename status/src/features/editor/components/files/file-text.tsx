@@ -6,13 +6,14 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { NEW_ISSUE_PATH } from "@/config/paths";
+import type { FormFocus } from "@/features/dashboard/components/code-request-form";
 import { lineHistoryOptions } from "@/features/editor/api/line-history";
 import type { CodeEditorProps } from "@/features/editor/components/code-editor";
 import { DraftDiff } from "@/features/editor/components/draft-diff";
-import { AskDialog, type GrowFocus } from "@/features/editor/components/files/ask-dialog";
+import { AskDialog } from "@/features/editor/components/files/ask-dialog";
 import { CannotShow } from "@/features/editor/components/files/cannot-show";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
-import { CodeView } from "@/features/editor/types";
+import { CodeView, type LineHistoryView } from "@/features/editor/types";
 import { limitRange, splitLines } from "@/features/editor/utils/code-lines";
 import {
   type Draft,
@@ -49,7 +50,7 @@ interface FileTextProps {
   draft: Draft | undefined;
   readOnlyReason: string | null;
   onEdit: (text: string, original: string) => void;
-  showsHistory: boolean;
+  isHistoryShown: boolean;
   onToggleHistory: () => void;
 }
 
@@ -63,16 +64,16 @@ export function FileText({
   draft,
   readOnlyReason,
   onEdit,
-  showsHistory,
+  isHistoryShown,
   onToggleHistory,
 }: FileTextProps) {
   const { range: linkedRange, jumpKey } = useFileAddress();
   const [askedRange, setAskedRange] = useState<LineRange | null>(null);
   const [askText, setAskText] = useState("");
-  const [askFocus, setAskFocus] = useState<GrowFocus>("field");
+  const [askFocus, setAskFocus] = useState<FormFocus>("field");
   const addedLines = useMemo(() => readAddedLines(patch), [patch]);
   const isCurrentText = sourceQuery.data !== undefined && !sourceQuery.isPlaceholderData;
-  const needsHistory = showsHistory && view === CodeView.CODE && isCurrentText;
+  const needsHistory = isHistoryShown && view === CodeView.CODE && isCurrentText;
   const historyQuery = useQuery(lineHistoryOptions(codeRef, path, needsHistory));
 
   if (sourceQuery.isPending) {
@@ -106,9 +107,23 @@ export function FileText({
   const hasOldMacEnds = hasOldMacLineEnd(source);
   const hasSameLineNumbers = draft === undefined && isCurrentText && !hasOldMacEnds;
   const isLinkedRangeInFile = linkedRange !== null && linkedRange.end <= lines.length;
+  const pickedRange = hasSameLineNumbers && isLinkedRangeInFile ? linkedRange : null;
+  const missingRange = draft === undefined && !isLinkedRangeInFile ? linkedRange : null;
   const markedLines = hasSameLineNumbers ? addedLines : NO_LINES;
 
-  function openAskDialog(range: LineRange, focus: GrowFocus) {
+  let lineHistory: LineHistoryView | null = null;
+  if (!hasOldMacEnds) {
+    lineHistory = {
+      isOn: isHistoryShown,
+      onToggle: onToggleHistory,
+      original,
+      ranges: isCurrentText ? historyQuery.data : undefined,
+      error: historyQuery.isLoadingError ? historyQuery.error : null,
+      onRetry: () => void historyQuery.refetch(),
+    };
+  }
+
+  function openAskDialog(range: LineRange, focus: FormFocus) {
     setAskFocus(focus);
     setAskedRange(range);
   }
@@ -123,54 +138,20 @@ export function FileText({
         onChange={(newText) => onEdit(newText, source)}
         readOnly={readOnlyReason !== null}
         markedLines={markedLines}
-        picked={hasSameLineNumbers && isLinkedRangeInFile ? linkedRange : null}
+        picked={pickedRange}
         jumpKey={jumpKey}
         canAsk={isIssueOpen && hasSameLineNumbers}
         onAsk={(range) => openAskDialog(limitRange(range, lines.length), "field")}
-        lineHistory={
-          hasOldMacEnds
-            ? null
-            : {
-                isOn: showsHistory,
-                onToggle: onToggleHistory,
-                original,
-                ranges: isCurrentText ? historyQuery.data : undefined,
-                error: historyQuery.isLoadingError ? historyQuery.error : null,
-                onRetry: () => void historyQuery.refetch(),
-              }
-        }
+        lineHistory={lineHistory}
       >
-        {readOnlyReason !== null && (
-          <p className={styles.noEdit} role="status">
-            <strong>읽기만 할 수 있어요.</strong> {readOnlyReason}
-            {detail !== null && !isIssueOpen && (
-              <>
-                {" "}
-                <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
-              </>
-            )}
-          </p>
-        )}
-        {isIssueOpen && draft !== undefined && (
-          <p className={styles.note}>
-            Claude 에게 요청하려면 먼저 고친 것을 올리거나 되돌려 주세요.
-          </p>
-        )}
-        {isIssueOpen && draft === undefined && !hasSameLineNumbers && (
-          <p className={styles.note}>
-            이 파일은 줄 번호가 올라가 있는 코드와 달라서, 줄을 골라 Claude 에게 요청할 수 없어요.
-          </p>
-        )}
-        {draft === undefined && linkedRange !== null && !isLinkedRangeInFile && (
-          <p className={styles.note} role="status">
-            그 뒤로 코드가 바뀌어 {getRangeLabel(linkedRange)}을 찾지 못했어요.
-          </p>
-        )}
-        {markedLines.size > 0 && (
-          <p className={styles.note}>
-            <span className={styles.legend}>초록 줄</span>은 이 이슈에서 바뀐 줄이에요.
-          </p>
-        )}
+        <EditorNotes
+          issueState={detail?.issue.state}
+          readOnlyReason={readOnlyReason}
+          hasDraft={draft !== undefined}
+          hasSameLineNumbers={hasSameLineNumbers}
+          missingRange={missingRange}
+          hasMarkedLines={markedLines.size > 0}
+        />
       </CodeEditor>
       {detail !== null && askedRange !== null && hasSameLineNumbers && (
         <AskDialog
@@ -187,6 +168,60 @@ export function FileText({
         />
       )}
     </Suspense>
+  );
+}
+
+interface EditorNotesProps {
+  issueState: string | undefined;
+  readOnlyReason: string | null;
+  hasDraft: boolean;
+  hasSameLineNumbers: boolean;
+  missingRange: LineRange | null;
+  hasMarkedLines: boolean;
+}
+
+function EditorNotes({
+  issueState,
+  readOnlyReason,
+  hasDraft,
+  hasSameLineNumbers,
+  missingRange,
+  hasMarkedLines,
+}: EditorNotesProps) {
+  const isIssueOpen = issueState === "open";
+  const isIssueClosed = issueState !== undefined && !isIssueOpen;
+  return (
+    <>
+      {readOnlyReason !== null && (
+        <p className={styles.noEdit} role="status">
+          <strong>읽기만 할 수 있어요.</strong> {readOnlyReason}
+          {isIssueClosed && (
+            <>
+              {" "}
+              <Link to={NEW_ISSUE_PATH}>새 이슈 맡기기</Link>
+            </>
+          )}
+        </p>
+      )}
+      {isIssueOpen && hasDraft && (
+        <p className={styles.note}>Claude 에게 요청하려면 먼저 고친 것을 올리거나 되돌려 주세요.</p>
+      )}
+      {isIssueOpen && !hasDraft && !hasSameLineNumbers && (
+        <p className={styles.note}>
+          이 파일은 줄 번호가 올라가 있는 코드와 달라서, 줄을 골라 Claude 에게 요청할 수 없어요.
+        </p>
+      )}
+      {missingRange !== null && (
+        <p className={styles.note} role="status">
+          그 뒤로 코드가 바뀌어 {getRangeLabel(missingRange)}을 찾지 못했어요.
+        </p>
+      )}
+      {hasMarkedLines && (
+        <p className={styles.note}>
+          <span className={styles.legend}>초록 줄</span>은 이 이슈에서 바뀐 줄이에요.
+        </p>
+      )}
+    </>
   );
 }
 

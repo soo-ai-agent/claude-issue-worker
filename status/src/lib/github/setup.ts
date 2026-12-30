@@ -3,6 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { getOrNull } from "@/lib/api-error";
 import { GITHUB_API, api } from "@/lib/api-client";
 import { getFolderEntries, getTextFile, saveTextFile } from "@/lib/github/contents";
+import { getRepository } from "@/lib/github/repository";
 import { SETTINGS_FILE_PATH } from "@/lib/github/settings";
 import { REPOSITORY } from "@/config/dashboard";
 import type { ContentEntry, Repository, Workflow } from "@/types/github";
@@ -35,18 +36,16 @@ function hasClaudeToken(secrets: SecretList): boolean {
 }
 
 async function getInstallCheck(): Promise<InstallCheck> {
-  const workflowsRequest = api.get<{ workflows: Workflow[] }>("/actions/workflows?per_page=100");
-  const settingsRequest = getTextFile(SETTINGS_FILE_PATH, null);
-  const labelRequest = getOrNull(api.get<unknown>("/labels/claude"), [403, 404]);
-  const secretsRequest = getOrNull(
-    api.get<SecretList>("/actions/secrets?per_page=100"),
-    [403, 404],
-  );
-  const secrets = await secretsRequest;
+  const [workflowList, settings, label, secrets] = await Promise.all([
+    api.get<{ workflows: Workflow[] }>("/actions/workflows?per_page=100"),
+    getTextFile(SETTINGS_FILE_PATH, null),
+    getOrNull(api.get<unknown>("/labels/claude"), [403, 404]),
+    getOrNull(api.get<SecretList>("/actions/secrets?per_page=100"), [403, 404]),
+  ]);
   return {
-    workflows: (await workflowsRequest).workflows,
-    hasSettings: (await settingsRequest) !== null,
-    hasLabel: (await labelRequest) !== null,
+    workflows: workflowList.workflows,
+    hasSettings: settings !== null,
+    hasLabel: label !== null,
     hasSecret: secrets === null ? null : hasClaudeToken(secrets),
   };
 }
@@ -58,7 +57,7 @@ export interface GitHubTest {
 }
 
 async function getGitHubTest(): Promise<GitHubTest> {
-  const repository = await api.get<Repository>("");
+  const repository = await getRepository();
   const { rate } = await api.get<{ rate: { remaining: number; limit: number } }>(
     `${GITHUB_API}/rate_limit`,
   );

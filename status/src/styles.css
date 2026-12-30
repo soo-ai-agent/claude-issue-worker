@@ -12,7 +12,6 @@
   --data-2: #3b7680;
   --brand: #2457e6;
   --brand-hover: #1f4fd6;
-  --brand-press: #1a47c4;
   --brand-soft: #ebf1ff;
   --brand-line: #c7d7fb;
   --brand-ink: #1a47c4;
@@ -86,18 +85,14 @@
 
   --background: var(--surface);
   --border: var(--line);
-  --text: var(--ink);
   --muted: var(--ink-2);
   --accent: var(--brand);
   --running: var(--ok-dot);
   --warning: var(--warn-dot);
-  --on-accent: var(--on-brand);
-  --radius: var(--radius-sm);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 16px;
   --space-4: 24px;
-  --control-height: var(--control-md);
   --text-body: 14px;
   --text-page-title: 24px;
   --text-section-title: 16px;
@@ -119,7 +114,6 @@
   --data-2: #66b0b8;
   --brand: #8aacff;
   --brand-hover: #a0bcff;
-  --brand-press: #7099ff;
   --brand-soft: #1a2a4a;
   --brand-line: #2f4a85;
   --brand-ink: #adc4ff;
@@ -238,15 +232,8 @@ table p {
   max-width: none;
 }
 
-time,
-.num {
+time {
   font-variant-numeric: tabular-nums;
-}
-
-.caption {
-  color: var(--ink-3);
-  font-size: var(--text-caption);
-  line-height: 18px;
 }
 
 code,

@@ -43,12 +43,12 @@ export function makeLogRows(
   files: LogFile[],
   runs: Map<number, WorkflowRun>,
   findHeader: (file: LogFile) => LogHeader | null,
-  mergePeriodic: boolean,
+  isPeriodicMerged: boolean,
   findIssueOfPull: IssueOfPull = () => null,
 ): LogRow[] {
   const latestLogs = makeLatestLogMap(files);
   const rows: LogRow[] = [];
-  for (const [key, group] of groupFilesByRun(files, mergePeriodic)) {
+  for (const [key, group] of groupFilesByRun(files, isPeriodicMerged)) {
     const rowFiles = sortByPeriodicRole(group);
     const { role, runId, attempt } = rowFiles[0];
     const run = runs.get(runId) ?? null;
@@ -56,13 +56,13 @@ export function makeLogRows(
     const headerWithStart = headers.find((header) => header.started !== "");
     const headerWithIssue = headers.find((header) => header.issue !== null) ?? null;
     const target = findRowTarget(headers, run);
-    const isPeriodic = mergePeriodic && isPeriodicRole(role);
+    const isPeriodic = isPeriodicMerged && isPeriodicRole(role);
     const isLatestAttempt = latestLogs.get(runId)?.attempt === attempt;
 
     const headerState = findHeaderState(headers);
     // 다시 돌리는 실행은 끝날 때까지 앞 시도의 로그만 있어 GitHub 의 지금 상태를 쓴다
     const isRerunning = run !== null && run.status !== "completed" && isLatestAttempt;
-    const shouldUseRunState = isPeriodic || isRerunning;
+    const isRunStateFirst = isPeriodic || isRerunning;
 
     rows.push({
       key,
@@ -73,7 +73,7 @@ export function makeLogRows(
       isLatestAttempt,
       isPeriodic,
       started: headerWithStart?.started ?? run?.run_started_at ?? null,
-      state: shouldUseRunState ? (run ?? headerState) : (headerState ?? run),
+      state: pickRunState(run, headerState, isRunStateFirst),
       target,
       issue: findBaseIssue(headerWithIssue, target, findIssueOfPull),
     });
@@ -81,10 +81,10 @@ export function makeLogRows(
   return fillIssueByPull(rows);
 }
 
-function groupFilesByRun(files: LogFile[], mergePeriodic: boolean): Map<string, LogFile[]> {
+function groupFilesByRun(files: LogFile[], isPeriodicMerged: boolean): Map<string, LogFile[]> {
   const groups = new Map<string, LogFile[]>();
   for (const file of files) {
-    const groupName = mergePeriodic && isPeriodicRole(file.role) ? "periodic" : file.role;
+    const groupName = isPeriodicMerged && isPeriodicRole(file.role) ? "periodic" : file.role;
     const key = `${groupName}/${getRunKey(file)}`;
     const group = groups.get(key) ?? [];
     groups.set(key, [...group, file]);
@@ -115,6 +115,17 @@ function findHeaderState(headers: LogHeader[]): LogRunState | null {
   return { status: "completed", conclusion: headers[0].status };
 }
 
+function pickRunState(
+  run: WorkflowRun | null,
+  headerState: LogRunState | null,
+  isRunStateFirst: boolean,
+): LogRunState | null {
+  if (isRunStateFirst) {
+    return run ?? headerState;
+  }
+  return headerState ?? run;
+}
+
 function fillIssueByPull(rows: LogRow[]): LogRow[] {
   const issueByPull = new Map<number, number>();
   for (const row of rows) {
@@ -133,7 +144,7 @@ function fillIssueByPull(rows: LogRow[]): LogRow[] {
 export function makeRowsWithoutLog(
   runs: Iterable<WorkflowRun>,
   files: LogFile[],
-  mergePeriodic: boolean,
+  isPeriodicMerged: boolean,
   findIssueOfPull: IssueOfPull = () => null,
 ): LogRow[] {
   const loggedRunIds = new Set(files.map((file) => file.runId));
@@ -151,7 +162,7 @@ export function makeRowsWithoutLog(
       files: [],
       run,
       isLatestAttempt: true,
-      isPeriodic: mergePeriodic && isPeriodicRole(role.key),
+      isPeriodic: isPeriodicMerged && isPeriodicRole(role.key),
       started: run.run_started_at,
       state: run,
       target,

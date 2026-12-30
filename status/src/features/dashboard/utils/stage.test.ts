@@ -2,12 +2,11 @@ import { expect, test } from "vitest";
 
 import {
   makeIssueCards,
-  getCardsNeedingPerson,
+  getPersonTodoCandidates,
   getPullRequestsWithoutCard,
-  isRunOfIssue,
   getIssueStage,
-  findUnfinishedRun,
 } from "./stage";
+import { findUnfinishedRun, isRunOfIssue } from "./issue-runs";
 import { type IssueCard, PersonCause, Stage, Progress } from "@/features/dashboard/types";
 import type { IssueDetail } from "@/types/shared";
 import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
@@ -216,5 +215,5 @@ test("내가 할 일은 멈춘 이슈를 앞에, 병합만 남은 이슈를 뒤�
     card(5, { progress: Progress.RUNNING, stage: Stage.WORK, since: "2026-01-01T00:00:00Z" }),
   ];
 
-  expect(getCardsNeedingPerson(cards).map((item) => item.issue.number)).toEqual([3, 1]);
+  expect(getPersonTodoCandidates(cards).map((item) => item.issue.number)).toEqual([3, 1]);
 });

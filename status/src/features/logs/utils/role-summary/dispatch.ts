@@ -24,9 +24,9 @@ const MAX_LISTED_ISSUES = 2;
 export function makeDispatchSummary(lines: string[]): RoleSummary {
   const total = findLastMatch(lines, TOTAL_PATTERN);
   const startedIssues = readValues(lines, STARTED_ISSUE_PATTERN);
-  // 옛 로그에는 합계 줄이 없다
-  const startedCount = total === null ? startedIssues.length : Number(total[2]);
-  const askedCount = total === null ? countAsked(lines) : Number(total[3]);
+  const isOldLog = total === null;
+  const startedCount = isOldLog ? startedIssues.length : Number(total[2]);
+  const askedCount = isOldLog ? countAsked(lines) : Number(total[3]);
   const skippedCount = lines.filter((line) => SKIPPED_PATTERN.test(line)).length;
 
   const facts: LogFact[] = [];

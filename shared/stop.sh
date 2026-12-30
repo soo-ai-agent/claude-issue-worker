@@ -14,12 +14,12 @@ stop_if_uncommitted_changes() {
 }
 
 tell_pr_and_stop() {
-  halt_pr "$PR_NUMBER" "$1" "$2" "$3"
+  stop_pr "$PR_NUMBER" "$1" "$2" "$3"
   exit 1
 }
 
 # 첫 줄의 ⚠️ 와 첫 낱말(일꾼, 테스트, 테스터, 리뷰, CI, 관문)은 대시보드가 역할을 가리는 표식이라 바꾸지 않는다
-halt_pr() {
+stop_pr() {
   local number="$1" message="$2" why="$3" what_person_should_do="$4" label="${5-claude-halted}"
   echo "$message" >&2
   {

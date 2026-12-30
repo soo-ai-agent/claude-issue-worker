@@ -38,7 +38,7 @@ export function DraftsRoute() {
   const threadsQuery = useGetDraftThreads();
   const runsQuery = useQuery(workspaceRunsOptions());
   const [filter, setFilter] = useState(DraftFilter.OPEN);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [pickedIds, setPickedIds] = useState<string[]>([]);
   const [isConfirming, setIsConfirming] = useState(false);
 
   const removal = useMutation({
@@ -54,7 +54,7 @@ export function DraftsRoute() {
   async function deleteOneByOne(ids: string[]) {
     for (const id of ids) {
       await deleteThread(ISSUE_DRAFT_WORKSPACE, id);
-      setSelectedIds((previous) => previous.filter((selectedId) => selectedId !== id));
+      setPickedIds((previous) => previous.filter((pickedId) => pickedId !== id));
     }
   }
 
@@ -68,12 +68,12 @@ export function DraftsRoute() {
   const allDrafts = makeDraftSummaries(threadsQuery.data, runsQuery.data ?? [], Date.now());
   const shownDrafts = filterDrafts(allDrafts, filter);
   const pickedDrafts = shownDrafts.filter(
-    (draft) => selectedIds.includes(draft.id) && canRemoveDraft(draft),
+    (draft) => pickedIds.includes(draft.id) && canRemoveDraft(draft),
   );
 
   function changeFilter(next: DraftFilter) {
     setFilter(next);
-    setSelectedIds([]);
+    setPickedIds([]);
   }
 
   function closeConfirm() {
@@ -118,8 +118,8 @@ export function DraftsRoute() {
       {removal.error !== null && !isConfirming && <QueryErrorNotice error={removal.error} />}
       <DraftTable
         drafts={shownDrafts}
-        selectedIds={selectedIds}
-        onSelect={setSelectedIds}
+        pickedIds={pickedIds}
+        onPick={setPickedIds}
         emptyMessage={allDrafts.length === 0 ? <NoDrafts /> : <p>{EMPTY_FILTER_TEXT[filter]}</p>}
       />
       {isConfirming && (

@@ -200,5 +200,6 @@ export function makeCommitMessage(type: string, title: string, description: stri
 }
 
 export function getIndent(text: string): string {
-  return /^\t/m.test(text) ? "\t" : "  ";
+  const hasTabIndent = /^\t/m.test(text);
+  return hasTabIndent ? "\t" : "  ";
 }

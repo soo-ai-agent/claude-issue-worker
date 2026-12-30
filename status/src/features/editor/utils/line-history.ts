@@ -5,24 +5,23 @@ export type LineStamp = LineChange | "editing" | null;
 
 const TONE_MAX = 4;
 
-// 줄 번호를 열쇠로 쓰는 배열이다. 0번은 비어 있다
-export function makeChangesByLine(
+export function makeChangeByLine(
   ranges: LineHistoryRange[],
   lineCount: number,
-): (LineChange | undefined)[] {
-  const changes: (LineChange | undefined)[] = [];
+): Map<number, LineChange> {
+  const changeByLine = new Map<number, LineChange>();
   for (const range of ranges) {
     const lastLine = Math.min(range.endLine, lineCount);
     for (let line = range.startLine; line <= lastLine; line += 1) {
-      changes[line] = range.change;
+      changeByLine.set(line, range.change);
     }
   }
-  return changes;
+  return changeByLine;
 }
 
 export function makeLineStamps(
   originalLines: string[],
-  changes: (LineChange | undefined)[],
+  changeByLine: Map<number, LineChange>,
   currentLines: string[],
 ): LineStamp[] {
   const stamps: LineStamp[] = [];
@@ -33,7 +32,7 @@ export function makeLineStamps(
       continue;
     }
     if (line.kind === "ctx") {
-      stamps.push(changes[originalLine] ?? null);
+      stamps.push(changeByLine.get(originalLine) ?? null);
     }
     originalLine += 1;
   }

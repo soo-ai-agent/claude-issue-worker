@@ -1,8 +1,7 @@
-import { useEffect, useRef } from "react";
-
 import { Button } from "@/components/ui/button";
 import { EngineLabel } from "@/config/engine";
 import { RunChecks } from "@/features/editor/components/run-checks";
+import { useFocusOnShow } from "@/features/editor/hooks/use-focus-on-show";
 import type { IssueDetail } from "@/types/shared";
 import styles from "./commit-panel.module.css";
 
@@ -10,7 +9,7 @@ interface UncheckedNoticeProps {
   detail: IssueDetail;
   sha: string;
   isMine: boolean;
-  focusOnShow?: boolean;
+  isFocusedOnShow?: boolean;
   onDismiss?: () => void;
 }
 
@@ -18,16 +17,10 @@ export function UncheckedNotice({
   detail,
   sha,
   isMine,
-  focusOnShow = false,
+  isFocusedOnShow = false,
   onDismiss,
 }: UncheckedNoticeProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const focusOnShowRef = useRef(focusOnShow);
-  useEffect(() => {
-    if (focusOnShowRef.current) {
-      sectionRef.current?.focus();
-    }
-  }, []);
+  const sectionRef = useFocusOnShow(isFocusedOnShow);
 
   const hasPassedLabel = detail.pullRequest?.labels.some(
     (label) => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI,

@@ -5,10 +5,10 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownView } from "@/components/ui/markdown";
-import { REPOSITORY } from "@/config/dashboard";
 import { getIssuePath, TESTS_PATH } from "@/config/paths";
 import { makeCommentTitle } from "@/features/dashboard/utils/comment-title";
 import { makeIssueFinder } from "@/features/logs/utils/base-issue";
+import { getPullUrl } from "@/features/logs/utils/log-target";
 import { FailedTests } from "@/features/tests/components/failed-tests";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker } from "@/features/tests/components/pr-picker";
@@ -75,11 +75,7 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
             {" · "}
           </>
         )}
-        <a
-          href={`https://github.com/${REPOSITORY}/pull/${picked}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a href={getPullUrl(picked)} target="_blank" rel="noopener noreferrer">
           GitHub 에서 PR 보기(새 탭)
         </a>
       </p>

@@ -39,12 +39,12 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
   const branches = versionsQuery.data?.branches ?? [];
   const tags = versionsQuery.data?.tags ?? [];
   const kind = getVersionKind(pinnedRef, defaultBranch, branches, tags);
-  const followsDefault = kind === VersionKind.DEFAULT;
-  const followsBranch = kind === VersionKind.BRANCH;
-  const isPinnedToLatest = !followsDefault && pinnedRef === headSha;
+  const isFollowingDefault = kind === VersionKind.DEFAULT;
+  const isFollowingBranch = kind === VersionKind.BRANCH;
+  const isPinnedToLatest = !isFollowingDefault && pinnedRef === headSha;
   const isKindUnknown = kind === VersionKind.CUSTOM && versionsQuery.isPending;
   const isUpgradeOff = isPinnedToLatest || isKindUnknown || headSha === "" || save.isPending;
-  const texts = followsDefault ? PIN_TEXTS : UPGRADE_TEXTS;
+  const texts = isFollowingDefault ? PIN_TEXTS : UPGRADE_TEXTS;
 
   function closeConfirm() {
     setIsConfirming(false);
@@ -59,8 +59,8 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
       <div className={styles.cardHead}>
         <h3>저장된 버전</h3>
         <VersionBadge
-          followsBranch={followsBranch}
-          isLatest={followsDefault || isPinnedToLatest}
+          isFollowingBranch={isFollowingBranch}
+          isLatest={isFollowingDefault || isPinnedToLatest}
           hasCommits={headSha !== ""}
         />
       </div>
@@ -72,14 +72,14 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
         </dt>
         <dd>{headSha === "" ? "커밋 없음" : headSha.slice(0, 7)}</dd>
       </dl>
-      {followsBranch ? (
+      {isFollowingBranch ? (
         <p className={styles.description}>
           <span className="data">{pinnedRef}</span> 브랜치가 바뀌면 다음 실행부터 따라가요.
         </p>
       ) : (
         <div className={styles.row}>
           <Button
-            data-variant={followsDefault ? undefined : "primary"}
+            data-variant={isFollowingDefault ? undefined : "primary"}
             disabled={isUpgradeOff}
             onClick={() => setIsConfirming(true)}
           >
@@ -99,7 +99,7 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
           onClose={closeConfirm}
           onConfirm={saveLatestVersion}
         >
-          {followsDefault ? (
+          {isFollowingDefault ? (
             <p>
               지금은 기본 브랜치를 따라가요. 최신 커밋으로 고정하면 스킬 저장소가 바뀌어도 이 버전을
               계속 써요.
@@ -118,13 +118,13 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
 }
 
 interface VersionBadgeProps {
-  followsBranch: boolean;
+  isFollowingBranch: boolean;
   isLatest: boolean;
   hasCommits: boolean;
 }
 
-function VersionBadge({ followsBranch, isLatest, hasCommits }: VersionBadgeProps) {
-  if (followsBranch) {
+function VersionBadge({ isFollowingBranch, isLatest, hasCommits }: VersionBadgeProps) {
+  if (isFollowingBranch) {
     return <StatusBadge tone={StatusTone.OK} label="따라가는 중" />;
   }
   if (!hasCommits) {

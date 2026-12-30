@@ -1,0 +1,195 @@
+import json
+import unittest
+
+from role_case import HAS_TYPESCRIPT, TESTER_SETTINGS, TS_FILES, RoleCase
+
+
+class WorkTest(RoleCase):
+    def test_일꾼은_브랜치를_올리고_테스터를_띄운다(self):
+        run = self.work_on_issue(settings=TESTER_SETTINGS, CLAUDE_WRITES="src/a.ts")
+
+        self.assertEqual(run.status, 0)
+        self.assertIn("src/a.ts", run.remote_files["claude/issue-5"])
+        self.assertEqual(len(run.started("claude-test.yml")), 1)
+        self.assertEqual(run.started("claude-review.yml"), [])
+
+    def test_일꾼은_받은_프롬프트를_이슈에_올린다(self):
+        run = self.work_on_issue(CLAUDE_WRITES="src/a.ts")
+
+        prompt_comments = [call for call in run.calls if call.startswith("POST issues/5/comments") and "🧭" in call]
+        self.assertEqual(len(prompt_comments), 1)
+        self.assertIn("## 작업\\n\\n고쳐", prompt_comments[0])
+
+    def test_이슈_대화에_코드_수정_요청이_있을_때만_일꾼에게_그_형식을_알린다(self):
+        request = "제목\n\n## 이슈 대화\n\n**사람(maintainer)**:\n✏️ 코드 수정 요청\n\n- 파일: `src/a.ts`\n- 줄: 3\n\n요청:\n\n이름을 바꿔 주세요"
+        for prompt, expected in ((request, True), ("고쳐", False)):
+            with self.subTest(prompt=prompt):
+                self.setUp()
+                run = self.run_role("work", "--issue", "5", "--branch", "claude/issue-5", "--prompt", prompt,
+                                    CLAUDE_WRITES="src/a.ts")
+                calls = "\n".join(run.claude_calls)
+                self.assertEqual("사람이 코드의 한 부분을 짚어 남긴 요청이다" in calls, expected)
+                self.assertEqual("요청마다 한 줄씩" in calls, expected)
+
+    def test_TDD_로_정하면_테스터가_없을_때만_일꾼이_테스트를_먼저_쓴다(self):
+        cases = (('CLAUDE_DEV_MODE: "tdd"\n', False, "빨강:", True),
+                 ('CLAUDE_DEV_MODE: "tdd"\n', True, "빨강:", False),
+                 ('CLAUDE_DEV_MODE: "tdd"\n', True, "테스트 사례를", True),
+                 ("X: 1\n", False, "TDD", False))
+        for settings, has_tester, instruction, expected in cases:
+            with self.subTest(settings=settings, has_tester=has_tester, instruction=instruction):
+                self.setUp()
+                run = self.work_on_issue(settings=settings, has_tester=has_tester, CLAUDE_WRITES="src/a.ts")
+
+                self.assertEqual(instruction in "\n".join(run.claude_calls), expected)
+
+    def test_brain_Main_md_가_있을_때만_개발일지를_남기게_한다(self):
+        for files, expected in (({"brain/Main.md": "# Main\n"}, True), (None, False)):
+            with self.subTest(files=files):
+                self.setUp()
+                run = self.work_on_issue(files=files, CLAUDE_WRITES="src/a.ts")
+
+                self.assertEqual("brain/개발일지/" in "\n".join(run.claude_calls), expected)
+
+    @unittest.skipUnless(HAS_TYPESCRIPT, "typescript 가 없어요")
+    def test_JS_TS_저장소일_때만_일꾼에게_영향_범위_명령을_알린다(self):
+        for files, has_tester, expected in ((TS_FILES, False, True), (TS_FILES, True, True), (None, False, False)):
+            with self.subTest(files=files, has_tester=has_tester):
+                self.setUp()
+                run = self.work_on_issue(files=files, has_tester=has_tester, CLAUDE_WRITES="src/c.py")
+
+                calls = "\n".join(run.claude_calls)
+                self.assertEqual("## 영향 범위 확인" in calls, expected)
+                # 지시문의 명령은 허용 무늬와 같은 글자로 시작해야 승인 없이 돈다
+                self.assertEqual("`node /tmp/agent-run/shared/impact.js -- " in calls, expected)
+                self.assertEqual("그 테스트를 실행해라" in calls, expected and not has_tester)
+                self.assertIn("Bash(node /tmp/agent-run/shared/impact.js:*)", calls)
+
+    def test_일꾼은_한_일을_활동_코멘트에_올린다(self):
+        run = self.work_on_issue(CLAUDE_WRITES="src/a.ts")
+
+        updates = [call for call in run.calls if call.startswith("PATCH issues/comments/900 ")]
+        self.assertIn("✅ 완료", updates[-1])
+
+    def test_활동_코멘트에_대시보드가_실행과_짝지을_숨은_표시를_남긴다(self):
+        run = self.work_on_issue(CLAUDE_WRITES="src/a.ts", GITHUB_RUN_ID="77")
+
+        updates = [call for call in run.calls if call.startswith("PATCH issues/comments/900 ")]
+        self.assertRegex(updates[-1], r"<!-- claude-run:77 lines:[1-9][0-9]* -->")
+
+    def test_기준_브랜치를_적으면_그_브랜치에서_시작해_그_브랜치로_PR_을_연다(self):
+        run = self.work_on_issue(settings='CLAUDE_BASE_BRANCH: "main"\n', CLAUDE_DEFAULT_BRANCH="feat",
+                                 CLAUDE_WRITES="src/a.ts")
+
+        self.assertNotIn("app.txt", run.remote_files["claude/issue-5"])
+        self.assertEqual(len([call for call in run.calls if call.startswith("POST pulls ") and '"base":"main"' in call]), 1)
+
+    def test_테스터가_없으면_일꾼이_리뷰어를_띄운다(self):
+        run = self.work_on_issue(has_tester=False, CLAUDE_WRITES="src/a.ts")
+
+        self.assertEqual(len(run.started("claude-review.yml")), 1)
+
+    def test_일꾼이_스킬을_고치면_PR_브랜치에서_Eval_을_띄운다(self):
+        run = self.work_on_issue(files={".github/workflows/claude-eval.yml": ""},
+                                 CLAUDE_WRITES=".claude/skills/a/SKILL.md")
+
+        started = run.started("claude-eval.yml")
+        self.assertEqual(len(started), 1)
+        self.assertEqual(json.loads(started[0].split(" ", 2)[2]),
+                         {"ref": "claude/issue-5", "inputs": {"pr_number": "17"}})
+
+    def test_일꾼이_설정_파일을_고치면_올리지_않는다(self):
+        run = self.work_on_issue(settings=TESTER_SETTINGS, CLAUDE_WRITES="src/a.ts .github/claude.yml")
+
+        self.assertEqual(run.status, 1)
+        self.assertNotIn("claude/issue-5", run.remote_files)
+        self.assertEqual(run.started("claude-test.yml"), [])
+
+    def test_일꾼이_테스트_파일을_고치면_올리지_않는다(self):
+        run = self.work_on_issue(settings=TESTER_SETTINGS, CLAUDE_WRITES="src/a.ts tests/a.py")
+
+        self.assertEqual(run.status, 1)
+        self.assertNotIn("claude/issue-5", run.remote_files)
+
+    def test_이슈에서_다시_착수하면_열린_PR_의_본문을_새_명세로_고친다(self):
+        run = self.run_role("work", "--issue", "5", "--branch", "claude/issue-5", "--prompt", "✏️ 코드 수정 요청\n구분선을 넣어 주세요",
+                            has_tester=False, CLAUDE_WRITES="src/a.ts", CLAUDE_SAYS="고쳤어요", OPEN_PR="17")
+
+        patches = [call for call in run.calls if call.startswith("PATCH pulls/17 ")]
+        self.assertEqual(len(patches), 1)
+        # 리뷰어와 테스터는 PR 본문에서 요청을 읽는다
+        self.assertIn("구분선을 넣어 주세요", patches[0])
+        self.assertIn("고쳤어요", patches[0])
+        self.assertEqual([call for call in run.calls if call.startswith("POST pulls ")], [])
+
+    def test_새_PR_을_만들_때는_본문을_따로_고치지_않는다(self):
+        run = self.work_on_issue(has_tester=False, CLAUDE_WRITES="src/a.ts")
+
+        self.assertEqual([call for call in run.calls if call.startswith("PATCH pulls/")], [])
+
+    def test_일꾼은_Claude_의_결과_보고를_이슈에_남긴다(self):
+        run = self.work_on_issue(has_tester=False, CLAUDE_WRITES="src/a.ts", CLAUDE_SAYS="한 일을 적은 보고")
+
+        result_comments = [call for call in run.calls if call.startswith("POST issues/5/comments") and "실행 결과" in call]
+        self.assertEqual(len(result_comments), 1)
+        self.assertIn("한 일을 적은 보고", result_comments[0])
+        self.assertIn("## 바뀐 코드", result_comments[0])
+        self.assertIn("<code>src/a.ts</code> +2 −0", result_comments[0])
+        self.assertIn("커밋 1개, 파일 1개, +2 −0.", result_comments[0])
+        self.assertIn("#### 1. 남은 변경 정리", result_comments[0])
+        self.assertIn("커밋 하나의 코드 변경은 200줄", "\n".join(run.claude_calls))
+        self.assertIn("+changed", result_comments[0])
+        self.assertFalse(any("바뀐 코드" in call for call in run.calls if call.startswith("POST pulls")))
+
+    def get_result_comments(self, run):
+        return [json.loads(call.split(" ", 2)[2])["body"] for call in run.calls
+                if call.startswith("POST issues/5/comments") and "실행 결과" in call]
+
+    def test_바뀐_코드에_든_비밀_값은_가려서_올린다(self):
+        secret = "ghp_abcdefghijklmnopqrstuvwxyz0123456789"
+        run = self.work_on_issue(has_tester=False, files={"src/a.ts": f"token {secret}\n"}, CLAUDE_WRITES="src/a.ts")
+
+        [body] = self.get_result_comments(run)
+        self.assertIn("+changed", body)
+        self.assertIn(" token ***", body)
+        self.assertNotIn(secret, body)
+
+    def test_push_를_취소한_변경은_코멘트에_싣지_않는다(self):
+        run = self.work_on_issue(settings=TESTER_SETTINGS, CLAUDE_WRITES="src/a.ts .github/claude.yml", CLAUDE_SAYS="보고")
+
+        self.assertNotIn("claude/issue-5", run.remote_files)
+        [body] = self.get_result_comments(run)
+        self.assertIn("보고", body)
+        self.assertNotIn("바뀐 코드", body)
+
+    def test_바뀐_코드를_뽑지_못해도_보고는_올린다(self):
+        run = self.work_on_issue(has_tester=False, CLAUDE_WRITES="src/a.ts", CLAUDE_SAYS="보고", BREAK_DIFF_REPORT="1")
+
+        [body] = self.get_result_comments(run)
+        self.assertIn("보고", body)
+        self.assertNotIn("바뀐 코드", body)
+
+    def test_바뀐_코드까지_실어_코멘트가_거절되면_보고만_다시_올린다(self):
+        run = self.work_on_issue(has_tester=False, CLAUDE_WRITES="src/a.ts", CLAUDE_SAYS="a" * 65400, REPORT_MAX_LENGTH="65450")
+
+        rejected, posted = self.get_result_comments(run)
+        self.assertIn("바뀐 코드", rejected)
+        self.assertNotIn("바뀐 코드", posted)
+        self.assertLessEqual(len(posted), 65536)
+
+    def test_다시_고칠_때는_보고에_든_고른_것을_따르지_않는다(self):
+        run = self.run_role("work", "--pr", "7", "--branch", "feat", "--node", "fix", "--prompt",
+                            "보고\n\n<!-- claude-options model=haiku -->", settings='CLAUDE_MODEL: "opus"\n')
+
+        calls = "\n".join(run.claude_calls)
+        self.assertIn("--model opus", calls)
+        self.assertNotIn("--model haiku", calls)
+
+    def test_설정한_테스트_명령은_일꾼이_묻지_않고_돌린다(self):
+        run = self.work_on_issue(settings='CLAUDE_TEST_COMMAND: "npm test"\n', CLAUDE_WRITES="src/a.ts")
+
+        self.assertIn("Bash(npm test:*)", "\n".join(run.claude_calls))
+
+
+if __name__ == "__main__":
+    unittest.main()

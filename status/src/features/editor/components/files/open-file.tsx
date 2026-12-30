@@ -40,7 +40,7 @@ interface OpenFileProps {
   drafts: DraftSet;
   setDrafts: Dispatch<SetStateAction<DraftSet>>;
   commitBlock: CommitBlock | null;
-  showsHistory: boolean;
+  isHistoryShown: boolean;
   onToggleHistory: () => void;
 }
 
@@ -92,7 +92,7 @@ function FileContent({
   drafts,
   setDrafts,
   commitBlock,
-  showsHistory,
+  isHistoryShown,
   onToggleHistory,
 }: FileContentProps) {
   const address = useFileAddress();
@@ -170,7 +170,7 @@ function FileContent({
           draft={draft}
           readOnlyReason={readOnlyReason}
           onEdit={edit}
-          showsHistory={showsHistory}
+          isHistoryShown={isHistoryShown}
           onToggleHistory={onToggleHistory}
         />
       )}

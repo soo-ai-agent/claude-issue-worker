@@ -8,27 +8,21 @@ import { SETTINGS_PATH } from "@/config/paths";
 import { skillEntriesOptions, skillsRepositoryOptions } from "@/features/skills/api/shared-skills";
 import { RepoPicker } from "@/features/skills/components/repo-picker";
 import { SkillsRepositoryCheck } from "@/features/skills/components/skills-repository-check";
-import { splitNames } from "@/features/skills/utils/shared-skills";
 import { makeConnectionSettings } from "@/features/skills/utils/skill-settings";
 import { isSameConnection } from "@/features/skills/utils/skill-source";
 import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 import pickerStyles from "./source-picker.module.css";
-import type { SharedSkillEntry, SkillsRepository } from "@/features/skills/types";
+import type { SharedSkillEntry, SkillConnection, SkillsRepository } from "@/features/skills/types";
 
 const ROLE_SKILLS_PATH = `${SETTINGS_PATH}/skills`;
 
 interface SkillsConnectCardProps {
-  values: Record<string, string>;
+  saved: SkillConnection;
   save: UseMutationResult<void, Error, Record<string, string>>;
 }
 
-export function SkillsConnectCard({ values, save }: SkillsConnectCardProps) {
-  const saved = {
-    repo: values.CLAUDE_SKILLS_REPO ?? "",
-    ref: values.CLAUDE_SKILLS_REF ?? "",
-    groups: splitNames(values.CLAUDE_SKILLS_GROUPS),
-  };
+export function SkillsConnectCard({ saved, save }: SkillsConnectCardProps) {
   const [repo, setRepo] = useState(saved.repo);
   const [gitRef, setGitRef] = useState(saved.ref);
   const [groups, setGroups] = useState(saved.groups);

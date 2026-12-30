@@ -4,7 +4,7 @@ import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 
 export function SkillsRepoRoute() {
-  const { values, repo, pinnedRef, groups, repository } = useSkillsConnection();
+  const { repo, pinnedRef, groups, repository } = useSkillsConnection();
   // 저장하면 연결 카드가 새로 그려지므로, 「저장했어요」 가 남게 저장 상태는 여기서 든다
   const save = useChangeSettings();
   const skillsRepository = repository.status === "success" ? repository.data : null;
@@ -12,7 +12,7 @@ export function SkillsRepoRoute() {
     <>
       <SkillsConnectCard
         key={`${repo}@${pinnedRef}#${groups.join(",")}`}
-        values={values}
+        saved={{ repo, ref: pinnedRef, groups }}
         save={save}
       />
       {repo !== "" && skillsRepository !== null && (

@@ -6,7 +6,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
-import { SETTINGS_AUTOMATION_PATH, SETTINGS_SYSTEM_PATH } from "@/config/paths";
+import { getAutomationSettingsPath, SETTINGS_SYSTEM_PATH } from "@/config/paths";
 import { evalSkillsOptions } from "@/features/eval/api/eval";
 import styles from "@/features/eval/components/eval-board.module.css";
 import { RunEvalButton } from "@/features/eval/components/run-eval-button";
@@ -47,7 +47,7 @@ export function EvalRoute() {
             ))}
           </select>
         )}
-        <Link className="button" to={`${SETTINGS_AUTOMATION_PATH}?part=eval`}>
+        <Link className="button" to={getAutomationSettingsPath("eval")}>
           채점 설정
         </Link>
         <RunEvalButton />

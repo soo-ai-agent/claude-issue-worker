@@ -41,15 +41,16 @@ export interface Impact {
   unresolvedCount: number;
 }
 
-// files 말고는 파일을 이름 대신 files 의 몇 번째인지로 적는다
+export type FileIndex = number;
+
 export interface ImportGraph {
   sha: string;
   tooLarge: boolean;
   files: string[];
-  importers: number[][];
-  tests: Set<number>;
-  ambient: Set<number>;
-  unresolved: Map<number, number>;
+  importers: FileIndex[][];
+  tests: Set<FileIndex>;
+  ambient: Set<FileIndex>;
+  unresolved: Map<FileIndex, number>;
   hidden: number;
   brokenConfigs: number;
   unparsed: number;

@@ -7,17 +7,17 @@ interface IssueLinkProps {
   title: string | undefined;
   to: string;
   label?: string;
-  oneLine?: boolean;
+  isOneLine?: boolean;
 }
 
-export function IssueLink({ number, title, to, label, oneLine }: IssueLinkProps) {
+export function IssueLink({ number, title, to, label, isOneLine }: IssueLinkProps) {
   return (
-    <Link className={styles.issue} to={to} aria-label={label} title={oneLine ? title : undefined}>
+    <Link className={styles.issue} to={to} aria-label={label} title={isOneLine ? title : undefined}>
       <span className={styles.issueNumber}>
         이슈 <span className="data">#{number}</span>
       </span>
       {title !== undefined && (
-        <span className={`data ${oneLine ? styles.oneLine : ""}`}>{title}</span>
+        <span className={`data ${isOneLine ? styles.oneLine : ""}`}>{title}</span>
       )}
     </Link>
   );

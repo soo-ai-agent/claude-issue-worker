@@ -59,13 +59,14 @@ give_up() {
 
 # 대시보드의 로그 목록이 이 첫 줄을 읽는다
 print_role_log() {
-  local finished started target
+  local finished started target last_field
   finished=$(date -u +%FT%TZ)
   started=$(cat "$STARTED_FILE" 2>/dev/null || echo "$finished")
   target=$(print_target)
+  last_field=$(print_did_field)
   echo "# claude-log role=${ROLE} run=${GITHUB_RUN_ID:-local} attempt=${GITHUB_RUN_ATTEMPT:-1}" \
     "target=${target}$(print_issue_field "$target")" \
-    "status=${CLAUDE_JOB_STATUS:-failure} started=${started} finished=${finished}$(print_did_field)"
+    "status=${CLAUDE_JOB_STATUS:-failure} started=${started} finished=${finished}${last_field}"
   print_cut_note "$ROLE_LOG" "출력"
   print_cut_note "$CLAUDE_LOG" "Claude 기록(.jsonl)"
   print_last_5mb "$ROLE_LOG"
@@ -90,7 +91,7 @@ print_issue_field() {
       if [[ ! "$pr_number" =~ $number_pattern ]]; then
         return 0
       fi
-      issue_number=$(github_api_in_30s GET "pulls/${pr_number}" 2>/dev/null \
+      issue_number=$(call_github_api_in_30s GET "pulls/${pr_number}" 2>/dev/null \
         | node "$SHARED_DIR/read-issue-number.js" 2>/dev/null)
       ;;
   esac
@@ -99,7 +100,6 @@ print_issue_field() {
   fi
 }
 
-# 문장에 빈칸이 있어 늘 머리말의 맨 끝에 둔다
 print_did_field() {
   grep -a '^한 일: ' "$ROLE_LOG" | tail -n 1 | node "$SHARED_DIR/print-did-field.js" 2>/dev/null
 }
@@ -133,7 +133,7 @@ upload() {
   for attempt in 1 2 3 4 5; do
     if printf '{"message":"chore:%s 실행 로그 %s","branch":"%s","content":"%s"}' \
       "$ROLE" "$RUN_NAME" "$RUN_LOG_BRANCH" "$(base64 -w0 < "$file")" \
-      | github_api_in_30s PUT "contents/logs/${ROLE}/${RUN_NAME}.${extension}" --data-binary @- >/dev/null 2>&1; then
+      | call_github_api_in_30s PUT "contents/logs/${ROLE}/${RUN_NAME}.${extension}" --data-binary @- >/dev/null 2>&1; then
       return 0
     fi
     if [ "$attempt" = 5 ]; then
@@ -147,23 +147,23 @@ upload() {
 # 작업 코드와 섞이지 않게 부모 없는 커밋으로 만든다. 동시에 만들다 진 쪽은 422 를 받고 넘어간다
 create_log_branch() {
   local tree commit
-  if github_api_in_30s GET "git/ref/heads/${RUN_LOG_BRANCH}" >/dev/null 2>&1; then
+  if call_github_api_in_30s GET "git/ref/heads/${RUN_LOG_BRANCH}" >/dev/null 2>&1; then
     return 0
   fi
-  tree=$(github_api_in_30s POST git/trees \
+  tree=$(call_github_api_in_30s POST git/trees \
     --data '{"tree":[{"path":"README.md","mode":"100644","type":"blob","content":"에이전트 역할의 실행 로그예요. logs/<역할>/<실행>-<시도>.log\n"}]}' \
     | read_sha) || return 1
-  commit=$(github_api_in_30s POST git/commits \
+  commit=$(call_github_api_in_30s POST git/commits \
     --data "{\"message\":\"chore:실행 로그 브랜치\",\"tree\":\"${tree}\",\"parents\":[]}" | read_sha) || return 1
-  github_api_in_30s POST git/refs --data "{\"ref\":\"refs/heads/${RUN_LOG_BRANCH}\",\"sha\":\"${commit}\"}" >/dev/null 2>&1
+  call_github_api_in_30s POST git/refs --data "{\"ref\":\"refs/heads/${RUN_LOG_BRANCH}\",\"sha\":\"${commit}\"}" >/dev/null 2>&1
 }
 
 read_sha() {
   node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(0, "utf8")).sha)'
 }
 
-github_api_in_30s() {
-  github_api "$@" --max-time 30
+call_github_api_in_30s() {
+  call_github_api "$@" --max-time 30
 }
 
 main

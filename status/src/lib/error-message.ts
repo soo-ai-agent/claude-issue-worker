@@ -1,9 +1,9 @@
-import { ApiError, InputError } from "@/lib/api-error";
-import { getFullTimeText, getShortTimeText } from "@/utils/time";
+import { ApiError, InputError, NO_RESPONSE_STATUS } from "@/lib/api-error";
+import { getTimeTextWithClock } from "@/utils/time";
 
 const REFUSAL_STATUSES = [405, 409, 422];
 
-export function isRateLimit(error: Error): boolean {
+function isRateLimit(error: Error): boolean {
   if (!(error instanceof ApiError)) {
     return false;
   }
@@ -44,7 +44,7 @@ export function getErrorMessage(error: Error): string {
   if (!(error instanceof ApiError)) {
     return `화면을 그리지 못했어요: ${error.message}`;
   }
-  if (error.status === 0) {
+  if (error.status === NO_RESPONSE_STATUS) {
     return "GitHub 에 닿지 못했어요. 네트워크를 확인해 주세요.";
   }
   if (error.status === 401) {
@@ -69,8 +69,5 @@ function getRateLimitMessage(resetAt: string | null): string {
   if (resetAt === null) {
     return "GitHub 요청 한도에 닿았어요. 잠시 뒤 다시 해 주세요. 길게는 한 시간 걸려요.";
   }
-  // getShortTimeText 는 해가 다르면 시각을 빼고 날짜만 적는다
-  const isThisYear = new Date(resetAt).getFullYear() === new Date().getFullYear();
-  const resetText = isThisYear ? getShortTimeText(resetAt) : getFullTimeText(resetAt);
-  return `GitHub 요청 한도에 닿았어요. ${resetText} 에 풀려요. 그 뒤에 다시 해 주세요.`;
+  return `GitHub 요청 한도에 닿았어요. ${getTimeTextWithClock(resetAt)} 에 풀려요. 그 뒤에 다시 해 주세요.`;
 }

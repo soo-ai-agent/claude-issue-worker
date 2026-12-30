@@ -7,7 +7,6 @@ import {
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
@@ -16,7 +15,9 @@ import tableStyles from "@/components/ui/data-table.module.css";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { getWorkspacePath, NEW_ISSUE_PATH } from "@/config/paths";
+import { WorkspaceHeader } from "@/features/workspace/components/workspace-header";
 import { RegisterWorkspaceForm } from "@/features/workspace/components/workspace-list/register-workspace-form";
+import { getBaseBranch } from "@/features/workspace/utils/workspace";
 import { repositoryOptions } from "@/lib/github/repository";
 import { settingsFileOptions } from "@/lib/github/settings";
 import { removeWorkspace, workspacesOptions } from "@/lib/github/workspace";
@@ -41,17 +42,14 @@ export function WorkspaceListRoute() {
     return <QueryErrorNotice error={repositoryQuery.error} />;
   }
   const defaultBranch = repositoryQuery.data.default_branch;
-  const baseBranch = settingsQuery.data?.values.CLAUDE_BASE_BRANCH || defaultBranch;
+  const baseBranch = getBaseBranch(settingsQuery.data?.values, defaultBranch);
   return (
     <section>
-      <PageHeader
-        title="대화로 작업"
-        description="이슈 없이 Claude 와 대화하며 브랜치에서 바로 고쳐요. PR, 테스트, 리뷰는 없어요. 검사까지 맡기려면 새 이슈를 써요."
-      >
+      <WorkspaceHeader>
         <Link className="button" to={NEW_ISSUE_PATH}>
           새 이슈 맡기기
         </Link>
-      </PageHeader>
+      </WorkspaceHeader>
       <Section title="등록한 작업" card={false}>
         {workspacesQuery.data.length === 0 ? (
           <EmptyState title="아직 등록한 작업이 없어요." description="아래에서 등록해 주세요." />

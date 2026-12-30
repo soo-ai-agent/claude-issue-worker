@@ -11,10 +11,10 @@ interface FileListProps {
   changedPaths: Set<string>;
   draftPaths: string[];
   selectedPath: string | null;
-  showsAll: boolean;
+  isAllFilesShown: boolean;
   isFolded: boolean;
   onSelect: (path: string) => void;
-  onShowsAllChange: (showsAll: boolean) => void;
+  onAllFilesShownChange: (isAllFilesShown: boolean) => void;
 }
 
 export function FileList({
@@ -22,15 +22,15 @@ export function FileList({
   changedPaths,
   draftPaths,
   selectedPath,
-  showsAll,
+  isAllFilesShown,
   isFolded,
   onSelect,
-  onShowsAllChange,
+  onAllFilesShownChange,
 }: FileListProps) {
   const address = useFileAddress();
   const listRef = useRef<HTMLElement>(null);
   const selectedButtonRef = useRef<HTMLButtonElement>(null);
-  const isOnlyChanged = changedPaths.size > 0 && !showsAll;
+  const isOnlyChanged = changedPaths.size > 0 && !isAllFilesShown;
 
   // 파일이 많으면 나무를 그리는 데 오래 걸린다. 글자를 칠 때마다 다시 그리지 않게,
   // 나무에 넘기는 값(editedPaths, shownEntries, selectFile)은 내용이 달라질 때만 새로 만든다
@@ -73,7 +73,7 @@ export function FileList({
           <input
             type="checkbox"
             checked={isOnlyChanged}
-            onChange={(event) => onShowsAllChange(!event.target.checked)}
+            onChange={(event) => onAllFilesShownChange(!event.target.checked)}
           />
           바뀐 파일만 보기 <span className="data">({changedPaths.size}개)</span>
         </label>

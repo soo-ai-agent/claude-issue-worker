@@ -28,11 +28,11 @@ const LOGS_DOCS_URL = `${ENGINE_REPOSITORY_URL}/blob/main/docs/flow.md#실행-�
 
 interface LogListProps {
   role: Role | undefined;
-  showPeriodic: boolean;
+  isPeriodicShown: boolean;
   target: LogRowTarget | null;
 }
 
-export function LogList({ role, showPeriodic, target }: LogListProps) {
+export function LogList({ role, isPeriodicShown, target }: LogListProps) {
   const queryClient = useQueryClient();
   const logsQuery = useQuery(logFilesOptions());
   const runsQuery = useQuery({ ...logRunsOptions(), select: makeRunMap });
@@ -46,7 +46,7 @@ export function LogList({ role, showPeriodic, target }: LogListProps) {
     files,
     runs: runsQuery.data ?? new Map(),
     role,
-    showPeriodic,
+    isPeriodicShown,
     targetKey: target === null ? null : getTargetKey(target),
     extraReadCount,
   });

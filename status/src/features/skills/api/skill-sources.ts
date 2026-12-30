@@ -5,7 +5,11 @@ import { api, GITHUB_API } from "@/lib/api-client";
 import { InputError } from "@/lib/api-error";
 import { makeRepositoryUrl } from "@/features/skills/api/shared-skills";
 import { isRepositoryName } from "@/features/skills/utils/shared-skills";
+import { CANDIDATE_PAGE_SIZE } from "@/features/skills/utils/skill-source";
 import type { RepoCandidate } from "@/features/skills/types";
+
+// 예: soo-ai-agent
+const OWNER_PATTERN = /^[A-Za-z0-9_.-]+$/;
 
 interface RepositoryRow {
   full_name: string;
@@ -48,7 +52,7 @@ export function skillsVersionsOptions(repo: string) {
 }
 
 async function getRepoCandidates(owner: string): Promise<RepoCandidate[]> {
-  const listQuery = "sort=pushed&per_page=100";
+  const listQuery = `sort=pushed&per_page=${CANDIDATE_PAGE_SIZE}`;
   const [mine, owners] = await Promise.allSettled([
     api.get<RepositoryRow[]>(`${GITHUB_API}/user/repos?${listQuery}`),
     api.get<RepositoryRow[]>(`${GITHUB_API}/users/${encodeOwner(owner)}/repos?${listQuery}`),
@@ -63,7 +67,7 @@ async function getRepoCandidates(owner: string): Promise<RepoCandidate[]> {
 }
 
 function encodeOwner(owner: string): string {
-  if (!/^[A-Za-z0-9_.-]+$/.test(owner)) {
+  if (!OWNER_PATTERN.test(owner)) {
     throw new InputError(`저장소 주인 이름이 잘못됐어요: ${owner}`);
   }
   return encodeURIComponent(owner);
@@ -93,5 +97,8 @@ async function getSkillsVersions(repo: string): Promise<SkillsVersions> {
     api.get<{ name: string }[]>(`${url}/branches?per_page=100`),
     api.get<{ name: string }[]>(`${url}/tags?per_page=100`),
   ]);
-  return { branches: branches.map((branch) => branch.name), tags: tags.map((tag) => tag.name) };
+  return {
+    branches: branches.map((branch) => branch.name),
+    tags: tags.map((tag) => tag.name),
+  };
 }

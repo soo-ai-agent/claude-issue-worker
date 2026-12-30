@@ -5,10 +5,9 @@ const { ts } = require("./typescript");
 
 const MAX_CONFIG_BYTES = 1024 * 1024;
 
-// typescript 의 오류 번호. 「컴파일할 파일이 없다」는 뜻이라 import 를 푸는 데는 지장이 없다
 const EMPTY_FILES_ERROR = 18002;
 const NO_INPUTS_ERROR = 18003;
-const HARMLESS_CONFIG_ERRORS = [EMPTY_FILES_ERROR, NO_INPUTS_ERROR];
+const NO_FILES_TO_COMPILE_ERRORS = [EMPTY_FILES_ERROR, NO_INPUTS_ERROR];
 
 const DEPENDENCY_FIELDS = [
   "dependencies",
@@ -134,7 +133,7 @@ function makeConfigReader(root, files, host) {
     const parsed = ts.parseJsonConfigFileContent(raw.config || {}, host, dir, undefined, file);
 
     const errors = [raw.error, ...parsed.errors].filter(Boolean);
-    if (errors.some((error) => !HARMLESS_CONFIG_ERRORS.includes(error.code))) {
+    if (errors.some((error) => !NO_FILES_TO_COMPILE_ERRORS.includes(error.code))) {
       brokenConfigs.add(file);
     }
 

@@ -27,7 +27,7 @@ start_activity_comment() {
   fi
   write_activity_note
   ACTIVITY_COMMENT_ID=$(print_comment_json /tmp/activity-note.md \
-    | github_api POST "issues/${issue_or_pr_number}/comments" --data-binary @- \
+    | call_github_api POST "issues/${issue_or_pr_number}/comments" --data-binary @- \
     | node -e 'process.stdout.write(String(JSON.parse(require("fs").readFileSync(0, "utf8")).id))' 2>/dev/null)
   if [ -z "$ACTIVITY_COMMENT_ID" ]; then
     echo "⚠ 활동 코멘트를 남기지 못했어요 — 작업은 계속"
@@ -71,7 +71,7 @@ update_activity_comment_until_finished() {
 update_activity_comment() {
   write_activity_note
   print_comment_json /tmp/activity-note.md \
-    | github_api PATCH "issues/comments/${ACTIVITY_COMMENT_ID}" --data-binary @- >/dev/null
+    | call_github_api PATCH "issues/comments/${ACTIVITY_COMMENT_ID}" --data-binary @- >/dev/null
 }
 
 write_activity_note() {

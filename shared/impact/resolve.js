@@ -34,7 +34,7 @@ function findModule(repo, spec, file, lookup) {
   return found.resolvedModule;
 }
 
-function resolveWithCompiler(repo, spec, file, config) {
+function findWithCompiler(repo, spec, file, config) {
   const resolvedModule = findModule(repo, spec, file, config.lookup);
   if (!resolvedModule) {
     return [];
@@ -87,7 +87,7 @@ function getPackageName(spec) {
 }
 
 // typescript 는 CSS, 이미지, 설치하지 않은 라이브러리를 찾지 못한다
-function resolveByName(repo, spec, file, options) {
+function findByName(repo, spec, file, options) {
   const dir = path.posix.dirname(file);
   if (RELATIVE_PATH.test(spec) || path.isAbsolute(spec)) {
     return findListedFile(repo, [path.resolve(repo.root, dir, spec)]);
@@ -111,13 +111,13 @@ function resolveByName(repo, spec, file, options) {
   return MISSING;
 }
 
-function resolveImport(repo, rawSpec, file, config) {
+function findImportTargets(repo, rawSpec, file, config) {
   const spec = rawSpec.replace(QUERY_AFTER_PATH, "");
-  const targets = resolveWithCompiler(repo, spec, file, config);
+  const targets = findWithCompiler(repo, spec, file, config);
   if (targets.length > 0) {
     return targets;
   }
-  return [resolveByName(repo, spec, file, config.options)];
+  return [findByName(repo, spec, file, config.options)];
 }
 
-module.exports = { resolveImport, findListedFile };
+module.exports = { findImportTargets, findListedFile };

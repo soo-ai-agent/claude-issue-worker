@@ -1,15 +1,15 @@
 import { type IssueCard, Stage } from "@/features/dashboard/types";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
+import { getCardSentence } from "@/features/dashboard/utils/person-guides";
 import { readPromptOptions } from "@/features/prompt/utils/prompt-options";
-import { makeStageSentence } from "@/features/dashboard/utils/stage";
 import type { Turn } from "@/types/shared";
 
-export interface IssueDraft {
+interface IssueDraft {
   title: string;
   body: string;
 }
 
-export interface ReceivedDraft {
+interface ReceivedDraft {
   draft: IssueDraft;
   runId: number;
   receivedAt: string;
@@ -69,9 +69,7 @@ export function makeIssueList(
   const closedCards = cards.filter((card) => card.state.stage === Stage.CLOSED);
   const openLines = openCards.map((card) => {
     const { number, title } = card.issue;
-    const guide = personGuides.get(number)?.guide;
-    const sentence = guide?.whatHappened ?? makeStageSentence(card.state);
-    return `- #${number} ${title} — ${sentence}`;
+    return `- #${number} ${title} — ${getCardSentence(card, personGuides)}`;
   });
   const recentClosedCards = closedCards.slice(0, RECENT_CLOSED_COUNT);
   const closedLines = recentClosedCards.map(

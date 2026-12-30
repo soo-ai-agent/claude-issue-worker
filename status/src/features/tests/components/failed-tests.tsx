@@ -4,12 +4,12 @@ import { readFailedTests, readUnmetCriteria } from "@/features/tests/utils/test-
 
 export function FailedTests({ report }: { report: string }) {
   const tests = readFailedTests(report);
-  // 옛 보고에는 테스트 이름이 없다
-  const failed = tests.length > 0 ? tests : readUnmetCriteria(report);
+  const hasTestNames = tests.length > 0;
+  const failed = hasTestNames ? tests : readUnmetCriteria(report);
   if (failed.length === 0) {
     return null;
   }
-  const label = tests.length > 0 ? "실패한 테스트" : "통과하지 못한 것";
+  const label = hasTestNames ? "실패한 테스트" : "통과하지 못한 것";
   return (
     <Section title={`${label} ${failed.length}개`} headingLevel={4}>
       <ul className={styles.failedTests}>

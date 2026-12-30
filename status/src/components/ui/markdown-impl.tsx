@@ -6,7 +6,24 @@ import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from "r
 import { rehypeDiffLines } from "@/utils/diff-lines";
 import { findImageUrl, findLinkUrl } from "@/utils/link-target";
 import styles from "./markdown.module.css";
-import type { MarkdownEditorProps, MarkdownViewProps } from "./markdown";
+
+export interface MarkdownEditorProps {
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+  id?: string;
+  describedBy?: string;
+  placeholder?: string;
+  required?: boolean;
+  height?: number | string;
+  preview?: "edit" | "live" | "preview";
+}
+
+export interface MarkdownViewProps {
+  text: string;
+  compact?: boolean;
+  inline?: boolean;
+}
 
 const ALLOWED_HTML: SanitizeSchema = {
   ...defaultSchema,

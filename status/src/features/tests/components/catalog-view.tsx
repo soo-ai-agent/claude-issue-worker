@@ -1,7 +1,7 @@
+import { FileGroups, Steps } from "@/features/tests/components/catalog-files";
 import catalogStyles from "@/features/tests/components/test-catalog.module.css";
 import styles from "@/features/tests/components/tests.module.css";
 import { type Catalog, type ReportStep, splitSteps } from "@/features/tests/utils/test-catalog";
-import { FileGroups, Steps } from "@/pages/tests/catalog-files";
 
 interface CatalogViewProps {
   catalog: Catalog;

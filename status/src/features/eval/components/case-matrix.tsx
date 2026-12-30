@@ -37,8 +37,8 @@ interface CaseMatrixProps {
 export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps) {
   const [shownFilter, setShownFilter] = useState(CaseFilter.ALL);
   const shownDiffs = filterCases(diffs, shownFilter);
-  const gateCount = columns.filter((column) => column.kind === ColumnKind.GATE).length;
-  const axisCount = columns.length - gateCount;
+  const graderCount = columns.filter((column) => column.kind === ColumnKind.GRADER).length;
+  const criterionCount = columns.length - graderCount;
   return (
     <div>
       <div className={styles.tabs} role="group" aria-label="사례 거르기">
@@ -57,12 +57,12 @@ export function CaseMatrix({ diffs, columns, onOpen }: CaseMatrixProps) {
           <thead>
             <tr>
               <th rowSpan={2}>사례</th>
-              {gateCount > 0 && (
-                <th colSpan={gateCount} className={styles.group}>
+              {graderCount > 0 && (
+                <th colSpan={graderCount} className={styles.group}>
                   채점기 · 통과/실패
                 </th>
               )}
-              <th colSpan={axisCount} className={styles.group}>
+              <th colSpan={criterionCount} className={styles.group}>
                 평가 항목 · S 강함 · A 보통 · W 약함
               </th>
             </tr>
@@ -127,13 +127,13 @@ function CaseRow({ diff, onOpen }: { diff: CaseDiff; onOpen: (name: string) => v
 }
 
 function GradeCell({ cell }: { cell: MatrixCell }) {
-  const text = makeCellText(cell.column, cell.now, cell.runs);
+  const text = makeCellText(cell.column, cell.candidate, cell.runs);
   const hasValue = text !== "";
   return (
     <td
       className={styles.cell}
       data-change={cell.change}
-      data-value={cell.column.kind === ColumnKind.GATE ? cell.now : undefined}
+      data-value={cell.column.kind === ColumnKind.GRADER ? cell.candidate : undefined}
       title={hasValue ? makeCellTitle(cell) : undefined}
     >
       {hasValue ? (

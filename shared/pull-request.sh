@@ -1,10 +1,10 @@
 read_pr() {
   local skipped_work="$1" head_repository
-  if ! github_api GET "pulls/${PR_NUMBER}" > /tmp/pr.json; then
+  if ! call_github_api GET "pulls/${PR_NUMBER}" > /tmp/pr.json; then
     cat /tmp/pr.json >&2
     stop_with_message "PR #${PR_NUMBER} 을 읽지 못했어요"
   fi
-  head_repository=$(pr_field head_repository)
+  head_repository=$(read_pr_field head_repository)
   if [ "$head_repository" != "$GITHUB_REPOSITORY" ]; then
     if [ -z "$head_repository" ]; then
       head_repository="지워진 저장소"
@@ -12,12 +12,12 @@ read_pr() {
     echo "포크에서 온 PR 이에요 (${head_repository}) — ${skipped_work}하지 않아요"
     exit 0
   fi
-  TARGET_BRANCH=$(pr_field target_branch)
-  SOURCE_BRANCH=$(pr_field source_branch)
-  pr_field title_and_body > /tmp/request.md
+  TARGET_BRANCH=$(read_pr_field target_branch)
+  SOURCE_BRANCH=$(read_pr_field source_branch)
+  read_pr_field title_and_body > /tmp/request.md
 }
 
-pr_field() {
+read_pr_field() {
   local field_name="$1"
   node "$SHARED_DIR/read-pull-request.js" "$field_name"
 }
@@ -45,7 +45,7 @@ save_impact() {
   json_file=$(mktemp) || json_file=/dev/null
   # 지워진 파일도 넘겨야 impact.js 가 partial 로 답한다
   git diff --name-only -z "origin/${target_branch}...HEAD" 2>> /tmp/impact.err \
-    | without_secrets env "IMPACT_JSON_FILE=$json_file" timeout 60 node "$SHARED_DIR/impact.js" --stdin0 \
+    | run_without_secrets env "IMPACT_JSON_FILE=$json_file" timeout 60 node "$SHARED_DIR/impact.js" --stdin0 \
       > /tmp/impact.md 2>> /tmp/impact.err
   exit_codes="${PIPESTATUS[*]}"
   IMPACT_JSON=$(cat "$json_file")
@@ -54,23 +54,23 @@ save_impact() {
   fi
 
   if [ "$exit_codes" != "0 0" ]; then
-    echo "영향 범위는 계산하지 않았어요 — $(why_no_impact "$exit_codes") — 작업은 계속"
-    forget_impact
-  elif impact_is_empty; then
+    echo "영향 범위는 계산하지 않았어요 — $(get_no_impact_reason "$exit_codes") — 작업은 계속"
+    clear_impact
+  elif is_impact_empty; then
     echo "영향 범위: 바뀐 파일 중 import 를 추적할 파일이 없어요 — 싣지 않음"
-    forget_impact
+    clear_impact
   else
     echo "영향 범위: $(head -n 1 /tmp/impact.md)"
   fi
   return 0
 }
 
-forget_impact() {
+clear_impact() {
   rm -f /tmp/impact.md
   IMPACT_JSON=""
 }
 
-why_no_impact() {
+get_no_impact_reason() {
   local exit_codes="$1"
   case "$exit_codes" in
     "0 2")   echo "JS/TS 저장소가 아니거나 typescript 가 없어요" ;;
@@ -80,7 +80,7 @@ why_no_impact() {
 }
 
 # 지워진 파일이 있으면 그 파일을 쓰던 곳이 깨질 수 있어 빈 것으로 보지 않는다
-impact_is_empty() {
+is_impact_empty() {
   head -n 1 /tmp/impact.md | grep -q "추적한 것 0개 → 영향 0개" \
     && ! grep -q "지워졌거나 목록에 없음 [1-9]" /tmp/impact.md
 }

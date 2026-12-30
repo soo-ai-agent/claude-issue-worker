@@ -17,30 +17,20 @@ export function timelineOptions() {
   });
 }
 
-// 기다리는 시간을 줄이려고 요청을 먼저 다 보내 놓고, 답은 필요할 때 하나씩 받는다
 async function getTimeline(): Promise<TimelineSource> {
-  const boardRequest = getBoard();
-  const labelEventsRequest = api.get<RepositoryIssueEvent[]>("/issues/events?per_page=100");
-  const commentsRequest = api.get<Comment[]>(
-    "/issues/comments?sort=created&direction=desc&per_page=100",
-  );
-  const repositoryRequest = api.get<Repository>("");
-
-  const board = await boardRequest;
-  const repository = await repositoryRequest;
+  const [board, labelEvents, comments, repository] = await Promise.all([
+    getBoard(),
+    api.get<RepositoryIssueEvent[]>("/issues/events?per_page=100"),
+    api.get<Comment[]>("/issues/comments?sort=created&direction=desc&per_page=100"),
+    api.get<Repository>(""),
+  ]);
   const issuesWithBranch = board.issues.filter((issue) =>
     hasIssueBranch(issue, board.pullRequests),
   );
-  const branchCommitsRequests = issuesWithBranch.map((issue) =>
-    getIssueBranchCommits(issue, board, repository.default_branch),
+  const branchCommits = await Promise.all(
+    issuesWithBranch.map((issue) => getIssueBranchCommits(issue, board, repository.default_branch)),
   );
-
-  return {
-    board,
-    labelEvents: await labelEventsRequest,
-    comments: await commentsRequest,
-    branchCommits: await Promise.all(branchCommitsRequests),
-  };
+  return { board, labelEvents, comments, branchCommits };
 }
 
 // claude-working 라벨은 일꾼이 끝나면 떨어져, 그 라벨로 고르면 테스트와 리뷰 중인 이슈가 빠진다

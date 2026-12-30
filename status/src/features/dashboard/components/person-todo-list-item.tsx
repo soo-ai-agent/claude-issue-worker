@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath } from "@/config/paths";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
-import { PersonCause, type PersonTodoItem } from "@/features/dashboard/types";
-import type { PersonGuide } from "@/features/dashboard/utils/person";
+import { PersonCause } from "@/features/dashboard/types";
+import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
+import type { PersonTodoItem } from "@/features/dashboard/utils/person-guides";
 import type { Issue } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
@@ -14,8 +15,9 @@ export function PersonTodoListItem({ item }: { item: PersonTodoItem }) {
       guide={item.person.guide}
       issueNumber={item.card.issue.number}
       reason={item.person.reason}
+      reasonComment={null}
+      isOnOverview={false}
       head={<PersonIssueHead issue={item.card.issue} guide={item.person.guide} />}
-      // 목록의 PR 은 열린 것만 읽어 온 것이다
       openPullRequestNumber={item.card.pullRequest?.number ?? null}
     />
   );

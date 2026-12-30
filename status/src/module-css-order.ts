@@ -19,7 +19,7 @@ import "@/features/eval/components/case-drawer.module.css";
 import "@/features/eval/components/case-matrix.module.css";
 import "@/features/eval/components/kpi-cards.module.css";
 import "@/features/eval/components/rate-bars.module.css";
-import "@/features/eval/components/rubric-radar.module.css";
+import "@/features/eval/components/criterion-radar.module.css";
 import "@/features/eval/components/trend-chart.module.css";
 import "@/features/eval/components/eval-board.module.css";
 import "@/components/ui/icon.module.css";

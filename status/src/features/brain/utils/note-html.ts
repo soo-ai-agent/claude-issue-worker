@@ -100,21 +100,24 @@ function changeQuoteToCallout(quote: Element) {
     paragraph.remove();
   }
 
-  const title = document.createElement("p");
-  title.className = styles.calloutTitle;
-  const label = document.createElement("strong");
-  label.textContent = parsed.callout.label;
-  title.append(label);
-  if (parsed.callout.title !== "") {
-    title.append(` ${parsed.callout.title}`);
-  }
-  quote.prepend(title);
+  quote.prepend(makeCalloutTitle(parsed.callout));
   quote.classList.add(styles.callout);
   quote.setAttribute("data-tone", parsed.callout.tone);
 }
 
+function makeCalloutTitle(callout: Callout): HTMLElement {
+  const title = document.createElement("p");
+  title.className = styles.calloutTitle;
+  const label = document.createElement("strong");
+  label.textContent = callout.label;
+  title.append(label);
+  if (callout.title !== "") {
+    title.append(` ${callout.title}`);
+  }
+  return title;
+}
+
 interface Callout {
-  type: string;
   label: string;
   tone: CalloutTone;
   title: string;
@@ -158,7 +161,7 @@ export function parseCallout(text: string): { callout: Callout; rest: string } |
   const type = match[1].toLowerCase();
   const kind = CALLOUT_KINDS[type] ?? CALLOUT_KINDS.note;
   return {
-    callout: { type, label: kind.label, tone: kind.tone, title: match[2].trim() },
+    callout: { label: kind.label, tone: kind.tone, title: match[2].trim() },
     rest: text.slice(match[0].length).replace(/^\r?\n/, ""),
   };
 }

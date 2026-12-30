@@ -19,7 +19,7 @@ main() {
   build_plugin
   run_eval
   compare_with_baseline
-  note_changed_cases
+  tell_changed_cases
   cat "$OUT/report.md"
   publish_report
   if [ "$CLAUDE_EVAL_SAVE" = "true" ]; then
@@ -35,14 +35,14 @@ list_skills() {
   shopt -s nullglob
   for dir in .claude/evals/*/ "${SHARED_SKILLS_SOURCE_DIR}"/evals/*/; do
     skill=$(basename "$dir")
-    if [ -n "$(cases_dir_of "$skill")" ]; then
+    if [ -n "$(find_cases_dir "$skill")" ]; then
       echo "$skill"
     fi
   done | sort -u
 }
 
 # 이 프로젝트가 잇지 않은 공유 스킬(CLAUDE_SKILLS_GROUPS)의 사례는 쓰지 않는다
-cases_dir_of() {
+find_cases_dir() {
   local skill="$1"
   local shared_skill_dir="${SHARED_SKILLS_DIR}/.claude/skills/${skill}"
   local shared_cases_dir="${SHARED_SKILLS_SOURCE_DIR}/evals/${skill}"
@@ -53,7 +53,7 @@ cases_dir_of() {
   fi
 }
 
-skill_dir_of() {
+find_skill_dir() {
   local skill="$1"
   local shared_skill_dir="${SHARED_SKILLS_DIR}/.claude/skills/${skill}"
   if [ ! -d ".claude/skills/${skill}" ] && [ -d "$shared_skill_dir" ]; then
@@ -68,8 +68,8 @@ read_eval_settings() {
   read_settings
 
   export SKILL="${CLAUDE_EVAL_SKILL:-code-reviewer}"
-  SKILL_DIR=$(skill_dir_of "$SKILL")
-  CASES_DIR=$(cases_dir_of "$SKILL")
+  SKILL_DIR=$(find_skill_dir "$SKILL")
+  CASES_DIR=$(find_cases_dir "$SKILL")
   export CASES_DIR
   export MODEL="${CLAUDE_EVAL_MODEL:-sonnet}"
   export JUDGE_MODEL="${CLAUDE_EVAL_JUDGE_MODEL:-haiku}"
@@ -145,7 +145,7 @@ load_baseline() {
   fi
 }
 
-note_changed_cases() {
+tell_changed_cases() {
   # 공유 사례는 작업 저장소 밖이라 PR 의 변경분으로 볼 수 없다
   if [[ "$CASES_DIR" != .claude/* ]]; then
     return 0

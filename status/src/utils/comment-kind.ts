@@ -3,6 +3,7 @@ import type { Comment } from "@/types/github";
 
 export enum CommentStart {
   PLAN = "📝",
+  SPEC = "📋",
   PROMPT = "🧭",
   ACTIVITY = "📡",
   DISPATCH = "🤖 착수",
@@ -14,23 +15,10 @@ export enum CommentStart {
   GATE = "## 🚦",
   LIMIT = "⏸",
   STOP = "⚠️",
+  RESTART = "▶️",
 }
 
-const ENGINE_COMMENT_STARTS = [
-  "📝",
-  "📋",
-  "🧭",
-  "📡",
-  "🤖",
-  "❓",
-  "## 🧪",
-  "## 🔍",
-  "⚠️",
-  "⏸",
-  "▶️",
-  "## 🛠",
-  "## 🚦",
-];
+const ENGINE_COMMENT_STARTS = [...Object.values(CommentStart), "🤖", "## 🧪"];
 
 export function isPersonComment(comment: Comment): boolean {
   const isEngineComment = ENGINE_COMMENT_STARTS.some((start) => comment.body.startsWith(start));
@@ -58,6 +46,10 @@ export function isPlanComment(comment: Comment): boolean {
   return comment.body.startsWith(CommentStart.PLAN);
 }
 
+export function isSpecComment(comment: Comment): boolean {
+  return comment.body.startsWith(CommentStart.SPEC);
+}
+
 export function isPromptComment(comment: Comment): boolean {
   return comment.body.startsWith(CommentStart.PROMPT);
 }
@@ -76,6 +68,10 @@ export function isReviewComment(comment: Comment): boolean {
 
 export function isCiFailedComment(comment: Comment): boolean {
   return comment.body.startsWith(CommentStart.CI_FAILED);
+}
+
+export function isGateComment(comment: Comment): boolean {
+  return comment.body.startsWith(CommentStart.GATE);
 }
 
 export function isStopComment(comment: Comment): boolean {

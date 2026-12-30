@@ -16,7 +16,7 @@ const wipeTargets = new Set(["/", "/*", "~", "~/", "~/*", ".", "./", "./*", ".."
   // 체크포인트도 .git 안에 있어서 .git 을 지우면 되돌릴 길이 사라져요
   ".git", "./.git", ".git/"]);
 
-function wipesEverything(segment) {
+function isWipingEverything(segment) {
   const words = segment.trim().split(/\s+/).filter(Boolean);
   while (words[0] === "sudo" || words[0] === "command") {
     words.shift();
@@ -51,7 +51,7 @@ const dangerousPatterns = [
   [/\bchmod\s+(.*\s)?-[a-zA-Z]*R[a-zA-Z]*\s+(.*\s)?0?777\b/, "chmod -R 777 은 모든 파일을 누구나 쓰게 열어요."],
 ];
 
-if (command.split(/&&|\|\||[;|&\n]/).some(wipesEverything)) {
+if (command.split(/&&|\|\||[;|&\n]/).some(isWipingEverything)) {
   console.error("훅이 막았어요: 루트, 홈, 저장소 전체를 지우는 rm -r 은 쓸 수 없어요. 지울 폴더를 콕 집어 주세요.");
   process.exit(2);
 }

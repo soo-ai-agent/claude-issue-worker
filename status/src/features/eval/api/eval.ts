@@ -3,10 +3,10 @@ import { queryOptions, skipToken } from "@tanstack/react-query";
 import { removeRepeatedCommits } from "@/features/eval/utils/history";
 import { getResultPath, getSourceParam } from "@/features/eval/utils/source";
 import { api } from "@/lib/api-client";
-import { ApiError } from "@/lib/api-error";
-import { getFolderEntries, getContentsPath } from "@/lib/github/contents";
+import { getOrNull } from "@/lib/api-error";
+import { getFolderEntries, getRawText } from "@/lib/github/contents";
+import { getRepository } from "@/lib/github/repository";
 import type { EvalCase, EvalPoint, EvalSource, EvalSummary } from "@/features/eval/types";
-import type { Repository } from "@/types/github";
 
 export const EVAL_BRANCH = "claude-eval";
 const DEFAULT_MARGIN = 0.1;
@@ -14,7 +14,7 @@ const DEFAULT_MARGIN = 0.1;
 const PULL_FILE = /^(\d+)\.json$/;
 
 export async function runEval(workflow: string) {
-  const repository = await api.get<Repository>("");
+  const repository = await getRepository();
   await api.postOnly(`/actions/workflows/${encodeURIComponent(workflow)}/dispatches`, {
     ref: repository.default_branch,
   });
@@ -82,16 +82,8 @@ export async function getEvalFailures(skill: string): Promise<string> {
   return text ?? "";
 }
 
-// 1MB 를 넘는 파일은 JSON 응답의 content 가 비어 있어 원문(raw)으로 받는다
-async function getEvalFile(path: string): Promise<string | null> {
-  try {
-    return await api.getText(getContentsPath(path, EVAL_BRANCH), "application/vnd.github.raw");
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
-      return null;
-    }
-    throw error;
-  }
+function getEvalFile(path: string): Promise<string | null> {
+  return getOrNull(getRawText(path, EVAL_BRANCH), [404]);
 }
 
 // 예전에 쌓인 결과 파일에는 나중에 생긴 지표가 없다
@@ -100,8 +92,8 @@ type RawPoint = Partial<EvalPoint> &
     EvalPoint,
     "sha" | "at" | "model" | "judgeModel" | "runs" | "costUsd" | "overall" | "criteria"
   >;
-type RawCase = Partial<EvalCase> & Pick<EvalCase, "name" | "score" | "criteria" | "failures">;
-type RawSummary = RawPoint & Partial<EvalSummary> & { skill: string; cases: RawCase[] };
+type RawCase = Partial<EvalCase> & Pick<EvalCase, "name" | "criteria" | "failures">;
+type RawSummary = RawPoint & Partial<EvalSummary> & { cases: RawCase[] };
 
 function makeEvalPoint(raw: RawPoint): EvalPoint {
   return {
@@ -128,8 +120,6 @@ function makeEvalCase(raw: RawCase): EvalCase {
 function makeEvalSummary(raw: RawSummary): EvalSummary {
   return {
     ...makeEvalPoint(raw),
-    skill: raw.skill,
-    pr: raw.pr ?? null,
     margin: raw.margin ?? DEFAULT_MARGIN,
     cases: raw.cases.map(makeEvalCase),
   };

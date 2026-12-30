@@ -1,7 +1,5 @@
 // 이 이름들은 GitHub 주소와 엔진의 경로, 셸에 그대로 들어가므로 정해진 모양만 받는다
-import { getSkillDescription } from "@/lib/github/setup";
 import {
-  type SelectedSkill,
   type SharedSkillEntry,
   type SkillAction,
   type SkillRow,
@@ -16,14 +14,10 @@ const GROUP_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 const SKILL_NAME_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 // 예: skills/common/commit/SKILL.md
 const SKILL_PATH_PATTERN = /^skills\/([^/]+)\/([^/]+)\/SKILL\.md$/;
-// 예: name: commit
-const NAME_LINE_PATTERN = /^name:[ \t]*(.*)$/m;
+// 예: common, team.v2
+const PATH_PART_PATTERN = /^[A-Za-z0-9_.-]+$/;
 
-const ROLE_SKILL_SETTINGS: [string, string][] = [
-  ["CLAUDE_WORK_SKILLS", "일꾼"],
-  ["CLAUDE_TEST_SKILLS", "테스터"],
-  ["CLAUDE_REVIEW_SKILLS", "리뷰어"],
-];
+export const SKILL_BRANCH_PREFIX = "skills/";
 
 export function isRepositoryName(value: string): boolean {
   const isDotName = value.endsWith("/.") || value.endsWith("/..");
@@ -37,9 +31,12 @@ export function getRepositoryProblem(value: string): string | null {
   return "소유자/저장소 모양으로 적어 주세요.";
 }
 
+export function isRefName(value: string): boolean {
+  return REF_PATTERN.test(value) && !value.includes("..") && !value.endsWith("/");
+}
+
 export function getRefProblem(value: string): string | null {
-  const isSafe = REF_PATTERN.test(value) && !value.includes("..") && !value.endsWith("/");
-  if (value === "" || isSafe) {
+  if (value === "" || isRefName(value)) {
     return null;
   }
   return "브랜치, 태그, 커밋 sha 를 영문, 숫자, . _ / - 로 적어 주세요.";
@@ -55,7 +52,7 @@ export function isSkillName(value: string): boolean {
 
 // 엔진(shared/skills.sh)의 그룹 이름 규칙과 같아야 한다
 export function isSkillPathPart(value: string): boolean {
-  return /^[A-Za-z0-9_.-]+$/.test(value) && value !== "." && value !== "..";
+  return PATH_PART_PATTERN.test(value) && value !== "." && value !== "..";
 }
 
 // 엔진은 . 으로 시작하는 폴더의 스킬을 싣지 않는다
@@ -75,7 +72,7 @@ export function getNewNameProblem(name: string, names: string[]): string | null 
 
 export function makeSkillBranchName(action: SkillAction, name: string, now: Date): string {
   const seconds = Math.floor(now.getTime() / 1000);
-  return `skills/${action}-${name}-${seconds}`;
+  return `${SKILL_BRANCH_PREFIX}${action}-${name}-${seconds}`;
 }
 
 export function splitNames(value: string | undefined): string[] {
@@ -93,14 +90,6 @@ export function hasSameNames(left: string[], right: string[]): boolean {
 interface SkillSummary {
   name: string;
   description: string;
-}
-
-export function readNameAndDescription(text: string): SkillSummary {
-  const head = text.startsWith("---") ? text.split("\n---")[0] : "";
-  const nameLine = NAME_LINE_PATTERN.exec(head);
-  const quotedName = nameLine === null ? "" : nameLine[1].trim();
-  const name = quotedName.replace(/^["']|["']$/g, "");
-  return { name, description: getSkillDescription(text) };
 }
 
 export function findSkillEntries(paths: string[]): SharedSkillEntry[] {
@@ -131,13 +120,13 @@ export function mergeSkills(local: SkillSummary[], shared: SkillSummary[]): Skil
   const localRows = local.map((skill) => ({
     ...skill,
     source: SkillSource.LOCAL,
-    overridesShared: sharedNames.includes(skill.name),
+    isReplacingShared: sharedNames.includes(skill.name),
   }));
   const onlyShared = shared.filter((skill) => !localNames.includes(skill.name));
   const sharedRows = onlyShared.map((skill) => ({
     ...skill,
     source: SkillSource.SHARED,
-    overridesShared: false,
+    isReplacingShared: false,
   }));
   return [...localRows, ...sharedRows];
 }
@@ -148,34 +137,6 @@ export function makeSkillTemplate(name: string, description: string): string {
 
 export function makePurposeTemplate(name: string): string {
   return `# ${name} 의 근거\n\n- 출처: \n- 맡는 일: \n- 맡지 않는 일: \n- 모델 한정 주의: 없음\n`;
-}
-
-export function findRolesUsingSkill(values: Record<string, string>, name: string): string[] {
-  const usingRoles = ROLE_SKILL_SETTINGS.filter(([setting]) => {
-    return splitNames(values[setting]).includes(name);
-  });
-  return usingRoles.map(([, role]) => role);
-}
-
-interface RoleSelection {
-  setting: string;
-  role: string;
-  selected: SelectedSkill[];
-}
-
-export function makeRoleSelections(
-  edited: Record<string, string[]>,
-  saved: Record<string, string>,
-  skills: SkillRow[],
-): RoleSelection[] {
-  return ROLE_SKILL_SETTINGS.map(([setting, role]) => {
-    const names = edited[setting] ?? splitNames(saved[setting]);
-    const selected = names.map((name) => ({
-      name,
-      row: skills.find((skill) => skill.name === name) ?? null,
-    }));
-    return { setting, role, selected };
-  });
 }
 
 export function filterSkills<T extends { name: string; description: string; group?: string }>(

@@ -1,22 +1,13 @@
 #!/usr/bin/env python3
-"""정리. 끝난 작업이 남긴 이슈와 PR 을 닫는다. 착수와 무관하게 단독으로 돌아간다.
-
-정리는 보수적으로 한다. "머지된 적 없음"은 사람이 판단할 몫이라 건드리지 않는다.
-작업 중인 이슈(claude-working)는 건너뛴다. 작업 중에는 원격에 열린 PR 이 없어
-끝난 작업과 구별되지 않기 때문이다.
-
-머지된 브랜치는 지우지 않는다. 저장소 설정 "Automatically delete head branches" 가 맡는다.
-"""
 import sys
 import urllib.error
 import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
-# 아래 github import 보다 먼저 와야 한다
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "shared"))
 
-from github import (REPOSITORY, WORKING_LABEL, all_pages, check_env, github_api, is_still_working,
+from github import (REPOSITORY, WORKING_LABEL, call_github_api, check_env, get_all_pages, is_still_working,
                     read_issue_by_graphql, read_time, write_comment)
 
 ISSUE_BRANCH_START = "claude/issue-"
@@ -48,8 +39,7 @@ def main():
 
 
 def close_merged_issues() -> int:
-    """머지된 PR 이 있는데 열려 있는 이슈를 닫고, 확인한 이슈 수를 돌려준다. PR 설명에 Closes 가 없던 경우를 보완한다."""
-    items = all_pages("issues?labels=claude,claude-sent&state=open")
+    items = get_all_pages("issues?labels=claude,claude-sent&state=open")
     # 이슈 목록 API 는 PR 도 함께 돌려준다
     issues = [item for item in items if "pull_request" not in item]
     print(f"착수한 열린 이슈 {len(issues)}개를 봐요")
@@ -58,44 +48,44 @@ def close_merged_issues() -> int:
         number = issue["number"]
         branch = f"{ISSUE_BRANCH_START}{number}"
 
-        if issue_is_working(issue):
+        # 작업 중에는 열린 PR 이 없어 끝난 작업과 구별되지 않는다
+        if is_issue_working(issue):
             print(f"issue #{number}: 작업 중이라 건너뜀")
             continue
 
-        if branch_prs(branch, "open"):
+        if get_branch_prs(branch, "open"):
             print(f"issue #{number}: 열린 PR 이 있어 그대로 둬요")
             continue
 
-        closed_prs = branch_prs(branch, "closed")
+        closed_prs = get_branch_prs(branch, "closed")
         merged_numbers = [pr["number"] for pr in closed_prs if pr["merged_at"] is not None]
         if not merged_numbers:
             print(f"issue #{number}: 병합된 PR 이 없어 그대로 둬요")
             continue
 
-        write_comment(number, "✅ 연결된 PR 이 머지되어 있어 이슈를 닫아요.")
-        github_api(f"issues/{number}", method="PATCH", data={"state": "closed"})
-        print(f"issue #{number}: PR #{merged_numbers[0]} 이 병합돼 닫았어요")
-        DID.append(f"일이 끝난 이슈 #{number} 를 닫았어요.")
+        close_issue(number, merged_numbers[0])
     return len(issues)
 
 
-def close_prs_of_closed_issues() -> int:
-    """이슈가 닫힌 claude/issue-N 의 열린 PR 은 폐기된 작업이라 닫고, 확인한 PR 수를 돌려준다.
+def close_issue(number: int, merged_pr_number: int):
+    write_comment(number, "✅ 연결된 PR 이 머지되어 있어 이슈를 닫아요.")
+    call_github_api(f"issues/{number}", method="PATCH", data={"state": "closed"})
+    print(f"issue #{number}: PR #{merged_pr_number} 이 병합돼 닫았어요")
+    DID.append(f"일이 끝난 이슈 #{number} 를 닫았어요.")
 
-    변경 내용은 닫힌 PR 화면에 그대로 남으므로 브랜치도 함께 지운다.
-    포크에서 온 PR 과 사람 브랜치의 PR 은 건드리지 않는다.
-    """
-    prs = all_pages("pulls?state=open")
+
+def close_prs_of_closed_issues() -> int:
+    prs = get_all_pages("pulls?state=open")
     print(f"열린 PR {len(prs)}개를 봐요")
 
     for pr in prs:
         number = pr["number"]
-        issue_number = issue_number_of(pr)
+        issue_number = read_issue_number(pr)
         if issue_number is None:
             continue
 
         try:
-            issue = github_api(f"issues/{issue_number}")
+            issue = call_github_api(f"issues/{issue_number}")
         except urllib.error.HTTPError:
             print(f"PR #{number}: 이슈 #{issue_number} 를 읽지 못해 건너뜀")
             continue
@@ -104,21 +94,24 @@ def close_prs_of_closed_issues() -> int:
             print(f"PR #{number}: 이슈 #{issue_number} 가 열려 있어 그대로 둬요")
             continue
 
-        if issue_is_working(issue):
+        if is_issue_working(issue):
             print(f"PR #{number}: 이슈 #{issue_number} 가 작업 중이라 건너뜀")
             continue
 
-        branch = pr["head"]["ref"]
-        write_comment(number, f"🧹 연결된 이슈 #{issue_number} 가 닫혀 있어 PR 도 닫아요. 변경 내용은 이 PR 에 남아요.")
-        github_api(f"pulls/{number}", method="PATCH", data={"state": "closed"})
-        github_api(f"git/refs/heads/{branch}", method="DELETE")
-        print(f"PR #{number}: 이슈 #{issue_number} 가 닫혀 닫고 브랜치 {branch} 를 지웠어요")
-        DID.append(f"이슈가 닫힌 PR #{number} 을 닫았어요.")
+        close_pr_and_delete_branch(number, pr["head"]["ref"], issue_number)
     return len(prs)
 
 
-def issue_number_of(pr: dict) -> str | None:
-    """이 저장소의 claude/issue-N 브랜치에서 온 PR 이면 N 을, 아니면 None 을 돌려준다."""
+def close_pr_and_delete_branch(number: int, branch: str, issue_number: str):
+    write_comment(number, f"🧹 연결된 이슈 #{issue_number} 가 닫혀 있어 PR 도 닫아요. 변경 내용은 이 PR 에 남아요.")
+    call_github_api(f"pulls/{number}", method="PATCH", data={"state": "closed"})
+    call_github_api(f"git/refs/heads/{branch}", method="DELETE")
+    print(f"PR #{number}: 이슈 #{issue_number} 가 닫혀 닫고 브랜치 {branch} 를 지웠어요")
+    DID.append(f"이슈가 닫힌 PR #{number} 을 닫았어요.")
+
+
+# 포크와 사람 브랜치의 PR 은 건드리지 않게 None 을 돌려준다
+def read_issue_number(pr: dict) -> str | None:
     head_repository = pr["head"]["repo"]  # 지워진 포크면 None 이다
     if head_repository is None or head_repository["full_name"] != REPOSITORY:
         return None
@@ -131,28 +124,22 @@ def issue_number_of(pr: dict) -> str | None:
     return issue_number
 
 
-def branch_prs(branch: str, state: str) -> list[dict]:
-    """이 저장소의 브랜치에서 올린 PR 을 돌려준다. state 는 open 이나 closed 다."""
+def get_branch_prs(branch: str, state: str) -> list[dict]:
     owner = REPOSITORY.split("/")[0]
     head = urllib.parse.quote(f"{owner}:{branch}", safe="")
-    return github_api(f"pulls?head={head}&state={state}&per_page=100")
+    return call_github_api(f"pulls?head={head}&state={state}&per_page=100")
 
 
-def issue_is_working(issue: dict) -> bool:
+def is_issue_working(issue: dict) -> bool:
     label_names = [label["name"] for label in issue["labels"]]
-    return is_working(label_names, label_history(issue["number"]), datetime.now(timezone.utc))
+    return has_fresh_working_label(label_names, get_label_history(issue["number"]), datetime.now(timezone.utc))
 
 
-def label_history(number: int) -> list[dict]:
-    """이슈에 라벨이 붙은 기록. 오래된 순이고 최근 100개까지다."""
+def get_label_history(number: int) -> list[dict]:
     return read_issue_by_graphql(LABEL_HISTORY_QUERY, number)["timelineItems"]["nodes"]
 
 
-def is_working(label_names: list[str], events: list[dict], now: datetime) -> bool:
-    """일꾼이 이 이슈를 작업 중인지.
-
-    착수(dispatch)의 is_working 과 다르다. 여기서는 라벨을 누가 붙였는지 보지 않는다.
-    """
+def has_fresh_working_label(label_names: list[str], events: list[dict], now: datetime) -> bool:
     if WORKING_LABEL not in label_names:
         return False
     labeled_at = None

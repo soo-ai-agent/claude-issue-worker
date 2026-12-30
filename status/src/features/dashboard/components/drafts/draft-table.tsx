@@ -34,25 +34,24 @@ const OPEN_LINK_TEXT: Record<DraftState, string> = {
 
 interface DraftTableProps {
   drafts: DraftSummary[];
-  selectedIds: string[];
-  onSelect: (ids: string[]) => void;
+  pickedIds: string[];
+  onPick: (ids: string[]) => void;
   emptyMessage: ReactNode;
 }
 
-export function DraftTable({ drafts, selectedIds, onSelect, emptyMessage }: DraftTableProps) {
+export function DraftTable({ drafts, pickedIds, onPick, emptyMessage }: DraftTableProps) {
   const removableIds = drafts.filter(canRemoveDraft).map((draft) => draft.id);
-  const isAllSelected =
-    removableIds.length > 0 && removableIds.every((id) => selectedIds.includes(id));
+  const isAllPicked = removableIds.length > 0 && removableIds.every((id) => pickedIds.includes(id));
 
   function switchAllPicks() {
-    onSelect(isAllSelected ? [] : removableIds);
+    onPick(isAllPicked ? [] : removableIds);
   }
 
   function switchPick(id: string) {
-    if (selectedIds.includes(id)) {
-      onSelect(selectedIds.filter((selectedId) => selectedId !== id));
+    if (pickedIds.includes(id)) {
+      onPick(pickedIds.filter((pickedId) => pickedId !== id));
     } else {
-      onSelect([...selectedIds, id]);
+      onPick([...pickedIds, id]);
     }
   }
 
@@ -65,7 +64,7 @@ export function DraftTable({ drafts, selectedIds, onSelect, emptyMessage }: Draf
               <input
                 type="checkbox"
                 aria-label="보이는 대화 모두 고르기"
-                checked={isAllSelected}
+                checked={isAllPicked}
                 disabled={removableIds.length === 0}
                 onChange={switchAllPicks}
               />
@@ -85,7 +84,7 @@ export function DraftTable({ drafts, selectedIds, onSelect, emptyMessage }: Draf
             <DraftRow
               key={draft.id}
               draft={draft}
-              isSelected={selectedIds.includes(draft.id)}
+              isPicked={pickedIds.includes(draft.id)}
               onToggle={() => switchPick(draft.id)}
             />
           ))}
@@ -98,11 +97,11 @@ export function DraftTable({ drafts, selectedIds, onSelect, emptyMessage }: Draf
 
 interface DraftRowProps {
   draft: DraftSummary;
-  isSelected: boolean;
+  isPicked: boolean;
   onToggle: () => void;
 }
 
-function DraftRow({ draft, isSelected, onToggle }: DraftRowProps) {
+function DraftRow({ draft, isPicked, onToggle }: DraftRowProps) {
   const canRemove = canRemoveDraft(draft);
   return (
     <tr>
@@ -110,7 +109,7 @@ function DraftRow({ draft, isSelected, onToggle }: DraftRowProps) {
         <input
           type="checkbox"
           aria-label={`${draft.label} 고르기`}
-          checked={isSelected}
+          checked={isPicked}
           disabled={!canRemove}
           title={canRemove ? undefined : "Claude 가 답하는 중이라 지금은 지울 수 없어요"}
           onChange={onToggle}

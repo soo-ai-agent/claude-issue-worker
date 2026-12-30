@@ -82,14 +82,14 @@ function OpenTabs({ tabs, selectedPath, draftPaths, onSelect, onClose }: OpenTab
       <ul>
         {tabs.map((path, index) => {
           const isSelected = path === selectedPath;
-          const isEdited = draftPaths.includes(path);
+          const hasDraft = draftPaths.includes(path);
           return (
             <OpenTab
               key={path}
               path={path}
               isSelected={isSelected}
-              isEdited={isEdited}
-              canClose={!isEdited && tabs.length > 1}
+              hasDraft={hasDraft}
+              canClose={!hasDraft && tabs.length > 1}
               itemRef={isSelected ? selectedTabRef : null}
               buttonRef={(button) => rememberButton(path, button)}
               onSelect={() => onSelect(path)}
@@ -105,7 +105,7 @@ function OpenTabs({ tabs, selectedPath, draftPaths, onSelect, onClose }: OpenTab
 interface OpenTabProps {
   path: string;
   isSelected: boolean;
-  isEdited: boolean;
+  hasDraft: boolean;
   canClose: boolean;
   itemRef: Ref<HTMLLIElement>;
   buttonRef: Ref<HTMLButtonElement>;
@@ -116,7 +116,7 @@ interface OpenTabProps {
 function OpenTab({
   path,
   isSelected,
-  isEdited,
+  hasDraft,
   canClose,
   itemRef,
   buttonRef,
@@ -134,7 +134,7 @@ function OpenTab({
         onClick={onSelect}
       >
         <span className="data">{fileName}</span>
-        {isEdited && <span className={styles.editing}>고치는 중</span>}
+        {hasDraft && <span className={styles.editing}>고치는 중</span>}
       </Button>
       {canClose && (
         <Button className={styles.close} aria-label={`${path} 탭 닫기`} onClick={onClose}>

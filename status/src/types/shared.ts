@@ -26,6 +26,7 @@ export interface ChangedFile {
   status: string;
   additions: number;
   deletions: number;
+  previous_filename?: string;
   patch?: string;
 }
 

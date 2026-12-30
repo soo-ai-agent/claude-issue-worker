@@ -35,34 +35,56 @@ export async function openSkillPull(change: SkillChange): Promise<string> {
   checkFilePaths(change.files, folder);
 
   const baseBranch = repository.default_branch;
+  const baseSha = await getBaseSha(url, baseBranch);
+  const baseFiles = await getTreeFiles(url, baseSha);
+  const oldFiles = baseFiles.filter((file) => file.path.startsWith(folder));
+  if (change.action === SkillAction.CREATE) {
+    checkNameIsFree(change.name, baseFiles);
+  }
+  if (change.action === SkillAction.DELETE && oldFiles.length === 0) {
+    throw new InputError(`기본 브랜치에 ${folder} 가 없어 지울 파일이 없어요.`);
+  }
+
+  const branch = makeSkillBranchName(change.action, change.name, new Date());
+  await api.post(`${url}/git/refs`, { ref: `refs/heads/${branch}`, sha: baseSha });
+  const changedPaths = await commitFiles(change, oldFiles, url, branch);
+  return createPull(change, changedPaths, url, branch, baseBranch);
+}
+
+async function getBaseSha(url: string, baseBranch: string): Promise<string> {
   const baseSha = await getHeadSha(url, baseBranch);
   if (baseSha === "") {
     throw new InputError(
       `스킬 저장소의 기본 브랜치 ${baseBranch} 에 커밋이 없어 PR 을 열 수 없어요.`,
     );
   }
-  const baseFiles = await getTreeFiles(url, baseSha);
-  if (change.action === SkillAction.CREATE) {
-    checkNameIsFree(change.name, baseFiles);
-  }
-  const oldFiles = baseFiles.filter((file) => file.path.startsWith(folder));
-  const isDelete = change.action === SkillAction.DELETE;
-  if (isDelete && oldFiles.length === 0) {
-    throw new InputError(`기본 브랜치에 ${folder} 가 없어 지울 파일이 없어요.`);
-  }
+  return baseSha;
+}
 
-  const label = ACTION_LABELS[change.action];
-  const branch = makeSkillBranchName(change.action, change.name, new Date());
-  await api.post(`${url}/git/refs`, { ref: `refs/heads/${branch}`, sha: baseSha });
-  const message = `docs:${change.name} 스킬 ${label}`;
-  if (isDelete) {
+async function commitFiles(
+  change: SkillChange,
+  oldFiles: TreeFile[],
+  url: string,
+  branch: string,
+): Promise<string[]> {
+  const message = `docs:${change.name} 스킬 ${ACTION_LABELS[change.action]}`;
+  if (change.action === SkillAction.DELETE) {
     await deleteFiles(oldFiles, url, branch, message);
-  } else {
-    await saveFiles(change.files, url, branch, message);
+    return oldFiles.map((file) => file.path);
   }
+  await saveFiles(change.files, url, branch, message);
+  return change.files.map((file) => file.path);
+}
 
-  const changedFiles = isDelete ? oldFiles : change.files;
-  const fileLines = changedFiles.map((file) => `- ${label}: \`${file.path}\``);
+async function createPull(
+  change: SkillChange,
+  changedPaths: string[],
+  url: string,
+  branch: string,
+  baseBranch: string,
+): Promise<string> {
+  const label = ACTION_LABELS[change.action];
+  const fileLines = changedPaths.map((path) => `- ${label}: \`${path}\``);
   const pull = await api.post<PullRequest>(`${url}/pulls`, {
     title: `스킬 ${change.name} ${label}`,
     head: branch,

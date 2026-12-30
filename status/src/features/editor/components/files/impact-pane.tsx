@@ -27,10 +27,11 @@ export function ImpactPane({
   const hasOtherDrafts = draftPaths.some((draftPath) => draftPath !== path);
   const paths = address.isAllEdited && draftPaths.length > 0 ? draftPaths : [path];
   const pullRequest = detail?.pullRequest ?? null;
+  const canStartTest = pullRequest?.state === "open" && canRunTester;
   const impactProps = {
     codeRef,
     paths,
-    isDirty: paths.some((shownPath) => draftPaths.includes(shownPath)),
+    hasDraft: paths.some((shownPath) => draftPaths.includes(shownPath)),
     knownPaths,
     getHref: (shownPath: string) => getCodePath(address.branch, shownPath, null, CodeView.IMPACT),
   };
@@ -69,9 +70,7 @@ export function ImpactPane({
           {...impactProps}
           pr={pullRequest?.number ?? null}
           emptyAction={
-            pullRequest?.state === "open" && canRunTester ? (
-              <RunChecks pr={pullRequest.number} label="테스터 돌리기" />
-            ) : undefined
+            canStartTest ? <RunChecks pr={pullRequest.number} label="테스터 돌리기" /> : undefined
           }
         />
       )}

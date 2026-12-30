@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type RefObject, useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useOutletContext, useParams } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { getIssuePath } from "@/config/paths";
@@ -12,27 +12,25 @@ import {
   groupCommits,
   isBigCommit,
 } from "@/features/dashboard/utils/commits";
-import { commitFilesOptions, issueDetailOptions } from "@/lib/github/issue";
+import { commitFilesOptions } from "@/lib/github/issue";
 import { CommitPage } from "@/pages/issues/issue/commit-page";
 import type { Commit } from "@/types/github";
+import type { IssueDetail } from "@/types/shared";
 
 // issue-commits.module.css 의 미디어쿼리와 같은 폭이어야 한다
 const TWO_COLUMN_QUERY = "(min-width: 1181px)";
 
 export function IssueCommitsRoute() {
-  const params = useParams();
-  const issueNumber = Number(params.issueNumber);
-  const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  if (detail === undefined) {
-    return null;
-  }
+  const { sha } = useParams();
+  const detail = useOutletContext<IssueDetail>();
   const { commits } = detail;
+  const issueNumber = detail.issue.number;
   if (commits.length === 0) {
     return (
       <EmptyState title="아직 커밋이 없어요." description="일꾼이 커밋을 올리면 여기에 보여요." />
     );
   }
-  const openCommit = params.sha === undefined ? commits[0] : findCommit(commits, params.sha);
+  const openCommit = sha === undefined ? commits[0] : findCommit(commits, sha);
   return (
     <div className={styles.layout}>
       <CommitList issueNumber={issueNumber} commits={commits} openSha={openCommit?.sha} />

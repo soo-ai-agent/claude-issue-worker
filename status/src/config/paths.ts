@@ -1,11 +1,12 @@
 // 주소를 바꾸면 app/router.tsx 도 함께 고친다
-import { findIssueNumber } from "@/config/dashboard";
+import { getIssueBranch, parseIssueNumber } from "@/config/dashboard";
 
 export const HOME_PATH = "/";
 export const ISSUES_PATH = "/issues";
 export const NEW_ISSUE_PATH = "/issues/new";
-// ask=recommend 는 pages/issues/new.tsx 가 읽는 이름과 같아야 한다
-export const RECOMMEND_ISSUE_PATH = `${NEW_ISSUE_PATH}?ask=recommend`;
+export const ASK_PARAM = "ask";
+export const ASK_RECOMMEND = "recommend";
+export const RECOMMEND_ISSUE_PATH = `${NEW_ISSUE_PATH}?${ASK_PARAM}=${ASK_RECOMMEND}`;
 export const DRAFTS_PATH = "/issues/drafts";
 export const ISSUES_FLOW_PATH = "/issues/flow";
 export const ISSUES_PERSON_PATH = "/issues/person";
@@ -49,10 +50,10 @@ export function getFilesPath(
   return text === "" ? FILES_PATH : `${FILES_PATH}?${text}`;
 }
 
-export function getIssueCodePath(issueNumber: string | undefined, search: string): string {
-  const branch = `claude/issue-${issueNumber}`;
-  const isIssueBranch = findIssueNumber(branch) !== null;
-  return getFilesPath(isIssueBranch ? branch : null, search);
+export function getIssueCodePath(issueNumberText: string | undefined, search: string): string {
+  const issueNumber = parseIssueNumber(issueNumberText);
+  const branch = issueNumber === null ? null : getIssueBranch(issueNumber);
+  return getFilesPath(branch, search);
 }
 
 export function getIssuePath(issueNumber: number, tab: string): string {

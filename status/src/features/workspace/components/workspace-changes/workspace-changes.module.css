@@ -168,7 +168,7 @@
   box-shadow: inset 3px 0 0 var(--ok);
 }
 
-.line[data-kind="remove"] {
+.line[data-kind="del"] {
   background: var(--danger-soft);
   box-shadow: inset 3px 0 0 var(--danger);
 }

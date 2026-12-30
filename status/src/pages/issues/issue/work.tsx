@@ -1,5 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownView } from "@/components/ui/markdown";
@@ -16,13 +15,9 @@ import {
 } from "@/features/dashboard/types";
 import { readPlanTasks } from "@/features/dashboard/utils/checklist";
 import { getCommitSubject } from "@/features/dashboard/utils/commits";
-import {
-  getDetailStage,
-  getIssueTestRuns,
-  getPullRequestNumbers,
-} from "@/features/dashboard/utils/stage";
+import { getIssueTestRuns, getPullRequestNumbers } from "@/features/dashboard/utils/issue-runs";
+import { getDetailStage } from "@/features/dashboard/utils/stage";
 import { countDoneTasks, makeWorkRounds } from "@/features/dashboard/utils/work-rounds";
-import { issueDetailOptions } from "@/lib/github/issue";
 import type { Commit } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
 import { isPlanComment } from "@/utils/comment-kind";
@@ -34,11 +29,7 @@ const TASK_STATE_TEXT: Record<TaskState, string> = {
 };
 
 export function IssueWorkRoute() {
-  const issueNumber = Number(useParams().issueNumber);
-  const { data: detail } = useQuery(issueDetailOptions(issueNumber));
-  if (detail === undefined) {
-    return null;
-  }
+  const detail = useOutletContext<IssueDetail>();
   const isClosed = detail.issue.state === "closed";
   const rounds = getWorkRounds(detail);
   return (
@@ -50,7 +41,7 @@ export function IssueWorkRoute() {
         />
       )}
       {rounds.map((round) => (
-        <RoundSection key={round.round} round={round} issueNumber={issueNumber} />
+        <RoundSection key={round.round} round={round} issueNumber={detail.issue.number} />
       ))}
     </Section>
   );

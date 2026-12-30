@@ -54,7 +54,6 @@ export const LOADING_NEW_CODE: CommitBlock = {
 
 export function findCommitBlock(
   detail: IssueDetail | null,
-  // 아직 읽지 못했으면 undefined, 브랜치가 없으면 null 이다
   branchHead: string | null | undefined,
   codeRef: string,
 ): CommitBlock | null {
@@ -101,6 +100,6 @@ export function isUnchecked(
   committed: string | null,
   head: string,
   reviewedSha: string | null,
-): boolean {
-  return committed !== null && committed === head && reviewedSha !== committed;
+): committed is string {
+  return committed === head && reviewedSha !== committed;
 }

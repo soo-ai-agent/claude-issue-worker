@@ -1,7 +1,4 @@
-export interface Point {
-  x: number;
-  y: number;
-}
+import type { Point } from "@/types/shared";
 
 interface ValueRange {
   min: number;

@@ -105,8 +105,8 @@ function PermissionBadge() {
       />
     );
   }
-  // 토큰에 Secrets 권한이 없으면 GitHub 이 알려 주지 않아 null 이 온다
-  if (installQuery.data.hasSecret === null) {
+  const canReadSecrets = installQuery.data.hasSecret !== null;
+  if (!canReadSecrets) {
     return (
       <StatusBadge
         tone={StatusTone.WAITING}
@@ -137,7 +137,8 @@ function SavedTokenCheck() {
       </>
     );
   }
-  if (installQuery.data.hasSecret !== null) {
+  const canReadSecrets = installQuery.data.hasSecret !== null;
+  if (canReadSecrets) {
     return <Navigate to={HOME_PATH} />;
   }
   return (

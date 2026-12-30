@@ -2,6 +2,8 @@ import { type BrainNote, LinkPartKind, type PropertyValue } from "@/features/bra
 
 type Properties = Record<string, PropertyValue>;
 
+export const MARKDOWN_EXTENSION = /\.md$/i;
+
 export function parseNote(file: { path: string; text: string }): BrainNote {
   const { properties, body } = splitProperties(file.text);
   return {
@@ -9,7 +11,6 @@ export function parseNote(file: { path: string; text: string }): BrainNote {
     name: getNoteName(file.path),
     folder: getTopFolder(file.path),
     properties,
-    tags: readTags(properties),
     linkedNames: readLinkedNames(body),
     wordCount: body.split(/\s+/).filter((word) => word !== "").length,
   };
@@ -17,7 +18,7 @@ export function parseNote(file: { path: string; text: string }): BrainNote {
 
 export function getNoteName(path: string): string {
   const fileName = path.slice(path.lastIndexOf("/") + 1);
-  return fileName.replace(/\.md$/i, "");
+  return fileName.replace(MARKDOWN_EXTENSION, "");
 }
 
 function getTopFolder(path: string): string {
@@ -70,23 +71,14 @@ function readProperties(text: string): Properties {
 
 function readPropertyValue(value: string): PropertyValue {
   if (value.startsWith("[") && value.endsWith("]")) {
-    return value
-      .slice(1, -1)
-      .split(",")
-      .map(removeQuotes)
-      .filter((item) => item !== "");
+    const items = value.slice(1, -1).split(",").map(removeQuotes);
+    return items.filter((item) => item !== "");
   }
   return removeQuotes(value);
 }
 
 function removeQuotes(value: string): string {
   return value.trim().replace(/^(["'])(.*)\1$/, "$2");
-}
-
-function readTags(properties: Properties): string[] {
-  const value = properties.tags ?? properties.tag ?? [];
-  const names = typeof value === "string" ? value.split(/[,\s]+/) : value;
-  return names.map((name) => name.replace(/^#/, "")).filter((name) => name !== "");
 }
 
 // ``` 로 감싼 여러 줄 코드와 ` 로 감싼 한 줄 코드
@@ -136,6 +128,7 @@ function parseWikilink(inner: string): { target: string; label: string } {
   // 마크다운 표 안에서는 링크의 | 를 \| 로 적는다
   const link = linkText.replace(/\\$/, "").trim();
   const label = labelParts.join("|").trim();
-  const target = getNoteName(link.split(/[#^]/)[0].trim());
+  const [pathWithoutHeading] = link.split(/[#^]/);
+  const target = getNoteName(pathWithoutHeading.trim());
   return { target, label: label === "" ? link : label };
 }

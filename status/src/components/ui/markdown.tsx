@@ -1,24 +1,7 @@
 import { lazy, Suspense } from "react";
 
 import styles from "./markdown.module.css";
-
-export interface MarkdownEditorProps {
-  value: string;
-  onChange: (value: string) => void;
-  label: string;
-  id?: string;
-  describedBy?: string;
-  placeholder?: string;
-  required?: boolean;
-  height?: number | string;
-  preview?: "edit" | "live" | "preview";
-}
-
-export interface MarkdownViewProps {
-  text: string;
-  compact?: boolean;
-  inline?: boolean;
-}
+import type { MarkdownEditorProps, MarkdownViewProps } from "./markdown-impl";
 
 const EditorImpl = lazy(() => import("./markdown-impl").catch(() => ({ default: PlainEditor })));
 const ViewImpl = lazy(() =>

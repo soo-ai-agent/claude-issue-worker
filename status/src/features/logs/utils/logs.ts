@@ -6,6 +6,14 @@ const DID_START = " did=";
 // 예: 「\x1b[32m」
 const ANSI_PATTERN = /\x1b\[[0-9;?]*[A-Za-z]/g;
 const ISSUE_NUMBER_PATTERN = /^[1-9]\d{0,8}$/;
+// 예: 「123-2」
+const RUN_KEY_PATTERN = /^(\d+)-(\d+)$/;
+// 예: 「issue#5」, 「Claude test PR #10」
+const TARGET_PATTERN = /(issue|pr) ?#(\d+)\s*$/i;
+// 예: 「<!-- claude-run:77 -->」
+const RUN_MARK_PATTERN = /claude-run:(\d+)/;
+// 예: 「…/actions/runs/88」
+const RUN_URL_PATTERN = /\/actions\/runs\/(\d+)/;
 // 예: 「|---|---:|」
 const TABLE_RULE_PATTERN = /^\|(\s*:?-{3,}:?\s*\|)+\s*$/;
 
@@ -25,9 +33,8 @@ interface RunKey {
   attempt: number;
 }
 
-// 예: 「123-2」
 export function parseRunKey(value: string): RunKey | null {
-  const match = /^(\d+)-(\d+)$/.exec(value);
+  const match = RUN_KEY_PATTERN.exec(value);
   return match === null ? null : { runId: Number(match[1]), attempt: Number(match[2]) };
 }
 
@@ -126,19 +133,18 @@ export function countErrorLines(lines: LogLine[]): number {
   return lines.filter((line) => line.isError).length;
 }
 
-export function filterLines(lines: LogLine[], query: string, errorsOnly: boolean): LogLine[] {
+export function filterLines(lines: LogLine[], query: string, isOnlyErrors: boolean): LogLine[] {
   const searchText = query.trim().toLowerCase();
   return lines.filter((line) => {
-    if (errorsOnly && !line.isError) {
+    if (isOnlyErrors && !line.isError) {
       return false;
     }
     return line.text.toLowerCase().includes(searchText);
   });
 }
 
-// 예: 「issue#5」, 「Claude test PR #10」
 export function parseTarget(value: string | null): LogTarget | null {
-  const match = /(issue|pr) ?#(\d+)\s*$/i.exec(value ?? "");
+  const match = TARGET_PATTERN.exec(value ?? "");
   if (match === null) {
     return null;
   }
@@ -146,14 +152,13 @@ export function parseTarget(value: string | null): LogTarget | null {
   return { kind, number: Number(match[2]) };
 }
 
-// 예: 「<!-- claude-run:77 -->」, 「…/actions/runs/88」
 export function readRunId(text: string | null): number | null {
   if (text === null) {
     return null;
   }
   // 「바뀐 코드」 아래는 저장소의 글이라 다른 실행 주소가 섞일 수 있어 읽지 않는다
   const [ownText] = text.split("\n## 바뀐 코드\n");
-  const match = /claude-run:(\d+)/.exec(ownText) ?? /\/actions\/runs\/(\d+)/.exec(ownText);
+  const match = RUN_MARK_PATTERN.exec(ownText) ?? RUN_URL_PATTERN.exec(ownText);
   return match === null ? null : Number(match[1]);
 }
 
@@ -166,4 +171,10 @@ export function makeSizeText(bytes: number): string {
     return `${kilobytes.toFixed(1)} KB`;
   }
   return `${(kilobytes / 1024).toFixed(1)} MB`;
+}
+
+export function makeSpentTimeText(startMs: number, endMs: number): string {
+  const seconds = Math.max(0, Math.round((endMs - startMs) / 1000));
+  const minutes = Math.floor(seconds / 60);
+  return minutes === 0 ? `${seconds}초` : `${minutes}분 ${seconds % 60}초`;
 }

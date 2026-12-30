@@ -26,15 +26,19 @@ const DELTA_SUFFIX: Record<MetricUnit, string> = {
   [MetricUnit.USD]: "",
 };
 
-export function makeDeltaText(now: number | null, before: number | null, unit: MetricUnit): string {
-  if (now === null || before === null) {
+export function makeDeltaText(
+  candidate: number | null,
+  baseline: number | null,
+  unit: MetricUnit,
+): string {
+  if (candidate === null || baseline === null) {
     return "";
   }
-  const { amount, text } = makeAmount(Math.abs(now - before), unit);
+  const { amount, text } = makeAmount(Math.abs(candidate - baseline), unit);
   if (amount === 0) {
     return "±0";
   }
-  const arrow = now > before ? "▲" : "▼";
+  const arrow = candidate > baseline ? "▲" : "▼";
   return `${arrow}${text}${DELTA_SUFFIX[unit]}`;
 }
 
