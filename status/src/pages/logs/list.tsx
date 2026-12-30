@@ -18,9 +18,14 @@ export function LogListRoute() {
   const showPeriodic = searchParams.get("periodic") === "1";
   const target = parseTargetKey(searchParams.get("target"));
 
-  const allMenu: SubMenuItem = { to: "?", label: "전체", isActive: () => role === undefined };
+  // 역할을 바꿔도 대상으로 거른 조건은 그대로 둔다
+  const allMenu: SubMenuItem = {
+    to: makeNextSearch(searchParams, "role", null),
+    label: "전체",
+    isActive: () => role === undefined,
+  };
   const roleMenus = ROLES.map((item) => ({
-    to: `?role=${item.key}`,
+    to: makeNextSearch(searchParams, "role", item.key),
     label: item.name,
     isActive: () => role === item,
   }));

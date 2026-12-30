@@ -1,5 +1,5 @@
 // 실행을 날짜로 묶어 보여 주는 표. 한 줄이 실행 한 번이다
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import tableStyles from "@/components/ui/data-table.module.css";
@@ -162,6 +162,7 @@ function RoleText({ row }: { row: LogRow }) {
 
 // 로그가 없으면 GitHub 의 실행 화면으로 보낸다
 function LogLinks({ row }: { row: LogRow }) {
+  const { search } = useLocation();
   if (row.files.length === 0) {
     return (
       <a
@@ -178,6 +179,8 @@ function LogLinks({ row }: { row: LogRow }) {
     <Link
       key={file.role}
       to={getLogPath(file.role, getRunKey(file))}
+      // 로그 화면의 ← 가 지금 거른 목록으로 돌아오게 거른 조건을 실어 보낸다
+      state={{ listSearch: search }}
       aria-label={`${getRoleName(file.role)} ${file.runId} 로그 보기`}
     >
       {row.isPeriodic ? getRoleName(file.role) : "로그"}
@@ -216,6 +219,7 @@ function ChangeRunButton({ row, isChanging, onChangeRun }: ChangeRunButtonProps)
 }
 
 function UnreadRows({ rows }: { rows: LogRow[] }) {
+  const { search } = useLocation();
   const files = rows.flatMap((row) => row.files);
   return (
     <tr>
@@ -229,6 +233,7 @@ function UnreadRows({ rows }: { rows: LogRow[] }) {
               <Link
                 key={`${file.role}/${getRunKey(file)}`}
                 to={getLogPath(file.role, getRunKey(file))}
+                state={{ listSearch: search }}
               >
                 {getRoleName(file.role)} <span className="data">{file.runId}</span>
               </Link>
