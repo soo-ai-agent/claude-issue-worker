@@ -125,6 +125,8 @@ export function WorkspaceChatRoute() {
           <p className={styles.empty}>보냈어요. 실행이 시작되면 요청이 여기에 보여요.</p>
         )}
         <ChatComposer
+          // 주소만 바꿔 다른 작업으로 가도 앞 작업의 요청 글이 남지 않게, 작업마다 새로 그린다
+          key={workspace.name}
           workspace={workspace}
           threadId={threadId}
           busyRun={busyRun}
