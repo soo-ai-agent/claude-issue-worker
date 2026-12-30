@@ -1,23 +1,13 @@
-// 오른쪽 칸. Claude 가 쓴 초안의 제목과 본문을 고치고, 이슈로 맡긴다
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
-
-import { QueryErrorNotice } from "@/components/query/query-error-notice";
+// 오른쪽 칸. Claude 가 쓴 초안의 제목과 본문을 고친다. 이슈로 맡기는 일은 바닥 줄이 한다
 import { Button } from "@/components/ui/button";
 import formStyles from "@/components/ui/form.module.css";
 import { MarkdownEditor, MarkdownView } from "@/components/ui/markdown";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
-import { ISSUES_PATH, TOKEN_PATH, getIssuePath } from "@/config/paths";
+import { CreateIssueFooter } from "@/features/dashboard/components/new-issue/create-issue-footer";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { BodyMode } from "@/features/dashboard/types";
 import { readChecklist } from "@/features/dashboard/utils/checklist";
-import { boardOptions } from "@/lib/github/board";
-import { createIssue } from "@/lib/github/issue";
-import { saveThreadIssue, threadsOptions } from "@/lib/github/workspace";
-import type { Issue } from "@/types/github";
 import { StatusTone } from "@/types/shared";
-import { hasClaudeLabel } from "@/utils/claude-label";
 import { getShortTimeText } from "@/utils/time";
 
 const BODY_MODE_TEXT: Record<BodyMode, string> = {
@@ -168,140 +158,4 @@ function getStatusText(
     return "아직 없어요";
   }
   return `완료 기준 ${checklistCount}개`;
-}
-
-interface CreateIssueFooterProps {
-  threadId: string;
-  threadIssue: number | null;
-  title: string;
-  body: string;
-  checklistCount: number;
-  isReady: boolean;
-  isLoading: boolean;
-  isBusy: boolean;
-  onRemoveSavedDraft: () => void;
-}
-
-function CreateIssueFooter({
-  threadId,
-  threadIssue,
-  title,
-  body,
-  checklistCount,
-  isReady,
-  isLoading,
-  isBusy,
-  onRemoveSavedDraft,
-}: CreateIssueFooterProps) {
-  const queryClient = useQueryClient();
-  const creation = useMutation({
-    mutationFn: createIssue,
-    onSuccess: async (issue) => {
-      onRemoveSavedDraft();
-      await queryClient.invalidateQueries({ queryKey: boardOptions().queryKey });
-      void markThread(issue);
-    },
-  });
-  const createdIssue = creation.data;
-  // 방금 만든 이슈가 없으면 전에 이 대화로 만든 이슈를 쓴다. 한 대화로 이슈를 두 번 만들지 않는다
-  const issueNumber = createdIssue?.number ?? threadIssue;
-  const canCreate = isReady && !isLoading && !isBusy && !creation.isPending;
-
-  // ponytail: 대화에 「이슈로 만듦」을 적지 못해도 이슈는 이미 생겼으니 성공으로 둔다.
-  // 그때는 이 대화를 다시 열면 맡기기 버튼이 다시 켜진다
-  async function markThread(issue: Issue) {
-    try {
-      await saveThreadIssue(ISSUE_DRAFT_WORKSPACE, threadId, issue.number);
-    } catch {
-      return;
-    }
-    await queryClient.invalidateQueries({
-      queryKey: threadsOptions(ISSUE_DRAFT_WORKSPACE).queryKey,
-    });
-  }
-
-  if (issueNumber === null) {
-    return (
-      <>
-        <footer className={styles.panelFoot}>
-          <span className={styles.hint}>{getCreateHint(title, body, checklistCount, isBusy)}</span>
-          <Link className="button" to={ISSUES_PATH} onClick={onRemoveSavedDraft}>
-            취소
-          </Link>
-          <Button
-            data-variant="primary"
-            disabled={!canCreate}
-            onClick={() => creation.mutate({ title: title.trim(), body })}
-          >
-            이슈로 맡기기
-          </Button>
-        </footer>
-        {creation.error !== null && <QueryErrorNotice error={creation.error} />}
-      </>
-    );
-  }
-  if (createdIssue !== undefined && !hasClaudeLabel(createdIssue)) {
-    return (
-      <>
-        <footer className={styles.panelFoot}>
-          <span ref={focusNotice} className={styles.hint} tabIndex={-1} role="status">
-            #<span className="data">{issueNumber}</span> 이슈를 만들었지만 Claude 가 맡지 않아요.
-          </span>
-          <Link className="button" data-variant="primary" to={TOKEN_PATH}>
-            토큰 바꾸기
-          </Link>
-        </footer>
-        <p role="alert">
-          토큰에 쓰기 권한이 없어 claude 라벨이 빠졌어요. 쓰기 권한이 있는 토큰으로 바꾼 뒤 GitHub
-          에서 claude 라벨을 붙여 주세요.{" "}
-          <a href={createdIssue.html_url} target="_blank" rel="noopener noreferrer">
-            GitHub 에서 이슈 열기(새 탭)
-          </a>
-        </p>
-      </>
-    );
-  }
-  const isJustCreated = createdIssue !== undefined;
-  return (
-    <footer className={styles.panelFoot}>
-      <span
-        ref={isJustCreated ? focusNotice : undefined}
-        className={styles.hint}
-        tabIndex={-1}
-        role="status"
-      >
-        #<span className="data">{issueNumber}</span> 이슈로 맡겼어요.{" "}
-        {isJustCreated ? "차례가 오면 Claude 가 시작해요." : "다른 일은 새 대화로 시작해 주세요."}
-      </span>
-      <Link className="button" data-variant="primary" to={getIssuePath(issueNumber, "overview")}>
-        진행 상황 보기
-      </Link>
-    </footer>
-  );
-}
-
-// 맡기기 버튼이 사라지므로 초점을 결과 알림으로 옮긴다
-function focusNotice(notice: HTMLElement | null) {
-  notice?.focus();
-}
-
-function getCreateHint(
-  title: string,
-  body: string,
-  checklistCount: number,
-  isBusy: boolean,
-): string {
-  if (isBusy) {
-    return "Claude 가 초안을 고치는 중이에요. 답을 받은 뒤 고치거나 맡길 수 있어요.";
-  }
-  if (title === "" && body === "") {
-    return "왼쪽에 하고 싶은 일을 적으면 Claude 가 완료 기준까지 써 줘요. 직접 써도 돼요.";
-  }
-  if (checklistCount === 0) {
-    return "본문에 '## 완료 기준' 아래 '- 항목' 이 1개 이상 있어야 맡길 수 있어요.";
-  }
-  if (title.trim() === "") {
-    return "제목을 적어야 맡길 수 있어요.";
-  }
-  return "맡기면 Claude 가 작업, 테스트, 리뷰까지 이어서 해요.";
 }
