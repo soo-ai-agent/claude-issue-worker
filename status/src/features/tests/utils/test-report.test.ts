@@ -1,6 +1,10 @@
 import { expect, it } from "vitest";
 
-import { readFailedTests, readTestSteps } from "@/features/tests/utils/test-report";
+import {
+  readFailedTests,
+  readTestSteps,
+  readUnmetCriteria,
+} from "@/features/tests/utils/test-report";
 
 // 결과 칸이 없는 옛 보고
 const OLD_REPORT = [
@@ -73,4 +77,21 @@ it("결과 칸에 ❌ 가 붙은 테스트만 이름과 까닭으로 읽고, 결
     { name: "합계는 바뀌지 않는다", why: "" },
   ]);
   expect(readFailedTests(OLD_REPORT)).toEqual([]);
+});
+
+it("칸 안에 「\\|」 로 적은 | 는 칸을 가르지 않고 글자로 읽는다", () => {
+  const report = [
+    "## 쓴 테스트",
+    "| 테스트 이름 | 하는 일 | 결과 |",
+    "|---|---|---|",
+    "| `a \\|\\| b 를 고른다` | 연다 → 본다 | ❌ 실패 — 기대와 달라요 |",
+  ].join("\n");
+  expect(readFailedTests(report)).toEqual([{ name: "a || b 를 고른다", why: "기대와 달라요" }]);
+});
+
+it("통과하지 못한 완료 기준은 「완료 기준별 결과」 표에서 ❌ 가 붙은 줄만 읽는다", () => {
+  expect(readUnmetCriteria(REPORT)).toEqual([
+    { name: "0 을 넣어도 오류가 보인다", why: "합계가 0원으로 바뀌어요" },
+  ]);
+  expect(readUnmetCriteria(OLD_REPORT)).toEqual([]);
 });

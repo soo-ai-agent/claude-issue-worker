@@ -1,8 +1,7 @@
 // 사람 확인이 필요한 까닭(왜)을 멈춤 코멘트와 역할의 보고에서 뽑는다.
 // 읽는 차례: 까닭의 모양 → 까닭 찾기 → 멈춤 코멘트 읽기 → 보고 읽기
 import { PersonCause } from "@/features/dashboard/types";
-import type { FailedTest } from "@/features/tests/types";
-import { readFailedTests } from "@/features/tests/utils/test-report";
+import { readCriteriaWithMark, readFailedTests } from "@/features/tests/utils/test-report";
 import type { Comment } from "@/types/github";
 import { isReviewComment, isStopComment, isTestComment } from "@/utils/comment-kind";
 import { isNothing, readReviewFindings } from "@/utils/review-findings";
@@ -27,11 +26,12 @@ interface ReasonParts {
   text: string | null;
   itemsTitle: string;
   items: string[];
+  hiddenCount?: number; // items 에 넣지 않았지만 더 있다고 알릴 수
 }
 
 // 보여 줄 글도 목록도 없으면 null 이다.
 function makePersonReason(parts: ReasonParts): PersonReason | null {
-  const { tab, text, itemsTitle, items } = parts;
+  const { tab, text, itemsTitle, items, hiddenCount = 0 } = parts;
   if (text === null && items.length === 0) {
     return null;
   }
@@ -39,7 +39,7 @@ function makePersonReason(parts: ReasonParts): PersonReason | null {
     text,
     itemsTitle,
     items: items.slice(0, MAX_ITEMS).map(cutLongItem),
-    moreCount: Math.max(0, items.length - MAX_ITEMS),
+    moreCount: Math.max(0, items.length - MAX_ITEMS) + hiddenCount,
     tab,
   };
 }
@@ -87,20 +87,22 @@ export function findPersonReason(
       const title = "확인하지 못한 것";
       return findReviewReason(title, title, text, comments);
     }
-    case PersonCause.CI_ROUNDS:
-      return makePersonReason({
-        tab: "pr",
-        text,
-        itemsTitle: "통과하지 못한 검사",
-        items: text === null ? readOldCheckNames(reasonComment) : [],
-      });
-    case PersonCause.FORBIDDEN_FILES:
-      return makePersonReason({
-        tab: STOP_TAB,
-        text,
-        itemsTitle: "손대려던 파일",
-        items: text === null ? readOldFileNames(reasonComment) : [],
-      });
+    case PersonCause.CI_ROUNDS: {
+      const names = text === null ? readOldCheckNames(reasonComment) : readCheckNames(text);
+      // 「왜」 문장은 검사 이름 말고 담은 것이 없다. 이름을 뽑았으면 같은 이름이 두 번 나오지 않게 뺀다.
+      const textWithoutNames = names.length > 0 ? null : text;
+      const itemsTitle = "통과하지 못한 검사";
+      return makePersonReason({ tab: "pr", text: textWithoutNames, itemsTitle, items: names });
+    }
+    case PersonCause.FORBIDDEN_FILES: {
+      const itemsTitle = "손대려던 파일";
+      if (text === null) {
+        const items = readOldFileNames(reasonComment);
+        return makePersonReason({ tab: STOP_TAB, text, itemsTitle, items });
+      }
+      const { sentence, files } = splitFileNames(text);
+      return makePersonReason({ tab: STOP_TAB, text: sentence, itemsTitle, items: files });
+    }
     default:
       return makePersonReason({ tab: STOP_TAB, text, itemsTitle: "", items: [] });
   }
@@ -120,20 +122,29 @@ function findTestReason(
   }
   const resultSection = getSection(report.body, "완료 기준별 결과");
   const text = stopText ?? findFirstSentence(resultSection);
+  const criteria = readCriteriaWithMark(report.body, mark);
   const failedTests = mark === "❌" ? readFailedTests(report.body) : [];
   if (failedTests.length > 0) {
-    const items = failedTests.map(makeFailedTestLine);
-    return makePersonReason({ tab: "test", text, itemsTitle: "실패한 테스트", items });
+    // 테스트 없이 실패한 완료 기준(문서처럼 테스트를 쓰지 않는 것)이 더 있으면 수로만 알린다.
+    // 보고에 완료 기준과 테스트를 잇는 정보가 없어 수를 견준 어림이다. 테스트가 더 많으면 잡지 못한다.
+    return makePersonReason({
+      tab: "test",
+      text,
+      itemsTitle: "실패한 테스트",
+      items: failedTests.map((test) => test.name),
+      hiddenCount: Math.max(0, criteria.length - failedTests.length),
+    });
   }
-  let items = getRowsWithMark(resultSection, mark);
+  let items = criteria.map(makeCriterionLine);
   if (mark === "❌" && items.length === 0) {
     items = getListItems(getSection(report.body, "실패 원인"));
   }
   return makePersonReason({ tab: "test", text, itemsTitle, items });
 }
 
-function makeFailedTestLine(test: FailedTest): string {
-  return test.why === "" ? test.name : `${test.name} — ${test.why}`;
+// ➖ 에서는 「어떻게 확인했나」가 왜 확인하지 못했는지를 알려 줘서 함께 보여 준다.
+function makeCriterionLine(criterion: { name: string; why: string }): string {
+  return criterion.why === "" ? criterion.name : `${criterion.name} — ${criterion.why}`;
 }
 
 const FINDINGS_TITLE = "지적";
@@ -170,6 +181,26 @@ export function findStopReason(body: string): string | null {
   }
   const text = whyText.replace(SENTENCE_POINTING_ABOVE, "").replace(VERDICT_NOTE, "").trim();
   return text === "" ? null : text;
+}
+
+const NAMES_IN_BRACKETS = /\((.+)\)/; // 「통과하지 못한 검사가 남았어요(build, lint).」 → build, lint
+
+function readCheckNames(whyText: string): string[] {
+  const names = NAMES_IN_BRACKETS.exec(whyText)?.[1];
+  return names === undefined ? [] : names.split(", ");
+}
+
+const FILES_AFTER_COLON = /^(.+?): (.+)$/; // 「설정 파일을 고쳤어요: a.yml b.yml」
+const TESTER_NOTE = /\. 테스트는 테스터가 써요\.$/; // 일꾼이 테스트 파일을 고쳤을 때 파일 이름 뒤에 붙는 말
+
+// 「왜」 문장을 콜론 앞의 문장과 콜론 뒤의 파일 이름으로 가른다. 괄호 안은 파일이 아니라 테스트 위치라 읽지 않는다.
+function splitFileNames(whyText: string): { sentence: string; files: string[] } {
+  const match = FILES_AFTER_COLON.exec(whyText.replace(TESTER_NOTE, ""));
+  if (match === null) {
+    return { sentence: whyText, files: [] };
+  }
+  const files = match[2].split(" ").filter((file) => file !== "");
+  return { sentence: `${match[1]}.`, files };
 }
 
 // 예전 멈춤 코멘트에는 「왜」 줄이 없어서 첫 줄에서 이름을 읽는다.
@@ -213,25 +244,6 @@ function getListItems(section: string): string[] {
     }
   }
   return items;
-}
-
-const TABLE_DIVIDER = /^\|[\s:|-]+\|$/; // 「|---|---|---|」
-
-// 표의 줄은 「| 완료 기준 | 결과 | 어떻게 확인했나 |」 모양이다. 결과에 mark 가 있는 줄만 고른다.
-function getRowsWithMark(section: string, mark: string): string[] {
-  const rows: string[] = [];
-  for (const line of section.split("\n")) {
-    if (!line.startsWith("|") || TABLE_DIVIDER.test(line.trim())) {
-      continue;
-    }
-    // 줄의 처음과 끝에 있는 | 바깥은 빈칸이라 뺀다.
-    const cells = line.split("|").slice(1, -1);
-    const [criterion, result = "", howChecked = ""] = cells.map((cell) => cell.trim());
-    if (result.includes(mark)) {
-      rows.push(howChecked === "" ? criterion : `${criterion} — ${howChecked}`);
-    }
-  }
-  return rows;
 }
 
 // 표가 아닌 첫 글줄. 예: 「완료 기준 4개 중 3개 통과했어요.」

@@ -156,12 +156,37 @@ test("보고의 「쓴 테스트」 표에 결과가 적혀 있으면 완료 기
   expect(findPersonReason(PersonCause.TEST_ROUNDS, stop, [failed, stop])).toEqual({
     text: "일꾼이 여러 번 고쳤지만 아직 풀리지 않았어요.",
     itemsTitle: "실패한 테스트",
-    items: [
-      "수량에 음수를 넣으면 오류를 낸다 — 오류가 나와야 하는데 합계가 나왔어요",
-      "수량에 0 을 넣으면 오류를 낸다",
-    ],
+    items: ["수량에 음수를 넣으면 오류를 낸다", "수량에 0 을 넣으면 오류를 낸다"],
     moreCount: 0,
     tab: "test",
+  });
+});
+
+test("테스트 없이 실패한 완료 기준이 더 있으면 실패한 테스트 이름은 그대로 두고 남은 수로 알린다", () => {
+  const stop = comment(
+    "⚠️ 테스트가 3번 통과하지 못해 멈췄어요.\n\n- **왜**: 아직 풀리지 않았어요.",
+  );
+  const failed = comment(
+    [
+      "## 🧪 Claude 테스트 — ❌ 실패 (3/3)",
+      "",
+      "## 완료 기준별 결과",
+      "",
+      "| 완료 기준 | 결과 | 어떻게 확인했나 |",
+      "|---|---|---|",
+      "| 음수 수량은 거부한다. | ❌ 실패 | 합계가 나왔어요. |",
+      "| README 에 쓰는 법을 적는다. | ❌ 실패 | 적혀 있지 않아요. |",
+      "",
+      "## 쓴 테스트",
+      "",
+      "| 테스트 이름 | 하는 일 | 결과 |",
+      "|---|---|---|",
+      "| 수량에 음수를 넣으면 오류를 낸다 | -1 을 넣는다 → 오류를 본다 | ❌ 실패 — 합계가 나왔어요 |",
+    ].join("\n"),
+  );
+  expect(findPersonReason(PersonCause.TEST_ROUNDS, stop, [failed, stop])).toMatchObject({
+    items: ["수량에 음수를 넣으면 오류를 낸다"],
+    moreCount: 1,
   });
 });
 
@@ -188,13 +213,14 @@ test("리뷰는 남은 고칠 점을 앞의 세 줄만 보여 주고 나머지�
   ).toBeNull();
 });
 
-test("검사 이름과 파일 이름은 멈춤 코멘트에서 읽는다. 예전 형식은 첫 줄에서 읽는다", () => {
+test("검사 이름과 파일 이름은 멈춤 코멘트의 「왜」 줄에서 뽑아 목록으로 보여 준다. 예전 형식은 첫 줄에서 읽는다", () => {
   const ci = comment(
     "⚠️ CI 자동 검사가 2번 고쳐도 통과하지 못해 멈췄어요.\n\n- **왜**: 통과하지 못한 검사가 남았어요(build, lint).",
   );
   expect(findPersonReason(PersonCause.CI_ROUNDS, ci, [ci])).toMatchObject({
-    text: "통과하지 못한 검사가 남았어요(build, lint).",
-    items: [],
+    text: null,
+    itemsTitle: "통과하지 못한 검사",
+    items: ["build", "lint"],
     tab: "pr",
   });
   const oldCi = comment(
@@ -215,8 +241,15 @@ test("검사 이름과 파일 이름은 멈춤 코멘트에서 읽는다. 예전
     "⚠️ 테스터가 고치면 안 되는 파일을 고쳐서 올리지 않았어요.\n\n- **왜**: 테스트 파일(tests/*)이 아닌 파일을 고쳤어요: src/a.ts",
   );
   expect(findPersonReason(PersonCause.FORBIDDEN_FILES, files, [files])).toMatchObject({
-    text: "테스트 파일(tests/*)이 아닌 파일을 고쳤어요: src/a.ts",
-    items: [],
+    text: "테스트 파일(tests/*)이 아닌 파일을 고쳤어요.",
+    items: ["src/a.ts"],
+  });
+  const workerFiles = comment(
+    "⚠️ 일꾼이 고치면 안 되는 파일을 고쳐서 올리지 않았어요.\n\n- **왜**: 테스트 파일(tests/*)을 고쳤어요: tests/a.test.ts tests/b.test.ts. 테스트는 테스터가 써요.",
+  );
+  expect(findPersonReason(PersonCause.FORBIDDEN_FILES, workerFiles, [workerFiles])).toMatchObject({
+    text: "테스트 파일(tests/*)을 고쳤어요.",
+    items: ["tests/a.test.ts", "tests/b.test.ts"],
   });
 });
 
