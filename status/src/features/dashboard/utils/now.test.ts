@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
 
-import { makeAgoText, makeNowLines } from "./now";
+import { makeAgoText, makeNowLine } from "./now";
 import { Stage, type IssueCard, PersonCause, Progress } from "@/features/dashboard/types";
+import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import type { Issue, WorkflowRun } from "@/types/github";
 
 function card(number: number, state: IssueCard["state"]): IssueCard {
@@ -18,34 +19,61 @@ function run(path: string, title: string, updatedAt: string): WorkflowRun {
   } as WorkflowRun;
 }
 
-test("열린 이슈를 사람 확인, 병합 대기, 도는 중, 기다림 순으로 보이고 닫힌 이슈는 뺀다", () => {
-  const lines = makeNowLines(
-    [
-      card(1, { progress: Progress.WAITING, stage: Stage.TEST }),
-      card(2, { progress: Progress.WAITING, stage: Stage.CLOSED }),
-      card(3, { progress: Progress.RUNNING, stage: Stage.REVIEW, since: new Date().toISOString() }),
-      card(4, { progress: Progress.WAITING, stage: Stage.MERGE }),
-      card(5, { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause: PersonCause.HALTED }),
-    ],
-    [],
+const NO_GUIDES = new Map<number, PersonGuideWithReason>();
+
+test("열린 이슈 가운데 사람 확인, 병합 대기, 도는 중, 기다림 순으로 가장 급한 하나를 적는다", () => {
+  const waiting = card(1, { progress: Progress.WAITING, stage: Stage.TEST });
+  const running = card(3, {
+    progress: Progress.RUNNING,
+    stage: Stage.REVIEW,
+    since: new Date().toISOString(),
+  });
+  const merge = card(4, { progress: Progress.WAITING, stage: Stage.MERGE });
+  const person = card(5, {
+    progress: Progress.NEEDS_PERSON,
+    stage: Stage.PERSON,
+    cause: PersonCause.HALTED,
+  });
+
+  expect(makeNowLine([waiting, running, merge, person], [], NO_GUIDES).label).toBe("사람 확인");
+  expect(makeNowLine([waiting, running, merge], [], NO_GUIDES).label).toBe("병합 대기");
+  const runningLine = makeNowLine([waiting, running], [], NO_GUIDES);
+  expect(runningLine.issueNumber).toBe(3);
+  expect(runningLine.text).toContain("리뷰어 실행이 도는 중");
+  expect(makeNowLine([waiting], [], NO_GUIDES).label).toBe("기다림");
+});
+
+test("사람이 봐야 하는 이슈는 코멘트에서 읽은 까닭을 적는다", () => {
+  const person = card(5, {
+    progress: Progress.NEEDS_PERSON,
+    stage: Stage.PERSON,
+    cause: PersonCause.HALTED,
+  });
+  const guide = {
+    cause: PersonCause.TEST_ROUNDS,
+    whatHappened: "테스트가 3번 통과하지 못해 멈췄어요.",
+    steps: [],
+    actions: [],
+  };
+  const guides = new Map([[5, { guide, reasonComment: null, reason: null }]]);
+
+  expect(makeNowLine([person], [], guides).text).toBe(
+    "#5 이슈5 — 테스트가 3번 통과하지 못해 멈췄어요.",
   );
-  expect(lines.map((line) => line.issueNumber)).toEqual([5, 4, 3, 1]);
-  expect(lines.map((line) => line.label)).toEqual(["사람 확인", "병합 대기", "도는 중", "기다림"]);
-  expect(lines[2].text).toContain("리뷰어 실행이 도는 중");
 });
 
 test("맡은 이슈가 없으면 쉬는 중과 가장 최근에 끝난 역할 실행을 보인다", () => {
-  const lines = makeNowLines(
+  const line = makeNowLine(
     [],
     [
       run(".github/workflows/claude-dispatch.yml", "claude-dispatch", "2026-12-19T13:09:00Z"),
       run(".github/workflows/claude-test.yml", "claude-test PR #4", "2026-12-19T13:03:00Z"),
       run(".github/workflows/claude-review.yml", "claude-review PR #4", "2026-12-19T13:05:00Z"),
     ],
+    NO_GUIDES,
   );
-  expect(lines).toHaveLength(1);
-  expect(lines[0].label).toBe("쉬는 중");
-  expect(lines[0].lastRunTexts?.join(" · ")).toContain("리뷰어 · PR #4 · 성공");
+  expect(line.label).toBe("쉬는 중");
+  expect(line.lastRunTexts?.join(" · ")).toContain("리뷰어 · PR #4 · 성공");
 });
 
 test("지난 시간은 한 시간이 넘으면 시간, 하루가 넘으면 날로 쓴다", () => {
