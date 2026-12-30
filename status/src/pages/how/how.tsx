@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/layouts/page-header";
 import tableStyles from "@/components/ui/data-table.module.css";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
 import {
   EngineLabel,
   type Handoff,
@@ -16,8 +17,7 @@ import { StatusTone } from "@/types/shared";
 
 const FLOW_STEPS = ["착수", "일꾼", "테스터", "리뷰어", "지켜보기", "병합(사람 또는 자동)"];
 
-const FLOW_DOCS_URL =
-  "https://github.com/soo-ai-agent/claude-issue-worker/blob/main/docs/flow.md#한눈에-보기";
+const FLOW_DOCS_URL = `${ENGINE_REPOSITORY_URL}/blob/main/docs/flow.md#한눈에-보기`;
 
 const TONE_BY_LABEL: Record<EngineLabel, StatusTone> = {
   [EngineLabel.CLAUDE]: StatusTone.IDLE,

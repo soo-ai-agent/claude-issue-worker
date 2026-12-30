@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ENGINE_REPOSITORY_URL } from "@/config/engine";
+import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
 import { SETTINGS_PATH, SETTINGS_SYSTEM_PATH } from "@/config/paths";
 import { evalSkillsOptions } from "@/features/eval/api/eval";
 import styles from "@/features/eval/components/eval-board.module.css";
