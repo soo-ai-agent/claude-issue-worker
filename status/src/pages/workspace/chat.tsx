@@ -84,6 +84,10 @@ export function WorkspaceChatRoute() {
     setSearchParams({ thread: id });
   }
 
+  function startThread() {
+    openThread(makeThreadId());
+  }
+
   function markSent() {
     setSentThreadId(threadId);
     openThread(threadId);
@@ -95,7 +99,7 @@ export function WorkspaceChatRoute() {
         threads={threads}
         threadId={threadId}
         onSelect={openThread}
-        onStart={() => openThread(makeThreadId())}
+        onStart={startThread}
       />
       <section className={styles.conversation} aria-label="대화">
         <RefetchFailure isRefetchError={threadsQuery.isRefetchError} />
@@ -132,6 +136,7 @@ export function WorkspaceChatRoute() {
           busyRun={busyRun}
           isWaitingForRun={isWaitingForRun}
           onSent={markSent}
+          onStartThread={startThread}
         />
       </section>
     </div>

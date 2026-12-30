@@ -111,6 +111,11 @@ read_options() {
   if [ -z "$CLAUDE_PROMPT" ]; then
     stop_with_message "작업 지시가 없어요 — --prompt"
   fi
+  # 다시 고칠 때의 지시는 사람이 아니라 리뷰나 테스트의 보고다. 거기서는 고른 것을 읽지 않는다
+  if [ "$CLAUDE_NODE" != "fix" ]; then
+    read_request_options "$CLAUDE_PROMPT"
+    CLAUDE_PROMPT="$REQUEST_TEXT"
+  fi
 }
 
 remember_task_tag_and_issue_number() {
@@ -217,6 +222,7 @@ write_prompt() {
       printf '%s\n\n' "$NODE_INSTRUCTION"
     fi
     printf '## 작업\n\n%s\n\n' "$TASK_TEXT"
+    print_request_skills_note
     if [ "$NODE" = "fix" ] && [ "$CLAUDE_CONTEXT_TYPE" = "pr" ]; then
       print_earlier_fix_requests "$CLAUDE_CONTEXT_NUMBER"
     fi

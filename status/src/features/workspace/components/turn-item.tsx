@@ -11,6 +11,7 @@ import { jobUrlOptions } from "@/lib/github/issue";
 import { fullLogOptions } from "@/lib/github/workspace";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import logStyles from "./full-log-view.module.css";
+import { describeOptions, readPromptOptions } from "@/features/prompt/utils/prompt-options";
 import styles from "./turn-item.module.css";
 import { StatusTone, type Turn, type TurnCommit, TurnState } from "@/types/shared";
 
@@ -39,6 +40,8 @@ interface TurnItemProps {
 export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemProps) {
   const badge = isStopped ? STOPPED_BADGE : STATE_BADGES[turn.state];
   const isRunning = turn.state === TurnState.RUNNING && !isStopped;
+  const sent = readPromptOptions(turn.prompt);
+  const choice = describeOptions(sent.options);
   const hasReply = turn.state !== TurnState.RUNNING && turn.reply.trim() !== "";
   // 하는 중에는 로그가 바로 보이는 주소를 물어 두고, 아직 모르면 실행 주소를 쓴다
   const jobUrlQuery = useQuery(jobUrlOptions(isRunning ? turn.run : null));
@@ -47,10 +50,11 @@ export function TurnItem({ turn, workspaceName, threadId, isStopped }: TurnItemP
     <li className={styles.turn}>
       <div className={styles.prompt}>
         <div className={styles.text}>
-          <MarkdownView text={makeTurnMarkdown(turn.prompt)} compact />
+          <MarkdownView text={makeTurnMarkdown(sent.text)} compact />
         </div>
         <time className={styles.when} dateTime={turn.at} title={getFullTimeText(turn.at)}>
           {getShortTimeText(turn.at)}
+          {choice !== "" && ` · ${choice}`}
         </time>
       </div>
       <div className={styles.reply}>

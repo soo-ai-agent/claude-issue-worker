@@ -1,12 +1,5 @@
 // 고른 코드를 어떻게 고칠지 적어 Claude 에게 보내는 칸. 이슈에 코멘트로 남긴다
-import {
-  type FormEvent,
-  type KeyboardEvent,
-  type ReactNode,
-  useEffect,
-  useId,
-  useRef,
-} from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -21,6 +14,9 @@ import {
   makeShortCode,
   REQUEST_TEXT_MAX,
 } from "@/features/dashboard/utils/code-request";
+import { PromptComposer } from "@/features/prompt/components/prompt-composer";
+import { type PromptOptions, PromptReader } from "@/features/prompt/types";
+import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
 import type { IssueDetail } from "@/types/shared";
 import { hasClaudeLabel } from "@/utils/claude-label";
 import { getRangeLabel, type LineRange } from "@/utils/line-range";
@@ -65,7 +61,6 @@ export function CodeRequestForm({
   const isSent = creation.isSuccess;
   const blockReason = findBlockReason(detail);
   const shortCode = makeShortCode(lines);
-  const fieldId = useId();
 
   const noticeRef = useRef<HTMLParagraphElement>(null);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
@@ -92,12 +87,15 @@ export function CodeRequestForm({
     }
   }, [isSent]);
 
-  function send(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    creation.mutate(
-      buildCodeRequest({ path, range, baseCommit: codeVersion, codeLines: lines, text }),
-      { onSuccess: () => onTextChange("") },
-    );
+  function send(options: PromptOptions) {
+    const request = buildCodeRequest({
+      path,
+      range,
+      baseCommit: codeVersion,
+      codeLines: lines,
+      text,
+    });
+    creation.mutate(addPromptOptions(request, options), { onSuccess: () => onTextChange("") });
   }
 
   if (isSent) {
@@ -137,7 +135,7 @@ export function CodeRequestForm({
   }
   return (
     <RequestBox onClose={onClose}>
-      <form className={styles.form} onSubmit={send}>
+      <div className={styles.form}>
         <p className={styles.picked}>
           <span>
             <code className="data">{path}</code> 의 <strong>{getRangeLabel(range)}</strong>을
@@ -161,34 +159,22 @@ export function CodeRequestForm({
             전체를 읽어요.
           </p>
         )}
-        <label htmlFor={fieldId}>어떻게 고치면 좋을까요?</label>
-        <textarea
-          ref={fieldRef}
-          id={fieldId}
-          rows={3}
-          required
+        <PromptComposer
+          reader={PromptReader.WORKER}
+          fieldRef={fieldRef}
+          label="어떻게 고치면 좋을까요?"
           maxLength={REQUEST_TEXT_MAX}
-          aria-describedby={`${fieldId}-hint`}
           value={text}
+          onChange={onTextChange}
           placeholder="예: 이 문구를 「저장했어요」로 바꿔 주세요"
-          onChange={(event) => onTextChange(event.target.value)}
+          hint="보내면 이슈에 코멘트로 남고, Claude 가 다시 시작해서 고쳐요. 저장소를 고칠 권한이 있는 사람의 요청만 읽어요."
+          canSend={!creation.isPending}
+          onSend={send}
+          submitLabel={creation.isPending ? "보내는 중…" : "요청 보내기"}
+          actions={<Button onClick={onClose}>닫기</Button>}
         />
-        <p id={`${fieldId}-hint`} className={styles.hint}>
-          보내면 이슈에 코멘트로 남고, Claude 가 다시 시작해서 고쳐요. 저장소를 고칠 권한이 있는
-          사람의 요청만 읽어요.
-        </p>
-        <div className={styles.actions}>
-          <Button onClick={onClose}>닫기</Button>
-          <Button
-            type="submit"
-            data-variant="primary"
-            disabled={creation.isPending || text.trim() === ""}
-          >
-            {creation.isPending ? "보내는 중…" : "요청 보내기"}
-          </Button>
-        </div>
         {creation.isError && <QueryErrorNotice error={creation.error} />}
-      </form>
+      </div>
     </RequestBox>
   );
 }

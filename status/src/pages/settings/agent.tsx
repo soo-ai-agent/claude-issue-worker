@@ -1,6 +1,7 @@
 // 「설정 › 에이전트」 화면. 역할마다 쓸 모델과, 일을 나눠 맡길 서브 에이전트를 정한다
 import { useQuery } from "@tanstack/react-query";
 
+import { CLAUDE_MODELS } from "@/config/claude";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -90,9 +91,10 @@ function makeModelField(
     kind: FieldKind.SELECT,
     options: [
       ["", emptyText],
-      ["opus", "Opus — 가장 꼼꼼해요 (느리고 비싸요)"],
-      ["sonnet", "Sonnet — 품질과 속도가 고르게 좋아요"],
-      ["haiku", "Haiku — 빠르고 싸요 (쉬운 일에 맞아요)"],
+      ...CLAUDE_MODELS.map((model): [string, string] => [
+        model.value,
+        `${model.name} — ${model.help}`,
+      ]),
     ],
     help,
   };

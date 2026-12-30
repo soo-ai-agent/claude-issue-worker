@@ -153,6 +153,10 @@ Secret 은 대시보드가 저장하지 않으므로 GitHub 에서 넣는다. �
 | `CLAUDE_WORK_MODEL`, `CLAUDE_TEST_MODEL`, `CLAUDE_REVIEW_MODEL`, `CLAUDE_WORKSPACE_MODEL` | 역할마다 다른 모델 | `CLAUDE_MODEL` |
 | `CLAUDE_SUBAGENTS`    | `"on"` 이면 일꾼, 테스터, 「대화로 작업」이 서브 에이전트(`.claude/agents/`)를 부른다 | 부르지 않는다 |
 
+- 대시보드의 프롬프트 칸에서 고른 모델, 노력, 스킬은 그 요청에서 위 설정을 이긴다. 글의 끝 줄
+  `<!-- claude-options model=opus effort=high skills=이름 -->` 로 오고, `default` 는 설정을 따른다는 뜻이다.
+  이슈에서는 쓰기 권한자가 가장 나중에 고른 모델과 노력을 따르고, 스킬은 이번에 함께 넘기는 글이 부른 것을 모두 읽는다. 테스트나 리뷰 뒤에 다시 고칠 때와
+  테스터, 리뷰어는 설정을 따른다.
 - 작업 저장소 맨 위에 `.mcp.json` 이 있으면 Claude 에 `--mcp-config .mcp.json` 으로 넘기고, 그 서버의 도구를
   일꾼, 테스터, 「대화로 작업」이 묻지 않고 쓰게 한다. `.mcp.json` 은 커밋되므로 비밀 값은 `${이름}` 으로 적는다.
 - `${이름}` 의 값은 작업 저장소의 Actions Secret `CLAUDE_MCP_ENV` 에 한 줄에 `이름=값` 하나씩 적는다.

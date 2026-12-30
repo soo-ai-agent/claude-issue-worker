@@ -1,5 +1,6 @@
 import { type IssueCard, Stage } from "@/features/dashboard/types";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
+import { readPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { makeStageSentence } from "@/features/dashboard/utils/stage";
 import type { Turn } from "@/types/shared";
 
@@ -99,8 +100,9 @@ export function addIssueList(message: string, issueList: string): string {
   return `${message}${ISSUE_LIST_START}\n${issueList}\n</repo-issues>`;
 }
 
-// 보낸 글에서 사람이 한 말만 남긴다. 뒤에 붙인 이슈 목록과 초안 가운데 먼저 나오는 곳에서 자른다
+// 보낸 글에서 사람이 한 말만 남긴다. 뒤에 붙인 고른 모델을 떼고, 이슈 목록과 초안 가운데 먼저 나오는 곳에서 자른다
 export function removeAttachments(prompt: string): string {
-  const beforeDraft = prompt.split(CURRENT_DRAFT_START)[0];
+  const { text } = readPromptOptions(prompt);
+  const beforeDraft = text.split(CURRENT_DRAFT_START)[0];
   return beforeDraft.split(ISSUE_LIST_START)[0];
 }

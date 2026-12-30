@@ -121,6 +121,30 @@ class CommentTest(unittest.TestCase):
         self.assertLess(prompt.index("요청7번"), prompt.index("에이전트 글 0"))
         self.assertNotIn("착수 전의 옛 글", prompt)
 
+    def test_last_options_picked_by_writer_are_the_last_line(self):
+        # 긴 코멘트는 앞부분만 싣지만, 맨 끝에 붙은 「고른 모델」은 잃지 않는다. 남이 붙인 것은 따르지 않는다
+        long_text = "가" * (conversation.MAX_COMMENT_LENGTH + 10)
+        raw = raw_issue(comments=[comment("maintainer", "먼저\n\n<!-- claude-options model=haiku -->"),
+                                  comment("maintainer", f"{long_text}\n\n<!-- claude-options model=opus effort=high -->"),
+                                  comment("outsider", "<!-- claude-options model=other -->"),
+                                  comment("github-actions", "보고\n<!-- claude-options model=agent -->")])
+        prompt = conversation.issue_prompt(issues.read_issue(raw, can_write))
+        self.assertEqual("<!-- claude-options model=opus effort=high -->", prompt.splitlines()[-1])
+        self.assertEqual(1, prompt.count("claude-options"))
+
+    def test_skills_called_in_every_new_comment_are_kept(self):
+        raw = raw_issue(comments=[comment("maintainer", "옛 요청\n\n<!-- claude-options model=opus skills=old -->"),
+                                  comment("github-actions", conversation.START_MARK),
+                                  comment("maintainer", "/review 봐 줘\n\n<!-- claude-options model=haiku skills=review -->"),
+                                  comment("maintainer", "버튼도\n\n<!-- claude-options model=sonnet effort=low -->")])
+        prompt = conversation.issue_prompt(issues.read_issue(raw, can_write))
+        self.assertEqual("<!-- claude-options model=sonnet effort=low skills=review -->", prompt.splitlines()[-1])
+
+    def test_options_written_as_an_example_are_left_alone(self):
+        example = "```\n<!-- claude-options model=haiku -->\n```\n이렇게 적어요"
+        prompt = conversation.issue_prompt(issues.read_issue(raw_issue(comments=[comment("maintainer", example)]), can_write))
+        self.assertTrue(prompt.endswith(example))
+
     def test_human_comments_after_start_are_limited(self):
         count = conversation.MAX_NEW_HUMAN_COMMENTS_IN_PROMPT + 2
         raw = raw_issue(comments=[comment("github-actions", conversation.START_MARK)]

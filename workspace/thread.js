@@ -13,6 +13,8 @@ const HISTORY_TURNS = 10;
 const TITLE_MAX_LENGTH = 60;
 const TOOL_RESULT_MAX_LENGTH = 20000;
 const REPLY_MAX_LENGTH = 4000;
+// 사람이 그 차례에 고른 모델과 노력(shared/request-options.sh). 앞선 대화로 다시 줄 때는 뺀다
+const OPTIONS_AT_END = /\s*<!-- claude-options .* -->$/;
 
 function readResponse(path) {
   try {
@@ -45,7 +47,8 @@ function printHistory(thread) {
   process.stdout.write("## 앞선 대화\n\n");
   for (const turn of lastTurns) {
     const reply = turn.reply.slice(0, REPLY_MAX_LENGTH);
-    process.stdout.write(`사람: ${turn.prompt}\n\n너: ${reply}\n\n`);
+    const prompt = turn.prompt.replace(OPTIONS_AT_END, "");
+    process.stdout.write(`사람: ${prompt}\n\n너: ${reply}\n\n`);
   }
 }
 

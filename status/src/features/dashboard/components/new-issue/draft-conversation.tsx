@@ -1,5 +1,5 @@
 // 왼쪽 칸. 주고받은 말을 위에, 보낼 말을 적는 칸을 아래에 둔다
-import { type FormEvent, type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,8 @@ import styles from "@/features/dashboard/components/new-issue/issue-draft.module
 import { PastDrafts } from "@/features/dashboard/components/new-issue/past-drafts";
 import type { DraftTurnRow } from "@/features/dashboard/types";
 import { RECOMMEND_REQUEST } from "@/features/dashboard/utils/issue-draft";
+import { PromptComposer } from "@/features/prompt/components/prompt-composer";
+import { type PromptOptions, PromptReader } from "@/features/prompt/types";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { ApiError } from "@/lib/api-error";
 import { isNotFound } from "@/lib/error-message";
@@ -28,7 +30,7 @@ interface DraftConversationProps {
   onChangeMessage: (message: string) => void;
   onAskRecommend: () => void;
   canSend: boolean;
-  onSend: () => void;
+  onSend: (options: PromptOptions) => void;
   sendError: Error | null;
   threadError: Error | null;
   onOpenThread: (threadId: string) => void;
@@ -68,23 +70,10 @@ export function DraftConversation(props: DraftConversationProps) {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }
 
-  function send() {
-    if (props.canSend) {
-      // 위를 보고 있었어도 방금 보낸 말로 내려간다
-      isAtBottomRef.current = true;
-      props.onSend();
-    }
-  }
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    send();
-  }
-
-  function submitByKey(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-      event.currentTarget.form?.requestSubmit();
-    }
+  function send(options: PromptOptions) {
+    // 위를 보고 있었어도 방금 보낸 말로 내려간다
+    isAtBottomRef.current = true;
+    props.onSend(options);
   }
 
   // 요청 글을 입력 칸에 넣기만 하고 보내지 않는다
@@ -129,38 +118,36 @@ export function DraftConversation(props: DraftConversationProps) {
           최신 메시지로 ↓
         </Button>
       )}
-      <form className={styles.composer} onSubmit={submit}>
+      <div className={styles.composer}>
         {props.sendError !== null && <SendError error={props.sendError} />}
         {props.threadError !== null && <QueryErrorNotice error={props.threadError} />}
-        <textarea
-          ref={textareaRef}
+        <PromptComposer
+          reader={PromptReader.CHAT}
+          fieldRef={textareaRef}
           rows={2}
           // 추천 주소로 열면 Ctrl+Enter 로 바로 보낼 수 있게 한다. 열 때 한 번만 본다
           autoFocus={hasRecommendRequest}
-          aria-label="Claude 에게 보낼 말"
+          label="Claude 에게 보낼 말"
+          isLabelHidden
           value={props.message}
+          onChange={props.onChangeMessage}
           placeholder={
             turnRows.length === 0
               ? "하고 싶은 일을 적어 주세요"
               : "질문에 답하거나, 초안에서 고칠 점을 적어 주세요"
           }
-          onChange={(event) => props.onChangeMessage(event.target.value)}
-          onKeyDown={submitByKey}
+          hint={props.isBusy ? "Claude 가 답하는 중이에요. 한 번에 몇 분 걸려요." : undefined}
+          canSend={props.canSend}
+          onSend={send}
+          // 아직 한 마디도 없으면 이미 새 대화라 글만 비운다
+          onClear={isEmpty ? doNothing : props.onStartThread}
         />
-        <div className={styles.composerFoot}>
-          <span className={styles.hint}>
-            {props.isBusy
-              ? "Claude 가 답하는 중이에요. 한 번에 몇 분 걸려요."
-              : "Ctrl+Enter 로 보내기"}
-          </span>
-          <Button type="submit" data-variant="primary" disabled={!props.canSend}>
-            보내기
-          </Button>
-        </div>
-      </form>
+      </div>
     </section>
   );
 }
+
+function doNothing() {}
 
 function SendError({ error }: { error: Error }) {
   // 대화를 돌리는 파일이 없는 저장소에 보내면 GitHub 은 404 로 답한다

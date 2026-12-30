@@ -63,6 +63,8 @@ read_workspace_settings() {
   read_settings
 
   AGENT_MODEL="${CLAUDE_WORKSPACE_MODEL:-$CLAUDE_MODEL}"
+  # CLAUDE_PROMPT 는 그대로 둔다. 대화 기록에 남아 대시보드가 차례마다 무엇을 골랐는지 보여 준다
+  read_request_options "$CLAUDE_PROMPT"
   BASE_BRANCH="${CLAUDE_BASE_BRANCH:-$CLAUDE_DEFAULT_BRANCH}"
   COMMIT_RULE="$CLAUDE_COMMIT_RULE"
   if [ -z "$COMMIT_RULE" ]; then
@@ -168,7 +170,8 @@ write_prompt() {
     if [ -n "$CLAUDE_FOLDER" ]; then
       printf '## 작업 폴더\n\n이번 작업 범위는 `%s` 폴더다. 그 밖의 파일은 꼭 필요할 때만 고친다.\n\n' "$CLAUDE_FOLDER"
     fi
-    printf '## 이번 요청\n\n%s\n\n' "$CLAUDE_PROMPT"
+    printf '## 이번 요청\n\n%s\n\n' "$REQUEST_TEXT"
+    print_request_skills_note
     fill_prompt "$WORKSPACE_DIR/commit-and-answer-prompt.md" "COMMIT_RULE=$COMMIT_RULE"
   } > /tmp/prompt.txt
 }
@@ -178,7 +181,8 @@ write_draft_prompt() {
     cat "$WORKSPACE_DIR/issue-draft-prompt.md"
     echo
     print_earlier_turns
-    printf '## 이번 말\n\n%s\n' "$CLAUDE_PROMPT"
+    printf '## 이번 말\n\n%s\n\n' "$REQUEST_TEXT"
+    print_request_skills_note
   } > /tmp/prompt.txt
 }
 

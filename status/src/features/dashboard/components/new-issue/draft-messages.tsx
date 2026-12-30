@@ -11,6 +11,7 @@ import {
   removeAttachments,
   removeDraftFromReply,
 } from "@/features/dashboard/utils/issue-draft";
+import { describeOptions, readPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { jobUrlOptions } from "@/lib/github/issue";
 import type { WorkflowRun } from "@/types/github";
 import { type Turn, TurnState } from "@/types/shared";
@@ -31,7 +32,7 @@ export function DraftMessages({ turnRows, waitingPrompt, isQueued, lostRuns }: D
       ))}
       {waitingPrompt !== null && (
         <>
-          <UserMessage text={waitingPrompt} at={null} />
+          <UserMessage text={waitingPrompt} at={null} choice="" />
           <ClaudeMessage at={null}>
             <Typing text="Claude 를 깨우는 중이에요. 30초쯤 걸려요." />
           </ClaudeMessage>
@@ -56,7 +57,11 @@ export function DraftMessages({ turnRows, waitingPrompt, isQueued, lostRuns }: D
 function TurnMessages({ turn, isStopped }: { turn: Turn; isStopped: boolean }) {
   return (
     <>
-      <UserMessage text={removeAttachments(turn.prompt)} at={turn.at} />
+      <UserMessage
+        text={removeAttachments(turn.prompt)}
+        at={turn.at}
+        choice={describeOptions(readPromptOptions(turn.prompt).options)}
+      />
       {isStopped ? (
         <ClaudeMessage at={null} tone="danger">
           실행이 중간에 멈췄어요. 다시 보내 주세요.
@@ -101,11 +106,19 @@ function ClaudeAnswer({ turn }: { turn: Turn }) {
   );
 }
 
-function UserMessage({ text, at }: { text: string; at: string | null }) {
+interface UserMessageProps {
+  text: string;
+  at: string | null;
+  // 그 말에 고른 모델과 노력, 스킬. 고르지 않았으면 빈 글
+  choice: string;
+}
+
+function UserMessage({ text, at, choice }: UserMessageProps) {
   return (
     <li className={styles.message} data-from="user">
       <span className={styles.meta}>
         나<MessageTime at={at} />
+        {choice !== "" && ` · ${choice}`}
       </span>
       <div className={styles.bubble}>{text}</div>
     </li>
