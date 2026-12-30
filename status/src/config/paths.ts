@@ -23,6 +23,8 @@ export const TIMELINE_PATH = "/timeline";
 export const AUTOMATION_PATH = "/automation";
 export const HOW_PATH = "/how";
 export const SETTINGS_SYSTEM_PATH = "/settings/system";
+// 「설정 › 이슈 자동화」 화면. 그 안의 탭은 ?part= 로 고른다. 예: /settings/automation?part=merge
+export const SETTINGS_AUTOMATION_PATH = "/settings/automation";
 
 export function getFilesPath(
   branch: string | null,

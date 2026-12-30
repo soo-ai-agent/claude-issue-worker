@@ -5,6 +5,7 @@ import { SubMenu } from "@/components/layouts/sub-menu";
 import {
   AUTOMATION_PATH,
   getFilesPath,
+  SETTINGS_AUTOMATION_PATH,
   SETTINGS_PATH,
   SKILLS_REPO_PATH,
   TESTS_PATH,
@@ -16,7 +17,7 @@ const TABS = [
   { to: `${SETTINGS_PATH}/system`, label: "시스템" },
   { to: `${SETTINGS_PATH}/agent`, label: "에이전트" },
   { to: `${SETTINGS_PATH}/project`, label: "대상 프로젝트" },
-  { to: `${SETTINGS_PATH}/automation`, label: "이슈 자동화" },
+  { to: SETTINGS_AUTOMATION_PATH, label: "이슈 자동화" },
   { to: `${SETTINGS_PATH}/skills`, label: "스킬" },
   { to: `${SETTINGS_PATH}/mcp`, label: "MCP 서버" },
 ];
