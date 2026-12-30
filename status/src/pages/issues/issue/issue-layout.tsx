@@ -6,6 +6,7 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
 import { DueDate } from "@/components/ui/due-date";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
 import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -16,6 +17,7 @@ import { Stage, type StageState } from "@/features/dashboard/types";
 import { findGuideWithReason } from "@/features/dashboard/utils/person";
 import { getDetailStage, makeStageSentence, STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
+import { isNotFound } from "@/lib/error-message";
 import { issueDetailOptions } from "@/lib/github/issue";
 import { IssueTabs } from "@/pages/issues/issue/issue-tabs";
 import type { PullRequest } from "@/types/github";
@@ -29,6 +31,24 @@ export function IssueLayout() {
   const detailQuery = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending) {
     return <QueryLoading />;
+  }
+  // 없는 번호는 토큰을 다시 넣어도 달라지지 않는다. 목록으로 돌아가는 길을 준다
+  if (detailQuery.isLoadingError && isNotFound(detailQuery.error)) {
+    return (
+      <EmptyState
+        title="이 이슈를 찾지 못했어요."
+        description={
+          <>
+            이슈 <span className="data">#{issueNumber}</span> 가 이 저장소에 없어요.
+          </>
+        }
+        action={
+          <Link className="button" to={ISSUES_PATH}>
+            이슈 목록으로
+          </Link>
+        }
+      />
+    );
   }
   if (detailQuery.isLoadingError) {
     return <QueryErrorNotice error={detailQuery.error} />;
