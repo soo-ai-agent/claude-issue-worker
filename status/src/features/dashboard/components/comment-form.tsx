@@ -87,8 +87,7 @@ export function CommentForm({ issue, answerTemplate }: CommentFormProps) {
       </Button>
       {creation.isSuccess && (
         <p className={styles.sent} role="status">
-          코멘트를 남겼어요. Claude 가 읽고 이어서 일해요. 다른 이슈를 작업 중이면 그 일이 끝난 뒤에
-          시작해요.
+          코멘트를 남겼어요. Claude 가 곧 읽어요. 다른 이슈를 작업 중이면 그 일이 끝난 뒤에 읽어요.
         </p>
       )}
       {creation.isError && <QueryErrorNotice error={creation.error} />}
