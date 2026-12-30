@@ -77,8 +77,6 @@ export const FLOW_STAGES: Stage[] = [
   Stage.CLOSED,
 ];
 
-export const ACTIVE_STAGES: Stage[] = [Stage.WORK, Stage.TEST, Stage.REVIEW];
-
 // ── 이슈가 지금 어느 단계인가 ───────────────────────
 
 // 닫혔는지, 도는 실행이 있는지, 사용량 한도로 쉬는지 차례로 보고, 모두 아니면 라벨로 정한다.
