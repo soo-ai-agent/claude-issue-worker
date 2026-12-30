@@ -12,6 +12,7 @@ import { getIssuePath } from "@/config/paths";
 import { checksOptions } from "@/features/dashboard/api/pull-request";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
+import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
 import { UncheckedNotice } from "@/features/editor/components/unchecked-notice";
 import { ImpactSection } from "@/features/impact/components/impact-section";
@@ -19,6 +20,7 @@ import { issueDetailOptions } from "@/lib/github/issue";
 import { MergeButton } from "@/pages/issues/issue/merge-button";
 import type { PullRequest } from "@/types/github";
 import { type IssueDetail, StatusTone } from "@/types/shared";
+import { hasPersonReply } from "@/utils/comment-kind";
 import { getRunStatus } from "@/utils/run-status";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
@@ -134,6 +136,18 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
   const { badge } = TEXT_BY_PHASE[phase];
   const mergedAt = pullRequest.merged_at;
   const unreviewedSha = findUnreviewedSha(pullRequest, detail.pullRequestComments);
+  const closing = useChangeIssue().close;
+  // 착수 뒤에 사람이 남긴 코멘트가 있으면 Claude 가 이어서 일할 이슈라 병합해도 닫지 않는다
+  const closesIssue = detail.issue.state === "open" && !hasPersonReply(detail.comments);
+
+  // 기본 브랜치가 아닌 곳에 병합하면 GitHub 이 이슈를 닫아 주지 않는다.
+  // 열어 두면 정리가 닫을 때까지 끝난 이슈가 사람이 할 일로 다시 뜬다.
+  function closeMergedIssue() {
+    if (closesIssue) {
+      closing.mutate(detail.issue.number);
+    }
+  }
+
   return (
     <Section card={false} divided title="연결된 PR">
       <div className={styles.head}>
@@ -156,10 +170,21 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
         {phase === "open" && (
           <div className={styles.action}>
             <Link to={getIssuePath(detail.issue.number, "commits")}>바뀐 코드 보기</Link>
-            <MergeButton pullRequest={pullRequest} isUnreviewed={unreviewedSha !== null} />
+            <MergeButton
+              pullRequest={pullRequest}
+              isUnreviewed={unreviewedSha !== null}
+              closesIssue={closesIssue}
+              onMerged={closeMergedIssue}
+            />
           </div>
         )}
       </div>
+      {closing.isError && (
+        <>
+          <p role="alert">병합은 됐지만 이슈를 닫지 못했어요. 이슈 목록에서 직접 닫을 수 있어요.</p>
+          <QueryErrorNotice error={closing.error} />
+        </>
+      )}
       {unreviewedSha !== null && (
         <div className={styles.unchecked}>
           <UncheckedNotice detail={detail} sha={unreviewedSha} isMine={false} />
