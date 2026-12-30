@@ -1,10 +1,11 @@
 // 「토큰」 화면. 대시보드가 GitHub 저장소를 읽고 쓸 때 쓰는 토큰을 넣고, 바꾸고, 지운다
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ClipboardEvent, type FormEvent, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
+import { QueryLoading } from "@/components/query/query-loading";
 import noticeStyles from "@/components/query/query-notice.module.css";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -23,6 +24,8 @@ import { StatusTone } from "@/types/shared";
 export function TokenRoute() {
   const queryClient = useQueryClient();
   const [hasToken, setHasToken] = useState(() => loadToken() !== "");
+  // 이 화면에서 방금 새 토큰을 저장했나
+  const [isJustSaved, setIsJustSaved] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   function remove() {
@@ -31,7 +34,13 @@ export function TokenRoute() {
     // 비공개 저장소의 코드가 함께 쓰는 컴퓨터에 남지 않게, 고치다 만 코드도 지운다
     clearStoredDrafts();
     setHasToken(false);
+    setIsJustSaved(false);
     setIsConfirmOpen(false);
+  }
+
+  function showSavedToken() {
+    setHasToken(true);
+    setIsJustSaved(true);
   }
 
   return (
@@ -54,7 +63,8 @@ export function TokenRoute() {
           <StatusBadge tone={StatusTone.WAITING} label="토큰 없음" />
         )}
       </div>
-      <TokenForm hasToken={hasToken} />
+      <TokenForm hasToken={hasToken} onSaved={showSavedToken} />
+      {isJustSaved && <SavedTokenCheck />}
       {isConfirmOpen && (
         <ConfirmDialog
           title="토큰을 지울까요?"
@@ -100,18 +110,46 @@ function PermissionBadge() {
   return <StatusBadge tone={StatusTone.OK} label="Secrets 읽기 권한 있음" />;
 }
 
-function TokenForm({ hasToken }: { hasToken: boolean }) {
+// 방금 저장한 토큰으로 Secrets 를 읽을 수 있으면 홈으로 보내고, 읽지 못하면 이 화면에 머물러 알린다.
+// 저장할 때는 저장소가 읽히는지만 봐서, 저장소를 고르지 않아 읽기만 되는 토큰도 저장되기 때문이다
+function SavedTokenCheck() {
+  const installQuery = useQuery(installCheckOptions());
+
+  if (installQuery.isPending) {
+    return <QueryLoading label="토큰을 저장했어요. 권한을 확인하는 중이에요…" />;
+  }
+  if (installQuery.isSuccess && installQuery.data.hasSecret !== null) {
+    return <Navigate to={HOME_PATH} />;
+  }
+  const problem = installQuery.isError
+    ? "권한을 확인하지 못했어요."
+    : "Secrets 읽기 권한이 없어요.";
+  return (
+    <p className={noticeStyles.warning} role="status">
+      토큰은 저장했지만 {problem} 위 2번에서 이 저장소를 골랐는지 확인해 주세요. 고르지 않은
+      토큰으로는 이슈를 맡기지 못해요. <Link to={HOME_PATH}>그래도 홈으로 가기</Link>
+    </p>
+  );
+}
+
+interface TokenFormProps {
+  hasToken: boolean;
+  onSaved: () => void;
+}
+
+function TokenForm({ hasToken, onSaved }: TokenFormProps) {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const [token, setToken] = useState("");
   const isWrongShape = token.trim() !== "" && !hasGithubTokenShape(token);
 
   const save = useMutation({
     mutationFn: saveTokenIfValid,
     onSuccess: () => {
-      // 옛 토큰으로 읽어 둔 것을 비우고 처음 화면에서 새로 읽는다
-      queryClient.clear();
-      void navigate(HOME_PATH);
+      // 옛 토큰으로 읽어 둔 것을 비우고, 이 화면에 보이는 것은 새 토큰으로 다시 읽는다
+      void queryClient.resetQueries();
+      // 권한이 모자라면 이 화면에 머무르므로, 저장한 토큰을 입력 칸에 남겨 두지 않는다
+      setToken("");
+      onSaved();
     },
   });
 
