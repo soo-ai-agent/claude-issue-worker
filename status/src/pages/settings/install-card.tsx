@@ -1,4 +1,4 @@
-// 「설치 점검」 카드. 엔진이 돌려면 작업 저장소에 있어야 하는 것을 하나씩 확인한다
+// 「설치 점검」 카드. 엔진이 돌려면 작업 저장소에 있어야 하는 것을 하나씩 확인하고, 빠진 것을 채우는 길을 알려 준다
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { Link } from "react-router-dom";
@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { TOKEN_PATH } from "@/config/paths";
+import { ENGINE_REPOSITORY_URL, REPOSITORY } from "@/config/dashboard";
+import { EngineWorkflow } from "@/config/engine";
+import { NEW_ISSUE_PATH, TOKEN_PATH } from "@/config/paths";
 import { useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
 import styles from "@/features/settings/components/settings.module.css";
 import {
@@ -20,6 +22,8 @@ import {
 } from "@/features/settings/utils/install-workflows";
 import { installCheckOptions } from "@/lib/github/setup";
 import { StatusTone } from "@/types/shared";
+
+const REPOSITORY_URL = `https://github.com/${REPOSITORY}`;
 
 export function InstallCard() {
   const installQuery = useQuery(installCheckOptions());
@@ -43,6 +47,8 @@ export function InstallCard() {
   const { workflows, hasSettings, hasLabel, hasSecret } = installQuery.data;
   const workflowChecks = makeWorkflowChecks(workflows);
   const unreadyCount = countUnready(workflowChecks);
+  const dispatchState = findState(workflowChecks, EngineWorkflow.DISPATCH);
+  const runLabel = getRunLabel(dispatchState);
 
   return (
     <Section
@@ -63,7 +69,13 @@ export function InstallCard() {
         />
         <CheckRow
           name="claude 라벨"
-          detail="이 라벨이 붙은 이슈만 엔진이 집어요."
+          detail={
+            <>
+              이 라벨이 붙은 이슈만 엔진이 집어요. <Link to={NEW_ISSUE_PATH}>새 이슈</Link>로 맡기면
+              함께 생겨요. GitHub 에서 직접 이슈를 만들 거면 먼저 만들어 주세요.{" "}
+              <NewTabLink href={`${REPOSITORY_URL}/labels`}>GitHub 에서 라벨 만들기</NewTabLink>
+            </>
+          }
           tone={hasLabel ? StatusTone.OK : StatusTone.WAITING}
           label={hasLabel ? "있음" : "없음"}
         />
@@ -72,28 +84,33 @@ export function InstallCard() {
       <div className={styles.row}>
         <Button onClick={() => void installQuery.refetch()}>다시 점검</Button>
         <Button
-          data-variant={unreadyCount > 0 ? "primary" : undefined}
-          disabled={restart.isPending}
+          data-variant={dispatchState === WorkflowState.OFF ? "primary" : undefined}
+          // 자동화를 돌리는 파일이 없으면 눌러도 실패만 한다
+          disabled={restart.isPending || dispatchState === WorkflowState.MISSING}
           onClick={() => setIsConfirmOpen(true)}
         >
-          {restart.isPending ? "띄우는 중…" : "엔진 재시작"}
+          {restart.isPending ? "돌리는 중…" : runLabel}
         </Button>
+        {dispatchState === WorkflowState.MISSING && (
+          <span className={styles.description}>
+            자동화를 돌리는 파일이 아직 없어요. 위의 「넣을 파일 보기」로 넣은 뒤에 눌러 주세요.
+          </span>
+        )}
         <span role="status" className={styles.done}>
-          {restart.isSuccess && "착수를 켜고 한 번 띄웠어요."}
+          {restart.isSuccess && "자동화를 한 번 돌렸어요."}
         </span>
       </div>
       {restart.isError && <QueryErrorNotice error={restart.error} />}
       {isConfirmOpen && (
         <ConfirmDialog
-          title="착수 워크플로를 켜고 한 번 띄울까요?"
-          confirmLabel="재시작"
+          title="자동화를 지금 한 번 돌릴까요?"
+          confirmLabel={runLabel}
           isPending={restart.isPending}
           onConfirm={confirmRestart}
           onClose={closeConfirm}
         >
           <p>
-            착수 워크플로가 꺼져 있으면 켜고, 바로 한 번 실행해요. 멈춘 실행과 기다리는 이슈를 다시
-            살펴요.
+            자동화가 꺼져 있으면 켜고, 바로 한 번 돌려요. 멈춘 실행과 기다리는 이슈를 다시 살펴요.
           </p>
         </ConfirmDialog>
       )}
@@ -136,11 +153,36 @@ function WorkflowRow({ check }: { check: WorkflowCheck }) {
     <CheckRow
       name={role}
       path={`.github/workflows/${file}`}
-      detail={detail}
+      detail={
+        <>
+          {detail} <WorkflowFix check={check} />
+        </>
+      }
       isOptional={!isRequired}
       tone={getWorkflowTone(check)}
       label={WORKFLOW_LABELS[check.state]}
     />
+  );
+}
+
+// 없거나 꺼진 워크플로를 고치는 길
+function WorkflowFix({ check }: { check: WorkflowCheck }) {
+  const { file } = check.workflow;
+  if (check.state === WorkflowState.MISSING) {
+    return (
+      <>
+        이 경로에 파일을 넣으면 돼요.{" "}
+        <NewTabLink href={`${ENGINE_REPOSITORY_URL}/blob/main/template/.github/workflows/${file}`}>
+          넣을 파일 보기
+        </NewTabLink>
+      </>
+    );
+  }
+  if (file === EngineWorkflow.DISPATCH) {
+    return "아래 「자동화 켜기」로 켤 수 있어요.";
+  }
+  return (
+    <NewTabLink href={`${REPOSITORY_URL}/actions/workflows/${file}`}>GitHub 에서 켜기</NewTabLink>
   );
 }
 
@@ -178,7 +220,15 @@ function SecretRow({ hasSecret }: { hasSecret: boolean | null }) {
     <CheckRow
       name={name}
       path={path}
-      detail="저장소 Secret 에 없어요. 조직 Secret 으로 넣었다면 괜찮아요."
+      detail={
+        <>
+          저장소 Secret 에 없어요. 로컬에서 <code>claude setup-token</code> 으로 만든 값을 이
+          이름으로 넣어 주세요. 조직 Secret 으로 넣었다면 괜찮아요.{" "}
+          <NewTabLink href={`${REPOSITORY_URL}/settings/secrets/actions`}>
+            GitHub 에서 넣기
+          </NewTabLink>
+        </>
+      }
       tone={hasSecret ? StatusTone.OK : StatusTone.WAITING}
       label={hasSecret ? "있음" : "저장소에 없음"}
     />
@@ -208,4 +258,23 @@ function CheckRow({ name, path, detail, isOptional = false, tone, label }: Check
       <StatusBadge tone={tone} label={label} />
     </li>
   );
+}
+
+function NewTabLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+      <span className="sr-only"> (새 탭)</span>
+    </a>
+  );
+}
+
+function findState(checks: WorkflowCheck[], file: EngineWorkflow): WorkflowState {
+  const found = checks.find((check) => check.workflow.file === file);
+  return found === undefined ? WorkflowState.MISSING : found.state;
+}
+
+// 자동화가 꺼져 있을 때는 「자동화」 화면의 버튼과 같은 말을 쓴다
+function getRunLabel(dispatchState: WorkflowState): string {
+  return dispatchState === WorkflowState.OFF ? "자동화 켜기" : "지금 한 번 돌리기";
 }
