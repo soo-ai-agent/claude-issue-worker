@@ -151,6 +151,11 @@
   margin-top: var(--space-3);
 }
 
+/* 접어 둔 앞선 보고. 펴면 요약 줄과 카드를 목록과 같은 간격으로 띄운다 */
+.earlier > * + * {
+  margin-top: var(--space-2);
+}
+
 .runningLine {
   display: flex;
   flex-wrap: wrap;

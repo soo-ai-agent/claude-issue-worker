@@ -9,8 +9,7 @@ import { CommentList } from "@/features/dashboard/components/comment-list";
 import styles from "@/features/dashboard/components/issue/issue-test.module.css";
 import { getIssueTestRuns, getPullRequestNumbers } from "@/features/dashboard/utils/stage";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
-import type { FailedTest } from "@/features/tests/types";
-import { readFailedTests } from "@/features/tests/utils/test-report";
+import { FailedTests } from "@/features/tests/components/failed-tests";
 import { issueDetailOptions } from "@/lib/github/issue";
 import { isTestComment } from "@/utils/comment-kind";
 
@@ -31,8 +30,8 @@ export function IssueTestRoute() {
   // 마지막 결과 하나. 아직 결과가 없으면 빈 목록이다
   const latestComments = newestFirst.slice(0, 1);
   const earlierComments = newestFirst.slice(1);
-  const failedTests = latestComments.flatMap((comment) => readFailedTests(comment.body));
-  // 「E2E 테스트」는 최근 테스트 실행에 든 PR 만 보여 준다. 실행이 없는 PR 로 보내면 다른 PR 이 열린다
+  // 「E2E 테스트」는 최근 테스트 실행에 든 PR 만 보여 준다.
+  // 실행이 없는 PR 로 보내면 「PR #N 의 캡처가 아직 없어요」라는 빈 화면만 나온다
   const prNumber = detail.pullRequest?.number;
   const canOpenTests = prNumber !== undefined && testRuns.length > 0;
   return (
@@ -45,7 +44,9 @@ export function IssueTestRoute() {
         description="테스터가 완료 기준마다 확인한 결과예요."
       >
         <div className={styles.results}>
-          <FailedTests tests={failedTests} />
+          {latestComments.map((comment) => (
+            <FailedTests key={comment.html_url} report={comment.body} />
+          ))}
           <CommentList
             comments={latestComments}
             emptyTitle={isClosed ? "테스트 기록 없이 닫힌 이슈예요." : "아직 테스트 결과가 없어요."}
@@ -87,24 +88,5 @@ export function IssueTestRoute() {
         </p>
       )}
     </>
-  );
-}
-
-// 가장 최근 결과에서 통과하지 못한 테스트의 이름과, 기대한 것과 실제로 나온 것
-function FailedTests({ tests }: { tests: FailedTest[] }) {
-  if (tests.length === 0) {
-    return null;
-  }
-  return (
-    <Section title={`실패한 테스트 ${tests.length}개`} headingLevel={4}>
-      <ul className={styles.failedTests}>
-        {tests.map((test, index) => (
-          <li key={index}>
-            <strong>{test.name}</strong>
-            {test.why !== "" && <p>{test.why}</p>}
-          </li>
-        ))}
-      </ul>
-    </Section>
   );
 }

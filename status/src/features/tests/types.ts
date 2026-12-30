@@ -21,4 +21,6 @@ export interface TestRow {
   pr: number | null;
   verdict: TestVerdict;
   failedTests: FailedTest[];
+  // 통과하지 못한 완료 기준. 테스트 이름을 적지 않은 옛 보고에서 이름 대신 보여 준다
+  unmetCriteria: FailedTest[];
 }

@@ -1,5 +1,9 @@
-import { type TestRow, TestVerdict } from "@/features/tests/types";
-import { readFailedTests, type TestStep } from "@/features/tests/utils/test-report";
+import { type FailedTest, type TestRow, TestVerdict } from "@/features/tests/types";
+import {
+  readFailedTests,
+  readUnmetCriteria,
+  type TestStep,
+} from "@/features/tests/utils/test-report";
 import type { Comment, WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
@@ -17,18 +21,28 @@ export const VERDICT_HINT: Record<TestVerdict, string> = {
   [TestVerdict.NONE]: "테스터가 결과를 남기지 않았어요",
 };
 
-// 실행 하나의 판정 옆에 붙이는 한 줄. 실패한 테스트의 이름을 알면 그것을 적는다
+// 실행 하나의 판정 옆에 붙이는 한 줄. 실패한 테스트의 이름을 알면 그것을, 모르면 통과하지 못한 완료 기준을 적는다
 export function makeVerdictNote(row: TestRow): string {
-  const { verdict, failedTests } = row;
-  if (verdict !== TestVerdict.FAILED || failedTests.length === 0) {
+  const { verdict, failedTests, unmetCriteria } = row;
+  if (verdict !== TestVerdict.FAILED) {
     return VERDICT_HINT[verdict];
   }
-  const firstName = failedTests[0].name;
-  const otherCount = failedTests.length - 1;
-  if (otherCount === 0) {
-    return `실패한 테스트: ${firstName}`;
+  if (failedTests.length > 0) {
+    return makeNamesNote("실패한 테스트", failedTests);
   }
-  return `실패한 테스트: ${firstName} 외 ${otherCount}개`;
+  if (unmetCriteria.length > 0) {
+    return makeNamesNote("통과하지 못한 것", unmetCriteria);
+  }
+  return VERDICT_HINT[verdict];
+}
+
+function makeNamesNote(label: string, failed: FailedTest[]): string {
+  const firstName = failed[0].name;
+  const otherCount = failed.length - 1;
+  if (otherCount === 0) {
+    return `${label}: ${firstName}`;
+  }
+  return `${label}: ${firstName} 외 ${otherCount}개`;
 }
 
 export const VERDICT_TONE: Record<TestVerdict, StatusTone> = {
@@ -95,13 +109,14 @@ export function makeTestRows(runs: WorkflowRun[], commentsByPr: Map<number, Comm
     const pr = findRunPr(run);
     const comment = pr === null ? undefined : findRunComment(run, commentsByPr.get(pr) ?? []);
     if (comment === undefined) {
-      return { run, pr, verdict: TestVerdict.NONE, failedTests: [] };
+      return { run, pr, verdict: TestVerdict.NONE, failedTests: [], unmetCriteria: [] };
     }
     return {
       run,
       pr,
       verdict: readCommentVerdict(comment),
       failedTests: readFailedTests(comment.body),
+      unmetCriteria: readUnmetCriteria(comment.body),
     };
   });
 }

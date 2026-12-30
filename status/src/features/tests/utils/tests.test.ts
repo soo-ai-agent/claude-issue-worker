@@ -68,7 +68,7 @@ describe("tests", () => {
     expect(countVerdicts(rows)[TestVerdict.PASSED]).toBe(1);
   });
 
-  it("실패한 실행은 보고에 적힌 실패한 테스트의 이름을, 이름이 없으면 판정의 풀이를 알린다", () => {
+  it("실패한 실행은 보고에 적힌 실패한 테스트의 이름을, 이름이 없으면 통과하지 못한 완료 기준을, 그것도 없으면 판정의 풀이를 알린다", () => {
     const report = [
       "## 🧪 Claude 테스트 — ❌ 실패 (1/3)",
       "## 쓴 테스트",
@@ -87,6 +87,12 @@ describe("tests", () => {
     const [named, unnamed] = makeTestRows(runs, commentsByPr);
     expect(makeVerdictNote(named)).toBe("실패한 테스트: 음수 수량을 거부한다 외 1개");
     expect(makeVerdictNote(unnamed)).toBe("일꾼이 고치고, 정한 횟수에 닿으면 멈춰요");
+    const criteriaReport = makeComment(
+      "## 🧪 Claude 테스트 — ❌ 실패 (1/3)\n\n## 완료 기준별 결과\n| 완료 기준 | 결과 | 어떻게 확인했나 |\n|---|---|---|\n| 음수 수량은 거부한다 | ❌ 실패 | 합계가 나왔어요 |\n\n## 쓴 테스트\n| 테스트 이름 | 하는 일 |\n|---|---|\n| 음수 | 넣는다 |",
+      "2026-01-01T00:03:30Z",
+    );
+    const [old] = makeTestRows([makeRun({})], new Map([[12, [criteriaReport]]]));
+    expect(makeVerdictNote(old)).toBe("통과하지 못한 것: 음수 수량은 거부한다");
   });
 
   it("걸린 시간을 분과 초로 쓴다", () => {

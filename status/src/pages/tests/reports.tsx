@@ -10,6 +10,7 @@ import { REPOSITORY } from "@/config/dashboard";
 import { getIssuePath, TESTS_PATH } from "@/config/paths";
 import { makeCommentTitle } from "@/features/dashboard/utils/comment-title";
 import { makeIssueFinder } from "@/features/logs/utils/base-issue";
+import { FailedTests } from "@/features/tests/components/failed-tests";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker } from "@/features/tests/components/pr-picker";
 import styles from "@/features/tests/components/tests.module.css";
@@ -63,7 +64,8 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
     return <EmptyState title="아직 테스터가 남긴 결과 보고가 없어요." action={testLink} />;
   }
   const comments = commentsByPr.get(picked) ?? [];
-  const newestFirst = comments.toReversed();
+  // 마지막 보고만 펼치고 앞선 보고는 접어 둔다. 이슈의 테스트 탭과 같은 모양이다
+  const [latest, ...earlier] = comments.toReversed();
   const issue = findIssueOfPull(picked);
 
   return (
@@ -85,13 +87,26 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
         </a>
       </p>
       <CommandLog pr={picked} />
-      <ul className={styles.list}>
-        {newestFirst.map((comment) => (
-          <li key={comment.id}>
-            <ReportCard comment={comment} />
-          </li>
-        ))}
-      </ul>
+      {latest !== undefined && (
+        <>
+          <FailedTests report={latest.body} />
+          <ReportCard comment={latest} />
+        </>
+      )}
+      {earlier.length > 0 && (
+        <details className={styles.earlier}>
+          <summary>
+            앞선 보고 <span className="data">{earlier.length}</span>개
+          </summary>
+          <ul className={styles.list}>
+            {earlier.map((comment) => (
+              <li key={comment.id}>
+                <ReportCard comment={comment} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }
