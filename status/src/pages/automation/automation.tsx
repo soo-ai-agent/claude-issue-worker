@@ -17,12 +17,12 @@ import { ISSUES_FLOW_PATH, LOGS_PATH, SETTINGS_AUTOMATION_PATH } from "@/config/
 import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
 import styles from "@/features/dashboard/components/automation/automation-panel.module.css";
 import { useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
+import { RunBadge } from "@/features/logs/components/log-list/run-badge";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { isNotFound } from "@/lib/error-message";
 import { boardOptions } from "@/lib/github/board";
 import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
-import { getRunStatus } from "@/utils/run-status";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 const DISPATCH_RUN_COUNT = 5;
@@ -121,7 +121,7 @@ function DispatchRuns({ runs }: { runs: WorkflowRun[] }) {
           <thead>
             <tr>
               <th scope="col">시작한 때</th>
-              <th scope="col">상태</th>
+              <th scope="col">실행</th>
               <th scope="col">
                 <span className="sr-only">동작</span>
               </th>
@@ -144,7 +144,6 @@ function DispatchRuns({ runs }: { runs: WorkflowRun[] }) {
 }
 
 function DispatchRunRow({ run }: { run: WorkflowRun }) {
-  const status = getRunStatus(run);
   return (
     <tr>
       <td>
@@ -153,7 +152,7 @@ function DispatchRunRow({ run }: { run: WorkflowRun }) {
         </time>
       </td>
       <td>
-        <StatusBadge tone={status.tone} label={status.label} />
+        <RunBadge run={run} />
       </td>
       <td>
         <div className={tableStyles.actions}>
