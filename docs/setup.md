@@ -76,10 +76,10 @@ Eval 을 쓰면 `claude-eval.yml` 의 `branches: [main]` 을 작업 저장소의
 |--------------------------------------------|-------------------------------------------------------------------------------------|
 | Settings > Secrets and variables > Actions | Secret `CLAUDE_CODE_OAUTH_TOKEN`. 로컬에서 `claude setup-token` 으로 발급           |
 | Settings > Secrets and variables > Actions | 선택: Secret `CLAUDE_MCP_ENV`. `.mcp.json` 의 `${이름}` 값을 한 줄에 `이름=값` 으로 |
-| Settings > Secrets and variables > Actions | 선택: Secret `CLAUDE_SKILLS_TOKEN`. 비공개 공유 스킬 저장소를 읽을 토큰          |
+| Settings > Secrets and variables > Actions | 선택: Secret `CLAUDE_SKILLS_TOKEN`. 비공개 공유 스킬 저장소를 읽을 토큰             |
 | Settings > Actions > General               | "Allow GitHub Actions to create and approve pull requests" 켜기                     |
 | Settings > General > Pull Requests         | "Automatically delete head branches" 켜기                                           |
-| Issues > Labels                            | `claude`, `claude-sent`, `claude-working` 만들기                                    |
+| Issues > Labels                            | `claude` 만들기. 다른 `claude-*` 라벨은 엔진이 처음 붙일 때 생긴다                  |
 | Settings > Branches                        | 기본 브랜치에 PR 없이 push 하지 못하게 보호 규칙 추가                               |
 
 개인 접근 토큰(PAT)은 만들지 않는다. 워크플로가 실행마다 받는 `GITHUB_TOKEN` 만 쓴다.
