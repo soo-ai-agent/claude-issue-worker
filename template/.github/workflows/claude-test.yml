@@ -1,6 +1,7 @@
 # 테스터 — 일꾼이 PR 을 올린 뒤 이 워크플로를 띄워요. 통과하면 테스터가 리뷰(claude-review)를 띄워요.
 #   선택이에요. 이 파일이 없으면 일꾼이 리뷰를 바로 띄워요.
-#   이 파일을 쓰면 .github/claude.yml 에 CLAUDE_TEST_COMMAND 를 꼭 적어요.
+#   이 파일을 쓰면 .github/claude.yml 에 CLAUDE_TEST_COMMAND 와 CLAUDE_TEST_PATHS 를 꼭 적어요.
+#   하나라도 비어 있으면 테스트하지 않고 멈춰요.
 #   파일 이름을 바꾸면 엔진이 찾지 못해요 (일꾼이 claude-test.yml 을 부릅니다).
 #   엔진 저장소 주소(soo-ai-agent/claude-issue-worker)는 실제 GitHub 주소로 바꿔요.
 
