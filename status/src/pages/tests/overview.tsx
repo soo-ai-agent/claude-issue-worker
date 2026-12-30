@@ -188,7 +188,7 @@ function RunningTest({ row, now }: { row: TestRow; now: number }) {
         <span className="data-muted">{makeDurationText(run, now)}</span>째
       </span>
       <a href={logUrl} target="_blank" rel="noopener noreferrer">
-        실시간 로그 보기(새 탭)
+        GitHub 에서 실시간 로그 보기(새 탭)
       </a>
     </li>
   );
