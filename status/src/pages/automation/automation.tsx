@@ -17,6 +17,8 @@ import { ISSUES_FLOW_PATH, LOGS_PATH } from "@/config/paths";
 import { dispatchWorkflowOptions } from "@/features/dashboard/api/automation";
 import styles from "@/features/dashboard/components/automation/automation-panel.module.css";
 import { useChangeAutomation } from "@/features/dashboard/hooks/use-change-automation";
+import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
+import { isNotFound } from "@/lib/error-message";
 import { boardOptions } from "@/lib/github/board";
 import type { WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
@@ -34,11 +36,15 @@ export function AutomationRoute() {
   if (workflowQuery.isPending || boardQuery.isPending) {
     return <QueryLoading />;
   }
-  if (workflowQuery.isLoadingError) {
-    return <QueryErrorNotice error={workflowQuery.error} />;
-  }
+  // 저장소를 읽지 못하는 토큰이면 착수 파일도 404 로 오므로, 저장소를 읽지 못한 것부터 알린다
   if (boardQuery.isLoadingError) {
     return <QueryErrorNotice error={boardQuery.error} />;
+  }
+  if (workflowQuery.isLoadingError && isNotFound(workflowQuery.error)) {
+    return <EngineMissingNotice />;
+  }
+  if (workflowQuery.isLoadingError) {
+    return <QueryErrorNotice error={workflowQuery.error} />;
   }
 
   const isAutomationOn = workflowQuery.data.state === "active";

@@ -7,7 +7,9 @@ import { DraftMessages } from "@/features/dashboard/components/new-issue/draft-m
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { PastDrafts } from "@/features/dashboard/components/new-issue/past-drafts";
 import type { DraftTurnRow } from "@/features/dashboard/types";
+import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { ApiError } from "@/lib/api-error";
+import { isNotFound } from "@/lib/error-message";
 import type { WorkflowRun } from "@/types/github";
 
 // 맨 아래에서 이만큼 안에 있으면 맨 아래를 보고 있는 것으로 친다
@@ -162,6 +164,15 @@ export function DraftConversation(props: DraftConversationProps) {
 }
 
 function SendError({ error }: { error: Error }) {
+  // 대화를 돌리는 파일이 없는 저장소에 보내면 GitHub 은 404 로 답한다
+  if (isNotFound(error)) {
+    return (
+      <EngineMissingNotice>
+        새 이슈의 대화는 「대화로 작업」 자동화로 돌아요. 그동안 「이슈 초안」 칸에 직접 써서 맡길
+        수 있어요.
+      </EngineMissingNotice>
+    );
+  }
   // 예전 호출 워크플로에는 mode 입력이 없어 GitHub 이 422 로 거절한다
   const isOldWorkflow =
     error instanceof ApiError && error.status === 422 && error.reason.includes("Unexpected inputs");

@@ -3,9 +3,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
-import noticeStyles from "@/components/query/query-notice.module.css";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { isNotFound } from "@/lib/error-message";
 import { cancelRun } from "@/lib/github/run";
 import { sendMessage, workspaceRunsOptions } from "@/lib/github/workspace";
@@ -76,12 +76,7 @@ export function ChatComposer({
           보내기
         </Button>
       </div>
-      {isWorkflowMissing && (
-        <p className={noticeStyles.error} role="alert">
-          작업 저장소 기본 브랜치에 .github/workflows/claude-workspace.yml 이 없어요. 엔진의
-          template/.github/workflows/claude-workspace.yml 을 복사해 주세요.
-        </p>
-      )}
+      {isWorkflowMissing && <EngineMissingNotice />}
       {send.error !== null && !isWorkflowMissing && <QueryErrorNotice error={send.error} />}
     </form>
   );
