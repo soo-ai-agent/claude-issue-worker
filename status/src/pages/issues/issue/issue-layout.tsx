@@ -16,7 +16,6 @@ import { Stage, type StageState } from "@/features/dashboard/types";
 import { findGuideWithReason } from "@/features/dashboard/utils/person";
 import { getDetailStage, makeStageSentence, STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
-import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import { issueDetailOptions } from "@/lib/github/issue";
 import { IssueTabs } from "@/pages/issues/issue/issue-tabs";
 import type { PullRequest } from "@/types/github";
@@ -65,7 +64,7 @@ export function IssueLayout() {
 function IssueStatus({ detail, tab }: { detail: IssueDetail; tab: string | undefined }) {
   const { issue, pullRequest } = detail;
   const state = getDetailStage(detail);
-  const personTodo = findGuideWithReason(state, mergeAllComments(detail));
+  const personTodo = findGuideWithReason(state, detail);
   const badge = <StatusBadge tone={getStageTone(state)} label={STAGE_TEXT[state.stage]} />;
   if (personTodo === null) {
     return (

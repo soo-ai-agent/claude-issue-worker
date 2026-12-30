@@ -4,6 +4,12 @@ import { findGuideWithReason } from "./person";
 import { findPersonReason, findStopReason } from "./person-why";
 import { Stage, type StageState, PersonCause, Progress } from "@/features/dashboard/types";
 import type { Comment } from "@/types/github";
+import type { PersonComments } from "@/types/shared";
+
+// 모두 이슈에 달린 코멘트로 넘긴다
+function onIssue(comments: Comment[]): PersonComments {
+  return { comments, pullRequestComments: [] };
+}
 
 let minute = 0;
 function comment(body: string): Comment {
@@ -25,6 +31,7 @@ const NOT_STARTED: StageState = {
   cause: PersonCause.NOT_STARTED,
 };
 
+const WORK_REPORT = comment("🤖 Claude 실행 결과 (노드: code):");
 const TEST_REPORT = comment(`## 🧪 Claude 테스트 — ⚠️ 실행 불가
 
 
@@ -60,11 +67,7 @@ const OLD_STOP = comment(
 );
 
 test("예전 형식의 멈춤 코멘트는 테스터 보고에서 확인하지 못한 것을 찾아 까닭으로 보여 준다", () => {
-  const detail = findGuideWithReason(HALTED, [
-    comment("🤖 Claude 실행 결과 (노드: code):"),
-    TEST_REPORT,
-    OLD_STOP,
-  ]);
+  const detail = findGuideWithReason(HALTED, onIssue([WORK_REPORT, TEST_REPORT, OLD_STOP]));
   expect(detail?.guide.whatHappened).toBe("테스트를 끝까지 돌리지 못해 통과인지 알 수 없어요.");
   expect(detail?.reason).toEqual({
     text: "완료 기준 4개 중 3개 통과했어요. 남은 1개(빌드)는 실행 승인을 받지 못해 확인하지 못했고, 사람이 이어서 확인해야 해요.",
@@ -195,7 +198,7 @@ test("바꾼 것 없이 끝난 일꾼은 결과 보고의 「못 한 것」을 �
   const result = comment(
     "🤖 Claude 실행 결과 (노드: code):\n\n## 한 일\n- 확인만 했어요.\n\n## 못 한 것\n- **설치와 빌드:** 명령 실행 승인을 요구해 실행되지 않았어요.\n- **화면 확인:** 앱을 띄우지 않았어요.\n    - 들여 쓴 줄\n\n## 바뀐 코드\n\n- 목록이 아님",
   );
-  expect(findGuideWithReason(NOT_STARTED, [result])).toMatchObject({
+  expect(findGuideWithReason(NOT_STARTED, onIssue([result]))).toMatchObject({
     guide: { cause: PersonCause.NO_CHANGE },
     reasonComment: null,
     reason: {
@@ -212,7 +215,7 @@ test("바꾼 것 없이 끝난 일꾼은 결과 보고의 「못 한 것」을 �
 
 test("뽑을 것이 없으면 까닭이 없다. 화면은 코멘트 원문을 보여 준다", () => {
   const unknown = comment("⚠️ 처음 보는 문구예요.");
-  expect(findGuideWithReason(HALTED, [unknown])).toMatchObject({
+  expect(findGuideWithReason(HALTED, onIssue([unknown]))).toMatchObject({
     reasonComment: unknown,
     reason: null,
   });

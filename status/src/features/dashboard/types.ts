@@ -36,6 +36,7 @@ export enum PersonCause {
   NOT_STARTED = "not-started",
   MERGE = "merge",
   LIMIT = "limit",
+  REPLIED = "replied",
   QUESTION = "question",
   NO_CHANGE = "no-change",
   TEST_ROUNDS = "test-rounds",

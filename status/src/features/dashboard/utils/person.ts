@@ -3,8 +3,10 @@
 import { TESTS_PATH, getIssueLogsPath, getIssuePath } from "@/config/paths";
 import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
 import { type PersonReason, findPersonReason } from "@/features/dashboard/utils/person-why";
+import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github";
-import { CommentStart, isStopComment } from "@/utils/comment-kind";
+import type { PersonComments } from "@/types/shared";
+import { CommentStart, isPersonComment, isStopComment } from "@/utils/comment-kind";
 
 // ── 안내의 모양 ─────────────────────────────────────
 
@@ -54,13 +56,14 @@ export function findPersonGuide(state: StageState): PersonGuide | null {
 // 코멘트까지 읽어 까닭을 더 좁힌다.
 export function findGuideWithReason(
   state: StageState,
-  comments: Comment[],
+  detail: PersonComments,
 ): PersonGuideWithReason | null {
   const guide = findPersonGuide(state);
   if (guide === null) {
     return null;
   }
   const guideOnly = { guide, reasonComment: null, reason: null };
+  const comments = mergeAllComments(detail);
 
   // 한도 대기는 언제 다시 도는지 적힌 코멘트를 함께 보여 준다.
   if (guide.cause === PersonCause.LIMIT) {
@@ -84,6 +87,14 @@ export function findGuideWithReason(
     return guideOnly;
   }
   if (isStopComment(lastComment)) {
+    // 멈춘 뒤에 사람이 답을 남겼으면 일꾼이 곧 다시 시작한다.
+    // 엔진은 이슈의 코멘트만 답으로 읽으므로 PR 에 단 글은 세지 않는다.
+    const hasReplyAfterStop = detail.comments.some(
+      (comment) => isPersonComment(comment) && comment.created_at > lastComment.created_at,
+    );
+    if (guide.cause === PersonCause.HALTED && hasReplyAfterStop) {
+      return { guide: getGuideByCause(PersonCause.REPLIED), reasonComment: null, reason: null };
+    }
     const stopGuide = findStopGuide(lastComment.body) ?? guide;
     const reason = findPersonReason(stopGuide.cause, lastComment, comments);
     return { guide: stopGuide, reasonComment: lastComment, reason };
@@ -237,6 +248,11 @@ const GUIDE_BY_CAUSE: Record<PersonCause, Omit<PersonGuide, "cause">> = {
   [PersonCause.LIMIT]: {
     whatHappened: "사용량 한도에 걸려 쉬고 있어요.",
     steps: ["할 일은 없어요. 한도가 풀리면 스스로 이어서 해요."],
+    actions: [],
+  },
+  [PersonCause.REPLIED]: {
+    whatHappened: "답을 남겼어요. 일꾼이 다시 시작하기를 기다려요.",
+    steps: ["할 일은 없어요. 일꾼이 다른 이슈를 작업 중이면 그 일이 끝난 뒤에 시작해요."],
     actions: [],
   },
   [PersonCause.QUESTION]: {

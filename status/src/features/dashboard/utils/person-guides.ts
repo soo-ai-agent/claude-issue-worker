@@ -6,7 +6,6 @@ import {
   findPersonGuide,
   isCauseInComments,
 } from "@/features/dashboard/utils/person";
-import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import type { PersonComments } from "@/types/shared";
 
 // 까닭을 알려면 코멘트를 받아 와야 하는 카드
@@ -44,7 +43,7 @@ function findCardGuide(
   comments: PersonComments | undefined,
 ): PersonGuideWithReason | null {
   if (comments !== undefined) {
-    return findGuideWithReason(card.state, mergeAllComments(comments));
+    return findGuideWithReason(card.state, comments);
   }
   const guide = findPersonGuide(card.state);
   return guide === null ? null : { guide, reasonComment: null, reason: null };
