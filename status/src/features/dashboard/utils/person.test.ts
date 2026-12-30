@@ -13,7 +13,7 @@ import type { Comment } from "@/types/github";
 import type { PersonComments } from "@/types/shared";
 
 function comment(body: string, createdAt: string = "2026-01-01T00:00:00Z"): Comment {
-  return { body, created_at: createdAt } as Comment;
+  return { body, created_at: createdAt, author_association: "OWNER" } as Comment;
 }
 
 // 모두 이슈에 달린 코멘트로 넘긴다
@@ -346,6 +346,17 @@ test("멈춘 뒤 이슈에 사람이 답을 남겼으면 할 일 없이 기다�
     reasonComment: null,
     reason: null,
   });
+});
+
+test("저장소를 고칠 수 없는 사람이 단 글은 엔진이 읽지 않으므로 답으로 세지 않는다", () => {
+  const stop = comment("⚠️ 테스트가 3번 통과하지 못해 멈췄어요.", "2026-01-01T02:00:00Z");
+  const outsiderReply = {
+    ...comment("저도 같은 문제가 있어요", "2026-01-01T03:00:00Z"),
+    author_association: "NONE",
+  };
+  const guide = findGuideWithReason(HALTED, onIssue([stop, outsiderReply]))?.guide;
+  expect(guide?.cause).toBe(PersonCause.TEST_ROUNDS);
+  expect(guide?.actions).toEqual([PersonAction.TEST, PersonAction.COMMENT]);
 });
 
 test("PR 에 단 글과 멈추기 전에 남긴 글은 답으로 세지 않는다", () => {
