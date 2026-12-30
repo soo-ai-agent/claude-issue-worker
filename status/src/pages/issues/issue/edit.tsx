@@ -37,20 +37,34 @@ function EditForm({ issue }: { issue: Issue }) {
   const [startTitle] = useState(issue.title);
   const [startBody] = useState(issue.body ?? "");
   // 지켜 둔 글은 화면을 열 때 한 번만 읽는다
-  const [openedDraft] = useState(() => loadEditDraft(draftKey, startTitle, startBody));
+  const [storedDraft] = useState(() => loadEditDraft(draftKey));
+  // 그 사이 이슈가 바뀌었으면 지켜 둔 글을 바로 쓰지 않는다. 저장하면 바뀐 이슈를 덮어쓰기 때문이다
+  const isIssueSame = storedDraft?.startTitle === startTitle && storedDraft.startBody === startBody;
+  const openedDraft = isIssueSame ? storedDraft : null;
   const [title, setTitle] = useState(openedDraft?.title ?? startTitle);
   const [body, setBody] = useState(openedDraft?.body ?? startBody);
+  // 쓰지 않고 남겨 둔 글. 불러오거나 새로 고치기 시작하면 없어진다
+  const [leftDraft, setLeftDraft] = useState(isIssueSame ? null : storedDraft);
   const isClosed = issue.state === "closed";
   const isSentToClaude = issue.labels.some((label) => label.name === EngineLabel.SENT);
 
   function changeTitle(nextTitle: string) {
     setTitle(nextTitle);
+    setLeftDraft(null);
     saveEditDraft(draftKey, { title: nextTitle, body, startTitle, startBody });
   }
 
   function changeBody(nextBody: string) {
     setBody(nextBody);
+    setLeftDraft(null);
     saveEditDraft(draftKey, { title, body: nextBody, startTitle, startBody });
+  }
+
+  function loadLeftDraft(draft: EditDraft) {
+    setTitle(draft.title);
+    setBody(draft.body);
+    setLeftDraft(null);
+    saveEditDraft(draftKey, { title: draft.title, body: draft.body, startTitle, startBody });
   }
 
   function removeEditDraft() {
@@ -87,6 +101,13 @@ function EditForm({ issue }: { issue: Issue }) {
       {openedDraft !== null && (
         <p className={noteStyles.note} role="note">
           저장하지 않은 글이 남아 있어 이어서 보여 드려요. 버리려면 「취소」를 눌러요.
+        </p>
+      )}
+      {leftDraft !== null && (
+        <p className={noteStyles.note} role="note">
+          저장하지 않은 글이 있지만 그 사이 이슈가 바뀌어 불러오지 않았어요. 여기서 새로 고치면 지켜
+          둔 글은 지워져요.{" "}
+          <Button onClick={() => loadLeftDraft(leftDraft)}>지켜 둔 글 불러오기</Button>
         </p>
       )}
       <form className={styles.form} onSubmit={save}>
@@ -126,13 +147,13 @@ function EditForm({ issue }: { issue: Issue }) {
 interface EditDraft {
   title: string;
   body: string;
-  // 고치기 시작했을 때 이슈의 제목과 본문. 그 사이 이슈가 바뀌었으면 이 글을 쓰지 않는다
+  // 고치기 시작했을 때 이슈의 제목과 본문. 그 사이 이슈가 바뀌었으면 이 글을 바로 쓰지 않는다
   startTitle: string;
   startBody: string;
 }
 
-// 지켜 둔 글이 없거나 그 사이 이슈가 바뀌었으면 null 을 돌려준다
-function loadEditDraft(key: string, startTitle: string, startBody: string): EditDraft | null {
+// 지켜 둔 글이 없거나 깨졌으면 null 을 돌려준다
+function loadEditDraft(key: string): EditDraft | null {
   const text = loadStoredText(key);
   if (text === "") {
     return null;
@@ -144,11 +165,7 @@ function loadEditDraft(key: string, startTitle: string, startBody: string): Edit
     // 지켜 둔 글이 깨졌으면 쓰지 않는다
     return null;
   }
-  if (!isEditDraft(draft)) {
-    return null;
-  }
-  const isIssueSame = draft.startTitle === startTitle && draft.startBody === startBody;
-  return isIssueSame ? draft : null;
+  return isEditDraft(draft) ? draft : null;
 }
 
 // 브라우저에 저장한 글의 모양이 하나라도 다르면 쓰지 않는다
