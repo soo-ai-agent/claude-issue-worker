@@ -41,7 +41,7 @@ flowchart TD
 | `thread.js`                   | 대화 파일을 읽고 고친다                          |
 | `chat-prompt.md`              | 대화로 작업할 때 지시문의 첫머리                 |
 | `commit-and-answer-prompt.md` | 커밋하고 답하는 법. 지시문의 끝에 붙는다         |
-| `issue-draft-prompt.md`       | 이슈 초안을 다듬을 때 지시문의 첫머리            |
+| `issue-draft-prompt.md`       | 이슈 초안을 다듬고, 다음에 할 일을 추천할 때 지시문의 첫머리 |
 | `../shared/fill-prompt.sh`    | 지시문의 `{{이름}}` 자리에 값을 채운다           |
 
 ## 작업 저장소에서 부르기
