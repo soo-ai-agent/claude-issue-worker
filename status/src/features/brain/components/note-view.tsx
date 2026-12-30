@@ -1,10 +1,12 @@
 // 노트 하나를 보여 준다. 위부터 이름, 속성, 본문, 이 노트를 가리키는 노트다
 import { useQuery } from "@tanstack/react-query";
 import type { MouseEvent } from "react";
+import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
+import { getFilesPath } from "@/config/paths";
 import { getNoteName } from "@/features/brain/utils/note";
 import { makeNoteHtml } from "@/features/brain/utils/note-html";
 import { fetchFileView } from "@/lib/github/workspace";
@@ -41,7 +43,12 @@ export function NoteView({ branch, path, notes, backlinks, onOpen }: NoteViewPro
   return (
     <article className={styles.note}>
       <h3 className={styles.title}>{name}</h3>
-      <p className={styles.path}>{path}</p>
+      <p className={styles.path}>
+        {path}
+        {" · "}
+        {/* 브레인은 기본 브랜치를 읽고, 「파일」도 브랜치를 적지 않으면 기본 브랜치를 연다 */}
+        <Link to={getFilesPath(null, { path })}>파일에서 고치기</Link>
+      </p>
       {properties.length > 0 && <Properties properties={properties} />}
       {bodyQuery.isPending && <QueryLoading />}
       {bodyQuery.isLoadingError && <QueryErrorNotice error={bodyQuery.error} />}

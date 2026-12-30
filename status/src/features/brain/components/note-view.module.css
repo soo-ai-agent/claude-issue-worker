@@ -25,6 +25,11 @@
   overflow-wrap: anywhere;
 }
 
+/* 경로만 고정폭으로 적는다. 곁의 「파일에서 고치기」는 다른 링크처럼 본문 글꼴로 둔다 */
+.path a {
+  font-family: var(--font-sans);
+}
+
 .properties {
   max-width: 72ch;
   margin-bottom: var(--space-3);
@@ -258,6 +263,13 @@
 @media (max-width: 600px) {
   .note {
     padding: var(--space-3);
+  }
+
+  /* 손가락으로 누르는 링크라 누르는 곳의 높이를 32px 로 넓힌다. 줄의 자리는 그대로 두려고 바깥 여백으로 되돌린다 */
+  .path a {
+    display: inline-block;
+    margin: -8px 0;
+    padding: 8px 0;
   }
 
   .property {
