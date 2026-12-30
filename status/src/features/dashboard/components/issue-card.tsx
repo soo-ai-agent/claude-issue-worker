@@ -6,7 +6,13 @@ import styles from "@/features/dashboard/components/issue-card.module.css";
 import { type IssueCard as IssueCardData, Progress, Stage } from "@/features/dashboard/types";
 import { makeStageSentence } from "@/features/dashboard/utils/stage";
 
-export function IssueCard({ card }: { card: IssueCardData }) {
+interface IssueCardProps {
+  card: IssueCardData;
+  // 코멘트까지 읽어 고른 「무슨 일」 문장. 없으면 라벨만 보고 문장을 만든다
+  sentence?: string;
+}
+
+export function IssueCard({ card, sentence }: IssueCardProps) {
   const { issue, state } = card;
   return (
     <Link
@@ -21,7 +27,7 @@ export function IssueCard({ card }: { card: IssueCardData }) {
       </span>
       <span className={styles.title}>{issue.title}</span>
       {state.stage !== Stage.CLOSED && (
-        <span className={styles.sentence}>{makeStageSentence(state)}</span>
+        <span className={styles.sentence}>{sentence ?? makeStageSentence(state)}</span>
       )}
     </Link>
   );

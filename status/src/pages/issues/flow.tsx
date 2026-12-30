@@ -8,7 +8,9 @@ import { RefetchFailure } from "@/components/query/refetch-failure";
 import { ISSUES_PERSON_PATH, getFlowStagePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/flow/flow-board.module.css";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
+import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { type IssueCard as IssueCardData, Stage } from "@/features/dashboard/types";
+import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { STAGE_TEXT, makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 
@@ -27,6 +29,7 @@ const RECENT_CLOSED_COUNT = 3;
 
 export function FlowRoute() {
   const boardQuery = useQuery(boardOptions());
+  const personGuides = usePersonGuides();
   if (boardQuery.isPending) {
     return <QueryLoading />;
   }
@@ -43,6 +46,7 @@ export function FlowRoute() {
             key={stage}
             stage={stage}
             cards={cards.filter((card) => card.state.stage === stage)}
+            personGuides={personGuides}
           />
         ))}
       </div>
@@ -50,7 +54,14 @@ export function FlowRoute() {
   );
 }
 
-function FlowColumn({ stage, cards }: { stage: Stage; cards: IssueCardData[] }) {
+interface FlowColumnProps {
+  stage: Stage;
+  cards: IssueCardData[];
+  // 사람이 할 일이 있는 이슈만 있다
+  personGuides: Map<number, PersonGuideWithReason>;
+}
+
+function FlowColumn({ stage, cards, personGuides }: FlowColumnProps) {
   // 닫힌 이슈는 많아서 최근 것만 보여 준다
   const shownCards = stage === Stage.CLOSED ? cards.slice(0, RECENT_CLOSED_COUNT) : cards;
   return (
@@ -63,7 +74,12 @@ function FlowColumn({ stage, cards }: { stage: Stage; cards: IssueCardData[] }) 
       </h3>
       {cards.length === 0 && <p className={styles.none}>없음</p>}
       {shownCards.map((card) => (
-        <IssueCard key={card.issue.number} card={card} />
+        <IssueCard
+          key={card.issue.number}
+          card={card}
+          // 홈, 이슈 목록과 같은 까닭을 말하게 코멘트까지 읽은 문장을 넘긴다
+          sentence={personGuides.get(card.issue.number)?.guide.whatHappened}
+        />
       ))}
       {shownCards.length < cards.length && (
         <Link className={styles.more} to={getFlowStagePath(stage)}>
