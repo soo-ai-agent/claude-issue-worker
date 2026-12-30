@@ -314,3 +314,6 @@ export const COMMIT_TYPES: [string, string][] = [
 export const NO_COMMIT_TYPE = "type 없음";
 
 export const BRAIN_FOLDER = "brain";
+
+// 엔진 저장소. 작업 저장소에 복사해 넣을 본보기 파일이 이 안의 template 폴더에 있다
+export const ENGINE_REPOSITORY_URL = "https://github.com/soo-ai-agent/claude-issue-worker";
