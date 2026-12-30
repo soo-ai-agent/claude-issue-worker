@@ -54,7 +54,7 @@ function summary(events: TimelineEvent[]): string[] {
   return events.map((event) => `${event.numberText} ${event.text}`);
 }
 
-test("실패한 실행은 그 이슈나 PR 의 번호와 역할 이름으로 적는다", () => {
+test("실패한 실행은 그 이슈나 PR 의 번호와 역할 이름으로 적고, PR 은 글에도 남긴다", () => {
   const source = createSource([
     createRun("claude-work.yml", "claude-work code issue #5", "failure"),
     createRun("claude-test.yml", "claude-test PR #10", "failure"),
@@ -63,7 +63,7 @@ test("실패한 실행은 그 이슈나 PR 의 번호와 역할 이름으로 적
 
   expect(summary(makeRepositoryTimelineEvents(source))).toEqual([
     "#5 실행 실패: 일꾼",
-    "#10 실행 실패: 테스터",
+    "#10 실행 실패: 테스터 (PR #10)",
   ]);
 });
 

@@ -189,7 +189,9 @@ function makeFailedRunEvent(run: WorkflowRun): TimelineEvent {
   let text = `실행 실패: ${run.display_title}`;
   if (role !== null && target !== null) {
     numberText = target.slice(target.indexOf("#"));
-    text = `실행 실패: ${MODULE_TEXT[role]}`;
+    // PR 에서 돈 실행은 글에 PR 을 남긴다. 병합됐거나 닫힌 PR 은 줄 이름이 번호뿐이라 이슈로 읽힌다
+    const prText = target.startsWith("PR") ? ` (${target})` : "";
+    text = `실행 실패: ${MODULE_TEXT[role]}${prText}`;
   }
   return { time: run.updated_at, numberText, actor: Actor.ENGINE, text, url: run.html_url };
 }
