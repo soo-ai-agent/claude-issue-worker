@@ -1,49 +1,389 @@
 /* 이 화면은 GitHub 데이터가 없는 고정 안내라 글자는 모두 문구 색(--ink 계열)이다 */
 
-/* 흐름 한 줄. 칸 사이에 → 를 그린다 */
-.flow {
+/* 사람이 할 일은 파란 칸, 저절로 되는 일은 회색 칸이다. 그림, 범례, 경우 목록이 같은 색을 쓴다 */
+.legend li::before,
+.step,
+.halt,
+.caseSteps li {
+  border: 1px solid var(--line);
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+
+.legend li[data-actor="person"]::before,
+.step[data-actor="person"],
+.halt[data-actor="person"],
+.caseSteps li[data-actor="person"] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+.legend {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.flow li + li::before {
-  content: "→";
-  margin-right: var(--space-2);
-  color: var(--ink-3);
-  font-weight: 400;
-}
-
-.flowNote {
-  margin: var(--space-2) 0 0;
-  color: var(--ink-2);
-}
-
-/* 역할 카드: 언제 도는지 한 줄만 보이고, 나머지는 접혀 있다 */
-.trigger {
-  max-width: none;
-  margin: 0;
-  color: var(--ink);
-}
-
-.detail {
-  margin-top: var(--space-2);
-}
-
-.detail > summary {
-  width: fit-content;
   color: var(--ink-2);
   font-size: 13px;
 }
 
-.detail[open] > summary {
-  margin-bottom: var(--space-2);
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend li::before {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-xs);
+  content: "";
+}
+
+/* ── 한눈에 보기 ── 칸 일곱 개를 같은 폭으로 놓고, 돌아가는 선은 칸의 가운데에서 가운데로 긋는다 */
+.figure {
+  --gap: 48px;
+  --line-color: var(--line-strong);
+  margin: 0;
+  container-type: inline-size;
+}
+
+.diagram {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+
+.diagram p {
+  margin: 0;
+}
+
+.path {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step,
+.halt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px var(--space-2);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.step strong,
+.halt strong {
+  font-size: 15px;
+}
+
+.todo {
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 19px;
+  text-wrap: balance;
+}
+
+/* 다음 칸으로 가는 화살표. 선은 이 칸의 밑줄이고, 넘기는 것을 선 위에 적는다 */
+.passes {
+  position: absolute;
+  top: calc(50% - 20px);
+  left: calc(100% + 1px);
+  width: calc(var(--gap) - 4px);
+  height: 20px;
+  border-bottom: 2px solid var(--line-color);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* 화살촉. 아래를 보는 세모를 돌려 쓴다 */
+.passes::after,
+.fixLine::before,
+.haltWhen::after,
+.restartLine::before {
+  position: absolute;
+  width: 10px;
+  height: 8px;
+  background: var(--line-color);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  content: "";
+}
+
+.passes::after {
+  right: -3px;
+  bottom: -5px;
+  rotate: -90deg;
+}
+
+/* 넷째, 다섯째, 여섯째 칸에서 셋째 칸(일꾼)으로 돌아가는 선. 네 칸을 덮는 자리에서 양 끝을 반 칸씩 들인다 */
+.fixLine {
+  position: relative;
+  grid-row: 2;
+  grid-column: 3 / 7;
+  height: 48px;
+  margin-inline: calc((100% - 3 * var(--gap)) / 8);
+  border: 2px solid var(--line-color);
+  border-top: 0;
+  border-right: 0;
+  border-radius: 0 0 0 var(--radius-md);
+}
+
+.fixLine::before {
+  top: 2px;
+  left: -6px;
+  rotate: 180deg;
+}
+
+/* 칸 가운데의 사이가 모두 같아 3분의 1씩이다 */
+.fixLine span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(100% / 3);
+  padding: 6px 0 0 6px;
+  border-left: 2px solid var(--line-color);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.fixLine span:nth-child(2) {
+  left: calc(200% / 3);
+}
+
+.fixLine span:nth-child(3) {
+  left: calc(100% - 2px);
+}
+
+.fixText,
+.haltWhen,
+.halt {
+  grid-column: 3 / 7;
+}
+
+.diagram .fixText {
+  margin-top: var(--space-2);
+  text-wrap: balance;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: center;
+}
+
+.diagram .haltWhen {
+  position: relative;
+  margin-top: var(--space-3);
+  padding-bottom: 30px;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-align: center;
+}
+
+.haltWhen::before {
+  position: absolute;
+  bottom: 6px;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 20px;
+  background: var(--line-color);
+  content: "";
+}
+
+.haltWhen::after {
+  bottom: 2px;
+  left: calc(50% - 5px);
+}
+
+/* 사람 확인 칸의 왼쪽에서 둘째 칸(착수)으로 돌아가는 선. 아래 끝은 사람 확인 칸의 가운데에 닿는다 */
+.halt {
+  box-sizing: border-box;
+  justify-content: center;
+  height: 68px;
+}
+
+.restartLine {
+  position: relative;
+  grid-row: 2 / 6;
+  grid-column: 2;
+  margin: 0 calc(-1 * var(--gap)) 33px 50%;
+  border: 2px solid var(--line-color);
+  border-top: 0;
+  border-right: 0;
+  border-radius: 0 0 0 var(--radius-md);
+}
+
+.restartLine::before {
+  top: 2px;
+  left: -6px;
+  rotate: 180deg;
+}
+
+.diagram .restartText {
+  grid-row: 5;
+  grid-column: 1 / 3;
+  margin-right: calc((100% - var(--gap)) / 4 + 12px);
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+  text-wrap: balance;
+}
+
+.caption {
+  margin-top: var(--space-3);
+  color: var(--ink-2);
+  font-size: 13px;
+  text-wrap: pretty;
+}
+
+/* 좁으면 칸을 아래로 쌓는다. 돌아가는 선은 그리지 않고 글 앞에 ↩ 를 붙인다 */
+@container (max-width: 860px) {
+  .diagram,
+  .path {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .diagram {
+    max-width: 420px;
+    margin-inline: auto;
+  }
+
+  .path {
+    row-gap: 36px;
+  }
+
+  .diagram > .path,
+  .diagram > .fixText,
+  .diagram > .haltWhen,
+  .diagram > .halt,
+  .diagram > .restartText {
+    grid-row: auto;
+    grid-column: 1;
+  }
+
+  .passes {
+    top: calc(100% + 1px);
+    left: calc(50% - 1px);
+    width: auto;
+    height: 32px;
+    padding-left: 10px;
+    border-bottom: 0;
+    border-left: 2px solid var(--line-color);
+    line-height: 30px;
+  }
+
+  .passes::after {
+    right: auto;
+    bottom: -2px;
+    left: -6px;
+    rotate: none;
+  }
+
+  .fixLine,
+  .restartLine {
+    display: none;
+  }
+
+  .diagram .fixText {
+    margin-top: var(--space-3);
+  }
+
+  .diagram .restartText {
+    margin: var(--space-2) 0 0;
+    text-align: center;
+  }
+
+  .fixText::before,
+  .restartText::before {
+    content: "↩ " / "";
+  }
+}
+
+/* ── 이럴 때는 이렇게 돼요 ── */
+.cases {
+  margin: 0;
+}
+
+.case {
+  display: grid;
+  grid-template-columns: 15em minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  padding: 12px 0;
+}
+
+.case + .case {
+  border-top: 1px solid var(--line);
+}
+
+.case dt {
+  font-weight: 600;
+}
+
+.case dd {
+  margin: 0;
+}
+
+.caseSteps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) 32px;
+  margin: 0;
+  padding: 0 24px 0 0;
+  list-style: none;
+}
+
+.caseSteps li {
+  position: relative;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.caseSteps li:not(:last-child)::after {
+  position: absolute;
+  right: -23px;
+  color: var(--ink-3);
+  content: "→" / "";
+}
+
+/* ── 역할마다 하는 일 ── 이름과 한 줄 설명만 보이고, 나머지는 접혀 있다 */
+.roles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roles li + li > .role {
+  border-top: 1px solid var(--line);
+}
+
+.role > summary {
+  padding: 12px 0;
+}
+
+.role > summary > strong {
+  display: inline-block;
+  width: 7em;
+  color: var(--ink);
+}
+
+.about {
+  color: var(--ink-2);
+}
+
+.role > .rows {
+  padding: var(--space-2) 0 var(--space-3) 18px;
 }
 
 /* 펼친 안쪽: 왼쪽에 항목 이름, 오른쪽에 내용. 모든 카드가 같은 꼴이다 */
@@ -115,8 +455,28 @@ ol.rowBody {
 }
 
 @media (max-width: 640px) {
-  .rows {
+  .rows,
+  .case {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 설명이 두 줄이 되어도 왼쪽 끝이 맞게 이름 아랫줄에서 시작한다 */
+  .about {
+    display: block;
+    padding-left: 18px;
+  }
+
+  .caseSteps {
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 28px;
+  }
+
+  .caseSteps li:not(:last-child)::after {
+    top: calc(100% + 4px);
+    right: auto;
+    left: var(--space-3);
+    content: "↓" / "";
   }
 
   .tableHint {
