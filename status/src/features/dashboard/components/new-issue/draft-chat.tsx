@@ -27,7 +27,7 @@ import {
   workspaceQueryKeys,
   workspaceRunsOptions,
 } from "@/lib/github/workspace";
-import { readStored, removeStored, writeStored } from "@/lib/storage";
+import { loadStoredText, saveStoredText } from "@/lib/storage";
 import { TurnState } from "@/types/shared";
 
 // 보냈지만 아직 대화 기록에 나타나지 않은 말. 두 수는 보낼 때의 수라, 하나라도 늘면 결과가 온 것이다
@@ -231,9 +231,9 @@ export function DraftChat({
 function loadSavedDraft(key: string): SavedDraft {
   let saved: unknown;
   try {
-    saved = JSON.parse(readStored(key) ?? "null");
+    saved = JSON.parse(loadStoredText(key) || "null");
   } catch {
-    // 저장소가 막힌 브라우저이거나 저장한 글이 깨졌으면 빈 글로 시작한다
+    // 저장한 글이 깨졌으면 빈 글로 시작한다
     return NO_SAVED_DRAFT;
   }
   return isSavedDraft(saved) ? saved : NO_SAVED_DRAFT;
@@ -253,13 +253,5 @@ function isSavedDraft(value: unknown): value is SavedDraft {
 
 // draft 가 null 이면 저장해 둔 글을 지운다
 function saveDraft(key: string, draft: SavedDraft | null) {
-  try {
-    if (draft === null) {
-      removeStored(key);
-    } else {
-      writeStored(key, JSON.stringify(draft));
-    }
-  } catch {
-    // 저장소가 막혔거나 가득 찬 브라우저에서는 쓰던 글을 지키지 못한다
-  }
+  saveStoredText(key, draft === null ? "" : JSON.stringify(draft));
 }
