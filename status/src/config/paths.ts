@@ -28,6 +28,12 @@ export const HOW_PATH = "/how";
 export const SETTINGS_SYSTEM_PATH = "/settings/system";
 // 「설정 › 이슈 자동화」 화면. 그 안의 탭은 ?part= 로 고른다. 예: /settings/automation?part=merge
 export const SETTINGS_AUTOMATION_PATH = "/settings/automation";
+// 그 화면의 탭 이름. 모르는 이름은 말없이 「흐름」 탭이 되므로 글자로 적지 않고 이 타입으로 받는다
+export type AutomationPart = "rework" | "ci" | "merge" | "eval";
+
+export function getAutomationSettingsPath(part: AutomationPart): string {
+  return `${SETTINGS_AUTOMATION_PATH}?part=${part}`;
+}
 
 export function getFilesPath(
   branch: string | null,

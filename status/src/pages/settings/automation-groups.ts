@@ -1,4 +1,5 @@
 // 「설정 › 이슈 자동화」 화면의 탭과, 탭마다 들어가는 설정 칸
+import type { AutomationPart } from "@/config/paths";
 import { FieldKind, type SettingField } from "@/features/settings/types";
 import {
   checkNonNegativeNumber,
@@ -9,7 +10,7 @@ import {
 
 interface AutomationGroup {
   // 주소에 적는 이름
-  part: string;
+  part: AutomationPart;
   tab: string;
   title: string;
   description?: string;

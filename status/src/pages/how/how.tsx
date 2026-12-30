@@ -1,4 +1,4 @@
-// 「동작 방식」 화면. 이슈 하나가 거치는 역할과, 역할이 붙이는 라벨의 뜻을 설명한다
+// 「동작 방식」 화면. 이슈 하나가 거치는 단계와 역할,, 역할이 붙이는 라벨의 뜻을 설명한다
 import { Link } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
@@ -9,16 +9,25 @@ import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
 import { EngineLabel, type Handoff, LABEL_INFOS, ROLES, type Role, RoleKey } from "@/config/engine";
 import {
   AUTOMATION_PATH,
+  getAutomationSettingsPath,
   LOGS_PATH,
-  SETTINGS_AUTOMATION_PATH,
   SETTINGS_PATH,
   SETTINGS_SYSTEM_PATH,
   TESTS_PATH,
 } from "@/config/paths";
 import styles from "@/features/dashboard/components/how/how.module.css";
+import { Stage } from "@/features/dashboard/types";
+import { MODULE_TEXT, STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { StatusTone } from "@/types/shared";
 
-const FLOW_STEPS = ["착수", "일꾼", "테스터", "리뷰어", "지켜보기", "병합(사람 또는 자동)"];
+// 홈과 이슈 화면의 순서 띠와 같은 단계 이름에 그 단계를 맡은 역할을 붙인다. 예: 「작업 · 일꾼」
+const ROLE_STAGES = [Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI];
+const ROLE_STEPS = ROLE_STAGES.map((stage) => `${STAGE_TEXT[stage]} · ${MODULE_TEXT[stage]}`);
+const FLOW_STEPS = [
+  ...ROLE_STEPS,
+  `${STAGE_TEXT[Stage.MERGE]} · 사람 또는 자동`,
+  STAGE_TEXT[Stage.CLOSED],
+];
 
 const FLOW_DOCS_URL = `${ENGINE_REPOSITORY_URL}/blob/main/docs/flow.md#한눈에-보기`;
 
@@ -46,16 +55,19 @@ const ROLE_PLACES: Record<RoleKey, { label: string; to: string }> = {
   [RoleKey.WORK]: AGENT_SETTINGS,
   [RoleKey.TEST]: { label: "설정", to: `${TESTS_PATH}/settings` },
   [RoleKey.REVIEW]: AGENT_SETTINGS,
-  [RoleKey.WATCH]: { label: "설정", to: `${SETTINGS_AUTOMATION_PATH}?part=ci` },
+  [RoleKey.WATCH]: { label: "설정", to: getAutomationSettingsPath("ci") },
   [RoleKey.CLEANUP]: ON_OFF,
-  [RoleKey.EVAL]: { label: "설정", to: `${SETTINGS_AUTOMATION_PATH}?part=eval` },
+  [RoleKey.EVAL]: { label: "설정", to: getAutomationSettingsPath("eval") },
   [RoleKey.WORKSPACE]: AGENT_SETTINGS,
 };
 
 export function HowRoute() {
   return (
     <>
-      <PageHeader title="동작 방식" description="이슈 하나가 PR 이 되기까지 거치는 역할이에요." />
+      <PageHeader
+        title="동작 방식"
+        description="이슈 하나가 PR 이 되기까지 거치는 단계와 역할이에요."
+      />
       <RoleFlow />
       <LabelDictionary />
       {ROLES.map((role) => (
