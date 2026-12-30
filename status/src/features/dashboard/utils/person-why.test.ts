@@ -11,7 +11,6 @@ function comment(body: string): Comment {
   return {
     body,
     created_at: `2026-12-24T08:${String(minute).padStart(2, "0")}:00Z`,
-    html_url: `https://github.invalid/c${minute}`,
   } as Comment;
 }
 
@@ -75,7 +74,6 @@ test("예전 형식의 멈춤 코멘트는 테스터 보고에서 확인하지 �
     ],
     moreCount: 0,
     tab: "test",
-    url: TEST_REPORT.html_url,
   });
 });
 
@@ -140,7 +138,6 @@ test("리뷰는 남은 고칠 점을 앞의 세 줄만 보여 주고 나머지�
     itemsTitle: "남은 고칠 점",
     moreCount: 2,
     tab: "review",
-    url: review.html_url,
   });
   expect(reason?.items.slice(0, 2)).toEqual(["`a.ts:1` 첫째", "`a.ts:2` 둘째"]);
   expect(reason?.items[2]).toHaveLength(161);
@@ -174,8 +171,7 @@ test("검사 이름과 파일 이름은 멈춤 코멘트에서 읽는다. 예전
   expect(findPersonReason(PersonCause.FORBIDDEN_FILES, oldFiles, [oldFiles])).toMatchObject({
     itemsTitle: "손대려던 파일",
     items: [".github/claude.yml"],
-    tab: null,
-    url: oldFiles.html_url,
+    tab: "activity",
   });
   const files = comment(
     "⚠️ 테스터가 고치면 안 되는 파일을 고쳐서 올리지 않았어요.\n\n- **왜**: 테스트 파일(tests/*)이 아닌 파일을 고쳤어요: src/a.ts",
@@ -184,6 +180,15 @@ test("검사 이름과 파일 이름은 멈춤 코멘트에서 읽는다. 예전
     text: "테스트 파일(tests/*)이 아닌 파일을 고쳤어요: src/a.ts",
     items: [],
   });
+});
+
+test("보고에서 근거를 찾지 못한 까닭의 「전체 보기」는 멈춤 코멘트가 있는 활동 탭을 연다", () => {
+  const workStop = comment("⚠️ 작업이 끝까지 가지 못했어요.\n\n- **왜**: 실행이 도중에 끊겼어요.");
+  expect(findPersonReason(PersonCause.WORK_FAILED, workStop, [workStop])?.tab).toBe("activity");
+  const testStop = comment(
+    "⚠️ 테스트를 끝까지 돌리지 못해 통과인지 알 수 없어요.\n\n- **왜**: 테스터가 일부를 확인하지 못했어요.",
+  );
+  expect(findPersonReason(PersonCause.TEST_UNKNOWN, testStop, [testStop])?.tab).toBe("activity");
 });
 
 test("바꾼 것 없이 끝난 일꾼은 결과 보고의 「못 한 것」을 까닭으로 보여 준다", () => {
@@ -200,7 +205,7 @@ test("바꾼 것 없이 끝난 일꾼은 결과 보고의 「못 한 것」을 �
         "설치와 빌드: 명령 실행 승인을 요구해 실행되지 않았어요.",
         "화면 확인: 앱을 띄우지 않았어요.",
       ],
-      tab: null,
+      tab: "overview",
     },
   });
 });

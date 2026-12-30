@@ -104,11 +104,7 @@ function Reason({ reason, issueNumber }: { reason: PersonReason; issueNumber: nu
             그 밖에 <span className="data">{reason.moreCount}</span>개 ·{" "}
           </>
         )}
-        {reason.tab === null ? (
-          <a href={reason.url}>전체 보기</a>
-        ) : (
-          <Link to={getIssuePath(issueNumber, reason.tab)}>전체 보기</Link>
-        )}
+        <Link to={getIssuePath(issueNumber, reason.tab)}>전체 보기</Link>
       </p>
     </div>
   );
