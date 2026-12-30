@@ -6,6 +6,7 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { Button } from "@/components/ui/button";
+import { LeaveConfirm } from "@/components/ui/leave-confirm";
 import { Section } from "@/components/ui/section";
 import { SettingFieldRow } from "@/features/settings/components/setting-field-row";
 import type { SettingField } from "@/features/settings/types";
@@ -153,6 +154,7 @@ function SettingsFields({ groups, hasQuickSetup, savedValues }: SettingsFieldsPr
         );
       })}
       {!isOneGroup && <div className={styles.footer}>{saveRow}</div>}
+      <LeaveConfirm unsavedCount={changedCount} />
     </form>
   );
 }
