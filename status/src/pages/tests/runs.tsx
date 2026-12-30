@@ -21,7 +21,7 @@ import { type TestRow, TestVerdict } from "@/features/tests/types";
 import {
   getRunName,
   makeDurationText,
-  VERDICT_HINT,
+  makeVerdictNote,
   VERDICT_TEXT,
   VERDICT_TONE,
 } from "@/features/tests/utils/tests";
@@ -175,7 +175,10 @@ function RunRow({ row, issue, isChanging, onRerun, onCancel }: RunRowProps) {
           </Link>
         )}
       </td>
-      <td>{status.isFinished ? <Verdict row={row} /> : <NoValue />}</td>
+      {/* 실패한 테스트의 이름이 길어도 오른쪽의 「다시 돌리기」를 밀어내지 않게 줄을 바꾼다 */}
+      <td className={tableStyles.wrap}>
+        {status.isFinished ? <Verdict row={row} /> : <NoValue />}
+      </td>
       <td>
         <RunBadge run={run} />
       </td>
@@ -219,7 +222,7 @@ function Verdict({ row }: { row: TestRow }) {
         )}
       </div>
       {verdict !== TestVerdict.PASSED && (
-        <small className={styles.verdictHint}>{VERDICT_HINT[verdict]}</small>
+        <small className={styles.verdictHint}>{makeVerdictNote(row)}</small>
       )}
     </>
   );

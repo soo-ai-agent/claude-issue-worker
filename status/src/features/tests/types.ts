@@ -20,4 +20,5 @@ export interface TestRow {
   run: WorkflowRun;
   pr: number | null;
   verdict: TestVerdict;
+  failedTests: FailedTest[];
 }

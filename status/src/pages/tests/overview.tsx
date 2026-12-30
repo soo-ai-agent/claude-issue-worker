@@ -22,6 +22,7 @@ import {
   countVerdicts,
   getRunName,
   makeDurationText,
+  makeVerdictNote,
   VERDICT_HINT,
   VERDICT_TEXT,
   VERDICT_TONE,
@@ -111,7 +112,7 @@ function Headline({ running, lastFinished }: HeadlineProps) {
       >
         {getShortTimeText(run.run_started_at)}
       </time>
-      <span>— {VERDICT_HINT[verdict]}.</span>
+      <span>— {makeVerdictNote(lastFinished)}.</span>
       {hasReport ? (
         <Link to={`${TESTS_PATH}/reports?pr=${pr}`}>보고 보기</Link>
       ) : (

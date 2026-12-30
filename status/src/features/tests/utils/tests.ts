@@ -1,5 +1,5 @@
 import { type TestRow, TestVerdict } from "@/features/tests/types";
-import type { TestStep } from "@/features/tests/utils/test-report";
+import { readFailedTests, type TestStep } from "@/features/tests/utils/test-report";
 import type { Comment, WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
@@ -12,10 +12,24 @@ export const VERDICT_TEXT: Record<TestVerdict, string> = {
 
 export const VERDICT_HINT: Record<TestVerdict, string> = {
   [TestVerdict.PASSED]: "검사 명령이 성공했어요",
-  [TestVerdict.FAILED]: "테스트가 깨져 일꾼이 고쳐요",
+  [TestVerdict.FAILED]: "일꾼이 고치고, 정한 횟수에 닿으면 멈춰요",
   [TestVerdict.BLOCKED]: "환경 문제로 끝까지 못 돌았어요",
   [TestVerdict.NONE]: "테스터가 결과를 남기지 않았어요",
 };
+
+// 실행 하나의 판정 옆에 붙이는 한 줄. 실패한 테스트의 이름을 알면 그것을 적는다
+export function makeVerdictNote(row: TestRow): string {
+  const { verdict, failedTests } = row;
+  if (verdict !== TestVerdict.FAILED || failedTests.length === 0) {
+    return VERDICT_HINT[verdict];
+  }
+  const firstName = failedTests[0].name;
+  const otherCount = failedTests.length - 1;
+  if (otherCount === 0) {
+    return `실패한 테스트: ${firstName}`;
+  }
+  return `실패한 테스트: ${firstName} 외 ${otherCount}개`;
+}
 
 export const VERDICT_TONE: Record<TestVerdict, StatusTone> = {
   [TestVerdict.PASSED]: StatusTone.OK,
@@ -79,12 +93,16 @@ export function findRunComment(run: WorkflowRun, comments: Comment[]): Comment |
 export function makeTestRows(runs: WorkflowRun[], commentsByPr: Map<number, Comment[]>): TestRow[] {
   return runs.map((run) => {
     const pr = findRunPr(run);
-    if (pr === null) {
-      return { run, pr, verdict: TestVerdict.NONE };
+    const comment = pr === null ? undefined : findRunComment(run, commentsByPr.get(pr) ?? []);
+    if (comment === undefined) {
+      return { run, pr, verdict: TestVerdict.NONE, failedTests: [] };
     }
-    const comment = findRunComment(run, commentsByPr.get(pr) ?? []);
-    const verdict = comment === undefined ? TestVerdict.NONE : readCommentVerdict(comment);
-    return { run, pr, verdict };
+    return {
+      run,
+      pr,
+      verdict: readCommentVerdict(comment),
+      failedTests: readFailedTests(comment.body),
+    };
   });
 }
 
