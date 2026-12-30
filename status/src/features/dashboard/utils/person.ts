@@ -273,7 +273,7 @@ const GUIDE_BY_CAUSE: Record<PersonCause, Omit<PersonGuide, "cause">> = {
     steps: [
       "마지막 실행 결과를 읽어요.",
       "더 시킬 일이 있으면 코멘트를 남겨요.",
-      "없으면 이슈 목록에서 이슈를 닫아요.",
+      "없으면 이슈 화면 위쪽의 「이슈 닫기」로 닫아요.",
     ],
     actions: [PersonAction.COMMENT],
   },

@@ -1,12 +1,20 @@
 .titleRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   margin: 0 0 var(--space-3) -7px;
 }
 
 .titleRow h2 {
+  flex: 1 1 240px;
+  min-width: 0;
   margin: 0;
+}
+
+/* 고치기와 닫기. 제목 오른쪽에 두고, 좁으면 제목 아래 줄의 오른쪽으로 내려간다 */
+.titleActions {
+  margin-left: auto;
 }
 
 /* 번호는 제목보다 조용하게 둔다 */
@@ -68,6 +76,11 @@
   .back {
     width: var(--control-lg);
     height: var(--control-lg);
+  }
+
+  /* 「고치기」 링크도 곁의 버튼만큼 크게 눌리게 한다 */
+  .titleActions a {
+    min-height: var(--control-lg);
   }
 }
 

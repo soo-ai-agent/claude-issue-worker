@@ -1,10 +1,13 @@
 // 이슈 화면의 틀. 제목, 지금 상태, 탭, 오른쪽 정보 칸을 그리고 가운데에 고른 탭을 넣는다
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link, Outlet, useLocation, useParams } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { RefetchFailure } from "@/components/query/refetch-failure";
+import { Button } from "@/components/ui/button";
+import tableStyles from "@/components/ui/data-table.module.css";
 import { DueDate } from "@/components/ui/due-date";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
@@ -12,8 +15,10 @@ import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { LABEL_INFOS } from "@/config/engine";
 import { getIssueLogsPath, getIssuePath, ISSUES_PATH } from "@/config/paths";
+import { CloseIssueDialog } from "@/features/dashboard/components/close-issue-dialog";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
+import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { PersonCause, Stage, type StageState } from "@/features/dashboard/types";
 import { findGuideWithReason } from "@/features/dashboard/utils/person";
 import { getDetailStage, makeStageSentence, STAGE_TEXT } from "@/features/dashboard/utils/stage";
@@ -21,7 +26,7 @@ import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import { isNotFound } from "@/lib/error-message";
 import { issueDetailOptions } from "@/lib/github/issue";
 import { IssueTabs } from "@/pages/issues/issue/issue-tabs";
-import type { PullRequest } from "@/types/github";
+import type { Issue, PullRequest } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
@@ -59,15 +64,8 @@ export function IssueLayout() {
   const isCommitTab = tab === "commits";
   return (
     <>
-      <div className={styles.titleRow}>
-        <Link className={styles.back} to={ISSUES_PATH} aria-label="이슈 목록으로">
-          <Icon name={IconName.ARROW_LEFT} />
-        </Link>
-        <h2>
-          <a href={detail.issue.html_url}>#{detail.issue.number}</a>{" "}
-          <span className="data">{detail.issue.title}</span>
-        </h2>
-      </div>
+      {/* key 를 빼면 앞 이슈에서 닫지 못했다는 알림이 옮겨 간 이슈에 남는다 */}
+      <IssueTitleRow key={detail.issue.number} issue={detail.issue} />
       <IssueStatus detail={detail} tab={tab} />
       <IssueTabs issueNumber={issueNumber} tab={tab} />
       <RefetchFailure isRefetchError={detailQuery.isRefetchError} />
@@ -77,6 +75,50 @@ export function IssueLayout() {
         </div>
         {!isCommitTab && <IssueFacts detail={detail} isPullRequestTab={tab === "pr"} />}
       </div>
+    </>
+  );
+}
+
+// 제목 줄. 이슈를 고치고 닫는 동작을 이슈 목록의 줄과 같은 차례, 같은 꼴로 제목 곁에 둔다
+function IssueTitleRow({ issue }: { issue: Issue }) {
+  const closing = useChangeIssue().close;
+  const [isAsking, setIsAsking] = useState(false);
+
+  function closeDialog() {
+    setIsAsking(false);
+  }
+
+  return (
+    <>
+      <div className={styles.titleRow}>
+        <Link className={styles.back} to={ISSUES_PATH} aria-label="이슈 목록으로">
+          <Icon name={IconName.ARROW_LEFT} />
+        </Link>
+        <h2>
+          <a href={issue.html_url}>#{issue.number}</a> <span className="data">{issue.title}</span>
+        </h2>
+        <div className={`${tableStyles.actions} ${styles.titleActions}`}>
+          <Link to={getIssuePath(issue.number, "edit")}>고치기</Link>
+          {issue.state === "open" && (
+            <Button
+              data-variant="danger"
+              disabled={closing.isPending}
+              onClick={() => setIsAsking(true)}
+            >
+              이슈 닫기
+            </Button>
+          )}
+        </div>
+      </div>
+      {closing.error !== null && <QueryErrorNotice error={closing.error} />}
+      {isAsking && (
+        <CloseIssueDialog
+          issue={issue}
+          isPending={closing.isPending}
+          onConfirm={() => closing.mutate(issue.number, { onSettled: closeDialog })}
+          onClose={closeDialog}
+        />
+      )}
     </>
   );
 }

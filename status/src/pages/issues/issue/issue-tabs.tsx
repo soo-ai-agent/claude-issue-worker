@@ -9,7 +9,6 @@ const TAB_GROUPS = [
     label: "내용",
     tabs: [
       { name: "body", label: "본문" },
-      { name: "edit", label: "고치기" },
       { name: "plan", label: "계획" },
       { name: "prompt", label: "지시문" },
     ],
@@ -36,7 +35,9 @@ const TAB_GROUPS = [
 ];
 
 export function IssueTabs({ issueNumber, tab }: { issueNumber: number; tab: string | undefined }) {
-  const openGroup = TAB_GROUPS.find((group) => group.tabs.some((item) => item.name === tab));
+  // 「고치기」(/issues/31/edit)는 탭이 아니라 제목 줄에서 연다. 고치는 동안에는 「내용 › 본문」을 켜 둔다
+  const shownTab = tab === "edit" ? "body" : tab;
+  const openGroup = TAB_GROUPS.find((group) => group.tabs.some((item) => item.name === shownTab));
   const groupItems = TAB_GROUPS.map((group) => ({
     // 묶음을 누르면 그 묶음의 첫 탭이 열린다
     to: getIssuePath(issueNumber, group.tabs[0].name),
@@ -46,7 +47,7 @@ export function IssueTabs({ issueNumber, tab }: { issueNumber: number; tab: stri
   const tabItems = (openGroup?.tabs ?? []).map((item) => ({
     to: getIssuePath(issueNumber, item.name),
     label: item.label,
-    isActive: () => item.name === tab,
+    isActive: () => item.name === shownTab,
   }));
   return (
     <>
