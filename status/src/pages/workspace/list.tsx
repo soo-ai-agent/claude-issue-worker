@@ -114,8 +114,8 @@ function WorkspaceRow({ workspace, remove }: WorkspaceRowProps) {
       </td>
       <td>
         <div className={tableStyles.actions}>
-          <RemoveButton workspace={workspace} remove={remove} />
           <Link to={getWorkspacePath(workspace.name, "chat")}>대화 열기</Link>
+          <RemoveButton workspace={workspace} remove={remove} />
         </div>
       </td>
     </tr>
