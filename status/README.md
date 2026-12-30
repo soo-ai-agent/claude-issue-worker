@@ -136,14 +136,7 @@ Eval 은 요약, 사례, 추이 하위 탭(`?view=`)으로, 설정의 이슈 자
 
 ## 켜기
 
-엔진을 처음 켜는 순서는 [켜기](../docs/setup.md)에 있고, 아래는 그 4단계다.
-작업 저장소가 공개이거나 Pages 를 쓸 수 있는 요금제일 때 한다.
-
-1. 작업 저장소 Settings > Pages 의 Source 를 "GitHub Actions" 로 바꾼다.
-2. 그다음에 `claude-dispatch.yml` 맨 아래 `status` 잡의 주석을 풀어 기본 브랜치에 올린다.
-   Source 를 바꾸기 전에 `status` 잡이 돌면 그 실행은 실패로 남는다.
-3. `claude-dispatch` 를 한 번 띄운다. 주소는 `https://<소유자>.github.io/<저장소>/` 다.
-4. 페이지의 토큰 메뉴에 토큰을 넣는다.
+켜는 순서는 [켜기](../docs/setup.md#4단계-대시보드-켜기)의 4단계에 있다. 마지막에 넣는 토큰은 아래와 같다.
 
 토큰은 그 저장소에 Actions, Contents, Issues, Pull requests 쓰기와 Secrets 읽기 권한을 준 fine-grained 토큰이다.
 토큰 화면의 「GitHub 에서 토큰 만들기」 버튼이 이 권한을 미리 채워 준다.
@@ -165,7 +158,6 @@ Secrets 읽기는 설정 > 시스템의 설치 점검이 Claude 로그인 키(`C
 네트워크가 끊겼거나 GitHub 요청 한도에 닿은 실패에는 나오지 않는다.
 
 페이지 주소는 누구나 열 수 있지만, 토큰을 넣지 않으면 토큰 입력 화면만 보이고 GitHub 에 요청을 보내지 않는다.
-무료 요금제에서는 공개 저장소에서만 Pages 를 켤 수 있다.
 
 ## 직접 실행하기
 
