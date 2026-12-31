@@ -1,6 +1,6 @@
 # engine - Claude 자동화 엔진 (GitHub)
 
-**GitHub Actions 기반 Claude Code 에이전트의 원격 실행 모니터링·제어 대시보드**
+**GitHub Actions 기반 Claude Code 에이전트의 원격 실행 모니터링/제어 대시보드**
 
 사람이 이슈에 일을 적으면 에이전트가 GitHub Actions 에서 계획, 구현, 테스트, 리뷰를 거쳐 PR 까지 올린다.  
 대시보드([status/](status/))는 그 과정을 실시간으로 보여 주고, 사람은 질문에 답하기, 멈춤, 병합처럼 결정이 필요한 순간에만 끼어든다.  
@@ -25,13 +25,13 @@
 
 ### 작업 저장소에 맞춘다
 
-| 문서                                                          | 내용                                                                                                                                                         |
-|---------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [설정](docs/settings.md)                                      | 역할, 스킬, 테스트 명령, 리뷰 기준을 작업 저장소마다 바꾸는 법과 설정 항목 전체                                                                              |
-| [공유 스킬 저장소](docs/setup.md#공유-스킬-저장소-쓰기)       | 여러 작업 저장소가 함께 쓰는 스킬 저장소를 `CLAUDE_SKILLS_REPO` 로 실행마다 받아 싣는 법(비공개면 `CLAUDE_SKILLS_TOKEN`)                                     |
-| [하네스](docs/harness.md)                                     | CLAUDE.md, 안전망 훅과 체크포인트, /compact, TDD·SDD 고르기, AI 코드 리뷰                                                                                    |
-| [template/](template/)                                        | 작업 저장소에 복사할 파일: 워크플로 여섯 개(테스터·새 이슈 대화·Eval 은 선택), 설정 파일, `claude-issue`·`minimal-tests`·`code-reviewer` 스킬과 그 Eval 사례 |
-| [claude-issue](template/.claude/skills/claude-issue/SKILL.md) | 로컬 Claude Code 가 요구사항을 완료 기준이 있는 GitHub 이슈로 써서 `claude` 라벨과 함께 올리는 스킬                                                          |
+| 문서                                                          | 내용                                                                                                                                                              |
+|---------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [설정](docs/settings.md)                                      | 역할, 스킬, 테스트 명령, 리뷰 기준을 작업 저장소마다 바꾸는 법과 설정 항목 전체                                                                                   |
+| [공유 스킬 저장소](docs/setup.md#공유-스킬-저장소-쓰기)       | 여러 작업 저장소가 함께 쓰는 스킬 저장소를 `CLAUDE_SKILLS_REPO` 로 실행마다 받아 싣는 법(비공개면 `CLAUDE_SKILLS_TOKEN`)                                          |
+| [하네스](docs/harness.md)                                     | CLAUDE.md, 안전망 훅과 체크포인트, /compact, TDD/SDD 고르기, AI 코드 리뷰                                                                                         |
+| [template/](template/)                                        | 작업 저장소에 복사할 파일: 워크플로 여섯 개(테스터, 새 이슈 대화, Eval 은 선택), 설정 파일, 스킬(`claude-issue`, `minimal-tests`, `code-reviewer`)과 그 Eval 사례 |
+| [claude-issue](template/.claude/skills/claude-issue/SKILL.md) | 로컬 Claude Code 가 요구사항을 완료 기준이 있는 GitHub 이슈로 써서 `claude` 라벨과 함께 올리는 스킬                                                               |
 
 ### 역할을 하나씩 본다
 
@@ -43,7 +43,7 @@
 | [review](review/README.md)       | 리뷰어       | PR 을 판정하고, 고칠 곳이 있으면 일꾼을 다시 부른다                             |
 | [cleanup](cleanup/README.md)     | 정리         | 끝난 작업이 남긴 이슈와 PR 을 닫는다                                            |
 | [watch](watch/README.md)         | 지켜보기     | 멈춘 실행을 다시 돌리고, PR 의 CI 와 병합 관문을 본다                           |
-| [workspace](workspace/README.md) | 새 이슈 대화 | 대시보드의 「새 이슈」에서 사람과 대화하며 이슈 초안을 쓴다. 코드는 읽기만 한다 |
+| [workspace](workspace/README.md) | 새 이슈 대화 | 대시보드의 「새 이슈」에서 사람과 대화하며 이슈 초안을 쓴다(코드는 읽기만 한다) |
 | [eval](eval/README.md)           | Eval         | 스킬을 평가 사례로 채점하고, 점수가 떨어진 PR 을 막는다                         |
 
 ### 엔진을 고친다

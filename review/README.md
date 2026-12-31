@@ -43,9 +43,9 @@ flowchart TD
 
 | 파일                              | 하는 일                                         |
 |-----------------------------------|-------------------------------------------------|
-| `review`                          | 리뷰 프로그램. `main()` 의 한 줄이 한 단계다    |
-| `review-contract.md`              | 판정 형식 기본값. 리뷰어에게 그대로 넘어간다    |
-| `review-prompt.md`                | 리뷰어에게 주는 지시문. 끝에 판정 형식이 붙는다 |
+| `review`                          | 리뷰 프로그램(`main()` 의 한 줄이 한 단계다)    |
+| `review-contract.md`              | 판정 형식 기본값(리뷰어에게 그대로 넘어간다)    |
+| `review-prompt.md`                | 리뷰어에게 주는 지시문(끝에 판정 형식이 붙는다) |
 | `specs-prompt.md`                 | `specs/` 스펙이 있을 때 지시문에 끼우는 글      |
 | `tester-prompt.md`                | 테스터가 있을 때 지시문에 끼우는 글             |
 | `impact-prompt.md`                | 영향 범위를 계산했을 때 지시문에 끼우는 글      |
@@ -66,7 +66,8 @@ flowchart TD
 ### 사람이 올린 PR 도 받게 하기
 
 템플릿은 사람이 올린 PR 을 받지 않는다.  
-받게 하려면 작업 저장소의 `claude-review.yml` 과 `claude-test.yml` 에 `pull_request` 트리거를 더하고, PR 번호를 `github.event.pull_request.number` 에서도 읽게 한다.  
+받게 하려면 작업 저장소의 `claude-review.yml` 과 `claude-test.yml` 에 `pull_request` 트리거를 더한다.  
+PR 번호는 `github.event.pull_request.number` 에서도 읽게 한다.  
 `claude-test.yml` 은 그 이벤트일 때 `command_only: true` 를 넘긴다.
 
 - 테스터를 쓰는 저장소에서는 이벤트로 깨어난 리뷰어가 아무것도 하지 않고 끝나고, 테스트 명령이 통과하면 테스터가 리뷰어를 띄운다.

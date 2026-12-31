@@ -1,4 +1,4 @@
-# eval — 스킬 Eval
+# eval - 스킬 Eval
 
 > 하는 일: `.claude/evals/<스킬>` 의 사례로 `.claude/skills/<스킬>` 을 채점하고, 기본 브랜치의 마지막 결과보다 떨어진 PR 을 막는다<br>
 > 띄우는 곳: 작업 저장소의 `claude-eval.yml` (스킬이나 사례를 고친 PR, 기본 브랜치 push, 손으로 실행, 대시보드 「Eval」 화면의 「Eval 돌리기」)
@@ -24,8 +24,8 @@ flowchart LR
 
 | 단계   | 맡는 것                                                                                            | 하는 일                                                                                                    |
 |--------|----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
-| 사례   | `.claude/evals/<스킬>/<사례>/prompt.md`, 없으면 공유 스킬 저장소의 `evals/<스킬>/<사례>/prompt.md` | 스킬에 줄 요청. 코드 리뷰 스킬은 결함을 심은 diff 와 문제없는 diff                                         |
-| 실행기 | `claude plugin eval`                                                                               | 사례마다 깨끗한 `claude -p` 를 `CLAUDE_EVAL_RUNS` 번 돌린다. 스킬과 사례를 임시 플러그인으로 감싸서 넘긴다 |
+| 사례   | `.claude/evals/<스킬>/<사례>/prompt.md`, 없으면 공유 스킬 저장소의 `evals/<스킬>/<사례>/prompt.md` | 스킬에 줄 요청(코드 리뷰 스킬은 결함을 심은 diff 와 문제없는 diff)                                         |
+| 실행기 | `claude plugin eval`                                                                               | 임시 플러그인으로 감싼 스킬과 사례를 넘겨받아, 사례마다 깨끗한 `claude -p` 를 `CLAUDE_EVAL_RUNS` 번 돌린다 |
 | 채점기 | `<사례>/graders/<기준>-<이름>.md`                                                                  | regex(글자로 확인)와 llm(채점 기준을 모델이 셋이 투표해 판정)                                              |
 | 리포트 | `compare.js`                                                                                       | 기준별 점수, 사례별 실패 사유, 앞선 결과와의 차이, 실패 로그                                               |
 
@@ -59,13 +59,13 @@ flowchart LR
 | 값                              | 뜻                                                                                                                                                     |
 |---------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `overall`, `criteria`           | 전체 점수와 기준별 점수(그 기준 채점기가 통과한 비율)                                                                                                  |
-| `gatePassRate`                  | 채점 통과율. 사례 × 채점기 × 회차 칸 가운데 통과한 비율                                                                                                |
-| `allGatesPass`                  | 전체 통과. 모든 채점기를 모든 회차에서 통과하고 실행 오류도 없는 사례의 비율                                                                           |
-| `judgeRepro`                    | 채점 일관성. llm 채점기의 판정 가운데 채점 모델의 세 표(`judgeVotes`)가 같았던 비율. regex 채점기는 빼고, 없으면 `null`                                |
+| `gatePassRate`                  | 채점 통과율: 사례 × 채점기 × 회차 칸 가운데 통과한 비율                                                                                                |
+| `allGatesPass`                  | 전체 통과: 모든 채점기를 모든 회차에서 통과하고 실행 오류도 없는 사례의 비율                                                                           |
+| `judgeRepro`                    | 채점 일관성: llm 채점기의 판정 가운데 채점 모델의 세 표(`judgeVotes`)가 같았던 비율(regex 채점기는 빼고, 없으면 `null`)                                |
 | `latencyP50`                    | 회차마다 걸린 시간(`durationSeconds`)의 중앙값(초)                                                                                                     |
 | `costUsd`, `margin`, `pr`       | 비용, 막는 여유(`CLAUDE_EVAL_MARGIN`), PR 결과면 PR 번호                                                                                               |
 | `cases[].graders`               | 채점기마다 `type`(regex, llm), `criterion`, `passRate`, `runs`, 판정 수(`judged`)와 만장일치 수(`unanimous`), 근거(`explanation`), 채점 기준(`rubric`) |
-| `cases[].output`                | 첫 회차의 스킬의 답(채점기의 evidence). 4000자까지                                                                                                     |
+| `cases[].output`                | 첫 회차의 스킬의 답(채점기의 evidence, 4000자까지)                                                                                                     |
 | `cases[].description`, `tags`   | 사례 `prompt.md` 머리말의 `description:`, `tags: [a, b]`                                                                                               |
 | `cases[].allPassed`, `failures` | 다 통과했는지, 실패한 채점과 사유                                                                                                                      |
 
@@ -77,7 +77,7 @@ flowchart LR
 | 경로                                       | 쓰는 때                                             | 읽는 곳                      |
 |--------------------------------------------|-----------------------------------------------------|------------------------------|
 | `results/<스킬>/latest.json`, `<sha>.json` | 기본 브랜치 (`CLAUDE_EVAL_SAVE=true`)               | 다음 PR 의 기준, 대시보드    |
-| `results/<스킬>/history.json`              | 기본 브랜치. 점수와 묶음 지표만 한 줄씩             | 대시보드의 추이              |
+| `results/<스킬>/history.json`              | 기본 브랜치(점수와 묶음 지표만 한 줄씩)             | 대시보드의 추이              |
 | `results/<스킬>/failures.md`               | 기본 브랜치                                         | 「실패 로그로 Skill 고치기」 |
 | `results/<스킬>/pr/<번호>.json`            | PR (`CLAUDE_PR_NUMBER` 가 있고 저장을 켜지 않은 때) | 대시보드의 후보              |
 
@@ -111,7 +111,9 @@ PR 결과는 추이와 다음 PR 의 기준을 바꾸지 않는다.
    PR 이 사례까지 고쳤으면 그 사실을 보고에 적는다.
 
 엔진은 `github.token` 으로 PR 을 열고 머지한다.  
-이 토큰이 일으킨 이벤트는 다른 워크플로를 띄우지 않으므로, 일꾼이 `.claude/skills` 나 `.claude/evals` 를 고친 PR 을 열거나 고치면 `claude-eval.yml` 을 PR 브랜치에서 `pr_number` 와 함께 `workflow_dispatch` 로 직접 띄운다.  
+이 토큰이 일으킨 이벤트는 다른 워크플로를 띄우지 않는다.  
+그래서 일꾼이 `.claude/skills` 나 `.claude/evals` 를 고친 PR 을 열거나 고치면 `claude-eval.yml` 을 직접 띄운다.  
+이때 PR 브랜치에서 `pr_number` 와 함께 `workflow_dispatch` 로 띄운다.  
 자동 병합 관문이 그런 PR 을 기본 브랜치로 머지하면 기본 브랜치에서 한 번 더 띄워 결과를 쌓는다.  
 워크플로 파일 이름이 다르면 `CLAUDE_EVAL_WORKFLOW` 로 알려 준다.
 

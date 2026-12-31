@@ -52,25 +52,25 @@ Eval 을 쓰면 `claude-eval.yml` 의 `branches: [main]` 을 작업 저장소의
 
 | 파일                                        | 하는 일                                                                     |
 |---------------------------------------------|-----------------------------------------------------------------------------|
-| `.github/workflows/claude-dispatch.yml`     | 이슈가 바뀌거나 역할이 끝날 때 착수하고 정리한다. 필수                      |
-| `.github/workflows/claude-work.yml`         | 착수, 테스터, 리뷰어가 띄울 때 코드를 고친다. 필수                          |
-| `.github/workflows/claude-test.yml`         | 일꾼이 PR 을 올리면 테스트를 쓰고 돌린다. 선택                              |
-| `.github/workflows/claude-review.yml`       | PR 이 테스트를 통과하면(테스터가 없으면 PR 이 올라오면) 리뷰한다. 필수      |
-| `.github/workflows/claude-workspace.yml`    | 대시보드의 「새 이슈」에서 초안 대화를 할 때 띄운다. 선택                   |
-| `.github/workflows/claude-eval.yml`         | 스킬이나 평가 사례를 고치면 스킬을 채점한다. 「Eval」 메뉴가 읽는다. 선택   |
-| `.github/ISSUE_TEMPLATE/claude-task.yml`    | GitHub 에서 새 이슈를 만들 때 쓰는 양식. `claude` 라벨이 붙는다. 선택       |
-| `.github/claude.yml`                        | 역할, 스킬, 리뷰 기준 설정. 전부 선택이다                                   |
-| `.claude/skills/claude-issue/SKILL.md`      | 요구사항을 GitHub 이슈로 올리는 로컬 스킬. 선택                             |
-| `.claude/skills/minimal-tests/SKILL.md`     | 테스터가 테스트를 쓰는 기준. `claude.yml` 의 `CLAUDE_TEST_SKILLS` 가 싣는다 |
-| `.claude/skills/code-reviewer/SKILL.md`     | 리뷰어가 PR 을 읽는 기준. `claude.yml` 의 `CLAUDE_REVIEW_SKILLS` 가 싣는다  |
-| `.claude/skills/agentic-coding/SKILL.md`    | 코딩 일을 맡았을 때의 순서, 확인, 보고 방식. 선택                           |
-| `.claude/skills/commit-convention/SKILL.md` | 커밋 메시지 형식과 커밋 단위. 선택                                          |
-| `.claude/skills/commit-splitting/`          | 섞인 변경을 역할별 커밋으로 나누는 절차. 선택                               |
-| `.claude/skills/markdown-style/SKILL.md`    | Markdown 파일의 줄 길이, 표, 목록 형식. 선택                                |
-| `.claude/evals/code-reviewer/`              | `code-reviewer` 스킬을 채점할 평가 사례. Eval 을 쓸 때만 쓰인다. 선택       |
-| `.claude/settings.json`, `.claude/hooks/`   | 위험한 명령과 설정 파일 편집을 막고 편집마다 체크포인트를 남기는 훅. 선택   |
-| `CLAUDE.md`                                 | 프로젝트 기억. `<채우기>` 를 저장소에 맞게 고친다. 선택                     |
-| `brain/`                                    | 설계 결정과 개발일지 노트. 대시보드의 「브레인」 메뉴가 보여 준다. 선택     |
+| `.github/workflows/claude-dispatch.yml`     | 이슈가 바뀌거나 역할이 끝날 때 착수하고 정리한다(필수)                      |
+| `.github/workflows/claude-work.yml`         | 착수, 테스터, 리뷰어가 띄울 때 코드를 고친다(필수)                          |
+| `.github/workflows/claude-test.yml`         | 일꾼이 PR 을 올리면 테스트를 쓰고 돌린다(선택)                              |
+| `.github/workflows/claude-review.yml`       | PR 이 테스트를 통과하면(테스터가 없으면 PR 이 올라오면) 리뷰한다(필수)      |
+| `.github/workflows/claude-workspace.yml`    | 대시보드의 「새 이슈」에서 초안 대화를 할 때 띄운다(선택)                   |
+| `.github/workflows/claude-eval.yml`         | 스킬이나 평가 사례를 고치면 스킬을 채점한다(선택, 「Eval」 메뉴가 읽는다)   |
+| `.github/ISSUE_TEMPLATE/claude-task.yml`    | GitHub 에서 새 이슈를 만들 때 쓰는 양식(선택, `claude` 라벨이 붙는다)       |
+| `.github/claude.yml`                        | 역할, 스킬, 리뷰 기준 설정(전부 선택이다)                                   |
+| `.claude/skills/claude-issue/SKILL.md`      | 요구사항을 GitHub 이슈로 올리는 로컬 스킬(선택)                             |
+| `.claude/skills/minimal-tests/SKILL.md`     | 테스터가 테스트를 쓰는 기준(`claude.yml` 의 `CLAUDE_TEST_SKILLS` 가 싣는다) |
+| `.claude/skills/code-reviewer/SKILL.md`     | 리뷰어가 PR 을 읽는 기준(`claude.yml` 의 `CLAUDE_REVIEW_SKILLS` 가 싣는다)  |
+| `.claude/skills/agentic-coding/SKILL.md`    | 코딩 일을 맡았을 때의 순서, 확인, 보고 방식(선택)                           |
+| `.claude/skills/commit-convention/SKILL.md` | 커밋 메시지 형식과 커밋 단위(선택)                                          |
+| `.claude/skills/commit-splitting/`          | 섞인 변경을 역할별 커밋으로 나누는 절차(선택)                               |
+| `.claude/skills/markdown-style/SKILL.md`    | Markdown 파일의 줄 길이, 표, 목록 형식(선택)                                |
+| `.claude/evals/code-reviewer/`              | `code-reviewer` 스킬을 채점할 평가 사례(선택, Eval 을 쓸 때만 쓰인다)       |
+| `.claude/settings.json`, `.claude/hooks/`   | 위험한 명령과 설정 파일 편집을 막고 편집마다 체크포인트를 남기는 훅(선택)   |
+| `CLAUDE.md`                                 | 프로젝트 기억(선택, `<채우기>` 를 저장소에 맞게 고친다)                     |
+| `brain/`                                    | 설계 결정과 개발일지 노트(선택, 대시보드의 「브레인」 메뉴가 보여 준다)     |
 
 `claude-issue` 는 로컬 Claude Code 가 쓰는 스킬이다.  
 Claude Code 에 "이 요구사항을 GitHub 이슈로 올려줘" 라고 하면:
@@ -91,12 +91,12 @@ Claude Code 에 "이 요구사항을 GitHub 이슈로 올려줘" 라고 하면:
 
 | 위치                                       | 설정                                                                                |
 |--------------------------------------------|-------------------------------------------------------------------------------------|
-| Settings > Secrets and variables > Actions | Secret `CLAUDE_CODE_OAUTH_TOKEN`. 로컬에서 `claude setup-token` 으로 발급           |
-| Settings > Secrets and variables > Actions | 선택: Secret `CLAUDE_MCP_ENV`. `.mcp.json` 의 `${이름}` 값을 한 줄에 `이름=값` 으로 |
-| Settings > Secrets and variables > Actions | 선택: Secret `CLAUDE_SKILLS_TOKEN`. 비공개 공유 스킬 저장소를 읽을 토큰             |
+| Settings > Secrets and variables > Actions | Secret `CLAUDE_CODE_OAUTH_TOKEN`(로컬에서 `claude setup-token` 으로 발급)           |
+| Settings > Secrets and variables > Actions | 선택: Secret `CLAUDE_MCP_ENV`(`.mcp.json` 의 `${이름}` 값을 한 줄에 `이름=값` 으로) |
+| Settings > Secrets and variables > Actions | 선택: Secret `CLAUDE_SKILLS_TOKEN`(비공개 공유 스킬 저장소를 읽을 토큰)             |
 | Settings > Actions > General               | "Allow GitHub Actions to create and approve pull requests" 켜기                     |
 | Settings > General > Pull Requests         | "Automatically delete head branches" 켜기                                           |
-| Issues > Labels                            | `claude` 만들기. 다른 `claude-*` 라벨은 엔진이 처음 붙일 때 생긴다                  |
+| Issues > Labels                            | `claude` 만들기(다른 `claude-*` 라벨은 엔진이 처음 붙일 때 생긴다)                  |
 | Settings > Branches                        | 기본 브랜치에 PR 없이 push 하지 못하게 보호 규칙 추가                               |
 
 개인 접근 토큰(PAT)은 만들지 않는다.  
@@ -208,8 +208,8 @@ GitHub Pages 에 올리므로 작업 저장소가 공개이거나 Pages 를 쓸 
 | 다음 개발 추천받기 | 없다                                                                 | 홈 맨 아래의 「Claude 에게 추천받기」          |
 | 자동 착수 끄기     | Actions 탭 > `claude-dispatch` > "Disable workflow"                  | 「자동화」의 「자동화 끄기」                   |
 | 확인 주기 바꾸기   | `claude-dispatch.yml` 의 `cron`                                      | 없다                                           |
-| 이슈를 다시 시키기 | 그 이슈에 코멘트를 단다. 라벨은 건드리지 않는다                      | 그 이슈의 「개요」에서 코멘트를 남긴다         |
-| 멈춘 작업 풀기     | 이슈에서 `claude-working` 라벨을 뗀다. 그대로 둬도 2시간 뒤에 풀린다 | 없다                                           |
+| 이슈를 다시 시키기 | 그 이슈에 코멘트를 단다(라벨은 건드리지 않는다)                      | 그 이슈의 「개요」에서 코멘트를 남긴다         |
+| 멈춘 작업 풀기     | 이슈에서 `claude-working` 라벨을 뗀다(그대로 둬도 2시간 뒤에 풀린다) | 없다                                           |
 | 멈춘 PR 찾기       | PR 목록에서 `label:claude-halted` 로 거른다                          | 홈의 「내가 할 일」, 「이슈」 > 「내가 할 일」 |
 | 손으로 일 시키기   | Actions 탭 > `claude-work` > "Run workflow" 에 지시를 적는다         | 없다                                           |
 | 빠진 설치 찾기     | 위 「안 될 때」의 순서로 본다                                        | 「설정」 > 「시스템」의 「설치 점검」          |

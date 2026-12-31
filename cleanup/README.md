@@ -29,7 +29,7 @@ Claude 를 쓰지 않는다.
 
 | 파일                               | 하는 일                                   |
 |------------------------------------|-------------------------------------------|
-| `cleanup`                          | 정리 프로그램. `main()` 이 하는 일 전부다 |
+| `cleanup`                          | 정리 프로그램(`main()` 이 하는 일 전부다) |
 | `../shared/github.py`              | GitHub 에 요청을 보낸다                   |
 | `tests/test_cleanup.py`            | 작업 중 판정 검사                         |
 | `../.github/workflows/cleanup.yml` | 프로그램을 GitHub Actions 에서 돌린다     |

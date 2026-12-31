@@ -13,7 +13,7 @@ Claude 가 작업 저장소에서 안전하고 싸게 일하도록 둘러싸는 
 | 프로젝트마다 고르는 TDD, SDD  | 일꾼 프롬프트                                                                                  | `.github/claude.yml` 의 `CLAUDE_DEV_MODE`      |
 | AI 코드 리뷰                  | 리뷰어 역할, `code-reviewer` 스킬, Eval                                                        | `claude-review.yml`, `claude-eval.yml` 을 복사 |
 | 코드베이스 두 번째 뇌         | `brain/Main.md` 와 개발일지, ADR                                                               | `brain/Main.md` 가 있으면 일꾼이 읽고 쓴다     |
-| 코드 영향 범위                | `shared/impact.js` 가 바뀐 파일을 import 하는 파일을 센다                                      | JS/TS 저장소면 켜진다. 설정은 없다             |
+| 코드 영향 범위                | `shared/impact.js` 가 바뀐 파일을 import 하는 파일을 센다                                      | JS/TS 저장소면 켜진다(설정은 없다)             |
 
 ## CLAUDE.md
 
@@ -36,28 +36,38 @@ Claude Code 는 저장소 맨 위의 `CLAUDE.md` 를 실행할 때마다 읽는�
 |----------------------------------------|--------------------|-----------------------------------------------------------------------|
 | `PreToolUse`(`Bash`)                   | `guard-bash.sh`    | 되돌릴 수 없는 명령을 종료 코드 2 로 막고 이유를 Claude 에게 돌려준다 |
 | `PreToolUse`(`Edit\|Write\|MultiEdit`) | `guard-edit.sh`    | 설정 파일 편집을 막고, 편집 직전 작업 트리를 체크포인트로 남긴다      |
-| `SessionStart`(`compact`)              | `after-compact.sh` | 압축 뒤 맥락을 다시 넣는다. 아래 `/compact` 절에서 다룬다             |
+| `SessionStart`(`compact`)              | `after-compact.sh` | 압축 뒤 맥락을 다시 넣는다(아래 `/compact` 절에서 다룬다)             |
 
 `guard-bash.sh` 가 막는 명령은 아래와 같다.
 
-- 루트, 홈, 현재 폴더, 상위 폴더 전체를 지우는 `rm -r` (`rm -rf /`, `rm -rf ~`, `rm -rf .`, `rm -rf *` 등)과 체크포인트가 든 `.git` 을 지우는 `rm -r`
+- 루트, 홈, 현재 폴더, 상위 폴더 전체를 지우는 `rm -r` (`rm -rf /`, `rm -rf ~`, `rm -rf .`, `rm -rf *` 등)
+- 체크포인트가 든 `.git` 을 지우는 `rm -r`
 - `git push --force`, `git push -f`, `git push origin +main` (`--force-with-lease` 는 막지 않는다)
 - `git -C <폴더> reset --hard` 처럼 전역 옵션이 낀 경우도 똑같이 막는다
-- `git reset --hard`, `git clean -f`/`--force`, `git checkout -- .`, `git checkout .`, `git checkout -f`, `git restore .` (`--worktree` 없이 `--staged` 만 쓰면 막지 않는다)
+- `git reset --hard`, `git clean -f`/`--force`, `git checkout -- .`, `git checkout .`, `git checkout -f`
+- `git restore .` (`--worktree` 없이 `--staged` 만 쓰면 막지 않는다)
 - `git push --delete`, `git push -d`, `git push origin :main` 같은 원격 브랜치 지우기, `git branch -D`, `git branch -d --force`
 - 체크포인트를 지울 수 있는 `git update-ref -d`, 넣어 둔 변경을 지우는 `git stash drop`, `git stash clear`
 - `DROP TABLE`, `DROP DATABASE`, `chmod -R 777`
 
-`rm -rf node_modules` 처럼 폴더 하나를 지우는 명령과 엔진이 쓰는 `git add`, `git commit`, `git status`, `git diff`, `git log`, `npm test` 는 막지 않는다.  
+`rm -rf node_modules` 처럼 폴더 하나를 지우는 명령은 막지 않는다.  
+엔진이 쓰는 `git add`, `git commit`, `git status`, `git diff`, `git log`, `npm test` 도 막지 않는다.  
 `git commit` 의 메시지는 보지 않는다.  
 다른 명령은 글 안의 낱말로 판단하므로, `grep "DROP TABLE"` 처럼 그 낱말을 찾기만 하는 명령도 막힐 수 있다.
 
-`guard-edit.sh` 는 `.github/claude.yml`, `.github/workflows/*`, `.claude/settings.json`, `.claude/settings.local.json`, `.claude/hooks/*` 편집을 막는다.  
+`guard-edit.sh` 는 아래 파일의 편집을 막는다.  
 Claude 가 안전장치를 스스로 끄지 못하게 하기 위해서다.
+
+- `.github/claude.yml`
+- `.github/workflows/*`
+- `.claude/settings.json`
+- `.claude/settings.local.json`
+- `.claude/hooks/*`
 
 ### 체크포인트 되돌리기
 
-`guard-edit.sh` 는 편집 직전마다 `git stash create` 로 작업 트리를 커밋 하나로 만들어 `refs/claude/checkpoints/<epoch>-<n>` ref(`<n>` 은 `001` 처럼 세 자리)에 남긴다.  
+`guard-edit.sh` 는 편집 직전마다 `git stash create` 로 작업 트리를 커밋 하나로 만든다.  
+이 커밋은 `refs/claude/checkpoints/<epoch>-<n>` ref(`<n>` 은 `001` 처럼 세 자리)에 남긴다.  
 작업 트리와 stash 목록은 바뀌지 않는다.  
 바뀐 것이 없으면 `HEAD` 를 남긴다.  
 최근 50개만 두고, 체크포인트를 만들지 못해도 편집은 막지 않는다.
@@ -96,9 +106,9 @@ bash .claude/hooks/restore.sh restore 1766100000-001   # 그 시점의 변경을
 
 | 방식               | 일꾼이 하는 일                                                                                           |
 |--------------------|----------------------------------------------------------------------------------------------------------|
-| `sdd`              | 명세(`specs/` 나 `.claude-spec.md`)의 완료 기준을 먼저 세우고 구현한다. 테스트는 테스터가 구현 뒤에 쓴다 |
-| `tdd`, 테스터 없음 | 완료 기준마다 실패하는 테스트 커밋(빨강) → 통과시키는 구현 커밋(초록) → 정리 커밋 순서로 간다            |
-| `tdd`, 테스터 있음 | 계획의 「검증 방법」에 완료 기준마다 테스트 사례를 적고 구현한다. 테스트 코드는 여전히 테스터가 쓴다     |
+| `sdd`              | 명세(`specs/` 나 `.claude-spec.md`)의 완료 기준을 먼저 세우고 구현한다(테스트는 테스터가 구현 뒤에 쓴다) |
+| `tdd`, 테스터 없음 | 완료 기준마다 실패하는 테스트 커밋(빨강) -> 통과시키는 구현 커밋(초록) -> 정리 커밋 순서로 간다          |
+| `tdd`, 테스터 있음 | 계획의 「검증 방법」에 완료 기준마다 테스트 사례를 적고 구현한다(테스트 코드는 여전히 테스터가 쓴다)     |
 
 | 이런 저장소라면                                    | 고를 것 |
 |----------------------------------------------------|---------|
@@ -145,8 +155,10 @@ tsconfig 의 `extends`, `references`, `include` 를 따라갈 때도 저장소 �
 - 테스트가 아닌 파일은 200개씩, 테스트는 가까운 것부터 200개까지만 싣는다.  
   넘으면 `truncated` 다.
 - 지워진 파일, 전역 선언이 든 파일(`.d.ts`, `declare global`, import/export 없는 `.ts`)이 바뀌면 `partial` 이다.
-- 테스트 표시는 파일 이름으로 고른다: `.test.` `.spec.` `.cy.` `.e2e.` `_test.` 가 든 이름, `__tests__/` 아래, 경로에 `src/` 가 없는 `test/` `tests/` `spec/` 아래.  
-  `fixtures`, `helpers`, `mocks`, `utils`, `support` 폴더는 뺀다.
+- 테스트 표시는 아래처럼 파일 이름으로 고르고, `fixtures`, `helpers`, `mocks`, `utils`, `support` 폴더는 뺀다.
+  - `.test.`, `.spec.`, `.cy.`, `.e2e.`, `_test.` 가 든 이름
+  - `__tests__/` 아래
+  - 경로에 `src/` 가 없는 `test/`, `tests/`, `spec/` 아래
 - 문자열 경로, 설정 파일, 다른 언어로 이어진 연결은 보지 못한다.
 - JS/TS 저장소가 아니거나 계산이 60초를 넘기거나 실패하면 절과 지시가 빠지고 작업은 그대로 간다.
 - 테스터는 같은 계산 결과를 브랜치 `claude-tests` 의 `tests/pr-번호/impact.json` 으로 올린다.  

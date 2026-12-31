@@ -55,14 +55,14 @@ Secret 은 대시보드가 저장하지 않으므로 GitHub 에서 넣는다.
 
 | 항목                      | 뜻                                                          | 적지 않으면                                          |
 |---------------------------|-------------------------------------------------------------|------------------------------------------------------|
-| `CLAUDE_NODE_AGENTS`      | 노드가 쓸 역할. `"code=lead fix=lead"`                      | 역할 없이 돈다                                       |
-| `CLAUDE_WORK_SKILLS`      | 늘 싣는 스킬 이름. 쉼표로 나눈다                            | 따로 싣지 않는다                                     |
+| `CLAUDE_NODE_AGENTS`      | 노드가 쓸 역할(`"code=lead fix=lead"`)                      | 역할 없이 돈다                                       |
+| `CLAUDE_WORK_SKILLS`      | 늘 싣는 스킬 이름(쉼표로 나눈다)                            | 따로 싣지 않는다                                     |
 | `CLAUDE_NODE_CODE`        | 구현할 때 지시 앞에 붙는 글                                 | 붙이지 않는다                                        |
 | `CLAUDE_NODE_FIX`         | 리뷰 지적이나 테스트 실패를 고칠 때 지시 앞에 붙는 글       | "그 지적만 고친다"                                   |
 | `CLAUDE_COMMIT_RULE`      | 커밋 메시지 규칙                                            | `<type>:<제목>` 형식                                 |
-| `CLAUDE_ALLOWED_TOOLS`    | Claude 가 묻지 않고 쓸 명령. git 명령은 늘 허용된다         | venv, pip, npm 설치와 빌드, Playwright 브라우저 설치 |
+| `CLAUDE_ALLOWED_TOOLS`    | Claude 가 묻지 않고 쓸 명령(git 명령은 늘 허용된다)         | venv, pip, npm 설치와 빌드, Playwright 브라우저 설치 |
 | `CLAUDE_CONTRACT_PROJECT` | `CONTRACT.md` 를 받아 올 다른 저장소(`<소유자>/<저장소>`)   | 받지 않는다                                          |
-| `CLAUDE_DEV_MODE`         | 개발 방식. `sdd` 나 `tdd`. 고르는 법은 [하네스](harness.md) | `sdd`                                                |
+| `CLAUDE_DEV_MODE`         | 개발 방식(`sdd` 나 `tdd`, 고르는 법은 [하네스](harness.md)) | `sdd`                                                |
 
 - `CLAUDE_BASE_BRANCH` 에 브랜치 이름(예: `develop`)을 적으면 일꾼이 그 브랜치에서 시작해 그 브랜치로 PR 을 연다.  
   적지 않으면 저장소의 기본 브랜치를 쓴다.  
@@ -78,9 +78,9 @@ Secret 은 대시보드가 저장하지 않으므로 GitHub 에서 넣는다.
 | 항목                  | 뜻                                                | 적지 않으면            |
 |-----------------------|---------------------------------------------------|------------------------|
 | `CLAUDE_TEST_AGENT`   | 테스터 역할                                       | 역할 없이 테스트한다   |
-| `CLAUDE_TEST_SKILLS`  | 늘 싣는 스킬 이름. 쉼표로 나눈다                  | 따로 싣지 않는다       |
+| `CLAUDE_TEST_SKILLS`  | 늘 싣는 스킬 이름(쉼표로 나눈다)                  | 따로 싣지 않는다       |
 | `CLAUDE_TEST_COMMAND` | 테스터가 끝난 뒤 엔진이 돌려 통과를 판정하는 명령 | 테스트하지 않고 멈춘다 |
-| `CLAUDE_TEST_PATHS`   | 테스트 파일의 경로 패턴. 공백으로 나눈다          | 테스트하지 않고 멈춘다 |
+| `CLAUDE_TEST_PATHS`   | 테스트 파일의 경로 패턴(공백으로 나눈다)          | 테스트하지 않고 멈춘다 |
 
 - 설정에 적은 역할 파일이 없으면 테스트하지 않고 실패로 끝난다.
 - `CLAUDE_TEST_COMMAND` 는 테스터를 쓰는 저장소에서 필수다.  
@@ -95,7 +95,8 @@ Secret 은 대시보드가 저장하지 않으므로 GitHub 에서 넣는다.
   테스터가 이 경로 밖의 파일을 고치면 push 하지 않고 멈춘다.  
   일꾼이 이 경로의 파일을 고쳐도 push 하지 않고 멈춘다.  
   사람이 push 한 변경은 테스트 명령만 돌리므로 이 항목이 없어도 된다.
-- `CLAUDE_TEST_CAPTURE_DIR` 에 폴더(예: `e2e/screenshots`)를 적으면 테스트 명령이 그 폴더에 남긴 캡처를 Actions 아티팩트 `test-captures` 로 90일 보관하고, PR 의 테스트 코멘트에 실행 주소를 적는다.  
+- `CLAUDE_TEST_CAPTURE_DIR` 에는 테스트 명령이 캡처를 남기는 폴더(예: `e2e/screenshots`)를 적는다.  
+  폴더를 적으면 그 안의 캡처를 Actions 아티팩트 `test-captures` 로 90일 보관하고, PR 의 테스트 코멘트에 실행 주소를 적는다.  
   그 폴더는 `.gitignore` 에 넣는다.  
   캡처를 만드는 일은 테스트 명령이 한다.  
   엔진은 보관만 한다.
@@ -118,7 +119,7 @@ Secret 은 대시보드가 저장하지 않으므로 GitHub 에서 넣는다.
 | 항목                      | 뜻                               | 적지 않으면                              |
 |---------------------------|----------------------------------|------------------------------------------|
 | `CLAUDE_REVIEW_AGENT`     | 리뷰어 역할                      | 역할 없이 리뷰한다                       |
-| `CLAUDE_REVIEW_SKILLS`    | 늘 싣는 스킬 이름. 쉼표로 나눈다 | 따로 싣지 않는다                         |
+| `CLAUDE_REVIEW_SKILLS`    | 늘 싣는 스킬 이름(쉼표로 나눈다) | 따로 싣지 않는다                         |
 | `CLAUDE_REVIEW_RULES_DIR` | 리뷰 규칙 문서(`*.md`)가 든 폴더 | `CLAUDE.md` 와 저장소 스킬만으로 본다    |
 | `CLAUDE_REVIEW_BAR`       | 무엇이 통과인지 적은 글          | 고쳐야 할 지적이 한 건이라도 있으면 수정 |
 | `CLAUDE_REVIEW_CONTRACT`  | 판정 형식 문서                   | 엔진의 `review/review-contract.md`       |
@@ -140,23 +141,30 @@ Secret 은 대시보드가 저장하지 않으므로 GitHub 에서 넣는다.
 리뷰를 통과한 PR 의 CI 와 병합 관문을 정한다.  
 watch 는 작업 저장소 `claude-dispatch.yml` 의 `watch` 잡으로 돈다.
 
-| 항목                      | 뜻                                                           | 적지 않으면  |
-|---------------------------|--------------------------------------------------------------|--------------|
-| `CLAUDE_AUTO_MERGE`       | 병합 관문 모드. `off`, `observe`, `on`. `"true"` 는 `on`     | `observe`    |
-| `CLAUDE_CI_FIX_MAX`       | CI 실패로 일꾼을 다시 띄우는 횟수                            | 2            |
-| `CLAUDE_MERGE_MAX_LINES`  | 자동 병합할 PR 의 바뀐 줄 수(더하기 + 빼기) 상한             | 500          |
-| `CLAUDE_MERGE_MAX_FILES`  | 자동 병합할 PR 의 바뀐 파일 수 상한                          | 30           |
-| `CLAUDE_MERGE_RISK_PATHS` | 위험 경로에 더할 패턴. 공백으로 나눈다. `*` 는 `/` 도 넘는다 | 고정 목록만  |
-| `CLAUDE_MERGE_DAILY_CAP`  | 하루에 자동 병합할 PR 수                                     | 10           |
-| `CLAUDE_MERGE_METHOD`     | 머지 방식. `merge`, `squash`, `rebase`                       | `merge`      |
-| `CLAUDE_TIME_ZONE`        | 「하루」와 한도 리셋 시각을 셀 시간대                        | `Asia/Seoul` |
+| 항목                      | 뜻                                                                       | 적지 않으면  |
+|---------------------------|--------------------------------------------------------------------------|--------------|
+| `CLAUDE_AUTO_MERGE`       | 병합 관문 모드(`off`, `observe`, `on` 중 하나이고 `"true"` 는 `on` 이다) | `observe`    |
+| `CLAUDE_CI_FIX_MAX`       | CI 실패로 일꾼을 다시 띄우는 횟수                                        | 2            |
+| `CLAUDE_MERGE_MAX_LINES`  | 자동 병합할 PR 의 바뀐 줄 수(더하기 + 빼기) 상한                         | 500          |
+| `CLAUDE_MERGE_MAX_FILES`  | 자동 병합할 PR 의 바뀐 파일 수 상한                                      | 30           |
+| `CLAUDE_MERGE_RISK_PATHS` | 위험 경로에 더할 패턴(공백으로 나누고, `*` 는 `/` 도 넘는다)             | 고정 목록만  |
+| `CLAUDE_MERGE_DAILY_CAP`  | 하루에 자동 병합할 PR 수                                                 | 10           |
+| `CLAUDE_MERGE_METHOD`     | 머지 방식(`merge`, `squash`, `rebase`)                                   | `merge`      |
+| `CLAUDE_TIME_ZONE`        | 「하루」와 한도 리셋 시각을 셀 시간대                                    | `Asia/Seoul` |
 
 - `off` 는 관문을 보지 않고 `claude-passed` 만 붙인다.  
   `observe` 는 관문 결과를 코멘트로 남기지만 머지하지 않는다.  
   `on` 은 관문을 모두 지난 PR 을 리뷰한 커밋 그대로 머지한다.  
   먼저 `observe` 로 지켜본 뒤 올린다.
-- 관문 항목: 기본 브랜치로 가지 않음, 리뷰한 커밋이 지금 커밋과 같음, CI 통과, 바뀐 줄과 파일 수, 위험 경로 없음, 충돌과 보호 규칙 없음(`mergeable_state` 가 `clean`), 오늘 자동 병합 수가 상한 아래.
-- 위험 경로 고정 목록은 CI·`.claude/`·`CLAUDE.md`, 마이그레이션과 SQL, `.env` 와 키 파일, 배포 설정, 의존성 파일과 lock 이다.  
+- 관문 항목은 다음과 같다.
+  - 기본 브랜치로 가지 않음
+  - 리뷰한 커밋이 지금 커밋과 같음
+  - CI 통과
+  - 바뀐 줄과 파일 수
+  - 위험 경로 없음
+  - 충돌과 보호 규칙 없음(`mergeable_state` 가 `clean`)
+  - 오늘 자동 병합 수가 상한 아래
+- 위험 경로 고정 목록은 CI, `.claude/`, `CLAUDE.md`, 마이그레이션과 SQL, `.env` 와 키 파일, 배포 설정, 의존성 파일과 lock 이다.  
   전체는 [watch/gate.py](../watch/gate.py) 의 `RISK_PATHS` 에 있다.
 - 기본 브랜치로 가는 PR 은 자동 병합하지 않는다.  
   그래서 `on` 은 `CLAUDE_BASE_BRANCH` 와 함께 쓰거나, `CLAUDE_MERGE_TO_DEFAULT` 를 `"true"` 로 적어 기본 브랜치로 가는 PR 도 병합하게 한다.  
@@ -166,7 +174,7 @@ watch 는 작업 저장소 `claude-dispatch.yml` 의 `watch` 잡으로 돈다.
 
 | 항목                                                                                      | 뜻                                                                                 | 적지 않으면           |
 |-------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|-----------------------|
-| `CLAUDE_ADD_DIRS`                                                                         | `.claude/` 가 있는 하위 폴더. 공백으로 나눈다                                      | 저장소 맨 위만 본다   |
+| `CLAUDE_ADD_DIRS`                                                                         | `.claude/` 가 있는 하위 폴더(공백으로 나눈다)                                      | 저장소 맨 위만 본다   |
 | `CLAUDE_MAX_TURNS`                                                                        | Claude 한 번 실행의 턴 수 상한                                                     | 시간 제한만 적용된다  |
 | `CLAUDE_MODEL`                                                                            | 모든 역할의 모델(`opus`, `sonnet` 이나 모델 ID)                                    | Claude Code 기본 모델 |
 | `CLAUDE_WORK_MODEL`, `CLAUDE_TEST_MODEL`, `CLAUDE_REVIEW_MODEL`, `CLAUDE_WORKSPACE_MODEL` | 역할마다 다른 모델                                                                 | `CLAUDE_MODEL`        |
@@ -188,9 +196,9 @@ watch 는 작업 저장소 `claude-dispatch.yml` 의 `watch` 잡으로 돈다.
 
 | 항목                         | 뜻                                                      | 적지 않으면                |
 |------------------------------|---------------------------------------------------------|----------------------------|
-| `CLAUDE_SKILLS_REPO`         | 공유 스킬 저장소. `owner/name`                          | 받지 않는다(기능 꺼짐)     |
+| `CLAUDE_SKILLS_REPO`         | 공유 스킬 저장소(`owner/name`)                          | 받지 않는다(기능 꺼짐)     |
 | `CLAUDE_SKILLS_REF`          | 받을 브랜치, 태그나 커밋 sha 전체                       | 그 저장소의 기본 브랜치    |
-| `CLAUDE_SKILLS_GROUPS`       | 쓸 그룹 이름. 쉼표로 나눈다                             | 모든 그룹                  |
+| `CLAUDE_SKILLS_GROUPS`       | 쓸 그룹 이름(쉼표로 나눈다)                             | 모든 그룹                  |
 | Secret `CLAUDE_SKILLS_TOKEN` | 비공개 공유 스킬 저장소를 읽을 토큰(Contents 읽기 권한) | `GITHUB_TOKEN` 으로 받는다 |
 
 - 일꾼, 테스터, 리뷰어, 새 이슈 대화, Eval 이 시작할 때 저장소를 작업 트리 밖(`/tmp/claude-skills`)에 받아 고른 그룹의 스킬만 잇고 `CLAUDE_ADD_DIRS` 에 더한다.  
@@ -200,7 +208,8 @@ watch 는 작업 저장소 `claude-dispatch.yml` 의 `watch` 잡으로 돈다.
   잡 로그에 이은 스킬과 건너뛴 스킬이 찍힌다.
 - 없는 그룹을 적거나 저장소를 받지 못하면 Claude 를 부르기 전에 멈춘다.
 
-대시보드의 스킬 > 분류는 스킬 저장소의 `vocabulary.yml`(용어집)과 스킬의 `applies-to` 로 이 저장소에 맞는 그룹을 추천하고, 버튼 하나로 `CLAUDE_SKILLS_GROUPS` 에 저장한다.  
+대시보드의 스킬 > 분류는 스킬 저장소의 `vocabulary.yml`(용어집)과 스킬의 `applies-to` 로 이 저장소에 맞는 그룹을 추천한다.  
+추천한 그룹은 버튼 하나로 `CLAUDE_SKILLS_GROUPS` 에 저장한다.  
 용어집 형식은 스킬 저장소 README 의 「용어집」 절을 따른다.
 
 ## PR 뒤 자동화와 배포 브랜치
@@ -225,7 +234,7 @@ watch 는 작업 저장소 `claude-dispatch.yml` 의 `watch` 잡으로 돈다.
 | `CLAUDE_EVAL_RUNS`        | 사례당 반복 횟수                                              | `3`         |
 | `CLAUDE_EVAL_MARGIN`      | 기준 점수가 이전보다 이만큼(0~1)을 넘게 떨어지면 PR 을 막는다 | `0.1`       |
 | `CLAUDE_EVAL_MIN_SCORE`   | 전체 점수가 이보다 낮으면 막는다                              | `0`         |
-| `CLAUDE_EVAL_MAX_COST`    | 한 번 실행의 비용 상한(USD). 넘으면 일부만 돌고 막는다        | 없음        |
+| `CLAUDE_EVAL_MAX_COST`    | 한 번 실행의 비용 상한(USD)이고, 넘으면 일부만 돌고 막는다    | 없음        |
 | `CLAUDE_EVAL_CONCURRENCY` | 동시에 돌릴 실행 수(1~8)                                      | `3`         |
 
 ## 설정 파일을 다른 경로에 두기
