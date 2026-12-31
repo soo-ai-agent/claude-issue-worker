@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -38,14 +38,15 @@ export function CreateIssueFooter({
   isBusy,
   onRemoveSavedDraft,
 }: CreateIssueFooterProps) {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const choice = usePromptChoice();
   const creation = useMutation({
     mutationFn: createIssue,
-    onSuccess: async (issue) => {
+    onSuccess: (issue) => {
       onRemoveSavedDraft();
       saveIssueToThreadCache(issue.number);
-      await queryClient.invalidateQueries({ queryKey: boardOptions().queryKey });
+      void queryClient.invalidateQueries({ queryKey: boardOptions().queryKey });
       void markThread(issue);
     },
   });
@@ -83,7 +84,15 @@ export function CreateIssueFooter({
   const choiceText = makeOptionsText(options);
 
   function create() {
-    creation.mutate({ title: title.trim(), body: addPromptOptions(body, options) });
+    const newIssue = { title: title.trim(), body: addPromptOptions(body, options) };
+    creation.mutate(newIssue, { onSuccess: openIssue });
+  }
+
+  function openIssue(issue: Issue) {
+    // 라벨이 빠진 이슈는 Claude 가 맡지 않으므로 이 화면에 남아 고치는 법을 보여 준다
+    if (hasClaudeLabel(issue)) {
+      navigate(getIssuePath(issue.number, "overview"));
+    }
   }
 
   if (issueNumber === null) {
@@ -126,17 +135,11 @@ export function CreateIssueFooter({
       </>
     );
   }
-  const isJustCreated = createdIssue !== undefined;
   return (
     <footer className={styles.panelFoot}>
-      <span
-        ref={isJustCreated ? focusNotice : undefined}
-        className={styles.hint}
-        tabIndex={-1}
-        role="status"
-      >
-        #<span className="data">{issueNumber}</span> 이슈로 맡겼어요.{" "}
-        {isJustCreated ? "차례가 오면 Claude 가 시작해요." : "다른 일은 새 대화로 시작해 주세요."}
+      <span className={styles.hint} role="status">
+        #<span className="data">{issueNumber}</span> 이슈로 맡겼어요. 다른 일은 새 대화로 시작해
+        주세요.
       </span>
       <Link className="button" data-variant="primary" to={getIssuePath(issueNumber, "overview")}>
         진행 상황 보기
