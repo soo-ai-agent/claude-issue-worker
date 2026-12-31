@@ -8,7 +8,7 @@ Claude 가 이 저장소에서 일할 때마다 맨 먼저 읽는 프로젝트 �
 
 ## 먼저 읽을 것
 
-1. [brain/Main.md](brain/Main.md) — 코드베이스 두 번째 뇌.  
+1. [brain/Main.md](brain/Main.md): 코드베이스 두 번째 뇌.  
    설계 결정(ADR)과 작업 내역이 여기서 이어져요.
 2. `<채우기: 핵심 문서 경로, 예: docs/architecture.md>`
 
@@ -51,4 +51,4 @@ brain/      설계 결정과 개발일지 (Obsidian 노트)
 
 - 오래 남을 설계 결정은 `brain/ADR/` 에 ADR 노트로 남기고 [brain/Main.md](brain/Main.md) 에서 이어요.
 - 작업을 마치면 `brain/개발일지/<YYYY-MM-DD> <짧은 이름>.md` 를 쓰고 Main.md 의 「프로젝트 작업 내역」 표에 한 줄 더해요.
-- 하네스(훅, /compact, TDD·SDD) 설명은 엔진 저장소의 docs/harness.md 에 있어요.
+- 하네스(훅, /compact, TDD/SDD) 설명은 엔진 저장소의 docs/harness.md 에 있어요.

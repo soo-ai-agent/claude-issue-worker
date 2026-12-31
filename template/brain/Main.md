@@ -12,7 +12,8 @@ stack:
 # Main
 
 > [!note] 코드베이스 세컨브레인
-> 결정·작업 기록·컨벤션을 한곳에 모은 허브 노트. 작업 전에 여기부터 본다.
+> 결정, 작업 기록, 컨벤션을 한곳에 모은 허브 노트.  
+> 작업 전에 여기부터 본다.
 
 ## 프로젝트 작업 내역
 
@@ -29,7 +30,7 @@ stack:
 
 ## 나의 코딩 스타일
 
-- 함수는 한 가지 일만, 이름은 동사로 — 예: `getOrder()`, `toOrderDto()`
-- 에러를 돌려주는 방식 — 예: `Result<T, E>` 로 돌려주고 throw 는 경계에서만
-- 커밋 메시지 규칙 — 예: Conventional Commits (`feat:`, `fix:`, `refactor:`)
+- 함수는 한 가지 일만, 이름은 동사로 (예: `getOrder()`, `toOrderDto()`)
+- 에러를 돌려주는 방식 (예: `Result<T, E>` 로 돌려주고 throw 는 경계에서만)
+- 커밋 메시지 규칙 (예: Conventional Commits 의 `feat:`, `fix:`, `refactor:`)
 - 자세한 규칙: [[코딩 스타일]]
