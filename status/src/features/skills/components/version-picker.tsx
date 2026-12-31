@@ -6,7 +6,9 @@ import { skillsVersionsOptions, type SkillsVersions } from "@/features/skills/ap
 import { isRefName } from "@/features/skills/utils/shared-skills";
 import { makeVersionChoices } from "@/features/skills/utils/skill-source";
 import styles from "./source-picker.module.css";
-import { type VersionChoice, VersionKind, type VersionTag } from "@/features/skills/types";
+import type { VersionChoice } from "@/features/skills/types/version-choice";
+import { VersionKind } from "@/features/skills/types/version-kind";
+import type { VersionTag } from "@/features/skills/types/version-tag";
 
 const FOLLOW_HINT: string = "스킬 저장소가 바뀌면 다음 실행부터 따라가요.";
 const PIN_HINT: string = "이 시점으로 고정해요. 스킬 저장소가 바뀌어도 따라가지 않아요.";

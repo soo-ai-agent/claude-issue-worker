@@ -2,7 +2,8 @@ import { Compartment, EditorState, type Extension, type SelectionRange } from "@
 import { EditorView, type ViewUpdate } from "@codemirror/view";
 import { type KeyboardEvent, useEffect, useId, useRef, useState, type RefObject } from "react";
 
-import type { LineHistoryView, LineHistoryRange } from "@/features/editor/types";
+import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
+import type { LineHistoryView } from "@/features/editor/types/line-history-view";
 import { hasUserEdit, makeBaseExtensions, makeLineMarks, makeReadOnlyExtension, moveToLine, replaceEditorText } from "@/features/editor/utils/editor-extensions";
 import { findLanguage, LANGUAGE_LABEL, loadLanguage, type CodeLanguage } from "@/features/editor/utils/language";
 import { makeLineHistoryGutter } from "@/features/editor/utils/line-history-gutter";

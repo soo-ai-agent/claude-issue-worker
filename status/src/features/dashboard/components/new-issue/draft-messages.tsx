@@ -4,12 +4,13 @@ import type { ReactNode, JSX } from "react";
 import { MarkdownView } from "@/components/ui/markdown";
 import { getRunUrl } from "@/config/dashboard";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
-import type { DraftTurnRow } from "@/features/dashboard/types";
+import type { DraftTurnRow } from "@/features/dashboard/types/draft-turn-row";
 import { findDraftInReply, removeAttachments, removeDraftFromReply } from "@/features/dashboard/utils/issue-draft";
 import { makeOptionsText, readPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { jobUrlOptions } from "@/lib/github/issue";
-import type { WorkflowRun } from "@/types/github";
-import { type Turn, TurnState } from "@/types/shared";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { Turn } from "@/types/turn";
+import { TurnState } from "@/types/turn-state";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 interface DraftMessagesProps {

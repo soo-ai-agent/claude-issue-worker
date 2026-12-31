@@ -1,12 +1,15 @@
 import { EngineLabel } from "@/config/engine";
-import { Stage } from "@/features/dashboard/types";
+import { Stage } from "@/features/dashboard/types/stage";
 import { getStopTitle } from "@/features/dashboard/utils/comment-title";
 import { findRunRole, findUnfinishedRun, getIssueTestRuns, getPullRequestNumbers } from "@/features/dashboard/utils/issue-runs";
 import { findQueueCard, makeCiCard, makeDataLine, makePlainLine, makeReviewCard, makeTestCard, makeWorkCard, type RelayCard, RelayStatus } from "@/features/dashboard/utils/relay-card";
 import { getLabelNames } from "@/features/dashboard/utils/stage";
 import { getRoundEndTimes, getRoundIndex, isTesterCommit, mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import type { Comment, Commit, WorkflowRun, IssueEvent } from "@/types/github";
-import type { IssueDetail } from "@/types/shared";
+import type { Comment } from "@/types/github/comment";
+import type { Commit } from "@/types/github/commit";
+import type { IssueEvent } from "@/types/github/issue-event";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { IssueDetail } from "@/types/issue-detail";
 import { CommentStart, isCiFailedComment, isRestartOrVerdict, isReviewComment, isStopComment, isTestComment } from "@/utils/comment-kind";
 
 export interface RelayRound {

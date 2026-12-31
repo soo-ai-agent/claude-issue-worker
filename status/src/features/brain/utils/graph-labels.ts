@@ -1,6 +1,6 @@
 import { sortByLinkCount } from "@/features/brain/utils/graph";
-import type { GraphNode } from "@/features/brain/types";
-import type { Point } from "@/types/shared";
+import type { GraphNode } from "@/features/brain/types/graph-node";
+import type { Point } from "@/types/point";
 
 const MAX_LABELS: number = 15;
 const LAST_NARROW_LETTER: string = "\u2e7f";

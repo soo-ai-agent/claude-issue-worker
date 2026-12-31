@@ -1,17 +1,17 @@
 import { type Dispatch, type SetStateAction, useId, useRef, useState, type JSX, type RefObject } from "react";
 import { flushSync } from "react-dom";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CommitForm } from "@/features/editor/components/commit-panel/commit-form";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
-import { CodeView } from "@/features/editor/types";
+import { CodeView } from "@/features/editor/types/code-view";
 import { getCodePath } from "@/features/editor/utils/code-path";
 import type { CommitBlock } from "@/features/editor/utils/commit-block";
 import { type Draft, type DraftSet, getConflictPaths, getDraftPaths, moveDraftsToBase, removeDrafts } from "@/features/editor/utils/drafts";
 import { findFileEntry } from "@/features/editor/utils/file-list";
-import type { TreeEntry } from "@/types/shared";
+import type { TreeEntry } from "@/types/tree-entry";
 import styles from "./commit-panel.module.css";
 
 interface CommitPanelProps {

@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { RouterProvider } from "react-router-dom";
+import { RouterProvider } from "react-router/dom";
 
 import { ApiError } from "@/lib/api-error";
 import { MenuFoldProvider } from "@/stores/menu-fold";

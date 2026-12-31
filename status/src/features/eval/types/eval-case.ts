@@ -1,0 +1,13 @@
+import type { CriterionScores } from "@/features/eval/types/criterion-scores";
+import type { EvalGrader } from "@/features/eval/types/eval-grader";
+
+export interface EvalCase {
+  name: string;
+  description: string;
+  tags: string[];
+  criteria: CriterionScores;
+  allPassed: boolean;
+  graders: EvalGrader[];
+  output: string;
+  failures: unknown[];
+}

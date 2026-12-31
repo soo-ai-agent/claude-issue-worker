@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { LeaveConfirm } from "@/components/ui/leave-confirm";
 import { Section } from "@/components/ui/section";
 import { SettingFieldRow } from "@/features/settings/components/setting-field-row";
-import type { SettingField } from "@/features/settings/types";
+import type { SettingField } from "@/features/settings/types/setting-field";
 import { getChangedSettings, makeSettingRows, type SettingRow } from "@/features/settings/utils/setting-row";
 import { QuickSetup } from "@/features/tests/components/quick-setup";
 import { saveSettings, settingsFileOptions, type SettingsFile } from "@/lib/github/settings";

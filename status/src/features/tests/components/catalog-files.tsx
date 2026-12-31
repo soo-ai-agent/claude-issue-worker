@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { Section } from "@/components/ui/section";
 import { TESTS_PATH } from "@/config/paths";

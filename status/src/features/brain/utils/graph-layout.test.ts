@@ -1,4 +1,4 @@
-import type { Point } from "@/types/shared";
+import type { Point } from "@/types/point";
 import { expect, test } from "vitest";
 
 import { pickFreeLabels, guessTextWidth } from "./graph-labels";

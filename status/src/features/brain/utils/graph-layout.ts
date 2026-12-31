@@ -1,4 +1,5 @@
-import type { GraphEdge, Point } from "@/types/shared";
+import type { GraphEdge } from "@/types/graph-edge";
+import type { Point } from "@/types/point";
 
 export const VIEW_WIDTH: number = 800;
 export const VIEW_HEIGHT: number = 520;

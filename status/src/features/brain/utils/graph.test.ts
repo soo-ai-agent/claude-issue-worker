@@ -1,7 +1,9 @@
 import { expect, test } from "vitest";
 
 import { buildGraph, findNotePath } from "./graph";
-import type { BrainNote, BrainGraph, GraphNode } from "@/features/brain/types";
+import type { BrainGraph } from "@/features/brain/types/brain-graph";
+import type { BrainNote } from "@/features/brain/types/brain-note";
+import type { GraphNode } from "@/features/brain/types/graph-node";
 
 function note(path: string, linkedNames: string[]): BrainNote {
   const name: string = path.split("/").pop()!.replace(/\.md$/, "");

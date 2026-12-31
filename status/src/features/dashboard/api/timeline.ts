@@ -6,8 +6,15 @@ import { getBranchCommits, findPullRequest } from "@/lib/github/branch";
 import { api } from "@/lib/api-client";
 import { getIssueBranch } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
-import type { Board, BranchCommits, TimelineSource } from "@/types/shared";
-import type { Comment, Issue, PullRequest, Repository, RepositoryIssueEvent, Label } from "@/types/github";
+import type { Board } from "@/types/board";
+import type { BranchCommits } from "@/types/branch-commits";
+import type { TimelineSource } from "@/types/timeline-source";
+import type { Comment } from "@/types/github/comment";
+import type { Issue } from "@/types/github/issue";
+import type { Label } from "@/types/github/label";
+import type { PullRequest } from "@/types/github/pull-request";
+import type { Repository } from "@/types/github/repository";
+import type { RepositoryIssueEvent } from "@/types/github/repository-issue-event";
 
 export function timelineOptions() {
   return queryOptions({

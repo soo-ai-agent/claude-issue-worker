@@ -2,9 +2,13 @@ import type { PersonTodoItem } from "@/features/dashboard/utils/person-guides";
 import { expect, test } from "vitest";
 
 import { makePersonTodoItems } from "./person-guides";
-import { type IssueCard, PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { Progress } from "@/features/dashboard/types/progress";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { StageState } from "@/features/dashboard/types/stage-state";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
-import type { Issue } from "@/types/github";
+import type { Issue } from "@/types/github/issue";
 
 function card(number: number, state: IssueCard["state"]): IssueCard {
   return { issue: { number, title: `이슈${number}` } as Issue, pullRequest: null, state };

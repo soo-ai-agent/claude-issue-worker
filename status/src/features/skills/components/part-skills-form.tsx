@@ -9,7 +9,9 @@ import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { filterSkills, hasSameNames } from "@/features/skills/utils/shared-skills";
 import { AGENT_PARTS, getChosenNames, isHelpfulSkill, type AgentPartInfo } from "@/features/skills/utils/skill-settings";
 import styles from "./part-skills.module.css";
-import { type AgentPart, type SkillRow, SkillSource } from "@/features/skills/types";
+import type { AgentPart } from "@/features/skills/types/agent-part";
+import type { SkillRow } from "@/features/skills/types/skill-row";
+import { SkillSource } from "@/features/skills/types/skill-source";
 
 interface PartSkillsFormProps {
   part: AgentPart;

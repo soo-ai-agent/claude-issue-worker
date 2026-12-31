@@ -1,9 +1,11 @@
 import { REPOSITORY, findIssueNumber } from "@/config/dashboard";
 import { RoleKey } from "@/config/engine";
 import { parseHeader } from "@/features/logs/utils/logs";
-import type { IssueOfPull, LogHeader, LogRowTarget } from "@/features/logs/types";
-import type { PullRequest } from "@/types/github";
-import type { LogFile } from "@/types/shared";
+import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
+import type { LogHeader } from "@/features/logs/types/log-header";
+import type { LogRowTarget } from "@/features/logs/types/log-row-target";
+import type { PullRequest } from "@/types/github/pull-request";
+import type { LogFile } from "@/types/log-file";
 
 // 예: 「PR #18 생성됨 (claude/issue-17 → main)」
 export const CREATED_PULL_PATTERN: RegExp = /^PR #([1-9]\d{0,8}) 생성됨 \((\S+) →/m;

@@ -1,6 +1,6 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { type FormEvent, useId, useState, type ChangeEvent, type JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import styles from "@/features/editor/components/commit-panel.module.css";
 import { useCommitFiles, type CommitRequest } from "@/features/editor/hooks/use-commit-files";
 import { type Draft, type DraftSet, makeCommitMessage } from "@/features/editor/utils/drafts";
 import { isNoAccess } from "@/lib/error-message";
-import type { TreeEntry } from "@/types/shared";
+import type { TreeEntry } from "@/types/tree-entry";
 
 const TITLE_MAX: number = 72;
 

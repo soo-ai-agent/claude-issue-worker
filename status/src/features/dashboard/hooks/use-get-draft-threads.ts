@@ -1,5 +1,5 @@
-import type { Thread } from "@/types/shared";
-import type { WorkflowRun } from "@/types/github";
+import type { Thread } from "@/types/thread";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 import { useQuery, type Query, type UseQueryResult } from "@tanstack/react-query";
 
 import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";

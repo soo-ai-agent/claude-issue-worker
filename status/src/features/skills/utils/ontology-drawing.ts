@@ -1,7 +1,9 @@
 import { EdgeKind, NodeKind, type OntologyGraphData, type OntologyGraphEdge, type OntologyGraphNode } from "@/features/skills/utils/ontology-graph";
 import { type OntologyLayout, SKILL_RADIUS, TERM_RADIUS } from "@/features/skills/utils/ontology-layout";
-import type { SkillNode, Term, Vocabulary } from "@/features/skills/types";
-import type { Point } from "@/types/shared";
+import type { SkillNode } from "@/features/skills/types/skill-node";
+import type { Term } from "@/features/skills/types/term";
+import type { Vocabulary } from "@/features/skills/types/vocabulary";
+import type { Point } from "@/types/point";
 
 const ARROW_GAP: number = 1;
 

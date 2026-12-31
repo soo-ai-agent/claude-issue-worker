@@ -1,4 +1,4 @@
-import { redirect } from "react-router-dom";
+import { redirect } from "react-router";
 
 import { TOKEN_PATH } from "@/config/paths";
 import { getRepository } from "@/lib/github/repository";

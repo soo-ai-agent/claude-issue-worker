@@ -1,4 +1,9 @@
-import type { Ring, RingDot, RingLayout, RingLine, Spread, SpreadFile } from "@/features/impact/types";
+import type { Ring } from "@/features/impact/types/ring";
+import type { RingDot } from "@/features/impact/types/ring-dot";
+import type { RingLayout } from "@/features/impact/types/ring-layout";
+import type { RingLine } from "@/features/impact/types/ring-line";
+import type { Spread } from "@/features/impact/types/spread";
+import type { SpreadFile } from "@/features/impact/types/spread-file";
 
 const FULL_CIRCLE: number = 2 * Math.PI;
 const TOP_ANGLE: number = -Math.PI / 2;

@@ -1,4 +1,4 @@
-import type { LogFile } from "@/types/shared";
+import type { LogFile } from "@/types/log-file";
 import { expect, test } from "vitest";
 
 import { readLogFiles } from "./log-file";

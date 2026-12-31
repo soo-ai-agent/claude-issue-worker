@@ -1,14 +1,15 @@
 import type { JSX } from "react";
-import type { Board } from "@/types/shared";
+import type { Board } from "@/types/board";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DRAFTS_PATH, HOME_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/now-bar.module.css";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
-import { Stage, type IssueCard } from "@/features/dashboard/types";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { Stage } from "@/features/dashboard/types/stage";
 import { type NowLine, makeNowLine } from "@/features/dashboard/utils/now";
 import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";

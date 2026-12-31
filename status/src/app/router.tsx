@@ -1,4 +1,4 @@
-import { createHashRouter, type LoaderFunctionArgs, redirect, type RouteObject, type DataRouter } from "react-router-dom";
+import { createHashRouter, type LoaderFunctionArgs, redirect, type RouteObject, type DataRouter } from "react-router";
 
 import { RouteError } from "@/components/errors/error-boundaries";
 import { parseIssueNumber } from "@/config/dashboard";

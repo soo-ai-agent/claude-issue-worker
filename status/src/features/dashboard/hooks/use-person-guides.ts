@@ -1,12 +1,13 @@
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
-import type { IssueCard } from "@/features/dashboard/types";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
 import { useQueries, useQuery, type UseQueryResult } from "@tanstack/react-query";
 
 import { getCardsNeedingComments, makePersonGuides } from "@/features/dashboard/utils/person-guides";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 import { personCommentsOptions } from "@/lib/github/issue";
-import type { PersonComments, Board } from "@/types/shared";
+import type { Board } from "@/types/board";
+import type { PersonComments } from "@/types/person-comments";
 
 export function usePersonGuides(): Map<number, PersonGuideWithReason> {
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());

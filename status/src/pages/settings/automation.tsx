@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router";
 
 import { SubMenu } from "@/components/layouts/sub-menu";
 import { SettingsForm } from "@/features/settings/components/settings-form";

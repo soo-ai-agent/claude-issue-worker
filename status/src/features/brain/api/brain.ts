@@ -1,4 +1,4 @@
-import type { Repository } from "@/types/github";
+import type { Repository } from "@/types/github/repository";
 import { BRAIN_FOLDER } from "@/config/engine";
 import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
@@ -6,7 +6,9 @@ import { encodePath } from "@/lib/github/contents";
 import { getRepository } from "@/lib/github/repository";
 import { MARKDOWN_EXTENSION, parseNote } from "@/features/brain/utils/note";
 import { readBase64Text } from "@/utils/base64";
-import type { BrainEntry, BrainFolder, BrainNote } from "@/features/brain/types";
+import type { BrainEntry } from "@/features/brain/types/brain-entry";
+import type { BrainFolder } from "@/features/brain/types/brain-folder";
+import type { BrainNote } from "@/features/brain/types/brain-note";
 
 const MAX_NOTES: number = 300;
 const PARALLEL_READS: number = 10;

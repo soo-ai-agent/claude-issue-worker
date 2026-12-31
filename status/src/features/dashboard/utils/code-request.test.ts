@@ -5,7 +5,7 @@ import { expect, test } from "vitest";
 import { buildCodeRequest, CODE_REQUEST_TITLE, getSentCodeRequests, makeShortCode, parseCodeRequest } from "./code-request";
 import { getCodeInRange, getPickedRange, readPatchRows } from "./code-rows";
 import { addUnsentText } from "./unsent-text";
-import type { Comment } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
 
 const PATCH: string = [
   "@@ -1,3 +1,4 @@",

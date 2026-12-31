@@ -1,6 +1,6 @@
 import type { UseMutationResult } from "@tanstack/react-query";
 import { type FormEvent, useState, type ChangeEvent, type JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -12,7 +12,10 @@ import skillStyles from "@/features/skills/components/shared-skills.module.css";
 import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
 import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import { getNewNameProblem, makePurposeTemplate, makeSkillTemplate } from "@/features/skills/utils/shared-skills";
-import { SkillAction, type SharedSkill, type SkillChange, type SkillsUnavailableView } from "@/features/skills/types";
+import type { SharedSkill } from "@/features/skills/types/shared-skill";
+import { SkillAction } from "@/features/skills/types/skill-action";
+import type { SkillChange } from "@/features/skills/types/skill-change";
+import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
 
 const DEFAULT_GROUP: string = "common";
 

@@ -1,13 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToString } from "react-dom/server";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { expect, test } from "vitest";
 
 import { issueDetailOptions } from "@/lib/github/issue";
 import { IssueLayout } from "@/pages/issues/issue/issue-layout";
 import { IssueOverviewRoute } from "@/pages/issues/issue/overview";
-import type { Comment } from "@/types/github";
-import type { IssueDetail } from "@/types/shared";
+import type { Comment } from "@/types/github/comment";
+import type { IssueDetail } from "@/types/issue-detail";
 
 const NOW: string = new Date().toISOString();
 

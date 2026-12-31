@@ -1,6 +1,6 @@
 import { findIssueNumber } from "@/config/dashboard";
 import { getWritingKey } from "@/lib/storage";
-import type { TreeEntry } from "@/types/shared";
+import type { TreeEntry } from "@/types/tree-entry";
 
 export interface Draft {
   text: string;

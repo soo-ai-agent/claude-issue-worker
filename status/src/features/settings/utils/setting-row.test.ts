@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { getChangedSettings, getPlaceholder, makeSettingRows } from "./setting-row";
-import { FieldKind, type SettingField } from "@/features/settings/types";
+import { FieldKind } from "@/features/settings/types/field-kind";
+import type { SettingField } from "@/features/settings/types/setting-field";
 
 const COUNT: SettingField = {
   name: "COUNT",

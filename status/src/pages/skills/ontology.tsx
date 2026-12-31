@@ -13,7 +13,9 @@ import { SkillsUnavailable } from "@/features/skills/components/skills-unavailab
 import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import { useSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import { buildOntologyFromInputs, type Ontology } from "@/features/skills/utils/ontology";
-import type { SharedSkill, OntologyInputs, SkillsUnavailableView } from "@/features/skills/types";
+import type { OntologyInputs } from "@/features/skills/types/ontology-inputs";
+import type { SharedSkill } from "@/features/skills/types/shared-skill";
+import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
 
 export function SkillOntologyRoute(): JSX.Element {
   const connected: SkillsUnavailableView | ConnectedSkills = useConnectedSkills();

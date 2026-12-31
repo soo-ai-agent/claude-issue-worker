@@ -3,8 +3,12 @@ import { api } from "@/lib/api-client";
 import { getTextFile, getContentsPath, saveTextFile, type TextFile } from "@/lib/github/contents";
 import { getHeadSha, getTreeFiles, makeRepositoryUrl, type TreeFile } from "@/features/skills/api/shared-skills";
 import { findSkillEntries, isGroupName, isLoadedSkillName, isSkillName, isSkillPathPart, makeSkillBranchName } from "@/features/skills/utils/shared-skills";
-import { SkillAction, type SkillChange, type SkillChangeFile, type SharedSkillEntry } from "@/features/skills/types";
-import type { PullRequest, Repository } from "@/types/github";
+import type { SharedSkillEntry } from "@/features/skills/types/shared-skill-entry";
+import { SkillAction } from "@/features/skills/types/skill-action";
+import type { SkillChange } from "@/features/skills/types/skill-change";
+import type { SkillChangeFile } from "@/features/skills/types/skill-change-file";
+import type { PullRequest } from "@/types/github/pull-request";
+import type { Repository } from "@/types/github/repository";
 
 // 폴더를 벗어나는 / 가 없고 . 으로 시작하지 않는 이름. 예: SKILL.md
 const FILE_NAME_PATTERN: RegExp = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/;

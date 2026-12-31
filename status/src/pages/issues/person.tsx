@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import type { Board } from "@/types/shared";
+import type { Board } from "@/types/board";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 

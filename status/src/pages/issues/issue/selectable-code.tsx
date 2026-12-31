@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import styles from "@/components/ui/selectable-code.module.css";
 import { CodeRequestForm, type FormFocus } from "@/features/dashboard/components/code-request-form";
 import { type CodeRow, getCodeInRange, getPickedRange } from "@/features/dashboard/utils/code-rows";
-import type { IssueDetail } from "@/types/shared";
+import type { IssueDetail } from "@/types/issue-detail";
 import { getRangeLabel, getRangeParam, type LineRange } from "@/utils/line-range";
 
 interface SelectableCodeProps {

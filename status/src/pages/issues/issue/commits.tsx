@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { type RefObject, useEffect, useRef, useState, type JSX, type ToggleEvent } from "react";
-import { Link, useOutletContext, useParams, type Params } from "react-router-dom";
+import { Link, useOutletContext, useParams, type Params } from "react-router";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { getIssuePath } from "@/config/paths";
@@ -8,8 +8,9 @@ import styles from "@/features/dashboard/components/issue/issue-commits.module.c
 import { findCommit, findTaskNumberText, getCommitSubject, groupCommits, isBigCommit, type CommitGroup } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
 import { CommitPage } from "@/pages/issues/issue/commit-page";
-import type { Commit } from "@/types/github";
-import type { IssueDetail, ChangedFile } from "@/types/shared";
+import type { Commit } from "@/types/github/commit";
+import type { ChangedFile } from "@/types/changed-file";
+import type { IssueDetail } from "@/types/issue-detail";
 
 // issue-commits.module.css 의 미디어쿼리와 같은 폭이어야 한다
 const TWO_COLUMN_QUERY: string = "(min-width: 1181px)";

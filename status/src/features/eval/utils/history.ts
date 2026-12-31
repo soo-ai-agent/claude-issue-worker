@@ -1,4 +1,4 @@
-import type { EvalPoint } from "@/features/eval/types";
+import type { EvalPoint } from "@/features/eval/types/eval-point";
 
 // 예전 엔진은 같은 커밋을 다시 돌릴 때마다 줄을 더 붙였고 마지막 줄이 맞는 결과다
 export function removeRepeatedCommits(history: readonly EvalPoint[]): EvalPoint[] {

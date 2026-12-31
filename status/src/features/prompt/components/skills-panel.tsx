@@ -1,10 +1,11 @@
 import { type ReactNode, useId, type JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { getSkillSettingsPath } from "@/config/paths";
-import type { AgentPart, SkillRow } from "@/features/skills/types";
+import type { AgentPart } from "@/features/skills/types/agent-part";
+import type { SkillRow } from "@/features/skills/types/skill-row";
 import { AGENT_PARTS, isHelpfulSkill } from "@/features/skills/utils/skill-settings";
 import styles from "./prompt.module.css";
 

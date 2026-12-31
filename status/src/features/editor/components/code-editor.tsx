@@ -2,7 +2,8 @@ import type { ReactNode, JSX } from "react";
 
 import { Button } from "@/components/ui/button";
 import { type CodeEditorInput, useCodeEditor } from "@/features/editor/hooks/use-code-editor";
-import type { LineHistoryRange, LineHistoryView } from "@/features/editor/types";
+import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
+import type { LineHistoryView } from "@/features/editor/types/line-history-view";
 import { getErrorMessage } from "@/lib/error-message";
 import { getRangeLabel, type LineRange } from "@/utils/line-range";
 import styles from "./code-editor.module.css";

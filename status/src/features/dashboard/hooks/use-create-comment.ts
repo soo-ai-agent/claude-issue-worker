@@ -1,4 +1,4 @@
-import type { Comment } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
 import { useMutation, useQueryClient, type QueryClient, type UseMutationResult } from "@tanstack/react-query";
 
 import { boardOptions } from "@/lib/github/board";

@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { type ComponentType, lazy, Suspense, useMemo, useState, type JSX, type LazyExoticComponent } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -13,11 +13,13 @@ import { DraftDiff } from "@/features/editor/components/draft-diff";
 import { AskDialog } from "@/features/editor/components/files/ask-dialog";
 import { CannotShow } from "@/features/editor/components/files/cannot-show";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
-import { CodeView, type LineHistoryView, type LineHistoryRange } from "@/features/editor/types";
+import { CodeView } from "@/features/editor/types/code-view";
+import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
+import type { LineHistoryView } from "@/features/editor/types/line-history-view";
 import { limitRange, splitLines } from "@/features/editor/utils/code-lines";
 import { type Draft, type FileSource, getIndent, hasOldMacLineEnd, makeEditorText } from "@/features/editor/utils/drafts";
 import { isNotFound } from "@/lib/error-message";
-import type { IssueDetail } from "@/types/shared";
+import type { IssueDetail } from "@/types/issue-detail";
 import { readAddedLines } from "@/utils/diff-lines";
 import { getRangeLabel, type LineRange } from "@/utils/line-range";
 import styles from "./files.module.css";

@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type ChangeEvent, type JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -11,9 +11,10 @@ import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hook
 import { useSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import { filterSkills, groupSkills } from "@/features/skills/utils/shared-skills";
 import { shortenRef } from "@/features/skills/utils/skill-source";
-import type { SharedSkill, SkillsUnavailableView } from "@/features/skills/types";
+import type { SharedSkill } from "@/features/skills/types/shared-skill";
+import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
 import { localSkillsOptions, type Skill } from "@/lib/github/setup";
-import { StatusTone } from "@/types/shared";
+import { StatusTone } from "@/types/status-tone";
 
 export function SkillListRoute(): JSX.Element {
   const { values }: SkillsConnection = useSkillsConnection();

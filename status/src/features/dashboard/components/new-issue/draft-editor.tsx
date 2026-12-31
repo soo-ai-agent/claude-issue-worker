@@ -6,9 +6,9 @@ import { MarkdownEditor, MarkdownView } from "@/components/ui/markdown";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { CreateIssueFooter } from "@/features/dashboard/components/new-issue/create-issue-footer";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
-import { BodyMode } from "@/features/dashboard/types";
+import { BodyMode } from "@/features/dashboard/types/body-mode";
 import { readChecklist } from "@/features/dashboard/utils/checklist";
-import { StatusTone } from "@/types/shared";
+import { StatusTone } from "@/types/status-tone";
 import { getShortTimeText } from "@/utils/time";
 
 const BODY_MODE_TEXT: Record<BodyMode, string> = {

@@ -1,7 +1,8 @@
-import { Stage } from "@/features/dashboard/types";
+import { Stage } from "@/features/dashboard/types/stage";
 import { HEADING_MARK, getFirstLine } from "@/features/dashboard/utils/comment-title";
 import { getCommitSubject } from "@/features/dashboard/utils/commits";
-import type { Comment, Commit } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
+import type { Commit } from "@/types/github/commit";
 import { CommentStart, isCiFailedComment } from "@/utils/comment-kind";
 import { readReviewFindings } from "@/utils/review-findings";
 

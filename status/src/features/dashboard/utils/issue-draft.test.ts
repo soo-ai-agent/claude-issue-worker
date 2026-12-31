@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { removeDraftFromReply, findDraftInReply, removeAttachments, addCurrentDraft, addIssueList, makeIssueList } from "./issue-draft";
-import { type IssueCard, PersonCause, Progress, Stage } from "@/features/dashboard/types";
-import type { Issue } from "@/types/github";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { Progress } from "@/features/dashboard/types/progress";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { Issue } from "@/types/github/issue";
 
 function card(number: number, state: IssueCard["state"]): IssueCard {
   return { issue: { number, title: `이슈${number}` } as Issue, pullRequest: null, state };

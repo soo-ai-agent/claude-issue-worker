@@ -1,8 +1,9 @@
 import type { JSX } from "react";
-import type { Board, TestResult } from "@/types/shared";
-import type { IssueOfPull } from "@/features/logs/types";
+import type { Board } from "@/types/board";
+import type { TestResult } from "@/types/test-result";
+import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -20,7 +21,7 @@ import { usePickedPr, type PickedPr } from "@/features/tests/hooks/use-picked-pr
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
 import { boardOptions } from "@/lib/github/board";
 import { testFileOptions, testResultOptions } from "@/lib/github/tests";
-import type { Comment } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 export function TestReportsRoute(): JSX.Element {

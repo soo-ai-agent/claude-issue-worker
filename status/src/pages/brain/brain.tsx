@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useMemo, useState, type ChangeEvent, type JSX } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -17,7 +17,9 @@ import { getNoteName } from "@/features/brain/utils/note";
 import { FileTreeView } from "@/features/editor/components/files/file-tree-view";
 import { buildTree } from "@/features/editor/utils/file-tree";
 import styles from "@/features/brain/components/brain-vault.module.css";
-import type { BrainFolder, BrainGraph, GraphNode } from "@/features/brain/types";
+import type { BrainFolder } from "@/features/brain/types/brain-folder";
+import type { BrainGraph } from "@/features/brain/types/brain-graph";
+import type { GraphNode } from "@/features/brain/types/graph-node";
 
 export function BrainRoute(): JSX.Element {
   const folderQuery: UseQueryResult<BrainFolder, Error> = useQuery({ queryKey: ["brain-vault"], queryFn: getBrainFolder });

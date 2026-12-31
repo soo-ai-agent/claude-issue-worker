@@ -1,7 +1,7 @@
 import type { JSX } from "react";
-import type { IssueOfPull } from "@/features/logs/types";
+import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -17,11 +17,13 @@ import { PrPicker } from "@/features/tests/components/pr-picker";
 import styles from "@/features/tests/components/tests.module.css";
 import { usePickedPr, type PickedPr } from "@/features/tests/hooks/use-picked-pr";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
-import type { TestRow, TestVerdict } from "@/features/tests/types";
+import type { TestRow } from "@/features/tests/types/test-row";
+import type { TestVerdict } from "@/features/tests/types/test-verdict";
 import { readVerdict, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import { boardOptions } from "@/lib/github/board";
 import { testResultOptions } from "@/lib/github/tests";
-import type { TestResult, Board } from "@/types/shared";
+import type { Board } from "@/types/board";
+import type { TestResult } from "@/types/test-result";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 export function TestCapturesRoute(): JSX.Element {

@@ -6,7 +6,8 @@ import styles from "@/features/dashboard/components/live-activity.module.css";
 import { removeActivityMarkdown } from "@/features/dashboard/utils/activity-line";
 import { findActivityMark, getActivityLines } from "@/features/dashboard/utils/work-rounds";
 import { commentOptions, jobUrlOptions } from "@/lib/github/issue";
-import type { Comment, WorkflowRun } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 const NEAR_BOTTOM_PX: number = 24;

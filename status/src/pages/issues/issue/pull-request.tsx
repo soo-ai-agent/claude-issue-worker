@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
-import { Link, useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -18,8 +18,12 @@ import { findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
 import { UncheckedNotice } from "@/features/editor/components/unchecked-notice";
 import { ImpactSection } from "@/features/impact/components/impact-section";
 import { MergeButton } from "@/pages/issues/issue/merge-button";
-import type { PullRequest, CheckRun, Comment, Issue } from "@/types/github";
-import { type IssueDetail, StatusTone } from "@/types/shared";
+import type { CheckRun } from "@/types/github/check-run";
+import type { Comment } from "@/types/github/comment";
+import type { Issue } from "@/types/github/issue";
+import type { PullRequest } from "@/types/github/pull-request";
+import type { IssueDetail } from "@/types/issue-detail";
+import { StatusTone } from "@/types/status-tone";
 import { hasPersonReply, isCiFailedComment, isGateComment } from "@/utils/comment-kind";
 import { getRunStatus, type RunStatus } from "@/utils/run-status";
 

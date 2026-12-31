@@ -1,5 +1,5 @@
 import { useState, type JSX } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 
 import { SubMenu } from "@/components/layouts/sub-menu";
 import { EMPTY_VALUE } from "@/components/ui/no-value";
@@ -12,7 +12,11 @@ import { compareCases, makeColumns } from "@/features/eval/utils/compare";
 import { isSameCondition } from "@/features/eval/utils/history";
 import { getSourceLabel } from "@/features/eval/utils/source";
 import styles from "./eval-board.module.css";
-import type { EvalPoint, EvalSource, EvalSummary, CaseDiff, MatrixColumn } from "@/features/eval/types";
+import type { CaseDiff } from "@/features/eval/types/case-diff";
+import type { EvalPoint } from "@/features/eval/types/eval-point";
+import type { EvalSource } from "@/features/eval/types/eval-source";
+import type { EvalSummary } from "@/features/eval/types/eval-summary";
+import type { MatrixColumn } from "@/features/eval/types/matrix-column";
 
 type CompareTab = "summary" | "cases" | "trend";
 

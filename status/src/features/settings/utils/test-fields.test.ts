@@ -1,4 +1,4 @@
-import type { SettingField } from "@/features/settings/types";
+import type { SettingField } from "@/features/settings/types/setting-field";
 import { expect, test } from "vitest";
 
 import { checkRequired, TEST_COMMAND_FIELDS } from "@/features/settings/utils/test-fields";

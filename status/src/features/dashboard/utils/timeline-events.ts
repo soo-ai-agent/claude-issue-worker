@@ -1,14 +1,22 @@
 import { REPOSITORY, getIssueBranch } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
-import { Actor, type TimelineDay, type TimelineEvent, type Stage } from "@/features/dashboard/types";
+import { Actor } from "@/features/dashboard/types/actor";
+import type { Stage } from "@/features/dashboard/types/stage";
+import type { TimelineDay } from "@/features/dashboard/types/timeline-day";
+import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
 import { getFirstLine } from "@/features/dashboard/utils/comment-title";
 import { getCommitSubject } from "@/features/dashboard/utils/commits";
 import { findRunRole, findRunTarget, getIssueTestRuns, getPullRequestNumbers, isRunOfIssue, type RunTarget } from "@/features/dashboard/utils/issue-runs";
 import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
 import { findPullRequest } from "@/lib/github/branch";
-import type { Comment, Commit, IssueEvent, WorkflowRun, PullRequest } from "@/types/github";
-import type { IssueDetail, TimelineSource } from "@/types/shared";
+import type { Comment } from "@/types/github/comment";
+import type { Commit } from "@/types/github/commit";
+import type { IssueEvent } from "@/types/github/issue-event";
+import type { PullRequest } from "@/types/github/pull-request";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { IssueDetail } from "@/types/issue-detail";
+import type { TimelineSource } from "@/types/timeline-source";
 import { CommentStart, isPersonComment } from "@/utils/comment-kind";
 import { getDayText } from "@/utils/time";
 

@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { type RefObject, useEffect, useRef, useState, type JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -10,8 +10,9 @@ import styles from "@/features/dashboard/components/commit-page.module.css";
 import { findTaskNumberText, getBodyWithoutTask, getCommitsAround, getCommitSubject, getCommitTypeLabel, isBigCommit } from "@/features/dashboard/utils/commits";
 import { commitFilesOptions } from "@/lib/github/issue";
 import { CommitCounts, CommitFileCard } from "@/pages/issues/issue/commit-file-card";
-import type { Commit } from "@/types/github";
-import type { ChangedFile, IssueDetail } from "@/types/shared";
+import type { Commit } from "@/types/github/commit";
+import type { ChangedFile } from "@/types/changed-file";
+import type { IssueDetail } from "@/types/issue-detail";
 import type { LineRange } from "@/utils/line-range";
 
 // GitHub 은 커밋 하나의 파일을 300개까지만 돌려준다

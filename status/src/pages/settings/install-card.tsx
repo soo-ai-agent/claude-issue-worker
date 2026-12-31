@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode, JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -15,7 +15,7 @@ import { getMissingLabels } from "@/features/tests/utils/tester-settings";
 import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
 import { installCheckOptions, type InstallCheck } from "@/lib/github/setup";
 import { InstallActions } from "@/pages/settings/install-actions";
-import { StatusTone } from "@/types/shared";
+import { StatusTone } from "@/types/status-tone";
 
 const REPOSITORY_URL: string = `https://github.com/${REPOSITORY}`;
 

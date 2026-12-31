@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import type { TimelineDay } from "@/features/dashboard/types";
-import { useOutletContext } from "react-router-dom";
+import type { TimelineDay } from "@/features/dashboard/types/timeline-day";
+import { useOutletContext } from "react-router";
 
 import { Section } from "@/components/ui/section";
 import { TimelineEventList } from "@/features/dashboard/components/timeline/timeline-event-list";
@@ -8,7 +8,7 @@ import { TimelineList } from "@/features/dashboard/components/timeline/timeline-
 import styles from "@/features/dashboard/components/timeline/timeline-list.module.css";
 import { getDetailStage } from "@/features/dashboard/utils/stage";
 import { groupEventsByDay, makeIssueTimelineEvents } from "@/features/dashboard/utils/timeline-events";
-import type { IssueDetail } from "@/types/shared";
+import type { IssueDetail } from "@/types/issue-detail";
 
 export function IssueTimelineRoute(): JSX.Element {
   const detail: IssueDetail = useOutletContext<IssueDetail>();

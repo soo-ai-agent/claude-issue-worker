@@ -2,7 +2,7 @@ import { type Dispatch, type SetStateAction, useLayoutEffect, useRef, type JSX, 
 
 import { CodeRequestForm, type FormFocus } from "@/features/dashboard/components/code-request-form";
 import { getLinesInRange } from "@/features/editor/utils/code-lines";
-import type { IssueDetail } from "@/types/shared";
+import type { IssueDetail } from "@/types/issue-detail";
 import { getRangeParam, type LineRange } from "@/utils/line-range";
 import styles from "./files.module.css";
 

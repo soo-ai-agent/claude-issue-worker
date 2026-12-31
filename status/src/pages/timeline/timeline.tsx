@@ -1,6 +1,6 @@
 import type { JSX } from "react";
-import type { TimelineSource } from "@/types/shared";
-import type { TimelineEvent } from "@/features/dashboard/types";
+import type { TimelineSource } from "@/types/timeline-source";
+import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
 import { PageHeader } from "@/components/layouts/page-header";

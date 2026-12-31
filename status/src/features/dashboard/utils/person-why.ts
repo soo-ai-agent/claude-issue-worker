@@ -1,8 +1,8 @@
-import type { FailedTest } from "@/features/tests/types";
-import { PersonCause } from "@/features/dashboard/types";
+import type { FailedTest } from "@/features/tests/types/failed-test";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
 import { getFirstLine } from "@/features/dashboard/utils/comment-title";
 import { readCriteriaWithMark, readFailedTests } from "@/features/tests/utils/test-report";
-import type { Comment } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
 import { isReviewComment, isStopComment, isTestComment } from "@/utils/comment-kind";
 import { isNothing, readReviewFindings } from "@/utils/review-findings";
 

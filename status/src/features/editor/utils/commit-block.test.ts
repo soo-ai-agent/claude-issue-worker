@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { EngineLabel } from "@/config/engine";
 import { findCommitBlock, isUnchecked } from "@/features/editor/utils/commit-block";
-import type { IssueDetail } from "@/types/shared";
+import type { IssueDetail } from "@/types/issue-detail";
 
 const HEAD: string = "a".repeat(40);
 

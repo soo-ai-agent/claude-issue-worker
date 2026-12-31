@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { SKILLS_LIST_PATH } from "@/config/paths";

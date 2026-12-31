@@ -5,7 +5,10 @@ import { RateBars } from "@/features/eval/components/rate-bars";
 import { getColumnLabel } from "@/features/eval/utils/cell";
 import { getRegressionHotspots, makeJudgeRateRows, type Hotspot } from "@/features/eval/utils/compare";
 import matrixStyles from "./case-matrix.module.css";
-import { type CaseDiff, type EvalSummary, type MatrixColumn, MetricUnit } from "@/features/eval/types";
+import type { CaseDiff } from "@/features/eval/types/case-diff";
+import type { EvalSummary } from "@/features/eval/types/eval-summary";
+import type { MatrixColumn } from "@/features/eval/types/matrix-column";
+import { MetricUnit } from "@/features/eval/types/metric-unit";
 
 const MAX_HOTSPOTS: number = 3;
 

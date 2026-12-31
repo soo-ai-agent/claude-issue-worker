@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { REPOSITORY } from "@/config/dashboard";
-import type { PromptChoice } from "@/features/prompt/types";
+import type { PromptChoice } from "@/features/prompt/types/prompt-choice";
 import { NO_CHOICE, isEffort, isModelName } from "@/features/prompt/utils/prompt-options";
 import { loadStoredText, saveStoredText } from "@/lib/storage";
 

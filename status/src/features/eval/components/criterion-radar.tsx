@@ -3,8 +3,9 @@ import { RateBars } from "@/features/eval/components/rate-bars";
 import { getRadarPoint, makeRadarPolygon } from "@/features/eval/utils/chart";
 import { getCriterionLabel, makeValueText } from "@/features/eval/utils/eval";
 import styles from "./criterion-radar.module.css";
-import { MetricUnit, type RateRow } from "@/features/eval/types";
-import type { Point } from "@/types/shared";
+import { MetricUnit } from "@/features/eval/types/metric-unit";
+import type { RateRow } from "@/features/eval/types/rate-row";
+import type { Point } from "@/types/point";
 
 const MIN_CRITERIA: number = 3;
 const RINGS: number[] = [0.25, 0.5, 0.75, 1];

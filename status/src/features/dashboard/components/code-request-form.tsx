@@ -1,7 +1,7 @@
 import type { UseMutationResult } from "@tanstack/react-query";
-import type { Comment } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
 import { type Dispatch, type KeyboardEvent, type ReactNode, type SetStateAction, useEffect, useRef, type JSX, type RefObject } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -13,10 +13,10 @@ import { buildCodeRequest, makeShortCode, REQUEST_TEXT_MAX, type ShortCode } fro
 import { getLabelNames } from "@/features/dashboard/utils/stage";
 import { addUnsentText } from "@/features/dashboard/utils/unsent-text";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
-import type { PromptOptions } from "@/features/prompt/types";
+import type { PromptOptions } from "@/features/prompt/types/prompt-options";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
-import { AgentPart } from "@/features/skills/types";
-import type { IssueDetail } from "@/types/shared";
+import { AgentPart } from "@/features/skills/types/agent-part";
+import type { IssueDetail } from "@/types/issue-detail";
 import { hasClaudeLabel } from "@/utils/claude-label";
 import { getRepliesAfterStart } from "@/utils/comment-kind";
 import { getRangeLabel, type LineRange } from "@/utils/line-range";

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
 import { getRepliesAfterStart, hasPersonReply } from "./comment-kind";
-import type { Comment } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
 
 function createComment(body: string, createdAt: string): Comment {
   return {

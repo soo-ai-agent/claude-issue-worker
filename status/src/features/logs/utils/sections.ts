@@ -1,5 +1,6 @@
 import { countErrorLines } from "@/features/logs/utils/logs";
-import type { LogLine, LogSection } from "@/features/logs/types";
+import type { LogLine } from "@/features/logs/types/log-line";
+import type { LogSection } from "@/features/logs/types/log-section";
 
 export enum LineKind {
   TOOL = "tool",

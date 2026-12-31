@@ -1,5 +1,5 @@
 import type { ReactNode, JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { MarkdownView } from "@/components/ui/markdown";
 import { getIssuePath } from "@/config/paths";
@@ -10,7 +10,7 @@ import { PersonAction, type PersonGuide } from "@/features/dashboard/utils/perso
 import { makeIssuePersonLinks, makePersonLinks, type PersonLink } from "@/features/dashboard/utils/person-links";
 import type { PersonReason } from "@/features/dashboard/utils/person-why";
 import { RunChecks } from "@/features/editor/components/run-checks";
-import type { Comment } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
 
 interface PersonTodoProps {
   guide: PersonGuide;

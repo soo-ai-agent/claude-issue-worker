@@ -1,4 +1,4 @@
-import type { ImportGraph } from "@/features/impact/types";
+import type { ImportGraph } from "@/features/impact/types/import-graph";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode, JSX } from "react";
 

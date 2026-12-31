@@ -1,5 +1,7 @@
-import type { LogHeader, LogLine, LogTarget } from "@/features/logs/types";
-import type { LogFile } from "@/types/shared";
+import type { LogHeader } from "@/features/logs/types/log-header";
+import type { LogLine } from "@/features/logs/types/log-line";
+import type { LogTarget } from "@/features/logs/types/log-target";
+import type { LogFile } from "@/types/log-file";
 
 const HEADER_START: string = "# claude-log ";
 const DID_START: string = " did=";

@@ -1,11 +1,11 @@
 import type { JSX } from "react";
-import type { PullRequest } from "@/types/github";
+import type { PullRequest } from "@/types/github/pull-request";
 import { RunChecks } from "@/features/editor/components/run-checks";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
-import { CodeView } from "@/features/editor/types";
+import { CodeView } from "@/features/editor/types/code-view";
 import { getCodePath } from "@/features/editor/utils/code-path";
 import { BorrowedImpact, FileImpact } from "@/features/impact/components/file-impact";
-import type { IssueDetail } from "@/types/shared";
+import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
 
 interface ImpactPaneProps {

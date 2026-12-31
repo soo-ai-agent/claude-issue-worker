@@ -3,8 +3,9 @@ import { expect, test } from "vitest";
 import { findIssueNumber } from "@/config/dashboard";
 
 import { findBaseIssue, findCreatedPull, makeIssueFinder } from "./base-issue";
-import type { LogHeader, IssueOfPull } from "@/features/logs/types";
-import type { PullRequest } from "@/types/github";
+import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
+import type { LogHeader } from "@/features/logs/types/log-header";
+import type { PullRequest } from "@/types/github/pull-request";
 
 function header(target: string | null, issue: number | null): LogHeader {
   return {

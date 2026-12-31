@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import tableStyles from "@/components/ui/data-table.module.css";
@@ -16,8 +16,10 @@ import { getClockText, getFullTimeText } from "@/utils/time";
 import listStyles from "./log-list.module.css";
 import { LogResultCell } from "./log-result-cell";
 import { LogTargetCell } from "./log-target-cell";
-import type { LogListItem, LogRow, RunChange } from "@/features/logs/types";
-import type { LogFile } from "@/types/shared";
+import type { LogListItem } from "@/features/logs/types/log-list-item";
+import type { LogRow } from "@/features/logs/types/log-row";
+import type { RunChange } from "@/features/logs/types/run-change";
+import type { LogFile } from "@/types/log-file";
 
 const COLUMN_COUNT: number = 6;
 

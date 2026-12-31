@@ -1,11 +1,15 @@
 import type { JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { FixSkillButton } from "@/features/eval/components/fix-skill-button";
 import styles from "./eval-board.module.css";
-import { type CaseDiff, type EvalSource, EvalSourceKind, type EvalSummary, type EvalCase } from "@/features/eval/types";
-import { StatusTone } from "@/types/shared";
+import type { CaseDiff } from "@/features/eval/types/case-diff";
+import type { EvalCase } from "@/features/eval/types/eval-case";
+import type { EvalSource } from "@/features/eval/types/eval-source";
+import { EvalSourceKind } from "@/features/eval/types/eval-source-kind";
+import type { EvalSummary } from "@/features/eval/types/eval-summary";
+import { StatusTone } from "@/types/status-tone";
 
 interface CompareSummaryProps {
   skill: string;

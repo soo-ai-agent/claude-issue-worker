@@ -1,8 +1,9 @@
 import type { ChangeEvent, JSX } from "react";
-import type { Repository } from "@/types/github";
-import type { Board, IssueDetail } from "@/types/shared";
+import type { Repository } from "@/types/github/repository";
+import type { Board } from "@/types/board";
+import type { IssueDetail } from "@/types/issue-detail";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link, useNavigate, useSearchParams, type NavigateFunction } from "react-router-dom";
+import { Link, useNavigate, useSearchParams, type NavigateFunction } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";

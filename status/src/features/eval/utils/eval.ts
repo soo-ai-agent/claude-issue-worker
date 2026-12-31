@@ -1,5 +1,6 @@
-import { Criterion, MetricUnit } from "@/features/eval/types";
-import type { NewIssue } from "@/types/shared";
+import { Criterion } from "@/features/eval/types/criterion";
+import { MetricUnit } from "@/features/eval/types/metric-unit";
+import type { NewIssue } from "@/types/new-issue";
 
 export const CRITERION_LABELS: Record<Criterion, string> = {
   [Criterion.DETECT]: "결함 탐지",

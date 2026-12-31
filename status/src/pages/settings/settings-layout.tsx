@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link, Outlet } from "react-router-dom";
+import { Link, Outlet } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu } from "@/components/layouts/sub-menu";

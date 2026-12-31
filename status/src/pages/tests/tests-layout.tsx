@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";

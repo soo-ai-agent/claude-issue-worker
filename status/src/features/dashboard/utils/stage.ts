@@ -1,12 +1,20 @@
 import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
 import { getIssueBranch } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
-import { type IssueCard, PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { Progress } from "@/features/dashboard/types/progress";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { StageState } from "@/features/dashboard/types/stage-state";
 import { findRunRole, findUnfinishedRun, getPullRequestNumbers } from "@/features/dashboard/utils/issue-runs";
 import { findPersonGuide, isWaitingForMerge } from "@/features/dashboard/utils/person";
 import { findPullRequest } from "@/lib/github/branch";
-import type { Issue, Label, PullRequest, WorkflowRun } from "@/types/github";
-import type { Board, IssueDetail } from "@/types/shared";
+import type { Issue } from "@/types/github/issue";
+import type { Label } from "@/types/github/label";
+import type { PullRequest } from "@/types/github/pull-request";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { Board } from "@/types/board";
+import type { IssueDetail } from "@/types/issue-detail";
 import { hasPersonReply } from "@/utils/comment-kind";
 import { countMinutesSince } from "@/utils/time";
 

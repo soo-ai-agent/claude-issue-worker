@@ -1,18 +1,20 @@
 import type { JSX } from "react";
-import { Link, useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router";
 
 import { getIssuePath } from "@/config/paths";
 import { CommentCard } from "@/features/dashboard/components/comment-card";
 import { CommentForm } from "@/features/dashboard/components/comment-form";
 import styles from "@/features/dashboard/components/issue/issue-overview.module.css";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
-import { PersonCause, type StageState } from "@/features/dashboard/types";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import type { StageState } from "@/features/dashboard/types/stage-state";
 import { findUnfinishedRun, getPullRequestNumbers } from "@/features/dashboard/utils/issue-runs";
 import { findGuideWithReason, findPersonGuide, type PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { getDetailStage } from "@/features/dashboard/utils/stage";
 import { findRunActivity, mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import type { Comment, WorkflowRun } from "@/types/github";
-import type { IssueDetail } from "@/types/shared";
+import type { Comment } from "@/types/github/comment";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { IssueDetail } from "@/types/issue-detail";
 import { CommentStart, isRestartOrVerdict, isStopComment } from "@/utils/comment-kind";
 
 const CODE_SECTION_START: string = "\n## 바뀐 코드\n";

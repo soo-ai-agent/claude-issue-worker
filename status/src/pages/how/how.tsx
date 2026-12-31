@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import tableStyles from "@/components/ui/data-table.module.css";
@@ -9,9 +9,9 @@ import { ENGINE_REPOSITORY_URL } from "@/config/dashboard";
 import { EngineLabel, type Handoff, LABEL_INFOS, ROLES, type Role, RoleKey, type LabelInfo } from "@/config/engine";
 import { AUTOMATION_PATH, getAutomationSettingsPath, LOGS_PATH, SETTINGS_PATH, SETTINGS_SYSTEM_PATH, TESTS_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/how/how.module.css";
-import { Stage } from "@/features/dashboard/types";
+import { Stage } from "@/features/dashboard/types/stage";
 import { ROLE_TEXT, STAGE_TEXT } from "@/features/dashboard/utils/stage";
-import { StatusTone } from "@/types/shared";
+import { StatusTone } from "@/types/status-tone";
 
 const ROLE_STAGES: Stage[] = [Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI];
 const ROLE_STEPS: string[] = ROLE_STAGES.map((stage: Stage): string => `${STAGE_TEXT[stage]} · ${ROLE_TEXT[stage]}`);

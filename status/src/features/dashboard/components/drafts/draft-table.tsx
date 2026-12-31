@@ -1,5 +1,5 @@
 import type { ReactNode, JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import tableStyles from "@/components/ui/data-table.module.css";
 import { NoValue } from "@/components/ui/no-value";
@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/drafts/draft-list.module.css";
 import { DRAFT_STATE_TEXT, DraftState, type DraftSummary, canRemoveDraft, getDraftThreadPath } from "@/features/dashboard/utils/draft-threads";
-import { StatusTone } from "@/types/shared";
+import { StatusTone } from "@/types/status-tone";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 const DRAFT_STATE_TONE: Record<DraftState, StatusTone> = {

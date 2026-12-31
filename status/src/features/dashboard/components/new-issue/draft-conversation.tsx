@@ -1,7 +1,8 @@
-import type { Thread, Turn } from "@/types/shared";
+import type { Thread } from "@/types/thread";
+import type { Turn } from "@/types/turn";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useLayoutEffect, useRef, useState, type JSX, type RefObject } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { RefetchFailure } from "@/components/query/refetch-failure";
@@ -10,16 +11,16 @@ import { DRAFTS_PATH } from "@/config/paths";
 import { DraftMessages } from "@/features/dashboard/components/new-issue/draft-messages";
 import styles from "@/features/dashboard/components/new-issue/issue-draft.module.css";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
-import type { DraftTurnRow } from "@/features/dashboard/types";
+import type { DraftTurnRow } from "@/features/dashboard/types/draft-turn-row";
 import { DRAFT_STATE_TEXT, DraftFilter, filterDrafts, makeDraftSummaries, type DraftSummary } from "@/features/dashboard/utils/draft-threads";
 import { RECOMMEND_REQUEST } from "@/features/dashboard/utils/issue-draft";
 import { PromptComposer } from "@/features/prompt/components/prompt-composer";
-import type { PromptOptions } from "@/features/prompt/types";
-import { AgentPart } from "@/features/skills/types";
+import type { PromptOptions } from "@/features/prompt/types/prompt-options";
+import { AgentPart } from "@/features/skills/types/agent-part";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { isNotFound } from "@/lib/error-message";
 import { workspaceRunsOptions } from "@/lib/github/workspace";
-import type { WorkflowRun } from "@/types/github";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
 const NEAR_BOTTOM_PX: number = 80;

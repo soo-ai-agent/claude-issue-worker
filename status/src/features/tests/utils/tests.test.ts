@@ -15,8 +15,10 @@ import {
   countVerdicts,
   readCommentVerdict,
 } from "@/features/tests/utils/tests";
-import { TestVerdict, type TestRow } from "@/features/tests/types";
-import type { Comment, WorkflowRun } from "@/types/github";
+import type { TestRow } from "@/features/tests/types/test-row";
+import { TestVerdict } from "@/features/tests/types/test-verdict";
+import type { Comment } from "@/types/github/comment";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 function makeRun(over: Partial<WorkflowRun>): WorkflowRun {
   return {

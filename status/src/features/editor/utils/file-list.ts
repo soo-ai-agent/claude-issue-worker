@@ -1,5 +1,6 @@
 import { isBinaryPath } from "@/lib/github/contents";
-import type { ChangedFile, TreeEntry } from "@/types/shared";
+import type { ChangedFile } from "@/types/changed-file";
+import type { TreeEntry } from "@/types/tree-entry";
 
 const FILE_MAX_BYTES: number = 1_000_000;
 

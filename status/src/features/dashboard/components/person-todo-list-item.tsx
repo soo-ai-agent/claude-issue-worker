@@ -1,14 +1,14 @@
 import type { JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath } from "@/config/paths";
 import { PersonTodo } from "@/features/dashboard/components/person-todo";
-import { PersonCause } from "@/features/dashboard/types";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
 import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
 import type { PersonTodoItem } from "@/features/dashboard/utils/person-guides";
-import type { Issue } from "@/types/github";
-import { StatusTone } from "@/types/shared";
+import type { Issue } from "@/types/github/issue";
+import { StatusTone } from "@/types/status-tone";
 
 export function PersonTodoListItem({ item }: { item: PersonTodoItem }): JSX.Element {
   return (

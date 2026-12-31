@@ -1,6 +1,6 @@
 import { useMutation, type UseMutationResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
-import { useNavigate, type NavigateFunction } from "react-router-dom";
+import { useNavigate, type NavigateFunction } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -10,7 +10,7 @@ import { makeFixIssue } from "@/features/eval/utils/eval";
 import { InputError } from "@/lib/api-error";
 import { createIssue } from "@/lib/github/issue";
 import { hasClaudeLabel } from "@/utils/claude-label";
-import type { Issue } from "@/types/github";
+import type { Issue } from "@/types/github/issue";
 
 export function FixSkillButton({ skill }: { skill: string }): JSX.Element {
   const navigate: NavigateFunction = useNavigate();

@@ -1,7 +1,7 @@
 import { REASON_PATTERN, type RoleSummary, VERDICT_PATTERN, findLastValue, getLastLine } from "@/features/logs/utils/role-summary/shared";
 import { COMMIT_RANGE_PATTERN } from "@/features/logs/utils/sections";
-import type { LogFact } from "@/features/logs/types";
-import { StatusTone } from "@/types/shared";
+import type { LogFact } from "@/features/logs/types/log-fact";
+import { StatusTone } from "@/types/status-tone";
 
 // 예: 「ℹ pass 11」
 const PASS_COUNT_PATTERN: RegExp = /^ℹ pass (\d+)/;

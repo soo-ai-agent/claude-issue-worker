@@ -1,13 +1,13 @@
 import type { JSX } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext } from "react-router";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { MarkdownView } from "@/components/ui/markdown";
 import { Section } from "@/components/ui/section";
 import styles from "@/features/dashboard/components/issue/issue-body.module.css";
 import { readChecklist } from "@/features/dashboard/utils/checklist";
-import type { Comment } from "@/types/github";
-import type { IssueDetail } from "@/types/shared";
+import type { Comment } from "@/types/github/comment";
+import type { IssueDetail } from "@/types/issue-detail";
 import { isPersonComment } from "@/utils/comment-kind";
 
 export function IssueBodyRoute(): JSX.Element {

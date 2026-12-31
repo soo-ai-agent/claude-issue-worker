@@ -1,4 +1,4 @@
-import type { Repository } from "@/types/github";
+import type { Repository } from "@/types/github/repository";
 import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
 
@@ -11,8 +11,12 @@ import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { hasSameNames } from "@/features/skills/utils/shared-skills";
 import { repositoryOptions } from "@/lib/github/repository";
 import styles from "./ontology-view.module.css";
-import { MatchReason, type Recommendation, type Term, type TermMatch, type Vocabulary } from "@/features/skills/types";
-import { StatusTone } from "@/types/shared";
+import { MatchReason } from "@/features/skills/types/match-reason";
+import type { Recommendation } from "@/features/skills/types/recommendation";
+import type { Term } from "@/features/skills/types/term";
+import type { TermMatch } from "@/features/skills/types/term-match";
+import type { Vocabulary } from "@/features/skills/types/vocabulary";
+import { StatusTone } from "@/types/status-tone";
 
 interface OntologyRecommendationProps {
   vocabulary: Vocabulary;

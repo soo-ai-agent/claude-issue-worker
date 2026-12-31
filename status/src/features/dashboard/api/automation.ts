@@ -2,7 +2,8 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { api } from "@/lib/api-client";
-import type { Repository, Workflow } from "@/types/github";
+import type { Repository } from "@/types/github/repository";
+import type { Workflow } from "@/types/github/workflow";
 
 const DISPATCH_WORKFLOW_PATH: string = "/actions/workflows/claude-dispatch.yml";
 

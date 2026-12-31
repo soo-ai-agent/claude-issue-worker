@@ -6,7 +6,7 @@ import { type Draft, findEditBlock, makeFileText, type FileSource } from "@/feat
 import { InputError } from "@/lib/api-error";
 import { boardOptions } from "@/lib/github/board";
 import { issueDetailOptions } from "@/lib/github/issue";
-import type { TreeEntry } from "@/types/shared";
+import type { TreeEntry } from "@/types/tree-entry";
 
 export interface CommitRequest {
   baseSha: string;

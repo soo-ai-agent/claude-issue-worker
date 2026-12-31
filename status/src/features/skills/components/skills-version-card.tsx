@@ -10,8 +10,10 @@ import { skillsVersionsOptions, type SkillsVersions } from "@/features/skills/ap
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { getVersionKind, isPinnedToCommit } from "@/features/skills/utils/skill-source";
 import styles from "./skills-card.module.css";
-import { type SkillsRepository, VersionKind, type VersionTag } from "@/features/skills/types";
-import { StatusTone } from "@/types/shared";
+import type { SkillsRepository } from "@/features/skills/types/skills-repository";
+import { VersionKind } from "@/features/skills/types/version-kind";
+import type { VersionTag } from "@/features/skills/types/version-tag";
+import { StatusTone } from "@/types/status-tone";
 
 const PIN_TEXTS = {
   button: "최신 커밋으로 고정하기",

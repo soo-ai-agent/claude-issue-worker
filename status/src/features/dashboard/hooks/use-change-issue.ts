@@ -2,7 +2,7 @@ import { useMutation, useQueryClient, type QueryClient, type UseMutationResult }
 
 import { boardOptions } from "@/lib/github/board";
 import { closeIssue, issueDetailOptions, updateIssue, type IssueChange } from "@/lib/github/issue";
-import type { Issue } from "@/types/github";
+import type { Issue } from "@/types/github/issue";
 
 export function useChangeIssue() {
   const queryClient: QueryClient = useQueryClient();

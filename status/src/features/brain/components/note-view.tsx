@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import type { MouseEvent, JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -10,7 +10,8 @@ import { getNoteName } from "@/features/brain/utils/note";
 import { makeNoteHtml } from "@/features/brain/utils/note-html";
 import { getFileView } from "@/lib/github/workspace";
 import styles from "./note-view.module.css";
-import type { BrainNote, PropertyValue } from "@/features/brain/types";
+import type { BrainNote } from "@/features/brain/types/brain-note";
+import type { PropertyValue } from "@/features/brain/types/property-value";
 
 interface NoteViewProps {
   branch: string;

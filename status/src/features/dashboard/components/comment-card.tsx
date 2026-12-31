@@ -3,7 +3,7 @@ import { MarkdownView } from "@/components/ui/markdown";
 import { splitCommentBody, type CommentParts } from "@/features/dashboard/utils/comment-title";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "@/features/dashboard/components/comment-list.module.css";
-import type { Comment } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
 
 export function CommentCard({ comment }: { comment: Comment }): JSX.Element {
   const { headline, rest }: CommentParts = splitCommentBody(comment.body);

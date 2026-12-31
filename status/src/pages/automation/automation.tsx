@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -21,8 +21,10 @@ import { RunBadge } from "@/features/logs/components/run-badge";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
 import { isNotFound } from "@/lib/error-message";
 import { boardOptions } from "@/lib/github/board";
-import type { WorkflowRun, Workflow } from "@/types/github";
-import { StatusTone, type Board } from "@/types/shared";
+import type { Workflow } from "@/types/github/workflow";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { Board } from "@/types/board";
+import { StatusTone } from "@/types/status-tone";
 
 const DISPATCH_RUN_COUNT: number = 5;
 

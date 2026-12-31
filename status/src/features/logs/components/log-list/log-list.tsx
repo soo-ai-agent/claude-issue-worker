@@ -18,9 +18,13 @@ import { cancelRun, rerunRun } from "@/lib/github/run";
 import { getRunStatus, type RunStatus } from "@/utils/run-status";
 import listStyles from "./log-list.module.css";
 import { LogTable } from "./log-table";
-import type { LogRow, LogRowTarget, RunChange, LogRunState } from "@/features/logs/types";
-import type { WorkflowRun } from "@/types/github";
-import { StatusTone, type LogFile } from "@/types/shared";
+import type { LogRow } from "@/features/logs/types/log-row";
+import type { LogRowTarget } from "@/features/logs/types/log-row-target";
+import type { LogRunState } from "@/features/logs/types/log-run-state";
+import type { RunChange } from "@/features/logs/types/run-change";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { LogFile } from "@/types/log-file";
+import { StatusTone } from "@/types/status-tone";
 
 const MORE_READ_COUNT: number = 30;
 

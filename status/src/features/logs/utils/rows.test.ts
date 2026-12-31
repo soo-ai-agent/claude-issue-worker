@@ -4,9 +4,13 @@ import { expect, test } from "vitest";
 import { RoleKey } from "@/config/engine";
 
 import { NO_DAY_LABEL, getDayLabel, filterRowsByTarget, groupRowsByDay, isUnreadRow, makeLogRows, mergeRowsByTime, pickRowsToRead, makeRowsWithoutLog } from "./rows";
-import type { LogHeader, LogRow, LogRowTarget, LogTarget, WorkspaceTarget } from "@/features/logs/types";
-import type { LogFile } from "@/types/shared";
-import type { WorkflowRun } from "@/types/github";
+import type { LogHeader } from "@/features/logs/types/log-header";
+import type { LogRow } from "@/features/logs/types/log-row";
+import type { LogRowTarget } from "@/features/logs/types/log-row-target";
+import type { LogTarget } from "@/features/logs/types/log-target";
+import type { WorkspaceTarget } from "@/features/logs/types/workspace-target";
+import type { LogFile } from "@/types/log-file";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 function file(role: RoleKey, runId: number): LogFile {
   return { role, runId, attempt: 1, hasJsonl: false, logBytes: 1 };

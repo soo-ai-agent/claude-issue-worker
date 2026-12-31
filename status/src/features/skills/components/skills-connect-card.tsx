@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult, type UseMutationResult } from "@tanstack/react-query";
 import { type ReactNode, useRef, useState, type JSX, type RefObject } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,9 @@ import { isSameConnection } from "@/features/skills/utils/skill-source";
 import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 import pickerStyles from "./source-picker.module.css";
-import type { SharedSkillEntry, SkillConnection, SkillsRepository } from "@/features/skills/types";
+import type { SharedSkillEntry } from "@/features/skills/types/shared-skill-entry";
+import type { SkillConnection } from "@/features/skills/types/skill-connection";
+import type { SkillsRepository } from "@/features/skills/types/skills-repository";
 
 export function SkillsConnectCard({ saved }: { saved: SkillConnection }): JSX.Element {
   const save: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();

@@ -1,5 +1,10 @@
 import { hasSameNames, isRefName } from "@/features/skills/utils/shared-skills";
-import { type RankedCandidate, type RepoCandidate, type SkillConnection, type VersionChoice, VersionKind, type VersionTag } from "@/features/skills/types";
+import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
+import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
+import type { SkillConnection } from "@/features/skills/types/skill-connection";
+import type { VersionChoice } from "@/features/skills/types/version-choice";
+import { VersionKind } from "@/features/skills/types/version-kind";
+import type { VersionTag } from "@/features/skills/types/version-tag";
 
 export const CANDIDATE_PAGE_SIZE: number = 100;
 const COMMIT_PATTERN: RegExp = /^[0-9a-f]{40}$/;

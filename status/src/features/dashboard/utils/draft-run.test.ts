@@ -1,8 +1,9 @@
 import { expect, test } from "vitest";
 
 import { findDraftProgressText, findUnfinishedDraftRun, readDraftThreadId, isAnsweringDraft, isStoppedDraftTurn, getRunsWithoutReply } from "./draft-run";
-import type { WorkflowRun } from "@/types/github";
-import { type Turn, TurnState } from "@/types/shared";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { Turn } from "@/types/turn";
+import { TurnState } from "@/types/turn-state";
 
 const NOW: number = Date.parse("2026-01-01T00:10:00Z");
 

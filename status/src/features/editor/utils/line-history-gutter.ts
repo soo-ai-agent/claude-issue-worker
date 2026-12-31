@@ -1,7 +1,8 @@
 import { type EditorState, type Extension, Facet } from "@codemirror/state";
 import { type EditorView, gutter, GutterMarker, type Panel, showPanel, type BlockInfo, type ViewUpdate } from "@codemirror/view";
 
-import type { LineChange, LineHistoryRange } from "@/features/editor/types";
+import type { LineChange } from "@/features/editor/types/line-change";
+import type { LineHistoryRange } from "@/features/editor/types/line-history-range";
 import { type LineStamp, makeChangeByLine, makeLineStamps, makeToneBySha } from "@/features/editor/utils/line-history";
 import { getFullTimeText } from "@/utils/time";
 

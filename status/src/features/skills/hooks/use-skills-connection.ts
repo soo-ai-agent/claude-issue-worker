@@ -4,7 +4,9 @@ import { createContext, useContext, type Context } from "react";
 import { sharedSkillsOptions, skillsRepositoryOptions } from "@/features/skills/api/shared-skills";
 import { makeLoaded } from "@/features/skills/utils/loaded";
 import { splitNames } from "@/features/skills/utils/shared-skills";
-import type { Loaded, SharedSkill, SkillsRepository } from "@/features/skills/types";
+import type { Loaded } from "@/features/skills/types/loaded";
+import type { SharedSkill } from "@/features/skills/types/shared-skill";
+import type { SkillsRepository } from "@/features/skills/types/skills-repository";
 
 export interface SkillsConnection {
   values: Record<string, string>;

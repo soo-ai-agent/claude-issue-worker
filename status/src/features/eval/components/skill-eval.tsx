@@ -1,6 +1,6 @@
 import type { ChangeEvent, JSX } from "react";
 import { useQuery, type QueryObserverLoadingErrorResult, type UseQueryResult } from "@tanstack/react-query";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -11,7 +11,10 @@ import { findPreviousPoint } from "@/features/eval/utils/history";
 import { getSourceParam, readSource } from "@/features/eval/utils/source";
 import { getDayText } from "@/utils/time";
 import styles from "./eval-board.module.css";
-import { type EvalPoint, type EvalSource, EvalSourceKind, type EvalSummary } from "@/features/eval/types";
+import type { EvalPoint } from "@/features/eval/types/eval-point";
+import type { EvalSource } from "@/features/eval/types/eval-source";
+import { EvalSourceKind } from "@/features/eval/types/eval-source-kind";
+import type { EvalSummary } from "@/features/eval/types/eval-summary";
 
 const LATEST_SOURCE: EvalSource = { kind: EvalSourceKind.LATEST };
 const NO_BASELINE: string = "none";

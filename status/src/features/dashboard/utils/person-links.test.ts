@@ -4,8 +4,10 @@ import { expect, test } from "vitest";
 import { findPersonGuide } from "./person";
 import { PersonAction } from "./person-guide-text";
 import { type PersonLink, findFirstPersonLink, makeIssuePersonLinks, makePersonLinks } from "./person-links";
-import { PersonCause, Progress, Stage } from "@/features/dashboard/types";
-import type { Comment } from "@/types/github";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { Progress } from "@/features/dashboard/types/progress";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { Comment } from "@/types/github/comment";
 
 const ACTIONS: PersonAction[] = [PersonAction.REASON, PersonAction.RERUN, PersonAction.COMMENT];
 const WHY: Comment = {

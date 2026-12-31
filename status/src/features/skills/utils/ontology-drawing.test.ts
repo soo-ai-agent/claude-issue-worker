@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { makeOntologyDrawing, makeOntologyTermRows, type OntologyLine, type OntologyTermRow } from "@/features/skills/utils/ontology-drawing";
 import { EdgeKind, NodeKind, type OntologyGraphNode } from "@/features/skills/utils/ontology-graph";
 import { TERM_RADIUS } from "@/features/skills/utils/ontology-layout";
-import type { SkillNode, Term } from "@/features/skills/types";
+import type { SkillNode } from "@/features/skills/types/skill-node";
+import type { Term } from "@/features/skills/types/term";
 
 function termOf(id: string, parentIds: string[]): Term {
   return {

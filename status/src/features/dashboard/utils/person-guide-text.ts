@@ -1,4 +1,4 @@
-import { PersonCause } from "@/features/dashboard/types";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
 import { getStopTitle } from "@/features/dashboard/utils/comment-title";
 
 export enum PersonAction {

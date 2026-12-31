@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { Section } from "@/components/ui/section";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -14,7 +14,8 @@ import { readCommandSteps, readPathMeanings, type CommandStep, type PathMeaning 
 import { getMissingLabels } from "@/features/tests/utils/tester-settings";
 import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
 import { repoSurveyOptions } from "@/lib/github/tests";
-import { StatusTone, type RepoSurvey } from "@/types/shared";
+import type { RepoSurvey } from "@/types/repo-survey";
+import { StatusTone } from "@/types/status-tone";
 
 export function TestSettingsRoute(): JSX.Element {
   return (

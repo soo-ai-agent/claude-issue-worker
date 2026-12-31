@@ -1,7 +1,7 @@
 import type { JSX } from "react";
-import type { SkillsUnavailableView } from "@/features/skills/types";
+import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -12,8 +12,8 @@ import { skillPullsOptions } from "@/features/skills/api/shared-skills";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
 import styles from "@/features/skills/components/shared-skills.module.css";
 import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
-import type { PullRequest } from "@/types/github";
-import { StatusTone } from "@/types/shared";
+import type { PullRequest } from "@/types/github/pull-request";
+import { StatusTone } from "@/types/status-tone";
 
 export function SkillPullsRoute(): JSX.Element {
   const connected: SkillsUnavailableView | ConnectedSkills = useConnectedSkills();

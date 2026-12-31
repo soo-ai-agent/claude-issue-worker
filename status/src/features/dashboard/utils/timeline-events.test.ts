@@ -1,9 +1,13 @@
 import { expect, test } from "vitest";
 
 import { makeIssueTimelineEvents, makeRepositoryTimelineEvents } from "./timeline-events";
-import { Actor, type TimelineEvent } from "@/features/dashboard/types";
-import type { Comment, PullRequest, WorkflowRun } from "@/types/github";
-import type { IssueDetail, TimelineSource } from "@/types/shared";
+import { Actor } from "@/features/dashboard/types/actor";
+import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
+import type { Comment } from "@/types/github/comment";
+import type { PullRequest } from "@/types/github/pull-request";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { IssueDetail } from "@/types/issue-detail";
+import type { TimelineSource } from "@/types/timeline-source";
 
 function createRun(file: string, title: string, conclusion: string): WorkflowRun {
   return {

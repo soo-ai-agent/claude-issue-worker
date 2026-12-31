@@ -1,4 +1,6 @@
-import { type BrainNote, LinkPartKind, type PropertyValue } from "@/features/brain/types";
+import type { BrainNote } from "@/features/brain/types/brain-note";
+import { LinkPartKind } from "@/features/brain/types/link-part-kind";
+import type { PropertyValue } from "@/features/brain/types/property-value";
 import { isBinaryPath } from "@/lib/github/contents";
 import { FRONTMATTER } from "@/utils/frontmatter";
 

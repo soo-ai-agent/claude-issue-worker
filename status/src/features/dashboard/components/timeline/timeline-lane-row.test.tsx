@@ -1,10 +1,13 @@
 import type { JSX } from "react";
 import { renderToString } from "react-dom/server";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { expect, test } from "vitest";
 
 import { TimelineLaneRow } from "./timeline-lane-row";
-import { Actor, Progress, Stage, type TimelineLane } from "@/features/dashboard/types";
+import { Actor } from "@/features/dashboard/types/actor";
+import { Progress } from "@/features/dashboard/types/progress";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
 
 const TIME: string = "2026-12-29T12:30:00Z";
 const HOUR_MS: number = 60 * 60 * 1000;

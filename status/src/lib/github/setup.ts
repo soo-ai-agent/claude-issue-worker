@@ -7,7 +7,9 @@ import { getRepository } from "@/lib/github/repository";
 import { SETTINGS_FILE_PATH } from "@/lib/github/settings";
 import { REPOSITORY } from "@/config/dashboard";
 import { splitFrontmatter, type MarkdownParts } from "@/utils/frontmatter";
-import type { ContentEntry, Repository, Workflow } from "@/types/github";
+import type { ContentEntry } from "@/types/github/content-entry";
+import type { Repository } from "@/types/github/repository";
+import type { Workflow } from "@/types/github/workflow";
 
 const MCP_PATH: string = ".mcp.json";
 export const BUNDLE_PATHS: string[] = [SETTINGS_FILE_PATH, MCP_PATH];

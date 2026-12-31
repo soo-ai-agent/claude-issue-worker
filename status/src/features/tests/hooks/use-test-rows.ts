@@ -1,9 +1,10 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
-import type { TestRow } from "@/features/tests/types";
+import type { TestRow } from "@/features/tests/types/test-row";
 import { findRunPr, makeTestRows } from "@/features/tests/utils/tests";
 import { testCommentsOptions, testRunsOptions } from "@/lib/github/tests";
-import type { Comment, WorkflowRun } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 type TestRows =
   | { status: "pending" }

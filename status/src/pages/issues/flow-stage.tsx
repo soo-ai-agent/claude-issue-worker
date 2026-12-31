@@ -1,8 +1,8 @@
 import type { JSX } from "react";
-import type { Board } from "@/types/shared";
-import type { Stage } from "@/features/dashboard/types";
+import type { Board } from "@/types/board";
+import type { Stage } from "@/features/dashboard/types/stage";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link, useParams, type Params } from "react-router-dom";
+import { Link, useParams, type Params } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";

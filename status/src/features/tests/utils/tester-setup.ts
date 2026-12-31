@@ -1,7 +1,7 @@
 import { findUnittestOption, makeNodeAndScreenOption, makeNodeOption, makePytestOption, makeScreenOption, NEW_TEST_FOLDER } from "@/features/tests/utils/setup-options";
 import type { RepoFacts, SetupOption } from "@/features/tests/utils/setup-options";
 import { getFileName, isInTestPaths, isPythonTest, makeTestPaths } from "@/features/tests/utils/test-paths";
-import type { RepoSurvey } from "@/types/shared";
+import type { RepoSurvey } from "@/types/repo-survey";
 
 export interface SetupAdvice {
   project: string | null;

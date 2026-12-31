@@ -15,13 +15,16 @@ import { TabBar } from "@/features/editor/components/files/tab-bar";
 import { WorkbenchIntro } from "@/features/editor/components/files/workbench-intro";
 import { useDrafts } from "@/features/editor/hooks/use-drafts";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
-import { CodeView } from "@/features/editor/types";
+import { CodeView } from "@/features/editor/types/code-view";
 import { findCommitBlock, LOADING_NEW_CODE, type CommitBlock } from "@/features/editor/utils/commit-block";
 import { getDraftPaths, type Draft, type DraftSet, type FileSource } from "@/features/editor/utils/drafts";
 import { canShowFile, findFileEntry, findTabAfterClose, getChangedPaths, getFilePaths, getTabPaths } from "@/features/editor/utils/file-list";
 import { loadFolded, saveFolded } from "@/lib/fold";
 import { CHANGED_FILES_MAX, codeTreeOptions, issueChangedFilesOptions } from "@/lib/github/issue";
-import type { ChangedFile, IssueDetail, TreeEntry, CodeTree } from "@/types/shared";
+import type { ChangedFile } from "@/types/changed-file";
+import type { CodeTree } from "@/types/code-tree";
+import type { IssueDetail } from "@/types/issue-detail";
+import type { TreeEntry } from "@/types/tree-entry";
 import styles from "./files.module.css";
 
 const EMPTY_ENTRIES: TreeEntry[] = [];

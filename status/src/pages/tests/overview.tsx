@@ -1,8 +1,8 @@
-import type { Board } from "@/types/shared";
-import type { IssueOfPull } from "@/features/logs/types";
+import type { Board } from "@/types/board";
+import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
 import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { type FormEvent, useState, type ChangeEvent, type JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -19,7 +19,8 @@ import { getPullUrl } from "@/features/logs/utils/log-target";
 import { NoTester } from "@/features/tests/components/no-tester";
 import styles from "@/features/tests/components/tests.module.css";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
-import { type TestRow, TestVerdict } from "@/features/tests/types";
+import type { TestRow } from "@/features/tests/types/test-row";
+import { TestVerdict } from "@/features/tests/types/test-verdict";
 import { countVerdicts, getRunName, makeDurationText, makeVerdictNote, VERDICT_HINT, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import { boardOptions } from "@/lib/github/board";
 import { jobUrlOptions } from "@/lib/github/issue";

@@ -5,7 +5,7 @@ import { findReviewedSha, findUnreviewedSha } from "@/features/dashboard/utils/m
 import { UncheckedNotice } from "@/features/editor/components/unchecked-notice";
 import { useFocusOnShow } from "@/features/editor/hooks/use-focus-on-show";
 import { isUnchecked } from "@/features/editor/utils/commit-block";
-import type { IssueDetail } from "@/types/shared";
+import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./files.module.css";
 
 interface CommitNoticeProps {

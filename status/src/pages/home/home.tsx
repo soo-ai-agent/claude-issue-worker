@@ -1,8 +1,8 @@
 import type { JSX } from "react";
-import type { Board } from "@/types/shared";
+import type { Board } from "@/types/board";
 import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -18,7 +18,9 @@ import { ReasonItems } from "@/features/dashboard/components/person-todo";
 import { PersonIssueHead } from "@/features/dashboard/components/person-todo-list-item";
 import { StageSteps } from "@/features/dashboard/components/stage-steps";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
-import { type IssueCard, PersonCause, Stage } from "@/features/dashboard/types";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { Stage } from "@/features/dashboard/types/stage";
 import { countIssuesByStage } from "@/features/dashboard/utils/flow-stage";
 import { findInstallProblem, makeHomeHeadline, type HomeHeadline } from "@/features/dashboard/utils/home";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
@@ -27,7 +29,9 @@ import { findFirstPersonLink, type PersonLink } from "@/features/dashboard/utils
 import { makeIssueCards, makeStageSentence } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 import { installCheckOptions, type InstallCheck } from "@/lib/github/setup";
-import type { Issue, WorkflowRun, Workflow } from "@/types/github";
+import type { Issue } from "@/types/github/issue";
+import type { Workflow } from "@/types/github/workflow";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 const ENGINE_STAGES: Stage[] = [Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI];
 

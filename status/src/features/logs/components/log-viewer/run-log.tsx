@@ -15,8 +15,9 @@ import { getRunKey } from "@/utils/log-file";
 import { removeRunnerFolder } from "@/utils/runner-path";
 import { LogDownloadButton } from "./log-download-button";
 import { LogToggle } from "./log-toggle";
-import type { LogLine, LogSection } from "@/features/logs/types";
-import type { LogFile } from "@/types/shared";
+import type { LogLine } from "@/features/logs/types/log-line";
+import type { LogSection } from "@/features/logs/types/log-section";
+import type { LogFile } from "@/types/log-file";
 
 // ponytail: 5MB 로그를 줄마다 모두 그리면 화면이 멈춰서 마지막 줄만 그린다
 const MAX_SHOWN_LINES: number = 3000;

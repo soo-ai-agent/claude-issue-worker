@@ -1,9 +1,10 @@
-import type { Issue } from "@/types/github";
-import { type IssueCard, Stage } from "@/features/dashboard/types";
+import type { Issue } from "@/types/github/issue";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { Stage } from "@/features/dashboard/types/stage";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { getCardSentence } from "@/features/dashboard/utils/person-guides";
 import { readPromptOptions } from "@/features/prompt/utils/prompt-options";
-import type { Turn } from "@/types/shared";
+import type { Turn } from "@/types/turn";
 
 export interface IssueDraft {
   title: string;

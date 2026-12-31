@@ -1,8 +1,8 @@
-import type { Thread } from "@/types/shared";
-import type { WorkflowRun } from "@/types/github";
+import type { Thread } from "@/types/thread";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";

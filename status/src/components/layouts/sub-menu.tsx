@@ -1,5 +1,5 @@
 import { useEffect, useRef, type JSX, type RefObject } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router";
 
 import { scrollToCurrentLink } from "./scroll-to-current-link";
 import styles from "./sub-menu.module.css";

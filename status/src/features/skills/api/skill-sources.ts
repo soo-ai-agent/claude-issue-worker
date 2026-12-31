@@ -6,7 +6,8 @@ import { InputError } from "@/lib/api-error";
 import { makeRepositoryUrl } from "@/features/skills/api/shared-skills";
 import { isRepositoryName } from "@/features/skills/utils/shared-skills";
 import { CANDIDATE_PAGE_SIZE } from "@/features/skills/utils/skill-source";
-import type { RepoCandidate, VersionTag } from "@/features/skills/types";
+import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
+import type { VersionTag } from "@/features/skills/types/version-tag";
 
 // 예: soo-ai-agent
 const OWNER_PATTERN: RegExp = /^[A-Za-z0-9_.-]+$/;

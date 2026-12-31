@@ -1,9 +1,9 @@
 import type { JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { getFlowStagePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/stage-steps.module.css";
-import type { Stage } from "@/features/dashboard/types";
+import type { Stage } from "@/features/dashboard/types/stage";
 import type { StageCount } from "@/features/dashboard/utils/flow-stage";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 

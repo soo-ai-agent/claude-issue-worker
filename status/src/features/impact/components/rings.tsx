@@ -1,5 +1,8 @@
 import type { JSX } from "react";
-import type { RingDot, RingLayout, Ring, RingLine } from "@/features/impact/types";
+import type { Ring } from "@/features/impact/types/ring";
+import type { RingDot } from "@/features/impact/types/ring-dot";
+import type { RingLayout } from "@/features/impact/types/ring-layout";
+import type { RingLine } from "@/features/impact/types/ring-line";
 import styles from "./file-impact.module.css";
 
 const MAX_LABELS: number = 14;

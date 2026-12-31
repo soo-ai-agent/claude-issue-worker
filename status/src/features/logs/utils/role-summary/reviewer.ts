@@ -1,6 +1,6 @@
 import { REASON_PATTERN, type RoleSummary, VERDICT_PATTERN, findLastValue, getLastLine } from "@/features/logs/utils/role-summary/shared";
-import type { LogFact } from "@/features/logs/types";
-import { StatusTone } from "@/types/shared";
+import type { LogFact } from "@/features/logs/types/log-fact";
+import { StatusTone } from "@/types/status-tone";
 import { readReviewFindings } from "@/utils/review-findings";
 
 export function makeReviewerSummary(lines: readonly string[]): RoleSummary {

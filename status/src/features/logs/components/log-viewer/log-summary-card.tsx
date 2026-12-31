@@ -1,11 +1,12 @@
-import type { LogFact, LogSummary } from "@/features/logs/types";
+import type { LogFact } from "@/features/logs/types/log-fact";
+import type { LogSummary } from "@/features/logs/types/log-summary";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useMemo, type JSX } from "react";
 
 import styles from "@/features/logs/components/logs.module.css";
 import { readLogSummary } from "@/features/logs/utils/summary";
 import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
-import type { LogFile } from "@/types/shared";
+import type { LogFile } from "@/types/log-file";
 
 export function LogSummaryCard({ file }: { file: LogFile }): JSX.Element {
   const textQuery: UseQueryResult<string, Error> = useQuery(logTextOptions(getLogFilePath(file, "log")));

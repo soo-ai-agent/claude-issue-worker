@@ -11,7 +11,7 @@ import { useObjectUrl } from "@/features/tests/hooks/use-object-url";
 import { CaptureKind, findCaptureStep, findCaptureTitle, getCaptureKind, getFrameRatio, isCutInFrame } from "@/features/tests/utils/tests";
 import { readTestSteps, type TestStep } from "@/features/tests/utils/test-report";
 import { testFileOptions } from "@/lib/github/tests";
-import type { TestResult } from "@/types/shared";
+import type { TestResult } from "@/types/test-result";
 
 interface Shot extends ViewerImage {
   kind: CaptureKind;

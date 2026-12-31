@@ -1,12 +1,16 @@
 import { useId, type JSX } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath } from "@/config/paths";
 import { TimelineEventList } from "@/features/dashboard/components/timeline/timeline-event-list";
 import styles from "@/features/dashboard/components/timeline/timeline-list.module.css";
-import { Progress, type TimelineEvent, type TimelineLane, type IssueCard, type StageState } from "@/features/dashboard/types";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { Progress } from "@/features/dashboard/types/progress";
+import type { StageState } from "@/features/dashboard/types/stage-state";
+import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
+import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
 import { STAGE_TEXT } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import { type TimeAxis, getAxisPercent, getLaneName, groupNearEvents } from "@/features/dashboard/utils/timeline-chart";

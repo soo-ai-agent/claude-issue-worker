@@ -1,10 +1,13 @@
 import { TESTS_PATH, getIssueLogsPath, getIssuePath } from "@/config/paths";
-import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { Progress } from "@/features/dashboard/types/progress";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { StageState } from "@/features/dashboard/types/stage-state";
 import { PersonAction, type PersonGuide, findStopGuide, getGuideByCause } from "@/features/dashboard/utils/person-guide-text";
 import { type PersonReason, findPersonReason } from "@/features/dashboard/utils/person-why";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import type { Comment } from "@/types/github";
-import type { PersonComments } from "@/types/shared";
+import type { Comment } from "@/types/github/comment";
+import type { PersonComments } from "@/types/person-comments";
 import { CommentStart, isReply, isStopComment } from "@/utils/comment-kind";
 
 export interface PersonGuideWithReason {

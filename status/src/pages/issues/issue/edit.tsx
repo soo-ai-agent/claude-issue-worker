@@ -1,5 +1,5 @@
 import { type FormEvent, useState, type ChangeEvent, type JSX } from "react";
-import { Link, useNavigate, useOutletContext, type NavigateFunction } from "react-router-dom";
+import { Link, useNavigate, useOutletContext, type NavigateFunction } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -13,8 +13,8 @@ import noteStyles from "@/features/dashboard/components/issue/issue-edit.module.
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { readPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { getWritingKey, loadStoredText, saveStoredText } from "@/lib/storage";
-import type { Issue } from "@/types/github";
-import type { IssueDetail } from "@/types/shared";
+import type { Issue } from "@/types/github/issue";
+import type { IssueDetail } from "@/types/issue-detail";
 import { hasLabel } from "@/utils/claude-label";
 
 export function IssueEditRoute(): JSX.Element {

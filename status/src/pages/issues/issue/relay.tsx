@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link, useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
@@ -13,8 +13,12 @@ import { RELAY_STATUS_TEXT, type RelayCard, RelayStatus, type RelayLine } from "
 import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { makeLatestLogMap, readRunId } from "@/features/logs/utils/logs";
 import { logFilesOptions } from "@/lib/github/logs";
-import type { Comment, WorkflowRun } from "@/types/github";
-import { type IssueDetail, type LogFile, StatusTone, type LogList } from "@/types/shared";
+import type { Comment } from "@/types/github/comment";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { IssueDetail } from "@/types/issue-detail";
+import type { LogFile } from "@/types/log-file";
+import type { LogList } from "@/types/log-list";
+import { StatusTone } from "@/types/status-tone";
 import { getRunKey } from "@/utils/log-file";
 
 const TONE_BY_STATUS: Record<RelayStatus, StatusTone> = {

@@ -1,5 +1,5 @@
 import { type MouseEvent, useEffect, useRef, type JSX, type RefObject } from "react";
-import { matchPath, NavLink, Outlet, useLocation, type PathMatch, type PathParam } from "react-router-dom";
+import { matchPath, NavLink, Outlet, useLocation, type PathMatch, type PathParam } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Icon, IconName } from "@/components/ui/icon";

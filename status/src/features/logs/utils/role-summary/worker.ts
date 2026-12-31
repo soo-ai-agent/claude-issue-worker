@@ -1,7 +1,7 @@
 import { CREATED_PULL_PATTERN } from "@/features/logs/utils/base-issue";
 import { type RoleSummary, findLastValue, getLastLine, makeCommitFact, makeToolErrorFact, readCommitTitles, readValues } from "@/features/logs/utils/role-summary/shared";
-import type { LogFact } from "@/features/logs/types";
-import { StatusTone } from "@/types/shared";
+import type { LogFact } from "@/features/logs/types/log-fact";
+import { StatusTone } from "@/types/status-tone";
 
 // 예: 「── 계획을 세워요」, 「── 2/4 계획 — 무엇을 어떻게 고칠지 정해요」
 const PLAN_STAGE_PATTERN: RegExp = /^── (\d+\/\d+ )?계획/;

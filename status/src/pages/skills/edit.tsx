@@ -1,6 +1,6 @@
 import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { type FormEvent, useState, type ChangeEvent, type JSX } from "react";
-import { Link, useParams, type Params } from "react-router-dom";
+import { Link, useParams, type Params } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -18,7 +18,10 @@ import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-
 import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import { findSkill } from "@/features/skills/utils/shared-skills";
 import { joinSkillText, splitSkillText, type SkillTextParts } from "@/features/skills/utils/skill-text";
-import { type SharedSkill, SkillAction, type SkillChange, type SkillsUnavailableView } from "@/features/skills/types";
+import type { SharedSkill } from "@/features/skills/types/shared-skill";
+import { SkillAction } from "@/features/skills/types/skill-action";
+import type { SkillChange } from "@/features/skills/types/skill-change";
+import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
 import type { TextFile } from "@/lib/github/contents";
 
 const MAX_HEAD_ROWS: number = 12;

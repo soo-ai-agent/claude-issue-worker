@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import type { Issue } from "@/types/github";
+import type { Issue } from "@/types/github/issue";
 
 interface CloseIssueDialogProps {
   issue: Issue;

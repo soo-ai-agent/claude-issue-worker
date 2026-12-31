@@ -2,7 +2,9 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
 import { REQUIRED_SKILLS } from "@/config/claude";
 import { useReadSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import { AgentPart, type SkillRow, type SharedSkill } from "@/features/skills/types";
+import { AgentPart } from "@/features/skills/types/agent-part";
+import type { SharedSkill } from "@/features/skills/types/shared-skill";
+import type { SkillRow } from "@/features/skills/types/skill-row";
 import { mergeSkills, pickSkillsInGroups, splitNames } from "@/features/skills/utils/shared-skills";
 import { AGENT_PARTS } from "@/features/skills/utils/skill-settings";
 import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";

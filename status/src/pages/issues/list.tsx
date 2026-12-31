@@ -1,8 +1,8 @@
-import type { Board } from "@/types/shared";
+import type { Board } from "@/types/board";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -20,13 +20,15 @@ import { CloseIssueDialog } from "@/features/dashboard/components/close-issue-di
 import styles from "@/features/dashboard/components/issue-list/issue-list.module.css";
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
-import { type IssueCard, Stage } from "@/features/dashboard/types";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { Stage } from "@/features/dashboard/types/stage";
 import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
 import { findFirstPersonLink, type PersonLink } from "@/features/dashboard/utils/person-links";
 import { STAGE_TEXT, getPullRequestsWithoutCard, makeIssueCards, makeStageSentence } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import { boardOptions } from "@/lib/github/board";
-import type { Issue, PullRequest } from "@/types/github";
+import type { Issue } from "@/types/github/issue";
+import type { PullRequest } from "@/types/github/pull-request";
 
 export function IssueListRoute(): JSX.Element {
   const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());

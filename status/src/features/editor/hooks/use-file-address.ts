@@ -1,6 +1,6 @@
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router";
 
-import { CodeView } from "@/features/editor/types";
+import { CodeView } from "@/features/editor/types/code-view";
 import { makeFileParams } from "@/features/editor/utils/code-path";
 import { parseRangeParam } from "@/utils/line-range";
 

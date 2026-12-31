@@ -7,8 +7,10 @@ import { api } from "@/lib/api-client";
 import { getRawText } from "@/lib/github/contents";
 import { EngineWorkflow } from "@/config/engine";
 import { readLogFiles, getRunKey } from "@/utils/log-file";
-import type { CodeTree, LogFile, LogList } from "@/types/shared";
-import type { WorkflowRun } from "@/types/github";
+import type { CodeTree } from "@/types/code-tree";
+import type { LogFile } from "@/types/log-file";
+import type { LogList } from "@/types/log-list";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 const LOGS_BRANCH: string = "claude-logs";
 

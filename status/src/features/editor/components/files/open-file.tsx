@@ -8,12 +8,14 @@ import { CannotShow } from "@/features/editor/components/files/cannot-show";
 import { FileText } from "@/features/editor/components/files/file-text";
 import { ImpactPane } from "@/features/editor/components/files/impact-pane";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
-import { CodeView } from "@/features/editor/types";
+import { CodeView } from "@/features/editor/types/code-view";
 import type { CommitBlock } from "@/features/editor/utils/commit-block";
 import { type DraftSet, type FileSource, findEditBlock, getDraftPaths, updateDraft, type Draft } from "@/features/editor/utils/drafts";
 import { canShowFile } from "@/features/editor/utils/file-list";
 import { getGitHubFileUrl } from "@/lib/github/contents";
-import type { ChangedFile, IssueDetail, TreeEntry } from "@/types/shared";
+import type { ChangedFile } from "@/types/changed-file";
+import type { IssueDetail } from "@/types/issue-detail";
+import type { TreeEntry } from "@/types/tree-entry";
 import styles from "./files.module.css";
 
 const VIEW_LABEL: Record<CodeView, string> = {

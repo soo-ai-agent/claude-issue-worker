@@ -1,6 +1,7 @@
 import { EngineWorkflow } from "@/config/engine";
-import { Stage } from "@/features/dashboard/types";
-import type { PullRequest, WorkflowRun } from "@/types/github";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { PullRequest } from "@/types/github/pull-request";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 const STAGE_BY_WORKFLOW_FILE: Record<string, Stage> = {
   [EngineWorkflow.WORK]: Stage.WORK,

@@ -4,7 +4,7 @@ import { useFileAddress } from "@/features/editor/hooks/use-file-address";
 import { filterEntriesByPath } from "@/features/editor/utils/file-list";
 import { FileTreeView } from "@/features/editor/components/files/file-tree-view";
 import { buildTree, type TreeNode } from "@/features/editor/utils/file-tree";
-import type { TreeEntry } from "@/types/shared";
+import type { TreeEntry } from "@/types/tree-entry";
 import styles from "./files.module.css";
 
 interface FileListProps {

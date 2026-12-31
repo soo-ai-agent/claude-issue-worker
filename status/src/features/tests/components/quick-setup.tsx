@@ -1,4 +1,4 @@
-import type { RepoSurvey } from "@/types/shared";
+import type { RepoSurvey } from "@/types/repo-survey";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type JSX, type RefObject } from "react";
 

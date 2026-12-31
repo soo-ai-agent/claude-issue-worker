@@ -1,7 +1,7 @@
 import type { JSX } from "react";
-import type { Board } from "@/types/shared";
+import type { Board } from "@/types/board";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -10,7 +10,8 @@ import { ISSUES_PERSON_PATH, getFlowStagePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/flow/flow-board.module.css";
 import { IssueCard } from "@/features/dashboard/components/issue-card";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
-import { type IssueCard as IssueCardData, Stage } from "@/features/dashboard/types";
+import type { IssueCard as IssueCardData } from "@/features/dashboard/types/issue-card";
+import { Stage } from "@/features/dashboard/types/stage";
 import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { STAGE_TEXT, makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";

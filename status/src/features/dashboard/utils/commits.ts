@@ -1,7 +1,7 @@
 import { COMMIT_MAX_LINES, COMMIT_TYPES, NO_COMMIT_TYPE } from "@/config/engine";
 import { getCommitBody, TASK_LINE } from "@/features/dashboard/utils/checklist";
-import type { Commit } from "@/types/github";
-import type { ChangedFile } from "@/types/shared";
+import type { Commit } from "@/types/github/commit";
+import type { ChangedFile } from "@/types/changed-file";
 
 const DOC_FILE_NAME: RegExp = /\.(md|txt)$/i;
 // 예: "feat: 제목", "fix(api): 제목", "refactor!: 제목" 에서 앞의 영어 낱말

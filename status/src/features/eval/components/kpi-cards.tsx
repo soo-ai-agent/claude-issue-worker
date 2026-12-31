@@ -1,9 +1,12 @@
 import type { JSX } from "react";
-import type { Point } from "@/types/shared";
+import type { Point } from "@/types/point";
 import { RATIO_RANGE, getValueRange, makeLinePath, makeLinePoints, type ValueRange } from "@/features/eval/utils/chart";
 import { isRatio, makeDeltaText, makeValueText } from "@/features/eval/utils/eval";
 import styles from "./kpi-cards.module.css";
-import { type Kpi, KpiKey, MetricUnit, Signal } from "@/features/eval/types";
+import type { Kpi } from "@/features/eval/types/kpi";
+import { KpiKey } from "@/features/eval/types/kpi-key";
+import { MetricUnit } from "@/features/eval/types/metric-unit";
+import { Signal } from "@/features/eval/types/signal";
 
 const KPI_LABELS: Record<KpiKey, { label: string; hint: string }> = {
   [KpiKey.ALL_GATES_PASS]: { label: "전체 통과", hint: "모든 채점을 통과한 사례의 비율" },

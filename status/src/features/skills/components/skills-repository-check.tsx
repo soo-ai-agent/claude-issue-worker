@@ -1,4 +1,5 @@
-import type { SharedSkillEntry, SkillsRepository } from "@/features/skills/types";
+import type { SharedSkillEntry } from "@/features/skills/types/shared-skill-entry";
+import type { SkillsRepository } from "@/features/skills/types/skills-repository";
 import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type ChangeEvent, type JSX } from "react";
 

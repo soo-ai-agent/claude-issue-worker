@@ -5,8 +5,11 @@ import { api, GITHUB_API } from "@/lib/api-client";
 import { encodePath, getTextFile, type TextFile } from "@/lib/github/contents";
 import { getSkillDescription } from "@/lib/github/setup";
 import { findSkillEntries, isRepositoryName, SKILL_BRANCH_PREFIX } from "@/features/skills/utils/shared-skills";
-import type { SharedSkill, SharedSkillEntry, SkillsRepository } from "@/features/skills/types";
-import type { PullRequest, Repository } from "@/types/github";
+import type { SharedSkill } from "@/features/skills/types/shared-skill";
+import type { SharedSkillEntry } from "@/features/skills/types/shared-skill-entry";
+import type { SkillsRepository } from "@/features/skills/types/skills-repository";
+import type { PullRequest } from "@/types/github/pull-request";
+import type { Repository } from "@/types/github/repository";
 
 export interface TreeFile {
   path: string;

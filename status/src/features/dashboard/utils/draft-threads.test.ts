@@ -2,8 +2,10 @@ import type { DraftSummary } from "@/features/dashboard/utils/draft-threads";
 import { expect, test } from "vitest";
 
 import { DraftState, makeDraftSummaries } from "./draft-threads";
-import { type Thread, type Turn, TurnState } from "@/types/shared";
-import type { WorkflowRun } from "@/types/github";
+import type { Thread } from "@/types/thread";
+import type { Turn } from "@/types/turn";
+import { TurnState } from "@/types/turn-state";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 const NOW: number = Date.parse("2026-01-01T00:10:00Z");
 const DRAFT: string = "<issue>\n# 배송비 추가\n## 완료 기준\n- [ ] 0원은 0\n- [ ] 5만 원 이상은 무료\n</issue>";

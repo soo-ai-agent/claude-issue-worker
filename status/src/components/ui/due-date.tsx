@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { NoValue } from "@/components/ui/no-value";
 import { countDaysUntil, getDaysLeftText, getDueDayText } from "@/utils/time";
 import styles from "./due-date.module.css";
-import type { Milestone } from "@/types/github";
+import type { Milestone } from "@/types/github/milestone";
 
 interface DueDateProps {
   milestone: Milestone | null | undefined;

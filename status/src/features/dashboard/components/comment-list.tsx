@@ -3,7 +3,7 @@ import type { ReactNode, JSX } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CommentCard } from "@/features/dashboard/components/comment-card";
 import styles from "./comment-list.module.css";
-import type { Comment } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
 
 interface CommentListProps {
   comments: Comment[];

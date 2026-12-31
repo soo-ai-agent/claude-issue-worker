@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
-import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router";
 
 import { SubMenu } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -11,7 +11,9 @@ import { REQUIRED_SKILLS } from "@/config/claude";
 import { getSkillSettingsPath, NEW_SKILL_PATH, SKILLS_REPO_PATH } from "@/config/paths";
 import { PartSkillsForm } from "@/features/skills/components/part-skills-form";
 import { useReadSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import { AgentPart, type SharedSkill, type SkillRow } from "@/features/skills/types";
+import { AgentPart } from "@/features/skills/types/agent-part";
+import type { SharedSkill } from "@/features/skills/types/shared-skill";
+import type { SkillRow } from "@/features/skills/types/skill-row";
 import { mergeSkills, pickSkillsInGroups } from "@/features/skills/utils/shared-skills";
 import { AGENT_PARTS, getChosenNames, type AgentPartInfo } from "@/features/skills/utils/skill-settings";
 import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";

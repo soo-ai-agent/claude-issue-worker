@@ -1,4 +1,4 @@
-import type { TreeEntry } from "@/types/shared";
+import type { TreeEntry } from "@/types/tree-entry";
 
 export interface TreeNode {
   name: string;

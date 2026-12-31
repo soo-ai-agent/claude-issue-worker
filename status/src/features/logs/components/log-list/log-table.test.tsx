@@ -1,10 +1,10 @@
 import { renderToString } from "react-dom/server";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { expect, test } from "vitest";
 
 import { LogTable } from "./log-table";
 import { RoleKey } from "@/config/engine";
-import type { LogRow } from "@/features/logs/types";
+import type { LogRow } from "@/features/logs/types/log-row";
 
 const ROW: LogRow = {
   key: "work/7-1",

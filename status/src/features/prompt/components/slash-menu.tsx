@@ -1,5 +1,5 @@
 import type { JSX, MouseEvent } from "react";
-import type { SlashItem } from "@/features/prompt/types";
+import type { SlashItem } from "@/features/prompt/types/slash-item";
 import styles from "./prompt.module.css";
 
 interface SlashMenuProps {

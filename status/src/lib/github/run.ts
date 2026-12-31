@@ -2,7 +2,9 @@ import type { EngineWorkflow } from "@/config/engine";
 import { api } from "@/lib/api-client";
 import { getOrNull } from "@/lib/api-error";
 import { getRepository } from "@/lib/github/repository";
-import type { WorkflowRun, WorkflowRunList, Repository } from "@/types/github";
+import type { Repository } from "@/types/github/repository";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { WorkflowRunList } from "@/types/github/workflow-run-list";
 
 export async function findWorkflowRuns(workflow: EngineWorkflow, count: number): Promise<WorkflowRun[] | null> {
   const runsPath: string = `/actions/workflows/${workflow}/runs?per_page=${count}`;

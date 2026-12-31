@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Link, isRouteErrorResponse, useRouteError } from "react-router-dom";
+import { Link, isRouteErrorResponse, useRouteError } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { HOME_PATH } from "@/config/paths";

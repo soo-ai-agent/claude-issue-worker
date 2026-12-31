@@ -1,10 +1,13 @@
 import type { JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/stage-flow.module.css";
 import stepStyles from "@/features/dashboard/components/stage-steps.module.css";
-import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { Progress } from "@/features/dashboard/types/progress";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { StageState } from "@/features/dashboard/types/stage-state";
 import { FLOW_STAGES, STAGE_TEXT, isPersonTurn } from "@/features/dashboard/utils/stage";
 
 const PROGRESS_TEXT: Record<Progress, string> = {

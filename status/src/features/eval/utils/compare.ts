@@ -1,5 +1,16 @@
-import { CaseFilter, CellChange, ColumnKind, Criterion, Grade } from "@/features/eval/types";
-import type { CaseDiff, CriterionScores, EvalCase, EvalGrader, EvalSummary, MatrixCell, MatrixColumn, RateRow } from "@/features/eval/types";
+import { CaseFilter } from "@/features/eval/types/case-filter";
+import { CellChange } from "@/features/eval/types/cell-change";
+import { ColumnKind } from "@/features/eval/types/column-kind";
+import { Criterion } from "@/features/eval/types/criterion";
+import { Grade } from "@/features/eval/types/grade";
+import type { CaseDiff } from "@/features/eval/types/case-diff";
+import type { CriterionScores } from "@/features/eval/types/criterion-scores";
+import type { EvalCase } from "@/features/eval/types/eval-case";
+import type { EvalGrader } from "@/features/eval/types/eval-grader";
+import type { EvalSummary } from "@/features/eval/types/eval-summary";
+import type { MatrixCell } from "@/features/eval/types/matrix-cell";
+import type { MatrixColumn } from "@/features/eval/types/matrix-column";
+import type { RateRow } from "@/features/eval/types/rate-row";
 
 export const CRITERIA: Criterion[] = [Criterion.DETECT, Criterion.FALSE_POSITIVE, Criterion.EVIDENCE];
 

@@ -1,7 +1,7 @@
 import type { JSX } from "react";
-import type { RepoSurvey } from "@/types/shared";
+import type { RepoSurvey } from "@/types/repo-survey";
 import { useQueries, useQuery, type QueryObserverLoadingErrorResult, type QueryObserverLoadingResult, type QueryObserverPendingResult, type UseQueryResult } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";

@@ -1,4 +1,4 @@
-import type { SlashItem } from "@/features/prompt/types";
+import type { SlashItem } from "@/features/prompt/types/slash-item";
 import { expect, test } from "vitest";
 
 import { addPromptOptions, makeOptionsText, findCalledSkills, readPromptOptions } from "@/features/prompt/utils/prompt-options";

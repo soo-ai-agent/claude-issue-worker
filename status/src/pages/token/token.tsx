@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { type ClipboardEvent, type FormEvent, useState, type ChangeEvent, type JSX } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -18,7 +18,7 @@ import { saveTokenIfValid } from "@/lib/auth";
 import { canTokenHelp, isNoAccess } from "@/lib/error-message";
 import { installCheckOptions, type InstallCheck } from "@/lib/github/setup";
 import { loadToken, removeToken } from "@/lib/token";
-import { StatusTone } from "@/types/shared";
+import { StatusTone } from "@/types/status-tone";
 
 export function TokenRoute(): JSX.Element {
   const queryClient: QueryClient = useQueryClient();

@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 
 import { TOKEN_PATH } from "@/config/paths";
 import { canTokenHelp, getErrorMessage } from "@/lib/error-message";

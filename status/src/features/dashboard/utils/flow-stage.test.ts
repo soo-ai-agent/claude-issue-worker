@@ -2,8 +2,11 @@ import type { StageCount } from "@/features/dashboard/utils/flow-stage";
 import { expect, test } from "vitest";
 
 import { findFlowStage, countIssuesByStage } from "./flow-stage";
-import { Stage, type IssueCard, PersonCause, Progress } from "@/features/dashboard/types";
-import type { Issue } from "@/types/github";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { Progress } from "@/features/dashboard/types/progress";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { Issue } from "@/types/github/issue";
 
 function card(number: number, state: IssueCard["state"]): IssueCard {
   return { issue: { number, title: `이슈${number}` } as Issue, pullRequest: null, state };

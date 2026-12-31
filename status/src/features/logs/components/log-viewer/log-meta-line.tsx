@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Fragment, type ReactNode, type JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { getIssueLogsPath, getIssuePath } from "@/config/paths";
 import { IssueLink } from "@/features/logs/components/issue-link";
@@ -13,9 +13,14 @@ import { makeRunMap } from "@/features/logs/utils/rows";
 import { boardOptions } from "@/lib/github/board";
 import { getLogFilePath, logRunsOptions, logTextOptions } from "@/lib/github/logs";
 import { getClockText, getFullTimeText } from "@/utils/time";
-import type { LogHeader, LogRowTarget, IssueOfPull, LogTarget } from "@/features/logs/types";
-import type { WorkflowRun, Issue } from "@/types/github";
-import type { LogFile, Board } from "@/types/shared";
+import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
+import type { LogHeader } from "@/features/logs/types/log-header";
+import type { LogRowTarget } from "@/features/logs/types/log-row-target";
+import type { LogTarget } from "@/features/logs/types/log-target";
+import type { Issue } from "@/types/github/issue";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { Board } from "@/types/board";
+import type { LogFile } from "@/types/log-file";
 
 export function LogMetaLine({ file }: { file: LogFile }): JSX.Element {
   const textQuery: UseQueryResult<string, Error> = useQuery(logTextOptions(getLogFilePath(file, "log")));

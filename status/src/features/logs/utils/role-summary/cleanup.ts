@@ -1,5 +1,5 @@
 import { type RoleSummary, getLastLine } from "@/features/logs/utils/role-summary/shared";
-import { StatusTone } from "@/types/shared";
+import { StatusTone } from "@/types/status-tone";
 
 // 예: 「issue #7: PR #8 이 병합돼 닫았어요」, 「PR #9: 이슈 #3 가 닫혀 닫고 브랜치 claude/issue-3 를 지웠어요」
 const CLOSED_TARGET_PATTERN: RegExp = /^(issue|PR) #(\d+).*(닫았어요|지웠어요)/;

@@ -1,7 +1,7 @@
 import type { TextFile } from "@/lib/github/contents";
 import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
-import { Link, useParams, type Params } from "react-router-dom";
+import { Link, useParams, type Params } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -24,7 +24,9 @@ import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hook
 import { useSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import { findSkill } from "@/features/skills/utils/shared-skills";
 import { findPartsUsingSkill, makeDeleteChange } from "@/features/skills/utils/skill-settings";
-import type { SharedSkill, SkillChange, SkillsUnavailableView } from "@/features/skills/types";
+import type { SharedSkill } from "@/features/skills/types/shared-skill";
+import type { SkillChange } from "@/features/skills/types/skill-change";
+import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
 
 export function SkillDetailRoute(): JSX.Element {
   const { group = "", name = "" }: Readonly<Params<string>> = useParams();

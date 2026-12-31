@@ -1,5 +1,6 @@
 import { CLAUDE_EFFORTS } from "@/config/claude";
-import type { PromptChoice, PromptOptions } from "@/features/prompt/types";
+import type { PromptChoice } from "@/features/prompt/types/prompt-choice";
+import type { PromptOptions } from "@/features/prompt/types/prompt-options";
 
 // 엔진의 shared/request-options.sh 와 dispatch/conversation.py 도 이 모양을 읽는다.
 // 예: "\n\n<!-- claude-options model=opus effort=default skills=review,commit -->"

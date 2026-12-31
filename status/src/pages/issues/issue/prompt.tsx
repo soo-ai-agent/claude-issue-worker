@@ -1,10 +1,10 @@
 import type { JSX } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext } from "react-router";
 
 import { Section } from "@/components/ui/section";
 import { CommentList } from "@/features/dashboard/components/comment-list";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import type { IssueDetail } from "@/types/shared";
+import type { IssueDetail } from "@/types/issue-detail";
 import { isPromptComment } from "@/utils/comment-kind";
 
 export function IssuePromptRoute(): JSX.Element {

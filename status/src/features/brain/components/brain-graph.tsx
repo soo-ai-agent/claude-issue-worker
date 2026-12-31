@@ -6,8 +6,10 @@ import { findHubId, findLinkedIds } from "@/features/brain/utils/graph";
 import { getLabelY, getNodeRadius, pickLabelledIds } from "@/features/brain/utils/graph-labels";
 import { fitToView, makeGraphLayout } from "@/features/brain/utils/graph-layout";
 import styles from "./brain-graph.module.css";
-import type { BrainGraph, GraphNode } from "@/features/brain/types";
-import type { GraphEdge, Point } from "@/types/shared";
+import type { BrainGraph } from "@/features/brain/types/brain-graph";
+import type { GraphNode } from "@/features/brain/types/graph-node";
+import type { GraphEdge } from "@/types/graph-edge";
+import type { Point } from "@/types/point";
 
 // brain-graph.module.css 에 적은 data-color 규칙의 수와 같아야 한다
 const COLOR_COUNT: number = 8;

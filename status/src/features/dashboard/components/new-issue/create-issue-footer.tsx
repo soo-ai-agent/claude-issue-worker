@@ -1,7 +1,7 @@
 import type { JSX } from "react";
-import type { PromptChoice } from "@/features/prompt/types";
+import type { PromptChoice } from "@/features/prompt/types/prompt-choice";
 import { useMutation, useQueryClient, type QueryClient, type UseMutationResult } from "@tanstack/react-query";
-import { Link, useNavigate, type NavigateFunction } from "react-router-dom";
+import { Link, useNavigate, type NavigateFunction } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -13,8 +13,9 @@ import { addPromptOptions, makeOptionsText } from "@/features/prompt/utils/promp
 import { boardOptions } from "@/lib/github/board";
 import { createIssue } from "@/lib/github/issue";
 import { saveThreadIssue, threadsOptions, workspaceQueryKeys } from "@/lib/github/workspace";
-import type { Issue } from "@/types/github";
-import type { Thread, NewIssue } from "@/types/shared";
+import type { Issue } from "@/types/github/issue";
+import type { NewIssue } from "@/types/new-issue";
+import type { Thread } from "@/types/thread";
 import { hasClaudeLabel } from "@/utils/claude-label";
 
 interface CreateIssueFooterProps {

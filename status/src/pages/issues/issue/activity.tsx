@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useOutletContext } from "react-router";
 
 import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
@@ -7,8 +7,8 @@ import { CommentCard } from "@/features/dashboard/components/comment-card";
 import styles from "@/features/dashboard/components/issue/issue-activity.module.css";
 import { LiveActivity } from "@/features/dashboard/components/live-activity";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
-import type { Comment } from "@/types/github";
-import type { IssueDetail } from "@/types/shared";
+import type { Comment } from "@/types/github/comment";
+import type { IssueDetail } from "@/types/issue-detail";
 import { isActivityComment, isStopComment } from "@/utils/comment-kind";
 
 // 예: "📡 일꾼 활동이에요." 에서 "일꾼"

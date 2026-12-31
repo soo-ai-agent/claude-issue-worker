@@ -1,11 +1,12 @@
 import type { JSX } from "react";
-import type { Repository } from "@/types/github";
+import type { Repository } from "@/types/github/repository";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { SettingsGroupsForm } from "@/features/settings/components/settings-form";
-import { FieldKind, type SettingField } from "@/features/settings/types";
+import { FieldKind } from "@/features/settings/types/field-kind";
+import type { SettingField } from "@/features/settings/types/setting-field";
 import { repositoryOptions } from "@/lib/github/repository";
 
 export function SettingsProjectRoute(): JSX.Element {

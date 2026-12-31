@@ -1,8 +1,13 @@
 import { expect, test } from "vitest";
 
 import { type WorkRoundSource, getActivityLines, findActivityMark, findRefixStage, findRunActivity, makeWorkRounds } from "./work-rounds";
-import { Stage, TaskState, type WorkRound, type WorkTask } from "@/features/dashboard/types";
-import type { Comment, Commit, WorkflowRun } from "@/types/github";
+import { Stage } from "@/features/dashboard/types/stage";
+import { TaskState } from "@/features/dashboard/types/task-state";
+import type { WorkRound } from "@/features/dashboard/types/work-round";
+import type { WorkTask } from "@/features/dashboard/types/work-task";
+import type { Comment } from "@/types/github/comment";
+import type { Commit } from "@/types/github/commit";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 function createCommit(sha: string, message: string, date: string): Commit {
   return {

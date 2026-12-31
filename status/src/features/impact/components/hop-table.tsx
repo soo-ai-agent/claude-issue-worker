@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import tableStyles from "@/components/ui/data-table.module.css";
 import styles from "./impact-section.module.css";
-import type { ImpactHop } from "@/features/impact/types";
+import type { ImpactHop } from "@/features/impact/types/impact-hop";
 
 export function HopTable({ hops }: { hops: ImpactHop[] }): JSX.Element {
   return (

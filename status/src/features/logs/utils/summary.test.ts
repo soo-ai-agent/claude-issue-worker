@@ -3,8 +3,12 @@ import { expect, test } from "vitest";
 import { makeLogLines } from "./logs";
 import { LineKind, pickLastSections, getLineKind, splitSections } from "./sections";
 import { getDoneText, readIssueNumbers, makeLogSummary, pickSummaryFiles } from "./summary";
-import { StatusTone } from "@/types/shared";
-import type { LogHeader, LogFact, LogLine, LogSection, LogSummary } from "@/features/logs/types";
+import { StatusTone } from "@/types/status-tone";
+import type { LogFact } from "@/features/logs/types/log-fact";
+import type { LogHeader } from "@/features/logs/types/log-header";
+import type { LogLine } from "@/features/logs/types/log-line";
+import type { LogSection } from "@/features/logs/types/log-section";
+import type { LogSummary } from "@/features/logs/types/log-summary";
 
 const WORK: string[] = [
   "공유 스킬을 이었어요(soo-ai-agent/agent-skills@f21d7ef): agentic-coding",

@@ -2,8 +2,17 @@ import { expect, test } from "vitest";
 
 import { getColumnStart, getDefaultUnit, getLaneName, groupNearEvents, makeTimelineLanes } from "./timeline-chart";
 import { makeRepositoryTimelineEvents } from "./timeline-events";
-import { Stage, type IssueCard, Progress, type TimelineEvent, TimeUnit, Actor, type TimelineLane } from "@/features/dashboard/types";
-import type { Comment, Issue, PullRequest, WorkflowRun } from "@/types/github";
+import { Actor } from "@/features/dashboard/types/actor";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { Progress } from "@/features/dashboard/types/progress";
+import { Stage } from "@/features/dashboard/types/stage";
+import { TimeUnit } from "@/features/dashboard/types/time-unit";
+import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
+import type { TimelineLane } from "@/features/dashboard/types/timeline-lane";
+import type { Comment } from "@/types/github/comment";
+import type { Issue } from "@/types/github/issue";
+import type { PullRequest } from "@/types/github/pull-request";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 function event(at: string, numberText: string): TimelineEvent {
   return { time: at, numberText, isPullRequest: false, actor: Actor.WORKER, text: "", url: "" };

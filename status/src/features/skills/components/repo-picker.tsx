@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { type FormEvent, type KeyboardEvent, type Ref, useEffect, useRef, useState, type ChangeEvent, type JSX, type RefObject } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { REPOSITORY } from "@/config/dashboard";
@@ -10,7 +10,8 @@ import { getRepositoryProblem } from "@/features/skills/utils/shared-skills";
 import { cleanSearchTerm, filterCandidates, readRepoName, shouldSearchMore, sortCandidates } from "@/features/skills/utils/skill-source";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./source-picker.module.css";
-import type { RankedCandidate, RepoCandidate } from "@/features/skills/types";
+import type { RankedCandidate } from "@/features/skills/types/ranked-candidate";
+import type { RepoCandidate } from "@/features/skills/types/repo-candidate";
 
 const OWNER: string = REPOSITORY.split("/")[0];
 // GitHub 검색은 1분에 30번까지라 입력을 멈춘 뒤에만 보낸다

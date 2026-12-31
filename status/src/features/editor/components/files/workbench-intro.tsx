@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { CHANGED_FILES_MAX } from "@/lib/github/issue";

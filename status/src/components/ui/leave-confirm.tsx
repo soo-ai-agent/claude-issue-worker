@@ -1,6 +1,6 @@
 // 라우터는 useBlocker 를 한 번에 하나만 받으므로 한 화면에 하나만 둔다
 import { useEffect, type JSX } from "react";
-import { type BlockerFunction, useBlocker, type Blocker } from "react-router-dom";
+import { type BlockerFunction, useBlocker, type Blocker } from "react-router";
 
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 

@@ -7,8 +7,9 @@ import { api } from "@/lib/api-client";
 import { hasBranch } from "@/lib/github/branch";
 import { RAW_MEDIA_TYPE, getContentsPath, getLiveFolderEntries, getLiveTextFile, getTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
 import { getWorkflowRuns, startWorkflow } from "@/lib/github/run";
-import type { Thread } from "@/types/shared";
-import type { ContentEntry, WorkflowRun } from "@/types/github";
+import type { Thread } from "@/types/thread";
+import type { ContentEntry } from "@/types/github/content-entry";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 export interface Message {
   threadId: string;

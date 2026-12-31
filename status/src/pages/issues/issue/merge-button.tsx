@@ -9,7 +9,8 @@ import styles from "@/features/dashboard/components/issue/issue-pull-request.mod
 import { findMergeBlock } from "@/features/dashboard/utils/merge-block";
 import { issueQueryKeys } from "@/lib/github/issue";
 import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
-import type { PullRequest, CheckRun } from "@/types/github";
+import type { CheckRun } from "@/types/github/check-run";
+import type { PullRequest } from "@/types/github/pull-request";
 
 interface MergeButtonProps {
   pullRequest: PullRequest;

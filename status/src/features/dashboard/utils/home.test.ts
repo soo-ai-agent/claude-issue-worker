@@ -2,9 +2,14 @@ import type { HomeHeadline } from "@/features/dashboard/utils/home";
 import { expect, test } from "vitest";
 
 import { findInstallProblem, makeHomeHeadline } from "./home";
-import { Stage, type IssueCard, PersonCause, Progress } from "@/features/dashboard/types";
+import type { IssueCard } from "@/features/dashboard/types/issue-card";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { Progress } from "@/features/dashboard/types/progress";
+import { Stage } from "@/features/dashboard/types/stage";
 import type { InstallCheck } from "@/lib/github/setup";
-import type { Issue, Workflow, WorkflowRun } from "@/types/github";
+import type { Issue } from "@/types/github/issue";
+import type { Workflow } from "@/types/github/workflow";
+import type { WorkflowRun } from "@/types/github/workflow-run";
 
 function card(number: number, state: IssueCard["state"]): IssueCard {
   return { issue: { number, title: `이슈${number}` } as Issue, pullRequest: null, state };

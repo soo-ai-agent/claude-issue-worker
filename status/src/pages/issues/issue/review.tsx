@@ -1,10 +1,10 @@
 import type { JSX } from "react";
-import type { Comment } from "@/types/github";
-import { useOutletContext } from "react-router-dom";
+import type { Comment } from "@/types/github/comment";
+import { useOutletContext } from "react-router";
 
 import { Section } from "@/components/ui/section";
 import { CommentList } from "@/features/dashboard/components/comment-list";
-import type { IssueDetail } from "@/types/shared";
+import type { IssueDetail } from "@/types/issue-detail";
 import { isReviewComment } from "@/utils/comment-kind";
 
 export function IssueReviewRoute(): JSX.Element {

@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router";
 
 import { NoValue } from "@/components/ui/no-value";
 import { IssueLink } from "@/features/logs/components/issue-link";
@@ -7,7 +7,8 @@ import styles from "@/features/logs/components/logs.module.css";
 import { getPullUrl, getTargetHref, getTargetKey, getTargetLabel, type TargetHref } from "@/features/logs/utils/log-target";
 import { makeNextSearch } from "@/features/logs/utils/next-search";
 import listStyles from "./log-list.module.css";
-import type { LogListItem, LogRowTarget } from "@/features/logs/types";
+import type { LogListItem } from "@/features/logs/types/log-list-item";
+import type { LogRowTarget } from "@/features/logs/types/log-row-target";
 
 const MAX_PERIODIC_ISSUES: number = 4;
 

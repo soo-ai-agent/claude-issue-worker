@@ -1,6 +1,6 @@
 // ponytail: 엔진이 찍는 문구를 찾으므로 엔진의 문구가 바뀌면 요약에서 조용히 빠진다
-import type { LogFact } from "@/features/logs/types";
-import { StatusTone } from "@/types/shared";
+import type { LogFact } from "@/features/logs/types/log-fact";
+import { StatusTone } from "@/types/status-tone";
 
 export interface RoleSummary {
   facts: LogFact[];

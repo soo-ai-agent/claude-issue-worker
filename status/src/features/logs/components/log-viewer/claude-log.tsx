@@ -10,7 +10,7 @@ import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
 import { getRunKey } from "@/utils/log-file";
 import { LogDownloadButton } from "./log-download-button";
 import { LogToggle } from "./log-toggle";
-import type { LogFile } from "@/types/shared";
+import type { LogFile } from "@/types/log-file";
 
 const MAX_SHOWN_ENTRIES: number = 500;
 

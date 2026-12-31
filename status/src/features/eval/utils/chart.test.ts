@@ -1,4 +1,4 @@
-import type { Point } from "@/types/shared";
+import type { Point } from "@/types/point";
 import { expect, test } from "vitest";
 
 import { RATIO_RANGE, getValueRange, makeLinePoints, makeLinePath, getRadarPoint, makeRadarPolygon, spreadLabels } from "./chart";

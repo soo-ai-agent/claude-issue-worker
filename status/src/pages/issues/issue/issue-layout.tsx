@@ -1,7 +1,7 @@
-import type { StageState } from "@/features/dashboard/types";
+import type { StageState } from "@/features/dashboard/types/stage-state";
 import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { useState, type JSX } from "react";
-import { Link, Outlet, useLocation, useParams } from "react-router-dom";
+import { Link, Outlet, useLocation, useParams } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -25,8 +25,9 @@ import { isNotFound } from "@/lib/error-message";
 import { issueDetailOptions } from "@/lib/github/issue";
 import { IssueTodo, NowAndNext } from "@/pages/issues/issue/issue-now";
 import { IssueTabs } from "@/pages/issues/issue/issue-tabs";
-import type { Issue, Label } from "@/types/github";
-import type { IssueDetail } from "@/types/shared";
+import type { Issue } from "@/types/github/issue";
+import type { Label } from "@/types/github/label";
+import type { IssueDetail } from "@/types/issue-detail";
 
 export function IssueLayout(): JSX.Element {
   const issueNumber: number = Number(useParams().issueNumber);

@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import styles from "@/features/dashboard/components/timeline/timeline-list.module.css";
-import type { TimelineEvent } from "@/features/dashboard/types";
+import type { TimelineEvent } from "@/features/dashboard/types/timeline-event";
 import { getEventKey } from "@/features/dashboard/utils/timeline-events";
 import { getClockText } from "@/utils/time";
 

@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { TOKEN_PATH } from "@/config/paths";
 import styles from "@/features/settings/components/settings.module.css";
 import { type GitHubTest, githubTestOptions } from "@/lib/github/setup";
-import { StatusTone } from "@/types/shared";
+import { StatusTone } from "@/types/status-tone";
 
 export function ConnectionCard(): JSX.Element {
   const testQuery: UseQueryResult<GitHubTest, Error> = useQuery(githubTestOptions());

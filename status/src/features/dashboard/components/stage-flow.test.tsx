@@ -1,9 +1,12 @@
 import { renderToString } from "react-dom/server";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { expect, test } from "vitest";
 
 import { StageFlow } from "@/features/dashboard/components/stage-flow";
-import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
+import { PersonCause } from "@/features/dashboard/types/person-cause";
+import { Progress } from "@/features/dashboard/types/progress";
+import { Stage } from "@/features/dashboard/types/stage";
+import type { StageState } from "@/features/dashboard/types/stage-state";
 
 // 예: 「<a … aria-current="step">…</a>」
 const CURRENT_STEP: RegExp = /<a[^>]*aria-current="step"[^>]*>(.*?)<\/a>/;

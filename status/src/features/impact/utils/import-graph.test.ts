@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest";
 import { parseImportGraph } from "@/features/impact/utils/import-graph";
 import { makeRingLayout, moveAnglesApart } from "@/features/impact/utils/ring-layout";
 import { makeSpread } from "@/features/impact/utils/spread";
-import { ImpactCoverage, type ImportGraph, type RingDot, type RingLayout, type RingLine, type Spread, type SpreadFile } from "@/features/impact/types";
+import { ImpactCoverage } from "@/features/impact/types/impact-coverage";
+import type { ImportGraph } from "@/features/impact/types/import-graph";
+import type { RingDot } from "@/features/impact/types/ring-dot";
+import type { RingLayout } from "@/features/impact/types/ring-layout";
+import type { RingLine } from "@/features/impact/types/ring-line";
+import type { Spread } from "@/features/impact/types/spread";
+import type { SpreadFile } from "@/features/impact/types/spread-file";
 
 const SHA: string = "a".repeat(40);
 

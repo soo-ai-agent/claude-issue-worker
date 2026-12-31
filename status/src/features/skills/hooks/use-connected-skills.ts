@@ -1,6 +1,7 @@
-import type { Repository } from "@/types/github";
+import type { Repository } from "@/types/github/repository";
 import { useSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import type { SharedSkill, SkillsUnavailableView } from "@/features/skills/types";
+import type { SharedSkill } from "@/features/skills/types/shared-skill";
+import type { SkillsUnavailableView } from "@/features/skills/types/skills-unavailable-view";
 
 export interface ConnectedSkills {
   status: "success";

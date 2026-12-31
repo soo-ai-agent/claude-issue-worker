@@ -6,7 +6,8 @@ import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { type SettingGroup, SettingsGroupsForm } from "@/features/settings/components/settings-form";
-import { FieldKind, type SettingField } from "@/features/settings/types";
+import { FieldKind } from "@/features/settings/types/field-kind";
+import type { SettingField } from "@/features/settings/types/setting-field";
 import { agentsOptions } from "@/lib/github/setup";
 
 export function SettingsAgentRoute(): JSX.Element {

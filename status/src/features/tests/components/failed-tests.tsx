@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import type { FailedTest } from "@/features/tests/types";
+import type { FailedTest } from "@/features/tests/types/failed-test";
 import { Section } from "@/components/ui/section";
 import styles from "@/features/dashboard/components/issue/issue-test.module.css";
 import { readFailedTests, readUnmetCriteria } from "@/features/tests/utils/test-report";

@@ -1,10 +1,10 @@
 import type { JSX, RefObject } from "react";
-import type { Label } from "@/types/github";
+import type { Label } from "@/types/github/label";
 import { Button } from "@/components/ui/button";
 import { EngineLabel } from "@/config/engine";
 import { RunChecks } from "@/features/editor/components/run-checks";
 import { useFocusOnShow } from "@/features/editor/hooks/use-focus-on-show";
-import type { IssueDetail } from "@/types/shared";
+import type { IssueDetail } from "@/types/issue-detail";
 import styles from "./commit-panel.module.css";
 
 interface UncheckedNoticeProps {

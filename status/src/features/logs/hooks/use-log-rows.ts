@@ -7,9 +7,15 @@ import { filterRowsByTarget, groupRowsByDay, isPeriodicRole, makeLogRows, makeRo
 import { pickSummaryFiles, readIssueNumbers, readLogSummary } from "@/features/logs/utils/summary";
 import { boardOptions } from "@/lib/github/board";
 import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
-import type { IssueOfPull, LogListItem, LogRow, SummaryState, LogHeader } from "@/features/logs/types";
-import type { WorkflowRun, Issue } from "@/types/github";
-import type { LogFile, Board } from "@/types/shared";
+import type { IssueOfPull } from "@/features/logs/types/issue-of-pull";
+import type { LogHeader } from "@/features/logs/types/log-header";
+import type { LogListItem } from "@/features/logs/types/log-list-item";
+import type { LogRow } from "@/features/logs/types/log-row";
+import type { SummaryState } from "@/features/logs/types/summary-state";
+import type { Issue } from "@/types/github/issue";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { Board } from "@/types/board";
+import type { LogFile } from "@/types/log-file";
 
 const READ_COUNT: number = 30;
 const PERIODIC_READ_COUNT: number = 40;

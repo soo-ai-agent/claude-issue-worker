@@ -1,6 +1,8 @@
-import type { BrainGraph, BrainNote, GraphNode } from "@/features/brain/types";
+import type { BrainGraph } from "@/features/brain/types/brain-graph";
+import type { BrainNote } from "@/features/brain/types/brain-note";
+import type { GraphNode } from "@/features/brain/types/graph-node";
 import { getNoteName } from "@/features/brain/utils/note";
-import type { GraphEdge } from "@/types/shared";
+import type { GraphEdge } from "@/types/graph-edge";
 
 interface NoteLink {
   source: string;

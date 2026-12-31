@@ -4,7 +4,10 @@ import styles from "@/features/logs/components/logs.module.css";
 import { getRoleName } from "@/features/logs/utils/role-name";
 import { getRunStatus } from "@/utils/run-status";
 import listStyles from "./log-list.module.css";
-import type { LogListItem, LogSummary, SummaryState, LogFileResult } from "@/features/logs/types";
+import type { LogFileResult } from "@/features/logs/types/log-file-result";
+import type { LogListItem } from "@/features/logs/types/log-list-item";
+import type { LogSummary } from "@/features/logs/types/log-summary";
+import type { SummaryState } from "@/features/logs/types/summary-state";
 
 export function LogResultCell({ item }: { item: LogListItem }): JSX.Element {
   const { row, results }: LogListItem = item;

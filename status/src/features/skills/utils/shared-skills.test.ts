@@ -14,7 +14,9 @@ import {
   makeSkillTemplate,
 } from "./shared-skills";
 import { openSkillPull } from "@/features/skills/api/save-skill-change";
-import { SkillAction, SkillSource, type SkillRow } from "@/features/skills/types";
+import { SkillAction } from "@/features/skills/types/skill-action";
+import type { SkillRow } from "@/features/skills/types/skill-row";
+import { SkillSource } from "@/features/skills/types/skill-source";
 import { api } from "@/lib/api-client";
 import { getSkillDescription } from "@/lib/github/setup";
 import { splitFrontmatter } from "@/utils/frontmatter";

@@ -1,7 +1,12 @@
-import { Stage, TaskState, type WorkRound, type WorkTask } from "@/features/dashboard/types";
+import { Stage } from "@/features/dashboard/types/stage";
+import { TaskState } from "@/features/dashboard/types/task-state";
+import type { WorkRound } from "@/features/dashboard/types/work-round";
+import type { WorkTask } from "@/features/dashboard/types/work-task";
 import { readTaskNumber } from "@/features/dashboard/utils/checklist";
-import type { Comment, Commit, WorkflowRun } from "@/types/github";
-import type { PersonComments } from "@/types/shared";
+import type { Comment } from "@/types/github/comment";
+import type { Commit } from "@/types/github/commit";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import type { PersonComments } from "@/types/person-comments";
 import { isActivityComment, isCiFailedComment, isFailedVerdict, isReviewComment, isTestComment } from "@/utils/comment-kind";
 
 export interface WorkRoundSource {

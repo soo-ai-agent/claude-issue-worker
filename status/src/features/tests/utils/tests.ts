@@ -1,8 +1,11 @@
 import { makeSpentTimeText } from "@/features/logs/utils/logs";
-import { type FailedTest, type TestRow, TestVerdict } from "@/features/tests/types";
+import type { FailedTest } from "@/features/tests/types/failed-test";
+import type { TestRow } from "@/features/tests/types/test-row";
+import { TestVerdict } from "@/features/tests/types/test-verdict";
 import { readFailedTests, readUnmetCriteria, type TestStep } from "@/features/tests/utils/test-report";
-import type { Comment, WorkflowRun } from "@/types/github";
-import { StatusTone } from "@/types/shared";
+import type { Comment } from "@/types/github/comment";
+import type { WorkflowRun } from "@/types/github/workflow-run";
+import { StatusTone } from "@/types/status-tone";
 
 export const VERDICT_TEXT: Record<TestVerdict, string> = {
   [TestVerdict.PASSED]: "통과",

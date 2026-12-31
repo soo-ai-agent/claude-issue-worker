@@ -1,10 +1,10 @@
 import type { JSX } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 import { getSentCodeRequests, type SentCodeRequest } from "@/features/dashboard/utils/code-request";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
 import { getCodePath } from "@/features/editor/utils/code-path";
-import type { Comment } from "@/types/github";
+import type { Comment } from "@/types/github/comment";
 import { getRangeLabel } from "@/utils/line-range";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./files.module.css";
