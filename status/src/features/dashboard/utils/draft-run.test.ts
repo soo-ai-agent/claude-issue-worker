@@ -39,7 +39,6 @@ function turn(runId: number, state: TurnState): Turn {
     state,
     reply: "",
     activity: "",
-    commits: [],
   };
 }
 

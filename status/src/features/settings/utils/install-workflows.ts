@@ -46,9 +46,8 @@ const WORKFLOW_INFOS: WorkflowInfo[] = [
   },
   {
     file: EngineWorkflow.WORKSPACE,
-    role: "대화로 작업",
-    detail:
-      "「대화로 작업」 화면에서 사람과 대화하며 일해요. 「새 이슈」 화면의 초안 대화도 이 파일을 써요.",
+    role: "새 이슈 대화",
+    detail: "「새 이슈」 화면에서 사람과 대화하며 이슈 초안을 써요.",
     isRequired: false,
   },
   {

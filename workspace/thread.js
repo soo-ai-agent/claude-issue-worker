@@ -3,7 +3,6 @@ const fs = require("fs");
 const LOG_BRANCH = "claude-workspace";
 const HISTORY_TURNS = 10;
 const TITLE_MAX_LENGTH = 60;
-const TOOL_RESULT_MAX_LENGTH = 20000;
 const REPLY_MAX_LENGTH = 4000;
 // 예: <!-- claude-options model=opus effort=high -->
 const OPTIONS_AT_END = /\s*<!-- claude-options .* -->$/;
@@ -51,31 +50,10 @@ function printLargeFileSha(path) {
   }
 }
 
-// 이미 있는 파일을 고칠 때는 GitHub 가 지금 파일의 sha 를 요구한다. 새 파일이면 undefined 라 본문에서 빠진다
-function printPutBody(recordName, text, sha) {
-  const body = {
-    message: `chore:작업 ${process.env.CLAUDE_WORKSPACE} ${recordName}`,
-    content: Buffer.from(text).toString("base64"),
-    branch: LOG_BRANCH,
-    sha: sha,
-  };
-  process.stdout.write(JSON.stringify(body));
-}
-
-function readCommits(text) {
-  const lines = text.split("\n").filter(Boolean);
-  return lines.map((line) => {
-    const space = line.indexOf(" ");
-    return { sha: line.slice(0, space), message: line.slice(space + 1) };
-  });
-}
-
 function makeThread(env) {
   const firstLine = env.CLAUDE_PROMPT.split("\n")[0];
   return {
     workspace: env.CLAUDE_WORKSPACE,
-    branch: env.CLAUDE_BRANCH,
-    folder: env.CLAUDE_FOLDER || "",
     title: firstLine.slice(0, TITLE_MAX_LENGTH),
     turns: [],
   };
@@ -91,7 +69,7 @@ function saveTurn(thread, turn) {
   thread.turns[index] = { ...turn, at: startedAt };
 }
 
-function printThreadPutBody(path, state, reply, activity, commitText) {
+function printThreadPutBody(path, state, reply, activity) {
   const saved = readThreadFile(path);
   const thread = saved.thread || makeThread(process.env);
   saveTurn(thread, {
@@ -101,48 +79,15 @@ function printThreadPutBody(path, state, reply, activity, commitText) {
     state: state,
     reply: reply,
     activity: activity,
-    commits: readCommits(commitText),
   });
-  printPutBody("대화 기록", JSON.stringify(thread, null, 2), saved.sha);
-}
-
-function cutText(text) {
-  if (typeof text !== "string" || text.length <= TOOL_RESULT_MAX_LENGTH) {
-    return text;
-  }
-  const cutLength = text.length - TOOL_RESULT_MAX_LENGTH;
-  return `${text.slice(0, TOOL_RESULT_MAX_LENGTH)}\n… (${cutLength}자 줄임)`;
-}
-
-function cutToolResult(content) {
-  if (Array.isArray(content)) {
-    return content.map((item) => ({ ...item, text: cutText(item.text) }));
-  }
-  return cutText(content);
-}
-
-function shortenToolResults(line) {
-  try {
-    const event = JSON.parse(line);
-    const parts = (event.message && event.message.content) || [];
-    for (const part of parts) {
-      if (part.type === "tool_result") {
-        part.content = cutToolResult(part.content);
-      }
-    }
-    // 같은 도구 결과가 자르지 않은 채 한 번 더 들어 있다
-    delete event.tool_use_result;
-    return JSON.stringify(event);
-  } catch (error) {
-    return "";
-  }
-}
-
-function printLogPutBody(logPath, existingPath) {
-  const lines = fs.readFileSync(logPath, "utf8").split("\n");
-  const shortLines = lines.map(shortenToolResults).filter(Boolean);
-  const existing = readResponse(existingPath);
-  printPutBody("전체 기록", shortLines.join("\n") + "\n", existing.sha);
+  const body = {
+    message: "chore:새 이슈 대화 기록",
+    content: Buffer.from(JSON.stringify(thread, null, 2)).toString("base64"),
+    branch: LOG_BRANCH,
+    // 이미 있는 파일을 고칠 때는 GitHub 가 지금 파일의 sha 를 요구한다. 새 파일이면 undefined 라 본문에서 빠진다
+    sha: saved.sha,
+  };
+  process.stdout.write(JSON.stringify(body));
 }
 
 const [command, path, ...rest] = process.argv.slice(2);
@@ -151,9 +96,6 @@ if (command === "history") {
 } else if (command === "large-file-sha") {
   printLargeFileSha(path);
 } else if (command === "put") {
-  const [state, reply, activity, commitText] = rest;
-  printThreadPutBody(path, state, reply, activity, commitText);
-} else if (command === "log") {
-  const [existingPath] = rest;
-  printLogPutBody(path, existingPath);
+  const [state, reply, activity] = rest;
+  printThreadPutBody(path, state, reply, activity);
 }

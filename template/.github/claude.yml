@@ -10,9 +10,8 @@
 # CLAUDE_WORK_SKILLS: "agentic-coding,commit-convention"
 # markdown-style 은 적지 않아도 모든 역할에 늘 붙어요(이슈 초안, 답, PR, 마크다운 파일). 저장소에 같은 이름이 있으면 그것을 써요
 
-# 대시보드의 「새 이슈」와 「대화로 작업」이 늘 읽는 스킬. 쉼표로 나눠요. 비우면 markdown-style 만 읽어요.
+# 대시보드의 「새 이슈」 대화가 늘 읽는 스킬. 쉼표로 나눠요. 비우면 markdown-style 만 읽어요.
 # CLAUDE_ISSUE_SKILLS: "claude-issue"
-# CLAUDE_WORKSPACE_SKILLS: "agentic-coding,commit-convention"
 
 # 저장소 맨 위 말고도 .claude/ 가 있는 폴더. 공백으로 나눠요.
 # CLAUDE_ADD_DIRS: "backend frontend"

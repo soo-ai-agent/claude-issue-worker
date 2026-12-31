@@ -21,7 +21,6 @@ import { PromptComposer } from "@/features/prompt/components/prompt-composer";
 import type { PromptOptions } from "@/features/prompt/types";
 import { AgentPart } from "@/features/skills/types";
 import { EngineMissingNotice } from "@/features/settings/components/engine-missing-notice";
-import { ApiError } from "@/lib/api-error";
 import { isNotFound } from "@/lib/error-message";
 import { workspaceRunsOptions } from "@/lib/github/workspace";
 import type { WorkflowRun } from "@/types/github";
@@ -213,21 +212,10 @@ function SendError({ error }: { error: Error }) {
   if (isNotFound(error)) {
     return (
       <EngineMissingNotice>
-        새 이슈의 대화는 「대화로 작업」 자동화로 돌아요. 그동안 「이슈 초안」 칸에 직접 써서 맡길
+        새 이슈의 대화는 「새 이슈 대화」 자동화로 돌아요. 그동안 「이슈 초안」 칸에 직접 써서 맡길
         수 있어요.
       </EngineMissingNotice>
     );
   }
-  // 예전 호출 워크플로에는 mode 입력이 없어 GitHub 이 422 로 거절한다
-  const isOldWorkflow =
-    error instanceof ApiError && error.status === 422 && error.reason.includes("Unexpected inputs");
-  if (!isOldWorkflow) {
-    return <QueryErrorNotice error={error} />;
-  }
-  return (
-    <p role="alert">
-      저장소의 .github/workflows/claude-workspace.yml 이 예전 것이라 mode 입력이 없어요. 엔진
-      template 폴더의 새 파일로 바꿔 주세요.
-    </p>
-  );
+  return <QueryErrorNotice error={error} />;
 }

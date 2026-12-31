@@ -2,7 +2,7 @@ export const REPOSITORY = import.meta.env.VITE_GITHUB_REPOSITORY;
 
 export const ENGINE_REPOSITORY_URL = "https://github.com/soo-ai-agent/claude-issue-worker";
 
-// 작업 공간 이름에 쓸 수 없는 _ 를 넣어, 사람이 만든 작업 공간과 겹치지 않게 한다
+// 대화 기록의 폴더 이름이라 바꾸면 지난 대화를 찾지 못한다
 export const ISSUE_DRAFT_WORKSPACE = "_issue-draft";
 
 // 엔진이 만드는 브랜치 이름과 같아야 한다. 예: claude/issue-31

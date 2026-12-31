@@ -76,9 +76,9 @@ const MODEL_FIELDS = [
   ),
   makeModelField(
     "CLAUDE_WORKSPACE_MODEL",
-    "대화로 작업",
+    "새 이슈 대화",
     "공통 모델을 따름 (기본)",
-    "「대화로 작업」 화면에서 사람과 대화하며 일하는 역할이에요.",
+    "「새 이슈」 화면에서 사람과 대화하며 이슈 초안을 쓰는 역할이에요.",
   ),
 ];
 
@@ -117,7 +117,7 @@ function makeAgentFields(agents: string[]): SettingField[] {
       kind: FieldKind.CHECKBOX,
       checkedValue: "on",
       uncheckedValue: "",
-      help: "켜면 일꾼, 테스터, 「대화로 작업」이 일을 나눠 맡겨요.",
+      help: "켜면 일꾼, 테스터, 새 이슈 대화가 일을 나눠 맡겨요.",
       engineDefaultText: "꺼짐",
     },
     {

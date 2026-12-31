@@ -50,7 +50,3 @@ function compareNodes(left: TreeNode, right: TreeNode): number {
   }
   return left.name.localeCompare(right.name);
 }
-
-export function isMarkdownPath(path: string): boolean {
-  return /\.(md|markdown)$/i.test(path);
-}

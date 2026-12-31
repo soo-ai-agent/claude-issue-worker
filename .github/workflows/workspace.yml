@@ -4,17 +4,13 @@ on:
   workflow_call:
     inputs:
       workspace:
-        description: 작업 이름. 대화 기록을 나누는 폴더 이름이 돼요
+        description: 대화 기록을 나누는 폴더 이름. 새 이슈의 대화는 _issue-draft 예요
         required: true
         type: string
       branch:
-        description: 등록한 작업의 브랜치. 없으면 기준 브랜치에서 만들어요
+        description: 함께 돌지 않게 묶는 이름. 새 이슈의 대화는 claude-draft/<대화 id> 예요
         required: true
         type: string
-      folder:
-        description: 작업 폴더. 비우면 저장소 전체예요
-        type: string
-        default: ""
       thread:
         description: 대화 id
         required: true
@@ -23,8 +19,11 @@ on:
         description: 사람이 보낸 요청
         required: true
         type: string
+      # folder 와 mode 는 쓰지 않아요. 예전에 복사한 claude-workspace.yml 이 넘겨서, 지우면 그 저장소의 실행이 시작되지 않아요
+      folder:
+        type: string
+        default: ""
       mode:
-        description: 비우면 대화로 작업, issue-draft 면 코드를 읽기만 하며 이슈 초안을 다듬어요
         type: string
         default: ""
       settings:
@@ -58,11 +57,8 @@ jobs:
       CLAUDE_SKILLS_TOKEN: ${{ secrets.CLAUDE_SKILLS_TOKEN }}
       CLAUDE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       CLAUDE_WORKSPACE: ${{ inputs.workspace }}
-      CLAUDE_BRANCH: ${{ inputs.branch }}
-      CLAUDE_FOLDER: ${{ inputs.folder }}
       CLAUDE_THREAD: ${{ inputs.thread }}
       CLAUDE_PROMPT: ${{ inputs.prompt }}
-      CLAUDE_MODE: ${{ inputs.mode }}
       CLAUDE_SETTINGS: ${{ inputs.settings }}
     steps:
       - uses: actions/checkout@v4
@@ -75,7 +71,7 @@ jobs:
           python3 -c 'import yaml' || pip install pyyaml
           rm -rf /tmp/engine && git clone --depth 1 "https://github.com/${ENGINE_REPOSITORY}.git" /tmp/engine
           npm install -g @anthropic-ai/claude-code
-      - name: 대화로 작업
+      - name: 이슈 초안 대화
         timeout-minutes: 27
         run: |
           set -o pipefail

@@ -122,11 +122,6 @@ export interface TreeEntry {
   mode?: string;
 }
 
-export interface TurnCommit {
-  sha: string;
-  message: string;
-}
-
 export enum TurnState {
   RUNNING = "running",
   DONE = "done",
@@ -141,11 +136,4 @@ export interface Turn {
   state: TurnState;
   reply: string;
   activity: string;
-  commits: TurnCommit[];
-}
-
-export interface Workspace {
-  name: string;
-  branch: string;
-  folder: string;
 }

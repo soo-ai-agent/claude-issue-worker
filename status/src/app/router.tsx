@@ -20,7 +20,6 @@ import {
   TOKEN_PATH,
   getIssueCodePath,
   getIssuePath,
-  getWorkspacePath,
 } from "@/config/paths";
 import { findFlowStage } from "@/features/dashboard/utils/flow-stage";
 import { checkToken } from "@/lib/auth";
@@ -318,48 +317,6 @@ const skillRoutes: RouteObject = {
   ],
 };
 
-const workspaceRoutes: RouteObject = {
-  path: "workspace",
-  children: [
-    {
-      index: true,
-      lazy: async () => ({
-        Component: (await import("@/pages/workspace/list")).WorkspaceListRoute,
-      }),
-    },
-    {
-      path: ":workspaceName",
-      lazy: async () => ({
-        Component: (await import("@/pages/workspace/workspace-layout")).WorkspaceLayout,
-      }),
-      children: [
-        {
-          index: true,
-          loader: ({ params }) => redirect(getWorkspacePath(params.workspaceName ?? "", "chat")),
-        },
-        {
-          path: "chat",
-          lazy: async () => ({
-            Component: (await import("@/pages/workspace/chat")).WorkspaceChatRoute,
-          }),
-        },
-        {
-          path: "files",
-          lazy: async () => ({
-            Component: (await import("@/pages/workspace/files")).WorkspaceFilesRoute,
-          }),
-        },
-        {
-          path: "changes",
-          lazy: async () => ({
-            Component: (await import("@/pages/workspace/changes")).WorkspaceChangesRoute,
-          }),
-        },
-      ],
-    },
-  ],
-};
-
 const settingsRoutes: RouteObject = {
   path: "settings",
   lazy: async () => ({
@@ -478,7 +435,6 @@ export const router = createHashRouter([
               },
               testRoutes,
               skillRoutes,
-              workspaceRoutes,
               settingsRoutes,
               { path: "*", loader: showNotFound },
             ],

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { buildTree, isMarkdownPath } from "./file-tree";
+import { buildTree } from "./file-tree";
 
 const ENTRIES = [
   { path: "README.md", type: "blob" },
@@ -24,12 +24,6 @@ test("폴더를 먼저, 이름 순서로 나무를 만든다", () => {
   ]);
 });
 
-test("작업 공간 폴더 아래만 남긴다", () => {
+test("고른 폴더 아래만 남긴다", () => {
   expect(buildTree(ENTRIES, "src/a/")).toEqual([{ name: "x.ts", path: "src/a/x.ts" }]);
-});
-
-test("마크다운 파일을 이름으로 가른다", () => {
-  expect(isMarkdownPath(".claude/skills/a/SKILL.md")).toBe(true);
-  expect(isMarkdownPath("docs/guide.MARKDOWN")).toBe(true);
-  expect(isMarkdownPath("package.json")).toBe(false);
 });

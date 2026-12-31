@@ -1,61 +1,44 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import { ISSUE_DRAFT_WORKSPACE } from "@/config/dashboard";
 import { EngineWorkflow } from "@/config/engine";
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
-import { getOrNull } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
-import { getChanges, getTreeAt, hasBranch } from "@/lib/github/branch";
+import { hasBranch } from "@/lib/github/branch";
 import {
   RAW_MEDIA_TYPE,
   getContentsPath,
   getLiveFolderEntries,
   getLiveTextFile,
-  getRawText,
   getTextFile,
   saveTextFile,
   type TextFile,
 } from "@/lib/github/contents";
 import { getWorkflowRuns, startWorkflow } from "@/lib/github/run";
-import type { CodeTree, Thread, TreeEntry, Workspace } from "@/types/shared";
+import type { Thread } from "@/types/shared";
 import type { ContentEntry } from "@/types/github";
 
 interface Message {
-  workspace: Workspace;
   threadId: string;
   prompt: string;
-  mode?: string;
 }
 
 export const WORKSPACE_LOG_BRANCH = "claude-workspace";
-const WORKSPACES_PATH = "workspaces.json";
+const LOG_BRANCH_README = "대시보드의 새 이슈에서 나눈 대화 기록이에요.\n";
 const WORKSPACE_RUN_COUNT = 30;
 
 export const workspaceQueryKeys = {
-  list: ["workspaces"] as const,
   threads: (name: string) => ["workspace-threads", name] as const,
   thread: (name: string, id: string) => ["workspace-thread", name, id] as const,
   runs: ["workspace-runs"] as const,
-  tree: (branch: string) => ["workspace-tree", branch] as const,
-  file: (branch: string, path: string) => ["workspace-file", branch, path] as const,
-  changes: (base: string, branch: string) => ["workspace-changes", base, branch] as const,
-  fullLog: (name: string, threadId: string, run: number) =>
-    ["workspace-full-log", name, threadId, run] as const,
 };
 
-function readWorkspaces(file: TextFile | null): Workspace[] {
-  return file === null ? [] : JSON.parse(file.text);
-}
-
-async function getWorkspaces(): Promise<Workspace[]> {
-  return readWorkspaces(await getTextFile(WORKSPACES_PATH, WORKSPACE_LOG_BRANCH));
-}
-
-async function createLogBranch(text: string) {
+async function createLogBranch() {
   const tree = await api.post<{ sha: string }>("/git/trees", {
-    tree: [{ path: WORKSPACES_PATH, mode: "100644", type: "blob", content: text }],
+    tree: [{ path: "README.md", mode: "100644", type: "blob", content: LOG_BRANCH_README }],
   });
   const commit = await api.post<{ sha: string }>("/git/commits", {
-    message: "chore:대화로 작업 기록 브랜치 만들기",
+    message: "chore:대화 기록 브랜치 만들기",
     tree: tree.sha,
     parents: [],
   });
@@ -63,34 +46,6 @@ async function createLogBranch(text: string) {
     ref: `refs/heads/${WORKSPACE_LOG_BRANCH}`,
     sha: commit.sha,
   });
-}
-
-// 저장 바로 앞에 다시 읽어야 그 사이 남이 등록한 작업이 지워지지 않는다
-async function saveWorkspaces(change: (list: Workspace[]) => Workspace[]) {
-  if (!(await hasBranch(WORKSPACE_LOG_BRANCH))) {
-    await createLogBranch(JSON.stringify(change([]), null, 2));
-    return;
-  }
-  const file = await getTextFile(WORKSPACES_PATH, WORKSPACE_LOG_BRANCH);
-  const changedList = change(readWorkspaces(file));
-  await saveTextFile({
-    path: WORKSPACES_PATH,
-    text: JSON.stringify(changedList, null, 2),
-    sha: file === null ? null : file.sha,
-    message: "chore:등록한 작업 목록 변경",
-    branch: WORKSPACE_LOG_BRANCH,
-  });
-}
-
-export function addWorkspace(workspace: Workspace) {
-  return saveWorkspaces((list) => {
-    const others = list.filter((old) => old.name !== workspace.name);
-    return [...others, workspace];
-  });
-}
-
-export function removeWorkspace(name: string) {
-  return saveWorkspaces((list) => list.filter((old) => old.name !== name));
 }
 
 function getThreadPath(name: string, id: string): string {
@@ -159,49 +114,20 @@ export async function getThreads(name: string): Promise<Thread[]> {
 
 export async function sendMessage(message: Message) {
   if (!(await hasBranch(WORKSPACE_LOG_BRANCH))) {
-    await createLogBranch("[]");
+    await createLogBranch();
   }
-  const inputs: Record<string, string> = {
-    workspace: message.workspace.name,
-    branch: message.workspace.branch,
-    folder: message.workspace.folder,
+  await startWorkflow(EngineWorkflow.WORKSPACE, {
+    workspace: ISSUE_DRAFT_WORKSPACE,
+    branch: `claude-draft/${message.threadId}`,
     thread: message.threadId,
     prompt: message.prompt,
-  };
-  // 예전 호출 워크플로에는 mode 입력이 없어, 쓰지 않을 때도 보내면 GitHub 이 거절한다
-  if (message.mode !== undefined) {
-    inputs.mode = message.mode;
-  }
-  await startWorkflow(EngineWorkflow.WORKSPACE, inputs);
-}
-
-async function getBranchTree(branch: string): Promise<CodeTree> {
-  const head = await api.get<{ commit: { commit: { tree: { sha: string } } } }>(
-    `/branches/${encodeURIComponent(branch)}`,
-  );
-  return getTreeAt(head.commit.commit.tree.sha);
-}
-
-async function getTreeEntries(branch: string): Promise<TreeEntry[]> {
-  const found = await getOrNull(getBranchTree(branch), [404]);
-  return found === null ? [] : found.tree;
+  });
 }
 
 export function getFileView(branch: string, path: string): Promise<string> {
   const isMarkdown = /\.(md|markdown)$/i.test(path);
   const mediaType = isMarkdown ? "application/vnd.github.html" : RAW_MEDIA_TYPE;
   return api.getText(getContentsPath(path, branch), mediaType);
-}
-
-function getFullLog(name: string, threadId: string, run: number): Promise<string | null> {
-  return getOrNull(
-    getRawText(`logs/${name}/${threadId}/${run}.jsonl`, WORKSPACE_LOG_BRANCH),
-    [404],
-  );
-}
-
-export function workspacesOptions() {
-  return queryOptions({ queryKey: workspaceQueryKeys.list, queryFn: getWorkspaces });
 }
 
 export function workspaceRunsOptions() {
@@ -216,37 +142,5 @@ export function threadsOptions(name: string) {
   return queryOptions({
     queryKey: workspaceQueryKeys.threads(name),
     queryFn: () => getThreads(name),
-  });
-}
-
-export function treeOptions(branch: string) {
-  return queryOptions({
-    queryKey: workspaceQueryKeys.tree(branch),
-    queryFn: () => getTreeEntries(branch),
-  });
-}
-
-export function fileTextOptions(branch: string, path: string | null) {
-  return queryOptions({
-    queryKey: workspaceQueryKeys.file(branch, path ?? ""),
-    queryFn: () => getRawText(path ?? "", branch),
-    enabled: path !== null,
-  });
-}
-
-export function changesOptions(base: string | null, branch: string) {
-  return queryOptions({
-    queryKey: workspaceQueryKeys.changes(base ?? "", branch),
-    queryFn: () => getChanges(base ?? "", branch),
-    enabled: base !== null,
-  });
-}
-
-export function fullLogOptions(name: string, threadId: string, run: number, isEnabled: boolean) {
-  return queryOptions({
-    queryKey: workspaceQueryKeys.fullLog(name, threadId, run),
-    queryFn: () => getFullLog(name, threadId, run),
-    enabled: isEnabled,
-    staleTime: Infinity,
   });
 }

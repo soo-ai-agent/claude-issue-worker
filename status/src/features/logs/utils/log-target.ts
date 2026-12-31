@@ -1,7 +1,8 @@
-import { REPOSITORY } from "@/config/dashboard";
-import { getIssuePath, getWorkspacePath } from "@/config/paths";
+import { ISSUE_DRAFT_WORKSPACE, REPOSITORY } from "@/config/dashboard";
+import { DRAFTS_PATH, getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
 import { parseTarget } from "@/features/logs/utils/logs";
 import type { LogRowTarget } from "@/features/logs/types";
+import { WORKSPACE_LOG_BRANCH } from "@/lib/github/workspace";
 
 // 예: 「claude-workspace demo」, 「claude-workspace demo/mxx23uho」
 const WORKSPACE_TITLE_PATTERN = /^claude-workspace (\S+?)(?:\/(\S+))?$/;
@@ -36,7 +37,7 @@ export function parseTargetKey(key: string | null): LogRowTarget | null {
 
 export function getTargetLabel(target: LogRowTarget): string {
   if (target.kind === "workspace") {
-    return target.name;
+    return target.name === ISSUE_DRAFT_WORKSPACE ? "새 이슈 대화" : target.name;
   }
   return target.kind === "issue" ? `이슈 #${target.number}` : `PR #${target.number}`;
 }
@@ -50,11 +51,20 @@ interface TargetHref {
   to: string;
 }
 
+function getThreadHref(name: string, thread: string | null): TargetHref {
+  if (name !== ISSUE_DRAFT_WORKSPACE) {
+    const folderUrl = `https://github.com/${REPOSITORY}/tree/${WORKSPACE_LOG_BRANCH}/threads/${name}`;
+    return { isInApp: false, to: folderUrl };
+  }
+  if (thread === null) {
+    return { isInApp: true, to: DRAFTS_PATH };
+  }
+  return { isInApp: true, to: `${NEW_ISSUE_PATH}?thread=${encodeURIComponent(thread)}` };
+}
+
 export function getTargetHref(target: LogRowTarget): TargetHref {
   if (target.kind === "workspace") {
-    const chatPath = getWorkspacePath(target.name, "chat");
-    const search = target.thread === null ? "" : `?thread=${encodeURIComponent(target.thread)}`;
-    return { isInApp: true, to: `${chatPath}${search}` };
+    return getThreadHref(target.name, target.thread);
   }
   if (target.kind === "issue") {
     return { isInApp: true, to: getIssuePath(target.number, "overview") };

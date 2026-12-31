@@ -14,7 +14,7 @@ function turn(
   reply: string = "",
   at: string = "2026-01-01T00:00:00Z",
 ): Turn {
-  return { run, at, prompt: "배송비 넣어 주세요", state, reply, activity: "", commits: [] };
+  return { run, at, prompt: "배송비 넣어 주세요", state, reply, activity: "" };
 }
 
 function thread(id: string, turns: Turn[], issue?: number): Thread {

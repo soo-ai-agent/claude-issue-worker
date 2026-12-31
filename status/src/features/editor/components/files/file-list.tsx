@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
 import { filterEntriesByPath } from "@/features/editor/utils/file-list";
-import { EntryTree } from "@/features/workspace/components/entry-tree";
+import { FileTreeView } from "@/features/editor/components/files/file-tree-view";
+import { buildTree } from "@/features/editor/utils/file-tree";
 import type { TreeEntry } from "@/types/shared";
 import styles from "./files.module.css";
 
@@ -33,7 +34,7 @@ export function FileList({
   const isOnlyChanged = changedPaths.size > 0 && !isAllFilesShown;
 
   // 파일이 많으면 나무를 그리는 데 오래 걸린다. 글자를 칠 때마다 다시 그리지 않게,
-  // 나무에 넘기는 값(editedPaths, shownEntries, selectFile)은 내용이 달라질 때만 새로 만든다
+  // 나무에 넘기는 값(editedPaths, nodes, selectFile)은 내용이 달라질 때만 새로 만든다
   const editedPaths = useMemo(() => new Set(draftPaths), [draftPaths.join("\n")]);
   const shownEntries = useMemo(() => {
     if (!isOnlyChanged) {
@@ -41,6 +42,7 @@ export function FileList({
     }
     return filterEntriesByPath(entries, new Set([...changedPaths, ...editedPaths]));
   }, [entries, isOnlyChanged, changedPaths, editedPaths]);
+  const nodes = useMemo(() => buildTree(shownEntries, ""), [shownEntries]);
   const onSelectRef = useRef(onSelect);
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -78,8 +80,8 @@ export function FileList({
           바뀐 파일만 보기 <span className="data">({changedPaths.size}개)</span>
         </label>
       )}
-      <EntryTree
-        entries={shownEntries}
+      <FileTreeView
+        nodes={nodes}
         selectedPath={selectedPath}
         onSelect={selectFile}
         markedPaths={changedPaths}
