@@ -1,5 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import type { Thread } from "@/types/shared";
+import type { WorkflowRun } from "@/types/github";
+import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useState, type JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -12,8 +14,7 @@ import { NEW_ISSUE_PATH } from "@/config/paths";
 import styles from "@/features/dashboard/components/drafts/draft-list.module.css";
 import { DraftTable } from "@/features/dashboard/components/drafts/draft-table";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
-import { DraftFilter, canRemoveDraft, filterDrafts, makeDraftSummaries } from "@/features/dashboard/utils/draft-threads";
-import type { DraftSummary } from "@/features/dashboard/utils/draft-threads";
+import { DraftFilter, type DraftSummary, canRemoveDraft, filterDrafts, makeDraftSummaries } from "@/features/dashboard/utils/draft-threads";
 import { deleteThread, threadsOptions, workspaceRunsOptions } from "@/lib/github/workspace";
 
 const FILTER_TEXT: Record<DraftFilter, string> = {
@@ -28,17 +29,17 @@ const EMPTY_FILTER_TEXT: Record<DraftFilter, string> = {
   [DraftFilter.ALL]: "대화가 없어요.",
 };
 
-export function DraftsRoute() {
-  const queryClient = useQueryClient();
-  const threadsQuery = useGetDraftThreads();
-  const runsQuery = useQuery(workspaceRunsOptions());
-  const [filter, setFilter] = useState(DraftFilter.OPEN);
+export function DraftsRoute(): JSX.Element {
+  const queryClient: QueryClient = useQueryClient();
+  const threadsQuery: UseQueryResult<Thread[], Error> = useGetDraftThreads();
+  const runsQuery: UseQueryResult<WorkflowRun[], Error> = useQuery(workspaceRunsOptions());
+  const [filter, setFilter] = useState<DraftFilter>(DraftFilter.OPEN);
   const [pickedIds, setPickedIds] = useState<string[]>([]);
-  const [isConfirming, setIsConfirming] = useState(false);
+  const [isConfirming, setIsConfirming] = useState<boolean>(false);
 
-  const removal = useMutation({
+  const removal: UseMutationResult<void, Error, readonly string[]> = useMutation({
     mutationFn: deleteOneByOne,
-    onSettled: () => {
+    onSettled: (): void => {
       void queryClient.invalidateQueries({
         queryKey: threadsOptions(ISSUE_DRAFT_WORKSPACE).queryKey,
       });
@@ -46,10 +47,10 @@ export function DraftsRoute() {
   });
 
   // 한 브랜치에 동시에 커밋하면 GitHub 이 409 로 막아 하나씩 지운다
-  async function deleteOneByOne(ids: string[]) {
+  async function deleteOneByOne(ids: readonly string[]): Promise<void> {
     for (const id of ids) {
       await deleteThread(ISSUE_DRAFT_WORKSPACE, id);
-      setPickedIds((previous) => previous.filter((pickedId) => pickedId !== id));
+      setPickedIds((previous: readonly string[]): string[] => previous.filter((pickedId: string): boolean => pickedId !== id));
     }
   }
 
@@ -60,23 +61,23 @@ export function DraftsRoute() {
     return <QueryErrorNotice error={threadsQuery.error} />;
   }
 
-  const allDrafts = makeDraftSummaries(threadsQuery.data, runsQuery.data ?? [], threadsQuery.dataUpdatedAt);
-  const shownDrafts = filterDrafts(allDrafts, filter);
-  const pickedDrafts = shownDrafts.filter((draft) => pickedIds.includes(draft.id) && canRemoveDraft(draft));
+  const allDrafts: DraftSummary[] = makeDraftSummaries(threadsQuery.data, runsQuery.data ?? [], threadsQuery.dataUpdatedAt);
+  const shownDrafts: DraftSummary[] = filterDrafts(allDrafts, filter);
+  const pickedDrafts: DraftSummary[] = shownDrafts.filter((draft: DraftSummary): boolean => pickedIds.includes(draft.id) && canRemoveDraft(draft));
 
-  function changeFilter(next: DraftFilter) {
+  function changeFilter(next: DraftFilter): void {
     setFilter(next);
     setPickedIds([]);
   }
 
-  function closeConfirm() {
+  function closeConfirm(): void {
     setIsConfirming(false);
     removal.reset();
   }
 
-  function removePicked() {
-    const ids = pickedDrafts.map((draft) => draft.id);
-    removal.mutate(ids, { onSuccess: () => setIsConfirming(false) });
+  function removePicked(): void {
+    const ids: string[] = pickedDrafts.map((draft: DraftSummary): string => draft.id);
+    removal.mutate(ids, { onSuccess: (): void => setIsConfirming(false) });
   }
 
   return (
@@ -84,15 +85,17 @@ export function DraftsRoute() {
       <RefetchFailure isRefetchError={threadsQuery.isRefetchError} />
       <div className={styles.toolbar}>
         <div className={styles.filters} role="group" aria-label="대화 상태로 거르기">
-          {Object.values(DraftFilter).map((option) => (
-            <Button key={option} aria-pressed={filter === option} onClick={() => changeFilter(option)}>
-              {FILTER_TEXT[option]} <span className={styles.count}>{filterDrafts(allDrafts, option).length}</span>
-            </Button>
-          ))}
+          {Object.values(DraftFilter).map(
+            (option: DraftFilter): JSX.Element => (
+              <Button key={option} aria-pressed={filter === option} onClick={(): void => changeFilter(option)}>
+                {FILTER_TEXT[option]} <span className={styles.count}>{filterDrafts(allDrafts, option).length}</span>
+              </Button>
+            ),
+          )}
         </div>
         <div className={styles.bulk}>
           {pickedDrafts.length > 0 ? <span className={styles.hint}>{pickedDrafts.length}개 골랐어요</span> : <></>}
-          <Button data-variant="danger" disabled={pickedDrafts.length === 0} onClick={() => setIsConfirming(true)}>
+          <Button data-variant="danger" disabled={pickedDrafts.length === 0} onClick={(): void => setIsConfirming(true)}>
             고른 대화 지우기
           </Button>
         </div>
@@ -104,7 +107,7 @@ export function DraftsRoute() {
   );
 }
 
-function NoDrafts() {
+function NoDrafts(): JSX.Element {
   return (
     <>
       <p>아직 초안 대화가 없어요.</p>
@@ -123,13 +126,15 @@ interface RemoveDraftsDialogProps {
   onClose: () => void;
 }
 
-function RemoveDraftsDialog(props: RemoveDraftsDialogProps) {
+function RemoveDraftsDialog(props: RemoveDraftsDialogProps): JSX.Element {
   return (
     <ConfirmDialog title={`대화 ${props.drafts.length}개를 지울까요?`} confirmLabel="지우기" isPending={props.isPending} onConfirm={props.onConfirm} onClose={props.onClose}>
       <ul className={styles.pickedList}>
-        {props.drafts.map((draft) => (
-          <li key={draft.id}>{draft.label}</li>
-        ))}
+        {props.drafts.map(
+          (draft: DraftSummary): JSX.Element => (
+            <li key={draft.id}>{draft.label}</li>
+          ),
+        )}
       </ul>
       <p>대화 기록만 지워요. 이 대화로 만든 이슈는 그대로 남아요.</p>
       {props.error !== null ? <QueryErrorNotice error={props.error} /> : <></>}

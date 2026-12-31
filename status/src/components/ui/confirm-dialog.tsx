@@ -1,4 +1,4 @@
-import { type ReactNode, useId, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useId, useLayoutEffect, useRef, type JSX, type RefObject, type SyntheticEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import styles from "./confirm-dialog.module.css";
@@ -12,18 +12,18 @@ interface ConfirmDialogProps {
   children: ReactNode;
 }
 
-export function ConfirmDialog(props: ConfirmDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
+export function ConfirmDialog(props: ConfirmDialogProps): JSX.Element {
+  const dialogRef: RefObject<HTMLDialogElement | null> = useRef<HTMLDialogElement>(null);
+  const titleId: string = useId();
 
   // 화면에서 빠지기 전에 닫아야 브라우저가 창을 연 자리로 포커스를 돌려줘서 layout effect 를 쓴다
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current;
+  useLayoutEffect((): (() => void) | undefined => {
+    const dialog: HTMLDialogElement | null = dialogRef.current;
     if (dialog === null) {
       return;
     }
     dialog.showModal();
-    return () => dialog.close();
+    return (): void => dialog.close();
   }, []);
 
   return (
@@ -32,7 +32,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       className={styles.dialog}
       aria-labelledby={titleId}
       // close 이벤트는 정리할 때도 불려 StrictMode 에서 열자마자 닫히므로 cancel 로 받는다
-      onCancel={(event) => {
+      onCancel={(event: SyntheticEvent<HTMLDialogElement, Event>): void => {
         event.preventDefault();
         props.onClose();
       }}

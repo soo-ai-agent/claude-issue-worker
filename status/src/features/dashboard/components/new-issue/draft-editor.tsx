@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type ChangeEvent, type JSX, type RefObject } from "react";
 
 import { Button } from "@/components/ui/button";
 import formStyles from "@/components/ui/form.module.css";
@@ -17,7 +17,7 @@ const BODY_MODE_TEXT: Record<BodyMode, string> = {
 };
 
 // 엔진과 readChecklist 가 「## 완료 기준」 제목을 찾는다
-const BODY_TEMPLATE = "## 목표\n\n\n## 완료 기준\n\n- [ ] ";
+const BODY_TEMPLATE: string = "## 목표\n\n\n## 완료 기준\n\n- [ ] ";
 
 interface DraftEditorProps {
   threadId: string;
@@ -34,13 +34,26 @@ interface DraftEditorProps {
   onRemoveSavedDraft: () => void;
 }
 
-export function DraftEditor({ threadId, threadIssue, title, onChangeTitle, body, onChangeBody, bodyMode, onChangeBodyMode, receivedAt, isLoading, isBusy, onRemoveSavedDraft }: DraftEditorProps) {
-  const bodyFieldRef = useRef<HTMLDivElement>(null);
-  const checklistCount = readChecklist(body).length;
-  const isReady = title.trim() !== "" && checklistCount > 0;
-  const isEmpty = title === "" && body === "";
-  const hasBody = body.trim() !== "";
-  let shownMode = bodyMode;
+export function DraftEditor({
+  threadId,
+  threadIssue,
+  title,
+  onChangeTitle,
+  body,
+  onChangeBody,
+  bodyMode,
+  onChangeBodyMode,
+  receivedAt,
+  isLoading,
+  isBusy,
+  onRemoveSavedDraft,
+}: DraftEditorProps): JSX.Element {
+  const bodyFieldRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
+  const checklistCount: number = readChecklist(body).length;
+  const isReady: boolean = title.trim() !== "" && checklistCount > 0;
+  const isEmpty: boolean = title === "" && body === "";
+  const hasBody: boolean = body.trim() !== "";
+  let shownMode: BodyMode = bodyMode;
   if (isBusy) {
     // Claude 가 답하는 동안 고친 글은 새 초안이 덮는다
     shownMode = BodyMode.PREVIEW;
@@ -48,12 +61,12 @@ export function DraftEditor({ threadId, threadIssue, title, onChangeTitle, body,
     shownMode = BodyMode.EDIT;
   }
 
-  function changeBody(newBody: string) {
+  function changeBody(newBody: string): void {
     onChangeBody(newBody);
     onChangeBodyMode(BodyMode.EDIT);
   }
 
-  function insertTemplate() {
+  function insertTemplate(): void {
     changeBody(BODY_TEMPLATE);
     bodyFieldRef.current?.querySelector("textarea")?.focus();
   }
@@ -67,7 +80,12 @@ export function DraftEditor({ threadId, threadIssue, title, onChangeTitle, body,
       <div className={styles.draft}>
         <label className={formStyles.field}>
           <span>제목</span>
-          <input value={title} placeholder="Claude 가 초안을 쓰면 채워져요" disabled={isBusy} onChange={(event) => onChangeTitle(event.target.value)} />
+          <input
+            value={title}
+            placeholder="Claude 가 초안을 쓰면 채워져요"
+            disabled={isBusy}
+            onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => onChangeTitle(event.target.value)}
+          />
         </label>
         <div ref={bodyFieldRef} className={`${formStyles.field} ${styles.bodyField}`}>
           <div className={styles.bodyHead}>
@@ -80,11 +98,13 @@ export function DraftEditor({ threadId, threadIssue, title, onChangeTitle, body,
               <></>
             )}
             <div className={styles.modes} role="group" aria-label="본문 보기 방식">
-              {Object.values(BodyMode).map((mode) => (
-                <Button key={mode} aria-pressed={shownMode === mode} disabled={isBusy || (mode === BodyMode.PREVIEW && !hasBody)} onClick={() => onChangeBodyMode(mode)}>
-                  {BODY_MODE_TEXT[mode]}
-                </Button>
-              ))}
+              {Object.values(BodyMode).map(
+                (mode: BodyMode): JSX.Element => (
+                  <Button key={mode} aria-pressed={shownMode === mode} disabled={isBusy || (mode === BodyMode.PREVIEW && !hasBody)} onClick={(): void => onChangeBodyMode(mode)}>
+                    {BODY_MODE_TEXT[mode]}
+                  </Button>
+                ),
+              )}
             </div>
           </div>
           {shownMode === BodyMode.PREVIEW ? <DraftPreview body={body} /> : <MarkdownEditor label="이슈 본문" value={body} onChange={changeBody} height="100%" placeholder="직접 써도 돼요." />}
@@ -105,7 +125,7 @@ export function DraftEditor({ threadId, threadIssue, title, onChangeTitle, body,
   );
 }
 
-function DraftPreview({ body }: { body: string }) {
+function DraftPreview({ body }: { body: string }): JSX.Element {
   return (
     <div className={styles.preview} tabIndex={0} role="region" aria-labelledby="draft-body-label">
       {body.trim() === "" ? <p className={formStyles.hint}>Claude 가 답하는 중이에요.</p> : <MarkdownView text={body} />}

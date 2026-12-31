@@ -1,6 +1,7 @@
+import type { JSX } from "react";
 import styles from "./query-notice.module.css";
 
-export function RefetchFailure({ isRefetchError }: { isRefetchError: boolean }) {
+export function RefetchFailure({ isRefetchError }: { isRefetchError: boolean }): JSX.Element {
   if (!isRefetchError) {
     return <></>;
   }

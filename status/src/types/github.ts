@@ -1,126 +1,126 @@
 interface BranchRef {
-  ref: string;
+  readonly ref: string;
 }
 
 export interface CheckRun {
-  id: number;
-  name: string;
-  status: string;
-  conclusion: string | null;
-  html_url: string;
+  readonly id: number;
+  readonly name: string;
+  readonly status: string;
+  readonly conclusion: string | null;
+  readonly html_url: string;
 }
 
 export interface Comment {
-  id: number;
-  body: string;
-  created_at: string;
-  updated_at: string;
-  html_url: string;
-  issue_url: string;
-  author_association: string;
+  readonly id: number;
+  readonly body: string;
+  readonly created_at: string;
+  readonly updated_at: string;
+  readonly html_url: string;
+  readonly issue_url: string;
+  readonly author_association: string;
 }
 
 export interface Commit {
-  sha: string;
-  html_url: string;
-  commit: {
-    message: string;
-    committer: { date: string };
+  readonly sha: string;
+  readonly html_url: string;
+  readonly commit: {
+    readonly message: string;
+    readonly committer: { readonly date: string };
   };
 }
 
 export interface ContentEntry {
-  name: string;
-  path: string;
-  type: string;
-  sha: string;
+  readonly name: string;
+  readonly path: string;
+  readonly type: string;
+  readonly sha: string;
 }
 
 export interface FileContent {
-  sha: string;
-  content: string;
-  size: number;
-  git_url: string;
+  readonly sha: string;
+  readonly content: string;
+  readonly size: number;
+  readonly git_url: string;
 }
 
 interface HeadRef extends BranchRef {
-  sha: string;
-  repo?: { full_name: string } | null;
+  readonly sha: string;
+  readonly repo?: { readonly full_name: string } | null;
 }
 
 export type IssueEvent = PlainIssueEvent | LabelIssueEvent;
 
 export interface Issue {
-  number: number;
-  title: string;
-  state: string;
-  created_at: string;
-  updated_at: string;
-  html_url: string;
-  body: string | null;
-  labels: Label[];
-  milestone?: Milestone | null;
+  readonly number: number;
+  readonly title: string;
+  readonly state: string;
+  readonly created_at: string;
+  readonly updated_at: string;
+  readonly html_url: string;
+  readonly body: string | null;
+  readonly labels: Label[];
+  readonly milestone?: Milestone | null;
 }
 
 interface LabelIssueEvent extends PlainIssueEvent {
-  label: Label;
+  readonly label: Label;
 }
 
 export interface Label {
-  name: string;
+  readonly name: string;
 }
 
 export interface Milestone {
-  title: string;
-  html_url: string;
-  due_on: string | null;
+  readonly title: string;
+  readonly html_url: string;
+  readonly due_on: string | null;
 }
 
 interface PlainIssueEvent {
-  event: string;
-  created_at: string;
+  readonly event: string;
+  readonly created_at: string;
 }
 
 export interface PullRequest {
-  number: number;
-  title: string;
-  state: string;
-  html_url: string;
-  updated_at: string;
-  merged_at: string | null;
-  draft: boolean;
-  mergeable?: boolean | null;
-  head: HeadRef;
-  base: BranchRef;
-  labels: Label[];
+  readonly number: number;
+  readonly title: string;
+  readonly state: string;
+  readonly html_url: string;
+  readonly updated_at: string;
+  readonly merged_at: string | null;
+  readonly draft: boolean;
+  readonly mergeable?: boolean | null;
+  readonly head: HeadRef;
+  readonly base: BranchRef;
+  readonly labels: Label[];
 }
 
-export type RepositoryIssueEvent = IssueEvent & { issue: { number: number } };
+export type RepositoryIssueEvent = IssueEvent & { readonly issue: { readonly number: number } };
 
 export interface Repository {
-  default_branch: string;
-  full_name: string;
-  private: boolean;
-  permissions?: { admin: boolean; push: boolean };
+  readonly default_branch: string;
+  readonly full_name: string;
+  readonly private: boolean;
+  readonly permissions?: { readonly admin: boolean; readonly push: boolean };
 }
 
 export interface WorkflowRunList {
-  workflow_runs: WorkflowRun[];
+  readonly workflow_runs: WorkflowRun[];
 }
 
 export interface WorkflowRun {
-  id: number;
-  name: string;
-  path: string;
-  display_title: string;
-  status: string;
-  conclusion: string | null;
-  run_started_at: string;
-  updated_at: string;
-  html_url: string;
+  readonly id: number;
+  readonly name: string;
+  readonly path: string;
+  readonly display_title: string;
+  readonly status: string;
+  readonly conclusion: string | null;
+  readonly run_started_at: string;
+  readonly updated_at: string;
+  readonly html_url: string;
 }
 
 export interface Workflow {
-  state: string;
-  path: string;
+  readonly state: string;
+  readonly path: string;
 }

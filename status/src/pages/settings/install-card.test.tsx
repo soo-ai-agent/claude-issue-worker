@@ -12,12 +12,12 @@ function makeWorkflow(file: string, state: string): Workflow {
   return { id: 1, name: file, path: `.github/workflows/${file}`, state } as Workflow;
 }
 
-const REQUIRED_WORKFLOWS = [makeWorkflow("claude-dispatch.yml", "active"), makeWorkflow("claude-work.yml", "active"), makeWorkflow("claude-review.yml", "active")];
+const REQUIRED_WORKFLOWS: Workflow[] = [makeWorkflow("claude-dispatch.yml", "active"), makeWorkflow("claude-work.yml", "active"), makeWorkflow("claude-review.yml", "active")];
 
-const TESTER_ON = makeWorkflow("claude-test.yml", "active");
+const TESTER_ON: Workflow = makeWorkflow("claude-test.yml", "active");
 
 function renderHtml(install: Partial<InstallCheck>, values?: Record<string, string>): string {
-  const client = new QueryClient();
+  const client: QueryClient = new QueryClient();
   client.setQueryData(installCheckOptions().queryKey, {
     workflows: REQUIRED_WORKFLOWS,
     hasSettings: true,
@@ -37,10 +37,10 @@ function renderHtml(install: Partial<InstallCheck>, values?: Record<string, stri
   );
 }
 
-describe("InstallCard", () => {
-  it("테스터가 켜져 있는데 설정이 비어 있으면 준비됐다고 하지 않고 채우는 길을 보여 준다", () => {
-    const workflows = [...REQUIRED_WORKFLOWS, TESTER_ON];
-    const empty = renderHtml({ workflows }, { CLAUDE_TEST_COMMAND: "npm test" });
+describe("InstallCard", (): void => {
+  it("테스터가 켜져 있는데 설정이 비어 있으면 준비됐다고 하지 않고 채우는 길을 보여 준다", (): void => {
+    const workflows: Workflow[] = [...REQUIRED_WORKFLOWS, TESTER_ON];
+    const empty: string = renderHtml({ workflows }, { CLAUDE_TEST_COMMAND: "npm test" });
     expect(empty).toContain("테스트 경로 비어 있음");
     expect(empty).toContain("테스터 설정을 채워 주세요");
     expect(empty).toContain('href="/tests/settings"');
@@ -54,14 +54,14 @@ describe("InstallCard", () => {
     expect(renderHtml({ workflows, hasSecret: null }, {})).toContain("테스터 설정을 채워 주세요");
   });
 
-  it("자동화를 돌리는 파일의 상태에 따라 버튼을 바꾸고, 없는 파일은 넣을 파일로 잇는다", () => {
+  it("자동화를 돌리는 파일의 상태에 따라 버튼을 바꾸고, 없는 파일은 넣을 파일로 잇는다", (): void => {
     expect(renderHtml({})).toContain(">지금 한 번 돌리기</button>");
     expect(renderHtml({})).not.toContain("workflows/claude-dispatch.yml");
 
-    const off = [makeWorkflow("claude-dispatch.yml", "disabled_manually")];
+    const off: Workflow[] = [makeWorkflow("claude-dispatch.yml", "disabled_manually")];
     expect(renderHtml({ workflows: off })).toContain('data-variant="primary">자동화 켜기</button>');
 
-    const missing = renderHtml({
+    const missing: string = renderHtml({
       workflows: [makeWorkflow("claude-work.yml", "disabled_manually")],
     });
     expect(missing).toContain('disabled="">지금 한 번 돌리기</button>');

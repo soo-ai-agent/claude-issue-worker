@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useMemo, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -10,13 +10,13 @@ import { OntologyGraph } from "@/features/skills/components/ontology-graph";
 import { OntologyRecommendation } from "@/features/skills/components/ontology-recommendation";
 import styles from "@/features/skills/components/ontology-view.module.css";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
-import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
-import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import { buildOntologyFromInputs } from "@/features/skills/utils/ontology";
-import type { SharedSkill } from "@/features/skills/types";
+import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
+import { useSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
+import { buildOntologyFromInputs, type Ontology } from "@/features/skills/utils/ontology";
+import type { SharedSkill, OntologyInputs, SkillsUnavailableView } from "@/features/skills/types";
 
-export function SkillOntologyRoute() {
-  const connected = useConnectedSkills();
+export function SkillOntologyRoute(): JSX.Element {
+  const connected: SkillsUnavailableView | ConnectedSkills = useConnectedSkills();
   if (connected.status !== "success") {
     return <SkillsUnavailable view={connected} />;
   }
@@ -29,11 +29,11 @@ interface OntologyProps {
   sharedSkills: SharedSkill[];
 }
 
-function Ontology({ repo, readRef, sharedSkills }: OntologyProps) {
-  const { groups } = useSkillsConnection();
-  const inputsQuery = useQuery(ontologyInputsOptions(repo, readRef));
-  const inputs = inputsQuery.data;
-  const ontology = useMemo(() => (inputs === undefined ? undefined : buildOntologyFromInputs(inputs, sharedSkills)), [inputs, sharedSkills]);
+function Ontology({ repo, readRef, sharedSkills }: OntologyProps): JSX.Element {
+  const { groups }: SkillsConnection = useSkillsConnection();
+  const inputsQuery: UseQueryResult<OntologyInputs, Error> = useQuery(ontologyInputsOptions(repo, readRef));
+  const inputs: OntologyInputs | undefined = inputsQuery.data;
+  const ontology: Ontology | undefined = useMemo((): Ontology | undefined => (inputs === undefined ? undefined : buildOntologyFromInputs(inputs, sharedSkills)), [inputs, sharedSkills]);
 
   if (inputsQuery.isLoadingError) {
     return <QueryErrorNotice error={inputsQuery.error} />;
@@ -41,15 +41,17 @@ function Ontology({ repo, readRef, sharedSkills }: OntologyProps) {
   if (ontology === undefined) {
     return <QueryLoading />;
   }
-  const { vocabulary, skills, problems, recommendation } = ontology;
+  const { vocabulary, skills, problems, recommendation }: Ontology = ontology;
   return (
     <>
       {problems.length > 0 ? (
         <Section title="먼저 확인할 것" description="용어집과 스킬이 어긋난 곳이에요.">
           <ul className={styles.problems}>
-            {problems.map((problem) => (
-              <li key={problem}>{problem}</li>
-            ))}
+            {problems.map(
+              (problem: string): JSX.Element => (
+                <li key={problem}>{problem}</li>
+              ),
+            )}
           </ul>
         </Section>
       ) : (
@@ -69,7 +71,7 @@ function Ontology({ repo, readRef, sharedSkills }: OntologyProps) {
   );
 }
 
-function NoVocabulary({ repo }: { repo: string }) {
+function NoVocabulary({ repo }: { repo: string }): JSX.Element {
   return (
     <EmptyState
       title="아직 용어집이 없어요."

@@ -1,5 +1,5 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { type ComponentType, lazy, Suspense, useMemo, useState } from "react";
+import { type ComponentType, lazy, Suspense, useMemo, useState, type JSX, type LazyExoticComponent } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -13,20 +13,19 @@ import { DraftDiff } from "@/features/editor/components/draft-diff";
 import { AskDialog } from "@/features/editor/components/files/ask-dialog";
 import { CannotShow } from "@/features/editor/components/files/cannot-show";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
-import { CodeView, type LineHistoryView } from "@/features/editor/types";
+import { CodeView, type LineHistoryView, type LineHistoryRange } from "@/features/editor/types";
 import { limitRange, splitLines } from "@/features/editor/utils/code-lines";
-import { getIndent, hasOldMacLineEnd, makeEditorText } from "@/features/editor/utils/drafts";
-import type { Draft, FileSource } from "@/features/editor/utils/drafts";
+import { type Draft, type FileSource, getIndent, hasOldMacLineEnd, makeEditorText } from "@/features/editor/utils/drafts";
 import { isNotFound } from "@/lib/error-message";
 import type { IssueDetail } from "@/types/shared";
 import { readAddedLines } from "@/utils/diff-lines";
 import { getRangeLabel, type LineRange } from "@/utils/line-range";
 import styles from "./files.module.css";
 
-const FILE_MAX_LINES = 5000;
-const NO_LINES = new Set<number>();
+const FILE_MAX_LINES: number = 5000;
+const NO_LINES: Set<number> = new Set<number>();
 
-const CodeEditor = lazy(async (): Promise<{ default: ComponentType<CodeEditorProps> }> => {
+const CodeEditor: LazyExoticComponent<ComponentType<CodeEditorProps>> = lazy(async (): Promise<{ default: ComponentType<CodeEditorProps> }> => {
   try {
     return { default: (await import("@/features/editor/components/code-editor")).CodeEditor };
   } catch {
@@ -49,15 +48,15 @@ interface FileTextProps {
   onToggleHistory: () => void;
 }
 
-export function FileText({ detail, codeRef, path, sourceQuery, patch, view, draft, readOnlyReason, onEdit, isHistoryShown, onToggleHistory }: FileTextProps) {
+export function FileText({ detail, codeRef, path, sourceQuery, patch, view, draft, readOnlyReason, onEdit, isHistoryShown, onToggleHistory }: FileTextProps): JSX.Element {
   const { range: linkedRange, jumpKey } = useFileAddress();
   const [askedRange, setAskedRange] = useState<LineRange | null>(null);
-  const [askText, setAskText] = useState("");
+  const [askText, setAskText] = useState<string>("");
   const [askFocus, setAskFocus] = useState<FormFocus>("field");
-  const addedLines = useMemo(() => readAddedLines(patch), [patch]);
-  const isCurrentText = sourceQuery.data !== undefined && !sourceQuery.isPlaceholderData;
-  const needsHistory = isHistoryShown && view === CodeView.CODE && isCurrentText;
-  const historyQuery = useQuery(lineHistoryOptions(codeRef, path, needsHistory));
+  const addedLines: Set<number> = useMemo((): Set<number> => readAddedLines(patch), [patch]);
+  const isCurrentText: boolean = sourceQuery.data !== undefined && !sourceQuery.isPlaceholderData;
+  const needsHistory: boolean = isHistoryShown && view === CodeView.CODE && isCurrentText;
+  const historyQuery: UseQueryResult<LineHistoryRange[], Error> = useQuery(lineHistoryOptions(codeRef, path, needsHistory));
 
   if (sourceQuery.isPending) {
     return <QueryLoading />;
@@ -68,25 +67,25 @@ export function FileText({ detail, codeRef, path, sourceQuery, patch, view, draf
   if (sourceQuery.isLoadingError) {
     return <QueryErrorNotice error={sourceQuery.error} />;
   }
-  const source = sourceQuery.data.text;
-  const lines = splitLines(source);
+  const source: string = sourceQuery.data.text;
+  const lines: string[] = splitLines(source);
   if (lines.length > FILE_MAX_LINES || source.includes("\0")) {
     return <CannotShow codeRef={codeRef} path={path} />;
   }
-  const original = makeEditorText(source);
-  const text = draft?.text ?? original;
+  const original: string = makeEditorText(source);
+  const text: string = draft?.text ?? original;
   if (view === CodeView.DIFF) {
     return <DraftDiff path={path} original={original} text={text} />;
   }
 
-  const isIssueOpen = detail !== null && detail.issue.state === "open";
+  const isIssueOpen: boolean = detail !== null && detail.issue.state === "open";
   // \r 하나로 끝나는 옛 줄은 편집 칸에서만 줄바꿈이라 GitHub 의 줄 번호와 어긋난다
-  const hasOldMacEnds = hasOldMacLineEnd(source);
-  const hasSameLineNumbers = draft === undefined && isCurrentText && !hasOldMacEnds;
-  const isLinkedRangeInFile = linkedRange !== null && linkedRange.end <= lines.length;
-  const pickedRange = hasSameLineNumbers && isLinkedRangeInFile ? linkedRange : null;
-  const missingRange = draft === undefined && !isLinkedRangeInFile ? linkedRange : null;
-  const markedLines = hasSameLineNumbers ? addedLines : NO_LINES;
+  const hasOldMacEnds: boolean = hasOldMacLineEnd(source);
+  const hasSameLineNumbers: boolean = draft === undefined && isCurrentText && !hasOldMacEnds;
+  const isLinkedRangeInFile: boolean = linkedRange !== null && linkedRange.end <= lines.length;
+  const pickedRange: LineRange | null = hasSameLineNumbers && isLinkedRangeInFile ? linkedRange : null;
+  const missingRange: LineRange | null = draft === undefined && !isLinkedRangeInFile ? linkedRange : null;
+  const markedLines: Set<number> = hasSameLineNumbers ? addedLines : NO_LINES;
 
   let lineHistory: LineHistoryView | null = null;
   if (!hasOldMacEnds) {
@@ -96,11 +95,11 @@ export function FileText({ detail, codeRef, path, sourceQuery, patch, view, draf
       original,
       ranges: isCurrentText ? historyQuery.data : undefined,
       error: historyQuery.isLoadingError ? historyQuery.error : null,
-      onRetry: () => void historyQuery.refetch(),
+      onRetry: (): void => void historyQuery.refetch(),
     };
   }
 
-  function openAskDialog(range: LineRange, focus: FormFocus) {
+  function openAskDialog(range: LineRange, focus: FormFocus): void {
     setAskFocus(focus);
     setAskedRange(range);
   }
@@ -112,13 +111,13 @@ export function FileText({ detail, codeRef, path, sourceQuery, patch, view, draf
         path={path}
         value={text}
         indent={getIndent(source)}
-        onChange={(newText) => onEdit(newText, source)}
+        onChange={(newText: string): void => onEdit(newText, source)}
         readOnly={readOnlyReason !== null}
         markedLines={markedLines}
         picked={pickedRange}
         jumpKey={jumpKey}
         canAsk={isIssueOpen && hasSameLineNumbers}
-        onAsk={(range) => openAskDialog(limitRange(range, lines.length), "field")}
+        onAsk={(range: LineRange): void => openAskDialog(limitRange(range, lines.length), "field")}
         lineHistory={lineHistory}
       >
         <EditorNotes
@@ -141,7 +140,7 @@ export function FileText({ detail, codeRef, path, sourceQuery, patch, view, draf
           text={askText}
           onTextChange={setAskText}
           onRangeChange={openAskDialog}
-          onClose={() => setAskedRange(null)}
+          onClose={(): void => setAskedRange(null)}
         />
       ) : (
         <></>
@@ -159,9 +158,9 @@ interface EditorNotesProps {
   hasMarkedLines: boolean;
 }
 
-function EditorNotes({ issueState, readOnlyReason, hasDraft, hasSameLineNumbers, missingRange, hasMarkedLines }: EditorNotesProps) {
-  const isIssueOpen = issueState === "open";
-  const isIssueClosed = issueState !== undefined && !isIssueOpen;
+function EditorNotes({ issueState, readOnlyReason, hasDraft, hasSameLineNumbers, missingRange, hasMarkedLines }: EditorNotesProps): JSX.Element {
+  const isIssueOpen: boolean = issueState === "open";
+  const isIssueClosed: boolean = issueState !== undefined && !isIssueOpen;
   return (
     <>
       {readOnlyReason !== null ? (
@@ -199,7 +198,7 @@ function EditorNotes({ issueState, readOnlyReason, hasDraft, hasSameLineNumbers,
   );
 }
 
-function EditorMissing() {
+function EditorMissing(): JSX.Element {
   return (
     <p className={styles.missingNote} role="alert">
       편집 칸을 불러오지 못했어요. 화면을 새로 고쳐 주세요.

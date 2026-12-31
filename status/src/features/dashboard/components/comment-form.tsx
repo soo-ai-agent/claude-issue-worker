@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import type { UseMutationResult } from "@tanstack/react-query";
+import { useEffect, useRef, useState, type JSX, type RefObject } from "react";
 import { useLocation } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -9,7 +10,7 @@ import { PromptComposer } from "@/features/prompt/components/prompt-composer";
 import type { PromptOptions } from "@/features/prompt/types";
 import { addPromptOptions } from "@/features/prompt/utils/prompt-options";
 import { AgentPart } from "@/features/skills/types";
-import type { Issue } from "@/types/github";
+import type { Issue, Comment } from "@/types/github";
 import { hasClaudeLabel } from "@/utils/claude-label";
 import styles from "./comment-form.module.css";
 
@@ -18,29 +19,29 @@ interface CommentFormProps {
   answerTemplate?: string;
 }
 
-export function CommentForm({ issue, answerTemplate }: CommentFormProps) {
+export function CommentForm({ issue, answerTemplate }: CommentFormProps): JSX.Element {
   // 틀을 상태에 넣으면 질문이 늦게 왔을 때 틀이 빠지거나 쓰던 글을 덮는다
   const [typed, setTyped] = useState<string | null>(null);
-  const body = typed ?? answerTemplate ?? "";
-  const creation = useCreateComment(issue.number);
-  const formRef = useRef<HTMLDivElement>(null);
+  const body: string = typed ?? answerTemplate ?? "";
+  const creation: UseMutationResult<Comment, Error, string> = useCreateComment(issue.number);
+  const formRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
 
   // 같은 링크를 또 눌러도 location.key 는 바뀐다
   const location = useLocation();
-  const scrollRequestKey = location.state?.toComment === true ? location.key : undefined;
-  useEffect(() => {
+  const scrollRequestKey: string | undefined = location.state?.toComment === true ? location.key : undefined;
+  useEffect((): void => {
     if (scrollRequestKey !== undefined) {
       formRef.current?.scrollIntoView({ block: "center" });
     }
   }, [scrollRequestKey]);
 
-  const needsChecklist = answerTemplate !== undefined && readChecklist(body).length === 0;
-  const isTemplateOnly = body.trim() === answerTemplate?.trim();
+  const needsChecklist: boolean = answerTemplate !== undefined && readChecklist(body).length === 0;
+  const isTemplateOnly: boolean = body.trim() === answerTemplate?.trim();
 
-  function send(options: PromptOptions) {
+  function send(options: PromptOptions): void {
     setTyped("");
     creation.mutate(addPromptOptions(body.trim(), options), {
-      onError: () => setTyped((typedText) => addUnsentText(typedText ?? "", body)),
+      onError: (): void => setTyped((typedText: string | null): string => addUnsentText(typedText ?? "", body)),
     });
   }
 

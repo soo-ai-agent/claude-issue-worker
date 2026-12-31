@@ -21,13 +21,13 @@ export function getDraftPaths(set: DraftSet): string[] {
 
 // 열쇠의 모양을 바꾸면 브라우저에 저장해 둔 수정을 찾지 못한다
 export function getDraftKey(repository: string, branch: string): string {
-  const issueNumber = findIssueNumber(branch);
-  const name = issueNumber === null ? `branch:${branch}` : String(issueNumber);
+  const issueNumber: number | null = findIssueNumber(branch);
+  const name: string = issueNumber === null ? `branch:${branch}` : String(issueNumber);
   return getWritingKey(repository, name);
 }
 
 export function getIssueDraftKey(repository: string, threadId: string | null): string {
-  const name = threadId === null ? "new" : `thread:${threadId}`;
+  const name: string = threadId === null ? "new" : `thread:${threadId}`;
   return getWritingKey(repository, `new-issue:${name}`);
 }
 
@@ -60,7 +60,7 @@ export function parseDraftSet(text: string | null): DraftSet {
     }
     files[path] = { text: draft.text, blobSha: draft.blobSha };
   }
-  const committed = typeof value.committed === "string" ? value.committed : null;
+  const committed: string | null = typeof value.committed === "string" ? value.committed : null;
   return { base: value.base, files, committed };
 }
 
@@ -69,18 +69,18 @@ export interface FileSource {
   editBlock: string | null;
 }
 
-const BOM = [0xef, 0xbb, 0xbf];
+const BOM: number[] = [0xef, 0xbb, 0xbf];
 // 예: "a\rb"
-const OLD_MAC_LINE_END = /\r(?!\n)/;
+const OLD_MAC_LINE_END: RegExp = /\r(?!\n)/;
 // 예: "a\nb"
-const UNIX_LINE_END = /(^|[^\r])\n/;
+const UNIX_LINE_END: RegExp = /(^|[^\r])\n/;
 
 export function hasOldMacLineEnd(text: string): boolean {
   return OLD_MAC_LINE_END.test(text);
 }
 
 export function readFileSource(bytes: Uint8Array): FileSource {
-  const text = new TextDecoder("utf-8").decode(bytes);
+  const text: string = new TextDecoder("utf-8").decode(bytes);
   return { text, editBlock: findEditBlockByBytes(bytes, text) };
 }
 
@@ -91,10 +91,10 @@ function findEditBlockByBytes(bytes: Uint8Array, text: string): string | null {
   if (!isUtf8(bytes)) {
     return "글자를 저장한 방식이 UTF-8 이 아니에요(예: EUC-KR). 여기서 고쳐 올리면 한글 같은 글자가 깨져요.";
   }
-  if (BOM.every((byte, index) => bytes[index] === byte)) {
+  if (BOM.every((byte: number, index: number): boolean => bytes[index] === byte)) {
     return "파일 맨 앞에 눈에 보이지 않는 표시(BOM)가 있어요. 여기서 고쳐 올리면 그 표시가 빠져요.";
   }
-  const hasMixedLineEnds = text.includes("\r\n") && UNIX_LINE_END.test(text);
+  const hasMixedLineEnds: boolean = text.includes("\r\n") && UNIX_LINE_END.test(text);
   if (hasOldMacLineEnd(text) || hasMixedLineEnds) {
     return "줄 끝을 나타내는 방식이 섞여 있어요. 여기서 고쳐 올리면 고치지 않은 줄까지 바뀐 것으로 올라가요.";
   }
@@ -110,8 +110,8 @@ function isUtf8(bytes: Uint8Array): boolean {
   }
 }
 
-const NORMAL_FILE_MODE = "100644";
-const RUNNABLE_FILE_MODE = "100755";
+const NORMAL_FILE_MODE: string = "100644";
+const RUNNABLE_FILE_MODE: string = "100755";
 
 export function findEditBlockByMode(mode: string | undefined): string | null {
   if (mode === NORMAL_FILE_MODE || mode === RUNNABLE_FILE_MODE) {
@@ -134,11 +134,11 @@ export function makeFileText(text: string, original: string): string {
 }
 
 export function updateDraft(set: DraftSet, path: string, text: string, original: string, blobSha: string, base: string): DraftSet {
-  const others = removeDrafts(set, [path]);
+  const others: DraftSet = removeDrafts(set, [path]);
   if (text === makeEditorText(original)) {
     return others;
   }
-  const isFirstDraft = Object.keys(set.files).length === 0;
+  const isFirstDraft: boolean = Object.keys(set.files).length === 0;
   const oldDraft: Draft | undefined = set.files[path];
   const newDraft = { text, blobSha: oldDraft?.blobSha ?? blobSha };
   return {
@@ -149,45 +149,45 @@ export function updateDraft(set: DraftSet, path: string, text: string, original:
 }
 
 function filterDrafts(set: DraftSet, isKept: (path: string, draft: Draft) => boolean): DraftSet {
-  const kept = Object.entries(set.files).filter(([path, draft]) => isKept(path, draft));
+  const kept: [string, Draft][] = Object.entries(set.files).filter(([path, draft]: [string, Draft]): boolean => isKept(path, draft));
   return { ...set, files: Object.fromEntries(kept) };
 }
 
-export function removeDrafts(set: DraftSet, paths: string[]): DraftSet {
-  return filterDrafts(set, (path) => !paths.includes(path));
+export function removeDrafts(set: DraftSet, paths: readonly string[]): DraftSet {
+  return filterDrafts(set, (path: string): boolean => !paths.includes(path));
 }
 
 // 올리는 사이 더 고친 글이 사라지지 않게, 올린 글과 같은 수정만 지운다
 export function removeUploadedDrafts(set: DraftSet, uploaded: Record<string, Draft>): DraftSet {
-  return filterDrafts(set, (path, draft) => uploaded[path]?.text !== draft.text);
+  return filterDrafts(set, (path: string, draft: Draft): boolean => uploaded[path]?.text !== draft.text);
 }
 
-function findBlobSha(entries: TreeEntry[], path: string): string | undefined {
-  return entries.find((entry) => entry.path === path)?.sha;
+function findBlobSha(entries: readonly TreeEntry[], path: string): string | undefined {
+  return entries.find((entry: TreeEntry): boolean => entry.path === path)?.sha;
 }
 
-export function getConflictPaths(set: DraftSet, entries: TreeEntry[]): string[] {
-  const paths = Object.keys(set.files);
-  return paths.filter((path) => findBlobSha(entries, path) !== set.files[path].blobSha);
+export function getConflictPaths(set: DraftSet, entries: readonly TreeEntry[]): string[] {
+  const paths: string[] = Object.keys(set.files);
+  return paths.filter((path: string): boolean => findBlobSha(entries, path) !== set.files[path].blobSha);
 }
 
-export function moveDraftsToBase(set: DraftSet, entries: TreeEntry[], base: string): DraftSet {
+export function moveDraftsToBase(set: DraftSet, entries: readonly TreeEntry[], base: string): DraftSet {
   const files: Record<string, Draft> = {};
   for (const [path, draft] of Object.entries(set.files)) {
-    const blobSha = findBlobSha(entries, path) ?? draft.blobSha;
+    const blobSha: string = findBlobSha(entries, path) ?? draft.blobSha;
     files[path] = { text: draft.text, blobSha };
   }
   return { ...set, base, files };
 }
 
 export function makeCommitMessage(type: string, title: string, description: string): string {
-  const oneLineTitle = title.replace(/\s+/g, " ").trim();
-  const subject = `${type}:${oneLineTitle}`;
-  const body = description.trim();
+  const oneLineTitle: string = title.replace(/\s+/g, " ").trim();
+  const subject: string = `${type}:${oneLineTitle}`;
+  const body: string = description.trim();
   return body === "" ? subject : `${subject}\n\n${body}`;
 }
 
 export function getIndent(text: string): string {
-  const hasTabIndent = /^\t/m.test(text);
+  const hasTabIndent: boolean = /^\t/m.test(text);
   return hasTabIndent ? "\t" : "  ";
 }

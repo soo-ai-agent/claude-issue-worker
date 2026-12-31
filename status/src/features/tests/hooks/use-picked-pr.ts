@@ -1,16 +1,16 @@
 import { useSearchParams } from "react-router-dom";
 
-interface PickedPr {
+export interface PickedPr {
   picked: number | null;
   missing: number | null;
   pick: (pr: number) => void;
 }
 
-export function usePickedPr(prs: number[]): PickedPr {
+export function usePickedPr(prs: readonly number[]): PickedPr {
   const [searchParams, setSearchParams] = useSearchParams();
-  const prInAddress = readPr(searchParams.get("pr"));
+  const prInAddress: number | null = readPr(searchParams.get("pr"));
 
-  function pick(pr: number) {
+  function pick(pr: number): void {
     setSearchParams({ pr: String(pr) }, { replace: true });
   }
 
@@ -25,7 +25,7 @@ export function usePickedPr(prs: number[]): PickedPr {
 }
 
 function readPr(text: string | null): number | null {
-  const pr = Number(text);
-  const isPrNumber = Number.isInteger(pr) && pr > 0;
+  const pr: number = Number(text);
+  const isPrNumber: boolean = Number.isInteger(pr) && pr > 0;
   return isPrNumber ? pr : null;
 }

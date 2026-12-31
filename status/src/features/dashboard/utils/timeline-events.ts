@@ -1,23 +1,23 @@
 import { REPOSITORY, getIssueBranch } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
-import { Actor, type TimelineDay, type TimelineEvent } from "@/features/dashboard/types";
+import { Actor, type TimelineDay, type TimelineEvent, type Stage } from "@/features/dashboard/types";
 import { getFirstLine } from "@/features/dashboard/utils/comment-title";
 import { getCommitSubject } from "@/features/dashboard/utils/commits";
-import { findRunRole, findRunTarget, getIssueTestRuns, getPullRequestNumbers, isRunOfIssue } from "@/features/dashboard/utils/issue-runs";
+import { findRunRole, findRunTarget, getIssueTestRuns, getPullRequestNumbers, isRunOfIssue, type RunTarget } from "@/features/dashboard/utils/issue-runs";
 import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { isTesterCommit } from "@/features/dashboard/utils/work-rounds";
 import { findPullRequest } from "@/lib/github/branch";
-import type { Comment, Commit, IssueEvent, WorkflowRun } from "@/types/github";
+import type { Comment, Commit, IssueEvent, WorkflowRun, PullRequest } from "@/types/github";
 import type { IssueDetail, TimelineSource } from "@/types/shared";
 import { CommentStart, isPersonComment } from "@/utils/comment-kind";
 import { getDayText } from "@/utils/time";
 
 export function makeIssueTimelineEvents(detail: IssueDetail): TimelineEvent[] {
-  const issueNumber = detail.issue.number;
-  const prNumbers = getPullRequestNumbers(detail.pullRequest);
-  const testRuns = getIssueTestRuns(detail.runs, issueNumber, prNumbers);
+  const issueNumber: number = detail.issue.number;
+  const prNumbers: number[] = getPullRequestNumbers(detail.pullRequest);
+  const testRuns: WorkflowRun[] = getIssueTestRuns(detail.runs, issueNumber, prNumbers);
 
-  const events = makeLabelEvents(detail.issueEvents, issueNumber, false);
+  const events: TimelineEvent[] = makeLabelEvents(detail.issueEvents, issueNumber, false);
   for (const prNumber of prNumbers) {
     events.push(...makeLabelEvents(detail.pullRequestEvents, prNumber, true));
   }
@@ -36,12 +36,12 @@ export function makeIssueTimelineEvents(detail: IssueDetail): TimelineEvent[] {
 }
 
 export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEvent[] {
-  const { board } = source;
+  const { board }: TimelineSource = source;
 
   const events: TimelineEvent[] = [];
   for (const record of source.labelEvents) {
     // GitHub 은 PR 인 이슈에만 pull_request 를 싣는다
-    const isPullRequest = "pull_request" in record.issue;
+    const isPullRequest: boolean = "pull_request" in record.issue;
     events.push(...makeLabelEvents([record], record.issue.number, isPullRequest));
   }
   for (const comment of source.comments) {
@@ -53,9 +53,9 @@ export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEv
     }
   }
   for (const { issueNumber, commits } of source.branchCommits) {
-    const pullRequest = findPullRequest(board.pullRequests, getIssueBranch(issueNumber));
-    const prNumbers = getPullRequestNumbers(pullRequest);
-    const testRuns = getIssueTestRuns(board.runs, issueNumber, prNumbers);
+    const pullRequest: PullRequest | null = findPullRequest(board.pullRequests, getIssueBranch(issueNumber));
+    const prNumbers: number[] = getPullRequestNumbers(pullRequest);
+    const testRuns: WorkflowRun[] = getIssueTestRuns(board.runs, issueNumber, prNumbers);
     for (const commit of commits) {
       events.push(makeCommitEvent(commit, issueNumber, testRuns));
     }
@@ -63,10 +63,10 @@ export function makeRepositoryTimelineEvents(source: TimelineSource): TimelineEv
   return events;
 }
 
-export function groupEventsByDay(events: TimelineEvent[]): TimelineDay[] {
-  const newestFirst = events.toSorted((left, right) => right.time.localeCompare(left.time));
-  const eventsByDay = Map.groupBy(newestFirst, (event) => getDayText(event.time));
-  return [...eventsByDay].map(([day, dayEvents]) => ({ day, events: dayEvents }));
+export function groupEventsByDay(events: readonly TimelineEvent[]): TimelineDay[] {
+  const newestFirst: TimelineEvent[] = events.toSorted((left: TimelineEvent, right: TimelineEvent): number => right.time.localeCompare(left.time));
+  const eventsByDay: Map<string, TimelineEvent[]> = Map.groupBy(newestFirst, (event: TimelineEvent): string => getDayText(event.time));
+  return [...eventsByDay].map(([day, dayEvents]: [string, TimelineEvent[]]) => ({ day, events: dayEvents }));
 }
 
 export function getEventKey(event: TimelineEvent): string {
@@ -90,13 +90,13 @@ const MEANING_BY_LABEL: Record<string, LabelMeaning> = {
   [EngineLabel.HALTED]: { actor: Actor.ENGINE, text: "멈춤" },
 };
 
-function makeLabelEvents(records: IssueEvent[], number: number, isPullRequest: boolean): TimelineEvent[] {
+function makeLabelEvents(records: readonly IssueEvent[], number: number, isPullRequest: boolean): TimelineEvent[] {
   const events: TimelineEvent[] = [];
   for (const record of records) {
     if (record.event !== "labeled" || !("label" in record)) {
       continue;
     }
-    const meaning = MEANING_BY_LABEL[record.label.name];
+    const meaning: LabelMeaning = MEANING_BY_LABEL[record.label.name];
     if (meaning === undefined) {
       continue;
     }
@@ -112,7 +112,7 @@ function makeLabelEvents(records: IssueEvent[], number: number, isPullRequest: b
   return events;
 }
 
-const COMMENT_TEXT_MAX_LENGTH = 80;
+const COMMENT_TEXT_MAX_LENGTH: number = 80;
 
 // 위에서부터 처음 맞는 줄을 쓰므로 「🤖 착수」가 「🤖」보다 앞에 있어야 한다
 const ACTOR_BY_COMMENT_START: [string, Actor][] = [
@@ -128,12 +128,12 @@ const ACTOR_BY_COMMENT_START: [string, Actor][] = [
 ];
 
 // 맞는 예: https://github.com/o/r/pull/7#issuecomment-1
-const PULL_URL = /\/pull\/\d+/;
-const LEADING_HASHES = /^#+\s*/;
+const PULL_URL: RegExp = /\/pull\/\d+/;
+const LEADING_HASHES: RegExp = /^#+\s*/;
 
 function makeCommentEvent(comment: Comment): TimelineEvent {
-  const number = comment.issue_url.slice(comment.issue_url.lastIndexOf("/") + 1);
-  const title = getFirstLine(comment.body).replace(LEADING_HASHES, "");
+  const number: string = comment.issue_url.slice(comment.issue_url.lastIndexOf("/") + 1);
+  const title: string = getFirstLine(comment.body).replace(LEADING_HASHES, "");
   return {
     time: comment.created_at,
     numberText: `#${number}`,
@@ -153,7 +153,7 @@ function getCommentActor(comment: Comment): Actor {
   return isPersonComment(comment) ? Actor.PERSON : Actor.ENGINE;
 }
 
-function makeCommitEvent(commit: Commit, issueNumber: number, testRuns: WorkflowRun[]): TimelineEvent {
+function makeCommitEvent(commit: Commit, issueNumber: number, testRuns: readonly WorkflowRun[]): TimelineEvent {
   return {
     time: commit.commit.committer.date,
     numberText: `#${issueNumber}`,
@@ -165,15 +165,15 @@ function makeCommitEvent(commit: Commit, issueNumber: number, testRuns: Workflow
 }
 
 function makeFailedRunEvent(run: WorkflowRun): TimelineEvent {
-  const role = findRunRole(run);
-  const target = findRunTarget(run);
-  let numberText = "";
-  let isPullRequest = false;
-  let text = `실행 실패: ${run.display_title}`;
+  const role: Stage | null = findRunRole(run);
+  const target: RunTarget | null = findRunTarget(run);
+  let numberText: string = "";
+  let isPullRequest: boolean = false;
+  let text: string = `실행 실패: ${run.display_title}`;
   if (role !== null && target !== null) {
     numberText = `#${target.number}`;
     isPullRequest = target.isPullRequest;
-    const prText = isPullRequest ? ` (PR ${numberText})` : "";
+    const prText: string = isPullRequest ? ` (PR ${numberText})` : "";
     text = `실행 실패: ${ROLE_TEXT[role]}${prText}`;
   }
   return {

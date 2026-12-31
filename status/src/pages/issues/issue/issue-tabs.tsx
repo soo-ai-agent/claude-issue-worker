@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { SubMenu } from "@/components/layouts/sub-menu";
 import { getIssuePath } from "@/config/paths";
 
@@ -32,18 +33,18 @@ const TAB_GROUPS = [
   { label: "타임라인", tabs: [{ name: "timeline", label: "타임라인" }] },
 ];
 
-export function IssueTabs({ issueNumber, tab }: { issueNumber: number; tab: string | undefined }) {
-  const shownTab = tab === "edit" ? "body" : tab;
-  const openGroup = TAB_GROUPS.find((group) => group.tabs.some((item) => item.name === shownTab));
+export function IssueTabs({ issueNumber, tab }: { issueNumber: number; tab: string | undefined }): JSX.Element {
+  const shownTab: string | undefined = tab === "edit" ? "body" : tab;
+  const openGroup = TAB_GROUPS.find((group): boolean => group.tabs.some((item): boolean => item.name === shownTab));
   const groupItems = TAB_GROUPS.map((group) => ({
     to: getIssuePath(issueNumber, group.tabs[0].name),
     label: group.label,
-    isActive: () => group === openGroup,
+    isActive: (): boolean => group === openGroup,
   }));
   const tabItems = (openGroup?.tabs ?? []).map((item) => ({
     to: getIssuePath(issueNumber, item.name),
     label: item.label,
-    isActive: () => item.name === shownTab,
+    isActive: (): boolean => item.name === shownTab,
   }));
   return (
     <>

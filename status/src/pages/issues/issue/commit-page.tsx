@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type RefObject, useEffect, useRef, useState, type JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -15,7 +15,7 @@ import type { ChangedFile, IssueDetail } from "@/types/shared";
 import type { LineRange } from "@/utils/line-range";
 
 // GitHub 은 커밋 하나의 파일을 300개까지만 돌려준다
-const GITHUB_FILES_MAX = 300;
+const GITHUB_FILES_MAX: number = 300;
 
 interface PickedLines {
   sha: string;
@@ -23,16 +23,16 @@ interface PickedLines {
   range: LineRange;
 }
 
-export function CommitPage({ detail, commit }: { detail: IssueDetail; commit: Commit }) {
-  const { sha } = commit;
-  const filesQuery = useQuery(commitFilesOptions(sha));
-  const files = filesQuery.data;
+export function CommitPage({ detail, commit }: { detail: IssueDetail; commit: Commit }): JSX.Element {
+  const { sha }: Commit = commit;
+  const filesQuery: UseQueryResult<ChangedFile[], Error> = useQuery(commitFilesOptions(sha));
+  const files: ChangedFile[] | undefined = filesQuery.data;
   const [pickedLines, setPickedLines] = useState<PickedLines>();
-  const articleRef = useRef<HTMLElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const shownShaRef = useRef(sha);
+  const articleRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
+  const titleRef: RefObject<HTMLHeadingElement | null> = useRef<HTMLHeadingElement>(null);
+  const shownShaRef: RefObject<string> = useRef(sha);
 
-  useEffect(() => {
+  useEffect((): void => {
     if (shownShaRef.current === sha) {
       return;
     }
@@ -41,17 +41,19 @@ export function CommitPage({ detail, commit }: { detail: IssueDetail; commit: Co
     titleRef.current?.focus({ preventScroll: true });
   }, [sha]);
 
-  function pickLines(filename: string, range: LineRange | null) {
+  function pickLines(filename: string, range: LineRange | null): void {
     setPickedLines(range === null ? undefined : { sha, filename, range });
   }
 
   function getPickedLines(filename: string): LineRange | null {
-    const isPicked = pickedLines?.sha === sha && pickedLines.filename === filename;
-    return isPicked ? pickedLines.range : null;
+    if (pickedLines?.sha !== sha || pickedLines.filename !== filename) {
+      return null;
+    }
+    return pickedLines.range;
   }
 
-  const issueNumber = detail.issue.number;
-  const body = getBodyWithoutTask(commit.commit.message);
+  const issueNumber: number = detail.issue.number;
+  const body: string = getBodyWithoutTask(commit.commit.message);
   const neighbors = getCommitsAround(detail.commits, sha);
   return (
     <article ref={articleRef} className={styles.commit} aria-labelledby="commit-page-title">
@@ -61,9 +63,18 @@ export function CommitPage({ detail, commit }: { detail: IssueDetail; commit: Co
       {filesQuery.isError ? <QueryErrorNotice error={filesQuery.error} /> : <></>}
       {files?.length === 0 ? <p className={styles.noPatch}>바뀐 파일이 없어요.</p> : <></>}
       {files !== undefined && files.length > 0 ? <RequestGuide isIssueOpen={detail.issue.state === "open"} /> : <></>}
-      {files?.map((file) => (
-        <CommitFileCard key={file.filename} detail={detail} commit={commit} file={file} range={getPickedLines(file.filename)} onRangeChange={(range) => pickLines(file.filename, range)} />
-      ))}
+      {files?.map(
+        (file: ChangedFile): JSX.Element => (
+          <CommitFileCard
+            key={file.filename}
+            detail={detail}
+            commit={commit}
+            file={file}
+            range={getPickedLines(file.filename)}
+            onRangeChange={(range: LineRange | null): void => pickLines(file.filename, range)}
+          />
+        ),
+      )}
       <nav className={styles.neighbors} aria-label="이전 커밋과 다음 커밋">
         <NeighborLink issueNumber={issueNumber} commit={neighbors.previous} label="← 이전 커밋" />
         <NeighborLink issueNumber={issueNumber} commit={neighbors.next} label="다음 커밋 →" />
@@ -79,10 +90,10 @@ interface CommitHeaderProps {
   titleRef: RefObject<HTMLHeadingElement | null>;
 }
 
-function CommitHeader({ commit, order, files, titleRef }: CommitHeaderProps) {
-  const subject = getCommitSubject(commit);
-  const taskNumberText = findTaskNumberText(commit.commit.message);
-  const shortSha = commit.sha.slice(0, 7);
+function CommitHeader({ commit, order, files, titleRef }: CommitHeaderProps): JSX.Element {
+  const subject: string = getCommitSubject(commit);
+  const taskNumberText: string | null = findTaskNumberText(commit.commit.message);
+  const shortSha: string = commit.sha.slice(0, 7);
   return (
     <header className={styles.head}>
       <p className={styles.kicker}>
@@ -110,7 +121,7 @@ function CommitHeader({ commit, order, files, titleRef }: CommitHeaderProps) {
             <span>
               파일 <span className="data">{files.length}</span>개
             </span>
-            <CommitCounts additions={sumNumbers(files.map((file) => file.additions))} deletions={sumNumbers(files.map((file) => file.deletions))} />
+            <CommitCounts additions={sumNumbers(files.map((file: ChangedFile): number => file.additions))} deletions={sumNumbers(files.map((file: ChangedFile): number => file.deletions))} />
           </>
         ) : (
           <></>
@@ -135,11 +146,11 @@ function CommitHeader({ commit, order, files, titleRef }: CommitHeaderProps) {
   );
 }
 
-function sumNumbers(numbers: number[]): number {
-  return numbers.reduce((total, number) => total + number, 0);
+function sumNumbers(numbers: readonly number[]): number {
+  return numbers.reduce((total: number, number: number): number => total + number, 0);
 }
 
-function RequestGuide({ isIssueOpen }: { isIssueOpen: boolean }) {
+function RequestGuide({ isIssueOpen }: { isIssueOpen: boolean }): JSX.Element {
   if (!isIssueOpen) {
     return (
       <p className={styles.howTo}>
@@ -161,7 +172,7 @@ interface NeighborLinkProps {
   label: string;
 }
 
-function NeighborLink({ issueNumber, commit, label }: NeighborLinkProps) {
+function NeighborLink({ issueNumber, commit, label }: NeighborLinkProps): JSX.Element {
   if (commit === undefined) {
     return <span />;
   }

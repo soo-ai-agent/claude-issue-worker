@@ -19,20 +19,21 @@ export interface RepoFacts {
   matchedFiles: string[];
 }
 
-export const NEW_TEST_FOLDER = "tests";
+export const NEW_TEST_FOLDER: string = "tests";
 
-const PLAYWRIGHT_RUN = "npx playwright install --with-deps chromium && npx playwright test";
-const PLAYWRIGHT_CAPTURES = "test-results";
-const NO_IGNORE_FILE_CAUTION = "이 저장소에 .gitignore 파일이 없어요. 설치한 파일(node_modules 폴더)이 코드에 섞여 올라가면 테스터가 멈춰요. node_modules 를 적은 .gitignore 파일이 먼저 있어야 해요.";
+const PLAYWRIGHT_RUN: string = "npx playwright install --with-deps chromium && npx playwright test";
+const PLAYWRIGHT_CAPTURES: string = "test-results";
+const NO_IGNORE_FILE_CAUTION: string =
+  "이 저장소에 .gitignore 파일이 없어요. 설치한 파일(node_modules 폴더)이 코드에 섞여 올라가면 테스터가 멈춰요. node_modules 를 적은 .gitignore 파일이 먼저 있어야 해요.";
 
-function getNpmInstall(paths: string[]): string {
-  const hasLockFile = paths.includes("package-lock.json") || paths.includes("npm-shrinkwrap.json");
+function getNpmInstall(paths: readonly string[]): string {
+  const hasLockFile: boolean = paths.includes("package-lock.json") || paths.includes("npm-shrinkwrap.json");
   // npm install 이 package-lock.json 을 새로 만들면 테스터가 멈춘다
   return hasLockFile ? "npm ci" : "npm install --no-package-lock";
 }
 
 export function makeNodeOption(repo: RepoFacts): SetupOption {
-  const needsIgnoreFile = repo.hasDependencies && !repo.paths.includes(".gitignore");
+  const needsIgnoreFile: boolean = repo.hasDependencies && !repo.paths.includes(".gitignore");
   return {
     id: "node",
     label: "JavaScript/TypeScript — package.json 파일이 있는 프로젝트",
@@ -60,7 +61,7 @@ export function makeScreenOption(repo: RepoFacts): SetupOption {
 }
 
 export function makeNodeAndScreenOption(repo: RepoFacts): SetupOption {
-  const screen = makeScreenOption(repo);
+  const screen: SetupOption = makeScreenOption(repo);
   return {
     ...screen,
     id: "node-and-screen",
@@ -88,11 +89,11 @@ export function makePytestOption(repo: RepoFacts): SetupOption {
 
 // unittest 가 테스트를 다 찾지 못하면 0개를 돌리고 통과로 나온다
 export function findUnittestOption(repo: RepoFacts): SetupOption | null {
-  const folder = findUnittestFolder(repo.paths);
+  const folder: string | null = findUnittestFolder(repo.paths);
   if (folder === null) {
     return null;
   }
-  const folderFlags = getUnittestFolderFlags(folder, repo.paths);
+  const folderFlags: string = getUnittestFolderFlags(folder, repo.paths);
   return addPipInstall(repo.paths, {
     id: "python-unittest",
     label: "Python — 파이썬에 들어 있는 기본 도구(unittest)",
@@ -105,18 +106,18 @@ export function findUnittestOption(repo: RepoFacts): SetupOption | null {
 }
 
 // unittest 는 __init__.py 가 없는 하위 폴더로 내려가지 않는다
-function findUnittestFolder(paths: string[]): string | null {
-  const tests = paths.filter(isPythonTest);
+function findUnittestFolder(paths: readonly string[]): string | null {
+  const tests: string[] = paths.filter(isPythonTest);
   if (tests.length === 0) {
     return NEW_TEST_FOLDER;
   }
-  const folder = getFolderPath(tests[0]);
-  const isEveryTestFound = tests.every((path) => getFolderPath(path) === folder && getFileName(path).startsWith("test_"));
-  const isKnownFolder = ["", "tests", "test"].includes(folder);
+  const folder: string = getFolderPath(tests[0]);
+  const isEveryTestFound: boolean = tests.every((path: string): boolean => getFolderPath(path) === folder && getFileName(path).startsWith("test_"));
+  const isKnownFolder: boolean = ["", "tests", "test"].includes(folder);
   return isKnownFolder && isEveryTestFound ? folder : null;
 }
 
-function getUnittestFolderFlags(folder: string, paths: string[]): string {
+function getUnittestFolderFlags(folder: string, paths: readonly string[]): string {
   if (folder === "") {
     return "";
   }
@@ -127,7 +128,7 @@ function getUnittestFolderFlags(folder: string, paths: string[]): string {
   return ` -s ${folder}`;
 }
 
-function addPipInstall(paths: string[], option: SetupOption): SetupOption {
+function addPipInstall(paths: readonly string[], option: SetupOption): SetupOption {
   if (!paths.includes("requirements.txt")) {
     return option;
   }

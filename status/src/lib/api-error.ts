@@ -1,4 +1,4 @@
-export const NO_RESPONSE_STATUS = 0;
+export const NO_RESPONSE_STATUS: number = 0;
 
 export class ApiError extends Error {
   status: number;
@@ -15,7 +15,7 @@ export class ApiError extends Error {
 
 export class InputError extends Error {}
 
-export async function getOrNull<T>(request: Promise<T>, nullStatuses: number[]): Promise<T | null> {
+export async function getOrNull<T>(request: Promise<T>, nullStatuses: readonly number[]): Promise<T | null> {
   try {
     return await request;
   } catch (error) {

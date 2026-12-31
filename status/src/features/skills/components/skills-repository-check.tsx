@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import type { SharedSkillEntry, SkillsRepository } from "@/features/skills/types";
+import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useState, type ChangeEvent, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import { VersionPicker } from "@/features/skills/components/version-picker";
 import styles from "./skills-card.module.css";
 import skillStyles from "./shared-skills.module.css";
 
-const PRIVATE_NOTICE =
+const PRIVATE_NOTICE: string =
   "비공개 저장소예요. 작업 저장소의 Actions Secret 에 이 저장소를 읽을 수 있는 토큰을 " + "CLAUDE_SKILLS_TOKEN 으로 넣어야 엔진이 스킬을 받아요. 없으면 다음 실행부터 일꾼, 테스터, 리뷰어가 멈춰요.";
 
 interface SkillsRepositoryCheckProps {
@@ -23,21 +24,21 @@ interface SkillsRepositoryCheckProps {
   onCreated: () => void;
 }
 
-export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, groups, onGroupsChange, onCreated }: SkillsRepositoryCheckProps) {
-  const queryClient = useQueryClient();
-  const repositoryQuery = useQuery(skillsRepositoryOptions(repo));
-  const [isConfirming, setIsConfirming] = useState(false);
+export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, groups, onGroupsChange, onCreated }: SkillsRepositoryCheckProps): JSX.Element {
+  const queryClient: QueryClient = useQueryClient();
+  const repositoryQuery: UseQueryResult<SkillsRepository | null, Error> = useQuery(skillsRepositoryOptions(repo));
+  const [isConfirming, setIsConfirming] = useState<boolean>(false);
   // 만들고 나면 사라지는 「새로 만들기」 버튼 안에 두면 onCreated 가 불리지 않는다
-  const creating = useMutation({
+  const creating: UseMutationResult<void, Error, string> = useMutation({
     mutationFn: createSkillsRepository,
-    onSettled: (_data, _error, createdRepo) => queryClient.invalidateQueries({ queryKey: ["shared-skills", createdRepo] }),
+    onSettled: (_data: void | undefined, _error: Error | null, createdRepo: string): Promise<void> => queryClient.invalidateQueries({ queryKey: ["shared-skills", createdRepo] }),
   });
 
-  function closeConfirm() {
+  function closeConfirm(): void {
     setIsConfirming(false);
   }
 
-  function createRepository() {
+  function createRepository(): void {
     creating.mutate(repo, { onSuccess: onCreated, onSettled: closeConfirm });
   }
 
@@ -51,7 +52,7 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
     return (
       <>
         <div className={styles.row}>
-          <Button disabled={creating.isPending} onClick={() => setIsConfirming(true)}>
+          <Button disabled={creating.isPending} onClick={(): void => setIsConfirming(true)}>
             이 이름으로 새 스킬 저장소 만들기
           </Button>
         </div>
@@ -71,10 +72,10 @@ export function SkillsRepositoryCheck({ repo, gitRef, savedRef, onRefChange, gro
     );
   }
 
-  const { repository, headSha } = repositoryQuery.data;
-  const defaultBranch = repository.default_branch;
-  const canWrite = repository.permissions?.push === true;
-  const hasCommits = headSha !== "";
+  const { repository, headSha }: SkillsRepository = repositoryQuery.data;
+  const defaultBranch: string = repository.default_branch;
+  const canWrite: boolean = repository.permissions?.push === true;
+  const hasCommits: boolean = headSha !== "";
   return (
     <>
       {!canWrite ? <p>읽기 전용 토큰이라 스킬을 고칠 수는 없어요.</p> : <></>}
@@ -98,39 +99,41 @@ interface GroupPickerProps {
   onChange: (groups: string[]) => void;
 }
 
-function GroupPicker({ repo, gitRef, selected, onChange }: GroupPickerProps) {
-  const entriesQuery = useQuery(skillEntriesOptions(repo, gitRef));
+function GroupPicker({ repo, gitRef, selected, onChange }: GroupPickerProps): JSX.Element {
+  const entriesQuery: UseQueryResult<SharedSkillEntry[], Error> = useQuery(skillEntriesOptions(repo, gitRef));
   if (entriesQuery.isPending) {
     return <></>;
   }
   if (entriesQuery.isLoadingError) {
     return <QueryErrorNotice error={entriesQuery.error} />;
   }
-  const foundGroups = entriesQuery.data.map((entry) => entry.group);
+  const foundGroups: string[] = entriesQuery.data.map((entry: SharedSkillEntry): string => entry.group);
   // 엔진은 이 버전에 없는 그룹이 적혀 있으면 멈추므로, 없는 그룹도 보여 줘 뺄 수 있게 한다
-  const groups = [...new Set([...foundGroups, ...selected])];
+  const groups: string[] = [...new Set([...foundGroups, ...selected])];
   if (groups.length === 0) {
     return <></>;
   }
 
-  function changeGroup(group: string, isOn: boolean) {
+  function changeGroup(group: string, isOn: boolean): void {
     if (isOn) {
       onChange([...selected, group]);
     } else {
-      onChange(selected.filter((name) => name !== group));
+      onChange(selected.filter((name: string): boolean => name !== group));
     }
   }
 
   return (
     <fieldset className={skillStyles.groups}>
       <legend className={styles.description}>쓸 그룹 · 고르지 않으면 모두 써요</legend>
-      {groups.map((group) => (
-        <label key={group}>
-          <input type="checkbox" checked={selected.includes(group)} onChange={(event) => changeGroup(group, event.target.checked)} />
-          <span className="data">{group}</span>
-          {!foundGroups.includes(group) ? <span className={styles.warn}> (이 버전에 없어요. 고른 채 저장하면 엔진이 실행을 멈춰요)</span> : <></>}
-        </label>
-      ))}
+      {groups.map(
+        (group: string): JSX.Element => (
+          <label key={group}>
+            <input type="checkbox" checked={selected.includes(group)} onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => changeGroup(group, event.target.checked)} />
+            <span className="data">{group}</span>
+            {!foundGroups.includes(group) ? <span className={styles.warn}> (이 버전에 없어요. 고른 채 저장하면 엔진이 실행을 멈춰요)</span> : <></>}
+          </label>
+        ),
+      )}
     </fieldset>
   );
 }

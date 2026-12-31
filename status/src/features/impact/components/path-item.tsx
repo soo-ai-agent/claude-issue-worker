@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 interface PathItemProps {
@@ -6,7 +7,7 @@ interface PathItemProps {
   getHref: (path: string) => string;
 }
 
-export function PathItem({ path, knownPaths, getHref }: PathItemProps) {
+export function PathItem({ path, knownPaths, getHref }: PathItemProps): JSX.Element {
   if (!knownPaths.has(path)) {
     return <code>{path}</code>;
   }

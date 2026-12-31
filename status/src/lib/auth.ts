@@ -4,8 +4,8 @@ import { TOKEN_PATH } from "@/config/paths";
 import { getRepository } from "@/lib/github/repository";
 import { loadToken, removeToken, saveToken } from "@/lib/token";
 
-export async function saveTokenIfValid(token: string) {
-  const previousToken = loadToken();
+export async function saveTokenIfValid(token: string): Promise<void> {
+  const previousToken: string = loadToken();
   saveToken(token);
   try {
     await getRepository();

@@ -1,5 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import type { Board } from "@/types/shared";
+import type { IssueOfPull } from "@/features/logs/types";
+import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useState, type JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -22,26 +24,26 @@ import { boardOptions } from "@/lib/github/board";
 import { logRunsOptions } from "@/lib/github/logs";
 import { cancelRun, rerunRun } from "@/lib/github/run";
 import { testRunsOptions } from "@/lib/github/tests";
-import { getRunStatus } from "@/utils/run-status";
+import { getRunStatus, type RunStatus } from "@/utils/run-status";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
-export function TestRunsRoute() {
+export function TestRunsRoute(): JSX.Element {
   const tests = useTestRows();
-  const boardQuery = useQuery(boardOptions());
-  const queryClient = useQueryClient();
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const queryClient: QueryClient = useQueryClient();
   const [rerunId, setRerunId] = useState<number>();
   const [cancelId, setCancelId] = useState<number>();
 
-  const rerun = useMutation({
-    mutationFn: (row: TestRow) => rerunRun(row.run.id),
+  const rerun: UseMutationResult<void, Error, TestRow> = useMutation({
+    mutationFn: (row: TestRow): Promise<void> => rerunRun(row.run.id),
     onSettled: reloadRuns,
   });
-  const cancel = useMutation({
-    mutationFn: (row: TestRow) => cancelRun(row.run.id),
+  const cancel: UseMutationResult<void, Error, TestRow> = useMutation({
+    mutationFn: (row: TestRow): Promise<void> => cancelRun(row.run.id),
     onSettled: reloadRuns,
   });
 
-  async function reloadRuns() {
+  async function reloadRuns(): Promise<void> {
     await Promise.all([queryClient.invalidateQueries({ queryKey: boardOptions().queryKey }), queryClient.invalidateQueries({ queryKey: logRunsOptions().queryKey })]);
     void queryClient.invalidateQueries({ queryKey: testRunsOptions().queryKey });
   }
@@ -55,9 +57,9 @@ export function TestRunsRoute() {
   if (tests.status === "absent") {
     return <NoTester />;
   }
-  const rerunRow = tests.rows.find((row) => row.run.id === rerunId);
-  const cancelRow = tests.rows.find((row) => row.run.id === cancelId);
-  const findIssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
+  const rerunRow: TestRow | undefined = tests.rows.find((row: TestRow): boolean => row.run.id === rerunId);
+  const cancelRow: TestRow | undefined = tests.rows.find((row: TestRow): boolean => row.run.id === cancelId);
+  const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
 
   return (
     <div className={styles.page}>
@@ -89,16 +91,18 @@ export function TestRunsRoute() {
             </tr>
           </thead>
           <tbody>
-            {tests.rows.map((row) => (
-              <RunRow
-                key={row.run.id}
-                row={row}
-                issue={row.pr === null ? null : findIssueOfPull(row.pr)}
-                isChanging={rerun.isPending || cancel.isPending}
-                onRerun={setRerunId}
-                onCancel={setCancelId}
-              />
-            ))}
+            {tests.rows.map(
+              (row: TestRow): JSX.Element => (
+                <RunRow
+                  key={row.run.id}
+                  row={row}
+                  issue={row.pr === null ? null : findIssueOfPull(row.pr)}
+                  isChanging={rerun.isPending || cancel.isPending}
+                  onRerun={setRerunId}
+                  onCancel={setCancelId}
+                />
+              ),
+            )}
           </tbody>
         </table>
         {tests.rows.length === 0 ? (
@@ -117,8 +121,8 @@ export function TestRunsRoute() {
           title={`${getRunName(rerunRow)} 테스트를 다시 돌릴까요?`}
           confirmLabel="다시 돌리기"
           isPending={rerun.isPending}
-          onConfirm={() => rerun.mutate(rerunRow, { onSettled: () => setRerunId(undefined) })}
-          onClose={() => setRerunId(undefined)}
+          onConfirm={(): void => rerun.mutate(rerunRow, { onSettled: (): void => setRerunId(undefined) })}
+          onClose={(): void => setRerunId(undefined)}
         >
           <p>같은 PR 을 처음부터 다시 테스트해요. 통과하면 리뷰어를, 실패하면 일꾼을 띄워요. Claude 사용량이 들어요.</p>
         </ConfirmDialog>
@@ -130,8 +134,8 @@ export function TestRunsRoute() {
           title={`${getRunName(cancelRow)} 실행을 취소할까요?`}
           confirmLabel="실행 취소"
           isPending={cancel.isPending}
-          onConfirm={() => cancel.mutate(cancelRow, { onSettled: () => setCancelId(undefined) })}
-          onClose={() => setCancelId(undefined)}
+          onConfirm={(): void => cancel.mutate(cancelRow, { onSettled: (): void => setCancelId(undefined) })}
+          onClose={(): void => setCancelId(undefined)}
         >
           <p>테스터가 하던 일이 멈추고, PR 에 실패 알림이 남고, 사람이 다시 맡기기 전까지 그 PR 의 자동화가 멈춰요.</p>
         </ConfirmDialog>
@@ -150,9 +154,9 @@ interface RunRowProps {
   onCancel: (runId: number) => void;
 }
 
-function RunRow({ row, issue, isChanging, onRerun, onCancel }: RunRowProps) {
-  const { run, pr } = row;
-  const status = getRunStatus(run);
+function RunRow({ row, issue, isChanging, onRerun, onCancel }: RunRowProps): JSX.Element {
+  const { run, pr }: TestRow = row;
+  const status: RunStatus = getRunStatus(run);
   return (
     <tr>
       <td>
@@ -181,11 +185,11 @@ function RunRow({ row, issue, isChanging, onRerun, onCancel }: RunRowProps) {
             GitHub 에서 보기<span className="sr-only"> (새 탭)</span>
           </a>
           {status.isFinished ? (
-            <Button disabled={isChanging} onClick={() => onRerun(run.id)}>
+            <Button disabled={isChanging} onClick={(): void => onRerun(run.id)}>
               다시 돌리기
             </Button>
           ) : (
-            <Button data-variant="danger" disabled={isChanging} onClick={() => onCancel(run.id)}>
+            <Button data-variant="danger" disabled={isChanging} onClick={(): void => onCancel(run.id)}>
               취소
             </Button>
           )}
@@ -195,9 +199,9 @@ function RunRow({ row, issue, isChanging, onRerun, onCancel }: RunRowProps) {
   );
 }
 
-function Verdict({ row }: { row: TestRow }) {
-  const { pr, verdict } = row;
-  const hasReport = pr !== null && verdict !== TestVerdict.NONE;
+function Verdict({ row }: { row: TestRow }): JSX.Element {
+  const { pr, verdict }: TestRow = row;
+  const hasReport: boolean = pr !== null && verdict !== TestVerdict.NONE;
   return (
     <>
       <div className={styles.verdict}>

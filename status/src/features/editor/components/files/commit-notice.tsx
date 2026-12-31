@@ -1,3 +1,4 @@
+import type { JSX, RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { REPOSITORY } from "@/config/dashboard";
 import { findReviewedSha, findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
@@ -16,17 +17,17 @@ interface CommitNoticeProps {
   onDismiss: () => void;
 }
 
-export function CommitNotice({ branch, detail, committed, codeRef, isFocusedOnShow, onDismiss }: CommitNoticeProps) {
+export function CommitNotice({ branch, detail, committed, codeRef, isFocusedOnShow, onDismiss }: CommitNoticeProps): JSX.Element | null {
   if (detail === null) {
     return committed === codeRef ? <DirectNotice branch={branch} sha={committed} isFocusedOnShow={isFocusedOnShow} onDismiss={onDismiss} /> : null;
   }
 
-  const reviewedSha = findReviewedSha(detail.pullRequestComments);
+  const reviewedSha: string | null = findReviewedSha(detail.pullRequestComments);
   if (isUnchecked(committed, codeRef, reviewedSha)) {
     return <UncheckedNotice detail={detail} sha={committed} isMine isFocusedOnShow={isFocusedOnShow} onDismiss={onDismiss} />;
   }
 
-  const unreviewedSha = findUnreviewedSha(detail.pullRequest, detail.pullRequestComments);
+  const unreviewedSha: string | null = findUnreviewedSha(detail.pullRequest, detail.pullRequestComments);
   if (unreviewedSha === codeRef) {
     return <UncheckedNotice detail={detail} sha={unreviewedSha} isMine={false} />;
   }
@@ -40,8 +41,8 @@ interface DirectNoticeProps {
   onDismiss: () => void;
 }
 
-function DirectNotice({ branch, sha, isFocusedOnShow, onDismiss }: DirectNoticeProps) {
-  const sectionRef = useFocusOnShow(isFocusedOnShow);
+function DirectNotice({ branch, sha, isFocusedOnShow, onDismiss }: DirectNoticeProps): JSX.Element {
+  const sectionRef: RefObject<HTMLElement | null> = useFocusOnShow(isFocusedOnShow);
   return (
     <section ref={sectionRef} className={styles.direct} tabIndex={-1} aria-label="기본 코드에 올린 커밋 안내">
       <p role="status">

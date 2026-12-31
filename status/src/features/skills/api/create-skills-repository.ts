@@ -1,9 +1,9 @@
 import { api, GITHUB_API } from "@/lib/api-client";
-import { getTextFile, saveTextFile } from "@/lib/github/contents";
+import { getTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
 import { makeRepositoryUrl } from "@/features/skills/api/shared-skills";
 import { makePurposeTemplate, makeSkillTemplate } from "@/features/skills/utils/shared-skills";
 
-const README = `# 공유 스킬
+const README: string = `# 공유 스킬
 
 여러 작업 저장소가 함께 쓰는 Claude 스킬 저장소예요.
 
@@ -18,17 +18,17 @@ skills/
 - 대시보드에서 고치면 기본 브랜치에 바로 올리지 않고 skills/ 로 시작하는 브랜치와 PR 로 올려요.
 `;
 
-export async function createSkillsRepository(repo: string) {
-  const url = makeRepositoryUrl(repo);
+export async function createSkillsRepository(repo: string): Promise<void> {
+  const url: string = makeRepositoryUrl(repo);
   await createPrivateRepository(repo);
   await addFirstFiles(url);
 }
 
-async function createPrivateRepository(repo: string) {
+async function createPrivateRepository(repo: string): Promise<void> {
   const [owner, name] = repo.split("/");
   const user = await api.get<{ login: string }>(`${GITHUB_API}/user`);
-  const isMine = user.login.toLowerCase() === owner.toLowerCase();
-  const createUrl = isMine ? `${GITHUB_API}/user/repos` : `${GITHUB_API}/orgs/${encodeURIComponent(owner)}/repos`;
+  const isMine: boolean = user.login.toLowerCase() === owner.toLowerCase();
+  const createUrl: string = isMine ? `${GITHUB_API}/user/repos` : `${GITHUB_API}/orgs/${encodeURIComponent(owner)}/repos`;
   await api.post(createUrl, {
     name,
     private: true,
@@ -37,17 +37,17 @@ async function createPrivateRepository(repo: string) {
   });
 }
 
-async function addFirstFiles(url: string) {
+async function addFirstFiles(url: string): Promise<void> {
   // auto_init 이 README 를 이미 만들어 두므로 그 sha 를 보내야 덮어쓸 수 있다
-  const readme = await getTextFile("README.md", null, url);
-  const readmeSha = readme === null ? null : readme.sha;
-  const exampleText = makeSkillTemplate("example", "예시 스킬. 이 폴더를 본떠 새 스킬을 만들어요.");
+  const readme: TextFile | null = await getTextFile("README.md", null, url);
+  const readmeSha: string | null = readme === null ? null : readme.sha;
+  const exampleText: string = makeSkillTemplate("example", "예시 스킬. 이 폴더를 본떠 새 스킬을 만들어요.");
   await addFile(url, "README.md", README, readmeSha);
   await addFile(url, "skills/common/example/SKILL.md", exampleText, null);
   await addFile(url, "skills/common/example/PURPOSE.md", makePurposeTemplate("example"), null);
 }
 
-function addFile(url: string, path: string, text: string, sha: string | null) {
+function addFile(url: string, path: string, text: string, sha: string | null): Promise<void> {
   return saveTextFile({
     path,
     text,

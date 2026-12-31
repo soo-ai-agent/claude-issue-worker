@@ -1,6 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import type { TextFile } from "@/lib/github/contents";
+import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useState, type JSX } from "react";
+import { Link, useParams, type Params } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -19,25 +20,25 @@ import { SkillPullLink } from "@/features/skills/components/skill-pull-link";
 import cardStyles from "@/features/skills/components/skills-card.module.css";
 import { SkillsUnavailable } from "@/features/skills/components/skills-unavailable";
 import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
-import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
-import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
+import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
+import { useSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import { findSkill } from "@/features/skills/utils/shared-skills";
 import { findPartsUsingSkill, makeDeleteChange } from "@/features/skills/utils/skill-settings";
-import type { SharedSkill } from "@/features/skills/types";
+import type { SharedSkill, SkillChange, SkillsUnavailableView } from "@/features/skills/types";
 
-export function SkillDetailRoute() {
-  const { group = "", name = "" } = useParams();
-  const connected = useConnectedSkills();
+export function SkillDetailRoute(): JSX.Element {
+  const { group = "", name = "" }: Readonly<Params<string>> = useParams();
+  const connected: SkillsUnavailableView | ConnectedSkills = useConnectedSkills();
 
   if (connected.status !== "success") {
     return <SkillsUnavailable view={connected} />;
   }
-  const { repo, readRef, canWrite, skills } = connected;
-  const skill = findSkill(skills, group, name);
+  const { repo, readRef, canWrite, skills }: ConnectedSkills = connected;
+  const skill: SharedSkill | undefined = findSkill(skills, group, name);
   if (skill === undefined) {
     return <SkillNotFound />;
   }
-  const editPath = canWrite ? getSkillPath(skill.group, skill.name, "edit") : undefined;
+  const editPath: string | undefined = canWrite ? getSkillPath(skill.group, skill.name, "edit") : undefined;
 
   return (
     <>
@@ -79,23 +80,23 @@ export function SkillDetailRoute() {
   );
 }
 
-function DeleteButton({ repo, skill }: { repo: string; skill: SharedSkill }) {
-  const { values } = useSkillsConnection();
-  const saving = useChangeSharedSkill();
-  const [isConfirming, setIsConfirming] = useState(false);
-  const usingParts = findPartsUsingSkill(values, skill.name);
+function DeleteButton({ repo, skill }: { repo: string; skill: SharedSkill }): JSX.Element {
+  const { values }: SkillsConnection = useSkillsConnection();
+  const saving: UseMutationResult<string, Error, SkillChange> = useChangeSharedSkill();
+  const [isConfirming, setIsConfirming] = useState<boolean>(false);
+  const usingParts: string[] = findPartsUsingSkill(values, skill.name);
 
-  function closeConfirm() {
+  function closeConfirm(): void {
     setIsConfirming(false);
   }
 
-  function openPull() {
+  function openPull(): void {
     saving.mutate(makeDeleteChange(repo, skill), { onSettled: closeConfirm });
   }
 
   return (
     <>
-      <Button data-variant="danger" disabled={saving.isPending || saving.isSuccess} onClick={() => setIsConfirming(true)}>
+      <Button data-variant="danger" disabled={saving.isPending || saving.isSuccess} onClick={(): void => setIsConfirming(true)}>
         지우기
       </Button>
       <SkillPullLink saving={saving} />
@@ -119,19 +120,19 @@ interface SkillFileProps {
   editPath: string | undefined;
 }
 
-function SkillFile({ repo, readRef, folder, fileName, editPath }: SkillFileProps) {
-  const textQuery = useQuery(skillTextOptions(repo, readRef, `${folder}/${fileName}`));
+function SkillFile({ repo, readRef, folder, fileName, editPath }: SkillFileProps): JSX.Element {
+  const textQuery: UseQueryResult<TextFile | null, Error> = useQuery(skillTextOptions(repo, readRef, `${folder}/${fileName}`));
   if (textQuery.isPending) {
     return <QueryLoading />;
   }
   if (textQuery.isLoadingError) {
     return <QueryErrorNotice error={textQuery.error} />;
   }
-  const file = textQuery.data;
+  const file: TextFile | null = textQuery.data;
   if (file !== null && file.text.trim() !== "") {
     return <MarkdownFile text={file.text} />;
   }
-  const title = file === null ? `${fileName} 파일이 없어요.` : `${fileName} 파일이 비어 있어요.`;
+  const title: string = file === null ? `${fileName} 파일이 없어요.` : `${fileName} 파일이 비어 있어요.`;
   if (editPath === undefined) {
     return <EmptyState compact title={title} description="스킬 저장소에서 이 파일을 채우면 여기에 보여요." />;
   }

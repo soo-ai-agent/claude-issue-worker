@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, JSX } from "react";
 
 import { Button } from "@/components/ui/button";
 import { type CodeEditorInput, useCodeEditor } from "@/features/editor/hooks/use-code-editor";
@@ -14,7 +14,7 @@ export interface CodeEditorProps extends CodeEditorInput {
   children: ReactNode;
 }
 
-export function CodeEditor({ canAsk, onAsk, children, ...input }: CodeEditorProps) {
+export function CodeEditor({ canAsk, onAsk, children, ...input }: CodeEditorProps): JSX.Element {
   const editor = useCodeEditor(input);
   return (
     <div>
@@ -41,7 +41,7 @@ export function CodeEditor({ canAsk, onAsk, children, ...input }: CodeEditorProp
       {input.lineHistory !== null ? <LineHistoryToggle history={input.lineHistory} /> : <></>}
       {canAsk ? (
         <p className={styles.ask}>
-          <Button ref={editor.askRef} onClick={() => onAsk(editor.selectedRange)}>
+          <Button ref={editor.askRef} onClick={(): void => onAsk(editor.selectedRange)}>
             Claude 에게 {getRangeLabel(editor.selectedRange)} 수정 요청
           </Button>
           <span>
@@ -64,7 +64,7 @@ export function CodeEditor({ canAsk, onAsk, children, ...input }: CodeEditorProp
   );
 }
 
-function LineHistoryToggle({ history }: { history: LineHistoryView }) {
+function LineHistoryToggle({ history }: { history: LineHistoryView }): JSX.Element {
   return (
     <div className={styles.history}>
       <label>
@@ -83,7 +83,7 @@ function LineHistoryToggle({ history }: { history: LineHistoryView }) {
   );
 }
 
-function getHistoryStatusText(ranges: LineHistoryRange[] | undefined): string {
+function getHistoryStatusText(ranges: readonly LineHistoryRange[] | undefined): string {
   if (ranges === undefined) {
     return "고친 때를 읽는 중이에요.";
   }

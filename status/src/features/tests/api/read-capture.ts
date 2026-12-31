@@ -7,7 +7,7 @@ export interface ImageSize {
   height: number;
 }
 
-interface LoadedCapture {
+export interface LoadedCapture {
   blob: Blob;
   size: ImageSize | null;
 }
@@ -16,7 +16,7 @@ interface LoadedCapture {
 export function captureOptions(pr: number, uploadedAt: string, name: string) {
   return queryOptions({
     queryKey: testQueryKeys.capture(pr, uploadedAt, name),
-    queryFn: () => readCapture(pr, name),
+    queryFn: (): Promise<LoadedCapture> => readCapture(pr, name),
     staleTime: Infinity,
   });
 }
@@ -35,16 +35,16 @@ const FILE_TYPES: Record<string, string> = {
 };
 
 async function readCapture(pr: number, name: string): Promise<LoadedCapture> {
-  const file = await getCapture(pr, name);
-  const extension = name.split(".").at(-1) ?? "";
-  const type = FILE_TYPES[extension.toLowerCase()];
-  const blob = type === undefined ? file : new Blob([file], { type });
+  const file: Blob = await getCapture(pr, name);
+  const extension: string = name.split(".").at(-1) ?? "";
+  const type: string = FILE_TYPES[extension.toLowerCase()];
+  const blob: Blob = type === undefined ? file : new Blob([file], { type });
   return { blob, size: await readImageSize(blob) };
 }
 
 async function readImageSize(blob: Blob): Promise<ImageSize | null> {
   try {
-    const bitmap = await createImageBitmap(blob);
+    const bitmap: ImageBitmap = await createImageBitmap(blob);
     const size = { width: bitmap.width, height: bitmap.height };
     bitmap.close();
     return size;

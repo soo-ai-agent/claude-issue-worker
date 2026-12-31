@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type JSX } from "react";
 
 import { Button } from "@/components/ui/button";
 import { type LogEntry, LogKind, readLogEntries } from "@/features/logs/utils/full-log";
 import { removeRunnerFolder } from "@/utils/runner-path";
 import styles from "./full-log-view.module.css";
 
-const VISIBLE_LINES = 5;
+const VISIBLE_LINES: number = 5;
 
 interface LogBodyProps {
   text: string;
@@ -14,9 +14,9 @@ interface LogBodyProps {
   wrap: boolean;
 }
 
-export function LogBody({ text, limit, compact, wrap }: LogBodyProps) {
-  const entries = useMemo(() => readLogEntries(removeRunnerFolder(text)), [text]);
-  const hiddenCount = Math.max(0, entries.length - limit);
+export function LogBody({ text, limit, compact, wrap }: LogBodyProps): JSX.Element {
+  const entries: LogEntry[] = useMemo((): LogEntry[] => readLogEntries(removeRunnerFolder(text)), [text]);
+  const hiddenCount: number = Math.max(0, entries.length - limit);
   return (
     <>
       {hiddenCount > 0 ? (
@@ -27,20 +27,22 @@ export function LogBody({ text, limit, compact, wrap }: LogBodyProps) {
         <></>
       )}
       <div className={styles.terminal} data-wrap={wrap ? undefined : "false"}>
-        {entries.slice(hiddenCount).map((entry, index) => (
-          <LogEntryView key={hiddenCount + index} entry={entry} compact={compact} />
-        ))}
+        {entries.slice(hiddenCount).map(
+          (entry: LogEntry, index: number): JSX.Element => (
+            <LogEntryView key={hiddenCount + index} entry={entry} compact={compact} />
+          ),
+        )}
       </div>
     </>
   );
 }
 
-function LogEntryView({ entry, compact }: { entry: LogEntry; compact: boolean }) {
+function LogEntryView({ entry, compact }: { entry: LogEntry; compact: boolean }): JSX.Element {
   if (entry.kind === LogKind.RESULT) {
     return <LogOutput entry={entry} compact={compact} />;
   }
-  const isTitleCut = compact && entry.kind === LogKind.TOOL && entry.title.includes("\n");
-  const title = isTitleCut ? `${entry.title.split("\n")[0]} …` : entry.title;
+  const isTitleCut: boolean = compact && entry.kind === LogKind.TOOL && entry.title.includes("\n");
+  const title: string = isTitleCut ? `${entry.title.split("\n")[0]} …` : entry.title;
   return (
     <div className={styles.entry} data-kind={entry.kind} data-error={entry.isError ? "true" : undefined}>
       <div className={styles.head}>
@@ -54,13 +56,13 @@ function LogEntryView({ entry, compact }: { entry: LogEntry; compact: boolean })
   );
 }
 
-function LogOutput({ entry, compact }: { entry: LogEntry; compact: boolean }) {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const lines = entry.body.split("\n");
-  const visibleCount = compact ? 1 : VISIBLE_LINES;
-  const canHide = !isExpanded && (compact || !entry.isDiff);
-  const hiddenCount = canHide ? Math.max(0, lines.length - visibleCount) : 0;
-  const shownLines = lines.slice(0, lines.length - hiddenCount);
+function LogOutput({ entry, compact }: { entry: LogEntry; compact: boolean }): JSX.Element {
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const lines: string[] = entry.body.split("\n");
+  const visibleCount: number = compact ? 1 : VISIBLE_LINES;
+  const canHide: boolean = !isExpanded && (compact || !entry.isDiff);
+  const hiddenCount: number = canHide ? Math.max(0, lines.length - visibleCount) : 0;
+  const shownLines: string[] = lines.slice(0, lines.length - hiddenCount);
   return (
     <div className={styles.output} data-error={entry.isError ? "true" : undefined}>
       <span className={styles.elbow} aria-hidden="true">
@@ -70,14 +72,16 @@ function LogOutput({ entry, compact }: { entry: LogEntry; compact: boolean }) {
         {entry.isDiff && hiddenCount > 0 ? (
           <div className={styles.line}>{makeDiffCountText(lines)}</div>
         ) : (
-          shownLines.map((line, index) => (
-            <div key={index} className={styles.line} data-diff={entry.isDiff ? findDiffKind(line) : undefined}>
-              {line}
-            </div>
-          ))
+          shownLines.map(
+            (line: string, index: number): JSX.Element => (
+              <div key={index} className={styles.line} data-diff={entry.isDiff ? findDiffKind(line) : undefined}>
+                {line}
+              </div>
+            ),
+          )
         )}
         {hiddenCount > 0 ? (
-          <Button className={styles.more} onClick={() => setIsExpanded(true)}>
+          <Button className={styles.more} onClick={(): void => setIsExpanded(true)}>
             … {hiddenCount}줄 더 보기
           </Button>
         ) : (
@@ -88,9 +92,9 @@ function LogOutput({ entry, compact }: { entry: LogEntry; compact: boolean }) {
   );
 }
 
-function makeDiffCountText(lines: string[]): string {
-  const addedCount = lines.filter((line) => findDiffKind(line) === "added").length;
-  const removedCount = lines.filter((line) => findDiffKind(line) === "removed").length;
+function makeDiffCountText(lines: readonly string[]): string {
+  const addedCount: number = lines.filter((line: string): boolean => findDiffKind(line) === "added").length;
+  const removedCount: number = lines.filter((line: string): boolean => findDiffKind(line) === "removed").length;
   return `+${addedCount} −${removedCount}줄 바꿈`;
 }
 

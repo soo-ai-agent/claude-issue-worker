@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
@@ -6,14 +7,13 @@ import { Section } from "@/components/ui/section";
 import { getIssuePath } from "@/config/paths";
 import commitStyles from "@/features/dashboard/components/commit-item.module.css";
 import styles from "@/features/dashboard/components/work-round-section.module.css";
-import { Progress, Stage, TaskState } from "@/features/dashboard/types";
-import type { WorkRound, WorkTask } from "@/features/dashboard/types";
+import { Progress, Stage, TaskState, type WorkRound, type WorkTask, type StageState } from "@/features/dashboard/types";
 import { readPlanTasks } from "@/features/dashboard/utils/checklist";
 import { getCommitSubject } from "@/features/dashboard/utils/commits";
 import { getIssueTestRuns, getPullRequestNumbers } from "@/features/dashboard/utils/issue-runs";
 import { getDetailStage } from "@/features/dashboard/utils/stage";
 import { countDoneTasks, makeWorkRounds } from "@/features/dashboard/utils/work-rounds";
-import type { Commit } from "@/types/github";
+import type { Commit, Comment } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
 import { isPlanComment } from "@/utils/comment-kind";
 
@@ -23,10 +23,10 @@ const TASK_STATE_TEXT: Record<TaskState, string> = {
   [TaskState.TODO]: "아직",
 };
 
-export function IssueWorkRoute() {
-  const detail = useOutletContext<IssueDetail>();
-  const isClosed = detail.issue.state === "closed";
-  const rounds = getWorkRounds(detail);
+export function IssueWorkRoute(): JSX.Element {
+  const detail: IssueDetail = useOutletContext<IssueDetail>();
+  const isClosed: boolean = detail.issue.state === "closed";
+  const rounds: WorkRound[] = getWorkRounds(detail);
   return (
     <Section card={false} divided title="할 일과 커밋">
       {rounds.length === 0 ? (
@@ -34,17 +34,19 @@ export function IssueWorkRoute() {
       ) : (
         <></>
       )}
-      {rounds.map((round) => (
-        <RoundSection key={round.round} round={round} issueNumber={detail.issue.number} />
-      ))}
+      {rounds.map(
+        (round: WorkRound): JSX.Element => (
+          <RoundSection key={round.round} round={round} issueNumber={detail.issue.number} />
+        ),
+      )}
     </Section>
   );
 }
 
 function getWorkRounds(detail: IssueDetail): WorkRound[] {
-  const state = getDetailStage(detail);
-  const prNumbers = getPullRequestNumbers(detail.pullRequest);
-  const lastPlan = detail.comments.findLast(isPlanComment);
+  const state: StageState = getDetailStage(detail);
+  const prNumbers: number[] = getPullRequestNumbers(detail.pullRequest);
+  const lastPlan: Comment | undefined = detail.comments.findLast(isPlanComment);
   return makeWorkRounds({
     commits: detail.commits,
     taskTexts: lastPlan === undefined ? [] : readPlanTasks(lastPlan.body),
@@ -55,7 +57,7 @@ function getWorkRounds(detail: IssueDetail): WorkRound[] {
   });
 }
 
-function RoundSection({ round, issueNumber }: { round: WorkRound; issueNumber: number }) {
+function RoundSection({ round, issueNumber }: { round: WorkRound; issueNumber: number }): JSX.Element {
   return (
     <section className={styles.round}>
       <h4>
@@ -73,19 +75,23 @@ function RoundSection({ round, issueNumber }: { round: WorkRound; issueNumber: n
         )}
       </h4>
       <ol className={styles.tasks}>
-        {round.tasks.map((task) => (
-          <TaskItem key={task.number} task={task} issueNumber={issueNumber} />
-        ))}
+        {round.tasks.map(
+          (task: WorkTask): JSX.Element => (
+            <TaskItem key={task.number} task={task} issueNumber={issueNumber} />
+          ),
+        )}
       </ol>
       {round.otherCommits.length > 0 ? <h5>할 일에 묶이지 않은 커밋</h5> : <></>}
-      {round.otherCommits.map((commit) => (
-        <CommitRow key={commit.sha} commit={commit} issueNumber={issueNumber} />
-      ))}
+      {round.otherCommits.map(
+        (commit: Commit): JSX.Element => (
+          <CommitRow key={commit.sha} commit={commit} issueNumber={issueNumber} />
+        ),
+      )}
     </section>
   );
 }
 
-function TaskItem({ task, issueNumber }: { task: WorkTask; issueNumber: number }) {
+function TaskItem({ task, issueNumber }: { task: WorkTask; issueNumber: number }): JSX.Element {
   return (
     <li className={styles.task} data-state={task.state}>
       <div className={styles.taskTitle}>
@@ -95,15 +101,17 @@ function TaskItem({ task, issueNumber }: { task: WorkTask; issueNumber: number }
         </div>
         <span className={styles.taskState}>{TASK_STATE_TEXT[task.state]}</span>
       </div>
-      {task.commits.map((commit) => (
-        <CommitRow key={commit.sha} commit={commit} issueNumber={issueNumber} />
-      ))}
+      {task.commits.map(
+        (commit: Commit): JSX.Element => (
+          <CommitRow key={commit.sha} commit={commit} issueNumber={issueNumber} />
+        ),
+      )}
     </li>
   );
 }
 
-function CommitRow({ commit, issueNumber }: { commit: Commit; issueNumber: number }) {
-  const subject = getCommitSubject(commit);
+function CommitRow({ commit, issueNumber }: { commit: Commit; issueNumber: number }): JSX.Element {
+  const subject: string = getCommitSubject(commit);
   return (
     <div className={commitStyles.commit}>
       <a className={commitStyles.sha} href={commit.html_url} title="GitHub 에서 커밋 보기">

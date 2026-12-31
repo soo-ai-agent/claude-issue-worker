@@ -17,15 +17,15 @@ export function findRunRole(run: WorkflowRun): Stage | null {
 }
 
 // 예: 「claude-work code issue #5」, 「claude-test PR #10」
-const RUN_TARGET = /(issue|pr) #(\d+)\s*$/i;
+const RUN_TARGET: RegExp = /(issue|pr) #(\d+)\s*$/i;
 
-interface RunTarget {
+export interface RunTarget {
   number: number;
   isPullRequest: boolean;
 }
 
 export function findRunTarget(run: WorkflowRun): RunTarget | null {
-  const match = RUN_TARGET.exec(run.display_title);
+  const match: RegExpExecArray | null = RUN_TARGET.exec(run.display_title);
   if (match === null) {
     return null;
   }
@@ -33,8 +33,8 @@ export function findRunTarget(run: WorkflowRun): RunTarget | null {
   return { number: Number(number), isPullRequest: kind.toLowerCase() === "pr" };
 }
 
-export function isRunOfIssue(run: WorkflowRun, issueNumber: number, prNumbers: number[]): boolean {
-  const target = findRunTarget(run);
+export function isRunOfIssue(run: WorkflowRun, issueNumber: number, prNumbers: readonly number[]): boolean {
+  const target: RunTarget | null = findRunTarget(run);
   if (target === null || findRunRole(run) === null) {
     return false;
   }
@@ -48,12 +48,12 @@ export function getPullRequestNumbers(pullRequest: PullRequest | null): number[]
   return pullRequest === null ? [] : [pullRequest.number];
 }
 
-export function getIssueTestRuns(runs: WorkflowRun[], issueNumber: number, prNumbers: number[]): WorkflowRun[] {
-  return runs.filter((run) => findRunRole(run) === Stage.TEST && isRunOfIssue(run, issueNumber, prNumbers));
+export function getIssueTestRuns(runs: readonly WorkflowRun[], issueNumber: number, prNumbers: readonly number[]): WorkflowRun[] {
+  return runs.filter((run: WorkflowRun): boolean => findRunRole(run) === Stage.TEST && isRunOfIssue(run, issueNumber, prNumbers));
 }
 
-export function findUnfinishedRun(runs: WorkflowRun[], issueNumber: number, prNumbers: number[]): WorkflowRun | null {
-  const unfinishedRuns = runs.filter((run) => run.status !== "completed" && isRunOfIssue(run, issueNumber, prNumbers));
-  const activeRun = unfinishedRuns.find((run) => run.status === "in_progress");
+export function findUnfinishedRun(runs: readonly WorkflowRun[], issueNumber: number, prNumbers: readonly number[]): WorkflowRun | null {
+  const unfinishedRuns: WorkflowRun[] = runs.filter((run: WorkflowRun): boolean => run.status !== "completed" && isRunOfIssue(run, issueNumber, prNumbers));
+  const activeRun: WorkflowRun | undefined = unfinishedRuns.find((run: WorkflowRun): boolean => run.status === "in_progress");
   return activeRun ?? unfinishedRuns[0] ?? null;
 }

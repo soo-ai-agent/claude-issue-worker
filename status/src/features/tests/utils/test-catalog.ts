@@ -1,33 +1,32 @@
-import { getTestKind, isPythonFile, readFileTests } from "@/features/tests/utils/read-file-tests";
-import type { ParsedTest, TestKind } from "@/features/tests/utils/read-file-tests";
+import { getTestKind, isPythonFile, type ParsedTest, readFileTests, type TestKind } from "@/features/tests/utils/read-file-tests";
 import { isInTestPaths } from "@/features/tests/utils/test-paths";
 import { readTestSteps, type TestStep } from "@/features/tests/utils/test-report";
 
-const CATALOG_FILE_LIMIT = 30;
-const CATALOG_REPORT_LIMIT = 10;
+const CATALOG_FILE_LIMIT: number = 30;
+const CATALOG_REPORT_LIMIT: number = 10;
 
 // 맞는 글의 보기: cart.ts, cart.mjs, cart.jsx (cart.d.ts 는 아니다)
-const JS_FILE = /(?<!\.d)\.[cm]?[jt]sx?$/;
+const JS_FILE: RegExp = /(?<!\.d)\.[cm]?[jt]sx?$/;
 // 맞는 글의 보기: cart.test.ts, cart.spec.js, test_cart.py, cart_test.py
-const TEST_FILE_NAME = /(?:\.(?:test|spec)\.[cm]?[jt]sx?|(?:^|\/)test_[^/]*\.py|_test\.py)$/;
+const TEST_FILE_NAME: RegExp = /(?:\.(?:test|spec)\.[cm]?[jt]sx?|(?:^|\/)test_[^/]*\.py|_test\.py)$/;
 // 맞는 글의 보기: web/playwright.config.ts
-const SCREEN_CONFIG = /(?:^|\/)playwright\.config\.[cm]?[jt]s$/;
+const SCREEN_CONFIG: RegExp = /(?:^|\/)playwright\.config\.[cm]?[jt]s$/;
 
-interface PickedPaths {
+export interface PickedPaths {
   count: number;
   paths: string[];
 }
 
-export function pickCatalogPaths(paths: string[], testPaths: string, limit: number = CATALOG_FILE_LIMIT): PickedPaths {
-  const codePaths = paths.filter((path) => JS_FILE.test(path) || isPythonFile(path));
-  const matched = codePaths.filter((path) => isInTestPaths(path, testPaths));
-  const testNamed = matched.filter((path) => TEST_FILE_NAME.test(path));
-  const others = matched.filter((path) => !TEST_FILE_NAME.test(path));
+export function pickCatalogPaths(paths: readonly string[], testPaths: string, limit: number = CATALOG_FILE_LIMIT): PickedPaths {
+  const codePaths: string[] = paths.filter((path: string): boolean => JS_FILE.test(path) || isPythonFile(path));
+  const matched: string[] = codePaths.filter((path: string): boolean => isInTestPaths(path, testPaths));
+  const testNamed: string[] = matched.filter((path: string): boolean => TEST_FILE_NAME.test(path));
+  const others: string[] = matched.filter((path: string): boolean => !TEST_FILE_NAME.test(path));
   return { count: matched.length, paths: [...testNamed, ...others].slice(0, limit) };
 }
 
-export function getRecentPrs(rows: { pr: number | null }[], limit: number = CATALOG_REPORT_LIMIT): number[] {
-  const prs = new Set<number>();
+export function getRecentPrs(rows: readonly { pr: number | null }[], limit: number = CATALOG_REPORT_LIMIT): number[] {
+  const prs: Set<number> = new Set<number>();
   for (const row of rows) {
     if (row.pr !== null) {
       prs.add(row.pr);
@@ -36,16 +35,16 @@ export function getRecentPrs(rows: { pr: number | null }[], limit: number = CATA
   return [...prs].slice(0, limit);
 }
 
-export function hasScreenConfig(paths: string[]): boolean {
-  return paths.some((path) => SCREEN_CONFIG.test(path));
+export function hasScreenConfig(paths: readonly string[]): boolean {
+  return paths.some((path: string): boolean => SCREEN_CONFIG.test(path));
 }
 
 export interface ReportStep extends TestStep {
   pr: number;
 }
 
-export function makeReportSteps(prs: number[], reports: string[]): ReportStep[] {
-  return prs.flatMap((pr, index) => readTestSteps(reports[index]).map((step) => ({ ...step, pr })));
+export function makeReportSteps(prs: readonly number[], reports: readonly string[]): ReportStep[] {
+  return prs.flatMap((pr: number, index: number) => readTestSteps(reports[index]).map((step: TestStep) => ({ ...step, pr })));
 }
 
 export interface CatalogTest extends ParsedTest {
@@ -65,31 +64,31 @@ export interface Catalog {
   unmatched: ReportStep[];
 }
 
-export function makeCatalog(texts: [string, string][], steps: ReportStep[], hasConfig: boolean): Catalog {
-  const testsByFile = texts.map(([path, text]) => readFileTests(path, text));
-  const uniqueNames = getUniqueNames(testsByFile.flat());
-  const files = texts.map(([path, text], index) => ({
+export function makeCatalog(texts: readonly [string, string][], steps: readonly ReportStep[], hasConfig: boolean): Catalog {
+  const testsByFile: ParsedTest[][] = texts.map(([path, text]: [string, string]): ParsedTest[] => readFileTests(path, text));
+  const uniqueNames: Set<string> = getUniqueNames(testsByFile.flat());
+  const files = texts.map(([path, text]: [string, string], index: number) => ({
     path,
     kind: getTestKind(path, text, hasConfig),
     text,
-    tests: testsByFile[index].map((test) => addSteps(test, steps, uniqueNames)),
+    tests: testsByFile[index].map((test: ParsedTest): CatalogTest => addSteps(test, steps, uniqueNames)),
   }));
   return { files, unmatched: getUnmatchedSteps(steps, uniqueNames) };
 }
 
-const NAME_JOINERS = [" › ", " > ", " "];
+const NAME_JOINERS: string[] = [" › ", " > ", " "];
 // 맞는 글의 보기: " (통과)"
-const RESULT_NOTE = /\s*\((?:실행 못 함|통과|실패)\)$/;
-const SPACES = /\s+/g;
+const RESULT_NOTE: RegExp = /\s*\((?:실행 못 함|통과|실패)\)$/;
+const SPACES: RegExp = /\s+/g;
 
 function removeExtraSpaces(text: string): string {
   return text.trim().replace(SPACES, " ");
 }
 
 function getPossibleNames(test: ParsedTest): string[] {
-  const names = new Set([removeExtraSpaces(test.name)]);
+  const names: Set<string> = new Set([removeExtraSpaces(test.name)]);
   for (const joiner of NAME_JOINERS) {
-    const fullName = [...test.groups, test.name].join(joiner);
+    const fullName: string = [...test.groups, test.name].join(joiner);
     names.add(removeExtraSpaces(fullName));
   }
   names.delete("");
@@ -97,18 +96,18 @@ function getPossibleNames(test: ParsedTest): string[] {
 }
 
 function hasStepName(step: TestStep, names: Set<string>): boolean {
-  const name = removeExtraSpaces(step.name);
-  const nameWithoutResult = removeExtraSpaces(step.name.replace(RESULT_NOTE, ""));
+  const name: string = removeExtraSpaces(step.name);
+  const nameWithoutResult: string = removeExtraSpaces(step.name.replace(RESULT_NOTE, ""));
   return names.has(name) || names.has(nameWithoutResult);
 }
 
 // 보고 표에는 파일 칸이 없어 이름이 같은 테스트가 둘이면 어느 것의 설명인지 알 수 없다
-function getUniqueNames(tests: ParsedTest[]): Set<string> {
-  const counts = new Map<string, number>();
+function getUniqueNames(tests: readonly ParsedTest[]): Set<string> {
+  const counts: Map<string, number> = new Map<string, number>();
   for (const name of tests.flatMap(getPossibleNames)) {
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
-  const uniqueNames = new Set<string>();
+  const uniqueNames: Set<string> = new Set<string>();
   for (const [name, count] of counts) {
     if (count === 1) {
       uniqueNames.add(name);
@@ -117,19 +116,19 @@ function getUniqueNames(tests: ParsedTest[]): Set<string> {
   return uniqueNames;
 }
 
-function addSteps(test: ParsedTest, steps: ReportStep[], uniqueNames: Set<string>): CatalogTest {
-  const names = getPossibleNames(test).filter((name) => uniqueNames.has(name));
-  const found = steps.find((step) => hasStepName(step, new Set(names)));
+function addSteps(test: ParsedTest, steps: readonly ReportStep[], uniqueNames: Set<string>): CatalogTest {
+  const names: string[] = getPossibleNames(test).filter((name: string): boolean => uniqueNames.has(name));
+  const found: ReportStep | undefined = steps.find((step: ReportStep): boolean => hasStepName(step, new Set(names)));
   if (found === undefined) {
     return { ...test, steps: [], pr: null };
   }
   return { ...test, steps: splitSteps(found), pr: found.pr };
 }
 
-function getUnmatchedSteps(steps: ReportStep[], uniqueNames: Set<string>): ReportStep[] {
-  const unmatched = new Map<string, ReportStep>();
+function getUnmatchedSteps(steps: readonly ReportStep[], uniqueNames: Set<string>): ReportStep[] {
+  const unmatched: Map<string, ReportStep> = new Map<string, ReportStep>();
   for (const step of steps) {
-    const name = removeExtraSpaces(step.name);
+    const name: string = removeExtraSpaces(step.name);
     if (!hasStepName(step, uniqueNames) && !unmatched.has(name)) {
       unmatched.set(name, step);
     }
@@ -138,6 +137,6 @@ function getUnmatchedSteps(steps: ReportStep[], uniqueNames: Set<string>): Repor
 }
 
 export function splitSteps(step: TestStep): string[] {
-  const parts = step.steps.split("→").map((part) => part.trim());
-  return parts.filter((part) => part !== "");
+  const parts: string[] = step.steps.split("→").map((part: string): string => part.trim());
+  return parts.filter((part: string): boolean => part !== "");
 }

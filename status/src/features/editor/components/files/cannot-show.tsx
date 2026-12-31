@@ -1,7 +1,8 @@
+import type { JSX } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getGitHubFileUrl } from "@/lib/github/contents";
 
-export function CannotShow({ codeRef, path }: { codeRef: string; path: string }) {
+export function CannotShow({ codeRef, path }: { codeRef: string; path: string }): JSX.Element {
   return (
     <EmptyState
       compact

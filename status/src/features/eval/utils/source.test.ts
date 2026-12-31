@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { getResultPath, readSource, getSourceParam } from "./source";
 import { EvalSourceKind } from "@/features/eval/types";
 
-test("주소 값을 결과 파일 경로로 바꾸고, 경로를 벗어나는 값은 받지 않는다", () => {
+test("주소 값을 결과 파일 경로로 바꾸고, 경로를 벗어나는 값은 받지 않는다", (): void => {
   expect(getResultPath("code-reviewer", readSource("latest")!)).toBe("results/code-reviewer/latest.json");
   expect(getResultPath("code-reviewer", readSource("pr-12")!)).toBe("results/code-reviewer/pr/12.json");
   expect(getResultPath("code-reviewer", readSource("50bbf2f")!)).toBe("results/code-reviewer/50bbf2f.json");

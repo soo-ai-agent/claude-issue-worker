@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { useMemo, useRef, useState } from "react";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useMemo, useRef, useState, type JSX, type RefObject } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -16,52 +16,52 @@ import { WorkbenchIntro } from "@/features/editor/components/files/workbench-int
 import { useDrafts } from "@/features/editor/hooks/use-drafts";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView } from "@/features/editor/types";
-import { findCommitBlock, LOADING_NEW_CODE } from "@/features/editor/utils/commit-block";
-import { getDraftPaths } from "@/features/editor/utils/drafts";
+import { findCommitBlock, LOADING_NEW_CODE, type CommitBlock } from "@/features/editor/utils/commit-block";
+import { getDraftPaths, type Draft, type DraftSet, type FileSource } from "@/features/editor/utils/drafts";
 import { canShowFile, findFileEntry, findTabAfterClose, getChangedPaths, getFilePaths, getTabPaths } from "@/features/editor/utils/file-list";
 import { loadFolded, saveFolded } from "@/lib/fold";
 import { CHANGED_FILES_MAX, codeTreeOptions, issueChangedFilesOptions } from "@/lib/github/issue";
-import type { ChangedFile, IssueDetail, TreeEntry } from "@/types/shared";
+import type { ChangedFile, IssueDetail, TreeEntry, CodeTree } from "@/types/shared";
 import styles from "./files.module.css";
 
 const EMPTY_ENTRIES: TreeEntry[] = [];
 const EMPTY_CHANGES: ChangedFile[] = [];
-const LIST_FOLD_KEY = "claude-dashboard-files-list-folded";
+const LIST_FOLD_KEY: string = "claude-dashboard-files-list-folded";
 
 interface WorkbenchProps {
   branch: string;
   detail: IssueDetail | null;
 }
 
-export function Workbench({ branch, detail }: WorkbenchProps) {
+export function Workbench({ branch, detail }: WorkbenchProps): JSX.Element {
   const address = useFileAddress();
   const { drafts, setDrafts, finishCommit, isSaveFailed } = useDrafts(branch);
-  const [isAllFilesShown, setIsAllFilesShown] = useState(false);
-  const [isHistoryShown, setIsHistoryShown] = useState(false);
-  const [isListFolded, setIsListFolded] = useState(() => loadFolded(LIST_FOLD_KEY));
-  const previewRef = useRef<HTMLElement>(null);
+  const [isAllFilesShown, setIsAllFilesShown] = useState<boolean>(false);
+  const [isHistoryShown, setIsHistoryShown] = useState<boolean>(false);
+  const [isListFolded, setIsListFolded] = useState<boolean>((): boolean => loadFolded(LIST_FOLD_KEY));
+  const previewRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
 
   const [uploaded, setUploaded] = useState<{ previousRef: string; sha: string }>();
-  const isBranchOpen = detail === null || detail.issue.state === "open";
-  const headQuery = useQuery(branchHeadOptions(branch, isBranchOpen));
-  const issueRef = detail === null ? "" : getIssueCodeRef(detail);
-  const loadedRef = detail === null ? (headQuery.data ?? "") : issueRef;
-  const codeRef = uploaded?.previousRef === loadedRef ? uploaded.sha : loadedRef;
+  const isBranchOpen: boolean = detail === null || detail.issue.state === "open";
+  const headQuery: UseQueryResult<string | null, Error> = useQuery(branchHeadOptions(branch, isBranchOpen));
+  const issueRef: string = detail === null ? "" : getIssueCodeRef(detail);
+  const loadedRef: string = detail === null ? (headQuery.data ?? "") : issueRef;
+  const codeRef: string = uploaded?.previousRef === loadedRef ? uploaded.sha : loadedRef;
 
-  const treeQuery = useQuery(codeTreeOptions(codeRef));
-  const changesQuery = useQuery(issueChangedFilesOptions(detail, issueRef));
-  const entries = treeQuery.data?.tree ?? EMPTY_ENTRIES;
-  const changes = changesQuery.data ?? EMPTY_CHANGES;
-  const knownPaths = useMemo(() => getFilePaths(entries), [entries]);
-  const changedPaths = useMemo(() => getChangedPaths(changes, knownPaths), [changes, knownPaths]);
+  const treeQuery: UseQueryResult<CodeTree, Error> = useQuery(codeTreeOptions(codeRef));
+  const changesQuery: UseQueryResult<ChangedFile[], Error> = useQuery(issueChangedFilesOptions(detail, issueRef));
+  const entries: TreeEntry[] = treeQuery.data?.tree ?? EMPTY_ENTRIES;
+  const changes: ChangedFile[] = changesQuery.data ?? EMPTY_CHANGES;
+  const knownPaths: Set<string> = useMemo((): Set<string> => getFilePaths(entries), [entries]);
+  const changedPaths: Set<string> = useMemo((): Set<string> => getChangedPaths(changes, knownPaths), [changes, knownPaths]);
 
-  const firstChangedPath = [...changedPaths][0] ?? null;
-  const selectedPath = address.path ?? firstChangedPath;
+  const firstChangedPath: string = [...changedPaths][0] ?? null;
+  const selectedPath: string = address.path ?? firstChangedPath;
   const { openPaths, removeOpenPath } = useOpenPaths(selectedPath);
   // 주소는 남이 만든 링크일 수 있어 파일 목록에 있는 경로만 읽는다
-  const selectedEntry = findFileEntry(entries, selectedPath);
-  const canShow = selectedEntry !== null && canShowFile(selectedEntry);
-  const sourceQuery = useQuery(fileSourceOptions(codeRef, canShow ? selectedPath : null));
+  const selectedEntry: TreeEntry | null = findFileEntry(entries, selectedPath);
+  const canShow: boolean = selectedEntry !== null && canShowFile(selectedEntry);
+  const sourceQuery: UseQueryResult<FileSource, Error> = useQuery(fileSourceOptions(codeRef, canShow ? selectedPath : null));
 
   if (detail === null && headQuery.isLoadingError) {
     return <QueryErrorNotice error={headQuery.error} />;
@@ -76,24 +76,24 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
     return <QueryErrorNotice error={treeQuery.error} />;
   }
 
-  const draftPaths = getDraftPaths(drafts);
-  const tabs = getTabPaths(openPaths, draftPaths, selectedPath, knownPaths);
-  const commitBlock = treeQuery.isPlaceholderData ? LOADING_NEW_CODE : findCommitBlock(detail, headQuery.data, codeRef);
+  const draftPaths: string[] = getDraftPaths(drafts);
+  const tabs: string[] = getTabPaths(openPaths, draftPaths, selectedPath, knownPaths);
+  const commitBlock: CommitBlock | null = treeQuery.isPlaceholderData ? LOADING_NEW_CODE : findCommitBlock(detail, headQuery.data, codeRef);
 
-  function openFile(path: string) {
-    const isImpactShown = address.view === CodeView.IMPACT;
+  function openFile(path: string): void {
+    const isImpactShown: boolean = address.view === CodeView.IMPACT;
     address.open(path, isImpactShown ? CodeView.IMPACT : CodeView.CODE, false);
   }
 
-  function closeTab(path: string) {
+  function closeTab(path: string): void {
     removeOpenPath(path);
-    const nextPath = findTabAfterClose(tabs, path);
+    const nextPath: string | null = findTabAfterClose(tabs, path);
     if (path === selectedPath && nextPath !== null) {
       openFile(nextPath);
     }
   }
 
-  function toggleList() {
+  function toggleList(): void {
     setIsListFolded(!isListFolded);
     saveFolded(LIST_FOLD_KEY, !isListFolded);
   }
@@ -124,7 +124,7 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
         committed={drafts.committed}
         codeRef={codeRef}
         isFocusedOnShow={uploaded !== undefined}
-        onDismiss={() => setDrafts((set) => ({ ...set, committed: null }))}
+        onDismiss={(): void => setDrafts((set: DraftSet) => ({ ...set, committed: null }))}
       />
       {draftPaths.length > 0 ? (
         <CommitPanel
@@ -136,11 +136,11 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
           setDrafts={setDrafts}
           commitBlock={commitBlock}
           selectedPath={selectedPath}
-          onCommitted={(sha, uploadedDrafts) => {
+          onCommitted={(sha: string, uploadedDrafts: Record<string, Draft>): void => {
             finishCommit(sha, uploadedDrafts);
             setUploaded({ previousRef: loadedRef, sha });
           }}
-          onLastDraftRemoved={() => previewRef.current?.focus()}
+          onLastDraftRemoved={(): void | undefined => previewRef.current?.focus()}
         />
       ) : (
         <></>
@@ -173,7 +173,7 @@ export function Workbench({ branch, detail }: WorkbenchProps) {
               setDrafts={setDrafts}
               commitBlock={commitBlock}
               isHistoryShown={isHistoryShown}
-              onToggleHistory={() => setIsHistoryShown(!isHistoryShown)}
+              onToggleHistory={(): void => setIsHistoryShown(!isHistoryShown)}
             />
           )}
         </section>
@@ -198,14 +198,14 @@ function useOpenPaths(selectedPath: string | null) {
     }
   }
 
-  function removeOpenPath(path: string) {
-    setOpenPaths(openPaths.filter((openPath) => openPath !== path));
+  function removeOpenPath(path: string): void {
+    setOpenPaths(openPaths.filter((openPath: string): boolean => openPath !== path));
   }
 
   return { openPaths, removeOpenPath };
 }
 
-function NoBranch({ branch }: { branch: string }) {
+function NoBranch({ branch }: { branch: string }): JSX.Element {
   return (
     <EmptyState
       compact
@@ -219,7 +219,7 @@ function NoBranch({ branch }: { branch: string }) {
   );
 }
 
-function NoFilePicked({ isListFolded }: { isListFolded: boolean }) {
+function NoFilePicked({ isListFolded }: { isListFolded: boolean }): JSX.Element {
   return (
     <div className={styles.blank}>
       <EmptyState

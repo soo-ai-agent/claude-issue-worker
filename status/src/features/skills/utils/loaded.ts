@@ -8,7 +8,7 @@ interface QueryResult<T> {
 }
 
 export function makeLoaded<T>(query: QueryResult<T>): Loaded<T> {
-  const { isPending, isLoadingError, error, data } = query;
+  const { isPending, isLoadingError, error, data }: QueryResult<T> = query;
   if (isLoadingError && error !== null) {
     return { status: "error", error };
   }

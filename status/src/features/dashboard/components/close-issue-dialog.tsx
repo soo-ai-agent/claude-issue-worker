@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { Issue } from "@/types/github";
 
@@ -8,7 +9,7 @@ interface CloseIssueDialogProps {
   onClose: () => void;
 }
 
-export function CloseIssueDialog({ issue, isPending, onConfirm, onClose }: CloseIssueDialogProps) {
+export function CloseIssueDialog({ issue, isPending, onConfirm, onClose }: CloseIssueDialogProps): JSX.Element {
   return (
     <ConfirmDialog title="이슈를 닫을까요?" confirmLabel="이슈 닫기" isPending={isPending} onConfirm={onConfirm} onClose={onClose}>
       <p>

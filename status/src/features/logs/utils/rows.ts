@@ -1,28 +1,28 @@
-import { EngineWorkflow, ROLES, RoleKey } from "@/config/engine";
+import { EngineWorkflow, ROLES, RoleKey, type Role } from "@/config/engine";
 import { findBaseIssue } from "@/features/logs/utils/base-issue";
 import { getTargetKey, parseRunTarget } from "@/features/logs/utils/log-target";
 import { makeLatestLogMap, parseTarget } from "@/features/logs/utils/logs";
 import { getRunKey } from "@/utils/log-file";
-import type { IssueOfPull, LogHeader, LogRow, LogRowTarget, LogRunState } from "@/features/logs/types";
+import type { IssueOfPull, LogHeader, LogRow, LogRowTarget, LogRunState, LogTarget } from "@/features/logs/types";
 import type { WorkflowRun } from "@/types/github";
 import type { LogFile } from "@/types/shared";
 
 const PERIODIC_ROLES: string[] = [RoleKey.DISPATCH, RoleKey.WATCH, RoleKey.CLEANUP];
 const CHANGEABLE_WORKFLOWS: string[] = [EngineWorkflow.WORK, EngineWorkflow.TEST, EngineWorkflow.REVIEW];
-export const NO_DAY_LABEL = "날짜 모름";
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const NO_DAY_LABEL: string = "날짜 모름";
+const DAY_MS: number = 24 * 60 * 60 * 1000;
 
 export function isPeriodicRole(role: string): boolean {
   return PERIODIC_ROLES.includes(role);
 }
 
 export function isChangeableRun(run: WorkflowRun): boolean {
-  const fileName = run.path.slice(run.path.lastIndexOf("/") + 1);
+  const fileName: string = run.path.slice(run.path.lastIndexOf("/") + 1);
   return CHANGEABLE_WORKFLOWS.includes(fileName);
 }
 
-export function makeRunMap(runs: WorkflowRun[]): Map<number, WorkflowRun> {
-  const runById = new Map<number, WorkflowRun>();
+export function makeRunMap(runs: readonly WorkflowRun[]): Map<number, WorkflowRun> {
+  const runById: Map<number, WorkflowRun> = new Map<number, WorkflowRun>();
   for (const run of runs) {
     runById.set(run.id, run);
   }
@@ -30,29 +30,29 @@ export function makeRunMap(runs: WorkflowRun[]): Map<number, WorkflowRun> {
 }
 
 export function makeLogRows(
-  files: LogFile[],
+  files: readonly LogFile[],
   runs: Map<number, WorkflowRun>,
   findHeader: (file: LogFile) => LogHeader | null,
   isPeriodicMerged: boolean,
-  findIssueOfPull: IssueOfPull = () => null,
+  findIssueOfPull: IssueOfPull = (): null => null,
 ): LogRow[] {
-  const latestLogs = makeLatestLogMap(files);
+  const latestLogs: Map<number, LogFile> = makeLatestLogMap(files);
   const rows: LogRow[] = [];
   for (const [key, group] of groupFilesByRun(files, isPeriodicMerged)) {
-    const rowFiles = sortByPeriodicRole(group);
-    const { role, runId, attempt } = rowFiles[0];
-    const run = runs.get(runId) ?? null;
-    const headers = rowFiles.map((file) => findHeader(file)).filter((header) => header !== null);
-    const headerWithStart = headers.find((header) => header.started !== "");
-    const headerWithIssue = headers.find((header) => header.issue !== null) ?? null;
-    const target = findRowTarget(headers, run);
-    const isPeriodic = isPeriodicMerged && isPeriodicRole(role);
-    const isLatestAttempt = latestLogs.get(runId)?.attempt === attempt;
+    const rowFiles: LogFile[] = sortByPeriodicRole(group);
+    const { role, runId, attempt }: LogFile = rowFiles[0];
+    const run: WorkflowRun | null = runs.get(runId) ?? null;
+    const headers: LogHeader[] = rowFiles.map((file: LogFile): LogHeader | null => findHeader(file)).filter((header: LogHeader | null): header is LogHeader => header !== null);
+    const headerWithStart: LogHeader | undefined = headers.find((header: LogHeader): boolean => header.started !== "");
+    const headerWithIssue: LogHeader | null = headers.find((header: LogHeader): boolean => header.issue !== null) ?? null;
+    const target: LogRowTarget | null = findRowTarget(headers, run);
+    const isPeriodic: boolean = isPeriodicMerged && isPeriodicRole(role);
+    const isLatestAttempt: boolean = latestLogs.get(runId)?.attempt === attempt;
 
-    const headerState = findHeaderState(headers);
+    const headerState: LogRunState | null = findHeaderState(headers);
     // 다시 돌리는 실행은 끝날 때까지 앞 시도의 로그만 있어 GitHub 의 지금 상태를 쓴다
-    const isRerunning = run !== null && run.status !== "completed" && isLatestAttempt;
-    const isRunStateFirst = isPeriodic || isRerunning;
+    const isRerunning: boolean = run !== null && run.status !== "completed" && isLatestAttempt;
+    const isRunStateFirst: boolean = isPeriodic || isRerunning;
 
     rows.push({
       key,
@@ -71,24 +71,24 @@ export function makeLogRows(
   return fillIssueByPull(rows);
 }
 
-function groupFilesByRun(files: LogFile[], isPeriodicMerged: boolean): Map<string, LogFile[]> {
-  const groups = new Map<string, LogFile[]>();
+function groupFilesByRun(files: readonly LogFile[], isPeriodicMerged: boolean): Map<string, LogFile[]> {
+  const groups: Map<string, LogFile[]> = new Map<string, LogFile[]>();
   for (const file of files) {
-    const groupName = isPeriodicMerged && isPeriodicRole(file.role) ? "periodic" : file.role;
-    const key = `${groupName}/${getRunKey(file)}`;
-    const group = groups.get(key) ?? [];
+    const groupName: RoleKey | "periodic" = isPeriodicMerged && isPeriodicRole(file.role) ? "periodic" : file.role;
+    const key: string = `${groupName}/${getRunKey(file)}`;
+    const group: LogFile[] = groups.get(key) ?? [];
     groups.set(key, [...group, file]);
   }
   return groups;
 }
 
-function sortByPeriodicRole(files: LogFile[]): LogFile[] {
-  return files.toSorted((left, right) => PERIODIC_ROLES.indexOf(left.role) - PERIODIC_ROLES.indexOf(right.role));
+function sortByPeriodicRole(files: readonly LogFile[]): LogFile[] {
+  return files.toSorted((left: LogFile, right: LogFile): number => PERIODIC_ROLES.indexOf(left.role) - PERIODIC_ROLES.indexOf(right.role));
 }
 
-function findRowTarget(headers: LogHeader[], run: WorkflowRun | null): LogRowTarget | null {
+function findRowTarget(headers: readonly LogHeader[], run: WorkflowRun | null): LogRowTarget | null {
   for (const header of headers) {
-    const target = parseTarget(header.target);
+    const target: LogTarget | null = parseTarget(header.target);
     if (target !== null) {
       return target;
     }
@@ -96,7 +96,7 @@ function findRowTarget(headers: LogHeader[], run: WorkflowRun | null): LogRowTar
   return run === null ? null : parseRunTarget(run.display_title);
 }
 
-function findHeaderState(headers: LogHeader[]): LogRunState | null {
+function findHeaderState(headers: readonly LogHeader[]): LogRunState | null {
   if (headers.length === 0 || headers[0].status === "") {
     return null;
   }
@@ -110,14 +110,14 @@ function pickRunState(run: WorkflowRun | null, headerState: LogRunState | null, 
   return headerState ?? run;
 }
 
-function fillIssueByPull(rows: LogRow[]): LogRow[] {
-  const issueByPull = new Map<number, number>();
+function fillIssueByPull(rows: readonly LogRow[]): LogRow[] {
+  const issueByPull: Map<number, number> = new Map<number, number>();
   for (const row of rows) {
     if (row.target?.kind === "pr" && row.issue !== null) {
       issueByPull.set(row.target.number, row.issue);
     }
   }
-  return rows.map((row) => {
+  return rows.map((row: LogRow): LogRow => {
     if (row.target?.kind !== "pr" || row.issue !== null) {
       return row;
     }
@@ -125,15 +125,15 @@ function fillIssueByPull(rows: LogRow[]): LogRow[] {
   });
 }
 
-export function makeRowsWithoutLog(runs: Iterable<WorkflowRun>, files: LogFile[], isPeriodicMerged: boolean, findIssueOfPull: IssueOfPull = () => null): LogRow[] {
-  const loggedRunIds = new Set(files.map((file) => file.runId));
+export function makeRowsWithoutLog(runs: Iterable<WorkflowRun>, files: readonly LogFile[], isPeriodicMerged: boolean, findIssueOfPull: IssueOfPull = (): null => null): LogRow[] {
+  const loggedRunIds: Set<number> = new Set(files.map((file: LogFile): number => file.runId));
   const rows: LogRow[] = [];
   for (const run of runs) {
-    const role = ROLES.find((found) => run.path.endsWith(`/${found.workflow}`));
+    const role: Role | undefined = ROLES.find((found: Role): boolean => run.path.endsWith(`/${found.workflow}`));
     if (role === undefined || loggedRunIds.has(run.id)) {
       continue;
     }
-    const target = parseRunTarget(run.display_title);
+    const target: LogRowTarget | null = parseRunTarget(run.display_title);
     rows.push({
       key: `run/${run.id}`,
       runId: run.id,
@@ -151,14 +151,14 @@ export function makeRowsWithoutLog(runs: Iterable<WorkflowRun>, files: LogFile[]
   return rows;
 }
 
-export function mergeRowsByTime(logRows: LogRow[], runRows: LogRow[]): LogRow[] {
+export function mergeRowsByTime(logRows: readonly LogRow[], runRows: readonly LogRow[]): LogRow[] {
   return [...logRows, ...runRows].toSorted(compareNewestFirst);
 }
 
 // 다시 돌린 실행은 번호가 그대로라 시각을 먼저 견준다
 function compareNewestFirst(left: LogRow, right: LogRow): number {
-  const leftTime = left.started ?? "";
-  const rightTime = right.started ?? "";
+  const leftTime: string = left.started ?? "";
+  const rightTime: string = right.started ?? "";
   if (leftTime !== rightTime) {
     return rightTime.localeCompare(leftTime);
   }
@@ -173,7 +173,7 @@ export function filterRowsByTarget(rows: LogRow[], targetKey: string | null): Lo
   if (targetKey === null) {
     return rows;
   }
-  return rows.filter((row) => isRowOfTarget(row, targetKey));
+  return rows.filter((row: LogRow): boolean => isRowOfTarget(row, targetKey));
 }
 
 // 대상을 모르는 줄은 읽어 봐야 그 대상의 줄인지 알 수 있어 함께 넣는다
@@ -181,7 +181,7 @@ export function pickRowsToRead(rows: LogRow[], targetKey: string | null): LogRow
   if (targetKey === null) {
     return rows;
   }
-  return rows.filter((row) => row.target === null || isRowOfTarget(row, targetKey));
+  return rows.filter((row: LogRow): boolean => row.target === null || isRowOfTarget(row, targetKey));
 }
 
 function isRowOfTarget(row: LogRow, targetKey: string): boolean {
@@ -191,21 +191,21 @@ function isRowOfTarget(row: LogRow, targetKey: string): boolean {
   return row.issue !== null && targetKey === `issue#${row.issue}`;
 }
 
-interface LogDay {
+export interface LogDay {
   label: string;
   rows: LogRow[];
 }
 
-export function groupRowsByDay(rows: LogRow[], now: Date = new Date()): LogDay[] {
-  const rowsByLabel = new Map<string, LogRow[]>();
+export function groupRowsByDay(rows: readonly LogRow[], now: Date = new Date()): LogDay[] {
+  const rowsByLabel: Map<string, LogRow[]> = new Map<string, LogRow[]>();
   const noTimeRows: LogRow[] = [];
   for (const row of rows) {
     if (row.started === null) {
       noTimeRows.push(row);
       continue;
     }
-    const label = getDayLabel(row.started, now);
-    const dayRows = rowsByLabel.get(label) ?? [];
+    const label: string = getDayLabel(row.started, now);
+    const dayRows: LogRow[] = rowsByLabel.get(label) ?? [];
     rowsByLabel.set(label, [...dayRows, row]);
   }
 
@@ -220,15 +220,15 @@ export function groupRowsByDay(rows: LogRow[], now: Date = new Date()): LogDay[]
 }
 
 export function getDayLabel(time: string, now: Date = new Date()): string {
-  const date = new Date(time);
-  const daysAgo = Math.round((getDayStart(now) - getDayStart(date)) / DAY_MS);
+  const date: Date = new Date(time);
+  const daysAgo: number = Math.round((getDayStart(now) - getDayStart(date)) / DAY_MS);
   if (daysAgo === 0) {
     return "오늘";
   }
   if (daysAgo === 1) {
     return "어제";
   }
-  const dayText = `${date.getMonth() + 1}월 ${date.getDate()}일`;
+  const dayText: string = `${date.getMonth() + 1}월 ${date.getDate()}일`;
   if (date.getFullYear() === now.getFullYear()) {
     return dayText;
   }

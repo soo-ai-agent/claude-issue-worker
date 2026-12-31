@@ -1,4 +1,4 @@
-import { type Dispatch, type SetStateAction, useId, useRef, useState } from "react";
+import { type Dispatch, type SetStateAction, useId, useRef, useState, type JSX, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 
@@ -9,8 +9,7 @@ import { useFileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView } from "@/features/editor/types";
 import { getCodePath } from "@/features/editor/utils/code-path";
 import type { CommitBlock } from "@/features/editor/utils/commit-block";
-import { getConflictPaths, getDraftPaths, moveDraftsToBase, removeDrafts } from "@/features/editor/utils/drafts";
-import type { Draft, DraftSet } from "@/features/editor/utils/drafts";
+import { type Draft, type DraftSet, getConflictPaths, getDraftPaths, moveDraftsToBase, removeDrafts } from "@/features/editor/utils/drafts";
 import { findFileEntry } from "@/features/editor/utils/file-list";
 import type { TreeEntry } from "@/types/shared";
 import styles from "./commit-panel.module.css";
@@ -28,21 +27,20 @@ interface CommitPanelProps {
   onLastDraftRemoved: () => void;
 }
 
-export function CommitPanel({ branch, issueNumber, codeRef, entries, drafts, setDrafts, commitBlock, selectedPath, onCommitted, onLastDraftRemoved }: CommitPanelProps) {
+export function CommitPanel({ branch, issueNumber, codeRef, entries, drafts, setDrafts, commitBlock, selectedPath, onCommitted, onLastDraftRemoved }: CommitPanelProps): JSX.Element {
   const address = useFileAddress();
   const [revertPath, setRevertPath] = useState<string | null>(null);
-  const panelRef = useRef<HTMLElement>(null);
-  const titleId = useId();
-  const draftPaths = getDraftPaths(drafts);
-  const conflictPaths = getConflictPaths(drafts, entries);
-  const deletedPaths = conflictPaths.filter((path) => findFileEntry(entries, path) === null);
-  const changedPaths = conflictPaths.filter((path) => !deletedPaths.includes(path));
-  const isSelectedEdited = selectedPath !== null && draftPaths.includes(selectedPath);
-  const impactPath = isSelectedEdited ? selectedPath : draftPaths[0];
+  const panelRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
+  const titleId: string = useId();
+  const draftPaths: string[] = getDraftPaths(drafts);
+  const conflictPaths: string[] = getConflictPaths(drafts, entries);
+  const deletedPaths: string[] = conflictPaths.filter((path: string): boolean => findFileEntry(entries, path) === null);
+  const changedPaths: string[] = conflictPaths.filter((path: string): boolean => !deletedPaths.includes(path));
+  const impactPath: string = selectedPath !== null && draftPaths.includes(selectedPath) ? selectedPath : draftPaths[0];
 
   // 확인 창이 떠 있으면 창 밖으로 포커스를 옮길 수 없어, 창이 닫힌 화면부터 그린다
-  function changeDrafts(change: (set: DraftSet) => DraftSet) {
-    flushSync(() => {
+  function changeDrafts(change: (set: DraftSet) => DraftSet): void {
+    flushSync((): void => {
       setDrafts(change);
       setRevertPath(null);
     });
@@ -53,8 +51,8 @@ export function CommitPanel({ branch, issueNumber, codeRef, entries, drafts, set
     }
   }
 
-  function acceptNewCommit() {
-    changeDrafts((set) => moveDraftsToBase(set, entries, codeRef));
+  function acceptNewCommit(): void {
+    changeDrafts((set: DraftSet): DraftSet => moveDraftsToBase(set, entries, codeRef));
   }
 
   return (
@@ -66,21 +64,23 @@ export function CommitPanel({ branch, issueNumber, codeRef, entries, drafts, set
         <span className={styles.unsaved}>아직 올리지 않음</span>
       </h3>
       <ul className={styles.files}>
-        {draftPaths.map((path) => (
-          <li key={path}>
-            <Link className={styles.file} to={getCodePath(address.branch, path, null)}>
-              <code>{path}</code>
-            </Link>
-            {changedPaths.includes(path) ? <span className={styles.conflict}>그 사이 바뀜</span> : <></>}
-            {deletedPaths.includes(path) ? <span className={styles.conflict}>그 사이 지워짐</span> : <></>}
-            <Link className={styles.action} to={getCodePath(address.branch, path, null, CodeView.DIFF)}>
-              바뀐 곳 보기
-            </Link>
-            <Button className={styles.action} onClick={() => setRevertPath(path)}>
-              되돌리기<span className="sr-only"> — {path}</span>
-            </Button>
-          </li>
-        ))}
+        {draftPaths.map(
+          (path: string): JSX.Element => (
+            <li key={path}>
+              <Link className={styles.file} to={getCodePath(address.branch, path, null)}>
+                <code>{path}</code>
+              </Link>
+              {changedPaths.includes(path) ? <span className={styles.conflict}>그 사이 바뀜</span> : <></>}
+              {deletedPaths.includes(path) ? <span className={styles.conflict}>그 사이 지워짐</span> : <></>}
+              <Link className={styles.action} to={getCodePath(address.branch, path, null, CodeView.DIFF)}>
+                바뀐 곳 보기
+              </Link>
+              <Button className={styles.action} onClick={(): void => setRevertPath(path)}>
+                되돌리기<span className="sr-only"> — {path}</span>
+              </Button>
+            </li>
+          ),
+        )}
       </ul>
       <p className={styles.note}>
         <Link to={getCodePath(address.branch, impactPath, null, CodeView.IMPACT, true)}>고친 파일{draftPaths.length > 1 ? " 모두의 " : "의 "}영향 범위 보기</Link>
@@ -101,8 +101,8 @@ export function CommitPanel({ branch, issueNumber, codeRef, entries, drafts, set
           title="이 파일에서 고친 내용을 버릴까요?"
           confirmLabel="버리기"
           isPending={false}
-          onClose={() => setRevertPath(null)}
-          onConfirm={() => changeDrafts((set) => removeDrafts(set, [revertPath]))}
+          onClose={(): void => setRevertPath(null)}
+          onConfirm={(): void => changeDrafts((set: DraftSet): DraftSet => removeDrafts(set, [revertPath]))}
         >
           <p>
             <code className="data">{revertPath}</code> 를 올라가 있는 코드로 되돌려요. 버린 내용은 되살릴 수 없어요.
@@ -115,7 +115,7 @@ export function CommitPanel({ branch, issueNumber, codeRef, entries, drafts, set
   );
 }
 
-function findBlockedReason(commitBlock: CommitBlock | null, conflictPaths: string[]) {
+function findBlockedReason(commitBlock: CommitBlock | null, conflictPaths: readonly string[]): string | null {
   if (commitBlock !== null) {
     return commitBlock.reason;
   }
@@ -133,7 +133,7 @@ interface NewCommitNoticeProps {
   onAccept: () => void;
 }
 
-function NewCommitNotice({ changedPaths, deletedPaths, base, codeRef, onAccept }: NewCommitNoticeProps) {
+function NewCommitNotice({ changedPaths, deletedPaths, base, codeRef, onAccept }: NewCommitNoticeProps): JSX.Element {
   if (deletedPaths.length > 0) {
     return (
       <div className={styles.warning} role="status">
@@ -170,14 +170,16 @@ function NewCommitNotice({ changedPaths, deletedPaths, base, codeRef, onAccept }
   return <></>;
 }
 
-function PathList({ paths }: { paths: string[] }) {
+function PathList({ paths }: { paths: string[] }): JSX.Element {
   return (
     <ul>
-      {paths.map((path) => (
-        <li key={path}>
-          <code className="data">{path}</code>
-        </li>
-      ))}
+      {paths.map(
+        (path: string): JSX.Element => (
+          <li key={path}>
+            <code className="data">{path}</code>
+          </li>
+        ),
+      )}
     </ul>
   );
 }

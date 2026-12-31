@@ -1,9 +1,8 @@
 import { REQUIRED_SKILLS } from "@/config/claude";
 import { splitNames } from "@/features/skills/utils/shared-skills";
-import { AgentPart, SkillAction } from "@/features/skills/types";
-import type { SharedSkill, SkillChange } from "@/features/skills/types";
+import { AgentPart, type SharedSkill, SkillAction, type SkillChange } from "@/features/skills/types";
 
-interface AgentPartInfo {
+export interface AgentPartInfo {
   setting: string;
   name: string;
   when: string;
@@ -38,23 +37,23 @@ export const AGENT_PARTS: Record<AgentPart, AgentPartInfo> = {
 };
 
 export function findPartsUsingSkill(values: Record<string, string>, name: string): string[] {
-  const parts = Object.values(AGENT_PARTS);
-  const usingParts = parts.filter(({ setting }) => splitNames(values[setting]).includes(name));
-  return usingParts.map((part) => part.name);
+  const parts: AgentPartInfo[] = Object.values(AGENT_PARTS);
+  const usingParts: AgentPartInfo[] = parts.filter(({ setting }: AgentPartInfo): boolean => splitNames(values[setting]).includes(name));
+  return usingParts.map((part: AgentPartInfo): string => part.name);
 }
 
 export function getChosenNames(savedText: string | undefined): string[] {
-  return splitNames(savedText).filter((name) => !REQUIRED_SKILLS.includes(name));
+  return splitNames(savedText).filter((name: string): boolean => !REQUIRED_SKILLS.includes(name));
 }
 
 // ponytail: 이름의 낱말만 본다. 설명에는 「리뷰할 때도 쓴다」처럼 여러 일이 함께 적혀 모두 걸린다
 export function isHelpfulSkill(name: string, part: AgentPart): boolean {
-  const words = name.toLowerCase().split(/[-_.]/);
-  return words.some((word) => AGENT_PARTS[part].helpfulWords.includes(word));
+  const words: string[] = name.toLowerCase().split(/[-_.]/);
+  return words.some((word: string): boolean => AGENT_PARTS[part].helpfulWords.includes(word));
 }
 
-export function makeConnectionSettings(repo: string, ref: string, groups: string[]): Record<string, string> {
-  const isOff = repo === "";
+export function makeConnectionSettings(repo: string, ref: string, groups: readonly string[]): Record<string, string> {
+  const isOff: boolean = repo === "";
   return {
     CLAUDE_SKILLS_REPO: repo,
     CLAUDE_SKILLS_REF: isOff ? "" : ref,

@@ -1,8 +1,8 @@
-const MINUTE_MS = 60_000;
-const DAY_MS = 24 * 60 * MINUTE_MS;
+const MINUTE_MS: number = 60_000;
+const DAY_MS: number = 24 * 60 * MINUTE_MS;
 
 export function countMinutesSince(time: string): number {
-  const passedMs = Date.now() - new Date(time).getTime();
+  const passedMs: number = Date.now() - new Date(time).getTime();
   return Math.max(0, Math.floor(passedMs / MINUTE_MS));
 }
 
@@ -31,10 +31,10 @@ function getHourMinute(date: Date): string {
 }
 
 export function getShortTimeText(time: string, now: Date = new Date()): string {
-  const date = new Date(time);
-  const clock = getHourMinute(date);
-  const isThisYear = date.getFullYear() === now.getFullYear();
-  const isToday = date.toDateString() === now.toDateString();
+  const date: Date = new Date(time);
+  const clock: string = getHourMinute(date);
+  const isThisYear: boolean = date.getFullYear() === now.getFullYear();
+  const isToday: boolean = date.toDateString() === now.toDateString();
   if (isToday) {
     return clock;
   }
@@ -45,20 +45,20 @@ export function getShortTimeText(time: string, now: Date = new Date()): string {
 }
 
 export function getFullTimeText(time: string): string {
-  const date = new Date(time);
+  const date: Date = new Date(time);
   return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일 ${getHourMinute(date)}`;
 }
 
 export function getTimeTextWithClock(time: string): string {
-  const isThisYear = new Date(time).getFullYear() === new Date().getFullYear();
+  const isThisYear: boolean = new Date(time).getFullYear() === new Date().getFullYear();
   return isThisYear ? getShortTimeText(time) : getFullTimeText(time);
 }
 
 // GitHub 은 마감일을 UTC 시각으로 보내므로, 시간대에 따라 하루 밀리지 않게 날짜 부분만 쓴다
 export function countDaysUntil(dueOn: string, now: Date = new Date()): number {
   const [year, month, day] = dueOn.slice(0, 10).split("-").map(Number);
-  const due = Date.UTC(year, month - 1, day);
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const due: number = Date.UTC(year, month - 1, day);
+  const today: number = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.round((due - today) / DAY_MS);
 }
 

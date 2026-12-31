@@ -1,7 +1,7 @@
+import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
 import { getIssueBranch } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
-import { PersonCause, Progress, Stage } from "@/features/dashboard/types";
-import type { IssueCard, StageState } from "@/features/dashboard/types";
+import { type IssueCard, PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
 import { findRunRole, findUnfinishedRun, getPullRequestNumbers } from "@/features/dashboard/utils/issue-runs";
 import { findPersonGuide, isWaitingForMerge } from "@/features/dashboard/utils/person";
 import { findPullRequest } from "@/lib/github/branch";
@@ -54,26 +54,26 @@ export const NEXT_TEXT: Partial<Record<Stage, string>> = {
 
 export const FLOW_STAGES: Stage[] = [Stage.QUEUE, Stage.WORK, Stage.TEST, Stage.REVIEW, Stage.CI, Stage.MERGE, Stage.CLOSED];
 
-export function getIssueStage(issue: Issue, pullRequest: PullRequest | null, runs: WorkflowRun[], hasReply: boolean = false): StageState {
+export function getIssueStage(issue: Issue, pullRequest: PullRequest | null, runs: readonly WorkflowRun[], hasReply: boolean = false): StageState {
   if (issue.state === "closed") {
     return { progress: Progress.WAITING, stage: Stage.CLOSED };
   }
 
-  const prNumbers = getPullRequestNumbers(pullRequest);
-  const run = findUnfinishedRun(runs, issue.number, prNumbers);
-  const role = run === null ? null : findRunRole(run);
+  const prNumbers: number[] = getPullRequestNumbers(pullRequest);
+  const run: WorkflowRun | null = findUnfinishedRun(runs, issue.number, prNumbers);
+  const role: Stage | null = run === null ? null : findRunRole(run);
   if (run !== null && role !== null) {
-    const since = run.status === "in_progress" ? run.run_started_at : null;
+    const since: string | null = run.status === "in_progress" ? run.run_started_at : null;
     return { progress: Progress.RUNNING, stage: role, since };
   }
 
-  const state = getStageByLabels(issue, pullRequest, hasReply);
-  const allLabels = [...getLabelNames(issue.labels), ...getLabelNames(pullRequest?.labels ?? [])];
+  const state: StageState = getStageByLabels(issue, pullRequest, hasReply);
+  const allLabels: string[] = [...getLabelNames(issue.labels), ...getLabelNames(pullRequest?.labels ?? [])];
   if (!allLabels.includes(EngineLabel.LIMIT)) {
     return state;
   }
   // 한도로 쉬는 이슈는 한도가 풀리면 스스로 이어 가므로 사람을 부르지 않는다.
-  const stage = state.progress === Progress.NEEDS_PERSON ? Stage.WORK : state.stage;
+  const stage: Stage = state.progress === Progress.NEEDS_PERSON ? Stage.WORK : state.stage;
   return { progress: Progress.LIMITED, stage };
 }
 
@@ -87,10 +87,10 @@ const STAGE_BY_PULL_REQUEST_LABEL: [string, Stage][] = [
 ];
 
 // 엔진(dispatch, cleanup)이 쓰는 시간과 같아야 한다.
-const WORKING_MAX_MINUTES = 120;
+const WORKING_MAX_MINUTES: number = 120;
 
 function getStageByLabels(issue: Issue, pullRequest: PullRequest | null, hasReply: boolean): StageState {
-  const prLabels = getLabelNames(pullRequest?.labels ?? []);
+  const prLabels: string[] = getLabelNames(pullRequest?.labels ?? []);
   if (prLabels.includes(EngineLabel.HALTED)) {
     return makePersonState(PersonCause.HALTED);
   }
@@ -100,7 +100,7 @@ function getStageByLabels(issue: Issue, pullRequest: PullRequest | null, hasRepl
     }
   }
 
-  const issueLabels = getLabelNames(issue.labels);
+  const issueLabels: string[] = getLabelNames(issue.labels);
   if (issueLabels.includes(EngineLabel.WORKING)) {
     // GitHub 은 라벨을 붙일 때도 updated_at 을 바꾸므로 라벨은 적어도 이만큼 오래됐다.
     if (countMinutesSince(issue.updated_at) > WORKING_MAX_MINUTES) {
@@ -121,13 +121,13 @@ function makePersonState(cause: PersonCause): StageState {
   return { progress: Progress.NEEDS_PERSON, stage: Stage.PERSON, cause };
 }
 
-export function getLabelNames(labels: Label[]): string[] {
-  return labels.map((label) => label.name);
+export function getLabelNames(labels: readonly Label[]): string[] {
+  return labels.map((label: Label): string => label.name);
 }
 
 export function getDetailStage(detail: IssueDetail): StageState {
-  const openPullRequest = detail.pullRequest?.state === "open" ? detail.pullRequest : null;
-  const hasReply = hasPersonReply(detail.comments);
+  const openPullRequest: PullRequest | null = detail.pullRequest?.state === "open" ? detail.pullRequest : null;
+  const hasReply: boolean = hasPersonReply(detail.comments);
   return getIssueStage(detail.issue, openPullRequest, detail.runs, hasReply);
 }
 
@@ -138,7 +138,7 @@ export function makeStageSentence(state: StageState): string {
     }
     return `${ROLE_TEXT[state.stage]} 실행이 도는 중이에요 (${countMinutesSince(state.since)}분째)`;
   }
-  const guide = findPersonGuide(state);
+  const guide: PersonGuide | null = findPersonGuide(state);
   if (guide !== null) {
     return guide.whatHappened;
   }
@@ -155,10 +155,10 @@ export function makeStageSentence(state: StageState): string {
 }
 
 export function makeIssueCards(board: Board): IssueCard[] {
-  return board.issues.map((issue) => {
-    const pullRequest = findPullRequest(board.pullRequests, getIssueBranch(issue.number));
-    const hasReply = board.repliedIssueNumbers.includes(issue.number);
-    const state = getIssueStage(issue, pullRequest, board.runs, hasReply);
+  return board.issues.map((issue: Issue) => {
+    const pullRequest: PullRequest | null = findPullRequest(board.pullRequests, getIssueBranch(issue.number));
+    const hasReply: boolean = board.repliedIssueNumbers.includes(issue.number);
+    const state: StageState = getIssueStage(issue, pullRequest, board.runs, hasReply);
     return { issue, pullRequest, state };
   });
 }
@@ -167,17 +167,17 @@ export function isPersonTurn(state: StageState): boolean {
   return state.progress === Progress.NEEDS_PERSON || isWaitingForMerge(state);
 }
 
-export function getPersonTodoCandidates(cards: IssueCard[]): IssueCard[] {
-  const candidates = cards.filter((card) => isPersonTurn(card.state));
-  const stoppedCards = candidates.filter((card) => !isWaitingForMerge(card.state));
-  const mergeCards = candidates.filter((card) => isWaitingForMerge(card.state));
+export function getPersonTodoCandidates(cards: readonly IssueCard[]): IssueCard[] {
+  const candidates: IssueCard[] = cards.filter((card: IssueCard): boolean => isPersonTurn(card.state));
+  const stoppedCards: IssueCard[] = candidates.filter((card: IssueCard): boolean => !isWaitingForMerge(card.state));
+  const mergeCards: IssueCard[] = candidates.filter((card: IssueCard): boolean => isWaitingForMerge(card.state));
   return [...stoppedCards, ...mergeCards];
 }
 
-export function getPullRequestsWithoutCard(pullRequests: PullRequest[], cards: IssueCard[]): PullRequest[] {
-  const numbersWithCard = cards.map((card) => card.pullRequest?.number);
-  return pullRequests.filter((pullRequest) => {
-    const isWorkerBranch = pullRequest.head.ref.startsWith("claude/issue-");
+export function getPullRequestsWithoutCard(pullRequests: readonly PullRequest[], cards: readonly IssueCard[]): PullRequest[] {
+  const numbersWithCard: (number | undefined)[] = cards.map((card: IssueCard): number | undefined => card.pullRequest?.number);
+  return pullRequests.filter((pullRequest: PullRequest): boolean => {
+    const isWorkerBranch: boolean = pullRequest.head.ref.startsWith("claude/issue-");
     return isWorkerBranch && !numbersWithCard.includes(pullRequest.number);
   });
 }

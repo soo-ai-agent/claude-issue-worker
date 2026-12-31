@@ -4,8 +4,8 @@ import { expect, test } from "vitest";
 
 import { HowRoute } from "@/pages/how/how";
 
-test("흐름 줄은 홈의 순서 띠와 같은 단계 이름에 역할을 붙여 적는다", () => {
-  const html = renderToString(
+test("흐름 줄은 홈의 순서 띠와 같은 단계 이름에 역할을 붙여 적는다", (): void => {
+  const html: string = renderToString(
     <MemoryRouter>
       <HowRoute />
     </MemoryRouter>,

@@ -5,7 +5,7 @@ import type { LineHistoryRange } from "@/features/editor/types";
 import { api, GITHUB_API } from "@/lib/api-client";
 import { ApiError } from "@/lib/api-error";
 
-const QUERY = `query($owner: String!, $name: String!, $ref: String!, $path: String!) {
+const QUERY: string = `query($owner: String!, $name: String!, $ref: String!, $path: String!) {
   repository(owner: $owner, name: $name) {
     object(expression: $ref) {
       ... on Commit {
@@ -18,12 +18,12 @@ const QUERY = `query($owner: String!, $name: String!, $ref: String!, $path: Stri
 }`;
 
 // sha 는 링크 주소에 들어가므로 16진수가 아니면 버린다
-const SHA = /^[0-9a-f]{40,64}$/;
+const SHA: RegExp = /^[0-9a-f]{40,64}$/;
 
 export function lineHistoryOptions(ref: string, path: string, isEnabled: boolean) {
   return queryOptions({
     queryKey: ["line-history", ref, path],
-    queryFn: () => getLineHistory(ref, path),
+    queryFn: (): Promise<LineHistoryRange[]> => getLineHistory(ref, path),
     enabled: isEnabled,
     staleTime: ref === "HEAD" ? 0 : Infinity,
   });
@@ -31,7 +31,7 @@ export function lineHistoryOptions(ref: string, path: string, isEnabled: boolean
 
 async function getLineHistory(ref: string, path: string): Promise<LineHistoryRange[]> {
   const [owner, name] = REPOSITORY.split("/");
-  const body = await api.post<unknown>(`${GITHUB_API}/graphql`, {
+  const body: unknown = await api.post<unknown>(`${GITHUB_API}/graphql`, {
     query: QUERY,
     variables: { owner, name, ref, path },
   });
@@ -40,25 +40,25 @@ async function getLineHistory(ref: string, path: string): Promise<LineHistoryRan
 
 export function readLineHistory(body: unknown): LineHistoryRange[] {
   // GraphQL 은 실패해도 200 으로 답한다
-  const errors = readList(readField(body, "errors"));
+  const errors: unknown[] = readList(readField(body, "errors"));
   if (typeof body !== "object" || body === null || errors.length > 0) {
     throw new ApiError(403, "POST", "/graphql", readText(readField(errors[0], "message")));
   }
-  const repository = readField(readField(body, "data"), "repository");
-  const blame = readField(readField(repository, "object"), "blame");
-  const ranges = readList(readField(blame, "ranges"));
-  return ranges.map(readRange).filter((range) => range !== null);
+  const repository: unknown = readField(readField(body, "data"), "repository");
+  const blame: unknown = readField(readField(repository, "object"), "blame");
+  const ranges: unknown[] = readList(readField(blame, "ranges"));
+  return ranges.map(readRange).filter((range: LineHistoryRange | null): range is LineHistoryRange => range !== null);
 }
 
 function readRange(value: unknown): LineHistoryRange | null {
-  const startLine = readField(value, "startingLine");
-  const endLine = readField(value, "endingLine");
+  const startLine: unknown = readField(value, "startingLine");
+  const endLine: unknown = readField(value, "endingLine");
   if (!isLineNumber(startLine) || !isLineNumber(endLine) || endLine < startLine) {
     return null;
   }
-  const commit = readField(value, "commit");
-  const sha = readText(readField(commit, "oid"));
-  const committedAt = readText(readField(commit, "committedDate"));
+  const commit: unknown = readField(value, "commit");
+  const sha: string = readText(readField(commit, "oid"));
+  const committedAt: string = readText(readField(commit, "committedDate"));
   if (!SHA.test(sha) || Number.isNaN(Date.parse(committedAt))) {
     return null;
   }
@@ -76,7 +76,7 @@ function readRange(value: unknown): LineHistoryRange | null {
 }
 
 function readAuthor(author: unknown): string {
-  const login = readText(readField(readField(author, "user"), "login"));
+  const login: string = readText(readField(readField(author, "user"), "login"));
   return login === "" ? readText(readField(author, "name")) : login;
 }
 

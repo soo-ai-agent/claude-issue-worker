@@ -1,5 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import type { ChangeEvent, JSX } from "react";
+import type { Repository } from "@/types/github";
+import type { Board, IssueDetail } from "@/types/shared";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { Link, useNavigate, useSearchParams, type NavigateFunction } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -9,13 +12,13 @@ import { findIssueNumber, getIssueBranch } from "@/config/dashboard";
 import { FILES_PATH, getFilesPath } from "@/config/paths";
 import styles from "@/features/editor/components/files/files.module.css";
 import { Workbench } from "@/features/editor/components/files/workbench";
-import { makeBranchOptions } from "@/features/editor/utils/branch-options";
+import { makeBranchOptions, type BranchOption } from "@/features/editor/utils/branch-options";
 import { isNotFound } from "@/lib/error-message";
 import { boardOptions } from "@/lib/github/board";
 import { issueDetailOptions } from "@/lib/github/issue";
 import { repositoryOptions } from "@/lib/github/repository";
 
-export function FilesRoute() {
+export function FilesRoute(): JSX.Element {
   return (
     <div data-full-width="">
       <PageHeader title="파일" description="파일을 열어 고치고 커밋으로 올려요." />
@@ -24,17 +27,17 @@ export function FilesRoute() {
   );
 }
 
-function Files() {
+function Files(): JSX.Element {
   const [searchParams] = useSearchParams();
-  const repositoryQuery = useQuery(repositoryOptions());
+  const repositoryQuery: UseQueryResult<Repository, Error> = useQuery(repositoryOptions());
   if (repositoryQuery.isPending) {
     return <QueryLoading />;
   }
   if (repositoryQuery.isLoadingError) {
     return <QueryErrorNotice error={repositoryQuery.error} />;
   }
-  const defaultBranch = repositoryQuery.data.default_branch;
-  const branch = searchParams.get("branch") ?? defaultBranch;
+  const defaultBranch: string = repositoryQuery.data.default_branch;
+  const branch: string = searchParams.get("branch") ?? defaultBranch;
   return (
     <>
       <BranchPicker defaultBranch={defaultBranch} branch={branch} />
@@ -48,21 +51,21 @@ interface BranchProps {
   branch: string;
 }
 
-function BranchPicker({ defaultBranch, branch }: BranchProps) {
-  const navigate = useNavigate();
-  const boardQuery = useQuery(boardOptions());
-  const isDefault = branch === defaultBranch;
-  const issueNumber = isDefault ? null : findIssueNumber(branch);
-  const options = makeBranchOptions(boardQuery.data?.issues ?? [], issueNumber);
+function BranchPicker({ defaultBranch, branch }: BranchProps): JSX.Element {
+  const navigate: NavigateFunction = useNavigate();
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const isDefault: boolean = branch === defaultBranch;
+  const issueNumber: number | null = isDefault ? null : findIssueNumber(branch);
+  const options: BranchOption[] = makeBranchOptions(boardQuery.data?.issues ?? [], issueNumber);
 
-  function openBranch(nextBranch: string) {
+  function openBranch(nextBranch: string): void {
     void navigate(getFilesPath(nextBranch === defaultBranch ? null : nextBranch));
   }
 
   return (
     <div className={styles.picker}>
       <label htmlFor="files-branch">어느 코드를 볼까요?</label>
-      <select id="files-branch" value={branch} onChange={(event) => openBranch(event.target.value)}>
+      <select id="files-branch" value={branch} onChange={(event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>): void => openBranch(event.target.value)}>
         <option value={defaultBranch}>기본 코드 ({defaultBranch})</option>
         {!isDefault && issueNumber === null ? (
           <option value={branch} disabled>
@@ -71,22 +74,24 @@ function BranchPicker({ defaultBranch, branch }: BranchProps) {
         ) : (
           <></>
         )}
-        {options.map((option) => (
-          <option key={option.branch} value={option.branch}>
-            {option.label}
-          </option>
-        ))}
+        {options.map(
+          (option: BranchOption): JSX.Element => (
+            <option key={option.branch} value={option.branch}>
+              {option.label}
+            </option>
+          ),
+        )}
       </select>
       {boardQuery.error !== null ? <QueryErrorNotice error={boardQuery.error} /> : <></>}
     </div>
   );
 }
 
-function BranchFiles({ defaultBranch, branch }: BranchProps) {
+function BranchFiles({ defaultBranch, branch }: BranchProps): JSX.Element {
   if (branch === defaultBranch) {
     return <Workbench branch={branch} detail={null} />;
   }
-  const issueNumber = findIssueNumber(branch);
+  const issueNumber: number | null = findIssueNumber(branch);
   if (issueNumber !== null) {
     return <IssueFiles issueNumber={issueNumber} />;
   }
@@ -108,8 +113,8 @@ function BranchFiles({ defaultBranch, branch }: BranchProps) {
   );
 }
 
-function IssueFiles({ issueNumber }: { issueNumber: number }) {
-  const detailQuery = useQuery(issueDetailOptions(issueNumber));
+function IssueFiles({ issueNumber }: { issueNumber: number }): JSX.Element {
+  const detailQuery: UseQueryResult<IssueDetail, Error> = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending) {
     return <QueryLoading />;
   }

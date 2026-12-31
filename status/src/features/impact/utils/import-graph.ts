@@ -2,8 +2,8 @@ import type { FileIndex, ImportGraph } from "@/features/impact/types";
 import { isCount, isObject, isSha } from "@/features/impact/utils/json-check";
 
 // 아래 한도는 엔진(shared/impact 의 graph.js, files.js)과 같아야 두 결과가 어긋나지 않는다
-const MAX_FILES = 20000;
-const MAX_PATH_LENGTH = 200;
+const MAX_FILES: number = 20000;
+const MAX_PATH_LENGTH: number = 200;
 
 export function parseImportGraph(text: string): ImportGraph | null {
   try {
@@ -17,8 +17,8 @@ function readImportGraph(value: unknown): ImportGraph | null {
   if (!isObject(value) || value.version !== 1) {
     return null;
   }
-  const { sha, scanned, files, importers, tests, ambient, unresolved } = value;
-  const { hidden, brokenConfigs, unparsed } = value;
+  const { sha, scanned, files, importers, tests, ambient, unresolved }: Record<string, unknown> = value;
+  const { hidden, brokenConfigs, unparsed }: Record<string, unknown> = value;
   if (!isSha(sha) || !isCount(scanned)) {
     return null;
   }
@@ -28,7 +28,7 @@ function readImportGraph(value: unknown): ImportGraph | null {
   if (!isFileList(files)) {
     return null;
   }
-  const fileCount = files.length;
+  const fileCount: number = files.length;
   if (!isImporterTable(importers, fileCount) || !isUnresolvedTable(unresolved, fileCount)) {
     return null;
   }
@@ -69,7 +69,7 @@ function makeTooLargeGraph(sha: string, scanned: number): ImportGraph {
   };
 }
 
-function hasNoRepeats(list: unknown[]): boolean {
+function hasNoRepeats(list: readonly unknown[]): boolean {
   return new Set(list).size === list.length;
 }
 
@@ -86,15 +86,15 @@ function isIndex(value: unknown, fileCount: number): boolean {
 }
 
 function isIndexList(value: unknown, fileCount: number): value is FileIndex[] {
-  return Array.isArray(value) && value.length <= fileCount && hasNoRepeats(value) && value.every((index) => isIndex(index, fileCount));
+  return Array.isArray(value) && value.length <= fileCount && hasNoRepeats(value) && value.every((index): boolean => isIndex(index, fileCount));
 }
 
 function isImporterTable(value: unknown, fileCount: number): value is FileIndex[][] {
-  return Array.isArray(value) && value.length === fileCount && value.every((importers) => isIndexList(importers, fileCount));
+  return Array.isArray(value) && value.length === fileCount && value.every((importers): importers is number[] => isIndexList(importers, fileCount));
 }
 
 function isUnresolvedTable(value: unknown, fileCount: number): value is [FileIndex, number][] {
-  return Array.isArray(value) && value.length <= fileCount && value.every((pair) => isUnresolvedPair(pair, fileCount));
+  return Array.isArray(value) && value.length <= fileCount && value.every((pair): boolean => isUnresolvedPair(pair, fileCount));
 }
 
 function isUnresolvedPair(value: unknown, fileCount: number): boolean {

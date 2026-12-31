@@ -1,3 +1,5 @@
+import type { JSX, RefObject } from "react";
+import type { Label } from "@/types/github";
 import { Button } from "@/components/ui/button";
 import { EngineLabel } from "@/config/engine";
 import { RunChecks } from "@/features/editor/components/run-checks";
@@ -13,10 +15,10 @@ interface UncheckedNoticeProps {
   onDismiss?: () => void;
 }
 
-export function UncheckedNotice({ detail, sha, isMine, isFocusedOnShow = false, onDismiss }: UncheckedNoticeProps) {
-  const sectionRef = useFocusOnShow(isFocusedOnShow);
+export function UncheckedNotice({ detail, sha, isMine, isFocusedOnShow = false, onDismiss }: UncheckedNoticeProps): JSX.Element {
+  const sectionRef: RefObject<HTMLElement | null> = useFocusOnShow(isFocusedOnShow);
 
-  const hasPassedLabel = detail.pullRequest?.labels.some((label) => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI);
+  const hasPassedLabel: boolean | undefined = detail.pullRequest?.labels.some((label: Label): boolean => label.name === EngineLabel.PASSED || label.name === EngineLabel.CI);
   return (
     <section ref={sectionRef} className={styles.unchecked} tabIndex={-1} aria-label="검사를 거치지 않은 커밋 안내">
       <p role="status">

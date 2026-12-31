@@ -207,7 +207,7 @@ export const ROLES: Role[] = [
   },
 ];
 
-interface LabelInfo {
+export interface LabelInfo {
   label: EngineLabel;
   where: string;
   addedBy: string;
@@ -288,7 +288,7 @@ export const LABEL_INFOS: LabelInfo[] = [
   },
 ];
 
-export const COMMIT_MAX_LINES = 200;
+export const COMMIT_MAX_LINES: number = 200;
 
 export const COMMIT_TYPES: [string, string][] = [
   ["feat", "기능 추가"],
@@ -302,6 +302,6 @@ export const COMMIT_TYPES: [string, string][] = [
   ["comment", "주석"],
   ["chore", "기타 유지보수"],
 ];
-export const NO_COMMIT_TYPE = "type 없음";
+export const NO_COMMIT_TYPE: string = "type 없음";
 
-export const BRAIN_FOLDER = "brain";
+export const BRAIN_FOLDER: string = "brain";

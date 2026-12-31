@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import type { JSX } from "react";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link, useOutletContext } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
@@ -7,14 +8,13 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { TimeText } from "@/components/ui/time-text";
 import { getLogPath } from "@/config/paths";
 import styles from "@/features/dashboard/components/issue/issue-relay.module.css";
-import { findCardRun, makeRelayRounds, makeRelaySource } from "@/features/dashboard/utils/relay";
-import { RELAY_STATUS_TEXT, RelayStatus } from "@/features/dashboard/utils/relay-card";
-import type { RelayCard } from "@/features/dashboard/utils/relay-card";
+import { findCardRun, makeRelayRounds, makeRelaySource, type RelayRound, type RelaySource } from "@/features/dashboard/utils/relay";
+import { RELAY_STATUS_TEXT, type RelayCard, RelayStatus, type RelayLine } from "@/features/dashboard/utils/relay-card";
 import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { makeLatestLogMap, readRunId } from "@/features/logs/utils/logs";
 import { logFilesOptions } from "@/lib/github/logs";
 import type { Comment, WorkflowRun } from "@/types/github";
-import { type IssueDetail, type LogFile, StatusTone } from "@/types/shared";
+import { type IssueDetail, type LogFile, StatusTone, type LogList } from "@/types/shared";
 import { getRunKey } from "@/utils/log-file";
 
 const TONE_BY_STATUS: Record<RelayStatus, StatusTone> = {
@@ -28,13 +28,13 @@ const TONE_BY_STATUS: Record<RelayStatus, StatusTone> = {
   [RelayStatus.WAITING]: StatusTone.WAITING,
 };
 
-export function IssueRelayRoute() {
-  const detail = useOutletContext<IssueDetail>();
-  const { data: logs } = useQuery(logFilesOptions());
-  const isClosed = detail.issue.state === "closed";
-  const source = makeRelaySource(detail);
-  const rounds = makeRelayRounds(source);
-  const logByRunId = makeLatestLogMap(logs?.files ?? []);
+export function IssueRelayRoute(): JSX.Element {
+  const detail: IssueDetail = useOutletContext<IssueDetail>();
+  const { data: logs }: UseQueryResult<LogList, Error> = useQuery(logFilesOptions());
+  const isClosed: boolean = detail.issue.state === "closed";
+  const source: RelaySource = makeRelaySource(detail);
+  const rounds: RelayRound[] = makeRelayRounds(source);
+  const logByRunId: Map<number, LogFile> = makeLatestLogMap(logs?.files ?? []);
 
   return (
     <Section card={false} divided title="역할별 처리 기록" description="역할마다 한 일과 넘긴 곳을 회차별로 보여요. 실패나 수정 요청이 나오면 다음 회차로 넘어가요.">
@@ -43,25 +43,27 @@ export function IssueRelayRoute() {
       ) : (
         <></>
       )}
-      {rounds.map(({ round, cards }) => (
-        <div key={round} className={styles.round}>
-          <h4>{round}회차</h4>
-          <ol className={styles.relay}>
-            {cards.map((card) => {
-              const runId = findRunId(card, source.comments, detail.runs);
-              const log = runId === undefined ? undefined : logByRunId.get(runId);
-              return <RoleCard key={card.role} card={card} round={round} log={log} />;
-            })}
-          </ol>
-        </div>
-      ))}
+      {rounds.map(
+        ({ round, cards }: RelayRound): JSX.Element => (
+          <div key={round} className={styles.round}>
+            <h4>{round}회차</h4>
+            <ol className={styles.relay}>
+              {cards.map((card: RelayCard): JSX.Element => {
+                const runId: number | undefined = findRunId(card, source.comments, detail.runs);
+                const log: LogFile | undefined = runId === undefined ? undefined : logByRunId.get(runId);
+                return <RoleCard key={card.role} card={card} round={round} log={log} />;
+              })}
+            </ol>
+          </div>
+        ),
+      )}
     </Section>
   );
 }
 
-function findRunId(card: RelayCard, comments: Comment[], runs: WorkflowRun[]): number | undefined {
-  const comment = comments.find((candidate) => candidate.html_url === card.url);
-  const runIdInText = readRunId(comment?.body ?? null) ?? readRunId(card.url);
+function findRunId(card: RelayCard, comments: readonly Comment[], runs: readonly WorkflowRun[]): number | undefined {
+  const comment: Comment | undefined = comments.find((candidate: Comment): boolean => candidate.html_url === card.url);
+  const runIdInText: number | null = readRunId(comment?.body ?? null) ?? readRunId(card.url);
   if (runIdInText !== null) {
     return runIdInText;
   }
@@ -74,9 +76,9 @@ interface RoleCardProps {
   log: LogFile | undefined;
 }
 
-function RoleCard({ card, round, log }: RoleCardProps) {
-  const roleName = ROLE_TEXT[card.role];
-  const hasFooter = card.time !== null || card.url !== null || log !== undefined;
+function RoleCard({ card, round, log }: RoleCardProps): JSX.Element {
+  const roleName: string = ROLE_TEXT[card.role];
+  const hasFooter: boolean = card.time !== null || card.url !== null || log !== undefined;
   return (
     <li className={styles.card} data-status={card.status}>
       <div className={styles.head}>
@@ -84,11 +86,13 @@ function RoleCard({ card, round, log }: RoleCardProps) {
         <StatusBadge tone={TONE_BY_STATUS[card.status]} label={RELAY_STATUS_TEXT[card.status]} />
       </div>
       <p className={styles.caption}>무엇을 처리했나</p>
-      {card.doneLines.map((line) => (
-        <p key={line.text} className={line.isFromRecord ? `data ${styles.line}` : styles.line}>
-          {line.text}
-        </p>
-      ))}
+      {card.doneLines.map(
+        (line: RelayLine): JSX.Element => (
+          <p key={line.text} className={line.isFromRecord ? `data ${styles.line}` : styles.line}>
+            {line.text}
+          </p>
+        ),
+      )}
       <p className={styles.caption}>어떻게 넘겼나</p>
       <p className={styles.line}>{card.nextStepText}</p>
       {hasFooter ? (

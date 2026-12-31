@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import type { ReactNode, JSX } from "react";
 
 import { MarkdownView } from "@/components/ui/markdown";
 import { getRunUrl } from "@/config/dashboard";
@@ -19,12 +19,14 @@ interface DraftMessagesProps {
   lostRuns: WorkflowRun[];
 }
 
-export function DraftMessages({ turnRows, waitingPrompt, progressText, lostRuns }: DraftMessagesProps) {
+export function DraftMessages({ turnRows, waitingPrompt, progressText, lostRuns }: DraftMessagesProps): JSX.Element {
   return (
     <ol className={styles.messages} aria-live="polite">
-      {turnRows.map((row) => (
-        <TurnMessages key={row.turn.run} turn={row.turn} isStopped={row.isStopped} />
-      ))}
+      {turnRows.map(
+        (row: DraftTurnRow): JSX.Element => (
+          <TurnMessages key={row.turn.run} turn={row.turn} isStopped={row.isStopped} />
+        ),
+      )}
       {waitingPrompt !== null ? <UserMessage text={waitingPrompt} at={null} choice="" /> : <></>}
       {progressText !== null ? (
         <ClaudeMessage at={null}>
@@ -33,16 +35,18 @@ export function DraftMessages({ turnRows, waitingPrompt, progressText, lostRuns 
       ) : (
         <></>
       )}
-      {lostRuns.map((run) => (
-        <ClaudeMessage key={run.id} at={null} tone="danger">
-          실행이 답을 남기지 못하고 끝났어요. 다시 보내 주세요. <a href={run.html_url}>GitHub 에서 보기</a>
-        </ClaudeMessage>
-      ))}
+      {lostRuns.map(
+        (run: WorkflowRun): JSX.Element => (
+          <ClaudeMessage key={run.id} at={null} tone="danger">
+            실행이 답을 남기지 못하고 끝났어요. 다시 보내 주세요. <a href={run.html_url}>GitHub 에서 보기</a>
+          </ClaudeMessage>
+        ),
+      )}
     </ol>
   );
 }
 
-function TurnMessages({ turn, isStopped }: { turn: Turn; isStopped: boolean }) {
+function TurnMessages({ turn, isStopped }: { turn: Turn; isStopped: boolean }): JSX.Element {
   return (
     <>
       <UserMessage text={removeAttachments(turn.prompt)} at={turn.at} choice={makeOptionsText(readPromptOptions(turn.prompt).options)} />
@@ -57,12 +61,12 @@ function TurnMessages({ turn, isStopped }: { turn: Turn; isStopped: boolean }) {
   );
 }
 
-function ClaudeAnswer({ turn }: { turn: Turn }) {
-  const isRunning = turn.state === TurnState.RUNNING;
-  const jobUrlQuery = useQuery(jobUrlOptions(isRunning ? turn.run : null));
+function ClaudeAnswer({ turn }: { turn: Turn }): JSX.Element {
+  const isRunning: boolean = turn.state === TurnState.RUNNING;
+  const jobUrlQuery: UseQueryResult<string, Error> = useQuery(jobUrlOptions(isRunning ? turn.run : null));
 
   if (isRunning) {
-    const lastActivity = turn.activity.trim().split("\n").at(-1);
+    const lastActivity: string | undefined = turn.activity.trim().split("\n").at(-1);
     return (
       <ClaudeMessage at={null}>
         <Typing text="4/4 단계 · Claude 가 코드를 읽고 답을 쓰는 중이에요. 몇 분 걸려요." />
@@ -74,8 +78,8 @@ function ClaudeAnswer({ turn }: { turn: Turn }) {
     );
   }
 
-  const reply = removeDraftFromReply(turn.reply);
-  const hasDraft = findDraftInReply(turn.reply) !== null;
+  const reply: string = removeDraftFromReply(turn.reply);
+  const hasDraft: boolean = findDraftInReply(turn.reply) !== null;
   return (
     <ClaudeMessage at={turn.at} tone={turn.state === TurnState.DONE ? undefined : "danger"}>
       {reply !== "" ? <MarkdownView text={reply} compact /> : <></>}
@@ -90,7 +94,7 @@ interface UserMessageProps {
   choice: string;
 }
 
-function UserMessage({ text, at, choice }: UserMessageProps) {
+function UserMessage({ text, at, choice }: UserMessageProps): JSX.Element {
   return (
     <li className={styles.message} data-from="user">
       <span className={styles.meta}>
@@ -108,7 +112,7 @@ interface ClaudeMessageProps {
   children: ReactNode;
 }
 
-function ClaudeMessage({ at, tone, children }: ClaudeMessageProps) {
+function ClaudeMessage({ at, tone, children }: ClaudeMessageProps): JSX.Element {
   return (
     <li className={styles.message} data-from="claude" data-tone={tone}>
       <span className={styles.meta}>
@@ -120,7 +124,7 @@ function ClaudeMessage({ at, tone, children }: ClaudeMessageProps) {
   );
 }
 
-function MessageTime({ at }: { at: string | null }) {
+function MessageTime({ at }: { at: string | null }): JSX.Element {
   if (at === null) {
     return <></>;
   }
@@ -135,7 +139,7 @@ function MessageTime({ at }: { at: string | null }) {
   );
 }
 
-function Typing({ text }: { text: string }) {
+function Typing({ text }: { text: string }): JSX.Element {
   return (
     <span className={styles.typing}>
       <span className={styles.dots} aria-hidden="true">

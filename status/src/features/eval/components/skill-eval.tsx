@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import type { ChangeEvent, JSX } from "react";
+import { useQuery, type QueryObserverLoadingErrorResult, type UseQueryResult } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -10,48 +11,50 @@ import { findPreviousPoint } from "@/features/eval/utils/history";
 import { getSourceParam, readSource } from "@/features/eval/utils/source";
 import { getDayText } from "@/utils/time";
 import styles from "./eval-board.module.css";
-import { type EvalPoint, type EvalSource, EvalSourceKind } from "@/features/eval/types";
+import { type EvalPoint, type EvalSource, EvalSourceKind, type EvalSummary } from "@/features/eval/types";
 
 const LATEST_SOURCE: EvalSource = { kind: EvalSourceKind.LATEST };
-const NO_BASELINE = "none";
+const NO_BASELINE: string = "none";
 
-export function SkillEval({ skill }: { skill: string }) {
+export function SkillEval({ skill }: { skill: string }): JSX.Element {
   const [searchParams, setSearchParams] = useSearchParams();
-  const historyQuery = useQuery(evalHistoryOptions(skill));
-  const pullsQuery = useQuery(evalPullsOptions(skill));
+  const historyQuery: UseQueryResult<EvalPoint[], Error> = useQuery(evalHistoryOptions(skill));
+  const pullsQuery: UseQueryResult<number[], Error> = useQuery(evalPullsOptions(skill));
 
-  const history = historyQuery.data ?? [];
-  const candidateSource = readSource(searchParams.get("candidate")) ?? LATEST_SOURCE;
-  const baselineSource = pickBaseline(searchParams.get("baseline"), candidateSource, history);
-  const candidateQuery = useQuery(evalResultOptions(skill, candidateSource));
-  const baselineQuery = useQuery(evalResultOptions(skill, baselineSource));
+  const history: EvalPoint[] = historyQuery.data ?? [];
+  const candidateSource: EvalSource = readSource(searchParams.get("candidate")) ?? LATEST_SOURCE;
+  const baselineSource: EvalSource | null = pickBaseline(searchParams.get("baseline"), candidateSource, history);
+  const candidateQuery: UseQueryResult<EvalSummary | null, Error> = useQuery(evalResultOptions(skill, candidateSource));
+  const baselineQuery: UseQueryResult<EvalSummary | null, Error> = useQuery(evalResultOptions(skill, baselineSource));
 
-  function changeCandidate(param: string) {
-    const nextParams = new URLSearchParams(searchParams);
+  function changeCandidate(param: string): void {
+    const nextParams: URLSearchParams = new URLSearchParams(searchParams);
     nextParams.set("candidate", param);
     nextParams.delete("baseline");
     setSearchParams(nextParams);
   }
 
-  function changeBaseline(param: string) {
-    const nextParams = new URLSearchParams(searchParams);
+  function changeBaseline(param: string): void {
+    const nextParams: URLSearchParams = new URLSearchParams(searchParams);
     nextParams.set("baseline", param);
     setSearchParams(nextParams);
   }
 
-  const isBaselinePending = baselineSource !== null && baselineQuery.isPending;
+  const isBaselinePending: boolean = baselineSource !== null && baselineQuery.isPending;
   if (historyQuery.isPending || pullsQuery.isPending || candidateQuery.isPending || isBaselinePending) {
     return <QueryLoading />;
   }
   const queries = [historyQuery, pullsQuery, candidateQuery, baselineQuery];
-  const failedQuery = queries.find((query) => query.isLoadingError);
+  const failedQuery: QueryObserverLoadingErrorResult<EvalSummary | null, Error> | undefined = queries.find(
+    (query): query is QueryObserverLoadingErrorResult<EvalSummary | null, Error> => query.isLoadingError,
+  );
   if (failedQuery !== undefined) {
     return <QueryErrorNotice error={failedQuery.error} />;
   }
 
-  const candidate = candidateQuery.data ?? null;
-  const candidateParam = getSourceParam(candidateSource);
-  const baselineParam = baselineSource === null ? NO_BASELINE : getSourceParam(baselineSource);
+  const candidate: EvalSummary | null = candidateQuery.data ?? null;
+  const candidateParam: string = getSourceParam(candidateSource);
+  const baselineParam: string = baselineSource === null ? NO_BASELINE : getSourceParam(baselineSource);
 
   return (
     <>
@@ -79,18 +82,18 @@ export function SkillEval({ skill }: { skill: string }) {
   );
 }
 
-function pickBaseline(param: string | null, candidateSource: EvalSource, history: EvalPoint[]): EvalSource | null {
+function pickBaseline(param: string | null, candidateSource: EvalSource, history: readonly EvalPoint[]): EvalSource | null {
   if (param === NO_BASELINE) {
     return null;
   }
-  const askedSource = readSource(param);
+  const askedSource: EvalSource | null = readSource(param);
   if (askedSource !== null) {
     return askedSource;
   }
   if (candidateSource.kind !== EvalSourceKind.LATEST) {
     return LATEST_SOURCE;
   }
-  const previous = findPreviousPoint(history);
+  const previous: EvalPoint | undefined = findPreviousPoint(history);
   return previous === undefined ? null : { kind: EvalSourceKind.COMMIT, sha: previous.sha };
 }
 
@@ -104,14 +107,14 @@ const LATEST_OPTION: SourceOption = {
   label: "기본 브랜치 최신",
 };
 
-function makeCandidateOptions(pulls: number[]): SourceOption[] {
-  const pullOptions = pulls.map((number) => ({ value: `pr-${number}`, label: `PR #${number}` }));
+function makeCandidateOptions(pulls: readonly number[]): SourceOption[] {
+  const pullOptions = pulls.map((number: number) => ({ value: `pr-${number}`, label: `PR #${number}` }));
   return [LATEST_OPTION, ...pullOptions];
 }
 
-function makeBaselineOptions(history: EvalPoint[]): SourceOption[] {
-  const newestFirst = history.toReversed();
-  const commitOptions = newestFirst.map((point) => ({
+function makeBaselineOptions(history: readonly EvalPoint[]): SourceOption[] {
+  const newestFirst: EvalPoint[] = history.toReversed();
+  const commitOptions = newestFirst.map((point: EvalPoint) => ({
     value: point.sha,
     label: `${point.sha.slice(0, 7)} · ${getDayText(point.at)}`,
   }));
@@ -125,16 +128,18 @@ interface SourcePickerProps {
   onChange: (value: string) => void;
 }
 
-function SourcePicker({ label, value, options, onChange }: SourcePickerProps) {
+function SourcePicker({ label, value, options, onChange }: SourcePickerProps): JSX.Element {
   return (
     <label className={styles.picker}>
       <span>{label}</span>
-      <select value={value} onChange={(event) => onChange(event.target.value)}>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
+      <select value={value} onChange={(event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>): void => onChange(event.target.value)}>
+        {options.map(
+          (option: SourceOption): JSX.Element => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ),
+        )}
       </select>
     </label>
   );

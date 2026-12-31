@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 
 import { readFailedTests, readTestSteps, readUnmetCriteria } from "@/features/tests/utils/test-report";
 
-const OLD_REPORT = [
+const OLD_REPORT: string = [
   "## 완료 기준별 결과",
   "| 완료 기준 | 결과 | 어떻게 확인했나 |",
   "|---|---|---|",
@@ -18,7 +18,7 @@ const OLD_REPORT = [
   "| 다른 표 | 값 |",
 ].join("\n");
 
-const REPORT = [
+const REPORT: string = [
   "## 완료 기준별 결과",
   "| 완료 기준 | 결과 | 어떻게 확인했나 |",
   "|---|---|---|",
@@ -33,7 +33,7 @@ const REPORT = [
   "## 실행한 명령과 결과",
 ].join("\n");
 
-it("보고의 「쓴 테스트」 표에서 테스트가 하는 일을 읽는다", () => {
+it("보고의 「쓴 테스트」 표에서 테스트가 하는 일을 읽는다", (): void => {
   expect(readTestSteps(OLD_REPORT)).toEqual([
     {
       name: "장바구니 화면에 담긴 상품의 전체 수량이 보인다",
@@ -48,7 +48,7 @@ it("보고의 「쓴 테스트」 표에서 테스트가 하는 일을 읽는다
   expect(readTestSteps("")).toEqual([]);
 });
 
-it("결과 칸이 있는 표에서도 이름과 하는 일을 그대로 읽고, 표 머리와 구분 줄은 뺀다", () => {
+it("결과 칸이 있는 표에서도 이름과 하는 일을 그대로 읽고, 표 머리와 구분 줄은 뺀다", (): void => {
   expect(readTestSteps(REPORT).slice(0, 2)).toEqual([
     {
       name: "수량에 음수를 넣으면 오류 문구를 돌려준다",
@@ -62,7 +62,7 @@ it("결과 칸이 있는 표에서도 이름과 하는 일을 그대로 읽고, 
   expect(readTestSteps(REPORT)).toHaveLength(4);
 });
 
-it("결과 칸에 ❌ 가 붙은 테스트만 이름과 까닭으로 읽고, 결과 칸이 없는 옛 보고에서는 아무것도 읽지 않는다", () => {
+it("결과 칸에 ❌ 가 붙은 테스트만 이름과 까닭으로 읽고, 결과 칸이 없는 옛 보고에서는 아무것도 읽지 않는다", (): void => {
   expect(readFailedTests(REPORT)).toEqual([
     {
       name: "수량에 0 을 넣어도 오류 문구를 돌려준다",
@@ -74,12 +74,12 @@ it("결과 칸에 ❌ 가 붙은 테스트만 이름과 까닭으로 읽고, 결
   expect(readFailedTests(OLD_REPORT)).toEqual([]);
 });
 
-it("칸 안에 「\\|」 로 적은 | 는 칸을 가르지 않고 글자로 읽는다", () => {
-  const report = ["## 쓴 테스트", "| 테스트 이름 | 하는 일 | 결과 |", "|---|---|---|", "| `a \\|\\| b 를 고른다` | 연다 → 본다 | ❌ 실패 — 기대와 달라요 |"].join("\n");
+it("칸 안에 「\\|」 로 적은 | 는 칸을 가르지 않고 글자로 읽는다", (): void => {
+  const report: string = ["## 쓴 테스트", "| 테스트 이름 | 하는 일 | 결과 |", "|---|---|---|", "| `a \\|\\| b 를 고른다` | 연다 → 본다 | ❌ 실패 — 기대와 달라요 |"].join("\n");
   expect(readFailedTests(report)).toEqual([{ name: "a || b 를 고른다", why: "기대와 달라요" }]);
 });
 
-it("통과하지 못한 완료 기준은 「완료 기준별 결과」 표에서 ❌ 가 붙은 줄만 읽는다", () => {
+it("통과하지 못한 완료 기준은 「완료 기준별 결과」 표에서 ❌ 가 붙은 줄만 읽는다", (): void => {
   expect(readUnmetCriteria(REPORT)).toEqual([{ name: "0 을 넣어도 오류가 보인다", why: "합계가 0원으로 바뀌어요" }]);
   expect(readUnmetCriteria(OLD_REPORT)).toEqual([]);
 });

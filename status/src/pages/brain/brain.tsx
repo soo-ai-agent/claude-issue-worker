@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useMemo, useState, type ChangeEvent, type JSX } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
@@ -17,17 +17,17 @@ import { getNoteName } from "@/features/brain/utils/note";
 import { FileTreeView } from "@/features/editor/components/files/file-tree-view";
 import { buildTree } from "@/features/editor/utils/file-tree";
 import styles from "@/features/brain/components/brain-vault.module.css";
-import type { BrainFolder } from "@/features/brain/types";
+import type { BrainFolder, BrainGraph, GraphNode } from "@/features/brain/types";
 
-export function BrainRoute() {
-  const folderQuery = useQuery({ queryKey: ["brain-vault"], queryFn: getBrainFolder });
+export function BrainRoute(): JSX.Element {
+  const folderQuery: UseQueryResult<BrainFolder, Error> = useQuery({ queryKey: ["brain-vault"], queryFn: getBrainFolder });
   if (folderQuery.isPending) {
     return <QueryLoading />;
   }
   if (folderQuery.isLoadingError) {
     return <QueryErrorNotice error={folderQuery.error} />;
   }
-  const folder = folderQuery.data;
+  const folder: BrainFolder = folderQuery.data;
   return (
     <section>
       <PageHeader title="브레인" description="일꾼이 일을 마칠 때마다 남기는 작업 기록과 설계 결정 노트예요. 다음 일을 시작할 때 먼저 읽어요." />
@@ -36,7 +36,7 @@ export function BrainRoute() {
   );
 }
 
-function NoNotes({ branch }: { branch: string }) {
+function NoNotes({ branch }: { branch: string }): JSX.Element {
   return (
     <EmptyState
       title={`아직 ${branch} 브랜치에 ${BRAIN_FOLDER}/ 노트가 없어요.`}
@@ -54,17 +54,17 @@ function NoNotes({ branch }: { branch: string }) {
   );
 }
 
-function Notes({ folder }: { folder: BrainFolder }) {
+function Notes({ folder }: { folder: BrainFolder }): JSX.Element {
   const [searchParams, setSearchParams] = useSearchParams();
-  const openPath = searchParams.get("note");
-  const graph = useMemo(() => buildGraph(folder.notes), [folder.notes]);
-  const ghostCount = graph.nodes.filter((node) => node.isGhost).length;
+  const openPath: string | null = searchParams.get("note");
+  const graph: BrainGraph = useMemo((): BrainGraph => buildGraph(folder.notes), [folder.notes]);
+  const ghostCount: number = graph.nodes.filter((node: GraphNode): boolean => node.isGhost).length;
 
-  function openNote(path: string) {
+  function openNote(path: string): void {
     setSearchParams({ note: path });
   }
 
-  function closeNote() {
+  function closeNote(): void {
     setSearchParams({});
   }
 
@@ -108,14 +108,20 @@ interface NoteListProps {
   onOpen: (path: string) => void;
 }
 
-function NoteList({ folder, openPath, onOpen }: NoteListProps) {
-  const [search, setSearch] = useState("");
-  const keyword = search.trim().toLowerCase();
-  const foundPaths = folder.notePaths.filter((path) => getNoteName(path).toLowerCase().includes(keyword));
+function NoteList({ folder, openPath, onOpen }: NoteListProps): JSX.Element {
+  const [search, setSearch] = useState<string>("");
+  const keyword: string = search.trim().toLowerCase();
+  const foundPaths: string[] = folder.notePaths.filter((path: string): boolean => getNoteName(path).toLowerCase().includes(keyword));
 
   return (
     <nav className={styles.side} aria-label="노트">
-      <input type="search" aria-label="노트 이름 찾기" placeholder="노트 이름 찾기" value={search} onChange={(event) => setSearch(event.target.value)} />
+      <input
+        type="search"
+        aria-label="노트 이름 찾기"
+        placeholder="노트 이름 찾기"
+        value={search}
+        onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => setSearch(event.target.value)}
+      />
       {keyword === "" ? (
         <FileTreeView nodes={buildTree(folder.entries, BRAIN_FOLDER)} selectedPath={openPath} onSelect={onOpen} />
       ) : (
@@ -127,14 +133,16 @@ function NoteList({ folder, openPath, onOpen }: NoteListProps) {
           ) : (
             <></>
           )}
-          {foundPaths.map((path) => (
-            <li key={path}>
-              <Button className={styles.foundItem} aria-current={path === openPath ? "true" : undefined} onClick={() => onOpen(path)}>
-                {getNoteName(path)}
-                <span className={styles.foundPath}>{path.slice(BRAIN_FOLDER.length + 1)}</span>
-              </Button>
-            </li>
-          ))}
+          {foundPaths.map(
+            (path: string): JSX.Element => (
+              <li key={path}>
+                <Button className={styles.foundItem} aria-current={path === openPath ? "true" : undefined} onClick={(): void => onOpen(path)}>
+                  {getNoteName(path)}
+                  <span className={styles.foundPath}>{path.slice(BRAIN_FOLDER.length + 1)}</span>
+                </Button>
+              </li>
+            ),
+          )}
         </ul>
       )}
     </nav>
@@ -149,9 +157,9 @@ interface OpenNoteProps {
   onClose: () => void;
 }
 
-function OpenNote({ folder, path, backlinks, onOpen, onClose }: OpenNoteProps) {
+function OpenNote({ folder, path, backlinks, onOpen, onClose }: OpenNoteProps): JSX.Element {
   // 주소에 아무 경로나 적어 brain/ 밖의 파일을 읽지 못하게, 목록에 있는 노트만 연다
-  const isInFolder = folder.notePaths.includes(path);
+  const isInFolder: boolean = folder.notePaths.includes(path);
   return (
     <>
       <div className={styles.toolbar}>

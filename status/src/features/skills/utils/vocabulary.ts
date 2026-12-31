@@ -4,30 +4,30 @@ import { parse } from "yaml";
 import type { DetectRule, Term, Vocabulary } from "@/features/skills/types";
 import { FRONTMATTER } from "@/utils/frontmatter";
 
-interface ParsedVocabulary {
+export interface ParsedVocabulary {
   vocabulary: Vocabulary;
   problems: string[];
 }
 
-const TERM_ID_PATTERN = /^[a-z0-9-]+$/;
+const TERM_ID_PATTERN: RegExp = /^[a-z0-9-]+$/;
 
 export function parseVocabulary(text: string): ParsedVocabulary {
   let root: unknown;
   try {
     root = parse(text);
   } catch (error) {
-    const problem = `vocabulary.yml 을 YAML 로 읽지 못했어요: ${(error as Error).message}`;
+    const problem: string = `vocabulary.yml 을 YAML 로 읽지 못했어요: ${(error as Error).message}`;
     return { vocabulary: { terms: [] }, problems: [problem] };
   }
   if (!isRecord(root) || !isRecord(root.terms)) {
-    const problem = "vocabulary.yml 에 terms 가 용어 id 를 키로 둔 모양으로 있어야 해요.";
+    const problem: string = "vocabulary.yml 에 terms 가 용어 id 를 키로 둔 모양으로 있어야 해요.";
     return { vocabulary: { terms: [] }, problems: [problem] };
   }
 
   const terms: Term[] = [];
   const problems: string[] = [];
   for (const [id, value] of Object.entries(root.terms)) {
-    const term = readTerm(id, value, problems);
+    const term: Term | null = readTerm(id, value, problems);
     if (term !== null) {
       terms.push(term);
     }
@@ -69,15 +69,15 @@ function readDetectRule(value: unknown, id: string, problems: string[]): DetectR
     problems.push(`용어 ${id} 의 detect 는 files, deps, ext 를 키로 둔 모양이어야 해요.`);
     return null;
   }
-  const files = readStrings(value.files, `용어 ${id} 의 detect.files`, problems);
-  const deps = readStrings(value.deps, `용어 ${id} 의 detect.deps`, problems);
-  const ext = readStrings(value.ext, `용어 ${id} 의 detect.ext`, problems);
+  const files: string[] = readStrings(value.files, `용어 ${id} 의 detect.files`, problems);
+  const deps: string[] = readStrings(value.deps, `용어 ${id} 의 detect.deps`, problems);
+  const ext: string[] = readStrings(value.ext, `용어 ${id} 의 detect.ext`, problems);
   const rule = {
     files: files.filter(isNotEmpty),
     deps: deps.filter(isNotEmpty),
     ext: ext.filter(isNotEmpty),
   };
-  const ruleCount = rule.files.length + rule.deps.length + rule.ext.length;
+  const ruleCount: number = rule.files.length + rule.deps.length + rule.ext.length;
   return ruleCount === 0 ? null : rule;
 }
 
@@ -98,7 +98,7 @@ function readStrings(value: unknown, where: string, problems: string[]): string[
 }
 
 export function readAppliesTo(skillMdText: string): string[] | null {
-  const frontmatter = FRONTMATTER.exec(skillMdText);
+  const frontmatter: RegExpExecArray | null = FRONTMATTER.exec(skillMdText);
   if (frontmatter === null) {
     return null;
   }
@@ -108,7 +108,7 @@ export function readAppliesTo(skillMdText: string): string[] | null {
   } catch (error) {
     throw new Error(`앞머리를 YAML 로 읽지 못했어요: ${(error as Error).message}`);
   }
-  const value = isRecord(head) ? head["applies-to"] : undefined;
+  const value: unknown = isRecord(head) ? head["applies-to"] : undefined;
   if (value === undefined || value === null) {
     return null;
   }
@@ -123,5 +123,5 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isStringList(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((item) => typeof item === "string");
+  return Array.isArray(value) && value.every((item): item is string => typeof item === "string");
 }

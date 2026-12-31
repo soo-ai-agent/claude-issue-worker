@@ -1,7 +1,6 @@
 import { TESTS_PATH, getIssueLogsPath, getIssuePath } from "@/config/paths";
 import { PersonCause, Progress, Stage, type StageState } from "@/features/dashboard/types";
-import { PersonAction, findStopGuide, getGuideByCause } from "@/features/dashboard/utils/person-guide-text";
-import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
+import { PersonAction, type PersonGuide, findStopGuide, getGuideByCause } from "@/features/dashboard/utils/person-guide-text";
 import { type PersonReason, findPersonReason } from "@/features/dashboard/utils/person-why";
 import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import type { Comment } from "@/types/github";
@@ -32,21 +31,21 @@ export function isWaitingForMerge(state: StageState): boolean {
 }
 
 export function findGuideWithReason(state: StageState, detail: PersonComments): PersonGuideWithReason | null {
-  const guide = findPersonGuide(state);
+  const guide: PersonGuide | null = findPersonGuide(state);
   if (guide === null) {
     return null;
   }
-  const comments = mergeAllComments(detail);
+  const comments: Comment[] = mergeAllComments(detail);
 
   if (guide.cause === PersonCause.LIMIT) {
-    const limitComment = comments.findLast((comment) => comment.body.startsWith(CommentStart.LIMIT));
+    const limitComment: Comment | undefined = comments.findLast((comment: Comment): boolean => comment.body.startsWith(CommentStart.LIMIT));
     return { guide, reasonComment: limitComment ?? null, reason: null };
   }
   if (!isCauseInComments(guide.cause)) {
     return makeGuideOnly(guide);
   }
 
-  const causeComment = findCauseComment(comments);
+  const causeComment: Comment | undefined = findCauseComment(comments);
   if (causeComment === undefined) {
     return makeGuideOnly(guide);
   }
@@ -54,8 +53,8 @@ export function findGuideWithReason(state: StageState, detail: PersonComments): 
     if (guide.cause === PersonCause.HALTED && hasReplyAfter(detail, causeComment)) {
       return makeGuideOnly(getGuideByCause(PersonCause.REPLIED));
     }
-    const stopGuide = findStopGuide(causeComment.body) ?? guide;
-    const reason = findPersonReason(stopGuide.cause, causeComment, comments);
+    const stopGuide: PersonGuide = findStopGuide(causeComment.body) ?? guide;
+    const reason: PersonReason | null = findPersonReason(stopGuide.cause, causeComment, comments);
     return { guide: stopGuide, reasonComment: causeComment, reason };
   }
   // 마지막 코멘트가 멈춤이 아니면 앞의 멈춤 코멘트는 지난 일이라 까닭으로 쓰지 않는다
@@ -76,13 +75,13 @@ export function makeGuideOnly(guide: PersonGuide): PersonGuideWithReason {
   return { guide, reasonComment: null, reason: null };
 }
 
-function findCauseComment(comments: Comment[]): Comment | undefined {
-  return comments.findLast((comment) => isStopComment(comment) || comment.body.startsWith(CommentStart.QUESTION) || comment.body.startsWith(CommentStart.WORK_REPORT));
+function findCauseComment(comments: readonly Comment[]): Comment | undefined {
+  return comments.findLast((comment: Comment): boolean => isStopComment(comment) || comment.body.startsWith(CommentStart.QUESTION) || comment.body.startsWith(CommentStart.WORK_REPORT));
 }
 
 // 엔진은 이슈의 코멘트만 답으로 읽으므로 PR 에 단 글은 세지 않는다.
 function hasReplyAfter(detail: PersonComments, stopComment: Comment): boolean {
-  return detail.comments.some((comment) => isReply(comment) && comment.created_at > stopComment.created_at);
+  return detail.comments.some((comment: Comment): boolean => isReply(comment) && comment.created_at > stopComment.created_at);
 }
 
 export function isCauseInComments(cause: PersonCause): boolean {
@@ -111,7 +110,7 @@ const TAB_BY_ACTION: Partial<Record<PersonAction, string>> = {
 };
 
 export function findPersonActionPath(action: PersonAction, issueNumber: number): string | null {
-  const tab = TAB_BY_ACTION[action];
+  const tab: string | undefined = TAB_BY_ACTION[action];
   if (tab !== undefined) {
     return getIssuePath(issueNumber, tab);
   }

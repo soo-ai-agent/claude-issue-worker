@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { getIssuePath, NEW_ISSUE_PATH } from "@/config/paths";
@@ -10,7 +11,7 @@ interface WorkbenchIntroProps {
   isChangesCut: boolean;
 }
 
-export function WorkbenchIntro({ issueNumber, codeRef, isChangesCut }: WorkbenchIntroProps) {
+export function WorkbenchIntro({ issueNumber, codeRef, isChangesCut }: WorkbenchIntroProps): JSX.Element {
   return (
     <p className={styles.intro}>
       {issueNumber !== null && codeRef === "HEAD" ? (

@@ -1,7 +1,8 @@
-import { useSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
+import type { Repository } from "@/types/github";
+import { useSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
 import type { SharedSkill, SkillsUnavailableView } from "@/features/skills/types";
 
-interface ConnectedSkills {
+export interface ConnectedSkills {
   status: "success";
   repo: string;
   readRef: string;
@@ -11,7 +12,7 @@ interface ConnectedSkills {
 }
 
 export function useConnectedSkills(): SkillsUnavailableView | ConnectedSkills {
-  const { repo, readRef, repository, shared } = useSkillsConnection();
+  const { repo, readRef, repository, shared }: SkillsConnection = useSkillsConnection();
 
   if (repo === "") {
     return { status: "disconnected", message: "저장소를 연결하면 스킬을 보고 고칠 수 있어요." };
@@ -28,7 +29,7 @@ export function useConnectedSkills(): SkillsUnavailableView | ConnectedSkills {
   if (shared.status !== "success") {
     return shared;
   }
-  const { default_branch: defaultBranch, permissions } = repository.data.repository;
+  const { default_branch: defaultBranch, permissions }: Repository = repository.data.repository;
   return {
     status: "success",
     repo,

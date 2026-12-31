@@ -11,29 +11,32 @@ import { EngineLabel, EngineWorkflow } from "@/config/engine";
 import { hasLabel } from "@/utils/claude-label";
 import { hasPersonReply } from "@/utils/comment-kind";
 import type { Board } from "@/types/shared";
-import type { Issue, PullRequest, WorkflowRun } from "@/types/github";
+import type { Issue, PullRequest, WorkflowRun, Comment } from "@/types/github";
 
 const boardQueryKeys = {
   board: ["board"] as const,
 };
 
-const CLOSED_ISSUE_COUNT = 30;
-const ROLE_RUN_COUNT = 50;
+const CLOSED_ISSUE_COUNT: number = 30;
+const ROLE_RUN_COUNT: number = 50;
 // 착수가 10분마다 돌아 전체 실행 목록을 채우므로, 역할마다 따로 읽어야 역할 실행이 빠지지 않는다
-const ROLE_WORKFLOWS = [EngineWorkflow.WORK, EngineWorkflow.TEST, EngineWorkflow.REVIEW];
-const DISPATCH_RUN_COUNT = 10;
+const ROLE_WORKFLOWS: EngineWorkflow[] = [EngineWorkflow.WORK, EngineWorkflow.TEST, EngineWorkflow.REVIEW];
+const DISPATCH_RUN_COUNT: number = 10;
 
 export async function getRoleRuns(): Promise<WorkflowRun[]> {
-  const requests = [...ROLE_WORKFLOWS.map((workflow) => getWorkflowRuns(workflow, ROLE_RUN_COUNT)), getWorkflowRuns(EngineWorkflow.DISPATCH, DISPATCH_RUN_COUNT)];
-  const lists = await Promise.all(requests);
-  return lists.flat().toSorted((left, right) => right.run_started_at.localeCompare(left.run_started_at));
+  const requests: Promise<WorkflowRun[]>[] = [
+    ...ROLE_WORKFLOWS.map((workflow: EngineWorkflow): Promise<WorkflowRun[]> => getWorkflowRuns(workflow, ROLE_RUN_COUNT)),
+    getWorkflowRuns(EngineWorkflow.DISPATCH, DISPATCH_RUN_COUNT),
+  ];
+  const lists: WorkflowRun[][] = await Promise.all(requests);
+  return lists.flat().toSorted((left: WorkflowRun, right: WorkflowRun): number => right.run_started_at.localeCompare(left.run_started_at));
 }
 
-function isWaitingForReply(issue: Issue, pullRequests: PullRequest[]): boolean {
+function isWaitingForReply(issue: Issue, pullRequests: readonly PullRequest[]): boolean {
   if (issue.state !== "open") {
     return false;
   }
-  const isWorking = hasLabel(issue, EngineLabel.WORKING);
+  const isWorking: boolean = hasLabel(issue, EngineLabel.WORKING);
   if (!hasLabel(issue, EngineLabel.SENT) || isWorking) {
     return false;
   }
@@ -41,15 +44,15 @@ function isWaitingForReply(issue: Issue, pullRequests: PullRequest[]): boolean {
 }
 
 async function checkPersonReply(issue: Issue): Promise<boolean> {
-  const comments = await getComments(issue.number);
+  const comments: Comment[] = await getComments(issue.number);
   return hasPersonReply(comments);
 }
 
-async function getRepliedIssueNumbers(issues: Issue[], pullRequests: PullRequest[]): Promise<number[]> {
-  const waitingIssues = issues.filter((issue) => isWaitingForReply(issue, pullRequests));
-  const hasReplies = await Promise.all(waitingIssues.map(checkPersonReply));
-  const repliedIssues = waitingIssues.filter((_issue, index) => hasReplies[index]);
-  return repliedIssues.map((issue) => issue.number);
+async function getRepliedIssueNumbers(issues: readonly Issue[], pullRequests: readonly PullRequest[]): Promise<number[]> {
+  const waitingIssues: Issue[] = issues.filter((issue: Issue): boolean => isWaitingForReply(issue, pullRequests));
+  const hasReplies: boolean[] = await Promise.all(waitingIssues.map(checkPersonReply));
+  const repliedIssues: Issue[] = waitingIssues.filter((_issue: Issue, index: number): boolean => hasReplies[index]);
+  return repliedIssues.map((issue: Issue): number => issue.number);
 }
 
 export async function getBoard(): Promise<Board> {
@@ -60,7 +63,7 @@ export async function getBoard(): Promise<Board> {
     getRoleRuns(),
   ]);
   // GitHub 은 이슈 목록에 PR 도 섞어 준다
-  const issues = [...open, ...closed].filter((issue) => !("pull_request" in issue));
+  const issues: Issue[] = [...open, ...closed].filter((issue: Issue): boolean => !("pull_request" in issue));
   return {
     issues,
     pullRequests,

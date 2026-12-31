@@ -1,4 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
+import type { JSX } from "react";
+import type { Board, Thread } from "@/types/shared";
+import type { WorkflowRun } from "@/types/github";
+import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link, Outlet } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
@@ -6,29 +10,29 @@ import { SubMenu } from "@/components/layouts/sub-menu";
 import { DRAFTS_PATH, ISSUES_FLOW_PATH, ISSUES_PATH, ISSUES_PERSON_PATH, NEW_ISSUE_PATH } from "@/config/paths";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { useGetDraftThreads } from "@/features/dashboard/hooks/use-get-draft-threads";
-import { Stage } from "@/features/dashboard/types";
-import { DraftFilter, filterDrafts, makeDraftSummaries } from "@/features/dashboard/utils/draft-threads";
+import { Stage, type IssueCard } from "@/features/dashboard/types";
+import { DraftFilter, filterDrafts, makeDraftSummaries, type DraftSummary } from "@/features/dashboard/utils/draft-threads";
 import { makePersonTodoItems } from "@/features/dashboard/utils/person-guides";
 import { makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 import { workspaceRunsOptions } from "@/lib/github/workspace";
 
-export function IssuesLayout() {
-  const boardQuery = useQuery(boardOptions());
-  const threadsQuery = useGetDraftThreads();
-  const runsQuery = useQuery(workspaceRunsOptions());
-  const personGuides = usePersonGuides();
+export function IssuesLayout(): JSX.Element {
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const threadsQuery: UseQueryResult<Thread[], Error> = useGetDraftThreads();
+  const runsQuery: UseQueryResult<WorkflowRun[], Error> = useQuery(workspaceRunsOptions());
+  const personGuides: Map<number, PersonGuideWithReason> = usePersonGuides();
 
-  let summary = "Claude 에게 맡긴 이슈예요.";
-  let todoCount = 0;
+  let summary: string = "Claude 에게 맡긴 이슈예요.";
+  let todoCount: number = 0;
   if (boardQuery.data !== undefined) {
-    const cards = makeIssueCards(boardQuery.data);
-    const closedCount = cards.filter((card) => card.state.stage === Stage.CLOSED).length;
+    const cards: IssueCard[] = makeIssueCards(boardQuery.data);
+    const closedCount: number = cards.filter((card: IssueCard): boolean => card.state.stage === Stage.CLOSED).length;
     summary = `열린 이슈 ${cards.length - closedCount}개, 닫힌 이슈 ${closedCount}개예요.`;
     todoCount = makePersonTodoItems(cards, personGuides).length;
   }
-  const allDrafts = makeDraftSummaries(threadsQuery.data ?? [], runsQuery.data ?? [], Date.now());
-  const openDrafts = filterDrafts(allDrafts, DraftFilter.OPEN);
+  const allDrafts: DraftSummary[] = makeDraftSummaries(threadsQuery.data ?? [], runsQuery.data ?? [], Date.now());
+  const openDrafts: DraftSummary[] = filterDrafts(allDrafts, DraftFilter.OPEN);
 
   return (
     <>
@@ -43,7 +47,7 @@ export function IssuesLayout() {
           {
             to: ISSUES_FLOW_PATH,
             label: "단계별 흐름",
-            isActive: (pathname) => pathname.startsWith(ISSUES_FLOW_PATH),
+            isActive: (pathname: string): boolean => pathname.startsWith(ISSUES_FLOW_PATH),
           },
           { to: ISSUES_PERSON_PATH, label: addCount("내가 할 일", todoCount) },
           { to: DRAFTS_PATH, label: addCount("초안 대화", openDrafts.length) },

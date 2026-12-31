@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { type FormEvent, type KeyboardEvent, type Ref, useEffect, useRef, useState } from "react";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { type FormEvent, type KeyboardEvent, type Ref, useEffect, useRef, useState, type ChangeEvent, type JSX, type RefObject } from "react";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -10,11 +10,11 @@ import { getRepositoryProblem } from "@/features/skills/utils/shared-skills";
 import { cleanSearchTerm, filterCandidates, readRepoName, shouldSearchMore, sortCandidates } from "@/features/skills/utils/skill-source";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 import styles from "./source-picker.module.css";
-import type { RankedCandidate } from "@/features/skills/types";
+import type { RankedCandidate, RepoCandidate } from "@/features/skills/types";
 
-const OWNER = REPOSITORY.split("/")[0];
+const OWNER: string = REPOSITORY.split("/")[0];
 // GitHub 검색은 1분에 30번까지라 입력을 멈춘 뒤에만 보낸다
-const SEARCH_DELAY_MS = 500;
+const SEARCH_DELAY_MS: number = 500;
 
 interface RepoPickerProps {
   connected: string;
@@ -22,29 +22,29 @@ interface RepoPickerProps {
   onClose: () => void;
 }
 
-export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {
-  const [term, setTerm] = useState("");
-  const listQuery = useQuery(repoCandidatesOptions(OWNER));
-  const listed = listQuery.data ?? [];
+export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps): JSX.Element {
+  const [term, setTerm] = useState<string>("");
+  const listQuery: UseQueryResult<RepoCandidate[], Error> = useQuery(repoCandidatesOptions(OWNER));
+  const listed: RepoCandidate[] = listQuery.data ?? [];
 
-  const listedCount = filterCandidates(listed, term).length;
-  const isSearchNeeded = !listQuery.isPending && shouldSearchMore(listed.length, listedCount);
-  const searchTerm = isSearchNeeded ? cleanSearchTerm(term) : "";
-  const [delayedTerm, setDelayedTerm] = useState("");
-  useEffect(() => {
-    const timer = window.setTimeout(() => setDelayedTerm(searchTerm), SEARCH_DELAY_MS);
-    return () => window.clearTimeout(timer);
+  const listedCount: number = filterCandidates(listed, term).length;
+  const isSearchNeeded: boolean = !listQuery.isPending && shouldSearchMore(listed.length, listedCount);
+  const searchTerm: string = isSearchNeeded ? cleanSearchTerm(term) : "";
+  const [delayedTerm, setDelayedTerm] = useState<string>("");
+  useEffect((): (() => void) => {
+    const timer: number = window.setTimeout((): void => setDelayedTerm(searchTerm), SEARCH_DELAY_MS);
+    return (): void => window.clearTimeout(timer);
   }, [searchTerm]);
-  const isTypingDone = delayedTerm !== "" && delayedTerm === searchTerm;
-  const searchQuery = useQuery(repoSearchOptions(OWNER, delayedTerm, isTypingDone));
-  const searched = searchTerm === "" ? [] : (searchQuery.data ?? []);
-  const isSearchFailed = searchTerm !== "" && searchQuery.isLoadingError;
-  const isSearching = searchTerm !== "" && searchQuery.data === undefined && !searchQuery.isLoadingError;
+  const isTypingDone: boolean = delayedTerm !== "" && delayedTerm === searchTerm;
+  const searchQuery: UseQueryResult<RepoCandidate[], Error> = useQuery(repoSearchOptions(OWNER, delayedTerm, isTypingDone));
+  const searched: RepoCandidate[] = searchTerm === "" ? [] : (searchQuery.data ?? []);
+  const isSearchFailed: boolean = searchTerm !== "" && searchQuery.isLoadingError;
+  const isSearching: boolean = searchTerm !== "" && searchQuery.data === undefined && !searchQuery.isLoadingError;
 
-  const rows = filterCandidates(sortCandidates([...listed, ...searched], connected), term);
-  const isNothingFound = !listQuery.isPending && !isSearching && rows.length === 0;
+  const rows: RankedCandidate[] = filterCandidates(sortCandidates([...listed, ...searched], connected), term);
+  const isNothingFound: boolean = !listQuery.isPending && !isSearching && rows.length === 0;
 
-  function getStatusText() {
+  function getStatusText(): string {
     if (listQuery.isPending) {
       return "GitHub 에서 저장소 목록을 가져오는 중이에요.";
     }
@@ -66,7 +66,7 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {
     return "지금 토큰으로 볼 수 있는 저장소가 없어요. 아래에 저장소 주소를 적어 주세요.";
   }
 
-  function closeOnEscape(event: KeyboardEvent<HTMLDivElement>) {
+  function closeOnEscape(event: KeyboardEvent<HTMLDivElement>): void {
     if (event.key === "Escape") {
       onClose();
     }
@@ -82,7 +82,7 @@ export function RepoPicker({ connected, onPick, onClose }: RepoPickerProps) {
         <>
           <label className={styles.find}>
             저장소 이름으로 찾기
-            <input type="search" placeholder="예: skills" value={term} autoFocus onChange={(event) => setTerm(event.target.value)} />
+            <input type="search" placeholder="예: skills" value={term} autoFocus onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => setTerm(event.target.value)} />
           </label>
           <p className={styles.status} role="status" aria-live="polite">
             {getStatusText()}
@@ -100,15 +100,15 @@ interface RepoListProps {
   onPick: (repo: string) => void;
 }
 
-function RepoList({ rows, onPick }: RepoListProps) {
-  const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
+function RepoList({ rows, onPick }: RepoListProps): JSX.Element {
+  const buttonsRef: RefObject<(HTMLButtonElement | null)[]> = useRef<(HTMLButtonElement | null)[]>([]);
 
-  function moveFocus(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+  function moveFocus(event: KeyboardEvent<HTMLButtonElement>, index: number): void {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
       return;
     }
-    const nextIndex = event.key === "ArrowDown" ? index + 1 : index - 1;
-    const nextButton = buttonsRef.current[nextIndex];
+    const nextIndex: number = event.key === "ArrowDown" ? index + 1 : index - 1;
+    const nextButton: HTMLButtonElement | null = buttonsRef.current[nextIndex];
     if (nextButton) {
       event.preventDefault();
       nextButton.focus();
@@ -117,18 +117,20 @@ function RepoList({ rows, onPick }: RepoListProps) {
 
   return (
     <ul className={styles.repos} aria-label="고를 수 있는 저장소">
-      {rows.map((candidate, index) => (
-        <li key={candidate.fullName}>
-          <RepoButton
-            candidate={candidate}
-            buttonRef={(button) => {
-              buttonsRef.current[index] = button;
-            }}
-            onPick={onPick}
-            onKeyDown={(event) => moveFocus(event, index)}
-          />
-        </li>
-      ))}
+      {rows.map(
+        (candidate: RankedCandidate, index: number): JSX.Element => (
+          <li key={candidate.fullName}>
+            <RepoButton
+              candidate={candidate}
+              buttonRef={(button: HTMLButtonElement | null): void => {
+                buttonsRef.current[index] = button;
+              }}
+              onPick={onPick}
+              onKeyDown={(event: KeyboardEvent<HTMLButtonElement>): void => moveFocus(event, index)}
+            />
+          </li>
+        ),
+      )}
     </ul>
   );
 }
@@ -140,10 +142,10 @@ interface RepoButtonProps {
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }
 
-function RepoButton({ candidate, buttonRef, onPick, onKeyDown }: RepoButtonProps) {
-  const { fullName, description, isPrivate, updatedAt, isConnected, isLikelySkillRepo } = candidate;
+function RepoButton({ candidate, buttonRef, onPick, onKeyDown }: RepoButtonProps): JSX.Element {
+  const { fullName, description, isPrivate, updatedAt, isConnected, isLikelySkillRepo }: RankedCandidate = candidate;
   return (
-    <Button ref={buttonRef} className={styles.repoRow} onClick={() => onPick(fullName)} onKeyDown={onKeyDown}>
+    <Button ref={buttonRef} className={styles.repoRow} onClick={(): void => onPick(fullName)} onKeyDown={onKeyDown}>
       <span className={styles.repoName}>
         <span className="data">{fullName}</span>
         {isConnected ? <span className={styles.tag}>지금 연결됨</span> : <></>}
@@ -176,26 +178,26 @@ interface AddressFormProps {
   onPick: (repo: string) => void;
 }
 
-function AddressForm({ isListFailed, isOpen, onPick }: AddressFormProps) {
-  const [address, setAddress] = useState("");
+function AddressForm({ isListFailed, isOpen, onPick }: AddressFormProps): JSX.Element {
+  const [address, setAddress] = useState<string>("");
   const [problem, setProblem] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef: RefObject<HTMLInputElement | null> = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  useEffect((): void => {
     if (isListFailed) {
       inputRef.current?.focus();
     }
   }, [isListFailed]);
 
-  function pickAddress(event: FormEvent<HTMLFormElement>) {
+  function pickAddress(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    const repo = readRepoName(address);
-    const repoProblem = repo === "" ? "저장소 주소를 적어 주세요." : getRepositoryProblem(repo);
+    const repo: string = readRepoName(address);
+    const repoProblem: string | null = repo === "" ? "저장소 주소를 적어 주세요." : getRepositoryProblem(repo);
     if (repoProblem === null) {
       setProblem(null);
       onPick(repo);
     } else {
-      const example = "예: soo-ai-agent/agent-skills 또는 https://github.com/soo-ai-agent/agent-skills";
+      const example: string = "예: soo-ai-agent/agent-skills 또는 https://github.com/soo-ai-agent/agent-skills";
       setProblem(`${repoProblem} ${example}`);
     }
   }
@@ -206,7 +208,12 @@ function AddressForm({ isListFailed, isOpen, onPick }: AddressFormProps) {
       <form className={styles.typed} onSubmit={pickAddress}>
         <label className={styles.find}>
           저장소 주소
-          <input ref={inputRef} placeholder="https://github.com/소유자/저장소" value={address} onChange={(event) => setAddress(event.target.value)} />
+          <input
+            ref={inputRef}
+            placeholder="https://github.com/소유자/저장소"
+            value={address}
+            onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => setAddress(event.target.value)}
+          />
         </label>
         <Button type="submit">이 저장소 확인</Button>
       </form>

@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import type { StageState } from "@/features/dashboard/types";
+import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useState, type JSX } from "react";
 import { Link, Outlet, useLocation, useParams } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -12,26 +13,26 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Icon, IconName } from "@/components/ui/icon";
 import { NoValue } from "@/components/ui/no-value";
 import { TimeText } from "@/components/ui/time-text";
-import { LABEL_INFOS } from "@/config/engine";
+import { LABEL_INFOS, type LabelInfo } from "@/config/engine";
 import { getIssueLogsPath, getIssuePath, ISSUES_PATH } from "@/config/paths";
 import { CloseIssueDialog } from "@/features/dashboard/components/close-issue-dialog";
 import styles from "@/features/dashboard/components/issue/issue-frame.module.css";
 import { StageFlow } from "@/features/dashboard/components/stage-flow";
 import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
-import { findGuideWithReason } from "@/features/dashboard/utils/person";
+import { findGuideWithReason, type PersonGuideWithReason } from "@/features/dashboard/utils/person";
 import { getDetailStage } from "@/features/dashboard/utils/stage";
 import { isNotFound } from "@/lib/error-message";
 import { issueDetailOptions } from "@/lib/github/issue";
 import { IssueTodo, NowAndNext } from "@/pages/issues/issue/issue-now";
 import { IssueTabs } from "@/pages/issues/issue/issue-tabs";
-import type { Issue } from "@/types/github";
+import type { Issue, Label } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
 
-export function IssueLayout() {
-  const issueNumber = Number(useParams().issueNumber);
+export function IssueLayout(): JSX.Element {
+  const issueNumber: number = Number(useParams().issueNumber);
   const { pathname } = useLocation();
-  const tab = pathname.split("/")[3];
-  const detailQuery = useQuery(issueDetailOptions(issueNumber));
+  const tab: string = pathname.split("/")[3];
+  const detailQuery: UseQueryResult<IssueDetail, Error> = useQuery(issueDetailOptions(issueNumber));
   if (detailQuery.isPending) {
     return <QueryLoading />;
   }
@@ -55,10 +56,10 @@ export function IssueLayout() {
   if (detailQuery.isLoadingError) {
     return <QueryErrorNotice error={detailQuery.error} />;
   }
-  const detail = detailQuery.data;
-  const state = getDetailStage(detail);
-  const personTodo = findGuideWithReason(state, detail);
-  const isCommitTab = tab === "commits";
+  const detail: IssueDetail = detailQuery.data;
+  const state: StageState = getDetailStage(detail);
+  const personTodo: PersonGuideWithReason | null = findGuideWithReason(state, detail);
+  const isCommitTab: boolean = tab === "commits";
   return (
     <>
       {/* key 를 빼면 앞 이슈에서 닫지 못했다는 알림이 옮겨 간 이슈에 남는다 */}
@@ -77,11 +78,11 @@ export function IssueLayout() {
   );
 }
 
-function IssueTitleRow({ issue }: { issue: Issue }) {
-  const closing = useChangeIssue().close;
-  const [isAsking, setIsAsking] = useState(false);
+function IssueTitleRow({ issue }: { issue: Issue }): JSX.Element {
+  const closing: UseMutationResult<Issue, Error, number> = useChangeIssue().close;
+  const [isAsking, setIsAsking] = useState<boolean>(false);
 
-  function closeDialog() {
+  function closeDialog(): void {
     setIsAsking(false);
   }
 
@@ -97,7 +98,7 @@ function IssueTitleRow({ issue }: { issue: Issue }) {
         <div className={`${tableStyles.actions} ${styles.titleActions}`}>
           <Link to={getIssuePath(issue.number, "edit")}>고치기</Link>
           {issue.state === "open" ? (
-            <Button data-variant="danger" disabled={closing.isPending} onClick={() => setIsAsking(true)}>
+            <Button data-variant="danger" disabled={closing.isPending} onClick={(): void => setIsAsking(true)}>
               이슈 닫기
             </Button>
           ) : (
@@ -106,7 +107,7 @@ function IssueTitleRow({ issue }: { issue: Issue }) {
         </div>
       </div>
       {closing.error !== null ? <QueryErrorNotice error={closing.error} /> : <></>}
-      {isAsking ? <CloseIssueDialog issue={issue} isPending={closing.isPending} onConfirm={() => closing.mutate(issue.number, { onSettled: closeDialog })} onClose={closeDialog} /> : <></>}
+      {isAsking ? <CloseIssueDialog issue={issue} isPending={closing.isPending} onConfirm={(): void => closing.mutate(issue.number, { onSettled: closeDialog })} onClose={closeDialog} /> : <></>}
     </>
   );
 }
@@ -116,9 +117,9 @@ interface IssueFactsProps {
   isPullRequestTab: boolean;
 }
 
-function IssueFacts({ detail, isPullRequestTab }: IssueFactsProps) {
-  const { issue, pullRequest, commits } = detail;
-  const isPullRequestShown = !isPullRequestTab || pullRequest === null;
+function IssueFacts({ detail, isPullRequestTab }: IssueFactsProps): JSX.Element {
+  const { issue, pullRequest, commits }: IssueDetail = detail;
+  const isPullRequestShown: boolean = !isPullRequestTab || pullRequest === null;
   return (
     <aside className={styles.side}>
       <dl className={styles.facts}>
@@ -145,9 +146,11 @@ function IssueFacts({ detail, isPullRequestTab }: IssueFactsProps) {
         <dt>라벨</dt>
         <dd>
           {issue.labels.length === 0 ? <NoValue /> : <></>}
-          {issue.labels.map((label) => (
-            <LabelChip key={label.name} name={label.name} />
-          ))}
+          {issue.labels.map(
+            (label: Label): JSX.Element => (
+              <LabelChip key={label.name} name={label.name} />
+            ),
+          )}
         </dd>
         <dt>커밋</dt>
         <dd>{commits.length}개</dd>
@@ -168,8 +171,8 @@ function IssueFacts({ detail, isPullRequestTab }: IssueFactsProps) {
   );
 }
 
-function LabelChip({ name }: { name: string }) {
-  const info = LABEL_INFOS.find((item) => item.label === name);
+function LabelChip({ name }: { name: string }): JSX.Element {
+  const info: LabelInfo | undefined = LABEL_INFOS.find((item: LabelInfo): boolean => item.label === name);
   if (info === undefined) {
     return <span className={styles.label}>{name}</span>;
   }

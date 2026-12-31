@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { useOutletContext } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
@@ -11,13 +12,13 @@ import type { IssueDetail } from "@/types/shared";
 import { isActivityComment, isStopComment } from "@/utils/comment-kind";
 
 // 예: "📡 일꾼 활동이에요." 에서 "일꾼"
-const ACTIVITY_ROLE = /^📡\s*(\S+)\s*활동/;
+const ACTIVITY_ROLE: RegExp = /^📡\s*(\S+)\s*활동/;
 
-export function IssueActivityRoute() {
-  const detail = useOutletContext<IssueDetail>();
-  const isClosed = detail.issue.state === "closed";
-  const comments = mergeAllComments(detail).filter(isActivityOrStopComment);
-  const newestFirst = comments.toReversed();
+export function IssueActivityRoute(): JSX.Element {
+  const detail: IssueDetail = useOutletContext<IssueDetail>();
+  const isClosed: boolean = detail.issue.state === "closed";
+  const comments: Comment[] = mergeAllComments(detail).filter(isActivityOrStopComment);
+  const newestFirst: Comment[] = comments.toReversed();
   return (
     <Section card={false} divided title="활동 기록" description="역할이 일하면서 남긴 기록과 멈춘 까닭을 최근 것부터 보여요.">
       {newestFirst.length === 0 ? (
@@ -26,12 +27,13 @@ export function IssueActivityRoute() {
         <></>
       )}
       <div className={styles.list}>
-        {newestFirst.map((comment) =>
-          isActivityComment(comment) ? (
-            <LiveActivity key={comment.html_url} comment={comment} run={null} label={getActivityLabel(comment)} />
-          ) : (
-            <CommentCard key={comment.html_url} comment={comment} />
-          ),
+        {newestFirst.map(
+          (comment: Comment): JSX.Element =>
+            isActivityComment(comment) ? (
+              <LiveActivity key={comment.html_url} comment={comment} run={null} label={getActivityLabel(comment)} />
+            ) : (
+              <CommentCard key={comment.html_url} comment={comment} />
+            ),
         )}
       </div>
     </Section>
@@ -43,6 +45,6 @@ function isActivityOrStopComment(comment: Comment): boolean {
 }
 
 function getActivityLabel(comment: Comment): string {
-  const match = ACTIVITY_ROLE.exec(comment.body);
+  const match: RegExpExecArray | null = ACTIVITY_ROLE.exec(comment.body);
   return match === null ? "활동" : `${match[1]} 활동`;
 }

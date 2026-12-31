@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { getFlowStagePath } from "@/config/paths";
@@ -11,21 +12,23 @@ interface StageStepsProps {
   currentStage?: Stage;
 }
 
-export function StageSteps({ stageCounts, currentStage }: StageStepsProps) {
+export function StageSteps({ stageCounts, currentStage }: StageStepsProps): JSX.Element {
   return (
     <nav className={styles.band} aria-label="이슈가 지나는 단계">
       <ol className={styles.steps}>
-        {stageCounts.map(({ stage, count }) => (
-          <li key={stage}>
-            <Link className={styles.step} to={getFlowStagePath(stage)} data-busy={count > 0} aria-current={stage === currentStage ? "page" : undefined}>
-              <span className={styles.name}>{STAGE_TEXT[stage]} </span>
-              <span className={styles.count}>
-                {count}
-                <span className="sr-only">개</span>
-              </span>
-            </Link>
-          </li>
-        ))}
+        {stageCounts.map(
+          ({ stage, count }: StageCount): JSX.Element => (
+            <li key={stage}>
+              <Link className={styles.step} to={getFlowStagePath(stage)} data-busy={count > 0} aria-current={stage === currentStage ? "page" : undefined}>
+                <span className={styles.name}>{STAGE_TEXT[stage]} </span>
+                <span className={styles.count}>
+                  {count}
+                  <span className="sr-only">개</span>
+                </span>
+              </Link>
+            </li>
+          ),
+        )}
       </ol>
     </nav>
   );

@@ -1,7 +1,6 @@
 import { makeSpentTimeText } from "@/features/logs/utils/logs";
 import { type FailedTest, type TestRow, TestVerdict } from "@/features/tests/types";
-import { readFailedTests, readUnmetCriteria } from "@/features/tests/utils/test-report";
-import type { TestStep } from "@/features/tests/utils/test-report";
+import { readFailedTests, readUnmetCriteria, type TestStep } from "@/features/tests/utils/test-report";
 import type { Comment, WorkflowRun } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
@@ -20,7 +19,7 @@ export const VERDICT_HINT: Record<TestVerdict, string> = {
 };
 
 export function makeVerdictNote(row: TestRow): string {
-  const { verdict, failedTests, unmetCriteria } = row;
+  const { verdict, failedTests, unmetCriteria }: TestRow = row;
   if (verdict !== TestVerdict.FAILED) {
     return VERDICT_HINT[verdict];
   }
@@ -33,9 +32,9 @@ export function makeVerdictNote(row: TestRow): string {
   return VERDICT_HINT[verdict];
 }
 
-function makeNamesNote(label: string, failed: FailedTest[]): string {
-  const firstName = failed[0].name;
-  const otherCount = failed.length - 1;
+function makeNamesNote(label: string, failed: readonly FailedTest[]): string {
+  const firstName: string = failed[0].name;
+  const otherCount: number = failed.length - 1;
   if (otherCount === 0) {
     return `${label}: ${firstName}`;
   }
@@ -57,16 +56,16 @@ const VERDICT_BY_TITLE: [string, TestVerdict][] = [
 ];
 
 // 맞는 글의 보기: claude-test PR #12
-const RUN_TITLE_PR = /PR #(\d+)\s*$/i;
-const MAX_COMMENT_DELAY_MS = 2 * 60 * 1000;
+const RUN_TITLE_PR: RegExp = /PR #(\d+)\s*$/i;
+const MAX_COMMENT_DELAY_MS: number = 2 * 60 * 1000;
 
 export function findRunPr(run: WorkflowRun): number | null {
-  const match = RUN_TITLE_PR.exec(run.display_title);
+  const match: RegExpExecArray | null = RUN_TITLE_PR.exec(run.display_title);
   return match === null ? null : Number(match[1]);
 }
 
 export function readCommentVerdict(comment: Comment): TestVerdict {
-  const title = comment.body.split("\n")[0];
+  const title: string = comment.body.split("\n")[0];
   for (const [text, verdict] of VERDICT_BY_TITLE) {
     if (title.includes(text)) {
       return verdict;
@@ -76,30 +75,30 @@ export function readCommentVerdict(comment: Comment): TestVerdict {
 }
 
 export function readVerdict(word: string): TestVerdict {
-  const found = Object.values(TestVerdict).find((verdict) => verdict === word);
+  const found: TestVerdict | undefined = Object.values(TestVerdict).find((verdict: TestVerdict): boolean => verdict === word);
   return found ?? TestVerdict.NONE;
 }
 
-export function findRunComment(run: WorkflowRun, comments: Comment[]): Comment | undefined {
+export function findRunComment(run: WorkflowRun, comments: readonly Comment[]): Comment | undefined {
   // 다시 돌린 실행은 번호가 같아 마지막 코멘트를 본다
-  const marked = comments.findLast((comment) => comment.body.includes(`<!-- claude-run:${run.id} -->`));
+  const marked: Comment | undefined = comments.findLast((comment: Comment): boolean => comment.body.includes(`<!-- claude-run:${run.id} -->`));
   return marked ?? findOldCommentByTime(run, comments);
 }
 
-function findOldCommentByTime(run: WorkflowRun, comments: Comment[]): Comment | undefined {
-  const start = Date.parse(run.run_started_at);
-  const end = run.status === "completed" ? Date.parse(run.updated_at) + MAX_COMMENT_DELAY_MS : Infinity;
-  return comments.find((comment) => {
-    const hasMark = comment.body.includes("<!-- claude-run:");
-    const createdTime = Date.parse(comment.created_at);
+function findOldCommentByTime(run: WorkflowRun, comments: readonly Comment[]): Comment | undefined {
+  const start: number = Date.parse(run.run_started_at);
+  const end: number = run.status === "completed" ? Date.parse(run.updated_at) + MAX_COMMENT_DELAY_MS : Infinity;
+  return comments.find((comment: Comment): boolean => {
+    const hasMark: boolean = comment.body.includes("<!-- claude-run:");
+    const createdTime: number = Date.parse(comment.created_at);
     return !hasMark && start <= createdTime && createdTime <= end;
   });
 }
 
-export function makeTestRows(runs: WorkflowRun[], commentsByPr: Map<number, Comment[]>): TestRow[] {
-  return runs.map((run) => {
-    const pr = findRunPr(run);
-    const comment = pr === null ? undefined : findRunComment(run, commentsByPr.get(pr) ?? []);
+export function makeTestRows(runs: readonly WorkflowRun[], commentsByPr: Map<number, Comment[]>): TestRow[] {
+  return runs.map((run: WorkflowRun) => {
+    const pr: number | null = findRunPr(run);
+    const comment: Comment | undefined = pr === null ? undefined : findRunComment(run, commentsByPr.get(pr) ?? []);
     if (comment === undefined) {
       return { run, pr, verdict: TestVerdict.NONE, failedTests: [], unmetCriteria: [] };
     }
@@ -113,7 +112,7 @@ export function makeTestRows(runs: WorkflowRun[], commentsByPr: Map<number, Comm
   });
 }
 
-export function countVerdicts(rows: TestRow[]): Record<TestVerdict, number> {
+export function countVerdicts(rows: readonly TestRow[]): Record<TestVerdict, number> {
   const counts = {
     [TestVerdict.PASSED]: 0,
     [TestVerdict.FAILED]: 0,
@@ -133,8 +132,8 @@ export function getRunName(row: TestRow): string {
 }
 
 export function makeDurationText(run: WorkflowRun, now: number): string {
-  const start = Date.parse(run.run_started_at);
-  const end = run.status === "completed" ? Date.parse(run.updated_at) : now;
+  const start: number = Date.parse(run.run_started_at);
+  const end: number = run.status === "completed" ? Date.parse(run.updated_at) : now;
   return makeSpentTimeText(start, end);
 }
 
@@ -144,24 +143,24 @@ function getCaptureFolder(name: string): string {
 }
 
 export function findCaptureTitle(name: string): string | null {
-  const folder = getCaptureFolder(name);
+  const folder: string = getCaptureFolder(name);
   return folder === "" ? null : folder.replaceAll("-", " ");
 }
 
-const NOT_LETTER_OR_DIGIT = /[^\p{L}\p{N}]/gu;
-const MIN_OVERLAP = 6;
+const NOT_LETTER_OR_DIGIT: RegExp = /[^\p{L}\p{N}]/gu;
+const MIN_OVERLAP: number = 6;
 
 function keepLettersAndDigits(text: string): string {
   return text.toLowerCase().replace(NOT_LETTER_OR_DIGIT, "");
 }
 
 // Playwright 가 긴 폴더 이름을 잘라 앞부분이 가장 길게 겹치는 테스트를 고른다
-export function findCaptureStep(name: string, steps: TestStep[]): TestStep | null {
-  const folder = keepLettersAndDigits(getCaptureFolder(name));
+export function findCaptureStep(name: string, steps: readonly TestStep[]): TestStep | null {
+  const folder: string = keepLettersAndDigits(getCaptureFolder(name));
   let bestStep: TestStep | null = null;
-  let bestLength = 0;
+  let bestLength: number = 0;
   for (const step of steps) {
-    const length = countOverlap(step.name, folder);
+    const length: number = countOverlap(step.name, folder);
     if (length >= MIN_OVERLAP && length > bestLength) {
       bestStep = step;
       bestLength = length;
@@ -171,7 +170,7 @@ export function findCaptureStep(name: string, steps: TestStep[]): TestStep | nul
 }
 
 function countOverlap(testName: string, folder: string): number {
-  let beginning = keepLettersAndDigits(testName);
+  let beginning: string = keepLettersAndDigits(testName);
   while (beginning !== "" && !folder.includes(beginning)) {
     beginning = beginning.slice(0, -1);
   }
@@ -183,7 +182,7 @@ export enum CaptureKind {
   MOBILE = "MOBILE",
 }
 
-const MOBILE_MAX_WIDTH = 600;
+const MOBILE_MAX_WIDTH: number = 600;
 
 const FRAME_MIN_RATIO: Record<CaptureKind, number> = {
   [CaptureKind.WEB]: 1,
@@ -192,12 +191,12 @@ const FRAME_MIN_RATIO: Record<CaptureKind, number> = {
 
 // ponytail: 2~3배로 찍은 휴대폰 캡처(폭 750px 이상)는 웹 화면으로 본다
 export function getCaptureKind(width: number, height: number): CaptureKind {
-  const isMobile = height > width && width <= MOBILE_MAX_WIDTH;
+  const isMobile: boolean = height > width && width <= MOBILE_MAX_WIDTH;
   return isMobile ? CaptureKind.MOBILE : CaptureKind.WEB;
 }
 
 export function getFrameRatio(width: number, height: number): number {
-  const kind = getCaptureKind(width, height);
+  const kind: CaptureKind = getCaptureKind(width, height);
   return Math.max(width / height, FRAME_MIN_RATIO[kind]);
 }
 

@@ -1,3 +1,5 @@
+import type { JSX } from "react";
+import type { Comment } from "@/types/github";
 import { useOutletContext } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
@@ -5,11 +7,11 @@ import { CommentList } from "@/features/dashboard/components/comment-list";
 import type { IssueDetail } from "@/types/shared";
 import { isReviewComment } from "@/utils/comment-kind";
 
-export function IssueReviewRoute() {
-  const detail = useOutletContext<IssueDetail>();
-  const isClosed = detail.issue.state === "closed";
-  const reviewComments = detail.pullRequestComments.filter(isReviewComment);
-  const newestFirst = reviewComments.toReversed();
+export function IssueReviewRoute(): JSX.Element {
+  const detail: IssueDetail = useOutletContext<IssueDetail>();
+  const isClosed: boolean = detail.issue.state === "closed";
+  const reviewComments: Comment[] = detail.pullRequestComments.filter(isReviewComment);
+  const newestFirst: Comment[] = reviewComments.toReversed();
   return (
     <Section card={false} divided title="코드 리뷰" hideTitle description="리뷰어가 PR 을 읽고 남긴 결과예요.">
       <CommentList

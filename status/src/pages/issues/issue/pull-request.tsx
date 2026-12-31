@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import type { JSX } from "react";
+import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { Link, useOutletContext } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -17,10 +18,10 @@ import { findUnreviewedSha } from "@/features/dashboard/utils/merge-block";
 import { UncheckedNotice } from "@/features/editor/components/unchecked-notice";
 import { ImpactSection } from "@/features/impact/components/impact-section";
 import { MergeButton } from "@/pages/issues/issue/merge-button";
-import type { PullRequest } from "@/types/github";
+import type { PullRequest, CheckRun, Comment, Issue } from "@/types/github";
 import { type IssueDetail, StatusTone } from "@/types/shared";
 import { hasPersonReply, isCiFailedComment, isGateComment } from "@/utils/comment-kind";
-import { getRunStatus } from "@/utils/run-status";
+import { getRunStatus, type RunStatus } from "@/utils/run-status";
 
 type Phase = "open" | "merged" | "closed";
 
@@ -54,19 +55,19 @@ const TEXT_BY_PHASE: Record<Phase, PhaseText> = {
   },
 };
 
-export function IssuePullRequestRoute() {
-  const detail = useOutletContext<IssueDetail>();
-  const { pullRequest, pullRequestComments } = detail;
+export function IssuePullRequestRoute(): JSX.Element {
+  const detail: IssueDetail = useOutletContext<IssueDetail>();
+  const { pullRequest, pullRequestComments }: IssueDetail = detail;
   if (pullRequest === null) {
     return <NoPullRequest isClosed={detail.issue.state === "closed"} />;
   }
-  const phase = getPhase(pullRequest);
-  const text = TEXT_BY_PHASE[phase];
-  const headSha = pullRequest.head.sha;
-  const ciFixes = pullRequestComments.filter(isCiFailedComment);
-  const gates = pullRequestComments.filter(isGateComment);
-  const isLeftToPerson = phase === "open" && gates.length > 0;
-  const mergeSettingsLink = <Link to={getAutomationSettingsPath("merge")}>자동 병합 설정 보기</Link>;
+  const phase: Phase = getPhase(pullRequest);
+  const text: PhaseText = TEXT_BY_PHASE[phase];
+  const headSha: string = pullRequest.head.sha;
+  const ciFixes: Comment[] = pullRequestComments.filter(isCiFailedComment);
+  const gates: Comment[] = pullRequestComments.filter(isGateComment);
+  const isLeftToPerson: boolean = phase === "open" && gates.length > 0;
+  const mergeSettingsLink: JSX.Element = <Link to={getAutomationSettingsPath("merge")}>자동 병합 설정 보기</Link>;
   return (
     <>
       <LinkedPullRequest detail={detail} pullRequest={pullRequest} phase={phase} />
@@ -91,7 +92,7 @@ function getPhase(pullRequest: PullRequest): Phase {
   return pullRequest.state === "closed" ? "closed" : "open";
 }
 
-function NoPullRequest({ isClosed }: { isClosed: boolean }) {
+function NoPullRequest({ isClosed }: { isClosed: boolean }): JSX.Element {
   return (
     <Section card={false} divided title="연결된 PR">
       <EmptyState
@@ -108,16 +109,16 @@ interface LinkedPullRequestProps {
   phase: Phase;
 }
 
-function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProps) {
-  const { badge } = TEXT_BY_PHASE[phase];
-  const mergedAt = pullRequest.merged_at;
-  const unreviewedSha = findUnreviewedSha(pullRequest, detail.pullRequestComments);
-  const closing = useChangeIssue().close;
+function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProps): JSX.Element {
+  const { badge }: PhaseText = TEXT_BY_PHASE[phase];
+  const mergedAt: string | null = pullRequest.merged_at;
+  const unreviewedSha: string | null = findUnreviewedSha(pullRequest, detail.pullRequestComments);
+  const closing: UseMutationResult<Issue, Error, number> = useChangeIssue().close;
   // 착수 뒤에 사람이 남긴 코멘트가 있으면 Claude 가 이어서 일할 이슈다
-  const isIssueClosedToo = detail.issue.state === "open" && !hasPersonReply(detail.comments);
+  const isIssueClosedToo: boolean = detail.issue.state === "open" && !hasPersonReply(detail.comments);
 
   // 기본 브랜치가 아닌 곳에 병합하면 GitHub 이 이슈를 닫아 주지 않는다
-  function closeMergedIssue() {
+  function closeMergedIssue(): void {
     if (isIssueClosedToo) {
       closing.mutate(detail.issue.number);
     }
@@ -170,8 +171,8 @@ function LinkedPullRequest({ detail, pullRequest, phase }: LinkedPullRequestProp
   );
 }
 
-function CheckTable({ sha }: { sha: string }) {
-  const checksQuery = useQuery(checksOptions(sha));
+function CheckTable({ sha }: { sha: string }): JSX.Element {
+  const checksQuery: UseQueryResult<CheckRun[], Error> = useQuery(checksOptions(sha));
   if (checksQuery.isPending) {
     return <QueryLoading />;
   }
@@ -191,8 +192,8 @@ function CheckTable({ sha }: { sha: string }) {
           </tr>
         </thead>
         <tbody>
-          {checksQuery.data.map((check) => {
-            const status = getRunStatus(check);
+          {checksQuery.data.map((check: CheckRun): JSX.Element => {
+            const status: RunStatus = getRunStatus(check);
             return (
               <tr key={`${check.id}-${check.name}`}>
                 <td>

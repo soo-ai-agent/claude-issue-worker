@@ -1,18 +1,18 @@
-import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQuery, useQueryClient, type QueryClient, type UseQueryResult } from "@tanstack/react-query";
 
 import type { Role } from "@/config/engine";
 import { makeIssueFinder, makePullIssueMap } from "@/features/logs/utils/base-issue";
 import { parseHeader, parseLog } from "@/features/logs/utils/logs";
-import { filterRowsByTarget, groupRowsByDay, isPeriodicRole, makeLogRows, makeRowsWithoutLog, mergeRowsByTime, pickRowsToRead } from "@/features/logs/utils/rows";
+import { filterRowsByTarget, groupRowsByDay, isPeriodicRole, makeLogRows, makeRowsWithoutLog, mergeRowsByTime, pickRowsToRead, type LogDay } from "@/features/logs/utils/rows";
 import { pickSummaryFiles, readIssueNumbers, readLogSummary } from "@/features/logs/utils/summary";
 import { boardOptions } from "@/lib/github/board";
 import { getLogFilePath, logTextOptions } from "@/lib/github/logs";
-import type { IssueOfPull, LogListItem, LogRow, SummaryState } from "@/features/logs/types";
-import type { WorkflowRun } from "@/types/github";
-import type { LogFile } from "@/types/shared";
+import type { IssueOfPull, LogListItem, LogRow, SummaryState, LogHeader } from "@/features/logs/types";
+import type { WorkflowRun, Issue } from "@/types/github";
+import type { LogFile, Board } from "@/types/shared";
 
-const READ_COUNT = 30;
-const PERIODIC_READ_COUNT = 40;
+const READ_COUNT: number = 30;
+const PERIODIC_READ_COUNT: number = 40;
 
 interface LogRowsInput {
   files: LogFile[];
@@ -24,33 +24,33 @@ interface LogRowsInput {
 }
 
 export function useLogRows(input: LogRowsInput) {
-  const { files, targetKey, extraReadCount } = input;
-  const queryClient = useQueryClient();
-  const boardQuery = useQuery(boardOptions());
+  const { files, targetKey, extraReadCount }: LogRowsInput = input;
+  const queryClient: QueryClient = useQueryClient();
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
 
   function getLoadedText(file: LogFile): string {
     const options = logTextOptions(getLogFilePath(file, "log"));
     return queryClient.getQueryData(options.queryKey) ?? "";
   }
 
-  const findIssueOnBoard = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
-  const issueByPull = makePullIssueMap(files, getLoadedText);
+  const findIssueOnBoard: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
+  const issueByPull: Map<number, number> = makePullIssueMap(files, getLoadedText);
 
-  function findIssueOfPull(pullNumber: number) {
+  function findIssueOfPull(pullNumber: number): number | null {
     return findIssueOnBoard(pullNumber) ?? issueByPull.get(pullNumber) ?? null;
   }
 
-  const allRows = makeRowsOfShownRoles(input, getLoadedText, findIssueOfPull);
-  const rows = filterRowsByTarget(allRows, targetKey);
+  const allRows: LogRow[] = makeRowsOfShownRoles(input, getLoadedText, findIssueOfPull);
+  const rows: LogRow[] = filterRowsByTarget(allRows, targetKey);
 
-  const rowsToRead = pickRowsToRead(allRows, targetKey);
-  const candidateFiles = rowsToRead.flatMap((row) => row.files);
-  const filesToRead = pickSummaryFiles(candidateFiles, READ_COUNT + extraReadCount, PERIODIC_READ_COUNT + extraReadCount);
+  const rowsToRead: LogRow[] = pickRowsToRead(allRows, targetKey);
+  const candidateFiles: LogFile[] = rowsToRead.flatMap((row: LogRow): LogFile[] => row.files);
+  const filesToRead: LogFile[] = pickSummaryFiles(candidateFiles, READ_COUNT + extraReadCount, PERIODIC_READ_COUNT + extraReadCount);
   const textQueries = useQueries({
-    queries: filesToRead.map((file) => logTextOptions(getLogFilePath(file, "log"))),
+    queries: filesToRead.map((file: LogFile) => logTextOptions(getLogFilePath(file, "log"))),
   });
-  const stateByFile = new Map<LogFile, SummaryState>();
-  filesToRead.forEach((file, index) => {
+  const stateByFile: Map<LogFile, SummaryState> = new Map<LogFile, SummaryState>();
+  filesToRead.forEach((file: LogFile, index: number): void => {
     stateByFile.set(file, makeSummaryState(file, textQueries[index]));
   });
 
@@ -59,24 +59,24 @@ export function useLogRows(input: LogRowsInput) {
   }
 
   function makeItem(row: LogRow): LogListItem {
-    const issue = boardQuery.data?.issues.find((found) => found.number === row.issue);
+    const issue: Issue | undefined = boardQuery.data?.issues.find((found: Issue): boolean => found.number === row.issue);
     return {
       row,
       issueTitle: issue?.title,
       periodicIssues: readPeriodicIssues(row, getLoadedText),
-      results: row.files.map((file) => ({ file, summaryState: getSummaryState(file) })),
+      results: row.files.map((file: LogFile) => ({ file, summaryState: getSummaryState(file) })),
     };
   }
 
-  function isChecking(row: LogRow) {
-    const hasPending = row.files.some((file) => getSummaryState(file).status === "pending");
+  function isChecking(row: LogRow): boolean {
+    const hasPending: boolean = row.files.some((file: LogFile): boolean => getSummaryState(file).status === "pending");
     return row.target === null && hasPending;
   }
 
   return {
     hasAnyRow: allRows.length > 0,
     rows,
-    days: groupRowsByDay(rows).map((day) => ({
+    days: groupRowsByDay(rows).map((day: LogDay) => ({
       label: day.label,
       items: day.rows.map(makeItem),
     })),
@@ -86,25 +86,25 @@ export function useLogRows(input: LogRowsInput) {
 }
 
 function makeRowsOfShownRoles({ files, runs, role, isPeriodicShown }: LogRowsInput, getText: (file: LogFile) => string, findIssueOfPull: IssueOfPull): LogRow[] {
-  function isShownRole(roleKey: string) {
+  function isShownRole(roleKey: string): boolean {
     if (role !== undefined) {
       return roleKey === role.key;
     }
     return isPeriodicShown || !isPeriodicRole(roleKey);
   }
 
-  const isAllRoles = role === undefined;
-  const logRows = makeLogRows(
-    files.filter((file) => isShownRole(file.role)),
+  const isAllRoles: boolean = role === undefined;
+  const logRows: LogRow[] = makeLogRows(
+    files.filter((file: LogFile): boolean => isShownRole(file.role)),
     runs,
-    (file) => parseHeader(getText(file)),
+    (file: LogFile): LogHeader | null => parseHeader(getText(file)),
     isAllRoles,
     findIssueOfPull,
   );
-  const runRows = makeRowsWithoutLog(runs.values(), files, isAllRoles, findIssueOfPull);
+  const runRows: LogRow[] = makeRowsWithoutLog(runs.values(), files, isAllRoles, findIssueOfPull);
   return mergeRowsByTime(
     logRows,
-    runRows.filter((row) => isShownRole(row.role)),
+    runRows.filter((row: LogRow): boolean => isShownRole(row.role)),
   );
 }
 
@@ -112,7 +112,7 @@ function readPeriodicIssues(row: LogRow, getText: (file: LogFile) => string): nu
   if (!row.isPeriodic || row.target !== null) {
     return [];
   }
-  return readIssueNumbers(row.files.flatMap((file) => parseLog(getText(file)).lines));
+  return readIssueNumbers(row.files.flatMap((file: LogFile): string[] => parseLog(getText(file)).lines));
 }
 
 function makeSummaryState(file: LogFile, textQuery: { data: string | undefined; isError: boolean }): SummaryState {

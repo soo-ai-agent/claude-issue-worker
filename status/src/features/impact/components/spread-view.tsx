@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PathItem } from "@/features/impact/components/path-item";
 import { SpreadDetail } from "@/features/impact/components/spread-detail";
@@ -17,10 +18,10 @@ interface SpreadViewProps {
   getHref: (path: string) => string;
 }
 
-export function SpreadView({ graph, borrowedPr, codeRef, paths, hasDraft, knownPaths, getHref }: SpreadViewProps) {
-  const spread = makeSpread(graph, paths);
-  const isAllUnknown = spread.starts.length === 0;
-  const isOldTable = graph.sha !== codeRef || hasDraft || borrowedPr !== null;
+export function SpreadView({ graph, borrowedPr, codeRef, paths, hasDraft, knownPaths, getHref }: SpreadViewProps): JSX.Element {
+  const spread: Spread = makeSpread(graph, paths);
+  const isAllUnknown: boolean = spread.starts.length === 0;
+  const isOldTable: boolean = graph.sha !== codeRef || hasDraft || borrowedPr !== null;
   return (
     <div className={`${sectionStyles.stack} ${styles.body}`}>
       {paths.length > 1 ? (
@@ -29,11 +30,13 @@ export function SpreadView({ graph, borrowedPr, codeRef, paths, hasDraft, knownP
             가운데에 둔 파일 <span className="data">{paths.length}</span>개
           </summary>
           <ul className={sectionStyles.paths}>
-            {paths.map((path) => (
-              <li key={path}>
-                <PathItem path={path} knownPaths={knownPaths} getHref={getHref} />
-              </li>
-            ))}
+            {paths.map(
+              (path: string): JSX.Element => (
+                <li key={path}>
+                  <PathItem path={path} knownPaths={knownPaths} getHref={getHref} />
+                </li>
+              ),
+            )}
           </ul>
         </details>
       ) : (
@@ -46,9 +49,11 @@ export function SpreadView({ graph, borrowedPr, codeRef, paths, hasDraft, knownP
         <div className={sectionStyles.notice}>
           <p>{isAllUnknown ? "알 수 없는 까닭이에요." : "여기에 빠진 파일이 있을 수 있어요."}</p>
           <ul className={sectionStyles.reasons}>
-            {spread.reasons.map((reason) => (
-              <li key={reason}>{reason}</li>
-            ))}
+            {spread.reasons.map(
+              (reason: string): JSX.Element => (
+                <li key={reason}>{reason}</li>
+              ),
+            )}
           </ul>
         </div>
       ) : (
@@ -67,7 +72,7 @@ interface SpreadSummaryProps {
   isOldTable: boolean;
 }
 
-function SpreadSummary({ spread, isAllUnknown, isOldTable }: SpreadSummaryProps) {
+function SpreadSummary({ spread, isAllUnknown, isOldTable }: SpreadSummaryProps): JSX.Element {
   const badge = COVERAGE_BADGE[isOldTable ? ImpactCoverage.PARTIAL : spread.coverage];
   if (isAllUnknown && spread.docs.length === spread.unknown.length) {
     return (
@@ -108,7 +113,7 @@ interface OldTableNoticeProps {
   borrowedPr: number | null;
 }
 
-function OldTableNotice({ tableSha, codeRef, borrowedPr }: OldTableNoticeProps) {
+function OldTableNotice({ tableSha, codeRef, borrowedPr }: OldTableNoticeProps): JSX.Element {
   if (borrowedPr !== null) {
     return (
       <p className={sectionStyles.notice}>

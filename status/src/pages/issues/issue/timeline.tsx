@@ -1,3 +1,5 @@
+import type { JSX } from "react";
+import type { TimelineDay } from "@/features/dashboard/types";
 import { useOutletContext } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
@@ -8,9 +10,9 @@ import { getDetailStage } from "@/features/dashboard/utils/stage";
 import { groupEventsByDay, makeIssueTimelineEvents } from "@/features/dashboard/utils/timeline-events";
 import type { IssueDetail } from "@/types/shared";
 
-export function IssueTimelineRoute() {
-  const detail = useOutletContext<IssueDetail>();
-  const days = groupEventsByDay(makeIssueTimelineEvents(detail));
+export function IssueTimelineRoute(): JSX.Element {
+  const detail: IssueDetail = useOutletContext<IssueDetail>();
+  const days: TimelineDay[] = groupEventsByDay(makeIssueTimelineEvents(detail));
   const card = {
     issue: detail.issue,
     pullRequest: detail.pullRequest,
@@ -20,11 +22,13 @@ export function IssueTimelineRoute() {
     <Section card={false} divided hideTitle title="타임라인" description="이 이슈에서 일어난 일을 시간 차례로 보여요. 점을 가리키면 자세히 나오고, 아래 목록에서 글로 읽을 수 있어요.">
       <TimelineList days={days} cards={[card]} />
       <div className={styles.days}>
-        {days.map((day) => (
-          <Section key={day.day} card={false} headingLevel={4} title={day.day}>
-            <TimelineEventList events={day.events} />
-          </Section>
-        ))}
+        {days.map(
+          (day: TimelineDay): JSX.Element => (
+            <Section key={day.day} card={false} headingLevel={4} title={day.day}>
+              <TimelineEventList events={day.events} />
+            </Section>
+          ),
+        )}
       </div>
     </Section>
   );

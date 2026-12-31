@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 
 import { LogKind, readLogEntries } from "./full-log";
 
-test("stream-json 을 터미널처럼 ⏺ 호출과 ⎿ 결과로 바꾼다", () => {
-  const text = [
+test("stream-json 을 터미널처럼 ⏺ 호출과 ⎿ 결과로 바꾼다", (): void => {
+  const text: string = [
     JSON.stringify({ type: "system", subtype: "init" }),
     JSON.stringify({
       type: "assistant",

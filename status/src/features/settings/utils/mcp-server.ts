@@ -1,10 +1,10 @@
 import type { McpServer, McpServers } from "@/lib/github/setup";
 
 // 이름이 mcp__<이름> 꼴의 도구 이름이 되어 이 글자들만 쓸 수 있다. 맞는 글의 보기: my-server_1
-const SERVER_NAME = /^[A-Za-z0-9_-]+$/;
+const SERVER_NAME: RegExp = /^[A-Za-z0-9_-]+$/;
 // 맞는 글의 보기: https://example.com/mcp
-const WEB_ADDRESS = /^https?:\/\//;
-const SPACES = /\s+/;
+const WEB_ADDRESS: RegExp = /^https?:\/\//;
+const SPACES: RegExp = /\s+/;
 
 export interface McpServerRow {
   name: string;
@@ -12,7 +12,7 @@ export interface McpServerRow {
 }
 
 export function makeMcpServerRows(servers: McpServers): McpServerRow[] {
-  return Object.entries(servers).map(([name, server]) => ({
+  return Object.entries(servers).map(([name, server]: [string, McpServer]) => ({
     name,
     where: getCommandOrUrl(server),
   }));
@@ -22,8 +22,8 @@ function getCommandOrUrl(server: McpServer): string {
   if (server.url !== undefined) {
     return server.url;
   }
-  const command = server.command ?? "";
-  const args = server.args ?? [];
+  const command: string = server.command ?? "";
+  const args: string[] = server.args ?? [];
   return [command, ...args].join(" ");
 }
 
@@ -38,7 +38,7 @@ export function checkMcpServerName(name: string, servers: McpServers): string | 
 }
 
 export function addMcpServer(servers: McpServers, name: string, commandOrUrl: string): McpServers {
-  const text = commandOrUrl.trim();
+  const text: string = commandOrUrl.trim();
   if (WEB_ADDRESS.test(text)) {
     return { ...servers, [name]: { type: "http", url: text } };
   }

@@ -3,7 +3,7 @@ import type { AutomationPart } from "@/config/paths";
 import { FieldKind, type SettingField, type SettingOption } from "@/features/settings/types";
 import { checkNonNegativeNumber, checkPositiveInteger, checkRatio, checkTimeZone } from "@/features/settings/utils/setting-checks";
 
-interface AutomationGroup {
+export interface AutomationGroup {
   part: AutomationPart;
   tab: string;
   title: string;

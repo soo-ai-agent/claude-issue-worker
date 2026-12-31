@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { useOutletContext } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
@@ -6,9 +7,9 @@ import { mergeAllComments } from "@/features/dashboard/utils/work-rounds";
 import type { IssueDetail } from "@/types/shared";
 import { isPromptComment } from "@/utils/comment-kind";
 
-export function IssuePromptRoute() {
-  const detail = useOutletContext<IssueDetail>();
-  const isClosed = detail.issue.state === "closed";
+export function IssuePromptRoute(): JSX.Element {
+  const detail: IssueDetail = useOutletContext<IssueDetail>();
+  const isClosed: boolean = detail.issue.state === "closed";
   return (
     <Section card={false} divided title="지시문" hideTitle description="일꾼, 테스터, 리뷰어에게 실제로 건넨 지시문이에요.">
       <CommentList

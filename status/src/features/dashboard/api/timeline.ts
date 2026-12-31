@@ -7,7 +7,7 @@ import { api } from "@/lib/api-client";
 import { getIssueBranch } from "@/config/dashboard";
 import { EngineLabel } from "@/config/engine";
 import type { Board, BranchCommits, TimelineSource } from "@/types/shared";
-import type { Comment, Issue, PullRequest, Repository, RepositoryIssueEvent } from "@/types/github";
+import type { Comment, Issue, PullRequest, Repository, RepositoryIssueEvent, Label } from "@/types/github";
 
 export function timelineOptions() {
   return queryOptions({
@@ -24,23 +24,23 @@ async function getTimeline(): Promise<TimelineSource> {
     api.get<Comment[]>("/issues/comments?sort=created&direction=desc&per_page=100"),
     api.get<Repository>(""),
   ]);
-  const issuesWithBranch = board.issues.filter((issue) => hasIssueBranch(issue, board.pullRequests));
-  const branchCommits = await Promise.all(issuesWithBranch.map((issue) => getIssueBranchCommits(issue, board, repository.default_branch)));
+  const issuesWithBranch: Issue[] = board.issues.filter((issue: Issue): boolean => hasIssueBranch(issue, board.pullRequests));
+  const branchCommits: BranchCommits[] = await Promise.all(issuesWithBranch.map((issue: Issue): Promise<BranchCommits> => getIssueBranchCommits(issue, board, repository.default_branch)));
   return { board, labelEvents, comments, branchCommits };
 }
 
 // claude-working 라벨은 일꾼이 끝나면 떨어져, 그 라벨로 고르면 테스트와 리뷰 중인 이슈가 빠진다
-function hasIssueBranch(issue: Issue, pullRequests: PullRequest[]): boolean {
+function hasIssueBranch(issue: Issue, pullRequests: readonly PullRequest[]): boolean {
   if (findPullRequest(pullRequests, getIssueBranch(issue.number)) !== null) {
     return true;
   }
-  const hasSentLabel = issue.labels.some((label) => label.name === EngineLabel.SENT);
+  const hasSentLabel: boolean = issue.labels.some((label: Label): boolean => label.name === EngineLabel.SENT);
   return issue.state === "open" && hasSentLabel;
 }
 
 async function getIssueBranchCommits(issue: Issue, board: Board, defaultBranch: string): Promise<BranchCommits> {
-  const branch = getIssueBranch(issue.number);
-  const pullRequest = findPullRequest(board.pullRequests, branch);
-  const baseBranch = pullRequest === null ? defaultBranch : pullRequest.base.ref;
+  const branch: string = getIssueBranch(issue.number);
+  const pullRequest: PullRequest | null = findPullRequest(board.pullRequests, branch);
+  const baseBranch: string = pullRequest === null ? defaultBranch : pullRequest.base.ref;
   return { issueNumber: issue.number, commits: await getBranchCommits(baseBranch, branch) };
 }

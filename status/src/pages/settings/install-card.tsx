@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import type { ReactNode, JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -10,21 +10,20 @@ import { ENGINE_REPOSITORY_URL, REPOSITORY } from "@/config/dashboard";
 import { EngineWorkflow } from "@/config/engine";
 import { NEW_ISSUE_PATH, TESTS_PATH, TOKEN_PATH } from "@/config/paths";
 import styles from "@/features/settings/components/settings.module.css";
-import { countUnready, makeWorkflowChecks, WorkflowState } from "@/features/settings/utils/install-workflows";
-import type { WorkflowCheck } from "@/features/settings/utils/install-workflows";
+import { countUnready, makeWorkflowChecks, type WorkflowCheck, WorkflowState, type WorkflowInfo } from "@/features/settings/utils/install-workflows";
 import { getMissingLabels } from "@/features/tests/utils/tester-settings";
-import { settingsFileOptions } from "@/lib/github/settings";
-import { installCheckOptions } from "@/lib/github/setup";
+import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
+import { installCheckOptions, type InstallCheck } from "@/lib/github/setup";
 import { InstallActions } from "@/pages/settings/install-actions";
 import { StatusTone } from "@/types/shared";
 
-const REPOSITORY_URL = `https://github.com/${REPOSITORY}`;
+const REPOSITORY_URL: string = `https://github.com/${REPOSITORY}`;
 
-export function InstallCard() {
-  const installQuery = useQuery(installCheckOptions());
-  const settingsQuery = useQuery(settingsFileOptions());
+export function InstallCard(): JSX.Element {
+  const installQuery: UseQueryResult<InstallCheck, Error> = useQuery(installCheckOptions());
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
 
-  function checkAgain() {
+  function checkAgain(): void {
     void installQuery.refetch();
     void settingsQuery.refetch();
   }
@@ -35,11 +34,11 @@ export function InstallCard() {
   if (installQuery.isLoadingError) {
     return <QueryErrorNotice error={installQuery.error} />;
   }
-  const { workflows, hasSettings, hasLabel, hasSecret } = installQuery.data;
-  const workflowChecks = makeWorkflowChecks(workflows);
-  const unreadyCount = countUnready(workflowChecks);
-  const emptyTesterLabels = findEmptyTesterLabels(workflowChecks, settingsQuery.data?.values);
-  const dispatchState = findState(workflowChecks, EngineWorkflow.DISPATCH);
+  const { workflows, hasSettings, hasLabel, hasSecret }: InstallCheck = installQuery.data;
+  const workflowChecks: WorkflowCheck[] = makeWorkflowChecks(workflows);
+  const unreadyCount: number = countUnready(workflowChecks);
+  const emptyTesterLabels: string[] = findEmptyTesterLabels(workflowChecks, settingsQuery.data?.values);
+  const dispatchState: WorkflowState = findState(workflowChecks, EngineWorkflow.DISPATCH);
 
   return (
     <Section
@@ -48,9 +47,11 @@ export function InstallCard() {
       actions={<SummaryBadge unreadyCount={unreadyCount} hasSecret={hasSecret} hasEmptyTesterSetting={emptyTesterLabels.length > 0} />}
     >
       <ul className={styles.checks}>
-        {workflowChecks.map((check) => (
-          <WorkflowRow key={check.workflow.file} check={check} emptyTesterLabels={emptyTesterLabels} />
-        ))}
+        {workflowChecks.map(
+          (check: WorkflowCheck): JSX.Element => (
+            <WorkflowRow key={check.workflow.file} check={check} emptyTesterLabels={emptyTesterLabels} />
+          ),
+        )}
         <CheckRow
           name="설정 파일"
           path=".github/claude.yml"
@@ -93,7 +94,7 @@ interface SummaryBadgeProps {
   hasEmptyTesterSetting: boolean;
 }
 
-function SummaryBadge({ unreadyCount, hasSecret, hasEmptyTesterSetting }: SummaryBadgeProps) {
+function SummaryBadge({ unreadyCount, hasSecret, hasEmptyTesterSetting }: SummaryBadgeProps): JSX.Element {
   if (unreadyCount > 0) {
     return <StatusBadge tone={StatusTone.FAILED} label={`꼭 필요한 워크플로 ${unreadyCount}개가 없거나 꺼졌어요`} />;
   }
@@ -120,8 +121,8 @@ interface WorkflowRowProps {
   emptyTesterLabels: string[];
 }
 
-function WorkflowRow({ check, emptyTesterLabels }: WorkflowRowProps) {
-  const { file, role, detail, isRequired } = check.workflow;
+function WorkflowRow({ check, emptyTesterLabels }: WorkflowRowProps): JSX.Element {
+  const { file, role, detail, isRequired }: WorkflowInfo = check.workflow;
   if (file === EngineWorkflow.TEST && emptyTesterLabels.length > 0) {
     return (
       <CheckRow
@@ -153,8 +154,8 @@ function WorkflowRow({ check, emptyTesterLabels }: WorkflowRowProps) {
   );
 }
 
-function WorkflowFix({ check }: { check: WorkflowCheck }) {
-  const { file } = check.workflow;
+function WorkflowFix({ check }: { check: WorkflowCheck }): string | JSX.Element {
+  const { file }: WorkflowInfo = check.workflow;
   if (check.state === WorkflowState.MISSING) {
     return (
       <>
@@ -178,9 +179,9 @@ function getWorkflowTone(check: WorkflowCheck): StatusTone {
   return check.workflow.isRequired ? StatusTone.FAILED : StatusTone.IDLE;
 }
 
-function SecretRow({ hasSecret }: { hasSecret: boolean | null }) {
-  const name = "Claude 로그인 키";
-  const path = "CLAUDE_CODE_OAUTH_TOKEN";
+function SecretRow({ hasSecret }: { hasSecret: boolean | null }): JSX.Element {
+  const name: string = "Claude 로그인 키";
+  const path: string = "CLAUDE_CODE_OAUTH_TOKEN";
   if (hasSecret === null) {
     return (
       <CheckRow
@@ -221,8 +222,8 @@ interface CheckRowProps {
   label: string;
 }
 
-function CheckRow({ name, path, detail, isOptional = false, tone, label }: CheckRowProps) {
-  const isOk = tone === StatusTone.OK;
+function CheckRow({ name, path, detail, isOptional = false, tone, label }: CheckRowProps): JSX.Element {
+  const isOk: boolean = tone === StatusTone.OK;
   return (
     <li>
       <span className={styles.checkName}>
@@ -236,7 +237,7 @@ function CheckRow({ name, path, detail, isOptional = false, tone, label }: Check
   );
 }
 
-function NewTabLink({ href, children }: { href: string; children: ReactNode }) {
+function NewTabLink({ href, children }: { href: string; children: ReactNode }): JSX.Element {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer">
       {children}
@@ -245,12 +246,12 @@ function NewTabLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-function findState(checks: WorkflowCheck[], file: EngineWorkflow): WorkflowState {
-  const found = checks.find((check) => check.workflow.file === file);
+function findState(checks: readonly WorkflowCheck[], file: EngineWorkflow): WorkflowState {
+  const found: WorkflowCheck | undefined = checks.find((check: WorkflowCheck): boolean => check.workflow.file === file);
   return found === undefined ? WorkflowState.MISSING : found.state;
 }
 
-function findEmptyTesterLabels(checks: WorkflowCheck[], values: Record<string, string> | undefined): string[] {
+function findEmptyTesterLabels(checks: readonly WorkflowCheck[], values: Record<string, string> | undefined): string[] {
   if (values === undefined) {
     return [];
   }

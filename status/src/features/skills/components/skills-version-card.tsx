@@ -1,16 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useState, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { skillChangesOptions } from "@/features/skills/api/shared-skills";
-import { skillsVersionsOptions } from "@/features/skills/api/skill-sources";
+import { skillChangesOptions, type SkillFileChange } from "@/features/skills/api/shared-skills";
+import { skillsVersionsOptions, type SkillsVersions } from "@/features/skills/api/skill-sources";
 import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { getVersionKind, isPinnedToCommit } from "@/features/skills/utils/skill-source";
 import styles from "./skills-card.module.css";
-import { type SkillsRepository, VersionKind } from "@/features/skills/types";
+import { type SkillsRepository, VersionKind, type VersionTag } from "@/features/skills/types";
 import { StatusTone } from "@/types/shared";
 
 const PIN_TEXTS = {
@@ -30,28 +30,28 @@ interface SkillsVersionCardProps {
   skillsRepository: SkillsRepository;
 }
 
-export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsVersionCardProps) {
-  const save = useChangeSettings();
-  const versionsQuery = useQuery(skillsVersionsOptions(repo));
-  const [isConfirming, setIsConfirming] = useState(false);
-  const { repository, headSha } = skillsRepository;
-  const defaultBranch = repository.default_branch;
-  const branches = versionsQuery.data?.branches ?? [];
-  const tags = versionsQuery.data?.tags ?? [];
-  const tagNames = tags.map((tag) => tag.name);
-  const kind = getVersionKind(pinnedRef, defaultBranch, branches, tagNames);
-  const isFollowingDefault = kind === VersionKind.DEFAULT;
-  const isFollowingBranch = kind === VersionKind.BRANCH;
-  const isPinnedToLatest = !isFollowingDefault && isPinnedToCommit(pinnedRef, headSha, tags);
-  const isKindUnknown = kind === VersionKind.CUSTOM && versionsQuery.data === undefined;
-  const isUpgradeOff = isPinnedToLatest || isKindUnknown || headSha === "" || save.isPending;
+export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsVersionCardProps): JSX.Element {
+  const save: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();
+  const versionsQuery: UseQueryResult<SkillsVersions, Error> = useQuery(skillsVersionsOptions(repo));
+  const [isConfirming, setIsConfirming] = useState<boolean>(false);
+  const { repository, headSha }: SkillsRepository = skillsRepository;
+  const defaultBranch: string = repository.default_branch;
+  const branches: string[] = versionsQuery.data?.branches ?? [];
+  const tags: VersionTag[] = versionsQuery.data?.tags ?? [];
+  const tagNames: string[] = tags.map((tag: VersionTag): string => tag.name);
+  const kind: VersionKind = getVersionKind(pinnedRef, defaultBranch, branches, tagNames);
+  const isFollowingDefault: boolean = kind === VersionKind.DEFAULT;
+  const isFollowingBranch: boolean = kind === VersionKind.BRANCH;
+  const isPinnedToLatest: boolean = !isFollowingDefault && isPinnedToCommit(pinnedRef, headSha, tags);
+  const isKindUnknown: boolean = kind === VersionKind.CUSTOM && versionsQuery.data === undefined;
+  const isUpgradeOff: boolean = isPinnedToLatest || isKindUnknown || headSha === "" || save.isPending;
   const texts = isFollowingDefault ? PIN_TEXTS : UPGRADE_TEXTS;
 
-  function closeConfirm() {
+  function closeConfirm(): void {
     setIsConfirming(false);
   }
 
-  function saveLatestVersion() {
+  function saveLatestVersion(): void {
     save.mutate({ CLAUDE_SKILLS_REF: headSha }, { onSettled: closeConfirm });
   }
 
@@ -75,7 +75,7 @@ export function SkillsVersionCard({ repo, pinnedRef, skillsRepository }: SkillsV
         </p>
       ) : (
         <div className={styles.row}>
-          <Button data-variant={isFollowingDefault ? undefined : "primary"} disabled={isUpgradeOff} onClick={() => setIsConfirming(true)}>
+          <Button data-variant={isFollowingDefault ? undefined : "primary"} disabled={isUpgradeOff} onClick={(): void => setIsConfirming(true)}>
             {texts.button}
           </Button>
           <span className={styles.description} role="status">
@@ -105,7 +105,7 @@ interface VersionBadgeProps {
   hasCommits: boolean;
 }
 
-function VersionBadge({ isFollowingBranch, isLatest, hasCommits }: VersionBadgeProps) {
+function VersionBadge({ isFollowingBranch, isLatest, hasCommits }: VersionBadgeProps): JSX.Element {
   if (isFollowingBranch) {
     return <StatusBadge tone={StatusTone.OK} label="따라가는 중" />;
   }
@@ -125,8 +125,8 @@ function getVersionText(kind: VersionKind, pinnedRef: string, defaultBranch: str
   return kind === VersionKind.COMMIT ? pinnedRef.slice(0, 7) : pinnedRef;
 }
 
-function ChangeList({ repo, base, head }: { repo: string; base: string; head: string }) {
-  const changesQuery = useQuery(skillChangesOptions(repo, base, head));
+function ChangeList({ repo, base, head }: { repo: string; base: string; head: string }): JSX.Element {
+  const changesQuery: UseQueryResult<SkillFileChange[], Error> = useQuery(skillChangesOptions(repo, base, head));
   if (changesQuery.isPending) {
     return <p role="status">바뀐 파일을 읽는 중이에요.</p>;
   }
@@ -138,11 +138,13 @@ function ChangeList({ repo, base, head }: { repo: string; base: string; head: st
   }
   return (
     <ul className={styles.dataCode}>
-      {changesQuery.data.map((file) => (
-        <li key={file.filename}>
-          {file.status} {file.filename}
-        </li>
-      ))}
+      {changesQuery.data.map(
+        (file: SkillFileChange): JSX.Element => (
+          <li key={file.filename}>
+            {file.status} {file.filename}
+          </li>
+        ),
+      )}
     </ul>
   );
 }

@@ -1,15 +1,15 @@
 // 예: "## 완료 기준"
-const HEADING_LINE = /^\s*#{1,6}\s/;
-const HEADING_MARK = /^\s*#{1,6}\s*/;
+const HEADING_LINE: RegExp = /^\s*#{1,6}\s/;
+const HEADING_MARK: RegExp = /^\s*#{1,6}\s*/;
 // 엔진(dispatch/conversation.py)이 받아 주는 모양과 같아야 한다. 예: "완료 기준", "완료기준"
-const CHECKLIST_TITLE = /^완료\s*기준$/;
-const TASKS_TITLE = /^할 일$/;
+const CHECKLIST_TITLE: RegExp = /^완료\s*기준$/;
+const TASKS_TITLE: RegExp = /^할 일$/;
 // 예: "- 첫째", "-첫째", "- [ ] 첫째", "* [x] 첫째" 에서 "첫째". "---" 와 "**굵게**" 는 항목이 아니다
-const CHECKLIST_ITEM = /^\s*(?!--|\*\*)[-*]\s*(?:\[.\])?\s*(.*)$/;
+const CHECKLIST_ITEM: RegExp = /^\s*(?!--|\*\*)[-*]\s*(?:\[.\])?\s*(.*)$/;
 // 예: "1. 모델 고치기" 에서 "모델 고치기"
-const NUMBERED_ITEM = /^\s*\d+\.\s+(.+)$/;
+const NUMBERED_ITEM: RegExp = /^\s*\d+\.\s+(.+)$/;
 // 예: "할 일: 2/3". 엔진 shared/diff-report.js 가 읽는 줄과 모양이 같아야 한다.
-export const TASK_LINE = /^할 일: *(\d+)\/(\d+) *$/m;
+export const TASK_LINE: RegExp = /^할 일: *(\d+)\/(\d+) *$/m;
 
 export function readChecklist(body: string): string[] {
   return readItems(getSectionLines(body, CHECKLIST_TITLE), CHECKLIST_ITEM);
@@ -20,11 +20,11 @@ export function readPlanTasks(planBody: string): string[] {
 }
 
 // GitHub 화면에서 쓴 글은 줄이 \r\n 으로 끝난다
-const LINE_END = /\r?\n/;
+const LINE_END: RegExp = /\r?\n/;
 
 function getSectionLines(text: string, titlePattern: RegExp): string[] {
   const lines: string[] = [];
-  let isInSection = false;
+  let isInSection: boolean = false;
   for (const line of text.split(LINE_END)) {
     if (HEADING_LINE.test(line)) {
       isInSection = titlePattern.test(line.replace(HEADING_MARK, "").trim());
@@ -35,10 +35,10 @@ function getSectionLines(text: string, titlePattern: RegExp): string[] {
   return lines;
 }
 
-function readItems(lines: string[], itemPattern: RegExp): string[] {
+function readItems(lines: readonly string[], itemPattern: RegExp): string[] {
   const items: string[] = [];
   for (const line of lines) {
-    const item = itemPattern.exec(line)?.[1].trim();
+    const item: string | undefined = itemPattern.exec(line)?.[1].trim();
     if (item !== undefined && item !== "") {
       items.push(item);
     }
@@ -51,6 +51,6 @@ export function getCommitBody(message: string): string {
 }
 
 export function readTaskNumber(message: string): number {
-  const match = TASK_LINE.exec(getCommitBody(message));
+  const match: RegExpExecArray | null = TASK_LINE.exec(getCommitBody(message));
   return match === null ? 0 : Number(match[1]);
 }

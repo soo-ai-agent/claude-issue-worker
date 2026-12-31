@@ -1,5 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import type { Board } from "@/types/shared";
+import type { PersonGuideWithReason } from "@/features/dashboard/utils/person";
+import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useState, type JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -20,16 +22,16 @@ import { useChangeIssue } from "@/features/dashboard/hooks/use-change-issue";
 import { usePersonGuides } from "@/features/dashboard/hooks/use-person-guides";
 import { type IssueCard, Stage } from "@/features/dashboard/types";
 import type { PersonGuide } from "@/features/dashboard/utils/person-guide-text";
-import { findFirstPersonLink } from "@/features/dashboard/utils/person-links";
+import { findFirstPersonLink, type PersonLink } from "@/features/dashboard/utils/person-links";
 import { STAGE_TEXT, getPullRequestsWithoutCard, makeIssueCards, makeStageSentence } from "@/features/dashboard/utils/stage";
 import { getStageTone } from "@/features/dashboard/utils/status-tone";
 import { boardOptions } from "@/lib/github/board";
 import type { Issue, PullRequest } from "@/types/github";
 
-export function IssueListRoute() {
-  const boardQuery = useQuery(boardOptions());
-  const personGuides = usePersonGuides();
-  const closing = useChangeIssue().close;
+export function IssueListRoute(): JSX.Element {
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const personGuides: Map<number, PersonGuideWithReason> = usePersonGuides();
+  const closing: UseMutationResult<Issue, Error, number> = useChangeIssue().close;
   const [askedIssue, setAskedIssue] = useState<Issue | null>(null);
   if (boardQuery.isPending) {
     return <QueryLoading />;
@@ -38,10 +40,10 @@ export function IssueListRoute() {
     return <QueryErrorNotice error={boardQuery.error} />;
   }
 
-  const cards = makeIssueCards(boardQuery.data);
-  const loosePullRequests = getPullRequestsWithoutCard(boardQuery.data.pullRequests, cards);
+  const cards: IssueCard[] = makeIssueCards(boardQuery.data);
+  const loosePullRequests: PullRequest[] = getPullRequestsWithoutCard(boardQuery.data.pullRequests, cards);
 
-  function closeDialog() {
+  function closeDialog(): void {
     setAskedIssue(null);
   }
 
@@ -66,9 +68,11 @@ export function IssueListRoute() {
             </tr>
           </thead>
           <tbody>
-            {cards.map((card) => (
-              <IssueRow key={card.issue.number} card={card} guide={personGuides.get(card.issue.number)?.guide} onClose={() => setAskedIssue(card.issue)} />
-            ))}
+            {cards.map(
+              (card: IssueCard): JSX.Element => (
+                <IssueRow key={card.issue.number} card={card} guide={personGuides.get(card.issue.number)?.guide} onClose={(): void => setAskedIssue(card.issue)} />
+              ),
+            )}
           </tbody>
         </table>
         {cards.length === 0 ? (
@@ -84,7 +88,7 @@ export function IssueListRoute() {
       </div>
       {loosePullRequests.length > 0 ? <LoosePullRequests pullRequests={loosePullRequests} /> : <></>}
       {askedIssue !== null ? (
-        <CloseIssueDialog issue={askedIssue} isPending={closing.isPending} onConfirm={() => closing.mutate(askedIssue.number, { onSettled: closeDialog })} onClose={closeDialog} />
+        <CloseIssueDialog issue={askedIssue} isPending={closing.isPending} onConfirm={(): void => closing.mutate(askedIssue.number, { onSettled: closeDialog })} onClose={closeDialog} />
       ) : (
         <></>
       )}
@@ -98,9 +102,9 @@ interface IssueRowProps {
   onClose: () => void;
 }
 
-function IssueRow({ card, guide, onClose }: IssueRowProps) {
-  const { issue, pullRequest, state } = card;
-  const isClosed = state.stage === Stage.CLOSED;
+function IssueRow({ card, guide, onClose }: IssueRowProps): JSX.Element {
+  const { issue, pullRequest, state }: IssueCard = card;
+  const isClosed: boolean = state.stage === Stage.CLOSED;
   return (
     <tr>
       <td className={tableStyles.number}>#{issue.number}</td>
@@ -139,7 +143,7 @@ function IssueRow({ card, guide, onClose }: IssueRowProps) {
   );
 }
 
-function PullRequestLink({ pullRequest }: { pullRequest: PullRequest | null }) {
+function PullRequestLink({ pullRequest }: { pullRequest: PullRequest | null }): JSX.Element {
   if (pullRequest === null) {
     return <NoValue />;
   }
@@ -150,8 +154,8 @@ function PullRequestLink({ pullRequest }: { pullRequest: PullRequest | null }) {
   );
 }
 
-function FirstActionLink({ guide, issueNumber }: { guide: PersonGuide; issueNumber: number }) {
-  const link = findFirstPersonLink(guide, issueNumber);
+function FirstActionLink({ guide, issueNumber }: { guide: PersonGuide; issueNumber: number }): JSX.Element {
+  const link: PersonLink | null = findFirstPersonLink(guide, issueNumber);
   if (link === null) {
     return <></>;
   }
@@ -162,7 +166,7 @@ function FirstActionLink({ guide, issueNumber }: { guide: PersonGuide; issueNumb
   );
 }
 
-function LoosePullRequests({ pullRequests }: { pullRequests: PullRequest[] }) {
+function LoosePullRequests({ pullRequests }: { pullRequests: PullRequest[] }): JSX.Element {
   return (
     <div className={styles.below}>
       <Section title="이슈 목록에 없는 열린 PR" description="이슈에서 claude 라벨이 빠졌거나 오래전에 닫힌 이슈의 PR 이에요." card={false}>
@@ -177,9 +181,11 @@ function LoosePullRequests({ pullRequests }: { pullRequests: PullRequest[] }) {
               </tr>
             </thead>
             <tbody>
-              {pullRequests.map((pullRequest) => (
-                <PullRequestRow key={pullRequest.number} pullRequest={pullRequest} />
-              ))}
+              {pullRequests.map(
+                (pullRequest: PullRequest): JSX.Element => (
+                  <PullRequestRow key={pullRequest.number} pullRequest={pullRequest} />
+                ),
+              )}
             </tbody>
           </table>
         </div>
@@ -188,8 +194,8 @@ function LoosePullRequests({ pullRequests }: { pullRequests: PullRequest[] }) {
   );
 }
 
-function PullRequestRow({ pullRequest }: { pullRequest: PullRequest }) {
-  const issueNumber = findIssueNumber(pullRequest.head.ref);
+function PullRequestRow({ pullRequest }: { pullRequest: PullRequest }): JSX.Element {
+  const issueNumber: number | null = findIssueNumber(pullRequest.head.ref);
   return (
     <tr>
       <td className={tableStyles.number}>#{pullRequest.number}</td>

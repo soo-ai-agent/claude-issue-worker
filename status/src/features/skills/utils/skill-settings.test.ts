@@ -3,19 +3,19 @@ import { describe, expect, it, test } from "vitest";
 import { isHelpfulSkill, makeDeleteChange, makeConnectionSettings, findPartsUsingSkill } from "./skill-settings";
 import { AgentPart, SkillAction } from "@/features/skills/types";
 
-test("지울 스킬을 늘 읽는 기능을 찾는다", () => {
+test("지울 스킬을 늘 읽는 기능을 찾는다", (): void => {
   expect(findPartsUsingSkill({ CLAUDE_ISSUE_SKILLS: "a, b", CLAUDE_REVIEW_SKILLS: "b" }, "b")).toEqual(["새 이슈", "리뷰어"]);
 });
 
-test("이름의 낱말로 그 기능에 도움되는 스킬을 가린다", () => {
+test("이름의 낱말로 그 기능에 도움되는 스킬을 가린다", (): void => {
   expect(isHelpfulSkill("claude-issue", AgentPart.ISSUE)).toBe(true);
   expect(isHelpfulSkill("code-reviewer", AgentPart.REVIEW)).toBe(true);
   expect(isHelpfulSkill("code-reviewer", AgentPart.ISSUE)).toBe(false);
   expect(isHelpfulSkill("latest-news", AgentPart.TEST)).toBe(false);
 });
 
-describe("makeConnectionSettings", () => {
-  it("저장소가 있으면 버전과 그룹을 적는다", () => {
+describe("makeConnectionSettings", (): void => {
+  it("저장소가 있으면 버전과 그룹을 적는다", (): void => {
     expect(makeConnectionSettings("o/r", "v1", ["common", "react"])).toEqual({
       CLAUDE_SKILLS_REPO: "o/r",
       CLAUDE_SKILLS_REF: "v1",
@@ -23,7 +23,7 @@ describe("makeConnectionSettings", () => {
     });
   });
 
-  it("연결을 끊으면 버전과 그룹도 비운다", () => {
+  it("연결을 끊으면 버전과 그룹도 비운다", (): void => {
     expect(makeConnectionSettings("", "v1", ["common"])).toEqual({
       CLAUDE_SKILLS_REPO: "",
       CLAUDE_SKILLS_REF: "",
@@ -32,8 +32,8 @@ describe("makeConnectionSettings", () => {
   });
 });
 
-describe("makeDeleteChange", () => {
-  it("그 스킬을 지우는 내용을 만든다", () => {
+describe("makeDeleteChange", (): void => {
+  it("그 스킬을 지우는 내용을 만든다", (): void => {
     expect(
       makeDeleteChange("o/r", {
         group: "common",

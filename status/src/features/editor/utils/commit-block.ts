@@ -1,3 +1,4 @@
+import type { Label } from "@/types/github";
 import { EngineLabel } from "@/config/engine";
 import type { IssueDetail } from "@/types/shared";
 
@@ -51,7 +52,7 @@ export const LOADING_NEW_CODE: CommitBlock = {
 
 export function findCommitBlock(detail: IssueDetail | null, branchHead: string | null | undefined, codeRef: string): CommitBlock | null {
   if (detail !== null) {
-    const issueBlock = findIssueBlock(detail, branchHead, codeRef);
+    const issueBlock: CommitBlock | null = findIssueBlock(detail, branchHead, codeRef);
     if (issueBlock !== null) {
       return issueBlock;
     }
@@ -75,10 +76,10 @@ function findIssueBlock({ issue, pullRequest }: IssueDetail, branchHead: string 
   if (branchHead === null) {
     return codeRef === "HEAD" ? NO_BRANCH_YET : DELETED_BRANCH;
   }
-  if (issue.labels.some((label) => label.name === EngineLabel.WORKING)) {
+  if (issue.labels.some((label: Label): boolean => label.name === EngineLabel.WORKING)) {
     return CLAUDE_WORKING;
   }
-  if (pullRequest?.labels.some((label) => CHECKING_LABELS.includes(label.name))) {
+  if (pullRequest?.labels.some((label: Label): boolean => CHECKING_LABELS.includes(label.name))) {
     return CHECKS_RUNNING;
   }
   return null;

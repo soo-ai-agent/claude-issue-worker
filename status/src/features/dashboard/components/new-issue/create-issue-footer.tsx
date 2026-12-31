@@ -1,5 +1,7 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "react-router-dom";
+import type { JSX } from "react";
+import type { PromptChoice } from "@/features/prompt/types";
+import { useMutation, useQueryClient, type QueryClient, type UseMutationResult } from "@tanstack/react-query";
+import { Link, useNavigate, type NavigateFunction } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -12,7 +14,7 @@ import { boardOptions } from "@/lib/github/board";
 import { createIssue } from "@/lib/github/issue";
 import { saveThreadIssue, threadsOptions, workspaceQueryKeys } from "@/lib/github/workspace";
 import type { Issue } from "@/types/github";
-import type { Thread } from "@/types/shared";
+import type { Thread, NewIssue } from "@/types/shared";
 import { hasClaudeLabel } from "@/utils/claude-label";
 
 interface CreateIssueFooterProps {
@@ -27,27 +29,27 @@ interface CreateIssueFooterProps {
   onRemoveSavedDraft: () => void;
 }
 
-export function CreateIssueFooter({ threadId, threadIssue, title, body, checklistCount, isReady, isLoading, isBusy, onRemoveSavedDraft }: CreateIssueFooterProps) {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const choice = usePromptChoice();
-  const creation = useMutation({
+export function CreateIssueFooter({ threadId, threadIssue, title, body, checklistCount, isReady, isLoading, isBusy, onRemoveSavedDraft }: CreateIssueFooterProps): JSX.Element {
+  const navigate: NavigateFunction = useNavigate();
+  const queryClient: QueryClient = useQueryClient();
+  const choice: PromptChoice = usePromptChoice();
+  const creation: UseMutationResult<Issue, Error, NewIssue> = useMutation({
     mutationFn: createIssue,
-    onSuccess: (issue) => {
+    onSuccess: (issue: Issue): void => {
       onRemoveSavedDraft();
       saveIssueToThreadCache(issue.number);
       void queryClient.invalidateQueries({ queryKey: boardOptions().queryKey });
       void markThread(issue);
     },
   });
-  const createdIssue = creation.data;
-  const issueNumber = createdIssue?.number ?? threadIssue;
-  const canCreate = isReady && !isLoading && !isBusy && !creation.isPending;
+  const createdIssue: Issue | undefined = creation.data;
+  const issueNumber: number | null = createdIssue?.number ?? threadIssue;
+  const canCreate: boolean = isReady && !isLoading && !isBusy && !creation.isPending;
 
   // 다시 읽기를 기다리면 그 사이에 떠났다 돌아왔을 때 이슈를 또 만들 수 있다
-  function saveIssueToThreadCache(issueNumber: number) {
-    const threadKey = workspaceQueryKeys.thread(ISSUE_DRAFT_WORKSPACE, threadId);
-    queryClient.setQueryData<Thread | null>(threadKey, (thread) => {
+  function saveIssueToThreadCache(issueNumber: number): void {
+    const threadKey: readonly ["workspace-thread", string, string] = workspaceQueryKeys.thread(ISSUE_DRAFT_WORKSPACE, threadId);
+    queryClient.setQueryData<Thread | null>(threadKey, (thread: NoInfer<Thread | null> | undefined) => {
       if (thread === undefined || thread === null) {
         return thread;
       }
@@ -57,7 +59,7 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
 
   // ponytail: 대화에 「이슈로 만듦」을 적지 못해도 이슈는 이미 생겼으니 성공으로 둔다.
   // 그때는 이 대화를 다시 열면 맡기기 버튼이 다시 켜진다
-  async function markThread(issue: Issue) {
+  async function markThread(issue: Issue): Promise<void> {
     try {
       await saveThreadIssue(ISSUE_DRAFT_WORKSPACE, threadId, issue.number);
     } catch {
@@ -71,14 +73,14 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
   }
 
   const options = { ...choice, skills: [] };
-  const choiceText = makeOptionsText(options);
+  const choiceText: string = makeOptionsText(options);
 
-  function create() {
+  function create(): void {
     const newIssue = { title: title.trim(), body: addPromptOptions(body, options) };
     creation.mutate(newIssue, { onSuccess: openIssue });
   }
 
-  function openIssue(issue: Issue) {
+  function openIssue(issue: Issue): void {
     // 라벨이 빠진 이슈는 Claude 가 맡지 않으므로 이 화면에 남아 고치는 법을 보여 준다
     if (hasClaudeLabel(issue)) {
       navigate(getIssuePath(issue.number, "overview"));
@@ -136,7 +138,7 @@ export function CreateIssueFooter({ threadId, threadIssue, title, body, checklis
   );
 }
 
-function focusNotice(notice: HTMLElement | null) {
+function focusNotice(notice: HTMLElement | null): void {
   notice?.focus();
 }
 

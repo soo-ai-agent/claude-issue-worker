@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { NoValue } from "@/components/ui/no-value";
 import { countDaysUntil, getDaysLeftText, getDueDayText } from "@/utils/time";
 import styles from "./due-date.module.css";
@@ -8,7 +9,7 @@ interface DueDateProps {
   isOpen: boolean;
 }
 
-export function DueDate({ milestone, isOpen }: DueDateProps) {
+export function DueDate({ milestone, isOpen }: DueDateProps): JSX.Element {
   if (milestone === null || milestone === undefined) {
     return <NoValue />;
   }
@@ -22,8 +23,8 @@ export function DueDate({ milestone, isOpen }: DueDateProps) {
   );
 }
 
-function DueDay({ dueOn, isOpen }: { dueOn: string; isOpen: boolean }) {
-  const daysLeft = countDaysUntil(dueOn);
+function DueDay({ dueOn, isOpen }: { dueOn: string; isOpen: boolean }): JSX.Element {
+  const daysLeft: number = countDaysUntil(dueOn);
   return (
     <>
       <span className="data-muted">{getDueDayText(dueOn)}</span>

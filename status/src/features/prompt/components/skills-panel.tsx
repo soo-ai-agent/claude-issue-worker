@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useId, type JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -18,12 +18,12 @@ interface SkillsPanelProps {
   onCall: (name: string) => void;
 }
 
-export function SkillsPanel({ part, alwaysNames, calledNames, skills, isPending, error, onCall }: SkillsPanelProps) {
-  const usedNames = [...alwaysNames, ...calledNames];
-  const unusedSkills = skills.filter((skill) => !usedNames.includes(skill.name));
-  const helpfulSkills = unusedSkills.filter((skill) => isHelpfulSkill(skill.name, part));
-  const otherSkills = unusedSkills.filter((skill) => !helpfulSkills.includes(skill));
-  const partName = AGENT_PARTS[part].name;
+export function SkillsPanel({ part, alwaysNames, calledNames, skills, isPending, error, onCall }: SkillsPanelProps): JSX.Element {
+  const usedNames: string[] = [...alwaysNames, ...calledNames];
+  const unusedSkills: SkillRow[] = skills.filter((skill: SkillRow): boolean => !usedNames.includes(skill.name));
+  const helpfulSkills: SkillRow[] = unusedSkills.filter((skill: SkillRow): boolean => isHelpfulSkill(skill.name, part));
+  const otherSkills: SkillRow[] = unusedSkills.filter((skill: SkillRow): boolean => !helpfulSkills.includes(skill));
+  const partName: string = AGENT_PARTS[part].name;
   return (
     // 목록 안의 글을 눌러도 초점이 칸 밖으로 나가지 않게 초점을 받는다
     <div className={styles.skills} role="region" aria-label="스킬" tabIndex={-1}>
@@ -32,33 +32,41 @@ export function SkillsPanel({ part, alwaysNames, calledNames, skills, isPending,
         늘 읽을 스킬 바꾸기 ↗<span className="sr-only"> (새 탭)</span>
       </Link>
       <SkillGroup title={`${partName} · 늘 읽어요`}>
-        {alwaysNames.map((name) => (
-          <SkillLine key={name} name={name} skills={skills} />
-        ))}
+        {alwaysNames.map(
+          (name: string): JSX.Element => (
+            <SkillLine key={name} name={name} skills={skills} />
+          ),
+        )}
       </SkillGroup>
       {calledNames.length > 0 ? (
         <SkillGroup title="이번 요청에서 불렀어요">
-          {calledNames.map((name) => (
-            <SkillLine key={name} name={name} skills={skills} />
-          ))}
+          {calledNames.map(
+            (name: string): JSX.Element => (
+              <SkillLine key={name} name={name} skills={skills} />
+            ),
+          )}
         </SkillGroup>
       ) : (
         <></>
       )}
       {helpfulSkills.length > 0 ? (
         <SkillGroup title={`${partName} · 도움되는 스킬. 누르면 이번 요청에서 불러요`}>
-          {helpfulSkills.map(({ name }) => (
-            <SkillLine key={name} name={name} skills={skills} onCall={onCall} />
-          ))}
+          {helpfulSkills.map(
+            ({ name }: SkillRow): JSX.Element => (
+              <SkillLine key={name} name={name} skills={skills} onCall={onCall} />
+            ),
+          )}
         </SkillGroup>
       ) : (
         <></>
       )}
       {otherSkills.length > 0 ? (
         <SkillGroup title="그 밖의 스킬. 누르면 이번 요청에서 불러요">
-          {otherSkills.map(({ name }) => (
-            <SkillLine key={name} name={name} skills={skills} onCall={onCall} />
-          ))}
+          {otherSkills.map(
+            ({ name }: SkillRow): JSX.Element => (
+              <SkillLine key={name} name={name} skills={skills} onCall={onCall} />
+            ),
+          )}
         </SkillGroup>
       ) : (
         <></>
@@ -69,7 +77,7 @@ export function SkillsPanel({ part, alwaysNames, calledNames, skills, isPending,
   );
 }
 
-function SkillGroup({ title, children }: { title: string; children: ReactNode }) {
+function SkillGroup({ title, children }: { title: string; children: ReactNode }): JSX.Element {
   return (
     <section>
       <h4>{title}</h4>
@@ -84,10 +92,10 @@ interface SkillLineProps {
   onCall?: (name: string) => void;
 }
 
-function SkillLine({ name, skills, onCall }: SkillLineProps) {
-  const textId = useId();
-  const description = skills.find((skill) => skill.name === name)?.description;
-  const line = (
+function SkillLine({ name, skills, onCall }: SkillLineProps): JSX.Element {
+  const textId: string = useId();
+  const description: string | undefined = skills.find((skill: SkillRow): boolean => skill.name === name)?.description;
+  const line: JSX.Element = (
     <>
       <span className={styles.itemName}>{name}</span>
       <span id={textId} className={styles.itemText} title={description}>
@@ -100,7 +108,7 @@ function SkillLine({ name, skills, onCall }: SkillLineProps) {
   }
   return (
     <li>
-      <Button className={styles.item} aria-label={`/${name} 부르기`} aria-describedby={textId} onClick={() => onCall(name)}>
+      <Button className={styles.item} aria-label={`/${name} 부르기`} aria-describedby={textId} onClick={(): void => onCall(name)}>
         {line}
       </Button>
     </li>

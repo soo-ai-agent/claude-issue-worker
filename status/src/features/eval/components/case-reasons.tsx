@@ -1,11 +1,11 @@
+import type { JSX } from "react";
 import { MarkdownView } from "@/components/ui/markdown";
 import { getColumnLabel, makeCellDetailText, makeCellText } from "@/features/eval/utils/cell";
 import styles from "./case-drawer.module.css";
-import { CellChange, ColumnKind } from "@/features/eval/types";
-import type { CaseDiff, EvalGrader, MatrixCell } from "@/features/eval/types";
+import { type CaseDiff, CellChange, ColumnKind, type EvalGrader, type MatrixCell } from "@/features/eval/types";
 
-export function ChangedCells({ diff }: { diff: CaseDiff }) {
-  const changedCells = getChangedCells(diff);
+export function ChangedCells({ diff }: { diff: CaseDiff }): JSX.Element {
+  const changedCells: MatrixCell[] = getChangedCells(diff);
   return (
     <section>
       <h4>바뀐 칸과 채점 근거</h4>
@@ -13,9 +13,11 @@ export function ChangedCells({ diff }: { diff: CaseDiff }) {
         <p className={styles.muted}>기준 결과와 달라진 칸이 없어요.</p>
       ) : (
         <ul className={styles.reasons}>
-          {changedCells.map((cell) => (
-            <ChangedCell key={`${cell.column.kind}:${cell.column.name}`} cell={cell} graders={diff.evalCase.graders} />
-          ))}
+          {changedCells.map(
+            (cell: MatrixCell): JSX.Element => (
+              <ChangedCell key={`${cell.column.kind}:${cell.column.name}`} cell={cell} graders={diff.evalCase.graders} />
+            ),
+          )}
         </ul>
       )}
     </section>
@@ -23,14 +25,14 @@ export function ChangedCells({ diff }: { diff: CaseDiff }) {
 }
 
 function getChangedCells(diff: CaseDiff): MatrixCell[] {
-  return diff.cells.filter((cell) => cell.change === CellChange.REGRESSED || cell.change === CellChange.IMPROVED);
+  return diff.cells.filter((cell: MatrixCell): boolean => cell.change === CellChange.REGRESSED || cell.change === CellChange.IMPROVED);
 }
 
-function ChangedCell({ cell, graders }: { cell: MatrixCell; graders: EvalGrader[] }) {
-  const { column } = cell;
-  const label = getColumnLabel(column);
-  const isGrader = column.kind === ColumnKind.GRADER;
-  const grader = isGrader ? graders.find((found) => found.name === column.name) : undefined;
+function ChangedCell({ cell, graders }: { cell: MatrixCell; graders: EvalGrader[] }): JSX.Element {
+  const { column }: MatrixCell = cell;
+  const label: string = getColumnLabel(column);
+  const isGrader: boolean = column.kind === ColumnKind.GRADER;
+  const grader: EvalGrader | undefined = isGrader ? graders.find((found: EvalGrader): boolean => found.name === column.name) : undefined;
   return (
     <li>
       <div className={styles.reasonHead}>
@@ -44,11 +46,11 @@ function ChangedCell({ cell, graders }: { cell: MatrixCell; graders: EvalGrader[
   );
 }
 
-export function FailedGraders({ diff }: { diff: CaseDiff }) {
-  const changedCells = getChangedCells(diff);
-  const changedGraderCells = changedCells.filter((cell) => cell.column.kind === ColumnKind.GRADER);
-  const changedNames = changedGraderCells.map((cell) => cell.column.name);
-  const failedGraders = diff.evalCase.graders.filter((grader) => grader.passRate < 1 && !changedNames.includes(grader.name));
+export function FailedGraders({ diff }: { diff: CaseDiff }): JSX.Element {
+  const changedCells: MatrixCell[] = getChangedCells(diff);
+  const changedGraderCells: MatrixCell[] = changedCells.filter((cell: MatrixCell): boolean => cell.column.kind === ColumnKind.GRADER);
+  const changedNames: string[] = changedGraderCells.map((cell: MatrixCell): string => cell.column.name);
+  const failedGraders: EvalGrader[] = diff.evalCase.graders.filter((grader: EvalGrader): boolean => grader.passRate < 1 && !changedNames.includes(grader.name));
   if (failedGraders.length === 0) {
     return <></>;
   }
@@ -56,17 +58,19 @@ export function FailedGraders({ diff }: { diff: CaseDiff }) {
     <section>
       <h4>통과하지 못한 채점기</h4>
       <ul className={styles.reasons}>
-        {failedGraders.map((grader) => (
-          <li key={grader.name}>
-            <div className={styles.reasonHead}>
-              <code>{grader.name}</code>
-              <span className={styles.chip} data-failed="true">
-                {makePassText(grader)}
-              </span>
-            </div>
-            <GraderReason grader={grader} />
-          </li>
-        ))}
+        {failedGraders.map(
+          (grader: EvalGrader): JSX.Element => (
+            <li key={grader.name}>
+              <div className={styles.reasonHead}>
+                <code>{grader.name}</code>
+                <span className={styles.chip} data-failed="true">
+                  {makePassText(grader)}
+                </span>
+              </div>
+              <GraderReason grader={grader} />
+            </li>
+          ),
+        )}
       </ul>
     </section>
   );
@@ -77,7 +81,7 @@ function makePassText(grader: EvalGrader): string {
   return makeCellText(column, grader.passRate, grader.runs);
 }
 
-function GraderReason({ grader }: { grader: EvalGrader }) {
+function GraderReason({ grader }: { grader: EvalGrader }): JSX.Element {
   return (
     <>
       {grader.explanation === "" ? (

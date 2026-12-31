@@ -45,7 +45,7 @@ export interface LogTarget {
   number: number;
 }
 
-interface WorkspaceTarget {
+export interface WorkspaceTarget {
   kind: "workspace";
   name: string;
   thread: string | null;
@@ -81,7 +81,7 @@ export interface LogListItem {
   results: LogFileResult[];
 }
 
-interface LogFileResult {
+export interface LogFileResult {
   file: LogFile;
   summaryState: SummaryState;
 }

@@ -1,15 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useState, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { checksOptions, mergePullRequest } from "@/features/dashboard/api/pull-request";
+import { checksOptions, mergePullRequest, type Merge } from "@/features/dashboard/api/pull-request";
 import styles from "@/features/dashboard/components/issue/issue-pull-request.module.css";
 import { findMergeBlock } from "@/features/dashboard/utils/merge-block";
 import { issueQueryKeys } from "@/lib/github/issue";
-import { settingsFileOptions } from "@/lib/github/settings";
-import type { PullRequest } from "@/types/github";
+import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
+import type { PullRequest, CheckRun } from "@/types/github";
 
 interface MergeButtonProps {
   pullRequest: PullRequest;
@@ -18,34 +18,34 @@ interface MergeButtonProps {
   onMerged: () => void;
 }
 
-export function MergeButton({ pullRequest, isUnreviewed, isIssueClosedToo, onMerged }: MergeButtonProps) {
-  const { head, base } = pullRequest;
-  const queryClient = useQueryClient();
-  const settingsQuery = useQuery(settingsFileOptions());
-  const checksQuery = useQuery(checksOptions(head.sha));
-  const merging = useMutation({
+export function MergeButton({ pullRequest, isUnreviewed, isIssueClosedToo, onMerged }: MergeButtonProps): JSX.Element {
+  const { head, base }: PullRequest = pullRequest;
+  const queryClient: QueryClient = useQueryClient();
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
+  const checksQuery: UseQueryResult<CheckRun[], Error> = useQuery(checksOptions(head.sha));
+  const merging: UseMutationResult<void, Error, Merge> = useMutation({
     mutationFn: mergePullRequest,
     // 병합되면 이 버튼이 화면에서 빠져, mutate 에 넘긴 onSuccess 는 불리지 않는다
-    onSuccess: () => onMerged(),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: issueQueryKeys.all }),
+    onSuccess: (): void => onMerged(),
+    onSettled: (): Promise<void> => queryClient.invalidateQueries({ queryKey: issueQueryKeys.all }),
   });
-  const [isConfirming, setIsConfirming] = useState(false);
-  const method = settingsQuery.data?.values.CLAUDE_MERGE_METHOD ?? "merge";
-  const blockReason = findMergeBlock(pullRequest, checksQuery.data);
+  const [isConfirming, setIsConfirming] = useState<boolean>(false);
+  const method: string = settingsQuery.data?.values.CLAUDE_MERGE_METHOD ?? "merge";
+  const blockReason: string | null = findMergeBlock(pullRequest, checksQuery.data);
 
-  function merge() {
-    merging.mutate({ number: pullRequest.number, sha: head.sha, method }, { onSettled: () => setIsConfirming(false) });
+  function merge(): void {
+    merging.mutate({ number: pullRequest.number, sha: head.sha, method }, { onSettled: (): void => setIsConfirming(false) });
   }
 
   return (
     <>
       {blockReason !== null ? <span className={styles.block}>{blockReason}</span> : <></>}
-      <Button data-variant="primary" disabled={blockReason !== null} onClick={() => setIsConfirming(true)}>
+      <Button data-variant="primary" disabled={blockReason !== null} onClick={(): void => setIsConfirming(true)}>
         병합
       </Button>
       {merging.isError ? <QueryErrorNotice error={merging.error} /> : <></>}
       {isConfirming ? (
-        <ConfirmDialog title={`PR #${pullRequest.number} 을 병합할까요?`} confirmLabel="병합" isPending={merging.isPending} onConfirm={merge} onClose={() => setIsConfirming(false)}>
+        <ConfirmDialog title={`PR #${pullRequest.number} 을 병합할까요?`} confirmLabel="병합" isPending={merging.isPending} onConfirm={merge} onClose={(): void => setIsConfirming(false)}>
           <p>
             {head.ref} 의 {head.sha.slice(0, 7)} 를 {base.ref} 에 {method} 방식으로 넣어요. 그사이 새 커밋이 들어왔으면 GitHub 이 거절해요.
           </p>

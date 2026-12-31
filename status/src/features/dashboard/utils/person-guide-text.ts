@@ -54,14 +54,14 @@ const STOP_PATTERNS: [RegExp, PersonCause][] = [
 ];
 
 export function findStopGuide(body: string): PersonGuide | null {
-  const title = getStopTitle(body);
+  const title: string = getStopTitle(body);
   for (const [pattern, cause] of STOP_PATTERNS) {
-    const match = pattern.exec(title);
+    const match: RegExpExecArray | null = pattern.exec(title);
     if (match === null) {
       continue;
     }
-    const guide = getGuideByCause(cause);
-    const count = match[1];
+    const guide: PersonGuide = getGuideByCause(cause);
+    const count: string = match[1];
     if (count === undefined) {
       return guide;
     }
@@ -70,8 +70,8 @@ export function findStopGuide(body: string): PersonGuide | null {
   return null;
 }
 
-const COMMENT_RESTARTS = "이슈에 코멘트로 어떻게 할지 알려 줘요. 그러면 일꾼이 다시 시작해요.";
-const MANY_TIMES = "여러 번";
+const COMMENT_RESTARTS: string = "이슈에 코멘트로 어떻게 할지 알려 줘요. 그러면 일꾼이 다시 시작해요.";
+const MANY_TIMES: string = "여러 번";
 
 const GUIDE_BY_CAUSE: Record<PersonCause, Omit<PersonGuide, "cause">> = {
   [PersonCause.HALTED]: {

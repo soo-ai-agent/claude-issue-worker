@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, type Query } from "@tanstack/react-query";
 
 import { RELOAD_INTERVAL_MS, STALE_MS } from "@/config/refresh-interval";
 import { getOrNull } from "@/lib/api-error";
@@ -10,22 +10,22 @@ import { readLogFiles, getRunKey } from "@/utils/log-file";
 import type { CodeTree, LogFile, LogList } from "@/types/shared";
 import type { WorkflowRun } from "@/types/github";
 
-const LOGS_BRANCH = "claude-logs";
+const LOGS_BRANCH: string = "claude-logs";
 
 const logsQueryKeys = {
   list: ["logs"] as const,
-  text: (path: string) => ["log-text", path] as const,
+  text: (path: string): readonly ["log-text", string] => ["log-text", path] as const,
   runs: ["log-runs"] as const,
 };
 
-const LOG_RUN_COUNT = 100;
+const LOG_RUN_COUNT: number = 100;
 
 export function getLogFilePath(file: Pick<LogFile, "role" | "runId" | "attempt">, extension: "log" | "jsonl"): string {
   return `logs/${file.role}/${getRunKey(file)}.${extension}`;
 }
 
 async function getLogFiles(): Promise<LogList> {
-  const found = await getOrNull(api.get<CodeTree>(`/git/trees/${LOGS_BRANCH}?recursive=1`), [404, 409]);
+  const found: CodeTree | null = await getOrNull(api.get<CodeTree>(`/git/trees/${LOGS_BRANCH}?recursive=1`), [404, 409]);
   if (found === null) {
     return { files: [], isCut: false };
   }
@@ -37,8 +37,8 @@ function getLogText(path: string): Promise<string> {
 }
 
 async function getLogRuns(): Promise<WorkflowRun[]> {
-  const requests = Object.values(EngineWorkflow).map((workflow) => getWorkflowRuns(workflow, LOG_RUN_COUNT));
-  const lists = await Promise.all(requests);
+  const requests: Promise<WorkflowRun[]>[] = Object.values(EngineWorkflow).map((workflow: EngineWorkflow): Promise<WorkflowRun[]> => getWorkflowRuns(workflow, LOG_RUN_COUNT));
+  const lists: WorkflowRun[][] = await Promise.all(requests);
   return lists.flat();
 }
 
@@ -54,7 +54,7 @@ export function logFilesOptions() {
 export function logTextOptions(path: string) {
   return queryOptions({
     queryKey: logsQueryKeys.text(path),
-    queryFn: () => getLogText(path),
+    queryFn: (): Promise<string> => getLogText(path),
     staleTime: Infinity,
   });
 }
@@ -64,9 +64,9 @@ export function logRunsOptions() {
     queryKey: logsQueryKeys.runs,
     queryFn: getLogRuns,
     staleTime: STALE_MS.logs,
-    refetchInterval: (query) => {
-      const runs = query.state.data ?? [];
-      const isRunning = runs.some((run) => run.status !== "completed");
+    refetchInterval: (query: Query<WorkflowRun[], Error, WorkflowRun[], readonly ["log-runs"]>): number => {
+      const runs: WorkflowRun[] = query.state.data ?? [];
+      const isRunning: boolean = runs.some((run: WorkflowRun): boolean => run.status !== "completed");
       return isRunning ? RELOAD_INTERVAL_MS : STALE_MS.logs;
     },
   });

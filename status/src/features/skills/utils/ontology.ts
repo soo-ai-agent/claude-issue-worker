@@ -1,32 +1,32 @@
 import { findAliasProblems, findAppliesToProblems, findGroupProblems, findParentProblems, findUnreadProblems } from "@/features/skills/utils/ontology-problems";
-import { parseVocabulary, readAppliesTo } from "@/features/skills/utils/vocabulary";
+import { parseVocabulary, readAppliesTo, type ParsedVocabulary } from "@/features/skills/utils/vocabulary";
 import { MatchReason } from "@/features/skills/types";
 import type { DetectRule, OntologyInputs, ProjectSignals, Recommendation, RecommendedSkill, SharedSkill, SkillNode, Term, TermMatch, Vocabulary } from "@/features/skills/types";
 
-interface Ontology {
+export interface Ontology {
   vocabulary: Vocabulary | null;
   skills: SkillNode[];
   problems: string[];
   recommendation: Recommendation;
 }
 
-const EVIDENCE_LIMIT = 3;
+const EVIDENCE_LIMIT: number = 3;
 
-export function buildOntologyFromInputs(inputs: OntologyInputs, skills: SharedSkill[]): Ontology {
+export function buildOntologyFromInputs(inputs: OntologyInputs, skills: readonly SharedSkill[]): Ontology {
   if (inputs.vocabularyText === null) {
     return buildOntology(null, skills, inputs.signals);
   }
-  const { vocabulary, problems } = parseVocabulary(inputs.vocabularyText);
-  const ontology = buildOntology(vocabulary, skills, inputs.signals);
-  const allProblems = new Set([...problems, ...ontology.problems]);
+  const { vocabulary, problems }: ParsedVocabulary = parseVocabulary(inputs.vocabularyText);
+  const ontology: Ontology = buildOntology(vocabulary, skills, inputs.signals);
+  const allProblems: Set<string> = new Set([...problems, ...ontology.problems]);
   return { ...ontology, problems: [...allProblems] };
 }
 
-export function buildOntology(vocabulary: Vocabulary | null, skills: SharedSkill[], signals: ProjectSignals): Ontology {
-  const terms = vocabulary === null ? [] : vocabulary.terms;
-  const termById = new Map(terms.map((term) => [term.id, term]));
+export function buildOntology(vocabulary: Vocabulary | null, skills: readonly SharedSkill[], signals: ProjectSignals): Ontology {
+  const terms: Term[] = vocabulary === null ? [] : vocabulary.terms;
+  const termById: Map<string, Term> = new Map(terms.map((term: Term): [string, Term] => [term.id, term]));
   const readProblems: string[] = [];
-  const nodes = skills.map((skill) => makeSkillNode(skill, termById, readProblems));
+  const nodes: SkillNode[] = skills.map((skill: SharedSkill): SkillNode => makeSkillNode(skill, termById, readProblems));
   if (vocabulary === null) {
     return {
       vocabulary: null,
@@ -44,7 +44,7 @@ export function buildOntology(vocabulary: Vocabulary | null, skills: SharedSkill
 }
 
 function makeSkillNode(skill: SharedSkill, termById: Map<string, Term>, problems: string[]): SkillNode {
-  const { group, name, path, description } = skill;
+  const { group, name, path, description }: SharedSkill = skill;
   let writtenIds: string[] | null;
   try {
     writtenIds = readAppliesTo(skill.text);
@@ -53,7 +53,7 @@ function makeSkillNode(skill: SharedSkill, termById: Map<string, Term>, problems
     problems.push(`스킬 ${group}/${name}: ${(error as Error).message}`);
     writtenIds = [];
   }
-  const groupIds = termById.has(group) ? [group] : [];
+  const groupIds: string[] = termById.has(group) ? [group] : [];
   return {
     group,
     name,
@@ -64,7 +64,7 @@ function makeSkillNode(skill: SharedSkill, termById: Map<string, Term>, problems
   };
 }
 
-function findProjectTerms(terms: Term[], termById: Map<string, Term>, signals: ProjectSignals): TermMatch[] {
+function findProjectTerms(terms: readonly Term[], termById: Map<string, Term>, signals: ProjectSignals): TermMatch[] {
   const always: TermMatch[] = [];
   const detected: TermMatch[] = [];
   for (const term of terms) {
@@ -72,7 +72,7 @@ function findProjectTerms(terms: Term[], termById: Map<string, Term>, signals: P
       always.push({ termId: term.id, reason: MatchReason.ALWAYS });
       continue;
     }
-    const evidence = term.detect === null ? null : findEvidence(term.detect, signals);
+    const evidence: string[] | null = term.detect === null ? null : findEvidence(term.detect, signals);
     if (evidence !== null) {
       detected.push({ termId: term.id, reason: MatchReason.DETECTED, evidence });
     }
@@ -81,15 +81,15 @@ function findProjectTerms(terms: Term[], termById: Map<string, Term>, signals: P
 }
 
 function findEvidence(rule: DetectRule, signals: ProjectSignals): string[] | null {
-  const files = signals.paths.filter((path) => rule.files.includes(getFileName(path)));
+  const files: string[] = signals.paths.filter((path: string): boolean => rule.files.includes(getFileName(path)));
   if (rule.files.length > 0 && files.length === 0) {
     return null;
   }
-  const deps = rule.deps.filter((name) => signals.dependencies.includes(name) || signals.buildText.includes(name));
+  const deps: string[] = rule.deps.filter((name: string): boolean => signals.dependencies.includes(name) || signals.buildText.includes(name));
   if (rule.deps.length > 0 && deps.length === 0) {
     return null;
   }
-  const extFiles = signals.paths.filter((path) => rule.ext.some((ext) => path.endsWith(ext)));
+  const extFiles: string[] = signals.paths.filter((path: string): boolean => rule.ext.some((ext: string): boolean => path.endsWith(ext)));
   if (rule.ext.length > 0 && extFiles.length === 0) {
     return null;
   }
@@ -100,13 +100,13 @@ export function getFileName(path: string): string {
   return path.slice(path.lastIndexOf("/") + 1);
 }
 
-function addParentTerms(matches: TermMatch[], termById: Map<string, Term>): TermMatch[] {
-  const allMatches = [...matches];
-  const addedIds = new Set(matches.map((match) => match.termId));
-  const waitingIds = [...addedIds];
+function addParentTerms(matches: readonly TermMatch[], termById: Map<string, Term>): TermMatch[] {
+  const allMatches: TermMatch[] = [...matches];
+  const addedIds: Set<string> = new Set(matches.map((match: TermMatch): string => match.termId));
+  const waitingIds: string[] = [...addedIds];
   while (waitingIds.length > 0) {
-    const termId = waitingIds.shift()!;
-    const parentIds = termById.get(termId)?.parentIds ?? [];
+    const termId: string = waitingIds.shift()!;
+    const parentIds: string[] = termById.get(termId)?.parentIds ?? [];
     for (const parentId of parentIds) {
       if (!termById.has(parentId) || addedIds.has(parentId)) {
         continue;
@@ -119,20 +119,20 @@ function addParentTerms(matches: TermMatch[], termById: Map<string, Term>): Term
   return allMatches;
 }
 
-function makeRecommendation(skills: SkillNode[], projectTerms: TermMatch[]): Recommendation {
-  const projectTermIds = projectTerms.map((match) => match.termId);
+function makeRecommendation(skills: readonly SkillNode[], projectTerms: TermMatch[]): Recommendation {
+  const projectTermIds: string[] = projectTerms.map((match: TermMatch): string => match.termId);
   const recommended: RecommendedSkill[] = [];
   for (const skill of skills) {
-    const matchedTermIds = skill.appliesTo.filter((id) => projectTermIds.includes(id));
+    const matchedTermIds: string[] = skill.appliesTo.filter((id: string): boolean => projectTermIds.includes(id));
     if (matchedTermIds.length > 0) {
       recommended.push({ skill, matchedTermIds });
     }
   }
-  const groups = new Set(recommended.map((item) => item.skill.group));
+  const groups: Set<string> = new Set(recommended.map((item: RecommendedSkill): string => item.skill.group));
   return {
     projectTerms,
     skills: recommended,
-    unclassified: skills.filter((skill) => skill.appliesTo.length === 0),
+    unclassified: skills.filter((skill: SkillNode): boolean => skill.appliesTo.length === 0),
     groups: [...groups].sort(),
   };
 }

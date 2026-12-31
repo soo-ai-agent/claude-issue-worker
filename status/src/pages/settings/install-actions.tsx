@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import noticeStyles from "@/components/query/query-notice.module.css";
@@ -14,25 +14,25 @@ interface InstallActionsProps {
   onCheckAgain: () => void;
 }
 
-export function InstallActions({ dispatchState, onCheckAgain }: InstallActionsProps) {
+export function InstallActions({ dispatchState, onCheckAgain }: InstallActionsProps): JSX.Element {
   const { enable } = useChangeAutomation();
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState<boolean>(false);
 
-  function closeConfirm() {
+  function closeConfirm(): void {
     setIsConfirmOpen(false);
   }
 
-  function confirmRun() {
+  function confirmRun(): void {
     enable.mutate(undefined, { onSettled: closeConfirm });
   }
 
-  const isDispatchMissing = dispatchState === WorkflowState.MISSING;
-  const runLabel = getRunLabel(dispatchState);
+  const isDispatchMissing: boolean = dispatchState === WorkflowState.MISSING;
+  const runLabel: string = getRunLabel(dispatchState);
   return (
     <>
       <div className={styles.row}>
         <Button onClick={onCheckAgain}>다시 점검</Button>
-        <Button data-variant={dispatchState === WorkflowState.OFF ? "primary" : undefined} disabled={enable.isPending || isDispatchMissing} onClick={() => setIsConfirmOpen(true)}>
+        <Button data-variant={dispatchState === WorkflowState.OFF ? "primary" : undefined} disabled={enable.isPending || isDispatchMissing} onClick={(): void => setIsConfirmOpen(true)}>
           {enable.isPending ? "돌리는 중…" : runLabel}
         </Button>
         {isDispatchMissing && !enable.isError ? (
@@ -56,8 +56,8 @@ export function InstallActions({ dispatchState, onCheckAgain }: InstallActionsPr
   );
 }
 
-function RunFailure({ error }: { error: Error }) {
-  const isWorkflowFileMissing = isNotFound(error);
+function RunFailure({ error }: { error: Error }): JSX.Element {
+  const isWorkflowFileMissing: boolean = isNotFound(error);
   if (isWorkflowFileMissing) {
     return (
       <p className={noticeStyles.error} role="alert">

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, JSX } from "react";
 
 import styles from "./empty-state.module.css";
 
@@ -9,7 +9,7 @@ interface EmptyStateProps {
   compact?: boolean;
 }
 
-export function EmptyState({ title, description, action, compact }: EmptyStateProps) {
+export function EmptyState({ title, description, action, compact }: EmptyStateProps): JSX.Element {
   return (
     <div className={styles.empty} data-compact={compact ? "" : undefined}>
       <p className={styles.title}>{title}</p>

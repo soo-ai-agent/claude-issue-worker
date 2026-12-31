@@ -1,5 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "react-router-dom";
+import type { JSX } from "react";
+import type { Board } from "@/types/shared";
+import type { Stage } from "@/features/dashboard/types";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { Link, useParams, type Params } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -14,10 +17,10 @@ import { countIssuesByStage, findFlowStage } from "@/features/dashboard/utils/fl
 import { ROLE_TEXT, STAGE_DESCRIPTION, STAGE_TEXT, makeIssueCards } from "@/features/dashboard/utils/stage";
 import { boardOptions } from "@/lib/github/board";
 
-export function FlowStageRoute() {
-  const params = useParams();
-  const boardQuery = useQuery(boardOptions());
-  const stage = findFlowStage(params.stage);
+export function FlowStageRoute(): JSX.Element {
+  const params: Readonly<Params<string>> = useParams();
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const stage: Stage | null = findFlowStage(params.stage);
   if (stage === null) {
     throw new Error("흐름에 없는 단계 주소로 이 화면이 열렸다");
   }
@@ -29,7 +32,7 @@ export function FlowStageRoute() {
   }
 
   const allCards = makeIssueCards(boardQuery.data);
-  const stageCards = allCards.filter((card) => card.state.stage === stage);
+  const stageCards = allCards.filter((card): boolean => card.state.stage === stage);
   return (
     <>
       <RefetchFailure isRefetchError={boardQuery.isRefetchError} />
@@ -56,9 +59,11 @@ export function FlowStageRoute() {
             <EmptyState compact title="지금 이 단계에 있는 이슈가 없어요." />
           ) : (
             <div className={styles.cards}>
-              {stageCards.map((card) => (
-                <IssueCard key={card.issue.number} card={card} />
-              ))}
+              {stageCards.map(
+                (card): JSX.Element => (
+                  <IssueCard key={card.issue.number} card={card} />
+                ),
+              )}
             </div>
           )}
         </Section>

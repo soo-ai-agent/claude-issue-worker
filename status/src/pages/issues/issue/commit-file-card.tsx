@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { getIssueBranch } from "@/config/dashboard";
@@ -24,9 +25,9 @@ interface CommitFileProps {
   onRangeChange: (range: LineRange | null) => void;
 }
 
-export function CommitFileCard({ detail, commit, file, range, onRangeChange }: CommitFileProps) {
-  const statusText = FILE_STATUS_TEXT[file.status];
-  const wholeFilePath = getFilesPath(getIssueBranch(detail.issue.number), { path: file.filename });
+export function CommitFileCard({ detail, commit, file, range, onRangeChange }: CommitFileProps): JSX.Element {
+  const statusText: string = FILE_STATUS_TEXT[file.status];
+  const wholeFilePath: string = getFilesPath(getIssueBranch(detail.issue.number), { path: file.filename });
   return (
     <section className={styles.file} aria-label={file.filename}>
       <header>
@@ -55,7 +56,7 @@ export function CommitFileCard({ detail, commit, file, range, onRangeChange }: C
   );
 }
 
-function ChangedCode({ detail, commit, file, range, onRangeChange }: CommitFileProps) {
+function ChangedCode({ detail, commit, file, range, onRangeChange }: CommitFileProps): JSX.Element {
   if (hasNoChangedLines(file)) {
     return <p className={styles.noPatch}>{file.status === "renamed" ? "이름만 바꿨어요. 내용은 그대로예요." : "바뀐 줄이 없어요."}</p>;
   }
@@ -82,7 +83,7 @@ function ChangedCode({ detail, commit, file, range, onRangeChange }: CommitFileP
   );
 }
 
-export function CommitCounts({ additions, deletions }: { additions: number; deletions: number }) {
+export function CommitCounts({ additions, deletions }: { additions: number; deletions: number }): JSX.Element {
   return (
     <span className={styles.counts}>
       <span className={styles.added} aria-label={`${additions}줄 더함`}>

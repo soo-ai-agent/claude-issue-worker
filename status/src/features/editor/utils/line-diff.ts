@@ -6,7 +6,7 @@ export interface DiffRow {
   line: number | null;
 }
 
-interface LineDiff {
+export interface LineDiff {
   rows: DiffRow[];
   added: number;
   removed: number;
@@ -17,15 +17,15 @@ interface ComparedLine {
   text: string;
 }
 
-const NEAR_LINE_COUNT = 3;
+const NEAR_LINE_COUNT: number = 3;
 const SIGN: Record<ComparedLine["kind"], string> = { add: "+", del: "-", ctx: " " };
 
 export function makeLineDiff(before: string, after: string): LineDiff {
-  const lines = compareLines(listLines(before), listLines(after));
+  const lines: ComparedLine[] = compareLines(listLines(before), listLines(after));
   return {
     rows: makeDiffRows(lines),
-    added: lines.filter((line) => line.kind === "add").length,
-    removed: lines.filter((line) => line.kind === "del").length,
+    added: lines.filter((line: ComparedLine): boolean => line.kind === "add").length,
+    removed: lines.filter((line: ComparedLine): boolean => line.kind === "del").length,
   };
 }
 
@@ -33,19 +33,19 @@ function listLines(text: string): string[] {
   return text === "" ? [] : splitLines(text);
 }
 
-function makeDiffRows(lines: ComparedLine[]): DiffRow[] {
-  const isShown = markLinesNearChanges(lines);
+function makeDiffRows(lines: readonly ComparedLine[]): DiffRow[] {
+  const isShown: boolean[] = markLinesNearChanges(lines);
   const rows: DiffRow[] = [];
-  let oldLine = 1;
-  let newLine = 1;
-  lines.forEach((line, index) => {
-    const isPartStart = index === 0 || !isShown[index - 1];
+  let oldLine: number = 1;
+  let newLine: number = 1;
+  lines.forEach((line: ComparedLine, index: number): void => {
+    const isPartStart: boolean = index === 0 || !isShown[index - 1];
     if (isShown[index] && isPartStart) {
-      const text = `@@ 원본 ${oldLine}번째 줄 · 고친 뒤 ${newLine}번째 줄 @@`;
+      const text: string = `@@ 원본 ${oldLine}번째 줄 · 고친 뒤 ${newLine}번째 줄 @@`;
       rows.push({ kind: "hunk", text, line: null });
     }
     if (isShown[index]) {
-      const text = `${SIGN[line.kind]}${line.text}`;
+      const text: string = `${SIGN[line.kind]}${line.text}`;
       rows.push({ kind: line.kind, text, line: line.kind === "del" ? null : newLine });
     }
     if (line.kind !== "add") {
@@ -58,42 +58,42 @@ function makeDiffRows(lines: ComparedLine[]): DiffRow[] {
   return rows;
 }
 
-function markLinesNearChanges(lines: ComparedLine[]): boolean[] {
-  const isNear = lines.map(() => false);
-  lines.forEach((line, index) => {
+function markLinesNearChanges(lines: readonly ComparedLine[]): boolean[] {
+  const isNear: boolean[] = lines.map((): boolean => false);
+  lines.forEach((line: ComparedLine, index: number): void => {
     if (line.kind !== "ctx") {
-      const start = Math.max(0, index - NEAR_LINE_COUNT);
-      const end = index + NEAR_LINE_COUNT + 1;
+      const start: number = Math.max(0, index - NEAR_LINE_COUNT);
+      const end: number = index + NEAR_LINE_COUNT + 1;
       isNear.fill(true, start, end);
     }
   });
   return isNear;
 }
 
-export function compareLines(before: string[], after: string[]): ComparedLine[] {
-  const shorterLength = Math.min(before.length, after.length);
-  const startCount = countSameStart(before, after, shorterLength);
-  const endCount = countSameEnd(before, after, shorterLength - startCount);
-  const left = before.slice(startCount, before.length - endCount);
-  const right = after.slice(startCount, after.length - endCount);
-  const middle = findShortestEdit(left, right) ?? [...makeComparedLines("del", left), ...makeComparedLines("add", right)];
+export function compareLines(before: readonly string[], after: readonly string[]): ComparedLine[] {
+  const shorterLength: number = Math.min(before.length, after.length);
+  const startCount: number = countSameStart(before, after, shorterLength);
+  const endCount: number = countSameEnd(before, after, shorterLength - startCount);
+  const left: string[] = before.slice(startCount, before.length - endCount);
+  const right: string[] = after.slice(startCount, after.length - endCount);
+  const middle: ComparedLine[] = findShortestEdit(left, right) ?? [...makeComparedLines("del", left), ...makeComparedLines("add", right)];
   return [...makeComparedLines("ctx", before.slice(0, startCount)), ...middle, ...makeComparedLines("ctx", after.slice(after.length - endCount))];
 }
 
-function makeComparedLines(kind: ComparedLine["kind"], texts: string[]): ComparedLine[] {
-  return texts.map((text) => ({ kind, text }));
+function makeComparedLines(kind: ComparedLine["kind"], texts: readonly string[]): ComparedLine[] {
+  return texts.map((text: string) => ({ kind, text }));
 }
 
-function countSameStart(before: string[], after: string[], maxCount: number): number {
-  let count = 0;
+function countSameStart(before: readonly string[], after: readonly string[], maxCount: number): number {
+  let count: number = 0;
   while (count < maxCount && before[count] === after[count]) {
     count += 1;
   }
   return count;
 }
 
-function countSameEnd(before: string[], after: string[], maxCount: number): number {
-  let count = 0;
+function countSameEnd(before: readonly string[], after: readonly string[], maxCount: number): number {
+  let count: number = 0;
   while (count < maxCount && before.at(-1 - count) === after.at(-1 - count)) {
     count += 1;
   }
@@ -101,20 +101,20 @@ function countSameEnd(before: string[], after: string[], maxCount: number): numb
 }
 
 // ponytail: 메모리가 고친 줄 수의 제곱으로 늘어, 이보다 많이 고치면 모두 바뀐 것으로 본다
-const MAX_EDITS = 2000;
+const MAX_EDITS: number = 2000;
 
 // Myers 의 O(ND) 방식
-function findShortestEdit(left: string[], right: string[]): ComparedLine[] | null {
-  const maxEdits = Math.min(left.length + right.length, MAX_EDITS);
-  const zeroDiagonalIndex = maxEdits + 1;
-  const farthestLeftByDiagonal = new Int32Array(2 * zeroDiagonalIndex + 1);
+function findShortestEdit(left: readonly string[], right: readonly string[]): ComparedLine[] | null {
+  const maxEdits: number = Math.min(left.length + right.length, MAX_EDITS);
+  const zeroDiagonalIndex: number = maxEdits + 1;
+  const farthestLeftByDiagonal: Int32Array<ArrayBuffer> = new Int32Array(2 * zeroDiagonalIndex + 1);
   const steps: Int32Array[] = [];
-  for (let editCount = 0; editCount <= maxEdits; editCount += 1) {
+  for (let editCount: number = 0; editCount <= maxEdits; editCount += 1) {
     steps.push(farthestLeftByDiagonal.slice(zeroDiagonalIndex - editCount - 1, zeroDiagonalIndex + editCount + 2));
-    for (let diagonal = -editCount; diagonal <= editCount; diagonal += 2) {
-      const isAdding = isAddingStep(farthestLeftByDiagonal, zeroDiagonalIndex, diagonal, editCount);
-      let leftIndex = isAdding ? farthestLeftByDiagonal[zeroDiagonalIndex + diagonal + 1] : farthestLeftByDiagonal[zeroDiagonalIndex + diagonal - 1] + 1;
-      let rightIndex = leftIndex - diagonal;
+    for (let diagonal: number = -editCount; diagonal <= editCount; diagonal += 2) {
+      const isAdding: boolean = isAddingStep(farthestLeftByDiagonal, zeroDiagonalIndex, diagonal, editCount);
+      let leftIndex: number = isAdding ? farthestLeftByDiagonal[zeroDiagonalIndex + diagonal + 1] : farthestLeftByDiagonal[zeroDiagonalIndex + diagonal - 1] + 1;
+      let rightIndex: number = leftIndex - diagonal;
       while (leftIndex < left.length && rightIndex < right.length && left[leftIndex] === right[rightIndex]) {
         leftIndex += 1;
         rightIndex += 1;
@@ -138,19 +138,19 @@ function isAddingStep(farthestLeftByDiagonal: Int32Array, zeroDiagonalIndex: num
   return farthestLeftByDiagonal[zeroDiagonalIndex + diagonal - 1] < farthestLeftByDiagonal[zeroDiagonalIndex + diagonal + 1];
 }
 
-function makeLinesFromSteps(left: string[], right: string[], steps: Int32Array[]): ComparedLine[] {
+function makeLinesFromSteps(left: readonly string[], right: readonly string[], steps: readonly Int32Array[]): ComparedLine[] {
   const linesFromEnd: ComparedLine[] = [];
-  let leftIndex = left.length;
-  let rightIndex = right.length;
-  for (let editCount = steps.length - 1; editCount > 0; editCount -= 1) {
-    const farthestLeftByDiagonal = steps[editCount];
-    const zeroDiagonalIndex = editCount + 1;
-    const diagonal = leftIndex - rightIndex;
-    const isAdding = isAddingStep(farthestLeftByDiagonal, zeroDiagonalIndex, diagonal, editCount);
-    const previousDiagonal = isAdding ? diagonal + 1 : diagonal - 1;
-    const previousLeft = farthestLeftByDiagonal[zeroDiagonalIndex + previousDiagonal];
-    const previousRight = previousLeft - previousDiagonal;
-    const sameStart = isAdding ? previousLeft : previousLeft + 1;
+  let leftIndex: number = left.length;
+  let rightIndex: number = right.length;
+  for (let editCount: number = steps.length - 1; editCount > 0; editCount -= 1) {
+    const farthestLeftByDiagonal: Int32Array<ArrayBufferLike> = steps[editCount];
+    const zeroDiagonalIndex: number = editCount + 1;
+    const diagonal: number = leftIndex - rightIndex;
+    const isAdding: boolean = isAddingStep(farthestLeftByDiagonal, zeroDiagonalIndex, diagonal, editCount);
+    const previousDiagonal: number = isAdding ? diagonal + 1 : diagonal - 1;
+    const previousLeft: number = farthestLeftByDiagonal[zeroDiagonalIndex + previousDiagonal];
+    const previousRight: number = previousLeft - previousDiagonal;
+    const sameStart: number = isAdding ? previousLeft : previousLeft + 1;
     while (leftIndex > sameStart) {
       leftIndex -= 1;
       linesFromEnd.push({ kind: "ctx", text: left[leftIndex] });

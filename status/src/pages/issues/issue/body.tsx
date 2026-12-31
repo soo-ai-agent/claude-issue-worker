@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { useOutletContext } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/empty-state";
@@ -9,11 +10,11 @@ import type { Comment } from "@/types/github";
 import type { IssueDetail } from "@/types/shared";
 import { isPersonComment } from "@/utils/comment-kind";
 
-export function IssueBodyRoute() {
-  const detail = useOutletContext<IssueDetail>();
-  const isClosed = detail.issue.state === "closed";
-  const body = (detail.issue.body ?? "").trim();
-  const hasChecklistInBody = readChecklist(body).length > 0;
+export function IssueBodyRoute(): JSX.Element {
+  const detail: IssueDetail = useOutletContext<IssueDetail>();
+  const isClosed: boolean = detail.issue.state === "closed";
+  const body: string = (detail.issue.body ?? "").trim();
+  const hasChecklistInBody: boolean = readChecklist(body).length > 0;
   return (
     <>
       <Section card={false} divided title="이슈 본문">
@@ -30,8 +31,8 @@ export function IssueBodyRoute() {
   );
 }
 
-function ChecklistSection({ comments, isClosed }: { comments: Comment[]; isClosed: boolean }) {
-  const items = findChecklistInComments(comments);
+function ChecklistSection({ comments, isClosed }: { comments: Comment[]; isClosed: boolean }): JSX.Element {
+  const items: string[] = findChecklistInComments(comments);
   if (items.length === 0) {
     return (
       <Section card={false} divided title="완료 기준">
@@ -46,20 +47,22 @@ function ChecklistSection({ comments, isClosed }: { comments: Comment[]; isClose
   return (
     <Section card={false} divided title="완료 기준" description="본문에 없어 코멘트로 단 기준을 써요.">
       <ul className={styles.checklist}>
-        {items.map((item) => (
-          <li key={item}>
-            <MarkdownView text={item} inline />
-          </li>
-        ))}
+        {items.map(
+          (item: string): JSX.Element => (
+            <li key={item}>
+              <MarkdownView text={item} inline />
+            </li>
+          ),
+        )}
       </ul>
     </Section>
   );
 }
 
-function findChecklistInComments(comments: Comment[]): string[] {
-  const newestFirst = comments.filter(isPersonComment).toReversed();
+function findChecklistInComments(comments: readonly Comment[]): string[] {
+  const newestFirst: Comment[] = comments.filter(isPersonComment).toReversed();
   for (const comment of newestFirst) {
-    const items = readChecklist(comment.body);
+    const items: string[] = readChecklist(comment.body);
     if (items.length > 0) {
       return items;
     }

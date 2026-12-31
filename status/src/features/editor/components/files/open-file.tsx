@@ -1,5 +1,5 @@
 import { useIsMutating, type UseQueryResult } from "@tanstack/react-query";
-import type { Dispatch, SetStateAction } from "react";
+import type { Dispatch, SetStateAction, JSX } from "react";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -10,8 +10,7 @@ import { ImpactPane } from "@/features/editor/components/files/impact-pane";
 import { useFileAddress } from "@/features/editor/hooks/use-file-address";
 import { CodeView } from "@/features/editor/types";
 import type { CommitBlock } from "@/features/editor/utils/commit-block";
-import { findEditBlock, getDraftPaths, updateDraft } from "@/features/editor/utils/drafts";
-import type { DraftSet, FileSource } from "@/features/editor/utils/drafts";
+import { type DraftSet, type FileSource, findEditBlock, getDraftPaths, updateDraft, type Draft } from "@/features/editor/utils/drafts";
 import { canShowFile } from "@/features/editor/utils/file-list";
 import { getGitHubFileUrl } from "@/lib/github/contents";
 import type { ChangedFile, IssueDetail, TreeEntry } from "@/types/shared";
@@ -38,8 +37,8 @@ interface OpenFileProps {
   onToggleHistory: () => void;
 }
 
-export function OpenFile({ path, entry, changes, ...props }: OpenFileProps) {
-  const change = changes.find((item) => item.filename === path);
+export function OpenFile({ path, entry, changes, ...props }: OpenFileProps): JSX.Element {
+  const change: ChangedFile | undefined = changes.find((item: ChangedFile): boolean => item.filename === path);
   return (
     <>
       <div className={styles.previewHead}>
@@ -65,22 +64,22 @@ interface FileContentProps extends Omit<OpenFileProps, "path" | "entry" | "chang
   change: ChangedFile | undefined;
 }
 
-function FileContent({ detail, codeRef, entry, sourceQuery, change, knownPaths, drafts, setDrafts, commitBlock, isHistoryShown, onToggleHistory }: FileContentProps) {
+function FileContent({ detail, codeRef, entry, sourceQuery, change, knownPaths, drafts, setDrafts, commitBlock, isHistoryShown, onToggleHistory }: FileContentProps): JSX.Element {
   const address = useFileAddress();
-  const isCommitting = useIsMutating({ mutationKey: COMMIT_MUTATION_KEY }) > 0;
-  const { path } = entry;
-  const canShow = canShowFile(entry);
+  const isCommitting: boolean = useIsMutating({ mutationKey: COMMIT_MUTATION_KEY }) > 0;
+  const { path }: TreeEntry = entry;
+  const canShow: boolean = canShowFile(entry);
   // constructor 같은 파일 이름을 객체에 본래 있는 것으로 잘못 찾지 않게 hasOwn 으로 본다
-  const draft = Object.hasOwn(drafts.files, path) ? drafts.files[path] : undefined;
-  const canShowDiff = canShow && draft !== undefined;
-  const view = address.view === CodeView.DIFF && !canShowDiff ? CodeView.CODE : address.view;
-  const readOnlyReason = findReadOnlyReason();
+  const draft: Draft | undefined = Object.hasOwn(drafts.files, path) ? drafts.files[path] : undefined;
+  const canShowDiff: boolean = canShow && draft !== undefined;
+  const view: CodeView = address.view === CodeView.DIFF && !canShowDiff ? CodeView.CODE : address.view;
+  const readOnlyReason: string | null = findReadOnlyReason();
 
-  function findReadOnlyReason() {
+  function findReadOnlyReason(): string | null {
     if (commitBlock !== null && commitBlock.isLasting) {
       return commitBlock.reason;
     }
-    const editBlock = canShow ? findEditBlock(entry.mode, sourceQuery.data) : null;
+    const editBlock: string | null = canShow ? findEditBlock(entry.mode, sourceQuery.data) : null;
     if (editBlock !== null) {
       return editBlock;
     }
@@ -93,25 +92,27 @@ function FileContent({ detail, codeRef, entry, sourceQuery, change, knownPaths, 
     return null;
   }
 
-  function edit(text: string, original: string) {
+  function edit(text: string, original: string): void {
     if (readOnlyReason === null) {
-      setDrafts((set) => updateDraft(set, path, text, original, entry.sha ?? "", codeRef));
+      setDrafts((set: DraftSet): DraftSet => updateDraft(set, path, text, original, entry.sha ?? "", codeRef));
     }
   }
 
   return (
     <>
       <div className={styles.views} role="group" aria-label="보는 방식">
-        {Object.values(CodeView).map((option) => (
-          <Button
-            key={option}
-            aria-pressed={view === option}
-            disabled={option === CodeView.DIFF && !canShowDiff}
-            onClick={() => address.open(path, option, option === CodeView.IMPACT && address.isAllEdited)}
-          >
-            {VIEW_LABEL[option]}
-          </Button>
-        ))}
+        {Object.values(CodeView).map(
+          (option: CodeView): JSX.Element => (
+            <Button
+              key={option}
+              aria-pressed={view === option}
+              disabled={option === CodeView.DIFF && !canShowDiff}
+              onClick={(): void => address.open(path, option, option === CodeView.IMPACT && address.isAllEdited)}
+            >
+              {VIEW_LABEL[option]}
+            </Button>
+          ),
+        )}
       </div>
       {view === CodeView.IMPACT ? <ImpactPane detail={detail} codeRef={codeRef} path={path} draftPaths={getDraftPaths(drafts)} knownPaths={knownPaths} canRunTester={commitBlock === null} /> : <></>}
       {view !== CodeView.IMPACT && !canShow ? (

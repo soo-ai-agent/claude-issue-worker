@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import type { JSX } from "react";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link, Outlet } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
@@ -6,8 +7,8 @@ import { SubMenu, type SubMenuItem } from "@/components/layouts/sub-menu";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { NEW_SKILL_PATH, SETTINGS_SKILLS_PATH, SKILLS_PATH } from "@/config/paths";
-import { SkillsConnectionContext, useReadSkillsConnection } from "@/features/skills/hooks/use-skills-connection";
-import { settingsFileOptions } from "@/lib/github/settings";
+import { SkillsConnectionContext, useReadSkillsConnection, type SkillsConnection } from "@/features/skills/hooks/use-skills-connection";
+import { settingsFileOptions, type SettingsFile } from "@/lib/github/settings";
 
 const TABS: SubMenuItem[] = [
   { to: `${SKILLS_PATH}/list`, label: "목록", isActive: isListTab },
@@ -16,11 +17,11 @@ const TABS: SubMenuItem[] = [
   { to: `${SKILLS_PATH}/repo`, label: "저장소" },
 ];
 
-export function SkillsLayout() {
-  const settingsQuery = useQuery(settingsFileOptions());
-  const connection = useReadSkillsConnection(settingsQuery.data?.values ?? {});
-  const { repository } = connection;
-  const canWrite = repository.status === "success" && repository.data?.repository.permissions?.push === true;
+export function SkillsLayout(): JSX.Element {
+  const settingsQuery: UseQueryResult<SettingsFile, Error> = useQuery(settingsFileOptions());
+  const connection: SkillsConnection = useReadSkillsConnection(settingsQuery.data?.values ?? {});
+  const { repository }: SkillsConnection = connection;
+  const canWrite: boolean = repository.status === "success" && repository.data?.repository.permissions?.push === true;
 
   return (
     <SkillsConnectionContext.Provider value={connection}>
@@ -47,6 +48,6 @@ export function SkillsLayout() {
 }
 
 function isListTab(pathname: string): boolean {
-  const otherTabs = TABS.filter((tab) => tab.isActive === undefined);
-  return otherTabs.every((tab) => tab.to !== pathname);
+  const otherTabs: SubMenuItem[] = TABS.filter((tab: SubMenuItem): boolean => tab.isActive === undefined);
+  return otherTabs.every((tab: SubMenuItem): boolean => tab.to !== pathname);
 }

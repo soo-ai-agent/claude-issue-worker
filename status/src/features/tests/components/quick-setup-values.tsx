@@ -1,9 +1,9 @@
+import type { JSX } from "react";
 import type { SetupOption } from "@/features/tests/utils/setup-options";
-import { isSameSetting, TESTER_SETTINGS } from "@/features/tests/utils/tester-settings";
-import type { TesterValues } from "@/features/tests/utils/tester-settings";
+import { isSameSetting, TESTER_SETTINGS, type TesterValues, type TesterSetting } from "@/features/tests/utils/tester-settings";
 import styles from "./quick-setup.module.css";
 
-const SHOWN_FILE_COUNT = 3;
+const SHOWN_FILE_COUNT: number = 3;
 
 interface QuickSetupValuesProps {
   option: SetupOption;
@@ -11,11 +11,11 @@ interface QuickSetupValuesProps {
   savedValues: Record<string, string>;
 }
 
-export function QuickSetupValues({ option, matchedFiles, savedValues }: QuickSetupValuesProps) {
+export function QuickSetupValues({ option, matchedFiles, savedValues }: QuickSetupValuesProps): JSX.Element {
   return (
     <dl className={styles.values}>
-      {TESTER_SETTINGS.map(({ name, label }) => {
-        const next = option.values[name];
+      {TESTER_SETTINGS.map(({ name, label }: TesterSetting): JSX.Element | null => {
+        const next: string | undefined = option.values[name];
         if (next === undefined) {
           return null;
         }
@@ -45,7 +45,7 @@ function getHint(option: SetupOption, name: keyof TesterValues): string {
   return "테스트가 찍은 화면 사진을 이 폴더에서 모아요";
 }
 
-function MatchedFiles({ files }: { files: string[] }) {
+function MatchedFiles({ files }: { files: string[] }): JSX.Element {
   return (
     <span className={styles.hint}>
       {files.length === 0 ? "지금은 여기에 맞는 파일이 없어요" : `지금 여기에 맞는 파일 ${files.length}개: `}
@@ -61,7 +61,7 @@ interface SavedValueProps {
   saved: string;
 }
 
-function SavedValue({ name, next, saved }: SavedValueProps) {
+function SavedValue({ name, next, saved }: SavedValueProps): JSX.Element {
   if (saved === "") {
     return <></>;
   }

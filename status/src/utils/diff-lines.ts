@@ -7,7 +7,7 @@ interface HastNode {
 }
 
 // 예: @@ -1,4 +7,6 @@ 이면 7
-const HUNK_START = /^@@ -\d+(?:,\d+)? \+(\d+)/;
+const HUNK_START: RegExp = /^@@ -\d+(?:,\d+)? \+(\d+)/;
 
 type DiffLineKind = "add" | "del" | "hunk" | undefined;
 
@@ -25,10 +25,10 @@ export function getDiffLineKind(line: string): DiffLineKind {
 }
 
 export function readAddedLines(patch: string | undefined): Set<number> {
-  const addedLines = new Set<number>();
-  let lineNumber = 0;
+  const addedLines: Set<number> = new Set<number>();
+  let lineNumber: number = 0;
   for (const text of (patch ?? "").split("\n")) {
-    const kind = getDiffLineKind(text);
+    const kind: DiffLineKind = getDiffLineKind(text);
     if (kind === "hunk") {
       lineNumber = Number(HUNK_START.exec(text)?.[1] ?? 0);
       continue;
@@ -49,12 +49,12 @@ function getNodeText(node: HastNode): string {
   if (node.type === "text") {
     return node.value ?? "";
   }
-  const childTexts = (node.children ?? []).map(getNodeText);
+  const childTexts: string[] = (node.children ?? []).map(getNodeText);
   return childTexts.join("");
 }
 
 function isDiffCode(node: HastNode): boolean {
-  const names = node.properties?.className;
+  const names: unknown = node.properties?.className;
   return node.tagName === "code" && Array.isArray(names) && names.includes("language-diff");
 }
 
@@ -67,10 +67,10 @@ function makeLineNode(line: string): HastNode {
   };
 }
 
-function splitDiffLines(node: HastNode) {
+function splitDiffLines(node: HastNode): void {
   for (const child of node.children ?? []) {
     if (node.tagName === "pre" && isDiffCode(child)) {
-      const code = getNodeText(child).replace(/\n$/, "");
+      const code: string = getNodeText(child).replace(/\n$/, "");
       child.children = code.split("\n").map(makeLineNode);
     } else {
       splitDiffLines(child);

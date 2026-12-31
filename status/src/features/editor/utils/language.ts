@@ -51,12 +51,12 @@ const LANGUAGE_BY_EXTENSION: Record<string, CodeLanguage> = {
 };
 
 export function findLanguage(path: string): CodeLanguage | null {
-  const name = path.slice(path.lastIndexOf("/") + 1);
-  const dotIndex = name.lastIndexOf(".");
+  const name: string = path.slice(path.lastIndexOf("/") + 1);
+  const dotIndex: number = name.lastIndexOf(".");
   if (dotIndex <= 0) {
     return null;
   }
-  const extension = name.slice(dotIndex + 1).toLowerCase();
+  const extension: string = name.slice(dotIndex + 1).toLowerCase();
   // constructor 같은 이름을 객체에 본래 있는 것으로 잘못 찾지 않게 hasOwn 으로 본다
   return Object.hasOwn(LANGUAGE_BY_EXTENSION, extension) ? LANGUAGE_BY_EXTENSION[extension] : null;
 }

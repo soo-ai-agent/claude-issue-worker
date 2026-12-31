@@ -1,21 +1,21 @@
-import { useQuery } from "@tanstack/react-query";
+import type { JSX } from "react";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 
 import { CLAUDE_MODELS } from "@/config/claude";
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
 import { EmptyState } from "@/components/ui/empty-state";
-import { SettingsGroupsForm } from "@/features/settings/components/settings-form";
-import type { SettingGroup } from "@/features/settings/components/settings-form";
+import { type SettingGroup, SettingsGroupsForm } from "@/features/settings/components/settings-form";
 import { FieldKind, type SettingField } from "@/features/settings/types";
 import { agentsOptions } from "@/lib/github/setup";
 
-export function SettingsAgentRoute() {
-  const agentsQuery = useQuery(agentsOptions());
+export function SettingsAgentRoute(): JSX.Element {
+  const agentsQuery: UseQueryResult<string[], Error> = useQuery(agentsOptions());
   // 실패한 조회를 다시 받는 동안 isPending 이 되어, 그때 폼을 떼면 고치던 값이 사라진다
   if (!agentsQuery.isFetched) {
     return <QueryLoading />;
   }
-  const groups = [MODEL_GROUP];
+  const groups: SettingGroup[] = [MODEL_GROUP];
   if (agentsQuery.data !== undefined) {
     groups.push(makeAgentGroup(agentsQuery.data));
   }
@@ -27,7 +27,7 @@ export function SettingsAgentRoute() {
   );
 }
 
-function makeAgentGroup(agents: string[]): SettingGroup {
+function makeAgentGroup(agents: readonly string[]): SettingGroup {
   return {
     title: "서브 에이전트",
     description: "큰 일을 서브 에이전트에게 나눠 맡길지, 역할마다 어느 역할 파일(.claude/agents)을 따를지 정해요.",
@@ -36,11 +36,11 @@ function makeAgentGroup(agents: string[]): SettingGroup {
   };
 }
 
-function NoAgents() {
+function NoAgents(): JSX.Element {
   return <EmptyState compact title=".claude/agents 에 역할 파일이 아직 없어요." description="역할 파일을 넣으면 아래에서 고를 수 있어요." />;
 }
 
-const MODEL_FIELDS = [
+const MODEL_FIELDS: SettingField[] = [
   makeModelField("CLAUDE_MODEL", "공통 모델", "Claude Code 기본 (기본)", "따로 정하지 않은 역할이 모두 이 모델을 써요."),
   makeModelField("CLAUDE_WORK_MODEL", "일꾼", "공통 모델을 따름 (기본)", "이슈를 받아 코드를 고치고 PR 을 여는 역할이에요."),
   makeModelField("CLAUDE_TEST_MODEL", "테스터", "공통 모델을 따름 (기본)", "일꾼이 고친 코드에 테스트를 더하고 돌려 보는 역할이에요."),
@@ -66,9 +66,9 @@ function makeModelField(name: string, label: string, emptyText: string, help: st
   };
 }
 
-function makeAgentFields(agents: string[]): SettingField[] {
-  const hasAgents = agents.length > 0;
-  const agentOptions = agents.map((agent) => ({ value: agent, label: agent }));
+function makeAgentFields(agents: readonly string[]): SettingField[] {
+  const hasAgents: boolean = agents.length > 0;
+  const agentOptions = agents.map((agent: string) => ({ value: agent, label: agent }));
   const options = [{ value: "", label: "역할 파일 없이 (기본)" }, ...agentOptions];
 
   return [

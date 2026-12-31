@@ -1,8 +1,9 @@
+import type { Extension } from "@codemirror/state";
 import { HighlightStyle } from "@codemirror/language";
 import { EditorView } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 
-export const HIGHLIGHT = HighlightStyle.define([
+export const HIGHLIGHT: HighlightStyle = HighlightStyle.define([
   {
     tag: [tags.keyword, tags.operatorKeyword, tags.modifier, tags.self, tags.null, tags.bool, tags.atom],
     color: "var(--ed-keyword)",
@@ -29,7 +30,7 @@ export const HIGHLIGHT = HighlightStyle.define([
   { tag: tags.invalid, textDecoration: "underline wavy" },
 ]);
 
-export const THEME = EditorView.theme({
+export const THEME: Extension = EditorView.theme({
   "&": {
     maxHeight: "max(240px, calc(100dvh - 96px))",
     backgroundColor: "var(--ed-bg)",

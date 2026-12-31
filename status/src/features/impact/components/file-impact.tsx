@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import type { ImportGraph } from "@/features/impact/types";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import type { ReactNode, JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -21,8 +22,8 @@ interface FileImpactProps {
   emptyAction?: ReactNode;
 }
 
-export function BorrowedImpact(props: Omit<FileImpactProps, "pr" | "isBorrowed">) {
-  const latestPrQuery = useQuery({
+export function BorrowedImpact(props: Omit<FileImpactProps, "pr" | "isBorrowed">): JSX.Element {
+  const latestPrQuery: UseQueryResult<number | null, Error> = useQuery({
     queryKey: testQueryKeys.latestPr,
     queryFn: getLatestTestedPr,
     staleTime: STALE_MS.latestTestedPr,
@@ -36,10 +37,10 @@ export function BorrowedImpact(props: Omit<FileImpactProps, "pr" | "isBorrowed">
   return <FileImpact {...props} pr={latestPrQuery.data} isBorrowed />;
 }
 
-export function FileImpact({ pr, isBorrowed = false, codeRef, paths, hasDraft, knownPaths, getHref, emptyAction }: FileImpactProps) {
-  const graphQuery = useQuery({
+export function FileImpact({ pr, isBorrowed = false, codeRef, paths, hasDraft, knownPaths, getHref, emptyAction }: FileImpactProps): JSX.Element {
+  const graphQuery: UseQueryResult<ImportGraph | null, Error> = useQuery({
     queryKey: testQueryKeys.graph(pr ?? 0),
-    queryFn: () => getImportGraph(pr ?? 0),
+    queryFn: (): Promise<ImportGraph | null> => getImportGraph(pr ?? 0),
     enabled: pr !== null,
     staleTime: STALE_MS.importGraph,
   });
@@ -60,7 +61,7 @@ export function FileImpact({ pr, isBorrowed = false, codeRef, paths, hasDraft, k
       </div>
     );
   }
-  const graph = graphQuery.data;
+  const graph: ImportGraph | null = graphQuery.data;
   if (graph === null) {
     return <NoGraph pr={pr} isBorrowed={isBorrowed} action={emptyAction} />;
   }
@@ -83,8 +84,8 @@ export function FileImpact({ pr, isBorrowed = false, codeRef, paths, hasDraft, k
   return <SpreadView graph={graph} borrowedPr={isBorrowed ? pr : null} codeRef={codeRef} paths={paths} hasDraft={hasDraft} knownPaths={knownPaths} getHref={getHref} />;
 }
 
-async function getImportGraph(pr: number) {
-  const text = await getTestGraph(pr);
+async function getImportGraph(pr: number): Promise<ImportGraph | null> {
+  const text: string | null = await getTestGraph(pr);
   return text === null ? null : parseImportGraph(text);
 }
 
@@ -94,7 +95,7 @@ interface NoGraphProps {
   action: ReactNode;
 }
 
-function NoGraph({ pr, isBorrowed, action }: NoGraphProps) {
+function NoGraph({ pr, isBorrowed, action }: NoGraphProps): JSX.Element {
   return (
     <div className={styles.body}>
       <EmptyState compact title="아직 영향 범위 표가 없어요." description={getNoGraphReason(pr, isBorrowed)} action={action} />

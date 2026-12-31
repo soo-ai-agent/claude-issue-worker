@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type JSX, type RefObject } from "react";
 import { flushSync } from "react-dom";
 
 import { Button } from "@/components/ui/button";
@@ -10,16 +10,16 @@ interface LogDownloadButtonProps {
   isTool?: boolean;
 }
 
-export function LogDownloadButton({ name, text, isTool = false }: LogDownloadButtonProps) {
+export function LogDownloadButton({ name, text, isTool = false }: LogDownloadButtonProps): JSX.Element {
   const [url, setUrl] = useState<string | null>(null);
-  const linkRef = useRef<HTMLAnchorElement>(null);
+  const linkRef: RefObject<HTMLAnchorElement | null> = useRef<HTMLAnchorElement>(null);
 
-  function download() {
-    const blobUrl = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-    flushSync(() => setUrl(blobUrl));
+  function download(): void {
+    const blobUrl: string = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    flushSync((): void => setUrl(blobUrl));
     linkRef.current?.click();
     // 주소를 바로 없애면 일부 브라우저가 내려받기를 취소한다
-    setTimeout(() => {
+    setTimeout((): void => {
       URL.revokeObjectURL(blobUrl);
       setUrl(null);
     }, 0);

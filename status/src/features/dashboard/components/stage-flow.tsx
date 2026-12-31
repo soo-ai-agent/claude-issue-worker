@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { getIssuePath } from "@/config/paths";
@@ -49,15 +50,15 @@ interface StageFlowProps {
   issueNumber: number;
 }
 
-export function StageFlow({ state, cause, issueNumber }: StageFlowProps) {
-  const currentStage = findCurrentStage(state, cause);
-  const progress = findShownProgress(state, cause);
+export function StageFlow({ state, cause, issueNumber }: StageFlowProps): JSX.Element {
+  const currentStage: Stage = findCurrentStage(state, cause);
+  const progress: Progress = findShownProgress(state, cause);
   return (
     <nav className={`${stepStyles.band} ${styles.flow}`} aria-label="진행 상황">
       <ol className={stepStyles.steps}>
-        {FLOW_STAGES.map((stage) => {
-          const isCurrent = stage === currentStage;
-          const hasNote = isCurrent && stage !== Stage.CLOSED;
+        {FLOW_STAGES.map((stage: Stage): JSX.Element => {
+          const isCurrent: boolean = stage === currentStage;
+          const hasNote: boolean = isCurrent && stage !== Stage.CLOSED;
           return (
             <li key={stage}>
               <Link
@@ -89,6 +90,6 @@ function findCurrentStage(state: StageState, cause: PersonCause | undefined): St
   if (state.progress !== Progress.NEEDS_PERSON) {
     return state.stage;
   }
-  const haltedStage = STAGE_BY_CAUSE[cause ?? state.cause];
+  const haltedStage: Stage | undefined = STAGE_BY_CAUSE[cause ?? state.cause];
   return haltedStage ?? state.stage;
 }

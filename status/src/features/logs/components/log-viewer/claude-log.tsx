@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useState, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -12,12 +12,12 @@ import { LogDownloadButton } from "./log-download-button";
 import { LogToggle } from "./log-toggle";
 import type { LogFile } from "@/types/shared";
 
-const MAX_SHOWN_ENTRIES = 500;
+const MAX_SHOWN_ENTRIES: number = 500;
 
-export function ClaudeLog({ file }: { file: LogFile }) {
-  const textQuery = useQuery(logTextOptions(getLogFilePath(file, "jsonl")));
-  const [isCompact, setIsCompact] = useState(true);
-  const [isWrapped, setIsWrapped] = useState(false);
+export function ClaudeLog({ file }: { file: LogFile }): JSX.Element {
+  const textQuery: UseQueryResult<string, Error> = useQuery(logTextOptions(getLogFilePath(file, "jsonl")));
+  const [isCompact, setIsCompact] = useState<boolean>(true);
+  const [isWrapped, setIsWrapped] = useState<boolean>(false);
 
   if (textQuery.isPending) {
     return <QueryLoading />;

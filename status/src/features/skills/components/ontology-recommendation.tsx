@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import type { Repository } from "@/types/github";
+import { useQuery, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { useState, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { Button } from "@/components/ui/button";
@@ -10,8 +11,7 @@ import { useChangeSettings } from "@/features/skills/hooks/use-change-settings";
 import { hasSameNames } from "@/features/skills/utils/shared-skills";
 import { repositoryOptions } from "@/lib/github/repository";
 import styles from "./ontology-view.module.css";
-import { MatchReason } from "@/features/skills/types";
-import type { Recommendation, Term, TermMatch, Vocabulary } from "@/features/skills/types";
+import { MatchReason, type Recommendation, type Term, type TermMatch, type Vocabulary } from "@/features/skills/types";
 import { StatusTone } from "@/types/shared";
 
 interface OntologyRecommendationProps {
@@ -20,24 +20,24 @@ interface OntologyRecommendationProps {
   currentGroups: string[];
 }
 
-export function OntologyRecommendation({ vocabulary, recommendation, currentGroups }: OntologyRecommendationProps) {
-  const repositoryQuery = useQuery(repositoryOptions());
-  const save = useChangeSettings();
-  const [isConfirming, setIsConfirming] = useState(false);
-  const { projectTerms, groups } = recommendation;
-  const isSame = hasSameNames(currentGroups, groups);
-  const hasChange = !isSame && groups.length > 0;
-  const canWrite = repositoryQuery.data?.permissions?.push === true;
+export function OntologyRecommendation({ vocabulary, recommendation, currentGroups }: OntologyRecommendationProps): JSX.Element {
+  const repositoryQuery: UseQueryResult<Repository, Error> = useQuery(repositoryOptions());
+  const save: UseMutationResult<void, Error, Record<string, string>> = useChangeSettings();
+  const [isConfirming, setIsConfirming] = useState<boolean>(false);
+  const { projectTerms, groups }: Recommendation = recommendation;
+  const isSame: boolean = hasSameNames(currentGroups, groups);
+  const hasChange: boolean = !isSame && groups.length > 0;
+  const canWrite: boolean = repositoryQuery.data?.permissions?.push === true;
 
-  function closeConfirm() {
+  function closeConfirm(): void {
     setIsConfirming(false);
   }
 
-  function applyGroups() {
+  function applyGroups(): void {
     save.mutate({ CLAUDE_SKILLS_GROUPS: groups.join(",") }, { onSettled: closeConfirm });
   }
 
-  const applyAction = <ApplyAction isChecking={repositoryQuery.isPending} canWrite={canWrite} isSaving={save.isPending} onClick={() => setIsConfirming(true)} />;
+  const applyAction: JSX.Element = <ApplyAction isChecking={repositoryQuery.isPending} canWrite={canWrite} isSaving={save.isPending} onClick={(): void => setIsConfirming(true)} />;
 
   return (
     <Section title="추천" description="이 저장소의 파일과 의존성을 보고 맞는 스킬 그룹을 추천해요." actions={hasChange ? applyAction : undefined}>
@@ -46,14 +46,16 @@ export function OntologyRecommendation({ vocabulary, recommendation, currentGrou
         <p className={styles.muted}>맞는 용어가 없어요.</p>
       ) : (
         <ul className={styles.terms}>
-          {projectTerms.map((match) => (
-            <li key={match.termId} className={styles.term}>
-              <span className={styles.termChip}>{getLabel(vocabulary.terms, match.termId)}</span>
-              <span className={styles.reason}>
-                <MatchReasonText match={match} terms={vocabulary.terms} />
-              </span>
-            </li>
-          ))}
+          {projectTerms.map(
+            (match: TermMatch): JSX.Element => (
+              <li key={match.termId} className={styles.term}>
+                <span className={styles.termChip}>{getLabel(vocabulary.terms, match.termId)}</span>
+                <span className={styles.reason}>
+                  <MatchReasonText match={match} terms={vocabulary.terms} />
+                </span>
+              </li>
+            ),
+          )}
         </ul>
       )}
       <dl className={styles.groups}>
@@ -95,7 +97,7 @@ interface ApplyActionProps {
   onClick: () => void;
 }
 
-function ApplyAction({ isChecking, canWrite, isSaving, onClick }: ApplyActionProps) {
+function ApplyAction({ isChecking, canWrite, isSaving, onClick }: ApplyActionProps): JSX.Element {
   if (!isChecking && !canWrite) {
     return <span className={styles.muted}>읽기 전용 토큰이라 설정을 바꿀 수 없어요.</span>;
   }
@@ -106,7 +108,7 @@ function ApplyAction({ isChecking, canWrite, isSaving, onClick }: ApplyActionPro
   );
 }
 
-function MatchReasonText({ match, terms }: { match: TermMatch; terms: Term[] }) {
+function MatchReasonText({ match, terms }: { match: TermMatch; terms: Term[] }): JSX.Element | "늘 붙어요" {
   if (match.reason === MatchReason.ALWAYS) {
     return "늘 붙어요";
   }
@@ -124,22 +126,24 @@ function MatchReasonText({ match, terms }: { match: TermMatch; terms: Term[] }) 
   );
 }
 
-function getLabel(terms: Term[], termId: string): string {
-  const term = terms.find((item) => item.id === termId);
+function getLabel(terms: readonly Term[], termId: string): string {
+  const term: Term | undefined = terms.find((item: Term): boolean => item.id === termId);
   return term === undefined ? termId : term.label;
 }
 
-function GroupChips({ groups, empty }: { groups: string[]; empty: string }) {
+function GroupChips({ groups, empty }: { groups: string[]; empty: string }): JSX.Element {
   if (groups.length === 0) {
     return <span className={styles.muted}>{empty}</span>;
   }
   return (
     <ul className={styles.chips}>
-      {groups.map((group) => (
-        <li key={group} className={styles.chip}>
-          <code className="data">{group}</code>
-        </li>
-      ))}
+      {groups.map(
+        (group: string): JSX.Element => (
+          <li key={group} className={styles.chip}>
+            <code className="data">{group}</code>
+          </li>
+        ),
+      )}
     </ul>
   );
 }

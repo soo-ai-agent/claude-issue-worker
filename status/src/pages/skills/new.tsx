@@ -1,4 +1,5 @@
-import { type FormEvent, useState } from "react";
+import type { UseMutationResult } from "@tanstack/react-query";
+import { type FormEvent, useState, type ChangeEvent, type JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
@@ -9,24 +10,24 @@ import { SkillsUnavailable } from "@/features/skills/components/skills-unavailab
 import styles from "@/features/skills/components/skills-card.module.css";
 import skillStyles from "@/features/skills/components/shared-skills.module.css";
 import { useChangeSharedSkill } from "@/features/skills/hooks/use-change-shared-skill";
-import { useConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
+import { useConnectedSkills, type ConnectedSkills } from "@/features/skills/hooks/use-connected-skills";
 import { getNewNameProblem, makePurposeTemplate, makeSkillTemplate } from "@/features/skills/utils/shared-skills";
-import { SkillAction } from "@/features/skills/types";
+import { SkillAction, type SharedSkill, type SkillChange, type SkillsUnavailableView } from "@/features/skills/types";
 
-const DEFAULT_GROUP = "common";
+const DEFAULT_GROUP: string = "common";
 
-export function NewSkillRoute() {
-  const connected = useConnectedSkills();
-  const saving = useChangeSharedSkill();
+export function NewSkillRoute(): JSX.Element {
+  const connected: SkillsUnavailableView | ConnectedSkills = useConnectedSkills();
+  const saving: UseMutationResult<string, Error, SkillChange> = useChangeSharedSkill();
   const [pickedGroup, setPickedGroup] = useState<string>();
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
+  const [name, setName] = useState<string>("");
+  const [description, setDescription] = useState<string>("");
   const [nameProblem, setNameProblem] = useState<string | null>(null);
 
   if (connected.status !== "success") {
     return <SkillsUnavailable view={connected} />;
   }
-  const { repo, skills, canWrite } = connected;
+  const { repo, skills, canWrite }: ConnectedSkills = connected;
   if (!canWrite) {
     return (
       <EmptyState
@@ -40,19 +41,19 @@ export function NewSkillRoute() {
       />
     );
   }
-  const foundGroups = [...new Set(skills.map((skill) => skill.group))];
-  const groups = foundGroups.length === 0 ? [DEFAULT_GROUP] : foundGroups;
-  const group = pickedGroup ?? groups[0];
+  const foundGroups: string[] = [...new Set(skills.map((skill: SharedSkill): string => skill.group))];
+  const groups: string[] = foundGroups.length === 0 ? [DEFAULT_GROUP] : foundGroups;
+  const group: string = pickedGroup ?? groups[0];
 
-  function openPull(event: FormEvent<HTMLFormElement>) {
+  function openPull(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    const usedNames = skills.map((skill) => skill.name);
-    const problem = getNewNameProblem(name, usedNames);
+    const usedNames: string[] = skills.map((skill: SharedSkill): string => skill.name);
+    const problem: string | null = getNewNameProblem(name, usedNames);
     setNameProblem(problem);
     if (problem !== null) {
       return;
     }
-    const folder = `skills/${group}/${name}`;
+    const folder: string = `skills/${group}/${name}`;
     saving.mutate({
       repo,
       action: SkillAction.CREATE,
@@ -75,22 +76,29 @@ export function NewSkillRoute() {
       <div className={styles.form}>
         <label className={styles.field}>
           그룹
-          <select value={group} onChange={(event) => setPickedGroup(event.target.value)}>
-            {groups.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
+          <select value={group} onChange={(event: ChangeEvent<HTMLSelectElement, HTMLSelectElement>): void => setPickedGroup(event.target.value)}>
+            {groups.map(
+              (option: string): JSX.Element => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ),
+            )}
           </select>
         </label>
         <label className={styles.field}>
           이름
-          <input required placeholder="예: my-skill" value={name} onChange={(event) => setName(event.target.value)} />
+          <input required placeholder="예: my-skill" value={name} onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => setName(event.target.value)} />
         </label>
       </div>
       <label className={styles.field}>
         설명
-        <input required placeholder="언제 이 스킬을 쓰는지 한 줄로 적어요." value={description} onChange={(event) => setDescription(event.target.value)} />
+        <input
+          required
+          placeholder="언제 이 스킬을 쓰는지 한 줄로 적어요."
+          value={description}
+          onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => setDescription(event.target.value)}
+        />
       </label>
       <span className={styles.description}>틀만 만들어 PR 로 올려요. 본문은 병합하기 전에 채워요.</span>
       {nameProblem !== null ? <p role="alert">{nameProblem}</p> : <></>}

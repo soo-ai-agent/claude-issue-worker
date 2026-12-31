@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, JSX } from "react";
 import { Link } from "react-router-dom";
 
 import tableStyles from "@/components/ui/data-table.module.css";
@@ -6,8 +6,7 @@ import { NoValue } from "@/components/ui/no-value";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getIssuePath } from "@/config/paths";
 import styles from "@/features/dashboard/components/drafts/draft-list.module.css";
-import { DRAFT_STATE_TEXT, DraftState, canRemoveDraft, getDraftThreadPath } from "@/features/dashboard/utils/draft-threads";
-import type { DraftSummary } from "@/features/dashboard/utils/draft-threads";
+import { DRAFT_STATE_TEXT, DraftState, type DraftSummary, canRemoveDraft, getDraftThreadPath } from "@/features/dashboard/utils/draft-threads";
 import { StatusTone } from "@/types/shared";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
@@ -34,17 +33,17 @@ interface DraftTableProps {
   emptyMessage: ReactNode;
 }
 
-export function DraftTable({ drafts, pickedIds, onPick, emptyMessage }: DraftTableProps) {
-  const removableIds = drafts.filter(canRemoveDraft).map((draft) => draft.id);
-  const isAllPicked = removableIds.length > 0 && removableIds.every((id) => pickedIds.includes(id));
+export function DraftTable({ drafts, pickedIds, onPick, emptyMessage }: DraftTableProps): JSX.Element {
+  const removableIds: string[] = drafts.filter(canRemoveDraft).map((draft: DraftSummary): string => draft.id);
+  const isAllPicked: boolean = removableIds.length > 0 && removableIds.every((id: string): boolean => pickedIds.includes(id));
 
-  function switchAllPicks() {
+  function switchAllPicks(): void {
     onPick(isAllPicked ? [] : removableIds);
   }
 
-  function switchPick(id: string) {
+  function switchPick(id: string): void {
     if (pickedIds.includes(id)) {
-      onPick(pickedIds.filter((pickedId) => pickedId !== id));
+      onPick(pickedIds.filter((pickedId: string): boolean => pickedId !== id));
     } else {
       onPick([...pickedIds, id]);
     }
@@ -69,9 +68,11 @@ export function DraftTable({ drafts, pickedIds, onPick, emptyMessage }: DraftTab
           </tr>
         </thead>
         <tbody>
-          {drafts.map((draft) => (
-            <DraftRow key={draft.id} draft={draft} isPicked={pickedIds.includes(draft.id)} onToggle={() => switchPick(draft.id)} />
-          ))}
+          {drafts.map(
+            (draft: DraftSummary): JSX.Element => (
+              <DraftRow key={draft.id} draft={draft} isPicked={pickedIds.includes(draft.id)} onToggle={(): void => switchPick(draft.id)} />
+            ),
+          )}
         </tbody>
       </table>
       {drafts.length === 0 ? <div className={tableStyles.empty}>{emptyMessage}</div> : <></>}
@@ -85,8 +86,8 @@ interface DraftRowProps {
   onToggle: () => void;
 }
 
-function DraftRow({ draft, isPicked, onToggle }: DraftRowProps) {
-  const canRemove = canRemoveDraft(draft);
+function DraftRow({ draft, isPicked, onToggle }: DraftRowProps): JSX.Element {
+  const canRemove: boolean = canRemoveDraft(draft);
   return (
     <tr>
       <td className={styles.check}>

@@ -1,4 +1,4 @@
-import { type Ref, useEffect, useRef } from "react";
+import { type Ref, useEffect, useRef, type JSX, type RefObject } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Icon, IconName } from "@/components/ui/icon";
@@ -9,7 +9,7 @@ interface TabBarProps extends OpenTabsProps {
   onToggleList: () => void;
 }
 
-export function TabBar({ isListFolded, onToggleList, ...tabsProps }: TabBarProps) {
+export function TabBar({ isListFolded, onToggleList, ...tabsProps }: TabBarProps): JSX.Element {
   return (
     <div className={styles.tabBar}>
       <Button className={styles.fold} aria-expanded={!isListFolded} aria-controls="files-list" onClick={onToggleList}>
@@ -29,19 +29,19 @@ interface OpenTabsProps {
   onClose: (path: string) => void;
 }
 
-function OpenTabs({ tabs, selectedPath, draftPaths, onSelect, onClose }: OpenTabsProps) {
-  const navRef = useRef<HTMLElement>(null);
-  const selectedTabRef = useRef<HTMLLIElement>(null);
-  const tabButtonsRef = useRef(new Map<string, HTMLButtonElement>());
-  const closedIndexRef = useRef<number | null>(null);
+function OpenTabs({ tabs, selectedPath, draftPaths, onSelect, onClose }: OpenTabsProps): JSX.Element {
+  const navRef: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
+  const selectedTabRef: RefObject<HTMLLIElement | null> = useRef<HTMLLIElement>(null);
+  const tabButtonsRef: RefObject<Map<string, HTMLButtonElement>> = useRef(new Map<string, HTMLButtonElement>());
+  const closedIndexRef: RefObject<number | null> = useRef<number | null>(null);
 
-  useEffect(() => {
-    const nav = navRef.current;
+  useEffect((): void => {
+    const nav: HTMLElement | null = navRef.current;
     if (nav === null || selectedTabRef.current === null) {
       return;
     }
-    const navBox = nav.getBoundingClientRect();
-    const tabBox = selectedTabRef.current.getBoundingClientRect();
+    const navBox: DOMRect = nav.getBoundingClientRect();
+    const tabBox: DOMRect = selectedTabRef.current.getBoundingClientRect();
     if (tabBox.left < navBox.left) {
       nav.scrollLeft += tabBox.left - navBox.left;
     } else if (tabBox.right > navBox.right) {
@@ -50,21 +50,21 @@ function OpenTabs({ tabs, selectedPath, draftPaths, onSelect, onClose }: OpenTab
   }, [selectedPath]);
 
   // 닫으면 누른 버튼이 사라져 포커스가 문서 맨 위로 떨어진다
-  useEffect(() => {
+  useEffect((): void => {
     if (closedIndexRef.current === null) {
       return;
     }
-    const nextIndex = Math.min(closedIndexRef.current, tabs.length - 1);
+    const nextIndex: number = Math.min(closedIndexRef.current, tabs.length - 1);
     tabButtonsRef.current.get(tabs[nextIndex] ?? "")?.focus();
     closedIndexRef.current = null;
   }, [tabs.length]);
 
-  function closeTab(path: string, index: number) {
+  function closeTab(path: string, index: number): void {
     closedIndexRef.current = index;
     onClose(path);
   }
 
-  function rememberButton(path: string, button: HTMLButtonElement | null) {
+  function rememberButton(path: string, button: HTMLButtonElement | null): void {
     if (button === null) {
       tabButtonsRef.current.delete(path);
     } else {
@@ -75,9 +75,9 @@ function OpenTabs({ tabs, selectedPath, draftPaths, onSelect, onClose }: OpenTab
   return (
     <nav ref={navRef} className={styles.tabs} aria-label="열어 둔 파일">
       <ul>
-        {tabs.map((path, index) => {
-          const isSelected = path === selectedPath;
-          const hasDraft = draftPaths.includes(path);
+        {tabs.map((path: string, index: number): JSX.Element => {
+          const isSelected: boolean = path === selectedPath;
+          const hasDraft: boolean = draftPaths.includes(path);
           return (
             <OpenTab
               key={path}
@@ -86,9 +86,9 @@ function OpenTabs({ tabs, selectedPath, draftPaths, onSelect, onClose }: OpenTab
               hasDraft={hasDraft}
               canClose={!hasDraft && tabs.length > 1}
               itemRef={isSelected ? selectedTabRef : null}
-              buttonRef={(button) => rememberButton(path, button)}
-              onSelect={() => onSelect(path)}
-              onClose={() => closeTab(path, index)}
+              buttonRef={(button: HTMLButtonElement | null): void => rememberButton(path, button)}
+              onSelect={(): void => onSelect(path)}
+              onClose={(): void => closeTab(path, index)}
             />
           );
         })}
@@ -108,8 +108,8 @@ interface OpenTabProps {
   onClose: () => void;
 }
 
-function OpenTab({ path, isSelected, hasDraft, canClose, itemRef, buttonRef, onSelect, onClose }: OpenTabProps) {
-  const fileName = path.slice(path.lastIndexOf("/") + 1);
+function OpenTab({ path, isSelected, hasDraft, canClose, itemRef, buttonRef, onSelect, onClose }: OpenTabProps): JSX.Element {
+  const fileName: string = path.slice(path.lastIndexOf("/") + 1);
   return (
     <li ref={itemRef} data-current={isSelected ? "" : undefined}>
       <Button ref={buttonRef} className={styles.tab} title={path} aria-current={isSelected ? "true" : undefined} onClick={onSelect}>

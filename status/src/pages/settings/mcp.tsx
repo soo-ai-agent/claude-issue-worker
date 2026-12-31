@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
+import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { type FormEvent, useState, type ChangeEvent, type JSX } from "react";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
 import { QueryLoading } from "@/components/query/query-loading";
@@ -10,15 +10,14 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Section } from "@/components/ui/section";
 import { REPOSITORY } from "@/config/dashboard";
 import styles from "@/features/settings/components/settings.module.css";
-import { addMcpServer, checkMcpServerName, makeMcpServerRows, removeMcpServer } from "@/features/settings/utils/mcp-server";
-import type { McpServerRow } from "@/features/settings/utils/mcp-server";
+import { addMcpServer, checkMcpServerName, makeMcpServerRows, type McpServerRow, removeMcpServer } from "@/features/settings/utils/mcp-server";
 import { InputError } from "@/lib/api-error";
 import { type McpServers, mcpServersOptions, saveMcpServers } from "@/lib/github/setup";
 
-const SECRETS_URL = `https://github.com/${REPOSITORY}/settings/secrets/actions`;
+const SECRETS_URL: string = `https://github.com/${REPOSITORY}/settings/secrets/actions`;
 
-export function SettingsMcpRoute() {
-  const serversQuery = useQuery(mcpServersOptions());
+export function SettingsMcpRoute(): JSX.Element {
+  const serversQuery: UseQueryResult<McpServers, Error> = useQuery(mcpServersOptions());
   if (serversQuery.isPending) {
     return <QueryLoading />;
   }
@@ -28,23 +27,23 @@ export function SettingsMcpRoute() {
   return <McpSettings servers={serversQuery.data} />;
 }
 
-function McpSettings({ servers }: { servers: McpServers }) {
-  const queryClient = useQueryClient();
+function McpSettings({ servers }: { servers: McpServers }): JSX.Element {
+  const queryClient: QueryClient = useQueryClient();
   const [removingName, setRemovingName] = useState<string>();
-  const save = useMutation({
+  const save: UseMutationResult<void, Error, (servers: McpServers) => McpServers, unknown> = useMutation({
     mutationFn: saveMcpServers,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: mcpServersOptions().queryKey }),
+    onSettled: (): Promise<void> => queryClient.invalidateQueries({ queryKey: mcpServersOptions().queryKey }),
   });
-  const rows = makeMcpServerRows(servers);
+  const rows: McpServerRow[] = makeMcpServerRows(servers);
 
-  function closeConfirm() {
+  function closeConfirm(): void {
     setRemovingName(undefined);
   }
 
-  function add(name: string, where: string, onAdded: () => void) {
+  function add(name: string, where: string, onAdded: () => void): void {
     save.mutate(
-      (latestServers) => {
-        const problem = checkMcpServerName(name, latestServers);
+      (latestServers: McpServers): McpServers => {
+        const problem: string | null = checkMcpServerName(name, latestServers);
         if (problem !== null) {
           throw new InputError(problem);
         }
@@ -54,8 +53,8 @@ function McpSettings({ servers }: { servers: McpServers }) {
     );
   }
 
-  function remove(name: string) {
-    save.mutate((latestServers) => removeMcpServer(latestServers, name), {
+  function remove(name: string): void {
+    save.mutate((latestServers: McpServers): McpServers => removeMcpServer(latestServers, name), {
       onSettled: closeConfirm,
     });
   }
@@ -85,7 +84,7 @@ function McpSettings({ servers }: { servers: McpServers }) {
         {save.isError ? <QueryErrorNotice error={save.error} /> : <></>}
       </Section>
       {removingName !== undefined ? (
-        <ConfirmDialog title={`${removingName} 서버를 뺄까요?`} confirmLabel="빼기" isPending={save.isPending} onConfirm={() => remove(removingName)} onClose={closeConfirm}>
+        <ConfirmDialog title={`${removingName} 서버를 뺄까요?`} confirmLabel="빼기" isPending={save.isPending} onConfirm={(): void => remove(removingName)} onClose={closeConfirm}>
           <p>.mcp.json 에서 이 서버를 지우고 기본 브랜치에 커밋해요. 테스터는 다음 실행부터, 일꾼은 작업 브랜치에 이 커밋이 들어온 뒤부터 이 서버의 도구를 쓰지 못해요.</p>
         </ConfirmDialog>
       ) : (
@@ -104,7 +103,7 @@ interface ServerTableProps {
   onRemove: (name: string) => void;
 }
 
-function ServerTable({ rows, isSaving, onRemove }: ServerTableProps) {
+function ServerTable({ rows, isSaving, onRemove }: ServerTableProps): JSX.Element {
   return (
     <div className={tableStyles.scroll}>
       <table className={tableStyles.table}>
@@ -119,19 +118,21 @@ function ServerTable({ rows, isSaving, onRemove }: ServerTableProps) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.name}>
-              <td className={tableStyles.title}>{row.name}</td>
-              <td className={`${tableStyles.code} ${styles.serverWhere}`}>{row.where}</td>
-              <td>
-                <div className={tableStyles.actions}>
-                  <Button data-variant="danger" aria-label={`${row.name} 서버 빼기`} disabled={isSaving} onClick={() => onRemove(row.name)}>
-                    빼기
-                  </Button>
-                </div>
-              </td>
-            </tr>
-          ))}
+          {rows.map(
+            (row: McpServerRow): JSX.Element => (
+              <tr key={row.name}>
+                <td className={tableStyles.title}>{row.name}</td>
+                <td className={`${tableStyles.code} ${styles.serverWhere}`}>{row.where}</td>
+                <td>
+                  <div className={tableStyles.actions}>
+                    <Button data-variant="danger" aria-label={`${row.name} 서버 빼기`} disabled={isSaving} onClick={(): void => onRemove(row.name)}>
+                      빼기
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            ),
+          )}
         </tbody>
       </table>
     </div>
@@ -144,20 +145,20 @@ interface AddFormProps {
   onAdd: (name: string, where: string, onAdded: () => void) => void;
 }
 
-function AddForm({ servers, isSaving, onAdd }: AddFormProps) {
-  const [name, setName] = useState("");
-  const [where, setWhere] = useState("");
+function AddForm({ servers, isSaving, onAdd }: AddFormProps): JSX.Element {
+  const [name, setName] = useState<string>("");
+  const [where, setWhere] = useState<string>("");
   const [problem, setProblem] = useState<string | null>(null);
 
   // 저장하는 사이에 적은 다음 서버는 남긴다
-  function clearAdded() {
-    setName((now) => (now === name ? "" : now));
-    setWhere((now) => (now === where ? "" : now));
+  function clearAdded(): void {
+    setName((now: string): string => (now === name ? "" : now));
+    setWhere((now: string): string => (now === where ? "" : now));
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    const nameProblem = checkMcpServerName(name, servers);
+    const nameProblem: string | null = checkMcpServerName(name, servers);
     setProblem(nameProblem);
     if (nameProblem === null) {
       onAdd(name, where, clearAdded);
@@ -168,7 +169,13 @@ function AddForm({ servers, isSaving, onAdd }: AddFormProps) {
     <form className={styles.mcpAddForm} onSubmit={submit} aria-label="MCP 서버 추가">
       <label className={styles.field}>
         이름
-        <input required placeholder="예: github" aria-describedby="mcp-name-help" value={name} onChange={(event) => setName(event.target.value)} />
+        <input
+          required
+          placeholder="예: github"
+          aria-describedby="mcp-name-help"
+          value={name}
+          onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => setName(event.target.value)}
+        />
       </label>
       <label className={styles.field}>
         실행 명령이나 주소
@@ -177,7 +184,7 @@ function AddForm({ servers, isSaving, onAdd }: AddFormProps) {
           placeholder="예: npx -y @modelcontextprotocol/server-filesystem . 또는 https://…"
           aria-describedby="mcp-where-help"
           value={where}
-          onChange={(event) => setWhere(event.target.value)}
+          onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => setWhere(event.target.value)}
         />
       </label>
       <Button type="submit" data-variant="primary" disabled={isSaving}>

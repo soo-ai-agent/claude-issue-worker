@@ -36,7 +36,7 @@ export interface RelayCard {
   url: string | null;
 }
 
-interface RelayLine {
+export interface RelayLine {
   text: string;
   isFromRecord: boolean;
 }
@@ -49,8 +49,8 @@ export function makePlainLine(text: string): RelayLine {
   return { text, isFromRecord: false };
 }
 
-export function findQueueCard(comments: Comment[], workingLabelTime: string | null): RelayCard | null {
-  const startComment = comments.findLast((comment) => comment.body.startsWith(CommentStart.DISPATCH) || comment.body.startsWith(CommentStart.QUESTION));
+export function findQueueCard(comments: readonly Comment[], workingLabelTime: string | null): RelayCard | null {
+  const startComment: Comment | undefined = comments.findLast((comment: Comment): boolean => comment.body.startsWith(CommentStart.DISPATCH) || comment.body.startsWith(CommentStart.QUESTION));
   if (startComment === undefined && workingLabelTime === null) {
     return null;
   }
@@ -74,9 +74,9 @@ export function findQueueCard(comments: Comment[], workingLabelTime: string | nu
   };
 }
 
-export function makeWorkCard(commits: Commit[], report: Comment | undefined, nextStepText: string): RelayCard {
-  const lastCommit = commits.at(-1);
-  const doneLines = [makeDataLine(`커밋 ${commits.length}개`)];
+export function makeWorkCard(commits: readonly Commit[], report: Comment | undefined, nextStepText: string): RelayCard {
+  const lastCommit: Commit | undefined = commits.at(-1);
+  const doneLines: RelayLine[] = [makeDataLine(`커밋 ${commits.length}개`)];
   if (lastCommit !== undefined) {
     doneLines.push(makeDataLine(getCommitSubject(lastCommit)));
   }
@@ -91,30 +91,30 @@ export function makeWorkCard(commits: Commit[], report: Comment | undefined, nex
 }
 
 // 예: 「(1/3)」. 사람이 올린 변경의 테스트에는 없다
-const ROUND_COUNT = /\(\d+\/\d+\)/;
+const ROUND_COUNT: RegExp = /\(\d+\/\d+\)/;
 
 // 테스터가 쓴 보고에도 「종료 코드」가 나오므로 엔진이 쓴 줄만 읽는다.
 // 예: 「## 테스트 명령」, 빈 줄, 「`npm test` 종료 코드 1.」
-const EXIT_CODE = /^## 테스트 명령\n\n`[^\n]*` 종료 코드 (\d+)\./m;
+const EXIT_CODE: RegExp = /^## 테스트 명령\n\n`[^\n]*` 종료 코드 (\d+)\./m;
 
 export function makeTestCard(comment: Comment, testerCommitCount: number): RelayCard {
   const facts: string[] = [];
   if (testerCommitCount > 0) {
     facts.push(`테스트 커밋 ${testerCommitCount}개`);
   }
-  const exitCode = EXIT_CODE.exec(comment.body);
+  const exitCode: RegExpExecArray | null = EXIT_CODE.exec(comment.body);
   if (exitCode !== null) {
     facts.push(`종료 코드 ${exitCode[1]}`);
   }
 
-  const title = getFirstLine(comment.body);
-  const doneLines = [makeDataLine(`결과 ${getVerdict(title)}`)];
+  const title: string = getFirstLine(comment.body);
+  const doneLines: RelayLine[] = [makeDataLine(`결과 ${getVerdict(title)}`)];
   if (facts.length > 0) {
     doneLines.push(makeDataLine(facts.join(" · ")));
   }
 
-  let status = RelayStatus.HALTED;
-  let nextStepText = "멈춤 → 사람 확인";
+  let status: RelayStatus = RelayStatus.HALTED;
+  let nextStepText: string = "멈춤 → 사람 확인";
   if (title.includes("✅")) {
     status = RelayStatus.PASSED;
     nextStepText = "통과 → 리뷰어에게";
@@ -134,10 +134,10 @@ export function makeTestCard(comment: Comment, testerCommitCount: number): Relay
 }
 
 export function makeReviewCard(comment: Comment): RelayCard {
-  const title = getFirstLine(comment.body);
+  const title: string = getFirstLine(comment.body);
 
-  let status = RelayStatus.HALTED;
-  let nextStepText = "멈춤 → 사람 확인";
+  let status: RelayStatus = RelayStatus.HALTED;
+  let nextStepText: string = "멈춤 → 사람 확인";
   if (title.includes("✅")) {
     status = RelayStatus.PASSED;
     nextStepText = "통과 → 자동 검사로";
@@ -146,8 +146,8 @@ export function makeReviewCard(comment: Comment): RelayCard {
     nextStepText = "수정 요청 → 일꾼에게 다시 고치기";
   }
 
-  const doneLines = [makeDataLine(`판정 ${getVerdict(title)}`)];
-  const findings = readReviewFindings(comment.body.split("\n"));
+  const doneLines: RelayLine[] = [makeDataLine(`판정 ${getVerdict(title)}`)];
+  const findings: string[] | null = readReviewFindings(comment.body.split("\n"));
   if (findings !== null) {
     doneLines.push(makeDataLine(`지적 ${findings.length}개`));
   }
@@ -162,17 +162,17 @@ export function makeReviewCard(comment: Comment): RelayCard {
   };
 }
 
-const CI_LOG_HEADING = /^### /m; // 「### build 로그 끝」
-const FAILED_CHECK_LINE = /^- .+: /gm; // 「- build: https://…」
-const PASSED_GATE_LINE = /^- ✅/gm; // 「- ✅ 바뀐 줄 120 ≤ 500」
-const BLOCKED_GATE_LINE = /^- ❌/gm;
+const CI_LOG_HEADING: RegExp = /^### /m; // 「### build 로그 끝」
+const FAILED_CHECK_LINE: RegExp = /^- .+: /gm; // 「- build: https://…」
+const PASSED_GATE_LINE: RegExp = /^- ✅/gm; // 「- ✅ 바뀐 줄 120 ≤ 500」
+const BLOCKED_GATE_LINE: RegExp = /^- ❌/gm;
 
 export function makeCiCard(comment: Comment): RelayCard {
   if (isCiFailedComment(comment)) {
     // 목록 뒤에 붙은 로그에도 같은 모양의 줄이 있을 수 있다
-    const checkList = comment.body.split(CI_LOG_HEADING)[0];
-    const failedCount = countMatches(checkList, FAILED_CHECK_LINE);
-    const failedText = `실패한 검사 ${failedCount}개`;
+    const checkList: string = comment.body.split(CI_LOG_HEADING)[0];
+    const failedCount: number = countMatches(checkList, FAILED_CHECK_LINE);
+    const failedText: string = `실패한 검사 ${failedCount}개`;
     return {
       role: Stage.CI,
       status: RelayStatus.FAILED,
@@ -183,9 +183,9 @@ export function makeCiCard(comment: Comment): RelayCard {
     };
   }
 
-  const passedCount = countMatches(comment.body, PASSED_GATE_LINE);
-  const totalCount = passedCount + countMatches(comment.body, BLOCKED_GATE_LINE);
-  const isAutoMerge = comment.body.includes("를 병합해요");
+  const passedCount: number = countMatches(comment.body, PASSED_GATE_LINE);
+  const totalCount: number = passedCount + countMatches(comment.body, BLOCKED_GATE_LINE);
+  const isAutoMerge: boolean = comment.body.includes("를 병합해요");
   return {
     role: Stage.CI,
     status: RelayStatus.PASSED,
@@ -197,7 +197,7 @@ export function makeCiCard(comment: Comment): RelayCard {
 }
 
 function getVerdict(title: string): string {
-  const dashIndex = title.indexOf("—");
+  const dashIndex: number = title.indexOf("—");
   if (dashIndex === -1) {
     return title.replace(HEADING_MARK, "");
   }

@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ClipboardEvent, type FormEvent, useState } from "react";
+import { useMutation, useQuery, useQueryClient, type QueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
+import { type ClipboardEvent, type FormEvent, useState, type ChangeEvent, type JSX } from "react";
 import { Link, Navigate } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
@@ -16,17 +16,17 @@ import { clearStoredDrafts } from "@/features/editor/hooks/use-drafts";
 import { getGithubTokenUrl, hasGithubTokenShape } from "@/features/token/utils/key-links";
 import { saveTokenIfValid } from "@/lib/auth";
 import { canTokenHelp, isNoAccess } from "@/lib/error-message";
-import { installCheckOptions } from "@/lib/github/setup";
+import { installCheckOptions, type InstallCheck } from "@/lib/github/setup";
 import { loadToken, removeToken } from "@/lib/token";
 import { StatusTone } from "@/types/shared";
 
-export function TokenRoute() {
-  const queryClient = useQueryClient();
-  const [hasToken, setHasToken] = useState(() => loadToken() !== "");
-  const [isJustSaved, setIsJustSaved] = useState(false);
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+export function TokenRoute(): JSX.Element {
+  const queryClient: QueryClient = useQueryClient();
+  const [hasToken, setHasToken] = useState<boolean>((): boolean => loadToken() !== "");
+  const [isJustSaved, setIsJustSaved] = useState<boolean>(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState<boolean>(false);
 
-  function clearSavedData() {
+  function clearSavedData(): void {
     removeToken();
     // clear 는 떠 있는 화면에 알리지 않아 옛 자료가 남으므로 먼저 reset 한다
     for (const query of queryClient.getQueryCache().getAll()) {
@@ -40,7 +40,7 @@ export function TokenRoute() {
     setIsConfirmOpen(false);
   }
 
-  function showSavedToken() {
+  function showSavedToken(): void {
     setHasToken(true);
     setIsJustSaved(true);
   }
@@ -49,7 +49,7 @@ export function TokenRoute() {
     <section>
       <PageHeader title="토큰" description="대시보드가 GitHub 저장소를 읽고 쓸 때 쓰는 열쇠예요.">
         {hasToken ? (
-          <Button data-variant="danger" onClick={() => setIsConfirmOpen(true)}>
+          <Button data-variant="danger" onClick={(): void => setIsConfirmOpen(true)}>
             토큰 지우기
           </Button>
         ) : (
@@ -70,7 +70,7 @@ export function TokenRoute() {
       <TokenForm hasToken={hasToken} onSaved={showSavedToken} />
       {isJustSaved ? <SavedTokenCheck /> : <></>}
       {isConfirmOpen ? (
-        <ConfirmDialog title="토큰을 지울까요?" confirmLabel="토큰 지우기" isPending={false} onClose={() => setIsConfirmOpen(false)} onConfirm={clearSavedData}>
+        <ConfirmDialog title="토큰을 지울까요?" confirmLabel="토큰 지우기" isPending={false} onClose={(): void => setIsConfirmOpen(false)} onConfirm={clearSavedData}>
           <p>지우면 이 브라우저에서 대시보드를 볼 수 없어요. 토큰을 다시 넣으면 다시 볼 수 있어요.</p>
           <p>「파일」 메뉴에서 고치고 아직 커밋으로 올리지 않은 내용과 그 밖의 화면에서 쓰던 글이 있으면 함께 지워져요.</p>
         </ConfirmDialog>
@@ -81,8 +81,8 @@ export function TokenRoute() {
   );
 }
 
-function PermissionBadge() {
-  const installQuery = useQuery(installCheckOptions());
+function PermissionBadge(): JSX.Element {
+  const installQuery: UseQueryResult<InstallCheck, Error> = useQuery(installCheckOptions());
 
   if (installQuery.isPending) {
     return <StatusBadge tone={StatusTone.IDLE} label="권한 확인 중" />;
@@ -93,7 +93,7 @@ function PermissionBadge() {
     }
     return <StatusBadge tone={StatusTone.FAILED} label="이 토큰으로 저장소를 읽지 못했어요 · 아래에서 새 토큰을 넣어요" />;
   }
-  const canReadSecrets = installQuery.data.hasSecret !== null;
+  const canReadSecrets: boolean = installQuery.data.hasSecret !== null;
   if (!canReadSecrets) {
     return <StatusBadge tone={StatusTone.WAITING} label="Secrets 읽기 권한 없음 · 아래 1번으로 새 토큰을 만들어요" />;
   }
@@ -101,14 +101,14 @@ function PermissionBadge() {
 }
 
 // 저장할 때는 저장소가 읽히는지만 봐서, Secrets 권한이 없는 토큰도 저장된다
-function SavedTokenCheck() {
-  const installQuery = useQuery(installCheckOptions());
+function SavedTokenCheck(): JSX.Element {
+  const installQuery: UseQueryResult<InstallCheck, Error> = useQuery(installCheckOptions());
 
   if (installQuery.isPending) {
     return <QueryLoading label="토큰을 저장했어요. 권한을 확인하는 중이에요…" />;
   }
   if (installQuery.isError) {
-    const checkText = canTokenHelp(installQuery.error) ? "저장한 토큰에 권한이 모자라요. 위 1번으로 새 토큰을 만들어 주세요." : "토큰은 저장했지만 권한을 확인하지 못했어요.";
+    const checkText: string = canTokenHelp(installQuery.error) ? "저장한 토큰에 권한이 모자라요. 위 1번으로 새 토큰을 만들어 주세요." : "토큰은 저장했지만 권한을 확인하지 못했어요.";
     return (
       <>
         <QueryErrorNotice error={installQuery.error} />
@@ -118,7 +118,7 @@ function SavedTokenCheck() {
       </>
     );
   }
-  const canReadSecrets = installQuery.data.hasSecret !== null;
+  const canReadSecrets: boolean = installQuery.data.hasSecret !== null;
   if (canReadSecrets) {
     return <Navigate to={HOME_PATH} />;
   }
@@ -134,14 +134,14 @@ interface TokenFormProps {
   onSaved: () => void;
 }
 
-function TokenForm({ hasToken, onSaved }: TokenFormProps) {
-  const queryClient = useQueryClient();
-  const [token, setToken] = useState("");
-  const isWrongShape = token.trim() !== "" && !hasGithubTokenShape(token);
+function TokenForm({ hasToken, onSaved }: TokenFormProps): JSX.Element {
+  const queryClient: QueryClient = useQueryClient();
+  const [token, setToken] = useState<string>("");
+  const isWrongShape: boolean = token.trim() !== "" && !hasGithubTokenShape(token);
 
-  const save = useMutation({
+  const save: UseMutationResult<void, Error, string> = useMutation({
     mutationFn: saveTokenIfValid,
-    onSuccess: () => {
+    onSuccess: (): void => {
       void queryClient.resetQueries();
       // 권한이 모자라면 이 화면에 머무르므로 저장한 토큰을 입력 칸에서 지운다
       setToken("");
@@ -149,13 +149,13 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps) {
     },
   });
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     save.mutate(token.trim());
   }
 
-  function savePasted(event: ClipboardEvent<HTMLInputElement>) {
-    const pasted = event.clipboardData.getData("text");
+  function savePasted(event: ClipboardEvent<HTMLInputElement>): void {
+    const pasted: string = event.clipboardData.getData("text");
     if (hasGithubTokenShape(pasted)) {
       event.preventDefault();
       setToken(pasted.trim());
@@ -180,7 +180,7 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps) {
             placeholder="github_pat_..."
             aria-describedby="token-help"
             aria-invalid={isWrongShape}
-            onChange={(event) => setToken(event.target.value)}
+            onChange={(event: ChangeEvent<HTMLInputElement, HTMLInputElement>): void => setToken(event.target.value)}
             onPaste={savePasted}
           />
           <small id="token-help">토큰은 이 브라우저에만 저장되고 다른 곳으로 보내지 않아요.</small>
@@ -215,7 +215,7 @@ function TokenForm({ hasToken, onSaved }: TokenFormProps) {
   );
 }
 
-function TokenSteps() {
+function TokenSteps(): JSX.Element {
   return (
     <ol className={styles.steps}>
       <li>

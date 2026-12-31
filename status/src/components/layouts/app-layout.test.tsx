@@ -8,11 +8,11 @@ import { MenuFoldProvider } from "@/stores/menu-fold";
 
 // ThemeProvider 는 matchMedia 를 읽어 서버 그리기로는 그릴 수 없다
 vi.mock("@/stores/theme", () => ({
-  useTheme: () => ({ mode: ThemeMode.SYSTEM, setMode: () => {} }),
+  useTheme: () => ({ mode: ThemeMode.SYSTEM, setMode: (): void => {} }),
 }));
 
 function renderHtml(path: string, todoCount: number): string {
-  const html = renderToString(
+  const html: string = renderToString(
     <MenuFoldProvider>
       <MemoryRouter initialEntries={[path]}>
         <AppLayout todoCount={todoCount} />
@@ -22,8 +22,8 @@ function renderHtml(path: string, todoCount: number): string {
   return html.replace(/<!--.*?-->/g, "");
 }
 
-describe("AppLayout", () => {
-  it("브라우저 탭 제목을 지금 주소의 메뉴 이름, 이슈 번호, 할 일 수로 만든다", () => {
+describe("AppLayout", (): void => {
+  it("브라우저 탭 제목을 지금 주소의 메뉴 이름, 이슈 번호, 할 일 수로 만든다", (): void => {
     expect(renderHtml("/", 0)).toContain("<title>홈 · Claude 대시보드</title>");
     expect(renderHtml("/issues/flow", 0)).toContain("<title>이슈 · Claude 대시보드</title>");
     expect(renderHtml("/issues/12/overview", 0)).toContain("<title>#12 · 이슈 · Claude 대시보드</title>");
@@ -32,8 +32,8 @@ describe("AppLayout", () => {
     expect(renderHtml("/token", 0)).toContain("<title>Claude 대시보드</title>");
   });
 
-  it("할 일이 있을 때만 「홈」 칸에 수를 그리고 화면 낭독기가 읽을 글을 붙인다", () => {
-    const withTodos = renderHtml("/logs", 2);
+  it("할 일이 있을 때만 「홈」 칸에 수를 그리고 화면 낭독기가 읽을 글을 붙인다", (): void => {
+    const withTodos: string = renderHtml("/logs", 2);
     expect(withTodos).toContain('aria-hidden="true">2</span>');
     expect(withTodos).toContain('<span class="sr-only"> 할 일 2개</span>');
     expect(renderHtml("/logs", 0)).not.toContain("할 일");

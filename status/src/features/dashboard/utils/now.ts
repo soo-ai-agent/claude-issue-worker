@@ -1,11 +1,11 @@
-import { findRunRole, findRunTarget } from "@/features/dashboard/utils/issue-runs";
+import { findRunRole, findRunTarget, type RunTarget } from "@/features/dashboard/utils/issue-runs";
 import { type PersonGuideWithReason, isWaitingForMerge } from "@/features/dashboard/utils/person";
 import { getCardSentence } from "@/features/dashboard/utils/person-guides";
 import { ROLE_TEXT } from "@/features/dashboard/utils/stage";
 import { getRunStatus } from "@/utils/run-status";
 import { countMinutesSince } from "@/utils/time";
-import { type IssueCard, PersonCause, Progress } from "@/features/dashboard/types";
-import type { WorkflowRun } from "@/types/github";
+import { type IssueCard, PersonCause, Progress, type Stage } from "@/features/dashboard/types";
+import type { WorkflowRun, Issue } from "@/types/github";
 import { StatusTone } from "@/types/shared";
 
 export interface NowLine {
@@ -32,15 +32,15 @@ const BADGE_BY_PROGRESS: Record<Progress, NowBadge> = {
 const MERGE_BADGE: NowBadge = { order: 1, tone: StatusTone.WAITING, label: "병합 대기" };
 
 function getNowBadge(card: IssueCard, personGuides: Map<number, PersonGuideWithReason>): NowBadge {
-  const cause = personGuides.get(card.issue.number)?.guide.cause;
+  const cause: PersonCause | undefined = personGuides.get(card.issue.number)?.guide.cause;
   if (cause === PersonCause.REPLIED) {
     return BADGE_BY_PROGRESS[Progress.WAITING];
   }
   return isWaitingForMerge(card.state) ? MERGE_BADGE : BADGE_BY_PROGRESS[card.state.progress];
 }
 
-const HOUR_MINUTES = 60;
-const DAY_MINUTES = 24 * HOUR_MINUTES;
+const HOUR_MINUTES: number = 60;
+const DAY_MINUTES: number = 24 * HOUR_MINUTES;
 
 export function makeAgoText(minutes: number): string {
   if (minutes < HOUR_MINUTES) {
@@ -52,17 +52,17 @@ export function makeAgoText(minutes: number): string {
   return `${Math.floor(minutes / DAY_MINUTES)}일 전`;
 }
 
-function findLastRunTexts(runs: WorkflowRun[]): string[] | null {
-  const finishedRuns = runs.filter((run) => findRunRole(run) !== null && run.status === "completed");
-  const newestFirst = finishedRuns.toSorted((left, right) => right.updated_at.localeCompare(left.updated_at));
-  const lastRun = newestFirst.at(0);
-  const role = lastRun === undefined ? null : findRunRole(lastRun);
+function findLastRunTexts(runs: readonly WorkflowRun[]): string[] | null {
+  const finishedRuns: WorkflowRun[] = runs.filter((run: WorkflowRun): boolean => findRunRole(run) !== null && run.status === "completed");
+  const newestFirst: WorkflowRun[] = finishedRuns.toSorted((left: WorkflowRun, right: WorkflowRun): number => right.updated_at.localeCompare(left.updated_at));
+  const lastRun: WorkflowRun | undefined = newestFirst.at(0);
+  const role: Stage | null = lastRun === undefined ? null : findRunRole(lastRun);
   if (lastRun === undefined || role === null) {
     return null;
   }
 
-  const texts = [ROLE_TEXT[role]];
-  const target = findRunTarget(lastRun);
+  const texts: string[] = [ROLE_TEXT[role]];
+  const target: RunTarget | null = findRunTarget(lastRun);
   if (target !== null) {
     texts.push(`${target.isPullRequest ? "PR" : "이슈"} #${target.number}`);
   }
@@ -70,7 +70,7 @@ function findLastRunTexts(runs: WorkflowRun[]): string[] | null {
   return texts;
 }
 
-export function makeNowLine(openCards: IssueCard[], runs: WorkflowRun[], personGuides: Map<number, PersonGuideWithReason>): NowLine {
+export function makeNowLine(openCards: readonly IssueCard[], runs: readonly WorkflowRun[], personGuides: Map<number, PersonGuideWithReason>): NowLine {
   if (openCards.length === 0) {
     return {
       tone: StatusTone.IDLE,
@@ -81,10 +81,10 @@ export function makeNowLine(openCards: IssueCard[], runs: WorkflowRun[], personG
     };
   }
 
-  const urgentFirst = openCards.toSorted((left, right) => getNowBadge(left, personGuides).order - getNowBadge(right, personGuides).order);
-  const card = urgentFirst[0];
-  const { number, title } = card.issue;
-  const badge = getNowBadge(card, personGuides);
+  const urgentFirst: IssueCard[] = openCards.toSorted((left: IssueCard, right: IssueCard): number => getNowBadge(left, personGuides).order - getNowBadge(right, personGuides).order);
+  const card: IssueCard = urgentFirst[0];
+  const { number, title }: Issue = card.issue;
+  const badge: NowBadge = getNowBadge(card, personGuides);
   return {
     tone: badge.tone,
     label: badge.label,

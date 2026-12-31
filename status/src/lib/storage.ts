@@ -3,11 +3,11 @@ export function readStored(key: string): string | null {
   return window.localStorage.getItem(key);
 }
 
-export function writeStored(key: string, value: string) {
+export function writeStored(key: string, value: string): void {
   window.localStorage.setItem(key, value);
 }
 
-export function removeStored(key: string) {
+export function removeStored(key: string): void {
   window.localStorage.removeItem(key);
 }
 
@@ -32,7 +32,7 @@ export function loadStoredText(key: string): string {
   }
 }
 
-export function saveStoredText(key: string, text: string) {
+export function saveStoredText(key: string, text: string): void {
   try {
     if (text === "") {
       removeStored(key);

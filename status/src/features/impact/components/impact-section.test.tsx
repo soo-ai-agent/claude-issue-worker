@@ -1,3 +1,4 @@
+import type { Impact } from "@/features/impact/types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -6,9 +7,9 @@ import { testQueryKeys } from "@/lib/github/tests";
 import { ImpactSection } from "@/features/impact/components/impact-section";
 import { parseImpact } from "@/features/impact/utils/impact";
 
-const HEAD = "a".repeat(40);
+const HEAD: string = "a".repeat(40);
 
-const readImpact = (value: unknown) => parseImpact(JSON.stringify(value));
+const readImpact = (value: unknown): Impact | null => parseImpact(JSON.stringify(value));
 
 function json(over: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -32,9 +33,9 @@ function json(over: Record<string, unknown> = {}): Record<string, unknown> {
 }
 
 function renderText(value: Record<string, unknown> | null, isOpen: boolean = true): string {
-  const client = new QueryClient();
+  const client: QueryClient = new QueryClient();
   client.setQueryData(testQueryKeys.impact(6), value === null ? null : readImpact(value));
-  const html = renderToString(
+  const html: string = renderToString(
     <QueryClientProvider client={client}>
       <ImpactSection pr={6} headSha={HEAD} isOpen={isOpen} />
     </QueryClientProvider>,
@@ -45,9 +46,9 @@ function renderText(value: Record<string, unknown> | null, isOpen: boolean = tru
     .replace(/\s+/g, " ");
 }
 
-describe("ImpactSection", () => {
-  it("이전 커밋 기준이면 알리고, 닫힌 PR 에서는 테스터가 다시 돈다고 말하지 않는다", () => {
-    const old = json({ sha: "b".repeat(40) });
+describe("ImpactSection", (): void => {
+  it("이전 커밋 기준이면 알리고, 닫힌 PR 에서는 테스터가 다시 돈다고 말하지 않는다", (): void => {
+    const old: Record<string, unknown> = json({ sha: "b".repeat(40) });
     expect(renderText(json())).not.toContain("이전 커밋");
     expect(renderText(old)).toContain("이전 커밋 bbbbbbb 기준이에요. 테스터가 다시 돌면 새로 계산돼요.");
     expect(renderText(old, false)).toContain("이전 커밋 bbbbbbb 기준이에요.");
@@ -56,8 +57,8 @@ describe("ImpactSection", () => {
     expect(renderText(null, false)).toContain("테스터가 돌지 않았어요.");
   });
 
-  it("풀지 못한 import 의 건수를 두 번 말하지 않는다", () => {
-    const text = renderText(
+  it("풀지 못한 import 의 건수를 두 번 말하지 않는다", (): void => {
+    const text: string = renderText(
       json({
         coverage: "partial",
         reasons: ["풀지 못한 import 2건"],
@@ -70,21 +71,21 @@ describe("ImpactSection", () => {
     expect(text).toContain("나머지 1 건은 싣지 않았어요.");
   });
 
-  it("영향이 0개면 단계 수를 적지 않는다", () => {
-    const text = renderText(json({ total: 0, tests: 0, hops: [], files: [] }));
+  it("영향이 0개면 단계 수를 적지 않는다", (): void => {
+    const text: string = renderText(json({ total: 0, tests: 0, hops: [], files: [] }));
     expect(text).toContain("고친 파일을 가져다 쓰는 파일이 없어요.");
     expect(text).not.toContain("단계");
   });
 
-  it("1단계만 펼치고, 1단계도 파일이 30개를 넘으면 접는다", () => {
+  it("1단계만 펼치고, 1단계도 파일이 30개를 넘으면 접는다", (): void => {
     const files = (count: number): Record<string, unknown>[] =>
-      Array.from({ length: count }, (_, index) => ({
+      Array.from({ length: count }, (_: unknown, index: number) => ({
         path: `src/${index}.ts`,
         hop: 1,
         test: false,
       }));
     const html = (count: number): string => {
-      const client = new QueryClient();
+      const client: QueryClient = new QueryClient();
       client.setQueryData(
         testQueryKeys.impact(6),
         readImpact(

@@ -2,7 +2,7 @@ import { RoleKey } from "@/config/engine";
 import type { LogFile, TreeEntry } from "@/types/shared";
 
 // 예: logs/work/100-1.log 는 일꾼의 100번 실행, 첫 번째 시도다
-const LOG_PATH = /^logs\/([a-z]+)\/(\d+)-(\d+)\.log$/;
+const LOG_PATH: RegExp = /^logs\/([a-z]+)\/(\d+)-(\d+)\.log$/;
 
 function isRoleKey(value: string): value is RoleKey {
   return (Object.values(RoleKey) as string[]).includes(value);
@@ -13,7 +13,7 @@ export function getRunKey(file: Pick<LogFile, "runId" | "attempt">): string {
 }
 
 function readLogFile(path: string, bytes: number, allPaths: Set<string>): LogFile | null {
-  const match = LOG_PATH.exec(path);
+  const match: RegExpExecArray | null = LOG_PATH.exec(path);
   if (match === null || !isRoleKey(match[1])) {
     return null;
   }
@@ -26,11 +26,11 @@ function readLogFile(path: string, bytes: number, allPaths: Set<string>): LogFil
   };
 }
 
-export function readLogFiles(entries: TreeEntry[]): LogFile[] {
-  const files = entries.filter((entry) => entry.type === "blob");
-  const paths = new Set(files.map((file) => file.path));
-  const logs = files.map((file) => readLogFile(file.path, file.size ?? 0, paths));
-  return logs.filter((log) => log !== null).sort(compareNewestFirst);
+export function readLogFiles(entries: readonly TreeEntry[]): LogFile[] {
+  const files: TreeEntry[] = entries.filter((entry: TreeEntry): boolean => entry.type === "blob");
+  const paths: Set<string> = new Set(files.map((file: TreeEntry): string => file.path));
+  const logs: (LogFile | null)[] = files.map((file: TreeEntry): LogFile | null => readLogFile(file.path, file.size ?? 0, paths));
+  return logs.filter((log: LogFile | null): log is LogFile => log !== null).sort(compareNewestFirst);
 }
 
 function compareNewestFirst(left: LogFile, right: LogFile): number {

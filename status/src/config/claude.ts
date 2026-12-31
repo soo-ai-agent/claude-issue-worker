@@ -15,4 +15,4 @@ export const CLAUDE_EFFORTS = [
 ];
 
 // 엔진의 shared/skills.sh 에 있는 REQUIRED_SKILLS 와 같아야 한다
-export const REQUIRED_SKILLS = ["markdown-style"];
+export const REQUIRED_SKILLS: string[] = ["markdown-style"];

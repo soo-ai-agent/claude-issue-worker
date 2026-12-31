@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { Outlet } from "react-router-dom";
 
 import { PageHeader } from "@/components/layouts/page-header";
@@ -13,7 +14,7 @@ const ITEMS: SubMenuItem[] = [
   { to: `${TESTS_PATH}/settings`, label: "설정" },
 ];
 
-export function TestsLayout() {
+export function TestsLayout(): JSX.Element {
   return (
     <section>
       <PageHeader title="E2E 테스트" description="테스터가 PR 마다 돌린 테스트와 그 결과예요." />

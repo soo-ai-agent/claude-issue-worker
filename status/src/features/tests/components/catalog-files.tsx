@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { Link } from "react-router-dom";
 
 import { Section } from "@/components/ui/section";
@@ -6,9 +7,9 @@ import styles from "@/features/tests/components/test-catalog.module.css";
 import { TestKind } from "@/features/tests/utils/read-file-tests";
 import type { CatalogFile, CatalogTest } from "@/features/tests/utils/test-catalog";
 
-export function FileGroups({ files }: { files: CatalogFile[] }) {
-  const screenFiles = files.filter((file) => file.kind === TestKind.SCREEN);
-  const basicFiles = files.filter((file) => file.kind === TestKind.BASIC);
+export function FileGroups({ files }: { files: CatalogFile[] }): JSX.Element {
+  const screenFiles: CatalogFile[] = files.filter((file: CatalogFile): boolean => file.kind === TestKind.SCREEN);
+  const basicFiles: CatalogFile[] = files.filter((file: CatalogFile): boolean => file.kind === TestKind.BASIC);
   if (screenFiles.length === 0) {
     return <FileGroup title="테스트 파일" files={basicFiles} />;
   }
@@ -20,8 +21,8 @@ export function FileGroups({ files }: { files: CatalogFile[] }) {
   );
 }
 
-function countTests(files: CatalogFile[]): number {
-  return files.flatMap((file) => file.tests).length;
+function countTests(files: readonly CatalogFile[]): number {
+  return files.flatMap((file: CatalogFile): CatalogTest[] => file.tests).length;
 }
 
 interface FileGroupProps {
@@ -31,25 +32,27 @@ interface FileGroupProps {
   files: CatalogFile[];
 }
 
-function FileGroup({ title, description, hasCaptureLink = false, files }: FileGroupProps) {
+function FileGroup({ title, description, hasCaptureLink = false, files }: FileGroupProps): JSX.Element {
   if (files.length === 0) {
     return <></>;
   }
-  const captureLink = <Link to={`${TESTS_PATH}/captures`}>캡처 보기</Link>;
+  const captureLink: JSX.Element = <Link to={`${TESTS_PATH}/captures`}>캡처 보기</Link>;
   return (
     <Section title={title} description={description} card={false} actions={hasCaptureLink ? captureLink : undefined}>
       <div className={styles.files}>
-        {files.map((file) => (
-          <FileCard key={file.path} file={file} />
-        ))}
+        {files.map(
+          (file: CatalogFile): JSX.Element => (
+            <FileCard key={file.path} file={file} />
+          ),
+        )}
       </div>
     </Section>
   );
 }
 
-const OPEN_LIMIT = 10;
+const OPEN_LIMIT: number = 10;
 
-function FileCard({ file }: { file: CatalogFile }) {
+function FileCard({ file }: { file: CatalogFile }): JSX.Element {
   return (
     <details className={styles.file} open={file.tests.length <= OPEN_LIMIT}>
       <summary className={styles.fileHead}>
@@ -61,9 +64,11 @@ function FileCard({ file }: { file: CatalogFile }) {
         </span>
       </summary>
       <ul className={styles.tests}>
-        {file.tests.map((test, index) => (
-          <TestItem key={index} test={test} />
-        ))}
+        {file.tests.map(
+          (test: CatalogTest, index: number): JSX.Element => (
+            <TestItem key={index} test={test} />
+          ),
+        )}
       </ul>
       <details className={styles.code}>
         <summary>
@@ -75,7 +80,7 @@ function FileCard({ file }: { file: CatalogFile }) {
   );
 }
 
-function TestItem({ test }: { test: CatalogTest }) {
+function TestItem({ test }: { test: CatalogTest }): JSX.Element {
   return (
     <li className={styles.test}>
       <p className={styles.name}>
@@ -94,14 +99,16 @@ function TestItem({ test }: { test: CatalogTest }) {
   );
 }
 
-export function Steps({ steps, pr }: { steps: string[]; pr: number | null }) {
+export function Steps({ steps, pr }: { steps: string[]; pr: number | null }): JSX.Element {
   return (
     <div className={styles.does}>
       <span className={styles.label}>하는 일</span>
       <ol>
-        {steps.map((step, index) => (
-          <li key={index}>{step}</li>
-        ))}
+        {steps.map(
+          (step: string, index: number): JSX.Element => (
+            <li key={index}>{step}</li>
+          ),
+        )}
       </ol>
       {pr !== null ? (
         <span className={styles.source}>

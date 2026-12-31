@@ -20,11 +20,11 @@ const ROW: LogRow = {
   issue: null,
 };
 
-test("로그 링크는 지금 거른 조건을 주소의 back 에 싣는다", () => {
+test("로그 링크는 지금 거른 조건을 주소의 back 에 싣는다", (): void => {
   const item = { row: ROW, issueTitle: undefined, periodicIssues: [], results: [] };
-  const html = renderToString(
+  const html: string = renderToString(
     <MemoryRouter initialEntries={["/logs?target=issue%2317"]}>
-      <LogTable days={[{ label: "오늘", items: [item] }]} isCut={false} unreadCount={0} emptyText="" isChanging={false} onChangeRun={() => {}} onReadMore={() => {}} />
+      <LogTable days={[{ label: "오늘", items: [item] }]} isCut={false} unreadCount={0} emptyText="" isChanging={false} onChangeRun={(): void => {}} onReadMore={(): void => {}} />
     </MemoryRouter>,
   );
   // pages/logs/viewer.test.tsx 가 같은 주소를 읽는다

@@ -1,7 +1,7 @@
 // 맞는 글의 보기: 1, 12
-const POSITIVE_INTEGER = /^[1-9][0-9]*$/;
+const POSITIVE_INTEGER: RegExp = /^[1-9][0-9]*$/;
 // 맞는 글의 보기: 0, 2.5
-const PLAIN_NUMBER = /^\d+(\.\d+)?$/;
+const PLAIN_NUMBER: RegExp = /^\d+(\.\d+)?$/;
 
 export function checkPositiveInteger(value: string): string | null {
   if (value === "" || POSITIVE_INTEGER.test(value)) {
@@ -18,7 +18,7 @@ export function checkNonNegativeNumber(value: string): string | null {
 }
 
 export function checkRatio(value: string): string | null {
-  const isRatio = PLAIN_NUMBER.test(value) && Number(value) <= 1;
+  const isRatio: boolean = PLAIN_NUMBER.test(value) && Number(value) <= 1;
   if (value === "" || isRatio) {
     return null;
   }

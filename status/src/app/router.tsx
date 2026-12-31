@@ -1,5 +1,4 @@
-import { createHashRouter, redirect } from "react-router-dom";
-import type { LoaderFunctionArgs, RouteObject } from "react-router-dom";
+import { createHashRouter, type LoaderFunctionArgs, redirect, type RouteObject, type DataRouter } from "react-router-dom";
 
 import { RouteError } from "@/components/errors/error-boundaries";
 import { parseIssueNumber } from "@/config/dashboard";
@@ -40,12 +39,12 @@ function checkFlowStage({ params }: LoaderFunctionArgs): null {
 }
 
 function makeRedirect(path: string): () => Response {
-  return () => redirect(path);
+  return (): Response => redirect(path);
 }
 
 function makeRedirectWithQuery(path: string): (args: LoaderFunctionArgs) => Response {
-  return ({ request }) => {
-    const query = new URL(request.url).search;
+  return ({ request }): Response => {
+    const query: string = new URL(request.url).search;
     return redirect(`${path}${query}`);
   };
 }
@@ -59,7 +58,7 @@ const oneIssueRoutes: RouteObject = {
   children: [
     {
       index: true,
-      loader: ({ params }) => redirect(getIssuePath(Number(params.issueNumber), "overview")),
+      loader: ({ params }): Response => redirect(getIssuePath(Number(params.issueNumber), "overview")),
     },
     {
       path: "overview",
@@ -117,7 +116,7 @@ const oneIssueRoutes: RouteObject = {
     },
     {
       path: "code",
-      loader: ({ params, request }) => redirect(getIssueCodePath(params.issueNumber, new URL(request.url).search)),
+      loader: ({ params, request }): Response => redirect(getIssueCodePath(params.issueNumber, new URL(request.url).search)),
     },
     {
       path: "test",
@@ -364,7 +363,7 @@ const oldAddressRoutes: RouteObject[] = [
   { path: "board/person", loader: makeRedirect(ISSUES_PERSON_PATH) },
   {
     path: "board/issue/:issueNumber/:tab?",
-    loader: ({ params }) => redirect(getIssuePath(Number(params.issueNumber), params.tab ?? "overview")),
+    loader: ({ params }): Response => redirect(getIssuePath(Number(params.issueNumber), params.tab ?? "overview")),
   },
   { path: "board/timeline", loader: makeRedirect(TIMELINE_PATH) },
   { path: "control", loader: makeRedirect(AUTOMATION_PATH) },
@@ -377,12 +376,12 @@ const oldAddressRoutes: RouteObject[] = [
 ];
 
 // GitHub Pages 는 하위 주소를 index.html 로 돌려주지 않아 화면 주소를 # 뒤에 둔다
-export const router = createHashRouter([
+export const router: DataRouter = createHashRouter([
   {
     path: "/",
     Component: AppShell,
     ErrorBoundary: RouteError,
-    HydrateFallback: () => null,
+    HydrateFallback: (): null => null,
     children: [
       {
         lazy: async () => ({

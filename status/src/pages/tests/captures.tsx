@@ -1,4 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import type { JSX } from "react";
+import type { IssueOfPull } from "@/features/logs/types";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -13,16 +15,16 @@ import { CaptureList } from "@/features/tests/components/capture-list";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker } from "@/features/tests/components/pr-picker";
 import styles from "@/features/tests/components/tests.module.css";
-import { usePickedPr } from "@/features/tests/hooks/use-picked-pr";
+import { usePickedPr, type PickedPr } from "@/features/tests/hooks/use-picked-pr";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
-import type { TestRow } from "@/features/tests/types";
+import type { TestRow, TestVerdict } from "@/features/tests/types";
 import { readVerdict, VERDICT_TEXT, VERDICT_TONE } from "@/features/tests/utils/tests";
 import { boardOptions } from "@/lib/github/board";
 import { testResultOptions } from "@/lib/github/tests";
-import type { TestResult } from "@/types/shared";
+import type { TestResult, Board } from "@/types/shared";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
-export function TestCapturesRoute() {
+export function TestCapturesRoute(): JSX.Element {
   const tests = useTestRows();
   if (tests.status === "pending") {
     return <QueryLoading />;
@@ -36,21 +38,21 @@ export function TestCapturesRoute() {
   return <Captures prs={getTestedPrs(tests.rows)} />;
 }
 
-function getTestedPrs(rows: TestRow[]): number[] {
-  const prs = new Set<number>();
+function getTestedPrs(rows: readonly TestRow[]): number[] {
+  const prs: Set<number> = new Set<number>();
   for (const row of rows) {
     if (row.pr !== null) {
       prs.add(row.pr);
     }
   }
-  return [...prs].sort((left, right) => right - left);
+  return [...prs].sort((left: number, right: number): number => right - left);
 }
 
-function Captures({ prs }: { prs: number[] }) {
-  const { picked, missing, pick } = usePickedPr(prs);
-  const boardQuery = useQuery(boardOptions());
-  const findIssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
-  const options = prs.map((pr) => ({ pr, issue: findIssueOfPull(pr) }));
+function Captures({ prs }: { prs: number[] }): JSX.Element {
+  const { picked, missing, pick }: PickedPr = usePickedPr(prs);
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
+  const options = prs.map((pr: number) => ({ pr, issue: findIssueOfPull(pr) }));
 
   if (missing !== null) {
     return (
@@ -83,10 +85,10 @@ function Captures({ prs }: { prs: number[] }) {
   );
 }
 
-function PrCaptures({ pr }: { pr: number }) {
-  const resultQuery = useQuery(testResultOptions(pr));
-  const result = resultQuery.data ?? null;
-  const hasNoCapture = result === null || result.captures.length === 0;
+function PrCaptures({ pr }: { pr: number }): JSX.Element {
+  const resultQuery: UseQueryResult<TestResult | null, Error> = useQuery(testResultOptions(pr));
+  const result: TestResult | null = resultQuery.data ?? null;
+  const hasNoCapture: boolean = result === null || result.captures.length === 0;
 
   if (resultQuery.isPending) {
     return <QueryLoading />;
@@ -104,8 +106,8 @@ function PrCaptures({ pr }: { pr: number }) {
   );
 }
 
-function ResultHead({ result }: { result: TestResult }) {
-  const verdict = readVerdict(result.verdict);
+function ResultHead({ result }: { result: TestResult }): JSX.Element {
+  const verdict: TestVerdict = readVerdict(result.verdict);
   return (
     <div className={styles.reportHead}>
       <StatusBadge tone={VERDICT_TONE[verdict]} label={VERDICT_TEXT[verdict]} />
@@ -133,7 +135,7 @@ function ResultHead({ result }: { result: TestResult }) {
   );
 }
 
-function NoCaptures({ title }: { title: string }) {
+function NoCaptures({ title }: { title: string }): JSX.Element {
   return (
     <EmptyState
       title={title}

@@ -8,13 +8,13 @@ interface Comparison {
 }
 
 export async function getBranchCommits(baseBranch: string, branch: string): Promise<Commit[]> {
-  const comparePath = `/compare/${encodeURIComponent(baseBranch)}...${encodeURIComponent(branch)}`;
-  const comparison = await getOrNull(api.get<Comparison>(comparePath), [404]);
+  const comparePath: string = `/compare/${encodeURIComponent(baseBranch)}...${encodeURIComponent(branch)}`;
+  const comparison: Comparison | null = await getOrNull(api.get<Comparison>(comparePath), [404]);
   return comparison === null ? [] : comparison.commits;
 }
 
 export async function hasBranch(branch: string): Promise<boolean> {
-  const found = await getOrNull(api.get<object>(`/branches/${encodeURIComponent(branch)}`), [404]);
+  const found: object | null = await getOrNull(api.get<object>(`/branches/${encodeURIComponent(branch)}`), [404]);
   return found !== null;
 }
 
@@ -28,7 +28,7 @@ export async function getChanges(base: string, branch: string): Promise<ChangedF
     const comparison = await api.get<{ files?: ChangedFile[] }>(`/compare/${encodeURIComponent(base)}...${encodeURIComponent(branch)}`);
     return comparison.files ?? [];
   } catch (error) {
-    const isMissing = error instanceof ApiError && error.status === 404;
+    const isMissing: boolean = error instanceof ApiError && error.status === 404;
     if (isMissing && !(await hasBranch(branch))) {
       return null;
     }
@@ -36,6 +36,6 @@ export async function getChanges(base: string, branch: string): Promise<ChangedF
   }
 }
 
-export function findPullRequest(pullRequests: PullRequest[], branch: string): PullRequest | null {
-  return pullRequests.find((pullRequest) => pullRequest.head.ref === branch) ?? null;
+export function findPullRequest(pullRequests: readonly PullRequest[], branch: string): PullRequest | null {
+  return pullRequests.find((pullRequest: PullRequest): boolean => pullRequest.head.ref === branch) ?? null;
 }

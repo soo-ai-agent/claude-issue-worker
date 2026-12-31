@@ -5,19 +5,19 @@ import type { PromptChoice } from "@/features/prompt/types";
 import { NO_CHOICE, isEffort, isModelName } from "@/features/prompt/utils/prompt-options";
 import { loadStoredText, saveStoredText } from "@/lib/storage";
 
-const CHOICE_KEY = `claude-dashboard-prompt-choice:${REPOSITORY}`;
+const CHOICE_KEY: string = `claude-dashboard-prompt-choice:${REPOSITORY}`;
 
-let choice = loadChoice();
-const listeners = new Set<() => void>();
+let choice: PromptChoice = loadChoice();
+const listeners: Set<() => void> = new Set<() => void>();
 
 export function usePromptChoice(): PromptChoice {
   return useSyncExternalStore(subscribe, getChoice, getChoice);
 }
 
-export function changePromptChoice(change: Partial<PromptChoice>) {
+export function changePromptChoice(change: Partial<PromptChoice>): void {
   choice = { ...choice, ...change };
   saveStoredText(CHOICE_KEY, `${choice.model} ${choice.effort}`);
-  listeners.forEach((listener) => listener());
+  listeners.forEach((listener: () => void): void => listener());
 }
 
 function getChoice(): PromptChoice {
@@ -26,7 +26,7 @@ function getChoice(): PromptChoice {
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return (): boolean => listeners.delete(listener);
 }
 
 function loadChoice(): PromptChoice {

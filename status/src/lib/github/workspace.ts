@@ -5,28 +5,27 @@ import { EngineWorkflow } from "@/config/engine";
 import { RELOAD_INTERVAL_MS } from "@/config/refresh-interval";
 import { api } from "@/lib/api-client";
 import { hasBranch } from "@/lib/github/branch";
-import { RAW_MEDIA_TYPE, getContentsPath, getLiveFolderEntries, getLiveTextFile, getTextFile, saveTextFile } from "@/lib/github/contents";
-import type { TextFile } from "@/lib/github/contents";
+import { RAW_MEDIA_TYPE, getContentsPath, getLiveFolderEntries, getLiveTextFile, getTextFile, saveTextFile, type TextFile } from "@/lib/github/contents";
 import { getWorkflowRuns, startWorkflow } from "@/lib/github/run";
 import type { Thread } from "@/types/shared";
-import type { ContentEntry } from "@/types/github";
+import type { ContentEntry, WorkflowRun } from "@/types/github";
 
-interface Message {
+export interface Message {
   threadId: string;
   prompt: string;
 }
 
-export const WORKSPACE_LOG_BRANCH = "claude-workspace";
-const LOG_BRANCH_README = "대시보드의 새 이슈에서 나눈 대화 기록이에요.\n";
-const WORKSPACE_RUN_COUNT = 30;
+export const WORKSPACE_LOG_BRANCH: string = "claude-workspace";
+const LOG_BRANCH_README: string = "대시보드의 새 이슈에서 나눈 대화 기록이에요.\n";
+const WORKSPACE_RUN_COUNT: number = 30;
 
 export const workspaceQueryKeys = {
-  threads: (name: string) => ["workspace-threads", name] as const,
-  thread: (name: string, id: string) => ["workspace-thread", name, id] as const,
+  threads: (name: string): readonly ["workspace-threads", string] => ["workspace-threads", name] as const,
+  thread: (name: string, id: string): readonly ["workspace-thread", string, string] => ["workspace-thread", name, id] as const,
   runs: ["workspace-runs"] as const,
 };
 
-async function createLogBranch() {
+async function createLogBranch(): Promise<void> {
   const tree = await api.post<{ sha: string }>("/git/trees", {
     tree: [{ path: "README.md", mode: "100644", type: "blob", content: LOG_BRANCH_README }],
   });
@@ -56,24 +55,24 @@ async function getThread(entry: ContentEntry): Promise<Thread | null> {
   if (cached !== undefined && cached.sha === entry.sha) {
     return cached.thread;
   }
-  const file = await getTextFile(entry.path, WORKSPACE_LOG_BRANCH);
+  const file: TextFile | null = await getTextFile(entry.path, WORKSPACE_LOG_BRANCH);
   if (file === null) {
     return null;
   }
-  const thread = readThread(file, entry.name.replace(/\.json$/, ""));
+  const thread: Thread = readThread(file, entry.name.replace(/\.json$/, ""));
   // 목록을 읽은 뒤 파일이 또 바뀌었을 수 있어, 읽은 파일의 sha 로 기억한다
   threadCache.set(entry.path, { sha: file.sha, thread });
   return thread;
 }
 
 export async function getThreadById(name: string, id: string): Promise<Thread | null> {
-  const file = await getLiveTextFile(getThreadPath(name, id), WORKSPACE_LOG_BRANCH);
+  const file: TextFile | null = await getLiveTextFile(getThreadPath(name, id), WORKSPACE_LOG_BRANCH);
   return file === null ? null : readThread(file, id);
 }
 
-export async function saveThreadIssue(name: string, id: string, issue: number) {
-  const path = getThreadPath(name, id);
-  const file = await getTextFile(path, WORKSPACE_LOG_BRANCH);
+export async function saveThreadIssue(name: string, id: string, issue: number): Promise<void> {
+  const path: string = getThreadPath(name, id);
+  const file: TextFile | null = await getTextFile(path, WORKSPACE_LOG_BRANCH);
   if (file === null) {
     return;
   }
@@ -86,9 +85,9 @@ export async function saveThreadIssue(name: string, id: string, issue: number) {
   });
 }
 
-export async function deleteThread(name: string, id: string) {
-  const path = getThreadPath(name, id);
-  const file = await getTextFile(path, WORKSPACE_LOG_BRANCH);
+export async function deleteThread(name: string, id: string): Promise<void> {
+  const path: string = getThreadPath(name, id);
+  const file: TextFile | null = await getTextFile(path, WORKSPACE_LOG_BRANCH);
   if (file === null) {
     return;
   }
@@ -100,12 +99,12 @@ export async function deleteThread(name: string, id: string) {
 }
 
 export async function getThreads(name: string): Promise<Thread[]> {
-  const entries = await getLiveFolderEntries(`threads/${name}`, WORKSPACE_LOG_BRANCH);
-  const threads = await Promise.all(entries.map(getThread));
-  return threads.filter((thread) => thread !== null);
+  const entries: ContentEntry[] = await getLiveFolderEntries(`threads/${name}`, WORKSPACE_LOG_BRANCH);
+  const threads: (Thread | null)[] = await Promise.all(entries.map(getThread));
+  return threads.filter((thread: Thread | null): thread is Thread => thread !== null);
 }
 
-export async function sendMessage(message: Message) {
+export async function sendMessage(message: Message): Promise<void> {
   if (!(await hasBranch(WORKSPACE_LOG_BRANCH))) {
     await createLogBranch();
   }
@@ -118,15 +117,15 @@ export async function sendMessage(message: Message) {
 }
 
 export function getFileView(branch: string, path: string): Promise<string> {
-  const isMarkdown = /\.(md|markdown)$/i.test(path);
-  const mediaType = isMarkdown ? "application/vnd.github.html" : RAW_MEDIA_TYPE;
+  const isMarkdown: boolean = /\.(md|markdown)$/i.test(path);
+  const mediaType: string = isMarkdown ? "application/vnd.github.html" : RAW_MEDIA_TYPE;
   return api.getText(getContentsPath(path, branch), mediaType);
 }
 
 export function workspaceRunsOptions() {
   return queryOptions({
     queryKey: workspaceQueryKeys.runs,
-    queryFn: () => getWorkflowRuns(EngineWorkflow.WORKSPACE, WORKSPACE_RUN_COUNT),
+    queryFn: (): Promise<WorkflowRun[]> => getWorkflowRuns(EngineWorkflow.WORKSPACE, WORKSPACE_RUN_COUNT),
     refetchInterval: RELOAD_INTERVAL_MS,
   });
 }
@@ -134,6 +133,6 @@ export function workspaceRunsOptions() {
 export function threadsOptions(name: string) {
   return queryOptions({
     queryKey: workspaceQueryKeys.threads(name),
-    queryFn: () => getThreads(name),
+    queryFn: (): Promise<Thread[]> => getThreads(name),
   });
 }

@@ -1,9 +1,9 @@
 import { NEW_ISSUE_PATH } from "@/config/paths";
 import { readChecklist } from "@/features/dashboard/utils/checklist";
 import { findUnfinishedDraftRun, isAnsweringDraft } from "@/features/dashboard/utils/draft-run";
-import { findLastDraft, removeAttachments } from "@/features/dashboard/utils/issue-draft";
+import { findLastDraft, removeAttachments, type IssueDraft } from "@/features/dashboard/utils/issue-draft";
 import type { WorkflowRun } from "@/types/github";
-import { type Thread, TurnState } from "@/types/shared";
+import { type Thread, TurnState, type Turn } from "@/types/shared";
 
 export enum DraftState {
   ANSWERING = "answering",
@@ -41,18 +41,18 @@ export function getDraftThreadPath(threadId: string): string {
   return `${NEW_ISSUE_PATH}?thread=${threadId}`;
 }
 
-export function makeDraftSummaries(threads: Thread[], runs: WorkflowRun[], now: number): DraftSummary[] {
-  const startedThreads = threads.filter((thread) => thread.turns.length > 0);
-  const summaries = startedThreads.map((thread) => makeDraftSummary(thread, runs, now));
-  return summaries.toSorted((left, right) => right.lastAt.localeCompare(left.lastAt));
+export function makeDraftSummaries(threads: readonly Thread[], runs: readonly WorkflowRun[], now: number): DraftSummary[] {
+  const startedThreads: Thread[] = threads.filter((thread: Thread): boolean => thread.turns.length > 0);
+  const summaries: DraftSummary[] = startedThreads.map((thread: Thread): DraftSummary => makeDraftSummary(thread, runs, now));
+  return summaries.toSorted((left: DraftSummary, right: DraftSummary): number => right.lastAt.localeCompare(left.lastAt));
 }
 
-function makeDraftSummary(thread: Thread, runs: WorkflowRun[], now: number): DraftSummary {
-  const firstTurn = thread.turns[0];
-  const lastTurn = thread.turns[thread.turns.length - 1];
-  const draft = findLastDraft(thread.turns)?.draft;
-  const checklistCount = draft === undefined ? 0 : readChecklist(draft.body).length;
-  const threadTitle = thread.title || removeAttachments(firstTurn.prompt);
+function makeDraftSummary(thread: Thread, runs: readonly WorkflowRun[], now: number): DraftSummary {
+  const firstTurn: Turn = thread.turns[0];
+  const lastTurn: Turn = thread.turns[thread.turns.length - 1];
+  const draft: IssueDraft | undefined = findLastDraft(thread.turns)?.draft;
+  const checklistCount: number = draft === undefined ? 0 : readChecklist(draft.body).length;
+  const threadTitle: string = thread.title || removeAttachments(firstTurn.prompt);
   return {
     id: thread.id,
     label: draft?.title ?? threadTitle,
@@ -64,15 +64,15 @@ function makeDraftSummary(thread: Thread, runs: WorkflowRun[], now: number): Dra
   };
 }
 
-function getDraftState(thread: Thread, runs: WorkflowRun[], now: number, checklistCount: number): DraftState {
-  const hasUnfinishedRun = findUnfinishedDraftRun(runs, thread.id) !== null;
+function getDraftState(thread: Thread, runs: readonly WorkflowRun[], now: number, checklistCount: number): DraftState {
+  const hasUnfinishedRun: boolean = findUnfinishedDraftRun(runs, thread.id) !== null;
   if (hasUnfinishedRun || isAnsweringDraft(thread.turns, runs, now)) {
     return DraftState.ANSWERING;
   }
   if (thread.issue !== undefined) {
     return DraftState.HAS_ISSUE;
   }
-  const lastTurn = thread.turns[thread.turns.length - 1];
+  const lastTurn: Turn = thread.turns[thread.turns.length - 1];
   if (lastTurn.state !== TurnState.DONE) {
     return DraftState.STOPPED;
   }
@@ -81,10 +81,10 @@ function getDraftState(thread: Thread, runs: WorkflowRun[], now: number, checkli
 
 export function filterDrafts(drafts: DraftSummary[], filter: DraftFilter): DraftSummary[] {
   if (filter === DraftFilter.HAS_ISSUE) {
-    return drafts.filter((draft) => draft.state === DraftState.HAS_ISSUE);
+    return drafts.filter((draft: DraftSummary): boolean => draft.state === DraftState.HAS_ISSUE);
   }
   if (filter === DraftFilter.OPEN) {
-    return drafts.filter((draft) => draft.state !== DraftState.HAS_ISSUE);
+    return drafts.filter((draft: DraftSummary): boolean => draft.state !== DraftState.HAS_ISSUE);
   }
   return drafts;
 }

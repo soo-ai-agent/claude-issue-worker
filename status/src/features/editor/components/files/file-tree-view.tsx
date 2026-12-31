@@ -1,4 +1,4 @@
-import { memo, type RefObject } from "react";
+import { memo, type RefObject, type JSX, type MemoExoticComponent } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { TreeNode } from "@/features/editor/utils/file-tree";
@@ -14,31 +14,33 @@ interface FileTreeViewProps {
   currentRef?: RefObject<HTMLButtonElement | null>;
 }
 
-export const FileTreeView = memo(FolderList);
+export const FileTreeView: MemoExoticComponent<(props: FileTreeViewProps) => JSX.Element> = memo(FolderList);
 
-function FolderList(props: FileTreeViewProps) {
+function FolderList(props: FileTreeViewProps): JSX.Element {
   return (
     <ul className={styles.tree}>
-      {props.nodes.map((node) => (
-        <li key={node.path}>
-          {node.children === undefined ? (
-            <FileButton {...props} node={node} />
-          ) : (
-            <details open={props.expandAll || props.selectedPath?.startsWith(`${node.path}/`)}>
-              <summary className={styles.folder}>{node.name}</summary>
-              <FolderList {...props} nodes={node.children} />
-            </details>
-          )}
-        </li>
-      ))}
+      {props.nodes.map(
+        (node: TreeNode): JSX.Element => (
+          <li key={node.path}>
+            {node.children === undefined ? (
+              <FileButton {...props} node={node} />
+            ) : (
+              <details open={props.expandAll || props.selectedPath?.startsWith(`${node.path}/`)}>
+                <summary className={styles.folder}>{node.name}</summary>
+                <FolderList {...props} nodes={node.children} />
+              </details>
+            )}
+          </li>
+        ),
+      )}
     </ul>
   );
 }
 
-function FileButton({ node, selectedPath, onSelect, markedPaths, editedPaths, currentRef }: FileTreeViewProps & { node: TreeNode }) {
-  const isSelected = node.path === selectedPath;
+function FileButton({ node, selectedPath, onSelect, markedPaths, editedPaths, currentRef }: FileTreeViewProps & { node: TreeNode }): JSX.Element {
+  const isSelected: boolean = node.path === selectedPath;
   return (
-    <Button ref={isSelected ? currentRef : undefined} className={styles.file} aria-current={isSelected ? "true" : undefined} onClick={() => onSelect(node.path)}>
+    <Button ref={isSelected ? currentRef : undefined} className={styles.file} aria-current={isSelected ? "true" : undefined} onClick={(): void => onSelect(node.path)}>
       {node.name}
       {markedPaths?.has(node.path) && <span className={styles.mark}>바뀜</span>}
       {editedPaths?.has(node.path) && (

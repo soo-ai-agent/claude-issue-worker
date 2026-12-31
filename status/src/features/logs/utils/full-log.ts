@@ -39,27 +39,27 @@ interface ToolCall {
 
 export function readLogEntries(text: string): LogEntry[] {
   const entries: LogEntry[] = [];
-  const toolCalls = new Map<string, ToolCall>();
+  const toolCalls: Map<string, ToolCall> = new Map<string, ToolCall>();
 
-  function addSaid(part: LogPart) {
-    const said = part.text ?? "";
+  function addSaid(part: LogPart): void {
+    const said: string = part.text ?? "";
     if (said.trim() !== "") {
       entries.push(makeEntry(LogKind.SAY, said));
     }
   }
 
-  function addToolCall(part: LogPart) {
-    const entry = makeToolEntry(part);
+  function addToolCall(part: LogPart): void {
+    const entry: LogEntry = makeToolEntry(part);
     toolCalls.set(part.id ?? "", { name: part.name ?? "", entry });
     entries.push(entry);
   }
 
-  function addToolResult(part: LogPart) {
-    const call = toolCalls.get(part.tool_use_id ?? "");
-    const entry = makeResultEntry(part, call?.name ?? "");
+  function addToolResult(part: LogPart): void {
+    const call: ToolCall | undefined = toolCalls.get(part.tool_use_id ?? "");
+    const entry: LogEntry | null = makeResultEntry(part, call?.name ?? "");
     if (entry !== null) {
       // 도구를 한꺼번에 부르면 결과가 뒤에 몰려 온다
-      const index = call === undefined ? entries.length : entries.indexOf(call.entry) + 1;
+      const index: number = call === undefined ? entries.length : entries.indexOf(call.entry) + 1;
       entries.splice(index, 0, entry);
     }
   }
@@ -85,7 +85,7 @@ export function readLogEntries(text: string): LogEntry[] {
 }
 
 function getMessageParts(event: LogEvent): LogPart[] {
-  const content = event.message?.content;
+  const content: string | LogPart[] | undefined = event.message?.content;
   return Array.isArray(content) ? content : [];
 }
 
@@ -106,24 +106,24 @@ function makeEntry(kind: LogKind, title: string): LogEntry {
 }
 
 const TOOL_LABELS: Record<string, string> = { Edit: "Update", MultiEdit: "Update" };
-const DIFF_TOOLS = ["Edit", "MultiEdit", "Write"];
+const DIFF_TOOLS: string[] = ["Edit", "MultiEdit", "Write"];
 
 function makeToolEntry(part: LogPart): LogEntry {
-  const name = part.name ?? "";
-  const input = part.input ?? {};
-  const label = TOOL_LABELS[name] ?? name;
-  const argument = getToolArgument(input);
-  const title = argument === "" ? label : `${label}(${argument})`;
+  const name: string = part.name ?? "";
+  const input: Record<string, unknown> = part.input ?? {};
+  const label: string = TOOL_LABELS[name] ?? name;
+  const argument: string = getToolArgument(input);
+  const title: string = argument === "" ? label : `${label}(${argument})`;
   if (!DIFF_TOOLS.includes(name)) {
     return makeEntry(LogKind.TOOL, title);
   }
   return { ...makeEntry(LogKind.TOOL, title), body: makeDiff(name, input), isDiff: true };
 }
 
-const ARGUMENT_NAMES = ["command", "file_path", "path", "pattern", "url", "description", "query"];
+const ARGUMENT_NAMES: string[] = ["command", "file_path", "path", "pattern", "url", "description", "query"];
 
 function getToolArgument(input: Record<string, unknown>): string {
-  const name = ARGUMENT_NAMES.find((item) => typeof input[item] === "string");
+  const name: string | undefined = ARGUMENT_NAMES.find((item: string): boolean => typeof input[item] === "string");
   return name === undefined ? "" : String(input[name]);
 }
 
@@ -131,26 +131,26 @@ function makeDiff(name: string, input: Record<string, unknown>): string {
   if (name === "Write") {
     return addToEachLine("+ ", input.content);
   }
-  let edits = [input];
+  let edits: Record<string, unknown>[] = [input];
   if (name === "MultiEdit") {
     edits = (input.edits as Record<string, unknown>[] | undefined) ?? [];
   }
-  const diffs = edits.map((edit) => {
-    const removed = addToEachLine("- ", edit.old_string);
-    const added = addToEachLine("+ ", edit.new_string);
+  const diffs: string[] = edits.map((edit: Record<string, unknown>): string => {
+    const removed: string = addToEachLine("- ", edit.old_string);
+    const added: string = addToEachLine("+ ", edit.new_string);
     return `${removed}\n${added}`;
   });
   return diffs.join("\n");
 }
 
 function addToEachLine(start: string, text: unknown): string {
-  const lines = String(text ?? "").split("\n");
-  return lines.map((line) => start + line).join("\n");
+  const lines: string[] = String(text ?? "").split("\n");
+  return lines.map((line: string): string => start + line).join("\n");
 }
 
 function makeResultEntry(part: LogPart, toolName: string): LogEntry | null {
-  const text = getContentText(part.content);
-  const entry = makeEntry(LogKind.RESULT, "");
+  const text: string = getContentText(part.content);
+  const entry: LogEntry = makeEntry(LogKind.RESULT, "");
   if (part.is_error === true) {
     return { ...entry, body: text, isError: true };
   }
@@ -177,11 +177,11 @@ function getContentText(content: unknown): string {
 }
 
 function makeEndEntry(event: LogEvent): LogEntry {
-  const hasBadEnding = event.subtype !== undefined && event.subtype !== "success";
+  const hasBadEnding: boolean = event.subtype !== undefined && event.subtype !== "success";
   if (event.is_error === true || hasBadEnding) {
-    const title = `실패 ${event.subtype ?? ""}`.trim();
+    const title: string = `실패 ${event.subtype ?? ""}`.trim();
     return { ...makeEntry(LogKind.END, title), isError: true };
   }
-  const turnText = event.num_turns === undefined ? "" : ` (턴 ${event.num_turns})`;
+  const turnText: string = event.num_turns === undefined ? "" : ` (턴 ${event.num_turns})`;
   return makeEntry(LogKind.END, `완료${turnText}`);
 }

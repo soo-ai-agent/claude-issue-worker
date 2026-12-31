@@ -1,11 +1,11 @@
-import { useId } from "react";
+import { useId, type JSX } from "react";
 
-import type { OntologyDot, OntologyDrawing } from "@/features/skills/utils/ontology-drawing";
+import type { OntologyDot, OntologyDrawing, OntologyLine } from "@/features/skills/utils/ontology-drawing";
 import { EdgeKind, NodeKind } from "@/features/skills/utils/ontology-graph";
 import styles from "./ontology-graph.module.css";
 import type { SkillNode } from "@/features/skills/types";
 
-const SKILL_HIT_RADIUS = 10;
+const SKILL_HIT_RADIUS: number = 10;
 
 interface OntologyPictureProps {
   drawing: OntologyDrawing;
@@ -13,13 +13,13 @@ interface OntologyPictureProps {
   onOpenSkill: (skill: SkillNode) => void;
 }
 
-export function OntologyPicture({ drawing, summary, onOpenSkill }: OntologyPictureProps) {
+export function OntologyPicture({ drawing, summary, onOpenSkill }: OntologyPictureProps): JSX.Element {
   // useId 가 붙이는 기호는 SVG 의 url(#…) 에서 읽히지 않는다
-  const arrowId = `ontology-arrow-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const plainArrowId = `${arrowId}-off`;
-  const matchedArrowId = `${arrowId}-on`;
+  const arrowId: string = `ontology-arrow-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const plainArrowId: string = `${arrowId}-off`;
+  const matchedArrowId: string = `${arrowId}-on`;
 
-  function getArrow(kind: EdgeKind, isMatched: boolean) {
+  function getArrow(kind: EdgeKind, isMatched: boolean): string | undefined {
     if (kind !== EdgeKind.IS_A) {
       return undefined;
     }
@@ -33,28 +33,32 @@ export function OntologyPicture({ drawing, summary, onOpenSkill }: OntologyPictu
           <ArrowHead id={plainArrowId} isMatched={false} />
           <ArrowHead id={matchedArrowId} isMatched={true} />
         </defs>
-        {drawing.lines.map(({ edge, start, end }) => (
-          <line
-            key={`${edge.source}\n${edge.target}`}
-            className={styles.edge}
-            data-kind={edge.kind}
-            data-matched={edge.isMatched ? "true" : undefined}
-            x1={start.x}
-            y1={start.y}
-            x2={end.x}
-            y2={end.y}
-            markerEnd={getArrow(edge.kind, edge.isMatched)}
-          />
-        ))}
-        {drawing.dots.map((dot) => (
-          <Dot key={dot.node.id} dot={dot} onOpenSkill={onOpenSkill} />
-        ))}
+        {drawing.lines.map(
+          ({ edge, start, end }: OntologyLine): JSX.Element => (
+            <line
+              key={`${edge.source}\n${edge.target}`}
+              className={styles.edge}
+              data-kind={edge.kind}
+              data-matched={edge.isMatched ? "true" : undefined}
+              x1={start.x}
+              y1={start.y}
+              x2={end.x}
+              y2={end.y}
+              markerEnd={getArrow(edge.kind, edge.isMatched)}
+            />
+          ),
+        )}
+        {drawing.dots.map(
+          (dot: OntologyDot): JSX.Element => (
+            <Dot key={dot.node.id} dot={dot} onOpenSkill={onOpenSkill} />
+          ),
+        )}
       </svg>
     </div>
   );
 }
 
-function ArrowHead({ id, isMatched }: { id: string; isMatched: boolean }) {
+function ArrowHead({ id, isMatched }: { id: string; isMatched: boolean }): JSX.Element {
   return (
     <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path className={styles.arrow} data-matched={isMatched ? "true" : undefined} d="M0,0 L10,5 L0,10 z" />
@@ -62,11 +66,11 @@ function ArrowHead({ id, isMatched }: { id: string; isMatched: boolean }) {
   );
 }
 
-function Dot({ dot, onOpenSkill }: { dot: OntologyDot; onOpenSkill: (skill: SkillNode) => void }) {
-  const { node, point } = dot;
-  const skill = node.skill;
+function Dot({ dot, onOpenSkill }: { dot: OntologyDot; onOpenSkill: (skill: SkillNode) => void }): JSX.Element {
+  const { node, point }: OntologyDot = dot;
+  const skill: SkillNode | null = node.skill;
   return (
-    <g className={styles.node} data-kind={node.kind} data-matched={node.isMatched ? "true" : undefined} onClick={skill === null ? undefined : () => onOpenSkill(skill)}>
+    <g className={styles.node} data-kind={node.kind} data-matched={node.isMatched ? "true" : undefined} onClick={skill === null ? undefined : (): void => onOpenSkill(skill)}>
       <title>{node.title}</title>
       {skill !== null ? <circle className={styles.hit} cx={point.x} cy={point.y} r={SKILL_HIT_RADIUS} /> : <></>}
       <circle className={styles.dot} cx={point.x} cy={point.y} r={dot.radius} />

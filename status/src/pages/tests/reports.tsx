@@ -1,4 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
+import type { JSX } from "react";
+import type { Board, TestResult } from "@/types/shared";
+import type { IssueOfPull } from "@/features/logs/types";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
 import { QueryErrorNotice } from "@/components/query/query-error-notice";
@@ -13,14 +16,14 @@ import { FailedTests } from "@/features/tests/components/failed-tests";
 import { NoTester } from "@/features/tests/components/no-tester";
 import { PrPicker } from "@/features/tests/components/pr-picker";
 import styles from "@/features/tests/components/tests.module.css";
-import { usePickedPr } from "@/features/tests/hooks/use-picked-pr";
+import { usePickedPr, type PickedPr } from "@/features/tests/hooks/use-picked-pr";
 import { useTestRows } from "@/features/tests/hooks/use-test-rows";
 import { boardOptions } from "@/lib/github/board";
 import { testFileOptions, testResultOptions } from "@/lib/github/tests";
 import type { Comment } from "@/types/github";
 import { getFullTimeText, getShortTimeText } from "@/utils/time";
 
-export function TestReportsRoute() {
+export function TestReportsRoute(): JSX.Element {
   const tests = useTestRows();
   if (tests.status === "pending") {
     return <QueryLoading />;
@@ -34,13 +37,13 @@ export function TestReportsRoute() {
   return <Reports commentsByPr={tests.commentsByPr} />;
 }
 
-function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
-  const prs = getReportedPrs(commentsByPr);
-  const { picked, missing, pick } = usePickedPr(prs);
-  const boardQuery = useQuery(boardOptions());
-  const findIssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
-  const options = prs.map((pr) => ({ pr, issue: findIssueOfPull(pr) }));
-  const testLink = (
+function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }): JSX.Element {
+  const prs: number[] = getReportedPrs(commentsByPr);
+  const { picked, missing, pick }: PickedPr = usePickedPr(prs);
+  const boardQuery: UseQueryResult<Board, Error> = useQuery(boardOptions());
+  const findIssueOfPull: IssueOfPull = makeIssueFinder(boardQuery.data?.pullRequests ?? []);
+  const options = prs.map((pr: number) => ({ pr, issue: findIssueOfPull(pr) }));
+  const testLink: JSX.Element = (
     <Link className="button" to={TESTS_PATH}>
       PR 테스트하러 가기
     </Link>
@@ -57,9 +60,9 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
   if (picked === null) {
     return <EmptyState title="아직 테스터가 남긴 결과 보고가 없어요." action={testLink} />;
   }
-  const comments = commentsByPr.get(picked) ?? [];
+  const comments: Comment[] = commentsByPr.get(picked) ?? [];
   const [latest, ...earlier] = comments.toReversed();
-  const issue = findIssueOfPull(picked);
+  const issue: number | null = findIssueOfPull(picked);
 
   return (
     <div className={styles.page}>
@@ -92,11 +95,13 @@ function Reports({ commentsByPr }: { commentsByPr: Map<number, Comment[]> }) {
             앞선 보고 <span className="data">{earlier.length}</span>개
           </summary>
           <ul className={styles.list}>
-            {earlier.map((comment) => (
-              <li key={comment.id}>
-                <ReportCard comment={comment} />
-              </li>
-            ))}
+            {earlier.map(
+              (comment: Comment): JSX.Element => (
+                <li key={comment.id}>
+                  <ReportCard comment={comment} />
+                </li>
+              ),
+            )}
           </ul>
         </details>
       ) : (
@@ -113,13 +118,13 @@ function getReportedPrs(commentsByPr: Map<number, Comment[]>): number[] {
       prs.push(pr);
     }
   }
-  return prs.sort((left, right) => right - left);
+  return prs.sort((left: number, right: number): number => right - left);
 }
 
-function CommandLog({ pr }: { pr: number }) {
-  const resultQuery = useQuery(testResultOptions(pr));
-  const result = resultQuery.data ?? null;
-  const logQuery = useQuery(testFileOptions(result === null ? null : pr, result?.at ?? "", "command.log"));
+function CommandLog({ pr }: { pr: number }): JSX.Element {
+  const resultQuery: UseQueryResult<TestResult | null, Error> = useQuery(testResultOptions(pr));
+  const result: TestResult | null = resultQuery.data ?? null;
+  const logQuery: UseQueryResult<string | null, Error> = useQuery(testFileOptions(result === null ? null : pr, result?.at ?? "", "command.log"));
   if (!logQuery.data) {
     return <></>;
   }
@@ -131,9 +136,9 @@ function CommandLog({ pr }: { pr: number }) {
   );
 }
 
-function ReportCard({ comment }: { comment: Comment }) {
+function ReportCard({ comment }: { comment: Comment }): JSX.Element {
   const [firstLine, ...restLines] = comment.body.trim().split("\n");
-  const body = restLines.join("\n").trim();
+  const body: string = restLines.join("\n").trim();
   return (
     <article className={styles.reportCard}>
       <header className={styles.reportCardHead}>

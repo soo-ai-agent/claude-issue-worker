@@ -1,17 +1,17 @@
 import { BUNDLE_PATHS } from "@/lib/github/setup";
 
-const NOT_BUNDLE = "가져올 설정이 없는 파일이에요. 「설정 내려받기」로 받은 파일을 골라 주세요.";
+const NOT_BUNDLE: string = "가져올 설정이 없는 파일이에요. 「설정 내려받기」로 받은 파일을 골라 주세요.";
 
 export function checkBundle(bundle: unknown): string | null {
   if (!isObject(bundle) || typeof bundle.repository !== "string" || !isObject(bundle.files)) {
     return NOT_BUNDLE;
   }
-  const { files } = bundle;
-  const texts = BUNDLE_PATHS.map((path) => files[path] ?? null).filter((text) => text !== null);
-  if (texts.length === 0 || texts.some((text) => typeof text !== "string")) {
+  const { files }: Record<string, unknown> = bundle;
+  const texts: {}[] = BUNDLE_PATHS.map((path: string): {} | null => files[path] ?? null).filter((text: {} | null): text is {} => text !== null);
+  if (texts.length === 0 || texts.some((text: {}): boolean => typeof text !== "string")) {
     return NOT_BUNDLE;
   }
-  const mcpText = files[".mcp.json"];
+  const mcpText: unknown = files[".mcp.json"];
   if (typeof mcpText !== "string") {
     return null;
   }

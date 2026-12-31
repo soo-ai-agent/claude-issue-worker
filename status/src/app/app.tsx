@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "react-router-dom";
 
@@ -6,18 +7,18 @@ import { MenuFoldProvider } from "@/stores/menu-fold";
 import { ThemeProvider } from "@/stores/theme";
 import { router } from "./router";
 
-const queryClient = new QueryClient({
+const queryClient: QueryClient = new QueryClient({
   queryCache: new QueryCache({ onError: printUnknownError }),
   defaultOptions: { queries: { retry: false } },
 });
 
-function printUnknownError(error: Error) {
+function printUnknownError(error: Error): void {
   if (!(error instanceof ApiError)) {
     console.error(error);
   }
 }
 
-export function App() {
+export function App(): JSX.Element {
   return (
     <ThemeProvider>
       <MenuFoldProvider>

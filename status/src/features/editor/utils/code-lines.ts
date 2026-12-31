@@ -1,11 +1,11 @@
 import type { LineRange } from "@/utils/line-range";
 
 export function splitLines(text: string): string[] {
-  const withoutLastLineEnd = text.endsWith("\n") ? text.slice(0, -1) : text;
+  const withoutLastLineEnd: string = text.endsWith("\n") ? text.slice(0, -1) : text;
   return withoutLastLineEnd.split("\n");
 }
 
-export function getLinesInRange(lines: string[], range: LineRange): string[] {
+export function getLinesInRange(lines: readonly string[], range: LineRange): string[] {
   return lines.slice(range.start - 1, range.end);
 }
 
